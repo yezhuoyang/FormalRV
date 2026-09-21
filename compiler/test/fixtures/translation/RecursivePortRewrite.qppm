@@ -1,0 +1,16 @@
+params n
+witness n=2
+code surface d=1
+
+gadget restore(d):
+  prepare |CCZ> -> ancilla[7]
+  if d != 0:
+    restore(d-1)
+  measure Z data[0] -> c[0]
+  when c[0]:
+    prepare |T> -> ancilla[8]
+  prepare |CCZ> -> ancilla[7]
+  measure Z ancilla[9] -> c[1]
+
+program[q: 1, c: 2]:
+  restore(n)

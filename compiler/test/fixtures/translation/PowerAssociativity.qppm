@@ -1,0 +1,4 @@
+code surface d=1
+program[q: 1, c: 512]:
+  for 0 <= i < 2^3^2:
+    measure Z data[0] -> c[i]

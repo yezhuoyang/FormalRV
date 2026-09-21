@@ -1,0 +1,18 @@
+code steane d=3
+gadget makeCorrelatedBranch():
+  measure X data[2] -> c[0]
+  when c[0]:
+    frame Z data[2]
+  measure Z data[0] Z data[2] -> c[1]
+  when c[1]:
+    frame X data[2]
+gadget eraseCorrelatedBranch():
+  measure X data[2] -> c[0]
+  when c[0]:
+    frame Z data[0]
+  when c[0]:
+    frame Z data[2]
+program[q: 3, c: 2]:
+  makeCorrelatedBranch()
+  frame Z data[2]
+  eraseCorrelatedBranch()

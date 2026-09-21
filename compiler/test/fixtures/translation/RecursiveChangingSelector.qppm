@@ -1,0 +1,15 @@
+params n
+witness n=3
+code surface d=3
+
+gadget walk(depth, address):
+  for 0 <= selected < address mod 2:
+    frame X data[0]
+  if depth = 0:
+    frame Z data[0]
+  else:
+    walk(depth-1, address+1)
+    walk(depth-1, address+2)
+
+program[q: 1, c: 0]:
+  walk(n, 0)

@@ -1,0 +1,17 @@
+params n
+witness n=2
+code surface d=3
+
+gadget consume(r):
+  when c[r]:
+    frame X data[0]
+
+gadget wrap(r):
+  consume(r)
+
+program[q: 1, c: 64]:
+  measure Z data[0] -> c[50]
+  for 0 <= outer < n:
+    wrap(50)
+  measure Z data[0] -> c[50]
+  wrap(50)

@@ -1,0 +1,10 @@
+code surface d=1
+params n
+program[q: n + 1, c: n + 1]:
+  for n > i >= 0:
+    prepare |T> -> ancilla[i]
+    measure Z ancilla[i] -> c[i]
+    when c[i]:
+      frame X data[i]
+  prepare |T> -> ancilla[n]
+  measure Z ancilla[n] -> c[n]

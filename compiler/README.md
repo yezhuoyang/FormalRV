@@ -1,21 +1,92 @@
 # `qppmc` — the OCaml compiler
 
+PPM compilation now accepts an optional `--layout FILE` mapping fixed wire ranges
+to multiple stabilizer-code families. Existing PPM measurements and frames lower
+to typed QEC and separate physical storage, with code-specific extraction and
+maintenance. See the [runnable example](examples/multicode/README.md) and
+[supported scope and proof limits](../docs/design/MULTICODE_LAYOUT.md).
+
+The separate `qec_sys` executable compiles the supported direct QEC text fragment:
+
+```
+qec_sys input.qec --machine input.machine --system-spec input.sysspec -o output.sysprog
+```
+
+For schedules with large repeated expressions, the optional
+`--compact-expressions` flag shares expressions using existing zero-period
+singleton SysProg loops. It adds no QParamQEC syntax or physical operations.
+Large gadget spans can use extra ordinary scalar arguments whose values are
+computed from the original span at each call; the VM checks the duration as usual.
+Scalar definitions remain inside their original control scope; relative-coordinate
+preparation helpers retain their original printer. The native resource VM treats
+these singleton loops as scalar bindings in the same allocation frame. This path
+has executable regression checks and still requires independent resource
+admission; it is not covered by the existing Lean compiler certificates.
+
+Machine quantities require explicit units. Named system contracts are required for
+the program and every emitted gadget. The program contract must contain
+`qubits_min`, `qubits`, `runtime_min`, and `runtime`, with `total` and `ns` units.
+The compiler searches concrete schedules under machine and gadget reservations;
+the independent VM and Lean certificates must separately validate the result and
+the schedule-independent lower claims. This is a heuristic search, not a proof of
+global optimality. See [paper components](../FormalRV/Audit/Resource/PaperInputs/components/README.md)
+for supported syntax, assumptions, regression inputs, and remaining proof limits.
+
 The current QPPM-to-QEC surgery design, Lean proof boundaries, and regression commands are
 documented in [Compile/README.md](../FormalRV/Compile/README.md). In particular, the canonical
 merged code is a construction over distinct operand blocks with explicit ancilla preparation;
 an ideal instrument proof is not an end-to-end proof of this OCaml executable or a proof of
 fault-tolerant QLDPC surgery.
 
+Source ancilla preparations now export their exact logical ports through retained calls,
+including argument substitution and nested call bases. Unprepared inputs, ambiguous latest
+writers, and unresolved loop, guard, or recursive preparation outputs are refused. The public
+AST entry point also rejects reserved `rv_*` source identifiers, including free occurrences.
+The system lowerer keeps allocation maps local to each unit. Using a callee's prepared output
+or a parent allocation inside a loop is currently refused: physical port export, ownership
+during loop rebasing, and the corresponding extended lifetime still need explicit support.
+
 Two front ends, one binary.
+
+The resource scheduler also carries local syndrome-output readiness summaries through retained
+nested calls. Parent response checks consume these summaries; unsupported imported or conditional
+outputs retain the source schedule. The summaries are untrusted metadata and need local Lean
+certificates. See [DecoderPorts](../FormalRV/Examples/DecoderPorts/README.md) for the reusable
+rules, machine-sensitive regressions, independent VM audit, and remaining synthesis limitations.
 
 ```
 qppmc progc [--check] [--write] [names...]   .prog  -> .qppm      (new, 2026-09-01)
-qppmc qec    <in.qppm> [-d N] [-o out.qec]   .qppm  -> .qec       (rule table R1)
+prepare_qppm UNIT -o candidate.qppm         generate without replacing the canonical input
+qppmc qec    <in.qppm> [--machine FILE] [-d N] [-o out.qec]
+qppmc sys    <in.qppm> [--machine FILE] [-d N] [-o out.qec]
+qppmc lower  <dir> [--machine FILE] [--check | --write [--force]]
 qppmc census <in.qppm>                       source arm census
 qppmc corpus <dir>                           R1 over every .qppm
 ```
 
 ## Building
+
+The `qec` and `sys` commands run R1 and R2 together and require a complete machine input:
+`--machine FILE`, a sibling `<input-stem>.machine`, or a complete inline declaration. File
+and inline declarations together are rejected. `lower` uses each source's sibling unless a
+shared file is explicitly supplied. Missing/incomplete inputs return a nonzero exit status.
+The OCaml R2 entry point is `Rules2.compile ~m ...`: the machine argument is mandatory.
+Inputs and outputs use `machine { key: value unit, ... }`. Every field requires its own unit:
+`total`, `ns`/`us`, `bits/us` or `qubits/us`. Time converts exactly to nanoseconds, with overflow
+checked; missing or dimensionally incorrect units are compilation errors.
+Machine latencies and factory size affect emitted instructions, and the selected capacities
+are carried into the output for resource verification. Capacity admission still requires the
+resource checker; successful compilation alone does not prove that the schedule fits.
+See [example machine inputs and contracts](../FormalRV/Examples/SYSTEM_SPECIFICATIONS.md).
+Authored system budgets use `spec gadgetName:` followed by an indented
+`resource { qubits: N total, runtime: T ns }`. `spec program:` supplies the whole-program
+target; `spec factory:` states implementation resource assumptions. `lower` preserves both
+lines of each named block, with their authored values, across regeneration.
+
+The QEC `resource { merges: ..., calls: ..., loops: ... }` footer is a static syntax
+census. It counts each retained loop and gadget body once, without expanding calls or
+multiplying by trip counts. It is not an execution-resource bound; use the allocation and
+service-resource certificates for capacity, total work and timing claims.
 
 ⚠ **opam is installed per-user via winget and its switch is NOT on the default `PATH`.**
 Without the environment `dune build` reports `Program ocamlc not found`, which reads like a
@@ -27,6 +98,13 @@ cd compiler && dune build
 ```
 
 ## `progc` — `.prog` → `.qppm`
+
+`progc --check` returns nonzero on a differing or missing artifact, or a refused
+source. Its equality check normalizes CRLF; the summary calls this line equality.
+`prepare_qppm` uses the same compiler and reads its result back with the QPPM
+parser, checks the expanded include source again, then installs the requested
+output atomically. Use it to review candidate outputs before reconciling
+hash-bound proof inputs. Repeatable output is not semantic correctness.
 
 ### What it is
 
@@ -74,7 +152,7 @@ $ ./compiler/_build/default/bin/main.exe progc --check
 
 ⚠ **The two refusals are real and named, not silent.** `50_Shor` and `ex_Shor` contain a
 quantum control over a gadget CALL, which needs the control pre-pass
-(`elimCtrlG` / `ctlClose`, `FormalRV/Audit/Vanilla/CtrlDescend.lean`). That pass takes a **slot
+(`elimCtrlG` / `ctlClose`, `FormalRV/Audit/Vanilla/Semantic/Composition/CtrlDescend.lean`). That pass takes a **slot
 table that is an INPUT, not a derivation** — at the naive value the inner copy address collides
 with the outer and the emitted instruction becomes `CX q q`, which CLEARS the wire and silently
 zeroes the control. Porting it means porting that hand-validated table, so `progc` refuses those
@@ -112,3 +190,143 @@ runs in Lean's interpreter.
    exhaustion, the four places an `inv` node could be separated from its body.
 4. **`≠`/`≤`/`≥` round-tripped through latin-1 and double-encoded**, so the replace never fired
    and every `if i ≠ 0:` in the corpus was refused. The source now uses ASCII escapes.
+
+
+### Machine supply and factory implementation contracts
+
+The QEC-to-system compiler rejects `cycle_ns` and `factory_tiles` as machine inputs.
+QEC cycle duration must be derived from a schedule and primitive latency/service constraints.
+There is no independent cycle header or implicit 1000-ns conversion.
+
+A configuration file selected by `--machine FILE` (or the sibling `.machine` path) may contain
+both a `machine { ... }` block and a separate `spec factory:` block. The factory contract uses
+physical `output_qubits` and `workspace_qubits`, a `latency` in ns, and explicit gate, decoder,
+classical-bandwidth and routing-bandwidth reservations. It is emitted unchanged as a contract;
+an existing output contract must agree during regeneration. Magic lowering requires this explicit
+workspace contract and continues to emit allocation and release of that workspace. Its resource
+proof remains an obligation of the chosen factory implementation.
+
+The compact resource scheduler uses the same structural path for supported rectangular loops
+with symbolic or literal bounds. It schedules their closed leaf once and retains named calls.
+Knowing the count does not license unrolling a loop at this entry point. Unsupported changing
+footprints or triangular loops retain their original schedules and still require admission.
+Concrete call analysis shares its 200,000-node traversal budget across all fresh callee
+instances. Fixed exported bodies and identical-argument summaries are reused. Reaching
+the budget preserves the complete input schedule; it does not omit operations or establish
+resource admission. The independently checked VM remains responsible for admission.
+`Examples/HierarchicalScalability` checks literal billion-trip compilation and reuse of existing
+Lean resource theorems at large symbolic counts. Other caller/callee analysis paths still need
+parameterized summaries; this is not a claim that all compiler analysis avoids expansion.
+
+# Ancilla preparation bandwidth
+
+Production machine input requires `ancilla_bandwidth: 64 qubits/us` (replace 64 with the
+authored hardware assumption). The compiler preserves it in the emitted machine block.
+Strict Lean resource admission reserves `ceil(1000 * count / duration_ns)` throughout each
+ancilla request and sums overlapping reservations. The duration remains `reset_ns`.
+Factory workspace acquisitions also pay preparation bandwidth over their request window.
+Allocations remain charged to physical qubit capacity until explicitly released.
+An emitted schedule still needs its Lean admission proof; emission alone is not admission.
+
+
+### Selective source call expansion
+
+`prepare_qec` accepts repeatable `--inline-gadget NAME` options. This optional
+source pass expands the selected calls before ordinary QPPM-to-QEC lowering;
+loops remain symbolic and other calls remain retained. It can resolve an
+incoming measurement record when a consumer needs the caller's producer map:
+
+```powershell
+prepare_qec input.qppm --code surface --distance 3 --inline-gadget consume --inline-gadget wrap -o output.qec
+```
+
+Scalar arguments are substituted simultaneously and loop/sum binders receive
+fresh names. Call placement shifts are preserved. Selected recursion, unknown
+names, argument-count errors, runtime record-valued actuals and expansion beyond
+200,000 source nodes refuse. An owner or producer named by `--zero-on-skip`
+cannot also be selected for expansion. The default path is unchanged.
+
+This does not supply missing input records or assume source-index separation.
+Unresolved aliases still refuse. The source-trace tests and public compiler/VM
+regression are executable evidence, not a proof relating expanded source to the
+authored source. Existing source-bound certificates are not reassigned.
+
+### Selecting the latest source record
+
+`prepare_qec --select-record-writers` optionally lowers ambiguous record reads
+in single Pauli-frame corrections using existing zero-or-one-trip QEC loops.
+Each branch tests source-index equality and selects the newest matching writer's
+actual parity band. It preserves each band's allocation depth. It can also test
+scalar-conditional writer presence and membership in one injective affine loop;
+the affine check uses the loop's actual lower bound, so `trip-1` over `[1,n)` is
+supported. This setting composes with `--inline-gadget NAME`.
+
+Every path needs an established producer. Missing fallback values, runtime-guarded
+writes without the existing explicit zero-on-skip contract,
+ambiguous ordering between loop writes, and corrections with non-frame bodies
+still refuse. At most 32 uncertain candidates are considered per read. No source
+precondition is assumed and no record is initialized implicitly. The default
+lowering remains unchanged. Native-plan certificate export refuses this optional
+path; its executable tests are not a new compiler refinement proof.
+
+Nested producer loops are supported when the loop footprint has one export for
+the source register and each outer producer range is a concrete natural range
+of at most 32 iterations. Only record metadata is expanded, newest iteration
+first; quantum loops remain symbolic. There are at most 32 resulting exports
+and 256 metadata expansion nodes. Symbolic outer ranges and ambiguous ordering
+among multiple exports still refuse. The inner producer must satisfy the same
+injectivity and membership checks as a single-loop writer.
+
+### Compiling an explicit parameter slice
+
+Repeatable `prepare_qec --specialize NAME=DECIMAL_NATURAL` options fix declared
+scalar parameters before lowering. The source file is preserved. The generated
+QEC applies only to those explicit values; a witness alone never specializes
+the source. Unknown, duplicate, negative, table-valued or witness-conflicting
+bindings refuse. The pass substitutes header bounds and bodies without capturing
+gadget formals or loop/sum binders, and removes fixed globals from the parameter
+and witness lists.
+
+In this mode, a retained gadget formal is also fixed and removed when every call
+in the closed source file supplies the same constant. Its actual is removed at
+all call sites together, repeatedly through wrappers. Differing call-site values
+keep the formal. This changes internal gadget interfaces for this program;
+it is not compilation of an externally callable library. No quantum loop is
+unrolled and no QParamQEC primitive is added. Specialization and call expansion
+are executable transformations without source-refinement certificates.
+
+### Exact table bounds in QEC indices
+
+QEC indices support `tablemax(table, bound)`, the maximum of the table entries at
+indices `0 <= i < bound`. Its value is zero for an empty range. Table entries need
+not be monotone. The operator uses the same declared table environment as `table[i]`.
+It belongs to the QEC index language; the source QPPM expression parser rejects it.
+
+R1 bounds binder-dependent reads by `tablemax(table, upper + 1)` when its bound analysis
+derives the index upper bound `upper`. Nested maxima are allowed. This preserves symbolic
+loops and gadget calls in the Shor examples. A maximum bounds the per-trip pitch;
+it does not assert that the total resource declaration is minimal. An unsupported
+index-bound expression still produces a refusal, rather than an assumed table shape.
+
+Each `ppmrot` invocation reserves fresh workspace. Its source-local ancilla and record
+bands are translated together at both endpoints, preserving their exact lengths.
+The Lean local matcher permits this translation; the independent file-scope checker
+still requires the resulting reservations to be within their headers and disjoint.
+`QParamQEC.TableMax`, `Compile.BandRelocation`, `Compile.ResourcePitch`, and
+`Compile.NativeResourceRegions` prove the corresponding finite-maximum and allocation laws.
+These component proofs do not claim refinement of the whole OCaml implementation.
+
+The direct `qec_sys` text reader now also accepts `when c[lo,hi), syndrome[lo,hi):`
+blocks, nested ascending loops, and `frame on <explicit bands> <Pauli factors>`.
+It preserves empty and overlapping parity groups and rejects malformed/trailing input.
+Merge-seam aliases remain refused by this reader because it does not yet reconstruct
+their binding context. These additions reuse R2 guard lowering and its existing selector
+service scheduling. `FormalRV/Examples/CompiledTextGuards` contains fresh direct CLI outputs,
+two machine/spec inputs, source-linked Lean control proofs, and independent VM audits.
+
+
+`export_lean --source-only` emits the actual parsed source tree and exact source/QEC text,
+while omitting the Lean target-tree definition. R1 still compiles the source and saves its
+actual `.qec` output. This smaller export is useful for source-only obligations such as the
+ranked recursive Lookup fuel proof; it is not target validation. The default full export is
+unchanged. Combining `--source-only` with `--certificate` is refused before writing outputs.

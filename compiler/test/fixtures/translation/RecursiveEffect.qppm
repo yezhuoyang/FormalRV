@@ -1,0 +1,10 @@
+code surface d=1
+gadget recurse(d):
+  measure Z data[0] -> c[0]
+  if d != 0:
+    for 0 <= i < 2:
+      when c[0]:
+        frame X data[0]
+      recurse(d-1)
+program[q: 1, c: 1]:
+  recurse(1)

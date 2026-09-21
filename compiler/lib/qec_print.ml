@@ -110,10 +110,10 @@ let stmt_lines (fam : string) (s : stmt) : string list =
           (pp (fold_pr f.logical)) (fmt_band b) ]
   | PpmRot r ->
       [ Printf.sprintf
-          "ppmrot(%spi/2^%s) %s with %s magic states rounds=%s ancilla%s c%s"
+          "ppmrot(%spi/2^%s) %s with %s magic states rounds=%s ancilla%s c%s requires=commuting_factors(P) commuting=%s"
           (if r.rneg then "-" else "") (pp (fold_pr r.rexp)) (fmt_target fam r.raxis)
           (pp (fold_pr r.rmagic)) (pp (fold_pr r.rrounds)) (fmt_band r.ranc)
-          (fmt_band r.rbits) ]
+          (fmt_band r.rbits) (if r.rcommuting then "proved" else "required") ]
   | CondFrame (sel, t) ->
       (* ★ THE SELECTOR NAMES ITS REGISTER, exactly as `decode` above already does.  `frame on
          c[0,3)` is the XOR-parity of a declared band; `frame on seam` is the open merge's parity,
@@ -206,7 +206,9 @@ let render (f : qec_file) : string =
   List.iter add (prog_lines fam 1 f.body);
   Buffer.contents buf
 
-(* ── The resource footer — a WORST-CASE bound, not an expectation. ───────── *)
+(* Static syntax census: each retained loop/gadget body is counted once, and
+   calls are not expanded. This footer is not a bound on executed service work,
+   magic-state demand, qubit capacity or runtime. *)
 
 type counts = { merges : int; extracts : int; decodes : int; allocs : int; magic : int
               ; frames : int; calls : int; loops : int; rots : int; logmeas : int

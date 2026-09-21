@@ -29,6 +29,17 @@
 open Gexpr
 open Qec_ast
 
+(* The optimized walk denotes naturals too. Refusal must reach the report's
+   WALK ABORTED path; machine-word wraparound is never an address or trip count. *)
+let arithmetic action =
+  try action () with Gexpr.Refused message -> failwith ("SSA arithmetic: " ^ message)
+let natural n = if n < 0 then failwith "SSA arithmetic: negative natural value" else n
+let natural_add a b = arithmetic (fun () -> Gexpr.checked_add a b)
+let natural_mul a b = arithmetic (fun () -> Gexpr.checked_mul a b)
+let natural_pow a b = arithmetic (fun () -> Gexpr.checked_pow a b)
+let call_depth name = failwith ("SSA check: call depth exhausted at `" ^ name ^ "`")
+let unknown_call name = failwith ("SSA check: undeclared callee `" ^ name ^ "`")
+
 (* ── §1.  Grounding.  Loops expand, calls inline, against a witness env. ─── *)
 
 type env = (string * int) list
@@ -148,15 +159,16 @@ let only_aborts (notes : string list) : bool =
      nodes become a handful of monomials.
 
    ★ IT IS THE SAME NUMBER.  `idx_eval` is a homomorphism from `Add`/`Mul` into
-     the naturals (a commutative semiring, also modulo the machine word), so
+     the naturals (a commutative semiring), so
      collecting like terms and distributing products preserves the value; `Sub`,
      `Pow`, `Div`, `Mod`, `Arr` are kept as ATOMS over normalised arguments and
      evaluated by exactly `idx_eval`'s arm — monus, floor, remainder, the same
      "division by zero" failure text.  The one cancellation, `(P+Q) - (P+R)`
      to `Q - R` on common monomials, is the identity `(p+q) ∸ (p+r) = q ∸ r` of
      the naturals, which `fold` already relies on syntactically.  An unbound name
-     raises the same "no witness value" failure; only WHICH of two unbound names
-     is reported first can differ from a left-to-right tree walk.
+     raises the same "no witness value" failure. Checked arithmetic refuses any
+     unrepresentable intermediate result; normalisation may therefore refuse
+     conservatively even when a differently ordered evaluation would fit.
    ⚠ MEMO BY IDENTITY, NEVER BY STRUCTURE.  A structural key would compare two
      10^5-node trees on every probe, which is the cost being removed. ──────── *)
 
@@ -167,12 +179,13 @@ type atom =
   | ADiv of poly * poly
   | AMod of poly * poly
   | AArr of string * poly
+  | ATableMax of string * poly
 
 (* A monomial is a sorted atom list (a product); a polynomial a list of
    (monomial, coefficient) sorted by monomial, every coefficient non-zero. *)
 and poly = (atom list * int) list
 
-let pconst (n : int) : poly = if n = 0 then [] else [ ([], n) ]
+let pconst (n : int) : poly = if natural n = 0 then [] else [ ([], n) ]
 
 let rec padd (a : poly) (b : poly) : poly =
   match (a, b) with
@@ -180,7 +193,7 @@ let rec padd (a : poly) (b : poly) : poly =
   | (ma, ca) :: ra, (mb, cb) :: rb ->
       let c = compare ma mb in
       if c = 0 then
-        let k = ca + cb in
+        let k = natural_add ca cb in
         if k = 0 then padd ra rb else (ma, k) :: padd ra rb
       else if c < 0 then (ma, ca) :: padd ra b
       else (mb, cb) :: padd a rb
@@ -189,7 +202,7 @@ let pmul (a : poly) (b : poly) : poly =
   List.fold_left
     (fun acc (ma, ca) ->
       List.fold_left
-        (fun acc (mb, cb) -> padd acc [ (List.sort compare (ma @ mb), ca * cb) ])
+        (fun acc (mb, cb) -> padd acc [ (List.sort compare (ma @ mb), natural_mul ca cb) ])
         acc b)
     [] a
 
@@ -232,8 +245,7 @@ let rec norm (x : idx) : poly =
   | Pow (a, b) -> (
       match (norm a, norm b) with
       | [ ([], x) ], [ ([], y) ] ->
-          let rec go acc k = if k <= 0 then acc else go (acc * x) (k - 1) in
-          pconst (go 1 y)
+          pconst (natural_pow x y)
       | a', [ ([], 1) ] -> a'
       | _, [] -> pconst 1
       | a', b' -> patom (APow (a', b')))
@@ -248,6 +260,7 @@ let rec norm (x : idx) : poly =
       | _, [ ([], 1) ] -> []
       | a', b' -> patom (AMod (a', b')))
   | Arr (nm, e) -> patom (AArr (nm, norm e))
+  | TableMax (nm, e) -> patom (ATableMax (nm, norm e))
 
 (* ── §1b.  ★ A DIVISION BY ZERO NAMES ITS DIVISOR. ────────────────────────
 
@@ -280,20 +293,24 @@ and pp_atom (t : atom) : string =
   | ADiv (a, b) -> "(" ^ pp_poly a ^ ")/(" ^ pp_poly b ^ ")"
   | AMod (a, b) -> "(" ^ pp_poly a ^ ")%(" ^ pp_poly b ^ ")"
   | AArr (nm, e) -> nm ^ "[" ^ pp_poly e ^ "]"
+  | ATableMax (nm, e) -> "tablemax(" ^ nm ^ ", " ^ pp_poly e ^ ")"
 
 let rec pev (env : string -> int) (p : poly) : int =
   List.fold_left
-    (fun acc (m, c) -> acc + (c * List.fold_left (fun r t -> r * aev env t) 1 m))
+    (fun acc (m, c) -> natural_add acc
+      (natural_mul c (List.fold_left (fun r t -> natural_mul r (aev env t)) 1 m)))
     0 p
 
 and aev (env : string -> int) (t : atom) : int =
   match t with
-  | AVar v -> env v
+  | ATableMax (nm, bound) ->
+      arithmetic (fun () -> Gexpr.idx_eval (fun name -> natural (env name))
+        (TableMax (nm, Lit (pev env bound))))
+  | AVar v -> natural (env v)
   | ASub (a, b) -> max 0 (pev env a - pev env b)                      (* MONUS *)
   | APow (a, b) ->
       let base = pev env a and e = pev env b in
-      let rec go acc k = if k <= 0 then acc else go (acc * base) (k - 1) in
-      go 1 e
+      natural_pow base e
   | ADiv (a, b) ->
       let x = pev env a and y = pev env b in
       if y = 0 then
@@ -319,7 +336,7 @@ and aev (env : string -> int) (t : atom) : int =
   | AArr (nm, e) -> (
       let k = pev env e in
       let elt = Printf.sprintf "%s[%d]" nm k in
-      try env elt
+      try natural (env elt)
       with Failure _ ->
         failwith
           (Printf.sprintf
@@ -376,23 +393,25 @@ let ev (e : env) (x : idx) : int = pev (lookup e) (norm_memo x)
       `(dbase, abase, cbase)` with no `#pa` appended, so the uniform "last argument
       is the base" rule would read `cbase` — a SYNDROME base — as an ancilla one. *)
 let is_extraction_gadget (nm : string) : bool =
-  let n = Qec_ast.callee_of nm in
-  String.equal n "surfaceRound" || String.equal n "surfaceRoundLogicalAncilla"
+  Sys_ast.extraction_role nm <> None
 
 let call_anc_offsets (off : int) (nm : string) (args : idx list) (e : env) : int * int =
   if is_extraction_gadget nm then
-    ((match args with _ :: ab :: _ -> off + ev e ab | _ -> off), off)
+    ((match args with _ :: ab :: _ -> natural_add off (ev e ab) | _ -> off), off)
   else
-    let o = match List.rev args with pa :: _ -> off + ev e pa | [] -> off in
+    let o = match List.rev args with pa :: _ -> natural_add off (ev e pa) | [] -> off in
     (o, o)
 
-(** How many qubits a site names.  ⚠ `shi` is the LAST index, INCLUSIVE, so the width is
-    `hi - lo + 1`; a site with no endpoint is one qubit.  Never less than 1 — a range that
-    grounds backwards is a defect for another check to report, not a reason to skip this one. *)
+(** A reached physical site must be nonempty. Inclusive width is `(hi+1)-lo` in naturals;
+    `(hi-lo)+1` would silently invent a qubit for an empty or reversed workspace. Such an
+    operand aborts this SSA walk with a named shape error, rather than passing vacuously. *)
 let site_width (e : env) (st : Sys_ast.site) : int =
   match st.Sys_ast.shi with
   | None -> 1
-  | Some h -> ( try max 1 ((ev e h - ev e st.Sys_ast.sidx) + 1) with Failure _ -> 1)
+  | Some h ->
+      let lower=ev e st.Sys_ast.sidx and upper=ev e h in
+      if upper < lower then failwith "SSA shape: empty or reversed physical range";
+      natural_add (upper-lower) 1
 
 (** Which of the two a site answers to.  ⚠ `RSurg` is a DATA qubit the merge adds and
     is drawn from the gadget's own cursor, so it is frame-local like `RAnc`. *)
@@ -431,18 +450,20 @@ let anc_off (off : int) (offp : int) (r : Sys_ast.reg) : int =
      A completed walk turned into an aborted one: a REGRESSION, and one abort
      traded for eight.  So the bracket wins wherever the artifact can state it. *)
 let trip_range (e : env) (v : string) (lo : idx) (hi : idx) : int * int =
-  if not (Qec_ast.is_guard_binder v) then (ev e lo, ev e hi)
+  let extent = arithmetic (fun () -> Loop_reservation.admit
+    ~guard_candidate:(Qec_ast.is_guard_binder v) ~lo ~hi) in
+  if not (Loop_reservation.singleton extent) then (ev e lo, ev e hi)
   else
-    (* `lo` is the literal 0 at both emission sites; read it rather than assume. *)
-    let l = (match lo with Lit k -> k | _ -> 0) in
-    try (l, ev e hi) with Failure _ -> (l, l + 1)
+    (* The actual lower endpoint must be known even for a proven singleton. *)
+    let l = ev e lo in
+    try (l, ev e hi) with Failure _ -> (l, natural_add l 1)
 
 
 (** A band the program writes, with a label saying where it came from. *)
 type site = { s_lo : int; s_hi : int; s_what : string }
 
 let gadget_of (f : qec_file) (nm : string) : gadget option =
-  List.find_opt (fun (g : gadget) -> String.equal g.gname (Qec_ast.callee_of nm)) f.gadgets
+  List.find_opt (fun (g : gadget) -> String.equal g.gname nm) f.gadgets
 
 (** Collect every syndrome band and every ancilla band, grounded.
     [fuel] bounds call nesting so a cyclic table cannot hang the checker. *)
@@ -486,7 +507,7 @@ let rec collect (f : qec_file) (e : env) (o : offs) (fuel : int) (path : string)
              "SSA check: call depth exhausted at `%s` — the gadget table is cyclic" nm)
       else
         match gadget_of f nm with
-        | None -> ()   (* an undeclared callee is A2d's problem, not this one *)
+        | None -> unknown_call nm
         | Some g ->
             (* ⚠⚠ A REGISTER FORMAL IS NOT AN INDEX, AND EVALUATING IT ABORTS THE WALK.
                A gadget now declares the register it addresses - `Surface[3] Q` - and the call
@@ -524,16 +545,16 @@ let rec collect (f : qec_file) (e : env) (o : offs) (fuel : int) (path : string)
             let o' =
               match List.rev args with
               | cr :: cb :: lab :: ab :: _ ->
-                  { o_anc = o.o_anc + ev e ab
-                  ; o_lanc = o.o_lanc + ev e lab
-                  ; o_syn = o.o_syn + ev e cb
-                  ; o_rec = o.o_rec + ev e cr }
+                  { o_anc = natural_add o.o_anc (ev e ab)
+                  ; o_lanc = natural_add o.o_lanc (ev e lab)
+                  ; o_syn = natural_add o.o_syn (ev e cb)
+                  ; o_rec = natural_add o.o_rec (ev e cr) }
               | _ -> o
             in
             collect f e' o' (fuel - 1) (path ^ "/" ^ nm) syn rec_ anc lanc g.gbody)
   | Stmt s -> (
       let add ?(off = 0) r lo hi what =
-        let a = off + ev e lo and b = off + ev e hi in
+        let a = natural_add off (ev e lo) and b = natural_add off (ev e hi) in
         if b > a then r := { s_lo = a; s_hi = b; s_what = path ^ " " ^ what } :: !r
       in
       match s with
@@ -780,7 +801,7 @@ let check_ancillas ?(file_params : string list = []) (f : Sys_ast.sys_file) (wit
   let open Sys_ast in
   let seen : (int, string) Hashtbl.t = Hashtbl.create 4096 in
   let notes = ref [] and allocs = ref 0 and distinct = ref 0 in
-  let gad nm = List.find_opt (fun (g : gadget) -> String.equal g.gname (Qec_ast.callee_of nm)) f.gadgets in
+  let gad nm = List.find_opt (fun (g : gadget) -> String.equal g.gname nm) f.gadgets in
   let rec walk ?(off = 0) ?(offp = 0) (e : env) (fuel : int) (path : string) (p : prog) : unit =
     match p with
     | Skip -> ()
@@ -793,14 +814,15 @@ let check_ancillas ?(file_params : string list = []) (f : Sys_ast.sys_file) (wit
     (* ⚠ UNCONDITIONALLY — see `collect`: a guard is runtime, SSA is static. *)
     | Guard (_, b) -> walk ~off ~offp e fuel (path ^ "/when") b
     | Call (nm, args, _) -> (
-        if fuel <= 0 then ()
+        if fuel <= 0 then call_depth nm
         else
           match gad nm with
-          | None -> ()
+          | None -> unknown_call nm
           | Some g ->
-              let n = min (List.length g.gformals) (List.length args) in
+              let n = List.length g.gformals in
+              if n <> List.length args then failwith ("SSA check: wrong call arity at `" ^ nm ^ "`");
               let e' =
-                List.init n (fun i -> (List.nth g.gformals i, ev e (List.nth args i))) @ e
+                List.init n (fun i -> (List.nth g.gformals i, ev e (List.nth args i))) @ witness
               in
               (* ⚠ THE POSITION DEPENDS ON THE CALLEE, and `shift_pa` already
                  encodes the same split: `surfaceRound` predates the `#pa`
@@ -822,10 +844,9 @@ let check_ancillas ?(file_params : string list = []) (f : Sys_ast.sys_file) (wit
                other eight as never allocated.  `check_requests` already expanded the
                count on its side; the two now agree, and the artifact says the range
                out loud (`Sys_ast.op_line`).
-               ⚠ A count that cannot be grounded falls back to 1 rather than aborting
-                 the walk — the same fallback `check_requests` uses, for the same
-                 reason: one un-groundable request must not blind the whole check. *)
-            let w = try max 1 (ev e n) with Failure _ -> 1 in
+               An ungroundable count aborts the walk: checking only the base would
+               not establish anything about the complete request. *)
+            let w = max 1 (ev e n) in
             List.iter
               (fun (st : Sys_ast.site) ->
                 (* ★ THE REGISTER IS PART OF THE IDENTITY.  `a[7]` and `ap[7]` are
@@ -836,9 +857,9 @@ let check_ancillas ?(file_params : string list = []) (f : Sys_ast.sys_file) (wit
                    and now draw from one cursor, so keying them apart would hide a
                    collision between a patch and a physical ancilla - which is the
                    whole reason the two spaces were merged rather than just renamed. *)
-                let k0 = (anc_off off offp st.sreg + ev e st.sidx) * 2 in
+                let k0 = natural_mul (natural_add (anc_off off offp st.sreg) (ev e st.sidx)) 2 in
                 for j = 0 to w - 1 do
-                  let k = k0 + (j * 2) in
+                  let k = natural_add k0 (natural_mul j 2) in
                   incr allocs;
                   match Hashtbl.find_opt seen k with
                   | Some where ->
@@ -868,10 +889,10 @@ let check_ancillas ?(file_params : string list = []) (f : Sys_ast.sys_file) (wit
         | RequestMagic _ ->
             List.iter
               (fun (st : Sys_ast.site) ->
-                let k0 = (anc_off off offp st.sreg + ev e st.sidx) * 2 in
+                let k0 = natural_mul (natural_add (anc_off off offp st.sreg) (ev e st.sidx)) 2 in
                 let w = site_width e st in
                 for j = 0 to w - 1 do
-                  let k = k0 + (j * 2) in
+                  let k = natural_add k0 (natural_mul j 2) in
                   incr allocs;
                   match Hashtbl.find_opt seen k with
                   | Some where ->
@@ -1105,8 +1126,8 @@ let call_bit_offsets (g : Sys_ast.gadget) (args : idx list) (e : env) (o : offs)
   in
   { o with
     o_syn =
-      o.o_syn + (match arg_named [ "rv_synbase"; "cbase" ] with Some v -> v | None -> 0)
-  ; o_rec = o.o_rec + (match arg_named [ "rv_recbase" ] with Some v -> v | None -> 0) }
+      natural_add o.o_syn (match arg_named [ "rv_synbase"; "cbase" ] with Some v -> v | None -> 0)
+  ; o_rec = natural_add o.o_rec (match arg_named [ "rv_recbase" ] with Some v -> v | None -> 0) }
 
 (* ── §5a.  ★★ THE WRITTEN SET IS A BITSET; A DEFECT IS NAMED BY A SECOND WALK.
 
@@ -1212,7 +1233,7 @@ let check_bits ?(file_params : string list = []) (f : Sys_ast.sys_file) (witness
     if is_abort_note s then shown := s :: !shown
     else if !nonabort_shown < 5 then (incr nonabort_shown; shown := s :: !shown)
   in
-  let gad nm = List.find_opt (fun (g : gadget) -> String.equal g.gname (Qec_ast.callee_of nm)) f.gadgets in
+  let gad nm = List.find_opt (fun (g : gadget) -> String.equal g.gname nm) f.gadgets in
   (* ★ THE BASE IS GROUNDED ONCE PER BAND, and the per-bit key is arithmetic on
      it.  `key o e b i` re-evaluated `b.rbase` for every `i` of the band — 48
      evaluations of one base per extraction band, and that base is the cursor
@@ -1222,10 +1243,10 @@ let check_bits ?(file_params : string list = []) (f : Sys_ast.sys_file) (witness
        shares an index space with `CSyn` and must share a key — treating the two
        tags as two registers would make exactly the collision this check exists
        for invisible. *)
-    (match b.rreg with CSyn | CSeam -> o.o_syn | CRec -> o.o_rec) + ev e b.rbase
+    natural_add (match b.rreg with CSyn | CSeam | CScratch -> o.o_syn | CRec -> o.o_rec) (ev e b.rbase)
   in
   let key (b : rec_band) (base : int) (i : int) =
-    ((base + i) * 2) + (match b.rreg with CSyn | CSeam -> 0 | CRec -> 1)
+    natural_add (natural_mul (natural_add base i) 2) (match b.rreg with CSyn | CSeam -> 0 | CRec | CScratch -> 1)
   in
   let show k = (if k mod 2 = 0 then "syndrome[" else "c[") ^ string_of_int (k / 2) ^ "]" in
   (* One walk, three uses: `on_write`/`on_read` receive every grounded bit key
@@ -1242,14 +1263,15 @@ let check_bits ?(file_params : string list = []) (f : Sys_ast.sys_file) (witness
         done
     | Guard (_, b) -> walk on_write on_read o e fuel (path ^ "/when") b
     | Call (nm, args, _) -> (
-        if fuel <= 0 then ()
+        if fuel <= 0 then call_depth nm
         else
           match gad nm with
-          | None -> ()
+          | None -> unknown_call nm
           | Some g ->
-              let n = min (List.length g.gformals) (List.length args) in
+              let n = List.length g.gformals in
+              if n <> List.length args then failwith ("SSA check: wrong call arity at `" ^ nm ^ "`");
               let e' =
-                List.init n (fun i -> (List.nth g.gformals i, ev e (List.nth args i))) @ e
+                List.init n (fun i -> (List.nth g.gformals i, ev e (List.nth args i))) @ witness
               in
               walk on_write on_read (call_bit_offsets g args e o) e' (fuel - 1)
                 (path ^ "/" ^ nm) g.gbody)
@@ -1482,11 +1504,11 @@ let check_requests ?(file_params : string list = []) (f : Sys_ast.sys_file) (wit
   let open Sys_ast in
   let held : (int, string) Hashtbl.t = Hashtbl.create 8192 in
   let notes = ref [] and uses = ref 0 and reqd = ref 0 and exempt = ref 0 in
-  let gad nm = List.find_opt (fun (g : gadget) -> String.equal g.gname (Qec_ast.callee_of nm)) f.gadgets in
+  let gad nm = List.find_opt (fun (g : gadget) -> String.equal g.gname nm) f.gadgets in
   let key (off : int) (offp : int) (e : env) (st : site) : int option =
     match reg_class st.sreg with
     | None -> None
-    | Some cls -> Some (((anc_off off offp st.sreg + ev e st.sidx) * 4) + cls)
+    | Some cls -> Some (natural_add (natural_mul (natural_add (anc_off off offp st.sreg) (ev e st.sidx)) 4) cls)
   in
   let show k =
     let cls = k mod 4 and i = k / 4 in
@@ -1505,14 +1527,15 @@ let check_requests ?(file_params : string list = []) (f : Sys_ast.sys_file) (wit
     (* ⚠ UNCONDITIONALLY — see `collect`: a guard is runtime, SSA is static. *)
     | Guard (_, b) -> walk ~off ~offp e fuel (path ^ "/when") b
     | Call (nm, args, _) -> (
-        if fuel <= 0 then ()
+        if fuel <= 0 then call_depth nm
         else
           match gad nm with
-          | None -> ()
+          | None -> unknown_call nm
           | Some g ->
-              let n = min (List.length g.gformals) (List.length args) in
+              let n = List.length g.gformals in
+              if n <> List.length args then failwith ("SSA check: wrong call arity at `" ^ nm ^ "`");
               let e' =
-                List.init n (fun i -> (List.nth g.gformals i, ev e (List.nth args i))) @ e
+                List.init n (fun i -> (List.nth g.gformals i, ev e (List.nth args i))) @ witness
               in
               (* Same convention `check_ancillas` uses, from the same one place:
                  `surfaceRound` predates the `rv_` convention and carries its ancilla
@@ -1528,11 +1551,11 @@ let check_requests ?(file_params : string list = []) (f : Sys_ast.sys_file) (wit
                 anything addressed them.  Invisible until patches became ranges of
                 the one `ancilla` register - before that every request was count=1 in
                 the space this check walks, so base-only was accidentally right. *)
-             let w = try max 1 (ev e n) with Failure _ -> 1 in
+             let w = max 1 (ev e n) in
              List.iter
                (fun st ->
                  match key off offp e st with
-                 | Some k -> incr reqd; for i = 0 to w - 1 do Hashtbl.replace held (k + (i * 4)) path done
+                 | Some k -> incr reqd; for i = 0 to w - 1 do Hashtbl.replace held (natural_add k (natural_mul i 4)) path done
                  | None ->
                      notes :=
                        Printf.sprintf
@@ -1555,7 +1578,7 @@ let check_requests ?(file_params : string list = []) (f : Sys_ast.sys_file) (wit
                  | Some k0 ->
                      let w = site_width e st in
                      incr reqd;
-                     for j = 0 to w - 1 do Hashtbl.replace held (k0 + (j * 4)) path done
+                     for j = 0 to w - 1 do Hashtbl.replace held (natural_add k0 (natural_mul j 4)) path done
                  | None -> ())
                o.work
          | _ ->
@@ -1574,7 +1597,7 @@ let check_requests ?(file_params : string list = []) (f : Sys_ast.sys_file) (wit
                  | Some k0 ->
                      let w = site_width e st in
                      for j = 0 to w - 1 do
-                       let k = k0 + (j * 4) in
+                       let k = natural_add k0 (natural_mul j 4) in
                        incr uses;
                        if not (Hashtbl.mem held k) then
                          notes :=
@@ -1723,7 +1746,7 @@ let bcls_of_reg : Sys_ast.reg -> bcls = function
   | Sys_ast.RSyn -> BSyn
 
 let bcls_of_creg : Sys_ast.creg -> bcls = function
-  | Sys_ast.CRec -> BC
+  | Sys_ast.CRec | Sys_ast.CScratch -> BC
   | Sys_ast.CSyn | Sys_ast.CSeam -> BSyn
 
 let bound_of (t : Sys_ast.totals) : bcls -> idx = function
@@ -1755,7 +1778,7 @@ let bound_of (t : Sys_ast.totals) : bcls -> idx = function
 let check_declared ?(file_params : string list = []) (f : Sys_ast.sys_file) (witness : env) : decl_report =
   let open Sys_ast in
   let notes = ref [] and units = ref 0 and checked = ref 0 in
-  let gad nm = List.find_opt (fun (g : gadget) -> String.equal g.gname (Qec_ast.callee_of nm)) f.gadgets in
+  let gad nm = List.find_opt (fun (g : gadget) -> String.equal g.gname nm) f.gadgets in
   let unit_ (name : string) (decl : totals) (base : env) (p : prog) : unit =
     incr units;
     let seen : (string, unit) Hashtbl.t = Hashtbl.create 16 in
@@ -1814,14 +1837,15 @@ let check_declared ?(file_params : string list = []) (f : Sys_ast.sys_file) (wit
           done
       | Guard (_, b) -> walk ~off ~offp o e fuel (path ^ "/when") b
       | Call (nm, args, _) -> (
-          if fuel <= 0 then ()
+          if fuel <= 0 then call_depth nm
           else
             match gad nm with
-            | None -> ()
+            | None -> unknown_call nm
             | Some g ->
-                let n = min (List.length g.gformals) (List.length args) in
+                let n = List.length g.gformals in
+              if n <> List.length args then failwith ("SSA check: wrong call arity at `" ^ nm ^ "`");
                 let e' =
-                  List.init n (fun i -> (List.nth g.gformals i, ev e (List.nth args i))) @ e
+                  List.init n (fun i -> (List.nth g.gformals i, ev e (List.nth args i))) @ witness
                 in
                 let off', offp' = call_anc_offsets off nm args e in
                 walk ~off:off' ~offp:offp' (call_bit_offsets g args e o) e' (fuel - 1)
@@ -1834,19 +1858,19 @@ let check_declared ?(file_params : string list = []) (f : Sys_ast.sys_file) (wit
                  globally — a gadget's `data[a*9]` is an absolute wire, which is why
                  `dbase` is a formal and not a base. *)
               let base = (if cls = BData then 0 else anc_off off offp st.sreg) in
-              hit cls (base + ev e st.sidx) path;
+              hit cls (natural_add base (ev e st.sidx)) path;
               (* ⚠ AND ITS LAST QUBIT.  A block's base can sit inside the declaration while its
                  top runs past it; testing only the base is testing the half that never fails. *)
               (match st.shi with
-               | Some h -> hit cls (base + ev e h) path
+               | Some h -> hit cls (natural_add base (ev e h)) path
                | None -> ()))
             (op.sites @ op.consumes);
           List.iter
             (fun (b : rec_band) ->
               let cls = bcls_of_creg b.rreg in
               let w = ev e b.rlen in
-              let bse = (match cls with BC -> o.o_rec | _ -> o.o_syn) + ev e b.rbase in
-              if w > 0 then hit cls (bse + w - 1) path)
+              let bse = natural_add (match b.rreg with CRec -> o.o_rec | _ -> o.o_syn) (ev e b.rbase) in
+              if w > 0 then hit cls (natural_add bse (w - 1)) path)
             (op.writes @ op.reads)
     in
     try walk no_offs base 64 name p

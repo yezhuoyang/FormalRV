@@ -1,0 +1,90 @@
+(* Preserve typed family identity until it becomes a disjoint physical data base. *)
+open Gexpr
+open Qec_ast
+type family = { name : string; code : Code.block; count : idx; base : idx }
+type t = family list
+exception Invalid of string
+let bad fmt = Printf.ksprintf (fun s -> raise(Invalid s)) fmt
+let operand_base = "operand_codes"
+let merged_name n = "merged_operand_" ^ string_of_int n
+let data fs = List.filter (fun f -> f.name<>"LogicalAncilla") fs
+let find fs name = match List.find_opt (fun f -> f.name=name) fs with
+  | Some f -> f | None -> bad "QEC layout: undeclared family %s" name
+let code fs name = (find fs name).code
+let physical_width fs = List.fold_left (fun sum f -> fold(Add(sum,Mul(f.count,Lit f.code.n)))) (Lit 0) (data fs)
+let blocks fs = List.fold_left (fun sum f -> fold(Add(sum,f.count))) (Lit 0) (data fs)
+let base fs (f:lfactor) = let family=find fs f.lfam in fold(Add(family.base,Mul(f.patch,Lit family.code.n)))
+let rounds code_of target = List.fold_left (fun n (f:lfactor) -> max n (Code.rounds(code_of f.lfam))) 1 target
+let weighted_slots code_of target =
+  let slots,_=distinct_block_slots target in
+  let finish=ref(Lit 0) in
+  let slots=List.map (fun (f,first,_) ->
+    let prefix= !finish in
+    let checks=Code.check_count(code_of f.lfam) in
+    finish:=fold(Add(prefix,Mul(first,Lit checks)));
+    f,first,prefix,checks) slots in
+  slots,!finish
+
+let is_multi (file:qec_file) = List.length file.codes<>1 ||
+  List.length(List.filter (function FFam(_,_,n)->n<>"LogicalAncilla"|_->false) file.prog_formals)>1
+
+let admit (file:qec_file) =
+  let seen=Hashtbl.create 8 in
+  List.iter (fun c ->
+    if Hashtbl.mem seen c.Code.name then bad "QEC layout: duplicate code %s" c.name;
+    Hashtbl.add seen c.name ();
+    if c.name=operand_base then bad "QEC layout: reserved code name %s" c.name;
+    let wf=Code.check_wf c in
+    if not wf.wf_ok then bad "QEC layout: invalid code %s: %s" c.name (String.concat "; " wf.wf_notes)) file.codes;
+  let offset=ref(Lit 0) and names=ref [] in
+  let fs=List.filter_map (function FIdx _ -> None | FFam(ty,count,name) ->
+    if List.mem name !names then bad "QEC layout: duplicate family %s" name;
+    names:=name::!names;
+    let code=match List.find_opt(fun c->c.Code.name=ty) file.codes with
+      | Some c -> c | None -> bad "QEC layout: undeclared code %s" ty in
+    (match fold count with Lit n when n<0 -> bad "QEC layout: negative extent" | _ -> ());
+    let base=if name="LogicalAncilla" then Lit 0 else !offset in
+    if name<>"LogicalAncilla" then offset:=fold(Add(base,Mul(count,Lit code.n)));
+    Some{name;code;count;base}) file.prog_formals in
+  if data fs=[] then bad "QEC layout: typed data families are required";
+  (match file.prog_q with Some n when fold n=blocks fs -> ()
+    | _ -> bad "QEC layout: program LogicData bound must equal the sum of typed family extents");
+  List.iter (fun g ->
+    let declarations=List.filter_map(function FIdx _->None|FFam(t,n,f)->Some(t,n,f)) g.gformals in
+    List.iter (fun f -> match List.find_opt(fun(_,_,name)->name=f.name) declarations with
+      | Some(ty,count,_) when ty=f.code.name && (f.name="LogicalAncilla" || fold count=fold f.count) -> ()
+      | _ -> bad "QEC layout: gadget %s must preserve the global binding of %s" g.gname f.name) fs;
+    List.iter (fun(_,_,name)->ignore(find fs name)) declarations) file.gadgets;
+  let inspect body =
+    let rec walk binders = function
+      | Skip | Call _ -> ()
+      | Seq(a,b) -> walk binders a;walk binders b
+      | Guard(_,b) -> walk binders b
+      | ForRange(v,lo,hi,b) -> walk ((v,(lo,hi))::binders) b
+      | Stmt s ->
+          (match s with
+           | MergeOp(target,Some m) ->
+               (match List.find_opt(fun(name,_,_)->name=m.mty) file.merged_decls with
+                | Some(_,base,count) when count=List.length target &&
+                    (base=operand_base || List.for_all(fun f->(code fs f.lfam).Code.name=base) target) -> ()
+                | _ -> bad "QEC layout: merge does not match its declared operand-code construction")
+           | Alloc(ALogical,_) | PrepState _ | Magic _ -> ignore(find fs "LogicalAncilla")
+           | _ -> ());
+          let factors=match s with
+            | Extract(_,Some st) when st.eparents=None && List.exists(fun f->f.name=st.eblk.fam) fs ->
+                if st.eblocks<=0 then bad "QEC layout: extraction block count must be positive";
+                List.init st.eblocks (Qec_extraction_targets.direct_factor st.eblk)
+            | _ -> Qec_operand_families.factors s in
+          List.iter(fun (f:lfactor) ->
+          let family=find fs f.lfam in
+          (match Code_layout.interval binders f.logical with
+           | Some(a,b) when a>=0 && b<family.code.k -> ()
+           | _ -> bad "QEC layout: logical index %s is not within %s (k=%d)" (pp f.logical) f.lfam family.code.k);
+          if f.lfam<>"LogicalAncilla" then
+            match Code_layout.interval binders f.patch,fold family.count with
+            | Some(a,b),Lit n when a>=0 && b<n -> ()
+            | _ -> bad "QEC layout: block index %s is not within family %s" (pp f.patch) f.lfam)
+          factors in
+    walk [] body in
+  inspect file.body;List.iter(fun g->inspect g.gbody) file.gadgets;
+  fs

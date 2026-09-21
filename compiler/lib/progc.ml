@@ -146,7 +146,7 @@ let src_of (nm : string) : string =
   | "cuccaro" -> "FormalRV/Arithmetic/Cuccaro/cuccaro.prog"
   | "gidney" -> "FormalRV/Arithmetic/RippleCarryAdder/gidney.prog"
   | "modmult" -> "FormalRV/Arithmetic/ModMult/modmult.prog"
-  | "50_Shor" -> "FormalRV/Audit/Vanilla/50_Shor.prog"
+  | "50_Shor" -> "FormalRV/Examples/Shor/50_Shor.prog"
   | "60_GE2021" -> "FormalRV/Audit/GidneyEkera2021/60_GE2021.prog"
   | "70_Gidney2025" -> "FormalRV/Audit/Gidney2025/70_Gidney2025.prog"
   | "80_CainXu2026" -> "FormalRV/Audit/CainXu2026/80_CainXu2026.prog"
@@ -291,9 +291,12 @@ let rec subst_circ (s : (string * gexpr) list) (c : circ) : circ =
   | CMeasure (q, c') -> CMeasure (e q, e c')
   | CCif (c', b) -> CCif (e c', subst_circ s b)
   | CEmbed (o, b) -> CEmbed (e o, subst_circ s b)
-  | CForRange (v, lo, hi, b) -> CForRange (v, e lo, e hi, subst_circ s b)
-  | CForRangeH (v, lo, hi, b) -> CForRangeH (v, e lo, e hi, subst_circ s b)
-  | CForRangeDown (v, hi, b) -> CForRangeDown (v, e hi, subst_circ s b)
+  | CForRange (v, lo, hi, b) ->
+      CForRange (v, e lo, e hi, subst_circ (List.filter (fun (n, _) -> n <> v) s) b)
+  | CForRangeH (v, lo, hi, b) ->
+      CForRangeH (v, e lo, e hi, subst_circ (List.filter (fun (n, _) -> n <> v) s) b)
+  | CForRangeDown (v, hi, b) ->
+      CForRangeDown (v, e hi, subst_circ (List.filter (fun (n, _) -> n <> v) s) b)
   | CIte (p, a, b) ->
       let p' =
         match p with
@@ -302,7 +305,76 @@ let rec subst_circ (s : (string * gexpr) list) (c : circ) : circ =
         | PTestBit (x, y) -> PTestBit (e x, e y)
       in
       CIte (p', subst_circ s a, subst_circ s b)
-  | CCall (nm, args, m) -> CCall (nm, List.map e args, m)
+  | CCall (nm, args, m) ->
+      let sm = List.filter (fun (n, _) -> n <> idx_var) s in
+      let m' = match m with
+        | MGen x -> MGen (subst_e sm x)
+        | MTable xs -> MTable (List.map (subst_e sm) xs)
+      in
+      CCall (nm, List.map e args, m')
+
+(* Source reversal, matching Circ.reverse. It is used only after reverse_closure_ok.
+   Measurement/feedforward PPM instructions are never reversed. *)
+let rec reverse_circ = function
+  | CSeq (a, b) -> CSeq (reverse_circ b, reverse_circ a)
+  | CCall (nm, args, m) ->
+      CCall ((if is_reversed nm then callee_of nm else rev_prefix ^ nm), args, m)
+  | CCif (c, b) -> CCif (c, reverse_circ b)
+  | CCtrl (q, b) -> CCtrl (q, reverse_circ b)
+  | CEmbed (o, b) -> CEmbed (o, reverse_circ b)
+  | CIte (p, a, b) -> CIte (p, reverse_circ a, reverse_circ b)
+  | CForRange (v, lo, hi, b) | CForRangeH (v, lo, hi, b) ->
+      let backwards = GSub (GSub (GAdd (lo, hi), GLit 1), GVar v) in
+      CForRange (v, lo, hi, subst_circ [v, backwards] (reverse_circ b))
+  | CForRangeDown (v, hi, b) -> CForRange (v, GLit 0, hi, reverse_circ b)
+  | c -> c
+
+let rec reverse_body_ok = function
+  | CRz _ | CMeasure _ -> false
+  | CCif (_, b) | CCtrl (_, b) | CEmbed (_, b) -> reverse_body_ok b
+  | CSeq (a, b) | CIte (_, a, b) -> reverse_body_ok a && reverse_body_ok b
+  | CForRange (_, _, _, b) | CForRangeH (_, _, _, b) | CForRangeDown (_, _, b) ->
+      reverse_body_ok b
+  | _ -> true
+
+let rec reverse_closure_ok gs fuel nm =
+  if fuel <= 0 then false else
+  match List.find_opt (fun (g : gadget_decl) -> g.dname = nm) gs with
+  | None -> false
+  | Some g -> reverse_body_ok g.dbody &&
+      List.for_all (fun (called, _) -> reverse_closure_ok gs (fuel - 1) (callee_of called))
+        (call_arg_sites g.dbody)
+
+let erase_dups (l : 'a list) : 'a list =
+  List.rev (List.fold_left (fun acc x -> if List.mem x acc then acc else x :: acc) [] l)
+
+let materialize_reverses (f : prog_file) : prog_file =
+  let gs = f.fgadgets in
+  if List.exists (fun (g : gadget_decl) -> is_reversed g.dname) gs then
+    err "source gadget names must not use the reserved reverse marker";
+  let roots = List.map (fun p -> p.pbody) f.fprograms @ List.map (fun g -> g.dbody) gs in
+  let selected names =
+    List.filter_map (fun (g : gadget_decl) ->
+      if List.mem (rev_prefix ^ g.dname) names then
+        Some {g with dname = rev_prefix ^ g.dname; dbody = reverse_circ g.dbody}
+      else None) gs
+  in
+  let rec close fuel names =
+    let bodies = roots @ List.map (fun g -> g.dbody) (selected names) in
+    let pending = bodies |> List.concat_map call_arg_sites |> List.map fst
+      |> List.filter (fun n -> is_reversed n && not (List.mem n names)) |> erase_dups in
+    if pending = [] then selected names else begin
+      if fuel <= 0 then err "reverse gadget closure did not stabilize";
+      List.iter (fun nm ->
+        let key = callee_of nm in
+        if not (List.exists (fun (g : gadget_decl) -> g.dname = key) gs) then
+          err "reversed call `%s` has no source gadget `%s`" nm key;
+        if not (reverse_closure_ok gs (List.length gs + 1) key) then
+          err "source gadget `%s` has no supported reversible call closure" key) pending;
+      close (fuel - 1) (names @ pending)
+    end
+  in
+  {f with fgadgets = gs @ close (List.length gs + 1) []}
 
 (** ★★ EACH PROGRAM RESOLVES ITS OWN BASE; a GADGET's `c[k]` is `k` in its own
     0-based namespace, so the base is not `0` — it is ABSENT.  ⚠ Substituting
@@ -332,9 +404,6 @@ let resolve_rec_args (f : prog_file) : prog_file =
 
 type ppm_gadget = { qname : string; qparams : string list; qbody : Qppm_ast.ast }
 
-let erase_dups (l : 'a list) : 'a list =
-  List.rev (List.fold_left (fun acc x -> if List.mem x acc then acc else x :: acc) [] l)
-
 let memo_pass (gs : ppm_gadget list) (seed : memo) : memo =
   List.fold_left
     (fun m g ->
@@ -357,7 +426,7 @@ let rec callees_of : Qppm_ast.ast -> string list = function
      `bound:` label were computed against an incomplete graph.  Byte-neutral on
      this corpus — `mcz` already reaches `andChain` through its FORWARD call — and
      wrong the moment a gadget is only ever reached backwards. *)
-  | Call (nm, _, _) -> [ Prog.callee_of nm ]
+  | Call (nm, _, _) -> [ nm ]
   | App (a, b) -> callees_of a @ callees_of b
   | Cond (_, b) | Embed (_, b) -> callees_of b
   | Ite (_, x, y) -> callees_of x @ callees_of y
@@ -393,16 +462,194 @@ let paren_e (e : gexpr) : string =
   match f with GLit _ | GVar _ -> pretty f | _ -> "(" ^ pretty f ^ ")"
 
 let within_suffix = "  within ||.|| <= "
+let probability_suffix = "  within probability <= "
+
+let spec_keyword t =
+  List.exists (fun k -> starts_with k t)
+    ["requires"; "assumes"; "ensures"; "outcomes"; "resource"; "∀"; "∃"; "verify"]
+
+(* Recognize the same optional inline binder form as Lean's peelBinders. The binder
+   remains verbatim in the replacement; unsupported ambiguous heads are refused. *)
+let clause_parts name line =
+  let t = trim line in
+  let drop n = trim (String.sub t n (String.length t - n)) in
+  if starts_with name t then Some ("", drop (String.length name))
+  else if starts_with "∀" t || starts_with "∃" t then
+    match split_on name t with
+    | [before; body] when ends_with "." (trim before) -> Some (trim before ^ " ", trim body)
+    | _ -> None
+  else None
+
+let logical_spec_lines lines =
+  let finish acc current = if trim current = "" then acc else acc @ [trim current] in
+  let rec go acc current = function
+    | [] -> finish acc current
+    | line :: rest ->
+        let t = trim (List.hd (split_on "#" line)) in
+        if t = "" then go acc current rest
+        else if spec_keyword t then go (finish acc current) t rest
+        else go acc (current ^ " " ^ t) rest in
+  go [] "" lines
+
+(* Only collect the selected clause, including its continuations. *)
+let clause_text name lines =
+  let logical = logical_spec_lines lines in
+  List.iter (fun line ->
+    let t = trim line in
+    if (starts_with "∀" t || starts_with "∃" t) &&
+       List.length (split_on name t) > 1 && clause_parts name t = None then
+      err "unsupported or ambiguous inline %s clause; place the binder on its own line" name) logical;
+  let hits = List.filter_map (fun line -> Option.map snd (clause_parts name line)) logical in
+  match hits with [] -> "" | [text] -> text
+  | _ -> err "expected exactly one %s clause" name
+
+let replace_logical_clause name body lines =
+  let rec go inside = function
+    | [] -> []
+    | line :: rest ->
+        let t = trim line in
+        match clause_parts name t with
+        | Some (binders, _) -> ("  " ^ binders ^ name ^ " " ^ body) :: go true rest
+        | None -> if spec_keyword t then line :: go false rest
+          else if inside then go true rest else line :: go false rest in
+  go false lines
+
+(* Narrow source basis-writer recognizer. Operators inside a ket's value or band are
+   harmless; outer sums/scalars and +/- kets are refused. Normalization is still a
+   proof obligation over the actual parsed assumption. *)
+let one_band_tail s =
+  let rec go square round i =
+    if i = String.length s then false else
+    match s.[i] with
+    | ']' when square = 0 && round = 0 -> i = String.length s - 1
+    | ')' when square = 0 && round = 0 -> i = String.length s - 1
+    | '[' -> go (square+1) round (i+1)
+    | ']' when square > 0 -> go (square-1) round (i+1)
+    | '(' -> go square (round+1) (i+1)
+    | ')' when round > 0 -> go square (round-1) (i+1)
+    | ']' | ')' -> false
+    | _ -> go square round (i+1) in
+  go 0 0 0
+let basis_assumption lines =
+  let pre = clause_text "assumes" lines in
+  if not (starts_with "{{" pre && ends_with "}}" pre) then false else
+  let body = trim (String.sub pre 2 (String.length pre - 4)) in
+  List.for_all (fun factor ->
+    let f = trim factor in
+    match split_on "⟩_q[" f with
+    | [value; band] ->
+        starts_with "|" value && String.length value > 1 &&
+        not (List.mem (trim (String.sub value 1 (String.length value - 1))) ["+"; "−"; "-"]) &&
+        List.length (split_on "|" value) = 2 &&
+        one_band_tail band && List.length (split_on "⟩" band) = 1 &&
+        List.length (split_on "|" band) = 1
+    | _ -> false) (split_on "⊗" body)
+
+(* Numeric SExpr syntax is owned by the Lean specification parser. Preserve authored
+   expressions (including sums and spec functions) verbatim, with an early delimiter
+   check; the strict same-file reader validates their full grammar before proving them. *)
+let balanced_budget s =
+  let rec go stack i =
+    if i = String.length s then stack = [] else
+    match s.[i], stack with
+    | ('(' | '[' as ch), _ -> go (ch :: stack) (i+1)
+    | ')', ('(' | '[') :: rest -> go rest (i+1)
+    | ']', '[' :: rest -> go rest (i+1)
+    | (')' | ']'), _ -> false
+    | _, _ -> go stack (i+1) in
+  trim s <> "" && go [] 0
+let annotate_outcomes ?readout_continuity quantum_budget lines =
+  let logical = logical_spec_lines lines in
+  let outcome = clause_text "outcomes" logical in
+  let markers text = List.length (split_on "within probability" text) - 1 in
+  let global_markers = List.fold_left (fun n l -> n + markers l) 0 logical in
+  if global_markers <> markers outcome then
+    err "probability approximation is allowed only on the complete outcomes clause";
+  let bare, authored = match split_on "within probability <=" outcome with
+    | [bare] when global_markers = 0 -> bare, None
+    | [bare; allowance] when global_markers = 1 && trim bare <> "none" && trim bare <> "" ->
+        if not (balanced_budget allowance) then err "unbalanced authored probability budget";
+        trim bare, Some (trim allowance)
+    | _ -> err "expected one `within probability <= E` suffix on nonempty outcomes" in
+  if trim quantum_budget = "0" then lines
+  else if bare = "" || bare = "none" then lines
+  else
+    let factor = match readout_continuity with
+      | Some text when balanced_budget text -> "(" ^ text ^ ")"
+      | Some _ -> err "malformed explicit readout-continuity bound"
+      | None ->
+          if not (basis_assumption lines) then
+            err "cannot infer input normalization; supply an explicit readout-continuity bound and prove it";
+          "2^(2*dim)" in
+    let increment = "(" ^ factor ^ " * (" ^ quantum_budget ^ "))" in
+    let total = match authored with None -> increment
+      | Some source -> "(" ^ increment ^ " + (1 * (" ^ source ^ ")))" in
+    replace_logical_clause "outcomes" (bare ^ probability_suffix ^ total) lines
+
+(* The error suffix belongs to the complete logical postcondition. In particular,
+   a tensor continuation is part of ensures, not part of its numeric error expression.
+   Keep the authored expression text; Lean's strict reader owns full SExpr validation. *)
+let quantum_source lines =
+  let post = clause_text "ensures" lines in
+  let markers text = List.length (split_on "within ||.||" text) - 1 in
+  let global_markers = List.fold_left (fun n l -> n + markers l) 0 (logical_spec_lines lines) in
+  if global_markers <> markers post then
+    err "quantum approximation is allowed only on the complete ensures clause";
+  let complete_assertion before =
+    let t = trim before in
+    t = "unspecified" || (starts_with "{{" t && ends_with "}}" t) in
+  match split_on "within ||.|| <=" post with
+  | [bare] when global_markers = 0 -> (bare, None)
+  | [bare; allowance] when global_markers = 1 ->
+      if not (complete_assertion bare) then
+        err "quantum approximation must follow the closing braces of the complete ensures assertion";
+      if not (balanced_budget allowance) ||
+         List.exists (fun token -> List.length (split_on token allowance) > 1)
+           ["{{"; "}}"; "⊗"; "within"] then
+        err "malformed inherited quantum budget; author one complete SExpr after ensures";
+      (trim bare, Some (trim allowance))
+  | _ -> err "expected one `within ||.|| <= E` suffix on the complete ensures clause"
+
+let annotate_quantum ?continuity quantum_budget lines =
+  let bare, source_error = quantum_source lines in
+  let compiler = if trim quantum_budget = "0" then None else Some quantum_budget in
+  let total = match compiler, source_error with
+    | None, None -> None
+    | Some e, None -> Some e
+    | compiler, Some source ->
+        let l = match continuity with
+          | Some l when balanced_budget l -> l
+          | _ -> err "an inherited source quantum error requires an explicit resource-continuity bound" in
+        let inherited = "((" ^ l ^ ") * (" ^ source ^ "))" in
+        Some (match compiler with None -> inherited
+          | Some e -> "(" ^ e ^ " + " ^ inherited ^ ")") in
+  match total with
+  | None -> lines
+  | Some total ->
+      let count = List.length (List.filter (fun l -> Option.is_some (clause_parts "ensures" l)) (logical_spec_lines lines)) in
+      if count > 1 then err "quantum emission requires exactly one ensures clause";
+      if count = 0 then lines @ ["  ensures    unspecified" ^ within_suffix ^ total]
+      else begin
+        let t = trim bare in
+        if not (t = "unspecified" || (starts_with "{{" t && ends_with "}}" t)) then
+          err "quantum emission requires a complete doubly-braced ensures assertion";
+        replace_logical_clause "ensures" (bare ^ within_suffix ^ total) lines
+      end
+
+(** These are proof demands, not successful verification results. Their Lean meanings are
+    CheckedCompilation.meaning; CheckQppmCompilationChecks checks this spelling against
+    CompilationChecks.render and the actual emitted artifacts. *)
+let compilation_checks =
+  List.map (fun name -> "  verify " ^ name)
+    [ "source-spec"; "parameter-bindings"; "execution-pins"; "local-compilation";
+      "clean-resources"; "local-frame"; "error-budget"; "preserved-clauses" ]
 
 (** ★ AN EXACT POSTCONDITION CARRIES NO SUFFIX, and that is the COMMON case. *)
-let spec_lines (c : counts) (inherited : string list) : string list =
+let spec_lines ?continuity ?readout_continuity (c : counts) (inherited : string list) : string list =
+  let inherited = List.filter (fun l -> not (starts_with "verify" (trim l))) inherited in
   let e = fold_e c.synth_eps in
-  if pretty e = "0" then inherited
-  else
-    let bnd = within_suffix ^ paren_e e in
-    if List.exists (fun l -> starts_with "ensures" (trim l)) inherited then
-      List.map (fun l -> if starts_with "ensures" (trim l) then l ^ bnd else l) inherited
-    else inherited @ [ "  ensures    unspecified" ^ bnd ]
+  let inherited = annotate_outcomes ?readout_continuity (pretty e) inherited in
+  annotate_quantum ?continuity (paren_e e) inherited @ compilation_checks
 
 let render_gadget (g : ppm_gadget) : string list =
   (("gadget " ^ g.qname ^ "(" ^ String.concat ", " g.qparams ^ "):") :: render_body 2 g.qbody)
@@ -438,8 +685,32 @@ let assemble (f : prog_file) (src_lines : string list) (gs : ppm_gadget list)
       | true, true -> "unknown"
   in
   let src_specs = spec_blocks src_lines in
+  (* A nonzero inherited source error needs a reviewed continuity bound. Declare it
+     explicitly, rather than silently assuming the resource channel is non-expansive. *)
+  let prog_inh = match List.assoc_opt prog_name src_specs with
+    | Some l -> l
+    | None -> (match List.assoc_opt "program" src_specs with Some l -> l | None -> []) in
+  let units = List.map (fun g -> (g.qname, fold_counts (counts_with m g.qbody),
+      match List.assoc_opt g.qname src_specs with Some l -> l | None -> [])) gs
+    @ ["program", c, prog_inh] in
+  let source_text = String.concat "\n" src_lines in
+  let rec fresh kind i used =
+    let name = "ppm0_" ^ kind ^ "Continuity_" ^ string_of_int i in
+    if List.mem name used || List.length (split_on name source_text) > 1 then fresh kind (i+1) used
+    else name in
+  let continuity = List.fold_left (fun acc (unit, _, lines) ->
+    match snd (quantum_source lines) with
+    | None -> acc
+    | Some _ -> acc @ [unit, fresh "Resource" (List.length acc) (List.map snd acc)]) [] units in
+  let readout_continuity = List.fold_left (fun acc (unit, count, lines) ->
+    let outcome = clause_text "outcomes" lines in
+    if pretty (fold_e count.synth_eps) = "0" || outcome = "" || outcome = "none"
+      || basis_assumption lines then acc
+    else acc @ [unit, fresh "Readout" (List.length continuity + List.length acc)
+      (List.map snd (continuity @ acc))]) [] units in
+  let all_params = f.fparams @ List.map snd (continuity @ readout_continuity) in
   let hdr_params =
-    if f.fparams = [] then [] else [ "params  " ^ String.concat ", " f.fparams ]
+    if all_params = [] then [] else [ "params  " ^ String.concat ", " all_params ]
   in
   let hdr_amps = if f.famps = [] then [] else [ "amps    " ^ String.concat ", " f.famps ] in
   let hdr_defs = if f.fdefines = [] then [] else f.fdefines @ [ "" ] in
@@ -465,19 +736,18 @@ let assemble (f : prog_file) (src_lines : string list) (gs : ppm_gadget list)
       (fun g ->
         let gc = fold_counts (counts_with m g.qbody) in
         let inh = match List.assoc_opt g.qname src_specs with Some l -> l | None -> [] in
-        (g.qname, spec_lines gc inh @ [ res_line gc "" ]))
+        (g.qname, spec_lines ?continuity:(List.assoc_opt g.qname continuity)
+          ?readout_continuity:(List.assoc_opt g.qname readout_continuity) gc inh @ [ res_line gc "" ]))
       gs
   in
-  let prog_inh =
-    match List.assoc_opt prog_name src_specs with
-    | Some l -> l
-    | None -> ( match List.assoc_opt "program" src_specs with Some l -> l | None -> [])
-  in
-  let specs = gadget_specs @ [ ("program", spec_lines c prog_inh @ [ res_line c (", bound: " ^ bound) ]) ] in
+  let specs = gadget_specs @ [ ("program",
+    spec_lines ?continuity:(List.assoc_opt "program" continuity)
+      ?readout_continuity:(List.assoc_opt "program" readout_continuity) c prog_inh
+      @ [ res_line c (", bound: " ^ bound) ]) ] in
   let spec_txt =
     List.concat_map (fun (unit, lines) -> ("" :: ("spec " ^ unit ^ ":") :: lines)) specs
   in
-  String.concat "\n" (hdr @ gs_txt @ prog_txt @ spec_txt) ^ "\n"
+  Artifact_io.without_comments (String.concat "\n" (hdr @ gs_txt @ prog_txt @ spec_txt) ^ "\n")
 
 (* ── §7.  ★ THE COMPILER, END TO END. ────────────────────────────────────── *)
 
@@ -505,6 +775,7 @@ let compile_unit (nm : string) : string =
      which has no PPM image; `Ctrl_elim.descend` rewrites it and appends the `!ctl!`
      twins it cites.  A file with no control comes back UNCHANGED. *)
   let f = Ctrl_elim.descend f in
+  let f = materialize_reverses f in
   let gs =
     List.map (fun (g : gadget_decl) -> { qname = g.dname; qparams = g.dparams; qbody = to_ppm g.dbody }) f.fgadgets
   in

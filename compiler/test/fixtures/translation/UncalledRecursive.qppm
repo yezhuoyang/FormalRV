@@ -1,0 +1,10 @@
+params n
+code surface d=3
+
+gadget walk(d):
+  measure Z data[0] -> c[0]
+  if d != 0:
+    walk(d-1)
+
+program[q: 1, c: 1]:
+  prepare |T> -> ancilla[0]

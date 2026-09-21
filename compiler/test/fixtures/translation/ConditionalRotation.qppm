@@ -1,0 +1,4 @@
+params Xlimit, Ylimit
+code surface d=1
+program[q: 1, c: 2]:
+  ppmrot(pi/2^(if Xlimit < Ylimit then 2 else 3)) Z data[0] with 1 magic states ancilla[0,if Xlimit < Ylimit then 1 else 2) c[0,2)

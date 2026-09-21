@@ -1,0 +1,8 @@
+params n, qecLoop0
+code surface d=1
+gadget touch(n):
+  for n <= n < n+1:
+    measure Z data[n] -> c[0]
+program[q: n+1, c: 1]:
+  for 0 <= n < 1:
+    touch(n)

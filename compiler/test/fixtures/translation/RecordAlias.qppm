@@ -1,0 +1,8 @@
+params i, j
+code surface d=1
+program[q: 1, c: i+j+1]:
+  measure Z data[0] -> c[i]
+  frame X data[0]
+  measure Z data[0] -> c[j]
+  when c[i]:
+    frame X data[0]

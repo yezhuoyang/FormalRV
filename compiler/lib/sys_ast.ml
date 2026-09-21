@@ -18,7 +18,13 @@ open Gexpr
    through that one and `progc --check` is 20/22 byte-identical against the
    Lean emitter.  Value-preserving, so a number this changes was already the
    same number - only its spelling was hundreds of terms long. *)
-let fold_pr (e : idx) : idx = norm (fold e)
+let render_normalizer = ref None
+let render_printer = ref None
+let pp expression = match !render_printer with
+  | Some show -> show expression | None -> Gexpr.pp expression
+let fold_pr (e : idx) : idx =
+  let normalize = Option.value ~default:norm !render_normalizer in
+  normalize (fold e)
 
 (** [idx_pred e] — `e - 1`, spent against the Add spine's LITERAL when there is one.
 
@@ -44,6 +50,11 @@ let idx_pred (e : idx) : idx =
   in
   let e = fold_pr e in
   match go e with Some r -> fold_pr r | None -> Sub (e, Lit 1)
+
+(* One endpoint convention for physical sites and record bands. Natural subtraction
+   needs the shifted empty lower endpoint to avoid inventing index zero. *)
+let inclusive_endpoints base count =
+  fold_pr (Add (base, Sub (Lit 1, count))), fold_pr (idx_pred (Add (base, count)))
 
 (* ── §1.  Registers and sites. ────────────────────────────────────────────── *)
 
@@ -161,15 +172,44 @@ type site = { sreg : reg; sidx : idx; shi : idx option
             (** ⚠ Meaningful for a FRAME operand and nothing else — see `paxis`. *)
             ; spauli : paxis option }
 
-let site_pretty (s : site) : string =
+(* A reusable helper may retain the spelling of its local, already proved
+   operands. Remove one explicit additive base before printing the local
+   expression, then append the base outside that entire expression. Never move
+   a base through natural subtraction. This changes no scheduling or ownership. *)
+let local_index base expression =
+  let rec remove = function
+    | Var name when name=base -> Some (Lit 0)
+    | Add(a,b) ->
+        if mentions base a && not(mentions base b) then
+          Option.map (fun rest -> Add(rest,b)) (remove a)
+        else if mentions base b && not(mentions base a) then
+          Option.map (fun rest -> Add(a,rest)) (remove b)
+        else None
+    | _ -> None in
+  match remove expression with
+  | Some value -> fold_pr value
+  | None -> invalid_arg ("relative operand printer: missing or nonadditive base " ^ base)
+
+let suffixed_index base local = "(" ^ pp (fold_pr local) ^ ") + " ^ base
+
+let relative_quantum relative = function
+  | RAnc | RAncPatch | RSurg -> Option.map fst relative
+  | _ -> None
+
+let index_pretty relative expression = match relative with
+  | None -> pp (fold_pr expression)
+  | Some base -> suffixed_index base (local_index base expression)
+
+let site_pretty ?relative (s : site) : string =
   (* ★ AXIS THEN OPERAND, the spelling both layers above already use: `frame X q[1]` in the
      `.qppm`, `Z[LogicData[0][0]]` in the `.qec`.  ⚠ ONE space, never two — two spaces delimit the
      instruction's FIELDS, so `Z  data[0]` would read as an opcode argument and an operand list. *)
   let ax = match s.spauli with None -> "" | Some p -> paxis_pretty p ^ " " in
+  let show = index_pretty (relative_quantum relative s.sreg) in
   match s.shi with
-  | None -> Printf.sprintf "%s%s[%s]" ax (reg_pretty s.sreg) (pp (fold_pr s.sidx))
+  | None -> Printf.sprintf "%s%s[%s]" ax (reg_pretty s.sreg) (show s.sidx)
   | Some h ->
-      Printf.sprintf "%s%s[%s:%s]" ax (reg_pretty s.sreg) (pp (fold_pr s.sidx)) (pp (fold_pr h))
+      Printf.sprintf "%s%s[%s:%s]" ax (reg_pretty s.sreg) (show s.sidx) (show h)
 
 (** One qubit. *)
 let site_at (r : reg) (i : idx) : site = { sreg = r; sidx = i; shi = None; spauli = None }
@@ -184,7 +224,9 @@ let site_pauli (r : reg) (i : idx) (p : paxis) : site =
 let site_block (r : reg) (base : idx) (n : idx) : site =
   match fold_pr n with
   | Lit 1 -> site_at r base
-  | _ -> { sreg = r; sidx = base; shi = Some (idx_pred (Add (base, n))); spauli = None }
+  | _ ->
+      let lo,hi = inclusive_endpoints base n in
+      { sreg = r; sidx = lo; shi = Some hi; spauli = None }
 
 (** Which classical register a band lives in.                      [owner 3,4]
 
@@ -210,9 +252,11 @@ let site_block (r : reg) (base : idx) (n : idx) : site =
     ★ A CHECKER MUST KEY ON THE PRINTED NAME, not the tag: `CSeam` and `CSyn`
       are the same register in the artifact, and a checker that treats them as
       two cannot see a collision between them. *)
-type creg = CSyn | CSeam | CRec
+(* CScratch is R2-owned classical storage: it prints as c like authored CRec,
+   but follows the invented-bit cursor and its loop/call relocation. *)
+type creg = CSyn | CSeam | CRec | CScratch
 
-let creg_pretty = function CSyn | CSeam -> "syndrome" | CRec -> "c"
+let creg_pretty = function CSyn | CSeam -> "syndrome" | CRec | CScratch -> "c"
 
 (** A run of classical measurement records, `base ..< base + len`.
     `len` is the BIT COUNT and it is symbolic, so one line covers `n` bits at
@@ -244,13 +288,29 @@ type rec_band = { rreg : creg; rbase : idx; rlen : idx }
       a symbolic length that happens to be 1 at some parameter point is still a band,
       and printing it as a bare index would make the artifact's shape depend on a
       witness the file need not carry. *)
-let band_pretty (b : rec_band) : string =
-  let lo = fold_pr b.rbase in
+(* Inclusive natural endpoints need an explicit empty encoding at base zero:
+   [base : base+len-1] otherwise invents bit zero when both base and len are zero.
+   The added monus is zero for every nonempty band and one for every empty band.
+   This preserves the key list for all parameter values, including symbolic zero.
+   Numerical admission may still reject empty operands; printing must not invent one. *)
+let band_endpoints (b : rec_band) : idx * idx =
+  inclusive_endpoints b.rbase b.rlen
+
+let band_pretty ?relative (b : rec_band) : string =
+  let base = match relative,b.rreg with
+    | Some(_,base),(CSyn | CSeam) -> Some base
+    | _ -> None in
+  let local = match base with
+    | None -> b
+    | Some base ->
+        if mentions base b.rlen then invalid_arg "relative record count contains its base";
+        {b with rbase=local_index base b.rbase} in
+  let lo, hi = band_endpoints local in
+  let show = match base with None -> pp | Some base -> suffixed_index base in
   match fold_pr b.rlen with
-  | Lit 1 -> Printf.sprintf "%s[%s]" (creg_pretty b.rreg) (pp lo)
+  | Lit 1 -> Printf.sprintf "%s[%s]" (creg_pretty b.rreg) (show lo)
   | _ ->
-      Printf.sprintf "%s[%s:%s]" (creg_pretty b.rreg) (pp lo)
-        (pp (idx_pred (Add (b.rbase, b.rlen))))
+      Printf.sprintf "%s[%s:%s]" (creg_pretty b.rreg) (show lo) (show hi)
 
 (* ── §2.  ★ THE FIXED INSTRUCTION SET. ───────────────────────────────────── *)
 
@@ -293,6 +353,7 @@ type opkind =
         decoration that read as a claim. *)
   | RequestMagic of int
   | DecodeSyndrome of idx
+  | DecodeSyndromeInput of idx * idx
   | PauliFrameUpdate
   (** ★★★ IDLE SYNDROME EXTRACTION — `patches` logical qubits, `rounds` rounds,
       ONE LINE.
@@ -354,6 +415,8 @@ let opkind_pretty = function
   | Route -> "route"
   | RequestMagic k -> Printf.sprintf "request_magic  state=%s" (magic_state_pretty k)
   | DecodeSyndrome r -> Printf.sprintf "decode_syndrome  rounds=%s" (pp (fold_pr r))
+  | DecodeSyndromeInput (r, input) -> Printf.sprintf
+      "decode_syndrome  rounds=%s  input_ns=%s ns" (pp (fold_pr r)) (pp (fold_pr input))
   | PauliFrameUpdate -> "pauli_frame_update"
   | IdleExtract (p, r) ->
       Printf.sprintf "idle_extract  patches=%s  rounds=%s" (pp (fold_pr p)) (pp (fold_pr r))
@@ -437,6 +500,77 @@ let rec has_call : prog -> bool = function
 
 let mk_seq a b = match (a, b) with Skip, x -> x | x, Skip -> x | x, y -> Seq (x, y)
 let seq_all ps = List.fold_left mk_seq Skip ps
+
+(* Compiler-owned timing evidence for an emitted loop's original body. This is
+   transient metadata, never source syntax or a VM certificate. Keep it through
+   address/time renaming so lifetime placement can reuse the lowering clock.
+   Hand-built or parsed schedules have no entry and use completion analysis. *)
+module LoopEnds = Ephemeron.K1.Make(struct
+  type t = prog
+  let equal a b = a == b
+  let hash = function ForRange(v,lo,hi,per,_)->Hashtbl.hash(v,lo,hi,per) | _->0
+end)
+let loop_ends = LoopEnds.create 64
+let known_loop_end p = match p with ForRange _->LoopEnds.find_opt loop_ends p | _->None
+let note_loop_end p finish = LoopEnds.replace loop_ends p finish;p
+let preserve_loop_end ?(map=Fun.id) source result =
+  match known_loop_end source with None->result | Some finish->note_loop_end result (map finish)
+
+(* Map numeric fields without changing names, registers, ownership or control.
+   Callers introducing private variables must establish capture freedom first. *)
+let map_indices e body =
+  let site s = {s with sidx=e s.sidx;shi=Option.map e s.shi} in
+  let band b = {b with rbase=e b.rbase;rlen=e b.rlen} in
+  let kind = function
+    | RequestAncilla n -> RequestAncilla(e n)
+    | ReleaseAncilla n -> ReleaseAncilla(e n)
+    | DecodeSyndrome n -> DecodeSyndrome(e n)
+    | DecodeSyndromeInput(n,t) -> DecodeSyndromeInput(e n,e t)
+    | IdleExtract(n,r) -> IdleExtract(e n,e r)
+    | PpmRotate r -> PpmRotate {r with pexp=e r.pexp;pmagic=e r.pmagic;
+        prounds=e r.prounds;pbits=e r.pbits}
+    | k -> k in
+  let rec walk = function
+    | Skip -> Skip
+    | Op o -> Op {o with kind=kind o.kind;at=e o.at;
+        sites=List.map site o.sites;work=List.map site o.work;
+        consumes=List.map site o.consumes;
+        reads=List.map band o.reads;writes=List.map band o.writes}
+    | Seq(a,b) -> Seq(walk a,walk b)
+    | ForRange(v,lo,hi,period,b) as original ->
+        preserve_loop_end ~map:e original (ForRange(v,e lo,e hi,e period,walk b))
+    | Guard(bs,b) -> Guard(List.map band bs,walk b)
+    | Call(name,args,at) -> Call(name,List.map e args,e at) in
+  walk body
+
+(* R2-owned syndrome call frames have a distinct temporary identity while loop
+   relocation runs. Erase that identity before scheduling/export: both call the
+   very same extraction implementation and use its one local resource contract. *)
+let has_prefix prefix s = String.length s>=String.length prefix &&
+  String.sub s 0 (String.length prefix)=prefix
+
+let canonical_extraction_call = function
+  | "rv_maintenance_data" -> "surfaceRound"
+  | "rv_maintenance_ancilla" -> "surfaceRoundLogicalAncilla"
+  | name when has_prefix "rv_maintenance_data__" name ->
+      "surfaceRound__" ^ String.sub name 21 (String.length name-21)
+  | name when has_prefix "rv_maintenance_ancilla__" name ->
+      "surfaceRoundLogicalAncilla__" ^ String.sub name 24 (String.length name-24)
+  | name -> name
+
+let extraction_role name =
+  let name=canonical_extraction_call name in
+  if name="surfaceRound" || has_prefix "surfaceRound__" name then Some RData
+  else if name="surfaceRoundLogicalAncilla" || has_prefix "surfaceRoundLogicalAncilla__" name then Some RAncPatch
+  else None
+
+let rec erase_maintenance_calls = function
+  | Call(name,args,time) -> Call(canonical_extraction_call name,args,time)
+  | Seq(a,b) -> Seq(erase_maintenance_calls a,erase_maintenance_calls b)
+  | ForRange(v,lo,hi,period,body) ->
+      ForRange(v,lo,hi,period,erase_maintenance_calls body)
+  | Guard(records,body) -> Guard(records,erase_maintenance_calls body)
+  | p -> p
 
 (** ★ WHAT A DECLARATION MUST STATE.                              [owner 0]
     The totals a reviewer needs to check SSA bounds and resource claims WITHOUT
@@ -549,7 +683,7 @@ let idx_succ (a : idx) (b : idx) : bool =
      literal: `(x + 3) + 1` folds to `x + 4`, which is `b` syntactically. *)
   fold (Add (a, Lit 1)) = fold b
 
-let site_list_pretty (sts : site list) : string =
+let site_list_pretty ?relative (sts : site list) : string =
   let rec runs acc cur = function
     | [] -> List.rev (if cur = [] then acc else List.rev cur :: acc)
     | st :: rest -> (
@@ -573,16 +707,16 @@ let site_list_pretty (sts : site list) : string =
   let show (run : site list) : string =
     match run with
     | [] -> ""
-    | [ st ] -> site_pretty st
+    | [ st ] -> site_pretty ?relative st
     | st :: _ ->
         let last = List.nth run (List.length run - 1) in
         let ax = match st.spauli with None -> "" | Some p -> paxis_pretty p ^ " " in
-        Printf.sprintf "%s%s[%s:%s]" ax (reg_pretty st.sreg) (pp (fold_pr st.sidx))
-          (pp (fold_pr last.sidx))
+        let show = index_pretty (relative_quantum relative st.sreg) in
+        Printf.sprintf "%s%s[%s:%s]" ax (reg_pretty st.sreg) (show st.sidx) (show last.sidx)
   in
   String.concat ", " (List.map show (runs [] [] sts))
 
-let op_line (o : op) : string =
+let op_line ?relative (o : op) : string =
   let b = Buffer.create 96 in
   Buffer.add_string b (Printf.sprintf "@%s ns " (pp (fold_pr o.at)));
   (* THE ARROW ALWAYS POINTS RIGHT, so a READ's SOURCE goes on the LEFT - BEFORE the
@@ -593,7 +727,7 @@ let op_line (o : op) : string =
      alike. *)
   if o.reads <> [] then
     Buffer.add_string b
-      (" " ^ String.concat ", " (List.map band_pretty o.reads) ^ " ->");
+      (" " ^ String.concat ", " (List.map (band_pretty ?relative) o.reads) ^ " ->");
   (* ★★★ **AN INSTRUCTION THAT BURNS A WORKSPACE PUTS ITS RESULT ON THE LEFT.**
      Owner, 2026-09-04:
        "@194625 ns  ancilla[218:226] request_magic  state=|T> with ancilla[X:Y]"
@@ -604,7 +738,7 @@ let op_line (o : op) : string =
        THE DESTINATION — while still letting a distillation name TWO operand lists without
        either one being guessed from position alone.  Every other instruction is unchanged. *)
   if o.work <> [] && o.sites <> [] then
-    Buffer.add_string b (" " ^ site_list_pretty o.sites);
+    Buffer.add_string b (" " ^ site_list_pretty ?relative o.sites);
   Buffer.add_string b (Printf.sprintf " %s" (opkind_pretty o.kind));
   (* `consumes` IS GONE.  Owner: *"There is no need to add `consumes data[0]`
      … anywhere for any resource."*  It said nothing the operand list did not: a
@@ -632,42 +766,56 @@ let op_line (o : op) : string =
   (* ★ THE EXTENT IS ON THE SITE NOW (`site_block`), so this prints it like any other operand
      list — see the note on `type site`. *)
   if o.sites <> [] && o.work = [] then
-    Buffer.add_string b ("  " ^ site_list_pretty o.sites);
+    Buffer.add_string b ("  " ^ site_list_pretty ?relative o.sites);
   (* ★ THE WORKSPACE, LAST, BEHIND `with` — what the production consumed to make the result. *)
   if o.work <> [] then
-    Buffer.add_string b ("  with " ^ site_list_pretty o.work);
+    Buffer.add_string b ("  with " ^ site_list_pretty ?relative o.work);
   if o.writes <> [] then
-    Buffer.add_string b ("  -> " ^ String.concat ", " (List.map band_pretty o.writes));
+    Buffer.add_string b ("  -> " ^ String.concat ", " (List.map (band_pretty ?relative) o.writes));
   Buffer.contents b
 
-let rec prog_lines (ind : int) (p : prog) : string list =
-  match p with
-  | Skip -> [ indent ind ^ "skip" ]
-  | Op o -> [ indent ind ^ op_line o ]
-  | Seq (a, b) -> prog_lines ind a @ prog_lines ind b
-  | ForRange (v, lo, hi, per, b) ->
-      (indent ind
+let prog_lines ?relative (ind : int) (p : prog) : string list =
+  (* Explicit pending scopes preserve indentation and instruction order without
+     repeatedly copying the prefix of a large, left-associated sequence. *)
+  let rec walk pending result = match pending with
+  | [] -> List.rev result
+  | (ind,Skip)::rest -> walk rest ((indent ind ^ "skip")::result)
+  | (ind,Op o)::rest -> walk rest ((indent ind ^ op_line ?relative o)::result)
+  | (ind,Seq(a,b))::rest -> walk ((ind,a)::(ind,b)::rest) result
+  | (ind,ForRange (v, lo, hi, per, b))::rest ->
+      let line=indent ind
        ^ Printf.sprintf "for %s <= %s < %s every %s ns:" (pp (fold_pr lo)) v (pp (fold_pr hi))
-           (pp (fold_pr per)))
-      :: prog_lines (ind + 1) b
+           (pp (fold_pr per)) in
+      walk ((ind+1,b)::rest) (line::result)
   (* ★ THE GUARD IS A BLOCK, in the `.qec`'s own spelling one layer up.  Its
      bands print exactly as a `pauli_frame_update`'s `reads` do, so a reader sees
      the same record in the same form whether it gates one op or five. *)
-  | Guard (bs, b) ->
-      (indent ind ^ "when " ^ String.concat ", " (List.map band_pretty bs) ^ ":")
-      :: prog_lines (ind + 1) b
+  | (ind,Guard (bs, b))::rest ->
+      let line=indent ind ^ "when " ^ String.concat ", " (List.map (band_pretty ?relative) bs) ^ ":" in
+      walk ((ind+1,b)::rest) (line::result)
   (* ★ ONE LINE, whatever the callee holds.  Flat, `01_primer` is of order 10^5
      lines; the extraction circuit is written ONCE and every `extract` in the
      source is a single call. *)
-  | Call (nm, args, at) ->
-      [ indent ind
+  | (ind,Call (nm, args, at))::rest ->
+      let shown_args = match relative with
+        | None -> List.map (fun e -> pp (fold_pr e)) args
+        | Some(qbase,sbase) ->
+            let bases = match extraction_role nm with
+              | Some RAncPatch -> [Some qbase;Some qbase;Some sbase]
+              | Some RData -> [None;Some qbase;Some sbase]
+              | _ -> invalid_arg "relative operand printer: unsupported callee" in
+            if List.length args<>3 then invalid_arg "relative operand printer: call arity";
+            List.map2 index_pretty bases args in
+      let line=indent ind
         (* [!] THE DIRECTION SURVIVES TO THE PHYSICAL LAYER.  `uncompute g` is a
            `.prog` primitive, so every layer below it must SAY so rather than drop
            it: a listing that prints `call g(...)` for a backwards run is a listing
            of a different program. *)
         ^ Printf.sprintf "@%s ns  call %s" (pp (fold_pr at))
             (Qec_ast.call_pretty nm
-               (String.concat ", " (List.map (fun e -> pp (fold_pr e)) args))) ]
+               (String.concat ", " shown_args)) in
+      walk rest (line::result)
+  in walk [ind,p] []
 
 (* ── §5.  The resource census — B8a's home. ──────────────────────────────── *)
 
@@ -710,7 +858,7 @@ let rec count (a : counts) (p : prog) : counts =
           { a with measures = a.measures + 1
           ; merge_reads = a.merge_reads + (if is_merge then 1 else 0) }
       | Route -> { a with routes = a.routes + 1 }
-      | DecodeSyndrome _ -> { a with decodes = a.decodes + 1 }
+      | DecodeSyndrome _ | DecodeSyndromeInput _ -> { a with decodes = a.decodes + 1 }
       | RequestMagic _ -> { a with magic = a.magic + 1 }
       | PauliFrameUpdate ->
           (* A frame update that READS a record band is OUTCOME-CONDITIONED — the
@@ -724,19 +872,48 @@ let rec count (a : counts) (p : prog) : counts =
       | ReleaseAncilla _ -> { a with releases = a.releases + 1 }
       | PpmRotate _ -> { a with rots = a.rots + 1 })
 
-(** ★ THE DECLARED TOTALS, COMPUTED FROM THE BODY.               [owner 0]
+(* Declared register extents bound every named address plus one, including reads,
+   writes, operands and factory workspace. They are not simultaneous physical
+   resource counts; the lifetime ledger establishes those separately. *)
+(* Discharge one lexical loop with the shared interval analysis. The temporary
+   binder keeps an endpoint's reference to an outer, equally named parameter
+   distinct from the newly bound body variable. No witness or trip enumeration. *)
+let loop_ceiling v lo hi expression =
+  if not (mentions v expression) then expression else
+  let rec fresh n =
+    let name="rv_declaration_bound" ^ string_of_int n in
+    if name=v || List.exists (mentions name) [lo;hi;expression] then fresh (n+1) else name in
+  let binder=fresh 0 in
+  let renamed=subst_idx [v,Var binder] expression in
+  match bound_over ~v:binder ~lo ~hi renamed with
+  | Some upper -> upper
+  | None -> raise (Gexpr.Refused (Printf.sprintf
+      "system declaration: cannot bound `%s` across loop `%s` in [%s,%s)"
+      (pp expression) v (pp lo) (pp hi)))
 
-    `bits`   the highest classical bit written, +1
-    `anc`    how many ancilla qubits are requested (each is fresh — SSA)
-    `qubits` how many DISTINCT data/patch sites the body touches
+let gadget_totals_for_export (g : gadget) : totals =
+  let base name = if List.mem name g.gformals then Var name else Lit 0 in
+  let pa = base "rv_pabase" and syn = base Qec_ast.syn_base_formal
+  and recs = base Qec_ast.rec_base_formal in
+  {g.gtotals with t_anc=fold(Add(pa,g.gtotals.t_anc));
+    t_syn=fold(Add(syn,g.gtotals.t_syn));
+    t_c=fold(Add(Qec_ast.max_idx syn recs,g.gtotals.t_c))}
 
-    ⚠ A LOOP BODY IS COUNTED ONCE TIMES ITS TRIP COUNT where that is literal,
-      and left SYMBOLIC otherwise: `3*n` is the honest answer for a loop over
-      `n`, and inventing a number for it would be exactly the fabricated-figure
-      defect these declarations exist to make checkable. *)
+(* Use the same public declaration as the emitted callee, with simultaneous
+   argument substitution. Hidden frames have names, not guessed positions. *)
+let call_totals (g : gadget) args =
+  if List.length g.gformals <> List.length args then
+    raise (Gexpr.Refused ("system declaration: wrong argument count for " ^ g.gname));
+  if List.length (List.sort_uniq String.compare g.gformals) <> List.length g.gformals then
+    raise (Gexpr.Refused ("system declaration: duplicate formals in " ^ g.gname));
+  let bindings=List.combine g.gformals args in
+  let apply e=fold(subst_idx bindings e) in
+  let t=gadget_totals_for_export g in
+  {t_data=apply t.t_data;t_anc=apply t.t_anc;t_c=apply t.t_c;t_syn=apply t.t_syn}
+
 let rec totals_env (gs : gadget list) (p : prog) : totals =
-  (* Each is a HIGH-WATER MARK plus one — the smallest `N` for which every index in
-     this unit satisfies `i < N`.  Not a count: a count cannot be violated. *)
+  (* Each is a conservative register ceiling N, so every addressed index is below N.
+     Symbolic joins and interval bounds need not produce the smallest such N. *)
   let dat = ref (Lit 0) and anc = ref (Lit 0)
   and cc = ref (Lit 0) and syn = ref (Lit 0) in
   (* A CONSERVATIVE UPPER BOUND ON TWO NON-NEGATIVE INDICES.  Same helper, and same
@@ -754,28 +931,21 @@ let rec totals_env (gs : gadget list) (p : prog) : totals =
        upper bound on their max.  Loose, never wrong, and never silently 0. *)
     | a', b' -> fold (Add (a', b'))
   in
-  (* SUBSTITUTE A LOOP BINDER BY ITS LAST TRIP, AND WITHOUT THIS THE TOTAL IS NOT
-     EVEN WELL-SCOPED.  A band inside `for 0 <= rv_s < 3` is written in terms of
-     `rv_s`; accumulating it verbatim put `rv_s` into the PROGRAM header, where that
-     name is bound by nothing.  30_MeasAdder's header became a 4KB expression naming
-     `rv_s` and `rv_r`, and the grounded checkers - which evaluate what the header
-     says - threw on the first unbound name and collected NOTHING.  Two artifacts
-     reported `0 bits written`, caught only because the anti-vacuity guard exists.
-
-     Evaluating at `hi - 1` is an upper bound because every index this compiler emits
-     inside a loop is `base + (v - lo) * width`, monotone in `v`. *)
-  (* ★ `Gexpr.subst_idx` — the one copy; this walk owned a private duplicate. *)
-  let subst = subst_idx in
-  let benv : (string * idx) list ref = ref [] in
+  (* Each lexical body's totals are bounded before joining its parent. Merely
+     substituting hi-1 misses decreasing addresses and interior table peaks. *)
   let maxb (b : rec_band) =
-    let hi = fold (subst !benv (Add (b.rbase, b.rlen))) in
+    let hi = fold (Add (b.rbase, b.rlen)) in
     match b.rreg with
-    | CRec -> cc := max_idx !cc hi
+    | CRec | CScratch -> cc := max_idx !cc hi
     | CSyn | CSeam -> syn := max_idx !syn hi
   in
-  (* A SITE's bound is `index + 1`. *)
-  let maxs (st : site) =
-    let hi = fold (Add (subst !benv st.sidx, Lit 1)) in
+  (* Inclusive runs reach their stated endpoint. Bare counted allocations use the
+     instruction count, while ordinary operands and factory work use width one. *)
+  let maxs fallback (st : site) =
+    let endpoint = match st.shi with
+      | Some hi -> Add(hi,Lit 1)
+      | None -> Add(st.sidx,fallback) in
+    let hi = fold endpoint in
     match st.sreg with
     | RData | RPatch -> dat := max_idx !dat hi
     | RAnc | RSurg | RAncPatch -> anc := max_idx !anc hi
@@ -787,45 +957,28 @@ let rec totals_env (gs : gadget list) (p : prog) : totals =
     (* ⚠ A CALL CONTRIBUTES ITS CALLEE'S TOTALS — without this a program made of
        calls declares nothing, which defeats the purpose of declaring. *)
     | Call (nm, args, _) -> (
-        match List.find_opt (fun (g : gadget) -> String.equal g.gname nm) gs with
-        | None -> ()
-        | Some g ->
-            let t = g.gtotals in
-            (* A CALLEE'S BOUNDS SHIFT BY THE BASES THE CALL PASSES.  The callee is
-               compiled at index zero and the caller supplies the offset, so the
-               caller's bound must cover `base + callee's bound`. *)
-            let ab, cb, cr =
-              match List.rev args with
-              | pa :: cr :: cb :: ab :: _ -> (Add (pa, ab), cb, cr)
-              | pa :: cr :: cb :: _ -> (pa, cb, cr)
-              | _ -> (Lit 0, Lit 0, Lit 0)
-            in
-            syn := max_idx !syn (fold (Add (cb, t.t_syn)));
-            cc := max_idx !cc (fold (Add (cr, t.t_c)));
-            anc := max_idx !anc (fold (Add (ab, t.t_anc)));
-            dat := max_idx !dat t.t_data;
-            ignore mult;
-            (* A CALLEE'S DATA SITES ARE ADDED, NOT MERGED BY SYNTHETIC KEY.
-               `Hashtbl.replace qubits (nm ^ "/" ^ i)` gave every call site of one
-               gadget the SAME `t_qubits` keys, so two call sites touching different
-               patches counted once - the declaration UNDER-stated, which is the
-               forbidden direction.  `check_declared` measured it: `gadget probe`
-               declared `q: 34` for a body grounding to 39 distinct sites.
-
-               A BOUND needs none of that arithmetic: the callee's data indices are
-               absolute (data is addressed globally, never rebased), so its bound is
-               the caller's bound directly. *)
-            ())
+        match List.filter (fun (g : gadget) -> String.equal g.gname nm) gs with
+        | [] -> raise (Gexpr.Refused ("system declaration: undeclared callee " ^ nm))
+        | [g] ->
+            let t=call_totals g args in
+            syn:=max_idx !syn t.t_syn;cc:=max_idx !cc t.t_c;
+            anc:=max_idx !anc t.t_anc;dat:=max_idx !dat t.t_data
+        | _ -> raise (Gexpr.Refused ("system declaration: ambiguous callee " ^ nm)))
     | Seq (a, b) -> go mult a; go mult b
     (* ⚠ A DECLARATION IS A CEILING: a guarded block's sites are declared whether
        or not the outcome asks for them. *)
     | Guard (_, b) -> go mult b
     | ForRange (v, lo, hi, _, b) ->
-        let saved = !benv in
-        (* the LAST trip: `hi - 1`, itself substituted in case of nesting *)
-        benv := (v, fold (subst saved (Sub (hi, Lit 1)))) :: saved;
-        go (fold (Mul (mult, Sub (hi, lo)))) b;
-        benv := saved
+        if fold (Sub(hi,lo)) <> Lit 0 then begin
+          let saved= !dat,!anc,!cc,!syn in
+          dat:=Lit 0;anc:=Lit 0;cc:=Lit 0;syn:=Lit 0;
+          go mult b;
+          let d,a,c,s=saved in
+          dat:=max_idx d (loop_ceiling v lo hi !dat);
+          anc:=max_idx a (loop_ceiling v lo hi !anc);
+          cc:=max_idx c (loop_ceiling v lo hi !cc);
+          syn:=max_idx s (loop_ceiling v lo hi !syn)
+        end
     | Op o ->
         ignore mult;
         (* ⚠ EVERY BAND, READ OR WRITTEN, AND EVERY SITE, NAMED OR CONSUMED.  The old
@@ -836,7 +989,11 @@ let rec totals_env (gs : gadget list) (p : prog) : totals =
            a `measure ... consumes ancilla[7]` addresses qubit 7 whether or not this
            unit is the one that requested it. *)
         List.iter maxb (o.writes @ o.reads);
-        List.iter maxs (o.sites @ o.consumes)
+        let fallback = match o.kind with
+          | RequestAncilla count | ReleaseAncilla count -> count
+          | _ -> Lit 1 in
+        List.iter (maxs fallback) o.sites;
+        List.iter (maxs (Lit 1)) (o.work @ o.consumes)
   in
   go (Lit 1) p;
   { t_data = !dat; t_anc = !anc; t_c = !cc; t_syn = !syn }
@@ -854,7 +1011,92 @@ let counts_pretty (c : counts) : string =
     c.gate1q c.gate2q c.measures c.allocs c.routes c.decodes c.magic c.frames
     c.idles c.calls c.loops c.guards c.nodes_
 
-let render (f : sys_file) : string =
+(* The extraction builders use local-zero frames for the OCaml SSA walks.
+   SysProg calls, however, substitute their declared scalar arguments; the text
+   has no implicit address-frame metadata. Export the existing bases explicitly
+   before RAnc/RAncPatch both become the spelling "ancilla". The maintained
+   logical patch already names dbase and must not receive abase a second time. *)
+let extraction_body_for_export (g : gadget) : prog =
+  if (extraction_role g.gname <> None)
+     && g.gformals = ["dbase"; "abase"; "cbase"] then
+    let site (s : site) = match s.sreg with
+      | RAnc -> {s with sidx=Add (Var "abase",s.sidx);
+          shi=Option.map (fun h -> Add (Var "abase",h)) s.shi}
+      | _ -> s in
+    let band (r : rec_band) = match r.rreg with
+      | CSyn -> {r with rbase=Add (Var "cbase",r.rbase)}
+      | _ -> r in
+    let rec go = function
+      | Skip -> Skip
+      | Op o -> Op {o with sites=List.map site o.sites;
+          consumes=List.map site o.consumes; work=List.map site o.work;
+          reads=List.map band o.reads; writes=List.map band o.writes}
+      | Seq (a,b) -> Seq (go a,go b)
+      | ForRange (v,lo,hi,period,b) -> ForRange (v,lo,hi,period,go b)
+      | Guard (rs,b) -> Guard (List.map band rs,go b)
+      | Call _ -> invalid_arg "extraction export requires a gate-level body" in
+    go g.gbody
+  else g.gbody
+
+(* The executable text must expose all frames that the OCaml SSA walk applies
+   implicitly. In particular, repeated calls cannot all write c[0], syndrome[0],
+   or allocate ancilla[0]. Nested call bases are relative to this same frame. *)
+let gadget_body_for_export ?(gadgets = []) (g : gadget) : prog =
+  let body = extraction_body_for_export g in
+  let base name = if List.mem name g.gformals then Var name else Lit 0 in
+  let pa = base "rv_pabase" and syn = base Qec_ast.syn_base_formal
+  and recs = base Qec_ast.rec_base_formal in
+  let add b value = fold (Add (b,value)) in
+  let site (s : site) = match s.sreg with
+    | RAnc | RSurg | RAncPatch -> {s with sidx=add pa s.sidx;
+        shi=Option.map (add pa) s.shi}
+    | _ -> s in
+  let band (r : rec_band) = match r.rreg with
+    | CScratch | CSeam | CSyn -> {r with rbase=add syn r.rbase}
+    | CRec -> {r with rbase=add recs r.rbase} in
+  let call name args =
+    let intrinsic=extraction_role name <> None in
+    let canonical=["dbase";"abase";"cbase"] in
+    let formals=match List.filter (fun child -> child.gname=name) gadgets with
+      | [child] -> child.gformals
+      (* Gate-level inspection tools may omit the table for these two fixed helpers only. *)
+      | [] when intrinsic && gadgets=[] -> canonical
+      | [] -> invalid_arg ("gadget export needs callee declarations for " ^ name)
+      | _ -> invalid_arg ("gadget export: ambiguous callee " ^ name) in
+    if intrinsic && formals<>canonical then
+      invalid_arg ("gadget export: reserved extraction signature for " ^ name);
+    if List.length formals<>List.length args then
+      invalid_arg ("gadget export: argument count for " ^ name);
+    if List.length (List.sort_uniq String.compare formals)<>List.length formals then
+      invalid_arg ("gadget export: duplicate formals for " ^ name);
+    List.map2 (fun formal value ->
+      if formal="rv_pabase" || (intrinsic && formal="abase") ||
+          (extraction_role name=Some RAncPatch && formal="dbase") then add pa value
+      else if formal=Qec_ast.syn_base_formal || (intrinsic && formal="cbase") then add syn value
+      else if formal=Qec_ast.rec_base_formal then add recs value
+      else value) formals args in
+  let rec go = function
+    | Skip -> Skip
+    | Op o -> Op {o with reads=List.map band o.reads;writes=List.map band o.writes;
+        sites=List.map site o.sites;consumes=List.map site o.consumes;work=List.map site o.work}
+    | Seq (a,b) -> Seq (go a,go b)
+    | ForRange (v,lo,hi,period,b) -> ForRange (v,lo,hi,period,go b)
+    | Guard (rs,b) -> Guard (List.map band rs,go b)
+    | Call (name,args,time) -> Call (name,call name args,time) in
+  go body
+
+(* Rendering owns the normalization cache. Scope exit, including a refused
+   arithmetic expression, restores the caller's previous cache setting. *)
+let with_render_cache run =
+  let previous = !render_normalizer in
+  let previous_printer = !render_printer in
+  render_normalizer := Some (shared_normalizer ());
+  render_printer := Some (shared_printer ());
+  Fun.protect ~finally:(fun () -> render_normalizer := previous; render_printer := previous_printer) (fun () ->
+    with_fold_cache (fun () -> with_physical_fold_cache (fun () ->
+      run ())))
+
+let render_with_current_cache ?entrypoint ?(relative_gadgets=[]) (f : sys_file) : string =
   let b = Buffer.create 65536 in
   let add s = Buffer.add_string b s; Buffer.add_char b '\n' in
   (* the machine header FIRST - `isBodyLine` skips `#` lines, so it sits OUTSIDE the
@@ -897,26 +1139,59 @@ let render (f : sys_file) : string =
         Hashtbl.replace seen v (); order := v :: !order
       end
     in
-    let rec ge bound = function
-      | Lit _ -> ()
-      | Var v -> note bound v
+    (* Cache names required by the immutable expression, then apply lexical
+       binding at each use. Shared clocks can occur under many different loop
+       scopes; revisiting their entire DAG for every scope is unnecessary. *)
+    let module NameNodes = Hashtbl.Make(struct
+      type t = idx
+      let equal a b = a==b || match a,b with
+        | Lit x,Lit y->x=y | Var x,Var y->x=y | _->false
+      (* Similar clocks share a deep left prefix. Hash each child separately
+         so the changing right offsets do not all enter one collision chain. *)
+      let hash = function
+        | Add(a,b)->Hashtbl.hash(0,Hashtbl.hash a,Hashtbl.hash b)
+        | Sub(a,b)->Hashtbl.hash(1,Hashtbl.hash a,Hashtbl.hash b)
+        | Mul(a,b)->Hashtbl.hash(2,Hashtbl.hash a,Hashtbl.hash b)
+        | Pow(a,b)->Hashtbl.hash(3,Hashtbl.hash a,Hashtbl.hash b)
+        | Div(a,b)->Hashtbl.hash(4,Hashtbl.hash a,Hashtbl.hash b)
+        | Mod(a,b)->Hashtbl.hash(5,Hashtbl.hash a,Hashtbl.hash b)
+        | e->Hashtbl.hash e
+    end) in
+    let visited = NameNodes.create 128 in
+    let ordered_union left right = left @ List.filter (fun name -> not(List.mem name left)) right in
+    let rec required expression = match NameNodes.find_opt visited expression with
+      | Some names -> names
+      | None -> let names=match expression with
+      | Lit _ -> [],[]
+      | Var v -> [v],[]
       (* ⚠ A TABLE NAME IS NOT A SCALAR PARAMETER.  `idx_eval` resolves `Arr (nm, e)`
          through `env "nm[k]"`, so binding `nm` itself in a `witness` would do
          nothing at all.  Recorded separately, never emitted as a param. *)
-      | Arr (nm, e) -> Hashtbl.replace tables nm (); ge bound e
+      | Arr (nm, e) | TableMax (nm, e) ->
+          let scalars,references=required e in scalars,ordered_union [nm] references
       | Add (a, b) | Sub (a, b) | Mul (a, b) | Pow (a, b) | Div (a, b) | Mod (a, b) ->
-          ge bound a; ge bound b
+          let av,at=required a and bv,bt=required b in
+          ordered_union av bv,ordered_union at bt in
+      NameNodes.add visited expression names; names
+    in
+    let ge bound expression =
+      let scalars,references=required expression in
+      List.iter (note bound) scalars;
+      List.iter (fun name -> Hashtbl.replace tables name ()) references
     in
     let gk bound = function
       | Gate1q _ | Gate2q _ | Measure _ | Route | RequestMagic _ | PauliFrameUpdate -> ()
       | DecodeSyndrome r -> ge bound r
+      | DecodeSyndromeInput (r, input) -> ge bound r; ge bound input
       | IdleExtract (a, b) -> ge bound a; ge bound b
       | RequestAncilla n | ReleaseAncilla n -> ge bound n
       | PpmRotate r -> ge bound r.pexp; ge bound r.pmagic; ge bound r.prounds; ge bound r.pbits
     in
     let gop bound (o : op) =
       gk bound o.kind; ge bound o.at;
-      List.iter (fun (x : site) -> ge bound x.sidx) (o.sites @ o.consumes);
+      List.iter (fun (x : site) ->
+        ge bound x.sidx; Option.iter (ge bound) x.shi)
+        (o.sites @ o.work @ o.consumes);
       List.iter (fun (b : rec_band) -> ge bound b.rbase; ge bound b.rlen) (o.writes @ o.reads)
     in
     let rec gp bound = function
@@ -938,13 +1213,16 @@ let render (f : sys_file) : string =
     in
     List.iter
       (fun (g : gadget) ->
+        NameNodes.clear visited;
         let b = g.gformals in
-        gt b g.gtotals; ge b g.gspan; gp b g.gbody)
+        Compile_profile.stage ("SysProg free names " ^ g.gname) (fun () ->
+          gt b g.gtotals; ge b g.gspan; gp b g.gbody))
       f.gadgets;
+    NameNodes.clear visited;
     gt [] f.ftotals; gp [] f.body;
     (List.rev !order, tables, binders)
   in
-  let free, tables, binders = free_names f in
+  let free, tables, binders = Compile_profile.stage "SysProg free names" (fun () -> free_names f) in
   let extra = List.filter (fun v -> not (List.mem v f.params)) free in
   (* ⚠⚠ **A NAME THAT IS A LOOP BINDER SOMEWHERE AND FREE SOMEWHERE ELSE HAS
      ESCAPED ITS LOOP, AND IT IS A DEFECT, NOT A PARAMETER.**  `rules2.ml`'s own loop
@@ -971,23 +1249,30 @@ let render (f : sys_file) : string =
   in
   let sentinels = List.filter is_reserved extra in
   let extra = List.filter (fun v -> not (is_reserved v)) extra in
-  let all_params = f.params @ extra in
+  if extra <> [] then
+    invalid_arg ("undeclared system parameters: " ^ String.concat ", " extra);
+  if escaped <> [] then
+    invalid_arg ("escaped system loop binders: " ^ String.concat ", " escaped);
+  let all_params = f.params in
   if all_params <> [] then add ("params  " ^ String.concat ", " all_params);
   (* ★ THE TWO KINDS OF NAME NO `witness` CAN SUPPLY, CARRIED IN THE ARTIFACT.
      An absent obligation and a satisfied one must not look the same, and a reader
      who prices this listing needs to know which of its numbers cannot be grounded. *)
   let tbl = Hashtbl.fold (fun k () acc -> k :: acc) tables [] |> List.sort compare in
   if tbl <> [] then
-    add ("# [rv] ⚠ UNBINDABLE TABLE READS (no `witness` slot exists for these; every read           evaluates to 0): " ^ String.concat ", " tbl);
+    Printf.eprintf "System artifact contains unbindable table reads: %s\n" (String.concat ", " tbl);
   if escaped <> [] then
     add ("# [rv] ⚠⚠ LOOP BINDERS THAT ESCAPED THEIR LOOP (free at a use site, bound at           another): " ^ String.concat ", " escaped);
   if sentinels <> [] then
-    add ("# [rv] ⚠ COMPILER SENTINELS — a quantity this file does NOT state, deliberately           unbindable: " ^ String.concat ", " sentinels);
+    Printf.eprintf "System artifact contains unresolved compiler quantities: %s\n" (String.concat ", " sentinels);
   if f.witness <> [] then
     add ("witness "
          ^ String.concat ", " (List.map (fun (k, v) -> Printf.sprintf "%s=%d" k v) f.witness));
   List.iter
-    (fun (g : gadget) ->
+    (* Similar clocks from earlier gadgets otherwise remain in physical-key
+       caches and create long collision chains. Each definition owns its cache;
+       the exact normalization and printed expressions are unchanged. *)
+    (fun (g : gadget) -> with_render_cache(fun () -> Compile_profile.stage ("SysProg render " ^ g.gname) (fun () ->
       add "";
       (* ★ THE `.prog` SHAPE: `gadget NAME[bounds](formals):`.  The bracket comes
          BEFORE the formals, as `20_Grover.prog` writes
@@ -996,14 +1281,27 @@ let render (f : sys_file) : string =
          what every reader that inspected the end of a header line tripped over. *)
       add
         (Printf.sprintf "gadget %s%s(%s) spans %s ns:" g.gname
-           (totals_pretty g.gtotals) (String.concat ", " g.gformals)
+           (totals_pretty (gadget_totals_for_export g)) (String.concat ", " g.gformals)
            (pp (fold_pr g.gspan)));
-      List.iter add (prog_lines 1 g.gbody))
+      List.iter add (prog_lines ?relative:(List.assoc_opt g.gname relative_gadgets) 1
+        (gadget_body_for_export ~gadgets:f.gadgets g));
+      if Sys.getenv_opt "FORMALRV_PROFILE"=Some "1" then
+        Printf.eprintf "SysProg bytes through %s: %d\n%!" g.gname (Buffer.length b))))
     f.gadgets;
   add "";
-  add (Printf.sprintf "program%s:" (totals_pretty f.ftotals));
-  List.iter add (prog_lines 1 f.body);
-  Buffer.contents b
+  (match entrypoint with
+   | Some false ->
+       add "# [rv] LIBRARY: source has no program entry point; skip is intentional.";
+       add "# [rv] The program budget covers this empty body, not execution of the gadgets."
+   | Some true -> add "# [rv] PROGRAM: lowered from the source program entry point."
+   | None -> ());
+  with_render_cache(fun () -> Compile_profile.stage "SysProg render program" (fun () ->
+    add (Printf.sprintf "program%s:" (totals_pretty f.ftotals));
+    List.iter add (prog_lines 1 f.body)));
+  Artifact_io.without_comments (Buffer.contents b)
+
+let render ?entrypoint ?(relative_gadgets=[]) f =
+  with_render_cache(fun () -> render_with_current_cache ?entrypoint ~relative_gadgets f)
 
 (* ── §6.  ★★ PHYSICAL-ANCILLA BASE SHIFTING — R1's `#ab` MACHINERY, ONE LAYER
    DOWN.
@@ -1034,17 +1332,18 @@ let pa_base_formal : string = "rv_pabase"
         lives for the WHOLE seam, across all rounds.  Shifting it there made it
         collide with that round's syndrome ancilla and emitted `CNOT [a i, a i]`,
         a self-gate that CLEARS the wire. *)
-let rec shift_pa_regs (regs : reg list) (base : idx) (p : prog) : prog =
-  let shift_pa = shift_pa_regs regs in
+let rec shift_pa_regs ?(fixed = fun _ -> false) (regs : reg list) (base : idx) (p : prog) : prog =
+  let shift_pa = shift_pa_regs ~fixed regs in
+  let moved e = if fixed e then e else Add (base, e) in
   let site (st : site) =
     (* ⚠ THE ENDPOINT MOVES WITH THE BASE.  Shifting only `sidx` would slide a block's start and
        leave its end where it was — the block would GROW by the shift instead of moving. *)
     if List.mem st.sreg regs then
-      { st with sidx = Add (base, st.sidx)
-              ; shi = Option.map (fun h -> Add (base, h)) st.shi }
+      { st with sidx = moved st.sidx
+              ; shi = Option.map moved st.shi }
     else st
   in
-  match p with
+  let result = match p with
   | Skip -> Skip
   (* ★★★ **`work` IS REBASED TOO, AND IT WAS NOT.**                   [2026-09-04]
 
@@ -1100,15 +1399,15 @@ let rec shift_pa_regs (regs : reg list) (base : idx) (p : prog) : prog =
        owns `lanc_extraction_gadget_name`; the three checkers carry the same
        literal for the same reason. *)
   | Call (nm, args, t) ->
-      if nm = "surfaceRound" then
-        Call (nm, List.mapi (fun i e -> if i = 1 then Add (base, e) else e) args, t)
-      else if nm = "surfaceRoundLogicalAncilla" then
+      if extraction_role nm = Some RData then
+        Call (nm, List.mapi (fun i e -> if i = 1 then moved e else e) args, t)
+      else if extraction_role nm = Some RAncPatch then
         Call
           ( nm
           , List.mapi
               (fun i e ->
                 if (i = 0 && List.mem RAncPatch regs) || (i = 1 && List.mem RAnc regs)
-                then Add (base, e)
+                then moved e
                 else e)
               args
           , t )
@@ -1117,8 +1416,9 @@ let rec shift_pa_regs (regs : reg list) (base : idx) (p : prog) : prog =
           ( nm
           , (match List.rev args with
              | [] -> []
-             | h :: r -> List.rev (Add (base, h) :: r))
-          , t )
+             | h :: r -> List.rev (moved h :: r))
+          , t ) in
+  preserve_loop_end p result
 
 (** Both registers — gadget, call and outer-loop level. *)
 let shift_pa (base : idx) (p : prog) : prog =
@@ -1152,9 +1452,9 @@ let shift_pa_anc (base : idx) (p : prog) : prog = shift_pa_regs [ RAnc ] base p
 let rec shift_seam_at (argpos : string -> int option) (base : idx) (p : prog) : prog =
   let go = shift_seam_at argpos base in
   let band (b : rec_band) =
-    match b.rreg with CSeam -> { b with rbase = Add (base, b.rbase) } | _ -> b
+    match b.rreg with CSeam | CScratch -> { b with rbase = Add (base, b.rbase) } | _ -> b
   in
-  match p with
+  let result = match p with
   | Skip -> Skip
   | Op o ->
       Op { o with writes = List.map band o.writes; reads = List.map band o.reads }
@@ -1166,4 +1466,5 @@ let rec shift_seam_at (argpos : string -> int option) (base : idx) (p : prog) : 
   | Call (nm, args, t) -> (
       match argpos nm with
       | None -> Call (nm, args, t)
-      | Some i -> Call (nm, List.mapi (fun j a -> if j = i then Add (base, a) else a) args, t))
+      | Some i -> Call (nm, List.mapi (fun j a -> if j = i then Add (base, a) else a) args, t)) in
+  preserve_loop_end p result

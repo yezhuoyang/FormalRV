@@ -1,28 +1,11 @@
-# ─────────────────────────────────────────────────────────────────────────────
-# jointZZ — the worked lattice-surgery example.
-#
-# A gadget that measures the joint logical Z̄_a Z̄_b of two patches by lattice
-# surgery, and a program that uses it twice and then reads one patch out.
-#
-# Compile with:
-#     compiler/_build/default/bin/main.exe sys compiler/examples/jointZZ.qppm \
-#         -d 3 -o compiler/examples/jointZZ.qec
-# which writes jointZZ.qec and jointZZ.sysprog beside this file.
-# ─────────────────────────────────────────────────────────────────────────────
 
-# The code this program is compiled against — declared by the source, not by
-# the invocation, because every derived number is a function of it.
 code surface d=3
 
 params  n
 
-# ONE lattice surgery: the joint Z̄⊗Z̄ of patches a and b.
 gadget jointZZ(a, b):
   measure Z data[a] Z data[b] -> c[0]
 
-# Two surgeries on a 3-patch register, then a destructive logical readout.
-# ★ The two CALL SITES are what make the SSA bases visible in the compiled
-#   output: the second call must not touch the first's ancillas or bits.
 program[q: 3, c: 3]:
   jointZZ(0, 1)
   jointZZ(1, 2)

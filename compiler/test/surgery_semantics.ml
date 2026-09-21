@@ -134,7 +134,7 @@ let rec run env p bs = match p with
       let argument name = offset bindings name in
       (* The documented system call convention adds register bases to local
          addresses. Extraction's parent block remains in its caller's frame. *)
-      let extraction = nm="surfaceRound" || nm="surfaceRoundLogicalAncilla" in
+      let extraction = Sys_ast.extraction_role nm <> None in
       let physical = offset env "#physical_base" + argument (if extraction then "abase" else "rv_pabase") in
       let parent = if extraction then offset env "#physical_base" else physical in
       let syndrome = offset env "#syndrome_base" + argument (if extraction then "cbase" else "rv_synbase") in
@@ -182,7 +182,7 @@ let rec run env p bs = match p with
                   (String.concat "," b.qs)
             done) op.sites;
           [b]
-      | Route | DecodeSyndrome _ -> [b]
+      | Route | DecodeSyndrome _ | DecodeSyndromeInput _ -> [b]
       | IdleExtract _ when !zero_check_idle || (!called_gadgets <> [] &&
           List.for_all (fun (g : Sys_ast.gadget) -> g.gbody = Skip) !called_gadgets) -> [b]
       | _ -> fail "unexpected opcode in local surgery: %s" (Sys_ast.opkind_pretty op.kind)) bs
@@ -192,8 +192,8 @@ let factor ?(logical=0) patch lkind : Qec_ast.lfactor =
 
 let trivial : Code.block =
   { name = "Trivial"; n = 1; k = 1; d = 1; stabs = []
-  ; log_x = [{ Code.op_kind = Code.PX; support = [0] }]
-  ; log_z = [{ Code.op_kind = Code.PZ; support = [0] }] }
+  ; log_x = [Code.uniform Code.PX ([0])]
+  ; log_z = [Code.uniform Code.PZ ([0])] }
 
 (* Independently derive the signed Hermitian observable from the declaration.
    Ybar = i Xbar Zbar: apply Zbar first and Xbar second, then multiply by i.
@@ -204,8 +204,8 @@ let ideal_pauli code factors keys psi =
     v supp in
   List.fold_left (fun v (f : Qec_ast.lfactor) ->
     let patch = eval [] f.patch and j = eval [] f.logical in
-    let xs = (List.nth code.Code.log_x j).Code.support in
-    let zs = (List.nth code.Code.log_z j).Code.support in
+    let xs = Code.support (List.nth code.Code.log_x j) in
+    let zs = Code.support (List.nth code.Code.log_z j) in
     match f.lkind with
     | Qppm_ast.X -> apply "X" patch xs v
     | Qppm_ast.Z -> apply "Z" patch zs v
@@ -215,8 +215,8 @@ let ideal_pauli code factors keys psi =
 let input code factors =
   let support = List.concat_map (fun (f : Qec_ast.lfactor) ->
     let j = eval [] f.logical in
-    let xs = (List.nth code.Code.log_x j).Code.support in
-    let zs = (List.nth code.Code.log_z j).Code.support in
+    let xs = Code.support (List.nth code.Code.log_x j) in
+    let zs = Code.support (List.nth code.Code.log_z j) in
     let supp = match f.lkind with Qppm_ast.X -> xs | Qppm_ast.Z -> zs | Qppm_ast.Y -> xs @ zs in
     List.map (fun q -> eval [] f.patch * code.Code.n + q) supp) factors
     |> List.sort_uniq compare in
@@ -359,8 +359,9 @@ let check_t_injection negative =
   let source = Ppmc.inject_t_rot (GLit 0) (GLit 1) (GLit 2) (GLit 0) rotation in
   let r1 = Rules1.ctx_of_code trivial in
   let qec,_,_ = Rules1.lower_in r1 [] [] 0 source in
-  let machine = {Rules2.default_machine with factory_tiles=0} in
-  let r2 = Rules2.ctx2_of ~m:machine trivial in
+  let machine = Rules2.default_machine in
+  let r2 = Rules2.ctx2_of ~m:machine
+    ~factory:(Factory_decl.of_fields ["latency",machine.magic_state_latency_ns;"output_qubits",trivial.n;"workspace_qubits",1;"gates",0;"decoders",0;"classical_data_bandwidth",0;"qubit_routing_bandwidth",0]) trivial in
   let circuit = Rules2.lower r2 qec in
   called_gadgets := [Rules2.extraction_gadget trivial;
     Rules2.extraction_gadget ~dreg:RAncPatch ~name:Rules2.lanc_extraction_gadget_name trivial];
@@ -394,21 +395,22 @@ let check_invalid_codes () =
   let base = {trivial with d=1} in
   let source : Qppm_ast.qppm_file =
     {params=[];gadgets=[];prog_qubits=Some (GLit 0);prog_bits=Some (GLit 0)
-    ;prog_body=Some Qppm_ast.Nop;code_decl=None;witness_decl=None} in
+    ;prog_body=Some Qppm_ast.Nop;code_decl=None;codes_decl=[];witness_decl=None} in
   let target = (Rules1.compile base source).Rules1.file in
-  let op kind support : Code.oper = {op_kind=kind;support} in
+  let op kind support : Code.oper = Code.uniform kind support in
   let cases =
     [ "rank disagrees with k", {base with n=2}
     ; "logical index out of range", {base with log_x=[op Code.PX [1]]}
     ; "duplicate logical support", {base with log_x=[op Code.PX [0;0]]}
     ; "wrong logical representative kind", {base with log_x=[op Code.PZ [0]]}
-    ; "non-CSS stabilizer", {base with n=2;stabs=[op Code.PY [1]]} ] in
+    ; "anticommuting checks", {base with n=2;stabs=[op Code.PX [0];op Code.PZ [0]]}
+    ; "commuting logical pair", {base with log_z=[op Code.PX [0]]} ] in
   List.iter (fun (name,code) ->
     if (Code.check_wf code).Code.wf_ok then fail "malformed code accepted: %s" name;
     (match Rules1.compile code source with
      | _ -> fail "R1 public entry point accepted %s" name
      | exception Rules1.Refuse1 _ -> ());
-    match Rules2.compile code target with
+    match Rules2.compile ~m:Rules2.default_machine code target with
     | _ -> fail "R2 public entry point accepted %s" name
     | exception Rules2.Refuse2 _ -> ()) cases
 
@@ -432,14 +434,14 @@ let check_y_preparation code =
       if Complex.norm (Complex.sub z result.psi.(j)) > eps then
         fail "%s |Y+> preparation violates %s" code.Code.name name) v in
   List.iter (fun (op : Code.oper) ->
-    let axis = match op.op_kind with Code.PX -> "X" | Code.PZ -> "Z" | Code.PY -> assert false in
-    eigen "declared stabilizer" (apply axis op.support result.psi)) code.Code.stabs;
-  let xs = (List.hd code.Code.log_x).Code.support in
-  let zs = (List.hd code.Code.log_z).Code.support in
+    let axis = match Code.uniform_kind op with Some Code.PX -> "X" | Some Code.PZ -> "Z" | _ -> assert false in
+    eigen "declared stabilizer" (apply axis (Code.support op) result.psi)) code.Code.stabs;
+  let xs = Code.support (List.hd code.Code.log_x) in
+  let zs = Code.support (List.hd code.Code.log_z) in
   eigen "signed logical Y0" (Array.map (Complex.mul ci)
     (apply "X" xs (apply "Z" zs result.psi)));
   List.iter (fun (op : Code.oper) -> eigen "spectator logical Z"
-    (apply "Z" op.support result.psi)) (List.tl code.Code.log_z);
+    (apply "Z" (Code.support op) result.psi)) (List.tl code.Code.log_z);
   let norm = Array.fold_left (fun n z -> n +. Complex.norm2 z) 0. result.psi in
   if abs_float (norm -. 1.) > eps then fail "%s preparation lost normalisation" code.Code.name
 
@@ -478,7 +480,7 @@ let check_parametric_loop_call ?(mode="loop") () =
     {params=["n"];gadgets=[gadget];prog_qubits=Some (GVar "n");prog_bits=Some (GVar "n")
     ;prog_body=Some (Qppm_ast.ForRange ("i",GLit 0,GVar "n",
         Qppm_ast.Call ("resetWire",[GVar "i";GVar "i"],Qppm_ast.MapId)))
-    ;code_decl=None;witness_decl=Some ["n",2]} in
+    ;code_decl=None;codes_decl=[];witness_decl=Some ["n",2]} in
   let c0 : Qppm_ast.csite = {creg=Qppm_ast.C;cidx=GLit 0} in
   let m0 : Qppm_ast.csite = {creg=Qppm_ast.M;cidx=GLit 0} in
   let call name = Qppm_ast.Call (name,[],Qppm_ast.MapId) in
@@ -524,7 +526,7 @@ let check_parametric_loop_call ?(mode="loop") () =
     | Qec_ast.Seq (a,b) -> has_loop_call a || has_loop_call b
     | _ -> false in
   if mode="loop" && not (has_loop_call qec.Qec_ast.body) then fail "R1 flattened a parametric loop/call";
-  let sys = Rules2.compile trivial qec in
+  let sys = Rules2.compile ~m:Rules2.default_machine trivial qec in
   let rec has_sys_loop_call = function
     | ForRange (_,_,_,_,Call _) -> true
     | ForRange (_,_,_,_,b) | Guard (_,b) -> has_sys_loop_call b
@@ -554,11 +556,92 @@ let check_parametric_loop_call ?(mode="loop") () =
   done done;
   incr checked
 
+let check_prepared_call_exports () =
+  let open Qppm_ast in
+  let c0 : csite = {creg=C;cidx=GLit 0} in
+  let anc e : pfactor = {reg=Anc;kind=Z;qubit=e} in
+  let measure e = MeasP ([source_factor 0 Z; anc e],c0) in
+  let leaf : gadget = {gname="preparePort";gparams=["slot"];
+    gbody=PrepMagic (YPlus,GVar "slot")} in
+  let call name e = Call (name,[e],MapId) in
+  let wrapper : gadget = {gname="prepareWrapped";gparams=["target"];
+    gbody=call leaf.gname (GVar "target")} in
+  let source body : qppm_file = {params=[];gadgets=[leaf;wrapper];
+    prog_qubits=Some (GLit 1);prog_bits=Some (GLit 1);prog_body=Some body;
+    code_decl=None;codes_decl=[];witness_decl=None} in
+  let check ?(physical_refused=true) label body expected =
+    let result = Rules1.compile trivial (source body) in
+    if result.Rules1.refusals <> [] then fail "%s: prepared-port gadget refused" label;
+    let operands = statements result.file.Qec_ast.body |> List.concat_map (function
+      | Qec_ast.MergeOp (target,_) -> target | _ -> []) in
+    let patches = List.filter_map (fun (f : Qec_ast.lfactor) ->
+      if f.lfam="LogicalAncilla" then Some (eval [] f.patch) else None) operands in
+    if patches <> expected then fail "%s: caller did not address the prepared callee port" label;
+    if physical_refused then (match Rules2.compile ~m:Rules2.default_machine trivial result.file with
+      | _ -> fail "%s: R2 used a callee port without physical export/lifetime support" label
+      | exception Rules2.Refuse2 _ -> ()) in
+  check "callee preparation" (seq_all [call leaf.gname (GLit 7);measure (GLit 7)]) [0];
+  check "nested/nonzero preparation base" (seq_all [PrepMagic (YPlus,GLit 8);
+    call wrapper.gname (GLit 7);measure (GLit 7);measure (GLit 8)]) [1;0];
+  check "newest called preparation" (seq_all [call leaf.gname (GLit 7);
+    call leaf.gname (GLit 7);measure (GLit 7)]) [1];
+  check ~physical_refused:false "caller overwrites called preparation" (seq_all [call leaf.gname (GLit 7);
+    PrepMagic (YPlus,GLit 7);measure (GLit 7)]) [1];
+  let refuse_case label file = match Rules1.compile trivial file with
+    | result when result.Rules1.refusals <> [] -> ()
+    | _ -> fail "%s accepted without a prepared-port binding" label
+    | exception Rules1.Refuse1 _ -> () in
+  refuse_case "unprepared ancilla" (source (measure (GLit 7)));
+  let loop_leaf = {leaf with gbody=ForRange ("i",GLit 0,GVar "n",leaf.gbody)} in
+  refuse_case "callee loop output" {(source (seq_all [PrepMagic (YPlus,GLit 7);
+      call leaf.gname (GLit 7);measure (GLit 7)])) with gadgets=[loop_leaf];params=["n"]};
+  let guarded_leaf = {leaf with gbody=seq_all [Meas (GLit 0,GLit 0);Cond (c0,leaf.gbody)]} in
+  refuse_case "callee guarded output" {(source (seq_all [call leaf.gname (GLit 7);
+      measure (GLit 7)])) with gadgets=[guarded_leaf]};
+  let consumer = {leaf with gbody=measure (GVar "slot")} in
+  refuse_case "caller preparation input to isolated callee"
+    {(source (seq_all [PrepMagic (YPlus,GLit 7);call leaf.gname (GLit 7)])) with gadgets=[consumer]};
+  refuse_case "unresolved newer preparation alias"
+    {(source (seq_all [PrepMagic (YPlus,GLit 7);call leaf.gname (GVar "slot");
+      measure (GLit 7)])) with params=["slot"]};
+  let capture : gadget = {gname="capture";gparams=[];
+    gbody=Meas (GVar "rv_database",GLit 0)} in
+  refuse_case "free hidden call-base capture"
+    {(source (Embed (GLit 2,Call (capture.gname,[],MapId)))) with
+      gadgets=[capture];prog_qubits=Some (GLit 5)};
+  refuse_case "hidden root parameter" {(source Nop) with params=["rv_recbase"]};
+  refuse_case "hidden loop binder"
+    (source (ForRange ("rv_s",GLit 0,GLit 1,Nop)));
+  refuse_case "hidden array name"
+    (source (Meas (GIdx ("rv_database",GLit 0),GLit 0)));
+  let recursive : gadget = {gname="recursivePrepare";gparams=["d"];
+    gbody=seq_all [PrepMagic (YPlus,GLit 7);
+      Ite (PNonzero (GVar "d"),
+        Call ("recursivePrepare",[GSub (GVar "d",GLit 1)],MapId),Nop);
+      measure (GLit 7)]} in
+  refuse_case "recursive callee overwrites ancestor source port"
+    {(source (Call (recursive.gname,[GLit 2],MapId))) with gadgets=[recursive]};
+  let port : Qec_ast.lfactor = {lfam="LogicalAncilla";patch=Lit 0;logical=Lit 0;
+    lkind=Z;bound_depth=0} in
+  let previous = Rules2.ctx2_of trivial in
+  ignore (Rules2.lower previous (Qec_ast.Stmt (Qec_ast.Alloc
+    (Qec_ast.ALogical,{lo=Lit 0;hi=Lit 1}))));
+  (match Rules2.lower (Rules2.ctx2_of trivial) (Qec_ast.Stmt (Qec_ast.Frame [port])) with
+   | _ -> fail "a different R2 context supplied an unallocated port"
+   | exception Rules2.Refuse2 _ -> ());
+  let inherited_loop = source (seq_all [PrepMagic (YPlus,GLit 7);
+    ForRange ("i",GLit 0,GLit 2,measure (GLit 7))]) in
+  let qec = (Rules1.compile trivial inherited_loop).Rules1.file in
+  (match Rules2.compile ~m:Rules2.default_machine trivial qec with
+   | _ -> fail "loop shifted an inherited encoded port as a fresh body allocation"
+   | exception Rules2.Refuse2 _ -> ());
+  Printf.printf "prepared call ports: 4 exact/nested/latest-writer mappings, 6 source-port refusals, 4 reserved-name refusals, 5 physical-port scope refusals\n"
+
 let check_block_widths () =
   let check width env expected =
     let source : Qppm_ast.qppm_file =
       {params=["n"];gadgets=[];prog_qubits=Some width;prog_bits=Some (GLit 0)
-      ;prog_body=Some Qppm_ast.Nop;code_decl=None;witness_decl=None} in
+      ;prog_body=Some Qppm_ast.Nop;code_decl=None;codes_decl=[];witness_decl=None} in
     let qec = (Rules1.compile Code.two_logical source).Rules1.file in
     (match qec.Qec_ast.prog_q with
      | Some width when eval env width = expected -> ()
@@ -574,7 +657,7 @@ let check_conditional_record_refusal () =
   let m0 : Qppm_ast.csite = {creg=Qppm_ast.M;cidx=GLit 0} in
   let source : Qppm_ast.qppm_file =
     {params=[];gadgets=[];prog_qubits=Some (GLit 2);prog_bits=Some (GLit 1)
-    ;code_decl=None;witness_decl=None
+    ;code_decl=None;codes_decl=[];witness_decl=None
     ;prog_body=Some (Qppm_ast.seq_all [Qppm_ast.Meas (GLit 0,GLit 0);
       Qppm_ast.Cond (c0,Qppm_ast.MeasP ([source_factor 1 Qppm_ast.Z],m0));
       Qppm_ast.Cond (m0,Qppm_ast.FrameP [source_factor 1 Qppm_ast.X])])} in
@@ -597,7 +680,8 @@ let check_ccz_ports () =
     Rules1.of_factor r1 {Qppm_ast.qubit=GLit (7+j);kind=Qppm_ast.Z;reg=Qppm_ast.Anc}) in
   if List.map (fun (f : Qec_ast.lfactor) -> eval [] f.patch) ports <> [0;1;2] then
     fail "CCZ source ports do not bind three distinct encoded blocks";
-  let physical = Rules2.lower (Rules2.ctx2_of Code.steane) qec in
+  let physical = Rules2.lower (Rules2.ctx2_of
+    ~factory:(Factory_decl.of_fields ["latency",Rules2.default_machine.magic_state_latency_ns;"output_qubits",3*Code.steane.n;"workspace_qubits",637;"gates",0;"decoders",0;"classical_data_bandwidth",0;"qubit_routing_bandwidth",0]) Code.steane) qec in
   let rec requests = function
     | Op {kind=RequestMagic 1;sites;_} -> [sites]
     | Seq (a,b) -> requests a @ requests b
@@ -614,22 +698,22 @@ let check_escaping_loop_record_refusals () =
   let c0 : Qppm_ast.csite = {creg=Qppm_ast.C;cidx=GLit 0} in
   let outside = Qppm_ast.Cond (c0,Qppm_ast.FrameP [source_factor 0 Qppm_ast.X]) in
   let cases =
-    [ "ascending constant-slot overwrite",Qppm_ast.seq_all
+    [ "possibly empty constant-slot overwrite",Qppm_ast.seq_all
         [Qppm_ast.Meas (GLit 0,GLit 0);
-         Qppm_ast.ForRange ("i",GLit 0,GLit 2,Qppm_ast.Meas (GLit 1,GLit 0));outside]
+         Qppm_ast.ForRange ("i",GLit 0,GVar "n",Qppm_ast.Meas (GLit 1,GLit 0));outside]
     ; "descending affine-slot overwrite",Qppm_ast.seq_all
         [Qppm_ast.Meas (GLit 1,GLit 0);
          Qppm_ast.ForRangeDown ("i",GLit 2,Qppm_ast.Meas (GVar "i",GVar "i"));outside] ] in
   List.iter (fun (name,body) ->
     let source : Qppm_ast.qppm_file =
-      {params=[];gadgets=[];prog_qubits=Some (GLit 2);prog_bits=Some (GLit 2)
-      ;prog_body=Some body;code_decl=None;witness_decl=None} in
+      {params=["n"];gadgets=[];prog_qubits=Some (GLit 2);prog_bits=Some (GLit 2)
+      ;prog_body=Some body;code_decl=None;codes_decl=[];witness_decl=None} in
     match Rules1.compile trivial source with
     | _ -> fail "%s escaped its loop and could select the stale pre-loop record" name
     | exception Rules1.Refuse1 _ -> ()) cases;
   let symbolic : Qppm_ast.qppm_file =
     {params=["n"];gadgets=[];prog_qubits=Some (GLit 2)
-    ;prog_bits=Some (GAdd (GVar "n",GLit 1));code_decl=None;witness_decl=None
+    ;prog_bits=Some (GAdd (GVar "n",GLit 1));code_decl=None;codes_decl=[];witness_decl=None
     ;prog_body=Some (Qppm_ast.seq_all [Qppm_ast.Meas (GLit 0,GLit 0);
       Qppm_ast.ForRange ("i",GLit 0,GVar "n",Qppm_ast.Meas (GLit 1,GVar "i"));outside])} in
   (match Rules1.compile trivial symbolic with
@@ -650,7 +734,7 @@ let check_escaping_ite_refusals () =
   let c0 : Qppm_ast.csite = {creg=Qppm_ast.C;cidx=GLit 0} in
   let source : Qppm_ast.qppm_file =
     {params=["n"];gadgets=[];prog_qubits=Some (GLit 2);prog_bits=Some (GLit 1)
-    ;code_decl=None;witness_decl=None
+    ;code_decl=None;codes_decl=[];witness_decl=None
     ;prog_body=Some (Qppm_ast.seq_all [Qppm_ast.Meas (GLit 0,GLit 0);
       Qppm_ast.Ite (PIsZero (GVar "n"),Qppm_ast.Meas (GLit 0,GLit 0),
         Qppm_ast.Meas (GLit 1,GLit 0));
@@ -669,8 +753,268 @@ let check_escaping_ite_refusals () =
   | _ -> fail "parameter-branch preparation escaped and selected an inactive source port"
   | exception Rules1.Refuse1 _ -> ()
 
+let check_symbolic_rotations () =
+  let rec operations env = function
+    | Skip -> []
+    | Seq (left,right) -> operations env left @ operations env right
+    | ForRange (name,lo,hi,_,body) ->
+        List.init (max 0 (eval env hi - eval env lo)) (fun j ->
+          operations ((name,eval env lo+j)::env) body) |> List.concat
+    | Op ({kind=PpmRotate _;_} as operation) -> [operation]
+    | _ -> fail "unexpected instruction in symbolic rotation dispatch" in
+  let apply_axis axis qubit (basis,amplitude) =
+    let mask = 1 lsl qubit in
+    let high = basis land mask <> 0 in
+    match axis with
+    | PaX -> (basis lxor mask,amplitude)
+    | PaZ -> (basis,if high then neg amplitude else amplitude)
+    | PaY -> (basis lxor mask,Complex.mul (if high then neg ci else ci) amplitude) in
+  let check_case name code negative factors environments =
+    let spec : Qec_ast.stmt = Qec_ast.PpmRot
+      {rneg=negative;rcommuting=true;raxis=factors;rexp=Var "exponent";rmagic=Var "states"
+      ;rrounds=Lit code.Code.d;ranc={lo=Lit 0;hi=Lit 0};rbits={lo=Lit 0;hi=Lit 0}} in
+    let circuit = Rules2.lower (Rules2.ctx2_of code) (Qec_ast.Stmt spec) in
+    List.iter (fun bindings ->
+      let env = ("exponent",4)::("states",7)::bindings in
+      let operation = match operations env circuit with
+        | [operation] -> operation
+        | _ -> fail "%s dispatch must execute exactly one whole-product rotation" name in
+      let actual_negative = match operation.kind with
+        | PpmRotate r ->
+            if eval env r.pexp <> 4 || eval env r.pmagic <> 7 || eval env r.prounds <> code.Code.d then
+              fail "%s dispatch changed symbolic rotation parameters" name;
+            r.pneg
+        | _ -> assert false in
+      let width = code.Code.n * (1 + List.fold_left (fun largest f ->
+          max largest (eval env f.Qec_ast.patch)) 0 factors) in
+      for input = 0 to (1 lsl width)-1 do
+        let actual = List.fold_left (fun state site ->
+          if site.sreg <> RData || site.shi <> None then
+            fail "%s uses an unexpected rotation operand" name;
+          match site.spauli with
+          | Some axis -> apply_axis axis (eval env site.sidx) state
+          | None -> fail "%s omitted an operand's Pauli axis" name)
+          (input,if actual_negative then neg one else one) operation.sites in
+        (* Independent logical definition: Y_L = i X_L Z_L, using the code's
+           original logical vectors rather than Rules2's representative split. *)
+        let expected = List.fold_left (fun (basis,amplitude) f ->
+          let logical = eval env f.Qec_ast.logical in
+          let base = code.Code.n * eval env f.Qec_ast.patch in
+          let xs = Code.support (List.nth code.Code.log_x logical) in
+          let zs = Code.support (List.nth code.Code.log_z logical) in
+          let apply support axis state = List.fold_left (fun state q ->
+            apply_axis axis (base+q) state) state support in
+          match f.Qec_ast.lkind with
+          | Qppm_ast.X -> apply xs PaX (basis,amplitude)
+          | Qppm_ast.Z -> apply zs PaZ (basis,amplitude)
+          | Qppm_ast.Y -> apply xs PaX (apply zs PaZ (basis,Complex.mul ci amplitude)))
+          (input,if negative then neg one else one) factors in
+        if fst actual <> fst expected || Complex.norm (Complex.sub (snd actual) (snd expected)) > eps then
+          fail "%s changed the signed logical Pauli rotation generator" name
+      done) environments in
+  let symbolic patch kind variable =
+    {(factor patch kind) with Qec_ast.logical=Var variable} in
+  check_case "LP2 symbolic Y" Code.two_logical false [symbolic 0 Qppm_ast.Y "j"]
+    [["j",0];["j",1]];
+  check_case "LP2 symbolic product XY, negative angle" Code.two_logical true
+    [symbolic 0 Qppm_ast.X "j";symbolic 1 Qppm_ast.Y "k"]
+    [["j",0;"k",0];["j",0;"k",1];["j",1;"k",0];["j",1;"k",1]];
+  check_case "Steane symbolic Y overlap-three sign" Code.steane false
+    [symbolic 0 Qppm_ast.Y "j"] [["j",0]];
+  let excessive = List.init 9 (fun patch -> symbolic patch Qppm_ast.X "j") in
+  (match Rules2.rotation_variants Code.two_logical excessive with
+   | _ -> fail "symbolic rotation dispatch exceeded its explicit output-size bound"
+   | exception Rules2.Refuse2 _ -> ());
+  print_endline "symbolic rotations: 7 signed whole-product dispatch cases and 1 size-limit refusal"
+
+let check_symbolic_completion_size () =
+  let rec size = function
+    | Lit _ | Var _ -> 1
+    | Arr (_,i) | TableMax (_,i) -> 1 + size i
+    | Add (a,b) | Sub (a,b) | Mul (a,b) | Div (a,b) | Mod (a,b) | Pow (a,b) ->
+        1 + size a + size b in
+  let x = Var "x" and y = Var "y" and c = Var "c" in
+  let pairs =
+    [Add (c,x),Add (c,y);Add (c,Sub(x,y)),Add(c,Sub(y,x))
+    ;Sub(Add(x,c),y),Sub(Add(y,c),x);Mul(c,x),Add(y,c)
+    ;Add(x,Add(c,y)),Add(Add(c,y),Sub(x,y));Sub(x,y),Sub(y,x)] in
+  List.iter (fun (a,b) ->
+    let result = Rules2.max_time a b in
+    for x = 0 to 5 do for y = 0 to 5 do for c = 0 to 5 do
+      let env = ["x",x;"y",y;"c",c] in
+      if eval env result <> max (eval env a) (eval env b) then
+        fail "completion maximum cancellation changed Nat subtraction semantics"
+    done done done) pairs;
+  let count = 24 in
+  let site = site_at RAnc (Lit 0) in
+  let machine = Rules2.default_machine in
+  let allocation = Op (mk (RequestAncilla (Lit 1)) ~at:(Lit 0) ~sites:[site]) in
+  let at j = if j mod 2 = 0 then Add(Sub(Var "base",Var "trim"),Lit (j*31))
+    else Add(Var "other",Lit (j*47)) in
+  let endpoint j = ForRange ("rv_end" ^ string_of_int j,Lit 0,Var ("enabled" ^ string_of_int j),
+    Lit machine.Rules2.gate1q_ns,Op (mk (Gate1q "H") ~at:(at j) ~sites:[site])) in
+  (* A left-associated sequence used to duplicate its accumulated maximum at
+     every unresolved endpoint, producing exponentially large release times. *)
+  let body = List.init count endpoint |> List.fold_left (fun acc p -> Seq(acc,p)) allocation in
+  let released = Rules2.release_at_last_use machine body in
+  let finish = match List.rev (Rules2.spine_of released) with
+    | Op {kind=ReleaseAncilla (Lit 1);at;_} :: _ -> at
+    | _ -> fail "symbolic endpoint fixture lost its enclosing release" in
+  if size finish > 300*count then fail "symbolic completion expression grows beyond its linear size budget";
+  for trial = 0 to 63 do
+    let enabled j = if trial = 0 then 0 else if trial = 1 then 1
+      else if ((trial * 13 + j * 7) mod 11) < 5 then 1 else 0 in
+    let env = ["base",trial*37;"trim",(trial mod 5)*113;"other",(63-trial)*41] @
+      List.init count (fun j -> "enabled" ^ string_of_int j,enabled j) in
+    let expected = List.init count Fun.id |> List.fold_left (fun last j ->
+      if enabled j = 0 then last else max last (eval env (at j) + machine.Rules2.gate1q_ns))
+      machine.Rules2.reset_ns in
+    if eval env finish <> expected then fail "symbolic release is not the final enabled endpoint"
+  done;
+  print_endline "completion expressions: 24 guarded endpoints, 64 assignments, and Nat cancellation controls"
+
+let check_guard_entry_seam () =
+  let ctx = Rules2.ctx2_of trivial in
+  let source_ctx = Rules1.ctx_of_code trivial in
+  let measured qubit = fst (Rules1.lower_measp source_ctx
+    [source_factor qubit Qppm_ast.Z] {Qppm_ast.creg=Qppm_ast.C;cidx=GLit qubit}) in
+  ignore (Rules2.lower ctx (measured 0));
+  let entry = match ctx.Rules2.last_seam with
+    | Some band -> band | None -> fail "entry seam fixture omitted its measurement" in
+  let body = measured 1 in
+  let select_at = ctx.Rules2.t in
+  let branch = {ctx with Rules2.t=Gexpr.fold (Add (ctx.Rules2.t,
+    Lit (Rules2.frame_hold_ns ctx.Rules2.m)))} in
+  let expected = Rules2.lower branch body in
+  let inner = match branch.Rules2.last_seam with
+    | Some band -> band | None -> fail "guard body omitted its own measurement" in
+  if entry = inner then fail "guard entry and body fixture reused one seam band";
+  let guarded = Rules2.lower ctx (Qec_ast.Guard ([Qec_ast.SelSeam],body)) in
+  if ctx.Rules2.last_seam <> None then
+    fail "conditional measurement escaped as an unconditional last-seam capability";
+  match guarded with
+  | Seq (Op control, Guard ([selected],actual)) when
+      selected = entry && actual = expected && control.kind = PauliFrameUpdate &&
+      control.sites = [] && control.reads = [entry] && control.at = select_at -> ()
+  | _ -> fail "guard selector captured its body's new seam instead of the entry seam"
+
+let check_rotation_alias_contract () =
+  let contains needle text =
+    let rec scan i = i + String.length needle <= String.length text &&
+      (String.sub text i (String.length needle) = needle || scan (i+1)) in
+    scan 0 in
+  let source axis = {Qppm_ast.empty_file with params=["a";"b"]
+    ;prog_qubits=Some (GLit 2);prog_bits=Some (GLit 0)
+    ;prog_body=Some (Qppm_ast.PpmRot
+      {pneg=false;paxis=axis;pexp=GLit 4;pmagic=GLit 7
+      ;anc_lo=GLit 0;anc_hi=GLit 0;c_lo=GLit 0;c_hi=GLit 0})} in
+  let check axis expected =
+    let qec = (Rules1.compile trivial (source axis)).Rules1.file in
+    (match statements qec.Qec_ast.body with
+     | [Qec_ast.PpmRot r] when r.rcommuting = expected -> ()
+     | _ -> fail "rotation factorwise-commutation metadata was lost");
+    let text = Qec_print.render qec in
+    if not (contains "requires=commuting_factors(P)" text) ||
+       not (contains (if expected then "commuting=proved" else "commuting=required") text) then
+      fail "rotation text omitted its explicit commuting-factor contract";
+    if not (contains ("rcommuting := " ^ string_of_bool expected) (Lean_export.serialize_target qec)) then
+      fail "Lean export omitted rotation commutation metadata";
+    if not expected then begin
+      let report = Rules2.check_guards qec (Rules2.compile ~m:Rules2.default_machine trivial qec) in
+      if report.Rules2.g_ok || not (List.exists (contains "UNPROVED PARAMETRIC PRECONDITIONS") report.Rules2.g_notes) then
+        fail "rotation with unresolved aliases was reported as verified"
+    end in
+  check [source_factor 0 Qppm_ast.X;source_factor 1 Qppm_ast.Z] true;
+  check [source_factor 0 Qppm_ast.Y;source_factor 0 Qppm_ast.Y] true;
+  check [{(source_factor 0 Qppm_ast.X) with qubit=GVar "a"}
+        ;{(source_factor 1 Qppm_ast.Z) with qubit=GVar "b"}] false;
+  (match Rules1.compile trivial (source [source_factor 0 Qppm_ast.X;source_factor 0 Qppm_ast.Z]) with
+   | _ -> fail "anti-Hermitian aliased rotation was accepted"
+   | exception Rules1.Refuse1 _ -> ());
+  (match Rules1.compile trivial (source []) with
+   | _ -> fail "empty rotation axis was accepted by the public compiler API"
+   | exception Rules1.Refuse1 _ -> ());
+  print_endline "rotation contracts: disjoint and identity cases, symbolic obligation, and 2 refusals"
+
+let check_rotation_lifetimes () =
+  let machine = Rules2.default_machine in
+  let duration = machine.Rules2.magic_state_latency_ns + machine.Rules2.decoder_latency_ns in
+  let rec active_operations env guard_enabled = function
+    | Skip -> []
+    | Seq (a,b) -> active_operations env guard_enabled a @ active_operations env guard_enabled b
+    | ForRange (name,lo,hi,_,body) ->
+        List.init (max 0 (eval env hi - eval env lo)) (fun j ->
+          active_operations ((name,eval env lo+j)::env) guard_enabled body) |> List.concat
+    | Guard (_,body) -> if guard_enabled then active_operations env guard_enabled body else []
+    | Op operation -> [operation]
+    | Call _ -> fail "unexpected call in rotation lifetime regression" in
+  let check negative logical guarded env guard_enabled =
+    let factor = {(factor 0 Qppm_ast.Y) with Qec_ast.lfam="LogicalAncilla";logical} in
+    let rotation = Qec_ast.Stmt (Qec_ast.PpmRot
+      {rneg=negative;rcommuting=true;raxis=[factor];rexp=Lit 4;rmagic=Lit 7;rrounds=Lit 3
+      ;ranc={lo=Lit 0;hi=Lit 0};rbits={lo=Lit 0;hi=Lit 0}}) in
+    let body = Qec_ast.Seq
+      (Qec_ast.Stmt (Qec_ast.Alloc (Qec_ast.ALogical,{lo=Lit 0;hi=Lit 1})),rotation) in
+    let body = if guarded then Qec_ast.Guard
+      ([Qec_ast.SelBits (Qec_ast.CRec,{lo=Lit 0;hi=Lit 1},0)],body) else body in
+    let lowered = Rules2.lower (Rules2.ctx2_of Code.two_logical) body
+      |> Rules2.release_at_last_use machine in
+    let operations = active_operations env guard_enabled lowered in
+    if guarded && not guard_enabled then begin
+      (match operations with
+       | [control] when control.kind = PauliFrameUpdate && control.sites = [] &&
+           control.work = [] && List.length control.reads = 1 -> ()
+       | _ -> fail "inactive guard must only read its selector without allocating qubits")
+    end else begin
+      let rotations = List.filter (fun o -> match o.kind with PpmRotate _ -> true | _ -> false) operations in
+      let rotation = match rotations with [o] -> o | _ -> fail "rotation lifetime fixture did not execute once" in
+      let finish = eval env rotation.at + duration in
+      let releases = List.filter (fun o -> match o.kind with ReleaseAncilla _ -> true | _ -> false) operations in
+      List.iter (fun release ->
+        if eval env release.at < finish then fail "rotation operand released before factory and decoder completed") releases;
+      (* A literal final use admits an exact release; a guarded representative
+         loop may conservatively retain its enclosing allocation. *)
+      (match logical with
+       | Lit _ -> if List.length releases <> 1 then fail "literal final rotation lost its exact release"
+       | _ -> ())
+    end in
+  List.iter (fun negative ->
+    check negative (Lit 0) false [] true;
+    check negative (Var "j") false ["j",0] true;
+    check negative (Var "j") false ["j",1] true;
+    check negative (Lit 0) true [] true;
+    check negative (Lit 0) true [] false) [false;true];
+  print_endline "rotation lifetimes: 10 signed, symbolic, and guarded allocation cases"
+
 let () =
   let axes = [Qppm_ast.X; Qppm_ast.Y; Qppm_ast.Z] in
+  let repetition : Code.block = {name="Repetition2";n=2;k=1;d=1;
+    stabs=[Code.oper_of_word "ZZ"];log_x=[Code.oper_of_word "XX"];
+    log_z=[Code.oper_of_word "ZI"]} in
+  let union : Code.block = {name="SemanticOracleOnly";n=3;k=2;d=1;
+    stabs=[Code.oper_of_word "ZZI"];
+    log_x=List.map Code.oper_of_word ["XXI";"IIX"];
+    log_z=List.map Code.oper_of_word ["ZII";"IIZ"]} in
+  let families : Qec_families.t =
+    [{name="Memory";code=repetition;count=Lit 1;base=Lit 0};
+     {name="Processor";code=trivial;count=Lit 1;base=Lit 2}] in
+  List.iter (fun a -> List.iter (fun b ->
+    let ctx=Rules2.ctx2_of ~families repetition in
+    let target=[{(factor 0 a) with lfam="Memory"};{(factor 0 b) with lfam="Processor"}] in
+    let merge=Rules2.merge_circuit ctx target in
+    let outcome=Option.get ctx.Rules2.last_seam in
+    let split=Rules2.lower ctx (Qec_ast.Stmt(Qec_ast.Split None)) in
+    let circuit=Seq(merge,split) in
+    let expected=[factor 0 a;factor ~logical:1 0 b] in
+    let error=instrument_error union expected circuit outcome in
+    if error>eps then fail "heterogeneous logical instrument differs by %.6g" error;
+    incr checked;
+    let bad_ctx=Rules2.ctx2_of ~families:(List.map(fun (f:Qec_families.family)->
+      if f.name="Processor" then {f with base=Lit 0} else f) families) repetition in
+    let bad_merge=Rules2.merge_circuit bad_ctx target in
+    let aliased=Seq(bad_merge,Rules2.lower bad_ctx (Qec_ast.Stmt(Qec_ast.Split None))) in
+    if instrument_error union expected aliased outcome < eps then
+      fail "heterogeneous family-alias mutation escaped") axes) axes;
   List.iter (fun a -> List.iter (fun b ->
     check ("pair " ^ Qppm_ast.pkind_pretty a ^ Qppm_ast.pkind_pretty b)
       trivial [factor 0 a; factor 1 b]) axes) axes;
@@ -683,6 +1027,11 @@ let () =
   check "duplicate X is identity" trivial [factor 0 Qppm_ast.X; factor 0 Qppm_ast.X];
   check "duplicate Y is identity" Code.steane [factor 0 Qppm_ast.Y; factor 0 Qppm_ast.Y];
   check_dynamic_logical ();
+  check_symbolic_rotations ();
+  check_symbolic_completion_size ();
+  check_guard_entry_seam ();
+  check_rotation_alias_contract ();
+  check_rotation_lifetimes ();
   check_alias_contract ();
   check_r1_r2 "R1/R2 declared-resource singleton Y" [Qppm_ast.Y];
   check_r1_r2 "R1/R2 declared-resource ZZ" [Qppm_ast.Z; Qppm_ast.Z];
@@ -698,6 +1047,7 @@ let () =
   check_parametric_loop_call ~mode:"ite_literal_true" ();
   check_parametric_loop_call ~mode:"ite_literal_false" ();
   check_block_widths ();
+  check_prepared_call_exports ();
   check_conditional_record_refusal ();
   check_ccz_ports ();
   check_escaping_loop_record_refusals ();
@@ -718,3 +1068,231 @@ let () =
     | Gate2q "CZ" -> Op { o with kind = Gate2q "CNOT" } | _ -> Op o) circuit in
   if instrument_error trivial factors wrong_axis outcome < eps then fail "wrong-axis mutation escaped";
   Printf.printf "surgery semantics: %d Choi-channel cases, 4 encoded-Y preparations, 3 descriptor cases, 6 block-width cases, CCZ port mapping, alias contract/refusal, conditional-record/ancilla refusals, 4 escaping-loop record/ancilla refusals, 2 escaping-branch record/ancilla refusals, 5 malformed-code refusals at both public entry points, 2 rejected mutations\n" !checked
+
+
+(* Full-channel oracle for transfers. Independently construct codewords from
+   the declared stabilizer/logical projectors, including signed rows. Every
+   logical input is entangled with its own reference, including the destination
+   that the transfer explicitly discards and a spectator in the packed block. *)
+let transfer_code_basis code =
+  let size=1 lsl code.Code.n in
+  let apply row v =
+    let v=List.fold_left(fun v (q,axis)->one_qubit
+      (match axis with Code.PX->"X"|Code.PY->"Y"|Code.PZ->"Z") q v) v row.Code.sites in
+    if row.negative then Array.map neg v else v in
+  let rec vacuum seed =
+    if seed=size then fail "no logical-zero codeword";
+    let v=Array.make size zero in v.(seed)<-one;
+    let v=List.fold_left(fun v row ->
+      let w=apply row v in Array.mapi(fun i a->scale 0.5 (Complex.add a w.(i))) v)
+      v (code.stabs @ code.log_z) in
+    let norm=Array.fold_left(fun sum z->sum+.Complex.norm2 z) 0. v in
+    if norm<eps then vacuum(seed+1) else Array.map(scale (1. /. sqrt norm)) v in
+  let v=vacuum 0 in
+  Array.init (1 lsl code.k) (fun logical ->
+    List.fold_left(fun v (i,row)->if logical land (1 lsl i)=0 then v else apply row v)
+      v (List.mapi(fun i row->i,row) code.log_x))
+
+let check_transfer_channels () =
+  let memory : Code.block = {name="PackedTransferMemory";n=3;k=2;d=1;
+    stabs=[Code.oper_of_word "ZZI"];
+    log_x=List.map Code.oper_of_word ["XXI";"IIX"];
+    log_z=List.map Code.oper_of_word ["ZII";"IIZ"]} in
+  let processor={trivial with name="TransferProcessor"} in
+  let cases=ref 0 and mutations=ref 0 in
+  let check_case name memory source destination retained roundtrip mutate_source =
+    let layout_text="Memory " ^ memory.Code.name ^ " d=1 wires=[0,2)\nProcessor TransferProcessor d=1 wires=[2,3)\n" in
+    let transfer=Ppm_transfer.move_and_reset ~qubits:3 ~source ~destination ~record_base:0 in
+    let transfer=mutate_source transfer in
+    let target=if roundtrip then Qppm_ast.seq_all [transfer;
+      Qppm_ast.FrameP[{reg=Qppm_ast.Q;kind=Qppm_ast.X;qubit=GLit destination}];
+      Ppm_transfer.move_and_reset ~qubits:3 ~source:destination ~destination:source ~record_base:3]
+      else transfer in
+    let render body = String.concat "\n" (Ppmc.render_body 2 body) in
+    let text="code TransferProcessor d=1\ncodes:\n" ^
+      String.concat "\n" (List.concat_map Qec_print.code_lines [memory;processor]) ^ "\n" ^
+      (if retained && roundtrip then
+        "gadget outgoing():\n" ^ render transfer ^ "\ngadget returning():\n" ^
+        render(Ppm_transfer.move_and_reset ~qubits:3 ~source:destination ~destination:source ~record_base:0) ^
+        Printf.sprintf "\nprogram[q: 3, c: 6]:\n  outgoing()\n  frame X data[%d]\n  returning()\n" destination
+       else if retained then "gadget transfer():\n" ^ render target ^
+        "\nprogram[q: 3, c: 6]:\n  transfer()\n"
+       else "program[q: 3, c: 6]:\n" ^ render target ^ "\n") in
+    let ppm=Qppm_parse.parse_file text in
+    let layout=Code_layout.parse ~declared:ppm.codes_decl layout_text in
+    let lowered=Rules1.compile ~layout processor ppm in
+    let qec=Qec_text_input.parse(Qec_print.render lowered.file) in
+    let sys=Rules2.compile ~m:Rules2.default_machine processor qec in
+    let mb=transfer_code_basis memory and pb=transfer_code_basis processor in
+    let encoded=Array.init 8 (fun logical ->Array.init 16 (fun physical ->
+      Complex.mul mb.(logical land 3).(physical land 7) pb.(logical lsr 2).(physical lsr 3))) in
+    let size=128 in
+    let initial={qs=List.init 4(fun i->"data:"^string_of_int i) @
+      List.init 3(fun i->"reference:"^string_of_int i);psi=Array.make size zero;bits=[]} in
+    for logical=0 to 7 do for physical=0 to 15 do
+      initial.psi.(physical lor (logical lsl 4))<-scale (1. /. sqrt 8.) encoded.(logical).(physical)
+    done done;
+    called_gadgets:=sys.gadgets;
+    let branches=Fun.protect (fun()->run [] sys.body [initial]) ~finally:(fun()->called_gadgets:=[]) in
+    let actual=Array.make (size*size) zero in
+    List.iter(fun b->
+      if b.qs<>initial.qs then fail "%s: transfer changed spectator storage or leaked an ancilla" name;
+      for j=0 to size-1 do for k=0 to size-1 do
+        actual.(j*size+k)<-Complex.add actual.(j*size+k)
+          (Complex.mul b.psi.(j) (Complex.conj b.psi.(k)))
+      done done) branches;
+    let expected=Array.make (size*size) zero in
+    for discarded=0 to 1 do
+      let v=Array.make size zero in
+      for logical=0 to 7 do
+        if ((logical lsr destination) land 1)=discarded then begin
+          let bit=(logical lsr source) land 1 in
+          let remaining=logical land (7 lxor ((1 lsl source) lor (1 lsl destination))) in
+          let output=if roundtrip then remaining lor ((bit lxor 1) lsl source)
+            else remaining lor (bit lsl destination) in
+          for physical=0 to 15 do
+            v.(physical lor (logical lsl 4))<-scale (1. /. sqrt 8.) encoded.(output).(physical)
+          done
+        end
+      done;
+      for j=0 to size-1 do for k=0 to size-1 do
+        expected.(j*size+k)<-Complex.add expected.(j*size+k)
+          (Complex.mul v.(j) (Complex.conj v.(k)))
+      done done
+    done;
+    let error=ref 0. in
+    Array.iteri(fun i x->error:=max !error (Complex.norm(Complex.sub x expected.(i)))) actual;
+    !error in
+  let good name code source destination retained roundtrip =
+    let error=check_case name code source destination retained roundtrip Fun.id in
+    if error>eps then fail "%s: full transfer channel differs by %.6g" name error;
+    incr cases in
+  good "heterogeneous forward" memory 0 2 false false;
+  good "heterogeneous reverse" memory 2 0 false false;
+  good "packed forward" memory 0 1 false false;
+  good "packed reverse" memory 1 0 false false;
+  good "retained heterogeneous transfer" memory 0 2 true false;
+  good "transfer, process, return" memory 0 2 false true;
+  good "retained transfer, process, return with private records" memory 0 2 true true;
+  let signed={memory with name="SignedTransferMemory";
+    stabs=List.map(fun (r:Code.oper)->{r with negative=true}) memory.stabs;
+    log_x=List.map(fun (r:Code.oper)->{r with negative=true}) memory.log_x;
+    log_z=List.map(fun (r:Code.oper)->{r with negative=true}) memory.log_z} in
+  good "signed forward" signed 0 2 false false;
+  good "signed reverse" signed 2 0 false false;
+  let rec omit wanted wire = function
+    | Qppm_ast.Cond(c,Qppm_ast.FrameP[{qubit=GLit q;_}]) when c.cidx=GLit wanted && q=wire -> Qppm_ast.Nop
+    | Qppm_ast.App(a,b)->Qppm_ast.App(omit wanted wire a,omit wanted wire b)
+    | p->p in
+  List.iter(fun (record,wire)->
+    let error=check_case "missing correction mutation" memory 0 2 false false (omit record wire) in
+    if error<eps then fail "transfer correction mutation escaped";
+    incr mutations) [0,2;1,2;2,2;2,0];
+  Printf.printf "transfer semantics: %d complete encoded channels, entangled source/destination/spectator references, and %d rejected correction mutations; no new QEC primitive\n" !cases !mutations
+
+let () = check_transfer_channels ()
+
+(* Independent encoded Choi oracle for correlated streaming. The target is the
+   isometry V|b> = |b,b>, or V followed by branch erasure and a possible phase.
+   It is constructed directly in the logical basis, not from the PPM steps. *)
+let check_streaming_channels () =
+  let memory : Code.block = {name="PackedStreamingMemory";n=3;k=2;d=1;
+    stabs=[Code.oper_of_word "ZZI"];
+    log_x=List.map Code.oper_of_word ["XXI";"IIX"];
+    log_z=List.map Code.oper_of_word ["ZII";"IIZ"]} in
+  let processor={trivial with name="StreamingProcessor"} in
+  let cases=ref 0 and mutations=ref 0 in
+  let check_case memory source destination retained erase phase mutate =
+    let split=Ppm_transfer.split_z ~qubits:3 ~source ~destination ~record_base:0 |> mutate in
+    let cleanup base=Ppm_transfer.erase_z_branch ~qubits:3 ~source ~destination ~record_base:base |> mutate in
+    let kick=if phase then Qppm_ast.FrameP[{reg=Qppm_ast.Q;kind=Qppm_ast.Z;qubit=GLit destination}]
+      else Qppm_ast.Nop in
+    let render body=String.concat "\n" (Ppmc.render_body 2 body) in
+    let text="code StreamingProcessor d=1\ncodes:\n" ^
+      String.concat "\n" (List.concat_map Qec_print.code_lines [memory;processor]) ^ "\n" ^
+      (if retained then
+        "gadget splitBranch():\n" ^ render split ^
+        (if erase then "\ngadget eraseBranch():\n" ^ render(cleanup 2) else "") ^
+        "\nprogram[q: 3, c: 3]:\n  splitBranch()\n" ^ render kick ^ "\n" ^
+        (if erase then "  eraseBranch()\n" else "")
+       else "program[q: 3, c: 3]:\n" ^
+        render(Qppm_ast.seq_all[split;kick;if erase then cleanup 2 else Qppm_ast.Nop]) ^ "\n") in
+    let ppm=Qppm_parse.parse_file text in
+    let layout=Code_layout.parse ~declared:ppm.codes_decl
+      ("Memory " ^ memory.Code.name ^ " d=1 wires=[0,2)\nProcessor StreamingProcessor d=1 wires=[2,3)\n") in
+    let lowered=Rules1.compile ~layout processor ppm in
+    let qec=Qec_text_input.parse(Qec_print.render lowered.file) in
+    let sys=Rules2.compile ~m:Rules2.default_machine processor qec in
+    let mb=transfer_code_basis memory and pb=transfer_code_basis processor in
+    let encoded=Array.init 8 (fun logical ->Array.init 16 (fun physical ->
+      Complex.mul mb.(logical land 3).(physical land 7) pb.(logical lsr 2).(physical lsr 3))) in
+    let size=128 in
+    let initial={qs=List.init 4(fun i->"data:" ^ string_of_int i) @
+      List.init 3(fun i->"reference:" ^ string_of_int i);psi=Array.make size zero;bits=[]} in
+    for logical=0 to 7 do for physical=0 to 15 do
+      initial.psi.(physical lor (logical lsl 4))<-scale (1. /. sqrt 8.) encoded.(logical).(physical)
+    done done;
+    called_gadgets:=sys.gadgets;
+    let branches=Fun.protect (fun()->run [] sys.body [initial]) ~finally:(fun()->called_gadgets:=[]) in
+    let density_add density v =
+      for j=0 to size-1 do for k=0 to size-1 do
+        density.(j*size+k)<-Complex.add density.(j*size+k)
+          (Complex.mul v.(j) (Complex.conj v.(k)))
+      done done in
+    let actual=Array.make (size*size) zero in
+    List.iter(fun b->
+      if b.qs<>initial.qs then fail "streaming changed storage or leaked an ancilla";
+      density_add actual b.psi) branches;
+    let expected=Array.make (size*size) zero in
+    for discarded=0 to 1 do
+      let v=Array.make size zero in
+      for logical=0 to 7 do
+        if ((logical lsr destination) land 1)=discarded then begin
+          let bit=(logical lsr source) land 1 in
+          let remaining=logical land (7 lxor (1 lsl destination)) in
+          let outputs=if erase then [remaining;remaining lor (1 lsl destination)]
+            else [remaining lor (bit lsl destination)] in
+          let amplitude=(if phase && bit=1 then -1. else 1.) /.
+            sqrt (if erase then 16. else 8.) in
+          List.iter(fun output->for physical=0 to 15 do
+            let index=physical lor (logical lsl 4) in
+            v.(index)<-Complex.add v.(index) (scale amplitude encoded.(output).(physical))
+          done) outputs
+        end
+      done;
+      density_add expected v
+    done;
+    let error=ref 0. in
+    Array.iteri(fun i x->error:=max !error (Complex.norm(Complex.sub x expected.(i)))) actual;
+    !error in
+  let good name code source destination retained erase phase =
+    let error=check_case code source destination retained erase phase Fun.id in
+    if error>eps then fail "%s: full streaming channel differs by %.6g" name error;
+    incr cases in
+  good "split forward" memory 0 2 false false false;
+  good "split reverse" memory 2 0 false false false;
+  good "split packed forward" memory 0 1 false false false;
+  good "split packed reverse" memory 1 0 false false false;
+  good "retained split" memory 0 2 true false false;
+  good "split and erase" memory 0 2 false true false;
+  good "split phase and erase" memory 0 2 false true true;
+  good "reverse split phase and erase" memory 2 0 false true true;
+  good "packed split phase and erase" memory 0 1 false true true;
+  good "retained split phase and erase" memory 0 2 true true true;
+  let signed={memory with name="SignedStreamingMemory";
+    stabs=List.map(fun (r:Code.oper)->{r with negative=true}) memory.stabs;
+    log_x=List.map(fun (r:Code.oper)->{r with negative=true}) memory.log_x;
+    log_z=List.map(fun (r:Code.oper)->{r with negative=true}) memory.log_z} in
+  good "signed split" signed 0 2 false false false;
+  good "signed split phase and erase" signed 0 2 true true true;
+  let rec omit wanted wire = function
+    | Qppm_ast.Cond(c,Qppm_ast.FrameP[{qubit=GLit q;_}]) when c.cidx=GLit wanted && q=wire -> Qppm_ast.Nop
+    | Qppm_ast.App(a,b)->Qppm_ast.App(omit wanted wire a,omit wanted wire b)
+    | p->p in
+  List.iter(fun(record,wire,erase)->
+    let error=check_case memory 0 2 false erase erase (omit record wire) in
+    if error<eps then fail "streaming correction mutation escaped";
+    incr mutations) [0,2,false;1,2,false;2,0,true;2,2,true];
+  Printf.printf "streaming semantics: %d complete encoded channels, entangled source/destination/spectator references, and %d rejected correction mutations; existing PPM operations only\n" !cases !mutations
+
+let () = check_streaming_channels ()

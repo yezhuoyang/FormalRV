@@ -1,3 +1,4 @@
 (library
  (name formalrv_compile)
+ (libraries unix zarith)
  (flags (:standard -w +a-4-9-26-27-32-33-37-39-40-41-42-44-45-67-69-70 -warn-error -a)))

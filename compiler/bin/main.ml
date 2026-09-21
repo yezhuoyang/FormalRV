@@ -12,17 +12,8 @@
 
 open Formalrv_compile
 
-let read_file path =
-  let ic = open_in_bin path in
-  let n = in_channel_length ic in
-  let s = really_input_string ic n in
-  close_in ic;
-  s
-
-let write_file path s =
-  let oc = open_out_bin path in
-  output_string oc s;
-  close_out oc
+let read_file = Artifact_io.read_file
+let write_file = Artifact_io.write_file
 
 let ( // ) a b = Filename.concat a b
 
@@ -54,7 +45,8 @@ let witness : (string * int) list =
     corpus had only ever been compiled against ONE code and nothing said whether the
     rules were surface-specific.  `Steane` and `LP2` were already in `code.ml` and
     reachable only from `selftest`. *)
-let code_of_name (nm : string) (d : int) : Code.block = Code.of_name nm d
+let code_of_name ?(declared = []) (nm : string) (d : int) : Code.block =
+  Code.resolve ~declared nm d
 
 (** {b THE USER'S REGION OF A DERIVED FILE, CARRIED ACROSS REGENERATION.}
 
@@ -89,6 +81,8 @@ let user_region (txt : string) : string list =
        and the file grows by three lines on every regeneration.  `rv_` is already the
        reserved prefix `Qppm_parse` refuses in source, so no authored comment can collide. *)
     pre "# cycle" || pre "# schedule " || pre "# holds" || pre "# [rv]"
+    || pre "# THE MACHINE THIS LISTING IS COMPILED FOR."
+    || pre "# declaration), with explicit units normalized to ns;"
   in
   let opens l =
     let t = String.trim l in
@@ -102,13 +96,26 @@ let user_region (txt : string) : string list =
        is every artifact in Audit/.  Without it a witness survived exactly until the
        next `lower --force`, and `#sys_resource` refuses a parametric listing that
        states no point — so the point could be written and could not be kept. *)
-    pre "spec {" || pre "machine {" || pre "witness "
+    pre "spec " || pre "machine {" || pre "witness "
   in
   let out = ref [] and pending = ref [] in
+  let machine_pending = ref None in
   List.iter
     (fun l ->
       let t = String.trim l in
-      if opens l then (out := !out @ !pending @ [ l ]; pending := [])
+      let body = match String.index_opt t '#' with
+        | Some i -> String.sub t 0 i | None -> t in
+      if Option.is_some !machine_pending then begin
+        let joined = Option.get !machine_pending ^ "\n" ^ l in
+        if String.contains body '}' then begin
+          out := !out @ !pending @ [joined]; pending := []; machine_pending := None
+        end else machine_pending := Some joined
+      end
+      else if (String.starts_with ~prefix:"machine {" t ||
+          (String.starts_with ~prefix:"spec " t && String.ends_with ~suffix:":" body))
+          && not (String.contains body '}') then
+        machine_pending := Some l
+      else if opens l then (out := !out @ !pending @ [ l ]; pending := [])
       else if String.length t > 0 && t.[0] = '#' && not (is_gen l) then pending := !pending @ [ l ]
       else pending := [])
     (List.map
@@ -117,6 +124,7 @@ let user_region (txt : string) : string list =
          if n > 0 && l.[n - 1] = '\r' then String.sub l 0 (n - 1) else l)
        (String.split_on_char '
 ' txt));
+  if Option.is_some !machine_pending then raise (Sys_error "unclosed authored machine/spec block");
   !out
 
 (** Splice a carried region into freshly rendered text, directly after the `resource` line -
@@ -129,6 +137,51 @@ let user_region (txt : string) : string list =
     therefore split by kind: `spec {}` / `machine {}` after `resource`, `witness ` after
     `params`. *)
 let splice_region (region : string list) (fresh : string) : string =
+  (* The machine used for lowering owns the emitted declaration. A carried copy
+     may agree with it, but cannot override it or create a second machine block. *)
+  let machine_prefix = "machine {" in
+  let is_machine line =
+    let t = String.trim line in
+    String.length t >= String.length machine_prefix &&
+      String.sub t 0 (String.length machine_prefix) = machine_prefix in
+  let machine_fields line =
+    Machine_decl.parse_block line in
+  let emitted = List.filter is_machine (String.split_on_char '\n' fresh) in
+  let region = match emitted with
+    | [] -> region
+    | [line] ->
+        let actual = machine_fields line in
+        List.filter (fun carried ->
+          if not (is_machine carried) then true else begin
+            List.iter (fun (key, value) ->
+              if List.assoc_opt key actual <> Some value then
+                raise (Sys_error (Printf.sprintf
+                  "authored output machine field %s disagrees with the lowering input; update the machine contract explicitly"
+                  key))) (machine_fields carried);
+            false
+          end) region
+    | _ -> raise (Sys_error "lowering emitted multiple machine declarations") in
+  let region = match Factory_decl.of_text fresh with
+    | None -> region
+    | Some emitted -> List.filter (fun block ->
+        match Factory_decl.of_text block with
+        | None -> true
+        | Some carried ->
+            if List.sort compare (Factory_decl.fields emitted) <>
+                List.sort compare (Factory_decl.fields carried) then
+              raise (Sys_error "authored factory contract disagrees with the lowering input");
+            false) region in
+  let selected = user_region fresh |> List.filter (fun block ->
+    let text = String.trim block in
+    String.starts_with ~prefix:"spec " text &&
+    not (String.starts_with ~prefix:"spec factory:" text ||
+      String.starts_with ~prefix:"spec {" text)) in
+  let names = List.map (fun d -> "spec " ^ d.System_contracts.name ^ ":")
+    (System_contracts.parse (String.concat "\n" selected)) in
+  let region = List.filter (fun block ->
+    let text = String.trim block in
+    if List.exists (fun prefix -> String.starts_with ~prefix text) names then
+      System_contracts.carry selected block else true) region in
   if region = [] then fresh
   else
     (* ⚠⚠ THE REGION IS SPLIT BY **GROUP**, NOT LINE BY LINE.  Each carried block is a
@@ -145,14 +198,17 @@ let splice_region (region : string list) (fresh : string) : string =
       let t = String.trim l in
       String.length t > 0 && t.[0] = '#'
     in
-    let wit = ref [] and blocks = ref [] and pending = ref [] in
+    let wit = ref [] and blocks = ref [] and program_spec = ref [] and pending = ref [] in
     List.iter
       (fun l ->
         if is_comment l then pending := !pending @ [ l ]
         else begin
           let group = !pending @ [ l ] in
           pending := [];
-          if is_witness l then wit := !wit @ group else blocks := !blocks @ group
+          if is_witness l then wit := !wit @ group
+          else if String.starts_with ~prefix:"spec program:" (String.trim l) then
+            program_spec := !program_spec @ group
+          else blocks := !blocks @ group
         end)
       region;
     let wit = !wit and blocks = !blocks in
@@ -171,6 +227,13 @@ let splice_region (region : string list) (fresh : string) : string =
           else go1 (l :: acc) tl
     in
     let ls = if blocks = [] then ls else go1 [] ls in
+    (* Keep the whole-program obligation beside the body it constrains. *)
+    let rec before_program = function
+      | [] -> []
+      | l :: tl when String.starts_with ~prefix:"program[" l -> !program_spec @ (l :: tl)
+      | l :: tl -> l :: before_program tl
+    in
+    let ls = if !program_spec = [] then ls else before_program ls in
     (* after `params `: the witness *)
     let rec go2 acc = function
       | [] ->
@@ -195,11 +258,15 @@ let splice_region (region : string list) (fresh : string) : string =
     String.concat "
 " ls
 
-let run_one ?(codename = "surface") (d : int) (path : string) (out : string option) :
+let run_one ?(codename = "surface") ?machine_path ?system_spec_path ?layout_path (d : int) (path : string)
+    (out : string option) :
     outcome =
   match Qppm_parse.parse_path path with
   | exception Qppm_parse.Parse_error e -> Refused ("PARSE: " ^ e)
   | exception Gexpr.Refused e -> Refused ("PARSE/INDEX: " ^ e)
+  | f when f.Qppm_ast.code_decl = None &&
+      Progc.is_paper (Filename.remove_extension (Filename.basename path)) ->
+      Refused "CODE: paper compilation requires an explicit source code declaration; the default surface-code regression setting cannot be used for a paper. Use a paper-faithful QEC input."
   | f -> (
       (* ★ THE SOURCE'S OWN DECLARATION WINS.  `code surface d=3` in the `.qppm` is
          a property of the program; the flag is only the default for a file that does
@@ -238,24 +305,46 @@ let run_one ?(codename = "surface") (d : int) (path : string) (out : string opti
          the root `.prog` is carried into the `.qppm` by `Prog.header_preamble`
          and read back out of the TEXT here - it is a parameter of the LOWERING,
          not a term of the PPM language, so it travels beside the AST rather than
-         inside it.  With no such line the machine is `Rules2.default_machine`,
-         i.e. exactly what every listing in this corpus was already compiled
-         against, so a source that says nothing changes nothing.
+         inside it. A complete machine is mandatory: use --machine FILE, a sibling
+         .machine file, or an explicit inline declaration. Missing fields never
+         select Rules2.default_machine in this production path.
          [!] A MALFORMED DECLARATION IS A REFUSAL, like a bad code name below: a
            machine that cannot be read must not fall back to a default, because a
            silent fallback is precisely the compiler inventing the number. *)
       match
         (try
            Ok
-             (match Machine_decl.of_text (read_file path) with
-              | None -> (None, Rules2.default_machine)
-              | Some kvs -> (Some kvs, Rules2.machine_of_kvs kvs))
+             (let inline = Machine_decl.of_text (read_file path) in
+              let selected = match machine_path with
+                | Some file -> Some file
+                | None ->
+                    let file = Filename.remove_extension path ^ ".machine" in
+                    if Sys.file_exists file then Some file else None in
+              let configuration = match selected with Some file -> read_file file | None -> read_file path in
+              let factory = Factory_decl.of_text configuration in
+              let kvs = match selected, inline with
+                | Some _, Some _ ->
+                    Machine_decl.bad "both a machine file and inline machine were supplied; choose one"
+                | Some file, None -> Machine_decl.required_of_text (read_file file)
+                | None, Some kvs -> Machine_decl.require_complete kvs
+                | None, None -> Machine_decl.required_of_text "" in
+              (Some kvs, Rules2.machine_of_kvs kvs, factory))
          with
          | Machine_decl.Bad e -> Error e
-         | Rules2.Refuse2 e -> Error e)
+         | Rules2.Refuse2 e -> Error e
+         | Sys_error e -> Error e)
       with
       | Error e -> Refused ("MACHINE: " ^ e)
-      | Ok (mkvs, m) ->
+      | Ok (mkvs, m, factory) ->
+      match (try
+        let selected = match system_spec_path with
+          | Some file -> Some file
+          | None -> let file = Filename.remove_extension path ^ ".sysspec" in
+              if Sys.file_exists file then Some file else None in
+        Ok (match selected with None -> [] | Some file -> System_contracts.of_text (read_file file))
+        with Machine_decl.Bad e | Sys_error e -> Error e) with
+      | Error e -> Refused ("SYSTEM SPEC: " ^ e)
+      | Ok contracts ->
       (* THE OBLIGATIONS ARE THE SOURCE'S TOO, AND SO IS THEIR ABSENCE.  Same
          path as the machine, one line up: a `spec { … }` line in the root
          `.prog` is carried into the `.qppm` by `Prog.header_preamble` and read
@@ -273,7 +362,7 @@ let run_one ?(codename = "surface") (d : int) (path : string) (out : string opti
       (* A BAD CODE NAME IS A REFUSAL, NOT A CRASH.  Every other malformed input in
          this compiler comes back as a named refusal the driver can print beside the
          file; an uncaught `Failure` loses the filename and the rest of the run. *)
-      match (try Ok (code_of_name cname cd) with Failure m -> Error m) with
+      match (try Ok (code_of_name ~declared:f.Qppm_ast.codes_decl cname cd) with Failure m -> Error m) with
       | Error m -> Refused ("CODE: " ^ m)
       | Ok code ->
       (* ★★ A6c AS A GATE, NOT A REPORT.  A code whose checks do not pairwise
@@ -290,10 +379,18 @@ let run_one ?(codename = "surface") (d : int) (path : string) (out : string opti
       "
                (List.filteri (fun i _ -> i < 4) wf.Code.wf_notes))
       else
-      match Rules1.compile code f with
+      let configured = try Ok(Option.map(fun path ->
+        let text=read_file path in
+        path,text,Code_layout.parse ~declared:f.Qppm_ast.codes_decl text) layout_path)
+        with Code_layout.Invalid why | Sys_error why -> Error why in
+      match configured with Error why -> Refused ("CODE LAYOUT: " ^ why) | Ok configured ->
+      let layout=Option.map(fun(_,_,layout)->layout) configured in
+      match Rules1.compile ?layout code f with
       | exception Rules1.Refuse1 e -> Refused e
       | exception Gexpr.Refused e -> Refused e
       | r ->
+          Option.iter(fun(path,text,_)->if read_file path<>text then
+            failwith "code layout changed during compilation") configured;
           let txt = Qec_print.render r.Rules1.file in
           let cnt = Qec_print.count_file r.Rules1.file in
           let txt = txt ^ "\n" ^ Qec_print.counts_pretty cnt ^ "\n" in
@@ -309,13 +406,18 @@ let run_one ?(codename = "surface") (d : int) (path : string) (out : string opti
              ⚠ `Rules2.Refuse2` existed and was raised at three sites already;
                nothing caught it, so an R2 refusal was an uncaught exception
                with no artifact name attached. *)
-          match Rules2.compile ~m ~mkvs:(match mkvs with Some kvs -> kvs | None -> []) ~sline code r.Rules1.file with
+          match Rules2.compile ~m ?factory ~mkvs:(match mkvs with Some kvs -> kvs | None -> [])
+              ~sline ~contracts code r.Rules1.file with
           | exception Rules2.Refuse2 e -> Refused ("R2: " ^ e)
+          | exception Machine_decl.Bad e -> Refused ("R2 SYSTEM SPEC: " ^ e)
           | sys ->
-          let scnt = Sys_ast.count_file sys in
+          let profile name run = Compile_profile.stage ("driver " ^ name) run in
+          Compile_profile.snapshot "FORMALRV_PROFILE_SYS_SNAPSHOT" sys;
+          let scnt = profile "counts" (fun () -> Sys_ast.count_file sys) in
           let guards =
-            Rules2.check_guards ~y_unfreed:r.Rules1.drops.Qec_ast.y_prep_unfreed
-              r.Rules1.file sys
+            profile "guards" (fun () ->
+              Rules2.check_guards ~y_unfreed:r.Rules1.drops.Qec_ast.y_prep_unfreed
+                r.Rules1.file sys)
           in
           (* SAY WHICH MACHINE THIS LISTING WAS SCHEDULED ON.  A parameter nobody
              prints is a parameter nobody checks - and the whole point of carrying
@@ -349,15 +451,20 @@ let run_one ?(codename = "surface") (d : int) (path : string) (out : string opti
              that name as a parameter; otherwise the formal is a wire position the
              caller chooses and the checker would be inventing a call.  See
              `Ssa_check.gadget_env`. *)
-          let ssa = Ssa_check.check ~file_params r.Rules1.file witness in
-          let anc = Ssa_check.check_ancillas ~file_params sys witness in
-          let sch = Ssa_check.check_schedule sys in
+          let ssa = profile "qec SSA" (fun () ->
+            Ssa_check.check ~file_params r.Rules1.file witness) in
+          let anc = profile "ancillas" (fun () ->
+            Ssa_check.check_ancillas ~file_params sys witness) in
+          let sch = profile "schedule" (fun () -> Ssa_check.check_schedule sys) in
           (* ★ THE LISTING'S OWN CLASSICAL BITS — owner's (3).  `ssa` above checks
              the `.qec`'s declared bands; this checks the bits the LISTING
              actually writes and reads, including every bit R2 invents. *)
-          let bits = Ssa_check.check_bits ~file_params sys witness in
-          let reqs = Ssa_check.check_requests ~file_params sys witness in
-          let decls = Ssa_check.check_declared ~file_params sys witness in
+          let bits = profile "bits" (fun () ->
+            Ssa_check.check_bits ~file_params sys witness) in
+          let reqs = profile "requests" (fun () ->
+            Ssa_check.check_requests ~file_params sys witness) in
+          let decls = profile "declarations" (fun () ->
+            Ssa_check.check_declared ~file_params sys witness) in
           (* P1..P5 ON THE SEAM, at every merge width the program actually uses.
              Checking only k=2 would pass a compiler that gets k=3 wrong. *)
           let widths =
@@ -378,10 +485,14 @@ let run_one ?(codename = "surface") (d : int) (path : string) (out : string opti
           in
           (* Report the boundary between the generic Lean construction/instrument
              theorems and the still-unproved full OCaml artifact linkage. *)
-          let seam = Surgery.coverage_note code d widths in
+          let seam = if layout<>None then Some
+            "Multi-code executable lowering: existing single-code Lean certificates do not certify this mapping or heterogeneous surgery."
+            else Surgery.coverage_note code d widths in
           (match out with
            | Some o ->
-               write_file (Filename.remove_extension o ^ ".sysprog") (Sys_ast.render sys)
+               profile "render" (fun () ->
+                 write_file (Filename.remove_extension o ^ ".sysprog")
+                   (Sys_ast.render ~entrypoint:(Option.is_some f.Qppm_ast.prog_body) sys))
            | None -> ());
           if f.Qppm_ast.prog_body = None then
             Library (cnt, r.Rules1.drops, r.Rules1.refusals, scnt, guards, ssa, anc, seam, sch, bits, reqs, decls, r.Rules1.pitched, r.Rules1.unresolved)
@@ -477,10 +588,10 @@ let () =
            that got past the old one.  ⚠ It must print `wf=BAD`. *)
         ; ( "LP2-bad"
           , { Code.two_logical with
-              Code.log_x = [ { Code.op_kind = Code.PX; support = [ 0; 1 ] }
-                           ; { Code.op_kind = Code.PX; support = [ 4; 5 ] } ]
-            ; Code.log_z = [ { Code.op_kind = Code.PZ; support = [ 0; 1 ] }
-                           ; { Code.op_kind = Code.PZ; support = [ 4; 5 ] } ] } ) ]
+              Code.log_x = [ Code.uniform Code.PX ([ 0; 1 ])
+                           ; Code.uniform Code.PX ([ 4; 5 ]) ]
+            ; Code.log_z = [ Code.uniform Code.PZ ([ 0; 1 ])
+                           ; Code.uniform Code.PZ ([ 4; 5 ]) ] } ) ]
   | _ :: "census" :: path :: _ -> (
       match Qppm_parse.parse_path path with
       | exception Qppm_parse.Parse_error e -> Printf.printf "PARSE ERROR: %s\n" e
@@ -494,15 +605,27 @@ let () =
      two layers drift apart without anything saying so. *)
   | _ :: ("qec" | "sys") :: path :: rest ->
       let d = ref 3 and out = ref None and codename = ref "surface" in
+      let machine_path = ref None in
+      let system_spec_path = ref None in
+      let layout_path = ref None in
       let rec args = function
         | "-d" :: v :: tl -> d := int_of_string v; args tl
         | "-code" :: v :: tl -> codename := v; args tl
         | "-o" :: v :: tl -> out := Some v; args tl
+        | "--layout" :: v :: tl -> layout_path := Some v; args tl
+        | ["--layout"] -> failwith "--layout requires a file path"
+        | "--machine" :: v :: tl -> machine_path := Some v; args tl
+        | ["--machine"] -> failwith "--machine requires a file path"
+        | "--system-spec" :: v :: tl -> system_spec_path := Some v; args tl
+        | ["--system-spec"] -> failwith "--system-spec requires a file path"
         | _ :: tl -> args tl
         | [] -> ()
       in
       args rest;
-      report_one (Filename.basename path) (run_one ~codename:!codename !d path !out)
+      let result = run_one ~codename:!codename ?machine_path:!machine_path
+        ?system_spec_path:!system_spec_path ?layout_path:!layout_path !d path !out in
+      report_one (Filename.basename path) result;
+      (match result with Refused _ -> exit 1 | _ -> ())
   | _ :: "corpus" :: dir :: rest ->
       (* `corpus <dir> [-code surface|steane|lp2]` — the same sweep against a
          different declared code, which is the only way to see which rules are
@@ -550,10 +673,21 @@ let () =
        negative control that COMPILES is the finding, and it is loud. *)
   | _ :: "lower" :: dir :: rest ->
       let write = List.mem "--write" rest and force = List.mem "--force" rest in
+      let check = List.mem "--check" rest in
+      if check && write then failwith "lower: --check and --write are alternatives";
       let d = ref 3 and codename = ref "surface" in
+      let machine_path = ref None in
+      let system_spec_path = ref None in
+      let corpus_manifest_path = ref None in
       let rec args = function
         | "-d" :: v :: tl -> d := int_of_string v; args tl
         | "-code" :: v :: tl -> codename := v; args tl
+        | "--machine" :: v :: tl -> machine_path := Some v; args tl
+        | ["--machine"] -> failwith "--machine requires a file path"
+        | "--system-spec" :: v :: tl -> system_spec_path := Some v; args tl
+        | ["--system-spec"] -> failwith "--system-spec requires a file path"
+        | "--manifest" :: v :: tl -> corpus_manifest_path := Some v; args tl
+        | ["--manifest"] -> failwith "--manifest requires a file path"
         | _ :: tl -> args tl
         | [] -> ()
       in
@@ -566,8 +700,17 @@ let () =
                else if Filename.check_suffix f ".qppm" then [ p ]
                else [])
       in
-      let files = gather dir in
+      let all_files = gather dir in
+      let files = match !corpus_manifest_path with
+        | None -> all_files
+        | Some manifest_path ->
+            let manifest = Corpus_manifest.load ~root:dir ~sources:all_files manifest_path in
+            let selected = Corpus_manifest.system_sources manifest all_files in
+            Printf.printf "manifest: %d sources registered; %d require ordinary system lowering\n%!"
+              (List.length all_files) (List.length selected);
+            selected in
       let is_control f =
+        if Option.is_some !corpus_manifest_path then false else
         let b = Filename.basename f in
         let rec has i =
           if i + 3 > String.length b then false
@@ -580,13 +723,14 @@ let () =
          touches the tree.  `run_one` writes through `-o`; comparing after the
          fact would mean the artifact had already been overwritten. *)
       let stage = Filename.get_temp_dir_name () in
-      Printf.printf "lower: %d .qppm under %s%s\n\n" (List.length files) dir
+      Printf.printf "lower: %d .qppm under %s%s\n\n%!" (List.length files) dir
         (if write then "  (--write)" else "  (dry run — pass --write)");
       let wrote = ref 0 and same = ref 0 and differs = ref 0 and refused = ref 0
       and controls = ref 0 and pending = ref 0 in
       List.iter
         (fun f ->
           let name = Filename.basename f in
+          Printf.printf "CHECK %s\n%!" f;
           let base = Filename.remove_extension f in
           (* [!!] THE STAGE PATH IS KEYED ON THE FULL INPUT PATH, NOT THE BASENAME.
              `Examples/DJ/10_DJ.qppm` and `Examples/QParamPPM/10_DJ.qppm` are two
@@ -600,9 +744,11 @@ let () =
           in
           let stage_qec = Filename.concat stage ("qppmc_stage_" ^ key ^ ".qec") in
           let stage_sys = Filename.remove_extension stage_qec ^ ".sysprog" in
+          let source_before = read_file f in
           (try Sys.remove stage_qec with _ -> ());
           (try Sys.remove (Filename.remove_extension stage_qec ^ ".sysprog") with _ -> ());
-          match run_one ~codename:!codename !d f (Some stage_qec) with
+          match run_one ~codename:!codename ?machine_path:!machine_path
+              ?system_spec_path:!system_spec_path !d f (Some stage_qec) with
           | Refused e ->
               if is_control f then begin
                 incr controls;
@@ -624,12 +770,13 @@ let () =
                   "  %-26s CONTROL - compiles at R1; its gate is the spec, not R1\n" name
               end else begin
                 let install (src : string) (dst : string) (what : string) =
-                  if not (Sys.file_exists src) then
+                  try
+                  if not (Sys.file_exists src) then begin
+                    incr refused;
                     Printf.printf "  %-26s %s NOT PRODUCED\n" name what
+                  end
                   else
-                    let before =
-                      if Sys.file_exists dst then Some (read_file dst) else None
-                    in
+                    let before = Artifact_io.read_optional dst in
                     (* the user's `spec`/`machine`/`schedule` blocks are lifted out of the
                        DESTINATION and carried into the new text, so only the DERIVED half
                        is ever compared or overwritten *)
@@ -656,13 +803,29 @@ let () =
                           "  %-26s %s DIFFERS from disk — pass --force to overwrite\n" name what
                     | _ ->
                         if write then begin
-                          incr wrote;
-                          write_file dst fresh;
-                          Printf.printf "  %-26s %s -> %s\n" name what dst
+                          (match Artifact_io.replace_if_unchanged
+                            ~source_path:f ~source_before ~target_path:dst
+                            ~target_before:before ~contents:fresh () with
+                           | () ->
+                               incr wrote;
+                               Printf.printf "  %-26s %s -> %s\n" name what dst
+                           | exception Artifact_io.Changed _ ->
+                               incr refused;
+                               Printf.printf
+                                 "  %-26s %s REFUSED: source or target changed during lowering\n"
+                                 name what
+                           | exception ((Sys_error _ | Unix.Unix_error _) as error) ->
+                               incr refused;
+                               Printf.printf "  %-26s %s NOT INSTALLED: %s\n"
+                                 name what (Printexc.to_string error))
                         end else begin
                           incr pending;
                           Printf.printf "  %-26s %s WOULD WRITE %s\n" name what dst
                         end
+                  with (Sys_error _ | Unix.Unix_error _) as error ->
+                    incr refused;
+                    Printf.printf "  %-26s %s NOT INSTALLED: %s\n"
+                      name what (Printexc.to_string error)
                 in
                 install stage_qec (base ^ ".qec") ".qec    ";
                 install stage_sys (base ^ ".sysprog") ".sysprog"
@@ -670,7 +833,8 @@ let () =
         files;
       Printf.printf
         "\n  %d written, %d would be written, %d unchanged, %d differ from disk, %d refused, %d controls\n"
-        !wrote !pending !same !differs !refused !controls
+        !wrote !pending !same !differs !refused !controls;
+      if !refused <> 0 || (check && (!differs <> 0 || !pending <> 0)) then exit 1
   (* * THE NEW FRONT END: `.prog` -> `.qppm`, and its ACCEPTANCE TEST.
      [!] `--check` IS THE ONLY MEANINGFUL VERDICT.  A `.qppm` is an INPUT TO
        PROOFS, so "compiled without crashing" says nothing; what matters is
@@ -766,18 +930,22 @@ gadget " txt) - 1 in
                       (List.length b);
                     match first 0 a b with
                     | Some (i, x, y) ->
-                        Printf.printf "        line %d\n          ours: %s\n          lean: %s\n"
+                        Printf.printf "        line %d\n          generated: %s\n          stored: %s\n"
                           (i + 1) x y
                     | None -> ()
                   end
               end)
         names;
-      if check then
-        Printf.printf "\n  %d byte-identical, %d differ, %d refused\n" !ok !bad !refused
+      if check then begin
+        Printf.printf "\n  %d line-identical, %d differ, %d refused\n" !ok !bad !refused;
+        if !bad > 0 || !refused > 0 then exit 1
+      end
   | _ ->
       print_string
         "qppmc progc  [--check] [--write] [names...]  .prog  -> .qppm
-\n         qppmc lower  <dir> [--write] [--force]      .qppm  -> .qec + .sysprog, in place
-\n         qppmc qec    <in.qppm> [-d N] [-o out.qec]   apply rule table R1\n\
+\n         qppmc lower  <dir> [--manifest FILE] [--machine FILE] [--system-spec FILE] [--check | --write [--force]]
+\n         qppmc qec    <in.qppm> [--layout FILE] [--machine FILE] [--system-spec FILE] [-d N] [-o out.qec]\n\
+         machine input: --machine FILE or a complete sibling <name>.machine\n\
+         system contracts: --system-spec FILE or sibling <name>.sysspec\n\
          qppmc census <in.qppm>                       source arm census\n\
          qppmc corpus <dir>                           R1 over every .qppm\n"

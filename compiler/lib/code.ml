@@ -18,13 +18,72 @@ type pauli = PX | PY | PZ
 
 let pauli_pretty = function PX -> "X" | PY -> "Y" | PZ -> "Z"
 
-(** One stabiliser generator or logical operator: a Pauli on named data qubits.
-    `support` is the list of DATA qubit indices the operator acts on. *)
-type oper = { op_kind : pauli; support : int list }
+let pauli_of_char = function 'X' -> Some PX | 'Y' -> Some PY | 'Z' -> Some PZ | _ -> None
+
+(** One SIGNED PAULI ROW of a declaration: a stabiliser generator or a logical
+    representative, written `-X[0]Z[1]Y[2]`.  `sites` lists `(data qubit, letter)`
+    in the written order; `negative` is the row's sign.  ★ A CSS row is the special
+    case in which every letter agrees (`uniform`); nothing below assumes it.  The
+    sign is part of the CODE: the codespace is the `-1` eigenspace of a negative
+    row, and its extraction prepares the syndrome ancilla in the opposite
+    eigenstate so that the measured observable IS the signed row (`Rules2`). *)
+type oper = { negative : bool; sites : (int * pauli) list }
+
+(** The data qubits a row acts on, in the written order. *)
+let support (o : oper) : int list = List.map fst o.sites
+
+(** A positive row with one letter on every site — every row the CSS-only
+    frontend could express. *)
+let uniform (k : pauli) (supp : int list) : oper =
+  { negative = false; sites = List.map (fun q -> (q, k)) supp }
+
+(** `Some k` when the row is nonempty and every site carries the letter [k].
+    A consumer that needs a CSS row — the transversal readout, the CSS encoder —
+    asks this and REFUSES BY NAME on `None`; it does not pick a letter. *)
+let uniform_kind (o : oper) : pauli option =
+  match o.sites with
+  | [] -> None
+  | (_, k) :: rest -> if List.for_all (fun (_, k') -> k' = k) rest then Some k else None
+
+let letter_at (o : oper) (q : int) : pauli option = List.assoc_opt q o.sites
 
 let oper_pretty (o : oper) : string =
-  String.concat ""
-    (List.map (fun q -> Printf.sprintf "%s[%d]" (pauli_pretty o.op_kind) q) o.support)
+  (if o.negative then "-" else "")
+  ^ String.concat ""
+      (List.map (fun (q, p) -> Printf.sprintf "%s[%d]" (pauli_pretty p) q) o.sites)
+
+(** Read a row as `oper_pretty` writes it: an optional sign, then `<L>[<q>]`
+    factors.  ★ THE ONE GRAMMAR for `.qec` and `.qppm` `codes:` rows, so the
+    Lean readers (`Compile/ArtifactRead`) and this agree on every byte. *)
+let oper_parse (s : string) : (oper, string) result =
+  let s = String.trim s in
+  let n = String.length s in
+  let negative, i0 =
+    if n > 0 && s.[0] = '-' then (true, 1) else (false, 0)
+  in
+  let rec go i acc =
+    if i >= n then if acc = [] then Error "empty Pauli row" else Ok (List.rev acc)
+    else
+      match pauli_of_char s.[i] with
+      | None -> Error (Printf.sprintf "expected a Pauli letter at `%s`" (String.sub s i (n - i)))
+      | Some p ->
+          if i + 1 >= n || s.[i + 1] <> '[' then Error "expected `[` after the Pauli letter"
+          else
+            match String.index_from_opt s (i + 2) ']' with
+            | None -> Error "unterminated `[` in a Pauli row"
+            | Some j -> (
+                match int_of_string_opt (String.trim (String.sub s (i + 2) (j - i - 2))) with
+                | None -> Error "expected a data-qubit index inside `[...]`"
+                | Some q -> go (j + 1) ((q, p) :: acc))
+  in
+  match go i0 [] with Ok sites -> Ok { negative; sites } | Error e -> Error e
+
+(** A row from a letter string such as `"XZZXI"`: letter `i` acts on data qubit
+    `i`, `I` is absent.  For writing small codes in this file. *)
+let oper_of_word ?(negative = false) (w : string) : oper =
+  let sites = ref [] in
+  String.iteri (fun q c -> match pauli_of_char c with Some p -> sites := (q, p) :: !sites | None -> ()) w;
+  { negative; sites = List.rev !sites }
 
 (** A code block, exactly as the `codes:` section declares it.
 
@@ -43,6 +102,13 @@ type block =
   ; log_x : oper list             (* logical X representatives, one per k *)
   ; log_z : oper list }
 
+(* One shared name for the protocol and its declaration. The selected base code
+   is user-named and may itself be called merged1, merged2, etc. *)
+let merged_type_name (code : block) arity =
+  let candidate = Printf.sprintf "merged%d" arity in
+  if String.lowercase_ascii candidate = String.lowercase_ascii code.name
+  then candidate ^ "_surgery" else candidate
+
 (** How many logical qubits one block of this family holds.  ★ The A5 addressing
     rule turns on this being 1: at k = 1 the inverse of the flat map is the
     identity and no division is needed.  At k > 1 it is REFUSED by name — see
@@ -55,16 +121,18 @@ let logical_per_block (b : block) : int = b.k
     authority, so a user-supplied qLDPC block works with no change here. *)
 let check_count (b : block) : int = List.length b.stabs
 
-(** ★ ROUNDS = THE DECLARED DISTANCE.                             [A8b]
-    d rounds of extraction is what makes the syndrome record tolerant of a
-    measurement error; fewer is not a cheaper program, it is a different one. *)
+(** The selected repetition count is the declaration's d field. This fixes the
+    emitted schedule and its resource count; it is not a fault-tolerance proof.
+    In particular, repetitions do not distinguish the Steane hook-fault witness
+    in test/resource_protocol_audit.ml. An FT claim needs its own protocol contract. *)
 let rounds (b : block) : int = b.d
 
 (** Syndrome bits one extraction of this block writes.             [A8c]
       width = rounds x checkCount
     ⚠ EXACT, not a bound.  The band allocator (Rules1) lays these end to end and
-      never overlaps them — that is A8d. *)
-let syndrome_width (b : block) : int = rounds b * check_count b
+      never overlaps them — that is A8d. Machine overflow must be refused before
+      this count becomes an index literal; it can otherwise wrap to zero. *)
+let syndrome_width (b : block) : int = Gexpr.checked_mul (rounds b) (check_count b)
 
 (** Ancilla tiles a k-patch chain merge needs.                     [A7d]
     `chainAncTiles d k = k*d - 1` — the seam between k patches at distance d. *)
@@ -121,7 +189,7 @@ let rotated_surface (d : int) : block =
   in
   let colour_checks kind x_colour =
     List.map
-      (fun (a, b) -> { op_kind = kind; support = face_supp a b })
+      (fun (a, b) -> uniform (kind) (face_supp a b))
       (colour_faces x_colour)
   in
   { name = "Surface"
@@ -133,52 +201,144 @@ let rotated_surface (d : int) : block =
          logicalX = COLUMN 0, logicalZ = ROW 0.  Mine had them the other way
          round, which on its own would have made every merge measure the
          conjugate operator. *)
-  ; log_x = [ { op_kind = PX; support = List.init d (fun r -> ridx r 0) } ]
-  ; log_z = [ { op_kind = PZ; support = List.init d (fun c -> ridx 0 c) } ] }
+  ; log_x = [ uniform (PX) (List.init d (fun r -> ridx r 0)) ]
+  ; log_z = [ uniform (PZ) (List.init d (fun c -> ridx 0 c)) ] }
 
 (* ── §3.  A6c — the declared code is CHECKED, not assumed. ───────────────── *)
 
 type wf_report = { wf_ok : bool; wf_notes : string list }
 
-(** Rank of a binary support matrix, using machine-word XOR rows. Dependent
-    or repeated CHECK ROWS are permitted; repeated entries within a support
-    are rejected by check_wf before reaching this helper. *)
-let support_rank (n : int) (ops : oper list) : int =
+(** Rank over GF(2) of the SYMPLECTIC rows of [ops] — X half at bit `q`, Z half
+    at bit `n + q`, a `Y` in both — using machine-word XOR rows.  Dependent or
+    repeated rows are permitted; repeated qubits within a row are rejected by
+    `check_wf` before reaching this helper.  For a CSS declaration this is
+    `rank(Hx) + rank(Hz)`, and that is exactly the number `k = n - rank` needs. *)
+let symplectic_analysis (n : int) (ops : oper list) : int * bool =
+  (* The second result is a sign-consistency test for commuting, well-formed
+     rows. check_wf checks those prerequisites separately before accepting. *)
   let word = Sys.int_size in
-  let words = (n + word - 1) / word in
-  let pivots = Array.make n None in
-  let rank = ref 0 in
+  let width = 2 * n in
+  let words = max 1 ((n + word - 1) / word) in
+  let pivots = Array.make (max width 1) None in
+  let rank = ref 0 and consistent = ref true in
+  let parity bits =
+    let value = ref bits and shift = ref 1 in
+    while !shift < word do
+      value := !value lxor (!value lsr !shift);
+      shift := 2 * !shift
+    done;
+    !value land 1 in
   List.iter (fun o ->
-    let row = Array.make words 0 in
-    List.iter (fun q -> if q >= 0 && q < n then
-      row.(q / word) <- row.(q / word) lor (1 lsl (q mod word))) o.support;
-    let q = ref (n - 1) and inserted = ref false in
+    (* Canonical form i^phase X^x Z^z. Each Y contributes iXZ, so phase
+       must travel through elimination; binary rank alone misses -I. *)
+    let x = Array.make words 0 and z = Array.make words 0 in
+    let phase = ref (if o.negative then 2 else 0) in
+    let set row q = row.(q / word) <- row.(q / word) lor (1 lsl (q mod word)) in
+    List.iter (fun (q, p) -> if q >= 0 && q < n then begin
+      if p <> PZ then set x q;
+      if p <> PX then set z q;
+      if p = PY then phase := (!phase + 1) land 3 end) o.sites;
+    let q = ref (width - 1) and inserted = ref false in
     while !q >= 0 && not !inserted do
-      if row.(!q / word) land (1 lsl (!q mod word)) <> 0 then begin
+      let row,bit = if !q < n then x,!q else z,!q-n in
+      if row.(bit / word) land (1 lsl (bit mod word)) <> 0 then begin
         match pivots.(!q) with
-        | None -> pivots.(!q) <- Some row; incr rank; inserted := true
-        | Some p -> for j = 0 to !q / word do row.(j) <- row.(j) lxor p.(j) done
+        | None -> pivots.(!q) <- Some (x,z,!phase); incr rank; inserted := true
+        | Some (px,pz,pp) ->
+            let crossings = ref 0 in
+            for j = 0 to words-1 do
+              crossings := !crossings lxor parity (z.(j) land px.(j));
+              x.(j) <- x.(j) lxor px.(j);
+              z.(j) <- z.(j) lxor pz.(j)
+            done;
+            phase := (!phase + pp + 2 * !crossings) land 3
       end;
       decr q
-    done) ops;
-  !rank
+    done;
+    if not !inserted && !phase <> 0 then consistent := false) ops;
+  !rank, !consistent
 
-(** GF(2) symplectic commutation of two Pauli operators given as supports.
-    Two operators of the SAME type always commute; X vs Z commute iff their
-    supports overlap in an EVEN number of positions. *)
+let symplectic_rank (n : int) (ops : oper list) : int =
+  fst (symplectic_analysis n ops)
+
+(** Kind-blind rank of the supports — kept for callers that reason about a CSS
+    half on its own. *)
+let support_rank (n : int) (ops : oper list) : int =
+  symplectic_rank n (List.map (fun o -> uniform PX (support o)) ops)
+
+(** Symplectic commutation of two rows: they commute iff the number of sites on
+    which BOTH act with DIFFERENT letters is even.  ★ This is the general test;
+    "same type, therefore fine" is its CSS corollary, not its definition. *)
 let commutes (a : oper) (b : oper) : bool =
-  if a.op_kind = b.op_kind then true
-  else
-    let overlap =
-      List.fold_left (fun acc q -> if List.mem q b.support then acc + 1 else acc) 0 a.support
-    in
-    overlap mod 2 = 0
+  let clashes =
+    List.fold_left
+      (fun acc (q, p) ->
+        match letter_at b q with Some p' when p' <> p -> acc + 1 | _ -> acc)
+      0 a.sites
+  in
+  clashes mod 2 = 0
 
-(** A6c: the CSS condition (all checks pairwise commute), the [[n,k,d]]
-    self-consistency, that the declared logicals commute with every check, AND
-    that they form a SYMPLECTIC BASIS — `X̄ᵢ` anticommuting with `Z̄ᵢ` and
-    commuting with every other `Z̄ⱼ`.  The last one is what makes `k` declared
-    pairs into `k` independent qubits, and `LP2` shipped without it.
+(** Every row is CSS-shaped: nonempty, one letter, and that letter X or Z.  The
+    consumers that need this — the CSS encoder, the transversal readout, the
+    CNOT-only extraction schedule — ask it and refuse by name otherwise. *)
+let is_css (b : block) : bool =
+  List.for_all (fun o -> match uniform_kind o with Some PX | Some PZ -> true | _ -> false)
+    (b.stabs @ b.log_x @ b.log_z)
+
+(* Dense X/Z halves of one row, for the pairwise walks below. *)
+type halves = { hx : Bytes.t; hz : Bytes.t }
+
+let halves (width : int) (o : oper) : halves =
+  let mk () = Bytes.make ((width + 7) / 8) '\000' in
+  let hx = mk () and hz = mk () in
+  let set m q =
+    let i = q lsr 3 and bit = 1 lsl (q land 7) in
+    Bytes.unsafe_set m i (Char.unsafe_chr (Char.code (Bytes.unsafe_get m i) lor bit))
+  in
+  List.iter
+    (fun (q, p) ->
+      if q >= 0 && q < width then begin
+        if p <> PZ then set hx q;
+        if p <> PX then set hz q
+      end)
+    o.sites;
+  { hx; hz }
+
+let has (m : Bytes.t) (q : int) : bool =
+  Char.code (Bytes.unsafe_get m (q lsr 3)) land (1 lsl (q land 7)) <> 0
+
+(** `commutes`, with the DENSE operand pre-expanded: O(|sparse|) per pair. *)
+let commutes_dense (width : int) (sparse : oper) (dense : halves) : bool =
+  let n = ref 0 in
+  List.iter
+    (fun (q, p) ->
+      if q >= 0 && q < width then begin
+        if p <> PZ && has dense.hz q then incr n;
+        if p <> PX && has dense.hx q then incr n
+      end)
+    sparse.sites;
+  !n land 1 = 0
+
+(* Dense logical representatives can contain thousands of sites. The same
+   symplectic parity is a bitwise intersection followed by population parity;
+   Zarith performs that exact integer operation in word-sized chunks. Signs do
+   not affect commutation. Shape/sign-consistency checks remain separate. *)
+let packed_halves width op =
+  let h = halves width op in
+  Z.of_bits (Bytes.to_string h.hx), Z.of_bits (Bytes.to_string h.hz)
+
+let commutes_packed (ax,az) (bx,bz) =
+  ((Z.popcount (Z.logand ax bz) land 1) lxor
+   (Z.popcount (Z.logand az bx) land 1)) = 0
+
+(** A6c, GENERAL: every row well-formed, the checks pairwise commuting, `k`
+    equal to `n - rank` of the symplectic check matrix, the declared logicals
+    commuting with every check, and the logicals forming a SYMPLECTIC BASIS —
+    `X̄ᵢ` anticommuting with `Z̄ᵢ` and commuting with every other `Z̄ⱼ`.  The last
+    one is what makes `k` declared pairs into `k` independent qubits, and `LP2`
+    shipped without it.
+    ★ NO CSS CLAUSE.  A mixed or signed row is a row; a code that is CSS is one
+      whose rows happen to be uniform.  The consumers that need CSS ask `is_css`.
     ⚠ REPORTED, never repaired.  A code that fails this is the USER's to fix —
       the compiler does not adjust it. *)
 let check_wf (b : block) : wf_report =
@@ -187,153 +347,94 @@ let check_wf (b : block) : wf_report =
   let reject fmt = Printf.ksprintf (fun s -> ok := false; notes := s :: !notes) fmt in
   if b.n <= 0 || b.k <= 0 || b.k > b.n || b.d <= 0 then
     reject "invalid code parameters [[%d,%d,%d]]" b.n b.k b.d;
-  List.iter (fun (label, ops, kind) -> List.iter (fun o ->
-    if o.op_kind <> kind then reject "%s has the wrong Pauli kind: %s" label (oper_pretty o);
-    if List.length (List.sort_uniq compare o.support) <> List.length o.support then
-      reject "%s repeats a physical qubit in support %s" label (oper_pretty o);
+  List.iter (fun (label, ops) -> List.iter (fun o ->
+    if o.sites = [] then reject "%s is the empty operator" label;
+    let qs = support o in
+    if List.length (List.sort_uniq compare qs) <> List.length qs then
+      reject "%s repeats a physical qubit in %s" label (oper_pretty o);
     List.iter (fun q -> if q < 0 || q >= b.n then
-      reject "%s names data qubit %d outside block length %d" label q b.n) o.support) ops)
-    [ ("X check", List.filter (fun o -> o.op_kind = PX) b.stabs, PX)
-    ; ("Z check", List.filter (fun o -> o.op_kind = PZ) b.stabs, PZ)
-    ; ("logical X", b.log_x, PX); ("logical Z", b.log_z, PZ) ];
-  if List.exists (fun o -> o.op_kind = PY) b.stabs then
-    reject "this code interface requires CSS checks; mixed/Y stabilizers require a general stabilizer-code adapter";
+      reject "%s names data qubit %d outside block length %d" label q b.n) qs) ops)
+    [ ("check", b.stabs); ("logical X", b.log_x); ("logical Z", b.log_z) ];
   if not !ok then { wf_ok = false; wf_notes = List.rev !notes } else
-  (* ★★ THE SAME PREDICATE, INDEXED.  `commutes` scans one support with `List.mem`
-     over the other, which is O(|a|·|b|) — right, and quadratic in the WEIGHT.  At
-     the surface patch (weight 4) nothing notices; at Cain-Xu's `lp20` a logical
+  (* ★★ THE SAME PREDICATE, INDEXED.  `commutes` scans one row with `assoc` over
+     the other, which is O(|a|·|b|) — right, and quadratic in the WEIGHT.  At the
+     surface patch (weight 4) nothing notices; at Cain–Xu's `lp20` a logical
      averages 560 data qubits and there are 2448 of them against 3150 checks, so
      part (3) below is 4·10^10 list steps and A6c stops being a gate anyone runs.
-     `par` answers the identical question — is |support a ∩ support b| even — by
-     testing the SPARSE operand's qubits against a bitmap of the dense one, in
-     O(|sparse|).  ⚠ The bitmap is sized by the largest index ANY operator names,
-     not by `b.n`, so an out-of-range support (part (2)) is still counted here
-     rather than crashing the index. *)
-  let width =
-    List.fold_left
-      (fun acc (o : oper) -> List.fold_left (fun a q -> max a (q + 1)) acc o.support)
-      1
-      (b.stabs @ b.log_x @ b.log_z)
+     `commutes_dense` answers the identical question against the dense operand's
+     X/Z halves in O(|sparse|). *)
+  let width = b.n in
+  let budget = ref 8 in
+  let note fmt = Printf.ksprintf (fun s -> ok := false;
+    if !budget > 0 then (decr budget; notes := s :: !notes)) fmt in
+  (* (1) every pair of checks commutes — the symplectic condition, of which
+     `Hx . Hz^T = 0` is the CSS special case. *)
+  let dense = List.map (fun s -> (s, halves width s)) b.stabs in
+  let rec pairs = function
+    | [] -> ()
+    | (s1, _) :: rest ->
+        List.iter (fun (s2, m2) -> if not (commutes_dense width s1 m2) then
+          note "checks anticommute: %s and %s" (oper_pretty s1) (oper_pretty s2)) rest;
+        pairs rest
   in
-  let bits (o : oper) : Bytes.t =
-    let m = Bytes.make ((width + 7) / 8) '\000' in
-    List.iter
-      (fun q ->
-        if q >= 0 && q < width then
-          let i = q lsr 3 and m' = 1 lsl (q land 7) in
-          Bytes.unsafe_set m i (Char.unsafe_chr (Char.code (Bytes.unsafe_get m i) lor m')))
-      o.support;
-    m
-  in
-  let par (sparse : oper) (dense : Bytes.t) : bool =
-    let n = ref 0 in
-    List.iter
-      (fun q ->
-        if q >= 0 && q < width
-           && Char.code (Bytes.unsafe_get dense (q lsr 3)) land (1 lsl (q land 7)) <> 0
-        then incr n)
-      sparse.support;
-    !n land 1 = 0
-  in
-  let xs = List.filter (fun (o : oper) -> o.op_kind <> PZ) b.stabs in
-  let zs = List.filter (fun (o : oper) -> o.op_kind = PZ) b.stabs in
-  let rx = support_rank b.n xs and rz = support_rank b.n zs in
-  if b.k <> b.n - rx - rz then
-    reject "declared k=%d disagrees with n-rank(Hx)-rank(Hz)=%d (ranks %d,%d)"
-      b.k (b.n - rx - rz) rx rz;
-  (* (1) CSS condition: Hx . Hz^T = 0, i.e. every X-check commutes with every
-     Z-check.  Same-type pairs commute by construction (`commutes`'s first arm),
-     so only the X-against-Z half is walked. *)
-  List.iter
-    (fun s2 ->
-      let m2 = bits s2 in
-      List.iter
-        (fun s1 ->
-          if not (par s1 m2) then (
-            ok := false;
-            notes :=
-              Printf.sprintf "CSS VIOLATION: %s and %s anticommute" (oper_pretty s1)
-                (oper_pretty s2)
-              :: !notes))
-        xs)
-    zs;
-  (* (2) every check's support lies inside the block. *)
-  List.iter
-    (fun s ->
-      List.iter
-        (fun q ->
-          if q < 0 || q >= b.n then (
-            ok := false;
-            notes :=
-              Printf.sprintf "check %s names data qubit %d, outside [[%d,...]]"
-                (oper_pretty s) q b.n
-              :: !notes))
-        s.support)
-    b.stabs;
+  pairs dense;
+  (* (2) k = n - rank of the symplectic check matrix. *)
+  let r, signed_consistent = symplectic_analysis b.n b.stabs in
+  if b.k <> b.n - r then
+    note "declared k=%d disagrees with n-rank(checks)=%d (symplectic rank %d)" b.k (b.n - r) r;
+  if not signed_consistent then
+    note "inconsistent signed stabilizers: a dependency has nontrivial identity phase";
   (* (3) the logicals commute with every check — that is what makes them
      LOGICAL rather than detectable. *)
   List.iter
     (fun l ->
-      let ml = bits l in
+      let ml = halves width l in
       List.iter
-        (fun s ->
-          if s.op_kind <> l.op_kind && not (par s ml) then (
-            ok := false;
-            notes :=
-              Printf.sprintf "logical %s anticommutes with check %s" (oper_pretty l)
-                (oper_pretty s)
-              :: !notes))
+        (fun s -> if not (commutes_dense width s ml) then
+          note "logical %s anticommutes with check %s" (oper_pretty l) (oper_pretty s))
         b.stabs)
     (b.log_x @ b.log_z);
   (* (4) k logicals of each type are declared. *)
-  if List.length b.log_x <> b.k || List.length b.log_z <> b.k then (
-    ok := false;
-    notes :=
-      Printf.sprintf "declares k=%d but %d logX and %d logZ representatives" b.k
-        (List.length b.log_x) (List.length b.log_z)
-      :: !notes);
+  if List.length b.log_x <> b.k || List.length b.log_z <> b.k then
+    note "declares k=%d but %d logX and %d logZ representatives" b.k
+      (List.length b.log_x) (List.length b.log_z);
   (* ★★★ (5) **THE LOGICALS PAIR — A LIST OF LOGICALS IS NOT A BASIS.** [2026-09-04]
-
-     ⚠⚠⚠ (3) MAKES EACH OPERATOR *LOGICAL*; NOTHING HERE MADE THE PAIR A *BASIS*.
-       `X̄ᵢ` must ANTICOMMUTE with `Z̄ᵢ` and COMMUTE with `Z̄ⱼ` for `j <> i` — the
-       symplectic form must be the IDENTITY.  `LP2` shipped with the ALL-ZERO
-       matrix: `logX[0] = X{0,1}` and `logZ[0] = Z{0,1}` overlap in TWO positions,
-       so each purported logical X commutes with its own logical Z, and
-       `logX[0]·logX[1] = {0,1,4,5}` is the product of the two X stabilisers — two
-       NAMES FOR ONE LOGICAL QUBIT.  `check_wf` accepted it, and
-       `50_Shor_LP2.qec` shipped a `codes:` block with no faithful reading as two
-       independent qubits.
-
-     ★ THIS TREE'S OWN LEAN READER ALREADY REFUSES IT (`QParamQEC/File.lean`, the
-       identical clause, with a negative control beside it).  The two
-       implementations of one language disagreed, and the half nobody ran was
-       this one.
-
-     ⚠ GUARDED ON (4).  A declaration (4) has already rejected has the wrong
-       number of representatives, so indexing them pairwise would report a second
-       failure about the first one's cause.  `merged` ships `log_x = log_z = []`
-       with `k > 0` and is never passed here, but the guard makes that safe too. *)
+     `X̄ᵢ` must ANTICOMMUTE with `Z̄ᵢ` and COMMUTE with `Z̄ⱼ` for `j <> i` — the
+     symplectic form must be the IDENTITY.  `LP2` shipped with the ALL-ZERO
+     matrix, `check_wf` accepted it, and `50_Shor_LP2.qec` shipped a `codes:`
+     block with no faithful reading as two independent qubits.  ⚠ GUARDED ON (4). *)
   if List.length b.log_x = b.k && List.length b.log_z = b.k then begin
-    let zmaps = List.map bits b.log_z in
+    let same_axis label ops =
+      let uniform = match ops with
+        | [] -> true
+        | first :: _ -> (match uniform_kind first with
+            | None -> false
+            | Some kind -> List.for_all (fun row -> uniform_kind row = Some kind) ops) in
+      let rec pairs = function
+        | [] -> ()
+        | (a,_) :: rest ->
+            List.iter (fun (b,dense) -> if not (commutes_dense width a dense) then
+              note "logical %s representatives anticommute: %s and %s"
+                label (oper_pretty a) (oper_pretty b)) rest;
+            pairs rest in
+      if not uniform then pairs (List.map (fun row -> row,halves width row) ops) in
+    same_axis "X" b.log_x;
+    same_axis "Z" b.log_z;
+    let zmaps = List.map (packed_halves width) b.log_z in
     List.iteri
       (fun i (lx : oper) ->
+        let mx = packed_halves width lx in
         List.iteri
           (fun j mz ->
-            (* `par` is TRUE when the supports meet EVENLY, i.e. when they COMMUTE. *)
-            let commute = par lx mz in
+            let commute = commutes_packed mx mz in
             let want_commute = i <> j in
-            if commute <> want_commute && List.length !notes < 8 then (
-              ok := false;
-              notes :=
-                Printf.sprintf
-                  "logical basis is not symplectic: %s and %s %s, and a basis needs \
-                   them to %s (X-bar_%d against Z-bar_%d)"
-                  (oper_pretty lx)
-                  (oper_pretty (List.nth b.log_z j))
-                  (if commute then "COMMUTE" else "ANTICOMMUTE")
-                  (if want_commute then "commute" else "anticommute")
-                  i j
-                :: !notes))
+            if commute <> want_commute then
+              note
+                "logical basis is not symplectic: %s and %s %s, and a basis needs \
+                 them to %s (X-bar_%d against Z-bar_%d)"
+                (oper_pretty lx) (oper_pretty (List.nth b.log_z j))
+                (if commute then "COMMUTE" else "ANTICOMMUTE")
+                (if want_commute then "commute" else "anticommute") i j)
           zmaps)
       b.log_x
   end;
@@ -350,8 +451,14 @@ let check_wf (b : block) : wf_report =
 let logical_support (b : block) (k : pauli) (j : int) : int list =
   let reps = match k with PX -> b.log_x | PZ -> b.log_z | PY -> b.log_z in
   match List.nth_opt reps j with
-  | Some o -> o.support
+  | Some o -> support o
   | None -> []
+
+(** The declared representative ROW — sign and per-site letters — of logical
+    [j] on the X or Z side.  A general code's representative need not be
+    uniform, so a consumer that emits a circuit reads THIS, not `logical_support`. *)
+let logical_row (b : block) (k : pauli) (j : int) : oper option =
+  List.nth_opt (match k with PX -> b.log_x | PZ -> b.log_z | PY -> b.log_z) j
 
 (** The basis a transversal measurement of this logical uses: 0 = Z, 1 = X.
     ⚠ A `Y` logical has no single-basis transversal reading on a CSS code — it is
@@ -388,10 +495,10 @@ let steane : block =
   ; k = 1
   ; d = 3
   ; stabs =
-      List.map (fun sup -> { op_kind = PX; support = sup }) x
-      @ List.map (fun sup -> { op_kind = PZ; support = sup }) x
-  ; log_x = [ { op_kind = PX; support = [ 0; 1; 2 ] } ]
-  ; log_z = [ { op_kind = PZ; support = [ 0; 1; 2 ] } ] }
+      List.map (fun sup -> uniform (PX) (sup)) x
+      @ List.map (fun sup -> uniform (PZ) (sup)) x
+  ; log_x = [ uniform (PX) ([ 0; 1; 2 ]) ]
+  ; log_z = [ uniform (PZ) ([ 0; 1; 2 ]) ] }
 
 (** A rate-carrying block with k > 1 — the case the surface patch never exercises
     and where `logical_per_block` stops being 1.  ⚠ Deliberately small: the point
@@ -403,8 +510,8 @@ let two_logical : block =
   ; n = 6
   ; k = 2
   ; d = 2
-  ; stabs = [ { op_kind = PX; support = x1 }; { op_kind = PX; support = x2 }
-            ; { op_kind = PZ; support = x1 }; { op_kind = PZ; support = x2 } ]
+  ; stabs = [ uniform (PX) (x1); uniform (PX) (x2)
+            ; uniform (PZ) (x1); uniform (PZ) (x2) ]
   (* ★★★ **A SYMPLECTIC BASIS, AND THE OLD ONE WAS NOT.**            [2026-09-04]
 
      ⚠⚠⚠ IT WAS `logX = X{0,1}, X{4,5}` AND `logZ = Z{0,1}, Z{4,5}` — every X/Z
@@ -426,10 +533,26 @@ let two_logical : block =
        side is the cheaper one to grow: `logical_support … PX 0` keeps weight 2,
        which is what the emitted `measure X[…] -> c[i*6, i*6+2)` bands are sized
        by. *)
-  ; log_x = [ { op_kind = PX; support = [ 0; 1 ] }
-            ; { op_kind = PX; support = [ 1; 2; 4 ] } ]
-  ; log_z = [ { op_kind = PZ; support = [ 0; 2; 4 ] }
-            ; { op_kind = PZ; support = [ 0; 1 ] } ] }
+  ; log_x = [ uniform (PX) ([ 0; 1 ])
+            ; uniform (PX) ([ 1; 2; 4 ]) ]
+  ; log_z = [ uniform (PZ) ([ 0; 2; 4 ])
+            ; uniform (PZ) ([ 0; 1 ]) ] }
+
+(** ★ THE [[5,1,3]] CODE — THE SMALLEST PERFECT CODE, AND NOT CSS.  Its four
+    generators `XZZXI` and cyclic shifts each carry BOTH letters, so nothing about
+    it can be expressed as an `Hx`/`Hz` pair.  It is here as the built-in control
+    that the general row representation, the symplectic `check_wf`, the general
+    extraction schedule and the Lean readers all accept a non-CSS declaration —
+    and that the CSS-only consumers (`Css_prep`, the transversal readout) refuse
+    it BY NAME rather than by silently reading one letter. *)
+let five_qubit : block =
+  { name = "FiveQubit"
+  ; n = 5
+  ; k = 1
+  ; d = 3
+  ; stabs = List.map oper_of_word [ "XZZXI"; "IXZZX"; "XIXZZ"; "ZXIXZ" ]
+  ; log_x = [ oper_of_word "XXXXX" ]
+  ; log_z = [ oper_of_word "ZZZZZ" ] }
 
 (* ── §3b.  ★★ THE TWO CAIN–XU LIFTED-PRODUCT CODES.               [brief §3.2] ──
 
@@ -441,8 +564,8 @@ let two_logical : block =
 
    ⚠ `d` IS AN UPPER BOUND (`[[4350,1224,≤20]]`, `[[1122,148,≤20]]`), so
      `Code.rounds` = 20 is derived from a bound, not from a measured distance.
-     Over-declaring rounds is the safe direction; under-declaring would not be, and
-     this is the one number here that is not derived. *)
+     This is a chosen schedule parameter, not a proved distance lower bound or
+     fault-tolerance guarantee for the emitted bare-ancilla extraction circuit. *)
 
 (** Decode one hex bitset (LOW nibble LAST, as `Nat` literals print) into the
     ascending list of set bit positions.  ★ The whole logical basis is stored this
@@ -474,14 +597,14 @@ let lp_block ~(name : string) ~(n : int) ~(k : int) ~(d : int)
   ; k
   ; d
   ; stabs =
-      List.map (fun sup -> { op_kind = PX; support = sup }) hx
-      @ List.map (fun sup -> { op_kind = PZ; support = sup }) hz
+      List.map (fun sup -> uniform (PX) (sup)) hx
+      @ List.map (fun sup -> uniform (PZ) (sup)) hz
   ; log_x =
       Array.to_list
-        (Array.map (fun h -> { op_kind = PX; support = support_of_hex h }) lx)
+        (Array.map (fun h -> uniform (PX) (support_of_hex h)) lx)
   ; log_z =
       Array.to_list
-        (Array.map (fun h -> { op_kind = PZ; support = support_of_hex h }) lz) }
+        (Array.map (fun h -> uniform (PZ) (support_of_hex h)) lz) }
 
 (** Cain–Xu's MEMORY code, LP(A, A†) at ℓ = 75 on the 3×7 seed — `[[4350,1224,≤20]]`.
     ⚠ BUILT LAZILY.  The block materialises 1224 logical supports averaging ~560
@@ -528,7 +651,8 @@ let registry : builder list =
        the k>1 FIXTURE (six qubits); these are the [[4350,1224,≤20]] memory block and
        the [[1122,148,≤20]] processing block Cain–Xu 2026 actually specifies. *)
   ; { bname = "lp20"; bmake = (fun _ -> Lazy.force lp20); bparam = false }
-  ; { bname = "lpproc"; bmake = (fun _ -> Lazy.force lpproc); bparam = false } ]
+  ; { bname = "lpproc"; bmake = (fun _ -> Lazy.force lpproc); bparam = false }
+  ; { bname = "fivequbit"; bmake = (fun _ -> five_qubit); bparam = false } ]
 
 let registry_names () : string = String.concat " | " (List.map (fun b -> b.bname) registry)
 
@@ -543,3 +667,21 @@ let of_name (nm : string) (d : int) : block =
   | None ->
       failwith
         (Printf.sprintf "unknown code `%s` — the registry holds: %s" nm (registry_names ()))
+
+
+(** Resolve the code a SOURCE selects.  ★ A `codes:` block written in the
+    `.qppm` is the user's own declaration and wins over the registry: the same
+    text the `.qec` prints, parsed by the same grammar (`oper_parse`).  The
+    selection's `d=` must agree with the declared triple — a distance is not a
+    parameter of a written code.  An unknown name is an error naming what IS
+    available; nothing defaults silently. *)
+let resolve ?(declared : block list = []) (nm : string) (d : int) : block =
+  let key = String.lowercase_ascii (String.trim nm) in
+  match List.find_opt (fun b -> String.lowercase_ascii b.name = key) declared with
+  | Some b ->
+      if b.d <> d then
+        failwith
+          (Printf.sprintf "code `%s` is declared as [[%d,%d,%d]] but selected with d=%d"
+             b.name b.n b.k b.d d);
+      b
+  | None -> of_name nm d

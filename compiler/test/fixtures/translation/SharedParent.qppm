@@ -1,0 +1,13 @@
+params i, j
+code FourTwo d=2
+codes:
+  FourTwo [[4,2,2]]:
+    stab X[0]X[1]X[2]X[3]
+    stab Z[0]Z[1]Z[2]Z[3]
+    logX[0] X[0]X[1]
+    logZ[0] Z[0]Z[2]
+    logX[1] X[0]X[2]
+    logZ[1] Z[0]Z[1]
+
+program[q: 2*(i+j+1), c: 1]:
+  measure Z data[2*i] Z data[2*i+1] Z data[2*j] -> c[0]

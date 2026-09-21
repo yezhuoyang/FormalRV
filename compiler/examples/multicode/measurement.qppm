@@ -1,0 +1,7 @@
+code steane d=3
+program[q: 3, c: 2]:
+  measure X data[0] Z data[2] -> c[0]
+  when c[0]:
+    frame X data[2]
+  for 0 <= i < 2:
+    measure Z data[i] -> c[1]

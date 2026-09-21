@@ -365,7 +365,18 @@ let rec to_ppm_pending (pend : pending) (c : circ) : ast * pending =
       offset is `(v - lo)`.  A width no endpoint dominates is REFUSED by name. *)
 and loop_arm (pend : pending) (b : circ) (mk : ast -> ast) (v : string) (lo : gexpr)
     (hi : gexpr) : ast * pending =
+  (* The lower bound is evaluated outside the source binder, but the resource
+     ordinal is evaluated inside it. Reusing the binder in lo would capture
+     its caller value and turn (v - lo) into a different expression. *)
+  if mentions_e v lo then
+    raise (Refuse (Printf.sprintf
+      "loop `%s`: lower bound `%s` refers to its own binder; resource placement would capture the caller value. Rename the loop binder before compiling."
+      v (pretty lo)));
   let blk, n, mn = flush_at pend in
+  if mentions_e v n || mentions_e v mn then
+    raise (Refuse (Printf.sprintf
+      "loop `%s`: its binder occurs in an incoming symbolic resource base. Rename the loop binder before compiling."
+      v));
   let _, p0 = to_ppm_pending (empty_at (GLit 0) (GLit 0)) b in
   let _, body_anc, body_rec = flush_at p0 in
   let bound (what : string) (w : gexpr) : gexpr =
@@ -520,7 +531,11 @@ let rec counts_with (m : memo) (p : ast) : counts =
        — an undeclared callee or an arity mismatch.  `Progc` marks a unit whose
        count took this arm as a bound rather than `exact` (see `counts.ceil`). *)
   | Call (nm, args, _) -> (
-      match List.assoc_opt (callee_of nm) m with
+      let entry = match List.assoc_opt nm m with
+        | Some _ as entry -> entry
+        | None -> List.assoc_opt (callee_of nm) m
+      in
+      match entry with
       | Some (ps, c) when List.length ps = List.length args ->
           subst_counts (List.combine ps args) c
       | _ -> { zero_counts with ceil = true })

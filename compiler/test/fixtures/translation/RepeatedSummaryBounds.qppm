@@ -1,0 +1,11 @@
+params n
+code surface d=3
+gadget reserve(m):
+  for 0 <= i < m:
+    prepare |T> -> ancilla[i]
+gadget repeat(m):
+  reserve(m)
+  prepare |T> -> ancilla[0]
+  reserve(m)
+program[q: 1, c: 1]:
+  repeat(n)

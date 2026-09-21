@@ -1,0 +1,14 @@
+code merged1 d=1
+codes:
+  merged1 [[1,1,1]]:
+    logX[0] X[0]
+    logZ[0] Z[0]
+
+program[q: 1, c: 1]:
+  prepare |T> -> ancilla[0]
+  prepare |Y+> -> ancilla[1]
+  prepare |CCZ> -> ancilla[2]
+  measure Z data[0] -> c[0]
+  when c[0]:
+    frame X data[0]
+  ppmrot(pi/2^2) Z data[0] with 2 magic states anc[0,2) c[0,2)

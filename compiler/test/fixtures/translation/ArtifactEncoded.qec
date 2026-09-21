@@ -1,0 +1,22 @@
+params  n
+witness n=2
+
+codes:
+  Surface [[1,1,1]]:
+    logX[0] X[0]
+    logZ[0] Z[0]
+  merged1 = canonical_product base=Surface factors=1 requires=commuting_factors(P) blocks=distinct(family,block) n=sum(n)+1 k=sum(k)-rank(P_mod_base_checks) distance=unclaimed ancillas=1 checks=(base_checks,P*X[a],X[a]) check_signs=decoded_outcomes check_scope=(P*X[a],X[a]) check_prepare=|+> check_read=X split=Z
+
+program[LogicData: 1, c: n*3, ancilla: n*3] (Surface[1] LogicData, Surface[0] LogicalAncilla):
+  for 0 <= i < n:
+    alloc ancilla[i*3,i*3 + 1)
+    prepare |+> -> ancilla[i*3,i*3 + 1)
+    alloc ancilla[i*3 + 1,i*3 + 3)
+    merged1 LogicDataMerged0 = merge Z[LogicData[0][0]] with ancilla[i*3,i*3 + 1) checks ancilla[i*3 + 1,i*3 + 3) -> c[i*2,i*2 + 2) commuting=proved
+    extract LogicDataMerged0[0][0] rounds=1 using ancilla[i*3 + 3,i*3 + 3) -> syndrome[0,0)
+    decode rounds=1 syndrome[0,0)
+    decode rounds=1 c[i*2,i*2 + 2)
+    Z[LogicData[0][0]] = split LogicDataMerged0
+    frame on c[i*2,i*2 + 2) X[LogicData[0][0]]
+
+resource { merges: 1, extracts: 1, decodes: 2, allocs: 2, magic: 0, frames: 1, ppmrots: 0, log_meas: 0, calls: 0, loops: 1, guards: 0, preps: 0 }

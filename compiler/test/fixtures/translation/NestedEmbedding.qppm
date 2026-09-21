@@ -1,0 +1,24 @@
+params n
+code surface d=1
+program[q: 2, c: 4]:
+  @ shift(1):
+    prepare |CCZ> -> ancilla[0]
+    measure Z data[0] -> c[0]
+    if n = 0:
+      when c[0]:
+        prepare |Y+> -> ancilla[1]
+        measure Z data[0] -> c[1]
+    else:
+      if (n - 1) = 0:
+        when c[0]:
+          prepare |T> -> ancilla[2]
+          measure Z data[0] -> c[1]
+      else:
+        when c[0]:
+          prepare |Y+> -> ancilla[3]
+          measure Z data[0] -> c[1]
+    when c[0]:
+      frame X ancilla[0]
+    prepare |T> -> ancilla[4]
+    measure Z ancilla[4] -> c[2]
+  measure X data[0] -> c[3]

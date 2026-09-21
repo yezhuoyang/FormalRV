@@ -1,0 +1,10 @@
+code surface d=1
+gadget touch():
+  measure Z data[0] -> m[0]
+program[q: 1, c: 1]:
+  prepare |Y+> -> ancilla[0]
+  measure Z ancilla[0] -> c[0]
+  for 0 <= i < 2:
+    when c[0]:
+      frame X ancilla[0]
+    touch()

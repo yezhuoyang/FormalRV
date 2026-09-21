@@ -1,0 +1,9 @@
+code surface d=1
+params n
+witness n=2
+
+program[q: 1, c: n]:
+  for 0 <= i < n:
+    measure Z data[0] -> c[i]
+    when c[i]:
+      frame X data[0]

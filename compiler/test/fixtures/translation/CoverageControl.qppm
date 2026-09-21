@@ -1,0 +1,12 @@
+params n, e
+code surface d=1
+program[q: 1, c: 1]:
+  measure Z q[0] -> c[0]
+  when c[0]:
+    ppmrot(pi/2^e) Z q[0] with 2 magic states anc[0,2) c[0,3)
+  for n > j >= 0:
+    ppmrot(pi/2^e) Z q[0] with 1 magic states anc[0,1) c[0,2)
+  if n != 0:
+    prepare |T> -> ancilla[0]
+  else:
+    prepare |Y+> -> ancilla[1]

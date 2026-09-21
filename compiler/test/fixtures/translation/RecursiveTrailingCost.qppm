@@ -1,0 +1,14 @@
+params n
+witness n=1
+code surface d=1
+
+gadget walk(d):
+  if d = 0:
+    frame Z data[0]
+  else:
+    walk(d-1)
+    walk(d-1)
+  measure Z data[0] -> c[0]
+
+program[q: 1, c: 1]:
+  walk(n)

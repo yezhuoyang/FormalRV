@@ -1,0 +1,7 @@
+params input_d, input_addrBase, input_ctlW
+code surface d=3
+gadget probe(d, addrBase, ctlW):
+  prepare |T> -> ancilla[0]
+  measure Z q[ctlW] Z q[addrBase+(d-1)] Z ancilla[0] -> m[0]
+program[q: input_ctlW + input_addrBase + input_d + 1, c: 1]:
+  probe(input_d, input_addrBase, input_ctlW) @ id()

@@ -1,0 +1,13 @@
+params n
+witness n=2
+code surface d=3
+
+gadget walk(d):
+  measure Z data[0] -> c[0]
+  if d != 0:
+    walk(d-1)
+
+program[q: 1, c: 2]:
+  prepare |T> -> ancilla[7]
+  walk(n)
+  measure X ancilla[7] -> c[1]

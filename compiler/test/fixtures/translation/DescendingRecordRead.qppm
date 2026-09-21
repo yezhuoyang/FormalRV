@@ -1,0 +1,13 @@
+params n
+witness n=3
+code surface d=1
+
+gadget fill(W):
+  for 0 <= i < W:
+    measure Z data[0] -> c[i]
+
+program[q: 1, c: n]:
+  fill(n)
+  for n > j >= 0:
+    when c[j]:
+      frame X data[0]

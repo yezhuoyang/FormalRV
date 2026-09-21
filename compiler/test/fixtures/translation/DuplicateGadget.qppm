@@ -1,0 +1,13 @@
+code surface d=3
+
+gadget choose():
+  helper()
+
+gadget choose():
+  measure X data[0] -> c[0]
+
+gadget helper():
+  measure Z data[0] -> c[0]
+
+program[q: 1, c: 1]:
+  choose()

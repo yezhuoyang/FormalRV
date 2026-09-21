@@ -1,0 +1,13 @@
+code surface d=3
+
+gadget fill(b):
+  for 0 <= j < b:
+    measure Z data[0] -> m[j]
+  for 0 <= i < 2:
+    measure Z data[0] -> c[i]
+
+program[q: 1, c: 2]:
+  for 0 <= i < 2:
+    fill(i)
+    when c[0]:
+      frame X data[0]

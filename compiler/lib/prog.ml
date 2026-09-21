@@ -264,7 +264,19 @@ let rec extremes_e ~(v : string) ~(lo : gexpr) ~(hi : gexpr) (e : gexpr) :
   | GAdd (a, b) -> both (fun (la, ha) (lb, hb) -> (GAdd (la, lb), GAdd (ha, hb))) a b
   | GMul (a, b) -> both (fun (la, ha) (lb, hb) -> (GMul (la, lb), GMul (ha, hb))) a b
   | GSub (a, b) -> both (fun (la, ha) (lb, hb) -> (GSub (la, hb), GSub (ha, lb))) a b
-  | GDiv (a, b) -> both (fun (la, ha) (lb, hb) -> (GDiv (la, hb), GDiv (ha, lb))) a b
+  | GDiv (a, b) ->
+      (* Natural division is total: a/0 = 0. Dividing by a denominator's lower
+         endpoint is not an upper bound when that endpoint is zero (1/i on
+         [0,2) is the smallest counterexample). Its lower bound must also be
+         zero, since the zero-denominator trip may occur. The numerator always
+         bounds the quotient; retain tighter division only for a positive
+         literal lower bound. This matches the proved numerator bound in
+         QParam.ExprBounds and keeps all symbolic parameters intact. *)
+      both (fun (_, ha) (lb, _) ->
+        let upper = match fold_e lb with
+          | GLit k when k > 0 -> GDiv (ha, GLit k)
+          | _ -> ha
+        in (GLit 0, upper)) a b
   | GPow (a, b) ->
       if not (mentions_e v e) then Some (e, e)
       else if not (mentions_e v b) then
@@ -303,6 +315,7 @@ let rec extremes_e ~(v : string) ~(lo : gexpr) ~(hi : gexpr) (e : gexpr) :
 (** `Some b`: a binder-free `b` with `e[v] <= b` for every `v` in `[lo, hi)`. *)
 let bound_over_e ~(v : string) ~(lo : gexpr) ~(hi : gexpr) (e : gexpr) : gexpr option =
   if not (mentions_e v e) then Some e
+  else if mentions_e v lo || mentions_e v hi then None
   else Option.map (fun (_, h) -> fold_e h) (extremes_e ~v ~lo ~hi e)
 
 
@@ -869,7 +882,9 @@ let spec_blocks (lines : string list) : (string * string list) list =
   List.iter
     (fun l ->
       let tl = trim l in
-      if starts_with "spec " l && ends_with ":" tl then begin
+      (* Blank/comment-only lines do not end an active spec or resource block. *)
+      if tl = "" || starts_with "#" tl then ()
+      else if starts_with "spec " l && ends_with ":" tl then begin
         flush ();
         cur := Some (trim (drp_r 1 (drp 5 tl)));
         acc := [];

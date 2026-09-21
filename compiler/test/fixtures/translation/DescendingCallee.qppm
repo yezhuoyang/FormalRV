@@ -1,0 +1,16 @@
+params i, n
+witness i=0, n=2
+code surface d=1
+
+gadget refresh(a, r):
+  for n > j >= 0:
+    prepare |Y+> -> ancilla[a+j]
+    measure Z ancilla[a+j] -> c[r+j]
+
+gadget wrapper(a, r):
+  refresh(a, r)
+
+program[q: 1, c: n+3]:
+  prepare |CCZ> -> ancilla[i]
+  measure Z data[0] -> c[0]
+  wrapper(i+1, 1)

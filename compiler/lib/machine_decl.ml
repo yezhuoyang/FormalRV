@@ -8,20 +8,22 @@
      of a machine, not the paper's.  This module reads a machine the SOURCE
      declares:
 
-       machine cycle=1000 react=10000 factories=28 gate1q=25 gate2q=50 \
-               measure=550 transit=1000 request_ancilla=250 \
-               request_magic=135000 decode_syndrome=10000 pauli_frame_update=25
+       machine { qubits: 9739 total, factories: 1 total,
+                 max_parallel_gates: 1 total, decoders: 5 total,
+                 classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 16 qubits/us,
+                 ancilla_bandwidth: 64 qubits/us,
+                 gate1q_ns: 25 ns, gate2q_ns: 50 ns,
+                 measure_ns: 550 ns, reset_ns: 250 ns, route_latency_ns: 1000 ns,
+                 decoder_latency_ns: 10000 ns, magic_state_latency_ns: 135000 ns,
+                 pauli_frame_update_ns: 25 ns }
 
-   ONE LINE, `key=value`, ALL VALUES IN NANOSECONDS except `factories`, which is
-   a COUNT.  Exactly the shape `code ` and `witness ` already have, and exactly
-   the field names `FormalRV/QParamSys/Parser.lean:520` (`SysHeader`) already
-   parses off the three `#` lines.  Nothing here invents a name: the key set IS
-   the header's key set.
+   Every value carries a unit, including fields named `_ns`. Standalone input files
+   support multiline blocks. The compatibility `key=value unit` spelling also requires
+   explicit units. Microseconds convert exactly to nanoseconds with overflow checked.
 
-   [!] EVERY FIELD IS OPTIONAL AND AN OMITTED FIELD IS NOT ZERO — it falls back
-     to `Rules2.default_machine`, which is what keeps a `.prog` with no `machine`
-     line byte-identical to what it compiles to today.  A field is either
-     AUTHORED or DEFAULTED; it is never guessed from another field.
+   The parser can represent partial declarations for explicit test-record overrides.
+   Production lowering calls require_complete: all timing, footprint and canonical
+   capacity fields must be authored. A missing machine is a compilation error.
 
    [!!] AN UNKNOWN KEY IS A REFUSAL, NOT A SKIP.  `mesure=550` silently ignored
      would ship a listing at the default 550 while its source says something
@@ -50,53 +52,108 @@ let starts_with p s =
     its operations take.  These reach the `machine { … }` block and nothing else: the R2
     clock never reads them, so they are carried verbatim and not folded into [machine]. *)
 let supply_keys : string list =
-  [ "qubits"; "decoders"; "bandwidth"; "routes"; "max_parallel_gates" ]
+  [ "qubits"; "decoders"; "bandwidth"; "routes"; "max_parallel_gates"
+  ; "classical_data_bandwidth"; "qubit_routing_bandwidth"; "ancilla_bandwidth" ]
 
 let keys : string list =
-  [ "cycle"; "react"; "factories"
+  [ "react"; "factories"
   ; "gate1q"; "gate2q"; "measure"; "transit"
   ; "request_ancilla"; "request_magic"; "decode_syndrome"; "pauli_frame_update" ]
 
-(** Parse ONE `machine …` line into its `key=value` pairs.  Raises [Bad] on an
-    unknown key, a missing `=`, a non-integer value or a repeated key. *)
-let parse_line (line : string) : (string * int) list =
-  let t = trim line in
-  if not (starts_with "machine " t) then bad "not a `machine` line: `%s`" t;
-  let body = String.sub t 8 (String.length t - 8) in
-  let toks =
-    String.split_on_char ',' body
-    |> List.concat_map (String.split_on_char ' ')
-    |> List.concat_map (String.split_on_char '\t')
-    |> List.map trim
-    |> List.filter (fun s -> s <> "")
-  in
-  if toks = [] then bad "`machine` declares nothing";
-  let out =
-    List.map
-      (fun kv ->
-        match String.index_opt kv '=' with
-        | None -> bad "`machine`: expected `key=value`, got `%s`" kv
-        | Some i ->
-            let k = trim (String.sub kv 0 i)
-            and v = trim (String.sub kv (i + 1) (String.length kv - i - 1)) in
-            if not (List.mem k keys || List.mem k supply_keys) then
-              bad "`machine`: unknown field `%s`.  The fields are: %s" k
-                (String.concat " " keys);
-            let n =
-              match int_of_string_opt v with
-              | Some n -> n
-              | None -> bad "`machine`: `%s` is not an integer (field `%s`)" v k
-            in
-            if n < 0 then bad "`machine`: `%s` is negative (field `%s`)" v k;
-            (k, n))
-      toks
-  in
+let output_names =
+  ["react", "decoder_latency_ns";
+   "decode_syndrome", "decoder_latency_ns"; "gate1q", "gate1q_ns";
+   "gate2q", "gate2q_ns"; "measure", "measure_ns"; "transit", "route_latency_ns";
+   "request_ancilla", "reset_ns"; "request_magic", "magic_state_latency_ns";
+   "pauli_frame_update", "pauli_frame_update_ns"]
+
+let output_name key = match List.assoc_opt key output_names with Some name -> name | None -> key
+
+let unit_for key =
+  match output_name key with
+  | "classical_data_bandwidth" | "decoder_bandwidth" | "bandwidth" -> "bits/us"
+  | "qubit_routing_bandwidth" | "ancilla_bandwidth" -> "qubits/us"
+  | "qubits" | "factories" | "decoders" | "routes" | "max_parallel_gates"
+  | "decoder_count" -> "total"
+  | "gate1q_ns" | "gate2q_ns" | "measure_ns" | "reset_ns"
+  | "route_latency_ns" | "decoder_latency_ns" | "magic_state_latency_ns"
+  | "pauli_frame_update_ns" | "transport_ns" | "ancilla_prep_ns" -> "ns"
+  | key -> bad "machine: unknown field `%s`" key
+
+let words text =
+  String.map (function '\n' | '\r' | '\t' -> ' ' | c -> c) text
+  |> String.split_on_char ' ' |> List.filter (fun s -> s <> "")
+
+let quantity key text =
+  let expected = unit_for key in
+  match words text with
+  | [_] -> bad "machine: missing unit (field `%s`)" key
+  | [value; unit] ->
+      if not (List.mem unit ["total"; "ns"; "us"; "bits/us"; "qubits/us"]) then
+        bad "machine: unknown unit `%s` (field `%s`)" unit key;
+      if unit <> expected && not (expected = "ns" && unit = "us") then
+        bad "machine: wrong dimension `%s`; expected %s (field `%s`)" unit expected key;
+      let n = match int_of_string_opt value with
+        | Some n when n >= 0 && String.for_all (fun c -> c >= '0' && c <= '9') value -> n
+        | _ -> bad "machine: expected a nonnegative decimal integer (field `%s`)" key in
+      if unit = "us" then begin
+        if n > max_int / 1000 then bad "machine: conversion overflow (field `%s`)" key;
+        n * 1000
+      end else n
+  | _ -> bad "machine: expected value and explicit unit (field `%s`)" key
+
+let unique out =
   List.iter
     (fun (k, _) ->
       if List.length (List.filter (fun (k', _) -> k' = k) out) > 1 then
         bad "`machine`: field `%s` declared twice" k)
     out;
   out
+
+(* Canonical source/output syntax. Units are checked before normalization to integers. *)
+let parse_block line =
+  let t = String.split_on_char '\n' line |> List.map (fun part ->
+    match String.index_opt part '#' with
+    | Some i -> String.sub part 0 i | None -> part) |> String.concat " " |> trim in
+  if not (starts_with "machine " t) then bad "not a machine declaration";
+  let body = trim (String.sub t 8 (String.length t - 8)) in
+  if not (starts_with "{" body) || not (String.ends_with ~suffix:"}" body) then
+    bad "machine: expected a closed { key: value unit, ... } block";
+  let body = String.sub body 1 (String.length body - 2) in
+  if trim body = "" then bad "machine declares nothing";
+  unique (List.map (fun entry -> match String.split_on_char ':' entry with
+    | [key; value] -> let key = trim key in key, quantity key value
+    | _ -> bad "machine: malformed field `%s`" entry) (String.split_on_char ',' body))
+
+let parse_line line =
+  let t = trim line in
+  if starts_with "machine " t &&
+      starts_with "{" (trim (String.sub t 8 (String.length t - 8))) then
+    let canonical = parse_block t in
+    let fields = List.map (fun (key, value) ->
+      let key = match List.find_opt (fun (_, out) -> out = key) output_names with
+        | Some (name, _) -> name | None -> key in
+      if not (List.mem key keys || List.mem key supply_keys) then
+        bad "machine: unsupported compiler input `%s`" key;
+      key, value) canonical in
+    (match List.assoc_opt "react" fields with
+      | Some value -> fields @ ["decode_syndrome", value] | None -> fields)
+  else begin
+    if not (starts_with "machine " t) then bad "not a machine declaration";
+    let rec entries = function
+      | [] -> []
+      | kv :: unit :: rest ->
+          if String.contains unit '=' then bad "machine: missing unit after `%s`" kv;
+          (match String.split_on_char '=' kv with
+           | [key; value] ->
+               if not (List.mem key keys || List.mem key supply_keys) then
+                 bad "machine: unknown field `%s`" key;
+               (key, quantity key (value ^ " " ^ unit)) :: entries rest
+           | _ -> bad "machine: expected key=value unit")
+      | [kv] -> bad "machine: missing unit after `%s`" kv in
+    let body = String.sub t 8 (String.length t - 8) in
+    unique (entries (words (String.map (fun c -> if c = ',' then ' ' else c) body)))
+  end
 
 (** THE DECLARATION AS IT SITS IN A FILE — the root `.prog`'s preamble carries it
     into the `.qppm`, and this reads it back out of the `.qppm` text.
@@ -105,13 +162,26 @@ let parse_line (line : string) : (string * int) list =
       not a header line.  ⚠ AT MOST ONE: two would mean two answers to "what
       machine is this listing scheduled on", and picking either is inventing. *)
 let of_lines (lines : string list) : (string * int) list option =
+  let strip_comment line = match String.index_opt line '#' with
+    | Some i -> String.sub line 0 i | None -> line in
+  let rec collect pending found = function
+    | [] -> (match pending with Some _ -> bad "machine: unclosed declaration"
+             | None -> List.rev found)
+    | raw :: rest ->
+        let line = strip_comment raw in
+        (match pending with
+         | Some prior ->
+             let joined = prior ^ " " ^ trim line in
+             if String.contains line '}' then collect None (joined :: found) rest
+             else collect (Some joined) found rest
+         | None ->
+             if starts_with "machine " line then
+               if String.contains line '{' && not (String.contains line '}') then
+                 collect (Some line) found rest
+               else collect None (line :: found) rest
+             else collect None found rest) in
   let hits =
-    List.filter
-      (fun l ->
-        let l = if l <> "" && l.[String.length l - 1] = '\r'
-                then String.sub l 0 (String.length l - 1) else l in
-        starts_with "machine " l)
-      lines
+    collect None [] lines
   in
   match hits with
   | [] -> None
@@ -122,7 +192,33 @@ let of_lines (lines : string list) : (string * int) list option =
 let of_text (txt : string) : (string * int) list option =
   of_lines (String.split_on_char '\n' txt)
 
+(** Production lowering needs a complete machine. Partial declarations remain useful only
+    as explicit record overrides in internal tests; they are not standalone compiler inputs. *)
+let require_complete (kvs : (string * int) list) : (string * int) list =
+  let required = keys @ ["qubits"; "decoders"; "max_parallel_gates";
+    "classical_data_bandwidth"; "qubit_routing_bandwidth"; "ancilla_bandwidth"] in
+  List.iter (fun key ->
+    if not (List.mem_assoc key kvs) then
+      bad "missing required machine input `%s`; lowering never supplies implicit defaults" key)
+    required;
+  List.iter (fun key ->
+    if List.assoc key kvs <= 0 then bad "machine timing `%s` must be positive" key)
+    ["react"; "gate1q"; "gate2q"; "measure"; "transit";
+     "request_ancilla"; "request_magic"; "decode_syndrome"; "pauli_frame_update"];
+  if List.assoc "react" kvs <> List.assoc "decode_syndrome" kvs then
+    bad "machine react and decode_syndrome must agree";
+  (match List.assoc_opt "bandwidth" kvs with
+   | Some value when value <> List.assoc "classical_data_bandwidth" kvs ->
+       bad "legacy bandwidth and classical_data_bandwidth disagree"
+   | _ -> ());
+  kvs
+
+let required_of_text txt =
+  match of_text txt with
+  | Some kvs -> require_complete kvs
+  | None -> bad "missing machine specification; supply --machine FILE or a sibling .machine file"
+
 (** Pretty, for a driver that wants to SAY which machine it compiled against —
     a number nobody printed is a number nobody checked. *)
 let pretty (kvs : (string * int) list) : string =
-  String.concat " " (List.map (fun (k, v) -> Printf.sprintf "%s=%d" k v) kvs)
+  String.concat " " (List.map (fun (k, v) -> Printf.sprintf "%s=%d %s" k v (unit_for k)) kvs)

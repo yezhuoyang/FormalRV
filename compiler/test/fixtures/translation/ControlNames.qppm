@@ -1,0 +1,28 @@
+params i, n
+witness i=0, n=2
+code surface d=1
+
+gadget mark():
+  frame Z data[0]
+
+program[q: 1, c: 4*n+1]:
+  measure Z data[0] -> c[0]
+  mark()
+  if i = 0:
+    for n > j >= 0:
+      measure Z data[0] -> c[1+j]
+  else:
+    for n > j >= 0:
+      measure X data[0] -> c[1+j]
+  if 0 = 0:
+    for n > j >= 0:
+      measure Z data[0] -> c[1+n+j]
+  else:
+    frame X data[0]
+  if 1 = 0:
+    frame X data[0]
+  else:
+    for n > j >= 0:
+      measure Z data[0] -> c[1+2*n+j]
+  for n > j >= 0:
+    measure Z data[0] -> c[1+3*n+j]

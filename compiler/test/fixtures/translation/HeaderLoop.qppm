@@ -1,0 +1,9 @@
+params n
+code surface d=3
+
+gadget sweep():
+  for 0 <= i < n:
+    measure Z data[i] -> c[i]
+
+program[q: n, c: n]:
+  sweep()

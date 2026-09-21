@@ -1,0 +1,11 @@
+code Inconsistent d=1
+codes:
+  Inconsistent [[3,1,1]]:
+    stab X[0]X[1]
+    stab Y[0]Y[1]
+    stab Z[0]Z[1]
+    logX[0] X[2]
+    logZ[0] Z[2]
+
+program[q: 1, c: 1]:
+  measure Z data[0] -> c[0]

@@ -116,9 +116,11 @@ and parse_mul (s : string) : gexpr =
   | None -> parse_pow s
 
 and parse_pow (s : string) : gexpr =
-  match split_last_top [ "^" ] s with
-  | Some (l, _, r) -> GPow (parse_expr l, parse_expr r)
-  | None -> parse_atom s
+  (* Power associates to the right: splitting at the last caret changes the
+     actual circuit, e.g. a 2^3^2 loop becomes 64 iterations instead of 512. *)
+  match split_top_str "^" s with
+  | [ l; r ] -> GPow (parse_expr l, parse_expr r)
+  | _ -> parse_atom s
 
 and parse_ifexpr (s : string) : gexpr =
   (* `if x < y then a else b` *)
@@ -226,13 +228,18 @@ let rec parse_pred (s : string) : gpred * bool =
 let split_factors (s : string) : string list =
   let s = trim s in
   let out = ref [] and buf = Buffer.create 16 in
+  let brackets = ref 0 and parens = ref 0 in
   String.iter
     (fun c ->
-      if (c = 'X' || c = 'Y' || c = 'Z') && Buffer.length buf > 0 then (
+      (* Axis letters inside an index belong to parameter/array names. *)
+      if (c = 'X' || c = 'Y' || c = 'Z') && !brackets = 0 && !parens = 0
+         && Buffer.length buf > 0 then (
         out := Buffer.contents buf :: !out;
         Buffer.clear buf;
         Buffer.add_char buf c)
-      else Buffer.add_char buf c)
+      else Buffer.add_char buf c;
+      if c = '[' then incr brackets else if c = ']' then decr brackets;
+      if c = '(' then incr parens else if c = ')' then decr parens)
     s;
   let out = if Buffer.length buf > 0 then Buffer.contents buf :: !out else !out in
   List.rev_map trim out |> List.filter (fun x -> x <> "")
@@ -318,18 +325,7 @@ let rec parse_stmt (l : line) (rest : line list) : ast * line list =
   (* ★ Tested BEFORE `frame `: `frame(` does not start with `frame ` but a
      careless reorder would still shadow it. *)
   else if starts_with "frame(" t then (
-    let after = drop 6 t in
-    match match_close after with
-    | None -> fail "line %d: `frame(` has no matching `)`" ln
-    | Some ci ->
-        let pauli = drop (ci + 1) after in
-        let a = trim (String.sub after 0 ci) in
-        let _neg, body = if starts_with "-" a then (true, trim (drop 1 a)) else (false, a) in
-        if not (starts_with "pi/2^" body) then
-          fail "line %d: expected `frame(pi/2^e) <P>`, got angle `%s`" ln a;
-        let pf = parse_pauli pauli in
-        if pf = [] then fail "line %d: `frame(...)` needs at least one Pauli factor" ln;
-        (FrameC pf, rest))
+    fail "line %d: signed-angle frame(...) is unsupported: the OCaml FrameC representation has no angle; use an explicit supported measurement-based Clifford gadget" ln)
   else if starts_with "frame " t then (
     let pf = parse_pauli (drop 6 t) in
     if pf = [] then fail "line %d: `frame` needs at least one Pauli factor" ln;
@@ -426,7 +422,9 @@ let rec parse_stmt (l : line) (rest : line list) : ast * line list =
     | [ call_part; map_part ] ->
         let m = trim map_part in
         let mp =
-          if starts_with "shift(" m then MapShift (parse_expr (drop_r 1 (drop 6 m))) else MapId
+          if m = "id()" then MapId
+          else if starts_with "shift(" m then MapShift (parse_expr (drop_r 1 (drop 6 m)))
+          else fail "line %d: unsupported call placement `%s`; expected id() or shift(expression)" ln m
         in
         (parse_call ln call_part mp, rest)
     | _ -> fail "line %d: expected `name(args)` or `name(args) @ map`" ln)
@@ -459,7 +457,7 @@ and parse_ppmrot (ln : int) (t : string) (rest : line list) : ast * line list =
           | _ ->
               fail "line %d: expected `%s[lo,hi)`, got `%s`" ln (List.hd tags) x
         in
-        match String.split_on_char ',' (drop_r 1 (drop (String.length tag + 1) x)) with
+        match split_top ',' (drop_r 1 (drop (String.length tag + 1) x)) with
         | [ lo; hi ] -> (parse_expr lo, parse_expr hi)
         | _ -> fail "line %d: `%s[lo,hi)` needs two bounds, got `%s`" ln tag x
       in
@@ -469,7 +467,8 @@ and parse_ppmrot (ln : int) (t : string) (rest : line list) : ast * line list =
           | [ m_s; sites ] -> (
               let m = parse_expr m_s in
               let parts =
-                String.split_on_char ' ' (trim sites)
+                (* Spaces inside a band belong to its index expressions. *)
+                split_top ' ' (trim sites)
                 |> List.map trim
                 |> List.filter (fun x -> x <> "")
               in
@@ -556,7 +555,64 @@ and parse_block (ind : int) (ls : line list) : ast list * line list =
 
 (* ── §7.  The file. ───────────────────────────────────────────────────────── *)
 
-(** Drop every line strictly deeper than [ind], WITHOUT parsing it.  Used for
+(** A `codes:` block in a SOURCE: the user's own code declarations, in exactly
+        the `.qec` `codes:` grammar â€” `<Name> [[n,k,d]]:` then `stab <row>`,
+        `logX[i] <row>`, `logZ[i] <row>` with `Code.oper_parse` reading each row â€”
+        so a code the registry does not build becomes usable the moment the file
+        says what it IS, signs and mixed letters included.  Rows are NOT checked
+        here; `Code.check_wf` is the gate, and the driver runs it on the resolved
+        code exactly as it does for a registry code. *)
+    let parse_codes_block (ls : line list) : Code.block list =
+      let blocks = ref [] in
+      let cur = ref None in
+      let flush () = match !cur with Some b -> blocks := b :: !blocks; cur := None | None -> () in
+      List.iter
+        (fun l ->
+          let t = trim l.txt in
+          if ends_with "]]:" t then begin
+            flush ();
+            match String.index_opt t '[' with
+            | Some i when i >= 1 && i + 1 < String.length t && t.[i + 1] = '[' ->
+                let name = trim (String.sub t 0 i) in
+                let inner = String.sub t (i + 2) (String.length t - i - 5) in
+                (match List.map (fun x -> int_of_string_opt (trim x)) (String.split_on_char ',' inner) with
+                 | [ Some n; Some k; Some d ] when name <> "" ->
+                     cur := Some { Code.name; n; k; d; stabs = []; log_x = []; log_z = [] }
+                 | _ -> fail "line %d: expected `<Name> [[n,k,d]]:`" l.ln)
+            | _ -> fail "line %d: expected `<Name> [[n,k,d]]:`" l.ln
+          end
+          else begin
+            let b =
+              match !cur with
+              | Some b -> b
+              | None -> fail "line %d: a code row before any `<Name> [[n,k,d]]:` header" l.ln
+            in
+            let row str =
+              match Code.oper_parse str with Ok r -> r | Error e -> fail "line %d: %s" l.ln e
+            in
+            if starts_with "stab " t then cur := Some { b with Code.stabs = b.Code.stabs @ [ row (drop 5 t) ] }
+            else if starts_with "logX[" t || starts_with "logZ[" t then begin
+              let is_x = starts_with "logX[" t in
+              match String.index_opt t ']' with
+              | Some j ->
+                  let idx = int_of_string_opt (trim (String.sub t 5 (j - 5))) in
+                  let expected = List.length (if is_x then b.Code.log_x else b.Code.log_z) in
+                  if idx <> Some expected then
+                    fail "line %d: logical representatives must be numbered consecutively from 0" l.ln;
+                  let r = row (drop (j + 1) t) in
+                  cur :=
+                    Some
+                      (if is_x then { b with Code.log_x = b.Code.log_x @ [ r ] }
+                       else { b with Code.log_z = b.Code.log_z @ [ r ] })
+              | None -> fail "line %d: expected `logX[i] <row>`" l.ln
+            end
+            else fail "line %d: unknown code row `%s`" l.ln t
+          end)
+        ls;
+      flush ();
+      List.rev !blocks
+
+    (** Drop every line strictly deeper than [ind], WITHOUT parsing it.  Used for
     the `spec` block, whose body is propositions rather than statements. *)
 let rec skip_block (ind : int) (ls : line list) : line list =
   match ls with l :: tl when l.ind > ind -> skip_block ind tl | _ -> ls
@@ -578,19 +634,31 @@ let parse_file (src : string) : qppm_file =
         let t = l.txt in
         (* `code surface d=3` / `code steane` — the source names its own code. *)
         if starts_with "code " t then (
+          if (!f).code_decl <> None then
+            fail "line %d: duplicate code selection; exactly one code header is allowed" l.ln;
           let rest = trim (drop 5 t) in
           let nm, d =
             match String.split_on_char ' ' rest |> List.filter (fun x -> x <> "") with
             | [ n ] -> (n, 3)
-            | n :: dtok :: _ when starts_with "d=" (trim dtok) ->
-                (n, int_of_string (trim (drop 2 (trim dtok))))
-            | n :: _ -> (n, 3)
-            | [] -> fail "line %d: expected `code <name> [d=<n>]`" l.ln
+            | [n; dtok] when starts_with "d=" dtok ->
+                (match int_of_string_opt (drop 2 dtok) with
+                 | Some d when d>0 -> (n,d)
+                 | _ -> fail "line %d: code distance must be a positive integer" l.ln)
+            | _ -> fail "line %d: expected exactly `code <name> [d=<positive integer>]`" l.ln
           in
           f := { !f with code_decl = Some (nm, d) };
           in_hdr := true;
           ls := tl)
-        else if starts_with "witness " t then (
+        else if trim t = "codes:" then (
+              let rec take ind acc = function
+                | l :: tl when l.ind > ind -> take ind (l :: acc) tl
+                | rest -> (List.rev acc, rest)
+              in
+              let body, rest = take l.ind [] tl in
+              f := { !f with codes_decl = !f.codes_decl @ parse_codes_block body };
+              in_hdr := false;
+              ls := rest)
+            else if starts_with "witness " t then (
           (* `witness m=4, bits=3, N=3, a=2, ainv=2, rec=19` - the source's own
              legal parameter setting for the grounding checks. *)
           let binds =
@@ -681,11 +749,15 @@ let parse_file (src : string) : qppm_file =
                 in
                 (nm, ps)
           in
+          if List.exists (fun (g : gadget) -> g.gname = nm) (!f).gadgets then
+            fail "line %d: duplicate gadget declaration `%s`" l.ln nm;
           let body, rest = parse_block l.ind tl in
           in_hdr := false;
           f := { !f with gadgets = !f.gadgets @ [ { gname = nm; gparams = ps; gbody = seq_all body } ] };
           ls := rest)
         else if starts_with "program[" t && ends_with "]:" t then (
+          if Option.is_some (!f).prog_body then
+            fail "line %d: duplicate program declaration; refusing to overwrite the earlier program" l.ln;
           (* ⚠ THE HEADER FIELDS ARE LABELLED: `program[q: n + 2, c: n*216]:`.
              Passing `c: n` to parse_expr reported "unparseable index expression
              `c: n`" — an error naming a string the author never wrote as an

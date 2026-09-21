@@ -1,0 +1,11 @@
+code BadBasis d=1
+codes:
+  BadBasis [[2,2,1]]:
+    logX[0] X[0]
+    logZ[0] Z[0]
+    logX[1] Z[0]X[1]
+    logZ[1] Z[1]
+
+program[q: 2, c: 1]:
+  frame X data[0]
+  measure X data[1] -> c[0]

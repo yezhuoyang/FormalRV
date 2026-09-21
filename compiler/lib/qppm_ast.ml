@@ -1,7 +1,7 @@
 (* ────────────────────────────────────────────────────────────────────────────
    THE .qppm AST.  Mirrors FormalRV/QParamPPM/Ast.lean's `QParamPPMAST`.
 
-   NINETEEN ARMS.  Rule table R1 (rules1.ml) must have a row for every one of
+   SEVENTEEN CONSTRUCTORS. Rule table R1 (rules1.ml) must have a row for every one of
    them or a NAMED refusal — a catch-all is what lets a new constructor lower to
    `skip`, costing nothing, the day it is added.
    ──────────────────────────────────────────────────────────────────────────── *)
@@ -55,7 +55,7 @@ let map_pretty = function
   | MapId -> "id"
   | MapShift e -> "shift(" ^ (try pp (of_gexpr e) with Refused _ -> "?") ^ ")"
 
-(* ── §2.  ★ THE NINETEEN ARMS. ────────────────────────────────────────────── *)
+(* ── §2.  THE SEVENTEEN CONSTRUCTORS. ──────────────────────────────────────── *)
 
 type ast =
   (* structure *)
@@ -109,6 +109,11 @@ type qppm_file =
      `code surface d=3`.  `None` means the file does not say, and the driver's
      default applies - reported, never guessed silently. *)
   ; code_decl : (string * int) option
+  (* ★ THE USER'S OWN CODE DECLARATIONS, when the source carries a `codes:` block
+     in exactly the `.qec` grammar (`Code.oper_parse`): signed, mixed-letter rows
+     included.  `code <Name> d=<d>` then resolves here before the registry
+     (`Code.resolve`).  Empty for a source that names a registry code. *)
+  ; codes_decl : Code.block list
   (* ★ THE WITNESS POINT THE SSA/RESOURCE CHECKS GROUND AT, declared by the source
      itself: `witness m=4, bits=3, N=3, a=2, ainv=2, rec=19`.  Same principle as
      `code_decl` - the SOURCE knows its own legal parameter setting, the driver
@@ -120,10 +125,19 @@ type qppm_file =
 
 let empty_file =
   { params = []; gadgets = []; prog_qubits = None; prog_bits = None; prog_body = None
-  ; code_decl = None; witness_decl = None }
+  ; code_decl = None; codes_decl = []; witness_decl = None }
 
 let find_gadget (f : qppm_file) (nm : string) : gadget option =
   List.find_opt (fun g -> String.equal g.gname nm) f.gadgets
+
+(* Dependency-order lowering must never choose between two source definitions
+   sharing a name. Source execution selects the first, independently of whether
+   its callees have already been lowered. *)
+let duplicate_gadget (gadgets : gadget list) : string option =
+  let seen = Hashtbl.create (List.length gadgets) in
+  List.find_map (fun g ->
+    if Hashtbl.mem seen g.gname then Some g.gname
+    else (Hashtbl.add seen g.gname (); None)) gadgets
 
 (* ── §4.  Census — used by the driver's report, and by the anti-vacuity
    guards.  ★ A count is not a proof, but a count that MOVES when the compiler

@@ -1,0 +1,7 @@
+params n
+code steane
+program[q: 0, c: 1]:
+  prepare |T> -> ancilla[0]
+  for 0 <= i < 1:
+    prepare |Y+> -> ancilla[1]
+    measure Z ancilla[0] Z ancilla[1] -> c[0]

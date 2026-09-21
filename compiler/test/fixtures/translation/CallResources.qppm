@@ -1,0 +1,14 @@
+params n, e
+code surface d=3
+
+gadget burst(trips, exponent):
+  for 0 <= i < trips:
+    prepare |CCZ> -> ancilla[7]
+    measure Z ancilla[9] -> c[1]
+    ppmrot(pi/2^exponent) Z data[0] with i+1 magic states anc[0,i+2) c[0,i+3)
+
+program[q: 1, c: 2]:
+  prepare |T> -> ancilla[0]
+  measure Z data[0] -> c[0]
+  burst(e, n)
+  measure Z data[0] -> c[0]

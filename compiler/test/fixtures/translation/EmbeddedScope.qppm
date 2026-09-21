@@ -1,0 +1,11 @@
+params off
+code surface d=1
+program[q: off + 2, c: 3]:
+  @ shift(off):
+    @ shift(1):
+      prepare |T> -> ancilla[0]
+      measure Z q[0] -> c[0]
+      when c[0]:
+        prepare |Y+> -> ancilla[1]
+  measure X q[0] -> c[1]
+  measure Z ancilla[0] -> c[2]

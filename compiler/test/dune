@@ -1,9 +1,1080 @@
 (test
+ (name presence_scope)
+ (modules presence_scope)
+ (libraries formalrv_compile))
+
+(executable
+ (name qec_gadget_probe)
+ (modules qec_gadget_probe)
+ (libraries formalrv_compile))
+
+(test
+ (name borrowed_maintenance)
+ (modules borrowed_maintenance)
+ (libraries formalrv_compile))
+
+(test
+ (name normalization_sharing)
+ (modules normalization_sharing)
+ (libraries formalrv_compile))
+
+(test
+ (name sys_scope_cache)
+ (modules sys_scope_cache)
+ (libraries formalrv_compile))
+
+(test
+ (name packed_code_checks)
+ (modules packed_code_checks)
+ (libraries formalrv_compile))
+
+(test
+ (name maintenance_scope)
+ (modules maintenance_scope)
+ (libraries formalrv_compile))
+
+(test
+ (name prep_plus_scope)
+ (modules prep_plus_scope)
+ (libraries formalrv_compile))
+
+(test
+ (name atomic_decode)
+ (modules atomic_decode)
+ (libraries formalrv_compile))
+
+(test
+ (name guard_read)
+ (modules guard_read)
+ (libraries formalrv_compile))
+
+(test
+ (name decode_batch)
+ (modules decode_batch)
+ (libraries formalrv_compile))
+
+(test
+ (name maintenance_window)
+ (modules maintenance_window)
+ (libraries formalrv_compile))
+
+(test
+ (name selector_bands)
+ (modules selector_bands)
+ (libraries formalrv_compile))
+
+(test
+ (name physical_ranges)
+ (modules physical_ranges)
+ (libraries formalrv_compile))
+
+(test
+ (name declaration_loops)
+ (modules declaration_loops)
+ (libraries formalrv_compile))
+
+(test
+ (name declaration_calls)
+ (modules declaration_calls)
+ (libraries formalrv_compile))
+
+(test
+ (name public_frames)
+ (modules public_frames)
+ (libraries formalrv_compile))
+
+(test
+ (name public_calls)
+ (modules public_calls)
+ (libraries formalrv_compile))
+
+(test
  (name surgery_semantics)
  (modules surgery_semantics)
  (libraries formalrv_compile))
 
+(test
+ (name call_compilation)
+ (modules call_compilation)
+ (libraries formalrv_compile))
+
+(test
+ (name qec_call_projection)
+ (modules qec_call_projection)
+ (libraries formalrv_compile))
+
+(test
+ (name qec_family_scope)
+ (modules qec_family_scope)
+ (libraries formalrv_compile str))
+
+(test
+ (name qec_family_extent)
+ (modules qec_family_extent)
+ (libraries formalrv_compile str))
+
+(test
+ (name qec_scalar_scope)
+ (modules qec_scalar_scope)
+ (libraries formalrv_compile))
+
+(test
+ (name qec_operand_families)
+ (modules qec_operand_families)
+ (libraries formalrv_compile str))
+
+(test
+ (name extraction_targets)
+ (modules extraction_targets)
+ (libraries formalrv_compile))
+
+(test
+ (name split_binding)
+ (modules split_binding)
+ (libraries formalrv_compile))
+
+(test
+ (name resource_lifetimes)
+ (modules resource_lifetimes)
+ (libraries formalrv_compile))
+
+(test
+ (name stabilizer_extraction)
+ (modules stabilizer_extraction)
+ (libraries formalrv_compile))
+
+(test
+ (name system_surgery)
+ (modules system_surgery)
+ (libraries formalrv_compile))
+
+(test
+ (name system_surgery_consumer)
+ (modules system_surgery_consumer)
+ (libraries formalrv_compile))
+
+(test
+ (name system_injection)
+ (modules system_injection)
+ (libraries formalrv_compile))
+
+(test
+ (name r2_record_reservation)
+ (modules r2_record_reservation)
+ (libraries formalrv_compile))
+
+(test
+ (name y_encoder_routing)
+ (modules y_encoder_routing)
+ (libraries formalrv_compile))
+
+(test
+ (name artifact_io_tests)
+ (modules artifact_io_tests)
+ (libraries formalrv_compile unix))
+
 (executable
  (name qec_corpus)
  (modules qec_corpus)
+ (libraries formalrv_compile unix))
+
+(test
+ (name qec_corpus_controls)
+ (modules qec_corpus_controls)
+ (libraries formalrv_compile unix)
+ (action (run %{test} %{exe:qec_corpus.exe} %{exe:../bin/main.exe}
+   %{exe:bound_walk_export.exe})))
+
+(executable
+ (name lean_export_tests)
+ (modules lean_export_tests)
+ (libraries formalrv_compile))
+
+(executable
+ (name artifact_export_tests)
+ (modules artifact_export_tests)
+ (libraries formalrv_compile))
+
+(rule
+ (alias runtest)
+ (deps ../examples/01_memory.qppm ../examples/04_checked_measurement.qppm ../examples/05_checked_loop.qppm)
+ (action (run %{exe:lean_export_tests.exe} --check-exporter)))
+
+(test
+ (name outcome_emission)
+ (modules outcome_emission)
+ (libraries formalrv_compile))
+
+(test
+ (name loop_allocation)
+ (modules loop_allocation)
+ (libraries formalrv_compile))
+
+(test
+ (name spec_slicing)
+ (modules spec_slicing)
+ (libraries formalrv_compile))
+
+(test
+ (name quantum_emission)
+ (modules quantum_emission)
+ (libraries formalrv_compile))
+
+(test
+ (name general_code)
+ (modules general_code)
+ (libraries formalrv_compile))
+
+(test
+ (name machine_input)
+ (modules machine_input)
+ (libraries formalrv_compile))
+
+(test
+ (name program_completeness)
+ (modules program_completeness)
+ (libraries formalrv_compile))
+
+(test
+ (name resource_schedule)
+ (modules resource_schedule)
+ (libraries formalrv_compile))
+
+(test
+ (name rotation_resources)
+ (modules rotation_resources)
+ (libraries formalrv_compile))
+
+(test
+ (name rotation_admission)
+ (modules rotation_admission)
+ (libraries formalrv_compile))
+
+(test
+ (name rotation_timing)
+ (modules rotation_timing)
+ (libraries formalrv_compile))
+
+(test
+ (name target_loop_bounds)
+ (modules target_loop_bounds)
+ (libraries formalrv_compile))
+
+(test
+ (name system_scope)
+ (modules system_scope)
+ (libraries formalrv_compile))
+
+(test
+ (name explicit_maintenance)
+ (modules explicit_maintenance)
+ (libraries formalrv_compile))
+
+(test
+ (name index_overflow)
+ (modules index_overflow)
+ (libraries formalrv_compile))
+
+(executable
+ (name bound_walk_export)
+ (modules bound_walk_export)
+ (libraries formalrv_compile))
+
+(executable
+ (name guard_composition)
+ (modules guard_composition)
+ (libraries formalrv_compile))
+
+(rule
+ (alias runtest)
+ (deps ../examples/15_checked_nested_guard.qppm ../examples/16_checked_guarded_loop.qppm
+       ../examples/17_checked_empty_guard.qppm)
+ (action (run %{exe:guard_composition.exe} ../examples guard_composition_regression.lean)))
+
+(test
+ (name record_alias)
+ (modules record_alias)
+ (deps fixtures/translation/RecordAlias.qppm)
+ (libraries formalrv_compile))
+
+(test
+ (name loop_record_order)
+ (modules loop_record_order)
+ (libraries formalrv_compile))
+
+(executable
+ (name shared_parent)
+ (modules shared_parent)
+ (libraries formalrv_compile))
+
+(executable
+ (name port_overwrite)
+ (modules port_overwrite)
+ (libraries formalrv_compile))
+
+(executable
+ (name binder_scope)
+ (modules binder_scope)
+ (libraries formalrv_compile))
+
+(executable
+ (name call_return)
+ (modules call_return)
+ (libraries formalrv_compile))
+
+(rule
+ (alias runtest)
+ (deps fixtures/translation/CallReturn.qppm)
+ (action (run %{exe:call_return.exe} fixtures/translation/CallReturn.qppm
+   call_return_regression.lean)))
+
+(rule
+ (alias runtest)
+ (deps fixtures/translation/BinderCapture.qppm fixtures/translation/LoopCarry.qppm)
+ (action (run %{exe:binder_scope.exe} fixtures/translation)))
+
+(rule
+ (alias runtest)
+ (deps fixtures/translation/PortOverwrite.qppm)
+ (action (run %{exe:port_overwrite.exe} fixtures/translation/PortOverwrite.qppm
+   port_overwrite_regression.lean)))
+
+(rule
+ (alias runtest)
+ (deps fixtures/translation/SharedParent.qppm)
+ (action (run %{exe:shared_parent.exe} fixtures/translation/SharedParent.qppm
+   shared_parent_regression.lean)))
+
+(test
+ (name ssa_integrity)
+ (modules ssa_integrity)
+ (libraries formalrv_compile))
+
+(test
+ (name call_scope_integrity)
+ (modules call_scope_integrity)
+ (libraries formalrv_compile))
+
+(test
+ (name automatic_renaming)
+ (modules automatic_renaming)
+ (libraries formalrv_compile))
+
+(test
+ (name compiled_renaming)
+ (modules compiled_renaming)
+ (libraries formalrv_compile))
+
+(executable
+ (name profile_lowering)
+ (modules profile_lowering)
+ (libraries formalrv_compile))
+
+(test
+ (name local_gadget_scaling)
+ (modules local_gadget_scaling)
+ (libraries formalrv_compile))
+
+(test
+(name local_index_scaling)
+ (modules local_index_scaling)
+ (libraries formalrv_compile))
+
+(test
+(name local_clock_scaling)
+ (modules local_clock_scaling)
+ (libraries formalrv_compile))
+
+(test
+ (name index_cancellation)
+ (modules index_cancellation)
+ (libraries formalrv_compile))
+
+(test
+ (name source_effects)
+ (modules source_effects)
+ (deps fixtures/translation/EffectLoop.qppm fixtures/translation/RecursiveEffect.qppm
+       fixtures/translation/RecursiveReturnEffect.qppm
+       fixtures/translation/RecursivePortPreservation.qppm)
+ (libraries formalrv_compile))
+
+(executable
+ (name local_sequence)
+ (modules local_sequence)
+ (libraries formalrv_compile))
+
+(executable
+ (name embedded_scope)
+ (modules embedded_scope)
+ (libraries formalrv_compile))
+
+(executable
+ (name scheduled_extraction)
+ (modules scheduled_extraction)
+ (libraries formalrv_compile))
+
+(executable
+ (name signed_extraction)
+ (modules signed_extraction)
+ (libraries formalrv_compile))
+
+(rule
+ (alias runtest)
+ (action (run %{exe:signed_extraction.exe} .)))
+
+(rule
+ (alias runtest)
+ (action (run %{exe:scheduled_extraction.exe} .)))
+
+(rule
+ (alias runtest)
+ (deps fixtures/translation/EmbeddedScope.qppm ../examples/25_checked_embedded_record_context.qppm)
+ (action (run %{exe:embedded_scope.exe} fixtures/translation/EmbeddedScope.qppm
+   embedded_scope_regression.lean ../examples/25_checked_embedded_record_context.qppm)))
+
+(rule
+ (alias runtest)
+ (deps fixtures/translation/ParameterGap.qppm)
+ (action (run %{exe:../bin/export_lean.exe} fixtures/translation/ParameterGap.qppm
+   parameter_gap_regression.lean surface FormalRV.CompilerExportTests.ParameterGapFixture)))
+
+(rule
+ (alias runtest)
+ (deps fixtures/translation/LoopGap.qppm)
+ (action (run %{exe:../bin/export_lean.exe} fixtures/translation/LoopGap.qppm
+   loop_gap_regression.lean surface FormalRV.CompilerExportTests.LoopGapFixture)))
+
+(rule
+ (alias runtest)
+ (deps fixtures/translation/RotationContext.qppm)
+ (action (run %{exe:../bin/export_lean.exe} fixtures/translation/RotationContext.qppm
+   rotation_context_regression.lean surface FormalRV.CompilerExportTests.RotationContextFixture)))
+
+(rule
+ (alias runtest)
+ (deps fixtures/translation/ChoiceRecords.qppm)
+ (action (run %{exe:../bin/export_lean.exe} fixtures/translation/ChoiceRecords.qppm
+   choice_records_regression.lean surface FormalRV.CompilerExportTests.ChoiceRecordsFixture)))
+
+(rule
+ (alias runtest)
+ (deps fixtures/translation/NestedChoice.qppm)
+ (action (run %{exe:../bin/export_lean.exe} fixtures/translation/NestedChoice.qppm
+   nested_choice_regression.lean surface FormalRV.CompilerExportTests.NestedChoiceFixture)))
+
+(rule
+ (alias runtest)
+ (deps fixtures/translation/NestedEmbedding.qppm)
+ (action (run %{exe:../bin/export_lean.exe} fixtures/translation/NestedEmbedding.qppm
+   nested_embedding_regression.lean surface FormalRV.CompilerExportTests.NestedEmbeddingFixture)))
+
+(rule
+ (alias runtest)
+ (deps fixtures/translation/GuardNestedChoice.qppm)
+ (action (run %{exe:../bin/export_lean.exe} fixtures/translation/GuardNestedChoice.qppm
+   guard_nested_choice_regression.lean surface FormalRV.CompilerExportTests.GuardNestedChoiceFixture)))
+
+(rule
+ (alias runtest)
+ (deps fixtures/translation/LocalSequence.qppm)
+ (action (run %{exe:local_sequence.exe} fixtures/translation/LocalSequence.qppm
+   local_sequence_regression.lean)))
+
+(test
+ (name affine_loop_records)
+ (modules affine_loop_records)
+ (libraries formalrv_compile))
+
+(rule
+ (alias runtest)
+ (deps ../examples/20_checked_nested_records.qppm)
+ (action (run %{exe:../bin/export_lean.exe} ../examples/20_checked_nested_records.qppm
+   nested_record_summary_regression.lean surface
+   FormalRV.CompilerExportTests.NestedRecordSummaryFixture)))
+
+(rule
+ (alias runtest)
+ (deps ../examples/21_checked_nested_indexed_records.qppm)
+ (action (run %{exe:../bin/export_lean.exe} ../examples/21_checked_nested_indexed_records.qppm
+   nested_indexed_record_regression.lean surface
+   FormalRV.CompilerExportTests.NestedIndexedRecordFixture)))
+
+(rule
+ (alias runtest)
+ (deps fixtures/translation/MultipleWriterRecords.qppm)
+ (action (run %{exe:../bin/export_lean.exe} fixtures/translation/MultipleWriterRecords.qppm
+   multiple_writer_records_regression.lean surface
+   FormalRV.CompilerExportTests.MultipleWriterRecordsFixture)))
+
+(rule
+ (alias runtest)
+ (deps fixtures/translation/AffineLoopRecords.qppm)
+ (action (run %{exe:../bin/export_lean.exe} fixtures/translation/AffineLoopRecords.qppm
+   affine_loop_records_regression.lean surface FormalRV.CompilerExportTests.AffineLoopRecordsFixture)))
+
+(rule
+ (alias runtest)
+ (deps fixtures/translation/MixedLoopRecords.qppm)
+ (action (run %{exe:../bin/export_lean.exe} fixtures/translation/MixedLoopRecords.qppm
+   mixed_loop_records_regression.lean surface FormalRV.CompilerExportTests.MixedLoopRecordsFixture)))
+(executable
+ (name system_contract_input)
+ (modules system_contract_input)
+ (libraries formalrv_compile))
+(executable
+ (name direct_frames)
+ (modules direct_frames)
+ (libraries formalrv_compile))
+
+(test
+ (name recursive_frames)
+ (modules recursive_frames)
+ (libraries formalrv_compile))
+
+(executable
+ (name paper_extraction)
+ (modules paper_extraction)
+ (libraries formalrv_compile))
+
+(executable
+ (name extraction_sequence)
+ (modules extraction_sequence)
+ (libraries formalrv_compile))
+
+(executable
+ (name extraction_loops)
+ (modules extraction_loops)
+ (libraries formalrv_compile))
+
+(test
+ (name scoped_parents)
+ (modules scoped_parents)
+ (libraries formalrv_compile))
+
+(executable
+ (name program_relocation)
+ (modules program_relocation)
+ (libraries formalrv_compile))
+
+(executable
+ (name scoped_runtime_guards)
+ (modules scoped_runtime_guards)
+ (libraries formalrv_compile))
+
+(executable
+ (name scoped_recursive_choices)
+ (modules scoped_recursive_choices)
+ (libraries formalrv_compile))
+
+(rule
+ (alias runtest)
+ (deps fixtures/translation/NestedChoice.qppm fixtures/translation/GuardNestedChoice.qppm
+       fixtures/translation/NestedEmbedding.qppm)
+ (action (run %{exe:scoped_recursive_choices.exe} fixtures/translation)))
+
+(rule
+ (alias runtest)
+ (deps fixtures/translation/NestedRuntimeGuards.qppm)
+ (action (run %{exe:scoped_runtime_guards.exe} fixtures/translation/NestedRuntimeGuards.qppm)))
+
+(rule
+ (alias runtest)
+ (deps fixtures/translation/ScopedLoopParents.qppm fixtures/translation/GuardNestedChoice.qppm
+       fixtures/translation/CallReturn.qppm)
+ (action (run %{exe:program_relocation.exe} fixtures/translation program_relocation_regression.lean)))
+
+(rule
+ (alias runtest)
+ (deps fixtures/translation/ScopedLoopParents.qppm)
+ (action (run %{exe:../bin/export_lean.exe} fixtures/translation/ScopedLoopParents.qppm
+   scoped_loop_parents_regression.lean steane FormalRV.CompilerExportTests.ScopedLoopParentsFixture)))
+
+(test
+ (name allocation_extents)
+ (modules allocation_extents)
+ (libraries formalrv_compile))
+
+(test
+ (name logical_delivery_extents)
+ (modules logical_delivery_extents)
+ (libraries formalrv_compile))
+
+(test
+ (name extraction_extents)
+ (modules extraction_extents)
+ (libraries formalrv_compile))
+
+(test
+ (name css_prep_validation)
+ (modules css_prep_validation)
+ (libraries formalrv_compile))
+
+(test
+ (name recursive_record_context)
+ (modules recursive_record_context)
+ (libraries formalrv_compile)
+ (deps ../examples/22_checked_recursive_record_consumer.qppm
+       ../examples/23_checked_guarded_record_context.qppm
+       ../examples/24_checked_choice_record_context.qppm
+       ../examples/26_checked_recursive_loop_body.qppm
+       ../examples/27_checked_recursive_loop_return.qppm)
+ (action (run %{test} %{dep:../examples/22_checked_recursive_record_consumer.qppm}
+                     %{dep:../examples/23_checked_guarded_record_context.qppm}
+                     %{dep:../examples/24_checked_choice_record_context.qppm}
+                     %{dep:../examples/26_checked_recursive_loop_body.qppm}
+                     %{dep:../examples/27_checked_recursive_loop_return.qppm})))
+(test
+ (name magic_scope)
+ (modules magic_scope)
+ (libraries formalrv_compile))
+
+(test
+ (name recursive_dispatch)
+ (modules recursive_dispatch)
+ (libraries formalrv_compile)
+ (deps ../examples/28_checked_recursive_dispatch.qppm ../examples/29_checked_recursive_joins.qppm)
+ (action (run %{test} %{dep:../examples/28_checked_recursive_dispatch.qppm}
+                     %{dep:../examples/29_checked_recursive_joins.qppm})))
+(test
+ (name resource_schedule_scaling)
+ (modules resource_schedule_scaling)
+ (libraries formalrv_compile))
+
+(test
+ (name qec_text_input_tests)
+ (modules qec_text_input_tests)
+ (libraries formalrv_compile))
+
+(test
+ (name idle_scope)
+ (modules idle_scope)
+ (libraries formalrv_compile))
+(test
+ (name extraction_scope)
+ (modules extraction_scope)
+ (libraries formalrv_compile))
+
+(test
+ (name descending_resources)
+ (modules descending_resources)
+ (libraries formalrv_compile)
+ (deps ../examples/30_checked_descending_resources.qppm)
+ (action (run %{test} %{dep:../examples/30_checked_descending_resources.qppm})))
+(test
+ (name guard_empty_scope)
+ (modules guard_empty_scope)
+ (libraries formalrv_compile))
+
+(test
+ (name guard_overlap)
+ (modules guard_overlap)
+ (libraries formalrv_compile))
+
+(test
+ (name loop_frames)
+ (modules loop_frames)
+ (libraries formalrv_compile))
+
+(test
+ (name frame_execution)
+ (modules frame_execution)
+ (libraries formalrv_compile))
+
+(test
+ (name frame_materialization)
+ (modules frame_materialization)
+ (libraries formalrv_compile))
+
+(test
+ (name descending_return)
+ (modules descending_return)
+ (libraries formalrv_compile)
+ (deps ../examples/31_checked_descending_return.qppm)
+ (action (run %{test} %{dep:../examples/31_checked_descending_return.qppm})))
+
+(test
+ (name symbolic_resource_contracts)
+ (modules symbolic_resource_contracts)
+ (libraries formalrv_compile))
+
+(test
+ (name opaque_routing)
+ (modules opaque_routing)
+ (libraries formalrv_compile))
+
+(test
+ (name compact_routing)
+ (modules compact_routing)
+ (libraries formalrv_compile))
+
+(test
+ (name nested_compact_routing)
+ (modules nested_compact_routing)
+ (libraries formalrv_compile))
+
+(test
+ (name guarded_resource_schedule)
+ (modules guarded_resource_schedule)
+ (libraries formalrv_compile))
+
+(test
+ (name compact_frames)
+ (modules compact_frames)
+ (libraries formalrv_compile))
+
+(test
+ (name decode_response)
+ (modules decode_response)
+ (libraries formalrv_compile))
+
+(test
+ (name decoder_ports)
+ (modules decoder_ports)
+ (libraries formalrv_compile))
+
+(test
+ (name lowering_ledger)
+ (modules lowering_ledger)
+ (libraries formalrv_compile))
+
+(test
+ (name qec_canonical_text)
+ (modules qec_canonical_text)
+ (libraries formalrv_compile))
+
+(test
+ (name ancilla_prepare)
+ (modules ancilla_prepare)
+ (libraries formalrv_compile))
+
+(test
+ (name resource_schedule_frontier)
+ (modules resource_schedule_frontier)
+ (libraries formalrv_compile))
+
+(executable
+ (name ge2021_component)
+ (modules ge2021_component)
+ (libraries formalrv_compile))
+
+(executable
+ (name sized_decode)
+ (modules sized_decode)
+ (libraries formalrv_compile))
+
+(executable
+ (name routing_ladder)
+ (modules routing_ladder)
+ (libraries formalrv_compile))
+
+(executable
+ (name shared_maintenance)
+ (modules shared_maintenance)
+ (libraries formalrv_compile))
+
+(executable
+ (name ge2021_round)
+ (modules ge2021_round)
+ (libraries formalrv_compile))
+
+(executable
+ (name call_loop_guard)
+ (modules call_loop_guard)
+ (libraries formalrv_compile))
+
+(rule
+ (alias runtest)
+ (deps fixtures/translation/CallLoopGuard.qppm fixtures/translation/ReadOnlyLoopGuard.qppm)
+ (action (progn
+   (run %{exe:call_loop_guard.exe} fixtures/translation/CallLoopGuard.qppm)
+   (run %{exe:call_loop_guard.exe} fixtures/translation/ReadOnlyLoopGuard.qppm))))
+
+(executable
+ (name recursive_multiplicity)
+ (modules recursive_multiplicity)
+ (libraries formalrv_compile))
+
+(rule
+ (alias runtest)
+ (deps fixtures/translation/RecursiveLoop.qppm)
+ (action (run %{exe:recursive_multiplicity.exe} fixtures/translation/RecursiveLoop.qppm)))
+
+(executable
+ (name recursive_contract)
+ (modules recursive_contract)
+ (libraries formalrv_compile))
+
+(rule
+ (alias runtest)
+ (deps fixtures/translation/RecursiveChangingCost.qppm
+       fixtures/translation/RecursiveShadowedCost.qppm
+       fixtures/translation/RecursiveChangingCostBefore.qec)
+ (action (run %{exe:recursive_contract.exe}
+   fixtures/translation/RecursiveChangingCost.qppm
+   fixtures/translation/RecursiveChangingCostBefore.qec
+   fixtures/translation/RecursiveShadowedCost.qppm)))
+
+(executable
+ (name recursive_layout)
+ (modules recursive_layout)
+ (libraries formalrv_compile))
+
+(rule
+ (alias runtest)
+ (deps fixtures/translation/RecursiveTrailingCost.qppm
+       fixtures/translation/RecursiveTrailingCostBefore.qec)
+ (action (run %{exe:recursive_layout.exe}
+   fixtures/translation/RecursiveTrailingCost.qppm
+   fixtures/translation/RecursiveTrailingCostBefore.qec)))
+
+(test
+ (name recursive_replay)
+ (modules recursive_replay)
+ (libraries formalrv_compile))
+
+(rule
+ (alias runtest)
+ (deps fixtures/translation/RecursivePortRewrite.qppm)
+ (action (run %{exe:recursive_replay.exe}
+   fixtures/translation/RecursivePortRewrite.qppm)))
+
+(test
+ (name recursive_stub)
+ (modules recursive_stub)
+ (libraries formalrv_compile))
+
+(test
+ (name lowering_plan)
+ (modules lowering_plan)
+ (deps fixtures/translation/RecursiveLoop.qppm
+       fixtures/translation/RecursivePortPreservation.qppm
+       fixtures/translation/RecursivePortRewrite.qppm
+       fixtures/translation/CallResources.qppm
+       fixtures/translation/UncalledRecursive.qppm
+       fixtures/translation/HeaderLoop.qppm
+       fixtures/translation/RecordSelection.qppm
+       fixtures/translation/AllocationBounds.qppm)
+ (libraries formalrv_compile))
+
+(test
+ (name measurement_arithmetic)
+ (modules measurement_arithmetic)
+ (libraries formalrv_compile))
+
+(executable
+ (name call_export_capture)
+ (modules call_export_capture)
+ (libraries formalrv_compile))
+
+(executable
+ (name duplicate_gadgets)
+ (modules duplicate_gadgets)
+ (libraries formalrv_compile))
+
+(test
+ (name call_placement_parse)
+ (modules call_placement_parse)
+ (libraries formalrv_compile))
+
+(test
+ (name data_family_separation)
+ (modules data_family_separation)
+ (libraries formalrv_compile))
+
+(test
+ (name power_associativity)
+ (modules power_associativity)
+ (deps fixtures/translation/PowerAssociativity.qppm)
+ (libraries formalrv_compile))
+
+(test
+ (name conditional_indices)
+ (modules conditional_indices)
+ (deps fixtures/translation/ConditionalIndices.qppm fixtures/translation/ConditionalRotation.qppm)
+ (libraries formalrv_compile))
+
+(test
+ (name descending_record_read)
+ (modules descending_record_read)
+ (libraries formalrv_compile))
+
+(test
+ (name code_basis_gate)
+ (modules code_basis_gate)
+ (deps fixtures/translation/AnticommutingLogicalX.qppm
+       fixtures/translation/InconsistentSignedCode.qppm)
+ (libraries formalrv_compile))
+
+(test
+ (name resource_protocol_audit)
+ (modules resource_protocol_audit)
+ (libraries formalrv_compile))
+
+(rule
+ (alias runtest)
+ (deps fixtures/translation/DuplicateGadget.qppm)
+ (action (run %{exe:duplicate_gadgets.exe} fixtures/translation/DuplicateGadget.qppm)))
+
+(rule
+ (alias runtest)
+ (deps fixtures/translation/CallBinderCapture.qppm)
+ (action (run %{exe:call_export_capture.exe} fixtures/translation/CallBinderCapture.qppm)))
+
+(test
+ (name factory_latency)
+ (modules factory_latency)
+ (libraries formalrv_compile))
+
+(test
+ (name factory_output)
+ (modules factory_output)
+ (deps fixtures/translation/NestedPortBounds.qppm)
+ (libraries formalrv_compile))
+
+(test
+ (name service_ports)
+ (modules service_ports)
+ (libraries formalrv_compile))
+
+(test
+ (name factory_representation)
+ (modules factory_representation)
+ (libraries formalrv_compile))
+
+(test
+ (name surgery_preparation)
+ (modules surgery_preparation)
+ (libraries formalrv_compile))
+
+(test
+ (name shared_preparation)
+ (modules shared_preparation)
+ (libraries formalrv_compile))
+
+(test
+ (name contracted_extraction)
+ (modules contracted_extraction)
+ (libraries formalrv_compile))
+
+(test
+ (name contracted_maintenance)
+ (modules contracted_maintenance)
+ (libraries formalrv_compile))
+
+(test
+ (name contracted_addressed)
+ (modules contracted_addressed)
+ (libraries formalrv_compile))
+
+(test
+ (name surgery_completion)
+ (modules surgery_completion)
+ (libraries formalrv_compile))
+
+(test
+ (name source_passes)
+ (modules source_passes)
+ (libraries formalrv_compile))
+
+(test
+ (name call_summary_pass)
+ (modules call_summary_pass)
+ (libraries formalrv_compile))
+
+(test
+ (name measurement_manifest)
+ (modules measurement_manifest)
+ (libraries formalrv_compile))
+
+(test
+ (name code_selection)
+ (modules code_selection)
+ (libraries formalrv_compile))
+
+(test
+ (name r1_scalar_admission)
+ (modules r1_scalar_admission)
+ (libraries formalrv_compile))
+
+(test
+ (name guard_reservation)
+ (modules guard_reservation)
+ (libraries formalrv_compile))
+
+(test
+ (name global_capacity)
+ (modules global_capacity)
+ (libraries formalrv_compile))
+
+(test
+ (name compact_plan)
+ (modules compact_plan)
+ (deps (glob_files fixtures/translation/*.qppm))
+ (libraries formalrv_compile))
+
+(test
+ (name index_equivalence)
+ (modules index_equivalence)
+ (libraries formalrv_compile))
+
+(test
+ (name preparation_outline)
+ (modules preparation_outline)
+ (libraries formalrv_compile))
+
+(test
+ (name qec_protocol_capabilities)
+ (modules qec_protocol_capabilities)
+ (libraries formalrv_compile))
+
+(test
+ (name multicode_layout)
+ (modules multicode_layout)
+ (libraries formalrv_compile))
+
+(test
+ (name transfer_protocol)
+ (modules transfer_protocol)
+ (deps ../examples/multicode/transfer.qppm ../examples/multicode/streaming.qppm)
+ (libraries formalrv_compile)
+ (action (run %{test} %{dep:../examples/multicode/transfer.qppm})))
+
+(test
+ (name maintenance_input)
+ (modules maintenance_input)
+ (libraries formalrv_compile))
+
+(test
+ (name scheduler_expansion)
+ (modules scheduler_expansion)
+ (libraries formalrv_compile))
+
+(test
+ (name nat_inequality)
+ (modules nat_inequality)
+ (libraries formalrv_compile))
+
+(test
+ (name zero_on_skip)
+ (modules zero_on_skip)
+ (libraries formalrv_compile))
+
+(test
+ (name release_scope_scaling)
+ (modules release_scope_scaling)
+ (libraries formalrv_compile))
+
+(test
+ (name sys_expression_sharing)
+ (modules sys_expression_sharing)
+ (libraries formalrv_compile))
+
+(test
+ (name qppm_inline)
+ (modules qppm_inline)
+ (libraries formalrv_compile))
+
+(test
+ (name record_selection)
+ (modules record_selection)
  (libraries formalrv_compile))

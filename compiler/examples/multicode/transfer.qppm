@@ -1,0 +1,29 @@
+code steane d=3
+gadget memoryToProcessor():
+  measure Z data[2] -> c[0]
+  when c[0]:
+    frame X data[2]
+  measure X data[0] X data[2] -> c[1]
+  measure Z data[0] -> c[2]
+  when c[1]:
+    frame Z data[2]
+  when c[2]:
+    frame X data[2]
+  when c[2]:
+    frame X data[0]
+gadget processorToMemory():
+  measure Z data[0] -> c[0]
+  when c[0]:
+    frame X data[0]
+  measure X data[2] X data[0] -> c[1]
+  measure Z data[2] -> c[2]
+  when c[1]:
+    frame Z data[0]
+  when c[2]:
+    frame X data[0]
+  when c[2]:
+    frame X data[2]
+program[q: 3, c: 3]:
+  memoryToProcessor()
+  frame X data[2]
+  processorToMemory()

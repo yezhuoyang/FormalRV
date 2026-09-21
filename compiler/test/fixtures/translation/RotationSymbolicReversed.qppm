@@ -1,0 +1,4 @@
+params n, e
+code surface d=1
+program[q: 1, c: 1]:
+  ppmrot(pi/2^e) Z data[0] with 1 magic states anc[n+1,n) c[0,1)

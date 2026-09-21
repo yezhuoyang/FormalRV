@@ -1,4 +1,41 @@
 (executable
+ (name qec_sys)
+ (modules qec_sys)
+ (libraries formalrv_compile))
+
+(executable
+ (name qec_data_probe)
+ (modules qec_data_probe)
+ (libraries formalrv_compile))
+
+(executable
+ (name prepare_qec)
+ (modules prepare_qec)
+ (libraries formalrv_compile))
+
+(executable
+ (name prepare_qppm)
+ (modules prepare_qppm)
+ (libraries formalrv_compile))
+
+(executable
  (name main)
+ (modules main)
  (flags (:standard -w -a))
+ (libraries formalrv_compile))
+
+(executable
+ (name export_lean)
+ (modules export_lean)
+ (flags (:standard -w -a))
+ (libraries formalrv_compile))
+
+(executable
+ (name export_recursion)
+ (modules export_recursion)
+ (libraries formalrv_compile))
+
+(executable
+ (name export_plan)
+ (modules export_plan)
  (libraries formalrv_compile))

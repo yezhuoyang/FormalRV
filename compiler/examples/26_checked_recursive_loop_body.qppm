@@ -1,0 +1,8 @@
+code surface d=1
+params n
+program[q: 1, c: 4]:
+  for 0 <= i < n:
+    for 0 <= j < 2:
+      measure Z data[0] -> c[2*j + 1]
+    when c[1]:
+      frame X data[0]

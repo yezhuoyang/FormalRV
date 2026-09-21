@@ -1,0 +1,17 @@
+code surface d=3
+
+gadget publish(slot):
+  measure Z data[0] -> m[slot]
+
+program[q: 1, c: 2]:
+  measure Z data[0] -> c[0]
+  publish(0)
+  when c[0]:
+    frame X data[0]
+  when m[0]:
+    frame Z data[0]
+  measure X data[0] -> c[0]
+  when c[0]:
+    measure Z data[0] -> c[0]
+    when c[0]:
+      frame X data[0]

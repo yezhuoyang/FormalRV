@@ -1,7 +1,7 @@
 (* ────────────────────────────────────────────────────────────────────────────
    ★★ RULE TABLE R1 :  .qppm  →  .qec
 
-   SEVENTEEN RULES over QParamPPMAST's nineteen arms.  Every arm has a row or a
+   SEVENTEEN CONSTRUCTORS in the OCaml QPPM AST. Every constructor has a row or a
    NAMED refusal.  There is NO CATCH-ALL — a catch-all is what lets a new
    constructor lower to `Skip`, costing nothing, the day it is added.
 
@@ -12,16 +12,16 @@
      R1.5  forRangeDown   → ascending nest + one-trip binder, ORDER-FAITHFUL
      R1.6  ite            → Iverson-bracketed one-trip loops
      R1.7  call           → Call — ONE NODE, never inlined
-     R1.8  cond           → CondMerge | CondFrame | Skip | UNCONDITIONAL (⚠ A9a)
+     R1.8  cond           → complete Guard body, or direct CondFrame
      R1.9  measP          → the scoped surgery block
      R1.10 meas           → canonical singleton Z surgery
-     R1.11 prepMagic T/CCZ→ Magic
-     R1.12 prepMagic Y+   → Alloc            (|Y+> is a STABILISER state)
-     R1.13 ppmRot         → Alloc; Magic; Free
-     R1.14 frameP         → Frame            ★ NEW — was Skip
-     R1.15 frameC         → Frame            ★ NEW — was Skip
-     R1.16 gate | rot     → REFUSED by name
-     R1.17 embed          → REFUSED by name
+     R1.11 prepMagic T/CCZ→ explicit allocation and encoded Magic delivery
+     R1.12 prepMagic Y+   → explicit allocation and stabilizer-state preparation
+     R1.13 ppmRot         → retained PpmRot with its resource fields
+     R1.14 frameP         → Frame
+     R1.15 frameC         → REFUSED: the OCaml representation omits its signed angle
+     R1.16 gate | rot     → REFUSED: requires gate-to-PPM lowering first
+     R1.17 embed          → checked data placement, preserving child control structure
 
    FormalRV/Compile/README.md documents the proof boundary: CanonicalProduct
    and CanonicalSurgery verify local constructions, not an executable mirror
@@ -38,26 +38,15 @@ let refuse fmt = Printf.ksprintf (fun s -> raise (Refuse1 s)) fmt
 
 (* ── §1.  BANDS — the flat-wire → family[block][logical] bridge.       [A5] ── *)
 
-(** A flat wire range belonging to one code family.
-
-    ★ THE NAIVE DEFAULT ASSIGNMENT, which is owner's rule 2: wire `i` of
-      register `reg` is `family[i][0]`.  At `k = 1` the inverse of the flat map
-      is the IDENTITY, so `q[i]` is `Q[i][0]` with NO ARITHMETIC — and IdxExpr
-      has no division to express the general inverse with. *)
+(** A flat wire range belonging to one code family. At k=1, wire i is family[i][0].
+    At larger k, block and logical indices use quotient and remainder. *)
 type band_map =
   { fam : string           (* the family name, e.g. "LogicData" *)
   ; base : idx             (* where this family's patches start *)
   ; per_block : int }      (* logical qubits per block — k *)
 
-(** A5a/A5d: resolve a flat index into `(block, logical)`.
-
-    ⚠⚠ `k > 1` — THE QLDPC CASE — IS WHERE THE ARITHMETIC RUNS OUT, AND IT IS
-      NAMED RATHER THAN FAKED.  Splitting a flat index is `(e / k, e mod k)`,
-      and IdxExpr is lit|var|add|sub|mul|pow: it has NEITHER.  So a LITERAL flat
-      index is handled exactly (the division happens in OCaml and the result is
-      two literals) and a SYMBOLIC one is REFUSED by name.
-
-    ★ A5d: this returns a CORRECT address or an error.  Never a wrong address. *)
+(** A5a/A5d: resolve a flat index into (block, logical). Both literal and symbolic
+    indices support k>1 codes through the QEC index language's division/modulo forms. *)
 let band_resolve (b : band_map) (reg : string) (e : idx) : idx * idx =
   if b.per_block = 1 then (e, Lit 0)
   else
@@ -88,15 +77,30 @@ type cexport =
   { esrc : idx
   ; esrc_reg : Qppm_ast.creg
   ; emaybe_written : bool
+  ; ezero_guard : Qec_ast.csel option
+  ; eproducer : string option
+  ; eparameter_guard : idx
+  ; eopaque : bool
   ; eunsupported_escape : string option
   ; ebnd : (string * idx * idx) option
+  ; eouter_binders : (string * idx * idx) list
   ; eband : band
   ; edepth : int }
+
+(* Source ancilla names are global across calls. Entries are newest first;
+   an uncertain writer prevents a later read from falling back to an old port. *)
+type aexport =
+  | PreparedPort of idx * idx * int
+  | UncertainPort of idx option * string
 
 and ctx =
   { code : Code.block            (* ★ THE USER'S CODE.  Every derived number
                                     below is a function of THIS.        [A6] *)
   ; q_band : band_map
+  ; layout : Code_layout.t option
+  ; zero_on_skip : (string * string) list
+  ; select_record_writers : bool
+  ; zero_record_producers : string list
   (* THE ENCODED-ANCILLA REGISTER.  It has a CODE, like `q_band` does - a magic port
      is a code block and a reader must be told which code the factory emits into.
      The PHYSICAL ancilla has no `band_map` because it is not addressed by block: it
@@ -158,7 +162,7 @@ and ctx =
      THEY WERE THE SAME REGISTER WITH NO COORDINATION, AND THEY COLLIDED.
        `.qppm` writes `prepare |T> -> anc[0+6]` and then
        `measure Z q[a] Z anc[0+6]`, so `anc[6]` is a LOGICAL HELPER PATCH named
-       by the user.  Meanwhile `fresh_anc_band` hands out `anc[1,9)` as a
+       by the user.  Meanwhile the local plan hands out `anc[1,9)` as a
        MERGE'S ROUTING CHAIN from the same cursor and the same register.  In
        01_primer both are live at once: the chain occupying tiles 1..8 IS, by
        index, the helper patch `anc[1]` .. `anc[8]` that three merges measure
@@ -187,19 +191,15 @@ and ctx =
   (* Each binding remembers the LOOP DEPTH it was made at (`lfactor.bound_depth`):
      the loop rule shifts a factor's patch by exactly the loops its `prepare` sat
      inside, which its value cannot say. *)
-  ; mutable anc_env : (string * (idx * int)) list
-  ; mutable conditional_anc : string list
-  ; mutable loop_anc_barriers : (int * string option) list
+  ; mutable anc_env : aexport list
+  ; effects : Qppm_effects.table
+  ; call_signatures : (string * Call_summary.signature) list
   (* ★ HOW MANY LOOP BODIES THIS CONTEXT IS INSIDE.  0 at a unit's top level; each
      loop rule lowers its body in a sub-context one deeper.  Not a cursor: nothing
      advances it, and `if` branches (R1.6) stay at their parent's depth because
      their separate source-binding contexts keep the same depth and are never shifted. *)
   ; depth : int
-  (* A factor naming a slot no `prepare` brought online is a real defect in the
-     source, and it is COUNTED rather than refused: the binding is created on
-     first use so the artifact stays consistent, and the count says how often
-     that happened.  A silent allocation here would hide exactly the defect this
-     environment exists to expose. *)
+  (* Kept for the legacy report shape; unprepared ports are now refused. *)
   ; mutable anc_unprepared : int
   ; mutable blk_next : int }     (* merged-block names: T0, T1, ...  *)
 
@@ -246,6 +246,10 @@ and ctx =
    it appears only in the listing, where that is the only kind there is. *)
 let ctx_of_code ?(fam = "LogicData") (code : Code.block) : ctx =
   { code
+  ; layout = None
+  ; zero_on_skip = []
+  ; select_record_writers = false
+  ; zero_record_producers = []
   ; q_band = { fam; base = Lit 0; per_block = Code.logical_per_block code }
   (* The family a helper patch is addressed under.  `Z[ancilla[42][0]]`, not
      `Z[anc[42][0]]` - the same register, spelled the same way everywhere. *)
@@ -261,31 +265,18 @@ let ctx_of_code ?(fam = "LogicData") (code : Code.block) : ctx =
   ; lanc_next = Lit 0
   ; wire_off = Lit 0
   ; anc_env = []
-  ; conditional_anc = []
-  ; loop_anc_barriers = []
+  ; effects = []
+  ; call_signatures = []
   ; depth = 0
   ; anc_unprepared = 0
   ; blk_next = 0 }
 
-(** Allocate a fresh c[] band of exactly the requested width. Canonical
-    surgery records its two check outcomes per round here; later selectors
-    name the final pair's parity without inventing another measurement. *)
-let fresh_meas_bits (c : ctx) (w : int) : band =
-  let lo = c.c_next in
-  c.c_next <- fold (Add (lo, Lit w));
-  { lo; hi = fold (Add (lo, Lit w)) }
+let resource_cursors (c : ctx) : Resource_frame.t =
+  {syndrome=c.syn_next;physical=c.anc_next;logical=c.lanc_next;records=c.c_next}
 
-(** A7d: hand out the NEXT ancilla band, exactly `width` tiles wide.
-    ★ DISJOINT BY CONSTRUCTION, exactly as the syndrome allocator: this is the
-      only function that produces an ancilla band and it only moves forward.
-    ⚠ The placeholder it replaces was `{row 0, cols 0 +w}` at EVERY site — the
-      same region for every alloc in the program, so "the ancilla bands are
-      disjoint" was not merely unproved, it was FALSE of the emitted text. *)
-(** PHYSICAL ancilla: a lattice-surgery corridor, or syndrome space. *)
-let fresh_anc_band (c : ctx) (width : int) : band =
-  let lo = c.anc_next in
-  c.anc_next <- fold (Add (lo, Lit width));
-  { lo; hi = fold (Add (lo, Lit width)) }
+let set_resource_cursors (c : ctx) (r : Resource_frame.t) =
+  c.syn_next <- r.syndrome; c.anc_next <- r.physical;
+  c.lanc_next <- r.logical; c.c_next <- r.records
 
 (* ── §3.  Leaves. ─────────────────────────────────────────────────────────── *)
 
@@ -305,7 +296,8 @@ let bind_slot (c : ctx) (s : csite) (sel : Qec_ast.csel) : unit =
   | Qec_ast.SelBits (Qec_ast.CRec, bd, d) ->
       c.c_exports <-
         { esrc = fold (of_gexpr s.cidx); esrc_reg = s.creg; emaybe_written = false
-        ; eunsupported_escape = None; ebnd = None; eband = bd; edepth = d }
+        ; eopaque = false; ezero_guard = None; eproducer=None; eparameter_guard=Lit 1
+        ; eunsupported_escape = None; ebnd = None; eouter_binders=[]; eband = bd; edepth = d }
         :: c.c_exports
   | _ -> ()
 
@@ -334,14 +326,21 @@ let unresolved_slots : (string, unit) Hashtbl.t = Hashtbl.create 8
 
     ⚠ CONSERVATIVE BY CONSTRUCTION.  `Gexpr.extremes` closes `k` over each
     enclosing binder in turn; the answer is accepted only when both endpoints
-    then compare as LITERALS or fold to syntactically the same expression.
+    then compare as literals or as equal residual expressions plus literal offsets.
+    A zero residual is below every natural residual. These are the offset inequalities
+    proved by Lean's SymbolicSelectorRange.leq_sound.
     Anything else is `false`, and the caller leaves the slot counted. *)
 let idx_in_range (bs : (string * idx * idx) list) (k : idx) (lo : idx) (hi : idx) : bool =
-  let eq a b = norm (fold a) = norm (fold b) in
-  (* `a >= b` / `a <= b`, decided only where it can be: two literals, or the very
-     same expression.  Everything else is `false` and the slot stays counted. *)
-  let ge a b = match (fold a, fold b) with Lit x, Lit y -> x >= y | _ -> eq a b in
-  let le a b = match (fold a, fold b) with Lit x, Lit y -> x <= y | _ -> eq a b in
+  let rec offset = function
+    | Lit n -> (Lit 0, n)
+    | Add (a, Lit n) -> let base, k = offset a in (base, checked_add k n)
+    | Add (Lit n, a) -> let base, k = offset a in (base, checked_add n k)
+    | a -> (a, 0) in
+  let le a b =
+    let abase, ak = offset (norm (fold a)) in
+    let bbase, bk = offset (norm (fold b)) in
+    (abase = bbase || abase = Lit 0) && ak <= bk in
+  let ge a b = le b a in
   match k with
   (* ★ THE COMMON CASE, AND THE ONE THAT CARRIES THE CORPUS: the solved trip IS an
      enclosing loop's binder, so the obligation is RANGE CONTAINMENT — the reader's
@@ -360,11 +359,53 @@ let idx_in_range (bs : (string * idx * idx) list) (k : idx) (lo : idx) (hi : idx
         | _ -> (l, h)
       in
       let kmin, kmax = List.fold_left close (k, k) bs in
-      let lt a b = match (fold a, fold b) with Lit x, Lit y -> x < y | _ -> false in
+      let lt a b = le (Add (a, Lit 1)) b in
       ge kmin lo && lt kmax hi
 
 let subst_band (e : (string * idx) list) (b : band) : band =
   { lo = fold (subst_idx e b.lo); hi = fold (subst_idx e b.hi) }
+
+(* An exported trip is bound in its source index and outcome band, but not in
+   its bounds. Rename before inserting caller actuals or the caller record base:
+   later trip selection must not substitute inside those caller expressions. *)
+let protect_export_binder (bindings : (string * idx) list) (base : idx) (e : cexport) =
+  let incoming = base :: List.map snd bindings in
+  if e.eouter_binders<>[] then begin
+    let all=e.eouter_binders @ Option.to_list e.ebnd in
+    let avoid=ref(e.eparameter_guard::e.esrc::e.eband.lo::e.eband.hi::
+      incoming @ List.map(fun(name,_)->Var name) bindings @
+      List.concat_map(fun(v,lo,hi)->[Var v;lo;hi]) all) in
+    let rec walk aliases = function
+      | [] -> [],aliases
+      | (v,lo,hi)::rest ->
+          let lo=fold(subst_idx aliases lo) and hi=fold(subst_idx aliases hi) in
+          let renamed = if List.exists(mentions v) incoming then begin
+            let rec fresh i=let name="rv_export"^string_of_int i in
+              if List.exists(mentions name) !avoid then fresh(i+1) else name in
+            let name=fresh 0 in avoid:=Var name::!avoid;name
+          end else v in
+          let tail,aliases=walk ((v,Var renamed)::aliases) rest in
+          (renamed,lo,hi)::tail,aliases in
+    let all,aliases=walk [] all in
+    let reversed=List.rev all in
+    {e with esrc=fold(subst_idx aliases e.esrc);
+      eparameter_guard=fold(subst_idx aliases e.eparameter_guard);
+      eband=subst_band aliases e.eband;
+      ebnd=Some(List.hd reversed);eouter_binders=List.rev(List.tl reversed)}
+  end else
+  match e.ebnd with
+  | Some (binder, lo, hi) when List.exists (mentions binder) incoming ->
+      let avoid = e.eparameter_guard :: e.esrc :: e.eband.lo :: e.eband.hi :: lo :: hi ::
+        incoming @ List.map (fun (name, _) -> Var name) bindings in
+      let rec fresh i =
+        let name = "rv_export" ^ string_of_int i in
+        if name = binder || List.exists (mentions name) avoid then fresh (i + 1) else name in
+      let renamed = fresh 0 in
+      let substitution = [binder, Var renamed] in
+      {e with esrc = fold (subst_idx substitution e.esrc);
+        eparameter_guard = fold (subst_idx substitution e.eparameter_guard);
+        eband = subst_band substitution e.eband; ebnd = Some (renamed, lo, hi)}
+  | _ -> e
 
 (* Only an injective affine source index has the single-trip export that this
    representation supports. A constant slot needs the last executed iteration. *)
@@ -375,9 +416,20 @@ let export_step (v : string) (src : idx) : int option =
   | Lit st when st > 0 && n src = n (Add (at 0, Mul (Lit st, Var v))) -> Some st
   | _ -> None
 
+(* The source need only be injective on its actual range. In particular v-1
+   is affine on [1,hi), although testing its values at zero and one collides. *)
+let export_range_step (v, lo, _hi) src =
+  match export_step v src with Some _ as step -> step | None ->
+  let rec fresh i =
+    let name = "rv_recordtrip" ^ string_of_int i in
+    if mentions name src || mentions name lo then fresh (i+1) else name in
+  let local = fresh 0 in
+  export_step local (norm (fold (subst_idx [v, Add(lo,Var local)] src)))
+
 (* An uncertain newest writer must block an older binding. Only proven range
    separation permits skipping it; unknown or possibly-empty loops need a phi. *)
 let export_may_alias (c : ctx) (read : idx) (e : cexport) : bool =
+  if e.eopaque then true else
   let close bounds (v, lo, hi) = match bounds with
     | None -> None
     | Some (l, h) ->
@@ -387,11 +439,12 @@ let export_may_alias (c : ctx) (read : idx) (e : cexport) : bool =
   let source = match e.ebnd with
     | None -> Some (e.esrc, e.esrc)
     | Some b -> close (Some (e.esrc, e.esrc)) b in
+  let source = List.fold_left close source (List.rev e.eouter_binders) in
   let source = List.fold_left close source c.c_binders in
   let target = List.fold_left close (Some (read, read)) c.c_binders in
-  let after a b = match fold (Sub (norm (fold a), norm (fold b))) with
-    | Lit n -> n > 0 | _ -> false in
-  match source, target with
+  let after a b = Nat_inequality.le (Add(b,Lit 1)) a in
+  let separated = e.ebnd = None && e.eouter_binders=[] && (after e.esrc read || after read e.esrc) in
+  if separated then false else match source, target with
   | Some (sl, sh), Some (tl, th) -> not (after sl th || after tl sh)
   | _ -> true
 
@@ -400,9 +453,10 @@ let export_may_alias (c : ctx) (read : idx) (e : cexport) : bool =
     loop the source index is affine in that binder, so the binder value is solved
     and then VERIFIED BY RE-SUBSTITUTION — an identity, not a pattern guess — and
     the range obligation is discharged separately. *)
-let match_export (c : ctx) (reg : Qppm_ast.creg) (read : idx) (e : cexport) : Qec_ast.csel option =
+let export_selector (c : ctx) (reg : Qppm_ast.creg) (read : idx) (e : cexport) : Qec_ast.csel option =
   let n x = norm (fold x) in
-  let result = if reg <> e.esrc_reg || Option.is_some e.eunsupported_escape then None else match e.ebnd with
+  let result = if reg <> e.esrc_reg || e.eopaque || e.eparameter_guard <> Lit 1 || e.eouter_binders<>[] ||
+      Option.is_some e.eunsupported_escape then None else match e.ebnd with
   | None ->
       if n read = n e.esrc then
         Some (Qec_ast.SelBits (Qec_ast.CRec, e.eband, e.edepth))
@@ -410,23 +464,38 @@ let match_export (c : ctx) (reg : Qppm_ast.creg) (read : idx) (e : cexport) : Qe
   | Some (v, lo, hi) -> (
       let at k = n (subst_idx [ (v, k) ] e.esrc) in
       let s0 = at (Lit 0) in
-      match export_step v e.esrc with
+      match (if c.select_record_writers then export_range_step (v,lo,hi) e.esrc
+             else export_step v e.esrc) with
       | Some st ->
           let kv = fold (Div (fold (Sub (read, s0)), Lit st)) in
-          if at kv = n read && idx_in_range c.c_binders kv lo hi then
-            Some
-              (Qec_ast.SelBits
-                 (Qec_ast.CRec, subst_band [ (v, kv) ] e.eband, e.edepth))
-          else None
+          let checked candidate =
+            if at candidate = n read && idx_in_range c.c_binders candidate lo hi
+            then Some candidate else None in
+          (* Prefer the arithmetic inverse. A reader's in-scope binder is also
+             a candidate, useful when natural division does not normalize away.
+             Both candidates must pass the same identity and range checks. *)
+          let selected = match checked kv with
+            | Some _ as found -> found
+            | None -> List.find_map (fun (name, _, _) -> checked (Var name)) c.c_binders in
+          Option.map (fun chosen ->
+            Qec_ast.SelBits
+              (Qec_ast.CRec, subst_band [ (v, chosen) ] e.eband, e.edepth)) selected
       | _ -> None) in
-  if reg = e.esrc_reg && result = None &&
-     (Option.is_some e.ebnd || Option.is_some e.eunsupported_escape) &&
-     export_may_alias c read e then
-    refuse "source outcome %s[%s] may be overwritten by an unsupported escaping loop write (%s); selecting its latest value requires last-iteration/SSA phi resolution"
+  result
+
+let match_export (c : ctx) (reg : Qppm_ast.creg) (read : idx) (e : cexport) : Qec_ast.csel option =
+  let result = export_selector c reg read e in
+  if reg = e.esrc_reg && result = None && export_may_alias c read e then
+    refuse "source outcome %s[%s] may alias a newer write (%s); selecting its latest value requires proven index separation or last-writer/SSA phi resolution"
       (Qppm_ast.creg_pretty reg) (pp read)
-      (match e.eunsupported_escape with Some why -> why
-       | None -> "trip membership or source-index inversion is unproved");
-  if Option.is_some result && e.emaybe_written then
+      (match e.eunsupported_escape with Some why -> why ^ "; writer " ^ pp e.esrc ^
+           (match e.ebnd with None -> "" | Some(v,lo,hi) ->
+             " with " ^ pp lo ^ " <= " ^ v ^ " < " ^ pp hi)
+       | None -> if e.ebnd = None then "source index " ^ pp e.esrc
+           else "trip membership or source-index inversion is unproved for writer " ^ pp e.esrc ^
+             (match e.ebnd with None -> "" | Some(v,lo,hi) ->
+               " with " ^ pp lo ^ " <= " ^ v ^ " < " ^ pp hi));
+  if Option.is_some result && e.emaybe_written && e.ezero_guard=None then
     refuse "source outcome %s[%s] may be unwritten because its latest producer is runtime-guarded; reading it outside that guard requires SSA phi/old-value selection"
       (Qppm_ast.creg_pretty reg) (pp read);
   result
@@ -439,36 +508,89 @@ let match_export (c : ctx) (reg : Qppm_ast.creg) (read : idx) (e : cexport) : Qe
       its recorded depth is DEEPER than the level being shifted; an export lifted
       out of a loop has already been rebased here, so leaving it at the body's
       depth would let the next enclosing loop shift it a second time. *)
-let lift_exports ?unsupported (c : ctx) (sub : ctx) (v : string) (lo : idx) (hi : idx) (base : idx) : unit =
+let lift_exports ?unsupported ?last_value (c : ctx) (sub : ctx) (v : string) (lo : idx) (hi : idx) (base : idx) : unit =
   let fresh =
     let n = List.length sub.c_exports - List.length c.c_exports in
     if n <= 0 then [] else List.filteri (fun i _ -> i < n) sub.c_exports
   in
   let fresh = if fold (Sub (hi, lo)) = Lit 0 then [] else fresh in
+  (* A nonempty loop with a fixed, unconditional source-write footprint can
+     export its final iteration. Preserve an inner binder and specialize only
+     the outer record offset. Requiring the WHOLE footprint to be invariant
+     prevents a varying earlier write from superseding an invariant later one
+     on a different trip. Optional writers still need old-value selection. *)
+  let fixed_footprint e =
+    not e.emaybe_written && not e.eopaque && e.eparameter_guard = Lit 1 &&
+    e.eunsupported_escape = None && e.eouter_binders=[] &&
+    not (mentions v e.esrc) &&
+    (match e.ebnd with
+     | None -> true
+     | Some (inner, lower, upper) ->
+         inner <> v && not (mentions v lower) && not (mentions v upper)) in
+  let final_iteration = (unsupported = None || Option.is_some last_value) &&
+    idx_in_range c.c_binders lo lo hi &&
+    List.for_all fixed_footprint fresh in
+  (* Exports are grouped by body position, whereas execution orders iteration
+     before body position. An earlier body write in a LATER trip can supersede
+     this export (for example c[i] followed by c[i+1], then an escaping c[1]).
+     Identical injective source expressions can only collide in the same trip;
+     otherwise require disjoint ranges before preserving this summary's priority.
+     Put the binder on the export as well as on the read context: the ordinary
+     pointwise i <> i+1 shortcut is not separation between different trips. *)
+  let range_context = { c with c_binders = (v, lo, hi) :: c.c_binders } in
+  let multiple_trips = match fold (Sub (hi, lo)) with
+    | Lit n -> n > 1 | _ -> true in
+  let rec order_safe = function
+    | [] -> []
+    | e :: older ->
+        let cross_trip_alias = multiple_trips && List.exists (fun earlier ->
+          e.esrc_reg = earlier.esrc_reg &&
+          norm (fold e.esrc) <> norm (fold earlier.esrc) &&
+          export_may_alias range_context earlier.esrc { e with ebnd = Some (v, lo, hi) }) older in
+        let e = if cross_trip_alias then
+          { e with eunsupported_escape = Some
+              "overlapping loop exports require iteration-before-body last-writer selection" }
+          else e in
+        e :: order_safe older in
+  let fresh = if final_iteration then fresh else order_safe fresh in
+  (* With one export for this register, bounded outer expansion can preserve
+     iteration-before-body order exactly. Multiple body positions require a
+     joint trace; retain that refusal rather than grouping writes incorrectly. *)
+  let single_export e = List.length(List.filter(fun other->other.esrc_reg=e.esrc_reg) fresh)=1 in
   c.c_exports <-
     List.map
       (fun e ->
-        { e with
+        if final_iteration then
+          { e with ezero_guard=None; eband = subst_band [v, Option.value ~default:(fold (Sub (hi, Lit 1))) last_value]
+              { lo = fold (Add (base, e.eband.lo)); hi = fold (Add (base, e.eband.hi)) }
+          ; edepth = c.depth }
+        else
+        { e with ezero_guard=None;
           eband = { lo = fold (Add (base, e.eband.lo)); hi = fold (Add (base, e.eband.hi)) }
         ; eunsupported_escape =
             (match unsupported, e.eunsupported_escape, e.ebnd with
              | Some why, _, _ | _, Some why, _ -> Some why
+             | _, _, Some _ when c.select_record_writers && single_export e -> None
              | _, _, Some _ -> Some "nested loop output has no single-trip export"
-             | _, _, None -> if export_step v e.esrc = None then
+             | _, _, None -> if (if c.select_record_writers then
+                   export_range_step (v,lo,hi) e.esrc else export_step v e.esrc) = None then
                  Some "constant or non-affine source slot" else None)
         ; ebnd = (match e.ebnd with Some _ -> e.ebnd | None -> Some (v, lo, hi))
+        ; eouter_binders = (if c.select_record_writers && e.ebnd<>None then
+            (v,lo,hi)::e.eouter_binders else e.eouter_binders)
         ; edepth = c.depth })
       fresh
     @ c.c_exports
 
-let of_csite (c : ctx) (s : csite) : Qec_ast.csel * drops =
+let of_csite_with_guard (c : ctx) (s : csite) =
   (* Both local writes and imported call writes enter c_exports in chronological
      order. Prefer this last-writer map to an older local c_slots binding. *)
-  match List.find_map (match_export c s.creg (fold (of_gexpr s.cidx))) c.c_exports with
-  | Some sel -> (sel, drops_zero)
+  match List.find_map (fun e -> Option.map (fun sel -> sel,e.ezero_guard)
+    (match_export c s.creg (fold (of_gexpr s.cidx)) e)) c.c_exports with
+  | Some (sel,guard) -> (sel, guard, drops_zero)
   | None -> (
       match List.assoc_opt (slot_key s) c.c_slots with
-      | Some sel -> (sel, drops_zero)
+      | Some sel -> (sel, None, drops_zero)
       | None ->
           (* ⚠⚠ **DEPTH 0, NOT `c.depth`, AND THE DIFFERENCE IS OBSERVABILITY.**
              `shift_rec` rebases a selector whose recorded depth is deeper than the
@@ -480,8 +602,95 @@ let of_csite (c : ctx) (s : csite) : Qec_ast.csel * drops =
              either way; this way the artifact says so. *)
           ( Qec_ast.SelBits (Qec_ast.CRec, { lo = of_gexpr s.cidx
                                            ; hi = fold (Add (of_gexpr s.cidx, Lit 1)) }, 0)
-          , (Hashtbl.replace unresolved_slots (slot_key s) ();
+          , None, (Hashtbl.replace unresolved_slots (slot_key s) ();
              { drops_zero with outcome_slot = 1 }) ))
+
+let of_csite c s =
+  let sel,guard,drops=of_csite_with_guard c s in
+  if guard<>None then refuse "a zero-entry conditional outcome needs its producing guard";
+  sel,drops
+
+(* A possible scalar/one-loop export has an exact presence indicator. Solving a
+   loop's affine index alone is insufficient: recheck both the source equality
+   and trip membership, including empty ranges, before reading the band. *)
+let parameter_export_choice read e =
+  let chosen, condition, band = match e.ebnd with
+    | None -> [], Qec_ast.idx_equal read e.esrc, e.eband
+    | Some(v,lo,hi) ->
+        let step = match export_range_step (v,lo,hi) e.esrc with Some step -> step
+          | None -> refuse "record-writer selection needs an injective affine loop export" in
+        let origin = fold (subst_idx [v,lo] e.esrc) in
+        let index = fold (Add(lo, Div (Sub (read,origin), Lit step))) in
+        let chosen = [v,index] in
+        let equality = Qec_ast.idx_equal read (subst_idx chosen e.esrc) in
+        let member = Mul (not_i (lt_i index lo), lt_i index hi) in
+        chosen, fold (Mul(equality,member)), subst_band chosen e.eband in
+  fold (Mul(condition,subst_idx chosen e.eparameter_guard)),
+  Qec_ast.SelBits(Qec_ast.CRec,band,e.edepth)
+
+(* Expand metadata, not the quantum program. Outer iterations are newest first;
+   each remaining inner range is still selected by exact affine inversion.
+   A hard bound makes unresolved or enormous parameter ranges explicit. *)
+let expand_outer_record_exports e =
+  let remaining=ref 32 and nodes=ref 256 in
+  let rec expand e =
+    decr nodes;if !nodes<0 then refuse "nested record selection exceeds 256 metadata nodes";
+    match e.eouter_binders with
+    | [] -> decr remaining;if !remaining<0 then
+        refuse "nested record selection exceeds 32 outer iterations"; [e]
+    | (v,lo,hi)::rest ->
+        let lo,hi=fold lo,fold hi in
+        match lo,hi with
+        | Lit lo,Lit hi when lo>=0 && hi>=0 && hi-lo<=32 ->
+            List.init (max 0 (hi-lo)) (fun offset->
+              let chosen=[v,Lit(hi-1-offset)] in
+              let bounds(v,l,h)=v,fold(subst_idx chosen l),fold(subst_idx chosen h) in
+              expand {e with esrc=fold(subst_idx chosen e.esrc);
+                eparameter_guard=fold(subst_idx chosen e.eparameter_guard);
+                eband=subst_band chosen e.eband;
+                ebnd=Option.map bounds e.ebnd;eouter_binders=List.map bounds rest})
+            |> List.concat
+        | _ -> refuse "nested record selection requires at most 32 concrete outer iterations; specialize the relevant declared scalar parameters"
+  in expand e
+
+(* Partition scalar aliases in execution order. Each arm keeps its own record
+   depth: combining band endpoints would incorrectly relocate an outer writer
+   when a read also has an inner-loop candidate. This bounded optional path is
+   for frame corrections, whose duplication creates no writes or allocations.
+   The final arm must have an established producer; equality tests never make
+   an unresolved incoming record, guarded write or escaping loop safe. *)
+let frame_record_choices (c : ctx) (s : csite) =
+  let read = fold (of_gexpr s.cidx) in
+  let rec walk remaining count = function
+    | [] when count = 0 ->
+        let sel, guard, drops = of_csite_with_guard c s in
+        [Lit 1, sel, guard], drops
+    | [] -> refuse "record-writer selection for %s[%s] has no established fallback producer"
+        (Qppm_ast.creg_pretty s.creg) (pp read)
+    | e :: rest ->
+        match export_selector c s.creg read e with
+        | Some _ ->
+            let sel = Option.get (match_export c s.creg read e) in
+            [remaining, sel, e.ezero_guard], drops_zero
+        | None when s.creg <> e.esrc_reg || not (export_may_alias c read e) ->
+            walk remaining count rest
+        | None when e.eouter_binders<>[] && not e.emaybe_written && not e.eopaque &&
+                    e.eunsupported_escape=None ->
+            walk remaining count (expand_outer_record_exports e @ rest)
+        | None when not e.emaybe_written && not e.eopaque &&
+                    e.eunsupported_escape = None ->
+            if count >= 32 then refuse "record-writer selection exceeds 32 scalar alias candidates";
+            let present, sel = parameter_export_choice read e in
+            if present = Lit 0 then walk remaining count rest else
+            if present = Lit 1 then [remaining,sel,None],drops_zero else
+            let later, drops = walk (fold (Mul (remaining, not_i present))) (count + 1) rest in
+            (fold (Mul (remaining, present)),sel,None) :: later, drops
+        | None ->
+            (* Preserve the existing precise refusal, including loop and runtime
+               guard barriers, rather than using equality to skip it. *)
+            ignore (match_export c s.creg read e);
+            assert false
+  in walk (Lit 1) 0 c.c_exports
 
 (** A source Pauli factor → a logical factor.  This is where A5's naive map is
     actually applied. *)
@@ -497,21 +706,6 @@ let unprepared_total : int ref = ref 0
     `anc[0+6]` and `anc[6]` are one slot and a symbolic `anc[i]` is its own. *)
 let anc_key (e : idx) : string = pp (fold e)
 
-(** Bind a source ancilla slot to a freshly allocated 1-tile patch, and return
-    the band that brings it online.  A later binding SHADOWS an earlier one,
-    which is SSA renaming: the same source name, a new patch. *)
-(** LOGICAL ancilla: one encoded block, from its OWN cursor. *)
-let fresh_lanc_band (c : ctx) (width : int) : band =
-  let lo = c.lanc_next in
-  c.lanc_next <- fold (Add (lo, Lit width));
-  { lo; hi = fold (Add (lo, Lit width)) }
-
-let anc_bind (c : ctx) (e : idx) : band =
-  let b = fresh_lanc_band c 1 in
-  c.conditional_anc <- List.filter (fun key -> key <> anc_key e) c.conditional_anc;
-  c.anc_env <- (anc_key e, (b.lo, c.depth)) :: c.anc_env;
-  b
-
 (* A loop's source ancilla bindings are local to its body. Retain a barrier
    against old ports when the loop may prepare that slot; a later unconditional
    preparation is newer than the barrier and supplies a valid replacement. *)
@@ -520,37 +714,34 @@ let lift_loop_anc ?entry (c : ctx) (sub : ctx) (lo : idx) (hi : idx) : unit =
   if fold (Sub (hi, lo)) <> Lit 0 then begin
     let fresh_count = List.length sub.anc_env - List.length entry.anc_env in
     let fresh = List.filteri (fun i _ -> i < fresh_count) sub.anc_env in
-    let keys = List.map (fun (key, _) ->
-      if Option.is_some (int_of_string_opt key) then Some key else None) fresh in
-    let inherited_count = List.length sub.loop_anc_barriers - List.length entry.loop_anc_barriers in
-    let nested = List.filteri (fun i _ -> i < inherited_count) sub.loop_anc_barriers in
-    let stamp = List.length c.anc_env in
-    c.loop_anc_barriers <- List.map (fun key -> (stamp, key))
-      (keys @ List.map snd nested) @ c.loop_anc_barriers
+    let uncertain = function
+      | PreparedPort (e, _, _) | UncertainPort (Some e, _) ->
+          UncertainPort ((match fold e with Lit _ as e -> Some e | _ -> None),
+            "escaping loop/branch preparation requires last-iteration or guarded state selection")
+      | UncertainPort (None, why) -> UncertainPort (None, why) in
+    c.anc_env <- List.map uncertain fresh @ c.anc_env
   end
 
 (** Resolve a source ancilla slot to the patch the compiler allocated for it, and
     the loop depth that allocation was made at. *)
 let anc_lookup (c : ctx) (e : idx) : idx * int =
-  if List.mem (anc_key e) c.conditional_anc then
-    refuse "source ancilla anc[%s] was prepared only under a runtime guard; an outside use requires guarded lifetime/state selection"
-      (pp e);
-  let key = anc_key e in
-  let rec position i = function
-    | [] -> 0
-    | (k, _) :: tl -> if k = key then List.length c.anc_env - i else position (i + 1) tl in
-  let newest_binding = position 0 c.anc_env in
-  if List.exists (fun (stamp, source) -> newest_binding <= stamp &&
-      (match source with None -> true
-       | Some k -> k = key || Option.is_none (int_of_string_opt key))) c.loop_anc_barriers then
-    refuse "source ancilla anc[%s] may be prepared by an escaping loop; selecting its latest physical port requires last-iteration/guarded state resolution"
-      (pp e);
-  match List.assoc_opt (anc_key e) c.anc_env with
-  | Some p -> p
-  | None ->
-      c.anc_unprepared <- c.anc_unprepared + 1;
-      incr unprepared_total;
-      ((anc_bind c e).lo, c.depth)
+  let e = norm (fold e) in
+  let disjoint x y =
+    let positive = function Lit n -> n > 0 | _ -> false in
+    positive (fold (Sub (x, y))) || positive (fold (Sub (y, x))) in
+  let rec lookup = function
+    | [] ->
+        refuse "source ancilla anc[%s] has no prepared logical port in this scope; importing a caller's preparation requires an explicit port binding" (pp e)
+    | PreparedPort (source, patch, depth) :: rest ->
+        let source = norm (fold source) in
+        if source = e then (patch, depth)
+        else if disjoint source e then lookup rest
+        else refuse "source ancilla anc[%s] may alias a newer preparation anc[%s]; selecting its latest logical port requires an explicit alias/state selection" (pp e) (pp source)
+    | UncertainPort (source, why) :: rest ->
+        (match source with
+         | Some source when disjoint (norm (fold source)) e -> lookup rest
+         | _ -> refuse "source ancilla anc[%s]: %s" (pp e) why) in
+  lookup c.anc_env
 
 let of_factor (c : ctx) (f : pfactor) : lfactor =
   let e = of_gexpr f.qubit in
@@ -565,54 +756,31 @@ let of_factor (c : ctx) (f : pfactor) : lfactor =
       let bm = c.q_band in
       (* the enclosing `@ shift(...)`, if any — zero outside one *)
       let e = fold (Add (c.wire_off, e)) in
-      let blk, log = band_resolve bm (preg_pretty f.reg) e in
-      { lfam = bm.fam; patch = blk; logical = log; lkind = f.kind; bound_depth = 0 }
+      let family,blk,log = match c.layout with
+        | None -> let blk,log=band_resolve bm (preg_pretty f.reg) e in bm.fam,blk,log
+        | Some layout -> (try Code_layout.resolve layout ~binders:c.c_binders e
+            with Code_layout.Invalid s -> refuse "%s" s) in
+      { lfam = family; patch = blk; logical = log; lkind = f.kind; bound_depth = 0 }
 
 let is_mixed_axis (p : pfactor list) : bool =
   match p with
   | [] -> false
   | f :: tl -> List.exists (fun g -> g.kind <> f.kind) tl
 
-(* ── §4.  R1.9 — A PAULI-PRODUCT MEASUREMENT IS A SCOPED BLOCK.
+(* R1.9: every nonempty Pauli-product measurement uses the nondestructive
+   eight-instruction surgery protocol: allocate and prepare the helper in |+>,
+   allocate the two checks per round, merge, extract the distinct parent checks,
+   decode parent syndromes, decode merge outcomes, and split to the same operands.
+   Singleton measurements use this protocol too, preserving other logical qubits
+   in a multi-logical code block. All allocations are fresh virtual resources. *)
 
-     alloc <merge ancilla>
-       syscall request <corridor>
-         mergeOp <target>
-         extract d
-         syscall decode d
-         split
-       syscall release
-     free
-
-   ★ SCOPED, SO IT IS BALANCE-ZERO BY CONSTRUCTION (A7a).  `split` is emitted by
-   the same builder that emitted the merge and `free` by the same builder that
-   emitted the `alloc`, so "a split yields what was merged" and "every alloc has
-   its free" are not checks — they are facts about the only function that can
-   produce these nodes.
-
-   ⚠ request/release ARE EMITTED even though they are not in the owner's six.
-     `canMerge` requires `s.grant.isSome`, so the bare six-node form is REFUSED
-     by the reference monitor at the merge — it is not a smaller program, it is
-     one the monitor rejects.  `emit_corridor := false` gives the six literal
-     nodes back; a flag rather than a default so that choosing the refused form
-     is a decision somebody made rather than one nobody noticed.
-
-   ⚠ A SINGLE-FACTOR MEASUREMENT IS NOT A MERGE.  `canMerge` needs two patches.
-     A one-factor product lowers to `extract; decode` with NO merge and NO
-     ancilla, and because `Extract` carries only rounds + site, THE PAULI AXIS
-     DOES NOT SURVIVE.  Counted as `axis_erased`.  It is a missing constructor,
-     not something this rule can repair. ────────────────────────────────────── *)
-
-(** Every source Pauli measurement, including Meas and singleton MeasP,
-    is nondestructive. A destructive transversal physical readout is a separate
-    QEC operation and is never substituted for these source measurements. *)
-let lower_measp (c : ctx) (p : pfactor list) (dst : csite) :
-    prog * drops =
-  if p = [] then refuse "a `measure` with no Pauli factor has no .qec image";
+(** Check the pairwise-commuting Pauli-factor contract shared by measurement
+    and rotation. Symbolic separation is retained as an explicit obligation. *)
+let check_pauli_factors (operation : string) (p : pfactor list) : bool =
+  if p = [] then refuse "a `%s` with no Pauli factor has no .qec image" operation;
   (* Distinct logical wires commute, even inside one multi-logical block.
-     Different axes on an aliased wire would instead give an anti-Hermitian
-     product. A parametric site whose separation is unproved must not compile
-     into a measurement of a guessed Hermitian operator. *)
+     Different axes on an aliased wire violate this factorwise contract. Do not
+     guess whether an unresolved symbolic alias gives a Hermitian generator. *)
   let commuting = ref true in
   let rec check_axes = function
     | [] -> ()
@@ -623,116 +791,112 @@ let lower_measp (c : ctx) (p : pfactor list) (dst : csite) :
             let y = norm (fold (of_gexpr b.qubit)) in
             let positive = function Lit n -> n > 0 | _ -> false in
             if x = y then
-              refuse "mixed-axis Pauli factors alias at %s; their product is not a Hermitian Pauli measurement"
-                (pp x)
+              refuse "mixed-axis Pauli factors alias at %s; the commuting-factor contract for a Hermitian Pauli %s is violated"
+                (pp x) operation
             else if not (positive (fold (Sub (x, y))) || positive (fold (Sub (y, x)))) then
               commuting := false
           end) rest;
         check_axes rest in
   check_axes p;
+  !commuting
+
+(** Every source Pauli measurement, including Meas and singleton MeasP,
+    is nondestructive. A destructive transversal physical readout is a separate
+    QEC operation and is never substituted for these source measurements. *)
+let lower_measp (c : ctx) (p : pfactor list) (dst : csite) :
+    prog * drops =
+  let commuting = check_pauli_factors "measurement" p in
   let tgt = List.map (of_factor c) p in
   let dr = if is_mixed_axis p then { drops_zero with mixed_axis = 1 } else drops_zero in
-  (* measP is a nondestructive Pauli-product measurement, including a singleton.
-     A transversal read measures more observables and destroys spectator logicals
-     when the code has k > 1. Use the same canonical product protocol at every
-     nonempty weight. The source Meas arm uses this same protocol with one Z factor. *)
-    let k = List.length tgt in
-    let r = Lit (Code.rounds c.code) in
-    let _, parents = distinct_block_slots tgt in
-    let width = fold (Mul (parents, Lit (Code.syndrome_width c.code))) in
-    (* Reserve a simple upper bound, while the emitted bands name the EXACT
-       distinct-parent footprint. Unused index gaps are not allocations. This
-       keeps a callee's capacity independent of its operand addresses. *)
-    let reserved = match fold parents with Lit _ -> width
-      | _ -> Lit (k * Code.syndrome_width c.code) in
-    let bnd = { lo = c.syn_next; hi = fold (Add (c.syn_next, width)) } in
-    c.syn_next <- fold (Add (c.syn_next, reserved));
-    let anc = fresh_anc_band c 1 in
-    let check_anc = fresh_anc_band c (2 * Code.rounds c.code) in
-    let parent_lo = c.anc_next in
-    c.anc_next <- fold (Add (parent_lo, reserved));
-    let parent_anc = { lo = parent_lo; hi = fold (Add (parent_lo, width)) } in
-    let outcome = fresh_meas_bits c (2 * Code.rounds c.code) in
-    let last_pair = { lo = fold (Sub (outcome.hi, Lit 2)); hi = outcome.hi } in
-    bind_slot c dst (SelBits (CRec, last_pair, c.depth));
-    let blk_ty = Printf.sprintf "merged%d" k in
-    (* ⚠ A FRESH NAME PER MERGE.  Binding every merge to `T` makes
-       `extract T[0][0]` ambiguous the moment a gadget has two of them — and a
-       gadget with one merge looks fine, so the defect only shows at the second. *)
-    (* ★ A MERGED BLOCK IS A CODE BLOCK, so it is named after `LogicData` too - it
-       was `T0`, `T1`, the last block name at this layer that was not.
-
-       ⚠ ITS OWN FAMILY, NOT AN INDEX IN `LogicData`'s.  A merged block cannot simply
-         continue the register's numbering: the program's block count is often
-         SYMBOLIC (`Surface[2*n] LogicData`), so there is no literal index a seam
-         could take that is guaranteed not to collide with block `2*n - 1`.  It is
-         also a different TYPE (`merged2`, with its own n, k and d) and lives only
-         between a `merge` and its `split`. *)
-    let blk_name = Printf.sprintf "LogicDataMerged%d" c.blk_next in
-    c.blk_next <- c.blk_next + 1;
-    let mblk =
-      { mty = blk_ty
-      ; mname = blk_name
-      ; manc = anc; mcheck_anc = check_anc; mout = outcome; mcommuting = !commuting }
-    in
-    let merge_stmt = Stmt (MergeOp (tgt, Some mblk)) in
-    let site =
-      (* eblocks is a capacity bound. eparents gives the actual addressed
-         factors; extraction deduplicates their (family, block) pairs, and the
-         emitted bands have exactly that symbolic distinct-parent width. *)
-      { eblk = { fam = blk_name; blk = Lit 0; log = Lit 0 }; edst = bnd; eblocks = k
-      ; eanc = Some parent_anc; eparents = Some tgt }
-    in
-    let inner =
-      seq_all
-        [ merge_stmt
-        ; Stmt (Extract (r, Some site))
-        ; Stmt (Decode (r, Some (CSyn, bnd)))
-        ; Stmt (Decode (r, Some (CRec, outcome)))
-        ; Stmt (Split (Some { sblk = blk_name; yields = tgt })) ]
-    in
-    (* ⚠⚠ NO `request` / `release` / `free`.  Owner, 2026-09-01: *"`syscall
-       release` and `free` are unnecessary, delete them completely"* — and the
-       corridor `request` goes with them, for three reasons:
-
-         · ALL QUBITS ARE VIRTUAL AND SSA.  Nothing is ever returned to a pool,
-           so there is nothing for a `release` or a `free` to mean at this layer.
-         · THE REGION IT NAMED WAS FABRICATED.  It printed
-           `{row 0, cols 0 +5}` — a placeholder this compiler invented, not a
-           corridor any floorplan granted.  A syscall carrying made-up data is
-           worse than no syscall.
-         · IT WAS NOT EXPLICIT.  "request" does not say WHAT is requested.
-           `alloc anc[lo,hi)` does, and it is the instruction that was already
-           carrying the real demand. *)
-    ( seq_all [ Stmt (Alloc (APhys, anc)); Stmt (PrepPlus anc)
-              ; Stmt (Alloc (APhys, check_anc)); inner ]
-    , dr )
+  let protocol = match c.layout with
+    | None -> Local_plan.measurement_protocol ~code:c.code ~commuting tgt
+    | Some fs -> Local_plan.measurement_protocol_for_families
+        ~code_of:(Code_layout.code_for fs ~ancilla:c.code) ~commuting tgt in
+  let plan = Local_plan.place_measurement ~start:(resource_cursors c)
+    ~block_name:(Printf.sprintf "LogicDataMerged%d" c.blk_next) ~destination:dst protocol in
+  set_resource_cursors c (Local_plan.measurement_finish plan);
+  let destination,selector = Local_plan.measurement_binding ~depth:c.depth plan in
+  bind_slot c destination selector;
+  c.blk_next <- c.blk_next + 1;
+  (Local_plan.measurement_body plan, dr)
 
 (* ── §5.  The lowered gadget table.                                    [A2] ── *)
 
 type lowered =
   { lname : string
-  ; lformals : string list
+  ; lsummary : Call_summary.t
   ; lbody : prog
   ; ldrops : drops
-  (* ★ THE CALLEE'S OWN BAND WIDTHS — what a call site must advance by.  Without
-     these the caller cannot know how many bits the callee consumed, and two call
-     sites of one gadget silently share a band. *)
-  ; lsyn : idx
-  ; lanc : idx
-  ; llanc : idx
-  ; lrec : idx
   (** ★ THE OUTCOMES THIS GADGET PRODUCES, IN ITS OWN NAMES.  A caller
       instantiates them with the call's arguments and its own record base, so a
       later read in the CALLER resolves to the band the CALLEE actually wrote.
       ⚠ INVISIBLE TO THE ARTIFACT: `lowered` is a private OCaml record; nothing
         in `qec_print` or in either Lean reader sees this field. *)
-  ; lcmap : cexport list }
+  ; lcmap : cexport list
+  ; lamap : aexport list
+  (* Only a self-recursion stub has this caller-scope rank. Its calls are admitted
+     solely in a positive-rank branch; at rank zero they reserve no resources. *)
+  ; lself_rank : string option
+  ; lrecursion : Recursive_contract.report option }
 
 type lenv = lowered list
 
+(* The finite interface used while lowering a recursive body. It contains no
+   recursive body or guessed output bindings. Keep the four widths separate:
+   the probe uses zero widths, and the real pass uses the solved resource frame. *)
+let recursive_stub (contract : Recursive_contract.t) ~data_family ~ancilla_family
+    (effects : Qppm_effects.flags) (widths : Recursive_contract.resources) : lowered =
+  { lname = Recursive_contract.name contract
+  ; lsummary = Call_summary.create
+      (Call_summary.signature ~parameters:(Recursive_contract.formals contract)
+        ~data_family ~logical_family:ancilla_family) widths
+  ; lbody = Skip
+  ; ldrops = drops_zero
+  ; lself_rank = Some (Recursive_contract.rank contract)
+  ; lrecursion = None
+
+  ; lcmap = List.filter_map (fun (reg, written) -> if not written then None else Some
+      { esrc = Lit 0; esrc_reg = reg; emaybe_written = true; eopaque = true; ezero_guard=None; eproducer=None; eparameter_guard=Lit 1
+      ; eunsupported_escape = Some
+          "recursive call source record writes require a fixed-point record-binding analysis"
+      ; ebnd = None; eouter_binders=[]; eband = { lo = Lit 0; hi = Lit 0 }; edepth = 0 })
+      [C, effects.c; M, effects.m]
+  ; lamap = if effects.ports then [UncertainPort (None,
+      "recursive call source ancilla writes require a fixed-point port-binding analysis")]
+      else [] }
+
 let lenv_find (e : lenv) (nm : string) : lowered option =
   List.find_opt (fun l -> String.equal l.lname nm) e
+
+(* Immutable evidence from the actual lowering walk. These are inputs for an
+   independent checker, not proof certificates. Keep source-visible bindings
+   distinct from reservation counters, particularly at guarded exits. *)
+type plan_state =
+  { resources : Recursive_contract.resources
+  ; record_slots : (string * Qec_ast.csel) list
+  ; record_exports : cexport list
+  ; ports : aexport list
+  ; binders : (string * idx * idx) list
+  ; wire_offset : idx
+  ; depth : int
+  ; block_next : int }
+
+type lowering_plan =
+  { source_node : Qppm_ast.ast
+  ; target_node : Qec_ast.prog
+  ; before : plan_state
+  ; after : plan_state
+  ; serial_before : int
+  ; serial_after : int
+  ; losses : drops
+  ; children : lowering_plan list
+  ; loop_pitch : Recursive_contract.resources option
+  ; callee : lowered option }
+
+let plan_state (c : ctx) : plan_state =
+  { resources = resource_cursors c; record_slots = c.c_slots
+  ; record_exports = c.c_exports; ports = c.anc_env; binders = c.c_binders
+  ; wire_offset = c.wire_off; depth = c.depth; block_next = c.blk_next }
 
 (** ★ WHY A GADGET DID NOT LOWER — its OWN reason, kept by name.
 
@@ -765,6 +929,13 @@ let failure_of (nm : string) : string option = Hashtbl.find_opt failed nm
    compile like `failed`. *)
 let pitched : (string, unit) Hashtbl.t = Hashtbl.create 8
 
+type bound_obligation =
+  { binder : string; lower : idx; upper : idx; demand : idx; ceiling : idx; register : string }
+
+(* Preserve the actual successful bound queries for independent parametric checking. *)
+let bound_obligations : bound_obligation list ref = ref []
+
+
 let clip (n : int) (s : string) : string =
   if String.length s <= n then s else String.sub s 0 n ^ " ..."
 
@@ -780,6 +951,8 @@ let note_pitch ~(v : string) ~(hi : idx) (what : string) (w : idx) (b : idx) : u
 let slot_width ~(v : string) ~(lo : idx) ~(hi : idx) (what : string) (w : idx) : idx =
   match Gexpr.bound_over ~v ~lo ~hi w with
   | Some b ->
+      bound_obligations := {binder=v;lower=lo;upper=hi;demand=w;ceiling=b;register=what}
+        :: !bound_obligations;
       if Gexpr.mentions v w then note_pitch ~v ~hi what w b;
       b
   | None ->
@@ -787,15 +960,54 @@ let slot_width ~(v : string) ~(lo : idx) ~(hi : idx) (what : string) (w : idx) :
         "loop `for %s < %s`: per-trip %s width `%s` varies with the binder and no          endpoint of the range is known to bound the others; the loop rule lays          trips at `base + (%s - lo)*W` and will not guess a pitch"
         v (Gexpr.pp hi) what (Gexpr.pp w) v
 
-let rec lower_in (c : ctx) (declared : string list) (lg : lenv) (n : int) (p : ast) :
+(* An imported binding may have been replaced by the previous iteration. Until
+   this iteration establishes a new binding, resolving that import needs a phi
+   value. Keep barriers at loop entry instead of reusing the pre-loop writer. *)
+let loop_entry (c : ctx) (_lg : lenv) lo hi body : ctx =
+  match fold (Sub (hi, lo)) with
+  | Lit n when n <= 1 -> c
+  | _ ->
+      (* A recursive lowering stub has no record exports yet. An empty lcmap is
+         therefore not evidence that the source call cannot write a register. *)
+      let writes = Qppm_effects.body (Qppm_effects.lookup c.effects) body in
+      let anc, creg, mreg = writes.ports, writes.c, writes.m in
+      let why = "loop-carried overwrite requires previous-iteration state selection" in
+      { c with
+        anc_env = if not anc then c.anc_env else List.map (function
+          | PreparedPort (source,_,_) -> UncertainPort (Some source,why)
+          | UncertainPort _ as e -> e) c.anc_env;
+        c_exports = List.map (fun e ->
+          if (e.esrc_reg = C && creg) || (e.esrc_reg = M && mreg)
+          then { e with eunsupported_escape = Some why } else e) c.c_exports }
+
+let rec lower_in ?capture (c : ctx) (declared : string list) (lg : lenv) (n : int) (p : ast) :
+    prog * drops * int =
+  match capture with
+  | None -> lower_step c declared lg n p
+  | Some emit ->
+      let before = plan_state c in
+      let children = ref [] and pitch = ref None in
+      let target, losses, next = lower_step
+        ~capture:(fun child -> children := child :: !children)
+        ~frame:(fun widths -> pitch := Some widths) c declared lg n p in
+      (* Publish only a complete successful subtree. A failed probe/branch cannot
+         leave a partial plan in the caller's collection. Calls are never opened. *)
+      emit { source_node = p; target_node = target; before; after = plan_state c
+        ; serial_before = n; serial_after = next; losses
+        ; children = List.rev !children; loop_pitch = !pitch
+        ; callee = (match p with Qppm_ast.Call (name,_,_) -> lenv_find lg name | _ -> None) };
+      target, losses, next
+
+and lower_step ?capture ?frame (c : ctx) (declared : string list) (lg : lenv)
+    (n : int) (p : ast) :
     prog * drops * int =
   match p with
   (* R1.1 *)
   | Nop -> (Skip, drops_zero, n)
   (* R1.2.  ⚠ mk_seq ABSORBS Skip, and that is not cosmetic — see qec_ast. *)
   | App (a, b) ->
-      let pa, da, n1 = lower_in c declared lg n a in
-      let pb, db, n2 = lower_in c declared lg n1 b in
+      let pa, da, n1 = lower_in ?capture c declared lg n a in
+      let pb, db, n2 = lower_in ?capture c declared lg n1 b in
       (mk_seq pa pb, drops_add da db, n2)
   (* ★★ THE SLOT WIDTH IS THE WIDEST TRIP'S, NOT THIS TRIP'S.
      `Gexpr.bound_over` (§8b there) turns a per-trip width that mentions the
@@ -818,76 +1030,38 @@ let rec lower_in (c : ctx) (declared : string list) (lg : lenv) (n : int) (p : a
 
      ⚠ WITHOUT THIS EVERY TRIP WROTE THE SAME BITS.  Measured: 30_MeasAdder's
        `gidneyInterior(i)` decoded `c[9912,9936)` on every trip of its loop. *)
-  | ForRange (v, lo, hi, b) ->
+  (* R1.4 has the same iteration order, so both ascending forms share one allocator. *)
+  | ForRange (v, lo, hi, b) | ForRangeH (v, lo, hi, b) ->
       let lo' = of_gexpr lo and hi' = of_gexpr hi in
+      let entry = loop_entry c lg lo' hi' b in
       let sub =
-        { c with syn_next = Lit 0; anc_next = Lit 0; lanc_next = Lit 0; c_next = Lit 0
+        { entry with syn_next = Lit 0; anc_next = Lit 0; lanc_next = Lit 0; c_next = Lit 0
         ; depth = c.depth + 1
         (* the binder is in scope for the body, and `idx_in_range` needs its range
            to discharge "the solved trip is inside the producer's loop" *)
         ; c_binders = (v, lo', hi') :: c.c_binders }
       in
-      let pb, db, n1 = lower_in sub declared lg n b in
+      let pb, db, n1 = lower_in ?capture sub declared lg n b in
       let bound = slot_width ~v ~lo:lo' ~hi:hi' in
       let sw = bound "syndrome" sub.syn_next
       and aw = bound "physical-ancilla" sub.anc_next
       and lw = bound "logical-ancilla" sub.lanc_next in
       let off = Sub (Var v, lo') in
       let rw = bound "classical-bit" sub.c_next in
-      let pb = shift_syn (fold (Add (c.syn_next, Mul (off, sw)))) c.depth pb in
-      let pb = shift_anc (fold (Add (c.anc_next, Mul (off, aw)))) pb in
-      let pb = shift_lanc (fold (Add (c.lanc_next, Mul (off, lw)))) c.depth pb in
-      let pb = shift_rec (fold (Add (c.c_next, Mul (off, rw)))) c.depth pb in
+      let pitch = {Recursive_contract.syndrome=sw;physical=aw;logical=lw;records=rw} in
+      Option.iter (fun emit -> emit pitch) frame;
+      let layout = Resource_frame.loop ~start:(resource_cursors c)
+        ~pitch
+        ~trip:off ~trips:(Sub(hi',lo')) ~depth:c.depth pb in
       (* ★★ AND THE EXPORTS MOVE WITH THE BANDS THEY NAME.  `shift_rec` rebases
          every band INSIDE the program; an export is held beside it, in `ctx`, and
          would otherwise still point at the body's 0-based band.  The binder and
          its range come with it, so a later reader can solve for the trip. *)
-      lift_exports c sub v lo' hi' (fold (Add (c.c_next, Mul (off, rw))));
+      lift_exports c sub v lo' hi' layout.at.records;
       lift_loop_anc c sub lo' hi';
-      let trips = Sub (hi', lo') in
-      c.syn_next <- fold (Add (c.syn_next, Mul (trips, sw)));
-      c.anc_next <- fold (Add (c.anc_next, Mul (trips, aw)));
-      c.lanc_next <- fold (Add (c.lanc_next, Mul (trips, lw)));
-      c.c_next <- fold (Add (c.c_next, Mul (trips, rw)));
+      set_resource_cursors c layout.finish;
       c.blk_next <- sub.blk_next;
-      (ForRange (v, lo', hi', pb), db, n1)
-  (* R1.4 — headfirst differs from forRange only in how the trips are
-     ASSOCIATED, not in which trips run or in what order: eventsIn builds it
-     with foldr (f k ++ acc) against forRange's foldl (acc ++ f k), and those
-     produce the same list.  So it lowers to the same ForRange, exactly. [A3d] *)
-  | ForRangeH (v, lo, hi, b) ->
-      let lo' = of_gexpr lo and hi' = of_gexpr hi in
-      let sub =
-        { c with syn_next = Lit 0; anc_next = Lit 0; lanc_next = Lit 0; c_next = Lit 0
-        ; depth = c.depth + 1
-        (* the binder is in scope for the body, and `idx_in_range` needs its range
-           to discharge "the solved trip is inside the producer's loop" *)
-        ; c_binders = (v, lo', hi') :: c.c_binders }
-      in
-      let pb, db, n1 = lower_in sub declared lg n b in
-      let bound = slot_width ~v ~lo:lo' ~hi:hi' in
-      let sw = bound "syndrome" sub.syn_next
-      and aw = bound "physical-ancilla" sub.anc_next
-      and lw = bound "logical-ancilla" sub.lanc_next in
-      let off = Sub (Var v, lo') in
-      let rw = bound "classical-bit" sub.c_next in
-      let pb = shift_syn (fold (Add (c.syn_next, Mul (off, sw)))) c.depth pb in
-      let pb = shift_anc (fold (Add (c.anc_next, Mul (off, aw)))) pb in
-      let pb = shift_lanc (fold (Add (c.lanc_next, Mul (off, lw)))) c.depth pb in
-      let pb = shift_rec (fold (Add (c.c_next, Mul (off, rw)))) c.depth pb in
-      (* ★★ AND THE EXPORTS MOVE WITH THE BANDS THEY NAME.  `shift_rec` rebases
-         every band INSIDE the program; an export is held beside it, in `ctx`, and
-         would otherwise still point at the body's 0-based band.  The binder and
-         its range come with it, so a later reader can solve for the trip. *)
-      lift_exports c sub v lo' hi' (fold (Add (c.c_next, Mul (off, rw))));
-      lift_loop_anc c sub lo' hi';
-      let trips = Sub (hi', lo') in
-      c.syn_next <- fold (Add (c.syn_next, Mul (trips, sw)));
-      c.anc_next <- fold (Add (c.anc_next, Mul (trips, aw)));
-      c.lanc_next <- fold (Add (c.lanc_next, Mul (trips, lw)));
-      c.c_next <- fold (Add (c.c_next, Mul (trips, rw)));
-      c.blk_next <- sub.blk_next;
-      (ForRange (v, lo', hi', pb), db, n1)
+      (ForRange (v, lo', hi', layout.body), db, n1)
   (* R1.5 — DESCENDING, re-encoded ORDER-FAITHFULLY.                     [A3c]
 
      QECProg binds ASCENDING only, so `for hi > v >= 0` becomes
@@ -902,11 +1076,13 @@ let rec lower_in (c : ctx) (declared : string list) (lg : lenv) (n : int) (p : a
        nested descending loops multiply.  The corpus has 9 sites, none nested. *)
   | ForRangeDown (v, hi, b) ->
       let hi' = of_gexpr hi in
+      let entry = loop_entry c lg (Lit 0) hi' b in
       let sub =
-        { c with syn_next = Lit 0; anc_next = Lit 0; lanc_next = Lit 0; c_next = Lit 0
-        ; depth = c.depth + 1 }
+        { entry with syn_next = Lit 0; anc_next = Lit 0; lanc_next = Lit 0; c_next = Lit 0
+        ; depth = c.depth + 1
+        ; c_binders = (v, Lit 0, hi') :: c.c_binders }
       in
-      let pb, db, n1 = lower_in sub declared lg (n + 1) b in
+      let pb, db, n1 = lower_in ?capture sub declared lg (n + 1) b in
       let k = Printf.sprintf "rv_d%d" n in
       (* `v` descends over [0, hi): the bound is taken over that range. *)
       let bound = slot_width ~v ~lo:(Lit 0) ~hi:hi' in
@@ -918,30 +1094,22 @@ let rec lower_in (c : ctx) (declared : string list) (lg : lenv) (n : int) (p : a
          runs forwards.  `#d` is the trip counter and it is what SSA needs. *)
       let off = Var k in
       let rw = bound "classical-bit" sub.c_next in
-      let pb = shift_syn (fold (Add (c.syn_next, Mul (off, sw)))) c.depth pb in
-      let pb = shift_anc (fold (Add (c.anc_next, Mul (off, aw)))) pb in
-      let pb = shift_lanc (fold (Add (c.lanc_next, Mul (off, lw)))) c.depth pb in
-      let pb = shift_rec (fold (Add (c.c_next, Mul (off, rw)))) c.depth pb in
-      (* Preserve barriers for descending-loop writers. Their physical bands
-         use a different trip counter, so this export cannot resolve a later
-         read; dropping it could silently expose an older source value. *)
-      lift_exports ~unsupported:"descending-loop last-writer mapping" c sub v (Lit 0) hi'
-        (fold (Add (c.c_next, Mul (off, rw))));
+      let pitch = {Recursive_contract.syndrome=sw;physical=aw;logical=lw;records=rw} in
+      Option.iter (fun emit -> emit pitch) frame;
+      let layout = Resource_frame.loop ~start:(resource_cursors c)
+        ~pitch
+        ~trip:off ~trips:hi' ~depth:c.depth pb in
+      (* A fixed unconditional footprint may use the final source index zero.
+         Express its record offset in the source binder: hi-1-v is the ascending
+         execution counter. Other descending writers retain an escape barrier. *)
+      let reverse_slot = fold (Sub (Sub (hi', Lit 1), Var v)) in
+      lift_exports ~unsupported:"descending-loop last-writer mapping" ~last_value:(Lit 0)
+        c sub v (Lit 0) hi' (fold (Add (c.c_next, Mul (reverse_slot, rw))));
       lift_loop_anc c sub (Lit 0) hi';
-      c.syn_next <- fold (Add (c.syn_next, Mul (hi', sw)));
-      c.anc_next <- fold (Add (c.anc_next, Mul (hi', aw)));
-      (* ⚠⚠ THE LOGICAL-ANCILLA CURSOR DID NOT ADVANCE HERE.  The body was
-         SHIFTED by `lanc_next + rv_d*lw` (above) but the cursor stayed where it
-         was, so everything after a descending loop re-used the loop's encoded
-         ancillas: the adder's `majChain` loop (descending) allocates
-         `LogicalAncilla` per trip, and the `umaChainRev(…)` that follows it was
-         handed `rv_logicalancillabase = 0` — its own blocks on top of the
-         loop's.  R1.3/R1.4 advance all four cursors; this arm advanced three. *)
-      c.lanc_next <- fold (Add (c.lanc_next, Mul (hi', lw)));
-      c.c_next <- fold (Add (c.c_next, Mul (hi', rw)));
+      set_resource_cursors c layout.finish;
       c.blk_next <- sub.blk_next;
       let sx = Sub (Sub (hi', Lit 1), Var k) in
-      (ForRange (k, Lit 0, hi', ForRange (v, sx, Add (sx, Lit 1), pb)), db, n1)
+      (ForRange (k, Lit 0, hi', ForRange (v, sx, Add (sx, Lit 1), layout.body)), db, n1)
   (* R1.6 — `if p then x else y`, as two one-trip loops guarded by the Iverson
      bracket of `p`.  ★ ofGPred lands in {0,1}, which is what this REQUIRES: the
      guard is used as a LOOP BOUND, so a guard that ever evaluated to 2 would
@@ -949,27 +1117,32 @@ let rec lower_in (c : ctx) (declared : string list) (lg : lenv) (n : int) (p : a
   | Ite (pred, x, y) ->
       let g = fold (of_gpred pred) in
       (match g with
-       | Lit 0 -> lower_in c declared lg n y
-       | Lit 1 -> lower_in c declared lg n x
+       | Lit 0 -> lower_in ?capture c declared lg n y
+       | Lit 1 -> lower_in ?capture c declared lg n x
        | _ ->
            (* Both arms read the entry bindings. Resource cursors advance
               between arms so their reserved physical bands remain distinct. *)
            let entry = { c with c_exports = c.c_exports } in
            let cx = { entry with c_exports = entry.c_exports } in
-           let px, dx, n1 = lower_in cx declared lg (n + 1) x in
+           let px, dx, n1 = lower_in ?capture cx declared lg (n + 1) x in
            let cy = { entry with syn_next = cx.syn_next; anc_next = cx.anc_next
              ; lanc_next = cx.lanc_next; c_next = cx.c_next; blk_next = cx.blk_next } in
-           let py, dy, n2 = lower_in cy declared lg n1 y in
+           let py, dy, n2 = lower_in ?capture cy declared lg n1 y in
            if dx.outcome_slot > 0 || dy.outcome_slot > 0 ||
               cx.anc_unprepared > entry.anc_unprepared ||
               cy.anc_unprepared > entry.anc_unprepared then
              refuse "parameter conditional branch reads an outcome or ancilla without an entry/body producer; bindings from the other branch are unavailable";
-           let exports sub =
+           let exports condition sub =
              let count = List.length sub.c_exports - List.length entry.c_exports in
              List.filteri (fun i _ -> i < count) sub.c_exports
              |> List.map (fun e -> { e with
-               eunsupported_escape = Some "parameter conditional output requires a phi" }) in
-           c.c_exports <- exports cx @ exports cy @ entry.c_exports;
+               eparameter_guard = (if c.select_record_writers then
+                 fold (Mul(condition,e.eparameter_guard)) else e.eparameter_guard);
+               eunsupported_escape = (match e.eunsupported_escape with
+                 | Some _ as reason -> reason
+                 | None when c.select_record_writers -> None
+                 | None -> Some "parameter conditional output requires a phi") }) in
+           c.c_exports <- exports g cx @ exports (not_i g) cy @ entry.c_exports;
            lift_loop_anc ~entry c cx (Lit 0) (Lit 1);
            lift_loop_anc ~entry c cy (Lit 0) (Lit 1);
            c.syn_next <- cy.syn_next; c.anc_next <- cy.anc_next;
@@ -989,6 +1162,8 @@ let rec lower_in (c : ctx) (declared : string list) (lg : lenv) (n : int) (p : a
      expand to a megabyte at ONE parameter point, and at a symbolic point they
      do not expand at all.  With a call node, `nodes (Call ...) = 1`. *)
   | Call (nm, args, mp) ->
+      if c.layout<>None && fold c.wire_off<>Lit 0 then
+        refuse "mapped gadget calls require the fixed global wire layout; shifted calls need specialization";
       if not (map_is_id mp) then
         refuse
           "call `%s` carries a NON-IDENTITY placement map `%s`.  A .qec address is \
@@ -997,136 +1172,77 @@ let rec lower_in (c : ctx) (declared : string list) (lg : lenv) (n : int) (p : a
            map.  Rewrite the placement as an extra formal at the .qppm layer."
           nm (map_pretty mp);
       let as_ = List.map of_gexpr args in
-      (* [!!!] `uncompute` IS A LANGUAGE PRIMITIVE AND EVERY LAYER CARRIES IT.
-         This lookup used to use the RAW name, so a reversed call `!rev!g` found
-         nothing and fell into the refusal arm below - which then argued that a
-         measurement-based program has no statement-reversal.  True, and beside the
-         point: NOTHING HERE INVERTS A BODY.  A `.qec` call CITES its callee (`Call`
-         is ONE node whatever the callee holds), so the direction is a property of
-         the CITATION - resolved through `Qec_ast.callee_of`, emitted with the
-         marker intact, and printed `uncompute g(...)`.  What the artifact then
-         claims is exactly what the source said, which is the most a compiler that
-         does not inline can claim. *)
-      (match lenv_find lg (Qec_ast.callee_of nm) with
+      (* The upstream circuit pass materializes an inverse as its own PPM gadget.
+         Resolve the exact name, including !rev!, so its actual widths and output
+         records are used. An absent inverse definition is an undeclared call. *)
+      (match lenv_find lg nm with
       | Some l ->
-          (* A2e — the arity is checked HERE, before the call is built: the
-             inlining encoding read arguments with `getD k (Lit 0)`, so an
-             unchecked mismatch bound a missing argument to ZERO. *)
-          (* ⚠ THE TWO SYNTHETIC FORMALS ARE NOT THE CALLER'S TO SUPPLY, so the
-             arity check is against the DECLARED count, not the stored one.  THREE now:
-     `#ab`, `#cb`, `#cr`. *)
-          (* FOUR SYNTHETIC FORMALS NOW: the three bases and the REGISTER.  A gadget
-             addresses only the registers its own signature declares, so the register is a
-             formal like any other and the caller supplies it - `seam(i, n+i, 5*i, 48*i, P)`
-             in the shipped corpus.  Without it the body's `Z[Q[a][0]]` names a register the
-             unit does not declare, which is where the emitted file was refused. *)
-          (* SIX SYNTHETIC FORMALS NOW: four bases and TWO registers.  The encoded
-             ancilla is a register like the data one - it has a code type and it is
-             declared - so a gadget that addresses `LogicalAncilla[…]` must say so in
-             its own signature, and the caller passes it. *)
-          (* SEVEN SYNTHETIC FORMALS NOW: the DATA base joins the three other bases
-             and the two registers.  `@ shift(e)` around a call is a view on the
-             data register, and dropping it compiled the callee at the wrong
-             block. *)
-          if List.length l.lformals - 7 <> List.length as_ then
-            refuse
-              "call `%s` passes %d argument(s) to a gadget declaring %d formal(s).  \
-               ⚠ An unchecked arity mismatch binds a missing argument to ZERO — a \
-               wire index of 0 with no error anywhere."
-              nm (List.length as_) (List.length l.lformals - 7);
-            (* ★★ SSA AT THE CALL SITE.  The callee's body was lowered at cursor
-               ZERO and shifted by its `#ab`/`#cb` FORMALS; here the caller
-               supplies its own live cursors as those arguments and then advances
-               them by the callee's widths.  Two call sites therefore get
-               disjoint bands, and a call inside a loop gets `base + v*W` because
-               the loop rule has already made the cursors symbolic. *)
-            let ab = c.anc_next and lab = c.lanc_next
-            and cb = c.syn_next and cr = c.c_next in
-            (* ⚠⚠ THE CALLEE'S WIDTHS ARE IN THE CALLEE'S NAMES.  `l.lsyn` is
-               `n*144` for `nparH(n, …)`, and adding it to the caller's cursor
-               VERBATIM left the program at `syndrome[n*144 + …]` after
-               `nparH(m, …)` — `n` is nobody's parameter at the program layer.
-               50_Shor declares `witness m=4, …` and no `n`; the grounded walk
-               read the default `n=3` and reported `/j=0 [432,504)` overlapping
-               `/nparH/i=3` — an overlap between a band that does not exist and
-               one that does.  25 of 36 artifacts printed "parameter `X` has no
-               witness value" for this reason and for its twin in
-               `Qec_ast.totals_env`.
-               ★ The callee's INDEX formals are the first `|as_|` of
-               `l.lformals` (the six synthetic ones follow), bound positionally
-               to this call's arguments — the same env R2's `call_env` builds for
-               `pa_width`/`syn_width`.  The callee's own base formals do not
-               occur in its widths (the body is lowered at cursor zero), so the
-               index formals are the whole story.  `Gexpr.subst_idx` is
-               simultaneous: a caller whose own formal is also `n` gets `n ↦ n`
-               and stops. *)
-            let cenv =
-              List.mapi (fun i a -> (List.nth l.lformals i, a)) as_
-            in
-            let inst (w : idx) : idx = fold (subst_idx cenv w) in
-            (* ★★★ **THE CALLEE'S OUTCOMES BECOME THE CALLER'S, IN THE CALLER'S
-               NAMES.**                                          [2026-09-04]
+          let invocation = try Call_summary.instantiate ~actuals:as_ ~data_base:c.wire_off
+              ~start:(resource_cursors c) ~data_family:c.q_band.fam
+              ~logical_family:c.lanc_band.fam ~self_rank:l.lself_rank l.lsummary with
+            | Call_summary.Refused why -> refuse "call `%s`: %s" nm why in
+          let lab = c.lanc_next and cr = c.c_next in
+          let cenv = Call_summary.bindings invocation in
+          let inst (w : idx) : idx = fold (subst_idx cenv w) in
+          (* ★★★ **THE CALLEE'S OUTCOMES BECOME THE CALLER'S, IN THE CALLER'S
+             NAMES.**                                          [2026-09-04]
 
-               ⚠⚠⚠ NOTHING CROSSED THIS BOUNDARY BEFORE, and that is finding 2:
-                 `mxDescending` writes source `c[cb+k]` and lands it in a fresh
-                 three-bit transversal parity band, then `ventCorrectAt` reads the
-                 same source slot in the CALLER and found nothing — because
-                 `c_slots` is per-gadget and the call passed no result map.  The
-                 fabricated one-bit selector that resulted was then rebased by the
-                 CONSUMER's own output cursor, so the guard read a bit no
-                 measurement wrote.
+             ⚠⚠⚠ NOTHING CROSSED THIS BOUNDARY BEFORE, and that is finding 2:
+               `mxDescending` writes source `c[cb+k]` and lands it in a fresh
+               three-bit transversal parity band, then `ventCorrectAt` reads the
+               same source slot in the CALLER and found nothing — because
+               `c_slots` is per-gadget and the call passed no result map.  The
+               fabricated one-bit selector that resulted was then rebased by the
+               CONSUMER's own output cursor, so the guard read a bit no
+               measurement wrote.
 
-               ★ INSTANTIATION IS EXACTLY THE TWO SUBSTITUTIONS ALREADY IN HAND:
-                 the SOURCE index takes `cenv` (the call's arguments for the
-                 callee's formals) and nothing else — it is already an expression
-                 in the caller's namespace once the formals are gone — while the
-                 BAND takes `cenv` and then the caller's own record base `cr`,
-                 because the callee's bands are lowered 0-based and `cr` is what
-                 the call passes as `rv_recbase`.
-               ⚠ THE DEPTH BECOMES THIS CALL'S, not the callee's: the band is now
-                 absolute in the caller, so a loop enclosing THIS call must move
-                 it, and a loop inside the callee already did its own shifting. *)
-            let inst_band (b : band) : band =
-              { lo = fold (Add (cr, inst b.lo)); hi = fold (Add (cr, inst b.hi)) }
-            in
-            c.c_exports <-
-              List.map
-                (fun (e : cexport) ->
-                  { esrc = inst e.esrc
-                  ; esrc_reg = e.esrc_reg
-                  ; emaybe_written = e.emaybe_written
-                  ; eunsupported_escape = e.eunsupported_escape
-                  ; ebnd =
-                      (match e.ebnd with
-                       | Some (v, blo, bhi) -> Some (v, inst blo, inst bhi)
-                       | None -> None)
+             ★ INSTANTIATION IS EXACTLY THE TWO SUBSTITUTIONS ALREADY IN HAND:
+               the SOURCE index takes `cenv` (the call's arguments for the
+               callee's formals) and nothing else — it is already an expression
+               in the caller's namespace once the formals are gone — while the
+               BAND takes `cenv` and then the caller's own record base `cr`,
+               because the callee's bands are lowered 0-based and `cr` is what
+               the call passes as `rv_recbase`.
+             ⚠ THE DEPTH BECOMES THIS CALL'S, not the callee's: the band is now
+               absolute in the caller, so a loop enclosing THIS call must move
+               it, and a loop inside the callee already did its own shifting. *)
+          let inst_band (b : band) : band =
+            { lo = fold (Add (cr, inst b.lo)); hi = fold (Add (cr, inst b.hi)) }
+          in
+          c.c_exports <-
+            List.map
+              (fun (e : cexport) ->
+                let e = protect_export_binder cenv cr e in
+                { esrc = inst e.esrc
+                ; esrc_reg = e.esrc_reg
+                ; emaybe_written = e.emaybe_written
+                ; ezero_guard = None
+                ; eproducer = Some nm
+                ; eparameter_guard = inst e.eparameter_guard
+                ; eopaque = e.eopaque
+                ; eunsupported_escape = e.eunsupported_escape
+                ; ebnd =
+                    (match e.ebnd with
+                     | Some (v, blo, bhi) -> Some (v, inst blo, inst bhi)
+                     | None -> None)
+                ; eouter_binders=List.map(fun(v,lo,hi)->v,inst lo,inst hi) e.eouter_binders
                   ; eband = inst_band e.eband
                   ; edepth = c.depth })
                 l.lcmap
               @ c.c_exports;
-            c.syn_next <- fold (Add (cb, inst l.lsyn));
-            c.anc_next <- fold (Add (ab, inst l.lanc));
-            c.lanc_next <- fold (Add (lab, inst l.llanc));
-            c.c_next <- fold (Add (cr, inst l.lrec));
-            (* THE REGISTER GOES LAST.  The reader rebuilds a gadget's binding order as
-               `indexFormals ++ registerBases` regardless of where the declaration sits, so
-               the register argument must be the last one.  `shift_syn`/`shift_anc`/`shift_rec`
-               count from the end and were moved by one to match. *)
-            (* ★★ THE ENCLOSING PLACEMENT TRAVELS WITH THE CALL.       [2026-09-04]
-               `c.wire_off` is the accumulated `@ shift(...)` this call site sits
-               under (R1.17 composes nested ones by addition).  It was READ by
-               `of_factor` for the caller's own leaves and DROPPED here, so a
-               gadget invoked under a shift was compiled as though there were
-               none.  The callee's body names `LogicData[rv_database + k]`, so
-               supplying the offset here is all the composition needs. *)
-            (Call
-               ( nm
-               , as_
-                 @ [ c.wire_off; ab; lab; cb; cr; Var c.q_band.fam; Var c.lanc_band.fam ] )
+            (* Callee preparations update the same source ancilla register as
+               caller preparations. Rebase only the allocated logical port;
+               source slot expressions receive ordinary actual substitution. *)
+            c.anc_env <- List.map (function
+              | PreparedPort (source, patch, _) ->
+                  PreparedPort (inst source, fold (Add (lab, inst patch)), c.depth)
+              | UncertainPort (source, why) ->
+                  UncertainPort (Option.map inst source, why)) l.lamap @ c.anc_env;
+            set_resource_cursors c (Call_summary.finish invocation);
+            (Call (nm, Call_summary.arguments invocation)
             , l.ldrops
             , n + 1)
       | None ->
-          let nm = Qec_ast.callee_of nm in
           if List.mem nm declared then
             (* ★ REPORT THE CALLEE'S OWN REASON, not a guess about the graph. *)
             match failure_of nm with
@@ -1147,10 +1263,23 @@ let rec lower_in (c : ctx) (declared : string list) (lg : lenv) (n : int) (p : a
                know better."
               nm)
   (* R1.8 — the one runtime-adaptive primitive.                          [A9] *)
+  | Cond (cs, FrameP pl) when c.select_record_writers ->
+      let choices, drops = frame_record_choices c cs in
+      let target = List.map (of_factor c) pl in
+      let next = ref n in
+      let arms = List.map (fun (condition, sel, entry_guard) ->
+        let frame = Stmt (CondFrame ([sel], target)) in
+        let frame = match entry_guard with None -> frame | Some guard -> Guard ([guard], frame) in
+        if condition = Lit 1 then frame else begin
+          let binder = Printf.sprintf "rv_record%d" !next in
+          incr next;
+          ForRange (binder, Lit 0, condition, frame)
+        end) choices in
+      (List.fold_left mk_seq Skip arms, drops, !next)
   | Cond (cs, body) ->
       (* ⚠ RESOLVED BEFORE THE BODY IS LOWERED.  A guard names a slot an EARLIER measurement
          wrote; resolving after would let the body's own measurement rebind it. *)
-      let sel, dsel = of_csite c cs in
+      let sel, entry_guard, dsel = of_csite_with_guard c cs in
       let exports_before = List.length c.c_exports in
       let anc_before = List.length c.anc_env in
       let result = (match body with
@@ -1166,45 +1295,36 @@ let rec lower_in (c : ctx) (declared : string list) (lg : lenv) (n : int) (p : a
       | FrameP pl ->
           let tgt = List.map (of_factor c) pl in
           (Stmt (CondFrame ([ sel ], tgt)), dsel, n)
-      | FrameC pl ->
-          let tgt = List.map (of_factor c) pl in
-          (Stmt (CondFrame ([ sel ], tgt)), dsel, n)
+      | FrameC _ ->
+          refuse "FrameC has no signed angle in the OCaml source representation; it cannot be compiled as a Pauli frame"
       | _ ->
-          let pb, db, n1 = lower_in c declared lg n body in
-          (match pb with
-          (* Case 2: the body erased entirely.  A guarded block of zero
-             operations costs nothing whether the guard fires or not — EXACT,
-             and nothing is counted. *)
-          | Skip -> (Skip, drops_add db dsel, n1)
-          (* Case 3: ★★★ THE GUARD SURVIVES, AS A BLOCK.                [2026-09-04]
-
-             ⚠⚠⚠ IT WAS EMITTED UNCONDITIONALLY, counted as `cond_flattened`, and
-               defended as "over-charges, never under-charges".  That defence is
-               about COST and the artifact is read as what the machine RUNS: for
-               one exponent qubit initially zero, `60_GE2021`'s `gExpAllMeasure`
-               skips its correction in the source and applies `X(expWire+g)` in
-               the target, so the promised cleaned exponent comes out as one.
-               111 blocks in `30_MeasAdder` alone.
-
-             ★ `QECProg.guard` now exists, so nothing needs flattening: the body
-               lowers exactly as it would unguarded and the selector wraps it.
-               NESTED GUARDS CONJOIN — a `when` inside a `when` appends its
-               selector rather than opening a second block, which is the same
-               list `CondFrame`/`CondMerge` already carry.
-             ⚠ A GUARDED BLOCK STILL RESERVES ITS RESOURCES UNCONDITIONALLY
-               (`totals`), because a declaration is a ceiling; only the
-               INSTRUCTIONS are conditional. *)
-          | Guard (inner, q) -> (Guard (sel :: inner, q), drops_add db dsel, n1)
-          | q -> (Guard ([ sel ], q), drops_add db dsel, n1))) in
+          let pb, db, n1 = lower_in ?capture c declared lg n body in
+          (* Retain nested and empty guard nodes for source-aligned replay.
+             Declarations reserve body resources on both outcomes; only the
+             instructions and active bindings depend on the selector. *)
+          (Guard ([ sel ], pb), drops_add db dsel, n1)) in
       (* New writes are valid inside the guard. Once it closes, reading such a
          slot would need a phi selecting the old value on the false branch. *)
       let new_exports = List.length c.c_exports - exports_before in
       c.c_exports <- List.mapi (fun i e ->
-        if i < new_exports then { e with emaybe_written = true } else e) c.c_exports;
+        if i >= new_exports then e else
+        (* This is an explicit semantic contract on the selected source call:
+           its C outputs are zero when this guard is skipped. It is not inferred
+           from a witness or from absence of a previous local writer. Preserve
+           default refusals, M temporaries, nested guards and escaping calls. *)
+        let fresh_zero = c.depth=0 && entry_guard=None && e.esrc_reg=C &&
+          not e.emaybe_written && not e.eopaque &&
+          (match e.eproducer with Some name->List.mem name c.zero_record_producers | None->false) in
+        { e with emaybe_written = true; ezero_guard=(if fresh_zero then Some sel else None) }) c.c_exports;
       let new_anc = List.length c.anc_env - anc_before in
-      List.iteri (fun i (key, _) -> if i < new_anc then
-        c.conditional_anc <- key :: c.conditional_anc) c.anc_env;
-      result
+      c.anc_env <- List.mapi (fun i port ->
+        if i >= new_anc then port else match port with
+        | PreparedPort (source, _, _) -> UncertainPort (Some source,
+            "runtime-guarded preparation requires guarded lifetime/state selection")
+        | UncertainPort _ -> port) c.anc_env;
+      (match entry_guard,result with
+       | None,_ -> result
+       | Some guard,(program,drops,next) -> Guard([guard],program),drops,next)
   (* R1.9 *)
   | MeasP (pl, dst) ->
       let prog, dr = lower_measp c pl dst in
@@ -1216,69 +1336,15 @@ let rec lower_in (c : ctx) (declared : string list) (lg : lenv) (n : int) (p : a
       (prog, dr, n)
   (* R1.11 / R1.12 *)
   | PrepMagic (sp, dst) ->
-      (* Translated so a bad index is still an error; then discarded — `Magic`
-         names a band, not a wire.  Counted. *)
-      let e = of_gexpr dst in
-      (match sp with
-      (* THE DESTINATION IS THE POINT, AND IT USED TO BE THROWN AWAY.
-         Owner: *"you need actually inject it on a logical helper qubit, not
-         just a random set of qubits"*.  The source says WHICH helper patch
-         (`prepare |T> -> anc[0+6]`), and R1 dropped it - counting the loss as
-         `magic_site_erased` while R2 then hardcoded `patch[0]` and `patch[1]`
-         at every injection site in every program.
-
-         Now: allocate the helper patch (one tile of the declared code, SSA),
-         bind the source's slot to it, bring it online with `alloc`, and name it
-         as the magic statement's DESTINATION.  `QECStmt.magic` has carried a
-         destination band all along; nothing here needed a new grammar. *)
-      (* [!] NO RELEASE HERE.  `release_ancilla` is a SYSTEM-LAYER instruction only (owner,
-         2026-09-04): the `.qec` says what is allocated and what is done with it, and the VM
-         layer says when the qubits stop being live.  R2 derives the release from the magic
-         injection it is already lowering — it knows the port's base and its width — so
-         nothing at this layer needs to state it, and `LogicalAncilla` keeps its meaning as
-         a purely logical declaration. *)
-      | TState ->
-          let b = anc_bind c e in
-          (seq_all [ Stmt (Alloc (ALogical, b)); Stmt (Magic (MTState, Lit 1, Some b)) ],
-           drops_zero, n)
-      | CczState ->
-          let b0 = anc_bind c e in
-          let _ = anc_bind c (fold (Add (e, Lit 1))) in
-          let b2 = anc_bind c (fold (Add (e, Lit 2))) in
-          let b = { lo = b0.lo; hi = b2.hi } in
-          (seq_all [ Stmt (Alloc (ALogical, b)); Stmt (Magic (MCczState, Lit 1, Some b)) ],
-           drops_zero, n)
-      (* ★ NOT Magic.  |Y+> is a STABILISER state — a Clifford makes one from
-         |0> and no factory is involved.  830 of the corpus's 1012 preparations
-         are |Y+>; routing them to a factory would inflate the T count roughly
-         fivefold.
-         ⚠⚠ ITS `free` IS NOT EMITTED BY DEFAULT, DELIBERATELY.  A |Y+> must
-           stay live until the gadget consuming it measures it, and the artifact
-           does not say when that is.  Freeing immediately would UNDER-state
-           peak tiles, which is the forbidden direction; leaving it allocated
-           over-states liveness, which is the safe one. *)
-      | YPlus ->
-          (* Same defect one arm over: this allocated a patch and bound it to
-             nothing, so `measure Z q[a] Z anc[0+7]` named a DIFFERENT patch
-             than the one `prepare |Y+> -> anc[0+7]` brought online, and the two
-             agreed only by accident of cursor arithmetic. *)
-          let b = anc_bind c e in
-          (* ★★★ AND THE STATE ITSELF SURVIVES NOW.                [2026-09-04]
-             ⚠⚠⚠ THIS ARM WAS THE `alloc` ALONE, and it reported NOTHING dropped.
-               An allocation says a block exists; the quarter-rotation gadget
-               needs the Y EIGENSTATE, and `alloc LogicalAncilla[k,k+1)` cannot
-               establish it — nor state what preparing it costs.  830 of the
-               corpus's 1012 preparations take this arm.
-             ★ `PrepState` is NOT `Magic`: no factory is involved, so no resource
-               column charges a distilled state.  Its physical realisation is one
-               seeded qubit plus `d` rounds of the DECLARED code's own checks,
-               which R2 emits — a contract that is a function of the code, as it
-               has to be.
-             ⚠ Still no `free`: a |Y+> must stay live until the gadget consuming
-               it measures it, and the artifact does not say when that is. *)
-          ( seq_all [ Stmt (Alloc (ALogical, b)); Stmt (PrepState (PSYPlus, b)) ]
-          , drops_zero
-          , n ))
+      let plan = Local_plan.preparation ~start:(resource_cursors c)
+        ~source:(of_gexpr dst) sp in
+      (* Prepend in preparation order: the last CCZ port is the newest binding,
+         matching ordinary sequential preparations and last-writer lookup. *)
+      List.iter (fun (source,patch) ->
+        c.anc_env <- PreparedPort(source,patch,c.depth) :: c.anc_env)
+        (Local_plan.preparation_bindings plan);
+      set_resource_cursors c (Local_plan.preparation_finish plan);
+      (Local_plan.preparation_body plan, drops_zero, n)
   (* R1.13 — the one node that already names RANGES.  `ppmRot` declares its
      resource as `with <magic> magic states anc[lo,hi) c[lo,hi)`, so it lowers
      to a scoped alloc + magic + free with zero new constructors.
@@ -1296,13 +1362,23 @@ let rec lower_in (c : ctx) (declared : string list) (lg : lenv) (n : int) (p : a
        source names its magic count and its two bands; it cannot name the round
        count, because that is a property of the code the program will run on. *)
   | PpmRot r ->
+      let commuting = check_pauli_factors "rotation" r.paxis in
       let axis = List.map (of_factor c) r.paxis in
       let mg = of_gexpr r.pmagic in
       let lo = of_gexpr r.anc_lo and hi = of_gexpr r.anc_hi in
       let cl = of_gexpr r.c_lo and ch = of_gexpr r.c_hi in
+      (match Qec_rotation_resources.bands {lo;hi} {lo=cl;hi=ch} with
+       | Ok () -> () | Error message -> refuse "%s" message);
+      (* Source bands are local to each service invocation. Translate both endpoints
+         together, and reserve the whole interval before subsequent operations. *)
+      let lo = fold (Add (c.anc_next, lo)) and hi = fold (Add (c.anc_next, hi)) in
+      let cl = fold (Add (c.c_next, cl)) and ch = fold (Add (c.c_next, ch)) in
+      c.anc_next <- hi;
+      c.c_next <- ch;
       ( Stmt
           (PpmRot
              { rneg = r.pneg
+             ; rcommuting = commuting
              ; raxis = axis
              ; rexp = of_gexpr r.pexp
              ; rmagic = mg
@@ -1323,7 +1399,8 @@ let rec lower_in (c : ctx) (declared : string list) (lg : lenv) (n : int) (p : a
      A `Frame` node still costs zero in every resource column.  It carries the
      outcome sign (A4c), which nothing else does. *)
   | FrameP pl -> (Stmt (Frame (List.map (of_factor c) pl)), drops_zero, n)
-  | FrameC pl -> (Stmt (Frame (List.map (of_factor c) pl)), drops_zero, n)
+  | FrameC _ ->
+      refuse "FrameC has no signed angle in the OCaml source representation; it cannot be compiled as a Pauli frame"
   (* R1.16 — REFUSED, and refusal is the CONSERVATIVE answer. *)
   | Gate _ ->
       refuse
@@ -1351,269 +1428,120 @@ let rec lower_in (c : ctx) (declared : string list) (lg : lenv) (n : int) (p : a
       let e = of_gexpr off in
       let saved = c.wire_off in
       c.wire_off <- fold (Add (saved, e));
-      let prog, dr, n' = lower_in c declared lg n body in
+      let prog, dr, n' = lower_in ?capture c declared lg n body in
       c.wire_off <- saved;
       (prog, dr, n')
 
-(* ── §7.  Lowering the gadget table, in dependency order.              [A2] ──
+(* Gadget definitions are emitted once; calls remain in the target. Dependencies
+   are settled by the bounded table pass below. Recursive_contract checks every
+   self edge and supplies the stationary resource recurrence before layout. *)
 
-   ★ Gadgets are lowered ONCE, in dependency order, and a call site emits a
-   `Call` node against the ALREADY-LOWERED entry.  That is what keeps §6
-   structurally recursive: nothing there ever descends into a gadget body, so
-   there is no fuel, no `partial` and no unrolling. ───────────────────────── *)
+let recursive_check f =
+  match f () with
+  | result -> result
+  | exception Recursive_contract.Refused reason -> refuse "%s" reason
 
-(* ── ★★ A SELF-RECURSIVE GADGET LOWERS, AND IS NOT UNROLLED.           [owner] ──
+let self_call_count g = recursive_check (fun () -> Recursive_contract.child_count g)
+let recursion_formal g = recursive_check (fun () ->
+  Option.map Recursive_contract.rank (Recursive_contract.analyze g))
 
-   `unaryQROMSegCoh(d, …)` calls `unaryQROMSegCoh(d-1, …)`; `andChain(k, …)` calls
-   `andChain(k-1, …)`.  The fixpoint pass lowers a gadget only once every callee is
-   lowered, so a self-caller was never lowerable and three corpus programs refused
-   with "the call graph is CYCLIC".
-
-   ⚠ THE OLD REFUSAL'S REASONING WAS ABOUT THE WRONG THING.  It said a recursive
-     gadget "lowers only by unrolling to a NUMERAL fuel, past which the QEC program is
-     a DIFFERENT program" - true, and irrelevant, because NOTHING HERE UNROLLS.  The
-     `.qec` keeps the call: a caller cites its callee.  What was actually circular was
-     only the WIDTHS - how many bands the gadget consumes - because the caller's
-     cursors advance by the callee's totals and the callee is itself.
-
-   ★ AND THAT RECURRENCE HAS A CLOSED FORM.  For a linear structural recursion,
-     `W(d) = local + W(d-1)` with `W(base) = 0`, so `W(d) = d * local`: measure the
-     body's OWN consumption with the self-call contributing zero, then multiply by the
-     recursion depth.
-
-   ★ THE DEPTH IS INFERRED, NOT ASSUMED.  `recursion_formal` looks for the formal
-     whose self-call argument is exactly `that formal - 1`.  Finding none, the gadget
-     is refused exactly as before - a recursion this cannot price is not one it
-     silently mis-prices. *)
-(** How many times the body calls ITSELF.  ⚠ THE ARITY OF THE RECURRENCE, and it
-    was ASSUMED TO BE ONE: `unaryQROMSegCoh` calls itself TWICE, so its footprint
-    is a BINARY TREE — `W(d) = local + 2*W(d-1)`, i.e. `(2^(d+1) - 1) * local` —
-    and pricing it as `d * local` under-reserves by an exponential factor.  Every
-    call site inside the body was then laid out against a stub of width zero, so
-    the child's bands started exactly where the parent's continued. *)
-let self_call_count (g : Qppm_ast.gadget) : int =
-  let rec go (a : Qppm_ast.ast) : int =
-    match a with
-    | Qppm_ast.Call (nm, _, _) when String.equal (Qec_ast.callee_of nm) g.Qppm_ast.gname -> 1
-    | Qppm_ast.App (x, y) | Qppm_ast.Ite (_, x, y) -> go x + go y
-    | Qppm_ast.ForRange (_, _, _, b)
-    | Qppm_ast.ForRangeH (_, _, _, b)
-    | Qppm_ast.ForRangeDown (_, _, b)
-    | Qppm_ast.Embed (_, b)
-    | Qppm_ast.Cond (_, b) -> go b
-    | _ -> 0
-  in
-  (try go g.Qppm_ast.gbody with _ -> 0)
-
-let recursion_formal (g : Qppm_ast.gadget) : string option =
-  let rec scan (a : Qppm_ast.ast) : string option =
-    match a with
-    | Qppm_ast.Call (nm, args, _) when String.equal nm g.Qppm_ast.gname ->
-        (* the formal whose argument is `formal - 1` *)
-        let n = min (List.length g.Qppm_ast.gparams) (List.length args) in
-        let rec go i =
-          if i >= n then None
-          else
-            let fml = List.nth g.Qppm_ast.gparams i in
-            match fold (of_gexpr (List.nth args i)) with
-            | Sub (Var v, Lit 1) when String.equal v fml -> Some fml
-            | _ -> go (i + 1)
-        in
-        go 0
-    | Qppm_ast.App (x, y) -> (match scan x with Some r -> Some r | None -> scan y)
-    | Qppm_ast.Ite (_, x, y) -> (match scan x with Some r -> Some r | None -> scan y)
-    | Qppm_ast.ForRange (_, _, _, b)
-    | Qppm_ast.ForRangeH (_, _, _, b)
-    | Qppm_ast.ForRangeDown (_, _, b)
-    | Qppm_ast.Embed (_, b)
-    | Qppm_ast.Cond (_, b) -> scan b
-    | _ -> None
-  in
-  (try scan g.Qppm_ast.gbody with _ -> None)
-
-let lower_pass (c : ctx) (declared : string list) (gs : Qppm_ast.gadget list) (acc : lenv) :
+let lower_pass ?plans (c : ctx) (declared : string list) (gs : Qppm_ast.gadget list) (acc : lenv) :
     lenv =
   List.fold_left
     (fun a (g : Qppm_ast.gadget) ->
       if lenv_find a g.gname <> None then a
-      else
-        (* ★ A FRESH CONTEXT PER GADGET, STARTING AT ZERO.  The body's bands are
-           then pure offsets, and shifting them by the two synthetic formals is
-           what makes the gadget reusable at more than one base. *)
-        let gc =
-          { c with syn_next = Lit 0; anc_next = Lit 0; lanc_next = Lit 0
-          (* ⚠ A GADGET IS ITS OWN UNIT, so its slots start empty — carrying the program's
-             bindings in would let a guard resolve against a measurement in another scope. *)
-          ; c_next = Lit 0; blk_next = 0; c_slots = []
-          (* ★★ THE DATA REGISTER'S BASE IS A FORMAL, NOT ZERO.  Every `q[...]`
-             leaf in this body resolves to `LogicData[rv_database + e]`, so the
-             caller's enclosing `@ shift(...)` composes by supplying that
-             argument — and every grounded walk gets the ABSOLUTE index for free,
-             because the formal is bound positionally like any other.
-             ⚠ A LITERAL BASE WOULD HAVE BEEN THE OLD MISTAKE (`#ab + 47`): this
-               is a NAME, and the emitted text stays readable. *)
-          ; wire_off = Var data_base_formal }
-        in
-        (* ★★★ **TWO PASSES: MEASURE THE BODY, THEN LAY IT OUT AGAINST THE SOLVED
-           CHILD WIDTH.**                                          [2026-09-04]
-
-           ⚠⚠⚠ ONE PASS AGAINST A ZERO-WIDTH STUB PUT THE CHILD ON TOP OF THE
-             PARENT.  A self-call was resolved against a stub declaring `lsyn =
-             lanc = llanc = lrec = 0`, so every band the body allocated AFTER a
-             recursive call started where the call began — and the child, lowered
-             at local zero and rebased to exactly that argument, wrote the same
-             indices.  Measured on `40_Lookup` at `d=2`: the parent writes
-             `syndrome[1320,1392)` and `c[63,66)` immediately after handing the
-             child the bases `syndrome=1320, c=63`, and the child's first
-             accesses are `syndrome[1320,1368)` and `c[63,66)`.  Scaling the
-             HEADER afterwards cannot repair an address already embedded in the
-             body.
-
-           ★ THE RECURRENCE, SOLVED.  With `k` self-calls and per-level
-             consumption `local`, `W(d) = local + k*W(d-1)` and `W(0) = local`, so
-             `W(d) = local * (k^(d+1) - 1)/(k - 1)`, and the CHILD at `d-1` is
-             worth `local * (k^d - 1)/(k - 1)`.  For `k = 1` those are
-             `local*(d+1)` and `local*d`; for `k = 2`, `local*(2^(d+1) - 1)` and
-             `local*(2^d - 1)` — both writable in this index language without
-             division.  ⚠ `k >= 3` IS REFUSED rather than approximated: the
-             closed form needs a division this language would have to fake.
-
-           ⚠ AND THE CLOSED FORM NEEDS `local` INDEPENDENT OF `d`.  If the
-             per-level consumption itself varied with the recursion formal the
-             solution would be a different series, so that is CHECKED and refused
-             by name — today it refuses nothing. *)
-        let selfrec = recursion_formal g in
-        let kself = if selfrec = None then 0 else max 1 (self_call_count g) in
-        let stub (w : idx) : lowered =
-          { lname = g.gname
-          ; lformals =
-              g.gparams
-              @ [ data_base_formal; anc_base_formal; lanc_base_formal
-                ; syn_base_formal; rec_base_formal; gc.q_band.fam
-                ; gc.lanc_band.fam ]
-          ; lbody = Skip
-          ; ldrops = drops_zero
-          ; lsyn = w; lanc = w; llanc = w; lrec = w
-          (* a stub produces no outcome a caller could read *)
-          ; lcmap = [] }
-        in
-        let a0 = match selfrec with None -> a | Some _ -> a @ [ stub (Lit 0) ] in
-        (* PASS A — the body's OWN consumption, self-calls priced at zero. *)
-        let localw =
-          match selfrec with
-          | None -> None
-          | Some _ -> (
+      else try
+        let signature = match List.assoc_opt g.gname c.call_signatures with
+          | Some signature -> signature
+          | None -> (try Call_summary.signature ~parameters:g.gparams
+              ~data_family:c.q_band.fam ~logical_family:c.lanc_band.fam with
+              | Call_summary.Refused why -> refuse "gadget `%s`: %s" g.gname why) in
+        (* Gadget resources start at zero; its data base is a caller-supplied formal. *)
+        let gc = { c with zero_record_producers=List.filter_map(fun(owner,producer)->
+            if owner=g.gname then Some producer else None) c.zero_on_skip;
+          syn_next = Lit 0; anc_next = Lit 0; lanc_next = Lit 0;
+          c_next = Lit 0; blk_next = 0; c_slots = []; wire_off = (match c.layout with None -> Var data_base_formal | Some _ -> Lit 0) } in
+        (* Probe local consumption with zero-width self calls, then lay out the
+           body against the solved full callee width W(d). Call substitution
+           supplies d-1 exactly once. A zero-width final layout would overlap
+           parent and child allocations. *)
+        let recursion = recursive_check (fun () -> Recursive_contract.analyze g) in
+        let effects = Qppm_effects.lookup gc.effects g.gname in
+        (* A failed probe is a failed pass, never permission to use zero-width
+           recursive frames. A later fixpoint pass may supply a missing callee. *)
+        let a, recursion_report =
+          match recursion with
+          | None -> (a, None)
+          | Some plan ->
+              let stub = recursive_stub plan ~data_family:gc.q_band.fam
+                ~ancilla_family:gc.lanc_band.fam effects in
+              let zero : Recursive_contract.resources =
+                { syndrome = Lit 0; physical = Lit 0; logical = Lit 0; records = Lit 0 } in
+              let a0 = a @ [stub zero] in
               let probe =
                 { gc with syn_next = Lit 0; anc_next = Lit 0; lanc_next = Lit 0
                 ; c_next = Lit 0; blk_next = 0; c_slots = []; c_exports = [] }
               in
               let saved = !unprepared_total in
-              match lower_in probe declared a0 0 g.gbody with
-              | _ -> unprepared_total := saved;
-                     Some (probe.syn_next, probe.anc_next, probe.lanc_next, probe.c_next)
-              | exception _ -> unprepared_total := saved; None)
+              Fun.protect ~finally:(fun () -> unprepared_total := saved)
+                (fun () -> ignore (lower_in probe declared a0 0 g.gbody));
+              let report = recursive_check (fun () -> Recursive_contract.solve_report plan
+                { syndrome = probe.syn_next; physical = probe.anc_next;
+                  logical = probe.lanc_next; records = probe.c_next }) in
+              (* Keep the solved report on the real self-call interface as well.
+                 An emitted recursive definition need not have an external caller;
+                 its finite plan must carry its own resource evidence. The zero-width
+                 probe still has no report and is never captured. *)
+              let final_stub = { (stub report.solved) with lrecursion = Some report } in
+              (a @ [final_stub], Some report)
         in
-        (* PASS B — the same body, with the self-call worth its solved width. *)
-        let a =
-          match (selfrec, localw) with
-          | Some v, Some (ls, la, lla, lr) ->
-              let mentions_v w = Gexpr.mentions v w in
-              if mentions_v ls || mentions_v la || mentions_v lla || mentions_v lr then
-                refuse
-                  "gadget `%s` recurses on `%s`, and its PER-LEVEL consumption depends on \
-                   `%s` as well.  The closed form `local * (k^d - 1)/(k - 1)` assumes a \
-                   level cost that does not vary with the depth; refusing rather than \
-                   laying the recursion out against a series that is not its own."
-                  g.gname v v;
-              (* ⚠⚠ THE STUB DECLARES `W(d)` IN ITS **OWN** FORMAL, NOT the child's
-                 width directly.  A call site instantiates it with the call's
-                 argument — `d - 1` — so writing `W(d-1)` here would be applied at
-                 `d - 1` again and price the child at `W(d-2)`: one level short,
-                 which at k=2 is a factor of two under-reserved per level.
-                 `W(d) = local * (k^(d+1) - 1)/(k - 1)`. *)
-              let child =
-                match kself with
-                | 1 -> fold (Add (Var v, Lit 1))
-                | 2 -> fold (Sub (Pow (Lit 2, Add (Var v, Lit 1)), Lit 1))
-                | k ->
-                    refuse
-                      "gadget `%s` calls itself %d times; the footprint recurrence \
-                       `W(d) = local + %d*W(d-1)` has closed form \
-                       `local*(%d^d - 1)/%d`, which needs a division this index \
-                       language must not fake.  Refused rather than laid out at a \
-                       width that is not the child's."
-                      g.gname k k k (k - 1)
-              in
-              let w x = fold (Mul (child, x)) in
-              a @ [ { (stub (Lit 0)) with
-                      lsyn = w ls; lanc = w la; llanc = w lla; lrec = w lr } ]
-          | Some _, None -> a0
-          | None, _ -> a
-        in
-        match lower_in gc declared a 0 g.gbody with
-        | p, dr, _ ->
-            Hashtbl.remove failed g.gname;
-            (* ★★ GADGET-LOCAL INDEX SPACES.                        [owner 1,3]
-               The body is NOT shifted by its base formals: inside a gadget the
-               ancillas are `ancilla[0], ancilla[1], …`, the syndrome bits are
-               `syndrome[0], …`, each starting at 0.
-
-               ⚠ THE BASE STILL EXISTS — it is passed at the CALL SITE and the
-                 gadget DECLARES how many of each it uses.  That pair (base at
-                 the call, width in the declaration) is what the SSA checker
-                 composes; baking the base into the body made every index an
-                 opaque `#ab + 47` and the body unreadable and un-reusable.
-
-               ⚠⚠ SO THE CHECKER MUST ADD THE BASE WHEN IT DESCENDS INTO A CALL.
-                 Without that every gadget appears to write `syndrome[0]`. *)
-            (* drop the stub before recording the real entry *)
-            let a = List.filter (fun (l : lowered) -> l.lname <> g.gname) a in
-            (* ★ THE SAME SERIES, ONE LEVEL UP.  `gc`'s cursors already include the
-               child widths (pass B priced the self-calls at `(k^d - 1)/(k-1)`
-               levels each), so the gadget's own total is exactly what the cursors
-               say — the multiplier that used to be applied here would count the
-               children twice.
-               ⚠ `Mul (Var v, w)` WAS THE OLD RULE AND IT WAS WRONG TWICE: it
-                 assumed one recursive child, and it assumed the body had been
-                 laid out against a child of width zero. *)
-            let scale (w : idx) = w in
-            ignore scale;
-            a @ [ { lname = g.gname
-                  ; lformals =
-                      g.gparams
-                      @ [ data_base_formal; anc_base_formal; lanc_base_formal
-                        ; syn_base_formal; rec_base_formal; gc.q_band.fam
-                        ; gc.lanc_band.fam ]
-                  ; lbody = p
-                  ; ldrops = dr
-                  ; lsyn = scale gc.syn_next
-                  ; lanc = scale gc.anc_next
-                  ; llanc = scale gc.lanc_next
-                  ; lrec = scale gc.c_next
-                  ; lcmap = gc.c_exports } ]
+        let capture = Option.map (fun emit -> emit (Some g.gname)) plans in
+        let p, dr, _ = lower_in ?capture gc declared a 0 g.gbody in
+        (match recursion with
+         | Some contract when not (Recursive_contract.emitted_guarded contract p) ->
+             refuse "gadget `%s`: emitted recursive call lost positive-rank protection"
+               g.gname
+         | _ -> ());
+        Hashtbl.remove failed g.gname;
+        (* Store the emitted body with its actual final cursors. Resource frames are
+           added on callee entry, rather than baked into each local instruction. *)
+        (* drop the stub before recording the real entry *)
+        let a = List.filter (fun (l : lowered) -> l.lname <> g.gname) a in
+        (* Final cursors already include the child reservations. *)
+        a @ [ { lname = g.gname
+              ; lsummary = Call_summary.create signature (resource_cursors gc)
+              ; lbody = p
+              ; ldrops = dr
+              ; lcmap = gc.c_exports
+              ; lamap = gc.anc_env
+              ; lself_rank = None
+              ; lrecursion = recursion_report } ]
         (* ⚠ A reason recorded here may be TRANSIENT — the gadget may only be
            waiting on a callee that a later pass lowers.  It is overwritten each
            pass and removed on success, so what survives the fixpoint is the
            reason that actually stopped it. *)
-        | exception Refuse1 e -> note_failure g.gname e; a
-        | exception Gexpr.Refused e -> note_failure g.gname e; a)
+        with
+        | Refuse1 e -> note_failure g.gname e; a
+        | Gexpr.Refused e -> note_failure g.gname e; a)
     acc gs
 
 (** Iterate to a fixpoint, bounded by the gadget count.  ★ An ACYCLIC call graph
     of m gadgets is fully lowered after at most m passes; anything still missing
     is a cycle. *)
-let rec lower_to_fix (c : ctx) (declared : string list) (gs : Qppm_ast.gadget list)
+let rec lower_to_fix ?plans (c : ctx) (declared : string list) (gs : Qppm_ast.gadget list)
     (fuel : int) (acc : lenv) : lenv =
   if fuel = 0 then acc
   else
-    let acc' = lower_pass c declared gs acc in
+    let acc' = lower_pass ?plans c declared gs acc in
     if List.length acc' = List.length acc then acc'
-    else lower_to_fix c declared gs (fuel - 1) acc'
+    else lower_to_fix ?plans c declared gs (fuel - 1) acc'
 
 (** THE GADGET TABLE, or the first gadget that cannot be lowered — WITH ITS REAL
     ERROR.  A gadget skipped by `lower_pass` may only have been waiting on a
     callee; the real reason is recovered by re-lowering it here. *)
 let lower_env_of (c : ctx) (gs : Qppm_ast.gadget list) : lenv =
+  (try ignore (Qppm_admission.check_names {Qppm_ast.empty_file with gadgets=gs}) with
+   | Qppm_admission.Refused why -> refuse "%s" why);
   let declared = List.map (fun (g : Qppm_ast.gadget) -> g.gname) gs in
   let lg = lower_to_fix c declared gs (List.length gs + 4) [] in
   match List.find_opt (fun (g : Qppm_ast.gadget) -> lenv_find lg g.gname = None) gs with
@@ -1630,25 +1558,64 @@ let lower_env_of (c : ctx) (gs : Qppm_ast.gadget list) : lenv =
 
 type result =
   { file : qec_file
+  ; recursion_contracts : Recursive_contract.report list
+  ; recursion_layouts : (Recursive_contract.report * Recursive_contract.resources) list
   ; drops : drops
   ; refusals : (string * string) list     (* gadget name, reason *)
   ; pitched : string list                 (* loops laid out at a bound, not their width *)
+  ; bounds : bound_obligation list
   ; unresolved : string list }            (* guards whose producer is in another unit *)
 
-let compile ?(fam = "LogicData") (code : Code.block) (f : qppm_file) : result =
+(* Compatibility entry point for callers that only check reserved names. *)
+let check_source_names f =
+  try Qppm_admission.check_reserved_names f with Qppm_admission.Refused why -> refuse "%s" why
+
+let compile_analyzed ?(fam = "LogicData") ?plans ?layout ?(zero_on_skip=[])
+    ?(select_record_writers=false) (code : Code.block)
+    (analysis : Qppm_admission.analyzed) : result =
+  let selected = try Qppm_admission.select code analysis with
+    | Qppm_admission.Refused why -> refuse "%s" why in
+  let code = Qppm_admission.selected_code selected in
+  let analysis = Qppm_admission.selected_source selected in
+  let f = Qppm_admission.source analysis in
+  List.iter(fun(owner,producer)->List.iter(fun name ->
+    if not(List.exists(fun (g:Qppm_ast.gadget)->g.gname=name) f.gadgets) then
+      refuse "zero-on-skip contract names an unknown gadget: %s" name) [owner;producer]) zero_on_skip;
+  if zero_on_skip<>[] && plans<>None then
+    refuse "zero-on-skip lowering has no native-plan certificate exporter yet";
+  if select_record_writers && plans<>None then
+    refuse "record-writer selection has no native-plan certificate exporter yet";
+  Option.iter (fun fs ->
+    (try Code_layout.validate fs; Code_layout.validate_width fs f.prog_qubits
+      with Code_layout.Invalid s -> refuse "%s" s);
+    List.iter (fun (family:Code_layout.family) ->
+      if family.code.name=code.name && family.code<>code then
+        refuse "layout: code %s conflicts with the selected ancilla code" code.name) fs;
+    if plans<>None then refuse "multi-code layout has no native-plan proof exporter yet") layout;
+  let fam=match layout with Some(f::_)->f.Code_layout.name | _->fam in
+  if String.equal fam "LogicalAncilla" then
+    refuse "data family `LogicalAncilla` aliases the reserved magic-state family; choose a distinct data family";
+  let call_signatures = try
+    ignore (Call_summary.signature ~parameters:[] ~data_family:fam ~logical_family:"LogicalAncilla");
+    List.map (fun (g : Qppm_ast.gadget) -> g.gname,
+      Call_summary.signature ~parameters:g.gparams ~data_family:fam
+        ~logical_family:"LogicalAncilla") f.gadgets
+    with Call_summary.Refused why -> refuse "%s" why in
   let wf = Code.check_wf code in
   if not wf.Code.wf_ok then
-    refuse "declared CSS code is not well formed: %s" (String.concat "; " wf.Code.wf_notes);
+    refuse "declared stabilizer code is not well formed: %s" (String.concat "; " wf.Code.wf_notes);
   unprepared_total := 0;
   (* ⚠ The failure table is process-global, so a second job in the same process
      would inherit the first's stale reasons.  Cleared per compile. *)
   Hashtbl.reset failed;
   Hashtbl.reset pitched;
+  bound_obligations := [];
   Hashtbl.reset unresolved_slots;
-  let c = ctx_of_code ~fam code in
-  let declared = List.map (fun (g : Qppm_ast.gadget) -> g.gname) f.gadgets in
+  let c = { (ctx_of_code ~fam code) with layout; zero_on_skip; select_record_writers;
+    effects = Qppm_admission.effects analysis; call_signatures } in
+  let declared = Qppm_admission.declared analysis in
   (* Lower every gadget we can; record by name the ones we cannot. *)
-  let lg = lower_to_fix c declared f.gadgets (List.length f.gadgets + 1) [] in
+  let lg = lower_to_fix ?plans c declared f.gadgets (List.length f.gadgets + 1) [] in
   (* ⚠⚠ A DIAGNOSIS MUST NOT MOVE THE PROGRAM.  `lower_in` MUTATES its context
      — `syn_next`, `anc_next`, `lanc_next`, `c_next`, `blk_next`, `anc_env` all
      advance as the body is walked — and the re-derivations below exist ONLY to
@@ -1705,7 +1672,8 @@ let compile ?(fam = "LogicData") (code : Code.block) (f : qppm_file) : result =
     match f.prog_body with
     | None -> (Skip, drops_zero)
     | Some b -> (
-        match lower_in c declared lg 0 b with
+        let capture = Option.map (fun emit -> emit None) plans in
+        match lower_in ?capture c declared lg 0 b with
         | p, d, _ -> (p, d)
         | exception Refuse1 e -> refuse "program body: %s" e
         | exception Gexpr.Refused e -> refuse "program body: %s" e)
@@ -1714,40 +1682,33 @@ let compile ?(fam = "LogicData") (code : Code.block) (f : qppm_file) : result =
     let t = List.fold_left (fun a l -> drops_add a l.ldrops) dr lg in
     { t with Qec_ast.anc_unprepared = !unprepared_total }
   in
-  (* How many blocks of the declared code the program addresses.  At k = 1 that is exactly the
-     logical width the header declares; the A5 addressing rule already refuses k > 1. *)
   (* How many encoded ancilla blocks the program brought online - the cursor's final
      value, exactly as every other declared total is taken from its allocator. *)
   let lanc_blocks = fold c.lanc_next in
+  (* Round the declared logical width up to whole code blocks, including k > 1. *)
   let prog_blocks =
+    match layout with Some fs -> Lit(Code_layout.block_count fs) | None ->
     match f.prog_qubits with
     | Some e -> fold (Div (Add (of_gexpr e, Lit (code.Code.k - 1)), Lit code.Code.k))
     | None -> Lit 1
   in
-  (* Same asymmetry one layer up, and the same fix: a gadget's declaration must
-     include what its calls consume.  The list is accumulated as it is built, so a
-     callee (which the emitter always declares before its caller) is in the table
-     by the time the caller's totals are computed. *)
-  let built : Qec_ast.gadget list ref = ref [] in
+  (* Headers declare capacities, not the number of syntactically distinct address
+     expressions. A loop over data[i] has one expression but can use every block.
+     Use the typed data-family capacity and the actual allocation cursors. *)
   let gadgets =
     List.map
       (fun l -> { Qec_ast.gname = l.lname
-                (* The LAST formal is the register declaration and prints as
-                   `Surface[N] Q`; the rest are plain index formals. *)
                 (* The last TWO formals are typed registers - the data blocks and
                    the encoded ancillas - and each prints as `<Type>[N] <name>`. *)
                 ; gformals =
-                    (match List.rev l.lformals with
-                     | la :: r :: rest when String.equal r fam ->
-                         List.rev_map (fun v -> FIdx v) rest
-                         @ [ FFam (code.Code.name, prog_blocks, r)
-                           ; FFam (code.Code.name, lanc_blocks, la) ]
-                     | _ -> List.map (fun v -> FIdx v) l.lformals)
+                    Call_summary.declaration ~code:code.Code.name ~data_blocks:prog_blocks
+                      ~logical_blocks:lanc_blocks l.lsummary
                 ; gbody = l.lbody
                 ; gtotals =
-                    { (Qec_ast.totals_env !built l.lbody) with
-                      t_bits = Qec_ast.max_idx l.lsyn l.lrec; t_anc = l.lanc } }
-                |> fun g -> built := !built @ [ g ]; g)
+                    { t_qubits = prog_blocks;
+                      t_bits = Qec_ast.max_idx (Call_summary.widths l.lsummary).syndrome
+                        (Call_summary.widths l.lsummary).records;
+                      t_anc = (Call_summary.widths l.lsummary).physical } })
       lg
   in
   (* The merged-block declarations the body actually uses.  ★ DERIVED from the
@@ -1770,7 +1731,8 @@ let compile ?(fam = "LogicData") (code : Code.block) (f : qppm_file) : result =
       (fun k () acc ->
         (* ⚠ k - 1 logicals, matching the merge site.  Declared and emitted must
            agree or the block a merge BINDS is not the block `codes:` declares. *)
-        (Printf.sprintf "merged%d" k, code.Code.name, k)
+        (match layout with None -> Code.merged_type_name code k, code.Code.name, k
+          | Some _ -> Qec_families.merged_name k,Qec_families.operand_base,k)
         :: acc)
       widths []
     |> List.sort compare
@@ -1789,15 +1751,16 @@ let compile ?(fam = "LogicData") (code : Code.block) (f : qppm_file) : result =
 
      The same applies to `anc`, which was emitted as `None` outright while the body allocates
      ancilla patches at every merge. *)
-  let tot = { (Qec_ast.totals_env gadgets body) with
+  let tot = { t_qubits = prog_blocks;
     t_bits = Qec_ast.max_idx c.syn_next c.c_next; t_anc = c.anc_next } in
-  { file =
+  let result = { file =
       { (* carried from the `.qppm`, not invented: the source declares its own parameters
            and its own legal point, and both must survive to the layer that prices them *)
         params = f.Qppm_ast.params
       ; witness =
           (match f.Qppm_ast.witness_decl with Some w -> w | None -> [])
-      ; codes = [ code ]
+      ; codes = (match layout with None -> [code] | Some fs ->
+          List.sort_uniq (fun a b -> compare a.Code.name b.Code.name) (code :: Code_layout.codes fs))
       ; merged_decls
       ; gadgets
       (* `Surface[N] Q`, not `Q[1] Q`: the first slot is the CODE TYPE the `codes:` section
@@ -1808,8 +1771,9 @@ let compile ?(fam = "LogicData") (code : Code.block) (f : qppm_file) : result =
          magic factory emits into - and `merge_anc_band` was pricing the corridor
          with the data code's distance for want of anywhere else to look. *)
       ; prog_formals =
-          [ FFam (code.Code.name, prog_blocks, fam)
-          ; FFam (code.Code.name, lanc_blocks, "LogicalAncilla") ]
+          (match layout with None -> [ FFam (code.Code.name, prog_blocks, fam);
+              FFam (code.Code.name, lanc_blocks, "LogicalAncilla") ]
+           | Some fs -> Code_layout.formals fs @ [FFam(code.Code.name,lanc_blocks,"LogicalAncilla")])
       ; prog_q = (match f.prog_qubits with Some _ -> Some prog_blocks | None -> None)
       ; prog_c =
           Some
@@ -1819,8 +1783,51 @@ let compile ?(fam = "LogicData") (code : Code.block) (f : qppm_file) : result =
       ; prog_anc = Some tot.Qec_ast.t_anc
       ; body
       ; ftotals = tot }
+  ; recursion_contracts = List.filter_map (fun l -> l.lrecursion) lg
+  ; recursion_layouts = List.filter_map (fun l -> Option.map (fun report ->
+      (report, Call_summary.widths l.lsummary)) l.lrecursion) lg
   ; drops = total
   ; refusals
   ; pitched = List.sort compare (Hashtbl.fold (fun k () acc -> k :: acc) pitched [])
+  ; bounds = List.sort_uniq compare !bound_obligations
   ; unresolved =
-      List.sort compare (Hashtbl.fold (fun k () acc -> k :: acc) unresolved_slots []) }
+      List.sort compare (Hashtbl.fold (fun k () acc -> k :: acc) unresolved_slots []) } in
+  let result = match layout with None -> result | Some fs ->
+    let extra=List.tl fs |> List.map(fun f->Var f.Code_layout.name) in
+    let rec calls = function
+      | Call(name,args) -> Call(name,args @ extra)
+      | Seq(a,b) -> Seq(calls a,calls b)
+      | ForRange(v,lo,hi,b) -> ForRange(v,lo,hi,calls b)
+      | Guard(g,b) -> Guard(g,calls b)
+      | p -> p in
+    let first=List.hd fs in
+    let formals xs = List.map(function
+      | FFam(_,_,name) when name=fam -> FFam(first.code.name,Lit(Code_layout.blocks first),name)
+      | x -> x) xs @ Code_layout.formals(List.tl fs) in
+    let file={result.file with body=calls result.file.body;
+      gadgets=List.map(fun g->{g with gformals=formals g.gformals;gbody=calls g.gbody}) result.file.gadgets} in
+    (* Match the conservative bound recovered from the printed QEC. This keeps
+       direct and separate-stage mapped compilation reproducible, including loops. *)
+    let inferred=Qec_ast.totals_env file.gadgets file.body in
+    let declared=Option.value file.prog_c ~default:file.ftotals.t_bits in
+    {result with file={file with ftotals={file.ftotals with
+      t_bits=Qec_ast.max_idx declared inferred.t_bits}}} in
+  (match (match layout with None -> Result.map (fun _ -> ()) (Qec_data_capacity.admit result.file)
+      | Some _ -> (try ignore(Qec_families.admit result.file); Ok ()
+          with Qec_families.Invalid message -> Error message)) with
+   | Ok _ -> () | Error message -> refuse "%s" message);
+  (match Qec_global_capacity.validate result.file with
+   | Ok () -> () | Error message -> refuse "%s" message);
+  (* Close the emitted scalar interface before publishing R1 output. Reuse the
+     same admission as R2, including dormant branches and service quantities. *)
+  (match Qec_scalar_scope.validate result.file with
+   | Ok () -> () | Error message -> refuse "%s" message);
+  result
+
+(* Public source compilation always crosses the admission/analysis boundary. *)
+let compile ?fam ?plans ?layout ?zero_on_skip ?select_record_writers code source =
+  let analysis = try Qppm_admission.prepare source with
+    | Qppm_admission.Refused why -> refuse "%s" why in
+  try compile_analyzed ?fam ?plans ?layout ?zero_on_skip ?select_record_writers code analysis with
+  | Refuse1 why -> refuse "%s"
+      (Qppm_hygiene.source_diagnostic source (Qppm_admission.source analysis) why)

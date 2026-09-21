@@ -1,16 +1,10 @@
 (* ────────────────────────────────────────────────────────────────────────────
-   THE .qec AST.  Mirrors FormalRV/QEC/Kernel/Syntax.lean's QECStmt / QECProg.
+   THE EXECUTABLE .qec AST. The faithful Lean counterpart is
+   FormalRV/QParamQEC/Syntax.lean; QEC/Kernel/Syntax.lean is a resource projection.
 
-   QECProg has FIVE arms — skip | stmt | seq | forRange | call — and gains none
-   here.  `call` is a NODE, not an inlining: `nodes (.call ...) = 1` whatever the
-   callee holds, and THAT is the parametricity claim stated arithmetically.
-
-   ★ ONE ARM IS ADDED TO QECStmt BY THIS PROJECT: `Frame`.               [A4a]
-     The layer ABOVE has QecStmtS.frameUpd/condFrame; the layer BELOW has
-     SysOpKind.pauliFrameUpdate.  Only .qec lacked it — measured: the corpus
-     carries 2978 frame statements at .qppm, 0 at .qec, and 2291 at .sysprog,
-     which means the bottom layer's frame lines are NOT derivable from their own
-     source.  The arm closes that.
+   Programs retain skip, statement, sequence, forRange, call, and runtime guard
+   nodes. A call remains one node regardless of the callee's size. Preparations,
+   logical indices, record selectors, and code specifications are executable data.
    ──────────────────────────────────────────────────────────────────────────── *)
 
 open Gexpr
@@ -174,19 +168,25 @@ type extract_site =
 
 (** Exact 0/1 equality over natural-number indices, using truncated subtraction. *)
 let idx_equal a b =
-  let a = norm (fold a) and b = norm (fold b) in
-  if a = b then Lit 1
+  let a,b = cancel_equal_addends (fold a) (fold b) in
+  let a = norm a and b = norm b in
+  if equal_shared a b then Lit 1
   else fold (Sub (Lit 1, Add (Sub (a, b), Sub (b, a))))
 
 (** A parent block contributes checks only on its first occurrence. The prefix
     counts DISTINCT addressed (family, block) pairs, including symbolic aliases.
     Logical indices do not distinguish blocks. *)
-let distinct_block_slots (t : ltarget) : (lfactor * idx * idx) list * idx =
+(* Before R1 relocation, equal local indices from different logical allocation
+   scopes name disjoint blocks. R2 uses the default addressed-block interpretation. *)
+let distinct_block_slots ?(separate_logical_scopes=false) (t : ltarget) :
+    (lfactor * idx * idx) list * idx =
   let rec go seen count = function
     | [] -> ([], count)
     | f :: rest ->
         let first = List.fold_left
-          (fun a g -> if f.lfam <> g.lfam then a
+          (fun a g -> if f.lfam <> g.lfam ||
+             (separate_logical_scopes && f.lfam = areg_pretty ALogical &&
+              f.bound_depth <> g.bound_depth) then a
            else fold (Mul (a, Sub (Lit 1, idx_equal f.patch g.patch))))
           (Lit 1) seen in
         let tail, total = go (f :: seen) (fold (Add (count, first))) rest in
@@ -208,10 +208,10 @@ type magic_kind = MTState | MCczState
       ancillas, and the merge that consumes the port measured against a block in
       no particular state.  Its preparation cost was unstated for the same reason.
 
-    ★ SO THE STATE IS AN INSTRUCTION WITH A CODE-DEPENDENT CONTRACT.  Not a
-      factory: the physical realisation is one seeded physical qubit plus `d`
-      rounds of the declared code's own checks, which is exactly the resource a
-      stabiliser state costs. *)
+    The state has a code-dependent preparation contract. Rules2 uses the CSS
+    Clifford encoder in css_prep.ml, starting with fresh physical |0> qubits,
+    followed by the declared parent checks. A physical seed followed only by
+    syndrome projection is not a general encoded-Y preparation. *)
 type pstate = PSYPlus
 
 (* ── §2.  The statement. ──────────────────────────────────────────────────── *)
@@ -300,6 +300,7 @@ type stmt =
   | MeasLogical of lfactor * band
   | PpmRot of
       { rneg : bool
+      ; rcommuting : bool     (* source factorwise commutation discharged, not synthesis correctness *)
       ; raxis : ltarget
       ; rexp : idx            (* the angle is pi/2^rexp *)
       ; rmagic : idx          (* magic states consumed *)
@@ -307,46 +308,22 @@ type stmt =
       ; rbits : band          (* the classical synthesis band it declares *)
       ; rrounds : idx }       (* ★ FROM THE CODE: rounds = d *)
 
-(* ── §3.  The program.  FIVE arms. ───────────────────────────────────────── *)
+(* ── §3. The program: symbolic structure and runtime guards. ─────────────── *)
 
-(** {b A REVERSED CALL RESOLVES TO THE SAME GADGET.}
-
-    [uncompute g] is a LANGUAGE PRIMITIVE, not sugar: `.prog` has it, and the
-    direction rides on the callee's NAME as [!rev!g] because a name is the one
-    field of a call that survives substitution, placement, [peval] and fuel
-    exhaustion (`compiler/README.md`; Lean's `QParam/GateLang.lean:844` states
-    the same and gives the involution `flipDir`).
-
-    [!!!] R1 USED TO REFUSE IT, and the refusal argued about the wrong thing.  It
-      said a QEC program is measurement-based so its inverse is not its
-      statements reversed - true, and irrelevant, because NOTHING HERE INVERTS A
-      BODY.  A `.qec` call CITES its callee (`Call` is ONE node whatever the
-      callee holds); the direction is a property of the citation.  Every
-      consumer that resolves a call - the totals walk below, `Rules2`'s
-      `call_env`/`pa_width`, and all five `Ssa_check` walks - asks only WHICH
-      SITES AND BANDS the callee touches, and a circuit run backwards touches
-      exactly the sites it touches forwards.  So the resolution strips the
-      marker and the NODE keeps it: the artifact records the direction, and
-      nothing pretends to have computed an inverse.
-
-    [!!] EVERY BY-NAME LOOKUP MUST GO THROUGH [callee_of].  There are eight, in
-      four files; one that compares `g.gname` to the raw name silently finds
-      NOTHING for a reversed call, and a callee that resolves to nothing
-      contributes ZERO to a total and no sites to a walk - green, and wrong. *)
-(** ⚠ DELEGATED, NOT RE-IMPLEMENTED.  The rule above says every by-name lookup
-    must go through `callee_of`; a rule with three implementations is three rules.
-    `Prog` is the lowest layer that needs it (`Ppmc`'s resource memo, which had no
-    access to this module and so keyed on the raw name — see `Prog.callee_of`). *)
+(** QPPM and QEC calls resolve by their exact declaration name. The upstream circuit
+    pass materializes an inverse as a separate [!rev!g] definition before PPM
+    lowering. Its PPM measurements, records, resource widths, and frames may differ
+    from the forward body, so no lookup may strip the marker or fall back to [g].
+    Only display formatting translates that internal name to [uncompute g]. *)
 let rev_prefix = Prog.rev_prefix
 let is_reversed = Prog.is_reversed
-let callee_of = Prog.callee_of
 
 (** How a call is written in a `.qec` / `.sysprog` listing.  [!] THE SURFACE
     KEYWORD IS `uncompute`, THE SAME ONE `.prog` USES - the internal `!rev!`
     marker is an AST convention and has no business in an artifact a person
     reads. *)
 let call_pretty (nm : string) (args : string) : string =
-  if is_reversed nm then Printf.sprintf "uncompute %s(%s)" (callee_of nm) args
+  if is_reversed nm then Printf.sprintf "uncompute %s(%s)" (Prog.callee_of nm) args
   else Printf.sprintf "%s(%s)" nm args
 
 type prog =
@@ -471,12 +448,12 @@ type qec_file =
    statement, or raises a NAMED error, or increments a NAMED field here.  There
    is no fourth outcome and no catch-all arm anywhere in the walk.
 
-   ⚠ The TARGET for every field is ZERO.  These are not a budget; they are the
-     list of things this compiler still approximates, and each one is a row in
-     the checklist. ────────────────────────────────────────────────────────── *)
+   The loss fields must be zero. Historical handled-case counters remain for
+   diagnostics and are distinguished by [drops_lost]; they are not losses.
+   ────────────────────────────────────────────────────────────────────────── *)
 
 type drops =
-  { mixed_axis : int          (* a merge whose factors are not one axis *)
+  { mixed_axis : int          (* handled mixed-axis merges; all factors retained *)
   ; axis_erased : int         (* a 1-factor read: Extract carries no axis *)
   ; outcome_slot : int        (* the destination slot of a `meas` *)
   ; cond_merged : int         (* a `when` encoded EXACTLY as a condMerge *)
@@ -515,11 +492,11 @@ let drops_add a b =
   ; frame_p = a.frame_p + b.frame_p
   ; frame_c = a.frame_c + b.frame_c }
 
-(** How much was LOST — the fields that are genuine information loss.
-    ⚠ `cond_merged` is NOT counted: it is EXACT, and counting an exact encoding
-      as a loss is how a ledger stops being read. *)
+(** Information loss, excluding the handled-case counters [mixed_axis] and
+    [cond_merged]. Mixed factors survive in the canonical product target;
+    known noncommuting aliases are refused by [Rules1.check_pauli_factors]. *)
 let drops_lost (d : drops) : int =
-  d.mixed_axis + d.axis_erased + d.outcome_slot + d.cond_flattened
+  d.axis_erased + d.outcome_slot + d.cond_flattened
   + d.magic_site_erased + d.y_prep_unfreed + d.prep_state_erased + d.rot_detail
   + d.frame_p + d.frame_c
 
@@ -633,6 +610,7 @@ let rec shift_anc (base : idx) (p : prog) : prog =
   let st : stmt -> stmt = function
     | Alloc (APhys, bd) -> Alloc (APhys, b bd)
     | PrepPlus bd -> PrepPlus (b bd)
+    | PpmRot r -> PpmRot { r with ranc = b r.ranc }
     | MergeOp (t, Some m) ->
         MergeOp (t, Some { m with manc = b m.manc; mcheck_anc = b m.mcheck_anc })
     | Extract (r, Some si) ->
@@ -778,6 +756,7 @@ let rec shift_rec (base : idx) (above : int) (p : prog) : prog =
       l
   in
   let st : stmt -> stmt = function
+    | PpmRot r -> PpmRot { r with rbits = b r.rbits }
     | MeasLogical (f, bd) -> MeasLogical (f, b bd)
     | MergeOp (t, Some m) -> MergeOp (t, Some { m with mout = b m.mout })
     | Decode (r, Some (CRec, bd)) -> Decode (r, Some (CRec, b bd))
@@ -833,10 +812,9 @@ let max_idx (a : idx) (b : idx) : idx =
      an upper bound on their max.  Loose, never wrong, and never silently 0. *)
   | a', b' -> fold (Add (a', b'))
 
-(** ★ A LOOP BINDER IS COMPILER-GENERATED IFF IT CARRIES [reserved_prefix]; the
-    parser refuses the prefix in source.  The two R1.6 guard binders are the ones
-    a bound must treat specially: their `hi` is an Iverson bracket over the
-    enclosing scope, not a trip count. *)
+(** Recognize the names generated for R1.6 guards. An independently supplied QEC
+    file can use these names too, so this is only a hint. [Loop_reservation]
+    checks the actual trip bound before admitting the one-slot optimization. *)
 let is_guard_binder (v : string) : bool =
   let pl = String.length reserved_prefix in
   String.length v > pl
@@ -884,13 +862,13 @@ let rec totals_env (gs : gadget list) (p : prog) : totals =
     match q with
     | Skip -> (Lit 0, Lit 0)
     | Call (nm, args) -> (
-        match List.find_opt (fun (g : gadget) -> String.equal g.gname (callee_of nm)) gs with
+        match List.find_opt (fun (g : gadget) -> String.equal g.gname nm) gs with
         | None -> (Lit 0, Lit 0)
         | Some g ->
             let t = g.gtotals in
             (* ★ THE CALLEE'S FORMALS, BOUND TO THIS CALL'S ARGUMENTS.  `gformals`
-               and `args` are positionally aligned (index formals, the four bases,
-               the two registers); only the index ones can occur in a total. *)
+               and `args` are positionally aligned; only scalar formals can occur
+               in an arithmetic total, regardless of the number of typed families. *)
             let rec zip fs xs =
               match (fs, xs) with
               | FIdx f :: fs', x :: xs' -> (f, x) :: zip fs' xs'
@@ -898,21 +876,12 @@ let rec totals_env (gs : gadget list) (p : prog) : totals =
               | _ -> []
             in
             let cenv = zip g.gformals args in
-            (* THE CLASSICAL BASE IS NO LONGER LAST - the register argument is.
-               Reading the last one made a gadget's declared total read `Q + 51`: a REGISTER
-               NAME inside an arithmetic total, which is not a number and is not a bound.
-               Convention (see `shift_syn`): `..., rv_ancbase, rv_synbase, rv_recbase, <reg>`. *)
-            (* ⚠ TWO REGISTER ARGUMENTS TRAIL THE LIST NOW, not one.  Reading one
-               past the end took `LogicData` - a register NAME - as the classical
-               base, and the program header came out as `c: LogicData + 54`: a
-               declared total with an identifier in it, which is not a number and
-               not a bound.  Convention:
-                 …, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase,
-                    <LogicData>, <LogicalAncilla> *)
+            (* Resolve the scalar by formal name before erasing typed families.
+               Their count can vary; a family identifier is never a record base. *)
             let bits =
-              match List.rev args with
-              | _lreg :: _reg :: cr :: _ -> fold (Add (cr, subst_idx cenv t.t_bits))
-              | _ -> Lit 0
+              match List.assoc_opt rec_base_formal cenv with
+              | Some cr -> fold (Add (cr, subst_idx cenv t.t_bits))
+              | None -> fold (subst_idx cenv t.t_bits)
             in
             let anc = fold (subst_idx cenv t.t_anc) in
             for i = 0 to (match fold t.t_qubits with Lit k -> k | _ -> 0) - 1 do
@@ -944,7 +913,8 @@ let rec totals_env (gs : gadget list) (p : prog) : totals =
           | Some b -> b
           | None -> fold (subst_idx [ (v, last) ] x)
         in
-        let trips = if is_guard_binder v then Lit 1 else fold (Sub (hi, lo)) in
+        let trips = Loop_reservation.reserved
+          (Loop_reservation.admit ~guard_candidate:(is_guard_binder v) ~lo ~hi) in
         (close bb, fold (Mul (trips, close ab)))
     | Stmt s -> (
         match s with
@@ -964,6 +934,8 @@ let rec totals_env (gs : gadget list) (p : prog) : totals =
         | CondMerge (_, a, b) -> seepatch a; seepatch b; (Lit 0, Lit 0)
         | Split (Some st) -> seepatch st.yields; (Lit 0, Lit 0)
         | Frame t | CondFrame (_, t) -> seepatch t; (Lit 0, Lit 0)
+        | PpmRot r -> seepatch r.raxis;
+            (r.rbits.hi, fold (Sub (r.ranc.hi, r.ranc.lo)))
         | _ -> (Lit 0, Lit 0))
   in
   let bits, anc = go p in

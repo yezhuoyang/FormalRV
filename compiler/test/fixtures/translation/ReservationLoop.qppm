@@ -1,0 +1,9 @@
+params n, e
+code surface d=3
+program[q: 1, c: 2]:
+  measure Z q[0] -> c[0]
+  prepare |T> -> ancilla[0]
+  for 0 <= i < n:
+    prepare |CCZ> -> ancilla[7]
+    measure Z ancilla[9] -> c[1]
+    ppmrot(pi/2^e) Z q[0] with i+1 magic states anc[0,i+2) c[2,i+3)

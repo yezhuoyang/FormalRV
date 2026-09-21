@@ -1,0 +1,12 @@
+params i, n
+witness i=0, n=2
+code surface d=1
+
+program[q: 1, c: 3*n]:
+  for n > j >= 0:
+    measure Z data[0] -> c[j]
+  for n > j >= 0:
+    measure Z data[0] -> c[n+j]
+  for 0 <= k < 1:
+    for n > j >= 0:
+      measure Z data[0] -> c[2*n+j]

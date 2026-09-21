@@ -1,0 +1,9 @@
+params n
+code surface d=1
+program[q: 0, c: 1]:
+  if n = 0:
+    prepare |T> -> ancilla[0]
+  else:
+    prepare |Y+> -> ancilla[0]
+  prepare |T> -> ancilla[1]
+  measure Z ancilla[1] -> c[0]
