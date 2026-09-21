@@ -39,6 +39,13 @@ import FormalRV.QParamQEC.Examples
 import FormalRV.QParamQEC.FilePins
 import FormalRV.QParamQEC.FromQecPins
 import FormalRV.QParamQEC.LayoutPins
+
+-- The shared symbolic-arithmetic normal form (docs/design/SYMBOLIC_ARITHMETIC_PLAN.md):
+-- the verified normaliser, its shape pins, and the bridges from `GExpr` and `IdxExpr`.
+import FormalRV.Core.Symbolic.Pins
+import FormalRV.QParamQEC.NExprOfGExpr
+import FormalRV.QParamQEC.NExprOfIdxExpr
+import FormalRV.QParamQEC.NExprBridgePins
 import FormalRV.QParamQEC.OfGExprPins
 import FormalRV.QParamQEC.Render
 import FormalRV.QParamQEC.ResourceModelPins

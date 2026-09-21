@@ -1,0 +1,448 @@
+# Symbolic arithmetic: one verified normal form for parameter expressions
+
+Status: plan, 2026-09-21. Nothing below is implemented. Every file:line is as measured on that
+date on branch `refactor/vanilla-shor-program-layer`. The plan is additive by construction:
+§2.8 is the contract that keeps every existing proof compiling unchanged.
+
+## 0. The symptom and its two causes
+
+`FormalRV/Audit/Gidney2025/70_Gidney2025.prog:520-534` declares `gOnePrime`'s record width as a
+nine-line sum, and then hands each of its six callees a running prefix of that same sum as its
+`cb` argument (`:537-563`). The loop-1 width `W1*(2^w1 - w1 + 2*D - 2)` is written out 34 times
+in that one file. The same shape recurs at every layer:
+
+| artifact | worst line | where it comes from |
+|---|---|---|
+| `70_Gidney2025.prog` | 1,613 chars | hand-written running offsets (author) |
+| `70_Gidney2025.qppm:2998` | 8,264 chars | `Ppmc.counts_with` summing callee resource counts through `fold`, which cannot collect like terms (`compiler/lib/ppmc.ml:479-542`, `gexpr.ml:385-506`) |
+| `80_CainXu2026.qppm:3901` | 21,085 chars | the same resource summation, with sub-terms repeated verbatim (`cm·(bits·6+(bits·100+bits·100+bits·6))` appears twice within the first 300 characters) |
+| `50_Shor.sysprog:48976` | 71,860 chars | `Qec_ast.totals_env` / `Sys_ast.totals_env` joining bands by summing (`qec_ast.ml:807-813`, `sys_ast.ml:926-932`) and the R2 record cursor `mr_next` (`rules2.ml:604-608`), after the unverified printer-side collector `Gexpr.norm` (`gexpr.ml:640-699`) has already run |
+| `ex_Grover.sysprog:3593` | 1,194,450 chars (longest line in the file: 2,599,742) | a schedule start time `@(1 - (1 - (rec + n + 1)))*26000 + …` with 88,907 `+` over guard indicators `1 - (1 - e)`. Every indicator whose `e` has a positive constant term is exactly `1` in ℕ, and no current simplifier knows it |
+
+The `.sysprog` listings under `FormalRV/Examples` are tracked in git and were regenerated on
+2026-09-19: `ex_Grover.sysprog` is 270 MB, `20_Grover.sysprog` 185 MB, `50_Shor_LP2.sysprog`
+77 MB, `50_Shor.sysprog` 30 MB. The 29 MB corpus figure recorded on 2026-09-04 is stale.
+
+Cause 1: **there is no shared, verified normal form.** Five ASTs and eight partial simplifiers
+exist (§1); none is canonical, two are proved sound, and none is used by the audit proofs.
+
+Cause 2: **the program dialect cannot name a width.** `00_GRAMMAR.md` §9.3 forbids `define`
+calls in bodies, `Prog.atom` refuses them (`compiler/lib/prog.ml:551-555`), the Lean parser refuses
+them when `ctx = none` (`FormalRV/QParamSpec/Parser.lean:761-842`), and `GExpr` has no `app` or
+`let` constructor (`FormalRV/QParam/GateLang.lean:40-95`). So an author must inline every width
+at every use, and every consumer re-derives the sum by hand.
+
+The proof side pays the largest bill. In `FormalRV/Audit` there are 12,841 `omega` calls, 9,767
+hand-written `GExpr.` constructor literals, and 7,591 uses of the `valN_*` cast lemmas. The recipe
+for any width or offset side condition is manual every time: `unfold` the width defs with `show`,
+inject every `2^w` fact (`Nat.lt_two_pow_self` 124 times in Gidney2025/Semantic alone), peel the
+monus with `obtain ⟨M, rfl⟩`, inject the nonlinear product facts, then `omega`. Representative
+proofs: `HoareUnloop3StepCells.lean:242-294` (eleven offset equations by hand),
+`HoareUnloop3HalfCells.lean:215-350` (17 conjuncts re-proved per branch),
+`HoareLoop4StepSupport.lean:51-113` (a 26-field structure of `2^` facts), and
+`OnePrime.lean:705-770` (a seven-deep `valN` term tree per resource column).
+
+## 1. Inventory: five representations, eight simplifiers, two verified
+
+| layer | type | file | monus | `x/0` | extra constructors |
+|---|---|---|---|---|---|
+| `.prog` body, `.qppm` | `GExpr` | `FormalRV/QParam/GateLang.lean:40` | yes | `0` | `idx`, `ifLt`, `recBand` |
+| `.prog` spec columns | `SExpr` (exact ℂ tower) | `FormalRV/QParamSpec/QParamExpr.lean:175` | no (true `-`) | exact `/`, `fdiv` | `sum`, `prod`, `app`, `max`, `min`, `shr`, real leaves |
+| `.qec`, `.sysprog` | `IdxExpr` | `FormalRV/QParamQEC/IdxExpr.lean:56` | yes | `0` | `arr`, `tableMax` |
+| OCaml `.prog`/`.qppm` | `Gexpr.gexpr` | `compiler/lib/gexpr.ml:18` | yes | raises | `GSum` (no Lean twin) |
+| OCaml `.qec`/`.sysprog` | `Gexpr.idx` | `compiler/lib/gexpr.ml:71` | yes | raises (`idx_eval`) | `TableMax` |
+
+`IdxExpr` cannot reuse `GExpr` because R2 forbids `FormalRV/QEC/**` from importing
+`FormalRV.Shor.*` (`scripts/check_layering.py:90`); `QParamQEC/OfGExpr.lean:40-77` is the one-way
+bridge, with `recBand` refused.
+
+| simplifier | where | what | verified |
+|---|---|---|---|
+| `normE` | `FormalRV/QParamSpec/Core/Normalise.lean:29-78` | constant folding, unit/zero laws, closed `ifLt` | yes, `normE_eval` |
+| `affineIn`/`slackOver`/`dischargeAffine` | `FormalRV/QParamSpec/Parser.lean:2118-2203` | `c·v + k < c·b + j` under one binder | lemma per rule, procedure unverified |
+| `IndexEquality.cancel` | `FormalRV/QParamSpecSys/IndexEquality.lean:12-117` | cancel common addends | yes, `Cancellation.sound` |
+| `Gexpr.fold` | `compiler/lib/gexpr.ml:385-506` | folding, trailing-literal reassociation, guard clamp | no |
+| `Gexpr.norm` / `collect_sum` | `gexpr.ml:640-699`, `:166-195` | flatten an `Add` spine, sum literals, collect like terms by syntactic factor | no |
+| `Nat_inequality.le` | `compiler/lib/nat_inequality.ml` | budgeted linear ≤ with monus, `2^n ≥ n+1`, product bounds | no |
+| `Index_equivalence` | `compiler/lib/index_equivalence.ml` | hash-consed commutative equality, cancellation inside monus | no ("tested separately") |
+| `Prog.fold_e` | `compiler/lib/prog.ml:205-225` | zero/one folding on derived counts | no |
+
+The compiler's own rule, written three times (`gexpr.ml:450`, `:655`, `:163`): *a printer-side
+simplification must never claim two different expressions are one.* Today that is a policy. The
+plan turns it into a theorem.
+
+## 2. Constraints any shared system must respect
+
+1. **Semantics is ℕ with monus, floor and total division.** `a - b` truncates, `a / 0 = 0`,
+   `a % 0 = a`, an unbound name reads `0` (`GateLang.lean:137-155`, `IdxExpr.lean:114-126`). The
+   normal form must be exact with respect to these evaluators for **every** environment.
+   Consequence: `+`, `*` and literal `^` form a commutative semiring and get a true canonical
+   polynomial form; monus, division, modulus, `ifLt`, table reads and bounded sums are **atoms**,
+   simplified only by rules that hold in ℕ without side conditions, or under a side condition the
+   system itself proves.
+2. **No normaliser decides a symbolic comparison.** `Core/PlacementLimit.lean` §1 is the
+   compiled refutation. `ifLt x y a b` stays an atom unless `x < y` is closed or the ≤ procedure
+   decides it.
+3. **Kernel reducibility.** Proofs will evaluate the normaliser on concrete trees with several
+   thousand nodes. A `termination_by` definition does not reduce in the kernel, and `rfl` in the
+   elaborator blows up where the aux-lemma route does not (`QParamSpecPPM/KernelSyntax.lean:5-33`).
+   Every function is structural or fuel-indexed, and the tactics go through `mkAuxLemma`.
+4. **Layering.** The shared module must be importable from `FormalRV/QEC/**`, `FormalRV/QParam`,
+   the readers of the generated stages and the audit lanes. That means a zero-import leaf under
+   `FormalRV/Core/` (R5: Core imports only Core and Mathlib), never under `Shor.*` or `Audit.*`.
+5. **Byte identity.** `progc --check` now proves idempotence against the artifact on disk, not
+   agreement with Lean (`compiler/README.md:124-136`; the Lean emitter is stale). So the printed
+   form of a `.qppm` **may** change, but only with a regeneration step, and 1,017 Lean
+   `from "…qppm|qec|sysprog"` bindings plus 417 modules using kernel-rfl or round-trip pins read
+   that text. `.sysprog` listings must re-print character for character in CI
+   (`.github/workflows/lean_action_ci.yml:161`).
+6. **The spec tower is exact.** `SExpr.sub` is true subtraction and `SExpr.div` is exact; a ℕ
+   reading of a spec expression carries side conditions (`valN_sub` needs `y ≤ x`, `valN_mod`
+   needs `0 < y`, `FormalRV/QParamSpec/Basis/Rail.lean:628-651`). The bridge must surface those as
+   goals, never assume them.
+7. **The `.prog` is authored.** No pass rewrites a source program. Canonical forms are emitted
+   into generated stages and reports, and offered to the author as a checked suggestion.
+
+### 2.8 The compatibility contract with existing proofs
+
+The audit lanes are the work of many sessions, and some are in flight. The plan is built so
+that their proofs keep compiling unchanged, and where a change is unavoidable it is one
+mechanical edit. Each guarantee is checkable:
+
+- **G1 Additive only.** No existing Lean type, constructor, evaluator, parser, printer, theorem,
+  tactic or namespace is changed, renamed, moved or deleted. Every new declaration lives in a
+  new leaf module (rule R9 of `docs/reference/ARCHITECTURE.md`), so Phases 1–3 rebuild no
+  existing module. `normE`, `dischargeAffine`, `IndexEquality.cancel` and their theorems stay
+  exactly as they are. The one exception is Phase 5: one parser arm in each dialect, owner-gated.
+- **G2 No artifact changes by default.** Canonical emission sits behind a flag. An artifact that
+  a proof binds to is regenerated only in a change that rebuilds that lane green, and only after
+  its owner has been told; paper roots under `Audit/` change only on the owner's ruling. This is
+  the existing policy that paper snapshots keep their bytes because other audits bind to them
+  (`docs/design/PAPER_PIPELINE_CONTINUATION.md`).
+- **G3 Values by theorem, trees where proofs match trees.** `norm_eval` and `toExpr_eval` make
+  every canonical re-spelling value-preserving. Where a proof pattern-matches a parsed tree, the
+  tree itself is preserved: Phase 5's inlining is tree-identical, checked by `decide`, so the
+  regenerated `.qppm` is byte-identical.
+- **G4 Twins, not rewrites.** The Phase 2 pilots are twin theorems in new modules. Migrating an
+  existing proof is the lane owner's choice (Phase 6), never a sweep and never a gate.
+- **G5 The parser's report is untouched.** The wire-obligation checker and its `CheckReport`
+  counts are not modified; `le?` is offered beside it, not inside it.
+- **G6 OCaml names survive.** `Gexpr.norm`, `collect_sum`, `Index_equivalence` and
+  `Nat_inequality` keep their names, signatures and tests as wrappers for at least one full
+  corpus cycle. `Gexpr.fold` and the `.qppm` byte-identity check are untouched until the owner
+  switches `.qppm` emission.
+- **G7 Coordination.** Before any artifact regeneration: the Phase 0 inventory names the bound
+  lanes and their owners, `scripts/affected_build.py` sizes the rebuild, and
+  `scripts/check_audit_layout.py` runs afterwards. No `--write` on a paper root without the
+  ruling.
+
+## 3. Design
+
+### 3.1 One shared index language: `NExpr`
+
+`FormalRV/Core/Symbolic/NExpr.lean`, zero FormalRV imports, namespace `FormalRV.Symbolic`:
+
+```
+inductive NExpr
+  | var (s : String) | lit (n : Nat)
+  | add | sub | mul | div | pow | mod        (a b : NExpr)
+  | arr (name : String) (i : NExpr)          -- GExpr.idx / IdxExpr.arr
+  | ifLt (x y a b : NExpr)
+  | tableMax (name : String) (bound : NExpr)
+  | sum (v : String) (bound body : NExpr)    -- the OCaml GSum, for resource columns
+```
+
+with `NExpr.eval (env : String → Nat) (aenv : List (String × (Nat → Nat)))` copying the two
+existing evaluators arm for arm. `NExpr` is the union of `GExpr` (minus `recBand`, which reads a
+runtime register and is refused exactly as `OfGExpr` refuses it) and `IdxExpr`. It is the type
+the normaliser is written against, once. The existing types are not replaced by this plan; three
+bridges embed into it (§3.4). Retiring `IdxExpr` in favour of `NExpr` is a later, optional step.
+
+### 3.2 The normal form: sum of products over canonical atoms
+
+`FormalRV/Core/Symbolic/NF.lean`. No nested inductive is needed: an atom **is** a canonical
+`NExpr` subtree, so the polynomial is plain list data over `NExpr`.
+
+```
+Mono := List (NExpr × Nat)      -- atom, exponent ≥ 1; sorted by the atom order, no repeats
+Poly := List (Mono × Nat)       -- monomial, coefficient ≥ 1; sorted by the monomial order
+                                -- [] is 0; ([], c) is the constant c
+```
+
+Atoms are `var`, `arr`, `pow` with a non-literal base or a non-literal exponent, `sub`, `div`,
+`mod`, `ifLt`, `tableMax`, `sum`, each with canonical children. A **total structural order** on
+`NExpr` (written by hand in both implementations: constructor order first, then children, strings
+by code points) fixes term order. Order is canonical, not first-occurrence: the same value prints
+the same bytes from either compiler and from any input spelling.
+
+Operations, each with a soundness theorem `eval (op p q) = eval p OP eval q`:
+
+- `Poly.add`, `Poly.mul` (distribute, merge, resort), `Poly.powLit` for a literal exponent up to
+  a small bound, otherwise a `pow` atom.
+- `pow`: literal base and exponent fold; `x^0 = 1`, `x^1 = x`; `x^a · x^b = x^(a+b)` merged into
+  one atom; the constant part of an exponent is split off, so `2^(w+1)` normalises to `2·2^w`
+  and `2^(2*w3)` stays one atom (Decision D1).
+- `sub`, all sound in ℕ without side conditions: `a - 0 = a`, `0 - b = 0`, literals fold,
+  `a - a = 0`, `(a - b) - c = a - (b + c)`, and the common part of two polynomials cancels
+  (`(P + Q) - (P + R) = Q - R`, coefficient-wise minimum). Guarded: `(x + a) - b = x + (a - b)`
+  when the ≤ procedure proves `b ≤ a`; `a - b = 0` when it proves `a ≤ b`. The second guarded
+  rule is what the Grover line of §0 needs: `1 - (rec + n + 1)` is `0` because `le?` reads
+  `1 ≤ rec + n + 1` off the constant term, so the indicator `1 - (1 - (rec + n + 1))` is the
+  literal `1` and the 88,907-term sum collapses to a handful of monomials.
+- `div`, `mod`: `a / 1 = a`, `0 / b = 0`, `a / 0 = 0`, `a % 1 = 0`, `a % 0 = a`, literals fold,
+  `(k·P) / k = P` and `(k·P) % k = 0` for a literal `k ≥ 1`. Nothing else.
+- `ifLt`: equal branches collapse; a closed comparison decides; otherwise an atom.
+- `sum`: an atom in v1. Closed forms for a polynomial body (Faulhaber up to degree 2, and the
+  binder-free body `(hi - lo)·w` that `loop_counts` already special-cases) are v2 (Decision D5).
+
+`norm : NExpr → Poly` is structural, children first. `Poly.toExpr : Poly → NExpr` re-expresses
+the polynomial as a left-nested sum of products in canonical order. Distribution can enlarge a
+product of sums (a `k`-term by `m`-term product has `k·m` monomials before collection), so the
+printer also offers `toExprFactored`, which pulls the most frequent atom out of the monomials
+that share it; which form a stage prints is measured on the corpus in Phase 3, not guessed. Both
+printers are proved value-preserving. Theorems:
+
+- `norm_eval : (norm e).eval env aenv = e.eval env aenv`
+- `toExpr_eval : (p.toExpr).eval env aenv = p.eval env aenv`
+- `norm_toExpr_norm : norm (toExpr (norm e)) = norm e` (idempotence, the canonicity witness)
+- `eq_of_norm_eq : norm a = norm b → ∀ env aenv, a.eval env aenv = b.eval env aenv`
+
+### 3.3 The conservative order: `Poly.le?`
+
+`FormalRV/Core/Symbolic/Le.lean`. `le? (hyps : List (Poly × Poly)) (p q : Poly) : Bool`, sound
+when `true`: `∀ env aenv, hyps hold → p.eval ≤ q.eval`. It is the port of
+`nat_inequality.ml` and of `dischargeAffine`, proved once:
+
+1. coefficient-wise domination after cancelling the common part;
+2. atom bounds used one at a time under a budget: `a - b ≤ a`, `a / b ≤ a`, `a % b ≤ a`,
+   `n + 1 ≤ 2^n`, `ifLt _ _ a b ≤ a + b`, `tableMax` entries below their max
+   (`QParamQEC/TableMax.lean`);
+3. hypotheses from the context (a `requires` conjunct such as `2 ≤ W3a` or `cl ≤ D`) as
+   substitutable linear facts.
+
+Anything it cannot decide is left to `omega` after the preprocessing tactic below; `le?` exists
+so that the compiler and the parser's wire-obligation checker can discharge the common shapes
+with a proof behind them.
+
+### 3.4 Three bridges
+
+- `GExpr.toN : GExpr → Option NExpr` (`none` on `recBand`), with
+  `GExpr.eval e = (toN e).eval` whenever `toN e = some _`. Lives next to `OfGExpr.lean`.
+- `IdxExpr.toN : IdxExpr → NExpr`, total and injective, with `ofN : NExpr → Option IdxExpr`
+  (`none` on `ifLt`, which `ofGExpr` already lowers to an Iverson bracket) and both eval laws.
+- `SExpr.toN? : SExpr → Option (NExpr × List Obligation)` for the ℕ fragment (`var lit add sub
+  mul fdiv mod pow shr max min idx`), with the theorem that under `hv : ∀ s, c.lookupVar s = (v s
+  : ℂ)` and the listed obligations (`y ≤ x` for each `sub`, `0 < y` for each `mod`),
+  `SExpr.evalF de fuel c e = ((toN e).eval v : ℂ)`. This is the `valN_*` family
+  (`Basis/Rail.lean:605-670`) assembled by a function instead of by hand.
+
+### 3.5 Tactics
+
+`FormalRV/Core/Symbolic/Tactics.lean`, all routed through the aux-lemma kernel path that
+`qppm_kernel_rfl` already uses:
+
+| tactic | closes | how |
+|---|---|---|
+| `nexpr_eq` | `e₁.eval env aenv = e₂.eval env aenv` (any of the three source types) | `norm (toN e₁) = norm (toN e₂)` by kernel `rfl`, then `eq_of_norm_eq` |
+| `nexpr_le` | `e₁.eval … ≤ e₂.eval …`, `<` | `le?` with hypotheses harvested from the context |
+| `nexpr_prep` | nothing; rewrites the goal | normalise both sides, `generalize` every atom to a fresh ℕ variable, inject the atom facts (`Nat.sub_le`, `Nat.div_le_self`, `Nat.mod_le`, `Nat.lt_two_pow_self`, `Nat.mod_lt`), leaving an `omega` or `nlinarith` shaped goal |
+| `sexpr_nat` | `SExpr.evalF de fuel c e = ((n : ℕ) : ℂ)` | builds the `valN` tree from `toN?`, emits each obligation as a goal and tries `nexpr_le` on it |
+
+`nexpr_prep` is the manual recipe of §0 made mechanical. It is the tactic most proofs will use,
+because most side conditions are linear once the atoms are named.
+
+### 3.6 The OCaml twin and the agreement test
+
+`compiler/lib/nat_poly.ml`: the same `Poly` representation over `Gexpr.idx` (and over `gexpr`
+via the existing `of_gexpr`), the same order, the same rule set, in the same order of
+application. `Gexpr.norm`, `collect_sum`, `Index_equivalence` and `Nat_inequality` become thin
+wrappers over it and keep their names, signatures and tests (G6); deleting them is a separate
+cleanup after one full corpus cycle. `Gexpr.fold` stays untouched until the owner switches
+`.qppm` emission, because `Ppmc` prints through it.
+
+Agreement is tested two ways, both patterns already in the tree:
+
+- **Corpus differential**: `compiler/test/nat_poly_agreement.ml` walks every expression in every
+  `.qppm`, `.qec` and `.sysprog` (54 + 278 + 584 files), normalises it, and writes
+  `(source, canonical)` pairs; a Lean driver (`scripts/CheckNatPolyAgreement.lean`) reparses each
+  pair and checks `norm source = norm canonical` and that Lean's printer reproduces the OCaml
+  string byte for byte.
+- **Certified export**: `--export` emits a Lean file of `example : norm e = p := by decide`
+  lines, the route `index_cancellation.ml --export` already takes.
+
+The `x / 0` divergence (Lean `0`, OCaml `idx_eval` raises, `gexpr.ml:107-129`) is left alone:
+the refusal is behaviour the witness checks report on. The OCaml `Poly` evaluator used by the
+differential test follows the Lean convention, as `Resource_expr.eval` already does
+(`resource_expr.ml:76-77`), and the divergence stays documented where it is.
+
+### 3.7 Where the pass runs, per layer
+
+| layer | today | after |
+|---|---|---|
+| `.prog` (authored) | widths and offsets inlined by hand | unchanged source. `progc --canon-report` writes, per unit, each header width, call argument and loop bound in canonical form next to the source text, as a Markdown report under `compiler/_scratch` (review aid). Phase 5 adds named widths. |
+| `.qppm` | `counts_with` sums through `fold`; header printed raw | behind `--canon`: counts accumulate as `Poly`; header widths and resource columns print `toExpr` in the `.qppm` dialect (`·`, ` mod `). With the flag off the output is byte-identical to today; artifacts bound by proofs are regenerated only per lane (G2). |
+| `.qec`, `.sysprog` | `fold_pr = norm ∘ fold` at print time only; `totals_env` sums bands quadratically | behind the same flag: `totals_env` and the R2 cursor accumulate as `Poly`; `fold_pr = print ∘ toExpr ∘ norm`, whose text is a fixed point of the Lean printer so `#sys_roundtrip` holds. Declared bounds are checked **symbolically** against the derived footprint (`le?`), where `Ssa_check.check_declared` today compares only a `Lit` at the witness point (`ssa_check.ml:1790-1826`). |
+| Lean readers | parse raw text | unchanged grammar; the canonical printer emits only what `IdxRead` and `parseExpr` accept, pinned by the existing round-trip harnesses (`QParamSys/RoundTrip.lean:151-156`). |
+| Lean proofs | manual recipe | `nexpr_eq` / `nexpr_le` / `nexpr_prep` / `sexpr_nat` |
+
+## 4. Phases
+
+Each phase ends green (`lake build`, `dune test`, the layout and layering scripts) and is
+independently useful. Sizes are working estimates for one person.
+
+**Phase 0 — prerequisites and baseline (2–3 days).**
+- Commit `compiler/`: 277 files are untracked and 27 modified (`git status --short compiler`),
+  so there is no baseline to diff a compiler change against.
+- `scripts/measure_expr_sizes.py`: per artifact, bytes, longest line, node count and distinct
+  atom count of every expression; JSON to `compiler/_scratch/expr_sizes/`. Record the numbers
+  in this document's §0 table. Measure before and after each sub-step of Phase 4.
+- Inventory of text-bound Lean modules: the 1,017 `from "…"` bindings and the 417 pin modules,
+  grouped by artifact, so the regeneration blast radius is known before Phase 4.
+- Add a CI job that runs `dune build && dune test` (CI runs no OCaml today).
+
+**Phase 1 — the Lean core (1–2 weeks).**
+`NExpr`, `Poly`, `norm`, `toExpr`, `le?`, the order, the printers for both dialects, all
+soundness theorems, `#verify_clean`. Property pins in the `OfGExprPins` style: `norm_eval` and
+`le?` checked by `#guard` at a fixed grid of environments on the corpus' worst expressions.
+Acceptance: `decide` on `norm` of the 8,264-character `70_Gidney2025.qppm:2998` resource
+expression finishes through the aux-lemma route within the default heartbeat budget.
+
+**Phase 2 — bridges and tactics, piloted (1–2 weeks).**
+The three bridges, the four tactics, and four pilot **twins**: `band_split`
+(`HoareUnloop3StepCells.lean:242-294`), `trip_req` (`HoareUnloop3HalfCells.lean:215-350`),
+`relStride_split` (`HoareTailRow.lean:74-81`), `toffL3_app_value` (`OnePrime.lean:705-740`).
+Each twin proves the same statement in a new leaf module (`…_via_nexpr`) and the original proof
+is left untouched, so no lane owner sees a diff (G4). Acceptance: each twin builds through
+`scripts/build_hoare.py --target` and is shorter; both line counts go into this document.
+Nothing that exists is edited.
+
+**Phase 3 — the OCaml twin (1 week).**
+`nat_poly.ml`, the wrappers, the corpus differential and the certified export, `idx_eval`
+totalised. Acceptance: 100 % agreement on the corpus, `dune test` green, the four old reasoners
+deleted.
+
+**Phase 4 — emitters behind a flag (1 week), then regeneration per lane on request.**
+The canonical path is added to all three emitters behind one flag (`--canon`); the default
+output stays byte-identical and `progc --check` stays green without regenerating anything.
+Lower layers first: `totals_env`, the R2 cursor, `fold_pr`. Then `.qppm`: `counts_with`, the
+header, the resource columns; `QParamSpecPPM/ResourceColumn.lean` reads the canonical text. Add
+the symbolic declared-bound check. Regeneration is per artifact, in this order: (1) artifacts
+with no Lean binding in the Phase 0 inventory; (2) bound artifacts under `FormalRV/Examples`,
+one lane at a time, with that lane rebuilt green in the same change and its owner told first;
+(3) paper roots under `FormalRV/Audit` only on the owner's ruling (G2). Acceptance: `--canon`
+output for every artifact reparses to the same values as the shipped text (the differential
+test); for every regenerated artifact the Phase 0 metrics improve or are explained, and the
+Grover schedule line of §0 collapses; with the flag off, no artifact and no proof changes.
+
+**Phase 5 — named widths in the program dialect (owner ruling required).**
+Amend `00_GRAMMAR.md` §9.3: a `define` whose body lies in the ℕ fragment of §3.4 (no `Σ`, no
+real leaf, no amplitude, non-recursive) may be applied in a header width, a call argument or a
+loop bound; both parsers inline it at parse time as one parenthesised subtree, so `GExpr` gains
+no constructor and the parsed tree is **identical** to the one the hand-written text produces
+(`+` is left-associative in both parsers, so `cb + wL1(…) + wL2(…)` and the original spelling
+build the same tree). Spec columns are not touched: they already accept `define` calls, and
+their text is bound by fuelled `evalF` proofs. Apply it to the body positions of
+`70_Gidney2025.prog`: six width `define`s, the header becomes `c: cb + wL1(…) + … + wU2(…)`,
+each callee's `cb` a prefix. A compiled `example` per unit proves by `decide` that the newly
+parsed unit **equals** the old one as a tree (stronger than `nexpr_eq`), so every proof that
+pattern-matches the parsed program stays valid unchanged (G3), and the regenerated `.qppm` is
+byte-identical. Acceptance: `progc --check` reports the Gidney artifact unchanged,
+`scripts/build_hoare.py` reparses every Gidney binding green with no proof edited, the 34
+copies gone.
+
+**Phase 6 — opportunistic migration (ongoing).**
+Voluntary, by the lane's owner, when a lane is touched for another reason: replace its manual
+arithmetic with the tactics; retire `Layout`/`geo`/`pow3` structures where `nexpr_prep` subsumes
+them. Never a sweep, never a gate (G4).
+
+## 5. Decisions for the owner
+
+| id | question | recommendation |
+|---|---|---|
+| D1 | Split the constant part of an exponent (`2^(w+1)` → `2·2^w`)? | Yes: it is what makes `2^w` a reusable atom across the corpus. |
+| D2 | Canonical structural term order vs. first-occurrence order? | Structural. Byte-stable across compilers and spellings; the one-time cost is that every regenerated line changes once. |
+| D3 | Regenerate bound artifacts (the 54 `.qppm`, the bound `.qec`/`.sysprog`), or keep canonical emission opt-in? | Opt-in, per lane, unbound artifacts first; paper roots only on your ruling (G2). The `.qppm` obligation is idempotence only, so a switch is cheap whenever a lane's owner wants it. |
+| D4 | Phase 5 mechanism: ℕ-fragment `define` in bodies, inlined at parse, vs. a new `let`/`width` keyword? | Inlined `define`: one grammar, no new constructor, no new keyword, and the equivalence is checkable. |
+| D5 | Bounded sums (`Σ`, 9 of 458 `.qppm` resource lines): atom in v1, closed forms in v2? | Atom now; closed forms after Phase 4 if those nine lines still dominate. |
+| D6 | Retire `IdxExpr` into `NExpr` later? | Defer; the bridges make it unnecessary for this plan. |
+
+## 6. Risks and their controls
+
+- **Kernel cost on large trees.** Structural or fuel-indexed definitions only; aux-lemma route;
+  Phase 1 acceptance runs the worst corpus line first, not last.
+- **A false rule.** Every rule has a theorem; property pins at a grid of environments in both
+  implementations; the certified export. Monus and division rules are the smallest set the
+  corpus needs, not the largest set that is true.
+- **Breaking another agent's proof.** Controlled by the contract of §2.8: additive leaf modules,
+  no renames or moves, twins instead of rewrites, canonical emission behind a flag, regeneration
+  per lane with its owner told first. The Phase 0 inventory is the list of who must be told
+  before any artifact changes.
+- **Distribution blow-up.** A fully distributed polynomial can be larger than the factored
+  source for products of long sums. Control: the corpus differential reports the size of every
+  normalised expression against its source, and a stage prints the factored form wherever the
+  distributed one is larger. Equality decisions always use the distributed form.
+- **Regeneration blast radius.** Lower layers first; the Phase 0 inventory names every affected
+  pin; `scripts/affected_build.py` sizes each rebuild.
+- **Implementation drift between OCaml and Lean.** The corpus differential runs in `dune test`,
+  and `dune test` runs in CI after Phase 0.
+- **Scope creep into deciding nonlinear arithmetic.** Explicit non-goal. `le?` is conservative and
+  `nexpr_prep` hands the residue to `omega`; anything harder stays a manual proof.
+- **Breaking `ports-exactly` pins.** Normalisation is never applied to a parsed circuit; it is
+  applied to derived counts, emitted stages and proof goals.
+
+## 7. What this plan does not change
+
+`GExpr.eval` and `IdxExpr.eval`; the authored `.prog` sources (except the Phase 5 edit, which is
+the owner's); `PlacementLimit` (symbolic comparisons remain undecidable by normalisation); the
+`Cost` model and `leafCensus`; the grammar of the three generated stages.
+
+## 8. Execution log
+
+### 2026-09-21 — Phase 0 baseline, Phase 1 core
+
+Baseline, from `python scripts/measure_expr_sizes.py` (report under `compiler/_scratch/expr_sizes/`):
+
+| layer | files | bytes | lines over 1,000 chars | worst line |
+|---|---:|---:|---:|---:|
+| `.prog` | 22 | 504,294 | 8 | 1,677 |
+| `.qppm` | 86 | 1,428,059 | 52 | 22,448 |
+| `.qec` | 281 | 18,302,587 | 2,797 | 10,287 |
+| `.sysprog` | 593 | 731,555,063 | 52,283 | 2,599,742 |
+
+Binding inventory, from `python scripts/inventory_artifact_bindings.py`: `.prog` 20 of 22 bound
+(551 binding lines), `.qppm` 42 of 54, `.qec` 107 of 277, `.sysprog` 447 of 584; the three paper
+`.prog` roots carry 95 to 113 binding lines each. So 12 `.qppm`, 170 `.qec` and 137 `.sysprog`
+artifacts are unbound and are the Phase 4 regeneration order's first tranche.
+
+Phase 1 landed, additive, all green: `FormalRV/Core/Symbolic/NExpr.lean` (the shared language,
+its evaluator, the hand-written total order), `FormalRV/Core/Symbolic/Poly.lean` (the normal
+form, every operation with its soundness theorem, `norm`, `norm_eval`, `eq_of_norm_eq`,
+`canon_eval`, `le_of_norm_le`), `FormalRV/Core/Symbolic/Pins.lean` (`#verify_clean` on the four
+theorems, shape pins, kernel `decide` checks), and the two bridges
+`FormalRV/QParamQEC/NExprOfGExpr.lean`, `FormalRV/QParamQEC/NExprOfIdxExpr.lean` with `canon`
+and `canon_eval` per source type. Design detail that emerged: the monus reassociation rule needs
+the normaliser to re-normalise an atom's operands, so `norm` is one structural pass (`normStep`)
+under a fuel (`normF`) that only bounds how deep a monus chain is flattened; soundness holds at
+every fuel. The `.qppm`-side bridge refuses `recBand`, the `.qec`-side `ofN` refuses `ifLt` and
+`sum`, exactly as `OfGExpr` already does.
+
+A rule the corpus forced: a power never nests. The frozen `.qppm` printer spells
+`pow (pow 2 w) 2` as `2^(w)^(2)`, which its own parser reads back as `2^(w^2)`, so two copies of
+a power atom merge into one exponent (`(2^w)·(2^w)` is `2^(2·w)`) and a raised bare power scales
+its exponent. `FormalRV/QParamQEC/NExprBridgePins.lean` pins that the canonical text of both
+layers re-parses to the same tree through the layers' own printers and parsers.
+
+Phase 1 acceptance, measured on the corpus (interpreter and kernel):
+
+| expression | source | nodes | canonical | terms | kernel `decide` |
+|---|---:|---:|---:|---:|---:|
+| `70_Gidney2025.qppm:2998` `meas` column | 3,520 chars | 1,967 | 2,102 chars | 91 | 27 s wall, default heartbeats |
+| `80_CainXu2026.qppm:3901` `meas` column | 9,245 chars | 5,181 | 1,936 chars | 32 | 11 s wall |
+| `20_Grover.sysprog:3599` start time | 1,194,365 chars | 355,723 | 278,555 chars | 18 | not attempted |
+
+All three re-normalise to themselves (idempotent). The Grover line's 88,907 guard indicators
+fold as predicted; what remains are 18 terms whose atoms are genuinely symbolic guards such as
+`1 - (1 - (anc - 1 + (1 - anc)))`, which no sound rule decides.
+
+Not done: the tactics (§3.5), the `SExpr` bridge, the OCaml twin, any emitter change. Nothing
+existing was edited except four import lines in `FormalRV.lean`.
