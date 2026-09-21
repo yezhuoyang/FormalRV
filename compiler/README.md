@@ -56,6 +56,7 @@ rules, machine-sensitive regressions, independent VM audit, and remaining synthe
 
 ```
 qppmc progc [--check] [--write] [names...]   .prog  -> .qppm      (new, 2026-09-01)
+qppmc progc --canon --out DIR [names...]      .prog  -> .qppm      canonical columns, written under DIR only
 prepare_qppm UNIT -o candidate.qppm         generate without replacing the canonical input
 qppmc qec    <in.qppm> [--machine FILE] [-d N] [-o out.qec]
 qppmc sys    <in.qppm> [--machine FILE] [-d N] [-o out.qec]
@@ -134,6 +135,18 @@ old text, defects included, so re-running it would REVERT three findings.  Do no
 divergence between the two as evidence about this side until that emitter carries the same three
 fixes; `FIXES.md` in the review folder lists them and the Lean reader arms the lower two layers
 now need.
+
+### `--canon` — the shared normal form, off by default (2026-09-21)
+
+`docs/design/SYMBOLIC_ARITHMETIC_PLAN.md` §3.7.  `progc`, `qec`, `sys`, `lower` and `qec_sys`
+accept `--canon`: derived expressions (the `.qppm` header widths and `meas`/`frame`/`magicT`
+columns; every `.qec`/`.sysprog` index) are then spelled through `lib/nat_poly.ml`, the OCaml
+twin of the verified normaliser `FormalRV/Core/Symbolic/Poly.lean`.  Program terms are never
+touched.  With the flag off every printer is byte-for-byte what it was; the corpus agreement
+test (`test/nat_poly_agreement.ml --canon` + `scripts/CheckNatPolyAgreement.lean`) shows Lean
+re-normalises the canonical text to the same value and re-prints the same bytes.  `progc
+--out DIR` writes compiled units under DIR so canonical output can be inspected without
+touching an artifact.
 
 ### ★★★ The acceptance test is BYTE IDENTITY, and nothing else would do
 

@@ -651,6 +651,14 @@ let spec_lines ?continuity ?readout_continuity (c : counts) (inherited : string 
   let inherited = annotate_outcomes ?readout_continuity (pretty e) inherited in
   annotate_quantum ?continuity (paren_e e) inherited @ compilation_checks
 
+(* The `.qppm` printer's hook, the twin of `Qec_print.render_normalizer`: `None` prints the
+   accumulated counts and the declared widths as they are (the byte-identity obligation of
+   `progc --check`); `Canon_emit.enable` installs the shared normal form's re-spelling behind
+   `--canon` (docs/design/SYMBOLIC_ARITHMETIC_PLAN.md §3.7).  Never applied to a program term. *)
+let render_normalizer : (gexpr -> gexpr) option ref = ref None
+let pretty_col (e : gexpr) : string =
+  match !render_normalizer with Some f -> pretty (f e) | None -> pretty e
+
 let render_gadget (g : ppm_gadget) : string list =
   (("gadget " ^ g.qname ^ "(" ^ String.concat ", " g.qparams ^ "):") :: render_body 2 g.qbody)
   @ [ "" ]
@@ -725,11 +733,11 @@ let assemble (f : prog_file) (src_lines : string list) (gs : ppm_gadget list)
   let body = render_body 2 prog in
   let prog_txt =
     if body = [] then []
-    else ("program[q: " ^ pretty qubits ^ ", c: " ^ pretty cwidth ^ "]:") :: body
+    else ("program[q: " ^ pretty_col qubits ^ ", c: " ^ pretty_col cwidth ^ "]:") :: body
   in
   let res_line (x : counts) extra =
-    "  resource   { meas: " ^ pretty x.meas ^ ", frame: " ^ pretty x.frame ^ ", magicT: "
-    ^ pretty x.magic_t ^ ", synthEps: " ^ pretty (fold_e x.synth_eps) ^ extra ^ " }"
+    "  resource   { meas: " ^ pretty_col x.meas ^ ", frame: " ^ pretty_col x.frame ^ ", magicT: "
+    ^ pretty_col x.magic_t ^ ", synthEps: " ^ pretty (fold_e x.synth_eps) ^ extra ^ " }"
   in
   let gadget_specs =
     List.map

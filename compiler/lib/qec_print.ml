@@ -17,7 +17,13 @@ open Gexpr
    through that one and `progc --check` is 20/22 byte-identical against the
    Lean emitter.  Value-preserving, so a number this changes was already the
    same number - only its spelling was hundreds of terms long. *)
-let fold_pr (e : idx) : idx = norm (fold e)
+(* The same hook `Sys_ast.render_normalizer` gives the .sysprog printer: `None` is today's
+   `norm`, and `Canon_emit.enable` installs the shared normal form's re-spelling behind the
+   `--canon` flag (docs/design/SYMBOLIC_ARITHMETIC_PLAN.md §3.7).  Default output is unchanged. *)
+let render_normalizer : (idx -> idx) option ref = ref None
+let fold_pr (e : idx) : idx =
+  let normalize = Option.value ~default:norm !render_normalizer in
+  normalize (fold e)
 open Qec_ast
 
 let buf = Buffer.create 65536

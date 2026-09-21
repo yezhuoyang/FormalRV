@@ -413,3 +413,9 @@ let canon_gexpr (e : gexpr) : gexpr option =
   match of_gexpr e with
   | None -> None
   | Some n -> to_gexpr (poly_to_expr (norm n))
+
+(** The printer hook: the canonical re-spelling, falling back to today's `Gexpr.norm` where an
+    index has no image (it always has one — `to_idx` refuses only `ifLt` and `sum`, which
+    `of_idx` never builds — but the fallback keeps the hook total). *)
+let canon_norm (e : idx) : idx =
+  match canon_idx e with Some c -> c | None -> Gexpr.norm e

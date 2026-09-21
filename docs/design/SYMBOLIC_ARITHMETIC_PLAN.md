@@ -512,5 +512,41 @@ The plan's Phase 3 item "the old reasoners become wrappers" is deferred to Phase
 `Gexpr.norm` through the twin would change today's `.qec`/`.sysprog` bytes, and G2 puts every
 such change behind the `--canon` flag.
 
-Not done: the emitters (Phase 4). Nothing existing was edited except six import lines in
-`FormalRV.lean` and one test stanza appended to `compiler/test/dune`.
+### 2026-09-21 — Phase 4, first increment: canonical emission behind `--canon`
+
+All three emitters now spell their derived expressions through the shared normal form when,
+and only when, `--canon` is given: `qppmc progc --canon` (the `program[q: …, c: …]` header and
+the `meas`/`frame`/`magicT` resource columns; `synthEps` and every program term are untouched),
+`qppmc qec|sys|lower --canon` and `qec_sys --canon` (every index the `.qec` and `.sysprog`
+printers write, through the same `render_normalizer` hook the `.sysprog` printer already had
+and the `.qec` printer now has). `compiler/lib/canon_emit.ml` is the switch; with it off every
+printer is byte-for-byte what it was. `qppmc progc --out DIR` writes compiled units under DIR
+so canonical output can be inspected without touching an artifact (G2).
+
+Measured (default vs `--canon`, same compiler, same inputs):
+
+| output | bytes | longest line |
+|---|---:|---:|
+| `70_Gidney2025.qppm` | 232,251 → 206,526 | 8,053 → 4,764 |
+| `80_CainXu2026.qppm` | 324,606 → 236,554 | 20,701 → 4,870 |
+| `10_DJ.sysprog` (Examples/DJ, via `qppmc sys`) | 192,872,419 → 180,657,316 | 7,731,284 → 174,856 |
+| `10_DJ.qec` | 101,096 → 100,940 | 313 → 313 |
+
+The canonical `.sysprog` of `Examples/QParamPPM/10_DJ` passes `#sys_roundtrip` (the CI
+character-for-character reader check). The canonical `.qec` could not be round-tripped through
+the Lean reader because that reader rejects the current code-declaration line
+(`merged1 = canonical_product …`, line 16 of the SHIPPED `10_DJ.qec` as well), a pre-existing
+gap unrelated to expressions; the agreement test already covers `.qec` expression bytes.
+
+Two pre-existing drifts surfaced while measuring, both with the flag OFF and neither caused by
+this work: `qppmc progc --check` reports 7 of 22 units line-identical (the first difference in
+`70_Gidney2025` is line 2, an `amps` declaration), so the README's "20 of 22" is stale; and
+`qppmc lower FormalRV/Examples/DJ --check` reports both `.sysprog` listings as differing from
+disk (the `.qec` ones are unchanged). Regeneration of any bound artifact stays per lane and on
+request (§2.8, G2); nothing was regenerated.
+
+Not done in Phase 4: accumulating `totals_env` and the R2 cursor as polynomials (the printer
+canonicalises their output, so this is a memory and speed item, not a text item), the symbolic
+declared-bound check, and any regeneration. Nothing existing was edited except six import
+lines in `FormalRV.lean`, one test stanza in `compiler/test/dune`, the printer hooks in
+`qec_print.ml` and `progc.ml`, and the flag parsing in `main.ml` and `qec_sys.ml`.

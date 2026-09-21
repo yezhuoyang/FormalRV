@@ -622,6 +622,9 @@ let () =
         | [] -> ()
       in
       args rest;
+      (* `--canon`: spell every index of the emitted .qec/.sysprog through the shared normal
+         form (docs/design/SYMBOLIC_ARITHMETIC_PLAN.md §3.7).  Off by default: shipped bytes. *)
+      if List.mem "--canon" rest then Canon_emit.enable ();
       let result = run_one ~codename:!codename ?machine_path:!machine_path
         ?system_spec_path:!system_spec_path ?layout_path:!layout_path !d path !out in
       report_one (Filename.basename path) result;
@@ -675,6 +678,7 @@ let () =
       let write = List.mem "--write" rest and force = List.mem "--force" rest in
       let check = List.mem "--check" rest in
       if check && write then failwith "lower: --check and --write are alternatives";
+      if List.mem "--canon" rest then Canon_emit.enable ();
       let d = ref 3 and codename = ref "surface" in
       let machine_path = ref None in
       let system_spec_path = ref None in
@@ -844,6 +848,19 @@ let () =
   | _ :: "progc" :: rest ->
       let check = List.mem "--check" rest and write = List.mem "--write" rest in
       let force = List.mem "--force" rest in
+      if List.mem "--canon" rest then Canon_emit.enable ();
+      (* `--out DIR`: write each compiled unit to DIR under its artifact's basename and touch
+         NOTHING under the corpus — the way to look at `--canon` output (plan §2.8, G2). *)
+      let rec out_dir = function
+        | "--out" :: d :: _ -> Some d
+        | ["--out"] -> failwith "--out requires a directory"
+        | _ :: tl -> out_dir tl
+        | [] -> None in
+      let out_dir = out_dir rest in
+      if out_dir <> None && (check || write) then failwith "progc: --out excludes --check and --write";
+      let rest = match out_dir with
+        | Some d -> List.filter (fun a -> a <> d) rest
+        | None -> rest in
       let names = List.filter (fun a -> not (String.length a > 1 && a.[0] = '-')) rest in
       let names = if names = [] then Progc.corpus_units else names in
       let ok = ref 0 and bad = ref 0 and refused = ref 0 in
@@ -853,6 +870,14 @@ let () =
           match Progc.compile_unit nm with
           | exception Prog.Perr e -> incr refused; Printf.printf "  %-14s REFUSED  %s\n" nm e
           | exception Ppmc.Refuse e -> incr refused; Printf.printf "  %-14s REFUSED  %s\n" nm e
+          | txt when out_dir <> None ->
+              let dir = Option.get out_dir in
+              let dst = Filename.concat dir (Filename.basename (Progc.dst_of nm)) in
+              let oc = open_out_bin dst in
+              output_string oc txt; close_out oc;
+              incr ok;
+              Printf.printf "  %-14s WROTE %s (%d lines)
+" nm dst (List.length (norm txt) - 1)
           | txt ->
               let dst = Progc.dst_of nm in
               (* [!!!] THE ARTIFACT IS READ BEFORE ANY WRITE TOUCHES IT.  `--check --write`
@@ -942,9 +967,9 @@ gadget " txt) - 1 in
       end
   | _ ->
       print_string
-        "qppmc progc  [--check] [--write] [names...]  .prog  -> .qppm
-\n         qppmc lower  <dir> [--manifest FILE] [--machine FILE] [--system-spec FILE] [--check | --write [--force]]
-\n         qppmc qec    <in.qppm> [--layout FILE] [--machine FILE] [--system-spec FILE] [-d N] [-o out.qec]\n\
+        "qppmc progc  [--check] [--write] [--canon] [--out DIR] [names...]  .prog  -> .qppm
+\n         qppmc lower  <dir> [--manifest FILE] [--machine FILE] [--system-spec FILE] [--canon] [--check | --write [--force]]
+\n         qppmc qec    <in.qppm> [--layout FILE] [--machine FILE] [--system-spec FILE] [-d N] [--canon] [-o out.qec]\n\
          machine input: --machine FILE or a complete sibling <name>.machine\n\
          system contracts: --system-spec FILE or sibling <name>.sysspec\n\
          qppmc census <in.qppm>                       source arm census\n\
