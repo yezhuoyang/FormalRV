@@ -468,5 +468,18 @@ cache; the originals are untouched (§2.8, G4).
 | `relStride_split` (`HoareTailRow.lean:74-81`) | two hand-injected `Nat.lt_two_pow_self` facts, `unfold`, `omega` (8 lines) | `unfold relStride; nexpr_prep; omega` (3 lines) |
 | `toffL3_app_value` (`OnePrime.lean:705-740`) | a seven-deep `valN` term tree | the ℕ identity underneath: `nexpr_eq`; the ℂ-side chain is the `sexpr_nat` item below |
 
-Not done: `sexpr_nat` and the `SExpr` bridge, the OCaml twin, any emitter change. Nothing
-existing was edited except five import lines in `FormalRV.lean`.
+`FormalRV/QParamSpec/Basis/SExprNat.lean` provides `sexpr_nat`: for a goal
+`SExpr.evalF de fuel c e = ((t : ℕ) : ℂ)` with `e` a literal spec expression, it walks `e`,
+applies the matching `valN_*` bridge lemma of `Basis/Rail.lean` at each node, reads a variable
+off `hv : ∀ s, c.lookupVar s = ((v s : ℕ) : ℂ)` or an individual `c.lookupVar "s" = …`, tries
+`assumption`, `omega` and `nexpr_prep; omega` on the monus and remainder side conditions, and
+closes the ℕ identity against the stated `t` with `nexpr_eq`. Anything it cannot close is left
+as a goal. `define` applications are not unfolded (that stays `evalF_app_any` plus the body
+lookup, as the lanes already do). `Basis/SExprNatPins.lean` has the fourth twin: the `toffL3`
+body of `OnePrime.lean:705-740` evaluated by `unfold toffL3Body; sexpr_nat` instead of the
+hand-built tree of `evalF_add_nat`/`evalF_mul_nat`/`evalF_sub_nat` with every intermediate
+value spelled out; it is `#verify_clean`. This is the `SExpr` bridge of §3.4 in tactic form; a
+data-level `SExpr.toN?` was not needed for it.
+
+Not done: the OCaml twin (Phase 3), any emitter change (Phase 4). Nothing existing was edited
+except six import lines in `FormalRV.lean`.
