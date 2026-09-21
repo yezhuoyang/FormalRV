@@ -4,12 +4,12 @@ open Gexpr
 let require label ok = if not ok then failwith ("conditional indices: " ^ label)
 
 let () =
-  let index = GIfLt (GVar "Xlimit", GVar "Ylimit", GLit 0, GLit 1) in
+  let index = IfLt (Var "Xlimit", Var "Ylimit", Lit 0, Lit 1) in
   let factors = Qppm_parse.parse_pauli
     "Z data[if Xlimit < Ylimit then 0 else 1] X data[Ztable[0]]" in
   require "axis letters in index identifiers are not factor delimiters"
     (factors = [Qppm_ast.{qubit=index; kind=Z; reg=Q};
-      Qppm_ast.{qubit=GIdx ("Ztable", GLit 0); kind=X; reg=Q}]);
+      Qppm_ast.{qubit=Arr ("Ztable", Lit 0); kind=X; reg=Q}]);
   List.iter (fun (text, expected) ->
     let actual = idx_eval (fun _ -> 0) (of_gexpr (Qppm_parse.parse_expr text)) in
     require text (actual = expected))
@@ -29,7 +29,7 @@ let () =
   (match rotation.prog_body with
    | Some (Qppm_ast.PpmRot r) ->
        require "conditional rotation resource bound"
-         (r.anc_hi = GIfLt (GVar "Xlimit", GVar "Ylimit", GLit 1, GLit 2))
+         (r.anc_hi = IfLt (Var "Xlimit", Var "Ylimit", Lit 1, Lit 2))
    | _ -> failwith "conditional rotation was not parsed");
   let result = Rules1.compile (Code.of_name "surface" 1) rotation in
   require "conditional rotation lowering"

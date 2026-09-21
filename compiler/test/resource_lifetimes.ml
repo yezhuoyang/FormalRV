@@ -130,8 +130,8 @@ let check_machine_contract () =
   (match Machine_decl.parse_line "machine factory_tiles=??" with
    | _ -> failwith "resource lifetime: unknown factory footprint accepted"
    | exception Machine_decl.Bad _ -> ());
-  let source = {Qppm_ast.empty_file with prog_qubits=Some (GLit 1);
-    prog_bits=Some (GLit 1); prog_body=Some (Qppm_ast.Meas (GLit 0, GLit 0))} in
+  let source = {Qppm_ast.empty_file with prog_qubits=Some (Lit 1);
+    prog_bits=Some (Lit 1); prog_body=Some (Qppm_ast.Meas (Lit 0, Lit 0))} in
   let code = Code.rotated_surface 3 in
   let qec = (Rules1.compile code source).Rules1.file in
   let partial = ["pauli_frame_update", 23] in

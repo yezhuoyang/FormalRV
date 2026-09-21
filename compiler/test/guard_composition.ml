@@ -23,11 +23,11 @@ let rec empty_guard = function
 let loop_return_controls (source : Qppm_ast.qppm_file) =
   let open Qppm_ast in
   let loop = match source.prog_body with
-    | Some (ForRange (binder, lo, _, body)) -> ForRange (binder, lo, Gexpr.GLit 3, body)
+    | Some (ForRange (binder, lo, _, body)) -> ForRange (binder, lo, Gexpr.Lit 3, body)
     | _ -> failwith "guarded-loop return control lost its source loop" in
-  let frame = Cond ({ cidx = Gexpr.GLit 0; creg = C },
-    FrameP [{ qubit = Gexpr.GLit 0; kind = X; reg = Anc }]) in
-  let file body = { source with params = []; prog_bits = Some (Gexpr.GLit 3);
+  let frame = Cond ({ cidx = Gexpr.Lit 0; creg = C },
+    FrameP [{ qubit = Gexpr.Lit 0; kind = X; reg = Anc }]) in
+  let file body = { source with params = []; prog_bits = Some (Gexpr.Lit 3);
     prog_body = Some body } in
   let compile body = Rules1.compile (Code.of_name "surface" 1) (file body) in
   (match compile (App (loop, frame)) with
@@ -37,7 +37,7 @@ let loop_return_controls (source : Qppm_ast.qppm_file) =
        let rec contains i = i + String.length needle <= String.length reason &&
          (String.sub reason i (String.length needle) = needle || contains (i + 1)) in
        if not (contains 0) then failwith ("unexpected loop-return refusal: " ^ reason));
-  let restored = compile (seq_all [loop; PrepMagic (TState, Gexpr.GLit 0); frame]) in
+  let restored = compile (seq_all [loop; PrepMagic (TState, Gexpr.Lit 0); frame]) in
   if restored.refusals <> [] then failwith "definite post-loop preparation was refused";
   let rec correct_frame = function
     | Qec_ast.Stmt (Qec_ast.CondFrame (_, [factor])) ->
@@ -52,7 +52,7 @@ let choice_return_controls (source : Qppm_ast.qppm_file) =
   let open Qppm_ast in
   let body = Option.get source.prog_body in
   let compile slot =
-    let tail = FrameP [{ qubit = Gexpr.GLit slot; kind = X; reg = Anc }] in
+    let tail = FrameP [{ qubit = Gexpr.Lit slot; kind = X; reg = Anc }] in
     Rules1.compile (Code.of_name "surface" 1)
       { source with prog_body = Some (App (body, tail)) } in
   (match compile 2 with

@@ -14,11 +14,11 @@ let refused text = match Qec_text_input.parse text with
   | exception Qec_text_input.Error _ -> ()
   | _ -> failwith "malformed canonical input accepted"
 let source =
-  let factor i k : Qppm_ast.pfactor={reg=Qppm_ast.Q;qubit=GLit i;kind=k} in
-  {Qppm_ast.empty_file with prog_qubits=Some(GLit 3);prog_bits=Some(GLit 1);
+  let factor i k : Qppm_ast.pfactor={reg=Qppm_ast.Q;qubit=Lit i;kind=k} in
+  {Qppm_ast.empty_file with prog_qubits=Some(Lit 3);prog_bits=Some(Lit 1);
     prog_body=Some(Qppm_ast.MeasP
       ([factor 0 Qppm_ast.X;factor 1 Qppm_ast.Y;factor 2 Qppm_ast.Z],
-       {creg=Qppm_ast.C;cidx=GLit 0}))}
+       {creg=Qppm_ast.C;cidx=Lit 0}))}
 
 let paper,export =
   let rec options paper export = function

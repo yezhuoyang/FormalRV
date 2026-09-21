@@ -5,7 +5,7 @@ open Qppm_ast
 let require label condition = if not condition then failwith label
 let source = Qppm_parse.parse_file (Artifact_io.read_file Sys.argv.(1))
 let gadget = List.hd source.gadgets
-let child = Call ("walk", [GSub (GVar "d", GLit 1)], MapId)
+let child = Call ("walk", [Sub (Var "d", Lit 1)], MapId)
 
 let count body = Rules1.self_call_count { gadget with gbody = body }
 let refused body =
@@ -23,17 +23,17 @@ let rec calls = function
 
 let () =
   require "actual two-trip loop has two children" (Rules1.self_call_count gadget = 2);
-  require "head-first multiplicity" (count (ForRangeH ("j", GLit 0, GLit 2, child)) = 2);
-  require "descending multiplicity" (count (ForRangeDown ("j", GLit 2, child)) = 2);
-  require "empty recursive range" (count (ForRange ("j", GLit 2, GLit 0, child)) = 0);
-  require "nested multiplicity saturates" (count (ForRange ("j", GLit 0, GLit 2,
-    ForRangeDown ("k", GLit 2, child))) = 3);
+  require "head-first multiplicity" (count (ForRangeH ("j", Lit 0, Lit 2, child)) = 2);
+  require "descending multiplicity" (count (ForRangeDown ("j", Lit 2, child)) = 2);
+  require "empty recursive range" (count (ForRange ("j", Lit 2, Lit 0, child)) = 0);
+  require "nested multiplicity saturates" (count (ForRange ("j", Lit 0, Lit 2,
+    ForRangeDown ("k", Lit 2, child))) = 3);
   require "large multiplicity cannot overflow"
-    (count (ForRange ("j", GLit 0, GLit max_int, child)) = 3);
+    (count (ForRange ("j", Lit 0, Lit max_int, child)) = 3);
   require "ordinary symbolic loops remain supported"
-    (count (ForRange ("j", GLit 0, GVar "n", FrameP [])) = 0);
-  refused (ForRange ("j", GLit 0, GVar "n", child));
-  refused (ForRangeDown ("j", GVar "n", child));
+    (count (ForRange ("j", Lit 0, Var "n", FrameP [])) = 0);
+  refused (ForRange ("j", Lit 0, Var "n", child));
+  refused (ForRangeDown ("j", Var "n", child));
   let result = Rules1.compile (Code.of_name "surface" 1) source in
   require "fixed recursive fixture compiles" (result.refusals = []);
   let target = List.hd result.file.gadgets in

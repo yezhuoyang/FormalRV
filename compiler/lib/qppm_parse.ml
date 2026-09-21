@@ -103,23 +103,23 @@ let rec parse_expr (s : string) : gexpr =
     match split_last_top [ "+"; "-" ] s with
     | Some (l, op, r) ->
         let a = parse_expr l and b = parse_expr r in
-        if op = "+" then GAdd (a, b) else GSub (a, b)
+        if op = "+" then Add (a, b) else Sub (a, b)
     | None -> parse_mul s
 
 and parse_mul (s : string) : gexpr =
   match split_last_top [ "*"; "\xc2\xb7"; " mod "; "//"; "/" ] s with
   | Some (l, op, r) ->
       let a = parse_expr l and b = parse_expr r in
-      if op = " mod " then GMod (a, b)
-      else if op = "//" || op = "/" then GDiv (a, b)
-      else GMul (a, b)
+      if op = " mod " then Mod (a, b)
+      else if op = "//" || op = "/" then Div (a, b)
+      else Mul (a, b)
   | None -> parse_pow s
 
 and parse_pow (s : string) : gexpr =
   (* Power associates to the right: splitting at the last caret changes the
      actual circuit, e.g. a 2^3^2 loop becomes 64 iterations instead of 512. *)
   match split_top_str "^" s with
-  | [ l; r ] -> GPow (parse_expr l, parse_expr r)
+  | [ l; r ] -> Pow (parse_expr l, parse_expr r)
   | _ -> parse_atom s
 
 and parse_ifexpr (s : string) : gexpr =
@@ -130,7 +130,7 @@ and parse_ifexpr (s : string) : gexpr =
       match split_top_str " else " rest with
       | [ a; b ] -> (
           match split_top_str " < " cond with
-          | [ x; y ] -> GIfLt (parse_expr x, parse_expr y, parse_expr a, parse_expr b)
+          | [ x; y ] -> IfLt (parse_expr x, parse_expr y, parse_expr a, parse_expr b)
           | _ -> fail "a conditional index is `if x < y then a else b`; got `%s`" s)
       | _ -> fail "malformed conditional (no `else`): `%s`" s)
   | _ -> fail "malformed conditional (no `then`): `%s`" s
@@ -160,10 +160,10 @@ and parse_atom (s : string) : gexpr =
     let k = String.index s '[' in
     let nm = trim (String.sub s 0 k) in
     let inner = String.sub s (k + 1) (String.length s - k - 2) in
-    if nm = "" then fail "array read with no name: `%s`" s else GIdx (nm, parse_expr inner))
+    if nm = "" then fail "array read with no name: `%s`" s else Arr (nm, parse_expr inner))
   else
     match int_of_string_opt s with
-    | Some n -> GLit n
+    | Some n -> Lit n
     | None ->
         let ok = ref true in
         String.iter
@@ -188,7 +188,7 @@ and parse_atom (s : string) : gexpr =
       fail
         "identifier `%s` uses the reserved prefix `rv_`, which names the          compiler's own binders and base formals.  A source name that could          collide with one could CAPTURE a generated base and redirect a          gadget's ancilla or syndrome bands with no error anywhere.  Rename it."
         s
-    else GVar s
+    else Var s
 
 (* ── §2.  Predicates.  `e = 0`, `e != 0`, `(e >> k) %% 2 = 1`. ────────────── *)
 

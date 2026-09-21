@@ -20,6 +20,7 @@ let rec eval env = function
   | TableMax (name,b) -> List.init (eval env b)
       (fun i -> List.assoc (Printf.sprintf "%s[%d]" name i) env)
       |> List.fold_left max 0
+  | (IfLt _ | RecBand _ | Sum _) as e -> Gexpr.no_index_image e
 
 let bound env lo hi expr =
   match bound_over ~v:"i" ~lo:(Lit lo) ~hi:(Lit hi) expr with

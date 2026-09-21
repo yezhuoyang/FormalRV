@@ -80,32 +80,32 @@ let contains_sub (sub : string) (s : string) : bool =
 
 (* ── §1.  `GExpr` printing — `GExpr.prettyP`, arm for arm. ────────────────── *)
 
-let is_add_sub = function GAdd _ | GSub _ -> true | _ -> false
+let is_add_sub = function Add _ | Sub _ -> true | _ -> false
 
 let rec pretty_p (paren : bool) (e : gexpr) : string =
   let wrap s = if paren then "(" ^ s ^ ")" else s in
   match e with
-  | GVar s -> s
-  | GLit n -> string_of_int n
+  | Var s -> s
+  | Lit n -> string_of_int n
   (* ⚠ NO `+ 0` SIMPLIFICATION — the Lean printer's own note: a printer that
      hides structure misleads its reader, and `encodeAdapter`'s index really is
      `… + 0`. *)
-  | GAdd (a, b) -> wrap (pretty_p false a ^ "+" ^ pretty_p (is_add_sub b) b)
-  | GSub (a, b) -> wrap (pretty_p false a ^ "-" ^ pretty_p (is_add_sub b) b)
-  | GIfLt (x, y, a, b) ->
+  | Add (a, b) -> wrap (pretty_p false a ^ "+" ^ pretty_p (is_add_sub b) b)
+  | Sub (a, b) -> wrap (pretty_p false a ^ "-" ^ pretty_p (is_add_sub b) b)
+  | IfLt (x, y, a, b) ->
       "(if " ^ pretty_p false x ^ " < " ^ pretty_p false y ^ " then "
       ^ pretty_p false a ^ " else " ^ pretty_p false b ^ ")"
-  | GMul (a, b) -> wrap (pretty_p true a ^ "\xc2\xb7" ^ pretty_p true b)
-  | GDiv (a, b) -> wrap (pretty_p true a ^ "/" ^ pretty_p true b)
-  | GPow (a, b) -> pretty_p true a ^ "^(" ^ pretty_p false b ^ ")"
-  | GMod (a, b) -> wrap (pretty_p true a ^ " mod " ^ pretty_p true b)
-  | GIdx (n, i) -> n ^ "[" ^ pretty_p false i ^ "]"
+  | Mul (a, b) -> wrap (pretty_p true a ^ "\xc2\xb7" ^ pretty_p true b)
+  | Div (a, b) -> wrap (pretty_p true a ^ "/" ^ pretty_p true b)
+  | Pow (a, b) -> pretty_p true a ^ "^(" ^ pretty_p false b ^ ")"
+  | Mod (a, b) -> wrap (pretty_p true a ^ " mod " ^ pretty_p true b)
+  | Arr (n, i) -> n ^ "[" ^ pretty_p false i ^ "]"
   (* A RECORD BAND, in the surface spelling 00_GRAMMAR.md §6 gives it, and the same
-     one the Lean printer writes: a `GLit 1` stride prints as the CONTIGUOUS form,
+     one the Lean printer writes: a `Lit 1` stride prints as the CONTIGUOUS form,
      so what the reader built is what comes back. *)
-  | GRecBand (lo, hi, st) ->
+  | RecBand (lo, hi, st) ->
       "c[" ^ pretty_p false lo ^ ", " ^ pretty_p false hi
-      ^ (match st with GLit 1 -> "" | _ -> " : " ^ pretty_p false st)
+      ^ (match st with Lit 1 -> "" | _ -> " : " ^ pretty_p false st)
       ^ ")"
   (* ★ THE BINDER IS PART OF THE TEXT, which is the whole point: `(\xce\xa3 rv_s < i .
      tSynth[i-rv_s+2])` says which name is bound HERE, so no reader's quantifier can
@@ -114,7 +114,7 @@ let rec pretty_p (paren : bool) (e : gexpr) : string =
        grammar, so an unbracketed sum inside a product would swallow the rest of
        the column.  The corpus's own `3*(\xce\xa3 i < W . czMasked(…))` is bracketed for
        the same reason. *)
-  | GSum (v, bd, b) ->
+  | Sum (v, bd, b) ->
       "(\xce\xa3 " ^ v ^ " < " ^ pretty_p false bd ^ " . " ^ pretty_p false b ^ ")"
 
 let pretty (e : gexpr) : string = pretty_p false e
@@ -132,17 +132,17 @@ let pred_of = function
     an occurrence of `v` inside `e` is not an open name and does not make the
     expression unevaluable — every other name still does. *)
 let rec closed_under (bv : string list) = function
-  | GVar v -> List.mem v bv
-  | GIdx _ -> false
-  | GLit _ -> true
-  | GAdd (a, b) | GSub (a, b) | GMul (a, b) | GDiv (a, b) | GPow (a, b) | GMod (a, b) ->
+  | Var v -> List.mem v bv
+  | Arr _ -> false
+  | Lit _ -> true
+  | Add (a, b) | Sub (a, b) | Mul (a, b) | Div (a, b) | Pow (a, b) | Mod (a, b) ->
       closed_under bv a && closed_under bv b
-  | GIfLt (x, y, a, b) ->
+  | IfLt (x, y, a, b) ->
       closed_under bv x && closed_under bv y && closed_under bv a && closed_under bv b
-  (* NEVER CLOSED, for the reason `GIdx` is not: its value is read out of an
+  (* NEVER CLOSED, for the reason `Arr` is not: its value is read out of an
      environment this layer does not carry. *)
-  | GRecBand (_, _, _) -> false
-  | GSum (v, bd, b) -> closed_under bv bd && closed_under (v :: bv) b
+  | RecBand (_, _, _) -> false
+  | Sum (v, bd, b) -> closed_under bv bd && closed_under (v :: bv) b
 
 let closed_e (e : gexpr) : bool = closed_under [] e
 
@@ -150,26 +150,26 @@ let closed_e (e : gexpr) : bool = closed_under [] e
     `Nat`'s (and `x / 0 = 0`, `x % 0 = x`).  An OCaml `/` would raise. *)
 let rec eval_e (env : (string * int) list) (e : gexpr) : int =
   match e with
-  | GVar s -> ( match List.assoc_opt s env with Some v -> v | None -> 0)
-  | GLit n -> n
-  | GAdd (a, b) -> eval_e env a + eval_e env b
-  | GSub (a, b) -> max 0 (eval_e env a - eval_e env b)
-  | GMul (a, b) -> eval_e env a * eval_e env b
-  | GDiv (a, b) -> let d = eval_e env b in if d = 0 then 0 else eval_e env a / d
-  | GMod (a, b) -> let d = eval_e env b in if d = 0 then eval_e env a else eval_e env a mod d
-  | GPow (a, b) ->
+  | Var s -> ( match List.assoc_opt s env with Some v -> v | None -> 0)
+  | Lit n -> n
+  | Add (a, b) -> eval_e env a + eval_e env b
+  | Sub (a, b) -> max 0 (eval_e env a - eval_e env b)
+  | Mul (a, b) -> eval_e env a * eval_e env b
+  | Div (a, b) -> let d = eval_e env b in if d = 0 then 0 else eval_e env a / d
+  | Mod (a, b) -> let d = eval_e env b in if d = 0 then eval_e env a else eval_e env a mod d
+  | Pow (a, b) ->
       let base = eval_e env a and k = eval_e env b in
       let rec go acc i = if i <= 0 then acc else go (acc * base) (i - 1) in
       go 1 k
-  | GIdx _ -> 0
-  | GIfLt (x, y, a, b) -> if eval_e env x < eval_e env y then eval_e env a else eval_e env b
-  (* ⚠ SAME CONVENTION AS `GIdx` ABOVE, AND UNREACHABLE IN PRACTICE: a `GRecBand` is
+  | Arr _ -> 0
+  | IfLt (x, y, a, b) -> if eval_e env x < eval_e env y then eval_e env a else eval_e env b
+  (* ⚠ SAME CONVENTION AS `Arr` ABOVE, AND UNREACHABLE IN PRACTICE: a `RecBand` is
      built only by the SPEC dialect's `requires` reader, which lives on the Lean side;
      `progc` never puts one in a wire index.  `closed_e` says `false` for it, so no
      caller in this compiler asks for its value. *)
-  | GRecBand (_, _, _) -> 0
+  | RecBand (_, _, _) -> 0
   (* ★ EVALUATED AS THE SUM IT IS, with the binder bound in the local env. *)
-  | GSum (v, bd, b) ->
+  | Sum (v, bd, b) ->
       let z = eval_e env bd in
       let acc = ref 0 in
       for k = 0 to z - 1 do
@@ -181,47 +181,47 @@ let eval0 (e : gexpr) : int = eval_e [] e
 
 let rec subst_e (s : (string * gexpr) list) (e : gexpr) : gexpr =
   match e with
-  | GVar v -> ( match List.assoc_opt v s with Some x -> x | None -> e)
-  | GLit _ -> e
-  | GAdd (a, b) -> GAdd (subst_e s a, subst_e s b)
-  | GSub (a, b) -> GSub (subst_e s a, subst_e s b)
-  | GMul (a, b) -> GMul (subst_e s a, subst_e s b)
-  | GDiv (a, b) -> GDiv (subst_e s a, subst_e s b)
-  | GPow (a, b) -> GPow (subst_e s a, subst_e s b)
-  | GMod (a, b) -> GMod (subst_e s a, subst_e s b)
-  | GIdx (n, i) -> GIdx (n, subst_e s i)
-  | GIfLt (x, y, a, b) -> GIfLt (subst_e s x, subst_e s y, subst_e s a, subst_e s b)
-  | GRecBand (lo, hi, st) -> GRecBand (subst_e s lo, subst_e s hi, subst_e s st)
+  | Var v -> ( match List.assoc_opt v s with Some x -> x | None -> e)
+  | Lit _ -> e
+  | Add (a, b) -> Add (subst_e s a, subst_e s b)
+  | Sub (a, b) -> Sub (subst_e s a, subst_e s b)
+  | Mul (a, b) -> Mul (subst_e s a, subst_e s b)
+  | Div (a, b) -> Div (subst_e s a, subst_e s b)
+  | Pow (a, b) -> Pow (subst_e s a, subst_e s b)
+  | Mod (a, b) -> Mod (subst_e s a, subst_e s b)
+  | Arr (n, i) -> Arr (n, subst_e s i)
+  | IfLt (x, y, a, b) -> IfLt (subst_e s x, subst_e s y, subst_e s a, subst_e s b)
+  | RecBand (lo, hi, st) -> RecBand (subst_e s lo, subst_e s hi, subst_e s st)
   (* ⚠ THE BINDER SHADOWS.  A substitution reaching a `sum(v, …)` must not rewrite
      the `v` the node itself binds — that is what "capture-free" means, and it is
      the whole reason the arm carries its binder. *)
-  | GSum (v, bd, b) ->
+  | Sum (v, bd, b) ->
       let s' = List.filter (fun (x, _) -> not (String.equal x v)) s in
-      GSum (v, subst_e s bd, subst_e s' b)
+      Sum (v, subst_e s bd, subst_e s' b)
 
 (** `foldE` — ⚠ ONLY for DERIVED counts, never for a program term.  The Lean
     file states the reason: folding a program index broke round-tripping, while
     an unfolded resource count reads `0+(0+(0+(1+…)))`. *)
 let rec fold_e (e : gexpr) : gexpr =
   match e with
-  | GAdd (a, b) -> (
+  | Add (a, b) -> (
       match (fold_e a, fold_e b) with
-      | GLit 0, y -> y
-      | x, GLit 0 -> x
-      | GLit m, GLit n -> GLit (m + n)
-      | x, y -> GAdd (x, y))
-  | GSub (a, b) -> (
+      | Lit 0, y -> y
+      | x, Lit 0 -> x
+      | Lit m, Lit n -> Lit (m + n)
+      | x, y -> Add (x, y))
+  | Sub (a, b) -> (
       match (fold_e a, fold_e b) with
-      | x, GLit 0 -> x
-      | GLit m, GLit n -> GLit (max 0 (m - n))
-      | x, y -> GSub (x, y))
-  | GMul (a, b) -> (
+      | x, Lit 0 -> x
+      | Lit m, Lit n -> Lit (max 0 (m - n))
+      | x, y -> Sub (x, y))
+  | Mul (a, b) -> (
       match (fold_e a, fold_e b) with
-      | GLit 0, _ | _, GLit 0 -> GLit 0
-      | GLit 1, y -> y
-      | x, GLit 1 -> x
-      | GLit m, GLit n -> GLit (m * n)
-      | x, y -> GMul (x, y))
+      | Lit 0, _ | _, Lit 0 -> Lit 0
+      | Lit 1, y -> y
+      | x, Lit 1 -> x
+      | Lit m, Lit n -> Lit (m * n)
+      | x, y -> Mul (x, y))
   | e -> e
 
 (* ── §2b.  ★★ BOUNDING A `GExpr` OVER ITS LOOP BINDER. ────────────────────
@@ -239,16 +239,16 @@ let rec fold_e (e : gexpr) : gexpr =
 (** Does [v] occur free in [e]? *)
 let rec mentions_e (v : string) (e : gexpr) : bool =
   match e with
-  | GVar u -> String.equal u v
-  | GLit _ -> false
-  | GAdd (a, b) | GSub (a, b) | GMul (a, b) | GDiv (a, b) | GPow (a, b) | GMod (a, b) ->
+  | Var u -> String.equal u v
+  | Lit _ -> false
+  | Add (a, b) | Sub (a, b) | Mul (a, b) | Div (a, b) | Pow (a, b) | Mod (a, b) ->
       mentions_e v a || mentions_e v b
-  | GIdx (_, i) -> mentions_e v i
-  | GIfLt (x, y, a, b) ->
+  | Arr (_, i) -> mentions_e v i
+  | IfLt (x, y, a, b) ->
       mentions_e v x || mentions_e v y || mentions_e v a || mentions_e v b
-  | GRecBand (lo, hi, st) -> mentions_e v lo || mentions_e v hi || mentions_e v st
+  | RecBand (lo, hi, st) -> mentions_e v lo || mentions_e v hi || mentions_e v st
   (* the node's own binder is not free below it *)
-  | GSum (u, bd, b) ->
+  | Sum (u, bd, b) ->
       mentions_e v bd || ((not (String.equal u v)) && mentions_e v b)
 
 (** `Some (l, h)`: binder-free `l`, `h` with `l <= e[v] <= h` for every `v` in
@@ -259,12 +259,12 @@ let rec extremes_e ~(v : string) ~(lo : gexpr) ~(hi : gexpr) (e : gexpr) :
   let go = extremes_e ~v ~lo ~hi in
   let both f a b = match (go a, go b) with Some a', Some b' -> Some (f a' b') | _ -> None in
   match e with
-  | GLit _ -> Some (e, e)
-  | GVar u -> if String.equal u v then Some (lo, fold_e (GSub (hi, GLit 1))) else Some (e, e)
-  | GAdd (a, b) -> both (fun (la, ha) (lb, hb) -> (GAdd (la, lb), GAdd (ha, hb))) a b
-  | GMul (a, b) -> both (fun (la, ha) (lb, hb) -> (GMul (la, lb), GMul (ha, hb))) a b
-  | GSub (a, b) -> both (fun (la, ha) (lb, hb) -> (GSub (la, hb), GSub (ha, lb))) a b
-  | GDiv (a, b) ->
+  | Lit _ -> Some (e, e)
+  | Var u -> if String.equal u v then Some (lo, fold_e (Sub (hi, Lit 1))) else Some (e, e)
+  | Add (a, b) -> both (fun (la, ha) (lb, hb) -> (Add (la, lb), Add (ha, hb))) a b
+  | Mul (a, b) -> both (fun (la, ha) (lb, hb) -> (Mul (la, lb), Mul (ha, hb))) a b
+  | Sub (a, b) -> both (fun (la, ha) (lb, hb) -> (Sub (la, hb), Sub (ha, lb))) a b
+  | Div (a, b) ->
       (* Natural division is total: a/0 = 0. Dividing by a denominator's lower
          endpoint is not an upper bound when that endpoint is zero (1/i on
          [0,2) is the smallest counterexample). Its lower bound must also be
@@ -274,43 +274,43 @@ let rec extremes_e ~(v : string) ~(lo : gexpr) ~(hi : gexpr) (e : gexpr) :
          QParam.ExprBounds and keeps all symbolic parameters intact. *)
       both (fun (_, ha) (lb, _) ->
         let upper = match fold_e lb with
-          | GLit k when k > 0 -> GDiv (ha, GLit k)
+          | Lit k when k > 0 -> Div (ha, Lit k)
           | _ -> ha
-        in (GLit 0, upper)) a b
-  | GPow (a, b) ->
+        in (Lit 0, upper)) a b
+  | Pow (a, b) ->
       if not (mentions_e v e) then Some (e, e)
       else if not (mentions_e v b) then
-        Option.map (fun (la, ha) -> (GPow (la, b), GPow (ha, b))) (go a)
+        Option.map (fun (la, ha) -> (Pow (la, b), Pow (ha, b))) (go a)
       else (
         match a with
-        | GLit k when k >= 1 -> Option.map (fun (lb, hb) -> (GPow (a, lb), GPow (a, hb))) (go b)
+        | Lit k when k >= 1 -> Option.map (fun (lb, hb) -> (Pow (a, lb), Pow (a, hb))) (go b)
         | _ -> None)
   (* ★ A REMAINDER IS BOUNDED BY ITS MODULUS, NOT ONLY BY ITS DIVIDEND.  `x % 2`
      is at most 1 however large `x` is — and the dividend bound is what made a
      93_PauliCond loop period read `cst*25 ns` where the truth is `25`. *)
-  | GMod (a, b) ->
+  | Mod (a, b) ->
       if not (mentions_e v e) then Some (e, e)
       else
         Option.map
           (fun (_, ha) ->
             match b with
-            | GLit k when k >= 1 ->
-                if closed_e ha && eval0 ha < k - 1 then (GLit 0, ha) else (GLit 0, GLit (k - 1))
-            | _ -> (GLit 0, ha))
+            | Lit k when k >= 1 ->
+                if closed_e ha && eval0 ha < k - 1 then (Lit 0, ha) else (Lit 0, Lit (k - 1))
+            | _ -> (Lit 0, ha))
           (go a)
   (* Only one branch is taken, so their SUM dominates — `GExpr` has no `max`. *)
-  | GIfLt (x, y, a, b) ->
+  | IfLt (x, y, a, b) ->
       if not (mentions_e v e) then Some (e, e)
       else (
         match (go x, go y, go a, go b) with
-        | Some _, Some _, Some (_, ha), Some (_, hb) -> Some (GLit 0, GAdd (ha, hb))
+        | Some _, Some _, Some (_, ha), Some (_, hb) -> Some (Lit 0, Add (ha, hb))
         | _ -> None)
-  | GIdx (_, i) -> if mentions_e v i then None else Some (e, e)
-  | GRecBand (_, _, _) -> if mentions_e v e then None else Some (e, e)
+  | Arr (_, i) -> if mentions_e v i then None else Some (e, e)
+  | RecBand (_, _, _) -> if mentions_e v e then None else Some (e, e)
   (* A sum whose range or body still varies with an OUTER binder has no endpoint
-     bound this walk can produce; the outer loop wraps it in a `GSum` of its own
+     bound this walk can produce; the outer loop wraps it in a `Sum` of its own
      instead of pricing it at a pitch. *)
-  | GSum (_, _, _) -> if mentions_e v e then None else Some (e, e)
+  | Sum (_, _, _) -> if mentions_e v e then None else Some (e, e)
 
 (** `Some b`: a binder-free `b` with `e[v] <= b` for every `v` in `[lo, hi)`. *)
 let bound_over_e ~(v : string) ~(lo : gexpr) ~(hi : gexpr) (e : gexpr) : gexpr option =
@@ -326,7 +326,7 @@ let idx_var = "#i"
 
 type mapx = MGen of gexpr | MTable of gexpr list
 
-let map_id = MGen (GVar idx_var)
+let map_id = MGen (Var idx_var)
 
 type circ =
   | CSkip
@@ -506,15 +506,15 @@ let rec add_level (s : string) : gexpr =
   if starts_with "if " s then pow_level s
   else
     match split_top s [ "+"; "-" ] with
-    | Some (l, "+", r) -> GAdd (add_level (trim l), mul_level (trim r))
-    | Some (l, "-", r) -> GSub (add_level (trim l), mul_level (trim r))
+    | Some (l, "+", r) -> Add (add_level (trim l), mul_level (trim r))
+    | Some (l, "-", r) -> Sub (add_level (trim l), mul_level (trim r))
     | _ -> mul_level s
 
 and mul_level (s : string) : gexpr =
   match split_top s [ "\xc2\xb7"; "*"; " mod "; "%"; "//"; "/" ] with
-  | Some (l, "\xc2\xb7", r) | Some (l, "*", r) -> GMul (mul_level (trim l), pow_level (trim r))
-  | Some (l, "%", r) | Some (l, " mod ", r) -> GMod (mul_level (trim l), pow_level (trim r))
-  | Some (l, "//", r) | Some (l, "/", r) -> GDiv (mul_level (trim l), pow_level (trim r))
+  | Some (l, "\xc2\xb7", r) | Some (l, "*", r) -> Mul (mul_level (trim l), pow_level (trim r))
+  | Some (l, "%", r) | Some (l, " mod ", r) -> Mod (mul_level (trim l), pow_level (trim r))
+  | Some (l, "//", r) | Some (l, "/", r) -> Div (mul_level (trim l), pow_level (trim r))
   | _ -> pow_level s
 
 and pow_level (s : string) : gexpr =
@@ -522,7 +522,7 @@ and pow_level (s : string) : gexpr =
   | Some (l, _, r) ->
       let r = trim r in
       let inner = if starts_with "(" r && ends_with ")" r then drp_r 1 (drp 1 r) else r in
-      GPow (atom (trim l), add_level (trim inner))
+      Pow (atom (trim l), add_level (trim inner))
   | _ -> atom s
 
 and atom (s : string) : gexpr =
@@ -535,7 +535,7 @@ and atom (s : string) : gexpr =
         | [ x; y ] -> (
             match split_on " else " rest with
             | [ a; b ] ->
-                GIfLt (add_level (trim x), add_level (trim y), add_level (trim a), add_level (trim b))
+                IfLt (add_level (trim x), add_level (trim y), add_level (trim a), add_level (trim b))
             | _ -> err "conditional has no `else`: %s" s)
         | _ -> err "a conditional's test must be `x < y`: %s" cond)
     | _ -> err "malformed conditional: %s" s
@@ -546,7 +546,7 @@ and atom (s : string) : gexpr =
     | Some (nm, [ x; y ]) when nm = "max" || nm = "min" ->
         let a = add_level (trim x) and b = add_level (trim y) in
         (* ★ DESUGARED, not new constructors: `ifLt` already exists. *)
-        if nm = "max" then GIfLt (a, b, b, a) else GIfLt (a, b, a, b)
+        if nm = "max" then IfLt (a, b, b, a) else IfLt (a, b, a, b)
     | Some (nm, _) when nm = "max" || nm = "min" -> err "`%s` takes exactly two arguments: %s" nm s
     | Some (nm, _) ->
         (* ⚠ THE PROGRAM DIALECT REFUSES A `define` CALL — §9.3.  Refusing by name
@@ -556,10 +556,10 @@ and atom (s : string) : gexpr =
     | None ->
         if ends_with "]" s then
           match split_on "[" s with
-          | [ nm; rest ] -> GIdx (trim nm, add_level (drp_r 1 rest))
+          | [ nm; rest ] -> Arr (trim nm, add_level (drp_r 1 rest))
           | _ -> err "malformed array index: %s" s
-        else if is_all_digit s then GLit (int_of_string s)
-        else if String.for_all is_ident_char s && s <> "" then GVar s
+        else if is_all_digit s then Lit (int_of_string s)
+        else if String.for_all is_ident_char s && s <> "" then Var s
         else err "unparseable index expression: %s" s
 
 let parse_expr (s : string) : gexpr = add_level s
@@ -573,7 +573,7 @@ let parse_slot (s : string) : gexpr =
   let t = trim s in
   if not (starts_with "c[" t && ends_with "]" t) then
     err "expected a classical register slot `c[k]`, got `%s`" t;
-  GAdd (GVar rec_base_var, parse_expr (drp_r 1 (drp 2 t)))
+  Add (Var rec_base_var, parse_expr (drp_r 1 (drp 2 t)))
 
 (* ── §5b.  Predicates. ────────────────────────────────────────────────────── *)
 
@@ -634,7 +634,7 @@ let parse_map_def (t : string) : mapdef =
         else
           let e = parse_expr rhs in
           match binder with
-          | Some v when v <> "" -> MGen (subst_e [ (v, GVar idx_var) ] e)
+          | Some v when v <> "" -> MGen (subst_e [ (v, Var idx_var) ] e)
           | _ -> MGen e
       in
       { mname = nm; mparams = ps; mbody = body }
@@ -729,7 +729,7 @@ and parse_one (maps : mapdef list) (ind : int) (t : string) (rest : string list)
             let lo_raw = parse_expr lo in
             let lo_e, vn =
               if starts_with "=" m then (lo_raw, trim (drp 1 m))
-              else (GAdd (lo_raw, GLit 1), m)
+              else (Add (lo_raw, Lit 1), m)
             in
             let hi_e = parse_expr hi in
             ( (if head_first then CForRangeH (vn, lo_e, hi_e, inner)
@@ -777,9 +777,9 @@ and parse_one (maps : mapdef list) (ind : int) (t : string) (rest : string list)
             else (
               match m with
               (* ★ `shift(a)` on a call is an EMBED, not a map — the reader's own rule. *)
-              | MGen (GAdd (off, i)) when i = GVar idx_var ->
+              | MGen (Add (off, i)) when i = Var idx_var ->
                   (CEmbed (off, CCall (nm, args, map_id)), rest)
-              | MGen (GAdd (off, i)) when off = GVar idx_var ->
+              | MGen (Add (off, i)) when off = Var idx_var ->
                   (CEmbed (i, CCall (nm, args, map_id)), rest)
               | _ -> (CCall (nm, args, m), rest))
         | _ -> err "malformed placed call: %s" t )
@@ -794,10 +794,10 @@ and parse_one (maps : mapdef list) (ind : int) (t : string) (rest : string list)
               match (nm, args_of inside) with
               | "X", [ q ] -> (CX_ q, rest)
               | "H", [ q ] -> (CH q, rest)
-              | "Z", [ q ] -> (CRz (q, GLit 0), rest)
+              | "Z", [ q ] -> (CRz (q, Lit 0), rest)
               | "CX", [ a; b ] -> (CCXg (a, b), rest)
               | "CCX", [ a; b; c ] -> (CCCX (a, b, c), rest)
-              | "CZ", [ a; b ] -> (CCtrl (a, CRz (b, GLit 0)), rest)
+              | "CZ", [ a; b ] -> (CCtrl (a, CRz (b, Lit 0)), rest)
               | "Rz", [ q; k ] -> (CRz (q, k), rest)
               | ("X" | "H" | "Z"), _ -> err "%s needs 1 argument: %s" nm t
               | ("CX" | "CZ"), _ -> err "%s needs 2 arguments: %s" nm t
@@ -838,7 +838,7 @@ let parse_gadget_head (t : string) : string * string list * gexpr * gexpr =
         | None -> (trim decl, "")
         | Some j -> (trim (String.sub decl 0 j), drp_r 1 (trim (drp (j + 1) (trim decl))))
       in
-      let w = ref (GLit 0) and cw = ref (GLit 0) in
+      let w = ref (Lit 0) and cw = ref (Lit 0) in
       List.iter
         (fun part ->
           let part = trim part in
@@ -847,7 +847,7 @@ let parse_gadget_head (t : string) : string * string list * gexpr * gexpr =
              like with like.  The author writes the LOCAL count `K`; the term
              carries `#rec + K`, which `dropRecBaseE` strips for a gadget and the
              program's own `q:` width replaces for a program. *)
-          else if starts_with "c:" part then cw := GAdd (GVar rec_base_var, parse_expr (drp 2 part))
+          else if starts_with "c:" part then cw := Add (Var rec_base_var, parse_expr (drp 2 part))
           else if part <> "" then err "unknown width declaration `%s` in `%s`" part t)
         (split_commas widths);
       (nm, params, !w, !cw)

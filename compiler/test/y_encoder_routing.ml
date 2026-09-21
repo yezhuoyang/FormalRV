@@ -138,12 +138,12 @@ let check_loop () =
 let check_calls () =
   let code=Code.steane in
   let leaf : Qppm_ast.gadget={gname="prepareY";gparams=["slot"];
-    gbody=Qppm_ast.PrepMagic(Qppm_ast.YPlus,GVar "slot")} in
-  let source={Qppm_ast.empty_file with gadgets=[leaf];prog_qubits=Some(GLit 1);
-    prog_bits=Some(GLit 0);prog_body=Some(Qppm_ast.App(
-      Qppm_ast.PrepMagic(Qppm_ast.YPlus,GLit 7),
-      Qppm_ast.ForRange("i",GLit 2,GLit 4,
-        Qppm_ast.Call("prepareY",[GVar "i"],Qppm_ast.MapId))))} in
+    gbody=Qppm_ast.PrepMagic(Qppm_ast.YPlus,Var "slot")} in
+  let source={Qppm_ast.empty_file with gadgets=[leaf];prog_qubits=Some(Lit 1);
+    prog_bits=Some(Lit 0);prog_body=Some(Qppm_ast.App(
+      Qppm_ast.PrepMagic(Qppm_ast.YPlus,Lit 7),
+      Qppm_ast.ForRange("i",Lit 2,Lit 4,
+        Qppm_ast.Call("prepareY",[Var "i"],Qppm_ast.MapId))))} in
   let target=(Rules1.compile code source).Rules1.file in
   let sys=Rules2.compile ~m:machine code target in
   let g=List.find(fun g -> g.gname="prepareY") sys.gadgets in

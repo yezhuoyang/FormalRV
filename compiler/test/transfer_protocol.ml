@@ -59,7 +59,7 @@ let () =
   compile_case ?output "transfer_forward" (source(move 0 2 0)) layout_text;
   compile_case ?output "transfer_reverse" (source(move 2 0 0)) layout_text;
   compile_case ?output "transfer_roundtrip" authored_text layout_text;
-  let repeated={authored with prog_body=Some(ForRange("i",GLit 0,GLit 2,
+  let repeated={authored with prog_body=Some(ForRange("i",Lit 0,Lit 2,
     Option.get authored.prog_body))} in
   let program_line="program[q: 3, c: 3]:" in
   let rec program_start i =
@@ -95,7 +95,7 @@ let () =
   compile_case ?output "streaming_split" (source(split 0 2 0)) layout_text;
   compile_case ?output "streaming_reverse" (source(split 2 0 0)) layout_text;
   compile_case ?output "streaming_phase" streaming_text layout_text;
-  let inline=seq_all[split 0 2 0;FrameP[{reg=Q;kind=Z;qubit=GLit 2}];erase 0 2 2] in
+  let inline=seq_all[split 0 2 0;FrameP[{reg=Q;kind=Z;qubit=Lit 2}];erase 0 2 2] in
   compile_case ?output "streaming_inline" (source inline) layout_text;
   let packed=render_source ~aux:Code.steane
     ~codes:[Code.steane;Code.two_logical;Code.five_qubit] ~qubits:3 ~bits:3 (split 1 2 0) in

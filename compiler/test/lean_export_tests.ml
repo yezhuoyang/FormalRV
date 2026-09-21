@@ -9,7 +9,7 @@ let fail fmt = Printf.ksprintf failwith fmt
 let surface = Code.of_name "surface" 3
 let factor ?(reg=Qppm_ast.Q) qubit kind : Qppm_ast.pfactor = {qubit;kind;reg}
 let slot ?(reg=Qppm_ast.C) cidx : Qppm_ast.csite = {cidx;creg=reg}
-let file ?(params=[]) ?(gadgets=[]) ?(width=GLit 3) ?(bits=GLit 8) body : Qppm_ast.qppm_file =
+let file ?(params=[]) ?(gadgets=[]) ?(width=Lit 3) ?(bits=Lit 8) body : Qppm_ast.qppm_file =
   {params;gadgets;prog_qubits=Some width;prog_bits=Some bits;prog_body=Some body
   ;code_decl=Some ("surface",3);codes_decl=[];witness_decl=None}
 let measure axis dst = Qppm_ast.MeasP (axis,dst)
@@ -17,97 +17,97 @@ let frame dst wire = Qppm_ast.Cond (dst,Qppm_ast.FrameP [factor wire Qppm_ast.X]
 let z wire = factor wire Qppm_ast.Z
 
 let joint_source = file (Qppm_ast.seq_all
-  [measure [z (GLit 0);z (GLit 1)] (slot (GLit 0));frame (slot (GLit 0)) (GLit 0)])
+  [measure [z (Lit 0);z (Lit 1)] (slot (Lit 0));frame (slot (Lit 0)) (Lit 0)])
 let ordinary_source = file (Qppm_ast.seq_all
-  [Qppm_ast.Meas (GLit 1,GLit 7);frame (slot (GLit 7)) (GLit 1)])
+  [Qppm_ast.Meas (Lit 1,Lit 7);frame (slot (Lit 7)) (Lit 1)])
 let mixed_source = file (measure
-  [factor (GLit 0) Qppm_ast.X;factor (GLit 1) Qppm_ast.Y;z (GLit 2)]
-  (slot ~reg:Qppm_ast.M (GLit 0)))
-let duplicate_source = file (measure [z (GLit 0);z (GLit 0)] (slot (GLit 0)))
+  [factor (Lit 0) Qppm_ast.X;factor (Lit 1) Qppm_ast.Y;z (Lit 2)]
+  (slot ~reg:Qppm_ast.M (Lit 0)))
+let duplicate_source = file (measure [z (Lit 0);z (Lit 0)] (slot (Lit 0)))
 let two_source = file (Qppm_ast.seq_all
-  [measure [z (GLit 0);z (GLit 1)] (slot (GLit 0));
-   measure [z (GLit 1);z (GLit 2)] (slot (GLit 1));frame (slot (GLit 1)) (GLit 2)])
-let two_adaptive_source = file ~bits:(GLit 1) (Qppm_ast.seq_all
-  [measure [z (GLit 0);z (GLit 1)] (slot (GLit 0));frame (slot (GLit 0)) (GLit 0);
-   measure [z (GLit 1);z (GLit 2)] (slot (GLit 0));frame (slot (GLit 0)) (GLit 2)])
+  [measure [z (Lit 0);z (Lit 1)] (slot (Lit 0));
+   measure [z (Lit 1);z (Lit 2)] (slot (Lit 1));frame (slot (Lit 1)) (Lit 2)])
+let two_adaptive_source = file ~bits:(Lit 1) (Qppm_ast.seq_all
+  [measure [z (Lit 0);z (Lit 1)] (slot (Lit 0));frame (slot (Lit 0)) (Lit 0);
+   measure [z (Lit 1);z (Lit 2)] (slot (Lit 0));frame (slot (Lit 0)) (Lit 2)])
 let two_calls_source =
   let g : Qppm_ast.gadget = {gname="jointZZ";gparams=["a";"b"]
-    ;gbody=measure [z (GVar "a");z (GVar "b")] (slot (GLit 0))} in
-  file ~gadgets:[g] ~bits:(GLit 1) (Qppm_ast.seq_all
-    [Qppm_ast.Call ("jointZZ",[GLit 0;GLit 1],Qppm_ast.MapId);
-     Qppm_ast.Call ("jointZZ",[GLit 1;GLit 2],Qppm_ast.MapId);
-     frame (slot (GLit 0)) (GLit 2)])
+    ;gbody=measure [z (Var "a");z (Var "b")] (slot (Lit 0))} in
+  file ~gadgets:[g] ~bits:(Lit 1) (Qppm_ast.seq_all
+    [Qppm_ast.Call ("jointZZ",[Lit 0;Lit 1],Qppm_ast.MapId);
+     Qppm_ast.Call ("jointZZ",[Lit 1;Lit 2],Qppm_ast.MapId);
+     frame (slot (Lit 0)) (Lit 2)])
 let reverse_call_source =
   let forward : Qppm_ast.gadget = {gname="leaf";gparams=[]
-    ;gbody=Qppm_ast.Meas (GLit 0,GLit 0)} in
+    ;gbody=Qppm_ast.Meas (Lit 0,Lit 0)} in
   let reverse : Qppm_ast.gadget = {gname="!rev!leaf";gparams=[]
-    ;gbody=Qppm_ast.seq_all [Qppm_ast.Meas (GLit 1,GLit 2);
-      Qppm_ast.Meas (GLit 2,GLit 3)]} in
+    ;gbody=Qppm_ast.seq_all [Qppm_ast.Meas (Lit 1,Lit 2);
+      Qppm_ast.Meas (Lit 2,Lit 3)]} in
   file ~gadgets:[forward;reverse] (Qppm_ast.seq_all
-    [Qppm_ast.Call ("!rev!leaf",[],Qppm_ast.MapId);frame (slot (GLit 3)) (GLit 2)])
+    [Qppm_ast.Call ("!rev!leaf",[],Qppm_ast.MapId);frame (slot (Lit 3)) (Lit 2)])
 let loop_source =
   let g : Qppm_ast.gadget = {gname="resetWire";gparams=["wire";"record"]
-    ;gbody=Qppm_ast.seq_all [Qppm_ast.Meas (GVar "wire",GVar "record");
-      frame (slot (GVar "record")) (GVar "wire")]} in
-  file ~params:["n"] ~gadgets:[g] ~width:(GVar "n") ~bits:(GVar "n")
-    (Qppm_ast.ForRange ("i",GLit 0,GVar "n",
-      Qppm_ast.Call ("resetWire",[GVar "i";GVar "i"],Qppm_ast.MapId)))
+    ;gbody=Qppm_ast.seq_all [Qppm_ast.Meas (Var "wire",Var "record");
+      frame (slot (Var "record")) (Var "wire")]} in
+  file ~params:["n"] ~gadgets:[g] ~width:(Var "n") ~bits:(Var "n")
+    (Qppm_ast.ForRange ("i",Lit 0,Var "n",
+      Qppm_ast.Call ("resetWire",[Var "i";Var "i"],Qppm_ast.MapId)))
 let nested_loop_source =
-  let wire = GAdd (GMul (GVar "m",GVar "i"),GVar "j") in
-  {loop_source with params=["n";"m"];prog_qubits=Some (GMul (GVar "n",GVar "m"));
-    prog_bits=Some (GMul (GVar "n",GVar "m"));prog_body=Some
-      (Qppm_ast.ForRange ("i",GLit 0,GVar "n",
-        Qppm_ast.ForRange ("j",GLit 0,GVar "m",
+  let wire = Add (Mul (Var "m",Var "i"),Var "j") in
+  {loop_source with params=["n";"m"];prog_qubits=Some (Mul (Var "n",Var "m"));
+    prog_bits=Some (Mul (Var "n",Var "m"));prog_body=Some
+      (Qppm_ast.ForRange ("i",Lit 0,Var "n",
+        Qppm_ast.ForRange ("j",Lit 0,Var "m",
           Qppm_ast.Call ("resetWire",[wire;wire],Qppm_ast.MapId))))}
-let direct_loop_source = file ~params:["n"] ~width:(GVar "n") ~bits:(GVar "n")
-  (Qppm_ast.ForRange ("i",GLit 0,GVar "n",Qppm_ast.seq_all
-    [Qppm_ast.Meas (GVar "i",GVar "i");frame (slot (GVar "i")) (GVar "i")]))
+let direct_loop_source = file ~params:["n"] ~width:(Var "n") ~bits:(Var "n")
+  (Qppm_ast.ForRange ("i",Lit 0,Var "n",Qppm_ast.seq_all
+    [Qppm_ast.Meas (Var "i",Var "i");frame (slot (Var "i")) (Var "i")]))
 let descending_loop_source = {direct_loop_source with prog_body=Some
-  (Qppm_ast.ForRangeDown ("i",GVar "n",Qppm_ast.seq_all
-    [Qppm_ast.Meas (GVar "i",GVar "i");frame (slot (GVar "i")) (GVar "i")]))}
-let parameter_branch_source pred = file ~params:["n"] ~width:(GLit 2) ~bits:(GLit 1)
+  (Qppm_ast.ForRangeDown ("i",Var "n",Qppm_ast.seq_all
+    [Qppm_ast.Meas (Var "i",Var "i");frame (slot (Var "i")) (Var "i")]))}
+let parameter_branch_source pred = file ~params:["n"] ~width:(Lit 2) ~bits:(Lit 1)
   (Qppm_ast.Ite (pred,
-    Qppm_ast.seq_all [Qppm_ast.Meas (GLit 0,GLit 0);frame (slot (GLit 0)) (GLit 0)],
-    Qppm_ast.seq_all [measure [factor (GLit 1) Qppm_ast.X] (slot (GLit 0));
-      frame (slot (GLit 0)) (GLit 1)]))
-let parameter_source = parameter_branch_source (PNonzero (GVar "n"))
+    Qppm_ast.seq_all [Qppm_ast.Meas (Lit 0,Lit 0);frame (slot (Lit 0)) (Lit 0)],
+    Qppm_ast.seq_all [measure [factor (Lit 1) Qppm_ast.X] (slot (Lit 0));
+      frame (slot (Lit 0)) (Lit 1)]))
+let parameter_source = parameter_branch_source (PNonzero (Var "n"))
 let registers_source =
   let write : Qppm_ast.gadget = {gname="writeC";gparams=[]
-    ;gbody=Qppm_ast.Meas (GLit 0,GLit 0)} in
+    ;gbody=Qppm_ast.Meas (Lit 0,Lit 0)} in
   file ~gadgets:[write] (Qppm_ast.seq_all
-    [Qppm_ast.Meas (GLit 1,GLit 0);
-     measure [z (GLit 1)] (slot ~reg:Qppm_ast.M (GLit 0));
+    [Qppm_ast.Meas (Lit 1,Lit 0);
+     measure [z (Lit 1)] (slot ~reg:Qppm_ast.M (Lit 0));
      Qppm_ast.Call ("writeC",[],Qppm_ast.MapId);
-     frame (slot (GLit 0)) (GLit 0);frame (slot ~reg:Qppm_ast.M (GLit 0)) (GLit 1)])
+     frame (slot (Lit 0)) (Lit 0);frame (slot ~reg:Qppm_ast.M (Lit 0)) (Lit 1)])
 let injection_axis_source negative axis =
-  let rotation : Qppm_ast.rot_sym = {rneg=negative;rexp=GLit 3;raxis=axis} in
-  file (Ppmc.inject_t_rot (GLit 0) (GLit 1) (GLit 2) (GLit 0) rotation)
-let injection_source negative = injection_axis_source negative [z (GLit 0)]
+  let rotation : Qppm_ast.rot_sym = {rneg=negative;rexp=Lit 3;raxis=axis} in
+  file (Ppmc.inject_t_rot (Lit 0) (Lit 1) (Lit 2) (Lit 0) rotation)
+let injection_source negative = injection_axis_source negative [z (Lit 0)]
 let y_source = file (Qppm_ast.seq_all
-  [Qppm_ast.PrepMagic (Qppm_ast.YPlus,GLit 7);
-   measure [z (GLit 0);factor ~reg:Qppm_ast.Anc (GLit 7) Qppm_ast.Z] (slot (GLit 0))])
+  [Qppm_ast.PrepMagic (Qppm_ast.YPlus,Lit 7);
+   measure [z (Lit 0);factor ~reg:Qppm_ast.Anc (Lit 7) Qppm_ast.Z] (slot (Lit 0))])
 let magic_port_source = file (Qppm_ast.seq_all
-  [Qppm_ast.PrepMagic (Qppm_ast.TState,GLit 7);
-   measure [z (GLit 0);factor ~reg:Qppm_ast.Anc (GLit 7) Qppm_ast.Z] (slot (GLit 0));
-   frame (slot (GLit 0)) (GLit 0)])
+  [Qppm_ast.PrepMagic (Qppm_ast.TState,Lit 7);
+   measure [z (Lit 0);factor ~reg:Qppm_ast.Anc (Lit 7) Qppm_ast.Z] (slot (Lit 0));
+   frame (slot (Lit 0)) (Lit 0)])
 let lp2_source =
   { (file (Qppm_ast.seq_all
-      [measure [factor (GLit 0) Qppm_ast.X;factor (GLit 1) Qppm_ast.X] (slot (GLit 0));
-       frame (slot (GLit 0)) (GLit 0)])) with code_decl=Some ("lp2",3) }
+      [measure [factor (Lit 0) Qppm_ast.X;factor (Lit 1) Qppm_ast.X] (slot (Lit 0));
+       frame (slot (Lit 0)) (Lit 0)])) with code_decl=Some ("lp2",3) }
 let steane_two_block_source =
   {(file (Qppm_ast.seq_all
-    [measure [factor (GLit 0) Qppm_ast.Y;z (GLit 1)] (slot (GLit 0));
-     frame (slot (GLit 0)) (GLit 1)])) with code_decl=Some ("steane",3)}
+    [measure [factor (Lit 0) Qppm_ast.Y;z (Lit 1)] (slot (Lit 0));
+     frame (slot (Lit 0)) (Lit 1)])) with code_decl=Some ("steane",3)}
 let lp2_three_logical_source =
   {(file (Qppm_ast.seq_all
-    [measure [factor (GLit 0) Qppm_ast.X;factor (GLit 1) Qppm_ast.Y;z (GLit 2)]
-       (slot (GLit 0));frame (slot (GLit 0)) (GLit 2)])) with code_decl=Some ("lp2",3)}
+    [measure [factor (Lit 0) Qppm_ast.X;factor (Lit 1) Qppm_ast.Y;z (Lit 2)]
+       (slot (Lit 0));frame (slot (Lit 0)) (Lit 2)])) with code_decl=Some ("lp2",3)}
 let ccz_port_source = file (Qppm_ast.seq_all
-  [Qppm_ast.PrepMagic (Qppm_ast.CczState,GLit 7);
-   measure [z (GLit 0);factor ~reg:Qppm_ast.Anc (GLit 9) Qppm_ast.Z] (slot (GLit 0))])
+  [Qppm_ast.PrepMagic (Qppm_ast.CczState,Lit 7);
+   measure [z (Lit 0);factor ~reg:Qppm_ast.Anc (Lit 9) Qppm_ast.Z] (slot (Lit 0))])
 let rotation_source = file ~params:["e";"cost";"a";"c"]
-  (Qppm_ast.PpmRot {pneg=true;paxis=[z (GLit 0)];pexp=GVar "e";pmagic=GVar "cost"
-    ;anc_lo=GLit 0;anc_hi=GVar "a";c_lo=GLit 0;c_hi=GVar "c"})
+  (Qppm_ast.PpmRot {pneg=true;paxis=[z (Lit 0)];pexp=Var "e";pmagic=Var "cost"
+    ;anc_lo=Lit 0;anc_hi=Var "a";c_lo=Lit 0;c_hi=Var "c"})
 
 let compile source =
   let name,d = Option.value source.Qppm_ast.code_decl ~default:("surface",3) in
@@ -315,8 +315,8 @@ let positive_sources =
   ;"DuplicateIdentity",duplicate_source;"TwoSurgeries",two_source;"ParametricLoopCall",loop_source
   ;"DirectLoop",direct_loop_source;"DescendingLoop",descending_loop_source
   ;"ParameterBranch",parameter_source
-  ;"ConstantTrueBranch",parameter_branch_source (PNonzero (GLit 3))
-  ;"ConstantFalseBranch",parameter_branch_source (PNonzero (GLit 0))
+  ;"ConstantTrueBranch",parameter_branch_source (PNonzero (Lit 3))
+  ;"ConstantFalseBranch",parameter_branch_source (PNonzero (Lit 0))
   ;"TwoAdaptiveUnits",two_adaptive_source;"TwoCalls",two_calls_source
   ;"MaterializedReverseCall",reverse_call_source
   ;"NestedLoopCall",nested_loop_source
@@ -429,9 +429,9 @@ let check_refusals () =
     | exception Lean_export.Refused _ -> () in
   List.iter (fun (name,source) -> refuse name (fun () -> Lean_export.artifact
     ~namespace:"Fixture" ~source ~target ~qec_text:""))
-    ["negative natural",file (Qppm_ast.Meas (GLit (-1),GLit 0))
-    ;"erased frame angle",file (Qppm_ast.FrameC [z (GLit 0)])
-    ;"unsupported sum",file ~width:(GSum ("i",GLit 2,GVar "i")) Qppm_ast.Nop
+    ["negative natural",file (Qppm_ast.Meas (Lit (-1),Lit 0))
+    ;"erased frame angle",file (Qppm_ast.FrameC [z (Lit 0)])
+    ;"unsupported sum",file ~width:(Sum ("i",Lit 2,Var "i")) Qppm_ast.Nop
     ;"malformed UTF-8",file ~params:[String.make 1 (Char.chr 255)] Qppm_ast.Nop
     ;"unsupported control byte",file ~params:[String.make 1 (Char.chr 1)] Qppm_ast.Nop];
   refuse "namespace injection" (fun () -> Lean_export.artifact ~namespace:"Bad\naxiom forged : False"
@@ -442,8 +442,8 @@ let check_refusals () =
   List.iter (fun body -> match Rules1.compile surface (file body) with
     | _ -> fail "R1 accepted a programmatic FrameC with an erased angle"
     | exception Rules1.Refuse1 _ -> ())
-    [Qppm_ast.FrameC [z (GLit 0)];Qppm_ast.seq_all [Qppm_ast.Meas (GLit 0,GLit 0);
-      Qppm_ast.Cond (slot (GLit 0),Qppm_ast.FrameC [z (GLit 0)])]];
+    [Qppm_ast.FrameC [z (Lit 0)];Qppm_ast.seq_all [Qppm_ast.Meas (Lit 0,Lit 0);
+      Qppm_ast.Cond (slot (Lit 0),Qppm_ast.FrameC [z (Lit 0)])]];
   let missing_reverse = {reverse_call_source with gadgets=List.filter
     (fun (g : Qppm_ast.gadget) -> g.gname="leaf") reverse_call_source.gadgets} in
   (match Rules1.compile surface missing_reverse with
@@ -666,10 +666,10 @@ theorem sequence_correct_from_initial_codespace {d : Type*} [Fintype d] [Decidab
 |}
 
 let injection_audit_sources =
-  ["TRepeated",injection_axis_source false [z (GLit 0);z (GLit 0);z (GLit 0)]
-  ;"TdgRepeated",injection_axis_source true [z (GLit 0);z (GLit 0);z (GLit 0)]
-  ;"TCancelled",injection_axis_source false [z (GLit 0);z (GLit 0)]
-  ;"TdgCancelled",injection_axis_source true [z (GLit 0);z (GLit 0)]]
+  ["TRepeated",injection_axis_source false [z (Lit 0);z (Lit 0);z (Lit 0)]
+  ;"TdgRepeated",injection_axis_source true [z (Lit 0);z (Lit 0);z (Lit 0)]
+  ;"TCancelled",injection_axis_source false [z (Lit 0);z (Lit 0)]
+  ;"TdgCancelled",injection_axis_source true [z (Lit 0);z (Lit 0)]]
 
 let injection_audit_mutations =
   ["InjectionMissingPlus",injection_source false,drop_plus
@@ -695,16 +695,16 @@ let injection_audit_mutations =
       | _ -> None)]
 
 let symbolic_rotation_source negative cancel =
-  let axis = if cancel then [factor (GLit 0) Qppm_ast.Y;factor (GLit 0) Qppm_ast.Y]
-    else [factor (GLit 0) Qppm_ast.X;factor (GLit 1) Qppm_ast.Y;z (GLit 2)] in
+  let axis = if cancel then [factor (Lit 0) Qppm_ast.Y;factor (Lit 0) Qppm_ast.Y]
+    else [factor (Lit 0) Qppm_ast.X;factor (Lit 1) Qppm_ast.Y;z (Lit 2)] in
   file ~params:["e"] (Qppm_ast.PpmRot
-    {pneg=negative;paxis=axis;pexp=GVar "e";pmagic=GLit 5
-    ;anc_lo=GLit 0;anc_hi=GLit 2;c_lo=GLit 0;c_hi=GLit 4})
+    {pneg=negative;paxis=axis;pexp=Var "e";pmagic=Lit 5
+    ;anc_lo=Lit 0;anc_hi=Lit 2;c_lo=Lit 0;c_hi=Lit 4})
 
 let rotation_alias_source =
   file ~params:["e";"a";"b"] (Qppm_ast.PpmRot
-    {pneg=false;paxis=[factor (GVar "a") Qppm_ast.X;factor (GVar "b") Qppm_ast.Z]
-    ;pexp=GVar "e";pmagic=GLit 5;anc_lo=GLit 0;anc_hi=GLit 2;c_lo=GLit 0;c_hi=GLit 4})
+    {pneg=false;paxis=[factor (Var "a") Qppm_ast.X;factor (Var "b") Qppm_ast.Z]
+    ;pexp=Var "e";pmagic=Lit 5;anc_lo=Lit 0;anc_hi=Lit 2;c_lo=Lit 0;c_hi=Lit 4})
 let rotation_lp2_source =
   {(symbolic_rotation_source false false) with code_decl=Some ("lp2",3)}
 
@@ -740,26 +740,26 @@ let rotation_audit_mutations =
       | Qec_ast.Stmt (Qec_ast.PpmRot _) -> Some Qec_ast.Skip | _ -> None)]
 
 let parametric_rotation_body = Qppm_ast.PpmRot
-  {pneg=false;paxis=[z (GLit 0)];pexp=GVar "e";pmagic=GLit 5
-  ;anc_lo=GLit 0;anc_hi=GLit 2;c_lo=GLit 0;c_hi=GLit 4}
+  {pneg=false;paxis=[z (Lit 0)];pexp=Var "e";pmagic=Lit 5
+  ;anc_lo=Lit 0;anc_hi=Lit 2;c_lo=Lit 0;c_hi=Lit 4}
 let parametric_rotation_loop =
-  file ~params:["n";"e"] ~width:(GLit 1) ~bits:(GLit 0)
-    (Qppm_ast.ForRange ("i",GLit 0,GVar "n",parametric_rotation_body))
+  file ~params:["n";"e"] ~width:(Lit 1) ~bits:(Lit 0)
+    (Qppm_ast.ForRange ("i",Lit 0,Var "n",parametric_rotation_body))
 let parametric_audit_sources =
   ["ParametricRotationLoop",parametric_rotation_loop
   ;"ParametricRotationNested",{parametric_rotation_loop with params=["n";"m";"e"];
-    prog_body=Some (Qppm_ast.ForRange ("i",GLit 0,GVar "n",
-      Qppm_ast.ForRange ("j",GLit 0,GVar "m",parametric_rotation_body)))}
+    prog_body=Some (Qppm_ast.ForRange ("i",Lit 0,Var "n",
+      Qppm_ast.ForRange ("j",Lit 0,Var "m",parametric_rotation_body)))}
   ;"ParametricRotationCall",{parametric_rotation_loop with
     gadgets=[{Qppm_ast.gname="rotate";gparams=["e"];gbody=parametric_rotation_body}];
-    prog_body=Some (Qppm_ast.ForRange ("i",GLit 0,GVar "n",
-      Qppm_ast.Call ("rotate",[GVar "e"],Qppm_ast.MapId)))}
+    prog_body=Some (Qppm_ast.ForRange ("i",Lit 0,Var "n",
+      Qppm_ast.Call ("rotate",[Var "e"],Qppm_ast.MapId)))}
   ;"ParametricRotationContinuation",{parametric_rotation_loop with
     gadgets=[{Qppm_ast.gname="rotate";gparams=["e"];gbody=parametric_rotation_body}];
     prog_body=Some (Qppm_ast.App
-      (Qppm_ast.ForRange ("i",GLit 0,GVar "n",
-        Qppm_ast.Call ("rotate",[GVar "e"],Qppm_ast.MapId)),
-       Qppm_ast.FrameP [z (GLit 0)]))}]
+      (Qppm_ast.ForRange ("i",Lit 0,Var "n",
+        Qppm_ast.Call ("rotate",[Var "e"],Qppm_ast.MapId)),
+       Qppm_ast.FrameP [z (Lit 0)]))}]
 let parametric_audit_mutations =
   ["ParametricRotationOverlap",parametric_rotation_loop,change_stmt (function
       | Qec_ast.PpmRot r -> Some (Qec_ast.PpmRot {r with ranc={lo=Lit 0;hi=Lit 2}})
@@ -787,7 +787,7 @@ let () =
   check_refusals ();
   check_source_only ();
   if audit then List.iter (fun negative ->
-    let source = injection_axis_source negative [factor (GLit 0) Qppm_ast.X;z (GLit 0)] in
+    let source = injection_axis_source negative [factor (Lit 0) Qppm_ast.X;z (Lit 0)] in
     match Rules1.compile surface source with
     | _ -> fail "R1 accepted aliased X/Z injection factors"
     | exception Rules1.Refuse1 _ -> ()) [false;true];

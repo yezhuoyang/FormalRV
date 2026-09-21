@@ -118,18 +118,18 @@ let rec idx = function
   | Gexpr.TableMax (s,i) -> node "tableMax" [string s;idx i]
 
 let rec gexpr = function
-  | Gexpr.GLit n -> node "lit" [nat n]
-  | Gexpr.GVar s -> node "var" [string s]
-  | Gexpr.GAdd (a,b) -> node "add" [gexpr a;gexpr b]
-  | Gexpr.GSub (a,b) -> node "sub" [gexpr a;gexpr b]
-  | Gexpr.GMul (a,b) -> node "mul" [gexpr a;gexpr b]
-  | Gexpr.GDiv (a,b) -> node "div" [gexpr a;gexpr b]
-  | Gexpr.GMod (a,b) -> node "mod" [gexpr a;gexpr b]
-  | Gexpr.GPow (a,b) -> node "pow" [gexpr a;gexpr b]
-  | Gexpr.GIdx (s,i) -> node "idx" [string s;gexpr i]
-  | Gexpr.GIfLt (x,y,a,b) -> node "ifLt" [gexpr x;gexpr y;gexpr a;gexpr b]
-  | Gexpr.GRecBand (lo,hi,step) -> node "recBand" [gexpr lo;gexpr hi;gexpr step]
-  | Gexpr.GSum _ -> refuse "GSum has no constructor in the authoritative Lean GExpr"
+  | Gexpr.Lit n -> node "lit" [nat n]
+  | Gexpr.Var s -> node "var" [string s]
+  | Gexpr.Add (a,b) -> node "add" [gexpr a;gexpr b]
+  | Gexpr.Sub (a,b) -> node "sub" [gexpr a;gexpr b]
+  | Gexpr.Mul (a,b) -> node "mul" [gexpr a;gexpr b]
+  | Gexpr.Div (a,b) -> node "div" [gexpr a;gexpr b]
+  | Gexpr.Mod (a,b) -> node "mod" [gexpr a;gexpr b]
+  | Gexpr.Pow (a,b) -> node "pow" [gexpr a;gexpr b]
+  | Gexpr.Arr (s,i) -> node "idx" [string s;gexpr i]
+  | Gexpr.IfLt (x,y,a,b) -> node "ifLt" [gexpr x;gexpr y;gexpr a;gexpr b]
+  | Gexpr.RecBand (lo,hi,step) -> node "recBand" [gexpr lo;gexpr hi;gexpr step]
+  | Gexpr.Sum _ -> refuse "Sum has no constructor in the authoritative Lean GExpr"
 
 let gpred = function
   | Gexpr.PIsZero e -> node "isZero" [gexpr e]

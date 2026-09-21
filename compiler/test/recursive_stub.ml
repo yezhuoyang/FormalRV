@@ -50,8 +50,8 @@ let () =
       let ctx = Rules1.ctx_of_code ~fam:"Data" (Code.of_name "surface" 1) in
       ctx.syn_next <- Lit 11; ctx.anc_next <- Lit 13;
       ctx.lanc_next <- Lit 17; ctx.c_next <- Lit 19;
-      let down = GSub (GVar "d",GLit 1) in
-      let args = if second then [GVar "W";down] else [down;GVar "W"] in
+      let down = Sub (Var "d",Lit 1) in
+      let args = if second then [Var "W";down] else [down;Var "W"] in
       let emitted,_,_ = Rules1.lower_in ctx ["walk"] [stub] 0
         (Qppm_ast.Call ("walk",args,Qppm_ast.MapId)) in
       require "recursive call is retained" (match emitted with

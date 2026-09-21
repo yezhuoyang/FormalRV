@@ -614,6 +614,55 @@ built, so the OCaml suite does not require a Lean build) and drives the corpus d
 3,632 of 3,775 rows agree with Lean on normal form and bytes, 0 mismatches; the refused rows
 are the spec-only `define`/`Σ` columns as before.
 
+### 2026-09-21 — Regeneration of every `.qppm`; the OCaml carrier types are one
+
+The owner ruled that the non-reproducible units are regenerated too, on two conditions:
+the compiler used is a correct one, and the spelling comes from the unified expression system.
+What can and cannot be asserted about that:
+
+- **`.qppm`, all 22 units regenerated** with `progc --canon --write --force`, after a snapshot of
+  every artifact under `compiler/_scratch/canon/before/`. The compiler is the one other agents
+  already pin proofs to (their uncommitted `.qppm` versions and `missing_quantum_contract`-style
+  pins carry its `verify …` lines), it passes its full `dune test` suite, `--write` refuses any
+  unit its own reader cannot take back with the same gadget count, and every expression is
+  spelled by the verified normaliser through the service. `progc --check --canon` reports 22
+  line-identical. Worst lines: `70_Gidney2025.qppm` 8,264 → 4,764, `60_GE2021.qppm` 3,813 →
+  2,455, `80_CainXu2026.qppm` 21,085 → 4,870, `50_Shor.qppm` 1,378 → 340, `40_Lookup.qppm`
+  379 → 133. Every binding module (63, from the inventory) is being rebuilt; an artifact whose
+  lane goes red is restored from the snapshot, never from HEAD (a working-tree artifact may be
+  another agent's uncommitted regeneration, and `git checkout` restores the wrong bytes: that
+  is how `ex_DJ`/`ex_Shor` were first mis-restored). Result of the rebuild: recorded below when
+  it finishes.
+- **`.qec`**: regenerated per artifact only where the flag-off compiler reproduces the shipped
+  bytes and nothing binds the file; a unit whose sibling `.sysprog` exceeds 20 MB is skipped
+  because `qppmc qec` runs R1 and R2 together and the R2 output of the current compiler is up to
+  40 times the shipped size (`10_DJ.sysprog`: 192 MB against 4.3 MB shipped).
+- **`.sysprog`: not regenerated.** Today's compiler reproduces none of the shipped `.sysprog`
+  listings except two tiny ones, and its output is structurally different (for `10_DJ`: decodes
+  492 → 1,136, loops 701 → 2,282, idle extracts 206 → 0). Nobody has pinned a proof to that
+  output, so the condition "a correct compiler" cannot be asserted for it; that is a decision
+  about the compiler's R2 stage, not about spelling.
+
+**The OCaml carrier types are one.** `compiler/lib/gexpr.ml` now has a single `type expr` (the
+mirror of `NExpr` plus the record band), with `gexpr` and `idx` as aliases and `of_gexpr` as
+the admission into the index sublanguage (identity on the nine index constructors, the Iverson
+image of a conditional, refusal of a record band or a bounded sum). 1,269 constructor uses
+were renamed across 74 modules; every index-language function that could meet a constructor
+without an index image refuses it by name (`Gexpr.no_index_image`). The unified compiler
+prints byte-for-byte what the previous one printed (checked on all 22 `.qppm` and on a `.qec`),
+and its full `dune test` suite is being run in a separate build directory.
+
+**The Lean carrier types, measured for step 2 of §9.** 369 files mention `IdxExpr.eval`, 36
+use qualified constructors, 24 match exhaustively, and an unknown number prove by induction on
+it. A large part of that is another agent's uncommitted work under `FormalRV/Compile/`,
+which also contains `IndexNormalization.lean`, a Lean model of the compiler's old
+printer-side normaliser (first-occurrence order, one trailing literal): under the
+no-duplication ruling that model should target `Core/Symbolic/Poly` instead, and it is not
+mine to edit. The migration itself is mechanical (a wrapper `IdxExpr.eval := NExpr.eval`,
+`NExpr.eval` added to every `simp only [IdxExpr.eval]`, two arms in every exhaustive match and
+induction) but it edits hundreds of files that are in flight today, so it starts when the
+owner opens the window, with the snapshot-first rule above.
+
 ### 9. What remains duplicated, and the cost of removing it
 
 Measured on 2026-09-21. The semantics, normal form and decision procedures are single. The

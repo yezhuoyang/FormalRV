@@ -2762,7 +2762,8 @@ let time_expr_size expression =
       | Lit _ | Var _ -> 1
       | Arr (_,i) | TableMax (_,i) -> plus 1 (size i)
       | Add(a,b) | Sub(a,b) | Mul(a,b) | Div(a,b) | Mod(a,b) | Pow(a,b) ->
-        plus 1 (plus (size a) (size b)) in
+        plus 1 (plus (size a) (size b))
+      | (IfLt _ | RecBand _ | Sum _) as e -> Gexpr.no_index_image e in
       IndexNodes.add seen e n; n in
   size expression
 
@@ -3221,6 +3222,7 @@ let rec has_arr : idx -> bool = function
   | Lit _ | Var _ -> false
   | Add (a, b) | Sub (a, b) | Mul (a, b) | Pow (a, b) | Div (a, b) | Mod (a, b) ->
       has_arr a || has_arr b
+  | (IfLt _ | RecBand _ | Sum _) as e -> Gexpr.no_index_image e
 
 let rec bound_arr ~(who : string) (e : idx) : idx =
   match e with
@@ -3243,6 +3245,7 @@ let rec bound_arr ~(who : string) (e : idx) : idx =
       if has_arr b then bound_arr ~who a else Div (bound_arr ~who a, b)
   | Mod (a, b) ->
       if has_arr a || has_arr b then bound_arr ~who a else Mod(a,b)
+  | (IfLt _ | RecBand _ | Sum _) as e -> Gexpr.no_index_image e
 
 (** The formal a self-call decrements, as a position in the formal list.
     ⚠ EVERY self-call must decrement the SAME formal by ONE.  Two different
@@ -3320,6 +3323,7 @@ let positive_depth ?(memo=IndexNodes.create 256) depth expression =
   | Mod (a,b) -> fold (Mod(go a,go b))
   | Arr (name,i) -> Arr(name,go i)
   | TableMax (name,i) -> TableMax(name,go i)
+  | (IfLt _ | RecBand _ | Sum _) as e -> Gexpr.no_index_image e
   in with_physical_fold_cache(fun () -> with_fold_cache(fun () -> go expression))
 
 (* Structural affine decomposition: no finite samples establish linearity.
@@ -3356,7 +3360,8 @@ let bound_dynamic ?(memo=IndexNodes.create 256) ~who ~unstable =
     | Some found->found
     | None->let found=match e with
         | Arr _|TableMax _->true | Lit _|Var _->false
-        | Add(a,b)|Sub(a,b)|Mul(a,b)|Div(a,b)|Mod(a,b)|Pow(a,b)->array a || array b in
+        | Add(a,b)|Sub(a,b)|Mul(a,b)|Div(a,b)|Mod(a,b)|Pow(a,b)->array a || array b
+        | (IfLt _ | RecBand _ | Sum _) as e -> Gexpr.no_index_image e in
       IndexNodes.add array_memo e found;found in
   let dynamic e = array e || List.exists (fun occurs -> occurs e) tests in
   let rec go e = match IndexNodes.find_opt memo e with
@@ -3376,6 +3381,7 @@ let bound_dynamic ?(memo=IndexNodes.create 256) ~who ~unstable =
     | Pow(_,b) when dynamic b ->
         refuse "gadget `%s`: recursive cost has an unbounded changing exponent" who
     | Pow(a,b) -> Pow(go a,b)
+    | (IfLt _ | RecBand _ | Sum _) as e -> Gexpr.no_index_image e
   in go
 
 (* Unlike the exact affine decomposition above, this may overcharge a maximum
@@ -3422,6 +3428,7 @@ let monotone_rank_bound rank expression =
     | Mod(a,_) -> go a
     | Pow(a,b)->let a=go a in Pow(Add(a,Sub(Lit 1,a)),go b)
     | Arr _|TableMax _->refuse "recursive rank bound requires table-independent costs"
+    | (IfLt _ | RecBand _ | Sum _) as e -> Gexpr.no_index_image e
   in go expression
 
 let solve_bounded_self_spans ?(avoid=[]) ?(allow_rank=false) ~gname ~dv ~unstable spans_at =

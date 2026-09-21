@@ -4,14 +4,14 @@ open Gexpr
 (* Free scalar names include undeclared ambient reads: they still have semantics
    in the source interpreter. Sequential sibling loops may reuse a binder. *)
 let rec expr bound = function
-  | GVar name -> if List.mem name bound then [] else [name]
-  | GLit _ -> []
-  | GAdd (a,b) | GSub (a,b) | GMul (a,b) | GDiv (a,b) | GMod (a,b) | GPow (a,b) ->
+  | Var name -> if List.mem name bound then [] else [name]
+  | Lit _ -> []
+  | Add (a,b) | Sub (a,b) | Mul (a,b) | Div (a,b) | Mod (a,b) | Pow (a,b) ->
       expr bound a @ expr bound b
-  | GIdx (_,i) -> expr bound i
-  | GIfLt (a,b,x,y) -> List.concat_map (expr bound) [a;b;x;y]
-  | GRecBand (a,b,c) -> List.concat_map (expr bound) [a;b;c]
-  | GSum (v,hi,b) -> expr bound hi @ expr (v :: bound) b
+  | Arr (_,i) -> expr bound i
+  | IfLt (a,b,x,y) -> List.concat_map (expr bound) [a;b;x;y]
+  | RecBand (a,b,c) -> List.concat_map (expr bound) [a;b;c]
+  | Sum (v,hi,b) -> expr bound hi @ expr (v :: bound) b
 
 let expressions = function
   | Nop | App _ | ForRange _ | ForRangeH _ | ForRangeDown _ -> []

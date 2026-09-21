@@ -56,7 +56,8 @@ let () = if Array.length Sys.argv=5 && Sys.argv.(1)="--render-part" then begin
               | Gexpr.Lit _|Var _->1
               | Arr(_,a)|TableMax(_,a)->min 1000000000000 (1+count a)
               | Add(a,b)|Sub(a,b)|Mul(a,b)|Pow(a,b)|Div(a,b)|Mod(a,b)->
-                  min 1000000000000 (1+count a+count b) in
+                  min 1000000000000 (1+count a+count b)
+              | (IfLt _ | RecBand _ | Sum _) as e -> Gexpr.no_index_image e in
               Sys_scope.Expressions.add memo e n;n in
           let largest=ref [] and serial=ref 0 in
           let add label expression=

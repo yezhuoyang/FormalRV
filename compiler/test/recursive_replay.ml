@@ -150,42 +150,42 @@ let target_trace (result : Rules1.result) env seed =
 
 let () =
   let q i : S.pfactor = {kind=Z;reg=Q;qubit=i} in
-  let a i : S.pfactor = {kind=(match i with 0 -> X | 1 -> Y | _ -> Z);reg=Anc;qubit=GLit i} in
-  let site : S.csite = {creg=C;cidx=GLit 0} in
-  let edge x = S.Call("walk",[GSub(GVar "d",GLit 1);x],MapId) in
+  let a i : S.pfactor = {kind=(match i with 0 -> X | 1 -> Y | _ -> Z);reg=Anc;qubit=Lit i} in
+  let site : S.csite = {creg=C;cidx=Lit 0} in
+  let edge x = S.Call("walk",[Sub(Var "d",Lit 1);x],MapId) in
   let edges = [
-    "unary", edge (GAdd(GVar "x",GLit 1));
-    "binary", S.App(edge (GAdd(GVar "x",GLit 1)),edge (GAdd(GVar "x",GLit 2)));
-    "ascending", S.ForRange("i",GLit 2,GLit 4,edge (GVar "i"));
-    "shifted", S.ForRange("i",GVar "d",GAdd(GVar "d",GLit 2),edge (GVar "i"));
-    "shifted-head-first", S.ForRangeH("i",GAdd(GVar "d",GLit 2),
-      GAdd(GVar "d",GLit 4),edge (GVar "i"));
-    "reversed-empty", S.ForRange("i",GAdd(GVar "d",GLit 4),
-      GAdd(GVar "d",GLit 2),edge (GVar "i"));
-    "descending", S.ForRangeDown("i",GLit 2,edge (GVar "i"))] in
+    "unary", edge (Add(Var "x",Lit 1));
+    "binary", S.App(edge (Add(Var "x",Lit 1)),edge (Add(Var "x",Lit 2)));
+    "ascending", S.ForRange("i",Lit 2,Lit 4,edge (Var "i"));
+    "shifted", S.ForRange("i",Var "d",Add(Var "d",Lit 2),edge (Var "i"));
+    "shifted-head-first", S.ForRangeH("i",Add(Var "d",Lit 2),
+      Add(Var "d",Lit 4),edge (Var "i"));
+    "reversed-empty", S.ForRange("i",Add(Var "d",Lit 4),
+      Add(Var "d",Lit 2),edge (Var "i"));
+    "descending", S.ForRangeDown("i",Lit 2,edge (Var "i"))] in
   let checks = ref 0 in
   let sample = ref None in
   List.iter (fun species ->
   let ports = match species with S.CczState -> [a 0;a 1;a 2] | TState | YPlus -> [a 0] in
-  let local = S.seq_all [S.PrepMagic(species,GLit 0);
-    MeasP(q (GVar "x")::ports,site); Cond(site,FrameP[q (GVar "x")])] in
+  let local = S.seq_all [S.PrepMagic(species,Lit 0);
+    MeasP(q (Var "x")::ports,site); Cond(site,FrameP[q (Var "x")])] in
   List.iter (fun (shape,children) ->
     List.iter (fun placement ->
-      let branch = S.Ite(PNonzero(GVar "d"),children,Nop) in
+      let branch = S.Ite(PNonzero(Var "d"),children,Nop) in
       let body = match placement with
         | 0 -> S.App(local,branch) | 1 -> S.App(branch,local)
         | _ -> S.seq_all [local;branch;local] in
       List.iter (fun wrapped ->
        List.iter (fun local_loops ->
         let body = if local_loops then S.App(
-          S.ForRangeH("j",GLit 0,GVar "w",S.ForRangeDown("k",GLit 2,local)),body)
+          S.ForRangeH("j",Lit 0,Var "w",S.ForRangeDown("k",Lit 2,local)),body)
           else body in
-        let body = if wrapped then S.Embed(GLit 3,body) else body in
+        let body = if wrapped then S.Embed(Lit 3,body) else body in
         let file : S.qppm_file = {S.empty_file with params=["n";"w";"x"];
           gadgets=[{gname="walk";gparams=["d";"x"];gbody=body}];
-          prog_qubits=Some(GLit 100);prog_bits=Some(GLit 1);
+          prog_qubits=Some(Lit 100);prog_bits=Some(Lit 1);
           prog_body=Some(S.seq_all [local;
-            S.Call("walk",[GVar "n";GLit 0],MapId);local])} in
+            S.Call("walk",[Var "n";Lit 0],MapId);local])} in
         let result = Rules1.compile (Code.of_name "surface" 3) file in
         let label = Printf.sprintf "%s placement=%d embedded=%b" shape placement wrapped in
         require (label ^ ": accepted lowering") (result.refusals=[]);

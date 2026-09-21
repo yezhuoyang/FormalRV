@@ -14,7 +14,7 @@ let () =
      "2*3^2",18; "2^3*2",16; "20-3-2",15; "64/4/2",8;
      "(if 1 < 2 then 2 else 3)^3^2",512];
   require "symbolic power tree" (Qppm_parse.parse_expr "a^b^c" =
-    GPow (GVar "a", GPow (GVar "b", GVar "c")));
+    Pow (Var "a", Pow (Var "b", Var "c")));
   List.iter (fun text -> match Qppm_parse.parse_expr text with
     | _ -> failwith ("malformed power accepted: " ^ text)
     | exception Qppm_parse.Parse_error _ -> ()) ["2^";"^2";"2^^3";"2^(3"];

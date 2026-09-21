@@ -16,8 +16,8 @@ let () =
   let f = source "  for i <= i < i+2:\n    frame X data[i]\n  frame X data[i]\n" in
   let out = rename f in
   (match out.prog_body with
-   | Some(App(ForRange(v,GVar "i",GAdd(GVar "i",GLit 2),FrameP [{qubit=GVar used;_}]),
-       FrameP [{qubit=GVar "i";_}])) ->
+   | Some(App(ForRange(v,Var "i",Add(Var "i",Lit 2),FrameP [{qubit=Var used;_}]),
+       FrameP [{qubit=Var "i";_}])) ->
        check "fresh bound name" (v <> "i" && v <> "qecLoop0" && used = v)
    | _ -> failwith "automatic renaming: bounds or post-loop variable changed");
   ignore (rename (source "  for 0 <= i < 2:\n    for i <= i < i+2:\n      frame X data[i]\n    frame X data[i]\n"));
@@ -27,11 +27,11 @@ let () =
    | _ -> failwith "automatic renaming hid an implicit call capture"
    | exception Rules1.Refuse1 reason ->
        check "capture checked before renaming" (String.starts_with ~prefix:"call scope:" reason));
-  let sum = GSum("qecLoop1",GLit 2,GAdd(GVar "i",GVar "qecLoop1")) in
-  let summed = {f with prog_body=Some(ForRange("i",GLit 0,GLit 1,
+  let sum = Sum("qecLoop1",Lit 2,Add(Var "i",Var "qecLoop1")) in
+  let summed = {f with prog_body=Some(ForRange("i",Lit 0,Lit 1,
     FrameP [{qubit=sum;kind=X;reg=Q}]))} in
   (match (rename summed).prog_body with
-   | Some(ForRange(v,_,_,FrameP [{qubit=GSum("qecLoop1",_,GAdd(GVar a,GVar "qecLoop1"));_}])) ->
+   | Some(ForRange(v,_,_,FrameP [{qubit=Sum("qecLoop1",_,Add(Var a,Var "qecLoop1"));_}])) ->
        check "sum binder not captured" (a=v && v<>"qecLoop1")
    | _ -> failwith "automatic renaming: sum scope changed");
   if Array.length Sys.argv = 2 then begin

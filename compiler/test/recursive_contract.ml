@@ -42,17 +42,17 @@ let () =
   refuses "changes cost parameter `W`" (fun () ->
     Rules1.compile (Code.of_name "surface" 1) shadowed);
   let call d w = Call ("walk", [d; w], MapId) in
-  let down = GSub (GVar "d", GLit 1) in
-  let guard body = Ite (PNonzero (GVar "d"), body, Nop) in
+  let down = Sub (Var "d", Lit 1) in
+  let guard body = Ite (PNonzero (Var "d"), body, Nop) in
   let base body = {gname="walk";gparams=["d";"W"];gbody=body} in
   refuses "every recursive call must decrease" (fun () -> Recursive_contract.analyze
-    (base (guard (App (call down (GVar "W"), call (GVar "d") (GVar "W"))))));
-  refuses "positive `d`" (fun () -> Recursive_contract.analyze (base (call down (GVar "W"))));
+    (base (guard (App (call down (Var "W"), call (Var "d") (Var "W"))))));
+  refuses "positive `d`" (fun () -> Recursive_contract.analyze (base (call down (Var "W"))));
   refuses "positive `d`" (fun () -> Recursive_contract.analyze
-    (base (Cond ({cidx=GLit 0;creg=C},call down (GVar "W")))));
+    (base (Cond ({cidx=Lit 0;creg=C},call down (Var "W")))));
   refuses "shadows recursion rank" (fun () -> Recursive_contract.analyze
-    (base (guard (ForRange ("d",GLit 0,GLit 2,call down (GVar "W"))))));
-  let changing = base (guard (call down (GAdd (GVar "W", GLit 1)))) in
+    (base (guard (ForRange ("d",Lit 0,Lit 2,call down (Var "W"))))));
+  let changing = base (guard (call down (Add (Var "W", Lit 1)))) in
   let contract = Option.get (Recursive_contract.analyze changing) in
   let constant : Recursive_contract.resources =
     {syndrome=Lit 0;physical=Lit 3;logical=Lit 0;records=Lit 2} in
@@ -64,7 +64,7 @@ let () =
   (* Independent recurrence evaluation, including a rank in the SECOND formal.
      This checks the actual OCaml solver, not a second copy of its closed form. *)
   List.iter (fun children ->
-    let child = Call ("cost", [GVar "W"; down], MapId) in
+    let child = Call ("cost", [Var "W"; down], MapId) in
     let g = {gname="cost"; gparams=["W";"d"];
       gbody=guard (if children=1 then child else App(child,child))} in
     let checked = Option.get (Recursive_contract.analyze g) in
@@ -85,7 +85,7 @@ let () =
   (* Use the parsed bug fixture with stationary calls and the rank moved to the
      second formal. This exercises the real lowering caller of the new API. *)
   let rec stationary = function
-    | Call ("walk", _, placement) -> Call ("walk", [GVar "W"; down], placement)
+    | Call ("walk", _, placement) -> Call ("walk", [Var "W"; down], placement)
     | App (a,b) -> App(stationary a, stationary b)
     | Ite (p,a,b) -> Ite(p,stationary a,stationary b)
     | ForRange (v,lo,hi,b) -> ForRange(v,lo,hi,stationary b)
@@ -93,7 +93,7 @@ let () =
   let original = List.hd source.gadgets in
   let fixed = {source with gadgets=[{original with gparams=["W";"d"];
     gbody=stationary original.gbody}];
-    prog_body=Some(Call("walk",[GVar "W";GVar "n"],MapId))} in
+    prog_body=Some(Call("walk",[Var "W";Var "n"],MapId))} in
   let result = Rules1.compile (Code.of_name "surface" 1) fixed in
   require "actual second-rank program compiles" (result.refusals = []);
   (match result.recursion_contracts with

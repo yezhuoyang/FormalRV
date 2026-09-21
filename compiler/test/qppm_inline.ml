@@ -14,16 +14,17 @@ let execute file values bits =
   let records=Hashtbl.create 16 and trace=ref [] and measurement=ref 0 in
   let emit s=trace:=s::!trace in
   let rec expr env = function
-    | GLit n->n | GVar v->List.assoc v env
-    | GAdd(a,b)->expr env a+expr env b | GSub(a,b)->max 0 (expr env a-expr env b)
-    | GMul(a,b)->expr env a*expr env b
-    | GDiv(a,b)->let n=expr env a and d=expr env b in if d=0 then 0 else n/d
-    | GMod(a,b)->let n=expr env a and d=expr env b in if d=0 then n else n mod d
-    | GPow(a,b)->int_of_float(float_of_int(expr env a)**float_of_int(expr env b))
-    | GIdx(name,i)->List.assoc (name^"["^string_of_int(expr env i)^"]") env
-    | GIfLt(a,b,c,d)->expr env (if expr env a<expr env b then c else d)
-    | GSum(v,hi,b)->let total=ref 0 in for k=0 to expr env hi-1 do total:= !total+expr((v,k)::env)b done;!total
-    | GRecBand _->fail "oracle runtime argument not used" in
+    | Lit n->n | Var v->List.assoc v env
+    | Add(a,b)->expr env a+expr env b | Sub(a,b)->max 0 (expr env a-expr env b)
+    | Mul(a,b)->expr env a*expr env b
+    | Div(a,b)->let n=expr env a and d=expr env b in if d=0 then 0 else n/d
+    | Mod(a,b)->let n=expr env a and d=expr env b in if d=0 then n else n mod d
+    | Pow(a,b)->int_of_float(float_of_int(expr env a)**float_of_int(expr env b))
+    | Arr(name,i)->List.assoc (name^"["^string_of_int(expr env i)^"]") env
+    | IfLt(a,b,c,d)->expr env (if expr env a<expr env b then c else d)
+    | Sum(v,hi,b)->let total=ref 0 in for k=0 to expr env hi-1 do total:= !total+expr((v,k)::env)b done;!total
+    | RecBand _->fail "oracle runtime argument not used"
+    | TableMax _->fail "oracle table maximum not used" in
   let rec walk fuel env offset = function
     | _ when fuel=0->fail "oracle recursion limit"
     | Nop->()
@@ -81,10 +82,10 @@ let () =
   check "deterministic fresh names" (changed=apply ["wrap";"use"] original);
   let identity,report=Qppm_inline.apply [] original in
   check "default unchanged" (identity=original && report.expanded_calls=0);
-  let sum=GSum("x",GLit 3,GAdd(GVar "a",GVar "x")) in
+  let sum=Sum("x",Lit 3,Add(Var "a",Var "x")) in
   let source={empty_file with params=["x"];gadgets=[{gname="f";gparams=["a"];
       gbody=FrameP[{qubit=sum;kind=X;reg=Q}]}];
-      prog_body=Some(Call("f",[GVar "x"],MapId))} in
+      prog_body=Some(Call("f",[Var "x"],MapId))} in
   let changed=apply ["f"] source in
   for x=0 to 8 do check "bounded sum capture" (execute source ["x",x] 0=execute changed ["x",x] 0) done;
   let refused label action=match action () with _->fail("accepted "^label)
@@ -96,7 +97,7 @@ let () =
   refused "wrong arity" (fun()->apply ["f"]
     (parse "gadget f(n):\n  frame X data[0]\nprogram[q: 1, c: 1]:\n  f()\n"));
   refused "runtime actual evaluation point" (fun()->apply ["f"]
-    {source with prog_body=Some(Call("f",[GRecBand(GLit 0,GLit 1,GLit 1)],MapId))});
+    {source with prog_body=Some(Call("f",[RecBand(Lit 0,Lit 1,Lit 1)],MapId))});
   let alias=parse "params i, j\ngadget use(r):\n  when c[r]:\n    frame X data[0]\nprogram[q: 1, c: i+j+1]:\n  measure Z data[0] -> c[i]\n  measure Z data[0] -> c[j]\n  use(i)\n" in
   (match Rules1.compile (Code.rotated_surface 1) (apply ["use"] alias) with
    | _->fail "expansion erased unresolved newer alias"

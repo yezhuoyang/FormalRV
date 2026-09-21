@@ -19,6 +19,6 @@ let () =
       let result = Rules1.compile (Code.of_name "surface" 3) source in
       if result.refusals<>[] then failwith "identity placement refused"
     end)
-    ["",Qppm_ast.MapId;" @ id()",MapId;" @ shift(1)",MapShift(Gexpr.GLit 1);
-     " @ shift((1 + 2) - 2)",MapShift(Gexpr.GSub(GAdd(GLit 1,GLit 2),GLit 2))];
+    ["",Qppm_ast.MapId;" @ id()",MapId;" @ shift(1)",MapShift(Gexpr.Lit 1);
+     " @ shift((1 + 2) - 2)",MapShift(Gexpr.Sub(Add(Lit 1,Lit 2),Lit 2))];
   Printf.printf "call placement parser: seven refusal and four retained-map controls passed\n"

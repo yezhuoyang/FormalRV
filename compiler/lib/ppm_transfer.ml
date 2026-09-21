@@ -15,8 +15,8 @@ let validate ~records ~qubits ~source ~destination ~record_base =
 
 let move_and_reset ~qubits ~source ~destination ~record_base =
   validate ~records:3 ~qubits ~source ~destination ~record_base;
-  let factor kind wire = {reg=Q;kind;qubit=GLit wire} in
-  let record offset = {creg=C;cidx=GLit(checked_add record_base offset)} in
+  let factor kind wire = {reg=Q;kind;qubit=Lit wire} in
+  let record offset = {creg=C;cidx=Lit(checked_add record_base offset)} in
   let frame offset kind wire = Cond(record offset,FrameP[factor kind wire]) in
   seq_all [
     MeasP([factor Z destination],record 0);
@@ -32,8 +32,8 @@ let move_and_reset ~qubits ~source ~destination ~record_base =
    copies of an unknown quantum state. *)
 let split_z ~qubits ~source ~destination ~record_base =
   validate ~records:2 ~qubits ~source ~destination ~record_base;
-  let factor kind wire = {reg=Q;kind;qubit=GLit wire} in
-  let record offset = {creg=C;cidx=GLit(checked_add record_base offset)} in
+  let factor kind wire = {reg=Q;kind;qubit=Lit wire} in
+  let record offset = {creg=C;cidx=Lit(checked_add record_base offset)} in
   seq_all [
     MeasP([factor X destination],record 0);
     Cond(record 0,FrameP[factor Z destination]);
@@ -45,8 +45,8 @@ let split_z ~qubits ~source ~destination ~record_base =
    retained in the encoded |+> state, not physically released. *)
 let erase_z_branch ~qubits ~source ~destination ~record_base =
   validate ~records:1 ~qubits ~source ~destination ~record_base;
-  let factor kind wire = {reg=Q;kind;qubit=GLit wire} in
-  let record = {creg=C;cidx=GLit record_base} in
+  let factor kind wire = {reg=Q;kind;qubit=Lit wire} in
+  let record = {creg=C;cidx=Lit record_base} in
   seq_all [
     MeasP([factor X destination],record);
     Cond(record,FrameP[factor Z source]);

@@ -6,14 +6,14 @@ module Names = Set.Make (String)
 (* Include bound sum variables as well as free scalars. Prog.subst_e already
    shadows sum binders; the globally fresh replacement cannot be captured by one. *)
 let rec expr_names = function
-  | GVar v -> [v]
-  | GLit _ -> []
-  | GAdd(a,b) | GSub(a,b) | GMul(a,b) | GDiv(a,b) | GMod(a,b) | GPow(a,b) ->
+  | Var v -> [v]
+  | Lit _ -> []
+  | Add(a,b) | Sub(a,b) | Mul(a,b) | Div(a,b) | Mod(a,b) | Pow(a,b) ->
       expr_names a @ expr_names b
-  | GIdx(name,i) -> name :: expr_names i
-  | GIfLt(a,b,c,d) -> List.concat_map expr_names [a;b;c;d]
-  | GRecBand(a,b,c) -> List.concat_map expr_names [a;b;c]
-  | GSum(v,hi,b) -> v :: (expr_names hi @ expr_names b)
+  | Arr(name,i) -> name :: expr_names i
+  | IfLt(a,b,c,d) -> List.concat_map expr_names [a;b;c;d]
+  | RecBand(a,b,c) -> List.concat_map expr_names [a;b;c]
+  | Sum(v,hi,b) -> v :: (expr_names hi @ expr_names b)
 
 let rec names p =
   List.concat_map expr_names (Qppm_scope.expressions p) @
@@ -44,7 +44,7 @@ let normalize (f : qppm_file) : qppm_file =
         (match List.find_opt (fun g -> g.gname=name) f.gadgets with
          | Some g when List.length g.gparams=List.length args ->
              List.combine g.gparams args |> List.filter_map (fun (formal,arg) ->
-               if arg=GVar formal then None else Some formal)
+               if arg=Var formal then None else Some formal)
          | _ -> [])
     | App(a,b) | Ite(_,a,b) -> changed a @ changed b
     | ForRange(v,_,_,b) | ForRangeH(v,_,_,b) | ForRangeDown(v,_,b) -> v :: changed b
@@ -73,7 +73,7 @@ let normalize (f : qppm_file) : qppm_file =
     let site s = {s with cidx = e s.cidx} in
     let under v b =
       let v' = if Names.mem v scope then fresh "qecLoop" else v in
-      let aliases' = (v,GVar v') :: List.remove_assoc v aliases in
+      let aliases' = (v,Var v') :: List.remove_assoc v aliases in
       (v', walk (Names.add v' scope) aliases' b) in
     match p with
     | Nop -> Nop
@@ -103,9 +103,9 @@ let normalize (f : qppm_file) : qppm_file =
     | Rot r -> Rot {r with rexp=e r.rexp; raxis=factors r.raxis} in
   let unit params p = walk (Names.of_list (params @ Qppm_scope.free [] p)) [] p in
   let gadget g =
-    let aliases = List.map (fun name -> name, GVar
+    let aliases = List.map (fun name -> name, Var
       (if List.mem name conflicts then fresh "qecParam" else name)) g.gparams in
-    let params = List.map (function _,GVar name -> name | _ -> assert false) aliases in
+    let params = List.map (function _,Var name -> name | _ -> assert false) aliases in
     let scope = Names.of_list (params @ ambient @ Qppm_scope.free g.gparams g.gbody) in
     {g with gparams=params; gbody=walk scope aliases g.gbody} in
   {f with gadgets=List.map gadget f.gadgets;

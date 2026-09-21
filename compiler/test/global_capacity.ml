@@ -79,8 +79,8 @@ let () =
   let shadow=Qppm_parse.parse_file
     "params n\ncode steane\ngadget touch(n):\n  for n <= n < n+1:\n    measure Z data[n] -> c[0]\nprogram[q: n, c: 1]:\n  touch(0)\n" in
   (match (List.hd (Qppm_hygiene.normalize shadow).gadgets).gbody with
-   | Qppm_ast.ForRange(v,GVar outer,GAdd(GVar same,GLit 1),
-       Qppm_ast.MeasP([{qubit=GVar inner;_}],_)) ->
+   | Qppm_ast.ForRange(v,Var outer,Add(Var same,Lit 1),
+       Qppm_ast.MeasP([{qubit=Var inner;_}],_)) ->
        require "loop bounds see the formal; the body sees its own binder"
          (outer="qecParam0" && same=outer && inner=v && v<>outer && v<>"n")
    | _ -> failwith "global capacity: nested binder normalization changed structure");
@@ -108,10 +108,10 @@ let () =
      Result.map Qec_data_capacity.blocks
        (Qec_data_capacity.admit {legacy with prog_q=Some(Lit 0)})=Ok(Some(Lit 0)));
   let identity={(source "n") with Qppm_ast.prog_body=
-      Some(Qppm_ast.Call("touch",[GVar "n"],Qppm_ast.MapId))} in
+      Some(Qppm_ast.Call("touch",[Var "n"],Qppm_ast.MapId))} in
   let _,same=compile_source identity in
   require "unchanged global parameter is accepted" (measurements same=61);
-  let constant={(source "n") with Qppm_ast.prog_qubits=Some(GLit 3)} in
+  let constant={(source "n") with Qppm_ast.prog_qubits=Some(Lit 3)} in
   let _,unrelated=compile_source constant in
   require "unrelated local shadowing remains accepted" (measurements unrelated=61);
   let capture={safe with Qec_ast.gadgets=List.map (fun (g:Qec_ast.gadget) ->

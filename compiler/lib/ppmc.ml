@@ -36,38 +36,38 @@ let zq q : pfactor = { qubit = q; kind = Z; reg = Q }
 let xq q : pfactor = { qubit = q; kind = X; reg = Q }
 
 (** `Rz q k` — ONE `Z[q]` rotation at depth `k+1`, sign NEGATIVE. *)
-let rz_rot_sym q k : rot_sym = { rneg = true; rexp = GAdd (k, GLit 1); raxis = [ zq q ] }
+let rz_rot_sym q k : rot_sym = { rneg = true; rexp = Add (k, Lit 1); raxis = [ zq q ] }
 
 (** `ctrl a (Rz b k)` — the coherent controlled phase, THREE `Z`-type rotations
     at depth `k+2` with signs `−, −, +`. *)
 let cp_rung_sym k a b : rot_sym list =
-  [ { rneg = true; rexp = GAdd (k, GLit 2); raxis = [ zq a ] }
-  ; { rneg = true; rexp = GAdd (k, GLit 2); raxis = [ zq b ] }
-  ; { rneg = false; rexp = GAdd (k, GLit 2); raxis = [ zq a; zq b ] } ]
+  [ { rneg = true; rexp = Add (k, Lit 2); raxis = [ zq a ] }
+  ; { rneg = true; rexp = Add (k, Lit 2); raxis = [ zq b ] }
+  ; { rneg = false; rexp = Add (k, Lit 2); raxis = [ zq a; zq b ] } ]
 
-let x_rots_sym q : rot_sym list = [ { rneg = false; rexp = GLit 1; raxis = [ xq q ] } ]
+let x_rots_sym q : rot_sym list = [ { rneg = false; rexp = Lit 1; raxis = [ xq q ] } ]
 
 (** `CX c t` — THREE π/4 rotations. *)
 let cx_rots_sym c t : rot_sym list =
-  [ { rneg = false; rexp = GLit 2; raxis = [ zq c; xq t ] }
-  ; { rneg = true; rexp = GLit 2; raxis = [ zq c ] }
-  ; { rneg = true; rexp = GLit 2; raxis = [ xq t ] } ]
+  [ { rneg = false; rexp = Lit 2; raxis = [ zq c; xq t ] }
+  ; { rneg = true; rexp = Lit 2; raxis = [ zq c ] }
+  ; { rneg = true; rexp = Lit 2; raxis = [ xq t ] } ]
 
 (** `H q` — the Z-X-Z Euler decomposition. *)
 let h_rots_sym q : rot_sym list =
-  [ { rneg = false; rexp = GLit 2; raxis = [ zq q ] }
-  ; { rneg = false; rexp = GLit 2; raxis = [ xq q ] }
-  ; { rneg = false; rexp = GLit 2; raxis = [ zq q ] } ]
+  [ { rneg = false; rexp = Lit 2; raxis = [ zq q ] }
+  ; { rneg = false; rexp = Lit 2; raxis = [ xq q ] }
+  ; { rneg = false; rexp = Lit 2; raxis = [ zq q ] } ]
 
 (** `CCZ a b c` — SEVEN π/8 rotations. *)
 let ccz_rots_sym a b c : rot_sym list =
-  [ { rneg = false; rexp = GLit 3; raxis = [ zq a ] }
-  ; { rneg = false; rexp = GLit 3; raxis = [ zq b ] }
-  ; { rneg = false; rexp = GLit 3; raxis = [ zq c ] }
-  ; { rneg = true; rexp = GLit 3; raxis = [ zq a; zq b ] }
-  ; { rneg = true; rexp = GLit 3; raxis = [ zq a; zq c ] }
-  ; { rneg = true; rexp = GLit 3; raxis = [ zq b; zq c ] }
-  ; { rneg = false; rexp = GLit 3; raxis = [ zq a; zq b; zq c ] } ]
+  [ { rneg = false; rexp = Lit 3; raxis = [ zq a ] }
+  ; { rneg = false; rexp = Lit 3; raxis = [ zq b ] }
+  ; { rneg = false; rexp = Lit 3; raxis = [ zq c ] }
+  ; { rneg = true; rexp = Lit 3; raxis = [ zq a; zq b ] }
+  ; { rneg = true; rexp = Lit 3; raxis = [ zq a; zq c ] }
+  ; { rneg = true; rexp = Lit 3; raxis = [ zq b; zq c ] }
+  ; { rneg = false; rexp = Lit 3; raxis = [ zq a; zq b; zq c ] } ]
 
 (* ── §2.  THE COMMUTATION DECISION — `PauliAlgebra`, three-valued. ────────── *)
 
@@ -141,7 +141,7 @@ let rec merge_rots_aux (dist : dwires) (d : int) (fuel : int) (rs : rot_sym list
           match find_partner dist r t with
           | Some (n, t') ->
               if n = r.rneg then
-                { rneg = r.rneg; rexp = GLit (d - 1); raxis = r.raxis }
+                { rneg = r.rneg; rexp = Lit (d - 1); raxis = r.raxis }
                 :: merge_rots_aux dist d (fuel - 1) t'
               else merge_rots_aux dist d (fuel - 1) t'
           | None -> r :: merge_rots_aux dist d (fuel - 1) t
@@ -170,7 +170,7 @@ let merge_cliffords (dist : dwires) (rs : rot_sym list) : rot_sym list =
     ★ THE CURSOR IS THREADED EXACTLY AS THE ANCILLA CURSOR IS — through runs,
       conditionals, branches, calls and loop trips — because it is the same kind
       of object: a VM-provided identity that is written once. *)
-let m_at (base : gexpr) (k : int) : csite = { cidx = fold_e (GAdd (base, GLit k)); creg = M }
+let m_at (base : gexpr) (k : int) : csite = { cidx = fold_e (Add (base, Lit k)); creg = M }
 
 (** The π/4 gadget: a `|Y+⟩` ancilla, a joint measurement, an `X` measurement,
     and TWO independent `when`s whose XOR parity is the correction.
@@ -198,12 +198,12 @@ let inject_t_rot (a : gexpr) (b : gexpr) (c : gexpr) (mb : gexpr) (r : rot_sym) 
      ; MeasP ([ { qubit = a; kind = X; reg = Anc } ], m_at mb 1)
      ; Cond (m_at mb 1, FrameP r.raxis)
      ; Cond ( m_at mb 0
-            , quarter_rot b (fold_e (GAdd (mb, GLit 2)))
-                { rneg = false; rexp = GLit 2; raxis = r.raxis } ) ]
+            , quarter_rot b (fold_e (Add (mb, Lit 2)))
+                { rneg = false; rexp = Lit 2; raxis = r.raxis } ) ]
     @
     if r.rneg then
-      [ quarter_rot c (fold_e (GAdd (mb, GLit 4)))
-          { rneg = true; rexp = GLit 2; raxis = r.raxis } ]
+      [ quarter_rot c (fold_e (Add (mb, Lit 4)))
+          { rneg = true; rexp = Lit 2; raxis = r.raxis } ]
     else [])
 
 (** ⚠ THE RESOURCE FIELDS ARE ARRAY PARAMETERS, NOT NUMBERS THIS FILE CHOSE. *)
@@ -212,11 +212,11 @@ let ppm_rot_synth (r : rot_sym) : ast =
     { pneg = r.rneg
     ; paxis = r.raxis
     ; pexp = r.rexp
-    ; pmagic = GIdx ("tSynth", r.rexp)
-    ; anc_lo = GLit 0
-    ; anc_hi = GIdx ("synthAnc", r.rexp)
-    ; c_lo = GLit 0
-    ; c_hi = GIdx ("synthBits", r.rexp) }
+    ; pmagic = Arr ("tSynth", r.rexp)
+    ; anc_lo = Lit 0
+    ; anc_hi = Arr ("synthAnc", r.rexp)
+    ; c_lo = Lit 0
+    ; c_hi = Arr ("synthBits", r.rexp) }
 
 (** ⚠ THE EXPONENT IS TESTED BY VALUE, NOT BY CONSTRUCTOR: `rzRotSym` builds
     `exp = k+1`, so a Clifford arrives as an `.add`, not a `.lit`.  Matching the
@@ -227,7 +227,7 @@ let rot_to_ppm (site : gexpr) (mb : gexpr) (r : rot_sym) : ast =
     | 0 -> Nop                                   (* exp(∓iπP) = −I: a GLOBAL phase *)
     | 1 -> FrameP r.raxis                        (* the Pauli itself — zero operations *)
     | 2 -> quarter_rot site mb r
-    | 3 -> inject_t_rot site (GAdd (site, GLit 1)) (GAdd (site, GLit 2)) mb r
+    | 3 -> inject_t_rot site (Add (site, Lit 1)) (Add (site, Lit 2)) mb r
     | _ -> ppm_rot_synth r
   else ppm_rot_synth r
 
@@ -249,7 +249,7 @@ let rots_to_ppm_from (base : gexpr) (mbase : gexpr) (rs : rot_sym list) : ast * 
   let blocks, used, mused =
     List.fold_left
       (fun (acc, n, mn) r ->
-        ( acc @ [ rot_to_ppm (GAdd (base, GLit n)) (fold_e (GAdd (mbase, GLit mn))) r ]
+        ( acc @ [ rot_to_ppm (Add (base, Lit n)) (fold_e (Add (mbase, Lit mn))) r ]
         , n + rot_anc_slots r
         , mn + rot_rec_slots r ))
       ([], 0, 0) rs
@@ -296,7 +296,7 @@ let push (p : pending) (c : circ) (rs : rot_sym list) : pending =
     record slot. *)
 let flush_at (p : pending) : ast * gexpr * gexpr =
   let blk, used, mused = rots_to_ppm_from p.anc_next p.m_next (merge_cliffords p.dist p.rots) in
-  (blk, GAdd (p.anc_next, GLit used), fold_e (GAdd (p.m_next, GLit mused)))
+  (blk, Add (p.anc_next, Lit used), fold_e (Add (p.m_next, Lit mused)))
 
 exception Refuse of string
 
@@ -332,7 +332,7 @@ let rec to_ppm_pending (pend : pending) (c : circ) : ast * pending =
   | CForRangeH (v, lo, hi, b) ->
       loop_arm pend b (fun body -> ForRangeH (v, lo, hi, body)) v lo hi
   | CForRangeDown (v, hi, b) ->
-      loop_arm pend b (fun body -> ForRangeDown (v, hi, body)) v (GLit 0) hi
+      loop_arm pend b (fun body -> ForRangeDown (v, hi, body)) v (Lit 0) hi
   | CIte (p, x, y) ->
       let blk, n, mn = flush_at pend in
       let rx, px = to_ppm_pending (empty_at n mn) x in
@@ -343,7 +343,7 @@ let rec to_ppm_pending (pend : pending) (c : circ) : ast * pending =
          but these are EXPRESSIONS and `GExpr` has no `max`.  Conservative: it
          wastes sites, it never overlaps. *)
       ( app_s blk (Ite (p, app_s rx ix, app_s ry iy))
-      , empty_at (GAdd (nx, GSub (ny, n))) (fold_e (GAdd (mnx, GSub (mny, mn)))) )
+      , empty_at (Add (nx, Sub (ny, n))) (fold_e (Add (mnx, Sub (mny, mn)))) )
   | CCtrl _ -> raise (Refuse "a quantum control over anything but `Rz` has no PPM image")
 
 (** ★★ PASS 1 counts what ONE trip consumes; PASS 2 recompiles the body with its
@@ -377,7 +377,7 @@ and loop_arm (pend : pending) (b : circ) (mk : ast -> ast) (v : string) (lo : ge
     raise (Refuse (Printf.sprintf
       "loop `%s`: its binder occurs in an incoming symbolic resource base. Rename the loop binder before compiling."
       v));
-  let _, p0 = to_ppm_pending (empty_at (GLit 0) (GLit 0)) b in
+  let _, p0 = to_ppm_pending (empty_at (Lit 0) (Lit 0)) b in
   let _, body_anc, body_rec = flush_at p0 in
   let bound (what : string) (w : gexpr) : gexpr =
     let w = fold_e w in
@@ -396,28 +396,28 @@ and loop_arm (pend : pending) (b : circ) (mk : ast -> ast) (v : string) (lo : ge
   let wa = bound "ancilla" body_anc and wm = bound "record" body_rec in
   (* ★ `(v - lo)`, NOT `v`.  A loop that does not start at zero laid its first
      trip at `lo*W` inside a band whose own origin is 0. *)
-  let off = fold_e (GSub (GVar v, lo)) in
-  let base = GAdd (n, GMul (off, wa)) in
-  let mbase = fold_e (GAdd (mn, GMul (off, wm))) in
+  let off = fold_e (Sub (Var v, lo)) in
+  let base = Add (n, Mul (off, wa)) in
+  let mbase = fold_e (Add (mn, Mul (off, wm))) in
   let r1, p1 = to_ppm_pending (empty_at base mbase) b in
   let inner, _, _ = flush_at p1 in
-  let trips = fold_e (GSub (hi, lo)) in
+  let trips = fold_e (Sub (hi, lo)) in
   ( app_s blk (mk (app_s r1 inner))
-  , empty_at (GAdd (n, GMul (trips, wa))) (fold_e (GAdd (mn, GMul (trips, wm)))) )
+  , empty_at (Add (n, Mul (trips, wa))) (fold_e (Add (mn, Mul (trips, wm)))) )
 
 and csite_of (e : gexpr) : csite = { cidx = e; creg = C }
 
 (** `Render.mapOf`, applied at LOWERING time: every stored map renders as either
     `@ id()` or `@ shift(X)`, and `Qppm_ast.map_expr` is exactly those two. *)
 and to_map_expr : mapx -> map_expr = function
-  | MGen (GVar v) -> if v = idx_var then MapId else MapShift (GVar v)
-  | MGen (GAdd (a, GVar v)) -> if v = idx_var then MapShift a else MapShift (GAdd (a, GVar v))
+  | MGen (Var v) -> if v = idx_var then MapId else MapShift (Var v)
+  | MGen (Add (a, Var v)) -> if v = idx_var then MapShift a else MapShift (Add (a, Var v))
   | MGen e -> MapShift e
   | MTable _ -> MapId
 
 (** THE COMPILER: open a run, compile, flush whatever is still open at the end. *)
 let to_ppm (c : circ) : ast =
-  let a, p = to_ppm_pending (empty_at (GLit 0) (GLit 0)) c in
+  let a, p = to_ppm_pending (empty_at (Lit 0) (Lit 0)) c in
   let blk, _, _ = flush_at p in
   app_s a blk
 
@@ -440,20 +440,20 @@ type counts =
   { meas : gexpr; frame : gexpr; magic_t : gexpr; synth_eps : gexpr; ceil : bool }
 
 let zero_counts =
-  { meas = GLit 0; frame = GLit 0; magic_t = GLit 0; synth_eps = GLit 0; ceil = false }
+  { meas = Lit 0; frame = Lit 0; magic_t = Lit 0; synth_eps = Lit 0; ceil = false }
 
 let add_counts a b =
-  { meas = GAdd (a.meas, b.meas)
-  ; frame = GAdd (a.frame, b.frame)
-  ; magic_t = GAdd (a.magic_t, b.magic_t)
-  ; synth_eps = GAdd (a.synth_eps, b.synth_eps)
+  { meas = Add (a.meas, b.meas)
+  ; frame = Add (a.frame, b.frame)
+  ; magic_t = Add (a.magic_t, b.magic_t)
+  ; synth_eps = Add (a.synth_eps, b.synth_eps)
   ; ceil = a.ceil || b.ceil }
 
 let scale_counts k a =
-  { meas = GMul (k, a.meas)
-  ; frame = GMul (k, a.frame)
-  ; magic_t = GMul (k, a.magic_t)
-  ; synth_eps = GMul (k, a.synth_eps)
+  { meas = Mul (k, a.meas)
+  ; frame = Mul (k, a.frame)
+  ; magic_t = Mul (k, a.magic_t)
+  ; synth_eps = Mul (k, a.synth_eps)
   ; ceil = a.ceil }
 
 let fold_counts a =
@@ -478,12 +478,12 @@ type memo = (string * (string list * counts)) list
 
 let rec counts_with (m : memo) (p : ast) : counts =
   match p with
-  | Meas _ | MeasP _ -> { zero_counts with meas = GLit 1 }
-  | FrameP _ | FrameC _ -> { zero_counts with frame = GLit 1 }
+  | Meas _ | MeasP _ -> { zero_counts with meas = Lit 1 }
+  | FrameP _ | FrameC _ -> { zero_counts with frame = Lit 1 }
   (* ⚠ THE SPECIES DECIDES: `|Y+⟩` is a STABILISER state and costs nothing. *)
   | PrepMagic (sp, _) ->
-      if sp = YPlus then zero_counts else { zero_counts with magic_t = GLit 1 }
-  | PpmRot r -> { zero_counts with magic_t = r.pmagic; synth_eps = GIdx ("synthEps", r.pexp) }
+      if sp = YPlus then zero_counts else { zero_counts with magic_t = Lit 1 }
+  | PpmRot r -> { zero_counts with magic_t = r.pmagic; synth_eps = Arr ("synthEps", r.pexp) }
   | App (a, b) -> add_counts (counts_with m a) (counts_with m b)
   (* ⚠ AN `Embed` IS A PLACEMENT WRAPPER AND IS NOT A CEILING — it shifts wires
      and changes no count.  It shared this arm with `Cond`, which IS one. *)
@@ -509,7 +509,7 @@ let rec counts_with (m : memo) (p : ast) : counts =
        rather than priced with the binder still loose inside it. *)
   | ForRange (_, lo, hi, b) as p -> loop_counts m p lo hi b
   | ForRangeH (_, lo, hi, b) as p -> loop_counts m p lo hi b
-  | ForRangeDown (_, hi, b) as p -> loop_counts m p (GLit 0) hi b
+  | ForRangeDown (_, hi, b) as p -> loop_counts m p (Lit 0) hi b
   (* ★★★ **A REVERSED CALL IS CHARGED ITS CALLEE'S COST.**          [2026-09-04]
 
      ⚠⚠⚠ THE LOOKUP USED THE RAW NAME AND `!rev!g` IS IN NO MEMO, so the miss arm
@@ -558,10 +558,10 @@ and loop_counts (m : memo) (p : ast) (lo : gexpr) (hi : gexpr) (b : ast) : count
      the bounded SUM is exact again, because it is the sum itself. *)
   let column (w : gexpr) : gexpr * bool =
     let w = fold_e w in
-    if not (mentions_e v w) then (GMul (GSub (hi, lo), w), false)
+    if not (mentions_e v w) then (Mul (Sub (hi, lo), w), false)
     else
       match bound_over_e ~v ~lo ~hi w with
-      | Some x -> (GMul (GSub (hi, lo), x), true)
+      | Some x -> (Mul (Sub (hi, lo), x), true)
       | None ->
           (* ⚠⚠ THE BINDER IS ALPHA-RENAMED TO THE RESERVED PREFIX.  `Qppm_parse`
              refuses `rv_` in source, so no formal a caller substitutes can ever
@@ -572,9 +572,9 @@ and loop_counts (m : memo) (p : ast) (lo : gexpr) (hi : gexpr) (b : ast) : count
                range the surface form `\xce\xa3 v < e . body` denotes.  The shift rides
                in the BODY, capture-free, by the same substitution. *)
           let v' = "rv_" ^ v in
-          ( GSum ( v'
-                 , fold_e (GSub (hi, lo))
-                 , subst_e [ (v, fold_e (GAdd (GVar v', lo))) ] w )
+          ( Sum ( v'
+                 , fold_e (Sub (hi, lo))
+                 , subst_e [ (v, fold_e (Add (Var v', lo))) ] w )
           , false )
   in
   let meas, b1 = column c.meas in
@@ -583,7 +583,7 @@ and loop_counts (m : memo) (p : ast) (lo : gexpr) (hi : gexpr) (b : ast) : count
   let synth_eps, b4 = column c.synth_eps in
   (* ★ `c.ceil` IS THE LOAD-BEARING DISJUNCT.  A loop whose BODY was already a
      ceiling stays one however exactly this rule scales it — which is exactly
-     93_PauliCond, whose `GLit 1` body never reaches `bound_over_e` at all. *)
+     93_PauliCond, whose `Lit 1` body never reaches `bound_over_e` at all. *)
   { meas; frame; magic_t; synth_eps; ceil = c.ceil || b1 || b2 || b3 || b4 }
 
 (* ── §7.  ★ THE PRINTER — `Render.lean`, line for line. ──────────────────── *)
@@ -613,7 +613,7 @@ let axis_of (p : pfactor list) : string =
 (** ⚠ THE EXPONENT IS PARENTHESISED WHEN IT IS COMPOUND: `rzRotSym` builds
     `exp = k+1`, and `pi/2^0+1` reads as `(pi/2^0)+1`, a different number. *)
 let exp_of (e : gexpr) : string =
-  match e with GLit _ | GVar _ -> pretty e | _ -> "(" ^ pretty e ^ ")"
+  match e with Lit _ | Var _ -> pretty e | _ -> "(" ^ pretty e ^ ")"
 
 let gate_of = function
   | GateX q -> "gate X q[" ^ pretty q ^ "]"

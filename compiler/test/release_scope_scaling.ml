@@ -10,7 +10,8 @@ let check_invariant_bounds () =
     | Mod(a,b)->let b=eval env b in if b=0 then eval env a else eval env a mod b
     | Pow(a,b)->let a=eval env a in let rec power n=if n=0 then 1 else a*power(n-1) in power(eval env b)
     | Arr(_,i)->(eval env i*3+1) mod 7
-    | TableMax(_,n)->let best=ref 0 in for i=0 to eval env n-1 do best:=max !best ((i*3+1) mod 7) done;!best in
+    | TableMax(_,n)->let best=ref 0 in for i=0 to eval env n-1 do best:=max !best ((i*3+1) mod 7) done;!best
+    | (IfLt _ | RecBand _ | Sum _) as e -> Gexpr.no_index_image e in
   let x=Var "x" and y=Var "y" and v=Var "v" in
   let atoms=[Lit 0;Lit 1;v;x;y;Div(x,y);Mod(x,y);Pow(Lit 2,x);Pow(Lit 0,v);Arr("table",x)] in
   let terms=atoms @ List.concat_map(fun a->List.concat_map(fun b->[Add(a,b);Sub(a,b);Mul(a,b);Div(a,b);Mod(a,b)]) atoms) atoms in
@@ -130,6 +131,7 @@ let diagnose_clock expression =
                Printf.printf "rank neighborhood=%s\n%!" (String.sub str 0 (min 250(String.length str)))
              end else (see a;see b)
          | Arr(_,a)|TableMax(_,a) -> see a
+         | (IfLt _ | RecBand _ | Sum _) as e -> Gexpr.no_index_image e
        end in see a);
   let seen=IndexNodes.create 128 and count=ref 0 in
   let rec compact depth = function
@@ -159,6 +161,7 @@ else if Array.length Sys.argv>2 && Sys.argv.(2)="hash" then begin
     | Lit _|Var _->()
     | Arr(_,x)|TableMax(_,x)->visit x
     | Add(a,b)|Sub(a,b)|Mul(a,b)|Pow(a,b)|Div(a,b)|Mod(a,b)->visit a;visit b
+    | (IfLt _ | RecBand _ | Sum _) as e -> Gexpr.no_index_image e
   end in visit a;visit b;
   List.iter(fun count->
     let buckets=Hashtbl.create 1024 in

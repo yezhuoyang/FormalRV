@@ -101,7 +101,7 @@ let controls () =
   require "recursive data measurements preserve caller preparation"
     ((compile preserved).refusals = []);
   let writes_port = {preserved with Qppm_ast.gadgets = List.map (fun (g:Qppm_ast.gadget) ->
-    {g with gbody=Qppm_ast.App(Qppm_ast.PrepMagic(Qppm_ast.YPlus,Gexpr.GLit 7),g.gbody)})
+    {g with gbody=Qppm_ast.App(Qppm_ast.PrepMagic(Qppm_ast.YPlus,Gexpr.Lit 7),g.gbody)})
     preserved.gadgets} in
   (match compile writes_port with
    | _ -> failwith "recursive preparation exposed a stale caller port"

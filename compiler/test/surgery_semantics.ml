@@ -282,7 +282,7 @@ let rec statements = function
 
 let check_descriptor name code source expected_parents =
   let ctx = Rules1.ctx_of_code code in
-  let dst : Qppm_ast.csite = { cidx = GLit 0; creg = Qppm_ast.M } in
+  let dst : Qppm_ast.csite = { cidx = Lit 0; creg = Qppm_ast.M } in
   let body, _ = Rules1.lower_measp ctx source dst in
   let sts = statements body in
   let merges = List.filter_map (function
@@ -311,20 +311,20 @@ let check_descriptor name code source expected_parents =
     if i < j && max (eval [] b.lo) (eval [] c.lo) < min (eval [] b.hi) (eval [] c.hi) then
       fail "%s: overlapping declared physical ancilla bands" name) physical) physical
 
-let source_factor n kind : Qppm_ast.pfactor = { qubit = GLit n; kind; reg = Qppm_ast.Q }
+let source_factor n kind : Qppm_ast.pfactor = { qubit = Lit n; kind; reg = Qppm_ast.Q }
 
 let check_alias_contract () =
   let ctx = Rules1.ctx_of_code trivial in
-  let dst : Qppm_ast.csite = { cidx = GLit 0; creg = Qppm_ast.M } in
-  let source = [{ Qppm_ast.qubit = GVar "a"; kind = Qppm_ast.X; reg = Qppm_ast.Q }
-               ; { Qppm_ast.qubit = GVar "b"; kind = Qppm_ast.Z; reg = Qppm_ast.Q }] in
+  let dst : Qppm_ast.csite = { cidx = Lit 0; creg = Qppm_ast.M } in
+  let source = [{ Qppm_ast.qubit = Var "a"; kind = Qppm_ast.X; reg = Qppm_ast.Q }
+               ; { Qppm_ast.qubit = Var "b"; kind = Qppm_ast.Z; reg = Qppm_ast.Q }] in
   let qec,_ = Rules1.lower_measp ctx source dst in
   let merges = List.filter_map (function
     | Qec_ast.MergeOp (_,Some m) -> Some m | _ -> None) (statements qec) in
   (match merges with
    | [m] when not m.Qec_ast.mcommuting -> ()
    | _ -> fail "unresolved mixed-axis aliases lost their Hermiticity obligation");
-  let source = List.map (fun (f : Qppm_ast.pfactor) -> {f with qubit = GLit 0}) source in
+  let source = List.map (fun (f : Qppm_ast.pfactor) -> {f with qubit = Lit 0}) source in
   match Rules1.lower_measp ctx source dst with
   | _ -> fail "known mixed-axis alias accepted as a Hermitian measurement"
   | exception Rules1.Refuse1 _ -> ()
@@ -340,7 +340,7 @@ let check_dynamic_logical () =
 
 let check_r1_r2 name axes =
   let r1 = Rules1.ctx_of_code trivial in
-  let dst : Qppm_ast.csite = { cidx = GLit 0; creg = Qppm_ast.M } in
+  let dst : Qppm_ast.csite = { cidx = Lit 0; creg = Qppm_ast.M } in
   let source = List.mapi source_factor axes in
   let qec,_ = Rules1.lower_measp r1 source dst in
   let r2 = Rules2.ctx2_of trivial in
@@ -355,8 +355,8 @@ let check_r1_r2 name axes =
 
 let check_t_injection negative =
   let axis = [source_factor 0 Qppm_ast.Z] in
-  let rotation : Qppm_ast.rot_sym = {rneg=negative; rexp=GLit 3; raxis=axis} in
-  let source = Ppmc.inject_t_rot (GLit 0) (GLit 1) (GLit 2) (GLit 0) rotation in
+  let rotation : Qppm_ast.rot_sym = {rneg=negative; rexp=Lit 3; raxis=axis} in
+  let source = Ppmc.inject_t_rot (Lit 0) (Lit 1) (Lit 2) (Lit 0) rotation in
   let r1 = Rules1.ctx_of_code trivial in
   let qec,_,_ = Rules1.lower_in r1 [] [] 0 source in
   let machine = Rules2.default_machine in
@@ -394,7 +394,7 @@ let check_t_injection negative =
 let check_invalid_codes () =
   let base = {trivial with d=1} in
   let source : Qppm_ast.qppm_file =
-    {params=[];gadgets=[];prog_qubits=Some (GLit 0);prog_bits=Some (GLit 0)
+    {params=[];gadgets=[];prog_qubits=Some (Lit 0);prog_bits=Some (Lit 0)
     ;prog_body=Some Qppm_ast.Nop;code_decl=None;codes_decl=[];witness_decl=None} in
   let target = (Rules1.compile base source).Rules1.file in
   let op kind support : Code.oper = Code.uniform kind support in
@@ -446,8 +446,8 @@ let check_y_preparation code =
   if abs_float (norm -. 1.) > eps then fail "%s preparation lost normalisation" code.Code.name
 
 let check_source_meas () =
-  let dst : Qppm_ast.csite = {creg=Qppm_ast.C;cidx=GLit 7} in
-  let source = Qppm_ast.seq_all [Qppm_ast.Meas (GLit 0, GLit 7);
+  let dst : Qppm_ast.csite = {creg=Qppm_ast.C;cidx=Lit 7} in
+  let source = Qppm_ast.seq_all [Qppm_ast.Meas (Lit 0, Lit 7);
     Qppm_ast.Cond (dst, Qppm_ast.FrameP [source_factor 0 Qppm_ast.X])] in
   let r1 = Rules1.ctx_of_code trivial in
   let qec,_,_ = Rules1.lower_in r1 [] [] 0 source in
@@ -462,7 +462,7 @@ let check_source_meas () =
   if err > eps then fail "source Meas followed by Cond uses wrong destination/channel: %.6g" err;
   incr checked;
   let r1 = Rules1.ctx_of_code Code.two_logical in
-  let qec,_,_ = Rules1.lower_in r1 [] [] 0 (Qppm_ast.Meas (GLit 1,GLit 7)) in
+  let qec,_,_ = Rules1.lower_in r1 [] [] 0 (Qppm_ast.Meas (Lit 1,Lit 7)) in
   let sts = statements qec in
   if List.exists (function Qec_ast.MeasLogical _ -> true | _ -> false) sts then
     fail "source Meas destroyed an LP2 block";
@@ -471,53 +471,53 @@ let check_source_meas () =
    | _ -> fail "source Meas lost LP2 logical index one")
 
 let check_parametric_loop_call ?(mode="loop") () =
-  let dst : Qppm_ast.csite = {creg=Qppm_ast.C;cidx=GVar "record"} in
-  let body = Qppm_ast.seq_all [Qppm_ast.Meas (GVar "wire",GVar "record");
+  let dst : Qppm_ast.csite = {creg=Qppm_ast.C;cidx=Var "record"} in
+  let body = Qppm_ast.seq_all [Qppm_ast.Meas (Var "wire",Var "record");
     Qppm_ast.Cond (dst,Qppm_ast.FrameP
-      [{Qppm_ast.qubit=GVar "wire";kind=Qppm_ast.X;reg=Qppm_ast.Q}])] in
+      [{Qppm_ast.qubit=Var "wire";kind=Qppm_ast.X;reg=Qppm_ast.Q}])] in
   let gadget : Qppm_ast.gadget = {gname="resetWire";gparams=["wire";"record"];gbody=body} in
   let source : Qppm_ast.qppm_file =
-    {params=["n"];gadgets=[gadget];prog_qubits=Some (GVar "n");prog_bits=Some (GVar "n")
-    ;prog_body=Some (Qppm_ast.ForRange ("i",GLit 0,GVar "n",
-        Qppm_ast.Call ("resetWire",[GVar "i";GVar "i"],Qppm_ast.MapId)))
+    {params=["n"];gadgets=[gadget];prog_qubits=Some (Var "n");prog_bits=Some (Var "n")
+    ;prog_body=Some (Qppm_ast.ForRange ("i",Lit 0,Var "n",
+        Qppm_ast.Call ("resetWire",[Var "i";Var "i"],Qppm_ast.MapId)))
     ;code_decl=None;codes_decl=[];witness_decl=Some ["n",2]} in
-  let c0 : Qppm_ast.csite = {creg=Qppm_ast.C;cidx=GLit 0} in
-  let m0 : Qppm_ast.csite = {creg=Qppm_ast.M;cidx=GLit 0} in
+  let c0 : Qppm_ast.csite = {creg=Qppm_ast.C;cidx=Lit 0} in
+  let m0 : Qppm_ast.csite = {creg=Qppm_ast.M;cidx=Lit 0} in
   let call name = Qppm_ast.Call (name,[],Qppm_ast.MapId) in
   let frame dst wire = Qppm_ast.Cond (dst,Qppm_ast.FrameP [source_factor wire Qppm_ast.X]) in
   let source = match mode with
     | "registers" ->
         {source with gadgets=
-          [{gname="writeC";gparams=[];gbody=Qppm_ast.Meas (GLit 0,GLit 0)};
+          [{gname="writeC";gparams=[];gbody=Qppm_ast.Meas (Lit 0,Lit 0)};
            {gname="writeM";gparams=[];gbody=Qppm_ast.MeasP ([source_factor 1 Qppm_ast.Z],m0)}]
         ;prog_body=Some (Qppm_ast.seq_all [call "writeC";call "writeM";frame c0 0;frame m0 1])}
     | "last_writer" ->
-        let c1 : Qppm_ast.csite = {creg=Qppm_ast.C;cidx=GLit 1} in
-        {source with gadgets=[{gname="writeC";gparams=[];gbody=Qppm_ast.Meas (GLit 0,GLit 0)}]
-        ;prog_body=Some (Qppm_ast.seq_all [Qppm_ast.Meas (GLit 1,GLit 0);call "writeC";
-            frame c0 0;Qppm_ast.Meas (GLit 1,GLit 1);frame c1 1])}
+        let c1 : Qppm_ast.csite = {creg=Qppm_ast.C;cidx=Lit 1} in
+        {source with gadgets=[{gname="writeC";gparams=[];gbody=Qppm_ast.Meas (Lit 0,Lit 0)}]
+        ;prog_body=Some (Qppm_ast.seq_all [Qppm_ast.Meas (Lit 1,Lit 0);call "writeC";
+            frame c0 0;Qppm_ast.Meas (Lit 1,Lit 1);frame c1 1])}
     | "affine_export" ->
-        let cj : Qppm_ast.csite = {creg=Qppm_ast.C;cidx=GVar "j"} in
+        let cj : Qppm_ast.csite = {creg=Qppm_ast.C;cidx=Var "j"} in
         {source with gadgets=[];prog_body=Some (Qppm_ast.seq_all
-          [Qppm_ast.ForRange ("i",GLit 0,GVar "n",Qppm_ast.Meas (GVar "i",GVar "i"));
-           Qppm_ast.ForRange ("j",GLit 0,GVar "n",Qppm_ast.Cond (cj,Qppm_ast.FrameP
-             [{Qppm_ast.qubit=GVar "j";kind=Qppm_ast.X;reg=Qppm_ast.Q}]))])}
+          [Qppm_ast.ForRange ("i",Lit 0,Var "n",Qppm_ast.Meas (Var "i",Var "i"));
+           Qppm_ast.ForRange ("j",Lit 0,Var "n",Qppm_ast.Cond (cj,Qppm_ast.FrameP
+             [{Qppm_ast.qubit=Var "j";kind=Qppm_ast.X;reg=Qppm_ast.Q}]))])}
     | "ite_else" ->
-        let c1 : Qppm_ast.csite = {creg=Qppm_ast.C;cidx=GLit 1} in
+        let c1 : Qppm_ast.csite = {creg=Qppm_ast.C;cidx=Lit 1} in
         {source with gadgets=[];prog_body=Some (Qppm_ast.seq_all
-          [Qppm_ast.Meas (GLit 0,GLit 0);
-           Qppm_ast.Ite (PIsZero (GVar "n"),Qppm_ast.Meas (GLit 1,GLit 0),frame c0 0);
-           Qppm_ast.Meas (GLit 1,GLit 1);frame c1 1])}
+          [Qppm_ast.Meas (Lit 0,Lit 0);
+           Qppm_ast.Ite (PIsZero (Var "n"),Qppm_ast.Meas (Lit 1,Lit 0),frame c0 0);
+           Qppm_ast.Meas (Lit 1,Lit 1);frame c1 1])}
     | "ite_literal_true" | "ite_literal_false" ->
-        let c1 : Qppm_ast.csite = {creg=Qppm_ast.C;cidx=GLit 1} in
-        let m9 : Qppm_ast.csite = {creg=Qppm_ast.M;cidx=GLit 9} in
-        let selected = Qppm_ast.seq_all [Qppm_ast.Meas (GLit 0,GLit 0);frame c0 0] in
+        let c1 : Qppm_ast.csite = {creg=Qppm_ast.C;cidx=Lit 1} in
+        let m9 : Qppm_ast.csite = {creg=Qppm_ast.M;cidx=Lit 9} in
+        let selected = Qppm_ast.seq_all [Qppm_ast.Meas (Lit 0,Lit 0);frame c0 0] in
         let dead = frame m9 0 in
         let branch = if mode="ite_literal_true"
-          then Qppm_ast.Ite (PIsZero (GLit 0),selected,dead)
-          else Qppm_ast.Ite (PIsZero (GLit 1),dead,selected) in
+          then Qppm_ast.Ite (PIsZero (Lit 0),selected,dead)
+          else Qppm_ast.Ite (PIsZero (Lit 1),dead,selected) in
         {source with gadgets=[];prog_body=Some (Qppm_ast.seq_all
-          [branch;Qppm_ast.Meas (GLit 1,GLit 1);frame c1 1])}
+          [branch;Qppm_ast.Meas (Lit 1,Lit 1);frame c1 1])}
     | _ -> source in
   let qec = (Rules1.compile trivial source).Rules1.file in
   let rec has_loop_call = function
@@ -558,16 +558,16 @@ let check_parametric_loop_call ?(mode="loop") () =
 
 let check_prepared_call_exports () =
   let open Qppm_ast in
-  let c0 : csite = {creg=C;cidx=GLit 0} in
+  let c0 : csite = {creg=C;cidx=Lit 0} in
   let anc e : pfactor = {reg=Anc;kind=Z;qubit=e} in
   let measure e = MeasP ([source_factor 0 Z; anc e],c0) in
   let leaf : gadget = {gname="preparePort";gparams=["slot"];
-    gbody=PrepMagic (YPlus,GVar "slot")} in
+    gbody=PrepMagic (YPlus,Var "slot")} in
   let call name e = Call (name,[e],MapId) in
   let wrapper : gadget = {gname="prepareWrapped";gparams=["target"];
-    gbody=call leaf.gname (GVar "target")} in
+    gbody=call leaf.gname (Var "target")} in
   let source body : qppm_file = {params=[];gadgets=[leaf;wrapper];
-    prog_qubits=Some (GLit 1);prog_bits=Some (GLit 1);prog_body=Some body;
+    prog_qubits=Some (Lit 1);prog_bits=Some (Lit 1);prog_body=Some body;
     code_decl=None;codes_decl=[];witness_decl=None} in
   let check ?(physical_refused=true) label body expected =
     let result = Rules1.compile trivial (source body) in
@@ -580,47 +580,47 @@ let check_prepared_call_exports () =
     if physical_refused then (match Rules2.compile ~m:Rules2.default_machine trivial result.file with
       | _ -> fail "%s: R2 used a callee port without physical export/lifetime support" label
       | exception Rules2.Refuse2 _ -> ()) in
-  check "callee preparation" (seq_all [call leaf.gname (GLit 7);measure (GLit 7)]) [0];
-  check "nested/nonzero preparation base" (seq_all [PrepMagic (YPlus,GLit 8);
-    call wrapper.gname (GLit 7);measure (GLit 7);measure (GLit 8)]) [1;0];
-  check "newest called preparation" (seq_all [call leaf.gname (GLit 7);
-    call leaf.gname (GLit 7);measure (GLit 7)]) [1];
-  check ~physical_refused:false "caller overwrites called preparation" (seq_all [call leaf.gname (GLit 7);
-    PrepMagic (YPlus,GLit 7);measure (GLit 7)]) [1];
+  check "callee preparation" (seq_all [call leaf.gname (Lit 7);measure (Lit 7)]) [0];
+  check "nested/nonzero preparation base" (seq_all [PrepMagic (YPlus,Lit 8);
+    call wrapper.gname (Lit 7);measure (Lit 7);measure (Lit 8)]) [1;0];
+  check "newest called preparation" (seq_all [call leaf.gname (Lit 7);
+    call leaf.gname (Lit 7);measure (Lit 7)]) [1];
+  check ~physical_refused:false "caller overwrites called preparation" (seq_all [call leaf.gname (Lit 7);
+    PrepMagic (YPlus,Lit 7);measure (Lit 7)]) [1];
   let refuse_case label file = match Rules1.compile trivial file with
     | result when result.Rules1.refusals <> [] -> ()
     | _ -> fail "%s accepted without a prepared-port binding" label
     | exception Rules1.Refuse1 _ -> () in
-  refuse_case "unprepared ancilla" (source (measure (GLit 7)));
-  let loop_leaf = {leaf with gbody=ForRange ("i",GLit 0,GVar "n",leaf.gbody)} in
-  refuse_case "callee loop output" {(source (seq_all [PrepMagic (YPlus,GLit 7);
-      call leaf.gname (GLit 7);measure (GLit 7)])) with gadgets=[loop_leaf];params=["n"]};
-  let guarded_leaf = {leaf with gbody=seq_all [Meas (GLit 0,GLit 0);Cond (c0,leaf.gbody)]} in
-  refuse_case "callee guarded output" {(source (seq_all [call leaf.gname (GLit 7);
-      measure (GLit 7)])) with gadgets=[guarded_leaf]};
-  let consumer = {leaf with gbody=measure (GVar "slot")} in
+  refuse_case "unprepared ancilla" (source (measure (Lit 7)));
+  let loop_leaf = {leaf with gbody=ForRange ("i",Lit 0,Var "n",leaf.gbody)} in
+  refuse_case "callee loop output" {(source (seq_all [PrepMagic (YPlus,Lit 7);
+      call leaf.gname (Lit 7);measure (Lit 7)])) with gadgets=[loop_leaf];params=["n"]};
+  let guarded_leaf = {leaf with gbody=seq_all [Meas (Lit 0,Lit 0);Cond (c0,leaf.gbody)]} in
+  refuse_case "callee guarded output" {(source (seq_all [call leaf.gname (Lit 7);
+      measure (Lit 7)])) with gadgets=[guarded_leaf]};
+  let consumer = {leaf with gbody=measure (Var "slot")} in
   refuse_case "caller preparation input to isolated callee"
-    {(source (seq_all [PrepMagic (YPlus,GLit 7);call leaf.gname (GLit 7)])) with gadgets=[consumer]};
+    {(source (seq_all [PrepMagic (YPlus,Lit 7);call leaf.gname (Lit 7)])) with gadgets=[consumer]};
   refuse_case "unresolved newer preparation alias"
-    {(source (seq_all [PrepMagic (YPlus,GLit 7);call leaf.gname (GVar "slot");
-      measure (GLit 7)])) with params=["slot"]};
+    {(source (seq_all [PrepMagic (YPlus,Lit 7);call leaf.gname (Var "slot");
+      measure (Lit 7)])) with params=["slot"]};
   let capture : gadget = {gname="capture";gparams=[];
-    gbody=Meas (GVar "rv_database",GLit 0)} in
+    gbody=Meas (Var "rv_database",Lit 0)} in
   refuse_case "free hidden call-base capture"
-    {(source (Embed (GLit 2,Call (capture.gname,[],MapId)))) with
-      gadgets=[capture];prog_qubits=Some (GLit 5)};
+    {(source (Embed (Lit 2,Call (capture.gname,[],MapId)))) with
+      gadgets=[capture];prog_qubits=Some (Lit 5)};
   refuse_case "hidden root parameter" {(source Nop) with params=["rv_recbase"]};
   refuse_case "hidden loop binder"
-    (source (ForRange ("rv_s",GLit 0,GLit 1,Nop)));
+    (source (ForRange ("rv_s",Lit 0,Lit 1,Nop)));
   refuse_case "hidden array name"
-    (source (Meas (GIdx ("rv_database",GLit 0),GLit 0)));
+    (source (Meas (Arr ("rv_database",Lit 0),Lit 0)));
   let recursive : gadget = {gname="recursivePrepare";gparams=["d"];
-    gbody=seq_all [PrepMagic (YPlus,GLit 7);
-      Ite (PNonzero (GVar "d"),
-        Call ("recursivePrepare",[GSub (GVar "d",GLit 1)],MapId),Nop);
-      measure (GLit 7)]} in
+    gbody=seq_all [PrepMagic (YPlus,Lit 7);
+      Ite (PNonzero (Var "d"),
+        Call ("recursivePrepare",[Sub (Var "d",Lit 1)],MapId),Nop);
+      measure (Lit 7)]} in
   refuse_case "recursive callee overwrites ancestor source port"
-    {(source (Call (recursive.gname,[GLit 2],MapId))) with gadgets=[recursive]};
+    {(source (Call (recursive.gname,[Lit 2],MapId))) with gadgets=[recursive]};
   let port : Qec_ast.lfactor = {lfam="LogicalAncilla";patch=Lit 0;logical=Lit 0;
     lkind=Z;bound_depth=0} in
   let previous = Rules2.ctx2_of trivial in
@@ -629,8 +629,8 @@ let check_prepared_call_exports () =
   (match Rules2.lower (Rules2.ctx2_of trivial) (Qec_ast.Stmt (Qec_ast.Frame [port])) with
    | _ -> fail "a different R2 context supplied an unallocated port"
    | exception Rules2.Refuse2 _ -> ());
-  let inherited_loop = source (seq_all [PrepMagic (YPlus,GLit 7);
-    ForRange ("i",GLit 0,GLit 2,measure (GLit 7))]) in
+  let inherited_loop = source (seq_all [PrepMagic (YPlus,Lit 7);
+    ForRange ("i",Lit 0,Lit 2,measure (Lit 7))]) in
   let qec = (Rules1.compile trivial inherited_loop).Rules1.file in
   (match Rules2.compile ~m:Rules2.default_machine trivial qec with
    | _ -> fail "loop shifted an inherited encoded port as a fresh body allocation"
@@ -640,7 +640,7 @@ let check_prepared_call_exports () =
 let check_block_widths () =
   let check width env expected =
     let source : Qppm_ast.qppm_file =
-      {params=["n"];gadgets=[];prog_qubits=Some width;prog_bits=Some (GLit 0)
+      {params=["n"];gadgets=[];prog_qubits=Some width;prog_bits=Some (Lit 0)
       ;prog_body=Some Qppm_ast.Nop;code_decl=None;codes_decl=[];witness_decl=None} in
     let qec = (Rules1.compile Code.two_logical source).Rules1.file in
     (match qec.Qec_ast.prog_q with
@@ -649,35 +649,35 @@ let check_block_widths () =
     match qec.Qec_ast.prog_formals with
     | Qec_ast.FFam (_,width,_) :: _ when eval env width = expected -> ()
     | _ -> fail "LP2 declared family width disagrees with physical block count" in
-  List.iter (fun n -> check (GLit n) [] ((n+1)/2)) [1;2;3];
-  List.iter (fun n -> check (GVar "n") ["n",n] ((n+1)/2)) [1;2;3]
+  List.iter (fun n -> check (Lit n) [] ((n+1)/2)) [1;2;3];
+  List.iter (fun n -> check (Var "n") ["n",n] ((n+1)/2)) [1;2;3]
 
 let check_conditional_record_refusal () =
-  let c0 : Qppm_ast.csite = {creg=Qppm_ast.C;cidx=GLit 0} in
-  let m0 : Qppm_ast.csite = {creg=Qppm_ast.M;cidx=GLit 0} in
+  let c0 : Qppm_ast.csite = {creg=Qppm_ast.C;cidx=Lit 0} in
+  let m0 : Qppm_ast.csite = {creg=Qppm_ast.M;cidx=Lit 0} in
   let source : Qppm_ast.qppm_file =
-    {params=[];gadgets=[];prog_qubits=Some (GLit 2);prog_bits=Some (GLit 1)
+    {params=[];gadgets=[];prog_qubits=Some (Lit 2);prog_bits=Some (Lit 1)
     ;code_decl=None;codes_decl=[];witness_decl=None
-    ;prog_body=Some (Qppm_ast.seq_all [Qppm_ast.Meas (GLit 0,GLit 0);
+    ;prog_body=Some (Qppm_ast.seq_all [Qppm_ast.Meas (Lit 0,Lit 0);
       Qppm_ast.Cond (c0,Qppm_ast.MeasP ([source_factor 1 Qppm_ast.Z],m0));
       Qppm_ast.Cond (m0,Qppm_ast.FrameP [source_factor 1 Qppm_ast.X])])} in
   (match Rules1.compile trivial source with
    | _ -> fail "conditionally unwritten measurement result escaped without a phi/old-value rule"
    | exception Rules1.Refuse1 _ -> ());
   let source = {source with prog_body=Some (Qppm_ast.seq_all
-    [Qppm_ast.Meas (GLit 0,GLit 0);
-     Qppm_ast.Cond (c0,Qppm_ast.PrepMagic (Qppm_ast.YPlus,GLit 7));
+    [Qppm_ast.Meas (Lit 0,Lit 0);
+     Qppm_ast.Cond (c0,Qppm_ast.PrepMagic (Qppm_ast.YPlus,Lit 7));
      Qppm_ast.MeasP ([source_factor 1 Qppm_ast.Z;
-       {Qppm_ast.qubit=GLit 7;kind=Qppm_ast.Z;reg=Qppm_ast.Anc}],m0)])} in
+       {Qppm_ast.qubit=Lit 7;kind=Qppm_ast.Z;reg=Qppm_ast.Anc}],m0)])} in
   match Rules1.compile trivial source with
   | _ -> fail "conditionally unprepared encoded ancilla escaped its guard"
   | exception Rules1.Refuse1 _ -> ()
 
 let check_ccz_ports () =
   let r1 = Rules1.ctx_of_code Code.steane in
-  let qec,_,_ = Rules1.lower_in r1 [] [] 0 (Qppm_ast.PrepMagic (Qppm_ast.CczState,GLit 7)) in
+  let qec,_,_ = Rules1.lower_in r1 [] [] 0 (Qppm_ast.PrepMagic (Qppm_ast.CczState,Lit 7)) in
   let ports = List.init 3 (fun j ->
-    Rules1.of_factor r1 {Qppm_ast.qubit=GLit (7+j);kind=Qppm_ast.Z;reg=Qppm_ast.Anc}) in
+    Rules1.of_factor r1 {Qppm_ast.qubit=Lit (7+j);kind=Qppm_ast.Z;reg=Qppm_ast.Anc}) in
   if List.map (fun (f : Qec_ast.lfactor) -> eval [] f.patch) ports <> [0;1;2] then
     fail "CCZ source ports do not bind three distinct encoded blocks";
   let physical = Rules2.lower (Rules2.ctx2_of
@@ -695,59 +695,59 @@ let check_ccz_ports () =
   | _ -> fail "CCZ preparation omitted its one factory request"
 
 let check_escaping_loop_record_refusals () =
-  let c0 : Qppm_ast.csite = {creg=Qppm_ast.C;cidx=GLit 0} in
+  let c0 : Qppm_ast.csite = {creg=Qppm_ast.C;cidx=Lit 0} in
   let outside = Qppm_ast.Cond (c0,Qppm_ast.FrameP [source_factor 0 Qppm_ast.X]) in
   let cases =
     [ "possibly empty constant-slot overwrite",Qppm_ast.seq_all
-        [Qppm_ast.Meas (GLit 0,GLit 0);
-         Qppm_ast.ForRange ("i",GLit 0,GVar "n",Qppm_ast.Meas (GLit 1,GLit 0));outside]
+        [Qppm_ast.Meas (Lit 0,Lit 0);
+         Qppm_ast.ForRange ("i",Lit 0,Var "n",Qppm_ast.Meas (Lit 1,Lit 0));outside]
     ; "descending affine-slot overwrite",Qppm_ast.seq_all
-        [Qppm_ast.Meas (GLit 1,GLit 0);
-         Qppm_ast.ForRangeDown ("i",GLit 2,Qppm_ast.Meas (GVar "i",GVar "i"));outside] ] in
+        [Qppm_ast.Meas (Lit 1,Lit 0);
+         Qppm_ast.ForRangeDown ("i",Lit 2,Qppm_ast.Meas (Var "i",Var "i"));outside] ] in
   List.iter (fun (name,body) ->
     let source : Qppm_ast.qppm_file =
-      {params=["n"];gadgets=[];prog_qubits=Some (GLit 2);prog_bits=Some (GLit 2)
+      {params=["n"];gadgets=[];prog_qubits=Some (Lit 2);prog_bits=Some (Lit 2)
       ;prog_body=Some body;code_decl=None;codes_decl=[];witness_decl=None} in
     match Rules1.compile trivial source with
     | _ -> fail "%s escaped its loop and could select the stale pre-loop record" name
     | exception Rules1.Refuse1 _ -> ()) cases;
   let symbolic : Qppm_ast.qppm_file =
-    {params=["n"];gadgets=[];prog_qubits=Some (GLit 2)
-    ;prog_bits=Some (GAdd (GVar "n",GLit 1));code_decl=None;codes_decl=[];witness_decl=None
-    ;prog_body=Some (Qppm_ast.seq_all [Qppm_ast.Meas (GLit 0,GLit 0);
-      Qppm_ast.ForRange ("i",GLit 0,GVar "n",Qppm_ast.Meas (GLit 1,GVar "i"));outside])} in
+    {params=["n"];gadgets=[];prog_qubits=Some (Lit 2)
+    ;prog_bits=Some (Add (Var "n",Lit 1));code_decl=None;codes_decl=[];witness_decl=None
+    ;prog_body=Some (Qppm_ast.seq_all [Qppm_ast.Meas (Lit 0,Lit 0);
+      Qppm_ast.ForRange ("i",Lit 0,Var "n",Qppm_ast.Meas (Lit 1,Var "i"));outside])} in
   (match Rules1.compile trivial symbolic with
    | _ -> fail "possibly empty affine loop selected a fresh unwritten result over its old value"
    | exception Rules1.Refuse1 _ -> ());
-  let port : Qppm_ast.pfactor = {qubit=GLit 0;kind=Qppm_ast.Z;reg=Qppm_ast.Anc} in
-  let dst : Qppm_ast.csite = {creg=Qppm_ast.M;cidx=GLit 0} in
-  let source = {symbolic with params=[];prog_bits=Some (GLit 0)
+  let port : Qppm_ast.pfactor = {qubit=Lit 0;kind=Qppm_ast.Z;reg=Qppm_ast.Anc} in
+  let dst : Qppm_ast.csite = {creg=Qppm_ast.M;cidx=Lit 0} in
+  let source = {symbolic with params=[];prog_bits=Some (Lit 0)
     ;prog_body=Some (Qppm_ast.seq_all
-      [Qppm_ast.PrepMagic (Qppm_ast.YPlus,GLit 0);
-       Qppm_ast.ForRange ("i",GLit 0,GLit 2,Qppm_ast.PrepMagic (Qppm_ast.TState,GLit 0));
+      [Qppm_ast.PrepMagic (Qppm_ast.YPlus,Lit 0);
+       Qppm_ast.ForRange ("i",Lit 0,Lit 2,Qppm_ast.PrepMagic (Qppm_ast.TState,Lit 0));
        Qppm_ast.MeasP ([source_factor 0 Qppm_ast.Z;port],dst)])} in
   match Rules1.compile trivial source with
   | _ -> fail "loop-reprepared encoded ancilla selected its stale pre-loop port"
   | exception Rules1.Refuse1 _ -> ()
 
 let check_escaping_ite_refusals () =
-  let c0 : Qppm_ast.csite = {creg=Qppm_ast.C;cidx=GLit 0} in
+  let c0 : Qppm_ast.csite = {creg=Qppm_ast.C;cidx=Lit 0} in
   let source : Qppm_ast.qppm_file =
-    {params=["n"];gadgets=[];prog_qubits=Some (GLit 2);prog_bits=Some (GLit 1)
+    {params=["n"];gadgets=[];prog_qubits=Some (Lit 2);prog_bits=Some (Lit 1)
     ;code_decl=None;codes_decl=[];witness_decl=None
-    ;prog_body=Some (Qppm_ast.seq_all [Qppm_ast.Meas (GLit 0,GLit 0);
-      Qppm_ast.Ite (PIsZero (GVar "n"),Qppm_ast.Meas (GLit 0,GLit 0),
-        Qppm_ast.Meas (GLit 1,GLit 0));
+    ;prog_body=Some (Qppm_ast.seq_all [Qppm_ast.Meas (Lit 0,Lit 0);
+      Qppm_ast.Ite (PIsZero (Var "n"),Qppm_ast.Meas (Lit 0,Lit 0),
+        Qppm_ast.Meas (Lit 1,Lit 0));
       Qppm_ast.Cond (c0,Qppm_ast.FrameP [source_factor 0 Qppm_ast.X])])} in
   (match Rules1.compile trivial source with
    | _ -> fail "parameter-branch outcome escaped without branch-specific SSA selection"
    | exception Rules1.Refuse1 _ -> ());
-  let port : Qppm_ast.pfactor = {qubit=GLit 0;kind=Qppm_ast.Z;reg=Qppm_ast.Anc} in
-  let dst : Qppm_ast.csite = {creg=Qppm_ast.M;cidx=GLit 0} in
+  let port : Qppm_ast.pfactor = {qubit=Lit 0;kind=Qppm_ast.Z;reg=Qppm_ast.Anc} in
+  let dst : Qppm_ast.csite = {creg=Qppm_ast.M;cidx=Lit 0} in
   let source = {source with prog_body=Some (Qppm_ast.seq_all
-    [Qppm_ast.PrepMagic (Qppm_ast.YPlus,GLit 0);
-     Qppm_ast.Ite (PIsZero (GVar "n"),Qppm_ast.PrepMagic (Qppm_ast.YPlus,GLit 0),
-       Qppm_ast.PrepMagic (Qppm_ast.TState,GLit 0));
+    [Qppm_ast.PrepMagic (Qppm_ast.YPlus,Lit 0);
+     Qppm_ast.Ite (PIsZero (Var "n"),Qppm_ast.PrepMagic (Qppm_ast.YPlus,Lit 0),
+       Qppm_ast.PrepMagic (Qppm_ast.TState,Lit 0));
      Qppm_ast.MeasP ([source_factor 0 Qppm_ast.Z;port],dst)])} in
   match Rules1.compile trivial source with
   | _ -> fail "parameter-branch preparation escaped and selected an inactive source port"
@@ -832,7 +832,8 @@ let check_symbolic_completion_size () =
     | Lit _ | Var _ -> 1
     | Arr (_,i) | TableMax (_,i) -> 1 + size i
     | Add (a,b) | Sub (a,b) | Mul (a,b) | Div (a,b) | Mod (a,b) | Pow (a,b) ->
-        1 + size a + size b in
+        1 + size a + size b
+    | (IfLt _ | RecBand _ | Sum _) as e -> Gexpr.no_index_image e in
   let x = Var "x" and y = Var "y" and c = Var "c" in
   let pairs =
     [Add (c,x),Add (c,y);Add (c,Sub(x,y)),Add(c,Sub(y,x))
@@ -877,7 +878,7 @@ let check_guard_entry_seam () =
   let ctx = Rules2.ctx2_of trivial in
   let source_ctx = Rules1.ctx_of_code trivial in
   let measured qubit = fst (Rules1.lower_measp source_ctx
-    [source_factor qubit Qppm_ast.Z] {Qppm_ast.creg=Qppm_ast.C;cidx=GLit qubit}) in
+    [source_factor qubit Qppm_ast.Z] {Qppm_ast.creg=Qppm_ast.C;cidx=Lit qubit}) in
   ignore (Rules2.lower ctx (measured 0));
   let entry = match ctx.Rules2.last_seam with
     | Some band -> band | None -> fail "entry seam fixture omitted its measurement" in
@@ -904,10 +905,10 @@ let check_rotation_alias_contract () =
       (String.sub text i (String.length needle) = needle || scan (i+1)) in
     scan 0 in
   let source axis = {Qppm_ast.empty_file with params=["a";"b"]
-    ;prog_qubits=Some (GLit 2);prog_bits=Some (GLit 0)
+    ;prog_qubits=Some (Lit 2);prog_bits=Some (Lit 0)
     ;prog_body=Some (Qppm_ast.PpmRot
-      {pneg=false;paxis=axis;pexp=GLit 4;pmagic=GLit 7
-      ;anc_lo=GLit 0;anc_hi=GLit 0;c_lo=GLit 0;c_hi=GLit 0})} in
+      {pneg=false;paxis=axis;pexp=Lit 4;pmagic=Lit 7
+      ;anc_lo=Lit 0;anc_hi=Lit 0;c_lo=Lit 0;c_hi=Lit 0})} in
   let check axis expected =
     let qec = (Rules1.compile trivial (source axis)).Rules1.file in
     (match statements qec.Qec_ast.body with
@@ -926,8 +927,8 @@ let check_rotation_alias_contract () =
     end in
   check [source_factor 0 Qppm_ast.X;source_factor 1 Qppm_ast.Z] true;
   check [source_factor 0 Qppm_ast.Y;source_factor 0 Qppm_ast.Y] true;
-  check [{(source_factor 0 Qppm_ast.X) with qubit=GVar "a"}
-        ;{(source_factor 1 Qppm_ast.Z) with qubit=GVar "b"}] false;
+  check [{(source_factor 0 Qppm_ast.X) with qubit=Var "a"}
+        ;{(source_factor 1 Qppm_ast.Z) with qubit=Var "b"}] false;
   (match Rules1.compile trivial (source [source_factor 0 Qppm_ast.X;source_factor 0 Qppm_ast.Z]) with
    | _ -> fail "anti-Hermitian aliased rotation was accepted"
    | exception Rules1.Refuse1 _ -> ());
@@ -1105,7 +1106,7 @@ let check_transfer_channels () =
     let transfer=Ppm_transfer.move_and_reset ~qubits:3 ~source ~destination ~record_base:0 in
     let transfer=mutate_source transfer in
     let target=if roundtrip then Qppm_ast.seq_all [transfer;
-      Qppm_ast.FrameP[{reg=Qppm_ast.Q;kind=Qppm_ast.X;qubit=GLit destination}];
+      Qppm_ast.FrameP[{reg=Qppm_ast.Q;kind=Qppm_ast.X;qubit=Lit destination}];
       Ppm_transfer.move_and_reset ~qubits:3 ~source:destination ~destination:source ~record_base:3]
       else transfer in
     let render body = String.concat "\n" (Ppmc.render_body 2 body) in
@@ -1181,7 +1182,7 @@ let check_transfer_channels () =
   good "signed forward" signed 0 2 false false;
   good "signed reverse" signed 2 0 false false;
   let rec omit wanted wire = function
-    | Qppm_ast.Cond(c,Qppm_ast.FrameP[{qubit=GLit q;_}]) when c.cidx=GLit wanted && q=wire -> Qppm_ast.Nop
+    | Qppm_ast.Cond(c,Qppm_ast.FrameP[{qubit=Lit q;_}]) when c.cidx=Lit wanted && q=wire -> Qppm_ast.Nop
     | Qppm_ast.App(a,b)->Qppm_ast.App(omit wanted wire a,omit wanted wire b)
     | p->p in
   List.iter(fun (record,wire)->
@@ -1205,7 +1206,7 @@ let check_streaming_channels () =
   let check_case memory source destination retained erase phase mutate =
     let split=Ppm_transfer.split_z ~qubits:3 ~source ~destination ~record_base:0 |> mutate in
     let cleanup base=Ppm_transfer.erase_z_branch ~qubits:3 ~source ~destination ~record_base:base |> mutate in
-    let kick=if phase then Qppm_ast.FrameP[{reg=Qppm_ast.Q;kind=Qppm_ast.Z;qubit=GLit destination}]
+    let kick=if phase then Qppm_ast.FrameP[{reg=Qppm_ast.Q;kind=Qppm_ast.Z;qubit=Lit destination}]
       else Qppm_ast.Nop in
     let render body=String.concat "\n" (Ppmc.render_body 2 body) in
     let text="code StreamingProcessor d=1\ncodes:\n" ^
@@ -1286,7 +1287,7 @@ let check_streaming_channels () =
   good "signed split" signed 0 2 false false false;
   good "signed split phase and erase" signed 0 2 true true true;
   let rec omit wanted wire = function
-    | Qppm_ast.Cond(c,Qppm_ast.FrameP[{qubit=GLit q;_}]) when c.cidx=GLit wanted && q=wire -> Qppm_ast.Nop
+    | Qppm_ast.Cond(c,Qppm_ast.FrameP[{qubit=Lit q;_}]) when c.cidx=Lit wanted && q=wire -> Qppm_ast.Nop
     | Qppm_ast.App(a,b)->Qppm_ast.App(omit wanted wire a,omit wanted wire b)
     | p->p in
   List.iter(fun(record,wire,erase)->

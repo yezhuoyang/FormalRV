@@ -27,5 +27,5 @@ let call ~start ~bindings ~self_rank widths =
   let demand = map (fun width ->
     let width = fold (subst_idx bindings width) in
     match self_rank with None -> width
-    | Some rank -> fold(Mul(of_gpred(PNonzero(GVar rank)),width))) widths in
+    | Some rank -> fold(Mul(of_gpred(PNonzero(Var rank)),width))) widths in
   advance ~start demand

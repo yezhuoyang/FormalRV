@@ -18,6 +18,7 @@ let rec value env = function
   | Mod(a,b) -> let b=value env b in if b=0 then value env a else value env a mod b
   | Pow(a,b) -> int_of_float (float_of_int(value env a) ** float_of_int(value env b))
   | Arr _ | TableMax _ -> failwith "oracle table not used"
+  | (IfLt _ | RecBand _ | Sum _) as e -> Gexpr.no_index_image e
 
 (* Independent record oracle. Source writes overwrite a dictionary. Target
    writes assign fresh measurement bands; corrections read their actual parity.

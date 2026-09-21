@@ -7,7 +7,7 @@ let rejects name thunk =
   with Prog.Perr _ -> ()
 
 let () =
-  let e = GIdx ("synthEps", GLit 4) in
+  let e = Arr ("synthEps", Lit 4) in
   let approx = {Ppmc.zero_counts with synth_eps = e} in
   let basis = ["  assumes {{ |u+1⟩_q[0] ⊗ |0⟩_q[1,dim) }}";
     "  ensures {{ |u⟩_q[0] }}"] in

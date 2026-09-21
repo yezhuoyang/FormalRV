@@ -21,7 +21,7 @@ let rec loop_kind descending = function
   | Qppm_ast.App (a,b) -> Qppm_ast.App (loop_kind descending a, loop_kind descending b)
   | Qppm_ast.ForRange (v,_,hi,b) ->
       if descending then Qppm_ast.ForRangeDown (v,hi,b)
-      else Qppm_ast.ForRangeH (v,Gexpr.GLit 0,hi,b)
+      else Qppm_ast.ForRangeH (v,Gexpr.Lit 0,hi,b)
   | p -> p
 
 let () =

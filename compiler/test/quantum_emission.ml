@@ -5,7 +5,7 @@ let check name ok = if not ok then failwith ("quantum emission: " ^ name)
 let rejects name thunk =
   try ignore (thunk ()); failwith ("quantum emission accepted " ^ name)
   with Prog.Perr _ -> ()
-let approx = {Ppmc.zero_counts with synth_eps = GVar "compilerE"}
+let approx = {Ppmc.zero_counts with synth_eps = Var "compilerE"}
 let multiline = ["  requires 1 ≤ dim"; "  assumes {{ |0⟩_q[0,dim) }}";
   "  ensures {{ |0⟩_q[0]"; "    ⊗ |0⟩_q[1,dim) }}"; "  outcomes none"]
 let post lines = Progc.clause_text "ensures" lines
@@ -28,7 +28,7 @@ let () =
   let header = "params dim, sourceE, sourceP, ppm0_ResourceContinuity_0" in
   let assembly_source = header :: "spec program:" :: inherited in
   let f = {Prog.empty_prog_file with fparams = ["dim"; "sourceE"; "sourceP"; "ppm0_ResourceContinuity_0"]} in
-  let assembled = Progc.assemble f assembly_source [] Qppm_ast.Nop (GLit 1) (GLit 0) "program" in
+  let assembled = Progc.assemble f assembly_source [] Qppm_ast.Nop (Lit 1) (Lit 0) "program" in
   check "assembly declares a fresh explicit source-error continuity input"
     (Prog.starts_with "params  dim, sourceE, sourceP, ppm0_ResourceContinuity_0, ppm0_ResourceContinuity_1\n" assembled &&
      List.length (Prog.split_on "((ppm0_ResourceContinuity_1) * (sourceE))" assembled) = 2);
@@ -60,9 +60,9 @@ let () =
     "ensures {{ |0⟩_q[0] }} within ||.|| <= sourceE";
     "outcomes Pr[ c[0] = 0 ] = 1 within"; "probability <= sourceP"] in
   let probability_output = Progc.spec_lines ~continuity:"L" ~readout_continuity:"a + b" approx probability in
-  let approximate_body = Ppmc.to_ppm (Prog.CRz (GLit 0, GLit 4)) in
+  let approximate_body = Ppmc.to_ppm (Prog.CRz (Lit 0, Lit 4)) in
   let assembled_probability = Progc.assemble f (header :: "spec program:" :: List.map (fun line -> "  " ^ line) probability)
-    [] approximate_body (GLit 1) (GLit 1) "program" in
+    [] approximate_body (Lit 1) (Lit 1) "program" in
   check "assembly declares separate resource and readout continuity inputs"
     (List.length (Prog.split_on "ppm0_ResourceContinuity_1" assembled_probability) > 1 &&
      List.length (Prog.split_on "ppm0_ReadoutContinuity_1" assembled_probability) > 1 &&

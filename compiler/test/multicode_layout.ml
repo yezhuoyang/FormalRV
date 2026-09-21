@@ -54,7 +54,7 @@ let () =
      "A steane d=3 wires=[0,1)\nA surface d=3 wires=[1,3)";
      "LogicalAncilla steane d=3 wires=[0,3)"];
   rejected "layout does not silently resize the source" (fun()->
-    ignore(Rules1.compile ~layout Code.steane {source with prog_qubits=Some(GLit 4)}));
+    ignore(Rules1.compile ~layout Code.steane {source with prog_qubits=Some(Lit 4)}));
   rejected "AST entry point validates mapping ranges" (fun()->
     ignore(Rules1.compile ~layout:[{(List.hd layout) with lo=1}] Code.steane source));
   rejected "AST entry point refuses an empty mapping" (fun()->

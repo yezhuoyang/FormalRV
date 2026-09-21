@@ -59,15 +59,15 @@ let () =
     check "real symbolic guard keeps one unconditional slot" (Loop_reservation.singleton plan);
     for n=0 to 6 do
       check "real guard bound" (idx_eval (fun _ -> n) upper <= value (Loop_reservation.reserved plan))
-    done) [of_gpred(PIsZero(GVar "n"));of_gpred(PNonzero(GVar "n"));
-      of_gpred(PTestBit(GVar "n",GLit 1));Sub(Lit 1,of_gpred(PNonzero(GVar "n")))];
+    done) [of_gpred(PIsZero(Var "n"));of_gpred(PNonzero(Var "n"));
+      of_gpred(PTestBit(Var "n",Lit 1));Sub(Lit 1,of_gpred(PNonzero(Var "n")))];
   let unknown=Loop_reservation.admit ~guard_candidate:true ~lo:(Lit 0) ~hi:(Var "n") in
   check "unknown parameter is not silently treated as Boolean" (not (Loop_reservation.singleton unknown));
   check "SSA must not sample one trip when a non-Boolean bound is missing"
     (match Ssa_check.trip_range [] "rv_g0" (Lit 0) (Var "n") with
      | _ -> false | exception Failure _ -> true);
   check "SSA keeps a conservative pass over an ungrounded genuine guard"
-    (Ssa_check.trip_range [] "rv_g0" (Lit 0) (of_gpred(PNonzero(GVar "n"))) = (0,1));
+    (Ssa_check.trip_range [] "rv_g0" (Lit 0) (of_gpred(PNonzero(Var "n"))) = (0,1));
   (match Array.to_list Sys.argv with
    | [_] -> ()
    | [_;"--export";directory] ->

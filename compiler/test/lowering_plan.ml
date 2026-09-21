@@ -124,7 +124,7 @@ let () =
   let ctx = R.ctx_of_code (Code.of_name "surface" 1) in
   let emitted = ref [] in
   (try ignore (R.lower_in ~capture:(fun p -> emitted := p :: !emitted) ctx [] [] 0
-     (S.App (S.PrepMagic (S.TState,GLit 0), S.Call ("missing",[],S.MapId))));
+     (S.App (S.PrepMagic (S.TState,Lit 0), S.Call ("missing",[],S.MapId))));
      failwith "expected failed body"
    with R.Refuse1 _ -> ());
   require "failed subtree is not published" (!emitted=[]);

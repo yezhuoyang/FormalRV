@@ -10,13 +10,13 @@ let code = Code.steane
 let machine = { Rules2.default_machine with reset_ns=3; gate1q_ns=5;
   gate2q_ns=7; measure_ns=11; route_latency_ns=13; decoder_latency_ns=17;
   magic_state_latency_ns=19; pauli_frame_ns=Some 23 }
-let rotation : Qppm_ast.rot_sym = {rneg=false;rexp=GLit 3;
-  raxis=[{qubit=GLit 0;kind=Qppm_ast.Z;reg=Qppm_ast.Q}]}
-let ancilla_base = GLit 0
-let record_base = GLit 0
+let rotation : Qppm_ast.rot_sym = {rneg=false;rexp=Lit 3;
+  raxis=[{qubit=Lit 0;kind=Qppm_ast.Z;reg=Qppm_ast.Q}]}
+let ancilla_base = Lit 0
+let record_base = Lit 0
 let generated_body = Ppmc.rot_to_ppm ancilla_base record_base rotation
-let source = {Qppm_ast.empty_file with prog_qubits=Some (GLit 1);
-  prog_bits=Some (GLit 0);code_decl=Some ("steane",code.d);
+let source = {Qppm_ast.empty_file with prog_qubits=Some (Lit 1);
+  prog_bits=Some (Lit 0);code_decl=Some ("steane",code.d);
   prog_body=Some generated_body}
 
 let value env e = idx_eval (fun v -> List.assoc v env) e

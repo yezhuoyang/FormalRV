@@ -24,13 +24,13 @@ let check_reserved_names (f : qppm_file) : unit =
     if String.length s >= 3 && String.sub s 0 3 = "rv_" then
       refuse "source identifier `%s` uses the reserved compiler prefix rv_; free occurrences can capture generated call/loop bindings" s in
   let rec expr = function
-    | GVar s -> name s
-    | GLit _ -> ()
-    | GAdd (a,b) | GSub (a,b) | GMul (a,b) | GDiv (a,b) | GMod (a,b) | GPow (a,b) -> expr a; expr b
-    | GIdx (s,e) -> name s; expr e
-    | GIfLt (a,b,x,y) -> List.iter expr [a;b;x;y]
-    | GRecBand (a,b,c) -> List.iter expr [a;b;c]
-    | GSum (v,hi,body) -> name v; expr hi; expr body in
+    | Var s -> name s
+    | Lit _ -> ()
+    | Add (a,b) | Sub (a,b) | Mul (a,b) | Div (a,b) | Mod (a,b) | Pow (a,b) -> expr a; expr b
+    | Arr (s,e) -> name s; expr e
+    | IfLt (a,b,x,y) -> List.iter expr [a;b;x;y]
+    | RecBand (a,b,c) -> List.iter expr [a;b;c]
+    | Sum (v,hi,body) -> name v; expr hi; expr body in
   let pred = function
     | PIsZero e | PNonzero e -> expr e
     | PTestBit (a,b) -> expr a; expr b in

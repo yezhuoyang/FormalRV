@@ -22,7 +22,7 @@ let apply ?(max_nodes=200000) ?(bindings=[]) selected source =
     match Option.bind source.witness_decl (List.assoc_opt name) with
     | Some witness when witness<>value -> refuse "specialize: `%s` conflicts with the declared witness" name
     | _ -> ()) bindings;
-  let globals=List.map(fun(name,n)->name,GLit n) bindings in
+  let globals=List.map(fun(name,n)->name,Lit n) bindings in
   let source=try Qppm_admission.source(Qppm_admission.prepare source)
     with Qppm_admission.Refused message->refuse "%s" message in
   List.iter(fun name->if find_gadget source name=None then
@@ -39,36 +39,36 @@ let apply ?(max_nodes=200000) ?(bindings=[]) selected source =
     let name="qecInline"^string_of_int !serial in incr serial;
     if Names.mem name !used then fresh () else (used:=Names.add name !used;name) in
   let rec reads_records = function
-    | GRecBand _->true
-    | GLit _ | GVar _->false
-    | GAdd(a,b) | GSub(a,b) | GMul(a,b) | GDiv(a,b) | GMod(a,b) | GPow(a,b)->
+    | RecBand _->true
+    | Lit _ | Var _->false
+    | Add(a,b) | Sub(a,b) | Mul(a,b) | Div(a,b) | Mod(a,b) | Pow(a,b)->
         reads_records a || reads_records b
-    | GIdx(_,i)->reads_records i
-    | GIfLt(a,b,c,d)->List.exists reads_records [a;b;c;d]
-    | GSum(_,hi,b)->reads_records hi || reads_records b in
+    | Arr(_,i)->reads_records i
+    | IfLt(a,b,c,d)->List.exists reads_records [a;b;c;d]
+    | Sum(_,hi,b)->reads_records hi || reads_records b in
   let rec expr aliases = function
-    | GVar name as original->Option.value ~default:original(List.assoc_opt name aliases)
-    | GLit _ as e->e
-    | GAdd(a,b)->GAdd(expr aliases a,expr aliases b)
-    | GSub(a,b)->GSub(expr aliases a,expr aliases b)
-    | GMul(a,b)->GMul(expr aliases a,expr aliases b)
-    | GDiv(a,b)->GDiv(expr aliases a,expr aliases b)
-    | GMod(a,b)->GMod(expr aliases a,expr aliases b)
-    | GPow(a,b)->GPow(expr aliases a,expr aliases b)
-    | GIdx(name,index)->
+    | Var name as original->Option.value ~default:original(List.assoc_opt name aliases)
+    | Lit _ as e->e
+    | Add(a,b)->Add(expr aliases a,expr aliases b)
+    | Sub(a,b)->Sub(expr aliases a,expr aliases b)
+    | Mul(a,b)->Mul(expr aliases a,expr aliases b)
+    | Div(a,b)->Div(expr aliases a,expr aliases b)
+    | Mod(a,b)->Mod(expr aliases a,expr aliases b)
+    | Pow(a,b)->Pow(expr aliases a,expr aliases b)
+    | Arr(name,index)->
         if List.mem_assoc name globals then refuse "specialize: `%s` is used as a table" name;
-        GIdx(name,expr aliases index)
-    | GIfLt(a,b,c,d)->GIfLt(expr aliases a,expr aliases b,expr aliases c,expr aliases d)
-    | GRecBand(a,b,c)->GRecBand(expr aliases a,expr aliases b,expr aliases c)
-    | GSum(name,hi,body)->let renamed=fresh () in
-        GSum(renamed,expr aliases hi,expr ((name,GVar renamed)::List.remove_assoc name aliases) body) in
+        Arr(name,expr aliases index)
+    | IfLt(a,b,c,d)->IfLt(expr aliases a,expr aliases b,expr aliases c,expr aliases d)
+    | RecBand(a,b,c)->RecBand(expr aliases a,expr aliases b,expr aliases c)
+    | Sum(name,hi,body)->let renamed=fresh () in
+        Sum(renamed,expr aliases hi,expr ((name,Var renamed)::List.remove_assoc name aliases) body) in
   let rec walk stack aliases p =
     tick ();
     let e=expr aliases in
     let site s={s with cidx=e s.cidx} in
     let factors fs=List.map(fun f->{f with qubit=e f.qubit}) fs in
     let under name body = let renamed=fresh () in
-      renamed,walk stack ((name,GVar renamed)::List.remove_assoc name aliases) body in
+      renamed,walk stack ((name,Var renamed)::List.remove_assoc name aliases) body in
     match p with
     | Nop->Nop
     | App(a,b)->App(walk stack aliases a,walk stack aliases b)
@@ -157,7 +157,7 @@ let apply ?(max_nodes=200000) ?(bindings=[]) selected source =
         let body=match List.assoc_opt g.gname changes with None -> g.gbody
           | Some fixed ->
               specialized_calls:=(g.gname,List.map(fun(_,name,n)->name,n)fixed)::!specialized_calls;
-              walk [] (List.map(fun(_,name,n)->name,GLit n)fixed) g.gbody in
+              walk [] (List.map(fun(_,name,n)->name,Lit n)fixed) g.gbody in
         {g with gparams=keep g.gname g.gparams;gbody=rewrite body}) file.gadgets in
       propagate {file with gadgets;prog_body=Option.map rewrite file.prog_body}
     end in

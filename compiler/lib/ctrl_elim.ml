@@ -47,17 +47,17 @@ let anc_param = "__anc"
 
 type ctl_slots = { cw : gexpr; anc : gexpr }
 
-let bits_e = GVar "bits"
+let bits_e = Var "bits"
 
 let slots (n : string) : ctl_slots =
   if n = "modMulInPlace" then
-    { cw = GAdd (GMul (GLit 3, bits_e), GLit 3); anc = GAdd (GMul (GLit 3, bits_e), GLit 4) }
-  else { cw = GAdd (GMul (GLit 4, bits_e), GLit 5); anc = GAdd (GMul (GLit 4, bits_e), GLit 6) }
+    { cw = Add (Mul (Lit 3, bits_e), Lit 3); anc = Add (Mul (Lit 3, bits_e), Lit 4) }
+  else { cw = Add (Mul (Lit 4, bits_e), Lit 5); anc = Add (Mul (Lit 4, bits_e), Lit 6) }
 
 (** The OUTER scratch wire (`shAnc`, `CtrlDescend.lean:58`).  One wire, not a supply
     indexed by nesting depth: nested control is refused outright, so there is only
     ever one layer to serve. *)
-let outer_anc : gexpr = GAdd (GAdd (GVar "m", GMul (GLit 4, bits_e)), GLit 7)
+let outer_anc : gexpr = Add (Add (Var "m", Mul (Lit 4, bits_e)), Lit 7)
 
 (* ── §3.  THE GATE SPELLINGS THE CONTROLLED HADAMARD NEEDS. ────────────────
 
@@ -67,23 +67,23 @@ let outer_anc : gexpr = GAdd (GAdd (GVar "m", GMul (GLit 4, bits_e)), GLit 7)
      `Ry(-π/4)` instead of `Ry(π/4)` — still unitary, still type-correct, and it
      produces `(Z-X)/√2` instead of `H`. *)
 
-let s_gate_c (q : gexpr) : circ = CSeq (CRz (q, GLit 0), CRz (q, GLit 1))
+let s_gate_c (q : gexpr) : circ = CSeq (CRz (q, Lit 0), CRz (q, Lit 1))
 
 let ry_pos_c (q : gexpr) : circ =
   (* `Ry(+π/4)` as `S† · H · T · H · S`; `T = Z·S†·T†`. *)
-  let t_gate_c = CSeq (CSeq (CRz (q, GLit 0), CRz (q, GLit 1)), CRz (q, GLit 2)) in
-  CSeq (CSeq (CSeq (CSeq (CRz (q, GLit 1), CH q), t_gate_c), CH q), s_gate_c q)
+  let t_gate_c = CSeq (CSeq (CRz (q, Lit 0), CRz (q, Lit 1)), CRz (q, Lit 2)) in
+  CSeq (CSeq (CSeq (CSeq (CRz (q, Lit 1), CH q), t_gate_c), CH q), s_gate_c q)
 
 let ry_neg_c (q : gexpr) : circ =
   (* `Ry(−π/4)` as `S† · H · T† · H · S`. *)
-  CSeq (CSeq (CSeq (CSeq (CRz (q, GLit 1), CH q), CRz (q, GLit 2)), CH q), s_gate_c q)
+  CSeq (CSeq (CSeq (CSeq (CRz (q, Lit 1), CH q), CRz (q, Lit 2)), CH q), s_gate_c q)
 
 (** CONTROLLED HADAMARD, `CH = (I⊗U)·CZ·(I⊗U†)` with `U ∝ Ry(π/4)`, since
     `Ry(π/4)·Z·Ry(−π/4) = (Z+X)/√2 = H`.  The middle factor is a controlled PHASE,
     which the emitter takes natively — so a controlled `H` costs no ancilla and no
     Toffoli, only the two `T`-type rotations inside the two `Ry`s. *)
 let ctrl_h (cw : gexpr) (q : gexpr) : circ =
-  CSeq (CSeq (ry_neg_c q, CCtrl (cw, CRz (q, GLit 0))), ry_pos_c q)
+  CSeq (CSeq (ry_neg_c q, CCtrl (cw, CRz (q, Lit 0))), ry_pos_c q)
 
 (* ── §4.  MAP RECOGNISERS. ────────────────────────────────────────────────── *)
 
@@ -94,10 +94,10 @@ let is_id (m : mapx) : bool = m = map_id
     both sides resolves the same way in both places. *)
 let shift_offset_of (m : mapx) : gexpr option =
   match m with
-  | MGen (GAdd (GVar v, e)) ->
+  | MGen (Add (Var v, e)) ->
       if v = idx_var then Some e
-      else ( match e with GVar w when w = idx_var -> Some (GVar v) | _ -> None )
-  | MGen (GAdd (e, GVar v)) -> if v = idx_var then Some e else None
+      else ( match e with Var w when w = idx_var -> Some (Var v) | _ -> None )
+  | MGen (Add (e, Var v)) -> if v = idx_var then Some e else None
   | _ -> None
 
 (* ── §5.  THE BODY RULE — `ctrlOneG`. ─────────────────────────────────────── *)
@@ -138,9 +138,9 @@ let rec ctrl_one (anc : gexpr) (cw : gexpr) (c : circ) : circ option =
             Some
               (CSeq
                  ( CSeq
-                     ( CCXg (cw, GAdd (o, s.cw)),
+                     ( CCXg (cw, Add (o, s.cw)),
                        CCall (ctl_name n, args @ [ s.cw; s.anc ], m) ),
-                   CCXg (cw, GAdd (o, s.cw)) ))
+                   CCXg (cw, Add (o, s.cw)) ))
         | None -> None)
   (* ★ COPY THE CONTROL ACROSS THE WINDOW, written at the outer absolute address. *)
   | CEmbed (o, CCall (n, args, m)) when is_id m ->
@@ -148,9 +148,9 @@ let rec ctrl_one (anc : gexpr) (cw : gexpr) (c : circ) : circ option =
       Some
         (CSeq
            ( CSeq
-               ( CCXg (cw, GAdd (o, s.cw)),
+               ( CCXg (cw, Add (o, s.cw)),
                  CEmbed (o, CCall (ctl_name n, args @ [ s.cw; s.anc ], m)) ),
-             CCXg (cw, GAdd (o, s.cw)) ))
+             CCXg (cw, Add (o, s.cw)) ))
   (* ★ A CONTROLLED PHASE IS ALREADY A PPM PRIMITIVE — not eliminated. *)
   | CRz (q, k) -> Some (CCtrl (cw, CRz (q, k)))
   (* ★ CONTROLLED HADAMARD, via the conjugation that turns it into a controlled phase. *)
@@ -203,7 +203,7 @@ let rec ctrl_callees (c : circ) : string list =
 (* ── §7.  TWINNING AND ITS CLOSURE. ───────────────────────────────────────── *)
 
 let twin (d : gadget_decl) : gadget_decl option =
-  match ctrl_one (GVar anc_param) (GVar cw_param) d.dbody with
+  match ctrl_one (Var anc_param) (Var cw_param) d.dbody with
   | Some b ->
       Some
         { dname = ctl_name d.dname

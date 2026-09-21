@@ -10,11 +10,11 @@ let code = Code.steane
 let machine = { Rules2.default_machine with reset_ns=3; gate1q_ns=5;
   gate2q_ns=7; measure_ns=11; route_latency_ns=13; decoder_latency_ns=17;
   magic_state_latency_ns=19; pauli_frame_ns=Some 23 }
-let source = { Qppm_ast.empty_file with prog_qubits=Some (GLit 1);
-  prog_bits=Some (GLit 1); code_decl=Some ("steane",3);
+let source = { Qppm_ast.empty_file with prog_qubits=Some (Lit 1);
+  prog_bits=Some (Lit 1); code_decl=Some ("steane",3);
   prog_body=Some (Qppm_ast.MeasP
-    ([{qubit=GLit 0;kind=Qppm_ast.Y;reg=Qppm_ast.Q}],
-     {cidx=GLit 0;creg=Qppm_ast.C})) }
+    ([{qubit=Lit 0;kind=Qppm_ast.Y;reg=Qppm_ast.Q}],
+     {cidx=Lit 0;creg=Qppm_ast.C})) }
 let compile_source source =
   let target = (Rules1.compile code source).Rules1.file in
   target, Rules2.compile ~m:machine code target
@@ -108,9 +108,9 @@ let check_fixture target sys =
   ops
 
 let check_overlapping_factors () =
-  let factor : Qppm_ast.pfactor = {qubit=GLit 0;kind=Qppm_ast.Y;reg=Qppm_ast.Q} in
+  let factor : Qppm_ast.pfactor = {qubit=Lit 0;kind=Qppm_ast.Y;reg=Qppm_ast.Q} in
   let src={source with prog_body=Some (Qppm_ast.MeasP
-    ([factor;factor],{cidx=GLit 0;creg=Qppm_ast.C}))} in
+    ([factor;factor],{cidx=Lit 0;creg=Qppm_ast.C}))} in
   let _,sys=compile_source src in
   let ops=materialized sys in
   check "overlapping factors use unique route sites" (routes_ready ops);
@@ -123,8 +123,8 @@ let check_scratch_frames () =
   let body=Option.get source.Qppm_ast.prog_body in
   let r1=Rules1.ctx_of_code code in
   let qec,_=Rules1.lower_measp r1
-    [{Qppm_ast.qubit=GLit 0;kind=Qppm_ast.Y;reg=Qppm_ast.Q}]
-    {Qppm_ast.cidx=GLit 0;creg=Qppm_ast.C} in
+    [{Qppm_ast.qubit=Lit 0;kind=Qppm_ast.Y;reg=Qppm_ast.Q}]
+    {Qppm_ast.cidx=Lit 0;creg=Qppm_ast.C} in
   let r2=Rules2.ctx2_of ~m:machine code in
   let direct=Rules2.lower r2 qec in
   let rec scratch_bases = function
@@ -135,7 +135,7 @@ let check_scratch_frames () =
   check "direct lowering reserves scratch beyond the authored seam outcome"
     (match scratch_bases direct with [b] -> value [] b>=2*code.d | _ -> false);
   let loop_source={source with prog_body=Some
-    (Qppm_ast.ForRange ("trip",GLit 2,GLit 4,body))} in
+    (Qppm_ast.ForRange ("trip",Lit 2,Lit 4,body))} in
   let gadget : Qppm_ast.gadget = {gname="readY";gparams=[];gbody=body} in
   let call_source={source with gadgets=[gadget];prog_body=Some (Qppm_ast.seq_all
     [Qppm_ast.Call ("readY",[],Qppm_ast.MapId);Qppm_ast.Call ("readY",[],Qppm_ast.MapId)])} in
@@ -211,9 +211,9 @@ let () =
      only one parent's duration. Ground both alias and distinct-parent cases. *)
   List.iter (fun right ->
     let factors = List.map (fun q ->
-      {Qppm_ast.qubit=GLit q;kind=Qppm_ast.Z;reg=Qppm_ast.Q}) [0;right] in
-    let joint = {source with prog_qubits=Some (GLit 2);
-      prog_body=Some (Qppm_ast.MeasP (factors,{Qppm_ast.cidx=GLit 0;creg=Qppm_ast.C}))} in
+      {Qppm_ast.qubit=Lit q;kind=Qppm_ast.Z;reg=Qppm_ast.Q}) [0;right] in
+    let joint = {source with prog_qubits=Some (Lit 2);
+      prog_body=Some (Qppm_ast.MeasP (factors,{Qppm_ast.cidx=Lit 0;creg=Qppm_ast.C}))} in
     let _, lowered = compile_source joint in
     let ops = materialized lowered in
     check "no count-only idle instruction survives lowering"

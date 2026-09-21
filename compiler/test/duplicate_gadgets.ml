@@ -13,13 +13,13 @@ let () =
   (match Qppm_parse.parse_file text with
    | _ -> failwith "duplicate gadgets: parser accepted conflicting definitions"
    | exception Qppm_parse.Parse_error reason -> diagnostic reason);
-  let measurement kind = MeasP([{reg=Q;kind;qubit=Gexpr.GLit 0}],
-    {creg=C;cidx=Gexpr.GLit 0}) in
+  let measurement kind = MeasP([{reg=Q;kind;qubit=Gexpr.Lit 0}],
+    {creg=C;cidx=Gexpr.Lit 0}) in
   let first = {gname="choose";gparams=[];gbody=Call("helper",[],MapId)} in
   let second = {gname="choose";gparams=[];gbody=measurement X} in
   let helper = {gname="helper";gparams=[];gbody=measurement Z} in
   let source = {empty_file with gadgets=[first;second;helper];
-    prog_qubits=Some(Gexpr.GLit 1);prog_bits=Some(Gexpr.GLit 1);
+    prog_qubits=Some(Gexpr.Lit 1);prog_bits=Some(Gexpr.Lit 1);
     prog_body=Some(Call("choose",[],MapId))} in
   let code = Code.of_name "surface" 3 in
   List.iter (fun gadgets ->

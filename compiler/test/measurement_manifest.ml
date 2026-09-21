@@ -21,7 +21,7 @@ let check code target bindings expected_parents expected_reserved =
       0;2*code.d]);
   List.iter (fun (s,p,l,r) ->
     let start:Resource_frame.t={syndrome=Lit s;physical=Lit p;logical=Lit l;records=Lit r} in
-    let destination:Qppm_ast.csite={cidx=GLit 2;creg=Qppm_ast.C} in
+    let destination:Qppm_ast.csite={cidx=Lit 2;creg=Qppm_ast.C} in
     let plan=Local_plan.place_measurement ~start ~block_name:"Merged" ~destination protocol in
     require "placement adds exactly the manifest"
       (values eval (Local_plan.measurement_finish plan)=

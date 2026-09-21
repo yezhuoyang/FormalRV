@@ -15,74 +15,55 @@
 
 (* ── §1.  The source index language. ─────────────────────────────────────── *)
 
-type gexpr =
-  | GVar  of string
-  | GLit  of int
-  | GAdd  of gexpr * gexpr
-  | GSub  of gexpr * gexpr          (* TRUNCATED (monus), both languages agree *)
-  | GMul  of gexpr * gexpr
-  | GDiv  of gexpr * gexpr          (* direct target arithmetic *)
-  | GMod  of gexpr * gexpr          (* direct target arithmetic *)
-  | GPow  of gexpr * gexpr
-  | GIdx  of string * gexpr         (* array-valued parameter; translated to Arr *)
-  | GIfLt of gexpr * gexpr * gexpr * gexpr   (* derived image, see §4 *)
-  (* A RECORD BAND, READ AS A VALUE: `c[lo, hi)` / `c[lo, hi : s)` / `c[e]`, the LSB-first
-     decoding of an already-written record (00_GRAMMAR.md §6-§7).  Mirrors the Lean
-     `GExpr.recBand`, arm for arm, so the two languages stay one language.
-     ⚠ NO IMAGE, and not because nobody got to it: the value is a decoded RUN-TIME REGISTER and
-     `idx` is an algebra over PARAMETERS.  Refused by name in §5. *)
-  | GRecBand of gexpr * gexpr * gexpr       (* lo, hi, stride — no image *)
-  (* ★★★ **A BOUNDED SUM — `Σ v < e . body`, THE BINDER BOUND BY THE NODE.**
-     [!!!] IT EXISTS BECAUSE `trips * body` IS NOT A LAW.  A loop's resource
-       column is `Σ_{v=lo}^{hi-1} body(v)`, and multiplying is valid only when
-       `body` does not mention `v`.  The corpus's columns did mention it:
-       `70_Gidney2025`'s `gLoop1` declared `magicT: W1*((w1-1)*((2^i-1)*7)+…)`
-       with `i` the INNER power-product binder, and `50_Shor`'s `qftInv` declared
-       `magicT: n*(i*(tSynth[i-s+2]+…))` with BOTH `i` and `s` free — names the
-       reader's own quantifiers then captured, so the declared count was a
-       different number from the one the loop spends.
-     ★ WHERE A BINDER-FREE CEILING EXISTS this arm is not used: `bound_over_e`
-       closes `2^i` and `n/2^s` at their dominating endpoint and the column stays
-       a product.  This is for the residue — an ARRAY-VALUED PARAMETER read at
-       the binder (`tSynth[i-s+2]`), which no endpoint bounds and no ceiling this
-       language can write dominates.
-     ⚠ NO IMAGE IN `IdxExpr`, and deliberately: this arm reaches the `resource`
-       and `ensures` COLUMNS only, never a wire index.  Refused by name in §5. *)
-  (* ★ THE SPELLING IS THE ONE THE TREE ALREADY HAS.  `QParamSpec/QParamParser.lean`
-     reads `Σ v < e . body` into `SExpr.sum` (with capture-aware substitution), the
-     GE2021 corpus already writes `3*(Σ i < W . czMasked(…))` in a `resource` line,
-     and the range is `[0, e)`.  ⚠ A `sum(v, lo, hi, e)` of my own would have been a
-     second syntax for one idea AND would have carried COMMAS into a `.qppm`
-     `resource` value, which `QParamPPM/File.lean` splits on without depth — a
-     SILENT truncation to `sum(rv_i`.  So the range is normalised to `[0, hi-lo)`
-     where the node is BUILT, and the printed form has no comma in it. *)
-  | GSum of string * gexpr * gexpr        (* binder, bound, body — no image *)
+(* ★★★ ONE EXPRESSION TYPE (2026-09-21).  The source language (`.prog`/`.qppm`) and the target
+   index language (`.qec`/`.sysprog`) were two types, `gexpr` and `idx`, with a translation
+   between them.  The owner's ruling — one expression system, no duplication — makes them ONE
+   type: `expr`, the OCaml mirror of the Lean `NExpr` (`FormalRV/Core/Symbolic/NExpr.lean`) plus
+   the record band `GExpr.recBand` carries.  `gexpr` and `idx` remain as ALIASES so every
+   signature reads as before; `of_gexpr` is now the ADMISSION into the index sublanguage: the
+   identity on the nine index constructors, the Iverson image of a conditional, and a refusal
+   of a record band or a bounded sum, exactly the images the Lean bridges have.
+
+   Semantics are ℕ's: `Sub` truncates, `Div` is floor, `Mod` is remainder; `Arr` is a
+   parameter-table read supplied by the witness environment; `TableMax` the exact maximum of a
+   table's entries below a bound; `IfLt x y a b` is `if x < y then a else b`; `RecBand` the
+   LSB-first decoding of an already-written record band (no index image); `Sum v bound body`
+   the bounded sum `Σ v < bound . body` of a resource column (no index image). *)
+type expr =
+  | Lit of int
+  | Var of string
+  | Add of expr * expr
+  | Sub of expr * expr                (* TRUNCATED (monus) *)
+  | Mul of expr * expr
+  | Pow of expr * expr
+  | Div of expr * expr                (* FLOOR division *)
+  | Mod of expr * expr                (* remainder, `a - b*(a/b)` *)
+  | Arr of string * expr              (* array-valued parameter read `name[i]` *)
+  | TableMax of string * expr
+  | IfLt of expr * expr * expr * expr
+  | RecBand of expr * expr * expr     (* lo, hi, stride — no index image *)
+  | Sum of string * expr * expr       (* binder, bound, body — no index image *)
+
+type gexpr = expr
+type idx = expr
 
 type gpred =
   | PIsZero  of gexpr
   | PNonzero of gexpr
   | PTestBit of gexpr * gexpr       (* (e / 2^k) mod 2 = 1; translated to a bracket *)
 
-(* The target parameter-index language. *)
-
-(* Div and Mod represent floor division and remainder for natural inputs.
-   Arr is a parameter-table read, supplied by the witness environment rather than
-   invented by the compiler. Lean has the corresponding div, mod, and arr arms. *)
-type idx =
-  | Lit of int
-  | Var of string
-  | Add of idx * idx
-  | Sub of idx * idx                (* TRUNCATED, exactly as GSub *)
-  | Mul of idx * idx
-  | Pow of idx * idx
-  | Div of idx * idx                (* FLOOR division *)
-  | Mod of idx * idx                (* remainder, `a - b*(a/b)` *)
-  (* An array-valued PARAMETER read: `tSynth[j+1]`.  Uninterpreted - it is a name
-     the source supplies and the compiler never invents a value for. *)
-  | Arr of string * idx
-  | TableMax of string * idx
-
 exception Refused of string
+
+(** The three constructors with no INDEX image, refused by name wherever an index-language
+    function meets one.  `of_gexpr` is the admission that keeps them out; a function that
+    reaches this arm was handed an unadmitted expression, which is the defect to report. *)
+let no_index_image (e : expr) : 'a =
+  let what = match e with
+    | IfLt _ -> "a conditional (IfLt)"
+    | RecBand _ -> "a record band read (RecBand)"
+    | Sum _ -> "a bounded sum (Sum)"
+    | _ -> "an expression" in
+  raise (Refused (what ^ " has no index image and must not reach the index language"))
 
 (* Index arithmetic denotes naturals. Refuse a compile-time or witness calculation
    that cannot be represented; wrapping would change the circuit being emitted. *)
@@ -205,31 +186,31 @@ let refuse fmt = Printf.ksprintf (fun s -> raise (Refused s)) fmt
 
 let rec of_gexpr (e : gexpr) : idx =
   match e with
-  | GVar v -> Var v
-  | GLit n -> Lit n
-  | GAdd (a, b) -> Add (of_gexpr a, of_gexpr b)
-  | GSub (a, b) -> Sub (of_gexpr a, of_gexpr b)
-  | GMul (a, b) -> Mul (of_gexpr a, of_gexpr b)
-  | GPow (a, b) -> Pow (of_gexpr a, of_gexpr b)
+  | Var v -> Var v
+  | Lit n -> Lit n
+  | Add (a, b) -> Add (of_gexpr a, of_gexpr b)
+  | Sub (a, b) -> Sub (of_gexpr a, of_gexpr b)
+  | Mul (a, b) -> Mul (of_gexpr a, of_gexpr b)
+  | Pow (a, b) -> Pow (of_gexpr a, of_gexpr b)
   (* ifLt x y a b = [x<y]*a + (1-[x<y])*b. The guard appears twice;
      nested guards can therefore grow printed syntax exponentially. *)
-  | GIfLt (x, y, a, b) ->
+  | IfLt (x, y, a, b) ->
       let x' = of_gexpr x and y' = of_gexpr y in
       let g = lt_i x' y' in
       Add (Mul (g, of_gexpr a), Mul (not_i (lt_i x' y'), of_gexpr b))
 
   (* Division, remainder, and table reads preserve the expression structure. *)
-  | GDiv (a, b) -> Div (of_gexpr a, of_gexpr b)
-  | GMod (a, b) -> Mod (of_gexpr a, of_gexpr b)
-  | GIdx (name, e) -> Arr (name, of_gexpr e)
+  | Div (a, b) -> Div (of_gexpr a, of_gexpr b)
+  | Mod (a, b) -> Mod (of_gexpr a, of_gexpr b)
+  | Arr (name, e) -> Arr (name, of_gexpr e)
   (* Runtime record bands and bounded resource sums have no index image.
      Neither may be replaced by zero or by an unjustified trip-count product. *)
-  | GRecBand (_, _, _) ->
+  | RecBand (_, _, _) ->
       refuse
-        "GRecBand REFUSED — a record band read (c[lo,hi : s)) decodes a RUN-TIME REGISTER, and idx is an algebra over PARAMETERS with no register in it.  A Lit 0 here would be the silent wrong index this module exists to prevent"
-  | GSum (v, _, _) ->
+        "RecBand REFUSED — a record band read (c[lo,hi : s)) decodes a RUN-TIME REGISTER, and idx is an algebra over PARAMETERS with no register in it.  A Lit 0 here would be the silent wrong index this module exists to prevent"
+  | Sum (v, _, _) ->
       refuse
-        "GSum REFUSED - a bounded sum `\xce\xa3 %s < ...` is a RESOURCE COLUMN, not a wire index.  A bounded sum has no image in `IdxExpr` (lit|var|add|sub|mul|pow|div|mod|arr), and collapsing one to its body or to `trips * body` is exactly the capture defect the arm exists to retire" v
+        "Sum REFUSED - a bounded sum `\xce\xa3 %s < ...` is a RESOURCE COLUMN, not a wire index.  A bounded sum has no image in `IdxExpr` (lit|var|add|sub|mul|pow|div|mod|arr), and collapsing one to its body or to `trips * body` is exactly the capture defect the arm exists to retire" v
 
 and of_gpred (p : gpred) : idx =
   match p with

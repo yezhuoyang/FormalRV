@@ -11,12 +11,12 @@ let machine = { Rules2.default_machine with reset_ns=3; gate1q_ns=5;
   gate2q_ns=7; measure_ns=11; route_latency_ns=13; decoder_latency_ns=17;
   magic_state_latency_ns=19; pauli_frame_ns=Some 23 }
 let measured = Qppm_ast.MeasP
-  ([{qubit=GLit 0;kind=Qppm_ast.Y;reg=Qppm_ast.Q}],{cidx=GLit 0;creg=Qppm_ast.C})
-let source = { Qppm_ast.empty_file with prog_qubits=Some (GLit 1);
-  prog_bits=Some (GLit 1);code_decl=Some ("steane",3);
+  ([{qubit=Lit 0;kind=Qppm_ast.Y;reg=Qppm_ast.Q}],{cidx=Lit 0;creg=Qppm_ast.C})
+let source = { Qppm_ast.empty_file with prog_qubits=Some (Lit 1);
+  prog_bits=Some (Lit 1);code_decl=Some ("steane",3);
   prog_body=Some (Qppm_ast.App (measured,
-    Qppm_ast.Cond ({cidx=GLit 0;creg=Qppm_ast.C},
-      Qppm_ast.FrameP [{qubit=GLit 0;kind=Qppm_ast.X;reg=Qppm_ast.Q}]))) }
+    Qppm_ast.Cond ({cidx=Lit 0;creg=Qppm_ast.C},
+      Qppm_ast.FrameP [{qubit=Lit 0;kind=Qppm_ast.X;reg=Qppm_ast.Q}]))) }
 let compile source =
   let target=(Rules1.compile code source).Rules1.file in
   target,Rules2.compile ~m:machine code target

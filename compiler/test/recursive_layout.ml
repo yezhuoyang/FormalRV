@@ -64,7 +64,7 @@ let () =
      a trailing magic preparation in addition to the measurement. *)
   let enriched = { source with Qppm_ast.code_decl=Some("surface",3);
     Qppm_ast.gadgets = List.map (fun (g:Qppm_ast.gadget) ->
-    {g with gbody=Qppm_ast.App(g.gbody,Qppm_ast.PrepMagic(Qppm_ast.TState,Gexpr.GLit 0))})
+    {g with gbody=Qppm_ast.App(g.gbody,Qppm_ast.PrepMagic(Qppm_ast.TState,Gexpr.Lit 0))})
       source.gadgets } in
   let four = Rules1.compile (Code.of_name "surface" 3) enriched in
   require "four-resource trailing recursion compiles" (four.refusals=[]);

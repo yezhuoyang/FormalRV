@@ -181,8 +181,8 @@ let corpus_units =
 (* ── §3.  §9.6 SURFACE → PHYSICAL: `resolveRecArgs`. ─────────────────────── *)
 
 let rec base_var_of : gexpr -> string option = function
-  | GVar v -> Some v
-  | GAdd (a, _) | GSub (a, _) -> base_var_of a
+  | Var v -> Some v
+  | Add (a, _) | Sub (a, _) -> base_var_of a
   | _ -> None
 
 let rec rec_writes : circ -> gexpr list = function
@@ -245,7 +245,7 @@ let rec_base_table (gs : gadget_decl list) : string -> int option =
   let tbl = go (List.length gs + 1) [] in
   fun nm -> List.assoc_opt nm tbl
 
-(** ★ `GLit 0` IS SPECIAL-CASED so a surface base of `0` yields the program's
+(** ★ `Lit 0` IS SPECIAL-CASED so a surface base of `0` yields the program's
     width EXACTLY, not `w + 0` — which is what keeps the elaborated circuit
     character-identical to the legacy spelling. *)
 let rebase_rec_args (rb : string -> int option) (base : gexpr) (c : circ) : circ =
@@ -255,14 +255,14 @@ let rebase_rec_args (rb : string -> int option) (base : gexpr) (c : circ) : circ
       | None -> args
       | Some p ->
           List.mapi
-            (fun i a -> if i = p then (match a with GLit 0 -> base | _ -> GAdd (base, a)) else a)
+            (fun i a -> if i = p then (match a with Lit 0 -> base | _ -> Add (base, a)) else a)
             args)
     c
 
 (* ── §4.  `#rec` — the record base, resolved per unit. ───────────────────── *)
 
 let drop_rec_base_e (e : gexpr) : gexpr =
-  match e with GAdd (GVar v, x) when v = rec_base_var -> x | _ -> e
+  match e with Add (Var v, x) when v = rec_base_var -> x | _ -> e
 
 let rec drop_rec_base (c : circ) : circ =
   match c with
@@ -324,9 +324,9 @@ let rec reverse_circ = function
   | CEmbed (o, b) -> CEmbed (o, reverse_circ b)
   | CIte (p, a, b) -> CIte (p, reverse_circ a, reverse_circ b)
   | CForRange (v, lo, hi, b) | CForRangeH (v, lo, hi, b) ->
-      let backwards = GSub (GSub (GAdd (lo, hi), GLit 1), GVar v) in
+      let backwards = Sub (Sub (Add (lo, hi), Lit 1), Var v) in
       CForRange (v, lo, hi, subst_circ [v, backwards] (reverse_circ b))
-  | CForRangeDown (v, hi, b) -> CForRange (v, GLit 0, hi, reverse_circ b)
+  | CForRangeDown (v, hi, b) -> CForRange (v, Lit 0, hi, reverse_circ b)
   | c -> c
 
 let rec reverse_body_ok = function
@@ -459,7 +459,7 @@ let recursive_gadgets (gs : ppm_gadget list) : string list =
     `7+(n-2-1)·7·epsT` reads as `7 + ((n-3)·7·epsT)` — NOT the budget. *)
 let paren_e (e : gexpr) : string =
   let f = fold_e e in
-  match f with GLit _ | GVar _ -> pretty f | _ -> "(" ^ pretty f ^ ")"
+  match f with Lit _ | Var _ -> pretty f | _ -> "(" ^ pretty f ^ ")"
 
 let within_suffix = "  within ||.|| <= "
 let probability_suffix = "  within probability <= "
@@ -788,5 +788,5 @@ let compile_unit (nm : string) : string =
     List.map (fun (g : gadget_decl) -> { qname = g.dname; qparams = g.dparams; qbody = to_ppm g.dbody }) f.fgadgets
   in
   match f.fprograms with
-  | [] -> assemble f src_lines gs Qppm_ast.Nop (GLit 0) (GLit 0) "program"
+  | [] -> assemble f src_lines gs Qppm_ast.Nop (Lit 0) (Lit 0) "program"
   | d :: _ -> assemble f src_lines gs (to_ppm d.pbody) d.pqubits d.precords d.pname

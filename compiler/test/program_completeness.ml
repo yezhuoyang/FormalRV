@@ -152,8 +152,8 @@ let corpus root =
       Printf.printf "%s %s: %d system gadgets, body=%s\n%!" kind path
         (List.length s.gadgets) (if swork s.body then "nonempty" else "skip");
       if Filename.basename path = "cuccaro.qppm" then begin
-        let harness = {source with prog_qubits = Some (GLit 5); prog_bits = Some (GLit 0);
-          prog_body = Some (Qppm_ast.Call ("ccAdder", [GLit 2; GLit 0], Qppm_ast.MapId))} in
+        let harness = {source with prog_qubits = Some (Lit 5); prog_bits = Some (Lit 0);
+          prog_body = Some (Qppm_ast.Call ("ccAdder", [Lit 2; Lit 0], Qppm_ast.MapId))} in
         let _, run = compile ?factory m fields harness in
         check "Cuccaro entry point lost" (scalls run.body = ["ccAdder"]);
         (match run.body with

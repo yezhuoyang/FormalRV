@@ -22,7 +22,7 @@ let source_factor q : Qppm_ast.pfactor =
 let band lo hi : Qec_ast.band = {lo=Lit lo;hi=Lit hi}
 let qseq ps = List.fold_right (fun p rest -> Qec_ast.Seq(p,rest)) ps Qec_ast.Skip
 let canonical ctx q = fst (Rules1.lower_measp ctx [source_factor q]
-  {Qppm_ast.creg=Qppm_ast.C;cidx=GLit 0})
+  {Qppm_ast.creg=Qppm_ast.C;cidx=Lit 0})
 
 let rec qstatements = function
   | Qec_ast.Stmt s -> [s]
@@ -61,7 +61,7 @@ let require_refusal name action =
       check (name ^ ": named refusal") (String.length message > 0)
 
 let prepare_explicit_merge ctx =
-  let program=canonical (Rules1.ctx_of_code code) (GLit 0) in
+  let program=canonical (Rules1.ctx_of_code code) (Lit 0) in
   let rec split prefix = function
     | Qec_ast.MergeOp(target,Some resources)::_ -> List.rev prefix,target,resources
     | s::rest -> split (Qec_ast.Stmt s::prefix) rest
@@ -118,7 +118,7 @@ let check_symbolic_reservation_growth () =
 let () =
   check_symbolic_reservation_growth ();
   let source=Rules1.ctx_of_code code in
-  let first=canonical source (GLit 0) in
+  let first=canonical source (Lit 0) in
   let future_read=Qec_ast.Stmt(Qec_ast.CondFrame
     ([Qec_ast.SelBits(Qec_ast.CRec,band 2 3,0)],[factor])) in
   let lowered=Rules2.lower (Rules2.ctx2_of code) (qseq [first;future_read]) in
@@ -126,7 +126,7 @@ let () =
   check "split does not overwrite future-read preexisting c[2]"
     (List.for_all (fun i -> i <> 2) (scratch lowered));
 
-  let second=canonical source (GLit 0) in
+  let second=canonical source (Lit 0) in
   let lowered=Rules2.lower (Rules2.ctx2_of code) (qseq [first;second]) in
   public_distinct "later explicit measurement output" lowered;
   check "both splits emit their own records" (List.length (scratch lowered)=2);
@@ -172,14 +172,14 @@ let () =
   public_distinct "direct explicit-resource merge" (seq_all [prep;merge;cut]);
 
   let guarded=Qec_ast.Guard([Qec_ast.SelBits(Qec_ast.CRec,band 2 3,0)],
-    canonical (Rules1.ctx_of_code code) (GLit 0)) in
+    canonical (Rules1.ctx_of_code code) (Lit 0)) in
   let lowered=Rules2.lower (Rules2.ctx2_of code) guarded in
   check "incoming guard record is outside its body's scratch"
     (scratch lowered <> [] && List.for_all (fun i -> i <> 2) (scratch lowered));
 
-  let source_loop=Qppm_ast.ForRange("i",GLit 0,GLit 2,
-    Qppm_ast.MeasP([source_factor (GVar "i")],
-      {Qppm_ast.creg=Qppm_ast.C;cidx=GVar "i"})) in
+  let source_loop=Qppm_ast.ForRange("i",Lit 0,Lit 2,
+    Qppm_ast.MeasP([source_factor (Var "i")],
+      {Qppm_ast.creg=Qppm_ast.C;cidx=Var "i"})) in
   let qec,_,_=Rules1.lower_in (Rules1.ctx_of_code code) [] [] 0 source_loop in
   let lowered=Rules2.lower (Rules2.ctx2_of code) qec in
   public_distinct "locally complete surgery loop" lowered;
@@ -195,22 +195,22 @@ let () =
     Rules2.lower (inherited ()) (Qec_ast.ForRange("i",Lit 0,Lit 1,
       Qec_ast.Stmt(Qec_ast.Split None))));
 
-  let body=Qppm_ast.App(Qppm_ast.Meas(GVar "wire",GLit 0),
-    Qppm_ast.Cond({Qppm_ast.creg=Qppm_ast.C;cidx=GLit 0},
-      Qppm_ast.FrameP[{Qppm_ast.qubit=GVar "wire";kind=Qppm_ast.X;reg=Qppm_ast.Q}])) in
+  let body=Qppm_ast.App(Qppm_ast.Meas(Var "wire",Lit 0),
+    Qppm_ast.Cond({Qppm_ast.creg=Qppm_ast.C;cidx=Lit 0},
+      Qppm_ast.FrameP[{Qppm_ast.qubit=Var "wire";kind=Qppm_ast.X;reg=Qppm_ast.Q}])) in
   let gadget : Qppm_ast.gadget={gname="readWire";gparams=["wire"];gbody=body} in
   let source={Qppm_ast.empty_file with gadgets=[gadget]
-    ;prog_qubits=Some(GLit 2);prog_bits=Some(GLit 1)
-    ;prog_body=Some(Qppm_ast.App(Qppm_ast.Meas(GLit 0,GLit 0),
-      Qppm_ast.ForRange("i",GLit 0,GLit 2,
-        Qppm_ast.Call("readWire",[GVar "i"],Qppm_ast.MapId))))} in
+    ;prog_qubits=Some(Lit 2);prog_bits=Some(Lit 1)
+    ;prog_body=Some(Qppm_ast.App(Qppm_ast.Meas(Lit 0,Lit 0),
+      Qppm_ast.ForRange("i",Lit 0,Lit 2,
+        Qppm_ast.Call("readWire",[Var "i"],Qppm_ast.MapId))))} in
   let qec=(Rules1.compile code source).Rules1.file in
   let lowered=Rules2.compile ~m:Rules2.default_machine code qec in
   let report=Ssa_check.check_bits lowered [] in
   check ("calls/loops preserve printed-register SSA: " ^ String.concat "; " report.b_notes)
     (report.b_ok && report.b_writes>0 && report.b_reads>0);
-  let single={Qppm_ast.empty_file with prog_qubits=Some(GLit 1);
-    prog_bits=Some(GLit 0);prog_body=Some(Qppm_ast.Meas(GLit 0,GLit 0))} in
+  let single={Qppm_ast.empty_file with prog_qubits=Some(Lit 1);
+    prog_bits=Some(Lit 0);prog_body=Some(Qppm_ast.Meas(Lit 0,Lit 0))} in
   let input=(Rules1.compile code single).file in
   let reader : Qec_ast.gadget={gname="futureRead";
     gformals=[Qec_ast.FFam(code.name,Lit 1,"LogicData")];

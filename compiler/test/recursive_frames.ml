@@ -11,6 +11,7 @@ let rec natural env = function
   | Div(a,b) -> let a=natural env a and b=natural env b in if b=0 then 0 else a/b
   | Mod(a,b) -> let a=natural env a and b=natural env b in if b=0 then a else a mod b
   | Arr _ | TableMax _ -> failwith "unexpected table in independent evaluator"
+  | (IfLt _ | RecBand _ | Sum _) as e -> Gexpr.no_index_image e
 
 let source varying : Qec_ast.qec_file =
   let code = Code.steane in

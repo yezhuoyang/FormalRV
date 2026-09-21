@@ -47,10 +47,10 @@ let roundtrip file = Qec_text_input.parse (Qec_print.render file)
 
 let parity code kinds =
   let source = {Qppm_ast.empty_file with
-    prog_qubits=Some(GLit(List.length kinds));prog_bits=Some(GLit 1);
+    prog_qubits=Some(Lit(List.length kinds));prog_bits=Some(Lit 1);
     prog_body=Some(Qppm_ast.MeasP(
-      List.mapi (fun i kind -> {Qppm_ast.qubit=GLit i;kind;reg=Qppm_ast.Q}) kinds,
-      {Qppm_ast.creg=Qppm_ast.C;cidx=GLit 0}))} in
+      List.mapi (fun i kind -> {Qppm_ast.qubit=Lit i;kind;reg=Qppm_ast.Q}) kinds,
+      {Qppm_ast.creg=Qppm_ast.C;cidx=Lit 0}))} in
   let generated = Rules1.compile code source in
   check "homogeneous source accepted by R1" (generated.refusals=[]);
   roundtrip generated.file
