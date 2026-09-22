@@ -133,7 +133,6 @@ def subst (σ : List (String × IdxExpr)) : IdxExpr → IdxExpr
   | .div a b => .div (subst σ a) (subst σ b)
   | .mod a b => .mod (subst σ a) (subst σ b)
   | .arr nm i => .arr nm (subst σ i)
-
   | .tableMax nm i => .tableMax nm (subst σ i)
   | .ifLt x y a b => .ifLt (subst σ x) (subst σ y) (subst σ a) (subst σ b)
   | .recBand lo hi st => .recBand (subst σ lo) (subst σ hi) (subst σ st)
@@ -163,7 +162,6 @@ def normIdx : IdxExpr → IdxExpr
   | .div a b => .div (normIdx a) (normIdx b)
   | .mod a b => .mod (normIdx a) (normIdx b)
   | .arr nm i => .arr nm (normIdx i)
-
   | .tableMax nm i => .tableMax nm (normIdx i)
   | .ifLt x y a b => .ifLt (normIdx x) (normIdx y) (normIdx a) (normIdx b)
   | .recBand lo hi st => .recBand (normIdx lo) (normIdx hi) (normIdx st)
@@ -191,6 +189,12 @@ def normStmt : QECStmt → QECStmt
   | .split st => .split (st.map (fun p => { p with yields := p.yields.map normFac }))
   | .decode r sr => .decode (normIdx r) (sr.map normBand)
   | .magic k c d => .magic k (normIdx c) (d.map normBand)
+  -- the three statements `QEC/Kernel/Syntax.lean` gained after this normaliser was written (the
+  -- committed text lacked them and did not compile): normalised like their siblings
+  | .frameUpd t => .frameUpd (t.map normFac)
+  | .condFrame sel t => .condFrame (sel.map normIdx) (t.map normFac)
+  | .ppmRot neg axis e m anc bits r =>
+      .ppmRot neg (axis.map normFac) (normIdx e) (normIdx m) (normBand anc) (normBand bits) (normIdx r)
 
 /-- **THE WHOLE PROGRAM, NORMALISED.** -/
 def normProg : QECProg → QECProg

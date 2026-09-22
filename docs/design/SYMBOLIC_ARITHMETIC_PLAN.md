@@ -963,6 +963,31 @@ Both trees are CRLF checkouts while HEAD blobs are LF, so the merge runs on LF-n
 and writes CRLF back.  `Core/Symbolic/ToExpr.lean` is added and `QParamQEC/NExprBridgePins.lean`
 removed (its content became the two `canon` modules).
 
+### 2026-09-22 — The merge into the main tree, executed
+
+Branch `refactor/one-expression-carrier` is committed (`8ce1b82e`, 152 files) and merged into
+the main working tree by `merge_to_main.py` (`compiler/_scratch/canon/tools/`): 87 straight
+copies, 47 clean three-way merges, 16 files resolved by the recorded per-file rule, one module
+added (`Core/Symbolic/ToExpr.lean`), one removed (`QParamQEC/NExprBridgePins.lean`), zero
+conflicts left.  The OCaml compiler builds and its test suite passes in the main tree
+(`opam exec --switch=4.14.1 -- dune build && dune test`).
+
+⚠ **An incident, fully reversed.**  `simp_only_augment.py` was first run over the main REPO ROOT
+and touched 3,217 files, most of them other agents' SHA-pinned draft packages under `tmp/`; a
+verified inverse (`unaugment_tmp.py`: the v1 forward rewrite of the restored text must equal the
+current text byte for byte, with the committed blob as fallback for copies) put every one of them
+back — 3,177 restored, 0 not invertible.  The run also exposed three defects of the rewriter,
+now fixed and unit-tested: a simp list nested in a rw list got the rw spelling and a second
+occurrence was deleted (`[GPred.eval, ]`); an `unfold` line ending in an enclosing list's comma
+lost it; namespace-qualified spellings (`FormalRV.QEC.Parametric.IdxExpr.eval`) were missed.
+The repaired rewriter was then run over `FormalRV/` and `scripts/` only: 916 tokens in 353 files
+that are not in the branch's change set — other agents' uncommitted modules, which need the
+respelling to compile against the one carrier (the layer method names are macro tokens: a
+qualified or list-position spelling of them is an unknown constant).  Their owners are told in the
+session report; the list is `compiler/_scratch/canon/merge/rewritten_foreign.txt`.
+
+**The main-tree build, three rounds (2026-09-22).**  Round 1: 11,240 of 11,467 jobs built, 34 red; round 2 (incremental): 16 red; round 3: the pre-existing set only.  Every red module is one of: red at HEAD or in the pre-migration baseline with the same error text (the QParam examples, ParserCheck, the Kernel frame modules, CostSymFast, CallInv, the moved semantics pins, the modmult and DJ/Grover artifact pins); or broken by another lane's uncommitted change (NparHPin against the rewritten .qppm map reader, ResourceControls and SystemDemos.Proof against the 19 September .sysprog regeneration, RenderCheck against the fmt 31 print tweak kept for its owner).  Carrier fallout found in other lanes' new modules and fixed in place: missing ifLt/recBand arms in 12 index definitions and their closure proofs, one untyped lambda environment in 20 places, bare equation-lemma names in 126 files whose layer namespace is not open, one table-maximum proof (TableMax), one bound definition (ExprBounds), and AncBand's normaliser, which lacked three committed QECStmt constructors.  SystemDemos.Proof binds nine listings and dies without output after about twenty minutes; each listing binds alone (2 to 7 minutes), so that is the module's scale, not the carrier.
+
 ### What the owner decides next
 
 Everything that could be done without a ruling is done. Open decisions, restated from §5 with
