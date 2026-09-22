@@ -749,6 +749,69 @@ passes, `50_Shor.qec` re-lowers to the same 11,982 lines and resource totals wit
 canonical spelling. `ex_Grover.qec` is not re-lowered: its lowering runs out of memory (the
 same unit the pass skips for its 270 MB `.sysprog`), which predates this work.
 
+### 2026-09-21 — Soundness audit, the two remaining hook bypasses, the Lean emitter, and the rest of the corpus
+
+Owner ruling: the system must be sound, and no emitted expression may be unsimplified
+(`0+0+0`, `r+r+0`).
+
+**Soundness.** `#print axioms` on `norm_eval`, `eq_of_norm_eq`, `canon_eval`, `le_of_norm_le`,
+`GExpr.canon_eval`, `IdxExpr.canon_eval`, `IdxExpr.eval_eq_of_norm_eq`: only `propext`,
+`Classical.choice`, `Quot.sound`; no `sorry`. The compiler never normalises on its own: every
+re-spelling is the Lean normaliser's (`nexpr_canon` service), and the printed text is checked
+back by the parse–print fixpoint (`progc --check`) and the round-trip pins.
+
+**Two bypasses found in the OCaml emitters, both closed.** (1) `Sys_ast.with_render_cache`
+replaced the installed normaliser by the cached legacy `norm` for the whole `.sysprog` render,
+so the pass never reached a `.sysprog` while the flag claimed otherwise; it now keeps an
+installed normaliser (which memoises on its own) and falls back to the legacy cache only when
+none is installed. Verified on `ex_DJ`: the canonical and `--no-canon` listings now differ
+(`abase + dbase + 17` vs `dbase + abase + 17`; the guard indicators fold). (2) `Qec_print.fmt_region`
+printed region coordinates with the raw printer; it goes through `fold_pr` now. `dune test` passes.
+
+**The Lean emitter has the pass too.** `FormalRV/QParamPPM/CanonExprs.lean` (additive):
+`QParamPPMAST.mapExprs`, `QppmFile.mapExprs`, `QppmFile.canonExprs` over `GExpr.canonOrSelf`,
+with `GExpr.canonOrSelf_eval` from `GExpr.canon_eval`; a placement keeps its `#i` shape (only
+the offset is re-spelled). `scripts/EmitQppmExamples.lean` applies it before `Render.renderFile`.
+Compiles in 27 s.
+
+**The corpus, swept at all four layers** (`compiler/_scratch/canon/corpus_junk_sweep.txt`):
+- `10_DJ.qppm`, `20_Grover.qppm`: `progc` output plus `scripts/AnnotateScopedEmbedding.py`'s
+  four fields — regenerated and re-annotated (429 and 797 hits → 0). The annotation's own
+  strings (`9*n+3`, …) are the script's text and parse in the program dialect.
+- `ex_Lookup.qppm`: regenerated, then RESTORED from the snapshot. Its rebuilt lane
+  `LookupRetainedResources` refused the new program resource line: the current compiler
+  prints `meas: 6·W+79 … bound: unknown` where the shipped artifact has the solved recursion
+  `6·W·2^d + 79·(2^d - 1) … bound: upper`. That is a VALUE change (the recursive resource
+  contract of `unaryQROMSegCoh` is no longer solved by `progc`), not a re-spelling, so rule
+  (3) applies and the artifact keeps its 483 old spellings until the compiler solves the
+  recursion again. The same holds for `40_Lookup.qppm` and `LookupInputs.qppm`.
+- `40_Lookup.qppm` and `60_GE2021.qppm` also carry spec blocks older than their `.prog`
+  sources (`requires N ≤ d ∧ …`, `assumes {{ Σ x < 2^n …` are absent from the artifact and
+  present in the compiler's output), so a regeneration would change the spec text the paper
+  proofs consume — the owners' decision.
+- `50_Shor_LP2.qppm`, `GlobalCapacity/LookupInputs.qppm`: other agents' uncommitted or
+  untracked artifacts, not `progc` units.
+- `50_Shor.sysprog`, `ex_Shor.sysprog` (`x + x`, 270 each) and the `.sysprog` corpus at large:
+  not regenerated (the current R2 output is structurally different and 40× larger); the emitter
+  is now canonical for the next regeneration.
+- Hand-written `.sysprog` VM inputs (`EncoderPhase`, `FrameTraversal`, `IdleMaintenance`,
+  `ScalableResourceBounds`: `data[0 + 0]`) and authored `.prog` text (`3*n+0` in
+  `70_Gidney2025.prog`, one `+0` in `50_Shor.prog`): sources, not compiler output; listed for
+  their authors.
+- `x-x` / `x+x` hits in the audit artifacts are `w-w/2` and `ell+ell·(W3a-2)`: sound and
+  canonical, false positives of the sweep.
+
+**Lanes of the regenerated DJ/Grover artifacts** (14 modules): 11 green as they were;
+`DJ.CompiledResources` (an untracked module of another agent) needed one line (its `omega`
+after `simp` has no goal left once the column reads `19·n+6`) and is green — the edit sits in
+the owner's working copy, not in this commit; `Grover.ArtifactIsTheCompilation` and
+`PPM.Proofs.PPMSyntaxPins` were red before and stay red for a reason that is not spelling:
+they pin the Lean compilation's record layout (`-> m[0]`, `m[1]` per cell) against the OCaml
+artifact's (`-> m[6·i]`, `m[6·i+1]`). Rendering both sides shows the canonical Lean spelling
+of every index equal to the artifact's (`anc[3·i]` on both sides, `anc[0+0+i·3+0]` before the
+pass), which is the two normalisers agreeing on a real program; the `m` indices differ by
+layout, the owners' divergence (see `the-ocaml-compiler-has-diverged-from-the-lean-emitter`).
+
 ### 9. What remains duplicated, and the cost of removing it
 
 Measured on 2026-09-21. The semantics, normal form and decision procedures are single. The

@@ -33,10 +33,10 @@ let indent n = String.make (2 * n) ' '
 let fmt_region : region -> string = function
   | RCells cs ->
       "{"
-      ^ String.concat ", " (List.map (fun (a, b) -> "(" ^ pp a ^ "," ^ pp b ^ ")") cs)
+      ^ String.concat ", " (List.map (fun (a, b) -> "(" ^ pp (fold_pr a) ^ "," ^ pp (fold_pr b) ^ ")") cs)
       ^ "}"
   | RRect (row, c0, w) ->
-      "{row " ^ pp row ^ ", cols " ^ pp c0 ^ " +" ^ pp w ^ "}"
+      "{row " ^ pp (fold_pr row) ^ ", cols " ^ pp (fold_pr c0) ^ " +" ^ pp (fold_pr w) ^ "}"
 
 let fmt_band (b : band) : string = "[" ^ pp (fold_pr b.lo) ^ "," ^ pp (fold_pr b.hi) ^ ")"
 

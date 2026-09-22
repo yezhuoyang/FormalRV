@@ -1090,7 +1090,10 @@ let gadget_body_for_export ?(gadgets = []) (g : gadget) : prog =
 let with_render_cache run =
   let previous = !render_normalizer in
   let previous_printer = !render_printer in
-  render_normalizer := Some (shared_normalizer ());
+  (* ⚠ An INSTALLED normaliser (the canonical pass, `Canon_emit.enable`) is kept: it memoises
+     on its own, and replacing it here silently printed the old spelling for every .sysprog
+     while the flag claimed otherwise.  Only the absent case gets the cached legacy `norm`. *)
+  render_normalizer := Some (match previous with Some f -> f | None -> shared_normalizer ());
   render_printer := Some (shared_printer ());
   Fun.protect ~finally:(fun () -> render_normalizer := previous; render_printer := previous_printer) (fun () ->
     with_fold_cache (fun () -> with_physical_fold_cache (fun () ->

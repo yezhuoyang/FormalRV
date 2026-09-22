@@ -20,6 +20,7 @@
 import FormalRV.QParamSpec.Parser
 import FormalRV.QParamSpec.Core.SourceLoad
 import FormalRV.QParamPPM.Render
+import FormalRV.QParamPPM.CanonExprs
 import FormalRV.QParamPPM.File
 import FormalRV.QParamSpecPPM.SourceSpecs
 import FormalRV.Descent.CoherentPPM
@@ -255,6 +256,11 @@ def emit (nm : String) : IO Unit := do
       if !stray.isEmpty then
         IO.println s!"{nm}: ⚠ ROTATIONS SURVIVE — {stray.length}, exps = {(stray.map (fun r => r.exp.pretty)).eraseDups.take 5}"
       else
+      -- ★ THE SIMPLIFICATION PASS (plan §3.7): every index expression is re-spelled in the shared
+      --   canonical form before printing — `QppmFile.canonExprs`, value-preserving by
+      --   `GExpr.canonOrSelf_eval`.  The OCaml compiler runs the same pass by default; the two
+      --   emitters print the same spelling.  Spec blocks are text and stay as authored.
+      let file := file.canonExprs
       let txt := Render.renderFile file
       let (calls, loops) := shape prog
       let gloops := (gs.map (fun g => (shape g.body).2)).foldl (· + ·) 0

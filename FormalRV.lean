@@ -45,6 +45,7 @@ import FormalRV.QParamQEC.LayoutPins
 import FormalRV.Core.Symbolic.Pins
 import FormalRV.Core.Symbolic.TacticPins
 import FormalRV.QParamQEC.NExprOfGExpr
+import FormalRV.QParamPPM.CanonExprs
 import FormalRV.QParamQEC.NExprOfIdxExpr
 import FormalRV.QParamQEC.NExprBridgePins
 import FormalRV.QParamSpec.Basis.SExprNatPins

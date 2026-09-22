@@ -157,6 +157,14 @@ map on the call and `render_body` refuses to print a block.  Downstream, the `.q
 (`rules1.ml`, R1.7') lowers a placed call as the call under an `Embed` of its offset — the same
 composition into the flat source index that the block form got — instead of refusing it.
 
+⚠ The `.sysprog` renderer's cache scope (`Sys_ast.with_render_cache`) used to REPLACE the
+installed normaliser with the cached legacy `norm`, so the pass never reached a `.sysprog`
+listing while the flag said otherwise.  It keeps an installed normaliser now (the canonical
+pass memoises on its own) and only falls back to the legacy cache when none is installed; the
+`.qec` region printer (`Qec_print.fmt_region`) goes through `fold_pr` like every other index.
+The Lean emitter runs the same pass through `QppmFile.canonExprs`
+(`FormalRV/QParamPPM/CanonExprs.lean`).
+
 ### ★★★ The acceptance test is BYTE IDENTITY, and nothing else would do
 
 A `.qppm` is an **input to proofs** — `qppm_spec_def` reads it off disk, and
