@@ -33,6 +33,13 @@ ROOT = REPO / "FormalRV" / "Examples"
 
 
 TIMEOUT = 600
+PROGRESSIVE = True
+
+
+def _row(rows, rel, status, note):
+    rows.append((rel, status, note))
+    if PROGRESSIVE:
+        print(f"{status:18s} {rel}  ({note})", flush=True)
 
 
 def run(args: list[str]) -> subprocess.CompletedProcess | None:
@@ -45,11 +52,26 @@ def run(args: list[str]) -> subprocess.CompletedProcess | None:
 
 def lower(kind: str, qppm: Path, out: Path, canon: bool) -> bool:
     cmd = [str(QPPMC), kind, qppm.relative_to(REPO).as_posix()]
-    if canon:
-        cmd.append("--canon")
+    # The pass is ON by default since 2026-09-21 (`--no-canon` opts out): the reproducibility
+    # test of rule (3) runs the compiler with the pass OFF.
+    if not canon:
+        cmd.append("--no-canon")
     cmd += ["-o", out.relative_to(REPO).as_posix() if out.is_relative_to(REPO) else str(out)]
     r = run(cmd)
     return r is not None and r.returncode == 0 and out.exists()
+
+
+def write_with_retry(p: Path, data: bytes, tries: int = 6) -> bool:
+    """Windows: a file another process reads (a Lean build, an IDE) refuses the write with
+    EINVAL/EACCES; wait and retry a few times, then report instead of crashing the pass."""
+    import time
+    for i in range(tries):
+        try:
+            p.write_bytes(data)
+            return True
+        except OSError:
+            time.sleep(5 * (i + 1))
+    return False
 
 
 def longest_line(p: Path) -> int:
@@ -87,7 +109,7 @@ def main() -> int:
             continue
         sib = qppm.with_suffix(".sysprog")
         if sib.exists() and sib.stat().st_size > args.skip_sys_over:
-            rows.append((qppm.relative_to(REPO).as_posix(), "skipped", f"sibling .sysprog {sib.stat().st_size:,} bytes: lowering too slow"))
+            _row(rows, qppm.relative_to(REPO).as_posix(), "skipped", f"sibling .sysprog {sib.stat().st_size:,} bytes: lowering too slow")
             continue
         for kind, ext in (("qec", ".qec"), ("sys", ".sysprog")):
             if kind not in args.kinds:
@@ -98,32 +120,39 @@ def main() -> int:
                 continue
             nb = bound.get(rel, 0)
             if nb and not args.include_bound:
-                rows.append((rel, "bound", f"{nb} binding lines; rebuild the lane and pass --include-bound"))
+                _row(rows, rel, "bound", f"{nb} binding lines; rebuild the lane and pass --include-bound")
                 continue
             if shipped.stat().st_size > args.max_bytes:
-                rows.append((rel, "skipped", f"{shipped.stat().st_size:,} bytes over --max-bytes"))
+                _row(rows, rel, "skipped", f"{shipped.stat().st_size:,} bytes over --max-bytes")
                 continue
             with tempfile.TemporaryDirectory() as td:
                 tmp = Path(td) / shipped.name
                 if not lower(kind, qppm, tmp, canon=False):
-                    rows.append((rel, "refused", "the compiler refused the unit"))
+                    _row(rows, rel, "refused", "the compiler refused the unit")
                     continue
                 if tmp.read_bytes() != shipped.read_bytes():
-                    rows.append((rel, "not reproducible", "flag-off output differs from the shipped bytes"))
+                    _row(rows, rel, "not reproducible", "flag-off output differs from the shipped bytes")
                     continue
                 before = longest_line(shipped)
                 if not args.apply:
-                    rows.append((rel, "would regenerate", f"longest line {before:,}"))
+                    _row(rows, rel, "would regenerate", f"longest line {before:,}")
                     continue
                 tmpc = Path(td) / ("canon_" + shipped.name)
                 if not lower(kind, qppm, tmpc, canon=True):
-                    rows.append((rel, "refused", "the compiler refused the unit under --canon"))
+                    _row(rows, rel, "refused", "the compiler refused the unit under --canon")
                     continue
-                shipped.write_bytes(tmpc.read_bytes())
-                rows.append((rel, "regenerated", f"longest line {before:,} -> {longest_line(shipped):,}"))
+                new_bytes = tmpc.read_bytes()
+                if new_bytes == shipped.read_bytes():
+                    _row(rows, rel, "already canonical", f"longest line {before:,}")
+                    continue
+                if not write_with_retry(shipped, new_bytes):
+                    _row(rows, rel, "locked", "another process holds the file; rerun --only on it")
+                    continue
+                _row(rows, rel, "regenerated", f"longest line {before:,} -> {longest_line(shipped):,}")
 
-    for rel, status, note in rows:
-        print(f"{status:18s} {rel}  ({note})", flush=True)
+    if not PROGRESSIVE:
+        for rel, status, note in rows:
+            print(f"{status:18s} {rel}  ({note})", flush=True)
     from collections import Counter
     c = Counter(s for _, s, _ in rows)
     print("summary: " + ", ".join(f"{k} {v}" for k, v in sorted(c.items())))

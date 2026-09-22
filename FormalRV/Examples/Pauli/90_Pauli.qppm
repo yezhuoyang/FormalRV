@@ -1,6 +1,3 @@
-# The code this program is compiled against.  Declared by the SOURCE, not by the
-# invocation: every round count, check weight, logical support and ancilla
-# footprint is a function of it.
 code surface d=3
 
 params  n
@@ -14,4 +11,12 @@ spec program:
   assumes    {{ |v⟩_q[0] }}
   ensures    {{ |1 ⊕ v⟩_q[0] }}
   outcomes   none
+  verify source-spec
+  verify parameter-bindings
+  verify execution-pins
+  verify local-compilation
+  verify clean-resources
+  verify local-frame
+  verify error-budget
+  verify preserved-clauses
   resource   { meas: 0, frame: 1, magicT: 0, synthEps: 0, bound: exact }

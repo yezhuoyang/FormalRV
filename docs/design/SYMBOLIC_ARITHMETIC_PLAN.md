@@ -700,6 +700,55 @@ no artifact of the corpus prints a placed block. G1's "program terms are never t
 therefore withdrawn by the owner: values are still preserved by `canon_eval`, trees are not,
 and proofs that match parsed `.qppm` trees need the canonical tree.
 
+### 2026-09-21 — The 17 kept `.qppm` units are regenerated with the body-level pass
+
+Snapshot first (`compiler/_scratch/canon/before/`), then `progc --write --force` on the 17
+units the compiler reproduces, then `progc --check`: 17 line-identical, 0 differ, 0 refused.
+The five artifacts the compiler does not produce (`60_GE2021`, `10_DJ`, `20_Grover`,
+`40_Lookup`, `ex_Lookup`: the rich format with ancilla/record/parity/embedding fields, or a
+different bound label) are restored from the snapshot byte for byte and left to their owner.
+
+| unit | lines changed | placed blocks before | worst line before → after |
+|---|---:|---:|---|
+| `50_Shor` / `ex_Shor` | 1,929 / 1,978 | 3 / 3 | 1,378 → 340 |
+| `70_Gidney2025` | 2,068 | 14 | 8,264 → 4,764 |
+| `80_CainXu2026` | 2,648 | 0 | 21,085 → 4,870 |
+| `30_MeasAdder` / `ex_MeasAdder` | 429 / 363 | 0 | 153 → 130 |
+| `01_primer` | 225 | 0 | 148 → 141 |
+| `cuccaro`, `gidney`, `modmult`, `ex_DJ`, `ex_Grover`, five `9x_Pauli*` | 22–504 | 0 | unchanged |
+
+No artifact of the corpus prints a placed block or a `+0` program term. Two `+0` remain in
+`70_Gidney2025.qppm`, both inside `assumes`/`ensures` assertions (`|a⟩_q[0, 3*n+0 : 3)`): that
+is the author's own spec text in `70_Gidney2025.prog`, copied verbatim, and spec text is a
+parse target of proofs, so the compiler leaves it alone (a one-token source edit for the
+owner). `50_Shor_LP2.qppm` (3 placed blocks, another agent's uncommitted artifact, not a
+`progc` unit) is not touched.
+
+**Lanes.** The 25 Lean modules the binding inventory lists for the 17 units were rebuilt:
+23 green, 2 red, both red before this step and for reasons unrelated to spelling:
+`ShorLegacyResources` pins `spec prepConst` in `gidney.qppm`, which no version of that
+artifact (HEAD, snapshot, now) contains; `DJ.PPMResource` pins each spec block of `ex_DJ.qppm`
+as ONE line, and the blocks have carried nine lines (the compiler's `verify` clauses) since
+another agent's regeneration. Its two resource-text pins were updated to the canonical
+spelling (`6·n`, `19·n+6`, `21·n+7`; the values are unchanged) so that they are right once
+the owner restates the block shape.
+
+**`.qec`.** The regeneration script now runs the reproducibility test with `--no-canon`
+(the pass is the default), retries a locked write and reports `locked` instead of crashing.
+Its second pass regenerated `01_primer`, `20_ZZmerge`, `30_LoopMerge`, `40_GadgetLoop`
+(4 listings, longest lines unchanged at 313) on top of the nine of the first pass; 8 refusals
+are the `Before/`, `duplicate_formals` and `ignored_code_distance` examples, which exist to
+be refused. The 15 surviving `.qec` siblings of the regenerated units (all unbound) are then
+re-lowered from their new `.qppm` so that the two layers agree; `70_Gidney2025.qec` and
+`80_CainXu2026.qec` are deleted in another agent's working tree and are not recreated.
+That re-lowering exposed one consequence of retiring the block form: R1's call rule refused a
+call with a placement map (`!ctl!modMulMCP(…) @ shift(m)` in both Shor units), because the
+placement used to reach it as an `Embed`. Rule R1.7' now lowers a placed call as the call
+under an `Embed` of its offset, the composition the embed rule already performs; `dune test`
+passes, `50_Shor.qec` re-lowers to the same 11,982 lines and resource totals with the
+canonical spelling. `ex_Grover.qec` is not re-lowered: its lowering runs out of memory (the
+same unit the pass skips for its 270 MB `.sysprog`), which predates this work.
+
 ### 9. What remains duplicated, and the cost of removing it
 
 Measured on 2026-09-21. The semantics, normal form and decision procedures are single. The
@@ -736,7 +785,8 @@ per type and the round-trip pins per printer.
 
 Everything that could be done without a ruling is done. Open decisions, restated from §5 with
 what the code now defaults to: D1 (constant part of an exponent splits) and D2 (structural
-order) are implemented as recommended and were needed to build anything; D3 is implemented
-as opt-in (`--canon`, off by default) and every regeneration is per lane on request; D4
+order) are implemented as recommended and were needed to build anything; D3 is decided by
+the owner's 2026-09-21 ruling: the pass is on by default in every emitter (`--no-canon` opts
+out) and covers program terms, and the 17 reproducible `.qppm` units are regenerated; D4
 (named widths in the program dialect, the Phase 5 edit of `70_Gidney2025.prog`) and D5
 (closed forms for `Σ`) and D6 (retiring `IdxExpr`) are untouched.

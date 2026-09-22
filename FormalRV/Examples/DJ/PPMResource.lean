@@ -176,13 +176,13 @@ no `outcomes` — which is why `qppm_spec_def` refuses the file and `ppmSpecSat`
 it.  Held to the parsed text rather than asserted in prose. -/
 theorem exDJ_program_spec_is_resource_only :
     (exDJ.specs.find? (fun s => s.1 == "program")).map Prod.snd
-      = some ["  resource   { meas: n·6+(6+n·6+(n·6+n)), frame: n·6+(7+n·8+(n·6+n)), \
+      = some ["  resource   { meas: 19·n+6, frame: 21·n+7, \
 magicT: 0, synthEps: 0, bound: upper }"] := by decide
 
 /-- ★ …and the gadget's block likewise. -/
 theorem exDJ_gadget_spec_is_resource_only :
     (exDJ.specs.find? (fun s => s.1 == "djOracle")).map Prod.snd
-      = some ["  resource   { meas: n·6, frame: n·8, magicT: 0, synthEps: 0 }"] := by decide
+      = some ["  resource   { meas: 6·n, frame: 8·n, magicT: 0, synthEps: 0 }"] := by decide
 
 /-- ⚠⚠ **EVERY SPEC BLOCK IN THE FILE IS EXACTLY ONE LINE LONG.**  With the two theorems above
 naming what that line IS, this settles the content over ALL blocks rather than over the two this

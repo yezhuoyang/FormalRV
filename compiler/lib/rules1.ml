@@ -1161,16 +1161,18 @@ and lower_step ?capture ?frame (c : ctx) (declared : string list) (lg : lenv)
      lowered program's SIZE depend on its parameters: modmult's 28 gadgets
      expand to a megabyte at ONE parameter point, and at a symbolic point they
      do not expand at all.  With a call node, `nodes (Call ...) = 1`. *)
+  (* R1.7' — A PLACED CALL IS THE CALL UNDER ITS PLACEMENT.          [2026-09-21]
+     `g(args) @ shift(e)` is the only spelling of a placement since the block form
+     `@ shift(e):` left the language: the offset composes into `wire_off` exactly as
+     the `Embed` rule below composes it, so the placed call lowers as
+     `Embed (e, g(args) @ id())` and needs nothing else.  (The former refusal argued
+     about the TARGET's addresses; the shift is on the SOURCE's flat index.) *)
+  | Call (nm, args, MapShift off) ->
+      lower_in ?capture c declared lg n (Embed (off, Call (nm, args, MapId)))
   | Call (nm, args, mp) ->
       if c.layout<>None && fold c.wire_off<>Lit 0 then
         refuse "mapped gadget calls require the fixed global wire layout; shifted calls need specialization";
-      if not (map_is_id mp) then
-        refuse
-          "call `%s` carries a NON-IDENTITY placement map `%s`.  A .qec address is \
-           family[block][logical] — three components — and a wire map is a function \
-           on a FLAT index space, so there is no flat wire space at this layer to \
-           map.  Rewrite the placement as an extra formal at the .qppm layer."
-          nm (map_pretty mp);
+      assert (map_is_id mp);
       let as_ = List.map of_gexpr args in
       (* The upstream circuit pass materializes an inverse as its own PPM gadget.
          Resolve the exact name, including !rev!, so its actual widths and output

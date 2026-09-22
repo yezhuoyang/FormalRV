@@ -153,7 +153,9 @@ the shape pins of `FormalRV/Core/Symbolic/Pins.lean` and drives the corpus agree
 A placement rides on the instruction: `g(args) @ shift(e)`.  The parser used to turn that into
 a placed BLOCK `@ shift(e):` and the emitter printed it back; the Lean reader refuses that form
 (`Parser.lean`: "a placed BLOCK is not syntax") and so does the owner, so `prog.ml` keeps the
-map on the call and `render_body` refuses to print a block.
+map on the call and `render_body` refuses to print a block.  Downstream, the `.qec` lowering
+(`rules1.ml`, R1.7') lowers a placed call as the call under an `Embed` of its offset — the same
+composition into the flat source index that the block form got — instead of refusing it.
 
 ### ★★★ The acceptance test is BYTE IDENTITY, and nothing else would do
 

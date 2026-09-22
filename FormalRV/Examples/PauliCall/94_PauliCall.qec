@@ -13,10 +13,10 @@ codes:
     logX[0] X[0]X[3]X[6]
     logZ[0] Z[0]Z[1]Z[2]
 
-gadget loadConst[LogicData: 1, c: 0, ancilla: 0](w, k, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, Surface[n] LogicData, Surface[0] LogicalAncilla):
+gadget loadConst[LogicData: n, c: 0, ancilla: 0](w, k, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, Surface[n] LogicData, Surface[0] LogicalAncilla):
   for 0 <= i < w:
     for 0 <= rv_g0 < k/2^i%2:
-      frame X[LogicData[rv_database + i][0]]
+      frame X[LogicData[i + rv_database][0]]
     for 0 <= rv_e0 < 1 - k/2^i%2:
       skip
 

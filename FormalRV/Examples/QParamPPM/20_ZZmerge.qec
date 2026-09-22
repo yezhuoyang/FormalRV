@@ -1,4 +1,5 @@
 params  a, b
+witness a=0, b=1
 
 codes:
   Surface [[9,1,3]]:
@@ -19,8 +20,8 @@ program[LogicData: 2, c: 48, ancilla: 55] (Surface[2] LogicData, Surface[0] Logi
   prepare |+> -> ancilla[0,1)
   alloc ancilla[1,7)
   merged2 LogicDataMerged0 = merge Z[LogicData[a][0]] Z[LogicData[b][0]] with ancilla[0,1) checks ancilla[1,7) -> c[0,6) commuting=proved
-  extract LogicDataMerged0[0][0] rounds=3 using ancilla[7,(1 - (1 - (b - a + (a - b))) + 1)*24 + 7) -> syndrome[0,(1 - (1 - (b - a + (a - b))) + 1)*24)
-  decode rounds=3 syndrome[0,(1 - (1 - (b - a + (a - b))) + 1)*24)
+  extract LogicDataMerged0[0][0] rounds=3 using ancilla[7,24*(1 - (1 - (a - b + (b - a)))) + 31) -> syndrome[0,24*(1 - (1 - (a - b + (b - a)))) + 24)
+  decode rounds=3 syndrome[0,24*(1 - (1 - (a - b + (b - a)))) + 24)
   decode rounds=3 c[0,6)
   Z[LogicData[a][0]] Z[LogicData[b][0]] = split LogicDataMerged0
   frame on c[4,6) X[LogicData[b][0]]
