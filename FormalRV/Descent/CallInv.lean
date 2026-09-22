@@ -489,19 +489,22 @@ theorem eval_congr {e₁ e₂ : VarEnv} (h : EnvEq e₁ e₂) (aenv : ArrEnv) :
   induction e with
   | var s => exact h s
   | lit n => rfl
-  | add a b iha ihb => simp only [GExpr.eval, iha, ihb]
-  | sub a b iha ihb => simp only [GExpr.eval, iha, ihb]
-  | mul a b iha ihb => simp only [GExpr.eval, iha, ihb]
-  | div a b iha ihb => simp only [GExpr.eval, iha, ihb]
-  | pow a b iha ihb => simp only [GExpr.eval, iha, ihb]
-  | mod a b iha ihb => simp only [GExpr.eval, iha, ihb]
-  | idx n i ih => simp only [GExpr.eval, ih]
+  | add a b iha ihb => simp only [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, iha, ihb]
+  | sub a b iha ihb => simp only [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, iha, ihb]
+  | mul a b iha ihb => simp only [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, iha, ihb]
+  | div a b iha ihb => simp only [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, iha, ihb]
+  | pow a b iha ihb => simp only [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, iha, ihb]
+  | mod a b iha ihb => simp only [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, iha, ihb]
+  | idx n i ih => simp only [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, ih]
   -- ★ `ifLt` transfers like every other node: `eval` branches on the two comparands, and the IHs
   --   already equate all four subexpressions.
-  | ifLt x y a b ihx ihy iha ihb => simp only [GExpr.eval, ihx, ihy, iha, ihb]
+  | tableMax n i ih => simp only [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, ih]
+  -- ★ `ifLt` transfers like every other node: `eval` branches on the two comparands, and the IHs
+  --   already equate all four subexpressions.
+  | ifLt x y a b ihx ihy iha ihb => simp only [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, ihx, ihy, iha, ihb]
   -- ★ and so does a record band (`GExpr.recBand`, `00_GRAMMAR.md` §7): `eval` decodes from the
   --   three index expressions and the `ArrEnv`, which this lemma holds fixed.
-  | recBand lo hi st ihlo ihhi ihst => simp only [GExpr.eval, ihlo, ihhi, ihst]
+  | recBand lo hi st ihlo ihhi ihst => simp only [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, ihlo, ihhi, ihst]
 
 theorem pred_congr {e₁ e₂ : VarEnv} (h : EnvEq e₁ e₂) (aenv : ArrEnv) :
     ∀ p : GPred, p.eval e₁ aenv = p.eval e₂ aenv := by
@@ -621,36 +624,42 @@ theorem eval_ground : ∀ (e : GExpr), GroundE e = true → ∀ (e₁ e₂ : Var
     exact ⟨(groundE_iff a).mpr this.1, (groundE_iff b).mpr this.2⟩
   intro e
   induction e with
-  | var s => intro h; rw [groundE_iff] at h; simp [GExpr.freeVars] at h
+  | var s => intro h; rw [groundE_iff] at h; simp [FormalRV.Symbolic.NExpr.freeVars] at h
   | lit n => intro _ _ _ _; rfl
   | add a b iha ihb =>
       intro h e₁ e₂ aenv
       obtain ⟨ha, hb⟩ := split a b ((groundE_iff _).mp h)
-      simp only [GExpr.eval, iha ha e₁ e₂ aenv, ihb hb e₁ e₂ aenv]
+      simp only [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, iha ha e₁ e₂ aenv, ihb hb e₁ e₂ aenv]
   | sub a b iha ihb =>
       intro h e₁ e₂ aenv
       obtain ⟨ha, hb⟩ := split a b ((groundE_iff _).mp h)
-      simp only [GExpr.eval, iha ha e₁ e₂ aenv, ihb hb e₁ e₂ aenv]
+      simp only [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, iha ha e₁ e₂ aenv, ihb hb e₁ e₂ aenv]
   | mul a b iha ihb =>
       intro h e₁ e₂ aenv
       obtain ⟨ha, hb⟩ := split a b ((groundE_iff _).mp h)
-      simp only [GExpr.eval, iha ha e₁ e₂ aenv, ihb hb e₁ e₂ aenv]
+      simp only [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, iha ha e₁ e₂ aenv, ihb hb e₁ e₂ aenv]
   | div a b iha ihb =>
       intro h e₁ e₂ aenv
       obtain ⟨ha, hb⟩ := split a b ((groundE_iff _).mp h)
-      simp only [GExpr.eval, iha ha e₁ e₂ aenv, ihb hb e₁ e₂ aenv]
+      simp only [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, iha ha e₁ e₂ aenv, ihb hb e₁ e₂ aenv]
   | pow a b iha ihb =>
       intro h e₁ e₂ aenv
       obtain ⟨ha, hb⟩ := split a b ((groundE_iff _).mp h)
-      simp only [GExpr.eval, iha ha e₁ e₂ aenv, ihb hb e₁ e₂ aenv]
+      simp only [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, iha ha e₁ e₂ aenv, ihb hb e₁ e₂ aenv]
   | mod a b iha ihb =>
       intro h e₁ e₂ aenv
       obtain ⟨ha, hb⟩ := split a b ((groundE_iff _).mp h)
-      simp only [GExpr.eval, iha ha e₁ e₂ aenv, ihb hb e₁ e₂ aenv]
+      simp only [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, iha ha e₁ e₂ aenv, ihb hb e₁ e₂ aenv]
   | idx n i ih =>
       intro h e₁ e₂ aenv
       have hi : GroundE i = true := (groundE_iff i).mpr ((groundE_iff _).mp h)
-      simp only [GExpr.eval, ih hi e₁ e₂ aenv]
+      simp only [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, ih hi e₁ e₂ aenv]
+  -- ★ `split` is stated for a BINARY node, so it does not reach a 4-ary one; the append is peeled
+  --   directly.  `freeVars` of `ifLt` is `x ++ (y ++ (a ++ b))` — `++` is right-associative.
+  | tableMax n i ih =>
+      intro h e₁ e₂ aenv
+      have hi : GroundE i = true := (groundE_iff i).mpr ((groundE_iff _).mp h)
+      simp only [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, ih hi e₁ e₂ aenv]
   -- ★ `split` is stated for a BINARY node, so it does not reach a 4-ary one; the append is peeled
   --   directly.  `freeVars` of `ifLt` is `x ++ (y ++ (a ++ b))` — `++` is right-associative.
   | ifLt x y a b ihx ihy iha ihb =>
@@ -658,9 +667,9 @@ theorem eval_ground : ∀ (e : GExpr), GroundE e = true → ∀ (e₁ e₂ : Var
       -- ⚠ `GExpr.freeVars` does NOT reduce by `rfl` here (it threads a `bound` argument), so the
       --   append form has to be produced by `simp`, not by a type ascription.
       have h0 := (groundE_iff _).mp h
-      simp only [GExpr.freeVars, List.append_eq_nil_iff] at h0
+      simp only [FormalRV.Symbolic.NExpr.freeVars, List.append_eq_nil_iff] at h0
       obtain ⟨hx, hy, ha, hb⟩ := h0
-      simp only [GExpr.eval,
+      simp only [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand,
         ihx ((groundE_iff x).mpr hx) e₁ e₂ aenv,
         ihy ((groundE_iff y).mpr hy) e₁ e₂ aenv,
         iha ((groundE_iff a).mpr ha) e₁ e₂ aenv,
@@ -670,9 +679,9 @@ theorem eval_ground : ∀ (e : GExpr), GroundE e = true → ∀ (e₁ e₂ : Var
   | recBand lo hi st ihlo ihhi ihst =>
       intro h e₁ e₂ aenv
       have h0 := (groundE_iff _).mp h
-      simp only [GExpr.freeVars, List.append_eq_nil_iff] at h0
+      simp only [FormalRV.Symbolic.NExpr.freeVars, List.append_eq_nil_iff] at h0
       obtain ⟨⟨hlo, hhi⟩, hst⟩ := h0
-      simp only [GExpr.eval,
+      simp only [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand,
         ihlo ((groundE_iff lo).mpr hlo) e₁ e₂ aenv,
         ihhi ((groundE_iff hi).mpr hhi) e₁ e₂ aenv,
         ihst ((groundE_iff st).mpr hst) e₁ e₂ aenv]
@@ -955,7 +964,7 @@ theorem GroundSub_of_lits (params : List String) : ∀ (ns : List Nat),
       intro ns
       cases ns with
       | nil => rfl
-      | cons k ks => simpa [GroundSub, GroundE, GExpr.freeVars] using ih ks
+      | cons k ks => simpa [GroundSub, GroundE, FormalRV.Symbolic.NExpr.freeVars] using ih ks
 
 /-! ### §2h. THE CONDITION THAT COMPOSES — capture-freedom, not groundness.
 
@@ -1004,43 +1013,47 @@ theorem eval_cons_notFree : ∀ (e : GExpr) (s : String), s ∉ e.freeVars [] �
   | var t =>
       intro s h k env aenv
       have hne : s ≠ t := by
-        intro hc; subst hc; exact h (by simp [GExpr.freeVars])
+        intro hc; subst hc; exact h (by simp [FormalRV.Symbolic.NExpr.freeVars])
       exact eval_var_skip t s k env aenv (by simp [hne])
   | lit n => intro _ _ _ _ _; rfl
   | add a b iha ihb =>
       intro s h k env aenv
       obtain ⟨ha, hb⟩ := split _ _ s h
-      simp only [GExpr.eval, iha s ha k env aenv, ihb s hb k env aenv]
+      simp only [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, iha s ha k env aenv, ihb s hb k env aenv]
   | sub a b iha ihb =>
       intro s h k env aenv
       obtain ⟨ha, hb⟩ := split _ _ s h
-      simp only [GExpr.eval, iha s ha k env aenv, ihb s hb k env aenv]
+      simp only [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, iha s ha k env aenv, ihb s hb k env aenv]
   | mul a b iha ihb =>
       intro s h k env aenv
       obtain ⟨ha, hb⟩ := split _ _ s h
-      simp only [GExpr.eval, iha s ha k env aenv, ihb s hb k env aenv]
+      simp only [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, iha s ha k env aenv, ihb s hb k env aenv]
   | div a b iha ihb =>
       intro s h k env aenv
       obtain ⟨ha, hb⟩ := split _ _ s h
-      simp only [GExpr.eval, iha s ha k env aenv, ihb s hb k env aenv]
+      simp only [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, iha s ha k env aenv, ihb s hb k env aenv]
   | pow a b iha ihb =>
       intro s h k env aenv
       obtain ⟨ha, hb⟩ := split _ _ s h
-      simp only [GExpr.eval, iha s ha k env aenv, ihb s hb k env aenv]
+      simp only [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, iha s ha k env aenv, ihb s hb k env aenv]
   | mod a b iha ihb =>
       intro s h k env aenv
       obtain ⟨ha, hb⟩ := split _ _ s h
-      simp only [GExpr.eval, iha s ha k env aenv, ihb s hb k env aenv]
+      simp only [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, iha s ha k env aenv, ihb s hb k env aenv]
   | idx n i ih =>
       intro s h k env aenv
-      simp only [GExpr.eval, ih s h k env aenv]
+      simp only [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, ih s h k env aenv]
+  -- ★ three peels of the same binary `split`, since `ifLt`'s `freeVars` is a right-nested append.
+  | tableMax n i ih =>
+      intro s h k env aenv
+      simp only [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, ih s h k env aenv]
   -- ★ three peels of the same binary `split`, since `ifLt`'s `freeVars` is a right-nested append.
   | ifLt x y a b ihx ihy iha ihb =>
       intro s h k env aenv
       obtain ⟨hx, h1⟩ := split _ _ s h
       obtain ⟨hy, h2⟩ := split _ _ s h1
       obtain ⟨ha, hb⟩ := split _ _ s h2
-      simp only [GExpr.eval, ihx s hx k env aenv, ihy s hy k env aenv,
+      simp only [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, ihx s hx k env aenv, ihy s hy k env aenv,
         iha s ha k env aenv, ihb s hb k env aenv]
   -- ★ TWO peels for a record band, and they come off the LEFT: `++` is left-associative, so
   --   `lo ++ hi ++ st` is `(lo ++ hi) ++ st`.
@@ -1048,7 +1061,7 @@ theorem eval_cons_notFree : ∀ (e : GExpr) (s : String), s ∉ e.freeVars [] �
       intro s h k env aenv
       obtain ⟨h1, hst⟩ := split _ _ s h
       obtain ⟨hlo, hhi⟩ := split _ _ s h1
-      simp only [GExpr.eval, ihlo s hlo k env aenv, ihhi s hhi k env aenv,
+      simp only [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, ihlo s hlo k env aenv, ihhi s hhi k env aenv,
         ihst s hst k env aenv]
 
 /-- **★ CAPTURE-FREEDOM DISCHARGES THE LOOP RULES' OBLIGATION** — the weaker hypothesis that

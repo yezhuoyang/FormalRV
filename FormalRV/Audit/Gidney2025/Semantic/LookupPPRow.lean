@@ -91,7 +91,7 @@ theorem g25_pp_inner_lower (dim addrBase ppBase i gf : Nat) (abE pbE : GExpr) (a
     (fun s => ppInnerCom dim addrBase ppBase i s) (fun s => ?_) (2 ^ i - 1)
   rw [FormalRV.QParam.elab_CCX]
   have hS : ∀ x : Nat, (GExpr.var "S").eval (("S", x) :: eenv) aenv = x := by
-    intro x; simp [GExpr.eval]
+    intro x; simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand]
   have h1 : (pbE.add (GExpr.var "S")).eval (("S", 1 + s) :: eenv) aenv = ppBase + (1 + s) := by
     show pbE.eval _ aenv + (GExpr.var "S").eval _ aenv = _
     rw [hpb (1 + s), hS (1 + s)]
@@ -129,7 +129,7 @@ theorem g25_pp_outer_lower (dim addrBase ppBase k gf : Nat) (kE abE pbE : GExpr)
   rw [hcnt, hlo]
   refine toBaseCom_unrollAsc aenv dim env 0 _
     (fun t => ppOuterCom dim addrBase ppBase t) (fun t => ?_) (k - 1)
-  have hiv : (GExpr.var "i").eval (("i", 1 + t) :: env) aenv = 1 + t := by simp [GExpr.eval]
+  have hiv : (GExpr.var "i").eval (("i", 1 + t) :: env) aenv = 1 + t := by simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand]
   rw [FormalRV.QParam.elab_seq]
   show _ = some (Com.useq _ _)
   refine toBaseCom_seq_some aenv dim env 0 _ _ _ _ ?_ ?_
@@ -144,7 +144,7 @@ theorem g25_pp_outer_lower (dim addrBase ppBase k gf : Nat) (kE abE pbE : GExpr)
     rw [h1, h2]
     exact toBaseCom_CX aenv dim env _ _
   · exact g25_pp_inner_lower dim addrBase ppBase (1 + t) gf abE pbE aenv (("i", 1 + t) :: env) env
-      hiv (fun x => hab (1 + t) x) (fun x => hpb (1 + t) x) (fun x => by simp [GExpr.eval])
+      hiv (fun x => hab (1 + t) x) (fun x => hpb (1 + t) x) (fun x => by simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand])
 
 /-- ★★★★★ **`powerProduct`'s WHOLE BODY LOWERS** — prefix, then the outer fold.
 ⚠ THE BODY IS RIGHT-NESTED: `seq X (seq CX loop)`, so the lowering is `useq X (useq CX fold)`. -/
@@ -184,7 +184,7 @@ environments the two nested `forRange`s create be discharged from the top-level 
 theorem eval_var_cons (n m : String) (x : Nat) (env : VarEnv) (aenv : ArrEnv)
     (h : (m == n) = false) :
     (GExpr.var n).eval ((m, x) :: env) aenv = (GExpr.var n).eval env aenv := by
-  simp only [GExpr.eval, List.find?_cons, h, Bool.false_eq_true, if_false]
+  simp only [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, List.find?_cons, h, Bool.false_eq_true, if_false]
 
 /-- the parsed body of `lookupPP`, verbatim. -/
 def lookupPPBody : Circ :=

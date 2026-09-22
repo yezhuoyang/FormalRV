@@ -307,8 +307,8 @@ theorem ez_recordBand {genv : GadgetEnv} {dim : Nat}
           (Circ.mzInto (.var "i") (recE.add (.var "i"))))) := by
   have h := ez_recordBandAt (genv := genv) (dim := dim) aenv env envL g off nE
     (.var "i") (recE.add (.var "i")) 0 R
-    (fun x => by simp [GExpr.eval])
-    (fun x => by simp [GExpr.eval, hR])
+    (fun x => by simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand])
+    (fun x => by simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, hR])
     (fun a b ha hb => by simpa using hband a b ha hb) i hi
   simpa using h
 

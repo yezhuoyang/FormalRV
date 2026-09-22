@@ -108,14 +108,14 @@ says so in as many words), which is why `S` appears bare on both sides while `F`
 theorem cx_lower (dim a b : Nat) (venv : List (String × Nat)) :
     (Circ.CX (GExpr.lit a) (GExpr.lit b)).toBaseCom [] dim venv 0
       = some (Com.embedU (BaseUCom.CNOT a b)) := by
-  simp only [Circ.toBaseCom, GExpr.eval, Nat.zero_add]
+  simp only [Circ.toBaseCom, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, Nat.zero_add]
 
 theorem release_lower (dim F S : Nat) (venv : List (String × Nat)) :
     (Circ.seq (Circ.H (GExpr.lit F))
       (Circ.seq (Circ.measure (GExpr.lit F) (GExpr.lit S))
         (Circ.cif (GExpr.lit S) (Circ.X (GExpr.lit F))))).toBaseCom [] dim venv 0
       = some (releaseCell dim F S) := by
-  simp only [Circ.toBaseCom, GExpr.eval, Nat.zero_add, releaseCell]
+  simp only [Circ.toBaseCom, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, Nat.zero_add, releaseCell]
 
 /-! ## §2 ★★★★★★ THE LOWERING -/
 

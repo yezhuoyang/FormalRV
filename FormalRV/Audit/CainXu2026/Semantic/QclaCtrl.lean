@@ -355,12 +355,12 @@ theorem qclaFanoutInv_lower_gate (dim n qc qcat F : Nat) (env venv : VarEnv) :
     cases k with
     | zero =>
         have hp : (GPred.nonzero (GExpr.var "k")).eval (("k", 0) :: env) [] = false := by
-          simp [GPred.eval, GExpr.eval]
+          simp [GPred.eval, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand]
         rw [FormalRV.QParam.elab_ite, hp]
         rfl
     | succ j =>
         have hp : (GPred.nonzero (GExpr.var "k")).eval (("k", j + 1) :: env) [] = true := by
-          simp [GPred.eval, GExpr.eval]
+          simp [GPred.eval, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand]
         rw [FormalRV.QParam.elab_ite, hp]
         show some (Com.embedU (BaseUCom.CNOT (0 + (qcat + (j + 1 - 1) / 2))
           (0 + (qcat + (j + 1))))) = _

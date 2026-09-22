@@ -506,7 +506,7 @@ theorem pp_inner_lower (dim addrBase ppBase i gf : Nat) (eenv venv : VarEnv)
   rw [FormalRV.QParam.elab_CCX]
   have h1 : (GExpr.lit 1).eval eenv [] = 1 := rfl
   have hS : ∀ x : Nat, (GExpr.var "S").eval (("S", x) :: eenv) [] = x := by
-    intro x; simp [GExpr.eval]
+    intro x; simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand]
   rw [h1]
   show (some (Com.embedU (BaseUCom.CCX
       (0 + ((GExpr.var "ppBase").eval _ [] + (GExpr.var "S").eval _ []))
@@ -541,7 +541,7 @@ theorem pp_outer_lower (dim addrBase ppBase k gf : Nat) (env : VarEnv)
   refine toBaseCom_unrollAsc [] dim env 0 _
     (fun t => ppOuterCom dim addrBase ppBase t) (fun t => ?_) (k - 1)
   have h1 : (GExpr.lit 1).eval env [] = 1 := rfl
-  have hiv : (GExpr.var "i").eval (("i", 1 + t) :: env) [] = 1 + t := by simp [GExpr.eval]
+  have hiv : (GExpr.var "i").eval (("i", 1 + t) :: env) [] = 1 + t := by simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand]
   rw [h1, FormalRV.QParam.elab_seq]
   -- ⚠ `ppOuterCom` is a `def` and does not unfold for UNIFICATION; `refine` cannot see the
   --   `Com.useq` it must match until it does.
@@ -555,9 +555,9 @@ theorem pp_outer_lower (dim addrBase ppBase k gf : Nat) (env : VarEnv)
     rw [hab (1 + t), hpb (1 + t), hiv]
     simp only [Nat.zero_add]
   · exact pp_inner_lower dim addrBase ppBase (1 + t) gf (("i", 1 + t) :: env) env hiv
-      (fun x => by simpa [GExpr.eval] using hab (1 + t))
-      (fun x => by simpa [GExpr.eval] using hpb (1 + t))
-      (fun x => by simp [GExpr.eval])
+      (fun x => by simpa [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand] using hab (1 + t))
+      (fun x => by simpa [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand] using hpb (1 + t))
+      (fun x => by simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand])
 
 /-- ★★★★★★ **THE WHOLE BODY LOWERS** — prefix, then the outer fold.
 ⚠ THE BODY IS RIGHT-NESTED: `seq X (seq CX loop)`, so the lowering is `useq X (useq CX fold)` and

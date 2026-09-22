@@ -561,7 +561,7 @@ theorem powerProductRelease_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : 
   rw [FormalRV.QParam.elab_call_idM geGadgets aenv (f + 9) eenv hfind [kE, aE, pE, cE] hm,
       hsub, hkE, show f + 9 = f + 8 + 1 from rfl, FormalRV.QParam.elab_seq]
   have hn : (GExpr.lit kv).eval eenv aenv - (GExpr.lit 0).eval eenv aenv = kv := by
-    simp [GExpr.eval]
+    simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand]
   refine Eq.trans (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq
     (x := ({ cliff := 5 * (2 ^ kv - kv - 1), meas := 2 ^ kv - kv - 1 } : Cost))
     (y := ({ cliff := kv + 1 } : Cost)) ?hA ?hB) ?_
@@ -576,7 +576,7 @@ theorem powerProductRelease_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : 
       rw [show f + 7 = f + 6 + 1 from rfl, FormalRV.QParam.elab_forRange]
       refine Eq.trans (FormalRV.QParamSpec.BasisCostAlgebra.cost_unrollAsc_const lenv aenv 0
         ({ cliff := 5, meas := 1 } : Cost) (fun s => rfl) _) ?_
-      simp only [pprStride, GExpr.eval, List.find?, Option.some_inj, Cost.mk.injEq]
+      simp only [pprStride, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, List.find?, Option.some_inj, Cost.mk.injEq]
       and_intros <;> simp <;> omega
     rw [hn]
     have hs : ∑ i ∈ Finset.range kv, (2 ^ (kv - 1 - i) - 1) = 2 ^ kv - kv - 1 :=
@@ -677,8 +677,8 @@ theorem ge2021UnlookPhaseup_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : 
             (.mul (.var "i") (.pow (.lit 2) (.lit (kLE.eval eenv aenv)))))
       (MapExpr.gen (.var "#i")) rfl tb hT kL kH
       (tOffv * (Wv * 2 ^ kL) + i * 2 ^ kL)
-      (by simpa [GExpr.eval] using hkL) (by simpa [GExpr.eval] using hkH)
-      (by simp [GExpr.eval, hkL, hW, hto])
+      (by simpa [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand] using hkL) (by simpa [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand] using hkH)
+      (by simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, hkL, hW, hto])
     refine Eq.trans (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq (x := ({ cliff := 1 } : Cost)) rfl
       (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq (x := ({ meas := 1 } : Cost)) rfl
         (show (Circ.cif _ (Circ.seq
@@ -702,7 +702,7 @@ theorem ge2021UnlookPhaseup_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : 
     · simp only [Option.some_inj, FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, Cost.mk.injEq]
       all_goals (and_intros <;> first | trivial | omega)
   · have hn : (GExpr.lit (WE.eval eenv aenv)).eval eenv aenv
-        - (GExpr.lit 0).eval eenv aenv = Wv := by simp [GExpr.eval, hW]
+        - (GExpr.lit 0).eval eenv aenv = Wv := by simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, hW]
     rw [hn]
     simp only [Option.some_inj, phaseupCost, czUnlookN, Cost.mk.injEq]
     refine ⟨by simp, by simp, ?_, by simp, by simp⟩
@@ -2199,12 +2199,12 @@ theorem gMultiplyAddRwLoaded_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f :
       (gE.eval eenv aenv) (pE.eval eenv aenv)
       (((2 * mE.eval eenv aenv + passE.eval eenv aenv) * nwmE.eval eenv aenv + k)
         * tszE.eval eenv aenv)
-      rfl rfl rfl rfl rfl rfl (by simp [GExpr.eval]) hw2
+      rfl rfl rfl rfl rfl rfl (by simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand]) hw2
     rw [show f + 6 * (weE.eval eenv aenv + wmE.eval eenv aenv) + 24 = f + W6 + 24 from by
           rw [hW6]] at h
     exact h
   · have hn : (GExpr.lit (nwmE.eval eenv aenv)).eval eenv aenv
-        - (GExpr.lit 0).eval eenv aenv = nwmE.eval eenv aenv := by simp [GExpr.eval]
+        - (GExpr.lit 0).eval eenv aenv = nwmE.eval eenv aenv := by simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand]
     rw [hn]
     simp only [Option.some_inj, mulAddCost, mulAddCliffN, laRwAtCost, Cost.mk.injEq]
     all_goals (and_intros <;> first | trivial | simp)
@@ -2810,12 +2810,12 @@ theorem gModExpIdealLoaded_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : N
       (MapExpr.gen (.var "#i")) rfl tT tB hTT hTB
       (weE.eval eenv aenv) (wmE.eval eenv aenv) (WE.eval eenv aenv) (bE.eval eenv aenv)
       (gE.eval eenv aenv) (pE.eval eenv aenv) k (nwmE.eval eenv aenv) (tszE.eval eenv aenv)
-      rfl rfl rfl rfl rfl rfl (by simp [GExpr.eval]) rfl rfl hw2
+      rfl rfl rfl rfl rfl rfl (by simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand]) rfl rfl hw2
     rw [show f + 6 * (weE.eval eenv aenv + wmE.eval eenv aenv) + 28 = f + W6 + 28 from by
           rw [hW6]] at h
     exact h
   · have hn : (GExpr.lit (nmE.eval eenv aenv)).eval eenv aenv
-        - (GExpr.lit 0).eval eenv aenv = nmE.eval eenv aenv := by simp [GExpr.eval]
+        - (GExpr.lit 0).eval eenv aenv = nmE.eval eenv aenv := by simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand]
     rw [hn]
     simp only [Option.some_inj, modExpCost, toffLaChainN, measLaChainN,
       modExpCliffN_as_two_passes, mulRwCost, Cost.mk.injEq]

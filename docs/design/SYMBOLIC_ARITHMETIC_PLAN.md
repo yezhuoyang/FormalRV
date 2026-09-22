@@ -844,6 +844,125 @@ phase with a coordination window, in this order:
 Until then the carriers are held together by proofs, not by identity: `toN_eval`/`ofN_eval`
 per type and the round-trip pins per printer.
 
+### 2026-09-21 — §9 executed: ONE carrier (`GExpr = IdxExpr = NExpr`), branch `refactor/one-expression-carrier`
+
+Owner ruling: remove the duplication, and the previous proofs must still work.  Done in a
+separate worktree with its own build cache, so nobody's build broke while it was red.
+
+**The design, forced by how Lean resolves names.**
+- One inductive `FormalRV.Symbolic.NExpr` with the UNION of the constructors:
+  `var lit add sub mul div pow mod idx ifLt tableMax recBand`.  `GExpr` and `IdxExpr` are
+  `abbrev`s of it; each namespace re-`export`s the constructor names it always used, and
+  `IdxExpr.arr` is a `@[match_pattern]` alias of `idx` (an alias resolves in patterns, and the
+  case tags of `induction … with` use the constructor's own name, `idx`).
+- NOT a binder: the OCaml `Sum` of a resource column never enters the carrier.  `Canon_service.canon`
+  abstracts each `Σ` as a fresh opaque atom `#sumK` (its bound and body canonicalised on their
+  own) and substitutes the tree back after decoding — the normaliser treated a sum as an atom
+  anyway, and a binder inside the program-layer carrier would have made every substitution
+  lemma over it capture-sensitive (40 proof files by induction over `GExpr`).
+- ONE evaluator, `NExpr.eval {E} [ScalarEnv E] (env : E) (aenv := [])`, `@[simp]`.  `GExpr.eval`
+  took an association list and `IdxExpr.eval` a function; both are `ScalarEnv` instances, the
+  list the `@[default_instance]` so the 200+ `e.eval []` sites still elaborate, and
+  `ScalarEnv.get_varEnv` / `get_fun` are `@[simp]` so a `simp [GExpr.eval]` yields the old
+  `find?` / `env s` shapes.  The layer evaluators are `abbrev`s with a binder typed `GExpr`
+  (resp. `IdxExpr`): field notation `e.eval` on `e : GExpr` requires a parameter literally typed
+  `GExpr` in the function it finds first, which is why an `export` of `eval` does NOT work
+  (measured: "does not have a usable parameter of type `GExpr`").
+- The layer methods (`prettyP freeVars arrSyms subst avoidsVar`) stay real definitions under
+  `GExpr`, with their recursion written qualified, and get reducible aliases
+  `_root_.FormalRV.Symbolic.NExpr.m` with an `NExpr`-typed binder: a pattern-bound subterm of
+  `.add a b` is typed `NExpr`, so `a.freeVars` looks up `NExpr.freeVars`.  ⚠ NO alias for
+  `pretty`: the `.qec` dialect has its own `IdxExpr.pretty`, so a `.pretty` on a subterm of
+  unknown layer fails loudly and is qualified by hand rather than picking a dialect silently.
+- `simp only [GExpr.eval, …]` unfolds the abbreviation and stops; `scripts`-side rewriter
+  (`simp_only_augment.py`, in the session scratchpad) appends `NExpr.eval` and the two lookup
+  lemmas to every `simp only` / `simp_all only` / `dsimp only` list naming `GExpr.eval` or
+  `IdxExpr.eval`: 243 lists in 59 files, one token each, values untouched.  `rw [GExpr.eval]`
+  (16 sites) and `rw` with a lemma whose head is the alias are repaired by hand as the build
+  finds them (`kabstract` matches head symbols before defeq).
+- Every exhaustive `match` / `induction` over either type gains the other layer's arms
+  (`tableMax` for `GExpr`; `ifLt`, `recBand` for `IdxExpr`), mechanical case by case.
+- The bridges `NExprOfGExpr` / `NExprOfIdxExpr` keep only `canon` and the three theorems, now
+  instances of the generic ones; `NExprBridgePins` (round-trips of an embedding that no longer
+  exists) is deleted; the reflection instance `ToExpr NExpr` is derived once in
+  `Core/Symbolic/ToExpr.lean` and the three `deriving instance … for GExpr/IdxExpr` sites and
+  `FromProg`'s hand-written instance use it.
+
+**Revision of the same day: the layer names became tokens.**  The `abbrev GExpr.eval` design
+left two spellings of one term (`GExpr.eval env aenv a` from the layer, `NExpr.eval env aenv a`
+from a pattern-bound subterm), and `rw` matches head symbols before defeq, so hypotheses stopped
+rewriting goals.  `GExpr.eval`, `GExpr.subst`, `GExpr.freeVars`, `GExpr.arrSyms`,
+`GExpr.prettyP`, `GExpr.avoidsVar` and `IdxExpr.eval` are now term MACROS for the one function
+under `FormalRV.Symbolic.NExpr` (the evaluator's token takes the applied form only, because a bare
+constant with an optional parameter is eta-expanded with its default); the real definitions sit
+under `NExpr` with `NExpr`-typed binders, so field notation on either spelling of the receiver
+finds them.  A simp/rw/unfold list must then name the constant — or, for the evaluator, the
+layer's equation lemmas `GExpr.eval_var … GExpr.eval_recBand` / `IdxExpr.eval_lit …`, stated in
+the exact shapes the former arms had (`find?` on a list, `env s` on a function, the `getD` form
+of a `.qec` table read) — which the rewriter did for 729 evaluator mentions and 166 other
+tokens in ~130 files.  `pretty` keeps a real declaration per dialect and no `NExpr` alias, so a
+`.pretty` on a subterm fails loudly and was qualified by hand (`Show`, `Render`, `RenderCheck`).
+
+**Third revision: the constructor names are `@[match_pattern] abbrev`s, not `export`s.**  An
+`export` alias is not reachable through a RESTRICTED open — `open FormalRV.Shor.Program.GateLang
+(GExpr)` then `GExpr.add` fails with "unknown constant" (measured), and four modules open the
+namespace that way — while an abbreviation is a declaration of the namespace and resolves in
+terms, in patterns (`match_pattern`) and through any open; `induction … with | idx` still uses the
+constructor's own name.  A constructor applied by dot notation to a receiver typed `GExpr`
+(`n2.add x`) is the one spelling no alias serves; it occurred in two files and was rewritten to
+prefix form.
+
+**The fallout, by class (worktree build, rounds 1–3).**
+- missing `tableMax` alternatives in `induction … with` over the carrier: cloned from the `idx`
+  alternative by `fix_missing_alts.py` (a proof either passes or fails, nothing silent);
+- missing `tableMax` arms in DEFINITIONS: cloned the same way but REVIEWED one by one, because a
+  blind clone can change meaning — `File.groundArr` came out grounding a table maximum as a table
+  read and was corrected by hand; `ifLt`/`recBand` arms of `.qec`-layer definitions written by
+  hand (`arrNamesOf`, `groundArr`);
+- a private lemma named `eval_var` shadowed by `GExpr.eval_var` inside a `GExpr.`-named theorem
+  (`CostSymFast`): one proof restated;
+- the rewriter's first version dropped one comma in a `rw` list (`WindowedComposedAt`); every
+  rewritten file was scanned for that shape and it was the only one;
+- everything else red in the worktree is red in the main tree too, checked module by module by
+  building the same module there (`compare_errors.py` strips positions): `Ex2`–`Ex5`, `ExD`,
+  `Kernel.Bridge/Refinement/MagicWeld` (a `frame`/`call` constructor of the QEC statement types),
+  `CostSymFast` (its induction already lacked `ifLt`/`recBand`), `CallInv`, `ReadCellLowering`,
+  `CircBaseComCPTP`, `HoareDensity` (all pin `toBaseCom`/`expand1` shapes that moved), and the
+  artifact readers (`SpecTargets`), which fail at HEAD because the `verify` clauses of the
+  regenerated `.qppm`s are understood only by an uncommitted reader in the main tree.
+
+### 2026-09-22 — Rounds 4–7 classified, the merge into the main tree designed
+
+**The last three build rounds** added no new fallout class.  Every module that is red in the
+worktree at the end of round 7 is one of: red in the main tree too (identical error text once
+positions are stripped, `main_baseline_probe1..14.log`); red only because the worktree is at HEAD
+while the main tree carries uncommitted readers, parsers and lemmas the module needs (the `verify`
+clauses, the `.sysprog` parser, `modmult.prog`); or a file another agent has MOVED in the main
+tree, whose committed copy is stale against HEAD's own lemmas — `Audit/Gidney2025/Resource/
+Tail.lean` calls `gLoop4Step_elab_cost` at fuel `f` where the lemma needs `f + 4`, and
+`cmpBlock_elab_cost` without its `24 ≤ F` proof; the moved copy in the main tree passes both
+(probe 14) and passes green there.  None of the three is the carrier.
+
+**The merge is a per-file three-way merge, not a copy.**  For every file the worktree changed:
+base = the HEAD blob, other = the worktree file, current = the main tree's working copy — at the
+path another agent moved it to, when it was moved (37 audit modules; the target is the unique
+untracked file of the same name under the same paper directory).  `git merge-file` decides;
+97 files whose main copy equals HEAD are straight copies, 40 merge cleanly, 14 conflict.  Every
+conflict hunk was read; the resolution is by file, recorded in `merge_to_main.py`:
+- the carrier's own modules (`IdxExpr`, `QParamQEC/File`, `OfGExpr`, `QParamSpecSys/Spec`,
+  `System/Compile`): the worktree side — the main tree's uncommitted hunk there is another agent's
+  `tableMax` constructor and its arms, which the one carrier already carries.  Their one-line
+  print change (`fmt 31` on the right operand of `^`) is re-applied on top so that nothing of
+  theirs is lost; ⚠ it is out of step with the committed `RenderCheck` pin `2^k^2`, which is
+  therefore red in the main tree before and after the merge — their pin to update, not mine;
+- audit modules and `RelocAdderBasis`, where they changed the same lines (fuel bumps, `[]` →
+  `aenv`, deleted blocks) and my side only respelled a `GExpr.eval` in a lemma list: their side,
+  and `simp_only_augment.py` is re-run over the whole main tree afterwards — it is idempotent and
+  also catches files created since the branch was cut.
+Both trees are CRLF checkouts while HEAD blobs are LF, so the merge runs on LF-normalised copies
+and writes CRLF back.  `Core/Symbolic/ToExpr.lean` is added and `QParamQEC/NExprBridgePins.lean`
+removed (its content became the two `canon` modules).
+
 ### What the owner decides next
 
 Everything that could be done without a ruling is done. Open decisions, restated from §5 with

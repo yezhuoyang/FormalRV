@@ -109,10 +109,10 @@ partial def quote : NExpr → Expr
   | .div a b => mkApp2 (mkConst ``NExpr.div) (quote a) (quote b)
   | .pow a b => mkApp2 (mkConst ``NExpr.pow) (quote a) (quote b)
   | .mod a b => mkApp2 (mkConst ``NExpr.mod) (quote a) (quote b)
-  | .arr n i => mkApp2 (mkConst ``NExpr.arr) (mkStrLit n) (quote i)
+  | .idx n i => mkApp2 (mkConst ``NExpr.idx) (mkStrLit n) (quote i)
   | .ifLt x y a b => mkApp4 (mkConst ``NExpr.ifLt) (quote x) (quote y) (quote a) (quote b)
   | .tableMax n b => mkApp2 (mkConst ``NExpr.tableMax) (mkStrLit n) (quote b)
-  | .sum v b e => mkApp3 (mkConst ``NExpr.sum) (mkStrLit v) (quote b) (quote e)
+  | .recBand lo hi st => mkApp3 (mkConst ``NExpr.recBand) (quote lo) (quote hi) (quote st)
 
 /-- The environment `fun s => …` as a chain of `Env.update`s over the atom table. -/
 def envExpr (atoms : Array Expr) : Expr := Id.run do
@@ -120,6 +120,11 @@ def envExpr (atoms : Array Expr) : Expr := Id.run do
   for i in [0:atoms.size] do
     env := mkApp3 (mkConst ``Env.update) env (mkStrLit (atomName i)) atoms[i]!
   return env
+
+/-- The function-environment type and its `ScalarEnv` instance, the two arguments every
+    generic theorem of `Poly.lean` takes before `env`. -/
+def envTyExpr : Expr := mkForall `s .default (mkConst ``String) natTy
+def envInstExpr : Expr := mkConst ``instScalarEnvFun
 
 /-- `([] : ArrEnv)`. -/
 def aenvExpr : Expr :=
@@ -198,10 +203,10 @@ partial def show' : NExpr → String
   | .div a b => "(" ++ show' a ++ " / " ++ show' b ++ ")"
   | .pow a b => show' a ++ "^(" ++ show' b ++ ")"
   | .mod a b => "(" ++ show' a ++ " % " ++ show' b ++ ")"
-  | .arr n i => n ++ "[" ++ show' i ++ "]"
+  | .idx n i => n ++ "[" ++ show' i ++ "]"
   | .ifLt x y a b => "(if " ++ show' x ++ " < " ++ show' y ++ " then " ++ show' a ++ " else " ++ show' b ++ ")"
   | .tableMax n b => "tablemax(" ++ n ++ ", " ++ show' b ++ ")"
-  | .sum v b e => "(Σ " ++ v ++ " < " ++ show' b ++ " . " ++ show' e ++ ")"
+  | .recBand lo hi st => "c[" ++ show' lo ++ ", " ++ show' hi ++ " : " ++ show' st ++ ")"
 
 def atomTable (atoms : Array Expr) : MetaM MessageData := do
   let mut md : MessageData := ""
@@ -226,7 +231,7 @@ elab "nexpr_eq" : tactic => withMainContext do
   let e₁ := quote n₁
   let e₂ := quote n₂
   let hnorm ← kernelDecide (← mkEq (mkApp (mkConst ``norm) e₁) (mkApp (mkConst ``norm) e₂))
-  let proof := mkAppN (mkConst ``eq_of_norm_eq) #[e₁, e₂, hnorm, envExpr st.atoms, aenvExpr]
+  let proof := mkAppN (mkConst ``eq_of_norm_eq) #[e₁, e₂, hnorm, envTyExpr, envInstExpr, envExpr st.atoms, aenvExpr]
   unless ← isDefEq (← inferType proof) tgt do
     throwError "nexpr_eq: the reified goal does not match the goal (internal)"
   goal.assign proof
@@ -253,7 +258,7 @@ elab "nexpr_le" : tactic => withMainContext do
   let prop ← mkEq (mkApp2 (mkConst ``Poly.le?) (mkApp (mkConst ``norm) e₁) (mkApp (mkConst ``norm) e₂))
     (mkConst ``Bool.true)
   let hle ← kernelDecide prop
-  let proof := mkAppN (mkConst ``le_of_norm_le) #[e₁, e₂, hle, envExpr st.atoms, aenvExpr]
+  let proof := mkAppN (mkConst ``le_of_norm_le) #[e₁, e₂, hle, envTyExpr, envInstExpr, envExpr st.atoms, aenvExpr]
   unless ← isDefEq (← inferType proof) tgt do
     throwError "nexpr_le: the reified goal does not match the goal (internal)"
   goal.assign proof
@@ -290,7 +295,7 @@ def canonSide (atoms : Array Expr) (n : NExpr) : MetaM (Expr × Expr × NExpr) :
   let c := Poly.toExpr (norm n)
   let side' ← denote atoms c
   let e := quote n
-  let h := mkApp3 (mkConst ``canon_eval) e (envExpr atoms) aenvExpr
+  let h := mkApp5 (mkConst ``canon_eval) e envTyExpr envInstExpr (envExpr atoms) aenvExpr
   -- `canon_eval e env aenv : eval (toExpr (norm e)) = eval e`; we want `side = side'`.
   let hsymm ← mkEqSymm h
   return (side', hsymm, c)

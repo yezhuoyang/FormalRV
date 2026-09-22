@@ -1164,7 +1164,7 @@ theorem isGround_substE : ∀ (c : Circ) (σ : List (String × GExpr)),
 
 private theorem subst_idxVar_filter (σ : List (String × GExpr)) :
     (GExpr.var idxVar).subst (σ.filter (fun p => p.1 != idxVar)) = GExpr.var idxVar := by
-  simp only [GExpr.subst]
+  simp only [FormalRV.Symbolic.NExpr.subst]
   rw [show (σ.filter (fun p => p.1 != idxVar)).find? (fun p => p.1 == idxVar) = none from by simp]
 
 /-- ⚠ `Circ.substE` SUBSTITUTES THE PLACEMENT TOO (`GateLang.lean:679`), so a certificate that
@@ -1182,7 +1182,7 @@ theorem MapExpr_isId_subst (m : MapExpr) (σ : List (String × GExpr)) (h : m.is
           simp only [MapExpr.subst, subst_idxVar_filter, MapExpr.isId]
           rfl
       | lit _ | add _ _ | sub _ _ | mul _ _ | div _ _ | mod _ _ | pow _ _ | idx _ _
-      | ifLt _ _ _ _ => simp [MapExpr.isId] at h
+      | ifLt _ _ _ _ | tableMax _ _ => simp [MapExpr.isId] at h
       | recBand _ _ _ => simp [MapExpr.isId] at h
 
 /-- **THE CERTIFICATE.** ⚠ The `call` arm demands `m.isId`: at a non-identity map `Circ.place` may

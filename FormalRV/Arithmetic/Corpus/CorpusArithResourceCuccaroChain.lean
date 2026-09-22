@@ -470,7 +470,7 @@ theorem ccAddConst_cost_G (F B BA : Nat) (cE : GExpr) (env : VarEnv) :
     (cost_seq (ccAdder_cost B BA F env env)
       (ccPrepC_cost_G (F+1) env (GExpr.lit B) (GExpr.lit BA)
         (GExpr.lit (cE.eval env []))))) ?_
-  simp only [Option.some.injEq, cost_add_eq, Cost.mk.injEq, GExpr.eval]
+  simp only [Option.some.injEq, cost_add_eq, Cost.mk.injEq, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand]
   and_intros <;> first | trivial | omega
 
 theorem ccAddConst_cost (F B BA C : Nat) (env : VarEnv) :
@@ -563,7 +563,7 @@ theorem ccSubConst_cost (F B BA NN : Nat) (env : VarEnv) :
     (cost_seq (ccAdder_cost B BA F env env)
       (ccPrepC_cost_G (F+1) env (GExpr.lit B) (GExpr.lit BA)
         (GExpr.lit (2^B - NN))))) ?_
-  simp only [Option.some.injEq, cost_add_eq, Cost.mk.injEq, GExpr.eval]
+  simp only [Option.some.injEq, cost_add_eq, Cost.mk.injEq, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand]
   and_intros <;> first | trivial | omega
 
 theorem ccSubConst_specCostOK (F : Nat) (c : Ctx) (B NN : Nat)
@@ -632,7 +632,7 @@ theorem ccCompareConstForward_cost (F B BA NN : Nat) (env : VarEnv) :
     (ccPrepC_cost_G F env (GExpr.lit B) (GExpr.lit BA)
       (GExpr.sub (GExpr.pow (GExpr.lit 2) (GExpr.lit B)) (GExpr.lit NN)))
     (ccMajChain_cost B BA F env env)) ?_
-  simp only [Option.some.injEq, cost_add_eq, Cost.mk.injEq, GExpr.eval]
+  simp only [Option.some.injEq, cost_add_eq, Cost.mk.injEq, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand]
   and_intros <;> first | trivial | omega
 
 theorem ccCompareConstForward_specCostOK (F : Nat) (c : Ctx) (B NN : Nat)
@@ -723,7 +723,7 @@ theorem ccCompareConst_cost (F B BA NN FL : Nat) (env : VarEnv) :
       (cost_seq (ccMajChainInv_cost_G F env (GExpr.lit B) (GExpr.lit BA))
         (ccPrepC_cost_G F env (GExpr.lit B) (GExpr.lit BA)
           (GExpr.sub (GExpr.pow (GExpr.lit 2) (GExpr.lit B)) (GExpr.lit NN)))))) ?_
-  simp only [Option.some.injEq, cost_add_eq, Cost.mk.injEq, GExpr.eval]
+  simp only [Option.some.injEq, cost_add_eq, Cost.mk.injEq, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand]
   and_intros <;> first | trivial | omega
 
 theorem ccCompareConst_specCostOK (F : Nat) (c : Ctx) (B NN : Nat)
@@ -804,7 +804,7 @@ theorem ccCondAdd_cost_G (F B BA CT : Nat) (cE : GExpr) (env : VarEnv) :
     (cost_seq (ccAdder_cost B BA F env env)
       (ccPrepM_cost_G (F+1) env (GExpr.lit B) (GExpr.lit BA) (GExpr.lit (cE.eval env []))
         (GExpr.lit CT)))) ?_
-  simp only [Option.some.injEq, cost_add_eq, Cost.mk.injEq, GExpr.eval]
+  simp only [Option.some.injEq, cost_add_eq, Cost.mk.injEq, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand]
   and_intros <;> first | trivial | omega
 
 theorem ccCondAdd_cost (F B BA C CT : Nat) (env : VarEnv) :
@@ -885,7 +885,7 @@ theorem ccCondSub_cost (F B BA NN CT : Nat) (env : VarEnv) :
     (cost_seq (ccAdder_cost B BA F env env)
       (ccPrepM_cost_G (F+1) env (GExpr.lit B) (GExpr.lit BA) (GExpr.lit (2^B - NN))
         (GExpr.lit CT)))) ?_
-  simp only [Option.some.injEq, cost_add_eq, Cost.mk.injEq, GExpr.eval]
+  simp only [Option.some.injEq, cost_add_eq, Cost.mk.injEq, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand]
   and_intros <;> first | trivial | omega
 
 theorem ccCondSub_specCostOK (F : Nat) (c : Ctx) (B NN : Nat)
@@ -982,7 +982,7 @@ theorem ccCtrlCompareConst_cost (F B BA C CT FL : Nat) (env : VarEnv) :
           (ccPrepM_cost_G F env (GExpr.lit B) (GExpr.lit BA)
             (GExpr.sub (GExpr.pow (GExpr.lit 2) (GExpr.lit B)) (GExpr.lit C))
             (GExpr.lit CT)))))) ?_
-  simp only [Option.some.injEq, cost_add_eq, Cost.mk.injEq, GExpr.eval]
+  simp only [Option.some.injEq, cost_add_eq, Cost.mk.injEq, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand]
   and_intros <;> first | trivial | omega
 
 theorem ccCtrlCompareConst_specCostOK (F : Nat) (c : Ctx) (B C : Nat)

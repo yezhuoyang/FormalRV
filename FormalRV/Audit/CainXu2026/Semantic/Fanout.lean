@@ -493,12 +493,12 @@ theorem qclaFanoutInv_lower (dim n qc qcat F : Nat) (env venv : List (String × 
     · subst hk
       rw [if_neg (show ¬ ((0:Nat) ≠ 0) from by simp)]
       have hp : (GPred.nonzero (GExpr.var "k")).eval (("k", 0) :: env) [] = false := by
-        simp [GPred.eval, GExpr.eval]
+        simp [GPred.eval, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand]
       rw [FormalRV.QParam.elab_ite, hp]
       rfl
     · rw [if_pos hk]
       have hp : (GPred.nonzero (GExpr.var "k")).eval (("k", k) :: env) [] = true := by
-        simp [GPred.eval, GExpr.eval, hk]
+        simp [GPred.eval, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, hk]
       rw [FormalRV.QParam.elab_ite, hp]
       show some (Com.embedU (BaseUCom.CNOT (0 + (qcat + (k-1)/2)) (0 + (qcat + k)))) = _
       simp only [Nat.zero_add]

@@ -161,7 +161,7 @@ theorem auditDemo_body_uniform (k d : Nat) : ∀ i,
         (.seq (.stmt (.merge PKind.z [.lit 0, .lit 1]))
           (.seq (.stmt (.extract (.var "d")))
             (.seq (.stmt .split) (.stmt .release))))) = d := by
-  intro i; simp [progCycles, stmtCycles, QECStmt.merge, IdxExpr.eval, upd, demoEnv]
+  intro i; simp [progCycles, stmtCycles, QECStmt.merge, IdxExpr.eval_lit, IdxExpr.eval_var, IdxExpr.eval_add, IdxExpr.eval_sub, IdxExpr.eval_mul, IdxExpr.eval_pow, IdxExpr.eval_div, IdxExpr.eval_mod, IdxExpr.eval_arr, IdxExpr.eval_tableMax, IdxExpr.eval_ifLt, IdxExpr.eval_recBand, upd, demoEnv]
 
 /-- **★★ THE AUDIT IN CLOSED FORM**, per field, at every round count and distance.  Split by field
 rather than as one record equality: the syscall columns are new, and stating them separately shows
@@ -169,7 +169,7 @@ which of them the loop scales and which it does not. -/
 theorem auditDemo_cycles (k d : Nat) :
     (audit demoSyscalls (demoEnv k d) d auditDemo).cycles = k * d := by
   have hk : (IdxExpr.var "k").eval (demoEnv k d) - (IdxExpr.lit 0).eval (demoEnv k d) = k := by
-    simp [IdxExpr.eval, demoEnv]
+    simp [IdxExpr.eval_lit, IdxExpr.eval_var, IdxExpr.eval_add, IdxExpr.eval_sub, IdxExpr.eval_mul, IdxExpr.eval_pow, IdxExpr.eval_div, IdxExpr.eval_mod, IdxExpr.eval_arr, IdxExpr.eval_tableMax, IdxExpr.eval_ifLt, IdxExpr.eval_recBand, demoEnv]
   show progCycles (demoEnv k d) auditDemo = _
   rw [auditDemo, progCycles_forRange_uniform _ _ _ _ _ d (auditDemo_body_uniform k d), hk]
 
@@ -179,7 +179,7 @@ identically zero before. -/
 theorem auditDemo_latency (k d : Nat) :
     (audit demoSyscalls (demoEnv k d) d auditDemo).syscallLatency = k * 2 := by
   have hk : (IdxExpr.var "k").eval (demoEnv k d) - (IdxExpr.lit 0).eval (demoEnv k d) = k := by
-    simp [IdxExpr.eval, demoEnv]
+    simp [IdxExpr.eval_lit, IdxExpr.eval_var, IdxExpr.eval_add, IdxExpr.eval_sub, IdxExpr.eval_mul, IdxExpr.eval_pow, IdxExpr.eval_div, IdxExpr.eval_mod, IdxExpr.eval_arr, IdxExpr.eval_tableMax, IdxExpr.eval_ifLt, IdxExpr.eval_recBand, demoEnv]
   have huni : ∀ i, progSyscallLatency demoSyscalls (upd (demoEnv k d) "j" i)
       (.seq (.stmt (.request (.cells [((IdxExpr.lit 0), IdxExpr.lit 1)])))
         (.seq (.stmt (QECStmt.merge PKind.z [.lit 0, .lit 1]))
@@ -193,7 +193,7 @@ theorem auditDemo_tiles (k d : Nat) (hk : 0 < k) :
     (audit demoSyscalls (demoEnv k d) d auditDemo).tilesPeak = 1 := by
   show progPeakTiles (demoEnv k d) auditDemo + progFactoryTiles demoSyscalls auditDemo = 1
   rw [auditDemo, peak_is_loop_invariant_of_uniform _ "j" (.lit 0) (.var "k") _ 1
-        (by simpa [IdxExpr.eval, demoEnv] using hk) (fun _ => rfl)]
+        (by simpa [IdxExpr.eval_lit, IdxExpr.eval_var, IdxExpr.eval_add, IdxExpr.eval_sub, IdxExpr.eval_mul, IdxExpr.eval_pow, IdxExpr.eval_div, IdxExpr.eval_mod, IdxExpr.eval_arr, IdxExpr.eval_tableMax, IdxExpr.eval_ifLt, IdxExpr.eval_recBand, demoEnv] using hk) (fun _ => rfl)]
   rfl
 
 /-- **★ AND THIS PROGRAM'S FACTORY COLUMN IS ZERO** — because it draws nothing, not because
@@ -224,7 +224,7 @@ theorem magicDemo_charges_factory (k : Nat) (hk : 0 < k) :
   refine ⟨rfl, ?_⟩
   show progPeakTiles (demoEnv k 25) magicDemo + progFactoryTiles demoSyscalls magicDemo = 4
   rw [magicDemo, peak_is_loop_invariant_of_uniform _ "j" (.lit 0) (.var "k") _ 0
-        (by simpa [IdxExpr.eval, demoEnv] using hk) (fun _ => rfl)]
+        (by simpa [IdxExpr.eval_lit, IdxExpr.eval_var, IdxExpr.eval_add, IdxExpr.eval_sub, IdxExpr.eval_mul, IdxExpr.eval_pow, IdxExpr.eval_div, IdxExpr.eval_mod, IdxExpr.eval_arr, IdxExpr.eval_tableMax, IdxExpr.eval_ifLt, IdxExpr.eval_recBand, demoEnv] using hk) (fun _ => rfl)]
   rfl
 
 /-! ## §6. THE GATE. -/

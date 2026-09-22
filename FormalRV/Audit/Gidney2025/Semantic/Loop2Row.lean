@@ -372,7 +372,7 @@ theorem gLoop2_lower (dim D cl modulus dlogBase cb F : Nat)
   rw [hlay]
   exact l2Trip_lower dim (D - 3 - k) cl modulus dlogBase (cb + k * (2 * D - 2 - k)) F
     (("u", (GExpr.lit 0).eval env [] + k) :: env) venv _ _ _ _ _
-    (by simp [GExpr.eval]; omega) rfl rfl rfl (by simp [GExpr.eval])
+    (by simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand]; omega) rfl rfl rfl (by simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand])
 
 /-! ## §6 THE LOOP'S BAND IS THE BLOCK'S OWN RECORD WIDTH
 

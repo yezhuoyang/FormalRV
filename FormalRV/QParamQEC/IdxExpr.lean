@@ -1,49 +1,39 @@
 /-
   FormalRV.QParamQEC.IdxExpr
   ──────────────────────────
-  **THE `.qec` LANGUAGE'S INDEX EXPRESSION — and it is a LEAF.**
+  **THE `.qec` LANGUAGE'S INDEX EXPRESSION — and it is THE ONE CARRIER.**
 
   Owner's rule: the `.qec` language is defined in `QParamQEC/` and `QParamSpecQEC/`, nowhere else.
-  `IdxExpr` is that language's index algebra, so it lives here rather than in `QEC/Parametric/`,
-  where it used to sit because the QEC kernel was its first consumer.
+  `IdxExpr` is that language's index algebra, and since the one-carrier migration
+  (`docs/design/SYMBOLIC_ARITHMETIC_PLAN.md` §9) it IS `FormalRV.Symbolic.NExpr`: an `abbrev`, with
+  the constructor names this layer always wrote (`arr` for the table read, an alias of `idx`) and
+  its evaluator and printer re-exported in this namespace, so that every `(lo hi : IdxExpr)`,
+  every `| .arr nm i =>` and every `e.eval env` in `QEC/`, `System/` and `Audit/` keeps resolving.
 
   ## ⚠ THE FILE MOVES; THE NAMESPACE DOES NOT
-
-  The owner's rule is about where a thing is DEFINED, and this file is that home.  The NAMESPACE
-  stays `FormalRV.QEC.Parametric`, because it is a separate axis and changing it buys nothing:
-  dozens of files across `QEC/`, `System/` and `Audit/` write `(lo hi : IdxExpr)` while opening only
-  that namespace.  ⚠ Renaming it does not fail loudly — `autoBound` turns the unresolved `IdxExpr`
-  into an IMPLICIT UNIVERSE VARIABLE and the error surfaces far away as *"field projection operates
-  on types of the form `C ...`"* (measured at `RoutingContract.lean:145`).  An `export` does not
-  rescue it either: it aliases the TYPE but not its CONSTRUCTORS, so `.lit` still fails
-  (`SurgeryCorrect.lean:227`).
+  The NAMESPACE stays `FormalRV.QEC.Parametric`, because it is a separate axis and changing it
+  buys nothing: dozens of files write `(lo hi : IdxExpr)` while opening only that namespace.
+  ⚠ Renaming it does not fail loudly — `autoBound` turns the unresolved `IdxExpr` into an
+  IMPLICIT UNIVERSE VARIABLE and the error surfaces far away as *"field projection operates on
+  types of the form `C ...`"* (measured at `RoutingContract.lean:145`).
 
   ## ⚠ WHY THIS DOES NOT INVERT THE LAYERING
+  `QEC/Kernel/Syntax.lean` uses `IdxExpr` for every field of `QECStmt`, so the kernel must import
+  this module.  This module imports ONLY `FormalRV.Core.Symbolic.NExpr`, which imports nothing:
+  `scripts/check_layering.py` R2 forbids `FormalRV/QEC/` from importing `FormalRV.Shor.*`, and
+  `Core/Symbolic` is not that.  The former duplication against `GExpr` — the reason this type
+  once could not reuse it — is gone: both are the same inductive.
 
-  `QEC/Kernel/Syntax.lean` uses `IdxExpr` for every field of `QECStmt` (`extract (rounds)`,
-  `magic (count)`, `LFactor.patch/logical`), so the kernel must import this module.  That is a
-  package pointing "up" only if this module depends on the package below it.  **It does not.**
-  This file imports NOTHING — its whole content is `Nat`, `String` and itself — so the graph is
+  ## The constructors this layer gains
+  The union carrier has `ifLt` (the one conditional of a multi-band wire map) and `recBand` (a
+  record band read as a value), which the `.qec` grammar never writes.  An exhaustive `match` in
+  this layer handles them like any other arm; `fmt` prints them in the spelling the OCaml `.qec`
+  printer gives them, so a listing that carried one would still round-trip.
 
-      QParamQEC.IdxExpr   (leaf, zero imports)
-        ↑                    ↑
-      QEC.Kernel.Syntax    QParamQEC.IdxRead / Parser / …
-
-  and there is no cycle.  A shared expression algebra beneath both the IR and its surface is the
-  ordinary shape; what would be wrong is the kernel importing the PARSER, and it does not.
-
-  ## Why a local index expression at all
-
-  `GExpr` (`QParam/GateLang.lean:40`) is the repo's other symbolic index type, and this one does
-  NOT reuse it — because it cannot.  `scripts/check_layering.py:90` makes R2 a HARD rule: no file
-  under `FormalRV/QEC/` may import `FormalRV.Shor.*`, and `GExpr` lives there.  The duplication is
-  recorded rather than hidden, and `QParamQEC/OfGExpr.lean` is the one-way bridge between them.
-
-  ⚠ `GExpr.prettyP` (GateLang.lean:71) additionally has a real precedence bug — its `.add`/`.sub`
-  arms pass `false` to BOTH children, so `sub A (add t 1)` prints as `A - t + 1`, which denotes a
-  different number.  `IdxExpr.fmt` below does not repeat it, and `QParamSys/RoundTrip.lean` is the
-  control that holds it to that.
+  ⚠ `GExpr.prettyP` (the program dialect) parenthesises `+`/`-` on the right; `IdxExpr.fmt` below
+  is precedence-driven and `QParamSys/RoundTrip.lean` is the control that holds it to that.
 -/
+import FormalRV.Core.Symbolic.NExpr
 
 namespace FormalRV.QEC.Parametric
 
@@ -52,68 +42,100 @@ namespace FormalRV.QEC.Parametric
 Named loop variables and symbolic offsets — NOT de Bruijn indices.  This is forced by the
 printability requirement: `sd3[j+1]` is checkable by a human, `sd3[#0+1]` is not. -/
 
-/-- A symbolic index: literals, named parameters/loop variables, and arithmetic. -/
-inductive IdxExpr where
-  | lit (n : Nat)
-  | var (name : String)
-  | add (a b : IdxExpr)
-  | sub (a b : IdxExpr)
-  | mul (a b : IdxExpr)
-  | pow (a b : IdxExpr)
-  /-- **A TABLE ENTRY — `name[i]`.**  ⚠ APPENDED AT THE END, never inserted mid-list: a
-  mid-inductive constructor makes stale `.olean`s misread it as its neighbour and return a
-  PLAUSIBLE number rather than an error.
-
-  ★ WHY THIS IS NOT A CONVENIENCE.  A `ppmrot(pi/2^e)`'s magic count is `tSynth[e]`, and `tSynth`
-  is **defined nowhere** in the `.prog`/`.qppm` corpus — it is a free array parameter, because the
-  T-count of a symbolic-angle rotation depends on the SYNTHESIZER and its error budget (which is
-  why `synthEps` travels beside it).  It is DATA, not a formula.
-
-  ⚠ `LowerRotN.rotAncN` gives `e − 2` at depth `e ≥ 4` and it is tempting to read that as the
-  closed form this constructor could be avoided by.  It is NOT — that is the count for the exact
-  adaptive cascade only. -/
-  | arr (name : String) (i : IdxExpr)
-  /-- **TRUNCATING DIVISION** and **REMAINDER** — `Nat`'s, so `x / 0 = 0` and `x % 0 = x`.
-
-  ★ ADDED FOR A PREDICATE, NOT AN INDEX.  `GPred.testBit c n` IS `(c / 2^n) % 2 = 1` — that is
-  pinned as `testBit_is_shift_mod` (`QParamSpec/Parser.lean:1045`), not a modelling choice.  And a
-  bit test is not an exotic corner: **`bit i of a` IS the Deutsch–Jozsa oracle**, so without these
-  the entire DJ family is unlowerable.
-
-  ⚠ A corpus census that scans INDEX POSITIONS will report `div`/`mod` as confined to one file.
-  That is what happened here, and it was wrong: `testBit` is a PREDICATE CONSTRUCTOR, neither an
-  index nor an operand, so an index-position sweep looks straight past it. -/
-  | div (a b : IdxExpr)
-  | mod (a b : IdxExpr)
-  deriving DecidableEq, Repr, Inhabited
+/-- The `.qec` index expression: the one carrier.  Constructors: `lit var add sub mul pow arr
+(= idx) div mod tableMax ifLt recBand`; `Nat` semantics throughout (`x / 0 = 0`, `x % 0 = x`,
+truncated subtraction, an unbound name or table reads `0`). -/
+abbrev IdxExpr : Type := FormalRV.Symbolic.NExpr
 
 namespace IdxExpr
 
-/-- Tables an index expression may read.  ★ The QEC layer's own copy of `GExpr`'s `ArrEnv`
-(`QParam/GateLang.lean:34`), which it cannot import: `check_layering.py` R2 forbids any file under
-`FormalRV/QEC/` from importing `FormalRV.Shor.*`.  The duplication is two lines and is recorded
-here rather than hidden. -/
-abbrev IdxArrEnv : Type := List (String × (Nat → Nat))
+/-! The constructor names of the carrier, as REAL declarations in this namespace (a `@[match_pattern]`
+abbreviation resolves in patterns and in terms, and — unlike an `export` alias — through a
+restricted `open … (IdxExpr)`).  ⚠ The binders are typed `IdxExpr`, not `NExpr`: field notation on a
+receiver typed `IdxExpr` (`recE.add x`) accepts a function only if one of its parameters is typed literally
+like the receiver. -/
+@[match_pattern] abbrev var (s : String) : FormalRV.Symbolic.NExpr := FormalRV.Symbolic.NExpr.var s
+@[match_pattern] abbrev lit (n : Nat) : FormalRV.Symbolic.NExpr := FormalRV.Symbolic.NExpr.lit n
+@[match_pattern] abbrev add (a b : IdxExpr) : FormalRV.Symbolic.NExpr := FormalRV.Symbolic.NExpr.add a b
+@[match_pattern] abbrev sub (a b : IdxExpr) : FormalRV.Symbolic.NExpr := FormalRV.Symbolic.NExpr.sub a b
+@[match_pattern] abbrev mul (a b : IdxExpr) : FormalRV.Symbolic.NExpr := FormalRV.Symbolic.NExpr.mul a b
+@[match_pattern] abbrev div (a b : IdxExpr) : FormalRV.Symbolic.NExpr := FormalRV.Symbolic.NExpr.div a b
+@[match_pattern] abbrev pow (a b : IdxExpr) : FormalRV.Symbolic.NExpr := FormalRV.Symbolic.NExpr.pow a b
+@[match_pattern] abbrev mod (a b : IdxExpr) : FormalRV.Symbolic.NExpr := FormalRV.Symbolic.NExpr.mod a b
+@[match_pattern] abbrev idx (name : String) (i : IdxExpr) : FormalRV.Symbolic.NExpr := FormalRV.Symbolic.NExpr.idx name i
+@[match_pattern] abbrev ifLt (x y a b : IdxExpr) : FormalRV.Symbolic.NExpr := FormalRV.Symbolic.NExpr.ifLt x y a b
+@[match_pattern] abbrev tableMax (name : String) (bound : IdxExpr) : FormalRV.Symbolic.NExpr := FormalRV.Symbolic.NExpr.tableMax name bound
+@[match_pattern] abbrev recBand (lo hi stride : IdxExpr) : FormalRV.Symbolic.NExpr := FormalRV.Symbolic.NExpr.recBand lo hi stride
+/-- the `.qec` layer's spelling of the table read -/
+@[match_pattern] abbrev arr (name : String) (i : IdxExpr) : FormalRV.Symbolic.NExpr := FormalRV.Symbolic.NExpr.idx name i
 
-/-- Instantiate the parameters.  Truncated subtraction, matching `Nat`.
+/-- Tables an index expression may read — `FormalRV.Symbolic.ArrEnv`, the same shape `GExpr`'s
+`ArrEnv` has; the duplication this abbreviation once recorded is gone. -/
+abbrev IdxArrEnv : Type := FormalRV.Symbolic.ArrEnv
 
-⚠ `aenv` is DEFAULTED, copying `GExpr.eval (env) (aenv : ArrEnv := [])` verbatim.  That default is
-what keeps this change small: every existing call site — and there are many — compiles unchanged,
-and only the exhaustive `match`es on `IdxExpr` need a new arm.
+-- Reference finite table maximum (`FormalRV.Symbolic.tableMaximum`); no monotonicity of the
+-- supplied table is assumed.
+export FormalRV.Symbolic (tableMaximum)
 
+/-- Instantiate the parameters.  Truncated subtraction, matching `Nat`.  ★ THE ONE EVALUATOR,
+`FormalRV.Symbolic.NExpr.eval`, on this layer's function environment; `aenv` is DEFAULTED, so every
+existing call site compiles unchanged; `simp [IdxExpr.eval_var, …]` (the equations below) gives
+every proof the shapes it was written against.  ★ A TOKEN, not a declaration, for the reason
+`GateLang.lean` gives: every spelling elaborates to the one constant.
 ⚠ An unbound table reads `0`, exactly as an unbound `var` does.  That is a silent default and the
 reason `witness` must declare every table a file mentions; the parser is what refuses the gap, not
 this function. -/
-def eval (env : String → Nat) (aenv : IdxArrEnv := []) : IdxExpr → Nat
-  | .lit n => n
-  | .var s => env s
-  | .add a b => eval env aenv a + eval env aenv b
-  | .sub a b => eval env aenv a - eval env aenv b
-  | .mul a b => eval env aenv a * eval env aenv b
-  | .pow a b => eval env aenv a ^ eval env aenv b
-  | .arr nm i => (((aenv.find? (fun p => p.1 == nm)).map Prod.snd).getD (fun _ => 0)) (eval env aenv i)
-  | .div a b => eval env aenv a / eval env aenv b
-  | .mod a b => eval env aenv a % eval env aenv b
+syntax "IdxExpr.eval" (ppSpace colGt term:max)+ : term
+macro_rules | `(IdxExpr.eval $args*) => `(FormalRV.Symbolic.NExpr.eval $args*)
+
+/-! ### The evaluator's equations, in this layer's spelling and in the shapes its proofs use
+
+`IdxExpr.eval` is a token for the one evaluator (see `GateLang.lean`); these are the arm
+equations the former definition generated, spelled in `IdxExpr.eval` on both sides and, for the
+table reads, in the `getD (fun _ => 0)` shape the former arms had.  Every `simp … [IdxExpr.eval,
+…]` of the tree names these instead. -/
+theorem eval_lit (env : String → Nat) (aenv : IdxArrEnv) (n : Nat) :
+    IdxExpr.eval env aenv (.lit n) = n := rfl
+theorem eval_var (env : String → Nat) (aenv : IdxArrEnv) (s : String) :
+    IdxExpr.eval env aenv (.var s) = env s := rfl
+theorem eval_add (env : String → Nat) (aenv : IdxArrEnv) (a b : IdxExpr) :
+    IdxExpr.eval env aenv (.add a b) = IdxExpr.eval env aenv a + IdxExpr.eval env aenv b := rfl
+theorem eval_sub (env : String → Nat) (aenv : IdxArrEnv) (a b : IdxExpr) :
+    IdxExpr.eval env aenv (.sub a b) = IdxExpr.eval env aenv a - IdxExpr.eval env aenv b := rfl
+theorem eval_mul (env : String → Nat) (aenv : IdxArrEnv) (a b : IdxExpr) :
+    IdxExpr.eval env aenv (.mul a b) = IdxExpr.eval env aenv a * IdxExpr.eval env aenv b := rfl
+theorem eval_pow (env : String → Nat) (aenv : IdxArrEnv) (a b : IdxExpr) :
+    IdxExpr.eval env aenv (.pow a b) = IdxExpr.eval env aenv a ^ IdxExpr.eval env aenv b := rfl
+theorem eval_div (env : String → Nat) (aenv : IdxArrEnv) (a b : IdxExpr) :
+    IdxExpr.eval env aenv (.div a b) = IdxExpr.eval env aenv a / IdxExpr.eval env aenv b := rfl
+theorem eval_mod (env : String → Nat) (aenv : IdxArrEnv) (a b : IdxExpr) :
+    IdxExpr.eval env aenv (.mod a b) = IdxExpr.eval env aenv a % IdxExpr.eval env aenv b := rfl
+theorem eval_arr (env : String → Nat) (aenv : IdxArrEnv) (nm : String) (i : IdxExpr) :
+    IdxExpr.eval env aenv (.arr nm i)
+      = (((aenv.find? (fun p => p.1 == nm)).map Prod.snd).getD (fun _ => 0)) (IdxExpr.eval env aenv i) := by
+  show FormalRV.Symbolic.NExpr.eval env aenv (.idx nm i) = _
+  rw [FormalRV.Symbolic.NExpr.eval_idx]
+  unfold FormalRV.Symbolic.tableOf
+  cases aenv.find? (fun p => p.1 == nm) <;> rfl
+theorem eval_idx (env : String → Nat) (aenv : IdxArrEnv) (nm : String) (i : IdxExpr) :
+    IdxExpr.eval env aenv (.idx nm i)
+      = (((aenv.find? (fun p => p.1 == nm)).map Prod.snd).getD (fun _ => 0)) (IdxExpr.eval env aenv i) :=
+  eval_arr env aenv nm i
+theorem eval_tableMax (env : String → Nat) (aenv : IdxArrEnv) (nm : String) (bound : IdxExpr) :
+    IdxExpr.eval env aenv (.tableMax nm bound)
+      = tableMaximum (((aenv.find? (fun p => p.1 == nm)).map Prod.snd).getD (fun _ => 0))
+          (IdxExpr.eval env aenv bound) := by
+  show FormalRV.Symbolic.NExpr.eval env aenv (.tableMax nm bound) = _
+  simp only [FormalRV.Symbolic.NExpr.eval]
+  unfold FormalRV.Symbolic.tableOf
+  cases aenv.find? (fun p => p.1 == nm) <;> rfl
+theorem eval_ifLt (env : String → Nat) (aenv : IdxArrEnv) (x y a b : IdxExpr) :
+    IdxExpr.eval env aenv (.ifLt x y a b)
+      = if IdxExpr.eval env aenv x < IdxExpr.eval env aenv y then IdxExpr.eval env aenv a else IdxExpr.eval env aenv b := rfl
+theorem eval_recBand (env : String → Nat) (aenv : IdxArrEnv) (lo hi st : IdxExpr) :
+    IdxExpr.eval env aenv (.recBand lo hi st)
+      = FormalRV.Symbolic.decodeRecBand (FormalRV.Symbolic.recRegsOf aenv) (IdxExpr.eval env aenv lo)
+          (IdxExpr.eval env aenv hi) (IdxExpr.eval env aenv st) := rfl
 
 /-- Parenthesise when the context binds tighter than the operator. -/
 def wrapP (b : Bool) (s : String) : String := if b then "(" ++ s ++ ")" else s
@@ -130,11 +152,18 @@ def fmt (prec : Nat) : IdxExpr → String
   | .pow a b => wrapP (prec > 30) (fmt 31 a ++ "^" ++ fmt 30 b)
   -- ★ A table read binds tighter than every operator and needs no parentheses of its own: the
   --   brackets ARE the delimiter.  Printed at prec 0 INSIDE them, so `tSynth[j+1]` keeps its `+`.
-  | .arr nm i => nm ++ "[" ++ fmt 0 i ++ "]"
+  | .idx nm i => nm ++ "[" ++ fmt 0 i ++ "]"
   -- `/` and `%` bind exactly as `*` does (level 20, LEFT associative), matching every
   -- conventional reading of `a / b * c`.  The reader's `opInfo` carries the same table.
   | .div a b => wrapP (prec > 20) (fmt 20 a ++ "/" ++ fmt 21 b)
   | .mod a b => wrapP (prec > 20) (fmt 20 a ++ "%" ++ fmt 21 b)
+  -- the exact table maximum, as the OCaml `.qec` printer spells it
+  | .tableMax nm b => "tablemax(" ++ nm ++ ", " ++ fmt 0 b ++ ")"
+  -- the two constructors the `.qec` grammar never writes, in the program dialect's spellings,
+  -- always bracketed so they cannot re-associate on the way back in
+  | .ifLt x y a b =>
+      "(if " ++ fmt 0 x ++ " < " ++ fmt 0 y ++ " then " ++ fmt 0 a ++ " else " ++ fmt 0 b ++ ")"
+  | .recBand lo hi st => "c[" ++ fmt 0 lo ++ ", " ++ fmt 0 hi ++ " : " ++ fmt 0 st ++ ")"
 
 /-- Top-level rendering. -/
 def pretty (e : IdxExpr) : String := fmt 0 e

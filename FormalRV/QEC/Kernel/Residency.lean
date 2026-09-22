@@ -334,7 +334,7 @@ theorem ledger_reads_the_program :
 corridor-only column could never produce. -/
 theorem allocLoop_board (env : String → Nat) (w : Nat) (hw : env "W" = w) :
     progBoardPatches env (.forRange "i" (.lit 0) (.var "W") (.stmt (.alloc slot))) = w := by
-  simp only [progBoardPatches, progLedger, IdxExpr.eval, hw, Nat.sub_zero, Ledger.boardPatches]
+  simp only [progBoardPatches, progLedger, IdxExpr.eval_lit, IdxExpr.eval_var, IdxExpr.eval_add, IdxExpr.eval_sub, IdxExpr.eval_mul, IdxExpr.eval_pow, IdxExpr.eval_div, IdxExpr.eval_mod, IdxExpr.eval_arr, IdxExpr.eval_tableMax, IdxExpr.eval_ifLt, IdxExpr.eval_recBand, hw, Nat.sub_zero, Ledger.boardPatches]
   cases w with
   | zero => rfl
   | succ n =>

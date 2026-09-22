@@ -507,10 +507,10 @@ theorem gPrimes_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
   refine Eq.trans (cost_call_forRange_sum_bdd eenv lenv (f + 53) hfind [cbE] hm rfl hsub
     (fun k => onePrimeAt W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
                 psv o1v o3bv o3cv o4v tanf tbar k)
-    Pv (by simpa [GExpr.eval] using hP) ?_) rfl
+    Pv (by simpa [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand] using hP) ?_) rfl
   intro k hk
   have hiv : (GExpr.var "i").eval (("i", (GExpr.lit 0).eval eenv aenv + k) :: eenv) aenv = k := by
-    simp [GExpr.eval]
+    simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand]
   have hcons : ∀ (s : String), ("i" == s) = false →
       (GExpr.var s).eval (("i", (GExpr.lit 0).eval eenv aenv + k) :: eenv) aenv
         = (GExpr.var s).eval eenv aenv := by
@@ -518,7 +518,7 @@ theorem gPrimes_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
   have hidx : ∀ (nm : String),
       (GExpr.idx nm (GExpr.var "i")).eval (("i", (GExpr.lit 0).eval eenv aenv + k) :: eenv) aenv
         = (GExpr.idx nm (GExpr.lit k)).eval eenv aenv := by
-    intro nm; simp [GExpr.eval]
+    intro nm; simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand]
   refine gOnePrime_elab_cost _ lenv f (.var "i") _ MapExpr.idM rfl
     W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
     (pAtN k - 1) (pAtN k) (k * psv + o1v) (k * psv + o3cv) (k * psv + o3bv) (k * psv + o4v)

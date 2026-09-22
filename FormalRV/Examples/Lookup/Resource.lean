@@ -300,7 +300,7 @@ theorem peval1_segLeafE (hj : (known.map (·.1)).contains "j" = false)
                  (.sub (.sub a1 (.lit 1)) (.var "j")))).isEmpty then _ else _) = _
   rw [if_neg ?hne]
   case hne =>
-    simp only [GPred.freeVars, GExpr.freeVars, hj, if_false, Bool.false_eq_true]
+    simp only [GPred.freeVars, FormalRV.Symbolic.NExpr.freeVars, hj, if_false, Bool.false_eq_true]
     simp
   rfl
 
@@ -380,7 +380,7 @@ theorem seg_ConvC (hj : (known.map (·.1)).contains "j" = false) :
         show a0.eval known aenv - 1 = d
         rw [h0]; omega
       have hsubfv : ((GExpr.sub a0 (.lit 1)).freeVars (known.map (·.1))).isEmpty = true := by
-        simp only [GExpr.freeVars, List.append_nil]
+        simp only [FormalRV.Symbolic.NExpr.freeVars, List.append_nil]
         exact hfv
       have hstab : ∀ (c : Circ) (ce : CostExpr), c.peval1 lookupGenv aenv known = c →
           Circ.costSymN 0 c = some ce → ConvC aenv known (d + 1 + e) c ce :=

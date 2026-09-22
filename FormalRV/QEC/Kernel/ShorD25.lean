@@ -144,7 +144,7 @@ theorem modAdd_merges (R A T : Nat) :
     progMerges (shorEnv R A T) (compileK flatLayout (.lit 25) modAdd) = T * 8 := by
   have h := progMerges_forRange_uniform (shorEnv R A T) "t" (.lit 0) (.var "T")
     (compileK flatLayout (.lit 25) toffoli) 8 (fun _ => toffoli_merges _)
-  simpa [shorEnv, IdxExpr.eval] using h
+  simpa [shorEnv, IdxExpr.eval_lit, IdxExpr.eval_var, IdxExpr.eval_add, IdxExpr.eval_sub, IdxExpr.eval_mul, IdxExpr.eval_pow, IdxExpr.eval_div, IdxExpr.eval_mod, IdxExpr.eval_arr, IdxExpr.eval_tableMax, IdxExpr.eval_ifLt, IdxExpr.eval_recBand] using h
 
 /-- The controlled modular multiplication. -/
 theorem modMul_merges (R A T : Nat) :
@@ -154,10 +154,10 @@ theorem modMul_merges (R A T : Nat) :
     intro i
     have h := progMerges_forRange_uniform (upd (shorEnv R A T) "a" i) "t" (.lit 0) (.var "T")
       (compileK flatLayout (.lit 25) toffoli) 8 (fun _ => toffoli_merges _)
-    simpa [upd, shorEnv, IdxExpr.eval] using h
+    simpa [upd, shorEnv, IdxExpr.eval_lit, IdxExpr.eval_var, IdxExpr.eval_add, IdxExpr.eval_sub, IdxExpr.eval_mul, IdxExpr.eval_pow, IdxExpr.eval_div, IdxExpr.eval_mod, IdxExpr.eval_arr, IdxExpr.eval_tableMax, IdxExpr.eval_ifLt, IdxExpr.eval_recBand] using h
   have h := progMerges_forRange_uniform (shorEnv R A T) "a" (.lit 0) (.var "A")
     (compileK flatLayout (.lit 25) modAdd) (T * 8) huni
-  simpa [shorEnv, IdxExpr.eval] using h
+  simpa [shorEnv, IdxExpr.eval_lit, IdxExpr.eval_var, IdxExpr.eval_add, IdxExpr.eval_sub, IdxExpr.eval_mul, IdxExpr.eval_pow, IdxExpr.eval_div, IdxExpr.eval_mod, IdxExpr.eval_arr, IdxExpr.eval_tableMax, IdxExpr.eval_ifLt, IdxExpr.eval_recBand] using h
 
 /-- **★ THE MODULAR EXPONENTIATION'S SEAM COUNT.** -/
 theorem modExp_merges (R A T : Nat) :
@@ -170,13 +170,13 @@ theorem modExp_merges (R A T : Nat) :
       intro m
       have h := progMerges_forRange_uniform (upd (upd (shorEnv R A T) "j" i) "a" m) "t"
         (.lit 0) (.var "T") (compileK flatLayout (.lit 25) toffoli) 8 (fun _ => toffoli_merges _)
-      simpa [upd, shorEnv, IdxExpr.eval] using h
+      simpa [upd, shorEnv, IdxExpr.eval_lit, IdxExpr.eval_var, IdxExpr.eval_add, IdxExpr.eval_sub, IdxExpr.eval_mul, IdxExpr.eval_pow, IdxExpr.eval_div, IdxExpr.eval_mod, IdxExpr.eval_arr, IdxExpr.eval_tableMax, IdxExpr.eval_ifLt, IdxExpr.eval_recBand] using h
     have h := progMerges_forRange_uniform (upd (shorEnv R A T) "j" i) "a" (.lit 0) (.var "A")
       (compileK flatLayout (.lit 25) modAdd) (T * 8) hinner
-    simpa [upd, shorEnv, IdxExpr.eval] using h
+    simpa [upd, shorEnv, IdxExpr.eval_lit, IdxExpr.eval_var, IdxExpr.eval_add, IdxExpr.eval_sub, IdxExpr.eval_mul, IdxExpr.eval_pow, IdxExpr.eval_div, IdxExpr.eval_mod, IdxExpr.eval_arr, IdxExpr.eval_tableMax, IdxExpr.eval_ifLt, IdxExpr.eval_recBand] using h
   have h := progMerges_forRange_uniform (shorEnv R A T) "j" (.lit 0) (.var "R")
     (compileK flatLayout (.lit 25) modMul) (A * (T * 8)) huni
-  simpa [shorEnv, IdxExpr.eval] using h
+  simpa [shorEnv, IdxExpr.eval_lit, IdxExpr.eval_var, IdxExpr.eval_add, IdxExpr.eval_sub, IdxExpr.eval_mul, IdxExpr.eval_pow, IdxExpr.eval_div, IdxExpr.eval_mod, IdxExpr.eval_arr, IdxExpr.eval_tableMax, IdxExpr.eval_ifLt, IdxExpr.eval_recBand] using h
 
 /-! ### The triangular half. -/
 
@@ -204,12 +204,12 @@ theorem iqft_merges (R A T : Nat) :
     intro i
     have h := progMerges_forRange_uniform (upd (shorEnv R A T) "i" i) "k" (.lit 0) (.var "i")
       (compileK flatLayout (.lit 25) rotation) 2 (fun _ => rotation_merges _)
-    simpa [upd, shorEnv, IdxExpr.eval] using h
+    simpa [upd, shorEnv, IdxExpr.eval_lit, IdxExpr.eval_var, IdxExpr.eval_add, IdxExpr.eval_sub, IdxExpr.eval_mul, IdxExpr.eval_pow, IdxExpr.eval_div, IdxExpr.eval_mod, IdxExpr.eval_arr, IdxExpr.eval_tableMax, IdxExpr.eval_ifLt, IdxExpr.eval_recBand] using h
   have hbody : progMerges (shorEnv R A T) (compileK flatLayout (.lit 25) iqft)
       = sumOver 0 R (fun i => i * 2) := by
     show sumOver ((IdxExpr.lit 0).eval (shorEnv R A T))
       ((IdxExpr.var "R").eval (shorEnv R A T) - (IdxExpr.lit 0).eval (shorEnv R A T)) _ = _
-    simp only [IdxExpr.eval, shorEnv, Nat.sub_zero, if_pos]
+    simp only [IdxExpr.eval_lit, IdxExpr.eval_var, IdxExpr.eval_add, IdxExpr.eval_sub, IdxExpr.eval_mul, IdxExpr.eval_pow, IdxExpr.eval_div, IdxExpr.eval_mod, IdxExpr.eval_arr, IdxExpr.eval_tableMax, IdxExpr.eval_ifLt, IdxExpr.eval_recBand, shorEnv, Nat.sub_zero, if_pos]
     exact congrArg _ (funext huni)
   rw [hbody]
   have := sumOver_double R 0
@@ -321,15 +321,15 @@ theorem modExp_magic (R A T : Nat) :
       have h := Resource.sumOver_uniform
         (fun t => Resource.progMagic (upd (upd (upd (shorEnv R A T) "j" i) "a" m) "t" t)
           (compileK flatLayout (.lit 25) toffoli)) 8 (fun _ => rfl)
-      simpa [Resource.progMagic, upd, shorEnv, IdxExpr.eval] using h T 0
+      simpa [Resource.progMagic, upd, shorEnv, IdxExpr.eval_lit, IdxExpr.eval_var, IdxExpr.eval_add, IdxExpr.eval_sub, IdxExpr.eval_mul, IdxExpr.eval_pow, IdxExpr.eval_div, IdxExpr.eval_mod, IdxExpr.eval_arr, IdxExpr.eval_tableMax, IdxExpr.eval_ifLt, IdxExpr.eval_recBand] using h T 0
     have h := Resource.sumOver_uniform
       (fun a => Resource.progMagic (upd (upd (shorEnv R A T) "j" i) "a" a)
         (compileK flatLayout (.lit 25) modAdd)) (T * 8) hinner
-    simpa [Resource.progMagic, upd, shorEnv, IdxExpr.eval] using h A 0
+    simpa [Resource.progMagic, upd, shorEnv, IdxExpr.eval_lit, IdxExpr.eval_var, IdxExpr.eval_add, IdxExpr.eval_sub, IdxExpr.eval_mul, IdxExpr.eval_pow, IdxExpr.eval_div, IdxExpr.eval_mod, IdxExpr.eval_arr, IdxExpr.eval_tableMax, IdxExpr.eval_ifLt, IdxExpr.eval_recBand] using h A 0
   have h := Resource.sumOver_uniform
     (fun j => Resource.progMagic (upd (shorEnv R A T) "j" j)
       (compileK flatLayout (.lit 25) modMul)) (A * (T * 8)) huni
-  simpa [Resource.progMagic, upd, shorEnv, IdxExpr.eval] using h R 0
+  simpa [Resource.progMagic, upd, shorEnv, IdxExpr.eval_lit, IdxExpr.eval_var, IdxExpr.eval_add, IdxExpr.eval_sub, IdxExpr.eval_mul, IdxExpr.eval_pow, IdxExpr.eval_div, IdxExpr.eval_mod, IdxExpr.eval_arr, IdxExpr.eval_tableMax, IdxExpr.eval_ifLt, IdxExpr.eval_recBand] using h R 0
 
 /-- **★★ THE CONCRETE SYNDROME-EXTRACTION CIRCUIT OF ONE TOFFOLI** at `d = 25`: eight two-patch
 merges of 25 rounds each measure `8 × 25 × 1249 = 249 800` checks, so 249 800 preps, 249 800
@@ -388,18 +388,18 @@ theorem modExp_column (C : Column) (ctoff : Nat)
     intro e he
     have h := C.loop_uniform e "t" (.lit 0) (.var "T")
       (compileK flatLayout (.lit 25) toffoli) ctoff (fun _ => hT _)
-    simpa [IdxExpr.eval, he] using h
+    simpa [IdxExpr.eval_lit, IdxExpr.eval_var, IdxExpr.eval_add, IdxExpr.eval_sub, IdxExpr.eval_mul, IdxExpr.eval_pow, IdxExpr.eval_div, IdxExpr.eval_mod, IdxExpr.eval_arr, IdxExpr.eval_tableMax, IdxExpr.eval_ifLt, IdxExpr.eval_recBand, he] using h
   have hMul : ∀ e : String → Nat, e "T" = T → e "A" = A →
       C.val e (compileK flatLayout (.lit 25) modMul) = A * (T * ctoff) := by
     intro e hTe hAe
     have h := C.loop_uniform e "a" (.lit 0) (.var "A")
       (compileK flatLayout (.lit 25) modAdd) (T * ctoff)
       (fun i => hAdd _ (by simp [upd, hTe]))
-    simpa [IdxExpr.eval, hAe] using h
+    simpa [IdxExpr.eval_lit, IdxExpr.eval_var, IdxExpr.eval_add, IdxExpr.eval_sub, IdxExpr.eval_mul, IdxExpr.eval_pow, IdxExpr.eval_div, IdxExpr.eval_mod, IdxExpr.eval_arr, IdxExpr.eval_tableMax, IdxExpr.eval_ifLt, IdxExpr.eval_recBand, hAe] using h
   have h := C.loop_uniform (shorEnv R A T) "j" (.lit 0) (.var "R")
     (compileK flatLayout (.lit 25) modMul) (A * (T * ctoff))
     (fun i => hMul _ (by simp [upd, shorEnv]) (by simp [upd, shorEnv]))
-  simpa [IdxExpr.eval, shorEnv] using h
+  simpa [IdxExpr.eval_lit, IdxExpr.eval_var, IdxExpr.eval_add, IdxExpr.eval_sub, IdxExpr.eval_mul, IdxExpr.eval_pow, IdxExpr.eval_div, IdxExpr.eval_mod, IdxExpr.eval_arr, IdxExpr.eval_tableMax, IdxExpr.eval_ifLt, IdxExpr.eval_recBand, shorEnv] using h
 
 /-- **★★ THE IQFT LADDER, FOR ANY COLUMN.**  Triangular, so the shortcut does NOT apply and the sum
 is exact.  Stated additively: `2·col + crot·R = crot·R²`, i.e. `col = crot·R(R−1)/2`. -/
@@ -412,7 +412,7 @@ theorem iqft_column (C : Column) (crot : Nat)
     intro i
     have h := C.loop_uniform (upd (shorEnv R A T) "i" i) "k" (.lit 0) (.var "i")
       (compileK flatLayout (.lit 25) rotation) crot (fun _ => hrot _)
-    simpa [IdxExpr.eval, upd] using h
+    simpa [IdxExpr.eval_lit, IdxExpr.eval_var, IdxExpr.eval_add, IdxExpr.eval_sub, IdxExpr.eval_mul, IdxExpr.eval_pow, IdxExpr.eval_div, IdxExpr.eval_mod, IdxExpr.eval_arr, IdxExpr.eval_tableMax, IdxExpr.eval_ifLt, IdxExpr.eval_recBand, upd] using h
   have houter : C.val (shorEnv R A T) (compileK flatLayout (.lit 25) iqft)
       = sumOver 0 R (fun i => i * crot) := by
     have he : compileK flatLayout (.lit 25) iqft
@@ -420,7 +420,7 @@ theorem iqft_column (C : Column) (crot : Nat)
             (compileK flatLayout (.lit 25) (.forRange "k" (.lit 0) (.var "i") rotation)) := rfl
     rw [he, C.loop_exact]
     have hR : (IdxExpr.var "R").eval (shorEnv R A T) - (IdxExpr.lit 0).eval (shorEnv R A T) = R := by
-      simp [IdxExpr.eval, shorEnv]
+      simp [IdxExpr.eval_lit, IdxExpr.eval_var, IdxExpr.eval_add, IdxExpr.eval_sub, IdxExpr.eval_mul, IdxExpr.eval_pow, IdxExpr.eval_div, IdxExpr.eval_mod, IdxExpr.eval_arr, IdxExpr.eval_tableMax, IdxExpr.eval_ifLt, IdxExpr.eval_recBand, shorEnv]
     rw [hR]
     exact congrArg _ (funext hinner)
   rw [houter]
@@ -462,7 +462,7 @@ theorem toffoli_checks_const (env : String → Nat) :
              Compile.surgeryBlock, QECStmt.merge, Gadgets.progChecks_seq,
              Gadgets.progChecks_extract, Gadgets.progChecks_request, Gadgets.progChecks_release,
              Gadgets.progChecks_split, Gadgets.progChecks_decode, Gadgets.progChecks_magic,
-             Gadgets.progChecks_mergeOp, IdxExpr.eval]
+             Gadgets.progChecks_mergeOp, IdxExpr.eval_lit, IdxExpr.eval_var, IdxExpr.eval_add, IdxExpr.eval_sub, IdxExpr.eval_mul, IdxExpr.eval_pow, IdxExpr.eval_div, IdxExpr.eval_mod, IdxExpr.eval_arr, IdxExpr.eval_tableMax, IdxExpr.eval_ifLt, IdxExpr.eval_recBand]
   norm_num [ResourceLayers.rotatedPhys]
 
 theorem rotation_checks_const (env : String → Nat) :
@@ -471,7 +471,7 @@ theorem rotation_checks_const (env : String → Nat) :
              Compile.surgeryBlock, Compile.surgeryBlockCond, QECStmt.merge, Gadgets.progChecks_seq,
              Gadgets.progChecks_extract, Gadgets.progChecks_request, Gadgets.progChecks_release,
              Gadgets.progChecks_split, Gadgets.progChecks_decode, Gadgets.progChecks_magic,
-             Gadgets.progChecks_mergeOp, Gadgets.progChecks_condMerge, IdxExpr.eval]
+             Gadgets.progChecks_mergeOp, Gadgets.progChecks_condMerge, IdxExpr.eval_lit, IdxExpr.eval_var, IdxExpr.eval_add, IdxExpr.eval_sub, IdxExpr.eval_mul, IdxExpr.eval_pow, IdxExpr.eval_div, IdxExpr.eval_mod, IdxExpr.eval_arr, IdxExpr.eval_tableMax, IdxExpr.eval_ifLt, IdxExpr.eval_recBand]
   norm_num [ResourceLayers.rotatedPhys]
 
 /-- **★★ THE WHOLE PROGRAM'S SYNDROME-EXTRACTION CIRCUIT.**  `249 800` checks per Toffoli and
@@ -493,10 +493,10 @@ theorem shor_latency (R A T : Nat) :
   shor_column colLatency 376 84
     (fun _ => by simp [colLatency, toffoli, compileK, Compile.compileStmt, Compile.tBlock,
                        Compile.surgeryBlock, QECStmt.merge, Resource.stmtSyscallLatency,
-                       Resource.demoSyscalls, IdxExpr.eval])
+                       Resource.demoSyscalls, IdxExpr.eval_lit, IdxExpr.eval_var, IdxExpr.eval_add, IdxExpr.eval_sub, IdxExpr.eval_mul, IdxExpr.eval_pow, IdxExpr.eval_div, IdxExpr.eval_mod, IdxExpr.eval_arr, IdxExpr.eval_tableMax, IdxExpr.eval_ifLt, IdxExpr.eval_recBand])
     (fun _ => by simp [colLatency, rotation, compileK, Compile.compileStmt, Compile.tBlock,
                        Compile.surgeryBlock, Compile.surgeryBlockCond, QECStmt.merge,
-                       Resource.stmtSyscallLatency, Resource.demoSyscalls, IdxExpr.eval])
+                       Resource.stmtSyscallLatency, Resource.demoSyscalls, IdxExpr.eval_lit, IdxExpr.eval_var, IdxExpr.eval_add, IdxExpr.eval_sub, IdxExpr.eval_mul, IdxExpr.eval_pow, IdxExpr.eval_div, IdxExpr.eval_mod, IdxExpr.eval_arr, IdxExpr.eval_tableMax, IdxExpr.eval_ifLt, IdxExpr.eval_recBand])
     R A T
 
 /-- **★★ AND ITS MAGIC-STATE DEMAND**, whole program: eight `|T⟩` per Toffoli, one per rotation. -/

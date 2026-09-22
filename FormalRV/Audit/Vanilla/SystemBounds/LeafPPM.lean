@@ -299,7 +299,7 @@ theorem rz_leaf_tallies_by_index (q : GExpr) :
       ∧ measOf (rotToPPM q (rzRotSym q (.lit 2))) = 6
       ∧ measOf (rotToPPM q (rzRotSym q (.lit 3))) = 0 := by
   refine ⟨?_, ?_, ?_, ?_⟩ <;>
-    simp [rotToPPM, rzRotSym, closedE, GExpr.eval, ppmRotSynth,
+    simp [rotToPPM, rzRotSym, closedE, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, ppmRotSynth,
           measOf_quarterRot, measOf_injectTRot]
 
 #verify_clean FormalRV.Audit.Vanilla.SystemBounds.LeafPPM.rz_leaf_tallies_by_index
@@ -322,7 +322,7 @@ theorem rz_leaf_synthesis_stub_hides_its_magic (q : GExpr) :
     magicOf (rotToPPM q (rzRotSym q (.lit 2))) = 1
       ∧ magicOf (rotToPPM q (rzRotSym q (.lit 3))) = 0 := by
   refine ⟨?_, ?_⟩ <;>
-    simp [rotToPPM, rzRotSym, closedE, GExpr.eval, ppmRotSynth, magicOf_injectTRot]
+    simp [rotToPPM, rzRotSym, closedE, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, ppmRotSynth, magicOf_injectTRot]
 
 #verify_clean FormalRV.Audit.Vanilla.SystemBounds.LeafPPM.rz_leaf_synthesis_stub_hides_its_magic
 
@@ -430,7 +430,7 @@ theorem ccx_ppm_tally :
           RotMerge.findPartner, RotMerge.mergeableAt,
           PauliAlgebra.commutesDExact, PauliAlgebra.commutesD?, PauliAlgebra.factorAntiD?,
           PauliAlgebra.sameWireD?, PauliAlgebra.knownDistinct,
-          rotsToPPMFrom, rotAncSlots, closedE, GExpr.eval, QParamPPMAST.seqAll,
+          rotsToPPMFrom, rotAncSlots, closedE, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, QParamPPMAST.seqAll,
           measOf_rotToPPM_pauli, measOf_rotToPPM_quarter, measOf_rotToPPM_inject,
           magicOf_rotToPPM_pauli, magicOf_rotToPPM_quarter, magicOf_rotToPPM_inject]
 
@@ -450,7 +450,7 @@ theorem ccx_merge_is_witness_independent :
         RotMerge.findPartner, RotMerge.mergeableAt,
         PauliAlgebra.commutesDExact, PauliAlgebra.commutesD?, PauliAlgebra.factorAntiD?,
         PauliAlgebra.sameWireD?, PauliAlgebra.knownDistinct,
-        rotsToPPMFrom, rotAncSlots, closedE, GExpr.eval, QParamPPMAST.seqAll,
+        rotsToPPMFrom, rotAncSlots, closedE, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, QParamPPMAST.seqAll,
         measOf_rotToPPM_pauli, measOf_rotToPPM_quarter, measOf_rotToPPM_inject]
 
 #verify_clean FormalRV.Audit.Vanilla.SystemBounds.LeafPPM.ccx_merge_is_witness_independent
@@ -468,7 +468,7 @@ theorem t_ppm_tally : measOf (tToPPM wireA) = 6 ∧ magicOf (tToPPM wireA) = 1 :
           Circ.runDistinct, rzRotSym,
           RotMerge.mergeCliffords, RotMerge.mergeRotsAtDepth, RotMerge.mergeRotsAux,
           RotMerge.mergeableAt,
-          rotsToPPMFrom, rotAncSlots, closedE, GExpr.eval, QParamPPMAST.seqAll,
+          rotsToPPMFrom, rotAncSlots, closedE, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, QParamPPMAST.seqAll,
           measOf_rotToPPM_inject, magicOf_rotToPPM_inject]
 
 #verify_clean FormalRV.Audit.Vanilla.SystemBounds.LeafPPM.t_ppm_tally
@@ -494,7 +494,7 @@ theorem crz1_ppm_tally :
           Circ.runDistinct, cpRungSym,
           RotMerge.mergeCliffords, RotMerge.mergeRotsAtDepth, RotMerge.mergeRotsAux,
           RotMerge.mergeableAt,
-          rotsToPPMFrom, rotAncSlots, closedE, GExpr.eval, QParamPPMAST.seqAll,
+          rotsToPPMFrom, rotAncSlots, closedE, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, QParamPPMAST.seqAll,
           measOf_rotToPPM_inject, magicOf_rotToPPM_inject]
 
 #verify_clean FormalRV.Audit.Vanilla.SystemBounds.LeafPPM.crz1_ppm_tally
@@ -527,7 +527,7 @@ theorem ctrlH_ppm_tally :
           RotMerge.findPartner, RotMerge.mergeableAt,
           PauliAlgebra.commutesDExact, PauliAlgebra.commutesD?, PauliAlgebra.factorAntiD?,
           PauliAlgebra.sameWireD?, PauliAlgebra.knownDistinct,
-          rotsToPPMFrom, rotAncSlots, closedE, GExpr.eval, QParamPPMAST.seqAll,
+          rotsToPPMFrom, rotAncSlots, closedE, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, QParamPPMAST.seqAll,
           measOf_rotToPPM_pauli, measOf_rotToPPM_quarter, measOf_rotToPPM_inject,
           magicOf_rotToPPM_pauli, magicOf_rotToPPM_quarter, magicOf_rotToPPM_inject]
 
@@ -625,7 +625,7 @@ theorem ccx_tally_route_recomputes_and_refuses_the_wrong_numbers :
           RotMerge.findPartner, RotMerge.mergeableAt,
           PauliAlgebra.commutesDExact, PauliAlgebra.commutesD?, PauliAlgebra.factorAntiD?,
           PauliAlgebra.sameWireD?, PauliAlgebra.knownDistinct,
-          rotsToPPMFrom, rotAncSlots, closedE, GExpr.eval, QParamPPMAST.seqAll,
+          rotsToPPMFrom, rotAncSlots, closedE, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, QParamPPMAST.seqAll,
           measOf_rotToPPM_pauli, measOf_rotToPPM_quarter, measOf_rotToPPM_inject,
           magicOf_rotToPPM_pauli, magicOf_rotToPPM_quarter, magicOf_rotToPPM_inject]
 
@@ -837,7 +837,7 @@ theorem clifford_leaves_bracketed : cliffordLeafBrackets := by
           RotMerge.findPartner, RotMerge.mergeableAt,
           PauliAlgebra.commutesDExact, PauliAlgebra.commutesD?, PauliAlgebra.factorAntiD?,
           PauliAlgebra.sameWireD?, PauliAlgebra.knownDistinct,
-          rotsToPPMFrom, rotAncSlots, closedE, GExpr.eval, QParamPPMAST.seqAll,
+          rotsToPPMFrom, rotAncSlots, closedE, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, QParamPPMAST.seqAll,
           measOf_rotToPPM_pauli, measOf_rotToPPM_quarter, measOf_rotToPPM_synth,
           ppmFloor6, LeafSeamTable.ops, seamsTight]
 
@@ -911,7 +911,7 @@ theorem ccx_leaf_local_rule_is_looser :
       ∧ ¬ (measOf (gateToPPM (.CCX wireA wireB wireT)) ≤ seamsTight.ops { t := 7, toff := 1 }) := by
   have hleaf : measOf (gateToPPM (.CCX wireA wireB wireT)) = 46 := by
     simp [gateToPPM, rotsToPPMFrom, gateRotsSym, hRotsSym, cczRotsSym, rotAncSlots,
-          closedE, GExpr.eval, QParamPPMAST.seqAll,
+          closedE, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, QParamPPMAST.seqAll,
           measOf_rotToPPM_quarter, measOf_rotToPPM_inject]
   exact ⟨hleaf, by rw [hleaf]; decide⟩
 
@@ -983,7 +983,7 @@ theorem ppmFloor6_fails_at_two_toffolis :
           RotMerge.findPartner, RotMerge.mergeableAt,
           PauliAlgebra.commutesDExact, PauliAlgebra.commutesD?, PauliAlgebra.factorAntiD?,
           PauliAlgebra.sameWireD?, PauliAlgebra.knownDistinct,
-          rotsToPPMFrom, rotAncSlots, closedE, GExpr.eval, QParamPPMAST.seqAll,
+          rotsToPPMFrom, rotAncSlots, closedE, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, QParamPPMAST.seqAll,
           measOf_rotToPPM_pauli, measOf_rotToPPM_quarter, measOf_rotToPPM_inject]
   refine ⟨rfl, hmeas, ?_, ?_⟩
   · rw [hmeas]; decide

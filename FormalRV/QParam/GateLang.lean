@@ -21,145 +21,120 @@
 -/
 import FormalRV.Core.Gate
 
+import FormalRV.Core.Symbolic.NExpr
+
 namespace FormalRV.Shor.Program.GateLang
 
 /-! ## §0. Environments -/
 
-/-- Variable environment: loop binders and scalar program parameters. -/
-abbrev VarEnv : Type := List (String × Nat)
+/-- Variable environment: loop binders and scalar program parameters — the association list
+    `FormalRV.Symbolic.VarEnv`, the default `ScalarEnv` instance. -/
+abbrev VarEnv : Type := FormalRV.Symbolic.VarEnv
 
 /-- Array-parameter environment. An array parameter is just a parameter that happens to be a
     table (RNS primes, per-window widths, lookup rows). Multi-dimensional tables are flattened
     with the arithmetic already in `GExpr`. -/
-abbrev ArrEnv : Type := List (String × (Nat → Nat))
+abbrev ArrEnv : Type := FormalRV.Symbolic.ArrEnv
 
 /-! ## §1. Parameter expressions -/
 
-/-- Symbolic index/parameter expressions (explicit syntax; the arithmetic gadgets and the Gidney
-    layouts need this much). -/
-inductive GExpr where
-  | var (s : String)
-  | lit (n : Nat)
-  | add (a b : GExpr)
-  | sub (a b : GExpr)
-  | mul (a b : GExpr)
-  | div (a b : GExpr)
-  | pow (a b : GExpr)
-  | mod (a b : GExpr)
-  /-- Array-valued parameter, e.g. `P[k]`, `w[j]`, `off[j]` — the GE2021 per-window widths and
-      the Gidney-2025 RNS tables have no closed form, so they are supplied by an `ArrEnv`. -/
-  | idx (name : String) (i : GExpr)
-  /-- ★★★ `if x < y then a else b` — THE ONE CONDITIONAL, and it exists for exactly one reason:
-      a MULTI-BAND WIRE MAP.
+/-- Symbolic index/parameter expressions.  ★ **`GExpr` IS THE ONE CARRIER**
+`FormalRV.Symbolic.NExpr` (`docs/design/SYMBOLIC_ARITHMETIC_PLAN.md` §9): the constructors
+`var lit add sub mul div pow mod idx ifLt recBand` are its, re-exported below so that `GExpr.var`,
+`.idx n i` in a pattern and `e.pretty` keep resolving; `tableMax` (the `.qec` layer's exact table
+maximum) is the one constructor this layer never wrote and now must handle in an exhaustive match.
+The docstrings of the constructors — why `ifLt` is the one conditional, why `recBand` reads the
+reserved `ArrEnv` key — are on the inductive itself.
 
-      A gadget that owns both inputs `[0,n)` and ancillas `[n, 2n-2)` is placed by
-      `i ↦ if i < n then i else anc + (i - n)`, and before this constructor that map was **not
-      expressible**: `FormalRV/QParamSpec/Core/PlacementLimit.lean` §1 compiles the refutation of the
-      arithmetic encoding `[i ≥ n] = (i-(n-1)) - (i-n)` — the indicator folds at literal `0` and at
-      no symbolic index, because folding it is a CASE ANALYSIS on a symbolic comparison and `GExpr`
-      had no way to write one.  So the missing feature was never a `MapExpr` constructor; it was
-      this.
+★★ **THE LAYER'S METHOD NAMES ARE TOKENS, NOT DECLARATIONS.**  `GExpr.eval`, `GExpr.subst`,
+`GExpr.freeVars`, `GExpr.arrSyms`, `GExpr.prettyP` are term macros for the one function under
+`FormalRV.Symbolic.NExpr`, so every spelling — `GExpr.eval env aenv e`, `e.eval env aenv` on a
+term typed `GExpr`, `a.eval env aenv` on a pattern-bound subterm typed `NExpr` — elaborates to
+the SAME constant, and a hypothesis spelled one way still rewrites a goal spelled another.
+(A declaration alias cannot do this: field notation demands, of the first declaration it finds,
+a parameter typed literally like the receiver, so `export`/`abbrev` aliases break one of the
+two spellings — measured.)  The only consequence: a simp/rw/unfold list must name the constant
+(`FormalRV.Symbolic.NExpr.subst`) or, for the evaluator, the layer's equation lemmas
+(`GExpr.eval_add`, …), which is what the tree does. -/
+abbrev GExpr : Type := FormalRV.Symbolic.NExpr
 
-      ⚠ WHY `ifLt` AND NOT `ite (p : GPred)`.  `GPred` mentions `GExpr`, so a predicate-indexed
-      conditional makes the two types MUTUALLY RECURSIVE, and every exhaustive `GExpr` recursion in
-      this tree would have to become a mutual block.  `<` is the only comparison band selection
-      needs.
+namespace GExpr
+/-! The constructor names of the carrier, as REAL declarations in this namespace (a `@[match_pattern]`
+abbreviation resolves in patterns and in terms, and — unlike an `export` alias — through a
+restricted `open … (GExpr)`).  ⚠ The binders are typed `GExpr`, not `NExpr`: field notation on a
+receiver typed `GExpr` (`recE.add x`) accepts a function only if one of its parameters is typed literally
+like the receiver. -/
+@[match_pattern] abbrev var (s : String) : FormalRV.Symbolic.NExpr := FormalRV.Symbolic.NExpr.var s
+@[match_pattern] abbrev lit (n : Nat) : FormalRV.Symbolic.NExpr := FormalRV.Symbolic.NExpr.lit n
+@[match_pattern] abbrev add (a b : GExpr) : FormalRV.Symbolic.NExpr := FormalRV.Symbolic.NExpr.add a b
+@[match_pattern] abbrev sub (a b : GExpr) : FormalRV.Symbolic.NExpr := FormalRV.Symbolic.NExpr.sub a b
+@[match_pattern] abbrev mul (a b : GExpr) : FormalRV.Symbolic.NExpr := FormalRV.Symbolic.NExpr.mul a b
+@[match_pattern] abbrev div (a b : GExpr) : FormalRV.Symbolic.NExpr := FormalRV.Symbolic.NExpr.div a b
+@[match_pattern] abbrev pow (a b : GExpr) : FormalRV.Symbolic.NExpr := FormalRV.Symbolic.NExpr.pow a b
+@[match_pattern] abbrev mod (a b : GExpr) : FormalRV.Symbolic.NExpr := FormalRV.Symbolic.NExpr.mod a b
+@[match_pattern] abbrev idx (name : String) (i : GExpr) : FormalRV.Symbolic.NExpr := FormalRV.Symbolic.NExpr.idx name i
+@[match_pattern] abbrev ifLt (x y a b : GExpr) : FormalRV.Symbolic.NExpr := FormalRV.Symbolic.NExpr.ifLt x y a b
+@[match_pattern] abbrev tableMax (name : String) (bound : GExpr) : FormalRV.Symbolic.NExpr := FormalRV.Symbolic.NExpr.tableMax name bound
+@[match_pattern] abbrev recBand (lo hi stride : GExpr) : FormalRV.Symbolic.NExpr := FormalRV.Symbolic.NExpr.recBand lo hi stride
+/-- the `.qec` layer's spelling of the table read -/
+@[match_pattern] abbrev arr (name : String) (i : GExpr) : FormalRV.Symbolic.NExpr := FormalRV.Symbolic.NExpr.idx name i
+end GExpr
 
-      ⚠ THIS DOES NOT MAKE A PLACED WIRE EQUAL THE FROZEN ONE.  At symbolic `n` the conditional
-      does not fold — it cannot, that is the point — so a gadget migrated to a banded map has wire
-      expressions that are *correct* and *not syntactically* the ones a placement-by-parameter body
-      writes.  Expressibility is what this buys; `ports-exactly` is still lost, exactly as
-      `PlacementLimit.lean` §3 says. -/
-  | ifLt (x y a b : GExpr)
-  /-- ★★★ **A RECORD BAND, READ AS A VALUE** — `00_GRAMMAR.md` §7's `c[band]` in a `requires`.
-
-      §7: *"`c[band]` IS A VALUE, AND IT MAY APPEAR IN `requires` … in `requires` it is a
-      precondition on records already written, which some other unit's `measure` produced."*  It
-      denotes the LSB-first decoding of the record band (§6): bit `j` is the register content at
-      slot `lo + stride*j`, for `j < ceil((hi - lo)/stride)`.
-
-      ★ ONE CONSTRUCTOR FOR ALL THREE §6 FORMS.  `c[lo,hi)` is `stride = lit 1`; `c[e]` is
-      `lo = e`, `hi = e+1`, `stride = lit 1`.  This is arm-for-arm the shape the SPEC-side twin
-      already has — `QParamExpr.lean`'s `SExpr.bandRead (sp) (lo hi stride)` — and it is the same
-      call for the same reason its docstring gives: a `Band` field would make the two types
-      mutually recursive, so the three expressions are INLINE.
-      ⚠ NO `Space` FIELD.  §7 rules that `requires` may **not** mention `q[…]` (a quantum
-      precondition is `assumes`), so a band read in this language is a RECORD read and nothing
-      else.  The parser never builds one from `q[`.
-
-      ⚠ THE REGISTER CONTENTS COME FROM THE RESERVED `ArrEnv` KEY `recRegsArr` (below), because
-      `GExpr.eval`'s environments are all it has.  That is why `arrSyms` REPORTS that key: without
-      it `gexpr_eval_congr` — "an expression naming no array means the same in every `ArrEnv`" —
-      would be FALSE of this arm. -/
-  | recBand (lo hi stride : GExpr)
-deriving Repr, DecidableEq
-
-/-! ### The reserved supplier of RECORD CONTENTS -/
-
-/-- ★★★ **THE RESERVED `ArrEnv` KEY A `recBand` READS** — slot `j` ↦ its bit (`0`/nonzero).
-
-⚠ **RECORD-INDEXED, NOT WIRE-INDEXED.**  `Ctx.regs` is indexed by WIRE and `Ctx.rbase` is the
-record base — `c[j]` is wire `rbase + j` (`QParamAst.lean:72`).  The offset is applied ONCE, by
-the supplier `recRegsEnv` below, at the one place that knows the base; the node itself is
-0-based and private, exactly as a `c[k]` slot in a circuit is (`Parser.lean`'s `parseSlot`).
-
-★ AN UNSUPPLIED KEY DECODES TO `0`, and that is the same honest neutral `Ctx.regs` already
-declares for itself: *"a band read against an unsupplied register is `0`, and a caller that means
-something else must supply it"* (`QParamExpr.lean:70`).
-
-⚠ `#` cannot occur in a surface identifier, so `#regs` is unforgeable from program text — the same
-guarantee `idxVar` and `recBaseVar` rely on.  A file's own `arrays` declaration can therefore never
-collide with it, and a `requires` can never name it. -/
-def recRegsArr : String := "#regs"
-
-/-- The `ArrEnv` entry a consumer supplies for `c[band]`, built from a wire-indexed register
-    function and the record base.  ★ THIS is where `Ctx.rbase` enters: pass `recRegsEnv c.rbase
-    c.regs` and slot `j` reads wire `rbase + j`. -/
-def recRegsEnv (rbase : Nat) (regs : Nat → Bool) : String × (Nat → Nat) :=
-  (recRegsArr, fun j => if regs (rbase + j) then 1 else 0)
-
-/-- The record contents in force, `fun _ => 0` when the caller supplies none. -/
-def recRegsOf (aenv : ArrEnv) : Nat → Nat :=
-  ((aenv.find? (fun p => p.1 == recRegsArr)).map (·.2)).getD (fun _ => 0)
-
-/-- ★ **THE LSB-FIRST DECODE, §6's rule and no other.**  Bit `j` sits at `lo + stride*j`, and the
-    band holds `ceil((hi - lo)/stride)` slots.
-
-⚠ `stride = 0` DECODES TO `0` rather than diverging or reading slot `lo` forever — the same guard
-`Band.wires` and `SExpr.bandRead` already take on a zero stride. -/
-def decodeRecBand (regs : Nat → Nat) (lo hi stride : Nat) : Nat :=
-  if stride == 0 then 0
-  else (List.range ((hi - lo + stride - 1) / stride)).foldl
-         (fun acc j => acc + (if regs (lo + stride * j) != 0 then 2 ^ j else 0)) 0
+/-! ### The reserved supplier of RECORD CONTENTS — `FormalRV.Symbolic`'s, re-exported -/
+export FormalRV.Symbolic (recRegsArr recRegsEnv recRegsOf decodeRecBand)
 
 /-- Evaluate an index expression under a variable environment (and, if the expression mentions
-    array parameters, an array environment — which defaults to empty). -/
-def GExpr.eval (env : VarEnv) (aenv : ArrEnv := []) : GExpr → Nat
-  | .var s   => ((env.find? (fun p => p.1 == s)).map (·.2)).getD 0
-  | .lit n   => n
-  | .add a b => a.eval env aenv + b.eval env aenv
-  | .sub a b => a.eval env aenv - b.eval env aenv
-  | .mul a b => a.eval env aenv * b.eval env aenv
-  | .div a b => a.eval env aenv / b.eval env aenv
-  | .pow a b => a.eval env aenv ^ b.eval env aenv
-  | .mod a b => a.eval env aenv % b.eval env aenv
-  | .idx n i =>
-      match aenv.find? (fun p => p.1 == n) with
-      | some p => p.2 (i.eval env aenv)
-      | none   => 0
-  | .ifLt x y a b =>
-      if x.eval env aenv < y.eval env aenv then a.eval env aenv else b.eval env aenv
-  -- ★ §6's LSB-first decode of a record band.  The contents come from the RESERVED `ArrEnv` key,
-  --   so this arm reads `aenv` exactly as `.idx` does — and `arrSyms` says so.
-  | .recBand lo hi st =>
-      decodeRecBand (recRegsOf aenv) (lo.eval env aenv) (hi.eval env aenv) (st.eval env aenv)
+    array parameters, an array environment — which defaults to empty).  ★ THE ONE EVALUATOR,
+    `FormalRV.Symbolic.NExpr.eval`; this is its name in the program layer. -/
+/- ⚠ The evaluator has an optional parameter, so its token is the APPLIED form only: a bare
+   constant would be eta-expanded with the default and then refuse its explicit arguments. -/
+syntax "GExpr.eval" (ppSpace colGt term:max)+ : term
+macro_rules | `(GExpr.eval $args*) => `(FormalRV.Symbolic.NExpr.eval $args*)
+
+/-! ### The evaluator's equations, in this layer's spelling and in the shapes its proofs use
+
+These are the arm equations the former definition generated, one per constructor, in the
+association-list environment and in the `find?` shapes the proofs were written against.  Every
+`simp … [GExpr.eval, …]` of the tree names these (plan §9). -/
+theorem GExpr.eval_var (env : VarEnv) (aenv : ArrEnv) (s : String) :
+    GExpr.eval env aenv (.var s) = ((env.find? (fun p => p.1 == s)).map (·.2)).getD 0 := rfl
+theorem GExpr.eval_lit (env : VarEnv) (aenv : ArrEnv) (n : Nat) :
+    GExpr.eval env aenv (.lit n) = n := rfl
+theorem GExpr.eval_add (env : VarEnv) (aenv : ArrEnv) (a b : GExpr) :
+    GExpr.eval env aenv (.add a b) = GExpr.eval env aenv a + GExpr.eval env aenv b := rfl
+theorem GExpr.eval_sub (env : VarEnv) (aenv : ArrEnv) (a b : GExpr) :
+    GExpr.eval env aenv (.sub a b) = GExpr.eval env aenv a - GExpr.eval env aenv b := rfl
+theorem GExpr.eval_mul (env : VarEnv) (aenv : ArrEnv) (a b : GExpr) :
+    GExpr.eval env aenv (.mul a b) = GExpr.eval env aenv a * GExpr.eval env aenv b := rfl
+theorem GExpr.eval_div (env : VarEnv) (aenv : ArrEnv) (a b : GExpr) :
+    GExpr.eval env aenv (.div a b) = GExpr.eval env aenv a / GExpr.eval env aenv b := rfl
+theorem GExpr.eval_pow (env : VarEnv) (aenv : ArrEnv) (a b : GExpr) :
+    GExpr.eval env aenv (.pow a b) = GExpr.eval env aenv a ^ GExpr.eval env aenv b := rfl
+theorem GExpr.eval_mod (env : VarEnv) (aenv : ArrEnv) (a b : GExpr) :
+    GExpr.eval env aenv (.mod a b) = GExpr.eval env aenv a % GExpr.eval env aenv b := rfl
+theorem GExpr.eval_idx (env : VarEnv) (aenv : ArrEnv) (n : String) (i : GExpr) :
+    GExpr.eval env aenv (.idx n i)
+      = match aenv.find? (fun p => p.1 == n) with
+        | some p => p.2 (GExpr.eval env aenv i)
+        | none   => 0 := rfl
+theorem GExpr.eval_ifLt (env : VarEnv) (aenv : ArrEnv) (x y a b : GExpr) :
+    GExpr.eval env aenv (.ifLt x y a b)
+      = if GExpr.eval env aenv x < GExpr.eval env aenv y then GExpr.eval env aenv a
+        else GExpr.eval env aenv b := rfl
+theorem GExpr.eval_tableMax (env : VarEnv) (aenv : ArrEnv) (n : String) (b : GExpr) :
+    GExpr.eval env aenv (.tableMax n b)
+      = FormalRV.Symbolic.tableMaximum (FormalRV.Symbolic.tableOf aenv n) (GExpr.eval env aenv b) := rfl
+theorem GExpr.eval_recBand (env : VarEnv) (aenv : ArrEnv) (lo hi st : GExpr) :
+    GExpr.eval env aenv (.recBand lo hi st)
+      = decodeRecBand (recRegsOf aenv) (GExpr.eval env aenv lo) (GExpr.eval env aenv hi)
+          (GExpr.eval env aenv st) := rfl
 
 /-- Is this node an `add`/`sub`?  Used to parenthesize a RIGHT operand of `+`/`-`. -/
-private def GExpr.isAddSub : GExpr → Bool
+def _root_.FormalRV.Symbolic.NExpr.isAddSub : FormalRV.Symbolic.NExpr → Bool
   | .add _ _ | .sub _ _ => true
   | _                   => false
 
-/-- Render, parenthesizing `+`/`-` under a tighter operator.
+/-- Render, parenthesizing `+`/`-` under a tighter operator — the PROGRAM dialect (`·`, `^(…)`).
 
 ⚠⚠ THE RIGHT OPERAND OF `+`/`-` MUST BE PARENTHESIZED WHEN IT IS ITSELF `+`/`-`.
 `+`/`-` read LEFT-associatively, so without this `add a (sub b c)` and `sub (add a b) c` BOTH
@@ -170,13 +145,15 @@ invisible in the printed circuit.
 Found 2026-08-14 by the `FormalRV/QParamSpec/` round-trip harness, which could not read the shipped library
 back.  The sibling index language already did this correctly — see
 `FormalRV/QEC/Parametric/RenderCheck.lean:185-186`, pinning `A - (t + 1)` against `A - t + 1`. -/
-def GExpr.prettyP (paren : Bool) : GExpr → String
+def _root_.FormalRV.Symbolic.NExpr.prettyP (paren : Bool) : FormalRV.Symbolic.NExpr → String
   | .var s   => s
   | .lit n   => toString n
   -- ⚠ NO `+ 0` / `0 +` SIMPLIFICATION.  It was display-only and it made `x+0` and `x` print
   -- identically — harmless arithmetically (0 is a unit) but it broke faithful round-tripping:
   -- `FormalRV/QParamSpec/`'s harness could not read `encodeAdapter` back, because its index really is
   -- `… + 0`.  A printer that hides structure misleads its reader; the extra `+0` is the price.
+  -- (The simplification pass of plan §3.7 re-spells the TREE before printing; the printer itself
+  -- stays faithful.)
   | .add a b => (if paren then "(" else "") ++ a.prettyP false ++ "+" ++ b.prettyP b.isAddSub ++ (if paren then ")" else "")
   | .sub a b => (if paren then "(" else "") ++ a.prettyP false ++ "-" ++ b.prettyP b.isAddSub ++ (if paren then ")" else "")
   -- ⚠ ALWAYS PARENTHESISED: a conditional has the lowest precedence here, so an unbracketed
@@ -189,6 +166,10 @@ def GExpr.prettyP (paren : Bool) : GExpr → String
   | .pow a b => a.prettyP true ++ "^(" ++ b.prettyP false ++ ")"
   | .mod a b => (if paren then "(" else "") ++ a.prettyP true ++ " mod " ++ b.prettyP true ++ (if paren then ")" else "")
   | .idx n i => n ++ "[" ++ i.prettyP false ++ "]"
+  -- The `.qec` layer's exact table maximum, in the spelling `Gexpr.pp` gives it; the program
+  -- reader never builds one, so this arm exists for exhaustiveness and for `tablemax` columns
+  -- that travel through the shared carrier.
+  | .tableMax n b => "tablemax(" ++ n ++ ", " ++ b.prettyP false ++ ")"
   -- ★ THE SURFACE SPELLING OF §6, AND IT ROUND-TRIPS.  A `lit 1` stride prints as the CONTIGUOUS
   --   form `c[lo, hi)` — which is what the parser builds it from — so re-reading the printed text
   --   gives back this very node.  Any other stride prints the `: s` it carries.
@@ -198,13 +179,21 @@ def GExpr.prettyP (paren : Bool) : GExpr → String
       "c[" ++ lo.prettyP false ++ ", " ++ hi.prettyP false
         ++ (match st with | .lit 1 => "" | _ => " : " ++ st.prettyP false) ++ ")"
 
-/-- Render an index expression (with correct operator precedence). -/
-def GExpr.pretty (e : GExpr) : String := e.prettyP false
+/- The other names are bare tokens at `max` precedence: ordinary application supplies the
+   arguments, so `es.map GExpr.prettyP`-style partial uses parse as before. -/
+syntax:max "GExpr.prettyP" : term
+macro_rules | `(GExpr.prettyP) => `(FormalRV.Symbolic.NExpr.prettyP)
+
+/-- Render an index expression in the program dialect (with correct operator precedence).
+⚠ A real declaration with a `GExpr`-typed binder, NOT a token: the `.qec` layer has its own
+`IdxExpr.pretty` (another dialect), so `e.pretty` resolves on a term typed `GExpr`, and on a
+subterm typed `NExpr` it fails loudly and is qualified by hand rather than picking a dialect. -/
+def GExpr.pretty (e : GExpr) : String := FormalRV.Symbolic.NExpr.prettyP false e
 
 /-! ### Scope checking — a typo must not silently read as qubit 0 -/
 
 /-- Free variables of a parameter expression. -/
-def GExpr.freeVars (bound : List String) : GExpr → List String
+def _root_.FormalRV.Symbolic.NExpr.freeVars (bound : List String) : FormalRV.Symbolic.NExpr → List String
   | .var s   => if bound.contains s then [] else [s]
   | .lit _   => []
   | .add a b | .sub a b | .mul a b | .div a b | .pow a b | .mod a b =>
@@ -212,27 +201,36 @@ def GExpr.freeVars (bound : List String) : GExpr → List String
   | .idx _ i => i.freeVars bound
   | .ifLt x y a b =>
       x.freeVars bound ++ y.freeVars bound ++ a.freeVars bound ++ b.freeVars bound
+  | .tableMax _ b => b.freeVars bound
   -- ⚠ NO RESERVED NAME IS REPORTED HERE.  A `recBand` reads its contents from the `ArrEnv` key
   --   `recRegsArr`, not from a VARIABLE, so the three sub-expressions are the whole of what this
   --   node can name.  `arrSyms` is where the reserved key is declared.
   | .recBand lo hi st => lo.freeVars bound ++ hi.freeVars bound ++ st.freeVars bound
 
+syntax:max "GExpr.freeVars" : term
+macro_rules | `(GExpr.freeVars) => `(FormalRV.Symbolic.NExpr.freeVars)
+
 /-- Array parameters referenced by a parameter expression. -/
-def GExpr.arrSyms : GExpr → List String
+def _root_.FormalRV.Symbolic.NExpr.arrSyms : FormalRV.Symbolic.NExpr → List String
   | .var _ | .lit _ => []
   | .add a b | .sub a b | .mul a b | .div a b | .pow a b | .mod a b => a.arrSyms ++ b.arrSyms
   | .idx n i => n :: i.arrSyms
   | .ifLt x y a b => x.arrSyms ++ y.arrSyms ++ a.arrSyms ++ b.arrSyms
+  -- a table maximum reads the table exactly as `.idx` does
+  | .tableMax n b => n :: b.arrSyms
   -- ★★ THE RESERVED KEY IS REPORTED, exactly as `.idx` reports its array's name.  `eval` reads
   --   `aenv` at `recRegsArr`, so an arm that hid that would make `gexpr_eval_congr`
   --   (`ArrEnvIrrelevance.lean`: `arrSyms = [] → eval is `ArrEnv`-independent) FALSE.
   --   ⚠ The scope check that refuses an UNDECLARED array must skip it — see
   --   `QParamSpec/Parser.lean` §checkFile, where it is filtered by name.
-  | .recBand lo hi st => recRegsArr :: (lo.arrSyms ++ hi.arrSyms ++ st.arrSyms)
+  | .recBand lo hi st => FormalRV.Symbolic.recRegsArr :: (lo.arrSyms ++ hi.arrSyms ++ st.arrSyms)
 
-namespace GExpr
+syntax:max "GExpr.arrSyms" : term
+macro_rules | `(GExpr.arrSyms) => `(FormalRV.Symbolic.NExpr.arrSyms)
+
 /-- Capture-free substitution of parameters in an index expression. -/
-def subst (σ : List (String × GExpr)) : GExpr → GExpr
+def _root_.FormalRV.Symbolic.NExpr.subst (σ : List (String × FormalRV.Symbolic.NExpr)) :
+    FormalRV.Symbolic.NExpr → FormalRV.Symbolic.NExpr
   | .var s   => match σ.find? (fun p => p.1 == s) with | some p => p.2 | none => .var s
   | .lit n   => .lit n
   | .add a b => .add (a.subst σ) (b.subst σ)
@@ -243,8 +241,14 @@ def subst (σ : List (String × GExpr)) : GExpr → GExpr
   | .mod a b => .mod (a.subst σ) (b.subst σ)
   | .idx n i => .idx n (i.subst σ)
   | .ifLt x y a b => .ifLt (x.subst σ) (y.subst σ) (a.subst σ) (b.subst σ)
+  | .tableMax n b => .tableMax n (b.subst σ)
   | .recBand lo hi st => .recBand (lo.subst σ) (hi.subst σ) (st.subst σ)
-end GExpr
+
+syntax:max "GExpr.subst" : term
+macro_rules | `(GExpr.subst) => `(FormalRV.Symbolic.NExpr.subst)
+
+/-- The inductive's own `noConfusion`, under the name the layer's proofs cite. -/
+noncomputable abbrev GExpr.noConfusion := @FormalRV.Symbolic.NExpr.noConfusion
 
 /-- Predicates over PARAMETERS (not qubit values): the repo's gadget definitions branch on the bits
     of a constant (`cond (c.testBit n) …`) and on `c = 0`, so the language must express that. -/
@@ -334,6 +338,8 @@ def closedE : GExpr → Bool
   | .add a b | .sub a b | .mul a b | .div a b | .pow a b | .mod a b => closedE a && closedE b
   | .idx _ _ => false
   | .ifLt x y a b => closedE x && closedE y && closedE a && closedE b
+  -- a table maximum reads a table, as `.idx` does
+  | .tableMax _ _ => false
   -- ⚠ A RECORD BAND IS NEVER CLOSED, for the reason `.idx` is not: it READS AN ENVIRONMENT (the
   --   reserved `recRegsArr` key), so it does NOT mean the same thing in every one.
   | .recBand _ _ _ => false
@@ -348,34 +354,35 @@ theorem closedE_eval : ∀ (e : GExpr), closedE e = true →
   | add a b iha ihb =>
       intro h env aenv
       simp only [closedE, Bool.and_eq_true] at h
-      simp only [GExpr.eval, iha h.1 env aenv, ihb h.2 env aenv]
+      simp only [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, iha h.1 env aenv, ihb h.2 env aenv]
   | sub a b iha ihb =>
       intro h env aenv
       simp only [closedE, Bool.and_eq_true] at h
-      simp only [GExpr.eval, iha h.1 env aenv, ihb h.2 env aenv]
+      simp only [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, iha h.1 env aenv, ihb h.2 env aenv]
   | mul a b iha ihb =>
       intro h env aenv
       simp only [closedE, Bool.and_eq_true] at h
-      simp only [GExpr.eval, iha h.1 env aenv, ihb h.2 env aenv]
+      simp only [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, iha h.1 env aenv, ihb h.2 env aenv]
   | div a b iha ihb =>
       intro h env aenv
       simp only [closedE, Bool.and_eq_true] at h
-      simp only [GExpr.eval, iha h.1 env aenv, ihb h.2 env aenv]
+      simp only [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, iha h.1 env aenv, ihb h.2 env aenv]
   | pow a b iha ihb =>
       intro h env aenv
       simp only [closedE, Bool.and_eq_true] at h
-      simp only [GExpr.eval, iha h.1 env aenv, ihb h.2 env aenv]
+      simp only [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, iha h.1 env aenv, ihb h.2 env aenv]
   | mod a b iha ihb =>
       intro h env aenv
       simp only [closedE, Bool.and_eq_true] at h
-      simp only [GExpr.eval, iha h.1 env aenv, ihb h.2 env aenv]
+      simp only [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, iha h.1 env aenv, ihb h.2 env aenv]
   | idx n i ih => intro h; simp [closedE] at h
+  | tableMax n b ih => intro h; simp [closedE] at h
   | recBand lo hi st _ _ _ => intro h; simp [closedE] at h
   | ifLt x y a b ihx ihy iha ihb =>
       intro h env aenv
       simp only [closedE, Bool.and_eq_true] at h
       obtain ⟨⟨⟨hx, hy⟩, ha⟩, hb⟩ := h
-      simp only [GExpr.eval, ihx hx env aenv, ihy hy env aenv, iha ha env aenv, ihb hb env aenv]
+      simp only [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, ihx hx env aenv, ihy hy env aenv, iha ha env aenv, ihb hb env aenv]
 
 /-- A map BODY, in the bound local index `#i`.
 

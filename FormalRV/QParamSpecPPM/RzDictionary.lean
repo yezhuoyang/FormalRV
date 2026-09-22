@@ -76,7 +76,7 @@ theorem ideal_rz (dim : Nat) (env : VarEnv) (aenv : ArrEnv) (off : Nat)
         (off + q.eval env aenv))) ρ := by
   have heval : (rzRotSym q k).eval env aenv off =
       (⟨true, ⟨k.eval env aenv + 1⟩, [⟨off + q.eval env aenv, PKind.z⟩]⟩ : RotN) := by
-    simp [rzRotSym, RotSym.eval, GExpr.eval, PReg.offset]
+    simp [rzRotSym, RotSym.eval, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, PReg.offset]
   unfold idealRotations
   simp only [List.map_cons, List.map_nil, RotN.denoteSeq, Matrix.one_mul, heval,
     RotN.denote, RotN.theta, RAngleN.val, if_true]

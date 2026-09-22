@@ -501,7 +501,7 @@ theorem measure_band_costExpr_R1 (env : VarEnv) :
       = (List.range (look env "m")).foldl
           (fun acc _ => acc + ({ cliff := 1, meas := 1 } : Cost)) {} := by
     show (List.range ((GExpr.var "m").eval env [] - (GExpr.lit 0).eval env [])).foldl _ _ = _
-    simp only [GExpr.eval, Nat.sub_zero]
+    simp only [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, Nat.sub_zero]
     rfl
   rw [h, FormalRV.Examples.DJ.Spec.foldl_const_cliff]
   simp [List.length_range]
@@ -516,7 +516,7 @@ theorem nparH_band_costExpr_R0 (env : VarEnv) :
       = (List.range (look env "m")).foldl
           (fun acc _ => acc + ({ cliff := 1 } : Cost)) {} := by
     show (List.range ((GExpr.var "m").eval env [] - (GExpr.lit 0).eval env [])).foldl _ _ = _
-    simp only [GExpr.eval, Nat.sub_zero]
+    simp only [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, Nat.sub_zero]
     rfl
   rw [h, FormalRV.Examples.DJ.Spec.foldl_const_cliff]
   simp [List.length_range]
@@ -685,7 +685,7 @@ theorem flag_mem_of_guard_false
   refine (Circ.mem_wires_forRange_iff env aenv "w" (GExpr.lit 0) (GExpr.var "bits") _ 1).mpr
     ⟨0, by simpa using hbits, ?_⟩
   show (1 : Nat) ∈ (if p.eval (("w", (GExpr.lit 0).eval env aenv + 0) :: env) aenv then _ else _)
-  simp only [GExpr.eval, Nat.add_zero] at hp ⊢
+  simp only [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, Nat.add_zero] at hp ⊢
   rw [hp]
   simp only [Bool.false_eq_true, if_false]
   refine Circ.mem_wires_seq_right _ aenv A _
@@ -693,7 +693,7 @@ theorem flag_mem_of_guard_false
       (Circ.mem_wires_seq_right _ aenv C _
         (Circ.mem_wires_seq_right _ aenv D _ ?_)))
   show (1 : Nat) ∈ [ctrlE.eval _ aenv, (GExpr.lit 1).eval _ aenv]
-  simp [GExpr.eval]
+  simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand]
 
 /-- ★★★★ **THE COMPARISON FLAG IS TOUCHED AT EVERY `W`-ADMITTED POINT AND EVERY TRIP INDEX.**
     This is `shor_R_depth_of_flag_in_multiplier`'s hypothesis `h`, discharged — modulo the

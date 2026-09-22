@@ -466,7 +466,7 @@ theorem mulAccConst_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     intro k
     exact ctrlAddConst_elab_cost (aenv := aenv) _ lenv f _ _ _ _ _
       (MapExpr.gen (.var "#i")) rfl bv ((cv * 2 ^ k) % 2 ^ bv)
-      (by simpa using hbE) (by simp [GExpr.eval, hbE, hcE])
+      (by simpa using hbE) (by simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, hbE, hcE])
   have hloop := FormalRV.QParamSpec.BasisCostAlgebra.cost_call_forRange_sum
     (genv := cxGadgets) (aenv := aenv) eenv lenv (f + 12) hfind
     [bitsE, cstE, srcE, accE, addE] hm rfl hsub (mulAccCell bv cv) hcell
@@ -587,7 +587,7 @@ theorem mulInPlaceConst_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
         (MapExpr.gen (.var "#i")) rfl bv (by simpa using hbE))
       (mulAccConst_elab_cost (aenv := aenv) eenv lenv f _ _ _ _ _
         (MapExpr.gen (.var "#i")) rfl bv ((2 ^ bv - civ) % 2 ^ bv)
-        (by simpa using hbE) (by simp [GExpr.eval, hbE, hiE])))) ?_
+        (by simpa using hbE) (by simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, hbE, hiE])))) ?_
   simp only [Option.some_inj, mulInPlaceCost, accSwapCost, mulAcc_rot, mulAcc_meas,
     FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, Cost.mk.injEq]
   and_intros <;> first | trivial | omega
@@ -631,7 +631,7 @@ theorem mulAccConstLow_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     intro k
     exact ctrlAddConst_elab_cost (aenv := aenv) _ lenv f _ _ _ _ _
       (MapExpr.gen (.var "#i")) rfl bv ((cv * 2 ^ k) % 2 ^ bv)
-      (by simpa using hbE) (by simp [GExpr.eval, hbE, hcE])
+      (by simpa using hbE) (by simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, hbE, hcE])
   have hloop := FormalRV.QParamSpec.BasisCostAlgebra.cost_call_forRange_sum
     (genv := cxGadgets) (aenv := aenv) eenv lenv (f + 12) hfind
     [bitsE, lowE, cstE, srcE, accE, addE] hm rfl hsub (mulAccCell bv cv) hcell
@@ -690,7 +690,7 @@ theorem mulFromLowConst_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
         (MapExpr.gen (.var "#i")) rfl bv (by simpa using hbE))
       (mulAccConst_elab_cost (aenv := aenv) eenv lenv f _ _ _ _ _
         (MapExpr.gen (.var "#i")) rfl bv ((2 ^ bv - civ) % 2 ^ bv)
-        (by simpa using hbE) (by simp [GExpr.eval, hbE, hiE])))) ?_
+        (by simpa using hbE) (by simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, hbE, hiE])))) ?_
   simp only [Option.some_inj, mulFromLowCost, accSwapCost, mulAccLow_rot, mulAccLow_meas,
     mulAcc_rot, mulAcc_meas, FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, Cost.mk.injEq]
   and_intros <;> first | trivial | omega

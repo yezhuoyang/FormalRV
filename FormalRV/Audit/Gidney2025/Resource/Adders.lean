@@ -248,14 +248,14 @@ theorem gPrepMaskedP_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     by_cases hb : pv.testBit k
     · have hq : (GPred.testBit (GExpr.lit (pE.eval eenv aenv)) (GExpr.var "j")).eval
           (("j", (GExpr.lit 0).eval eenv aenv + k) :: eenv) aenv = true := by
-        simp [GPred.eval, GExpr.eval, hpE, hb]
+        simp [GPred.eval, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, hpE, hb]
       rw [show f + 2 = f + 1 + 1 from rfl,
           FormalRV.QParam.elab_ite_true gGadgets aenv (f + 1) _ hq,
           FormalRV.QParam.elab_CX, gMaskCell, if_pos hb]
       rfl
     · have hq : (GPred.testBit (GExpr.lit (pE.eval eenv aenv)) (GExpr.var "j")).eval
           (("j", (GExpr.lit 0).eval eenv aenv + k) :: eenv) aenv = false := by
-        simp [GPred.eval, GExpr.eval, hpE, hb]
+        simp [GPred.eval, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, hpE, hb]
       rw [show f + 2 = f + 1 + 1 from rfl,
           FormalRV.QParam.elab_ite_false gGadgets aenv (f + 1) _ hq,
           FormalRV.QParam.elab_skip, gMaskCell, if_neg hb]
@@ -297,14 +297,14 @@ theorem gPrepConst_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     by_cases hb : dv.testBit k
     · have hq : (GPred.testBit (GExpr.lit (dE.eval eenv aenv)) (GExpr.var "j")).eval
           (("j", (GExpr.lit 0).eval eenv aenv + k) :: eenv) aenv = true := by
-        simp [GPred.eval, GExpr.eval, hdE, hb]
+        simp [GPred.eval, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, hdE, hb]
       rw [show f + 2 = f + 1 + 1 from rfl,
           FormalRV.QParam.elab_ite_true gGadgets aenv (f + 1) _ hq,
           FormalRV.QParam.elab_X, gMaskCell, if_pos hb]
       rfl
     · have hq : (GPred.testBit (GExpr.lit (dE.eval eenv aenv)) (GExpr.var "j")).eval
           (("j", (GExpr.lit 0).eval eenv aenv + k) :: eenv) aenv = false := by
-        simp [GPred.eval, GExpr.eval, hdE, hb]
+        simp [GPred.eval, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, hdE, hb]
       rw [show f + 2 = f + 1 + 1 from rfl,
           FormalRV.QParam.elab_ite_false gGadgets aenv (f + 1) _ hq,
           FormalRV.QParam.elab_skip, gMaskCell, if_neg hb]
@@ -407,12 +407,12 @@ theorem gidneyAddNoCarry_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat
     · by_cases hk : j - k = 0
       · refine FormalRV.QParamSpec.Core.Ledger.elab_ite_neg
           (Q := fun c => Circ.costN? 0 lenv aenv c = some (gRevCell j k))
-          gGadgets aenv (f + 12) _ _ _ (by simp [GPred.eval, GExpr.eval, hnE, hk]) ?_
+          gGadgets aenv (f + 12) _ _ _ (by simp [GPred.eval, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, hnE, hk]) ?_
         rw [gRevCell, if_pos hk]
         exact gidneyMeasFirstRev_elab_cost _ lenv (f + 1) _ _ rfl
       · refine FormalRV.QParamSpec.Core.Ledger.elab_ite_pos
           (Q := fun c => Circ.costN? 0 lenv aenv c = some (gRevCell j k))
-          gGadgets aenv (f + 12) _ _ _ (by simp [GPred.eval, GExpr.eval, hnE, hk]) ?_
+          gGadgets aenv (f + 12) _ _ _ (by simp [GPred.eval, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, hnE, hk]) ?_
         rw [gRevCell, if_neg hk]
         exact gidneyMeasInteriorRev_elab_cost _ lenv f _ _ rfl
     · simp only [Option.some_inj, Cost.mk.injEq, gRevCell_sum]
@@ -423,7 +423,7 @@ theorem gidneyAddNoCarry_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat
       (gFinalCxCascade_elab_cost eenv lenv (f + 11) _ _ rfl (j + 2) hnE)
       hloop)) ?_
   · show (GExpr.sub nE (.lit 1)).eval eenv aenv = j + 1
-    simp only [GExpr.eval, hnE]; omega
+    simp only [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, hnE]; omega
   · simp only [Option.some_inj, FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, Cost.mk.injEq]
     and_intros <;> first | omega | trivial
 
@@ -551,7 +551,7 @@ theorem gidneyModAddBack_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat
               (elabAt gGadgets aenv (f + 19) eenv
                 (Circ.cif _ (Circ.X _))) = some ({ cliff := 1 } : Cost) from rfl))))) ?_
   · show (GExpr.add bitsE (.lit 1)).eval eenv aenv = j + 2
-    simp only [GExpr.eval, hbE]
+    simp only [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, hbE]
   · simp only [Option.some_inj, FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, backCost, condAddCost,
       Cost.mk.injEq, show j + 1 + 1 = j + 2 from rfl]
     and_intros <;> first | omega | trivial

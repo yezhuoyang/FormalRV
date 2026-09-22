@@ -169,18 +169,18 @@ them a modular exponentiation rather than the same operation repeated.
 `ShorD25`'s program fails this: §4 proves its Toffoli does not mention `j` at all. -/
 theorem exponent_index_reaches_the_wire (j₁ j₂ : Nat) (h : j₁ ≠ j₂) (env : String → Nat) :
     (xw (.lit j₁)).eval env ≠ (xw (.lit j₂)).eval env := by
-  simpa [xw, IdxExpr.eval] using h
+  simpa [xw, IdxExpr.eval_lit, IdxExpr.eval_var, IdxExpr.eval_add, IdxExpr.eval_sub, IdxExpr.eval_mul, IdxExpr.eval_pow, IdxExpr.eval_div, IdxExpr.eval_mod, IdxExpr.eval_arr, IdxExpr.eval_tableMax, IdxExpr.eval_ifLt, IdxExpr.eval_recBand] using h
 
 /-- **★ THE ADDER INDEX REACHES A WIRE.** -/
 theorem adder_index_reaches_the_wire (t₁ t₂ : Nat) (h : t₁ ≠ t₂) (env : String → Nat) :
     (yw (.lit t₁)).eval env ≠ (yw (.lit t₂)).eval env := by
-  simp only [yw, IdxExpr.eval]
+  simp only [yw, IdxExpr.eval_lit, IdxExpr.eval_var, IdxExpr.eval_add, IdxExpr.eval_sub, IdxExpr.eval_mul, IdxExpr.eval_pow, IdxExpr.eval_div, IdxExpr.eval_mod, IdxExpr.eval_arr, IdxExpr.eval_tableMax, IdxExpr.eval_ifLt, IdxExpr.eval_recBand]
   omega
 
 /-- **★ AND SO DOES THE ADDITION INDEX.** -/
 theorem addition_index_reaches_the_wire (a₁ a₂ : Nat) (h : a₁ ≠ a₂) (env : String → Nat) :
     (ww (.lit a₁)).eval env ≠ (ww (.lit a₂)).eval env := by
-  simp only [ww, IdxExpr.eval]
+  simp only [ww, IdxExpr.eval_lit, IdxExpr.eval_var, IdxExpr.eval_add, IdxExpr.eval_sub, IdxExpr.eval_mul, IdxExpr.eval_pow, IdxExpr.eval_div, IdxExpr.eval_mod, IdxExpr.eval_arr, IdxExpr.eval_tableMax, IdxExpr.eval_ifLt, IdxExpr.eval_recBand]
   omega
 
 /-! ### ★★ THE BANDS DO NOT COLLIDE. -/
@@ -190,14 +190,14 @@ theorem addition_index_reaches_the_wire (a₁ a₂ : Nat) (h : a₁ ≠ a₂) (e
 theorem exponent_product_disjoint (env : String → Nat) (j t : IdxExpr)
     (hj : j.eval env < Rreg.eval env) :
     (xw j).eval env ≠ (yw t).eval env := by
-  simp only [xw, yw, IdxExpr.eval] at *
+  simp only [xw, yw, IdxExpr.eval_lit, IdxExpr.eval_var, IdxExpr.eval_add, IdxExpr.eval_sub, IdxExpr.eval_mul, IdxExpr.eval_pow, IdxExpr.eval_div, IdxExpr.eval_mod, IdxExpr.eval_arr, IdxExpr.eval_tableMax, IdxExpr.eval_ifLt, IdxExpr.eval_recBand] at *
   omega
 
 /-- **★★ PRODUCT AND WORK REGISTERS ARE DISJOINT.** -/
 theorem product_work_disjoint (env : String → Nat) (t a : IdxExpr)
     (ht : t.eval env < Treg.eval env) :
     (yw t).eval env ≠ (ww a).eval env := by
-  simp only [yw, ww, IdxExpr.eval] at *
+  simp only [yw, ww, IdxExpr.eval_lit, IdxExpr.eval_var, IdxExpr.eval_add, IdxExpr.eval_sub, IdxExpr.eval_mul, IdxExpr.eval_pow, IdxExpr.eval_div, IdxExpr.eval_mod, IdxExpr.eval_arr, IdxExpr.eval_tableMax, IdxExpr.eval_ifLt, IdxExpr.eval_recBand] at *
   omega
 
 /-- **★★ AND NO MAGIC PATCH ALIASES A DATA QUBIT** — the defect that made `ShorD25`'s magic patches
@@ -205,7 +205,7 @@ collide with data patches `0,1,2`.  The magic band starts above the work registe
 theorem magic_above_data (env : String → Nat) (a : IdxExpr) (k : Nat)
     (ha : a.eval env < Areg.eval env) :
     (ww a).eval env ≠ (mw k).eval env := by
-  simp only [ww, mw, mBase, IdxExpr.eval] at *
+  simp only [ww, mw, mBase, IdxExpr.eval_lit, IdxExpr.eval_var, IdxExpr.eval_add, IdxExpr.eval_sub, IdxExpr.eval_mul, IdxExpr.eval_pow, IdxExpr.eval_div, IdxExpr.eval_mod, IdxExpr.eval_arr, IdxExpr.eval_tableMax, IdxExpr.eval_ifLt, IdxExpr.eval_recBand] at *
   omega
 
 /-- ...and the three magic patches are distinct from one another. -/
@@ -213,7 +213,7 @@ theorem magic_patches_distinct (env : String → Nat) :
     (mw 0).eval env ≠ (mw 1).eval env
       ∧ (mw 1).eval env ≠ (mw 2).eval env
       ∧ (mw 0).eval env ≠ (mw 2).eval env := by
-  refine ⟨?_, ?_, ?_⟩ <;> · simp only [mw, mBase, IdxExpr.eval]; omega
+  refine ⟨?_, ?_, ?_⟩ <;> · simp only [mw, mBase, IdxExpr.eval_lit, IdxExpr.eval_var, IdxExpr.eval_add, IdxExpr.eval_sub, IdxExpr.eval_mul, IdxExpr.eval_pow, IdxExpr.eval_div, IdxExpr.eval_mod, IdxExpr.eval_arr, IdxExpr.eval_tableMax, IdxExpr.eval_ifLt, IdxExpr.eval_recBand]; omega
 
 /-! ## §3b. ★★ THE ROTATION WEIGHT DOMINATES THE REPO'S PROVED COLUMN.
 
@@ -274,14 +274,14 @@ theorem old_toffoli_wires_ignore_j (env : String → Nat) (j₁ j₂ : Nat) :
       (IdxExpr.var "M").eval (upd env "j" j₁))
       = ((IdxExpr.var "t").eval (upd env "j" j₂), (IdxExpr.var "a").eval (upd env "j" j₂),
          (IdxExpr.var "M").eval (upd env "j" j₂)) := by
-  simp [IdxExpr.eval, upd]
+  simp [IdxExpr.eval_lit, IdxExpr.eval_var, IdxExpr.eval_add, IdxExpr.eval_sub, IdxExpr.eval_mul, IdxExpr.eval_pow, IdxExpr.eval_div, IdxExpr.eval_mod, IdxExpr.eval_arr, IdxExpr.eval_tableMax, IdxExpr.eval_ifLt, IdxExpr.eval_recBand, upd]
 
 /-- **★★ THE INDEXED TOFFOLI DOES NOT.**  Its control wire is the exponent qubit `x[j]`, so two
 different modexp trips genuinely act on different qubits.  Stated beside the previous theorem so the
 difference is attributable to the indexing and not to how the wires are read. -/
 theorem indexed_toffoli_wires_read_j (env : String → Nat) (j₁ j₂ : Nat) (h : j₁ ≠ j₂) :
     (xw (.var "j")).eval (upd env "j" j₁) ≠ (xw (.var "j")).eval (upd env "j" j₂) := by
-  simpa [xw, IdxExpr.eval, upd] using h
+  simpa [xw, IdxExpr.eval_lit, IdxExpr.eval_var, IdxExpr.eval_add, IdxExpr.eval_sub, IdxExpr.eval_mul, IdxExpr.eval_pow, IdxExpr.eval_div, IdxExpr.eval_mod, IdxExpr.eval_arr, IdxExpr.eval_tableMax, IdxExpr.eval_ifLt, IdxExpr.eval_recBand, upd] using h
 
 /-- **★★ AND ITS MAGIC PATCHES ALIAS DATA PATCHES.**  Under `ShorD25.shorEnv`, which binds only
 `R`, `A`, `T`, the free name `M` evaluates to `0`, so the three magic patches are `0, 1, 2` — the
@@ -290,13 +290,13 @@ theorem old_magic_aliases_data (R A T : Nat) :
     (IdxExpr.var "M").eval (ShorD25.shorEnv R A T) = 0
       ∧ (IdxExpr.add (.var "M") (.lit 1)).eval (ShorD25.shorEnv R A T) = 1
       ∧ (IdxExpr.add (.var "M") (.lit 2)).eval (ShorD25.shorEnv R A T) = 2 := by
-  refine ⟨?_, ?_, ?_⟩ <;> simp [IdxExpr.eval, ShorD25.shorEnv]
+  refine ⟨?_, ?_, ?_⟩ <;> simp [IdxExpr.eval_lit, IdxExpr.eval_var, IdxExpr.eval_add, IdxExpr.eval_sub, IdxExpr.eval_mul, IdxExpr.eval_pow, IdxExpr.eval_div, IdxExpr.eval_mod, IdxExpr.eval_arr, IdxExpr.eval_tableMax, IdxExpr.eval_ifLt, IdxExpr.eval_recBand, ShorD25.shorEnv]
 
 /-- **★ THE INDEXED PROGRAM DOES NOT HAVE THAT DEFECT** — its magic band is above the data, and at
 any positive register sizes it is not patch `0`. -/
 theorem indexed_magic_is_not_zero (R N A T : Nat) (hR : 0 < R) :
     (mw 0).eval (envI R N A T) ≠ 0 := by
-  simp [mw, mBase, Rreg, Nreg, IdxExpr.eval, envI]
+  simp [mw, mBase, Rreg, Nreg, IdxExpr.eval_lit, IdxExpr.eval_var, IdxExpr.eval_add, IdxExpr.eval_sub, IdxExpr.eval_mul, IdxExpr.eval_pow, IdxExpr.eval_div, IdxExpr.eval_mod, IdxExpr.eval_arr, IdxExpr.eval_tableMax, IdxExpr.eval_ifLt, IdxExpr.eval_recBand, envI]
   omega
 
 /-! ## §5. ★ THE COST SHAPE IS UNCHANGED.

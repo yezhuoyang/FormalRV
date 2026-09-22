@@ -105,7 +105,10 @@ let rec enc : expr -> string = function
   | Arr (n, i) -> "(arr " ^ name n ^ " " ^ enc i ^ ")"
   | TableMax (n, b) -> "(tmax " ^ name n ^ " " ^ enc b ^ ")"
   | IfLt (x, y, a, b) -> "(if " ^ enc x ^ " " ^ enc y ^ " " ^ enc a ^ " " ^ enc b ^ ")"
-  | Sum (v, bd, b) -> "(sum " ^ name v ^ " " ^ enc bd ^ " " ^ enc b ^ ")"
+  (* A bounded sum never crosses the pipe: `canon` abstracts it as an opaque atom first (below),
+     which is exactly what the normaliser did with it — a `Σ` is a resource-column atom, not an
+     index — and the one Lean carrier has no binder (plan §9). *)
+  | Sum _ -> raise (Refused "a bounded sum is abstracted before encoding")
   | RecBand _ -> raise (Refused "a record band has no index image")
 
 let enc_idx = enc
@@ -145,13 +148,6 @@ let rec dec (toks : string list) : expr * string list =
                  | ")" :: r3 -> ((if op = "arr" then Arr (n, i) else TableMax (n, i)), r3)
                  | _ -> bad ("missing `)` after " ^ op))
             | _ -> bad (op ^ " needs a name"))
-       | "sum" ->
-           (match rest with
-            | n :: r1 ->
-                let x, r2 = dec r1 in
-                let y, r3 = dec r2 in
-                (match r3 with ")" :: r4 -> (Sum (n, x, y), r4) | _ -> bad "missing `)` after sum")
-            | _ -> bad "sum needs a name")
        | "if" ->
            let x, r1 = dec rest in
            let y, r2 = dec r1 in
@@ -171,10 +167,45 @@ let decode (answer : string) : expr =
 
 (** The canonical re-spelling — `IdxExpr.canon` / `GExpr.canon`; an expression with no index
     image (a record band) comes back unchanged. *)
-let canon (e : expr) : expr =
-  match enc e with
+(* ★ A BOUNDED SUM IS AN OPAQUE ATOM.  The normaliser never rewrote inside a `Σ` (it was an atom
+   of the normal form, with its bound and body normalised); the one Lean carrier has no binder,
+   so the abstraction moves here: each sum becomes a fresh placeholder variable `#sumK` — `#`
+   cannot occur in a surface identifier, so no name in the expression collides — its bound and
+   body are canonicalised on their own, and the placeholder is put back as a TREE after decoding.
+   Value preservation is the atom argument of the normal form itself: the answer is valid for
+   every assignment of the atoms, in particular for the sum's value. *)
+let rec canon (e : expr) : expr =
+  let sums : (string * expr) list ref = ref [] in
+  let rec abstract = function
+    | Sum (v, bd, b) ->
+        let nm = Printf.sprintf "#sum%d" (List.length !sums) in
+        sums := (nm, Sum (v, canon bd, canon b)) :: !sums;
+        Var nm
+    | Add (a, b) -> Add (abstract a, abstract b)
+    | Sub (a, b) -> Sub (abstract a, abstract b)
+    | Mul (a, b) -> Mul (abstract a, abstract b)
+    | Pow (a, b) -> Pow (abstract a, abstract b)
+    | Div (a, b) -> Div (abstract a, abstract b)
+    | Mod (a, b) -> Mod (abstract a, abstract b)
+    | Arr (n, i) -> Arr (n, abstract i)
+    | TableMax (n, b) -> TableMax (n, abstract b)
+    | IfLt (x, y, a, b) -> IfLt (abstract x, abstract y, abstract a, abstract b)
+    | (Lit _ | Var _ | RecBand _) as x -> x in
+  let rec restore = function
+    | Var nm when List.mem_assoc nm !sums -> List.assoc nm !sums
+    | Add (a, b) -> Add (restore a, restore b)
+    | Sub (a, b) -> Sub (restore a, restore b)
+    | Mul (a, b) -> Mul (restore a, restore b)
+    | Pow (a, b) -> Pow (restore a, restore b)
+    | Div (a, b) -> Div (restore a, restore b)
+    | Mod (a, b) -> Mod (restore a, restore b)
+    | Arr (n, i) -> Arr (n, restore i)
+    | TableMax (n, b) -> TableMax (n, restore b)
+    | IfLt (x, y, a, b) -> IfLt (restore x, restore y, restore a, restore b)
+    | (Lit _ | Var _ | Sum _ | RecBand _) as x -> x in
+  match enc (abstract e) with
   | exception Refused _ -> e
-  | req -> decode (ok (ask ("norm " ^ req)))
+  | req -> restore (decode (ok (ask ("norm " ^ req))))
 
 let canon_idx = canon
 let canon_gexpr = canon

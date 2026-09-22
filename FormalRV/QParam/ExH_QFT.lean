@@ -132,12 +132,12 @@ exercises. These are lemmas about `GExpr.eval`, not a spec, so `SPEC_NORM` rule 
 private theorem eval_var_cons_ne {v w : String} (h : (v == w) = false) (m : Nat)
     (env : VarEnv) (aenv : ArrEnv) :
     (GExpr.var w).eval ((v, m) :: env) aenv = (GExpr.var w).eval env aenv := by
-  simp [GExpr.eval, List.find?, h]
+  simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, List.find?, h]
 
 /-- A `cons` under the SAME name shadows whatever was there. -/
 private theorem eval_var_cons_self (v : String) (m : Nat) (env : VarEnv) (aenv : ArrEnv) :
     (GExpr.var v).eval ((v, m) :: env) aenv = m := by
-  simp [GExpr.eval, List.find?]
+  simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, List.find?]
 
 /-! ## §2. LAYER 1 — ELABORATION
 

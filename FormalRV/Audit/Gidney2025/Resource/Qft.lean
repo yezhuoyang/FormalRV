@@ -860,14 +860,14 @@ theorem gPowerProduct_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
              , rot   := ∑ u ∈ Finset.range (kv - 1), (ppTrip u).rot
              , meas  := ∑ u ∈ Finset.range (kv - 1), (ppTrip u).meas } := by
     refine cost_forRange_body_sum lenv (f + 3) eenv "i" (.lit 1) (.lit (kE.eval eenv aenv)) _
-      ppTrip (kv - 1) (by simp [GExpr.eval, hkE]) ?_
+      ppTrip (kv - 1) (by simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, hkE]) ?_
     intro u _
     -- the inner loop is a CONSTANT-cell `for` of `2^(1+u) − 1` trips
     have hbind : ((GExpr.pow (.lit 2) (.var "i")).eval
         (("i", (GExpr.lit 1).eval eenv aenv + u) :: eenv) aenv)
           - ((GExpr.lit 1).eval (("i", (GExpr.lit 1).eval eenv aenv + u) :: eenv) aenv)
         = 2 ^ (u + 1) - 1 := by
-      simp [GExpr.eval, Nat.add_comm]
+      simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, Nat.add_comm]
     have hinner := cost_forRange_body_sum (aenv := aenv) lenv (f + 1)
       (("i", (GExpr.lit 1).eval eenv aenv + u) :: eenv) "S" (.lit 1)
       (GExpr.pow (.lit 2) (.var "i"))
@@ -1020,14 +1020,14 @@ theorem gPowerProductRelease_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f :
              , rot   := ∑ u ∈ Finset.range kv, (ppRelTrip kv u).rot
              , meas  := ∑ u ∈ Finset.range kv, (ppRelTrip kv u).meas } := by
     refine cost_forRange_body_sum lenv (f + 10) eenv "i" (.lit 0) (.lit (kE.eval eenv aenv)) _
-      (ppRelTrip kv) kv (by simp [GExpr.eval, hkE]) ?_
+      (ppRelTrip kv) kv (by simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, hkE]) ?_
     intro u _
     have hbind : ((GExpr.pow (.lit 2)
           (GExpr.sub (GExpr.sub (.lit (kE.eval eenv aenv)) (.lit 1)) (.var "i"))).eval
             (("i", (GExpr.lit 0).eval eenv aenv + u) :: eenv) aenv)
           - ((GExpr.lit 1).eval (("i", (GExpr.lit 0).eval eenv aenv + u) :: eenv) aenv)
         = 2 ^ (kv - 1 - u) - 1 := by
-      simp [GExpr.eval, hkE]
+      simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, hkE]
     refine Eq.trans (cost_forRange_body_sum (aenv := aenv) lenv (f + 9)
       (("i", (GExpr.lit 0).eval eenv aenv + u) :: eenv) "S" (.lit 1) _ _
       (fun _ => ({ cliff := 5, meas := 1 } : Cost)) (2 ^ (kv - 1 - u) - 1) hbind
@@ -1044,7 +1044,7 @@ theorem gPowerProductRelease_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f :
       = some { cliff := kv } := by
     refine Eq.trans (cost_forRange_body_sum lenv (f + 9) eenv "i" (.lit 0)
       (.lit (kE.eval eenv aenv)) _ (fun _ => ({ cliff := 1 } : Cost)) kv
-      (by simp [GExpr.eval, hkE]) (fun j _ => cost_elab_CX lenv _ (f + 8) _ _)) ?_
+      (by simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, hkE]) (fun j _ => cost_elab_CX lenv _ (f + 8) _ _)) ?_
     congr 1
     simp
   refine Eq.trans (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq hrel
@@ -1094,18 +1094,18 @@ theorem gLookupPP_table_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
   refine Eq.trans (cost_forRange_body_sum lenv (f + 2) eenv "S" (.lit 0)
     (GExpr.pow (.lit 2) (.lit av)) _
     (fun s => ({ cliff := popCount (tb (tv + s)) Wv } : Cost)) (2 ^ av)
-    (by simp [GExpr.eval]) ?_) ?_
+    (by simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand]) ?_) ?_
   · intro s _
     refine Eq.trans (cost_forRange_body_sum (aenv := aenv) lenv (f + 1)
       (("S", (GExpr.lit 0).eval eenv aenv + s) :: eenv) "jOut" (.lit 0) (.lit Wv) _
-      (gMaskCell (tb (tv + s))) Wv (by simp [GExpr.eval]) ?_) ?_
+      (gMaskCell (tb (tv + s))) Wv (by simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand]) ?_) ?_
     · intro j _
       by_cases hb : (tb (tv + s)).testBit j
       · have hq : (GPred.testBit (GExpr.idx "Tanf" (GExpr.add (.lit tv) (.var "S")))
             (GExpr.var "jOut")).eval
               (("jOut", (GExpr.lit 0).eval (("S", (GExpr.lit 0).eval eenv aenv + s) :: eenv) aenv + j)
                 :: ("S", (GExpr.lit 0).eval eenv aenv + s) :: eenv) aenv = true := by
-          simp [GPred.eval, GExpr.eval, haenv, hb]
+          simp [GPred.eval, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, haenv, hb]
         rw [show f + 1 = f + 1 from rfl, FormalRV.QParam.elab_ite_true gGadgets aenv f _ hq,
             gMaskCell, if_pos hb]
         cases f with
@@ -1115,7 +1115,7 @@ theorem gLookupPP_table_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
             (GExpr.var "jOut")).eval
               (("jOut", (GExpr.lit 0).eval (("S", (GExpr.lit 0).eval eenv aenv + s) :: eenv) aenv + j)
                 :: ("S", (GExpr.lit 0).eval eenv aenv + s) :: eenv) aenv = false := by
-          simp [GPred.eval, GExpr.eval, haenv, hb]
+          simp [GPred.eval, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, haenv, hb]
         rw [FormalRV.QParam.elab_ite_false gGadgets aenv f _ hq, gMaskCell, if_neg hb]
         cases f with
         | zero => rfl
@@ -1409,7 +1409,7 @@ theorem gLookupPP_R_count_parsed_holds (dim av Wv tv : Nat) (tb : Nat → Nat)
 theorem gLookupPP_channels_carry_one_table (dim a W tOff : Nat) (tb : Nat → Nat) (j : Nat) :
     (gCtxPP dim a W tOff tb).lookupArr "Tanf" j
       = (((GExpr.idx "Tanf" (.lit j)).eval [] [("Tanf", tb)] : ℕ) : ℂ) := by
-  simp [Ctx.lookupArr, gCtxPP, GExpr.eval]
+  simp [Ctx.lookupArr, gCtxPP, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand]
 
 /-- ⚠⚠⚠ **THE EMPTY TABLE IS A DIFFERENT NUMBER, AND THIS COLUMN IS NOT PROVED AT IT.**  §19's
     `lookupPP_table_is_load_bearing` measured `40` vs `28` on the CIRCUIT; this is the same gap on
@@ -1672,7 +1672,7 @@ theorem gLoop1_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
             (GExpr.mul (.var "j") (.lit (w1E.eval eenv aenv))))).eval
             (("j", (GExpr.lit 0).eval eenv aenv + k) :: eenv) aenv
         = min w1v (mv - k * w1v) := by
-      simp only [GExpr.eval, List.find?_cons, beq_self_eq_true, Option.map_some,
+      simp only [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, List.find?_cons, beq_self_eq_true, Option.map_some,
         Option.getD_some, hw1E, hmE, Nat.zero_add]
       rcases Nat.lt_or_ge w1v (mv - k * w1v) with h | h
       · rw [if_pos h]; omega
@@ -1681,7 +1681,7 @@ theorem gLoop1_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
           (GExpr.mul (.var "j") (GExpr.pow (.lit 2) (.lit (w1E.eval eenv aenv))))).eval
             (("j", (GExpr.lit 0).eval eenv aenv + k) :: eenv) aenv
         = tv + k * 2 ^ w1v := by
-      simp only [GExpr.eval, List.find?_cons, beq_self_eq_true, Option.map_some,
+      simp only [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, List.find?_cons, beq_self_eq_true, Option.map_some,
         Option.getD_some, hw1E, htE, Nat.zero_add]
     -- ⚠ THE FIVE FUELS ARE NOT THE SAME NUMBER.  Cell fuel is `f + 21`; the `seq` spine spends one
     -- per level, so `cxCascade` sits at `f + 20` (`f + 17` + 3), `lookupPP` at `f + 19`
@@ -1707,7 +1707,7 @@ theorem gLoop1_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     · show (GExpr.lit (DE.eval eenv aenv)).eval _ aenv = Dv
       simpa using hDE
     · show (GExpr.lit (DE.eval eenv aenv)).eval _ aenv = Dv - 2 + 2
-      simp only [GExpr.eval, hDE]; omega
+      simp only [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, hDE]; omega
     · show (GExpr.lit (DE.eval eenv aenv)).eval _ aenv = Dv
       simpa using hDE
     · congr 1

@@ -4,7 +4,7 @@
   Reads `compiler/_scratch/nat_poly/corpus_canon.tsv` (rows `dialect<TAB>source<TAB>canonical`
   written by `compiler/test/nat_poly_agreement.ml --canon`) and checks, per row:
 
-    values  — `norm (toN source) = norm (toN canonical)` in the VERIFIED normaliser, which by
+    values  — `norm source = norm canonical` in the VERIFIED normaliser, which by
               `eq_of_norm_eq` means the OCaml canonical text denotes the source's value in
               every environment (this is the soundness check of the unverified twin);
     bytes   — Lean's own canonical text (`GExpr.canon` / `IdxExpr.canon` through the layer's
@@ -43,16 +43,14 @@ def checkG (t : Tally) (src canon : String) : Tally :=
     match Exercise.Parser.parseExpr canon with
     | .error e => note { t with unparsedCanon := t.unparsedCanon + 1 } s!"g canonical unparsed: {canon.take 80} ({e.take 60})"
     | .ok gc =>
-      match GExpr.toN gs, GExpr.toN gc with
-      | some ns, some nc =>
-        if norm ns != norm nc then
-          note { t with valueMismatch := t.valueMismatch + 1 } s!"g VALUE mismatch: {src.take 80}  vs  {canon.take 80}"
-        else
-          let mine := match GExpr.canon gs with | some c => c.pretty | none => "<refused>"
-          if mine != canon then
-            note { t with byteMismatch := t.byteMismatch + 1 } s!"g byte mismatch:\n    ocaml {canon.take 120}\n    lean  {mine.take 120}"
-          else { t with agreed := t.agreed + 1 }
-      | _, _ => { t with noImage := t.noImage + 1 }
+      -- `GExpr` IS the carrier: the parses are the normaliser's inputs
+      if norm ns != norm nc then
+        note { t with valueMismatch := t.valueMismatch + 1 } s!"g VALUE mismatch: {src.take 80}  vs  {canon.take 80}"
+      else
+        let mine := match GExpr.canon gs with | some c => c.pretty | none => "<refused>"
+        if mine != canon then
+          note { t with byteMismatch := t.byteMismatch + 1 } s!"g byte mismatch:\n    ocaml {canon.take 120}\n    lean  {mine.take 120}"
+        else { t with agreed := t.agreed + 1 }
 
 def checkI (t : Tally) (src canon : String) : Tally :=
   match FormalRV.QParamQEC.parseIdx src with
@@ -61,7 +59,7 @@ def checkI (t : Tally) (src canon : String) : Tally :=
     match FormalRV.QParamQEC.parseIdx canon with
     | none => note { t with unparsedCanon := t.unparsedCanon + 1 } s!"i canonical unparsed: {canon.take 80}"
     | some ec =>
-      if norm (IdxExpr.toN es) != norm (IdxExpr.toN ec) then
+      if norm es != norm ec then
         note { t with valueMismatch := t.valueMismatch + 1 } s!"i VALUE mismatch: {src.take 80}  vs  {canon.take 80}"
       else
         let mine := match IdxExpr.canon es with | some c => c.pretty | none => "<refused>"

@@ -298,7 +298,7 @@ theorem wcCell_cost {genv : GadgetEnv} (F : Nat) (ctrl : GExpr) (WD PB PS TV : N
         (show (GPred.testBit mask
             (GExpr.sub (GExpr.sub (GExpr.lit WD) (GExpr.lit 1)) (GExpr.var "k"))).eval
               (("k", k) :: env) aenv = true from by
-          show Nat.testBit (GExpr.eval (("k", k) :: env) aenv mask) _ = true
+          show Nat.testBit (FormalRV.Symbolic.NExpr.eval (("k", k) :: env) aenv mask) _ = true
           rw [hm]; exact h) _ _]
     rfl
   · rw [if_neg h,
@@ -306,7 +306,7 @@ theorem wcCell_cost {genv : GadgetEnv} (F : Nat) (ctrl : GExpr) (WD PB PS TV : N
         (show (GPred.testBit mask
             (GExpr.sub (GExpr.sub (GExpr.lit WD) (GExpr.lit 1)) (GExpr.var "k"))).eval
               (("k", k) :: env) aenv = false from by
-          show Nat.testBit (GExpr.eval (("k", k) :: env) aenv mask) _ = false
+          show Nat.testBit (FormalRV.Symbolic.NExpr.eval (("k", k) :: env) aenv mask) _ = false
           rw [hm]; simpa using h) _ _]
     rfl
 
@@ -516,7 +516,7 @@ theorem ulIteration_cost_G (F W WD PB PS TO TV : Nat) (vE : GExpr)
           (GExpr.lit PS) (GExpr.lit TO) (GExpr.lit (vE.eval env aenv)) TV hTa)
         (cost_seq (ulUnc_cost F W (GExpr.lit W) env aenv rfl)
           (ulAddrFlips_cost F W (vE.eval env aenv) env aenv))))) ?_
-  simp only [Option.some.injEq, cost_add_eq, Cost.mk.injEq, GExpr.eval]
+  simp only [Option.some.injEq, cost_add_eq, Cost.mk.injEq, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand]
   and_intros <;> first | trivial | omega
 
 /-- ★ the literal instance — `elabAt` literalises its arguments, so this is the `_G` form at
@@ -745,7 +745,7 @@ theorem ulMultiIteration_cost (F W WD PB PS TO : Nat) (env : VarEnv) (aenv : Arr
         (GExpr.var "k"))
       (("k", 0 + k) :: env) aenv (fun e => hTa (2^W - 1 - (0+k)) e))
   refine Eq.trans hstep ?_
-  simp only [GExpr.eval, Nat.sub_zero, Nat.zero_add, Option.some.injEq, Cost.mk.injEq]
+  simp only [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, Nat.sub_zero, Nat.zero_add, Option.some.injEq, Cost.mk.injEq]
   -- ⚠ the `t`/`toff`/`rot`/`meas` conjuncts are `True` after `simp only`, not equations — `rfl`
   --   does not inhabit `True`.  Same trap as the `and_intros <;> omega` one, one layer out.
   refine ⟨trivial, trivial, ?_, by simp, by simp⟩

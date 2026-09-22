@@ -147,7 +147,7 @@ theorem ctrl_W_loop_binder_inside_is_the_trip
     elabAt genv aenv (fuel + 1) ((v, k) :: env) (.ctrl (.var v) b)
       = .ctrl (.lit k) (elabAt genv aenv fuel ((v, k) :: env) b) := by
   rw [elab_ctrl]
-  simp [GExpr.eval]
+  simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand]
 
 /-- **THE HAZARD, WITNESSED PARAMETRICALLY.**  If the outer environment does not bind `v` — the
 typo case, and the ordinary case for a fresh loop variable — the control literalises to `.lit 0`:
@@ -159,7 +159,7 @@ theorem ctrl_W_unbound_control_is_wire_zero
     elabAt genv aenv (fuel + 1) env (.ctrl (.var v) (.forRange v lo hi b))
       = .ctrl (.lit 0) (elabAt genv aenv fuel env (.forRange v lo hi b)) := by
   rw [elab_ctrl]
-  simp [GExpr.eval, hv]
+  simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, hv]
 
 /-! ## §1.2 `embed` — elaboration does NOT flatten the offset  (D2 `S`, first half)
 
@@ -226,7 +226,7 @@ theorem ite_W_unbound_predicate_takes_the_then_branch
     elabAt genv aenv (fuel + 1) env (.ite (.isZero (.var v)) a b)
       = elabAt genv aenv fuel env a := by
   rw [ite_S_elab]
-  simp [GPred.eval, GExpr.eval, hv]
+  simp [GPred.eval, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, hv]
 
 /-! # §2. LAYER 2 — PURE TARGET
 

@@ -335,7 +335,7 @@ theorem pplCW_cost (wb ws Wv tv F : Nat) (eenv lenv : List (String × Nat)) (aen
             (("j", (GExpr.lit 0).eval eenv aenv + k) :: eenv) aenv
         = Nat.testBit C (Wv - 1 - k) := by
       show Nat.testBit ((GExpr.idx "T" (GExpr.lit tv)).eval _ aenv) _ = _
-      rw [hT]; congr 1; simp [GExpr.eval]
+      rw [hT]; congr 1; simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand]
     by_cases hb : Nat.testBit C (Wv - 1 - k)
     · rw [FormalRV.QParam.elab_ite_true pplG aenv (F+1) _ (by rw [hev, hb]) _ _,
           FormalRV.QParam.elab_X, if_pos hb]
@@ -346,7 +346,7 @@ theorem pplCW_cost (wb ws Wv tv F : Nat) (eenv lenv : List (String × Nat)) (aen
   rw [cost_call_forRange_sum eenv lenv (F+2) hfind _ (m := MapExpr.idM) rfl rfl
         (hbody wb ws Wv tv eenv aenv)
         (fun k => ({ cliff := if Nat.testBit C (Wv - 1 - k) then 1 else 0 } : Cost)) hcell]
-  simp only [GExpr.eval, Nat.sub_zero]
+  simp only [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, Nat.sub_zero]
   congr 1
   simp only [Cost.mk.injEq]
   exact ⟨by simp, by simp,
@@ -466,7 +466,7 @@ theorem pplWF_cost (ct wb ws Wv tv mv F : Nat) (eenv lenv : List (String × Nat)
             (("j", (GExpr.lit 0).eval eenv aenv + k) :: eenv) aenv
         = Nat.testBit C (Wv - 1 - k) := by
       show Nat.testBit ((GExpr.idx "T" (GExpr.add (GExpr.lit tv) (GExpr.lit mv))).eval _ aenv) _ = _
-      rw [hT]; congr 1; simp [GExpr.eval]
+      rw [hT]; congr 1; simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand]
     by_cases hb : Nat.testBit C (Wv - 1 - k)
     · rw [FormalRV.QParam.elab_ite_true pplG aenv (F+1) _ (by rw [hev, hb]) _ _,
           FormalRV.QParam.elab_CX, if_pos hb]
@@ -477,7 +477,7 @@ theorem pplWF_cost (ct wb ws Wv tv mv F : Nat) (eenv lenv : List (String × Nat)
   rw [cost_call_forRange_sum eenv lenv (F+2) hfind _ (m := MapExpr.idM) rfl rfl
         (hbody ct wb ws Wv tv mv eenv aenv)
         (fun k => ({ cliff := if Nat.testBit C (Wv - 1 - k) then 1 else 0 } : Cost)) hcell]
-  simp only [GExpr.eval, Nat.sub_zero]
+  simp only [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, Nat.sub_zero]
   congr 1
   simp only [Cost.mk.injEq]
   exact ⟨by simp, by simp,

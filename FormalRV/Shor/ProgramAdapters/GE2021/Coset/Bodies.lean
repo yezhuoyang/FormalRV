@@ -409,7 +409,7 @@ theorem hadamardsBody_denote_is_identity (env : VarEnv) (aenv : ArrEnv) (baseE n
   show (List.range _).foldl _ s = _
   have hgen : ∀ (l : List Nat) (t : (Nat → Bool) × (Nat → Bool)),
       l.foldl (fun acc k => Circ.denote (("i", (GExpr.lit 0).eval env aenv + k) :: env) aenv
-        (Circ.H (baseE.add (.var "i"))) acc) t = t := by
+        (Circ.H (GExpr.add baseE (.var "i"))) acc) t = t := by
     intro l
     induction l with
     | nil => intro t; rfl

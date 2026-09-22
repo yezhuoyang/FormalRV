@@ -591,7 +591,7 @@ theorem mzInto_lowers_to_recCell (dim q r : Nat) (venv : VarEnv) :
       = some (recCell dim q r) := by
   -- ⚠ NOT `rfl`: the `.measure` arm emits `off + q` and `off = 0`, and `Nat.add` recurses on its
   --   SECOND argument, so `0 + q` is not definitionally `q` at a variable `q`.
-  simp only [Circ.mzInto, Circ.toBaseCom, GExpr.eval, Nat.zero_add]
+  simp only [Circ.mzInto, Circ.toBaseCom, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, Nat.zero_add]
   rfl
 
 open FormalRV.QParamSpec.CorpusShorRow.Modexp (loopCom) in
@@ -718,7 +718,7 @@ theorem mpLoop_is_recLoop (dim m bits N aa ainv rec F : Nat) (venv : VarEnv) :
    `((GExpr.var "rec").add (.var "m")).eval (shorEnv …) [] ≡ rec + m`.  It does reduce —
    `envJ_m` (RowClose.lean:298) proves the same shape by `rfl` at a LONGER environment — but if
    elaboration balks, use `by exact measurePhase_call_lowers …` or
-   `by simpa [GExpr.eval, shorEnv] using measurePhase_call_lowers …`.
+   `by simpa [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, shorEnv] using measurePhase_call_lowers …`.
    ───────────────────────────────────────────────────────────────────────────── -/
 
 /-! # §6  THE LOOP — `(R2_Residual)`, DISCHARGED
@@ -782,13 +782,13 @@ theorem kz_tail (dim q m bits N aa ainv rec G : Nat) (hqm : m ≤ q)
   rw [FormalRV.QParam.elab_seq]
   refine kz_seq (kz_qftInv_call _ _ (G + 1) _ _ (fun w hw => ?_))
     (kz_measurePhase_call _ _ (G + 2) _ _ _ _ (fun w hw => ?_) (fun w hw => ?_))
-  · have hwm : w < m := by simpa [GExpr.eval, shorEnv] using hw
-    simpa [GExpr.eval] using (by omega : q ≠ 0 + w)
-  · have hwm : w < m := by simpa [GExpr.eval, shorEnv] using hw
-    simpa [GExpr.eval] using (by omega : q ≠ 0 + w)
-  · have hwm : w < m := by simpa [GExpr.eval, shorEnv] using hw
+  · have hwm : w < m := by simpa [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, shorEnv] using hw
+    simpa [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand] using (by omega : q ≠ 0 + w)
+  · have hwm : w < m := by simpa [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, shorEnv] using hw
+    simpa [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand] using (by omega : q ≠ 0 + w)
+  · have hwm : w < m := by simpa [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, shorEnv] using hw
     have hne := hqrec w hwm
-    simpa [GExpr.eval, shorEnv] using hne
+    simpa [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, shorEnv] using hne
 
 /-! # §8  ★★★★★★ **GOAL 2 (`ShorWorkClean`), DISCHARGED** -/
 

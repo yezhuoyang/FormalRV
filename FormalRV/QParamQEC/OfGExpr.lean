@@ -187,6 +187,8 @@ def ofGExpr : GExpr → Except String IdxExpr
   --   by the `.qec` file and supplied at each `witness` point; an unbound table reads `0`, exactly
   --   as an unbound `var` does, and it is the PARSER that must refuse the gap — not this function.
   | .idx n i => do return .arr n (← ofGExpr i)
+  -- the one carrier: a table maximum is its own image
+  | .tableMax n b => do return .tableMax n (← ofGExpr b)
   -- ★ THE DERIVED ARM.  `ltI x y * a + (1 - ltI x y) * b`; see §C and `ifLt_image_eval`.
   | .ifLt x y a b => do
       let x' ← ofGExpr x
@@ -205,7 +207,7 @@ def ofGExpr : GExpr → Except String IdxExpr
   --   reader (`QParamSpec/Parser.lean`), and no `.qec` index comes from there.
   | .recBand lo hi st =>
       refuse "recBand" "a record band read is the decoding of a RUN-TIME REGISTER and `IdxExpr` has no register — approximating it with a literal is the silent-wrong-index failure this module refuses by design"
-        ((GExpr.recBand lo hi st).pretty)
+        (GExpr.pretty (.recBand lo hi st))
 
 /-! ## §3. `GPred → IdxExpr`, as a 0/1 GUARD.
 

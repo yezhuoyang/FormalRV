@@ -18,6 +18,7 @@
 import FormalRV.QParamSpecPPM.Spec
 import FormalRV.QParamSpec.Core.SourceLoad
 import Lean.Elab.Command
+import FormalRV.Core.Symbolic.ToExpr
 
 namespace FormalRV.QParamSpecPPM
 
@@ -29,7 +30,7 @@ deriving instance Lean.ToExpr for FormalRV.QParamPPM.MagicSpecies
 deriving instance Lean.ToExpr for PKind
 -- ★ the register now rides on the SITE, so it must reflect too
 deriving instance Lean.ToExpr for FormalRV.QParamPPM.PReg
-deriving instance Lean.ToExpr for GExpr
+-- `GExpr` is the one carrier; its `ToExpr` is derived once in `Core/Symbolic/ToExpr.lean`.
 -- ⚠ AFTER `GExpr`: `CSite` mentions it, and a deriving handler needs its argument's instance first
 deriving instance Lean.ToExpr for FormalRV.QParamPPM.CReg
 deriving instance Lean.ToExpr for FormalRV.QParamPPM.CSite

@@ -480,13 +480,13 @@ theorem relocMajChain_lower_gen (genv : GadgetEnv) (dim n accBase addBase F : Na
   · subst hk
     rw [if_pos rfl]
     have hp : (GPred.isZero (GExpr.var "k")).eval (("k", 0 + 0) :: env) [] = true := by
-      simp [GPred.eval, GExpr.eval]
+      simp [GPred.eval, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand]
     rw [FormalRV.QParam.elab_ite, hp, if_pos rfl, hcell0]
     simp only [Nat.zero_add]
     rfl
   · rw [if_neg hk]
     have hp : (GPred.isZero (GExpr.var "k")).eval (("k", 0 + k) :: env) [] = false := by
-      simp [GPred.eval, GExpr.eval, hk]
+      simp [GPred.eval, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, hk]
     rw [FormalRV.QParam.elab_ite, hp, if_neg (by decide), hcellK k]
     simp only [Nat.zero_add]
     rfl
@@ -552,7 +552,7 @@ theorem relocUmaChainRev_lower_gen (genv : GadgetEnv) (dim n accBase addBase F :
     have hp : (GPred.isZero
         (GExpr.sub (GExpr.sub (GExpr.lit n) (GExpr.lit 1)) (GExpr.var "k"))).eval
         (("k", 0 + k) :: env) [] = true := by
-      simp [GPred.eval, GExpr.eval, hk]
+      simp [GPred.eval, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, hk]
     rw [FormalRV.QParam.elab_ite, hp, if_pos rfl, hcellB k]
     simp only [Nat.zero_add]
     rfl
@@ -560,7 +560,7 @@ theorem relocUmaChainRev_lower_gen (genv : GadgetEnv) (dim n accBase addBase F :
     have hp : (GPred.isZero
         (GExpr.sub (GExpr.sub (GExpr.lit n) (GExpr.lit 1)) (GExpr.var "k"))).eval
         (("k", 0 + k) :: env) [] = false := by
-      simp [GPred.eval, GExpr.eval, hk]
+      simp [GPred.eval, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, hk]
     rw [FormalRV.QParam.elab_ite, hp, if_neg (by decide), hcellK k]
     simp only [Nat.zero_add]
     rfl

@@ -48,7 +48,7 @@ private def placeSuffix (m : MapExpr) : String :=
   else match m with
     -- `shift(off)` is `#i ↦ off + #i`; the parser writes it that way round, so that is the one
     -- shape with a spelling.  Anything else gets the loud marker rather than a plausible lie.
-    | .gen (.add off i) => if i == idxV then " @ shift(" ++ off.pretty ++ ")" else " @ <<UNPRINTABLE>>"
+    | .gen (.add off i) => if i == idxV then " @ shift(" ++ GExpr.pretty off ++ ")" else " @ <<UNPRINTABLE>>"
     | .table es         => " @ table[" ++ String.intercalate ", " (es.map GExpr.pretty) ++ "]"
     | _                 => " @ <<UNPRINTABLE>>"
 
@@ -133,7 +133,7 @@ def renderMap (m : MapDef) : String :=
   match m.body with
   | .gen e    =>
       "map " ++ m.name ++ "(" ++ String.intercalate ", " m.params ++ ")(i) = "
-        ++ (e.subst [(idxVar, .var "i")]).pretty
+        ++ GExpr.pretty (e.subst [(idxVar, .var "i")])
   | .table es =>
       "map " ++ m.name ++ "(" ++ String.intercalate ", " m.params ++ ") = ["
         ++ String.intercalate ", " (es.map GExpr.pretty) ++ "]"

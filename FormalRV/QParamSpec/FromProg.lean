@@ -26,6 +26,7 @@
 import FormalRV.QParamSpec.Parser
 import FormalRV.QParamSpec.Core.SourceLoad
 import Lean
+import FormalRV.Core.Symbolic.ToExpr
 
 namespace FormalRV.QParamSpec.FromProg
 
@@ -39,24 +40,7 @@ open FormalRV.QParamSpec.Core (CmpOp SProp SpecDecl)
 `GateLang.lean`'s inductives exactly; a constructor added there without a line here is a
 COMPILE ERROR at the `match`, not a silent omission. -/
 
-private def gexprToExpr : GExpr → Expr
-  | .var s   => mkApp (mkConst ``GExpr.var) (toExpr s)
-  | .lit n   => mkApp (mkConst ``GExpr.lit) (toExpr n)
-  | .add a b => mkApp2 (mkConst ``GExpr.add) (gexprToExpr a) (gexprToExpr b)
-  | .sub a b => mkApp2 (mkConst ``GExpr.sub) (gexprToExpr a) (gexprToExpr b)
-  | .mul a b => mkApp2 (mkConst ``GExpr.mul) (gexprToExpr a) (gexprToExpr b)
-  | .div a b => mkApp2 (mkConst ``GExpr.div) (gexprToExpr a) (gexprToExpr b)
-  | .pow a b => mkApp2 (mkConst ``GExpr.pow) (gexprToExpr a) (gexprToExpr b)
-  | .mod a b => mkApp2 (mkConst ``GExpr.mod) (gexprToExpr a) (gexprToExpr b)
-  | .idx n i => mkApp2 (mkConst ``GExpr.idx) (toExpr n) (gexprToExpr i)
-  | .ifLt x y a b =>
-      mkApp4 (mkConst ``GExpr.ifLt) (gexprToExpr x) (gexprToExpr y) (gexprToExpr a) (gexprToExpr b)
-  | .recBand lo hi st =>
-      mkApp3 (mkConst ``GExpr.recBand) (gexprToExpr lo) (gexprToExpr hi) (gexprToExpr st)
-
-instance : ToExpr GExpr where
-  toExpr := gexprToExpr
-  toTypeExpr := mkConst ``GExpr
+-- `GExpr` is the one carrier; its `ToExpr` is derived once in `Core/Symbolic/ToExpr.lean`.
 
 private def gpredToExpr : GPred → Expr
   | .testBit c n => mkApp2 (mkConst ``GPred.testBit) (toExpr c) (toExpr n)

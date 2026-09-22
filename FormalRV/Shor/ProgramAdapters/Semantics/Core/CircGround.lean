@@ -136,6 +136,9 @@ theorem isLitE_eval : ∀ (e : GExpr), isLitE e = true →
   | idx n i => simp [isLitE] at h
   -- ⚠ `ifLt` (GExpr's 4-ary conditional, `edf17cd6`) is not a literal either, so this arm is
   --   FORCED by `isLitE`'s catch-all — there is no semantic choice being made here.
+  | tableMax n i => simp [isLitE] at h
+  -- ⚠ `ifLt` (GExpr's 4-ary conditional, `edf17cd6`) is not a literal either, so this arm is
+  --   FORCED by `isLitE`'s catch-all — there is no semantic choice being made here.
   | ifLt x y a b => simp [isLitE] at h
   | recBand lo hi st => simp [isLitE] at h
 
@@ -152,6 +155,9 @@ theorem isLitE_arrSyms : ∀ (e : GExpr), isLitE e = true → e.arrSyms = [] := 
   | pow a b => simp [isLitE] at h
   | mod a b => simp [isLitE] at h
   | idx n i => simp [isLitE] at h
+  -- ⚠ `ifLt` (GExpr's 4-ary conditional, `edf17cd6`) is not a literal either, so this arm is
+  --   FORCED by `isLitE`'s catch-all — there is no semantic choice being made here.
+  | tableMax n i => simp [isLitE] at h
   -- ⚠ `ifLt` (GExpr's 4-ary conditional, `edf17cd6`) is not a literal either, so this arm is
   --   FORCED by `isLitE`'s catch-all — there is no semantic choice being made here.
   | ifLt x y a b => simp [isLitE] at h
@@ -171,6 +177,9 @@ theorem isLitE_freeVars : ∀ (e : GExpr), isLitE e = true →
   | pow a b => simp [isLitE] at h
   | mod a b => simp [isLitE] at h
   | idx n i => simp [isLitE] at h
+  -- ⚠ `ifLt` (GExpr's 4-ary conditional, `edf17cd6`) is not a literal either, so this arm is
+  --   FORCED by `isLitE`'s catch-all — there is no semantic choice being made here.
+  | tableMax n i => simp [isLitE] at h
   -- ⚠ `ifLt` (GExpr's 4-ary conditional, `edf17cd6`) is not a literal either, so this arm is
   --   FORCED by `isLitE`'s catch-all — there is no semantic choice being made here.
   | ifLt x y a b => simp [isLitE] at h
@@ -1397,7 +1406,7 @@ theorem applyNat_env_matters_without_ground :
       ≠ Circ.applyNat [("q", 1)] (Circ.X (.var "q")) (fun _ => false) := by
   intro h
   have := congrFun h 0
-  simp [Circ.applyNat, setBit, GExpr.eval] at this
+  simp [Circ.applyNat, setBit, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand] at this
 
 /-- ...and that circuit is exactly the one §2 excludes. -/
 theorem the_excluded_circuit : ground (Circ.X (.var "q")) = false := rfl

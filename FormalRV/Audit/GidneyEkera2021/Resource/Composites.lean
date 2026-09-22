@@ -1261,7 +1261,7 @@ theorem maskedPhaseFlips_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat
           (("mH", (GExpr.lit 0).eval (("mL", (GExpr.lit 0).eval eenv aenv + mL) :: eenv) aenv + mH)
             :: ("mL", (GExpr.lit 0).eval eenv aenv + mL) :: eenv) aenv
           = (tb (tOff + mL)).testBit mH := by
-        simp [GPred.eval, GExpr.eval, hT, htOff]
+        simp [GPred.eval, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, hT, htOff]
       rw [hp]
       by_cases hb : (tb (tOff + mL)).testBit mH = true
       · rw [if_pos hb, show f + 2 = f + 1 + 1 from rfl, FormalRV.QParam.elab_ctrl,
@@ -1271,13 +1271,13 @@ theorem maskedPhaseFlips_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat
       · rw [if_neg hb]
         simp only [hb, Bool.false_eq_true, if_false]
         rfl
-    · simp only [GExpr.eval, hkH, Nat.sub_zero, Option.some_inj, Cost.mk.injEq, mpfRow]
+    · simp only [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, hkH, Nat.sub_zero, Option.some_inj, Cost.mk.injEq, mpfRow]
       refine ⟨by simp, by simp, ?_, by simp, by simp⟩
       rw [Finset.mul_sum]
       refine Finset.sum_congr rfl ?_
       intro mH _
       by_cases hb : (tb (tOff + mL)).testBit mH = true <;> simp [hb]
-  · simp only [GExpr.eval, hkL, Nat.sub_zero, Option.some_inj, maskedPhaseFlipsCost, czMaskedN,
+  · simp only [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, hkL, Nat.sub_zero, Option.some_inj, maskedPhaseFlipsCost, czMaskedN,
       Cost.mk.injEq]
     refine ⟨by simp, by simp, ?_, by simp, by simp⟩
     rw [Finset.mul_sum]

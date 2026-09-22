@@ -232,14 +232,14 @@ theorem mpf_arg_lower (dim f : Nat) (aenv : ArrEnv) (eenv venv : VarEnv)
     show f + 5 = (f + 4) + 1 from rfl, FormalRV.QParam.elab_forRange]
   have hb0 : ((GExpr.pow (.lit 2) (.lit kL)).eval eenv aenv - (GExpr.lit 0).eval eenv aenv)
       = 2 ^ kL := by
-    simp [GExpr.eval]
+    simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand]
   have hl0 : (GExpr.lit 0).eval eenv aenv = 0 := rfl
   rw [hb0, hl0, mpfCom, czGridCom]
   refine FormalRV.QParamSpec.BasisAsc.toBaseCom_unrollAsc_asc aenv venv 0 _ _ (fun i => ?_) _
   rw [czRowCom, show f + 4 = (f + 3) + 1 from rfl, FormalRV.QParam.elab_forRange]
   have hb1 : ((GExpr.pow (.lit 2) (.lit kH)).eval (("mL", 0 + i) :: eenv) aenv
       - (GExpr.lit 0).eval (("mL", 0 + i) :: eenv) aenv) = 2 ^ kH := by
-    simp [GExpr.eval]
+    simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand]
   have hl1 : (GExpr.lit 0).eval (("mL", 0 + i) :: eenv) aenv = 0 := rfl
   rw [hb1, hl1]
   refine FormalRV.QParamSpec.BasisAsc.toBaseCom_unrollAsc_asc aenv venv 0 _ _ (fun j => ?_) _
@@ -247,7 +247,7 @@ theorem mpf_arg_lower (dim f : Nat) (aenv : ArrEnv) (eenv venv : VarEnv)
   have hp : (GPred.testBit (GExpr.idx "Tbar" (GExpr.add (.lit tOff) (.var "mL"))) (.var "mH")).eval
       (("mH", 0 + j) :: ("mL", 0 + i) :: eenv) aenv
       = Nat.testBit (tb (tOff + i)) j := by
-    simp [GPred.eval, GExpr.eval, hT]
+    simp [GPred.eval, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, hT]
   rw [hp]
   have hcell : (if Nat.testBit (tb (tOff + i)) j then
         elabAt geGadgets aenv (f + 2) (("mH", 0 + j) :: ("mL", 0 + i) :: eenv)
@@ -377,7 +377,7 @@ theorem upp_lower (dim g : Nat) (aenv : ArrEnv) (eenv venv : VarEnv)
       (h := hfind) (args := [WE, pbE, psE, slE, ssE, kLE, kHE, plE, phE, toE, cbE]) (hm := hm),
     hsub, uppBody, FormalRV.QParam.elab_forRange]
   have hcnt : (GExpr.lit Wv).eval eenv aenv - (GExpr.lit 0).eval eenv aenv = Wv := by
-    simp [GExpr.eval]
+    simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand]
   have hlo : (GExpr.lit 0).eval eenv aenv = 0 := rfl
   rw [hcnt, hlo, phLoop]
   exact toBaseCom_unrollAsc aenv dim venv 0 _

@@ -105,7 +105,7 @@ theorem ppm_cost (t : LTarget) (m d : Nat) :
     ∧ Resource.progCycles (envMD m d) (ppm t (.var "d")) = d := by
   refine ⟨rfl, ?_⟩
   show (0 + (0 + ((IdxExpr.var "d").eval (envMD m d) + (0 + 0)))) = d
-  simp [IdxExpr.eval, envMD]
+  simp [IdxExpr.eval_lit, IdxExpr.eval_var, IdxExpr.eval_add, IdxExpr.eval_sub, IdxExpr.eval_mul, IdxExpr.eval_pow, IdxExpr.eval_div, IdxExpr.eval_mod, IdxExpr.eval_arr, IdxExpr.eval_tableMax, IdxExpr.eval_ifLt, IdxExpr.eval_recBand, envMD]
 
 /-- **★ THE TELEPORT-IN LOOP: `4m` SYSCALLS AND `2md` CYCLES**, at every `m` and `d`, from the
 `O(syntax)` walk with its uniformity side condition discharged. -/
@@ -115,17 +115,17 @@ theorem teleportInAll_cost (m d : Nat) :
       (.seq (ppm [⟨mem, .var "j", PKind.z⟩, ⟨proc, .var "j", PKind.z⟩] (.var "d"))
             (ppm [⟨mem, .var "j", PKind.x⟩] (.var "d"))) = 2 * d := by
     intro i
-    simp [Resource.progCycles, ppm, Resource.stmtCycles, IdxExpr.eval, upd, envMD]
+    simp [Resource.progCycles, ppm, Resource.stmtCycles, IdxExpr.eval_lit, IdxExpr.eval_var, IdxExpr.eval_add, IdxExpr.eval_sub, IdxExpr.eval_mul, IdxExpr.eval_pow, IdxExpr.eval_div, IdxExpr.eval_mod, IdxExpr.eval_arr, IdxExpr.eval_tableMax, IdxExpr.eval_ifLt, IdxExpr.eval_recBand, upd, envMD]
     omega
   have hm : (IdxExpr.var "m").eval (envMD m d) - (IdxExpr.lit 0).eval (envMD m d) = m := by
-    simp [IdxExpr.eval, envMD]
+    simp [IdxExpr.eval_lit, IdxExpr.eval_var, IdxExpr.eval_add, IdxExpr.eval_sub, IdxExpr.eval_mul, IdxExpr.eval_pow, IdxExpr.eval_div, IdxExpr.eval_mod, IdxExpr.eval_arr, IdxExpr.eval_tableMax, IdxExpr.eval_ifLt, IdxExpr.eval_recBand, envMD]
   rw [teleportInAll, Resource.progCycles_forRange_uniform _ _ _ _ _ (2 * d) huni, hm]
 
 /-- The peak corridor does not grow with `m` — one corridor, reused every trip. -/
 theorem teleportInAll_peak (m d : Nat) (hm : 0 < m) :
     Resource.progPeakTiles (envMD m d) (teleportInAll (.var "d")) = 1 := by
   rw [teleportInAll, Resource.peak_is_loop_invariant_of_uniform _ "j" (.lit 0) (.var "m") _ 1
-        (by simpa [IdxExpr.eval, envMD] using hm) (fun _ => rfl)]
+        (by simpa [IdxExpr.eval_lit, IdxExpr.eval_var, IdxExpr.eval_add, IdxExpr.eval_sub, IdxExpr.eval_mul, IdxExpr.eval_pow, IdxExpr.eval_div, IdxExpr.eval_mod, IdxExpr.eval_arr, IdxExpr.eval_tableMax, IdxExpr.eval_ifLt, IdxExpr.eval_recBand, envMD] using hm) (fun _ => rfl)]
 
 /-! ## §4. ★ LOGICAL-OPERATOR CORRECTNESS.
 

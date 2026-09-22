@@ -18,7 +18,7 @@
     anything else    → `err <message>`
   with `<e>` an S-expression over the `NExpr` constructors:
     (v NAME) (l NAT) (+ a b) (- a b) (* a b) (/ a b) (^ a b) (% a b)
-    (arr NAME i) (if x y a b) (tmax NAME b) (sum NAME bound body)
+    (arr NAME i) (if x y a b) (tmax NAME b)
   NAME is a run of non-space, non-parenthesis characters.
 -/
 import FormalRV.Core.Symbolic.Poly
@@ -67,7 +67,7 @@ partial def parseS : List String → Except String (NExpr × List String)
           | n :: r1 => do
               let (i, r2) ← parseS r1
               match r2 with
-              | ")" :: r3 => .ok (.arr n i, r3)
+              | ")" :: r3 => .ok (.idx n i, r3)
               | _ => .error "expected `)` after (arr …)"
           | _ => .error "arr needs a name"
       | "tmax" =>
@@ -78,15 +78,7 @@ partial def parseS : List String → Except String (NExpr × List String)
               | ")" :: r3 => .ok (.tableMax n b, r3)
               | _ => .error "expected `)` after (tmax …)"
           | _ => .error "tmax needs a name"
-      | "sum" =>
-          match rest with
-          | n :: r1 => do
-              let (b, r2) ← parseS r1
-              let (e, r3) ← parseS r2
-              match r3 with
-              | ")" :: r4 => .ok (.sum n b e, r4)
-              | _ => .error "expected `)` after (sum …)"
-          | _ => .error "sum needs a name"
+      | "sum" => .error "a bounded sum is not an index expression; the compiler abstracts it as an atom before asking"
       | "if" => do
           let (x, r1) ← parseS rest
           let (y, r2) ← parseS r1
@@ -110,10 +102,10 @@ partial def print : NExpr → String
   | .div a b => s!"(/ {print a} {print b})"
   | .pow a b => s!"(^ {print a} {print b})"
   | .mod a b => s!"(% {print a} {print b})"
-  | .arr n i => s!"(arr {n} {print i})"
+  | .idx n i => s!"(arr {n} {print i})"
   | .ifLt x y a b => s!"(if {print x} {print y} {print a} {print b})"
   | .tableMax n b => s!"(tmax {n} {print b})"
-  | .sum v b e => s!"(sum {v} {print b} {print e})"
+  | .recBand lo hi st => s!"(band {print lo} {print hi} {print st})"
 
 def answer (line : String) : String :=
   match tokenize line with

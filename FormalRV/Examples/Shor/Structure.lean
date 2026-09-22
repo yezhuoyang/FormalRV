@@ -95,9 +95,9 @@ def n2 : GExpr := GExpr.lit 2
 /-- A gadget call AT THE IDENTITY PLACEMENT. -/
 def gc (nm : String) (args : List GExpr) : Circ := Circ.call nm args MapExpr.idM
 /-- `mult_control_idx bits j = 2 + (2·bits + 1) + j`. -/
-def ctrlIdx (bits j : GExpr) : GExpr := (n2.add ((n2.mul bits).add n1)).add j
+def ctrlIdx (bits j : GExpr) : GExpr := GExpr.add (GExpr.add n2 (GExpr.add (GExpr.mul n2 bits) n1)) j
 /-- `modmult_target_idx i = 2 + 2·i + 1`. -/
-def targIdx (i : GExpr) : GExpr := (n2.add (n2.mul i)).add n1
+def targIdx (i : GExpr) : GExpr := GExpr.add (GExpr.add n2 (GExpr.mul n2 i)) n1
 
 /-! ### §0.1 ⚠ THE IDENTITY PLACEMENT SURVIVES SUBSTITUTION
 
@@ -120,7 +120,7 @@ theorem find?_filter_idx : ∀ σ : List (String × GExpr),
 
 /-- ★ **THE IDENTITY MAP IS A FIXED POINT OF PARAMETER SUBSTITUTION**, ∀ `σ`. -/
 theorem subst_idM (σ : List (String × GExpr)) : MapExpr.subst σ MapExpr.idM = MapExpr.idM := by
-  simp only [MapExpr.subst, MapExpr.idM, GExpr.subst, find?_filter_idx σ]
+  simp only [MapExpr.subst, MapExpr.idM, FormalRV.Symbolic.NExpr.subst, find?_filter_idx σ]
 
 theorem subst_idM_isId (σ : List (String × GExpr)) :
     (MapExpr.subst σ MapExpr.idM).isId = true := by rw [subst_idM]; rfl
@@ -388,9 +388,9 @@ theorem majChain_defines :
     ∃ d : GadgetDef, shorGenv.find "majChain" = some d
       ∧ d.params = ["n","q"]
       ∧ d.body = Circ.forRangeH "k" n0 (v "n")
-          (gc "MAJ" [ (v "q").add (n2.mul (v "k"))
-                    , ((v "q").add (n2.mul (v "k"))).add n1
-                    , ((v "q").add (n2.mul (v "k"))).add n2 ]) :=
+          (gc "MAJ" [ GExpr.add (v "q") (GExpr.mul n2 (v "k"))
+                    , GExpr.add (GExpr.add (v "q") (GExpr.mul n2 (v "k"))) n1
+                    , GExpr.add (GExpr.add (v "q") (GExpr.mul n2 (v "k"))) n2 ]) :=
   ⟨_, rfl, rfl, rfl⟩
 
 theorem majChain_elab_GA (aenv : ArrEnv) (env : VarEnv) (f : Nat) (args : List GExpr)
@@ -407,9 +407,9 @@ theorem majChainInv_defines :
     ∃ d : GadgetDef, shorGenv.find "majChainInv" = some d
       ∧ d.params = ["n","q"]
       ∧ d.body = Circ.forRangeDown "k" (v "n")
-          (gc "MAJinv" [ (v "q").add (n2.mul (v "k"))
-                       , ((v "q").add (n2.mul (v "k"))).add n1
-                       , ((v "q").add (n2.mul (v "k"))).add n2 ]) :=
+          (gc "MAJinv" [ GExpr.add (v "q") (GExpr.mul n2 (v "k"))
+                       , GExpr.add (GExpr.add (v "q") (GExpr.mul n2 (v "k"))) n1
+                       , GExpr.add (GExpr.add (v "q") (GExpr.mul n2 (v "k"))) n2 ]) :=
   ⟨_, rfl, rfl, rfl⟩
 
 theorem majChainInv_elab_GA (aenv : ArrEnv) (env : VarEnv) (f : Nat) (args : List GExpr)
@@ -426,9 +426,9 @@ theorem umaChainRev_defines :
     ∃ d : GadgetDef, shorGenv.find "umaChainRev" = some d
       ∧ d.params = ["n","q"]
       ∧ d.body = Circ.forRangeDown "k" (v "n")
-          (gc "UMA" [ (v "q").add (n2.mul (v "k"))
-                    , ((v "q").add (n2.mul (v "k"))).add n1
-                    , ((v "q").add (n2.mul (v "k"))).add n2 ]) :=
+          (gc "UMA" [ GExpr.add (v "q") (GExpr.mul n2 (v "k"))
+                    , GExpr.add (GExpr.add (v "q") (GExpr.mul n2 (v "k"))) n1
+                    , GExpr.add (GExpr.add (v "q") (GExpr.mul n2 (v "k"))) n2 ]) :=
   ⟨_, rfl, rfl, rfl⟩
 
 theorem umaChainRev_elab_GA (aenv : ArrEnv) (env : VarEnv) (f : Nat) (args : List GExpr)
@@ -465,7 +465,7 @@ theorem prepConst_defines :
       ∧ d.params = ["bits","q","c"]
       ∧ d.body = Circ.forRange "b" n0 (v "bits")
           (Circ.ite (GPred.testBit (v "c") (v "b"))
-            (Circ.X (((v "q").add (n2.mul (v "b"))).add n2)) Circ.skip) :=
+            (Circ.X (GExpr.add (GExpr.add (v "q") (GExpr.mul n2 (v "b"))) n2)) Circ.skip) :=
   ⟨_, rfl, rfl, rfl⟩
 
 theorem prepConst_elab_GA (aenv : ArrEnv) (env : VarEnv) (f : Nat) (args : List GExpr)
@@ -484,7 +484,7 @@ theorem prepMasked_defines :
       ∧ d.params = ["bits","q","c","flag"]
       ∧ d.body = Circ.forRange "b" n0 (v "bits")
           (Circ.ite (GPred.testBit (v "c") (v "b"))
-            (Circ.CX (v "flag") (((v "q").add (n2.mul (v "b"))).add n2)) Circ.skip) :=
+            (Circ.CX (v "flag") (GExpr.add (GExpr.add (v "q") (GExpr.mul n2 (v "b"))) n2)) Circ.skip) :=
   ⟨_, rfl, rfl, rfl⟩
 
 theorem prepMasked_elab_GA (aenv : ArrEnv) (env : VarEnv) (f : Nat) (args : List GExpr)
@@ -523,7 +523,7 @@ theorem condAdd_elab_GA (aenv : ArrEnv) (env : VarEnv) (f : Nat) (args : List GE
 theorem condSub_defines :
     ∃ d : GadgetDef, shorGenv.find "condSub" = some d
       ∧ d.params = ["bits","q","N","flag"]
-      ∧ d.body = gc "condAdd" [v "bits", v "q", (n2.pow (v "bits")).sub (v "N"), v "flag"] :=
+      ∧ d.body = gc "condAdd" [v "bits", v "q", GExpr.sub (GExpr.pow n2 (v "bits")) (v "N"), v "flag"] :=
   ⟨_, rfl, rfl, rfl⟩
 
 theorem condSub_elab_GA (aenv : ArrEnv) (env : VarEnv) (f : Nat) (args : List GExpr)
@@ -538,11 +538,11 @@ theorem condSub_elab_GA (aenv : ArrEnv) (env : VarEnv) (f : Nat) (args : List GE
 theorem compareConst_defines :
     ∃ d : GadgetDef, shorGenv.find "compareConst" = some d
       ∧ d.params = ["bits","q","N","flag"]
-      ∧ d.body = (gc "prepConst" [v "bits", v "q", (n2.pow (v "bits")).sub (v "N")]
+      ∧ d.body = (gc "prepConst" [v "bits", v "q", GExpr.sub (GExpr.pow n2 (v "bits")) (v "N")]
                     ⨾ gc "majChain" [v "bits", v "q"]
-                    ⨾ Circ.CX ((v "q").add (n2.mul (v "bits"))) (v "flag")
+                    ⨾ Circ.CX (GExpr.add (v "q") (GExpr.mul n2 (v "bits"))) (v "flag")
                     ⨾ gc "majChainInv" [v "bits", v "q"]
-                    ⨾ gc "prepConst" [v "bits", v "q", (n2.pow (v "bits")).sub (v "N")]) :=
+                    ⨾ gc "prepConst" [v "bits", v "q", GExpr.sub (GExpr.pow n2 (v "bits")) (v "N")]) :=
   ⟨_, rfl, rfl, rfl⟩
 
 theorem compareConst_elab_GA (aenv : ArrEnv) (env : VarEnv) (f : Nat) (args : List GExpr)
@@ -563,11 +563,11 @@ theorem compareConst_elab_GA (aenv : ArrEnv) (env : VarEnv) (f : Nat) (args : Li
 theorem ctrlCompare_defines :
     ∃ d : GadgetDef, shorGenv.find "ctrlCompare" = some d
       ∧ d.params = ["bits","q","c","ctrl","flag"]
-      ∧ d.body = (gc "prepMasked" [v "bits", v "q", (n2.pow (v "bits")).sub (v "c"), v "ctrl"]
+      ∧ d.body = (gc "prepMasked" [v "bits", v "q", GExpr.sub (GExpr.pow n2 (v "bits")) (v "c"), v "ctrl"]
                     ⨾ gc "majChain" [v "bits", v "q"]
-                    ⨾ Circ.CX ((v "q").add (n2.mul (v "bits"))) (v "flag")
+                    ⨾ Circ.CX (GExpr.add (v "q") (GExpr.mul n2 (v "bits"))) (v "flag")
                     ⨾ gc "majChainInv" [v "bits", v "q"]
-                    ⨾ gc "prepMasked" [v "bits", v "q", (n2.pow (v "bits")).sub (v "c"),
+                    ⨾ gc "prepMasked" [v "bits", v "q", GExpr.sub (GExpr.pow n2 (v "bits")) (v "c"),
                           v "ctrl"]) :=
   ⟨_, rfl, rfl, rfl⟩
 
@@ -642,8 +642,8 @@ theorem revRegSwap_defines :
     ∃ d : GadgetDef, shorGenv.find "revRegSwap" = some d
       ∧ d.params = ["n","oA","oB"]
       ∧ d.body = Circ.forRange "r" n0 (v "n")
-          (gc "qubitSwap" [ (v "oA").add (v "r")
-                          , (v "oB").add (((v "n").sub n1).sub (v "r")) ]) :=
+          (gc "qubitSwap" [ GExpr.add (v "oA") (v "r")
+                          , GExpr.add (v "oB") (GExpr.sub (GExpr.sub (v "n") n1) (v "r")) ]) :=
   ⟨_, rfl, rfl, rfl⟩
 
 theorem revRegSwap_elab_GA (aenv : ArrEnv) (env : VarEnv) (f : Nat) (args : List GExpr)
@@ -659,7 +659,7 @@ theorem revRegSwap_elab_GA (aenv : ArrEnv) (env : VarEnv) (f : Nat) (args : List
 theorem encodeAdapter_defines :
     ∃ d : GadgetDef, shorGenv.find "encodeAdapter" = some d
       ∧ d.params = ["bits"]
-      ∧ d.body = gc "revRegSwap" [v "bits", n0, (v "bits").add (ctrlIdx (v "bits") n0)] :=
+      ∧ d.body = gc "revRegSwap" [v "bits", n0, GExpr.add (v "bits") (ctrlIdx (v "bits") n0)] :=
   ⟨_, rfl, rfl, rfl⟩
 
 theorem encodeAdapter_elab_GA (aenv : ArrEnv) (env : VarEnv) (f : Nat) (args : List GExpr)
@@ -679,7 +679,7 @@ theorem modMulConst_defines :
       ∧ d.body = Circ.forRange "w" n0 (v "bits")
           (gc "cAddModN"
             [ v "bits", n2, v "N"
-            , ((v "a").mul (n2.pow (v "w"))).mod (v "N")
+            , GExpr.mod (GExpr.mul (v "a") (GExpr.pow n2 (v "w"))) (v "N")
             , ctrlIdx (v "bits") (v "w")
             , n1 ]) :=
   ⟨_, rfl, rfl, rfl⟩
@@ -700,7 +700,7 @@ theorem modMulInPlace_defines :
       ∧ d.body = (gc "modMulConst" [v "bits", v "N", v "a"]
                     ⨾ gc "swapAccMult" [v "bits"]
                     ⨾ gc "modMulConst" [v "bits", v "N",
-                          ((v "N").sub (v "ainv")).mod (v "N")]) :=
+                          GExpr.mod (GExpr.sub (v "N") (v "ainv")) (v "N")]) :=
   ⟨_, rfl, rfl, rfl⟩
 
 theorem modMulInPlace_elab_GA (aenv : ArrEnv) (env : VarEnv) (f : Nat) (args : List GExpr)
@@ -756,7 +756,7 @@ the payoff. -/
 theorem nparH_defines :
     ∃ d : GadgetDef, shorGenv.find "nparH" = some d
       ∧ d.params = ["n","base"]
-      ∧ d.body = Circ.forRange "i" n0 (v "n") (Circ.H ((v "base").add (v "i"))) :=
+      ∧ d.body = Circ.forRange "i" n0 (v "n") (Circ.H (GExpr.add (v "base") (v "i"))) :=
   ⟨_, rfl, rfl, rfl⟩
 
 /-- ★ **THE `H` BAND'S ELABORATE, AS A CLOSED FORM.**  Stronger than `GA`, and it is what the
@@ -770,8 +770,8 @@ theorem nparH_elab_shape (aenv : ArrEnv) (eenv : VarEnv) (f : Nat) (nE baseE : G
   show elabAt shorGenv aenv (f + 2 + 1) eenv (Circ.call "nparH" [nE, baseE] MapExpr.idM) = _
   rw [FormalRV.QParam.elab_call_idM shorGenv aenv (f + 2) eenv hfind [nE, baseE] rfl, hparams, hbody,
     show f + 2 = f+1+1 from rfl]
-  simp [v, n0, Circ.substE, GExpr.subst, FormalRV.QParam.elab_forRange,
-    FormalRV.QParam.elab_H, GExpr.eval]
+  simp [v, n0, Circ.substE, FormalRV.Symbolic.NExpr.subst, FormalRV.QParam.elab_forRange,
+    FormalRV.QParam.elab_H, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand]
 
 theorem nparH_elab_GA (aenv : ArrEnv) (eenv : VarEnv) (f : Nat) (nE baseE : GExpr) :
     GA (elabAt shorGenv aenv (f + 3) eenv (Circ.call "nparH" [nE, baseE] MapExpr.idM)) := by
@@ -795,12 +795,12 @@ theorem qftInv_defines :
       ∧ d.params = ["n","base"]
       ∧ d.body = (Circ.forRange "i" n0 (v "n")
                     ( Circ.forRange "t" n0 (v "i")
-                        (Circ.cphase ((v "base").add (v "t")) ((v "base").add (v "i"))
-                                     ((v "i").sub (v "t")))
-                      ⨾ Circ.H ((v "base").add (v "i")) )
-                  ⨾ Circ.forRange "i" n0 ((v "n").div n2)
-                      (gc "swapW" [ (v "base").add (v "i")
-                                  , (((v "base").add (v "n")).sub n1).sub (v "i") ])) :=
+                        (Circ.cphase (GExpr.add (v "base") (v "t")) (GExpr.add (v "base") (v "i"))
+                                     (GExpr.sub (v "i") (v "t")))
+                      ⨾ Circ.H (GExpr.add (v "base") (v "i")) )
+                  ⨾ Circ.forRange "i" n0 (GExpr.div (v "n") n2)
+                      (gc "swapW" [ GExpr.add (v "base") (v "i")
+                                  , GExpr.sub (GExpr.sub (GExpr.add (v "base") (v "n")) n1) (v "i") ])) :=
   ⟨_, rfl, rfl, rfl⟩
 
 /-- ★★ **THE INVERSE QFT, INCLUDING ITS BIT REVERSAL, IS IN THE FRAGMENT** — ∀ `n`, ∀ `base`,
@@ -836,7 +836,7 @@ theorem measurePhase_defines :
     ∃ d : GadgetDef, shorGenv.find "measurePhase" = some d
       ∧ d.params = ["n","base","rec","cb"]
       ∧ d.body = Circ.forRange "i" n0 (v "n")
-          (Circ.mzInto ((v "base").add (v "i")) ((v "cb").add (v "i"))) :=
+          (Circ.mzInto (GExpr.add (v "base") (v "i")) (GExpr.add (v "cb") (v "i"))) :=
   ⟨_, rfl, rfl, rfl⟩
 
 /-- ⚠ **`measurePhase` IS OUTSIDE `GA` BY CONSTRUCTION** — it MEASURES, so `unitaryFrag` is
@@ -954,9 +954,9 @@ theorem shorModexpLoop_lowers {dim : Nat} (env : VarEnv) (f : Nat) :
   show (GExpr.var "j").eval (("j", (GExpr.lit 0).eval env shorAenv + k) :: env) shorAenv
       < (GExpr.var "m").eval (("j", (GExpr.lit 0).eval env shorAenv + k) :: env) shorAenv
   rw [eval_var_cons_ne (v := "j") (w := "m") rfl]
-  simp only [GExpr.eval, List.find?_cons_of_pos, beq_self_eq_true, Option.map_some,
+  simp only [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, List.find?_cons_of_pos, beq_self_eq_true, Option.map_some,
     Option.getD_some]
-  simp only [GExpr.eval] at hk ⊢
+  simp only [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand] at hk ⊢
   omega
 
 /-- **★★★★★ THE WHOLE VANILLA-SHOR PROGRAM LOWERS, AND DOES AT LEAST ONE OPERATION** — ∀ `dim`,

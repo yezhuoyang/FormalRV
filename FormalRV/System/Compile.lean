@@ -173,6 +173,10 @@ def vFree (v : String) : IdxExpr → Prop
   | .div a b | .mod a b => vFree v a ∧ vFree v b
   | .arr _ i => vFree v i
 
+  | .tableMax _ i => vFree v i
+  | .ifLt x y a b => vFree v x ∧ vFree v y ∧ vFree v a ∧ vFree v b
+  | .recBand lo hi st => vFree v lo ∧ vFree v hi ∧ vFree v st
+
 /-- Every exponent in `t` is free of `v`.
 
 ⚠ NEEDED BECAUSE `pow` IS NOT MONOTONE IN ITS EXPONENT over `Nat`: `0^0 = 1 > 0 = 0^1`.  Raising
@@ -201,6 +205,13 @@ def powOK (v : String) : IdxExpr → Prop
   --   subscript cannot move with `v`.
   | .arr _ i => vFree v i
 
+  | .tableMax _ i => vFree v i
+  -- ⚠ NEITHER CONSTRUCTOR IS CAPPED: a comparison can flip a branch and a register decode is not
+  --   monotone in its indices, so both are left whole and every sub-expression must be free of `v`
+  --   — the same regime as a table read (never written by the `.sysprog` grammar; here for the carrier).
+  | .ifLt x y a b => vFree v x ∧ vFree v y ∧ vFree v a ∧ vFree v b
+  | .recBand lo hi st => vFree v lo ∧ vFree v hi ∧ vFree v st
+
 /-- A syntactic upper bound on `t` as `v` ranges up to `hi`. -/
 def spanCapCore (v : String) (hi : IdxExpr) : IdxExpr → IdxExpr
   | .lit n => .lit n
@@ -217,6 +228,10 @@ def spanCapCore (v : String) (hi : IdxExpr) : IdxExpr → IdxExpr
   -- ⚠ LEFT WHOLE.  A table entry has no syntactic bound; `powOK` demands its subscript be free
   --   of `v`, which makes leaving it alone an equality rather than an over-approximation.
   | .arr nm i => .arr nm i
+
+  | .tableMax nm i => .tableMax nm i
+  | .ifLt x y a b => .ifLt x y a b
+  | .recBand lo hi st => .recBand lo hi st
 
 /-- Cap over a whole context of enclosing loops, outermost last.
 
@@ -235,16 +250,24 @@ theorem eval_vFree (v : String) (i : Nat) (env : String → Nat) :
   intro t
   induction t with
   | lit n => intro _; rfl
-  | var w => intro h; simp only [IdxExpr.eval, upd, if_neg h]
-  | add a b iha ihb => intro h; simp only [IdxExpr.eval, iha h.1, ihb h.2]
-  | sub a b iha ihb => intro h; simp only [IdxExpr.eval, iha h.1, ihb h.2]
-  | mul a b iha ihb => intro h; simp only [IdxExpr.eval, iha h.1, ihb h.2]
-  | pow a b iha ihb => intro h; simp only [IdxExpr.eval, iha h.1, ihb h.2]
-  | div a b iha ihb => intro h; simp only [IdxExpr.eval, iha h.1, ihb h.2]
-  | mod a b iha ihb => intro h; simp only [IdxExpr.eval, iha h.1, ihb h.2]
+  | var w => intro h; simp only [IdxExpr.eval_lit, IdxExpr.eval_var, IdxExpr.eval_add, IdxExpr.eval_sub, IdxExpr.eval_mul, IdxExpr.eval_pow, IdxExpr.eval_div, IdxExpr.eval_mod, IdxExpr.eval_arr, IdxExpr.eval_tableMax, IdxExpr.eval_ifLt, IdxExpr.eval_recBand, upd, if_neg h]
+  | add a b iha ihb => intro h; simp only [IdxExpr.eval_lit, IdxExpr.eval_var, IdxExpr.eval_add, IdxExpr.eval_sub, IdxExpr.eval_mul, IdxExpr.eval_pow, IdxExpr.eval_div, IdxExpr.eval_mod, IdxExpr.eval_arr, IdxExpr.eval_tableMax, IdxExpr.eval_ifLt, IdxExpr.eval_recBand, iha h.1, ihb h.2]
+  | sub a b iha ihb => intro h; simp only [IdxExpr.eval_lit, IdxExpr.eval_var, IdxExpr.eval_add, IdxExpr.eval_sub, IdxExpr.eval_mul, IdxExpr.eval_pow, IdxExpr.eval_div, IdxExpr.eval_mod, IdxExpr.eval_arr, IdxExpr.eval_tableMax, IdxExpr.eval_ifLt, IdxExpr.eval_recBand, iha h.1, ihb h.2]
+  | mul a b iha ihb => intro h; simp only [IdxExpr.eval_lit, IdxExpr.eval_var, IdxExpr.eval_add, IdxExpr.eval_sub, IdxExpr.eval_mul, IdxExpr.eval_pow, IdxExpr.eval_div, IdxExpr.eval_mod, IdxExpr.eval_arr, IdxExpr.eval_tableMax, IdxExpr.eval_ifLt, IdxExpr.eval_recBand, iha h.1, ihb h.2]
+  | pow a b iha ihb => intro h; simp only [IdxExpr.eval_lit, IdxExpr.eval_var, IdxExpr.eval_add, IdxExpr.eval_sub, IdxExpr.eval_mul, IdxExpr.eval_pow, IdxExpr.eval_div, IdxExpr.eval_mod, IdxExpr.eval_arr, IdxExpr.eval_tableMax, IdxExpr.eval_ifLt, IdxExpr.eval_recBand, iha h.1, ihb h.2]
+  | div a b iha ihb => intro h; simp only [IdxExpr.eval_lit, IdxExpr.eval_var, IdxExpr.eval_add, IdxExpr.eval_sub, IdxExpr.eval_mul, IdxExpr.eval_pow, IdxExpr.eval_div, IdxExpr.eval_mod, IdxExpr.eval_arr, IdxExpr.eval_tableMax, IdxExpr.eval_ifLt, IdxExpr.eval_recBand, iha h.1, ihb h.2]
+  | mod a b iha ihb => intro h; simp only [IdxExpr.eval_lit, IdxExpr.eval_var, IdxExpr.eval_add, IdxExpr.eval_sub, IdxExpr.eval_mul, IdxExpr.eval_pow, IdxExpr.eval_div, IdxExpr.eval_mod, IdxExpr.eval_arr, IdxExpr.eval_tableMax, IdxExpr.eval_ifLt, IdxExpr.eval_recBand, iha h.1, ihb h.2]
   -- ★ The table lookup is applied to the SUBSCRIPT, so congruence on the subscript is the whole
   --   proof — whatever table environment is supplied.
-  | arr nm i ih => intro h; simp only [IdxExpr.eval, ih h]
+  | idx nm i ih => intro h; simp only [IdxExpr.eval_lit, IdxExpr.eval_var, IdxExpr.eval_add, IdxExpr.eval_sub, IdxExpr.eval_mul, IdxExpr.eval_pow, IdxExpr.eval_div, IdxExpr.eval_mod, IdxExpr.eval_arr, IdxExpr.eval_tableMax, IdxExpr.eval_ifLt, IdxExpr.eval_recBand, ih h]
+
+  | tableMax nm i ih => intro h; simp only [IdxExpr.eval_lit, IdxExpr.eval_var, IdxExpr.eval_add, IdxExpr.eval_sub, IdxExpr.eval_mul, IdxExpr.eval_pow, IdxExpr.eval_div, IdxExpr.eval_mod, IdxExpr.eval_arr, IdxExpr.eval_tableMax, IdxExpr.eval_ifLt, IdxExpr.eval_recBand, ih h]
+  | ifLt x y a b ihx ihy iha ihb =>
+      intro h; obtain ⟨hx, hy, ha, hb⟩ := h
+      simp only [IdxExpr.eval_ifLt, ihx hx, ihy hy, iha ha, ihb hb]
+  | recBand lo hi st ihlo ihhi ihst =>
+      intro h; obtain ⟨hlo, hhi, hst⟩ := h
+      simp only [IdxExpr.eval_recBand, ihlo hlo, ihhi hhi, ihst hst]
 
 /-- **★★ THE BOUND IS SOUND** — at every trip value the body's span is at most the period. -/
 theorem spanCapCore_sound (v : String) (hi : IdxExpr) (env : String → Nat) (i : Nat)
@@ -256,33 +279,45 @@ theorem spanCapCore_sound (v : String) (hi : IdxExpr) (env : String → Nat) (i 
   | var w =>
       intro _
       by_cases h : w = v
-      · subst h; simpa [spanCapCore, IdxExpr.eval, upd] using hle
-      · simp only [spanCapCore, IdxExpr.eval, upd, if_neg h]
+      · subst h; simpa [spanCapCore, IdxExpr.eval_lit, IdxExpr.eval_var, IdxExpr.eval_add, IdxExpr.eval_sub, IdxExpr.eval_mul, IdxExpr.eval_pow, IdxExpr.eval_div, IdxExpr.eval_mod, IdxExpr.eval_arr, IdxExpr.eval_tableMax, IdxExpr.eval_ifLt, IdxExpr.eval_recBand, upd] using hle
+      · simp only [spanCapCore, IdxExpr.eval_lit, IdxExpr.eval_var, IdxExpr.eval_add, IdxExpr.eval_sub, IdxExpr.eval_mul, IdxExpr.eval_pow, IdxExpr.eval_div, IdxExpr.eval_mod, IdxExpr.eval_arr, IdxExpr.eval_tableMax, IdxExpr.eval_ifLt, IdxExpr.eval_recBand, upd, if_neg h]
         exact Nat.le_refl _
   | add a b iha ihb => intro h; exact Nat.add_le_add (iha h.1) (ihb h.2)
   | sub a b iha _ => intro h; exact Nat.le_trans (Nat.sub_le _ _) (iha h.1)
   | mul a b iha ihb => intro h; exact Nat.mul_le_mul (iha h.1) (ihb h.2)
   | pow a b iha _ =>
       intro h
-      simp only [spanCapCore, IdxExpr.eval, eval_vFree v i env b h.2]
+      simp only [spanCapCore, IdxExpr.eval_lit, IdxExpr.eval_var, IdxExpr.eval_add, IdxExpr.eval_sub, IdxExpr.eval_mul, IdxExpr.eval_pow, IdxExpr.eval_div, IdxExpr.eval_mod, IdxExpr.eval_arr, IdxExpr.eval_tableMax, IdxExpr.eval_ifLt, IdxExpr.eval_recBand, eval_vFree v i env b h.2]
       exact Nat.pow_le_pow_left (iha h.1) _
   -- ★ The divisor is held FIXED by `vFree`, and `a / B` is monotone in `a`.
   | div a b iha _ =>
       intro h
-      simp only [spanCapCore, IdxExpr.eval, eval_vFree v i env b h.2]
+      simp only [spanCapCore, IdxExpr.eval_lit, IdxExpr.eval_var, IdxExpr.eval_add, IdxExpr.eval_sub, IdxExpr.eval_mul, IdxExpr.eval_pow, IdxExpr.eval_div, IdxExpr.eval_mod, IdxExpr.eval_arr, IdxExpr.eval_tableMax, IdxExpr.eval_ifLt, IdxExpr.eval_recBand, eval_vFree v i env b h.2]
       exact Nat.div_le_div_right (iha h.1)
   -- ★ `a % b ≤ a` unconditionally, then the numerator's own bound.
   | mod a b iha _ =>
       intro h
-      simp only [spanCapCore, IdxExpr.eval]
+      simp only [spanCapCore, IdxExpr.eval_lit, IdxExpr.eval_var, IdxExpr.eval_add, IdxExpr.eval_sub, IdxExpr.eval_mul, IdxExpr.eval_pow, IdxExpr.eval_div, IdxExpr.eval_mod, IdxExpr.eval_arr, IdxExpr.eval_tableMax, IdxExpr.eval_ifLt, IdxExpr.eval_recBand]
       exact Nat.le_trans (Nat.mod_le _ _) (iha h)
   -- ★ Unchanged, and `vFree` on the subscript makes it an EQUALITY.
   -- ⚠ THE SUBSCRIPT IS NAMED `sub`, NOT `i`: the theorem already binds `i : Nat` as the trip value,
   --   and reusing the name shadows it so `eval_vFree v i …` silently takes the wrong argument.
-  | arr nm sub _ =>
+  | idx nm sub _ =>
       intro h
-      simp only [spanCapCore, IdxExpr.eval, eval_vFree v i env sub h]
+      simp only [spanCapCore, IdxExpr.eval_lit, IdxExpr.eval_var, IdxExpr.eval_add, IdxExpr.eval_sub, IdxExpr.eval_mul, IdxExpr.eval_pow, IdxExpr.eval_div, IdxExpr.eval_mod, IdxExpr.eval_arr, IdxExpr.eval_tableMax, IdxExpr.eval_ifLt, IdxExpr.eval_recBand, eval_vFree v i env sub h]
       exact Nat.le_refl _
+
+  | tableMax nm sub _ =>
+      intro h
+      simp only [spanCapCore, IdxExpr.eval_lit, IdxExpr.eval_var, IdxExpr.eval_add, IdxExpr.eval_sub, IdxExpr.eval_mul, IdxExpr.eval_pow, IdxExpr.eval_div, IdxExpr.eval_mod, IdxExpr.eval_arr, IdxExpr.eval_tableMax, IdxExpr.eval_ifLt, IdxExpr.eval_recBand, eval_vFree v i env sub h]
+      exact Nat.le_refl _
+  -- ★ Left whole, and every part is `vFree`, so the cap is an EQUALITY (`eval_vFree`).
+  | ifLt x y a b _ _ _ _ =>
+      intro h; simp only [spanCapCore]
+      exact Nat.le_of_eq (eval_vFree v i env (.ifLt x y a b) h)
+  | recBand lo hi' st _ _ _ =>
+      intro h; simp only [spanCapCore]
+      exact Nat.le_of_eq (eval_vFree v i env (.recBand lo hi' st) h)
 
 /-- **Capping `v` ELIMINATES `v`** — given a bound that does not mention it, and `powOK`.
 
@@ -310,7 +345,11 @@ theorem spanCapCore_vFree (v : String) (hi : IdxExpr) (hhi : vFree v hi) :
   | pow a b iha _ => intro hp; exact ⟨iha hp.1, hp.2⟩
   | div a b iha _ => intro hp; exact ⟨iha hp.1, hp.2⟩
   | mod a b iha _ => intro hp; exact iha hp
-  | arr nm i _ => intro hp; exact hp
+  | idx nm i _ => intro hp; exact hp
+
+  | tableMax nm i _ => intro hp; exact hp
+  | ifLt x y a b _ _ _ _ => intro hp; exact hp
+  | recBand lo hi' st _ _ _ => intro hp; exact hp
 
 /-- Rebinding a variable to the value it already has changes nothing. -/
 theorem upd_self (env : String → Nat) (v : String) : upd env v (env v) = env := by
@@ -342,7 +381,11 @@ theorem spanCapCore_powOK (v w : String) (hi : IdxExpr) (hhi : powOK w hi) :
   | div a b iha _ => intro hp; exact ⟨iha hp.1, hp.2⟩
   | mod a b iha _ => intro hp; exact iha hp
   -- ★ The whole node is untouched, so its side condition is literally the hypothesis.
-  | arr nm i _ => intro hp; exact hp
+  | idx nm i _ => intro hp; exact hp
+
+  | tableMax nm i _ => intro hp; exact hp
+  | ifLt x y a b _ _ _ _ => intro hp; exact hp
+  | recBand lo hi' st _ _ _ => intro hp; exact hp
 
 /-- **★★ THE CAP IS SOUND OVER A WHOLE CONTEXT, NOT JUST ONE VARIABLE.**
 
@@ -647,12 +690,12 @@ theorem schedStmt_ops_fit_span (d react F : Nat) (env : String → Nat) (s : Qec
   have hs : holdCycles d ≤ strideF d react F :=
     Nat.le_trans (Nat.le_add_right _ _) (Nat.le_max_left _ _)
   cases s with
-  | magicT q m => simpa [schedStmt, lastEndAt, opHold, stmtSpan, IdxExpr.eval] using hs
+  | magicT q m => simpa [schedStmt, lastEndAt, opHold, stmtSpan, IdxExpr.eval_lit, IdxExpr.eval_var, IdxExpr.eval_add, IdxExpr.eval_sub, IdxExpr.eval_mul, IdxExpr.eval_pow, IdxExpr.eval_div, IdxExpr.eval_mod, IdxExpr.eval_arr, IdxExpr.eval_tableMax, IdxExpr.eval_ifLt, IdxExpr.eval_recBand] using hs
   | magicCCZ a b c mA mB mC =>
-      simp only [schedStmt, cczOps, lastEndAt, opHold, stmtSpan, IdxExpr.eval]
+      simp only [schedStmt, cczOps, lastEndAt, opHold, stmtSpan, IdxExpr.eval_lit, IdxExpr.eval_var, IdxExpr.eval_add, IdxExpr.eval_sub, IdxExpr.eval_mul, IdxExpr.eval_pow, IdxExpr.eval_div, IdxExpr.eval_mod, IdxExpr.eval_arr, IdxExpr.eval_tableMax, IdxExpr.eval_ifLt, IdxExpr.eval_recBand]
       omega
-  | meas _ op => simp [schedStmt, lastEndAt, opHold, stmtSpan, IdxExpr.eval]
-  | measSel _ _ opT _ => simp [schedStmt, lastEndAt, opHold, stmtSpan, IdxExpr.eval]
+  | meas _ op => simp [schedStmt, lastEndAt, opHold, stmtSpan, IdxExpr.eval_lit, IdxExpr.eval_var, IdxExpr.eval_add, IdxExpr.eval_sub, IdxExpr.eval_mul, IdxExpr.eval_pow, IdxExpr.eval_div, IdxExpr.eval_mod, IdxExpr.eval_arr, IdxExpr.eval_tableMax, IdxExpr.eval_ifLt, IdxExpr.eval_recBand]
+  | measSel _ _ opT _ => simp [schedStmt, lastEndAt, opHold, stmtSpan, IdxExpr.eval_lit, IdxExpr.eval_var, IdxExpr.eval_add, IdxExpr.eval_sub, IdxExpr.eval_mul, IdxExpr.eval_pow, IdxExpr.eval_div, IdxExpr.eval_mod, IdxExpr.eval_arr, IdxExpr.eval_tableMax, IdxExpr.eval_ifLt, IdxExpr.eval_recBand]
   | frameUpd _ => simp [schedStmt, lastEndAt, stmtSpan]
   | condFrame _ _ => simp [schedStmt, lastEndAt, stmtSpan]
 
@@ -666,7 +709,7 @@ for — and `stride` must widen to `blockPrologue d + holdCycles d + react` to m
 theorem magicCCZ_ops_end_at (d react F : Nat) (env : String → Nat) (a b c mA mB mC : IdxExpr) :
     lastEndAt d env (cczOps d react F a b c mA mB mC)
       = 7 * strideF d react F + holdCycles d := by
-  simp only [cczOps, lastEndAt, opHold, IdxExpr.eval]
+  simp only [cczOps, lastEndAt, opHold, IdxExpr.eval_lit, IdxExpr.eval_var, IdxExpr.eval_add, IdxExpr.eval_sub, IdxExpr.eval_mul, IdxExpr.eval_pow, IdxExpr.eval_div, IdxExpr.eval_mod, IdxExpr.eval_arr, IdxExpr.eval_tableMax, IdxExpr.eval_ifLt, IdxExpr.eval_recBand]
   omega
 
 /-- A cap over any context leaves a LITERAL alone — nothing in `spanCapCore` touches `.lit`. -/
@@ -706,7 +749,7 @@ theorem sched_forRange_stmt_trip_fits (d react F : Nat) (env : String → Nat)
           * ((spanCapAll ((v, hi) :: ctx) (spanE d react F (.stmt s))).eval env) := by
   have hlit : (spanCapAll ((v, hi) :: ctx) (spanE d react F (.stmt s))).eval env
       = stmtSpan d react F s := by
-    simp only [spanE, spanCapAll, spanCapCore, spanCapAll_lit, IdxExpr.eval]
+    simp only [spanE, spanCapAll, spanCapCore, spanCapAll_lit, IdxExpr.eval_lit, IdxExpr.eval_var, IdxExpr.eval_add, IdxExpr.eval_sub, IdxExpr.eval_mul, IdxExpr.eval_pow, IdxExpr.eval_div, IdxExpr.eval_mod, IdxExpr.eval_arr, IdxExpr.eval_tableMax, IdxExpr.eval_ifLt, IdxExpr.eval_recBand]
   rw [hlit]
   exact trip_fits _ _ _ _ hilt (schedStmt_ops_fit_span d react F (upd env v i) s)
 
@@ -766,20 +809,20 @@ theorem compiled_stmt_fits_period (d react F : Nat) (env : String → Nat) (s : 
     Nat.le_trans (Nat.le_add_right _ _) (Nat.le_max_left _ _)
   cases s with
   | magicT q m =>
-      simp only [schedStmt, toTrace, Schedule.bodyFitsPeriod, opHold, stmtSpan, IdxExpr.eval,
+      simp only [schedStmt, toTrace, Schedule.bodyFitsPeriod, opHold, stmtSpan, IdxExpr.eval_lit, IdxExpr.eval_var, IdxExpr.eval_add, IdxExpr.eval_sub, IdxExpr.eval_mul, IdxExpr.eval_pow, IdxExpr.eval_div, IdxExpr.eval_mod, IdxExpr.eval_arr, IdxExpr.eval_tableMax, IdxExpr.eval_ifLt, IdxExpr.eval_recBand,
                  List.all_cons, List.all_nil, decide_eq_true_eq, Bool.and_true]
       omega
   | magicCCZ a b c mA mB mC =>
       simp only [schedStmt, cczOps, toTrace, Schedule.bodyFitsPeriod, opHold, stmtSpan,
-                 IdxExpr.eval, List.all_append, List.all_cons, List.all_nil,
+                 IdxExpr.eval_lit, IdxExpr.eval_var, IdxExpr.eval_add, IdxExpr.eval_sub, IdxExpr.eval_mul, IdxExpr.eval_pow, IdxExpr.eval_div, IdxExpr.eval_mod, IdxExpr.eval_arr, IdxExpr.eval_tableMax, IdxExpr.eval_ifLt, IdxExpr.eval_recBand, List.all_append, List.all_cons, List.all_nil,
                  decide_eq_true_eq, Bool.and_true, Bool.and_eq_true]
       omega
   | meas _ op =>
-      simp only [schedStmt, toTrace, Schedule.bodyFitsPeriod, opHold, stmtSpan, IdxExpr.eval,
+      simp only [schedStmt, toTrace, Schedule.bodyFitsPeriod, opHold, stmtSpan, IdxExpr.eval_lit, IdxExpr.eval_var, IdxExpr.eval_add, IdxExpr.eval_sub, IdxExpr.eval_mul, IdxExpr.eval_pow, IdxExpr.eval_div, IdxExpr.eval_mod, IdxExpr.eval_arr, IdxExpr.eval_tableMax, IdxExpr.eval_ifLt, IdxExpr.eval_recBand,
                  List.all_cons, List.all_nil, decide_eq_true_eq, Bool.and_true]
       omega
   | measSel _ _ opT _ =>
-      simp only [schedStmt, toTrace, Schedule.bodyFitsPeriod, opHold, stmtSpan, IdxExpr.eval,
+      simp only [schedStmt, toTrace, Schedule.bodyFitsPeriod, opHold, stmtSpan, IdxExpr.eval_lit, IdxExpr.eval_var, IdxExpr.eval_add, IdxExpr.eval_sub, IdxExpr.eval_mul, IdxExpr.eval_pow, IdxExpr.eval_div, IdxExpr.eval_mod, IdxExpr.eval_arr, IdxExpr.eval_tableMax, IdxExpr.eval_ifLt, IdxExpr.eval_recBand,
                  List.all_cons, List.all_nil, decide_eq_true_eq, Bool.and_true]
       omega
   | frameUpd _ => simp [schedStmt, toTrace, Schedule.bodyFitsPeriod]
@@ -846,7 +889,7 @@ theorem toTrace_shift (d : Nat) (t : IdxExpr) :
   intro prog
   induction prog with
   | skip => intro env _; simp [shift, toTrace, VM.shift]
-  | op o => intro env _; simp [shift, toTrace, VM.shift, IdxExpr.eval, Nat.add_comm]
+  | op o => intro env _; simp [shift, toTrace, VM.shift, IdxExpr.eval_lit, IdxExpr.eval_var, IdxExpr.eval_add, IdxExpr.eval_sub, IdxExpr.eval_mul, IdxExpr.eval_pow, IdxExpr.eval_div, IdxExpr.eval_mod, IdxExpr.eval_arr, IdxExpr.eval_tableMax, IdxExpr.eval_ifLt, IdxExpr.eval_recBand, Nat.add_comm]
   -- ⚠ TRUE BY BOTH SIDES BEING EMPTY, WHICH IS THE VACUITY `toTrace`'s own `.call` arm names.  An
   --   unresolved call contributes no intervals, so shifting it commutes with `toTrace` for the
   --   uninteresting reason.  `sched` emits no calls; a caller must `resolve` first.

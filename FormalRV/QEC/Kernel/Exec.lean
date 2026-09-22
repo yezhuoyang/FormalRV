@@ -142,7 +142,7 @@ theorem qpeBody_exec (k d c : Nat) (hd : 0 < d) (j : Nat) :
   have henv : upd (qpeEnv k d) "j" j "d" = d := by simp [upd, qpeEnv]
   have hdec : decide (0 < d) = true := decide_eq_true hd
   simp [exec, qpeBody, evalStmt, QECStmt.merge, LTarget.patches, evalRegion, evalCell,
-        corridorE, IdxExpr.eval, henv, hd,
+        corridorE, IdxExpr.eval_lit, IdxExpr.eval_var, IdxExpr.eval_add, IdxExpr.eval_sub, IdxExpr.eval_mul, IdxExpr.eval_pow, IdxExpr.eval_div, IdxExpr.eval_mod, IdxExpr.eval_arr, IdxExpr.eval_tableMax, IdxExpr.eval_ifLt, IdxExpr.eval_recBand, henv, hd,
         step, bootState, canRequest, canMerge, canExtract, canRelease,
         tinyBoard, pA, pB, touches, adjacent, disjointAll, disjointR,
         used, cellsOf, grantCells]
@@ -166,7 +166,7 @@ theorem qpe_closed_form (k d : Nat) (hd : 0 < d) :
     exec tinyBoard (qpeEnv k d) qpeProg (bootState 0) = some (bootState (k * d)) := by
   have hkv : qpeEnv k d "k" = k := by simp [qpeEnv]
   rw [qpeProg, exec]
-  simp only [IdxExpr.eval, hkv, Nat.sub_zero]
+  simp only [IdxExpr.eval_lit, IdxExpr.eval_var, IdxExpr.eval_add, IdxExpr.eval_sub, IdxExpr.eval_mul, IdxExpr.eval_pow, IdxExpr.eval_div, IdxExpr.eval_mod, IdxExpr.eval_arr, IdxExpr.eval_tableMax, IdxExpr.eval_ifLt, IdxExpr.eval_recBand, hkv, Nat.sub_zero]
   rw [iterate_const (fun i t => exec tinyBoard (upd (qpeEnv k d) "j" i) qpeBody t) d
         (fun i c => qpeBody_exec k d c hd i) k 0 0]
   simp

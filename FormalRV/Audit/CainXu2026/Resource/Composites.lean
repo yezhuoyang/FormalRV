@@ -156,7 +156,7 @@ theorem cxExpMeasure_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (genv := cxGadgets) (aenv := aenv) eenv lenv (f + 4) hfind
     [wExpE, expWireE, recBaseE, numMultsE, cbE] hm rfl hsub
     { cliff := 2, meas := 1 } (nv * wv)
-    (by simp [GExpr.eval, hwE, hnE])
+    (by simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, hwE, hnE])
     (fun k => by
       rw [show f + 4 = f + 3 + 1 from rfl, FormalRV.QParam.elab_seq,
           show f + 3 = f + 2 + 1 from rfl, FormalRV.QParam.elab_measure,
@@ -760,14 +760,14 @@ theorem cPrepConst_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     by_cases hb : cstv.testBit k
     · have hp : (GPred.testBit (GExpr.lit (cstE.eval eenv aenv)) (GExpr.var "i")).eval
           (("i", (GExpr.lit 0).eval eenv aenv + k) :: eenv) aenv = true := by
-        simp [GPred.eval, GExpr.eval, hcE, hb]
+        simp [GPred.eval, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, hcE, hb]
       rw [show f + 2 = f + 1 + 1 from rfl,
           FormalRV.QParam.elab_ite_true cxGadgets aenv (f + 1) _ hp,
           FormalRV.QParam.elab_X, maskCell, if_pos hb]
       rfl
     · have hp : (GPred.testBit (GExpr.lit (cstE.eval eenv aenv)) (GExpr.var "i")).eval
           (("i", (GExpr.lit 0).eval eenv aenv + k) :: eenv) aenv = false := by
-        simp [GPred.eval, GExpr.eval, hcE, hb]
+        simp [GPred.eval, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, hcE, hb]
       rw [show f + 2 = f + 1 + 1 from rfl,
           FormalRV.QParam.elab_ite_false cxGadgets aenv (f + 1) _ hp,
           FormalRV.QParam.elab_skip, maskCell, if_neg hb]
@@ -811,14 +811,14 @@ theorem cPrepMasked_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     by_cases hb : cstv.testBit k
     · have hp : (GPred.testBit (GExpr.lit (cstE.eval eenv aenv)) (GExpr.var "i")).eval
           (("i", (GExpr.lit 0).eval eenv aenv + k) :: eenv) aenv = true := by
-        simp [GPred.eval, GExpr.eval, hcE, hb]
+        simp [GPred.eval, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, hcE, hb]
       rw [show f + 2 = f + 1 + 1 from rfl,
           FormalRV.QParam.elab_ite_true cxGadgets aenv (f + 1) _ hp,
           FormalRV.QParam.elab_CX, maskCell, if_pos hb]
       rfl
     · have hp : (GPred.testBit (GExpr.lit (cstE.eval eenv aenv)) (GExpr.var "i")).eval
           (("i", (GExpr.lit 0).eval eenv aenv + k) :: eenv) aenv = false := by
-        simp [GPred.eval, GExpr.eval, hcE, hb]
+        simp [GPred.eval, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, hcE, hb]
       rw [show f + 2 = f + 1 + 1 from rfl,
           FormalRV.QParam.elab_ite_false cxGadgets aenv (f + 1) _ hp,
           FormalRV.QParam.elab_skip, maskCell, if_neg hb]

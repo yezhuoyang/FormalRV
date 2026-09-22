@@ -153,7 +153,7 @@ theorem toGate_forRange (env) (v : String) (body : Circ) (rec cell : Nat → Gat
   | succ k ih =>
       show (List.range (k+1)).foldl _ Gate.I = _
       rw [List.range_succ, List.foldl_append]
-      simp only [List.foldl_cons, List.foldl_nil, GExpr.eval]
+      simp only [List.foldl_cons, List.foldl_nil, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand]
       rw [hS k, hcell k]
       exact congrArg (fun g => Gate.seq g (cell k)) ih
 
@@ -173,7 +173,7 @@ theorem toGate_forRangeH (env) (v : String) (bodyOf : Nat → Circ)
       intro q
       show (List.range (k+1)).foldr _ Gate.I = _
       rw [List.range_succ_eq_map, List.foldr_cons, List.foldr_map, hS]
-      simp only [GExpr.eval, Nat.succ_eq_add_one]
+      simp only [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, Nat.succ_eq_add_one]
       have e1 : (fun (j : Nat) (acc : Gate) =>
                    Gate.seq (Circ.toGate ((v, 0 + (j+1)) :: env) (bodyOf q)) acc)
               = (fun (j : Nat) (acc : Gate) => Gate.seq (cell ((q+2) + 2*j)) acc) := by
@@ -214,7 +214,7 @@ theorem prepConst_toGate (bits q c : Nat) :
   toGate_forRange [] "b" _ (cuccaro_prepareConstRead · q c)
     (fun k => cond (c.testBit k) (Gate.X (q + 2 * k + 2)) Gate.I)
     rfl (fun _ => rfl)
-    (by intro k; simp only [Circ.toGate, GPred.eval, GExpr.eval, Nat.zero_add]
+    (by intro k; simp only [Circ.toGate, GPred.eval, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, Nat.zero_add]
         cases h : c.testBit k <;> simp [h])
     bits
 
@@ -232,7 +232,7 @@ theorem prepMasked_toGate (bits q c flag : Nat) :
   toGate_forRange [] "b" _ (sqir_prepareMaskedConstRead · q c flag)
     (fun k => cond (c.testBit k) (Gate.CX flag (q + 2 * k + 2)) Gate.I)
     rfl (fun _ => rfl)
-    (by intro k; simp only [Circ.toGate, GPred.eval, GExpr.eval, Nat.zero_add]
+    (by intro k; simp only [Circ.toGate, GPred.eval, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, Nat.zero_add]
         cases h : c.testBit k <;> simp [h])
     bits
 
@@ -249,7 +249,7 @@ theorem majChain_toGate (n q : Nat) :
   toGate_forRangeH [] "k" cMajBody cuccaro_maj_chain
     (fun s => cuccaro_MAJ s (s+1) (s+2))
     (fun _ => rfl) (fun _ _ => rfl)
-    (by intro q k; simp [cMajBody, Circ.toGate, GExpr.eval, cuccaro_MAJ]) n q
+    (by intro q k; simp [cMajBody, Circ.toGate, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, cuccaro_MAJ]) n q
 
 /-! ## Structural `toGate` equations (used as rewrite rules below). -/
 
@@ -290,6 +290,7 @@ def noVar (v : String) : GExpr → Bool
   | .pow a b => noVar v a && noVar v b
   | .mod a b => noVar v a && noVar v b
   | .idx _ i => noVar v i
+  | .tableMax _ i => noVar v i
   | .ifLt x y a b => noVar v x && noVar v y && noVar v a && noVar v b
   -- ★ a record band reads all three of its index expressions (`GExpr.recBand`, §7).
   | .recBand lo hi st => noVar v lo && noVar v hi && noVar v st
@@ -303,35 +304,38 @@ theorem eval_cons_of_noVar {v : String} {e : GExpr} (h : noVar v e = true)
       have h1 : ¬ (v = s) := by
         simp only [noVar, bne_iff_ne, ne_eq] at h
         exact fun hh => h hh.symm
-      simp [GExpr.eval, List.find?_cons, h1]
+      simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, List.find?_cons, h1]
   | lit n => rfl
   | add a b iha ihb =>
       simp only [noVar, Bool.and_eq_true] at h
-      simp [GExpr.eval, iha h.1, ihb h.2]
+      simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, iha h.1, ihb h.2]
   | sub a b iha ihb =>
       simp only [noVar, Bool.and_eq_true] at h
-      simp [GExpr.eval, iha h.1, ihb h.2]
+      simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, iha h.1, ihb h.2]
   | mul a b iha ihb =>
       simp only [noVar, Bool.and_eq_true] at h
-      simp [GExpr.eval, iha h.1, ihb h.2]
+      simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, iha h.1, ihb h.2]
   | div a b iha ihb =>
       simp only [noVar, Bool.and_eq_true] at h
-      simp [GExpr.eval, iha h.1, ihb h.2]
+      simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, iha h.1, ihb h.2]
   | pow a b iha ihb =>
       simp only [noVar, Bool.and_eq_true] at h
-      simp [GExpr.eval, iha h.1, ihb h.2]
+      simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, iha h.1, ihb h.2]
   | mod a b iha ihb =>
       simp only [noVar, Bool.and_eq_true] at h
-      simp [GExpr.eval, iha h.1, ihb h.2]
+      simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, iha h.1, ihb h.2]
   | ifLt p q a b ihp ihq iha ihb =>
       simp only [noVar, Bool.and_eq_true] at h
-      simp [GExpr.eval, ihp h.1.1.1, ihq h.1.1.2, iha h.1.2, ihb h.2]
+      simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, ihp h.1.1.1, ihq h.1.1.2, iha h.1.2, ihb h.2]
   | idx n i ih =>
       simp only [noVar] at h
-      simp [GExpr.eval, ih h]
+      simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, ih h]
+  | tableMax n i ih =>
+      simp only [noVar] at h
+      simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, ih h]
   | recBand lo hi st ihlo ihhi ihst =>
       simp only [noVar, Bool.and_eq_true] at h
-      simp [GExpr.eval, ihlo h.1.1, ihhi h.1.2, ihst h.2]
+      simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, ihlo h.1.1, ihhi h.1.2, ihst h.2]
 
 /-! ## Step 1 — the DESCENDING loop rule (`forRangeDown`).
 
@@ -404,7 +408,7 @@ theorem majChain_toGate_env (env) (n q : Nat) :
   toGate_forRangeH env "k" cMajBody cuccaro_maj_chain
     (fun s => cuccaro_MAJ s (s+1) (s+2))
     (fun _ => rfl) (fun _ _ => rfl)
-    (by intro q k; simp [cMajBody, Circ.toGate, GExpr.eval, cuccaro_MAJ]) n q
+    (by intro q k; simp [cMajBody, Circ.toGate, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, cuccaro_MAJ]) n q
 
 /-- **Syntactic equality**: AST `umaChainRev` ≡ repo `cuccaro_uma_chain_reverse` (descending rule). -/
 theorem umaChainRev_toGate (env) (n q : Nat) :
@@ -412,7 +416,7 @@ theorem umaChainRev_toGate (env) (n q : Nat) :
   toGate_forRangeDown env "k" (cUmaBody q) cuccaro_uma_chain_reverse
     (fun s => cuccaro_UMA s (s+1) (s+2)) q
     (fun _ => rfl) (fun _ _ => rfl)
-    (by intro k; simp [cUmaBody, Circ.toGate, GExpr.eval, cuccaro_UMA]) n
+    (by intro k; simp [cUmaBody, Circ.toGate, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, cuccaro_UMA]) n
 
 /-- **Syntactic equality**: AST `majChainInv` ≡ repo `cuccaro_maj_chain_inv` (descending rule). -/
 theorem majChainInv_toGate (env) (n q : Nat) :
@@ -420,7 +424,7 @@ theorem majChainInv_toGate (env) (n q : Nat) :
   toGate_forRangeDown env "k" (cMajInvBody q) cuccaro_maj_chain_inv
     (fun s => cuccaro_MAJ_inv s (s+1) (s+2)) q
     (fun _ => rfl) (fun _ _ => rfl)
-    (by intro k; simp [cMajInvBody, Circ.toGate, GExpr.eval, cuccaro_MAJ_inv]) n
+    (by intro k; simp [cMajInvBody, Circ.toGate, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, cuccaro_MAJ_inv]) n
 
 /-! ## Step 3 — THE adder. -/
 
@@ -467,7 +471,7 @@ theorem prepConstG_toGate (env) (bits q : Nat) (cE : GExpr) (hc : noVar "b" cE =
     (by
       intro k
       have hcv : cE.eval (("b", 0 + k) :: env) = cE.eval env := eval_cons_of_noVar hc (0 + k) env
-      have hb : (GExpr.var "b").eval (("b", 0 + k) :: env) = k := by simp [GExpr.eval]
+      have hb : (GExpr.var "b").eval (("b", 0 + k) :: env) = k := by simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand]
       have hp : (GPred.testBit cE (GExpr.var "b")).eval (("b", 0 + k) :: env)
               = (cE.eval env).testBit k := by
         show (cE.eval (("b", 0 + k) :: env)).testBit ((GExpr.var "b").eval (("b", 0 + k) :: env)) = _
@@ -494,7 +498,7 @@ theorem prepMaskedG_toGate (env) (bits q : Nat) (cE flagE : GExpr)
       have hcv : cE.eval (("b", 0 + k) :: env) = cE.eval env := eval_cons_of_noVar hc (0 + k) env
       have hfv : flagE.eval (("b", 0 + k) :: env) = flagE.eval env :=
         eval_cons_of_noVar hf (0 + k) env
-      have hb : (GExpr.var "b").eval (("b", 0 + k) :: env) = k := by simp [GExpr.eval]
+      have hb : (GExpr.var "b").eval (("b", 0 + k) :: env) = k := by simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand]
       have hp : (GPred.testBit cE (GExpr.var "b")).eval (("b", 0 + k) :: env)
               = (cE.eval env).testBit k := by
         show (cE.eval (("b", 0 + k) :: env)).testBit ((GExpr.var "b").eval (("b", 0 + k) :: env)) = _
@@ -536,7 +540,7 @@ theorem swapAccMult_toGate (env) (bits : Nat) :
     rfl (fun _ => rfl)
     (by
       intro k
-      have hs : (GExpr.var "s").eval (("s", 0 + k) :: env) = k := by simp [GExpr.eval]
+      have hs : (GExpr.var "s").eval (("s", 0 + k) :: env) = k := by simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand]
       have h1 : (gTargIdx (GExpr.var "s")).eval (("s", 0 + k) :: env) = modmult_target_idx k := by
         show 2 + 2 * ((GExpr.var "s").eval (("s", 0 + k) :: env)) + 1 = _
         rw [hs]; rfl
@@ -564,7 +568,7 @@ theorem revRegSwapG_toGate (env) (n : Nat) (oAE oBE : GExpr)
       intro k
       have hA' : oAE.eval (("r", 0 + k) :: env) = oAE.eval env := eval_cons_of_noVar hA (0 + k) env
       have hB' : oBE.eval (("r", 0 + k) :: env) = oBE.eval env := eval_cons_of_noVar hB (0 + k) env
-      have hr : (GExpr.var "r").eval (("r", 0 + k) :: env) = k := by simp [GExpr.eval]
+      have hr : (GExpr.var "r").eval (("r", 0 + k) :: env) = k := by simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand]
       have h1 : (GExpr.add oAE (GExpr.var "r")).eval (("r", 0 + k) :: env)
               = oAE.eval env + k := by
         show oAE.eval (("r", 0 + k) :: env) + (GExpr.var "r").eval (("r", 0 + k) :: env) = _
@@ -728,7 +732,7 @@ theorem modMulConstG_toGate (env) (bits : Nat) (NE aE : GExpr)
       intro k
       have hNv : NE.eval (("w", 0 + k) :: env) = NE.eval env := eval_cons_of_noVar hNw (0 + k) env
       have hav : aE.eval (("w", 0 + k) :: env) = aE.eval env := eval_cons_of_noVar haw (0 + k) env
-      have hw : (GExpr.var "w").eval (("w", 0 + k) :: env) = k := by simp [GExpr.eval]
+      have hw : (GExpr.var "w").eval (("w", 0 + k) :: env) = k := by simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand]
       have hcb : noVar "b"
             (GExpr.mod (GExpr.mul aE (GExpr.pow (GExpr.lit 2) (GExpr.var "w"))) NE) = true := by
         simp [noVar, hab, hNb]

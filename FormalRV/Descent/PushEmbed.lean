@@ -77,22 +77,26 @@ namespace FormalRV.Shor.Program.GateLang
     LIST and is threaded with a `bound` argument that is irrelevant here (`GExpr` has no
     binders); `avoidsVar` is the one-variable Boolean form the capture guard needs, and
     `avoidsVar_iff_not_mem_freeVars` ties the two together so nothing is defined twice. -/
-def GExpr.avoidsVar (v : String) : GExpr → Bool
+def _root_.FormalRV.Symbolic.NExpr.avoidsVar (v : String) : FormalRV.Symbolic.NExpr → Bool
   | .var s   => s != v
   | .lit _   => true
   | .add a b | .sub a b | .mul a b | .div a b | .pow a b | .mod a b =>
-      GExpr.avoidsVar v a && GExpr.avoidsVar v b
-  | .idx _ i => GExpr.avoidsVar v i
+      FormalRV.Symbolic.NExpr.avoidsVar v a && FormalRV.Symbolic.NExpr.avoidsVar v b
+  | .idx _ i => FormalRV.Symbolic.NExpr.avoidsVar v i
+  | .tableMax _ b => FormalRV.Symbolic.NExpr.avoidsVar v b
   -- ⚠ `ifLt` (`GExpr`'s 4-ary conditional, `edf17cd6`) — "avoids" is FORCED to mean avoiding all
   --   four subexpressions: `eval` reads BOTH comparands and one branch, and which branch is not
   --   known statically, so a `v` occurring anywhere can be read.
   | .ifLt x y a b =>
-      GExpr.avoidsVar v x && GExpr.avoidsVar v y && GExpr.avoidsVar v a && GExpr.avoidsVar v b
+      FormalRV.Symbolic.NExpr.avoidsVar v x && FormalRV.Symbolic.NExpr.avoidsVar v y && FormalRV.Symbolic.NExpr.avoidsVar v a && FormalRV.Symbolic.NExpr.avoidsVar v b
   -- ⚠ A RECORD BAND (`GExpr.recBand`, `00_GRAMMAR.md` §7) reads all three of its index
   --   expressions — `lo` and `stride` place every bit and `hi` fixes how many there are — so
   --   "avoids" is again forced to mean avoiding all of them.
   | .recBand lo hi st =>
-      GExpr.avoidsVar v lo && GExpr.avoidsVar v hi && GExpr.avoidsVar v st
+      FormalRV.Symbolic.NExpr.avoidsVar v lo && FormalRV.Symbolic.NExpr.avoidsVar v hi && FormalRV.Symbolic.NExpr.avoidsVar v st
+
+syntax:max "GExpr.avoidsVar" : term
+macro_rules | `(GExpr.avoidsVar) => `(FormalRV.Symbolic.NExpr.avoidsVar)
 
 /-- **The program contains no `embed`.**  The post-condition of the pass. -/
 def Circ.embedFree : Circ → Bool
@@ -239,29 +243,32 @@ theorem eval_cons_of_avoidsVar {v : String} {n : Nat} {env : VarEnv} {aenv : Arr
   | var s =>
       intro h
       have hvs : ¬ (v = s) := by
-        have : ¬ (s = v) := by simpa [GExpr.avoidsVar] using h
+        have : ¬ (s = v) := by simpa [FormalRV.Symbolic.NExpr.avoidsVar] using h
         exact fun hc => this hc.symm
-      simp [GExpr.eval, hvs]
+      simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, hvs]
   | lit n => intro _; rfl
   | add a b iha ihb | sub a b iha ihb | mul a b iha ihb | div a b iha ihb
   | pow a b iha ihb | mod a b iha ihb =>
       intro h
       have h' := (Bool.and_eq_true _ _).mp h
-      simp [GExpr.eval, iha h'.1, ihb h'.2]
+      simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, iha h'.1, ihb h'.2]
   | idx nm i ih =>
       intro h
-      simp [GExpr.eval, ih h]
+      simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, ih h]
+  | tableMax nm b ih =>
+      intro h
+      simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, ih h]
   -- ★ the conditional reads both comparands and one branch; `avoidsVar` is a 4-way `&&`, which
   --   left-associates, hence `h.1.1.1 … h.2`.
   | ifLt x y a b ihx ihy iha ihb =>
       intro h
-      simp only [GExpr.avoidsVar, Bool.and_eq_true] at h
-      simp [GExpr.eval, ihx h.1.1.1, ihy h.1.1.2, iha h.1.2, ihb h.2]
+      simp only [FormalRV.Symbolic.NExpr.avoidsVar, Bool.and_eq_true] at h
+      simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, ihx h.1.1.1, ihy h.1.1.2, iha h.1.2, ihb h.2]
   -- ★ the same, three ways: a 3-way `&&` left-associates, hence `h.1.1 … h.2`.
   | recBand lo hi st ihlo ihhi ihst =>
       intro h
-      simp only [GExpr.avoidsVar, Bool.and_eq_true] at h
-      simp [GExpr.eval, ihlo h.1.1, ihhi h.1.2, ihst h.2]
+      simp only [FormalRV.Symbolic.NExpr.avoidsVar, Bool.and_eq_true] at h
+      simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, ihlo h.1.1, ihhi h.1.2, ihst h.2]
 
 /-- **Controlling a shifted gate = shifting the controlled gate**, with the control shifted too.
     Needed by `R_Ctrl`; `Gate.ctrlBy` is GateLang's own (GateLang.lean:972). -/
@@ -747,7 +754,7 @@ theorem N_Embed {env off} {o : GExpr} {b : Circ}
       simp [h1, h2, h3]
     · simp [h1]
   have hIH := hb (spliceAt d base g) (fun j => g (j + ov))
-  have hadd : (GExpr.add off o).eval env = d + ov := rfl
+  have hadd : GExpr.eval env [] (GExpr.add off o) = d + ov := rfl
   rw [hadd, key] at hIH
   show Circ.applyNat env (Circ.pushEmbed (.add off o) b) (spliceAt d base g) = _
   rw [hIH]
@@ -887,15 +894,16 @@ theorem avoidsVar_iff_not_mem_freeVars (v : String) : ∀ e : GExpr,
       show (s != v) = true ↔ v ∉ [s]
       simp only [bne_iff_ne, ne_eq, List.mem_singleton]
       exact ⟨fun h hc => h hc.symm, fun h hc => h hc.symm⟩
-  | lit n => simp [GExpr.avoidsVar, GExpr.freeVars]
+  | lit n => simp [FormalRV.Symbolic.NExpr.avoidsVar, FormalRV.Symbolic.NExpr.freeVars]
   | add a b iha ihb | sub a b iha ihb | mul a b iha ihb | div a b iha ihb
   | pow a b iha ihb | mod a b iha ihb =>
-      simp [GExpr.avoidsVar, GExpr.freeVars, iha, ihb, not_or]
-  | idx nm i ih => simp [GExpr.avoidsVar, GExpr.freeVars, ih]
+      simp [FormalRV.Symbolic.NExpr.avoidsVar, FormalRV.Symbolic.NExpr.freeVars, iha, ihb, not_or]
+  | idx nm i ih => simp [FormalRV.Symbolic.NExpr.avoidsVar, FormalRV.Symbolic.NExpr.freeVars, ih]
+  | tableMax nm b ih => simp [FormalRV.Symbolic.NExpr.avoidsVar, FormalRV.Symbolic.NExpr.freeVars, ih]
   | ifLt x y a b ihx ihy iha ihb =>
-      simp [GExpr.avoidsVar, GExpr.freeVars, ihx, ihy, iha, ihb, not_or, and_assoc]
+      simp [FormalRV.Symbolic.NExpr.avoidsVar, FormalRV.Symbolic.NExpr.freeVars, ihx, ihy, iha, ihb, not_or, and_assoc]
   | recBand lo hi st ihlo ihhi ihst =>
-      simp [GExpr.avoidsVar, GExpr.freeVars, ihlo, ihhi, ihst, not_or, and_assoc]
+      simp [FormalRV.Symbolic.NExpr.avoidsVar, FormalRV.Symbolic.NExpr.freeVars, ihlo, ihhi, ihst, not_or, and_assoc]
 
 /-! ## §7. NUMERICAL VALIDATION — exercised on the REAL objects before anything was proved.
 

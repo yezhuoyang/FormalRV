@@ -234,7 +234,7 @@ theorem loop_decode_load (k : Nat) :
                              [⟨.lit 1, .lit 0, PKind.z⟩])))) = 1 := fun _ => rfl
   show Resource.sumOver _ _ _ = k
   rw [Resource.sumOver_uniform _ 1 huni]
-  simp [IdxExpr.eval, upd]
+  simp [IdxExpr.eval_lit, IdxExpr.eval_var, IdxExpr.eval_add, IdxExpr.eval_sub, IdxExpr.eval_mul, IdxExpr.eval_pow, IdxExpr.eval_div, IdxExpr.eval_mod, IdxExpr.eval_arr, IdxExpr.eval_tableMax, IdxExpr.eval_ifLt, IdxExpr.eval_recBand, upd]
 
 /-! ## §5. THE GATE. -/
 

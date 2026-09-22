@@ -162,6 +162,9 @@ def substIdx (σ : List (String × IdxExpr)) : IdxExpr → IdxExpr
   | .div a b => .div (substIdx σ a) (substIdx σ b)
   | .mod a b => .mod (substIdx σ a) (substIdx σ b)
   | .arr t e => .arr t (substIdx σ e)
+  | .tableMax t e => .tableMax t (substIdx σ e)
+  | .ifLt x y a b => .ifLt (substIdx σ x) (substIdx σ y) (substIdx σ a) (substIdx σ b)
+  | .recBand lo hi st => .recBand (substIdx σ lo) (substIdx σ hi) (substIdx σ st)
 
 /-- Substitute through one instruction — every field that can carry an index. -/
 def substOp (σ : List (String × IdxExpr)) (o : SysOp) : SysOp :=
@@ -1966,6 +1969,10 @@ def idxHasVar : IdxExpr → Bool
   --   but its VALUE comes from a table no `.sysprog` carries, so a listing containing one cannot be
   --   priced at `litEnv` at all.
   | .arr _ _ => true
+  | .tableMax _ _ => true
+  | .ifLt x y a b => idxHasVar x || idxHasVar y || idxHasVar a || idxHasVar b
+  -- a record band decodes a RUN-TIME register: never priceable at `litEnv`, like a table read
+  | .recBand _ _ _ => true
 
 /-- Does this instruction mention a variable? -/
 def opHasVar (o : SysOp) : Bool :=

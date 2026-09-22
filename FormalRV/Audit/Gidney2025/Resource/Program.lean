@@ -1042,7 +1042,7 @@ theorem cost_H_band {aenv : ArrEnv} (lenv env : VarEnv) (f : Nat) (mv : Nat)
           (Circ.H (GExpr.add (.var "expBase") (.var "b"))))).costN? 0 lenv aenv
       = some { cliff := mv } := by
   refine Eq.trans (cost_forRange_body_sum lenv (f + 1) env "b" (.lit 0) (.var "m") _
-    (fun _ => ({ cliff := 1 } : Cost)) mv (by simpa [GExpr.eval] using hmv)
+    (fun _ => ({ cliff := 1 } : Cost)) mv (by simpa [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand] using hmv)
     (fun k _ => cost_elab_H lenv _ f _)) ?_
   simp [Cost.mk.injEq]
 

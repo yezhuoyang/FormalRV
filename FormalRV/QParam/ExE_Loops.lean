@@ -208,7 +208,7 @@ theorem elab_loops_unbound_bound (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat) (e
     elabAt genv aenv (f + 1) env (.forRange v (.lit 0) (.var nv) b) = Circ.skip
       ∧ elabAt genv aenv (f + 1) env (.forRangeH v (.lit 0) (.var nv) b) = Circ.skip
       ∧ elabAt genv aenv (f + 1) env (.forRangeDown v (.var nv) b) = Circ.skip := by
-  have hz : (GExpr.var nv).eval env aenv = 0 := by simp [GExpr.eval, h]
+  have hz : (GExpr.var nv).eval env aenv = 0 := by simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, h]
   exact elab_loops_zero_trip genv aenv f env v (.lit 0) (.var nv) b
     (by simp only [hz]; rfl) hz
 
@@ -290,13 +290,13 @@ theorem elab_hBandLoop (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat) (env : VarEn
       = unrollAsc (fun k => Circ.H (.lit ((GExpr.var bv).eval env aenv + k)))
           ((GExpr.var nv).eval env aenv) := by
   rw [elab_forRange]
-  simp only [GExpr.eval, Nat.sub_zero]
+  simp only [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, Nat.sub_zero]
   congr 1
   funext k
   rw [elab_H]
   congr 2
   show (GExpr.add (.var bv) (.var iv)).eval ((iv, 0 + k) :: env) aenv = _
-  simp [GExpr.eval, List.find?, hne]
+  simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, List.find?, hne]
 
 /-! # §2. LAYER 2 — THE TARGET
 
@@ -1317,7 +1317,7 @@ theorem hBandLoop_cost (bv nv iv : String) (env : VarEnv) (aenv : ArrEnv) (genv 
         = { cliff := n } := by
   refine ⟨circCostSym?_forRange iv (.lit 0) (.var nv) _ _ env genv aenv rfl, ?_⟩
   rw [eval_sum_const iv (.lit 0) (.var nv) _ env aenv { cliff := 1 } n
-    (by simp only [GExpr.eval, Nat.sub_zero]; exact hn) (fun _ => rfl)]
+    (by simp only [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, Nat.sub_zero]; exact hn) (fun _ => rfl)]
   exact scale_cliff_one n
 
 /-! # §6. NON-VACUITY AND THE ATTRIBUTABLE NEGATIVE CONTROLS -/
@@ -1367,7 +1367,7 @@ private theorem H_body_cell {dim : Nat} (genv : GadgetEnv) (aenv : ArrEnv) (f : 
         (elabAt genv aenv (f + 1) ((v, lo.eval env aenv + k) :: env) (Circ.H (.var v))) env off
       = some (Com.embedU (BaseUCom.H (off + (lo.eval env aenv + k)))) := by
   have hm : (GExpr.var v).eval ((v, lo.eval env aenv + k) :: env) aenv = lo.eval env aenv + k := by
-    simp [GExpr.eval, List.find?]
+    simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, List.find?]
   rw [elab_H, hm]
   rfl
 

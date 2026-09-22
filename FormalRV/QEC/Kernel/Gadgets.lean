@@ -203,13 +203,13 @@ theorem cczFrom8T_cost (d : IdxExpr) (env : String → Nat) :
       ∧ Resource.progSyscalls env (cczFrom8T d) = 32 := by
   refine ⟨?_, ?_, ?_⟩ <;>
     simp [cczFrom8T, tGadget, Resource.progMagic, Resource.progMerges, Resource.progSyscalls,
-          Resource.stmtMagic, Resource.stmtMerges, Resource.stmtSyscalls, sumOver, IdxExpr.eval]
+          Resource.stmtMagic, Resource.stmtMerges, Resource.stmtSyscalls, sumOver, IdxExpr.eval_lit, IdxExpr.eval_var, IdxExpr.eval_add, IdxExpr.eval_sub, IdxExpr.eval_mul, IdxExpr.eval_pow, IdxExpr.eval_div, IdxExpr.eval_mod, IdxExpr.eval_arr, IdxExpr.eval_tableMax, IdxExpr.eval_ifLt, IdxExpr.eval_recBand]
 
 /-- **★ ITS RUNTIME IS EIGHT EXTRACTIONS** — the T-teleportations are sequential here, so the gadget
 costs `8d` cycles.  A parallelised factory would do better; this models the serial gadget. -/
 theorem cczFrom8T_cycles (D : Nat) (env : String → Nat) :
     Resource.progCycles env (cczFrom8T (.lit D)) = 8 * D := by
-  simp [cczFrom8T, tGadget, Resource.progCycles, Resource.stmtCycles, sumOver, IdxExpr.eval]
+  simp [cczFrom8T, tGadget, Resource.progCycles, Resource.stmtCycles, sumOver, IdxExpr.eval_lit, IdxExpr.eval_var, IdxExpr.eval_add, IdxExpr.eval_sub, IdxExpr.eval_mul, IdxExpr.eval_pow, IdxExpr.eval_div, IdxExpr.eval_mod, IdxExpr.eval_arr, IdxExpr.eval_tableMax, IdxExpr.eval_ifLt, IdxExpr.eval_recBand]
   ring
 
 /-- **★★ AND ITS CONCRETE SYNDROME-EXTRACTION CIRCUIT** at `d = 25`: eight two-patch merges of 25
@@ -226,7 +226,7 @@ would report zero here. -/
 theorem cczFrom8T_latency (env : String → Nat) :
     Resource.progSyscallLatency demoSyscalls env (cczFrom8T (.lit 25)) = 8 * 47 := by
   simp [cczFrom8T, tGadget, Resource.progSyscallLatency, Resource.stmtSyscallLatency,
-        demoSyscalls, sumOver, IdxExpr.eval]
+        demoSyscalls, sumOver, IdxExpr.eval_lit, IdxExpr.eval_var, IdxExpr.eval_add, IdxExpr.eval_sub, IdxExpr.eval_mul, IdxExpr.eval_pow, IdxExpr.eval_div, IdxExpr.eval_mod, IdxExpr.eval_arr, IdxExpr.eval_tableMax, IdxExpr.eval_ifLt, IdxExpr.eval_recBand]
 
 /-- **★ THE FACTORY BANK IS A PEAK, NOT A SUM** — eight draws reuse one bank, so the gadget occupies
 four factory tiles, not thirty-two. -/

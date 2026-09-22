@@ -24,6 +24,7 @@
 -/
 import FormalRV.QParamQEC.ParserProgram
 import Lean.Elab.Command
+import FormalRV.Core.Symbolic.ToExpr
 
 namespace FormalRV.QParamQEC
 
@@ -36,7 +37,7 @@ the CainXu headline theorems; adding a `deriving` clause there would pull `Lean`
 bottom of that stack for no reason.  An instance may live anywhere, so it lives with the command
 that needs it. -/
 deriving instance Lean.ToExpr for FormalRV.PPM.Prog.PKind
-deriving instance Lean.ToExpr for IdxExpr
+-- `IdxExpr` is the one carrier; its `ToExpr` is derived once in `Core/Symbolic/ToExpr.lean`.
 deriving instance Lean.ToExpr for LogicalOp
 deriving instance Lean.ToExpr for QecStmtS
 deriving instance Lean.ToExpr for LFactor

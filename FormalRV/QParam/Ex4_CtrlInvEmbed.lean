@@ -283,7 +283,7 @@ theorem ctrl_on_own_wire_is_not_injective (env : VarEnv) (n : Nat) :
   refine ⟨?_, ?_⟩
   · funext i
     by_cases hi : i = n <;>
-      simp [Circ.applyNat, setBit, GExpr.eval, hi]
+      simp [Circ.applyNat, setBit, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, hi]
   · intro h
     have := congrFun h n
     simp at this
@@ -314,13 +314,13 @@ def CtrlDisjoint (env : VarEnv) (aenv : ArrEnv) : Circ → Prop
 theorem ctrlDisjoint_rejects_own_wire (env : VarEnv) (aenv : ArrEnv) (n : Nat) :
     ¬ CtrlDisjoint env aenv (.ctrl (.lit n) (.X (.lit n))) := by
   intro h
-  exact h.1 (by simp [Circ.wires, GExpr.eval])
+  exact h.1 (by simp [Circ.wires, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand])
 
 /-- …and ACCEPTS the well-formed one, so it is not simply refusing everything. -/
 theorem ctrlDisjoint_accepts_disjoint (env : VarEnv) (aenv : ArrEnv) (a b : Nat) (h : a ≠ b) :
     CtrlDisjoint env aenv (.ctrl (.lit a) (.X (.lit b))) := by
   refine ⟨?_, trivial⟩
-  simp [Circ.wires, GExpr.eval, h]
+  simp [Circ.wires, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, h]
 
 /-! ## A.6 — CONTROLLING A LOOP
 
@@ -790,6 +790,7 @@ theorem flatAt_comp : ∀ (c : Circ), isGround c = true → ∀ d1 d2 : Nat,
       | pow _ _ => simp [isLitE] at h
       | mod _ _ => simp [isLitE] at h
       | idx _ _ => simp [isLitE] at h
+      | tableMax _ _ => simp [isLitE] at h
       | ifLt _ _ _ _ => simp [isLitE] at h
       | recBand _ _ _ => simp [isLitE] at h
   | ite _ _ _ _ _ => intro h; simp [isGround] at h
@@ -830,6 +831,7 @@ theorem isFlat_flatAt : ∀ (c : Circ), isGround c = true → ∀ d : Nat,
       | pow _ _ => simp [isLitE] at h
       | mod _ _ => simp [isLitE] at h
       | idx _ _ => simp [isLitE] at h
+      | tableMax _ _ => simp [isLitE] at h
       | ifLt _ _ _ _ => simp [isLitE] at h
       | recBand _ _ _ => simp [isLitE] at h
   | ite _ _ _ _ _ => intro h; simp [isGround] at h
@@ -896,6 +898,7 @@ theorem isGround_flatAt : ∀ (c : Circ), isGround c = true → ∀ d : Nat,
       | pow _ _ => simp [isLitE] at h
       | mod _ _ => simp [isLitE] at h
       | idx _ _ => simp [isLitE] at h
+      | tableMax _ _ => simp [isLitE] at h
       | ifLt _ _ _ _ => simp [isLitE] at h
       | recBand _ _ _ => simp [isLitE] at h
   | ite _ _ _ _ _ => intro h; simp [isGround] at h
@@ -937,6 +940,11 @@ theorem classicalOK_flatAt : ∀ (c : Circ), Circ.classicalOK c = true → ∀ d
       | pow _ _ => exact ih h d
       | mod _ _ => exact ih h d
       | idx _ _ => exact ih h d
+      -- ⚠ THE OFFSET ONLY MATTERS WHEN IT IS A LITERAL — every other shape leaves `d` alone, so
+      --   the two remaining constructors take the same arm as the eight above.  `ifLt` was
+      --   missing here BEFORE this edit (the alternative was never added when it landed) and is
+      --   supplied with `recBand` so the `cases` is exhaustive again.
+      | tableMax _ _ => exact ih h d
       -- ⚠ THE OFFSET ONLY MATTERS WHEN IT IS A LITERAL — every other shape leaves `d` alone, so
       --   the two remaining constructors take the same arm as the eight above.  `ifLt` was
       --   missing here BEFORE this edit (the alternative was never added when it landed) and is

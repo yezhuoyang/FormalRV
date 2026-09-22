@@ -634,13 +634,13 @@ theorem elab_hLayer_lit (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat) (env : VarE
         (Circ.forRange "i" (.lit 0) (.lit n) (Circ.H (.add (.lit base) (.var "i"))))
       = FormalRV.QParam.unrollAsc (fun k => Circ.H (.lit (base + k))) n := by
   rw [FormalRV.QParam.elab_forRange]
-  simp only [GExpr.eval, Nat.sub_zero]
+  simp only [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, Nat.sub_zero]
   congr 1
   funext k
   rw [FormalRV.QParam.elab_H]
   congr 2
   show (GExpr.add (.lit base) (.var "i")).eval (("i", 0 + k) :: env) aenv = _
-  simp [GExpr.eval]
+  simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand]
 
 /-- ★★★★★ **THE CALL-SHAPED BODY LOWERS TO THE HADAMARD BAND.** -/
 theorem hLayer_lit_lowers (genv : GadgetEnv) (aenv : ArrEnv) (dim f : Nat) (env venv : VarEnv)
@@ -731,13 +731,13 @@ theorem elab_hLayer_lit (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat) (env : VarE
         (Circ.forRange "i" (.lit 0) (.lit n) (Circ.H (.add (.lit base) (.var "i"))))
       = unrollAsc (fun k => Circ.H (.lit (base + k))) n := by
   rw [elab_forRange]
-  simp only [GExpr.eval, Nat.sub_zero]
+  simp only [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, Nat.sub_zero]
   congr 1
   funext k
   rw [elab_H]
   congr 2
   show (GExpr.add (.lit base) (.var "i")).eval (("i", 0 + k) :: env) aenv = _
-  simp [GExpr.eval]
+  simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand]
 
 /-- ★★★★★★ **THE CORPUS'S `nparH` CALL LOWERS TO `hBandCom`.**  ∀ `dim`, ∀ fuel `≥ 3`,
     ∀ argument expressions, ∀ environments.  ⇒ `shorwork_linearity.lean` §9's `hBandCom dim 0 m`

@@ -236,7 +236,7 @@ theorem gGradientPrep_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
   · rw [FormalRV.QParam.elab_Rz]
     show some (rzCost _) = some (rzCost (gv - k - 1))
     congr 2
-    simp [GExpr.subst, GExpr.eval]
+    simp [FormalRV.Symbolic.NExpr.subst, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand]
   · simp only [Option.some_inj, FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, gradPrepCost,
       Cost.mk.injEq]
     refine ⟨?_, ?_, ?_, ?_, ?_⟩

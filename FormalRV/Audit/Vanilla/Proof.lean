@@ -5117,9 +5117,9 @@ theorem cAddModN_lower_G (dim bits B N C CT FL F : Nat) (env venv : List (String
                     (Circ.CX (GExpr.lit CT) (GExpr.lit FL)))))))).toBaseCom [] dim venv 0 = _
   rw [FormalRV.QParam.elab_ite]
   by_cases hC : C = 0
-  · rw [if_pos (show (GPred.isZero (GExpr.lit C)).eval env [] = true by simp [GPred.eval, GExpr.eval, hC]), if_pos hC]
+  · rw [if_pos (show (GPred.isZero (GExpr.lit C)).eval env [] = true by simp [GPred.eval, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, hC]), if_pos hC]
     rfl
-  · rw [if_neg (show ¬ ((GPred.isZero (GExpr.lit C)).eval env [] = true) by simp [GPred.eval, GExpr.eval, hC]),
+  · rw [if_neg (show ¬ ((GPred.isZero (GExpr.lit C)).eval env [] = true) by simp [GPred.eval, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, hC]),
         if_neg hC]
     show (Circ.seq
             (FormalRV.QParam.elabAt shGadgets [] (F+16) env
@@ -7418,10 +7418,10 @@ theorem cAddModN_toGate (bits B N C CT FL F : Nat) (env1 env2 : VarEnv) :
   unfold sqir_style_controlledModAddConst_gate
   by_cases hC : C = 0
   · rw [if_pos (show (GPred.isZero (GExpr.lit C)).eval env1 [] = true by
-          simp [GPred.eval, GExpr.eval, hC]), if_pos hC]
+          simp [GPred.eval, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, hC]), if_pos hC]
     rfl
   · rw [if_neg (show ¬ ((GPred.isZero (GExpr.lit C)).eval env1 [] = true) by
-          simp [GPred.eval, GExpr.eval, hC]), if_neg hC]
+          simp [GPred.eval, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, hC]), if_neg hC]
     show (Circ.seq _ (Circ.seq _ (Circ.seq _ (Circ.seq _ _)))).toGate? env2 [] = _
     exact toGate?_seq env2 [] _ _ _ _ (condAdd_toGate bits B C CT (F+5) env1 env2)
       (toGate?_seq env2 [] _ _ _ _ (compareConst_toGate bits B N FL (F+2) env1 env2)
@@ -7440,10 +7440,10 @@ theorem cAddModN_straightLine (bits B N C CT FL F : Nat) (env : VarEnv) :
   rw [FormalRV.QParam.elab_ite]
   by_cases hC : C = 0
   · rw [if_pos (show (GPred.isZero (GExpr.lit C)).eval env [] = true by
-          simp [GPred.eval, GExpr.eval, hC])]
+          simp [GPred.eval, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, hC])]
     rfl
   · rw [if_neg (show ¬ ((GPred.isZero (GExpr.lit C)).eval env [] = true) by
-          simp [GPred.eval, GExpr.eval, hC])]
+          simp [GPred.eval, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, hC])]
     show straightLine (Circ.seq _ (Circ.seq _ (Circ.seq _ (Circ.seq _ _)))) = true
     exact straightLine_seq _ _ (condAdd_straightLine bits B C CT (F+5) env)
       (straightLine_seq _ _ (compareConst_straightLine bits B N FL (F+2) env)
@@ -8227,12 +8227,12 @@ theorem measurePhase_correct (de : DefEnv) (F : Nat) (c : Ctx) (dim n base rec c
     [("n", n), ("base", base), ("rec", rec), ("cb", cb)]
     [("n", n), ("base", base), ("rec", rec), ("cb", cb)] g 0
     (.var "n") ((GExpr.var "base").add (.var "i")) ((GExpr.var "cb").add (.var "i")) base cb
-    (fun x => by simp [GExpr.eval])
-    (fun x => by simp [GExpr.eval])
+    (fun x => by simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand])
+    (fun x => by simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand])
     (fun a b ha _hb => by
-      have : a < n := by simpa [GExpr.eval] using ha
+      have : a < n := by simpa [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand] using ha
       omega)
-    i (by simpa [GExpr.eval] using hi) C hC _ (hzin i hi)
+    i (by simpa [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand] using hi) C hC _ (hzin i hi)
 
 /-! ### §17c THE LOWERING, SUPPLIED -/
 

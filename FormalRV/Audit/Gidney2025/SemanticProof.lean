@@ -222,8 +222,8 @@ theorem mzDescending_correct (de : DefEnv) (F : Nat) (c : Ctx) (dim W base strid
     [("W", W), ("base", base), ("stride", stride), ("cb", cb)] g 0
     "k" (.var "W") ((GExpr.var "base").add ((GExpr.var "stride").mul (.var "k")))
     ((GExpr.var "cb").add (.var "k")) (fun k => base + stride * k) cb
-    (fun x => by simp [GExpr.eval])
-    (fun x => by simp [GExpr.eval])
+    (fun x => by simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand])
+    (fun x => by simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand])
     -- ⚠⚠ `hinj` is where `0 < stride` is spent, and NEITHER step can be `omega`.  (1) `hh` is the
     --   BETA-REDEX `(fun k => base + stride*k) a = … b`, which `omega` does not reduce — so it
     --   sees two opaque atoms; `Nat.add_left_cancel` unifies up to defeq instead.  (2) Even
@@ -233,10 +233,10 @@ theorem mzDescending_correct (de : DefEnv) (F : Nat) (c : Ctx) (dim W base strid
     (fun _ _ _ _ hne hh =>
       hne (Nat.eq_of_mul_eq_mul_left hst (Nat.add_left_cancel hh)))
     (fun a b ha hb => by
-      have ha' : a < W := by simpa [GExpr.eval] using ha
-      have hb' : b < W := by simpa [GExpr.eval] using hb
+      have ha' : a < W := by simpa [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand] using ha
+      have hb' : b < W := by simpa [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand] using hb
       simpa using hsep a b ha' hb')
-    i (by simpa [GExpr.eval] using hi) C hC _ (hzin i hi)
+    i (by simpa [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand] using hi) C hC _ (hzin i hi)
 
 /-! ## §3 ANTI-VACUITY — and the lowering is SUPPLIED, not assumed -/
 
@@ -381,15 +381,15 @@ theorem mxDescending_correct (de : DefEnv) (F : Nat) (c : Ctx) (dim W base strid
     [("W", W), ("base", base), ("stride", stride), ("cb", cb)] g 0
     "k" (.var "W") ((GExpr.var "base").add ((GExpr.var "stride").mul (.var "k")))
     ((GExpr.var "cb").add (.var "k")) (fun k => base + stride * k) cb
-    (fun x => by simp [GExpr.eval])
-    (fun x => by simp [GExpr.eval])
+    (fun x => by simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand])
+    (fun x => by simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand])
     (fun _ _ _ _ hne hh =>
       hne (Nat.eq_of_mul_eq_mul_left hst (Nat.add_left_cancel hh)))
     (fun a b ha hb => by
-      have ha' : a < W := by simpa [GExpr.eval] using ha
-      have hb' : b < W := by simpa [GExpr.eval] using hb
+      have ha' : a < W := by simpa [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand] using ha
+      have hb' : b < W := by simpa [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand] using hb
       simpa using hsep a b ha' hb')
-    i (by simpa [GExpr.eval] using hi) C hC _ (hzin i hi)
+    i (by simpa [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand] using hi) C hC _ (hzin i hi)
 
 /-- ⚠⚠ ANTI-VACUITY at the same non-degenerate point as `mzDescending_is_satisfiable`; see that
 docstring for why each coordinate is chosen. -/

@@ -613,7 +613,7 @@ theorem width_forRange_le (env : VarEnv) (aenv : ArrEnv) (v : String) (elo ehi :
 
 /-! ### §1d. `GExpr.eval` NORMALISATION — structure only, variables left folded
 
-⚠ `simp only [GExpr.eval]` unfolds `.add`/`.pow`/`.lit` **and** `.var`, turning a variable read into
+⚠ `simp only [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand]` unfolds `.add`/`.pow`/`.lit` **and** `.var`, turning a variable read into
 a raw `List.find?` term.  That is almost never what a certificate wants: its hypotheses are stated
 as `(GExpr.var "x").eval env aenv = v`, so unfolding the goal past `.var` leaves the two in
 different shapes — `rw` finds no pattern and `omega` sees unrelated atoms.  Every layout and cost
@@ -647,14 +647,14 @@ theorem eval_pow (a b : GExpr) (env : VarEnv) (aenv : ArrEnv) :
 /-- A variable read at its OWN binding. -/
 theorem eval_var_here (s : String) (v : Nat) (env : VarEnv) (aenv : ArrEnv) :
     (GExpr.var s).eval ((s, v) :: env) aenv = v := by
-  simp [GExpr.eval, List.find?]
+  simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, List.find?]
 
 /-- A variable read PAST an unrelated binding — what every loop rule leaves behind, since the loop
 extends the environment with its own index variable. -/
 theorem eval_var_skip (s t : String) (v : Nat) (env : VarEnv) (aenv : ArrEnv)
     (h : (t == s) = false) :
     (GExpr.var s).eval ((t, v) :: env) aenv = (GExpr.var s).eval env aenv := by
-  simp [GExpr.eval, List.find?, h]
+  simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, List.find?, h]
 
 /-- The structural set to hand `simp only`.  Variables stay folded on purpose. -/
 theorem eval_norm_note : True := trivial
@@ -678,12 +678,12 @@ theorem eval_subst_var (σ : List (String × GExpr)) (env : VarEnv) (aenv : ArrE
   | cons p σ ih =>
       by_cases h : (p.1 == s) = true
       · -- `p` IS the binding: both sides return `p.2`'s value
-        simp [GExpr.subst, GExpr.eval, List.find?, h]
+        simp [FormalRV.Symbolic.NExpr.subst, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, List.find?, h]
       · -- `p` is not: both sides skip it and fall through to the tail
         have hsub : (GExpr.var s).subst (p :: σ) = (GExpr.var s).subst σ := by
-          simp [GExpr.subst, List.find?, h]
+          simp [FormalRV.Symbolic.NExpr.subst, List.find?, h]
         rw [hsub, ih]
-        simp [GExpr.eval, List.find?, h]
+        simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, List.find?, h]
 
 /-- **★ SUBSTITUTE-THEN-EVALUATE = EVALUATE-IN-THE-EXTENDED-ENVIRONMENT.** -/
 theorem eval_subst (σ : List (String × GExpr)) (env : VarEnv) (aenv : ArrEnv) (e : GExpr) :
@@ -692,21 +692,24 @@ theorem eval_subst (σ : List (String × GExpr)) (env : VarEnv) (aenv : ArrEnv) 
   induction e with
   | var s => exact eval_subst_var σ env aenv s
   | lit n => rfl
-  | add a b iha ihb => simp only [GExpr.subst, eval_add, iha, ihb]
-  | sub a b iha ihb => simp only [GExpr.subst, eval_sub, iha, ihb]
-  | mul a b iha ihb => simp only [GExpr.subst, eval_mul, iha, ihb]
-  | div a b iha ihb => simp only [GExpr.subst, eval_div, iha, ihb]
-  | pow a b iha ihb => simp only [GExpr.subst, eval_pow, iha, ihb]
-  | mod a b iha ihb => simp only [GExpr.subst, eval_mod, iha, ihb]
-  | idx n i ih => simp only [GExpr.subst, GExpr.eval, ih]
+  | add a b iha ihb => simp only [FormalRV.Symbolic.NExpr.subst, eval_add, iha, ihb]
+  | sub a b iha ihb => simp only [FormalRV.Symbolic.NExpr.subst, eval_sub, iha, ihb]
+  | mul a b iha ihb => simp only [FormalRV.Symbolic.NExpr.subst, eval_mul, iha, ihb]
+  | div a b iha ihb => simp only [FormalRV.Symbolic.NExpr.subst, eval_div, iha, ihb]
+  | pow a b iha ihb => simp only [FormalRV.Symbolic.NExpr.subst, eval_pow, iha, ihb]
+  | mod a b iha ihb => simp only [FormalRV.Symbolic.NExpr.subst, eval_mod, iha, ihb]
+  | idx n i ih => simp only [FormalRV.Symbolic.NExpr.subst, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, ih]
+  -- ★ The conditional transfers like every other node: substitution is a congruence and `eval`
+  --   branches on the two SUBSTITUTED comparands, which the IHs already equate.
+  | tableMax n i ih => simp only [FormalRV.Symbolic.NExpr.subst, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, ih]
   -- ★ The conditional transfers like every other node: substitution is a congruence and `eval`
   --   branches on the two SUBSTITUTED comparands, which the IHs already equate.
   | ifLt x y a b ihx ihy iha ihb =>
-      simp only [GExpr.subst, GExpr.eval, ihx, ihy, iha, ihb]
+      simp only [FormalRV.Symbolic.NExpr.subst, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, ihx, ihy, iha, ihb]
   -- ★ And so does a record band (`GExpr.recBand`, `00_GRAMMAR.md` §7): `subst` rewrites its three
   --   index expressions and `eval` decodes from the SUBSTITUTED ones, which the IHs equate.
   | recBand lo hi st ihlo ihhi ihst =>
-      simp only [GExpr.subst, GExpr.eval, ihlo, ihhi, ihst]
+      simp only [FormalRV.Symbolic.NExpr.subst, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, ihlo, ihhi, ihst]
 
 /-- The same for predicates, so an `ite` guard transfers too. -/
 theorem eval_subst_pred (σ : List (String × GExpr)) (env : VarEnv) (aenv : ArrEnv) (q : GPred) :

@@ -96,7 +96,7 @@ theorem lookupVar_of_vars (c : Ctx) (dim : Nat) (env : VarEnv)
     c.lookupVar s = (((GExpr.var s).eval env [] : ℕ) : ℂ) := by
   have hhd : ("dim" == s) = false := by
     rw [beq_eq_false_iff_ne]; exact fun h => hs h.symm
-  simp only [Ctx.lookupVar, hv, GExpr.eval]
+  simp only [Ctx.lookupVar, hv, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand]
   rw [List.find?_cons_of_neg (by simp [hhd]), List.find?_map]
   simp only [Function.comp_def]
   cases h : env.find? (fun p => p.1 == s) with

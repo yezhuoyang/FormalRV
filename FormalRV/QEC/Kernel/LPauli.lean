@@ -70,7 +70,7 @@ the same site, which is exactly why commutation is decided on the ground form. -
 theorem syntax_differs_semantics_agrees (env : String → Nat) (hj : env "j" = 0) :
     groundFactor env ⟨.var "j", .lit 0, PKind.z⟩
       = groundFactor env ⟨.lit 0, .lit 0, PKind.z⟩ := by
-  simp [groundFactor, IdxExpr.eval, hj]
+  simp [groundFactor, IdxExpr.eval_lit, IdxExpr.eval_var, IdxExpr.eval_add, IdxExpr.eval_sub, IdxExpr.eval_mul, IdxExpr.eval_pow, IdxExpr.eval_div, IdxExpr.eval_mod, IdxExpr.eval_arr, IdxExpr.eval_tableMax, IdxExpr.eval_ifLt, IdxExpr.eval_recBand, hj]
 
 /-! ## §2. The commutation law. -/
 

@@ -1809,7 +1809,7 @@ theorem andChain_cost (aenv : ArrEnv) (env : VarEnv) (f : Nat) (nE ancE : GExpr)
   rw [hloop]
   show (match some ({ t := 7, toff := 1 } : Cost), some _ with
         | some x, some y => some (x + y) | _, _ => none) = _
-  simp only [cost_add_eq, Option.some_inj, Cost.mk.injEq, GExpr.eval]
+  simp only [cost_add_eq, Option.some_inj, Cost.mk.injEq, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand]
   omega
 
 #verify_clean FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq
@@ -1883,7 +1883,7 @@ theorem mcz_cost (aenv : ArrEnv) (env : VarEnv) (f : Nat) (nE ancE : GExpr)
   · -- ── `n ≥ 3`: the chain, the phase kick, and the uncompute ──
     have hn3 : 3 ≤ nE.eval env aenv := by
       have h0 : (nE.eval env aenv - 2) ≠ 0 := by
-        simpa [GPred.eval, GExpr.eval] using hb
+        simpa [GPred.eval, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand] using hb
       omega
     have hlit : (GExpr.lit (nE.eval env aenv)).eval env aenv = nE.eval env aenv := rfl
     rw [if_pos hb, FormalRV.QParam.elab_seq, FormalRV.QParam.elab_seq]
@@ -1924,7 +1924,7 @@ theorem mcz_cost (aenv : ArrEnv) (env : VarEnv) (f : Nat) (nE ancE : GExpr)
   · -- ── `n = 2`: the `ite` erases the chain, and `2(n−2) = 0` ──
     have hn2 : nE.eval env aenv = 2 := by
       have h0 : (nE.eval env aenv - 2) = 0 := by
-        simpa [GPred.eval, GExpr.eval] using hb
+        simpa [GPred.eval, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand] using hb
       omega
     rw [if_neg hb, hn2]
     rfl
@@ -1941,7 +1941,7 @@ theorem hBand_cost (aenv : ArrEnv) (env : VarEnv) (f : Nat) (nE : GExpr) :
       (g := fun k => elabAt groverGenv aenv (f + 1)
         (("i", (GExpr.lit 0).eval env aenv + k) :: env) (Circ.H (.var "i")))
       (fun k => rfl)]
-  simp [GExpr.eval]
+  simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand]
 
 /-- An `X`-layer over `[0,n)` costs `n` Clifford. -/
 theorem xBand_cost (aenv : ArrEnv) (env : VarEnv) (f : Nat) (nE : GExpr) :
@@ -1953,7 +1953,7 @@ theorem xBand_cost (aenv : ArrEnv) (env : VarEnv) (f : Nat) (nE : GExpr) :
       (g := fun k => elabAt groverGenv aenv (f + 1)
         (("i", (GExpr.lit 0).eval env aenv + k) :: env) (Circ.X (.var "i")))
       (fun k => rfl)]
-  simp [GExpr.eval]
+  simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand]
 
 -- ★ The X-mask is the ONE place `R` depends on the marked string.
 
@@ -1996,13 +1996,13 @@ theorem xMask_cost (aenv : ArrEnv) (env : VarEnv) (f : Nat) (nE : GExpr) (sv : N
         by_cases hk : sv.testBit k = true
         · rw [if_pos (show (GPred.testBit (GExpr.lit sv) (GExpr.var "i")).eval
               (("i", (GExpr.lit 0).eval env aenv + k) :: env) aenv = true from by
-              simpa [GPred.eval, GExpr.eval] using hk), if_pos hk]
+              simpa [GPred.eval, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand] using hk), if_pos hk]
           rfl
         · rw [if_neg (show ¬ (GPred.testBit (GExpr.lit sv) (GExpr.var "i")).eval
               (("i", (GExpr.lit 0).eval env aenv + k) :: env) aenv = true from by
-              simpa [GPred.eval, GExpr.eval] using hk), if_neg hk]
+              simpa [GPred.eval, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand] using hk), if_neg hk]
           rfl)]
-  simp [GExpr.eval, zeroBits]
+  simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, zeroBits]
 
 /-! #### §13.6 Oracle and diffusion -/
 
@@ -2158,7 +2158,7 @@ theorem kLoop_cost (aenv : ArrEnv) (env : VarEnv) (f : Nat)
         (Circ.call "groverOracle" [.var "n", .var "s", .var "anc"] MapExpr.idM
           ⨾ FormalRV.QParamSpec.Programs.groverDiffusion))
       (fun j => iter_cost aenv (("t", (GExpr.lit 0).eval env aenv + j) :: env) env f hn)]
-  simp [GExpr.eval]
+  simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand]
 
 /-- ★ **THE RECORD BAND** — `n` measurements and `n` Clifford (each cell is `measure ⨾ cif (X)`,
     and classical feedback does not raise the gate class).
@@ -2178,7 +2178,7 @@ theorem recordBand_cost (aenv : ArrEnv) (env : VarEnv) (f : Nat) (nE recE : GExp
         (("i", (GExpr.lit 0).eval env aenv + k) :: env)
         (Circ.mzInto (.var "i") (recE.add (.var "i"))))
       (fun k => rfl)]
-  simp [GExpr.eval]
+  simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand]
 
 /-- ★★★★ **THE WHOLE PROGRAM'S COST, AT ABSTRACT `n`, `k` AND `s`** — the opening `H`-layer, the
     `k`-loop, the record band. -/

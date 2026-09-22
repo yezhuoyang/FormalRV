@@ -45,11 +45,11 @@ abbrev Poly := List (Mono × Nat)
 
 /-! ## §1 Evaluation -/
 
-def Mono.eval (env : Env) (aenv : ArrEnv) : Mono → Nat
+def Mono.eval {E : Type} [ScalarEnv E] (env : E) (aenv : ArrEnv) : Mono → Nat
   | [] => 1
   | (a, k) :: rest => a.eval env aenv ^ k * Mono.eval env aenv rest
 
-def Poly.eval (env : Env) (aenv : ArrEnv) : Poly → Nat
+def Poly.eval {E : Type} [ScalarEnv E] (env : E) (aenv : ArrEnv) : Poly → Nat
   | [] => 0
   | (m, c) :: rest => c * Mono.eval env aenv m + Poly.eval env aenv rest
 
@@ -81,7 +81,7 @@ def scaleExpr (c : Nat) : NExpr → NExpr
   | .mul (.lit k) m => .mul (.lit (c * k)) m
   | e => .mul (.lit c) e
 
-theorem scaleExpr_eval (env : Env) (aenv : ArrEnv) (c : Nat) :
+theorem scaleExpr_eval {E : Type} [ScalarEnv E] (env : E) (aenv : ArrEnv) (c : Nat) :
     ∀ e : NExpr, (scaleExpr c e).eval env aenv = c * e.eval env aenv
   | .add x y => by
       simp only [scaleExpr, NExpr.eval, scaleExpr_eval env aenv c x, scaleExpr_eval env aenv c y]
@@ -97,17 +97,17 @@ theorem scaleExpr_eval (env : Env) (aenv : ArrEnv) (c : Nat) :
   | .mul (.div x y) m => by simp [scaleExpr, NExpr.eval]
   | .mul (.pow x y) m => by simp [scaleExpr, NExpr.eval]
   | .mul (.mod x y) m => by simp [scaleExpr, NExpr.eval]
-  | .mul (.arr n i) m => by simp [scaleExpr, NExpr.eval]
+  | .mul (.idx n i) m => by simp [scaleExpr, NExpr.eval]
   | .mul (.ifLt x y a b) m => by simp [scaleExpr, NExpr.eval]
   | .mul (.tableMax n b) m => by simp [scaleExpr, NExpr.eval]
-  | .mul (.sum v b e) m => by simp [scaleExpr, NExpr.eval]
+  | .mul (.recBand lo hi st) m => by simp [scaleExpr, NExpr.eval]
   | .div a b => by simp [scaleExpr, NExpr.eval]
   | .pow a b => by simp [scaleExpr, NExpr.eval]
   | .mod a b => by simp [scaleExpr, NExpr.eval]
-  | .arr n i => by simp [scaleExpr, NExpr.eval]
+  | .idx n i => by simp [scaleExpr, NExpr.eval]
   | .ifLt x y a b => by simp [scaleExpr, NExpr.eval]
   | .tableMax n b => by simp [scaleExpr, NExpr.eval]
-  | .sum v b e => by simp [scaleExpr, NExpr.eval]
+  | .recBand lo hi st => by simp [scaleExpr, NExpr.eval]
 
 /-- `a^m` as ONE atom with exponent `1` when `a` is a power, else `(a, m)`. -/
 def mergedPow (a : NExpr) (m : Nat) : NExpr × Nat :=
@@ -115,7 +115,7 @@ def mergedPow (a : NExpr) (m : Nat) : NExpr × Nat :=
   | .pow base ex => if m = 1 then (a, 1) else (.pow base (scaleExpr m ex), 1)
   | _ => (a, m)
 
-theorem mergedPow_eval (env : Env) (aenv : ArrEnv) (a : NExpr) (m : Nat) :
+theorem mergedPow_eval {E : Type} [ScalarEnv E] (env : E) (aenv : ArrEnv) (a : NExpr) (m : Nat) :
     (mergedPow a m).1.eval env aenv ^ (mergedPow a m).2 = a.eval env aenv ^ m := by
   unfold mergedPow
   split
@@ -139,7 +139,7 @@ def insertAtom (a : NExpr) (k : Nat) : Mono → Mono
         | .lt => mergedPow a k :: (b, j) :: rest
         | _ => (b, j) :: insertAtom a k rest
 
-theorem insertAtom_eval (env : Env) (aenv : ArrEnv) :
+theorem insertAtom_eval {E : Type} [ScalarEnv E] (env : E) (aenv : ArrEnv) :
     ∀ (m : Mono) (a : NExpr) (k : Nat), Mono.eval env aenv (insertAtom a k m)
       = a.eval env aenv ^ k * Mono.eval env aenv m
   | [], a, k => by simp [insertAtom, Mono.eval, mergedPow_eval]
@@ -179,7 +179,7 @@ theorem insertAtom_eval (env : Env) (aenv : ArrEnv) :
 def Mono.mul (m₁ m₂ : Mono) : Mono :=
   m₁.foldl (fun acc t => insertAtom t.1 t.2 acc) m₂
 
-theorem Mono.mul_eval (env : Env) (aenv : ArrEnv) :
+theorem Mono.mul_eval {E : Type} [ScalarEnv E] (env : E) (aenv : ArrEnv) :
     ∀ m₁ m₂ : Mono, Mono.eval env aenv (Mono.mul m₁ m₂)
       = Mono.eval env aenv m₁ * Mono.eval env aenv m₂
   | [], m₂ => by simp [Mono.mul, Mono.eval]
@@ -200,7 +200,7 @@ def insertTermPos (m : Mono) (c : Nat) : Poly → Poly
         | .lt => (m, c) :: (m', c') :: rest
         | _ => (m', c') :: insertTermPos m c rest
 
-theorem insertTermPos_eval (env : Env) (aenv : ArrEnv) (m : Mono) (c : Nat) :
+theorem insertTermPos_eval {E : Type} [ScalarEnv E] (env : E) (aenv : ArrEnv) (m : Mono) (c : Nat) :
     ∀ p : Poly, Poly.eval env aenv (insertTermPos m c p)
       = c * Mono.eval env aenv m + Poly.eval env aenv p
   | [] => by simp [insertTermPos, Poly.eval]
@@ -221,7 +221,7 @@ theorem insertTermPos_eval (env : Env) (aenv : ArrEnv) (m : Mono) (c : Nat) :
 def insertTerm (m : Mono) (c : Nat) (p : Poly) : Poly :=
   if c = 0 then p else insertTermPos m c p
 
-theorem insertTerm_eval (env : Env) (aenv : ArrEnv) (m : Mono) (c : Nat) (p : Poly) :
+theorem insertTerm_eval {E : Type} [ScalarEnv E] (env : E) (aenv : ArrEnv) (m : Mono) (c : Nat) (p : Poly) :
     Poly.eval env aenv (insertTerm m c p) = c * Mono.eval env aenv m + Poly.eval env aenv p := by
   unfold insertTerm
   split
@@ -232,7 +232,7 @@ theorem insertTerm_eval (env : Env) (aenv : ArrEnv) (m : Mono) (c : Nat) (p : Po
 def Poly.add (p q : Poly) : Poly :=
   p.foldl (fun acc t => insertTerm t.1 t.2 acc) q
 
-theorem Poly.add_eval (env : Env) (aenv : ArrEnv) :
+theorem Poly.add_eval {E : Type} [ScalarEnv E] (env : E) (aenv : ArrEnv) :
     ∀ p q : Poly, Poly.eval env aenv (Poly.add p q) = Poly.eval env aenv p + Poly.eval env aenv q
   | [], q => by simp [Poly.add, Poly.eval]
   | (m, c) :: rest, q => by
@@ -247,7 +247,7 @@ theorem Poly.add_eval (env : Env) (aenv : ArrEnv) :
 def Poly.scaleMono (m : Mono) (c : Nat) (q : Poly) : Poly :=
   q.foldl (fun acc t => insertTerm (Mono.mul m t.1) (c * t.2) acc) []
 
-theorem scaleMono_foldl_eval (env : Env) (aenv : ArrEnv) (m : Mono) (c : Nat) :
+theorem scaleMono_foldl_eval {E : Type} [ScalarEnv E] (env : E) (aenv : ArrEnv) (m : Mono) (c : Nat) :
     ∀ (q acc : Poly),
       Poly.eval env aenv (q.foldl (fun acc t => insertTerm (Mono.mul m t.1) (c * t.2) acc) acc)
         = Poly.eval env aenv acc + c * Mono.eval env aenv m * Poly.eval env aenv q
@@ -259,7 +259,7 @@ theorem scaleMono_foldl_eval (env : Env) (aenv : ArrEnv) (m : Mono) (c : Nat) :
       rw [Nat.mul_add]
       ac_rfl
 
-theorem Poly.scaleMono_eval (env : Env) (aenv : ArrEnv) (m : Mono) (c : Nat) (q : Poly) :
+theorem Poly.scaleMono_eval {E : Type} [ScalarEnv E] (env : E) (aenv : ArrEnv) (m : Mono) (c : Nat) (q : Poly) :
     Poly.eval env aenv (Poly.scaleMono m c q)
       = c * Mono.eval env aenv m * Poly.eval env aenv q := by
   unfold Poly.scaleMono
@@ -270,7 +270,7 @@ theorem Poly.scaleMono_eval (env : Env) (aenv : ArrEnv) (m : Mono) (c : Nat) (q 
 def Poly.mul (p q : Poly) : Poly :=
   p.foldl (fun acc t => Poly.add acc (Poly.scaleMono t.1 t.2 q)) []
 
-theorem mul_foldl_eval (env : Env) (aenv : ArrEnv) (q : Poly) :
+theorem mul_foldl_eval {E : Type} [ScalarEnv E] (env : E) (aenv : ArrEnv) (q : Poly) :
     ∀ (p acc : Poly),
       Poly.eval env aenv (p.foldl (fun acc t => Poly.add acc (Poly.scaleMono t.1 t.2 q)) acc)
         = Poly.eval env aenv acc + Poly.eval env aenv p * Poly.eval env aenv q
@@ -282,7 +282,7 @@ theorem mul_foldl_eval (env : Env) (aenv : ArrEnv) (q : Poly) :
       rw [Nat.add_mul]
       ac_rfl
 
-theorem Poly.mul_eval (env : Env) (aenv : ArrEnv) (p q : Poly) :
+theorem Poly.mul_eval {E : Type} [ScalarEnv E] (env : E) (aenv : ArrEnv) (p q : Poly) :
     Poly.eval env aenv (Poly.mul p q) = Poly.eval env aenv p * Poly.eval env aenv q := by
   unfold Poly.mul
   rw [mul_foldl_eval]
@@ -292,7 +292,7 @@ theorem Poly.mul_eval (env : Env) (aenv : ArrEnv) (p q : Poly) :
 
 def Poly.const (n : Nat) : Poly := if n = 0 then [] else [([], n)]
 
-theorem Poly.const_eval (env : Env) (aenv : ArrEnv) (n : Nat) :
+theorem Poly.const_eval {E : Type} [ScalarEnv E] (env : E) (aenv : ArrEnv) (n : Nat) :
     Poly.eval env aenv (Poly.const n) = n := by
   unfold Poly.const
   split
@@ -301,7 +301,7 @@ theorem Poly.const_eval (env : Env) (aenv : ArrEnv) (n : Nat) :
 
 def Poly.atom (e : NExpr) : Poly := [([(e, 1)], 1)]
 
-theorem Poly.atom_eval (env : Env) (aenv : ArrEnv) (e : NExpr) :
+theorem Poly.atom_eval {E : Type} [ScalarEnv E] (env : E) (aenv : ArrEnv) (e : NExpr) :
     Poly.eval env aenv (Poly.atom e) = e.eval env aenv := by
   simp [Poly.atom, Poly.eval, Mono.eval]
 
@@ -309,7 +309,7 @@ def Poly.powNat (p : Poly) : Nat → Poly
   | 0 => [([], 1)]
   | n + 1 => Poly.mul (Poly.powNat p n) p
 
-theorem Poly.powNat_eval (env : Env) (aenv : ArrEnv) (p : Poly) :
+theorem Poly.powNat_eval {E : Type} [ScalarEnv E] (env : E) (aenv : ArrEnv) (p : Poly) :
     ∀ n, Poly.eval env aenv (Poly.powNat p n) = Poly.eval env aenv p ^ n
   | 0 => by simp [Poly.powNat, Poly.eval, Mono.eval]
   | n + 1 => by
@@ -321,7 +321,7 @@ def Poly.isConst? : Poly → Option Nat
   | [([], c)] => some c
   | _ => none
 
-theorem Poly.isConst?_eval (env : Env) (aenv : ArrEnv) {n : Nat} :
+theorem Poly.isConst?_eval {E : Type} [ScalarEnv E] (env : E) (aenv : ArrEnv) {n : Nat} :
     ∀ p : Poly, Poly.isConst? p = some n → Poly.eval env aenv p = n
   | [], h => by simp [Poly.isConst?] at h; subst h; rfl
   | [([], c)], h => by simp [Poly.isConst?] at h; subst h; simp [Poly.eval, Mono.eval]
@@ -334,7 +334,7 @@ def splitConst : Poly → Poly × Nat
   | ([], c) :: rest => let r := splitConst rest; (r.1, c + r.2)
   | t :: rest => let r := splitConst rest; (t :: r.1, r.2)
 
-theorem splitConst_eval (env : Env) (aenv : ArrEnv) :
+theorem splitConst_eval {E : Type} [ScalarEnv E] (env : E) (aenv : ArrEnv) :
     ∀ p : Poly, Poly.eval env aenv p = Poly.eval env aenv (splitConst p).1 + (splitConst p).2
   | [] => by simp [splitConst, Poly.eval]
   | ([], c) :: rest => by
@@ -353,7 +353,7 @@ def atomExpr (a : NExpr) (k : Nat) : NExpr :=
   | .pow base ex => .pow base (scaleExpr k ex)
   | _ => .pow a (.lit k)
 
-theorem atomExpr_eval (env : Env) (aenv : ArrEnv) (a : NExpr) (k : Nat) :
+theorem atomExpr_eval {E : Type} [ScalarEnv E] (env : E) (aenv : ArrEnv) (a : NExpr) (k : Nat) :
     (atomExpr a k).eval env aenv = a.eval env aenv ^ k := by
   unfold atomExpr
   split
@@ -368,7 +368,7 @@ def Mono.toExprAux (acc : NExpr) : Mono → NExpr
   | [] => acc
   | (a, k) :: rest => Mono.toExprAux (.mul acc (atomExpr a k)) rest
 
-theorem Mono.toExprAux_eval (env : Env) (aenv : ArrEnv) :
+theorem Mono.toExprAux_eval {E : Type} [ScalarEnv E] (env : E) (aenv : ArrEnv) :
     ∀ (m : Mono) (acc : NExpr),
       (Mono.toExprAux acc m).eval env aenv = acc.eval env aenv * Mono.eval env aenv m
   | [], acc => by simp [Mono.toExprAux, Mono.eval]
@@ -382,7 +382,7 @@ def Mono.toExpr : Mono → NExpr
   | [] => .lit 1
   | (a, k) :: rest => Mono.toExprAux (atomExpr a k) rest
 
-theorem Mono.toExpr_eval (env : Env) (aenv : ArrEnv) :
+theorem Mono.toExpr_eval {E : Type} [ScalarEnv E] (env : E) (aenv : ArrEnv) :
     ∀ m : Mono, (Mono.toExpr m).eval env aenv = Mono.eval env aenv m
   | [] => by simp [Mono.toExpr, Mono.eval, NExpr.eval]
   | (a, k) :: rest => by
@@ -394,7 +394,7 @@ def termExpr : Mono × Nat → NExpr
   | (m, 1) => Mono.toExpr m
   | (m, c) => .mul (.lit c) (Mono.toExpr m)
 
-theorem termExpr_eval (env : Env) (aenv : ArrEnv) :
+theorem termExpr_eval {E : Type} [ScalarEnv E] (env : E) (aenv : ArrEnv) :
     ∀ t : Mono × Nat, (termExpr t).eval env aenv = t.2 * Mono.eval env aenv t.1
   | ([], c) => by simp [termExpr, NExpr.eval, Mono.eval]
   | (a :: m, 1) => by simp [termExpr, Mono.toExpr_eval]
@@ -406,11 +406,11 @@ def sumExprs (acc : NExpr) : List NExpr → NExpr
   | [] => acc
   | t :: ts => sumExprs (.add acc t) ts
 
-def listEval (env : Env) (aenv : ArrEnv) : List NExpr → Nat
+def listEval {E : Type} [ScalarEnv E] (env : E) (aenv : ArrEnv) : List NExpr → Nat
   | [] => 0
   | e :: es => e.eval env aenv + listEval env aenv es
 
-theorem sumExprs_eval (env : Env) (aenv : ArrEnv) :
+theorem sumExprs_eval {E : Type} [ScalarEnv E] (env : E) (aenv : ArrEnv) :
     ∀ (ts : List NExpr) (acc : NExpr),
       (sumExprs acc ts).eval env aenv = acc.eval env aenv + listEval env aenv ts
   | [], acc => by simp [sumExprs, listEval]
@@ -420,12 +420,12 @@ theorem sumExprs_eval (env : Env) (aenv : ArrEnv) :
       simp only [NExpr.eval]
       omega
 
-theorem listEval_append (env : Env) (aenv : ArrEnv) :
+theorem listEval_append {E : Type} [ScalarEnv E] (env : E) (aenv : ArrEnv) :
     ∀ xs ys : List NExpr, listEval env aenv (xs ++ ys) = listEval env aenv xs + listEval env aenv ys
   | [], ys => by simp [listEval]
   | x :: xs, ys => by simp only [List.cons_append, listEval, listEval_append env aenv xs]; omega
 
-theorem listEval_map_termExpr (env : Env) (aenv : ArrEnv) :
+theorem listEval_map_termExpr {E : Type} [ScalarEnv E] (env : E) (aenv : ArrEnv) :
     ∀ p : Poly, listEval env aenv (p.map termExpr) = Poly.eval env aenv p
   | [] => by simp [listEval, Poly.eval]
   | t :: rest => by
@@ -437,7 +437,7 @@ def toExprTerms (p : Poly) : List NExpr :=
   (splitConst p).1.map termExpr
     ++ (if (splitConst p).2 = 0 then [] else [NExpr.lit (splitConst p).2])
 
-theorem toExprTerms_eval (env : Env) (aenv : ArrEnv) (p : Poly) :
+theorem toExprTerms_eval {E : Type} [ScalarEnv E] (env : E) (aenv : ArrEnv) (p : Poly) :
     listEval env aenv (toExprTerms p) = Poly.eval env aenv p := by
   unfold toExprTerms
   have hs := splitConst_eval env aenv p
@@ -452,7 +452,7 @@ def Poly.toExpr (p : Poly) : NExpr :=
   | [] => .lit 0
   | t :: ts => sumExprs t ts
 
-theorem Poly.toExpr_eval (env : Env) (aenv : ArrEnv) (p : Poly) :
+theorem Poly.toExpr_eval {E : Type} [ScalarEnv E] (env : E) (aenv : ArrEnv) (p : Poly) :
     (Poly.toExpr p).eval env aenv = Poly.eval env aenv p := by
   unfold Poly.toExpr
   have key := toExprTerms_eval env aenv p
@@ -481,7 +481,7 @@ theorem take_le (m : Mono) (c : Nat) : ∀ q : Poly, (take m c q).1 ≤ c
       · simp; omega
       · exact take_le m c rest
 
-theorem take_eval (env : Env) (aenv : ArrEnv) (m : Mono) (c : Nat) :
+theorem take_eval {E : Type} [ScalarEnv E] (env : E) (aenv : ArrEnv) (m : Mono) (c : Nat) :
     ∀ q : Poly, Poly.eval env aenv q
       = (take m c q).1 * Mono.eval env aenv m + Poly.eval env aenv (take m c q).2
   | [] => by simp [take, Poly.eval]
@@ -515,7 +515,7 @@ def cancel : Poly → Poly → Poly × Poly
       let s := cancel rest r.2
       (if c - r.1 = 0 then s.1 else (m, c - r.1) :: s.1, s.2)
 
-theorem cancel_eval (env : Env) (aenv : ArrEnv) :
+theorem cancel_eval {E : Type} [ScalarEnv E] (env : E) (aenv : ArrEnv) :
     ∀ p q : Poly, Poly.eval env aenv p + Poly.eval env aenv (cancel p q).2
       = Poly.eval env aenv (cancel p q).1 + Poly.eval env aenv q
   | [], q => by simp [cancel, Poly.eval]
@@ -541,7 +541,7 @@ theorem cancel_eval (env : Env) (aenv : ArrEnv) :
 /-- `p ≤ q` when the whole of `p` is covered by `q`.  Sound when `true`; `false` decides nothing. -/
 def Poly.le? (p q : Poly) : Bool := (cancel p q).1.isEmpty
 
-theorem Poly.le?_sound (env : Env) (aenv : ArrEnv) (p q : Poly) (h : Poly.le? p q = true) :
+theorem Poly.le?_sound {E : Type} [ScalarEnv E] (env : E) (aenv : ArrEnv) (p q : Poly) (h : Poly.le? p q = true) :
     Poly.eval env aenv p ≤ Poly.eval env aenv q := by
   unfold Poly.le? at h
   have hc := cancel_eval env aenv p q
@@ -566,7 +566,7 @@ def subOf (p' q' : Poly) : Poly :=
       | some a, some b => Poly.const (a - b)
       | _, _ => Poly.atom (.sub (Poly.toExpr p') (Poly.toExpr q'))
 
-theorem subOf_eval (env : Env) (aenv : ArrEnv) (p q p' q' : Poly)
+theorem subOf_eval {E : Type} [ScalarEnv E] (env : E) (aenv : ArrEnv) (p q p' q' : Poly)
     (h : Poly.eval env aenv p + Poly.eval env aenv q' = Poly.eval env aenv p' + Poly.eval env aenv q) :
     Poly.eval env aenv (subOf p' q') = Poly.eval env aenv p - Poly.eval env aenv q := by
   unfold subOf
@@ -593,7 +593,7 @@ def subCore (renorm : NExpr → Poly) (p' q' : Poly) : Poly :=
             (cancel (renorm x) (Poly.add (renorm y) q')).2
   | _ => subOf p' q'
 
-theorem subCore_eval (env : Env) (aenv : ArrEnv) (renorm : NExpr → Poly)
+theorem subCore_eval {E : Type} [ScalarEnv E] (env : E) (aenv : ArrEnv) (renorm : NExpr → Poly)
     (hren : ∀ e, Poly.eval env aenv (renorm e) = e.eval env aenv) (p q p' q' : Poly)
     (h : Poly.eval env aenv p + Poly.eval env aenv q' = Poly.eval env aenv p' + Poly.eval env aenv q) :
     Poly.eval env aenv (subCore renorm p' q') = Poly.eval env aenv p - Poly.eval env aenv q := by
@@ -612,7 +612,7 @@ theorem subCore_eval (env : Env) (aenv : ArrEnv) (renorm : NExpr → Poly)
 def Poly.subWith (renorm : NExpr → Poly) (p q : Poly) : Poly :=
   subCore renorm (cancel p q).1 (cancel p q).2
 
-theorem Poly.subWith_eval (env : Env) (aenv : ArrEnv) (renorm : NExpr → Poly)
+theorem Poly.subWith_eval {E : Type} [ScalarEnv E] (env : E) (aenv : ArrEnv) (renorm : NExpr → Poly)
     (hren : ∀ e, Poly.eval env aenv (renorm e) = e.eval env aenv) (p q : Poly) :
     Poly.eval env aenv (Poly.subWith renorm p q) = Poly.eval env aenv p - Poly.eval env aenv q :=
   subCore_eval env aenv renorm hren p q _ _ (cancel_eval env aenv p q)
@@ -620,7 +620,7 @@ theorem Poly.subWith_eval (env : Env) (aenv : ArrEnv) (renorm : NExpr → Poly)
 /-- ℕ monus without re-normalisation (the reassociation rule then keeps the operands as they are). -/
 def Poly.sub (p q : Poly) : Poly := Poly.subWith Poly.atom p q
 
-theorem Poly.sub_eval (env : Env) (aenv : ArrEnv) (p q : Poly) :
+theorem Poly.sub_eval {E : Type} [ScalarEnv E] (env : E) (aenv : ArrEnv) (p q : Poly) :
     Poly.eval env aenv (Poly.sub p q) = Poly.eval env aenv p - Poly.eval env aenv q :=
   Poly.subWith_eval env aenv Poly.atom (fun e => Poly.atom_eval env aenv e) p q
 
@@ -630,7 +630,7 @@ theorem Poly.sub_eval (env : Env) (aenv : ArrEnv) (p q : Poly) :
 def divAll (k : Nat) (p : Poly) : Option Poly :=
   if p.all (fun t => decide (t.2 % k = 0)) then some (p.map (fun t => (t.1, t.2 / k))) else none
 
-theorem divAll_eval (env : Env) (aenv : ArrEnv) (k : Nat) :
+theorem divAll_eval {E : Type} [ScalarEnv E] (env : E) (aenv : ArrEnv) (k : Nat) :
     ∀ (p r : Poly), divAll k p = some r → k * Poly.eval env aenv r = Poly.eval env aenv p
   | p, r, h => by
       unfold divAll at h
@@ -662,7 +662,7 @@ def Poly.div (p q : Poly) : Poly :=
       | [] => []
       | _ => Poly.atom (.div (Poly.toExpr p) (Poly.toExpr q))
 
-theorem Poly.div_eval (env : Env) (aenv : ArrEnv) (p q : Poly) :
+theorem Poly.div_eval {E : Type} [ScalarEnv E] (env : E) (aenv : ArrEnv) (p q : Poly) :
     Poly.eval env aenv (Poly.div p q) = Poly.eval env aenv p / Poly.eval env aenv q := by
   unfold Poly.div
   split
@@ -695,7 +695,7 @@ def Poly.mod (p q : Poly) : Poly :=
       | [] => []
       | _ => Poly.atom (.mod (Poly.toExpr p) (Poly.toExpr q))
 
-theorem Poly.mod_eval (env : Env) (aenv : ArrEnv) (p q : Poly) :
+theorem Poly.mod_eval {E : Type} [ScalarEnv E] (env : E) (aenv : ArrEnv) (p q : Poly) :
     Poly.eval env aenv (Poly.mod p q) = Poly.eval env aenv p % Poly.eval env aenv q := by
   unfold Poly.mod
   split
@@ -720,7 +720,7 @@ def Poly.barePow? : Poly → Option (NExpr × NExpr)
   | [([(.pow base ex, 1)], 1)] => some (base, ex)
   | _ => none
 
-theorem Poly.barePow?_eval (env : Env) (aenv : ArrEnv) {base ex : NExpr} :
+theorem Poly.barePow?_eval {E : Type} [ScalarEnv E] (env : E) (aenv : ArrEnv) {base ex : NExpr} :
     ∀ p : Poly, Poly.barePow? p = some (base, ex) →
       Poly.eval env aenv p = base.eval env aenv ^ ex.eval env aenv := by
   intro p h
@@ -743,7 +743,7 @@ def Poly.powConst (p : Poly) (n : Nat) : Poly :=
           if n = 0 then Poly.const 1 else Poly.atom (.pow base (scaleExpr n ex))
       | none => if n ≤ 8 then Poly.powNat p n else Poly.atom (.pow (Poly.toExpr p) (.lit n))
 
-theorem Poly.powConst_eval (env : Env) (aenv : ArrEnv) (p : Poly) (n : Nat) :
+theorem Poly.powConst_eval {E : Type} [ScalarEnv E] (env : E) (aenv : ArrEnv) (p : Poly) (n : Nat) :
     Poly.eval env aenv (Poly.powConst p n) = Poly.eval env aenv p ^ n := by
   unfold Poly.powConst
   split
@@ -772,7 +772,7 @@ def powSym (p qs : Poly) (c : Nat) : Poly :=
       if c = 0 then Poly.atom (.pow (Poly.toExpr p) (Poly.toExpr qs))
       else Poly.mul (Poly.powConst p c) (Poly.atom (.pow (Poly.toExpr p) (Poly.toExpr qs)))
 
-theorem powSym_eval (env : Env) (aenv : ArrEnv) (p qs : Poly) (c : Nat) :
+theorem powSym_eval {E : Type} [ScalarEnv E] (env : E) (aenv : ArrEnv) (p qs : Poly) (c : Nat) :
     Poly.eval env aenv (powSym p qs c) = Poly.eval env aenv p ^ (Poly.eval env aenv qs + c) := by
   unfold powSym
   split
@@ -797,7 +797,7 @@ def Poly.pow (p q : Poly) : Poly :=
   | some n => Poly.powConst p n
   | none => powSym p (splitConst q).1 (splitConst q).2
 
-theorem Poly.pow_eval (env : Env) (aenv : ArrEnv) (p q : Poly) :
+theorem Poly.pow_eval {E : Type} [ScalarEnv E] (env : E) (aenv : ArrEnv) (p q : Poly) :
     Poly.eval env aenv (Poly.pow p q) = Poly.eval env aenv p ^ Poly.eval env aenv q := by
   unfold Poly.pow
   split
@@ -815,7 +815,7 @@ def Poly.ifLt (x y a b : Poly) : Poly :=
       else if Poly.le? (Poly.add x (Poly.const 1)) y then a
       else Poly.atom (.ifLt (Poly.toExpr x) (Poly.toExpr y) (Poly.toExpr a) (Poly.toExpr b))
 
-theorem Poly.ifLt_eval (env : Env) (aenv : ArrEnv) (x y a b : Poly) :
+theorem Poly.ifLt_eval {E : Type} [ScalarEnv E] (env : E) (aenv : ArrEnv) (x y a b : Poly) :
     Poly.eval env aenv (Poly.ifLt x y a b)
       = if Poly.eval env aenv x < Poly.eval env aenv y
         then Poly.eval env aenv a else Poly.eval env aenv b := by
@@ -856,17 +856,18 @@ def normStep (renorm : NExpr → Poly) : NExpr → Poly
   | .div a b => Poly.div (normStep renorm a) (normStep renorm b)
   | .pow a b => Poly.pow (normStep renorm a) (normStep renorm b)
   | .mod a b => Poly.mod (normStep renorm a) (normStep renorm b)
-  | .arr name i => Poly.atom (.arr name (Poly.toExpr (normStep renorm i)))
+  | .idx name i => Poly.atom (.idx name (Poly.toExpr (normStep renorm i)))
   | .ifLt x y a b =>
       Poly.ifLt (normStep renorm x) (normStep renorm y) (normStep renorm a) (normStep renorm b)
   | .tableMax name bound => Poly.atom (.tableMax name (Poly.toExpr (normStep renorm bound)))
-  | .sum v bound body =>
-      Poly.atom (.sum v (Poly.toExpr (normStep renorm bound)) (Poly.toExpr (normStep renorm body)))
+  | .recBand lo hi st =>
+      Poly.atom (.recBand (Poly.toExpr (normStep renorm lo)) (Poly.toExpr (normStep renorm hi))
+        (Poly.toExpr (normStep renorm st)))
 
 theorem normStep_eval (renorm : NExpr → Poly)
-    (hren : ∀ (env : Env) (aenv : ArrEnv) (e : NExpr),
-      Poly.eval env aenv (renorm e) = e.eval env aenv) (e : NExpr) :
-    ∀ (env : Env) (aenv : ArrEnv), Poly.eval env aenv (normStep renorm e) = e.eval env aenv := by
+    (hren : ∀ {E : Type} [ScalarEnv E] (env : E) (aenv : ArrEnv) (e : NExpr),
+      Poly.eval env aenv (renorm e) = e.eval env aenv) (e : NExpr) {E : Type} [ScalarEnv E] :
+    ∀ (env : E) (aenv : ArrEnv), Poly.eval env aenv (normStep renorm e) = e.eval env aenv := by
   induction e with
   | var s => intro env aenv; simp [normStep, Poly.atom_eval, NExpr.eval]
   | lit n => intro env aenv; simp [normStep, Poly.const_eval, NExpr.eval]
@@ -878,7 +879,7 @@ theorem normStep_eval (renorm : NExpr → Poly)
   | div a b iha ihb => intro env aenv; simp only [normStep, NExpr.eval, Poly.div_eval, iha, ihb]
   | pow a b iha ihb => intro env aenv; simp only [normStep, NExpr.eval, Poly.pow_eval, iha, ihb]
   | mod a b iha ihb => intro env aenv; simp only [normStep, NExpr.eval, Poly.mod_eval, iha, ihb]
-  | arr name i ih =>
+  | idx name i ih =>
       intro env aenv
       simp only [normStep, Poly.atom_eval, NExpr.eval, Poly.toExpr_eval, ih]
   | ifLt x y a b ihx ihy iha ihb =>
@@ -887,18 +888,17 @@ theorem normStep_eval (renorm : NExpr → Poly)
   | tableMax name bound ih =>
       intro env aenv
       simp only [normStep, Poly.atom_eval, NExpr.eval, Poly.toExpr_eval, ih]
-  | sum v bound body ihb ihbody =>
+  | recBand lo hi st ihlo ihhi ihst =>
       intro env aenv
-      simp only [normStep, Poly.atom_eval, NExpr.eval, Poly.toExpr_eval, ihb]
-      exact sumBelow_congr (fun k => ihbody _ _) _
+      simp only [normStep, Poly.atom_eval, NExpr.eval, Poly.toExpr_eval, ihlo, ihhi, ihst]
 
 /-- The fuelled normaliser; out of fuel, the expression is one opaque atom. -/
 def normF : Nat → NExpr → Poly
   | 0 => fun e => Poly.atom e
   | f + 1 => normStep (normF f)
 
-theorem normF_eval :
-    ∀ (f : Nat) (e : NExpr) (env : Env) (aenv : ArrEnv),
+theorem normF_eval {E : Type} [ScalarEnv E] :
+    ∀ (f : Nat) (e : NExpr) (env : E) (aenv : ArrEnv),
       Poly.eval env aenv (normF f e) = e.eval env aenv
   | 0, e, env, aenv => by simp [normF, Poly.atom_eval]
   | f + 1, e, env, aenv =>
@@ -914,33 +914,33 @@ def NExpr.size : NExpr → Nat
   | .div a b => a.size + b.size + 1
   | .pow a b => a.size + b.size + 1
   | .mod a b => a.size + b.size + 1
-  | .arr _ i => i.size + 1
+  | .idx _ i => i.size + 1
   | .ifLt x y a b => x.size + y.size + a.size + b.size + 1
   | .tableMax _ bound => bound.size + 1
-  | .sum _ bound body => bound.size + body.size + 1
+  | .recBand lo hi st => lo.size + hi.size + st.size + 1
 
 /-- ★ THE NORMALISER. -/
 def norm (e : NExpr) : Poly := normF e.size e
 
 /-- ★★★ **`norm` CHANGES NO VALUE, IN ANY ENVIRONMENT.** -/
-theorem norm_eval (e : NExpr) :
-    ∀ (env : Env) (aenv : ArrEnv), Poly.eval env aenv (norm e) = e.eval env aenv :=
+theorem norm_eval (e : NExpr) {E : Type} [ScalarEnv E] :
+    ∀ (env : E) (aenv : ArrEnv), Poly.eval env aenv (norm e) = e.eval env aenv :=
   fun env aenv => normF_eval e.size e env aenv
 
 /-- ★ Equal normal forms are equal values, everywhere. -/
-theorem eq_of_norm_eq {a b : NExpr} (h : norm a = norm b) :
-    ∀ (env : Env) (aenv : ArrEnv), a.eval env aenv = b.eval env aenv := by
+theorem eq_of_norm_eq {a b : NExpr} (h : norm a = norm b) {E : Type} [ScalarEnv E] :
+    ∀ (env : E) (aenv : ArrEnv), a.eval env aenv = b.eval env aenv := by
   intro env aenv
   rw [← norm_eval a, ← norm_eval b, h]
 
 /-- ★ The canonical re-spelling of an expression means the same thing. -/
-theorem canon_eval (e : NExpr) (env : Env) (aenv : ArrEnv) :
+theorem canon_eval (e : NExpr) {E : Type} [ScalarEnv E] (env : E) (aenv : ArrEnv) :
     (Poly.toExpr (norm e)).eval env aenv = e.eval env aenv := by
   rw [Poly.toExpr_eval, norm_eval]
 
 /-- ★ A decided `≤` between normal forms holds everywhere. -/
-theorem le_of_norm_le {a b : NExpr} (h : Poly.le? (norm a) (norm b) = true) :
-    ∀ (env : Env) (aenv : ArrEnv), a.eval env aenv ≤ b.eval env aenv := by
+theorem le_of_norm_le {a b : NExpr} (h : Poly.le? (norm a) (norm b) = true) {E : Type} [ScalarEnv E] :
+    ∀ (env : E) (aenv : ArrEnv), a.eval env aenv ≤ b.eval env aenv := by
   intro env aenv
   have := Poly.le?_sound env aenv (norm a) (norm b) h
   rwa [norm_eval, norm_eval] at this

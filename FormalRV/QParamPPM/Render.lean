@@ -80,8 +80,8 @@ means something else, and one whose `#i` the expression reader rejects outright.
 check caught it on the first run. -/
 def mapOf : MapExpr → String
   | .gen (.var v)          => if v == idxVar then "@ id()" else "@ shift(" ++ v ++ ")"
-  | .gen (.add a (.var v)) => if v == idxVar then "@ shift(" ++ a.pretty ++ ")"
-                              else "@ shift(" ++ (GExpr.add a (.var v)).pretty ++ ")"
+  | .gen (.add a (.var v)) => if v == idxVar then "@ shift(" ++ GExpr.pretty a ++ ")"
+                              else "@ shift(" ++ GExpr.pretty (GExpr.add a (.var v)) ++ ")"
   | .gen e                 => "@ shift(" ++ e.pretty ++ ")"
   | .table _               => "@ id()"
 

@@ -421,7 +421,7 @@ private theorem innerCell_evalB (comb : Cost → Cost → Cost) (k : Nat) (env :
       = iqftLadderCell k := by
   unfold iqftLadderCell iqftRowFold
   show (List.range _).foldl _ ({} : Cost) = _
-  simp only [GExpr.eval, List.find?, Nat.sub_zero, Nat.zero_add]
+  simp only [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, List.find?, Nat.sub_zero, Nat.zero_add]
   refine foldCostPointwise _ _ _ _ (fun s => ?_)
   rfl
 
@@ -432,7 +432,7 @@ private theorem innerCell_evalFloorR (k : Nat) (env : VarEnv) (aenv : ArrEnv) :
       = iqftLadderCell k := by
   unfold iqftLadderCell iqftRowFold
   show (List.range _).foldl _ ({} : Cost) = _
-  simp only [GExpr.eval, List.find?, Nat.sub_zero, Nat.zero_add]
+  simp only [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, List.find?, Nat.sub_zero, Nat.zero_add]
   refine foldCostPointwise _ _ _ _ (fun s => ?_)
   rfl
 

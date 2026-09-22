@@ -45,7 +45,7 @@ theorem mzDescending_lower (dim W base stride cb fuel : Nat) (env : VarEnv) :
     change unrollAsc _ (W - 0) = _
     congr 1
     funext k
-    simp [Circ.mzInto, Circ.instantiate, Circ.substE, GExpr.subst, GExpr.eval]
+    simp [Circ.mzInto, Circ.instantiate, Circ.substE, FormalRV.Symbolic.NExpr.subst, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand]
   rw [h]
   exact FormalRV.QParam.ExE.toBaseCom_unrollAsc [] env 0 _
     (mzCell dim base stride cb) (fun k ↦ by

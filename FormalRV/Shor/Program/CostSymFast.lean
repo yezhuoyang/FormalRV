@@ -75,56 +75,66 @@ theorem GExpr.eval_congr (aenv : ArrEnv) :
   induction e with
   | var s =>
       intro env1 env2 h
-      have := h s (by simp [GExpr.freeVars])
-      simp [eval_var, this]
+      have := h s (by simp [FormalRV.Symbolic.NExpr.freeVars])
+      -- `GExpr.eval_var` (the carrier's equation) shadows this file's private `eval_var` inside a
+      -- `GExpr.`-named theorem; both give the `find?` shape, so `look` is unfolded on the fact.
+      simp only [look] at this
+      simp only [GExpr.eval_var]
+      rw [this]
   | lit n => intro _ _ _; rfl
   | add a b iha ihb =>
       intro env1 env2 h
       have ha : ∀ s, (a.freeVars []).contains s = true → look env1 s = look env2 s := by
-        intro s hs; exact h s (by simp [GExpr.freeVars]; exact Or.inl (by simpa using hs))
+        intro s hs; exact h s (by simp [FormalRV.Symbolic.NExpr.freeVars]; exact Or.inl (by simpa using hs))
       have hb : ∀ s, (b.freeVars []).contains s = true → look env1 s = look env2 s := by
-        intro s hs; exact h s (by simp [GExpr.freeVars]; exact Or.inr (by simpa using hs))
-      simp [GExpr.eval, iha env1 env2 ha, ihb env1 env2 hb]
+        intro s hs; exact h s (by simp [FormalRV.Symbolic.NExpr.freeVars]; exact Or.inr (by simpa using hs))
+      simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, iha env1 env2 ha, ihb env1 env2 hb]
   | sub a b iha ihb =>
       intro env1 env2 h
       have ha : ∀ s, (a.freeVars []).contains s = true → look env1 s = look env2 s := by
-        intro s hs; exact h s (by simp [GExpr.freeVars]; exact Or.inl (by simpa using hs))
+        intro s hs; exact h s (by simp [FormalRV.Symbolic.NExpr.freeVars]; exact Or.inl (by simpa using hs))
       have hb : ∀ s, (b.freeVars []).contains s = true → look env1 s = look env2 s := by
-        intro s hs; exact h s (by simp [GExpr.freeVars]; exact Or.inr (by simpa using hs))
-      simp [GExpr.eval, iha env1 env2 ha, ihb env1 env2 hb]
+        intro s hs; exact h s (by simp [FormalRV.Symbolic.NExpr.freeVars]; exact Or.inr (by simpa using hs))
+      simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, iha env1 env2 ha, ihb env1 env2 hb]
   | mul a b iha ihb =>
       intro env1 env2 h
       have ha : ∀ s, (a.freeVars []).contains s = true → look env1 s = look env2 s := by
-        intro s hs; exact h s (by simp [GExpr.freeVars]; exact Or.inl (by simpa using hs))
+        intro s hs; exact h s (by simp [FormalRV.Symbolic.NExpr.freeVars]; exact Or.inl (by simpa using hs))
       have hb : ∀ s, (b.freeVars []).contains s = true → look env1 s = look env2 s := by
-        intro s hs; exact h s (by simp [GExpr.freeVars]; exact Or.inr (by simpa using hs))
-      simp [GExpr.eval, iha env1 env2 ha, ihb env1 env2 hb]
+        intro s hs; exact h s (by simp [FormalRV.Symbolic.NExpr.freeVars]; exact Or.inr (by simpa using hs))
+      simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, iha env1 env2 ha, ihb env1 env2 hb]
   | div a b iha ihb =>
       intro env1 env2 h
       have ha : ∀ s, (a.freeVars []).contains s = true → look env1 s = look env2 s := by
-        intro s hs; exact h s (by simp [GExpr.freeVars]; exact Or.inl (by simpa using hs))
+        intro s hs; exact h s (by simp [FormalRV.Symbolic.NExpr.freeVars]; exact Or.inl (by simpa using hs))
       have hb : ∀ s, (b.freeVars []).contains s = true → look env1 s = look env2 s := by
-        intro s hs; exact h s (by simp [GExpr.freeVars]; exact Or.inr (by simpa using hs))
-      simp [GExpr.eval, iha env1 env2 ha, ihb env1 env2 hb]
+        intro s hs; exact h s (by simp [FormalRV.Symbolic.NExpr.freeVars]; exact Or.inr (by simpa using hs))
+      simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, iha env1 env2 ha, ihb env1 env2 hb]
   | pow a b iha ihb =>
       intro env1 env2 h
       have ha : ∀ s, (a.freeVars []).contains s = true → look env1 s = look env2 s := by
-        intro s hs; exact h s (by simp [GExpr.freeVars]; exact Or.inl (by simpa using hs))
+        intro s hs; exact h s (by simp [FormalRV.Symbolic.NExpr.freeVars]; exact Or.inl (by simpa using hs))
       have hb : ∀ s, (b.freeVars []).contains s = true → look env1 s = look env2 s := by
-        intro s hs; exact h s (by simp [GExpr.freeVars]; exact Or.inr (by simpa using hs))
-      simp [GExpr.eval, iha env1 env2 ha, ihb env1 env2 hb]
+        intro s hs; exact h s (by simp [FormalRV.Symbolic.NExpr.freeVars]; exact Or.inr (by simpa using hs))
+      simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, iha env1 env2 ha, ihb env1 env2 hb]
   | mod a b iha ihb =>
       intro env1 env2 h
       have ha : ∀ s, (a.freeVars []).contains s = true → look env1 s = look env2 s := by
-        intro s hs; exact h s (by simp [GExpr.freeVars]; exact Or.inl (by simpa using hs))
+        intro s hs; exact h s (by simp [FormalRV.Symbolic.NExpr.freeVars]; exact Or.inl (by simpa using hs))
       have hb : ∀ s, (b.freeVars []).contains s = true → look env1 s = look env2 s := by
-        intro s hs; exact h s (by simp [GExpr.freeVars]; exact Or.inr (by simpa using hs))
-      simp [GExpr.eval, iha env1 env2 ha, ihb env1 env2 hb]
+        intro s hs; exact h s (by simp [FormalRV.Symbolic.NExpr.freeVars]; exact Or.inr (by simpa using hs))
+      simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, iha env1 env2 ha, ihb env1 env2 hb]
   | idx n i ih =>
       intro env1 env2 h
       have hi : ∀ s, (i.freeVars []).contains s = true → look env1 s = look env2 s := by
-        intro s hs; exact h s (by simpa [GExpr.freeVars] using hs)
-      simp [GExpr.eval, ih env1 env2 hi]
+        intro s hs; exact h s (by simpa [FormalRV.Symbolic.NExpr.freeVars] using hs)
+      simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, ih env1 env2 hi]
+
+  | tableMax n i ih =>
+      intro env1 env2 h
+      have hi : ∀ s, (i.freeVars []).contains s = true → look env1 s = look env2 s := by
+        intro s hs; exact h s (by simpa [FormalRV.Symbolic.NExpr.freeVars] using hs)
+      simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, ih env1 env2 hi]
 
 /-- **(2)** The same for parameter predicates. -/
 theorem GPred.eval_congr (aenv : ArrEnv) (p : GPred) (env1 env2 : VarEnv)

@@ -97,7 +97,7 @@ theorem meas_operator_factors (L : Layout) (d : IdxExpr) (outs : Outcomes)
     progOperators outs env (compileStmt L d (.meas dst op))
       = [op.wires.map (fun p => (⟨p.eval env, 0, op.axis⟩ : GFactor))] := by
   simp [Compile.compileStmt, surgeryBlock, progOperators, QECStmt.merge, groundTarget, groundFactor,
-        IdxExpr.eval]
+        IdxExpr.eval_lit, IdxExpr.eval_var, IdxExpr.eval_add, IdxExpr.eval_sub, IdxExpr.eval_mul, IdxExpr.eval_pow, IdxExpr.eval_div, IdxExpr.eval_mod, IdxExpr.eval_arr, IdxExpr.eval_tableMax, IdxExpr.eval_ifLt, IdxExpr.eval_recBand]
 
 /-- **★★ AND THE ADAPTIVE STATEMENT MEASURES THE BRANCH ITS PARITY SELECTS.**  Litinski's selective
 destruction: the operator is not known when the corridor is requested, and the compiled block
@@ -117,7 +117,7 @@ theorem magicT_lowers_to_joint_ZZ (L : Layout) (d : IdxExpr) (outs : Outcomes)
     progOperators outs env (compileStmt L d (.magicT q m))
       = [[⟨q.eval env, 0, PKind.z⟩, ⟨m.eval env, 0, PKind.z⟩]] := by
   simp [Compile.compileStmt, tBlock, surgeryBlock, progOperators, QECStmt.merge, groundTarget, groundFactor,
-        IdxExpr.eval]
+        IdxExpr.eval_lit, IdxExpr.eval_var, IdxExpr.eval_add, IdxExpr.eval_sub, IdxExpr.eval_mul, IdxExpr.eval_pow, IdxExpr.eval_div, IdxExpr.eval_mod, IdxExpr.eval_arr, IdxExpr.eval_tableMax, IdxExpr.eval_ifLt, IdxExpr.eval_recBand]
 
 /-- **★ THE CAIN–XU ARM EMITS EIGHT MEASUREMENTS, NOT ONE.**  A `magicCCZ` is eight `|T⟩`
 teleportations, so eight joint measurements reach the code — the count a one-`|CCZ⟩` model would

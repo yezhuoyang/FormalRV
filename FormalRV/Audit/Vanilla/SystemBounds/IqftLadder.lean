@@ -334,7 +334,7 @@ private theorem iqftInner_eval (k : Nat) (env : VarEnv) (aenv : ArrEnv) :
       = iqftLadderCell k := by
   unfold iqftLadderCell iqftRowFold
   show (List.range _).foldl _ ({} : Cost) = _
-  simp only [GExpr.eval, List.find?, Nat.sub_zero, Nat.zero_add]
+  simp only [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, List.find?, Nat.sub_zero, Nat.zero_add]
   refine foldl_add_congr_pointwise _ _ _ _ (fun s => ?_)
   rfl
 
@@ -449,7 +449,7 @@ theorem iqftGadgetExpr_eval (nE : GExpr) (env : VarEnv) (aenv : ArrEnv) :
       (CostExpr.sum "i" (.lit 0) (.div nE (.lit 2)) (.lit { cliff := 3 })).eval env aenv
         = Cost.scale (nE.eval env aenv / 2) { cliff := 3 } := by
     show (List.range _).foldl _ ({} : Cost) = _
-    simp only [GExpr.eval, Nat.sub_zero]
+    simp only [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, Nat.sub_zero]
     exact foldl_add_const_on_range _ _ _ (fun _ _ => rfl)
   show (CostExpr.eval env aenv _) + (CostExpr.eval env aenv _) = _
   rw [hrows, hswaps]

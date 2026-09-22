@@ -66,8 +66,8 @@ theorem ladder_derivation (dim q n j : Nat) (hq : q < dim) :
     intro k _
     apply Derivation.leaf
     have hlocal := DropRzLeaf.rz (dim := dim) (("i", k) :: runEnv q n j) 0 0
-      (.var "q0") (.var "j") (by simpa [GExpr.eval, runEnv] using hq)
-    simpa [F, S, θ, GExpr.eval, runEnv] using hlocal
+      (.var "q0") (.var "j") (by simpa [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, runEnv] using hq)
+    simpa [F, S, θ, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, runEnv] using hlocal
   have hc : LoopConditions (List.range n) F S (fun _ => id) (fun _ => [])
       (fun _ => 2 * |θ|) (fun _ => 1) (fun _ => 1) [] := by
     refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
@@ -83,8 +83,8 @@ theorem ladder_derivation (dim q n j : Nat) (hq : q < dim) :
   have h := Derivation.forRange (dim := dim) (aenv := []) (Leaf := DropRzLeaf dim)
     (env := runEnv q n j) (po := 0) (so := 0) "i" (.lit 0) (.var "n")
     F S (fun _ => id) (fun _ => []) (fun _ => 2 * |θ|) (fun _ => 1) (fun _ => 1) []
-    (by simpa [GExpr.eval, runEnv] using hb) (by simpa [GExpr.eval, runEnv] using hc)
-  simpa [source_body_pin, GExpr.eval, runEnv, F, S, θ, skipLoop,
+    (by simpa [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, runEnv] using hb) (by simpa [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, runEnv] using hc)
+  simpa [source_body_pin, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, runEnv, F, S, θ, skipLoop,
     rzChainCom_eq_fold, junk_id, errorFoldL_one] using h
 
 /-- The carried target row is obtained through the general certificate-to-spec theorem. -/

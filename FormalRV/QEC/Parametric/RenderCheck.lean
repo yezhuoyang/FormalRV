@@ -46,19 +46,19 @@ def demoLoop : QecProgS :=
 
 /-- Subtraction's right operand keeps its parentheses — the case `GExpr.prettyP` gets wrong. -/
 theorem pretty_sub_right :
-    (IdxExpr.sub (.var "A") (.add (.var "t") (.lit 1))).pretty = "A - (t + 1)" := rfl
+    IdxExpr.pretty (IdxExpr.sub (.var "A") (.add (.var "t") (.lit 1))) = "A - (t + 1)" := rfl
 
 /-- **NEGATIVE CONTROL for `pretty_sub_right`.**  The OTHER association prints WITHOUT parentheses.
 Without this, a printer that parenthesised everything would pass the test above. -/
 theorem pretty_sub_left :
-    (IdxExpr.add (.sub (.var "A") (.var "t")) (.lit 1)).pretty = "A - t + 1" := rfl
+    IdxExpr.pretty (IdxExpr.add (.sub (.var "A") (.var "t")) (.lit 1)) = "A - t + 1" := rfl
 
 /-- The two associations print differently — so the printer distinguishes two expressions that
 denote different numbers.  This is the property that matters; the two theorems above pin which is
 which. -/
 theorem pretty_separates_associations :
-    (IdxExpr.sub (.var "A") (.add (.var "t") (.lit 1))).pretty
-      ≠ (IdxExpr.add (.sub (.var "A") (.var "t")) (.lit 1)).pretty := by decide
+    IdxExpr.pretty (IdxExpr.sub (.var "A") (.add (.var "t") (.lit 1)))
+      ≠ IdxExpr.pretty (IdxExpr.add (.sub (.var "A") (.var "t")) (.lit 1)) := by decide
 
 /-- ...and they really do denote different numbers, so the distinction is not cosmetic.
 At `A = 5, t = 1`: `5 - (1+1) = 3` but `(5-1) + 1 = 5`. -/
@@ -69,19 +69,19 @@ theorem sub_associations_differ :
 
 /-- Exponentiation is right-associative, so an explicit left nest keeps its parentheses. -/
 theorem pretty_pow_left_nest :
-    (IdxExpr.pow (.pow (.lit 2) (.var "k")) (.lit 2)).pretty = "(2^k)^2" := rfl
+    IdxExpr.pretty (IdxExpr.pow (.pow (.lit 2) (.var "k")) (.lit 2)) = "(2^k)^2" := rfl
 
 /-- **NEGATIVE CONTROL.**  The right nest — the default reading — prints bare. -/
 theorem pretty_pow_right_nest :
-    (IdxExpr.pow (.lit 2) (.pow (.var "k") (.lit 2))).pretty = "2^k^2" := rfl
+    IdxExpr.pretty (IdxExpr.pow (.lit 2) (.pow (.var "k") (.lit 2))) = "2^k^2" := rfl
 
 /-- A sum under a product keeps its parentheses. -/
 theorem pretty_mul_over_add :
-    (IdxExpr.mul (.add (.var "a") (.var "b")) (.var "c")).pretty = "(a + b)*c" := rfl
+    IdxExpr.pretty (IdxExpr.mul (.add (.var "a") (.var "b")) (.var "c")) = "(a + b)*c" := rfl
 
 /-- **NEGATIVE CONTROL.**  A product under a sum does not. -/
 theorem pretty_add_over_mul :
-    (IdxExpr.add (.mul (.var "a") (.var "b")) (.var "c")).pretty = "a*b + c" := rfl
+    IdxExpr.pretty (IdxExpr.add (.mul (.var "a") (.var "b")) (.var "c")) = "a*b + c" := rfl
 
 /-! ## §3. The `d` rounds are printed for every logical operation.
 
@@ -151,7 +151,7 @@ theorem demoLoop_listing_length : (renderProgS style 0 demoLoop).length = 7 := r
 the loop.  Two merges per trip (one measure, one useT); the frame update is free. -/
 theorem demoLoop_surgeries (k : Nat) :
     demoLoop.surgeries (fun s => if s = "k" then k else 0) = k * 2 := by
-  simp [QecProgS.surgeries, demoLoop, QecProgS.stmtQuantumOps, IdxExpr.eval]
+  simp [QecProgS.surgeries, demoLoop, QecProgS.stmtQuantumOps, IdxExpr.eval_lit, IdxExpr.eval_var, IdxExpr.eval_add, IdxExpr.eval_sub, IdxExpr.eval_mul, IdxExpr.eval_pow, IdxExpr.eval_div, IdxExpr.eval_mod, IdxExpr.eval_arr, IdxExpr.eval_tableMax, IdxExpr.eval_ifLt, IdxExpr.eval_recBand]
 
 /-- At a million loop trips the count is exact and instant — no expansion happened. -/
 theorem demoLoop_surgeries_at_1e6 :
@@ -182,10 +182,10 @@ parametric Shor program.  Claiming otherwise would be this repo's signature look
 
 /-! ## §7. Corroborating guards (untrusted interpreter; the theorems above carry the weight). -/
 
-#guard (IdxExpr.sub (.var "A") (.add (.var "t") (.lit 1))).pretty == "A - (t + 1)"
-#guard (IdxExpr.add (.sub (.var "A") (.var "t")) (.lit 1)).pretty == "A - t + 1"
-#guard (IdxExpr.pow (.pow (.lit 2) (.var "k")) (.lit 2)).pretty == "(2^k)^2"
-#guard (IdxExpr.mul (.add (.var "a") (.var "b")) (.var "c")).pretty == "(a + b)*c"
+#guard IdxExpr.pretty (IdxExpr.sub (.var "A") (.add (.var "t") (.lit 1))) == "A - (t + 1)"
+#guard IdxExpr.pretty (IdxExpr.add (.sub (.var "A") (.var "t")) (.lit 1)) == "A - t + 1"
+#guard IdxExpr.pretty (IdxExpr.pow (.pow (.lit 2) (.var "k")) (.lit 2)) == "(2^k)^2"
+#guard IdxExpr.pretty (IdxExpr.mul (.add (.var "a") (.var "b")) (.var "c")) == "(a + b)*c"
 #guard (renderProgS style 0 demoLoop).length == 7
 #guard demoLoop.surgeries (fun s => if s = "k" then 1000000 else 0) == 2000000
 #guard renderStmtS style (.meas (.var "j") ⟨PKind.z, [.var "j"]⟩)

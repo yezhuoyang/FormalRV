@@ -97,7 +97,7 @@ theorem rotation_grounded (L : Compile.Layout) (d : IdxExpr) (env : String → N
       progMerges_forRange_uniform env "%u" (.lit 0) (rotWeight (rotDepth i (.var "k")))
         (Compile.compileK L d (.stmt (.magicT (xw i) (mw 0)))) 1
         (fun n => magicT_grounded L d _ _ _)]
-  simp only [rotWeight, rotDepth, IdxExpr.eval, hk, Nat.mul_one]
+  simp only [rotWeight, rotDepth, IdxExpr.eval_lit, IdxExpr.eval_var, IdxExpr.eval_add, IdxExpr.eval_sub, IdxExpr.eval_mul, IdxExpr.eval_pow, IdxExpr.eval_div, IdxExpr.eval_mod, IdxExpr.eval_arr, IdxExpr.eval_tableMax, IdxExpr.eval_ifLt, IdxExpr.eval_recBand, hk, Nat.mul_one]
   omega
 
 /-! ## §3. ★★ THE LADDER. -/
@@ -114,7 +114,7 @@ theorem row_grounded (L : Compile.Layout) (d : IdxExpr) (env : String → Nat) (
       = .forRange "k" (.lit 0) (.var "i")
           (Compile.compileK L d (rotationAt (.var "i") (.var "k"))) from rfl,
       progMerges_forRange_exact]
-  simp only [IdxExpr.eval, hi, Nat.sub_zero]
+  simp only [IdxExpr.eval_lit, IdxExpr.eval_var, IdxExpr.eval_add, IdxExpr.eval_sub, IdxExpr.eval_mul, IdxExpr.eval_pow, IdxExpr.eval_div, IdxExpr.eval_mod, IdxExpr.eval_arr, IdxExpr.eval_tableMax, IdxExpr.eval_ifLt, IdxExpr.eval_recBand, hi, Nat.sub_zero]
   have hf : (fun n => Resource.progMerges (upd env "k" n)
       (Compile.compileK L d (rotationAt (.var "i") (.var "k"))))
       = fun n => 2 * n := by
@@ -134,18 +134,18 @@ theorem modexp_grounded (L : Compile.Layout) (d : IdxExpr) (env : String → Nat
     rw [modAddAt, Compile.compileK,
         Resource.progMerges_forRange_uniform ε "t" (.lit 0) (.var "T") _ 8
           (fun n => toffoli_grounded L d _ _ _ _)]
-    simp [IdxExpr.eval, hTe]
+    simp [IdxExpr.eval_lit, IdxExpr.eval_var, IdxExpr.eval_add, IdxExpr.eval_sub, IdxExpr.eval_mul, IdxExpr.eval_pow, IdxExpr.eval_div, IdxExpr.eval_mod, IdxExpr.eval_arr, IdxExpr.eval_tableMax, IdxExpr.eval_ifLt, IdxExpr.eval_recBand, hTe]
   have hMul : ∀ (ε : String → Nat), ε "T" = T → ε "A" = A → ∀ j : IdxExpr,
       progMerges ε (Compile.compileK L d (modMulAt j)) = A * (T * 8) := by
     intro ε hTe hAe j
     rw [modMulAt, Compile.compileK,
         Resource.progMerges_forRange_uniform ε "a" (.lit 0) (.var "A") _ (T * 8)
           (fun n => hAdd _ (by simp [upd, hTe]) j (.var "a"))]
-    simp [IdxExpr.eval, hAe]
+    simp [IdxExpr.eval_lit, IdxExpr.eval_var, IdxExpr.eval_add, IdxExpr.eval_sub, IdxExpr.eval_mul, IdxExpr.eval_pow, IdxExpr.eval_div, IdxExpr.eval_mod, IdxExpr.eval_arr, IdxExpr.eval_tableMax, IdxExpr.eval_ifLt, IdxExpr.eval_recBand, hAe]
   rw [modExpI, Compile.compileK,
       Resource.progMerges_forRange_uniform env "j" (.lit 0) Rreg _ (A * (T * 8))
         (fun n => hMul _ (by simp [upd, hT]) (by simp [upd, hA]) (.var "j"))]
-  simp [Rreg, IdxExpr.eval, hR]
+  simp [Rreg, IdxExpr.eval_lit, IdxExpr.eval_var, IdxExpr.eval_add, IdxExpr.eval_sub, IdxExpr.eval_mul, IdxExpr.eval_pow, IdxExpr.eval_div, IdxExpr.eval_mod, IdxExpr.eval_arr, IdxExpr.eval_tableMax, IdxExpr.eval_ifLt, IdxExpr.eval_recBand, hR]
 
 /-- **★★ THE IQFT LADDER EMITS `Σ_{i<R} (i² − i)` SEAMS**, from the compiled circuit — the
 triangular nest summed exactly. -/
@@ -153,7 +153,7 @@ theorem iqft_grounded (L : Compile.Layout) (d : IdxExpr) (env : String → Nat) 
     (hR : env "R" = R) :
     progMerges env (Compile.compileK L d iqftI) = sumOver 0 R (fun i => i * i - i) := by
   rw [iqftI, Compile.compileK, progMerges_forRange_exact]
-  simp only [Rreg, IdxExpr.eval, hR, Nat.sub_zero]
+  simp only [Rreg, IdxExpr.eval_lit, IdxExpr.eval_var, IdxExpr.eval_add, IdxExpr.eval_sub, IdxExpr.eval_mul, IdxExpr.eval_pow, IdxExpr.eval_div, IdxExpr.eval_mod, IdxExpr.eval_arr, IdxExpr.eval_tableMax, IdxExpr.eval_ifLt, IdxExpr.eval_recBand, hR, Nat.sub_zero]
   have hf : (fun n => Resource.progMerges (upd env "i" n)
       (Compile.compileK L d (.forRange "k" (.lit 0) (.var "i") (rotationAt (.var "i") (.var "k")))))
       = fun n => n * n - n := by

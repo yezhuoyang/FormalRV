@@ -96,7 +96,7 @@ theorem ventCorrectAt_lower (dim mB st width tB tS F : Nat) (env venv : List (St
   show Circ.toBaseCom [] dim
       (Circ.cif (GExpr.lit (mB + st * (0 + k)))
         (Circ.Rz (GExpr.lit (tB + tS * (0 + k))) (GExpr.lit 0))) venv 0 = _
-  simp only [Circ.toBaseCom, GExpr.eval, Nat.zero_add, vcCell, vcAngle]
+  simp only [Circ.toBaseCom, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, Nat.zero_add, vcCell, vcAngle]
 
 /-! ## §3 THE CHANNEL — a classically-controlled DIAGONAL gate fixes a basis state
 

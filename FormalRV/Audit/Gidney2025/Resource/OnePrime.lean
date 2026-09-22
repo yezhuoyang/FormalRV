@@ -1323,26 +1323,26 @@ theorem gOnePrime_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
   simp only [onePrimeBody]
   exact FormalRV.QParamSpec.BasisCostAlgebra.cost_seq
     (gLoop1_elab_cost eenv lenv (f + 28) _ _ _ _ _ _ _ _ _ _ MapExpr.idM rfl
-      W1v w1v mv Dv t1v tanf hanf hW1 hw1 hmv hDv (by simpa [GExpr.eval] using ht1) hw1p hD2)
+      W1v w1v mv Dv t1v tanf hanf hW1 hw1 hmv hDv (by simpa [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand] using ht1) hw1p hD2)
     (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq
       (gLoop2_elab_cost eenv lenv (f + 25) _ _ _ _ _ MapExpr.idM rfl Dv clv pm1v
-        hDv hcl (by simpa [GExpr.eval] using hpm1) hcl2)
+        hDv hcl (by simpa [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand] using hpm1) hcl2)
       (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq
         (gLoop3_elab_cost_gen eenv lenv (f + 9) _ _ _ _ _ _ _ _ _ _ _ _ _ MapExpr.idM rfl
           w3v W3av W3bv eLv pmodv t3cv tanf hanf hw3p hw3 hWA hWB hell
-          (by simpa [GExpr.eval] using hpmod) (by simpa [GExpr.eval] using ht3c))
+          (by simpa [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand] using hpmod) (by simpa [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand] using ht3c))
         (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq
           -- ⚠ f+14 -> f+10: `gLoop4_elab_cost` now states `+38`, so the ABSOLUTE fuel is unchanged.
           (gLoop4_elab_cost eenv lenv (f + 10) _ _ _ _ _ _ _ _ _ _ MapExpr.idM rfl
             w4v W4v eFv trv t4v tanf tbar hanf hbar hw4 hW4 hfv htr
-            (by simpa [GExpr.eval] using ht4) hw4p)
+            (by simpa [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand] using ht4) hw4p)
           (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq
             (gUnloop3_elab_cost_gen eenv lenv f _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ MapExpr.idM rfl
               w3v W3av W3bv eLv pmodv t3bv t3cv tanf tbar hanf hbar hw3p hw3 hWA hWB hell
-              (by simpa [GExpr.eval] using hpmod) (by simpa [GExpr.eval] using ht3b)
-              (by simpa [GExpr.eval] using ht3c))
+              (by simpa [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand] using hpmod) (by simpa [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand] using ht3b)
+              (by simpa [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand] using ht3c))
             (gUnloop2_elab_cost eenv lenv (f + 22) _ _ _ _ _ MapExpr.idM rfl Dv clv pm1v
-              hDv hcl (by simpa [GExpr.eval] using hpm1) hcl2)))))
+              hDv hcl (by simpa [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand] using hpm1) hcl2)))))
 
 /-! ### §31d THE THREE `OnePrime` LINES, OFF THE PARSE -/
 

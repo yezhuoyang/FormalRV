@@ -363,11 +363,11 @@ def RotSym.isPauliRot (r : RotSym) : Bool := r.exp == .lit 0 || r.exp == .lit 1
 -- body (whose site is `base + i * k`, never a literal) use them.
 theorem rotToPPM_lit0 (site : GExpr) (r : RotSym) (h : r.exp = .lit 0) :
     rotToPPM site r = .nop := by
-  simp [rotToPPM, h, closedE, GExpr.eval]
+  simp [rotToPPM, h, closedE, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand]
 
 theorem rotToPPM_lit1 (site : GExpr) (r : RotSym) (h : r.exp = .lit 1) :
     rotToPPM site r = .frameP r.axis := by
-  simp [rotToPPM, h, closedE, GExpr.eval]
+  simp [rotToPPM, h, closedE, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand]
 
 /-- The value action of ONE rotation, as the compiled program denotes it. -/
 def rotAct (env : VarEnv) (aenv : ArrEnv) (r : RotSym) (s : PSt) : PSt :=
@@ -466,8 +466,8 @@ theorem mergeableAt_pauli (d : Nat) (r : RotSym) (hp : r.isPauliRot = true)
   simp only [mergeableAt, Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq] at hm
   rcases hp with hp | hp <;> rw [hp] at hm <;>
     first
-      | (exfalso; simp [GExpr.eval] at hm; omega)
-      | (refine ⟨hp, ?_⟩; simp [GExpr.eval] at hm; omega)
+      | (exfalso; simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand] at hm; omega)
+      | (refine ⟨hp, ?_⟩; simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand] at hm; omega)
 
 /-! ### §3b-iv. ★★★★★★ **THE MERGE IS MEANING-PRESERVING ON THE VALUE COLUMN.**
 

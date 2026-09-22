@@ -63,46 +63,51 @@ theorem gexpr_eval_congr : ∀ (e : GExpr), e.arrSyms = [] →
   | lit n => intro _ _ _ _; rfl
   | add a b iha ihb =>
       intro h env x y
-      simp only [GExpr.arrSyms, List.append_eq_nil_iff] at h
+      simp only [FormalRV.Symbolic.NExpr.arrSyms, List.append_eq_nil_iff] at h
       show a.eval env x + b.eval env x = a.eval env y + b.eval env y
       rw [iha h.1 env x y, ihb h.2 env x y]
   | sub a b iha ihb =>
       intro h env x y
-      simp only [GExpr.arrSyms, List.append_eq_nil_iff] at h
+      simp only [FormalRV.Symbolic.NExpr.arrSyms, List.append_eq_nil_iff] at h
       show a.eval env x - b.eval env x = a.eval env y - b.eval env y
       rw [iha h.1 env x y, ihb h.2 env x y]
   | mul a b iha ihb =>
       intro h env x y
-      simp only [GExpr.arrSyms, List.append_eq_nil_iff] at h
+      simp only [FormalRV.Symbolic.NExpr.arrSyms, List.append_eq_nil_iff] at h
       show a.eval env x * b.eval env x = a.eval env y * b.eval env y
       rw [iha h.1 env x y, ihb h.2 env x y]
   | div a b iha ihb =>
       intro h env x y
-      simp only [GExpr.arrSyms, List.append_eq_nil_iff] at h
+      simp only [FormalRV.Symbolic.NExpr.arrSyms, List.append_eq_nil_iff] at h
       show a.eval env x / b.eval env x = a.eval env y / b.eval env y
       rw [iha h.1 env x y, ihb h.2 env x y]
   | pow a b iha ihb =>
       intro h env x y
-      simp only [GExpr.arrSyms, List.append_eq_nil_iff] at h
+      simp only [FormalRV.Symbolic.NExpr.arrSyms, List.append_eq_nil_iff] at h
       show a.eval env x ^ b.eval env x = a.eval env y ^ b.eval env y
       rw [iha h.1 env x y, ihb h.2 env x y]
   | mod a b iha ihb =>
       intro h env x y
-      simp only [GExpr.arrSyms, List.append_eq_nil_iff] at h
+      simp only [FormalRV.Symbolic.NExpr.arrSyms, List.append_eq_nil_iff] at h
       show a.eval env x % b.eval env x = a.eval env y % b.eval env y
       rw [iha h.1 env x y, ihb h.2 env x y]
   | ifLt p q a b ihp ihq iha ihb =>
       intro h env x y
-      simp only [GExpr.arrSyms, List.append_eq_nil_iff] at h
+      simp only [FormalRV.Symbolic.NExpr.arrSyms, List.append_eq_nil_iff] at h
       show (if p.eval env x < q.eval env x then a.eval env x else b.eval env x)
           = (if p.eval env y < q.eval env y then a.eval env y else b.eval env y)
       rw [ihp h.1.1.1 env x y, ihq h.1.1.2 env x y, iha h.1.2 env x y, ihb h.2 env x y]
-  | idx n i _ => intro h; exact absurd h (by simp [GExpr.arrSyms])
+  | idx n i _ => intro h; exact absurd h (by simp [FormalRV.Symbolic.NExpr.arrSyms])
   -- ★ A RECORD BAND NAMES AN ARRAY TOO — the RESERVED key `recRegsArr` its contents come from
   --   (`GateLang.lean`, `GExpr.recBand`).  So `arrSyms = []` is impossible for it, exactly as for
   --   `.idx`, and the hypothesis is again absurd.  ⚠ That is not a technicality: were the arm to
   --   hide the key, this theorem would be FALSE of it — the value moves when the `ArrEnv` does.
-  | recBand lo hi st _ _ _ => intro h; exact absurd h (by simp [GExpr.arrSyms])
+  | tableMax n i _ => intro h; exact absurd h (by simp [FormalRV.Symbolic.NExpr.arrSyms])
+  -- ★ A RECORD BAND NAMES AN ARRAY TOO — the RESERVED key `recRegsArr` its contents come from
+  --   (`GateLang.lean`, `GExpr.recBand`).  So `arrSyms = []` is impossible for it, exactly as for
+  --   `.idx`, and the hypothesis is again absurd.  ⚠ That is not a technicality: were the arm to
+  --   hide the key, this theorem would be FALSE of it — the value moves when the `ArrEnv` does.
+  | recBand lo hi st _ _ _ => intro h; exact absurd h (by simp [FormalRV.Symbolic.NExpr.arrSyms])
 
 /-- The `GPred` companion. -/
 theorem gpred_eval_congr : ∀ (p : GPred), p.arrSyms = [] →

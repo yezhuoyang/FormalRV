@@ -189,7 +189,7 @@ def tinyShorB : QECProg :=
 conjunct now has content. -/
 theorem tinyShorB_board : Residency.progBoardPatches tinyEnv tinyShorB = 4 := by
   refine Board.board_of_compileB tinyRegFile ShorD25.flatLayout (.lit 27) ShorIndexed.shorI
-    tinyEnv 3 (by simp [tinyRegFile, IdxExpr.eval]) ?_
+    tinyEnv 3 (by simp [tinyRegFile, IdxExpr.eval_lit, IdxExpr.eval_var, IdxExpr.eval_add, IdxExpr.eval_sub, IdxExpr.eval_mul, IdxExpr.eval_pow, IdxExpr.eval_div, IdxExpr.eval_mod, IdxExpr.eval_arr, IdxExpr.eval_tableMax, IdxExpr.eval_ifLt, IdxExpr.eval_recBand]) ?_
   simp [ShorIndexed.shorI, ShorIndexed.modExpI, ShorIndexed.modMulAt, ShorIndexed.modAddAt,
         ShorIndexed.toffoliAt, ShorIndexed.iqftI, ShorIndexed.rotationAt, Compile.compileK,
         Compile.compileStmt, Compile.tBlock, Compile.surgeryBlock, QECStmt.merge,

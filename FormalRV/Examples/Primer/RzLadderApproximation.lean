@@ -92,7 +92,7 @@ theorem target_denote_pin (dim q n j : Nat) (ab mb ma : GExpr) :
     (.forRange "i" (.lit 0) (.var "n") .nop)).bind
       (fun c ↦ c.toBaseCom [] dim (runEnv q n j) 0) = _
   rw [resolved_circ_pin]
-  simpa [Circ.toBaseCom, GExpr.eval, runEnv, skipLoop] using
+  simpa [Circ.toBaseCom, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, runEnv, skipLoop] using
     FormalRV.QParamSpecPPM.FoldInduction.foldl_option_some
       (fun _ ↦ (Com.cskip : BaseCom dim)) (List.range n) Com.cskip
 
@@ -112,7 +112,7 @@ theorem source_denote_pin (dim q n j : Nat) :
         (fun _ ↦ -(Real.pi / (2 : ℝ) ^ j)) n) := by
   rw [source_body_pin]
   simp only [Circ.toBaseCom]
-  simp only [GExpr.eval, runEnv, List.find?_cons]
+  simp only [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, runEnv, List.find?_cons]
   simp only [show ("i" == "j") = false from by decide,
     show ("q0" == "j") = false from by decide,
     show ("n" == "j") = false from by decide,

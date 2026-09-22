@@ -129,7 +129,7 @@ theorem call_lowers (aenv : ArrEnv) (dim : Nat) (env : VarEnv) (ab mb ma : GExpr
             (Circ.seq Circ.skip (Circ.X (GExpr.add (GExpr.lit 0) (GExpr.var "i"))))
             Circ.skip)).toBaseCom aenv dim env 0 = _
   rw [Circ.toBaseCom]
-  simp only [GExpr.eval, Nat.sub_zero, leaf_frameX_ite aenv dim env]
+  simp only [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, Nat.sub_zero, leaf_frameX_ite aenv dim env]
   exact foldl_option_some _ _ _
 
 /-- ★★★★★★ **`94_PauliCall` SATISFIES ITS `.qppm` SPEC** — the call resolved, at every `n`, `cst`. -/

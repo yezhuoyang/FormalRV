@@ -186,7 +186,7 @@ theorem tbl_inner_lower (dim tOff ppBase posBase posStride W S gf : Nat) (WE pbE
   refine toBaseCom_unrollAsc aenv dim venv 0 _ _ (fun j => ?_) W
   exact tbl_cell_lower dim tOff ppBase posBase posStride S j gf pbE poE psE toE aenv (("jOut", 0 + j) :: eenv) venv
     (hto (0 + j)) (hpb (0 + j)) (hpo (0 + j)) (hps (0 + j)) (hSv (0 + j))
-    (by simp [GExpr.eval])
+    (by simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand])
 
 /-- ★★★★★★ **THE WHOLE TABLE LOOP LOWERS TO `tblAllCom`** — the command §3 evaluates. -/
 theorem tbl_loop_lower (dim a tOff ppBase posBase posStride W gf : Nat) (aE WE pbE poE psE toE : GExpr) (aenv : ArrEnv)
@@ -213,7 +213,7 @@ theorem tbl_loop_lower (dim a tOff ppBase posBase posStride W gf : Nat) (aE WE p
   refine toBaseCom_unrollAsc aenv dim venv 0 _ _ (fun S => ?_) (2 ^ a)
   exact tbl_inner_lower dim tOff ppBase posBase posStride W S gf WE pbE poE psE toE aenv (("S", 0 + S) :: env) venv
     (hW (0 + S)) (fun x => hto (0 + S) x) (fun x => hpb (0 + S) x) (fun x => hpo (0 + S) x)
-    (fun x => hps (0 + S) x) (fun x => by simp [GExpr.eval])
+    (fun x => hps (0 + S) x) (fun x => by simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand])
 
 #verify_clean FormalRV.Audit.Gidney2025.TableLoop.actFold_eq_foldl
 #verify_clean FormalRV.Audit.Gidney2025.TableLoop.tblInnerCom_pure

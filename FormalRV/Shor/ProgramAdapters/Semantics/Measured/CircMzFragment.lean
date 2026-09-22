@@ -1321,51 +1321,51 @@ theorem eval_cons_of_avoids {x : String} :
   | var s =>
       intro h env aenv v
       have hne : ¬ (x = s) := by
-        intro hxs; subst hxs; exact h (by simp [GExpr.freeVars])
+        intro hxs; subst hxs; exact h (by simp [FormalRV.Symbolic.NExpr.freeVars])
       show ((((x, v) :: env).find? (fun p => p.1 == s)).map (·.2)).getD 0
           = ((env.find? (fun p => p.1 == s)).map (·.2)).getD 0
       simp [hne]
   | lit n => intro _ _ _ _; rfl
   | add a b iha ihb =>
       intro h env aenv v
-      simp only [AvoidsVar, GExpr.freeVars, List.mem_append, not_or] at h
+      simp only [AvoidsVar, FormalRV.Symbolic.NExpr.freeVars, List.mem_append, not_or] at h
       show a.eval _ aenv + b.eval _ aenv = a.eval _ aenv + b.eval _ aenv
       rw [iha h.1 env aenv v, ihb h.2 env aenv v]
   | sub a b iha ihb =>
       intro h env aenv v
-      simp only [AvoidsVar, GExpr.freeVars, List.mem_append, not_or] at h
+      simp only [AvoidsVar, FormalRV.Symbolic.NExpr.freeVars, List.mem_append, not_or] at h
       show a.eval _ aenv - b.eval _ aenv = a.eval _ aenv - b.eval _ aenv
       rw [iha h.1 env aenv v, ihb h.2 env aenv v]
   | mul a b iha ihb =>
       intro h env aenv v
-      simp only [AvoidsVar, GExpr.freeVars, List.mem_append, not_or] at h
+      simp only [AvoidsVar, FormalRV.Symbolic.NExpr.freeVars, List.mem_append, not_or] at h
       show a.eval _ aenv * b.eval _ aenv = a.eval _ aenv * b.eval _ aenv
       rw [iha h.1 env aenv v, ihb h.2 env aenv v]
   | div a b iha ihb =>
       intro h env aenv v
-      simp only [AvoidsVar, GExpr.freeVars, List.mem_append, not_or] at h
+      simp only [AvoidsVar, FormalRV.Symbolic.NExpr.freeVars, List.mem_append, not_or] at h
       show a.eval _ aenv / b.eval _ aenv = a.eval _ aenv / b.eval _ aenv
       rw [iha h.1 env aenv v, ihb h.2 env aenv v]
   | pow a b iha ihb =>
       intro h env aenv v
-      simp only [AvoidsVar, GExpr.freeVars, List.mem_append, not_or] at h
+      simp only [AvoidsVar, FormalRV.Symbolic.NExpr.freeVars, List.mem_append, not_or] at h
       show a.eval _ aenv ^ b.eval _ aenv = a.eval _ aenv ^ b.eval _ aenv
       rw [iha h.1 env aenv v, ihb h.2 env aenv v]
   | mod a b iha ihb =>
       intro h env aenv v
-      simp only [AvoidsVar, GExpr.freeVars, List.mem_append, not_or] at h
+      simp only [AvoidsVar, FormalRV.Symbolic.NExpr.freeVars, List.mem_append, not_or] at h
       show a.eval _ aenv % b.eval _ aenv = a.eval _ aenv % b.eval _ aenv
       rw [iha h.1 env aenv v, ihb h.2 env aenv v]
   | ifLt p q a b ihp ihq iha ihb =>
       intro h env aenv v
-      simp only [AvoidsVar, GExpr.freeVars, List.mem_append, not_or] at h
+      simp only [AvoidsVar, FormalRV.Symbolic.NExpr.freeVars, List.mem_append, not_or] at h
       show (if p.eval _ aenv < q.eval _ aenv then a.eval _ aenv else b.eval _ aenv)
           = (if p.eval _ aenv < q.eval _ aenv then a.eval _ aenv else b.eval _ aenv)
       rw [ihp h.1.1.1 env aenv v, ihq h.1.1.2 env aenv v, iha h.1.2 env aenv v,
           ihb h.2 env aenv v]
   | idx n i ih =>
       intro h env aenv v
-      have hi : AvoidsVar i x := by simpa only [AvoidsVar, GExpr.freeVars] using h
+      have hi : AvoidsVar i x := by simpa only [AvoidsVar, FormalRV.Symbolic.NExpr.freeVars] using h
       show (match aenv.find? (fun p => p.1 == n) with
             | some p => p.2 (i.eval ((x, v) :: env) aenv)
             | none => 0)
@@ -1373,12 +1373,19 @@ theorem eval_cons_of_avoids {x : String} :
             | some p => p.2 (i.eval env aenv)
             | none => 0)
       rw [ih hi env aenv v]
+  -- the table maximum reads `aenv` as `.idx` does and its bound is its only `env` reader
+  | tableMax n i ih =>
+      intro h env aenv v
+      have hi : AvoidsVar i x := by simpa only [AvoidsVar, FormalRV.Symbolic.NExpr.freeVars] using h
+      show FormalRV.Symbolic.tableMaximum (FormalRV.Symbolic.tableOf aenv n) (i.eval ((x, v) :: env) aenv)
+          = FormalRV.Symbolic.tableMaximum (FormalRV.Symbolic.tableOf aenv n) (i.eval env aenv)
+      rw [ih hi env aenv v]
   -- ★ A RECORD BAND (`GExpr.recBand`, `00_GRAMMAR.md` §7) transfers like every other node: its
   --   three index expressions are the only things it reads from `env`, and the register contents
   --   come from `aenv`, which this lemma does not move.
   | recBand lo hi st ihlo ihhi ihst =>
       intro h env aenv v
-      simp only [AvoidsVar, GExpr.freeVars, List.mem_append, not_or] at h
+      simp only [AvoidsVar, FormalRV.Symbolic.NExpr.freeVars, List.mem_append, not_or] at h
       show decodeRecBand (recRegsOf aenv) (lo.eval _ aenv) (hi.eval _ aenv) (st.eval _ aenv)
           = decodeRecBand (recRegsOf aenv) (lo.eval _ aenv) (hi.eval _ aenv) (st.eval _ aenv)
       rw [ihlo h.1.1 env aenv v, ihhi h.1.2 env aenv v, ihst h.2 env aenv v]
@@ -1396,7 +1403,7 @@ theorem avoids_is_a_real_condition :
     AvoidsVar (GExpr.mul (GExpr.lit 2) (GExpr.var "w3")) "i"
     ∧ ¬ AvoidsVar (GExpr.var "i") "i"
     ∧ (GExpr.var "i").eval [("i", 7)] [] ≠ (GExpr.var "i").eval [] [] := by
-  refine ⟨by simp [AvoidsVar, GExpr.freeVars], by simp [AvoidsVar, GExpr.freeVars], ?_⟩
+  refine ⟨by simp [AvoidsVar, FormalRV.Symbolic.NExpr.freeVars], by simp [AvoidsVar, FormalRV.Symbolic.NExpr.freeVars], ?_⟩
   show (7 : Nat) ≠ 0
   omega
 
@@ -2374,8 +2381,8 @@ theorem demoGadget_dSafe_refuses_a_placed_band :
   intro h
   obtain ⟨-, -, hk⟩ := h
   -- the loop cell's `dSafe` carries `off = 0` (`dSafe_mz`'s `hoff`), and here `off` is `0 + 8`
-  have h0 := (hk 0 (by simp [GExpr.eval])).1
-  simp [GExpr.eval] at h0
+  have h0 := (hk 0 (by simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand])).1
+  simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand] at h0
 
 /-- **★★★★ THE ENGINE, EXERCISED.**  A measured composite gadget's density channel, obtained from
 the general rule with no gadget-specific argument. -/

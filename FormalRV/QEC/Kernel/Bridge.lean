@@ -165,9 +165,9 @@ theorem qpe_predicted_cost (k d : Nat) :
   have huni : ∀ i, Resource.progCycles (upd (qpeEnv k d) "j" i) Exec.qpeBody = d := by
     intro i
     simp [Resource.progCycles, Exec.qpeBody, Resource.stmtCycles, QECStmt.merge,
-          IdxExpr.eval, upd, qpeEnv]
+          IdxExpr.eval_lit, IdxExpr.eval_var, IdxExpr.eval_add, IdxExpr.eval_sub, IdxExpr.eval_mul, IdxExpr.eval_pow, IdxExpr.eval_div, IdxExpr.eval_mod, IdxExpr.eval_arr, IdxExpr.eval_tableMax, IdxExpr.eval_ifLt, IdxExpr.eval_recBand, upd, qpeEnv]
   rw [qpeProg, Resource.progCycles_forRange_uniform _ _ _ _ _ d huni]
-  simp [IdxExpr.eval, hkv]
+  simp [IdxExpr.eval_lit, IdxExpr.eval_var, IdxExpr.eval_add, IdxExpr.eval_sub, IdxExpr.eval_mul, IdxExpr.eval_pow, IdxExpr.eval_div, IdxExpr.eval_mod, IdxExpr.eval_arr, IdxExpr.eval_tableMax, IdxExpr.eval_ifLt, IdxExpr.eval_recBand, hkv]
 
 /-- **★ PREDICTION AND EXECUTION AGREE ON THE QPE LADDER**, at every round count and distance —
 both equal `k * d`, computed by two walks that never referred to one another. -/

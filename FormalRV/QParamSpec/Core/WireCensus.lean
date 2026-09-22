@@ -70,6 +70,7 @@ def fv : GExpr → List String
   | .lit _ => []
   | .add a b | .sub a b | .mul a b | .div a b | .pow a b | .mod a b => fv a ++ fv b
   | .idx _ i => fv i
+  | .tableMax _ i => fv i
   | .ifLt x y a b => fv x ++ fv y ++ fv a ++ fv b
   -- ★ A RECORD BAND'S THREE INDEX EXPRESSIONS ARE ORDINARY TERMS; the reserved register key it
   --   also reads is an `ArrEnv` name, not a variable, so it is `arrSyms`' business and not this
@@ -180,6 +181,9 @@ def affOf (x : String) : GExpr → Aff
   | .idx _ i => if (fv i).contains x then .non else .cst
   -- ★ A CONDITIONAL IS NOT AFFINE, and the census must say so rather than approximate it.  `ifLt`
   --   exists for the multi-band wire map, whose whole point is that it is NOT one affine form.
+  | .tableMax _ i => if (fv i).contains x then .non else .cst
+  -- ★ A CONDITIONAL IS NOT AFFINE, and the census must say so rather than approximate it.  `ifLt`
+  --   exists for the multi-band wire map, whose whole point is that it is NOT one affine form.
   | .ifLt x' y' a b =>
       if (fv x' ++ fv y' ++ fv a ++ fv b).contains x then .non else .cst
   -- ★ A RECORD BAND IS NOT AFFINE IN ANYTHING — its value is a decoded REGISTER, which no
@@ -193,7 +197,7 @@ def hasNonLin : GExpr → Bool
   | .var _ | .lit _ => false
   | .add a b | .sub a b => hasNonLin a || hasNonLin b
   | .mul a b => hasNonLin a || hasNonLin b || ((asLit a).isNone && (asLit b).isNone)
-  | .div _ _ | .pow _ _ | .mod _ _ | .idx _ _ => true
+  | .div _ _ | .pow _ _ | .mod _ _ | .idx _ _ | .tableMax _ _ => true
   -- ⚠ A comparison is not Presburger-linear as a TERM: it is a case split.  Reported as non-linear
   --   so no downstream decision procedure treats a banded wire as affine.
   | .ifLt _ _ _ _ => true
@@ -207,6 +211,7 @@ def hasSub : GExpr → Bool
   | .sub _ _ => true
   | .add a b | .mul a b | .div a b | .pow a b | .mod a b => hasSub a || hasSub b
   | .idx _ i => hasSub i
+  | .tableMax _ i => hasSub i
   | .ifLt x y a b => hasSub x || hasSub y || hasSub a || hasSub b
   -- ⚠ THE BAND WIDTH `hi - lo` IS ITSELF A MONUS, inside `decodeRecBand`, so a band read carries
   --   a truncation side condition whatever its three sub-expressions do.

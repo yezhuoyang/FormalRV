@@ -128,7 +128,7 @@ theorem ppr_cell_lower (genv : GadgetEnv) (dim k addrBase ppBase cb i s gf : Nat
     (elabAt genv aenv (gf + 6) (("S", 1 + s) :: eenv) (relCellCirc kE abE pbE cbE)).toBaseCom
         aenv dim venv 0
       = some (relInnerCell dim k addrBase ppBase i (cb + wsum (relW k) i) s lamCZ) := by
-  have hS : (GExpr.var "S").eval (("S", 1 + s) :: eenv) aenv = 1 + s := by simp [GExpr.eval]
+  have hS : (GExpr.var "S").eval (("S", 1 + s) :: eenv) aenv = 1 + s := by simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand]
   have hanc : (ancE kE pbE).eval (("S", 1 + s) :: eenv) aenv
       = ppBase + (1 + s) + 2 ^ (k - 1 - i) := by
     show pbE.eval _ aenv + (GExpr.var "S").eval _ aenv
@@ -209,10 +209,10 @@ theorem ppr_outer_lower (genv : GadgetEnv) (dim k addrBase ppBase cb gf : Nat)
       Com.cskip)
   refine toBaseCom_unrollAsc_lt aenv dim venv 0 _ _ k (fun i hik => ?_)
   simp only [Nat.zero_add]
-  have hiv : (GExpr.var "i").eval (("i", i) :: env) aenv = i := by simp [GExpr.eval]
+  have hiv : (GExpr.var "i").eval (("i", i) :: env) aenv = i := by simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand]
   exact ppr_inner_lower genv dim k addrBase ppBase cb i gf kE abE pbE cbE aenv (("i", i) :: env)
     venv hik (hki i) hiv (fun x => hk i x) (fun x => hab i x) (fun x => hpb i x)
-    (fun x => hcbv i x) (fun x => by simp [GExpr.eval])
+    (fun x => hcbv i x) (fun x => by simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand])
 
 theorem ppr_undo_lower (genv : GadgetEnv) (dim k addrBase ppBase gf : Nat)
     (kE abE pbE : GExpr) (aenv : ArrEnv) (env venv : VarEnv)
@@ -237,13 +237,13 @@ theorem ppr_undo_lower (genv : GadgetEnv) (dim k addrBase ppBase gf : Nat)
     have h1 : (abE.add (GExpr.var "i")).eval (("i", 0 + i) :: env) aenv = addrBase + i := by
       show abE.eval _ aenv + (GExpr.var "i").eval _ aenv = _
       rw [hab (0 + i)]
-      have hh : (GExpr.var "i").eval (("i", 0 + i) :: env) aenv = i := by simp [GExpr.eval]
+      have hh : (GExpr.var "i").eval (("i", 0 + i) :: env) aenv = i := by simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand]
       rw [hh]
     have h2 : (pbE.add ((GExpr.lit 2).pow (GExpr.var "i"))).eval (("i", 0 + i) :: env) aenv
         = ppBase + 2 ^ i := by
       show pbE.eval _ aenv + 2 ^ (GExpr.var "i").eval _ aenv = _
       rw [hpb (0 + i)]
-      have hh : (GExpr.var "i").eval (("i", 0 + i) :: env) aenv = i := by simp [GExpr.eval]
+      have hh : (GExpr.var "i").eval (("i", 0 + i) :: env) aenv = i := by simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand]
       rw [hh]
     rw [h1, h2]
     exact toBaseCom_CX aenv dim venv _ _

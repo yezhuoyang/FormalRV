@@ -59,16 +59,16 @@ theorem gate_certificate (dim q n j k : Nat) (hq : q < dim) (site : GExpr) :
   have hd : ∀ ρ, idealRotations dim env [] 0 [rzRotSym (.var "q0") (.var "j")] ρ =
       c_eval Cs ρ := by
     intro ρ
-    simpa [env, Cs, GExpr.eval, runEnv, neg_div] using
+    simpa [env, Cs, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, runEnv, neg_div] using
       FormalRV.QParamSpecPPM.RzDictionary.ideal_rz dim env [] 0
-        (.var "q0") (.var "j") (by simpa [env, GExpr.eval, runEnv] using hq) ρ
+        (.var "q0") (.var "j") (by simpa [env, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, runEnv] using hq) ρ
   have hp : Certificate dim [] (.pending (.emptyAt site) (gateRun site)) env 0
       gate .nop [] Com.cskip Cs id 0 := Certificate.run rfl hd
   have hf : Flush dim env [] 0 (gateRun site) [] Com.cskip id δ := by
-    simpa [env, δ, GExpr.eval, runEnv, neg_div] using
+    simpa [env, δ, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, runEnv, neg_div] using
       FormalRV.QParamSpecPPM.RzDictionary.truncate_flush dim env [] 0
         (gateRun site) (.var "q0") (.var "j") rfl
-        (by simpa [env, GExpr.eval, runEnv] using hq)
+        (by simpa [env, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, runEnv] using hq)
   have hc : SeqConditions [] [] [] (Com.cskip : BaseCom dim) Com.cskip id id δ 1 1 := by
     refine ⟨junkCommutesWith_id _, ?_, ?_, ?_, zero_le_one, ?_, ?_⟩
     · intro ρ _; exact cleanOn_nil _
@@ -114,10 +114,10 @@ theorem ladder_certificate (dim q n j : Nat) (hq : q < dim) :
       ⟨.nop, .rz _ _ _, rfl⟩)
     (by
       intro k hk
-      simpa [GExpr.eval, runEnv, F, S, θ] using gate_certificate dim q n j k hq bodySite)
-    (by simpa [GExpr.eval, runEnv] using hc)
+      simpa [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, runEnv, F, S, θ] using gate_certificate dim q n j k hq bodySite)
+    (by simpa [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, runEnv] using hc)
   have h := Certificate.close_empty (Certificate.enter_empty hloop)
-  simpa [source_body_pin, gate, rawTarget, finalRun, initial, F, S, θ, GExpr.eval, runEnv,
+  simpa [source_body_pin, gate, rawTarget, finalRun, initial, F, S, θ, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, runEnv,
     skipLoop, rzChainCom_eq_fold, junk_id, errorFoldL_one] using h
 
 theorem raw_compilation : Circ.toQParamPPMAST sourceBody = some rawTarget := by decide
@@ -147,7 +147,7 @@ theorem raw_realizes (dim q n j : Nat) (ab mb ma : GExpr) :
       rawTarget (skipLoop dim n) := by
   refine ⟨_, raw_resolved, .forRange "i" (.lit 0) (.var "n") .skip,
     skipLoop dim n, rfl, ?_, fun _ => rfl⟩
-  simpa [Circ.toBaseCom, GExpr.eval, runEnv, skipLoop] using
+  simpa [Circ.toBaseCom, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, runEnv, skipLoop] using
     FormalRV.QParamSpecPPM.FoldInduction.foldl_option_some
       (fun _ => (Com.cskip : BaseCom dim)) (List.range n) Com.cskip
 

@@ -897,6 +897,11 @@ def arrNamesOf : IdxExpr → List String
   | .div a b => arrNamesOf a ++ arrNamesOf b
   | .mod a b => arrNamesOf a ++ arrNamesOf b
   | .arr nm i => nm :: arrNamesOf i
+  | .tableMax nm i => nm :: arrNamesOf i
+  -- the two constructors the `.qec` grammar never writes: their sub-expressions are scanned
+  -- like any other; a record band's reserved register key is not a witness table
+  | .ifLt x y a b => arrNamesOf x ++ arrNamesOf y ++ arrNamesOf a ++ arrNamesOf b
+  | .recBand lo hi st => arrNamesOf lo ++ arrNamesOf hi ++ arrNamesOf st
 
 /-! ## §7. ★★ A WITNESS POINT CARRIES TABLES, NOT JUST SCALARS.
 
@@ -2986,6 +2991,10 @@ def groundArr (aenv : IdxExpr.IdxArrEnv) (env : String → Nat) : IdxExpr → Id
   | .div a b => .div (groundArr aenv env a) (groundArr aenv env b)
   | .mod a b => .mod (groundArr aenv env a) (groundArr aenv env b)
   | .arr nm i => .lit ((IdxExpr.arr nm (groundArr aenv env i)).eval env aenv)
+  | .tableMax nm i => .lit ((IdxExpr.tableMax nm (groundArr aenv env i)).eval env aenv)
+  | .ifLt x y a b =>
+      .ifLt (groundArr aenv env x) (groundArr aenv env y) (groundArr aenv env a) (groundArr aenv env b)
+  | .recBand lo hi st => .recBand (groundArr aenv env lo) (groundArr aenv env hi) (groundArr aenv env st)
 
 def groundRegion (aenv : IdxExpr.IdxArrEnv) (env : String → Nat) : RegionE → RegionE
   | .rect r c w => .rect (groundArr aenv env r) (groundArr aenv env c) (groundArr aenv env w)

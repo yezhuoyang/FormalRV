@@ -31,7 +31,7 @@ theorem cell_wires_iff (wExp expWire mv nA j q : Nat) :
       expWire + iqrFloor wExp mv nA ≤ q ∧ q ≤ expWire + mv * wExp + j := by
   unfold iqrCell
   rw [Circ.wires_seq, List.mem_append, Circ.mem_wires_forRange_iff]
-  simp only [GExpr.eval, List.find?_cons, BEq.rfl, Option.map_some,
+  simp only [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, List.find?_cons, BEq.rfl, Option.map_some,
     Option.getD_some, Circ.wires, List.mem_cons, List.not_mem_nil, or_false,
     show ("u" == "i") = false from rfl]
   have hfloor := iqrFloor_le wExp mv nA
@@ -50,7 +50,7 @@ theorem loop_wires_iff (wExp expWire mv nA q : Nat) (hw : 0 < wExp) :
     q ∈ (Circ.forRange "i" (.lit 0) (.lit wExp) (iqrCell wExp expWire mv nA)).wires [] [] ↔
       expWire + iqrFloor wExp mv nA ≤ q ∧ q < expWire + (mv + 1) * wExp := by
   rw [Circ.mem_wires_forRange_iff]
-  simp only [GExpr.eval, Nat.sub_zero, Nat.zero_add, cell_wires_iff]
+  simp only [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, Nat.sub_zero, Nat.zero_add, cell_wires_iff]
   rw [Nat.add_mul, Nat.one_mul]
   constructor
   · rintro ⟨j, hj, hq⟩
@@ -82,7 +82,7 @@ theorem draft_body_wire_count (wExp expWire mv nA : Nat) (hw : 0 < wExp) :
     (.lit wExp) (.lit expWire) (.lit mv) (.lit nA) rfl rfl rfl rfl
   refine ⟨d, ?_, ?_⟩
   · simpa only [draft_gadgets] using hd
-  · simp only [GExpr.eval, List.map_cons, List.map_nil] at hbody
+  · simp only [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, List.map_cons, List.map_nil] at hbody
     rw [hbody]
     exact loop_wire_count wExp expWire mv nA hw
 

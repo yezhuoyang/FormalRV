@@ -134,6 +134,10 @@ def subst (σ : List (String × IdxExpr)) : IdxExpr → IdxExpr
   | .mod a b => .mod (subst σ a) (subst σ b)
   | .arr nm i => .arr nm (subst σ i)
 
+  | .tableMax nm i => .tableMax nm (subst σ i)
+  | .ifLt x y a b => .ifLt (subst σ x) (subst σ y) (subst σ a) (subst σ b)
+  | .recBand lo hi st => .recBand (subst σ lo) (subst σ hi) (subst σ st)
+
 /-! ## §1b. ★ NORMALISING EVERY INDEX THE ARTIFACT PRINTS.
 
 ⚠ `addN`/`mulN`/`subN` fold only where THIS module builds an expression.  Most indices come from
@@ -159,6 +163,10 @@ def normIdx : IdxExpr → IdxExpr
   | .div a b => .div (normIdx a) (normIdx b)
   | .mod a b => .mod (normIdx a) (normIdx b)
   | .arr nm i => .arr nm (normIdx i)
+
+  | .tableMax nm i => .tableMax nm (normIdx i)
+  | .ifLt x y a b => .ifLt (normIdx x) (normIdx y) (normIdx a) (normIdx b)
+  | .recBand lo hi st => .recBand (normIdx lo) (normIdx hi) (normIdx st)
 
 def normRegion : RegionE → RegionE
   | .rect r c w => .rect (normIdx r) (normIdx c) (normIdx w)
