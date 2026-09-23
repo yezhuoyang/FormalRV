@@ -216,7 +216,7 @@ theorem merged_theta (d : Nat) (r : RotSym) (h : mergeableAt d r = true)
     (r.eval env aenv off).theta + (r.eval env aenv off).theta =
       ((⟨r.neg, .lit (d - 1), r.axis⟩ : RotSym).eval env aenv off).theta := by
   obtain ⟨he, hd⟩ := mergeableAt_eval d r h env aenv
-  simp only [RotSym.eval, RotN.theta, RAngleN.val, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, he]
+  simp only [RotSym.eval, RotN.theta, RAngleN.val, nexpr_eval, he]
   cases d with
   | zero => omega
   | succ d =>

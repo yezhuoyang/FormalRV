@@ -509,7 +509,7 @@ theorem measAdder_peval_costN (env : VarEnv) (hn : 2 ≤ nOf env) :
   have hcrz : crzCost 0 = ({ cliff := 3 } : Cost) := rfl
   simp only [CostExpr.eval, eN1, eN2, eN, e0, hIfN, hj, Nat.sub_zero]
   simp only [show j + 2 - 1 = j + 1 from rfl, show j + 2 - 2 = j from rfl]
-  simp only [foldl_cost_peel, hIf0, hIfs, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, hcrz]
+  simp only [foldl_cost_peel, hIf0, hIfs, nexpr_eval, hcrz]
   simp only [FormalRV.Examples.DJ.Spec.foldl_const_cliff, List.length_range]
   simp [FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, Cost.mk.injEq]
   try omega

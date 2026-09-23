@@ -99,19 +99,19 @@ theorem hLayer_owner :
 theorem eval_var_cons_ne {v w : String} (h : (v == w) = false) (m : Nat)
     (env : VarEnv) (aenv : ArrEnv) :
     (GExpr.var w).eval ((v, m) :: env) aenv = (GExpr.var w).eval env aenv := by
-  simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, List.find?, h]
+  simp [nexpr_eval, List.find?, h]
 
 /-- A `cons` under the SAME name shadows whatever was there. -/
 theorem eval_var_cons_self (v : String) (m : Nat) (env : VarEnv) (aenv : ArrEnv) :
     (GExpr.var v).eval ((v, m) :: env) aenv = m := by
-  simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, List.find?]
+  simp [nexpr_eval, List.find?]
 
 /-- **AN UNBOUND PARAMETER EVALUATES TO `0`.** `GExpr.eval` ends its `var` arm in `.getD 0`
     (`GateLang.lean:57`), so a name that is not in the environment is not an error — it is zero. -/
 theorem eval_var_unbound (nv : String) (env : VarEnv) (aenv : ArrEnv)
     (h : env.find? (fun p => p.1 == nv) = none) :
     (GExpr.var nv).eval env aenv = 0 := by
-  simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, h]
+  simp [nexpr_eval, h]
 
 /-! ## §2. LAYER 1 — ELABORATION
 
@@ -131,13 +131,13 @@ theorem elab_hLayer (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat) (env : VarEnv)
       = unrollAsc (fun k => Circ.H (.lit ((GExpr.var bv).eval env aenv + k)))
           ((GExpr.var nv).eval env aenv) := by
   rw [hLayer, elab_forRange]
-  simp only [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, Nat.sub_zero]
+  simp only [nexpr_eval, Nat.sub_zero]
   congr 1
   funext k
   rw [elab_H]
   congr 2
   show (GExpr.add (.var bv) (.var iv)).eval ((iv, 0 + k) :: env) aenv = _
-  simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, List.find?, hne]
+  simp [nexpr_eval, List.find?, hne]
 
 /-- **ZERO TRIP, LAYER 1.** Width `0` elaborates to `skip` — not to a failure, not to an `Option`.
     Stated at an abstract environment via the hypothesis, so it is not a toy instance. -/
@@ -659,7 +659,7 @@ theorem elab_hLayer_unbound_width (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat) (
     (bv nv iv : String) (h : env.find? (fun p => p.1 == nv) = none) :
     elabAt genv aenv (f + 2) env (hLayer bv nv iv) = Circ.skip := by
   rw [hLayer, elab_forRange]
-  simp only [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, h, Option.map_none, Option.getD_none, Nat.sub_zero]
+  simp only [nexpr_eval, h, Option.map_none, Option.getD_none, Nat.sub_zero]
   rfl
 
 /-- **D2, WITNESSED — BINDER CAPTURE.** Give the loop binder the same name as the base parameter
@@ -672,13 +672,13 @@ theorem elab_hLayer_capture (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat) (env : 
     elabAt genv aenv (f + 2) env (hLayer bv nv bv)
       = unrollAsc (fun k => Circ.H (.lit (k + k))) ((GExpr.var nv).eval env aenv) := by
   rw [hLayer, elab_forRange]
-  simp only [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, Nat.sub_zero]
+  simp only [nexpr_eval, Nat.sub_zero]
   congr 1
   funext k
   rw [elab_H]
   congr 2
   show (GExpr.add (.var bv) (.var bv)).eval ((bv, 0 + k) :: env) aenv = _
-  simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, List.find?]
+  simp [nexpr_eval, List.find?]
 
 end FormalRV.QParam.Ex1
 

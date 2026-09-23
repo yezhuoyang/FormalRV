@@ -92,7 +92,7 @@ theorem loadConst_cost_G (F : Nat) (env : List (String × Nat)) (wE kE : GExpr) 
         (fun k => by
           rw [FormalRV.QParam.elab_ite]
           cases hb : Nat.testBit (kE.eval env []) k <;>
-            simp [GPred.eval, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, hb] <;> rfl) ((wE.eval env []) - 0)]
+            simp [GPred.eval, nexpr_eval, hb] <;> rfl) ((wE.eval env []) - 0)]
   simp only [Nat.sub_zero, Finset.sum_const_zero]
   rw [sum_bitmask (kE.eval env []) 1 (wE.eval env [])]
   simp

@@ -154,7 +154,7 @@ theorem ulCasc_cost (F nv : Nat) (A : GExpr) (env : List (String × Nat)) (aenv 
         (by simp only [List.map_cons, List.map_nil, hA]; rfl)
         (by omega) rfl
         ({ t := 7, toff := 1, cliff := 0, rot := 0, meas := 0 } : Cost) nv
-        (by simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, FormalRV.Symbolic.NExpr.subst, hA])
+        (by simp [nexpr_eval, FormalRV.Symbolic.NExpr.subst, hA])
         (fun k => ulStep_cost F _ _ (("k", 0 + k) :: env) aenv rfl)]
   simp
 
@@ -172,7 +172,7 @@ theorem ulUnc_cost (F nv : Nat) (A : GExpr) (env : List (String × Nat)) (aenv :
         (by simp only [List.map_cons, List.map_nil, hA]; rfl)
         (by omega) rfl
         ({ t := 7, toff := 1, cliff := 0, rot := 0, meas := 0 } : Cost) nv
-        (by simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, FormalRV.Symbolic.NExpr.subst, hA])
+        (by simp [nexpr_eval, FormalRV.Symbolic.NExpr.subst, hA])
         (fun k => ulStep_cost F _ _ (("k", 0 + k) :: env) aenv rfl)]
   simp
 

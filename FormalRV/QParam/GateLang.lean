@@ -22,6 +22,7 @@
 import FormalRV.Core.Gate
 
 import FormalRV.Core.Symbolic.NExpr
+import FormalRV.Core.Symbolic.EvalSimpCore
 
 namespace FormalRV.Shor.Program.GateLang
 
@@ -128,6 +129,16 @@ theorem GExpr.eval_recBand (env : VarEnv) (aenv : ArrEnv) (lo hi st : GExpr) :
     GExpr.eval env aenv (.recBand lo hi st)
       = decodeRecBand (recRegsOf aenv) (GExpr.eval env aenv lo) (GExpr.eval env aenv hi)
           (GExpr.eval env aenv st) := rfl
+
+-- the program layer's members of the `nexpr_eval` simp set (`Core/Symbolic/EvalSimp.lean`):
+-- exactly the evaluator's equations in this layer's spelling (see EvalSimpCore.lean)
+attribute [nexpr_eval] FormalRV.Shor.Program.GateLang.GExpr.eval_var
+  FormalRV.Shor.Program.GateLang.GExpr.eval_lit FormalRV.Shor.Program.GateLang.GExpr.eval_add
+  FormalRV.Shor.Program.GateLang.GExpr.eval_sub FormalRV.Shor.Program.GateLang.GExpr.eval_mul
+  FormalRV.Shor.Program.GateLang.GExpr.eval_div FormalRV.Shor.Program.GateLang.GExpr.eval_pow
+  FormalRV.Shor.Program.GateLang.GExpr.eval_mod FormalRV.Shor.Program.GateLang.GExpr.eval_idx
+  FormalRV.Shor.Program.GateLang.GExpr.eval_ifLt FormalRV.Shor.Program.GateLang.GExpr.eval_tableMax
+  FormalRV.Shor.Program.GateLang.GExpr.eval_recBand
 
 /-- Is this node an `add`/`sub`?  Used to parenthesize a RIGHT operand of `+`/`-`. -/
 def _root_.FormalRV.Symbolic.NExpr.isAddSub : FormalRV.Symbolic.NExpr → Bool
@@ -354,27 +365,27 @@ theorem closedE_eval : ∀ (e : GExpr), closedE e = true →
   | add a b iha ihb =>
       intro h env aenv
       simp only [closedE, Bool.and_eq_true] at h
-      simp only [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, iha h.1 env aenv, ihb h.2 env aenv]
+      simp only [nexpr_eval, iha h.1 env aenv, ihb h.2 env aenv]
   | sub a b iha ihb =>
       intro h env aenv
       simp only [closedE, Bool.and_eq_true] at h
-      simp only [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, iha h.1 env aenv, ihb h.2 env aenv]
+      simp only [nexpr_eval, iha h.1 env aenv, ihb h.2 env aenv]
   | mul a b iha ihb =>
       intro h env aenv
       simp only [closedE, Bool.and_eq_true] at h
-      simp only [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, iha h.1 env aenv, ihb h.2 env aenv]
+      simp only [nexpr_eval, iha h.1 env aenv, ihb h.2 env aenv]
   | div a b iha ihb =>
       intro h env aenv
       simp only [closedE, Bool.and_eq_true] at h
-      simp only [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, iha h.1 env aenv, ihb h.2 env aenv]
+      simp only [nexpr_eval, iha h.1 env aenv, ihb h.2 env aenv]
   | pow a b iha ihb =>
       intro h env aenv
       simp only [closedE, Bool.and_eq_true] at h
-      simp only [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, iha h.1 env aenv, ihb h.2 env aenv]
+      simp only [nexpr_eval, iha h.1 env aenv, ihb h.2 env aenv]
   | mod a b iha ihb =>
       intro h env aenv
       simp only [closedE, Bool.and_eq_true] at h
-      simp only [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, iha h.1 env aenv, ihb h.2 env aenv]
+      simp only [nexpr_eval, iha h.1 env aenv, ihb h.2 env aenv]
   | idx n i ih => intro h; simp [closedE] at h
   | tableMax n b ih => intro h; simp [closedE] at h
   | recBand lo hi st _ _ _ => intro h; simp [closedE] at h
@@ -382,7 +393,7 @@ theorem closedE_eval : ∀ (e : GExpr), closedE e = true →
       intro h env aenv
       simp only [closedE, Bool.and_eq_true] at h
       obtain ⟨⟨⟨hx, hy⟩, ha⟩, hb⟩ := h
-      simp only [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, ihx hx env aenv, ihy hy env aenv, iha ha env aenv, ihb hb env aenv]
+      simp only [nexpr_eval, ihx hx env aenv, ihy hy env aenv, iha ha env aenv, ihb hb env aenv]
 
 /-- A map BODY, in the bound local index `#i`.
 
@@ -412,6 +423,11 @@ def subst (σ : List (String × GExpr)) : MapExpr → MapExpr
 def freeVars (bound : List String) : MapExpr → List String
   | .gen e    => e.freeVars (idxVar :: bound)
   | .table es => (es.map (fun e => e.freeVars bound)).flatten
+
+/-- Freeze the caller's scalar parameters before a placement enters a callee's binders.
+The map's local index remains symbolic, so parametric wire maps retain their structure. -/
+def freeze (env : VarEnv) (aenv : ArrEnv) (m : MapExpr) : MapExpr :=
+  m.subst ((m.freeVars []).map (fun v ↦ (v, GExpr.lit ((GExpr.var v).eval env aenv))))
 
 /-- Array parameters a map body references. -/
 def arrSyms : MapExpr → List String
@@ -2455,7 +2471,9 @@ def Circ.instantiate (genv : GadgetEnv) (aenv : ArrEnv) : Nat → VarEnv → Cir
               -- call means the inner recursion adds no reversal of its own and the single outer
               -- flip applies exactly once.  This is surface-reachable: `FormalRV/QParamSpec/Parser.lean`
               -- makes a placement MANDATORY on every `uncompute`.
-              (if m.isId then body else (Circ.place m body).getD (.call (if isRev n then dropRev n else n) args m))
+              (if m.isId then body else
+                (Circ.place (m.freeze env aenv) body).getD
+                  (.call (if isRev n then dropRev n else n) args m))
             -- ★★★ INSTANTIATE FULLY, *THEN* `Circ.reverse` — byte-for-byte what the deleted `.inv`
             -- node's arm did.  Reversing the INSTANTIATED body rather than the source body is what
             -- makes the migration TERM-PRESERVING; the other order gives the same circuit with the
@@ -2504,3 +2522,4 @@ def Circ.instantiate (genv : GadgetEnv) (aenv : ArrEnv) : Nat → VarEnv → Cir
 end FormalRV.Shor.Program.GateLang
 
 -- reparse-2026-08-29
+

@@ -46,14 +46,14 @@ variable up with `List.find?`, so a leading binding for a different name is skip
 theorem eval_var_cons_ne {v w : String} (h : (v == w) = false) (m : Nat)
     (env : VarEnv) (aenv : ArrEnv) :
     (GExpr.var w).eval ((v, m) :: env) aenv = (GExpr.var w).eval env aenv := by
-  simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, List.find?, h]
+  simp [nexpr_eval, List.find?, h]
 
 /-! ## ⚠ ANTI-VACUITY — both hypotheses are load-bearing. -/
 
 /-- ⚠ A `cons` under the SAME name SHADOWS, so the `(v == w) = false` hypothesis is not decoration. -/
 theorem eval_var_cons_self (v : String) (m : Nat) (env : VarEnv) (aenv : ArrEnv) :
     (GExpr.var v).eval ((v, m) :: env) aenv = m := by
-  simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, List.find?]
+  simp [nexpr_eval, List.find?]
 
 /-- ⚠ AND A NONZERO SHIFT IS NOT THE IDENTITY, so `gateShift_zero` is not `gateShift`'s only law. -/
 theorem gateShift_succ_ne : gateShift 1 (Gate.X 0) ≠ Gate.X 0 := by decide

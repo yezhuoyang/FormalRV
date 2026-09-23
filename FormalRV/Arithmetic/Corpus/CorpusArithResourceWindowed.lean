@@ -453,7 +453,7 @@ theorem wdWindowStep_cost_G (F W WD BITS : Nat) (qsE ybE jE toE : GExpr) (TVa : 
   -- ⚠ `ring`, NOT `omega`: the `t`/`toff` keys carry `2^W * (14*W)` on one side and `28*W*2^W`
   --   on the other, and omega cannot multiply two variables — it returns a spurious
   --   counterexample rather than failing on the shape.
-  simp only [Option.some.injEq, cost_add_eq, Cost.mk.injEq, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand,
+  simp only [Option.some.injEq, cost_add_eq, Cost.mk.injEq, nexpr_eval,
     Finset.sum_const, Finset.card_range, smul_eq_mul]
   and_intros <;> first | trivial | ring | omega
 
@@ -630,7 +630,7 @@ theorem wdWindowedMul_cost (F W WD BITS NW TO : Nat) (qsE ybE : GExpr) (TVa : Na
         (GExpr.mul (GExpr.var "j") (GExpr.pow (GExpr.lit 2) (GExpr.lit W))))
       TVa (("j", 0 + j) :: env) aenv hTa)
   refine Eq.trans hstep ?_
-  simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, winCliff]
+  simp [nexpr_eval, winCliff]
 
 /-- ★ ONE WINDOW'S `clifford`, AS A VALUE, at an arbitrary binder value for `j`.
     ⚠ `WWe` is the `readCliff` WIDTH ARGUMENT and it is a PARAMETER here on purpose:
@@ -1377,7 +1377,7 @@ theorem wdGrayWindowStep_cost_G (W WD BITS f : Nat) (qsE ybE jE toE : GExpr) (TV
       (wdGrayLookupAddAt_cost_G W WD BITS (qsE.eval env aenv) (g+12)
         (GExpr.lit (toE.eval env aenv)) TVa env lenv aenv hTa (by omega))
       (wdCopyWindow_cost (g+8) W (ybE.eval env aenv) (jE.eval env aenv) env lenv aenv))) ?_
-  simp only [Option.some.injEq, cost_add_eq, Cost.mk.injEq, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand]
+  simp only [Option.some.injEq, cost_add_eq, Cost.mk.injEq, nexpr_eval]
   and_intros <;> first | trivial | ring | omega
 
 /-- ★ the `clifford` line as a VALUE. -/
@@ -1543,7 +1543,7 @@ theorem wdGrayWindowedMul_cost (W WD BITS NW TO f : Nat) (qsE ybE : GExpr) (TVa 
         (GExpr.mul (GExpr.var "j") (GExpr.pow (GExpr.lit 2) (GExpr.lit W))))
       TVa (("j", 0 + j) :: env) env aenv hTa hf)
   refine Eq.trans hstep ?_
-  simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, grayWinCliff]
+  simp [nexpr_eval, grayWinCliff]
 
 /-- ★ ONE WINDOW'S `clifford`, AS A VALUE, at an arbitrary binder value for `j`. -/
 theorem v_grayWinSummand (F : Nat) (c : Ctx) (W WD BITS TO : Nat) (TVa : Nat → Nat) (j : Nat)

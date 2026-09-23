@@ -86,47 +86,47 @@ theorem normE_eval : ∀ (e : GExpr) (env : VarEnv) (aenv : ArrEnv),
   induction e with
   | var s => intro _ _; rfl
   | lit n => intro _ _; rfl
-  | idx n i ih => intro env aenv; simp [normE, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, ih]
-  | tableMax n i ih => intro env aenv; simp [normE, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, ih]
+  | idx n i ih => intro env aenv; simp [normE, nexpr_eval, ih]
+  | tableMax n i ih => intro env aenv; simp [normE, nexpr_eval, ih]
   | add a b iha ihb =>
       intro env aenv
       show (normE (a.add b)).eval env aenv = a.eval env aenv + b.eval env aenv
       rw [← iha env aenv, ← ihb env aenv]
       simp only [normE]
-      split <;> simp_all [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand]
+      split <;> simp_all [nexpr_eval]
   | sub a b iha ihb =>
       intro env aenv
       show (normE (a.sub b)).eval env aenv = a.eval env aenv - b.eval env aenv
       rw [← iha env aenv, ← ihb env aenv]
       simp only [normE]
-      split <;> simp_all [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand]
+      split <;> simp_all [nexpr_eval]
   | mul a b iha ihb =>
       intro env aenv
       show (normE (a.mul b)).eval env aenv = a.eval env aenv * b.eval env aenv
       rw [← iha env aenv, ← ihb env aenv]
       simp only [normE]
-      split <;> simp_all [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand]
+      split <;> simp_all [nexpr_eval]
   | div a b iha ihb =>
       intro env aenv
       show (normE (a.div b)).eval env aenv = a.eval env aenv / b.eval env aenv
       rw [← iha env aenv, ← ihb env aenv]
       simp only [normE]
-      split <;> simp_all [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand]
+      split <;> simp_all [nexpr_eval]
   | pow a b iha ihb =>
       intro env aenv
       show (normE (a.pow b)).eval env aenv = a.eval env aenv ^ b.eval env aenv
       rw [← iha env aenv, ← ihb env aenv]
       simp only [normE]
-      split <;> simp_all [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand]
+      split <;> simp_all [nexpr_eval]
   | mod a b iha ihb =>
       intro env aenv
       show (normE (a.mod b)).eval env aenv = a.eval env aenv % b.eval env aenv
       rw [← iha env aenv, ← ihb env aenv]
       simp only [normE]
-      split <;> simp_all [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand]
+      split <;> simp_all [nexpr_eval]
   | recBand lo hi st ihlo ihhi ihst =>
       intro env aenv
-      simp only [normE, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, ihlo, ihhi, ihst]
+      simp only [normE, nexpr_eval, ihlo, ihhi, ihst]
   | ifLt x y a b ihx ihy iha ihb =>
       intro env aenv
       show (normE (GExpr.ifLt x y a b)).eval env aenv
@@ -134,7 +134,7 @@ theorem normE_eval : ∀ (e : GExpr) (env : VarEnv) (aenv : ArrEnv),
       rw [← ihx env aenv, ← ihy env aenv, ← iha env aenv, ← ihb env aenv]
       simp only [normE]
       split
-      · next p q hx hy => simp only [hx, hy, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand]; split <;> rfl
-      · simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand]
+      · next p q hx hy => simp only [hx, hy, nexpr_eval]; split <;> rfl
+      · simp [nexpr_eval]
 
 end FormalRV.QParamSpec.Core

@@ -178,7 +178,7 @@ def decodeRecBand (regs : Nat → Nat) (lo hi stride : Nat) : Nat :=
     `IdxExpr.eval` abbreviate.  NOT `@[simp]`, for parity with the two evaluators it replaces:
     nothing unfolds unless a proof asks.  Each layer states this evaluator's equations in its
     own spelling and in the exact shapes its proofs were written against (`GExpr.eval_var …`,
-    `IdxExpr.eval_var …`), so a `simp only [GExpr.eval_add, …]` leaves a goal spelled in
+    `IdxExpr.eval_var …`), so a `simp only [nexpr_eval, …]` leaves a goal spelled in
     `GExpr.eval`, and the layer's hypotheses still rewrite it.
 ⚠ `.idx` READS `aenv` THROUGH `aenv.find?` — the same match the former `GExpr.eval` wrote, so
 the proofs about table reads see the shape they were written against; `tableOf` is its name. -/

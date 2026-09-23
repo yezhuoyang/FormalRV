@@ -151,7 +151,7 @@ theorem demoLoop_listing_length : (renderProgS style 0 demoLoop).length = 7 := r
 the loop.  Two merges per trip (one measure, one useT); the frame update is free. -/
 theorem demoLoop_surgeries (k : Nat) :
     demoLoop.surgeries (fun s => if s = "k" then k else 0) = k * 2 := by
-  simp [QecProgS.surgeries, demoLoop, QecProgS.stmtQuantumOps, IdxExpr.eval_lit, IdxExpr.eval_var, IdxExpr.eval_add, IdxExpr.eval_sub, IdxExpr.eval_mul, IdxExpr.eval_pow, IdxExpr.eval_div, IdxExpr.eval_mod, IdxExpr.eval_arr, IdxExpr.eval_tableMax, IdxExpr.eval_ifLt, IdxExpr.eval_recBand]
+  simp [QecProgS.surgeries, demoLoop, QecProgS.stmtQuantumOps, nexpr_eval]
 
 /-- At a million loop trips the count is exact and instant — no expansion happened. -/
 theorem demoLoop_surgeries_at_1e6 :

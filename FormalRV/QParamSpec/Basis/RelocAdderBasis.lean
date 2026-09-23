@@ -602,3 +602,4 @@ theorem relocAdder_lower_gen (genv : GadgetEnv) (dim n accBase addBase F : Nat)
 end FormalRV.QParamSpec.BasisRelocAdder
 
 -- reparse-2026-08-29
+

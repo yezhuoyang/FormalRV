@@ -1160,7 +1160,7 @@ theorem mcz_supports_pos (aenv : ArrEnv) (env : VarEnv) (f : Nat) (nE ancE : GEx
       (Circ.CZ (.lit 0) (.lit 1)))) = _
   rw [FormalRV.QParam.elab_ite]
   have hb : (GPred.nonzero ((GExpr.lit (nE.eval env aenv)).sub (.lit 2))).eval env aenv = true := by
-    simp only [GPred.eval, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, bne_iff_ne, ne_eq]
+    simp only [GPred.eval, nexpr_eval, bne_iff_ne, ne_eq]
     omega
   rw [if_pos hb, FormalRV.QParam.elab_seq, FormalRV.QParam.elab_seq]
   have hA : opSupports env aenv off [] deps
@@ -1208,7 +1208,7 @@ theorem mcz_supports_two (aenv : ArrEnv) (env : VarEnv) (f : Nat) (nE ancE : GEx
       (Circ.CZ (.lit 0) (.lit 1)))) = _
   rw [FormalRV.QParam.elab_ite]
   have hb : ¬ (GPred.nonzero ((GExpr.lit (nE.eval env aenv)).sub (.lit 2))).eval env aenv = true := by
-    simp only [GPred.eval, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, bne_iff_ne, ne_eq, not_not]
+    simp only [GPred.eval, nexpr_eval, bne_iff_ne, ne_eq, not_not]
     omega
   rw [if_neg hb]
   rfl
@@ -1464,11 +1464,11 @@ theorem xMask_supports (aenv : ArrEnv) (env : VarEnv) (f off : Nat) (deps : List
   by_cases hk : sv.testBit k = true
   · rw [if_pos (show (GPred.testBit (GExpr.lit sv) (GExpr.var "i")).eval
         (("i", (GExpr.lit 0).eval env aenv + k) :: env) aenv = true from by
-        simpa [GPred.eval, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand] using hk)]
+        simpa [GPred.eval, nexpr_eval] using hk)]
     exact ⟨[], rfl, CliffOnly_nil⟩
   · rw [if_neg (show ¬ (GPred.testBit (GExpr.lit sv) (GExpr.var "i")).eval
         (("i", (GExpr.lit 0).eval env aenv + k) :: env) aenv = true from by
-        simpa [GPred.eval, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand] using hk)]
+        simpa [GPred.eval, nexpr_eval] using hk)]
     exact ⟨[(false, (off + ((GExpr.lit 0).eval env aenv + k)) :: deps)], rfl,
       CliffOnly_singleton _⟩
 

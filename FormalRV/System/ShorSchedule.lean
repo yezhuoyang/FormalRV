@@ -285,7 +285,7 @@ theorem adderLoop_syscalls (env : String → Nat) (T : Nat) :
     SysProg.progSyscalls env (adderLoop 8 4 27 0 0 T) = T * 8 := by
   rw [adderLoop, SysProg.progSyscalls_forRange_uniform env "t" (.lit 0) (.lit T)
         ⟨.lit (toffoliCycles 27), .us⟩ _ 8 (fun _ => rfl)]
-  simp [IdxExpr.eval_lit, IdxExpr.eval_var, IdxExpr.eval_add, IdxExpr.eval_sub, IdxExpr.eval_mul, IdxExpr.eval_pow, IdxExpr.eval_div, IdxExpr.eval_mod, IdxExpr.eval_arr, IdxExpr.eval_tableMax, IdxExpr.eval_ifLt, IdxExpr.eval_recBand]
+  simp [nexpr_eval]
 
 /-- **★★ THE LISTING IS BOUNDED** — the adder loop prints its body once, so `T = 4095` and `T = 4`
 produce the same text. -/
@@ -343,7 +343,7 @@ theorem adderLoopP_syscalls (env : String → Nat) (F : Nat) :
     SysProg.progSyscalls env (adderLoopP 27 F) = env "T" * 8 := by
   rw [adderLoopP, SysProg.progSyscalls_forRange_uniform env "t" (.lit 0) (.var "T")
         ⟨.lit (toffoliCyclesF 27 F), .us⟩ _ 8 (fun _ => rfl)]
-  simp [IdxExpr.eval_lit, IdxExpr.eval_var, IdxExpr.eval_add, IdxExpr.eval_sub, IdxExpr.eval_mul, IdxExpr.eval_pow, IdxExpr.eval_div, IdxExpr.eval_mod, IdxExpr.eval_arr, IdxExpr.eval_tableMax, IdxExpr.eval_ifLt, IdxExpr.eval_recBand]
+  simp [nexpr_eval]
 
 -- ⚠ NO THEOREM HERE ABOUT THE LISTING BEING PARAMETER-FREE.  `SysProg.pretty` takes no environment,
 -- so "the same text at every binding" is a fact about its TYPE.  A theorem stating it would reduce
@@ -360,7 +360,7 @@ theorem accumulator_never_reaches_work_band (env : String → Nat)
     (ht : env "t" < env "T") :
     (IdxExpr.add (.var "R") (.var "t")).eval env
       ≠ (IdxExpr.add (.add (.var "R") (.var "T")) (.var "a")).eval env := by
-  simp only [IdxExpr.eval_lit, IdxExpr.eval_var, IdxExpr.eval_add, IdxExpr.eval_sub, IdxExpr.eval_mul, IdxExpr.eval_pow, IdxExpr.eval_div, IdxExpr.eval_mod, IdxExpr.eval_arr, IdxExpr.eval_tableMax, IdxExpr.eval_ifLt, IdxExpr.eval_recBand]
+  simp only [nexpr_eval]
   omega
 
 /-! ## §8. ★★ THE WHOLE MODULAR EXPONENTIATION — three nested loops, one page of text.
@@ -397,15 +397,15 @@ theorem modExpLoopP_syscalls (env : String → Nat) (F : Nat) :
   rw [modExpLoopP, SysProg.progSyscalls_forRange_uniform env "j" (.lit 0) (.var "R")
         ⟨.mul (.var "A") (.mul (.var "T") (.lit (toffoliCyclesF 27 F))), .us⟩ _
         (env "A" * (env "T" * 8)) ?uni]
-  · simp [IdxExpr.eval_lit, IdxExpr.eval_var, IdxExpr.eval_add, IdxExpr.eval_sub, IdxExpr.eval_mul, IdxExpr.eval_pow, IdxExpr.eval_div, IdxExpr.eval_mod, IdxExpr.eval_arr, IdxExpr.eval_tableMax, IdxExpr.eval_ifLt, IdxExpr.eval_recBand]
+  · simp [nexpr_eval]
   · intro i
     rw [modMulLoopP, SysProg.progSyscalls_forRange_uniform _ "a" (.lit 0) (.var "A")
           ⟨.mul (.var "T") (.lit (toffoliCyclesF 27 F)), .us⟩ _ (env "T" * 8) ?uni2]
-    · simp [IdxExpr.eval_lit, IdxExpr.eval_var, IdxExpr.eval_add, IdxExpr.eval_sub, IdxExpr.eval_mul, IdxExpr.eval_pow, IdxExpr.eval_div, IdxExpr.eval_mod, IdxExpr.eval_arr, IdxExpr.eval_tableMax, IdxExpr.eval_ifLt, IdxExpr.eval_recBand, upd]
+    · simp [nexpr_eval, upd]
     · intro i'
       rw [adderLoopP, SysProg.progSyscalls_forRange_uniform _ "t" (.lit 0) (.var "T")
             ⟨.lit (toffoliCyclesF 27 F), .us⟩ _ 8 (fun _ => rfl)]
-      simp [IdxExpr.eval_lit, IdxExpr.eval_var, IdxExpr.eval_add, IdxExpr.eval_sub, IdxExpr.eval_mul, IdxExpr.eval_pow, IdxExpr.eval_div, IdxExpr.eval_mod, IdxExpr.eval_arr, IdxExpr.eval_tableMax, IdxExpr.eval_ifLt, IdxExpr.eval_recBand, upd]
+      simp [nexpr_eval, upd]
 
 /-- **★★ AND THE LISTING IS STILL NINE LINES.**  Three nested loops add three nodes, not `R·A·T`
 of them — so the audited text is the same size as the toy one, which is the entire reason the loop
@@ -446,7 +446,7 @@ theorem rotation_count_never_truncates (env : String → Nat) (h : env "k" < env
     2 * env "k" + 2 ≤ 2 * env "i"
       ∧ rotWeightE.eval env = 2 * env "i" - 2 * env "k" - 2 := by
   refine ⟨by omega, ?_⟩
-  simp only [rotWeightE, IdxExpr.eval_lit, IdxExpr.eval_var, IdxExpr.eval_add, IdxExpr.eval_sub, IdxExpr.eval_mul, IdxExpr.eval_pow, IdxExpr.eval_div, IdxExpr.eval_mod, IdxExpr.eval_arr, IdxExpr.eval_tableMax, IdxExpr.eval_ifLt, IdxExpr.eval_recBand]
+  simp only [rotWeightE, nexpr_eval]
 
 /-- One rotation: `2(i−k)−2` magic injections on exponent wire `i`, drawn from magic site 0.
 `base` shifts the whole IQFT past the modular exponentiation, since `SysProg.seq` concatenates

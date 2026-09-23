@@ -269,7 +269,7 @@ theorem controlled_toffoli_lowers {dim : Nat} (aenv : ArrEnv) (env : VarEnv) (of
   refine FormalRV.QParamSpec.lower_ctrl_of_fresh (dim := dim) aenv
     (fun t k => by simp) rfl rfl rfl ?_ (FormalRV.QParamSpec.lower_CCX aenv _ _ _ env off)
   intro u hu
-  simp only [Circ.wires, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, List.mem_cons, List.not_mem_nil, or_false] at hu
+  simp only [Circ.wires, nexpr_eval, List.mem_cons, List.not_mem_nil, or_false] at hu
   rcases hu with h | h | h <;> subst h <;> assumption
 
 /-! ### §3.3 …AND ON SHOR'S OWN CELL

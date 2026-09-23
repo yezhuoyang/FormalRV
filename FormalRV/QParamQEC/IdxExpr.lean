@@ -34,6 +34,7 @@
   is precedence-driven and `QParamSys/RoundTrip.lean` is the control that holds it to that.
 -/
 import FormalRV.Core.Symbolic.NExpr
+import FormalRV.Core.Symbolic.EvalSimpCore
 
 namespace FormalRV.QEC.Parametric
 
@@ -79,7 +80,7 @@ export FormalRV.Symbolic (tableMaximum)
 
 /-- Instantiate the parameters.  Truncated subtraction, matching `Nat`.  ★ THE ONE EVALUATOR,
 `FormalRV.Symbolic.NExpr.eval`, on this layer's function environment; `aenv` is DEFAULTED, so every
-existing call site compiles unchanged; `simp [IdxExpr.eval_var, …]` (the equations below) gives
+existing call site compiles unchanged; `simp [nexpr_eval, …]` (the equations below) gives
 every proof the shapes it was written against.  ★ A TOKEN, not a declaration, for the reason
 `GateLang.lean` gives: every spelling elaborates to the one constant.
 ⚠ An unbound table reads `0`, exactly as an unbound `var` does.  That is a silent default and the
@@ -149,7 +150,9 @@ def fmt (prec : Nat) : IdxExpr → String
   | .add a b => wrapP (prec > 10) (fmt 10 a ++ " + " ++ fmt 11 b)
   | .sub a b => wrapP (prec > 10) (fmt 10 a ++ " - " ++ fmt 11 b)
   | .mul a b => wrapP (prec > 20) (fmt 20 a ++ "*" ++ fmt 21 b)
-  | .pow a b => wrapP (prec > 30) (fmt 31 a ++ "^" ++ fmt 30 b)
+  -- Nested powers are parenthesized on either side, matching the executable OCaml printer.
+  -- The reader remains right-associative; the extra exponent parentheses preserve that AST.
+  | .pow a b => wrapP (prec > 30) (fmt 31 a ++ "^" ++ fmt 31 b)
   -- ★ A table read binds tighter than every operator and needs no parentheses of its own: the
   --   brackets ARE the delimiter.  Printed at prec 0 INSIDE them, so `tSynth[j+1]` keeps its `+`.
   | .idx nm i => nm ++ "[" ++ fmt 0 i ++ "]"
@@ -167,6 +170,10 @@ def fmt (prec : Nat) : IdxExpr → String
 
 /-- Top-level rendering. -/
 def pretty (e : IdxExpr) : String := fmt 0 e
+
+-- the `.qec` layer's members of the `nexpr_eval` simp set (`Core/Symbolic/EvalSimp.lean`)
+attribute [nexpr_eval] eval_lit eval_var eval_add eval_sub eval_mul eval_pow eval_div eval_mod
+  eval_arr eval_idx eval_tableMax eval_ifLt eval_recBand
 
 end IdxExpr
 

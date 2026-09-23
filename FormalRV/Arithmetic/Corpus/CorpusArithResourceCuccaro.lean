@@ -603,7 +603,7 @@ theorem ccSubConstReverseOnly_cost (B BA NN F : Nat) (env : VarEnv) :
   refine Eq.trans (cost_seq (ccUmaChainRev_cost B BA F env)
     (ccPrepC_cost_G F env (GExpr.lit B) (GExpr.lit BA)
       (GExpr.sub (GExpr.pow (GExpr.lit 2) (GExpr.lit B)) (GExpr.lit NN)))) ?_
-  simp only [Option.some.injEq, cost_add_eq, Cost.mk.injEq, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand]
+  simp only [Option.some.injEq, cost_add_eq, Cost.mk.injEq, nexpr_eval]
   and_intros <;> simp
 
 theorem ccSubConstReverseOnly_specCostOK (F : Nat) (c : Ctx) (B NN : Nat)

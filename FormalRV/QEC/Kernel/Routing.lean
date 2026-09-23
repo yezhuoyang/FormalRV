@@ -167,13 +167,13 @@ theorem is now FALSE and is deleted rather than weakened.
 A bus serving a register of width `W` occupies `W` tiles, at every `W`, from the syntax. -/
 theorem corridor_width_reads_the_parameter (env : String → Nat) (w : Nat) (hw : env "W" = w) :
     (evalRegion env (parametricBus.corridor [])).length = w := by
-  simp [parametricBus, evalRegion, IdxExpr.eval_lit, IdxExpr.eval_var, IdxExpr.eval_add, IdxExpr.eval_sub, IdxExpr.eval_mul, IdxExpr.eval_pow, IdxExpr.eval_div, IdxExpr.eval_mod, IdxExpr.eval_arr, IdxExpr.eval_tableMax, IdxExpr.eval_ifLt, IdxExpr.eval_recBand, hw]
+  simp [parametricBus, evalRegion, nexpr_eval, hw]
 
 /-- ...and it is charged as such by the existing tile column. -/
 theorem parametric_bus_is_charged (env : String → Nat) (w : Nat) (hw : env "W" = w)
     (ws : List IdxExpr) :
     Resource.stmtTiles env (.request (parametricBus.corridor ws)) = w := by
-  simp [parametricBus, Resource.stmtTiles, RegionE.sizeE, IdxExpr.eval_lit, IdxExpr.eval_var, IdxExpr.eval_add, IdxExpr.eval_sub, IdxExpr.eval_mul, IdxExpr.eval_pow, IdxExpr.eval_div, IdxExpr.eval_mod, IdxExpr.eval_arr, IdxExpr.eval_tableMax, IdxExpr.eval_ifLt, IdxExpr.eval_recBand, hw]
+  simp [parametricBus, Resource.stmtTiles, RegionE.sizeE, nexpr_eval, hw]
 
 /-! ## §6. THE GATE. -/
 

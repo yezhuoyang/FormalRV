@@ -404,7 +404,7 @@ theorem maj_chain_needs_forRangeH (q : Nat) :
     Circ.toGate? env aenv (unrollAsc (majCells q) 2) ≠ some (cuccaro_maj_chain 2 q) := by
   intro hEq
   simp only [unrollAsc, List.range_succ, List.range_zero, List.foldl_nil, List.foldl_cons,
-    List.foldl_append, Circ.toGate?, majCells, majCell, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, cuccaro_maj_chain,
+    List.foldl_append, Circ.toGate?, majCells, majCell, nexpr_eval, cuccaro_maj_chain,
     cuccaro_MAJ] at hEq
   injection hEq with hEq
   injection hEq with h1 _
@@ -419,7 +419,7 @@ theorem uma_chain_needs_descending (q : Nat) :
     Circ.toGate? env aenv (unrollHead (umaCells q) 2) ≠ some (cuccaro_uma_chain_reverse 2 q) := by
   intro hEq
   simp only [unrollHead, List.range_succ, List.range_zero, List.foldr_nil, List.foldr_cons,
-    List.foldr_append, Circ.toGate?, umaCells, umaCell, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, cuccaro_uma_chain_reverse,
+    List.foldr_append, Circ.toGate?, umaCells, umaCell, nexpr_eval, cuccaro_uma_chain_reverse,
     cuccaro_UMA] at hEq
   injection hEq with hEq
   injection hEq with h1 _
@@ -434,7 +434,7 @@ theorem majCell_wiring_is_load_bearing (a b c : Nat) (hab : a ≠ b) :
     Circ.toGate? env aenv (.CX (.lit c) (.lit b) ⨾ .CX (.lit c) (.lit a) ⨾ .CCX (.lit b) (.lit a) (.lit c))
       ≠ some (cuccaro_MAJ a b c) := by
   intro hEq
-  simp only [Circ.toGate?, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, cuccaro_MAJ] at hEq
+  simp only [Circ.toGate?, nexpr_eval, cuccaro_MAJ] at hEq
   injection hEq with hEq
   injection hEq with _ h1
   injection h1 with _ h2

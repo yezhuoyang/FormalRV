@@ -792,7 +792,7 @@ theorem djOracle_cost_at (G : GadgetEnv) (hG : djOracleHas G) (F N A : Nat) (env
         (fun k => ({ cliff := if Nat.testBit A k then 1 else 0 } : Cost))
         (fun k => by
           rw [FormalRV.QParam.elab_ite]
-          cases hb : Nat.testBit A k <;> simp [GPred.eval, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, hb] <;> rfl) (N - 0)]
+          cases hb : Nat.testBit A k <;> simp [GPred.eval, nexpr_eval, hb] <;> rfl) (N - 0)]
   simp only [Nat.sub_zero, Finset.sum_const_zero]
   rw [sum_bitmask A 1 N]
   simp

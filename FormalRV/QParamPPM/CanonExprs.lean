@@ -4,8 +4,8 @@
   `docs/design/SYMBOLIC_ARITHMETIC_PLAN.md` §3.7: every emitter re-spells the symbolic
   expressions it prints in the one verified normal form.  The OCaml compiler does it through
   `Qppm_ast.map_exprs` and the `nexpr_canon` service; this module is the same traversal for the
-  Lean emitter (`scripts/EmitQppmExamples.lean`), over the Lean `.qppm` AST, with `GExpr.canon`
-  (`QParamQEC/NExprOfGExpr.lean`, proved value-preserving by `GExpr.canon_eval`).
+  Lean emitter (`scripts/EmitQppmExamples.lean`), over the Lean `.qppm` AST, with `NExpr.canon`
+  (`Core/Symbolic/Canon.lean`, proved value-preserving by `NExpr.canon_eval`).
 
   ★ ADDITIVE.  Nothing here changes an existing definition; the emitter calls `QppmFile.canonExprs`
   once, before `Render.renderFile`.  Spec blocks and `define` lines are TEXT in `QppmFile` and are
@@ -16,7 +16,7 @@
   `a` is canonicalised and a map of any other shape is printed as it is.
 -/
 import FormalRV.QParamPPM.Ast
-import FormalRV.QParamQEC.NExprOfGExpr
+import FormalRV.Core.Symbolic.Canon
 
 namespace FormalRV.QParamPPM
 
@@ -26,7 +26,7 @@ open FormalRV.Descent (GateS)
 /-- The canonical spelling when the bridge covers the expression, the expression itself otherwise
 (a `recBand`, or a shape `GExpr.toN` refuses, is printed unchanged). -/
 def GExpr.canonOrSelf (e : GExpr) : GExpr :=
-  match FormalRV.Symbolic.GExpr.canon e with
+  match FormalRV.Symbolic.NExpr.canon e with
   | some e' => e'
   | none => e
 
@@ -34,9 +34,9 @@ def GExpr.canonOrSelf (e : GExpr) : GExpr :=
 theorem GExpr.canonOrSelf_eval (env : VarEnv) (aenv : ArrEnv) (e : GExpr) :
     (GExpr.canonOrSelf e).eval env aenv = e.eval env aenv := by
   unfold GExpr.canonOrSelf
-  cases h : FormalRV.Symbolic.GExpr.canon e with
+  cases h : FormalRV.Symbolic.NExpr.canon e with
   | none => rfl
-  | some e' => exact FormalRV.Symbolic.GExpr.canon_eval env aenv e e' h
+  | some e' => exact FormalRV.Symbolic.NExpr.canon_eval env aenv e e' h
 
 /-- Map `f` over the offset of a placement, keeping the `#i` shape `Render.mapOf` recognises. -/
 def MapExpr.mapOffset (f : GExpr → GExpr) : MapExpr → MapExpr

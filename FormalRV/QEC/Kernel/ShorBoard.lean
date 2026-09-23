@@ -85,7 +85,7 @@ This is the figure `ShorD25.physQubits` reported as the corridor width. -/
 theorem shor_board (R A T W tw : Nat) :
     Residency.progBoardPatches (boardEnv R A T (W + 1) tw) shorBoardProg = W + 1 :=
   Board.board_of_compileB shorRegFile Routing.parametricBus (.lit 25) vanillaShor
-    (boardEnv R A T (W + 1) tw) W (by simp [shorRegFile, IdxExpr.eval_lit, IdxExpr.eval_var, IdxExpr.eval_add, IdxExpr.eval_sub, IdxExpr.eval_mul, IdxExpr.eval_pow, IdxExpr.eval_div, IdxExpr.eval_mod, IdxExpr.eval_arr, IdxExpr.eval_tableMax, IdxExpr.eval_ifLt, IdxExpr.eval_recBand, boardEnv])
+    (boardEnv R A T (W + 1) tw) W (by simp [shorRegFile, nexpr_eval, boardEnv])
     body_touches_no_board
 
 /-- **★ THE SEAM COLUMN IS UNCHANGED.**  The prologue opens no seam, so every count `ShorD25` proved
@@ -133,13 +133,13 @@ because that is this repository's recorded failure mode, not a hypothetical. -/
 theorem board_of_unbound_env_is_zero (R A T : Nat) :
     Residency.progBoardPatches (shorEnv R A T) shorBoardProg = 0 := by
   have hc : (shorRegFile.count).eval (shorEnv R A T) = 0 := by
-    simp [shorRegFile, IdxExpr.eval_lit, IdxExpr.eval_var, IdxExpr.eval_add, IdxExpr.eval_sub, IdxExpr.eval_mul, IdxExpr.eval_pow, IdxExpr.eval_div, IdxExpr.eval_mod, IdxExpr.eval_arr, IdxExpr.eval_tableMax, IdxExpr.eval_ifLt, IdxExpr.eval_recBand, shorEnv]
+    simp [shorRegFile, nexpr_eval, shorEnv]
   have hpro : Residency.progLedger (shorEnv R A T) (Board.allocPrologue shorRegFile)
       = Residency.Ledger.id := by
-    simp [Board.allocPrologue, Residency.progLedger, IdxExpr.eval_lit, IdxExpr.eval_var, IdxExpr.eval_add, IdxExpr.eval_sub, IdxExpr.eval_mul, IdxExpr.eval_pow, IdxExpr.eval_div, IdxExpr.eval_mod, IdxExpr.eval_arr, IdxExpr.eval_tableMax, IdxExpr.eval_ifLt, IdxExpr.eval_recBand, hc, Residency.ledgerOver]
+    simp [Board.allocPrologue, Residency.progLedger, nexpr_eval, hc, Residency.ledgerOver]
   have hepi : Residency.progLedger (shorEnv R A T) (Board.freeEpilogue shorRegFile)
       = Residency.Ledger.id := by
-    simp [Board.freeEpilogue, Residency.progLedger, IdxExpr.eval_lit, IdxExpr.eval_var, IdxExpr.eval_add, IdxExpr.eval_sub, IdxExpr.eval_mul, IdxExpr.eval_pow, IdxExpr.eval_div, IdxExpr.eval_mod, IdxExpr.eval_arr, IdxExpr.eval_tableMax, IdxExpr.eval_ifLt, IdxExpr.eval_recBand, hc, Residency.ledgerOver]
+    simp [Board.freeEpilogue, Residency.progLedger, nexpr_eval, hc, Residency.ledgerOver]
   rw [Residency.progBoardPatches, shorBoardProg, Board.compileB, Residency.progLedger_seq,
       Residency.progLedger_seq, hpro, hepi,
       Residency.noAlloc_ledger_id _ _ body_touches_no_board,

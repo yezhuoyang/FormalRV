@@ -283,7 +283,7 @@ theorem ctrl_on_own_wire_is_not_injective (env : VarEnv) (n : Nat) :
   refine ⟨?_, ?_⟩
   · funext i
     by_cases hi : i = n <;>
-      simp [Circ.applyNat, setBit, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, hi]
+      simp [Circ.applyNat, setBit, nexpr_eval, hi]
   · intro h
     have := congrFun h n
     simp at this
@@ -314,13 +314,13 @@ def CtrlDisjoint (env : VarEnv) (aenv : ArrEnv) : Circ → Prop
 theorem ctrlDisjoint_rejects_own_wire (env : VarEnv) (aenv : ArrEnv) (n : Nat) :
     ¬ CtrlDisjoint env aenv (.ctrl (.lit n) (.X (.lit n))) := by
   intro h
-  exact h.1 (by simp [Circ.wires, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand])
+  exact h.1 (by simp [Circ.wires, nexpr_eval])
 
 /-- …and ACCEPTS the well-formed one, so it is not simply refusing everything. -/
 theorem ctrlDisjoint_accepts_disjoint (env : VarEnv) (aenv : ArrEnv) (a b : Nat) (h : a ≠ b) :
     CtrlDisjoint env aenv (.ctrl (.lit a) (.X (.lit b))) := by
   refine ⟨?_, trivial⟩
-  simp [Circ.wires, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, h]
+  simp [Circ.wires, nexpr_eval, h]
 
 /-! ## A.6 — CONTROLLING A LOOP
 

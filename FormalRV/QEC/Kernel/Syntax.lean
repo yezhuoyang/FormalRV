@@ -107,14 +107,14 @@ depend on the modulus. -/
 theorem evalRegion_length (env : String → Nat) (r : RegionE) :
     (evalRegion env r).length = r.sizeE.eval env := by
   cases r with
-  | cells cs => simp [evalRegion, RegionE.sizeE, IdxExpr.eval_lit, IdxExpr.eval_var, IdxExpr.eval_add, IdxExpr.eval_sub, IdxExpr.eval_mul, IdxExpr.eval_pow, IdxExpr.eval_div, IdxExpr.eval_mod, IdxExpr.eval_arr, IdxExpr.eval_tableMax, IdxExpr.eval_ifLt, IdxExpr.eval_recBand]
+  | cells cs => simp [evalRegion, RegionE.sizeE, nexpr_eval]
   | rect row col0 w => simp [evalRegion, RegionE.sizeE]
 
 /-- **★ AND A REGION'S SIZE REALLY CAN READ A PARAMETER** — the negative control against the property
 this change was made to destroy.  A rectangle of width `W` occupies `W` tiles, at every `W`. -/
 theorem rect_size_reads_the_parameter (env : String → Nat) (w : Nat) (hw : env "W" = w) :
     (evalRegion env (.rect (.lit 1) (.lit 0) (.var "W"))).length = w := by
-  simp [evalRegion, IdxExpr.eval_lit, IdxExpr.eval_var, IdxExpr.eval_add, IdxExpr.eval_sub, IdxExpr.eval_mul, IdxExpr.eval_pow, IdxExpr.eval_div, IdxExpr.eval_mod, IdxExpr.eval_arr, IdxExpr.eval_tableMax, IdxExpr.eval_ifLt, IdxExpr.eval_recBand, hw]
+  simp [evalRegion, nexpr_eval, hw]
 
 /-! ## §1a. ★ THE MEASURED OPERATOR — the one generalisation the language needs.
 

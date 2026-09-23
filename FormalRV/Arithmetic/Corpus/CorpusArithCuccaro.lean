@@ -841,12 +841,12 @@ theorem ccCtrlModAddConst_lower (dim bits B N C ctl flag F : Nat)
   by_cases hc : C = 0
   · -- GUARD TRUE ⇒ the THEN branch, which is `Circ.skip`; `gateCom dim Gate.I` IS `Com.cskip`.
     have hp : (GPred.isZero (GExpr.lit C)).eval env [] = true := by
-      simp [GPred.eval, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, hc]
+      simp [GPred.eval, nexpr_eval, hc]
     rw [if_pos hc, FormalRV.QParam.elab_ite, hp]
     rfl
   · -- GUARD FALSE ⇒ the ELSE branch: four composites and a `CX`.
     have hp : (GPred.isZero (GExpr.lit C)).eval env [] = false := by
-      simp [GPred.eval, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, hc]
+      simp [GPred.eval, nexpr_eval, hc]
     rw [if_neg hc, FormalRV.QParam.elab_ite, hp]
     exact toBaseCom_seq [] venv 0 _ _ _ _
       (ccCondAdd_lower dim bits B C ctl (F+4) env venv)

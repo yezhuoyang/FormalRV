@@ -421,7 +421,7 @@ theorem segCall_OKb (aenv : ArrEnv) :
       intro e env a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 h0
       rw [ecall (f := 6 * (d + 1) + 8 + e) (g := 6 * d + e + 13) (by omega)
             a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11, h0, segBody,
-          eite_true (f := 6 * d + e + 13) (g := 6 * d + e + 12) (by omega) (by simp [GPred.eval, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand]),
+          eite_true (f := 6 * d + e + 13) (g := 6 * d + e + 12) (by omega) (by simp [GPred.eval, nexpr_eval]),
           segNode,
           eseq (f := 6 * d + e + 12) (g := 6 * d + e + 11) (by omega)]
       refine OKb_seq (OKb_e_CCX (g := 6 * d + e + 10) (by omega) _ _ _) ?_
@@ -434,7 +434,7 @@ theorem segCall_OKb (aenv : ArrEnv) :
           (.lit (a6.eval env aenv)) (.lit (a7.eval env aenv))
           (.add (.lit (a3.eval env aenv)) (.sub (.lit (d + 1)) (.lit 1)))
           (.add (.lit (a9.eval env aenv)) (.pow (.lit 2) (.sub (.lit (d + 1)) (.lit 1))))
-          (.lit (a10.eval env aenv)) (.lit (a11.eval env aenv)) (by simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand])
+          (.lit (a10.eval env aenv)) (.lit (a11.eval env aenv)) (by simp [nexpr_eval])
         rw [show 6 * d + e + 10 = 6 * d + 8 + (e + 2) from by omega]
         exact hI
       rw [eseq (f := 6 * d + e + 10) (g := 6 * d + e + 9) (by omega)]
@@ -450,7 +450,7 @@ theorem segCall_OKb (aenv : ArrEnv) :
           (.lit (a9.eval env aenv)) (.lit (a10.eval env aenv))
           (.sub (.add (.lit (a11.eval env aenv)) (.pow (.lit 2) (.sub (.lit (d + 1)) (.lit 1))))
             (.lit 1))
-          (by simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand])
+          (by simp [nexpr_eval])
         rw [show 6 * d + e + 8 = 6 * d + 8 + e from by omega]
         exact hI
       rw [eseq (f := 6 * d + e + 8) (g := 6 * d + e + 7) (by omega)]

@@ -104,7 +104,7 @@ theorem ccCtrlModAddConst_cost_G (F B BA NN FL : Nat) (cstE ctlE : GExpr) (env :
                 (Circ.CX (GExpr.lit (ctlE.eval env [])) (GExpr.lit FL))))))) from rfl]
   rw [FormalRV.QParam.elab_ite_false cucG [] (F+17) env
     (show (GPred.isZero (GExpr.lit (cstE.eval env []))).eval env [] = false from by
-      simpa [GPred.eval, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand] using hnz) _ _]
+      simpa [GPred.eval, nexpr_eval] using hnz) _ _]
   show (Circ.seq
       (elabAt cucG [] (F+16) env (Circ.call "ccCondAdd"
         [GExpr.lit B, GExpr.lit BA, GExpr.lit (cstE.eval env []),
@@ -212,8 +212,8 @@ theorem mmStep_cost (F B NN A J : Nat) (env : VarEnv) (hnz : (A * 2^J) % NN ≠ 
   have h := ccCtrlModAddConst_cost_mm F B 2 NN 1
     (GExpr.mod (GExpr.mul (GExpr.lit A) (GExpr.pow (GExpr.lit 2) (GExpr.lit J))) (GExpr.lit NN))
     (GExpr.add (GExpr.add (GExpr.mul (GExpr.lit 2) (GExpr.lit B)) (GExpr.lit 3)) (GExpr.lit J))
-    env (by simpa [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand] using hnz)
-  simpa [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand] using h
+    env (by simpa [nexpr_eval] using hnz)
+  simpa [nexpr_eval] using h
 
 /-! ### §3a the `clifford` line as a VALUE -/
 
@@ -409,8 +409,8 @@ theorem mmStep_cost_G (F B NN A : Nat) (jE : GExpr) (env : VarEnv)
       (GExpr.pow (GExpr.lit 2) (GExpr.lit (jE.eval env [])))) (GExpr.lit NN))
     (GExpr.add (GExpr.add (GExpr.mul (GExpr.lit 2) (GExpr.lit B)) (GExpr.lit 3))
       (GExpr.lit (jE.eval env [])))
-    env (by simpa [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand] using hnz)
-  simpa [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, mmCliff] using h
+    env (by simpa [nexpr_eval] using hnz)
+  simpa [nexpr_eval, mmCliff] using h
 
 qparmspec_def rMC from "FormalRV/Arithmetic/ModMult/modmult.prog" for "mmConstGate"
 
@@ -479,7 +479,7 @@ theorem mmConstGate_cost (F B NN A : Nat) (env : VarEnv)
     (fun j => mmStep_cost_G (F+4) B NN A (GExpr.var "j") (("j", 0 + j) :: env)
       (hall (0+j)))
   refine Eq.trans hstep ?_
-  simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand]
+  simp [nexpr_eval]
 
 /-! ### §4a THE SPEC SIDE -/
 

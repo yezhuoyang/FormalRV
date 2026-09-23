@@ -119,7 +119,7 @@ theorem ctxOfEnv_lookupVar (dim : Nat) (env : VarEnv) (aenv : ArrEnv) (s : Strin
     (ctxOfEnv dim env).lookupVar s = (((GExpr.var s).eval env aenv : ℕ) : ℂ) := by
   -- ⚠ the head test is a `BEq` MATCH, not an `if`, so it needs the `== = false` form to reduce.
   have hd : (("dim" : String) == s) = false := by simpa using hs
-  simp only [ctxOfEnv, Ctx.lookupVar, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, List.find?_cons, hd]
+  simp only [ctxOfEnv, Ctx.lookupVar, nexpr_eval, List.find?_cons, hd]
   induction env with
   | nil => simp
   | cons p ps ih =>

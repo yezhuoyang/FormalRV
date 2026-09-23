@@ -305,7 +305,7 @@ data register could occupy no tiles. -/
 theorem peak_grows_with_a_parametric_body (env : String → Nat) :
     progPeakTiles env
       (.forRange "i" (.lit 0) (.lit 3) (.stmt (.alloc (.rect (.lit 1) (.lit 0) (.var "i"))))) = 2 := by
-  simp [progPeakTiles, maxOver, stmtTiles, RegionE.sizeE, IdxExpr.eval_lit, IdxExpr.eval_var, IdxExpr.eval_add, IdxExpr.eval_sub, IdxExpr.eval_mul, IdxExpr.eval_pow, IdxExpr.eval_div, IdxExpr.eval_mod, IdxExpr.eval_arr, IdxExpr.eval_tableMax, IdxExpr.eval_ifLt, IdxExpr.eval_recBand, upd]
+  simp [progPeakTiles, maxOver, stmtTiles, RegionE.sizeE, nexpr_eval, upd]
 
 /-- The empty loop costs nothing. -/
 theorem sumOver_zero (start : Nat) (f : Nat → Nat) : sumOver start 0 f = 0 := rfl
@@ -427,7 +427,7 @@ theorem loop_count_reaches_tally (n : Nat) :
   have huni : ∀ i, progCycles (upd (upd (fun _ => 0) "k" n) "j" i)
       (.stmt (.extract (.lit 1))) = 1 := fun _ => rfl
   rw [progCycles_forRange_uniform _ _ _ _ _ 1 huni]
-  simp [upd, IdxExpr.eval_lit, IdxExpr.eval_var, IdxExpr.eval_add, IdxExpr.eval_sub, IdxExpr.eval_mul, IdxExpr.eval_pow, IdxExpr.eval_div, IdxExpr.eval_mod, IdxExpr.eval_arr, IdxExpr.eval_tableMax, IdxExpr.eval_ifLt, IdxExpr.eval_recBand]
+  simp [upd, nexpr_eval]
 
 /-- **★ AND THE PEAK DOES NOT — for a body whose footprint is fixed.**  A loop requesting the same
 one-tile corridor every trip needs one tile, not `n` of them: the space/time asymmetry that makes a
@@ -439,7 +439,7 @@ theorem peak_does_not_grow_with_trips (n : Nat) (hn : 0 < n) :
     progPeakTiles (upd (fun _ => 0) "k" n) (.forRange "j" (.lit 0) (.var "k") oneRequest)
       = progPeakTiles (fun _ => 0) oneRequest := by
   refine peak_is_loop_invariant_of_uniform _ _ _ _ _ 1 ?_ (fun _ => rfl)
-  simpa [IdxExpr.eval_lit, IdxExpr.eval_var, IdxExpr.eval_add, IdxExpr.eval_sub, IdxExpr.eval_mul, IdxExpr.eval_pow, IdxExpr.eval_div, IdxExpr.eval_mod, IdxExpr.eval_arr, IdxExpr.eval_tableMax, IdxExpr.eval_ifLt, IdxExpr.eval_recBand, upd] using hn
+  simpa [nexpr_eval, upd] using hn
 
 /-! ### ★ EQUATION LEMMAS for the latency column, for the same reason as `Gadgets.progChecks_*`. -/
 
@@ -504,7 +504,7 @@ theorem magic_count_grows_with_trips (n : Nat) :
   have huni : ∀ i, progMagic (upd (upd (fun _ => 0) "k" n) "j" i)
       (.stmt (.magic .tState (.lit 1))) = 1 := fun _ => rfl
   rw [progMagic, sumOver_uniform _ 1 huni]
-  simp [upd, IdxExpr.eval_lit, IdxExpr.eval_var, IdxExpr.eval_add, IdxExpr.eval_sub, IdxExpr.eval_mul, IdxExpr.eval_pow, IdxExpr.eval_div, IdxExpr.eval_mod, IdxExpr.eval_arr, IdxExpr.eval_tableMax, IdxExpr.eval_ifLt, IdxExpr.eval_recBand]
+  simp [upd, nexpr_eval]
 
 /-! ## §6. THE GATE. -/
 

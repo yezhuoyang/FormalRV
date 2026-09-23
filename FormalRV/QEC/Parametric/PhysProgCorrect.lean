@@ -39,23 +39,23 @@ theorem checkBlock_meas (env : String → Nat) (ancBase c weight : IdxExpr) :
 /-- **AND `weight` CNOTs** — the fan onto the check's support, emitted as a loop. -/
 theorem checkBlock_cxs (env : String → Nat) (ancBase c weight : IdxExpr) :
     totalCxs env (checkBlock ancBase c weight) = weight.eval env := by
-  simp [totalCxs, checkBlock, physCount, stmtCxs, IdxExpr.eval_lit, IdxExpr.eval_var, IdxExpr.eval_add, IdxExpr.eval_sub, IdxExpr.eval_mul, IdxExpr.eval_pow, IdxExpr.eval_div, IdxExpr.eval_mod, IdxExpr.eval_arr, IdxExpr.eval_tableMax, IdxExpr.eval_ifLt, IdxExpr.eval_recBand]
+  simp [totalCxs, checkBlock, physCount, stmtCxs, nexpr_eval]
 
 /-! ## §2. Rounds, in closed form. -/
 
 /-- **ONE ROUND EMITS `checks` PREPS.** -/
 theorem extractRound_preps (env : String → Nat) (ancBase checks weight : IdxExpr) :
     totalPreps env (extractRound ancBase checks weight) = checks.eval env := by
-  simp [totalPreps, extractRound, physCount, checkBlock, stmtPreps, IdxExpr.eval_lit, IdxExpr.eval_var, IdxExpr.eval_add, IdxExpr.eval_sub, IdxExpr.eval_mul, IdxExpr.eval_pow, IdxExpr.eval_div, IdxExpr.eval_mod, IdxExpr.eval_arr, IdxExpr.eval_tableMax, IdxExpr.eval_ifLt, IdxExpr.eval_recBand]
+  simp [totalPreps, extractRound, physCount, checkBlock, stmtPreps, nexpr_eval]
 
 /-- **`d` ROUNDS EMIT `d × checks` PREPS** — the loop is never expanded. -/
 theorem extractPhys_preps (env : String → Nat) (d : Nat) (ancBase checks weight : IdxExpr)
     (hc : checks.eval (fun t => if t = "r" then 0 else env t) = checks.eval env) :
     totalPreps env (extractPhys d ancBase checks weight) = d * checks.eval env := by
-  simp only [totalPreps, extractPhys, physCount, IdxExpr.eval_lit, IdxExpr.eval_var, IdxExpr.eval_add, IdxExpr.eval_sub, IdxExpr.eval_mul, IdxExpr.eval_pow, IdxExpr.eval_div, IdxExpr.eval_mod, IdxExpr.eval_arr, IdxExpr.eval_tableMax, IdxExpr.eval_ifLt, IdxExpr.eval_recBand]
+  simp only [totalPreps, extractPhys, physCount, nexpr_eval]
   rw [show (d - 0) = d from rfl]
   congr 1
-  simpa [totalPreps, extractRound, physCount, checkBlock, stmtPreps, IdxExpr.eval_lit, IdxExpr.eval_var, IdxExpr.eval_add, IdxExpr.eval_sub, IdxExpr.eval_mul, IdxExpr.eval_pow, IdxExpr.eval_div, IdxExpr.eval_mod, IdxExpr.eval_arr, IdxExpr.eval_tableMax, IdxExpr.eval_ifLt, IdxExpr.eval_recBand] using hc
+  simpa [totalPreps, extractRound, physCount, checkBlock, stmtPreps, nexpr_eval] using hc
 
 /-! ## §3. ★ THE CONTRACT AGREES WITH THE EMITTED PROGRAM.
 
@@ -120,7 +120,7 @@ the physical program is not vacuously empty. -/
 theorem extract_emits_ops (env : String → Nat) (ancBase weight : IdxExpr) :
     0 < totalPreps env (extractPhys 1 ancBase (.lit 1) weight) := by
   rw [extractPhys_preps env 1 ancBase (.lit 1) weight rfl]
-  simp [IdxExpr.eval_lit, IdxExpr.eval_var, IdxExpr.eval_add, IdxExpr.eval_sub, IdxExpr.eval_mul, IdxExpr.eval_pow, IdxExpr.eval_div, IdxExpr.eval_mod, IdxExpr.eval_arr, IdxExpr.eval_tableMax, IdxExpr.eval_ifLt, IdxExpr.eval_recBand]
+  simp [nexpr_eval]
 
 /-- **THE COUNT IS PROGRAM-DEPENDENT.**  Two rounds emit strictly more than one. -/
 theorem count_depends_on_rounds (env : String → Nat) (ancBase weight : IdxExpr) :
@@ -128,7 +128,7 @@ theorem count_depends_on_rounds (env : String → Nat) (ancBase weight : IdxExpr
       < totalPreps env (extractPhys 2 ancBase (.lit 1) weight) := by
   rw [extractPhys_preps env 1 ancBase (.lit 1) weight rfl,
       extractPhys_preps env 2 ancBase (.lit 1) weight rfl]
-  simp [IdxExpr.eval_lit, IdxExpr.eval_var, IdxExpr.eval_add, IdxExpr.eval_sub, IdxExpr.eval_mul, IdxExpr.eval_pow, IdxExpr.eval_div, IdxExpr.eval_mod, IdxExpr.eval_arr, IdxExpr.eval_tableMax, IdxExpr.eval_ifLt, IdxExpr.eval_recBand]
+  simp [nexpr_eval]
 
 /-- **AND ON THE CHECK COUNT.** -/
 theorem count_depends_on_checks (env : String → Nat) (ancBase weight : IdxExpr) :
@@ -136,7 +136,7 @@ theorem count_depends_on_checks (env : String → Nat) (ancBase weight : IdxExpr
       < totalPreps env (extractPhys 1 ancBase (.lit 2) weight) := by
   rw [extractPhys_preps env 1 ancBase (.lit 1) weight rfl,
       extractPhys_preps env 1 ancBase (.lit 2) weight rfl]
-  simp [IdxExpr.eval_lit, IdxExpr.eval_var, IdxExpr.eval_add, IdxExpr.eval_sub, IdxExpr.eval_mul, IdxExpr.eval_pow, IdxExpr.eval_div, IdxExpr.eval_mod, IdxExpr.eval_arr, IdxExpr.eval_tableMax, IdxExpr.eval_ifLt, IdxExpr.eval_recBand]
+  simp [nexpr_eval]
 
 /-! ## §6. THE GATE. -/
 

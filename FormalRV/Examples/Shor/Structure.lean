@@ -771,7 +771,7 @@ theorem nparH_elab_shape (aenv : ArrEnv) (eenv : VarEnv) (f : Nat) (nE baseE : G
   rw [FormalRV.QParam.elab_call_idM shorGenv aenv (f + 2) eenv hfind [nE, baseE] rfl, hparams, hbody,
     show f + 2 = f+1+1 from rfl]
   simp [v, n0, Circ.substE, FormalRV.Symbolic.NExpr.subst, FormalRV.QParam.elab_forRange,
-    FormalRV.QParam.elab_H, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand]
+    FormalRV.QParam.elab_H, nexpr_eval]
 
 theorem nparH_elab_GA (aenv : ArrEnv) (eenv : VarEnv) (f : Nat) (nE baseE : GExpr) :
     GA (elabAt shorGenv aenv (f + 3) eenv (Circ.call "nparH" [nE, baseE] MapExpr.idM)) := by
@@ -954,9 +954,9 @@ theorem shorModexpLoop_lowers {dim : Nat} (env : VarEnv) (f : Nat) :
   show (GExpr.var "j").eval (("j", (GExpr.lit 0).eval env shorAenv + k) :: env) shorAenv
       < (GExpr.var "m").eval (("j", (GExpr.lit 0).eval env shorAenv + k) :: env) shorAenv
   rw [eval_var_cons_ne (v := "j") (w := "m") rfl]
-  simp only [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, List.find?_cons_of_pos, beq_self_eq_true, Option.map_some,
+  simp only [nexpr_eval, List.find?_cons_of_pos, beq_self_eq_true, Option.map_some,
     Option.getD_some]
-  simp only [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand] at hk ⊢
+  simp only [nexpr_eval] at hk ⊢
   omega
 
 /-- **★★★★★ THE WHOLE VANILLA-SHOR PROGRAM LOWERS, AND DOES AT LEAST ONE OPERATION** — ∀ `dim`,

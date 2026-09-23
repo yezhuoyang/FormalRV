@@ -299,7 +299,7 @@ Restates `FormalRV.Contract.CircIR.eval_lit` (`Contract/Instances/CircSyntax.lea
 this name because the simp sets of `NparHPPMSpecSat` cite it. -/
 theorem lit_eval (env : VarEnv) (aenv : ArrEnv) (n : Nat) : (GExpr.lit n).eval env aenv = n := rfl
 
-/-- The `add` arm alone.  ⚠ `simp only [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand]` opens EVERY arm at once, including `.var`,
+/-- The `add` arm alone.  ⚠ `simp only [nexpr_eval]` opens EVERY arm at once, including `.var`,
 which turns a variable read into a `List.find?` that the lookup lemmas below no longer match — so
 the wire arithmetic works arm by arm.
 Restates `FormalRV.Contract.CircIR.eval_add` (`Contract/Instances/CircSyntax.lean:629`). -/

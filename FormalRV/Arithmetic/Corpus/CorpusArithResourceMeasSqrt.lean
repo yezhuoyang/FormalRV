@@ -339,7 +339,7 @@ theorem msuMeasWordUncompute_cost (WD PB PS W1 W2 BASE TO CB f : Nat) (TVa : Nat
       (GExpr.add (GExpr.lit CB) (GExpr.var "j"))
       TVa (("j", 0 + k) :: env) lenv aenv hTa hf)
   refine Eq.trans hstep ?_
-  simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, Nat.mul_comm]
+  simp [nexpr_eval, Nat.mul_comm]
 
 theorem v_skW (F : Nat) (c : Ctx) (W1 W2 WDv m : Nat)
     (hw1 : c.lookupVar "w1" = ((W1 : ℕ) : ℂ)) (hw2 : c.lookupVar "w2" = ((W2 : ℕ) : ℂ))

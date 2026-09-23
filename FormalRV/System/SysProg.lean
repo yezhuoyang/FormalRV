@@ -1076,7 +1076,7 @@ theorem billion_trip_loop_is_cheap (env : String → Nat) (n : Nat) (hn : env "n
             ⟨.mul (.var "i") (.lit 1), .us⟩, false, [], [], [], []⟩)) = n := by
   rw [progSyscalls_forRange_uniform env "i" (.lit 0) (.var "n") ⟨.lit 1, .us⟩ _ 1
         (fun _ => by simp [progSyscalls, opSyscalls])]
-  simp [IdxExpr.eval_lit, IdxExpr.eval_var, IdxExpr.eval_add, IdxExpr.eval_sub, IdxExpr.eval_mul, IdxExpr.eval_pow, IdxExpr.eval_div, IdxExpr.eval_mod, IdxExpr.eval_arr, IdxExpr.eval_tableMax, IdxExpr.eval_ifLt, IdxExpr.eval_recBand, hn]
+  simp [nexpr_eval, hn]
 
 /-! ## §6b. ★★ UNITS ARE CHECKED, AND THE HISTORICAL BUG IS THE TEST. -/
 
@@ -1113,14 +1113,14 @@ theorem conversion_is_exact (env : String → Nat) :
       ∧ Time.toNs env ⟨.lit 135, .ns⟩ = 135
       ∧ Time.toNs env ⟨.lit 4, .ms⟩ = 4000000
       ∧ Time.toNs env ⟨.lit 7, .sec⟩ = 7000000000 := by
-  refine ⟨by norm_num [Time.toNs, IdxExpr.eval_lit, IdxExpr.eval_var, IdxExpr.eval_add, IdxExpr.eval_sub, IdxExpr.eval_mul, IdxExpr.eval_pow, IdxExpr.eval_div, IdxExpr.eval_mod, IdxExpr.eval_arr, IdxExpr.eval_tableMax, IdxExpr.eval_ifLt, IdxExpr.eval_recBand], by norm_num [Time.toNs, IdxExpr.eval_lit, IdxExpr.eval_var, IdxExpr.eval_add, IdxExpr.eval_sub, IdxExpr.eval_mul, IdxExpr.eval_pow, IdxExpr.eval_div, IdxExpr.eval_mod, IdxExpr.eval_arr, IdxExpr.eval_tableMax, IdxExpr.eval_ifLt, IdxExpr.eval_recBand],
-          by norm_num [Time.toNs, IdxExpr.eval_lit, IdxExpr.eval_var, IdxExpr.eval_add, IdxExpr.eval_sub, IdxExpr.eval_mul, IdxExpr.eval_pow, IdxExpr.eval_div, IdxExpr.eval_mod, IdxExpr.eval_arr, IdxExpr.eval_tableMax, IdxExpr.eval_ifLt, IdxExpr.eval_recBand], by norm_num [Time.toNs, IdxExpr.eval_lit, IdxExpr.eval_var, IdxExpr.eval_add, IdxExpr.eval_sub, IdxExpr.eval_mul, IdxExpr.eval_pow, IdxExpr.eval_div, IdxExpr.eval_mod, IdxExpr.eval_arr, IdxExpr.eval_tableMax, IdxExpr.eval_ifLt, IdxExpr.eval_recBand]⟩
+  refine ⟨by norm_num [Time.toNs, nexpr_eval], by norm_num [Time.toNs, nexpr_eval],
+          by norm_num [Time.toNs, nexpr_eval], by norm_num [Time.toNs, nexpr_eval]⟩
 
 /-- **★ THE SAME MAGNITUDE IN TWO UNITS IS TWO DIFFERENT TIMES**, on any machine with a clock longer
 than one nanosecond — so the unit is load-bearing, not annotation. -/
 theorem unit_changes_the_meaning (env : String → Nat) :
     Time.toNs env ⟨.lit 135, .us⟩ ≠ Time.toNs env ⟨.lit 135, .ns⟩ := by
-  norm_num [Time.toNs, IdxExpr.eval_lit, IdxExpr.eval_var, IdxExpr.eval_add, IdxExpr.eval_sub, IdxExpr.eval_mul, IdxExpr.eval_pow, IdxExpr.eval_div, IdxExpr.eval_mod, IdxExpr.eval_arr, IdxExpr.eval_tableMax, IdxExpr.eval_ifLt, IdxExpr.eval_recBand]
+  norm_num [Time.toNs, nexpr_eval]
 
 /-- **★ AND THE PRINTED FORM SHOWS IT.**  A reader auditing the listing sees the unit on every time,
 so the ambiguity cannot survive into the artifact. -/

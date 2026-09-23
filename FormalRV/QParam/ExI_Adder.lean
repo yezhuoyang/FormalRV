@@ -774,14 +774,14 @@ theorem opSupports_majCells (q k : Nat) :
       = some [(false, [q + 2 * k + 2, q + 2 * k + 1]), (false, [q + 2 * k + 2, q + 2 * k]),
               (true, cellWires q k)] := by
   simp [FormalRV.Shor.Program.Layering.opSupports, Ex2.majCells, Ex2.majCell, cellWires,
-    GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand]
+    nexpr_eval]
 
 theorem opSupports_umaCells (q k : Nat) :
     FormalRV.Shor.Program.Layering.opSupports env aenv 0 [] [] (Ex2.umaCells q k)
       = some [(true, cellWires q k), (false, [q + 2 * k + 2, q + 2 * k]),
               (false, [q + 2 * k, q + 2 * k + 1])] := by
   simp [FormalRV.Shor.Program.Layering.opSupports, Ex2.umaCells, Ex2.umaCell, cellWires,
-    GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand]
+    nexpr_eval]
 
 /-- **THE `2n` TOFFOLI SUPPORTS OF THE ADDER, IN PROGRAM ORDER.**  MAJ cells `0 … n-1`, then UMA
     cells `n-1 … 0` — the shape `Ex2.elab_adder` proves the elaboration has. -/

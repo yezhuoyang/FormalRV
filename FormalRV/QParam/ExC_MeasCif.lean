@@ -105,7 +105,7 @@ theorem elab_gadgetPaper (dd aa nn : Nat) :
                         ⨾ Circ.X (.lit aa))))) := by
   rw [gadgetPaper, computeInto, phaseFixup, elab_seq, elab_forRange, elab_seq, elab_seq,
     elab_measure, elab_cif, elab_seq, elab_forRange, elab_H, elab_X]
-  simp only [elab_CX, Circ.Z, elab_Rz, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, List.find?, Nat.zero_add, Nat.sub_zero,
+  simp only [elab_CX, Circ.Z, elab_Rz, nexpr_eval, List.find?, Nat.zero_add, Nat.sub_zero,
     beq_self_eq_true, Option.map_some, Option.getD_some]
 
 /-- **W, AS A DECIDABLE STATEMENT ABOUT THE PROGRAM.**  The compute stage touches the data band
@@ -123,7 +123,7 @@ theorem mem_wires_computeInto_iff (dd aa nn x : Nat) :
     x ∈ Circ.wires env aenv (computeInto (.lit dd) (.lit aa) (.lit nn))
       ↔ ∃ k < nn, (x = dd + k ∨ x = aa) := by
   rw [computeInto, Circ.mem_wires_forRange_iff]
-  simp only [Circ.wires, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, List.find?, beq_self_eq_true, Option.map_some,
+  simp only [Circ.wires, nexpr_eval, List.find?, beq_self_eq_true, Option.map_some,
     Option.getD_some, Nat.zero_add, Nat.sub_zero, List.mem_cons, List.not_mem_nil, or_false]
 
 end Layer1
@@ -672,7 +672,7 @@ theorem toBaseCom_elab_gadgetPaper (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat) 
         rw [show off + dd + k = off + (dd + k) from Nat.add_assoc off dd k]
         rfl) nn
   rw [elab_gadgetPaper]
-  simp only [Circ.toBaseCom, hV, hF, uncomputeCom, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand]
+  simp only [Circ.toBaseCom, hV, hF, uncomputeCom, nexpr_eval]
 
 end Bridge
 
@@ -909,7 +909,7 @@ theorem uncompute_cheaper_than_reverse (b r : Circ) (kb : Cost) (dd aa nn : Nat)
 theorem mem_wires_phaseFixup_iff (dd nn x : Nat) :
     x ∈ Circ.wires env aenv (phaseFixup (.lit dd) (.lit nn)) ↔ ∃ k < nn, x = dd + k := by
   rw [phaseFixup, Circ.mem_wires_forRange_iff]
-  simp only [Circ.Z, Circ.wires, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, List.find?, beq_self_eq_true, Option.map_some,
+  simp only [Circ.Z, Circ.wires, nexpr_eval, List.find?, beq_self_eq_true, Option.map_some,
     Option.getD_some, Nat.zero_add, Nat.sub_zero, List.mem_singleton]
 
 /-- **R — SPACE: ONE ANCILLA, REUSED.**  Every wire the gadget touches is a data wire of the band
@@ -927,9 +927,9 @@ theorem gadgetPaper_space (dd aa nn : Nat) (x : Nat)
     · exact Or.inr rfl
   · rw [uncomputeBlock, Circ.wires_seq, List.mem_append, Circ.wires_seq, List.mem_append] at hx
     rcases hx with h | h | h
-    · simp only [Circ.wires, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, List.mem_singleton] at h
+    · simp only [Circ.wires, nexpr_eval, List.mem_singleton] at h
       exact Or.inr h
-    · simp only [Circ.wires, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, List.mem_cons, List.not_mem_nil, or_false] at h
+    · simp only [Circ.wires, nexpr_eval, List.mem_cons, List.not_mem_nil, or_false] at h
       rcases h with rfl | rfl <;> exact Or.inr rfl
     · rw [show Circ.wires env aenv
               (Circ.cif (.lit aa) (phaseFixup (.lit dd) (.lit nn) ⨾ Circ.X (.lit aa)))
@@ -939,7 +939,7 @@ theorem gadgetPaper_space (dd aa nn : Nat) (x : Nat)
       rcases h with rfl | ⟨k, hk, rfl⟩ | h
       · exact Or.inr rfl
       · exact Or.inl ⟨k, hk, rfl⟩
-      · simp only [Circ.wires, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, List.mem_singleton] at h
+      · simp only [Circ.wires, nexpr_eval, List.mem_singleton] at h
         exact Or.inr h
 
 /-- **R — DEPTH, THE PART THAT IS ABOUT PARALLELISM.**  The `nn` conditional `Z`s of the fixup act
@@ -949,7 +949,7 @@ theorem fixup_cells_wire_disjoint (dd i j : Nat) (hij : i ≠ j) :
     ∀ x, x ∈ Circ.wires env aenv (Circ.Z (.lit (dd + i))) →
       x ∉ Circ.wires env aenv (Circ.Z (.lit (dd + j))) := by
   intro x hx hx'
-  simp only [Circ.Z, Circ.wires, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, List.mem_singleton] at hx hx'
+  simp only [Circ.Z, Circ.wires, nexpr_eval, List.mem_singleton] at hx hx'
   omega
 
 end Resource

@@ -245,30 +245,30 @@ theorem eval_cons_of_avoidsVar {v : String} {n : Nat} {env : VarEnv} {aenv : Arr
       have hvs : ¬ (v = s) := by
         have : ¬ (s = v) := by simpa [FormalRV.Symbolic.NExpr.avoidsVar] using h
         exact fun hc => this hc.symm
-      simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, hvs]
+      simp [nexpr_eval, hvs]
   | lit n => intro _; rfl
   | add a b iha ihb | sub a b iha ihb | mul a b iha ihb | div a b iha ihb
   | pow a b iha ihb | mod a b iha ihb =>
       intro h
       have h' := (Bool.and_eq_true _ _).mp h
-      simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, iha h'.1, ihb h'.2]
+      simp [nexpr_eval, iha h'.1, ihb h'.2]
   | idx nm i ih =>
       intro h
-      simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, ih h]
+      simp [nexpr_eval, ih h]
   | tableMax nm b ih =>
       intro h
-      simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, ih h]
+      simp [nexpr_eval, ih h]
   -- ★ the conditional reads both comparands and one branch; `avoidsVar` is a 4-way `&&`, which
   --   left-associates, hence `h.1.1.1 … h.2`.
   | ifLt x y a b ihx ihy iha ihb =>
       intro h
       simp only [FormalRV.Symbolic.NExpr.avoidsVar, Bool.and_eq_true] at h
-      simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, ihx h.1.1.1, ihy h.1.1.2, iha h.1.2, ihb h.2]
+      simp [nexpr_eval, ihx h.1.1.1, ihy h.1.1.2, iha h.1.2, ihb h.2]
   -- ★ the same, three ways: a 3-way `&&` left-associates, hence `h.1.1 … h.2`.
   | recBand lo hi st ihlo ihhi ihst =>
       intro h
       simp only [FormalRV.Symbolic.NExpr.avoidsVar, Bool.and_eq_true] at h
-      simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, ihlo h.1.1, ihhi h.1.2, ihst h.2]
+      simp [nexpr_eval, ihlo h.1.1, ihhi h.1.2, ihst h.2]
 
 /-- **Controlling a shifted gate = shifting the controlled gate**, with the control shifted too.
     Needed by `R_Ctrl`; `Gate.ctrlBy` is GateLang's own (GateLang.lean:972). -/

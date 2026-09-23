@@ -88,7 +88,7 @@ theorem bridge_I (env : VarEnv) (aenv : ArrEnv) (off : Nat) :
 theorem bridge_X (env : VarEnv) (aenv : ArrEnv) (off : Nat) (q : GExpr) :
     symAt env aenv off (.X q) = gndAt env aenv off (.X q) := by
   simp [symAt, gndAt, gateRotsSym, xRotsSym, GateS.eval, gateRots, RotSym.eval, toN, angExp,
-        PReg.offset, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand]
+        PReg.offset, nexpr_eval]
 
 /-- ★★ **`CX` NEEDS EXACTLY ONE SIDE CONDITION, AND IT IS THE GROUND THEOREM'S OWN.**
 
@@ -109,12 +109,12 @@ theorem bridge_CX (env : VarEnv) (aenv : ArrEnv) (off : Nat) (c t : GExpr)
     symAt env aenv off (.CX c t) = gndAt env aenv off (.CX c t) := by
   by_cases h : off + c.eval env aenv < off + t.eval env aenv
   · simp [symAt, gndAt, gateRotsSym, cxRotsSym, GateS.eval, gateRots, cnotGate, mk2,
-          RotSym.eval, toN, angExp, PReg.offset, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, h,
+          RotSym.eval, toN, angExp, PReg.offset, nexpr_eval, h,
           mergeSort_pair ⟨off + c.eval env aenv, FormalRV.PPM.Prog.PKind.z⟩
             ⟨off + t.eval env aenv, FormalRV.PPM.Prog.PKind.x⟩ (Nat.le_of_lt h)]
   · have hlt : off + t.eval env aenv < off + c.eval env aenv := by omega
     simp [symAt, gndAt, gateRotsSym, cxRotsSym, GateS.eval, gateRots, cnotGate, mk2,
-          RotSym.eval, toN, angExp, PReg.offset, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, h,
+          RotSym.eval, toN, angExp, PReg.offset, nexpr_eval, h,
           mergeSort_pair_swap ⟨off + c.eval env aenv, FormalRV.PPM.Prog.PKind.z⟩
             ⟨off + t.eval env aenv, FormalRV.PPM.Prog.PKind.x⟩ (Nat.not_le.mpr hlt)]
 
@@ -132,7 +132,7 @@ theorem bridge_CX_needs_distinct :
   -- ⚠ NOT `decide`: the `Decidable` instance gets stuck on `mergeSort` under a `GExpr.eval`.
   --   And NOT `native_decide` — this repo does not admit it.
   simp [symAt, gndAt, gateRotsSym, cxRotsSym, GateS.eval, gateRots, cnotGate, mk2,
-        RotSym.eval, toN, angExp, PReg.offset, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, List.mergeSort]
+        RotSym.eval, toN, angExp, PReg.offset, nexpr_eval, List.mergeSort]
 
 /-- ★ …and it is satisfiable, so `bridge_CX` is not vacuous. -/
 theorem bridge_CX_is_satisfiable :

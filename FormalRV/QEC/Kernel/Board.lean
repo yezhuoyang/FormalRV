@@ -72,7 +72,7 @@ def compileB (RF : RegFile) (L : Layout) (d : IdxExpr) (q : QecProgS) : QECProg 
 /-- The prologue's ledger: it demands nothing and leaves `count` patches, peaking at `count`. -/
 theorem prologue_ledger (RF : RegFile) (env : String → Nat) (n : Nat) (hn : RF.count.eval env = n + 1) :
     Residency.progLedger env (allocPrologue RF) = ⟨0, n + 1, n + 1⟩ := by
-  simp only [allocPrologue, Residency.progLedger, IdxExpr.eval_lit, IdxExpr.eval_var, IdxExpr.eval_add, IdxExpr.eval_sub, IdxExpr.eval_mul, IdxExpr.eval_pow, IdxExpr.eval_div, IdxExpr.eval_mod, IdxExpr.eval_arr, IdxExpr.eval_tableMax, IdxExpr.eval_ifLt, IdxExpr.eval_recBand, hn, Nat.sub_zero]
+  simp only [allocPrologue, Residency.progLedger, nexpr_eval, hn, Nat.sub_zero]
   rw [Residency.ledgerOver_drift 0 n 1 1
         (fun _ => Residency.stmtLedger (.alloc (Wellformed.slotE RF.row RF.width (.var regVar))))
         (Nat.le_refl 1) (fun _ => rfl)]
@@ -91,7 +91,7 @@ theorem ledgerOver_free (start m : Nat) :
 /-- The epilogue's: it demands `count` and leaves nothing. -/
 theorem epilogue_ledger (RF : RegFile) (env : String → Nat) (n : Nat) (hn : RF.count.eval env = n + 1) :
     Residency.progLedger env (freeEpilogue RF) = ⟨n + 1, 0, 0⟩ := by
-  simp only [freeEpilogue, Residency.progLedger, IdxExpr.eval_lit, IdxExpr.eval_var, IdxExpr.eval_add, IdxExpr.eval_sub, IdxExpr.eval_mul, IdxExpr.eval_pow, IdxExpr.eval_div, IdxExpr.eval_mod, IdxExpr.eval_arr, IdxExpr.eval_tableMax, IdxExpr.eval_ifLt, IdxExpr.eval_recBand, hn, Nat.sub_zero]
+  simp only [freeEpilogue, Residency.progLedger, nexpr_eval, hn, Nat.sub_zero]
   exact ledgerOver_free 0 (n + 1)
 
 /-- **★★ THE BOARD IS EXACTLY THE REGISTER FILE.**  The compiled program needs `count` logical
@@ -154,7 +154,7 @@ theorem slot_matches_regFile (RF : RegFile) (env : String → Nat) (i : Nat) :
       = rowCells ((RF.row).eval (upd env regVar i)) (i * (RF.width).eval (upd env regVar i))
           ((RF.width).eval (upd env regVar i)) := by
   rw [Wellformed.evalRegion_slotE]
-  simp [IdxExpr.eval_lit, IdxExpr.eval_var, IdxExpr.eval_add, IdxExpr.eval_sub, IdxExpr.eval_mul, IdxExpr.eval_pow, IdxExpr.eval_div, IdxExpr.eval_mod, IdxExpr.eval_arr, IdxExpr.eval_tableMax, IdxExpr.eval_ifLt, IdxExpr.eval_recBand, upd]
+  simp [nexpr_eval, upd]
 
 /-- **★ THE FILE'S AREA READS BOTH PARAMETERS** — `k` slots of `w` tiles is `k·w` tiles, so the board
 figure is not secretly constant. -/

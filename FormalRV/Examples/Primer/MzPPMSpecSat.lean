@@ -127,7 +127,7 @@ theorem mz_lowers (genv : PPMGadgetEnv) (aenv : ArrEnv) (dim : Nat) (env : VarEn
   unfold ppmDenote
   rw [show toCircFreshInlined genv 8 ab mb ma mzBodyP = some (mzCirc ma) from rfl]
   show (mzCirc ma).toBaseCom aenv dim env 0 = _
-  simp only [mzCirc, Circ.toBaseCom, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, Nat.zero_add]
+  simp only [mzCirc, Circ.toBaseCom, nexpr_eval, Nat.zero_add]
   rfl
 
 /-! ## §4 READING THE PARSED `requires` -/
@@ -273,7 +273,7 @@ theorem mz_ppmSpecSat_at_cb_succ (de : DefEnv) (fuel : Nat) (genv : PPMGadgetEnv
   apply mz_ppmSpecSat_of_measAnc
   intro dim env hpre
   obtain ⟨hq, hcb, hqc⟩ := mz_pre_reads de fuel dim env aenv hpre
-  -- ⚠ `simp only [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand]` would also open the `.var` arms and desynchronise the atoms.
+  -- ⚠ `simp only [nexpr_eval]` would also open the `.var` arms and desynchronise the atoms.
   rw [show (GExpr.add (.var "cb") (.lit 1)).eval env aenv = (GExpr.var "cb").eval env aenv + 1
         from rfl]
   omega

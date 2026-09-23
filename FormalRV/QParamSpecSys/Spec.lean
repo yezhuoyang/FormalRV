@@ -473,6 +473,7 @@ def opHoldNs (P : SysParams) (k : SysOpKind) : Nat :=
 /-- **THE HOLD, WHERE A SYMBOLIC FIELD CAN BE EVALUATED.**
 
 ⚠⚠⚠ `opHoldNs` TAKES NO `env`, SO `idle_extract`'s `rounds` WAS READ BY NOTHING.  A census of the
+  | .decodeSyndromeInput _ input => P.decoderLatencyNs + input.eval (fun (_ : String) ↦ 0)
 constructor found `rounds` bound as `_` at EVERY site: `kindCost`, `opHoldNs`, `occsOf`, `dropIdle`.
 It parsed, pretty-printed and round-tripped, and no code consulted it — the same
 written-in-every-listing-and-parsed-by-nothing shape `cycle_ns` had.

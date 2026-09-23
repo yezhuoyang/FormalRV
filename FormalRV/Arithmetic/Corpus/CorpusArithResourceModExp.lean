@@ -126,7 +126,7 @@ theorem mxModMultShor_cost (F m Nv av ainvv mbv : Nat) (env : VarEnv) :
         (GExpr.lit ainvv) (GExpr.lit mbv) env rfl rfl rfl rfl rfl)
       (maRevRegSwap_cost (F+28) env (GExpr.lit mbv) (GExpr.lit 0)
         (GExpr.add (GExpr.mul (GExpr.lit 3) (GExpr.lit (m+1))) (GExpr.lit 5))))) ?_
-  simp only [Option.some.injEq, cost_add_eq, Cost.mk.injEq, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand]
+  simp only [Option.some.injEq, cost_add_eq, Cost.mk.injEq, nexpr_eval]
   and_intros <;> first | trivial | omega
 
 /-! ## §4 ⚠⚠⚠ WHAT IS STILL OWED, AND IT IS ONE GENERALISATION

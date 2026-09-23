@@ -425,8 +425,8 @@ theorem maPrepConst_cost (F bits cst : Nat) (env : List (String × Nat)) :
               (Circ.ite (GPred.testBit (GExpr.lit cst) (GExpr.var "k"))
                 (Circ.X ((GExpr.lit 3).mul (GExpr.var "k"))) Circ.skip)).costN? 0 env [] = _
           rw [FormalRV.QParam.elab_ite]
-          cases hb : Nat.testBit cst k <;> simp [GPred.eval, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, hb] <;> rfl)]
-  simp only [Nat.sub_zero, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, Finset.sum_const_zero]
+          cases hb : Nat.testBit cst k <;> simp [GPred.eval, nexpr_eval, hb] <;> rfl)]
+  simp only [Nat.sub_zero, nexpr_eval, Finset.sum_const_zero]
   rw [sum_bitmask cst 1 bits]
   simp
 
@@ -516,8 +516,8 @@ theorem maPrepMasked_cost (F bits N flag : Nat) (env : List (String × Nat)) :
                 (Circ.CX (GExpr.lit flag) ((GExpr.lit 3).mul (GExpr.var "k")))
                 Circ.skip)).costN? 0 env [] = _
           rw [FormalRV.QParam.elab_ite]
-          cases hb : Nat.testBit N k <;> simp [GPred.eval, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, hb] <;> rfl)]
-  simp only [Nat.sub_zero, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, Finset.sum_const_zero]
+          cases hb : Nat.testBit N k <;> simp [GPred.eval, nexpr_eval, hb] <;> rfl)]
+  simp only [Nat.sub_zero, nexpr_eval, Finset.sum_const_zero]
   rw [sum_bitmask N 1 bits]
   simp
 

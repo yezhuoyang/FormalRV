@@ -56,7 +56,6 @@ open FormalRV.System.SysProg FormalRV.QParamSys FormalRV.QParamSys.Parser
 set_option maxRecDepth 1000000
 
 /-! ## §1. ★★ THE TEXT COMES BACK — every listing, character for character.
-
 ⚠ THIS IS THE LOAD-BEARING CHECK IN THIS FILE.  It runs at elaboration and throws; a `#guard` that
 merely compared node counts would pass on a reader that silently dropped clauses.
 

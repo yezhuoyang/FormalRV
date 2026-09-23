@@ -1406,7 +1406,7 @@ theorem applyNat_env_matters_without_ground :
       ≠ Circ.applyNat [("q", 1)] (Circ.X (.var "q")) (fun _ => false) := by
   intro h
   have := congrFun h 0
-  simp [Circ.applyNat, setBit, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand] at this
+  simp [Circ.applyNat, setBit, nexpr_eval] at this
 
 /-- ...and that circuit is exactly the one §2 excludes. -/
 theorem the_excluded_circuit : ground (Circ.X (.var "q")) = false := rfl

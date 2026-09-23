@@ -344,7 +344,7 @@ theorem emLower (genv : GadgetEnv) (dim EW CB RB N gf : Nat) (env : VarEnv)
     --   at a bare `Nat`, so it cannot match until that reduces.
     rw [h0, hb (0 + k)]
     congr 1
-    simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand]
+    simp [nexpr_eval]
   rw [hg "expWire" EW hEWg, hg "cb" CB hCBg, hg "recBase" RB hRBg]
   -- ⚠ `simp only`, not `rw [Nat.zero_add, …]`: `rw` rewrites ALL instances of each
   --   INSTANTIATION, so the two distinct `0 + (… + k)` shapes take two rewrites and a third

@@ -699,7 +699,7 @@ theorem ventCellCirc_toBaseCom (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (off :
       = some (Com.embedU (FormalRV.Framework.BaseUCom.Rz (-Real.pi) (off + tE.eval env aenv))) := by
     show some (Com.embedU (FormalRV.Framework.BaseUCom.Rz
       (-(Real.pi / (2 : ℝ) ^ ((GExpr.lit 0).eval env aenv))) (off + tE.eval env aenv))) = _
-    norm_num [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand]
+    norm_num [nexpr_eval]
   rw [hz]
   rfl
 
@@ -722,7 +722,7 @@ theorem ventLoop_toBaseCom (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (off : Nat
   rw [h]
   congr 1
   rw [ventChainCom, List.foldl_map]
-  simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand]
+  simp [nexpr_eval]
 
 /-- ★★★★★★ **`ventCorrectAt` AT PAIR STRENGTH, ON THE SHIPPED SYNTAX.**  Whatever `toBaseCom`
     produces for the gadget's own `Circ.forRange`, its action on `|f⟩⟨g|` is the PRODUCT of the

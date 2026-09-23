@@ -36,7 +36,7 @@ theorem leaf_frameX (aenv : ArrEnv) (dim : Nat) (env : VarEnv) (k : Nat) :
         (Circ.seq Circ.skip (Circ.X (GExpr.add (GExpr.lit 0) (GExpr.var "i"))))
         (("i", 0 + k) :: env) 0
       = some (Com.useq Com.cskip (Com.embedU (BaseUCom.X k))) := by
-  simp [Circ.toBaseCom, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand]
+  simp [Circ.toBaseCom, nexpr_eval]
 
 /-- ★ …and the same leaf under the conditional.  ⚠ THE CONSTANT IS READ OUT OF `env` RATHER THAN
 PASSED IN: `cst` is a PROGRAM parameter, so its value at trip `k` is whatever the environment the
@@ -52,7 +52,7 @@ theorem leaf_frameX_ite (aenv : ArrEnv) (dim : Nat) (env : VarEnv) (k : Nat) :
   -- ⚠ the `if` is on the OUTSIDE on the left and INSIDE the `some` on the right; `apply_ite`
   --   is the whole difference.  A `by_cases` does not help: `simp` has already normalised both
   --   sides to the same test.
-  simp [Circ.toBaseCom, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, GPred.eval, apply_ite]
+  simp [Circ.toBaseCom, nexpr_eval, GPred.eval, apply_ite]
 
 /-- ★ `c_equiv` for the leaf the compiler emits: the seed `skip` is not a channel. -/
 theorem cskip_leaf {dim : Nat} (C : BaseCom dim) : c_equiv (Com.useq Com.cskip C) C :=

@@ -112,7 +112,7 @@ theorem loop_lowers (aenv : ArrEnv) (dim : Nat) (env : VarEnv) (ab mb ma : GExpr
           (Circ.seq Circ.skip (Circ.X (GExpr.add (GExpr.lit 0) (GExpr.var "i"))))).toBaseCom
             aenv dim env 0 = _
   rw [Circ.toBaseCom]
-  simp only [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, Nat.sub_zero, leaf_frameX aenv dim env]
+  simp only [nexpr_eval, Nat.sub_zero, leaf_frameX aenv dim env]
   exact foldl_option_some _ _ _
 
 /-- ★★★★★★ **`92_PauliLoop` SATISFIES ITS `.qppm` SPEC, AT EVERY `n`.** -/

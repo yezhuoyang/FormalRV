@@ -173,7 +173,7 @@ theorem mmts_cost (F mv mbv : Nat) (A D : GExpr) (env : List (String × Nat))
         (by simp only [List.map_cons, List.map_nil, hA, hD]; rfl)
         (by omega) rfl
         ({ t := 0, toff := 0, cliff := 3, rot := 0, meas := 0 } : Cost) mbv
-        (by simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, FormalRV.Symbolic.NExpr.subst])
+        (by simp [nexpr_eval, FormalRV.Symbolic.NExpr.subst])
         (fun k => rfl)]
   simp [Nat.mul_comm]
 
@@ -201,9 +201,9 @@ theorem mmc_cost (F m Nv av mbv : Nat) (A B C D : GExpr) (env : List (String × 
         (fun k => by
           exact maCtrlModAddConst_cost F m Nv ((av * 2 ^ k) % Nv)
             (3 * (m + 1) + 5 + k) (3 * (m + 1) + 5 + mbv) _ _ _ _ _ (("k", 0 + k) :: env)
-            rfl rfl (by simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, FormalRV.Symbolic.NExpr.subst]) (by simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, FormalRV.Symbolic.NExpr.subst])
-            (by simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, FormalRV.Symbolic.NExpr.subst]))]
-  simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, FormalRV.Symbolic.NExpr.subst, Finset.sum_const, Finset.card_range]
+            rfl rfl (by simp [nexpr_eval, FormalRV.Symbolic.NExpr.subst]) (by simp [nexpr_eval, FormalRV.Symbolic.NExpr.subst])
+            (by simp [nexpr_eval, FormalRV.Symbolic.NExpr.subst]))]
+  simp [nexpr_eval, FormalRV.Symbolic.NExpr.subst, Finset.sum_const, Finset.card_range]
 
 /-- ### §3c `maModMultInPlace` — THREE STAGES, `cost_seq` twice.
     ⚠ Stage 3's multiplier is `(N − ainv) % N`, a DIFFERENT constant, so its fold is a second Σ. -/

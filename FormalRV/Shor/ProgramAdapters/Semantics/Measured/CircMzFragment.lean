@@ -2381,8 +2381,8 @@ theorem demoGadget_dSafe_refuses_a_placed_band :
   intro h
   obtain ⟨-, -, hk⟩ := h
   -- the loop cell's `dSafe` carries `off = 0` (`dSafe_mz`'s `hoff`), and here `off` is `0 + 8`
-  have h0 := (hk 0 (by simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand])).1
-  simp [GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand] at h0
+  have h0 := (hk 0 (by simp [nexpr_eval])).1
+  simp [nexpr_eval] at h0
 
 /-- **★★★★ THE ENGINE, EXERCISED.**  A measured composite gadget's density channel, obtained from
 the general rule with no gadget-specific argument. -/

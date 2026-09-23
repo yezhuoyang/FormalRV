@@ -415,7 +415,7 @@ summand is multiplied by `1` and the other by `0`. -/
 theorem ifLt_image_eval (env : String → Nat) (x y a b : IdxExpr) :
     (IdxExpr.add (.mul (ltI x y) a) (.mul (notI (ltI x y)) b)).eval env
       = if x.eval env < y.eval env then a.eval env else b.eval env := by
-  simp only [IdxExpr.eval_lit, IdxExpr.eval_var, IdxExpr.eval_add, IdxExpr.eval_sub, IdxExpr.eval_mul, IdxExpr.eval_pow, IdxExpr.eval_div, IdxExpr.eval_mod, IdxExpr.eval_arr, IdxExpr.eval_tableMax, IdxExpr.eval_ifLt, IdxExpr.eval_recBand, ltI, notI]
+  simp only [nexpr_eval, ltI, notI]
   by_cases h : x.eval env < y.eval env
   · have h1 : 1 - (y.eval env - x.eval env) = 0 := by omega
     simp [h, h1]
@@ -451,7 +451,7 @@ theorem ofGPred_is_guard {p : GPred} {g : IdxExpr} (h : ofGPred p = .ok g)
         | ok n' =>
           simp only [ofGPred, hc, hn, bind, Except.bind, pure, Except.pure] at h
           cases h
-          simp only [eqI, IdxExpr.eval_lit, IdxExpr.eval_var, IdxExpr.eval_add, IdxExpr.eval_sub, IdxExpr.eval_mul, IdxExpr.eval_pow, IdxExpr.eval_div, IdxExpr.eval_mod, IdxExpr.eval_arr, IdxExpr.eval_tableMax, IdxExpr.eval_ifLt, IdxExpr.eval_recBand]
+          simp only [eqI, nexpr_eval]
           exact Nat.sub_le _ _
   | isZero e =>
       cases he : ofGExpr e with
@@ -459,13 +459,13 @@ theorem ofGPred_is_guard {p : GPred} {g : IdxExpr} (h : ofGPred p = .ok g)
       | ok e'    =>
           simp [ofGPred, he] at h
           cases h
-          simp [eqI, IdxExpr.eval_lit, IdxExpr.eval_var, IdxExpr.eval_add, IdxExpr.eval_sub, IdxExpr.eval_mul, IdxExpr.eval_pow, IdxExpr.eval_div, IdxExpr.eval_mod, IdxExpr.eval_arr, IdxExpr.eval_tableMax, IdxExpr.eval_ifLt, IdxExpr.eval_recBand]
+          simp [eqI, nexpr_eval]
   | nonzero e =>
       cases he : ofGExpr e with
       | error m  => simp [ofGPred, he] at h
       | ok e'    =>
           simp [ofGPred, he] at h
           cases h
-          simp [ltI, IdxExpr.eval_lit, IdxExpr.eval_var, IdxExpr.eval_add, IdxExpr.eval_sub, IdxExpr.eval_mul, IdxExpr.eval_pow, IdxExpr.eval_div, IdxExpr.eval_mod, IdxExpr.eval_arr, IdxExpr.eval_tableMax, IdxExpr.eval_ifLt, IdxExpr.eval_recBand]
+          simp [ltI, nexpr_eval]
 
 end FormalRV.QParamQEC

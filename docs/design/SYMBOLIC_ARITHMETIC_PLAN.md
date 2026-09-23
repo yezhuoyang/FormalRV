@@ -988,6 +988,33 @@ session report; the list is `compiler/_scratch/canon/merge/rewritten_foreign.txt
 
 **The main-tree build, three rounds (2026-09-22).**  Round 1: 11,240 of 11,467 jobs built, 34 red; round 2 (incremental): 16 red; round 3: the pre-existing set only.  Every red module is one of: red at HEAD or in the pre-migration baseline with the same error text (the QParam examples, ParserCheck, the Kernel frame modules, CostSymFast, CallInv, the moved semantics pins, the modmult and DJ/Grover artifact pins); or broken by another lane's uncommitted change (NparHPin against the rewritten .qppm map reader, ResourceControls and SystemDemos.Proof against the 19 September .sysprog regeneration, RenderCheck against the fmt 31 print tweak kept for its owner).  Carrier fallout found in other lanes' new modules and fixed in place: missing ifLt/recBand arms in 12 index definitions and their closure proofs, one untyped lambda environment in 20 places, bare equation-lemma names in 126 files whose layer namespace is not open, one table-maximum proof (TableMax), one bound definition (ExprBounds), and AncBand's normaliser, which lacked three committed QECStmt constructors.  SystemDemos.Proof binds nine listings and dies without output after about twenty minutes; each listing binds alone (2 to 7 minutes), so that is the module's scale, not the carrier.
 
+### 2026-09-22 — Using the one carrier: one simp set, one canonicaliser, 31,051 names fewer
+
+**The proof-side payoff of §9, first instalment.**  With `GExpr = IdxExpr = NExpr`, "evaluate this
+index expression" is one operation, so it gets ONE name in proofs: the registered simp set
+`nexpr_eval` (`Core/Symbolic/EvalSimp.lean` registers it; `EvalSimpCore.lean`, `QParam/GateLang.lean`
+and `QParamQEC/IdxExpr.lean` tag the evaluator's equation lemmas into it, next to where they are
+stated).  Every `simp`/`simpa`/`simp_all`/`dsimp` list that spelled the twelve equations out —
+1,664 lists in 812 files, most of them written by the migration's own rewriter — now says
+`simp only [nexpr_eval, …]` (`collapse_simpset.py`, innermost lists first).
+
+★ The set is EXACTLY the equations.  The companions that ride along in those lists
+(`List.find?_cons`, `Option.getD_some`, `Nat.zero_add`, `GPred.eval`, `NExpr.subst`, measured at
+139/108/102/93/75 occurrences) were deliberately left out and left explicit: putting them in the
+set would have made 1,600 other lists rewrite further than they did, and the point of this step
+is to shorten proofs without changing a single one's behaviour.  A second, opt-in set carrying the
+companions is the natural next step once a lane wants it.
+
+**One canonicaliser.**  `QParamQEC/NExprOfGExpr.lean` and `NExprOfIdxExpr.lean` had become
+byte-for-byte twins (`canon` + three theorems each); they are gone, replaced by
+`Core/Symbolic/Canon.lean` (`NExpr.canon`, `canon_eval`, `eval_eq_of_norm_eq`, `eval_le_of_norm_le`,
+generic over the environment).  `QParamPPM/CanonExprs.lean` and `scripts/CheckNatPolyAgreement.lean`
+name it.  Root imports updated.
+
+**What this does not yet do.**  It does not move arithmetic proofs onto `nexpr_eq`/`nexpr_le`; that
+is per-proof work in the lanes.  It does not touch `rw`/`unfold` lists (a simp set is not a rewrite
+rule).  The `.sysprog` corpus and the owner decisions of §5 are unchanged.
+
 ### What the owner decides next
 
 Everything that could be done without a ruling is done. Open decisions, restated from §5 with

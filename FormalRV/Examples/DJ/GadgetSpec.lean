@@ -1403,7 +1403,7 @@ theorem dj_R_holds : ∃ ce : CostExpr,
   simp only [foldl_const_cliff, foldl_guard_cost]
   simp [cost_add_eq, List.length_range, djCost, djN, djA, FormalRV.QParamSpec.Programs.v,
     FormalRV.QParamSpec.Programs.n0, FormalRV.QParamSpec.Oracles.v, FormalRV.QParamSpec.Oracles.n0, GPred.subst, FormalRV.Symbolic.NExpr.subst,
-    GPred.eval, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, Nat.sub_zero, Nat.zero_add, popCountBelow_eq_filter_length,
+    GPred.eval, nexpr_eval, Nat.sub_zero, Nat.zero_add, popCountBelow_eq_filter_length,
     Cost.mk.injEq]
   omega
 
