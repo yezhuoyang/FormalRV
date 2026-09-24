@@ -68,6 +68,7 @@ import FormalRV.QFT.ControlledRzCommute
 import FormalRV.Shor.Program.Layering
 import FormalRV.Shor.Program.WiresFootprint
 import FormalRV.Verifier.ProofGate
+import FormalRV.Core.Symbolic.EvalSimpEnvSet
 
 -- Same hygiene as `Lang/Elab.lean`: an auto-bound implicit in a THEOREM STATEMENT is a vacuity
 -- hazard (a mistyped identifier silently becomes a fresh universal variable).
@@ -128,16 +129,8 @@ Restated locally (two lines each) rather than imported: `Lang/Ex1_ParallelH.lean
 two facts for its own gadget, and importing a whole exercise for them would couple two independent
 exercises. These are lemmas about `GExpr.eval`, not a spec, so `SPEC_NORM` rule 4 does not apply. -/
 
-/-- A `cons` under a DIFFERENT name is transparent. -/
-private theorem eval_var_cons_ne {v w : String} (h : (v == w) = false) (m : Nat)
-    (env : VarEnv) (aenv : ArrEnv) :
-    (GExpr.var w).eval ((v, m) :: env) aenv = (GExpr.var w).eval env aenv := by
-  simp [nexpr_eval, List.find?, h]
-
-/-- A `cons` under the SAME name shadows whatever was there. -/
-private theorem eval_var_cons_self (v : String) (m : Nat) (env : VarEnv) (aenv : ArrEnv) :
-    (GExpr.var v).eval ((v, m) :: env) aenv = m := by
-  simp [nexpr_eval, List.find?]
+-- the three variable-lookup facts every loop-body proof needs are stated ONCE on the carrier (`Core/Symbolic/EvalSimpEnvSet.lean`, members of `nexpr_env`); this module used to prove its own copies
+export FormalRV.Symbolic.NExpr (eval_var_cons_ne eval_var_cons_self)
 
 /-! ## §2. LAYER 1 — ELABORATION
 

@@ -62,6 +62,8 @@ import FormalRV.Core.Symbolic.Pins
 import FormalRV.Core.Symbolic.Canon
 import FormalRV.Core.Symbolic.EvalSimp
 import FormalRV.Core.Symbolic.EvalSimpCore
+import FormalRV.Core.Symbolic.EvalSimpEnv
+import FormalRV.Core.Symbolic.EvalSimpEnvSet
 import FormalRV.Core.Symbolic.TacticPins
 import FormalRV.QParamPPM.CanonExprs
 import FormalRV.QParamSpec.Basis.SExprNatPins

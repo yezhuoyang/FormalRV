@@ -25,6 +25,7 @@
   it, which every consumer is — picks the lemmas up unqualified and needs no call-site edit.
 -/
 import FormalRV.QParam.GateLang
+import FormalRV.Core.Symbolic.EvalSimpEnvSet
 import FormalRV.Verifier.ProofGate
 
 namespace FormalRV.Shor.Program.GateLang
@@ -41,19 +42,8 @@ theorem gateShift_zero (g : Gate) : gateShift 0 g = g := by
   | CCX a b c => simp [gateShift]
   | seq a b iha ihb => simp [gateShift, iha, ihb]
 
-/-- **A `cons` UNDER A DIFFERENT NAME IS INVISIBLE TO A VARIABLE READ.**  `GExpr.eval` looks a
-variable up with `List.find?`, so a leading binding for a different name is skipped. -/
-theorem eval_var_cons_ne {v w : String} (h : (v == w) = false) (m : Nat)
-    (env : VarEnv) (aenv : ArrEnv) :
-    (GExpr.var w).eval ((v, m) :: env) aenv = (GExpr.var w).eval env aenv := by
-  simp [nexpr_eval, List.find?, h]
-
-/-! ## ⚠ ANTI-VACUITY — both hypotheses are load-bearing. -/
-
-/-- ⚠ A `cons` under the SAME name SHADOWS, so the `(v == w) = false` hypothesis is not decoration. -/
-theorem eval_var_cons_self (v : String) (m : Nat) (env : VarEnv) (aenv : ArrEnv) :
-    (GExpr.var v).eval ((v, m) :: env) aenv = m := by
-  simp [nexpr_eval, List.find?]
+-- the three variable-lookup facts every loop-body proof needs are stated ONCE on the carrier (`Core/Symbolic/EvalSimpEnvSet.lean`, members of `nexpr_env`); this module used to prove its own copies
+export FormalRV.Symbolic.NExpr (eval_var_cons_ne eval_var_cons_self)
 
 /-- ⚠ AND A NONZERO SHIFT IS NOT THE IDENTITY, so `gateShift_zero` is not `gateShift`'s only law. -/
 theorem gateShift_succ_ne : gateShift 1 (Gate.X 0) ≠ Gate.X 0 := by decide
@@ -61,6 +51,6 @@ theorem gateShift_succ_ne : gateShift 1 (Gate.X 0) ≠ Gate.X 0 := by decide
 /-! ## The CI gates the deleted copies used to carry, now carried once. -/
 
 #verify_clean FormalRV.Shor.Program.GateLang.gateShift_zero
-#verify_clean FormalRV.Shor.Program.GateLang.eval_var_cons_ne
+#verify_clean FormalRV.Symbolic.NExpr.eval_var_cons_ne
 
 end FormalRV.Shor.Program.GateLang

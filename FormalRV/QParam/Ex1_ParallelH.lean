@@ -59,6 +59,7 @@ import FormalRV.QParam.Ex1_HBandWires
 import FormalRV.QParam.Elab
 import FormalRV.Shor.Program.GateLangLower
 import FormalRV.Core.DensitySem
+import FormalRV.Core.Symbolic.EvalSimpEnvSet
 
 -- Same hygiene as `Lang/Elab.lean`: an auto-bound implicit in a THEOREM STATEMENT is a vacuity
 -- hazard (a mistyped identifier silently becomes a fresh universal variable).
@@ -95,23 +96,8 @@ theorem hLayer_owner :
 
 /-! ### Environment lookup — the two facts the binder discipline needs -/
 
-/-- A `cons` under a DIFFERENT name is transparent. -/
-theorem eval_var_cons_ne {v w : String} (h : (v == w) = false) (m : Nat)
-    (env : VarEnv) (aenv : ArrEnv) :
-    (GExpr.var w).eval ((v, m) :: env) aenv = (GExpr.var w).eval env aenv := by
-  simp [nexpr_eval, List.find?, h]
-
-/-- A `cons` under the SAME name shadows whatever was there. -/
-theorem eval_var_cons_self (v : String) (m : Nat) (env : VarEnv) (aenv : ArrEnv) :
-    (GExpr.var v).eval ((v, m) :: env) aenv = m := by
-  simp [nexpr_eval, List.find?]
-
-/-- **AN UNBOUND PARAMETER EVALUATES TO `0`.** `GExpr.eval` ends its `var` arm in `.getD 0`
-    (`GateLang.lean:57`), so a name that is not in the environment is not an error — it is zero. -/
-theorem eval_var_unbound (nv : String) (env : VarEnv) (aenv : ArrEnv)
-    (h : env.find? (fun p => p.1 == nv) = none) :
-    (GExpr.var nv).eval env aenv = 0 := by
-  simp [nexpr_eval, h]
+-- the three variable-lookup facts every loop-body proof needs are stated ONCE on the carrier (`Core/Symbolic/EvalSimpEnvSet.lean`, members of `nexpr_env`); this module used to prove its own copies
+export FormalRV.Symbolic.NExpr (eval_var_cons_ne eval_var_cons_self eval_var_unbound)
 
 /-! ## §2. LAYER 1 — ELABORATION
 
@@ -137,7 +123,7 @@ theorem elab_hLayer (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat) (env : VarEnv)
   rw [elab_H]
   congr 2
   show (GExpr.add (.var bv) (.var iv)).eval ((iv, 0 + k) :: env) aenv = _
-  simp [nexpr_eval, List.find?, hne]
+  simp [nexpr_eval, nexpr_env, hne]
 
 /-- **ZERO TRIP, LAYER 1.** Width `0` elaborates to `skip` — not to a failure, not to an `Option`.
     Stated at an abstract environment via the hypothesis, so it is not a toy instance. -/
@@ -678,16 +664,16 @@ theorem elab_hLayer_capture (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat) (env : 
   rw [elab_H]
   congr 2
   show (GExpr.add (.var bv) (.var bv)).eval ((bv, 0 + k) :: env) aenv = _
-  simp [nexpr_eval, List.find?]
+  simp [nexpr_eval, nexpr_env]
 
 end FormalRV.QParam.Ex1
 
 /-! ## §7. Verifier gate -/
 
 #verify_clean FormalRV.QParam.Ex1.hLayer_owner
-#verify_clean FormalRV.QParam.Ex1.eval_var_cons_ne
-#verify_clean FormalRV.QParam.Ex1.eval_var_cons_self
-#verify_clean FormalRV.QParam.Ex1.eval_var_unbound
+#verify_clean FormalRV.Symbolic.NExpr.eval_var_cons_ne
+#verify_clean FormalRV.Symbolic.NExpr.eval_var_cons_self
+#verify_clean FormalRV.Symbolic.NExpr.eval_var_unbound
 #verify_clean FormalRV.QParam.Ex1.elab_hLayer
 #verify_clean FormalRV.QParam.Ex1.elab_hLayer_zero_trip
 #verify_clean FormalRV.QParam.Ex1.elab_hLayer_peel

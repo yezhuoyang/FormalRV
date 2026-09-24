@@ -1015,6 +1015,42 @@ name it.  Root imports updated.
 is per-proof work in the lanes.  It does not touch `rw`/`unfold` lists (a simp set is not a rewrite
 rule).  The `.sysprog` corpus and the owner decisions of §5 are unchanged.
 
+### 2026-09-24 — Pilot: does the one carrier make proofs shorter?  Measured, not assumed
+
+**A. Duplicated evaluation lemmas, retired.**  Six modules proved their own copies of the three
+variable-lookup facts (a `cons` of a different name is skipped, a `cons` of the same name shadows,
+an unbound name reads `0`) — ten copies in all.  They are now stated once on the carrier in
+`Core/Symbolic/EvalSimpEnvSet.lean` (`NExpr.eval_var_cons_ne`, `eval_var_cons_self`,
+`eval_var_unbound`, `eval_var_nil`), and the three tracked modules take them by `export`:
+`QParam/GateLangLemmas.lean` 66 → 56 lines, `QParam/ExH_QFT.lean` 1,400 → 1,393 (elaboration
+81 s → 71 s), `QParam/Ex1_ParallelH.lean` 724 → 710, all clean.  The copies in the moved Gidney
+audit modules are their owners' to retire.
+
+**B. The opt-in companion set `nexpr_env`** (`EvalSimpEnv.lean` registers it, `EvalSimpEnvSet.lean`
+tags the association-list lookup lemmas, the three `Nat` identities and the four lookup facts).
+⚠ Measured limit: putting it into an EXISTING `simp only` list rewrites further than the original
+did, and a `show` pattern downstream stops matching (two proofs in `Ex1_ParallelH`).  So the set is
+for new proofs and for lists with no shape-sensitive successor; the mechanical collapse stays at
+`nexpr_eval` exactly.  In the two Examples files with the most evaluation (`Grover/GadgetSpec`,
+`Ex1_ParallelH`) the lists were already minimal after the collapse: the remaining `omega` calls are
+band arithmetic (`base + i - base = i`), not expression evaluation.
+
+**C. The verified normaliser as a tactic** (`nexpr_eq` on `simp only [defs, nexpr_eval]` goals):
+not yet measured — the experiment's lane (`Examples/Grover/CCXCompact*`) is outside the root's
+import closure and carried pre-migration oleans, and rebuilding it concurrently with the full build
+clobbered both (see below).  It is queued behind the next full round.
+
+**Where "the tree compiles" applies.**  Of 5,865 modules under `FormalRV/`, 1,684 are in the root's
+import closure that `lake build` validates; 2,983 still carried pre-migration oleans and 1,198 had
+never been built — other lanes' untracked modules (`Audit/CompilationApproximation_2026_09_05` 760,
+`Examples/CompilerExport` 295, `Audit/Gidney2025` 297, …).  They meet the carrier only when their
+owners build them; the respellings are in place, the rest is unknown.  Registering a lane in the
+root import is the owner's call and is what would put it under the full build's guarantee.
+
+⚠ **Incident, and the rule it re-taught.**  A targeted `lake build` started while the full round 5
+was running clobbered 15 oleans (`failed to open file … CircMzFragment.olean`); the round had to be
+repeated.  One lake build at a time on the shared cache.
+
 ### What the owner decides next
 
 Everything that could be done without a ruling is done. Open decisions, restated from §5 with
