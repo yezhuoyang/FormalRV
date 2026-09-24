@@ -14,10 +14,12 @@ let enable () =
   enabled := true;
   Progc.render_normalizer := Some Canon_service.canon_gexpr;
   Qec_print.render_normalizer := Some Canon_service.canon_idx;
+  Qec_ast.width_normalizer := Some Canon_service.canon_idx;
   Sys_ast.render_normalizer := Some Canon_service.canon_idx
 
 let disable () =
   enabled := false;
   Progc.render_normalizer := None;
   Qec_print.render_normalizer := None;
+  Qec_ast.width_normalizer := None;
   Sys_ast.render_normalizer := None

@@ -1,4 +1,4 @@
-params  bits, cm, N, Ninv, pBase, wBase, accBase, addBase, wExp, wMul, W, w, gSep, pieceLen, addrZone, expWire, recBase, numMults, numWin, numWinMul, tSize, ctrl, cb, nA, ehM, ehL, ehD, recSlots
+params  bits, cm, N, Ninv, pBase, wBase, accBase, addBase, wExp, wMul, W, w, gSep, pieceLen, addrZone, expWire, recBase, numMults, numWin, numWinMul, tSize, ctrl, cb, nA, ehM, ehL, ehD, g, gInv, recSlots
 amps    α
 
 define bit(e, k)           = (e >> k) % 2
@@ -22,6 +22,13 @@ define copyWindow(0, f, w, yBase, j, addrBase)   = f
 define copyWindow(n+1, f, w, yBase, j, addrBase) = xorBitAt(copyWindow(n, f, w, yBase, j, addrBase), copyTgt(addrBase, n), bit(f, copySrc(w, yBase, j, n)))
 define ppSpec(k, a, S) = Π j < k . (1 - bit(S, j) + bit(S, j)*bit(a, j))
 define rev(x, n) = Σ i < n . bit(x, i)*2^(n - 1 - i)
+define geExpWord(wExp, nA, numMults, m, e) = rev(e, wExp)*2^(if m*wExp < nA then nA - (m + 1)*wExp else numMults*wExp - (m + 1)*wExp)
+define geFactor(N, g, gInv, wExp, nA, numMults, m, e) = if m*wExp < nA then g^geExpWord(wExp, nA, numMults, m, e)%N else gInv^((N + 1)*geExpWord(wExp, nA, numMults, m, e))%N
+define geSourceWindow(bits, gSep, pieceLen, wMul, k, y) = Σ i < wMul . (if k*wMul + i < pieceCount(bits, gSep)*pieceLen then bit(y, i)*2^(((k*wMul + i)//pieceLen)*gSep + (k*wMul + i)%pieceLen) else 0)
+define geTableValue(bits, N, g, gInv, wExp, wMul, gSep, pieceLen, nA, numMults, m, pass, k, a) = ((if pass = 0 then geFactor(N, g, gInv, wExp, nA, numMults, m, a%2^wExp) else N - geFactor(N, gInv, g, wExp, nA, numMults, m, a%2^wExp))*geSourceWindow(bits, gSep, pieceLen, wMul, k, a//2^wExp))%N
+define gePhaseCoeff(w, tOff, i, s) = (Σ a < 2^w . bit(T[tOff + a], i)*ppSpec(w, s, a))%2
+define gePhaseWord(w, tOff, i, lo) = Σ hi < 2^halfHi(w) . gePhaseCoeff(w, tOff, i, lo + 2^halfLo(w)*hi)*2^hi
+define runwayLookupAdd(bits, gSep, pieceLen, x, y) = Σ p < pieceCount(bits, gSep) . (((x//2^(p*pieceLen))%2^pieceLen + (y//2^(p*gSep))%2^gSep)%2^pieceLen)*2^(p*pieceLen)
 define bmodAbs(u, n) = if u%n < (n + 1)//2 then u%n else n - u%n
 define ehGoodPair(m, l, d, j, k) = bmodAbs(d*j + 2^m*k, 2^(l + m)) ≤ 2^(m - 2)
 define ehRootEq(p, d, N) = p*p + N = d*p
@@ -66,6 +73,14 @@ define tIdealRead(wExp, nA, m) = 2*(Σ i < wExp . min(ladderLen(wExp, nA, m, i),
 define rotIdealRead(wExp, nA, m) = 2*(Σ i < wExp . max(ladderLen(wExp, nA, m, i) - 1, 0))
 define cliffIdealRead(wExp, nA, m) = wExp + 2*(Σ i < wExp . ladderLen(wExp, nA, m, i))
 define ge2021Layout(bits, pBase, wBase, accBase, addBase, addrZone, expWire, recBase, ctrl, gSep, pieceLen, wExp, wMul, numMults, numWinMul) = pBase + regWidth(bits, gSep, pieceLen) ≤ wBase ∧ wBase + regWidth(bits, gSep, pieceLen) ≤ addrZone ∧ addrZone + numWinMul*zoneStride(wExp, wMul) ≤ accBase ∧ accBase + bits ≤ addBase ∧ addBase + bits + 1 ≤ expWire ∧ expWire + numMults*wExp ≤ recBase ∧ recBase + numMults*wExp ≤ ctrl ∧ ctrl < dim
+define geAdderCarry(k, x, y) = ((x%2^k) + (y%2^k))//2^k
+define geAdderMiddle(n, x, y) = Σ j < n . (geAdderCarry(j+1, x, y) ⊕ bit(y, j+1))*2^j
+define gePassSum(wExp, wMul, y, e, m, pass, numWinMul, tSize) = Σ k < numWinMul . T[((2*m + pass)*numWinMul + k)*tSize + e + 2^wExp*((y >> (k*wMul))%2^wMul)]
+define geMulP(bits, wExp, wMul, x, y, e, m, numWinMul, tSize) = if m%2 = 0 then (x + gePassSum(wExp, wMul, (y + gePassSum(wExp, wMul, x, e, m, 0, numWinMul, tSize))%2^bits, e, m, 1, numWinMul, tSize))%2^bits else (x + gePassSum(wExp, wMul, y, e, m, 0, numWinMul, tSize))%2^bits
+define geMulW(bits, wExp, wMul, x, y, e, m, numWinMul, tSize) = if m%2 = 0 then (y + gePassSum(wExp, wMul, x, e, m, 0, numWinMul, tSize))%2^bits else (y + gePassSum(wExp, wMul, (x + gePassSum(wExp, wMul, y, e, m, 0, numWinMul, tSize))%2^bits, e, m, 1, numWinMul, tSize))%2^bits
+define geModStep(bits, wExp, wMul, state, e, m, numWinMul, tSize) = geMulP(bits, wExp, wMul, state%2^bits, state//2^bits, (e >> (m*wExp))%2^wExp, m, numWinMul, tSize) + 2^bits*geMulW(bits, wExp, wMul, state%2^bits, state//2^bits, (e >> (m*wExp))%2^wExp, m, numWinMul, tSize)
+define geModState(0, bits, wExp, wMul, x, y, e, numWinMul, tSize) = x + 2^bits*y
+define geModState(r+1, bits, wExp, wMul, x, y, e, numWinMul, tSize) = geModStep(bits, wExp, wMul, geModState(r, bits, wExp, wMul, x, y, e, numWinMul, tSize), e, r, numWinMul, tSize)
 
 gadget cosetPrepFromZero(bits, cm, N, Ninv, k, regBase, accBase, addBase):
   hadamards(regBase, cm) @ id()
@@ -79,11 +94,11 @@ gadget mulInPlaceConst(bits, cst, cstInv, regBase, accBase, addBase):
 
 gadget mulAccConst(bits, cst, srcBase, accBase, addBase):
   for 0 <= i < bits:
-    ctrlAddConst(bits, (cst·2^(i)) mod 2^(bits), srcBase+i, accBase, addBase) @ id()
+    ctrlAddConst(bits, (cst·2^(i)) mod 2^(bits), i+srcBase, accBase, addBase) @ id()
 
 gadget mulAccConstLow(bits, low, cst, srcBase, accBase, addBase):
   for 0 <= i < low:
-    ctrlAddConst(bits, (cst·2^(i)) mod 2^(bits), srcBase+i, accBase, addBase) @ id()
+    ctrlAddConst(bits, (cst·2^(i)) mod 2^(bits), i+srcBase, accBase, addBase) @ id()
 
 gadget mulFromLowConst(bits, low, cst, cstInv, regBase, accBase, addBase):
   mulAccConstLow(bits, low, cst, regBase, accBase, addBase) @ id()
@@ -103,27 +118,27 @@ gadget addConstInto(bits, cst, accBase, addBase):
 gadget cPrepMasked(ctrlIdx, addBase, cst, n):
   for 0 <= i < n:
     if (cst >> i) % 2 = 1:
-      prepare |Y+> -> anc[0+0+i·3+0+0]
-      measure Z q[ctrlIdx] X q[addBase+i] Z anc[0+0+i·3+0+0] -> m[i·6]
-      measure X anc[0+0+i·3+0+0] -> m[i·6+1]
-      when m[i·6]:
+      prepare |Y+> -> anc[3·i]
+      measure Z q[ctrlIdx] X q[addBase+i] Z anc[3·i] -> m[6·i]
+      measure X anc[3·i] -> m[6·i+1]
+      when m[6·i]:
         frame Z q[ctrlIdx] X q[addBase+i]
-      when m[i·6+1]:
+      when m[6·i+1]:
         frame Z q[ctrlIdx] X q[addBase+i]
-      prepare |Y+> -> anc[0+0+i·3+0+1]
-      measure Z q[ctrlIdx] Z anc[0+0+i·3+0+1] -> m[i·6+2]
-      measure X anc[0+0+i·3+0+1] -> m[i·6+2+1]
-      when m[i·6+2]:
+      prepare |Y+> -> anc[3·i+1]
+      measure Z q[ctrlIdx] Z anc[3·i+1] -> m[6·i+2]
+      measure X anc[3·i+1] -> m[6·i+3]
+      when m[6·i+2]:
         frame Z q[ctrlIdx]
-      when m[i·6+2+1]:
+      when m[6·i+3]:
         frame Z q[ctrlIdx]
       frame Z q[ctrlIdx]
-      prepare |Y+> -> anc[0+0+i·3+0+2]
-      measure X q[addBase+i] Z anc[0+0+i·3+0+2] -> m[i·6+4]
-      measure X anc[0+0+i·3+0+2] -> m[i·6+4+1]
-      when m[i·6+4]:
+      prepare |Y+> -> anc[3·i+2]
+      measure X q[addBase+i] Z anc[3·i+2] -> m[6·i+4]
+      measure X anc[3·i+2] -> m[6·i+5]
+      when m[6·i+4]:
         frame X q[addBase+i]
-      when m[i·6+4+1]:
+      when m[6·i+5]:
         frame X q[addBase+i]
       frame X q[addBase+i]
 
@@ -134,29 +149,29 @@ gadget cPrepConst(addBase, cst, n):
 
 gadget cxCascade(n, cStride, cBase, tStride, tBase):
   for 0 <= i < n:
-    prepare |Y+> -> anc[0+0+i·3+0]
-    measure Z q[cBase+cStride·i] X q[tBase+tStride·i] Z anc[0+0+i·3+0] -> m[i·6]
-    measure X anc[0+0+i·3+0] -> m[i·6+1]
-    when m[i·6]:
-      frame Z q[cBase+cStride·i] X q[tBase+tStride·i]
-    when m[i·6+1]:
-      frame Z q[cBase+cStride·i] X q[tBase+tStride·i]
-    prepare |Y+> -> anc[0+0+i·3+1]
-    measure Z q[cBase+cStride·i] Z anc[0+0+i·3+1] -> m[i·6+2]
-    measure X anc[0+0+i·3+1] -> m[i·6+2+1]
-    when m[i·6+2]:
+    prepare |Y+> -> anc[3·i]
+    measure Z q[cBase+cStride·i] X q[i·tStride+tBase] Z anc[3·i] -> m[6·i]
+    measure X anc[3·i] -> m[6·i+1]
+    when m[6·i]:
+      frame Z q[cBase+cStride·i] X q[i·tStride+tBase]
+    when m[6·i+1]:
+      frame Z q[cBase+cStride·i] X q[i·tStride+tBase]
+    prepare |Y+> -> anc[3·i+1]
+    measure Z q[cBase+cStride·i] Z anc[3·i+1] -> m[6·i+2]
+    measure X anc[3·i+1] -> m[6·i+3]
+    when m[6·i+2]:
       frame Z q[cBase+cStride·i]
-    when m[i·6+2+1]:
+    when m[6·i+3]:
       frame Z q[cBase+cStride·i]
     frame Z q[cBase+cStride·i]
-    prepare |Y+> -> anc[0+0+i·3+2]
-    measure X q[tBase+tStride·i] Z anc[0+0+i·3+2] -> m[i·6+4]
-    measure X anc[0+0+i·3+2] -> m[i·6+4+1]
-    when m[i·6+4]:
-      frame X q[tBase+tStride·i]
-    when m[i·6+4+1]:
-      frame X q[tBase+tStride·i]
-    frame X q[tBase+tStride·i]
+    prepare |Y+> -> anc[3·i+2]
+    measure X q[i·tStride+tBase] Z anc[3·i+2] -> m[6·i+4]
+    measure X anc[3·i+2] -> m[6·i+5]
+    when m[6·i+4]:
+      frame X q[i·tStride+tBase]
+    when m[6·i+5]:
+      frame X q[i·tStride+tBase]
+    frame X q[i·tStride+tBase]
 
 gadget accYSwapG(bits, aBase, aStride, yBase, yStride):
   cxCascade(bits, aStride, aBase, yStride, yBase) @ id()
@@ -176,359 +191,359 @@ gadget relocMajChain(n, accBase, addBase):
 
 gadget relocUmaChainRev(n, accBase, addBase):
   for 0 <= k < n:
-    if n-1-k = 0:
+    if n-(k+1) = 0:
       cuccaroUMA(addBase+n, accBase, addBase) @ id()
     else:
-      cuccaroUMA(addBase+n-2-k, accBase+n-1-k, addBase+n-1-k) @ id()
+      cuccaroUMA(addBase+n-(k+2), accBase+n-(k+1), addBase+n-(k+1)) @ id()
 
 gadget cuccaroMAJ(a, b, cin):
-  prepare |Y+> -> anc[0+0]
-  measure Z q[cin] X q[b] Z anc[0+0] -> m[0]
-  measure X anc[0+0] -> m[1]
+  prepare |Y+> -> anc[0]
+  measure Z q[cin] X q[b] Z anc[0] -> m[0]
+  measure X anc[0] -> m[1]
   when m[0]:
     frame Z q[cin] X q[b]
   when m[1]:
     frame Z q[cin] X q[b]
   frame Z q[cin]
-  prepare |Y+> -> anc[0+1]
-  measure X q[b] Z anc[0+1] -> m[2]
-  measure X anc[0+1] -> m[3]
+  prepare |Y+> -> anc[1]
+  measure X q[b] Z anc[1] -> m[2]
+  measure X anc[1] -> m[3]
   when m[2]:
     frame X q[b]
   when m[3]:
     frame X q[b]
   frame X q[b]
-  prepare |Y+> -> anc[0+2]
-  measure Z q[cin] X q[a] Z anc[0+2] -> m[4]
-  measure X anc[0+2] -> m[5]
+  prepare |Y+> -> anc[2]
+  measure Z q[cin] X q[a] Z anc[2] -> m[4]
+  measure X anc[2] -> m[5]
   when m[4]:
     frame Z q[cin] X q[a]
   when m[5]:
     frame Z q[cin] X q[a]
-  prepare |Y+> -> anc[0+3]
-  measure X q[a] Z anc[0+3] -> m[6]
-  measure X anc[0+3] -> m[7]
+  prepare |Y+> -> anc[3]
+  measure X q[a] Z anc[3] -> m[6]
+  measure X anc[3] -> m[7]
   when m[6]:
     frame X q[a]
   when m[7]:
     frame X q[a]
   frame X q[a]
-  prepare |Y+> -> anc[0+4]
-  measure Z q[cin] Z anc[0+4] -> m[8]
-  measure X anc[0+4] -> m[9]
+  prepare |Y+> -> anc[4]
+  measure Z q[cin] Z anc[4] -> m[8]
+  measure X anc[4] -> m[9]
   when m[8]:
     frame Z q[cin]
   when m[9]:
     frame Z q[cin]
-  prepare |Y+> -> anc[0+5]
-  measure X q[cin] Z anc[0+5] -> m[10]
-  measure X anc[0+5] -> m[11]
+  prepare |Y+> -> anc[5]
+  measure X q[cin] Z anc[5] -> m[10]
+  measure X anc[5] -> m[11]
   when m[10]:
     frame X q[cin]
   when m[11]:
     frame X q[cin]
   frame Z q[cin]
-  prepare |T> -> anc[0+6]
-  measure Z q[a] Z anc[0+6] -> m[12]
-  measure X anc[0+6] -> m[13]
+  prepare |T> -> anc[6]
+  measure Z q[a] Z anc[6] -> m[12]
+  measure X anc[6] -> m[13]
   when m[13]:
     frame Z q[a]
   when m[12]:
-    prepare |Y+> -> anc[0+6+1]
-    measure Z q[a] Z anc[0+6+1] -> m[14]
-    measure X anc[0+6+1] -> m[15]
+    prepare |Y+> -> anc[7]
+    measure Z q[a] Z anc[7] -> m[14]
+    measure X anc[7] -> m[15]
     when m[14]:
       frame Z q[a]
     when m[15]:
       frame Z q[a]
-  prepare |T> -> anc[0+9]
-  measure Z q[b] Z anc[0+9] -> m[16]
-  measure X anc[0+9] -> m[17]
+  prepare |T> -> anc[9]
+  measure Z q[b] Z anc[9] -> m[16]
+  measure X anc[9] -> m[17]
   when m[17]:
     frame Z q[b]
   when m[16]:
-    prepare |Y+> -> anc[0+9+1]
-    measure Z q[b] Z anc[0+9+1] -> m[18]
-    measure X anc[0+9+1] -> m[19]
+    prepare |Y+> -> anc[10]
+    measure Z q[b] Z anc[10] -> m[18]
+    measure X anc[10] -> m[19]
     when m[18]:
       frame Z q[b]
     when m[19]:
       frame Z q[b]
-  prepare |T> -> anc[0+12]
-  measure Z q[cin] Z anc[0+12] -> m[20]
-  measure X anc[0+12] -> m[21]
+  prepare |T> -> anc[12]
+  measure Z q[cin] Z anc[12] -> m[20]
+  measure X anc[12] -> m[21]
   when m[21]:
     frame Z q[cin]
   when m[20]:
-    prepare |Y+> -> anc[0+12+1]
-    measure Z q[cin] Z anc[0+12+1] -> m[22]
-    measure X anc[0+12+1] -> m[23]
+    prepare |Y+> -> anc[13]
+    measure Z q[cin] Z anc[13] -> m[22]
+    measure X anc[13] -> m[23]
     when m[22]:
       frame Z q[cin]
     when m[23]:
       frame Z q[cin]
-  prepare |T> -> anc[0+15]
-  measure Z q[a] Z q[b] Z anc[0+15] -> m[24]
-  measure X anc[0+15] -> m[25]
+  prepare |T> -> anc[15]
+  measure Z q[a] Z q[b] Z anc[15] -> m[24]
+  measure X anc[15] -> m[25]
   when m[25]:
     frame Z q[a] Z q[b]
   when m[24]:
-    prepare |Y+> -> anc[0+15+1]
-    measure Z q[a] Z q[b] Z anc[0+15+1] -> m[26]
-    measure X anc[0+15+1] -> m[27]
+    prepare |Y+> -> anc[16]
+    measure Z q[a] Z q[b] Z anc[16] -> m[26]
+    measure X anc[16] -> m[27]
     when m[26]:
       frame Z q[a] Z q[b]
     when m[27]:
       frame Z q[a] Z q[b]
-  prepare |Y+> -> anc[0+15+2]
-  measure Z q[a] Z q[b] Z anc[0+15+2] -> m[28]
-  measure X anc[0+15+2] -> m[29]
+  prepare |Y+> -> anc[17]
+  measure Z q[a] Z q[b] Z anc[17] -> m[28]
+  measure X anc[17] -> m[29]
   when m[28]:
     frame Z q[a] Z q[b]
   when m[29]:
     frame Z q[a] Z q[b]
   frame Z q[a] Z q[b]
-  prepare |T> -> anc[0+18]
-  measure Z q[a] Z q[cin] Z anc[0+18] -> m[30]
-  measure X anc[0+18] -> m[31]
+  prepare |T> -> anc[18]
+  measure Z q[a] Z q[cin] Z anc[18] -> m[30]
+  measure X anc[18] -> m[31]
   when m[31]:
     frame Z q[a] Z q[cin]
   when m[30]:
-    prepare |Y+> -> anc[0+18+1]
-    measure Z q[a] Z q[cin] Z anc[0+18+1] -> m[32]
-    measure X anc[0+18+1] -> m[33]
+    prepare |Y+> -> anc[19]
+    measure Z q[a] Z q[cin] Z anc[19] -> m[32]
+    measure X anc[19] -> m[33]
     when m[32]:
       frame Z q[a] Z q[cin]
     when m[33]:
       frame Z q[a] Z q[cin]
-  prepare |Y+> -> anc[0+18+2]
-  measure Z q[a] Z q[cin] Z anc[0+18+2] -> m[34]
-  measure X anc[0+18+2] -> m[35]
+  prepare |Y+> -> anc[20]
+  measure Z q[a] Z q[cin] Z anc[20] -> m[34]
+  measure X anc[20] -> m[35]
   when m[34]:
     frame Z q[a] Z q[cin]
   when m[35]:
     frame Z q[a] Z q[cin]
   frame Z q[a] Z q[cin]
-  prepare |T> -> anc[0+21]
-  measure Z q[b] Z q[cin] Z anc[0+21] -> m[36]
-  measure X anc[0+21] -> m[37]
+  prepare |T> -> anc[21]
+  measure Z q[b] Z q[cin] Z anc[21] -> m[36]
+  measure X anc[21] -> m[37]
   when m[37]:
     frame Z q[b] Z q[cin]
   when m[36]:
-    prepare |Y+> -> anc[0+21+1]
-    measure Z q[b] Z q[cin] Z anc[0+21+1] -> m[38]
-    measure X anc[0+21+1] -> m[39]
+    prepare |Y+> -> anc[22]
+    measure Z q[b] Z q[cin] Z anc[22] -> m[38]
+    measure X anc[22] -> m[39]
     when m[38]:
       frame Z q[b] Z q[cin]
     when m[39]:
       frame Z q[b] Z q[cin]
-  prepare |Y+> -> anc[0+21+2]
-  measure Z q[b] Z q[cin] Z anc[0+21+2] -> m[40]
-  measure X anc[0+21+2] -> m[41]
+  prepare |Y+> -> anc[23]
+  measure Z q[b] Z q[cin] Z anc[23] -> m[40]
+  measure X anc[23] -> m[41]
   when m[40]:
     frame Z q[b] Z q[cin]
   when m[41]:
     frame Z q[b] Z q[cin]
   frame Z q[b] Z q[cin]
-  prepare |T> -> anc[0+24]
-  measure Z q[a] Z q[b] Z q[cin] Z anc[0+24] -> m[42]
-  measure X anc[0+24] -> m[43]
+  prepare |T> -> anc[24]
+  measure Z q[a] Z q[b] Z q[cin] Z anc[24] -> m[42]
+  measure X anc[24] -> m[43]
   when m[43]:
     frame Z q[a] Z q[b] Z q[cin]
   when m[42]:
-    prepare |Y+> -> anc[0+24+1]
-    measure Z q[a] Z q[b] Z q[cin] Z anc[0+24+1] -> m[44]
-    measure X anc[0+24+1] -> m[45]
+    prepare |Y+> -> anc[25]
+    measure Z q[a] Z q[b] Z q[cin] Z anc[25] -> m[44]
+    measure X anc[25] -> m[45]
     when m[44]:
       frame Z q[a] Z q[b] Z q[cin]
     when m[45]:
       frame Z q[a] Z q[b] Z q[cin]
-  prepare |Y+> -> anc[0+27]
-  measure X q[cin] Z anc[0+27] -> m[46]
-  measure X anc[0+27] -> m[47]
+  prepare |Y+> -> anc[27]
+  measure X q[cin] Z anc[27] -> m[46]
+  measure X anc[27] -> m[47]
   when m[46]:
     frame X q[cin]
   when m[47]:
     frame X q[cin]
-  prepare |Y+> -> anc[0+28]
-  measure Z q[cin] Z anc[0+28] -> m[48]
-  measure X anc[0+28] -> m[49]
+  prepare |Y+> -> anc[28]
+  measure Z q[cin] Z anc[28] -> m[48]
+  measure X anc[28] -> m[49]
   when m[48]:
     frame Z q[cin]
   when m[49]:
     frame Z q[cin]
 
 gadget cuccaroUMA(a, b, cin):
-  prepare |Y+> -> anc[0+0]
-  measure Z q[cin] Z anc[0+0] -> m[0]
-  measure X anc[0+0] -> m[1]
+  prepare |Y+> -> anc[0]
+  measure Z q[cin] Z anc[0] -> m[0]
+  measure X anc[0] -> m[1]
   when m[0]:
     frame Z q[cin]
   when m[1]:
     frame Z q[cin]
-  prepare |Y+> -> anc[0+1]
-  measure X q[cin] Z anc[0+1] -> m[2]
-  measure X anc[0+1] -> m[3]
+  prepare |Y+> -> anc[1]
+  measure X q[cin] Z anc[1] -> m[2]
+  measure X anc[1] -> m[3]
   when m[2]:
     frame X q[cin]
   when m[3]:
     frame X q[cin]
   frame Z q[cin]
-  prepare |T> -> anc[0+2]
-  measure Z q[a] Z anc[0+2] -> m[4]
-  measure X anc[0+2] -> m[5]
+  prepare |T> -> anc[2]
+  measure Z q[a] Z anc[2] -> m[4]
+  measure X anc[2] -> m[5]
   when m[5]:
     frame Z q[a]
   when m[4]:
-    prepare |Y+> -> anc[0+2+1]
-    measure Z q[a] Z anc[0+2+1] -> m[6]
-    measure X anc[0+2+1] -> m[7]
+    prepare |Y+> -> anc[3]
+    measure Z q[a] Z anc[3] -> m[6]
+    measure X anc[3] -> m[7]
     when m[6]:
       frame Z q[a]
     when m[7]:
       frame Z q[a]
-  prepare |T> -> anc[0+5]
-  measure Z q[b] Z anc[0+5] -> m[8]
-  measure X anc[0+5] -> m[9]
+  prepare |T> -> anc[5]
+  measure Z q[b] Z anc[5] -> m[8]
+  measure X anc[5] -> m[9]
   when m[9]:
     frame Z q[b]
   when m[8]:
-    prepare |Y+> -> anc[0+5+1]
-    measure Z q[b] Z anc[0+5+1] -> m[10]
-    measure X anc[0+5+1] -> m[11]
+    prepare |Y+> -> anc[6]
+    measure Z q[b] Z anc[6] -> m[10]
+    measure X anc[6] -> m[11]
     when m[10]:
       frame Z q[b]
     when m[11]:
       frame Z q[b]
-  prepare |T> -> anc[0+8]
-  measure Z q[cin] Z anc[0+8] -> m[12]
-  measure X anc[0+8] -> m[13]
+  prepare |T> -> anc[8]
+  measure Z q[cin] Z anc[8] -> m[12]
+  measure X anc[8] -> m[13]
   when m[13]:
     frame Z q[cin]
   when m[12]:
-    prepare |Y+> -> anc[0+8+1]
-    measure Z q[cin] Z anc[0+8+1] -> m[14]
-    measure X anc[0+8+1] -> m[15]
+    prepare |Y+> -> anc[9]
+    measure Z q[cin] Z anc[9] -> m[14]
+    measure X anc[9] -> m[15]
     when m[14]:
       frame Z q[cin]
     when m[15]:
       frame Z q[cin]
-  prepare |T> -> anc[0+11]
-  measure Z q[a] Z q[b] Z anc[0+11] -> m[16]
-  measure X anc[0+11] -> m[17]
+  prepare |T> -> anc[11]
+  measure Z q[a] Z q[b] Z anc[11] -> m[16]
+  measure X anc[11] -> m[17]
   when m[17]:
     frame Z q[a] Z q[b]
   when m[16]:
-    prepare |Y+> -> anc[0+11+1]
-    measure Z q[a] Z q[b] Z anc[0+11+1] -> m[18]
-    measure X anc[0+11+1] -> m[19]
+    prepare |Y+> -> anc[12]
+    measure Z q[a] Z q[b] Z anc[12] -> m[18]
+    measure X anc[12] -> m[19]
     when m[18]:
       frame Z q[a] Z q[b]
     when m[19]:
       frame Z q[a] Z q[b]
-  prepare |Y+> -> anc[0+11+2]
-  measure Z q[a] Z q[b] Z anc[0+11+2] -> m[20]
-  measure X anc[0+11+2] -> m[21]
+  prepare |Y+> -> anc[13]
+  measure Z q[a] Z q[b] Z anc[13] -> m[20]
+  measure X anc[13] -> m[21]
   when m[20]:
     frame Z q[a] Z q[b]
   when m[21]:
     frame Z q[a] Z q[b]
   frame Z q[a] Z q[b]
-  prepare |T> -> anc[0+14]
-  measure Z q[a] Z q[cin] Z anc[0+14] -> m[22]
-  measure X anc[0+14] -> m[23]
+  prepare |T> -> anc[14]
+  measure Z q[a] Z q[cin] Z anc[14] -> m[22]
+  measure X anc[14] -> m[23]
   when m[23]:
     frame Z q[a] Z q[cin]
   when m[22]:
-    prepare |Y+> -> anc[0+14+1]
-    measure Z q[a] Z q[cin] Z anc[0+14+1] -> m[24]
-    measure X anc[0+14+1] -> m[25]
+    prepare |Y+> -> anc[15]
+    measure Z q[a] Z q[cin] Z anc[15] -> m[24]
+    measure X anc[15] -> m[25]
     when m[24]:
       frame Z q[a] Z q[cin]
     when m[25]:
       frame Z q[a] Z q[cin]
-  prepare |Y+> -> anc[0+14+2]
-  measure Z q[a] Z q[cin] Z anc[0+14+2] -> m[26]
-  measure X anc[0+14+2] -> m[27]
+  prepare |Y+> -> anc[16]
+  measure Z q[a] Z q[cin] Z anc[16] -> m[26]
+  measure X anc[16] -> m[27]
   when m[26]:
     frame Z q[a] Z q[cin]
   when m[27]:
     frame Z q[a] Z q[cin]
   frame Z q[a] Z q[cin]
-  prepare |T> -> anc[0+17]
-  measure Z q[b] Z q[cin] Z anc[0+17] -> m[28]
-  measure X anc[0+17] -> m[29]
+  prepare |T> -> anc[17]
+  measure Z q[b] Z q[cin] Z anc[17] -> m[28]
+  measure X anc[17] -> m[29]
   when m[29]:
     frame Z q[b] Z q[cin]
   when m[28]:
-    prepare |Y+> -> anc[0+17+1]
-    measure Z q[b] Z q[cin] Z anc[0+17+1] -> m[30]
-    measure X anc[0+17+1] -> m[31]
+    prepare |Y+> -> anc[18]
+    measure Z q[b] Z q[cin] Z anc[18] -> m[30]
+    measure X anc[18] -> m[31]
     when m[30]:
       frame Z q[b] Z q[cin]
     when m[31]:
       frame Z q[b] Z q[cin]
-  prepare |Y+> -> anc[0+17+2]
-  measure Z q[b] Z q[cin] Z anc[0+17+2] -> m[32]
-  measure X anc[0+17+2] -> m[33]
+  prepare |Y+> -> anc[19]
+  measure Z q[b] Z q[cin] Z anc[19] -> m[32]
+  measure X anc[19] -> m[33]
   when m[32]:
     frame Z q[b] Z q[cin]
   when m[33]:
     frame Z q[b] Z q[cin]
   frame Z q[b] Z q[cin]
-  prepare |T> -> anc[0+20]
-  measure Z q[a] Z q[b] Z q[cin] Z anc[0+20] -> m[34]
-  measure X anc[0+20] -> m[35]
+  prepare |T> -> anc[20]
+  measure Z q[a] Z q[b] Z q[cin] Z anc[20] -> m[34]
+  measure X anc[20] -> m[35]
   when m[35]:
     frame Z q[a] Z q[b] Z q[cin]
   when m[34]:
-    prepare |Y+> -> anc[0+20+1]
-    measure Z q[a] Z q[b] Z q[cin] Z anc[0+20+1] -> m[36]
-    measure X anc[0+20+1] -> m[37]
+    prepare |Y+> -> anc[21]
+    measure Z q[a] Z q[b] Z q[cin] Z anc[21] -> m[36]
+    measure X anc[21] -> m[37]
     when m[36]:
       frame Z q[a] Z q[b] Z q[cin]
     when m[37]:
       frame Z q[a] Z q[b] Z q[cin]
-  prepare |Y+> -> anc[0+23]
-  measure X q[cin] Z anc[0+23] -> m[38]
-  measure X anc[0+23] -> m[39]
+  prepare |Y+> -> anc[23]
+  measure X q[cin] Z anc[23] -> m[38]
+  measure X anc[23] -> m[39]
   when m[38]:
     frame X q[cin]
   when m[39]:
     frame X q[cin]
-  prepare |Y+> -> anc[0+24]
-  measure Z q[cin] X q[a] Z anc[0+24] -> m[40]
-  measure X anc[0+24] -> m[41]
+  prepare |Y+> -> anc[24]
+  measure Z q[cin] X q[a] Z anc[24] -> m[40]
+  measure X anc[24] -> m[41]
   when m[40]:
     frame Z q[cin] X q[a]
   when m[41]:
     frame Z q[cin] X q[a]
-  prepare |Y+> -> anc[0+25]
-  measure X q[a] Z anc[0+25] -> m[42]
-  measure X anc[0+25] -> m[43]
+  prepare |Y+> -> anc[25]
+  measure X q[a] Z anc[25] -> m[42]
+  measure X anc[25] -> m[43]
   when m[42]:
     frame X q[a]
   when m[43]:
     frame X q[a]
   frame X q[a]
-  prepare |Y+> -> anc[0+26]
-  measure Z q[a] X q[b] Z anc[0+26] -> m[44]
-  measure X anc[0+26] -> m[45]
+  prepare |Y+> -> anc[26]
+  measure Z q[a] X q[b] Z anc[26] -> m[44]
+  measure X anc[26] -> m[45]
   when m[44]:
     frame Z q[a] X q[b]
   when m[45]:
     frame Z q[a] X q[b]
-  prepare |Y+> -> anc[0+27]
-  measure Z q[a] Z anc[0+27] -> m[46]
-  measure X anc[0+27] -> m[47]
+  prepare |Y+> -> anc[27]
+  measure Z q[a] Z anc[27] -> m[46]
+  measure X anc[27] -> m[47]
   when m[46]:
     frame Z q[a]
   when m[47]:
     frame Z q[a]
   frame Z q[a]
-  prepare |Y+> -> anc[0+28]
-  measure X q[b] Z anc[0+28] -> m[48]
-  measure X anc[0+28] -> m[49]
+  prepare |Y+> -> anc[28]
+  measure X q[b] Z anc[28] -> m[48]
+  measure X anc[28] -> m[49]
   when m[48]:
     frame X q[b]
   when m[49]:
@@ -537,26 +552,26 @@ gadget cuccaroUMA(a, b, cin):
 
 gadget hadamards(base, n):
   for 0 <= i < n:
-    prepare |Y+> -> anc[0+0+i·3+0]
-    measure Z q[base+i] Z anc[0+0+i·3+0] -> m[i·6]
-    measure X anc[0+0+i·3+0] -> m[i·6+1]
-    when m[i·6]:
+    prepare |Y+> -> anc[3·i]
+    measure Z q[base+i] Z anc[3·i] -> m[6·i]
+    measure X anc[3·i] -> m[6·i+1]
+    when m[6·i]:
       frame Z q[base+i]
-    when m[i·6+1]:
+    when m[6·i+1]:
       frame Z q[base+i]
-    prepare |Y+> -> anc[0+0+i·3+1]
-    measure X q[base+i] Z anc[0+0+i·3+1] -> m[i·6+2]
-    measure X anc[0+0+i·3+1] -> m[i·6+2+1]
-    when m[i·6+2]:
+    prepare |Y+> -> anc[3·i+1]
+    measure X q[base+i] Z anc[3·i+1] -> m[6·i+2]
+    measure X anc[3·i+1] -> m[6·i+3]
+    when m[6·i+2]:
       frame X q[base+i]
-    when m[i·6+2+1]:
+    when m[6·i+3]:
       frame X q[base+i]
-    prepare |Y+> -> anc[0+0+i·3+2]
-    measure Z q[base+i] Z anc[0+0+i·3+2] -> m[i·6+4]
-    measure X anc[0+0+i·3+2] -> m[i·6+4+1]
-    when m[i·6+4]:
+    prepare |Y+> -> anc[3·i+2]
+    measure Z q[base+i] Z anc[3·i+2] -> m[6·i+4]
+    measure X anc[3·i+2] -> m[6·i+5]
+    when m[6·i+4]:
       frame Z q[base+i]
-    when m[i·6+4+1]:
+    when m[6·i+5]:
       frame Z q[base+i]
 
 gadget holdCtrl(ctrl):
@@ -564,336 +579,336 @@ gadget holdCtrl(ctrl):
 
 gadget gModExpIdealLoaded(wExp, wMul, W, bits, gSep, pieceLen, pBase, wBase, addrZone, expWire, recBase, numMults, numWin, numWinMul, tSize, ctrl, cb, nA):
   for 0 <= m < numMults:
-    gMultiplicationRwLoaded(wExp, wMul, W, bits, gSep, pieceLen, pBase, wBase, addrZone, expWire, m, m, numWin, numWinMul, tSize, ctrl, cb+m·((2·numWinMul)·(2^(wExp+wMul)-1+W+(2^((wExp+wMul)/2)-(wExp+wMul)/2-1)+(2^(wExp+wMul-(wExp+wMul)/2)-(wExp+wMul-(wExp+wMul)/2)-1)))) @ id()
+    gMultiplicationRwLoaded(wExp, wMul, W, bits, gSep, pieceLen, pBase, wBase, addrZone, expWire, m, m, numWin, numWinMul, tSize, ctrl, 2·((W·m)·numWinMul)+cb+2·((m·numWinMul)·(2^(wExp+wMul)-1))+2·((m·numWinMul)·(2^(wExp+wMul-(wExp+wMul)/2)-(wExp+wMul-(wExp+wMul)/2+1)))+2·((m·numWinMul)·(2^((wExp+wMul)/2)-((wExp+wMul)/2+1)))) @ id()
 
 gadget gMultiplicationRwLoaded(wExp, wMul, W, bits, gSep, pieceLen, pBase, wBase, addrZone, eBase, eWin, m, numWin, numWinMul, tSize, ctrl, cb):
   gMultiplyAddRwLoaded(wExp, wMul, W, bits, gSep, pieceLen, pBase, wBase, addrZone, eBase, eWin, m, 0, numWin, numWinMul, tSize, ctrl, cb) @ id()
-  gMultiplyAddRwLoaded(wExp, wMul, W, bits, gSep, pieceLen, pBase, wBase, addrZone, eBase, eWin, m, 1, numWin, numWinMul, tSize, ctrl, cb+numWinMul·(2^(wExp+wMul)-1+W+(2^((wExp+wMul)/2)-(wExp+wMul)/2-1)+(2^(wExp+wMul-(wExp+wMul)/2)-(wExp+wMul-(wExp+wMul)/2)-1))) @ id()
+  gMultiplyAddRwLoaded(wExp, wMul, W, bits, gSep, pieceLen, pBase, wBase, addrZone, eBase, eWin, m, 1, numWin, numWinMul, tSize, ctrl, W·numWinMul+cb+numWinMul·(2^(wExp+wMul)-1)+numWinMul·(2^(wExp+wMul-(wExp+wMul)/2)-(wExp+wMul-(wExp+wMul)/2+1))+numWinMul·(2^((wExp+wMul)/2)-((wExp+wMul)/2+1))) @ id()
 
 gadget gMultiplyAddRwLoaded(wExp, wMul, W, bits, gSep, pieceLen, pBase, wBase, addrZone, eBase, eWin, m, pass, numWin, numWinMul, tSize, ctrl, cb):
   for 0 <= k < numWinMul:
-    gLaRwAtLoaded(wExp, wMul, W, bits, gSep, pieceLen, pBase+((m+pass) mod 2)·(wBase-pBase), pBase+((m+pass+1) mod 2)·(wBase-pBase), addrZone, eBase, eWin, m, k, ctrl, ((2·m+pass)·numWinMul+k)·tSize, cb+k·(2^(wExp+wMul)-1+W+(2^((wExp+wMul)/2)-(wExp+wMul)/2-1)+(2^(wExp+wMul-(wExp+wMul)/2)-(wExp+wMul-(wExp+wMul)/2)-1))) @ id()
+    gLaRwAtLoaded(wExp, wMul, W, bits, gSep, pieceLen, pBase+(wBase-pBase)·((m+pass) mod 2), pBase+(wBase-pBase)·((m+pass+1) mod 2), addrZone, eBase, eWin, m, k, ctrl, k·tSize+2·((m·numWinMul)·tSize)+(numWinMul·pass)·tSize, W·k+cb+k·(2^(wExp+wMul)-1)+k·(2^(wExp+wMul-(wExp+wMul)/2)-(wExp+wMul-(wExp+wMul)/2+1))+k·(2^((wExp+wMul)/2)-((wExp+wMul)/2+1))) @ id()
 
 gadget gLaRwAtLoaded(wExp, wMul, W, bits, gSep, pieceLen, srcBase, tgtBase, addrZone, eBase, eWin, m, k, ctrl, tOff, cb):
-  copyWindowTo(wExp, eBase, eWin, addrZone+k·(2·(wExp+wMul)+2^((wExp+wMul)/2)+2^(wExp+wMul-(wExp+wMul)/2))) @ id()
-  copyWindowTo(wMul, srcBase, k, addrZone+k·(2·(wExp+wMul)+2^((wExp+wMul)/2)+2^(wExp+wMul-(wExp+wMul)/2))+wExp) @ id()
-  gLaRunwayAt(wExp+wMul, W, bits, gSep, pieceLen, addrZone+k·(2·(wExp+wMul)+2^((wExp+wMul)/2)+2^(wExp+wMul-(wExp+wMul)/2)), addrZone+k·(2·(wExp+wMul)+2^((wExp+wMul)/2)+2^(wExp+wMul-(wExp+wMul)/2))+(wExp+wMul), addrZone+k·(2·(wExp+wMul)+2^((wExp+wMul)/2)+2^(wExp+wMul-(wExp+wMul)/2))+2·(wExp+wMul), addrZone+k·(2·(wExp+wMul)+2^((wExp+wMul)/2)+2^(wExp+wMul-(wExp+wMul)/2))+2·(wExp+wMul)+2^((wExp+wMul)/2), tgtBase, ctrl, tOff, cb) @ id()
-  copyWindowTo(wMul, srcBase, k, addrZone+k·(2·(wExp+wMul)+2^((wExp+wMul)/2)+2^(wExp+wMul-(wExp+wMul)/2))+wExp) @ id()
-  copyWindowTo(wExp, eBase, eWin, addrZone+k·(2·(wExp+wMul)+2^((wExp+wMul)/2)+2^(wExp+wMul-(wExp+wMul)/2))) @ id()
+  copyWindowTo(wExp, eBase, eWin, addrZone+2·(k·wExp)+2·(k·wMul)+k·2^(wExp+wMul-(wExp+wMul)/2)+k·2^((wExp+wMul)/2)) @ id()
+  copyWindowTo(wMul, srcBase, k, addrZone+2·(k·wExp)+2·(k·wMul)+k·2^(wExp+wMul-(wExp+wMul)/2)+k·2^((wExp+wMul)/2)+wExp) @ id()
+  gLaRunwayAt(wExp+wMul, W, bits, gSep, pieceLen, addrZone+2·(k·wExp)+2·(k·wMul)+k·2^(wExp+wMul-(wExp+wMul)/2)+k·2^((wExp+wMul)/2), addrZone+2·(k·wExp)+2·(k·wMul)+k·2^(wExp+wMul-(wExp+wMul)/2)+k·2^((wExp+wMul)/2)+wExp+wMul, addrZone+2·(k·wExp)+2·(k·wMul)+k·2^(wExp+wMul-(wExp+wMul)/2)+k·2^((wExp+wMul)/2)+2·wExp+2·wMul, addrZone+2·(k·wExp)+2·(k·wMul)+k·2^(wExp+wMul-(wExp+wMul)/2)+k·2^((wExp+wMul)/2)+2·wExp+2·wMul+2^((wExp+wMul)/2), tgtBase, ctrl, tOff, cb) @ id()
+  copyWindowTo(wMul, srcBase, k, addrZone+2·(k·wExp)+2·(k·wMul)+k·2^(wExp+wMul-(wExp+wMul)/2)+k·2^((wExp+wMul)/2)+wExp) @ id()
+  copyWindowTo(wExp, eBase, eWin, addrZone+2·(k·wExp)+2·(k·wMul)+k·2^(wExp+wMul-(wExp+wMul)/2)+k·2^((wExp+wMul)/2)) @ id()
 
 gadget copyWindowTo(w, yBase, j, addrBase):
   for 0 <= i < w:
-    prepare |Y+> -> anc[0+0+i·3+0]
-    measure Z q[yBase+j·w+i] X q[addrBase+i] Z anc[0+0+i·3+0] -> m[i·6]
-    measure X anc[0+0+i·3+0] -> m[i·6+1]
-    when m[i·6]:
-      frame Z q[yBase+j·w+i] X q[addrBase+i]
-    when m[i·6+1]:
-      frame Z q[yBase+j·w+i] X q[addrBase+i]
-    prepare |Y+> -> anc[0+0+i·3+1]
-    measure Z q[yBase+j·w+i] Z anc[0+0+i·3+1] -> m[i·6+2]
-    measure X anc[0+0+i·3+1] -> m[i·6+2+1]
-    when m[i·6+2]:
-      frame Z q[yBase+j·w+i]
-    when m[i·6+2+1]:
-      frame Z q[yBase+j·w+i]
-    frame Z q[yBase+j·w+i]
-    prepare |Y+> -> anc[0+0+i·3+2]
-    measure X q[addrBase+i] Z anc[0+0+i·3+2] -> m[i·6+4]
-    measure X anc[0+0+i·3+2] -> m[i·6+4+1]
-    when m[i·6+4]:
+    prepare |Y+> -> anc[3·i]
+    measure Z q[i+j·w+yBase] X q[addrBase+i] Z anc[3·i] -> m[6·i]
+    measure X anc[3·i] -> m[6·i+1]
+    when m[6·i]:
+      frame Z q[i+j·w+yBase] X q[addrBase+i]
+    when m[6·i+1]:
+      frame Z q[i+j·w+yBase] X q[addrBase+i]
+    prepare |Y+> -> anc[3·i+1]
+    measure Z q[i+j·w+yBase] Z anc[3·i+1] -> m[6·i+2]
+    measure X anc[3·i+1] -> m[6·i+3]
+    when m[6·i+2]:
+      frame Z q[i+j·w+yBase]
+    when m[6·i+3]:
+      frame Z q[i+j·w+yBase]
+    frame Z q[i+j·w+yBase]
+    prepare |Y+> -> anc[3·i+2]
+    measure X q[addrBase+i] Z anc[3·i+2] -> m[6·i+4]
+    measure X anc[3·i+2] -> m[6·i+5]
+    when m[6·i+4]:
       frame X q[addrBase+i]
-    when m[i·6+4+1]:
+    when m[6·i+5]:
       frame X q[addrBase+i]
     frame X q[addrBase+i]
 
 gadget gLaRunwayAt(w, W, bits, gSep, pieceLen, addrBase, ancBase, ppLow, ppHigh, runBase, ctrl, tOff, cb):
-  unaryQROMSegCoh(w, W, addrBase, ancBase, runBase+((bits+gSep-1)/gSep)·pieceLen, 1, gSep, pieceLen+1, ctrl, 0, tOff, cb) @ id()
+  unaryQROMSegCoh(w, W, addrBase, ancBase, pieceLen·((bits+gSep-1)/gSep)+runBase, 1, gSep, pieceLen+1, ctrl, 0, tOff, cb) @ id()
   gRunwayAdd(bits, gSep, pieceLen, runBase) @ id()
-  ge2021Unlookup(W, runBase+((bits+gSep-1)/gSep)·pieceLen, 1, gSep, pieceLen+1, w, addrBase, ppLow, ppHigh, tOff, cb+2^(w)-1) @ id()
+  ge2021Unlookup(W, pieceLen·((bits+gSep-1)/gSep)+runBase, 1, gSep, pieceLen+1, w, addrBase, ppLow, ppHigh, tOff, cb+2^(w)-1) @ id()
 
 gadget gRunwayAdd(bits, gSep, pieceLen, runBase):
   for 0 <= p < (bits+gSep-1)/gSep:
-    relocAdder(pieceLen, runBase+p·pieceLen, runBase+((bits+gSep-1)/gSep)·pieceLen+p·(pieceLen+1)) @ id()
+    relocAdder(pieceLen, p·pieceLen+runBase, p+p·pieceLen+pieceLen·((bits+gSep-1)/gSep)+runBase) @ id()
 
 gadget unaryQROMSegCoh(d, W, addrBase, ancBase, posBase, posStride, segLen, segStride, ctrl, base, tOff, cb):
   if d != 0:
-    prepare |Y+> -> anc[0+0+0]
-    measure Z q[ancBase+d-1] Z anc[0+0+0] -> m[0]
-    measure X anc[0+0+0] -> m[1]
+    prepare |Y+> -> anc[0]
+    measure Z q[ancBase+d-1] Z anc[0] -> m[0]
+    measure X anc[0] -> m[1]
     when m[0]:
       frame Z q[ancBase+d-1]
     when m[1]:
       frame Z q[ancBase+d-1]
-    prepare |Y+> -> anc[0+0+1]
-    measure X q[ancBase+d-1] Z anc[0+0+1] -> m[2]
-    measure X anc[0+0+1] -> m[3]
+    prepare |Y+> -> anc[1]
+    measure X q[ancBase+d-1] Z anc[1] -> m[2]
+    measure X anc[1] -> m[3]
     when m[2]:
       frame X q[ancBase+d-1]
     when m[3]:
       frame X q[ancBase+d-1]
     frame Z q[ancBase+d-1]
-    prepare |T> -> anc[0+0+2]
-    measure Z q[ctrl] Z anc[0+0+2] -> m[4]
-    measure X anc[0+0+2] -> m[5]
+    prepare |T> -> anc[2]
+    measure Z q[ctrl] Z anc[2] -> m[4]
+    measure X anc[2] -> m[5]
     when m[5]:
       frame Z q[ctrl]
     when m[4]:
-      prepare |Y+> -> anc[0+0+2+1]
-      measure Z q[ctrl] Z anc[0+0+2+1] -> m[6]
-      measure X anc[0+0+2+1] -> m[7]
+      prepare |Y+> -> anc[3]
+      measure Z q[ctrl] Z anc[3] -> m[6]
+      measure X anc[3] -> m[7]
       when m[6]:
         frame Z q[ctrl]
       when m[7]:
         frame Z q[ctrl]
-    prepare |T> -> anc[0+0+5]
-    measure Z q[addrBase+d-1] Z anc[0+0+5] -> m[8]
-    measure X anc[0+0+5] -> m[9]
+    prepare |T> -> anc[5]
+    measure Z q[addrBase+d-1] Z anc[5] -> m[8]
+    measure X anc[5] -> m[9]
     when m[9]:
       frame Z q[addrBase+d-1]
     when m[8]:
-      prepare |Y+> -> anc[0+0+5+1]
-      measure Z q[addrBase+d-1] Z anc[0+0+5+1] -> m[10]
-      measure X anc[0+0+5+1] -> m[11]
+      prepare |Y+> -> anc[6]
+      measure Z q[addrBase+d-1] Z anc[6] -> m[10]
+      measure X anc[6] -> m[11]
       when m[10]:
         frame Z q[addrBase+d-1]
       when m[11]:
         frame Z q[addrBase+d-1]
-    prepare |T> -> anc[0+0+8]
-    measure Z q[ancBase+d-1] Z anc[0+0+8] -> m[12]
-    measure X anc[0+0+8] -> m[13]
+    prepare |T> -> anc[8]
+    measure Z q[ancBase+d-1] Z anc[8] -> m[12]
+    measure X anc[8] -> m[13]
     when m[13]:
       frame Z q[ancBase+d-1]
     when m[12]:
-      prepare |Y+> -> anc[0+0+8+1]
-      measure Z q[ancBase+d-1] Z anc[0+0+8+1] -> m[14]
-      measure X anc[0+0+8+1] -> m[15]
+      prepare |Y+> -> anc[9]
+      measure Z q[ancBase+d-1] Z anc[9] -> m[14]
+      measure X anc[9] -> m[15]
       when m[14]:
         frame Z q[ancBase+d-1]
       when m[15]:
         frame Z q[ancBase+d-1]
-    prepare |T> -> anc[0+0+11]
-    measure Z q[ctrl] Z q[addrBase+d-1] Z anc[0+0+11] -> m[16]
-    measure X anc[0+0+11] -> m[17]
+    prepare |T> -> anc[11]
+    measure Z q[ctrl] Z q[addrBase+d-1] Z anc[11] -> m[16]
+    measure X anc[11] -> m[17]
     when m[17]:
       frame Z q[ctrl] Z q[addrBase+d-1]
     when m[16]:
-      prepare |Y+> -> anc[0+0+11+1]
-      measure Z q[ctrl] Z q[addrBase+d-1] Z anc[0+0+11+1] -> m[18]
-      measure X anc[0+0+11+1] -> m[19]
+      prepare |Y+> -> anc[12]
+      measure Z q[ctrl] Z q[addrBase+d-1] Z anc[12] -> m[18]
+      measure X anc[12] -> m[19]
       when m[18]:
         frame Z q[ctrl] Z q[addrBase+d-1]
       when m[19]:
         frame Z q[ctrl] Z q[addrBase+d-1]
-    prepare |Y+> -> anc[0+0+11+2]
-    measure Z q[ctrl] Z q[addrBase+d-1] Z anc[0+0+11+2] -> m[20]
-    measure X anc[0+0+11+2] -> m[21]
+    prepare |Y+> -> anc[13]
+    measure Z q[ctrl] Z q[addrBase+d-1] Z anc[13] -> m[20]
+    measure X anc[13] -> m[21]
     when m[20]:
       frame Z q[ctrl] Z q[addrBase+d-1]
     when m[21]:
       frame Z q[ctrl] Z q[addrBase+d-1]
     frame Z q[ctrl] Z q[addrBase+d-1]
-    prepare |T> -> anc[0+0+14]
-    measure Z q[ctrl] Z q[ancBase+d-1] Z anc[0+0+14] -> m[22]
-    measure X anc[0+0+14] -> m[23]
+    prepare |T> -> anc[14]
+    measure Z q[ctrl] Z q[ancBase+d-1] Z anc[14] -> m[22]
+    measure X anc[14] -> m[23]
     when m[23]:
       frame Z q[ctrl] Z q[ancBase+d-1]
     when m[22]:
-      prepare |Y+> -> anc[0+0+14+1]
-      measure Z q[ctrl] Z q[ancBase+d-1] Z anc[0+0+14+1] -> m[24]
-      measure X anc[0+0+14+1] -> m[25]
+      prepare |Y+> -> anc[15]
+      measure Z q[ctrl] Z q[ancBase+d-1] Z anc[15] -> m[24]
+      measure X anc[15] -> m[25]
       when m[24]:
         frame Z q[ctrl] Z q[ancBase+d-1]
       when m[25]:
         frame Z q[ctrl] Z q[ancBase+d-1]
-    prepare |Y+> -> anc[0+0+14+2]
-    measure Z q[ctrl] Z q[ancBase+d-1] Z anc[0+0+14+2] -> m[26]
-    measure X anc[0+0+14+2] -> m[27]
+    prepare |Y+> -> anc[16]
+    measure Z q[ctrl] Z q[ancBase+d-1] Z anc[16] -> m[26]
+    measure X anc[16] -> m[27]
     when m[26]:
       frame Z q[ctrl] Z q[ancBase+d-1]
     when m[27]:
       frame Z q[ctrl] Z q[ancBase+d-1]
     frame Z q[ctrl] Z q[ancBase+d-1]
-    prepare |T> -> anc[0+0+17]
-    measure Z q[addrBase+d-1] Z q[ancBase+d-1] Z anc[0+0+17] -> m[28]
-    measure X anc[0+0+17] -> m[29]
+    prepare |T> -> anc[17]
+    measure Z q[addrBase+d-1] Z q[ancBase+d-1] Z anc[17] -> m[28]
+    measure X anc[17] -> m[29]
     when m[29]:
       frame Z q[addrBase+d-1] Z q[ancBase+d-1]
     when m[28]:
-      prepare |Y+> -> anc[0+0+17+1]
-      measure Z q[addrBase+d-1] Z q[ancBase+d-1] Z anc[0+0+17+1] -> m[30]
-      measure X anc[0+0+17+1] -> m[31]
+      prepare |Y+> -> anc[18]
+      measure Z q[addrBase+d-1] Z q[ancBase+d-1] Z anc[18] -> m[30]
+      measure X anc[18] -> m[31]
       when m[30]:
         frame Z q[addrBase+d-1] Z q[ancBase+d-1]
       when m[31]:
         frame Z q[addrBase+d-1] Z q[ancBase+d-1]
-    prepare |Y+> -> anc[0+0+17+2]
-    measure Z q[addrBase+d-1] Z q[ancBase+d-1] Z anc[0+0+17+2] -> m[32]
-    measure X anc[0+0+17+2] -> m[33]
+    prepare |Y+> -> anc[19]
+    measure Z q[addrBase+d-1] Z q[ancBase+d-1] Z anc[19] -> m[32]
+    measure X anc[19] -> m[33]
     when m[32]:
       frame Z q[addrBase+d-1] Z q[ancBase+d-1]
     when m[33]:
       frame Z q[addrBase+d-1] Z q[ancBase+d-1]
     frame Z q[addrBase+d-1] Z q[ancBase+d-1]
-    prepare |T> -> anc[0+0+20]
-    measure Z q[ctrl] Z q[addrBase+d-1] Z q[ancBase+d-1] Z anc[0+0+20] -> m[34]
-    measure X anc[0+0+20] -> m[35]
+    prepare |T> -> anc[20]
+    measure Z q[ctrl] Z q[addrBase+d-1] Z q[ancBase+d-1] Z anc[20] -> m[34]
+    measure X anc[20] -> m[35]
     when m[35]:
       frame Z q[ctrl] Z q[addrBase+d-1] Z q[ancBase+d-1]
     when m[34]:
-      prepare |Y+> -> anc[0+0+20+1]
-      measure Z q[ctrl] Z q[addrBase+d-1] Z q[ancBase+d-1] Z anc[0+0+20+1] -> m[36]
-      measure X anc[0+0+20+1] -> m[37]
+      prepare |Y+> -> anc[21]
+      measure Z q[ctrl] Z q[addrBase+d-1] Z q[ancBase+d-1] Z anc[21] -> m[36]
+      measure X anc[21] -> m[37]
       when m[36]:
         frame Z q[ctrl] Z q[addrBase+d-1] Z q[ancBase+d-1]
       when m[37]:
         frame Z q[ctrl] Z q[addrBase+d-1] Z q[ancBase+d-1]
-    prepare |Y+> -> anc[0+0+23]
-    measure X q[ancBase+d-1] Z anc[0+0+23] -> m[38]
-    measure X anc[0+0+23] -> m[39]
+    prepare |Y+> -> anc[23]
+    measure X q[ancBase+d-1] Z anc[23] -> m[38]
+    measure X anc[23] -> m[39]
     when m[38]:
       frame X q[ancBase+d-1]
     when m[39]:
       frame X q[ancBase+d-1]
-    prepare |Y+> -> anc[0+0+24]
-    measure Z q[ancBase+d-1] Z anc[0+0+24] -> m[40]
-    measure X anc[0+0+24] -> m[41]
+    prepare |Y+> -> anc[24]
+    measure Z q[ancBase+d-1] Z anc[24] -> m[40]
+    measure X anc[24] -> m[41]
     when m[40]:
       frame Z q[ancBase+d-1]
     when m[41]:
       frame Z q[ancBase+d-1]
     unaryQROMSegCoh(d-1, W, addrBase, ancBase, posBase, posStride, segLen, segStride, ancBase+d-1, base+2^(d-1), tOff, cb) @ id()
-    prepare |Y+> -> anc[0+0+25+0]
-    measure Z q[ctrl] X q[ancBase+d-1] Z anc[0+0+25+0] -> m[42]
-    measure X anc[0+0+25+0] -> m[43]
+    prepare |Y+> -> anc[25]
+    measure Z q[ctrl] X q[ancBase+d-1] Z anc[25] -> m[42]
+    measure X anc[25] -> m[43]
     when m[42]:
       frame Z q[ctrl] X q[ancBase+d-1]
     when m[43]:
       frame Z q[ctrl] X q[ancBase+d-1]
-    prepare |Y+> -> anc[0+0+25+1]
-    measure Z q[ctrl] Z anc[0+0+25+1] -> m[44]
-    measure X anc[0+0+25+1] -> m[45]
+    prepare |Y+> -> anc[26]
+    measure Z q[ctrl] Z anc[26] -> m[44]
+    measure X anc[26] -> m[45]
     when m[44]:
       frame Z q[ctrl]
     when m[45]:
       frame Z q[ctrl]
     frame Z q[ctrl]
-    prepare |Y+> -> anc[0+0+25+2]
-    measure X q[ancBase+d-1] Z anc[0+0+25+2] -> m[46]
-    measure X anc[0+0+25+2] -> m[47]
+    prepare |Y+> -> anc[27]
+    measure X q[ancBase+d-1] Z anc[27] -> m[46]
+    measure X anc[27] -> m[47]
     when m[46]:
       frame X q[ancBase+d-1]
     when m[47]:
       frame X q[ancBase+d-1]
     frame X q[ancBase+d-1]
     unaryQROMSegCoh(d-1, W, addrBase, ancBase, posBase, posStride, segLen, segStride, ancBase+d-1, base, tOff, cb+2^(d-1)-1) @ id()
-    prepare |Y+> -> anc[0+0+25+3+0]
-    measure Z q[ctrl] X q[ancBase+d-1] Z anc[0+0+25+3+0] -> m[48]
-    measure X anc[0+0+25+3+0] -> m[49]
+    prepare |Y+> -> anc[28]
+    measure Z q[ctrl] X q[ancBase+d-1] Z anc[28] -> m[48]
+    measure X anc[28] -> m[49]
     when m[48]:
       frame Z q[ctrl] X q[ancBase+d-1]
     when m[49]:
       frame Z q[ctrl] X q[ancBase+d-1]
-    prepare |Y+> -> anc[0+0+25+3+1]
-    measure Z q[ctrl] Z anc[0+0+25+3+1] -> m[50]
-    measure X anc[0+0+25+3+1] -> m[51]
+    prepare |Y+> -> anc[29]
+    measure Z q[ctrl] Z anc[29] -> m[50]
+    measure X anc[29] -> m[51]
     when m[50]:
       frame Z q[ctrl]
     when m[51]:
       frame Z q[ctrl]
     frame Z q[ctrl]
-    prepare |Y+> -> anc[0+0+25+3+2]
-    measure X q[ancBase+d-1] Z anc[0+0+25+3+2] -> m[52]
-    measure X anc[0+0+25+3+2] -> m[53]
+    prepare |Y+> -> anc[30]
+    measure X q[ancBase+d-1] Z anc[30] -> m[52]
+    measure X anc[30] -> m[53]
     when m[52]:
       frame X q[ancBase+d-1]
     when m[53]:
       frame X q[ancBase+d-1]
     frame X q[ancBase+d-1]
-    prepare |Y+> -> anc[0+0+25+3+3]
-    measure Z q[ancBase+d-1] Z anc[0+0+25+3+3] -> m[54]
-    measure X anc[0+0+25+3+3] -> m[55]
+    prepare |Y+> -> anc[31]
+    measure Z q[ancBase+d-1] Z anc[31] -> m[54]
+    measure X anc[31] -> m[55]
     when m[54]:
       frame Z q[ancBase+d-1]
     when m[55]:
       frame Z q[ancBase+d-1]
-    prepare |Y+> -> anc[0+0+25+3+4]
-    measure X q[ancBase+d-1] Z anc[0+0+25+3+4] -> m[56]
-    measure X anc[0+0+25+3+4] -> m[57]
+    prepare |Y+> -> anc[32]
+    measure X q[ancBase+d-1] Z anc[32] -> m[56]
+    measure X anc[32] -> m[57]
     when m[56]:
       frame X q[ancBase+d-1]
     when m[57]:
       frame X q[ancBase+d-1]
-    prepare |Y+> -> anc[0+0+25+3+5]
-    measure Z q[ancBase+d-1] Z anc[0+0+25+3+5] -> m[58]
-    measure X anc[0+0+25+3+5] -> m[59]
+    prepare |Y+> -> anc[33]
+    measure Z q[ancBase+d-1] Z anc[33] -> m[58]
+    measure X anc[33] -> m[59]
     when m[58]:
       frame Z q[ancBase+d-1]
     when m[59]:
       frame Z q[ancBase+d-1]
     measure Z q[ancBase+d-1] -> c[cb+2^(d)-2]
     when c[cb+2^(d)-2]:
-      prepare |Y+> -> anc[0+0+25+3+6+0+0]
-      measure Z q[addrBase+d-1] Z anc[0+0+25+3+6+0+0] -> m[60]
-      measure X anc[0+0+25+3+6+0+0] -> m[61]
+      prepare |Y+> -> anc[34]
+      measure Z q[addrBase+d-1] Z anc[34] -> m[60]
+      measure X anc[34] -> m[61]
       when m[60]:
         frame Z q[addrBase+d-1]
       when m[61]:
         frame Z q[addrBase+d-1]
-      prepare |Y+> -> anc[0+0+25+3+6+0+1]
-      measure X q[addrBase+d-1] Z anc[0+0+25+3+6+0+1] -> m[62]
-      measure X anc[0+0+25+3+6+0+1] -> m[63]
+      prepare |Y+> -> anc[35]
+      measure X q[addrBase+d-1] Z anc[35] -> m[62]
+      measure X anc[35] -> m[63]
       when m[62]:
         frame X q[addrBase+d-1]
       when m[63]:
         frame X q[addrBase+d-1]
-      prepare |Y+> -> anc[0+0+25+3+6+0+2]
-      measure Z q[addrBase+d-1] Z anc[0+0+25+3+6+0+2] -> m[64]
-      measure X anc[0+0+25+3+6+0+2] -> m[65]
+      prepare |Y+> -> anc[36]
+      measure Z q[addrBase+d-1] Z anc[36] -> m[64]
+      measure X anc[36] -> m[65]
       when m[64]:
         frame Z q[addrBase+d-1]
       when m[65]:
         frame Z q[addrBase+d-1]
-      prepare |Y+> -> anc[0+0+25+3+6+0+3]
-      measure Z q[ctrl] X q[addrBase+d-1] Z anc[0+0+25+3+6+0+3] -> m[66]
-      measure X anc[0+0+25+3+6+0+3] -> m[67]
+      prepare |Y+> -> anc[37]
+      measure Z q[ctrl] X q[addrBase+d-1] Z anc[37] -> m[66]
+      measure X anc[37] -> m[67]
       when m[66]:
         frame Z q[ctrl] X q[addrBase+d-1]
       when m[67]:
         frame Z q[ctrl] X q[addrBase+d-1]
-      prepare |Y+> -> anc[0+0+25+3+6+0+4]
-      measure Z q[ctrl] Z anc[0+0+25+3+6+0+4] -> m[68]
-      measure X anc[0+0+25+3+6+0+4] -> m[69]
+      prepare |Y+> -> anc[38]
+      measure Z q[ctrl] Z anc[38] -> m[68]
+      measure X anc[38] -> m[69]
       when m[68]:
         frame Z q[ctrl]
       when m[69]:
         frame Z q[ctrl]
       frame Z q[ctrl]
-      prepare |Y+> -> anc[0+0+25+3+6+0+5]
-      measure X q[addrBase+d-1] Z anc[0+0+25+3+6+0+5] -> m[70]
-      measure X anc[0+0+25+3+6+0+5] -> m[71]
+      prepare |Y+> -> anc[39]
+      measure X q[addrBase+d-1] Z anc[39] -> m[70]
+      measure X anc[39] -> m[71]
       when m[70]:
         frame X q[addrBase+d-1]
       when m[71]:
         frame X q[addrBase+d-1]
       frame X q[addrBase+d-1]
-      prepare |Y+> -> anc[0+0+25+3+6+0+6]
-      measure Z q[addrBase+d-1] Z anc[0+0+25+3+6+0+6] -> m[72]
-      measure X anc[0+0+25+3+6+0+6] -> m[73]
+      prepare |Y+> -> anc[40]
+      measure Z q[addrBase+d-1] Z anc[40] -> m[72]
+      measure X anc[40] -> m[73]
       when m[72]:
         frame Z q[addrBase+d-1]
       when m[73]:
         frame Z q[addrBase+d-1]
-      prepare |Y+> -> anc[0+0+25+3+6+0+7]
-      measure X q[addrBase+d-1] Z anc[0+0+25+3+6+0+7] -> m[74]
-      measure X anc[0+0+25+3+6+0+7] -> m[75]
+      prepare |Y+> -> anc[41]
+      measure X q[addrBase+d-1] Z anc[41] -> m[74]
+      measure X anc[41] -> m[75]
       when m[74]:
         frame X q[addrBase+d-1]
       when m[75]:
         frame X q[addrBase+d-1]
-      prepare |Y+> -> anc[0+0+25+3+6+0+8]
-      measure Z q[addrBase+d-1] Z anc[0+0+25+3+6+0+8] -> m[76]
-      measure X anc[0+0+25+3+6+0+8] -> m[77]
+      prepare |Y+> -> anc[42]
+      measure Z q[addrBase+d-1] Z anc[42] -> m[76]
+      measure X anc[42] -> m[77]
       when m[76]:
         frame Z q[addrBase+d-1]
       when m[77]:
@@ -901,333 +916,333 @@ gadget unaryQROMSegCoh(d, W, addrBase, ancBase, posBase, posStride, segLen, segS
       frame X q[ancBase+d-1]
   else:
     for 0 <= j < W:
-      if (T[tOff+base] >> W-1-j) % 2 = 1:
-        prepare |Y+> -> anc[0+0+0+j·3+0+0]
-        measure Z q[ctrl] X q[posBase+segStride·((W-1-j)/segLen)+posStride·((W-1-j) mod segLen)] Z anc[0+0+0+j·3+0+0] -> m[j·6]
-        measure X anc[0+0+0+j·3+0+0] -> m[j·6+1]
-        when m[j·6]:
-          frame Z q[ctrl] X q[posBase+segStride·((W-1-j)/segLen)+posStride·((W-1-j) mod segLen)]
-        when m[j·6+1]:
-          frame Z q[ctrl] X q[posBase+segStride·((W-1-j)/segLen)+posStride·((W-1-j) mod segLen)]
-        prepare |Y+> -> anc[0+0+0+j·3+0+1]
-        measure Z q[ctrl] Z anc[0+0+0+j·3+0+1] -> m[j·6+2]
-        measure X anc[0+0+0+j·3+0+1] -> m[j·6+2+1]
-        when m[j·6+2]:
+      if (T[base+tOff] >> W-(j+1)) % 2 = 1:
+        prepare |Y+> -> anc[3·j]
+        measure Z q[ctrl] X q[posBase+posStride·((W-(j+1)) mod segLen)+segStride·((W-(j+1))/segLen)] Z anc[3·j] -> m[6·j]
+        measure X anc[3·j] -> m[6·j+1]
+        when m[6·j]:
+          frame Z q[ctrl] X q[posBase+posStride·((W-(j+1)) mod segLen)+segStride·((W-(j+1))/segLen)]
+        when m[6·j+1]:
+          frame Z q[ctrl] X q[posBase+posStride·((W-(j+1)) mod segLen)+segStride·((W-(j+1))/segLen)]
+        prepare |Y+> -> anc[3·j+1]
+        measure Z q[ctrl] Z anc[3·j+1] -> m[6·j+2]
+        measure X anc[3·j+1] -> m[6·j+3]
+        when m[6·j+2]:
           frame Z q[ctrl]
-        when m[j·6+2+1]:
+        when m[6·j+3]:
           frame Z q[ctrl]
         frame Z q[ctrl]
-        prepare |Y+> -> anc[0+0+0+j·3+0+2]
-        measure X q[posBase+segStride·((W-1-j)/segLen)+posStride·((W-1-j) mod segLen)] Z anc[0+0+0+j·3+0+2] -> m[j·6+4]
-        measure X anc[0+0+0+j·3+0+2] -> m[j·6+4+1]
-        when m[j·6+4]:
-          frame X q[posBase+segStride·((W-1-j)/segLen)+posStride·((W-1-j) mod segLen)]
-        when m[j·6+4+1]:
-          frame X q[posBase+segStride·((W-1-j)/segLen)+posStride·((W-1-j) mod segLen)]
-        frame X q[posBase+segStride·((W-1-j)/segLen)+posStride·((W-1-j) mod segLen)]
+        prepare |Y+> -> anc[3·j+2]
+        measure X q[posBase+posStride·((W-(j+1)) mod segLen)+segStride·((W-(j+1))/segLen)] Z anc[3·j+2] -> m[6·j+4]
+        measure X anc[3·j+2] -> m[6·j+5]
+        when m[6·j+4]:
+          frame X q[posBase+posStride·((W-(j+1)) mod segLen)+segStride·((W-(j+1))/segLen)]
+        when m[6·j+5]:
+          frame X q[posBase+posStride·((W-(j+1)) mod segLen)+segStride·((W-(j+1))/segLen)]
+        frame X q[posBase+posStride·((W-(j+1)) mod segLen)+segStride·((W-(j+1))/segLen)]
 
 gadget ge2021UnlookPhaseup(W, posBase, posStride, segLen, segStride, kL, kH, ppLow, ppHigh, tOff, cb):
   for 0 <= i < W:
-    prepare |Y+> -> anc[0+0+i·3+0]
-    measure Z q[posBase+segStride·(i/segLen)+posStride·(i mod segLen)] Z anc[0+0+i·3+0] -> m[i·6]
-    measure X anc[0+0+i·3+0] -> m[i·6+1]
-    when m[i·6]:
-      frame Z q[posBase+segStride·(i/segLen)+posStride·(i mod segLen)]
-    when m[i·6+1]:
-      frame Z q[posBase+segStride·(i/segLen)+posStride·(i mod segLen)]
-    prepare |Y+> -> anc[0+0+i·3+1]
-    measure X q[posBase+segStride·(i/segLen)+posStride·(i mod segLen)] Z anc[0+0+i·3+1] -> m[i·6+2]
-    measure X anc[0+0+i·3+1] -> m[i·6+2+1]
-    when m[i·6+2]:
-      frame X q[posBase+segStride·(i/segLen)+posStride·(i mod segLen)]
-    when m[i·6+2+1]:
-      frame X q[posBase+segStride·(i/segLen)+posStride·(i mod segLen)]
-    prepare |Y+> -> anc[0+0+i·3+2]
-    measure Z q[posBase+segStride·(i/segLen)+posStride·(i mod segLen)] Z anc[0+0+i·3+2] -> m[i·6+4]
-    measure X anc[0+0+i·3+2] -> m[i·6+4+1]
-    when m[i·6+4]:
-      frame Z q[posBase+segStride·(i/segLen)+posStride·(i mod segLen)]
-    when m[i·6+4+1]:
-      frame Z q[posBase+segStride·(i/segLen)+posStride·(i mod segLen)]
-    measure Z q[posBase+segStride·(i/segLen)+posStride·(i mod segLen)] -> c[cb+i]
+    prepare |Y+> -> anc[3·i]
+    measure Z q[posBase+posStride·(i mod segLen)+segStride·(i/segLen)] Z anc[3·i] -> m[6·i]
+    measure X anc[3·i] -> m[6·i+1]
+    when m[6·i]:
+      frame Z q[posBase+posStride·(i mod segLen)+segStride·(i/segLen)]
+    when m[6·i+1]:
+      frame Z q[posBase+posStride·(i mod segLen)+segStride·(i/segLen)]
+    prepare |Y+> -> anc[3·i+1]
+    measure X q[posBase+posStride·(i mod segLen)+segStride·(i/segLen)] Z anc[3·i+1] -> m[6·i+2]
+    measure X anc[3·i+1] -> m[6·i+3]
+    when m[6·i+2]:
+      frame X q[posBase+posStride·(i mod segLen)+segStride·(i/segLen)]
+    when m[6·i+3]:
+      frame X q[posBase+posStride·(i mod segLen)+segStride·(i/segLen)]
+    prepare |Y+> -> anc[3·i+2]
+    measure Z q[posBase+posStride·(i mod segLen)+segStride·(i/segLen)] Z anc[3·i+2] -> m[6·i+4]
+    measure X anc[3·i+2] -> m[6·i+5]
+    when m[6·i+4]:
+      frame Z q[posBase+posStride·(i mod segLen)+segStride·(i/segLen)]
+    when m[6·i+5]:
+      frame Z q[posBase+posStride·(i mod segLen)+segStride·(i/segLen)]
+    measure Z q[posBase+posStride·(i mod segLen)+segStride·(i/segLen)] -> c[cb+i]
     when c[cb+i]:
-      maskedPhaseFlips(kL, kH, ppLow, ppHigh, tOff·(W·2^(kL))+i·2^(kL)) @ id()
-      frame X q[posBase+segStride·(i/segLen)+posStride·(i mod segLen)]
+      maskedPhaseFlips(kL, kH, ppLow, ppHigh, (W·tOff)·2^(kL)+i·2^(kL)) @ id()
+      frame X q[posBase+posStride·(i mod segLen)+segStride·(i/segLen)]
 
 gadget ge2021Unlookup(W, posBase, posStride, segLen, segStride, w, addrBase, ppLow, ppHigh, tOff, cb):
   powerProduct(w/2, addrBase, ppLow) @ id()
   powerProduct(w-w/2, addrBase+w/2, ppHigh) @ id()
   ge2021UnlookPhaseup(W, posBase, posStride, segLen, segStride, w/2, w-w/2, ppLow, ppHigh, tOff, cb) @ id()
-  powerProductRelease(w/2, addrBase, ppLow, cb+W) @ id()
-  powerProductRelease(w-w/2, addrBase+w/2, ppHigh, cb+W+(2^(w/2)-w/2-1)) @ id()
+  powerProductRelease(w/2, addrBase, ppLow, W+cb) @ id()
+  powerProductRelease(w-w/2, addrBase+w/2, ppHigh, W+cb+(2^(w/2)-(w/2+1))) @ id()
 
 gadget powerProduct(k, addrBase, ppBase):
   frame X q[ppBase]
-  prepare |Y+> -> anc[0+0]
-  measure Z q[addrBase] X q[ppBase+1] Z anc[0+0] -> m[0]
-  measure X anc[0+0] -> m[1]
+  prepare |Y+> -> anc[0]
+  measure Z q[addrBase] X q[ppBase+1] Z anc[0] -> m[0]
+  measure X anc[0] -> m[1]
   when m[0]:
     frame Z q[addrBase] X q[ppBase+1]
   when m[1]:
     frame Z q[addrBase] X q[ppBase+1]
-  prepare |Y+> -> anc[0+1]
-  measure Z q[addrBase] Z anc[0+1] -> m[2]
-  measure X anc[0+1] -> m[3]
+  prepare |Y+> -> anc[1]
+  measure Z q[addrBase] Z anc[1] -> m[2]
+  measure X anc[1] -> m[3]
   when m[2]:
     frame Z q[addrBase]
   when m[3]:
     frame Z q[addrBase]
   frame Z q[addrBase]
-  prepare |Y+> -> anc[0+2]
-  measure X q[ppBase+1] Z anc[0+2] -> m[4]
-  measure X anc[0+2] -> m[5]
+  prepare |Y+> -> anc[2]
+  measure X q[ppBase+1] Z anc[2] -> m[4]
+  measure X anc[2] -> m[5]
   when m[4]:
     frame X q[ppBase+1]
   when m[5]:
     frame X q[ppBase+1]
   frame X q[ppBase+1]
   for 1 <= i < k:
-    prepare |Y+> -> anc[0+3+(i-1)·(3+(2^(k-1)-1)·25)+0]
-    measure Z q[addrBase+i] X q[ppBase+2^(i)] Z anc[0+3+(i-1)·(3+(2^(k-1)-1)·25)+0] -> m[6+(i-1)·(6+(2^(k-1)-1)·42)]
-    measure X anc[0+3+(i-1)·(3+(2^(k-1)-1)·25)+0] -> m[6+(i-1)·(6+(2^(k-1)-1)·42)+1]
-    when m[6+(i-1)·(6+(2^(k-1)-1)·42)]:
+    prepare |Y+> -> anc[3·(i-1)+25·((i-1)·(2^(k-1)-1))+3]
+    measure Z q[addrBase+i] X q[ppBase+2^(i)] Z anc[3·(i-1)+25·((i-1)·(2^(k-1)-1))+3] -> m[6·(i-1)+42·((i-1)·(2^(k-1)-1))+6]
+    measure X anc[3·(i-1)+25·((i-1)·(2^(k-1)-1))+3] -> m[6·(i-1)+42·((i-1)·(2^(k-1)-1))+7]
+    when m[6·(i-1)+42·((i-1)·(2^(k-1)-1))+6]:
       frame Z q[addrBase+i] X q[ppBase+2^(i)]
-    when m[6+(i-1)·(6+(2^(k-1)-1)·42)+1]:
+    when m[6·(i-1)+42·((i-1)·(2^(k-1)-1))+7]:
       frame Z q[addrBase+i] X q[ppBase+2^(i)]
-    prepare |Y+> -> anc[0+3+(i-1)·(3+(2^(k-1)-1)·25)+1]
-    measure Z q[addrBase+i] Z anc[0+3+(i-1)·(3+(2^(k-1)-1)·25)+1] -> m[6+(i-1)·(6+(2^(k-1)-1)·42)+2]
-    measure X anc[0+3+(i-1)·(3+(2^(k-1)-1)·25)+1] -> m[6+(i-1)·(6+(2^(k-1)-1)·42)+2+1]
-    when m[6+(i-1)·(6+(2^(k-1)-1)·42)+2]:
+    prepare |Y+> -> anc[3·(i-1)+25·((i-1)·(2^(k-1)-1))+4]
+    measure Z q[addrBase+i] Z anc[3·(i-1)+25·((i-1)·(2^(k-1)-1))+4] -> m[6·(i-1)+42·((i-1)·(2^(k-1)-1))+8]
+    measure X anc[3·(i-1)+25·((i-1)·(2^(k-1)-1))+4] -> m[6·(i-1)+42·((i-1)·(2^(k-1)-1))+9]
+    when m[6·(i-1)+42·((i-1)·(2^(k-1)-1))+8]:
       frame Z q[addrBase+i]
-    when m[6+(i-1)·(6+(2^(k-1)-1)·42)+2+1]:
+    when m[6·(i-1)+42·((i-1)·(2^(k-1)-1))+9]:
       frame Z q[addrBase+i]
     frame Z q[addrBase+i]
-    prepare |Y+> -> anc[0+3+(i-1)·(3+(2^(k-1)-1)·25)+2]
-    measure X q[ppBase+2^(i)] Z anc[0+3+(i-1)·(3+(2^(k-1)-1)·25)+2] -> m[6+(i-1)·(6+(2^(k-1)-1)·42)+4]
-    measure X anc[0+3+(i-1)·(3+(2^(k-1)-1)·25)+2] -> m[6+(i-1)·(6+(2^(k-1)-1)·42)+4+1]
-    when m[6+(i-1)·(6+(2^(k-1)-1)·42)+4]:
+    prepare |Y+> -> anc[3·(i-1)+25·((i-1)·(2^(k-1)-1))+5]
+    measure X q[ppBase+2^(i)] Z anc[3·(i-1)+25·((i-1)·(2^(k-1)-1))+5] -> m[6·(i-1)+42·((i-1)·(2^(k-1)-1))+10]
+    measure X anc[3·(i-1)+25·((i-1)·(2^(k-1)-1))+5] -> m[6·(i-1)+42·((i-1)·(2^(k-1)-1))+11]
+    when m[6·(i-1)+42·((i-1)·(2^(k-1)-1))+10]:
       frame X q[ppBase+2^(i)]
-    when m[6+(i-1)·(6+(2^(k-1)-1)·42)+4+1]:
+    when m[6·(i-1)+42·((i-1)·(2^(k-1)-1))+11]:
       frame X q[ppBase+2^(i)]
     frame X q[ppBase+2^(i)]
     for 1 <= S < 2^(i):
-      prepare |Y+> -> anc[0+3+(i-1)·(3+(2^(k-1)-1)·25)+3+(S-1)·25+0]
-      measure Z q[ppBase+S+2^(i)] Z anc[0+3+(i-1)·(3+(2^(k-1)-1)·25)+3+(S-1)·25+0] -> m[6+(i-1)·(6+(2^(k-1)-1)·42)+6+(S-1)·42]
-      measure X anc[0+3+(i-1)·(3+(2^(k-1)-1)·25)+3+(S-1)·25+0] -> m[6+(i-1)·(6+(2^(k-1)-1)·42)+6+(S-1)·42+1]
-      when m[6+(i-1)·(6+(2^(k-1)-1)·42)+6+(S-1)·42]:
-        frame Z q[ppBase+S+2^(i)]
-      when m[6+(i-1)·(6+(2^(k-1)-1)·42)+6+(S-1)·42+1]:
-        frame Z q[ppBase+S+2^(i)]
-      prepare |Y+> -> anc[0+3+(i-1)·(3+(2^(k-1)-1)·25)+3+(S-1)·25+1]
-      measure X q[ppBase+S+2^(i)] Z anc[0+3+(i-1)·(3+(2^(k-1)-1)·25)+3+(S-1)·25+1] -> m[6+(i-1)·(6+(2^(k-1)-1)·42)+6+(S-1)·42+2]
-      measure X anc[0+3+(i-1)·(3+(2^(k-1)-1)·25)+3+(S-1)·25+1] -> m[6+(i-1)·(6+(2^(k-1)-1)·42)+6+(S-1)·42+2+1]
-      when m[6+(i-1)·(6+(2^(k-1)-1)·42)+6+(S-1)·42+2]:
-        frame X q[ppBase+S+2^(i)]
-      when m[6+(i-1)·(6+(2^(k-1)-1)·42)+6+(S-1)·42+2+1]:
-        frame X q[ppBase+S+2^(i)]
-      frame Z q[ppBase+S+2^(i)]
-      prepare |T> -> anc[0+3+(i-1)·(3+(2^(k-1)-1)·25)+3+(S-1)·25+2]
-      measure Z q[ppBase+S] Z anc[0+3+(i-1)·(3+(2^(k-1)-1)·25)+3+(S-1)·25+2] -> m[6+(i-1)·(6+(2^(k-1)-1)·42)+6+(S-1)·42+4]
-      measure X anc[0+3+(i-1)·(3+(2^(k-1)-1)·25)+3+(S-1)·25+2] -> m[6+(i-1)·(6+(2^(k-1)-1)·42)+6+(S-1)·42+4+1]
-      when m[6+(i-1)·(6+(2^(k-1)-1)·42)+6+(S-1)·42+4+1]:
-        frame Z q[ppBase+S]
-      when m[6+(i-1)·(6+(2^(k-1)-1)·42)+6+(S-1)·42+4]:
-        prepare |Y+> -> anc[0+3+(i-1)·(3+(2^(k-1)-1)·25)+3+(S-1)·25+2+1]
-        measure Z q[ppBase+S] Z anc[0+3+(i-1)·(3+(2^(k-1)-1)·25)+3+(S-1)·25+2+1] -> m[6+(i-1)·(6+(2^(k-1)-1)·42)+6+(S-1)·42+4+2]
-        measure X anc[0+3+(i-1)·(3+(2^(k-1)-1)·25)+3+(S-1)·25+2+1] -> m[6+(i-1)·(6+(2^(k-1)-1)·42)+6+(S-1)·42+4+2+1]
-        when m[6+(i-1)·(6+(2^(k-1)-1)·42)+6+(S-1)·42+4+2]:
-          frame Z q[ppBase+S]
-        when m[6+(i-1)·(6+(2^(k-1)-1)·42)+6+(S-1)·42+4+2+1]:
-          frame Z q[ppBase+S]
-      prepare |T> -> anc[0+3+(i-1)·(3+(2^(k-1)-1)·25)+3+(S-1)·25+5]
-      measure Z q[addrBase+i] Z anc[0+3+(i-1)·(3+(2^(k-1)-1)·25)+3+(S-1)·25+5] -> m[6+(i-1)·(6+(2^(k-1)-1)·42)+6+(S-1)·42+8]
-      measure X anc[0+3+(i-1)·(3+(2^(k-1)-1)·25)+3+(S-1)·25+5] -> m[6+(i-1)·(6+(2^(k-1)-1)·42)+6+(S-1)·42+8+1]
-      when m[6+(i-1)·(6+(2^(k-1)-1)·42)+6+(S-1)·42+8+1]:
+      prepare |Y+> -> anc[25·(S-1)+3·(i-1)+25·((i-1)·(2^(k-1)-1))+6]
+      measure Z q[S+ppBase+2^(i)] Z anc[25·(S-1)+3·(i-1)+25·((i-1)·(2^(k-1)-1))+6] -> m[42·(S-1)+6·(i-1)+42·((i-1)·(2^(k-1)-1))+12]
+      measure X anc[25·(S-1)+3·(i-1)+25·((i-1)·(2^(k-1)-1))+6] -> m[42·(S-1)+6·(i-1)+42·((i-1)·(2^(k-1)-1))+13]
+      when m[42·(S-1)+6·(i-1)+42·((i-1)·(2^(k-1)-1))+12]:
+        frame Z q[S+ppBase+2^(i)]
+      when m[42·(S-1)+6·(i-1)+42·((i-1)·(2^(k-1)-1))+13]:
+        frame Z q[S+ppBase+2^(i)]
+      prepare |Y+> -> anc[25·(S-1)+3·(i-1)+25·((i-1)·(2^(k-1)-1))+7]
+      measure X q[S+ppBase+2^(i)] Z anc[25·(S-1)+3·(i-1)+25·((i-1)·(2^(k-1)-1))+7] -> m[42·(S-1)+6·(i-1)+42·((i-1)·(2^(k-1)-1))+14]
+      measure X anc[25·(S-1)+3·(i-1)+25·((i-1)·(2^(k-1)-1))+7] -> m[42·(S-1)+6·(i-1)+42·((i-1)·(2^(k-1)-1))+15]
+      when m[42·(S-1)+6·(i-1)+42·((i-1)·(2^(k-1)-1))+14]:
+        frame X q[S+ppBase+2^(i)]
+      when m[42·(S-1)+6·(i-1)+42·((i-1)·(2^(k-1)-1))+15]:
+        frame X q[S+ppBase+2^(i)]
+      frame Z q[S+ppBase+2^(i)]
+      prepare |T> -> anc[25·(S-1)+3·(i-1)+25·((i-1)·(2^(k-1)-1))+8]
+      measure Z q[S+ppBase] Z anc[25·(S-1)+3·(i-1)+25·((i-1)·(2^(k-1)-1))+8] -> m[42·(S-1)+6·(i-1)+42·((i-1)·(2^(k-1)-1))+16]
+      measure X anc[25·(S-1)+3·(i-1)+25·((i-1)·(2^(k-1)-1))+8] -> m[42·(S-1)+6·(i-1)+42·((i-1)·(2^(k-1)-1))+17]
+      when m[42·(S-1)+6·(i-1)+42·((i-1)·(2^(k-1)-1))+17]:
+        frame Z q[S+ppBase]
+      when m[42·(S-1)+6·(i-1)+42·((i-1)·(2^(k-1)-1))+16]:
+        prepare |Y+> -> anc[25·(S-1)+3·(i-1)+25·((i-1)·(2^(k-1)-1))+9]
+        measure Z q[S+ppBase] Z anc[25·(S-1)+3·(i-1)+25·((i-1)·(2^(k-1)-1))+9] -> m[42·(S-1)+6·(i-1)+42·((i-1)·(2^(k-1)-1))+18]
+        measure X anc[25·(S-1)+3·(i-1)+25·((i-1)·(2^(k-1)-1))+9] -> m[42·(S-1)+6·(i-1)+42·((i-1)·(2^(k-1)-1))+19]
+        when m[42·(S-1)+6·(i-1)+42·((i-1)·(2^(k-1)-1))+18]:
+          frame Z q[S+ppBase]
+        when m[42·(S-1)+6·(i-1)+42·((i-1)·(2^(k-1)-1))+19]:
+          frame Z q[S+ppBase]
+      prepare |T> -> anc[25·(S-1)+3·(i-1)+25·((i-1)·(2^(k-1)-1))+11]
+      measure Z q[addrBase+i] Z anc[25·(S-1)+3·(i-1)+25·((i-1)·(2^(k-1)-1))+11] -> m[42·(S-1)+6·(i-1)+42·((i-1)·(2^(k-1)-1))+20]
+      measure X anc[25·(S-1)+3·(i-1)+25·((i-1)·(2^(k-1)-1))+11] -> m[42·(S-1)+6·(i-1)+42·((i-1)·(2^(k-1)-1))+21]
+      when m[42·(S-1)+6·(i-1)+42·((i-1)·(2^(k-1)-1))+21]:
         frame Z q[addrBase+i]
-      when m[6+(i-1)·(6+(2^(k-1)-1)·42)+6+(S-1)·42+8]:
-        prepare |Y+> -> anc[0+3+(i-1)·(3+(2^(k-1)-1)·25)+3+(S-1)·25+5+1]
-        measure Z q[addrBase+i] Z anc[0+3+(i-1)·(3+(2^(k-1)-1)·25)+3+(S-1)·25+5+1] -> m[6+(i-1)·(6+(2^(k-1)-1)·42)+6+(S-1)·42+8+2]
-        measure X anc[0+3+(i-1)·(3+(2^(k-1)-1)·25)+3+(S-1)·25+5+1] -> m[6+(i-1)·(6+(2^(k-1)-1)·42)+6+(S-1)·42+8+2+1]
-        when m[6+(i-1)·(6+(2^(k-1)-1)·42)+6+(S-1)·42+8+2]:
+      when m[42·(S-1)+6·(i-1)+42·((i-1)·(2^(k-1)-1))+20]:
+        prepare |Y+> -> anc[25·(S-1)+3·(i-1)+25·((i-1)·(2^(k-1)-1))+12]
+        measure Z q[addrBase+i] Z anc[25·(S-1)+3·(i-1)+25·((i-1)·(2^(k-1)-1))+12] -> m[42·(S-1)+6·(i-1)+42·((i-1)·(2^(k-1)-1))+22]
+        measure X anc[25·(S-1)+3·(i-1)+25·((i-1)·(2^(k-1)-1))+12] -> m[42·(S-1)+6·(i-1)+42·((i-1)·(2^(k-1)-1))+23]
+        when m[42·(S-1)+6·(i-1)+42·((i-1)·(2^(k-1)-1))+22]:
           frame Z q[addrBase+i]
-        when m[6+(i-1)·(6+(2^(k-1)-1)·42)+6+(S-1)·42+8+2+1]:
+        when m[42·(S-1)+6·(i-1)+42·((i-1)·(2^(k-1)-1))+23]:
           frame Z q[addrBase+i]
-      prepare |T> -> anc[0+3+(i-1)·(3+(2^(k-1)-1)·25)+3+(S-1)·25+8]
-      measure Z q[ppBase+S+2^(i)] Z anc[0+3+(i-1)·(3+(2^(k-1)-1)·25)+3+(S-1)·25+8] -> m[6+(i-1)·(6+(2^(k-1)-1)·42)+6+(S-1)·42+12]
-      measure X anc[0+3+(i-1)·(3+(2^(k-1)-1)·25)+3+(S-1)·25+8] -> m[6+(i-1)·(6+(2^(k-1)-1)·42)+6+(S-1)·42+12+1]
-      when m[6+(i-1)·(6+(2^(k-1)-1)·42)+6+(S-1)·42+12+1]:
-        frame Z q[ppBase+S+2^(i)]
-      when m[6+(i-1)·(6+(2^(k-1)-1)·42)+6+(S-1)·42+12]:
-        prepare |Y+> -> anc[0+3+(i-1)·(3+(2^(k-1)-1)·25)+3+(S-1)·25+8+1]
-        measure Z q[ppBase+S+2^(i)] Z anc[0+3+(i-1)·(3+(2^(k-1)-1)·25)+3+(S-1)·25+8+1] -> m[6+(i-1)·(6+(2^(k-1)-1)·42)+6+(S-1)·42+12+2]
-        measure X anc[0+3+(i-1)·(3+(2^(k-1)-1)·25)+3+(S-1)·25+8+1] -> m[6+(i-1)·(6+(2^(k-1)-1)·42)+6+(S-1)·42+12+2+1]
-        when m[6+(i-1)·(6+(2^(k-1)-1)·42)+6+(S-1)·42+12+2]:
-          frame Z q[ppBase+S+2^(i)]
-        when m[6+(i-1)·(6+(2^(k-1)-1)·42)+6+(S-1)·42+12+2+1]:
-          frame Z q[ppBase+S+2^(i)]
-      prepare |T> -> anc[0+3+(i-1)·(3+(2^(k-1)-1)·25)+3+(S-1)·25+11]
-      measure Z q[ppBase+S] Z q[addrBase+i] Z anc[0+3+(i-1)·(3+(2^(k-1)-1)·25)+3+(S-1)·25+11] -> m[6+(i-1)·(6+(2^(k-1)-1)·42)+6+(S-1)·42+16]
-      measure X anc[0+3+(i-1)·(3+(2^(k-1)-1)·25)+3+(S-1)·25+11] -> m[6+(i-1)·(6+(2^(k-1)-1)·42)+6+(S-1)·42+16+1]
-      when m[6+(i-1)·(6+(2^(k-1)-1)·42)+6+(S-1)·42+16+1]:
-        frame Z q[ppBase+S] Z q[addrBase+i]
-      when m[6+(i-1)·(6+(2^(k-1)-1)·42)+6+(S-1)·42+16]:
-        prepare |Y+> -> anc[0+3+(i-1)·(3+(2^(k-1)-1)·25)+3+(S-1)·25+11+1]
-        measure Z q[ppBase+S] Z q[addrBase+i] Z anc[0+3+(i-1)·(3+(2^(k-1)-1)·25)+3+(S-1)·25+11+1] -> m[6+(i-1)·(6+(2^(k-1)-1)·42)+6+(S-1)·42+16+2]
-        measure X anc[0+3+(i-1)·(3+(2^(k-1)-1)·25)+3+(S-1)·25+11+1] -> m[6+(i-1)·(6+(2^(k-1)-1)·42)+6+(S-1)·42+16+2+1]
-        when m[6+(i-1)·(6+(2^(k-1)-1)·42)+6+(S-1)·42+16+2]:
-          frame Z q[ppBase+S] Z q[addrBase+i]
-        when m[6+(i-1)·(6+(2^(k-1)-1)·42)+6+(S-1)·42+16+2+1]:
-          frame Z q[ppBase+S] Z q[addrBase+i]
-      prepare |Y+> -> anc[0+3+(i-1)·(3+(2^(k-1)-1)·25)+3+(S-1)·25+11+2]
-      measure Z q[ppBase+S] Z q[addrBase+i] Z anc[0+3+(i-1)·(3+(2^(k-1)-1)·25)+3+(S-1)·25+11+2] -> m[6+(i-1)·(6+(2^(k-1)-1)·42)+6+(S-1)·42+16+4]
-      measure X anc[0+3+(i-1)·(3+(2^(k-1)-1)·25)+3+(S-1)·25+11+2] -> m[6+(i-1)·(6+(2^(k-1)-1)·42)+6+(S-1)·42+16+4+1]
-      when m[6+(i-1)·(6+(2^(k-1)-1)·42)+6+(S-1)·42+16+4]:
-        frame Z q[ppBase+S] Z q[addrBase+i]
-      when m[6+(i-1)·(6+(2^(k-1)-1)·42)+6+(S-1)·42+16+4+1]:
-        frame Z q[ppBase+S] Z q[addrBase+i]
-      frame Z q[ppBase+S] Z q[addrBase+i]
-      prepare |T> -> anc[0+3+(i-1)·(3+(2^(k-1)-1)·25)+3+(S-1)·25+14]
-      measure Z q[ppBase+S] Z q[ppBase+S+2^(i)] Z anc[0+3+(i-1)·(3+(2^(k-1)-1)·25)+3+(S-1)·25+14] -> m[6+(i-1)·(6+(2^(k-1)-1)·42)+6+(S-1)·42+22]
-      measure X anc[0+3+(i-1)·(3+(2^(k-1)-1)·25)+3+(S-1)·25+14] -> m[6+(i-1)·(6+(2^(k-1)-1)·42)+6+(S-1)·42+22+1]
-      when m[6+(i-1)·(6+(2^(k-1)-1)·42)+6+(S-1)·42+22+1]:
-        frame Z q[ppBase+S] Z q[ppBase+S+2^(i)]
-      when m[6+(i-1)·(6+(2^(k-1)-1)·42)+6+(S-1)·42+22]:
-        prepare |Y+> -> anc[0+3+(i-1)·(3+(2^(k-1)-1)·25)+3+(S-1)·25+14+1]
-        measure Z q[ppBase+S] Z q[ppBase+S+2^(i)] Z anc[0+3+(i-1)·(3+(2^(k-1)-1)·25)+3+(S-1)·25+14+1] -> m[6+(i-1)·(6+(2^(k-1)-1)·42)+6+(S-1)·42+22+2]
-        measure X anc[0+3+(i-1)·(3+(2^(k-1)-1)·25)+3+(S-1)·25+14+1] -> m[6+(i-1)·(6+(2^(k-1)-1)·42)+6+(S-1)·42+22+2+1]
-        when m[6+(i-1)·(6+(2^(k-1)-1)·42)+6+(S-1)·42+22+2]:
-          frame Z q[ppBase+S] Z q[ppBase+S+2^(i)]
-        when m[6+(i-1)·(6+(2^(k-1)-1)·42)+6+(S-1)·42+22+2+1]:
-          frame Z q[ppBase+S] Z q[ppBase+S+2^(i)]
-      prepare |Y+> -> anc[0+3+(i-1)·(3+(2^(k-1)-1)·25)+3+(S-1)·25+14+2]
-      measure Z q[ppBase+S] Z q[ppBase+S+2^(i)] Z anc[0+3+(i-1)·(3+(2^(k-1)-1)·25)+3+(S-1)·25+14+2] -> m[6+(i-1)·(6+(2^(k-1)-1)·42)+6+(S-1)·42+22+4]
-      measure X anc[0+3+(i-1)·(3+(2^(k-1)-1)·25)+3+(S-1)·25+14+2] -> m[6+(i-1)·(6+(2^(k-1)-1)·42)+6+(S-1)·42+22+4+1]
-      when m[6+(i-1)·(6+(2^(k-1)-1)·42)+6+(S-1)·42+22+4]:
-        frame Z q[ppBase+S] Z q[ppBase+S+2^(i)]
-      when m[6+(i-1)·(6+(2^(k-1)-1)·42)+6+(S-1)·42+22+4+1]:
-        frame Z q[ppBase+S] Z q[ppBase+S+2^(i)]
-      frame Z q[ppBase+S] Z q[ppBase+S+2^(i)]
-      prepare |T> -> anc[0+3+(i-1)·(3+(2^(k-1)-1)·25)+3+(S-1)·25+17]
-      measure Z q[addrBase+i] Z q[ppBase+S+2^(i)] Z anc[0+3+(i-1)·(3+(2^(k-1)-1)·25)+3+(S-1)·25+17] -> m[6+(i-1)·(6+(2^(k-1)-1)·42)+6+(S-1)·42+28]
-      measure X anc[0+3+(i-1)·(3+(2^(k-1)-1)·25)+3+(S-1)·25+17] -> m[6+(i-1)·(6+(2^(k-1)-1)·42)+6+(S-1)·42+28+1]
-      when m[6+(i-1)·(6+(2^(k-1)-1)·42)+6+(S-1)·42+28+1]:
-        frame Z q[addrBase+i] Z q[ppBase+S+2^(i)]
-      when m[6+(i-1)·(6+(2^(k-1)-1)·42)+6+(S-1)·42+28]:
-        prepare |Y+> -> anc[0+3+(i-1)·(3+(2^(k-1)-1)·25)+3+(S-1)·25+17+1]
-        measure Z q[addrBase+i] Z q[ppBase+S+2^(i)] Z anc[0+3+(i-1)·(3+(2^(k-1)-1)·25)+3+(S-1)·25+17+1] -> m[6+(i-1)·(6+(2^(k-1)-1)·42)+6+(S-1)·42+28+2]
-        measure X anc[0+3+(i-1)·(3+(2^(k-1)-1)·25)+3+(S-1)·25+17+1] -> m[6+(i-1)·(6+(2^(k-1)-1)·42)+6+(S-1)·42+28+2+1]
-        when m[6+(i-1)·(6+(2^(k-1)-1)·42)+6+(S-1)·42+28+2]:
-          frame Z q[addrBase+i] Z q[ppBase+S+2^(i)]
-        when m[6+(i-1)·(6+(2^(k-1)-1)·42)+6+(S-1)·42+28+2+1]:
-          frame Z q[addrBase+i] Z q[ppBase+S+2^(i)]
-      prepare |Y+> -> anc[0+3+(i-1)·(3+(2^(k-1)-1)·25)+3+(S-1)·25+17+2]
-      measure Z q[addrBase+i] Z q[ppBase+S+2^(i)] Z anc[0+3+(i-1)·(3+(2^(k-1)-1)·25)+3+(S-1)·25+17+2] -> m[6+(i-1)·(6+(2^(k-1)-1)·42)+6+(S-1)·42+28+4]
-      measure X anc[0+3+(i-1)·(3+(2^(k-1)-1)·25)+3+(S-1)·25+17+2] -> m[6+(i-1)·(6+(2^(k-1)-1)·42)+6+(S-1)·42+28+4+1]
-      when m[6+(i-1)·(6+(2^(k-1)-1)·42)+6+(S-1)·42+28+4]:
-        frame Z q[addrBase+i] Z q[ppBase+S+2^(i)]
-      when m[6+(i-1)·(6+(2^(k-1)-1)·42)+6+(S-1)·42+28+4+1]:
-        frame Z q[addrBase+i] Z q[ppBase+S+2^(i)]
-      frame Z q[addrBase+i] Z q[ppBase+S+2^(i)]
-      prepare |T> -> anc[0+3+(i-1)·(3+(2^(k-1)-1)·25)+3+(S-1)·25+20]
-      measure Z q[ppBase+S] Z q[addrBase+i] Z q[ppBase+S+2^(i)] Z anc[0+3+(i-1)·(3+(2^(k-1)-1)·25)+3+(S-1)·25+20] -> m[6+(i-1)·(6+(2^(k-1)-1)·42)+6+(S-1)·42+34]
-      measure X anc[0+3+(i-1)·(3+(2^(k-1)-1)·25)+3+(S-1)·25+20] -> m[6+(i-1)·(6+(2^(k-1)-1)·42)+6+(S-1)·42+34+1]
-      when m[6+(i-1)·(6+(2^(k-1)-1)·42)+6+(S-1)·42+34+1]:
-        frame Z q[ppBase+S] Z q[addrBase+i] Z q[ppBase+S+2^(i)]
-      when m[6+(i-1)·(6+(2^(k-1)-1)·42)+6+(S-1)·42+34]:
-        prepare |Y+> -> anc[0+3+(i-1)·(3+(2^(k-1)-1)·25)+3+(S-1)·25+20+1]
-        measure Z q[ppBase+S] Z q[addrBase+i] Z q[ppBase+S+2^(i)] Z anc[0+3+(i-1)·(3+(2^(k-1)-1)·25)+3+(S-1)·25+20+1] -> m[6+(i-1)·(6+(2^(k-1)-1)·42)+6+(S-1)·42+34+2]
-        measure X anc[0+3+(i-1)·(3+(2^(k-1)-1)·25)+3+(S-1)·25+20+1] -> m[6+(i-1)·(6+(2^(k-1)-1)·42)+6+(S-1)·42+34+2+1]
-        when m[6+(i-1)·(6+(2^(k-1)-1)·42)+6+(S-1)·42+34+2]:
-          frame Z q[ppBase+S] Z q[addrBase+i] Z q[ppBase+S+2^(i)]
-        when m[6+(i-1)·(6+(2^(k-1)-1)·42)+6+(S-1)·42+34+2+1]:
-          frame Z q[ppBase+S] Z q[addrBase+i] Z q[ppBase+S+2^(i)]
-      prepare |Y+> -> anc[0+3+(i-1)·(3+(2^(k-1)-1)·25)+3+(S-1)·25+23]
-      measure X q[ppBase+S+2^(i)] Z anc[0+3+(i-1)·(3+(2^(k-1)-1)·25)+3+(S-1)·25+23] -> m[6+(i-1)·(6+(2^(k-1)-1)·42)+6+(S-1)·42+38]
-      measure X anc[0+3+(i-1)·(3+(2^(k-1)-1)·25)+3+(S-1)·25+23] -> m[6+(i-1)·(6+(2^(k-1)-1)·42)+6+(S-1)·42+38+1]
-      when m[6+(i-1)·(6+(2^(k-1)-1)·42)+6+(S-1)·42+38]:
-        frame X q[ppBase+S+2^(i)]
-      when m[6+(i-1)·(6+(2^(k-1)-1)·42)+6+(S-1)·42+38+1]:
-        frame X q[ppBase+S+2^(i)]
-      prepare |Y+> -> anc[0+3+(i-1)·(3+(2^(k-1)-1)·25)+3+(S-1)·25+24]
-      measure Z q[ppBase+S+2^(i)] Z anc[0+3+(i-1)·(3+(2^(k-1)-1)·25)+3+(S-1)·25+24] -> m[6+(i-1)·(6+(2^(k-1)-1)·42)+6+(S-1)·42+40]
-      measure X anc[0+3+(i-1)·(3+(2^(k-1)-1)·25)+3+(S-1)·25+24] -> m[6+(i-1)·(6+(2^(k-1)-1)·42)+6+(S-1)·42+40+1]
-      when m[6+(i-1)·(6+(2^(k-1)-1)·42)+6+(S-1)·42+40]:
-        frame Z q[ppBase+S+2^(i)]
-      when m[6+(i-1)·(6+(2^(k-1)-1)·42)+6+(S-1)·42+40+1]:
-        frame Z q[ppBase+S+2^(i)]
+      prepare |T> -> anc[25·(S-1)+3·(i-1)+25·((i-1)·(2^(k-1)-1))+14]
+      measure Z q[S+ppBase+2^(i)] Z anc[25·(S-1)+3·(i-1)+25·((i-1)·(2^(k-1)-1))+14] -> m[42·(S-1)+6·(i-1)+42·((i-1)·(2^(k-1)-1))+24]
+      measure X anc[25·(S-1)+3·(i-1)+25·((i-1)·(2^(k-1)-1))+14] -> m[42·(S-1)+6·(i-1)+42·((i-1)·(2^(k-1)-1))+25]
+      when m[42·(S-1)+6·(i-1)+42·((i-1)·(2^(k-1)-1))+25]:
+        frame Z q[S+ppBase+2^(i)]
+      when m[42·(S-1)+6·(i-1)+42·((i-1)·(2^(k-1)-1))+24]:
+        prepare |Y+> -> anc[25·(S-1)+3·(i-1)+25·((i-1)·(2^(k-1)-1))+15]
+        measure Z q[S+ppBase+2^(i)] Z anc[25·(S-1)+3·(i-1)+25·((i-1)·(2^(k-1)-1))+15] -> m[42·(S-1)+6·(i-1)+42·((i-1)·(2^(k-1)-1))+26]
+        measure X anc[25·(S-1)+3·(i-1)+25·((i-1)·(2^(k-1)-1))+15] -> m[42·(S-1)+6·(i-1)+42·((i-1)·(2^(k-1)-1))+27]
+        when m[42·(S-1)+6·(i-1)+42·((i-1)·(2^(k-1)-1))+26]:
+          frame Z q[S+ppBase+2^(i)]
+        when m[42·(S-1)+6·(i-1)+42·((i-1)·(2^(k-1)-1))+27]:
+          frame Z q[S+ppBase+2^(i)]
+      prepare |T> -> anc[25·(S-1)+3·(i-1)+25·((i-1)·(2^(k-1)-1))+17]
+      measure Z q[S+ppBase] Z q[addrBase+i] Z anc[25·(S-1)+3·(i-1)+25·((i-1)·(2^(k-1)-1))+17] -> m[42·(S-1)+6·(i-1)+42·((i-1)·(2^(k-1)-1))+28]
+      measure X anc[25·(S-1)+3·(i-1)+25·((i-1)·(2^(k-1)-1))+17] -> m[42·(S-1)+6·(i-1)+42·((i-1)·(2^(k-1)-1))+29]
+      when m[42·(S-1)+6·(i-1)+42·((i-1)·(2^(k-1)-1))+29]:
+        frame Z q[S+ppBase] Z q[addrBase+i]
+      when m[42·(S-1)+6·(i-1)+42·((i-1)·(2^(k-1)-1))+28]:
+        prepare |Y+> -> anc[25·(S-1)+3·(i-1)+25·((i-1)·(2^(k-1)-1))+18]
+        measure Z q[S+ppBase] Z q[addrBase+i] Z anc[25·(S-1)+3·(i-1)+25·((i-1)·(2^(k-1)-1))+18] -> m[42·(S-1)+6·(i-1)+42·((i-1)·(2^(k-1)-1))+30]
+        measure X anc[25·(S-1)+3·(i-1)+25·((i-1)·(2^(k-1)-1))+18] -> m[42·(S-1)+6·(i-1)+42·((i-1)·(2^(k-1)-1))+31]
+        when m[42·(S-1)+6·(i-1)+42·((i-1)·(2^(k-1)-1))+30]:
+          frame Z q[S+ppBase] Z q[addrBase+i]
+        when m[42·(S-1)+6·(i-1)+42·((i-1)·(2^(k-1)-1))+31]:
+          frame Z q[S+ppBase] Z q[addrBase+i]
+      prepare |Y+> -> anc[25·(S-1)+3·(i-1)+25·((i-1)·(2^(k-1)-1))+19]
+      measure Z q[S+ppBase] Z q[addrBase+i] Z anc[25·(S-1)+3·(i-1)+25·((i-1)·(2^(k-1)-1))+19] -> m[42·(S-1)+6·(i-1)+42·((i-1)·(2^(k-1)-1))+32]
+      measure X anc[25·(S-1)+3·(i-1)+25·((i-1)·(2^(k-1)-1))+19] -> m[42·(S-1)+6·(i-1)+42·((i-1)·(2^(k-1)-1))+33]
+      when m[42·(S-1)+6·(i-1)+42·((i-1)·(2^(k-1)-1))+32]:
+        frame Z q[S+ppBase] Z q[addrBase+i]
+      when m[42·(S-1)+6·(i-1)+42·((i-1)·(2^(k-1)-1))+33]:
+        frame Z q[S+ppBase] Z q[addrBase+i]
+      frame Z q[S+ppBase] Z q[addrBase+i]
+      prepare |T> -> anc[25·(S-1)+3·(i-1)+25·((i-1)·(2^(k-1)-1))+20]
+      measure Z q[S+ppBase] Z q[S+ppBase+2^(i)] Z anc[25·(S-1)+3·(i-1)+25·((i-1)·(2^(k-1)-1))+20] -> m[42·(S-1)+6·(i-1)+42·((i-1)·(2^(k-1)-1))+34]
+      measure X anc[25·(S-1)+3·(i-1)+25·((i-1)·(2^(k-1)-1))+20] -> m[42·(S-1)+6·(i-1)+42·((i-1)·(2^(k-1)-1))+35]
+      when m[42·(S-1)+6·(i-1)+42·((i-1)·(2^(k-1)-1))+35]:
+        frame Z q[S+ppBase] Z q[S+ppBase+2^(i)]
+      when m[42·(S-1)+6·(i-1)+42·((i-1)·(2^(k-1)-1))+34]:
+        prepare |Y+> -> anc[25·(S-1)+3·(i-1)+25·((i-1)·(2^(k-1)-1))+21]
+        measure Z q[S+ppBase] Z q[S+ppBase+2^(i)] Z anc[25·(S-1)+3·(i-1)+25·((i-1)·(2^(k-1)-1))+21] -> m[42·(S-1)+6·(i-1)+42·((i-1)·(2^(k-1)-1))+36]
+        measure X anc[25·(S-1)+3·(i-1)+25·((i-1)·(2^(k-1)-1))+21] -> m[42·(S-1)+6·(i-1)+42·((i-1)·(2^(k-1)-1))+37]
+        when m[42·(S-1)+6·(i-1)+42·((i-1)·(2^(k-1)-1))+36]:
+          frame Z q[S+ppBase] Z q[S+ppBase+2^(i)]
+        when m[42·(S-1)+6·(i-1)+42·((i-1)·(2^(k-1)-1))+37]:
+          frame Z q[S+ppBase] Z q[S+ppBase+2^(i)]
+      prepare |Y+> -> anc[25·(S-1)+3·(i-1)+25·((i-1)·(2^(k-1)-1))+22]
+      measure Z q[S+ppBase] Z q[S+ppBase+2^(i)] Z anc[25·(S-1)+3·(i-1)+25·((i-1)·(2^(k-1)-1))+22] -> m[42·(S-1)+6·(i-1)+42·((i-1)·(2^(k-1)-1))+38]
+      measure X anc[25·(S-1)+3·(i-1)+25·((i-1)·(2^(k-1)-1))+22] -> m[42·(S-1)+6·(i-1)+42·((i-1)·(2^(k-1)-1))+39]
+      when m[42·(S-1)+6·(i-1)+42·((i-1)·(2^(k-1)-1))+38]:
+        frame Z q[S+ppBase] Z q[S+ppBase+2^(i)]
+      when m[42·(S-1)+6·(i-1)+42·((i-1)·(2^(k-1)-1))+39]:
+        frame Z q[S+ppBase] Z q[S+ppBase+2^(i)]
+      frame Z q[S+ppBase] Z q[S+ppBase+2^(i)]
+      prepare |T> -> anc[25·(S-1)+3·(i-1)+25·((i-1)·(2^(k-1)-1))+23]
+      measure Z q[addrBase+i] Z q[S+ppBase+2^(i)] Z anc[25·(S-1)+3·(i-1)+25·((i-1)·(2^(k-1)-1))+23] -> m[42·(S-1)+6·(i-1)+42·((i-1)·(2^(k-1)-1))+40]
+      measure X anc[25·(S-1)+3·(i-1)+25·((i-1)·(2^(k-1)-1))+23] -> m[42·(S-1)+6·(i-1)+42·((i-1)·(2^(k-1)-1))+41]
+      when m[42·(S-1)+6·(i-1)+42·((i-1)·(2^(k-1)-1))+41]:
+        frame Z q[addrBase+i] Z q[S+ppBase+2^(i)]
+      when m[42·(S-1)+6·(i-1)+42·((i-1)·(2^(k-1)-1))+40]:
+        prepare |Y+> -> anc[25·(S-1)+3·(i-1)+25·((i-1)·(2^(k-1)-1))+24]
+        measure Z q[addrBase+i] Z q[S+ppBase+2^(i)] Z anc[25·(S-1)+3·(i-1)+25·((i-1)·(2^(k-1)-1))+24] -> m[42·(S-1)+6·(i-1)+42·((i-1)·(2^(k-1)-1))+42]
+        measure X anc[25·(S-1)+3·(i-1)+25·((i-1)·(2^(k-1)-1))+24] -> m[42·(S-1)+6·(i-1)+42·((i-1)·(2^(k-1)-1))+43]
+        when m[42·(S-1)+6·(i-1)+42·((i-1)·(2^(k-1)-1))+42]:
+          frame Z q[addrBase+i] Z q[S+ppBase+2^(i)]
+        when m[42·(S-1)+6·(i-1)+42·((i-1)·(2^(k-1)-1))+43]:
+          frame Z q[addrBase+i] Z q[S+ppBase+2^(i)]
+      prepare |Y+> -> anc[25·(S-1)+3·(i-1)+25·((i-1)·(2^(k-1)-1))+25]
+      measure Z q[addrBase+i] Z q[S+ppBase+2^(i)] Z anc[25·(S-1)+3·(i-1)+25·((i-1)·(2^(k-1)-1))+25] -> m[42·(S-1)+6·(i-1)+42·((i-1)·(2^(k-1)-1))+44]
+      measure X anc[25·(S-1)+3·(i-1)+25·((i-1)·(2^(k-1)-1))+25] -> m[42·(S-1)+6·(i-1)+42·((i-1)·(2^(k-1)-1))+45]
+      when m[42·(S-1)+6·(i-1)+42·((i-1)·(2^(k-1)-1))+44]:
+        frame Z q[addrBase+i] Z q[S+ppBase+2^(i)]
+      when m[42·(S-1)+6·(i-1)+42·((i-1)·(2^(k-1)-1))+45]:
+        frame Z q[addrBase+i] Z q[S+ppBase+2^(i)]
+      frame Z q[addrBase+i] Z q[S+ppBase+2^(i)]
+      prepare |T> -> anc[25·(S-1)+3·(i-1)+25·((i-1)·(2^(k-1)-1))+26]
+      measure Z q[S+ppBase] Z q[addrBase+i] Z q[S+ppBase+2^(i)] Z anc[25·(S-1)+3·(i-1)+25·((i-1)·(2^(k-1)-1))+26] -> m[42·(S-1)+6·(i-1)+42·((i-1)·(2^(k-1)-1))+46]
+      measure X anc[25·(S-1)+3·(i-1)+25·((i-1)·(2^(k-1)-1))+26] -> m[42·(S-1)+6·(i-1)+42·((i-1)·(2^(k-1)-1))+47]
+      when m[42·(S-1)+6·(i-1)+42·((i-1)·(2^(k-1)-1))+47]:
+        frame Z q[S+ppBase] Z q[addrBase+i] Z q[S+ppBase+2^(i)]
+      when m[42·(S-1)+6·(i-1)+42·((i-1)·(2^(k-1)-1))+46]:
+        prepare |Y+> -> anc[25·(S-1)+3·(i-1)+25·((i-1)·(2^(k-1)-1))+27]
+        measure Z q[S+ppBase] Z q[addrBase+i] Z q[S+ppBase+2^(i)] Z anc[25·(S-1)+3·(i-1)+25·((i-1)·(2^(k-1)-1))+27] -> m[42·(S-1)+6·(i-1)+42·((i-1)·(2^(k-1)-1))+48]
+        measure X anc[25·(S-1)+3·(i-1)+25·((i-1)·(2^(k-1)-1))+27] -> m[42·(S-1)+6·(i-1)+42·((i-1)·(2^(k-1)-1))+49]
+        when m[42·(S-1)+6·(i-1)+42·((i-1)·(2^(k-1)-1))+48]:
+          frame Z q[S+ppBase] Z q[addrBase+i] Z q[S+ppBase+2^(i)]
+        when m[42·(S-1)+6·(i-1)+42·((i-1)·(2^(k-1)-1))+49]:
+          frame Z q[S+ppBase] Z q[addrBase+i] Z q[S+ppBase+2^(i)]
+      prepare |Y+> -> anc[25·(S-1)+3·(i-1)+25·((i-1)·(2^(k-1)-1))+29]
+      measure X q[S+ppBase+2^(i)] Z anc[25·(S-1)+3·(i-1)+25·((i-1)·(2^(k-1)-1))+29] -> m[42·(S-1)+6·(i-1)+42·((i-1)·(2^(k-1)-1))+50]
+      measure X anc[25·(S-1)+3·(i-1)+25·((i-1)·(2^(k-1)-1))+29] -> m[42·(S-1)+6·(i-1)+42·((i-1)·(2^(k-1)-1))+51]
+      when m[42·(S-1)+6·(i-1)+42·((i-1)·(2^(k-1)-1))+50]:
+        frame X q[S+ppBase+2^(i)]
+      when m[42·(S-1)+6·(i-1)+42·((i-1)·(2^(k-1)-1))+51]:
+        frame X q[S+ppBase+2^(i)]
+      prepare |Y+> -> anc[25·(S-1)+3·(i-1)+25·((i-1)·(2^(k-1)-1))+30]
+      measure Z q[S+ppBase+2^(i)] Z anc[25·(S-1)+3·(i-1)+25·((i-1)·(2^(k-1)-1))+30] -> m[42·(S-1)+6·(i-1)+42·((i-1)·(2^(k-1)-1))+52]
+      measure X anc[25·(S-1)+3·(i-1)+25·((i-1)·(2^(k-1)-1))+30] -> m[42·(S-1)+6·(i-1)+42·((i-1)·(2^(k-1)-1))+53]
+      when m[42·(S-1)+6·(i-1)+42·((i-1)·(2^(k-1)-1))+52]:
+        frame Z q[S+ppBase+2^(i)]
+      when m[42·(S-1)+6·(i-1)+42·((i-1)·(2^(k-1)-1))+53]:
+        frame Z q[S+ppBase+2^(i)]
 
 gadget powerProductRelease(k, addrBase, ppBase, cb):
   for 0 <= i < k:
-    for 1 <= S < 2^(k-1-i):
-      prepare |Y+> -> anc[0+0+i·((2^(k-1-0)-1)·6)+0+(S-1)·6+0]
-      measure Z q[ppBase+S+2^(k-1-i)] Z anc[0+0+i·((2^(k-1-0)-1)·6)+0+(S-1)·6+0] -> m[i·((2^(k-1-0)-1)·12)+(S-1)·12]
-      measure X anc[0+0+i·((2^(k-1-0)-1)·6)+0+(S-1)·6+0] -> m[i·((2^(k-1-0)-1)·12)+(S-1)·12+1]
-      when m[i·((2^(k-1-0)-1)·12)+(S-1)·12]:
-        frame Z q[ppBase+S+2^(k-1-i)]
-      when m[i·((2^(k-1-0)-1)·12)+(S-1)·12+1]:
-        frame Z q[ppBase+S+2^(k-1-i)]
-      prepare |Y+> -> anc[0+0+i·((2^(k-1-0)-1)·6)+0+(S-1)·6+1]
-      measure X q[ppBase+S+2^(k-1-i)] Z anc[0+0+i·((2^(k-1-0)-1)·6)+0+(S-1)·6+1] -> m[i·((2^(k-1-0)-1)·12)+(S-1)·12+2]
-      measure X anc[0+0+i·((2^(k-1-0)-1)·6)+0+(S-1)·6+1] -> m[i·((2^(k-1-0)-1)·12)+(S-1)·12+2+1]
-      when m[i·((2^(k-1-0)-1)·12)+(S-1)·12+2]:
-        frame X q[ppBase+S+2^(k-1-i)]
-      when m[i·((2^(k-1-0)-1)·12)+(S-1)·12+2+1]:
-        frame X q[ppBase+S+2^(k-1-i)]
-      prepare |Y+> -> anc[0+0+i·((2^(k-1-0)-1)·6)+0+(S-1)·6+2]
-      measure Z q[ppBase+S+2^(k-1-i)] Z anc[0+0+i·((2^(k-1-0)-1)·6)+0+(S-1)·6+2] -> m[i·((2^(k-1-0)-1)·12)+(S-1)·12+4]
-      measure X anc[0+0+i·((2^(k-1-0)-1)·6)+0+(S-1)·6+2] -> m[i·((2^(k-1-0)-1)·12)+(S-1)·12+4+1]
-      when m[i·((2^(k-1-0)-1)·12)+(S-1)·12+4]:
-        frame Z q[ppBase+S+2^(k-1-i)]
-      when m[i·((2^(k-1-0)-1)·12)+(S-1)·12+4+1]:
-        frame Z q[ppBase+S+2^(k-1-i)]
-      measure Z q[ppBase+S+2^(k-1-i)] -> c[cb+(2^(i)-1)·2^(k-i)-i+(S-1)]
-      when c[cb+(2^(i)-1)·2^(k-i)-i+(S-1)]:
-        prepare |Y+> -> anc[0+0+i·((2^(k-1-0)-1)·6)+0+(S-1)·6+3+0+0]
-        measure Z q[ppBase+S] Z anc[0+0+i·((2^(k-1-0)-1)·6)+0+(S-1)·6+3+0+0] -> m[i·((2^(k-1-0)-1)·12)+(S-1)·12+6]
-        measure X anc[0+0+i·((2^(k-1-0)-1)·6)+0+(S-1)·6+3+0+0] -> m[i·((2^(k-1-0)-1)·12)+(S-1)·12+6+1]
-        when m[i·((2^(k-1-0)-1)·12)+(S-1)·12+6]:
-          frame Z q[ppBase+S]
-        when m[i·((2^(k-1-0)-1)·12)+(S-1)·12+6+1]:
-          frame Z q[ppBase+S]
-        frame Z q[ppBase+S]
-        prepare |Y+> -> anc[0+0+i·((2^(k-1-0)-1)·6)+0+(S-1)·6+3+0+1]
-        measure Z q[addrBase+k-1-i] Z anc[0+0+i·((2^(k-1-0)-1)·6)+0+(S-1)·6+3+0+1] -> m[i·((2^(k-1-0)-1)·12)+(S-1)·12+6+2]
-        measure X anc[0+0+i·((2^(k-1-0)-1)·6)+0+(S-1)·6+3+0+1] -> m[i·((2^(k-1-0)-1)·12)+(S-1)·12+6+2+1]
-        when m[i·((2^(k-1-0)-1)·12)+(S-1)·12+6+2]:
-          frame Z q[addrBase+k-1-i]
-        when m[i·((2^(k-1-0)-1)·12)+(S-1)·12+6+2+1]:
-          frame Z q[addrBase+k-1-i]
-        frame Z q[addrBase+k-1-i]
-        prepare |Y+> -> anc[0+0+i·((2^(k-1-0)-1)·6)+0+(S-1)·6+3+0+2]
-        measure Z q[ppBase+S] Z q[addrBase+k-1-i] Z anc[0+0+i·((2^(k-1-0)-1)·6)+0+(S-1)·6+3+0+2] -> m[i·((2^(k-1-0)-1)·12)+(S-1)·12+6+4]
-        measure X anc[0+0+i·((2^(k-1-0)-1)·6)+0+(S-1)·6+3+0+2] -> m[i·((2^(k-1-0)-1)·12)+(S-1)·12+6+4+1]
-        when m[i·((2^(k-1-0)-1)·12)+(S-1)·12+6+4]:
-          frame Z q[ppBase+S] Z q[addrBase+k-1-i]
-        when m[i·((2^(k-1-0)-1)·12)+(S-1)·12+6+4+1]:
-          frame Z q[ppBase+S] Z q[addrBase+k-1-i]
-        frame X q[ppBase+S+2^(k-1-i)]
+    for 1 <= S < 2^(k-(i+1)):
+      prepare |Y+> -> anc[6·(i·(2^(k-1)-1))+6·(S-1)]
+      measure Z q[S+ppBase+2^(k-(i+1))] Z anc[6·(i·(2^(k-1)-1))+6·(S-1)] -> m[12·(i·(2^(k-1)-1))+12·(S-1)]
+      measure X anc[6·(i·(2^(k-1)-1))+6·(S-1)] -> m[12·(i·(2^(k-1)-1))+12·(S-1)+1]
+      when m[12·(i·(2^(k-1)-1))+12·(S-1)]:
+        frame Z q[S+ppBase+2^(k-(i+1))]
+      when m[12·(i·(2^(k-1)-1))+12·(S-1)+1]:
+        frame Z q[S+ppBase+2^(k-(i+1))]
+      prepare |Y+> -> anc[6·(i·(2^(k-1)-1))+6·(S-1)+1]
+      measure X q[S+ppBase+2^(k-(i+1))] Z anc[6·(i·(2^(k-1)-1))+6·(S-1)+1] -> m[12·(i·(2^(k-1)-1))+12·(S-1)+2]
+      measure X anc[6·(i·(2^(k-1)-1))+6·(S-1)+1] -> m[12·(i·(2^(k-1)-1))+12·(S-1)+3]
+      when m[12·(i·(2^(k-1)-1))+12·(S-1)+2]:
+        frame X q[S+ppBase+2^(k-(i+1))]
+      when m[12·(i·(2^(k-1)-1))+12·(S-1)+3]:
+        frame X q[S+ppBase+2^(k-(i+1))]
+      prepare |Y+> -> anc[6·(i·(2^(k-1)-1))+6·(S-1)+2]
+      measure Z q[S+ppBase+2^(k-(i+1))] Z anc[6·(i·(2^(k-1)-1))+6·(S-1)+2] -> m[12·(i·(2^(k-1)-1))+12·(S-1)+4]
+      measure X anc[6·(i·(2^(k-1)-1))+6·(S-1)+2] -> m[12·(i·(2^(k-1)-1))+12·(S-1)+5]
+      when m[12·(i·(2^(k-1)-1))+12·(S-1)+4]:
+        frame Z q[S+ppBase+2^(k-(i+1))]
+      when m[12·(i·(2^(k-1)-1))+12·(S-1)+5]:
+        frame Z q[S+ppBase+2^(k-(i+1))]
+      measure Z q[S+ppBase+2^(k-(i+1))] -> c[S-1+(cb+(2^(i)-1)·2^(k-i)-i)]
+      when c[S-1+(cb+(2^(i)-1)·2^(k-i)-i)]:
+        prepare |Y+> -> anc[6·(i·(2^(k-1)-1))+6·(S-1)+3]
+        measure Z q[S+ppBase] Z anc[6·(i·(2^(k-1)-1))+6·(S-1)+3] -> m[12·(i·(2^(k-1)-1))+12·(S-1)+6]
+        measure X anc[6·(i·(2^(k-1)-1))+6·(S-1)+3] -> m[12·(i·(2^(k-1)-1))+12·(S-1)+7]
+        when m[12·(i·(2^(k-1)-1))+12·(S-1)+6]:
+          frame Z q[S+ppBase]
+        when m[12·(i·(2^(k-1)-1))+12·(S-1)+7]:
+          frame Z q[S+ppBase]
+        frame Z q[S+ppBase]
+        prepare |Y+> -> anc[6·(i·(2^(k-1)-1))+6·(S-1)+4]
+        measure Z q[addrBase+k-(i+1)] Z anc[6·(i·(2^(k-1)-1))+6·(S-1)+4] -> m[12·(i·(2^(k-1)-1))+12·(S-1)+8]
+        measure X anc[6·(i·(2^(k-1)-1))+6·(S-1)+4] -> m[12·(i·(2^(k-1)-1))+12·(S-1)+9]
+        when m[12·(i·(2^(k-1)-1))+12·(S-1)+8]:
+          frame Z q[addrBase+k-(i+1)]
+        when m[12·(i·(2^(k-1)-1))+12·(S-1)+9]:
+          frame Z q[addrBase+k-(i+1)]
+        frame Z q[addrBase+k-(i+1)]
+        prepare |Y+> -> anc[6·(i·(2^(k-1)-1))+6·(S-1)+5]
+        measure Z q[S+ppBase] Z q[addrBase+k-(i+1)] Z anc[6·(i·(2^(k-1)-1))+6·(S-1)+5] -> m[12·(i·(2^(k-1)-1))+12·(S-1)+10]
+        measure X anc[6·(i·(2^(k-1)-1))+6·(S-1)+5] -> m[12·(i·(2^(k-1)-1))+12·(S-1)+11]
+        when m[12·(i·(2^(k-1)-1))+12·(S-1)+10]:
+          frame Z q[S+ppBase] Z q[addrBase+k-(i+1)]
+        when m[12·(i·(2^(k-1)-1))+12·(S-1)+11]:
+          frame Z q[S+ppBase] Z q[addrBase+k-(i+1)]
+        frame X q[S+ppBase+2^(k-(i+1))]
   for 0 <= i < k:
-    prepare |Y+> -> anc[0+0+k·((2^(k-1-0)-1)·6)+0+i·3+0]
-    measure Z q[addrBase+i] X q[ppBase+2^(i)] Z anc[0+0+k·((2^(k-1-0)-1)·6)+0+i·3+0] -> m[k·((2^(k-1-0)-1)·12)+i·6]
-    measure X anc[0+0+k·((2^(k-1-0)-1)·6)+0+i·3+0] -> m[k·((2^(k-1-0)-1)·12)+i·6+1]
-    when m[k·((2^(k-1-0)-1)·12)+i·6]:
+    prepare |Y+> -> anc[3·i+6·(k·(2^(k-1)-1))]
+    measure Z q[addrBase+i] X q[ppBase+2^(i)] Z anc[3·i+6·(k·(2^(k-1)-1))] -> m[6·i+12·(k·(2^(k-1)-1))]
+    measure X anc[3·i+6·(k·(2^(k-1)-1))] -> m[6·i+12·(k·(2^(k-1)-1))+1]
+    when m[6·i+12·(k·(2^(k-1)-1))]:
       frame Z q[addrBase+i] X q[ppBase+2^(i)]
-    when m[k·((2^(k-1-0)-1)·12)+i·6+1]:
+    when m[6·i+12·(k·(2^(k-1)-1))+1]:
       frame Z q[addrBase+i] X q[ppBase+2^(i)]
-    prepare |Y+> -> anc[0+0+k·((2^(k-1-0)-1)·6)+0+i·3+1]
-    measure Z q[addrBase+i] Z anc[0+0+k·((2^(k-1-0)-1)·6)+0+i·3+1] -> m[k·((2^(k-1-0)-1)·12)+i·6+2]
-    measure X anc[0+0+k·((2^(k-1-0)-1)·6)+0+i·3+1] -> m[k·((2^(k-1-0)-1)·12)+i·6+2+1]
-    when m[k·((2^(k-1-0)-1)·12)+i·6+2]:
+    prepare |Y+> -> anc[3·i+6·(k·(2^(k-1)-1))+1]
+    measure Z q[addrBase+i] Z anc[3·i+6·(k·(2^(k-1)-1))+1] -> m[6·i+12·(k·(2^(k-1)-1))+2]
+    measure X anc[3·i+6·(k·(2^(k-1)-1))+1] -> m[6·i+12·(k·(2^(k-1)-1))+3]
+    when m[6·i+12·(k·(2^(k-1)-1))+2]:
       frame Z q[addrBase+i]
-    when m[k·((2^(k-1-0)-1)·12)+i·6+2+1]:
+    when m[6·i+12·(k·(2^(k-1)-1))+3]:
       frame Z q[addrBase+i]
     frame Z q[addrBase+i]
-    prepare |Y+> -> anc[0+0+k·((2^(k-1-0)-1)·6)+0+i·3+2]
-    measure X q[ppBase+2^(i)] Z anc[0+0+k·((2^(k-1-0)-1)·6)+0+i·3+2] -> m[k·((2^(k-1-0)-1)·12)+i·6+4]
-    measure X anc[0+0+k·((2^(k-1-0)-1)·6)+0+i·3+2] -> m[k·((2^(k-1-0)-1)·12)+i·6+4+1]
-    when m[k·((2^(k-1-0)-1)·12)+i·6+4]:
+    prepare |Y+> -> anc[3·i+6·(k·(2^(k-1)-1))+2]
+    measure X q[ppBase+2^(i)] Z anc[3·i+6·(k·(2^(k-1)-1))+2] -> m[6·i+12·(k·(2^(k-1)-1))+4]
+    measure X anc[3·i+6·(k·(2^(k-1)-1))+2] -> m[6·i+12·(k·(2^(k-1)-1))+5]
+    when m[6·i+12·(k·(2^(k-1)-1))+4]:
       frame X q[ppBase+2^(i)]
-    when m[k·((2^(k-1-0)-1)·12)+i·6+4+1]:
+    when m[6·i+12·(k·(2^(k-1)-1))+5]:
       frame X q[ppBase+2^(i)]
     frame X q[ppBase+2^(i)]
   frame X q[ppBase]
@@ -1235,30 +1250,30 @@ gadget powerProductRelease(k, addrBase, ppBase, cb):
 gadget maskedPhaseFlips(kL, kH, ppLow, ppHigh, tOff):
   for 0 <= mL < 2^(kL):
     for 0 <= mH < 2^(kH):
-      if (Tbar[tOff+mL] >> mH) % 2 = 1:
-        prepare |Y+> -> anc[0+0+mL·(2^(kH)·3)+0+mH·3+0+0]
-        measure Z q[ppLow+mL] Z anc[0+0+mL·(2^(kH)·3)+0+mH·3+0+0] -> m[mL·(2^(kH)·6)+mH·6]
-        measure X anc[0+0+mL·(2^(kH)·3)+0+mH·3+0+0] -> m[mL·(2^(kH)·6)+mH·6+1]
-        when m[mL·(2^(kH)·6)+mH·6]:
-          frame Z q[ppLow+mL]
-        when m[mL·(2^(kH)·6)+mH·6+1]:
-          frame Z q[ppLow+mL]
-        frame Z q[ppLow+mL]
-        prepare |Y+> -> anc[0+0+mL·(2^(kH)·3)+0+mH·3+0+1]
-        measure Z q[ppHigh+mH] Z anc[0+0+mL·(2^(kH)·3)+0+mH·3+0+1] -> m[mL·(2^(kH)·6)+mH·6+2]
-        measure X anc[0+0+mL·(2^(kH)·3)+0+mH·3+0+1] -> m[mL·(2^(kH)·6)+mH·6+2+1]
-        when m[mL·(2^(kH)·6)+mH·6+2]:
-          frame Z q[ppHigh+mH]
-        when m[mL·(2^(kH)·6)+mH·6+2+1]:
-          frame Z q[ppHigh+mH]
-        frame Z q[ppHigh+mH]
-        prepare |Y+> -> anc[0+0+mL·(2^(kH)·3)+0+mH·3+0+2]
-        measure Z q[ppLow+mL] Z q[ppHigh+mH] Z anc[0+0+mL·(2^(kH)·3)+0+mH·3+0+2] -> m[mL·(2^(kH)·6)+mH·6+4]
-        measure X anc[0+0+mL·(2^(kH)·3)+0+mH·3+0+2] -> m[mL·(2^(kH)·6)+mH·6+4+1]
-        when m[mL·(2^(kH)·6)+mH·6+4]:
-          frame Z q[ppLow+mL] Z q[ppHigh+mH]
-        when m[mL·(2^(kH)·6)+mH·6+4+1]:
-          frame Z q[ppLow+mL] Z q[ppHigh+mH]
+      if (Tbar[mL+tOff] >> mH) % 2 = 1:
+        prepare |Y+> -> anc[3·mH+3·(mL·2^(kH))]
+        measure Z q[mL+ppLow] Z anc[3·mH+3·(mL·2^(kH))] -> m[6·mH+6·(mL·2^(kH))]
+        measure X anc[3·mH+3·(mL·2^(kH))] -> m[6·mH+6·(mL·2^(kH))+1]
+        when m[6·mH+6·(mL·2^(kH))]:
+          frame Z q[mL+ppLow]
+        when m[6·mH+6·(mL·2^(kH))+1]:
+          frame Z q[mL+ppLow]
+        frame Z q[mL+ppLow]
+        prepare |Y+> -> anc[3·mH+3·(mL·2^(kH))+1]
+        measure Z q[mH+ppHigh] Z anc[3·mH+3·(mL·2^(kH))+1] -> m[6·mH+6·(mL·2^(kH))+2]
+        measure X anc[3·mH+3·(mL·2^(kH))+1] -> m[6·mH+6·(mL·2^(kH))+3]
+        when m[6·mH+6·(mL·2^(kH))+2]:
+          frame Z q[mH+ppHigh]
+        when m[6·mH+6·(mL·2^(kH))+3]:
+          frame Z q[mH+ppHigh]
+        frame Z q[mH+ppHigh]
+        prepare |Y+> -> anc[3·mH+3·(mL·2^(kH))+2]
+        measure Z q[mL+ppLow] Z q[mH+ppHigh] Z anc[3·mH+3·(mL·2^(kH))+2] -> m[6·mH+6·(mL·2^(kH))+4]
+        measure X anc[3·mH+3·(mL·2^(kH))+2] -> m[6·mH+6·(mL·2^(kH))+5]
+        when m[6·mH+6·(mL·2^(kH))+4]:
+          frame Z q[mL+ppLow] Z q[mH+ppHigh]
+        when m[6·mH+6·(mL·2^(kH))+5]:
+          frame Z q[mL+ppLow] Z q[mH+ppHigh]
 
 gadget gIdealIQFT(wExp, expWire, numMults, nA):
   for 0 <= m < numMults:
@@ -1266,88 +1281,108 @@ gadget gIdealIQFT(wExp, expWire, numMults, nA):
 
 gadget gIdealIQFTRead(wExp, expWire, m, nA):
   for 0 <= i < wExp:
-    for ((m·wExp)/nA)·nA <= u < m·wExp+i:
-      ppmrot(-pi/2^(m·wExp+i-u+2)) Z q[expWire+u] with tSynth[m·wExp+i-u+2] magic states anc[0,synthAnc[m·wExp+i-u+2]) c[0,synthBits[m·wExp+i-u+2])
-      ppmrot(-pi/2^(m·wExp+i-u+2)) Z q[expWire+m·wExp+i] with tSynth[m·wExp+i-u+2] magic states anc[0,synthAnc[m·wExp+i-u+2]) c[0,synthBits[m·wExp+i-u+2])
-      ppmrot(pi/2^(m·wExp+i-u+2)) Z q[expWire+u] Z q[expWire+m·wExp+i] with tSynth[m·wExp+i-u+2] magic states anc[0,synthAnc[m·wExp+i-u+2]) c[0,synthBits[m·wExp+i-u+2])
-    prepare |Y+> -> anc[0+0+i·3+0+(m·wExp+i-((m·wExp)/nA)·nA)·0+0]
-    measure Z q[expWire+m·wExp+i] Z anc[0+0+i·3+0+(m·wExp+i-((m·wExp)/nA)·nA)·0+0] -> m[i·6]
-    measure X anc[0+0+i·3+0+(m·wExp+i-((m·wExp)/nA)·nA)·0+0] -> m[i·6+1]
-    when m[i·6]:
-      frame Z q[expWire+m·wExp+i]
-    when m[i·6+1]:
-      frame Z q[expWire+m·wExp+i]
-    prepare |Y+> -> anc[0+0+i·3+0+(m·wExp+i-((m·wExp)/nA)·nA)·0+1]
-    measure X q[expWire+m·wExp+i] Z anc[0+0+i·3+0+(m·wExp+i-((m·wExp)/nA)·nA)·0+1] -> m[i·6+2]
-    measure X anc[0+0+i·3+0+(m·wExp+i-((m·wExp)/nA)·nA)·0+1] -> m[i·6+2+1]
-    when m[i·6+2]:
-      frame X q[expWire+m·wExp+i]
-    when m[i·6+2+1]:
-      frame X q[expWire+m·wExp+i]
-    prepare |Y+> -> anc[0+0+i·3+0+(m·wExp+i-((m·wExp)/nA)·nA)·0+2]
-    measure Z q[expWire+m·wExp+i] Z anc[0+0+i·3+0+(m·wExp+i-((m·wExp)/nA)·nA)·0+2] -> m[i·6+4]
-    measure X anc[0+0+i·3+0+(m·wExp+i-((m·wExp)/nA)·nA)·0+2] -> m[i·6+4+1]
-    when m[i·6+4]:
-      frame Z q[expWire+m·wExp+i]
-    when m[i·6+4+1]:
-      frame Z q[expWire+m·wExp+i]
+    for nA·((m·wExp)/nA) <= u < i+m·wExp:
+      ppmrot(-pi/2^(i+m·wExp-u+2)) Z q[expWire+u] with tSynth[i+m·wExp-u+2] magic states anc[0,synthAnc[i+m·wExp-u+2]) c[0,synthBits[i+m·wExp-u+2])
+      ppmrot(-pi/2^(i+m·wExp-u+2)) Z q[expWire+i+m·wExp] with tSynth[i+m·wExp-u+2] magic states anc[0,synthAnc[i+m·wExp-u+2]) c[0,synthBits[i+m·wExp-u+2])
+      ppmrot(pi/2^(i+m·wExp-u+2)) Z q[expWire+u] Z q[expWire+i+m·wExp] with tSynth[i+m·wExp-u+2] magic states anc[0,synthAnc[i+m·wExp-u+2]) c[0,synthBits[i+m·wExp-u+2])
+    prepare |Y+> -> anc[3·i]
+    measure Z q[expWire+i+m·wExp] Z anc[3·i] -> m[6·i]
+    measure X anc[3·i] -> m[6·i+1]
+    when m[6·i]:
+      frame Z q[expWire+i+m·wExp]
+    when m[6·i+1]:
+      frame Z q[expWire+i+m·wExp]
+    prepare |Y+> -> anc[3·i+1]
+    measure X q[expWire+i+m·wExp] Z anc[3·i+1] -> m[6·i+2]
+    measure X anc[3·i+1] -> m[6·i+3]
+    when m[6·i+2]:
+      frame X q[expWire+i+m·wExp]
+    when m[6·i+3]:
+      frame X q[expWire+i+m·wExp]
+    prepare |Y+> -> anc[3·i+2]
+    measure Z q[expWire+i+m·wExp] Z anc[3·i+2] -> m[6·i+4]
+    measure X anc[3·i+2] -> m[6·i+5]
+    when m[6·i+4]:
+      frame Z q[expWire+i+m·wExp]
+    when m[6·i+5]:
+      frame Z q[expWire+i+m·wExp]
 
 gadget gExpAllMeasure(wExp, expWire, recBase, numMults, cb):
   for 0 <= g < numMults·wExp:
     measure Z q[expWire+g] -> c[cb+g]
     when c[cb+g]:
-      prepare |Y+> -> anc[0+0+g·3+0+0+0]
-      measure Z q[expWire+g] X q[recBase+g] Z anc[0+0+g·3+0+0+0] -> m[g·6]
-      measure X anc[0+0+g·3+0+0+0] -> m[g·6+1]
-      when m[g·6]:
-        frame Z q[expWire+g] X q[recBase+g]
-      when m[g·6+1]:
-        frame Z q[expWire+g] X q[recBase+g]
-      prepare |Y+> -> anc[0+0+g·3+0+0+1]
-      measure Z q[expWire+g] Z anc[0+0+g·3+0+0+1] -> m[g·6+2]
-      measure X anc[0+0+g·3+0+0+1] -> m[g·6+2+1]
-      when m[g·6+2]:
+      prepare |Y+> -> anc[3·g]
+      measure Z q[expWire+g] X q[g+recBase] Z anc[3·g] -> m[6·g]
+      measure X anc[3·g] -> m[6·g+1]
+      when m[6·g]:
+        frame Z q[expWire+g] X q[g+recBase]
+      when m[6·g+1]:
+        frame Z q[expWire+g] X q[g+recBase]
+      prepare |Y+> -> anc[3·g+1]
+      measure Z q[expWire+g] Z anc[3·g+1] -> m[6·g+2]
+      measure X anc[3·g+1] -> m[6·g+3]
+      when m[6·g+2]:
         frame Z q[expWire+g]
-      when m[g·6+2+1]:
+      when m[6·g+3]:
         frame Z q[expWire+g]
       frame Z q[expWire+g]
-      prepare |Y+> -> anc[0+0+g·3+0+0+2]
-      measure X q[recBase+g] Z anc[0+0+g·3+0+0+2] -> m[g·6+4]
-      measure X anc[0+0+g·3+0+0+2] -> m[g·6+4+1]
-      when m[g·6+4]:
-        frame X q[recBase+g]
-      when m[g·6+4+1]:
-        frame X q[recBase+g]
-      frame X q[recBase+g]
+      prepare |Y+> -> anc[3·g+2]
+      measure X q[g+recBase] Z anc[3·g+2] -> m[6·g+4]
+      measure X anc[3·g+2] -> m[6·g+5]
+      when m[6·g+4]:
+        frame X q[g+recBase]
+      when m[6·g+5]:
+        frame X q[g+recBase]
+      frame X q[g+recBase]
       frame X q[expWire+g]
 
 gadget readout(bits, gSep, pieceLen, pBase, wBase, numMults, cb):
-  for 0 <= i < ((bits+gSep-1)/gSep)·(2·pieceLen+1):
-    measure Z q[pBase+(numMults mod 2)·(wBase-pBase)+i] -> c[cb+i]
+  for 0 <= i < 2·(pieceLen·((bits+gSep-1)/gSep))+(bits+gSep-1)/gSep:
+    measure Z q[i+pBase+(wBase-pBase)·(numMults mod 2)] -> c[cb+i]
 
-program[q: ctrl+1, c: ctrl+1+recSlots]:
+program[q: ctrl+1, c: ctrl+recSlots+1]:
   cosetPrepFromZero(bits, cm, N, Ninv, 1, pBase, accBase, addBase) @ id()
   cosetPrepFromZero(bits, cm, N, Ninv, 0, wBase, accBase, addBase) @ id()
   hadamards(expWire, numMults·wExp) @ id()
   frame X q[ctrl]
   gModExpIdealLoaded(wExp, wMul, W, bits, gSep, pieceLen, pBase, wBase, addrZone, expWire, recBase, numMults, numWin, numWinMul, tSize, ctrl, ctrl+1, nA) @ id()
   gIdealIQFT(wExp, expWire, numMults, nA) @ id()
-  gExpAllMeasure(wExp, expWire, recBase, numMults, ctrl+1+((2·numMults)·numWinMul)·(2^(wExp+wMul)-1+W+(2^((wExp+wMul)/2)-(wExp+wMul)/2-1)+(2^(wExp+wMul-(wExp+wMul)/2)-(wExp+wMul-(wExp+wMul)/2)-1))) @ id()
-  readout(bits, gSep, pieceLen, pBase, wBase, numMults, ctrl+1+(((2·numMults)·numWinMul)·(2^(wExp+wMul)-1+W+(2^((wExp+wMul)/2)-(wExp+wMul)/2-1)+(2^(wExp+wMul-(wExp+wMul)/2)-(wExp+wMul-(wExp+wMul)/2)-1))+numMults·wExp)) @ id()
+  gExpAllMeasure(wExp, expWire, recBase, numMults, 2·((W·numMults)·numWinMul)+ctrl+2·((numMults·numWinMul)·(2^(wExp+wMul)-1))+2·((numMults·numWinMul)·(2^(wExp+wMul-(wExp+wMul)/2)-(wExp+wMul-(wExp+wMul)/2+1)))+2·((numMults·numWinMul)·(2^((wExp+wMul)/2)-((wExp+wMul)/2+1)))+1) @ id()
+  readout(bits, gSep, pieceLen, pBase, wBase, numMults, 2·((W·numMults)·numWinMul)+ctrl+2·((numMults·numWinMul)·(2^(wExp+wMul)-1))+2·((numMults·numWinMul)·(2^(wExp+wMul-(wExp+wMul)/2)-(wExp+wMul-(wExp+wMul)/2+1)))+2·((numMults·numWinMul)·(2^((wExp+wMul)/2)-((wExp+wMul)/2+1)))+numMults·wExp+1) @ id()
 
 spec cosetPrepFromZero:
+  ∀α .
   requires  0 < cm  ∧  cm ≤ bits  ∧  k < N  ∧  N%2 = 1
   ∧  N*Ninv%2^bits = 1  ∧  Ninv < 2^bits  ∧  N < 2^bits
   ∧  regBase + bits ≤ accBase  ∧  accBase + bits ≤ addBase
   ∧  addBase + bits + 1 ≤ dim
-  assumes   {{ |0⟩_q[regBase, regBase + bits) ⊗ |0⟩_q[accBase, accBase + bits)
-  ⊗ |0⟩_q[addBase, addBase + bits + 1) }}
-  ensures   {{ Σ j < 2^cm . (1/sqrt(2^cm))
-  * ( |(k + j*N)%2^bits⟩_q[regBase, regBase + bits)
+  assumes   {{ Σ z < 2^dim . α(z) * (
+  |z⟩_q[0, regBase)
+  ⊗ |0⟩_q[regBase, regBase + bits)
+  ⊗ |z >> (regBase + bits)⟩_q[regBase + bits, accBase)
   ⊗ |0⟩_q[accBase, accBase + bits)
-  ⊗ |0⟩_q[addBase, addBase + bits + 1) ) }}
+  ⊗ |z >> (accBase + bits)⟩_q[accBase + bits, addBase)
+  ⊗ |0⟩_q[addBase, addBase + bits + 1)
+  ⊗ |z >> (addBase + bits + 1)⟩_q[addBase + bits + 1, dim) ) }}
+  ensures   {{ Σ z < 2^dim . (Σ j < 2^cm .
+  (α(z) * (1/sqrt(2^cm))) * (
+  |z⟩_q[0, regBase)
+  ⊗ |(k + j*N)%2^bits⟩_q[regBase, regBase + bits)
+  ⊗ |z >> (regBase + bits)⟩_q[regBase + bits, accBase)
+  ⊗ |0⟩_q[accBase, accBase + bits)
+  ⊗ |z >> (accBase + bits)⟩_q[accBase + bits, addBase)
+  ⊗ |0⟩_q[addBase, addBase + bits + 1)
+  ⊗ |z >> (addBase + bits + 1)⟩_q[addBase + bits + 1, dim) )) }}
   outcomes  none
-  resource   { meas: cm·6+(cm·(bits·6+(bits·100+bits·100+bits·6))+(bits·6+(bits·6+bits·6)+bits·(bits·6+(bits·100+bits·100+bits·6)))+(bits·100+bits·100)), frame: cm·6+(cm·(bits·8+(bits·100+bits·100+bits·8))+(bits·8+(bits·8+bits·8)+bits·(bits·8+(bits·100+bits·100+bits·8)))+(bits+(bits·100+bits·100+bits))), magicT: cm·(bits·14+bits·14)+bits·(bits·14+bits·14)+(bits·14+bits·14), synthEps: 0 }
+  verify source-spec
+  verify parameter-bindings
+  verify execution-pins
+  verify local-compilation
+  verify clean-resources
+  verify local-frame
+  verify error-budget
+  verify preserved-clauses
+  resource   { meas: 218·bits+212·(bits·cm)+212·bits^(2)+6·cm, frame: 226·bits+216·(bits·cm)+216·bits^(2)+6·cm, magicT: 28·bits+28·(bits·cm)+28·bits^(2), synthEps: 0 }
 
 spec mulInPlaceConst:
   ∀ x < 2^bits .
@@ -1360,13 +1395,59 @@ spec mulInPlaceConst:
   ⊗ |0⟩_q[accBase, accBase + bits)
   ⊗ |0⟩_q[addBase, addBase + bits + 1) }}
   outcomes  none
-  resource   { meas: bits·(bits·6+(bits·100+bits·100+bits·6))+(bits·6+(bits·6+bits·6)+bits·(bits·6+(bits·100+bits·100+bits·6))), frame: bits·(bits·8+(bits·100+bits·100+bits·8))+(bits·8+(bits·8+bits·8)+bits·(bits·8+(bits·100+bits·100+bits·8))), magicT: bits·(bits·14+bits·14)+bits·(bits·14+bits·14), synthEps: 0 }
+  verify source-spec
+  verify parameter-bindings
+  verify execution-pins
+  verify local-compilation
+  verify clean-resources
+  verify local-frame
+  verify error-budget
+  verify preserved-clauses
+  resource   { meas: 18·bits+424·bits^(2), frame: 24·bits+432·bits^(2), magicT: 56·bits^(2), synthEps: 0 }
 
 spec mulAccConst:
-  resource   { meas: bits·(bits·6+(bits·100+bits·100+bits·6)), frame: bits·(bits·8+(bits·100+bits·100+bits·8)), magicT: bits·(bits·14+bits·14), synthEps: 0 }
+  ∀α .
+  requires 0 < bits ∧ srcBase+bits ≤ accBase ∧ accBase+bits ≤ addBase
+  ∧ addBase+bits+1 ≤ dim
+  assumes {{ Σ x < 2^bits . Σ y < 2^bits . α(x + 2^bits*y)
+  * ( |x⟩_q[srcBase, srcBase+bits) ⊗ |y⟩_q[accBase, accBase+bits)
+  ⊗ |0⟩_q[addBase, addBase+bits+1) ) }}
+  ensures {{ Σ x < 2^bits . Σ y < 2^bits . α(x + 2^bits*y)
+  * ( |x⟩_q[srcBase, srcBase+bits)
+  ⊗ |(y+cst*x)%2^bits⟩_q[accBase, accBase+bits)
+  ⊗ |0⟩_q[addBase, addBase+bits+1) ) }}
+  outcomes none
+  verify source-spec
+  verify parameter-bindings
+  verify execution-pins
+  verify local-compilation
+  verify clean-resources
+  verify local-frame
+  verify error-budget
+  verify preserved-clauses
+  resource   { meas: 212·bits^(2), frame: 216·bits^(2), magicT: 28·bits^(2), synthEps: 0 }
 
 spec mulAccConstLow:
-  resource   { meas: low·(bits·6+(bits·100+bits·100+bits·6)), frame: low·(bits·8+(bits·100+bits·100+bits·8)), magicT: low·(bits·14+bits·14), synthEps: 0 }
+  ∀α .
+  requires 0 < bits ∧ low ≤ bits ∧ srcBase+bits ≤ accBase ∧ accBase+bits ≤ addBase
+  ∧ addBase+bits+1 ≤ dim
+  assumes {{ Σ x < 2^bits . Σ y < 2^bits . α(x + 2^bits*y)
+  * ( |x⟩_q[srcBase, srcBase+bits) ⊗ |y⟩_q[accBase, accBase+bits)
+  ⊗ |0⟩_q[addBase, addBase+bits+1) ) }}
+  ensures {{ Σ x < 2^bits . Σ y < 2^bits . α(x + 2^bits*y)
+  * ( |x⟩_q[srcBase, srcBase+bits)
+  ⊗ |(y+cst*(x%2^low))%2^bits⟩_q[accBase, accBase+bits)
+  ⊗ |0⟩_q[addBase, addBase+bits+1) ) }}
+  outcomes none
+  verify source-spec
+  verify parameter-bindings
+  verify execution-pins
+  verify local-compilation
+  verify clean-resources
+  verify local-frame
+  verify error-budget
+  verify preserved-clauses
+  resource   { meas: 212·(bits·low), frame: 216·(bits·low), magicT: 28·(bits·low), synthEps: 0 }
 
 spec mulFromLowConst:
   ∀ x < 2^low .
@@ -1380,58 +1461,280 @@ spec mulFromLowConst:
   ⊗ |0⟩_q[accBase, accBase + bits)
   ⊗ |0⟩_q[addBase, addBase + bits + 1) }}
   outcomes  none
-  resource   { meas: low·(bits·6+(bits·100+bits·100+bits·6))+(bits·6+(bits·6+bits·6)+bits·(bits·6+(bits·100+bits·100+bits·6))), frame: low·(bits·8+(bits·100+bits·100+bits·8))+(bits·8+(bits·8+bits·8)+bits·(bits·8+(bits·100+bits·100+bits·8))), magicT: low·(bits·14+bits·14)+bits·(bits·14+bits·14), synthEps: 0 }
+  verify source-spec
+  verify parameter-bindings
+  verify execution-pins
+  verify local-compilation
+  verify clean-resources
+  verify local-frame
+  verify error-budget
+  verify preserved-clauses
+  resource   { meas: 18·bits+212·(bits·low)+212·bits^(2), frame: 24·bits+216·(bits·low)+216·bits^(2), magicT: 28·(bits·low)+28·bits^(2), synthEps: 0 }
 
 spec ctrlAddConst:
-  resource   { meas: bits·6+(bits·100+bits·100+bits·6), frame: bits·8+(bits·100+bits·100+bits·8), magicT: bits·14+bits·14, synthEps: 0 }
+  ∀α .
+  requires 0 < bits ∧ accBase+bits ≤ addBase ∧ addBase+bits+1 ≤ dim ∧ ctrlIdx < dim
+  ∧ (ctrlIdx < accBase ∨ accBase+bits ≤ ctrlIdx)
+  ∧ (ctrlIdx < addBase ∨ addBase+bits+1 ≤ ctrlIdx)
+  assumes {{ Σ f < 2 . Σ x < 2^bits . α(f + 2*x)
+  * ( |f⟩_q[ctrlIdx] ⊗ |x⟩_q[accBase, accBase+bits)
+  ⊗ |0⟩_q[addBase, addBase+bits+1) ) }}
+  ensures {{ Σ f < 2 . Σ x < 2^bits . α(f + 2*x)
+  * ( |f⟩_q[ctrlIdx] ⊗ |(x+f*cst)%2^bits⟩_q[accBase, accBase+bits)
+  ⊗ |0⟩_q[addBase, addBase+bits+1) ) }}
+  outcomes none
+  verify source-spec
+  verify parameter-bindings
+  verify execution-pins
+  verify local-compilation
+  verify clean-resources
+  verify local-frame
+  verify error-budget
+  verify preserved-clauses
+  resource   { meas: 212·bits, frame: 216·bits, magicT: 28·bits, synthEps: 0 }
 
 spec addConstInto:
-  resource   { meas: bits·100+bits·100, frame: bits+(bits·100+bits·100+bits), magicT: bits·14+bits·14, synthEps: 0 }
+  ∀α .
+  requires 0 < bits ∧ accBase+bits ≤ addBase ∧ addBase+bits+1 ≤ dim
+  assumes {{ Σ x < 2^bits . α(x)
+  * ( |x⟩_q[accBase, accBase+bits) ⊗ |0⟩_q[addBase, addBase+bits+1) ) }}
+  ensures {{ Σ x < 2^bits . α(x)
+  * ( |(x+cst)%2^bits⟩_q[accBase, accBase+bits)
+  ⊗ |0⟩_q[addBase, addBase+bits+1) ) }}
+  outcomes none
+  verify source-spec
+  verify parameter-bindings
+  verify execution-pins
+  verify local-compilation
+  verify clean-resources
+  verify local-frame
+  verify error-budget
+  verify preserved-clauses
+  resource   { meas: 200·bits, frame: 202·bits, magicT: 28·bits, synthEps: 0 }
 
 spec cPrepMasked:
-  resource   { meas: n·6, frame: n·8, magicT: 0, synthEps: 0 }
+  ∀α .
+  requires ctrlIdx < dim ∧ addBase+n ≤ dim
+  ∧ (∀ i < n . ctrlIdx ≠ addBase+i)
+  assumes {{ Σ f < 2 . Σ y < 2^n . α(f + 2*y)
+  * ( |f⟩_q[ctrlIdx] ⊗ |y⟩_q[addBase, addBase+n) ) }}
+  ensures {{ Σ f < 2 . Σ y < 2^n . α(f + 2*y)
+  * ( |f⟩_q[ctrlIdx] ⊗ |(y ⊕ (f*cst))%2^n⟩_q[addBase, addBase+n) ) }}
+  outcomes none
+  verify source-spec
+  verify parameter-bindings
+  verify execution-pins
+  verify local-compilation
+  verify clean-resources
+  verify local-frame
+  verify error-budget
+  verify preserved-clauses
+  resource   { meas: 6·n, frame: 8·n, magicT: 0, synthEps: 0 }
 
 spec cPrepConst:
+  ∀α .
+  requires addBase+n ≤ dim
+  assumes {{ Σ y < 2^n . α(y) * |y⟩_q[addBase, addBase+n) }}
+  ensures {{ Σ y < 2^n . α(y) * |(y ⊕ cst)%2^n⟩_q[addBase, addBase+n) }}
+  outcomes none
+  verify source-spec
+  verify parameter-bindings
+  verify execution-pins
+  verify local-compilation
+  verify clean-resources
+  verify local-frame
+  verify error-budget
+  verify preserved-clauses
   resource   { meas: 0, frame: n, magicT: 0, synthEps: 0 }
 
 spec cxCascade:
-  resource   { meas: n·6, frame: n·8, magicT: 0, synthEps: 0 }
+  ∀α .
+  requires 0 < cStride ∧ 0 < tStride
+  ∧ (∀ i < n . cBase+cStride*i < dim ∧ tBase+tStride*i < dim)
+  ∧ (∀ i < n . ∀ j < n . cBase+cStride*i ≠ tBase+tStride*j)
+  assumes {{ Σ x < 2^n . Σ y < 2^n . α(x + 2^n*y)
+  * ( |x⟩_q[cBase, cBase+cStride*n : cStride)
+  ⊗ |y⟩_q[tBase, tBase+tStride*n : tStride) ) }}
+  ensures {{ Σ x < 2^n . Σ y < 2^n . α(x + 2^n*y)
+  * ( |x⟩_q[cBase, cBase+cStride*n : cStride)
+  ⊗ |y ⊕ x⟩_q[tBase, tBase+tStride*n : tStride) ) }}
+  outcomes none
+  verify source-spec
+  verify parameter-bindings
+  verify execution-pins
+  verify local-compilation
+  verify clean-resources
+  verify local-frame
+  verify error-budget
+  verify preserved-clauses
+  resource   { meas: 6·n, frame: 8·n, magicT: 0, synthEps: 0 }
 
 spec accYSwapG:
-  resource   { meas: bits·6+(bits·6+bits·6), frame: bits·8+(bits·8+bits·8), magicT: 0, synthEps: 0 }
+  ∀α .
+  requires 0 < aStride ∧ 0 < yStride
+  ∧ (∀ i < bits . aBase+aStride*i < dim ∧ yBase+yStride*i < dim)
+  ∧ (∀ i < bits . ∀ j < bits . aBase+aStride*i ≠ yBase+yStride*j)
+  assumes {{ Σ x < 2^bits . Σ y < 2^bits . α(x + 2^bits*y)
+  * ( |x⟩_q[aBase, aBase+aStride*bits : aStride)
+  ⊗ |y⟩_q[yBase, yBase+yStride*bits : yStride) ) }}
+  ensures {{ Σ x < 2^bits . Σ y < 2^bits . α(x + 2^bits*y)
+  * ( |y⟩_q[aBase, aBase+aStride*bits : aStride)
+  ⊗ |x⟩_q[yBase, yBase+yStride*bits : yStride) ) }}
+  outcomes none
+  verify source-spec
+  verify parameter-bindings
+  verify execution-pins
+  verify local-compilation
+  verify clean-resources
+  verify local-frame
+  verify error-budget
+  verify preserved-clauses
+  resource   { meas: 18·bits, frame: 24·bits, magicT: 0, synthEps: 0 }
 
 spec relocAdder:
-  resource   { meas: n·100+n·100, frame: n·100+n·100, magicT: n·14+n·14, synthEps: 0 }
+  ∀α .
+  requires 0 < n ∧ accBase + n ≤ addBase ∧ addBase + n + 1 ≤ dim
+  assumes {{ Σ x < 2^n . Σ y < 2^n . α(x + 2^n*y)
+  * ( |x⟩_q[accBase, accBase+n) ⊗ |y⟩_q[addBase, addBase+n)
+  ⊗ |0⟩_q[addBase+n] ) }}
+  ensures {{ Σ x < 2^n . Σ y < 2^n . α(x + 2^n*y)
+  * ( |(x+y)%2^n⟩_q[accBase, accBase+n) ⊗ |y⟩_q[addBase, addBase+n)
+  ⊗ |0⟩_q[addBase+n] ) }}
+  outcomes none
+  verify source-spec
+  verify parameter-bindings
+  verify execution-pins
+  verify local-compilation
+  verify clean-resources
+  verify local-frame
+  verify error-budget
+  verify preserved-clauses
+  resource   { meas: 200·n, frame: 200·n, magicT: 28·n, synthEps: 0 }
 
 spec relocMajChain:
-  resource   { meas: n·100, frame: n·100, magicT: n·14, synthEps: 0 }
+  ∀α .
+  requires 0 < n ∧ accBase + n ≤ addBase ∧ addBase + n + 1 ≤ dim
+  assumes {{ Σ x < 2^n . Σ y < 2^n . α(x + 2^n*y)
+  * ( |x⟩_q[accBase, accBase+n) ⊗ |y⟩_q[addBase, addBase+n)
+  ⊗ |0⟩_q[addBase+n] ) }}
+  ensures {{ Σ x < 2^n . Σ y < 2^n . α(x + 2^n*y)
+  * ( |x ⊕ y⟩_q[accBase, accBase+n)
+  ⊗ |geAdderMiddle(n, x, y)⟩_q[addBase, addBase+n)
+  ⊗ |bit(y, 0)⟩_q[addBase+n] ) }}
+  outcomes none
+  verify source-spec
+  verify parameter-bindings
+  verify execution-pins
+  verify local-compilation
+  verify clean-resources
+  verify local-frame
+  verify error-budget
+  verify preserved-clauses
+  resource   { meas: 100·n, frame: 100·n, magicT: 14·n, synthEps: 0 }
 
 spec relocUmaChainRev:
-  resource   { meas: n·100, frame: n·100, magicT: n·14, synthEps: 0 }
+  ∀α .
+  requires 0 < n ∧ accBase + n ≤ addBase ∧ addBase + n + 1 ≤ dim
+  assumes {{ Σ x < 2^n . Σ y < 2^n . α(x + 2^n*y)
+  * ( |x ⊕ y⟩_q[accBase, accBase+n)
+  ⊗ |geAdderMiddle(n, x, y)⟩_q[addBase, addBase+n)
+  ⊗ |bit(y, 0)⟩_q[addBase+n] ) }}
+  ensures {{ Σ x < 2^n . Σ y < 2^n . α(x + 2^n*y)
+  * ( |(x+y)%2^n⟩_q[accBase, accBase+n) ⊗ |y⟩_q[addBase, addBase+n)
+  ⊗ |0⟩_q[addBase+n] ) }}
+  outcomes none
+  verify source-spec
+  verify parameter-bindings
+  verify execution-pins
+  verify local-compilation
+  verify clean-resources
+  verify local-frame
+  verify error-budget
+  verify preserved-clauses
+  resource   { meas: 100·n, frame: 100·n, magicT: 14·n, synthEps: 0 }
 
 spec cuccaroMAJ:
+  ∀α .
+  requires a ≠ b ∧ a ≠ cin ∧ b ≠ cin ∧ a < dim ∧ b < dim ∧ cin < dim
+  assumes {{ Σ u < 2 . Σ v < 2 . Σ z < 2 . α(u + 2*v + 4*z)
+  * ( |u⟩_q[a] ⊗ |v⟩_q[b] ⊗ |z⟩_q[cin] ) }}
+  ensures {{ Σ u < 2 . Σ v < 2 . Σ z < 2 . α(u + 2*v + 4*z)
+  * ( |u ⊕ z⟩_q[a] ⊗ |v ⊕ z⟩_q[b]
+  ⊗ |z ⊕ ((u ⊕ z)*(v ⊕ z))⟩_q[cin] ) }}
+  outcomes none
+  verify source-spec
+  verify parameter-bindings
+  verify execution-pins
+  verify local-compilation
+  verify clean-resources
+  verify local-frame
+  verify error-budget
+  verify preserved-clauses
   resource   { meas: 50, frame: 50, magicT: 7, synthEps: 0 }
 
 spec cuccaroUMA:
+  ∀α .
+  requires a ≠ b ∧ a ≠ cin ∧ b ≠ cin ∧ a < dim ∧ b < dim ∧ cin < dim
+  assumes {{ Σ u < 2 . Σ v < 2 . Σ z < 2 . α(u + 2*v + 4*z)
+  * ( |u⟩_q[a] ⊗ |v⟩_q[b] ⊗ |z⟩_q[cin] ) }}
+  ensures {{ Σ u < 2 . Σ v < 2 . Σ z < 2 . α(u + 2*v + 4*z)
+  * ( |u ⊕ (z ⊕ (u*v))⟩_q[a]
+  ⊗ |v ⊕ (u ⊕ (z ⊕ (u*v)))⟩_q[b]
+  ⊗ |z ⊕ (u*v)⟩_q[cin] ) }}
+  outcomes none
+  verify source-spec
+  verify parameter-bindings
+  verify execution-pins
+  verify local-compilation
+  verify clean-resources
+  verify local-frame
+  verify error-budget
+  verify preserved-clauses
   resource   { meas: 50, frame: 50, magicT: 7, synthEps: 0 }
 
 spec hadamards:
+  ∀α .
   requires  0 < n  ∧  base + n ≤ dim
-  assumes   {{ |0⟩_q[base, base + n) }}
-  ensures   {{ Σ e < 2^n . (1/sqrt(2^n)) * |e⟩_q[base, base + n) }}
+  assumes   {{ Σ z < 2^dim . α(z) * (
+  |z⟩_q[0, base)
+  ⊗ |0⟩_q[base, base + n)
+  ⊗ |z >> (base + n)⟩_q[base + n, dim) ) }}
+  ensures   {{ Σ z < 2^dim . (Σ e < 2^n .
+  (α(z) * (1/sqrt(2^n))) * (
+  |z⟩_q[0, base)
+  ⊗ |e⟩_q[base, base + n)
+  ⊗ |z >> (base + n)⟩_q[base + n, dim) )) }}
   outcomes  none
-  resource   { meas: n·6, frame: n·6, magicT: 0, synthEps: 0 }
+  verify source-spec
+  verify parameter-bindings
+  verify execution-pins
+  verify local-compilation
+  verify clean-resources
+  verify local-frame
+  verify error-budget
+  verify preserved-clauses
+  resource   { meas: 6·n, frame: 6·n, magicT: 0, synthEps: 0 }
 
 spec holdCtrl:
   requires  ctrl < dim
   assumes   {{ |0⟩_q[ctrl] }}
   ensures   {{ |1⟩_q[ctrl] }}
   outcomes  none
+  verify source-spec
+  verify parameter-bindings
+  verify execution-pins
+  verify local-compilation
+  verify clean-resources
+  verify local-frame
+  verify error-budget
+  verify preserved-clauses
   resource   { meas: 0, frame: 1, magicT: 0, synthEps: 0 }
 
 spec gModExpIdealLoaded:
+  ∀α .
   requires  0 < numMults  ∧  0 < numWinMul  ∧  0 < wExp  ∧  0 < wMul
   ∧  numWinMul = ceilDiv(pieceCount(bits, gSep)*pieceLen, wMul)
+  ∧  numWinMul*wMul ≤ regWidth(bits, gSep, pieceLen)
   ∧  pBase + regWidth(bits, gSep, pieceLen) ≤ wBase
   ∧  wBase + regWidth(bits, gSep, pieceLen) ≤ addrZone
   ∧  addrZone + numWinMul*zoneStride(wExp, wMul) ≤ expWire
@@ -1440,18 +1743,61 @@ spec gModExpIdealLoaded:
   ∧  cb + measLaChain(wExp, wMul, W, numMults, numWinMul) ≤ dim
   ∧  0 < bits  ∧  0 < gSep  ∧  0 < pieceLen  ∧  gSep ≤ pieceLen
   ∧  0 < W  ∧  W ≤ gSep*pieceCount(bits, gSep)
-  assumes   {{ |1⟩_q[pBase, pBase + regWidth(bits, gSep, pieceLen))
+  ∧ gSep = bits ∧ pieceLen = bits ∧ tSize = 2^(wExp + wMul)
+  ∧ (∀ m < numMults . ∀ pass < 2 . ∀ k < numWinMul . ∀ a < 2^(wExp + wMul) .
+  0 ≤ T[((2*m + pass)*numWinMul + k)*tSize + a]
+  ∧ T[((2*m + pass)*numWinMul + k)*tSize + a] < 2^W)
+  ∧ (∀ m < numMults . ∀ pass < 2 . ∀ k < numWinMul . ∀ i < W . ∀ lo < 2^halfLo(wExp + wMul) .
+  Tbar[((2*m + pass)*numWinMul + k)*tSize*(W*2^halfLo(wExp + wMul))
+  + i*2^halfLo(wExp + wMul) + lo]
+  = gePhaseWord(wExp + wMul, ((2*m + pass)*numWinMul + k)*tSize, i, lo))
+  assumes   {{ Σ z < 2^dim . (Σ e < 2^(numMults*wExp) . (Σ x < 2^bits . (Σ y < 2^bits .
+  α(z + 2^dim*(e + 2^(numMults*wExp)*(x + 2^bits*y))) * (
+  |z⟩_q[0, pBase)
+  ⊗ |x⟩_q[pBase, pBase + regWidth(bits, gSep, pieceLen))
+  ⊗ |z >> (pBase + regWidth(bits, gSep, pieceLen))⟩_q[pBase + regWidth(bits, gSep, pieceLen), wBase)
+  ⊗ |y⟩_q[wBase, wBase + regWidth(bits, gSep, pieceLen))
+  ⊗ |z >> (wBase + regWidth(bits, gSep, pieceLen))⟩_q[wBase + regWidth(bits, gSep, pieceLen), addrZone)
   ⊗ |0⟩_q[addrZone, addrZone + numWinMul*zoneStride(wExp, wMul))
-  ⊗ |0⟩_q[expWire, expWire + numMults*wExp)
-  ⊗ |1⟩_q[ctrl] }}
-  ensures   {{ |0⟩_q[expWire, expWire + numMults*wExp)
-  ⊗ |0⟩_q[addrZone, addrZone + numWinMul*zoneStride(wExp, wMul)) }}
+  ⊗ |z >> (addrZone + numWinMul*zoneStride(wExp, wMul))⟩_q[addrZone + numWinMul*zoneStride(wExp, wMul), expWire)
+  ⊗ |e⟩_q[expWire, expWire + numMults*wExp)
+  ⊗ |z >> (expWire + numMults*wExp)⟩_q[expWire + numMults*wExp, ctrl)
+  ⊗ |1⟩_q[ctrl]
+  ⊗ |z >> (ctrl + 1)⟩_q[ctrl + 1, cb)
+  ⊗ |0⟩_q[cb, cb + measLaChain(wExp, wMul, W, numMults, numWinMul))
+  ⊗ |z >> (cb + measLaChain(wExp, wMul, W, numMults, numWinMul))⟩_q[cb + measLaChain(wExp, wMul, W, numMults, numWinMul), dim)
+  )))) }}
+  ensures   {{ Σ z < 2^dim . (Σ e < 2^(numMults*wExp) . (Σ x < 2^bits . (Σ y < 2^bits .
+  α(z + 2^dim*(e + 2^(numMults*wExp)*(x + 2^bits*y))) * (
+  |z⟩_q[0, pBase)
+  ⊗ |geModState(numMults, bits, wExp, wMul, x, y, e, numWinMul, tSize)%2^bits⟩_q[pBase, pBase + regWidth(bits, gSep, pieceLen))
+  ⊗ |z >> (pBase + regWidth(bits, gSep, pieceLen))⟩_q[pBase + regWidth(bits, gSep, pieceLen), wBase)
+  ⊗ |geModState(numMults, bits, wExp, wMul, x, y, e, numWinMul, tSize)//2^bits⟩_q[wBase, wBase + regWidth(bits, gSep, pieceLen))
+  ⊗ |z >> (wBase + regWidth(bits, gSep, pieceLen))⟩_q[wBase + regWidth(bits, gSep, pieceLen), addrZone)
+  ⊗ |0⟩_q[addrZone, addrZone + numWinMul*zoneStride(wExp, wMul))
+  ⊗ |z >> (addrZone + numWinMul*zoneStride(wExp, wMul))⟩_q[addrZone + numWinMul*zoneStride(wExp, wMul), expWire)
+  ⊗ |e⟩_q[expWire, expWire + numMults*wExp)
+  ⊗ |z >> (expWire + numMults*wExp)⟩_q[expWire + numMults*wExp, ctrl)
+  ⊗ |1⟩_q[ctrl]
+  ⊗ |z >> (ctrl + 1)⟩_q[ctrl + 1, cb)
+  ⊗ |z >> (cb + measLaChain(wExp, wMul, W, numMults, numWinMul))⟩_q[cb + measLaChain(wExp, wMul, W, numMults, numWinMul), dim)
+  )))) }}
   outcomes  none
-  resource   { meas: numMults·(numWinMul·(wExp·6+(wMul·6+(42+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+(6+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+31)+W·6+(((bits+gSep-1)/gSep)·(pieceLen·100+pieceLen·100)+(6+((wExp+wMul)/2-1)·(6+(2^((wExp+wMul)/2-1)-1)·42)+(6+(wExp+wMul-(wExp+wMul)/2-1)·(6+(2^(wExp+wMul-(wExp+wMul)/2-1)-1)·42)+(W·(7+2^((wExp+wMul)/2)·(2^(wExp+wMul-(wExp+wMul)/2)·6))+(((wExp+wMul)/2)·((2^((wExp+wMul)/2-1-0)-1)·13)+((wExp+wMul)/2)·6+((wExp+wMul-(wExp+wMul)/2)·((2^(wExp+wMul-(wExp+wMul)/2-1-0)-1)·13)+(wExp+wMul-(wExp+wMul)/2)·6))))))+(wMul·6+wExp·6))))+numWinMul·(wExp·6+(wMul·6+(42+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+(6+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+31)+W·6+(((bits+gSep-1)/gSep)·(pieceLen·100+pieceLen·100)+(6+((wExp+wMul)/2-1)·(6+(2^((wExp+wMul)/2-1)-1)·42)+(6+(wExp+wMul-(wExp+wMul)/2-1)·(6+(2^(wExp+wMul-(wExp+wMul)/2-1)-1)·42)+(W·(7+2^((wExp+wMul)/2)·(2^(wExp+wMul-(wExp+wMul)/2)·6))+(((wExp+wMul)/2)·((2^((wExp+wMul)/2-1-0)-1)·13)+((wExp+wMul)/2)·6+((wExp+wMul-(wExp+wMul)/2)·((2^(wExp+wMul-(wExp+wMul)/2-1-0)-1)·13)+(wExp+wMul-(wExp+wMul)/2)·6))))))+(wMul·6+wExp·6))))), frame: numMults·(numWinMul·(wExp·8+(wMul·8+(39+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+(8+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+35)+W·8+(((bits+gSep-1)/gSep)·(pieceLen·100+pieceLen·100)+(9+((wExp+wMul)/2-1)·(8+(2^((wExp+wMul)/2-1)-1)·39)+(9+(wExp+wMul-(wExp+wMul)/2-1)·(8+(2^(wExp+wMul-(wExp+wMul)/2-1)-1)·39)+(W·(6+(2^((wExp+wMul)/2)·(2^(wExp+wMul-(wExp+wMul)/2)·8)+1))+(((wExp+wMul)/2)·((2^((wExp+wMul)/2-1-0)-1)·15)+((wExp+wMul)/2)·8+1+((wExp+wMul-(wExp+wMul)/2)·((2^(wExp+wMul-(wExp+wMul)/2-1-0)-1)·15)+(wExp+wMul-(wExp+wMul)/2)·8+1))))))+(wMul·8+wExp·8))))+numWinMul·(wExp·8+(wMul·8+(39+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+(8+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+35)+W·8+(((bits+gSep-1)/gSep)·(pieceLen·100+pieceLen·100)+(9+((wExp+wMul)/2-1)·(8+(2^((wExp+wMul)/2-1)-1)·39)+(9+(wExp+wMul-(wExp+wMul)/2-1)·(8+(2^(wExp+wMul-(wExp+wMul)/2-1)-1)·39)+(W·(6+(2^((wExp+wMul)/2)·(2^(wExp+wMul-(wExp+wMul)/2)·8)+1))+(((wExp+wMul)/2)·((2^((wExp+wMul)/2-1-0)-1)·15)+((wExp+wMul)/2)·8+1+((wExp+wMul-(wExp+wMul)/2)·((2^(wExp+wMul-(wExp+wMul)/2-1-0)-1)·15)+(wExp+wMul-(wExp+wMul)/2)·8+1))))))+(wMul·8+wExp·8))))), magicT: numMults·(numWinMul·(105+(((bits+gSep-1)/gSep)·(pieceLen·14+pieceLen·14)+(((wExp+wMul)/2-1)·((2^((wExp+wMul)/2-1)-1)·7)+(wExp+wMul-(wExp+wMul)/2-1)·((2^(wExp+wMul-(wExp+wMul)/2-1)-1)·7))))+numWinMul·(105+(((bits+gSep-1)/gSep)·(pieceLen·14+pieceLen·14)+(((wExp+wMul)/2-1)·((2^((wExp+wMul)/2-1)-1)·7)+(wExp+wMul-(wExp+wMul)/2-1)·((2^(wExp+wMul-(wExp+wMul)/2-1)-1)·7))))), synthEps: 0 }
+  verify source-spec
+  verify parameter-bindings
+  verify execution-pins
+  verify local-compilation
+  verify clean-resources
+  verify local-frame
+  verify error-budget
+  verify preserved-clauses
+  resource   { meas: 194·((W·numMults)·numWinMul)+12·((((W·numMults)·numWinMul)·2^(wExp+wMul-(wExp+wMul)/2))·2^((wExp+wMul)/2))+2394·(numMults·numWinMul)+400·(((numMults·numWinMul)·pieceLen)·((bits+gSep-1)/gSep))+24·((numMults·numWinMul)·wExp)+24·((numMults·numWinMul)·wMul)+12·((numMults·numWinMul)·(wExp+wMul-((wExp+wMul)/2+1)))+84·(((numMults·numWinMul)·(wExp+wMul-((wExp+wMul)/2+1)))·(2^(wExp+wMul-((wExp+wMul)/2+1))-1))+12·((numMults·numWinMul)·(wExp+wMul-(wExp+wMul)/2))+26·(((numMults·numWinMul)·(wExp+wMul-(wExp+wMul)/2))·(2^(wExp+wMul-((wExp+wMul)/2+1))-1))+12·((numMults·numWinMul)·((wExp+wMul)/2-1))+84·(((numMults·numWinMul)·((wExp+wMul)/2-1))·(2^((wExp+wMul)/2-1)-1))+26·(((numMults·numWinMul)·(2^((wExp+wMul)/2-1)-1))·((wExp+wMul)/2))+12·((numMults·numWinMul)·((wExp+wMul)/2)), frame: 254·((W·numMults)·numWinMul)+16·((((W·numMults)·numWinMul)·2^(wExp+wMul-(wExp+wMul)/2))·2^((wExp+wMul)/2))+2500·(numMults·numWinMul)+400·(((numMults·numWinMul)·pieceLen)·((bits+gSep-1)/gSep))+32·((numMults·numWinMul)·wExp)+32·((numMults·numWinMul)·wMul)+16·((numMults·numWinMul)·(wExp+wMul-((wExp+wMul)/2+1)))+78·(((numMults·numWinMul)·(wExp+wMul-((wExp+wMul)/2+1)))·(2^(wExp+wMul-((wExp+wMul)/2+1))-1))+16·((numMults·numWinMul)·(wExp+wMul-(wExp+wMul)/2))+30·(((numMults·numWinMul)·(wExp+wMul-(wExp+wMul)/2))·(2^(wExp+wMul-((wExp+wMul)/2+1))-1))+16·((numMults·numWinMul)·((wExp+wMul)/2-1))+78·(((numMults·numWinMul)·((wExp+wMul)/2-1))·(2^((wExp+wMul)/2-1)-1))+30·(((numMults·numWinMul)·(2^((wExp+wMul)/2-1)-1))·((wExp+wMul)/2))+16·((numMults·numWinMul)·((wExp+wMul)/2)), magicT: 210·(numMults·numWinMul)+56·(((numMults·numWinMul)·pieceLen)·((bits+gSep-1)/gSep))+14·(((numMults·numWinMul)·(wExp+wMul-((wExp+wMul)/2+1)))·(2^(wExp+wMul-((wExp+wMul)/2+1))-1))+14·(((numMults·numWinMul)·((wExp+wMul)/2-1))·(2^((wExp+wMul)/2-1)-1)), synthEps: 0 }
 
 spec gMultiplicationRwLoaded:
+  ∀α .
   requires  0 < numWinMul  ∧  0 < wMul  ∧  0 < wExp
   ∧  numWinMul = ceilDiv(pieceCount(bits, gSep)*pieceLen, wMul)
+  ∧  numWinMul*wMul ≤ regWidth(bits, gSep, pieceLen)
   ∧  pBase + regWidth(bits, gSep, pieceLen) ≤ wBase
   ∧  wBase + regWidth(bits, gSep, pieceLen) ≤ addrZone
   ∧  addrZone + numWinMul*zoneStride(wExp, wMul) ≤ eBase
@@ -1460,58 +1806,156 @@ spec gMultiplicationRwLoaded:
   ∧  cb + 2*numWinMul*measLookupAdd(wExp + wMul, W) ≤ dim
   ∧  0 < bits  ∧  0 < gSep  ∧  0 < pieceLen  ∧  gSep ≤ pieceLen
   ∧  0 < W  ∧  W ≤ gSep*pieceCount(bits, gSep)
-  assumes   {{ |0⟩_q[addrZone, addrZone + numWinMul*zoneStride(wExp, wMul))
-  ⊗ |0⟩_q[eBase + eWin*wExp, eBase + (eWin + 1)*wExp)
-  ⊗ |1⟩_q[ctrl] }}
-  ensures   {{ |0⟩_q[eBase + eWin*wExp, eBase + (eWin + 1)*wExp)
-  ⊗ |0⟩_q[addrZone, addrZone + numWinMul*zoneStride(wExp, wMul)) }}
+  ∧ gSep = bits ∧ pieceLen = bits
+  ∧ (∀ pass < 2 . ∀ k < numWinMul . ∀ a < 2^(wExp + wMul) .
+  0 ≤ T[((2*m + pass)*numWinMul + k)*tSize + a]
+  ∧ T[((2*m + pass)*numWinMul + k)*tSize + a] < 2^W)
+  ∧ (∀ pass < 2 . ∀ k < numWinMul . ∀ i < W . ∀ lo < 2^halfLo(wExp + wMul) .
+  Tbar[((2*m + pass)*numWinMul + k)*tSize*(W*2^halfLo(wExp + wMul))
+  + i*2^halfLo(wExp + wMul) + lo]
+  = gePhaseWord(wExp + wMul, ((2*m + pass)*numWinMul + k)*tSize, i, lo))
+  assumes   {{ Σ z < 2^dim . (Σ e < 2^wExp . (Σ x < 2^bits . (Σ y < 2^bits .
+  α(z + 2^dim*(e + 2^wExp*(x + 2^bits*y))) * (
+  |z⟩_q[0, pBase)
+  ⊗ |x⟩_q[pBase, pBase + regWidth(bits, gSep, pieceLen))
+  ⊗ |z >> (pBase + regWidth(bits, gSep, pieceLen))⟩_q[pBase + regWidth(bits, gSep, pieceLen), wBase)
+  ⊗ |y⟩_q[wBase, wBase + regWidth(bits, gSep, pieceLen))
+  ⊗ |z >> (wBase + regWidth(bits, gSep, pieceLen))⟩_q[wBase + regWidth(bits, gSep, pieceLen), addrZone)
+  ⊗ |0⟩_q[addrZone, addrZone + numWinMul*zoneStride(wExp, wMul))
+  ⊗ |z >> (addrZone + numWinMul*zoneStride(wExp, wMul))⟩_q[addrZone + numWinMul*zoneStride(wExp, wMul), eBase + eWin*wExp)
+  ⊗ |e⟩_q[eBase + eWin*wExp, eBase + (eWin + 1)*wExp)
+  ⊗ |z >> (eBase + (eWin + 1)*wExp)⟩_q[eBase + (eWin + 1)*wExp, ctrl)
+  ⊗ |1⟩_q[ctrl]
+  ⊗ |z >> (ctrl + 1)⟩_q[ctrl + 1, cb)
+  ⊗ |0⟩_q[cb, cb + 2*numWinMul*measLookupAdd(wExp + wMul, W))
+  ⊗ |z >> (cb + 2*numWinMul*measLookupAdd(wExp + wMul, W))⟩_q[cb + 2*numWinMul*measLookupAdd(wExp + wMul, W), dim)
+  )))) }}
+  ensures   {{ Σ z < 2^dim . (Σ e < 2^wExp . (Σ x < 2^bits . (Σ y < 2^bits .
+  α(z + 2^dim*(e + 2^wExp*(x + 2^bits*y))) * (
+  |z⟩_q[0, pBase)
+  ⊗ |geMulP(bits, wExp, wMul, x, y, e, m, numWinMul, tSize)⟩_q[pBase, pBase + regWidth(bits, gSep, pieceLen))
+  ⊗ |z >> (pBase + regWidth(bits, gSep, pieceLen))⟩_q[pBase + regWidth(bits, gSep, pieceLen), wBase)
+  ⊗ |geMulW(bits, wExp, wMul, x, y, e, m, numWinMul, tSize)⟩_q[wBase, wBase + regWidth(bits, gSep, pieceLen))
+  ⊗ |z >> (wBase + regWidth(bits, gSep, pieceLen))⟩_q[wBase + regWidth(bits, gSep, pieceLen), addrZone)
+  ⊗ |0⟩_q[addrZone, addrZone + numWinMul*zoneStride(wExp, wMul))
+  ⊗ |z >> (addrZone + numWinMul*zoneStride(wExp, wMul))⟩_q[addrZone + numWinMul*zoneStride(wExp, wMul), eBase + eWin*wExp)
+  ⊗ |e⟩_q[eBase + eWin*wExp, eBase + (eWin + 1)*wExp)
+  ⊗ |z >> (eBase + (eWin + 1)*wExp)⟩_q[eBase + (eWin + 1)*wExp, ctrl)
+  ⊗ |1⟩_q[ctrl]
+  ⊗ |z >> (ctrl + 1)⟩_q[ctrl + 1, cb)
+  ⊗ |z >> (cb + 2*numWinMul*measLookupAdd(wExp + wMul, W))⟩_q[cb + 2*numWinMul*measLookupAdd(wExp + wMul, W), dim)
+  )))) }}
   outcomes  none
-  resource   { meas: numWinMul·(wExp·6+(wMul·6+(42+(42+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+(6+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+31)+W·6)+(6+(42+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+(6+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+31)+W·6)+31)+W·6+(((bits+gSep-1)/gSep)·(pieceLen·100+pieceLen·100)+(6+((wExp+wMul)/2-1)·(6+(2^((wExp+wMul)/2-1)-1)·42)+(6+(wExp+wMul-(wExp+wMul)/2-1)·(6+(2^(wExp+wMul-(wExp+wMul)/2-1)-1)·42)+(W·(7+2^((wExp+wMul)/2)·(2^(wExp+wMul-(wExp+wMul)/2)·6))+(((wExp+wMul)/2)·((2^((wExp+wMul)/2-1-0)-1)·13)+((wExp+wMul)/2)·6+((wExp+wMul-(wExp+wMul)/2)·((2^(wExp+wMul-(wExp+wMul)/2-1-0)-1)·13)+(wExp+wMul-(wExp+wMul)/2)·6))))))+(wMul·6+wExp·6))))+numWinMul·(wExp·6+(wMul·6+(42+(42+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+(6+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+31)+W·6)+(6+(42+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+(6+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+31)+W·6)+31)+W·6+(((bits+gSep-1)/gSep)·(pieceLen·100+pieceLen·100)+(6+((wExp+wMul)/2-1)·(6+(2^((wExp+wMul)/2-1)-1)·42)+(6+(wExp+wMul-(wExp+wMul)/2-1)·(6+(2^(wExp+wMul-(wExp+wMul)/2-1)-1)·42)+(W·(7+2^((wExp+wMul)/2)·(2^(wExp+wMul-(wExp+wMul)/2)·6))+(((wExp+wMul)/2)·((2^((wExp+wMul)/2-1-0)-1)·13)+((wExp+wMul)/2)·6+((wExp+wMul-(wExp+wMul)/2)·((2^(wExp+wMul-(wExp+wMul)/2-1-0)-1)·13)+(wExp+wMul-(wExp+wMul)/2)·6))))))+(wMul·6+wExp·6)))), frame: numWinMul·(wExp·8+(wMul·8+(39+(39+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+(8+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+35)+W·8)+(8+(39+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+(8+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+35)+W·8)+35)+W·8+(((bits+gSep-1)/gSep)·(pieceLen·100+pieceLen·100)+(9+((wExp+wMul)/2-1)·(8+(2^((wExp+wMul)/2-1)-1)·39)+(9+(wExp+wMul-(wExp+wMul)/2-1)·(8+(2^(wExp+wMul-(wExp+wMul)/2-1)-1)·39)+(W·(6+(2^((wExp+wMul)/2)·(2^(wExp+wMul-(wExp+wMul)/2)·8)+1))+(((wExp+wMul)/2)·((2^((wExp+wMul)/2-1-0)-1)·15)+((wExp+wMul)/2)·8+1+((wExp+wMul-(wExp+wMul)/2)·((2^(wExp+wMul-(wExp+wMul)/2-1-0)-1)·15)+(wExp+wMul-(wExp+wMul)/2)·8+1))))))+(wMul·8+wExp·8))))+numWinMul·(wExp·8+(wMul·8+(39+(39+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+(8+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+35)+W·8)+(8+(39+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+(8+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+35)+W·8)+35)+W·8+(((bits+gSep-1)/gSep)·(pieceLen·100+pieceLen·100)+(9+((wExp+wMul)/2-1)·(8+(2^((wExp+wMul)/2-1)-1)·39)+(9+(wExp+wMul-(wExp+wMul)/2-1)·(8+(2^(wExp+wMul-(wExp+wMul)/2-1)-1)·39)+(W·(6+(2^((wExp+wMul)/2)·(2^(wExp+wMul-(wExp+wMul)/2)·8)+1))+(((wExp+wMul)/2)·((2^((wExp+wMul)/2-1-0)-1)·15)+((wExp+wMul)/2)·8+1+((wExp+wMul-(wExp+wMul)/2)·((2^(wExp+wMul-(wExp+wMul)/2-1-0)-1)·15)+(wExp+wMul-(wExp+wMul)/2)·8+1))))))+(wMul·8+wExp·8)))), magicT: numWinMul·(217+(((bits+gSep-1)/gSep)·(pieceLen·14+pieceLen·14)+(((wExp+wMul)/2-1)·((2^((wExp+wMul)/2-1)-1)·7)+(wExp+wMul-(wExp+wMul)/2-1)·((2^(wExp+wMul-(wExp+wMul)/2-1)-1)·7))))+numWinMul·(217+(((bits+gSep-1)/gSep)·(pieceLen·14+pieceLen·14)+(((wExp+wMul)/2-1)·((2^((wExp+wMul)/2-1)-1)·7)+(wExp+wMul-(wExp+wMul)/2-1)·((2^(wExp+wMul-(wExp+wMul)/2-1)-1)·7)))), synthEps: 0 }
+  verify source-spec
+  verify parameter-bindings
+  verify execution-pins
+  verify local-compilation
+  verify clean-resources
+  verify local-frame
+  verify error-budget
+  verify preserved-clauses
+  resource   { meas: 386·(W·numWinMul)+12·(((W·numWinMul)·2^(wExp+wMul-(wExp+wMul)/2))·2^((wExp+wMul)/2))+4922·numWinMul+400·((numWinMul·pieceLen)·((bits+gSep-1)/gSep))+24·(numWinMul·wExp)+24·(numWinMul·wMul)+12·(numWinMul·(wExp+wMul-((wExp+wMul)/2+1)))+84·((numWinMul·(wExp+wMul-((wExp+wMul)/2+1)))·(2^(wExp+wMul-((wExp+wMul)/2+1))-1))+12·(numWinMul·(wExp+wMul-(wExp+wMul)/2))+26·((numWinMul·(wExp+wMul-(wExp+wMul)/2))·(2^(wExp+wMul-((wExp+wMul)/2+1))-1))+12·(numWinMul·((wExp+wMul)/2-1))+84·((numWinMul·((wExp+wMul)/2-1))·(2^((wExp+wMul)/2-1)-1))+26·((numWinMul·(2^((wExp+wMul)/2-1)-1))·((wExp+wMul)/2))+12·(numWinMul·((wExp+wMul)/2)), frame: 510·(W·numWinMul)+16·(((W·numWinMul)·2^(wExp+wMul-(wExp+wMul)/2))·2^((wExp+wMul)/2))+5124·numWinMul+400·((numWinMul·pieceLen)·((bits+gSep-1)/gSep))+32·(numWinMul·wExp)+32·(numWinMul·wMul)+16·(numWinMul·(wExp+wMul-((wExp+wMul)/2+1)))+78·((numWinMul·(wExp+wMul-((wExp+wMul)/2+1)))·(2^(wExp+wMul-((wExp+wMul)/2+1))-1))+16·(numWinMul·(wExp+wMul-(wExp+wMul)/2))+30·((numWinMul·(wExp+wMul-(wExp+wMul)/2))·(2^(wExp+wMul-((wExp+wMul)/2+1))-1))+16·(numWinMul·((wExp+wMul)/2-1))+78·((numWinMul·((wExp+wMul)/2-1))·(2^((wExp+wMul)/2-1)-1))+30·((numWinMul·(2^((wExp+wMul)/2-1)-1))·((wExp+wMul)/2))+16·(numWinMul·((wExp+wMul)/2)), magicT: 434·numWinMul+56·((numWinMul·pieceLen)·((bits+gSep-1)/gSep))+14·((numWinMul·(wExp+wMul-((wExp+wMul)/2+1)))·(2^(wExp+wMul-((wExp+wMul)/2+1))-1))+14·((numWinMul·((wExp+wMul)/2-1))·(2^((wExp+wMul)/2-1)-1)), synthEps: 0 }
 
 spec gMultiplyAddRwLoaded:
-  requires  0 < numWinMul  ∧  0 < wMul  ∧  0 < wExp  ∧  pass < 2
-  ∧  numWinMul = ceilDiv(pieceCount(bits, gSep)*pieceLen, wMul)
-  ∧  pBase + regWidth(bits, gSep, pieceLen) ≤ wBase
-  ∧  wBase + regWidth(bits, gSep, pieceLen) ≤ addrZone
-  ∧  addrZone + numWinMul*zoneStride(wExp, wMul) ≤ eBase
-  ∧  eBase + (eWin + 1)*wExp ≤ ctrl  ∧  ctrl < dim
-  ∧  ctrl < cb
-  ∧  cb + numWinMul*measLookupAdd(wExp + wMul, W) ≤ dim
-  ∧  0 < bits  ∧  0 < gSep  ∧  0 < pieceLen  ∧  gSep ≤ pieceLen
-  ∧  0 < W  ∧  W ≤ gSep*pieceCount(bits, gSep)
-  assumes   {{ |0⟩_q[addrZone, addrZone + numWinMul*zoneStride(wExp, wMul))
-  ⊗ |0⟩_q[eBase + eWin*wExp, eBase + (eWin + 1)*wExp)
-  ⊗ |1⟩_q[ctrl] }}
-  ensures   {{ |0⟩_q[eBase + eWin*wExp, eBase + (eWin + 1)*wExp)
-  ⊗ |0⟩_q[addrZone, addrZone + numWinMul*zoneStride(wExp, wMul)) }}
+  ∀α .
+  requires  0 < numWinMul  ∧  0 < wMul  ∧  0 < wExp  ∧  pass < 2 ∧  numWinMul = ceilDiv(pieceCount(bits, gSep)*pieceLen, wMul) ∧  numWinMul*wMul ≤ regWidth(bits, gSep, pieceLen) ∧  pBase + regWidth(bits, gSep, pieceLen) ≤ wBase ∧  wBase + regWidth(bits, gSep, pieceLen) ≤ addrZone ∧  addrZone + numWinMul*zoneStride(wExp, wMul) ≤ eBase ∧  eBase + (eWin + 1)*wExp ≤ ctrl  ∧  ctrl < dim ∧  ctrl < cb ∧  cb + numWinMul*measLookupAdd(wExp + wMul, W) ≤ dim ∧  0 < bits  ∧  0 < gSep  ∧  0 < pieceLen  ∧  gSep ≤ pieceLen ∧  0 < W  ∧  W ≤ gSep*pieceCount(bits, gSep)
+  ∧ gSep = bits ∧ pieceLen = bits
+  ∧ (∀ k < numWinMul . ∀ a < 2^(wExp + wMul) .
+  0 ≤ T[((2*m + pass)*numWinMul + k)*tSize + a]
+  ∧ T[((2*m + pass)*numWinMul + k)*tSize + a] < 2^W)
+  ∧ (∀ k < numWinMul . ∀ i < W . ∀ lo < 2^halfLo(wExp + wMul) .
+  Tbar[((2*m + pass)*numWinMul + k)*tSize*(W*2^halfLo(wExp + wMul))
+  + i*2^halfLo(wExp + wMul) + lo]
+  = gePhaseWord(wExp + wMul, ((2*m + pass)*numWinMul + k)*tSize, i, lo))
+  assumes   {{ Σ z < 2^dim . (Σ e < 2^wExp . (Σ x < 2^bits . (Σ y < 2^bits .
+  α(z + 2^dim*(e + 2^wExp*(x + 2^bits*y))) * (
+  |z⟩_q[0, pBase)
+  ⊗ |x⟩_q[pBase, pBase + regWidth(bits, gSep, pieceLen))
+  ⊗ |z >> (pBase + regWidth(bits, gSep, pieceLen))⟩_q[pBase + regWidth(bits, gSep, pieceLen), wBase)
+  ⊗ |y⟩_q[wBase, wBase + regWidth(bits, gSep, pieceLen))
+  ⊗ |z >> (wBase + regWidth(bits, gSep, pieceLen))⟩_q[wBase + regWidth(bits, gSep, pieceLen), addrZone)
+  ⊗ |0⟩_q[addrZone, addrZone + numWinMul*zoneStride(wExp, wMul))
+  ⊗ |z >> (addrZone + numWinMul*zoneStride(wExp, wMul))⟩_q[addrZone + numWinMul*zoneStride(wExp, wMul), eBase + eWin*wExp)
+  ⊗ |e⟩_q[eBase + eWin*wExp, eBase + (eWin + 1)*wExp)
+  ⊗ |z >> (eBase + (eWin + 1)*wExp)⟩_q[eBase + (eWin + 1)*wExp, ctrl)
+  ⊗ |1⟩_q[ctrl]
+  ⊗ |z >> (ctrl + 1)⟩_q[ctrl + 1, cb)
+  ⊗ |0⟩_q[cb, cb + numWinMul*measLookupAdd(wExp + wMul, W))
+  ⊗ |z >> (cb + numWinMul*measLookupAdd(wExp + wMul, W))⟩_q[cb + numWinMul*measLookupAdd(wExp + wMul, W), dim)
+  )))) }}
+  ensures   {{ Σ z < 2^dim . (Σ e < 2^wExp . (Σ x < 2^bits . (Σ y < 2^bits .
+  α(z + 2^dim*(e + 2^wExp*(x + 2^bits*y))) * (
+  |z⟩_q[0, pBase)
+  ⊗ |if (m + pass)%2 = 1 then (x + gePassSum(wExp, wMul, y, e, m, pass, numWinMul, tSize))%2^bits else x⟩_q[pBase, pBase + regWidth(bits, gSep, pieceLen))
+  ⊗ |z >> (pBase + regWidth(bits, gSep, pieceLen))⟩_q[pBase + regWidth(bits, gSep, pieceLen), wBase)
+  ⊗ |if (m + pass)%2 = 0 then (y + gePassSum(wExp, wMul, x, e, m, pass, numWinMul, tSize))%2^bits else y⟩_q[wBase, wBase + regWidth(bits, gSep, pieceLen))
+  ⊗ |z >> (wBase + regWidth(bits, gSep, pieceLen))⟩_q[wBase + regWidth(bits, gSep, pieceLen), addrZone)
+  ⊗ |0⟩_q[addrZone, addrZone + numWinMul*zoneStride(wExp, wMul))
+  ⊗ |z >> (addrZone + numWinMul*zoneStride(wExp, wMul))⟩_q[addrZone + numWinMul*zoneStride(wExp, wMul), eBase + eWin*wExp)
+  ⊗ |e⟩_q[eBase + eWin*wExp, eBase + (eWin + 1)*wExp)
+  ⊗ |z >> (eBase + (eWin + 1)*wExp)⟩_q[eBase + (eWin + 1)*wExp, ctrl)
+  ⊗ |1⟩_q[ctrl]
+  ⊗ |z >> (ctrl + 1)⟩_q[ctrl + 1, cb)
+  ⊗ |z >> (cb + numWinMul*measLookupAdd(wExp + wMul, W))⟩_q[cb + numWinMul*measLookupAdd(wExp + wMul, W), dim)
+  )))) }}
   outcomes  none
-  resource   { meas: numWinMul·(wExp·6+(wMul·6+(42+(42+(42+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+(6+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+31)+W·6)+(6+(42+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+(6+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+31)+W·6)+31)+W·6)+(6+(42+(42+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+(6+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+31)+W·6)+(6+(42+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+(6+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+31)+W·6)+31)+W·6)+31)+W·6+(((bits+gSep-1)/gSep)·(pieceLen·100+pieceLen·100)+(6+((wExp+wMul)/2-1)·(6+(2^((wExp+wMul)/2-1)-1)·42)+(6+(wExp+wMul-(wExp+wMul)/2-1)·(6+(2^(wExp+wMul-(wExp+wMul)/2-1)-1)·42)+(W·(7+2^((wExp+wMul)/2)·(2^(wExp+wMul-(wExp+wMul)/2)·6))+(((wExp+wMul)/2)·((2^((wExp+wMul)/2-1-0)-1)·13)+((wExp+wMul)/2)·6+((wExp+wMul-(wExp+wMul)/2)·((2^(wExp+wMul-(wExp+wMul)/2-1-0)-1)·13)+(wExp+wMul-(wExp+wMul)/2)·6))))))+(wMul·6+wExp·6)))), frame: numWinMul·(wExp·8+(wMul·8+(39+(39+(39+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+(8+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+35)+W·8)+(8+(39+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+(8+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+35)+W·8)+35)+W·8)+(8+(39+(39+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+(8+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+35)+W·8)+(8+(39+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+(8+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+35)+W·8)+35)+W·8)+35)+W·8+(((bits+gSep-1)/gSep)·(pieceLen·100+pieceLen·100)+(9+((wExp+wMul)/2-1)·(8+(2^((wExp+wMul)/2-1)-1)·39)+(9+(wExp+wMul-(wExp+wMul)/2-1)·(8+(2^(wExp+wMul-(wExp+wMul)/2-1)-1)·39)+(W·(6+(2^((wExp+wMul)/2)·(2^(wExp+wMul-(wExp+wMul)/2)·8)+1))+(((wExp+wMul)/2)·((2^((wExp+wMul)/2-1-0)-1)·15)+((wExp+wMul)/2)·8+1+((wExp+wMul-(wExp+wMul)/2)·((2^(wExp+wMul-(wExp+wMul)/2-1-0)-1)·15)+(wExp+wMul-(wExp+wMul)/2)·8+1))))))+(wMul·8+wExp·8)))), magicT: numWinMul·(441+(((bits+gSep-1)/gSep)·(pieceLen·14+pieceLen·14)+(((wExp+wMul)/2-1)·((2^((wExp+wMul)/2-1)-1)·7)+(wExp+wMul-(wExp+wMul)/2-1)·((2^(wExp+wMul-(wExp+wMul)/2-1)-1)·7)))), synthEps: 0 }
+  verify source-spec
+  verify parameter-bindings
+  verify execution-pins
+  verify local-compilation
+  verify clean-resources
+  verify local-frame
+  verify error-budget
+  verify preserved-clauses
+  resource   { meas: 385·(W·numWinMul)+6·(((W·numWinMul)·2^(wExp+wMul-(wExp+wMul)/2))·2^((wExp+wMul)/2))+4989·numWinMul+200·((numWinMul·pieceLen)·((bits+gSep-1)/gSep))+12·(numWinMul·wExp)+12·(numWinMul·wMul)+6·(numWinMul·(wExp+wMul-((wExp+wMul)/2+1)))+42·((numWinMul·(wExp+wMul-((wExp+wMul)/2+1)))·(2^(wExp+wMul-((wExp+wMul)/2+1))-1))+6·(numWinMul·(wExp+wMul-(wExp+wMul)/2))+13·((numWinMul·(wExp+wMul-(wExp+wMul)/2))·(2^(wExp+wMul-((wExp+wMul)/2+1))-1))+6·(numWinMul·((wExp+wMul)/2-1))+42·((numWinMul·((wExp+wMul)/2-1))·(2^((wExp+wMul)/2-1)-1))+13·((numWinMul·(2^((wExp+wMul)/2-1)-1))·((wExp+wMul)/2))+6·(numWinMul·((wExp+wMul)/2)), frame: 511·(W·numWinMul)+8·(((W·numWinMul)·2^(wExp+wMul-(wExp+wMul)/2))·2^((wExp+wMul)/2))+5186·numWinMul+200·((numWinMul·pieceLen)·((bits+gSep-1)/gSep))+16·(numWinMul·wExp)+16·(numWinMul·wMul)+8·(numWinMul·(wExp+wMul-((wExp+wMul)/2+1)))+39·((numWinMul·(wExp+wMul-((wExp+wMul)/2+1)))·(2^(wExp+wMul-((wExp+wMul)/2+1))-1))+8·(numWinMul·(wExp+wMul-(wExp+wMul)/2))+15·((numWinMul·(wExp+wMul-(wExp+wMul)/2))·(2^(wExp+wMul-((wExp+wMul)/2+1))-1))+8·(numWinMul·((wExp+wMul)/2-1))+39·((numWinMul·((wExp+wMul)/2-1))·(2^((wExp+wMul)/2-1)-1))+15·((numWinMul·(2^((wExp+wMul)/2-1)-1))·((wExp+wMul)/2))+8·(numWinMul·((wExp+wMul)/2)), magicT: 441·numWinMul+28·((numWinMul·pieceLen)·((bits+gSep-1)/gSep))+7·((numWinMul·(wExp+wMul-((wExp+wMul)/2+1)))·(2^(wExp+wMul-((wExp+wMul)/2+1))-1))+7·((numWinMul·((wExp+wMul)/2-1))·(2^((wExp+wMul)/2-1)-1)), synthEps: 0 }
 
 spec gLaRwAtLoaded:
-  ∀ e < 2^wExp .
-  requires  0 < wExp  ∧  0 < wMul
-  ∧  (∀ i < wMul . ∀ j < wMul .
-  srcBase + k*wMul + i ≠ zoneBase(addrZone, wExp, wMul, k) + wExp + j)
-  ∧  zoneBase(addrZone, wExp, wMul, k) + zoneStride(wExp, wMul)
-  ≤ eBase + eWin*wExp
-  ∧  eBase + (eWin + 1)*wExp ≤ ctrl
-  ∧  tgtBase + regWidth(bits, gSep, pieceLen) ≤ addrZone
-  ∧  srcBase + regWidth(bits, gSep, pieceLen) ≤ addrZone
-  ∧  zoneBase(addrZone, wExp, wMul, k) + zoneStride(wExp, wMul) ≤ ctrl
-  ∧  ctrl < dim
-  ∧  ctrl < cb
-  ∧  cb + measLookupAdd(wExp + wMul, W) ≤ dim
-  ∧  0 < bits  ∧  0 < gSep  ∧  0 < pieceLen  ∧  gSep ≤ pieceLen
-  ∧  0 < W  ∧  W ≤ gSep*pieceCount(bits, gSep)
-  assumes   {{ |0⟩_q[zoneBase(addrZone, wExp, wMul, k),
-  zoneBase(addrZone, wExp, wMul, k) + zoneStride(wExp, wMul))
+  ∀α .
+  requires  0 < wExp  ∧  0 < wMul ∧  (k + 1)*wMul ≤ regWidth(bits, gSep, pieceLen) ∧  (srcBase + regWidth(bits, gSep, pieceLen) ≤ tgtBase ∨ tgtBase + regWidth(bits, gSep, pieceLen) ≤ srcBase) ∧  (∀ i < wMul . ∀ j < wMul . srcBase + k*wMul + i ≠ zoneBase(addrZone, wExp, wMul, k) + wExp + j) ∧  zoneBase(addrZone, wExp, wMul, k) + zoneStride(wExp, wMul) ≤ eBase + eWin*wExp ∧  eBase + (eWin + 1)*wExp ≤ ctrl ∧  tgtBase + regWidth(bits, gSep, pieceLen) ≤ addrZone ∧  srcBase + regWidth(bits, gSep, pieceLen) ≤ addrZone ∧  zoneBase(addrZone, wExp, wMul, k) + zoneStride(wExp, wMul) ≤ ctrl ∧  ctrl < dim ∧  ctrl < cb ∧  cb + measLookupAdd(wExp + wMul, W) ≤ dim ∧  0 < bits  ∧  0 < gSep  ∧  0 < pieceLen  ∧  gSep ≤ pieceLen ∧  0 < W  ∧  W ≤ gSep*pieceCount(bits, gSep)
+  ∧ gSep = bits ∧ pieceLen = bits
+  ∧ (∀ a < 2^(wExp + wMul) . 0 ≤ T[tOff + a] ∧ T[tOff + a] < 2^W)
+  ∧ (∀ i < W . ∀ lo < 2^halfLo(wExp + wMul) .
+  Tbar[tOff*(W*2^halfLo(wExp + wMul)) + i*2^halfLo(wExp + wMul) + lo]
+  = gePhaseWord(wExp + wMul, tOff, i, lo))
+  assumes   {{ Σ z < 2^dim . (Σ e < 2^wExp . (Σ x < 2^bits . (Σ y < 2^bits . α(z + 2^dim*(e + 2^wExp*(x + 2^bits*y))) * (
+  |z⟩_q[0, min(srcBase, tgtBase))
+  ⊗ |z >> (min(srcBase, tgtBase) + regWidth(bits, gSep, pieceLen))⟩_q[min(srcBase, tgtBase) + regWidth(bits, gSep, pieceLen), max(srcBase, tgtBase))
+  ⊗ |z >> (max(srcBase, tgtBase) + regWidth(bits, gSep, pieceLen))⟩_q[max(srcBase, tgtBase) + regWidth(bits, gSep, pieceLen), zoneBase(addrZone, wExp, wMul, k))
+  ⊗ |z >> (zoneBase(addrZone, wExp, wMul, k) + zoneStride(wExp, wMul))⟩_q[zoneBase(addrZone, wExp, wMul, k) + zoneStride(wExp, wMul), eBase + eWin*wExp)
+  ⊗ |z >> (eBase + (eWin + 1)*wExp)⟩_q[eBase + (eWin + 1)*wExp, ctrl)
+  ⊗ |z >> (ctrl + 1)⟩_q[ctrl + 1, cb)
+  ⊗ |z >> (cb + measLookupAdd(wExp + wMul, W))⟩_q[cb + measLookupAdd(wExp + wMul, W), dim)
+  ⊗ |y⟩_q[srcBase, srcBase + regWidth(bits, gSep, pieceLen))
+  ⊗ |x⟩_q[tgtBase, tgtBase + regWidth(bits, gSep, pieceLen))
+  ⊗ |0⟩_q[zoneBase(addrZone, wExp, wMul, k), zoneBase(addrZone, wExp, wMul, k) + zoneStride(wExp, wMul))
   ⊗ |e⟩_q[eBase + eWin*wExp, eBase + (eWin + 1)*wExp)
-  ⊗ |1⟩_q[ctrl] }}
-  ensures   {{ |e⟩_q[eBase + eWin*wExp, eBase + (eWin + 1)*wExp)
-  ⊗ |0⟩_q[zoneBase(addrZone, wExp, wMul, k),
-  zoneBase(addrZone, wExp, wMul, k) + zoneStride(wExp, wMul)) }}
+  ⊗ |1⟩_q[ctrl]
+  ⊗ |0⟩_q[cb, cb + measLookupAdd(wExp + wMul, W))
+  )))) }}
+  ensures   {{ Σ z < 2^dim . (Σ e < 2^wExp . (Σ x < 2^bits . (Σ y < 2^bits . α(z + 2^dim*(e + 2^wExp*(x + 2^bits*y))) * (
+  |z⟩_q[0, min(srcBase, tgtBase))
+  ⊗ |z >> (min(srcBase, tgtBase) + regWidth(bits, gSep, pieceLen))⟩_q[min(srcBase, tgtBase) + regWidth(bits, gSep, pieceLen), max(srcBase, tgtBase))
+  ⊗ |z >> (max(srcBase, tgtBase) + regWidth(bits, gSep, pieceLen))⟩_q[max(srcBase, tgtBase) + regWidth(bits, gSep, pieceLen), zoneBase(addrZone, wExp, wMul, k))
+  ⊗ |z >> (zoneBase(addrZone, wExp, wMul, k) + zoneStride(wExp, wMul))⟩_q[zoneBase(addrZone, wExp, wMul, k) + zoneStride(wExp, wMul), eBase + eWin*wExp)
+  ⊗ |z >> (eBase + (eWin + 1)*wExp)⟩_q[eBase + (eWin + 1)*wExp, ctrl)
+  ⊗ |z >> (ctrl + 1)⟩_q[ctrl + 1, cb)
+  ⊗ |z >> (cb + measLookupAdd(wExp + wMul, W))⟩_q[cb + measLookupAdd(wExp + wMul, W), dim)
+  ⊗ |y⟩_q[srcBase, srcBase + regWidth(bits, gSep, pieceLen))
+  ⊗ |runwayLookupAdd(bits, gSep, pieceLen, x, T[tOff + e + 2^wExp*((y >> (k*wMul))%2^wMul)])⟩_q[tgtBase, tgtBase + regWidth(bits, gSep, pieceLen))
+  ⊗ |0⟩_q[zoneBase(addrZone, wExp, wMul, k), zoneBase(addrZone, wExp, wMul, k) + zoneStride(wExp, wMul))
+  ⊗ |e⟩_q[eBase + eWin*wExp, eBase + (eWin + 1)*wExp)
+  ⊗ |1⟩_q[ctrl]
+  )))) }}
   outcomes  none
-  resource   { meas: wExp·6+(wMul·6+(42+(42+(42+(42+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+(6+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+31)+W·6)+(6+(42+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+(6+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+31)+W·6)+31)+W·6)+(6+(42+(42+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+(6+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+31)+W·6)+(6+(42+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+(6+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+31)+W·6)+31)+W·6)+31)+W·6)+(6+(42+(42+(42+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+(6+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+31)+W·6)+(6+(42+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+(6+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+31)+W·6)+31)+W·6)+(6+(42+(42+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+(6+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+31)+W·6)+(6+(42+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+(6+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+31)+W·6)+31)+W·6)+31)+W·6)+31)+W·6+(((bits+gSep-1)/gSep)·(pieceLen·100+pieceLen·100)+(6+((wExp+wMul)/2-1)·(6+(2^((wExp+wMul)/2-1)-1)·42)+(6+(wExp+wMul-(wExp+wMul)/2-1)·(6+(2^(wExp+wMul-(wExp+wMul)/2-1)-1)·42)+(W·(7+2^((wExp+wMul)/2)·(2^(wExp+wMul-(wExp+wMul)/2)·6))+(((wExp+wMul)/2)·((2^((wExp+wMul)/2-1-0)-1)·13)+((wExp+wMul)/2)·6+((wExp+wMul-(wExp+wMul)/2)·((2^(wExp+wMul-(wExp+wMul)/2-1-0)-1)·13)+(wExp+wMul-(wExp+wMul)/2)·6))))))+(wMul·6+wExp·6))), frame: wExp·8+(wMul·8+(39+(39+(39+(39+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+(8+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+35)+W·8)+(8+(39+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+(8+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+35)+W·8)+35)+W·8)+(8+(39+(39+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+(8+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+35)+W·8)+(8+(39+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+(8+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+35)+W·8)+35)+W·8)+35)+W·8)+(8+(39+(39+(39+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+(8+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+35)+W·8)+(8+(39+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+(8+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+35)+W·8)+35)+W·8)+(8+(39+(39+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+(8+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+35)+W·8)+(8+(39+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+(8+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+35)+W·8)+35)+W·8)+35)+W·8)+35)+W·8+(((bits+gSep-1)/gSep)·(pieceLen·100+pieceLen·100)+(9+((wExp+wMul)/2-1)·(8+(2^((wExp+wMul)/2-1)-1)·39)+(9+(wExp+wMul-(wExp+wMul)/2-1)·(8+(2^(wExp+wMul-(wExp+wMul)/2-1)-1)·39)+(W·(6+(2^((wExp+wMul)/2)·(2^(wExp+wMul-(wExp+wMul)/2)·8)+1))+(((wExp+wMul)/2)·((2^((wExp+wMul)/2-1-0)-1)·15)+((wExp+wMul)/2)·8+1+((wExp+wMul-(wExp+wMul)/2)·((2^(wExp+wMul-(wExp+wMul)/2-1-0)-1)·15)+(wExp+wMul-(wExp+wMul)/2)·8+1))))))+(wMul·8+wExp·8))), magicT: 889+(((bits+gSep-1)/gSep)·(pieceLen·14+pieceLen·14)+(((wExp+wMul)/2-1)·((2^((wExp+wMul)/2-1)-1)·7)+(wExp+wMul-(wExp+wMul)/2-1)·((2^(wExp+wMul-(wExp+wMul)/2-1)-1)·7))), synthEps: 0 }
+  verify source-spec
+  verify parameter-bindings
+  verify execution-pins
+  verify local-compilation
+  verify clean-resources
+  verify local-frame
+  verify error-budget
+  verify preserved-clauses
+  resource   { meas: 769·W+6·((W·2^(wExp+wMul-(wExp+wMul)/2))·2^((wExp+wMul)/2))+200·(pieceLen·((bits+gSep-1)/gSep))+12·wExp+12·wMul+6·(wExp+wMul-((wExp+wMul)/2+1))+42·((wExp+wMul-((wExp+wMul)/2+1))·(2^(wExp+wMul-((wExp+wMul)/2+1))-1))+6·(wExp+wMul-(wExp+wMul)/2)+13·((wExp+wMul-(wExp+wMul)/2)·(2^(wExp+wMul-((wExp+wMul)/2+1))-1))+6·((wExp+wMul)/2-1)+42·(((wExp+wMul)/2-1)·(2^((wExp+wMul)/2-1)-1))+13·((2^((wExp+wMul)/2-1)-1)·((wExp+wMul)/2))+6·((wExp+wMul)/2)+10045, frame: 1023·W+8·((W·2^(wExp+wMul-(wExp+wMul)/2))·2^((wExp+wMul)/2))+200·(pieceLen·((bits+gSep-1)/gSep))+16·wExp+16·wMul+8·(wExp+wMul-((wExp+wMul)/2+1))+39·((wExp+wMul-((wExp+wMul)/2+1))·(2^(wExp+wMul-((wExp+wMul)/2+1))-1))+8·(wExp+wMul-(wExp+wMul)/2)+15·((wExp+wMul-(wExp+wMul)/2)·(2^(wExp+wMul-((wExp+wMul)/2+1))-1))+8·((wExp+wMul)/2-1)+39·(((wExp+wMul)/2-1)·(2^((wExp+wMul)/2-1)-1))+15·((2^((wExp+wMul)/2-1)-1)·((wExp+wMul)/2))+8·((wExp+wMul)/2)+10434, magicT: 28·(pieceLen·((bits+gSep-1)/gSep))+7·((wExp+wMul-((wExp+wMul)/2+1))·(2^(wExp+wMul-((wExp+wMul)/2+1))-1))+7·(((wExp+wMul)/2-1)·(2^((wExp+wMul)/2-1)-1))+889, synthEps: 0 }
 
 spec copyWindowTo:
   ∀ f < 2^dim .
@@ -1521,10 +1965,18 @@ spec copyWindowTo:
   assumes   {{ |f⟩_q[0, dim) }}
   ensures   {{ |copyWindow(w, f, w, yBase, j, addrBase)⟩_q[0, dim) }}
   outcomes  none
-  resource   { meas: w·6, frame: w·8, magicT: 0, synthEps: 0 }
+  verify source-spec
+  verify parameter-bindings
+  verify execution-pins
+  verify local-compilation
+  verify clean-resources
+  verify local-frame
+  verify error-budget
+  verify preserved-clauses
+  resource   { meas: 6·w, frame: 8·w, magicT: 0, synthEps: 0 }
 
 spec gLaRunwayAt:
-  ∀ a < 2^w .
+  ∀α .
   requires  0 < gSep  ∧  0 < pieceLen  ∧  1 < w  ∧  0 < W
   ∧  gSep ≤ pieceLen  ∧  W ≤ gSep*pieceCount(bits, gSep)
   ∧  runBase + regWidth(bits, gSep, pieceLen) ≤ addrBase
@@ -1533,21 +1985,42 @@ spec gLaRunwayAt:
   ∧  ppHigh + 2^halfHi(w) ≤ ctrl  ∧  ctrl < dim
   ∧  ctrl < cb
   ∧  cb + measLookupAdd(w, W) ≤ dim
-  assumes   {{ |a⟩_q[addrBase, addrBase + w)
+  ∧  (∀ a < 2^w . 0 ≤ T[tOff + a] ∧ T[tOff + a] < 2^W)
+  ∧  (∀ i < W . ∀ lo < 2^halfLo(w) .
+  Tbar[tOff*(W*2^halfLo(w)) + i*2^halfLo(w) + lo]
+  = gePhaseWord(w, tOff, i, lo))
+  assumes   {{ Σ a < 2^w . (Σ x < 2^(pieceCount(bits, gSep)*pieceLen) .
+  α(a + 2^w*x) * (
+  |a⟩_q[addrBase, addrBase + w)
+  ⊗ |x⟩_q[runBase, runBase + pieceCount(bits, gSep)*pieceLen)
   ⊗ |0⟩_q[ancBase, ancBase + w)
   ⊗ |0⟩_q[ppLow, ppLow + 2^halfLo(w))
   ⊗ |0⟩_q[ppHigh, ppHigh + 2^halfHi(w))
   ⊗ |0⟩_q[runBase + pieceCount(bits, gSep)*pieceLen,
   runBase + regWidth(bits, gSep, pieceLen))
-  ⊗ |1⟩_q[ctrl] }}
-  ensures   {{ |a⟩_q[addrBase, addrBase + w)
+  ⊗ |1⟩_q[ctrl]
+  ⊗ |0⟩_q[cb, cb + measLookupAdd(w, W)) )) }}
+  ensures   {{ Σ a < 2^w . (Σ x < 2^(pieceCount(bits, gSep)*pieceLen) .
+  α(a + 2^w*x) * (
+  |a⟩_q[addrBase, addrBase + w)
+  ⊗ |runwayLookupAdd(bits, gSep, pieceLen, x, T[tOff + a])⟩_q[runBase,
+  runBase + pieceCount(bits, gSep)*pieceLen)
   ⊗ |0⟩_q[ancBase, ancBase + w)
   ⊗ |0⟩_q[ppLow, ppLow + 2^halfLo(w))
   ⊗ |0⟩_q[ppHigh, ppHigh + 2^halfHi(w))
   ⊗ |0⟩_q[runBase + pieceCount(bits, gSep)*pieceLen,
-  runBase + regWidth(bits, gSep, pieceLen)) }}
+  runBase + regWidth(bits, gSep, pieceLen))
+  ⊗ |1⟩_q[ctrl] )) }}
   outcomes  none
-  resource   { meas: 42+(42+(42+(42+(42+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+(6+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+31)+W·6)+(6+(42+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+(6+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+31)+W·6)+31)+W·6)+(6+(42+(42+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+(6+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+31)+W·6)+(6+(42+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+(6+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+31)+W·6)+31)+W·6)+31)+W·6)+(6+(42+(42+(42+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+(6+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+31)+W·6)+(6+(42+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+(6+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+31)+W·6)+31)+W·6)+(6+(42+(42+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+(6+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+31)+W·6)+(6+(42+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+(6+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+31)+W·6)+31)+W·6)+31)+W·6)+31)+W·6)+(6+(42+(42+(42+(42+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+(6+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+31)+W·6)+(6+(42+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+(6+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+31)+W·6)+31)+W·6)+(6+(42+(42+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+(6+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+31)+W·6)+(6+(42+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+(6+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+31)+W·6)+31)+W·6)+31)+W·6)+(6+(42+(42+(42+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+(6+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+31)+W·6)+(6+(42+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+(6+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+31)+W·6)+31)+W·6)+(6+(42+(42+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+(6+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+31)+W·6)+(6+(42+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+(6+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+31)+W·6)+31)+W·6)+31)+W·6)+31)+W·6)+31)+W·6+(((bits+gSep-1)/gSep)·(pieceLen·100+pieceLen·100)+(6+(w/2-1)·(6+(2^(w/2-1)-1)·42)+(6+(w-w/2-1)·(6+(2^(w-w/2-1)-1)·42)+(W·(7+2^(w/2)·(2^(w-w/2)·6))+((w/2)·((2^(w/2-1-0)-1)·13)+(w/2)·6+((w-w/2)·((2^(w-w/2-1-0)-1)·13)+(w-w/2)·6)))))), frame: 39+(39+(39+(39+(39+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+(8+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+35)+W·8)+(8+(39+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+(8+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+35)+W·8)+35)+W·8)+(8+(39+(39+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+(8+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+35)+W·8)+(8+(39+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+(8+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+35)+W·8)+35)+W·8)+35)+W·8)+(8+(39+(39+(39+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+(8+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+35)+W·8)+(8+(39+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+(8+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+35)+W·8)+35)+W·8)+(8+(39+(39+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+(8+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+35)+W·8)+(8+(39+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+(8+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+35)+W·8)+35)+W·8)+35)+W·8)+35)+W·8)+(8+(39+(39+(39+(39+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+(8+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+35)+W·8)+(8+(39+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+(8+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+35)+W·8)+35)+W·8)+(8+(39+(39+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+(8+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+35)+W·8)+(8+(39+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+(8+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+35)+W·8)+35)+W·8)+35)+W·8)+(8+(39+(39+(39+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+(8+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+35)+W·8)+(8+(39+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+(8+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+35)+W·8)+35)+W·8)+(8+(39+(39+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+(8+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+35)+W·8)+(8+(39+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+(8+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+35)+W·8)+35)+W·8)+35)+W·8)+35)+W·8)+35)+W·8+(((bits+gSep-1)/gSep)·(pieceLen·100+pieceLen·100)+(9+(w/2-1)·(8+(2^(w/2-1)-1)·39)+(9+(w-w/2-1)·(8+(2^(w-w/2-1)-1)·39)+(W·(6+(2^(w/2)·(2^(w-w/2)·8)+1))+((w/2)·((2^(w/2-1-0)-1)·15)+(w/2)·8+1+((w-w/2)·((2^(w-w/2-1-0)-1)·15)+(w-w/2)·8+1)))))), magicT: 1785+(((bits+gSep-1)/gSep)·(pieceLen·14+pieceLen·14)+((w/2-1)·((2^(w/2-1)-1)·7)+(w-w/2-1)·((2^(w-w/2-1)-1)·7))), synthEps: 0 }
+  verify source-spec
+  verify parameter-bindings
+  verify execution-pins
+  verify local-compilation
+  verify clean-resources
+  verify local-frame
+  verify error-budget
+  verify preserved-clauses
+  resource   { meas: 1537·W+6·((W·2^(w-w/2))·2^(w/2))+200·(pieceLen·((bits+gSep-1)/gSep))+6·(w-(w/2+1))+42·((w-(w/2+1))·(2^(w-(w/2+1))-1))+6·(w-w/2)+13·((w-w/2)·(2^(w-(w/2+1))-1))+6·(w/2-1)+42·((w/2-1)·(2^(w/2-1)-1))+13·((2^(w/2-1)-1)·(w/2))+6·(w/2)+20157, frame: 2047·W+8·((W·2^(w-w/2))·2^(w/2))+200·(pieceLen·((bits+gSep-1)/gSep))+8·(w-(w/2+1))+39·((w-(w/2+1))·(2^(w-(w/2+1))-1))+8·(w-w/2)+15·((w-w/2)·(2^(w-(w/2+1))-1))+8·(w/2-1)+39·((w/2-1)·(2^(w/2-1)-1))+15·((2^(w/2-1)-1)·(w/2))+8·(w/2)+20930, magicT: 28·(pieceLen·((bits+gSep-1)/gSep))+7·((w-(w/2+1))·(2^(w-(w/2+1))-1))+7·((w/2-1)·(2^(w/2-1)-1))+1785, synthEps: 0 }
 
 spec gRunwayAdd:
   ∀ p < pieceCount(bits, gSep) . ∀ x < 2^pieceLen . ∀ y < 2^pieceLen .
@@ -1563,7 +2036,15 @@ spec gRunwayAdd:
   ⊗ |0⟩_q[runBase + pieceCount(bits, gSep)*pieceLen + pieceLen,
   runBase + regWidth(bits, gSep, pieceLen) : pieceLen + 1) }}
   outcomes  none
-  resource   { meas: ((bits+gSep-1)/gSep)·(pieceLen·100+pieceLen·100), frame: ((bits+gSep-1)/gSep)·(pieceLen·100+pieceLen·100), magicT: ((bits+gSep-1)/gSep)·(pieceLen·14+pieceLen·14), synthEps: 0 }
+  verify source-spec
+  verify parameter-bindings
+  verify execution-pins
+  verify local-compilation
+  verify clean-resources
+  verify local-frame
+  verify error-budget
+  verify preserved-clauses
+  resource   { meas: 200·(pieceLen·((bits+gSep-1)/gSep)), frame: 200·(pieceLen·((bits+gSep-1)/gSep)), magicT: 28·(pieceLen·((bits+gSep-1)/gSep)), synthEps: 0 }
 
 spec unaryQROMSegCoh:
   ∀ y < 2^W . ∀ u < 2 . ∀α .
@@ -1586,13 +2067,22 @@ spec unaryQROMSegCoh:
   assumes   {{ Σ k < 2^d . α(k) * ( |k⟩_q[addrBase, addrBase + d)
   ⊗ |segWord(W, y, posStride, segLen, segStride)⟩_q[posBase, posBase + segExtent(W, posStride, segLen, segStride))
   ⊗ |0⟩_q[ancBase, ancBase + d)
-  ⊗ |u⟩_q[ctrl] ) }}
+  ⊗ |u⟩_q[ctrl]
+  ⊗ |0⟩_q[cb, cb + 2^d - 1) ) }}
   ensures   {{ Σ k < 2^d . α(k) * ( |k⟩_q[addrBase, addrBase + d)
   ⊗ |segWord(W, xorLow(W, y, u*T[tOff + base + k]), posStride, segLen, segStride)⟩_q[posBase, posBase + segExtent(W, posStride, segLen, segStride))
   ⊗ |0⟩_q[ancBase, ancBase + d)
   ⊗ |u⟩_q[ctrl] ) }}
   outcomes  none
-  resource   { meas: 42+(42+(42+(42+(42+(42+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+(6+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+31)+W·6)+(6+(42+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+(6+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+31)+W·6)+31)+W·6)+(6+(42+(42+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+(6+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+31)+W·6)+(6+(42+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+(6+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+31)+W·6)+31)+W·6)+31)+W·6)+(6+(42+(42+(42+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+(6+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+31)+W·6)+(6+(42+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+(6+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+31)+W·6)+31)+W·6)+(6+(42+(42+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+(6+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+31)+W·6)+(6+(42+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+(6+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+31)+W·6)+31)+W·6)+31)+W·6)+31)+W·6)+(6+(42+(42+(42+(42+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+(6+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+31)+W·6)+(6+(42+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+(6+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+31)+W·6)+31)+W·6)+(6+(42+(42+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+(6+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+31)+W·6)+(6+(42+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+(6+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+31)+W·6)+31)+W·6)+31)+W·6)+(6+(42+(42+(42+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+(6+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+31)+W·6)+(6+(42+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+(6+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+31)+W·6)+31)+W·6)+(6+(42+(42+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+(6+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+31)+W·6)+(6+(42+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+(6+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+31)+W·6)+31)+W·6)+31)+W·6)+31)+W·6)+31)+W·6)+(6+(42+(42+(42+(42+(42+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+(6+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+31)+W·6)+(6+(42+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+(6+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+31)+W·6)+31)+W·6)+(6+(42+(42+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+(6+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+31)+W·6)+(6+(42+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+(6+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+31)+W·6)+31)+W·6)+31)+W·6)+(6+(42+(42+(42+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+(6+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+31)+W·6)+(6+(42+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+(6+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+31)+W·6)+31)+W·6)+(6+(42+(42+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+(6+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+31)+W·6)+(6+(42+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+(6+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+31)+W·6)+31)+W·6)+31)+W·6)+31)+W·6)+(6+(42+(42+(42+(42+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+(6+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+31)+W·6)+(6+(42+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+(6+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+31)+W·6)+31)+W·6)+(6+(42+(42+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+(6+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+31)+W·6)+(6+(42+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+(6+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+31)+W·6)+31)+W·6)+31)+W·6)+(6+(42+(42+(42+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+(6+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+31)+W·6)+(6+(42+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+(6+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+31)+W·6)+31)+W·6)+(6+(42+(42+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+(6+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+31)+W·6)+(6+(42+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+(6+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6)+31)+W·6)+31)+W·6)+31)+W·6)+31)+W·6)+31)+W·6)+31)+W·6, frame: 39+(39+(39+(39+(39+(39+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+(8+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+35)+W·8)+(8+(39+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+(8+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+35)+W·8)+35)+W·8)+(8+(39+(39+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+(8+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+35)+W·8)+(8+(39+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+(8+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+35)+W·8)+35)+W·8)+35)+W·8)+(8+(39+(39+(39+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+(8+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+35)+W·8)+(8+(39+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+(8+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+35)+W·8)+35)+W·8)+(8+(39+(39+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+(8+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+35)+W·8)+(8+(39+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+(8+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+35)+W·8)+35)+W·8)+35)+W·8)+35)+W·8)+(8+(39+(39+(39+(39+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+(8+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+35)+W·8)+(8+(39+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+(8+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+35)+W·8)+35)+W·8)+(8+(39+(39+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+(8+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+35)+W·8)+(8+(39+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+(8+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+35)+W·8)+35)+W·8)+35)+W·8)+(8+(39+(39+(39+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+(8+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+35)+W·8)+(8+(39+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+(8+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+35)+W·8)+35)+W·8)+(8+(39+(39+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+(8+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+35)+W·8)+(8+(39+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+(8+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+35)+W·8)+35)+W·8)+35)+W·8)+35)+W·8)+35)+W·8)+(8+(39+(39+(39+(39+(39+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+(8+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+35)+W·8)+(8+(39+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+(8+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+35)+W·8)+35)+W·8)+(8+(39+(39+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+(8+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+35)+W·8)+(8+(39+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+(8+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+35)+W·8)+35)+W·8)+35)+W·8)+(8+(39+(39+(39+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+(8+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+35)+W·8)+(8+(39+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+(8+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+35)+W·8)+35)+W·8)+(8+(39+(39+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+(8+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+35)+W·8)+(8+(39+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+(8+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+35)+W·8)+35)+W·8)+35)+W·8)+35)+W·8)+(8+(39+(39+(39+(39+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+(8+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+35)+W·8)+(8+(39+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+(8+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+35)+W·8)+35)+W·8)+(8+(39+(39+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+(8+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+35)+W·8)+(8+(39+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+(8+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+35)+W·8)+35)+W·8)+35)+W·8)+(8+(39+(39+(39+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+(8+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+35)+W·8)+(8+(39+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+(8+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+35)+W·8)+35)+W·8)+(8+(39+(39+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+(8+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+35)+W·8)+(8+(39+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+(8+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8)+35)+W·8)+35)+W·8)+35)+W·8)+35)+W·8)+35)+W·8)+35)+W·8, magicT: 3577, synthEps: 0 }
+  verify source-spec
+  verify parameter-bindings
+  verify execution-pins
+  verify local-compilation
+  verify clean-resources
+  verify local-frame
+  verify error-budget
+  verify preserved-clauses
+  resource   { meas: 3066·W+40369, frame: 4088·W+41902, magicT: 3577, synthEps: 0 }
 
 spec ge2021UnlookPhaseup:
   ∀ b < 2 . ∀ u < 2^(2^kL) . ∀ v < 2^(2^kH) . ∀ i < W .
@@ -1616,7 +2106,15 @@ spec ge2021UnlookPhaseup:
   ⊗ |u⟩_q[ppLow, ppLow + 2^kL)
   ⊗ |v⟩_q[ppHigh, ppHigh + 2^kH) }}
   outcomes  Pr[ c[cb + i] = 1 ]  =  1/2
-  resource   { meas: W·(7+2^(kL)·(2^(kH)·6)), frame: W·(6+(2^(kL)·(2^(kH)·8)+1)), magicT: 0, synthEps: 0 }
+  verify source-spec
+  verify parameter-bindings
+  verify execution-pins
+  verify local-compilation
+  verify clean-resources
+  verify local-frame
+  verify error-budget
+  verify preserved-clauses
+  resource   { meas: 7·W+6·((W·2^(kH))·2^(kL)), frame: 7·W+8·((W·2^(kH))·2^(kL)), magicT: 0, synthEps: 0 }
 
 spec ge2021Unlookup:
   ∀ a < 2^w . ∀ i < W .
@@ -1646,7 +2144,15 @@ spec ge2021Unlookup:
   ⊗ |0⟩_q[ppLow, ppLow + 2^halfLo(w))
   ⊗ |0⟩_q[ppHigh, ppHigh + 2^halfHi(w)) }}
   outcomes  Pr[ c[cb + i] = 1 ]  =  1/2
-  resource   { meas: 6+(w/2-1)·(6+(2^(w/2-1)-1)·42)+(6+(w-w/2-1)·(6+(2^(w-w/2-1)-1)·42)+(W·(7+2^(w/2)·(2^(w-w/2)·6))+((w/2)·((2^(w/2-1-0)-1)·13)+(w/2)·6+((w-w/2)·((2^(w-w/2-1-0)-1)·13)+(w-w/2)·6)))), frame: 9+(w/2-1)·(8+(2^(w/2-1)-1)·39)+(9+(w-w/2-1)·(8+(2^(w-w/2-1)-1)·39)+(W·(6+(2^(w/2)·(2^(w-w/2)·8)+1))+((w/2)·((2^(w/2-1-0)-1)·15)+(w/2)·8+1+((w-w/2)·((2^(w-w/2-1-0)-1)·15)+(w-w/2)·8+1)))), magicT: (w/2-1)·((2^(w/2-1)-1)·7)+(w-w/2-1)·((2^(w-w/2-1)-1)·7), synthEps: 0 }
+  verify source-spec
+  verify parameter-bindings
+  verify execution-pins
+  verify local-compilation
+  verify clean-resources
+  verify local-frame
+  verify error-budget
+  verify preserved-clauses
+  resource   { meas: 7·W+6·((W·2^(w-w/2))·2^(w/2))+6·(w-(w/2+1))+42·((w-(w/2+1))·(2^(w-(w/2+1))-1))+6·(w-w/2)+13·((w-w/2)·(2^(w-(w/2+1))-1))+6·(w/2-1)+42·((w/2-1)·(2^(w/2-1)-1))+13·((2^(w/2-1)-1)·(w/2))+6·(w/2)+12, frame: 7·W+8·((W·2^(w-w/2))·2^(w/2))+8·(w-(w/2+1))+39·((w-(w/2+1))·(2^(w-(w/2+1))-1))+8·(w-w/2)+15·((w-w/2)·(2^(w-(w/2+1))-1))+8·(w/2-1)+39·((w/2-1)·(2^(w/2-1)-1))+15·((2^(w/2-1)-1)·(w/2))+8·(w/2)+20, magicT: 7·((w-(w/2+1))·(2^(w-(w/2+1))-1))+7·((w/2-1)·(2^(w/2-1)-1)), synthEps: 0 }
 
 spec powerProduct:
   ∀ a < 2^k . ∀ S < 2^k .
@@ -1654,7 +2160,15 @@ spec powerProduct:
   assumes   {{ |a⟩_q[addrBase, addrBase + k) ⊗ |0⟩_q[ppBase, ppBase + 2^k) }}
   ensures   {{ |ppSpec(k, a, S)⟩_q[ppBase + S] }}
   outcomes  none
-  resource   { meas: 6+(k-1)·(6+(2^(k-1)-1)·42), frame: 9+(k-1)·(8+(2^(k-1)-1)·39), magicT: (k-1)·((2^(k-1)-1)·7), synthEps: 0 }
+  verify source-spec
+  verify parameter-bindings
+  verify execution-pins
+  verify local-compilation
+  verify clean-resources
+  verify local-frame
+  verify error-budget
+  verify preserved-clauses
+  resource   { meas: 6·(k-1)+42·((k-1)·(2^(k-1)-1))+6, frame: 8·(k-1)+39·((k-1)·(2^(k-1)-1))+9, magicT: 7·((k-1)·(2^(k-1)-1)), synthEps: 0 }
 
 spec powerProductRelease:
   ∀ a < 2^k .
@@ -1665,32 +2179,59 @@ spec powerProductRelease:
   ensures   {{ |a⟩_q[addrBase, addrBase + k)
   ⊗ |0⟩_q[ppBase, ppBase + 2^k) }}
   outcomes  none
-  resource   { meas: k·((2^(k-1-0)-1)·13)+k·6, frame: k·((2^(k-1-0)-1)·15)+k·8+1, magicT: 0, synthEps: 0 }
+  verify source-spec
+  verify parameter-bindings
+  verify execution-pins
+  verify local-compilation
+  verify clean-resources
+  verify local-frame
+  verify error-budget
+  verify preserved-clauses
+  resource   { meas: 6·k+13·(k·(2^(k-1)-1)), frame: 8·k+15·(k·(2^(k-1)-1))+1, magicT: 0, synthEps: 0 }
 
 spec maskedPhaseFlips:
-  ∀ u < 2^(2^kL) . ∀ v < 2^(2^kH) .
+  ∀α .
   requires  0 < kL  ∧  0 < kH  ∧  ppLow + 2^kL ≤ ppHigh  ∧  ppHigh + 2^kH ≤ dim
-  assumes   {{ |u⟩_q[ppLow, ppLow + 2^kL) ⊗ |v⟩_q[ppHigh, ppHigh + 2^kH) }}
-  ensures   {{ (-1)^(Σ mL < 2^kL . (Σ mH < 2^kH .
+  assumes   {{ Σ z < 2^dim . (Σ u < 2^(2^kL) . (Σ v < 2^(2^kH) .
+  α(z + 2^dim*(u + 2^(2^kL)*v)) *
+  (|z⟩_q[0, dim) ⊗ |u⟩_q[ppLow, ppLow + 2^kL) ⊗ |v⟩_q[ppHigh, ppHigh + 2^kH)))) }}
+  ensures   {{ Σ z < 2^dim . (Σ u < 2^(2^kL) . (Σ v < 2^(2^kH) .
+  α(z + 2^dim*(u + 2^(2^kL)*v)) * ((-1)^(Σ mL < 2^kL . (Σ mH < 2^kH .
   bit(Tbar[tOff + mL], mH)*bit(u, mL)*bit(v, mH)))
-  * ( |u⟩_q[ppLow, ppLow + 2^kL) ⊗ |v⟩_q[ppHigh, ppHigh + 2^kH) ) }}
+  * (|z⟩_q[0, dim) ⊗ |u⟩_q[ppLow, ppLow + 2^kL)
+  ⊗ |v⟩_q[ppHigh, ppHigh + 2^kH))))) }}
   outcomes  none
-  resource   { meas: 2^(kL)·(2^(kH)·6), frame: 2^(kL)·(2^(kH)·8), magicT: 0, synthEps: 0 }
+  verify source-spec
+  verify parameter-bindings
+  verify execution-pins
+  verify local-compilation
+  verify clean-resources
+  verify local-frame
+  verify error-budget
+  verify preserved-clauses
+  resource   { meas: 6·(2^(kH)·2^(kL)), frame: 8·(2^(kH)·2^(kL)), magicT: 0, synthEps: 0 }
 
 spec gIdealIQFT:
-  ∀ e < 2^(numMults*wExp) .
+  ∀α .
   requires  0 < nA  ∧  0 < wExp  ∧  0 < numMults*wExp - nA
   ∧  nA%wExp = 0  ∧  numMults*wExp - nA ≤ nA
   ∧  expWire + numMults*wExp ≤ dim
-  assumes   {{ |e⟩_q[expWire, expWire + numMults*wExp) }}
-  ensures   {{ Σ a < 2^nA . Σ b < 2^(numMults*wExp - nA) .  within ||.|| <= ((Σ rv_m < numMults . (Σ rv_i < wExp . (Σ rv_u < rv_m·wExp+rv_i-((rv_m·wExp)/nA)·nA . synthEps[rv_m·wExp+rv_i-(rv_u+((rv_m·wExp)/nA)·nA)+2]+(synthEps[rv_m·wExp+rv_i-(rv_u+((rv_m·wExp)/nA)·nA)+2]+synthEps[rv_m·wExp+rv_i-(rv_u+((rv_m·wExp)/nA)·nA)+2])))))
-  ( (1/sqrt(2^(numMults*wExp)))
-  * ω(-rev(e%2^nA, nA)*a, 2^nA)
-  * ω(-rev(e//2^nA, numMults*wExp - nA)*b, 2^(numMults*wExp - nA)) )
-  * ( |a⟩_q[expWire, expWire + nA)
-  ⊗ |b⟩_q[expWire + nA, expWire + numMults*wExp) ) }}
+  assumes   {{ Σ z < 2^dim . (Σ e < 2^(numMults*wExp) .
+  α(z + 2^dim*e) * (
+  |z⟩_q[0, expWire)
+  ⊗ |e⟩_q[expWire, expWire + numMults*wExp)
+  ⊗ |z >> (expWire + numMults*wExp)⟩_q[expWire + numMults*wExp, dim) )) }}
+  ensures {{ Σ z < 2^dim . (Σ e < 2^(numMults*wExp) . (Σ a < 2^nA . (Σ b < 2^(numMults*wExp - nA) . ( α(z + 2^dim*e) * (1/sqrt(2^(numMults*wExp))) * ω(-rev(e%2^nA, nA)*a, 2^nA) * ω(-rev(e//2^nA, numMults*wExp - nA)*b, 2^(numMults*wExp - nA)) ) * ( |z⟩_q[0, expWire) ⊗ |a⟩_q[expWire, expWire + nA) ⊗ |b⟩_q[expWire + nA, expWire + numMults*wExp) ⊗ |z >> (expWire + numMults*wExp)⟩_q[expWire + numMults*wExp, dim) ) ))) }}  within ||.|| <= ((Σ rv_m < numMults . (Σ rv_i < wExp . (Σ rv_u < rv_i+rv_m·wExp-nA·((rv_m·wExp)/nA) . 3·synthEps[rv_i+rv_m·wExp-(nA·((rv_m·wExp)/nA)+rv_u)+2]))))
   outcomes  none
-  resource   { meas: numMults·(wExp·6), frame: numMults·(wExp·6), magicT: (Σ rv_m < numMults . (Σ rv_i < wExp . (Σ rv_u < rv_m·wExp+rv_i-((rv_m·wExp)/nA)·nA . tSynth[rv_m·wExp+rv_i-(rv_u+((rv_m·wExp)/nA)·nA)+2]+(tSynth[rv_m·wExp+rv_i-(rv_u+((rv_m·wExp)/nA)·nA)+2]+tSynth[rv_m·wExp+rv_i-(rv_u+((rv_m·wExp)/nA)·nA)+2])))), synthEps: (Σ rv_m < numMults . (Σ rv_i < wExp . (Σ rv_u < rv_m·wExp+rv_i-((rv_m·wExp)/nA)·nA . synthEps[rv_m·wExp+rv_i-(rv_u+((rv_m·wExp)/nA)·nA)+2]+(synthEps[rv_m·wExp+rv_i-(rv_u+((rv_m·wExp)/nA)·nA)+2]+synthEps[rv_m·wExp+rv_i-(rv_u+((rv_m·wExp)/nA)·nA)+2])))) }
+  verify source-spec
+  verify parameter-bindings
+  verify execution-pins
+  verify local-compilation
+  verify clean-resources
+  verify local-frame
+  verify error-budget
+  verify preserved-clauses
+  resource   { meas: 6·(numMults·wExp), frame: 6·(numMults·wExp), magicT: (Σ rv_m < numMults . (Σ rv_i < wExp . (Σ rv_u < rv_i+rv_m·wExp-nA·((rv_m·wExp)/nA) . 3·tSynth[rv_i+rv_m·wExp-(nA·((rv_m·wExp)/nA)+rv_u)+2]))), synthEps: (Σ rv_m < numMults . (Σ rv_i < wExp . (Σ rv_u < rv_i+rv_m·wExp-nA·((rv_m·wExp)/nA) . 3·synthEps[rv_i+rv_m·wExp-(nA·((rv_m·wExp)/nA)+rv_u)+2]))) }
 
 spec gIdealIQFTRead:
   ∀ p < 2^((m*wExp//nA)*nA) . ∀ x < 2^ladderLen(wExp, nA, m, 0) . ∀ z < 2^wExp .
@@ -1699,38 +2240,53 @@ spec gIdealIQFTRead:
   assumes   {{ |p⟩_q[expWire, expWire + (m*wExp//nA)*nA)
   ⊗ |x⟩_q[expWire + (m*wExp//nA)*nA, expWire + m*wExp)
   ⊗ |z⟩_q[expWire + m*wExp, expWire + (m + 1)*wExp) }}
-  ensures   {{ Σ y < 2^wExp .  within ||.|| <= ((Σ rv_i < wExp . (Σ rv_u < m·wExp+rv_i-((m·wExp)/nA)·nA . synthEps[m·wExp+rv_i-(rv_u+((m·wExp)/nA)·nA)+2]+(synthEps[m·wExp+rv_i-(rv_u+((m·wExp)/nA)·nA)+2]+synthEps[m·wExp+rv_i-(rv_u+((m·wExp)/nA)·nA)+2]))))
-  ( (1/sqrt(2^wExp))
-  * ω(-rev(z, wExp)*(x + 2^ladderLen(wExp, nA, m, 0)*y),
-  2^(ladderLen(wExp, nA, m, 0) + wExp)) )
-  * ( |p⟩_q[expWire, expWire + (m*wExp//nA)*nA)
-  ⊗ |x + 2^ladderLen(wExp, nA, m, 0)*y⟩_q[expWire + (m*wExp//nA)*nA,
-  expWire + (m + 1)*wExp) ) }}
+  ensures {{ Σ y < 2^wExp . ( (1/sqrt(2^wExp)) * ω(-rev(z, wExp)*(x + 2^ladderLen(wExp, nA, m, 0)*y), 2^(ladderLen(wExp, nA, m, 0) + wExp)) ) * ( |p⟩_q[expWire, expWire + (m*wExp//nA)*nA) ⊗ |x + 2^ladderLen(wExp, nA, m, 0)*y⟩_q[expWire + (m*wExp//nA)*nA, expWire + (m + 1)*wExp) ) }}  within ||.|| <= ((Σ rv_i < wExp . (Σ rv_u < m·wExp+rv_i-nA·((m·wExp)/nA) . 3·synthEps[m·wExp+rv_i-(nA·((m·wExp)/nA)+rv_u)+2])))
   outcomes  none
-  resource   { meas: wExp·6, frame: wExp·6, magicT: (Σ rv_i < wExp . (Σ rv_u < m·wExp+rv_i-((m·wExp)/nA)·nA . tSynth[m·wExp+rv_i-(rv_u+((m·wExp)/nA)·nA)+2]+(tSynth[m·wExp+rv_i-(rv_u+((m·wExp)/nA)·nA)+2]+tSynth[m·wExp+rv_i-(rv_u+((m·wExp)/nA)·nA)+2]))), synthEps: (Σ rv_i < wExp . (Σ rv_u < m·wExp+rv_i-((m·wExp)/nA)·nA . synthEps[m·wExp+rv_i-(rv_u+((m·wExp)/nA)·nA)+2]+(synthEps[m·wExp+rv_i-(rv_u+((m·wExp)/nA)·nA)+2]+synthEps[m·wExp+rv_i-(rv_u+((m·wExp)/nA)·nA)+2]))) }
+  verify source-spec
+  verify parameter-bindings
+  verify execution-pins
+  verify local-compilation
+  verify clean-resources
+  verify local-frame
+  verify error-budget
+  verify preserved-clauses
+  resource   { meas: 6·wExp, frame: 6·wExp, magicT: (Σ rv_i < wExp . (Σ rv_u < m·wExp+rv_i-nA·((m·wExp)/nA) . 3·tSynth[m·wExp+rv_i-(nA·((m·wExp)/nA)+rv_u)+2])), synthEps: (Σ rv_i < wExp . (Σ rv_u < m·wExp+rv_i-nA·((m·wExp)/nA) . 3·synthEps[m·wExp+rv_i-(nA·((m·wExp)/nA)+rv_u)+2])) }
 
 spec gExpAllMeasure:
   ∀ e < 2^(numMults*wExp) .
   requires  0 < numMults*wExp
   ∧  expWire + numMults*wExp ≤ recBase
   ∧  recBase + numMults*wExp ≤ dim
+  ∧  cb + numMults*wExp ≤ dim
   ∧  (∀ i < numMults*wExp . ∀ j < numMults*wExp . expWire + i ≠ cb + j)
   ∧  (∀ i < numMults*wExp . ∀ j < numMults*wExp . recBase + i ≠ cb + j)
-  assumes   {{ |e⟩_q[expWire, expWire + numMults*wExp)
-  ⊗ |0⟩_q[recBase, recBase + numMults*wExp) }}
+  assumes   {{ |0⟩_q[cb, cb + numMults*wExp)
+  ⊗ (|e⟩_q[expWire, expWire + numMults*wExp)
+  ⊗ |0⟩_q[recBase, recBase + numMults*wExp)) }}
   ensures   {{ |0⟩_q[expWire, expWire + numMults*wExp)
   ⊗ |e⟩_q[recBase, recBase + numMults*wExp) }}
   outcomes  Pr[ c[cb, cb + numMults*wExp) = e ]  =  1
-  resource   { meas: (numMults·wExp)·7, frame: (numMults·wExp)·9, magicT: 0, synthEps: 0 }
+  verify source-spec
+  verify parameter-bindings
+  verify execution-pins
+  verify local-compilation
+  verify clean-resources
+  verify local-frame
+  verify error-budget
+  verify preserved-clauses
+  resource   { meas: 7·(numMults·wExp), frame: 9·(numMults·wExp), magicT: 0, synthEps: 0 }
 
 spec readout:
   ∀ u < 2^regWidth(bits, gSep, pieceLen) .
-  requires  0 < regWidth(bits, gSep, pieceLen)
+  requires  1 ≤ bits + gSep
+  ∧  0 < regWidth(bits, gSep, pieceLen)
   ∧  pBase + regWidth(bits, gSep, pieceLen) ≤ wBase
   ∧  wBase + regWidth(bits, gSep, pieceLen) ≤ dim
+  ∧  cb + regWidth(bits, gSep, pieceLen) ≤ dim
   ∧  (∀ i < regWidth(bits, gSep, pieceLen) . ∀ j < regWidth(bits, gSep, pieceLen) .
   pBase + (numMults%2)*(wBase - pBase) + i ≠ cb + j)
-  assumes   {{ |u⟩_q[pBase + (numMults%2)*(wBase - pBase),
+  assumes   {{ |0⟩_q[cb, cb + regWidth(bits, gSep, pieceLen)) ⊗
+  |u⟩_q[pBase + (numMults%2)*(wBase - pBase),
   pBase + (numMults%2)*(wBase - pBase)
   + regWidth(bits, gSep, pieceLen)) }}
   ensures   {{ |u⟩_q[pBase + (numMults%2)*(wBase - pBase),
@@ -1738,22 +2294,45 @@ spec readout:
   + regWidth(bits, gSep, pieceLen))
   ∧ c[cb, cb + regWidth(bits, gSep, pieceLen)) = u }}
   outcomes  Pr[ c[cb, cb + regWidth(bits, gSep, pieceLen)) = u ]  =  1
-  resource   { meas: ((bits+gSep-1)/gSep)·(2·pieceLen+1), frame: 0, magicT: 0, synthEps: 0 }
+  verify source-spec
+  verify parameter-bindings
+  verify execution-pins
+  verify local-compilation
+  verify clean-resources
+  verify local-frame
+  verify error-budget
+  verify preserved-clauses
+  resource   { meas: 2·(pieceLen·((bits+gSep-1)/gSep))+(bits+gSep-1)/gSep, frame: 0, magicT: 0, synthEps: 0 }
 
 spec program:
   requires  0 < wExp  ∧  0 < numMults  ∧  0 < nA  ∧  nA%wExp = 0
-  ∧  0 < cm  ∧  cm ≤ bits
+  ∧  0 < cm  ∧  cm ≤ bits  ∧  N*2^cm ≤ 2^bits
+  ∧  1024*(2*numMults*numWinMul) ≤ 2^cm
   ∧  N%2 = 1  ∧  N < 2^bits  ∧  N*Ninv%2^bits = 1  ∧  Ninv < 2^bits
+  ∧  1 < g  ∧  g < N  ∧  0 < gInv  ∧  gInv < N  ∧  g*gInv%N = 1
+  ∧  0 < wMul  ∧  N < 2^W
   ∧  tSize = 2^(wExp + wMul)  ∧  0 < numWinMul
   ∧  (∀ a < 2*numMults*numWinMul*tSize . T[a] < 2^W)
+  ∧  (∀ m < numMults . ∀ pass < 2 . ∀ k < numWinMul . ∀ a < tSize .
+  T[((2*m + pass)*numWinMul + k)*tSize + a]
+  = geTableValue(bits, N, g, gInv, wExp, wMul, gSep, pieceLen,
+  nA, numMults, m, pass, k, a))
+  ∧  (∀ b < 2*numMults*numWinMul . ∀ i < W . ∀ lo < 2^halfLo(wExp + wMul) .
+  Tbar[(b*tSize)*(W*2^halfLo(wExp + wMul)) + i*2^halfLo(wExp + wMul) + lo]
+  = gePhaseWord(wExp + wMul, b*tSize, i, lo))
   ∧  numWinMul*wMul ≥ pieceCount(bits, gSep)*pieceLen
+  ∧  numWinMul*wMul ≤ regWidth(bits, gSep, pieceLen)
   ∧  numWinMul = ceilDiv(pieceCount(bits, gSep)*pieceLen, wMul)
-  ∧  2 ≤ ehM  ∧  ehD < 2^ehM
+  ∧  1 ≤ ehL  ∧  2 ≤ ehM  ∧  ehD < 2^ehM
   ∧  nA = ehL + ehM  ∧  numMults*wExp - nA = ehL
+  ∧  (∀ t < 2^nA + ehD*(2^ehL - 1) . t = 0 ∨ g^t%N ≠ 1)
   ∧  4*N ≤ ehD*ehD
   ∧  ehRootEq(ehFactorHigh(ehD, N), ehD, N)
   ∧  ehRootEq(ehFactorLow(ehD, N), ehD, N)
   ∧  1 < ehFactorLow(ehD, N)
+  ∧  ehFactorLow(ehD, N) < ehFactorHigh(ehD, N)
+  ∧  (∀ a < ehFactorLow(ehD, N) . a < 2 ∨ ehFactorLow(ehD, N)%a ≠ 0)
+  ∧  (∀ a < ehFactorHigh(ehD, N) . a < 2 ∨ ehFactorHigh(ehD, N)%a ≠ 0)
   ∧  recSlots = measLaChain(wExp, wMul, W, numMults, numWinMul)
   + numMults*wExp + regWidth(bits, gSep, pieceLen)
   ∧  ctrl + 1 + recSlots ≤ dim
@@ -1761,17 +2340,16 @@ spec program:
   recBase, ctrl, gSep, pieceLen, wExp, wMul, numMults, numWinMul)
   ∧  0 < bits  ∧  0 < gSep  ∧  0 < pieceLen  ∧  gSep ≤ pieceLen
   ∧  0 < W  ∧  W ≤ gSep*pieceCount(bits, gSep)
+  ∧  gSep = bits  ∧  pieceLen = bits
   assumes   {{ |0⟩_q[0, dim) }}
-  ensures   {{ |0⟩_q[expWire, expWire + numMults*wExp)  within ||.|| <= ((Σ rv_m < numMults . (Σ rv_i < wExp . (Σ rv_u < rv_m·wExp+rv_i-((rv_m·wExp)/nA)·nA . synthEps[rv_m·wExp+rv_i-(rv_u+((rv_m·wExp)/nA)·nA)+2]+(synthEps[rv_m·wExp+rv_i-(rv_u+((rv_m·wExp)/nA)·nA)+2]+synthEps[rv_m·wExp+rv_i-(rv_u+((rv_m·wExp)/nA)·nA)+2])))))
-  ⊗ |0⟩_q[addrZone, addrZone + numWinMul*zoneStride(wExp, wMul))
-  ⊗ |0⟩_q[accBase, accBase + bits)
-  ⊗ |0⟩_q[addBase, addBase + bits + 1) }}
-  outcomes  Pr[ ehGoodPair(ehM, ehL, ehD,
-  c[measLaChain(wExp, wMul, W, numMults, numWinMul),
-  measLaChain(wExp, wMul, W, numMults, numWinMul) + nA),
-  c[measLaChain(wExp, wMul, W, numMults, numWinMul) + nA,
-  measLaChain(wExp, wMul, W, numMults, numWinMul)
-  + numMults*wExp))
-  ∧ c[measLaChain(wExp, wMul, W, numMults, numWinMul),
-  measLaChain(wExp, wMul, W, numMults, numWinMul) + nA) ≠ 0 ]  ≥  1/8
-  resource   { meas: cm·6+(cm·(bits·6+(bits·100+bits·100+bits·6))+(bits·6+(bits·6+bits·6)+bits·(bits·6+(bits·100+bits·100+bits·6)))+(bits·100+bits·100))+(cm·6+(cm·(bits·6+(bits·100+bits·100+bits·6))+(bits·6+(bits·6+bits·6)+bits·(bits·6+(bits·100+bits·100+bits·6)))+(bits·100+bits·100))+((numMults·wExp)·6+(numMults·(numWinMul·(wExp·6+(wMul·6+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6+(((bits+gSep-1)/gSep)·(pieceLen·100+pieceLen·100)+(6+((wExp+wMul)/2-1)·(6+(2^((wExp+wMul)/2-1)-1)·42)+(6+(wExp+wMul-(wExp+wMul)/2-1)·(6+(2^(wExp+wMul-(wExp+wMul)/2-1)-1)·42)+(W·(7+2^((wExp+wMul)/2)·(2^(wExp+wMul-(wExp+wMul)/2)·6))+(((wExp+wMul)/2)·((2^((wExp+wMul)/2-1-0)-1)·13)+((wExp+wMul)/2)·6+((wExp+wMul-(wExp+wMul)/2)·((2^(wExp+wMul-(wExp+wMul)/2-1-0)-1)·13)+(wExp+wMul-(wExp+wMul)/2)·6))))))+(wMul·6+wExp·6))))+numWinMul·(wExp·6+(wMul·6+(42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6+(((bits+gSep-1)/gSep)·(pieceLen·100+pieceLen·100)+(6+((wExp+wMul)/2-1)·(6+(2^((wExp+wMul)/2-1)-1)·42)+(6+(wExp+wMul-(wExp+wMul)/2-1)·(6+(2^(wExp+wMul-(wExp+wMul)/2-1)-1)·42)+(W·(7+2^((wExp+wMul)/2)·(2^(wExp+wMul-(wExp+wMul)/2)·6))+(((wExp+wMul)/2)·((2^((wExp+wMul)/2-1-0)-1)·13)+((wExp+wMul)/2)·6+((wExp+wMul-(wExp+wMul)/2)·((2^(wExp+wMul-(wExp+wMul)/2-1-0)-1)·13)+(wExp+wMul-(wExp+wMul)/2)·6))))))+(wMul·6+wExp·6)))))+(numMults·(wExp·6)+((numMults·wExp)·7+((bits+gSep-1)/gSep)·(2·pieceLen+1)))))), frame: cm·6+(cm·(bits·8+(bits·100+bits·100+bits·8))+(bits·8+(bits·8+bits·8)+bits·(bits·8+(bits·100+bits·100+bits·8)))+(bits+(bits·100+bits·100+bits)))+(cm·6+(cm·(bits·8+(bits·100+bits·100+bits·8))+(bits·8+(bits·8+bits·8)+bits·(bits·8+(bits·100+bits·100+bits·8)))+(bits+(bits·100+bits·100+bits)))+((numMults·wExp)·6+(1+numMults·(numWinMul·(wExp·8+(wMul·8+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8+(((bits+gSep-1)/gSep)·(pieceLen·100+pieceLen·100)+(9+((wExp+wMul)/2-1)·(8+(2^((wExp+wMul)/2-1)-1)·39)+(9+(wExp+wMul-(wExp+wMul)/2-1)·(8+(2^(wExp+wMul-(wExp+wMul)/2-1)-1)·39)+(W·(6+(2^((wExp+wMul)/2)·(2^(wExp+wMul-(wExp+wMul)/2)·8)+1))+(((wExp+wMul)/2)·((2^((wExp+wMul)/2-1-0)-1)·15)+((wExp+wMul)/2)·8+1+((wExp+wMul-(wExp+wMul)/2)·((2^(wExp+wMul-(wExp+wMul)/2-1-0)-1)·15)+(wExp+wMul-(wExp+wMul)/2)·8+1))))))+(wMul·8+wExp·8))))+numWinMul·(wExp·8+(wMul·8+(39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8+(((bits+gSep-1)/gSep)·(pieceLen·100+pieceLen·100)+(9+((wExp+wMul)/2-1)·(8+(2^((wExp+wMul)/2-1)-1)·39)+(9+(wExp+wMul-(wExp+wMul)/2-1)·(8+(2^(wExp+wMul-(wExp+wMul)/2-1)-1)·39)+(W·(6+(2^((wExp+wMul)/2)·(2^(wExp+wMul-(wExp+wMul)/2)·8)+1))+(((wExp+wMul)/2)·((2^((wExp+wMul)/2-1-0)-1)·15)+((wExp+wMul)/2)·8+1+((wExp+wMul-(wExp+wMul)/2)·((2^(wExp+wMul-(wExp+wMul)/2-1-0)-1)·15)+(wExp+wMul-(wExp+wMul)/2)·8+1))))))+(wMul·8+wExp·8)))))+(numMults·(wExp·6)+(numMults·wExp)·9)))), magicT: cm·(bits·14+bits·14)+bits·(bits·14+bits·14)+(bits·14+bits·14)+(cm·(bits·14+bits·14)+bits·(bits·14+bits·14)+(bits·14+bits·14)+(numMults·(numWinMul·(49+(((bits+gSep-1)/gSep)·(pieceLen·14+pieceLen·14)+(((wExp+wMul)/2-1)·((2^((wExp+wMul)/2-1)-1)·7)+(wExp+wMul-(wExp+wMul)/2-1)·((2^(wExp+wMul-(wExp+wMul)/2-1)-1)·7))))+numWinMul·(49+(((bits+gSep-1)/gSep)·(pieceLen·14+pieceLen·14)+(((wExp+wMul)/2-1)·((2^((wExp+wMul)/2-1)-1)·7)+(wExp+wMul-(wExp+wMul)/2-1)·((2^(wExp+wMul-(wExp+wMul)/2-1)-1)·7)))))+(Σ rv_m < numMults . (Σ rv_i < wExp . (Σ rv_u < rv_m·wExp+rv_i-((rv_m·wExp)/nA)·nA . tSynth[rv_m·wExp+rv_i-(rv_u+((rv_m·wExp)/nA)·nA)+2]+(tSynth[rv_m·wExp+rv_i-(rv_u+((rv_m·wExp)/nA)·nA)+2]+tSynth[rv_m·wExp+rv_i-(rv_u+((rv_m·wExp)/nA)·nA)+2])))))), synthEps: (Σ rv_m < numMults . (Σ rv_i < wExp . (Σ rv_u < rv_m·wExp+rv_i-((rv_m·wExp)/nA)·nA . synthEps[rv_m·wExp+rv_i-(rv_u+((rv_m·wExp)/nA)·nA)+2]+(synthEps[rv_m·wExp+rv_i-(rv_u+((rv_m·wExp)/nA)·nA)+2]+synthEps[rv_m·wExp+rv_i-(rv_u+((rv_m·wExp)/nA)·nA)+2])))), bound: unknown }
+  ensures {{ |0⟩_q[expWire, expWire + numMults*wExp) ⊗ |0⟩_q[addrZone, addrZone + numWinMul*zoneStride(wExp, wMul)) ⊗ |0⟩_q[accBase, accBase + bits) ⊗ |0⟩_q[addBase, addBase + bits + 1) }}  within ||.|| <= ((Σ rv_m < numMults . (Σ rv_i < wExp . (Σ rv_u < rv_i+rv_m·wExp-nA·((rv_m·wExp)/nA) . 3·synthEps[rv_i+rv_m·wExp-(nA·((rv_m·wExp)/nA)+rv_u)+2]))))
+  outcomes Pr[ ehGoodPair(ehM, ehL, ehD, c[measLaChain(wExp, wMul, W, numMults, numWinMul), measLaChain(wExp, wMul, W, numMults, numWinMul) + nA), c[measLaChain(wExp, wMul, W, numMults, numWinMul) + nA, measLaChain(wExp, wMul, W, numMults, numWinMul) + numMults*wExp)) ∧ c[measLaChain(wExp, wMul, W, numMults, numWinMul), measLaChain(wExp, wMul, W, numMults, numWinMul) + nA) ≠ 0 ]  ≥  1/16  within probability <= (2^(2*dim) * ((Σ rv_m < numMults . (Σ rv_i < wExp . (Σ rv_u < rv_i+rv_m·wExp-nA·((rv_m·wExp)/nA) . 3·synthEps[rv_i+rv_m·wExp-(nA·((rv_m·wExp)/nA)+rv_u)+2])))))
+  verify source-spec
+  verify parameter-bindings
+  verify execution-pins
+  verify local-compilation
+  verify clean-resources
+  verify local-frame
+  verify error-budget
+  verify preserved-clauses
+  resource   { meas: 98·((W·numMults)·numWinMul)+12·((((W·numMults)·numWinMul)·2^(wExp+wMul-(wExp+wMul)/2))·2^((wExp+wMul)/2))+436·bits+424·(bits·cm)+424·bits^(2)+12·cm+1130·(numMults·numWinMul)+400·(((numMults·numWinMul)·pieceLen)·((bits+gSep-1)/gSep))+24·((numMults·numWinMul)·wExp)+24·((numMults·numWinMul)·wMul)+12·((numMults·numWinMul)·(wExp+wMul-((wExp+wMul)/2+1)))+84·(((numMults·numWinMul)·(wExp+wMul-((wExp+wMul)/2+1)))·(2^(wExp+wMul-((wExp+wMul)/2+1))-1))+12·((numMults·numWinMul)·(wExp+wMul-(wExp+wMul)/2))+26·(((numMults·numWinMul)·(wExp+wMul-(wExp+wMul)/2))·(2^(wExp+wMul-((wExp+wMul)/2+1))-1))+12·((numMults·numWinMul)·((wExp+wMul)/2-1))+84·(((numMults·numWinMul)·((wExp+wMul)/2-1))·(2^((wExp+wMul)/2-1)-1))+26·(((numMults·numWinMul)·(2^((wExp+wMul)/2-1)-1))·((wExp+wMul)/2))+12·((numMults·numWinMul)·((wExp+wMul)/2))+19·(numMults·wExp)+2·(pieceLen·((bits+gSep-1)/gSep))+(bits+gSep-1)/gSep, frame: 126·((W·numMults)·numWinMul)+16·((((W·numMults)·numWinMul)·2^(wExp+wMul-(wExp+wMul)/2))·2^((wExp+wMul)/2))+452·bits+432·(bits·cm)+432·bits^(2)+12·cm+1188·(numMults·numWinMul)+400·(((numMults·numWinMul)·pieceLen)·((bits+gSep-1)/gSep))+32·((numMults·numWinMul)·wExp)+32·((numMults·numWinMul)·wMul)+16·((numMults·numWinMul)·(wExp+wMul-((wExp+wMul)/2+1)))+78·(((numMults·numWinMul)·(wExp+wMul-((wExp+wMul)/2+1)))·(2^(wExp+wMul-((wExp+wMul)/2+1))-1))+16·((numMults·numWinMul)·(wExp+wMul-(wExp+wMul)/2))+30·(((numMults·numWinMul)·(wExp+wMul-(wExp+wMul)/2))·(2^(wExp+wMul-((wExp+wMul)/2+1))-1))+16·((numMults·numWinMul)·((wExp+wMul)/2-1))+78·(((numMults·numWinMul)·((wExp+wMul)/2-1))·(2^((wExp+wMul)/2-1)-1))+30·(((numMults·numWinMul)·(2^((wExp+wMul)/2-1)-1))·((wExp+wMul)/2))+16·((numMults·numWinMul)·((wExp+wMul)/2))+21·(numMults·wExp)+1, magicT: (Σ rv_m < numMults . (Σ rv_i < wExp . (Σ rv_u < rv_i+rv_m·wExp-nA·((rv_m·wExp)/nA) . 3·tSynth[rv_i+rv_m·wExp-(nA·((rv_m·wExp)/nA)+rv_u)+2])))+56·bits+56·(bits·cm)+56·bits^(2)+98·(numMults·numWinMul)+56·(((numMults·numWinMul)·pieceLen)·((bits+gSep-1)/gSep))+14·(((numMults·numWinMul)·(wExp+wMul-((wExp+wMul)/2+1)))·(2^(wExp+wMul-((wExp+wMul)/2+1))-1))+14·(((numMults·numWinMul)·((wExp+wMul)/2-1))·(2^((wExp+wMul)/2-1)-1)), synthEps: (Σ rv_m < numMults . (Σ rv_i < wExp . (Σ rv_u < rv_i+rv_m·wExp-nA·((rv_m·wExp)/nA) . 3·synthEps[rv_i+rv_m·wExp-(nA·((rv_m·wExp)/nA)+rv_u)+2]))), bound: unknown }

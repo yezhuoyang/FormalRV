@@ -52,10 +52,8 @@ def run(args: list[str]) -> subprocess.CompletedProcess | None:
 
 def lower(kind: str, qppm: Path, out: Path, canon: bool) -> bool:
     cmd = [str(QPPMC), kind, qppm.relative_to(REPO).as_posix()]
-    # The pass is ON by default since 2026-09-21 (`--no-canon` opts out): the reproducibility
-    # test of rule (3) runs the compiler with the pass OFF.
-    if not canon:
-        cmd.append("--no-canon")
+    # The pass is always on (2026-09-24: the `--no-canon` switch is gone); `canon` is kept in
+    # the signature for the callers and ignored.
     cmd += ["-o", out.relative_to(REPO).as_posix() if out.is_relative_to(REPO) else str(out)]
     r = run(cmd)
     return r is not None and r.returncode == 0 and out.exists()

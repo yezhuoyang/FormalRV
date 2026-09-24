@@ -881,4 +881,4 @@ spec program:
   verify local-frame
   verify error-budget
   verify preserved-clauses
-  resource   { meas: 192·k+12·(k·n)+168·(k·(n-3))+7·n, frame: 188·k+16·(k·n)+156·(k·(n-3))+7·n, magicT: 28·k+28·(k·(n-3)), synthEps: 0, bound: upper, ancilla: 3*n+k*(6*n+84*(n-3)+96), record: 3*(3*n+k*(6*n+84*(n-3)+96)), parity: 1, embedding: rec+14*n+4*k*(6*n+84*(n-3)+96)+1 }
+  resource   { meas: 192·k+12·(k·n)+168·(k·(n-3))+7·n, frame: 188·k+16·(k·n)+156·(k·(n-3))+7·n, magicT: 28·k+28·(k·(n-3)), synthEps: 0, bound: upper }

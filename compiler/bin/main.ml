@@ -622,9 +622,10 @@ let () =
         | [] -> ()
       in
       args rest;
-      (* `--canon`: spell every index of the emitted .qec/.sysprog through the shared normal
-         form (docs/design/SYMBOLIC_ARITHMETIC_PLAN.md §3.7).  Off by default: shipped bytes. *)
-      if not (List.mem "--no-canon" rest) then Canon_emit.enable ();
+      (* Every emitted index is spelled through the one verified normal form; there is no
+         switch (docs/design/SYMBOLIC_ARITHMETIC_PLAN.md §3.7): an unsimplified artifact cannot
+         come out of this compiler. *)
+      Canon_emit.enable ();
       let result = run_one ~codename:!codename ?machine_path:!machine_path
         ?system_spec_path:!system_spec_path ?layout_path:!layout_path !d path !out in
       report_one (Filename.basename path) result;
@@ -678,7 +679,7 @@ let () =
       let write = List.mem "--write" rest and force = List.mem "--force" rest in
       let check = List.mem "--check" rest in
       if check && write then failwith "lower: --check and --write are alternatives";
-      if not (List.mem "--no-canon" rest) then Canon_emit.enable ();
+      Canon_emit.enable ();
       let d = ref 3 and codename = ref "surface" in
       let machine_path = ref None in
       let system_spec_path = ref None in
@@ -848,7 +849,7 @@ let () =
   | _ :: "progc" :: rest ->
       let check = List.mem "--check" rest and write = List.mem "--write" rest in
       let force = List.mem "--force" rest in
-      if not (List.mem "--no-canon" rest) then Canon_emit.enable ();
+      Canon_emit.enable ();
       (* `--out DIR`: write each compiled unit to DIR under its artifact's basename and touch
          NOTHING under the corpus — the way to look at `--canon` output (plan §2.8, G2). *)
       let rec out_dir = function
@@ -967,9 +968,9 @@ gadget " txt) - 1 in
       end
   | _ ->
       print_string
-        "qppmc progc  [--check] [--write] [--no-canon] [--out DIR] [names...]  .prog  -> .qppm
-\n         qppmc lower  <dir> [--manifest FILE] [--machine FILE] [--system-spec FILE] [--no-canon] [--check | --write [--force]]
-\n         qppmc qec    <in.qppm> [--layout FILE] [--machine FILE] [--system-spec FILE] [-d N] [--no-canon] [-o out.qec]\n\
+        "qppmc progc  [--check] [--write] [--out DIR] [names...]  .prog  -> .qppm
+\n         qppmc lower  <dir> [--manifest FILE] [--machine FILE] [--system-spec FILE] [--check | --write [--force]]
+\n         qppmc qec    <in.qppm> [--layout FILE] [--machine FILE] [--system-spec FILE] [-d N] [-o out.qec]\n\
          machine input: --machine FILE or a complete sibling <name>.machine\n\
          system contracts: --system-spec FILE or sibling <name>.sysspec\n\
          qppmc census <in.qppm>                       source arm census\n\

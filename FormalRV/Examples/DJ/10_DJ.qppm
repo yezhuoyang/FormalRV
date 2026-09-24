@@ -668,7 +668,7 @@ spec rungCell:
   ∀ u < 2 . ∀ v < 2 .
   requires   base + 1 + k < dim
   assumes    {{ |u⟩_q[base+1+k] ⊗ |v⟩_q[base] }}
-  ensures {{ ω(-(u * v), 2^(k+2)) * ( |u⟩_q[base+1+k] ⊗ |v⟩_q[base] ) }}  within ||.|| <= (synthEps[k+1+2]+(synthEps[k+1+2]+synthEps[k+1+2]))
+  ensures {{ ω(-(u * v), 2^(k+2)) * ( |u⟩_q[base+1+k] ⊗ |v⟩_q[base] ) }}  within ||.|| <= (3·synthEps[k+3])
   outcomes   none
   verify source-spec
   verify parameter-bindings
@@ -678,7 +678,7 @@ spec rungCell:
   verify local-frame
   verify error-budget
   verify preserved-clauses
-  resource   { meas: 0, frame: 0, magicT: 3·tSynth[k+3], synthEps: synthEps[k+1+2]+(synthEps[k+1+2]+synthEps[k+1+2]) }
+  resource   { meas: 0, frame: 0, magicT: 3·tSynth[k+3], synthEps: 3·synthEps[k+3] }
 
 spec MAJ:
   ∀ u < 2 . ∀ v < 2 . ∀ w < 2 .
@@ -779,4 +779,4 @@ spec program:
   verify local-frame
   verify error-budget
   verify preserved-clauses
-  resource   { meas: 19·n+6, frame: 21·n+7, magicT: 0, synthEps: 0, bound: upper, ancilla: 9*n+3, record: 27*n+9, parity: 1, embedding: 38*n+14 }
+  resource   { meas: 19·n+6, frame: 21·n+7, magicT: 0, synthEps: 0, bound: upper }

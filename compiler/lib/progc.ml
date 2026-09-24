@@ -558,6 +558,15 @@ let balanced_budget s =
     | (')' | ']'), _ -> false
     | _, _ -> go stack (i+1) in
   trim s <> "" && go [] 0
+(* The `.qppm` printer's hook, the twin of `Qec_print.render_normalizer`: every DERIVED
+   expression — a resource column, an error budget, a declared width — is spelled through the
+   shared normal form (docs/design/SYMBOLIC_ARITHMETIC_PLAN.md §3.7); `Canon_emit.enable`
+   installs it unconditionally since 2026-09-24.  Never applied to authored spec text. *)
+let render_normalizer : (gexpr -> gexpr) option ref = ref None
+let norm_e (e : gexpr) : gexpr =
+  match !render_normalizer with Some f -> f (fold_e e) | None -> fold_e e
+let pretty_col (e : gexpr) : string = pretty (norm_e e)
+
 let annotate_outcomes ?readout_continuity quantum_budget lines =
   let logical = logical_spec_lines lines in
   let outcome = clause_text "outcomes" logical in
@@ -647,17 +656,9 @@ let compilation_checks =
 (** ★ AN EXACT POSTCONDITION CARRIES NO SUFFIX, and that is the COMMON case. *)
 let spec_lines ?continuity ?readout_continuity (c : counts) (inherited : string list) : string list =
   let inherited = List.filter (fun l -> not (starts_with "verify" (trim l))) inherited in
-  let e = fold_e c.synth_eps in
+  let e = norm_e c.synth_eps in
   let inherited = annotate_outcomes ?readout_continuity (pretty e) inherited in
   annotate_quantum ?continuity (paren_e e) inherited @ compilation_checks
-
-(* The `.qppm` printer's hook, the twin of `Qec_print.render_normalizer`: `None` prints the
-   accumulated counts and the declared widths as they are (the byte-identity obligation of
-   `progc --check`); `Canon_emit.enable` installs the shared normal form's re-spelling behind
-   `--canon` (docs/design/SYMBOLIC_ARITHMETIC_PLAN.md §3.7).  Never applied to a program term. *)
-let render_normalizer : (gexpr -> gexpr) option ref = ref None
-let pretty_col (e : gexpr) : string =
-  match !render_normalizer with Some f -> pretty (f e) | None -> pretty e
 
 (** The simplification pass: every expression of a body, through the installed normaliser. *)
 let simplified (b : Qppm_ast.ast) : Qppm_ast.ast =
@@ -716,7 +717,7 @@ let assemble (f : prog_file) (src_lines : string list) (gs : ppm_gadget list)
     | Some _ -> acc @ [unit, fresh "Resource" (List.length acc) (List.map snd acc)]) [] units in
   let readout_continuity = List.fold_left (fun acc (unit, count, lines) ->
     let outcome = clause_text "outcomes" lines in
-    if pretty (fold_e count.synth_eps) = "0" || outcome = "" || outcome = "none"
+    if pretty (norm_e count.synth_eps) = "0" || outcome = "" || outcome = "none"
       || basis_assumption lines then acc
     else acc @ [unit, fresh "Readout" (List.length continuity + List.length acc)
       (List.map snd (continuity @ acc))]) [] units in
@@ -741,7 +742,7 @@ let assemble (f : prog_file) (src_lines : string list) (gs : ppm_gadget list)
   in
   let res_line (x : counts) extra =
     "  resource   { meas: " ^ pretty_col x.meas ^ ", frame: " ^ pretty_col x.frame ^ ", magicT: "
-    ^ pretty_col x.magic_t ^ ", synthEps: " ^ pretty (fold_e x.synth_eps) ^ extra ^ " }"
+    ^ pretty_col x.magic_t ^ ", synthEps: " ^ pretty_col x.synth_eps ^ extra ^ " }"
   in
   let gadget_specs =
     List.map

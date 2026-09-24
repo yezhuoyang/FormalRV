@@ -4594,7 +4594,7 @@ spec qftInv:
   ∀ x < 2^n .
   requires   0 < n  ∧  base + n ≤ dim
   assumes    {{ |rev(n, x)⟩_q[base, base+n) }}
-  ensures {{ Σ y < 2^n . (ω(-(x * y), 2^n) / sqrt(2^n)) * |rev(n, y)⟩_q[base, base+n) }}  within ||.|| <= ((Σ rv_i < n . (Σ rv_s < rv_i . synthEps[rv_i-rv_s+2]+(synthEps[rv_i-rv_s+2]+synthEps[rv_i-rv_s+2]))))
+  ensures {{ Σ y < 2^n . (ω(-(x * y), 2^n) / sqrt(2^n)) * |rev(n, y)⟩_q[base, base+n) }}  within ||.|| <= ((Σ rv_i < n . (Σ rv_s < rv_i . 3·synthEps[rv_i-rv_s+2])))
   outcomes   none
   verify source-spec
   verify parameter-bindings
@@ -4604,7 +4604,7 @@ spec qftInv:
   verify local-frame
   verify error-budget
   verify preserved-clauses
-  resource   { meas: 6·n+18·(n/2), frame: 6·n+24·(n/2), magicT: (Σ rv_i < n . (Σ rv_s < rv_i . 3·tSynth[rv_i-rv_s+2])), synthEps: (Σ rv_i < n . (Σ rv_s < rv_i . synthEps[rv_i-rv_s+2]+(synthEps[rv_i-rv_s+2]+synthEps[rv_i-rv_s+2]))) }
+  resource   { meas: 6·n+18·(n/2), frame: 6·n+24·(n/2), magicT: (Σ rv_i < n . (Σ rv_s < rv_i . 3·tSynth[rv_i-rv_s+2])), synthEps: (Σ rv_i < n . (Σ rv_s < rv_i . 3·synthEps[rv_i-rv_s+2])) }
 
 spec swapW:
   ∀ u < 2 . ∀ v < 2 .
@@ -5023,8 +5023,8 @@ spec program:
   ∧  rec + m + m ≤ dim
   ∧  a % N ≠ 1
   assumes    {{ |0⟩_q[0, m) ⊗ |rev(bits, 1)⟩_q[m, m+bits) ⊗ |0⟩_q[m+bits, dim) }}
-  ensures {{ |0⟩_q[0, m) ⊗ |0⟩_q[m+bits, m + (4 * bits) + 3) ⊗ |0⟩_q[m + (4 * bits) + 3, rec + m) }}  within ||.|| <= ((Σ rv_i < m . (Σ rv_s < rv_i . synthEps[rv_i-rv_s+2]+(synthEps[rv_i-rv_s+2]+synthEps[rv_i-rv_s+2]))))
-  outcomes Pr[ rFound(c[0, m), m, r, a, N) ] ≥ (4 * exp(-2)) / (pi^2 * (ilog2 N)^4)  within probability <= (2^(2*dim) * ((Σ rv_i < m . (Σ rv_s < rv_i . synthEps[rv_i-rv_s+2]+(synthEps[rv_i-rv_s+2]+synthEps[rv_i-rv_s+2])))))
+  ensures {{ |0⟩_q[0, m) ⊗ |0⟩_q[m+bits, m + (4 * bits) + 3) ⊗ |0⟩_q[m + (4 * bits) + 3, rec + m) }}  within ||.|| <= ((Σ rv_i < m . (Σ rv_s < rv_i . 3·synthEps[rv_i-rv_s+2])))
+  outcomes Pr[ rFound(c[0, m), m, r, a, N) ] ≥ (4 * exp(-2)) / (pi^2 * (ilog2 N)^4)  within probability <= (2^(2*dim) * ((Σ rv_i < m . (Σ rv_s < rv_i . 3·synthEps[rv_i-rv_s+2]))))
   verify source-spec
   verify parameter-bindings
   verify execution-pins
@@ -5033,4 +5033,4 @@ spec program:
   verify local-frame
   verify error-budget
   verify preserved-clauses
-  resource   { meas: 618·(bits·m)+3824·(bits^(2)·m)+37·m+18·(m/2), frame: 576·(bits·m)+3572·(bits^(2)·m)+45·m+24·(m/2), magicT: 105·(bits·m)+644·(bits^(2)·m)+(Σ rv_i < m . (Σ rv_s < rv_i . 3·tSynth[rv_i-rv_s+2])), synthEps: (Σ rv_i < m . (Σ rv_s < rv_i . synthEps[rv_i-rv_s+2]+(synthEps[rv_i-rv_s+2]+synthEps[rv_i-rv_s+2]))), bound: upper }
+  resource   { meas: 618·(bits·m)+3824·(bits^(2)·m)+37·m+18·(m/2), frame: 576·(bits·m)+3572·(bits^(2)·m)+45·m+24·(m/2), magicT: (Σ rv_i < m . (Σ rv_s < rv_i . 3·tSynth[rv_i-rv_s+2]))+105·(bits·m)+644·(bits^(2)·m), synthEps: (Σ rv_i < m . (Σ rv_s < rv_i . 3·synthEps[rv_i-rv_s+2])), bound: upper }

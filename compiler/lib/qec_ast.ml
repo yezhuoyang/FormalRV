@@ -408,9 +408,15 @@ let seq_all (ps : prog list) : prog = List.fold_left mk_seq Skip ps
    program addressing `2*n` of them. *)
 type formal = FIdx of string | FFam of string * idx * string
 
+(* A declared width in a gadget or program header is DERIVED (`Rules1` sums the blocks), so
+   it is spelled through the shared normal form like every other emitted index; the hook is
+   installed by `Canon_emit.enable` (2026-09-24: `Surface[n*3 + 3 + n*3 + n*3]` was the gap). *)
+let width_normalizer : (idx -> idx) option ref = ref None
 let formal_pretty = function
   | FIdx v -> v
-  | FFam (ty, cnt, v) -> Printf.sprintf "%s[%s] %s" ty (pp (fold cnt)) v
+  | FFam (ty, cnt, v) ->
+      let w = match !width_normalizer with Some f -> f (fold cnt) | None -> fold cnt in
+      Printf.sprintf "%s[%s] %s" ty (pp w) v
 
 (** ★ WHAT A `.qec` DECLARATION MUST STATE.                        [owner 0]
     The same totals the `.sysprog` declares: classical bits, ancilla qubits and
