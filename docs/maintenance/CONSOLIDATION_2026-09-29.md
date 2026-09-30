@@ -28,7 +28,7 @@ figures stand and what remains open. No optimization work was started after that
   - `compiler/_scratch/parity_lean/test/GeArtifact.lean` reproduces a parity GE2021 `.qppm` from
     its `.prog` by `qppm_kernel_rfl`. It uses only the axioms [propext, Classical.choice,
     Quot.sound].
-- **Shared lake build:** see [Shared lake build](#shared-lake-build-after-the-install).
+- **Shared lake build:** see [Shared lake build](#shared-lake-build-after-the-install) (two install regressions, both fixed).
 
 ### 2. Resource VM (`ftq_vm/ocaml/resource_vm.ml`)
 
@@ -165,42 +165,40 @@ Entry supplied by formalrv-11.
 
 ## Shared lake build after the install
 
-In progress at the time of writing (9,440 of 11,755 jobs; lake planned more work as it went). 30
-modules have failed. One was caused by the install and is fixed:
+Exited 2026-09-30 12:15 after about 18 hours (`BUILD-EXIT=1`; 11,753 of 11,755 jobs; log
+`compiler/_scratch/parity_lean/install_build.log`; failed modules in `install_build_failed.txt`).
 
-- **`Shor.ProgramAdapters.Semantics.BaseCom.CircBaseComFF`.** In its `cifPar` `isSome` case,
-  `rw [hlr]` no longer matched the goal. The case now derives `Circ.parBody b = true` first (commit
-  `28bec2ff`), and the file compiles. The scratch mirror had not built this module, because it
-  was outside the mirror's closure. A follow-up lake build is needed to rebuild it and the modules
-  that depend on it.
+- **93 modules failed.**
+- **Two were caused by the install; both are fixed and committed:**
+  - `Shor.ProgramAdapters.Semantics.BaseCom.CircBaseComFF`: its `cifPar` `isSome` case rewrote
+    with the wrong hypothesis (`28bec2ff`).
+  - `QParam.ExD_CtrlEmbedIte`: a second induction lacked the `cifPar` arm (`a4a1a7e6`).
 
-Every other failure also failed before the install, or reads a data file that was already stale:
+  Neither module was in the scratch mirror's closure.
+- **The other 91 failures predate the install.** No error mentions `cifPar` or `parityC`. Where
+  a file carries this session's arms, the arms compile and the errors lie elsewhere; four were
+  already failing in the pre-install baseline.
+  - Stale `rfl`/`decide` pins against regenerated artifacts: the DJ and Grover
+    `ArtifactIsTheCompilation`, `NparHPin`, `OutcomeCompilationBudget`, `PPMSyntaxPins`,
+    `RenderCheck`, `ReadCellLowering`, the Gidney2025 `ResourceWitness*` pins and the
+    `CompilerExport` `Checked*` and `Generated*` pins.
+  - Other sessions' constructor and API changes:
+    - the record-based `cif` lowering: `CircBaseComCPTP`, `CircPairFragment`, `HoareDensity`,
+      `SweepDeferral`;
+    - the `Circ.call` and `Circ.inv` changes: `CallInv` and the `QParam` Ex files;
+    - a `frame` arm in QEC Kernel;
+    - `ifLt` in `CostSymFast`;
+    - removed constants.
+  - Parser and listing refusals: `modmult.prog`, `50_Shor.sysprog`, and `Shor.prog` in
+    `ParserCheck`.
+  - A spec-interface change in `SpecSatWeld` and the placed-adder contract in
+    `HoareLoop1AdderContract`; formalrv-03 has fixed the latter.
+- **Not re-checked by this build.** These modules were skipped behind failed dependencies, and
+  their oleans still date from 2026-09-28 or 2026-09-29:
+  - GE2021 `PrintedSpec`, `ArtifactMeetsSpec`, `TopRwFinal` and `Validation/PaperPointRequires`;
+  - CainXu `PrintedSpec` and `PaperPointRequires`.
 
-- **QParam examples.** `Ex2_Adder`, `Ex3_MeasUncompute`, `Ex4_CtrlInvEmbed`, `Ex5_CallCapture`
-  and `ExD_CtrlEmbedIte` fail from the earlier `Circ.call`, `Circ.inv` and `cif`-lowering changes.
-  Their error counts match the baseline, and the install adds only `cifPar` arms.
-- **`QParamSpec.ParserCheck`.** `Shor.prog` fails its text round-trip; the baseline has the same
-  failure.
-- **Stale pins.** `Examples.Grover.ArtifactIsTheCompilation`,
-  `Examples.DJ.ArtifactIsTheCompilation` and `Examples.SystemDemos.ResourceControls`, as described
-  above.
-- **`Arithmetic.Corpus.CorpusArithResourceSmall`.** It refuses `ModMult/modmult.prog`
-  ("`if` without `then`") in `QParamFromProg`/`QParamParser`; the install touches neither file.
-- **Further pre-existing failures, none caused by the install.**
-  - `CorpusArithModMult` (the same `modmult.prog` refusal).
-  - `NparHPin`, `OutcomeCompilationBudget`, `QEC.Parametric.RenderCheck`,
-    `IdealQFT.ReadCellLowering` and `PPMSyntaxPins` (stale `rfl` or `decide` pins).
-  - `QEC.Kernel.Bridge`, `Refinement` and `MagicWeld` (a QEC constructor without its arm).
-  - `CostSymFast` (`ifLt`) and `CallInv` (the `Circ.call` change).
-  - `CircBaseComCPTP`, `CircPairFragment` and `HoareDensity` (the record-based `cif` lowering;
-    this session's arms there compile).
-  - `PauliCond.Resource` (a removed constant) and `Vanilla ShorSysObligations` (`50_Shor.sysprog`
-    header).
-  - `System.ShorSchedule` and `SystemDemos.Proof`.
-- **`Arithmetic.Corpus.CorpusArithResourceModExp`.** `lookupVar_withVar_ne` is ambiguous between
-  `QParamSpec` (ExprLemmas) and `CorpusArithResourceModMultFold`. Neither is from this install.
-  The install's only import change, `GroundSound` importing `GroundParity`, does not reach this
-  file.
+  The next whole-tree build (formalrv-5f, queued) re-checks them together with the two fixes.
 
 ## Open, not started
 
