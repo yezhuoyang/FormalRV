@@ -68,9 +68,22 @@ figures stand and what remains open. No optimization work was started after that
   XOR-combined unlookup, and removal of `maskedPhaseFlips` and `czMasked`. Script:
   `compiler/_scratch/ge2021-onezone-20260929/edits/prog_combined.py`. It lands together with its
   re-proved rows, after the shared lake build.
-- **Strict decode-before-read VM rule** (`compiler/_scratch/vm_strictdec`). A value read of
-  measured record bits needs a completed decode. Today the VM enforces this only when some decode
-  of those bits exists. Not to be installed without the owner.
+- **Strict decode-before-read VM rule** (`compiler/_scratch/vm_strictdec`, `stage_sd.py`; rename it
+  before any install, since "SD" is already the streamed-decode stage).
+  - The rule: a value read (a guard or parity source) of bits a `measure` wrote needs covering
+    decodes that complete by the read, else RECORD_NOT_DECODED.
+  - Exempt: decode inputs, parity destinations, and frame-update sources. A frame XORs the raw
+    bit, and the decoder's correction can follow; `--frame-updates-value` builds the stricter
+    variant.
+  - Results:
+    - 44 handwritten cases: 0 mismatches.
+    - v44 suites: identical.
+    - `ftq_vm` tests: 49/49.
+    - Corpus: 645 programs identical.
+    - GE2021: identical.
+    - Mutants: deleting the decodes refuses the 30 corpus programs whose readers are guards or
+      parities.
+  - No missing decode was found in the compiler's output. Not to be installed without the owner.
 
 ## Staged `.qec` → `.sysprog` compiler (formalrv-11), stopped at the owner's call
 
