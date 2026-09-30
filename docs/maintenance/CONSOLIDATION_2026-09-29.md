@@ -136,8 +136,8 @@ Entry supplied by formalrv-11.
 | Compiler | Configuration | Runtime | Status |
 |---|---|---|---|
 | staged (formalrv-11) | every 2q gate routed, plain CCZ, 1000 ns routes | 246.2 d | admissible |
-| staged | AutoCCZ | 193.8 d | admissible |
-| staged | AutoCCZ, 100 ns routes, layered rounds | 127.3 d (382× the paper's 8 h) | admissible, VM admission run pending |
+| staged | AutoCCZ | 193.8 d | admissible (bound); VM admission: no verdict within a 3 h run (no refusal) |
+| staged | AutoCCZ, 100 ns routes, layered rounds | 127.3 d (382× the paper's 8 h) | admissible (bound); VM admission not run |
 | R2 | one zone, parity unlookup, grid layers, local checks | 17.54 d | comparison only |
 
 - **Why R2 is comparison only:** its recipe leaves some two-qubit gates unrouted
@@ -165,8 +165,16 @@ Entry supplied by formalrv-11.
 
 ## Shared lake build after the install
 
-In progress at the time of writing (4,351 of 4,392 jobs). Every module that has failed also failed
-before the install, or reads a data file that was already stale:
+In progress at the time of writing (9,440 of 11,755 jobs; lake planned more work as it went). 30
+modules have failed. One was caused by the install and is fixed:
+
+- **`Shor.ProgramAdapters.Semantics.BaseCom.CircBaseComFF`.** In its `cifPar` `isSome` case,
+  `rw [hlr]` no longer matched the goal. The case now derives `Circ.parBody b = true` first (commit
+  `28bec2ff`), and the file compiles. The scratch mirror had not built this module, because it
+  was outside the mirror's closure. A follow-up lake build is needed to rebuild it and the modules
+  that depend on it.
+
+Every other failure also failed before the install, or reads a data file that was already stale:
 
 - **QParam examples.** `Ex2_Adder`, `Ex3_MeasUncompute`, `Ex4_CtrlInvEmbed`, `Ex5_CallCapture`
   and `ExD_CtrlEmbedIte` fail from the earlier `Circ.call`, `Circ.inv` and `cif`-lowering changes.
@@ -178,6 +186,17 @@ before the install, or reads a data file that was already stale:
   above.
 - **`Arithmetic.Corpus.CorpusArithResourceSmall`.** It refuses `ModMult/modmult.prog`
   ("`if` without `then`") in `QParamFromProg`/`QParamParser`; the install touches neither file.
+- **Further pre-existing failures, none caused by the install.**
+  - `CorpusArithModMult` (the same `modmult.prog` refusal).
+  - `NparHPin`, `OutcomeCompilationBudget`, `QEC.Parametric.RenderCheck`,
+    `IdealQFT.ReadCellLowering` and `PPMSyntaxPins` (stale `rfl` or `decide` pins).
+  - `QEC.Kernel.Bridge`, `Refinement` and `MagicWeld` (a QEC constructor without its arm).
+  - `CostSymFast` (`ifLt`) and `CallInv` (the `Circ.call` change).
+  - `CircBaseComCPTP`, `CircPairFragment` and `HoareDensity` (the record-based `cif` lowering;
+    this session's arms there compile).
+  - `PauliCond.Resource` (a removed constant) and `Vanilla ShorSysObligations` (`50_Shor.sysprog`
+    header).
+  - `System.ShorSchedule` and `SystemDemos.Proof`.
 - **`Arithmetic.Corpus.CorpusArithResourceModExp`.** `lookupVar_withVar_ne` is ambiguous between
   `QParamSpec` (ExprLemmas) and `CorpusArithResourceModMultFold`. Neither is from this install.
   The install's only import change, `GroundSound` importing `GroundParity`, does not reach this
