@@ -1262,6 +1262,7 @@ theorem ctrl_R_depth_shares_the_control (env : VarEnv) (aenv : ArrEnv) :
       exact absurd hop (by simp)
   | prim n args => intro off ctrls deps w ops _ _ hop; exact absurd hop (by simp [opSupports])
   | call n args => intro off ctrls deps w ops hgr; exact absurd hgr (by simp [isGround])
+  | cifPar _ _ _ _ _ _ => intro off ctrls deps w ops hgr; exact absurd hgr (by simp [isGround])
   | cif c b _ =>
       intro off ctrls deps w ops _ hw hop
       rw [show opSupports env aenv off ctrls deps (Circ.cif c b) = none by
