@@ -1,0 +1,76 @@
+# Streamed decoding: a derived reaction time
+
+Status (2026-09-29, 20:43): INSTALLED in `compiler/lib` and `ftq_vm/ocaml`. Found by formalrv-11; the
+installer is `compiler/_scratch/port_final`, and the pre-install copies are in `pre_install_backup/`.
+
+- **R2.** Every streamed decode prints `decode_syndrome rounds=R bits=N streamed window_ns=W ns`:
+  - `N` is the syndrome volume of the decoded region (rounds × checks of each block, from the code
+    declaration, plus the outcome records);
+  - `W` is the span of the rounds that wrote the records;
+  - readouts and masked family merges are batch decodes.
+  Test: `test/stream_decode_input.ml`.
+- **VM (stage SD).**
+  - A streamed decode needs `window_ns=`, or else rounds × the listing's `spec maintenance`
+    round; with neither it is refused (DECODE_INPUT).
+  - It holds k = ⌈N·1000/(W·bw)⌉ decoders over [t − W, t + dur].
+  - A window that starts before the frame is refused (DECODE_WINDOW).
+- **GE2021.** The figures are unchanged: 1.515e15 ns and 13,077 decoders on the paper machine. With
+  k chosen to keep up, a decode lasts `decoder_latency_ns`. The decoder count stays within the
+  machine's limit, so no decode would queue.
+- **Correction to the section below.** Every GE2021 listing checked declares a maintenance
+  `round: 1025 ns`. Windowless listings in scratch therefore mostly still validate under the
+  fallback: 149 of 201. The other 52 are refused.
+- **Still open.** R2 does not queue decodes, or any other service, against machine capacities. For
+  GE2021 this shows only with AutoCCZ (see `DECLARED_TRIP_CLOCKS.md`).
+
+## The rule today
+
+`decode_syndrome rounds=R … streamed` (`ftq_vm/ocaml/resource_vm.ml` ~2790–2860; emitted by R2
+under `FORMALRV_STREAM_DECODE=1`, `compiler/lib/rules2.ml` 1252, 1342, 1388):
+
+- the job charges no classical transfer (the measurements already sent the bits);
+- it lasts `decoder_latency_ns`, plus `max(0, need − W)` where `need` is the job's bits at
+  `decoder_bandwidth` and `W` is `window_ns` or `rounds × maintenance_round`;
+- with neither a window nor a machine `maintenance_round` (the case in every GE2021 listing),
+  `W` is absent and the job lasts exactly `decoder_latency_ns`;
+- it holds one decoder for that duration only.
+
+No unit test covers `streamed`, and the literal VM (`ftq_vm/sysprog.py`) has no `streamed`.
+
+## What is wrong with it
+
+1. **A uniform reaction time.** Without a window, every streamed decode reacts exactly
+   `decoder_latency_ns` after its last round, whatever it decodes. That is the paper's assumption
+   ("10 µs including decoding"), which the audit exists to test, not a derived figure.
+2. **The decoder is not busy while it consumes the stream.** It is charged only for the final
+   latency, so the decoder count never limits streaming.
+3. **The input is not the syndrome.** A streamed merge decode reads only its merge-outcome records
+   (for example `c[rv_recbase:rv_recbase + 53]` for `rounds=27`), not the `syndrome[…]` bits its
+   rounds wrote. Its `need` is about 54 bits (75 ns at 728 bits/µs), far inside any window, so even
+   a correct window rule would not make the reaction time depend on the syndrome volume.
+
+## The rule proposed
+
+A streamed decode declares its input window and its input volume, and the VM derives the rest.
+
+- **R2 emits** `decode_syndrome rounds=R bits=N streamed window_ns=W`, where `W` is the span of the
+  rounds it just emitted (`rounds × period` in the idle-maintenance path, the merge rounds' span for
+  a coupled decode) and `N` is the syndrome volume of the decoded region (`rounds × checks` of every
+  patch in it).
+- **The VM** refuses a streamed decode without a window; refuses a window that starts before the
+  decode's frame (a summary cannot charge a reservation before its own start); and, with
+  `k = ⌈N / (W · decoder_bandwidth)⌉` decoders, reserves `k` decoders over `[t − W, t + dur]` with
+  `dur = decoder_latency_ns + max(0, ⌈N / (k · decoder_bandwidth)⌉ − W)`. The classical transfer
+  stays charged once, at the measurements.
+- **Queueing** stays in the compiler: the VM validates a schedule and refuses one whose peak
+  decoders exceed the machine's; R2 must delay a decode that would exceed them. That is the step
+  that makes the reaction time depend on the decoder count.
+- **Verification**: the VM can check that every record the decode reads was written inside
+  `[t − W, t]` (it already records write times for its dataflow checks), so the declared window is
+  checked, not trusted.
+
+## Effect on published figures
+
+Every GE2021 runtime measured with `FORMALRV_STREAM_DECODE` so far (including the 18.4-day and
+17.5-day parity-unlookup rows in `DECLARED_TRIP_CLOCKS.md`) uses the uniform rule and is
+provisional until this is implemented and GE2021 is rerun.
