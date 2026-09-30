@@ -126,7 +126,8 @@ Entry supplied by formalrv-11.
     14 failures as before.
   - `compiler/_scratch/sysc` deleted.
 - **Open:**
-  - VM admission of the staged GE2021 listing: a 3 h run was in progress;
+  - VM admission of the staged GE2021 listing. The 3 h run (AutoCCZ, 1,000 ns routes, 20:33–23:33,
+    peak 3.10 GB) was stopped at its time limit with no refusal and no verdict;
   - merged product-and-parent rounds;
   - runway-chain call overlap.
 

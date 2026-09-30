@@ -18,7 +18,7 @@ only (formalrv-d5, 2026-09-29, recorded in `docs/design/DECLARED_TRIP_CLOCKS.md`
 | Schedule | Runtime | Status |
 |---|---|---|
 | Paper (`main.tex` 870–888) | about 37 ms per lookup addition; about 7 h (8 h in the title) | estimate |
-| **Staged chain**, one-zone source, AutoCCZ, 100 ns routes, layered rounds, paper system machine | **1.100 × 10¹⁶ ns ≈ 127.3 d** (382× the 8 h) | admissible: every gate routed; templates certified by C2; capacities by C6; VM admission run pending |
+| **Staged chain**, one-zone source, AutoCCZ, 100 ns routes, layered rounds, paper system machine | **1.100 × 10¹⁶ ns ≈ 127.3 d** (382× the 8 h) | admissible: every gate routed; templates certified by C2; capacities by C6; not VM-admitted (a 3 h run ended without a verdict) |
 | Staged chain, same, AutoCCZ, 1,000 ns routes | 1.674 × 10¹⁶ ns ≈ 193.8 d | as above |
 | Staged chain, same, plain CCZ, 1,000 ns routes | 2.127 × 10¹⁶ ns ≈ 246.2 d | as above |
 | R2 chain, one-zone source, its opt-in rules, **no streamed decoding**, plain CCZ | 1,515,079,068,954,603 ns = 17.54 d (peak 19.43 M qubits) | comparison only: unrouted two-qubit gates; `RESOURCE_VALIDATED` on the paper system machine |
@@ -85,8 +85,10 @@ loop-private rule and its all-taken guard envelope, three changes were made:
 - fan members' workspace is laid out round-major;
 - cat layer loops are bounded (`i < min(2^l, m − 2^l)`) instead of guarded;
 - record parities with a literal family count declare their exact bit count.
-With these the VM runs past every earlier refusal. A full run did not finish within one hour
-(0.7–1.3 GB); a longer run is in progress.
+With these the VM runs past every earlier refusal, but it has not reached a verdict. A 3 h run
+of the AutoCCZ, 1,000 ns listing (20:33–23:33, peak 3.10 GB) was stopped at its time limit with
+no refusal and no admission. The figures above are therefore P6 upper bounds, certified by C2,
+C4 and C6, and not yet VM-admitted.
 
 **Updated standing.** Against the paper's 8 h, the staged chain's best bound is 127.3 d (382×).
 With AutoCCZ in place, the plain-CCZ fixups are no longer a program deviation. What remains ours
@@ -193,8 +195,8 @@ After the items above, the remaining factor is in how the paper prices logical o
 ## Completeness
 
 - Staged chain: C2 certified every GE2021 template (0 unverified, 163 merges, 1,456 check rows).
-  The listing is a P6 upper bound at the paper point and has not been VM-run at the paper point
-  (the VM's memory need; the corpus runs through both VMs). Side conditions reported: distinct
+  The listing is a P6 upper bound at the paper point. A 3 h VM run at the paper point ended
+  without a verdict (no refusal); the corpus runs through both VMs. Side conditions reported: distinct
   family members and distinct blocks in extraction bands.
 - Attribution: 4 of the 5 lookup-addition components are classified. The unlookup phase-up is
   not; it waits on the scheduling question above.
