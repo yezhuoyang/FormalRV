@@ -624,6 +624,7 @@ theorem toBaseCom_acts_as_gate {dim : Nat} (hd : 0 < dim) (aenv : ArrEnv) (env :
   | prim n args => intro off g _ hg _; exact absurd hg (by simp [Circ.toGate?])
   | call n args => intro off g hgr _ _; exact absurd hgr (by simp [isGround])
   | cif c b _ => intro off g _ hg _; exact absurd hg (by simp [Circ.toGate?])
+  | cifPar _ _ _ _ _ _ => intro off g _ hg _; exact absurd hg (by simp [Circ.toGate?])
   | ctrl q b _ =>
       intro off g _ hg hwt
       cases hgb : b.toGate? env aenv with

@@ -309,6 +309,8 @@ def dSemR (aenv : ArrEnv) (recBase : Nat) : Nat → Circ → VarEnv → (Nat →
   | _, .prim _ _, _, f => [(1, f)]
   | _, .call _ _ _, _, f => [(1, f)]
   | off, .ctrl _ b, env, f => dSemR aenv recBase off b env f
+  -- a record parity is outside `dFragR` (stated on elaborated `cif` chains)
+  | _, .cifPar _ _ _ _ _, _, f => [(1, f)]
   -- ★ THE RECORD FEEDS BACK: the guard reads the RECORD wire `recBase + c`, not `off + c`.
   | off, .cif c b, env, f =>
       if f (recBase + c.eval env aenv) then dSemR aenv recBase off b env f else [(1, f)]
@@ -609,7 +611,7 @@ theorem toBaseComFF_eq_toBaseCom_of_dPhase (aenv : ArrEnv) (dim recBase : Nat) :
       exact congrArg
         (fun F => List.foldl F (some Com.cskip)
           (List.range (hi.eval env aenv - lo.eval env aenv))) hfun
-  | X _ | CX _ _ | CCX _ _ _ | H _ | measure _ _ | cif _ _ | prim _ _ | call _ _
+  | X _ | CX _ _ | CCX _ _ _ | H _ | measure _ _ | cif _ _ | cifPar _ _ _ _ _ | prim _ _ | call _ _
   | embed _ _ | forRangeH _ _ _ _ | forRangeDown _ _ _ =>
       intro hp; exact absurd hp (by simp [dPhase])
 

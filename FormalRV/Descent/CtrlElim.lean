@@ -205,6 +205,7 @@ def Circ.loopVars : Circ → List String
   | .ite _ a b          => Circ.loopVars a ++ Circ.loopVars b
   | .ctrl _ b           => Circ.loopVars b
   | .cif _ b            => Circ.loopVars b
+  | .cifPar v _ _ _ b   => v :: Circ.loopVars b
   | .embed _ b          => Circ.loopVars b
   | _                   => []
 
@@ -267,7 +268,7 @@ def Circ.ctrlOne (anc cw : GExpr) : Circ → Option Circ
   | .forRangeH v lo hi b => (Circ.ctrlOne anc cw b).map (Circ.forRangeH v lo hi)
   | .forRangeDown v hi b => (Circ.ctrlOne anc cw b).map (Circ.forRangeDown v hi)
   | .H _ | .Rz _ _ | .measure _ _ | .cif _ _ | .prim _ _ | .call _ _ _ 
-  | .ctrl _ _ | .embed _ _ => none
+  | .ctrl _ _ | .embed _ _ | .cifPar _ _ _ _ _ => none
 
 /-! ### §2b. NUMERIC VALIDATION, BEFORE ANY PROOF.
 
@@ -505,6 +506,7 @@ theorem ctrlOne_toGate (anc cw : GExpr) :
   | Rz q k => intro p h _ _ _; exact absurd h (by simp [Circ.ctrlOne])
   | measure q c => intro p h _ _ _; exact absurd h (by simp [Circ.ctrlOne])
   | cif c b _ => intro p h _ _ _; exact absurd h (by simp [Circ.ctrlOne])
+  | cifPar _ _ _ _ _ _ => intro p h _ _ _; exact absurd h (by simp [Circ.ctrlOne])
   | prim n args => intro p h _ _ _; exact absurd h (by simp [Circ.ctrlOne])
   | call n args => intro p h _ _ _; exact absurd h (by simp [Circ.ctrlOne])
   | ctrl c b _ => intro p h _ _ _; exact absurd h (by simp [Circ.ctrlOne])
@@ -595,6 +597,7 @@ theorem ctrlOne_wf (anc cw : GExpr) :
   | Rz q k => intro p h; exact absurd h (by simp [Circ.ctrlOne])
   | measure q c => intro p h; exact absurd h (by simp [Circ.ctrlOne])
   | cif c b _ => intro p h; exact absurd h (by simp [Circ.ctrlOne])
+  | cifPar _ _ _ _ _ _ => intro p h; exact absurd h (by simp [Circ.ctrlOne])
   | prim n args => intro p h; exact absurd h (by simp [Circ.ctrlOne])
   | call n args => intro p h; exact absurd h (by simp [Circ.ctrlOne])
   | ctrl c b _ => intro p h; exact absurd h (by simp [Circ.ctrlOne])
@@ -788,6 +791,7 @@ theorem applyNat_above_toGate : ∀ (c : Circ) (env : VarEnv) (f : Nat → Bool)
   | Rz q k => intro _ _ _ _; rfl
   | measure q c => intro _ _ _ _; rfl
   | cif c b _ => intro _ _ _ _; rfl
+  | cifPar _ _ _ _ _ _ => intro _ _ _ _; rfl
   | prim n a => intro _ _ _ _; rfl
   | call n a => intro _ _ _ _; rfl
   | X q =>
@@ -887,6 +891,7 @@ def Circ.elimCtrl (sup : Nat → GExpr) : Nat → Circ → Option Circ
   | d, .forRangeDown v hi b => (Circ.elimCtrl sup d b).map (Circ.forRangeDown v hi)
   | _, .embed o b => if b.ctrlFree then some (.embed o b) else none
   | _, .cif c b   => if b.ctrlFree then some (.cif c b) else none
+  | _, .cifPar v n c q b => if b.ctrlFree then some (.cifPar v n c q b) else none
   | _, c => some c
 
 /-! ### §6a. NUMERIC VALIDATION of the pass, on `shorProgram`'s exact shape. -/
@@ -974,6 +979,9 @@ theorem elimCtrl_id_of_ctrlFree (sup : Nat → GExpr) :
   | cif c b _ => intro d h; rw [show Circ.elimCtrl sup d (.cif c b)
         = (if b.ctrlFree then some (Circ.cif c b) else none) from rfl,
         if_pos (show b.ctrlFree = true from h)]
+  | cifPar v n c q b _ => intro d h; rw [show Circ.elimCtrl sup d (.cifPar v n c q b)
+        = (if b.ctrlFree then some (Circ.cifPar v n c q b) else none) from rfl,
+        if_pos (show b.ctrlFree = true from h)]
   | embed o b _ => intro d h; rw [show Circ.elimCtrl sup d (.embed o b)
         = (if b.ctrlFree then some (Circ.embed o b) else none) from rfl,
         if_pos (show b.ctrlFree = true from h)]
@@ -1019,6 +1027,15 @@ theorem elimCtrl_ctrlFree (sup : Nat → GExpr) :
         cases Option.some.inj h; exact hb
       · rw [show Circ.elimCtrl sup d (.cif c b) = (if b.ctrlFree then some (Circ.cif c b) else none)
               from rfl, if_neg hb] at h
+        exact absurd h (by simp)
+  | cifPar v n c q b _ =>
+      intro d p h
+      by_cases hb : b.ctrlFree = true
+      · rw [show Circ.elimCtrl sup d (.cifPar v n c q b)
+              = (if b.ctrlFree then some (Circ.cifPar v n c q b) else none) from rfl, if_pos hb] at h
+        cases Option.some.inj h; exact hb
+      · rw [show Circ.elimCtrl sup d (.cifPar v n c q b)
+              = (if b.ctrlFree then some (Circ.cifPar v n c q b) else none) from rfl, if_neg hb] at h
         exact absurd h (by simp)
   | embed o b _ =>
       intro d p h
@@ -1317,6 +1334,15 @@ theorem elimCtrl_applyNat (sup : Nat → GExpr) (anc : Nat) :
         cases Option.some.inj h; exact R_Leaf anc env _
       · rw [show Circ.elimCtrl sup 0 (.cif c b)
               = (if b.ctrlFree then some (Circ.cif c b) else none) from rfl, if_neg hb] at h
+        exact absurd h (by simp)
+  | cifPar v n c q b _ =>
+      intro p h env _
+      by_cases hb : b.ctrlFree = true
+      · rw [show Circ.elimCtrl sup 0 (.cifPar v n c q b)
+              = (if b.ctrlFree then some (Circ.cifPar v n c q b) else none) from rfl, if_pos hb] at h
+        cases Option.some.inj h; exact R_Leaf anc env _
+      · rw [show Circ.elimCtrl sup 0 (.cifPar v n c q b)
+              = (if b.ctrlFree then some (Circ.cifPar v n c q b) else none) from rfl, if_neg hb] at h
         exact absurd h (by simp)
   | embed o b _ =>
       intro p h env _

@@ -241,7 +241,7 @@ theorem slFwd_straightLine : ∀ c : Circ, slFwd c = true → straightLine c = t
       have h' := Bool.and_eq_true .. |>.mp h
       simp [straightLine, iha h'.1, ihb h'.2]
   | forRange _ _ _ b ih => intro h; exact ih h
-  | forRangeH _ _ _ _ _ | forRangeDown _ _ _ | H _ | Rz _ _ | measure _ _ | cif _ _
+  | forRangeH _ _ _ _ _ | forRangeDown _ _ _ | H _ | Rz _ _ | measure _ _ | cif _ _ | cifPar _ _ _ _ _
   | prim _ _ | call _ _ | ctrl _ _ | embed _ _ =>
       intro h; exact absurd h (by simp [slFwd])
 
@@ -332,7 +332,7 @@ theorem toGate?_applyNat : ∀ c : Circ, slFwd c = true →
                 rw [← ih hfrag _ hgt hb (Gate.applyNat init x)]
       show (List.range _).foldl _ f = _
       exact (key (List.range (hi.eval env [] - lo.eval env [])) Gate.I g f hg).symm
-  | forRangeH _ _ _ _ _ | forRangeDown _ _ _ | H _ | Rz _ _ | measure _ _ | cif _ _
+  | forRangeH _ _ _ _ _ | forRangeDown _ _ _ | H _ | Rz _ _ | measure _ _ | cif _ _ | cifPar _ _ _ _ _
   | prim _ _ | call _ _ | ctrl _ _ | embed _ _ =>
       intro hfrag; exact absurd hfrag (by simp [slFwd])
 
@@ -577,7 +577,7 @@ theorem toGate?_wellTyped (dim : Nat) : ∀ (c : Circ), slFwd c = true →
                   (fun j hj => hsafe j (List.mem_cons_of_mem k hj)) h
       exact key (List.range (hi.eval env [] - lo.eval env [])) Gate.I g hd
         (fun k hk => hcell k (List.mem_range.mp hk)) hg
-  | forRangeH _ _ _ _ _ | forRangeDown _ _ _ | H _ | Rz _ _ | measure _ _ | cif _ _
+  | forRangeH _ _ _ _ _ | forRangeDown _ _ _ | H _ | Rz _ _ | measure _ _ | cif _ _ | cifPar _ _ _ _ _
   | prim _ _ | call _ _ | ctrl _ _ | embed _ _ =>
       intro hfrag; exact absurd hfrag (by simp [slFwd])
 

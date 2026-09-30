@@ -134,6 +134,7 @@ node that binds them.  `Bool`-valued, hence decidable, matching `basisDefined`/`
 def mzOnly : Circ → Bool
   | .measure _ _ => false
   | .cif _ _     => false
+  | .cifPar _ _ _ _ _ => false
   | .seq a b     => (mzPeep? (Circ.seq a b)).isSome || (mzOnly a && mzOnly b)
   | .ctrl _ b | .embed _ b => mzOnly b
   | .ite _ a b   => mzOnly a && mzOnly b
@@ -220,6 +221,7 @@ def toEGate (env : VarEnv) (aenv : ArrEnv) : Circ → EGate
   | .Rz _ _      => .base .I
   | .measure _ _ => .base .I
   | .cif _ _     => .base .I
+  | .cifPar _ _ _ _ _ => .base .I
   | .prim _ _    => .base .I
   | .call _ _ _    => .base .I
   | .ctrl _ b    => toEGate env aenv b
@@ -453,6 +455,7 @@ theorem denote_eq_toEGate :
   | Rz q k => intro _ _ _ _ _ _; rfl
   | measure q c => intro _ hm _ _ _ _; simp [mzOnly] at hm
   | cif c b _ => intro _ hm _ _ _ _; simp [mzOnly] at hm
+  | cifPar _ _ _ _ _ _ => intro _ hm _ _ _ _; simp [mzOnly] at hm
   | prim n args => intro hb _ _ _ _ _; simp [Circ.basisDefined] at hb
   | call n args => intro hb _ _ _ _ _; simp [Circ.basisDefined] at hb
   | ctrl q b _ => intro _ _ hf _ _ _; simp [Circ.ctrlFree] at hf

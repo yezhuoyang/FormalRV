@@ -68,6 +68,10 @@ def Circ.measSlots : Circ → VarEnv → ArrEnv → List Nat
   | .CCX _ _ _,   _,   _    => []
   | .measure _ c, env, aenv => [c.eval env aenv]
   | .cif _ b,     env, aenv => b.measSlots env aenv
+  -- a record parity runs its body once per selected record (`Circ.cifPar`'s per-record meaning)
+  | .cifPar v n _ q b, env, aenv =>
+      (List.range (n.eval env aenv)).flatMap (fun k =>
+        if q.eval ((v, k) :: env) aenv then b.measSlots ((v, k) :: env) aenv else [])
   | .ctrl _ b,    env, aenv => b.measSlots env aenv
   -- ⚠ NOT shifted by the offset: `runAt`/`denote` do not shift classical slots.  (The deleted
   -- `Instr.shiftQ` recorded the same asymmetry on the instruction side; the semantics it was
@@ -132,6 +136,13 @@ def Circ.cifRecoheres : Circ → VarEnv → ArrEnv → List Nat
   | .cif c b,     env, aenv =>
       (if (b.measSlots env aenv).contains (c.eval env aenv) then [c.eval env aenv] else []) ++
         b.cifRecoheres env aenv
+  -- ★ each selected record is a `cif` of its own, so each is checked as one.
+  | .cifPar v n c q b, env, aenv =>
+      (List.range (n.eval env aenv)).flatMap (fun k =>
+        if q.eval ((v, k) :: env) aenv then
+          (if (b.measSlots ((v, k) :: env) aenv).contains (c.eval ((v, k) :: env) aenv)
+           then [c.eval ((v, k) :: env) aenv] else []) ++ b.cifRecoheres ((v, k) :: env) aenv
+        else [])
   | .ctrl _ b,    env, aenv => b.cifRecoheres env aenv
   | .embed _ b,   env, aenv => b.cifRecoheres env aenv
   | .seq a b,     env, aenv => a.cifRecoheres env aenv ++ b.cifRecoheres env aenv

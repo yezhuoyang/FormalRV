@@ -222,12 +222,12 @@ def ctrlOneG (slots : SlotTable) (anc cw : GExpr) : Circ → Option Circ
   --   `(-1)^(ctrl AND F(addr))`, which is a controlled PHASE, not a controlled measurement.)
   --   `prim` stays refused because it is opaque, and `ctrl` because `elimCtrlG` peels nesting
   --   bottom-up before this function ever sees it.
-  | .measure _ _ | .cif _ _ | .prim _ _ | .ctrl _ _ | .embed _ _ => none
+  | .measure _ _ | .cif _ _ | .prim _ _ | .ctrl _ _ | .embed _ _ | .cifPar _ _ _ _ _ => none
 
 /-- Every gadget name a body calls, so the twin closure knows what else it must build. -/
 def calledNames : Circ → List String
   | .call n _ _ => [n]
-  | .cif _ b | .ctrl _ b | .embed _ b => calledNames b
+  | .cif _ b | .ctrl _ b | .embed _ b | .cifPar _ _ _ _ b => calledNames b
   | .ite _ a b | .seq a b => calledNames a ++ calledNames b
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => calledNames b
   | _ => []
@@ -437,7 +437,7 @@ with respect to controls: a controlled PHASE is compiled natively as `cpRungSym`
 def ctrlPPMReady : Circ → Bool
   | .ctrl _ (.Rz _ _) => true
   | .ctrl _ _ => false
-  | .cif _ b | .embed _ b => ctrlPPMReady b
+  | .cif _ b | .embed _ b | .cifPar _ _ _ _ b => ctrlPPMReady b
   | .ite _ a b | .seq a b => ctrlPPMReady a && ctrlPPMReady b
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => ctrlPPMReady b
   | _ => true
@@ -445,7 +445,7 @@ def ctrlPPMReady : Circ → Bool
 /-- Is there a `ctrl` anywhere in here? -/
 def hasCtrl : Circ → Bool
   | .ctrl _ _ => true
-  | .cif _ b | .embed _ b => hasCtrl b
+  | .cif _ b | .embed _ b | .cifPar _ _ _ _ b => hasCtrl b
   | .ite _ a b | .seq a b => hasCtrl a || hasCtrl b
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => hasCtrl b
   | _ => false
@@ -480,6 +480,7 @@ def elimCtrlG (slots : SlotTable) (anc : GExpr) : Circ → Option Circ
   | .forRangeDown v hi b => (elimCtrlG slots anc b).map (Circ.forRangeDown v hi)
   | .embed o b => if ctrlPPMReady b then some (.embed o b) else none
   | .cif c b   => if ctrlPPMReady b then some (.cif c b) else none
+  | .cifPar v n c q b => if ctrlPPMReady b then some (.cifPar v n c q b) else none
   | c => some c
 
 /-! ### §5a. THE `50_Shor` SHAPE, in miniature.

@@ -73,7 +73,7 @@ theorem compile_leaf (p : PendingRun) (c : Circ) (rs : List RotSym)
       cases body <;> simp [Circ.runRots] at h
       subst rs
       rfl
-  | seq _ _ | measure _ _ | cif _ _ | embed _ _ | ite _ _ _ | call _ _ _ =>
+  | seq _ _ | measure _ _ | cif _ _ | cifPar _ _ _ _ _ | embed _ _ | ite _ _ _ | call _ _ _ =>
       simp [Circ.runRots] at h
   | forRange _ _ _ _ | forRangeH _ _ _ _ | forRangeDown _ _ _ | prim _ _ =>
       simp [Circ.runRots] at h

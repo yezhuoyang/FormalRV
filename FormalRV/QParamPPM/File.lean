@@ -211,6 +211,34 @@ partial def parseStmt (ln ind : Nat) (l : String) (rest : Lines) :
             .error s!"line {ln}: expected `prepare |T> -> anc[e]`"
           else return (.prepMagic sp2 (← parseExpr ((d.drop 4).toString.dropRight 1)), rest)
     | _ => .error s!"line {ln}: expected `prepare |T> -> anc[e]`"
+  -- ★ A RECORD PARITY: `parity m[d] <- ⊕ v < n . (c[e] ∧ P)` (`docs/design/RECORD_PARITY_GUARD.md`
+  --   §4), the OCaml reader's production (`qppm_parse.ml`).  `v` is bound in the source site and the
+  --   mask only.  ⚠ Tested BEFORE the gadget-call branch, which matches anything ending in `)`.
+  else if l.startsWith "parity " then
+    let bad : String → Except String (Body × Lines) := fun why =>
+      .error s!"line {ln}: expected `parity m[d] <- ⊕ v < n . (c[e] ∧ P)` ({why}), got `{l}`"
+    match (l.drop 7).toString.splitOn " <- " with
+    | [dstS, rhs] =>
+      let r := rhs.trim
+      if !r.startsWith "⊕" then bad "no ⊕" else
+      match (r.drop 1).toString.splitOn " . " with
+      | [range, term] =>
+        -- ⚠ split on the FIRST `<` only: a count may print as `(if x < y then a else b)`
+        match range.splitOn "<" with
+        | v :: nParts@(_ :: _) =>
+          let n := String.intercalate "<" nParts
+          let t := term.trim
+          let t := if t.startsWith "(" && t.endsWith ")" then ((t.drop 1).toString.dropRight 1).trim
+                   else t
+          match t.splitOn " ∧ " with
+          | [srcS, maskS] =>
+            let (q, neg) ← Exercise.Parser.parsePred maskS.trim
+            if neg then .error s!"line {ln}: a record-parity mask must be a positive predicate"
+            else return (.parityC v.trim (← parseExpr n) (← parseSlot srcS) q (← parseSlot dstS), rest)
+          | _ => bad "no ∧"
+        | _ => bad "bad range"
+      | _ => bad "no ` . `"
+    | _ => bad "no ` <- `"
   else if l.startsWith "when " && l.endsWith ":" then
     let sel ← parseSlot ((l.drop 5).toString.dropRight 1)
     let (body, rest') ← parseBlock ind rest

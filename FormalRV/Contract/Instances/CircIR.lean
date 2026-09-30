@@ -363,7 +363,7 @@ theorem denote_forRange_invariant_lt_of_idx (env : VarEnv) (aenv : ArrEnv) (v : 
 /-- No `Circ.embed` anywhere.  Required by the classical half of the frame — see the note above. -/
 def embedFree : Circ → Bool
   | .embed _ _ => false
-  | .cif _ b | .ctrl _ b => embedFree b
+  | .cif _ b | .ctrl _ b | .cifPar _ _ _ _ b => embedFree b
   | .ite _ a b | .seq a b => embedFree a && embedFree b
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => embedFree b
   | _ => true
@@ -476,6 +476,20 @@ theorem denote_frame : ∀ (c : Circ), embedFree c = true →
         hp ((mem_wires_forRangeDown env aenv v hi b p).mpr ⟨k, hkr, h⟩)
       obtain ⟨h1, h2⟩ := ih he ((v, k) :: env) aenv t p hpb
       exact ⟨h1.trans ht.1, h2.trans ht.2⟩
+  | cifPar v n c q b ih =>
+      intro he env aenv s p hp
+      refine foldl_invariant_mem (fun t => t.1 p = s.1 p ∧ t.2 p = s.2 p) _ _ ?_ s ⟨rfl, rfl⟩
+      intro t k hk ht
+      have hkr : k < n.eval env aenv := by simpa using List.mem_range.mp hk
+      by_cases hq : q.eval ((v, k) :: env) aenv = true
+      · have hpb : p ∉ b.wires ((v, k) :: env) aenv := fun h =>
+          hp ((mem_wires_cifPar env aenv v n c q b p).mpr ⟨k, hkr, hq, Or.inr h⟩)
+        rw [if_pos hq]
+        split
+        · obtain ⟨h1, h2⟩ := ih he ((v, k) :: env) aenv t p hpb
+          exact ⟨h1.trans ht.1, h2.trans ht.2⟩
+        · exact ht
+      · rw [if_neg hq]; exact ht
 
 /-- The qubit half, as a standalone rewrite. -/
 theorem denote_frame_qubit (env : VarEnv) (aenv : ArrEnv) (c : Circ) (he : embedFree c = true)
@@ -773,6 +787,19 @@ theorem denote_frame_qubit_of_writeWires : ∀ (c : Circ) (env : VarEnv) (aenv :
       have hpb : p ∉ b.writeWires ((v, k) :: env) aenv := fun h =>
         hp ((mem_writeWires_forRangeDown env aenv v hi b p).mpr ⟨k, hkr, h⟩)
       rw [ih ((v, k) :: env) aenv t p hpb]; exact ht
+  | cifPar v n c q b ih =>
+      intro env aenv s p hp
+      refine foldl_invariant_mem (fun t : DState => t.1 p = s.1 p) _ _ ?_ s rfl
+      intro t k hk ht
+      have hkr : k < n.eval env aenv := by simpa using List.mem_range.mp hk
+      by_cases hq : q.eval ((v, k) :: env) aenv = true
+      · have hpb : p ∉ b.writeWires ((v, k) :: env) aenv := fun h =>
+          hp ((mem_writeWires_cifPar env aenv v n c q b p).mpr ⟨k, hkr, hq, h⟩)
+        rw [if_pos hq]
+        split
+        · rw [ih ((v, k) :: env) aenv t p hpb]; exact ht
+        · exact ht
+      · rw [if_neg hq]; exact ht
 
 /-- **★ The target-only frame is STRICTLY STRONGER than the `wires` one** on the qubit component:
 `writeWires ⊆ wires`, so anything `denote_frame_qubit` proves this proves too, and it additionally
@@ -906,6 +933,7 @@ theorem denote_eq_applyNat :
   | Rz q k => intro _ _ _; rfl
   | measure q c => intro hc _ _; simp [Circ.classicalFree] at hc
   | cif c b _ => intro hc _ _; simp [Circ.classicalFree] at hc
+  | cifPar _ _ _ _ _ _ => intro hc _ _; simp [Circ.classicalFree] at hc
   | prim n args => intro _ _ _; rfl
   | call n args => intro _ _ _; rfl
   | ctrl q b ih =>

@@ -310,6 +310,14 @@ inductive QParamPPMAST where
   ⚠ It reuses `RotSym` so the SIGN survives: `P_{-π/4}` and `P_{π/4}` are different frame
   updates, and 380 of the corpus's 1032 S-type rotations are negative. -/
   | frameC (r : RotSym)
+  /-- ★★ **A RECORD PARITY** — `parity m[d] <- ⊕ v < n . (c[src(v)] ∧ cond(v))`
+  (`docs/design/RECORD_PARITY_GUARD.md` §4).  ⚠ APPENDED AT THE END, as every constructor here is.
+
+  A CLASSICAL step: it reads the records `src(v)` for the `v < n` with `cond(v)` and writes their
+  XOR to the fresh record `dst`.  No quantum operation, no measurement, no preparation — its
+  resource and noise counts are zero, and `.cond dst body` after it is an ordinary guard.  `v` is
+  bound in `src` and `cond` only; `dst` is outside it.  This is what `Circ.cifPar` compiles to. -/
+  | parityC (v : String) (n : GExpr) (src : CSite) (cond : GPred) (dst : CSite)
   deriving Repr, DecidableEq
 
 /-- **SUBSTITUTE A GADGET'S PARAMETERS.**  ⚠ Phase L0: inlining a `call` means replacing the

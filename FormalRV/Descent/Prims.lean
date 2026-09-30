@@ -112,6 +112,7 @@ def primBody : String → List GExpr → Option Circ
 def expandPrims : Circ → Circ
   | .prim n args   => (primBody n args).getD (.prim n args)
   | .cif c b       => .cif c (expandPrims b)
+  | .cifPar v n c q b => .cifPar v n c q (expandPrims b)
   | .ctrl c b      => .ctrl c (expandPrims b)
   | .embed o b     => .embed o (expandPrims b)
   | .ite p a b     => .ite p (expandPrims a) (expandPrims b)
@@ -164,6 +165,7 @@ def Circ.rotsH? (env : VarEnv) (aenv : ArrEnv) (off : Nat) : Circ → Option (Li
   -- ★ THE NEW ARM: the exact three-rotation Hadamard of the standard dictionary.
   | .H q         => some ((hGate (off + q.eval env aenv)).flatten)
   | .Rz _ _ | .measure _ _ | .cif _ _ | .call _ _ _ | .prim _ _ => none
+  | .cifPar _ _ _ _ _ => none
   | .ctrl _ _    => none
   | .embed o b   => Circ.rotsH? env aenv (off + o.eval env aenv) b
   | .ite p a b   => if p.eval env aenv then Circ.rotsH? env aenv off a
@@ -206,7 +208,7 @@ its two subprograms already agree and concludes for the composite. -/
 /-- No `H` anywhere. -/
 def hFree : Circ → Bool
   | .H _ => false
-  | .cif _ b | .ctrl _ b | .embed _ b => hFree b
+  | .cif _ b | .ctrl _ b | .embed _ b | .cifPar _ _ _ _ b => hFree b
   | .ite _ a b | .seq a b => hFree a && hFree b
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => hFree b
   | _ => true
@@ -222,6 +224,8 @@ theorem A_CCX (env aenv off) (a b c : GExpr) : AgreesAt env aenv off (.CCX a b c
 theorem A_Rz (env aenv off) (q k : GExpr) : AgreesAt env aenv off (.Rz q k) := rfl
 theorem A_Measure (env aenv off) (q c : GExpr) : AgreesAt env aenv off (.measure q c) := rfl
 theorem A_Cif (env aenv off) (c : GExpr) (b : Circ) : AgreesAt env aenv off (.cif c b) := rfl
+theorem A_CifPar (env aenv off) (v : String) (n c : GExpr) (q : GPred) (b : Circ) :
+    AgreesAt env aenv off (.cifPar v n c q b) := rfl
 theorem A_Prim (env aenv off) (n : String) (args : List GExpr) :
     AgreesAt env aenv off (.prim n args) := rfl
 theorem A_Call (env aenv off) (n : String) (args : List GExpr) :
@@ -278,6 +282,7 @@ theorem agreesAt : ∀ (c : Circ), hFree c = true →
   | Rz q k => exact fun _ env aenv off => A_Rz env aenv off q k
   | measure q c => exact fun _ env aenv off => A_Measure env aenv off q c
   | cif c b _ => exact fun _ env aenv off => A_Cif env aenv off c b
+  | cifPar v n c q b _ => exact fun _ env aenv off => A_CifPar env aenv off v n c q b
   | prim n args => exact fun _ env aenv off => A_Prim env aenv off n args
   | call n args => exact fun _ env aenv off => A_Call env aenv off n args
   | ctrl c b _ => exact fun _ env aenv off => A_Ctrl env aenv off c b

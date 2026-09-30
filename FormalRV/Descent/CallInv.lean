@@ -109,6 +109,7 @@ theorem expand1_id (genv : GadgetEnv) : ∀ (c : Circ), c.hasCall = false → c.
   | skip | X _ | CX _ _ | CCX _ _ _ | H _ | Rz _ _ | measure _ _ | prim _ _ => intro _; rfl
   | call n args => intro h; simp [Circ.hasCall] at h
   | cif c b ih => intro h; simp only [Circ.hasCall] at h; simp [Circ.expand1, ih h]
+  | cifPar v n c q b ih => intro h; simp only [Circ.hasCall] at h; simp [Circ.expand1, ih h]
   | ctrl c b ih => intro h; simp only [Circ.hasCall] at h; simp [Circ.expand1, ih h]
   | embed o b ih => intro h; simp only [Circ.hasCall] at h; simp [Circ.expand1, ih h]
   | ite p a b iha ihb =>
@@ -172,6 +173,7 @@ theorem hasCall_false_of_noCall : ∀ (c : Circ), c.noCall = true → c.hasCall 
   | skip | X _ | CX _ _ | CCX _ _ _ | H _ | Rz _ _ | measure _ _ | prim _ _ => intro _; rfl
   | call n args => intro h; simp [Circ.noCall] at h
   | cif c b ih => intro h; simp only [Circ.noCall] at h; simp [Circ.hasCall, ih h]
+  | cifPar v n c q b ih => intro h; simp only [Circ.noCall] at h; simp [Circ.hasCall, ih h]
   | ctrl c b ih => intro h; simp only [Circ.noCall] at h; simp [Circ.hasCall, ih h]
   | embed o b ih => intro h; simp only [Circ.noCall] at h; simp [Circ.hasCall, ih h]
   | ite p a b iha ihb =>
@@ -242,7 +244,7 @@ and the bound below is proved by induction on the fuel, not asserted. -/
 only *ill-formed* calls, `hasCall` only their existence.) -/
 def callNames : Circ → List String
   | .call n _ _         => [n]
-  | .cif _ b | .ctrl _ b | .embed _ b => callNames b
+  | .cif _ b | .ctrl _ b | .embed _ b | .cifPar _ _ _ _ b => callNames b
   | .ite _ a b | .seq a b => callNames a ++ callNames b
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => callNames b
   | _                 => []
@@ -253,7 +255,7 @@ theorem hasCall_false_of_callNames_nil : ∀ (c : Circ), callNames c = [] → c.
   induction c with
   | skip | X _ | CX _ _ | CCX _ _ _ | H _ | Rz _ _ | measure _ _ | prim _ _ => intro _; rfl
   | call n args => intro h; simp [callNames] at h
-  | cif _ b ih | ctrl _ b ih | embed _ b ih => intro h; exact ih h
+  | cif _ b ih | ctrl _ b ih | embed _ b ih | cifPar _ _ _ _ b ih => intro h; exact ih h
   | ite p a b iha ihb =>
       intro h
       have := List.append_eq_nil_iff.mp h
@@ -271,6 +273,7 @@ theorem callNames_substE (σ : List (String × GExpr)) : ∀ (c : Circ),
   induction c generalizing σ with
   | skip | X _ | CX _ _ | CCX _ _ _ | H _ | Rz _ _ | measure _ _ | prim _ _ | call _ _ => rfl
   | cif _ b ih | ctrl _ b ih | embed _ b ih => exact ih σ
+  | cifPar _ _ _ _ b ih => exact ih _
   | ite p a b iha ihb =>
       show callNames (a.substE σ) ++ callNames (b.substE σ) = callNames a ++ callNames b
       rw [iha σ, ihb σ]
@@ -342,7 +345,7 @@ theorem expand1_rank {genv : GadgetEnv} {rank : String → Nat}
         rw [hname] at h1
         have h2 : rank n < m + 1 := hr n hn
         omega
-  | cif e b ih | ctrl e b ih | embed e b ih =>
+  | cif e b ih | ctrl e b ih | embed e b ih | cifPar _ _ e _ b ih =>
       intro m hd hr; exact ih m hd hr
   | ite p a b iha ihb =>
       intro m hd hr
@@ -523,6 +526,7 @@ theorem applyNat_congr : ∀ (c : Circ) {e₁ e₂ : VarEnv}, EnvEq e₁ e₂ �
   induction c with
   | skip | H _ | Rz _ _ | measure _ _ | prim _ _ | call _ _ => intro _ _ _; rfl
   | cif _ _ _ => intro _ _ _; rfl
+  | cifPar _ _ _ _ _ _ => intro _ _ _; rfl
   | X q => intro e₁ e₂ h; funext f; simp only [Circ.applyNat, eval_congr h [] q]
   | CX a b => intro e₁ e₂ h; funext f; simp only [Circ.applyNat, eval_congr h [] a, eval_congr h [] b]
   | CCX a b c =>
@@ -796,6 +800,8 @@ theorem R_H (σ env) (q : GExpr) : SubstAt σ env (.H q) := rfl
 theorem R_Rz (σ env) (q k : GExpr) : SubstAt σ env (.Rz q k) := rfl
 theorem R_Measure (σ env) (q c : GExpr) : SubstAt σ env (.measure q c) := rfl
 theorem R_Cif (σ env) (c : GExpr) (b : Circ) : SubstAt σ env (.cif c b) := rfl
+theorem R_CifPar (σ env) (v : String) (n c : GExpr) (q : GPred) (b : Circ) :
+    SubstAt σ env (.cifPar v n c q b) := rfl
 theorem R_Prim (σ env) (n : String) (args : List GExpr) : SubstAt σ env (.prim n args) := rfl
 theorem R_Call (σ env) (n : String) (args : List GExpr) : SubstAt σ env (.call n args MapExpr.idM) := rfl
 /-! #### Structural rules — the hypothesis IS the sub-obligation. -/
@@ -919,6 +925,7 @@ theorem substAt : ∀ (c : Circ) (σ : List (String × GExpr)) (env : VarEnv),
   | Rz q k => exact fun σ env _ => R_Rz σ env q k
   | measure q c => exact fun σ env _ => R_Measure σ env q c
   | cif c b _ => exact fun σ env _ => R_Cif σ env c b
+  | cifPar v n c q b _ => exact fun σ env _ => R_CifPar σ env v n c q b
   | prim n args => exact fun σ env _ => R_Prim σ env n args
   | call n args => exact fun σ env _ => R_Call σ env n args
   | ctrl q b ih => exact fun σ env hg => R_Ctrl (ih σ env hg)
@@ -1101,6 +1108,7 @@ theorem substAtA : ∀ (c : Circ) (σ : List (String × GExpr)) (env : VarEnv),
   | Rz q k => exact fun σ env _ => R_Rz σ env q k
   | measure q c => exact fun σ env _ => R_Measure σ env q c
   | cif c b _ => exact fun σ env _ => R_Cif σ env c b
+  | cifPar v n c q b _ => exact fun σ env _ => R_CifPar σ env v n c q b
   | prim n args => exact fun σ env _ => R_Prim σ env n args
   | call n args => exact fun σ env _ => R_Call σ env n args
   | ctrl q b ih => exact fun σ env ha => R_Ctrl (ih σ env ha)
@@ -1154,7 +1162,7 @@ def calleeSafe (genv : GadgetEnv) : Circ → Bool
                     (fun p => (p.2.freeVars []).all
                       (fun s => !((Circ.loopBinders d.body).contains s))))
       | none   => false
-  | .cif _ b | .ctrl _ b | .embed _ b => calleeSafe genv b
+  | .cif _ b | .ctrl _ b | .embed _ b | .cifPar _ _ _ _ b => calleeSafe genv b
   | .ite _ a b | .seq a b => calleeSafe genv a && calleeSafe genv b
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => calleeSafe genv b
   | _ => true
@@ -1405,7 +1413,7 @@ theorem rotsI?_eq_rots? : ∀ (c : Circ), c.noCall = true →
   intro c
   induction c with
   | skip | X _ | CX _ _ | CCX _ _ _ | H _ | Rz _ _ | measure _ _ | prim _ _
-  | call _ _ | cif _ _ _ | ctrl _ _ _ => intro _ _ _ _; rfl
+  | call _ _ | cif _ _ _ | ctrl _ _ _ | cifPar _ _ _ _ _ _ => intro _ _ _ _; rfl
   | embed o b ih =>
       intro h env aenv off; simp only [Circ.noCall] at h
       exact ih h env aenv (off + o.eval env aenv)

@@ -311,6 +311,58 @@ theorem toBaseCom_forRangeDown_foldl (dim : Nat) (aenv : ArrEnv) (env : VarEnv) 
     | cons k ks ih => intro c0; simp only [List.foldl_cons, hbody k]; exact ih _
   exact step _ _
 
+/-- ★★ **`toBaseCom` of a RECORD PARITY, match-eliminated** — the per-record `Com.meas` chain:
+    one `Com.meas rec(k) (body) cskip` per selected `k < n`, `cskip` for the rest, accumulated
+    left to right.  This is `Circ.cifPar`'s lowering written out (RECORD_PARITY_GUARD.md §7); a row
+    proof for an involutive body starts here.  The body must be an admitted one (`Circ.parBody`). -/
+theorem toBaseCom_cifPar_foldl (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (off : Nat)
+    (v : String) (n c : GExpr) (q : GPred) (b : Circ) (hpb : Circ.parBody b = true)
+    (cell : Nat → BaseCom dim)
+    (hbody : ∀ k, b.toBaseCom aenv dim ((v, k) :: env) off = some (cell k)) :
+    (Circ.cifPar v n c q b).toBaseCom aenv dim env off
+      = some ((List.range (n.eval env aenv)).foldl
+          (fun a k => Com.useq a (if q.eval ((v, k) :: env) aenv
+              then Com.meas (c.eval ((v, k) :: env) aenv) (cell k) Com.cskip
+              else Com.cskip)) Com.cskip) := by
+  have hdef : (Circ.cifPar v n c q b).toBaseCom aenv dim env off
+      = (List.range (n.eval env aenv)).foldl
+          (fun acc k =>
+            match acc, (if q.eval ((v, k) :: env) aenv then
+                          (match b.toBaseCom aenv dim ((v, k) :: env) off with
+                           | some b' => some (Com.meas (c.eval ((v, k) :: env) aenv) b' Com.cskip)
+                           | none    => none)
+                        else some Com.cskip) with
+            | some x, some y => some (Com.useq x y)
+            | _, _ => none)
+          (some Com.cskip) := by
+    show (match Circ.parBody b with
+          | false => none
+          | true => _) = _
+    rw [hpb]
+    rfl
+  rw [hdef]
+  have step : ∀ (ks : List Nat) (c0 : BaseCom dim),
+      ks.foldl (fun acc k =>
+          match acc, (if q.eval ((v, k) :: env) aenv then
+                        (match b.toBaseCom aenv dim ((v, k) :: env) off with
+                         | some b' => some (Com.meas (c.eval ((v, k) :: env) aenv) b' Com.cskip)
+                         | none    => none)
+                      else some Com.cskip) with
+          | some x, some y => some (Com.useq x y)
+          | _, _ => none) (some c0)
+        = some (ks.foldl (fun a k => Com.useq a (if q.eval ((v, k) :: env) aenv
+              then Com.meas (c.eval ((v, k) :: env) aenv) (cell k) Com.cskip
+              else Com.cskip)) c0) := by
+    intro ks
+    induction ks with
+    | nil => intro c0; rfl
+    | cons k ks ih =>
+        intro c0
+        by_cases hq : q.eval ((v, k) :: env) aenv = true
+        · simp only [List.foldl_cons, hq, if_true, hbody k]; exact ih _
+        · simp only [List.foldl_cons, hq, Bool.false_eq_true, if_false]; exact ih _
+  exact step _ _
+
 /-- `toBaseCom` of a `forRangeH`, match-eliminated. -/
 theorem toBaseCom_forRangeH_foldr (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (off : Nat)
     (v : String) (lo hi : GExpr) (b : Circ) (cell : Nat → BaseCom dim)
@@ -443,6 +495,8 @@ def lowerReady : Circ → Bool
   | .Rz _ _         => true
   | .measure _ _    => true
   | .cif _ b        => lowerReady b
+  -- ★ a record parity lowers exactly when its body is an admitted one (`Circ.parBody`)
+  | .cifPar _ _ _ _ b => Circ.parBody b
   | .ctrl _ b       => ctrlRz b
   | .embed _ b      => lowerReady b
   | .ite _ a b      => lowerReady a && lowerReady b
@@ -498,6 +552,14 @@ theorem lowerReady_sound (dim : Nat) (aenv : ArrEnv) :
   | cif c b ih =>
       intro hlr env off
       exact cif_toBaseCom_isSome dim aenv env off c b (ih hlr env off)
+  | cifPar v n c q b _ =>
+      intro hlr env off
+      have hs : ∀ k, (b.toBaseCom aenv dim ((v, k) :: env) off).isSome = true :=
+        fun k => Circ.toBaseCom_isSome_of_parBody aenv dim hlr _ off
+      rw [toBaseCom_cifPar_foldl dim aenv env off v n c q b hlr
+        (fun k => (b.toBaseCom aenv dim ((v, k) :: env) off).get (hs k))
+        (fun k => (Option.some_get (hs k)).symm)]
+      rfl
   | ctrl cq b _ =>
       intro hlr env off
       obtain ⟨t, k, rfl⟩ := ctrlRz_inv b hlr
@@ -598,6 +660,7 @@ def lowerReadyUC : Circ → Bool
   | .measure _ _    => true
   | .call _ _ _       => true
   | .cif _ b        => lowerReadyUC b
+  | .cifPar _ _ _ _ b => Circ.parBody b
   | .ctrl _ b       => ctrlRz b
   | .embed _ b      => lowerReadyUC b
   | .ite _ a b      => lowerReadyUC a && lowerReadyUC b
@@ -633,6 +696,7 @@ theorem lowerReadyUC_substE :
   | call _ _ => intro _; rfl
   | prim _ _ => intro _; rfl
   | cif _ b ih => intro σ; exact ih σ
+  | cifPar _ _ _ _ b _ => intro σ; exact Circ.parBody_substE b _
   | ctrl _ b _ => intro σ; exact ctrlRz_substE σ b
   | embed _ b ih => intro σ; exact ih σ
   | ite _ a b iha ihb =>
@@ -698,6 +762,10 @@ theorem lowerReadyUC_reverse : ∀ (c : Circ),
       show lowerReadyUC (Circ.substE _ (Circ.reverse b)) = true
       rw [lowerReadyUC_substE]; exact ih h
   | forRangeDown _ _ b ih => intro h; exact ih h
+  | cifPar _ _ _ _ b _ =>
+      intro h
+      show Circ.parBody b.reverse = true
+      rw [Circ.parBody_reverse]; exact h
 
 /-- **★ PLACEMENT PRESERVES `lowerReadyUC`.**  ∀ body, ∀ map, ∀ result.
 
@@ -816,6 +884,13 @@ theorem lowerReadyUC_place : ∀ (b : Circ) (m : MapExpr) (b' : Circ),
       | some bd' =>
           rw [Circ.place, hb] at hp; cases Option.some.inj hp
           exact ih m bd' hb (by simpa [lowerReadyUC] using hu)
+  | cifPar v n c q bd _ =>
+      intro m b' hp hu
+      cases hb : Circ.place m bd with
+      | none => rw [Circ.place, hb] at hp; exact absurd hp (by simp)
+      | some bd' =>
+          rw [Circ.place, hb] at hp; cases Option.some.inj hp
+          exact Circ.parBody_place hb hu
 
 /-- **★★★★★ ONE INLINING STEP PRESERVES `lowerReadyUC`**, provided every gadget body in the library is
 itself `lowerReadyUC`.
@@ -883,6 +958,14 @@ theorem lowerReadyUC_expand1 (genv : GadgetEnv)
   | forRange _ _ _ b ih => intro h; exact ih h
   | forRangeH _ _ _ b ih => intro h; exact ih h
   | forRangeDown _ _ b ih => intro h; exact ih h
+  | cifPar _ _ _ _ b _ =>
+      intro h
+      show Circ.parBody (b.expand1 genv) = true
+      match b, h with
+      | .X _, _ => rfl
+      | .CX _ _, _ => rfl
+      | .Rz _ _, _ => rfl
+      | .ctrl _ (.Rz _ _), _ => rfl
 
 /-- **★★★★★ AT THE FIXPOINT THE TWO PREDICATES AGREE** — no call left, so `lowerReadyUC` IS `lowerReady`.
 
@@ -902,6 +985,7 @@ theorem lowerReady_of_lowerReadyUC :
   | call _ _ => intro _ hc; exact absurd hc (by simp [Circ.hasCall])
   | prim _ _ => intro h _; exact absurd h (by simp [lowerReadyUC])
   | cif _ b ih => intro h hc; exact ih h hc
+  | cifPar _ _ _ _ b _ => intro h _; exact h
   | ctrl _ b _ => intro h _; exact h
   | embed _ b ih => intro h hc; exact ih h hc
   | ite _ a b iha ihb =>
@@ -1140,6 +1224,23 @@ theorem lowerReadyUC_instantiate (genv : GadgetEnv) (aenv : ArrEnv)
           exact lowerReadyUC_foldr_seq _ (fun k => ih _ b h) _ Circ.skip rfl
       | forRangeDown v hi b =>
           exact lowerReadyUC_foldl_seq _ (fun k => ih _ b h) _ Circ.skip rfl
+      -- ★ a record parity instantiates to its per-record `cif` chain; every cell is a `cif` of the
+      --   instantiated admitted body, or a `skip`.
+      | cifPar v n0 c q b =>
+          have hb : lowerReadyUC b = true := by
+            match b, h with
+            | .X _, _ => rfl
+            | .CX _ _, _ => rfl
+            | .Rz _ _, _ => rfl
+            | .ctrl _ (.Rz _ _), _ => rfl
+          refine lowerReadyUC_foldl_seq (fun k => if q.eval ((v, k) :: env) aenv
+              then Circ.cif (.lit (c.eval ((v, k) :: env) aenv))
+                     (Circ.instantiate genv aenv n ((v, k) :: env) b)
+              else Circ.skip) (fun k => ?_) _ Circ.skip rfl
+          dsimp only
+          split
+          · exact ih _ b hb
+          · rfl
 
 /-- **★★★★★ THE COMPLETE CHAIN TO `ProgramSeam.lowers`.**
 

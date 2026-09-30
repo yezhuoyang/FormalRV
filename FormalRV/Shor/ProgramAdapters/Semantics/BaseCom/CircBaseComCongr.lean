@@ -78,6 +78,7 @@ theorem toGate?_congr : ∀ (c : Circ) {e₁ e₂ : VarEnv}, EnvEq e₁ e₂ →
   | Rz _ _ => intro _ _ _ _; rfl
   | measure _ _ => intro _ _ _ _; rfl
   | cif _ _ _ => intro _ _ _ _; rfl
+  | cifPar _ _ _ _ _ _ => intro _ _ _ _; rfl
   | call _ _ => intro _ _ _ _; rfl
   | prim _ _ => intro _ _ _ _; rfl
   | ctrl q b ih =>
@@ -175,6 +176,15 @@ theorem toBaseCom_congr {dim : Nat} (aenv : ArrEnv) :
   | cif c b ih =>
       intro _ _ h off
       simp only [Circ.toBaseCom, eval_congr h aenv c, ih h off]
+  | cifPar v n c q b ih =>
+      intro e₁ e₂ h off
+      have hb : ∀ k, b.toBaseCom aenv dim ((v, k) :: e₁) off = b.toBaseCom aenv dim ((v, k) :: e₂) off :=
+        fun k => ih (FormalRV.Descent.CallInv.EnvEq.cons h v k) off
+      have hc : ∀ k, c.eval ((v, k) :: e₁) aenv = c.eval ((v, k) :: e₂) aenv :=
+        fun k => eval_congr (FormalRV.Descent.CallInv.EnvEq.cons h v k) aenv c
+      have hq : ∀ k, q.eval ((v, k) :: e₁) aenv = q.eval ((v, k) :: e₂) aenv :=
+        fun k => pred_congr (FormalRV.Descent.CallInv.EnvEq.cons h v k) aenv q
+      simp only [Circ.toBaseCom, eval_congr h aenv n, hb, hc, hq]
   | ctrl q b ih =>
       intro e₁ e₂ h off
       -- ★ TAKEN BEFORE `cases b`, so it survives specialisation to each body constructor.  This
@@ -186,7 +196,7 @@ theorem toBaseCom_congr {dim : Nat} (aenv : ArrEnv) :
           simp only [Circ.toBaseCom, eval_congr h aenv q, eval_congr h aenv t, eval_congr h aenv k]
       | skip | X _ | CX _ _ | CCX _ _ _ | H _ | measure _ _ | cif _ _ | call _ _ | prim _ _
       | ctrl _ _ | embed _ _ | ite _ _ _ | seq _ _
-      | forRange _ _ _ _ | forRangeH _ _ _ _ | forRangeDown _ _ _ =>
+      | forRange _ _ _ _ | forRangeH _ _ _ _ | forRangeDown _ _ _ | cifPar _ _ _ _ _ =>
           rw [toBaseCom_ctrl_general aenv q _ e₁ off, toBaseCom_ctrl_general aenv q _ e₂ off,
             hb, eval_congr h aenv q]
           -- the two `≠ .Rz` side conditions `rw` left behind, at this alternative's constructor
@@ -247,6 +257,7 @@ theorem toGate?_substE_litSub : ∀ (c : Circ) (β : List (String × Nat)) (env 
   | Rz _ _ => intro _ _ _; rfl
   | measure _ _ => intro _ _ _; rfl
   | cif _ _ _ => intro _ _ _; rfl
+  | cifPar _ _ _ _ _ _ => intro _ _ _; rfl
   | call _ _ => intro _ _ _; rfl
   | prim _ _ => intro _ _ _; rfl
   | X q => intro β env aenv; simp only [Circ.substE, Circ.toGate?, eval_subst_lit]
@@ -326,6 +337,7 @@ theorem toGate?_substE : ∀ (c : Circ) (σ : List (String × GExpr)) (env : Var
   | Rz _ _ => intro _ _ _ _ _; rfl
   | measure _ _ => intro _ _ _ _ _; rfl
   | cif _ _ _ => intro _ _ _ _ _; rfl
+  | cifPar _ _ _ _ _ _ => intro _ _ _ _ _; rfl
   | call _ _ => intro _ _ _ _ _; rfl
   | prim _ _ => intro _ _ _ _ _; rfl
   | X q =>
@@ -457,6 +469,32 @@ theorem toBaseCom_substE {dim : Nat} (aenv : ArrEnv) :
       intro σ env off hA ha
       simp only [Circ.substE, Circ.toBaseCom, eval_subst_sigma σ env aenv ha,
         ih σ env off hA ha]
+  | cifPar v n c q b ih =>
+      intro σ env off hA ha
+      have hv : ∀ p ∈ σ, v ∉ p.2.freeVars [] :=
+        fun p hp hmem => hA p hp v hmem (List.mem_cons_self ..)
+      have hAb : AvoidsB (σ.filter (fun p => p.1 != v)) (loopBinders b) :=
+        AvoidsB.mono (AvoidsB.filter hA _) (fun x hx => List.mem_cons_of_mem v hx)
+      have haf : ∀ p ∈ σ.filter (fun p => p.1 != v), p.2.arrSyms = [] :=
+        fun p hp => ha p (List.mem_of_mem_filter hp)
+      have hb : ∀ k, (b.substE (σ.filter (fun p => p.1 != v))).toBaseCom aenv dim
+                       ((v, k) :: env) off
+                   = b.toBaseCom aenv dim ((v, k) :: (sigmaEval σ env ++ env)) off := by
+        intro k
+        rw [ih (σ.filter (fun p => p.1 != v)) _ off hAb haf, stable_of_avoids hv env _,
+          toBaseCom_congr aenv b (envEq_bind v k env σ) off]
+      have hc : ∀ k, (c.subst (σ.filter (fun p => p.1 != v))).eval ((v, k) :: env) aenv
+                   = c.eval ((v, k) :: (sigmaEval σ env ++ env)) aenv := by
+        intro k
+        rw [eval_subst_sigma _ _ aenv haf c, stable_of_avoids hv env _,
+          eval_congr (envEq_bind v k env σ) aenv c]
+      have hq : ∀ k, (q.subst (σ.filter (fun p => p.1 != v))).eval ((v, k) :: env) aenv
+                   = q.eval ((v, k) :: (sigmaEval σ env ++ env)) aenv := by
+        intro k
+        rw [eval_subst_sigma_pred _ _ aenv haf q, stable_of_avoids hv env _,
+          pred_congr (envEq_bind v k env σ) aenv q]
+      simp only [Circ.substE, Circ.toBaseCom, eval_subst_sigma σ env aenv ha, Circ.parBody_substE,
+        hb, hc, hq]
   | ctrl q b ih =>
       intro σ env off hA ha
       -- ★ THE BODY'S OWN IH, taken before `cases b` so it survives specialisation.  Pre-rewiring
@@ -471,7 +509,7 @@ theorem toBaseCom_substE {dim : Nat} (aenv : ArrEnv) :
           simp only [Circ.substE, Circ.toBaseCom, eval_subst_sigma σ env aenv ha]
       | skip | X _ | CX _ _ | CCX _ _ _ | H _ | measure _ _ | cif _ _ | call _ _ | prim _ _
       | ctrl _ _ | embed _ _ | ite _ _ _ | seq _ _
-      | forRange _ _ _ _ | forRangeH _ _ _ _ | forRangeDown _ _ _ =>
+      | forRange _ _ _ _ | forRangeH _ _ _ _ | forRangeDown _ _ _ | cifPar _ _ _ _ _ =>
           rw [substE_ctrl, toBaseCom_ctrl_general aenv (q.subst σ) _ env off,
             toBaseCom_ctrl_general aenv q _ (sigmaEval σ env ++ env) off, hb,
             eval_subst_sigma σ env aenv ha q]
@@ -591,6 +629,21 @@ theorem toBaseCom_substE_litSub {dim : Nat} (aenv : ArrEnv) :
   | Rz q k => intro β env off; simp only [Circ.substE, Circ.toBaseCom, eval_subst_lit]
   | measure q c => intro β env off; simp only [Circ.substE, Circ.toBaseCom, eval_subst_lit]
   | cif c b ih => intro β env off; simp only [Circ.substE, Circ.toBaseCom, eval_subst_lit, ih]
+  | cifPar v n c q b ih =>
+      intro β env off
+      have hb : ∀ k, (b.substE (litSub (β.filter (fun p => p.1 != v)))).toBaseCom aenv dim
+                       ((v, k) :: env) off
+                   = b.toBaseCom aenv dim ((v, k) :: (β ++ env)) off :=
+        fun k => (ih (β.filter (fun p => p.1 != v)) _ off).trans
+          (toBaseCom_congr aenv b (envEq_bind_lit v k env β) off)
+      have hc : ∀ k, (c.subst (litSub (β.filter (fun p => p.1 != v)))).eval ((v, k) :: env) aenv
+                   = c.eval ((v, k) :: (β ++ env)) aenv :=
+        fun k => (eval_subst_lit _ _ aenv c).trans (eval_congr (envEq_bind_lit v k env β) aenv c)
+      have hq : ∀ k, (q.subst (litSub (β.filter (fun p => p.1 != v)))).eval ((v, k) :: env) aenv
+                   = q.eval ((v, k) :: (β ++ env)) aenv :=
+        fun k => (eval_subst_pred_lit _ _ aenv q).trans (pred_congr (envEq_bind_lit v k env β) aenv q)
+      simp only [Circ.substE, Circ.toBaseCom, eval_subst_lit, litSub_filter, Circ.parBody_substE,
+        hb, hc, hq]
   | ctrl q b ih =>
       intro β env off
       -- ★ As in §3b: the rewired arm lowers the body with `toBaseCom`, so the body's own IH is
@@ -601,7 +654,7 @@ theorem toBaseCom_substE_litSub {dim : Nat} (aenv : ArrEnv) :
       | Rz t k => simp only [Circ.substE, Circ.toBaseCom, eval_subst_lit]
       | skip | X _ | CX _ _ | CCX _ _ _ | H _ | measure _ _ | cif _ _ | call _ _ | prim _ _
       | ctrl _ _ | embed _ _ | ite _ _ _ | seq _ _
-      | forRange _ _ _ _ | forRangeH _ _ _ _ | forRangeDown _ _ _ =>
+      | forRange _ _ _ _ | forRangeH _ _ _ _ | forRangeDown _ _ _ | cifPar _ _ _ _ _ =>
           rw [substE_ctrl, toBaseCom_ctrl_general aenv (q.subst (litSub β)) _ env off,
             toBaseCom_ctrl_general aenv q _ (β ++ env) off, hb, eval_subst_lit β env aenv q]
           all_goals exact fun _ _ hc => Circ.noConfusion hc

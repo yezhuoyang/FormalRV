@@ -102,6 +102,7 @@ macro_rules | `(GExpr.avoidsVar) => `(FormalRV.Symbolic.NExpr.avoidsVar)
 def Circ.embedFree : Circ → Bool
   | .embed _ _          => false
   | .cif _ b            => b.embedFree
+  | .cifPar _ _ _ _ b   => b.embedFree
   | .ctrl _ b           => b.embedFree
   | .ite _ a b          => a.embedFree && b.embedFree
   | .seq a b            => a.embedFree && b.embedFree
@@ -135,6 +136,7 @@ def Circ.pushEmbed : GExpr → Circ → Circ
   | off, .Rz q k        => .Rz (.add off q) k
   | off, .measure q c   => .measure (.add off q) (.add off c)
   | off, .cif c b       => .cif (.add off c) (Circ.pushEmbed off b)
+  | off, .cifPar v n c q b => .cifPar v n (.add off c) q (Circ.pushEmbed off b)
   | _,   .prim n args   => .prim n args
   | _,   .call n args m => .call n args m
   | off, .ctrl c b      => .ctrl (.add off c) (Circ.pushEmbed off b)
@@ -158,6 +160,7 @@ the same extended environment on both sides. -/
     accumulated down to that node avoids the node's binder. -/
 def Circ.pushSafe : GExpr → Circ → Bool
   | off, .cif _ b             => Circ.pushSafe off b
+  | off, .cifPar v _ _ _ b    => GExpr.avoidsVar v off && Circ.pushSafe off b
   | off, .ctrl _ b            => Circ.pushSafe off b
   | off, .ite _ a b           => Circ.pushSafe off a && Circ.pushSafe off b
   | off, .seq a b             => Circ.pushSafe off a && Circ.pushSafe off b
@@ -172,6 +175,7 @@ def Circ.hasOpaque : Circ → Bool
   | .prim _ _           => true
   | .call _ _ _           => true
   | .cif _ b            => b.hasOpaque
+  | .cifPar _ _ _ _ b   => b.hasOpaque
   | .ctrl _ b           => b.hasOpaque
   | .embed _ b          => b.hasOpaque
   | .ite _ a b          => a.hasOpaque || b.hasOpaque
@@ -188,6 +192,7 @@ def Circ.hasOpaque : Circ → Bool
 def Circ.embedOpaqueFree : Circ → Bool
   | .embed _ b          => !b.hasOpaque
   | .cif _ b            => b.embedOpaqueFree
+  | .cifPar _ _ _ _ b   => b.embedOpaqueFree
   | .ctrl _ b           => b.embedOpaqueFree
   | .ite _ a b          => a.embedOpaqueFree && b.embedOpaqueFree
   | .seq a b            => a.embedOpaqueFree && b.embedOpaqueFree
@@ -372,6 +377,8 @@ theorem R_H (env aenv off) (q : GExpr) : PushOK env aenv off (.H q) := rfl
 theorem R_Rz (env aenv off) (q k : GExpr) : PushOK env aenv off (.Rz q k) := rfl
 theorem R_Measure (env aenv off) (q c : GExpr) : PushOK env aenv off (.measure q c) := rfl
 theorem R_Cif (env aenv off) (c : GExpr) (b : Circ) : PushOK env aenv off (.cif c b) := rfl
+theorem R_CifPar (env aenv off) (v : String) (n c : GExpr) (q : GPred) (b : Circ) :
+    PushOK env aenv off (.cifPar v n c q b) := rfl
 theorem R_Prim (env aenv off) (n : String) (args : List GExpr) :
     PushOK env aenv off (.prim n args) := rfl
 theorem R_Call (env aenv off) (n : String) (args : List GExpr) :
@@ -482,6 +489,7 @@ theorem pushEmbed_embedFree : ∀ (c : Circ) (off : GExpr),
   | skip | X q | CX a b | CCX a b c | H q | Rz q k | measure q c
   | prim n args | call n args => intro off; rfl
   | cif c b ih => intro off; exact ih off
+  | cifPar v n c q b ih => intro off; exact ih off
   | ctrl c b ih => intro off; exact ih off
   | embed o b ih => intro off; exact ih (.add off o)
   | ite p a b iha ihb => intro off; simp [Circ.pushEmbed, Circ.embedFree, iha, ihb]
@@ -500,6 +508,7 @@ theorem pushEmbed_ctrlFree : ∀ (c : Circ) (off : GExpr),
   | skip | X q | CX a b | CCX a b c | H q | Rz q k | measure q c
   | prim n args | call n args => intro off _; rfl
   | cif c b ih => intro off h; exact ih off h
+  | cifPar v n c q b ih => intro off h; exact ih off h
   | ctrl c b ih => intro off h; simp [Circ.ctrlFree] at h
   | embed o b ih => intro off h; exact ih (.add off o) h
   | ite p a b iha ihb =>
@@ -523,6 +532,7 @@ theorem pushEmbed_noCall : ∀ (c : Circ) (off : GExpr),
   | prim n args => intro off _; rfl
   | call n args => intro off h; simp [Circ.noCall] at h
   | cif c b ih => intro off h; exact ih off h
+  | cifPar v n c q b ih => intro off h; exact ih off h
   | ctrl c b ih => intro off h; exact ih off h
   | embed o b ih => intro off h; exact ih (.add off o) h
   | ite p a b iha ihb =>
@@ -563,6 +573,7 @@ theorem pushEmbed_toGate? : ∀ (c : Circ) (off : GExpr), Circ.pushSafe off c = 
   | Rz q k => exact fun off _ env aenv => R_Rz env aenv off q k
   | measure q c => exact fun off _ env aenv => R_Measure env aenv off q c
   | cif c b _ => exact fun off _ env aenv => R_Cif env aenv off c b
+  | cifPar v n c q b _ => exact fun off _ env aenv => R_CifPar env aenv off v n c q b
   | prim n args => exact fun off _ env aenv => R_Prim env aenv off n args
   | call n args => exact fun off _ env aenv => R_Call env aenv off n args
   | ctrl c b ih => exact fun off h env aenv => R_Ctrl (ih off h env aenv)
@@ -692,6 +703,8 @@ theorem N_H (env off) (q : GExpr) : PushNatOK env off (.H q) := fun _ _ => rfl
 theorem N_Rz (env off) (q k : GExpr) : PushNatOK env off (.Rz q k) := fun _ _ => rfl
 theorem N_Measure (env off) (q c : GExpr) : PushNatOK env off (.measure q c) := fun _ _ => rfl
 theorem N_Cif (env off) (c : GExpr) (b : Circ) : PushNatOK env off (.cif c b) := fun _ _ => rfl
+theorem N_CifPar (env off) (v : String) (n c : GExpr) (q : GPred) (b : Circ) :
+    PushNatOK env off (.cifPar v n c q b) := fun _ _ => rfl
 theorem N_Prim (env off) (n : String) (args : List GExpr) :
     PushNatOK env off (.prim n args) := fun _ _ => rfl
 theorem N_Call (env off) (n : String) (args : List GExpr) :
@@ -849,6 +862,7 @@ theorem pushEmbed_applyNat : ∀ (c : Circ) (off : GExpr), Circ.pushSafe off c =
   | Rz q k => exact fun off _ env => N_Rz env off q k
   | measure q c => exact fun off _ env => N_Measure env off q c
   | cif c b _ => exact fun off _ env => N_Cif env off c b
+  | cifPar v n c q b _ => exact fun off _ env => N_CifPar env off v n c q b
   | prim n args => exact fun off _ env => N_Prim env off n args
   | call n args => exact fun off _ env => N_Call env off n args
   | ctrl c b ih => exact fun off h env => N_Ctrl (ih off h env)

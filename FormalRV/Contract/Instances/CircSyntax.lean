@@ -351,6 +351,29 @@ theorem mem_wires_forRange (env : VarEnv) (aenv : ArrEnv) (v : String) (lo hi : 
   rw [wires_forRange, mem_foldl_append]
   simp only [List.not_mem_nil, false_or, List.mem_range]
 
+theorem wires_cifPar (env : VarEnv) (aenv : ArrEnv) (v : String) (n c : GExpr) (q : GPred)
+    (b : Circ) :
+    (Circ.cifPar v n c q b).wires env aenv
+      = (List.range (n.eval env aenv)).foldl
+          (fun acc k => acc ++ (if q.eval ((v, k) :: env) aenv
+              then c.eval ((v, k) :: env) aenv :: b.wires ((v, k) :: env) aenv else [])) [] := rfl
+
+/-- **A record parity's footprint** — every selected trip's record slot and body wires. -/
+theorem mem_wires_cifPar (env : VarEnv) (aenv : ArrEnv) (v : String) (n c : GExpr) (q : GPred)
+    (b : Circ) (w : Nat) :
+    w ∈ (Circ.cifPar v n c q b).wires env aenv ↔
+      ∃ k < n.eval env aenv, q.eval ((v, k) :: env) aenv = true ∧
+        (w = c.eval ((v, k) :: env) aenv ∨ w ∈ b.wires ((v, k) :: env) aenv) := by
+  rw [wires_cifPar, mem_foldl_append]
+  simp only [List.not_mem_nil, false_or, List.mem_range]
+  constructor
+  · rintro ⟨k, hk, hw⟩
+    by_cases hq : q.eval ((v, k) :: env) aenv = true
+    · rw [if_pos hq, List.mem_cons] at hw; exact ⟨k, hk, hq, hw⟩
+    · rw [if_neg hq] at hw; simp at hw
+  · rintro ⟨k, hk, hq, hw⟩
+    exact ⟨k, hk, by rw [if_pos hq, List.mem_cons]; exact hw⟩
+
 /-! ### `writeWires` — the same inversions, for the TARGET-only footprint
 
 `Circ.wires` lists every wire a circuit MENTIONS, controls included; `Circ.writeWires` lists only
@@ -394,6 +417,22 @@ theorem mem_writeWires_forRangeDown (env : VarEnv) (aenv : ArrEnv) (v : String) 
   show w ∈ ((List.range _).reverse).foldl _ [] ↔ _
   rw [mem_foldl_append]
   simp only [List.not_mem_nil, false_or, List.mem_reverse, List.mem_range]
+
+theorem mem_writeWires_cifPar (env : VarEnv) (aenv : ArrEnv) (v : String) (n c : GExpr)
+    (q : GPred) (b : Circ) (w : Nat) :
+    w ∈ (Circ.cifPar v n c q b).writeWires env aenv ↔
+      ∃ k < n.eval env aenv, q.eval ((v, k) :: env) aenv = true ∧
+        w ∈ b.writeWires ((v, k) :: env) aenv := by
+  show w ∈ (List.range _).foldl _ [] ↔ _
+  rw [mem_foldl_append]
+  simp only [List.not_mem_nil, false_or, List.mem_range]
+  constructor
+  · rintro ⟨k, hk, hw⟩
+    by_cases hq : q.eval ((v, k) :: env) aenv = true
+    · rw [if_pos hq] at hw; exact ⟨k, hk, hq, hw⟩
+    · rw [if_neg hq] at hw; simp at hw
+  · rintro ⟨k, hk, hq, hw⟩
+    exact ⟨k, hk, by rw [if_pos hq]; exact hw⟩
 
 /-! ### ★★★ `WritesAbove` — a HALF-SPACE bound on the DRIVEN wires
 
@@ -779,6 +818,17 @@ theorem instantiate_ctrl (genv : GadgetEnv) (aenv : ArrEnv) (fuel : Nat) (env : 
     (q : GExpr) (b : Circ) :
     Circ.instantiate genv aenv (fuel + 1) env (.ctrl q b)
       = .ctrl (.lit (q.eval env aenv)) (Circ.instantiate genv aenv fuel env b) := rfl
+
+/-- A record parity instantiates to its per-record `cif` chain (`Circ.instantiate`'s `.cifPar` arm). -/
+theorem instantiate_cifPar (genv : GadgetEnv) (aenv : ArrEnv) (fuel : Nat) (env : VarEnv)
+    (v : String) (n c : GExpr) (q : GPred) (b : Circ) :
+    Circ.instantiate genv aenv (fuel + 1) env (.cifPar v n c q b)
+      = (List.range (n.eval env aenv)).foldl
+          (fun acc k => .seq acc
+            (if q.eval ((v, k) :: env) aenv
+             then .cif (.lit (c.eval ((v, k) :: env) aenv))
+                    (Circ.instantiate genv aenv fuel ((v, k) :: env) b)
+             else .skip)) .skip := rfl
 
 theorem instantiate_cif (genv : GadgetEnv) (aenv : ArrEnv) (fuel : Nat) (env : VarEnv)
     (c : GExpr) (b : Circ) :

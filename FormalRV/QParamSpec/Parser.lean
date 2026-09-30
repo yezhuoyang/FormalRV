@@ -1002,6 +1002,8 @@ partial def dropRecBase : Circ → Circ
                                              | _ => c)
   | .cif c b     => .cif (match c with | .add (.var v) e => if v == recBaseVar then e else c
                                        | _ => c) (dropRecBase b)
+  | .cifPar x n c q b => .cifPar x n (match c with | .add (.var v) e => if v == recBaseVar then e else c
+                                                   | _ => c) q (dropRecBase b)
   | .ctrl q b    => .ctrl q (dropRecBase b)
   | .embed o b   => .embed o (dropRecBase b)
   | .ite p a b   => .ite p (dropRecBase a) (dropRecBase b)
@@ -1199,6 +1201,40 @@ where
       -- SILENT about the thing a reader most needs to know: which stored bit is being tested.
       -- `Circ.cif` reads `St.c` — the CLASSICAL array, disjoint from `St.q` (`GateLang.lean`
       -- §`runAt`) — so the slot really is a register index, and now it is written as one.
+      -- ★★★ `when ⊕ v < n . (c[k] ∧ P):` — THE RECORD-PARITY GUARD
+      --   (`docs/design/RECORD_PARITY_GUARD.md` §2).  Runs the body once iff
+      --   `⊕_{v<n} (c[k(v)] ∧ P(v)) = 1`.  `Circ.cifPar`'s meaning is PER RECORD, which is that
+      --   parity exactly when the body is an involution that does not read `v` — so the body is
+      --   restricted to one `X`, `Z`, `CX` or `CZ` not mentioning `v`, and a negated predicate
+      --   (`GPred` has no negation) is refused rather than approximated.
+      if head.startsWith "when ⊕" then
+        let spec := (drp head 6).trim
+        match spec.splitOn " . " with
+        | bnd :: guardParts =>
+            let guard := (String.intercalate " . " guardParts).trim
+            let (vn, nE) ← match bnd.splitOn "<" with
+              | [v, n] => pure (v.trim, ← parseExpr n.trim)
+              | _ => throw s!"a record parity binds `v < n`: `when ⊕ v < n . (c[k] ∧ P):`, got `{head}`"
+            if vn.isEmpty then throw s!"a record parity needs a binder: {head}"
+            let g := if guard.startsWith "(" && guard.endsWith ")" then (drpR (drp guard 1) 1).trim else guard
+            let (slotS, predS) := match g.splitOn "∧" with
+              | [s] => (s.trim, "")
+              | s :: ps => (s.trim, (String.intercalate "∧" ps).trim)
+              | [] => ("", "")
+            let slot ← parseSlot slotS
+            let pr ← if predS.isEmpty then pure (GPred.nonzero (.lit 1)) else do
+              let (pr, neg) ← parsePred predS
+              if neg then throw s!"a record-parity predicate must be positive (`GPred` has no negation): `{predS}`"
+              pure pr
+            let involutive := match inner with
+              | .X _ | .CX _ _ | .Rz _ (.lit 0) | .ctrl _ (.Rz _ (.lit 0)) => true
+              | _ => false
+            unless involutive do
+              throw s!"the body of a record parity must be ONE `X`, `Z`, `CX` or `CZ` (an involution) — got another form under `{head}`"
+            if (inner.freeVars []).contains vn then
+              throw s!"the body of `{head}` reads its binder `{vn}`: the parity guard runs the body ONCE, so it cannot depend on the record index"
+            return (Circ.cifPar vn nE slot pr inner, rem)
+        | [] => throw s!"malformed record parity: {head}"
       if head.startsWith "when " then
         return (Circ.cif (← parseSlot (drp head 5)) inner, rem)
       -- the old spelling is a parse error that names its replacement
@@ -1871,7 +1907,7 @@ partial def parseFile (src : String) : Except String ProgFile := do
 partial def embedSites : Circ → Nat
   | .embed _ b            => 1 + embedSites b
   | .seq a b | .ite _ a b => embedSites a + embedSites b
-  | .cif _ b | .ctrl _ b => embedSites b
+  | .cif _ b | .ctrl _ b | .cifPar _ _ _ _ b => embedSites b
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => embedSites b
   | _                     => 0
 
@@ -1885,6 +1921,7 @@ partial def embedSites : Circ → Nat
 partial def slotExprsB (bs : List (String × GExpr)) : Circ → List (List (String × GExpr) × GExpr)
   | .measure _ c => [(bs, c)]
   | .cif c b     => (bs, c) :: slotExprsB bs b
+  | .cifPar v n c _ b => ((v, n) :: bs, c) :: slotExprsB bs b
   | .ctrl _ b | .embed _ b => slotExprsB bs b
   | .ite _ a b | .seq a b => slotExprsB bs a ++ slotExprsB bs b
   | .forRange v lo hi b | .forRangeH v lo hi b => slotExprsB ((v, hi) :: bs) b
@@ -1904,7 +1941,7 @@ partial def slotExprsB (bs : List (String × GExpr)) : Circ → List (List (Stri
 def recWrites : Circ → List GExpr
   | .measure _ c => [c]
   | .seq a b | .ite _ a b => recWrites a ++ recWrites b
-  | .cif _ b | .ctrl _ b | .embed _ b => recWrites b
+  | .cif _ b | .ctrl _ b | .embed _ b | .cifPar _ _ _ _ b => recWrites b
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => recWrites b
   | _ => []
 
@@ -1912,6 +1949,7 @@ def recWrites : Circ → List GExpr
     as `recWrites` above: the invariant is stated by induction, so the equations must exist. -/
 def recReads : Circ → List GExpr
   | .cif c b => c :: recReads b
+  | .cifPar _ _ c _ b => c :: recReads b
   | .seq a b | .ite _ a b => recReads a ++ recReads b
   | .ctrl _ b | .embed _ b => recReads b
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => recReads b
@@ -1933,7 +1971,7 @@ def recReads : Circ → List GExpr
 partial def slotsInOrder : Circ → List GExpr
   | .measure _ c => [c]
   | .seq a b | .ite _ a b => slotsInOrder a ++ slotsInOrder b
-  | .cif _ b | .ctrl _ b | .embed _ b => slotsInOrder b
+  | .cif _ b | .ctrl _ b | .embed _ b | .cifPar _ _ _ _ b => slotsInOrder b
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => slotsInOrder b
   | _ => []
 
@@ -1947,6 +1985,7 @@ partial def slotsInOrder : Circ → List GExpr
 partial def firstUnwrittenRead (wr : List GExpr) : Circ → Option GExpr
   | .measure _ _ => none
   | .cif c b => if wr.contains c then firstUnwrittenRead wr b else some c
+  | .cifPar _ _ c _ b => if wr.contains c then firstUnwrittenRead wr b else some c
   | .seq a b =>
       match firstUnwrittenRead wr a with
       | some e => some e
@@ -1963,7 +2002,7 @@ partial def firstUnwrittenRead (wr : List GExpr) : Circ → Option GExpr
 def measSites : Circ → Nat
   | .measure _ _ => 1
   | .seq a b | .ite _ a b => measSites a + measSites b
-  | .cif _ b | .ctrl _ b | .embed _ b => measSites b
+  | .cif _ b | .ctrl _ b | .embed _ b | .cifPar _ _ _ _ b => measSites b
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => measSites b
   | _ => 0
 
@@ -1989,6 +2028,7 @@ partial def wireExprsB (rb : String → Option Nat) (bs : List (String × GExpr)
   -- has always made this exclusion (`| .measure q _ => [q]`); `wireExprsB` never got it.
   | .measure q _ => [(bs, q)]
   | .cif _ b => wireExprsB rb bs b
+  | .cifPar v n _ _ b => wireExprsB rb (bs ++ [(v, n)]) b
   | .ctrl c b => (bs, c) :: wireExprsB rb bs b
   | .embed _ b => wireExprsB rb bs b
   | .seq a b | .ite _ a b => wireExprsB rb bs a ++ wireExprsB rb bs b
@@ -2008,7 +2048,7 @@ def wireExprs (c : Circ) : List GExpr := (wireExprsB (fun _ => none) [] c).map P
 /-- Gadget names a term calls. -/
 partial def callsOf : Circ → List String
   | .call n _ _ => [n]
-  | .cif _ b | .ctrl _ b | .embed _ b => callsOf b
+  | .cif _ b | .ctrl _ b | .embed _ b | .cifPar _ _ _ _ b => callsOf b
   | .seq a b | .ite _ a b => callsOf a ++ callsOf b
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => callsOf b
   | _ => []
@@ -2016,7 +2056,7 @@ partial def callsOf : Circ → List String
 /-- Calls, with the argument count and the PLACEMENT at each site. -/
 partial def callSites : Circ → List (String × Nat × MapExpr)
   | .call n args m => [(n, args.length, m)]
-  | .cif _ b | .ctrl _ b | .embed _ b => callSites b
+  | .cif _ b | .ctrl _ b | .embed _ b | .cifPar _ _ _ _ b => callSites b
   | .seq a b | .ite _ a b => callSites a ++ callSites b
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => callSites b
   | _ => []
@@ -2236,7 +2276,7 @@ partial def basedAt (b : GExpr) (e : GExpr) : Bool :=
     needed; a record base lives in an ARGUMENT, so this needs the arguments. -/
 partial def callArgSites : Circ → List (String × List GExpr)
   | .call n args _ => [(n, args)]
-  | .cif _ b | .ctrl _ b | .embed _ b => callArgSites b
+  | .cif _ b | .ctrl _ b | .embed _ b | .cifPar _ _ _ _ b => callArgSites b
   | .seq a b | .ite _ a b => callArgSites a ++ callArgSites b
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => callArgSites b
   | _ => []
@@ -2277,7 +2317,7 @@ partial def recOriginsX (rb : String → Option Nat) (bs : List (String × GExpr
       (match rb (if isRev n then dropRev n else n) with
        | some p => (match args[p]? with | some a => [⟨bs, loops, path, a⟩] | none => [])
        | none   => [])
-  | .cif _ b | .ctrl _ b | .embed _ b => recOriginsX rb bs loops path b
+  | .cif _ b | .ctrl _ b | .embed _ b | .cifPar _ _ _ _ b => recOriginsX rb bs loops path b
   | .seq a b => recOriginsX rb bs loops path a ++ recOriginsX rb bs loops path b
   | .ite _ a b =>
       recOriginsX rb bs loops (path ++ [true]) a ++ recOriginsX rb bs loops (path ++ [false]) b
@@ -2318,7 +2358,7 @@ partial def firstOriginsX (rb : String → Option Nat) (bs : List (String × GEx
       (match rb (if isRev n then dropRev n else n) with
        | some p => (match args[p]? with | some a => [⟨bs, loops, [], a⟩] | none => [])
        | none   => [])
-  | .cif _ b | .ctrl _ b | .embed _ b => firstOriginsX rb bs loops b
+  | .cif _ b | .ctrl _ b | .embed _ b | .cifPar _ _ _ _ b => firstOriginsX rb bs loops b
   | .seq a b =>
       let fa := firstOriginsX rb bs loops a
       if surelyOrigin rb a then fa else fa ++ firstOriginsX rb bs loops b
@@ -2409,6 +2449,7 @@ partial def Circ.rebaseRecArgs (rb : String → Option Nat) (base : GExpr) : Cir
             if i == p then (match a with | .lit 0 => base | _ => .add base a) else a)) m
   | .seq a b             => .seq (Circ.rebaseRecArgs rb base a) (Circ.rebaseRecArgs rb base b)
   | .cif c b             => .cif c (Circ.rebaseRecArgs rb base b)
+  | .cifPar v n c q b    => .cifPar v n c q (Circ.rebaseRecArgs rb base b)
   | .ctrl q b            => .ctrl q (Circ.rebaseRecArgs rb base b)
   | .embed o b           => .embed o (Circ.rebaseRecArgs rb base b)
   | .ite p a b           => .ite p (Circ.rebaseRecArgs rb base a) (Circ.rebaseRecArgs rb base b)
@@ -2600,7 +2641,7 @@ partial def recWriteBands (bt : BandTbl) (cons : List String) :
     Circ → List RecBand
   | .measure _ c => [⟨normE c, .lit 1, ""⟩]
   | .call n args _ => (callBand bt cons n args).toList
-  | .cif _ b | .ctrl _ b | .embed _ b => recWriteBands bt cons b
+  | .cif _ b | .ctrl _ b | .embed _ b | .cifPar _ _ _ _ b => recWriteBands bt cons b
   | .seq a b | .ite _ a b => recWriteBands bt cons a ++ recWriteBands bt cons b
   | .forRange v lo hi b | .forRangeH v lo hi b =>
       (recWriteBands bt cons b).filterMap (sweepBand v lo hi)
@@ -2614,7 +2655,7 @@ partial def recBandsHere (bt : BandTbl) (cons : List String) :
     Circ → List RecBand
   | .measure _ c => [⟨normE c, .lit 1, ""⟩]
   | .call n args _ => (callBand bt cons n args).toList
-  | .cif _ b | .ctrl _ b | .embed _ b => recBandsHere bt cons b
+  | .cif _ b | .ctrl _ b | .embed _ b | .cifPar _ _ _ _ b => recBandsHere bt cons b
   | .seq a b | .ite _ a b => recBandsHere bt cons a ++ recBandsHere bt cons b
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => recBandsHere bt cons b
   | _ => []
@@ -2760,6 +2801,12 @@ partial def uncoveredReadsB (bt : BandTbl) (cons : List String)
   | .measure _ c => ([], [⟨normE c, .lit 1, ""⟩])
   | .cif c b =>
       let here := match coverBy bs wr c with
+        | .yes => [] | .unknown => [(c, true)] | .no => [(c, false)]
+      let (rs, bds) := uncoveredReadsB bt cons bs wr b
+      (here ++ rs, bds)
+  -- ★ a record parity reads `c[k(v)]` for every `v < n`: the read is checked with `v` bound.
+  | .cifPar v n c _ b =>
+      let here := match coverBy ((v, n) :: bs) wr c with
         | .yes => [] | .unknown => [(c, true)] | .no => [(c, false)]
       let (rs, bds) := uncoveredReadsB bt cons bs wr b
       (here ++ rs, bds)
@@ -3117,6 +3164,7 @@ def appendSeqS : Circ → Circ → Circ
 def nSeq : Circ → Circ
   | .seq a b => appendSeqS (nSeq a) (nSeq b)
   | .cif c b => .cif c (nSeq b)
+  | .cifPar v n c q b => .cifPar v n c q (nSeq b)
   | .ctrl c b => .ctrl c (nSeq b)
   | .embed o b => .embed o (nSeq b)
   | .ite p a b => .ite p (nSeq a) (nSeq b)

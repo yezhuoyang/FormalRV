@@ -108,13 +108,16 @@ def ground : Circ → Bool
   | .forRange _ _ _ _            => false
   | .forRangeH _ _ _ _           => false
   | .forRangeDown _ _ _          => false
+  -- ★ `instantiate` elaborates a record parity to its per-record `cif` chain, so the node itself
+  --   is never in `instantiate`'s image.
+  | .cifPar _ _ _ _ _            => false
 
 /-- Structural depth — the fuel `instantiate` needs.  `call` and `prim` are leaves here because
     `instantiate` does not descend through a `prim`, and a `call` is excluded by hypothesis. -/
 def depth : Circ → Nat
   | .skip | .X _ | .CX _ _ | .CCX _ _ _ | .H _ | .Rz _ _ | .measure _ _
   | .prim _ _ | .call _ _ _        => 0
-  | .cif _ b | .ctrl _ b | .embed _ b => depth b + 1
+  | .cif _ b | .ctrl _ b | .embed _ b | .cifPar _ _ _ _ b => depth b + 1
   | .ite _ a b | .seq a b        => max (depth a) (depth b) + 1
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => depth b + 1
 
@@ -266,6 +269,7 @@ theorem ground_arrSyms : ∀ (c : Circ), ground c = true → c.arrSyms = [] := b
   | forRange v lo hi b _ => intro h; simp [ground] at h
   | forRangeH v lo hi b _ => intro h; simp [ground] at h
   | forRangeDown v hi b _ => intro h; simp [ground] at h
+  | cifPar _ _ _ _ _ _ => intro h; simp [ground] at h
 
 /-- **A ground circuit has no free variables** — the link into the language's OWN scoping
     vocabulary, so `ground` is not an orphan predicate.
@@ -331,6 +335,7 @@ theorem ground_freeVars : ∀ (c : Circ), ground c = true →
   | forRange v lo hi b _ => intro h; simp [ground] at h
   | forRangeH v lo hi b _ => intro h; simp [ground] at h
   | forRangeDown v hi b _ => intro h; simp [ground] at h
+  | cifPar _ _ _ _ _ _ => intro h; simp [ground] at h
 
 /-- `ground` refines the language's own scoping predicate. -/
 theorem ground_wellScoped (c : Circ) (h : ground c = true) : c.wellScoped [] [] = true := by
@@ -394,6 +399,7 @@ theorem applyNat_env_congr : ∀ (c : Circ), ground c = true →
   | forRange v lo hi b _ => intro h; simp [ground] at h
   | forRangeH v lo hi b _ => intro h; simp [ground] at h
   | forRangeDown v hi b _ => intro h; simp [ground] at h
+  | cifPar _ _ _ _ _ _ => intro h; simp [ground] at h
 
 /-! ## §3. `instantiate` lands in the ground fragment -/
 
@@ -440,6 +446,7 @@ theorem ground_reverse : ∀ (c : Circ), ground c = true → ground (Circ.revers
   | forRange v lo hi b _ => intro h; simp [ground] at h
   | forRangeH v lo hi b _ => intro h; simp [ground] at h
   | forRangeDown v hi b _ => intro h; simp [ground] at h
+  | cifPar _ _ _ _ _ _ => intro h; simp [ground] at h
 
 /-- The accumulate-shaped loop unrolling stays ground. -/
 private theorem ground_foldl_seq (g : Nat → Circ) (hg : ∀ k, ground (g k) = true) :
@@ -556,6 +563,18 @@ theorem ground_instantiate (genv : GadgetEnv) (aenv : ArrEnv) :
             (fun acc k => Circ.seq acc
               (Circ.instantiate genv aenv n ((v, k) :: env) b)) Circ.skip) = true
           exact ground_foldl_seq _ (fun k => ih b hcall hd' _) _ Circ.skip rfl
+      | cifPar v n0 c q b =>
+          have hd' : depth b < n := Nat.lt_of_succ_lt_succ hd
+          refine ground_foldl_seq (fun k => if q.eval ((v, k) :: env) aenv
+              then Circ.cif (.lit (c.eval ((v, k) :: env) aenv))
+                     (Circ.instantiate genv aenv n ((v, k) :: env) b)
+              else Circ.skip) (fun k => ?_) _ Circ.skip rfl
+          (try dsimp only)
+          split
+          · show (isLitE (GExpr.lit _) && ground (Circ.instantiate genv aenv n _ b)) = true
+            simp only [isLitE, Bool.true_and]
+            exact ih b hcall hd' _
+          · rfl
 
 /-! ## §4. ★★★ THE BRIDGE -/
 
@@ -792,6 +811,8 @@ theorem depth_substE : ∀ (c : Circ) (σ : List (String × GExpr)), depth (c.su
       intro σ; show depth (b.substE _) + 1 = depth b + 1; rw [ih]
   | forRangeDown v hi b ih =>
       intro σ; show depth (b.substE _) + 1 = depth b + 1; rw [ih]
+  | cifPar v n c q b ih =>
+      intro σ; show depth (b.substE _) + 1 = depth b + 1; rw [ih]
 
 /-! ## §5b. ★★★★★ `instantiate` PRESERVES `applyNat` — on the fragment where it may
 
@@ -837,6 +858,7 @@ theorem basisDefined_hasCall : ∀ (c : Circ), c.basisDefined = true → c.hasCa
   | forRange v lo hi b ih => intro h; exact ih h
   | forRangeH v lo hi b ih => intro h; exact ih h
   | forRangeDown v hi b ih => intro h; exact ih h
+  | cifPar _ _ _ _ b ih => intro h; exact ih h
 
 /-- **★★★★★ INSTANTIATION IS `applyNat`-INVARIANT on the basis-defined, array-free fragment.**
 
@@ -860,6 +882,29 @@ theorem applyNat_instantiate_eq (genv : GadgetEnv) (aenv : ArrEnv) :
       | Rz a b => rfl
       | measure a b => rfl
       | cif c b => rfl
+      | cifPar v n0 c q b =>
+          show Circ.applyNat env ((List.range (n0.eval env aenv)).foldl
+              (fun acc k => Circ.seq acc (if q.eval ((v, k) :: env) aenv
+                 then Circ.cif (.lit (c.eval ((v, k) :: env) aenv))
+                        (Circ.instantiate genv aenv n ((v, k) :: env) b)
+                 else Circ.skip)) Circ.skip) f = f
+          rw [applyNat_foldl_seq_skip]
+          suffices key : ∀ (l : List Nat) (g : Nat → Bool),
+              l.foldl (fun st k => Circ.applyNat env (if q.eval ((v, k) :: env) aenv
+                then Circ.cif (.lit (c.eval ((v, k) :: env) aenv))
+                       (Circ.instantiate genv aenv n ((v, k) :: env) b)
+                else Circ.skip) st) g = g from key _ f
+          intro l
+          induction l with
+          | nil => intro g; rfl
+          | cons k ks ihl =>
+              intro g
+              rw [List.foldl_cons]
+              have hcell : Circ.applyNat env (if q.eval ((v, k) :: env) aenv
+                  then Circ.cif (.lit (c.eval ((v, k) :: env) aenv))
+                         (Circ.instantiate genv aenv n ((v, k) :: env) b)
+                  else Circ.skip) g = g := by split <;> rfl
+              rw [hcell]; exact ihl g
       | X q =>
           show setBit f (q.eval env aenv) (!(f (q.eval env aenv)))
             = setBit f (q.eval env []) (!(f (q.eval env [])))
@@ -971,7 +1016,7 @@ survives `instantiate`, which is what a frame argument about a released band nee
 /-- Circuits `Circ.applyNat` sends to the identity: no `X`/`CX`/`CCX` outside a `cif` body, and no
 `call` — which `instantiate` would inline into something visible. -/
 def inert : Circ → Bool
-  | .skip | .H _ | .Rz _ _ | .measure _ _ | .cif _ _ | .prim _ _ => true
+  | .skip | .H _ | .Rz _ _ | .measure _ _ | .cif _ _ | .prim _ _ | .cifPar _ _ _ _ _ => true
   | .call _ _ _ => false
   | .X _ | .CX _ _ | .CCX _ _ _ => false
   | .ctrl _ b | .embed _ b => inert b
@@ -995,6 +1040,7 @@ theorem applyNat_inert : ∀ (c : Circ), inert c = true →
   | Rz q k => intro _ _ _; rfl
   | measure q c => intro _ _ _; rfl
   | cif c b _ => intro _ _ _; rfl
+  | cifPar _ _ _ _ _ _ => intro _ _ _; rfl
   | prim n args => intro _ _ _; rfl
   | X q => intro h; simp only [inert] at h; exact absurd h (by simp)
   | CX a b => intro h; simp [inert] at h
@@ -1101,6 +1147,13 @@ theorem inert_instantiate (genv : GadgetEnv) (aenv : ArrEnv) :
       | forRange v lo hi b => exact inert_foldl_seq _ (fun k => ih b h _) _ Circ.skip rfl
       | forRangeH v lo hi b => exact inert_foldr_seq _ (fun k => ih b h _) _ Circ.skip rfl
       | forRangeDown v hi b => exact inert_foldl_seq _ (fun k => ih b h _) _ Circ.skip rfl
+      | cifPar v n0 c q b =>
+          refine inert_foldl_seq (fun k => if q.eval ((v, k) :: env) aenv
+              then Circ.cif (.lit (c.eval ((v, k) :: env) aenv))
+                     (Circ.instantiate genv aenv n ((v, k) :: env) b)
+              else Circ.skip) (fun k => ?_) _ Circ.skip rfl
+          (try dsimp only)
+          split <;> rfl
 
 /-- **★★★★ AN INERT GADGET IS INVISIBLE ON THE BIT-VALUE RAIL, INSTANTIATED OR NOT.**
 
@@ -1155,6 +1208,7 @@ theorem hasCall_false_of_noCall : ∀ (c : Circ), c.noCall = true → c.hasCall 
   | forRange v lo hi b ih => intro h; exact ih h
   | forRangeH v lo hi b ih => intro h; exact ih h
   | forRangeDown v hi b ih => intro h; exact ih h
+  | cifPar _ _ _ _ b ih => intro h; exact ih h
 
 /-- **★★★ A ground circuit's `denote` does not depend on the variable environment.**  The `denote`
 twin of `applyNat_env_congr`; `ground` rules out every loop, so there are no binder arms. -/
@@ -1227,6 +1281,7 @@ theorem denote_env_congr : ∀ (c : Circ), ground c = true →
   | forRange v lo hi b _ => intro h; simp [ground] at h
   | forRangeH v lo hi b _ => intro h; simp [ground] at h
   | forRangeDown v hi b _ => intro h; simp [ground] at h
+  | cifPar _ _ _ _ _ _ => intro h; simp [ground] at h
 
 /-- **★★★★★★ `instantiate` PRESERVES `denote`.**  The gateway to the 27 measurement-bearing gadgets:
 a `denote`-rail value theorem about a gadget BODY transports to the instantiated program.
@@ -1329,6 +1384,31 @@ theorem denote_instantiate_eq (genv : GadgetEnv) (aenv : ArrEnv) :
           refine foldl_congr_fn _ _ (fun st k => ?_) _ _
           rw [denote_env_congr _ (ground_instantiate genv aenv n b hcall hdb _) env _ aenv st]
           exact ih b hnc hdb _ st
+      -- ★ the per-record `cif` chain denotes the record parity's per-record fold, cell by cell.
+      | cifPar v n0 c q b =>
+          have hdb : depth b < n := Nat.lt_of_succ_lt_succ hd
+          have hcall := hasCall_false_of_noCall b hnc
+          show Circ.denote env aenv ((List.range (n0.eval env aenv)).foldl
+              (fun acc k => Circ.seq acc (if q.eval ((v, k) :: env) aenv
+                 then Circ.cif (.lit (c.eval ((v, k) :: env) aenv))
+                        (Circ.instantiate genv aenv n ((v, k) :: env) b)
+                 else Circ.skip)) Circ.skip) s = _
+          rw [denote_foldl_seq]
+          show _ = (List.range (n0.eval env aenv)).foldl
+            (fun acc k => if q.eval ((v, k) :: env) aenv then
+              (if acc.2 (c.eval ((v, k) :: env) aenv) then Circ.denote ((v, k) :: env) aenv b acc
+               else acc) else acc) s
+          refine foldl_congr_fn _ _ (fun st k => ?_) _ _
+          by_cases hq : q.eval ((v, k) :: env) aenv = true
+          · simp only [hq, if_true]
+            show (if st.2 ((GExpr.lit (c.eval ((v, k) :: env) aenv)).eval env aenv)
+                  then Circ.denote env aenv (Circ.instantiate genv aenv n ((v, k) :: env) b) st
+                  else st) = _
+            rw [denote_env_congr _ (ground_instantiate genv aenv n b hcall hdb _) env _ aenv st,
+              ih b hnc hdb _ st]
+            rfl
+          · simp only [hq, Bool.false_eq_true, if_false]
+            rfl
 
 /-! ## §6. ANTI-VACUITY and ATTRIBUTABLE NEGATIVE CONTROLS
 

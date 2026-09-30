@@ -143,6 +143,7 @@ theorem unitaryLineC_lowers_measFree (aenv : ArrEnv) (dim : Nat) :
   | Rz q k => intro _ _ _; exact ⟨_, rfl, rfl⟩
   | measure q c => intro h; simp [unitaryLineC] at h
   | cif c b _ => intro h; simp [unitaryLineC] at h
+  | cifPar _ _ _ _ _ _ => intro h; simp [unitaryLineC] at h
   | prim n as => intro h; simp [unitaryLineC] at h
   | call n as => intro h; simp [unitaryLineC] at h
   | ctrl q b _ =>

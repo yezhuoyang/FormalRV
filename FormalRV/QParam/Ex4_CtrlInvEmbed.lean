@@ -305,7 +305,7 @@ theorem cost_accepts_ctrl_on_own_wire (env : VarEnv) (aenv : ArrEnv) (q : GExpr)
     environment is irrelevant; `Circ.wires` is the repo's own footprint function. -/
 def CtrlDisjoint (env : VarEnv) (aenv : ArrEnv) : Circ → Prop
   | .ctrl q b => (q.eval env aenv) ∉ b.wires env aenv ∧ CtrlDisjoint env aenv b
-  | .cif _ b | .embed _ b => CtrlDisjoint env aenv b
+  | .cif _ b | .embed _ b | .cifPar _ _ _ _ b => CtrlDisjoint env aenv b
   | .ite _ a b | .seq a b => CtrlDisjoint env aenv a ∧ CtrlDisjoint env aenv b
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => CtrlDisjoint env aenv b
   | _ => True
@@ -530,6 +530,7 @@ theorem reverse_involutive_on_ground :
   induction c with
   | skip | X _ | CX _ _ | CCX _ _ _ | H _ | Rz _ _ | measure _ _ | prim _ _ => intro _; rfl
   | call _ _ => intro h; simp [isGround] at h
+  | cifPar _ _ _ _ _ _ => intro h; simp [isGround] at h
   | cif c b ih =>
       intro h
       simp only [isGround, Bool.and_eq_true] at h
@@ -715,6 +716,7 @@ def flatAt : Nat → Circ → Circ
   | _, .prim n args         => .prim n args
   | _, .call n args m       => .call n args m
   | d, .cif c b             => .cif (shiftLit d c) (flatAt d b)
+  | d, .cifPar v n c q b    => .cifPar v n (shiftLit d c) q (flatAt d b)
   | d, .ctrl q b            => .ctrl (shiftLit d q) (flatAt d b)
   | d, .embed (.lit m) b    => flatAt (d + m) b
   | d, .embed o b           => .embed o (flatAt d b)
@@ -727,7 +729,7 @@ def flatAt : Nat → Circ → Circ
 /-- No `embed` node anywhere. -/
 def isFlat : Circ → Bool
   | .embed _ _           => false
-  | .cif _ b | .ctrl _ b => isFlat b
+  | .cif _ b | .ctrl _ b | .cifPar _ _ _ _ b => isFlat b
   | .ite _ a b | .seq a b => isFlat a && isFlat b
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => isFlat b
   | _                    => true
@@ -767,6 +769,7 @@ theorem flatAt_comp : ∀ (c : Circ), isGround c = true → ∀ d1 d2 : Nat,
       simp only [flatAt, shiftLit_assoc d1 d2 q h.1, shiftLit_assoc d1 d2 c h.2]
   | prim _ _ => intro _ _ _; rfl
   | call _ _ => intro h; simp [isGround] at h
+  | cifPar _ _ _ _ _ _ => intro h; simp [isGround] at h
   | cif c b ih =>
       intro h d1 d2
       simp only [isGround, Bool.and_eq_true] at h
@@ -810,6 +813,7 @@ theorem isFlat_flatAt : ∀ (c : Circ), isGround c = true → ∀ d : Nat,
   | skip | X _ | H _ => intro _ _; rfl
   | CX _ _ | CCX _ _ _ | Rz _ _ | measure _ _ | prim _ _ => intro _ _; rfl
   | call _ _ => intro h; simp [isGround] at h
+  | cifPar _ _ _ _ _ _ => intro h; simp [isGround] at h
   | cif c b ih =>
       intro h d
       simp only [isGround, Bool.and_eq_true] at h
@@ -875,6 +879,7 @@ theorem isGround_flatAt : ∀ (c : Circ), isGround c = true → ∀ d : Nat,
       exact ⟨isLitE_shiftLit d q h.1, isLitE_shiftLit d c h.2⟩
   | prim _ _ => intro h _; exact h
   | call _ _ => intro h; simp [isGround] at h
+  | cifPar _ _ _ _ _ _ => intro h; simp [isGround] at h
   | cif c b ih =>
       intro h d
       simp only [isGround, Bool.and_eq_true] at h
@@ -927,6 +932,7 @@ theorem classicalOK_flatAt : ∀ (c : Circ), Circ.classicalOK c = true → ∀ d
   | prim _ _ => intro h; simp [Circ.classicalOK] at h
   | call _ _ => intro h; simp [Circ.classicalOK] at h
   | cif _ b ih => intro h d; exact ih h d
+  | cifPar _ _ _ _ _ _ => intro h; simp [Circ.classicalOK, Circ.recReadOK] at h
   | ctrl _ b ih => intro h d; exact ih h d
   | embed o b ih =>
       intro h d

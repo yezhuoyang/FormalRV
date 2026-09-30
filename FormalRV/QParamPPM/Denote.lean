@@ -172,6 +172,13 @@ def QParamPPMAST.denote (env : VarEnv) (aenv : ArrEnv) : QParamPPMAST → PSt �
           | .z => acc
           | _  => acc.flipQ f.reg (f.qubit.eval env aenv)) s
       else s
+  -- ★ A RECORD PARITY — a classical step: the XOR of the source records `src(v)` over the `v < n`
+  --   with `cond(v)`, written to `dst`.  No wire moves.
+  | .parityC v n src q dst, s =>
+      s.wrC dst.reg (dst.idx.eval env aenv)
+        ((List.range (n.eval env aenv)).foldl (fun acc k =>
+          if q.eval ((v, k) :: env) aenv
+          then xor acc (s.rdC src.reg (src.idx.eval ((v, k) :: env) aenv)) else acc) false)
   -- ★ THE OUTCOME-CONDITIONED FORM — `Circ.denote`'s `.cif`, reading the register the site names.
   | .cond cs b, s => if s.rdC cs.reg (cs.idx.eval env aenv) then b.denote env aenv s else s
   -- ⚠ A CALL HAS NO MEANING UNTIL INLINED — `Circ.denote` makes the same choice for `.call`.
@@ -205,6 +212,8 @@ it: every constructor `denote` sends to the identity is refused here. -/
 def QParamPPMAST.basisDefinedN : QParamPPMAST → Bool
   | .rot _ | .ppmRot _ _ _ _ _ _ _ _ | .prepMagic _ _ | .call _ _ _ => false
   | .gate _ | .meas _ _ | .nop => true
+  -- ★ a record parity moves no wire; its value action is exact
+  | .parityC _ _ _ _ _ => true
   -- ★ a product measurement is basis-definable exactly when it is all-`Z`
   | .measP P _ => P.all (fun f => f.kind == .z)
   -- ★ a frame is, when every factor's value action is a flip or nothing — `Y` carries an `i`
@@ -616,6 +625,7 @@ def Circ.basisSafe : Circ → Bool
   | .skip | .measure _ _ | .call _ _ _ => true
   | .X _ => true
   | .CX _ _ | .CCX _ _ _ | .H _ | .Rz _ _ | .ctrl _ _ | .prim _ _ => false
+  | .cifPar _ _ _ _ _ => false
   | .cif _ b | .embed _ b => Circ.basisSafe b
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => Circ.basisSafe b
   | .ite _ x y => Circ.basisSafe x && Circ.basisSafe y
@@ -745,6 +755,7 @@ theorem toPPMPending_isPauli :
   | Rz q k => intro hg; simp [Circ.basisSafe] at hg
   | ctrl a bb _ => intro hg; simp [Circ.basisSafe] at hg
   | prim n args => intro hg; simp [Circ.basisSafe] at hg
+  | cifPar _ _ _ _ _ _ => intro hg; simp [Circ.basisSafe] at hg
   | measure q c => intro _ pend hp t p' h; cases h; exact PendingRun.emptyAt_isPauli _
   | call nm as m => intro _ pend hp t p' h; cases h; exact PendingRun.emptyAt_isPauli _
   | cif cc b _ =>
@@ -841,6 +852,7 @@ theorem toPPMPending_denote {aenv : ArrEnv} :
   | Rz q k => intro hg; simp [Circ.basisSafe] at hg
   | ctrl a bb _ => intro hg; simp [Circ.basisSafe] at hg
   | prim n args => intro hg; simp [Circ.basisSafe] at hg
+  | cifPar _ _ _ _ _ _ => intro hg; simp [Circ.basisSafe] at hg
   | measure q c =>
       intro _ pend _ t p' h env s
       cases h

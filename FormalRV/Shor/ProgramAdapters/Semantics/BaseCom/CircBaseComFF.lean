@@ -142,6 +142,22 @@ noncomputable def toBaseComFF (aenv : ArrEnv) (dim : Nat) (recBase : Nat) :
       match toBaseComFF aenv dim recBase b env off with
       | some b' => some (Com.meas (recBase + c.eval env aenv) b' Com.cskip)
       | none    => none
+  -- ★ a record parity, per record, branching on each selected RECORD wire — `Circ.toBaseCom`'s
+  --   `.cifPar` arm with this rail's record resolution, and like it only over an admitted body.
+  | .cifPar v n c q b, env, off =>
+      match Circ.parBody b with
+      | false => none
+      | true =>
+      (List.range (n.eval env aenv)).foldl
+        (fun acc k =>
+          match acc, (if q.eval ((v, k) :: env) aenv then
+                        (match toBaseComFF aenv dim recBase b ((v, k) :: env) off with
+                         | some b' => some (Com.meas (recBase + c.eval ((v, k) :: env) aenv) b' Com.cskip)
+                         | none    => none)
+                      else some Com.cskip) with
+          | some x, some y => some (Com.useq x y)
+          | _, _ => none)
+        (some Com.cskip)
   | .ctrl q (.Rz t k), env, off =>
       let lam : ℝ := -(Real.pi / (2 : ℝ) ^ (k.eval env aenv))
       let cq := off + q.eval env aenv
@@ -518,6 +534,25 @@ theorem toBaseComFF_forRangeH_foldr (aenv : ArrEnv) (dim recBase : Nat) (env : V
 
 #verify_clean FormalRV.Shor.ProgramAdapters.CircBaseComFF.toBaseComFF_forRangeH_foldr
 
+
+/-- A left fold of `Com.useq` over cells that all lower lowers. -/
+private theorem ff_parity_fold_isSome {dim : Nat} (cell : Nat → Option (BaseCom dim))
+    (hc : ∀ k, (cell k).isSome = true) :
+    ∀ (l : List Nat) (seed : Option (BaseCom dim)), seed.isSome = true →
+      (l.foldl (fun acc k => match acc, cell k with
+                             | some x, some y => some (Com.useq x y)
+                             | _, _ => none) seed).isSome = true := by
+  intro l
+  induction l with
+  | nil => intro seed h; exact h
+  | cons k ks ih =>
+      intro seed h
+      simp only [List.foldl_cons]
+      apply ih
+      obtain ⟨x, hx⟩ := Option.isSome_iff_exists.mp h
+      obtain ⟨y, hy⟩ := Option.isSome_iff_exists.mp (hc k)
+      rw [hx, hy]; rfl
+
 /-- **★★★★★ `lowerReady` IS SOUND FOR THE FF LOWERING TOO** — the same decidable syntactic guard
     certifies that the feed-forward-faithful image exists, at every dimension, record base,
     environment and offset.
@@ -540,6 +575,23 @@ theorem lowerReady_soundFF (aenv : ArrEnv) (dim recBase : Nat) :
   | cif c b ih =>
       intro hlr env off
       exact cif_toBaseComFF_isSome aenv dim recBase env off c b (ih hlr env off)
+  | cifPar v n c q b _ =>
+      intro hlr env off
+      have hb : ∀ e o, (toBaseComFF aenv dim recBase b e o).isSome = true := by
+        intro e o
+        match b, hlr with
+        | .X _, _ => rfl
+        | .CX _ _, _ => rfl
+        | .Rz _ _, _ => rfl
+        | .ctrl _ (.Rz _ _), _ => rfl
+      show (match Circ.parBody b with | false => none | true => _).isSome = true
+      rw [hlr]
+      refine ff_parity_fold_isSome _ (fun k => ?_) _ (some Com.cskip) rfl
+      dsimp only
+      split
+      · obtain ⟨y, hy⟩ := Option.isSome_iff_exists.mp (hb ((v, k) :: env) off)
+        rw [hy]; rfl
+      · rfl
   | ctrl cq b _ =>
       intro hlr env off
       obtain ⟨t, k, rfl⟩ := ctrlRz_inv b hlr
@@ -622,6 +674,9 @@ this file. -/
 def measWires (aenv : ArrEnv) : Circ → VarEnv → Nat → List Nat
   | .measure q _, env, off => [off + q.eval env aenv]
   | .cif _ b,   env, off => measWires aenv b env off
+  | .cifPar v n _ q b, env, off =>
+      (List.range (n.eval env aenv)).flatMap (fun k =>
+        if q.eval ((v, k) :: env) aenv then measWires aenv b ((v, k) :: env) off else [])
   | .ctrl _ b,  env, off => measWires aenv b env off
   | .embed o b, env, off => measWires aenv b env (off + o.eval env aenv)
   | .ite p a b, env, off =>
@@ -644,6 +699,11 @@ def measWires (aenv : ArrEnv) : Circ → VarEnv → Nat → List Nat
     the orphan audit below is about. -/
 def cifGuardWires (aenv : ArrEnv) : Circ → VarEnv → Nat → List Nat
   | .cif c b,   env, off => (off + c.eval env aenv) :: cifGuardWires aenv b env off
+  | .cifPar v n c q b, env, off =>
+      (List.range (n.eval env aenv)).flatMap (fun k =>
+        if q.eval ((v, k) :: env) aenv
+        then (off + c.eval ((v, k) :: env) aenv) :: cifGuardWires aenv b ((v, k) :: env) off
+        else [])
   | .ctrl _ b,  env, off => cifGuardWires aenv b env off
   | .embed o b, env, off => cifGuardWires aenv b env (off + o.eval env aenv)
   | .ite p a b, env, off =>
@@ -731,7 +791,7 @@ adaptive `if …mx_rz(): lookup ; compare ; release` from ordinary measure-and-r
 /-- Does this circuit contain a Toffoli anywhere? -/
 def hasToffoli : Circ → Bool
   | .CCX _ _ _ => true
-  | .cif _ b | .ctrl _ b | .embed _ b => hasToffoli b
+  | .cif _ b | .ctrl _ b | .embed _ b | .cifPar _ _ _ _ b => hasToffoli b
   | .ite _ a b | .seq a b => hasToffoli a || hasToffoli b
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => hasToffoli b
   | _ => false
@@ -740,6 +800,7 @@ def hasToffoli : Circ → Bool
     reversible arithmetic (detected by a `CCX`) rather than a correction? -/
 def hasComputeBodiedCif : Circ → Bool
   | .cif _ b => hasToffoli b || hasComputeBodiedCif b
+  | .cifPar _ _ _ _ b => hasToffoli b || hasComputeBodiedCif b
   | .ctrl _ b | .embed _ b => hasComputeBodiedCif b
   | .ite _ a b | .seq a b => hasComputeBodiedCif a || hasComputeBodiedCif b
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => hasComputeBodiedCif b

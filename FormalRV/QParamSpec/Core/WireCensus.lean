@@ -40,7 +40,7 @@ def fullEnv : GadgetEnv :=
 
 private def directCalls : Circ → List String
   | .call n _ _ => [n]
-  | .cif _ b | .ctrl _ b | .embed _ b => directCalls b
+  | .cif _ b | .ctrl _ b | .embed _ b | .cifPar _ _ _ _ b => directCalls b
   | .ite _ a b | .seq a b => directCalls a ++ directCalls b
   | .forRange _ _ _ b | .forRangeH _ _ _ b => directCalls b
   | .forRangeDown _ _ b => directCalls b
@@ -91,7 +91,7 @@ def wireExprsLocal : Circ → List GExpr
   | .CCX a b c => [a, b, c]
   | .measure q _ => [q]
   | .ctrl c b => c :: wireExprsLocal b
-  | .cif _ b | .embed _ b => wireExprsLocal b
+  | .cif _ b | .embed _ b | .cifPar _ _ _ _ b => wireExprsLocal b
   | .ite _ a b | .seq a b => wireExprsLocal a ++ wireExprsLocal b
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => wireExprsLocal b
   | _ => []
@@ -103,7 +103,7 @@ def wireExprsLocal : Circ → List GExpr
     wire expression that is really there.  (Measured: `groverH` 29 → 28 before this line.) -/
 def callSites : Circ → List (String × List GExpr)
   | .call n args _ => [(if isRev n then dropRev n else n, args)]
-  | .cif _ b | .ctrl _ b | .embed _ b => callSites b
+  | .cif _ b | .ctrl _ b | .embed _ b | .cifPar _ _ _ _ b => callSites b
   | .ite _ a b | .seq a b => callSites a ++ callSites b
   | .forRange _ _ _ b | .forRangeH _ _ _ b => callSites b
   | .forRangeDown _ _ b => callSites b
@@ -236,6 +236,7 @@ partial def walk (env : GadgetEnv) (wp : WireParamMap) (owner : String)
   | .measure q _ => [⟨owner, bs, "measure.q", q⟩]
   | .ctrl c b => ⟨owner, bs, "ctrl.c", c⟩ :: walk env wp owner bs b
   | .cif _ b => walk env wp owner bs b
+  | .cifPar v _ _ _ b => walk env wp owner (v :: bs) b
   | .embed o b => ⟨owner, bs, "embed.off", o⟩ :: walk env wp owner bs b
   | .ite _ a b | .seq a b => walk env wp owner bs a ++ walk env wp owner bs b
   | .forRange v _ _ b | .forRangeH v _ _ b | .forRangeDown v _ b =>
@@ -457,7 +458,7 @@ partial def aliases : Circ → List String
       (match b with
        | .X q | .H q | .Rz q _ => if c == q then [s!"ctrl({GExpr.pretty c},{GExpr.pretty q})"] else []
        | _ => []) ++ aliases b
-  | .cif _ b | .embed _ b => aliases b
+  | .cif _ b | .embed _ b | .cifPar _ _ _ _ b => aliases b
   | .ite _ a b | .seq a b => aliases a ++ aliases b
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => aliases b
   | _ => []
@@ -470,20 +471,20 @@ private partial def gateCount : Circ → Nat
   | .X _ | .H _ | .Rz _ _ | .CX _ _ | .CCX _ _ _ | .measure _ _ | .prim _ _ => 1
   | .skip => 0
   | .call _ _ _ => 0
-  | .ctrl _ b | .cif _ b | .embed _ b => gateCount b
+  | .ctrl _ b | .cif _ b | .embed _ b | .cifPar _ _ _ _ b => gateCount b
   | .ite _ a b | .seq a b => gateCount a + gateCount b
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => gateCount b
 
 private partial def callCount : Circ → Nat
   | .call _ _ _ => 1
-  | .ctrl _ b | .cif _ b | .embed _ b => callCount b
+  | .ctrl _ b | .cif _ b | .embed _ b | .cifPar _ _ _ _ b => callCount b
   | .ite _ a b | .seq a b => callCount a + callCount b
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => callCount b
   | _ => 0
 
 private partial def ccxCount : Circ → Nat
   | .CCX _ _ _ => 1
-  | .ctrl _ b | .cif _ b | .embed _ b => ccxCount b
+  | .ctrl _ b | .cif _ b | .embed _ b | .cifPar _ _ _ _ b => ccxCount b
   | .ite _ a b | .seq a b => ccxCount a + ccxCount b
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => ccxCount b
   | _ => 0

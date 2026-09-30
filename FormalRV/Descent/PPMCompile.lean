@@ -155,6 +155,7 @@ def Circ.rots? (env : VarEnv) (aenv : ArrEnv) (off : Nat) : Circ → Option (Lis
   | .CCX a b c   => some (gateRots (.CCX (off + a.eval env aenv) (off + b.eval env aenv)
                                           (off + c.eval env aenv)))
   | .H _ | .Rz _ _ | .measure _ _ | .cif _ _ | .call _ _ _ | .prim _ _ => none
+  | .cifPar _ _ _ _ _ => none
   | .ctrl _ _    => none
   | .embed o b   => Circ.rots? env aenv (off + o.eval env aenv) b
   | .ite p a b   => if p.eval env aenv then Circ.rots? env aenv off a
@@ -279,6 +280,8 @@ theorem S_H (env aenv off) (q : GExpr) : SoundAt env aenv off (.H q) := rfl
 theorem S_Rz (env aenv off) (q k : GExpr) : SoundAt env aenv off (.Rz q k) := rfl
 theorem S_Measure (env aenv off) (q c : GExpr) : SoundAt env aenv off (.measure q c) := rfl
 theorem S_Cif (env aenv off) (c : GExpr) (b : Circ) : SoundAt env aenv off (.cif c b) := rfl
+theorem S_CifPar (env aenv off) (v : String) (n c : GExpr) (q : GPred) (b : Circ) :
+    SoundAt env aenv off (.cifPar v n c q b) := rfl
 theorem S_Prim (env aenv off) (n : String) (args : List GExpr) :
     SoundAt env aenv off (.prim n args) := rfl
 theorem S_Call (env aenv off) (n : String) (args : List GExpr) :
@@ -370,6 +373,7 @@ theorem soundAt : ∀ (c : Circ), c.ctrlFree = true →
   | Rz q k => exact fun _ env aenv off => S_Rz env aenv off q k
   | measure q c => exact fun _ env aenv off => S_Measure env aenv off q c
   | cif c b _ => exact fun _ env aenv off => S_Cif env aenv off c b
+  | cifPar v n c q b _ => exact fun _ env aenv off => S_CifPar env aenv off v n c q b
   | prim n args => exact fun _ env aenv off => S_Prim env aenv off n args
   | call n args => exact fun _ env aenv off => S_Call env aenv off n args
   | ctrl c b _ => intro hf; simp [Circ.ctrlFree] at hf

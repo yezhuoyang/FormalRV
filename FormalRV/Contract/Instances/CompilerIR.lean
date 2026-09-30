@@ -145,6 +145,7 @@ theorem circGenerated : ∀ (c : Circ) (ctx : CCtx), Generated circGrammar ctx c
   | Rz q k => exact fun _ => Generated.leaf trivial
   | measure q c => exact fun _ => Generated.leaf trivial
   | cif c b _ => exact fun _ => Generated.leaf trivial
+  | cifPar _ _ _ _ _ _ => exact fun _ => Generated.leaf trivial
   | prim n args => exact fun _ => Generated.leaf trivial
   | call n args => exact fun _ => Generated.leaf trivial
   | ctrl c b _ => exact fun _ => Generated.leaf trivial
@@ -185,6 +186,7 @@ theorem circSoundRules : CompilerRules circGrammar SoundOb where
     | Rz q k => exact fun _ => S_Rz env aenv off q k
     | measure q c => exact fun _ => S_Measure env aenv off q c
     | cif c b => exact fun _ => S_Cif env aenv off c b
+    | cifPar v n c q b => exact fun _ => FormalRV.Descent.S_CifPar env aenv off v n c q b
     | prim n args => exact fun _ => S_Prim env aenv off n args
     | call n args => exact fun _ => S_Call env aenv off n args
     | ctrl c b => intro hf; simp [Circ.ctrlFree] at hf
@@ -400,6 +402,7 @@ theorem circSqRules : CompilerRules circGrammar SqOb where
     | Rz q k => exact P_Rz env aenv off q k
     | measure q c => exact P_Measure env aenv off q c
     | cif c b => exact P_Cif env aenv off c b
+    | cifPar v n c q b => exact P_CifPar env aenv off v n c q b
     | prim n args => exact P_Prim env aenv off n args
     | call n args => exact P_Call env aenv off n args
     | ctrl c b => exact P_Ctrl env aenv off c b

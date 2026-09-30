@@ -281,6 +281,8 @@ def toCircAt (ancBase mBase measAnc : GExpr) : GExpr → QParamPPMAST → Option
   | off, .measP P dst    => some (measPCirc ancBase off mBase measAnc P dst)
   | off, .frameP P       => some (frameCirc ancBase off P)
   | _,   .prepMagic sp a => prepCirc ancBase a sp
+  -- ⚠ A RECORD PARITY IS REFUSED: `Circ` has no classical record write to interpret it by.
+  | _,   .parityC _ _ _ _ _ => none
   | off, .cond cs b      => (toCircAt ancBase mBase measAnc off b).map (Circ.cif (recOf mBase cs))
   | off, .embed o b      => toCircAt ancBase mBase measAnc (.add off o) b
   | off, .app a b        =>
@@ -434,6 +436,7 @@ refused on the `c` register. -/
 def mWrites : QParamPPMAST → List GExpr
   | .measP _ dst => match dst.reg with | .m => [dst.idx] | .c => []
   | .meas _ _    => []          -- `.meas` always names the `c` register
+  | .parityC _ _ _ _ dst => match dst.reg with | .m => [dst.idx] | .c => []
   | .app a b | .ite _ a b => mWrites a ++ mWrites b
   | .cond _ b | .embed _ b => mWrites b
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => mWrites b
@@ -497,6 +500,7 @@ def mWidth : QParamPPMAST → GExpr
   --   `toBaseCom`'s XOR would cancel them IN PAIRS — the exact defect the freshening exists to
   --   prevent, reintroduced through the back door.
   | .prepMagic _ _        => .lit 1
+  | .parityC _ _ _ _ dst  => match dst.reg with | .m => .lit 1 | .c => .lit 0
   | .app a b | .ite _ a b => .add (mWidth a) (mWidth b)
   | .cond _ b | .embed _ b => mWidth b
   | .forRange _ lo hi b   => .mul (.sub hi lo) (mWidth b)
@@ -535,6 +539,22 @@ def allocCircAt (ancBase mBase measAnc : GExpr) :
           some (measPCircAtWire ancBase off measAnc P wire, .add base (.lit 1),
                 (dst.idx, wire) :: cm)
   | off, base, cm, .frameP P       => some (frameCirc ancBase off P, base, cm)
+  -- ★ A RECORD PARITY, GROUNDED.  The destination gets a fresh record wire (clean, as every fresh
+  --   record is), flipped once for each selected source record that reads one: a classically
+  --   controlled `X`, so each record is READ, never coherently copied.  The count is a literal (it
+  --   is, at a parameter point), and the records are unrolled by substituting the binder, so no
+  --   binder is left to capture the wire's expression.  `when m[d]` then finds the wire through
+  --   `cm`, exactly as it finds a measured record's.
+  -- ⚠ refused: a source record in `m` (a `cm` key is syntactic), a destination in `c`, and a count
+  --   that is not a literal.
+  | _, base, cm, .parityC v n s q dst =>
+      match s.reg, dst.reg, n with
+      | .c, .m, .lit len =>
+          let wire := GExpr.add mBase base
+          some ((List.range len).foldl (fun acc k ↦ .seq acc
+              (.ite (q.subst [(v, .lit k)]) (.cif (s.idx.subst [(v, .lit k)]) (.X wire)) .skip)) .skip,
+            .add base (.lit 1), (dst.idx, wire) :: cm)
+      | _, _, _ => none
   -- ⚠⚠⚠ **THE RESET IS THE FIX OF 2026-08-25 — see §5c.**  `prepCirc` is only faithful from `|0>`,
   --   and a `quarterRot` ENDS by measuring `anc[0]` in the X basis, so from the SECOND `prepare` in
   --   a gadget the precondition was violated and the lowering computed something else.  Measured:

@@ -113,6 +113,10 @@ def renderBody : Nat → QParamPPMAST → List String
   --   round-trip refused it -- the register has to be written here.
   | i, .meas q c       => [ind i ++ "measure Z q[" ++ q.pretty ++ "] -> c[" ++ c.pretty ++ "]"]
   | i, .measP P dst    => [ind i ++ "measure " ++ axisOf P ++ " -> " ++ dst.pretty]
+  -- ★ A RECORD PARITY, in the reader's spelling (`docs/design/RECORD_PARITY_GUARD.md` §4).
+  | i, .parityC v n s q d =>
+      [ind i ++ "parity " ++ d.pretty ++ " <- ⊕ " ++ v ++ " < " ++ n.pretty ++ " . ("
+        ++ s.pretty ++ " ∧ " ++ predOf q ++ ")"]
   | i, .frameP P       => [ind i ++ "frame " ++ axisOf P]
   -- ★ THE CLIFFORD FRAME NAMES ITS ANGLE.  `frame Z q[0]` is a PAULI update; an S-type one is a
   --   different group element and must not print the same.

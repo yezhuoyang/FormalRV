@@ -701,7 +701,7 @@ def env3 : VarEnv :=
 def recLits : Circ → List Nat
   | .measure _ (.lit r)                                          => [r]
   | .seq a b | .ite _ a b                                        => recLits a ++ recLits b
-  | .cif _ b | .embed _ b | .ctrl _ b                            => recLits b
+  | .cif _ b | .embed _ b | .ctrl _ b | .cifPar _ _ _ _ b       => recLits b
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => recLits b
   | _                                                            => []
 
@@ -709,7 +709,8 @@ def recLits : Circ → List Nat
 def cifLits : Circ → List Nat
   | .cif (.lit r) b                                              => r :: cifLits b
   | .seq a b | .ite _ a b                                        => cifLits a ++ cifLits b
-  | .cif _ b | .embed _ b | .ctrl _ b                            => cifLits b
+  | .cifPar _ _ (.lit r) _ b                                     => r :: cifLits b
+  | .cif _ b | .embed _ b | .ctrl _ b | .cifPar _ _ _ _ b       => cifLits b
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => cifLits b
   | _                                                            => []
 

@@ -238,6 +238,17 @@ theorem denote_congr : ∀ (c : Circ), c.arrSyms = [] →
           (fun acc k => Circ.denote ((v, k) :: env) x b acc) s = _
       rw [gexpr_eval_congr hi h.1 env x y]
       exact foldl_congr_fn _ _ (fun acc k => ih h.2 _ x y acc) _ s
+  | cifPar v n c q b ih =>
+      intro h env x y s
+      simp only [Circ.arrSyms, List.append_eq_nil_iff] at h
+      show (List.range (n.eval env x)).foldl
+          (fun acc k => if q.eval ((v, k) :: env) x then
+              (if acc.2 (c.eval ((v, k) :: env) x) then Circ.denote ((v, k) :: env) x b acc else acc)
+            else acc) s = _
+      rw [gexpr_eval_congr n h.1.1.1 env x y]
+      exact foldl_congr_fn _ _ (fun acc k => by
+        simp only [gpred_eval_congr q h.1.2 ((v, k) :: env) x y,
+          gexpr_eval_congr c h.1.1.2 ((v, k) :: env) x y, ih h.2 ((v, k) :: env) x y acc]) _ s
 
 /-! ## §3. ★★★ THE GENERALISED BRIDGE -/
 

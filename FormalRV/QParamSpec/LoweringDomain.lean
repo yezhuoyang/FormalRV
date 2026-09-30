@@ -79,6 +79,8 @@ def loopsRun (aenv : ArrEnv) : VarEnv → Circ → Bool
   | env, .seq a b => loopsRun aenv env a && loopsRun aenv env b
   | env, .ite _ a b => loopsRun aenv env a && loopsRun aenv env b
   | env, .cif _ b => loopsRun aenv env b
+  | env, .cifPar v n _ _ b =>
+      (List.range (n.eval env aenv)).all (fun k => loopsRun aenv ((v, k) :: env) b)
   | env, .ctrl _ b => loopsRun aenv env b
   | env, .embed _ b => loopsRun aenv env b
   | _, _ => true
@@ -105,6 +107,7 @@ theorem loopsRun_of_isGround :
   | forRange _ _ _ _ _ => intro h; exact absurd h (by simp [FormalRV.QParam.isGround])
   | forRangeH _ _ _ _ _ => intro h; exact absurd h (by simp [FormalRV.QParam.isGround])
   | forRangeDown _ _ _ _ => intro h; exact absurd h (by simp [FormalRV.QParam.isGround])
+  | cifPar _ _ _ _ _ _ => intro h; exact absurd h (by simp [FormalRV.QParam.isGround])
   | cif _ b ih =>
       intro h aenv env
       exact ih ((by simpa [FormalRV.QParam.isGround] using h : _ ∧ _).2) aenv env
@@ -151,7 +154,7 @@ is a completion of an existing guard, not a tenth one. -/
 def ctrlFree : Circ → Bool
   | .ctrl _ (.Rz _ _) => true
   | .ctrl _ _ => false
-  | .cif _ b | .embed _ b => ctrlFree b
+  | .cif _ b | .embed _ b | .cifPar _ _ _ _ b => ctrlFree b
   | .ite _ a b | .seq a b => ctrlFree a && ctrlFree b
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => ctrlFree b
   | .skip | .X _ | .CX _ _ | .CCX _ _ _ | .H _ | .Rz _ _ | .measure _ _
@@ -290,6 +293,19 @@ theorem toBaseCom_isSome_of_comReady_ctrlFree {dim : Nat} (aenv : ArrEnv) :
       exact foldl_useq_isSome _
         (fun k => ih (by simpa [Circ.comReady] using h1) (by simpa [ctrlFree] using h2) _ off) _
         (some Com.cskip) rfl
+  -- ★ a record parity lowers over an admitted body (`comReady` IS `Circ.parBody` there), whose
+  --   lowering is one unitary leaf at every trip.
+  | cifPar v n c q b _ =>
+      intro h1 _ env off
+      have hpb : Circ.parBody b = true := by simpa [Circ.comReady] using h1
+      show (match Circ.parBody b with | false => none | true => _).isSome = true
+      rw [hpb]
+      refine foldl_useq_isSome _ (fun k => ?_) _ (some Com.cskip) rfl
+      dsimp only
+      split
+      · obtain ⟨U, hU⟩ := Circ.toBaseCom_of_parBody aenv dim hpb ((v, k) :: env) off
+        rw [hU]; rfl
+      · rfl
 
 /-! ### §1b.2 THE DOMAIN, PRESENTED COMPOSITIONALLY — introduction rules, not a predicate
 
@@ -575,6 +591,7 @@ theorem control?_isSome_of_fresh :
   | forRange _ _ _ _ _ => intro h; exact absurd h (by simp [FormalRV.QParam.isGround])
   | forRangeH _ _ _ _ _ => intro h; exact absurd h (by simp [FormalRV.QParam.isGround])
   | forRangeDown _ _ _ _ => intro h; exact absurd h (by simp [FormalRV.QParam.isGround])
+  | cifPar _ _ _ _ _ _ => intro h; exact absurd h (by simp [FormalRV.QParam.isGround])
   | embed o b ih =>
       intro hg hu hcf env off C hC w hw
       refine ih (by simpa [FormalRV.QParam.isGround] using
@@ -933,6 +950,22 @@ theorem costN?_isSome_of_lowers :
           rcases hn with rfl | hm
           · exact ih 0 env off Cb hb (Or.inl rfl)
           · exact absurd hm (by simp [measFree])
+  -- ★ a lowered record parity has an admitted body (`toBaseCom` refuses any other), and an admitted
+  --   body has a price at every control depth — so the one-trip charge is defined wherever the
+  --   parity lowers, selected records or not.
+  | cifPar v n0 ce qe bd _ =>
+      intro n env off C hC _
+      cases hpb : Circ.parBody bd with
+      | false =>
+          exfalso
+          have hnone : (Circ.cifPar v n0 ce qe bd).toBaseCom aenv dim env off = none := by
+            show (match Circ.parBody bd with | false => none | true => _) = none
+            rw [hpb]
+          rw [hnone] at hC; exact absurd hC (by simp)
+      | true =>
+          refine foldl_addL_isSome _ _ (some {}) rfl ?_
+          intro k _
+          exact Circ.costN?_isSome_of_parBody hpb n _ aenv
   -- ★★ THE CASE THE WHOLE THEOREM IS ABOUT.
   | ctrl qe bd ih =>
       intro n env off C hC _

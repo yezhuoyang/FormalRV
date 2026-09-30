@@ -67,6 +67,14 @@ The `wires` analogue of `CallInv.applyNat_congr`.  Same induction, one arm per c
 simpler at every leaf: `wires` builds a list of evaluated indices, so each arm is `eval_congr`
 applied pointwise, with no state and no `funext`. -/
 
+/-- A predicate reads its environment through `GExpr.eval` only. -/
+private theorem pred_eval_congr {e₁ e₂ : VarEnv} (h : EnvEq e₁ e₂) (aenv : ArrEnv) (q : GPred) :
+    q.eval e₁ aenv = q.eval e₂ aenv := by
+  cases q with
+  | testBit c n => simp only [GPred.eval, eval_congr h aenv c, eval_congr h aenv n]
+  | isZero e => simp only [GPred.eval, eval_congr h aenv e]
+  | nonzero e => simp only [GPred.eval, eval_congr h aenv e]
+
 /-- **★ Lookup-equal environments give the same footprint.** -/
 theorem wires_congr : ∀ (c : Circ) {e₁ e₂ : VarEnv}, EnvEq e₁ e₂ → ∀ (aenv : ArrEnv),
     c.wires e₁ aenv = c.wires e₂ aenv := by
@@ -82,6 +90,15 @@ theorem wires_congr : ∀ (c : Circ) {e₁ e₂ : VarEnv}, EnvEq e₁ e₂ → �
       simp only [Circ.wires, eval_congr h aenv a, eval_congr h aenv b, eval_congr h aenv c]
   | measure q c => intro _ _ h aenv; simp only [Circ.wires, eval_congr h aenv q, eval_congr h aenv c]
   | cif c b ih => intro _ _ h aenv; simp only [Circ.wires, eval_congr h aenv c, ih h aenv]
+  | cifPar v n c q b ih =>
+      intro e₁ e₂ h aenv
+      have hb : ∀ k, b.wires ((v, k) :: e₁) aenv = b.wires ((v, k) :: e₂) aenv :=
+        fun k => ih (EnvEq.cons h v k) aenv
+      have hc : ∀ k, c.eval ((v, k) :: e₁) aenv = c.eval ((v, k) :: e₂) aenv :=
+        fun k => eval_congr (EnvEq.cons h v k) aenv c
+      have hq : ∀ k, q.eval ((v, k) :: e₁) aenv = q.eval ((v, k) :: e₂) aenv :=
+        fun k => pred_eval_congr (EnvEq.cons h v k) aenv q
+      simp only [Circ.wires, eval_congr h aenv n, hb, hc, hq]
   | ctrl q b ih => intro _ _ h aenv; simp only [Circ.wires, eval_congr h aenv q, ih h aenv]
   | embed o b ih => intro _ _ h aenv; simp only [Circ.wires, eval_congr h aenv o, ih h aenv]
   | seq a b iha ihb => intro _ _ h aenv; simp only [Circ.wires, iha h aenv, ihb h aenv]
@@ -194,6 +211,29 @@ theorem wires_substE : ∀ (c : Circ) (σ : List (String × GExpr)) (env : VarEn
   | cif c b ih =>
       intro σ env aenv hA ha
       simp only [Circ.substE, Circ.wires, eval_subst_sigma σ env aenv ha, ih σ env aenv hA ha]
+  | cifPar v n c q b ih =>
+      intro σ env aenv hA ha
+      have hv : ∀ p ∈ σ, v ∉ p.2.freeVars [] :=
+        fun p hp hmem => hA p hp v hmem (List.mem_cons_self ..)
+      have hAb : AvoidsB (σ.filter (fun p => p.1 != v)) (loopBinders b) :=
+        AvoidsB.mono (AvoidsB.filter hA _) (fun x hx => List.mem_cons_of_mem v hx)
+      have haf := arrFree_filter (fun p : String × GExpr => p.1 != v) ha
+      have hb : ∀ k, (b.substE (σ.filter (fun p => p.1 != v))).wires ((v, k) :: env) aenv
+          = b.wires ((v, k) :: (sigmaEval σ env ++ env)) aenv := by
+        intro k
+        rw [ih (σ.filter (fun p => p.1 != v)) _ aenv hAb haf, stable_of_avoids hv env _,
+          wires_congr b (envEq_bind v k env σ) aenv]
+      have hc : ∀ k, (c.subst (σ.filter (fun p => p.1 != v))).eval ((v, k) :: env) aenv
+          = c.eval ((v, k) :: (sigmaEval σ env ++ env)) aenv := by
+        intro k
+        rw [eval_subst_sigma _ _ aenv haf c, stable_of_avoids hv env _,
+          eval_congr (envEq_bind v k env σ) aenv c]
+      have hq : ∀ k, (q.subst (σ.filter (fun p => p.1 != v))).eval ((v, k) :: env) aenv
+          = q.eval ((v, k) :: (sigmaEval σ env ++ env)) aenv := by
+        intro k
+        rw [eval_subst_sigma_pred _ _ aenv haf q, stable_of_avoids hv env _,
+          pred_eval_congr (envEq_bind v k env σ) aenv q]
+      simp only [Circ.substE, Circ.wires, eval_subst_sigma σ env aenv ha, hb, hc, hq]
   | ctrl q b ih =>
       intro σ env aenv hA ha
       simp only [Circ.substE, Circ.wires, eval_subst_sigma σ env aenv ha, ih σ env aenv hA ha]

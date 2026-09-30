@@ -97,6 +97,7 @@ theorem costN?_env_congr : ∀ (c : Circ), isGround c = true →
   | forRange v lo hi b ih => intro h _ _ _ _; simp [isGround] at h
   | forRangeH v lo hi b ih => intro h _ _ _ _; simp [isGround] at h
   | forRangeDown v hi b ih => intro h _ _ _ _; simp [isGround] at h
+  | cifPar v n c q b ih => intro h _ _ _ _; simp [isGround] at h
 
 
 /-! ## THE GATE -/

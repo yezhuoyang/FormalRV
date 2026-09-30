@@ -143,6 +143,7 @@ theorem dFrag_pair_channel (dim : Nat) (hd : 0 < dim) :
       case Rz t k =>
           intro _ aenv env off hs; exact pairChan_of_dRev dim hd _ rfl aenv env off hs
       all_goals intro hfrag _ _ _ _; exact absurd hfrag (by simp [dFrag])
+  | cifPar _ _ _ _ _ _ => intro hfrag; exact absurd hfrag (by simp [dFrag])
   | cif cc bb ihb =>
       intro hfrag aenv env off hs
       have hsb : off + cc.eval env aenv < dim ∧ dSafe dim off bb env aenv := hs

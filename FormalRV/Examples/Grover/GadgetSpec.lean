@@ -1266,7 +1266,7 @@ theorem revOK_reverse : ∀ c : Circ, revOK c = true → revOK c.reverse = true 
       simp only [revOK, Bool.and_eq_true]
       exact ⟨ihb h.2, iha h.1⟩
   | prim _ _ | call _ _ _ | cif _ _ _ | ctrl _ _ _ | embed _ _ _ | ite _ _ _ _ _
-  | forRange _ _ _ _ _ | forRangeH _ _ _ _ _ | forRangeDown _ _ _ _ =>
+  | forRange _ _ _ _ _ | forRangeH _ _ _ _ _ | forRangeDown _ _ _ _ | cifPar _ _ _ _ _ _ =>
       intro h; simp [revOK] at h
 
 theorem lower_revOK {dim : Nat} (aenv : ArrEnv) : ∀ (c : Circ) (env : VarEnv) (off : Nat),
@@ -1279,7 +1279,7 @@ theorem lower_revOK {dim : Nat} (aenv : ArrEnv) : ∀ (c : Circ) (env : VarEnv) 
       simp only [revOK, Bool.and_eq_true] at h
       exact FormalRV.QParamSpec.lower_seq aenv (iha env off h.1) (ihb env off h.2)
   | prim _ _ | call _ _ _ | cif _ _ _ | ctrl _ _ _ | embed _ _ _ | ite _ _ _ _ _
-  | forRange _ _ _ _ _ | forRangeH _ _ _ _ _ | forRangeDown _ _ _ _ =>
+  | forRange _ _ _ _ _ | forRangeH _ _ _ _ _ | forRangeDown _ _ _ _ | cifPar _ _ _ _ _ _ =>
       intro _ _ h; simp [revOK] at h
 
 /-- ★ The `revOK` structural column as an instance of the ONE traversal (carrier `Unit`: a
@@ -2080,7 +2080,7 @@ theorem costN_env_irrel (aenv : ArrEnv) (env env' : VarEnv) : ∀ (c : Circ),
       cases k <;> simp [FormalRV.QParam.isLitE] at hk
       rfl
   | call _ _ _ | ite _ _ _ _ _ | forRange _ _ _ _ _ | forRangeH _ _ _ _ _
-  | forRangeDown _ _ _ _ => intro h; simp [FormalRV.QParam.isGround] at h
+  | forRangeDown _ _ _ _ | cifPar _ _ _ _ _ _ => intro h; simp [FormalRV.QParam.isGround] at h
   | cif c b ih =>
       intro h n
       simp only [FormalRV.QParam.isGround, Bool.and_eq_true] at h
@@ -3593,6 +3593,17 @@ theorem opSupports_countP_eq_costN_toff :
         (fun k => FormalRV.Shor.Program.Layering.opSupports ((v, k) :: env) aenv off ctrls deps bd)
         (fun k => Circ.costN? ctrls.length ((v, k) :: env) aenv bd)
         (fun k => ih ((v, k) :: env) aenv off ctrls deps)
+        (some []) (some ({} : Cost)) rfl
+  | cifPar v n0 ce qe bd ih =>
+      intro env aenv off ctrls deps
+      exact opSupports_countP_fold (List.range 1)
+        (fun k => FormalRV.Shor.Program.Layering.opSupports
+          ((v, (GExpr.lit 0).eval env aenv + k) :: env) aenv off ctrls
+          (((List.range (n0.eval env aenv)).filterMap (fun j =>
+              if qe.eval ((v, j) :: env) aenv then some (off + ce.eval ((v, j) :: env) aenv)
+              else none)) ++ deps) bd)
+        (fun k => Circ.costN? ctrls.length ((v, (GExpr.lit 0).eval env aenv + k) :: env) aenv bd)
+        (fun k => ih _ aenv off ctrls _)
         (some []) (some ({} : Cost)) rfl
   -- ⚠ THIS ARM USED TO BE `rfl`, BECAUSE BOTH WALKS RETURNED `none` ON EVERY `.inv`.  Since the
   -- 2026-08-17 widening both RECURSE instead, under the same guard `Circ.revCostOk` — so the arm

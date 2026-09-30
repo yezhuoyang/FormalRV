@@ -76,6 +76,7 @@ def recSlots : Circ → List GExpr
   | .seq a b            => recSlots a ++ recSlots b
   | .ite _ a b          => recSlots a ++ recSlots b
   | .cif _ b            => recSlots b
+  | .cifPar _ _ _ _ b   => recSlots b
   | .embed _ b          => recSlots b
   | .ctrl _ b           => recSlots b
   | .forRange _ _ _ b   => recSlots b

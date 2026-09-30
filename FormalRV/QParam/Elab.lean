@@ -380,6 +380,15 @@ theorem elab_forRangeDown (v : String) (hi : GExpr) (b : Circ) :
     elabAt genv aenv (f + 1) env (.forRangeDown v hi b)
       = unrollDown (fun k => elabAt genv aenv f ((v, k) :: env) b) (hi.eval env aenv) := rfl
 
+/-- **A RECORD PARITY ELABORATES TO ITS PER-RECORD `cif` CHAIN** — the ascending unrolling (§5) of
+    one cell per `k < n`: `cif c[rec(k)] body` when `cond(k)` holds, `skip` otherwise.  The body is
+    elaborated with the binder bound to `k`, exactly as a `forRange` cell. -/
+theorem elab_cifPar (v : String) (n c : GExpr) (q : GPred) (b : Circ) :
+    elabAt genv aenv (f + 1) env (.cifPar v n c q b)
+      = unrollAsc (fun k => if q.eval ((v, k) :: env) aenv
+             then .cif (.lit (c.eval ((v, k) :: env) aenv)) (elabAt genv aenv f ((v, k) :: env) b)
+             else .skip) (n.eval env aenv) := rfl
+
 /-! ### The peel rules — what induction on a loop bound uses -/
 
 theorem unrollAsc_zero (g : Nat → Circ) : unrollAsc g 0 = .skip := rfl
@@ -469,6 +478,8 @@ def isGround : Circ → Bool
   -- refusal (`elab_call_place_refuses_is_the_identity`).
   | .call _ _ _          => false
   | .cif c b             => isLitE c && isGround b
+  -- ★ an elaborated parity is its `cif` chain, so the node itself never survives elaboration.
+  | .cifPar _ _ _ _ _    => false
   | .ctrl q b            => isLitE q && isGround b
   | .embed o b           => isLitE o && isGround b
   | .ite _ _ _           => false
@@ -494,7 +505,7 @@ theorem elab_call_place_refuses_is_not_ground {n : String} {d : GadgetDef}
 def depth : Circ → Nat
   | .skip | .X _ | .CX _ _ | .CCX _ _ _ | .H _ | .Rz _ _ | .measure _ _
   | .prim _ _ | .call _ _ _ => 1
-  | .cif _ b | .ctrl _ b | .embed _ b => depth b + 1
+  | .cif _ b | .ctrl _ b | .embed _ b | .cifPar _ _ _ _ b => depth b + 1
   | .ite _ a b | .seq a b => max (depth a) (depth b) + 1
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => depth b + 1
 
@@ -518,6 +529,7 @@ theorem depth_substE : ∀ (c : Circ) (σ : List (String × GExpr)), depth (c.su
   | forRange _ _ _ b ih => intro σ; simp only [Circ.substE, depth, ih]
   | forRangeH _ _ _ b ih => intro σ; simp only [Circ.substE, depth, ih]
   | forRangeDown _ _ b ih => intro σ; simp only [Circ.substE, depth, ih]
+  | cifPar _ _ _ _ b ih => intro σ; simp only [Circ.substE, depth, ih]
 
 private theorem succ_of_depth_le {c : Circ} {n : Nat} (h : depth c ≤ n) : ∃ m, n = m + 1 := by
   have := depth_pos c
@@ -602,6 +614,7 @@ theorem elab_id_of_ground :
   | forRange v lo hi b _ => intro h; simp [isGround] at h
   | forRangeH v lo hi b _ => intro h; simp [isGround] at h
   | forRangeDown v hi b _ => intro h; simp [isGround] at h
+  | cifPar _ _ _ _ _ _ => intro h; simp [isGround] at h
 
 /-! ### Elaboration REACHES the ground form -/
 
@@ -656,6 +669,7 @@ theorem isGround_reverse : ∀ (c : Circ), isGround c = true → isGround c.reve
   | forRange _ _ _ _ _ => intro h; simp [isGround] at h
   | forRangeH _ _ _ _ _ => intro h; simp [isGround] at h
   | forRangeDown _ _ _ _ => intro h; simp [isGround] at h
+  | cifPar _ _ _ _ _ _ => intro h; simp [isGround] at h
 
 theorem isLitE_lit (n : Nat) : isLitE (.lit n) = true := rfl
 
@@ -740,6 +754,19 @@ theorem ground_of_elab :
       simp only [depth, Nat.add_le_add_iff_right] at hn
       rw [elab_forRangeDown]
       exact isGround_unrollDown (fun k => ih h m hn _) _
+  | cifPar v n0 c q b ih =>
+      intro h n hn env
+      obtain ⟨m, rfl⟩ := succ_of_depth_le hn
+      simp only [depth, Nat.add_le_add_iff_right] at hn
+      rw [elab_cifPar]
+      refine isGround_unrollAsc (g := fun k => if q.eval ((v, k) :: env) aenv
+          then .cif (.lit (c.eval ((v, k) :: env) aenv)) (elabAt genv aenv m ((v, k) :: env) b)
+          else .skip) (fun k => ?_) _
+      dsimp only
+      cases hq : q.eval ((v, k) :: env) aenv
+      · simp [isGround]
+      · simp only [if_true, isGround, Bool.and_eq_true]
+        exact ⟨isLitE_lit _, ih h m hn _⟩
 
 /-! ## §7. FUEL SATURATION
 
@@ -838,6 +865,13 @@ theorem elab_saturates :
            = (fun k => elabAt genv aenv m ((v, k) :: env) b) :=
         funext fun k => ih h m m' hn (by omega) _
       rw [this]
+  | cifPar v n0 c q b ih =>
+      intro h n n' hn hnn' env
+      obtain ⟨m, rfl⟩ := succ_of_depth_le hn
+      obtain ⟨m', rfl⟩ := succ_of_depth_le (Nat.le_trans hn hnn')
+      simp only [depth, Nat.add_le_add_iff_right] at hn
+      rw [elab_cifPar, elab_cifPar]
+      simp only [ih h m m' hn (by omega)]
 
 /-! ## §7b. FUEL MONOTONICITY **PAST A CALL**
 
@@ -889,6 +923,7 @@ theorem isGround_reverse_eq : ∀ (c : Circ), isGround c.reverse = isGround c :=
   | forRange _ _ _ _ _ => rfl
   | forRangeH _ _ _ _ _ => rfl
   | forRangeDown _ _ _ _ => rfl
+  | cifPar _ _ _ _ _ _ => rfl
 
 /-! ### The loop arms need cell congruence, and the CONVERSE of §6's `isGround_unroll*`
 
@@ -1071,6 +1106,14 @@ theorem elab_ge_of_ground (genv : GadgetEnv) (aenv : ArrEnv) :
           rw [elab_forRangeDown, elab_forRangeDown, unrollDown, unrollDown] at *
           exact downFrom_congr _ _ (fun k hk =>
             ih b _ (isGround_downFrom_cell _ _ h k hk) g' hfg)
+      | cifPar v n0 c q b =>
+          rw [elab_cifPar, elab_cifPar] at *
+          refine unrollAsc_congr _ (fun k hk => ?_)
+          have hc := isGround_unrollAsc_cell _ h k hk
+          cases hq : q.eval ((v, k) :: env) aenv
+          · simp only [Bool.false_eq_true, if_false]
+          · simp only [hq, if_true, isGround, Bool.and_eq_true] at hc ⊢
+            rw [ih b _ hc.2 g' hfg]
 
 theorem elab_add_of_ground (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat) (env : VarEnv) (c : Circ)
     (h : isGround (elabAt genv aenv f env c) = true) (k : Nat) :
@@ -1161,6 +1204,7 @@ theorem isGround_substE : ∀ (c : Circ) (σ : List (String × GExpr)),
   | forRange _ _ _ _ _ => intro _ h; simp [isGround] at h
   | forRangeH _ _ _ _ _ => intro _ h; simp [isGround] at h
   | forRangeDown _ _ _ _ => intro _ h; simp [isGround] at h
+  | cifPar _ _ _ _ _ _ => intro _ h; simp [isGround] at h
 
 private theorem subst_idxVar_filter (σ : List (String × GExpr)) :
     (GExpr.var idxVar).subst (σ.filter (fun p => p.1 != idxVar)) = GExpr.var idxVar := by
@@ -1206,6 +1250,7 @@ def groundAfter (genv : GadgetEnv) : Nat → Circ → Bool
   | f+1, .forRange _ _ _ b => groundAfter genv f b
   | f+1, .forRangeH _ _ _ b => groundAfter genv f b
   | f+1, .forRangeDown _ _ b => groundAfter genv f b
+  | f+1, .cifPar _ _ _ _ b => groundAfter genv f b
   | f+1, .call n _ m =>
       match genv.find (if isRev n then dropRev n else n) with
       | some d => m.isId && groundAfter genv f d.body
@@ -1233,6 +1278,7 @@ theorem groundAfter_substE (genv : GadgetEnv) :
       | forRange v lo hi b => exact ih b _ h
       | forRangeH v lo hi b => exact ih b _ h
       | forRangeDown v hi b => exact ih b _ h
+      | cifPar v n c q b => exact ih b _ h
       | call n args m =>
           simp only [Circ.substE, groundAfter] at h ⊢
           cases hfind : genv.find (if isRev n then dropRev n else n) with
@@ -1295,6 +1341,16 @@ theorem isGround_of_groundAfter (genv : GadgetEnv) (aenv : ArrEnv) :
       | forRangeDown v hi b =>
           rw [elab_forRangeDown]
           exact isGround_unrollDown (fun k => ih b h _) _
+      | cifPar v n0 c q b =>
+          rw [elab_cifPar]
+          refine isGround_unrollAsc (g := fun k => if q.eval ((v, k) :: env) aenv
+              then .cif (.lit (c.eval ((v, k) :: env) aenv)) (elabAt genv aenv f ((v, k) :: env) b)
+              else .skip) (fun k => ?_) _
+          dsimp only
+          cases hq : q.eval ((v, k) :: env) aenv
+          · simp [isGround]
+          · simp only [if_true, isGround, Bool.and_eq_true]
+            exact ⟨isLitE_lit _, ih b h _⟩
       | call n args m =>
           simp only [groundAfter] at h
           simp only [elabAt, Circ.instantiate]

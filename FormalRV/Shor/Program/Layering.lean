@@ -181,6 +181,19 @@ def opSupports (env : VarEnv) (aenv : ArrEnv) (off : Nat) (ctrls deps : List Nat
   -- `costN?` charges the body would REFUTE that theorem at `.inv (.CCX a b d)`.
   | .cif c b     =>
       if ctrls.isEmpty then opSupports env aenv off [] ((off + c.eval env aenv) :: deps) b else none
+  -- ★★ PAIRED with `costN?`'s `.cifPar` arm: the body ONCE, depending on every selected record.
+  --   The body under the binder, as the one-trip loop `v ∈ [0, 1)` the cost walk charges, at the
+  --   same control depth.
+  | .cifPar v n c q b =>
+      (List.range 1).foldl
+        (fun acc k =>
+          match acc, opSupports ((v, (GExpr.lit 0).eval env aenv + k) :: env) aenv off ctrls
+              (((List.range (n.eval env aenv)).filterMap (fun j =>
+                  if q.eval ((v, j) :: env) aenv then some (off + c.eval ((v, j) :: env) aenv)
+                  else none)) ++ deps) b with
+          | some x, some y => some (x ++ y)
+          | _, _ => none)
+        (some [])
   | .ctrl q b    => opSupports env aenv off ((off + q.eval env aenv) :: ctrls) deps b
   | .embed o b   => opSupports env aenv (off + o.eval env aenv) ctrls deps b
   | .ite p a b   =>

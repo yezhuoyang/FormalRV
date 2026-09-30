@@ -101,6 +101,7 @@ theorem PendingDerivation.complete : ∀ (c : Circ) (p : PendingRun) (t : QParam
   | measure q r => intro p t p' hc; cases hc; exact .measure p q r
   | call name args place => intro p t p' hc; cases hc; exact .call p name args place
   | prim name args => intro p t p' hc; simp only [Circ.toPPMPending, reduceCtorEq] at hc
+  | cifPar v n k q b _ => intro p t p' hc; simp only [Circ.toPPMPending, reduceCtorEq] at hc
   | ctrl a body ih =>
       intro p t p' hc
       cases body <;> simp only [Circ.toPPMPending, reduceCtorEq] at hc

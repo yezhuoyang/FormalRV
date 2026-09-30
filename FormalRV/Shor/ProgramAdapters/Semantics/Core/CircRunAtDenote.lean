@@ -258,6 +258,25 @@ theorem foldl_agree (aenv : ArrEnv) (b : Circ)
       rw [hrest.2 i hi]
       exact hb.2.2 i hi
 
+/-- ★ **THE RECORD-PARITY CELL** — one trip of `Circ.cifPar`'s per-record fold is exactly
+    `ite cond (cif rec body) skip`, so its agreement follows from the body's the way the `ite` and
+    `cif` arms do.  Stated on the cell so `runAt_denote_agree`'s `cifPar` arm is one application of
+    `foldl_agree`, like the three loop arms. -/
+theorem runAtDenoteAgree_parCell (aenv : ArrEnv) (q : GPred) (c : GExpr) (b : Circ)
+    (hb : ∀ e, RunAtDenoteAgree e aenv b) (env : VarEnv) :
+    RunAtDenoteAgree env aenv (Circ.ite q (Circ.cif c b) Circ.skip) := by
+  intro off s
+  by_cases hq : q.eval env aenv = true
+  · by_cases h : rd s.c (c.eval env aenv) = true
+    · have hc : cFn s (c.eval env aenv) = true := by simpa [cFn] using h
+      simp only [Circ.runAt, Circ.denote, hq, if_true, h, hc]
+      exact hb env off s
+    · have hc : cFn s (c.eval env aenv) = false := by simpa [cFn] using h
+      simp only [Circ.runAt, Circ.denote, hq, if_true, h, hc, Bool.false_eq_true, if_false]
+      exact ⟨fun _ => rfl, fun _ => rfl, fun _ _ => rfl⟩
+  · simp only [Circ.runAt, Circ.denote, hq, Bool.false_eq_true, if_false]
+    exact ⟨fun _ => rfl, fun _ => rfl, fun _ _ => rfl⟩
+
 /-! ## §3c. ★★★★★ **G1a — CLOSED.** `runAt` and `denote` agree, at every constructor.
 
 Proved by structural induction, universally in the variable environment (the loop arms rebind it,
@@ -364,6 +383,13 @@ theorem runAt_denote_agree (aenv : ArrEnv) :
       intro off s
       have h := foldl_agree aenv b (fun e => runAt_denote_agree aenv b e) off
         (fun k => (v, k) :: env) (List.range (hi.eval env aenv)).reverse s
+      exact ⟨h.1.1, h.1.2, h.2⟩
+  -- ★ the record parity is the fold of its per-record cell (`runAtDenoteAgree_parCell`).
+  | .cifPar v n c q b, env => by
+      intro off s
+      have h := foldl_agree aenv (Circ.ite q (Circ.cif c b) Circ.skip)
+        (runAtDenoteAgree_parCell aenv q c b (fun e => runAt_denote_agree aenv b e)) off
+        (fun k => (v, k) :: env) (List.range (n.eval env aenv)) s
       exact ⟨h.1.1, h.1.2, h.2⟩
 
 /-- ★ **THE HEADLINE, at `off = 0`** — the form every `#guard` in the frozen program is stated at.

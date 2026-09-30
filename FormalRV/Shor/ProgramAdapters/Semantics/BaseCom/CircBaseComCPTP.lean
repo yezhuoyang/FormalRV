@@ -90,6 +90,10 @@ def wireOK (dim : Nat) : Nat → Circ → VarEnv → ArrEnv → Prop
         wireOK dim off b ((v, lo.eval env aenv + k) :: env) aenv
   | off, .forRangeDown v hi b, env, aenv =>
       ∀ k, k < hi.eval env aenv → wireOK dim off b ((v, k) :: env) aenv
+  -- ★ a record parity measures each selected record wire (unshifted, as `toBaseCom` reads it).
+  | off, .cifPar v n c q b, env, aenv =>
+      ∀ k, k < n.eval env aenv → q.eval ((v, k) :: env) aenv = true →
+        c.eval ((v, k) :: env) aenv < dim ∧ wireOK dim off b ((v, k) :: env) aenv
   | _, _, _, _ => False
 
 /-! ## §2. ★★★★★★ THE BRIDGE -/
@@ -198,6 +202,27 @@ theorem toBaseCom_comOK (dim : Nat) (aenv : ArrEnv) :
       cases hC
       exact comOK_foldr _ (List.range _)
         (fun k hk => ih hfb _ off (hw k (List.mem_range.mp hk)) _ (hcell k))
+  | cifPar v n c q b ih =>
+      intro hlr env off hw C hC
+      have hlb : lowerReady b = true := by
+        match b, hlr with
+        | .X _, _ => rfl
+        | .CX _ _, _ => rfl
+        | .Rz _ _, _ => rfl
+        | .ctrl _ (.Rz _ _), _ => rfl
+      have hs : ∀ k, (b.toBaseCom aenv dim ((v, k) :: env) off).isSome = true :=
+        fun k => Circ.toBaseCom_isSome_of_parBody aenv dim hlr _ off
+      have hcell : ∀ k, b.toBaseCom aenv dim ((v, k) :: env) off
+          = some ((b.toBaseCom aenv dim ((v, k) :: env) off).get (hs k)) :=
+        fun k => (Option.some_get (hs k)).symm
+      rw [toBaseCom_cifPar_foldl dim aenv env off v n c q b hlr _ hcell] at hC
+      cases hC
+      refine comOK_foldl _ (List.range _) Com.cskip .cskip (fun k hk => ?_)
+      by_cases hq : q.eval ((v, k) :: env) aenv = true
+      · rw [if_pos hq]
+        have hwk := hw k (List.mem_range.mp hk) hq
+        exact .meas hwk.1 (ih hlb _ off hwk.2 _ (hcell k)) .cskip
+      · rw [if_neg hq]; exact .cskip
   | forRangeDown v hi b ih =>
       intro hlr env off hw C hC
       have hfb : lowerReady b = true := by

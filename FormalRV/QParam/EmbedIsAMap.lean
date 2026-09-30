@@ -360,6 +360,11 @@ theorem place_costN (aenv : ArrEnv) :
       cases hb : Circ.place m b <;> rw [Circ.place, hb] at h <;>
         simp only [Option.map_none, Option.map_some, Option.some.injEq] at h <;>
         (first | (exact absurd h (by simp)) | (subst h; simp only [Circ.costN?, ih _ _ hb]))
+  | cifPar v n0 c0 q b ih =>
+      intro m c h n env
+      cases hb : Circ.place m b <;> rw [Circ.place, hb] at h <;>
+        simp only [Option.map_none, Option.map_some, Option.some.injEq] at h <;>
+        (first | (exact absurd h (by simp)) | (subst h; simp only [Circ.costN?, ih _ _ hb]))
   | ctrl c0 b ih =>
       intro m c h n env
       cases hc : m.apply c0 <;> cases hb : Circ.place m b <;> rw [Circ.place, hc, hb] at h <;>
@@ -461,7 +466,7 @@ def EmbedsCaptureFree : Circ → Prop
   | .embed o b => idxVar ∉ o.freeVars []
                   ∧ (∀ v ∈ Circ.loopBinders b, v ∉ o.freeVars [])
                   ∧ EmbedsCaptureFree b
-  | .cif _ b | .ctrl _ b => EmbedsCaptureFree b
+  | .cif _ b | .ctrl _ b | .cifPar _ _ _ _ b => EmbedsCaptureFree b
   | .ite _ a b | .seq a b => EmbedsCaptureFree a ∧ EmbedsCaptureFree b
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => EmbedsCaptureFree b
   | _ => True
@@ -483,6 +488,7 @@ def EmbedsCaptureFree : Circ → Prop
 def RecordFree : Circ → Prop
   | .measure _ _ => False
   | .cif _ _     => False
+  | .cifPar _ _ _ _ _ => False
   | .ctrl _ b | .embed _ b => RecordFree b
   | .ite _ a b | .seq a b => RecordFree a ∧ RecordFree b
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => RecordFree b
@@ -505,6 +511,10 @@ def placedHeadIsRz : Circ → Bool
 def CtrlArmStable : Circ → Prop
   | .ctrl _ b => placedHeadIsRz b = headIsRz b ∧ CtrlArmStable b
   | .cif _ b | .embed _ b => CtrlArmStable b
+  -- ★ the same boundary for a record parity: `toBaseCom` lowers it only over a `Circ.parBody` body,
+  --   so placement must not move the body across that test (an `embed` head is the one it could).
+  | .cifPar _ _ _ _ b =>
+      (∀ m b', Circ.place m b = some b' → Circ.parBody b' = Circ.parBody b) ∧ CtrlArmStable b
   | .ite _ a b | .seq a b => CtrlArmStable a ∧ CtrlArmStable b
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => CtrlArmStable b
   | _ => True
@@ -565,6 +575,11 @@ theorem place_not_Rz : ∀ (b : Circ) (m : MapExpr) (c : Circ), Circ.place m b =
   | cif c0 b ih =>
       intro m c h _
       -- ⚠ NO SPLIT ON `m.apply c0`: the guard is a record slot, and a placement leaves it alone.
+      cases hb : Circ.place m b <;> rw [Circ.place, hb] at h <;>
+        simp only [Option.map_none, Option.map_some, Option.some.injEq] at h <;>
+        (first | (exact absurd h (by simp)) | (subst h; rfl))
+  | cifPar v n0 c0 q b ih =>
+      intro m c h _
       cases hb : Circ.place m b <;> rw [Circ.place, hb] at h <;>
         simp only [Option.map_none, Option.map_some, Option.some.injEq] at h <;>
         (first | (exact absurd h (by simp)) | (subst h; rfl))
@@ -971,6 +986,25 @@ theorem place_toBaseCom (aenv : ArrEnv) (dim : Nat) :
           intro acc k
           rw [ih m d b' hm hcf hst hdb hb ((v, k) :: env) off,
               hd v (by simp only [Circ.loopBinders]; exact List.mem_cons_self) _ env]
+  -- ★ a record parity's per-record lowering is a left fold like `forRangeDown`'s, and its guard
+  --   slot is not a wire: only the body translates.
+  | cifPar v n0 c0 q b ih =>
+      intro m d c hm hcf hst hd h env off
+      have hdb : ∀ w ∈ Circ.loopBinders b, ∀ (k : Nat) (env : VarEnv), d ((w, k) :: env) = d env :=
+        fun w hw => hd w (by simp only [Circ.loopBinders]; exact List.mem_cons_of_mem _ hw)
+      cases hb : Circ.place m b with
+      | none => rw [Circ.place, hb] at h; exact absurd h (by simp)
+      | some b' =>
+          rw [Circ.place, hb] at h
+          simp only [Option.map_some, Option.some.injEq] at h; subst h
+          have hpar : Circ.parBody b' = Circ.parBody b := hst.1 m b' hb
+          simp only [Circ.toBaseCom, hpar]
+          cases Circ.parBody b
+          · rfl
+          · refine foldl_congr_fn _ _ ?_ _ _
+            intro acc k
+            rw [ih m d b' hm hcf hst.2 hdb hb ((v, k) :: env) off,
+                hd v (by simp only [Circ.loopBinders]; exact List.mem_cons_self) _ env]
 
 /-- ★★★ **`embed` IS A WIRE MAP — the migration theorem, at the shift map.**
 

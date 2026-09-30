@@ -126,6 +126,7 @@ theorem applyNat_eq_toGate :
   | Rz q k => intro _ _ _ _; rfl
   | measure q c => intro _ hc _ _; simp [Circ.classicalFree] at hc
   | cif c b _ => intro _ hc _ _; simp [Circ.classicalFree] at hc
+  | cifPar _ _ _ _ _ _ => intro _ hc _ _; simp [Circ.classicalFree] at hc
   | prim n args => intro hb _ _ _; simp [Circ.basisDefined] at hb
   | call n args => intro hb _ _ _; simp [Circ.basisDefined] at hb
   | ctrl c b _ => intro _ _ hf _; simp [Circ.ctrlFree] at hf

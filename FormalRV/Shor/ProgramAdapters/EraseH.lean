@@ -49,6 +49,7 @@ def eraseH : Circ → Circ
   | .H _                 => .skip
   | .seq a b             => .seq (eraseH a) (eraseH b)
   | .cif c b             => .cif c (eraseH b)
+  | .cifPar v n c q b    => .cifPar v n c q (eraseH b)
   | .ctrl q b            => .ctrl q (eraseH b)
   | .embed o b           => .embed o (eraseH b)
   | .ite p a b           => .ite p (eraseH a) (eraseH b)
@@ -84,6 +85,7 @@ theorem denote_eraseH :
   | prim n args => intro env aenv s; rfl
   | call n args => intro env aenv s; rfl
   | cif c b ih => intro env aenv s; simp only [eraseH, Circ.denote]; split <;> simp [ih]
+  | cifPar v n c q b ih => intro env aenv s; simp only [eraseH, Circ.denote, ih]
   | ctrl q b ih => intro env aenv s; simp only [eraseH, Circ.denote]; split <;> simp [ih]
   | embed o b ih => intro env aenv s; simp only [eraseH, Circ.denote, ih]
   | ite p a b iha ihb =>

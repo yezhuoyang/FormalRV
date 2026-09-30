@@ -82,6 +82,8 @@ def QParamPPMAST.mapExprs (f : GExpr → GExpr) : QParamPPMAST → QParamPPMAST
   | .prepMagic sp d => .prepMagic sp (f d)
   | .ppmRot ng ax e m al ah cl ch =>
       .ppmRot ng (ax.map (PFactorS.mapExprs f)) (f e) (f m) (f al) (f ah) (f cl) (f ch)
+  | .parityC v n s q d =>
+      .parityC v (f n) (CSite.mapExprs f s) (GPred.mapExprs f q) (CSite.mapExprs f d)
 
 def PPMGadget.mapExprs (f : GExpr → GExpr) (g : PPMGadget) : PPMGadget :=
   { g with body := g.body.mapExprs f }

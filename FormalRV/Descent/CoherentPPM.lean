@@ -660,6 +660,9 @@ def Circ.toPPMPending (pend : PendingRun) : Circ → Option (QParamPPMAST × Pen
   | .call nm as m =>
       let (blk, n) := pend.flushAt
       some (blk.appS (.call nm as m), .emptyAt n)
+  -- ⚠ A RECORD PARITY IS REFUSED HERE: this emitter has no outcome-record counter to place the
+  --   parity's destination record at.  The rule-based pass chain compiles it (`Dict.cifPar`).
+  | .cifPar _ _ _ _ _ => none
   | .cif c b     =>
       let (blk, n) := pend.flushAt
       (Circ.toPPMPending (.emptyAt n) b).map fun r =>
@@ -801,6 +804,8 @@ def QParamPPMAST.countsWith (memo : CountMemo) : QParamPPMAST → PPMCounts
                                          else ⟨.lit 0, .lit 0, .lit 0, .lit 0⟩
   -- ★ THE ONLY SOURCE OF APPROXIMATION ERROR IN THE LAYER.
   | .ppmRot _ _ e m _ _ _ _ => ⟨.lit 0, .lit 0, m, .idx "synthEps" e⟩
+  -- ★ A RECORD PARITY IS CLASSICAL: no measurement, no frame, no magic, no synthesis error.
+  | .parityC _ _ _ _ _  => ⟨.lit 0, .lit 0, .lit 0, .lit 0⟩
   -- ⚠ A ROTATION IS NOT COUNTED: after `injectT` there are none, and the emitter refuses a file
   --   that still has one.  Pricing it would give the illegal instruction a cost.
   | .app a b            => (a.countsWith memo).add (b.countsWith memo)
@@ -961,6 +966,7 @@ or the outcome bits land on top of the records. -/
 def QParamPPMAST.needsMBase : QParamPPMAST → Bool
   | .measP _ d          => d.reg == .m
   | .meas _ _           => false
+  | .parityC _ _ s _ d  => s.reg == .m || d.reg == .m
   | .cond c b           => c.reg == .m || b.needsMBase
   | .app a b            => a.needsMBase || b.needsMBase
   | .embed _ b          => b.needsMBase
@@ -1068,6 +1074,9 @@ def QParamPPMAST.eventsStep (genv : PPMGadgetEnv)
   --   lossy one.  So it produces nothing, and the loss is reported by `needsCliffordFrame` rather
   --   than defended by a default; a consumer that grounds a program must check it first.
   | .frameC _    => []
+  -- ⚠⚠ A RECORD PARITY HAS NO GROUND `Event` either.  Nothing is emitted and `callRefusals`
+  --   counts it, so a consumer requiring zero refusals refuses the program.
+  | .parityC _ _ _ _ _ => []
   | .cond c b    => [.cond (c.eval env aenv) (QParamPPMAST.eventsStep genv recCall env aenv off ancBase b)]
   | .app p q     => QParamPPMAST.eventsStep genv recCall env aenv off ancBase p ++ QParamPPMAST.eventsStep genv recCall env aenv off ancBase q
   | .embed o b   => QParamPPMAST.eventsStep genv recCall env aenv (off + o.eval env aenv) ancBase b
@@ -1161,6 +1170,8 @@ partial def QParamPPMAST.callRefusals (genv : PPMGadgetEnv) (env : VarEnv) (aenv
               if v == idxVar then QParamPPMAST.callRefusals genv env aenv body else 1
           | _ => 1
   | .nop | .gate _ | .rot _ | .meas _ _ | .measP _ _ | .frameP _ => 0
+  -- ⚠ the ground elaboration drops a record parity (no `Event` carries one): a refusal
+  | .parityC _ _ _ _ _ => 1
   | .cond _ b    => QParamPPMAST.callRefusals genv env aenv b
   | .app p q     => QParamPPMAST.callRefusals genv env aenv p + QParamPPMAST.callRefusals genv env aenv q
   | .embed _ b   => QParamPPMAST.callRefusals genv env aenv b
@@ -1201,6 +1212,7 @@ def QParamPPMAST.events (env : VarEnv) (aenv : ArrEnv) (off : Nat) (ancBase : Na
   --   lossy one.  So it produces nothing, and the loss is reported by `needsCliffordFrame` rather
   --   than defended by a default; a consumer that grounds a program must check it first.
   | .frameC _    => []
+  | .parityC _ _ _ _ _ => []
   | .cond c b    => [.cond (c.eval env aenv) (QParamPPMAST.events env aenv off ancBase b)]
   | .app p q     => QParamPPMAST.events env aenv off ancBase p ++ QParamPPMAST.events env aenv off ancBase q
   | .embed o b   => QParamPPMAST.events env aenv (off + o.eval env aenv) ancBase b
@@ -1569,6 +1581,8 @@ def circCensus : Circ → Option Census
   | .measure _ _      => some ⟨0,0,0,0,0,1,0⟩
   | .call _ _ _       => some default
   | .cif _ b          => (circCensus b).map (Census.add ⟨0,0,0,0,0,0,1⟩)
+  -- ⚠ refused, as `toPPMPending` refuses it
+  | .cifPar _ _ _ _ _ => none
   | .embed _ b        => circCensus b
   | .ite _ x y        => match circCensus x, circCensus y with
                          | some x', some y' => some (x'.add y')

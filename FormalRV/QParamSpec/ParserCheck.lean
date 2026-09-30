@@ -105,7 +105,7 @@ partial def census : Circ → LegacyCensus
   | .forRangeH _ _ _ b   => add { forRangeH := 1 } (census b)
   | .forRangeDown _ _ b  => add { forRangeDown := 1 } (census b)
   | .seq a b | .ite _ a b => add (census a) (census b)
-  | .cif _ b | .ctrl _ b => census b
+  | .cif _ b | .ctrl _ b | .cifPar _ _ _ _ b => census b
   | .forRange _ _ _ b    => census b
   | _                    => {}
 

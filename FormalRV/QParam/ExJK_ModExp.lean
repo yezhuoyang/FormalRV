@@ -471,7 +471,7 @@ def gateHasToffoli : Gate → Bool
     than by hoping the trip count is positive. -/
 def hasToffoli : Circ → Bool
   | .CCX _ _ _ => true
-  | .ctrl _ b | .embed _ b | .cif _ b => hasToffoli b
+  | .ctrl _ b | .embed _ b | .cif _ b | .cifPar _ _ _ _ b => hasToffoli b
   | .seq a b   => hasToffoli a || hasToffoli b
   | _          => false
 
@@ -526,6 +526,7 @@ theorem gateHasToffoli_of_toGate? :
       intro h; exact absurd h (by simp [hasToffoli])
   | CCX _ _ _ => intro _ env' aenv' g hg; rw [← Option.some.inj hg]; rfl
   | cif _ b _ => intro _ env' aenv' g hg; exact absurd hg (by simp [Circ.toGate?])
+  | cifPar _ _ _ _ b _ => intro _ env' aenv' g hg; exact absurd hg (by simp [Circ.toGate?])
   | ite _ a b _ _ => intro h; exact absurd h (by simp [hasToffoli])
   | forRange _ _ _ b _ => intro h; exact absurd h (by simp [hasToffoli])
   | forRangeH _ _ _ b _ => intro h; exact absurd h (by simp [hasToffoli])

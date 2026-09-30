@@ -82,6 +82,10 @@ partial def render (base : GExpr) (k : Nat) : Circ → List String
       [ind k ++ "measure " ++ q.pretty ++ " -> c[" ++ (unbase base c).pretty ++ "]"]
   -- ★ the READ names the same register slot the write named.
   | .cif c b           => (ind k ++ "when c[" ++ (unbase base c).pretty ++ "]:") :: render base (k + 1) b
+  -- the record parity prints the form it parses from: `when ⊕ v < n . (c[k] ∧ P):`
+  | .cifPar v n c q b  =>
+      (ind k ++ "when ⊕ " ++ v ++ " < " ++ n.pretty ++ " . (c[" ++ (unbase base c).pretty ++ "] ∧ "
+        ++ predStr q ++ "):") :: render base (k + 1) b
   -- `CZ(a,b)` is `ctrl a (Rz b 0)`; catching it here is what keeps the two-line
   -- `ctrl a:` / `Z(b)` spelling out of the files.
   | .ctrl a (.Rz b e)  =>

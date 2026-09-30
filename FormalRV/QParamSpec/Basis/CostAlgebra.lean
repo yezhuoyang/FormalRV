@@ -82,7 +82,7 @@ theorem cost_reverse (env : VarEnv) (aenv : ArrEnv) : ∀ (c : Circ) (n : Nat), 
       cases hA : a.costN? n env aenv <;> cases hB : b.costN? n env aenv <;>
         simp [cost_add_comm]
   | prim _ _ | call _ _ _ | cif _ _ _ | ctrl _ _ _ | embed _ _ _ | ite _ _ _ _ _
-  | forRange _ _ _ _ _ | forRangeH _ _ _ _ _ | forRangeDown _ _ _ _ =>
+  | forRange _ _ _ _ _ | forRangeH _ _ _ _ _ | forRangeDown _ _ _ _ | cifPar _ _ _ _ _ _ =>
       intro _ h; simp [cRev] at h
 
 /-- ★ The `cRev` structural column as an instance of the ONE traversal (carrier `Unit`: a

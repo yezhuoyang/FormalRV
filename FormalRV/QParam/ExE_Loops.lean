@@ -1143,6 +1143,16 @@ def cellsOf (aenv : ArrEnv) : Circ → VarEnv → Option (List (List Nat))
           | some x, some y => some (x ++ y)
           | _, _ => none)
         (some [])
+  | .cifPar v n c q b, env =>
+      (List.range (n.eval env aenv)).foldl
+        (fun acc k =>
+          match acc, (if q.eval ((v, k) :: env) aenv then
+              (cellsOf aenv b ((v, k) :: env)).map (fun cs =>
+                [c.eval ((v, k) :: env) aenv] :: cs.map (fun W => c.eval ((v, k) :: env) aenv :: W))
+            else some []) with
+          | some x, some y => some (x ++ y)
+          | _, _ => none)
+        (some [])
   | .call _ _ _,    _   => none
   | .prim _ _,    _   => none
 

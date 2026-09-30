@@ -80,6 +80,8 @@ private def circToExpr : Circ → Expr
       mkApp4 (mkConst ``Circ.forRangeH) (toExpr v) (toExpr lo) (toExpr hi) (circToExpr b)
   | .forRangeDown v hi b =>
       mkApp3 (mkConst ``Circ.forRangeDown) (toExpr v) (toExpr hi) (circToExpr b)
+  | .cifPar v n c q b =>
+      mkApp5 (mkConst ``Circ.cifPar) (toExpr v) (toExpr n) (toExpr c) (toExpr q) (circToExpr b)
 
 instance : ToExpr Circ where
   toExpr := circToExpr

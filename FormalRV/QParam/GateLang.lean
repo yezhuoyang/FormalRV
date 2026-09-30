@@ -589,6 +589,21 @@ inductive Circ where
       `hi`-independent body (`cell (q+2·k)`) instead of encoding the direction as `hi-1-k`
       arithmetic. Accumulate shape when translated. -/
   | forRangeDown (loopVar : String) (hi : GExpr) (body : Circ)
+  /-- ★★ **RECORD-PARITY GUARD** — `when ⊕ v < n . (c[rec] ∧ cond): body`
+      (`docs/design/RECORD_PARITY_GUARD.md`).  `v` is a binder over `rec`, `cond` and `body`.
+
+      * **Meaning, per record.**  The body runs once for every `k < n` with `cond(k)` whose record
+        `c[rec(k)]` reads 1 — exactly the lowering `forRange v 0 n (ite cond (cif rec body) skip)`,
+        and every semantic arm below is that lowering written out.  For an INVOLUTIVE body that
+        does not read `v` — the only bodies the surface parser admits — this is "run the body once
+        iff `⊕_{k<n} (c[rec(k)] ∧ cond(k)) = 1`".
+      * **Cost, once.**  `Circ.costN?` charges the body ONCE: the parity is classical and free,
+        which is what the compiler emits (one `parity` step and one `when`).  That is the whole
+        reason this is a constructor and not the derived form above, whose cost counts the body
+        once per selected record.
+      * **Elaboration** (`Circ.instantiate`) unrolls it to that per-record `cif` chain, so the
+        elaborated form is the one every `cif` lemma already covers. -/
+  | cifPar (v : String) (n : GExpr) (rec : GExpr) (cond : GPred) (body : Circ)
 deriving Repr, DecidableEq
 
 /-! ★★★ **THERE IS NO `inv` CONSTRUCTOR, AND ITS ABSENCE IS THE DESIGN.**
@@ -657,6 +672,17 @@ def Circ.mzRecord (q rec : GExpr) : Circ :=
 def Circ.mzInto (q rec : GExpr) : Circ :=
   .seq (.measure q rec) (.cif rec (.X q))
 
+/-- ★★ **THE BODIES A RECORD PARITY LOWERS OVER** — one `X`, `CX`, `Rz` or singly-controlled `Rz`,
+    each of which `toBaseCom` emits as ONE unitary leaf at every environment.  `Circ.toBaseCom`
+    lowers a `cifPar` only over such a body, so a lowered parity always carries its body's
+    lowering and its cost (`LoweringDomain.costN?_isSome_of_lowers`).  The surface admits the
+    involutive subset — `X`, `Z`, `CX`, `CZ` — which is what makes the per-record product the
+    parity (RECORD_PARITY_GUARD.md §2).  Head shapes only, so substitution and reversal keep it. -/
+def Circ.parBody : Circ → Bool
+  | .X _ | .CX _ _ | .Rz _ _ => true
+  | .ctrl _ (.Rz _ _) => true
+  | _ => false
+
 /-- Update a basis state at one qubit (core-only; keeps this module Mathlib-free). -/
 def setBit (f : Nat → Bool) (q : Nat) (b : Bool) : Nat → Bool := fun i => if i = q then b else f i
 
@@ -679,6 +705,7 @@ def Circ.applyNat (env : List (String × Nat)) : Circ → (Nat → Bool) → (Na
   | .Rz _ _,     f => f   -- diagonal: genuinely the identity on bit values
   | .measure _ _, f => f  -- classical bits are not in this state space; use `denote`
   | .cif _ _,    f => f   -- ditto
+  | .cifPar _ _ _ _ _, f => f   -- ditto: a record parity reads classical bits
   | .prim _ _,   f => f
   | .call _ _ _,   f => f   -- a call has no meaning until inlined: semantics = `applyNat ∘ expand`
   | .ctrl c b,   f => if f (c.eval env) then b.applyNat env f else f
@@ -725,6 +752,7 @@ def Circ.toGate (env : List (String × Nat)) : Circ → FormalRV.Framework.Gate
   | .measure _ _ => .I
   | .cif _ _     => .I
   | .prim _ _    => .I
+  | .cifPar _ _ _ _ _ => .I
   | .call _ _ _    => .I
   | .ctrl _ b    => b.toGate env
   | .embed o b   => gateShift (o.eval env) (b.toGate env)
@@ -752,6 +780,9 @@ def Circ.render (ind : String) : Circ → List String
   | .Rz q k      => [ind ++ "Rz(" ++ q.pretty ++ ", -π/2^" ++ k.prettyP true ++ ")"]
   | .measure q c => [ind ++ "measure(" ++ q.pretty ++ ") → c[" ++ c.pretty ++ "]"]
   | .cif c b     => (ind ++ "if c[" ++ c.pretty ++ "]:") :: Circ.render (ind ++ "  ") b
+  | .cifPar v n c q b =>
+      (ind ++ "when ⊕ " ++ v ++ " < " ++ n.pretty ++ " . (c[" ++ c.pretty ++ "] ∧ " ++ q.pretty ++ "):")
+        :: Circ.render (ind ++ "  ") b
   | .prim n args => [ind ++ n ++ "(" ++ String.intercalate ", " (args.map GExpr.pretty) ++ ")"]
   -- ⚠ THE PLACEMENT PRINTS.  `@ (i ↦ …)` is suppressed ONLY for the identity, which is the
   -- absence of a placement; every other map is written out, because a printer that hides where a
@@ -808,6 +839,9 @@ def Circ.substE (σ : List (String × GExpr)) : Circ → Circ
   | .Rz q k      => .Rz (q.subst σ) (k.subst σ)
   | .measure q c => .measure (q.subst σ) (c.subst σ)
   | .cif c b     => .cif (c.subst σ) (b.substE σ)
+  | .cifPar v n c q b =>
+      .cifPar v (n.subst σ) (c.subst (σ.filter (fun p => p.1 != v)))
+        (q.subst (σ.filter (fun p => p.1 != v))) (b.substE (σ.filter (fun p => p.1 != v)))
   | .prim n args => .prim n (args.map (fun e => e.subst σ))
   -- ⚠ THE MAP IS SUBSTITUTED TOO: a placement mentions the CALLER's parameters
   -- (`shift(m)`), so leaving it alone would freeze a stale `m` into the placed call.
@@ -876,6 +910,7 @@ def Circ.place : MapExpr → Circ → Option Circ
   --   re-read as a record of the defect, not as a current fact.
   | m, .measure q c => (m.apply q).map (fun q' => .measure q' c)
   | m, .cif c b     => (Circ.place m b).map (fun b' => .cif c b')
+  | m, .cifPar v n c q b => (Circ.place m b).map (Circ.cifPar v n c q)
   | m, .ctrl c b    => match m.apply c, Circ.place m b with
                        | some c', some b' => some (.ctrl c' b')
                        | _,       _       => none
@@ -991,6 +1026,10 @@ def Circ.reverse : Circ → Circ
   -- ★ THE ONE ARM THAT USED TO NEED A SECOND FUNCTION.
   | .call n args m => .call (flipRev n) args m
   | .cif c b     => .cif c b.reverse
+  -- ★ the body reverses; the record order does not need to.  The per-record factors are all the
+  --   SAME involution (the surface admits only a body that does not read `v`), so they commute,
+  --   and mirroring the binder would only make the reversed body's cost depend on `v`.
+  | .cifPar v n c q b => .cifPar v n c q b.reverse
   | .ctrl q b    => .ctrl q b.reverse
   | .embed o b   => .embed o b.reverse
   | .ite p a b   => .ite p a.reverse b.reverse
@@ -1005,6 +1044,44 @@ def Circ.reverse : Circ → Circ
         (b.reverse.substE
           [(v, GExpr.sub (GExpr.sub (GExpr.add lo hi) (GExpr.lit 1)) (GExpr.var v))])
   | .forRangeDown v hi b => .forRange v (.lit 0) hi b.reverse
+
+/-! ### `Circ.parBody` survives the structural maps — it reads the HEAD only -/
+
+theorem Circ.parBody_substE (b : Circ) (σ : List (String × GExpr)) :
+    Circ.parBody (b.substE σ) = Circ.parBody b := by
+  cases b with
+  | ctrl q body => cases body <;> rfl
+  | _ => rfl
+
+theorem Circ.parBody_reverse (b : Circ) : Circ.parBody b.reverse = Circ.parBody b := by
+  cases b with
+  | ctrl q body => cases body <;> rfl
+  | _ => rfl
+
+/-- A placement keeps an admitted body admitted (it maps wires and keeps every head; the only head
+    it changes is an `embed`, which is not an admitted body). -/
+theorem Circ.parBody_place {m : MapExpr} {b b' : Circ} (hp : Circ.place m b = some b')
+    (hb : Circ.parBody b = true) : Circ.parBody b' = true := by
+  match b, hb with
+  | .X q, _ =>
+      simp only [Circ.place, Option.map_eq_some_iff] at hp
+      obtain ⟨_, _, rfl⟩ := hp; rfl
+  | .Rz q k, _ =>
+      simp only [Circ.place, Option.map_eq_some_iff] at hp
+      obtain ⟨_, _, rfl⟩ := hp; rfl
+  | .CX a c, _ =>
+      simp only [Circ.place] at hp
+      split at hp
+      · cases hp; rfl
+      · cases hp
+  | .ctrl a (.Rz t k), _ =>
+      simp only [Circ.place] at hp
+      split at hp
+      · rename_i heq
+        simp only [Option.map_eq_some_iff] at heq
+        obtain ⟨_, _, rfl⟩ := heq
+        cases hp; rfl
+      · cases hp
 
 /-- Inline every call ONE level, structurally. -/
 def Circ.expand1 (genv : GadgetEnv) : Circ → Circ
@@ -1025,6 +1102,7 @@ def Circ.expand1 (genv : GadgetEnv) : Circ → Circ
       | none   => .call n args m
   | .ctrl c b    => .ctrl c (b.expand1 genv)
   | .cif c b     => .cif c (b.expand1 genv)
+  | .cifPar v n c q b => .cifPar v n c q (b.expand1 genv)
   | .embed o b   => .embed o (b.expand1 genv)
   | .ite p a b   => .ite p (a.expand1 genv) (b.expand1 genv)
   | .seq a b     => .seq (a.expand1 genv) (b.expand1 genv)
@@ -1047,7 +1125,7 @@ def Circ.expand (genv : GadgetEnv) : Nat → Circ → Circ
     partial evaluator needs the test earlier, to stop at its fixpoint.) -/
 def Circ.hasCall : Circ → Bool
   | .call _ _ _        => true
-  | .cif _ b | .ctrl _ b | .embed _ b => b.hasCall
+  | .cif _ b | .ctrl _ b | .embed _ b | .cifPar _ _ _ _ b => b.hasCall
   | .ite _ a b | .seq a b => a.hasCall || b.hasCall
   | .forRange _ _ _ b | .forRangeH _ _ _ b => b.hasCall
   | .forRangeDown _ _ b => b.hasCall
@@ -1089,6 +1167,7 @@ def Circ.peval1 (genv : GadgetEnv) (aenv : ArrEnv) (known : VarEnv) : Circ → C
       else .ite p (a.peval1 genv aenv known) (b.peval1 genv aenv known)
   | .ctrl c b    => .ctrl c (b.peval1 genv aenv known)
   | .cif c b     => .cif c (b.peval1 genv aenv known)
+  | .cifPar v n c q b => .cifPar v n c q (b.peval1 genv aenv known)
   | .embed o b   => .embed o (b.peval1 genv aenv known)
   | .seq a b     => .seq (a.peval1 genv aenv known) (b.peval1 genv aenv known)
   | .forRange v lo hi b  => .forRange v lo hi (b.peval1 genv aenv known)
@@ -1120,6 +1199,9 @@ def Circ.renderG (genv : GadgetEnv) (ind : String) : Circ → List String
   | .Rz q k      => [ind ++ "Rz(" ++ q.pretty ++ ", -π/2^" ++ k.prettyP true ++ ")"]
   | .measure q c => [ind ++ "measure(" ++ q.pretty ++ ") → c[" ++ c.pretty ++ "]"]
   | .cif c b     => (ind ++ "if c[" ++ c.pretty ++ "]:") :: Circ.renderG genv (ind ++ "  ") b
+  | .cifPar v n c q b =>
+      (ind ++ "when ⊕ " ++ v ++ " < " ++ n.pretty ++ " . (c[" ++ c.pretty ++ "] ∧ " ++ q.pretty ++ "):")
+        :: Circ.renderG genv (ind ++ "  ") b
   | .prim n args => [ind ++ n ++ "(" ++ String.intercalate ", " (args.map GExpr.pretty) ++ ")"]
   | .call n args m =>
       let shown := match genv.find (if isRev n then dropRev n else n) with
@@ -1159,6 +1241,7 @@ def Circ.noCall : Circ → Bool
   | .call _ _ _         => false
   | .ctrl _ b         => b.noCall
   | .cif _ b          => b.noCall
+  | .cifPar _ _ _ _ b => b.noCall
   | .embed _ b        => b.noCall
   | .ite _ a b        => a.noCall && b.noCall
   | .seq a b          => a.noCall && b.noCall
@@ -1189,14 +1272,14 @@ in the order `(env : VarEnv) (aenv : ArrEnv)`. `Circ.instantiate` is the one exc
     constructor. (`noCall` is the weaker "no `call`/`inv`" form.) -/
 def Circ.basisDefined : Circ → Bool
   | .H _ | .call _ _ _ | .prim _ _ => false
-  | .cif _ b | .ctrl _ b | .embed _ b => b.basisDefined
+  | .cif _ b | .ctrl _ b | .embed _ b | .cifPar _ _ _ _ b => b.basisDefined
   | .ite _ a b | .seq a b => a.basisDefined && b.basisDefined
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => b.basisDefined
   | _ => true
 
 /-- No classical register is used: no `measure`, no `cif`. -/
 def Circ.classicalFree : Circ → Bool
-  | .measure _ _ | .cif _ _ => false
+  | .measure _ _ | .cif _ _ | .cifPar _ _ _ _ _ => false
   | .ctrl _ b | .embed _ b => b.classicalFree
   | .ite _ a b | .seq a b => a.classicalFree && b.classicalFree
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => b.classicalFree
@@ -1205,7 +1288,7 @@ def Circ.classicalFree : Circ → Bool
 /-- No quantum `ctrl` anywhere. -/
 def Circ.ctrlFree : Circ → Bool
   | .ctrl _ _ => false
-  | .cif _ b | .embed _ b => b.ctrlFree
+  | .cif _ b | .embed _ b | .cifPar _ _ _ _ b => b.ctrlFree
   | .ite _ a b | .seq a b => a.ctrlFree && b.ctrlFree
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => b.ctrlFree
   | _ => true
@@ -1215,7 +1298,7 @@ def Circ.ctrlFree : Circ → Bool
     (the inverse of a named unitary is a DIFFERENT named unitary, not the same one). -/
 def Circ.reverseOk : Circ → Bool
   | .measure _ _ | .Rz _ _ | .call _ _ _ | .prim _ _ => false
-  | .cif _ b | .ctrl _ b | .embed _ b => b.reverseOk
+  | .cif _ b | .ctrl _ b | .embed _ b | .cifPar _ _ _ _ b => b.reverseOk
   | .ite _ a b | .seq a b => a.reverseOk && b.reverseOk
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => b.reverseOk
   | _ => true
@@ -1243,7 +1326,7 @@ def Circ.reverseOk : Circ → Bool
 def Circ.reverseDOk : Circ → Bool
   | .measure _ _ | .Rz _ _ | .prim _ _ => false
   | .call _ _ _ => true
-  | .cif _ b | .ctrl _ b | .embed _ b => b.reverseDOk
+  | .cif _ b | .ctrl _ b | .embed _ b | .cifPar _ _ _ _ b => b.reverseDOk
   | .ite _ a b | .seq a b => a.reverseDOk && b.reverseDOk
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => b.reverseDOk
   | _ => true
@@ -1263,6 +1346,8 @@ def Circ.freeVars (bound : List String) : Circ → List String
   | .forRange v lo hi b | .forRangeH v lo hi b =>
       lo.freeVars bound ++ hi.freeVars bound ++ b.freeVars (v :: bound)
   | .forRangeDown v hi b => hi.freeVars bound ++ b.freeVars (v :: bound)
+  | .cifPar v n c q b =>
+      n.freeVars bound ++ c.freeVars (v :: bound) ++ q.freeVars (v :: bound) ++ b.freeVars (v :: bound)
 
 /-- Array parameters a circuit references. -/
 def Circ.arrSyms : Circ → List String
@@ -1277,6 +1362,7 @@ def Circ.arrSyms : Circ → List String
   | .call _ args m   => (args.map GExpr.arrSyms).flatten ++ m.arrSyms
   | .forRange _ lo hi b | .forRangeH _ lo hi b => lo.arrSyms ++ hi.arrSyms ++ b.arrSyms
   | .forRangeDown _ hi b => hi.arrSyms ++ b.arrSyms
+  | .cifPar _ n c q b => n.arrSyms ++ c.arrSyms ++ q.arrSyms ++ b.arrSyms
 
 /-! ### ★★★★★ GROUNDNESS — and why `hasCall = false` IS NOT IT
 
@@ -1376,7 +1462,7 @@ def Circ.callsWellFormed (genv : GadgetEnv) : Circ → Bool
       | some d => d.params.length == args.length
       | none   => false
   | .prim _ _ => true
-  | .cif _ b | .ctrl _ b | .embed _ b => b.callsWellFormed genv
+  | .cif _ b | .ctrl _ b | .embed _ b | .cifPar _ _ _ _ b => b.callsWellFormed genv
   | .ite _ a b | .seq a b => a.callsWellFormed genv && b.callsWellFormed genv
   | .forRange _ _ _ b | .forRangeH _ _ _ b => b.callsWellFormed genv
   | .forRangeDown _ _ b => b.callsWellFormed genv
@@ -1394,7 +1480,7 @@ def Circ.badCalls (genv : GadgetEnv) : Circ → List (String × Nat × Option Na
   | .call n args _ => match genv.find (if isRev n then dropRev n else n) with
       | some d => if d.params.length == args.length then [] else [(n, args.length, some d.params.length)]
       | none   => [(n, args.length, none)]
-  | .cif _ b | .ctrl _ b | .embed _ b => b.badCalls genv
+  | .cif _ b | .ctrl _ b | .embed _ b | .cifPar _ _ _ _ b => b.badCalls genv
   | .ite _ a b | .seq a b => a.badCalls genv ++ b.badCalls genv
   | .forRange _ _ _ b | .forRangeH _ _ _ b => b.badCalls genv
   | .forRangeDown _ _ b => b.badCalls genv
@@ -1408,7 +1494,7 @@ def GadgetEnv.badCalls (genv : GadgetEnv) : List (String × String × Nat × Opt
     slot indexed by the loop variable is one SITE, not one write per trip. -/
 def Circ.recWrites : Circ → List GExpr
   | .measure _ c => [c]
-  | .cif _ b | .ctrl _ b | .embed _ b => b.recWrites
+  | .cif _ b | .ctrl _ b | .embed _ b | .cifPar _ _ _ _ b => b.recWrites
   | .ite _ a b | .seq a b => a.recWrites ++ b.recWrites
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => b.recWrites
   | _ => []
@@ -1423,6 +1509,7 @@ def Circ.recReadOK : List GExpr → Circ → Bool
   | _,  .call _ _ _ | _, .prim _ _ => false
   | _,  .measure _ _ => true
   | wr, .cif c b     => wr.contains c && Circ.recReadOK wr b
+  | wr, .cifPar _ _ c _ b => wr.contains c && Circ.recReadOK wr b
   | wr, .ctrl _ b | wr, .embed _ b => Circ.recReadOK wr b
   | wr, .seq a b     => Circ.recReadOK wr a && Circ.recReadOK (wr ++ a.recWrites) b
   | wr, .ite _ a b   => Circ.recReadOK wr a && Circ.recReadOK wr b
@@ -1475,6 +1562,10 @@ def Circ.wires (env : VarEnv) (aenv : ArrEnv) : Circ → List Nat
   | .forRangeDown v hi b =>
       ((List.range (hi.eval env aenv)).reverse).foldl
         (fun acc k => acc ++ b.wires ((v, k) :: env) aenv) []
+  | .cifPar v n c q b =>
+      (List.range (n.eval env aenv)).foldl
+        (fun acc k => acc ++ (if q.eval ((v, k) :: env) aenv
+            then c.eval ((v, k) :: env) aenv :: b.wires ((v, k) :: env) aenv else [])) []
   | _ => []
 
 /-- The wires a circuit WRITES to (CX/CCX targets, X, and measured wires) — the subset that must
@@ -1495,6 +1586,10 @@ def Circ.writeWires (env : VarEnv) (aenv : ArrEnv) : Circ → List Nat
   | .forRangeDown v hi b =>
       ((List.range (hi.eval env aenv)).reverse).foldl
         (fun acc k => acc ++ b.writeWires ((v, k) :: env) aenv) []
+  | .cifPar v n _ q b =>
+      (List.range (n.eval env aenv)).foldl
+        (fun acc k => acc ++ (if q.eval ((v, k) :: env) aenv
+            then b.writeWires ((v, k) :: env) aenv else [])) []
   | _ => []
 
 /-- `a` FEEDS `b` WITHIN `[lo, hi)`: every wire `a` writes inside that window is touched by `b`,
@@ -1569,6 +1664,8 @@ def Circ.qubitWires (env : VarEnv) (aenv : ArrEnv) : Circ → List Nat
   | .forRangeDown x hi b =>
       (List.range (hi.eval env aenv)).flatMap
         (fun k => b.qubitWires ((x, hi.eval env aenv - 1 - k) :: env) aenv)
+  | .cifPar x n _ _ b =>
+      (List.range (n.eval env aenv)).flatMap (fun k => b.qubitWires ((x, k) :: env) aenv)
   | .prim _ args => args.map (fun a => a.eval env aenv)
   | .call _ _ _ => []
 
@@ -1639,6 +1736,12 @@ def Circ.runAt (env : VarEnv) (aenv : ArrEnv) (off : Nat) : Circ → St → St
       let iq := off + q.eval env aenv
       { s with c := wr s.c (c.eval env aenv) (rd s.q iq) }
   | .cif c b,   s => if rd s.c (c.eval env aenv) then b.runAt env aenv off s else s
+  | .cifPar v n c q b, s =>
+      (List.range (n.eval env aenv)).foldl
+        (fun acc k =>
+          if q.eval ((v, k) :: env) aenv then
+            (if rd acc.c (c.eval ((v, k) :: env) aenv) then b.runAt ((v, k) :: env) aenv off acc else acc)
+          else acc) s
   | .ctrl q b,  s => if rd s.q (off + q.eval env aenv) then b.runAt env aenv off s else s
   | .embed o b, s => b.runAt env aenv (off + o.eval env aenv) s
   | .ite p a b, s => if p.eval env aenv then a.runAt env aenv off s else b.runAt env aenv off s
@@ -1692,6 +1795,12 @@ def Circ.denote (env : VarEnv) (aenv : ArrEnv) :
   | .measure q c, s => let iq := q.eval env aenv; let ic := c.eval env aenv
                        (s.1, fun j => if j = ic then s.1 iq else s.2 j)
   | .cif c b,   s => if s.2 (c.eval env aenv) then b.denote env aenv s else s
+  | .cifPar v n c q b, s =>
+      (List.range (n.eval env aenv)).foldl
+        (fun acc k =>
+          if q.eval ((v, k) :: env) aenv then
+            (if acc.2 (c.eval ((v, k) :: env) aenv) then b.denote ((v, k) :: env) aenv acc else acc)
+          else acc) s
   | .ctrl q b,  s => if s.1 (q.eval env aenv) then b.denote env aenv s else s
   | .embed o b, s =>
       let d := o.eval env aenv
@@ -1750,7 +1859,7 @@ def Circ.toGate? (env : VarEnv) (aenv : ArrEnv) : Circ → Option FormalRV.Frame
   | .X q         => some (.X (q.eval env aenv))
   | .CX a b      => some (.CX (a.eval env aenv) (b.eval env aenv))
   | .CCX a b c   => some (.CCX (a.eval env aenv) (b.eval env aenv) (c.eval env aenv))
-  | .H _ | .Rz _ _ | .measure _ _ | .cif _ _ | .call _ _ _ | .prim _ _ => none
+  | .H _ | .Rz _ _ | .measure _ _ | .cif _ _ | .call _ _ _ | .prim _ _ | .cifPar _ _ _ _ _ => none
   | .ctrl c b    =>
       match b.toGate? env aenv with
       | some g => Gate.ctrlBy (c.eval env aenv) g
@@ -1971,6 +2080,7 @@ def Circ.loopBinders : Circ → List String
   | .ite _ a b | .seq a b => Circ.loopBinders a ++ Circ.loopBinders b
   | .forRange v _ _ b | .forRangeH v _ _ b => v :: Circ.loopBinders b
   | .forRangeDown v _ b => v :: Circ.loopBinders b
+  | .cifPar v _ _ _ b => v :: Circ.loopBinders b
   | _ => []
 
 /-- ★★★ **WHEN `.inv b` COSTS EXACTLY WHAT `b` COSTS.**
@@ -2000,6 +2110,11 @@ def Circ.revCostOk : Circ → Bool
         && !((Circ.loopBinders b).contains v)
         && Circ.revCostOk b
   | .forRangeDown _ _ b => Circ.revCostOk b
+  | .cifPar v n _ _ b =>
+      (n.freeVars []).all (fun s => !((Circ.loopBinders b).contains s))
+        && !((n.freeVars []).contains v)
+        && !((Circ.loopBinders b).contains v)
+        && Circ.revCostOk b
   | _ => true
 
 /-- ★ **PLACEMENT PRESERVES THE LOOP BINDERS.**  `Circ.place` maps WIRE expressions and leaves
@@ -2101,6 +2216,11 @@ theorem Circ.loopBinders_place : ∀ (b c : Circ) (m : MapExpr),
       obtain ⟨c', hc', rfl⟩ := h
       simp only [Circ.loopBinders, ih c' m hc']
   | forRangeDown v hi b ih =>
+      intro c m h
+      simp only [Circ.place, Option.map_eq_some_iff] at h
+      obtain ⟨c', hc', rfl⟩ := h
+      simp only [Circ.loopBinders, ih c' m hc']
+  | cifPar v n c0 q b ih =>
       intro c m h
       simp only [Circ.place, Option.map_eq_some_iff] at h
       obtain ⟨c', hc', rfl⟩ := h
@@ -2208,6 +2328,11 @@ theorem Circ.revCostOk_place : ∀ (b c : Circ) (m : MapExpr),
       simp only [Circ.place, Option.map_eq_some_iff] at h
       obtain ⟨c', hc', rfl⟩ := h
       simp only [Circ.revCostOk, ih c' m hc']
+  | cifPar v n c0 q b ih =>
+      intro c m h
+      simp only [Circ.place, Option.map_eq_some_iff] at h
+      obtain ⟨c', hc', rfl⟩ := h
+      simp only [Circ.revCostOk, ih c' m hc', Circ.loopBinders_place b c' m hc']
 
 
 /-- **Cost of a circuit under `n` accumulated quantum controls.**
@@ -2242,6 +2367,21 @@ def Circ.costN? (n : Nat) (env : VarEnv) (aenv : ArrEnv) : Circ → Option Cost
   -- and on a loop whose bounds read a rebound name, and on those `Circ.reverse` really does change
   -- the tally.
   | .cif _ b     => if n == 0 then b.costN? 0 env aenv else none
+  -- ★★ A RECORD PARITY CHARGES ITS BODY ONCE — the compiler emits one classical `parity` step and
+  --   ONE `when`, and a `when` charges its body unconditionally.  This arm is why `cifPar` is a
+  --   constructor (RECORD_PARITY_GUARD.md §7): its per-record lowering would charge the body once
+  --   per selected record, a table-dependent count of an operation that runs once.  Unlike `cif` it
+  --   is priced at every control depth: its body is a `Circ.parBody` leaf, which has a price there.
+  --   The body sits under the binder like every other `cifPar` arm, so it is charged as the
+  --   ONE-TRIP loop `v ∈ [0, 1)` — exactly `forRange v 0 1 b`'s fold — which is what lets every
+  --   loop lemma (the symbolic walk's soundness, environment congruence, substitution) apply as is.
+  | .cifPar v _ _ _ b =>
+      (List.range 1).foldl
+        (fun acc k =>
+          match acc, b.costN? n ((v, (GExpr.lit 0).eval env aenv + k) :: env) aenv with
+          | some x, some y => some (x + y)
+          | _, _ => none)
+        (some {})
   | .ctrl _ b    => b.costN? (n + 1) env aenv
   | .embed _ b   => b.costN? n env aenv
   | .ite p a b   => if p.eval env aenv then a.costN? n env aenv else b.costN? n env aenv
@@ -2369,6 +2509,23 @@ theorem xCtrlCost_isSome (n : Nat) : (xCtrlCost n).isSome := by
   | 1 => rfl
   | _ + 2 => rfl
 
+/-- ★ An admitted record-parity body (`Circ.parBody`) has a price at EVERY control depth — which is
+    why `costN?` can charge a `cifPar` at the ambient depth. -/
+theorem Circ.costN?_isSome_of_parBody {b : Circ} (hb : Circ.parBody b = true)
+    (n : Nat) (env : VarEnv) (aenv : ArrEnv) : (b.costN? n env aenv).isSome = true := by
+  match b, hb with
+  | .X _, _ => exact xCtrlCost_isSome n
+  | .CX _ _, _ => exact xCtrlCost_isSome (n + 1)
+  | .Rz _ _, _ =>
+      match n with
+      | 0 => rfl
+      | 1 => rfl
+      | _ + 2 => rfl
+  | .ctrl _ (.Rz _ _), _ =>
+      match n with
+      | 0 => rfl
+      | _ + 1 => rfl
+
 theorem hCtrlCost_isSome (n : Nat) : (hCtrlCost n).isSome := by
   match n with
   | 0 => rfl
@@ -2494,6 +2651,14 @@ def Circ.instantiate (genv : GadgetEnv) (aenv : ArrEnv) : Nat → VarEnv → Cir
     | .seq a b   => .seq (Circ.instantiate genv aenv fuel env a)
                          (Circ.instantiate genv aenv fuel env b)
     | .cif c b   => .cif (.lit (c.eval env aenv)) (Circ.instantiate genv aenv fuel env b)
+    -- ★ ELABORATES TO THE PER-RECORD `cif` CHAIN — the image of `forRange v 0 n (ite q (cif c b) skip)`
+    --   at one fuel level — so an elaborated parity is a term every `cif` lemma already covers.
+    | .cifPar v n c q b =>
+        (List.range (n.eval env aenv)).foldl
+          (fun acc k => .seq acc
+            (if q.eval ((v, k) :: env) aenv
+             then .cif (.lit (c.eval ((v, k) :: env) aenv)) (Circ.instantiate genv aenv fuel ((v, k) :: env) b)
+             else .skip)) .skip
     | .ctrl q b  => .ctrl (.lit (q.eval env aenv)) (Circ.instantiate genv aenv fuel env b)
     | .embed o b => .embed (.lit (o.eval env aenv)) (Circ.instantiate genv aenv fuel env b)
     | .forRange v lo hi b =>

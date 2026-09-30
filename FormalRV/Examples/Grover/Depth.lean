@@ -884,7 +884,7 @@ theorem opSupports_reverse (env : VarEnv) (aenv : ArrEnv) :
         cases hB : opSupports env aenv off [] deps b <;>
         simp [List.reverse_append]
   | prim _ _ | call _ _ _ | cif _ _ _ | ctrl _ _ _ | embed _ _ _ | ite _ _ _ _ _
-  | forRange _ _ _ _ _ | forRangeH _ _ _ _ _ | forRangeDown _ _ _ _ =>
+  | forRange _ _ _ _ _ | forRangeH _ _ _ _ _ | forRangeDown _ _ _ _ | cifPar _ _ _ _ _ _ =>
       intro _ _ h; simp [cRev] at h
 
 /-! ## §23. THE PER-GADGET SUPPORTS LEDGER — BLOCK 1: THE AND CHAIN.  (ANDCHAIN LANE) -/
@@ -1757,7 +1757,7 @@ theorem opSupports_env_irrel (aenv : ArrEnv) (env env' : VarEnv) : ∀ (c : Circ
       simp only [FormalRV.QParam.isGround, Bool.and_eq_true] at h
       simp only [opSupports, iha h.1, ihb h.2]
   | call _ _ _ | ite _ _ _ _ _ | forRange _ _ _ _ _ | forRangeH _ _ _ _ _
-  | forRangeDown _ _ _ _ => intro h; simp [FormalRV.QParam.isGround] at h
+  | forRangeDown _ _ _ _ | cifPar _ _ _ _ _ _ => intro h; simp [FormalRV.QParam.isGround] at h
 
 /-! ### §24.2  ★★★ THE MISSING RUNG: EVERY WIRE OF A SUPPORT ENTRY IS A WIRE OF THE CIRCUIT. -/
 
@@ -1970,7 +1970,7 @@ theorem opSupports_mem_wires (env : VarEnv) (aenv : ArrEnv) : ∀ (c : Circ),
                 · exact Or.inr (Or.inl hc)
                 · exact Or.inr (Or.inr hd)
   | call _ _ _ | ite _ _ _ _ _ | forRange _ _ _ _ _ | forRangeH _ _ _ _ _
-  | forRangeDown _ _ _ _ => intro h; simp [FormalRV.QParam.isGround] at h
+  | forRangeDown _ _ _ _ | cifPar _ _ _ _ _ _ => intro h; simp [FormalRV.QParam.isGround] at h
 
 /-- ★★ **A SUPPORT WIRE IS BELOW THE BOARD**, at the top of the walk.  This is the rung the four
     block lanes left open: every `w < bound` side condition in the ledger is discharged from it. -/

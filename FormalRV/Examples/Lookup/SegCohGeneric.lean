@@ -1136,7 +1136,7 @@ theorem lkSeg_spec_side_generic_at_d2 (jy ju : Nat) (hjy : jy < 4) (hju : ju < 2
 def cxLits : Circ → List (Nat × Nat)
   | .CX (.lit a) (.lit b)                                        => [(a, b)]
   | .seq a b | .ite _ a b                                        => cxLits a ++ cxLits b
-  | .cif _ b | .embed _ b | .ctrl _ b                            => cxLits b
+  | .cif _ b | .embed _ b | .ctrl _ b | .cifPar _ _ _ _ b       => cxLits b
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => cxLits b
   | _                                                            => []
 

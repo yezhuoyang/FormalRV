@@ -992,7 +992,7 @@ theorem dPhase_dRev : ∀ c : Circ, dPhase c = true → dRev c = true := by
       show (dRev x && dRev y) = true
       rw [ihx h'.1, ihy h'.2]; rfl
   | forRange _ _ _ b ih => intro h; exact ih h
-  | X _ | CX _ _ | CCX _ _ _ | H _ | measure _ _ | cif _ _ | prim _ _ | call _ _
+  | X _ | CX _ _ | CCX _ _ _ | H _ | measure _ _ | cif _ _ | cifPar _ _ _ _ _ | prim _ _ | call _ _
   | embed _ _ | forRangeH _ _ _ _ | forRangeDown _ _ _ =>
       intro h; exact absurd h (by simp [dPhase])
 

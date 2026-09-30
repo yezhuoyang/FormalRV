@@ -50,6 +50,8 @@ def Circ.comReady : Circ → Bool
   | .call _ _ _       => false
   | .prim _ _         => false
   | .cif _ b | .ctrl _ b | .embed _ b => b.comReady
+  -- ★ a record parity lowers only over a `Circ.parBody` body (one unitary leaf)
+  | .cifPar _ _ _ _ b => Circ.parBody b
   | .ite _ a b | .seq a b => a.comReady && b.comReady
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => b.comReady
   | _                 => true
@@ -119,6 +121,26 @@ noncomputable def Circ.toBaseCom (aenv : ArrEnv) (dim : Nat) :
       match b.toBaseCom aenv dim env off with
       | some b' => some (Com.meas (c.eval env aenv) b' Com.cskip)
       | none    => none
+  -- ★★ A RECORD PARITY LOWERS PER RECORD — the reviewed lowering (RECORD_PARITY_GUARD.md §7):
+  --   `Com.meas rec(k) B' cskip` for every selected `k < n`, in order, `cskip` for the rest — the
+  --   image of `forRange v 0 n (ite cond (cif rec body) skip)`.  For an involutive body the
+  --   product is the body applied once iff the parity is 1.  No fresh wire.
+  --   ⚠ ONLY OVER A `Circ.parBody` BODY — one unitary leaf — so a lowered parity always carries its
+  --   body's lowering (and cost), selected record or not; any other body is refused.
+  | .cifPar v n c q b, env, off =>
+      match Circ.parBody b with
+      | false => none
+      | true =>
+      (List.range (n.eval env aenv)).foldl
+        (fun acc k =>
+          match acc, (if q.eval ((v, k) :: env) aenv then
+                        (match b.toBaseCom aenv dim ((v, k) :: env) off with
+                         | some b' => some (Com.meas (c.eval ((v, k) :: env) aenv) b' Com.cskip)
+                         | none    => none)
+                      else some Com.cskip) with
+          | some x, some y => some (Com.useq x y)
+          | _, _ => none)
+        (some Com.cskip)
   -- ★ CONTROLLED PHASE — this arm must precede the general `.ctrl` arm below.
   --
   -- `Circ.CZ a b = .ctrl a (.Rz b 0)` and `Circ.cphase a b k = .ctrl a (.Rz b k)`
@@ -217,6 +239,22 @@ noncomputable def Circ.toBaseCom (aenv : ArrEnv) (dim : Nat) :
   | .call _ _ _, _,  _   => none
   -- a NAMED unitary has no `BaseCom` body; refuse rather than emit nothing
   | .prim _ _,  _,   _   => none
+
+/-- ★ An admitted record-parity body (`Circ.parBody`) lowers, at every environment and offset, to ONE
+    unitary leaf. -/
+theorem Circ.toBaseCom_of_parBody (aenv : ArrEnv) (dim : Nat) {b : Circ} (hb : Circ.parBody b = true)
+    (env : VarEnv) (off : Nat) : ∃ U, b.toBaseCom aenv dim env off = some (Com.embedU U) := by
+  match b, hb with
+  | .X _, _ => exact ⟨_, rfl⟩
+  | .CX _ _, _ => exact ⟨_, rfl⟩
+  | .Rz _ _, _ => exact ⟨_, rfl⟩
+  | .ctrl _ (.Rz _ _), _ => exact ⟨_, rfl⟩
+
+theorem Circ.toBaseCom_isSome_of_parBody (aenv : ArrEnv) (dim : Nat) {b : Circ}
+    (hb : Circ.parBody b = true) (env : VarEnv) (off : Nat) :
+    (b.toBaseCom aenv dim env off).isSome = true := by
+  obtain ⟨U, hU⟩ := Circ.toBaseCom_of_parBody aenv dim hb env off
+  rw [hU]; rfl
 
 /-! ⚠ LANE REAP 2026-08-13 — `Circ.toBaseCom!` DELETED (was here).  It read
 

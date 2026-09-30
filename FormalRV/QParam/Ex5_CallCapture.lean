@@ -243,6 +243,7 @@ def binders : Circ → List String
   | .ite _ a b | .seq a b => binders a ++ binders b
   | .forRange v _ _ b | .forRangeH v _ _ b => v :: binders b
   | .forRangeDown v _ b => v :: binders b
+  | .cifPar v _ _ _ b => v :: binders b
   | _ => []
 
 /-- **THE CAPTURE SIDE CONDITION**: no substituted argument mentions any of `vs`. -/
@@ -266,7 +267,7 @@ theorem Avoids.filter {σ : List (String × GExpr)} {vs : List String}
     `callsResolve_of_callsWellFormed` connects the two. -/
 def callsResolve (genv : GadgetEnv) : Circ → Bool
   | .call n _ _ => (genv.find n).isSome
-  | .cif _ b | .ctrl _ b | .embed _ b => callsResolve genv b
+  | .cif _ b | .ctrl _ b | .embed _ b | .cifPar _ _ _ _ b => callsResolve genv b
   | .ite _ a b | .seq a b => callsResolve genv a && callsResolve genv b
   | .forRange _ _ _ b | .forRangeH _ _ _ b => callsResolve genv b
   | .forRangeDown _ _ b => callsResolve genv b
@@ -466,6 +467,24 @@ theorem elab_substE_lit (genv : GadgetEnv) (aenv : ArrEnv) :
       simp only [depth, Nat.add_le_add_iff_right] at hf
       simp only [Circ.substE, elab_cif, eval_subst_litσ aenv env σ c]
       rw [ih σ hav hres m hf env]
+  | cifPar v n0 c q b ih =>
+      intro σ hav hres f hf env
+      obtain ⟨m, rfl⟩ := succ_of_depth_le' hf
+      simp only [depth, Nat.add_le_add_iff_right] at hf
+      have hstab : ∀ p ∈ σ.filter (fun p => p.1 != v), v ∉ p.2.freeVars [] := by
+        intro p hp hv
+        exact hav p (List.mem_filter.mp hp).1 v hv (by simp only [binders]; simp)
+      have hbb : Avoids (σ.filter (fun p => p.1 != v)) (binders b) := by
+        intro p hp s hs hmem
+        exact hav p (List.mem_filter.mp hp).1 s hs
+          (by simp only [binders]; exact List.mem_cons_of_mem v hmem)
+      simp only [Circ.substE, elab_cifPar, eval_subst_litσ aenv env σ n0, litσ_filter aenv env v σ]
+      congr 1
+      funext k
+      rw [ih (σ.filter (fun p => p.1 != v)) hbb hres m hf _,
+        eval_subst_litσ aenv ((v, k) :: env) (σ.filter (fun p => p.1 != v)) c,
+        eval_subst_litσ_pred aenv ((v, k) :: env) (σ.filter (fun p => p.1 != v)) q,
+        litσ_cons_of_avoids aenv env v k hstab]
   | ctrl c b ih =>
       intro σ hav hres f hf env
       obtain ⟨m, rfl⟩ := succ_of_depth_le' hf
@@ -811,7 +830,7 @@ theorem callsResolve_of_callsWellFormed :
       cases hn : genv.find n with
       | none => rw [hn] at h'; exact absurd h' (by simp)
       | some d => rfl
-  | cif _ b ih | ctrl _ b ih | embed _ b ih => exact ih
+  | cif _ b ih | ctrl _ b ih | embed _ b ih | cifPar _ _ _ _ b ih => exact ih
   | forRange _ _ _ b ih | forRangeH _ _ _ b ih | forRangeDown _ _ b ih => exact ih
   | ite _ a b iha ihb | seq a b iha ihb =>
       intro h

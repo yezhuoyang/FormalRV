@@ -137,6 +137,8 @@ def Circ.costSymN : Nat → Circ → Option CostExpr
   -- makes `costSymN_sound` FALSE rather than unproved, because the two walks would disagree on
   -- exactly the `.inv` nodes.  Same guard, same shape.
   | n, .cif _ b     => if n == 0 then Circ.costSymN 0 b else none
+  -- ★★ PAIRED with `Circ.costN?`'s `.cifPar` arm: the body ONCE, as the one-trip loop `v ∈ [0, 1)`.
+  | n, .cifPar v _ _ _ b => (Circ.costSymN n b).map (CostExpr.sum v (.lit 0) (.lit 1))
   | n, .ctrl _ b    => Circ.costSymN (n + 1) b
   | n, .embed _ b   => Circ.costSymN n b
   | n, .ite p a b   =>
@@ -230,6 +232,13 @@ theorem costSymN_sound (aenv : ArrEnv) :
         simp only [Circ.costN?, beq_self_eq_true, if_true]
         exact ih 0 ce env h
       · simp [Circ.costSymN, hn] at h
+  -- ★ the one-trip loop `v ∈ [0, 1)`: the `forRange` case at `lo = 0`, `hi = 1`.
+  | cifPar v n0 c q b ih =>
+      intro n ce env h
+      simp only [Circ.costSymN, Option.map_eq_some_iff] at h
+      obtain ⟨x, hx, rfl⟩ := h
+      simp only [Circ.costN?, CostExpr.eval]
+      exact foldl_opt_sound _ _ (fun k => ih n x ((v, (GExpr.lit 0).eval env aenv + k) :: env) hx) _ _
   | ctrl q b ih =>
       intro n ce env h
       simp only [Circ.costSymN] at h
