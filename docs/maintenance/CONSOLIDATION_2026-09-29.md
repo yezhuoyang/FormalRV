@@ -125,11 +125,35 @@ Entry supplied by formalrv-11.
     through the relocated harness gives 52/66 on both VMs and 64/66 on the OCaml VM, the same
     14 failures as before.
   - `compiler/_scratch/sysc` deleted.
+- **2026-09-30 (owner: "close 100 percent", then "stop and consolidate"):**
+  - Figure: **24.74 d** (2.137 × 10¹⁵ ns), down from 127.3 d. It is a P6 bound certified by C2
+    (1,456 helper checks, 115 merges, 0 unverified), C4 and C6.
+  - The GE2021 attribution is closed at 100%: at most 1.4× on the paper's side (the double-access
+    lookup), 1.06× our routed round, and the rest our schedule, itemized in the report.
+  - The passes are in `docs/design/QEC_TO_SYS_PASSES.md` §4.6b–§4.6c:
+    - `pack-loops`;
+    - carried `.qppm` preconditions (`prepare_qec --requires`, owner decision);
+    - the exact recursion span;
+    - quotient reasoning with Farkas certificates;
+    - trip-count bounds;
+    - the VM-conformance rules.
+  - VM: not admitted. The refusals come from VM abstractions:
+    - with a symbolic rank, the VM charges a recursion's sibling calls together;
+    - it cannot split a choice on a truncated subtraction in two loop indices (the unlookup grid).
+    The opt-in `recursion-share` variant (26.74 d) reaches the grid. formalrv-d5 judged a
+    trip-by-trip VM fallback sound; it is deferred.
+  - Corpus: 52/66 on both VMs and 64/66 on the OCaml VM, identical case by case.
+  - Committed: the design doc and the report.
+  - Not committed, for the reason above:
+    - the OCaml (`sysc*.ml`, `requires.ml`, `qec_requires.ml`, `bin/qec_sys_staged.ml`);
+    - the `.qec` `requires` line's hunks in `qec_ast`, `qec_print`, `qec_text_input`, `rules1`,
+      `lower_passes`, `ssa_check`, `spacelike_pass` and `prepare_qec`.
+  - `compiler/_scratch/sysc` deleted again.
 - **Open:**
-  - VM admission of the staged GE2021 listing. The 3 h run (AutoCCZ, 1,000 ns routes, 20:33–23:33,
-    peak 3.10 GB) was stopped at its time limit with no refusal and no verdict;
-  - merged product-and-parent rounds;
-  - runway-chain call overlap.
+  - VM admission. It needs the VM fallback above.
+  - Magic-state prefetch: 135 µs of each carry step and each lookup step.
+  - Overlapping a recursion step with its children's leaves.
+  - Merged product-and-parent rounds.
 
 ## GE2021 figures that stand (paper point)
 
@@ -138,6 +162,7 @@ Entry supplied by formalrv-11.
 | staged (formalrv-11) | every 2q gate routed, plain CCZ, 1000 ns routes | 246.2 d | admissible |
 | staged | AutoCCZ | 193.8 d | admissible (bound); VM admission: no verdict within a 3 h run (no refusal) |
 | staged | AutoCCZ, 100 ns routes, layered rounds | 127.3 d (382× the paper's 8 h) | admissible (bound); VM admission not run |
+| staged | the same plus `pack-loops` and carried preconditions (2026-09-30) | **24.74 d** | admissible (bound, C2/C4/C6); the VM refuses on its own abstractions (`QEC_TO_SYS_PASSES.md` §4.6c) |
 | R2 | one zone, parity unlookup, grid layers, local checks | 17.54 d | comparison only |
 
 - **Why R2 is comparison only:** its recipe leaves some two-qubit gates unrouted

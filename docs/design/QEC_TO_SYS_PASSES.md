@@ -554,6 +554,194 @@ others (`Css_prep.verify_y_plus`). Whether it pays depends on the machine's rout
 | LP24 (n = 5,278), CainXu machine | 453,389 gates, depth 198,215, span 10.20 ms | 1,120,209 gates, depth 1,371, span 1.43 ms (listing ×4.5; P2 +320 s) |
 | Surface d = 27, GE2021Preparation machine | 1,066 CNOTs (the declared checks), span 140 µs | 6,916 CNOTs, depth 58, span 1.73 ms (routing-bound) |
 
+### 4.6b Passes and facts added on 2026-09-30
+
+The owner asked to close the attribution. These change only what P6 can prove and place. C2, C4 and C6
+run as before, and each item is general (none names a gadget).
+
+**`pack-loops` (P6, optional).** A loop with a literal trip count, and a guard, can be a segment item,
+as a packed call is. Its body is scheduled once from a symbolic base, so its span is a literal. Its
+footprint is `summarize` of the loop, every address hulled over the trips and written over the whole
+window. Its services are the peak of every service over its own schedule, reserved over that window.
+Its private ancillas are the most it holds live, packed only under a live budget with room. It stays a
+barrier when the body has an operation of symbolic demand, a call left a barrier, or a net change of
+the live count. C6 re-checks the segment with the item's peak demand over its window, an upper bound
+of the actual load at every instant.
+
+**Carried preconditions (P2 input, P6; owner decision 2026-09-30).**
+- *Carrying.* `prepare_qec --requires` prints each gadget's `.qppm` `requires` as the first line of its
+  `.qec` body:
+  - a clause is `(∀ v < B . P → Q)`;
+  - the source's simple `define`s are expanded (`posWire`);
+  - formals are renamed by position, since the lowering keeps them first and in order;
+  - the spacelike trips inherit their gadget's clause.
+
+  The option is opt-in because the Lean `.qec` readers do not read the line yet.
+- *Proving.* `Sysc_lin` keeps facts: linear forms known nonnegative, and forms known nonzero. It proves
+  b ≥ a + n from at most two facts, each scaled to cancel an atom, and case-splits a nonzero form into
+  its two strict cases. Under facts, a truncated subtraction is linear wherever the facts show it does
+  not truncate, and a product distributes over a sum (x(y + k) = xy + kx). Those results are memoized per
+  fact context.
+- *Facts in force:*
+  - the unit's unconditional clauses;
+  - its quantified and conditional clauses, instantiated at the loop indices in scope once their bounds
+    and premise are proved;
+  - the frame facts. An invented band lies above the `.qec` extents: rv_is ≥ rv_qsyn + E_syn(u) and
+    rv_ic ≥ rv_qrec + E_rec(u). P5 establishes this: the program's invented frames are placed after its
+    `.qec` extents, and every call's frames lie inside its caller's. These facts are re-derived whenever
+    more facts come into force;
+  - a loop's range;
+  - a presence loop's condition (x ≥ 1 inside `for v < 1 − (1 − x)`);
+  - the pipeliner's trip existence (lo + w + d < hi).
+- *GE2021's source clauses used:*
+  - cuccaroMAJ/UMA `a ≠ b ∧ a ≠ cin ∧ b ≠ cin`;
+  - relocMajChain/UmaChainRev `accBase + n ≤ addBase`;
+  - cxCascade/accYSwapG disjoint control and target ranges;
+  - ge2021UnlookPhaseup and unaryQROMSegCoh: the injective target map (`posWire`) and the ordered
+    address, ancilla and control ranges.
+
+**Presences the facts decide (always on).** A presence `1 − (1 − e)` becomes 1 wherever the unit's
+precondition proves e ≥ 1. The precondition holds at every call, so the body is the same program there.
+
+**Exclusive presence pairs as a `case` (P6, always on).** R1 writes an if/else as `for v < [X = 0]`
+then `for w < [X ≥ 1]`. P6 now schedules both arms from one entry as the listing's `case` on the
+presence, lasting the longer arm. The caller's clock used to charge both. The recursion's rank presences
+stay exact.
+
+**Exact recursion span (P6, always on).** A self-recursive unit with k self calls satisfies
+S(r) = T + k·S(r − 1) and S(0) = B. T and B are read from one schedule with the rank's presences exact,
+giving S(r) = (2^r − 1)·T + 2^r·B for k = 2 and r·T + B for k = 1. The former bound, levels × (T + B),
+remains when T depends on the rank. The VM checks every level against the span passed to it.
+
+**Precision (always on).**
+- A hulled length is exactly simplified: a 27 × 14-bit parity band had been hulled to 742 bits, not 378.
+- A record-parity family of at most 16 members is read member by member, not hulled.
+- Adjacent footprint runs stay apart while a footprint has at most 256 entries, so each keeps its own
+  port window.
+- A pipelined loop's least fitting period is found by bisection.
+- Up to 8192/n trips of an n-operation body are superposed.
+- A cat layer's stride is read from the table `rvPow2`, so the layer loop's trip clock sums the layers
+  instead of charging each the widest.
+
+**As late as possible (P6, always on).** After list scheduling, a parity or a decode moves to the
+latest start that delays no operation depending on it and keeps the segment's end and every service. A
+read of records that another trip writes then happens where it is used, which shortens the caller's
+port windows.
+
+**GE2021 trail on 2026-09-30.** Configuration: AutoCCZ, 100 ns routes, `layered-rounds`, `pack-loops`,
+carried preconditions; paper system machine; A.2 point.
+
+| Step | Program bound |
+|---|---|
+| 2026-09-29 | 127.3 d |
+| `pack-loops`, carried `requires`, frame facts, fact-aware P6, hull precision, ALAP | 70.7 d |
+| exact recursion span | 46.6 d |
+| cat stride table, period bisection | 38.3 d |
+| superposition cap for small bodies | 37.1 d |
+| quantified clauses, product distribution | 31.0 d |
+| exclusive presence pairs as `case` | 27.6 d |
+| recursion's step and base spans under the unit's facts | **27.05 d** |
+
+Effects on single gadgets:
+- The spacelike MAJ trip went from 1.68 ms to 341 µs, and the MAJ chain's pitch to 166 µs.
+- cxCascade went from 189 µs to 832 ns per CNOT.
+- The per-bit phase-up went from 236 µs to 1.7 µs.
+- The unlookup grid cell went from 760 µs to 190 µs.
+
+Still serial at that point:
+- `geCopyFoldedWindow`, about 22%. Its map `R + pieceLen·(v/gSep) + v % gSep` is injective because
+  `gSep ≤ pieceLen`, which needs reasoning about quotients (§4.6c).
+- The product and extraction rounds of a merge, which run one after the other.
+
+### 4.6c VM conformance, quotients and trip counts (2026-09-30, afternoon)
+
+The first VM runs of the 27.05 d listing were refused. Each refusal was a rule of the canonical VM that
+P6 did not meet. The VM was not changed.
+
+**Overlapping trips are charged ceil(S/P) peaks (always on).** The VM charges an `every` loop whose
+trips overlap ceil(S/P) times one trip's peak, for every service and for private qubits. The
+superposition that C6 checks is finer. `FORMALRV_VM_ACTUAL_SERVICES` changes only what a call is
+charged, so P6 no longer exempts `actual-services` from this bound, and a pipelined loop's peaks are
+reported to its unit the way the VM charges them. The `cxCascade` refusal (routing 6.67 M against
+2.83 M qubits/µs) was this rule.
+
+**No trip clock above a pipelined count (always on).** The VM walks an `every` loop whose count reads
+an enclosing step loop's index as `step P`, each trip within P. A pipelined loop's trips are longer
+than P. P6 therefore records the variables that pipelined counts read, and does not trip-clock a loop
+whose index is among them. The cat layer loops (count min(2^l, m − 2^l)) became `every` with the
+widest layer's period, costing about 15% of the GE2021 bound. A VM fallback would recover it: when a
+converted loop fails STEP_FIT inside a step loop with numeric bounds, walk that loop trip by trip.
+formalrv-d5 judged this sound and deferred it. A first version that refused clocking whenever a body
+held any pipelined loop gave 86.7 d. An upper bound of the step (a monus in a subtrahend taken as 0) did
+not help and was removed.
+
+**Rank dispatch as a `case` (always on), and a capacity share for recursion (`recursion-share`,
+optional).** The VM refused the lookup recursion: routing 4.90 M = 2 × 168 × 14,570 qubits/µs, twice
+one leaf's member loop.
+- *Two arms charged.* R1 writes a recursion's rank test as two complementary presence loops, and the VM
+  assumes every guard is taken. P6 now emits the pair as a `case` (formalrv-d5's advice), which the VM
+  merges as exclusive arms (their maximum).
+  - The declared span stays exact, sel·step + (1 − sel)·leaf, so the recurrence
+    S(r) = (2^r − 1)·T + 2^r·B is unchanged. `exclusive_max` leaves rank presences alone.
+  - Each arm knows its selector as the loop did: x ≥ 1 and 1 − x = 0 in arm 1, x = 0 and 1 − x = 1 in
+    arm 0. Without the monus facts the step grew from 956 µs to 1,043 µs.
+- *Two children charged.* The refusal remained, because with a symbolic rank the VM times a step's two
+  sequential child calls by intervals, so their windows overlap. With `recursion-share`, a
+  self-recursive unit with k self calls per step is scheduled against 1/k of every service. In GE2021
+  this moves the leaf's member pitch from 7 to 13 ns and the bound to 26.74 d. The calls are
+  sequential, so the share serves only that check and is off by default.
+
+**Where the VM stops (2026-09-30).** With `recursion-share` the walk passes every refusal above and
+stops at the unlookup grid, `maskedPhaseParity` (NONUNIFORM_LOOP). Its diagonal choice
+`layer + row ≥ 2^kH` is a truncated subtraction in two loop indices, and the VM splits a sign change in
+one symbol only. The alternatives fail on the VM's own abstractions:
+- As presence loops, the counts carry the same subtraction.
+- With the row loop split at 2^kH − layer (the same trips in the same order), the VM times the first
+  loop's end and the second loop's start by intervals over the symbolic layer, and refuses QUBIT_BUSY.
+  The split also lengthened the bound, to 27.88 d, and was withdrawn.
+
+Admission needs the VM to walk such a loop trip by trip, as it already does for other refusals in a loop
+with numeric bounds. formalrv-d5 judged the analogous `every_as_step` fallback sound, but VM changes
+are frozen for now.
+
+**Quotients and Farkas certificates (`Sysc_lin`, always on).** A general extension of the facts:
+- `exact` registers quotient atoms `(n/g)` and product atoms. Under facts it writes `n % g` as
+  n − g·(n/g) when g ≥ 1 is known.
+- For a form that reads a quotient, `lemmas` supplies facts that hold on the naturals:
+  - g·q ≤ n ≤ g·q + g − 1;
+  - q ≥ 1 when n ≥ g;
+  - q₂ − q₁ ≥ k when n₂ − n₁ ≥ k·g, for quotients by one divisor;
+  - each of the last two multiplied by the atoms that multiply their quotients elsewhere, and by the
+    facts over those atoms.
+- When two facts do not suffice, an exact simplex (rationals, Bland's rule, phase one) looks for a
+  Farkas certificate over the facts and lemmas that share the form's atoms.
+- Results computed inside `lemmas` are not memoized, so a node's form in a fact context never depends
+  on where it was first met. A cached result from inside `lemmas` had given the same address two
+  signatures and serialized loops.
+- Unit tests, run in the toplevel on the `geCopyFoldedWindow` addresses:
+  - trips are separated from each other and from the address register;
+  - dropping `gSep ≤ pieceLen` or the address-base clause makes the same claims fail.
+
+**Choices in loop bounds (always on).** `[X ≥ 1]·a + [1 − X ≥ 1]·b` is min(a, b) when X is b − a, and
+max(a, b) when X is a − b. A loop's `lo` and `hi` add the facts min ≤ a, b and max ≥ a, b, as do the
+pipeliner's trip-existence facts. The span of a loop uses a trip-count bound. A minimum in `hi` is at
+most either argument and a maximum in `lo` at least either, so each pairing bounds the count, and the
+shortest is used. For example, min(A, k·w + w) − k·w is bounded by w, not by A + w. The loop keeps its
+exact bounds.
+
+| Step | Program bound |
+|---|---|
+| 27.05 d listing (VM: STEP_FIT at the cat layers) | 27.05 d |
+| no clock above pipelined counts, ceil(S/P) peaks, no monus relaxation | 26.34 d |
+| quotients, choices, Farkas certificates | 26.63 d (a memo inconsistency serialized two loops) |
+| trip-count bound, memo fix | 24.76 d |
+| products of every quotient-linear lemma, rank dispatch as `case` with arm facts | **24.74 d** |
+| the same with `recursion-share` (the VM-conformant variant) | 26.74 d |
+
+`geCopyFoldedWindow` went from about 1.02 s per lookup addition to 2.2 ms per call. Most of the old
+figure was the loop-count bound; the rest was serialization.
+Compile time rose from about 6.5 to 10–16 minutes (the certificates).
+
 ## 5. Obligations → stages
 
 | User obligation | Discharged in | Checker | Lean module |
@@ -572,7 +760,7 @@ each judgement, proves the checker sound, and proves the semantic lemma. The tru
 the rule definitions, their soundness proofs, the template check's stabilizer simulator, and the
 readers.
 
-## 7. Status (2026-09-29)
+## 7. Status (2026-09-30)
 
 ### OCaml (`compiler/lib/sysc_*.ml`, executable `compiler/bin/qec_sys_staged.ml`)
 
@@ -606,11 +794,13 @@ the paper system machine with its factory contracts, the A.2 paper point. The pr
 from the P6 schedule evaluated at the inputs; the VM admission run was still in progress when
 optimization stopped. Every configuration: C2 0 unverified; C4 and C6 pass.
 
-| Configuration (`--opt` all passes of §4.6a except `distinct-bases`) | Surface round | Spacelike MAJ | Program bound |
+| Configuration (`--opt` the §4.6a passes) | Surface round | Spacelike MAJ | Program bound |
 |---|---|---|---|
 | plain CCZ, 1,000 ns routes | 2,575 ns | 3.91 ms | 2.127 × 10¹⁶ ns (246.2 d) |
 | AutoCCZ (R1 `--opt autoccz`), 1,000 ns routes | 2,575 ns | 2.55 ms | 1.674 × 10¹⁶ ns (193.8 d) |
-| AutoCCZ, 100 ns routes, `layered-rounds` | 1,175 ns | 1.68 ms | **1.100 × 10¹⁶ ns (127.3 d)** |
+| AutoCCZ, 100 ns routes, `layered-rounds` | 1,175 ns | 1.68 ms | 1.100 × 10¹⁶ ns (127.3 d) |
+| 2026-09-30 morning: the same plus `pack-loops` and the carried preconditions (§4.6b) | 1,175 ns | 341 µs | 2.337 × 10¹⁵ ns (27.05 d) |
+| 2026-09-30: plus the VM-conformance rules, quotients and trip-count bounds (§4.6c) | 1,175 ns | 341 µs | **2.137 × 10¹⁵ ns (24.74 d)** |
 
 The gap attribution is in `FormalRV/Audit/GidneyEkera2021/Resource/Reports/RUNTIME_GAP_ATTRIBUTION_2026_09_29.md`.
 
@@ -629,6 +819,7 @@ Corpus (`scripts/check_staged_corpus.py`, both VMs, the canonical OCaml VM of 20
 | `--opt pack-calls` | 52 | 64 | |
 | `--opt pack-calls,unroll-small,pipeline-loops` | 52 | 64 | 16 / 5 |
 | every pass of §4.6a (2026-09-29) | 52 | 64 | |
+| every pass of §4.6a–§4.6c with `pack-loops` (2026-09-30) | 52 | 64 | |
 
 No pass introduced a refusal.  The 14 entries the last configuration does not pass on both VMs:
 
@@ -685,12 +876,16 @@ checks, 6 merges) is accepted by `check` in the kernel (`decide +kernel`).
 - **M2** (partly done): C2 (0 unverified on all three papers), C4 and C6 capacity done; C5 and C6 dependences open.
 - **M3** (in progress): the corpus through both VMs (52/66 both, 64/66 OCaml); the three papers compile; paper-point VM checks wait for inputs (G25: none; CainXu: A.2 parameters) and VM memory (GE).
 - **M4** (partly done): Lean `Syscall`, `Reorder`, `SyscallOrder`, `Layout`, `Capacity`, `Ladder` (including the check-round measurement theorem) done; an exported per-template certificate (as `--lean-syscalls` does for C4) open.
-- **M5** (done for this round of work, stopped on the owner's call 2026-09-29): `pack-calls`, `unroll-small`,
+- **M5** (done for this round of work, stopped on the owner's call 2026-09-30): `pack-calls`, `unroll-small`,
   `pipeline-loops`, `shallow-prep`, `colour-rounds`, `parallel-decode`, `cat-checks`, `route-rounds`, `trip-clocks`,
-  `round-major`, `peel-first`, `actual-services` and `layered-rounds`, plus the always-on P6 precision
-  fixes (§4.6a). Streamed decoding was withdrawn (a uniform reaction
-  time). Left open: merged product-and-parent rounds; call overlap on the runway chain (per-offset record
-  windows, disjoint `.qec` and invented frames); VM admission of the GE2021 listing at the paper point.
+  `round-major`, `peel-first`, `actual-services`, `layered-rounds`, `pack-loops` and `recursion-share`, plus
+  the always-on P6 rules and precision fixes (§4.6a–§4.6c). Streamed decoding was withdrawn (a uniform
+  reaction time). Call overlap on the runway chain is done (166 µs MAJ pitch). Left open:
+  - merged product-and-parent rounds;
+  - magic-state prefetch;
+  - overlapping a recursion step with its children;
+  - VM admission of the GE2021 listing. The VM refuses on its own abstractions (§4.6c) and needs a
+    trip-by-trip fallback.
 
 ## 9. Open: idle maintenance (P3)
 
