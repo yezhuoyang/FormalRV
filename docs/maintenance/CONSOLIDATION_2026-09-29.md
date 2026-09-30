@@ -202,6 +202,20 @@ Exited 2026-09-30 12:15 after about 18 hours (`BUILD-EXIT=1`; 11,753 of 11,755 j
 
 ## Open, not started
 
+- **Record-parity cost through elaboration (found by formalrv-3c, 2026-09-30).**
+  - The defect: `elab_cifPar` (`QParam/Elab.lean`) unrolls `cifPar` into one `cif` per record,
+    and `Circ.costN?` charges a `cif`'s body per cell. A caller costed through its elaborated form
+    therefore counts the parity body per selected record, e.g. `ge2021UnlookPhaseup` via
+    `maskedPhaseParity`. `RECORD_PARITY_GUARD.md` §7 requirement 1 ("resource counting must not
+    count the unrolled cifs") is not met once elaboration runs.
+  - Unaffected: the unelaborated body costs, the semantic rows (proved on the lowered per-record
+    chain) and the OCaml compiler and VM, which charge the body once.
+  - Fix: elaborate `cifPar` to a ground `cifPar` (literal count, body elaborated once), with
+    `isGround`, `elab_idem` and lowering arms. The per-record chain stays the lowering lemma
+    (`toBaseCom_cifPar_foldl`).
+  - This session installed the defect. The fix waits for the owner's go-ahead, and the GE2021
+    combined switch's resource rows wait on it.
+
 - R2 capacity-aware scheduling. The staged compiler already schedules within capacity.
 - Refreshing the stale example pins by comparing against the canonicalised Lean output.
 - The untracked `QParamSpecPPM` drafts, which lack a `tableMax` arm: `ClosedScopeSpine`,
