@@ -1,0 +1,4 @@
+(executable
+ (name resource_vm)
+ (libraries str zarith)
+ (flags (:standard -w -a)))
