@@ -87,25 +87,46 @@ figures stand and what remains open. No optimization work was started after that
 
 ## Staged `.qec` → `.sysprog` compiler (formalrv-11), stopped at the owner's call
 
-Entry supplied by formalrv-11. None of it is committed.
+Entry supplied by formalrv-11.
 
-- **Code:** `compiler/lib/sysc*.ml` (including the new `sysc_opt.ml`) and
-  `compiler/bin/qec_sys_staged.ml`, all untracked. The main tree builds with them.
-- **Hunks in shared files:**
-  - `rules1.ml`: `lower_autoccz` dispatch at the two fusion sites in `lower_step`;
+- **Committed** (owner-approved: this lane's own files only):
+  - Lean `FormalRV/Compile/SysPasses/`: `Syscall`, `Reorder`, `SyscallOrder`, `Layout`,
+    `Capacity`, `Ladder`. No `sorry`, and no other module imports them.
+  - `docs/design/QEC_TO_SYS_PASSES.md`.
+  - The GE2021 attribution report
+    (`FormalRV/Audit/GidneyEkera2021/Resource/Reports/RUNTIME_GAP_ATTRIBUTION_2026_09_29.md`),
+    its tools (`Resource/Tools/sysprog_span.py`, `sysprog_span_terms.py`, `r2_span_terms.py`,
+    `make_staged_inputs.py`) and its machine, contract and paper-point inputs
+    (`Resource/Inputs/RuntimeGap/`).
+  - The corpus harness `scripts/check_staged_corpus.py`.
+- **Not committed: the OCaml.** The code is `compiler/lib/sysc*.ml`, `compiler/bin/qec_sys_staged.ml`
+  and its `bin/dune` stanza, all untracked. `HEAD`'s compiler builds on its own, and adding these
+  files breaks that build. They use shared changes that are not committed yet:
+  - `Qec_ast`: the family fields `fan`, `mfan`, `lsel`, `pdest`, …, and
+    `expand_negated_frames_file`;
+  - `Factory_decl`: `of_text_named` and `declaration_named`;
+  - `Gexpr.tight_division`;
+  - `Sys_ast`: `listing_tables` and `register_table`;
+  - the untracked `Rotation_synthesis`.
+
+  The files can be committed together with those changes.
+- **Hunks in shared files, not committed for the same reason:**
+  - `rules1.ml`: `lower_autoccz` dispatch at the two fusion sites of `lower_step`;
   - `optional_passes.ml`: `autoccz` is selectable;
   - `bin/qec_sys.ml`: loads `spec factory_autoccz`;
   - `QPPM_TO_QEC_PASSES.md`: the AUTOCCZ row and §8.5;
   - GE2021 `Resource/README.md`: one link line.
-- **Tests:** `test/fused_cx.exe` passes, AutoCCZ checks included. Corpus: 52/66 on both VMs, 64/66
-  on the OCaml VM, unchanged by every pass.
-- **Docs:**
-  - `docs/design/QEC_TO_SYS_PASSES.md`: §4.6a lists every pass, §7 has the 2026-09-29 GE2021
-    table, and §8 M5 is updated.
-  - `FormalRV/Audit/GidneyEkera2021/Resource/Reports/RUNTIME_GAP_ATTRIBUTION_2026_09_29.md`: the
-    attribution, with the staged figures as the admissible ones.
+- **Cleanup (21:40–22:20).**
+  - Removed the debug and fault-injection hooks (`SYSC_DEBUG`, `SYSC_MUTATE`, `SYSC_CLOCKSTAT`,
+    `SYSC_STMTPROF`) and the `distinct-bases` option. That option reached 3.78 ms against
+    3.91 ms per runway MAJ step, on an assumption P6 cannot prove, and no reported figure used it.
+  - Output unchanged: the VM-run GE2021 listing recompiles byte for byte. The three figures
+    re-evaluate to 246.174 d, 193.779 d and 127.347 d. `test/fused_cx.exe` passes, and the corpus
+    through the relocated harness gives 52/66 on both VMs and 64/66 on the OCaml VM, the same
+    14 failures as before.
+  - `compiler/_scratch/sysc` deleted.
 - **Open:**
-  - VM admission of the staged GE2021 listing (a 3 h run was in progress);
+  - VM admission of the staged GE2021 listing: a 3 h run was in progress;
   - merged product-and-parent rounds;
   - runway-chain call overlap.
 

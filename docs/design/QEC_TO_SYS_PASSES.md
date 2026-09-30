@@ -1,0 +1,701 @@
+# `.qec` → `.sysprog` as a chain of verified passes
+
+Status: design adopted 2026-09-28 (user decisions: new staged compiler beside R2; every
+two-qubit gate routed; core path first, optimizations later as separate passes).
+OCaml: `compiler/lib/sysc_*.ml`, executable `compiler/bin/qec_sys_staged.ml`.
+Lean rulebook: `FormalRV/Compile/SysPasses/`.
+Companion documents: [QPPM_TO_QEC_PASSES.md](QPPM_TO_QEC_PASSES.md) (the layer above, same
+method), [SYSTEM_LAYER_DESIGN.md](SYSTEM_LAYER_DESIGN.md) (historical; its opcode table predates
+the current `.sysprog` dialect).
+
+## 1. Why
+
+The production lowering `Rules2` (`compiler/lib/rules2.ml`, 7,473 lines) is one recursive walk.
+It threads a mutable clock, four cursors and about twenty global tables, and does everything at
+once:
+
+- protocol expansion (stabilizer rounds, surgery ladders, readouts, encoders);
+- system-call insertion (`request_ancilla`, `route`, `release_ancilla`);
+- allocation (ancilla bases, invented records, loop pitches, call frames);
+- scheduling (a serial clock ticked during emission).
+
+About fifty `FORMALRV_*` flags change these jobs from inside the same walk. No Lean theorem relates
+a `.qec` program to the `.sysprog` R2 emits. The existing Lean results about system listings are
+checker lemmas, applied to small artifacts at one witness with loops and calls expanded.
+
+Defects and gaps found while surveying R2 (2026-09-28; `file:line` refers to that date):
+
+| # | Finding | Where |
+|---|---|---|
+| R2-1 | "Route before every 2q gate" is checked nowhere on the `qec_sys` path. The scheduler's route check raises `Unsupported`, which `optimize` catches, and it then keeps the input schedule. The OCaml VM has no route rule. Only the Python VM (`ROUTE_REQUIRED`) checks it, and it cannot run paper-scale listings. | `resource_schedule.ml:585-614,1191` |
+| R2-2 | Opt-in paths emit two-qubit gates with no route: `--local-checks`, `FORMALRV_STANDARD_ROUND`, `FORMALRV_LOCAL_ENCODER`, the shared `|Y+>` encoder gadget, and the fan cat-tree helper CNOTs. | `rules2.ml:911,1036,4092,1153,2353` |
+| R2-3 | "Request before use" (`Ssa_check.check_requests`) runs only from `bin/main.ml`, not from `qec_sys`. | `ssa_check.ml:1513` |
+| R2-4 | A release that cannot be placed is written into `unreleased`, a table nothing reads. The leak is silent. | `rules2.ml:6306` |
+| R2-5 | `check_representative` (a merge representative must commute with every check) is defined but never called. | `rules2.ml:1733` |
+| R2-6 | Machine fields `routes`, `bandwidth` and `decoder_bandwidth` are copied to the output and never read. `max_parallel_gates`, `decoders` and `qubits` are enforced only by the scheduler, and only on concrete programs. Otherwise admission is deferred to the VM. | `rules2.ml:138`, `resource_schedule.ml:1137` |
+| R2-7 | `FORMALRV_REPRESENTATIVE_LOGICAL` maps every symbolic logical index of a k>1 code to representative 0. This is a different operator unless the index is 0. | `rules2.ml:1660,1696` |
+| R2-8 | `factory_autoccz` is never set, so every AutoCCZ request is refused. | `rules2.ml` |
+| R2-9 | Idle maintenance inside a gadget maintains every data block of the program's header width. The callee reads caller state (`base + 2*n` in `40_GadgetLoop`), which breaks the encapsulation rule. | `40_GadgetLoop.sysprog` |
+
+## 2. Inputs
+
+The compiler has three inputs. All three are required.
+
+- the `.qec` file: program, gadgets, declared codes and merged-code declarations;
+- the machine `M` (`machine { … }` plus `spec factory…:` contracts):
+  - latencies: `gate1q_ns gate2q_ns measure_ns reset_ns route_latency_ns decoder_latency_ns magic_state_latency_ns pauli_frame_update_ns`;
+  - capacities: `qubits max_parallel_gates decoders factories classical_data_bandwidth qubit_routing_bandwidth ancilla_bandwidth`;
+- the system specification `K` (`spec g: resource {…}` per gadget and `spec program:`).
+
+Scheduling reads every latency. Route bundling reads `qubit_routing_bandwidth`, and preparation
+batching reads `ancilla_bandwidth`. Admission reads every capacity. A machine field the
+compiler does not read is refused, so no field can be ignored silently.
+
+## 3. The pass chain
+
+```
+.qec,M,K ─P0─► QEC ─P1─► QEC✓ ─P2─► VPC ─P3─► VPC ─P4─► VSC ─P5─► ASC ─P6─► TSC ─P7─► .sysprog
+          parse     admit      expand     maintain   syscalls   allocate  schedule   assemble
+```
+
+| Pass | Responsibility | IR out | Contract (checked by) |
+|---|---|---|---|
+| P0 parse | text → AST; machine and contracts typed | QEC, `M`, `K` | none (syntax) |
+| P1 admit | code well-formedness (commuting checks, symplectic logicals); every merge representative commutes with every check; every logical index is below `k` with a declared representative; surgery protocol order; SSA of records and ports | QEC✓ | the program is unchanged; invariants `A1`–`A5` hold (§4.1) |
+| P2 expand | each QEC statement → one **template instance**: physical gates and measurements on **virtual qubits**, plus classical ops | VPC | **quantum**: each template implements its statement up to a Pauli frame fixed by its records (`C2`, per code) |
+| P3 maintain | policy: stabilizer rounds for idle live blocks | VPC | inserted ops are stabilizer measurements of live encoded blocks; ideal-semantics identity with fresh records |
+| P4 syscalls | `request_ancilla` at each group's definition; `release_ancilla` after its last use; `route` before every two-qubit gate | VSC | judgement `⊢wc` (`C4`, §4.4) |
+| P5 allocate | virtual groups → `ancilla` indices (SSA cursor, loop pitch, call frame); invented records → bands | ASC | injective in each namespace; within the declared totals (`C5`) |
+| P6 schedule | start times and loop periods from `M`; list scheduling under capacities | TSC | per-qubit and per-record program order preserved; each trip fits its period; every capacity ≤ `M` (`C6`) |
+| P7 assemble | gadget headers, spans, census, machine and spec blocks, printing | `.sysprog` | headers = computed totals; text round-trips |
+
+Optimizations are separate passes (`O*`). Each rewrites one IR and has its own validator.
+Examples: coloured rounds (P2 output), merged rounds (P2), concurrent extraction (a P6 policy),
+parallel trips (P6). None is part of the core.
+
+### 3.1 VPC: the virtual physical circuit
+
+VPC keeps the control skeleton of `.qec`: sequence, ascending loop, runtime guard and call.
+
+```
+q      ::= D(e)              physical data qubit e of the data register (e = block·n + i)
+         | G(g, e)           qubit e of virtual group g
+g      ::= a fresh name, defined once (SSA)
+gdef   ::= Group(g, w, kind)          kind ∈ {Phys, Port, Workspace, Helper, Check}
+r      ::= Rec(c|syndrome, e) | Inv(c|syndrome, g, e) | Src(creg, e)
+op     ::= G1(H|S|Sdg|X|Z, q)  | G2(CNOT|CZ|CY, q, q)
+         | Meas(X|Z, q) → r     consumes q if q is a group qubit
+         | Decode(rounds, r̄)   | Frame(r̄, [(q, P)])   | Parity(v, n, mask, r̄, r)
+         | Magic(state, g)      | Rotate(±, e, magic, rounds, bits, [(q, P)])
+v      ::= skip | op | gdef | v;v | for x∈[a,b) v | when r̄ v | call f(ē)
+```
+
+A group is a set of fresh physical qubits in `|0⟩`. It is named, not indexed, so "every ancilla is
+allocated before use" is a property of names (§4.4). Indices are chosen only in P5.
+
+### 3.2 VSC, ASC and TSC
+
+- **VSC** adds three operations: `Req(g)`, `Rel(g)` and `Route(q̄)`.
+- **ASC** replaces `G(g, e)` by `ancilla[base_g + e]` and `Inv(·, g, e)` by a band. Loop bodies are
+  laid out at `base + (x − a)·W` and calls at the caller's cursor (`rv_pabase`, `rv_synbase`).
+- **TSC** gives every operation a start time `@t` and every loop a period. Times inside a segment
+  (a maximal run of operations with machine-literal durations) are `base + literal`. A loop, call or
+  guard is a barrier between segments. Symbolic time therefore never needs a symbolic maximum.
+
+## 4. Rules and contracts
+
+### 4.1 P1 admission invariants
+
+- **A1** Every code passes `Code.check_wf`: the checks commute pairwise, the logicals commute with
+  every check, and `X̄ⱼ, Z̄ⱼ` form a symplectic basis.
+- **A2** Every factor `P[F[b][ℓ]]` has `ℓ` literal and below `k`, or it is refused. For Y, `i X̄ Z̄` is
+  Hermitian.
+- **A3** Every merge representative commutes with every check of its block (the R2-5 fix).
+- **A4** Surgery protocol order: `merge; extract; decode(syn); decode(c); split`, with the declared
+  band sizes (`manc` 1, `mcheck_anc` 2r, `mout` 2r, extraction `parents·r·|S|`).
+- **A5** Records and ports are SSA (`Ssa_check` over the QEC).
+
+### 4.2 P2 templates (obligations 1 and 2)
+
+Every template is a function of the code and the logical operands only. Here `r = d` is the
+declared repetition count and `S` the declared checks. Each template:
+
+- **Check `h`, uniform X:**
+  `Group(a,1); H a; CNOT(a→d_i) for i∈supp h; Meas X a → s`.
+- **Check `h`, uniform Z:**
+  `Group(a,1); CNOT(d_i→a); Meas Z a → s`.
+- **Check `h`, signed or mixed:**
+  `Group(a,1); H a; [Z a if h<0]; C-P_i(a→d_i); Meas X a → s`.
+- **Extract `r` rounds on parents `B̄`:** for each distinct parent and each round, every check of `S`
+  in declared order.
+- **Merge `P̄ = ∏ P_f`:** helper `h` in `|+⟩` from `prepare |+>`. Then, for each round:
+  - joint check `c₀`: `H c₀; C-P_f(c₀→rep_f)`, plus `Z c₀` for a negative factor; `CNOT(c₀→h)`; `Meas X c₀`;
+  - helper check `c₁`: `H c₁; CNOT(c₁→h); Meas X c₁`.
+- **Split:** `Meas Z h`.
+- **Destructive logical readout of `P[F[b][0]]`:** `Meas P` on every site of the representative.
+  The outcome is the XOR.
+- **Encoded preparation of `|0⟩`, `|+⟩` or `|Y+⟩` on a fresh block:**
+  - `|0⟩`: the fresh physical `|0⟩` qubits, then `r` rounds of `S`;
+  - `|+⟩`: a transversal `H`, then `r` rounds of `S`;
+  - `|Y+⟩`: the CSS Clifford encoder `Css_prep.y_plus`, then `r` rounds of `S`.
+- **Magic:** `Group(g, n·k_state, Port); Magic(state, g)`. The delivery is the factory contract.
+- **Frame / conditional frame:** `Frame(r̄, rep)` on the representative's sites with their axes.
+
+**Template theorem (per code, checked once by `C2`).** Simulate the template on the
+stabilizer state `|0⟩^{groups} ⊗ Φ(data, ref)`, where `Φ` is the Choi state of the data qubits.
+Each measurement gets a symbolic outcome, so every sign is an affine form over GF(2) in the
+outcome bits. The final group on `(data, ref)` must equal the specification's group after tracing
+out the consumed groups:
+
+- extraction: each check outcome equals the declared signed stabilizer on the input;
+- merge: `c₀` measures `P̄ ⊗ X_h` and `c₁` measures `X_h`. The source outcome is the parity of the
+  last pair;
+- readout: the XOR of the transversal outcomes is the eigenvalue of the declared representative;
+- preparation: the block is stabilized by `+L̄` and by every `±S` whose sign is affine in the check
+  outcomes, i.e. up to a Pauli frame.
+
+The equality may differ only by a data-side Pauli frame whose value is an affine function of the
+outcomes. The frame is what an ideal decoder applies. Noise and fault tolerance are out of scope.
+
+### 4.2a Symbolic logical indices, encoders and synthesized rotations
+
+At the system layer everything is a concrete Clifford circuit; the `.qec`'s declared basis (its
+`logX[j]`/`logZ[j]` rows) is what every logical operation is built from.
+
+- **Representative helpers.** A merge or frame whose logical index is symbolic calls a helper
+  holding every declared representative once: `logicalLadder<K>` (alternative j: the controlled
+  ladder of row K[j] from the check qubit `cq` onto the block at `dbase`) or `logicalFrame<K>_<reads>`
+  (alternative j: the frame update of row K[j]).  The alternatives are the IR's `Cases`, printed as
+  the listing's `case sel:` (docs/design/DECLARED_TRIP_CLOCKS.md): exactly one arm runs, so its
+  services are a maximum.  Size: linear in the declared basis (LP24: 1,480 rows per kind).
+  C2 checks every alternative against the declared row (letters, targets, sign; a Y row recomputed
+  from the X and Z rows).  A merge with a symbolic factor is simulated at one instance (distinct
+  blocks; two symbolic factors on one block at different representatives, so the product is not
+  the identity).  Every other instance follows by the **template lemma**: the ladders of the
+  factors compose to the control of their product (`Ladder.ctrl_list_prod`; a negative row is a
+  `Z` on the control, `ctrl_neg`), and for any non-identity Hermitian Pauli P commuting with the
+  checks there is a data-only Clifford U with U P U† = Z on one qubit, which commutes with the
+  round's gates on the check and helper qubits (`ctrl_conj`), so a round verified for one such P is
+  verified for all.  The product must be Hermitian at every instance: the `.qec`'s
+  `commuting=proved`, otherwise a reported side condition.
+- **The |Y+> encoder** is one helper per code (`encodeYPlus(dbase)`), derived and validated once
+  (`Css_prep.verify_y_plus`), called by every preparation.
+- **Synthesized rotations** (`--opt synth-rotations` upstream).  Each word item is an ordinary
+  `.qec` gadget (surgery with magic states and frames).  A rotation calls the word walk
+  `synthRot<sign><shape>(e, wires, db)`: a loop over the word's positions whose body is a `Cases`
+  on the listing table `synthCode`, each arm a call of that item on the wires; each position's
+  record groups and the widest item's ancillas are placed by P5 per trip.  P6 declares the loop's
+  per-trip step exactly (a derived listing table of the item spans at each position, `step` in the
+  listing) and its span as the sum over the word's positions.  A wire is the factor's
+  flat qubit index (`LogicData[(db + W)/k][(db + W)%k]`).  Without items in the `.qec`, a rotation
+  is still the opaque `ppm_rotate`, and one with a symbolic logical factor is refused.
+- Helpers the compiler introduces (round helpers, when no contract is authored for them;
+  representative helpers; the encoder; walks) get derived headers and contracts: their own span
+  (a walk's with its tables at their maxima), their measured peak services (the machine's for a
+  service an operation of symbolic demand may use), and the qubits they may borrow (block and
+  checks for a round helper; the machine's for a walk).
+
+### 4.3 P3 maintenance (policy)
+
+In the core path, blocks are maintained where they are **owned**. A unit maintains only blocks it
+allocates or receives as operands, while they are idle during that unit's extractions. A caller
+maintains its own blocks across a call. A callee never names caller state (fixes R2-9). The pass is
+selectable. Disabling it removes cost but not correctness, and the report says so.
+
+### 4.4 P4 system calls (obligation 4): the judgement `⊢wc`
+
+The state is `(L, R)`:
+
+- `L` is the set of live groups;
+- `R` is the set of live routes, each a set of qubits.
+
+The rules walk the program in order:
+
+```
+Req(g):     g ∉ L                     ⟶ L ∪ {g};  R minus routes touching g
+Rel(g):     g ∈ L                     ⟶ L \ {g};  R minus routes touching g
+Route(Q):   every group qubit in Q is live ⟶ R minus routes meeting Q, plus Q
+G2(q₁,q₂):  q₁,q₂ live;  ∃ρ∈R. {q₁,q₂} ⊆ ρ
+G1(q), Frame, Rotate:   every group qubit is live
+Meas(q) → r: q live;  if q ∈ G(g,·) is consumed, then g's use ends here
+for x∈[a,b) v:  ⊢ v from (L, ∅) to (L, _); every group defined in v is released in v
+when r̄ v:       ⊢ v from (L, ∅) to (L, _);  after the guard R := ∅
+call f(ē):      L unchanged;  R := ∅   (routes never cross a call boundary)
+end of unit:    L = L_entry            (no leak)
+```
+
+A route is invalidated by any later route, request or release touching one of its qubits. This is
+the same rule as the Python VM's `ROUTE_REQUIRED`.
+
+**Contract.** At every parameter point, every trace of a `⊢wc` program satisfies four properties:
+
+- every two-qubit gate is preceded by a completed route covering both operands, with no
+  invalidation in between;
+- every group qubit is used only between its request and its release;
+- every request has exactly one release;
+- nothing is used after it is consumed.
+
+Because loop bodies and guards start with `R = ∅`, the judgement is local: the checker needs no
+arithmetic over symbolic loop bounds.
+
+### 4.5 P5 allocation (obligation 3)
+
+The widths are fixed by the templates:
+
+| Construct | Physical ancillas | Records |
+|---|---|---|
+| check | 1 per check per round | 1 syndrome bit per check per round |
+| extraction | `parents·r·\|S\|` | `parents·r·\|S\|` |
+| merge | helper 1, checks `2r` | `2r` |
+| magic | `n·k_state` for the port | none |
+| readout | none | `\|supp rep\|` (the declared band) |
+| rotation | its declared `ancilla[..)` | its declared `c[..)` |
+
+`C5` recomputes every width from the code and the template, independently of the allocator. It
+checks equality with the declared band, disjointness within each namespace (SSA), and that every
+access lies below the unit's header totals.
+
+### 4.6 P6 scheduling (obligation 5)
+
+Every operation has a duration from `M` (the same table the VM uses). Operations are ordered by
+dependences:
+
+- two operations sharing a qubit, in program order;
+- a record writer before its readers;
+- `Decode` before a frame or parity that reads the same records;
+- a route before the gates it licenses.
+
+Inside a segment, a resource-constrained list scheduler places each operation at the earliest time
+at which every service stays within `M` over the operation's interval. The services are the VM's:
+
+- gates 1 per gate;
+- decoders 1 per decode;
+- factories 1 per magic request;
+- classical `⌈1000·bits/dur⌉`;
+- routing `⌈1000·qubits/dur⌉`;
+- ancilla `⌈1000·qubits/reset⌉`.
+
+A loop's period is its body's span, so trips do not overlap. A call occupies its callee's declared
+span.
+
+**Contract (`C6`).**
+
+1. For every dependence `a ≺ b`, `start(b) ≥ start(a) + dur(a)`.
+2. Every loop body fits its period.
+3. At every instant, every service is at most its capacity, and live qubits are at most `M.qubits`.
+   This is checked symbolically where the peak is binder-free, and at the file's witness otherwise.
+
+Two consequences:
+
+- **Semantics.** Rule 1 preserves the order of every pair of non-commuting operations (they share
+  a qubit or a record), so the timed program has the program-order semantics.
+- **System calls.** `⊢wc` is a per-qubit-order property. Rule 1 preserves per-qubit order, so every
+  timed trace still has each route before its gates, each request before its uses, and so on.
+
+### 4.6a Optional passes (`--opt a,b`)
+
+Each is off by default, is selected by name (`qec_sys_staged … --opt pack-calls,shallow-prep`),
+and changes only cost, never semantics. An unknown name is refused.
+
+**`pack-calls` (P6).** By default a call is a barrier. With this pass a call is placed inside its
+segment like an operation, when the VM's judgement of overlapping calls can be met from facts P6
+already has:
+
+* **Footprint.** Every qubit and record band the callee (and its callees) may touch, summarized
+  once per unit in its formals and instantiated at the call by substituting the arguments.
+  Loop-dependent addresses are hulled over the loop range (`Gexpr.extremes`), and the literal
+  offsets of one signature are merged into runs. Every qubit is a write, so the call waits for
+  every earlier access to its footprint, and every later access waits for the call's whole window.
+  The VM requires disjoint child footprints and ready borrowed qubits; both follow.
+* **Span.** A literal at the call.
+* **Services.** The contract profile that the VM reserves over the call's whole window: authored
+  where a contract exists, otherwise derived exactly as the helper's printed contract is.
+* **Private ancillas.** The callee's measured live-ancilla peak (through nested bodies and its own
+  calls), or every address it may open instantiated at the call, whichever is smaller. They are
+  live over the window, against the unit's live-ancilla budget. A unit without a budget packs only
+  calls that hold none.
+* **Routes.** A call routes and opens qubits of its footprint, so it starts after the last gate of
+  every route it may touch (the route shadow), as a route or request does.
+
+Anything not summarized stays a barrier: a recursion, a symbolic hull, a missing or over-capacity
+contract, a call that does not fit the room. C6 re-checks every segment with the calls' profiles
+and reservations included. An authored contract whose profile exceeds the machine is refused in
+every mode: the VM would reserve it for every call.
+
+**`unroll-small` (between C2 and P4).** A loop whose trip count is a literal n is replaced by its
+n bodies with the index substituted: always when n = 1 (one copy, nothing grows), and when
+1 < n ≤ 8, the body has at most 64 statements and defines no group. A loop of 0 trips is dropped.
+Every loop is a barrier in P6, so an unrolled body joins its segment and overlaps independent work.
+C2 has already checked the body; substitution does not change a template.
+
+**`pipeline-loops` (P6).** A loop whose body schedules as one segment (no barrier, every time a
+literal offset from the trip's start) may start trip k+1 before trip k ends. The period P is the
+least one at which three conditions hold:
+
+1. **Program order across trips.** Every pair of operations x in trip k and y in trip k+d that may
+   touch a common qubit or record (one of them writing) stays in program order:
+   d·P + start(y) ≥ end(x). A route counts until the last gate it licenses, so no trip opens,
+   routes or releases a qubit while another trip's route over it is in use. Trips are compared
+   with the index written lo + w (w ≥ 0), because an address `c·(v − lo)` is a truncated
+   subtraction, opaque to the linear forms until then.
+2. **Exact capacity.** The superposed overlapping trips keep every service and the live ancillas
+   within the machine and the budget. C6 re-checks the superposition, and its peaks are the unit's.
+3. **The VM's rule.** The VM admits overlapping trips by charging each of the ⌈S/P⌉ overlapping
+   trips its whole peak (services and private qubits) for the whole trip. P also keeps that
+   product within the machine, a coarser condition than 2 and reported to the VM's owner. Where an
+   authored contract reserves a whole service, no overlap is admissible.
+
+The loop lasts (n−1)·P + S for n ≥ 1 trips of span S. The VM checks the overlap itself
+(`LOOP_RECORD_NOT_READY`, `LOOP_BORROW_OVERLAP`, `LOOP_PRIVATE_ALIAS`). Example: 18 trips of a
+Steane round plus its decode take 364,520 ns instead of 704,520 ns, admitted by both VMs, on a
+machine whose routing and ancilla bandwidth exceed the round contract's.
+
+**`colour-rounds` (P2).** A round's checks are emitted colour by colour: a greedy colouring, largest
+degree first, of the graph in which two checks conflict when their supports share a qubit. In declared
+order, neighbouring rows share data qubits, so program-order list scheduling chains them row after row.
+On GE2021's paper system machine that is 29 waves, and a d = 27 round spans 35,525 ns. In colour order
+every check of one colour runs together, and the round spans 5,625 ns. The stabilizers commute (A1), so
+the order of their measurements is immaterial. Each check keeps its index j (ancilla `abase + j`,
+outcome `cbase + j`). C2 now identifies a check by the one outcome it writes and requires every declared
+check exactly once. R2 has the same pass (`--colored-rounds`). What remains of a round is the machine's
+route latency (1 µs), paid once per colour, plus reset and measurement.
+
+**`route-rounds` (P2, P4, C2).** A round requests every check ancilla first, then runs every
+preparation, every ladder (in colour order) and every measurement. Its gates are then one run, and P4
+covers that run with one route over the union of its qubits when the union fits the machine's route
+capacity (instead of one route per ladder bundle). The grouped round is emitted only when the round
+helper's contract has room for every check ancilla at once; otherwise the round keeps one check at a
+time. C2 returns every operation of a grouped round to the one check ancilla it acts on and requires
+that every qubit sees its operations in the checks' order. The grouped round then has the dependency
+graph of the checks run one after another, and each check is simulated against its row as before.
+GE2021 system machine, d = 27: a round goes from 5,625 ns to 2,575 ns. The rest of the round is one
+route (1 µs), the reset, the measurement and the ladder chain.
+
+**`parallel-decode` (P2).** A syndrome decode whose band is k whole block slots (k · rounds · |S|
+bits, as an extraction lays them out) becomes k decode jobs, one per block, in a loop whose trips read
+disjoint slots. With `pipeline-loops`, the jobs run on separate decoders at once. Every job is still
+charged its input transfer at the decoder bandwidth, its latency, one decoder and the classical rate,
+so the machine's decoder count bounds the parallelism.
+
+**`cat-checks` (P2).**
+- **Family merges.** A family merge's product check (`* PROD v … . F[v]`) is measured through a cat
+  state: one check qubit per member plus a root, prepared in ⌈log₂ m⌉ doubling layers (layer l:
+  CNOT k_i → k_{i+2^l}). Each member's ladder runs from its own cat qubit. Every cat qubit is read
+  in X into an invented record band, and one record parity writes the declared outcome. The layer
+  count is read from a listing table indexed by the cat size (the syntax has no logarithm). C2
+  certifies the family at one member (a cat of two, one layer); the members' ladders compose
+  (`Ladder.ctrl_list_prod`) when their blocks are distinct, which is reported as a side condition
+  (the canonical product's `blocks=distinct`).
+- **Literal merges.** A merge of literal factors only, whose product has more than 8 sites, is
+  measured the same way. Its ladder, in factor order, is cut into chunks of 4 gates, more when the
+  cat's parity (m + 1 bits in one frame update) would exceed the machine's classical capacity. The
+  cat has literal size and literal depth, and C2 simulates it as emitted. On GE2021 a Z⊗Z merge of
+  two d = 27 patches goes from one 54-gate ladder (4.35 µs per round) to 14 chunks.
+
+**`round-major` (P2).** An extraction over several parent blocks runs round by round: in each round,
+every present block's round, the always-present blocks first. Previously it ran all rounds of one
+block and then the next. The present slots name distinct blocks (a later slot on an equal block has
+presence 0), and every call keeps its own ancilla and syndrome slice. The two orders therefore differ
+only by commuting operations on disjoint qubits and records, and with `pack-calls` the blocks' rounds
+run together.
+
+**`trip-clocks` (P6).** A loop whose trip span depends on its index declares that span as its trip
+clock (`step S(v)`, DECLARED_TRIP_CLOCKS.md), and lasts the sum of its trips instead of trips × the
+largest. Trips stay serial; only the clock is exact. It applies only where the VM sums the steps in
+closed form: the index occurs in sums, products, table reads and bounded sums, never under `/`, `%`,
+`^`, a table maximum or a conditional. A bit of a constant, `c / 2^i % 2`, has no closed-form sum:
+`GE2021Masked` then gets `NONUNIFORM_LOOP`, and such a loop keeps its uniform period. On GE2021 the
+IQFT's rotation loop charged every one of the nE·(nE−1) pairs the longest synthesized word: 1.44×10¹⁶ ns (166 days) at the A.2 point. With the clock,
+only the depth ≤ 32 pairs cost anything.
+Sum binders in spans are numbered across units: a callee's span is substituted into its caller's, and
+a per-unit numbering captured the caller's binder of the same name (found on the IQFT).
+
+**`peel-first` (after C2).** A loop whose first trip differs from the others only through
+presences (`1 - (1 - (1 - k))` for the first trip, `1 - (1 - k)` for the rest) becomes its first
+trip, guarded by the loop being nonempty, followed by the loop over the rest with its index written
+`lo + 1 + v`. A truncated difference `a - b` is folded to 0 where `b ≥ a` at every natural
+valuation, so both copies get literal presences. The two forms run the same trips in the same
+order, and the peeled copy's groups are renamed. On GE2021 the spacelike MAJ and UMA chains charged
+every step both variants: 8.86 ms became 4.43 ms per MAJ step.
+
+**Cat readout (with `cat-checks`).** A literal cat is written out straight-line, so its round is
+one run and one route (nested layer loops also triggered a VM hull imprecision reported as
+`DOUBLE_ALLOCATION`). Its X readouts go into one invented band for the whole merge. One decode reads
+that band, because a record parity consumes decoded records only (Python VM `DECODE_REQUIRED`). One
+parity per round then writes the declared outcome. The decode and the parities are deferred past the
+merge's extraction and flushed before any other statement, loop, guard, call or scope end, because
+they touch only the invented band and the outcome records. The cat size is capped so that its parity
+(m + 1 bits in one frame update) fits the classical capacity.
+
+**P6 precision (always on).**
+- The list scheduler compares accesses under different address signatures. It used to treat them
+  all as dependent, which serialized every cat CZ onto a logical-ancilla block.
+- Accesses longer than 4,096 cells are kept as intervals instead of whole-signature writes. A CCZ
+  factory's 35,000-qubit workspace blocked every later ancilla request for 135 µs.
+- A decode of symbolic width is charged its exact profile: one decoder, and at most one job's
+  decoder bandwidth.
+
+**Pipelining without distance limit (with `pipeline-loops`).** When no pair of accesses conflicts
+between trips at a symbolic distance `1 + e` (e a fresh natural), no distance does. The period is
+then bounded only by services and at most 512 superposed trips, instead of the 64-distance scan's
+floor of span/64. That floor made 2,047 independent fan-out members take about 76 µs per round.
+
+**Call port windows (with `pack-calls`).** While a unit is scheduled, each top-level item is logged
+with its accesses and interval: segment items at their times, a barrier over its span with the
+footprint of its source statement. When every logged time is a literal, each footprint entry gets
+the hull of the intervals of the logged accesses of its own signature. The loop pipeliner uses these
+windows for packed calls, so two trips' calls on a shared block may overlap where one's window on it
+ends before the other's begins. An access that may alias an entry under another signature has its
+own entry, and the pipeliner checks every pair of entries that may overlap.
+
+**`actual-services`.** A packed call reserves the callee's derived profile (its measured peaks)
+instead of an authored placeholder contract, and the pipeliner drops the coarse whole-trip-peak
+overlap rule for the exact superposition. The listing is for the VM's
+`FORMALRV_VM_ACTUAL_SERVICES=1` mode, which charges calls their actual services; the authored
+contract must still cover them.
+
+**Runway chain (open).** On GE2021 with `actual-services`, consecutive calls of the runway chain
+still barely overlap: 3.91 ms per MAJ step with plain CCZ at 1,000 ns routes (R2: 49 µs). Two
+things bind it:
+- record footprints are merged into one run per band, so the carry records' windows span the call;
+- the `.qec` and invented syndrome frames are disjoint by construction, but P6 does not know it.
+An option that took data blocks under different address signatures not to alias (`distinct-bases`)
+reached only 3.78 ms, rested on an assumption P6 cannot prove, and was removed at the 2026-09-29
+consolidation. See
+`FormalRV/Audit/GidneyEkera2021/Resource/Reports/RUNTIME_GAP_ATTRIBUTION_2026_09_29.md`.
+
+**AutoCCZ and the runtime if/else (always on, owner-approved 2026-09-29).** `magic |AutoCCZ>`
+delivers nine blocks, served by the machine's `spec factory_autoccz` (printed into the listing).
+R1's `--opt autoccz` writes a Toffoli's fixups with existing statements only: negated selectors, so
+a runtime if/else. P2 lowers the two general shapes that appear:
+- **Frames under a negated selector.** `when … ¬m …: frames` becomes the same frames without
+  `¬m`, then again under `m`. Frames compose by XOR, so together they apply exactly when `m` is 0.
+- **A complementary readout pair.** `when s: measure P[k] -> a` next to `when ¬s: measure Q[k] -> b`
+  (either order, each branch optionally decoding its own band) on one logical-ancilla block,
+  P and Q in {X, Z}. The listing has no else, and the VM refuses consuming qubits inside a guard,
+  so the pair is one unconditional readout. Every qubit of either representative's support gets
+  an H guarded by `s` (when P ≠ Q), then all are measured in Q's basis. Band `a` gets the P
+  support's outcomes and band `b` the Q support's; both decodes run.
+On GE2021 (one-zone source): 8 AutoCCZ states, merges 163 → 115, spacelike MAJ 3.91 → 2.55 ms.
+
+**`layered-rounds` (with `route-rounds`).** The grouped round's ladders are emitted step by step.
+Each check's gates get steps greedily, in the check order that gives the fewest steps among a few
+candidates: colour, reversed, declared, by least support index either way, X checks first, Z checks
+first. A gate takes the least step at which its check's ancilla and its data qubit are both free,
+and it follows every gate of an earlier check that acts on the same data qubit with another Pauli.
+C2's grouped check accordingly asks only that, on every qubit, operations of different Paulis keep
+the checks' order. The round is then the checks run one after another, up to commuting gates, and
+each check is still simulated against its row. GE2021, d = 27, 10 ns routing: 1,585 → 1,085 ns.
+
+**Symbolic-size cats.** A family merge's cat (size = members + 1) is allocated once for all rounds,
+round s at offset `s·m`. Its layers stay loops, and a round loop that also allocated them was
+beyond the VM's summary (`DOUBLE_ALLOCATION`). C4 accepts the indices by a new blocked rule: an
+index `s·W + t`, with `s` a loop index over `[0, S)`, is in bounds of a group of width `S·W` when
+`t < W` is.
+
+**Routing latency.** With the paper system machine's parameters and placeholder factory contracts
+(one-zone GE2021, plain CCZ; machines from
+`FormalRV/Audit/GidneyEkera2021/Resource/Tools/make_staged_inputs.py` with the route latency varied), the program's bound is 246 d at a
+1,000 ns route latency, 182 d at 100 ns, 225 d at 10 ns and 1,239 d at 1 ns. A
+route's bandwidth demand is qubits ÷ latency, so below about 100 ns the routing bandwidth
+(2.83 M qubits/µs) limits, not the latency.
+
+**Pipelining facts added for these passes (P6).** `may_overlap` compares natural-valued atoms. The
+compiler-built matchings (a cat layer: sources i < 2^l, targets i + 2^l) are declared independent
+binders. The members of a family loop are distinct blocks (the reported side condition), so a member
+access moves with the member index.
+
+**Unlowered rotations are refused.** P6 used to give an unlowered `ppm_rotate` a fixed duration of magic
+latency plus decoder latency: a uniform reaction time with no decoding cost. It now refuses such a
+rotation; rotations must be lowered (`prepare_qec --opt synth-rotations`), as the VM also requires
+(`IMPLEMENTATION_REQUIRED`).
+
+**Reaction time is derived, never assumed.** No pass assumes a uniform reaction time. A decode is a
+job on one decoder. It first transfers its syndrome bits at min(the job's `decoder_bandwidth`, the
+classical capacity), unless they fit within the decoder latency, and then takes the machine's decoder
+latency. For the job's whole duration it holds one decoder and its classical rate. It waits while every
+decoder is busy, and background maintenance holds one decoder for every live block. So the time from a
+merge's last round to the frame or rotation that depends on its outcome grows with the syndrome size
+and falls with the decoder and classical bandwidths and the number of decoders.
+
+On GE2021's scratch system machine (latency 10 µs, 728 bits/µs per job, 14,238 decoders), the 882
+decode sites of the GE2021 listing split as:
+- 406 whose input fits within the latency: 10 µs;
+- 309 with a 27 µs input phase (one block's 27 rounds, 19,656 bits): 37 µs;
+- 100 with a 54 µs input phase: 64 µs;
+- 67 whose input depends on block aliasing.
+
+All of these come before any queueing for a decoder. The paper's 10 µs reaction time (GE2021, line 75)
+is therefore only the per-job latency in this model, not the reaction time; the difference is part of
+the audit's gap.
+
+The VM's `decode_syndrome … streamed` form is not used. Without a declared window it charges only the
+latency whatever the job's size, and it never charges a decoder for the rounds during which it
+consumed the stream. That is a uniform reaction time with unlimited decoders, the paper's assumption.
+A briefly added `stream-decode` pass was withdrawn for this reason (2026-09-29).
+
+No decoding window below d is invented. The papers fix none, the standard surface-code window is d
+rounds, and every decode in the paper listings already covers exactly d rounds. `GE2021Preparation`
+therefore stays 0.3 % over a budget taken from R2's listing, which decodes in windows of 3 rounds.
+
+**Exact decode timing (always on).** A decode of a band whose width is symbolic used the input-phase
+form ⌈1000·bits/cap⌉ + latency at every width. It is now two exclusive presences: the plain decode
+while bits ≤ cap·latency/1000, and the input-phase decode above. The span is exact for every width
+(`ExtractionScope`: 25,194 → 25,100 ns, R2's figure).
+
+**`shallow-prep` (P2).** The |Y+> encoder over the fully reduced X-check basis. All H gates come
+first, and every CNOT goes from a pivot into a non-pivot qubit (or into the logical pivot after its
+own fan-out), greedily layered. Its depth is about the largest number of CNOTs on one qubit rather
+than the number of rows, but it has more CNOTs over a denser pattern. It is validated like the
+others (`Css_prep.verify_y_plus`). Whether it pays depends on the machine's routing:
+
+| Code, machine | default (sparse / elimination) | `shallow-prep` |
+|---|---|---|
+| LP24 (n = 5,278), CainXu machine | 453,389 gates, depth 198,215, span 10.20 ms | 1,120,209 gates, depth 1,371, span 1.43 ms (listing ×4.5; P2 +320 s) |
+| Surface d = 27, GE2021Preparation machine | 1,066 CNOTs (the declared checks), span 140 µs | 6,916 CNOTs, depth 58, span 1.73 ms (routing-bound) |
+
+## 5. Obligations → stages
+
+| User obligation | Discharged in | Checker | Lean module |
+|---|---|---|---|
+| 1. extraction and logical measurement complete and correct for the declared code | P2 templates, P1 `A1`/`A2` | `C2` template check per code | `SysPasses/Templates` |
+| 2. lattice surgery is the declared code's logical product measurement | P2 merge/split templates, P1 `A3`/`A4` | `C2` | `SysPasses/Templates` |
+| 3. parameters: widths of syscall-provided ancillas and records | P5 | `C5` | `SysPasses/Allocation` |
+| 4. syscalls injected correctly (route before 2q gate, request before use, release) | P4 | `C4` `⊢wc` | `SysPasses/Syscall` |
+| 5. system invariants (bandwidths, parallel gates, qubits, decoders, factories) at compile time | P6 | `C6` | `SysPasses/Schedule` |
+
+## 6. Trusting the artifact
+
+The OCaml chain produces the artifact, and the checkers `C2`, `C4`, `C5` and `C6` run on each
+pass's output. A failing check refuses the compile; it is never caught and ignored. Lean states
+each judgement, proves the checker sound, and proves the semantic lemma. The trusted base is:
+the rule definitions, their soundness proofs, the template check's stabilizer simulator, and the
+readers.
+
+## 7. Status (2026-09-29)
+
+### OCaml (`compiler/lib/sysc_*.ml`, executable `compiler/bin/qec_sys_staged.ml`)
+
+| Stage | Module | State |
+|---|---|---|
+| P0 parse | `Qec_text_input`, `Sysc_machine`, `System_contracts` | done; R1's `resource { … }` census line is dropped before parsing (the text reader refuses R1's own output otherwise) |
+| P1 admit | `Sysc_admit` | done: A1 (`Code.check_wf`; its part 3 checks every declared representative against every check, which is A3, since a program names representatives only through the declared rows), shared `.qec` validators |
+| P2 expand | `Sysc_expand` | done for the core fragment: alloc, `\|+>`, merge, extract, split, decode, magic (T, CCZ, AutoCCZ), `\|0>`/`\|+>`/`\|Y+>` on fresh blocks and resets, frames, destructive readout, parity, source-register store, opaque rotation, loops, guards (a negated selector as frames or a complementary readout pair), calls |
+| C2 templates | `Sysc_stab`, `Sysc_templates` | done: every emitted check and merge, by stabilizer simulation with affine signs, all block aliasings; merges memoized by shape |
+| P3 maintain | — | **open** (see §9) |
+| P4 syscalls | `Sysc_syscall` | done: requests at definitions, releases after the last use, one route per ladder bundle (one per round under `route-rounds`) |
+| C4 syscalls | `Sysc_check.syscalls` | done; exported to Lean and re-checked by the kernel (`--lean-syscalls`) |
+| P5 allocate | `Sysc_alloc` | done, including self-recursion (stationary per-level recurrence, as R1).  `.qec` record extents keep only the ends no other end provably dominates (`Sysc_lin.geq`); a self-recursive gadget of rank r is bounded by (r+1)·M′(r), M′ its per-level extent with every 0/1 presence bounded by 1, checked nondecreasing in r and independent of every argument a self call changes |
+| P6 schedule | `Sysc_schedule` | done: list scheduling under all seven services and a live-ancilla budget; calls, loops, guards are barriers by default (`pack-calls` and `pipeline-loops` relax the first two, §4.6a); cross-signature dependences checked, long accesses as intervals, the live count restored after symbolic requests are released; call port windows, trip clocks (§4.6a) |
+| C6 capacity | `Sysc_schedule.c6_segment` | done: every segment's per-service load and live-ancilla count recomputed at every start time from the placed operations alone (the finite check of `Capacity.capOK_sound`) |
+| C5, C6 dependences | — | **open** (the VMs check qubit exclusivity, route validity and causality at the witness) |
+| P7 assemble | `Sysc` | done |
+
+Papers (2026-09-28, scratch machines and contracts, not kept; `.qec` regenerated
+from the current `.qppm` with `prepare_qec --opt synth-rotations`; no listing contains an opaque
+`ppm_rotate`):
+
+| Paper | Result |
+|---|---|
+| Gidney2025 | compiles (8.6 MB, 147 s, 1.1 GB).  C2: 1,248 checks, 487 merges (525 aliasing cases) match `Surface`; C4: 63 units; C4b; C6: 2,770 segments; 17 source side conditions. |
+| GE2021 | compiles (8.7 MB, 57 s, 1.0 GB).  C2: 1,456 checks, 339 merges (430 cases); C4: 61 units; C4b; C6: 2,413 segments; 17 side conditions.  VM at the paper point: `QUBIT_CAPACITY` on the paper machine (data 32,455,809 > 22,325,184, as found before).  On a loose machine with the A.2 inputs, v44p refused a declared span as possibly negative (an interval artifact of truncated subtraction, fixed in the VM as step N2, v44zb); v44zb then exceeded 24 GiB after 1,076 s without a verdict. |
+| CainXu2026 | compiles (368 MB, 4.0 M lines, 1,965 s, 11.3 GB peak).  C2: 7,644 checks and 645 merges match `LP24`; 13,320 representative alternatives (9 helpers x 1,480 rows) match the declared rows; 325 merges with a symbolic index checked at one representative, 146 of them for every block identification by the template lemma; **0 unverified**; 14 source side conditions (`commuting=required`).  C4: 83 units; C4b; C6: 13,632 segments.  Not VM-checked: the inputs file lacks the A.2 parameters `ehA`, `ehR0`, `ehB`. |
+
+GE2021 on 2026-09-29 (evening): one-zone parity source (formalrv-3c's switch, built by formalrv-d5),
+the paper system machine with its factory contracts, the A.2 paper point. The program bound comes
+from the P6 schedule evaluated at the inputs; the VM admission run was still in progress when
+optimization stopped. Every configuration: C2 0 unverified; C4 and C6 pass.
+
+| Configuration (`--opt` all passes of §4.6a except `distinct-bases`) | Surface round | Spacelike MAJ | Program bound |
+|---|---|---|---|
+| plain CCZ, 1,000 ns routes | 2,575 ns | 3.91 ms | 2.127 × 10¹⁶ ns (246.2 d) |
+| AutoCCZ (R1 `--opt autoccz`), 1,000 ns routes | 2,575 ns | 2.55 ms | 1.674 × 10¹⁶ ns (193.8 d) |
+| AutoCCZ, 100 ns routes, `layered-rounds` | 1,175 ns | 1.68 ms | **1.100 × 10¹⁶ ns (127.3 d)** |
+
+The gap attribution is in `FormalRV/Audit/GidneyEkera2021/Resource/Reports/RUNTIME_GAP_ATTRIBUTION_2026_09_29.md`.
+
+The listings carry `case`, `step` and listing tables; the canonical OCaml VM (`ftq_vm/ocaml`) reads them since 2026-09-29.
+Costs the compiler chooses, reported rather than hidden: a word walk's trips last as long as the arm
+each position selects (a declared `step` table of the arms' spans, exact).  LP24's |Y+> encoder by default
+is the sparse encoder over the declared checks (453,389 gates, depth 198,215, 10.20 ms on the CainXu
+machine); `--opt shallow-prep` gives 1,120,209 gates at depth 1,371 (1.43 ms there), and is slower on a
+routing-bound machine (§4.6a).
+
+Corpus (`scripts/check_staged_corpus.py`, both VMs, the canonical OCaml VM of 2026-09-29):
+
+| Configuration | both VMs | OCaml VM | faster / slower than R2 |
+|---|---|---|---|
+| default | 47 of 66 | 59 of 66 | 13 / 10 |
+| `--opt pack-calls` | 52 | 64 | |
+| `--opt pack-calls,unroll-small,pipeline-loops` | 52 | 64 | 16 / 5 |
+| every pass of §4.6a (2026-09-29) | 52 | 64 | |
+
+No pass introduced a refusal.  The 14 entries the last configuration does not pass on both VMs:
+
+* two fail exactly as R2's listings do (`GE2021Const/cPrepConst`: `GADGET_BUDGET`; `GE2021Masked/cPrepMasked`:
+  the Python VM's execution limit);
+* `GE2021Preparation` is 0.3 % over a budget equal to R2's figure: its 27 re-encoding rounds are one
+  decode job with an input phase, where R2 decodes in windows of 3 rounds (below d; see "Reaction time is
+  derived" in §4.6a);
+* eleven fail only the Python VM's lower-bound audit: their `runtime_min` claims are fitted to R2's
+  explicit maintenance of idle blocks, which `--maintenance none` omits (§9), so the staged listings are
+  faster and the schedule-independent evidence smaller.  The OCaml VM validates all eleven.
+
+The QParamPPM examples have no contracts; the harness writes one per machine (authored gadgets at the
+machine's capacity, round helpers derived).  A contract whose profile exceeds the machine is refused at
+compile time, since the VM reserves the whole profile for every call.
+
+### Lean (`FormalRV/Compile/SysPasses/`)
+
+| Module | Result |
+|---|---|
+| `Syscall` | `check_runs`: an accepted program's every run (any trip counts, any guard outcomes) satisfies the route/request/release discipline; `check_unit_no_leak` |
+| `Reorder` | `run_time_order`: executing by start time (ties in program order) equals program order when dependent pairs keep their order and independent events commute |
+| `SyscallOrder` | `commute_of_indep`, `time_order_runs`: the system-call discipline survives scheduling |
+| `Layout` | `place_disjoint`, `place_within`: P5's cursor layout gives pairwise disjoint bands when every loop's pitch bounds its trips |
+| `Capacity` | `capOK_sound`: the load checked at the operations' start times bounds the load at every instant |
+| `Ladder` | `ctrl_list_prod`, `ctrl_neg`, `ctrl_conj`: controlled ladders compose to the control of the product, a negative row is a control `Z`, and controlling a conjugate conjugates on both branches (C2's template lemma).  `round_measures`, `proj_idem`, `proj_orth`, `proj_sum`, `proj_herm`: a check round (`H`, `ctrl P`, `X` readout) applies `(1 ± P)/2` on outcome 0/1, and for a Hermitian involution these are complementary orthogonal projectors, so the round is the projective measurement of the row C2 matched |
+
+All six use only `propext`, `Classical.choice`, `Quot.sound`.  Translation validation: the exported
+VSC of `SplitBinding/split1000`, `QParamPPM/20_ZZmerge` and `GE2021Masked/cPrepMasked` (d=27; 1,456
+checks, 6 merges) is accepted by `check` in the kernel (`decide +kernel`).
+
+### Findings (in addition to R2-1..R2-9)
+
+| # | Finding |
+|---|---|
+| F1 | A `.qec` program header's `c:` total does not bound its syndrome register (`PaperExtraction/one`: `c: 0` with `syndrome[0,8)`); record extents are computed instead. |
+| F2 | `Qec_text_input` refuses the `resource { … }` census line R1 prints into every `.qec`. |
+| F3 | R2 never discharges `commuting=required`.  `GE2021Masked/cPrepMasked` measures `Z̄[ctrlIdx] X̄[addBase+i]`, undefined when `ctrlIdx = addBase + i`; the `.prog` states `requires … (ctrlIdx < addBase ∨ addBase+n ≤ ctrlIdx)`, which the `.qec` loses.  The staged compiler reports it as a side condition. |
+| F4 | Authored `runtime_min` lower bounds are fitted to R2's listing structure; the Python VM cannot support them for a different (faster) valid schedule of the same program. |
+| F5 | Route validity is per route, not per qubit (the VM invalidates a whole route when any of its qubits is re-routed); a scheduler that orders only per qubit can break it.  P6 makes a gate read its route's qubits (`SyscallOrder` states the requirement). |
+| F6 | `Qec_ast.max_idx` bounds two symbolic ends by their **sum**, so a unit's record extent was the sum of every band end it names (sound, loose, and 59 s on Gidney2025).  Dominated ends are now dropped. |
+| F7 | The recursive `.qec` gadget `unaryQROMSegCoh` (GE2021) had its self calls' record extent counted as 0 (a placeholder "refused later" that recursion support made reachable).  Now bounded by induction (P5 row above). |
+| F9 | In the `.sysprog`, an operation's time is an offset from its unit's start and only a call resets it, so a unit's times repeat the sum of every earlier span, and its addresses repeat the sum of every earlier width.  On Gidney2025 and GE2021 that was about 250 M expression nodes each in times and again in addresses: the listing could not be rendered.  Three fixes, all general: (1) exact simplification, where a truncated subtraction `a − b` with `b ≥ a` provable is 0 (the `.qec`'s aliasing presences are often constants in disguise); (2) clocks, cursors and addresses kept in `Sysc_lin`'s polynomial normal form; (3) a span or a width, as the clock or cursor advances by it, has each remaining block-aliasing presence bounded by 1.  (3) is an upper bound: time and space are over-reserved only when two blocks do alias.  The unit's own declared span is exact, and the structural widths callers reserve use the same bound as the placement.  Times fell 75× (G25: 245 M → 3.3 M nodes). |
+| F10 | Route validity under list scheduling.  A gate used to "read" every qubit of its licensing route (F5), which on a machine with wide routes is thousands of accesses per gate (LP24's |Y+> encoder: 453,389 gates, >11 GB).  Replaced by a route shadow: each route records its qubits once; a gate raises its route's last gate end; a route, request, release or magic request starts after the last gate end of every route, dead or alive, it may touch.  A first version forgot a route once it was invalidated in program order and was wrong (the VM refused five corpus programs): operations placed later can start earlier. |
+| F11 | C2 on a large code.  Merge shapes were memoized by the logical-ancilla blocks' addresses, so every address re-simulated (CainXu: tens of minutes); a port now enters the shape by its position.  The stabilizer simulator multiplies rows and tests commutation a 64-bit word at a time (exact; cPrepMasked's C2 0.5 s). |
+| F12 | P5 laid out every loop trip at `origin + (v − lo)·W`, including the 0/1-trip presence loops by which the `.qec` spells an if/else (R1's `for rv_g0 < 1 − (1 − d)`).  Their binder then entered every address and every frame argument (GE2021's recursive `unaryQROMSegCoh` passed `rv_anc + 3377320·rv_g0 + …` to its self calls), and the VM walked the recursion level by level (20 GB and rising).  A loop of at most one trip now lays its trip at the origin (exact: the body runs only at v = lo); GE2021's listing has 752 instead of 5,723 mentions of that binder. |
+| F13 | A self-recursive gadget declared its span as a closed form in its rank.  It now declares `spans rv_span ns`, and every call, its self calls included, passes the per-level recurrence bound at its arguments (as R2's listings do); the VM checks the body against the value passed.  That check exposed F14. |
+| F14 | P6 and P5 advanced the clock and the ancilla cursor past a recursive unit's step guard `for rv_g0 < 1 − (1 − d)` by its bound with the presence taken as 1.  At d = 0 the base case was therefore placed after the guard not taken, whose period includes two phantom children (d − 1 truncates to 0): the leaf ran to 3L against a declared L, and its ancillas overran the reservation (VM: `CALL_SPAN`, then `SSA_REALLOCATION`).  While a recursive unit is placed, presences of its rank now stay exact; the per-level bound L and width A are still taken with every presence bounded.  The recurrence S(d) = (2^(d+1) − 1)·L then holds exactly (reproduced on GE's `unaryQROMSegCoh` verbatim: d = 3 validated at 15·L, d = 5 at 63·L), and the VM summarizes the recursion parametrically: 6 walks at d = 5 instead of 63, 0.7 GB instead of 1.8 GB, and on GE2021 a few GB instead of more than 20 GB. |
+| F8 | CainXu2026 (LP24, k = 1480) names logical qubits by symbolic index `(…)%1480` in 316 merges, 638 frames and 3 rotations; two rotations have two symbolic factors.  An inline dispatch spells out every representative (1.7 M sites per axis in all), and a two-factor axis needs 1480² products.  The `.sysprog` has no form that names a representative by its index, so P2 refuses (it used to exhaust memory).  R2 maps every such index to representative 0 (R2-7). |
+
+## 8. Milestones
+
+- **M1** (done): IRs; P1, P2, P4–P7 for the core fragment; `qec_sys_staged`.
+- **M2** (partly done): C2 (0 unverified on all three papers), C4 and C6 capacity done; C5 and C6 dependences open.
+- **M3** (in progress): the corpus through both VMs (52/66 both, 64/66 OCaml); the three papers compile; paper-point VM checks wait for inputs (G25: none; CainXu: A.2 parameters) and VM memory (GE).
+- **M4** (partly done): Lean `Syscall`, `Reorder`, `SyscallOrder`, `Layout`, `Capacity`, `Ladder` (including the check-round measurement theorem) done; an exported per-template certificate (as `--lean-syscalls` does for C4) open.
+- **M5** (done for this round of work, stopped on the owner's call 2026-09-29): `pack-calls`, `unroll-small`,
+  `pipeline-loops`, `shallow-prep`, `colour-rounds`, `parallel-decode`, `cat-checks`, `route-rounds`, `trip-clocks`,
+  `round-major`, `peel-first`, `actual-services` and `layered-rounds`, plus the always-on P6 precision
+  fixes (§4.6a). Streamed decoding was withdrawn (a uniform reaction
+  time). Left open: merged product-and-parent rounds; call overlap on the runway chain (per-offset record
+  windows, disjoint `.qec` and invented frames); VM admission of the GE2021 listing at the paper point.
+
+## 9. Open: idle maintenance (P3)
+
+R2 maintains every idle block during each extraction.  In the staged core idle blocks are not
+maintained, so its resource numbers omit that work.  The planned pass uses the VM's background
+maintenance service: every data block, and every logical-ancilla block while live, carries
+`spec maintenance`.  That load is derived from the round helper's own schedule (peak services, span,
+`|S|` measure qubits), not authored.
