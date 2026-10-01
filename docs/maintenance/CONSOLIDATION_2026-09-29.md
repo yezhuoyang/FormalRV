@@ -149,11 +149,14 @@ Entry supplied by formalrv-11.
     - the `.qec` `requires` line's hunks in `qec_ast`, `qec_print`, `qec_text_input`, `rules1`,
       `lower_passes`, `ssa_check`, `spacelike_pass` and `prepare_qec`.
   - `compiler/_scratch/sysc` deleted again.
-- **Open:**
-  - VM admission. It needs the VM fallback above.
-  - Magic-state prefetch: 135 µs of each carry step and each lookup step.
-  - Overlapping a recursion step with its children's leaves.
-  - Merged product-and-parent rounds.
+- **2026-09-30 evening (owner: "close the still open gaps; admit what is too hard"):**
+  - The optional `late-items` pass (§4.6d of the design doc) cuts the MAJ pitch from 166 to 102.5 µs.
+    GE2021 goes to **23.94 d**. The corpus is unchanged.
+  - Admitted, with reasons in the report and in §4.6d:
+    - the magic-state wait in the UMA and lookup steps;
+    - a recursion step overlapping its children;
+    - merged rounds;
+    - VM admission and the VM-bound costs.
 
 ## GE2021 figures that stand (paper point)
 
@@ -162,7 +165,7 @@ Entry supplied by formalrv-11.
 | staged (formalrv-11) | every 2q gate routed, plain CCZ, 1000 ns routes | 246.2 d | admissible |
 | staged | AutoCCZ | 193.8 d | admissible (bound); VM admission: no verdict within a 3 h run (no refusal) |
 | staged | AutoCCZ, 100 ns routes, layered rounds | 127.3 d (382× the paper's 8 h) | admissible (bound); VM admission not run |
-| staged | the same plus `pack-loops` and carried preconditions (2026-09-30) | **24.74 d** | admissible (bound, C2/C4/C6); the VM refuses on its own abstractions (`QEC_TO_SYS_PASSES.md` §4.6c) |
+| staged | the same plus `pack-loops`, carried preconditions and `late-items` (2026-09-30) | **23.94 d** | admissible (bound, C2/C4/C6); the VM refuses on its own abstractions (`QEC_TO_SYS_PASSES.md` §4.6c) |
 | R2 | one zone, parity unlookup, grid layers, local checks | 17.54 d | comparison only |
 
 - **Why R2 is comparison only:** its recipe leaves some two-qubit gates unrouted

@@ -742,6 +742,42 @@ exact bounds.
 figure was the loop-count bound; the rest was serialization.
 Compile time rose from about 6.5 to 10–16 minutes (the certificates).
 
+### 4.6d `late-items` and the gaps left open (2026-09-30, evening)
+
+**`late-items` (P6, optional).** After list scheduling, the as-late-as-possible pass of §4.6b also
+moves other kinds of items: packed loops and calls that hold no ancillas of their own, one-qubit gates,
+measurements, frames, and ancilla requests and releases. Each moves to the latest start that no later
+item depending on it forbids, within the segment's end, every service and the unit's authored
+contract. A contract can be stricter than the machine: without that bound, `GE2021Round`'s
+measurements bunched at its end and exceeded its 12 bits/µs contract. A release moved later keeps
+its ancillas live meanwhile, so it moves only within the live budget, and the live profile is updated.
+Routes, two-qubit gates and magic-state requests stay.
+- *Effect.* In a spacelike MAJ step, merges whose results wait for the AutoCCZ state anyway (135 µs)
+  now use their blocks late. The chain's pitch falls from 165.7 µs to 102.5 µs, and GE2021 from
+  24.74 d to **23.94 d**.
+- *Checked.* The VM walks the adder gadgets of that listing with no new refusal; it stops at the same
+  lookup refusal as before. The corpus is unchanged (below).
+- *Two variants were measured and withdrawn:*
+  - also moving items that hold ancillas: the UMA pitch fell to 168 µs, but the MAJ pitch rose to
+    220 µs (24.30 d);
+  - moving an item only toward a later item that uses it: no gain (24.73 d).
+
+  An item that nothing later uses, moved to the segment's end, shortens some callers' port windows and
+  lengthens others. Choosing per caller needs placement that sees the caller's windows. That was not
+  pursued.
+
+**Admitted, not closed.** Each needs a structural change, so each is left open:
+- *The magic-state wait elsewhere.* The UMA steps (257 µs pitch) and the lookup's recursion steps
+  still wait 135 µs for a state requested when the step starts. Requesting it a step ahead would move
+  a `request_magic` out of its gadget, which the encapsulation rule forbids without new explicit syntax.
+- *A recursion step overlapping its children (23% of GE2021).* The exact recursion span sums the step
+  and its children. Overlapping them means scheduling the recursion as a parallel structure without
+  unrolling.
+- *Merged rounds.* A merge runs its product-check cat rounds, then the patches' rounds. Merging them is
+  a new round template that C2 must certify (a round of the merged code), not a scheduling pass.
+- *The VM refusals and the VM-bound costs* (cat layers at the widest layer's period, 16%; member
+  extraction at the routing bound, 14%). They need the VM fallback of §4.6c. The VM is frozen.
+
 ## 5. Obligations → stages
 
 | User obligation | Discharged in | Checker | Lean module |
@@ -800,7 +836,8 @@ optimization stopped. Every configuration: C2 0 unverified; C4 and C6 pass.
 | AutoCCZ (R1 `--opt autoccz`), 1,000 ns routes | 2,575 ns | 2.55 ms | 1.674 × 10¹⁶ ns (193.8 d) |
 | AutoCCZ, 100 ns routes, `layered-rounds` | 1,175 ns | 1.68 ms | 1.100 × 10¹⁶ ns (127.3 d) |
 | 2026-09-30 morning: the same plus `pack-loops` and the carried preconditions (§4.6b) | 1,175 ns | 341 µs | 2.337 × 10¹⁵ ns (27.05 d) |
-| 2026-09-30: plus the VM-conformance rules, quotients and trip-count bounds (§4.6c) | 1,175 ns | 341 µs | **2.137 × 10¹⁵ ns (24.74 d)** |
+| 2026-09-30: plus the VM-conformance rules, quotients and trip-count bounds (§4.6c) | 1,175 ns | 341 µs | 2.137 × 10¹⁵ ns (24.74 d) |
+| 2026-09-30: plus `late-items` (§4.6d) | 1,175 ns | 341 µs | **2.068 × 10¹⁵ ns (23.94 d)** |
 
 The gap attribution is in `FormalRV/Audit/GidneyEkera2021/Resource/Reports/RUNTIME_GAP_ATTRIBUTION_2026_09_29.md`.
 
@@ -820,6 +857,7 @@ Corpus (`scripts/check_staged_corpus.py`, both VMs, the canonical OCaml VM of 20
 | `--opt pack-calls,unroll-small,pipeline-loops` | 52 | 64 | 16 / 5 |
 | every pass of §4.6a (2026-09-29) | 52 | 64 | |
 | every pass of §4.6a–§4.6c with `pack-loops` (2026-09-30) | 52 | 64 | |
+| the same plus `late-items` | 52 | 64 | |
 
 No pass introduced a refusal.  The 14 entries the last configuration does not pass on both VMs:
 
@@ -878,14 +916,14 @@ checks, 6 merges) is accepted by `check` in the kernel (`decide +kernel`).
 - **M4** (partly done): Lean `Syscall`, `Reorder`, `SyscallOrder`, `Layout`, `Capacity`, `Ladder` (including the check-round measurement theorem) done; an exported per-template certificate (as `--lean-syscalls` does for C4) open.
 - **M5** (done for this round of work, stopped on the owner's call 2026-09-30): `pack-calls`, `unroll-small`,
   `pipeline-loops`, `shallow-prep`, `colour-rounds`, `parallel-decode`, `cat-checks`, `route-rounds`, `trip-clocks`,
-  `round-major`, `peel-first`, `actual-services`, `layered-rounds`, `pack-loops` and `recursion-share`, plus
-  the always-on P6 rules and precision fixes (§4.6a–§4.6c). Streamed decoding was withdrawn (a uniform
-  reaction time). Call overlap on the runway chain is done (166 µs MAJ pitch). Left open:
+  `round-major`, `peel-first`, `actual-services`, `layered-rounds`, `pack-loops`, `recursion-share` and
+  `late-items`, plus the always-on P6 rules and precision fixes (§4.6a–§4.6d). Streamed decoding was withdrawn (a uniform
+  reaction time). Call overlap on the runway chain is done (MAJ pitch 102.5 µs with `late-items`).
+  Admitted and left open (§4.6d):
   - merged product-and-parent rounds;
-  - magic-state prefetch;
+  - the magic-state wait in the UMA and lookup steps;
   - overlapping a recursion step with its children;
-  - VM admission of the GE2021 listing. The VM refuses on its own abstractions (§4.6c) and needs a
-    trip-by-trip fallback.
+  - VM admission of the GE2021 listing, which needs a trip-by-trip fallback in the VM (§4.6c).
 
 ## 9. Open: idle maintenance (P3)
 

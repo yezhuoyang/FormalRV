@@ -10,11 +10,12 @@ Every figure is at the paper point: RSA-2048, d = 27, w_exp = w_mul = 5, 606 exp
 
 ## Result
 
-The admissible figure is **2.137 × 10¹⁵ ns ≈ 24.74 d**. The configuration is the staged chain,
-one-zone source, AutoCCZ, 100 ns routes, `layered-rounds`, `pack-loops` and carried preconditions, on
-the paper system machine at the A.2 point. That is about 4.22 s per lookup addition, against the
-paper's 37 ms. It was 127.3 d on 2026-09-29. Each step is a general pass, listed in
-`docs/design/QEC_TO_SYS_PASSES.md` §4.6b–§4.6c. C2 certifies every template (0 unverified), C4 every
+The admissible figure is **2.068 × 10¹⁵ ns ≈ 23.94 d**. The configuration is the staged chain,
+one-zone source, AutoCCZ, 100 ns routes, `layered-rounds`, `pack-loops`, `late-items` and carried
+preconditions, on the paper system machine at the A.2 point. That is about 4.08 s per lookup
+addition, against the paper's 37 ms. It was 127.3 d on 2026-09-29. Each step is a general pass,
+listed in `docs/design/QEC_TO_SYS_PASSES.md` §4.6b–§4.6d. Without `late-items` the figure is
+24.74 d. C2 certifies every template (0 unverified), C4 every
 system call, and C6 every segment. The corpus is unchanged: 52 of 66 programs pass both VMs, 64 of 66
 the OCaml VM.
 
@@ -53,7 +54,7 @@ fallback sound, but VM changes are frozen for now.
 |---|---|---|
 | Paper (`main.tex` 870–875) | 37 ms: lookup 14 ms, addition 22 ms, the rest about 1 ms | about 5.2 h (8 h in the title) |
 | Lower bound of our model, same program, ideal schedule | about 55 ms (below) | about 7.7 h |
-| Our admissible schedule | 4.22 s | 24.74 d |
+| Our admissible schedule | 4.08 s | 23.94 d |
 
 The lower bound charges only what the program and the machine force:
 - **Lookup: 1,024 × 27 × 1.175 µs = 32.5 ms.** Each of the 1,024 leaves writes into the same 2,048-bit
@@ -86,7 +87,7 @@ The headline listing's span splits into exact terms (`sysprog_span_terms.py`). P
 | Lookup: leaves' family merge, cat-checked rounds | 0.68 + 0.05 + 0.24 s | 32.5 ms for all leaf writes | Each leaf's fan-out merge measures its (W + 1)-weight product check through a cat state in each of its 27 rounds, 38.9 µs per round. 24.6 µs of that is the cat's 12 doubling layers, each charged the widest layer's period (the VM rule in §4.6c, with a sound VM fallback deferred by formalrv-d5). 8.2 µs is the fan-out to 2,048 members. |
 | Lookup: member extraction | 0.57 s | (in the 32.5 ms) | 27 rounds × (7 ns × 2,047 members + 1,175 ns). The 7 ns pitch is the routing bandwidth under the VM's ceil(S/P)·peak charge: 168 overlapping member rounds × 14,570 qubits/µs ≤ 2.83 M. |
 | Lookup: leaf fixed part and decode input | 0.40 + 0.08 s | (in the 32.5 ms) | merge preparation, the 27-round decodes' input transfer at the decoder bandwidth, frames |
-| Addition: MAJ and UMA chains | 0.35 + 0.54 s | 21.4 ms | A 166 µs MAJ pitch and a 257 µs UMA pitch per carry step. 135 µs of each MAJ step is the wait for its AutoCCZ state, requested when the step starts. The rest is two merges on the carry path. The paper's reaction-limited adder leaves only the classical reaction on that path. |
+| Addition: MAJ and UMA chains | 0.22 + 0.54 s | 21.4 ms | A 102.5 µs MAJ pitch (166 µs before `late-items`) and a 257 µs UMA pitch per carry step. Each step requests its AutoCCZ state when it starts and waits 135 µs for it. `late-items` hides that wait in the MAJ step but not in the UMA step. The rest is merges on the carry path. The paper's reaction-limited adder leaves only the classical reaction on that path. |
 | Unlookup grid | 0.19 s | about 1 ms | 1,024 cells at 190 µs each |
 | Window copy (`geCopyFoldedWindow`) | 2.2 ms per call | 0.03 ms | pipelined since the quotient reasoning (§4.6c); it was about 1.0 s per lookup addition |
 | Everything else | about 0.1 s | | phase-up, cat layers of the unlookup, readouts |
@@ -94,21 +95,21 @@ The headline listing's span splits into exact terms (`sysprog_span_terms.py`). P
 Every term of the listing's span falls into one of these rows. 100% of the runtime is attributed:
 - to the paper: at most 1.4×, the double-access lookup;
 - to our machine model: the 1.175 µs round, owner-approved;
-- to our schedule: the rest, about 77× above our model's lower bound, itemized above.
+- to our schedule: the rest, about 74× above our model's lower bound, itemized above.
 
 Each schedule item has a named mechanism, and each is shown to be ours by the lower bound. R2 runs the
 same construction at a 49 µs adder pitch with prefetched magic and merged rounds, but only as a
 comparison, since it leaves two-qubit gates unrouted.
 
-## What would remove the remaining items (all ours)
+## What is left open (all ours), and why
 
-| Item | Share | Remedy |
+| Item | Share | Status |
 |---|---|---|
-| Magic state requested when a step starts | 135 µs of each MAJ step, each UMA step and each lookup step | Prefetch: issue a trip's `request_magic` a pitch ahead, or schedule the carry-path merges as late as the state's arrival allows (ALAP beyond parities and decodes). General P6 passes, not yet written. |
-| Recursion step outside the leaves | 23% | Overlap a step with its children, which needs a recursion schedule that is not a plain sum. |
-| Cat layers at the widest layer's period | 16% | VM fallback from `every_as_step` to per-trip walking (formalrv-d5: sound, deferred). |
-| Member extraction at the routing bound | 14% | Fewer routed qubits per member round, or a VM charge finer than ceil(S/P) × peak. |
-| Separate product and extraction rounds of a merge | inside every merge | Merged rounds (as R2 does), a general lowering pass. |
+| Magic state requested when a step starts | 135 µs of each UMA step and each lookup step | **Partly closed.** `late-items` hides it in the MAJ step (pitch 166 → 102.5 µs, 24.74 → 23.94 d). **Admitted** elsewhere: requesting the state a step ahead would move a `request_magic` out of its gadget, which the encapsulation rule forbids without new syntax. |
+| Recursion step outside the leaves | 23% | **Admitted.** It needs the recursion scheduled as a parallel structure without unrolling, a redesign of the exact recursion span. |
+| Cat layers at the widest layer's period | 16% | **Admitted.** It needs the VM's trip-by-trip fallback (formalrv-d5: sound, VM frozen). |
+| Member extraction at the routing bound | 14% | **Admitted.** It is the VM's ceil(S/P) × peak charge on the machine's routing bandwidth. |
+| Separate product and extraction rounds of a merge | inside every merge | **Admitted.** Merged rounds are a new round template that C2 must certify, not a scheduling pass. |
 
 ## History
 
@@ -117,6 +118,7 @@ comparison, since it leaves two-qubit gates unrouted.
 | 2026-09-29 morning | 2.25 × 10¹⁷ ns | first staged listing |
 | 2026-09-29 evening | 127.3 d | route-rounds, trip-clocks, peel-first, AutoCCZ, 100 ns routes, layered rounds |
 | 2026-09-30 | 24.74 d | `pack-loops`, carried preconditions, exact recursion span, quotient reasoning, VM-conformance rules |
+| 2026-09-30 evening | 23.94 d | `late-items` |
 
 The passes are described in `docs/design/QEC_TO_SYS_PASSES.md` §4.6a–§4.6c.
 
@@ -149,8 +151,9 @@ Steps (binaries from `compiler/_build/default/bin`):
    --opt dead-port-read --opt fuse-cx-pair --opt reset-read --opt fuse-hcxh --opt pipeline-carry
    --opt autoccz`.
 2. Listing: `qec_sys_staged QEC --machine paper_route100.machine --system-spec gadgets.sysspec
-   -o OUT --maintenance background --opt pack-calls,unroll-small,pipeline-loops,colour-rounds,parallel-decode,cat-checks,route-rounds,trip-clocks,round-major,peel-first,actual-services,layered-rounds,pack-loops`.
-   It takes 10–16 minutes. Add `,recursion-share` for the VM-conformant variant (26.74 d).
+   -o OUT --maintenance background --opt pack-calls,unroll-small,pipeline-loops,colour-rounds,parallel-decode,cat-checks,route-rounds,trip-clocks,round-major,peel-first,actual-services,layered-rounds,pack-loops,late-items`.
+   It takes 10–20 minutes. Without `,late-items` the figure is 24.74 d. Add `,recursion-share` for the
+   VM-conformant variant (26.74 d without `late-items`).
 3. Program bound: `python ../Tools/sysprog_span.py OUT execution.inputs`. For a callee's terms, use
    [`sysprog_span_terms.py`](../Tools/sysprog_span_terms.py) `OUT execution.inputs GADGET`.
 4. VM: `resource_vm.exe OUT --json --validate-resources --inputs execution.inputs` with
