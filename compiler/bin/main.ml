@@ -385,7 +385,8 @@ let run_one ?(codename = "surface") ?machine_path ?system_spec_path ?layout_path
         with Code_layout.Invalid why | Sys_error why -> Error why in
       match configured with Error why -> Refused ("CODE LAYOUT: " ^ why) | Ok configured ->
       let layout=Option.map(fun(_,_,layout)->layout) configured in
-      match Rules1.compile ?layout code f with
+      (* The verified pass chain where it covers the input, else R1 (`Qec_lowering`). *)
+      match Qec_lowering.compile ?layout code f with
       | exception Rules1.Refuse1 e -> Refused e
       | exception Gexpr.Refused e -> Refused e
       | r ->

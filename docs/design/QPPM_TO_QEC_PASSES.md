@@ -1,0 +1,1863 @@
+# `.qppm` → `.qec` as a chain of verified passes
+
+Status: design adopted 2026-09-26. The OCaml pass chain is being built additively beside the
+production compiler and validated byte-for-byte against it. §8 proposes the stage split that
+finishes R1, and where each optimization inside R1 goes (approved 2026-09-28; steps 1–3 done, §8.9; step 4 design §8.10). The Lean rulebook is under
+`FormalRV/Compile/Passes/`. Scope: the back end `Rules1` (`compiler/lib/rules1.ml`).
+The front end `.prog → .qppm` has its own chain ([PROG_TO_QPPM_PASSES.md](PROG_TO_QPPM_PASSES.md)).
+`.qec → .sysprog` (`Rules2`) is out of scope.
+
+## 1. Why
+
+A `.qec` artifact should be trusted as a fault-tolerant implementation of its `.qppm` source
+under a declared stabilizer code. Three facts prevent that today.
+
+1. **One fused walk does six jobs.** `Rules1.lower_step` (≈1,900 lines, one mutable `ctx`)
+   does all of the following at once:
+   - desugaring (`meas`, `forRangeH`, placed calls);
+   - operand mapping (flat wire → `LogicData[block][logical]`);
+   - protocol selection (the lattice-surgery template);
+   - data flow (last-writer resolution of `c`/`m` records and `anc` ports, through loops,
+     guards and calls);
+   - register allocation (four cursors, loop pitches, call frames);
+   - gadget ordering (a retry fixpoint).
+
+   It also keeps five process-global tables. Every certificate in `FormalRV/Compile` (837
+   modules) must therefore reason about all six concerns at once.
+2. **The `.qec` language has no per-statement meaning.** The Lean target semantics
+   (`Compile/TargetExecution.lean`) recognises the compiler's exact eight-statement output
+   shape (`readPrefix`) and interprets the whole block as a unit. It rejects a standalone
+   `extract`, `split` or `decode`. A `.qec` program means something only if it looks like
+   what R1 prints. So "the block implements a logical measurement" is partly true *by
+   definition*, not by theorem.
+3. **No fixed rule set.** The Lean side has 5–7 overlapping partial `Lowered` relations
+   (`HierarchicalLowering`, `RecordContextLowering`, `ScopedProgramLowering`, …). None of them
+   has a call rule, and the public endpoint uses none of them. It checks resources and
+   structural correspondence per artifact (`NativeFamilyArtifact.Certificate`), not semantics.
+
+The remedy is the same as for the front end:
+
+- Split the lowering into passes with one responsibility each.
+- Specify each pass as a fixed set of inference rules.
+- Prove each rule sound once.
+- Check actual artifacts against the rules.
+
+## 2. The pass chain
+
+```
+.qppm ─L0─► QPPM ─L1─► QPPM✓ ─L2─► order ─L3─► Core ─L4─► VQEC ─L5─► QEC ─L6─► .qec
+```
+
+| Pass | Responsibility | OCaml | Contract |
+|---|---|---|---|
+| L0 parse | text → AST | `Qppm_parse` | none (syntax) |
+| L1 admit | names, scope, hygiene, effects, code selection | `Qppm_admission` (exists) | preserves the program; see `SourcePasses.lean` |
+| L2 order | call graph, dependency order, self-recursion admission | `Lower_order` (new) | every callee precedes its caller; cycles refused |
+| L3 desugar | `meas`, `forRangeH`, placed call, literal `ite` | `Lower_desugar` (new) | `Instrument.eval` equality |
+| L4 select | leaf → protocol request; data operands → `family[block][logical]` | `Lower_select` (new) | **quantum**: one template theorem per leaf rule |
+| L5 layout | records/ports → definitions (data flow); bands in four namespaces (allocation); template expansion | `Lower_layout` (new) | **naming**: injective renaming + def-use preservation |
+| L6 assemble | declarations, headers, merged-code declarations, totals, admission gates, print | `Lower_passes.assemble` (new) | headers = computed totals |
+
+The split between L4 and L5 is the central design decision. It separates the two kinds of
+correctness:
+
+- **Quantum and fault-tolerant content lives only in L4 and its template library**
+  (`Local_plan`). A template is a fixed function of the code and its logical operands. It
+  names no concrete resource. Its semantic theorem is proved once against the code in the
+  stabilizer formalism.
+- **L5 is classical compiler correctness.** It resolves names and assigns disjoint, fresh
+  storage. Its proof is independent of quantum mechanics: every leaf semantics is invariant
+  under injective renaming of ancillas, syndrome bits and records.
+
+### 2.1 VQEC — the intermediate language
+
+VQEC has the control skeleton of the target (sequence, ascending and descending loops,
+parameter branch, runtime guard, call). Its leaves are *protocol requests*. Operands and
+classical sites still use **source names**. Allocation does not exist yet.
+
+```
+operand ::= Data ℓ                  ℓ = family[block][logical], already mapped (L4)
+          | Port anc[e] κ           a source ancilla slot, resolved in L5
+leaf    ::= Measure  ō → r          surgery template; outcome to source slot r = c[e] | m[e]
+          | Prepare  σ → anc[e]     σ ∈ {T, CCZ, Y+}
+          | Rotate   (±, e, ō, μ, A, C)
+          | Frame    ō
+          | CondFrame r ō
+          | Parity   v n r_src π r_dst
+v       ::= skip | leaf | v;v | for x∈[a,b) v | fordown x<b v | if π v v | when r v
+          | call g(ē; δ)            δ = data base, the folded `embed` offset
+```
+
+## 3. The rules
+
+`⟦e⟧` evaluates a symbolic index at the ambient parameter point. *Obligation* marks a
+side condition that the compiler does not decide. It is emitted and must be discharged by
+a later proof.
+
+### 3.1 L3 — desugar  `s ⟶ s'`
+
+```
+meas q c                 ⟶  measP [Z q[q]] → c[c]                          [D-Meas]
+forH x∈[a,b) s           ⟶  for x∈[a,b) s                                 [D-ForH]
+call g(ē) @ shift(e)     ⟶  embed e (call g(ē) @ id)                      [D-Place]
+if π s₁ s₂               ⟶  s₁   if fold π = 1;   s₂   if fold π = 0       [D-IfLit]
+```
+
+The remaining constructors are congruences. **Contract:** for every leaf algebra, gadget
+environment, fuel, context and state, `Instrument.eval` agrees on `s` and `s'`.
+
+### 3.2 L4 — instruction selection  `Σ ⊢ s ⇒ v`
+
+`Σ = (code C, data map, wire offset δ, loop binders)`. The operand map `⟦P⟧_Σ` sends
+`Z q[e]` to `Data Z LogicData[(δ+e) / k][(δ+e) mod k]`, or through the layout for
+multi-code files, and sends `X anc[e]` to `Port anc[e] X`.
+
+```
+factorwise commutation of P (aliasing ↦ refusal; symbolic ↦ commuting=required)
+────────────────────────────────────────────────────────────────────── [S-Meas]
+Σ ⊢ measP P → r  ⇒  Measure ⟦P⟧_Σ → r
+
+Σ ⊢ prep σ → anc[e]  ⇒  Prepare σ → anc[e]                             [S-Prep]
+Σ ⊢ frame P  ⇒  Frame ⟦P⟧_Σ                                            [S-Frame]
+Σ ⊢ when r (frame P)  ⇒  CondFrame r ⟦P⟧_Σ                             [S-CondFrame]
+Σ ⊢ ppmrot(±,e,P,μ,A,C)  ⇒  Rotate(±,e,⟦P⟧_Σ,μ,A,C)                    [S-Rot]
+
+Σ[δ ↦ δ+e] ⊢ s ⇒ v            multi-code layout ⇒ δ = 0 at every call
+─────────────────── [S-Embed]  ───────────────────────────────────────── [S-Call]
+Σ ⊢ embed e s ⇒ v             Σ ⊢ call g(ē) @ id  ⇒  call g(ē; δ)
+```
+
+`frameC`, `gate` and `rot` have no rule (R1.15/R1.16): they are refused. Sequence, loops,
+`if` and `when` are congruences.
+
+**Template library.** L5 expands each leaf with one fixed template. For `Measure ō → r` over
+code `C = [[n,k,d]]` with stabilizers `S`, and `p` distinct parent blocks:
+
+```
+alloc ancilla[h];  prepare |+> -> ancilla[h]           helper qubit a
+alloc ancilla[K]                                        2d check ancillas
+merge_{|ō|} M = merge ō with ancilla[h] checks ancilla[K] -> c[O]     P̄⊗X_a and X_a, d rounds
+extract M rounds=d using ancilla[A] -> syndrome[Y]      every S of every parent block, d rounds
+decode rounds=d syndrome[Y];  decode rounds=d c[O]
+ō = split M                                             Z_a, discard a
+                          outcome(r) := parity c[O.hi−2, O.hi)
+```
+
+Here `|O| = 2d` and `|Y| = |A| = p·|S|·d`.
+
+**Template theorem (the FT duty, proved once).** Assume the code passes `checkCode`, the
+state lies in the codespace of every parent block, and the helper is fresh. Then the
+ideal per-statement semantics of the expansion is the projective measurement of `P̄`, where
+`P̄` is the product of the code's logical representatives for `ō`. The source outcome
+is the parity of the final check pair. Every `merge` in an output file occurs inside such an
+instance: rule induction shows that no other rule emits one. The existing ideal lemmas
+`CanonicalSurgery.runRepeatedThenParentRounds_eq_source` and
+`SignedPauliMatrix.checked_code_measurement` supply the matrix algebra. What is new is
+deriving them from a per-statement semantics (§4).
+
+`Prepare` expands to `alloc LogicalAncilla[p]; magic |T>/|CCZ> -> LogicalAncilla[p]`, or
+`prepare |Y+>`. Its contract is the encoded-state delivery of the factory, which is an
+explicit assumption. `Rotate` is retained as a symbolic `ppmrot`; its synthesis is an
+explicit service contract.
+
+### 3.3 L5 — layout  `Γ ⊢ v ⇝ q ⊣ Γ'`
+
+`Γ = (κ, R, A, depth)` has three parts:
+
+- `κ = ⟨σ, φ, λ, ρ⟩`: the next free syndrome bit, physical ancilla, logical-ancilla block and
+  record bit. These are four separate namespaces.
+- `R`: source record slot ↦ selector band, last writer first.
+- `A`: source ancilla slot ↦ logical port.
+
+```
+W = widths(C, ō')   ō' = resolveA(ō)   bands = κ ⊕ W
+─────────────────────────────────────────────────────────────────────── [A-Measure]
+Γ ⊢ Measure ō → r ⇝ expand(C, ō', bands) ⊣ Γ[κ += W, R[r ↦ bands.O[2d−2,2d)]]
+
+R ⊢ r ↦ sel      Γ ⊢ v ⇝ q ⊣ Γ'
+──────────────────────────────────────────── [A-When]    writes in v become uncertain in Γ''
+Γ ⊢ when r v ⇝ guard sel q ⊣ Γ''
+
+x ∉ fv(Γ)    Γ|κ:=0,depth+1 ⊢ v ⇝ q ⊣ Γ₁    W = bound_{x∈[a,b)} κ₁ (binder-free; obligation ∀x. κ₁ ≤ W)
+────────────────────────────────────────────────────────────────────────────── [A-For]
+Γ ⊢ for x∈[a,b) v ⇝ for x∈[a,b) shift(κ + (x−a)·W, q) ⊣ Γ[κ += (b−a)·W, R ⊎ lift_x(R₁)]
+
+summary(g) = (W_g, exports_g)
+──────────────────────────────────────────────────────────────────────── [A-Call]
+Γ ⊢ call g(ē; δ) ⇝ call g(ē, δ, κ) ⊣ Γ[κ += W_g[ē], R ⊎ exports_g[ē, κ.ρ]]
+```
+
+`A-Prepare`, `A-Frame`, `A-CondFrame`, `A-Rotate`, `A-Parity`, `A-If` and `A-ForDown` follow
+the same pattern. `A-If` produces two one-trip loops `for g<⟦π⟧` and `for e<1−⟦π⟧`, with
+disjoint reservations for both arms. `A-ForDown` produces an ascending counter `k<b` with a
+one-trip loop binding `x = b−1−k`.
+
+The Lean rulebook (`LayoutRules.lean`) states the control rules in a form a checker can match
+against R1's output modulo the normaliser:
+
+- **Bodies at shifted cursors.** The body is laid out once, directly at `κ + (x−a)·W` (at
+  `κ + k·W` for `A-ForDown`). R1 lays it out at zero and shifts it; the two agree after
+  normalisation.
+- **Barriers.** A trip starts with every slot the body may write as a barrier. After a loop,
+  a guard or a symbolic branch, those slots stay barriers. A barrier with a symbolic index
+  hides its whole register. `lift_x(R₁)` — reading a loop's records after the loop — is not
+  in the rules yet.
+- **Reserved names.** The branch and counter binders are `rv_` names. The emitted program runs
+  in an environment that agrees with the VQEC one on every other name. Each copied expression
+  must be free of reserved names.
+
+**Contract (the layout theorem).** For every parameter point, in the ground unfolding:
+
+1. every band written by the output is fresh and pairwise disjoint within its namespace;
+2. every selector read resolves to the band written by the reaching definition of its
+   source slot;
+3. every port operand resolves to the block its reaching preparation allocated.
+
+(1) is the allocation theorem. Its only non-syntactic premise is the pitch bound of `A-For`,
+which `Gexpr.bound_over` decides today and a verified checker must re-establish. (2) and
+(3) are the data-flow theorem. Together they make L5 an injective renaming. The QEC
+semantics commutes with injective renaming (§4).
+
+### 3.4 L2 and L6
+
+- **L2** orders gadgets by the call graph. The same order is currently produced by
+  iterating `lower_pass` to a fixpoint in declaration order. L2 computes that stratified
+  order directly, so every gadget is lowered exactly once. A self-call is admitted only
+  through `Recursive_contract` (a decreasing rank and stationary costs). Any other cycle is
+  refused.
+- **L6** derives every declaration from the pass outputs:
+  - gadget formals from `Call_summary`;
+  - `merged_k` declarations from the templates actually used;
+  - headers from the final cursors.
+
+  It then runs the existing admission gates (`Qec_data_capacity`, `Qec_global_capacity`,
+  `Qec_scalar_scope`).
+
+## 4. Semantics that make the rules provable
+
+- **Source.** `QParamPPM.Instrument.eval`: branching, density-matrix instrument with `c`/`m`
+  records per branch, parametric in the leaf algebra. It exists.
+- **Target: per-statement ideal semantics of `QParamQEC.Syntax.Prog` (new).** The state is:
+  - the data and logical-ancilla blocks (a density matrix);
+  - at most one open seam, which adds the helper qubit;
+  - the `c` and `syndrome` registers per branch.
+
+  The statements act as follows:
+  - `merge` tensors the prepared helper and measures `P̄⊗X_a` and `X_a`.
+  - `extract` measures each parent stabilizer.
+  - `split` measures `Z_a` and discards the helper.
+  - `decode` is classical.
+  - `frame` conjugates by `P̄`.
+  - `magic` and `prepare |Y+>` replace a logical-ancilla block by the encoded state.
+
+  Loops, guards and calls are structural, as in `QecSystemControl.run`. Branches are compared
+  as classical–quantum mixtures (sum over branches with equal observed records), so extra
+  internal outcomes are marginalised by the observation map rather than hidden in a
+  recognizer.
+- **Statement of correctness.** For every admitted file, every parameter point satisfying
+  the declared `requires`, and every logical input state `ψ`:
+  `mix(⟦q⟧(Enc ψ)) = obs_*(mix(⟦s⟧ ψ))`. Here `Enc` encodes each block with the certified
+  encoder (`CertifiedCodeBlock`), and `obs` maps each source record to the parity of its
+  resolved band.
+
+## 5. Trusting the artifact
+
+As for the front end, the OCaml chain is the producer and Lean validates:
+
+- L3 is checked by recomputing it (it is a total function).
+- L4 is checked by recomputing it: it is syntax-directed and needs no search.
+- L5 is checked by a checker that is given, or re-derives, the band of every template
+  instance and the def-use table. It checks freshness, disjointness, pitch bounds and
+  reaching definitions.
+- L6 is checked by recomputing declarations and headers from the checked body.
+
+The trusted base is the rule definitions, their soundness proofs and the Lean parsers.
+
+## 6. Status (2026-09-27)
+
+### OCaml
+
+The pass chain is implemented additively, beside the unchanged production path.
+
+- New modules:
+  - `compiler/lib/lower_ir.ml` (VQEC);
+  - `lower_desugar.ml` (L3);
+  - `lower_select.ml` (L4);
+  - `lower_ssa.ml` (VQECᴿ), `lower_resolve.ml` and `lower_alloc.ml` (L5, split on 2026-09-28
+    into resolution S6 and allocation S7, §8.9);
+  - `lower_passes.ml` (L2 order, L6 assembly, and the `compile` entry point).
+- L5 calls R1's own resolution and placement helpers (`Rules1.loop_entry`, `lift_exports`,
+  `of_csite_with_guard`, `anc_lookup`, `slot_width`, `Call_summary`, `Resource_frame`,
+  `Local_plan`). There is one implementation of each; the chain only reorders who calls them.
+- L2 replaces the retry-until-fixpoint gadget loop with a stratified order over live call
+  edges. Each gadget is lowered once, and never before its callees.
+- L4 never raises. A refused factor, leaf or structural node becomes VQEC data, and L5 raises
+  it at the position where R1's walk would. So refusal messages match as well as outputs.
+
+Oracle: `compiler/test/r1_corpus_oracle.exe DIR [--chain] [--against DIR] [--out DIR]`.
+
+| Corpus | Result |
+|---|---|
+| `FormalRV/Examples` | 28/28 artifacts identical (with `95_FiveQubitCall`, `96_FiveQubitPrep`); with `--chain`, 37/37 sources agree with R1 (outputs and refusal messages) |
+| `compiler/test` | with `--chain`, 77/77 sources agree with R1 |
+| `compiler/examples` | with `--chain`, 32/32 sources agree with R1 |
+| `60_GE2021`, `80_CainXu2026`, `70_Gidney2025` | identical to the frozen R1 baseline; Gidney2025's refusal message is identical |
+
+The test and example directories contain some stale sibling `.qec` files that R1 itself no
+longer reproduces. The chain agrees with R1 on those sources too.
+
+### Lean (`FormalRV/Compile/Passes/`, index in its `README.md`)
+
+All proofs are complete. They use only `propext`, `Classical.choice` and `Quot.sound`.
+
+**Headline.** `EndToEnd.compile_sound` composes the three proved passes. For a source program
+whose VQEC image (body and gadgets) the L5 rules currently cover:
+
+- the emitted `.qec` program runs under the per-statement semantics with the declared code on
+  `V R V† ⊗ |0⟩`, for a state `R` of the extended logical register (the data wires, then every
+  logical-ancilla block);
+- the source runs under `Instrument.eval` on the view of `R` before any preparation: the data
+  wires, with every source ancilla port `|0⟩` (with no ports, `R` itself);
+- at every call budget covering the program's rank ceiling at the parameter point
+  (`programFuel`), both runs succeed;
+- the QEC branches have the mixture of branches related one-to-one, in outcome order, to the
+  source branches.
+
+In each related pair, the physical state encodes an extended state whose view, through the
+branch's wiring of source ports to logical-ancilla blocks, is the source state; the seam is
+idle; and every live source record equals the parity of its band.
+
+Two obligations remain at the parameter point, both decidable (`Certify`): the source
+operands and ports fit the register (`LeavesOK`), and the printed program's targets are
+represented and its deliveries provided by the model (`QOK`, on the `.qec` file).
+
+**Ports and preparations.** The `.qec` program is in SSA form for ancilla qubits as it is for
+classical records. Each preparation of a source ancilla port defines a fresh logical-ancilla
+block, and no block is defined twice. Preparing and reusing physical ancillas is the VM's job,
+below this layer. A retired block is a dead value, which may still be entangled with the data.
+So the relation is not an equation between the physical state and an encoding of the source
+state. `WireView` relates the source register to the extended register by a *wiring*: which
+source wire each extended wire currently carries, the live values. The *view* traces out the
+dead extended wires, reads live ones at their source wires, and puts `|0⟩` on unprepared
+ports.
+
+A port operand resolves only to its port's latest block, and the relation shows that block
+is live. So every emitted operand addresses a live value, which is what the VM needs to reclaim
+dead blocks.
+
+- Pauli words on live wires pass through the view (`lifts_product`). So measurements and
+  frames on ports transport exactly as on data.
+- A preparation rebinds the port's source wires to the fresh blocks and kills their old
+  carriers. Preparing the extended blocks and viewing through the new wiring is the source
+  preparation of the old view (`view_prep`). The proof has one entrywise fact:
+  resetting a source wire is viewing without its carrier (`reset0_view`).
+- The source's canonical preparation channel is the same bit-level channel (`carrier_channel`,
+  through the existing chart of its port partition).
+
+The wiring is per branch and existential in the relation, so a port barrier only forgets what
+the rules know. The invariant that every live logical-ancilla wire lies below the cursor makes
+preparations fresh; it turns the loop pitch into a semantic premise (the loop invariant is
+indexed by trips, `simKR_runRange`).
+
+**Rotations.** A source `ppmrot(θ) P with m magic states anc[a,b) c[e,f)` lays out as one
+`ppmrot` statement on the represented target, its ancilla and record reservations offset by
+the cursors, which then advance past them. In the ideal semantics both sides conjugate by
+`cos θ · 1 − i sin θ · P`; the source rotation transports through the encoding because the
+logical operator intertwines with the encoder (`RotationPrimitive.intertwines`) and through
+the wiring because the view lifts linear combinations of lifted words (`lifts_rotOf`). The
+reservations bound physical resources only.
+
+**Loop pitch over a growing trip.** A rotation's reservation may grow with the loop binder
+(`anc[0, i+2)`). R1 then lays every trip at the pitch of the widest one, an upper bound of the
+width over the range found by a polarity walk (`Gexpr.extremes`). `LayoutPitch` mirrors the
+walk and proves it sound (`extremes_sound`): at every binder value in the range, the pair
+brackets the width. The loop rules already asked only that every trip fits within the pitch
+(`Cursors.Within`), so no rule changed; `derive` now checks the trip's exact width against
+the body's layout and takes the bound as the pitch (`within_of_bound`).
+
+`EncodingInstance.multiBlock` shows the encoding hypothesis holds for every code with a
+`CertifiedCodeBlock.Certificate`, for any number of data blocks and logical-ancilla blocks in
+the compiler's register layout. Physical block `B` sits on wires `[n·B, n·(B+1))` and logical
+wires `[k·B, k·(B+1))`; logical-ancilla block `b` is physical block `cd + b`. Its delivery
+model prepares the resource state through the encoder (`encDeliver`). The instance reuses the
+tensor-power certificate `BlockRegister.certificate` and `declared_intertwines`. The existing
+receipt certifies the non-CSS [[5,1,3]] code, so the theorem is not vacuous. The Surface
+[[9,1,3]] code declared by the example artifacts has no receipt yet.
+
+| Pass | Modules | Results |
+|---|---|---|
+| L3 | `Desugar` | Rules ⇔ function (`desugars_iff`); a Boolean checker; `eval_sound` at every call budget, for every leaf algebra reading `meas` as singleton `Z` (both canonical algebras do) |
+| L4 | `Select`, `SelectSound`, `FrontPasses` | Rules ⇔ function (`select_iff`); the VQEC semantics; `sound`: the VQEC semantics equals the source semantics at every call budget; `front_sound` composes L3 and L4 |
+| target | `QecSemantics`, `QecMixture` | Per-statement semantics; branch mixtures and the congruence lemma |
+| template | `SurgeryTemplate`, `CodeModel` | `surgeryBlock_measures(_code)`: the eight printed statements are exactly the projective logical measurement, with the laws derived from the code's signed stabilizer certificate |
+| ports | `WireView` | Wirings and their view; `lifts_product`, `view_prep`, `reset0_view`, `carrier_channel` |
+| L5 | `LayoutRules`, `LayoutSim`, `LayoutKernels`, `CallScope`, `LayoutSound`, `LayoutCall`, `LayoutPitch` | Rules for sequence, measurement, frame, conditional frame, rotation, guard, parameter branch (symbolic and constant), ascending and descending loops, calls and preparations, with data and port operands; rotations by the intertwining of the logical rotation with the encoder (`simK_rotate`); loop pitches bounded over the binder's range (`extremes_sound`); `lookup` and `plookup` soundness; loops by a trip-indexed invariant (`simKR_runRange`); preparations by rebinding the wiring (`simK_prepare`, `portsOK_prep`); calls by rank (`callsOK_fuel`), with dynamic and static scope reconciled (`called_static`); `layout_sound`, `run_sound`; `ofGPred_bracket` |
+| conversion | `LayoutConv` | `conv_sound`: a program that agrees with the rules' output after canonicalising expressions (R1's Iverson conditionals, R1's folding of literals and guard clamps, then the verified normaliser) and flattening sequences has the same successful runs |
+| L5 function | `LayoutDerive` | `derive` lays out a VQEC program with R1's choices and checks every side condition; `derive_sound`: every result is a derivation |
+| L2 | `Hygiene` | R1's renaming ported (`normalize`); the α-variant check `hygieneOK`; `eval_hygiene`: a checked renaming runs exactly as the original under the dynamically scoped source semantics |
+| all | `EndToEnd`, `Validate`, `Certify`, `EncodingInstance` | `compile_sound`, `compile_sound_conv`, `compile_sound_derive`, `compile_sound_validate` (from the decidable `validateBody`); `compile_sound_program` (from the decidable `validateProgram`, gadgets included); `compile_sound_certified` (source obligations decided by `operandsB`, the printed program's by `qokB`, certified code blocks); non-vacuity at every count of data and logical-ancilla blocks, with delivery (`multiBlock`) |
+
+Three findings the rulebook makes explicit, which R1 leaves implicit:
+
+- **Capture.** A loop inside an `embed` may not rebind a variable of the data base `δ`. `δ` is
+  symbolic in the output but evaluated once in the source. R1 relies on hygiene renaming; the
+  L4 loop rules carry the premise `v ∉ fv(δ)`.
+- **Reserved names.** The source must not mention `rv_database`. Admission enforces this;
+  `reservedFree` states it.
+- **Reads after a guard.** A read after a guard of a slot the guard's body may write is
+  refused: the slot is a barrier. This is R1's `maybe_written` rule, and it is sound only in
+  the barrier form. Simply dropping the body's bindings would expose stale older bindings.
+- **Calls cross two scoping disciplines.** The source semantics scopes a callee dynamically
+  (the caller's environment stays visible under the formals); the `.qec` semantics statically
+  (formals, then globals). They agree only when gadget bodies read nothing but their formals,
+  the data base and globals no formal or loop binder shadows. `validateProgram` checks this
+  (`Closed`, the binder conditions). `AutomaticRenaming/nested.qppm` fails it: its loop binder
+  `i` shadows the global `i`, which R1's hygiene renames.
+- **Ancilla SSA is a partial trace.** Each preparation defines a fresh block (SSA; the VM
+  reuses physical ancillas). The source resets its port in place. The two agree exactly when
+  dead blocks are traced out (`WireView`), not as an equation of states.
+- **The pitch is semantic once ports move.** Records alone never needed trip disjointness.
+  But a trip's preparations must lie below the next trip's cursor, or the next trip's
+  "fresh" blocks could be live. The loop rule's pitch premise now carries that.
+- **A pitch is a bound, not a width.** When a trip's width grows with the binder, R1 pads every
+  trip to the widest. The loop rule's premise is an inequality (`Cursors.Within`), so the
+  padded layout is a derivation; its pitch is sound by `extremes_sound`.
+- **R1 prints brackets folded.** `if i = 0 … else …` loops the else arm over
+  `1 − [i = 0]`, which R1 folds to `1 − (1 − i)`: literal arithmetic, `0 − x = 0`, and one
+  guard clamp `1 − (1 − ·)` absorbing another. The verified normaliser keeps monus terms as
+  atoms, so the unfolded spelling normalises to a different nest of clamps. Conversion now
+  applies R1's folding first (`rfold`, each rule a proved identity); seven corpus programs
+  that differed only in this spelling now validate.
+
+**Reach.** `r1_corpus_oracle.exe DIR --census [--calls]` classifies every program body R1 accepts. It
+checks the VQEC constructors against the rules, and replays the rules' record discipline
+(last-writer lookup, barriers). On 2026-09-26:
+
+| Corpus | In the rules | First blocker elsewhere |
+|---|---|---|
+| `FormalRV` (39 sources: 32 bodies R1 accepts, 3 refused, 4 without a body) | 28 (26 before rotations, 18 before preparations, 11 before calls) | recursive gadget 4 |
+| `compiler/test` (77 sources: 63 accepted, 14 refused) | 57 (49 before rotations, 22 before preparations, 13 before calls) | recursive gadget 6 |
+
+"In the rules" is a syntactic census. A body is certified only once R1's actual output is
+matched against a derivation.
+
+**Translation validation.** `validateBody` decides, for a source body and a printed body:
+Lean selection (L3, L4), then `derive`, then `conv`. `compile_sound_validate` turns an accepted
+pair into the end-to-end theorem.
+
+On 2026-09-26 every one of the 85 programs in the census was rendered by R1 and validated by
+evaluation (`validateHygienic`, gadgets included): **72 validate**, among them `DJ`, `Grover`,
+`MeasAdder` and `Shor`, and 13 are refused by `derive`. With recursion (below), on 2026-09-27,
+**81 of the 96 programs R1 renders validate**: the same 72, `GE2021`, both `Lookup`
+programs, five of the six recursive fixtures, and `97_FiveQubitRotation`. `CainXu2026`
+(`cxPhaseFixup`) and `RecursivePortPreservation` (a port read across a call) join the call
+effects row below. The four remaining sources (`Cuccaro`, `Gidney`, `ModMult`, `01_primer`)
+are gadget libraries without a program body. The readers now accept a file without one, and
+`validateLibraryHygienic` validates all four (78 gadgets, three libraries renamed by R1):
+`compile_sound_library_hygienic` states that every printed gadget implements its renamed
+source gadget at every call budget, and that a client program capturing none of the library's
+globals runs the same against the renamed gadgets. With loop exports (below), **86 of the 96
+programs validate**: the five fixtures that read a loop's records after it join. With call
+effects for records (below), **88 validate**, among them `CainXu2026`: both papers R1 compiles
+now validate end to end (`GE2021` as committed; on 2026-09-27 its working copy was being
+rewritten, and R1 refused that version for lacking a code declaration). With call effects
+for ports and precise guard masks (below), **93 validate: every program R1 now renders**.
+
+The three programs left (`IncomingRecord`, `ScalarRecordWriters`,
+`ScalarNestedRecordWriters`) had a gadget read a record its caller bound (`when c[r]` in
+`consume(r)`). R1 printed `frame on c[r, r+1)`: the record bits at offset `r` of the gadget's
+own record frame, which no statement writes (in `IncomingRecord`, bit 56; the caller's
+`c[50]` outcome is in bits 4–5), so the printed program dropped the correction whenever the
+measurement returned 1; R1's own classical-SSA check reported the read as unwritten. By the
+encapsulation rule a callee never reads its caller's state and a caller never supplies it
+implicitly, so R1 no longer prints such a read. It reads the *source record register*
+instead (2026-09-27): one mutable cell per source record index, which every write of that
+register stores (`.qec`: `source c[i] <- c[lo,hi)` after the measurement; the read is
+`source c[i]`). The gadget names the cell by the source index its own formals give, so no
+source syntax was needed and nothing is passed implicitly. R1 turns the register on only when
+a read needs it: the three programs change and every other R1 output is byte-identical
+(`r1_corpus_oracle --chain`, which also shows the OCaml pass chain agreeing). By the owner's
+decision the register also serves a read whose newer writer may alias it or whose latest
+writer a runtime guard may have skipped (R1 used to refuse both): six more fixtures compile,
+every other output is again byte-identical, and so are `GE2021` and `CainXu2026`, while
+`Gidney2025` now compiles through R1. The refusal controls these flipped are now checks that
+the read names the register cell, and `record_selection` compares 106,656 source and target
+traces, register reads included. R2 lowers a
+store to a one-trip `parity` into `source c[i]`, and both VMs accept the register; the three
+programs compile through the system layer and pass native and literal VM admission.
+
+Lean has the register too (2026-09-28). `QParamQEC.Syntax` gains the selector `CSel.src` and
+the statement `Stmt.storeSrc`; the artifact reader and printer, and every module matching the
+shared syntax, have their arms. The target state carries the register (`State.source`), and
+the top theorems start it at the source's input records. The rules gain `measureStore`,
+`condFrameSrc` and `guardSrc`. The layout state names the kept registers (`LState.mirror`, set
+by `Protocol.mirror`, which `keptRegs` reads off the printed file), and no rule changes it. The
+simulation relation gains `Rel.mirror` (every kept register's cells equal the source's records),
+and between a surgery block and its store, `RelAt` exempts the one cell the store writes. A call
+requires its callee's summary to keep the caller's set, so a gadget is still laid out once, on
+its own. R1 and `derive` make the same choice by construction: once a register is kept, every
+conditional frame and runtime guard reading it reads the cell (`Rules1.read_record`), whatever
+either lookup finds. A parity family keeps its bands. This changed no R1 output. Two fixtures,
+`CallLoopGuard` and `ReadOnlyLoopGuard`, needed it: R1 hides every earlier binding of a register
+at a loop that writes that register anywhere, while the Lean lookup bars only the slots the
+loop writes. All ten programs that keep a register validate, and
+`PassesSourceRegisterCertified` certifies `103_FiveQubitSourceRegister` end to end.
+
+Four changes took the count from 60 to 72, none of them to a layout rule:
+
+- **The kernel readers were behind R1's printer.** R1 prints a merge whose factors it cannot
+  prove commute as `commuting=required`, and so does the Lean printer (`ArtifactSurface`); the
+  reader accepted only `unchecked`. The source reader failed on a `define` continued over
+  indented lines, and on the controlled twins `!ctl!g` the front end generates. All four large
+  examples now read, and so do `GE2021`, `CainXu2026` and `Lookup`.
+- **Record slots got the port slots' arithmetic**: `m[6·i]` is read past a binding of
+  `m[6·i+1]`, and a slot spelled `48+1` matches a read of `m[49]`.
+- **The `commuting` annotation is not ideal semantics.** It is R1's claim for the next layer
+  (`required` asks it to check). The rules emitted `proved` everywhere; conversion now erases
+  the annotation.
+- **Hygiene** (below): `Shor`, `nested`, `Captured` and both `Normalization` fixtures.
+
+**Hygiene.** R1 renames source names before lowering (`Qppm_hygiene.normalize`): a gadget formal
+that shadows an ambient name which some call binds to another value becomes `qecParam⟨k⟩`,
+and a loop binder already in scope becomes `qecLoop⟨k⟩`. The `.qec` semantics scopes calls
+statically, the source semantics dynamically: a callee sees its caller's bindings under its own
+formals. Renaming is therefore invisible to the source only where no gadget a call reaches reads
+the renamed name as a global. `Hygiene` splits the pass the translation-validation way:
+`normalize` ports R1's algorithm (including OCaml's right-to-left evaluation of constructor
+arguments, which fixes the counter order) and reproduces R1's names on the whole corpus;
+`hygieneOK` checks the α-variant (binders kept or fresh, formals renamed injectively, no free
+name captured, and the global condition where the renamed scope calls a gadget); and
+`eval_hygiene` proves a checked renaming runs exactly as the original, for every leaf algebra
+that reads its context through expression values (`sourceLeaf_respects`).
+`compile_sound_certified_hygienic` composes it with the rest.
+
+Three fixes on the way to these numbers changed no rule. The pitch is bounded over the range
+(above). Conversion applies R1's folding (below). And `derive` lays a loop body out from the
+loop's entry cursors instead of from zero: from zero, a port bound before the loop and the
+trip's fresh port both sat at block `0`, so the trip's parent count differed from every real
+trip's (`ScopedLoopParents`, `NestedPortBounds`). R1 separates the two by the ports' loop
+depths (`separate_logical_scopes`); from the entry cursors the normaliser proves the blocks
+distinct. Port lookup also gained R1's slot arithmetic: bindings at `i` and `i + 1` are
+distinct (`LocalSequence`).
+
+**Loop exports.** R1 lifts a loop's records out of it (`lift_exports`): after
+`for i … -> c[2*i+1]`, a read of `c[2*j+1]` in a later loop takes trip `j`'s band. The rules
+now have the same entry: a family `c[f(x)] ↦ band(x)` for `x ∈ [lo, hi)`, placed newest after
+the loop. `exportOK` admits it: `f` strictly increasing in the trip (a normalised positive
+difference), the trip ending with `f(v)` bound to `band(v)`, and no other entry the trip adds
+in that register (so no later trip overwrites an earlier trip's slot). The simulation keeps
+the invariant in the trip's own record map: during trip `j`, the family covers `[lo, v)`, read
+with `v` bound to `lo + j`, so the derivation of the body carries it and every rule preserves
+it without a new frame argument. At the trip's end, `export_fold` extends it to the trip's own
+slot, from the band `lookup` finds. A read resolves against a family by solving the index for
+the trip (the read's variables, or the affine solution at a constant) and placing the solution
+in the range by the facts: a loop binder whose range lies inside, or constants in order. The
+five lifted-export fixtures validate, and `PassesExportsCertified` certifies
+`100_FiveQubitExports.qec` in the kernel.
+
+**Call effects.** A call used to bar every record slot below the callee's bindings. It now
+keeps the caller's bindings, hidden only where the callee's own entries hide them, and a loop or
+guard around a call bars only what the callee's bindings cover (`callSlots`; a callee family
+covers its register). The proof needs no frame property of the semantics. The caller's
+bindings are frozen in the caller's environment into entries that name nothing (`Entry.frozen`:
+a register and cells `(slot, lo, hi)` of absolute records), appended below the callee's empty
+record map. By `lays_addRecs` the callee's derivation remains a derivation over them, since
+every rule prepends and every read a derivation makes is answered above them. The callee's own
+simulation then keeps them, and `rel_afterCall` unfreezes them in the caller. `RecordSelection`
+validates, and so does `CainXu2026`: `cxPhaseFixup` reads a loop's family across two calls and
+inside a loop that calls. `PassesCallEffectsCertified` certifies
+`101_FiveQubitCallEffects.qec` in the kernel. Ports still take a barrier after every call; the
+same construction applies to them.
+
+**Allocation.** The ideal semantics cannot see a forgotten ancilla: every check measurement
+uses an ancilla the semantics creates and releases. A second semantics of the same printed
+program, the allocation ledger (`Allocation`), sees only allocations. It walks the program,
+entering calls in the callee's frame and walking a guard's body with its bands leaving scope
+after it, and fails on:
+
+- a band allocated twice, in absolute indices: `alloc`, an extraction's `using ancilla`
+  workspace, a rotation's workspace, `alloc LogicalAncilla`;
+- a helper, check ancilla or logical-ancilla block named by `prepare`, `merge`, a
+  delivery or an operand before it is allocated or after its scope ends;
+- a helper that is not one qubit, a merge whose check ancillas are not one per check
+  measurement (two per round), an extraction whose workspace is not one qubit per stabilizer
+  measurement of its parent blocks per round.
+
+`ledger_sound` proves the walk succeeds for every derivation of the rules, at every
+parameter point and every budget above the rank ceiling, and ends with every band below the
+final cursors. The invariant `Good` states that every band lies below the cursors and every
+bound port names a block in scope. Each rule preserves it: the surgery block allocates its
+helper, check ancillas and workspace at the physical cursor and advances past them
+(`alloc_surgery`); a loop trip starts within its pitch (`alloc_trips`); a branch's arm runs
+once or not at all; a call's callee starts at the caller's cursors, and its finish is the
+caller's cursor after the call (`allocCallsOK_fuel`). Conversion keeps the walk
+(`allocBody_conv`). `totalsB` checks, by normal forms, that the header's totals cover the
+final cursors, and `ledger_sound_program` concludes `withinTotals` for a validated program.
+By evaluation, `totalsB` accepts every validated corpus program but `ConditionalIndices` and
+`ConditionalRotation`, whose headers count only the arm a parameter branch takes; the walk
+itself (`allocRun`) succeeds on 104 of the 105 rendered artifacts at their witness points
+(`50_Shor` exceeds the harness's time limit, since the walk unrolls every loop).
+Qubits are virtual (SSA); reusing them is the machine layer's job. Surgery geometry is out of
+scope by design: qubits are fully connected, and the machine layer routes a pair before each
+two-qubit gate.
+
+**Call effects for ports.** A call used to bar every port slot. It now keeps the caller's
+port bindings below the callee's instantiated ones, by the construction used for records:
+the caller's port entries are frozen into entries naming an evaluated slot and an absolute
+logical-ancilla block (`PEntry.frozen`), appended below the callee's empty port list; the
+callee's derivation stays one over them (`lays_addPorts`: a port a derivation resolves is
+resolved above them), its simulation keeps each except where the callee prepares, and
+`rel_afterCall` unfreezes them (`pholds_freeze`). A loop or guard around a call bars the slots
+the callee's final port entries cover (`pcallSlots`), not every slot. A recursive gadget's
+self-call bars the recurrence's port slots `pbar` (`RecInfo.pbar`): empty when the finish binds
+no port, `*` otherwise; `pbarOK` checks that `pbar` covers every port entry of the finish at
+any actuals, and `rel_selfWeaken` uses it. `CallReturn`, `EffectLoop` and
+`RecursivePortPreservation` validate, and `PassesPortCallCertified` certifies
+`102_FiveQubitPortCall.qec` in the kernel: a `|T⟩` port prepared before a call and read after
+it, and a port the callee prepared.
+
+**Guard masks.** After a guard or parameter branch, a slot its body prepares at a source slot
+is masked, not barred: `PEntry.mask s` hides exactly the slot `s` denotes in the guard's
+environment, and a read passes it when the slots differ by a positive constant. A loop's or a
+call's slots stay barriers (a loop's name its binder, a call's its callee). `lays_pmasks`
+shows the body's new entries are masked at every parameter point, and `rel_exitM` carries the
+relation out of the guard, or out of a branch arm run under its reserved binder (masks name
+only source names, `pmasks_free`). `PortOverwrite` and `NestedRuntimeGuards` validate.
+
+**Recursion.** A self-recursive gadget is laid out against its own recurrence, as R1 does
+(`Recursive_contract`). The validator finds the rank formal `r`, the one every self-call
+passes as `r - 1`, and counts the self-calls one level makes (a call in a loop of literal
+trip count once per trip). It then lays the body out twice:
+
+1. with every self-call reserving nothing, which gives one level's cost `L`;
+2. with every self-call reserving `[r ≠ 0] · S(args)`, where `S = levels · L` is the solved
+   recurrence. Its finish `F` is the gadget's summary.
+
+Two pieces of the rules make this sound:
+
+- **Facts.** A judgement `Lays C F Γ v q Γ'` carries the facts `F` that hold wherever `v` runs:
+  loop ranges, and the brackets of the enclosing branch arms. A self-call is laid out only
+  where the facts show `r ≠ 0` (`rankNZ`); that is why the reservation's guard is 1 there.
+- **Rank ceilings.** The ceiling `C` is an expression: a gadget's position plus its depth,
+  which is `r` for a recursive gadget, and for any other gadget the sum of its callees'
+  depths at their actuals. Every call's rank must lie below the caller's ceiling under the
+  facts. A self-call's rank, `position + (r - 1)`, is below `position + r` because the facts
+  show `r ≠ 0` (`selfRankOK_sound`). The call-budget induction then runs unchanged.
+
+The certificate `recOK` is decided by normal forms. Each self-call descends, `L` is the same
+at every self-call's actuals, and `F` equals `L` plus the reservations. `recOK_sound`
+concludes `F = S` at every parameter point, the identity R1's
+`RecursiveResourceCheck.checkLayout` states. It needs only `levels(r) = 1 + c·[r ≠ 0]·levels(r − 1)`.
+A self-call is then the ordinary call of the summary, weakened to barriers
+(`selfCallsOK_of_callsOK`). None of this trusts the probe: any `L`, rank formal or call count
+that passes `recOK` is sound.
+
+**Programs with gadgets.** `validateProgram` extends this to whole files. It lays out every
+gadget from zero cursors in call order, records the finish state as the gadget's summary with
+its position as rank (`summaries`, unverified), then checks each summary (`checkGadgets`):
+the printed gadget has the calling convention's formals, its body converts from the rules'
+layout, callees have lower ranks, and names respect the globals. `compile_sound_program`
+turns an accepted file into the end-to-end theorem. `Certify.operandsB` decides the remaining
+operand hypothesis at a parameter point, through the calls, and `compile_sound_certified`
+states the result for any certified code block.
+
+**Kernel-checked artifacts.** `Examples/CompilerExport/PassesLayoutValidation` proves
+`validateBody` accepts all eleven such bodies whose `.qec` is on disk, each file read by the
+kernel-checked reader (about 20 s of kernel time each). These include symbolically aliased
+multi-block merges (`20_ZZmerge`), loops and conditional frames. `PassesGeneralCode.certified`
+completes one of them semantically: R1's `ArtifactGeneralCode.qec`, run against its own
+declared [[5,1,3]] code on the encoded input, simulates its source at every call budget. The
+others need a receipt for their code (Surface [[9,1,3]]). `PassesCallValidation` proves
+`validateProgram` accepts the three R1 artifacts with calls whose `.qec` is on disk
+(`94_PauliCall`, `40_GadgetLoop`, `parallel_frames`, about 69 s in total).
+`PassesCallCertified.certified` is the first certified artifact with calls:
+`Examples/FiveQubitCall/95_FiveQubitCall.qec`, a measuring gadget called on two [[5,1,3]]
+blocks. Every hypothesis is a kernel computation (`valid`, `rank`, `operands`,
+`obligations`) except the code block certificate. `ArtifactRead.lean` needed two missing
+constructor cases after the one-carrier refactor; `ArtifactReflection`'s stale object file was
+rebuilt.
+
+With ports, `PassesLayoutValidation` covers fifteen bodies. The four new ones prepare on source
+ancilla ports: repeatedly (`ArtifactRepeatPreparation`), under runtime guards
+(`ArtifactGuardedPreparation`, `ArtifactGuardedOverwrite`), and a three-port `|CCZ⟩` on a
+code with two logical qubits per block (`MultiLogical`). `PassesPrepCertified.certified` is
+the first certified artifact with a magic-state preparation:
+`Examples/FiveQubitPrep/96_FiveQubitPrep.qec` prepares `|T⟩` on a logical-ancilla block of the
+[[5,1,3]] code, measures across the data block and that block, and reads the port out. Its
+delivery is the encoded preparation. `PassesRotationCertified.certified` is the first certified
+artifact with rotations: `Examples/FiveQubitRotation/97_FiveQubitRotation.qec` at `n = 2`,
+`e = 3`, a gadget whose loop prepares `|CCZ⟩`, measures across the data block and a port
+block, and rotates by `π/2^e` with a reservation growing with the binder (R1's padded pitch),
+then a rotation about `X̄`. `PassesHygieneCertified` validates `AutomaticRenaming/nested.qec`
+through hygiene and certifies `Examples/FiveQubitHygiene/98_FiveQubitHygiene.qec`, laid out
+from a source in which R1 renamed a shadowing formal and a shadowing loop binder; the theorem
+is about the source as written. `PassesRecursionCertified` certifies
+`Examples/FiveQubitRecursion/99_FiveQubitRecursion.qec`: a gadget `walk(r)` that measures and
+corrects the data qubit and calls itself twice at `r - 1`, at `n = 2` and call budget 4 (the
+program's rank ceiling there). The larger programs (`GE2021`, `Lookup`, `MeasAdder`, `Shor`,
+`DJ`, `Grover`) validate by evaluation. Their kernel checks are not written yet.
+
+### Migration
+
+**Production switched on 2026-09-30** (the owner's decision). `Qec_lowering`
+(`compiler/lib/qec_lowering.ml`) chooses the lowering of each program:
+
+- the pass chain (`Lower_passes.compile`) for a single-code program whose optional passes the
+  chain implements;
+- R1 (`Rules1.compile`) for a multi-code layout (`--layout`) or any of `ccz-twist`, `autoccz`,
+  `batch`, `parallel-toffoli`, `reset-read`, `fuse-fanout` and `pipeline-carry`, which are not
+  in the chain yet.
+
+`prepare_qec` prints the lowering it used and why (`Lowering with …`), and `--r1` forces R1.
+`main.exe` lowers through the same choice. On the default options the chain and R1 print
+byte-identical programs for every source (the oracle, 160 of 160), and the chain's fusion
+counters replace R1's in `prepare_qec`'s report.
+
+With optional passes two differences are known, and in both the chain's output is the one
+to keep:
+
+- `fuse-h`: R1 writes a conjunction (AND) selector for a frame the chain writes as two
+  frames, one per record. The correction is their parity, so R1's frame is wrong on 15 of the
+  16 outcome branches of the four records involved.
+- `fuse-cx` with `fuse-cx-pair` and `fuse-toffoli`: R1 also fuses a `CX` with the trailing
+  negative quarter of a Toffoli pattern. The chain leaves that quarter unfused, so its
+  output has more merges.
+
+R1's walk (`Rules1.lower_step`, `lower_pass`, `lower_to_fix` and the `compile_analyzed` body)
+stays until the options above are in the chain; then it is deleted, and the helpers it
+shares with L5 move into `Lower_layout`.
+
+## 7. Next steps, in order
+
+§8.7 orders this work together with the L5 split and the optimization passes.
+
+1. **Every program R1 renders validates.** Done 2026-09-28 (§8.9, step 8): every program R1
+   renders in `compiler/test` (69), `FormalRV/Examples` (42 and the 4 libraries),
+   `compiler/examples` (30; the two multicode files are excluded, §8.8 Q6) and the three papers
+   validates, under `derive` and under the split, by default and with `dead-port-read`.
+   The header-totals check (`totalsB`) now compares canonical forms (`ce`), as `pitchOK`
+   does, and accepts `ConditionalIndices` and `ConditionalRotation` too. Their raw final cursors
+   and headers normalised differently on clamp atoms (`1 - (1 - x)`), though the canonical forms
+   are equal.
+2. **Large programs in the kernel.** `GE2021`, `Lookup`, `DJ`, `Grover`, `MeasAdder`, `Shor`
+   and the four libraries validate by evaluation. **Done 2026-10-01 for all of them,
+   `Gidney2025` included** (see the end of this item).
+   A whole check in one `decide +kernel` fails for all but `DJ`: Lean reports
+   "(kernel) excessive memory consumption" as "did not reduce". The kernel keeps every
+   intermediate term of a declaration, and its memory also carries over from one declaration
+   to the next within a process. So `Examples/CompilerExport/PassesKernelSupport` splits the
+   check into parts, each its own declaration, with theorems that assemble them without
+   evaluating anything (`validateHygienicFile_of_parts`, `validateLibraryFile_of_parts`):
+   hygiene, the gadget count, one part per summarised gadget, the rest. A gadget whose
+   conversion is too costly is split again, into everything but the conversion
+   (`partGadgetCore`) and the conversion chunk by chunk, over the pre-order nodes of the
+   normal form (`lin`, injective; `partGadget_of_parts`, `coversB`). `gen_kernel_examples.py`
+   writes each example as a chain of modules, one heavy part per module, each importing the
+   last, so a build checks them in separate processes one after another. The syntax trees are
+   the compiled readers' parses (`qec_tree_def`, `source_tree_def`, `gadgets_tree_def`): at this
+   size reading the text in the kernel exceeds its memory, so text-to-tree is the examples'
+   trust boundary, as their docstrings say. `DJ` and `Grover` are kernel-checked. `Lookup` is
+   not reachable this way: single nodes of its recursive gadget carry derived cursor
+   expressions of about 1.5 million characters (the `2^(r-1)` reservations), and normalising
+   one exceeds the kernel's memory on its own. Keeping `derive`'s cursors in normal form as it
+   goes would fix this; `GE2021` is expected to need the same.
+
+   **2026-09-29.** Compact cursors (`Lays.conv`) removed the 1.5-million-character nodes, and
+   a diagnosis of the remaining failures (`Lookup`, `Grover` and `Shor` parts; the papers'
+   tree modules) found three causes, each now fixed in the overlay:
+   - *Derived `DecidableEq` in kernel-evaluated checks.* A derived instance transports the
+     answer for the later fields along the proof for the first (`h ▸ …`). Reducing that in the
+     kernel compares the unevaluated field terms (a derivation's output against the printed
+     literal) by definitional unfolding instead of by value, and single `Stmt` nodes then cost
+     700M–1G heartbeats. `Passes/KernelEq` gives structural Boolean equalities that combine the
+     fields with `&&` (`KEq.nexpr`, `stmt`, `prog`, `lstate`, each with `_iff : f a b = true ↔
+     a = b`). `Conv.conv`, `convChunk` and the finish-state checks of `checkGadget` and the
+     split validator use them; the same node then costs the base 119M.
+   - *`certify` recomputed in every part.* Each part recomputed the summaries of all gadgets
+     (184M heartbeats for `Lookup`; `Shor`'s alone exceeded 8 GB). `Validate` §4b/§6a state
+     the checks against summaries given as data (`certWith`, `validateProgramWith`,
+     `validateHygienicWith`, `validateLibraryWith` and the hygienic library form), with
+     `compile_sound_programWith`, `compile_sound_hygienicWith` and
+     `compile_sound_library(_hygienic)With` concluding what the computed forms conclude. The
+     summaries are untrusted: every one is checked. `PassesKernelSupport` reads them from a
+     literal (`cert_tree_def`, computed by the compiled evaluator while elaborating) in
+     `partGadgetW`, `partRestW`, `partLibRestW` and the chunked forms, assembled by
+     `validateHygienicFileWith_of_parts` and `validateLibraryFileWith_of_parts`. The same parts
+     take the file's optional passes (`FileOpts`: the readout width, `dead-port-read`, the
+     fusions), so fused outputs are kernel-checked the same way.
+   - *The renaming recomputed and checked in one declaration.* For `GE2021` and `Gidney2025`
+     the hygiene part alone (R1's renaming `Hygiene.normalize`, the read map and the α-check
+     of every gadget) exceeded the memory bound. `Passes/ValidateRenamed` states validation
+     through a renamed program and read map given as data (`hygieneOKWith`,
+     `eval_hygieneWith`, `validateRenamedWith`, `compile_sound_renamedWith`, and the library
+     forms): `Hygiene.eval_alpha` holds for any read map closed over the source gadgets, so
+     neither the renaming function nor `readsOf` is trusted. The kernel chains read both as
+     literals (`renamed_tree_def`, `reads_tree_def`) and check the renaming gadget by gadget
+     (`partHygGadget`, assembled by `hygieneOKWith_of_parts`).
+   - *The program body in one declaration, and normalising equal nodes.* The papers' bodies
+     are a few calls whose cursor arguments print at up to 220,000 characters, already in
+     canonical form on both sides. A body is now checked as its layout
+     (`validateBodyCore`, `partRestCoreR`) and its conversion node by node
+     (`partRestConvChunk`, assembled by `validateBody_of_core` and `partRestR_of_parts`).
+     A chunk compares the flattened nodes as they stand and canonicalises only the nodes that
+     differ (`nodeAgree`); `linN_eq` (the normal form's nodes are the flattened nodes, each
+     canonicalised: `items_cProg`, `lin_cProg`) makes that sound.
+
+   What remains costly is the derived cursor arguments themselves. `derive` keeps its cursors
+   canonical (`cCursors`), and after the papers' largest calls a cursor is a polynomial that
+   prints at 150,000–185,000 characters. Deciding that the derivation succeeds forces none of
+   them (20M heartbeats for `Gidney2025`'s body), but comparing one such call node with its
+   printed form forces its canonical cursors, even when the two sides are syntactically equal:
+   for `Gidney2025`'s node 126, 776M heartbeats and more than 16 GB. The cost grows faster
+   than the size of a declaration, so such a node is checked argument by argument
+   (`partRestCallHead`, `partRestCallArg`, assembled by `partRestConvChunk_of_args`): each of
+   `Gidney2025`'s 150,000-character arguments then takes about 15 s of kernel time. Parts
+   that still exceed the default bound run with a larger one (`resume_chain.sh`). The normaliser is the cost: canonicalising one printed
+   161,670-character argument of that node, a literal, takes the kernel 42 s and 141M
+   heartbeats, and the node has four such arguments on each side. `Poly.insertTermPos` and
+   `insertAtom` branch on `m = m'` and `a = b` with derived `DecidableEq`, the transport the
+   kernel reduces by unfolding unevaluated terms, and `Poly.add` inserts term by term. Structural
+   Boolean tests there (a change to the shared `Core/Symbolic/Poly.lean`, or an overlay copy of
+   the normaliser proved equal to `norm`) and balanced merges would lower it.
+
+   **2026-09-30, the shared normaliser changed** (the owner's decision). `Core/Symbolic/Poly`
+   now tests equality structurally (`NExpr.eqB`, `Mono.eqB`, `Poly.eqB`, each with `_iff`) in
+   `insertAtom`, `insertTermPos`, `take` and `Poly.ifLt`. `Poly.add` merges the second sum
+   into the first (`mergeTerm`) instead of inserting term by term; `Poly.add_eval` is
+   reproved. The normal forms are the same: on 206,058 expressions from the corpus the old
+   and new `norm` print identically, and `Canon`, `Pins`, `Tactics` and `TacticPins` build
+   unchanged. The kernel canonicalises the 161,670-character argument above 11 times faster.
+   After the install, `Gidney2025`'s whole chain was rerun against the new normaliser on a
+   snapshot of the shared cache built from the final tree (2026-10-01, `chain_k5g.sh`). All
+   135 modules pass at `-M 16000` with no larger bound needed, including the parts for gadgets
+   51 and 52, which had exceeded 38 GB before. `PassesKernelGidney2025.valid` is accepted with the
+   standard axioms only. **All 15 large programs are now kernel-checked.**
+
+   Kernel-checked (`#verify_clean valid`, standard axioms), each chain's parts on one snapshot of
+   the overlay: at the default `-M 8000`, `DJ`, `Grover`, `MeasAdder`, `Lookup`, `Shor` (1161
+   merges), the libraries `Cuccaro`, `Gidney`, `ModMult` and `Primer`, and the optimised
+   renders `GroverToffoli`, `ShorToffoli` (`--opt fuse-toffoli`) and `CuccaroReadout`
+   (`--opt dead-port-read`); with a larger bound for some parts, the papers `GE2021`
+   (`-M 16000` for some gadgets) and `CainXu2026` (`-M 16000`, `-M 32000` for one body node of
+   446,000 characters). `Gidney2025` passes 126 of its 133 parts (the renaming, all 130 body
+   nodes with the argument split, 51 of its 53 gadgets, gadget 36 at `-M 32000`); its gadgets
+   51 and 52 each lay out one call of 358,000 and 400,000 characters, and deciding that layout
+   took more than 38 GB before it was stopped. They wait for the faster normaliser above.
+   - *Interpreter stack while reading the papers.* The readers scan a line with a
+     continuation per character; the papers' longest lines (14,327 characters in `CainXu2026`)
+     overflow the default stack. The kernel chains build with `--tstack=65536`
+     (`build_k_ts.sh`).
+3. **Complete the certificates.** `operandsB` decides the operand hypothesis at one parameter
+   point; a general proof for single-factor and distinct-block products of a certified code
+   would remove the per-point computation. **Done 2026-09-29 in the overlay**
+   (`Passes/CertifyDistinct`). `distinctB` reads only the target, `k` and the block counts:
+   every factor's logical index is below `k` and its block in range, and any two factors are on
+   different physical blocks or the same address, and commute by kind (same kind, or another
+   logical qubit). `codeLogicalB_of_layout`: for any code with `checkCode`, a valid layout of
+   pairwise commuting factors is represented (phases ±1, checks commuting with the selected
+   logicals, the symplectic table, all from `checkCode`); `distinctB_sound` specialises it to
+   `famPlacement`; `qokB_mono` moves the model obligation to the cheaper test; and
+   `compile_sound_certified_distinct(_hygienic)` state the end-to-end theorem with
+   `qokB (distinctB …)`. On the corpus (226 readable files, two parameter points each)
+   `distinctB` accepts every target `codeLogicalB` accepts, except at four points outside the
+   programs' `requires`, where the printed operand addresses a block outside the register:
+   `codeLogicalB` accepts those only because `ambient` drops wires beyond the register width.
+   The per-point loop over the printed body remains; only the Pauli computation is gone.
+4. **A receipt for the Surface [[9,1,3]] code** (`CertifiedCodeBlock.fromSeeds`), so that
+   `multiBlock` instantiates at the artifacts' own code. **Done 2026-09-28 in the overlay.**
+   The dense checks are out of reach at `2^9` (projector about 45 min, stabilizers about 7 h,
+   logical action about 6.5 h, extrapolated from the five-qubit code), so
+   `FastCertifiedCodeBlock` checks the same laws on the sparse columns `projected` produces,
+   with one soundness theorem per law (`gramCheck_sound`, `stabilizerCheck_sound`,
+   `completeCheck_sound`, `logicalCheck_sound`) and completeness split into column chunks.
+   `Examples/CompilerExport/SurfaceCodeReceipt` reads the code from an artifact with the
+   kernel-checked reader (`artifact_declares`), builds `receipt : Certificate code` (seeds `|0⟩`
+   and `X̄|0⟩`, norm `2^12`), and instantiates `multiBlock receipt cd ca "LogicData"`. Standard
+   axioms only.
+5. **OCaml.** Split L5 into a pure def-use pass and an allocator, once 1–4 fix the interfaces.
+6. **Owner decisions.** Approved 2026-09-30. Production runs the chain wherever it
+   applies (§6, Migration). The overlay was installed into the tree on 2026-09-30 at 12:16
+   (`compiler/_scratch/stage-design/lean/install2.py`: 65 files, 69 imports added to
+   `FormalRV.lean`), and the shared build ran from 12:58. The install needed three repairs:
+   - **Two shared proofs broken by the new constructor `PrepState.plus`.**
+     - `Compile/FramedTargetAtoms.preparation`'s `prepState` case now does case analysis on the
+       state.
+     - `Compile/NativePlanCoverage.preparationShape` matches `.prepState state dst` and tests
+       `state == PrepState.yPlus` in the arm. With the constructor in the pattern, Lean could no
+       longer generate the match's equation lemmas, which `NativeResourceComposition` unfolds.
+   - **`Passes/CczChain` over the lakefile's `-M 8000`.** `cczPlan_sim` peaked at 9.8 GB. It
+     proved the same three record inequalities with `omega` 21 times inside the stage terms. It
+     now proves each once (`h6₇`, `h6₈`, `h6₉`) and peaks at 3.9 GB.
+
+   Before the install, a scratch mirror rebuilt all 1,159 modules the install recompiles, at the
+   build's memory cap (`precheck.py`). Every remaining failure was pre-existing: the module also
+   fails in the build before the install, or it imports such a module.
+7. **Record parity in the layout rules (open).** The `.qppm` record-parity statement
+   (`parityC`, formalrv-d5) passes through the front passes, which are proved for it. The L5
+   rules (`Lays`, `Resolves`) have no rule for its target, `ParityRec`, so a `.qec` that contains
+   one does not validate yet. The OCaml allocator lowers it as R1 does (`Lower_alloc`, A-Parity).
+   On 2026-10-01 it gained R1's second case: a family the unit never writes is the caller's
+   records, read from the kept source register (`SelSrc`). GE2021's record-parity unlookup then
+   lowers byte-identically to R1.
+
+## 8. Stage design for finishing R1 (approved 2026-09-28)
+
+This section fixes the stages R1 is to be restructured into, the IR each stage reads and
+writes, what verifying each stage means, and where each optimization now inside R1 goes.
+The owner approved it on 2026-09-28; §8.8 records the answers.
+
+### 8.1 What every stage provides
+
+For every stage `S`:
+
+1. its input IR and its output IR;
+2. its judgement `⊢_S`, a fixed inductive rule set;
+3. its function `f_S`: in OCaml one function, one match arm per rule; in Lean the same
+   function, used for validation;
+4. `f_S x = some y ↔ ⊢_S x ⇒ y`, or `f_S x = some y → ⊢_S x ⇒ y` where the rules leave a
+   choice that the function fixes (the pitch, the fresh names);
+5. one soundness lemma per rule, against the semantics of the two IRs;
+6. how the printed artifact is validated: which Lean computation re-establishes the stage's
+   output from its input.
+
+A required stage preserves ideal semantics exactly, or relates the two programs by a stated
+simulation. An optional pass (§8.5) has the same six items plus a regression fixture and a
+measured benefit. Every stage runs on its own. A callee never reads its caller's state, no
+stage supplies it, and no stage expands a gadget at a call site.
+
+### 8.2 The stages
+
+```
+.qppm ─S0─► QPPM ─S1─► QPPM✓ ─[O-src]─► QPPM✓ ─S2─► QPPMα ─S3─► Core ─S4─► VQEC ─S5─► VQEC, ranked
+      ─S6─► VQECᴿ ─[O-ssa]─► VQECᴿ ─S7─► QEC ─[O-qec]─► QEC ─S8─► .qec
+```
+
+`[O-…]` are the optional passes (§8.5), each selected separately, off by default.
+
+| Stage | Its one goal | In → out | Rules, function, `↔` | Soundness per rule | Validation | State |
+|---|---|---|---|---|---|---|
+| S0 parse | text to syntax | text → QPPM | `Qppm_parse`; Lean `ArtifactRead` | trusted base | readers are Lean code | exists |
+| S1 admit | names, scope, reserved names, effects, code selection | QPPM → QPPM✓, the identity or a refusal | `Qppm_admission`; Lean `Closed`, `reservedFree`, binder checks | none needed: the identity on what it accepts | recomputed in `validateProgram` | exists |
+| S2 hygiene | α-rename shadowing formals and loop binders | QPPM✓ → QPPMα | `Hygiene.normalize` (unverified), checker `hygieneOK` | `eval_hygiene` | `validateHygienic` recomputes and checks | exists |
+| S3 desugar | `meas`, `forH`, placed call | QPPMα → Core | `Desugars`, `desugar`, `desugars_iff` | `eval_sound` | recomputed | exists |
+| S4 select | operand map; leaf to protocol request | Core → VQEC | `Selects`, `select`, `select_iff` | `SelectSound.sound` | recomputed | exists |
+| S5 order | rank gadgets over live call edges; admit a self-call only through its recurrence | VQEC → VQEC with ranks | OCaml `Lower_passes.order`, `Recursive_contract`; Lean `summaries`, `checkGadgets`, `recOK` | `checkGadgets_sound`, `recOK_sound`, `callsOK_fuel` | recomputed | exists; judgement `Stratified` to be stated |
+| S6 resolve | def-use: every record read and port operand names its reaching definition; decides the kept registers | VQEC → VQECᴿ | new: `Resolves`, `resolve`, `resolve_iff` | §8.4 | recomputed | new, split from L5 |
+| S7 allocate | fresh bands in four namespaces, loop pitch, call frames, template expansion | VQECᴿ → QEC | new: `Allocates`, `allocate`, `allocate_sound` (the pitch and fresh names are the function's choice); `LayoutPitch`; `conv` | §8.4; `ledger_sound` | recomputed, compared with R1's output modulo `conv` | new, split from L5 |
+| S8 assemble | declarations, headers, merged types, totals; admission gates, which only refuse | QEC → `.qec` | `Lower_passes.assemble`; Lean `checkGadget` (formals), `keptRegs`, `totalsB` | `ledger_sound_program`; gates: none needed | recomputed | exists |
+
+### 8.3 VQECᴿ, the one new IR
+
+VQECᴿ is VQEC (§2.1) in SSA form. It names no source record slot and no cursor. Leaves carry
+labels `ℓ` and calls carry labels `κ`, numbered in pre-order within their unit.
+
+```
+def    ::= ℓ⟨σ⟩             the value leaf ℓ of this unit wrote; σ binds the loop binders
+                            around ℓ (a read of a loop export is ℓ⟨x ↦ e⟩, e the solved trip)
+         | κ·def            a value written inside the call at site κ
+pdef   ::= ℓ⟨σ⟩.i | κ·pdef  logical-ancilla block i of preparation ℓ
+read   ::= def | src r[e]   src: the cell of a kept register (§6, source record register)
+operand ::= Data λ | Port pdef P
+leaf   ::= Measure@ℓ ō [store]  |  Prepare@ℓ σ  |  Rotate …  |  Frame ō
+         | CondFrame read ō     |  Parity@ℓ v n (x ↦ def) π
+v      ::= skip | leaf | v;v | for | fordown | if π v v | when read v | call@κ g(ē; δ)
+unit   ::= (kept ⊆ {c, m}, body)
+```
+
+A write in VQEC binds a source slot; in VQECᴿ it defines `ℓ`, and every use of it is explicit.
+So "is this value ever read?" is a syntactic question, which is what the optimization passes
+need.
+
+### 8.4 Splitting L5 into S6 (resolve) and S7 (allocate)
+
+**Why the split is possible.** Neither R1 nor `Lays` makes a def-use decision from a cursor.
+`lookup` and `plookup` inspect slots, never bands. R1's `match_export`, `lift_exports`,
+`of_csite_with_guard`, `anc_lookup` and `loop_entry` read `esrc`, `ebnd`, the guard flags
+and the effects, never `eband`. The band is payload that the lookup carries. So resolution is
+a function of the program alone, and allocation is a function of the program and the
+resolution.
+
+**S6, `Δ ⊢_F v ⇒ r ⊣ Δ'`.** `Δ` holds the record entries (slot ↦ def, barriers, families),
+the port entries (slot ↦ pdef, barriers, masks) and the kept registers; `F` holds the facts.
+These are the entries of today's `LState`, with a definition where `LState` has a band.
+
+```
+R-Measure    Δ ⊢ Measure ō → s  ⇒  Measure@ℓ ō' [store if s.reg ∈ kept]   ⊣ Δ[s ↦ ℓ⟨id⟩]
+R-Read       s.reg ∉ kept,  lookup_F s Δ.R = d   ⟹   CondFrame s ō ⇒ CondFrame d ō'
+R-ReadSrc    s.reg ∈ kept   ⟹   CondFrame s ō ⇒ CondFrame (src s) ō'
+R-When       as R-Read / R-ReadSrc on the guard; afterwards R := barriers(written b) ++ Δ.R,
+             P := masks(b) ++ Δ.P
+R-For        the trip under Δ.trip (barriers, the families of admitted exports); after the
+             loop, afterLoopX
+R-If         both arms from Δ; afterwards the barriers of both
+R-Call       afterwards inst_κ(summary_g) ++ Δ, every definition prefixed by κ
+R-Prepare    Δ[slot + i ↦ ℓ⟨id⟩.i]
+```
+
+where `ō'` resolves each port operand by `plookup`. The kept registers are decided by
+running S6 twice: once with `kept = ∅`, collecting the registers whose reads find no
+definition, then with those registers kept. This is R1's `with_source_register` loop, which
+now reruns one stage instead of the whole compiler.
+
+**S7, `Γ ⊢ r ⇝ q ⊣ Γ'`.** `Γ` holds the cursors, the merged-block counter and the map
+`D : def ↦ band, pdef ↦ block`.
+
+```
+A-Measure    Measure@ℓ ō' ⇝ surgeryBlock(target_D ō', at the cursors) [; storeSrc]
+             ⊣ cursors advanced, D[ℓ ↦ selector]
+A-Read       CondFrame d ō' ⇝ condFrame [bits D(d)] target_D ō'
+A-For        the trip at cursors + (v − lo)·W, W bounded over the range (LayoutPitch);
+             D gains ℓ ↦ band(ℓ), with v free in the band
+A-Call       call g(actuals, cursors); D[κ·d ↦ cr + D_g(d)[formals ↦ actuals]]
+A-Prepare    alloc and delivery at the logical cursor; D[ℓ.i ↦ block]
+```
+
+R1's loop-depth tags on selectors (`edepth`, `bound_depth`) become internal to S7.
+
+**Contracts.** S6: in every run, each read of `r` reads the value its source slot's latest
+write produced in the source run (or that slot's cell), and each port operand names the block
+of that slot's latest preparation. This is the record, port and mirror half of today's
+simulation relation `Rel`. S7: `D` sends definitions live at the same time to disjoint fresh
+bands and blocks, every read goes through `D`, and each template instance implements its
+request. This is the template, encoding and ledger half.
+
+**Proof route (owner's decision, Q1).**
+
+- **A, bridge.** Make `Entry` and `PEntry` generic in their payload (`Entry α`, today
+  `α = Band`). Prove `lookup_map`: the lookup commutes with mapping the payloads, because it
+  reads only slots. Then prove, one case per rule, `Resolves Δ v r Δ' → Allocates Γ r q Γ' →
+  Lays (Γ ⊗ D∘Δ) v q (Γ' ⊗ D'∘Δ')`. Every existing result (`LayoutSim`, `LayoutSound`,
+  `LayoutCall`, `AllocationSound`, about 7,000 lines) is used unchanged, and `derive` becomes
+  `allocate ∘ resolve`. The stages then exist as rules and functions, but only their
+  composition carries a semantic theorem. VQECᴿ has no semantics of its own.
+- **B, native.** Give VQECᴿ a logical-level semantics: the extended logical register (data
+  wires and SSA blocks, no encoding) and an SSA record store. Prove S6 against VQEC (the
+  dataflow and wiring half of `LayoutSim`) and S7 against QEC (encoding, templates, injective
+  renaming). `Lays` becomes a derived rule set. This moves about 5,500 lines of `LayoutSim`,
+  `LayoutSound` and `LayoutCall` into two halves.
+
+Recommended: A now, so the OCaml split lands with every result intact. Then B's VQECᴿ
+semantics and the S7 half, when the first SSA-level optimization needs them (§8.5).
+
+**OCaml.** `lower_layout.ml` becomes `lower_resolve.ml` (R1's resolution helpers over
+definitions) and `lower_alloc.ml` (`Local_plan`, `Resource_frame`, `slot_width`,
+`Call_summary`). `r1_corpus_oracle --chain` keeps requiring byte identity with R1.
+
+### 8.5 The tricks inside R1: inventory and placement
+
+Every trick becomes an optional pass on exactly one IR. It is:
+
+- selected by a command-line option (`prepare_qec --opt NAME`), not an environment variable;
+- applicable to every program;
+- decided by analysis of that IR, never by gadget or paper names;
+- logged: why each candidate was taken or kept.
+
+Its soundness lemma is exact (`⟦O v⟧ = ⟦v⟧` on everything observable), except for rotation
+synthesis, whose error is stated (`||⟦O v⟧ − ⟦v⟧||_⋄ <= E_synth`).
+
+**Why most tricks belong on VQECᴿ.** A resynthesis rule replaces a pattern of leaves whose
+records and ports it does not reproduce. R1 handles this by binding none of them, so a later
+reader in the same unit is refused. That leaves three gaps:
+
+1. A later reader, in the same unit or in a caller after the call, is refused only if no
+   older binding of the slot exists. Otherwise it finds that older binding, which is a
+   misread relative to the source. ppmc's output never reads a scratch slot across patterns,
+   so the corpus does not hit this.
+2. A kept register's cell keeps a stale value, because the fused path emits no store.
+3. The end-to-end theorem silently stops covering those slots.
+
+On VQECᴿ, the side condition is exact and syntactic: the pattern's definitions have no use
+outside the pattern. A store into a kept register counts as a use, and so does a caller's
+use of an export. S6 runs over the whole program first, so every use is known. The program
+body's exit uses the latest definition of every `c` slot, and no `m` definition. The rewrite
+then needs no killed slots at all. The end-to-end theorem then speaks of `c` at exit, and of
+`m` only through its reads; today it relates every live slot.
+
+Static census (`compiler/_scratch/stage-design/census.py`): one flag at a time, surface
+`d = 3`, counts of printed statements. Each loop body and gadget is counted once, and calls
+are not expanded. Merges are listed as `base → flag`, with magic where it changes.
+
+| Flag (now) | Pass | IR | Rewrite | Why it is sound (ideal) | Target gap (§8.6) | Static benefit |
+|---|---|---|---|---|---|---|
+| `FUSE_CX` | `fuse-cx` | VQECᴿ | three quarter rotations (17 leaves) → lattice-surgery CNOT: `\|+⟩_x`, `M(Z_c Z_x)`, `M(X_x X_t)`, readout `Z_x`, frames | both equal `CX` on the data, with the pattern's ports dead | `\|+⟩` prep, readout | Cuccaro 174→150, DJ 143→107, GE2021 321→265 |
+| `FUSE_CZ` | `fuse-cz` | VQECᴿ | the CZ pattern → the same with target `Z` | as above | as above | MeasAdder 240→224, Grover 199→191 |
+| `FUSE_CX_PAIR` | `fuse-cx-pair` | VQECᴿ | `CX(c,t) CX(c,u)` with merged `Z_c` frame → one CNOT with product target `X_t X_u` | the five factors commute; two `−π/4` `Z_c` quarters are `Z_c` | as above | MeasAdder 240→222, DJ 143→137 |
+| `FUSE_HCXH` | `fuse-hcxh` | VQECᴿ | `H_t CX(c,t) H_t` → surgery CZ | `H X H = Z` | as above | Lookup 85→69, GE2021 321→305 |
+| `FUSE_H` | `fuse-h` | VQECᴿ | `R(Z) R(X) R(Z)` → H through one `\|+⟩` block | each is `H` up to phase — **R1's frames are wrong** (two-selector `CondFrame` is a conjunction; §8.11 item 7) | as above | DJ 143→125, GE2021 321→300 (measured on the defective output) |
+| `FUSE_FANOUT` | `fuse-fanout` | VQECᴿ | `for v: if P(v): CX(c, t(v))` → one fan-out CNOT, product over the family | CNOTs sharing a control commute; induction over the trips | fan family, readout | Lookup 85→81 (loops 5→4), Shor 1161→1153 |
+| `FUSE_CCZ` | `fuse-ccz` | VQECᴿ | seven `π/8` injections → CCZ-state teleportation, guarded CZ fixups | 64-branch identity | readout | Shor 1161→536, magic 175→25; Grover 199→99 |
+| `FUSE_TOFFOLI` | `fuse-toffoli` | VQECᴿ | `Q(X_t) Z_t CCZ Q(X_t)` → CCX with the target coupled in `X` | conjugation of the CCZ protocol by `H_t` | readout | Shor 1161→376, magic 175→25; GE2021 321→193; CainXu2026 627→268, magic 77→11 |
+| `CCZ_TWIST` | variant of `fuse-ccz` | VQECᴿ | fixups absorbed into record-selected readouts | 64-branch identity | record-selected factor | with Toffoli fusion: Shor 376→301, Cuccaro 83→74, GE2021 193→181; VM −22.7 % (Cuccaro, d = 3) |
+| `AUTOCCZ` | `autoccz`, variant of `fuse-ccz` and `fuse-toffoli` | VQECᴿ | consumes `\|AutoCCZ⟩` (nine blocks), fixups by delayed-choice readout bases: a runtime if/else of readouts (`when m` / `when ¬m`) and frames, no new statement | delivery contract of the factory, plus the identity; `test/fused_cx.exe` samples CCZ, CCX, MAJ and UMA through it (2026-09-29) | `\|AutoCCZ⟩`, readout, runtime else | GE2021 one-zone: 8 AutoCCZ states, merges 163→115, guards 44→188 |
+| `RESET_READ` | `reset-read` | VQECᴿ | `H`, readout `Z`, `when c: [body; X]` → transversal `X` read, reset `\|0⟩`, `when c: body` | `H` then `Z` readout is an `X` readout; the flip resets | `\|0⟩` on data, readout | MeasAdder 240→212, Lookup 85→78 |
+| `DEAD_PORT_READ` (+ `PORT_READ_ANY_K`) | `dead-port-read` | VQECᴿ | a single-factor `X`/`Z` measurement of a port with no later use → transversal readout of its block | readout of a uniform positive representative = projective logical measurement, then the block is dead | readout | Shor 1161→581, Cuccaro 174→87; after Toffoli fusion, Shor 376→301. `ANY_K` changes nothing at `k = 1` and is sound at every `k`: a port uses logical 0 of its own fresh block. The flag goes |
+| `QEC_BATCH` | `batch` | QEC | consecutive commuting surgery blocks → one `mergebatch` | commuting projective measurements | `mergebatch` semantics | with Toffoli fusion and the twist: Shor 301→226 (25 batches), Cuccaro 74→65, GE2021 181→169; VM −29.5 % (Cuccaro, d = 3) |
+| `PARALLEL_TOFFOLI` | none: moves to R2 | QEC | wraps independent members in one-trip loops | a one-trip loop is its body | — | merges unchanged (Shor loops 38→538): a scheduling hint for R2, which can derive independence from the operands |
+| `PIPELINE_CARRY` | `pipeline-carry` | QEC (R1/R2 boundary) | loop trips carrying one block → teleported trips (`spacelike_pass.ml`) | two teleportation identities (`Spacelike`) | — | fails the whole compile on Cuccaro, ModMult, Shor and the GE2021 and CainXu2026 working copies instead of leaving the loop alone (defect); R1 hook `loop_record_need` to be removed |
+| `SYNTH_ROTATIONS` | `synth-rotations` | QPPM | `ppmrot` → certified Clifford+T block gadget (`Rotation_synthesis`) | approximate: `SynthCert`, `ctPolicy`, `E_synth` | — | R1's private-environment arm moves into the pass: private bands become explicit actuals |
+| `--specialize` | `specialize` | QPPM | fix declared parameters; propagate constant formals | substitution; a constant formal is β-reduction | — | a parameter slice |
+| `--select-record-writers` | retired 2026-09-28 | S6 | ambiguous read → cascade of equality-guarded frames | — | — | subsumed by the source record register, which needs no 32-candidate bound |
+| `--zero-on-skip` | retired 2026-09-28 | S6 | a command-line claim that skipped outputs are zero | unchecked assumption | — | subsumed by the source record register |
+
+The fusion rules keep R1's priority (Toffoli, CCZ, H·CX·H, reset-read, CX pair, CX/CZ, H,
+fan-out), so the passes reproduce R1's flagged output byte for byte. The oracle compares
+R1 with the environment flag against the chain with the option. An unresolved symbolic
+operand separation stays the same obligation the unfused merge carries (`LeavesOK`, decided
+per point by `operandsB`).
+
+Findings from the census:
+
+- `CCZ_TWIST`, `QEC_BATCH` and `PARALLEL_TOFFOLI` change nothing on their own. They modify
+  the CCZ lowering and act only with `FUSE_CCZ` or `FUSE_TOFFOLI`.
+- `AUTOCCZ` (owner-approved 2026-09-29, "use general syntax") is selectable: the CCZ and
+  Toffoli fusions call `lower_autoccz` when the code has positive uniform logical X and Z
+  representatives at k = 1, and keep the plain CCZ state otherwise. Its fixups use only
+  existing statements (a runtime if/else of readouts through negated selectors, conditional
+  frames). `test/fused_cx.exe` passes, AutoCCZ checks included. Until 2026-09-29 R1 never
+  called the lowering and the test failed with "the CCZ core did not consume an AutoCCZ
+  state".
+- `PIPELINE_CARRY` fails the whole compile of Cuccaro, ModMult, Shor and the GE2021 and
+  CainXu2026 working copies. Alone, it finds no transversal readout to clone; with the paper
+  set, it finds a loop or call inside a segment. Its own header says an unsupported loop is
+  left unchanged.
+- The paper pipelines' R1 flag set (`DEAD_PORT_READ`, `FUSE_{CX,CZ,H,FANOUT,CCZ,TOFFOLI}`,
+  `PARALLEL_TOFFOLI`, `PIPELINE_CARRY`, `PORT_READ_ANY_K`, `RESET_READ`) cuts MeasAdder
+  240→62, Grover 199→50, Lookup 85→23 and Gidney 332→87 merges. It refuses every program
+  where `PIPELINE_CARRY` refuses.
+
+**Plan capture** (`?plans`, `export_plan`, the native-plan certificate route) is
+instrumentation, not a trick. It stays with R1 until that route is retired; the chain does
+not support it.
+
+### 8.6 The target language behind R1's printer
+
+The Lean `.qec` syntax and semantics (`QParamQEC.Syntax`, `QecSemantics`) cover R1's default
+output only. With any trick on, R1 prints constructs Lean cannot read, or reads without a
+meaning:
+
+| Construct | Printed by | Lean syntax | Lean semantics |
+|---|---|---|---|
+| `prepare \|+> -> LogicalAncilla[..]`, `prepare \|0> -> LogicData[..][..]` | fusions, `reset-read` | `PrepState` has `yPlus` only | — |
+| `measure X[LogicalAncilla[b][0]] -> c[..]` (transversal readout) | `dead-port-read`, fusions | `measLogical` exists | "statement outside the R1 fragment" |
+| record-selected factor `Z[..]^c[..]` | `CCZ_TWIST` | `LFactor` has no selector | — |
+| `* PROD v from lo to hi if g . X[..]` (fan family) | `fuse-fanout` | `MergedBlock` has no family | — |
+| `mergebatch` | `batch` | exists | unsupported |
+| `magic \|AutoCCZ>` | `AUTOCCZ` | `MagicKind` has `tState`, `cczState` | — |
+
+Each construct needs four things:
+
+1. an additive change to the shared `QParamQEC.Syntax` (a structure field with a default
+   where possible; a new constructor through `lean_shared.py`, as for the source record
+   register);
+2. reader and printer arms;
+3. a per-statement semantics;
+4. a template theorem, e.g. a transversal readout of a uniform positive representative is the
+   projective logical measurement, after which the block is dead.
+
+### 8.7 Order of work
+
+1. This design, approved (§8.8).
+2. The L5 split, route A:
+   - Lean `Entry α`, `lookup_map`, `Resolves`, `Allocates`, the bridge;
+   - `derive = allocate ∘ resolve`;
+   - OCaml `lower_resolve.ml`, `lower_alloc.ml`;
+   - acceptance: the oracle byte-identical, every validation number unchanged.
+3. Options: `--opt NAME` in `prepare_qec`. R1 accepts the same options while it remains the
+   production compiler.
+4. `dead-port-read`, the smallest trick. It brings in the readout's syntax, semantics and
+   template theorem, the VQECᴿ semantics (route B for S7) and the dead-definition check.
+5. `fuse-cx`, `fuse-cz`, which bring in `|+⟩`; then `fuse-cx-pair`, `fuse-hcxh`, `fuse-h`,
+   `reset-read` (`|0⟩`), `fuse-fanout` (the family), `fuse-ccz`, `fuse-toffoli`, and the
+   twist and AutoCCZ variants.
+6. `pipeline-carry`: fix the refusals, remove the R1 hook. Settle `batch` and the move of
+   `PARALLEL_TOFFOLI` with the R2 work.
+7. `specialize` and `synth-rotations` in Lean.
+8. §7 items 1–4 (coverage, kernel checks of the large programs, the operand hypothesis, the
+   Surface [[9,1,3]] receipt). These are independent and may interleave.
+9. The production switch (the owner's decision). Done 2026-09-30 for every program the chain
+   covers (§6, Migration). R1's walk is deleted once the remaining options (step 6, and
+   `reset-read`, `fuse-fanout`, the twist and AutoCCZ variants from step 5) are in the chain.
+
+### 8.8 Decisions (answered by the owner, 2026-09-28)
+
+- Q1: bridge now, VQECᴿ semantics when the first optimization needs it.
+- Q2: resynthesis on VQECᴿ, with additive `.qec` syntax in Lean; no `.qppm` change.
+- Q3: retire `--select-record-writers` and `--zero-on-skip`.
+- Q6: multi-code layouts are excluded from the Lean chain for now (an owner-approved
+  exclusion; the two `compiler/examples` layout programs are not counted as failures).
+- Q4, Q5: the recommended defaults stand.
+
+The questions as asked:
+
+- **Q1, proof route of the L5 split.** A (bridge) now, then B's VQECᴿ semantics when the first
+  optimization needs it (recommended); or B from the start; or A only.
+- **Q2, where resynthesis lives.** On VQECᴿ, with internal leaves for `|+⟩`, `|0⟩`, readout,
+  fan family and `|AutoCCZ⟩`, and the matching additive `.qec` syntax in Lean
+  (recommended). The alternative, adding `prepare |+>` and `reset` to `.qppm`, is a language
+  change, whose default answer is no.
+- **Q3.** Retire `--select-record-writers` and `--zero-on-skip`, both subsumed by the source
+  record register (recommended); or keep them as S6 strategies with their own rules.
+- **Q4.** `PARALLEL_TOFFOLI` and `QEC_BATCH` go to the R2 side as QEC-level scheduling, and
+  `PIPELINE_CARRY` stays a QEC→QEC pass at the boundary (recommended); or verify all three
+  here.
+- **Q5.** Environment flags become `--opt NAME`, default off (recommended).
+- **Q6.** Multi-code layouts (`--layout`) in Lean: in scope, or excluded (today the Lean chain
+  assumes one code per file; two `compiler/examples` programs use layouts).
+
+### 8.9 Progress
+
+**Q3 done (2026-09-28).** `--select-record-writers` and `--zero-on-skip` are retired:
+
+- `prepare_qec` refuses both with an explanation.
+- R1 and the chain lost the code only they reached: `frame_record_choices`, the parameter and
+  outer-binder export fields, `Qppm_record_footprint`, and the zero-on-skip guard plumbing.
+  Every read now returns a selector without an entry guard (`Rules1.of_csite`, `read_record`).
+- The chain's guard rule now reads through `read_record`, as R1's does. It used to call the
+  static lookup directly, which could differ from R1 once a register was kept.
+
+Evidence:
+
+- `r1_corpus_oracle` against a baseline taken before the change: every default output is
+  byte-identical, R1 and chain alike. That is `FormalRV/Examples` 46, `compiler/test` 69,
+  `compiler/examples` 32 and the three papers.
+- `Gidney2025` compiles byte-identically with and without its old
+  `--zero-on-skip gLoop4Step:mxDescending` contract.
+- `dune test --force` passes. The selection test's independent trace oracle survives as
+  `test/record_traces.ml` (70,432 source/target traces on the default path).
+- `ftq_vm/test_borrowed_maintenance.py` was edited minimally: its selection subtests now use the
+  default path. Four of its subtests fail with `RECORD_NOT_READY` (R2's schedule reads a
+  register cell before its store completes). They fail identically with binaries built from the
+  sources before the change, so the defect predates it and lies in R2 or the VM.
+- `test/fused_cx.ml` is built as an executable, not a test, so `dune test` does not run it; run
+  by hand, it fails on `AUTOCCZ` (§8.5).
+
+**Step 2, OCaml half, done (2026-09-28).** `lower_layout.ml` is gone. L5 is now two stages:
+
+- **`lower_resolve.ml` (S6).** Def-use only, producing VQECᴿ (`lower_ssa.ml`):
+  - every record read names a definition;
+  - every port operand names a preparation's block;
+  - every defining leaf, loop and call has a label.
+
+  Resolution raises nothing. A refusal, and a read that needs a register not yet kept, are data
+  at their position.
+- **`lower_alloc.ml` (S7).** Storage only: cursors, loop pitch, call frames, templates. Each
+  definition becomes a band by replaying, on bands, the operations R1 applies to it: a loop's
+  base, a trip substitution, a binder renaming, a call's record base and actuals. Allocation
+  raises a stored refusal when its walk reaches it, and requests a register there, exactly where
+  R1's walk would.
+- **`lower_passes.ml`.** Resolves each gadget once. It then allocates the gadget: a
+  self-recursive gadget first against a zero-width stub of itself, then against its solved
+  recurrence.
+
+Two things differ from R1, and neither is visible in the output:
+
+- **Binder renaming.** Resolution renames a loop export's binder at every call, to a globally
+  fresh `rv_export<n>`. R1 renames only when a caller expression mentions the binder, which needs
+  the caller's cursor. A renamed binder is always substituted away before printing, and `fold`
+  is structural, so the output is the same.
+- **Record selectors.** VQEC operands now carry the source factor's record selector
+  (`P^c[e]`), which the chain used to drop. R1 resolves it; no corpus program uses it.
+
+Evidence:
+
+- `r1_corpus_oracle --chain` agrees with R1 on every source, outputs and refusal messages:
+  `FormalRV/Examples` 48, `compiler/test` 77, `compiler/examples` 32, and the three papers.
+- `Call_summary.parameters` was added to read a callee's source formals.
+
+**Step 2, Lean rules and bridge, done (2026-09-28).** Three new leaf modules; no existing module
+changed. All three are compiled in a scratch olean mirror, since another session's lake build
+held `.lake`.
+
+- **`Resolved.lean` (S6).** VQECᴿ:
+  - definitions `Def` (`leaf`, `subst`, `call`) and `PDef` (`prep`, `call`);
+  - bindings over definitions (`DEntry`, `DPEntry`);
+  - `dlookup` and `dplookup`, which are `lookup` and `plookup` case for case;
+  - the resolution state and its operations;
+  - `RExport` and `exportOK` without its band conditions;
+  - the rules `Resolves`, one per `Lays` rule. A loop or branch records its live bindings, and
+    resolution chooses every fresh name and records it.
+- **`Allocated.lean` (S7).** The interpretation `Interp` of a unit's labels: leaf ↦ band,
+  preparation ↦ logical cursor, call site ↦ record and logical cursors and the callee's own
+  interpretation. Then `bandOf` and `blockOf`, and the rules `Allocates`, one per `Lays` rule.
+  Allocation is judged against one fixed interpretation: each rule checks it agrees with the
+  cursors where its label occurs.
+- **`LayoutBridge.lean`.**
+  - The merge `toLState`, and `combine` of the two summaries under `SumsAgree`.
+  - The commuting squares: `lookup_map`, `plookup_map`, `portTarget_map`; the barrier, mask and
+    call-slot sets under agreeing summaries; `trip_eq`, `tripX_eq`, `afterLoop(X)_eq`,
+    `afterCall_eq` (with the capture condition on the caller's record cursor),
+    `afterSelfCall_eq`, `afterPrep_eq`; and `exportOK_of`.
+  - **`lays_of_resolves`: `Resolves F Δ v r Δ' → Allocates I Γ r q Γ' → Lays F (toLState I Γ Δ)
+    v q (toLState I Γ' Δ')`.** Proved by induction on the resolution, one case per rule. It uses
+    the standard axioms only.
+
+**Step 2, functions and validator, done (2026-09-28).** Two more leaf modules, compiled in the
+same mirror:
+
+- **`LayoutSplit.lean`.** The functions:
+  - `resolve`, which makes `derive`'s def-use choices;
+  - `collect`, an unchecked layout that records each label's cursors. It serves the pitch
+    probes and yields a unit's interpretation;
+  - `alloc`, a checked layout against that interpretation.
+
+  `resolve_sound` and `alloc_sound`: every result is a derivation of the rules.
+- **`LayoutSplitValidate.lean`.** Translation validation through S6 then S7:
+  - summaries from both stages, recursive gadgets included (`summariesSplit`), checked to
+    agree (`agreeB`, hence `SumsAgree`), and the gadgets checked (`checkGadgetsSplit`);
+  - `validateProgramSplit`, `validateLibrarySplit` and their hygienic forms;
+  - `layUnit_sound` (resolve, collect, alloc, then `lays_of_resolves`), `checkGadgetsSplit_sound`,
+    and the end-to-end theorems `compile_sound_program_split` and
+    `compile_sound_library_split`. They conclude what `compile_sound_program` and
+    `compile_sound_library` conclude, and use the standard axioms only.
+
+Evidence: both validators on R1's output for every corpus source (Lean `#eval` harnesses
+`compiler/_scratch/stage-design/lean/eval/`).
+
+| Corpus | Programs | Both accept | Both reject | Differ |
+|---|---|---|---|---|
+| `compiler/test` | 69 | 69 | 0 | 0 |
+| `FormalRV/Examples` | 42 programs, 4 libraries | 46 | 0 | 0 |
+| `compiler/examples` | 30 | 22 | 8 | 0 |
+| `FormalRV/Audit` | 3 | 0 | 3 | 0 |
+
+`compiler/examples/multicode` (2) is excluded (§8.8, Q6). The 11 rejections are the same under
+both validators:
+
+- `compiler/examples` 22–25, 27–29 and 31, which read records through recursive, guarded,
+  choice and embedded contexts;
+- the three papers, `60_GE2021`, `70_Gidney2025` and `80_CainXu2026`.
+
+Neither validator accepts them yet. They are the coverage work of §7 and step 8, not a
+consequence of the split.
+
+Registration in `FormalRV.lean` and the official `lake build` of the five modules are pending.
+They wait for the shared cache, and registration is the owner's decision (§8.8).
+
+**Step 3 done (2026-09-28).** Every optional pass is selected by name, `prepare_qec --opt NAME`
+(repeatable; `r1_corpus_oracle` takes the same option), and is off by default.
+
+- **`compiler/lib/optional_passes.ml`** is the one registry: 17 passes, each with its option
+  name, IR, rewrite and former environment variable. R1's flag cells, `Rotation_synthesis.enabled`
+  and `Spacelike_pass.enabled` read its cells, not the environment.
+- **The former variables** still select their passes. About forty scripts of other sessions in
+  `compiler/_scratch` set them. `prepare_qec` reports each one set as deprecated.
+- **`autoccz`** is selectable (2026-09-29); see §8.5.
+- **R2 still reads variables.** `Rules2` reads `FORMALRV_RESET_READ` and
+  `FORMALRV_PORT_READ_ANY_K`, and `qec_sys` reads `FORMALRV_PIPELINE_CARRY`. They are left to the
+  R2 work, where they should become readings of the `.qec` syntax.
+
+Evidence:
+
+- `test/optional_passes.ml`: names and variables are distinct; R1's cells are the registry's
+  cells; selection sets exactly one cell; unknown and unselectable names are refused.
+- `compiler/_scratch/stage-design/options/identity.py` compiles 10 fixtures × 20 configurations
+  (none, each pass, the paper sets, Toffoli with twist and batch), once with the variables and once
+  with `--opt`. All 200 agree: `.qec` bytes, exit code and stderr (deprecation lines aside),
+  refusals included.
+
+**Step 4, `dead-port-read`, proved, validated and installed (2026-09-28).** The Lean work was
+done in the scratch overlay `compiler/_scratch/stage-design/lean/src`, compiled in its olean
+mirror, and installed at 15:45: 23 modules of `FormalRV/Compile/Passes`, including the new
+`ReadoutPass` and `ReadoutTemplate`, and the 12 pass-chain examples. `ArtifactRead`'s new arm
+stays in the overlay: core `Compile` modules import it, so changing it would rebuild much of the
+tree for other sessions. It goes in with a coordinated lake build. It follows §8.10.
+
+- **Semantics.** `QecSemantics.stmt` gains `measLogical`: the projective measurement of the
+  factor's logical, with the band written canonically (`readoutRecords`). `ArtifactRead` reads
+  `measure P[..] -> c[lo,hi)`.
+- **The pass.** VQEC has a new leaf, `readout e kind dst`, whose source meaning is the
+  measurement of its port factor (`SelectSound.vLeaf`). `ReadoutPass.readoutPass` rewrites every
+  eligible measurement, and `veval_readoutPass` shows it is exact at every call budget.
+  `frontGadget` and `frontBody` apply the pass for `π.eligible`, and `front_sound` absorbs it.
+  Every validator and end-to-end theorem is unchanged in form. With the default protocol nothing
+  is eligible.
+- **Rules.**
+  - `Lays.readout` and `Lays.readoutStore`, with `Protocol.readout` giving the width. The port
+    gets a `mask`, so a later use fails the lookup, as R1 refuses it; `pwritten` and `pmasks`
+    carry the mask through loops, guards and calls.
+  - `simK_readout` and `simK_readoutStore` prove the rules sound. The readout's allocation
+    (`allocSim_readout`), S6 and S7 rules and the bridge case are proved too, as are `derive`,
+    `resolve`, `collect` and `alloc`.
+- **Template (`ReadoutTemplate.lean`).**
+  - `sum_readoutBranches`: `Σ_{par s = b} Π_s = projHalf P̄ b`, where the `Π_s` are the per-qubit
+    projectors of the strings of parity `b`.
+  - `readout_observes`: for commuting involutive factors and every `A` commuting with each
+    factor, `Σ_{par s = b} tr(A Π_s ρ Π_s) = tr(A Π̄_b ρ Π̄_b)`.
+- **Axioms.** All of these, and the updated `compile_sound_program`,
+  `compile_sound_certified_hygienic` and `compile_sound_program_split`, use the standard axioms
+  only.
+- **OCaml.** The VQEC leaf `Readout`, the pass `lower_readout.ml` (R1's eligibility test), R-Readout
+  in `lower_resolve.ml` (it consumes the port with R1's message), and A-Readout in
+  `lower_alloc.ml`.
+- **R1 defect fixed (§8.5, gap 2).** `dead_port_readout` returned before `store_after`, so a
+  readout into a register kept in the source record register left its cell stale. It now
+  stores, as every other write does. Only programs that combine the option with a kept register
+  change: `compiler/test/fixtures/translation/CallLoopGuard` and `70_Gidney2025`.
+
+Evidence:
+
+- **Chain against R1** under `--opt dead-port-read` (`r1_corpus_oracle --chain --opt
+  dead-port-read --against`): every source agrees, outputs and refusal messages. That is
+  `compiler/test` 77, `FormalRV/Examples` 48, `compiler/examples` 32 and the three papers.
+- **Default path**, without the option: chain and R1 agree on all 160 sources. Against the
+  pre-change baseline, the only differences are `60_GE2021` and `80_CainXu2026`, whose sources
+  other sessions edited at 11:56.
+- **Lean validators on R1's `--opt dead-port-read` renders** (`eval/EvalReadout_*`, derive and
+  split both):
+
+  | Corpus | Validated |
+  |---|---|
+  | `compiler/test` | 66 of 66 |
+  | `FormalRV/Examples` | 43 of 43 (Shor: 580 readouts; the 4 libraries) |
+  | `compiler/examples` | 21 of 29, the same 8 record-context gaps as without the option (all closed later, step 8) |
+
+  The two validators agree on every file.
+
+Open in step 4:
+
+- `ArtifactRead`'s readout arm, and the official lake build of the installed modules. Both
+  wait for a slot on the shared cache. The 13 examples compile in the mirror against the new
+  chain;
+- a kernel-checked readout example;
+- the chain's fallback to the surgery form where a later use would be refused. R1's policy
+  refuses such programs. A fallback needs a per-leaf selection that the Lean validator can
+  reconstruct.
+
+**Step 8, the papers (2026-09-28).** Diagnosed with `eval/DiagPapers.lean`, which reports each
+conjunct of `validateHygienic`, the first gadget the summaries cannot lay out, and `deriveFor`'s
+steps on a refused loop.
+
+- **Loop pitch (fixed).** `GE2021`'s `gMultiplyAddRwLoaded` and `Gidney2025`'s `gQftMeasure` loops
+  were refused by `pitchOK`. The trip laid out, and its width equals the probe's. But the trip's
+  raw stop cursors and the canonical pitch normalise differently on clamp atoms (`1 - (1 - x)`).
+  - `pitchOK` now compares normal forms of canonical forms on both sides (`sameValue`), which is
+    sound by `eval_ce`.
+  - Result: **`60_GE2021` validates end to end**, derive and split, default and with
+    `dead-port-read`. So does **`80_CainXu2026`**. Every gadget is summarised and checked, and
+    the body validates.
+- **Scoping (fixed): `70_Gidney2025`.** Its layout passed, but two scope checks refused it:
+  - Gadget formals named like globals that other gadgets read (`addrBase`, `ppBase`, `cl`,
+    `dlogBase`, …) fail `checkGadget`'s condition that formals are not globals. They also fail
+    `Hygiene.gadgetOK` for R1's renaming, in 15 and 12 gadgets respectively.
+  - The source semantics scopes calls dynamically: a callee reading a global sees a caller's
+    formal of that name. The `.qec` semantics, like R1, scopes statically. Both conditions exist
+    so that the two agree.
+  - `eval/DiagScope.lean` checks the weaker condition that suffices. In `Gidney2025`, 158 such
+    formals are pass-throughs (the call passes the global itself). The other 18 have no gadget
+    reachable from the callee that reads the global. So the two scopings agree on this program.
+  - The checks now use that condition. A read map `R` names, for each gadget, the globals its
+    call cone reads free: `Validate.readsOf` on VQEC and `Hygiene.readsOf` on the source, each
+    a fixpoint over the call graph. A formal or binder may shadow a name only when no gadget
+    below it reads that name (`vbelow R`, `below R`).
+    - VQEC: `CallScope.called_static` runs a callee's body in the static context when the
+      caller's context shows the program's globals at the names the callee's cone reads
+      (`Visible (R g)`). `Simulates` carries `Visible (vbelow R v)`. `VClosed R` is decided by
+      `vclosedB`, and `readsB` checks that the map is closed under calls.
+    - Source: `Hygiene.binderOK`, `gadgetOK` and `alphaB` take `R`, and `eval_alpha` needs
+      `readsClosedB R gs`.
+  - Result: **`70_Gidney2025` validates end to end**, derive and split. All three papers now
+    validate (`eval/EvalSplit_audit`, 5 minutes).
+
+**Record contexts in `compiler/examples` (fixed, 2026-09-28).** The eight programs `22`–`25`,
+`27`–`29` and `31` now validate, derive and split, and agree with R1. `eval/DiagWhy.lean`
+reports the innermost construct `derive` refuses. Three rule changes close them, each proved:
+
+- **`inRange` by polynomial order** (`22`). A loop-export read at trip `e` is placed when
+  `lo ≤ e` and `e + 1 ≤ hi` hold as polynomials (`Poly.le?`), e.g. trip `0` of a loop over
+  `[0, n + 1)`.
+- **A barrier hides the slots its index can denote** (`23`, `24`, `25`, `29`).
+  - `covers w r i` used to be "every slot of `r`, unless `w` is a literal". It is now
+    `r = w.reg ∧ ∃ env, i = env.eval w.idx`, which still does not depend on the environment.
+  - A constant read passes a barrier when every value of the barrier's index lies above or
+    below it (`sepConst`), e.g. `c[0]` past `c[2·i + 1]`.
+  - A family falls through when no trip's slot can be the read (`famApart`).
+  - An export's coverage now names the write site the family instantiates.
+- **Last-trip exports, R1's `lift_exports` final iteration** (`27`, `28`, `31`).
+  - A loop that runs at least once at every point (`atLeastOnce`: `lo + 1 ≤ hi` as
+    polynomials) carries out the bindings its last trip added, read at `v = hi − 1`. A
+    descending loop reads them at `v = 0` and counter `hi − 1`.
+  - The definitions are `Entry.last`, `lastOf` and a flag `last` on
+    `Lays.forRange`/`forDown` and `Resolves.forRange`/`forDown`. After the loop, the families
+    come first, then these bindings, then the barriers.
+  - The loop invariant carries what the previous trip's new bindings assert (`LoopInvL`,
+    `LoopInvD`). At the exit they are read at the last trip (`holds_last`, `fresh_last`) and
+    inserted below the families (`rel_insert`).
+  - `pdistinct` also separates two slots when one lies above the other as polynomials
+    (`sepPoly`). So a last-trip binding at `c[2·(hi − 1) + 1]` passes a read of `c[0]`.
+
+The theorems use the standard axioms only (`eval/Axioms3.lean`). Validation on R1's renders,
+derive and split:
+
+| Corpus | Default | `--opt dead-port-read` |
+|---|---|---|
+| `compiler/test` | 69 of 69 | 66 of 66 |
+| `FormalRV/Examples` | 42 of 42, and the 4 libraries | 43 of 43 |
+| `compiler/examples` | 30 of 30 | 29 of 29 |
+| papers | 3 of 3 | 3 of 3 |
+
+**R1 defect fixed: `dead-port-read` inside a loop.** In `compiler/examples/24`, a port is
+prepared before a loop and measured in every trip. R1 read it out destructively on every trip,
+so the second trip read a consumed block, and the Lean layout rightly refused the result.
+- R1 now reads a port out only when its preparation is at the measurement's loop depth
+  (`dead_port_readout`).
+- The chain (`Lower_readout.apply_in`) and the Lean pass (`Readout.readoutIn`) thread the slots
+  prepared earlier in the trip; a loop body starts from none. `veval_readoutPass` still holds.
+- Chain and R1 agree on every source under the option (test 77, examples 48, `compiler/examples`
+  32, papers 3). The only render that changes is `24`.
+
+### 8.10 Step 4 design: the destructive readout (`dead-port-read`)
+
+**What R1 does.** With the option on, R1 lowers `measure P[port] -> c[i]` with a single `X` or `Z`
+factor on a source ancilla port to
+
+```
+measure P[LogicalAncilla[b][0]] -> c[lo,lo+w)
+decode rounds=1 c[lo,lo+w)
+```
+
+when the code has no layout file, and its logical-0 representative of `P` is uniform (every
+non-identity factor is `P`) and positive, and `k = 1` (or `port-read-any-k`). Here `w` is that
+representative's support size. The slot is bound to the whole band `[lo,lo+w)`, the record cursor
+moves by `w`, and the port is marked consumed, so a later reference is refused.
+
+**Semantics (`QecSemantics.stmt`, new arm).** The ideal destructive readout of a single logical
+factor: the projective measurement of the model's logical `P̄`, one branch per outcome `b`. The band
+is written canonically: `c[lo] = b` and the rest of the band `0`, so its parity is `b`. This is the
+same ideal as `QecReadoutControl.leaf`, which already gives `measLogical` a projective semantics
+with a one-bit band.
+
+Physically the block is destroyed, which the logical model cannot represent. Two things close the
+gap:
+
+- **The rule.** The layout rule puts a barrier on the port, as R1's consumed mark does. Every later
+  port operand goes through `plookup`, so no validated program addresses the block again. That is
+  the dead-definition check, and it is local, so this step needs no VQECᴿ semantics (route B waits
+  for the first fusion, which removes several definitions at once).
+- **The template theorem (`CodeModel`).** For a uniform positive representative
+  `P̄ = σ_{q₁} ⋯ σ_{q_w}`:
+  - the per-qubit readout's projectors `Π_s` over the strings of parity `b` sum to the logical
+    projector: `Σ_{par s = b} Π_s = (1 + (-1)^b P̄)/2`;
+  - for every observable `A` that commutes with each `σ_q`, including every operator on the other
+    blocks, the grouped per-qubit readout and the projective measurement agree:
+    `Σ_{par s = b} tr(A Π_s ρ Π_s) = tr(A Π̄_b ρ Π̄_b)`.
+
+  The canonical band has the parity of every physical string of its branch. A validated program
+  reads a readout band only through a binding, so only as the parity of the whole band.
+
+**Rules.**
+
+- **`Lays.readout`.** Premises:
+  - the operand is one port `P[e]` with `P ∈ {X, Z}`, and `plookup e = some b`;
+  - `π.readout P = some w`;
+  - the register is not kept.
+
+  It emits the two statements above at the record cursor. After it: the slot is bound to the band,
+  the record cursor has moved by `w`, the port has a barrier, and `blk` is unchanged.
+- **`Lays.readoutStore`.** The same, then `source c[i] <- c[lo,lo+w)`, for a kept register. R1
+  omits this store (§8.5, gap 2), so the chain differs from R1 exactly where R1's cell is stale.
+- **`Protocol.readout : PKind → Option Nat`.** The width, when the code's representative is
+  uniform and positive. `Certify` checks it against the declared code (`readoutB`), so it is not
+  trusted.
+- **Summaries.** `pwritten` includes a read-out port, so a caller puts a barrier on it after the
+  call.
+
+**Proof.** `simK_readout` follows `simK_measureAt`. The quantum part is `measure_encoded` and
+`request`, the records part is a band of parity `b`, and the port barrier keeps `PortsOK`. Each
+function (`derive`, `resolve`, `alloc`) takes the selection explicitly: the set of measure labels
+the pass read out. The rules decide soundness; the selection only decides which printed program
+converts.
+
+**OCaml.**
+
+- **VQECᴿ.** A `Readout` leaf.
+- **`Dead_port_read` (S6 pass).** It selects a measure leaf when:
+  - it has one `X`/`Z` port operand;
+  - the port's definition has no later use in the unit and is not exported;
+  - the code allows the readout;
+  - no layout file is in use.
+- **S7.** The two-statement template.
+- **Oracle.** `--opt dead-port-read`, R1 against the chain. Where R1 refuses a program because it
+  uses a consumed port later, the chain keeps the surgery form instead and accepts the program; the
+  oracle reports that separately, and it is not a mismatch.
+
+### 8.11 Step 5 design: the fusions, starting with `fuse-cx`
+
+**What R1 does.** With `--opt fuse-cx`, R1 replaces ppmc's seventeen-statement CX pattern (three
+`|Y+⟩` quarter rotations: `R(Z_c X_t)`, `R(Z_c)`, `R(X_t)`, each a port, two measurements and two
+conditional frames) with the lattice-surgery CNOT:
+
+```
+alloc LogicalAncilla[b,b+1)
+prepare |+> -> LogicalAncilla[b,b+1)
+merged2 ... = merge Z[c] Z[LogicalAncilla[b][0]] ...   -> m1
+merged2 ... = merge X[LogicalAncilla[b][0]] X[t] ...   -> m2
+measure Z[LogicalAncilla[b][0]] -> m3                   (destructive readout)
+frame on m2 Z[c];  frame on m1 X[t];  frame on m3 X[t]
+```
+
+`fuse-cz` is the same with target `Z`. The pattern's six records and three ports are bound to
+nothing, so a later reader is refused (or, where an older binding exists, misread: §8.5 gap 1).
+
+**Placement: a template, not a leaf rewrite.** On VQEC the fused form cannot be a rewrite that
+is exact on records: the pattern writes six records and the fused block three different ones.
+So the fusion is a layout template for the pattern's seventeen leaves, like the readout
+template of step 4:
+
+- a rule `Lays.fuseCX` lays the pattern out as the block above;
+- a selection (the pass, on VQECᴿ) says which patterns use it; the rules are sound for every
+  selection, as for `dead-port-read`;
+- afterwards the pattern's six record slots and three port slots carry barriers, so no validated
+  program reads them again. That is §8.5's dead-definition condition, checked by the layout
+  instead of a separate def-use pass.
+
+**Soundness: one simulation lemma per template.** `simK_fuseCX` runs the source pattern
+(64 branches) against the block (8 branches). `SimR` compares target branch lists only up to
+their mixture, so each target branch splits into eight copies of weight 1/8 and pairs with the
+source branches of the same data state. Two identities carry it:
+
+- the pattern, with its frames, is `CX` on the data on every branch (three `|Y+⟩` injections are
+  `exp(±iπ/4 P)`, and their product is `CX` up to phase);
+- the block, with its frames, is `CX` on every branch: with `|+⟩_x`, `M(Z_c Z_x) = a`,
+  `M(X_x X_t) = b`, `M(Z_x) = c`, the branch operator is `Z_c^b X_t^(a⊕c) CX` up to a scalar.
+
+Both are Pauli-algebra identities on three wires, proved from the projectors `(1 ± P)/2`, not
+by expanding matrices.
+
+**The one new piece of infrastructure: dead wires.** After the pattern, the source's three
+port wires hold `|±⟩` states. The target never creates them, so `Rel.quantum`
+(`s.quantum = ω.view R`) cannot hold. The relation must compare the states after tracing out
+dead source wires:
+
+- `Rel.quantum` becomes `Tr_D s.quantum = Tr_D (ω.view R)`, where `D` is the set of source
+  wires whose ports carry a barrier. A later preparation of the slot replaces the wire
+  (`PreparationExecution.replace`), so it leaves `D` again;
+- every simulation lemma keeps the relation because its operators act as the identity on `D`:
+  the port lookup never reaches a barred port;
+- the existing pieces are `PreparationExecution.partialTrace` and `replace`, `WireView`, and
+  the helper-discard lemmas (`CanonicalHelperDiscard`, `DisjointHelperObservation`).
+
+Every simulation lemma in `LayoutSim`/`LayoutSound` touches `Rel.quantum`, so this is the long
+pole. With `D = ∅` the new relation is the old one, so existing results keep their statements.
+
+**Syntax (shared; coordinated).** `PrepState.plus` in `QParamQEC.Syntax` for
+`prepare |+> -> LogicalAncilla[..]`, through `lean_shared.py` like the source record register:
+reader and printer arms, the `QecSemantics` arm (the encoded `|+⟩` delivery, as for `yPlus`),
+and the `CodeModel` template. The readout's reader arm (step 4, still in the overlay) goes in
+the same change. Both rebuild most of the tree, so they need a slot on the shared cache agreed
+with the other sessions.
+
+**Order of work.**
+
+1. Dead wires in `Rel`. **Done 2026-09-28, installed, official build green (3925 jobs).**
+   `Rel.quantum` is now `ω.clean s.quantum = ω.view R`: `Wiring.clean` resets every source wire
+   the wiring does not carry. The simulation lemmas keep it because their operators act only on
+   carried wires (`request` returns `OffWire`) and a preparation replaces the wires it prepares
+   (`clean_rebind`). Today's rules never drop a carrier, so the relation says what it said
+   before; a fusion template will. The lemmas are in `WireView` §12 (`wireOp_comm`, `OffWire`,
+   `reset0_comm`, `reset0_idem`, `prepW_reset0_mem`, `clean_view`, `clean_conj`,
+   `clean_prepW`). Standard axioms only.
+2. The two `CX` identities and the injection lemma. **Done 2026-09-28 in the overlay**
+   (`Passes/FusionAlgebra`, no `2^n` matrix is expanded). `J y P A B` acts as `A` on wire `y`
+   where `P = +1` and as `B` where `P = -1`; products go componentwise. `inject_op`: a `|Y+⟩`
+   injection on any Pauli-product axis is `injAmp a b · (Π₊ + injPhase u · Π₋)` on the data, the
+   port left in `|±⟩`; `inject_density`: with the dead port reset, `¼ · Q ρ Q†` on every branch.
+   `injections_cx`: the three injections on `Z_c X_t`, `Z_c`, `X_t` compose to
+   `Π₊(Z_c) + Π₋(Z_c) X_t` exactly; `three_injections`: on densities, their ports reset, every
+   branch is `1/64 · CX ρ' CX†`. `surgery_expand`, `surgery_cx`: the lattice-surgery block with
+   its frames `Z_c^b X_t^(a ⊕ e)` is `± ½ CX`, the ancilla left in `|e⟩`. `clean_killSrcs`,
+   `clean_resets_view`: killing the ports' carriers is resetting them. On the source side
+   (`Passes/FuseSource`): the seventeen leaves run to sixty-four branches (`runBase_three`),
+   each related to `1/64 · CX (view R) CX†` (`cxBranches_view`, and `czBranches_view` through
+   `three_injections_cz`), every other record cell unchanged (`injBranches_records`).
+   OCaml: `Lower_fuse` (VQEC, R1's `spine_take`/`match_fused` node by node), `Fused` leaves in
+   VQEC and VQECᴿ, resolve and allocate arms (R1's `lower_fused`). The chain with `--opt fuse-cx`
+   or `--opt fuse-cz` renders byte for byte what R1 renders with the same option on all 160
+   corpus programs (compiler/test 77, Examples 48, compiler/examples 32, papers 3; 15 and 7 of
+   them fuse).
+3. `Lays.fuseCX`/`fuseCZ`, `simK_fuseCX`, and the S6/S7 rules and bridge case. **Done
+   2026-09-29 in the overlay.** One leaf and one rule serve both gates: `VLeaf.fused g c t a₀ a₁
+   a₂ r₀ … r₅` (`FusedGate.cx`, `.cz`) means its seventeen leaves (`fusedLeaves`, run by
+   `runBase`), and `Lays.fused` lays it out as `fusedBlock`: `|+⟩` on a fresh logical-ancilla
+   block, the surgeries of `Z_c Z_x` and `X_x P_t`, the readout of `Z_x`, and the frames `Z_c^b`,
+   `P_t^a`, `P_t^e`; afterwards the six record slots carry barriers and the three ports masks.
+   `simK_fused` (`LayoutSound` §6b) proves it: the source runs to sixty-four branches, each
+   `1/64 · CX (view R) CX†` on the view once the ports are dead (`FuseSource`); the target to
+   eight outcome branches, each `1/8 · CX (|e⟩⟨e|_x ⊗ R) CX†` (`gate_density`, from
+   `surgery_density` and `frames_surgery`), whose view is `1/8 · CX (view R) CX†` because no
+   source wire is carried by the ancilla (`view_dead_col`); eight equal parts of every target
+   branch pair with the source branches (`mix_split`, `forall₂_of_all`). Standard axioms
+   only; the end-to-end theorems through `compile_sound_certified_distinct` build with it. The
+   S6/S7 side: `Resolves.fused`, `Allocates.fused`, the bridge case, the `LayoutSplit` arms, and
+   `allocSim_fused` (two surgeries through `alloc_surgery`).
+4. The shared syntax change, in an agreed slot.
+5. The selection in `derive`, `resolve` and `alloc`; the OCaml pass on VQECᴿ (R1's
+   `match_fused` conditions); the oracle `--opt fuse-cx` against R1; the Lean harnesses.
+   **Lean side done 2026-09-29 in the overlay.** `FusePass` mirrors `Lower_fuse`; `fusable`
+   takes `matchFused`'s proposal only after checking the items against the proposed leaf's own
+   seventeen leaves (`itemsEquivB`), so the soundness proof (`FusePassSound`) never inspects the
+   pattern: `fusePass_sound` and `veval_fusePass` (the gadget table fused alike). Taking the
+   pattern off the spine reassociates sequences, which keeps every successful run but may
+   report a different error first, so the pass is sound on successful runs (`SameOk`) and
+   `front_sound` now says that; `compile_sound` needs nothing more. The option is
+   `Protocol.fuse` (none by default); `π.eligible` is now a `FrontOpts` carrying it with the
+   readout kinds, and the front passes fuse before reading out, as R1 does.
+   The pattern's records are separated by `sdistinct` (distinct at every parameter point, as R1's
+   `separated`), not by the barrier test. The harness (`gen_fuse_harness.py`, one Lean process per
+   check) validates OCaml's fused outputs: `fuse-cx` 12 of 12 and `fuse-cz` 4 of 4 VALID. The Shor
+   checks first exhausted the interpreter's stack in `ArtifactSurface.splitLines` (a `List.rec`
+   over the whole 0.9 MB text, kept so the kernel can reduce it; the unfused check failed alike);
+   `splitLines_eq_fold` (`@[csimp]`, proved) makes compiled code run it as a right fold, which
+   `List.foldr_eq_foldrTR` makes tail-recursive, and the kernel still reduces the `List.rec`.
+6. `fuse-hcxh` (R1's `match_hcxh`). **Done 2026-09-29 in the overlay.** `VLeaf.fusedH c t h₁ p
+   h₂` (`Trio`: three ports, six records) means forty-seven leaves: ppmc's `H` on the target
+   (three same-sign quarters on `Z_t`, `X_t`, `Z_t`), the `CX` pattern on `(c, X_t)`, the `H`
+   again (`fusedHLeaves`). `Lays.fusedH` lays it out as the lattice-surgery `CZ` on `c t` (the same
+   `fusedBlock`), hiding nine ports and eighteen records; `Resolves.fusedH` resolves it to the
+   `CZ` gate. Soundness: `FusionAlgebra.injections_h` (the quarters are `(1+i)/2 · √2 H`) and
+   `h_cx_h` (`√2H · CX · √2H = 2 CZ`) give `hcxh_conj`; `FuseSource.runBase_fusedH` runs the
+   leaves into `64³` branches and `hcxhBranches_view` cleans each to `1/64³ · CZ (view R) CZ†`.
+   The target side of `simK_fused` is now `simK_fusedCore`, parameterised by the number `m` of
+   equal parts per target branch and a source obligation; `simK_fused` (`m = 8`) and
+   `simK_fusedH` (`m = 32768`) are its two uses. The selection (`FuseKind.hcxh`, tried first when
+   selected) checks the forty-seven items against `fusedHLeaves` like the other fusions. Standard
+   axioms only. OCaml: `Lower_fuse.match_hcxh`; the chain with `--opt fuse-hcxh` agrees with R1 on
+   all 160 programs, and the Lean harness validates both fused Lookup outputs.
+7. The other fusions, each a template with its own identity: `fuse-cx-pair`,
+   `fuse-h`, `reset-read` (`|0⟩`), `fuse-fanout` (the family), `fuse-ccz`, `fuse-toffoli`, the twist
+   and AutoCCZ variants.
+   **Defect found in R1's `fuse-h` (2026-09-29).** `Rules1.lower_h` ends with
+   `CondFrame ([m1; m4], [X_q])` and `CondFrame ([m2; m3], [Z_q])` for the corrections
+   `X_q^(m1 ⊕ m4)` and `Z_q^(m2 ⊕ m3)`. A selector list is a conjunction in every layer
+   (`QecSemantics.selectors`; the `Guard` note in `qec_ast.ml`; `sysc_ir.ml`'s `Frame`), so the
+   frames fire only when both outcomes are `1`. With parity corrections the block is exactly
+   `±¼ · (√2 H ⊗ |e⟩)` on each of its sixteen branches; as emitted it is wrong on fifteen of them.
+   The census gains of `FUSE_H` below were measured on that program. The verified pass emits
+   each parity as two frames (`X_q^m1 X_q^m4`), which needs no new syntax and differs from R1
+   only there. The `CondFrame` comment in `qec_ast.ml` ("the XOR-parity of earlier outcome
+   slots") contradicts the conjunction semantics and should be corrected.
+8. `fuse-h` (R1's `fusable_h`, with the corrected frames). **Done 2026-09-29 in the overlay.**
+   `VLeaf.hadamard q xFirst h` means ppmc's `H`: three same-sign quarters on `Z_q X_q Z_q`, or
+   `X_q Z_q X_q` (`hadLeaves`); `Lays.hadamard` lays it out as `hadBlock` (`|+⟩_x`, the surgeries of
+   `X_q Z_x`, `Z_q`, the frame `X_q^m₂`, the surgery of `X_x X_q`, the readout of `Z_x`, the frames
+   `X_q^m₁ X_q^m₄ Z_q^m₂ Z_q^m₃`), `Resolves.hadamard` to `RLeaf.had q`. Soundness: the gadget is a
+   two-wire identity (`HadamardGadget`: `wire2`, `hgadget4` on all sixteen branches, `had_op`),
+   on densities `had_gate_density` (`1/32 · √2H (|e⟩⟨e|_x ⊗ reset ρ) √2H†`); ppmc's quarters are
+   `(1+i)/2 · √2H` either way (`injections_h`, `injections_hX`), so every source branch cleans to
+   `1/128 · √2H (view R) √2H†` (`hadBranches_view`); `simK_had` pairs four parts of each of the
+   gadget's sixteen branches with the sixty-four source branches. Standard axioms only. OCaml:
+   `Lower_fuse.match_h`/`quarter`, the `Had` leaf, `A-Had` with split frames; the chain with
+   `--opt fuse-h` differs from R1 exactly in the seventy two-selector frames of the examples, split.
+   The Lean harness validates all eleven fused outputs of the examples (Shor included); R1's own
+   outputs do not even read, since the reader has no two-selector frame. The later constructs of §8.6 (record-selected factor, fan family,
+   `mergebatch`, `|AutoCCZ⟩`) each need their own shared syntax change.
+9. `fuse-cx-pair` (R1's `match_fused_pair`). **Done 2026-09-29 in the overlay.**
+   `VLeaf.fusedPair c t u p a₃ r₆ r₇` means ppmc's `CX(c,t) CX(c,u)` with its two `Z_c` quarters
+   merged into one `Z_c` frame: twenty-three leaves (`pairLeaves`: `R(Z_c X_t)`, the frame `Z_c`,
+   `R(X_t)` and `X_t`, `R(Z_c X_u)`, `R(X_u)` and `X_u`). `Lays.fusedPair` lays it out as the
+   lattice-surgery CNOT onto the product `X_t X_u` (`fusedBlock` now takes a target list), hiding
+   four ports and eight records; `Resolves.fusedPair` resolves it to `fused .cx c [t, u]`.
+   Soundness: `FuseSteps` runs a pattern of injections and frames generically (`PStep`;
+   `steps_run`, `stepsBranches_length`: `4^n` branches, `stepsBranches_view`: each cleans to
+   `4⁻ⁿ · Q (view R) Q†` with `Q` the steps' operator, `stepsBranches_records`), and `pair_op`
+   shows the pair's `Q` is `Π₊(Z_c) + Π₋(Z_c) X_t X_u`. `simK_fusedCore` takes the product target
+   (`B = product tws`), and `simK_fusedPair` uses it with `m = 32`. Standard axioms only. OCaml:
+   `Lower_fuse.match_fused_pair` (R1 skips a trailing `Nop` on the spine when the pair is
+   selected), the `FusedPair` leaf, `Fused` with a target list. The chain with `--opt fuse-cx-pair`
+   agrees with R1 on all 160 programs. The Lean harness validates all nine fused outputs of the
+   examples (Cuccaro, DJ, Gidney, MeasAdder ×2, ModMult, Primer, Shor ×2).
+
+### 8.12 Step 5b design: `fuse-ccz` and `fuse-toffoli`
+
+Both need no new syntax: the target's `magic |CCZ>` delivery (`Encoding.deliver` at `cczState`,
+three ancilla wires), `guard` and the fused `CZ` block exist.
+
+**What R1 does** (`Rules1.match_ccz`, `lower_ccz`). ppmc writes `CCZ(a,b,c)` as seven `π/8`
+injections on `Z_a`, `Z_b`, `Z_c`, `Z_a Z_b`, `Z_a Z_c`, `Z_b Z_c` (negative) and `Z_a Z_b Z_c`.
+Each is a `|T⟩` port, `M(P Z_port)` into `m₀`, `M(X_port)` into `m₁`, the frame `P` on `m₁`, and,
+guarded by `m₀`, a `|Y+⟩` quarter on `P`; a negative one is followed by a quarter with its
+unconditional frame. R1 replaces the pattern by the teleportation of one `|CCZ⟩` on three
+logical-ancilla blocks `x y z`: `M(Z_a Z_x)`, `M(Z_b Z_y)`, `M(Z_c Z_z)` into `ma mb mc`, readouts
+of `X_x X_y X_z` into `sx sy sz`, the frames `Z_a^sx Z_b^sy Z_c^sz`, the fixups `CZ_bc` when `ma`,
+`CZ_ac` when `mb`, `CZ_ab` when `mc` (each a fused `CZ` block under a guard), and the frames
+`Z_c` when `ma ∧ mb`, `Z_b` when `ma ∧ mc`, `Z_a` when `mb ∧ mc`. `fuse-toffoli` is the same
+protocol conjugated by `H_t` on the target, with ppmc's neighbouring `X_t` quarters absorbed.
+
+**Why it is sound** (ideal). Source: every branch of a `|T⟩` injection is `T_P` on the data
+(`tinject_density`: the head leaves `¼ · T_P` when `m₀ = 0`, `¼ · T_P†` when `m₀ = 1`, and the
+quarter turns `T_P†` into `T_P`: `quarter_tdag`), and the seven rotations compose to `CCZ`
+exactly (`tRots_ccz`, on the eight joint eigenprojectors of `Z_a Z_b Z_c`: `diag3`). So each
+source branch cleans to `w · CCZ (view R) CCZ†` with `w = 4⁻⁷` times `¼` per fired correction.
+Target: `|CCZ⟩ = CCZ_xyz |+++⟩`; on the range of `M(Z_a Z_x) = ma`, `Z_x` acts as `(−1)^ma Z_a`,
+so `CCZ_xyz` becomes `CCZ` on the data with shifted signs; each ancilla's `X` readout after the
+copy is `½ (−1)^(s·m) Z_a^s` (`copy_readout`), which the frame cancels; the fixups turn the
+shifted `CCZ` back into `CCZ` (a pointwise identity on eight points). Each target branch is
+`2⁻⁶ · 8^(−k) · CCZ (view R) CCZ†`, `k` the fired fixups.
+
+**The new piece: unequal weights.** The fusions so far paired equal branches (`mix_split`). Here
+source branches weigh `4⁻⁷` or less, target branches `2⁻⁶ · 8⁻ᵏ`. `SimR` lets the target be any
+list with the same mixture, so each source branch is paired with a scaled copy of a target
+branch, chosen from its records: `ma mb mc sx sy sz` are the first three injections' `m₀ m₁`, and
+a fired fixup's three outcomes are that injection's quarter outcomes and the `m₁` of injection
+`4`, `5` or `6`. The scales of one target branch sum to one because the sum over the source's
+branches factorises over its injections (each injection's `m₁` is a fair bit).
+
+**Status (2026-09-29, overlay `compiler/_scratch/stage-design/lean`).** `fuse-ccz` is proved:
+`simK_ccz` (`Passes/CczSound`) and `allocSim_ccz` (`Passes/AllocationSound`) carry no `sorry`.
+The proof is split into the algebra (`CczAlgebra`), the source (`CczSource`: the seven units run to
+their outcome tuples, each branch `w · T R T†` and the product of the units' operators `CCZ`), the
+target (`CczTarget`: the stages as kernels on encoded branches, the fused fix-up's eight
+branches, the views; `CczChain`: the seventeen statements as one kernel over the branch indices
+`cczJ`, each branch `2⁻⁶ · 8⁻ᵏ · CCZ (view R) CCZ†`), and the pairing (`CczPair`: `cczPhi`,
+`cczPart`, `ccz_fibre`). The allocation proof needs the surgery and fused-block walks "between
+earlier bands" (`alloc_surgery'`, `alloc_fused'`): R1 prints the fix-ups `bc`, `ac`, `ab` in the
+reverse of their addresses. The split route (S6 `Resolves.ccz`, S7 `Allocates.ccz`, the bridge
+and `resolveLeaf`/`alloc`) is extended alike.
+
+`fuse-toffoli` is proved as well. ppmc's `CCX(a, b, t)` reaches VQEC as
+`[Q(Z_t)] Q(X_t) Z_t CCZ(a, b, t) Q(X_t) [Q(Z_t)]`, a bracket absent when a neighbouring gate
+absorbed it; the fused leaf `VLeaf.toffoli` means those items (`toffGItems`). Its layout is the
+program `toffV`: a negative quarter on `Z_t` for each absent bracket (on the consumed `Q(X_t)`'s
+port and records, R1's `negative_quarter`) and the teleported `CCZ` with the factor `X_t`
+(R1's `lower_ccz ~toffoli`). `Lays.toffoli` takes a derivation of `toffV`, and afterwards the
+pattern's records are barriers and its ports masks, as a guard's body. The proof has three parts.
+The teleported `CCZ` with an `X` factor is the `Z` case conjugated by `H` on the target wire
+(`CczKind`, `view_tele_kW`), so `Lays.ccz` and `simK_ccz` accept a third factor `Z` or `X`. The
+algebra (`ToffoliAlgebra`): every operator is `A` on the target where both controls read `-1`
+and `B` elsewhere (`mix2`), so `Q(X_t) Z_t CCZ Q(X_t) = i · Q(Z_t)⁻¹ CCX Q(Z_t)⁻¹` is two
+`2 × 2` identities (`quarter_ccz`). The source (`ToffoliSource`, `ToffoliSound`): the pattern and
+the program run to explicit branch lists; reset on the pattern's ports, each pattern branch is
+`(1/16)^(present brackets)` times the program branch it is paired with (`resets_compare`,
+`toff_ops`), and the
+parts of every program branch sum to one (`toff_fibre`), so the program's simulation is the
+pattern's (`simR_transfer`, `simK_toffoli`). The split route resolves `toffV` inside
+`Resolves.toffoli`, and `derive` and `resolve` lay out `toffV` by folding the leaf rules
+(`deriveLeaves`, `resolveLeaves`).
+
+Two choices differ from R1 at edges ppmc does not produce. The pattern's records must be pairwise
+separated (`sdistinctAll`), as for `fuse-ccz`; a trailing bracket that breaks that is left to the
+rest of the spine. The OCaml chain decides separation as `pdistinct` does, on polynomials with
+opaque monus atoms (`Lower_fuse.separated_p`), so `42·(j-1) + 1` and `42·(j-1)` are apart. R1 lowers a trailing negative quarter together with the rest of the spine, so a
+fusion that starts at that quarter and reaches into the rest (a `CZ` with the target) is R1's
+alone; the chain lays the quarter out inside the fused leaf. With `--opt fuse-toffoli` the OCaml
+chain agrees with R1 on all 160 programs of the four corpora. The Lean harness (`eval/EvalFuseSplitToffoli_*`)
+validates all thirteen fused example outputs (the nine programs and the four libraries, Shor
+included) under `derive` and under the split.
+
+**`fuse-toffoli` with `dead-port-read` (fixed 2026-09-30).** The `X` measurement of a negative
+quarter's port is a port measured once in its trip, so R1 and the OCaml chain read it out
+destructively under `dead-port-read`. The Lean readout pass never saw it, because the quarter
+exists only inside the fused leaf. So the layout expected a `measure` there, and the chain's
+output with every pass on failed to validate for the seven example sources with Toffolis
+(`Cuccaro`, `Gidney`, `ModMult`, both `MeasAdder` and both `Shor`). Now:
+- `Lays.toffoli` and `Resolves.toffoli` take the kinds read out (`rd`) and lay out
+  `Readout.toffVR rd …`, the readout pass on `toffV`'s leaves (`readoutLeaves`).
+- `derive` and the split (`layUnit`) pass the protocol's `π.eligible.readout`; without
+  `dead-port-read` that is `toffV` unchanged.
+- `vevalBody_toffVR` (the pass is exact), `toffVR_written`, `toffVR_pmasks` (a readout writes the
+  measurement's record and masks only a port of the pattern) and `leavesOK_toffVR` carry
+  `simK_toffoli`, `allocSim_toff` and the split route over. Standard axioms only.
+
+The production harness `eval/EvalProdAll_*` checks the chain's output for all 43 example sources
+with every chain pass on. It validates 43 of 43 under `derive` and under the split. The Cuccaro
+subsets (`eval/EvalCuSubsets2`, each fusion with `dead-port-read`) validate 6 of 6, and the
+fused Toffoli outputs (`eval/EvalFuseToffoli`) 13 of 13.

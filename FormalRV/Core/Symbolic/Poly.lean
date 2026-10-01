@@ -26,7 +26,9 @@
     · `ifLt`: equal branches, a closed comparison, or a comparison `le?` decides.
 
   ⚠ EVERY FUNCTION IS STRUCTURAL (a `List.foldl` or a match), never `termination_by`: the
-  tactics evaluate `norm` inside the kernel (plan §2 item 3).
+  tactics evaluate `norm` inside the kernel (plan §2 item 3).  For the same reason every
+  equality test is a structural Boolean one (`NExpr.eqB`, `Mono.eqB`, `Poly.eqB`, §2b), never a
+  derived `DecidableEq`, and a sum merges its operands in one pass (§4).
 
   ⚠ INVARIANTS (sortedness, positivity, no repeats) ARE MAINTAINED BY CONSTRUCTION AND NOT
   ASSUMED BY ANY THEOREM.  `cancel`, in particular, is written as a walk that removes what it
@@ -62,6 +64,74 @@ def compareMono : Mono → Mono → Ordering
   | _ :: _, [] => .gt
   | (a, k) :: xs, (b, j) :: ys =>
       thenCmp (NExpr.compare a b) (fun _ => thenCmp (Ord.compare k j) (fun _ => compareMono xs ys))
+
+/-! ## §2b Equality tests
+
+The operations compare atoms, monomials and polynomials with these structural Boolean tests.  A
+derived `DecidableEq` answers for a constructor by transporting the answer for its later fields
+along the proof for the first; the kernel, evaluating `norm` in a `decide`, reduces that
+transport by unfolding the (often not yet evaluated) field terms, where these tests only
+evaluate them.  Each comes with `_iff`, so the proofs read them as equalities. -/
+
+/-- Structural equality of expressions. -/
+def NExpr.eqB : NExpr → NExpr → Bool
+  | .var s, .var t => s == t
+  | .lit m, .lit n => m == n
+  | .add a b, .add c d => NExpr.eqB a c && NExpr.eqB b d
+  | .sub a b, .sub c d => NExpr.eqB a c && NExpr.eqB b d
+  | .mul a b, .mul c d => NExpr.eqB a c && NExpr.eqB b d
+  | .div a b, .div c d => NExpr.eqB a c && NExpr.eqB b d
+  | .pow a b, .pow c d => NExpr.eqB a c && NExpr.eqB b d
+  | .mod a b, .mod c d => NExpr.eqB a c && NExpr.eqB b d
+  | .idx s i, .idx t j => s == t && NExpr.eqB i j
+  | .ifLt x y a b, .ifLt x' y' a' b' =>
+      NExpr.eqB x x' && NExpr.eqB y y' && NExpr.eqB a a' && NExpr.eqB b b'
+  | .tableMax s e, .tableMax t f => s == t && NExpr.eqB e f
+  | .recBand l h s, .recBand l' h' s' => NExpr.eqB l l' && NExpr.eqB h h' && NExpr.eqB s s'
+  | _, _ => false
+
+theorem NExpr.eqB_iff : ∀ a b : NExpr, NExpr.eqB a b = true ↔ a = b := by
+  intro a
+  induction a with
+  | var s => intro b; cases b <;> simp [NExpr.eqB]
+  | lit m => intro b; cases b <;> simp [NExpr.eqB]
+  | add a₁ a₂ ih₁ ih₂ => intro b; cases b <;> simp [NExpr.eqB, ih₁, ih₂]
+  | sub a₁ a₂ ih₁ ih₂ => intro b; cases b <;> simp [NExpr.eqB, ih₁, ih₂]
+  | mul a₁ a₂ ih₁ ih₂ => intro b; cases b <;> simp [NExpr.eqB, ih₁, ih₂]
+  | div a₁ a₂ ih₁ ih₂ => intro b; cases b <;> simp [NExpr.eqB, ih₁, ih₂]
+  | pow a₁ a₂ ih₁ ih₂ => intro b; cases b <;> simp [NExpr.eqB, ih₁, ih₂]
+  | mod a₁ a₂ ih₁ ih₂ => intro b; cases b <;> simp [NExpr.eqB, ih₁, ih₂]
+  | idx s i ih => intro b; cases b <;> simp [NExpr.eqB, ih]
+  | ifLt x y a₁ a₂ ih₁ ih₂ ih₃ ih₄ =>
+      intro b; cases b <;> simp [NExpr.eqB, ih₁, ih₂, ih₃, ih₄, and_assoc]
+  | tableMax s e ih => intro b; cases b <;> simp [NExpr.eqB, ih]
+  | recBand l h s ih₁ ih₂ ih₃ => intro b; cases b <;> simp [NExpr.eqB, ih₁, ih₂, ih₃, and_assoc]
+
+/-- Structural equality of monomials. -/
+def Mono.eqB : Mono → Mono → Bool
+  | [], [] => true
+  | (a, k) :: xs, (b, j) :: ys => NExpr.eqB a b && k == j && Mono.eqB xs ys
+  | _, _ => false
+
+theorem Mono.eqB_iff : ∀ m m' : Mono, Mono.eqB m m' = true ↔ m = m'
+  | [], [] => by simp [Mono.eqB]
+  | [], _ :: _ => by simp [Mono.eqB]
+  | _ :: _, [] => by simp [Mono.eqB]
+  | (a, k) :: xs, (b, j) :: ys => by
+      simp [Mono.eqB, NExpr.eqB_iff, Mono.eqB_iff xs ys, and_assoc]
+
+/-- Structural equality of polynomials. -/
+def Poly.eqB : Poly → Poly → Bool
+  | [], [] => true
+  | (m, c) :: xs, (n, d) :: ys => Mono.eqB m n && c == d && Poly.eqB xs ys
+  | _, _ => false
+
+theorem Poly.eqB_iff : ∀ p q : Poly, Poly.eqB p q = true ↔ p = q
+  | [], [] => by simp [Poly.eqB]
+  | [], _ :: _ => by simp [Poly.eqB]
+  | _ :: _, [] => by simp [Poly.eqB]
+  | (m, c) :: xs, (n, d) :: ys => by
+      simp [Poly.eqB, Mono.eqB_iff, Poly.eqB_iff xs ys, and_assoc]
 
 /-! ## §3 Monomials
 
@@ -131,9 +201,9 @@ theorem mergedPow_eval {E : Type} [ScalarEnv E] (env : E) (aenv : ArrEnv) (a : N
 def insertAtom (a : NExpr) (k : Nat) : Mono → Mono
   | [] => [mergedPow a k]
   | (b, j) :: rest =>
-      if a = b then
+      if NExpr.eqB a b then
         match mergedPow b (j + k) with
-        | (b', 1) => if b' = b then (b, 1) :: rest else insertAtom b' 1 rest
+        | (b', 1) => if NExpr.eqB b' b then (b, 1) :: rest else insertAtom b' 1 rest
         | (b', m) => (b', m) :: rest
       else match NExpr.compare a b with
         | .lt => mergedPow a k :: (b, j) :: rest
@@ -147,6 +217,7 @@ theorem insertAtom_eval {E : Type} [ScalarEnv E] (env : E) (aenv : ArrEnv) :
       simp only [insertAtom]
       split
       · next h =>
+          have h := (NExpr.eqB_iff a b).1 h
           subst h
           have hm := mergedPow_eval env aenv a (j + k)
           split
@@ -155,6 +226,7 @@ theorem insertAtom_eval {E : Type} [ScalarEnv E] (env : E) (aenv : ArrEnv) :
               simp only [Nat.pow_one] at hm
               split
               · next hbb =>
+                  have hbb := (NExpr.eqB_iff b' a).1 hbb
                   subst hbb
                   simp only [Mono.eval]
                   rw [Nat.pow_one]
@@ -195,7 +267,7 @@ theorem Mono.mul_eval {E : Type} [ScalarEnv E] (env : E) (aenv : ArrEnv) :
 def insertTermPos (m : Mono) (c : Nat) : Poly → Poly
   | [] => [(m, c)]
   | (m', c') :: rest =>
-      if m = m' then (m', c' + c) :: rest
+      if Mono.eqB m m' then (m', c' + c) :: rest
       else match compareMono m m' with
         | .lt => (m, c) :: (m', c') :: rest
         | _ => (m', c') :: insertTermPos m c rest
@@ -208,6 +280,7 @@ theorem insertTermPos_eval {E : Type} [ScalarEnv E] (env : E) (aenv : ArrEnv) (m
       simp only [insertTermPos]
       split
       · next h =>
+          have h := (Mono.eqB_iff m m').1 h
           subst h
           simp only [Poly.eval]
           rw [Nat.add_mul]
@@ -228,18 +301,55 @@ theorem insertTerm_eval {E : Type} [ScalarEnv E] (env : E) (aenv : ArrEnv) (m : 
   · next h => subst h; simp
   · exact insertTermPos_eval env aenv m c p
 
-/-- Polynomial sum. -/
-def Poly.add (p q : Poly) : Poly :=
-  p.foldl (fun acc t => insertTerm t.1 t.2 acc) q
+/-- Merge the term `(m, c)`, followed by the rest `k` of the left operand, into `q`: at the
+    first term of `q` not below `m`, add the coefficients of an equal monomial or put `m` first,
+    and continue with `k` on what is left of `q`. -/
+def mergeTerm (m : Mono) (c : Nat) (k : Poly → Poly) : Poly → Poly
+  | [] => (m, c) :: k []
+  | (m', c') :: rest =>
+      if Mono.eqB m m' then (m', c' + c) :: k rest
+      else match compareMono m m' with
+        | .lt => (m, c) :: k ((m', c') :: rest)
+        | _ => (m', c') :: mergeTerm m c k rest
+
+theorem mergeTerm_eval {E : Type} [ScalarEnv E] (env : E) (aenv : ArrEnv) (m : Mono) (c : Nat)
+    (k : Poly → Poly) (K : Nat) (hk : ∀ q, Poly.eval env aenv (k q) = K + Poly.eval env aenv q) :
+    ∀ q : Poly, Poly.eval env aenv (mergeTerm m c k q)
+      = c * Mono.eval env aenv m + K + Poly.eval env aenv q
+  | [] => by simp only [mergeTerm, Poly.eval, hk]; omega
+  | (m', c') :: rest => by
+      simp only [mergeTerm]
+      split
+      · next h =>
+          have h := (Mono.eqB_iff m m').1 h
+          subst h
+          simp only [Poly.eval, hk]
+          rw [Nat.add_mul]
+          omega
+      · split
+        · simp only [Poly.eval, hk]; omega
+        · simp only [Poly.eval, mergeTerm_eval env aenv m c k K hk rest]; omega
+
+/-- Polynomial sum: the terms of `p` merged into `q` in one pass (for sorted operands, the
+    sorted union with the coefficients of equal monomials added).  A zero coefficient inserts
+    nothing. -/
+def Poly.add : Poly → Poly → Poly
+  | [], q => q
+  | (m, c) :: p, q => if c = 0 then Poly.add p q else mergeTerm m c (Poly.add p) q
 
 theorem Poly.add_eval {E : Type} [ScalarEnv E] (env : E) (aenv : ArrEnv) :
     ∀ p q : Poly, Poly.eval env aenv (Poly.add p q) = Poly.eval env aenv p + Poly.eval env aenv q
   | [], q => by simp [Poly.add, Poly.eval]
   | (m, c) :: rest, q => by
-      show Poly.eval env aenv (Poly.add rest (insertTerm m c q)) = _
-      rw [Poly.add_eval env aenv rest, insertTerm_eval]
-      simp only [Poly.eval]
-      omega
+      simp only [Poly.add]
+      split
+      · next h =>
+          subst h
+          simp only [Poly.eval, Poly.add_eval env aenv rest q]
+          omega
+      · rw [mergeTerm_eval env aenv m c (Poly.add rest) (Poly.eval env aenv rest)
+          (fun q => Poly.add_eval env aenv rest q) q]
+        simp only [Poly.eval]
 
 /-! ## §5 Multiplication -/
 
@@ -466,7 +576,7 @@ theorem Poly.toExpr_eval {E : Type} [ScalarEnv E] (env : E) (aenv : ArrEnv) (p :
 def take (m : Mono) (c : Nat) : Poly → Nat × Poly
   | [] => (0, [])
   | (m', c') :: rest =>
-      if m = m' then
+      if Mono.eqB m m' then
         let k := min c c'
         (k, if c' - k = 0 then rest else (m', c' - k) :: rest)
       else
@@ -489,6 +599,7 @@ theorem take_eval {E : Type} [ScalarEnv E] (env : E) (aenv : ArrEnv) (m : Mono) 
       simp only [take]
       split
       · next h =>
+          have h := (Mono.eqB_iff m m').1 h
           subst h
           split
           · next h0 =>
@@ -807,7 +918,7 @@ theorem Poly.pow_eval {E : Type} [ScalarEnv E] (env : E) (aenv : ArrEnv) (p q : 
 /-! ## §13 The conditional -/
 
 def Poly.ifLt (x y a b : Poly) : Poly :=
-  if a = b then a else
+  if Poly.eqB a b then a else
   match Poly.isConst? x, Poly.isConst? y with
   | some p, some q => if p < q then a else b
   | _, _ =>
@@ -821,7 +932,7 @@ theorem Poly.ifLt_eval {E : Type} [ScalarEnv E] (env : E) (aenv : ArrEnv) (x y a
         then Poly.eval env aenv a else Poly.eval env aenv b := by
   unfold Poly.ifLt
   split
-  · next h => subst h; simp
+  · next h => have h := (Poly.eqB_iff a b).1 h; subst h; simp
   · split
     · next p q hx hy =>
         rw [Poly.isConst?_eval env aenv x hx, Poly.isConst?_eval env aenv y hy]
