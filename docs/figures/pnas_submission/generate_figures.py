@@ -728,8 +728,8 @@ def main() -> None:
         "generated_from_dirty_worktree": True,
         "figure_1_sources": [
             "GAPS_CAINXU_QCLA.md",
-            "FormalRV/Audit/GidneyEkera2021/GE2021_FAITHFULNESS_GAP_MAP.md",
-            "FormalRV/Audit/Gidney2025/GIDNEY25_FAITHFULNESS_GAP_MAP.md",
+            "FormalRV/Audit/GidneyEkera2021/Semantic/Reports/GE2021_FAITHFULNESS_GAP_MAP.md",
+            "FormalRV/Audit/Gidney2025/Semantic/Reports/GIDNEY25_FAITHFULNESS_GAP_MAP.md",
             "FormalRV/Audit/Gidney2025/Resource/ToffoliReproduction.lean",
         ],
         "figure_2_3_executable_sources": [

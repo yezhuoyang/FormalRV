@@ -234,7 +234,7 @@ corpus differential unchanged for listings without the new forms.
   Breakdown (VM call trace): runway preparation 2 x 463 s, IQFT 3.58 h, and the modular
   exponentiation all the rest: 506,616 windows (606 multiplications x 2 multiply-adds x 418) at
   326 s each, of which 323.8 s is `ge2021UnlookPhaseup` (99.31% of the runtime). Its source
-  (`60_GE2021.shared.prog`) applies one guarded `maskedPhaseFlips` CZ grid per output bit
+  (`GE2021.shared.prog`) applies one guarded `maskedPhaseFlips` CZ grid per output bit
   (W = 2048 passes of up to 2^(kL+kH) = 1,024 CZs, each pass 157.7 ms serial); the CZs are diagonal
   and commute, so the paper's measurement-based unlookup applies one grid whose mask is the XOR
   of the measured bits' columns. With one grid per window the same listing would take about

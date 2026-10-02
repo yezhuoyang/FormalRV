@@ -1,4 +1,0 @@
-#guard
-  ([(1,1),(2,2),(3,2)] : List (Nat × Nat)).all fun (numMults, numWin) =>
-    rep s!"load adds 0 Toffoli at ({numMults},{numWin}): loaded {rwLoadedToff 3 6 6 3 4 numMults numWin} = unloaded {rwModexpToff 3 6 6 3 4 numMults numWin}"
-      (rwLoadedToff 3 6 6 3 4 numMults numWin == rwModexpToff 3 6 6 3 4 numMults numWin)

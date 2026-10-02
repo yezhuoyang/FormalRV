@@ -5,9 +5,13 @@
 [![Lean 4](https://img.shields.io/badge/Lean-4.29.1-blue.svg)](https://github.com/leanprover/lean4/releases/tag/v4.29.1)
 [![Mathlib](https://img.shields.io/badge/Mathlib-v4.29.1-orange.svg)](https://github.com/leanprover-community/mathlib4)
 [![CI](https://github.com/yezhuoyang/FormalRV/actions/workflows/lean_action_ci.yml/badge.svg)](https://github.com/yezhuoyang/FormalRV/actions)
-[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](./LICENSE)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 📖 **API docs:** <https://yezhuoyang.github.io/FormalRV/>
+
+Local navigation: [documentation](docs/README.md) · [paper programs and proofs](FormalRV/Audit/README.md) · [machine specification](MachineSpectable.md).
+
+QPPM → QEC validation: [public family/instance resource workflow](FormalRV/Compile/VERIFIED_WORKFLOW.md).
 
 ▶ **New here?** Start with [`FormalRV.Shor.StandardShor`](FormalRV/Shor/StandardShor.lean) — the standard,
 textbook Shor + surface-code lattice surgery, curated as a four-step learning path
@@ -61,7 +65,7 @@ The smallest non-trivial slice of the whole stack: the verified **2-bit Cuccaro 
 restored), pushed through **every layer** onto a zoned hardware architecture, ending in a
 **re-runnable, machine-checked resource verdict**. Full detail — the complete OpenQASM, the full
 PPM program, the 192-SysCall schedule, and a self-verifying parameterized Lean file — lives in
-**[`Example/`](Example/)**. Run it (and re-run it for *your own* hardware) with:
+**[`Example/`](Example)**. Run it (and re-run it for *your own* hardware) with:
 
 ```bash
 lake env lean --run Example/Adder2EndToEnd.lean   # type-checks `schedule_fits` + prints the table below
@@ -126,7 +130,7 @@ honest status):
 
 Files are named for their content and kept small (topical modules behind a `<Name>.lean` umbrella).
 Name tokens like `Real`, `Faithful`, `Measured`, `Coherent`, `Ideal`, and `Weld` are **load-bearing
-audit vocabulary**, not informal labels — see [`GLOSSARY.md`](GLOSSARY.md) for the controlled
+audit vocabulary**, not informal labels — see [`GLOSSARY.md`](docs/reference/GLOSSARY.md) for the controlled
 vocabulary and naming conventions.
 
 ## Per-paper audit — claim vs. verified
@@ -182,6 +186,6 @@ Check a theorem's axioms with `#print axioms FormalRV.Shor_correct_var`
 
 ## License
 
-[MIT](./LICENSE) © 2026 John ye. Built on [mathlib](https://github.com/leanprover-community/mathlib4);
+[MIT](LICENSE) © 2026 John ye. Built on [mathlib](https://github.com/leanprover-community/mathlib4);
 the Shor layer ports [SQIR](https://github.com/inQWIRE/SQIR); `Qualtran/` bridges
 [Qualtran](https://github.com/quantumlib/Qualtran).

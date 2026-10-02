@@ -59,7 +59,7 @@ literal VM (`ftq_vm/sysprog.py`, 2026-09-27). Both are tested (§8). No canonica
   29 s lookup-add step, and parity removes most of that. The remaining gap to
   the paper is about 500×, and it is dominated by the merge model.
 
-So `60_GE2021.shared.prog` keeps its per-bit unlookup, and Lean is unchanged.
+So `GE2021.shared.prog` keeps its per-bit unlookup, and Lean is unchanged.
 The parity unlookup is a disclosed deviation used only in scratch. No proof
 covers it. The adoption order below still applies if this work resumes:
 
@@ -360,6 +360,43 @@ cifPar i n e P B  ↦  seq over i < n with P(i) of  (cif e(i) B)
 
 Proofs of the GE2021 rows remain with the GE2021 semantics session.
 
+### 7.1 Elaboration keeps an admitted parity as one node (2026-09-30)
+
+**Defect (found by formalrv-3c).** Requirement 1 held for `costN?` on a source `cifPar`, but
+`elabAt` unrolled every parity into its per-record `cif` chain. Every resource proof reads the cost
+of the *elaborated* program, so it charged the body once per selected record: a table-dependent
+count for an operation the compiler emits once.
+
+**Fix (user-approved, 2026-09-29).** `Circ.instantiate` keeps a parity whose body is a parity leaf
+that does not read the binder (`parKeeps v b := Circ.parBody b && v ∉ b.freeVars []`, exactly the
+bodies the surface admits) as one ground node. It has these parts:
+
+- a literal count;
+- the record index and the 0/1 selection as literal tables over the binder
+  (`GExpr.parTable`, an `ifLt` chain);
+- the body elaborated once.
+
+Any other parity still unrolls. `isGround` accepts exactly the node that elaboration builds, and
+`costN?` then charges the body once on the elaborated program too.
+
+- `elab_cifPar` has an if-form. It comes with `elab_cifPar_keep` (for `parKeeps v b = true`) and
+  `elab_cifPar_unroll` (for `false`).
+- Lemmas in `Elab.lean`:
+  - reading the tables back: `parTable_read`, `parSel_read`;
+  - taking a ground node apart: `isGround_cifPar_parts`;
+  - substitution: `substE_of_isGround_cifPar`, and `parKeeps_substE` (whether a parity stays one
+    node does not depend on substitutions that avoid the binder);
+  - the ground leaf's wires at any environment: `parLeaf_wires_env`.
+- `GroundSource.toBaseCom_elab_cifPar_unfold` replaces the old elaboration equality. The kept node
+  and the per-record loop lower to the same `BaseCom` at every reader environment. `GAt.cifPar_unfold`
+  keeps its statement.
+- **A parity's footprint (`Circ.wires`) holds its body once at `v = 0`**, as well as at every
+  selected record. That is where `costN?` and `opSupports` charge the body, whether or not a record
+  is selected. With a ground parity now reachable, Grover's `opSupports_mem_wires` (every
+  support wire is a wire of the circuit) needs this. `opSupports` itself is unchanged, because
+  `opSupports_countP_eq_costN_toff` pairs it with `costN?` for every circuit. `mem_wires_cifPar`
+  gains the disjunct `w ∈ b.wires ((v, 0) :: env)`. `writeWires` is unchanged.
+
 **Record discipline in the Lean parser** (agreed with the GE2021 semantics
 session, 2026-09-26). `QParamSpec/Parser.lean` checks records per gadget
 (`slotReadBeforeWrite`, own-base origins), so a callee that only reads its
@@ -403,10 +440,10 @@ with no new syntax:
      - `record_parity_text`;
      - `record_import`.
    - `progc --check` finds every checked-in `.qppm` unchanged, apart from the
-     `70_Gidney2025` difference that predates this change.
+     `Gidney2025` difference that predates this change.
    - The VM suites pass: 47 tests.
    - Lean `Circ`: parked (see Status).
-4. The canonical `60_GE2021.shared.prog` edit (§3); `.qppm` regenerated;
+4. The canonical `GE2021.shared.prog` edit (§3); `.qppm` regenerated;
    `check_paper_generation` rerun.
 5. That session re-proves `maskedPhaseParity`, `ge2021UnlookPhaseup`,
    `ge2021Unlookup` and the top row. The resource rows are updated on the

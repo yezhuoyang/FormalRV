@@ -298,10 +298,10 @@ Oracle: `compiler/test/r1_corpus_oracle.exe DIR [--chain] [--against DIR] [--out
 
 | Corpus | Result |
 |---|---|
-| `FormalRV/Examples` | 28/28 artifacts identical (with `95_FiveQubitCall`, `96_FiveQubitPrep`); with `--chain`, 37/37 sources agree with R1 (outputs and refusal messages) |
+| `FormalRV/Examples` | 28/28 artifacts identical (with `FiveQubitCall`, `FiveQubitPrep`); with `--chain`, 37/37 sources agree with R1 (outputs and refusal messages) |
 | `compiler/test` | with `--chain`, 77/77 sources agree with R1 |
 | `compiler/examples` | with `--chain`, 32/32 sources agree with R1 |
-| `60_GE2021`, `80_CainXu2026`, `70_Gidney2025` | identical to the frozen R1 baseline; Gidney2025's refusal message is identical |
+| `GE2021`, `CainXu2026`, `Gidney2025` | identical to the frozen R1 baseline; Gidney2025's refusal message is identical |
 
 The test and example directories contain some stale sibling `.qec` files that R1 itself no
 longer reproduces. The chain agrees with R1 on those sources too.
@@ -449,9 +449,9 @@ On 2026-09-26 every one of the 85 programs in the census was rendered by R1 and 
 evaluation (`validateHygienic`, gadgets included): **72 validate**, among them `DJ`, `Grover`,
 `MeasAdder` and `Shor`, and 13 are refused by `derive`. With recursion (below), on 2026-09-27,
 **81 of the 96 programs R1 renders validate**: the same 72, `GE2021`, both `Lookup`
-programs, five of the six recursive fixtures, and `97_FiveQubitRotation`. `CainXu2026`
+programs, five of the six recursive fixtures, and `FiveQubitRotation`. `CainXu2026`
 (`cxPhaseFixup`) and `RecursivePortPreservation` (a port read across a call) join the call
-effects row below. The four remaining sources (`Cuccaro`, `Gidney`, `ModMult`, `01_primer`)
+effects row below. The four remaining sources (`Cuccaro`, `Gidney`, `ModMult`, `primer`)
 are gadget libraries without a program body. The readers now accept a file without one, and
 `validateLibraryHygienic` validates all four (78 gadgets, three libraries renamed by R1):
 `compile_sound_library_hygienic` states that every printed gadget implements its renamed
@@ -501,7 +501,7 @@ either lookup finds. A parity family keeps its bands. This changed no R1 output.
 `CallLoopGuard` and `ReadOnlyLoopGuard`, needed it: R1 hides every earlier binding of a register
 at a loop that writes that register anywhere, while the Lean lookup bars only the slots the
 loop writes. All ten programs that keep a register validate, and
-`PassesSourceRegisterCertified` certifies `103_FiveQubitSourceRegister` end to end.
+`PassesSourceRegisterCertified` certifies `FiveQubitSourceRegister` end to end.
 
 Four changes took the count from 60 to 72, none of them to a layout rule:
 
@@ -553,7 +553,7 @@ slot, from the band `lookup` finds. A read resolves against a family by solving 
 the trip (the read's variables, or the affine solution at a constant) and placing the solution
 in the range by the facts: a loop binder whose range lies inside, or constants in order. The
 five lifted-export fixtures validate, and `PassesExportsCertified` certifies
-`100_FiveQubitExports.qec` in the kernel.
+`FiveQubitExports.qec` in the kernel.
 
 **Call effects.** A call used to bar every record slot below the callee's bindings. It now
 keeps the caller's bindings, hidden only where the callee's own entries hide them, and a loop or
@@ -566,7 +566,7 @@ every rule prepends and every read a derivation makes is answered above them. Th
 simulation then keeps them, and `rel_afterCall` unfreezes them in the caller. `RecordSelection`
 validates, and so does `CainXu2026`: `cxPhaseFixup` reads a loop's family across two calls and
 inside a loop that calls. `PassesCallEffectsCertified` certifies
-`101_FiveQubitCallEffects.qec` in the kernel. Ports still take a barrier after every call; the
+`FiveQubitCallEffects.qec` in the kernel. Ports still take a barrier after every call; the
 same construction applies to them.
 
 **Allocation.** The ideal semantics cannot see a forgotten ancilla: every check measurement
@@ -596,7 +596,7 @@ final cursors, and `ledger_sound_program` concludes `withinTotals` for a validat
 By evaluation, `totalsB` accepts every validated corpus program but `ConditionalIndices` and
 `ConditionalRotation`, whose headers count only the arm a parameter branch takes; the walk
 itself (`allocRun`) succeeds on 104 of the 105 rendered artifacts at their witness points
-(`50_Shor` exceeds the harness's time limit, since the walk unrolls every loop).
+(`Shor` exceeds the harness's time limit, since the walk unrolls every loop).
 Qubits are virtual (SSA); reusing them is the machine layer's job. Surgery geometry is out of
 scope by design: qubits are fully connected, and the machine layer routes a pair before each
 two-qubit gate.
@@ -613,7 +613,7 @@ self-call bars the recurrence's port slots `pbar` (`RecInfo.pbar`): empty when t
 no port, `*` otherwise; `pbarOK` checks that `pbar` covers every port entry of the finish at
 any actuals, and `rel_selfWeaken` uses it. `CallReturn`, `EffectLoop` and
 `RecursivePortPreservation` validate, and `PassesPortCallCertified` certifies
-`102_FiveQubitPortCall.qec` in the kernel: a `|T⟩` port prepared before a call and read after
+`FiveQubitPortCall.qec` in the kernel: a `|T⟩` port prepared before a call and read after
 it, and a port the callee prepared.
 
 **Guard masks.** After a guard or parameter branch, a slot its body prepares at a source slot
@@ -664,14 +664,14 @@ states the result for any certified code block.
 **Kernel-checked artifacts.** `Examples/CompilerExport/PassesLayoutValidation` proves
 `validateBody` accepts all eleven such bodies whose `.qec` is on disk, each file read by the
 kernel-checked reader (about 20 s of kernel time each). These include symbolically aliased
-multi-block merges (`20_ZZmerge`), loops and conditional frames. `PassesGeneralCode.certified`
+multi-block merges (`ZZmerge`), loops and conditional frames. `PassesGeneralCode.certified`
 completes one of them semantically: R1's `ArtifactGeneralCode.qec`, run against its own
 declared [[5,1,3]] code on the encoded input, simulates its source at every call budget. The
 others need a receipt for their code (Surface [[9,1,3]]). `PassesCallValidation` proves
 `validateProgram` accepts the three R1 artifacts with calls whose `.qec` is on disk
-(`94_PauliCall`, `40_GadgetLoop`, `parallel_frames`, about 69 s in total).
+(`PauliCall`, `GadgetLoop`, `parallel_frames`, about 69 s in total).
 `PassesCallCertified.certified` is the first certified artifact with calls:
-`Examples/FiveQubitCall/95_FiveQubitCall.qec`, a measuring gadget called on two [[5,1,3]]
+`Examples/FiveQubitCall/FiveQubitCall.qec`, a measuring gadget called on two [[5,1,3]]
 blocks. Every hypothesis is a kernel computation (`valid`, `rank`, `operands`,
 `obligations`) except the code block certificate. `ArtifactRead.lean` needed two missing
 constructor cases after the one-carrier refactor; `ArtifactReflection`'s stale object file was
@@ -682,17 +682,17 @@ ancilla ports: repeatedly (`ArtifactRepeatPreparation`), under runtime guards
 (`ArtifactGuardedPreparation`, `ArtifactGuardedOverwrite`), and a three-port `|CCZ⟩` on a
 code with two logical qubits per block (`MultiLogical`). `PassesPrepCertified.certified` is
 the first certified artifact with a magic-state preparation:
-`Examples/FiveQubitPrep/96_FiveQubitPrep.qec` prepares `|T⟩` on a logical-ancilla block of the
+`Examples/FiveQubitPrep/FiveQubitPrep.qec` prepares `|T⟩` on a logical-ancilla block of the
 [[5,1,3]] code, measures across the data block and that block, and reads the port out. Its
 delivery is the encoded preparation. `PassesRotationCertified.certified` is the first certified
-artifact with rotations: `Examples/FiveQubitRotation/97_FiveQubitRotation.qec` at `n = 2`,
+artifact with rotations: `Examples/FiveQubitRotation/FiveQubitRotation.qec` at `n = 2`,
 `e = 3`, a gadget whose loop prepares `|CCZ⟩`, measures across the data block and a port
 block, and rotates by `π/2^e` with a reservation growing with the binder (R1's padded pitch),
 then a rotation about `X̄`. `PassesHygieneCertified` validates `AutomaticRenaming/nested.qec`
-through hygiene and certifies `Examples/FiveQubitHygiene/98_FiveQubitHygiene.qec`, laid out
+through hygiene and certifies `Examples/FiveQubitHygiene/FiveQubitHygiene.qec`, laid out
 from a source in which R1 renamed a shadowing formal and a shadowing loop binder; the theorem
 is about the source as written. `PassesRecursionCertified` certifies
-`Examples/FiveQubitRecursion/99_FiveQubitRecursion.qec`: a gadget `walk(r)` that measures and
+`Examples/FiveQubitRecursion/FiveQubitRecursion.qec`: a gadget `walk(r)` that measures and
 corrects the data qubit and calls itself twice at `r - 1`, at `n = 2` and call budget 4 (the
 program's rank ceiling there). The larger programs (`GE2021`, `Lookup`, `MeasAdder`, `Shor`,
 `DJ`, `Grover`) validate by evaluation. Their kernel checks are not written yet.
@@ -1325,7 +1325,7 @@ both validators:
 
 - `compiler/examples` 22–25, 27–29 and 31, which read records through recursive, guarded,
   choice and embedded contexts;
-- the three papers, `60_GE2021`, `70_Gidney2025` and `80_CainXu2026`.
+- the three papers, `GE2021`, `Gidney2025` and `CainXu2026`.
 
 Neither validator accepts them yet. They are the coverage work of §7 and step 8, not a
 consequence of the split.
@@ -1392,7 +1392,7 @@ tree for other sessions. It goes in with a coordinated lake build. It follows §
 - **R1 defect fixed (§8.5, gap 2).** `dead_port_readout` returned before `store_after`, so a
   readout into a register kept in the source record register left its cell stale. It now
   stores, as every other write does. Only programs that combine the option with a kept register
-  change: `compiler/test/fixtures/translation/CallLoopGuard` and `70_Gidney2025`.
+  change: `compiler/test/fixtures/translation/CallLoopGuard` and `Gidney2025`.
 
 Evidence:
 
@@ -1400,7 +1400,7 @@ Evidence:
   dead-port-read --against`): every source agrees, outputs and refusal messages. That is
   `compiler/test` 77, `FormalRV/Examples` 48, `compiler/examples` 32 and the three papers.
 - **Default path**, without the option: chain and R1 agree on all 160 sources. Against the
-  pre-change baseline, the only differences are `60_GE2021` and `80_CainXu2026`, whose sources
+  pre-change baseline, the only differences are `GE2021` and `CainXu2026`, whose sources
   other sessions edited at 11:56.
 - **Lean validators on R1's `--opt dead-port-read` renders** (`eval/EvalReadout_*`, derive and
   split both):
@@ -1432,10 +1432,10 @@ steps on a refused loop.
   raw stop cursors and the canonical pitch normalise differently on clamp atoms (`1 - (1 - x)`).
   - `pitchOK` now compares normal forms of canonical forms on both sides (`sameValue`), which is
     sound by `eval_ce`.
-  - Result: **`60_GE2021` validates end to end**, derive and split, default and with
-    `dead-port-read`. So does **`80_CainXu2026`**. Every gadget is summarised and checked, and
+  - Result: **`GE2021` validates end to end**, derive and split, default and with
+    `dead-port-read`. So does **`CainXu2026`**. Every gadget is summarised and checked, and
     the body validates.
-- **Scoping (fixed): `70_Gidney2025`.** Its layout passed, but two scope checks refused it:
+- **Scoping (fixed): `Gidney2025`.** Its layout passed, but two scope checks refused it:
   - Gadget formals named like globals that other gadgets read (`addrBase`, `ppBase`, `cl`,
     `dlogBase`, …) fail `checkGadget`'s condition that formals are not globals. They also fail
     `Hygiene.gadgetOK` for R1's renaming, in 15 and 12 gadgets respectively.
@@ -1455,7 +1455,7 @@ steps on a refused loop.
       `vclosedB`, and `readsB` checks that the map is closed under calls.
     - Source: `Hygiene.binderOK`, `gadgetOK` and `alphaB` take `R`, and `eval_alpha` needs
       `readsClosedB R gs`.
-  - Result: **`70_Gidney2025` validates end to end**, derive and split. All three papers now
+  - Result: **`Gidney2025` validates end to end**, derive and split. All three papers now
     validate (`eval/EvalSplit_audit`, 5 minutes).
 
 **Record contexts in `compiler/examples` (fixed, 2026-09-28).** The eight programs `22`–`25`,

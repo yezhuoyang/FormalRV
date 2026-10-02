@@ -149,7 +149,7 @@ bound. Nothing here is trusted on our word — the proofs are re-checked every r
 
 ## Same QEC, different hardware — lattice surgery on NEUTRAL ATOMS
 
-The lattice-surgery layer above is hardware-agnostic. [`neutral_atom/`](neutral_atom/) compiles a
+The lattice-surgery layer above is hardware-agnostic. [`neutral_atom/`](neutral_atom) compiles a
 verified **distance-3 surface-code XX-merge** onto a **neutral-atom** zoned architecture with
 [ZAC](https://github.com/UCLA-VAST/ZAC) (HPCA 2025) and shows a **GIF of the atoms physically
 moving** (AOD pickup → entanglement zone → Rydberg `CZ` → return) to implement the merge — the

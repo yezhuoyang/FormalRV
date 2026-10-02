@@ -1,0 +1,2130 @@
+[
+ {
+  "name": "QParam: the .prog language",
+  "paths": "FormalRV/QParam/**",
+  "status": "core",
+  "purpose": "Syntax, elaboration and gate semantics of the QParam source language (.prog). The Ex* files are exercises, but Ex1_ParallelH, ExE_Loops, Ex1_HBandWires, ExH_QFT and ExA_Reversible are imported by the general rail.",
+  "add_here": "Language features and their semantics. Not examples: those go to FormalRV/Examples.",
+  "entry_points": "GateLang, Elab",
+  "level": "layer"
+ },
+ {
+  "name": "QParamSpec: specs and Hoare logic for .prog",
+  "paths": "FormalRV/QParamSpec/**",
+  "status": "core",
+  "purpose": "Spec language, parser, Hoare rules and the basis rail used to prove .prog gadgets against their specs. Two spec parsers/ASTs are live (Parser + Core/SpecAst, and QParamParser + QParamExpr + QParamAst): a migration in progress.",
+  "add_here": "Hoare rules under Hoare/, basis-state reasoning under Basis/, shared infrastructure under Core/.",
+  "entry_points": "Basis/Rail, Parser, Core/ProgramSource (the only reader of program stage folders), Core/SourceLoad",
+  "level": "layer"
+ },
+ {
+  "name": "Descent: .prog -> .qppm compilation in Lean",
+  "paths": "FormalRV/Descent/**",
+  "status": "core",
+  "purpose": "The Lean side of the .prog -> .qppm compiler. Descent/Passes is the current verified pass layer (twin of compiler/lib/passes.ml and pass_*.ml). The directory root holds the older Circ -> RotN -> PPM descent (CoherentPPM, compilePPM), superseded for the three papers but still targeted by QParamSpecPPM proofs.",
+  "add_here": "New pass proofs go to Descent/Passes (owner in flight: see owners). Do not extend the root-level CoherentPPM compiler.",
+  "entry_points": "Passes/ (see docs/design/PROG_TO_QPPM_PASSES.md)",
+  "level": "layer"
+ },
+ {
+  "name": "QParamPPM: the .qppm language",
+  "paths": "FormalRV/QParamPPM/**",
+  "status": "core",
+  "purpose": "Syntax and ground semantics of the Pauli-product-measurement language (.qppm).",
+  "add_here": "Language-level definitions only.",
+  "entry_points": "groundDenote, PauliAlgebra",
+  "level": "layer"
+ },
+ {
+  "name": "QParamSpecPPM: specs and certificates for .qppm",
+  "paths": "FormalRV/QParamSpecPPM/**",
+  "status": "active",
+  "purpose": "Spec satisfaction for .qppm programs. 148 of 455 flat files are in the default build; the other 307 are an older Lean-side production-compiler certificate framework (Certified*/Cited*/Scoped*/Guarded*/Closed*/Production*/Backward*) consumed almost only by Audit/CompilationApproximation_2026_09_05.",
+  "add_here": "Spec-satisfaction lemmas that the audits use. Check `status` before extending a Certified*/Scoped*/Closed* family.",
+  "entry_points": "ppmSpecSat_of_resourceLocal (the exact meta theorem)",
+  "level": "layer"
+ },
+ {
+  "name": "Compile: .qppm -> .qec and .qec -> .sysprog evidence",
+  "paths": "FormalRV/Compile/**",
+  "status": "active",
+  "purpose": "Two generations side by side. Generation 2 (current): Passes/ = verified .qppm -> .qec pass chain (twin of compiler/lib/lower_*.ml); SysPasses/ = staged .qec -> .sysprog chain (twin of compiler/lib/sysc_*.ml). Generation 1: 838 flat files of per-artifact translation validation of rules1.ml (R1) and rules2.ml (R2), of which the Artifact*, Native*, Code* and Pauli* families are still core.",
+  "add_here": "A proof about a compiler pass goes to Passes/ (.qppm -> .qec) or SysPasses/ (.qec -> .sysprog). Do not add new flat files to FormalRV/Compile.",
+  "entry_points": "Passes/README.md, SysPasses, ArtifactRead, ArtifactText, NativeFamilyArtifact",
+  "level": "layer"
+ },
+ {
+  "name": "QParamQEC: the .qec language",
+  "paths": "FormalRV/QParamQEC/**",
+  "status": "core",
+  "purpose": "Syntax, reader and resource model of the QEC-layer language (.qec). Qubits are virtual and fully connected; ancillas are SSA.",
+  "add_here": "Language-level definitions only.",
+  "entry_points": "File, Syntax, IdxRead, ResourceModel",
+  "level": "layer"
+ },
+ {
+  "name": "QParamSpecQEC: specs for .qec",
+  "paths": "FormalRV/QParamSpecQEC/**",
+  "status": "core",
+  "purpose": "Spec layer of .qec.",
+  "add_here": "",
+  "entry_points": "",
+  "level": "layer"
+ },
+ {
+  "name": "QParamSys: the .sysprog language",
+  "paths": "FormalRV/QParamSys/**",
+  "status": "core",
+  "purpose": "Syntax of the system-layer language (.sysprog): machine blocks, syscalls, routing, decode.",
+  "add_here": "Language-level definitions only.",
+  "entry_points": "",
+  "level": "layer"
+ },
+ {
+  "name": "QParamSpecSys: system resource certificates",
+  "paths": "FormalRV/QParamSpecSys/**",
+  "status": "active",
+  "purpose": "Resource specs and certificates for .sysprog. 104 of 502 flat files are in the default build; the other 398 back on-demand system resource audit suites driven by ftq_vm/audit*.py, scripts/CheckSystemResources.ps1 and CI by explicit module name.",
+  "add_here": "Check which suite consumes a module with `dependents` before changing it; tests and negative controls are mixed with library code.",
+  "entry_points": "Spec",
+  "level": "layer"
+ },
+ {
+  "name": "Audit: the paper audits",
+  "paths": "FormalRV/Audit/**",
+  "status": "active",
+  "purpose": "One folder per paper (Gidney2025, GidneyEkera2021, CainXu2026, Vanilla): authored .prog, generated stage folders, Resource/ and Semantic/. Layout rules are in AGENTS.md and checked by scripts/check_audit_layout.py. Semantic/Shared aggregates across papers; the de facto shared lemmas live in GidneyEkera2021.",
+  "add_here": "Paper evidence goes under <Paper>/Resource or <Paper>/Semantic/<subject>, with the Markdown index updated. A lemma that two papers need belongs in a general layer, not in a paper folder.",
+  "entry_points": "",
+  "level": "layer"
+ },
+ {
+  "name": "Examples: regression programs and algorithm proofs",
+  "paths": "FormalRV/Examples/**",
+  "status": "example",
+  "purpose": "About 136 case folders of five kinds: algorithm examples that core layers import (DJ, Grover, Lookup, MeasAdder, Primer, Shor); CompilerExport fixtures emitted by the OCaml test suite; QEC-layer regressions; about 80 off-build QParamSpecSys resource regressions checked on demand; six GE2021* component certificate lanes. Program stages here are live corpus inputs of scripts/check_staged_corpus.py and scripts/check_sysprog_specs.py.",
+  "add_here": "A reusable regression example: one folder Examples/<Name>/ with its .prog and generated stage folders. A passing example is not a paper result.",
+  "entry_points": "",
+  "level": "layer"
+ },
+ {
+  "name": "Shor: algorithm-level theory",
+  "paths": "FormalRV/Shor/**",
+  "status": "core",
+  "purpose": "Shor's algorithm: order finding, success probability, Ekera-Hastad, witnesses. Shor/Program and Shor/ProgramAdapters/Semantics also hold language-general Circ lowering and semantics that QParam, Descent and the audits import.",
+  "add_here": "Algorithm-level number theory and success probability. Language-general semantics should not be added under Shor/ProgramAdapters.",
+  "entry_points": "MainAlgorithm, VerifiedShor, Witness",
+  "level": "layer"
+ },
+ {
+  "name": "Arithmetic: gadget correctness",
+  "paths": "FormalRV/Arithmetic/**",
+  "status": "core",
+  "purpose": "Gate-level correctness of adders, modular adders, multipliers, lookup, windowing. Arithmetic/Corpus transports those facts onto the .prog files (it is a .prog-rail proof suite, not a second copy).",
+  "add_here": "A new arithmetic gadget gets its own subfolder; its .prog-level proof goes to Corpus.",
+  "entry_points": "",
+  "level": "layer"
+ },
+ {
+  "name": "QEC: codes and lattice surgery",
+  "paths": "FormalRV/QEC/**",
+  "status": "core",
+  "purpose": "CSS codes, GF(2) linear algebra, lifted-product code data, lattice surgery, the QEC kernel and its semantics.",
+  "add_here": "",
+  "entry_points": "CSSCode, GF2Linear, Kernel",
+  "level": "layer"
+ },
+ {
+  "name": "Core, PauliRotation, QFT, QPE, PPM",
+  "paths": "FormalRV/{Core,PauliRotation,QFT,QPE,PPM}/**",
+  "status": "core",
+  "purpose": "Foundations: symbolic arithmetic (Core/Symbolic), Pauli rotations, QFT, phase estimation, the older PPM syntax and semantics.",
+  "add_here": "",
+  "entry_points": "Core/Symbolic/Poly",
+  "level": "layer"
+ },
+ {
+  "name": "Small general layers",
+  "paths": "FormalRV/{Contract,Framework,Resource,System,Verifier,Tools,Qualtran}/**",
+  "status": "core",
+  "purpose": "Contracts, cost model, resource ledger, system machine model, verifier glue, the nexpr_canon executable (Tools).",
+  "add_here": "",
+  "entry_points": "",
+  "level": "layer"
+ },
+ {
+  "name": "OCaml compiler",
+  "paths": "compiler/**",
+  "status": "core",
+  "purpose": "One dune project, one flat library compiler/lib. Every stage has two implementations: .prog -> .qppm fused (prog, progc, ppmc) vs pass chain (passes, pass_*, prog_check, ppm_ssa); .qppm -> .qec rule table rules1 (R1) vs verified chain lower_*; .qec -> .sysprog rules2 (R2) + resource_schedule vs staged sysc_*. R1 and R2 are not dead: checked-in artifacts are their output.",
+  "add_here": "A new optimization is a pass in the chain of its stage (pass_*, lower_*, sysc_*), general for all programs, never a paper-specific compiler. Disposable output goes to compiler/_scratch.",
+  "entry_points": "docs/design/{PROG_TO_QPPM,QPPM_TO_QEC,QEC_TO_SYS}_PASSES.md",
+  "level": "layer"
+ },
+ {
+  "name": "FTQ VM",
+  "paths": "ftq_vm/**",
+  "status": "core",
+  "purpose": "Resource VMs for .sysprog: the current Python text VM (sysprog.py), the OCaml symbolic resource VM (ocaml/resource_vm.ml), and the legacy backend/ (YAML device programs and the parametric listing VM, the only part CI runs).",
+  "add_here": "VM changes are general, never for one paper. Full CainXu replays take about 30 GB: one at a time.",
+  "entry_points": "",
+  "level": "layer"
+ },
+ {
+  "name": "Scripts",
+  "paths": "scripts/**",
+  "status": "active",
+  "purpose": "Checkers, generators, audit wrappers and Lean scripts. scripts/program_sources.py is the only Python reader of program stage folders; scripts/codemap is this index.",
+  "add_here": "A checker that CI or agents run repeatedly. One-off probes belong in compiler/_scratch or the session scratchpad, not here.",
+  "entry_points": "program_sources.py, check_audit_layout.py, check_staged_corpus.py, codemap/codemap.py",
+  "level": "layer"
+ },
+ {
+  "name": "Documentation",
+  "paths": "docs/**",
+  "status": "active",
+  "purpose": "docs/design: current design of each pass chain; docs/maintenance: handoffs and consolidation records; docs/history: superseded plans; docs/codemap: the curated half of this index.",
+  "add_here": "Lasting documentation only. Paper evidence goes to the paper's Audit branch.",
+  "entry_points": "docs/design/*_PASSES.md, docs/design/PROGRAM_STAGE_FOLDERS.md",
+  "level": "layer"
+ },
+ {
+  "name": "Artifact text readers and reflection",
+  "paths": "FormalRV/Compile/Artifact{Data,IndexChars,IndexParse,Lines,Metadata,Read,Reflection,RenderChunks,SourceText,Surface,Text,TextChunks}.lean",
+  "status": "core",
+  "purpose": "Total reader/renderer for the .qppm/.qec surface, embedding artifact text as data, chunked kernel checks. The most widely imported family (ArtifactText 94 importers, ArtifactRead 40, ArtifactReflection 40, ArtifactSurface 22). New code that parses or embeds emitted artifacts goes here.",
+  "add_here": "",
+  "entry_points": "ArtifactRead (reader), ArtifactSurface (renderer), ArtifactText (embed_text commands via ProgramSource.readBytes), ArtifactReflection, ArtifactRenderChunks, ArtifactSourceText, ArtifactData",
+  "level": "component",
+  "inventory": "compile-flat-A-P"
+ },
+ {
+  "name": "Native plan resource validation (M5 endpoint)",
+  "paths": "FormalRV/Compile/Native*.lean",
+  "status": "core",
+  "purpose": "Independent Lean validation of the actual OCaml lowering plan: NativePlan* (leaf admission, allocation, headers, calls, records, recursion, windows) and NativeResource* (call-graph resource composition), with public endpoints. README.md names this the authoritative D1-D5 path; names are emitted verbatim by compiler/lib/lowering_plan_export.ml and scripts/CheckQecPlan.ps1.",
+  "add_here": "",
+  "entry_points": "NativeFamilyArtifact (family endpoint), NativeResourceAudit.certify (instance), NativeScopedArtifact, NativePlanArtifact.Certificate, NativeLocalContracts, NativeLoweringPlan (data schema)",
+  "level": "component",
+  "inventory": "compile-flat-A-P"
+ },
+ {
+  "name": "Symbolic index and bound arithmetic",
+  "paths": "FormalRV/Compile/{Index*,BoundInterval,BoundNormalization,Bounded*,ParentCount,PredicateLowering,ProductionPredicate,MachineResourceProduct,DeclarationCeiling}.lean",
+  "status": "active",
+  "purpose": "Natural-index normalization, scope invariance, interval and sum bounds, predicate shapes matching OCaml gexpr.ml. Shared with the Q..Z half (SymbolicBoundWalk, TableMax, ResourcePitch).",
+  "add_here": "",
+  "entry_points": "IndexNormalization, IndexScope (8 importers), IndexSumBounds, BoundInterval, ParentCount",
+  "level": "component",
+  "inventory": "compile-flat-A-P"
+ },
+ {
+  "name": "Signed Pauli matrix interpretation",
+  "paths": "FormalRV/Compile/{Addressed*,AmbientCommutation,Pauli*,ExactPauliAction}.lean",
+  "status": "core",
+  "purpose": "Concrete matrix semantics of virtual-addressed multi-block Pauli products; used by Compile/Passes.",
+  "add_here": "",
+  "entry_points": "AddressedPauliMatrix, PauliWordMatrix, AddressedExecution, AmbientCommutation",
+  "level": "component",
+  "inventory": "compile-flat-A-P"
+ },
+ {
+  "name": "Code declarations, rank and encoders",
+  "paths": "FormalRV/Compile/{Code*,CertifiedCodeBlock,Fast*,Exact{CodeEncoder,Matrix*},Encoding{Completeness*,Isometry},EncoderCompletenessFromRank,LogicalEncoder*,LogicalProjectorExistence,LogicalCommutation,DeclaredLogicalMatrices,Merged*,CheckedMergedDeclaration,CanonicalProduct,CanonicalStabilizer}.lean",
+  "status": "core",
+  "purpose": "Interpretation of the QEC `code` declaration as signed Paulis, GF(2) rank certificates, exact encoder isometries and completeness, merged-surgery code. 21 of 36 are reached by non-Examples consumers.",
+  "add_here": "",
+  "entry_points": "CodeInterpretation (13 importers), CodeRankCertificate, CertifiedCodeBlock / FastCertifiedCodeBlock, ExactCodeEncoder, CodeSelection (source-to-code association, emitted by OCaml), LogicalEncoderSearch",
+  "level": "component",
+  "inventory": "compile-flat-A-P"
+ },
+ {
+  "name": "Quantum register layouts",
+  "paths": "FormalRV/Compile/{Block*,Inventory*,LogicalSubsystem*,PartialLogical*,Disjoint*,InitialLogicalLayout,FlatAncillaLayout,LayoutSearch,PlacedBlockEncoding}.lean",
+  "status": "legacy",
+  "purpose": "Block tensor encoders, whole-inventory physical/logical charts, active/hidden logical subsystem splits, partial source-to-storage layouts. 36 of 50 are reached only through Examples.",
+  "add_here": "",
+  "entry_points": "BlockEncoding, BlockRegister, InventoryPhysicalLayout, LogicalSubsystem, PartialLogicalLayout, PartialLogicalShadow",
+  "level": "component",
+  "inventory": "compile-flat-A-P"
+ },
+ {
+  "name": "Cursor family (generated branch-local observation)",
+  "paths": "FormalRV/Compile/Cursor*.lean",
+  "status": "legacy",
+  "purpose": "Sept 7-8 generation that derives quantum registers, observations and replay laws from the lowering cursor. All 23 files are reached only through Examples/CompilerExport and the blanket registries.",
+  "add_here": "",
+  "entry_points": "CursorLogicalLayout, CursorRegister, CursorReachability",
+  "level": "component",
+  "inventory": "compile-flat-A-P"
+ },
+ {
+  "name": "Ideal preparation and delivery channels",
+  "paths": "FormalRV/Compile/{Preparation*(in root),PreparedHelperTrace,PhysicalPreparation,ObservedPreparationExecution,KrausDiagram,MagicStatePermutation,EmittedSignedDelivery,Encoded*Reset,CanonicalDelivery,CanonicalPreparation*}.lean",
+  "status": "active",
+  "purpose": "Kraus models for T/Y/CCZ preparation, delivery layout, trace/positivity, active-register observation. 11 of 29 are used by Compile/Passes.",
+  "add_here": "",
+  "entry_points": "PreparationExecution, PreparationStates, PreparationTrace (8 importers), CanonicalPreparation (10 importers), PreparationMatch",
+  "level": "component",
+  "inventory": "compile-flat-A-P"
+ },
+ {
+  "name": "Canonical T/Y injection and quarter rotation",
+  "paths": "FormalRV/Compile/{CanonicalCompatibleAxes,CanonicalDataDiscard,CanonicalHelperDiscard,CanonicalInjection*,CanonicalPaddedOperator,CanonicalQuarter*,CanonicalRotation,CanonicalTComposition,CanonicalTResetChannel,Certified{Injection,Rotation}Instrument,External*,InjectionRecordInstrument,NamedInjectionPreparation}.lean",
+  "status": "legacy",
+  "purpose": "Exact channel equations for the quarterRot / T-prefix source capsules with external records. All 20 are reached only through Examples.",
+  "add_here": "",
+  "entry_points": "CanonicalQuarterCorrect, CanonicalTComposition, CertifiedRotationInstrument",
+  "level": "component",
+  "inventory": "compile-flat-A-P"
+ },
+ {
+  "name": "Execution matching and replay semantics",
+  "paths": "FormalRV/Compile/{Execution{Encoding,Laws,Match,Observation,Simulation},EncodingSimulation,Dynamic{AtomCoverage,Preparation*,Replay*},Guarded*,Parametric{ControlFlow,Expansion,Replay},NestedReplayEquivalence,Canonical{Input,SourceExecution,LogicalAction}}.lean",
+  "status": "active",
+  "purpose": "Relational source/target execution over independently expanded trees, guarded/dynamic replay, loop expansion laws. Belongs with TranslationValidation/Validation* in the Q..Z half.",
+  "add_here": "",
+  "entry_points": "ExecutionMatch, ExecutionSimulation, CanonicalSourceExecution (7 importers), ParametricExpansion, GuardedTargetExecution",
+  "level": "component",
+  "inventory": "compile-flat-A-P"
+ },
+ {
+  "name": "Whole-file semantic certificate endpoints",
+  "paths": "FormalRV/Compile/{Artifact{Certification,FileQuantum,Quantum,Traversal},Checked{Artifact,Execution,PreparationExecution},Decoded*,CanonicalDecodedArtifact,CertifiedFuel,Encoded{Artifact,Execution},ExecutionCertification,DynamicFile*,File{Execution,Fuel,Quantum,Structure},ParametricFileCoverage,Physical{ActionRequirements,FileCoverage},Constructed{QuantumCoverage,Traversal}}.lean",
+  "status": "legacy",
+  "purpose": "Proof-producing file-level quantum certificates (several successive generations: Checked* -> DynamicFile* -> File* -> Artifact*Quantum). 23 of 28 reached only via Examples/CompilerExport.",
+  "add_here": "",
+  "entry_points": "CheckedExecution (12 importers), DynamicFileStructure (12), CertifiedFuel (16), ConstructedTraversal (8)",
+  "level": "component",
+  "inventory": "compile-flat-A-P"
+ },
+ {
+  "name": "Lean reference lowering walk",
+  "paths": "FormalRV/Compile/{Local*,Hierarchical*,Choice*,Guard{Exports,Lowering},LoweringHistory,CompilerContext,ContextHistory,Family*Context,EmbeddedContext,EnvironmentTransport,FactorCompilation,PortPreparation,DirectFrame}.lean",
+  "status": "active",
+  "purpose": "Executable Lean reference of R1 lowering with threaded allocation/binding context, through sequences, guards and parameter choices. 34 of 38 are in the closure of the Native endpoints (reached via NativeResource*).",
+  "add_here": "",
+  "entry_points": "LocalLowering (namespace shared by 14 files), HierarchicalLowering (namespace shared by 10 files), CompilerContext, ChoiceLowering",
+  "level": "component",
+  "inventory": "compile-flat-A-P"
+ },
+ {
+  "name": "Loop records, ports and reservations",
+  "paths": "FormalRV/Compile/{Loop*,CompiledLoop*,AffineLoop*,Descending*,Counter*,PortBarrier*,PortHistory}.lean",
+  "status": "active",
+  "purpose": "Loop-entry/exit contexts, record-family histories, port barriers, affine loop summaries, descending counters, the shared native loop reservation.",
+  "add_here": "",
+  "entry_points": "LoopBinderContext (7 importers), LoopBodySlots (6), LoopReservation (used by QParamSpecSys), LoopRecordSummary, LoopRenaming",
+  "level": "component",
+  "inventory": "compile-flat-A-P"
+ },
+ {
+  "name": "Calls, frames and relocation",
+  "paths": "FormalRV/Compile/{Call*,DeclarationCall,Declared{CallSignature,RecordCompilerCertificate},Linked*,Framed*,Frame{Composition,Traversal,TraversalBounds},ConstructedCallHistory,OpaqueRecords,Public*,{Band,Logical,Program}Relocation}.lean",
+  "status": "active",
+  "purpose": "QEC calling convention, simultaneous substitution, call entry/return contexts, resource-frame relocation in four namespaces. 27 of 43 reached only via Examples; the survivors of the Sept 19 pruning of the alternate retained-call compiler.",
+  "add_here": "",
+  "entry_points": "CallSubstitution (12 importers), CallReturn (7), CallFrame, CallConvention, ProgramRelocation, LogicalRelocation, CallSummary",
+  "level": "component",
+  "inventory": "compile-flat-A-P"
+ },
+ {
+  "name": "Placement and allocation ledgers",
+  "paths": "FormalRV/Compile/{Placed*(except PlacedBlockEncoding),AllocationExtent,OriginAllocationLedger,AffinePlacement}.lean",
+  "status": "active",
+  "purpose": "Allocation readiness at the actual placement, sparse replay, origin ledgers.",
+  "add_here": "",
+  "entry_points": "PlacedAllocation, PlacedSequenceReplay, PlacedRecursiveHistory, AllocationExtent",
+  "level": "component",
+  "inventory": "compile-flat-A-P"
+ },
+ {
+  "name": "Syntax comparison",
+  "paths": "FormalRV/Compile/{*SyntaxComparison,FlatBodyComparison,ComparedProgramSyntax,CanonicalProtocolNormalization}.lean",
+  "status": "active",
+  "purpose": "Finite structural matchers between scoped lowering and emitted body syntax.",
+  "add_here": "",
+  "entry_points": "FlatBodyComparison, EmittedSyntaxComparison, PrimitiveSyntaxComparison",
+  "level": "component",
+  "inventory": "compile-flat-A-P"
+ },
+ {
+  "name": "Source effects",
+  "paths": "FormalRV/Compile/Effect*.lean",
+  "status": "active",
+  "purpose": "Source gadget write-effect inference and its use at loop entry / port return; belongs with Source* in the Q..Z half. EffectInference is named by compiler/test/source_passes.ml.",
+  "add_here": "",
+  "entry_points": "EffectInference.checked_sound / infer_checked",
+  "level": "component",
+  "inventory": "compile-flat-A-P"
+ },
+ {
+  "name": "Syndrome extraction",
+  "paths": "FormalRV/Compile/{Extraction*,DirectExtraction,ContractedExtraction,EmittedExtraction}.lean",
+  "status": "active",
+  "purpose": "Extraction circuit validation, storage bands, decoder resources, contracted-extraction opt-in. 6 of 12 are outside the root build (ExtractionCertificateCommand, CursorSSA, Loops, Sequence, SequenceSSA, Targets).",
+  "add_here": "",
+  "entry_points": "ExtractionStorage (12 importers), DirectExtraction, EmittedExtraction (emitted by OCaml), ContractedExtraction (used by QParamSpecSys)",
+  "level": "component",
+  "inventory": "compile-flat-A-P"
+ },
+ {
+  "name": "Physical protocol lane (encoder words, maintenance, preparation regions)",
+  "paths": "FormalRV/Compile/{Encoder{Backwards,Channels,CodeContract,Conjugation,Execution,Maintenance,PrimitiveRefinement,SingleRefinement,WirePlacement,ZeroState},Maintenance*,Preparation{Region,RolePermutation,SourceRegion}}.lean",
+  "status": "unknown",
+  "purpose": "Sept 10-12 lane: backwards tableau validation of encoder Clifford words, maintenance instrument, complete preparation regions. None of the 15 is in the root build; consumers are non-root Examples dirs (EncoderPhase, EncoderWords, CompiledMaintenance, StreamingMaintenance, IdleMaintenance, SignedExtraction) and compiler/test/css_prep_validation.ml.",
+  "add_here": "",
+  "entry_points": "EncoderCodeContract, MaintenanceQuantum, MaintenancePrimitives, PreparationRegion",
+  "level": "component",
+  "inventory": "compile-flat-A-P"
+ },
+ {
+  "name": "Current documentation",
+  "paths": "FormalRV/Compile/{README,COMPLETION_PLAN,PASS_ARCHITECTURE,VERIFIED_WORKFLOW,D5_RELEASE,SOURCE_COVERAGE,LOCAL_PROTOCOL_CONTRACTS,RESOURCE_CONTRACT,ROTATION_CONTRACT,SERVICE_PORT_DESIGN,ARTIFACT_CERTIFICATES}.md",
+  "status": "active",
+  "purpose": "README is the entry point; COMPLETION_PLAN is the authoritative M5 roadmap; VERIFIED_WORKFLOW documents the public command; RESOURCE_CONTRACT (234 KB) is the system resource contract.",
+  "add_here": "",
+  "entry_points": "",
+  "level": "component",
+  "inventory": "compile-flat-A-P"
+ },
+ {
+  "name": "Checkpoint and history documents",
+  "paths": "FormalRV/Compile/{*_CHECKPOINT,COMPLETION_HISTORY_*,PROGRESS_AUDIT_2026_09_19,PROOF_PRUNING_2026_09_19,REVIEW_HANDOFF}.md",
+  "status": "legacy",
+  "purpose": "31 per-step checkpoints (Sept 17-19), 3 superseded plan archives (640 KB), a 90 KB handoff, a progress audit and the pruning record. README itself warns they may describe retired APIs.",
+  "add_here": "",
+  "entry_points": "",
+  "level": "component",
+  "inventory": "compile-flat-A-P"
+ },
+ {
+  "name": "Passes: verified .qppm->.qec pass chain (current generation)",
+  "paths": "FormalRV/Compile/Passes/*.lean",
+  "status": "core",
+  "purpose": "Rulebook and soundness proofs for the staged chain L2 hygiene, L3 desugar, L4 select, optional readout/fuse passes, L5 layout (split into S6 resolve and S7 allocate), translation validation and the allocation ledger. Lean-to-OCaml mapping (stated in Passes/README.md and the lower_*.ml headers): Desugar <-> lower_desugar.ml; Select/SelectSound <-> lower_select.ml + lower_ir.ml (VQEC); ReadoutPass/ReadoutTemplate <-> lower_readout.ml; FusePass/FusePassSound/Fuse*/Ccz*/Toffoli*/Hadamard*/FusionAlgebra <-> lower_fuse.ml; Resolved <-> lower_resolve.ml + lower_ssa.ml; Allocated/Allocation/AllocationSound <-> lower_alloc.ml; LayoutRules/LayoutDerive/LayoutPitch/LayoutCall/LayoutConv <-> rules1.ml helpers the chain reuses (loop_entry, lift_exports, slot_width, Recursive_contract); Hygiene <-> qppm_hygiene.ml; CallScope <-> qppm_call_scope.ml; EndToEnd/FrontPasses/Validate*/Certify* <-> lower_passes.ml driver; optional pass names <-> optional_passes.ml. New .qppm->.qec proof code belongs here. Sole external consumers: 15 Examples/CompilerExport/Passes*.lean modules.",
+  "add_here": "",
+  "entry_points": "EndToEnd.compile_sound; Certify.compile_sound_certified(_hygienic); Validate.validateProgram / validateLibrary / validateHygienic; LayoutDerive.derive + derive_sound; AllocationSound.ledger_sound; LayoutSplitValidate.compile_sound_program_split; QecSemantics (per-statement .qec semantics); WireView; KernelEq",
+  "level": "component",
+  "inventory": "compile-flat-Q-Z+passes"
+ },
+ {
+  "name": "SysPasses: staged .qec->.sysprog chain (current generation)",
+  "paths": "FormalRV/Compile/SysPasses/*.lean",
+  "status": "active",
+  "purpose": "Soundness of the staged compiler's checkers (docs/design/QEC_TO_SYS_PASSES.md). Mapping from the module headers: Syscall <-> sysc_syscall.ml (P4) + sysc_check.ml (C4), and sysc_lean.ml emits Lean terms that import it; Reorder and SyscallOrder <-> sysc_schedule.ml (P6); Capacity <-> sysc_schedule.ml fits/commit (C6); Layout <-> sysc_alloc.ml (P5); Ladder <-> sysc_templates.ml check_dispatch/check_merge (C2). No Lean twin yet for sysc_admit, sysc_expand, sysc_stab, sysc_lin, sysc_opt, sysc_machine, sysc_prep. Imports only Mathlib, has no aggregator and is not in the root build. New .qec->.sysprog proof code belongs here, not in flat System*.",
+  "add_here": "",
+  "entry_points": "Syscall.check, check_runs, check_unit_no_leak; SyscallOrder; Reorder; Layout; Capacity; Ladder",
+  "level": "component",
+  "inventory": "compile-flat-Q-Z+passes"
+ },
+ {
+  "name": "R2 system certificates (flat System*, legacy generation)",
+  "paths": "FormalRV/Compile/System*.lean",
+  "status": "legacy",
+  "purpose": "Translation validation and ideal quantum semantics of rules2.ml (R2) .sysprog output: surgery/extraction blocks, check primitives and addressing, tensor/permutation embedding, frame execution, guard assembly, native-address execution, physical readers and channels, preparation/encoder plans, magic delivery, decode-batch scope. 14 are in the root build (SystemConsumer, SystemSurgery, SystemSurgeryQuantum, SystemSurgeryTensor, SystemExtraction, SystemPrimitive, SystemPhasePrimitive, SystemControlled, SystemTensorEmbedding, SystemTensorPermutation, SystemSites, SystemDeliveryPorts, SystemMagicPreparation, SystemMagicResources); 90 are not. Related OCaml by subject (not verified line by line): rules2.ml, system_contracts.ml, decode_batch.ml, css_prep.ml, ancilla_prepare.ml, preparation_outline.ml, factory_decl.ml, service_ports.ml.",
+  "add_here": "",
+  "entry_points": "SystemSurgery, SystemExtraction, SystemConsumer (built by CI workflow line 192); SystemTensorEmbedding / SystemTensorPermutation (Pauli tensor transport); SystemPhysicalSuccess (8 importers)",
+  "level": "component",
+  "inventory": "compile-flat-Q-Z+passes"
+ },
+ {
+  "name": "QEC-file admission checks (flat Qec*)",
+  "paths": "FormalRV/Compile/Qec*.lean",
+  "status": "active",
+  "purpose": "Lean counterparts of the per-concern .qec admission modules shared by the R1 output gate and R2 input. By name and doc string: QecScalarScope <-> qec_scalar_scope.ml; QecGlobalCapacity <-> qec_global_capacity.ml; QecDataCapacity <-> qec_data_capacity.ml; QecCallRecords <-> qec_call_records.ml; QecCallProjection <-> qec_call_arguments.ml; QecFamilyScope/QecFamilyExtent <-> qec_families.ml; QecOperandFamilies <-> qec_operand_families.ml; QecSplitBinding <-> qec_split_binding.ml; QecRecursiveScope <-> recursive_contract.ml; QecPhysicalCapacity (physical totals). The four Qec*Control files (ControlEffects, FrameControl, ReadoutControl, SystemControl) are QEC->System control composition and belong with R2. Outside the root build: QecControlEffects, QecFrameControl, QecReadoutControl, QecSystemControl, QecFamilyExtent, QecOperandFamilies, QecSplitBinding.",
+  "add_here": "",
+  "entry_points": "QecGlobalCapacity.checkFile, QecDataCapacity.checkFile, QecScalarScope, QecPhysicalCapacity (all named in emitted certificates from lowering_plan_export.ml)",
+  "level": "component",
+  "inventory": "compile-flat-Q-Z+passes"
+ },
+ {
+  "name": "Scoped lowering mirror (flat Scoped*)",
+  "paths": "FormalRV/Compile/Scoped*.lean",
+  "status": "legacy",
+  "purpose": "Scope-aware Lean re-implementation of R1's lowering walk with origin-tagged records and ports: leaves, sequences/programs, control/choice, loops (25 files), recursion, record/port histories, contexts and budgets. 36 are needed transitively by an OCaml-emitted certificate, Passes or CI; 59 are alive only through Examples and root registration; the Loop family has none in the first group.",
+  "add_here": "",
+  "entry_points": "ScopedSparseReplay (10 importers), ScopedLoopLowering, ScopedProgramLowering, ScopedRecursiveCorrect",
+  "level": "component",
+  "inventory": "compile-flat-Q-Z+passes"
+ },
+ {
+  "name": "Record histories and symbolic lookup (flat Record*, Symbolic*)",
+  "paths": "FormalRV/Compile/{Record*,ReturnedRecordBinder,SelectorSyntaxComparison,SymbolicFamily*,SymbolicLoop*,SymbolicRecordLookup,SymbolicSelectorRange,SymbolicPorts}.lean",
+  "status": "legacy",
+  "purpose": "Newest-writer record ledger and families (RecordLedger, RecordFamilies), the compositional record compiler receipts (RecordCompiler* 13, RecordContext* 7) and proof-producing symbolic last-writer lookup mirroring R1's export and selector logic. The same subject is covered again by Passes/LayoutRules lookup and Passes/Resolved.",
+  "add_here": "",
+  "entry_points": "RecordFamilies (8 importers), RecordLedger, SymbolicFamilySelector, SymbolicLoopAffine, SymbolicRecordLookup",
+  "level": "component",
+  "inventory": "compile-flat-Q-Z+passes"
+ },
+ {
+  "name": "Recursion admission and recurrences (flat Recursive*, Ranked*, Reported*, SelfCallMultiplicity)",
+  "paths": "FormalRV/Compile/{Recursive*,Ranked*,Reported*,SelfCallMultiplicity}.lean",
+  "status": "active",
+  "purpose": "Checks of R1's recursive contract: rank-decreasing self calls, the recursion report emitted by compiler/bin/export_recursion.ml, resource envelopes, recursive choice arms and recursive record summaries. OCaml counterpart: recursive_contract.ml and Rules1.recursive_stub. Passes/Validate (recOK, recursiveSummary) covers the same contract in the new chain.",
+  "add_here": "",
+  "entry_points": "RecursiveResourceCheck and ReportedSourceMultiplicity (named in emitted certificates); RecursiveRecordCompiler (9 importers); RecursiveRecordSelector",
+  "level": "component",
+  "inventory": "compile-flat-Q-Z+passes"
+ },
+ {
+  "name": "Source-side (.qppm) semantics and normalization (flat Source*)",
+  "paths": "FormalRV/Compile/Source*.lean",
+  "status": "active",
+  "purpose": "Independent source execution/expansion, scope, effects, call fuel, and the source admission and renaming checks. Lean twins of qppm_admission.ml (SourcePasses), qppm_hygiene.ml and qppm_scope.ml (SourceFormalRenaming, SourceLoopNormalization, SourceNormalization, SourceScope) and qppm_effects.ml (SourceEffects). Overlaps Passes/Hygiene.",
+  "add_here": "",
+  "entry_points": "SourceExecution, SourceScope, SourceComposition, SourceFormalRenaming.checkFile, SourceFileEquality.source_eq_of_beq (used by emitted certificates), SourceIndex",
+  "level": "component",
+  "inventory": "compile-flat-Q-Z+passes"
+ },
+ {
+  "name": "Target-side (.qec) decoding and replay (flat Target*, Sparse*Replay*, Validat*)",
+  "paths": "FormalRV/Compile/{Target*,Sparse*,SingleTripLoop,Validat*,TranslationValidation,TraversalCoverage}.lean",
+  "status": "active",
+  "purpose": "Independent execution view of the emitted QEC tree (TargetExecution recognises R1's eight-statement block as a unit), compositional decoding receipts, sparse replay with reservation gaps, and the top-level translation validation of R1 measurement blocks (TranslationValidation, ValidatedSurgery/Adaptive/Sequence, ValidationTraversal). Emitted by lean_export.ml and compiler/bin/export_lean.ml. Passes/QecSemantics gives per-statement semantics that replaces the block-recognising TargetExecution.",
+  "add_here": "",
+  "entry_points": "TranslationValidation, ValidationTraversal, ValidatedSequence, ValidatedAdaptive (all named in OCaml emitters); TargetComposition (13 importers); TargetExecution; SparseReplayCoverage",
+  "level": "component",
+  "inventory": "compile-flat-Q-Z+passes"
+ },
+ {
+  "name": "Resource windows, reservations and bounds",
+  "paths": "FormalRV/Compile/{Resource*,Reservation*,SymbolicBound*,SymbolicCall*,ScalarEnvironmentAgreement,ServicePorts,VirtualLayout,ZeroFrame,TableMaxReadControls,RelocatedParentCount,ReplayAllocationTransport}.lean",
+  "status": "active",
+  "purpose": "Four-namespace allocation windows, loop pitch, relocation frames and interval analysis of R1's symbolic bound walk. By name: ResourceFrame <-> resource_frame.ml; ServicePorts <-> service_ports.ml; SymbolicBoundWalk <-> R1 bound walk (compiler/test/bound_walk_export.ml); ResourcePitch <-> resource_schedule.ml / loop_reservation.ml.",
+  "add_here": "",
+  "entry_points": "ReservationTraversal (9 importers), ResourcePitch, SymbolicBoundWalk, ReservationProducer, ResourceContract",
+  "level": "component",
+  "inventory": "compile-flat-Q-Z+passes"
+ },
+ {
+  "name": "Stabilizer-code, magic and observation foundations",
+  "paths": "FormalRV/Compile/{Signed*,Selected*,Rotation*,Surgery*,RelocatedSurgery*,ScheduledExtraction,ReachableMergeSigns,SpectatorReset,ResetComposition,WireObservation*,SparseEncodingCompleteness}.lean",
+  "status": "core",
+  "purpose": "Quantum-semantic lemmas independent of any one compiler generation: signed Pauli matrices and codespace existence, signed extraction, the R1 surgery template (SurgeryEmission, the same subject as Passes/SurgeryTemplate), magic delivery and T/CCZ resource observation, selected-data instruments, exact rotations, wire-chart partial traces. Passes/ imports RotationPrimitive from here and A..P foundations (AddressedPauliMatrix, CanonicalPreparation, CertifiedCodeBlock, BlockRegisterChecks, CanonicalSourceExecution, CanonicalPreparationChart, AddressedActionComplete).",
+  "add_here": "",
+  "entry_points": "SignedPauliMatrix, SignedExtraction (12 importers), RotationPrimitive, WireObservationChart, WireObservationOperators, SelectedTChannel, SurgeryEmission",
+  "level": "component",
+  "inventory": "compile-flat-Q-Z+passes"
+ },
+ {
+  "name": "Compile documentation (47 Markdown files in the flat directory)",
+  "paths": "FormalRV/Compile/*.md",
+  "status": "legacy",
+  "purpose": "README, PASS_ARCHITECTURE, COMPLETION_PLAN, VERIFIED_WORKFLOW, RESOURCE_CONTRACT and about 35 *_CHECKPOINT / COMPLETION_HISTORY records of the Sept 5-22 M5 effort. README and PASS_ARCHITECTURE describe only generation 1 and mention neither Passes/ nor SysPasses/.",
+  "add_here": "",
+  "entry_points": "",
+  "level": "component",
+  "inventory": "compile-flat-Q-Z+passes"
+ },
+ {
+  "name": "QParamPPM - .qppm language",
+  "paths": "FormalRV/QParamPPM/*.lean",
+  "status": "core",
+  "purpose": "AST (Ast), reader (File, Parser), printer (Render), semantics (Denote, Instrument, ToCirc), and the per-gate channel proofs (QuarterRot*, GenericT*/GenericQuarter*, Pauli*, T*, MeasureResetCore, JunkForget, RotMerge*). New .qppm syntax or ground semantics goes here.",
+  "add_here": "",
+  "entry_points": "QParamPPM.Ast, QParamPPM.File (reader), QParamPPM.Render, QParamPPM.Denote, QParamPPM.Instrument, QParamPPM.ScopedCalls (12 importers), QParamPPM.Synthesis, QParamPPM.ToCirc",
+  "level": "component",
+  "inventory": "qparamspec-sys-ppm"
+ },
+ {
+  "name": "QParamQEC - .qec language",
+  "paths": "FormalRV/QParamQEC/*.lean",
+  "status": "core",
+  "purpose": "Executable QEC syntax (Syntax, 129 importers), full-file reader (File, 3,537 lines), index expressions (IdxExpr, IdxRead, OfGExpr), layout and resource model, printer (Render), plus 8 *Pins/Controls leaf checks imported only by FormalRV.lean.",
+  "add_here": "",
+  "entry_points": "QParamQEC.Syntax, QParamQEC.File, QParamQEC.FromQec, QParamQEC.IdxExpr/IdxRead, QParamQEC.ResourceModel, QParamQEC.TableMax, QParamQEC.DelimitedText (shared with QParamSys)",
+  "level": "component",
+  "inventory": "qparamspec-sys-ppm"
+ },
+ {
+  "name": "QParamSpecQEC - .qec resource spec",
+  "paths": "FormalRV/QParamSpecQEC/{Spec,Pins}.lean",
+  "status": "core",
+  "purpose": "Counted cost of a .qec program and its pins against the file's own resource line.",
+  "add_here": "",
+  "entry_points": "QParamSpecQEC.Spec",
+  "level": "component",
+  "inventory": "qparamspec-sys-ppm"
+ },
+ {
+  "name": "QParamSys - .sysprog reader",
+  "paths": "FormalRV/QParamSys/*.lean",
+  "status": "core",
+  "purpose": "Parser (1,128 lines), FromSys reflection (14 importers), round-trip checks (RoundTrip, ChunkedRoundTrip, TableMaxRoundTrip). EmittedRoundTrip is a non-root leaf control named in scripts/ReviewQecExamples.ps1.",
+  "add_here": "",
+  "entry_points": "QParamSys.Parser, QParamSys.FromSys",
+  "level": "component",
+  "inventory": "qparamspec-sys-ppm"
+ },
+ {
+  "name": "QParamSpecSys core (root build)",
+  "paths": "FormalRV/QParamSpecSys/{Spec,Check,Laws,Bounds,BoundsProofs,OccupancyProofs,Schedule,ScheduledResources,StructuredResources,VerifiedResources,IndexedSchedule,Lifetimes,Materialize*,Machine*,HeaderTiming,ParameterScope,RangeEncoding,StableSort}.lean",
+  "status": "core",
+  "purpose": ".sysprog resource specification: Spec (2,254 lines), checker, laws, bounds, schedule, lifetimes, machine contract and units. The 7 tracked files are here (Pins.lean is tracked but deleted in the working tree).",
+  "add_here": "",
+  "entry_points": "QParamSpecSys.Spec, Check, Laws, Bounds, Schedule, Lifetimes, Materialize (18 importers), ParameterScope (29 importers), MachineContract, MachineUnits",
+  "level": "component",
+  "inventory": "qparamspec-sys-ppm"
+ },
+ {
+  "name": "QParamSpecSys certificate commands",
+  "paths": "FormalRV/QParamSpecSys/{ResourceCertificateCommand,ResourceReflection,TextResourceAudit,AuthoredResourceSpec,NamedResourceSpec,ParametricResourceSpec,ProgramResourceBounds,Pool*,VMResources,NormalizedResourceCertificate,StaticResourceContract,SpecificationInput,NamedOperandTemplate}.lean",
+  "status": "core",
+  "purpose": "The `sys_certify_*` / vm_certificate elaboration commands and the text audit they read; described in FormalRV/QParamSpecSys/VM_CERTIFICATES.md. ResourceCertificateCommand has 146 importers and is the hub every example suite goes through.",
+  "add_here": "",
+  "entry_points": "QParamSpecSys.ResourceCertificateCommand, TextResourceAudit (25 importers), ResourceReflection, ProgramResourceBounds, SpecificationInput",
+  "level": "component",
+  "inventory": "qparamspec-sys-ppm"
+ },
+ {
+  "name": "QParamSpecSys call/lifetime/service/source contracts",
+  "paths": "FormalRV/QParamSpecSys/{*Call*,Lifetime*,*Ownership*,Owned*,Borrowed*,*Service*,Factory*,Source*,PrimitiveSource*,*Clock*,Protocol*,*Decode*,RecordChannel*}.lean",
+  "status": "active",
+  "purpose": "Compositional admission proofs for gadget calls: call memory, leases and lifetimes, service reservations (decoder/factory/routing), source completion, clocks, decode protocol. 78 of ~240 are in the root build; the rest are built on demand by ftq_vm/audit.py suites (CallMemory, CallReadiness, LeaseTransfer, CallReturn, LifetimeFraming, LifetimeInterleaving, GadgetServices, SystemScheduling, CallCompletion).",
+  "add_here": "",
+  "entry_points": "CallMemory, CallServiceContract, CallLifetimeContract, LifetimeFrame, LifetimeFraming, SourceServices (21 importers), SourceCompletion, ClockServices (19 importers), DeclaredLowerBounds (29 importers), GadgetServices, GadgetServiceSpec, Protocol",
+  "level": "component",
+  "inventory": "qparamspec-sys-ppm"
+ },
+ {
+  "name": "QParamSpecSys guarded instrument and public interface",
+  "paths": "FormalRV/QParamSpecSys/{Guarded*,SystemGuard*,SystemInstrument*,SystemPath*,System*,Public*,ScopedInstrumentSchedule}.lean",
+  "status": "active",
+  "purpose": "Branch-sensitive (guarded) system semantics and the `resource_interface` public gadget contract. 89 modules, none in the root build. Consumers: Examples/GuardedInstrument, GuardedNamedPorts, CompactGuardedFrames, CompiledTextGuards, PublicGadgetInterface, and Compile/System{Frame,Guard}* (also non-root).",
+  "add_here": "",
+  "entry_points": "SystemInstrument, SystemGuardProgram, PublicGadgetContract, PublicProtocolContract, PublicRoutingContract",
+  "level": "component",
+  "inventory": "qparamspec-sys-ppm"
+ },
+ {
+  "name": "QParamSpecSys tests and controls",
+  "paths": "FormalRV/QParamSpecSys/{*Tests,*Controls,ControlTests,WitnessProofs}.lean",
+  "status": "example",
+  "purpose": "Leaf regression and negative-control modules. Only ControlTests is in the root build; 12 are named in scripts/CheckSystemResources.ps1, CI, or ftq_vm; 13 are named by no driver.",
+  "add_here": "",
+  "entry_points": "",
+  "level": "component",
+  "inventory": "qparamspec-sys-ppm"
+ },
+ {
+  "name": "QParamSpecPPM root-build library",
+  "paths": "FormalRV/QParamSpecPPM/{Spec,SpecParse,FromQppm,Pins,Census,SourceSpecs,CleanLowering,LoweringComposition,Approximation,Obligation,*Obligation,Pending*,GateDictionary*,*Capsule*,Generic*,Primitive*,Outcome*,Approximate*,Allocated*,*Surface,...}.lean",
+  "status": "core",
+  "purpose": ".qppm spec language, parsed-spec reader, lowering/approximation relation (LowersUpToJunkOn), per-gate capsules and gate dictionary, outcome/error emission. This is what Descent/Passes (23 import edges) and Examples/Primer, DJ, Pauli* consume. New .qppm spec syntax and per-gate certificates go here.",
+  "add_here": "",
+  "entry_points": "QParamSpecPPM.Spec, SpecParse (16 importers), FromQppm, CleanLowering, LoweringComposition, Approximation, ApproximateSpec (10 importers), GateDictionary, PendingCertificate, CheckedCompilation, ScopedProductionCore",
+  "level": "component",
+  "inventory": "qparamspec-sys-ppm"
+ },
+ {
+  "name": "QParamSpecPPM production-certificate framework (non-root)",
+  "paths": "FormalRV/QParamSpecPPM/{Certified*,Cited*,Production*,ClosedProduction*,Closed*,Guarded*,Backward*,Scoped* (33 non-root),Access*,Selected*,Binary*,...}.lean",
+  "status": "legacy",
+  "purpose": "Sept 5-22 Lean-side compiler-correctness framework (certified packets, retained 'cited' calls, guarded/backward production, SSA access and record allocation, resource-column derivation). 283 of 307 are used only by Audit/CompilationApproximation_2026_09_05. Predates the staged OCaml pass chain plus FormalRV/Compile and Descent/Passes proofs that are now the production .prog->.qppm route. 74 are downstream of four modules recorded as failing.",
+  "add_here": "",
+  "entry_points": "CertifiedPacket (16 importers), ProductionConditions (27), ClosedProductionConditions (24), CertifiedFuel (12), ProductionSavedFrontend (12), InputLocality (11), ScopedExactSpecTransport (11) - reusable only if the dated audit is kept",
+  "level": "component",
+  "inventory": "qparamspec-sys-ppm"
+ },
+ {
+  "name": "In-directory design notes",
+  "paths": "FormalRV/QParamSpecSys/{CALLER_SCOPE_AUDIT,QUANTIFIED_FAMILIES,VM_CERTIFICATES}.md, FormalRV/QParamSpecPPM/{COMPILATION_APPROXIMATION,CitedCompilation}.md",
+  "status": "active",
+  "purpose": "The only prose index of the two big directories. They describe proof paths, not a file map; a code-map entry per subfolder should be generated from or replace them.",
+  "add_here": "",
+  "entry_points": "",
+  "level": "component",
+  "inventory": "qparamspec-sys-ppm"
+ },
+ {
+  "name": "Core (SQIR-style foundations)",
+  "paths": "FormalRV/Core/*.lean, FormalRV/Core/PadAction/**, FormalRV/Core/UnitarySem/**",
+  "status": "core",
+  "purpose": "Gate IR (X/CX/CCX), BaseUCom unitary semantics, density semantics, pad/matrix lemmas, Toffoli decomposition, approximate-QFT error. New matrix-level or gate-level foundations go here. Unchanged since 2026-08.",
+  "add_here": "",
+  "entry_points": "Core/Gate.lean (Gate, 24 importers), Core/DensitySem.lean (15), Core/QuantumLib.lean (13), Core/UnitaryOps.lean (12), Core/UComUnitary.lean (11), Core/QuantumGate.lean, Core/UnitarySem.lean and Core/PadAction.lean (aggregators), Core/FoldMax.lean",
+  "level": "component",
+  "inventory": "qparam-spec-descent-core"
+ },
+ {
+  "name": "Core/Symbolic (index expression language and normaliser)",
+  "paths": "FormalRV/Core/Symbolic/*.lean",
+  "status": "core",
+  "purpose": "NExpr, the single index-expression language; Poly normal form; nexpr_eval simp sets; reification tactics. New symbolic-arithmetic normalisation belongs here. Namespace FormalRV.Symbolic. Pins.lean and TacticPins.lean are regression pins with no importers other than FormalRV.lean.",
+  "add_here": "",
+  "entry_points": "Core/Symbolic/NExpr.lean, Poly.lean, Tactics.lean, EvalSimp.lean, Canon.lean, ToExpr.lean",
+  "level": "component",
+  "inventory": "qparam-spec-descent-core"
+ },
+ {
+  "name": "QParam language core (.prog AST, elaboration, unitary extraction)",
+  "paths": "FormalRV/QParam/{GateLang,GateLangLemmas,Elab,Unitary,EmbedIsAMap,ExprBounds}.lean",
+  "status": "core",
+  "purpose": "The Circ/GExpr/MapExpr/GPred language (GateLang.lean, namespace FormalRV.Shor.Program.GateLang), elaboration `instantiate` (Elab.lean), the Circ -> BaseUCom extractor (Unitary.lean), embed-as-map migration theorems, expression bounds. New language-level definitions and lemmas go here, not in Ex* files. Related code lives in FormalRV/Shor/Program (GateLangLower, CostSym, Layering).",
+  "add_here": "",
+  "entry_points": "QParam/GateLang.lean (29 importers), QParam/Elab.lean (25), QParam/Unitary.lean (13; circUnitary?_sound), QParam/EmbedIsAMap.lean (8). Norms: QParam/CANONICAL.md, NORM.md, SEMANTICS_ALLOWLIST.txt (read by scripts/check_semantics_rails.py and CI)",
+  "level": "component",
+  "inventory": "qparam-spec-descent-core"
+ },
+ {
+  "name": "QParam worked exercises",
+  "paths": "FormalRV/QParam/Ex*_*.lean (17 files), FormalRV/QParam/DepthOne.lean",
+  "status": "example",
+  "purpose": "Worked exercises covering Circ constructors on the canonical path, aggregated by FormalRV/QParam.lean. 18.3k lines. Several contain general lemmas that the rail imports (Ex1_ParallelH 12 importers, ExE_Loops 7, Ex1_HBandWires 4, ExH_QFT 4, ExA_Reversible 3). Seven are leaves imported only by the aggregator: ExC, ExD, ExF, ExG, ExI, Ex4, Ex2_AdderCorrect (7.9k lines). New code should not be added here.",
+  "add_here": "",
+  "entry_points": "Ex1_ParallelH (hLayer), ExE_Loops (loop unrolling, toBaseCom_unrollAsc), DepthOne (the single circDepth?)",
+  "level": "component",
+  "inventory": "qparam-spec-descent-core"
+ },
+ {
+  "name": "QParamSpec program front end (.prog parser and loaders)",
+  "paths": "FormalRV/QParamSpec/{Parser,FromProg,Programs,ProgramsQ,Oracles,GadgetLibrary,Show,ParserCheck,ParserRecordReadCheck,PathResolveCheck}.lean, FormalRV/QParamSpec/Core/{SourceLoad,ProgramSource,ProgramStr,SpecAst,Normalise,WireCensus,Disjoint,Ledger,DeclaredLayout,PlacementLimit}.lean",
+  "status": "core",
+  "purpose": ".prog text -> Circ (Parser.lean, namespace Exercise.Parser), the `prog_def`/`spec_def` commands (FromProg.lean), stage-folder readers (Core/ProgramSource.lean `readText`, Core/ProgramStr.lean `program_str`), the old GExpr-based spec AST SProp (Core/SpecAst.lean). Reader changes go here; all program text must be read through ProgramSource.",
+  "add_here": "",
+  "entry_points": "FromProg.lean (41 importers), Core/ProgramSource.lean (20; FormalRV.ProgramSource.readText), Core/SourceLoad.lean, Parser.lean (parseFile, parseChecked), Programs.lean",
+  "level": "component",
+  "inventory": "qparam-spec-descent-core"
+ },
+ {
+  "name": "QParamSpec spec language (grammar layers 1-5 and meaning)",
+  "paths": "FormalRV/QParamSpec/QParam{Expr,Ast,Parser,FromProg,Meaning,Eval,Binding,Bridge,Compose,CtxCongr,Layering}.lean, FormalRV/QParamSpec/{Norm,Placement,LoweringDomain,OutcomesBornBound,ProgramSatisfiesItsSpec,IndexedBandChecks}.lean",
+  "status": "core",
+  "purpose": "SExpr/SProp' numeric tower and logic (QParamExpr), Band/Writer/Ket assertions (QParamAst), spec parser (QParamParser), `qparmspec_def` (QParamFromProg), state meaning on the canonical rail (QParamMeaning), composition judgment (QParamCompose). This is the intended replacement for Parser.lean's spec half and Core/SpecAst.lean. Grammar reference: FormalRV/QParamSpec/QParam/GRAMMAR.md.",
+  "add_here": "",
+  "entry_points": "QParamFromProg.lean (36 importers), QParamMeaning.lean (27), QParamEval.lean (16), QParamCtxCongr.lean (16), QParamBinding.lean (14), QParamCompose.lean (12), ProgramSatisfiesItsSpec.lean",
+  "level": "component",
+  "inventory": "qparam-spec-descent-core"
+ },
+ {
+  "name": "QParamSpec congruence, cost and triple rules",
+  "paths": "FormalRV/QParamSpec/{DefEnvCongr,DefEnvHoldsCongr,GenvCongr,RenameCongr,BlockFieldCongr,CostEnvCongr,CostCallLoop,CostSelfRec,ExprLemmas,GateLocality,CallFrameTwoWindow,SpecTriple*}.lean, FormalRV/QParamSpec/Hoare.lean",
+  "status": "core",
+  "purpose": "Environment/define/rename congruences, cost transport lemmas, specTriple sequencing/loop/call-frame/measurement-frame rules, and the Triple judgment (Hoare.lean). New generic proof rules about parsed specs go here.",
+  "add_here": "",
+  "entry_points": "DefEnvCongr.lean (19 importers), ExprLemmas.lean (16), GateLocality.lean (12), SpecTripleSeqBasisWriter.lean (12), Hoare.lean (Triple, 11), CostEnvCongr.lean (10)",
+  "level": "component",
+  "inventory": "qparam-spec-descent-core"
+ },
+ {
+  "name": "QParamSpec/Basis (basis-state rail and reusable circuit facts)",
+  "paths": "FormalRV/QParamSpec/Basis/*.lean",
+  "status": "core",
+  "purpose": "The basis-writer rail (Rail.lean, 4,312 lines, 58 importers), BasisAct transport algebra, forget/measurement mixtures, cost algebra, plus per-construction basis facts (adders, coset, runway, phase table, readout, event distance). 20 of 48 files are untracked September additions extracted from audits. SExprNatPins.lean is a pin module.",
+  "add_here": "",
+  "entry_points": "Basis/Rail.lean, BasisAct.lean (16), ForgetBasis.lean (16), ReadoutEvent.lean (16), MixedEventDistance.lean (11), BandProjBasis.lean (9), CostAlgebra.lean",
+  "level": "component",
+  "inventory": "qparam-spec-descent-core"
+ },
+ {
+  "name": "QParamSpec/Hoare (Hoare rules on density semantics)",
+  "paths": "FormalRV/QParamSpec/Hoare/*.lean",
+  "status": "active",
+  "purpose": "Hoare-style rules for parsed assertions: coherent rows, reset/unitary frames, Kraus form, measured uncompute, readout, and a 21-file Record* family for conditional record branches. 50 of 62 files are untracked September work for the paper audits. Has a README (partly stale: 18 of 40 mentioned files are not in this folder).",
+  "add_here": "",
+  "entry_points": "Hoare/PairSupport.lean (20 importers), CoherentPairs.lean (17), FiniteFamilyWriter.lean (17), PreparedFrame.lean (17), Parsed.lean (15), ResetFrame.lean (15), SourceRows.lean (14), BasisSupport.lean (13), Semantic.lean (12)",
+  "level": "component",
+  "inventory": "qparam-spec-descent-core"
+ },
+ {
+  "name": "Descent, older Circ -> rotation -> PPM descent",
+  "paths": "FormalRV/Descent/{AngleDepth,ApproxError,DictionaryLeg,RealDictionary,ExactQFTInPPM,LadderProd,LowerRotN,LowerFlatNDenote,RotN,MeasureStage,PPMCompile,Parametric,ParametricDenote,PPMNonVacuous,PPMLoopCallRules,Prims,SuccessBound,EmitterGadgetSoundness,CoherentPPM}.lean",
+  "status": "active",
+  "purpose": "August-era lowering of Circ to depth-parametric rotations (RotN) and PPM programs, with exact-QFT and approximate-QFT error results. CoherentPPM.lean (namespace FormalRV.QParamPPM, 18 importers) is the live bridge to the .qppm layer. Five files are terminal theorems imported only by FormalRV.lean. Design notes in Descent/*.md are partly stale.",
+  "add_here": "",
+  "entry_points": "Descent/CoherentPPM.lean, PPMCompile.lean (6), Parametric.lean (4), LowerRotN.lean, RotN.lean, Prims.lean",
+  "level": "component",
+  "inventory": "qparam-spec-descent-core"
+ },
+ {
+  "name": "Descent, Circ-to-Circ source passes",
+  "paths": "FormalRV/Descent/{CallInv,CtrlElim,CtrlGadget,PushEmbed}.lean",
+  "status": "core",
+  "purpose": "Verified source-level passes mirroring the OCaml compiler: call inversion, control elimination, control gadgets, embed pushing. compiler/lib/ctrl_elim.ml references Descent/CtrlGadget.lean. New Circ -> Circ passes go beside these.",
+  "add_here": "",
+  "entry_points": "Descent/CallInv.lean, CtrlElim.lean, CtrlGadget.lean, PushEmbed.lean",
+  "level": "component",
+  "inventory": "qparam-spec-descent-core"
+ },
+ {
+  "name": "Descent/Passes (.prog -> .qppm pass chain P3-P6 and its semantics)",
+  "paths": "FormalRV/Descent/Passes/*.lean",
+  "status": "core",
+  "purpose": "The verified .prog -> .qppm front end: inference rules (Rules, Allocation, AllocFunction, Interval, Kernel, Printed), per-parameter ground semantics and soundness (17 Ground* files), observable/trace-norm error capsules (Obs*, TraceNorm*, SpecTransport), certified Clifford+T synthesis (9 CliffordT* files, ExactQuat, PauliQuat, RotBlock, SynthWitness), synthesis budgets (*Budget*, RequestCount), logical noise (LogicalNoise, LocationNoise, Nois*), frame rules. 61 of 64 files are untracked; all September. GroundChannel and AdmitContractPlaced are owned by formalrv-0e. New pass-chain proofs go here.",
+  "add_here": "",
+  "entry_points": "Passes/CliffordTEndpoint.lean (8 importers), GroundAdmit.lean (5), GroundSpec.lean (endpoint_spec), GroundEndpoint.lean, GroundSound.lean, ObsCapsule.lean (OCapsule), TraceNormSpec.lean, Printed.lean, CliffordTCerts.lean (generated by scripts/gen_clifford_t_words.py)",
+  "level": "component",
+  "inventory": "qparam-spec-descent-core"
+ },
+ {
+  "name": "PPM (Pauli-product-measurement foundations)",
+  "paths": "FormalRV/PPM/{Syntax,Semantics,Rules,Magic,Compiler,Proofs}/**",
+  "status": "core",
+  "purpose": "Pauli algebra and strings (Syntax/Core.lean, namespace FormalRV.BQCode), sparse PPM programs (Syntax/Program.lean, namespace FormalRV.PPM.Prog), stabilizer/operational/denotational semantics, Clifford conjugation and magic-state rules, Gidney AND. Mostly August; the .qppm language itself lives in FormalRV/QParamPPM. READMEs are stale.",
+  "add_here": "",
+  "entry_points": "PPM/Syntax/Program.lean (6 importers), PPM/Magic/GidneyAND.lean (8), PPM/Rules/PPMUpdateInvariants.lean (4), PPM/Semantics/PPMOperational.lean (4), PPM/Syntax/Core.lean",
+  "level": "component",
+  "inventory": "qparam-spec-descent-core"
+ },
+ {
+  "name": "Contract (obligation/transfer framework)",
+  "paths": "FormalRV/Contract/**",
+  "status": "active",
+  "purpose": "Generic certificate obligations and transfer lemmas with instances for Gate and Circ. Instances/CircSyntax.lean is used by Compile, Descent/CallInv and QParamSpecPPM; CompilerIR.lean is a terminal module imported only by FormalRV.lean.",
+  "add_here": "",
+  "entry_points": "Contract/Instances/CircSyntax.lean (5 importers), Contract/Instances/CircIR.lean (3), Contract/Transfer.lean",
+  "level": "component",
+  "inventory": "qparam-spec-descent-core"
+ },
+ {
+  "name": "System (older Lean system layer: SysProg IR, machine, VM, listings)",
+  "paths": "FormalRV/System/*.lean",
+  "status": "active",
+  "purpose": "The parametric system IR with time (SysProg.lean, parsed by QParamSys.Parser), machine record, ownership VM model, schedules, PPM listing bridges. SysProg.lean and Machine.lean are referenced by scripts and compiler/lib/sys_ast.ml and machine_decl.ml. ShorSchedule, PhysicalLowering and SurfacePPMListing are terminal modules. README.md (27 KB) and VM_AUDIT.md describe a file set that no longer exists.",
+  "add_here": "",
+  "entry_points": "System/SysProg.lean (6 importers), System/Machine.lean, System/VM.lean, System/Schedule.lean, System/PPMListing.lean",
+  "level": "component",
+  "inventory": "qparam-spec-descent-core"
+ },
+ {
+  "name": "Verifier (proof gate)",
+  "paths": "FormalRV/Verifier.lean, FormalRV/Verifier/*.lean",
+  "status": "core",
+  "purpose": "`#verify_clean` axiom/sorry gate (ProofGate.lean, 323 importers repo-wide), the fixed Shor spec, and ProofSharing.lean (untracked, off-root, used by 4 off-root example/test modules).",
+  "add_here": "",
+  "entry_points": "Verifier/ProofGate.lean, Verifier/ShorSpec.lean, Verifier/ProofSharing.lean",
+  "level": "component",
+  "inventory": "qparam-spec-descent-core"
+ },
+ {
+  "name": "Resource (syntactic counters per IR)",
+  "paths": "FormalRV/Resource/*.lean",
+  "status": "active",
+  "purpose": "Honest tree-walk counters for Gate, BaseUCom, rotations, PPM and QEC circuits. Small, August, each with 1-4 importers.",
+  "add_here": "",
+  "entry_points": "Resource/PPMCount.lean (4 importers), GateCount.lean (3), UComCount.lean (3)",
+  "level": "component",
+  "inventory": "qparam-spec-descent-core"
+ },
+ {
+  "name": "Framework + Qualtran (paper-claim constants and early cost model)",
+  "paths": "FormalRV/Framework/*.lean, FormalRV/Qualtran/Bridge.lean",
+  "status": "legacy",
+  "purpose": "PaperClaims.lean (paper constants, 12 importers in Arithmetic), L4_QECCode.lean (code record used by QEC), and an early cost model chain Qualtran/Bridge -> ResourceEstimate -> CostModel -> QEC/LatticeSurgery/SurfaceShorResourceCount. README lists L1/L2/L3 files that no longer exist.",
+  "add_here": "",
+  "entry_points": "Framework/PaperClaims.lean, Framework/L4_QECCode.lean",
+  "level": "component",
+  "inventory": "qparam-spec-descent-core"
+ },
+ {
+  "name": "Tools",
+  "paths": "FormalRV/Tools/NExprCanon.lean",
+  "status": "core",
+  "purpose": "The `nexpr_canon` executable (lakefile.toml lean_exe root): the verified NExpr normaliser as a service for compiler/lib/canon_service.ml. Off the root library by design.",
+  "add_here": "",
+  "entry_points": "FormalRV.Tools.NExprCanon (main)",
+  "level": "component",
+  "inventory": "qparam-spec-descent-core"
+ },
+ {
+  "name": "Top-level aggregators",
+  "paths": "FormalRV/{QParam,QParamSpec,Examples,Verifier}.lean",
+  "status": "core",
+  "purpose": "QParam.lean aggregates the language suite (51 lines); QParamSpec.lean aggregates the spec lane (384 lines, 72 imports including 24 Arithmetic.Corpus and 4 Audit.Vanilla modules); Examples.lean lists 103 example modules; Verifier.lean re-exports the gate. FormalRV.lean (745 imports) also imports many modules of this area directly.",
+  "add_here": "",
+  "entry_points": "",
+  "level": "component",
+  "inventory": "qparam-spec-descent-core"
+ },
+ {
+  "name": "Docs inside source folders",
+  "paths": "FormalRV/QParamSpec/QParam/*, FormalRV/QParam/*.md, FormalRV/QParam/SEMANTICS_ALLOWLIST.txt, FormalRV/Descent/*.md, FormalRV/*/README.md, FormalRV/System/VM_AUDIT.md",
+  "status": "unknown",
+  "purpose": "Grammar (GRAMMAR.md, current, 2026-10-02), norms, gap ledgers and port plans. ARITH_PORT_LEDGER.tsv is generated by scripts/build_arith_ledger.py and read by scripts/check_arith_prog_pairing.py; SEMANTICS_ALLOWLIST.txt is read by scripts/check_semantics_rails.py and CI. The rest are largely historical.",
+  "add_here": "",
+  "entry_points": "",
+  "level": "component",
+  "inventory": "qparam-spec-descent-core"
+ },
+ {
+  "name": "Codegen and NumberTheory (no Lean)",
+  "paths": "FormalRV/Codegen/*, FormalRV/NumberTheory/README.md",
+  "status": "legacy",
+  "purpose": "Remnants. Codegen has README.md plus demo_modmult.py, verify_qasm.py, verify_emitted_qrom.py; the Lean emitters the README describes are gone. NumberTheory has only a README for files that are no longer there.",
+  "add_here": "",
+  "entry_points": "",
+  "level": "component",
+  "inventory": "qparam-spec-descent-core"
+ },
+ {
+  "name": "Arithmetic core (Gate-IR bridges)",
+  "paths": "FormalRV/Arithmetic/*.lean",
+  "status": "core",
+  "purpose": "Gate-IR semantic bridges shared by every gadget: CCX/CX basis action (Correctness), register decode (Adder), index relabel (GateShift), Gate->UCom (GateToUCom), Gate->MultiplyCircuitProperty promotion (MCPBridge), bit reversal (BitReverseVal). The rest are aggregators (ModMult, ModularAdder, RippleCarryAdder, ModExp, MeasuredAdder).",
+  "add_here": "",
+  "entry_points": "Arithmetic.Correctness (imported by 50+ modules across Arithmetic, Shor, Examples, QParam); Arithmetic.GateShift.shiftGate; Arithmetic.BitReverseVal; Arithmetic.MCPBridge",
+  "level": "component",
+  "inventory": "shor-arith-qec-math"
+ },
+ {
+  "name": "Adders (Cuccaro, Gidney ripple-carry, measured, transports)",
+  "paths": "FormalRV/Arithmetic/{Adder,Cuccaro,RippleCarryAdder,MeasuredAdder}/**",
+  "status": "core",
+  "purpose": "Verified adders on the Gate IR. Cuccaro/ has the MAJ/UMA adder plus add-const, compare, cond-add and the SQIR dirty-flag modular add; RippleCarryAdder/ is the Gidney temporary-AND adder; MeasuredAdder/ is the measurement-uncomputed version on EGate; Adder/ has layout transports and the TwoBaseBoundedAdder interface. Each gadget folder also holds its .prog stage folder. New Gate-IR adder facts go in the matching gadget folder.",
+  "add_here": "",
+  "entry_points": "Cuccaro/CuccaroAdderCorrectness + CuccaroAdderResource (headlines); RippleCarryAdder/RippleCarryAdderCorrectness, RippleCarryAdderSpec; Adder/Cuccaro.lean and Adder/Gidney.lean (decodeReg bridges); MeasuredAdder/MeasuredAdderDef",
+  "level": "component",
+  "inventory": "shor-arith-qec-math"
+ },
+ {
+  "name": "Modular adders, modular multiplication, modexp",
+  "paths": "FormalRV/Arithmetic/{ModularAdder,ModMult,ModExp}/**",
+  "status": "active",
+  "purpose": "Modular adder in two implementations (Cuccaro wrapper, 4 files; Gidney, 21 files of mechanically split 'Tick N' proofs), the SQIR modular multiplier (ModMult/Internal, 20 files) and the modexp chain. Consumed mainly by Shor/VerifiedShor and PauliRotation/Gadgets.",
+  "add_here": "",
+  "entry_points": "ModularAdder/Gidney/Correctness, ModularAdder/Cuccaro/Correctness, ModMult/ModMultCorrectness, ModMult/ModMultResource, ModExp/ModExpDef; Audit uses ModularAdder/Gidney/CondAddTightFlag",
+  "level": "component",
+  "inventory": "shor-arith-qec-math"
+ },
+ {
+  "name": "Lookup and windowed arithmetic",
+  "paths": "FormalRV/Arithmetic/{UnaryLookup,BabbushQROM,Windowed}/**",
+  "status": "active",
+  "purpose": "Unary-iteration QROM (4 files, 3.8k lines), Babbush QROM lookup-add, and the windowed multiplier with Gray-code lookup and mod-N in-place variants.",
+  "add_here": "",
+  "entry_points": "Windowed/WindowedArith (window digits; used by Audit), Windowed/WindowedCircuit, UnaryLookup/UnaryLookupDefinitions, BabbushQROM/BabbushQROMDef + BabbushLookupAddValue",
+  "level": "component",
+  "inventory": "shor-arith-qec-math"
+ },
+ {
+  "name": "Arithmetic/Corpus (.prog-rail gadget suite)",
+  "paths": "FormalRV/Arithmetic/Corpus/CorpusArith*.lean",
+  "status": "active",
+  "purpose": "Parses each Arithmetic/<gadget>/*.prog stage and proves its spec block and resource columns on the QParamSpec rail, transporting Gate-IR facts where needed. All 25 files are imported by the FormalRV.QParamSpec aggregator; Examples/Pauli* and Audit/Gidney2025 import a few. This is the place for new .prog-level arithmetic gadget proofs.",
+  "add_here": "",
+  "entry_points": "CorpusArithResourceCuccaro (popc cost basis; 12 importers), CorpusArithModularAdder (Audit/Gidney2025 adders), CorpusArithResource, CorpusArithResourceSmall",
+  "level": "component",
+  "inventory": "shor-arith-qec-math"
+ },
+ {
+  "name": "Arithmetic .prog stage folders",
+  "paths": "FormalRV/Arithmetic/*/NAME.prog/",
+  "status": "generated",
+  "purpose": "Generated or authored program stage folders for the arithmetic port. ControlledModAdd, MeasuredSqrtUnlookup, ModAddReg, ObliviousRunwayAdder, Phaseup and PowerProductLookup contain only stages and a README. Read them only through the shared readers; do not restructure.",
+  "add_here": "",
+  "entry_points": "",
+  "level": "component",
+  "inventory": "shor-arith-qec-math"
+ },
+ {
+  "name": "Order-finding correctness chain (SQIR port)",
+  "paths": "FormalRV/Shor/{MainAlgorithm,OrderFinding,PostQFT}/** , FormalRV/QPE/** , FormalRV/QFT/**",
+  "status": "core",
+  "purpose": "Shor_correct_var: QPE circuit and amplitude, phase kickback, real inverse QFT, eigenstate/orbit decomposition, continued fractions, totient lower bound, success probability. Also AQFT compile and controlled-Rz commutation used by Descent.",
+  "add_here": "",
+  "entry_points": "Shor/MainAlgorithm/QuantumAndContinuedFractions/{QuantumPrimitives, ShorStatesAndHeadlineStatements} (ModMulImpl); Shor/OrderFinding/Eigenstate; QPE/ControlledGates (22 importers); QPE/QPEAmplitude; QFT/IQFTRecursiveArbitrary; QFT/IQFTCorrectness; QFT/AQFTCompile",
+  "level": "component",
+  "inventory": "shor-arith-qec-math"
+ },
+ {
+  "name": "VerifiedShor (vanilla end-to-end theorem)",
+  "paths": "FormalRV/Shor/VerifiedShor/** , FormalRV/Shor/VerifiedShor.lean",
+  "status": "active",
+  "purpose": "Instantiates the order-finding chain with the verified SQIR/Cuccaro multiplier family; exposes the relaxed settings and the final theorem. 24 top files plus 6 mechanically split subfolders (26 files, 9.2k lines) of windowed and toy-window state equalities. External consumers are Verifier.ShorSpec and one Audit and one Examples import of RelaxedSetting / RelaxedQPE_MMI.",
+  "add_here": "",
+  "entry_points": "VerifiedShor/VerifiedShorTheorem, RelaxedSetting, RelaxedQPE_MMI, ShorFromVerifiedModMulFamily, CanonicalBitWidth",
+  "level": "component",
+  "inventory": "shor-arith-qec-math"
+ },
+ {
+  "name": "Windowed Shor connection and measured-uncompute channels",
+  "paths": "FormalRV/Shor/{Windowed*,MeasUncompute*,Measured*,EGate*,CEvalSupportLift}.lean , FormalRV/Shor/WindowedShorConnection/**",
+  "status": "active",
+  "purpose": "Windowed multiplier family welded into the Shor bound (WindowedEndToEnd), the EGate measured IR with shift / PPM lowering / unitary bridge, and measured AND and lookup uncompute channels. 18 flat top-level files plus 8 in the subfolder.",
+  "add_here": "",
+  "entry_points": "Shor/MeasuredANDUncompute (10 importers: Audit, Examples), Shor/MeasUncompute (EGate IR), Shor/EGatePPMLowering (Descent), Shor/MeasuredStageCoherence, Shor/CEvalSupportLift",
+  "level": "component",
+  "inventory": "shor-arith-qec-math"
+ },
+ {
+  "name": "Shor/Program: Circ language infrastructure and frozen programs",
+  "paths": "FormalRV/Shor/Program/**",
+  "status": "core",
+  "purpose": "Two different things. (a) General Circ infrastructure: GateLangLower (toBaseCom), WiresFootprint, Layering, Elaborate, CostSym; QParam imports these 21 times. (b) Lean-embedded programs: ShorFull + Gadgets (the frozen vanilla program, pinned by AuditManifest #guards that scripts/check_closure.py and claims.yaml reference) and GidneyPrograms (2,483 lines, 155 KB; imported by Descent.Prims, QParamSpec.Programs and ProgramAdapters/GE2021). Also 16 Markdown/txt notes.",
+  "add_here": "",
+  "entry_points": "Program/GateLangLower (19 importers), Program/WiresFootprint, Program/Layering, Program/CostSym, Program/Elaborate, Program/ShorFull.shorProgram, Program/Gadgets.shorGadgets",
+  "level": "component",
+  "inventory": "shor-arith-qec-math"
+ },
+ {
+  "name": "ProgramAdapters/Semantics (Circ denotational rails)",
+  "paths": "FormalRV/Shor/ProgramAdapters/Semantics/{Core,BaseCom,Gate,Measured,Pair}/**",
+  "status": "core",
+  "purpose": "General semantics of QParam Circ: BaseCom lowering bridge, feed-forward, the measured fragment's density channel (CircMzFragment, 2,542 lines), Born rail, pair rail, two-rail bridge, substitution and grounding. Used by Audit, QParamSpec, QParamSpecPPM and Examples. New Circ-semantics lemmas go here.",
+  "add_here": "",
+  "entry_points": "Measured/CircBornRail (10 external importers), Pair/CircPairRail, BaseCom/CircBaseComBridge, Gate/CircTwoRailBridge, Measured/CircMzFragment, Measured/CircMeasuredRailBridge, BaseCom/CircBaseComMeasFragment, Gate/CircGateBridge",
+  "level": "component",
+  "inventory": "shor-arith-qec-math"
+ },
+ {
+  "name": "ProgramAdapters top level (vanilla adapter, signed rail, BaseCom CPTP)",
+  "paths": "FormalRV/Shor/ProgramAdapters/*.lean , FormalRV/Shor/ProgramAdapters/Workspace/**",
+  "status": "active",
+  "purpose": "Vanilla-program adapters (Equiv, SpecTransplant, Denote, DenoteU, VanillaRelaxed), BaseCom CPTP and fold rules, and the signed-basis-action rail (Signed*). scripts/check_layering.py R10 tiers this tree.",
+  "add_here": "",
+  "entry_points": "BaseComCPTP (7 external importers), VanillaRelaxed (Descent, Examples), SpecTransplant, SignedCircBridge, EGateFlatten",
+  "level": "component",
+  "inventory": "shor-arith-qec-math"
+ },
+ {
+  "name": "ProgramAdapters paper lanes (GE2021, Gidney2025)",
+  "paths": "FormalRV/Shor/ProgramAdapters/{GE2021,Gidney2025}/**",
+  "status": "legacy",
+  "purpose": "Older paper-specific semantics over GidneyPrograms: GE2021 coset bodies, phase layers, QROM and unlookup release channels; two Gidney2025 Hoare/density modules. Only Unlookup/{PosDistinct, FoldAlgebra, MeasuredRelease} and QROM/LeafBridge have external consumers (Audit 9, QParamSpec 1, Examples 1).",
+  "add_here": "",
+  "entry_points": "GE2021/Unlookup/PosDistinct (8 Audit importers), GE2021/Unlookup/FoldAlgebra, GE2021/Unlookup/MeasuredRelease",
+  "level": "component",
+  "inventory": "shor-arith-qec-math"
+ },
+ {
+  "name": "Ekerå–Håstad and CFS number theory",
+  "paths": "FormalRV/Shor/{EkeraHastad,CFS}/**",
+  "status": "active",
+  "purpose": "Ekerå–Håstad good-pair probability, lattice recovery, offset reduction (App. A.2), tail bound, factoring reduction; CFS holds the Lemma 7 pieces and CoherentControl. Untracked in git but in the root build; 21 Audit imports.",
+  "add_here": "",
+  "entry_points": "EkeraHastad/{NonzeroSuccess, SourceEvent, Recover, RecoverEvent, ArithmeticBudget, OffsetReduction, FactoringReduction, ModularFourier, ModularLabels}",
+  "level": "component",
+  "inventory": "shor-arith-qec-math"
+ },
+ {
+  "name": "Shor/Witness (scalable requires witnesses)",
+  "paths": "FormalRV/Shor/Witness/**",
+  "status": "active",
+  "purpose": "Lucas certificates, decoding tables, the RSA-2048 witness, and the generated RSA2048Residue chunks (11 chunks of about 2,000 `lucas2` certificates each, checked by `decide +kernel`). TrialLucas and RSA2048Residue are owned by formalrv-0e and consumed only by non-root Audit PaperPointRequires / PaperPointTables modules.",
+  "add_here": "",
+  "entry_points": "Witness/Certificates (lucasOK_spec, period_guard_of_primitive_roots), Witness/Tables (decodeTable_clause), Witness/RSA2048, Witness/TrialLucas (lucas2_spec)",
+  "level": "component",
+  "inventory": "shor-arith-qec-math"
+ },
+ {
+  "name": "QEC code algebra and instances",
+  "paths": "FormalRV/QEC/*.lean , FormalRV/QEC/Codes/**",
+  "status": "core",
+  "purpose": "CSS and stabilizer codes, GF(2) linear algebra and rank, logical bases and finder, block addressing, LP family and chain, rotated surface code, and the imported logical-basis data for LP16/20/24/Proc/Tiny. Put code definitions and bases here.",
+  "add_here": "",
+  "entry_points": "QEC/CSSCode (13 importers), QEC/Logical, QEC/Instances, QEC/GF2Rank, QEC/LogicalFinder, QEC/Codes/Surface/RotatedSurface, QEC/Codes/LiftedProduct/{LPFamily, LPLogicalBasis, LPSurgeryCostModel}, LP*BasisImport via QParamQEC.CodeRegistry",
+  "level": "component",
+  "inventory": "shor-arith-qec-math"
+ },
+ {
+  "name": "QEC circuits, lattice surgery, layout",
+  "paths": "FormalRV/QEC/{Circuit,LatticeSurgery,LogicalLayout,Gidney21,Time,Syscall,SyscallStudy}/**",
+  "status": "active",
+  "purpose": "Physical-operation IR and syndrome-extraction circuits with count theorems, the LDPC surgery gadget and its correctness, demo instances, logical-cycle timing, layout labeling, the rotated merge for Gidney21, and the surgery cost calibration.",
+  "add_here": "",
+  "entry_points": "Circuit/PhysCircuit, Circuit/CircuitSemantics, Circuit/ExtractionCount, LatticeSurgery/{LDPCSurgery, SurgeryCorrect, XSurgeryBuilder}, LogicalLayout/Labeling, Time/LogicalCycle",
+  "level": "component",
+  "inventory": "shor-arith-qec-math"
+ },
+ {
+  "name": "QEC/Semantics (symplectic gadget verifier, canonical surgery, PPM instrument)",
+  "paths": "FormalRV/QEC/Semantics/**",
+  "status": "active",
+  "purpose": "Ideal state semantics of the compiler's canonical surgery (CanonicalSurgery: 4 Compile importers plus QParamPPM), PPM instrument, symplectic gadget verifier, batch rank, layer scheduling. 7 of 22 modules are islands.",
+  "add_here": "",
+  "entry_points": "Semantics/CanonicalSurgery, Semantics/PPMInstrument, Semantics/BatchRank (QParamQEC.File), Semantics/PPMLayerCompat (System), Semantics/LayerSchedule (Audit/Vanilla), Semantics/SympGadgetVerifier",
+  "level": "component",
+  "inventory": "shor-arith-qec-math"
+ },
+ {
+  "name": "QEC/Kernel and QEC/Parametric (predecessor .qec program objects)",
+  "paths": "FormalRV/QEC/{Kernel,Parametric}/**",
+  "status": "legacy",
+  "purpose": "The earlier parametric QEC and system-level program ASTs (QECProg, QecProgS) with resource, exec, syscall and routing models and a Vanilla-Shor system study (Shor* files). IdxExpr has already moved to QParamQEC. Still load-bearing: Kernel.{Syntax, Resource, DecodeColumn, Compile, FactoryModel} and Parametric.Syntax, for QParamQEC.{File, FilePins, Statements} and System.{Compile, Machine, SysProg, VM}. Do not add new code here; the .qec language lives in QParamQEC.",
+  "add_here": "",
+  "entry_points": "Kernel/Resource (17 importers), Kernel/Syntax, Kernel/Compile, Kernel/DecodeColumn, Kernel/FactoryModel, Parametric/Syntax",
+  "level": "component",
+  "inventory": "shor-arith-qec-math"
+ },
+ {
+  "name": "PauliRotation (Clifford+T to Pauli rotations to PPM)",
+  "paths": "FormalRV/PauliRotation/**",
+  "status": "active",
+  "purpose": "Pauli-rotation syntax and semantics, the Gate->rotation compiler and scheduler, ToPPM lowering with T/S block correctness, per-gate correctness rows, and 8 gadget count wrappers that pin each Arithmetic gadget's rotation counts.",
+  "add_here": "",
+  "entry_points": "PauliRotation/Syntax, Semantics/Core, Semantics/BasisAction, Semantics/CommBridge, Compiler/GateBridge, Compiler/ToPPM/{GadgetLowering, Induction, TBlock}, Correctness/{ShorEndToEnd, CCXRow, QFTRows}",
+  "level": "component",
+  "inventory": "shor-arith-qec-math"
+ },
+ {
+  "name": "Algorithm examples (core rail)",
+  "paths": "FormalRV/Examples/{DJ,Grover,Lookup,MeasAdder,Primer,Shor}/",
+  "status": "core",
+  "purpose": "End-to-end .prog -> .qppm -> .qec -> .sysprog examples with Proof/Resource/GadgetSpec/SpecTargets/ArtifactIsTheCompilation columns. Imported by FormalRV/Arithmetic (Grover, MeasAdder), FormalRV/QParamSpec (DJ, Grover, Lookup), FormalRV/QParamSpecPPM (Primer) and Audit/{Gidney2025,GidneyEkera2021,CainXu2026,Vanilla,Semantic}. compiler/lib/progc.ml subject_of hardcodes these folder paths. Each also carries a *Legacy stage set (DJLegacy, GroverLegacy, ...) that progc.ml and 14 scripts still name.",
+  "add_here": "",
+  "entry_points": "Grover/GadgetSpec.lean (27 importers), Grover/Mcz.lean, Grover/Readout.lean, DJ/GadgetSpec.lean, DJ/ParsedArtifacts.lean, Lookup/GadgetSpec.lean, MeasAdder/Proof.lean, Primer/Proof.lean, Primer/NparHClean.lean",
+  "level": "component",
+  "inventory": "examples"
+ },
+ {
+  "name": "Algorithm examples: off-root compile-certificate lane",
+  "paths": "FormalRV/Examples/Grover/{Actual*,CCX*,CZ*,MCZ*,Program*,Compiled*,Compilation*,Scoped*,Compact*,Probability*,Outer*,...}.lean (50 files, ~4,600 lines); FormalRV/Examples/DJ/{Oracle*,Compiled*,Compilation*,Program*,Scoped*,HLayout,SourceSemantic,SystemSpec}.lean (22 files, ~2,300 lines); Primer/{NparHMechanical,RzLadderMechanical}.lean",
+  "status": "unknown",
+  "purpose": "Sept 5-22 local compilation certificates for the parsed Grover/DJ artifacts. Untracked, not in the root build; importers are only each other and FormalRV/Audit/CompilationApproximation_2026_09_05 (itself off-root). DJ/SystemSpec.lean is checked by scripts/CheckDJSystemSpec.ps1.",
+  "add_here": "",
+  "entry_points": "",
+  "level": "component",
+  "inventory": "examples"
+ },
+ {
+  "name": "Pauli ladder",
+  "paths": "FormalRV/Examples/{Pauli,PauliSeq,PauliLoop,PauliCond,PauliCall}/ and FormalRV/Examples/PauliLadder.lean",
+  "status": "example",
+  "purpose": "Five minimal .prog examples (one construct each) with Proof/Resource/Parsed, aggregated by PauliLadder.lean. Tracked, in root build; named in compiler/lib/progc.ml, scripts/CheckSystemCorpus.ps1, scripts/check_system_corpus_compilation.py, ftq_vm/test_sysprog.py and CI.",
+  "add_here": "",
+  "entry_points": "New minimal .prog construct examples go here.",
+  "level": "component",
+  "inventory": "examples"
+ },
+ {
+  "name": "Library units without Lean",
+  "paths": "FormalRV/Examples/{Cuccaro,ModMult,Gidney}/",
+  "status": "generated",
+  "purpose": "Gadget-library .qppm/.qec/.sysprog stage folders (program is nop; README says the program-level equation is deliberately not stated). Registered in CORPUS_MANIFEST.tsv; ~50 MB of .sysprog.",
+  "add_here": "",
+  "entry_points": "",
+  "level": "component",
+  "inventory": "examples"
+ },
+ {
+  "name": "GidneyReadoutHistory",
+  "paths": "FormalRV/Examples/GidneyReadoutHistory/",
+  "status": "active",
+  "purpose": "before_graph.prog stage folder (107 members): the previous Gidney2025 logical input, read by path from FormalRV/Audit/Gidney2025/Semantic/Readout/Graph/HoareReadoutGraphSyntax.lean. Belongs to formalrv-0e's lane.",
+  "add_here": "",
+  "entry_points": "",
+  "level": "component",
+  "inventory": "examples"
+ },
+ {
+  "name": "CompilerExport",
+  "paths": "FormalRV/Examples/CompilerExport/",
+  "status": "generated",
+  "purpose": "Output directory of the OCaml test suite's Lean exporters plus hand-written checks over them. 411 modules (327 in root build, 39,370 lines; 203 imported directly by FormalRV.lean), 142 .qec members, 3 manifests. Generated files: *Fixture(s).lean (about 72; header 'Generated from the actual OCaml source and target ASTs'), SystemCode/SystemMagicSource/SurgerySource/SurgeryConsumerSource/InjectionSource, ArtifactParsedFixtures.lean. Generators: compiler/test/artifact_export_tests.ml (line 31 hardcodes the path), lean_export_tests.ml, resource_lifetimes.ml, system_injection.ml, system_surgery.ml, system_surgery_consumer.ml, compact_plan.ml, generate_parsed_artifacts.lean, run by dune runtest / scripts/ReviewQecExamples.ps1. The 84 off-root modules (8,915 lines; *Controls, *Certificate) are compiled one by one by scripts/ReviewQecExamples.ps1 and scripts/CheckSystemResources.ps1.",
+  "add_here": "",
+  "entry_points": "CompilerExport/AllFixtures.lean (9 importers), manifest.tsv, ParametricManifest.tsv, CorpusParametricManifest.tsv",
+  "level": "component",
+  "inventory": "examples"
+ },
+ {
+  "name": "QEC-layer regression cases (in root build)",
+  "paths": "FormalRV/Examples/{ResourceComposition,GlobalCapacity,DataCapacity,CallSummaries,CallRecords,CodeSelection,ContractedExtraction,ControlScope,EmittedExtraction,LocalProtocols,RecursionAdmission,SourceNormalization,SourcePasses,GuardReservation,SignedExtraction,DeliveryPorts,QECLanguage,AutomaticRenaming}/",
+  "status": "active",
+  "purpose": "Small .qppm/.qec cases checked against FormalRV.Compile (native plan, capacity, scope admission, record reservation). Sept 17-22, untracked, mostly imported directly by FormalRV.lean and driven by scripts/ReviewQecExamples.ps1, scripts/TestQecPlanWorkflow.ps1 and compiler/test/*.ml (compact_plan, global_capacity, contracted_*, source_passes, signed_extraction, r2_record_reservation). GlobalCapacity carries the two 5,814-line generated data files. SignedExtraction, DeliveryPorts and AutomaticRenaming are partly off-root.",
+  "add_here": "",
+  "entry_points": "ResourceComposition/Table.lean, GlobalCapacity/LookupNativeData.lean",
+  "level": "component",
+  "inventory": "examples"
+ },
+ {
+  "name": "QEC-language fixtures without Lean",
+  "paths": "FormalRV/Examples/{FiveQubitCall,FiveQubitCallEffects,FiveQubitExports,FiveQubitHygiene,FiveQubitPortCall,FiveQubitPrep,FiveQubitRecursion,FiveQubitRotation,FiveQubitSourceRegister,PortEffects,ContractInputs,SystemSymbolic}/",
+  "status": "example",
+  "purpose": "Tiny .qppm/.qec/.sysprog fixtures for the verified .qppm -> .qec pass chain (docs/design/QPPM_TO_QEC_PASSES.md names the FiveQubit* ones), contract-input tests (scripts/tests/test_system_contract_input.py) and the OCaml symbolic VM (ftq_vm/test_ocaml_symbolic.py).",
+  "add_here": "",
+  "entry_points": "",
+  "level": "component",
+  "inventory": "examples"
+ },
+ {
+  "name": "Sys regression: calls, lifetimes, declarations",
+  "paths": "FormalRV/Examples/{CallBoundary,CallCompletion,CallMemory,CallProjection,CallReadiness,CallReturn,CallScopeIntegrity,CallStorage,CallerExecution,LeaseTransfer,LifetimeFraming,LifetimeInterleaving,LifetimeRetirement,MixedSystemCalls,ParametricCallScopes,PublicCalls,DeclarationCalls,DeclarationLoops,FamilyCalls,FamilyExtent,OperandFamilies,PublicGadgetInterface,GadgetServices,LocalGadgetScaling,CompilerSSAIntegrity,CursorSSA,AllocationExtents,PhysicalRanges}/",
+  "status": "example",
+  "purpose": "Hand-sized .sysprog cases with expected.json and a Proofs.lean that runs sys_certify_* commands from FormalRV.QParamSpecSys over the file by path. Off-root (except LocalGadgetScaling/ClockOutputs), untracked, Sept 8-22. Consumed by ftq_vm/*_cases.py, ftq_vm/test_*.py, ftq_vm/audit*.py (--lean builds the Lean side) and scripts/audit_*.py.",
+  "add_here": "",
+  "entry_points": "",
+  "level": "component",
+  "inventory": "examples"
+ },
+ {
+  "name": "Sys regression: guards, frames, records",
+  "paths": "FormalRV/Examples/{GuardAssembly,GuardEmpty,GuardOverlap,GuardedInstrument,GuardedNamedPorts,GuardedScheduling,CompiledTextGuards,CompactGuardedFrames,DirectFrames,FrameExecution,FrameMaterialization,FrameNativeChart,FrameTraversal,LoopFrames,MixedFrameOrdering,PublicFrames,SelectorTransport,RecordScheduling}/",
+  "status": "example",
+  "purpose": "Guarded-instrument and Pauli-frame .sysprog cases with QParamSpecSys certificates; each has a matching ftq_vm/test_<name>.py and often a compiler/test/<name>.ml. Off-root, untracked, Sept 10-22.",
+  "add_here": "",
+  "entry_points": "",
+  "level": "component",
+  "inventory": "examples"
+ },
+ {
+  "name": "Sys regression: extraction, maintenance, preparation, decode",
+  "paths": "FormalRV/Examples/{ScheduledExtraction,PaperExtraction,ExtractionScope,ExtractionSequence,ExtractionTargets,IdleMaintenance,IdleScope,CompiledMaintenance,StreamingMaintenance,SharedMaintenance,MaintenanceScope,SharedPreparation,AncillaPreparation,PrepPlusScope,PresenceScope,MagicScope,ScalarScope,EncoderPhase,EncoderWords,SplitBinding,DecodeResponse,DecoderPorts,SizedDecode}/",
+  "status": "example",
+  "purpose": "Syndrome-extraction, idle-maintenance, encoder and decoder-service cases. Their .qec/.machine/.sysspec inputs are the staged .qec -> .sysprog corpus (scripts/check_staged_corpus.py; scripts/sweep_staged_witness.py names ScalarScope, ExtractionScope, SharedMaintenance). Lean side off-root, untracked, Sept 9-22.",
+  "add_here": "",
+  "entry_points": "",
+  "level": "component",
+  "inventory": "examples"
+ },
+ {
+  "name": "Sys regression: routing, scalability, machine parameters",
+  "paths": "FormalRV/Examples/{CompactRouting,NestedCompactRouting,OpaqueRouting,RoutingLadder,HierarchicalScalability,ScalableResourceBounds,ScalableLifetimeSelection,CertificatePhases,MachineParameters}/",
+  "status": "example",
+  "purpose": "Routing and scaling studies of the resource certificate (ScalableResourceBounds is referenced by 11 ftq_vm tests; MachineParameters holds 200 .sysprog members swept by ftq_vm/audit_parameters.py). Off-root, untracked, Sept 8-22. CertificatePhases, ScalableLifetimeSelection and LifetimeRetirement have no path reference in scripts/, ftq_vm/ or compiler/test.",
+  "add_here": "",
+  "entry_points": "",
+  "level": "component",
+  "inventory": "examples"
+ },
+ {
+  "name": "System demos and CI-checked system examples",
+  "paths": "FormalRV/Examples/{SystemDemos,SystemResources,QParamPPM,SystemAudit,SystemScheduling,FTQVM}/",
+  "status": "active",
+  "purpose": "SystemDemos, SystemResources and QParamPPM are in the root build and compiled individually in .github/workflows/lean_action_ci.yml and scripts/CheckSystemCorpus.ps1 / CheckZZSystemSpec.ps1. SystemAudit, SystemScheduling and FTQVM are off-root VM cases (ftq_vm/small_cases.py, test_scheduling_audit.py, scripts/CheckFTQVMSpecs.ps1).",
+  "add_here": "",
+  "entry_points": "SystemResources/AdmissionControls.lean, QParamPPM/ZZResourceCertificate.lean",
+  "level": "component",
+  "inventory": "examples"
+ },
+ {
+  "name": "GE2021 component resource certificates",
+  "paths": "FormalRV/Examples/{GE2021Round,GE2021Readout,GE2021PreparationShared,GE2021Preparation,GE2021Masked,GE2021Const}/",
+  "status": "active",
+  "purpose": "Distance-27 surface-code components of the GE2021 paper .qec (surfaceRound, readout, encoded Y+ preparation, cPrepMasked, cPrepConst) at small witnesses, each with input .qec/.machine/.sysspec, R2-emitted .sysprog, a chain of QParamSpecSys certificate modules, Python audit harnesses (audit*.py), proofs.json build manifests and *_AUDIT.json reports. 268 modules, 66,830 lines, none in the root build; built in private workspaces via scripts/system_resource_build.py / system_resource_workspace.py. Readout and PreparationShared import GE2021Round; Masked imports PreparationShared. Their .qec inputs are also staged-corpus cases (docs/design/QEC_TO_SYS_PASSES.md; scripts/sweep_staged_witness.py).",
+  "add_here": "",
+  "entry_points": "GE2021Round/RepetitionResource.lean, GE2021Round/Input.lean",
+  "level": "component",
+  "inventory": "examples"
+ },
+ {
+  "name": "Top-level index files",
+  "paths": "FormalRV/Examples/{README.md,SYSTEM_SPECIFICATIONS.md,CORPUS_MANIFEST.tsv,PauliLadder.lean} and FormalRV/Examples.lean",
+  "status": "core",
+  "purpose": "README describes the one-folder-per-example convention and the corpus commands; CORPUS_MANIFEST.tsv registers 51 .qppm sources with expected outcome (read by compiler/test/qec_corpus.ml and scripts/TestQecRelease.ps1). FormalRV/Examples.lean aggregates only the algorithm examples and is noted in scripts/check_layering.py as off the default build path. README still shows the retired <nn>_ prefix naming.",
+  "add_here": "",
+  "entry_points": "",
+  "level": "component",
+  "inventory": "examples"
+ },
+ {
+  "name": "GidneyEkera2021 program stages",
+  "paths": "FormalRV/Audit/GidneyEkera2021/{GE2021.prog,GE2021.shared.prog,GE2021.qppm,GE2021.qec}/",
+  "status": "generated",
+  "purpose": "Authored source (GE2021.prog + shared library GE2021.shared.prog, 91 gadget files) and OCaml-generated .qppm (93 files) / .qec (47 files) stage folders. No .sysprog at the paper root.",
+  "add_here": "",
+  "entry_points": "Read only via ProgramSource.readText / scripts/program_sources.py",
+  "level": "component",
+  "inventory": "audit-papers"
+ },
+ {
+  "name": "GidneyEkera2021 Semantic: Hoare-row lane",
+  "paths": "FormalRV/Audit/GidneyEkera2021/Semantic/{Arithmetic,Lookup,ModExp,Preparation,Readout,Bindings,Contracts,Composition,Validation}/**",
+  "status": "active",
+  "purpose": "Per-gadget parsed Hoare rows (Hoare* files) grouped by subject: Arithmetic (19: Adders, Contracts, Multiplication, PhaseProducts, Runway, Swap), Lookup 14, ModExp 21, Preparation 9, Readout/{Fourier,Outcomes} 18, Bindings 3, Contracts 3, Composition 1, Validation 10. Several of these are the de facto cross-paper shared lemmas (imported by CainXu2026 and Gidney2025).",
+  "add_here": "",
+  "entry_points": "Arithmetic/PhaseProducts/{PowerProduct,HoarePowerProductSupport,HoarePPReleaseCoh,HoarePowerProductCoh}, Lookup/{ChainUnlookup,UnlookPhaseup,HoareUnlookPhaseupCoh}, Preparation/HoareInitialState, Readout/Fourier/{HoareIQFTIsometry,HoareIQFTRead,ChainIdealIQFT}, Contracts/HoareContractChain",
+  "level": "component",
+  "inventory": "audit-papers"
+ },
+ {
+  "name": "GidneyEkera2021 Semantic/FullState",
+  "paths": "FormalRV/Audit/GidneyEkera2021/Semantic/FullState/{Core,Arithmetic,Preparation,Lookup,ModExp,Readout,Runway,Top}/",
+  "status": "core",
+  "purpose": "Full-state semantic proof of ge2021Ideal incl. oblivious carry runways: Core 5 (WordContract 2,766 lines), Arithmetic 13, Preparation 3, Lookup 32, ModExp 20, Readout 10, Runway 31, Top 20. 127 of 134 in root; the runway top chain TopRw{Bound,Final,Prog,Recover,Req,ReqExact} + Runway/RwRecover is outside the root build.",
+  "add_here": "",
+  "entry_points": "FullState/Core/WordContract, FullState/Top/{Final,Chain}, FullState/Top/TopRwFinal (rw_top_semantic)",
+  "level": "component",
+  "inventory": "audit-papers"
+ },
+ {
+  "name": "GidneyEkera2021 Semantic/Compilation",
+  "paths": "FormalRV/Audit/GidneyEkera2021/Semantic/Compilation/**",
+  "status": "active",
+  "purpose": "`.prog -> .qppm` artifact theorems: ArtifactIsTheCompilation, ArtifactMeetsSpec, ArtifactMeetsSpecCT, EndToEnd, PrintedSpec + Admission/{Contracts,Adders,Lookup,ModExp,Runways,Top}. 11 modules, 2,006 lines, none in the root build.",
+  "add_here": "",
+  "entry_points": "PrintedSpec, EndToEnd",
+  "level": "component",
+  "inventory": "audit-papers"
+ },
+ {
+  "name": "GidneyEkera2021 Resource",
+  "paths": "FormalRV/Audit/GidneyEkera2021/Resource/{Logical,Inputs,Reports,Tools}/",
+  "status": "active",
+  "purpose": "Logical/{Gadgets 7 (8,010 lines; Loops.lean 3,586), Readout 1, Summary 1, Runway 9 (3,180 lines, not in root)}; Inputs (2 .machine, .inputs, .sysspec); Reports (6 md, 6 json, 2 .patch); Tools (11 py used by scripts/tests/test_ge2021_*.py).",
+  "add_here": "",
+  "entry_points": "Resource/Logical/Summary/ResourceProof (root import), Resource/Logical/Runway/TopColumn",
+  "level": "component",
+  "inventory": "audit-papers"
+ },
+ {
+  "name": "CainXu2026 program stages",
+  "paths": "FormalRV/Audit/CainXu2026/{CainXu2026.prog,CainXu2026.qppm,CainXu2026Kernel.qppm,CainXu2026Kernel.qec,CainXu2026Kernel.sysprog}/",
+  "status": "generated",
+  "purpose": "Authored .prog (119 files), generated .qppm (119), and the 'Kernel' lowering: .qppm 58, .qec 30 (12 MB), .sysprog 33 files = 205 MB (cxLaRunwayAt.sysprog 87 MB, prepareYPlusEncoder.sysprog 74 MB). No Lean module references CainXu2026Kernel.",
+  "add_here": "",
+  "entry_points": "",
+  "level": "component",
+  "inventory": "audit-papers"
+ },
+ {
+  "name": "CainXu2026 Semantic",
+  "paths": "FormalRV/Audit/CainXu2026/Semantic/**",
+  "status": "core",
+  "purpose": "FullState (23 files, 13,164 lines: Lookup, ModExp, Preparation, Qcla, Readout, Shared, Top) is the program proof (CxTop.cx_top_semantic); Arithmetic 24 (QCLA 15, 5,267 lines), ModExp 7, Readout 11, Preparation 4, Composition 5, Contracts 2, Bindings 2, Lookup 2, Cleanup 1 hold supporting rows; Compilation 11 (not in root); Validation/PaperPointRequires (not in root).",
+  "add_here": "",
+  "entry_points": "FullState/Top/Semantic (root import), Compilation/{PrintedSpec,EndToEnd}, Arithmetic/Adders/RelocUmaRow (used by GE2021)",
+  "level": "component",
+  "inventory": "audit-papers"
+ },
+ {
+  "name": "CainXu2026 Resource",
+  "paths": "FormalRV/Audit/CainXu2026/Resource/{Logical,System}/",
+  "status": "active",
+  "purpose": "Logical/Gadgets 7 (8,983 lines; Loops 2,668, Program 2,291) + Summary/ResourceProof; System holds CainXu2026.{inputs,machine,sysspec,vm.json} (no Lean).",
+  "add_here": "",
+  "entry_points": "Resource/Logical/Summary/ResourceProof",
+  "level": "component",
+  "inventory": "audit-papers"
+ },
+ {
+  "name": "Gidney2025 (owned by formalrv-0e, in flight; inventory only)",
+  "paths": "FormalRV/Audit/Gidney2025/**",
+  "status": "active",
+  "purpose": "815 Lean / 187,593 lines, 717 in root. Stages: Gidney2025.prog (107), .qppm (109), .qec (60). Resource/Logical 25 (20,611 lines: Gadgets 11, Loop3A2 6, Witnesses 7, Summary 1), Resource/System/Surface25 52 (4,113 lines, none in root), Resource/{Inputs,Tools}. Semantic: Loops 377 (85,710 lines: Loop1 25, Loop2 15, Loop3 161, Loop4 94, Unloop2 10, Unloop3 72), Arithmetic 98 (Adders 25, Modular 46, PhaseProducts 26, Contracts 1), Primes 89 (Coherent 69), Readout 55 (Fourier 15, Graph 21, Outcomes 19), Composition 53, Compilation 16 (none in root), Cleanup 14, Lookup 14, Preparation 8, Validation 6, Contracts 5, Bindings 3; Reports 9 (+History 2), Tools 1 py.",
+  "add_here": "",
+  "entry_points": "Semantic/Composition/TopNonvacuous (root import, sole root path to 121 modules), Semantic/Arithmetic/Adders/{CxCascade,HoareCascadeFamily,MeasAdderShared}, Semantic/Lookup/{LookupPPValue,LookupPPRow} (imported by GE2021)",
+  "level": "component",
+  "inventory": "audit-papers"
+ },
+ {
+  "name": "Vanilla (textbook Shor reference)",
+  "paths": "FormalRV/Audit/Vanilla/{Semantic,Resource}/**",
+  "status": "core",
+  "purpose": "Proofs bound to FormalRV/Examples/Shor/Shor.prog (no program at the Vanilla root). Semantic/Composition 16 files / 19,435 lines incl. Proof.lean 9,294 lines; Contracts/RequiresDecode 1,071; Readout/Outcomes 3; Arithmetic/Adders/ChainAdder; Overview.lean. Resource/Logical/SystemBounds 8 (6,523 lines), Resource/System/ShorSysObligations. All 31 in root; 8 sorry-flagged files in the index (column may count the word in comments).",
+  "add_here": "",
+  "entry_points": "Semantic/Composition/{Proof,RowClose,CtrlDescend,ControlLift,ControlMatrixLift} are imported by QParamSpec.lean, QParamSpec/Basis/IQFTUniform, Arithmetic/Corpus/CorpusArithCuccaro, Examples/Grover/Proof and by all three papers",
+  "level": "component",
+  "inventory": "audit-papers"
+ },
+ {
+  "name": "Audit/Semantic/Shared",
+  "paths": "FormalRV/Audit/Semantic/Shared/{Arithmetic,Composition,Preparation,Readout}/**",
+  "status": "active",
+  "purpose": "24 modules, 5,131 lines, all in root. Arithmetic/Swap 5 + PhaseProducts 1, Preparation/CosetBoundary, Readout/Outcomes 5, Composition 12. Composition mixes (a) spec-language teeth/negative controls imported directly by the root (CompositionRuleHasTeeth, PlacementFixesRecords, PlacementOnSpecBands, RecursiveDefinesAndFuel, SpecLinesThatBindNothing, SpecSatWeld), (b) cross-paper results (AllShorVersionsBornBound, ShorSucceedsWithBoundedProbability, SemanticEnforcement), (c) Hoare.lean, an import-only aggregator of 294 modules that scripts/build_hoare.py uses as TARGET.",
+  "add_here": "",
+  "entry_points": "Shared/Arithmetic/Swap/HoareSwap*, Shared/Readout/Outcomes/{DeterministicOutcomes,SuccessEventBindings}, Shared/Composition/Hoare (aggregator)",
+  "level": "component",
+  "inventory": "audit-papers"
+ },
+ {
+  "name": "Audit/Resource (shared inputs and reports)",
+  "paths": "FormalRV/Audit/Resource/{PaperInputs,Reports}/**",
+  "status": "active",
+  "purpose": "No Lean. PaperInputs/components/{CainXu2026Codes 29 MB, CainXu2026Surface7, GE2021Surface27, Gidney2025Surface25, Gidney2025Surface25Fast} and PaperInputs/GE2021 (program.qec etc.): 102 .qec, 77 .sysprog, 14 .machine, 10 .sysspec, 39 MB. Read by scripts/audit_*.py, scripts/check_paper_generation.py, ftq_vm/paper_inputs.py + 4 ftq_vm tests, Gidney2025 Surface25 Lean modules and Examples/ScalableResourceBounds/SharedSource.lean. Reports: 11 json + 6 md (LAYOUT_MIGRATION.json, REMOVED_ARTIFACTS.json, GENERATION_STATUS*.json, *_CONTINUATION.json).",
+  "add_here": "",
+  "entry_points": "",
+  "level": "component",
+  "inventory": "audit-papers"
+ },
+ {
+  "name": "CompilationApproximation_2026_09_05",
+  "paths": "FormalRV/Audit/CompilationApproximation_2026_09_05/**",
+  "status": "legacy",
+  "purpose": "Flat working folder of an earlier '.prog -> .qppm reusable compilation with approximation' lane (PROGRESS.md 1,921 lines, HANDOFF_ShorQppm.md 308 KB, NEXT_SESSION.md). 760 Lean / 55,112 lines, 0 in root, 1 tracked (CallCapture.lean), 95 leaves. Families by prefix: Shor* 531 files (ShorShifted 120, ShorMultiplication 70, ShorPrinted 63, ShorMul 30, ShorMod 26, ...), Qrom 48, Generated 20, Cited 18, Gidney 17, Lookup 14, Closed 13, plus *Regression/Probe* controls. Imports 184 distinct non-root modules, mostly QParamSpecPPM (ProductionConditions, ClosedProductionConditions, Certified*) and 7 Vanilla edges. Non-Lean: 234 json, 63 md, 21 *Evidence dirs (99 json, 9 .exit, 5 .exitcode), 9 py, 1 ps1, 3 tsv, __pycache__.",
+  "add_here": "",
+  "entry_points": "None imported from outside. Lean mtimes: Sep 5-22 (233 on 09-22), 49 touched Oct 1-2 (consistent with the tree-wide path rename, scripts/strip_name_prefixes.py lists one of its files).",
+  "level": "component",
+  "inventory": "audit-papers"
+ },
+ {
+  "name": "DesignReview_2026_09_04",
+  "paths": "FormalRV/Audit/DesignReview_2026_09_04/**",
+  "status": "legacy",
+  "purpose": "Dated design-review record: 167 md, 39 json (FullChainValidation.json 1.5 MB, StrictHoareClosureAudit 536 KB), 5 py, LeanProbes.txt, QppmLookupAddWriters_Incomplete.lean.txt, one 17-line leaf LogicalWidthFixtureEmit.lean (not in root), __pycache__. 5.1 MB. 29 files tracked.",
+  "add_here": "",
+  "entry_points": "",
+  "level": "component",
+  "inventory": "audit-papers"
+ },
+ {
+  "name": "ExamplePipelineReview_2026_09_04",
+  "paths": "FormalRV/Audit/ExamplePipelineReview_2026_09_04/**",
+  "status": "legacy",
+  "purpose": "2 md, 2 json, reproduce.py, verify_fixes.py, __pycache__. No references from Lean, scripts, compiler, ftq_vm or docs other than the Audit README.",
+  "add_here": "",
+  "entry_points": "",
+  "level": "component",
+  "inventory": "audit-papers"
+ },
+ {
+  "name": "Stub paper folders",
+  "paths": "FormalRV/Audit/{Babbush2026,Peng2022,Pinnacle,Xu2024}/",
+  "status": "unknown",
+  "purpose": "Each holds Resource/README.md, Semantic/README.md and Semantic/Reports/PreviousOverview.md only (2-9 KB); no program, no Lean. Listed in PAPERS of scripts/check_audit_layout.py.",
+  "add_here": "",
+  "entry_points": "",
+  "level": "component",
+  "inventory": "audit-papers"
+ },
+ {
+  "name": "Project configuration (keep at root)",
+  "paths": "README.md, AGENTS.md, MachineSpectable.md, LICENSE, FormalRV.lean, lakefile.toml, lake-manifest.json, lean-toolchain, .gitignore",
+  "status": "core",
+  "purpose": "The root set AGENTS.md allows. AGENTS.md itself is untracked (??) and should be committed. lakefile.toml carries a stale comment claiming FromProg hardcodes \"Exercise/\"; the real fallback in FormalRV/QParamSpec/Core/SourceLoad.lean:44 is \"FormalRV/Examples/\".",
+  "add_here": "",
+  "entry_points": "lakefile.toml (lib FormalRV, exe nexpr_canon, moreLeanArgs -M 8000)",
+  "level": "component",
+  "inventory": "root-and-misc-dirs"
+ },
+ {
+  "name": "CI workflows",
+  "paths": ".github/workflows/{lean_action_ci,ftq_vm_ci,ocaml_compiler_ci,docs}.yml, .github/CODEOWNERS",
+  "status": "core",
+  "purpose": "Lean build plus cache-proof `lake env lean` steps and ~12 scripts/check_*.py gates; VM pytest and difftests; OCaml compiler CI; docs.yml runs scripts/gen_docs.py --out site and deploys Pages. Two workflows are modified and uncommitted. CODEOWNERS lists root paths that have moved to docs/.",
+  "add_here": "",
+  "entry_points": "scripts/check_claims.py (reads claims.yaml), scripts/gen_docs.py (writes site/)",
+  "level": "component",
+  "inventory": "root-and-misc-dirs"
+ },
+ {
+  "name": "docs/ (the home for lasting documentation)",
+  "paths": "docs/{design,reference,maintenance,history/refactoring,diagrams,figures,tikz}",
+  "status": "core",
+  "purpose": "Already holds the nine documents that were deleted from the root (ARCHITECTURE, API_INDEX, GLOSSARY, TECHNICAL_DEBT, REFACTOR_PLAN_*, QEC_SURFACE_DESIGN, SYSTEM_LAYER_DESIGN, SYSTEM_MODEL_ASSUMPTIONS). Target for notes/, writeup/, latexNotes/, report/, output/ and the LP_QLDPC study. A code map / knowledge base index belongs under docs/reference.",
+  "add_here": "",
+  "entry_points": "docs/README.md, docs/reference/ARCHITECTURE.md, docs/reference/API_INDEX.md, docs/maintenance/CLEANUP_2026-09-19.md",
+  "level": "component",
+  "inventory": "root-and-misc-dirs"
+ },
+ {
+  "name": "Library/ (vendored paper sources)",
+  "paths": "Library/<arxiv-id>/",
+  "status": "active",
+  "purpose": "21 arXiv e-prints with sources and author software (129 MB, 686 files, gitignored, untracked). Live dependency: scripts/audit_cainxu_code_blocks.py, scripts/audit_resource_paper_scale.py, scripts/paper_factory_reference.py, scripts/ledger_run_arbiters.py, ftq_vm/backend/crosscheck_scale.py and factory_geometry.py, and line citations in MachineSpectable.md. Keep at root, keep ignored.",
+  "add_here": "",
+  "entry_points": "Library/1905.09749/source/anc/estimate_costs.py, Library/2505.15917/software/gidney2025-code, Library/2603.28627/source/main.tex",
+  "level": "component",
+  "inventory": "root-and-misc-dirs"
+ },
+ {
+  "name": "Textbook/",
+  "paths": "Textbook/",
+  "status": "active",
+  "purpose": "LaTeX book with Lean snippets extracted by tools/extract.py (12 MB; 125 tracked, 138 ignored build files; 8 modified). Has its own .gitignore, Makefile and snippets.lock. Referenced by scripts/strip_name_prefixes.py. Textbook/build/ has 32 tracked files, mostly per-chapter PDFs.",
+  "add_here": "",
+  "entry_points": "Textbook/tools/extract.py, Textbook/Makefile",
+  "level": "component",
+  "inventory": "root-and-misc-dirs"
+ },
+ {
+  "name": "Exercise/ (prose remnant of the retired library)",
+  "paths": "Exercise/*.md, Exercise/TUTORIAL.tex",
+  "status": "legacy",
+  "purpose": "Seven tracked prose files (LANGUAGE.md, SPECS.md, SPEC_SYNTAX_DESIGN.md, DEMOLITION.md, two HANDOFF_*.md, TUTORIAL.tex; 312 KB). Exercise/programs/ no longer exists. Scripts still scan it: check_arith_dead_code.py, check_orphan_docstring.py, check_record_slot_disjoint.py, and the two that need Exercise/programs.",
+  "add_here": "",
+  "entry_points": "",
+  "level": "component",
+  "inventory": "root-and-misc-dirs"
+ },
+ {
+  "name": "Example/ (README showcase)",
+  "paths": "Example/, Example/neutral_atom/",
+  "status": "legacy",
+  "purpose": "2-bit adder end-to-end demo and neutral-atom pipeline (9.6 MB, 24 tracked). README.md links it six times. The two Lean files import modules that no longer exist, so the advertised command `lake env lean --run Example/Adder2EndToEnd.lean` cannot elaborate.",
+  "add_here": "",
+  "entry_points": "",
+  "level": "component",
+  "inventory": "root-and-misc-dirs"
+ },
+ {
+  "name": "PyCircuits/",
+  "paths": "PyCircuits/",
+  "status": "legacy",
+  "purpose": "Python QASM/PPM/lattice-surgery checkers and drawing scripts from June (326 KB, 49 tracked, 6 ignored qasm). scripts/coherent_select_qiskit_validation.py and coherent_trunc_select_qiskit_validation.py read PyCircuits/qasm/; README mentions it.",
+  "add_here": "",
+  "entry_points": "PyCircuits/qasm/*.qasm",
+  "level": "component",
+  "inventory": "root-and-misc-dirs"
+ },
+ {
+  "name": "Prose, notes and paper figures",
+  "paths": "notes/, writeup/, latexNotes/, report/, output/pdf/, LP_QLDPC_NEUTRAL_ATOM_STUDY.{tex,pdf}",
+  "status": "active",
+  "purpose": "notes/ (1.4 MB, 16 tracked), writeup/ GAPS_THREE_PAPERS (4.9 MB, 32 tracked), latexNotes/ (2.0 MB, 30 tracked, contains EmitPrettyPrograms.lean whose imports still resolve), report/ syscall study (548 KB), output/pdf forecast figures (552 KB), LP_QLDPC study (1,678-line .tex + pdf). No script, CI or README reference except one docs mention of writeup.",
+  "add_here": "",
+  "entry_points": "",
+  "level": "component",
+  "inventory": "root-and-misc-dirs"
+ },
+ {
+  "name": "SurfaceLCViz/",
+  "paths": "SurfaceLCViz/",
+  "status": "legacy",
+  "purpose": "Standalone three.js viewer with 9 scene JSONs (124 KB, 12 tracked, last commit 2026-06-22). No reference from README, docs, scripts, ftq_vm or CI.",
+  "add_here": "",
+  "entry_points": "",
+  "level": "component",
+  "inventory": "root-and-misc-dirs"
+ },
+ {
+  "name": "ex/ (old .sysprog refusal examples)",
+  "paths": "ex/, ex/ex/",
+  "status": "legacy",
+  "purpose": "41 tracked .sysprog and machine JSON files from 2026-08-04, with a nested ex/ex copy that has diverged (7 files differ, 2 only in ex/ex). No referrer in compiler/bin, compiler/lib, compiler/test, .github, README or FormalRV Lean.",
+  "add_here": "",
+  "entry_points": "",
+  "level": "component",
+  "inventory": "root-and-misc-dirs"
+ },
+ {
+  "name": "Generated and cache directories",
+  "paths": "site/, .pytest_cache/, writeup/__pycache__/, scripts/.pytest_cache/",
+  "status": "generated",
+  "purpose": "site/ is the output of scripts/gen_docs.py (3.1 MB, ignored; docs.yml regenerates it in CI). The rest are Python caches, all ignored.",
+  "add_here": "",
+  "entry_points": "",
+  "level": "component",
+  "inventory": "root-and-misc-dirs"
+ },
+ {
+  "name": "Scratch workspaces",
+  "paths": "tmp/, .proof-ge2021/, .autoresearch/, .claude/worktrees/, UsersyezhuDocumentsFormalRVcompiler_scratchgidney-loop3-coherent-20260928/",
+  "status": "scratch",
+  "purpose": "Per-session drafts, import mirrors, oleans and logs. New disposable output belongs in compiler/_scratch or an OS temp dir per AGENTS.md, not here.",
+  "add_here": "",
+  "entry_points": "",
+  "level": "component",
+  "inventory": "root-and-misc-dirs"
+ },
+ {
+  "name": "Loose root tools and ledgers",
+  "paths": "check_spectem.py, checklist, claims.yaml",
+  "status": "active",
+  "purpose": "check_spectem.py (323 lines) checks FormalRV/QParamSpec/QParam/*.prog against its grammar; no CI or script calls it. checklist (705 lines) is a plan for verifying the R1/R2 compilers. claims.yaml (114 lines, modified, last content date 2026-07-24) is read by scripts/check_claims.py in CI and listed in CODEOWNERS.",
+  "add_here": "",
+  "entry_points": "scripts/check_claims.py",
+  "level": "component",
+  "inventory": "root-and-misc-dirs"
+ },
+ {
+  "name": "Shared core: index language, codes, machine/spec inputs, artifact IO",
+  "paths": "compiler/lib/{gexpr,code,code_lp,code_layout,machine_decl,spec_decl,factory_decl,contract_fields,system_contracts,resource_expr,artifact_io,program_source,compile_profile,canon_service,canon_emit,index_equivalence,nat_inequality,loop_reservation}.ml",
+  "status": "core",
+  "purpose": "Gexpr = the parameter index language used by every layer (85 lib users). Code = user-supplied stabilizer codes; Code_lp = GENERATED 1.5 MB lifted-product tables. Machine_decl/Factory_decl/System_contracts/Spec_decl = authored machine, factory and spec inputs. Artifact_io + Program_source = the shared reader/writer for stage folders NAME.<ext>/ (the only sanctioned reader). Canon_service/Canon_emit = bridge to the verified Lean normaliser (nexpr_canon).",
+  "add_here": "",
+  "entry_points": "Artifact_io.read_file, Program_source, Gexpr.fold/subst_idx, Code.block, Machine_decl, System_contracts, Canon_service",
+  "level": "component",
+  "inventory": "ocaml-compiler"
+ },
+ {
+  "name": ".prog front end, fused (production)",
+  "paths": "compiler/lib/{prog,progc,ppmc,ctrl_elim,noise_count}.ml",
+  "status": "active",
+  "purpose": "Prog = .prog surface AST + parser; Progc = `use` expansion, file assembly, driver; Ppmc = fused .prog->.qppm lowering, Clifford merge, resource count, printer; Ctrl_elim = control elimination port of Descent/CtrlGadget.lean; Noise_count = logical-error counts. Driven by `main.exe progc` and prepare_qppm.",
+  "add_here": "",
+  "entry_points": "Progc.load_prog, Progc.src_of, Prog.parse_file, Ppmc.to_ppm",
+  "level": "component",
+  "inventory": "ocaml-compiler"
+ },
+ {
+  "name": ".prog->.qppm pass chain (P0-P6, intended replacement)",
+  "paths": "compiler/lib/{passes,pass_ir,pass_dict,pass_merge,pass_select,pass_alloc,prog_check,ppm_ssa}.ml",
+  "status": "active",
+  "purpose": "The same front end as single-responsibility passes (docs/design/PROG_TO_QPPM_PASSES.md): P1 Prog_check, P3 Pass_dict (gate dictionary), P4 Pass_merge, P5 Pass_select, P6 Pass_alloc, Ppm_ssa allocation contract check. Only reachable from bin/prog_passes and test/pass_pipeline; still depends on Progc/Ppmc. All untracked. New .prog->.qppm work should go here.",
+  "add_here": "",
+  "entry_points": "Passes.to_ppm, Passes.elaborate, Passes.trace",
+  "level": "component",
+  "inventory": "ocaml-compiler"
+ },
+ {
+  "name": ".qppm AST, reader and source analyses",
+  "paths": "compiler/lib/{qppm_ast,qppm_parse,qppm_admission,qppm_scope,qppm_call_scope,qppm_effects,qppm_hygiene,qppm_specialize,grid_layers,ppm_transfer}.ml",
+  "status": "core",
+  "purpose": "Qppm_ast/Qppm_parse mirror QParamPPM/Ast+Parser. Admission/scope/effects/hygiene = S1 admit, shared by R1 and the Lower chain. Qppm_specialize (--specialize) and Grid_layers (--opt grid-layers) are .qppm->.qppm rewrites. Ppm_transfer is a library composition used only by 2 tests.",
+  "add_here": "",
+  "entry_points": "Qppm_parse, Qppm_admission.prepare, Qppm_ast.map_exprs",
+  "level": "component",
+  "inventory": "ocaml-compiler"
+ },
+ {
+  "name": ".qppm->.qec, rule table R1 (older, fallback)",
+  "paths": "compiler/lib/{rules1,local_plan,call_summary,recursive_contract,resource_frame,ssa_check}.ml",
+  "status": "legacy",
+  "purpose": "Rules1 = monolithic 17-constructor rule table with the built-in fusion optimizations (fuse-cx, ccz-twist, ...). Ssa_check = unique classical bit checker (main.exe only). Still the fallback of Qec_lowering (`prepare_qec --r1`) and imported by Lower_alloc/fuse/passes/resolve/select; 83 tests use it.",
+  "add_here": "",
+  "entry_points": "Rules1 (via Qec_lowering only)",
+  "level": "component",
+  "inventory": "ocaml-compiler"
+ },
+ {
+  "name": ".qppm->.qec verified pass chain (S1-S7, production)",
+  "paths": "compiler/lib/{qec_lowering,lower_passes,lower_desugar,lower_select,lower_ir,lower_resolve,lower_ssa,lower_alloc,lower_fuse,lower_readout,optional_passes,rotation_synthesis,clifford_t_words,qec_requires,requires}.ml",
+  "status": "core",
+  "purpose": "docs/design/QPPM_TO_QEC_PASSES.md: desugar -> select (VQEC) -> resolve (SSA) -> alloc, with optional passes fuse-cx/cz (Lower_fuse), dead-port-read (Lower_readout), synth-rotations (Rotation_synthesis + GENERATED Clifford_t_words). Optional_passes is the one registry of --opt names. Qec_lowering picks chain or R1. Requires/Qec_requires carry .qppm `requires` into .qec. New .qppm->.qec passes go here.",
+  "add_here": "",
+  "entry_points": "Qec_lowering.compile / compile_with, Lower_passes, Optional_passes",
+  "level": "component",
+  "inventory": "ocaml-compiler"
+ },
+ {
+  "name": ".qec AST, printer, text reader, admission checks",
+  "paths": "compiler/lib/{qec_ast,qec_print,qec_text_input,qec_families,qec_operand_families,qec_call_arguments,qec_call_records,qec_data_capacity,qec_global_capacity,qec_extraction_targets,qec_rotation_resources,qec_scalar_scope,qec_split_binding,qec_surgery_completion,qec_surgery_preparation,qec_blocks}.ml",
+  "status": "core",
+  "purpose": "Qec_ast mirrors QParamQEC/Syntax.lean; Qec_print = artifact text; Qec_text_input = strict .qec reader used by qec_sys and qec_sys_staged. The small qec_* modules are per-invariant admission checks shared by R1, R2 and Sysc_admit. Qec_blocks is self-labelled Scratch (used by Rules2 and Spacelike_pass).",
+  "add_here": "",
+  "entry_points": "Qec_text_input, Qec_print, Qec_ast",
+  "level": "component",
+  "inventory": "ocaml-compiler"
+ },
+ {
+  "name": ".qec->.sysprog, rule table R2 (older chain, still default binary qec_sys)",
+  "paths": "compiler/lib/{rules2,resource_schedule,preparation_outline,sys_expression_sharing,decode_response,extraction_contract,contracted_extraction,spacelike,spacelike_chain,spacelike_pass,surgery}.ml",
+  "status": "legacy",
+  "purpose": "Rules2 = monolithic lowering + scheduling heuristics; Resource_schedule = untrusted schedule search; Preparation_outline (--outline-preparations), Sys_expression_sharing (--compact-expressions), Spacelike* (pipeline-carry, self-labelled Scratch). Used by bin/qec_sys and `main.exe qec|sys|lower`; about 100 tests. Surgery.ml is an 8-line note used once by main.ml. Do not add new work here.",
+  "add_here": "",
+  "entry_points": "Rules2.compile ~m (R2 only)",
+  "level": "component",
+  "inventory": "ocaml-compiler"
+ },
+ {
+  "name": ".qec->.sysprog staged compiler (P1-P6, new chain)",
+  "paths": "compiler/lib/sysc*.ml",
+  "status": "active",
+  "purpose": "docs/design/QEC_TO_SYS_PASSES.md: Sysc_admit (P1), Sysc_expand (P2 templates over virtual qubits), Sysc_templates + Sysc_stab (C2 stabilizer translation validation), Sysc_opt, Sysc_syscall (P4), Sysc_alloc (P5), Sysc_schedule (P6), Sysc_check (stage checkers), Sysc_lin (linear forms for disjointness), Sysc_machine, Sysc_prep (sparse Y encoder), Sysc_lean (export to FormalRV.Compile.SysPasses.Syscall), Sysc (driver). All 15 files untracked; zero dune tests. New .qec->.sysprog work goes here.",
+  "add_here": "",
+  "entry_points": "Sysc (driver), Sysc_ir, Sysc_lin, Sysc_check",
+  "level": "component",
+  "inventory": "ocaml-compiler"
+ },
+ {
+  "name": ".sysprog AST and system-layer helpers shared by R2 and staged",
+  "paths": "compiler/lib/{sys_ast,sys_scope,service_ports,ancilla_prepare,decode_batch,routing_ladder,css_prep}.ml",
+  "status": "core",
+  "purpose": "Sys_ast = .sysprog AST + printer (mirrors System/SysProg.lean); Sys_scope = structural admission; Decode_batch/Ancilla_prepare/Routing_ladder = bandwidth batching rules; Css_prep = encoded |Y+> preparation.",
+  "add_here": "",
+  "entry_points": "Sys_ast, Sys_scope, Decode_batch",
+  "level": "component",
+  "inventory": "ocaml-compiler"
+ },
+ {
+  "name": "Lean export / translation-validation data",
+  "paths": "compiler/lib/{lean_export,lowering_plan_export,corpus_manifest}.ml",
+  "status": "active",
+  "purpose": "Serialize OCaml ASTs and R1 lowering evidence as Lean data (bin/export_lean, export_plan, export_recursion; 44 tests). Tied to the R1 chain; Corpus_manifest drives `main.exe lower --manifest`.",
+  "add_here": "",
+  "entry_points": "Lean_export.record",
+  "level": "component",
+  "inventory": "ocaml-compiler"
+ },
+ {
+  "name": "bin/ executables",
+  "paths": "compiler/bin/*.ml",
+  "status": "active",
+  "purpose": "main (qppmc: progc, qec, sys, lower, census, corpus, selftest; 55 KB monolith, warnings off) ; prepare_qppm (.prog->.qppm candidate); prog_passes (pass-chain front end tool, untracked); prepare_qec (.qppm->.qec, chain or R1, --opt/--specialize/--requires); qec_sys (R2); qec_sys_staged (staged, untracked); qec_data_probe (memory precheck); export_lean / export_plan / export_recursion (Lean data).",
+  "add_here": "",
+  "entry_points": "prepare_qppm, prepare_qec, qec_sys_staged",
+  "level": "component",
+  "inventory": "ocaml-compiler"
+ },
+ {
+  "name": "test/",
+  "paths": "compiler/test/",
+  "status": "active",
+  "purpose": "189 one-file programs (151 `test`, 38 `executable`, 33 runtest rules) all linked against the whole library, flat; 3 Python CLI tests that hard-code private _build_* dirs; 3 stray .lean files run by scripts/ReviewQecExamples.ps1; fixtures/translation (77 .qppm, 14 .qec) read by Lean under FormalRV/Examples/CompilerExport and others.",
+  "add_here": "",
+  "entry_points": "test/qec_corpus.exe, test/r1_corpus_oracle.exe, test/pass_pipeline.exe",
+  "level": "component",
+  "inventory": "ocaml-compiler"
+ },
+ {
+  "name": "examples/",
+  "paths": "compiler/examples/",
+  "status": "example",
+  "purpose": "27 .qppm sources, 4 small generated .qec/.sysprog triples (git-ignored), 5 checked_*.sysprog read by Lean and scripts, multicode/ (layout, machine, sysspec demos + check_actual_codes.py). Tracked index still has the old NN_ names (shown as deleted); renamed files are untracked.",
+  "add_here": "",
+  "entry_points": "",
+  "level": "component",
+  "inventory": "ocaml-compiler"
+ },
+ {
+  "name": "Private dune build directories",
+  "paths": "compiler/_build, compiler/_build_*",
+  "status": "generated",
+  "purpose": "20 directories, 17.0 GB, 28,694 files. _build 2.06 GB (default), _build_sysp 2.0 GB, _build_parity 1.8 GB, _build_unify 1.7 GB, _build_three_paper_preflight 1.6 GB, _build_colored_check 1.6 GB, _build_three_paper_pipeline 1.6 GB, _build_resource_continuation 1.5 GB, _build_guard_schedule 0.63 GB, _build_system_contracts 0.55 GB, _build_resource_review 0.42 GB, _build_call_scope 0.38 GB, _build_causal_schedule 0.27 GB, _build_resource_audit_fast 0.23 GB, _build_transfer_continuation 0.17 GB, _build_m5_return 0.14 GB, _build_transfer_retained 0.12 GB, _build_g25 0.10 GB, _build_a4 0.09 GB, _build_streaming_continuation 0.09 GB.",
+  "add_here": "",
+  "entry_points": "",
+  "level": "component",
+  "inventory": "ocaml-compiler"
+ },
+ {
+  "name": "compiler/_scratch",
+  "paths": "compiler/_scratch/",
+  "status": "scratch",
+  "purpose": "Git-ignored workspace: 259 directories (about 355 GB apparent, 551,625 files) and 4,310 loose files (2.5 GB: 3,330 .log, 412 .lean of which four are 73-101 MB, three 397 MB cuccaro-*-render.sysprog, 18 .exe). Some subfolders are inputs/outputs of live scripts and Lean files.",
+  "add_here": "",
+  "entry_points": "",
+  "level": "component",
+  "inventory": "ocaml-compiler"
+ },
+ {
+  "name": "Root-level docs and strays",
+  "paths": "compiler/{README.md,FORMALIZATION_REFACTOR.md,RECURSION_CORRECTNESS_TARGET.md,RESOURCE_PROTOCOL_AUDIT.md,ma_tmp.qec,ma_tmp.sysprog,ocamlenv.sh,dune-project}",
+  "status": "legacy",
+  "purpose": "README is a 397-line append-only log mixing current usage with September history; three design/audit notes dated 09-17 referenced only from two FormalRV/Compile/COMPLETION_HISTORY files; ma_tmp.* are ignored probe outputs.",
+  "add_here": "",
+  "entry_points": "",
+  "level": "component",
+  "inventory": "ocaml-compiler"
+ },
+ {
+  "name": "OCaml symbolic resource VM (production)",
+  "paths": "ftq_vm/ocaml/{resource_vm.ml,symsum.ml,dune,dune-project}, ftq_vm/symbolic.py, ftq_vm/SYMBOLIC_OCAML.md",
+  "status": "core",
+  "purpose": "Standalone exact big-integer resource VM for .sysprog (loops and calls summarised symbolically). symbolic.py builds it with dune in its own project and runs it. Loads no Lean and no compiler library. symsum.ml is untracked.",
+  "add_here": "",
+  "entry_points": "python -m ftq_vm run-symbolic PATH.sysprog --json; ftq_vm/ocaml/_build/default/resource_vm.exe; ftq_vm.symbolic (imported by 15 tests)",
+  "level": "component",
+  "inventory": "vm-scripts-ci"
+ },
+ {
+  "name": "Python text VM (small-instance oracle)",
+  "paths": "ftq_vm/{sysprog.py,ownership.py,public_interface.py,decode_response.py,guard_dependencies.py,guard_paths.py,potential_ssa.py,machine_sensitivity.py,paper_inputs.py,__main__.py,TEXT_SYSPROG.md}",
+  "status": "core",
+  "purpose": "Standard-library interpreter that executes .sysprog text with the machine and specs read from the file. sysprog.py (1,235 lines) is imported by 171 files. All untracked except __main__.py.",
+  "add_here": "",
+  "entry_points": "python -m ftq_vm run-sysprog PATH.sysprog --json; ftq_vm.sysprog.parse_source / execute",
+  "level": "component",
+  "inventory": "vm-scripts-ci"
+ },
+ {
+  "name": "ftq_vm fixture generators and audit drivers",
+  "paths": "ftq_vm/{audit.py,audit_boundary.py,audit_compiled_maintenance.py,audit_composition.py,audit_mixed_calls.py,audit_parameters.py,audit_symbolic.py,*_cases.py,small_cases.py,benchmark_opaque_calls.py}",
+  "status": "active",
+  "purpose": "*_cases.py write example .sysprog fixtures into FormalRV/Examples/<Topic>. audit*.py run the VM, then `lake build` named modules and `lake env lean` named proof files. These are the runners for many Examples and QParamSpecSys modules that are outside the root build.",
+  "add_here": "",
+  "entry_points": "python -m ftq_vm.audit_compiled_maintenance (default_proofs list at lines 21-62); python -m ftq_vm.audit",
+  "level": "component",
+  "inventory": "vm-scripts-ci"
+ },
+ {
+  "name": "ftq_vm unit tests (untracked, flat)",
+  "paths": "ftq_vm/test_*.py",
+  "status": "active",
+  "purpose": "171 unittest files (15,234 lines), one per FormalRV/Examples/<Topic>; 108 read Examples artifacts through scripts.program_sources, about 20 call compiler executables. No CI workflow runs them.",
+  "add_here": "",
+  "entry_points": "python -m unittest ftq_vm.test_<topic>",
+  "level": "component",
+  "inventory": "vm-scripts-ci"
+ },
+ {
+  "name": "Legacy backend: parametric listing VM",
+  "paths": "ftq_vm/backend/{system_params,parse_listing,parametric,summary,causality,reaction,factory_geometry,faults,solver,expr,poly,diagnose,difftest,roundtrip,crosscheck_*}.py, ftq_vm/listings/*.sysprog",
+  "status": "legacy",
+  "purpose": "Earlier VM over the legacy printed listing dialect, with a cycle-count cost model. It is the only VM code CI runs. The listings are frozen: the emitter scripts/DumpListings.lean is deleted and parse_listing.py says the current printer output no longer parses.",
+  "add_here": "",
+  "entry_points": "python -m ftq_vm.backend.difftest; crosscheck_scale / crosscheck_shor / crosscheck_qec_codes / roundtrip (the CI jobs)",
+  "level": "component",
+  "inventory": "vm-scripts-ci"
+ },
+ {
+  "name": "Legacy backend: YAML device-program VM",
+  "paths": "ftq_vm/backend/{models,loader,simulator,checker,device_program,factory,gates,stats,certificate,check_certificate,report,tui,cli,main,parallel}.py, ftq_vm/backend/examples/**, ftq_vm/backend/tests/**, ftq_vm/requirements.txt, ftq_vm/fixtures/legacy_surface_round.sysprog",
+  "status": "legacy",
+  "purpose": "Oldest engine (DEVICE-PROGRAM 1.0, YAML backends, pydantic/textual/fastapi). backend/__init__.py states it shares no code with the parametric VM and that moving it to ftq_vm/legacy is the intended end state. The Lean emitters for its .dp corpus have missing imports.",
+  "add_here": "",
+  "entry_points": "python -m ftq_vm <yaml> (falls through to backend.cli)",
+  "level": "component",
+  "inventory": "vm-scripts-ci"
+ },
+ {
+  "name": "Program-stage reader (shared)",
+  "paths": "scripts/program_sources.py",
+  "status": "core",
+  "purpose": "The Python reader for stage folders NAME.<ext>/ (read_program, iter_programs, split/join). Imported by 156 ftq_vm files and 34 scripts; named in AGENTS.md; mirrored by compiler/lib/program_source.ml and Lean FormalRV.ProgramSource. Untracked.",
+  "add_here": "",
+  "entry_points": "read_program, read_program_bytes, iter_programs, is_stage_folder, write_program",
+  "level": "component",
+  "inventory": "vm-scripts-ci"
+ },
+ {
+  "name": "Repository guards and layout checks (Python)",
+  "paths": "scripts/check_*.py, scripts/system_ledger.tsv, scripts/ProbeG25OnePrimeAdmissible.py",
+  "status": "active",
+  "purpose": "31 text-level guards. CI runs 10: check_sysprog_specs, check_layering, check_closure, check_claims, check_system_ledger, check_semantics_rails, check_prog_sole_source, check_record_slot_disjoint, check_one_grammar, plus ProbeG25OnePrimeAdmissible.py --top. check_audit_layout.py is required by AGENTS.md but is not in CI. The rest are run by hand.",
+  "add_here": "",
+  "entry_points": "python scripts/check_audit_layout.py; python scripts/check_staged_corpus.py; python scripts/check_paper_generation.py",
+  "level": "component",
+  "inventory": "vm-scripts-ci"
+ },
+ {
+  "name": "Independent VM audits of compiled examples",
+  "paths": "scripts/audit_*.py, scripts/paper_factory_reference.py, scripts/census_staged_vs_r2.py, scripts/sweep_staged_witness.py",
+  "status": "active",
+  "purpose": "36 short wrappers that hash example artifacts and run the ftq_vm text VM on them, mostly paired with one Examples topic. ftq_vm tests import several back (audit_paper_local_frames by 8, audit_current_paper_extraction by 7, audit_encoder_maintenance by 5). All untracked.",
+  "add_here": "",
+  "entry_points": "scripts.audit_system_paper_inputs.PAPERS; scripts.audit_paper_architectures",
+  "level": "component",
+  "inventory": "vm-scripts-ci"
+ },
+ {
+  "name": "Lean runners and checkers (current)",
+  "paths": "scripts/Check*.lean (except CheckDeviceProgram, CheckErrorCorpus), scripts/CompileAllProgs.lean, DiffCompiledArtifact.lean, ParseOneProg.lean, EmitQppmExamples.lean, EmitPhysExtraction.lean, EmitShorProgram.lean, EmitSurgeryStim.lean, export_frame_traversal.lean, print_qec_program.lean, Survey*.lean, lean_worker_frontend.lean",
+  "status": "active",
+  "purpose": "Scripts run with `lake env lean --run` that re-read artifacts from disk (lake does not track them). CheckExampleSysSpecs.lean is in CI. EmitQppmExamples.lean is the Lean emitter that compiler/lib/progc.ml, ppmc.ml and prog.ml say they reproduce exactly.",
+  "add_here": "",
+  "entry_points": "lake env lean --run scripts/CheckExampleSysSpecs.lean; scripts/CompileAllProgs.lean; scripts/CheckNatPolyAgreement.lean (named by compiler/lib/canon_service.ml)",
+  "level": "component",
+  "inventory": "vm-scripts-ci"
+ },
+ {
+  "name": "Lean one-off probes and diagnostics",
+  "paths": "scripts/Probe*.lean, scripts/ge_probe_*.lean, scripts/Refute*.lean, scripts/_*.lean, scripts/Adv*.lean, scripts/Bisect*.lean, scripts/Census*.lean, scripts/GE2021*.lean, scripts/Measure*.lean, scripts/QROMFuelBoundary.lean, scripts/LedgerEvalAtPaper.lean, scripts/VerifyPlanNames.lean",
+  "status": "scratch",
+  "purpose": "About 100 single-question diagnostics from Aug-Sept audit sessions (64 Probe files alone, 6,396 lines). Not built by lake; cited only in comments or history docs.",
+  "add_here": "",
+  "entry_points": "",
+  "level": "component",
+  "inventory": "vm-scripts-ci"
+ },
+ {
+  "name": "PowerShell review drivers",
+  "paths": "scripts/*.ps1",
+  "status": "legacy",
+  "purpose": "10 drivers (2,828 lines) that chain dune tests, compiler exports, `lake build` and `lake env lean -o` over the Examples corpus. ReviewQecExamples.ps1 is 1,924 lines. They are the only runners naming 118 non-root modules, but they still use NN_-prefixed file names that no longer exist.",
+  "add_here": "",
+  "entry_points": "scripts/CheckSystemResources.ps1; scripts/ReviewQecExamples.ps1; scripts/CheckQecPlan.ps1 -Source ...",
+  "level": "component",
+  "inventory": "vm-scripts-ci"
+ },
+ {
+  "name": "Generators",
+  "paths": "scripts/gen_clifford_t_words.py, scripts/cliffordt/**, scripts/gen_rsa2048_witness.py, scripts/ge2021_tables.py, scripts/ge2021_synthesis.py, scripts/build_arith_ledger.py, scripts/gen_docs.py, scripts/regenerate_canonical.py, scripts/extract_corpus_exprs.py, scripts/noise/**",
+  "status": "active",
+  "purpose": "Producers of checked-in files: compiler/lib/clifford_t_words.ml, FormalRV/Descent/Passes/CliffordTCerts.lean and CliffordTChecks1-3.lean, FormalRV/Shor/Witness/RSA2048.lean, GE2021 tables and rotation words, ARITH_PORT_LEDGER.tsv, the docs site (docs.yml), and the noise-count evaluator.",
+  "add_here": "",
+  "entry_points": "python scripts/gen_clifford_t_words.py; python scripts/gen_docs.py --out site; scripts/noise/noise_counts.py ARTIFACT.qppm POINT.json",
+  "level": "component",
+  "inventory": "vm-scripts-ci"
+ },
+ {
+  "name": "System resource proof build cache tools",
+  "paths": "scripts/system_resource_{audit,build,cache,workspace}.py, scripts/test_system_resource_{audit,cache}.py",
+  "status": "unknown",
+  "purpose": "Fail-closed freshness and cache gate for building resource-proof Lean modules in a frozen private workspace. Untracked; referenced only from FormalRV Markdown.",
+  "add_here": "",
+  "entry_points": "",
+  "level": "component",
+  "inventory": "vm-scripts-ci"
+ },
+ {
+  "name": "Script tests",
+  "paths": "scripts/tests/*.py, scripts/test_system_resource_*.py",
+  "status": "active",
+  "purpose": "unittest files for GE2021 workspace generation and sysprog specs. Only tests/test_sysprog_specs.py is in CI. Two tests sit in the scripts root instead of scripts/tests.",
+  "add_here": "",
+  "entry_points": "",
+  "level": "component",
+  "inventory": "vm-scripts-ci"
+ },
+ {
+  "name": "Historical numerical validators",
+  "paths": "scripts/validation/legacy/**, scripts/validate_ppm_numeric.py, scripts/ppm_qiskit_validation.py, scripts/coherent_*_qiskit_validation.py, scripts/draw_*.py, scripts/find_logicals.py, scripts/fetch_qcla_source.py",
+  "status": "legacy",
+  "purpose": "Qiskit/numpy cross-checks retained because Lean comments or docs cite them. validation/legacy has its own README saying they test old revisions.",
+  "add_here": "",
+  "entry_points": "",
+  "level": "component",
+  "inventory": "vm-scripts-ci"
+ },
+ {
+  "name": "CI workflows",
+  "paths": ".github/workflows/{lean_action_ci,ftq_vm_ci,ocaml_compiler_ci,docs}.yml",
+  "status": "active",
+  "purpose": "lean_action_ci: 10 Python guards, lean-action build, then `lake build` and `lake env lean` freshness steps. ftq_vm_ci: backend pytest, 3 difftest runs at 25,000 cases, 4 crosschecks. ocaml_compiler_ci: dune build and dune test in compiler/. docs: gen_docs.py to Pages.",
+  "add_here": "",
+  "entry_points": "",
+  "level": "component",
+  "inventory": "vm-scripts-ci"
+ },
+ {
+  "name": "Root entry points",
+  "paths": "README.md, AGENTS.md, MachineSpectable.md",
+  "status": "active",
+  "purpose": "README: public pitch plus layout table (stale, 2026-09-19, pre-QParam architecture). AGENTS.md: 10 lines of binding rules for program artifacts, audit layout, stage folders and root hygiene (current, 2026-10-01). MachineSpectable.md: 1,247-line reverse-chronological log of .sysprog instruction and machine-spec changes (current, 2026-10-02) that serves as the de facto .sysprog/.machine reference.",
+  "add_here": "",
+  "entry_points": "AGENTS.md is the only rule file every agent reads. MachineSpectable.md is the only .sysprog reference, but it is a changelog, not a table.",
+  "level": "component",
+  "inventory": "docs-knowledge"
+ },
+ {
+  "name": "docs index",
+  "paths": "docs/README.md",
+  "status": "active",
+  "purpose": "Subject table linking reference, design and maintenance docs. Untracked. Links resolve (17/17) but it omits about 12 of 19 design docs and both 2026-10-02 handoffs.",
+  "add_here": "",
+  "entry_points": "",
+  "level": "component",
+  "inventory": "docs-knowledge"
+ },
+ {
+  "name": "Design docs, per compiler stage (current)",
+  "paths": "docs/design/{PROG_TO_QPPM_PASSES,QPPM_TO_QEC_PASSES,QEC_TO_SYS_PASSES,PROGRAM_STAGE_FOLDERS,DECLARED_TRIP_CLOCKS,STREAMED_DECODE,RECORD_PARITY_GUARD,SELECTIVE_MEASUREMENT_AND_JOINT_SURGERY,CLIFFORD_FRAME_PBC,LOGICAL_NOISE_LOCATIONS,MULTICODE_LAYOUT,YOKED_COLD_STORAGE_PROPOSAL,VM_BOUNDED_TABLE_TRIPS_PROPOSAL}.md",
+  "status": "core",
+  "purpose": "One document per stage or language feature: why, the pass list, the OCaml files (compiler/lib/{prog,progc,ppmc,ctrl_elim}.ml, lower_*.ml, rules1.ml, rules2.ml, sysc_*.ml), the Lean rulebook (FormalRV/Compile/Passes, FormalRV/Compile/SysPasses, FormalRV/Descent/Passes), owner decisions and status. This is the closest thing to a per-layer guide.",
+  "add_here": "",
+  "entry_points": "The three *_PASSES.md docs give the pass to OCaml file to Lean module mapping. A knowledge base should extract that table and stop hand-maintaining it.",
+  "level": "component",
+  "inventory": "docs-knowledge"
+ },
+ {
+  "name": "Design docs, older or historical",
+  "paths": "docs/design/{SYSTEM_LAYER_DESIGN,SYSTEM_MODEL_ASSUMPTIONS,QEC_SURFACE_DESIGN,QEC_STORAGE_SURGERY_CAPABILITIES,PAPER_PIPELINE_CONTINUATION,SYMBOLIC_ARITHMETIC_PLAN}.md",
+  "status": "legacy",
+  "purpose": "SYSTEM_LAYER_DESIGN (2026-09-19; QEC_TO_SYS_PASSES calls it historical, its opcode table predates the current dialect). SYSTEM_MODEL_ASSUMPTIONS (2026-08-25; 20 of 35 cited module paths not found by the automated check, e.g. Compile/SurfaceSystemCompile). QEC_SURFACE_DESIGN (2026-08-22; cites FormalRV/QEC.lean and QEC/Exercises/Corpus.lean, both missing). QEC_STORAGE_SURGERY_CAPABILITIES (2026-09-20 capability audit, partly superseded by the approved YOKED_COLD_STORAGE_PROPOSAL). PAPER_PIPELINE_CONTINUATION (2026-09-24, says 0/3 admissions). SYMBOLIC_ARITHMETIC_PLAN (2026-09-21, 'nothing implemented', though FormalRV/Core/Symbolic/Poly.lean now exists).",
+  "add_here": "",
+  "entry_points": "",
+  "level": "component",
+  "inventory": "docs-knowledge"
+ },
+ {
+  "name": "Maintenance records and live handoffs",
+  "paths": "docs/maintenance/*.md",
+  "status": "active",
+  "purpose": "Live: PROG_TO_QPPM_HANDOFF_2026-10-02, QEC_TO_SYS_FORMALIZATION_HANDOFF_2026-10-02, GIDNEY2025_COMPILE_HANDOFF_2026-10-01. Closure records with undo instructions: CONSOLIDATION_2026-09-29, GIDNEY2025_CLOSURE_2026-09-30. Historical: CLEANUP_2026-09-19. Stale ledger: TECHNICAL_DEBT (11 of 20 cited paths not found; consolidated from deleted .audit_digest files).",
+  "add_here": "",
+  "entry_points": "The three dated handoffs are the only statement of open work per lane. A knowledge base needs an 'open lanes and owners' table generated from them.",
+  "level": "component",
+  "inventory": "docs-knowledge"
+ },
+ {
+  "name": "Reference docs (stale code map)",
+  "paths": "docs/reference/{ARCHITECTURE,API_INDEX,GLOSSARY}.md",
+  "status": "legacy",
+  "purpose": "ARCHITECTURE: layer diagram and import rules R1-R9 with a 1,601-module baseline of 2026-07-24 (now 6,369 modules); describes a frozen ShorLanguage / Shor/Specification layer that does not exist. API_INDEX: about 20 headline theorems, keyed to the missing Audit/HEADLINES.lean and Shor/Main.lean. GLOSSARY: naming vocabulary (Real/Faithful/Measured/Coherent/Weld), with 4 of 11 example paths missing.",
+  "add_here": "",
+  "entry_points": "These were meant to be the code map. CI still runs scripts/check_layering.py, check_closure.py and check_claims.py (lean_action_ci.yml lines 22-26), so the rules are live even though the prose is stale.",
+  "level": "component",
+  "inventory": "docs-knowledge"
+ },
+ {
+  "name": "History archive",
+  "paths": "docs/history/refactoring/*.md",
+  "status": "legacy",
+  "purpose": "Eight Aug-2026 refactor plans, session prompts and one refuted syntax proposal (2,737 lines). All untracked. scripts/check_claims.py, check_closure.py and check_layering.py contain the string docs/history; claims.yaml cites REFACTOR_PLAN_SPEC_DRIVEN.md.",
+  "add_here": "",
+  "entry_points": "",
+  "level": "component",
+  "inventory": "docs-knowledge"
+ },
+ {
+  "name": "Generated program listings in docs",
+  "paths": "docs/GE2021_PROGRAM.md, docs/GE2021_PROGRAM.pp.txt, docs/QEC_PROGRAM.pp.txt",
+  "status": "generated",
+  "purpose": "Output of scripts/print_ge2021.lean, scripts/assemble_ge2021_doc.py and scripts/print_qec_program.lean (July 2026). They describe the old Lean AST object FormalRV.Shor.Program.GE2021Paper.ge2021FullShor, not the authored GE2021.prog stage folder.",
+  "add_here": "",
+  "entry_points": "",
+  "level": "component",
+  "inventory": "docs-knowledge"
+ },
+ {
+  "name": "Figures and paper assets",
+  "paths": "docs/diagrams/** (42), docs/figures/pnas_submission/** (63), docs/tikz/formalrv_meeting_figures/** (14)",
+  "status": "example",
+  "purpose": "PNG/GLB/Blender renders, PNAS figure data and generators, meeting TikZ. README.md embeds docs/diagrams/ls_adder2_blender.png; scripts/EmitAdderPPM.lean mentions docs/diagrams. 18.5 MB, all tracked.",
+  "add_here": "",
+  "entry_points": "",
+  "level": "component",
+  "inventory": "docs-knowledge"
+ },
+ {
+  "name": "Compile lane docs (M5 QPPM to QEC resource verification)",
+  "paths": "FormalRV/Compile/*.md (49 files), FormalRV/Compile/Passes/README.md",
+  "status": "active",
+  "purpose": "Current: README.md, COMPLETION_PLAN.md (M5 roadmap, D1-D5), PASS_ARCHITECTURE.md, VERIFIED_WORKFLOW.md, D5_RELEASE.md, SOURCE_COVERAGE.md, LOCAL_PROTOCOL_CONTRACTS.md, ROTATION_CONTRACT.md, ARTIFACT_CERTIFICATES.md, RESOURCE_CONTRACT.md (3,295 lines), Passes/README.md (headline EndToEnd.compile_sound). Historical: 30 *_CHECKPOINT.md, 3 COMPLETION_HISTORY_* (8,469 lines), REVIEW_HANDOFF.md (1,218), PROGRESS_AUDIT_2026_09_19.md, PROOF_PRUNING_2026_09_19.md, SERVICE_PORT_DESIGN.md.",
+  "add_here": "",
+  "entry_points": "Passes/README.md is a good model of a folder guide: headline theorem, OCaml twin, design-doc link. SysPasses has none.",
+  "level": "component",
+  "inventory": "docs-knowledge"
+ },
+ {
+  "name": "Audit index tree",
+  "paths": "FormalRV/Audit/README.md, FormalRV/Audit/<Paper>/{Resource,Semantic}/README.md, FormalRV/Audit/{Resource,Semantic}/**/README.md, FormalRV/Audit/Resource/Reports/LAYOUT_MIGRATION.json",
+  "status": "active",
+  "purpose": "Paper to program to proof-category index. scripts/check_audit_layout.py requires a README.md per paper branch (lines 43-44). Links resolve (27/27 in the top README) but the status prose is stale on .sysprog availability. LAYOUT_MIGRATION.json is an old-to-new path map.",
+  "add_here": "",
+  "entry_points": "The per-subject README indexes required by AGENTS.md ('categorize proofs by subject and update its Markdown index') are hand-maintained code maps. They are the prime candidates for generation from the module index.",
+  "level": "component",
+  "inventory": "docs-knowledge"
+ },
+ {
+  "name": "Audit reports, gap maps and handoffs",
+  "paths": "FormalRV/Audit/*/Semantic/Reports/*.md, FormalRV/Audit/*/Resource/Reports/*.md, FormalRV/Audit/{Resource,Semantic}/Reports/*.md",
+  "status": "active",
+  "purpose": "Per-paper evidence, mixed current and historical. Current examples: GidneyEkera2021/Resource/Reports/{FAITHFULNESS_LEDGER (1,457 lines), RUNTIME_GAP_ATTRIBUTION_2026_09_29}.md, CainXu/GE2021 *_EKERA_A2_SWITCH_2026_09_28.md. Historical: PreviousOverview.md in 6 papers (58 of 81 links broken), *_HISTORY_2026_09_09.md, SESSION_HANDOFF_2026-07-22.md, AGENT_PROMPT_2026_09_24.md, GE2021_SEMANTIC_HANDOFF_2026_09_24.md (1,235), CONTRACT_CHAIN_GAP_MAP.md (3,058), CHAIN_STATUS_PAPERS.md (2,941), REORG_PLAN.md. Gidney2025/** is owned by formalrv-0e (inventory only).",
+  "add_here": "",
+  "entry_points": "",
+  "level": "component",
+  "inventory": "docs-knowledge"
+ },
+ {
+  "name": "Dated review collections inside the Lean tree",
+  "paths": "FormalRV/Audit/DesignReview_2026_09_04/**, FormalRV/Audit/CompilationApproximation_2026_09_05/**, FormalRV/Audit/ExamplePipelineReview_2026_09_04/**",
+  "status": "legacy",
+  "purpose": "Session-by-session review notes (167 + 63 + 2 md), JSON receipts and helper .py. CompilationApproximation also holds 760 .lean modules (55,112 lines, in_root_build=0, 1 tracked) and 20 *Evidence folders.",
+  "add_here": "",
+  "entry_points": "",
+  "level": "component",
+  "inventory": "docs-knowledge"
+ },
+ {
+  "name": "Example READMEs and corpus manifest",
+  "paths": "FormalRV/Examples/README.md, FormalRV/Examples/CORPUS_MANIFEST.tsv, FormalRV/Examples/SYSTEM_SPECIFICATIONS.md, FormalRV/Examples/*/README.md (about 120)",
+  "status": "active",
+  "purpose": "Per-example description plus the fixed QPPM corpus (51 sources). Mostly Sept 2026, links resolve (49/49). The top README still prescribes NN_ prefixes and single-file stages.",
+  "add_here": "",
+  "entry_points": "CORPUS_MANIFEST.tsv is machine-readable and already acts as a registry. The knowledge base should ingest it, not duplicate it.",
+  "level": "component",
+  "inventory": "docs-knowledge"
+ },
+ {
+  "name": "Foundational-layer READMEs (June/July vintage)",
+  "paths": "FormalRV/{Arithmetic,Core,PPM,QEC,QFT,QPE,PauliRotation,Shor,System,Framework,Qualtran,Resource,Codegen,NumberTheory,Verifier,Contract}/**/README.md",
+  "status": "legacy",
+  "purpose": "Folder guides for the pre-QParam library. High link rot: Shor 39/80 broken, PPM 19/35, QEC 19/32, Codegen 5/6, QFT 5/13, QPE 5/13, NumberTheory 4/7, PauliRotation 9/43. Contract/README.md (2026-09-19) and Verifier/README.md are clean.",
+  "add_here": "",
+  "entry_points": "",
+  "level": "component",
+  "inventory": "docs-knowledge"
+ },
+ {
+  "name": "Scattered lane handoffs and plans in source folders",
+  "paths": "FormalRV/Arithmetic/{HANDOFF_PROG_SWEEP,HANDOFF_RESOURCE,HANDOFF_SPECS,PROGS}.md, FormalRV/Shor/Program/{HANDOFF_GIDNEY2025,MERGE_PLAN,GIDNEY_PROGRAMS,PROGRAM_GE2021}.md, FormalRV/Shor/CFS/*.md (9), FormalRV/Shor/GidneyInPlace/INPLACE_DISCHARGE_PLAN.md, FormalRV/QParamSpec/QParam/{GRAMMAR,PLAN_ARITHMETIC_PORT,PLAN_CORPUS_PROOFS,PROMPT_ARITHMETIC_PORT_AGENT,TRANSPLANT}.md, FormalRV/Descent/{COMPILATION_RULES,FRAMES,METHOD,SHOR_PPM_PROGRAM}.md, FormalRV/System/VM_AUDIT.md, FormalRV/Examples/*/{HANDOFF,RESOURCE_HANDOFF,PROOF_AGENT_HANDOFF,MIXED_PLAN_NEXT,SOURCE_PLANS}.md",
+  "status": "unknown",
+  "purpose": "Mixed. GRAMMAR.md (795 lines, the .prog grammar), Descent/COMPILATION_RULES.md, Descent/METHOD.md and Arithmetic/PROGS.md are reference material. The rest are session handoffs and plans. VM_AUDIT is named in scripts/audit_*.py and ftq_vm/{audit_symbolic,test_ocaml_symbolic}.py.",
+  "add_here": "",
+  "entry_points": "",
+  "level": "component",
+  "inventory": "docs-knowledge"
+ },
+ {
+  "name": "Docs outside docs/",
+  "paths": "notes/** (8 md), compiler/{README,FORMALIZATION_REFACTOR,RECURSION_CORRECTNESS_TARGET,RESOURCE_PROTOCOL_AUDIT}.md, ftq_vm/{README,SYMBOLIC_OCAML,TEXT_SYSPROG}.md, claims.yaml, latexNotes/, writeup/, report/, site/",
+  "status": "unknown",
+  "purpose": "compiler/README.md (2026-09-28, 396 lines) is the only doc covering the .qppm/.sysprog toolchain; it does not mention sysc_* or qec_sys_staged. ftq_vm/README.md (2026-09-19, 547 lines). claims.yaml (updated 2026-07-24) is a paper-claim ledger tied to the missing HEADLINES.lean but still checked by scripts/check_claims.py in CI. notes/ holds June-era research notes. site/ is generated HTML API docs.",
+  "add_here": "",
+  "entry_points": "",
+  "level": "component",
+  "inventory": "docs-knowledge"
+ },
+ {
+  "name": "Agent memory index (outside the repo)",
+  "paths": "C:/Users/yezhu/.claude/projects/c--Users-yezhu-Documents-FormalRV/memory/MEMORY.md plus about 100 linked notes",
+  "status": "active",
+  "purpose": "The de facto knowledge base today: owner decisions, standing rules, per-lane progress. It is per-user and not in the repo, so its visibility to the other working agents is not guaranteed, and nothing ties it to the code layout.",
+  "add_here": "",
+  "entry_points": "Its 'Standing rules' section and the USER DECISION entries should seed the shared knowledge base's rules and decisions tables.",
+  "level": "component",
+  "inventory": "docs-knowledge"
+ },
+ {
+  "name": "Target 1: FormalRV (default) = language stack + compiler proofs + Shor",
+  "paths": "FormalRV.lean -> imports only FormalRV/{Core,Verifier,Framework,Arithmetic,QFT,QPE,PauliRotation,PPM,QEC,QParam,QParamSpec,QParamPPM,QParamSpecPPM,QParamQEC,QParamSpecQEC,QParamSys,QParamSpecSys,Descent,Compile,Shor,System,Contract,Resource}",
+  "status": "core",
+  "purpose": "The default `lake build`. Should contain no Examples and no Audit module. Today the closure of the 440 non-Examples/Audit root imports is 1,718 modules / 516,261 lines / 23,648 s; with the 30 layering edges cut it is 1,680 / 471,996 / 21,742 s. New general theory, parsers, passes and meta-theorems go here.",
+  "add_here": "",
+  "entry_points": "Proposed per-layer aggregator modules so FormalRV.lean becomes ~25 imports instead of 745: FormalRV/Core.lean, Arithmetic.lean, QEC.lean, Descent.lean, Compile.lean, Shor.lean (none exist today; FormalRV/QParam.lean and FormalRV/QParamSpec.lean do).",
+  "level": "component",
+  "inventory": "build-cost",
+  "classify": false
+ },
+ {
+  "name": "Target 2: FormalRV.Examples",
+  "paths": "FormalRV/Examples.lean (exists, 103 imports) + the 271 Examples modules now listed directly in FormalRV.lean",
+  "status": "example",
+  "purpose": "Regression examples and compiler fixtures. 557 root-build modules / 148,847 lines / 17,813 s. Built on demand with `lake build FormalRV.Examples` and in a separate CI job. Should be split further so the fixture corpus is its own sub-target.",
+  "add_here": "",
+  "entry_points": "FormalRV.Examples (aggregator). Suggested sub-aggregators: FormalRV.Examples.CompilerExport (327 modules / 7,483 s, self-contained), FormalRV.Examples.GlobalCapacity (17 / 2,099 s, holds the two 6 MB NativeData modules).",
+  "level": "component",
+  "inventory": "build-cost",
+  "classify": false
+ },
+ {
+  "name": "Target 3: FormalRV.Audit.Gidney2025",
+  "paths": "FormalRV/Audit/Gidney2025/** (717 root-build modules)",
+  "status": "active",
+  "purpose": "Gidney 2025 paper audit: 179,194 lines / 16,213 s own; closure 1,574 modules / 27,154 s because it imports GidneyEkera2021 (57,089 lines) and Examples (44,456 lines). Owned by formalrv-0e, in flight.",
+  "add_here": "",
+  "entry_points": "No aggregator exists. Current tops reached from the root: Audit.Gidney2025.Semantic.Composition.TopNonvacuous (closure 1,311 modules).",
+  "level": "component",
+  "inventory": "build-cost",
+  "classify": false
+ },
+ {
+  "name": "Target 4: FormalRV.Audit.GidneyEkera2021",
+  "paths": "FormalRV/Audit/GidneyEkera2021/** (228 root-build modules)",
+  "status": "active",
+  "purpose": "Gidney-Ekera 2021 audit: 58,421 lines / 3,976 s own; closure 834 modules / 304,357 lines / 10,988 s. Depended on by both Gidney2025 and CainXu2026, so it is the shared base of the audits.",
+  "add_here": "",
+  "entry_points": "Audit.GidneyEkera2021.Semantic.Bindings.Bindings (838 dependents), Audit.GidneyEkera2021.Resource.Logical.Gadgets.{Bindings,Leaves,Composites,Loops} (~800 dependents each).",
+  "level": "component",
+  "inventory": "build-cost",
+  "classify": false
+ },
+ {
+  "name": "Target 5: FormalRV.Audit.CainXu2026",
+  "paths": "FormalRV/Audit/CainXu2026/** (88 root-build modules)",
+  "status": "active",
+  "purpose": "Cain-Xu 2026 audit: 31,581 lines / 2,309 s own; closure 862 modules / 11,540 s (56,935 lines of it are GidneyEkera2021).",
+  "add_here": "",
+  "entry_points": "Audit.CainXu2026.Semantic.FullState.Top.Semantic (root import, closure 860 modules).",
+  "level": "component",
+  "inventory": "build-cost",
+  "classify": false
+ },
+ {
+  "name": "Target 6: FormalRV.Audit.Vanilla",
+  "paths": "FormalRV/Audit/Vanilla/** (31 root-build modules)",
+  "status": "active",
+  "purpose": "Vanilla Shor audit: 29,219 lines / 2,248 s; closure 665 modules / 6,673 s. 10 of its modules (15,529 lines, incl. the 9,294-line Semantic.Composition.Proof) are imported by QParamSpec and Arithmetic.Corpus, so part of it is de facto core.",
+  "add_here": "",
+  "entry_points": "Audit.Vanilla.Semantic.Composition.{Proof,RowClose,CtrlDescend,ControlMatrixLift}.",
+  "level": "component",
+  "inventory": "build-cost",
+  "classify": false
+ },
+ {
+  "name": "Target 7: FormalRV.Audit.Shared (Audit/Semantic)",
+  "paths": "FormalRV/Audit/Semantic/** (24 root-build modules)",
+  "status": "active",
+  "purpose": "Cross-paper statements (shared Hoare composition, readout outcomes). Only 5,131 lines / 457 s itself, but imports all three papers (248 edges), so its closure is 1,515 modules / 25,614 s. It is the natural 'all audits' top, not a base.",
+  "add_here": "",
+  "entry_points": "Audit.Semantic.Shared.Composition.Hoare (largest closure in the repo: 1,506 modules / 477,245 lines).",
+  "level": "component",
+  "inventory": "build-cost",
+  "classify": false
+ },
+ {
+  "name": "Target 8: FormalRV.All",
+  "paths": "new aggregator importing targets 1-7",
+  "status": "core",
+  "purpose": "The current full build (3,702 modules / 70,401 s), for a nightly or pre-merge CI job and for the 'one lake build' shared runs.",
+  "add_here": "",
+  "entry_points": "",
+  "level": "component",
+  "inventory": "build-cost",
+  "classify": false
+ },
+ {
+  "name": "Kernel-check / data modules to isolate inside whichever target they stay in",
+  "paths": "FormalRV/Descent/Passes/CliffordTChecks{1,2,3}.lean; FormalRV/Examples/GlobalCapacity/*NativeData.lean, *Target.lean, LookupText.lean; FormalRV/Examples/CompilerExport/{LookupTargetFixture,AllFixtures}.lean; FormalRV/QEC/Codes/LiftedProduct/LP*BasisImport.lean",
+  "status": "generated",
+  "purpose": "Generated tables and `decide +kernel` certificate checks. Cheap in lines, expensive in time (CliffordTChecks 1,948 s / 155 lines) or bytes (NativeData 12.3 MB). They should be leaves with as few dependents as possible; the LP basis tables currently sit under QParamQEC.CodeRegistry and so under 1,000+ modules.",
+  "add_here": "",
+  "entry_points": "",
+  "level": "component",
+  "inventory": "build-cost",
+  "classify": false
+ }
+]

@@ -3,8 +3,8 @@
 # One row per audited paper claim: what the paper reports, which exact frozen
 # program it is about, the Lean theorem that establishes it, its named
 # assumptions, and its status. This is the SINGLE source of paper metadata
-# (ARCHITECTURE.md / API_INDEX.md / Audit/HEADLINES.lean cross-validate against
-# it — see REFACTOR_PLAN_SPEC_DRIVEN.md C5).
+# (docs/reference/ARCHITECTURE.md / docs/reference/API_INDEX.md / Audit/HEADLINES.lean cross-validate against
+# it — see docs/history/refactoring/REFACTOR_PLAN_SPEC_DRIVEN.md C5).
 #
 # CI invariant (to add in Phase 0 item F.4/CI): every `correctness_theorem` and
 # `resource_theorem` FQN below must (a) exist in the build and (b) for headline

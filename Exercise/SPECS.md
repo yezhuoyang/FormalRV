@@ -29,7 +29,7 @@ hypotheses. Measured 2026-08-17 — DJ `djSpecProved` **CLOSED**; MeasAdder `mea
 **CLOSED (10/10, not 8/10)**; Grover `groverSpec_modulo_R_symbolic` has **one** hypothesis left
 (`grover_R_count_symbolic`) because `grover_S` and `grover_A` are both discharged; Lookup **three**;
 Shor **five**, one of them provably false. Full derivation:
-`.refactor/EXERCISE_CONSOLIDATION_PLAN_2026-08-17.md` §0.3.
+`docs/history/refactoring/EXERCISE_CONSOLIDATION_PLAN_2026-08-17.md` §0.3.
 
 **⚠ THE SURFACE SYNTAX CHANGED, 2026-08-17, AND NO `Circ` TERM MOVED.** The programs are now
 `Exercise/programs/*.prog` in the one grammar of `FormalRV/QParamSpec/LANGUAGE.md` (`..<`, `at offset`,

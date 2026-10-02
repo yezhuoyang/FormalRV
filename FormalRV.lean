@@ -28,6 +28,8 @@ import FormalRV.QParamSpecPPM.CliffordBranches
 import FormalRV.QParamSpecPPM.Pins
 import FormalRV.QParamSpecPPM.SourceSpecs
 import FormalRV.QParamSpecPPM.SynthError
+import FormalRV.QParamSpecPPM.TraceNormSurface
+import FormalRV.QParamSpecPPM.NoiseSurface
 import FormalRV.QParamSpecPPM.ApproximateObligation
 import FormalRV.QParamSpecPPM.CertifiedObligation
 import FormalRV.QParamSpecPPM.FlushCertificate
@@ -100,7 +102,7 @@ import FormalRV.Examples.Primer.NparHCompiledSpec
 import FormalRV.Examples.Shor.OutcomeCompilationBudget
 
 -- The per-paper lanes, stated against the parsed artifacts.
-import FormalRV.Audit.CainXu2026.Semantic.Composition.ComposeFromGadgets
+import FormalRV.Audit.CainXu2026.Semantic.FullState.Top.Semantic
 import FormalRV.Audit.CainXu2026.Semantic.Composition.FrameInEnsures
 import FormalRV.Audit.CainXu2026.Resource.Logical.Summary.ResourceProof
 import FormalRV.Audit.Semantic.Shared.Composition.CompositionRuleHasTeeth
@@ -139,6 +141,66 @@ import FormalRV.Descent.MeasureStage
 import FormalRV.Descent.PPMLoopCallRules
 import FormalRV.Descent.PushEmbed
 import FormalRV.Descent.SuccessBound
+-- The .prog -> .qppm front end as passes of inference rules (docs/design/PROG_TO_QPPM_PASSES.md).
+import FormalRV.Descent.Passes.Rules
+import FormalRV.Descent.Passes.Allocation
+import FormalRV.Descent.Passes.Interval
+import FormalRV.Descent.Passes.AllocFunction
+import FormalRV.Descent.Passes.Kernel
+import FormalRV.Descent.Passes.Printed
+import FormalRV.Descent.Passes.Semantics
+import FormalRV.Descent.Passes.ScopedLeaf
+import FormalRV.Descent.Passes.Regroup
+import FormalRV.Descent.Passes.Ground
+import FormalRV.Descent.Passes.GroundScope
+import FormalRV.Descent.Passes.GroundSource
+import FormalRV.Descent.Passes.GroundPacket
+import FormalRV.Descent.Passes.GroundLeaf
+import FormalRV.Descent.Passes.GroundItems
+import FormalRV.Descent.Passes.GroundSound
+import FormalRV.Descent.Passes.GroundPrint
+import FormalRV.Descent.Passes.GroundEndpoint
+import FormalRV.Descent.Passes.SourceSubst
+import FormalRV.Descent.Passes.GroundCall
+import FormalRV.Descent.Passes.GroundProgram
+import FormalRV.Descent.Passes.ObsError
+import FormalRV.Descent.Passes.ObsBasic
+import FormalRV.Descent.Passes.ObsCapsule
+import FormalRV.Descent.Passes.ObsLeaves
+import FormalRV.Descent.Passes.GroundBudget
+import FormalRV.Descent.Passes.GroundSynth
+import FormalRV.Descent.Passes.SynthWitness
+import FormalRV.Descent.Passes.GroundAdmit
+import FormalRV.Descent.Passes.SpecTransport
+import FormalRV.Descent.Passes.GroundSpec
+import FormalRV.Descent.Passes.PauliQuat
+import FormalRV.Descent.Passes.ExactQuat
+import FormalRV.Descent.Passes.RotBlock
+import FormalRV.Descent.Passes.CliffordTCerts
+import FormalRV.Descent.Passes.CliffordTChecks1
+import FormalRV.Descent.Passes.CliffordTChecks2
+import FormalRV.Descent.Passes.CliffordTChecks3
+import FormalRV.Descent.Passes.CliffordTPolicy
+import FormalRV.Descent.Passes.CliffordTSpec
+import FormalRV.Descent.Passes.BudgetCount
+import FormalRV.Descent.Passes.CliffordTEndpoint
+import FormalRV.Descent.Passes.AdmitContract
+import FormalRV.Descent.Passes.TraceNorm
+import FormalRV.Descent.Passes.TraceNormSpec
+import FormalRV.Descent.Passes.RequestCount
+import FormalRV.Descent.Passes.RequestBudget
+import FormalRV.Descent.Passes.CliffordTDepth
+import FormalRV.Descent.Passes.LogicalNoise
+import FormalRV.Descent.Passes.LocationNoise
+import FormalRV.Descent.Passes.FrameConjugation
+import FormalRV.Descent.Passes.NoisySpec
+import FormalRV.Descent.Passes.NoiseCount
+import FormalRV.Descent.Passes.CliffordTNoise
+import FormalRV.Descent.Passes.NoiseRender
+import FormalRV.Descent.Passes.NoisyCongr
+import FormalRV.Descent.Passes.NoisyPrinted
+import FormalRV.Descent.Passes.WindowBudget
+import FormalRV.Examples.DJ.GroundEndpoint
 
 -- QEC codes, kernel and semantics backing the `.qec` layer.
 import FormalRV.QEC.Circuit.DecodePayload
@@ -204,6 +266,11 @@ import FormalRV.Shor.ProgramAdapters.Semantics.Measured.CircUnitaryLine
 import FormalRV.Shor.ProgramAdapters.Semantics.Pair.CircPairFragment
 import FormalRV.Shor.ProgramAdapters.SignedLoop
 import FormalRV.Shor.ProgramAdapters.Workspace.Witness
+
+-- Scalable witnesses for the number-theoretic and table clauses of a Shor `requires` block.
+import FormalRV.Shor.Witness.Certificates
+import FormalRV.Shor.Witness.Tables
+import FormalRV.Shor.Witness.RSA2048
 
 -- The inter-layer proof-obligation interface.
 import FormalRV.Contract.Instances.CompilerIR
@@ -735,3 +802,4 @@ import FormalRV.Examples.CompilerExport.PassesRotationCertified
 import FormalRV.Examples.CompilerExport.PassesSourceRegisterCertified
 import FormalRV.Examples.CompilerExport.PassesKernelSupport
 import FormalRV.Examples.CompilerExport.SurfaceCodeReceipt
+import FormalRV.Audit.Gidney2025.Semantic.Composition.TopNonvacuous

@@ -1,7 +1,7 @@
 # The Cain–Xu LP code blocks — notes, numerical verification, and the gaps
 
 Source: `Library/2603.28627/source/main.tex`, Appendix A (`app:codes`), lines 291–400.
-Verifier: `.recycle_design/validate_cainxu_lp_codes.py` (exact GF(2), no sampling).
+Verifier: `scripts/validation/legacy/validate_cainxu_lp_codes.py` (exact GF(2), no sampling).
 
 ## 1. The construction
 
@@ -98,7 +98,7 @@ was supposed to derive are the ones §3 now derives numerically.
 
 **G6 — the numerical result is Python-only, and cannot currently be Lean-side.** Rank at `n = 5278`
 is far outside `decide`, and `native_decide` is banned by the standing constraints. So §3 is a
-cross-language seam of exactly the kind `SYSTEM_MODEL_ASSUMPTIONS.md` C2 records elsewhere: two
+cross-language seam of exactly the kind `docs/design/SYSTEM_MODEL_ASSUMPTIONS.md` C2 records elsewhere: two
 implementations, agreement measured rather than proved. Closing it needs a structural proof of the
 rank (a homological argument over the ring), not a bigger computation.
 

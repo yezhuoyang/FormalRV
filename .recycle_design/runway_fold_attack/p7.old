@@ -1,6 +1,0 @@
-  let intoW (l : List Nat) : Bool := l.any (fun q => 20 ≤ q && q < 38)
-  let intoP (l : List Nat) : Bool := l.any (fun q => q < 18)
-  let lo (l : List Nat) : List Nat := (l.filter (fun q => q < 40)).eraseDups.mergeSort (· ≤ ·)
-  rep s!"m=0 pass0 writes {lo (writesOf 0 0)} | pass1 writes {lo (writesOf 0 1)}"
-    (intoW (writesOf 0 0) && !intoP (writesOf 0 0)
-      && intoP (writesOf 0 1) && !intoW (writesOf 0 1))

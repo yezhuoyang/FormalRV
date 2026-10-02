@@ -66,7 +66,7 @@ def thousands(ax, axis="y"):
 def fig_ge_qft_qubits():
     """A1 — the circuit that is COSTED is not the circuit that is ANALYSED.
 
-    Reproduces `.recycle_design/validate_ideal_qft_resource_gap.py` BLOCK 1 from
+    Reproduces `scripts/validation/legacy/validate_ideal_qft_resource_gap.py` BLOCK 1 from
     the paper's own two formulas: data qubits `3n + 0.002 n lg n` (main.tex:78)
     and exponent register `n_e = 3(n/2-1) - 40` (main.tex:1145).
     """
@@ -109,7 +109,7 @@ def fig_ge_qft_qubits():
 def fig_ge_qft_banding():
     """A2 — "the QFT is negligible" is true of the BANDED ladder, false of the exact one.
 
-    Table printed by `.recycle_design/validate_ge2021_coherent_ppm.py` §6.
+    Table printed by `scripts/validation/legacy/validate_ge2021_coherent_ppm.py` §6.
     """
     bands = [1, 2, 4, 8, 16, 24, 32]
     nonT = [0, 9_075, 54_402, 253_428, 1_082_280, 2_480_412, 4_441_680]
@@ -388,7 +388,7 @@ def fig_cx_ppm_width():
 # ═════════════════════════════════════════════════════════════════════════════
 
 def _overlap_infidelity(N, S, eps):
-    """The exact enumeration `.recycle_design/validate_g25_analysis_claims.py` runs."""
+    """The exact enumeration `scripts/validation/legacy/validate_g25_analysis_claims.py` runs."""
     W = math.ceil(S * N)
     d = math.floor(N * eps)
     if d == 0 or d >= W:

@@ -1,2 +1,0 @@
-  rep s!"mult 0 pass 0 writes w = {intoW (writesOf 0 0)}, mult 1 pass 0 writes w = {intoW (writesOf 1 0)} (must differ)"
-    (intoW (writesOf 0 0) != intoW (writesOf 1 0))

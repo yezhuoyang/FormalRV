@@ -44,7 +44,7 @@ system-level runtime errors (ownership, capacity, causality, timing).
 
 ## 2. The artifact chain you must plug into ✅
 
-Verified by reading `SYSTEM_MODEL_ASSUMPTIONS.md` §1 — **read that document in full first; it is
+Verified by reading `docs/design/SYSTEM_MODEL_ASSUMPTIONS.md` §1 — **read that document in full first; it is
 explicitly "the first thing to read and the thing to attack".**
 
 | stage | location |
@@ -156,7 +156,7 @@ Pick deliberately and write down why.
 
 ## 4. ⚠ VM INCOMPLETENESS FOR PARALLEL PPM — the register you were asked for
 
-All ✅ verified by reading `SYSTEM_MODEL_ASSUMPTIONS.md`. These are the places the VM **cannot
+All ✅ verified by reading `docs/design/SYSTEM_MODEL_ASSUMPTIONS.md`. These are the places the VM **cannot
 currently audit a parallel-PPM claim.**
 
 ### 4.1 The VM is constitutionally blind to the thing `ppmCompat` proves — BLOCKER
@@ -304,7 +304,7 @@ Revised after verifying §3b. Smallest sequence that produces a real, checkable 
 0. **Fix the build (§2).** `git add` the two untracked `System/` files; decide whether
    `FormalRV.System.Compile` and `FormalRV/Audit/CainXu2026.lean` belong in `FormalRV.lean`. Until
    this is done, nothing you check is checked.
-1. **Read `SYSTEM_MODEL_ASSUMPTIONS.md` end to end.** Non-negotiable; it is the spec.
+1. **Read `docs/design/SYSTEM_MODEL_ASSUMPTIONS.md` end to end.** Non-negotiable; it is the spec.
 2. **Read `BatchCompile.lean`, `Kernel/Syntax.lean:195` and `PPMContract.lean:230` before designing
    anything.** The batch language, the `mergeBatch` kernel statement and the disjointness admission
    check all exist. Your job is to connect them to `sched`, not to re-invent them.

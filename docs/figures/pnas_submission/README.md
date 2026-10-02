@@ -29,8 +29,8 @@ and open/gap items in each paper-specific audit.
 which claim has an executable witness and which bridge is still an assumption.”
 
 Primary local sources: `GAPS_CAINXU_QCLA.md`,
-`FormalRV/Audit/GidneyEkera2021/GE2021_FAITHFULNESS_GAP_MAP.md`,
-`FormalRV/Audit/Gidney2025/GIDNEY25_FAITHFULNESS_GAP_MAP.md`, and
+`FormalRV/Audit/GidneyEkera2021/Semantic/Reports/GE2021_FAITHFULNESS_GAP_MAP.md`,
+`FormalRV/Audit/Gidney2025/Semantic/Reports/GIDNEY25_FAITHFULNESS_GAP_MAP.md`, and
 `FormalRV/Audit/Gidney2025/Resource/ToffoliReproduction.lean`.
 
 ## Figure 2 — System response mapping

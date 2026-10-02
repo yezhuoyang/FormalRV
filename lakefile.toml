@@ -20,7 +20,7 @@ name = "FormalRV"
 #      .github/workflows/lean_action_ci.yml.
 #  (3) [!] `--tstack` WAS HERE AND IS NOT NEEDED ANY MORE - the fix landed upstream.
 #      `FormalRV/QParamQEC/IdxRead.lean`s `lexAux` recurses once per token, and the R2
-#      emitter used to write declared widths as unfolded chains: `50_Shor.sysprog`s worst
+#      emitter used to write declared widths as unfolded chains: `Shor.sysprog`s worst
 #      line was 565,635 characters and the corpus was 152 MB, so reading one crashed the
 #      interpreter with a NATIVE stack overflow (exit 0xC0000409 - a build failure with no
 #      file and no line).  `Gexpr.norm` now sums an `Add` spines literals AND collects its

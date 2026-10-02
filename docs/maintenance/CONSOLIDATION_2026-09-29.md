@@ -217,7 +217,7 @@ Exited 2026-09-30 12:15 after about 18 hours (`BUILD-EXIT=1`; 11,753 of 11,755 j
     - a `frame` arm in QEC Kernel;
     - `ifLt` in `CostSymFast`;
     - removed constants.
-  - Parser and listing refusals: `modmult.prog`, `50_Shor.sysprog`, and `Shor.prog` in
+  - Parser and listing refusals: `modmult.prog`, `Shor.sysprog`, and `ShorLegacy.prog` in
     `ParserCheck`.
   - A spec-interface change in `SpecSatWeld` and the placed-adder contract in
     `HoareLoop1AdderContract`; formalrv-03 has fixed the latter.
@@ -238,11 +238,42 @@ Exited 2026-09-30 12:15 after about 18 hours (`BUILD-EXIT=1`; 11,753 of 11,755 j
     count the unrolled cifs") is not met once elaboration runs.
   - Unaffected: the unelaborated body costs, the semantic rows (proved on the lowered per-record
     chain) and the OCaml compiler and VM, which charge the body once.
-  - Fix: elaborate `cifPar` to a ground `cifPar` (literal count, body elaborated once), with
-    `isGround`, `elab_idem` and lowering arms. The per-record chain stays the lowering lemma
-    (`toBaseCom_cifPar_foldl`).
-  - This session installed the defect. The fix waits for the owner's go-ahead, and the GE2021
-    combined switch's resource rows wait on it.
+  - Fix (owner: "fix it now"; verified in scratch on 2026-09-30; **installed 2026-10-01 00:05:42**,
+    after formalrv-5f's combined build exited at 00:04:49; snapshot
+    `compiler/_scratch/parity_lean/pre_install_backup_1001/`). **Whole-tree check (formalrv-5f's
+    build 2, exited 2026-10-01 09:21:40): 94 failures, down from 96, none new.** RecordFragment and
+    TwoSemanticsBridge now pass. The 17 installed modules, GroundParity, GroundSound, CircGround,
+    Grover Depth/GadgetSpec and both papers' PrintedSpec (11 accepts, 0 rejects),
+    ArtifactMeetsSpec(CT), TopRwFinal and PaperPointRequires all build. Not committed yet (the owner's call):
+    `Circ.instantiate`
+    keeps a parity whose body is a parity leaf that does not read the binder as one ground node.
+    The node has a literal count, literal record and selection tables over the binder
+    (`GExpr.parTable`), and the body elaborated once. Any other parity still unrolls. The design is
+    in `RECORD_PARITY_GUARD.md` §7.1.
+    - Scratch tree: `compiler/_scratch/parity_lean` (patches `p61`–`p72`, `p62_fix1`–`fix5`;
+      `install.py` is hash-checked). It installs 17 files:
+      - GateLang, Elab, CircSyntax, CircIR, CostEnvCongr, LoweringEnv, LoweringDomain, GroundArrays;
+      - GroundSource, SourceSubst, SourceScopedSubstitution;
+      - CircBaseComBridge, RecordFragment, CircGround;
+      - Grover Depth and GadgetSpec;
+      - Gidney EnvLower (one line, at formalrv-03's request).
+    - Scratch wave e10 (668 modules: everything mentioning `cifPar`, plus the GE2021 critical path)
+      gave 656 ok and 8 failed.
+      - 2 failures were this fix's and are repaired: CircGround and GroundArrays.
+      - 6 predate it: TwoSemanticsBridge (formalrv-03 is fixing it), PPMCountSym, CallInv,
+        Ex2_Adder, ParserCheck (`ShorLegacy.prog` round trip) and CircPairFragment.
+      - GE2021 `ArtifactMeetsSpec`, GroundParity, GroundSound, SourceSubst and RecordFragment pass.
+      - Wave e11 (1,368 modules, the GroundArrays dependents: the CainXu `Semantic` tree): 1,368
+        ok, 0 failed. CainXu `PaperPointRequires`, `ArtifactMeetsSpec`, `ArtifactMeetsSpecCT` and
+        `PrintedSpec` pass.
+    - Also found and fixed:
+      - `RecordFragment` lacked `cifPar` cases in five inductions. These came from the 09-29
+        install (`4476dede`); its `dSafe` `.seq` restatement predates that install.
+      - `Circ.wires` now holds a parity's body once at `v = 0`. Grover's `opSupports_mem_wires`
+        needs this, because `opSupports_countP_eq_costN_toff` pairs the supports walk with
+        `costN?`, which charges the body unconditionally.
+    - New for the GE2021 rows (formalrv-3c): `costN?_cifPar` and `costN?_keptParity` in
+      `CostEnvCongr`.
 
 - R2 capacity-aware scheduling. The staged compiler already schedules within capacity.
 - Refreshing the stale example pins by comparing against the canonicalised Lean output.

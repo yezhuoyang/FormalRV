@@ -44,6 +44,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 BOOK = HERE.parent                    # Textbook/
 REPO = BOOK.parent                    # the FormalRV checkout
+sys.path.append(str(REPO))
+from scripts.program_sources import read_program  # a program stage may be a folder of sources
 MANIFEST = BOOK / "snippets.json"
 OUTDIR = BOOK / "snippets"
 LOCK = BOOK / "snippets.lock"
@@ -77,7 +79,7 @@ def read_lines(path: Path) -> list[str]:
     if not path.exists():
         raise ExtractError(f"source file does not exist: {path.relative_to(REPO)}")
     # newline='' preserves the file's own line endings inside each element; we normalise below.
-    text = path.read_text(encoding="utf-8", errors="strict")
+    text = read_program(path)
     return text.splitlines()
 
 

@@ -48,7 +48,21 @@ _scratch_*.lean
 /compiler/ma_tmp.sysprog
 /compiler/examples/*.qec
 /compiler/examples/*.sysprog
+!/compiler/examples/06_checked_system.sysprog
+!/compiler/examples/07_checked_structured.sysprog
+!/compiler/examples/08_checked_surgery.sysprog
+!/compiler/examples/09_checked_consumer.sysprog
+/compiler/_build_resource_review/
+/compiler/_build_semantic_port_review/
 /SCR/build/
 
 # Local backup of a reviewed working-tree snapshot
 /FormalRV/Audit/CompilationReviewRound2/reviewed_snapshot.zip
+/compiler/_build_m5_return/
+
+# All per-task compiler build caches and temporary workspaces
+/compiler/_build_*/
+/tmp/
+/.codex-tmp/
+/.proof-ge2021/
+/*.err

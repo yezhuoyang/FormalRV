@@ -1,5 +1,186 @@
 # The Machine Spec Table — every `.sysprog` instruction, and what constrains it
 
+## Parametric atomic decoder input (2026-09-15)
+
+Decoder record ranges already support symbolic sizes. An atomic request can now explicitly
+reserve its input-transfer phase instead of requiring all records to fit in the fixed latency:
+
+```text
+@3000 ns c[7:9] -> decode_syndrome rounds=27 input_ns=1500 ns
+```
+
+This is one decoder job. Its input phase takes `input_ns`, followed by the machine's
+`decoder_latency_ns` compute phase. All source record identities and the round count remain
+intact. No independent decoding subproblems are invented. `input_ns` must be positive and has
+an explicit `ns` unit; it may be a symbolic expression. The result becomes decoded only after
+both phases finish.
+
+For N input bits and an input interval D ns, the job reserves `ceil(1000*N/D)` bits/us and one
+decoder slot throughout its complete D+L interval. Reserving communication capacity through
+compute is deliberately conservative and keeps the job's resource interface simple. Concurrent
+jobs must satisfy both shared limits. The compute latency cannot dilute the transfer rate.
+There is no new machine parameter and no derived QEC cycle constant.
+
+R2 keeps existing fixed-duration requests that already fit their declared bandwidth. Oversized
+or symbolic authored inputs use `D = ceil(1000*N/B)` under the supplied classical bandwidth B.
+The original syntax without `input_ns` retains its previous fixed-window meaning. Compiler-owned
+maintenance batching also retains its separately checked complete-round batching protocol.
+
+At the fixed GE2021 profile, 19,656 input bits and 192 bits/us require 102,375 ns of input service.
+With the declared 12,000-ns decoder latency, this explicit job takes 114,375 ns. This repairs the
+atomic input-size blocker. It is not a resource certificate for the whole readout: an independent
+VM run has also found a 20-qubits/us routing request on the 12-qubits/us machine.
+
+`FormalRV/Examples/SizedDecode` exercises the emitted forms, parameterized input expressions,
+parallel jobs, explicit units, machine sensitivity and early-result rejection. The canonical
+Lean timing, protocol, SSA, service accounting and generic bandwidth-volume rules include this
+form. `QParamSpecSys/SizedDecode` relates any admitted input reservation to the size-dependent
+lower bound; it does not assume the compiler's chosen transfer duration when deriving that bound.
+
+## Bounded maintenance decoding (2026-09-14)
+
+Compiler-owned maintenance now alternates bounded extraction batches with their decoding jobs.
+Previously, all requested rounds were extracted before decoding started, so syndrome age could
+grow with a symbolic loop count even when final resource admission succeeded.
+
+For `S` stabilizer records per round, classical bandwidth `B bits/us` and decoder latency `L ns`,
+the existing batch rule chooses `K = floor(floor(B*L/1000)/S)` complete rounds. A zero capacity
+refuses nonempty work. The emitted extraction-round duration `P ns` comes from the actual
+primitive circuit schedule. Batch `j` starts at `j*(K*P+L) ns`, extracts its bounded record slice,
+then decodes it before the next batch. No `cycle_ns` field is introduced.
+
+Local timing proofs give a measurement-to-decoder completion bound of `K*P+L ns` and a maximum
+consecutive-round start separation of `P+L ns`, independent of total round count. The final
+sequential completion remains `n*P + ceil(n/K)*L ns`. Ordinary authored atomic decoder requests
+keep their existing indivisible semantics. See `FormalRV/Examples/StreamingMaintenance` for
+fresh compiler outputs, explicit upper/lower specifications and independent VM controls.
+
+These local bounds do not yet establish maintenance coverage for every live block across an
+entire program, or deadline preservation by arbitrary subsequent scheduling transformations.
+They are not an assumption about physical error rates or a proof of fault correction.
+
+## Explicit selector service (2026-09-11)
+
+The current guard lowering uses a classical-only instance of the existing frame instruction:
+
+```text
+@4000 ns  c[0] -> pauli_frame_update
+when c[0]:
+  @4500 ns  c[1] -> decode_syndrome  rounds=1
+```
+
+The empty quantum target denotes an empty Pauli product, so the operation preserves quantum data
+and record values. It still occupies `pauli_frame_update_ns` nanoseconds and reserves
+`ceil(1000 * selector_bits / pauli_frame_update_ns)` bits/us. Input records must have completed
+decoding. This service runs even when the body is skipped; the compiler advances its clock before
+lowering the body. The displayed example assumes `pauli_frame_update_ns: 500 ns` and consumes
+2 bits/us during `[4000,4500)`.
+
+Using the existing frame latency for guard evaluation is the current provisional model choice,
+not a measured hardware result or a new machine field. A different implementation may require
+changing that choice. The ordinary frame operation with quantum targets retains its existing
+meaning. The strict physical adapter only adds the empty-target identity case here.
+
+This fixes the missing emitted selector cost. It does not yet enable general guarded resource
+admission: every chosen body's dependency on selector completion, conditional ownership/record
+returns and opaque call reservations still need a combined source plan. Empty or duplicate read
+bands retain the existing strict admission rules; they are not silently made valid.
+Statically empty parity groups stay in the guard predicate, where they are false, but are
+omitted from the service's transfer list. This prevents inventing a bit for an empty source band.
+
+## Whole-call gadget service contracts (2026-09-07)
+
+Gadget reservations are separate from the machine's hardware supply. A complete service contract
+uses the existing named specification syntax and explicit units, for example:
+
+```text
+spec pulse:
+  resource { qubits: 1 total, runtime: 1000 ns, gates: 1 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 0 qubits/us }
+```
+
+These six service fields reserve concurrency slots (`gates`, `factories`, `decoders`) or bandwidth
+throughout the entire call interval, including internal idle time. They are gadget demands, not new
+machine inputs. All six must be present for every called gadget. A parent must cover simultaneous child
+reservations; a caller sums simultaneous parent reservations without also charging their children.
+The callee's implementation must fit its declared profile. An upper reservation is not a lower bound
+on unavoidable work and must not be used as one in a schedule-independent runtime proof.
+
+`FormalRV/Examples/GadgetServices` has independent VM checks and Lean service-composition proofs.
+Called gadgets with qubits/runtime-only contracts now fail VM, Lean-command, and concrete
+scheduler admission. Full-call ownership has a separate source certificate; compositional private
+storage and return ownership still need a unified gadget contract. Service proofs require a
+separately justified physical-qubit peak.
+
+`CallLifetimeContract` now binds each source call to its named local qubit/runtime budget.
+The local allocation ledger must preserve borrowed inputs and release private leases or transfer
+an exact `returned_ancilla_qubits: N total` count (absent means zero). All retained leases must
+be ready at call return. Source traversal carries this proof beside each full-call service profile.
+The independent CallStorage examples distinguish local peaks, caller frames, and returned factory
+outputs. This does not yet supply a complete parametric protocol/quantum-correctness contract.
+
+## Physical allocation batching (2026-09-14)
+
+R2 now splits an oversized physical ancilla allocation into fixed-duration requests of at most
+`floor(ancilla_bandwidth * reset_ns / 1000)` qubits. The existing continuous reservation rule below
+is unchanged. Each batch takes the declared `reset_ns`; the full allocation becomes available to
+the next source instruction after the final batch. All batches stay allocated until the block's
+last use, and its explicit release returns the full physical range. Empty allocations emit no
+request or release. If one qubit cannot fit at the authored latency, compilation refuses the request.
+
+On the explicit GE2021 component machine, 729 qubits at 20 qubits/us and 400 ns reset latency need
+92 requests (91 batches of eight and one batch of one), finishing at 36,800 ns. See
+`FormalRV/Examples/AncillaPreparation` for source inputs, actual compiler outputs, upper/lower
+contracts, Lean proofs and independent VM controls. This rule partitions independent physical
+preparation only; it does not split a coupled factory or atomic decoder job or prove encoded-state
+initialization. It introduces no new machine fields.
+
+## First-version bandwidth rule (2026-09-07)
+
+The sole new machine input in this revision is `ancilla_bandwidth: 64 qubits/us`.
+The value 64 in example profiles is a provisional author assumption, not a paper-derived value.
+Production input must declare it explicitly. No measurement-concurrency or separate ancilla
+latency parameter is added in this version. `reset_ns` remains the preparation-request duration.
+
+A request for N ancillas occupying D nanoseconds reserves `ceil(1000*N/D)` qubits/us throughout
+its half-open interval `[start, start + D)`. The sum of all active preparation reservations must
+not exceed `ancilla_bandwidth`. Each requested physical qubit also counts against `qubits` from
+allocation until explicit release; completing preparation releases bandwidth, not ownership.
+Releasing and requesting the same identities again incurs preparation bandwidth again.
+
+The same interval-reservation rule applies to classical bits and routed physical qubits, with
+their respective bandwidths. It is not a whole-program average and has no extra burst allowance.
+Integer upward rounding is conservative. Requests become ready at the end of their interval;
+this is a continuous service reservation model, not an instantaneous count of batch completions.
+An oversized batch or overloaded overlap is refused by strict resource admission. This revision
+does not make the emitter automatically stretch or split an oversized request.
+
+`request_magic ... with ancilla[...]` also acquires physical workspace. Its workspace count pays
+ancilla bandwidth over the magic request's interval. The separately prepared output is not
+charged again. This accounts for acquisition once; a future factory implementation that resets
+workspace repeatedly must prove and declare that additional internal service demand.
+
+The canonical `MachineContract` checker now includes the ancilla axis. The existing all-times
+service theorem and schedule-work lower bound cover it. `AncillaBandwidth.lean` additionally
+proves interval capacity and `1000 * total_prepared_qubits <= ancilla_bandwidth * completion_ns`.
+Factory implementation correctness and positive idle-maintenance admission remain separate
+obligations; these bandwidth rules do not establish them.
+
+## Current design correction: primitive machine inputs
+
+`factory_tiles` and `cycle_ns` are forbidden machine fields. A factory's physical workspace
+belongs to its separately declared and proved `spec factory` resource contract. It is explicitly
+allocated by the request and released after use; removing a machine field does not remove that
+qubit cost. Configuration files may carry `machine { ... }` and `spec factory:` as separate blocks.
+
+QEC cycle duration is a derived schedule property, not an independent constant or conversion
+factor. Derivation must account for the relevant primitive latencies, available ancillas and
+services, dependencies, and classical/routing bandwidth. No fixed 1000-ns cycle is assumed by
+current QEC-to-system lowering or authored resource admission. Existing fixed-form idle models
+remain a separate implementation/admission obligation; removing this field does not prove them.
+
+The historical review below records earlier implementations and proposals. This correction takes
+precedence wherever that text mentions either removed machine field.
+
 **Status: FOR REVIEW. Nothing in §2b or §4 is implemented.**
 §1, §2a and §3 describe the tree as it stands on 2026-09-04, re-measured today; §2b are proposals
 answering your five points; §3 are defects.
@@ -207,9 +388,9 @@ read it. **Ancillas count toward the `qubits` supply**, which is the only readin
 board that runs out of ancilla space can be refused.
 
 **3.2c — RESOLVED (was: `peak_qubits` is an upper bound by a large factor).** The earlier measurement
-was 95,756 allocated on `60_GE2021`, 27,422 retired, **68,334 (71%) never closed**. Now every
+was 95,756 allocated on `GE2021`, 27,422 retired, **68,334 (71%) never closed**. Now every
 allocation has a matching release (17,398 + 861 = 18,259, exact) and none precedes a last use.
-The trajectory on `60_GE2021`, each step a distinct fix:
+The trajectory on `GE2021`, each step a distinct fix:
 
     49,696   count= and hi ignored (peakLive opened 1 per request)
     35,415   count= honoured
@@ -235,7 +416,7 @@ disagree about whether it draws on the factory.** 3x in GE2021, 1x in Gidney2025
 **3.5 — RESOLVED, and NOT by opening the destination.** `peakLive` opens instruction 7's `work` but
 not its destination band. That is correct, not a hole: R2 emits a `request_ancilla` for the
 destination immediately before every draw, so opening it again would **double-count**. This is why
-`60_GE2021` reads 828 = 819 workspace + 9 destination, not 837.
+`GE2021` reads 828 = 819 workspace + 9 destination, not 837.
 
 **3.6 — STILL OPEN: `qubits` supply and `peak_qubits` demand are in different units.**
 `machineSupply` maps `qubits` to `maxPatches` (*"Logical patch slots"*), while `peakLive` counts
@@ -249,8 +430,8 @@ that `unboundedAxes` is 3 because `routes`/`decoders`/`bandwidth` left `machineK
 wrong.** `capOf ms r = declared ms r.key` reads the LISTING'S OWN parsed pairs, not
 `machineKeyNames` — so the count depends on the text, not on the projection:
 
-    01_primer, 50_Shor, 95_*, 96_*   write all five keys  ->  unboundedAxes = 0
-    60_GE2021, 70_Gidney2025, 80_CainXu2026   NO machine block  ->  unboundedAxes = 5
+    primer, Shor, 95_*, 96_*   write all five keys  ->  unboundedAxes = 0
+    GE2021, Gidney2025, CainXu2026   NO machine block  ->  unboundedAxes = 5
 
 **All five axes are uncapped for exactly the three papers we need bounds for**, because none of them
 declares a `machine { }` block at all. A lower bound over zero axes is still a lower bound (it can
@@ -269,7 +450,7 @@ first formal, which no `witness` can bind — so at the file's `env` it evaluate
 call task for a parametric callee had `dur = siteHold = 0`.
 
 **3.10 — NEW: `factory_tiles = 91` is a compiler default declared in no artifact.** It sizes all 861
-emitted workspaces (819 qubits each, ~99% of `60_GE2021`'s `peak_qubits`) and lives only in the
+emitted workspaces (819 qubits each, ~99% of `GE2021`'s `peak_qubits`) and lives only in the
 OCaml `default_machine` record. A reader cannot tell 819 from any other number, and re-compiling
 against a different factory silently changes every listing's qubit count. See §2b.2.
 
@@ -283,7 +464,7 @@ breakage. `hit` now clears both fields, and `work` was added to it (a workspace 
 **Source-only — not yet built, a peer holds the dune lock.**
 
 **3.12 — NEW: the parser accepts a workspace-less `request_magic`.** 861 of 862 carry one; the
-exception is the hand-written `96_ParallelMagic_d3.sysprog`. A hand-authored listing can therefore
+exception is the hand-written `ParallelMagic_d3.sysprog`. A hand-authored listing can therefore
 under-declare a factory's footprint and no check objects.
 
 **3.8 — Three instructions constrain no service axis at all:** 3 (`measure`), 4
@@ -417,7 +598,7 @@ schedule wearing an inequality. Filling those rows in would be the exact fraud t
 1. **No `machine { }` block** → `magicSupplyFloorOf` refuses (*"declares no `factories`"*), so
    `runtime_ns_min` cannot even be evaluated, and `unboundedAxes = 5`. §5b fixes this.
 2. **A `witness` that does not bind the loop bounds** → `scheduleIsVacuous` fires (⚠ all three papers DO carry a witness — see §6a, which corrects an earlier claim here): makespan 0 with non-zero resolved ops, and **every**
-   declared bound is REFUSED rather than passed. (Measured on `20_Grover`: makespan 0 with 31,560
+   declared bound is REFUSED rather than passed. (Measured on `Grover`: makespan 0 with 31,560
    ops.) A parameter point must be declared before any bound means anything.
 3. **The floor is the magic arm only.** Even once 1 and 2 are met, `runtime_ns_min` is bounded below
    by magic supply alone. The critical path, decoder service and routing are *not* in it — the
@@ -452,9 +633,9 @@ All three **do** carry a `witness`, which corrects a claim I made earlier in thi
 
 | listing | witness (head) | scale |
 |---|---|---|
-| `60_GE2021` | `bits=4, cm=1, N=15, Ninv=15, …` | toy |
-| `70_Gidney2025` | `P=20806, m=1280, mx=1152, my=128, D=32, cl=21, ell=21, f=37, …` | near-paper |
-| `80_CainXu2026` | `bits=3, cm=2, N=3, Ninv=3, …` | toy |
+| `GE2021` | `bits=4, cm=1, N=15, Ninv=15, …` | toy |
+| `Gidney2025` | `P=20806, m=1280, mx=1152, my=128, D=32, cl=21, ell=21, f=37, …` | near-paper |
+| `CainXu2026` | `bits=3, cm=2, N=3, Ninv=3, …` | toy |
 
 So gate 2 of §5c is not "no witness" for these three; it is whether the witness binds the *loop*
 bounds well enough that `scheduleIsVacuous` does not fire. **That is unmeasured** — it needs
@@ -463,7 +644,7 @@ bounds well enough that `scheduleIsVacuous` does not fire. **That is unmeasured*
 ### §6b. GidneyEkera2021 — the only paper with a machine in this tree
 
 **Headline, sourced:** RSA-2048 in ~20,000,000 physical qubits, in ~8 hours —
-`FormalRV/Audit/GidneyEkera2021/README.md:3` (arXiv:1905.09749). As Lean constants,
+`FormalRV/Audit/GidneyEkera2021/Semantic/Reports/PreviousOverview.md:3` (arXiv:1905.09749). As Lean constants,
 `ge2021Qubits := 20000000`, `ge2021Hours := 8`, `ge2021Toffolis := 2700000000` at
 `FormalRV/QEC/Kernel/ShorResource.lean:192-194`.
 
@@ -494,7 +675,7 @@ preset marks *OURS* are exactly the three keys §5a shows no supply check reads.
 ### §6c. Gidney2025 — headline sourced, machine absent
 
 **Headline, sourced:** RSA-2048 in fewer than 1,000,000 physical qubits, in under a week —
-`FormalRV/Audit/Gidney2025/README.md:1,3` (arXiv:2505.15917).
+`FormalRV/Audit/Gidney2025/Semantic/Reports/PreviousOverview.md:1,3` (arXiv:2505.15917).
 
 **There is no Gidney-2025 `Machine` preset.** `Machine.lean` ships exactly three: `ge2021_d27`,
 `surface_d3`, `surface_d3_bank`. So every device number on this listing is a compiler default.
@@ -506,7 +687,7 @@ builds the block from it. See §6f — the per-paper `Hardware.lean` / `SystemZo
 ### §6d. CainXu2026 — the machine exists, in Python, and the clock is 1000x off
 
 **Headline, sourced:** RSA-2048 in ~10,000 physical qubits, in ~1 week with parallelisation —
-`FormalRV/Audit/CainXu2026/README.md:3` (arXiv:2603.28627).
+`FormalRV/Audit/CainXu2026/Semantic/Reports/PreviousOverview.md:3` (arXiv:2603.28627).
 
 The paper is vendored at `Library/2603.28627/source/main.tex` and states its cycle directly (§6e).
 Real device presets **also** exist outside Lean, at `ftq_vm/backend/system_params.py:741-832`, and
@@ -521,7 +702,7 @@ they agree with it:
 
 **The listing is compiled at `# cycle = 1000 ns`.** The paper's own parameter file says
 1 000 000 ns — a neutral-atom cycle is a millisecond, not a microsecond. **Every runtime figure on
-`80_CainXu2026.sysprog` is optimistic by 1000x on the clock alone**, before any scheduling argument.
+`CainXu2026.sysprog` is optimistic by 1000x on the clock alone**, before any scheduling argument.
 This is the largest numerical error I have found in the corpus, and it is one CLI flag deep.
 
 ### §6e. The three rows, as `machine { }` blocks
@@ -594,7 +775,7 @@ a specification** — so the four latencies stay required, the cycle stays deriv
 and §6e's `[chosen]` rows are unfalsifiable *because the papers underdetermine them*, which is the
 finding rather than a defect to design around.
 
-#### 60_GE2021 — cycle 1 µs, reaction 10 µs, d = 27
+#### GE2021 — cycle 1 µs, reaction 10 µs, d = 27
 
     machine { qubits: 12788 total, factories: 28 total, max_parallel_gates: 12788 total,
               decoders: 12788 total, classical_data_bandwidth: 9309664 bits/us,
@@ -618,7 +799,7 @@ finding rather than a defect to design around.
 ⚠ **Recompile at `-d 27` before using this block.** At the CLI default d=3 it describes a different
 machine, and `factory_qubits` would change with it.
 
-#### 70_Gidney2025 — cycle 1 µs, reaction 10 µs, d = 25
+#### Gidney2025 — cycle 1 µs, reaction 10 µs, d = 25
 
     machine { qubits: 897864 total, factories: 6 total, max_parallel_gates: 664 total,
               decoders: 664 total, classical_data_bandwidth: 414336 bits/us,
@@ -640,7 +821,7 @@ machine, and `factory_qubits` would change with it.
 qubits per factory (main.tex:1170, 1186). That is the `factory_qubits` §2b.2 asks for, and it is
 1.4× larger than GE2021's whole bank per factory.
 
-#### 80_CainXu2026 — cycle 1 ms, and the paper gives no reaction time
+#### CainXu2026 — cycle 1 ms, and the paper gives no reaction time
 
 The paper explores a space/time family, so it needs **two** blocks. Both use the stated 1 ms cycle.
 
@@ -678,7 +859,7 @@ above reproduce the right **cycle total** but their decomposition is fiction, an
 would be the wrong theorem to prove about this machine. This is a schema gap, not a value gap.
 
 ⚠⚠⚠ **The repo's CainXu headline is wrong twice, and the paper says so plainly.**
-`FormalRV/Audit/CainXu2026/README.md:3` claims *"RSA-2048 in ~10,000 physical qubits, in ~1 week."*
+`FormalRV/Audit/CainXu2026/Semantic/Reports/PreviousOverview.md:3` claims *"RSA-2048 in ~10,000 physical qubits, in ~1 week."*
 The paper's own macros (main.tex:79-84) read `\trsaspace = 4x10^4 days`, `\trsabalanced = 1x10^4
 days`, `\trsatime = 97 days`, and main.tex:164 says RSA-2048 *"constructions using 11,000 to 14,000
 qubits yield runtimes roughly two orders of magnitude longer … while parallelized architectures with
@@ -859,7 +1040,7 @@ papers: the quantity is named, given a number, and never made to carry a constra
 `syndromeBandwidth` is *checks per cycle*, `opSyndromeRate` computes *bits per µs*, and the two
 coincide only because one check is one bit and this corpus runs at 1 cycle = 1 µs. **CainXu runs at
 1 cycle = 1 ms** — ⚠ **precision: its LISTING does not.** All 30 `# cycle` lines in this corpus read
-`1000 ns`, `80_CainXu2026.sysprog:1` included, because every listing is compiled at the default
+`1000 ns`, `CainXu2026.sysprog:1` included, because every listing is compiled at the default
 (§6a). The 1 ms is the *paper's* machine. So the coincidence has not broken yet; it breaks the
 moment CainXu's real machine is declared, and every bandwidth comparison is then off by 1000×. **`classical_data_bandwidth`, in bits/µs** (§2b.4) must land before,
 not after, the CainXu block is declared.

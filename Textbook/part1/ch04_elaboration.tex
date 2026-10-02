@@ -469,7 +469,7 @@ are exactly the maps \li{Circ.embed} could not already express, i.e.\ the ones t
 was introduced for. And no shipped program places a \emph{call} by a non-identity map: the ledger
 pinned in \file{FormalRV/QParamSpec/ParserCheck.lean} reads $0$ calls-by-map against $57$ sites at
 \li{@ id()}, and the tree's only non-identity call placement is a spec fixture. (Two non-identity
-\emph{block} placements do ship, both in \file{Shor.prog}, and they parse to \li{Circ.embed} rather
+\emph{block} placements do ship, both in \file{ShorLegacy.prog}, and they parse to \li{Circ.embed} rather
 than to a call's placement field --- a different mechanism, and the one \S\ref{sec:elab-rules}
 showed is not flattened.) Believe the theorem; do not believe a story in which it has already paid
 for itself.

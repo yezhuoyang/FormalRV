@@ -6,27 +6,27 @@ date on branch `refactor/vanilla-shor-program-layer`. The plan is additive by co
 
 ## 0. The symptom and its two causes
 
-`FormalRV/Audit/Gidney2025/70_Gidney2025.prog:520-534` declares `gOnePrime`'s record width as a
+`FormalRV/Audit/Gidney2025/Gidney2025.prog:520-534` declares `gOnePrime`'s record width as a
 nine-line sum, and then hands each of its six callees a running prefix of that same sum as its
 `cb` argument (`:537-563`). The loop-1 width `W1*(2^w1 - w1 + 2*D - 2)` is written out 34 times
 in that one file. The same shape recurs at every layer:
 
 | artifact | worst line | where it comes from |
 |---|---|---|
-| `70_Gidney2025.prog` | 1,613 chars | hand-written running offsets (author) |
-| `70_Gidney2025.qppm:2998` | 8,264 chars | `Ppmc.counts_with` summing callee resource counts through `fold`, which cannot collect like terms (`compiler/lib/ppmc.ml:479-542`, `gexpr.ml:385-506`) |
-| `80_CainXu2026.qppm:3901` | 21,085 chars | the same resource summation, with sub-terms repeated verbatim (`cm·(bits·6+(bits·100+bits·100+bits·6))` appears twice within the first 300 characters) |
-| `50_Shor.sysprog:48976` | 71,860 chars | `Qec_ast.totals_env` / `Sys_ast.totals_env` joining bands by summing (`qec_ast.ml:807-813`, `sys_ast.ml:926-932`) and the R2 record cursor `mr_next` (`rules2.ml:604-608`), after the unverified printer-side collector `Gexpr.norm` (`gexpr.ml:640-699`) has already run |
-| `ex_Grover.sysprog:3593` | 1,194,450 chars (longest line in the file: 2,599,742) | a schedule start time `@(1 - (1 - (rec + n + 1)))*26000 + …` with 88,907 `+` over guard indicators `1 - (1 - e)`. Every indicator whose `e` has a positive constant term is exactly `1` in ℕ, and no current simplifier knows it |
+| `Gidney2025.prog` | 1,613 chars | hand-written running offsets (author) |
+| `Gidney2025.qppm:2998` | 8,264 chars | `Ppmc.counts_with` summing callee resource counts through `fold`, which cannot collect like terms (`compiler/lib/ppmc.ml:479-542`, `gexpr.ml:385-506`) |
+| `CainXu2026.qppm:3901` | 21,085 chars | the same resource summation, with sub-terms repeated verbatim (`cm·(bits·6+(bits·100+bits·100+bits·6))` appears twice within the first 300 characters) |
+| `Shor.sysprog:48976` | 71,860 chars | `Qec_ast.totals_env` / `Sys_ast.totals_env` joining bands by summing (`qec_ast.ml:807-813`, `sys_ast.ml:926-932`) and the R2 record cursor `mr_next` (`rules2.ml:604-608`), after the unverified printer-side collector `Gexpr.norm` (`gexpr.ml:640-699`) has already run |
+| `GroverLegacy.sysprog:3593` | 1,194,450 chars (longest line in the file: 2,599,742) | a schedule start time `@(1 - (1 - (rec + n + 1)))*26000 + …` with 88,907 `+` over guard indicators `1 - (1 - e)`. Every indicator whose `e` has a positive constant term is exactly `1` in ℕ, and no current simplifier knows it |
 
 The `.sysprog` listings under `FormalRV/Examples` are tracked in git and were regenerated on
-2026-09-19: `ex_Grover.sysprog` is 270 MB, `20_Grover.sysprog` 185 MB, `50_Shor_LP2.sysprog`
-77 MB, `50_Shor.sysprog` 30 MB. The 29 MB corpus figure recorded on 2026-09-04 is stale.
+2026-09-19: `GroverLegacy.sysprog` is 270 MB, `Grover.sysprog` 185 MB, `Shor_LP2.sysprog`
+77 MB, `Shor.sysprog` 30 MB. The 29 MB corpus figure recorded on 2026-09-04 is stale.
 
 Cause 1: **there is no shared, verified normal form.** Five ASTs and eight partial simplifiers
 exist (§1); none is canonical, two are proved sound, and none is used by the audit proofs.
 
-Cause 2: **the program dialect cannot name a width.** `00_GRAMMAR.md` §9.3 forbids `define`
+Cause 2: **the program dialect cannot name a width.** `GRAMMAR.md` §9.3 forbids `define`
 calls in bodies, `Prog.atom` refuses them (`compiler/lib/prog.ml:551-555`), the Lean parser refuses
 them when `ctx = none` (`FormalRV/QParamSpec/Parser.lean:761-842`), and `GExpr` has no `app` or
 `let` constructor (`FormalRV/QParam/GateLang.lean:40-95`). So an author must inline every width
@@ -319,7 +319,7 @@ independently useful. Sizes are working estimates for one person.
 `NExpr`, `Poly`, `norm`, `toExpr`, `le?`, the order, the printers for both dialects, all
 soundness theorems, `#verify_clean`. Property pins in the `OfGExprPins` style: `norm_eval` and
 `le?` checked by `#guard` at a fixed grid of environments on the corpus' worst expressions.
-Acceptance: `decide` on `norm` of the 8,264-character `70_Gidney2025.qppm:2998` resource
+Acceptance: `decide` on `norm` of the 8,264-character `Gidney2025.qppm:2998` resource
 expression finishes through the aux-lemma route within the default heartbeat budget.
 
 **Phase 2 — bridges and tactics, piloted (1–2 weeks).**
@@ -350,14 +350,14 @@ test); for every regenerated artifact the Phase 0 metrics improve or are explain
 Grover schedule line of §0 collapses; with the flag off, no artifact and no proof changes.
 
 **Phase 5 — named widths in the program dialect (owner ruling required).**
-Amend `00_GRAMMAR.md` §9.3: a `define` whose body lies in the ℕ fragment of §3.4 (no `Σ`, no
+Amend `GRAMMAR.md` §9.3: a `define` whose body lies in the ℕ fragment of §3.4 (no `Σ`, no
 real leaf, no amplitude, non-recursive) may be applied in a header width, a call argument or a
 loop bound; both parsers inline it at parse time as one parenthesised subtree, so `GExpr` gains
 no constructor and the parsed tree is **identical** to the one the hand-written text produces
 (`+` is left-associative in both parsers, so `cb + wL1(…) + wL2(…)` and the original spelling
 build the same tree). Spec columns are not touched: they already accept `define` calls, and
 their text is bound by fuelled `evalF` proofs. Apply it to the body positions of
-`70_Gidney2025.prog`: six width `define`s, the header becomes `c: cb + wL1(…) + … + wU2(…)`,
+`Gidney2025.prog`: six width `define`s, the header becomes `c: cb + wL1(…) + … + wU2(…)`,
 each callee's `cb` a prefix. A compiled `example` per unit proves by `decide` that the newly
 parsed unit **equals** the old one as a tree (stronger than `nexpr_eq`), so every proof that
 pattern-matches the parsed program stays valid unchanged (G3), and the regenerated `.qppm` is
@@ -451,9 +451,9 @@ Phase 1 acceptance, measured on the corpus (interpreter and kernel):
 
 | expression | source | nodes | canonical | terms | kernel `decide` |
 |---|---:|---:|---:|---:|---:|
-| `70_Gidney2025.qppm:2998` `meas` column | 3,520 chars | 1,967 | 2,102 chars | 91 | 27 s wall, default heartbeats |
-| `80_CainXu2026.qppm:3901` `meas` column | 9,245 chars | 5,181 | 1,936 chars | 32 | 11 s wall |
-| `20_Grover.sysprog:3599` start time | 1,194,365 chars | 355,723 | 278,555 chars | 18 | not attempted |
+| `Gidney2025.qppm:2998` `meas` column | 3,520 chars | 1,967 | 2,102 chars | 91 | 27 s wall, default heartbeats |
+| `CainXu2026.qppm:3901` `meas` column | 9,245 chars | 5,181 | 1,936 chars | 32 | 11 s wall |
+| `Grover.sysprog:3599` start time | 1,194,365 chars | 355,723 | 278,555 chars | 18 | not attempted |
 
 All three re-normalise to themselves (idempotent). The Grover line's 88,907 guard indicators
 fold as predicted; what remains are 18 terms whose atoms are genuinely symbolic guards such as
@@ -542,20 +542,20 @@ Measured (default vs `--canon`, same compiler, same inputs):
 
 | output | bytes | longest line |
 |---|---:|---:|
-| `70_Gidney2025.qppm` | 232,251 → 206,526 | 8,053 → 4,764 |
-| `80_CainXu2026.qppm` | 324,606 → 236,554 | 20,701 → 4,870 |
-| `10_DJ.sysprog` (Examples/DJ, via `qppmc sys`) | 192,872,419 → 180,657,316 | 7,731,284 → 174,856 |
-| `10_DJ.qec` | 101,096 → 100,940 | 313 → 313 |
+| `Gidney2025.qppm` | 232,251 → 206,526 | 8,053 → 4,764 |
+| `CainXu2026.qppm` | 324,606 → 236,554 | 20,701 → 4,870 |
+| `DJ.sysprog` (Examples/DJ, via `qppmc sys`) | 192,872,419 → 180,657,316 | 7,731,284 → 174,856 |
+| `DJ.qec` | 101,096 → 100,940 | 313 → 313 |
 
-The canonical `.sysprog` of `Examples/QParamPPM/10_DJ` passes `#sys_roundtrip` (the CI
+The canonical `.sysprog` of `Examples/QParamPPM/DJ` passes `#sys_roundtrip` (the CI
 character-for-character reader check). The canonical `.qec` could not be round-tripped through
 the Lean reader because that reader rejects the current code-declaration line
-(`merged1 = canonical_product …`, line 16 of the SHIPPED `10_DJ.qec` as well), a pre-existing
+(`merged1 = canonical_product …`, line 16 of the SHIPPED `DJ.qec` as well), a pre-existing
 gap unrelated to expressions; the agreement test already covers `.qec` expression bytes.
 
 Two pre-existing drifts surfaced while measuring, both with the flag OFF and neither caused by
 this work: `qppmc progc --check` reports 7 of 22 units line-identical (the first difference in
-`70_Gidney2025` is line 2, an `amps` declaration), so the README's "20 of 22" is stale; and
+`Gidney2025` is line 2, an `amps` declaration), so the README's "20 of 22" is stale; and
 `qppmc lower FormalRV/Examples/DJ --check` reports both `.sysprog` listings as differing from
 disk (the `.qec` ones are unchanged). Regeneration of any bound artifact stays per lane and on
 request (§2.8, G2); nothing was regenerated.
@@ -582,25 +582,25 @@ duplication, used by the compiler as well.
 
 Regeneration, per §2.8: an artifact is regenerated only where the flag-off compiler reproduces
 it byte for byte, so the only change is the canonical spelling that `canon_eval` covers. Of the
-22 `.qppm` units, 7 qualify (`cuccaro`, `gidney`, `modmult`, `ex_DJ`, `ex_Grover`,
-`ex_MeasAdder`, `ex_Shor`); they were regenerated with `progc --canon --write --force` and are
+22 `.qppm` units, 7 qualify (`cuccaro`, `gidney`, `modmult`, `DJLegacy`, `GroverLegacy`,
+`MeasAdderLegacy`, `ShorLegacy`); they were regenerated with `progc --canon --write --force` and are
 idempotent under the flag (`progc --check --canon`: 7 line-identical). Their worst lines:
 
 | artifact | longest line before → after |
 |---|---:|
-| `Examples/Shor/ex_Shor.qppm` | 1,378 → 340 |
+| `Examples/Shor/ShorLegacy.qppm` | 1,378 → 340 |
 | `Examples/ModMult/modmult.qppm` | 770 → 107 |
 | `Examples/Cuccaro/cuccaro.qppm` | 380 → 93 |
-| `Examples/Grover/ex_Grover.qppm` | 330 → 150 |
-| `Examples/MeasAdder/ex_MeasAdder.qppm` | 153 → 130 |
+| `Examples/Grover/GroverLegacy.qppm` | 330 → 150 |
+| `Examples/MeasAdder/MeasAdderLegacy.qppm` | 153 → 130 |
 | `Examples/Gidney/gidney.qppm` | 144 → 100 |
-| `Examples/DJ/ex_DJ.qppm` | 108 → 82 |
+| `Examples/DJ/DJLegacy.qppm` | 108 → 82 |
 
-Two of the seven are bound (`ex_DJ.qppm` by `Examples/DJ/PPMResource.lean`, `ex_Shor.qppm` by
+Two of the seven are bound (`DJLegacy.qppm` by `Examples/DJ/PPMResource.lean`, `ShorLegacy.qppm` by
 `Audit/CompilationApproximation_2026_09_05/StructuralNparHCorpus.lean`); both modules were
 rebuilt (result recorded below). The other 15 units, including the three paper roots and every
-`.qppm` with a deep proof binding (`10_DJ`, `01_primer`, `40_Lookup`, `50_Shor`, …), are NOT
-reproduced by today's compiler even with the flag off: `70_Gidney2025` is 3,788 lines from the
+`.qppm` with a deep proof binding (`DJ`, `primer`, `Lookup`, `Shor`, …), are NOT
+reproduced by today's compiler even with the flag off: `Gidney2025` is 3,788 lines from the
 compiler against 2,999 on disk, the first difference an `amps` declaration. Regenerating those
 would import a newer compiler's structural output, which no theorem of this plan covers, so
 they stay as they are until the owner rules on regenerating them for that reason; the plan's
@@ -626,19 +626,19 @@ What can and cannot be asserted about that:
   pins carry its `verify …` lines), it passes its full `dune test` suite, `--write` refuses any
   unit its own reader cannot take back with the same gadget count, and every expression is
   spelled by the verified normaliser through the service. `progc --check --canon` reports 22
-  line-identical. Worst lines: `70_Gidney2025.qppm` 8,264 → 4,764, `60_GE2021.qppm` 3,813 →
-  2,455, `80_CainXu2026.qppm` 21,085 → 4,870, `50_Shor.qppm` 1,378 → 340, `40_Lookup.qppm`
+  line-identical. Worst lines: `Gidney2025.qppm` 8,264 → 4,764, `GE2021.qppm` 3,813 →
+  2,455, `CainXu2026.qppm` 21,085 → 4,870, `Shor.qppm` 1,378 → 340, `Lookup.qppm`
   379 → 133. Every binding module (63, from the inventory) is being rebuilt; an artifact whose
   lane goes red is restored from the snapshot, never from HEAD (a working-tree artifact may be
   another agent's uncommitted regeneration, and `git checkout` restores the wrong bytes: that
-  is how `ex_DJ`/`ex_Shor` were first mis-restored). Result of the rebuild: recorded below when
+  is how `DJLegacy`/`ShorLegacy` were first mis-restored). Result of the rebuild: recorded below when
   it finishes.
 - **`.qec`**: regenerated per artifact only where the flag-off compiler reproduces the shipped
   bytes and nothing binds the file; a unit whose sibling `.sysprog` exceeds 20 MB is skipped
   because `qppmc qec` runs R1 and R2 together and the R2 output of the current compiler is up to
-  40 times the shipped size (`10_DJ.sysprog`: 192 MB against 4.3 MB shipped).
+  40 times the shipped size (`DJ.sysprog`: 192 MB against 4.3 MB shipped).
 - **`.sysprog`: not regenerated.** Today's compiler reproduces none of the shipped `.sysprog`
-  listings except two tiny ones, and its output is structurally different (for `10_DJ`: decodes
+  listings except two tiny ones, and its output is structurally different (for `DJ`: decodes
   492 → 1,136, loops 701 → 2,282, idle extracts 206 → 0). Nobody has pinned a proof to that
   output, so the condition "a correct compiler" cannot be asserted for it; that is a decision
   about the compiler's R2 stage, not about spelling.
@@ -665,14 +665,14 @@ owner opens the window, with the snapshot-first rule above.
 
 **Lane results of the `.qppm` regeneration (2026-09-21, evening).**
 
-- `60_GE2021.qppm` was NOT `progc` output before this session: another agent's tool had
+- `GE2021.qppm` was NOT `progc` output before this session: another agent's tool had
   written it with named physical resources (`meas: ppm0_Meas_…(…)`, `ancilla:`, `record:`,
   `parity:`, `embedding:` fields) that their uncommitted
   `Audit/CompilationApproximation_2026_09_05/ShorLegacyResources.lean` reads
   (`qppm_authored_gadget_contract_def`). `progc` cannot produce that format, so the condition
   "a correct compiler" does not hold for that unit; it is RESTORED from the snapshot. Its
   canonical spelling waits for that tool to route its expressions through the service.
-- `70_Gidney2025.qppm`, `80_CainXu2026.qppm`, `50_Shor.qppm` and the other non-reproducible
+- `Gidney2025.qppm`, `CainXu2026.qppm`, `Shor.qppm` and the other non-reproducible
   units are regenerated by the current `progc` and kept, as ruled. The uncommitted
   `ShorLegacyResources.lean` pins the OLD compiler's structure of them (`semantic_body_pins`,
   `saved_scope_pins`, and `gidney_missing_quantum_contract`, which expects a `spec prepConst`
@@ -687,7 +687,7 @@ owner opens the window, with the snapshot-first rule above.
 
 ### 2026-09-21 — The pass is the default and covers program terms; placed blocks are gone
 
-Two owner rulings on reading `70_Gidney2025.qppm`: (1) `anc[0+0+0+0+0+S·((ell+1)·3)+0+jOut·3+0+0]`
+Two owner rulings on reading `Gidney2025.qppm`: (1) `anc[0+0+0+0+0+S·((ell+1)·3)+0+jOut·3+0+0]`
 must not be emitted — every symbolic expression, program terms included, goes through the
 simplification pass before printing; (2) `@ shift(e):` as a block is illegal — a placement
 rides on the instruction. Done in the compiler: `Qppm_ast.map_exprs` runs the canonical
@@ -704,30 +704,30 @@ and proofs that match parsed `.qppm` trees need the canonical tree.
 
 Snapshot first (`compiler/_scratch/canon/before/`), then `progc --write --force` on the 17
 units the compiler reproduces, then `progc --check`: 17 line-identical, 0 differ, 0 refused.
-The five artifacts the compiler does not produce (`60_GE2021`, `10_DJ`, `20_Grover`,
-`40_Lookup`, `ex_Lookup`: the rich format with ancilla/record/parity/embedding fields, or a
+The five artifacts the compiler does not produce (`GE2021`, `DJ`, `Grover`,
+`Lookup`, `LookupLegacy`: the rich format with ancilla/record/parity/embedding fields, or a
 different bound label) are restored from the snapshot byte for byte and left to their owner.
 
 | unit | lines changed | placed blocks before | worst line before → after |
 |---|---:|---:|---|
-| `50_Shor` / `ex_Shor` | 1,929 / 1,978 | 3 / 3 | 1,378 → 340 |
-| `70_Gidney2025` | 2,068 | 14 | 8,264 → 4,764 |
-| `80_CainXu2026` | 2,648 | 0 | 21,085 → 4,870 |
-| `30_MeasAdder` / `ex_MeasAdder` | 429 / 363 | 0 | 153 → 130 |
-| `01_primer` | 225 | 0 | 148 → 141 |
-| `cuccaro`, `gidney`, `modmult`, `ex_DJ`, `ex_Grover`, five `9x_Pauli*` | 22–504 | 0 | unchanged |
+| `Shor` / `ShorLegacy` | 1,929 / 1,978 | 3 / 3 | 1,378 → 340 |
+| `Gidney2025` | 2,068 | 14 | 8,264 → 4,764 |
+| `CainXu2026` | 2,648 | 0 | 21,085 → 4,870 |
+| `MeasAdder` / `MeasAdderLegacy` | 429 / 363 | 0 | 153 → 130 |
+| `primer` | 225 | 0 | 148 → 141 |
+| `cuccaro`, `gidney`, `modmult`, `DJLegacy`, `GroverLegacy`, five `9x_Pauli*` | 22–504 | 0 | unchanged |
 
 No artifact of the corpus prints a placed block or a `+0` program term. Two `+0` remain in
-`70_Gidney2025.qppm`, both inside `assumes`/`ensures` assertions (`|a⟩_q[0, 3*n+0 : 3)`): that
-is the author's own spec text in `70_Gidney2025.prog`, copied verbatim, and spec text is a
+`Gidney2025.qppm`, both inside `assumes`/`ensures` assertions (`|a⟩_q[0, 3*n+0 : 3)`): that
+is the author's own spec text in `Gidney2025.prog`, copied verbatim, and spec text is a
 parse target of proofs, so the compiler leaves it alone (a one-token source edit for the
-owner). `50_Shor_LP2.qppm` (3 placed blocks, another agent's uncommitted artifact, not a
+owner). `Shor_LP2.qppm` (3 placed blocks, another agent's uncommitted artifact, not a
 `progc` unit) is not touched.
 
 **Lanes.** The 25 Lean modules the binding inventory lists for the 17 units were rebuilt:
 23 green, 2 red, both red before this step and for reasons unrelated to spelling:
 `ShorLegacyResources` pins `spec prepConst` in `gidney.qppm`, which no version of that
-artifact (HEAD, snapshot, now) contains; `DJ.PPMResource` pins each spec block of `ex_DJ.qppm`
+artifact (HEAD, snapshot, now) contains; `DJ.PPMResource` pins each spec block of `DJLegacy.qppm`
 as ONE line, and the blocks have carried nine lines (the compiler's `verify` clauses) since
 another agent's regeneration. Its two resource-text pins were updated to the canonical
 spelling (`6·n`, `19·n+6`, `21·n+7`; the values are unchanged) so that they are right once
@@ -735,18 +735,18 @@ the owner restates the block shape.
 
 **`.qec`.** The regeneration script now runs the reproducibility test with `--no-canon`
 (the pass is the default), retries a locked write and reports `locked` instead of crashing.
-Its second pass regenerated `01_primer`, `20_ZZmerge`, `30_LoopMerge`, `40_GadgetLoop`
+Its second pass regenerated `primer`, `ZZmerge`, `LoopMerge`, `GadgetLoop`
 (4 listings, longest lines unchanged at 313) on top of the nine of the first pass; 8 refusals
 are the `Before/`, `duplicate_formals` and `ignored_code_distance` examples, which exist to
 be refused. The 15 surviving `.qec` siblings of the regenerated units (all unbound) are then
-re-lowered from their new `.qppm` so that the two layers agree; `70_Gidney2025.qec` and
-`80_CainXu2026.qec` are deleted in another agent's working tree and are not recreated.
+re-lowered from their new `.qppm` so that the two layers agree; `Gidney2025.qec` and
+`CainXu2026.qec` are deleted in another agent's working tree and are not recreated.
 That re-lowering exposed one consequence of retiring the block form: R1's call rule refused a
 call with a placement map (`!ctl!modMulMCP(…) @ shift(m)` in both Shor units), because the
 placement used to reach it as an `Embed`. Rule R1.7' now lowers a placed call as the call
 under an `Embed` of its offset, the composition the embed rule already performs; `dune test`
-passes, `50_Shor.qec` re-lowers to the same 11,982 lines and resource totals with the
-canonical spelling. `ex_Grover.qec` is not re-lowered: its lowering runs out of memory (the
+passes, `Shor.qec` re-lowers to the same 11,982 lines and resource totals with the
+canonical spelling. `GroverLegacy.qec` is not re-lowered: its lowering runs out of memory (the
 same unit the pass skips for its 270 MB `.sysprog`), which predates this work.
 
 ### 2026-09-21 — Soundness audit, the two remaining hook bypasses, the Lean emitter, and the rest of the corpus
@@ -764,7 +764,7 @@ back by the parse–print fixpoint (`progc --check`) and the round-trip pins.
 replaced the installed normaliser by the cached legacy `norm` for the whole `.sysprog` render,
 so the pass never reached a `.sysprog` while the flag claimed otherwise; it now keeps an
 installed normaliser (which memoises on its own) and falls back to the legacy cache only when
-none is installed. Verified on `ex_DJ`: the canonical and `--no-canon` listings now differ
+none is installed. Verified on `DJLegacy`: the canonical and `--no-canon` listings now differ
 (`abase + dbase + 17` vs `dbase + abase + 17`; the guard indicators fold). (2) `Qec_print.fmt_region`
 printed region coordinates with the raw printer; it goes through `fold_pr` now. `dune test` passes.
 
@@ -775,28 +775,28 @@ the offset is re-spelled). `scripts/EmitQppmExamples.lean` applies it before `Re
 Compiles in 27 s.
 
 **The corpus, swept at all four layers** (`compiler/_scratch/canon/corpus_junk_sweep.txt`):
-- `10_DJ.qppm`, `20_Grover.qppm`: `progc` output plus `scripts/AnnotateScopedEmbedding.py`'s
+- `DJ.qppm`, `Grover.qppm`: `progc` output plus `scripts/AnnotateScopedEmbedding.py`'s
   four fields — regenerated and re-annotated (429 and 797 hits → 0). The annotation's own
   strings (`9*n+3`, …) are the script's text and parse in the program dialect.
-- `ex_Lookup.qppm`: regenerated, then RESTORED from the snapshot. Its rebuilt lane
+- `LookupLegacy.qppm`: regenerated, then RESTORED from the snapshot. Its rebuilt lane
   `LookupRetainedResources` refused the new program resource line: the current compiler
   prints `meas: 6·W+79 … bound: unknown` where the shipped artifact has the solved recursion
   `6·W·2^d + 79·(2^d - 1) … bound: upper`. That is a VALUE change (the recursive resource
   contract of `unaryQROMSegCoh` is no longer solved by `progc`), not a re-spelling, so rule
   (3) applies and the artifact keeps its 483 old spellings until the compiler solves the
-  recursion again. The same holds for `40_Lookup.qppm` and `LookupInputs.qppm`.
-- `40_Lookup.qppm` and `60_GE2021.qppm` also carry spec blocks older than their `.prog`
+  recursion again. The same holds for `Lookup.qppm` and `LookupInputs.qppm`.
+- `Lookup.qppm` and `GE2021.qppm` also carry spec blocks older than their `.prog`
   sources (`requires N ≤ d ∧ …`, `assumes {{ Σ x < 2^n …` are absent from the artifact and
   present in the compiler's output), so a regeneration would change the spec text the paper
   proofs consume — the owners' decision.
-- `50_Shor_LP2.qppm`, `GlobalCapacity/LookupInputs.qppm`: other agents' uncommitted or
+- `Shor_LP2.qppm`, `GlobalCapacity/LookupInputs.qppm`: other agents' uncommitted or
   untracked artifacts, not `progc` units.
-- `50_Shor.sysprog`, `ex_Shor.sysprog` (`x + x`, 270 each) and the `.sysprog` corpus at large:
+- `Shor.sysprog`, `ShorLegacy.sysprog` (`x + x`, 270 each) and the `.sysprog` corpus at large:
   not regenerated (the current R2 output is structurally different and 40× larger); the emitter
   is now canonical for the next regeneration.
 - Hand-written `.sysprog` VM inputs (`EncoderPhase`, `FrameTraversal`, `IdleMaintenance`,
   `ScalableResourceBounds`: `data[0 + 0]`) and authored `.prog` text (`3*n+0` in
-  `70_Gidney2025.prog`, one `+0` in `50_Shor.prog`): sources, not compiler output; listed for
+  `Gidney2025.prog`, one `+0` in `Shor.prog`): sources, not compiler output; listed for
   their authors.
 - `x-x` / `x+x` hits in the audit artifacts are `w-w/2` and `ell+ell·(W3a-2)`: sound and
   canonical, false positives of the sweep.
@@ -1053,7 +1053,7 @@ repeated.  One lake build at a time on the shared cache.
 
 ### 2026-09-24 — Every artifact is the compiler's, and the compiler has no unsimplified output
 
-**The owner's ruling** (after finding `anc[0+0+i·3+2]` in `60_GE2021.qppm`): regenerate every
+**The owner's ruling** (after finding `anc[0+0+i·3+2]` in `GE2021.qppm`): regenerate every
 artifact with the compiler, no text patching, and delete the code paths through which an
 unsimplified artifact could still be produced.
 
@@ -1068,7 +1068,7 @@ unsimplified artifact could still be produced.
   `CompilationChecks`, `CompiledTheorem`, `PPMProof`; `Examples/Grover/CompiledResources`,
   `CompilationChecks`, `CompiledWitness`) now pin text that no tool produces, and are their
   owners' to re-derive from the compiler's fields or retire.
-- Two `.qppm` files with NO `.prog` source (`Examples/Shor/50_Shor_LP2.qppm`, 1,742 odd lines;
+- Two `.qppm` files with NO `.prog` source (`Examples/Shor/Shor_LP2.qppm`, 1,742 odd lines;
   `Examples/GlobalCapacity/LookupInputs.qppm`, 129) and every example unit the compiler REFUSES by
   design (`…/Before/*`, `ControlScope/Rotation`, `RecursionAdmission/Helper`,
   `ResourceComposition/Table`, `ContractedExtraction/{Addressed,Maintenance}`,
@@ -1081,14 +1081,14 @@ unsimplified artifact could still be produced.
   `ResourceComposition/{Recursive,Table,TableReader}`, `SourcePasses/{Audit,ArtifactAudit}`,
   `SystemResources/{GadgetLoop,LoopMerge}`, `CompilerExport/{ConditionalIndices,
   CorpusBoundFixtures,SystemRoundtrip}`, `Audit/CompilationApproximation_2026_09_05/
-  StructuralNparHCorpus`) lose their input; the core-bound `Examples/QParamPPM/40_GadgetLoop.qppm`
+  StructuralNparHCorpus`) lose their input; the core-bound `Examples/QParamPPM/GadgetLoop.qppm`
   is a different file and is intact.
 
 **Regenerated.**  All 22 `.qppm` units by `progc --write --force`, `progc --check` 22 line-identical.
-`60_GE2021.qppm` is now the compiler's text: the other lane's named-resource fields
+`GE2021.qppm` is now the compiler's text: the other lane's named-resource fields
 (`meas: ppm0_Meas_…`, `ancilla:`, `record:`, `parity:`, `embedding:`) that
 `Audit/CompilationApproximation_2026_09_05/{ShorLegacyResources,EkeraNamedResources,
-EkeraHierarchyRows,EkeraCallHierarchy}` read are gone.  `40_Lookup`/`ex_Lookup` say
+EkeraHierarchyRows,EkeraCallHierarchy}` read are gone.  `Lookup`/`LookupLegacy` say
 `bound: unknown` where the shipped text claimed a solved recursion no version of the compiler in
 the history derives (`recursive_gadgets` + a ceiling arm ⇒ `unknown`, `progc.ml` §"the label
 follows the counting rule"); `LookupRetainedResources` pins the old claim.  Every unit's `.qec`
@@ -1119,5 +1119,5 @@ what the code now defaults to: D1 (constant part of an exponent splits) and D2 (
 order) are implemented as recommended and were needed to build anything; D3 is decided by
 the owner's 2026-09-21 ruling: the pass is on by default in every emitter (`--no-canon` opts
 out) and covers program terms, and the 17 reproducible `.qppm` units are regenerated; D4
-(named widths in the program dialect, the Phase 5 edit of `70_Gidney2025.prog`) and D5
+(named widths in the program dialect, the Phase 5 edit of `Gidney2025.prog`) and D5
 (closed forms for `Σ`) and D6 (retiring `IdxExpr`) are untouched.

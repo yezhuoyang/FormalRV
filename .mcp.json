@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "formalrv-codemap": {
+      "command": "python",
+      "args": ["scripts/codemap/mcp_server.py"]
+    }
+  }
+}

@@ -1,5 +1,0 @@
-private def n1 : GExpr := lit 1
-private def n2 : GExpr := lit 2
-/-- `e ≠ 0` — the compile-time branch the runway fold's degenerate-case guard needs.
-    `GidneyPrograms.nz` is `private`, so this file needs its own. -/
-private def nz (e : GExpr) : GPred := GPred.nonzero e
