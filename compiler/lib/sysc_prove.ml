@@ -113,12 +113,20 @@ let floor_facts (ps : poly list) : poly list =
 
 (* Powers of two kept as atoms: key -> the exponent's polynomial. *)
 let pow_atoms : (string, poly) Hashtbl.t = Hashtbl.create 64
+(* Table reads kept as atoms: `t[j]` -> (t, j), `tablemax(t, b)` -> (t, b), the largest of t[0..b). *)
+let arr_atoms : (string, string * poly) Hashtbl.t = Hashtbl.create 64
+let tmax_atoms : (string, string * poly) Hashtbl.t = Hashtbl.create 64
+
+(* `strong`: also the facts about powers of two and the products of facts (costly; a caller
+   sets it for a second attempt). *)
+let strong = ref false
 
 let ge0 (c : ctx) (p : poly) : bool =
   nonneg p ||
   (let certified facts q = facts <> [] && (try Sysc_lin.farkas (List.map form_of facts) (form_of q) with _ -> false) in
    let base = c.ge @ floor_facts (p :: c.ge) in
    certified base p ||
+   !strong &&
    (* Facts about the powers of two the goal reads: 2^e >= 1, and 2^e2 >= 2^e1 (or twice
       it) where the base facts give e2 >= e1 (or e1 + 1). *)
    let seen = atoms_of (p :: c.ge) in
@@ -133,6 +141,14 @@ let ge0 (c : ctx) (p : poly) : bool =
          if holds (psub d (pconst 1)) then Some (psub (patom k2) (pscale 2 (patom k1)))
          else if holds d then Some (psub (patom k2) (patom k1))
          else None) pows) pows in
+   (* tablemax(t, b) >= t[j] where j + 1 <= b *)
+   let arrs = Hashtbl.fold (fun k () acc -> match Hashtbl.find_opt arr_atoms k with
+     | Some x -> (k, x) :: acc | None -> acc) seen [] in
+   let tmaxs = Hashtbl.fold (fun k () acc -> match Hashtbl.find_opt tmax_atoms k with
+     | Some x -> (k, x) :: acc | None -> acc) seen [] in
+   let table_facts = List.concat_map (fun (ka, (t, j)) -> List.filter_map (fun (km, (t', b)) ->
+     if t = t' && holds (psub (psub b j) (pconst 1)) then Some (psub (patom km) (patom ka)) else None) tmaxs) arrs in
+   let pow_facts = pow_facts @ table_facts in
    let facts = base @ pow_facts in
    (pow_facts <> [] && certified facts p) ||
    (* Products: a fact times an atom of the goal is a fact (atoms are naturals). *)
@@ -226,8 +242,14 @@ and poly_uncached (c : ctx) (e : idx) : poly =
       psub pa (pscale g (quotient c a g (Div (a, Lit g))))
   | Div (a, b) -> atom ("(" ^ pkey (poly c a) ^ " / " ^ pkey (poly c b) ^ ")") e
   | Mod (a, b) -> atom ("(" ^ pkey (poly c a) ^ " % " ^ pkey (poly c b) ^ ")") e
-  | Arr (t, a) -> atom (t ^ "[" ^ pkey (poly c a) ^ "]") e
-  | TableMax (t, a) -> atom ("tablemax(" ^ t ^ "," ^ pkey (poly c a) ^ ")") e
+  | Arr (t, a) ->
+      let pa = poly c a in
+      let k = t ^ "[" ^ pkey pa ^ "]" in
+      Hashtbl.replace arr_atoms k (t, pa); atom k e
+  | TableMax (t, a) ->
+      let pa = poly c a in
+      let k = "tablemax(" ^ t ^ "," ^ pkey pa ^ ")" in
+      Hashtbl.replace tmax_atoms k (t, pa); atom k e
   | Sum (v, n, b) ->
       (* the binder renamed to one that depends only on the sum's shape *)
       let w = "\xcf\x83" ^ string_of_int (sum_depth e) in

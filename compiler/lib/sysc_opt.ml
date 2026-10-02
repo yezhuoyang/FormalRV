@@ -107,10 +107,23 @@ let rec subst_prog (sub : (string * idx) list) (p : prog) : prog =
   | Def (g, w, k) -> Def (g, s w, k)
   | IDef (g, w, k) -> IDef (g, s w, k)
 
-(* Rename quantum and record groups (`Def`/`IDef` names and their uses). *)
+(* Rename quantum and record groups (`Def`/`IDef` names and their uses).  A use is also a
+   group's base address `rv_base_g` in any index: a call argument (a round helper's frame, a
+   ladder's check qubit), a loop bound, a selector.  Renaming the definitions and qubits
+   without the bases left a peeled call naming the other copy's group (Gidney2025 with
+   `peel-first`, refused by C4; design doc F26). *)
 let rec rename_groups (f : string -> string) (p : prog) : prog =
-  let q = function QG (g, e) -> QG (f g, e) | x -> x in
-  let b = function BI (g, lo, n) -> BI (f g, lo, n) | x -> x in
+  let base (e : idx) : idx =
+    let env = List.filter_map (fun v ->
+      if Sysc_expand.is_base_var v then
+        let g = Sysc_expand.group_of_base_var v in
+        let g' = f g in
+        if g' <> g then Some (v, Var (Sysc_expand.base_var g')) else None
+      else None) (expr_vars e) in
+    if env = [] then e else fold (subst_idx env e) in
+  let q = function QG (g, e) -> QG (f g, base e) | QD e -> QD (base e) | QA e -> QA (base e) | QP e -> QP (base e) in
+  let b = function BI (g, lo, n) -> BI (f g, base lo, base n) | BQ (k, lo, n) -> BQ (k, base lo, base n)
+                 | BA (k, lo, n) -> BA (k, base lo, base n) | BS (r, i) -> BS (r, base i) in
   let op = function
     | G1 (g, x) -> G1 (g, q x)
     | G2 (g, x, y) -> G2 (g, q x, q y)
@@ -127,12 +140,12 @@ let rec rename_groups (f : string -> string) (p : prog) : prog =
   | Skip -> Skip
   | Op o -> Op (op o)
   | Seq _ -> seq_all (List.rev (List.rev_map (rename_groups f) (items p)))
-  | For (v, lo, hi, body) -> For (v, lo, hi, rename_groups f body)
+  | For (v, lo, hi, body) -> For (v, base lo, base hi, rename_groups f body)
   | Guard (bs, body) -> Guard (List.map b bs, rename_groups f body)
-  | Call (name, args) -> Call (name, args)
-  | Cases (sel, arms) -> Cases (sel, List.map (fun (j, a) -> (j, rename_groups f a)) arms)
-  | Def (g, w, k) -> Def (f g, w, k)
-  | IDef (g, w, k) -> IDef (f g, w, k)
+  | Call (name, args) -> Call (name, List.map base args)
+  | Cases (sel, arms) -> Cases (base sel, List.map (fun (j, a) -> (j, rename_groups f a)) arms)
+  | Def (g, w, k) -> Def (f g, base w, k)
+  | IDef (g, w, k) -> IDef (f g, base w, k)
 
 let statements (p : prog) : int = fold_prog (fun n _ -> n + 1) 0 p
 

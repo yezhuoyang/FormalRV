@@ -69,13 +69,19 @@ type prog =
 
 let seq a b = match a, b with Skip, x | x, Skip -> x | _ -> Seq (a, b)
 
-(* The statements of a sequence, in order, in linear time. *)
+(* The statements of a sequence, in order, in linear time and constant stack, whatever the
+   shape of the sequence (a right-nested chain of hundreds of thousands of statements, as an
+   encoder of a large code, overflowed the stack of the recursive walk). *)
 let items (p : prog) : prog list =
-  let rec go acc = function
-    | Skip -> acc
-    | Seq (a, b) -> go (go acc b) a
-    | p -> p :: acc in
-  go [] p
+  (* right to left: the right part first, the left part pending *)
+  let rec go acc pending = function
+    | Seq (a, b) -> go acc (a :: pending) b
+    | Skip -> next acc pending
+    | p -> next (p :: acc) pending
+  and next acc = function
+    | [] -> acc
+    | q :: rest -> go acc rest q in
+  go [] [] p
 let seq_all ps = List.fold_left seq Skip ps
 
 (* A compilation unit: a gadget or the program body. *)

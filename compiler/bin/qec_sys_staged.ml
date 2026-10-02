@@ -8,6 +8,7 @@
 open Formalrv_compile
 
 let () =
+  Printexc.record_backtrace (Sys.getenv_opt "SYSC_BACKTRACE" = Some "1");
   try
     let args = Array.to_list Sys.argv in
     let get flag = let rec go = function
@@ -66,4 +67,9 @@ let () =
     Printf.printf "Compiled %s -> %s (staged). VM admission and Lean certification are separate checks.\n" source target
   with
   | Sysc_ir.Refused m -> Printf.eprintf "staged compilation refused: %s\n" m; exit 1
-  | e -> Printf.eprintf "staged compilation refused: %s\n" (Printexc.to_string e); exit 1
+  | e ->
+      (* SYSC_BACKTRACE=1: where an unexpected exception (a stack overflow) came from *)
+      let trace = Printexc.get_backtrace () in
+      Printf.eprintf "staged compilation refused: %s\n" (Printexc.to_string e);
+      if Sys.getenv_opt "SYSC_BACKTRACE" = Some "1" then prerr_string trace;
+      exit 1

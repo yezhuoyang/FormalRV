@@ -239,8 +239,13 @@ let listing_key (o : S.op) : string option =
       Some (Printf.sprintf "magic:%d:%s:%d:%d" k (site_key q) (sites_count out) (sites_count o.S.work))
   | k, _ -> changed "a listing operation with an unexpected shape: %s" (S.opkind_pretty k)
 
-let rec s_items (p : S.prog) : S.prog list =
-  match p with S.Skip -> [] | S.Seq (a, b) -> s_items a @ s_items b | x -> [ x ]
+(* The statements of a listing sequence, in order (a unit can hold hundreds of thousands). *)
+let s_items (p : S.prog) : S.prog list =
+  let rec go acc = function
+    | S.Skip -> acc
+    | S.Seq (a, b) -> go (go acc b) a
+    | x -> x :: acc in
+  go [] p
 
 (* A batched request: binder, trips, the count and the first qubit of trip v. *)
 let batch (p : S.prog) : (string * idx * idx * idx) option = match p with
@@ -408,10 +413,16 @@ let c5 ~(helper_width : int) ~(width_of : string -> idx option) ~(formals_of : s
         (Sysc_prove.psub (Sysc_prove.psub (Sysc_prove.poly c0 hi) pv) (Sysc_prove.pconst 1));
     Fun.protect ~finally:(fun () -> ctx := saved) k in
   (* e <= s, or one of the two candidates is absent *)
-  let le ((e, pe) : idx * idx) ((s, ps) : idx * idx) : bool =
-    Sysc_prove.geq ~ctx:!ctx s e
-    || (not (fold pe = Lit 1 && fold ps = Lit 1)
-        && Sysc_prove.equal ~ctx:!ctx (Mul (Mul (pe, ps), Sub (e, s))) (Lit 0)) in
+  let attempt () =
+    fun (e, pe) (s, ps) ->
+      Sysc_prove.geq ~ctx:!ctx s e
+      || (not (fold pe = Lit 1 && fold ps = Lit 1)
+          && Sysc_prove.equal ~ctx:!ctx (Mul (Mul (pe, ps), Sub (e, s))) (Lit 0)) in
+  (* plainly, then with the costly facts (powers of two, products of facts) *)
+  let le (e : idx * idx) (s : idx * idx) : bool =
+    attempt () e s
+    || (Sysc_prove.strong := true;
+        Fun.protect ~finally:(fun () -> Sysc_prove.strong := false) (fun () -> attempt () e s)) in
   let before (a : extent) (b : extent) : bool =
     List.for_all (fun e -> List.for_all (fun s -> le e s) b.starts) a.ends in
   let sure (x : extent) = List.for_all (fun (_, p) -> fold p = Lit 1) (x.starts @ x.ends) in
