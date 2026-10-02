@@ -1,0 +1,27 @@
+spec gUnloop3Step:
+  ∀ addr < 2^(2*w3) .
+    requires     2 ≤ ell ∧ 0 < w3 ∧ 2 ≤ modulus ∧ 2 ≤ j ∧ k < W3b
+                 ∧ 2*(2^(2*w3) - 2*w3 - 1) + 5*ell + 5 + 2*(2^w3 - w3 - 1) ≤ rOff
+                 ∧ dlogBase ≤ helpBase ∧ helpBase + 3*(ell+2) ≤ addrBase
+                 ∧ addrBase + 2*w3 ≤ ppBase ∧ ppBase + 2^(2*w3) ≤ dim
+                 ∧ cb + 2*(2^(2*w3) - 2*w3 - 1) + 5*ell + 5 + 2*(2^w3 - w3 - 1) ≤ recTop
+                 ∧ cb + rOff < recTop
+                 ∧ dlogBase + 3*(j+1)*w3 ≤ resBase ∧ resBase + 3*(k+1)*w3 ≤ helpBase
+                 ∧ ppBase + 2^(2*w3) ≤ top ∧ top ≤ cb
+                 ∧ recTop ≤ dim
+    assumes      {{ |addr⟩_q[addrBase, addrBase+2*w3)
+                    ⊗ |0⟩_q[ppBase, ppBase+2^(2*w3))
+                    ⊗ |0⟩_q[helpBase+2, helpBase+3*(ell+1)+2 : 3)
+                    ⊗ |0⟩_q[helpBase + 3*(ell+1) + 2]
+                    ⊗ |0⟩_q[cb, cb + 2*(2^(2*w3) - 2*w3 - 1) + 5*ell + 5 + 2*(2^w3 - w3 - 1)) }}
+    ensures      {{ |addr⟩_q[addrBase, addrBase+2*w3)
+                    ⊗ |0⟩_q[ppBase, ppBase+2^(2*w3))
+                    ⊗ |0⟩_q[helpBase + 3*(ell+1) + 2]
+                    ⊗ |0⟩_q[helpBase+2, helpBase+3*(ell+1)+2 : 3) }}
+    outcomes     none
+    resource     { toffoli:  toffU3Step(w3, ell),
+                   t:        7*toffU3Step(w3, ell),
+                   rot:      0,
+                   meas:     measU3Step(w3, ell),
+                   clifford: cliffU3Step(w3, ell, modulus, tOff) }
+

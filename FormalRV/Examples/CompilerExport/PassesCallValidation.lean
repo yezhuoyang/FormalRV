@@ -19,8 +19,8 @@ With `compile_sound_program`, each validated program implements its source at ev
 budget above its certificate's ranks, for every code model satisfying the encoding interface
 and every parameter point where the operands are valid.
 
-The artifacts cover a gadget with a parameter conditional (`94_PauliCall`), a measuring
-gadget called in a loop with per-iteration resource frames (`40_GadgetLoop`), and repeated
+The artifacts cover a gadget with a parameter conditional (`PauliCall`), a measuring
+gadget called in a loop with per-iteration resource frames (`GadgetLoop`), and repeated
 calls on a code other than the surface code (`parallel_frames`, Steane).
 -/
 
@@ -61,10 +61,10 @@ def validateFile (s : PPMGadgetEnv × QParamPPMAST) (t : FormalRV.QParamQEC.Synt
       code.stabs.length code.k s.1 s.2 t.gadgets t.body
   | _ => false
 
-/-! ### `94_PauliCall` -/
+/-! ### `PauliCall` -/
 
-artifact_text_def pauliCallQppm from "FormalRV/Examples/PauliCall/94_PauliCall.qppm"
-artifact_text_def pauliCallQec from "FormalRV/Examples/PauliCall/94_PauliCall.qec"
+artifact_text_def pauliCallQppm from "FormalRV/Examples/PauliCall/PauliCall.qppm"
+artifact_text_def pauliCallQec from "FormalRV/Examples/PauliCall/PauliCall.qec"
 artifact_qec_def pauliCallTarget := ArtifactRead.target pauliCallQec
 passes_source_def pauliCallSource := sourceProgram pauliCallQppm
 
@@ -82,10 +82,10 @@ theorem pauliCall_source : sourceProgram pauliCallQppm = some pauliCallSource :=
 theorem pauliCall_valid : validateFile pauliCallSource pauliCallTarget = true := by
   decide +kernel
 
-/-! ### `40_GadgetLoop` -/
+/-! ### `GadgetLoop` -/
 
-artifact_text_def gadgetLoopQppm from "FormalRV/Examples/QParamPPM/40_GadgetLoop.qppm"
-artifact_text_def gadgetLoopQec from "FormalRV/Examples/QParamPPM/40_GadgetLoop.qec"
+artifact_text_def gadgetLoopQppm from "FormalRV/Examples/QParamPPM/GadgetLoop.qppm"
+artifact_text_def gadgetLoopQec from "FormalRV/Examples/QParamPPM/GadgetLoop.qec"
 artifact_qec_def gadgetLoopTarget := ArtifactRead.target gadgetLoopQec
 passes_source_def gadgetLoopSource := sourceProgram gadgetLoopQppm
 

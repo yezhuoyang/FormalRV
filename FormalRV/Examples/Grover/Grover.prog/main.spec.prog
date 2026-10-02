@@ -1,0 +1,17 @@
+spec groverProgram:
+  requires   2 ≤ n  ∧  s < 2^n  ∧  n ≤ anc  ∧  anc + (n - 2) ≤ rec
+             ∧  rec + n ≤ dim  ∧  n ≤ dim  ∧  rec + n + n ≤ dim
+  assumes    {{ |0⟩_q[0, rec + n) }}
+  ensures    {{ |0⟩_q[0, rec + n) }}
+  outcomes   Pr[ c[0, n) = s ]  =  groverProb(n, k)
+  resource   { toffoli:   4*k*(n - 2),
+               t:         28*k*(n - 2),
+               clifford:  2*n + k*(4*n + 2*zeroBits(n, s) + 6),
+               rot:       0,
+               meas:      n,
+               depth:     4*k*n + 3 - 2*k*bit(s, 0)*bit(s, 1),
+               toffdepth: 4*k*(n - 2),
+               width:     n,
+               ops:       3*n + k*(8*n - 6 + 2*zeroBits(n, s)),
+               qubits:    n + min(k, 1)*(n - 2) }
+

@@ -127,7 +127,7 @@ theorem gen_pos_mem_lt (c : Ctx) (posB posS W : Nat)
 
 /-! ## §2 ★★★★★★ THE WIRES THE `ensures` NAMES — ALL `≤ ctlW`, AT A GENERAL LAYOUT
 
-★ THE SEPARATION HYPOTHESES USED, and where each comes from `40_Lookup.prog`'s own `requires`
+★ THE SEPARATION HYPOTHESES USED, and where each comes from `Lookup.prog`'s own `requires`
 for `unaryQROMSegCoh` (13 conjuncts, lines 116–128 of the file):
 
 | used here                     | the `.prog` conjunct                                  |

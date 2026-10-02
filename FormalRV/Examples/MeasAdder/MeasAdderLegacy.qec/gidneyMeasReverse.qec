@@ -1,0 +1,6 @@
+gadget gidneyMeasReverse[LogicData: 3*n, c: 1218*(n - 2) + 1776, ancilla: 1245*(n - 2) + 1816](n, cb, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, Surface[3*n] LogicData, Surface[3*n + 53*(n - 1) + 13*(n - 2) + 43] LogicalAncilla):
+  gidneyMeasLastRev(n - 1, cb, rv_database, 0, 0, 0, 0, LogicData, LogicalAncilla)
+  for 0 <= k < n - 2:
+    gidneyMeasInteriorRev(n - (k + 2), cb + k + 1, rv_database, 1245*k + 853, 13*k + 9, 1056*k + 720, 162*k + 114, LogicData, LogicalAncilla)
+  gidneyMeasFirstRev(cb + n - 1, rv_database, 1245*(n - 2) + 853, 13*(n - 2) + 9, 1056*(n - 2) + 720, 162*(n - 2) + 114, LogicData, LogicalAncilla)
+

@@ -1,0 +1,4 @@
+gadget prepare[data: 0, ancilla: rv_pabase + width, c: 0, syndrome: 0](rv_pabase, width, unused) spans 2000 ns:
+  @0 ns  request_ancilla  count=width  ancilla[rv_pabase + (1 - width):rv_pabase + (width - 1)]
+  @2000 ns  release_ancilla  count=width  ancilla[rv_pabase + (1 - width):rv_pabase + (width - 1)]
+

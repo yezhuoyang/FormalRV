@@ -1,0 +1,7 @@
+program[q: 2, c: 1]:
+  measure Z q[0] -> c[0]
+  touch(1)
+  when c[0]:
+    frame X q[0]
+  when m[1]:
+    frame Z q[1]

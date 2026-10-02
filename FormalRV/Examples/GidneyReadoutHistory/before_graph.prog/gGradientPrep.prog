@@ -1,0 +1,6 @@
+gadget gGradientPrep[q: gradBase + 3*g](g, gradBase):
+  for 0 ≤ i < g:
+    H(gradBase + 3*i + 1)
+  for 0 ≤ i < g:
+    Rz(gradBase + 3*i + 1, g - i - 1)
+

@@ -31,7 +31,7 @@ open FormalRV.QParamSpec.Programs (measAdder)
 /-- `measAdder` IS the one call, at the identity placement.
 
 ⚠⚠ **2026-08-19 — THE SECOND ARGUMENT MOVED FROM `.var "cb"` TO `.mul (.lit 3) (.var "n")`, AND
-THIS `rfl` IS WHAT CAUGHT IT.**  `cb` left `MeasAdder.prog`'s `params`: a program's slot `c[j]` IS
+THIS `rfl` IS WHAT CAUGHT IT.**  `cb` left `MeasAdderLegacy.prog`'s `params`: a program's slot `c[j]` IS
 record wire `qubits + j`, so the record base it hands its callee must be its OWN declared qubit
 width `3·n` and can no longer be a free parameter.  The old statement was a `rfl` against the
 shipped `FormalRV.QParamSpec.Programs.measAdder`, so it FAILED loudly ("Not a definitional equality") rather
@@ -817,7 +817,7 @@ theorem measAdderProg_elab_isGround_at_shipped_fuel (env : VarEnv) :
     computation, so `rfl`.
 
     ⚠ 2026-08-19 — **THE WITNESS ENVIRONMENT WAS `[("n", 3), ("cb", 0)]` AND IS NOW `[("n", 3)]`.
-    NOTHING ABOUT THE CONTROL BECAME FALSE; A BINDING BECAME DEAD.**  `cb` left `MeasAdder.prog`'s
+    NOTHING ABOUT THE CONTROL BECAME FALSE; A BINDING BECAME DEAD.**  `cb` left `MeasAdderLegacy.prog`'s
     `params`, so the program never reads the slot `"cb"` — carrying `("cb", 0)` would have made the
     control read as if it were pinned at a particular base, which is exactly the "argued, not
     measured" shape.  It is RESTATED here rather than silently repointed, and the fact that the

@@ -1,0 +1,6 @@
+program[q: 7, c: 108, anc: 7] (LP39[1] M):
+  alloc anc[0,7)
+  mergedLP39 T0 = merge Z[M[0][1]] Z[M[0][2]] with anc[0,7)
+  extract T0[0][0] rounds=3 -> c[0,108)
+  Z[M[0][1]] Z[M[0][2]] = split T0
+  decode rounds=3 c[0,108)

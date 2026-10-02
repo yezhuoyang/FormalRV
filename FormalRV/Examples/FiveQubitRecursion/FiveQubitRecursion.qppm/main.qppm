@@ -1,0 +1,2 @@
+program[q: 1, c: 1]:
+  walk(n)

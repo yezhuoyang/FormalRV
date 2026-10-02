@@ -1,0 +1,3 @@
+spec !ctl!condAdd:
+  resource   { meas: 496·bits, frame: 462·bits, magicT: 84·bits, synthEps: 0 }
+

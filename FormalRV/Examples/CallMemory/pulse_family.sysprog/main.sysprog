@@ -1,0 +1,3 @@
+program[data: 1, ancilla: 0, c: 0, syndrome: 0]:
+  for 0 <= i < n every 100 ns:
+    @epoch ns  call pulse(0)

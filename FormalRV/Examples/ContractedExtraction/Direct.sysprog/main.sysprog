@@ -1,0 +1,5 @@
+program[data: 7, ancilla: r*8, c: 0, syndrome: r*7]:
+  @0 ns  request_ancilla  count=r*8  ancilla[0]
+  @20 ns  idle_extract  patches=1  rounds=r  data[0:6], ancilla[1 - r*8:r*8 - 1]  -> syndrome[1 - r*7:r*7 - 1]
+  @(r - 1 + 1)*128 + 20 ns  syndrome[1 - r*7:r*7 - 1] -> decode_syndrome  rounds=r
+  @(r - 1 + 1)*128 + 60 ns  release_ancilla  count=r*8  ancilla[0]

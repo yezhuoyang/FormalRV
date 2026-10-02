@@ -1,13 +1,13 @@
 /-
   FormalRV.Examples.DJ.ArtifactIsTheCompilation
   ─────────────────────────────────────────────
-  **★★★★★ `10_DJ.qppm` IS THE COMPILATION OF `10_DJ.prog` — CHECKED, NOT ASSUMED.**
+  **★★★★★ `DJ.qppm` IS THE COMPILATION OF `DJ.prog` — CHECKED, NOT ASSUMED.**
 
   ⚠⚠ **DJ WAS THE ONLY EXAMPLE WITHOUT THIS PIN.**  `Grover`, `Lookup`, `MeasAdder` and `Primer`
   each ship one; DJ did not, and nothing said so.  That matters more for DJ than for the others,
   because DJ is the unit the `.qppm` semantic lane is being built around: every theorem in
   `PPMProof.lean` is about `djQppm`, the PARSE OF THE ARTIFACT, and without this file there was no
-  machine-checked reason to believe that artifact is what `10_DJ.prog` compiles to.
+  machine-checked reason to believe that artifact is what `DJ.prog` compiles to.
 
   ★ BOTH SIDES ARE PARSES OF FILES ON DISK — `prog_def` on the `.prog`, `qppm_file_def` on the
   `.qppm`.  Neither is a Lean transcription, so the theorem cannot be satisfied by a look-alike.

@@ -1,0 +1,2 @@
+program[c: 18, ancilla: 25] (Steane[n] LogicData, Steane[0] LogicalAncilla):
+  touch(0, 0, 0, 0, 0, 0, LogicData, LogicalAncilla)

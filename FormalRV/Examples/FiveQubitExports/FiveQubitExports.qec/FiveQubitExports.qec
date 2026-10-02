@@ -1,0 +1,12 @@
+params  n
+
+codes:
+  FiveQubit [[5,1,3]]:
+    stab    X[0]Z[1]Z[2]X[3]
+    stab    X[1]Z[2]Z[3]X[4]
+    stab    X[0]X[2]Z[3]Z[4]
+    stab    Z[0]X[1]X[3]Z[4]
+    logX[0] X[0]X[1]X[2]X[3]X[4]
+    logZ[0] Z[0]Z[1]Z[2]Z[3]Z[4]
+  merged1 = canonical_product base=FiveQubit factors=1 requires=commuting_factors(P) blocks=distinct(family,block) n=sum(n)+1 k=sum(k)-rank(P_mod_base_checks) distance=unclaimed ancillas=1 checks=(base_checks,P*X[a],X[a]) check_signs=decoded_outcomes check_scope=(P*X[a],X[a]) check_prepare=|+> check_read=X split=Z
+

@@ -48,17 +48,17 @@ open FormalRV.QParamSpecPPM.Obligation
 
 /-! ## §1 ★ THE THREE UNITS (b2) ALREADY COVERS — single-qubit rotation axis
 
-⚠ `01_primer` and `10_DJ` carry these blocks BYTE-IDENTICALLY (12 of their 13 units are the same
+⚠ `primer` and `DJ` carry these blocks BYTE-IDENTICALLY (12 of their 13 units are the same
 text; only `program` differs).  They are declared once, from the primer, deliberately: declaring
 both would double-count one obligation as two. `primer_nparH_is_dj_nparH` below is the `rfl` that
 holds that claim to the artifacts instead of to this comment. -/
 
 
-qppm_spec_def nparH from "FormalRV/Examples/Primer/01_primer.qppm" for "nparH"
+qppm_spec_def nparH from "FormalRV/Examples/Primer/primer.qppm" for "nparH"
 
-qppm_spec_def hLayerCollapsed from "FormalRV/Examples/Primer/01_primer.qppm" for "hLayerCollapsed"
+qppm_spec_def hLayerCollapsed from "FormalRV/Examples/Primer/primer.qppm" for "hLayerCollapsed"
 
-qppm_spec_def mz from "FormalRV/Examples/Primer/01_primer.qppm" for "mz"
+qppm_spec_def mz from "FormalRV/Examples/Primer/primer.qppm" for "mz"
 
 /-! ## §2 THE MULTI-FACTOR TARGETS — stated, and blocked on (b2)'s open case
 
@@ -66,11 +66,11 @@ qppm_spec_def mz from "FormalRV/Examples/Primer/01_primer.qppm" for "mz"
 attacked; a comment cannot.  Each one is `∃`-free, resolves every name, and its program lowers. -/
 
 
-qppm_spec_def probe from "FormalRV/Examples/Primer/01_primer.qppm" for "probe"
+qppm_spec_def probe from "FormalRV/Examples/Primer/primer.qppm" for "probe"
 
-qppm_spec_def kickbackCX from "FormalRV/Examples/Primer/01_primer.qppm" for "kickbackCX"
+qppm_spec_def kickbackCX from "FormalRV/Examples/Primer/primer.qppm" for "kickbackCX"
 
-qppm_spec_def qubitSwap from "FormalRV/Examples/Primer/01_primer.qppm" for "qubitSwap"
+qppm_spec_def qubitSwap from "FormalRV/Examples/Primer/primer.qppm" for "qubitSwap"
 
 
 /-- ★ BOTH CLAUSES PRESENT.  `specTriple` reads a missing `ensures` as `False`, not as satisfied, so
@@ -90,7 +90,7 @@ example : nparH.resource = [] := by rfl
 
 example : (nparH_defs.map Prod.fst).contains "hIter" := by decide
 
-/-! ★★★ **THE 12 SHARED BLOCKS ARE ONE OBLIGATION, NOT TWO.**  `01_primer.qppm` and `10_DJ.qppm`
+/-! ★★★ **THE 12 SHARED BLOCKS ARE ONE OBLIGATION, NOT TWO.**  `primer.qppm` and `DJ.qppm`
 declare the same 13 unit names and 12 of the bodies are byte-identical.  Held to the artifacts by
 `rfl` rather than asserted in prose, because the handoff's "33 units" figure came from counting
 them file-by-file. -/

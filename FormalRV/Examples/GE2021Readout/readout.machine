@@ -1,0 +1,5 @@
+# Gidney-Ekera 2021 distance-27 component test. Headline qubit capacity and 28 factories
+# follow the selected paper/estimator profile. Factory duration is nominal, not verified here.
+# Primitive latencies, physical gate/decoder counts and bandwidths below are distinct
+# engineering test assumptions, not reported specifications or a recovered 1 us QEC period.
+machine { qubits: 20000000 total, factories: 28 total, max_parallel_gates: 96 total, decoders: 12 total, classical_data_bandwidth: 192 bits/us, qubit_routing_bandwidth: 12 qubits/us, ancilla_bandwidth: 20 qubits/us, gate1q_ns: 40 ns, gate2q_ns: 80 ns, measure_ns: 700 ns, reset_ns: 400 ns, route_latency_ns: 1500 ns, decoder_latency_ns: 12000 ns, magic_state_latency_ns: 135000 ns, pauli_frame_update_ns: 40 ns }

@@ -1,0 +1,4 @@
+program[LogicData: 0, c: 1, ancilla: 1] (YY[0] LogicData, YY[1] LogicalAncilla):
+  alloc LogicalAncilla[0,1)
+  extract LogicalAncilla[0][0] rounds=1 using ancilla[0,1) -> syndrome[0,1)
+  decode rounds=1 syndrome[0,1)

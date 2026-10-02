@@ -1,0 +1,4 @@
+program[data: 0, ancilla: 6000000000000, c: 0, syndrome: 0]:
+  for 0 <= i < 1000000 every 3300000000 ns:
+    for 0 <= j < 1000000 every 3300 ns:
+      @0 ns call layer(i*6000000+j*6)

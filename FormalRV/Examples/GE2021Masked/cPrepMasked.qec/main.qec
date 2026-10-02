@@ -1,0 +1,2 @@
+program[LogicData: dataBlocks, c: n*196884, ancilla: n*196890] (Surface[dataBlocks] LogicData, Surface[n*3] LogicalAncilla):
+  cPrepMasked(ctrlIdx, addBase, cst, n, 0, 0, 0, 0, 0, LogicData, LogicalAncilla)

@@ -1,0 +1,12 @@
+gadget refresh[LogicData: 1, c: 12, ancilla: 19](a, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, FiveQubit[1] LogicData, FiveQubit[2] LogicalAncilla):
+  alloc LogicalAncilla[0,1)
+  1 magic |T> -> LogicalAncilla[0,1)
+  alloc ancilla[0,1)
+  prepare |+> -> ancilla[0,1)
+  alloc ancilla[1,7)
+  merged1 LogicDataMerged0 = merge X[LogicalAncilla[0][0]] with ancilla[0,1) checks ancilla[1,7) -> c[0,6) commuting=proved
+  extract LogicDataMerged0[0][0] rounds=3 using ancilla[7,19) -> syndrome[0,12)
+  decode rounds=3 syndrome[0,12)
+  decode rounds=3 c[0,6)
+  X[LogicalAncilla[0][0]] = split LogicDataMerged0
+

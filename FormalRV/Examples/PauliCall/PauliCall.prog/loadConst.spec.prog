@@ -1,0 +1,9 @@
+spec loadConst:
+  ∀ v < 2^w .
+    requires   0 < w  ∧  w ≤ dim  ∧  k < 2^w
+    assumes    {{ |v⟩_q[0, w) }}
+    ensures    {{ |v ⊕ k⟩_q[0, w) }}
+    outcomes   none
+    resource   { toffoli: 0, t: 0, clifford: popc(w, k), rot: 0, meas: 0,
+                 depth: 1, width: w, ops: popc(w, k), qubits: w }
+

@@ -1,0 +1,5 @@
+gadget batch[data: 1, ancilla: abase + count, c: 0, syndrome: 0](count, q, abase) spans count*400 ns:
+  for 0 <= i < count every 400 ns:
+    @0 ns  request_ancilla  count=1  ancilla[abase + i]
+    @0 ns  call pulse(q)
+    @400 ns  release_ancilla  count=1  ancilla[abase + i]

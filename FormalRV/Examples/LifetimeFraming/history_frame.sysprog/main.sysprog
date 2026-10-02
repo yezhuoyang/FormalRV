@@ -1,0 +1,4 @@
+program[data: 0, ancilla: 7, c: 0, syndrome: 0]:
+  @0 ns  request_ancilla  count=5  ancilla[2:6]
+  @1000 ns  release_ancilla  count=5  ancilla[2:6]
+  @1000 ns  call preparePair(0)

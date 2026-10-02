@@ -1,0 +1,4 @@
+program[data: 0, ancilla: 46, c: 0, syndrome: 0]:
+  for 0 <= i < 2 every 6000 ns:
+    @0 ns  call produceMagic(40 + 3*i)
+    @6000 ns  release_ancilla  count=1  ancilla[40 + 3*i]

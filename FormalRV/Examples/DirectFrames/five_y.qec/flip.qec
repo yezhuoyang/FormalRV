@@ -1,0 +1,3 @@
+gadget flip[LogicData: 1, c: 0, ancilla: 0](q, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, FiveQubit[2] LogicData, FiveQubit[0] LogicalAncilla):
+  frame Y[LogicData[rv_database + q][0]]
+

@@ -1,0 +1,10 @@
+gadget gidneyMeasFirstRev[q: 5, c: cb+1](cb):
+  CX(2, 4)
+  CX(2, 3)
+  H(2)
+  measure 2 ↦ c[cb]
+  when c[cb]:
+    X(1)
+    CZ(0, 1)
+    X(1)
+    X(2)

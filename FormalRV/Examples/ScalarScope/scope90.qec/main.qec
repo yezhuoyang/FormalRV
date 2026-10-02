@@ -1,0 +1,2 @@
+program[LogicData: k, c: 0, ancilla: 0] (FiveQubit[k] LogicData):
+  touchSized(LogicData, k)

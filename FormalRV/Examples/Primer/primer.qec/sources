@@ -1,0 +1,14 @@
+primer.qec
+probe.qec
+kickbackCX.qec
+qubitSwap.qec
+nparH.qec
+hLayerCollapsed.qec
+rzLadder.qec
+rungCell.qec
+MAJ.qec
+deferMz.qec
+mz.qec
+gadgetPaper.qec
+djOracle.qec
+main.qec

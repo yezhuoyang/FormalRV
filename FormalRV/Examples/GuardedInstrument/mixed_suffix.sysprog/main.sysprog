@@ -1,0 +1,5 @@
+program[data: 1, ancilla: 0, c: 2*n, syndrome: 0]:
+  for 0 <= i < n every 0 ns:
+    @4000*i+250*(i+i/2) ns  call batch(2*i)
+    for 0 <= j < 1+i%2 every 250 ns:
+      @4000*i+250*(i+i/2)+4000 ns  c[2*i+j] -> pauli_frame_update

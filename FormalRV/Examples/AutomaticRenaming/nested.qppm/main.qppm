@@ -1,0 +1,2 @@
+program[q: 4, c: 4]:
+  probe(0)

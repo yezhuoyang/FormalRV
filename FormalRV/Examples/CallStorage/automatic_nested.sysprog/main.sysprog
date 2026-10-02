@@ -1,0 +1,4 @@
+program[data: 0, ancilla: 103, c: 0, syndrome: 0]:
+  for 0 <= i < 4 every 0 ns:
+    @0 ns  call envelope(100 - 3*i)
+    @6000 ns  release_ancilla  count=1  ancilla[100 - 3*i]

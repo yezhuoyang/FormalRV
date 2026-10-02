@@ -1,0 +1,4 @@
+gadget routedSample[data: 2, ancilla: 0, c: 0, syndrome: bit + 1](bit) spans 1500 ns:
+  @0 ns  route  data[0], data[1]
+  @700 ns  CNOT  data[0], data[1]
+  @1000 ns  measure  basis=Z  data[0]  -> syndrome[bit]

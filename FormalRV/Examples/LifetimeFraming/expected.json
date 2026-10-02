@@ -1,0 +1,32 @@
+{
+  "data_frame": {
+    "peak_qubits": 3,
+    "final_time_ns": 100,
+    "reserved_until_ns": 1000,
+    "local_peak_qubits": 1
+  },
+  "private_frame": {
+    "peak_qubits": 5,
+    "final_time_ns": 1200,
+    "reserved_until_ns": 1200,
+    "local_peak_qubits": 2
+  },
+  "factory_frame": {
+    "peak_qubits": 5,
+    "final_time_ns": 6000,
+    "reserved_until_ns": 6000,
+    "local_peak_qubits": 3
+  },
+  "retained_frame": {
+    "peak_qubits": 4,
+    "final_time_ns": 2100,
+    "reserved_until_ns": 2100,
+    "local_peak_qubits": 2
+  },
+  "history_frame": {
+    "peak_qubits": 5,
+    "final_time_ns": 2100,
+    "reserved_until_ns": 2100,
+    "local_peak_qubits": 2
+  }
+}

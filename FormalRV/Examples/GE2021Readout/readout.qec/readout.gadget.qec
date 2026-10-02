@@ -1,0 +1,11 @@
+gadget readout[LogicData: 1, c: (bits + gSep - 1)/gSep*(pieceLen*2 + 1)*19710, ancilla: (bits + gSep - 1)/gSep*(pieceLen*2 + 1)*19711](bits, gSep, pieceLen, pBase, wBase, numMults, cb, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, Surface[dataBlocks] LogicData, Surface[0] LogicalAncilla):
+  for 0 <= i < (bits + gSep - 1)/gSep*(pieceLen*2 + 1):
+    alloc ancilla[i*19711,i*19711 + 1)
+    prepare |+> -> ancilla[i*19711,i*19711 + 1)
+    alloc ancilla[i*19711 + 1,i*19711 + 55)
+    merged1 LogicDataMerged0 = merge Z[LogicData[rv_database + pBase + numMults%2*(wBase - pBase) + i][0]] with ancilla[i*19711,i*19711 + 1) checks ancilla[i*19711 + 1,i*19711 + 55) -> c[i*54,i*54 + 54) commuting=proved
+    extract LogicDataMerged0[0][0] rounds=27 using ancilla[i*19711 + 55,i*19711 + 19711) -> syndrome[i*19656,i*19656 + 19656)
+    decode rounds=27 syndrome[i*19656,i*19656 + 19656)
+    decode rounds=27 c[i*54,i*54 + 54)
+    Z[LogicData[rv_database + pBase + numMults%2*(wBase - pBase) + i][0]] = split LogicDataMerged0
+

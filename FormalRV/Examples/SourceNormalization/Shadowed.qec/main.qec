@@ -1,0 +1,5 @@
+program[LogicData: n + 1, c: 2, ancilla: 3] (Surface[n + 1] LogicData, Surface[0] LogicalAncilla):
+  for 0 <= qecLoop1 < 1:
+    touch(qecLoop1, 0, qecLoop1*3, 0, 0, qecLoop1*2, LogicData, LogicalAncilla)
+
+resource { merges: 1, extracts: 1, decodes: 2, allocs: 2, magic: 0, frames: 0, ppmrots: 0, log_meas: 0, calls: 1, loops: 2, guards: 0, preps: 0 }

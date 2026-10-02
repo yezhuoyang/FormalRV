@@ -1,0 +1,4 @@
+gadget finalCxCascade[q: 3*n](n):
+  for 0 <= i < n:
+    CX(3·i, 3·i+1)
+

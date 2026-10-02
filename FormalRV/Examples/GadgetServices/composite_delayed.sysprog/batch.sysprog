@@ -1,0 +1,5 @@
+gadget batch[data: 1, ancilla: 3, c: 0, syndrome: 0](q, base) spans 3000 ns:
+  for 0 <= i < 3 every 1 µs:
+    @0 ns  request_ancilla  count=1  ancilla[base + i]
+    @0 ns  call pulse(q)
+    @1000 ns  release_ancilla  count=1  ancilla[base + i]

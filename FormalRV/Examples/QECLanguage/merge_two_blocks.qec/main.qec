@@ -1,0 +1,6 @@
+program[q: 2, c: 48, anc: 5] (Surface[2] P):
+  alloc anc[0,5)
+  mergedSurface T0 = merge Z[P[0][0]] Z[P[1][0]] with anc[0,5)
+  extract T0[0][0] rounds=3 -> c[0,48)
+  Z[P[0][0]] Z[P[1][0]] = split T0
+  decode rounds=3 c[0,48)

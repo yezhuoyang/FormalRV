@@ -1,0 +1,3 @@
+gadget internalRoute[data: 2, ancilla: 0, c: 0, syndrome: 0](a, b) spans 1000 ns:
+  @0 ns  route  data[a], data[b]
+

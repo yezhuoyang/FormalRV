@@ -1,0 +1,4 @@
+program[LogicData: 0, c: 0, ancilla: 11] (Surface[0] LogicData, Surface[0] LogicalAncilla):
+  alloc ancilla[0,1)
+  alloc ancilla[10,11)
+  prepare |+> -> ancilla[0,2)

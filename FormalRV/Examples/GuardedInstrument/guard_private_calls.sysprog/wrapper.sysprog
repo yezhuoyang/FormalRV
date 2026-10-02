@@ -1,0 +1,5 @@
+gadget wrapper[data: 0, ancilla: 1, c: 1, syndrome: 0](q) spans 1500 ns:
+  @0 ns  c[q] -> pauli_frame_update
+  when c[q]:
+    @250 ns  request_ancilla  count=1  ancilla[q]
+    @1250 ns  release_ancilla  count=1  ancilla[q]

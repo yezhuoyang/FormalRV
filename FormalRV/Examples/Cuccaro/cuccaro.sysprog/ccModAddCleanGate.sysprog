@@ -1,0 +1,6 @@
+gadget ccModAddCleanGate[data: 9, ancilla: 164698*bits + rv_pabase + 1338, c: 552028*bits + 10224*(bits*(bits - 1)) + rv_recbase + rv_synbase + 5712*(bits - 1) + 26340, syndrome: 531796*bits + 10224*(bits*(bits - 1)) + rv_synbase + 5712*(bits - 1) + 25788](bits, qecParam48, qecParam49, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, rv_pabase) spans 286480950*(bits*(1 - (1 - qecParam49))) + 3102075*(1 - (1 - qecParam49)) + 2*((1 - (1 - qecParam49))*(1551025*((bits - 1)*(1 - (1 - bits))) + 1551025*(1 - (1 - bits)) - 1551025*bits)) ns:
+  for 0 <= rv_g0 < 1 - (1 - (1 - qecParam49)) every 0 ns:
+    skip
+  for 0 <= rv_e0 < 1 - (1 - qecParam49) every 286480950*bits + 2*(1551025*((bits - 1)*(1 - (1 - bits))) + 1551025*(1 - (1 - bits)) - 1551025*bits) + 3102075 ns:
+    @0 ns  call ccModAddClean(bits, 2, qecParam48, qecParam49, 1, rv_database, 0, 0, 40464*bits + 511564*(bits*rv_e0) + 10224*(bits*rv_e0*(bits - 1)) + 25236*rv_e0 + 5712*(rv_e0*(bits - 1)) + rv_synbase + 1104, rv_recbase, 164698*(bits*rv_e0) + 1338*rv_e0 + rv_pabase)
+

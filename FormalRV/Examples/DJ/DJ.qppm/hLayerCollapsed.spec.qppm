@@ -1,0 +1,8 @@
+spec hLayerCollapsed:
+  ∀ v < 2 .
+  requires   0 < n  ∧  base < dim
+  assumes    {{ |v⟩_q[base] }}
+  ensures    {{ Σ b < 2 . hIter(n, v, b) * |b⟩_q[base] }}
+  outcomes   none
+  resource   { meas: 6·n, frame: 6·n, magicT: 0, synthEps: 0 }
+

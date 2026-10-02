@@ -1,0 +1,14 @@
+program[data: 0, ancilla: 3, c: 1, syndrome: 1]:
+  @0 ns  request_ancilla  count=2  ancilla[0:1]
+  @1000 ns  H  ancilla[0]
+  @1100 ns  S  ancilla[0]
+  @1100 ns  request_ancilla  count=1  ancilla[2]
+  @1200 ns  route  ancilla[0:1]
+  @1700 ns  CNOT  ancilla[0:1]
+  @2100 ns  route  ancilla[2], ancilla[0:1]
+  @2600 ns  CNOT  ancilla[0], ancilla[2]
+  @2800 ns  CNOT  ancilla[1], ancilla[2]
+  @3000 ns  release_ancilla  count=2  ancilla[0:1]
+  @3000 ns  measure  basis=Z  ancilla[2]  -> syndrome[0]
+  @3100 ns  release_ancilla  count=1  ancilla[2]
+  @3100 ns  syndrome[0] -> decode_syndrome  rounds=1

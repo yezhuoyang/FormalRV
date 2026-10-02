@@ -1,0 +1,3 @@
+spec !ctl!majChainInv:
+  resource   { meas: 206·n, frame: 192·n, magicT: 35·n, synthEps: 0 }
+

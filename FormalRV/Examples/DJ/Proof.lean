@@ -2,12 +2,12 @@
   FormalRV.Examples.DJ.Proof — ★★★★★ **DEUTSCH–JOZSA, BOUND TO THE CORPUS FILE.**
 
   ⚠ REBUILD MARKER: a `.prog` edit does NOT invalidate this olean — the file is not a Lean
-  dependency. After editing `10_DJ.prog`, change THIS file (not just `touch` it: lake hashes
+  dependency. After editing `DJ.prog`, change THIS file (not just `touch` it: lake hashes
   content) or the constants below silently keep the OLD parse.
 
   ★ WHAT THIS FILE IS FOR.  `FormalRV/QParamSpec/DJ.lean` proves the Deutsch–Jozsa lane end to end
   (9 of 9 obligations, `dj_channel` at abstract `dim`/`env`).  This file's job is to bind that
-  result to `10_DJ.prog` — and §2 below is the measurement that says exactly what stands between
+  result to `DJ.prog` — and §2 below is the measurement that says exactly what stands between
   them, because it is NOT what the two files' text suggests.
 
   No `sorry`, no `axiom`, no `native_decide`.
@@ -19,7 +19,7 @@ import FormalRV.QParamSpec.QParamFromProg
 import FormalRV.QParamSpec.QParamBridge
 import FormalRV.QParamSpec.FromProg
 import FormalRV.QParamSpec.Programs
--- for `djOracle_lower` — `10_DJ.prog` `use`s the primer, so its oracle IS the primer's.
+-- for `djOracle_lower` — `DJ.prog` `use`s the primer, so its oracle IS the primer's.
 import FormalRV.Examples.Primer.Proof
 open FormalRV.QParamSpec
 
@@ -33,20 +33,20 @@ open FormalRV.QParamSpec.BasisRail
 
 /-! ## §1 THE PROGRAM AND SPEC HALVES, FROM THE FILE -/
 
-prog_env djGadgets from "FormalRV/Examples/DJ/10_DJ.prog"
-prog_def djProgC from "FormalRV/Examples/DJ/10_DJ.prog"
-qparmspec_defs djCDefs from "FormalRV/Examples/DJ/10_DJ.prog"
-qparmspec_def djCReq from "FormalRV/Examples/DJ/10_DJ.prog" for "dj"
+prog_env djGadgets from "FormalRV/Examples/DJ/DJ.prog"
+prog_def djProgC from "FormalRV/Examples/DJ/DJ.prog"
+qparmspec_defs djCDefs from "FormalRV/Examples/DJ/DJ.prog"
+qparmspec_def djCReq from "FormalRV/Examples/DJ/DJ.prog" for "dj"
 
-/-! ## §2 ★★★★★★ THE MEASUREMENT — how `10_DJ.prog` DIFFERS from the shipped `programs/DJ.prog`
+/-! ## §2 ★★★★★★ THE MEASUREMENT — how `DJ.prog` DIFFERS from the shipped `programs/DJLegacy.prog`
 
 ⚠⚠ **THE BODIES ARE CHARACTER-IDENTICAL AND THE PROGRAMS ARE STILL NOT THE SAME TERM.**  Read the
 two files side by side and every statement matches (`for 0 ≤ i < n: H(i)`, `X(n)`, `H(n)`,
 `djOracle(n, a) @ id()`, the second `H` band, the `measure`/`when` loop).  What differs is the
 HEADER:
 
-    programs/DJ.prog   :  params n, a, rec   program[q: rec + n, c: n]
-    10_DJ.prog         :  params n, a        program dj[q: n + 1, c: n]
+    programs/DJLegacy.prog   :  params n, a, rec   program[q: rec + n, c: n]
+    DJ.prog         :  params n, a        program dj[q: n + 1, c: n]
 
 and `c` is a PRIVATE, 0-BASED register that the parser places immediately above the qubit width.
 So the RECORD BASE is baked into the parsed term, and the two parses differ in exactly one place:
@@ -123,11 +123,11 @@ theorem djC_ensures_is_a_writer :
 
 ★ `DJ.lean`'s band lemmas were stated over `djGenv` although their proofs never read it. They are
 generalised there now (`hBand_lower_gen`, `recordBand_lower_gen`), so this file cites them instead
-of copying them. The oracle comes from `CorpusPrimer` — `10_DJ.prog` `use`s the primer, and the
+of copying them. The oracle comes from `CorpusPrimer` — `DJ.prog` `use`s the primer, and the
 gadget environments turn out to be the SAME LIST. -/
 
-/-- ★★★ **`10_DJ`'s GADGET ENVIRONMENT IS THE PRIMER'S**, by `rfl`: the file `use`s
-`01_primer.prog` and declares no gadget of its own. So every gadget fact proved in `CorpusPrimer`
+/-- ★★★ **`DJ`'s GADGET ENVIRONMENT IS THE PRIMER'S**, by `rfl`: the file `use`s
+`primer.prog` and declares no gadget of its own. So every gadget fact proved in `CorpusPrimer`
 applies here unchanged — in particular `djOracle_lower`. -/
 theorem djGadgets_eq_primer :
     djGadgets = FormalRV.QParamSpec.CorpusPrimer.primerGadgets := rfl
@@ -313,10 +313,7 @@ theorem djC_correct (de : DefEnv) (F : Nat) (c : Ctx) (dim : Nat) (env : VarEnv)
   have hpre : Ket.toVec de F c dim
         (.w (.ketConst false (.range .q (.lit 0) ((SExpr.var "n").add (SExpr.lit 1)))))
       = f_to_vec dim (fun _ => false) := by
-    rw [toVec_of_isBasis _ _ _ _ _ rfl]
-    congr 1
-    simp only [basisOf]
-    exact BasisRail.foldl_setAt_false _ _ (fun _ => rfl)
+    exact toVec_ketConst_false de F c dim _
   have hwmin : Band.wires de F c (Band.one Space.q (SExpr.var "n")) = [djN env] := by
     simp [Band.wires, valN_toN hNc]
   have hwband : Band.wires de F c (Band.range Space.q (SExpr.lit 0) (SExpr.var "n"))
@@ -423,7 +420,7 @@ theorem djC_outcomes_pin :
           CmpOp.eq (SExpr.lit 1) := rfl
 
 open FormalRV.Examples.DJ.Spec in
-/-- The record band of `10_DJ.prog` is `[n+1, n+1+n)` — the corpus program's record base is `n+1`,
+/-- The record band of `DJ.prog` is `[n+1, n+1+n)` — the corpus program's record base is `n+1`,
     NOT the shipped lane's `rec + n` (§2).  ⚠ `hRec` is a HYPOTHESIS on the caller's `Ctx` because
     `Ctx.rbase` is a field, not a lookup of a variable called `rec` (`QParamAst:72`). -/
 theorem djC_c_wires (de : DefEnv) (F : Nat) (c : Ctx) (env : VarEnv)

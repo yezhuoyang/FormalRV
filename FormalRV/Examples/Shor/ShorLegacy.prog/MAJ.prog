@@ -1,0 +1,5 @@
+gadget MAJ[q: a + b + c + 1](a, b, c):
+  CX(c, b)
+  CX(c, a)
+  CCX(a, b, c)
+

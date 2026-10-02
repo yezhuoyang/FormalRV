@@ -1,0 +1,2 @@
+spec work:
+  resource { qubits: 4 total, runtime: 6000 ns, returned_ancilla_qubits: 1 total, gates: 1 total, factories: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us, ancilla_bandwidth: 1 qubits/us }

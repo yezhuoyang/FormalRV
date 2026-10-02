@@ -1,0 +1,14 @@
+spec qftInv:
+  ∀ x < 2^n .
+    requires   0 < n  ∧  base + n ≤ dim
+    assumes    {{ |rev(n, x)⟩_q[base, base+n) }}
+    ensures    {{ Σ y < 2^n . (ω(-(x * y), 2^n) / sqrt(2^n)) * |rev(n, y)⟩_q[base, base+n) }}
+    outcomes   none
+    resource   { toffoli:  0,
+                 t:        iqftT(n),
+                 rot:      iqftRot(n),
+                 clifford: iqftCliff(n),
+                 meas:     0,
+                 ops:      iqftOps(n),
+                 qubits:   n }
+

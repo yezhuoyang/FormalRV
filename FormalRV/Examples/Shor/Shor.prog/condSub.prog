@@ -1,0 +1,2 @@
+gadget condSub[q: base + 2*bits + 1](bits, base, N, flag):
+  condAdd(bits, base, 2^(bits)-N, flag) @ id()

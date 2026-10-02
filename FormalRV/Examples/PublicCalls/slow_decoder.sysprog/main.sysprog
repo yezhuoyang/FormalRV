@@ -1,0 +1,3 @@
+program[data: 0, ancilla: 14, c: 22, syndrome: 24]:
+  @0 ns  call wrapper(99, 0, 0)
+  @0 ns  call wrapper(77, 10, 20)

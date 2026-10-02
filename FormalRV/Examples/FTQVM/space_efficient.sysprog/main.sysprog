@@ -1,0 +1,4 @@
+program[data: 2, ancilla: 136, c: 0, syndrome: 1]:
+  @0 ns  call zzCheck()
+  @2925000 ns  call factorySample()
+

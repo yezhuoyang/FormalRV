@@ -1,0 +1,5 @@
+gadget prepConst(bits, q, c):
+  for 0 <= b < bits:
+    if (c >> b) % 2 = 1:
+      frame X q[2·b+q+2]
+

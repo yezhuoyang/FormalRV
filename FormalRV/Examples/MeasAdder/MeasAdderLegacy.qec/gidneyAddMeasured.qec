@@ -1,0 +1,5 @@
+gadget gidneyAddMeasured[LogicData: 3*n, c: 276*n + 5196*(n - 1) + 1218*(n - 2) + 4128, ancilla: 282*n + 5302*(n - 1) + 1245*(n - 2) + 4216](n, cb, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, Surface[3*n] LogicData, Surface[3*n + 53*(n - 1) + 13*(n - 2) + 43] LogicalAncilla):
+  gidneyForward(n, rv_database, 0, 0, 0, 0, LogicData, LogicalAncilla)
+  finalCxCascade(n, rv_database, 5302*(n - 1) + 2400, 53*(n - 1) + 24, 4560*(n - 1) + 2064, 636*(n - 1) + 288, LogicData, LogicalAncilla)
+  gidneyMeasReverse(n, cb, rv_database, 282*n + 5302*(n - 1) + 2400, 3*n + 53*(n - 1) + 24, 240*n + 4560*(n - 1) + 2064, 36*n + 636*(n - 1) + 288, LogicData, LogicalAncilla)
+

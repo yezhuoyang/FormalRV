@@ -2,7 +2,7 @@
   **TARGET A — THE STRIDED LEAF.**
 
   `SegCohAssemble.leafMatG_basis` and `SegCohAssemble.XCov_leafComG` are the ONLY two things in
-  the whole `40_Lookup` circuit half that assume a CONTIGUOUS target band, via
+  the whole `Lookup` circuit half that assume a CONTIGUOUS target band, via
 
       htgt : ∀ m < W . leafTgt posB posS segL segS m = posB + m          -- posStride = 1 baked in
 
@@ -13,7 +13,7 @@
 
   ⚠ AND `1 ≤ posStride` TURNS OUT TO BE A REAL HYPOTHESIS, NOT A CONVENIENCE — §7 refutes the
   strided basis law at `posStride = 0`.  That is conjunct 3 of the block's `requires`
-  (`FormalRV/Examples/Lookup/40_Lookup.prog:31`).
+  (`FormalRV/Examples/Lookup/Lookup.prog:31`).
 -/
 import FormalRV.Examples.Lookup.SegCohGenLayout
 import FormalRV.QParamSpec.Basis.Rail
@@ -343,7 +343,7 @@ theorem QopS_one_is_QopG (dim W posB segL segS addrB : Nat) (T : Nat → Nat) :
 /-! ## §6 ★★★★★★★ THE DEPTH-`d` RUN AT A **STRIDED** SEPARATED LAYOUT
 
 ⚠ THE HYPOTHESES ARE THE BLOCK'S OWN `requires`, VERBATIM
-(`FormalRV/Examples/Lookup/40_Lookup.prog:29-38`):
+(`FormalRV/Examples/Lookup/Lookup.prog:29-38`):
   conjunct 3  `1 ≤ posStride`                    ⟶ `hposS`
   conjunct 5  `addrBase + d ≤ ancBase`           ⟶ `haa`
   conjunct 6  `ancBase + d ≤ posBase`            ⟶ `hap`
@@ -492,7 +492,7 @@ theorem strideBasisClaim_fails_at_posStride_zero : ¬ StrideBasisClaim 2 2 0 0 1
 /-! ## §8 ⚠⚠ THE CONTROLS — `posStride = 2`, A NON-CONSTANT TABLE, AGAINST THE REAL PARSE
 
 Everything below runs against `lkGadgets`, the `prog_env` read out of
-`FormalRV/Examples/Lookup/40_Lookup.prog` — not against a hand-built circuit. -/
+`FormalRV/Examples/Lookup/Lookup.prog` — not against a hand-built circuit. -/
 
 /-- a table that is NOT constant: `T[k] = k + 1`. -/
 def aenvNC : ArrEnv := [("T", fun k => k + 1)]

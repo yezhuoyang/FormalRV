@@ -1,0 +1,8 @@
+
+code surface d=3
+
+params  n, a, rec
+
+map id()(i)     = i
+map shift(b)(i) = b + i
+

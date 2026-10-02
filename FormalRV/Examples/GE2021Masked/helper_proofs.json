@@ -1,0 +1,13 @@
+{
+  "FormalRV.QParamSpecSys.GadgetSourceReuse": "compiler/_scratch/resource-review/gadget-source-reuse.log",
+  "FormalRV.QParamSpecSys.GadgetSourceReuseTests": "compiler/_scratch/resource-review/gadget-source-reuse-tests.log",
+  "FormalRV.Examples.GE2021Masked.HelperInput": "compiler/_scratch/resource-review/masked-helper-input.log",
+  "FormalRV.QParamSpecSys.GadgetContextReuse": "compiler/_scratch/resource-review/refresh-FormalRV-QParamSpecSys-GadgetContextReuse.log",
+  "FormalRV.QParamSpecSys.GadgetContextReuseTests": "compiler/_scratch/resource-review/gadget-context-reuse-tests.log",
+  "FormalRV.QParamSpecSys.ParametricResourceSpec": "compiler/_scratch/resource-review/refresh-FormalRV-QParamSpecSys-ParametricResourceSpec.log",
+  "FormalRV.QParamSpecSys.GadgetInterfaceSpec": "compiler/_scratch/resource-review/refresh-FormalRV-QParamSpecSys-GadgetInterfaceSpec.log",
+  "FormalRV.QParamSpecSys.PublicGadgetReuse": "compiler/_scratch/resource-review/public-gadget-reuse.log",
+  "FormalRV.Examples.GE2021Masked.HelperBoundary": "compiler/_scratch/resource-review/masked-helper-boundary.log",
+  "FormalRV.QParamSpecSys.PublicGadgetArguments": "compiler/_scratch/resource-review/public-gadget-arguments.log",
+  "FormalRV.Examples.GE2021Masked.SymbolicHelperBoundary": "compiler/_scratch/resource-review/masked-symbolic-helper-boundary.log"
+}

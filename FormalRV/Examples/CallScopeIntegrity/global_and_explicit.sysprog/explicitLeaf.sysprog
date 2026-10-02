@@ -1,0 +1,2 @@
+gadget explicitLeaf[data: 2, ancilla: 0, c: 0, syndrome: 0](n) spans 100 ns:
+  @0 ns  H  data[n]

@@ -1,0 +1,18 @@
+[
+  {
+    "name": "active_private",
+    "peak_qubits": 4,
+    "final_time_ns": 4100,
+    "reserved_peak_qubits": 4,
+    "reserved_until_ns": 4100,
+    "entry_ns": 0
+  },
+  {
+    "name": "historical_peak",
+    "peak_qubits": 7,
+    "final_time_ns": 5100,
+    "reserved_peak_qubits": 7,
+    "reserved_until_ns": 5100,
+    "entry_ns": 1000
+  }
+]

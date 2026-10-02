@@ -1,0 +1,7 @@
+spec prepConst:
+  ∀ x < 2^W .
+    requires 3*W ≤ dim
+    assumes {{ |x⟩_q[0, 3*W : 3) }}
+    ensures {{ |bitXor(W, x, d)⟩_q[0, 3*W : 3) }}
+    outcomes none
+

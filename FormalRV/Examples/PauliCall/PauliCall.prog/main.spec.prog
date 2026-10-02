@@ -1,0 +1,8 @@
+spec program:
+  ∀ v < 2^n .
+    requires   0 < n  ∧  n ≤ dim  ∧  cst < 2^n
+    assumes    {{ |v⟩_q[0, n) }}
+    ensures    {{ |v ⊕ cst⟩_q[0, n) }}
+    outcomes   none
+    resource   { toffoli: 0, t: 0, clifford: popc(n, cst), rot: 0, meas: 0,
+                 depth: 1, width: n, ops: popc(n, cst), qubits: n }

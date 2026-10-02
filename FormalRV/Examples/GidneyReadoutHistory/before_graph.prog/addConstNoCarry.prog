@@ -1,0 +1,5 @@
+gadget addConstNoCarry[q: 3*W, c: cb + (W-1)](W, d, cb):
+  prepConst(W, d) @ id()
+  gidneyAddNoCarry(W, cb) @ id()
+  prepConst(W, d) @ id()
+

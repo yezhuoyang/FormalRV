@@ -1,0 +1,26 @@
+gadget probe[data: 4, ancilla: rv_pabase + 6, c: rv_recbase + rv_synbase + 14, syndrome: rv_synbase + 14](offset, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, rv_pabase) spans 18800 ns:
+  for i <= qecLoop0 < i + 2 every 9400 ns:
+    @0 ns  request_ancilla  count=1  ancilla[rv_pabase + 3*(qecLoop0 - i)]
+    for 0 <= rv_plus < 1 every 100 ns:
+      @1000 ns  H  ancilla[rv_pabase + rv_plus + 3*(qecLoop0 - i)]
+    @1100 ns  request_ancilla  count=2  ancilla[rv_pabase + 3*(qecLoop0 - i) + 1:rv_pabase + 3*(qecLoop0 - i) + 2]
+    for 0 <= rv_s < 1 every 4800 ns:
+      @2100 ns  H  ancilla[rv_pabase + 2*rv_s + 3*(qecLoop0 - i) + 1]
+      @2200 ns  route  ancilla[rv_pabase + 2*rv_s + 3*(qecLoop0 - i) + 1], ancilla[rv_pabase + 3*(qecLoop0 - i)], data[offset + qecLoop0 + rv_database]
+      @3200 ns  CZ  ancilla[rv_pabase + 2*rv_s + 3*(qecLoop0 - i) + 1], Z data[offset + qecLoop0 + rv_database]
+      @3400 ns  CNOT  ancilla[rv_pabase + 2*rv_s + 3*(qecLoop0 - i) + 1], ancilla[rv_pabase + 3*(qecLoop0 - i)]
+      @3600 ns  measure  basis=X  ancilla[rv_pabase + 2*rv_s + 3*(qecLoop0 - i) + 1]  -> c[rv_recbase + 2*rv_s + 2*(qecLoop0 - i)]
+      @4600 ns  H  ancilla[rv_pabase + 2*rv_s + 3*(qecLoop0 - i) + 2]
+      @4700 ns  route  ancilla[rv_pabase + 2*rv_s + 3*(qecLoop0 - i) + 2], ancilla[rv_pabase + 3*(qecLoop0 - i)]
+      @5700 ns  CNOT  ancilla[rv_pabase + 2*rv_s + 3*(qecLoop0 - i) + 2], ancilla[rv_pabase + 3*(qecLoop0 - i)]
+      @5900 ns  measure  basis=X  ancilla[rv_pabase + 2*rv_s + 3*(qecLoop0 - i) + 2]  -> c[rv_recbase + 2*rv_s + 2*(qecLoop0 - i) + 1]
+    for 0 <= rv_r < 1 every 0 ns:
+      @6900 ns  call surfaceRound(offset + qecLoop0 + rv_database, rv_pabase + 3*(qecLoop0 - i) + 3, rv_synbase)
+    for 1 - (1 - (1 - (offset + qecLoop0 + rv_database))) <= rv_maint_patch < 4 - (1 - (1 - (1 - (3 - (offset + qecLoop0 + rv_database) + (offset + qecLoop0 + rv_database - 3))))) every 0 ns:
+      for 0 <= rv_maint_data_present < 1 - (1 - (rv_maint_patch - (offset + qecLoop0 + rv_database) + (offset + qecLoop0 + rv_database - rv_maint_patch))) every 0 ns:
+        skip
+    @6900 ns  c[rv_recbase + 2*(qecLoop0 - i):rv_recbase + 2*(qecLoop0 - i) + 1] -> decode_syndrome  rounds=1
+    @8400 ns  measure  basis=Z  ancilla[rv_pabase + 3*(qecLoop0 - i)]  -> c[rv_synbase + 7*(qecLoop0 - i) + 6]
+    @9400 ns  release_ancilla  count=2  ancilla[rv_pabase + 3*(qecLoop0 - i) + 1:rv_pabase + 3*(qecLoop0 - i) + 2]
+    @9400 ns  release_ancilla  count=1  ancilla[rv_pabase + 3*(qecLoop0 - i)]
+

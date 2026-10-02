@@ -1,0 +1,3 @@
+spec !ctl!adder:
+  resource   { meas: 412·n, frame: 384·n, magicT: 70·n, synthEps: 0 }
+

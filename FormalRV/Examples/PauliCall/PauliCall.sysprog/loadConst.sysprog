@@ -1,0 +1,7 @@
+gadget loadConst[data: 9*n, ancilla: rv_pabase, c: rv_recbase + rv_synbase, syndrome: rv_synbase](w, k, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, rv_pabase) spans 25*w ns:
+  for 0 <= i < w every 25 ns:
+    for 0 <= rv_g0 < k/2^i%2 every 25 ns:
+      @0 ns  pauli_frame_update  X data[9*i + 9*rv_database], X data[9*i + 9*rv_database + 3], X data[9*i + 9*rv_database + 6]
+    for 0 <= rv_e0 < 1 - k/2^i%2 every 0 ns:
+      skip
+

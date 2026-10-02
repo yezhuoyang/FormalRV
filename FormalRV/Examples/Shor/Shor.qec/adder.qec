@@ -1,0 +1,4 @@
+gadget adder[LogicData: m + rec, c: 4920*n, ancilla: 5020*n](n, base, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, Surface[m + rec] LogicData, Surface[309*(bits*m) + 1912*(bits^2*m) + 18*m + 9*(m/2)] LogicalAncilla):
+  majChain(n, base, rv_database, 0, 0, 0, 0, LogicData, LogicalAncilla)
+  umaChainRev(n, base, rv_database, 2510*n, 25*n, 2160*n, 300*n, LogicData, LogicalAncilla)
+

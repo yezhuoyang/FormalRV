@@ -1,0 +1,4 @@
+program[q: n, c: 0]:
+  for 0 <= i < n:
+    frame X q[i]
+

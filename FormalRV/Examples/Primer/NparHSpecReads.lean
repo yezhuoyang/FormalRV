@@ -7,7 +7,7 @@ import FormalRV.QParamSpec.ExprLemmas
 # `nparH` — THE SPEC SIDE OF THE Σ-ROW, READ OFF THE PARSE AT `ctxOfEnv`
 
 ★★★★ **WHAT THIS FILE PROVES.**  Everything the `.qppm` obligation `ppmSpecSat` needs to know
-about the PARSED block `nparH` (`01_primer.qppm`, byte for byte `10_DJ.qppm`) when that block is
+about the PARSED block `nparH` (`primer.qppm`, byte for byte `DJ.qppm`) when that block is
 read at the point `ctxOfEnv dim env` the compiled circuit is built at — and nothing about circuits,
 except the final `.prog` row, which cites the existing rail driver `specTriple_of_hband`.
 
@@ -40,8 +40,8 @@ wires and ONE shared ladder wire.  So the `.qppm` row of `nparH` IS discharged f
 ⚠⚠ **UNTIL 2026-09-03 THE LINE READ `base + 10·n + 2 ≤ dim` AND THE ROW WAS FALSE.**  That bound
 admits `dim = 12, n = 1, base = 0`, where the loop needs 14 wires; a record wire was then measured
 off-device, the channel was the ZERO channel, and no state satisfied the `ensures`.  The fix was
-made in the SOURCE `FormalRV/Examples/Primer/01_primer.prog:61` and the artifacts regenerated with
-`qppmc progc --write` (`01_primer.qppm:530`, `10_DJ.qppm:598` are copies the compiler emits from
+made in the SOURCE `FormalRV/Examples/Primer/primer.prog:61` and the artifacts regenerated with
+`qppmc progc --write` (`primer.qppm:530`, `DJ.qppm:598` are copies the compiler emits from
 it — a `.qppm`-only edit would have been overwritten).  The arithmetic that convicted the old
 bound survives as `NparHPPMSpecSat.loopWires_12_1_is_false`.
 
@@ -269,8 +269,8 @@ the loop's wire hypotheses from the `requires` alone and is a full `ppmSpecSat`
 was measured off-device and the channel was the ZERO channel, so `ppmSpecSat nparH` was FALSE —
 proved, not suspected (the theorem was `nparH_ppmSpecSat_canonical_is_false`, deleted with this
 correction because it is a statement about a parse that no longer exists; the arithmetic survives
-as `NparHPPMSpecSat.loopWires_12_1_is_false`).  ★ THE FIX WAS IN THE SOURCE: `01_primer.prog:61`,
-recompiled with `qppmc progc --write` so that `01_primer.qppm:530` and `10_DJ.qppm:598` — copies
+as `NparHPPMSpecSat.loopWires_12_1_is_false`).  ★ THE FIX WAS IN THE SOURCE: `primer.prog:61`,
+recompiled with `qppmc progc --write` so that `primer.qppm:530` and `DJ.qppm:598` — copies
 the compiler emits — followed.  A `.qppm`-only edit would have been overwritten. -/
 theorem nparH_requires_bounds_band (de : DefEnv) (F : Nat) (aenv : ArrEnv) :
     ∀ (dim : Nat) (env : VarEnv), nparH.pre de F (ctxOfEnv dim env) →

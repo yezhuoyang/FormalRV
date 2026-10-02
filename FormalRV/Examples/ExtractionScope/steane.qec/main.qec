@@ -1,0 +1,3 @@
+program[LogicData: 1, c: 0, ancilla: rv_r*6] (Steane[1] LogicData):
+  extract LogicData[0][0] rounds=rv_r using ancilla[0,rv_r*6) -> syndrome[rv_r,rv_r*7)
+  decode rounds=rv_r syndrome[rv_r,rv_r*7)

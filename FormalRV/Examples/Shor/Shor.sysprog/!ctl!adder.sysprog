@@ -1,0 +1,4 @@
+gadget !ctl!adder[LogicData: m + rec, c: 20424*n, ancilla: 20836*n](n, base, __cw, __anc, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, Surface[m + rec] LogicData, Surface[309*(bits*m) + 1912*(bits^2*m) + 18*m + 9*(m/2)] LogicalAncilla):
+  !ctl!majChain(n, base, __cw, __anc, rv_database, 0, 0, 0, 0, LogicData, LogicalAncilla)
+  !ctl!umaChainRev(n, base, __cw, __anc, rv_database, 10418*n, 103*n, 8976*n, 1236*n, LogicData, LogicalAncilla)
+

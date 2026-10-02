@@ -1,0 +1,5 @@
+program[data: 1, ancilla: 3, c: 0, syndrome: 0]:
+  for 0 <= i < 3 every 1 µs:
+    @0 ns  request_ancilla  count=1  ancilla[i]
+    @0 µs  call pulse(0)
+    @1000 ns  release_ancilla  count=1  ancilla[i]

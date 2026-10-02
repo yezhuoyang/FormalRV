@@ -1,0 +1,5 @@
+program[q: 3, c: 6, anc: 0] (Repetition[3] R):
+  extract R[0][0] rounds=3 -> c[0, 6)
+  decode rounds=3 c[0, 6)
+
+resource { merges: 0, extracts: 1, decodes: 1, allocs: 0, magic: 0 }

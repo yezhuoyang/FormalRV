@@ -1,0 +1,5 @@
+gadget swapW[q: a + b + 1](a, b):
+  CX(a, b)
+  CX(b, a)
+  CX(a, b)
+

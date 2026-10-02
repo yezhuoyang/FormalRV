@@ -1,0 +1,3 @@
+program[data: 2, ancilla: 6, c: 0, syndrome: 0]:
+  @700 ns  call envelope(0, 0)
+  @700 ns  call envelope(1, 3)

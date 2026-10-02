@@ -1,0 +1,4 @@
+gadget groverIterate[LogicData: n + rec, c: 504*n + 8304*(n - 3) + 9408, ancilla: 516*n + 8472*(n - 3) + 9600](n, s, anc, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, Surface[n + rec] LogicData, Surface[96*k + 6*(k*n) + 84*(k*(n - 3)) + 3*n] LogicalAncilla):
+  groverOracle(n, s, anc, rv_database, 0, 0, 0, 0, LogicData, LogicalAncilla)
+  groverDiffusion(n, anc, rv_database, 4236*(n - 3) + 4800, 42*(n - 3) + 48, 3648*(n - 3) + 4128, 504*(n - 3) + 576, LogicData, LogicalAncilla)
+

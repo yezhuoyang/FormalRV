@@ -1,0 +1,4 @@
+program[c: 0, ancilla: 0] (Surface[1] LogicData, Surface[0] LogicalAncilla):
+  skip
+
+resource { merges: 332, extracts: 332, decodes: 664, allocs: 830, magic: 42, frames: 342, ppmrots: 0, log_meas: 0, calls: 14, loops: 12, guards: 42, preps: 124 }

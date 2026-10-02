@@ -1,0 +1,7 @@
+program[data: 0, ancilla: rv_alloc_present, c: 0, syndrome: 0]:
+  for 0 <= rv_alloc_present_1 < 1 - (1 - rv_alloc_present) every 1000 ns:
+    @0 ns  request_ancilla  count=rv_alloc_present  ancilla[1 - rv_alloc_present:rv_alloc_present - 1]
+  for 0 <= rv_plus < rv_alloc_present every 125 ns:
+    @(1 - (1 - rv_alloc_present))*1000 ns  H  ancilla[rv_plus]
+  for 0 <= rv_release_present < 1 - (1 - rv_alloc_present) every 0 ns:
+    @(1 - (1 - rv_alloc_present))*1000 + rv_alloc_present*125 ns  release_ancilla  count=rv_alloc_present  ancilla[1 - rv_alloc_present:rv_alloc_present - 1]

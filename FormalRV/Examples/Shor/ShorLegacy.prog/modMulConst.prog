@@ -1,0 +1,4 @@
+gadget modMulConst[q: 4*bits + 3](bits, N, a):
+  for 0 <= w < bits:
+    cAddModN(bits, 2, N, (a·2^(w)) mod N, 2+(2·bits+1)+w, 1) @ id()
+

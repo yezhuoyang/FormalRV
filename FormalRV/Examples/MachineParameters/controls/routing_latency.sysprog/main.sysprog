@@ -1,0 +1,3 @@
+program[data: 2, ancilla: 0, c: 0, syndrome: 0]:
+  @0 ns  route  data[0:1]
+  @700 ns  CNOT  data[0], data[1]

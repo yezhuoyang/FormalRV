@@ -1,0 +1,3 @@
+gadget refresh(a, r):
+  prepare |Y+> -> ancilla[a]
+  measure Z ancilla[a] -> c[r]

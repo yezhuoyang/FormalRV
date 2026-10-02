@@ -1,0 +1,21 @@
+spec gidneyForwardProp:
+  ∀ x < 2^(3*m+2) .
+    requires   1 ≤ m  ∧  3*m + 2 ≤ dim
+
+    assumes    {{ |x⟩_q[0, 3*m+2) }}
+
+    ensures    {{ |vFwd(m-1, x)⟩_q[0, 3*m+2) }}
+
+    outcomes   none
+
+    resource   { toffoli:   m,
+                 t:         7*m,
+                 clifford:  3*m - 1,
+                 rot:       0,
+                 meas:      0,
+                 depth:     4*m - 1,
+                 toffdepth: m,
+                 width:     1,
+                 ops:       4*m - 1,
+                 qubits:    3*m + 2 }
+

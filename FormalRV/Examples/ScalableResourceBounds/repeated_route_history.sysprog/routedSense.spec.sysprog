@@ -1,0 +1,2 @@
+spec routedSense:
+  resource { qubits: 2 total, runtime: 2600 ns, gates: 1 total, factories: 0 total, decoders: 1 total, classical_data_bandwidth: 2 bits/us, qubit_routing_bandwidth: 3 qubits/us, ancilla_bandwidth: 0 qubits/us }

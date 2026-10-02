@@ -11,8 +11,8 @@ import FormalRV.QParam.Ex1_ParallelH
 /-!
 # `nparH` — THE ARTIFACT'S LOOP, PINNED TO THE PROVED `H` CELL
 
-★★★★ **WHAT THIS FILE DOES.**  The gadget `nparH(n, base)` of `01_primer.qppm` (and, byte for
-byte, of `10_DJ.qppm`) is a `for 0 <= i < n` whose body is THREE magic-state quarter rotations
+★★★★ **WHAT THIS FILE DOES.**  The gadget `nparH(n, base)` of `primer.qppm` (and, byte for
+byte, of `DJ.qppm`) is a `for 0 <= i < n` whose body is THREE magic-state quarter rotations
 (`Z`, `X`, `Z`) on `q[base+i]` — the Hadamard written as three π/4 rotations.  This file
 
 * pins the PARSED gadget body to a transcription (`nparH_body_in_primer`, `nparH_body_in_dj`) —
@@ -75,9 +75,9 @@ open Matrix
 
 /-! ## §1 THE ARTIFACTS — the gadget body, pinned to BOTH parses -/
 
-qppm_file_def primerQppm from "FormalRV/Examples/Primer/01_primer.qppm"
+qppm_file_def primerQppm from "FormalRV/Examples/Primer/primer.qppm"
 
-prog_env primerSourceGadgets from "FormalRV/Examples/Primer/01_primer.prog"
+prog_env primerSourceGadgets from "FormalRV/Examples/Primer/primer.prog"
 
 /-- The source parser retains the symbolic Hadamard loop and its parameter names. -/
 theorem nparH_source_body :
@@ -111,7 +111,7 @@ def qrBodyP (j : Nat) (k : FormalRV.PPM.Prog.PKind) (rest : QParamPPMAST) : QPar
           rest)))
 
 /-- The body of `nparH(n, base)` as the parser produces it: a `for 0 <= i < n` around three quarter
-rotations `Z`, `X`, `Z`.  ⚠ A transcription of the parse (`01_primer.qppm`, gadget `nparH`) —
+rotations `Z`, `X`, `Z`.  ⚠ A transcription of the parse (`primer.qppm`, gadget `nparH`) —
 pinned below to both artifacts. -/
 def nparHBodyP : QParamPPMAST :=
   .forRange "i" (.lit 0) (.var "n")
@@ -122,12 +122,12 @@ def nparHBodyP : QParamPPMAST :=
             (qrBodyP 2 .z
               (.cond (freshMSite 2 1) (.frameP [⟨qSrc, .z, .q⟩])))))))
 
-/-- ★ `01_primer.qppm` declares `nparH(n, base)` with exactly this body. -/
+/-- ★ `primer.qppm` declares `nparH(n, base)` with exactly this body. -/
 theorem nparH_body_in_primer :
     primerQppm.gadgets.find? (·.name == "nparH") = some ⟨"nparH", ["n", "base"], nparHBodyP⟩ :=
   rfl
 
-/-- ★ `10_DJ.qppm` declares the SAME `nparH`, byte for byte. -/
+/-- ★ `DJ.qppm` declares the SAME `nparH`, byte for byte. -/
 theorem nparH_body_in_dj :
     djQppm.gadgets.find? (·.name == "nparH") = some ⟨"nparH", ["n", "base"], nparHBodyP⟩ :=
   rfl

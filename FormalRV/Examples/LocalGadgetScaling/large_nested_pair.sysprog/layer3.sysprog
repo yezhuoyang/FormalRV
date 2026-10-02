@@ -1,0 +1,4 @@
+gadget layer3[data: q + 1, ancilla: 0, c: 0, syndrome: 0](q) spans 800 ns:
+  @0 ns  call layer2(q)
+  @400 ns  call layer2(q)
+

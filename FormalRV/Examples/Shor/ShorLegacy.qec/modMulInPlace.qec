@@ -1,0 +1,5 @@
+gadget modMulInPlace[LogicData: m + rec, c: 2484*bits + 42672*bits^2, ancilla: 2538*bits + 43544*bits^2](bits, N, qecParam3, qecParam4, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, Surface[m + rec] LogicData, Surface[309*(bits*m) + 1912*(bits^2*m) + 18*m + 9*(m/2)] LogicalAncilla):
+  modMulConst(bits, N, qecParam3, rv_database, 0, 0, 0, 0, LogicData, LogicalAncilla)
+  swapAccMult(bits, rv_database, 846*bits + 21772*bits^2, 9*bits + 218*bits^2, 720*bits + 18720*bits^2, 108*bits + 2616*bits^2, LogicData, LogicalAncilla)
+  modMulConst(bits, N, (N - qecParam4)%N, rv_database, 1692*bits + 21772*bits^2, 18*bits + 218*bits^2, 1440*bits + 18720*bits^2, 216*bits + 2616*bits^2, LogicData, LogicalAncilla)
+

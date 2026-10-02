@@ -1,0 +1,5 @@
+gadget condAdd[q: q + 2*bits + 1](bits, q, c, flag):
+  prepMasked(bits, q, c, flag) @ id()
+  adder(bits, q) @ id()
+  prepMasked(bits, q, c, flag) @ id()
+

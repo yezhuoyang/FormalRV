@@ -1,0 +1,48 @@
+program[LogicData: 1, c: 8, ancilla: 12] (Surface[1] LogicData, Surface[6] LogicalAncilla):
+  alloc LogicalAncilla[0,3)
+  1 magic |CCZ> -> LogicalAncilla[0,3)
+  alloc ancilla[0,1)
+  prepare |+> -> ancilla[0,1)
+  alloc ancilla[1,3)
+  merged1 LogicDataMerged0 = merge Z[LogicData[0][0]] with ancilla[0,1) checks ancilla[1,3) -> c[0,2) commuting=proved
+  extract LogicDataMerged0[0][0] rounds=1 using ancilla[3,3) -> syndrome[0,0)
+  decode rounds=1 syndrome[0,0)
+  decode rounds=1 c[0,2)
+  Z[LogicData[0][0]] = split LogicDataMerged0
+  for 0 <= rv_g0 < 1 - (1 - (1 - n)):
+    when c[0,2):
+      alloc LogicalAncilla[3,4)
+      prepare |Y+> -> LogicalAncilla[3,4)
+      alloc ancilla[3,4)
+      prepare |+> -> ancilla[3,4)
+      alloc ancilla[4,6)
+      merged1 LogicDataMerged1 = merge Z[LogicData[0][0]] with ancilla[3,4) checks ancilla[4,6) -> c[2,4) commuting=proved
+      extract LogicDataMerged1[0][0] rounds=1 using ancilla[6,6) -> syndrome[0,0)
+      decode rounds=1 syndrome[0,0)
+      decode rounds=1 c[2,4)
+      Z[LogicData[0][0]] = split LogicDataMerged1
+  for 0 <= rv_e0 < 1 - (1 - n):
+    when c[0,2):
+      alloc LogicalAncilla[4,5)
+      1 magic |T> -> LogicalAncilla[4,5)
+      alloc ancilla[6,7)
+      prepare |+> -> ancilla[6,7)
+      alloc ancilla[7,9)
+      merged1 LogicDataMerged2 = merge Z[LogicData[0][0]] with ancilla[6,7) checks ancilla[7,9) -> c[4,6) commuting=proved
+      extract LogicDataMerged2[0][0] rounds=1 using ancilla[9,9) -> syndrome[0,0)
+      decode rounds=1 syndrome[0,0)
+      decode rounds=1 c[4,6)
+      Z[LogicData[0][0]] = split LogicDataMerged2
+  frame on c[0,2) X[LogicalAncilla[0][0]]
+  alloc LogicalAncilla[5,6)
+  1 magic |T> -> LogicalAncilla[5,6)
+  alloc ancilla[9,10)
+  prepare |+> -> ancilla[9,10)
+  alloc ancilla[10,12)
+  merged1 LogicDataMerged3 = merge Z[LogicalAncilla[5][0]] with ancilla[9,10) checks ancilla[10,12) -> c[6,8) commuting=proved
+  extract LogicDataMerged3[0][0] rounds=1 using ancilla[12,12) -> syndrome[0,0)
+  decode rounds=1 syndrome[0,0)
+  decode rounds=1 c[6,8)
+  Z[LogicalAncilla[5][0]] = split LogicDataMerged3
+
+resource { merges: 4, extracts: 4, decodes: 8, allocs: 12, magic: 3, frames: 1, ppmrots: 0, log_meas: 0, calls: 0, loops: 2, guards: 2, preps: 1 }

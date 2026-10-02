@@ -1,0 +1,3 @@
+spec modMulMCP:
+  resource   { meas: 90·bits+872·bits^(2), frame: 120·bits+900·bits^(2), magicT: 112·bits^(2), synthEps: 0 }
+

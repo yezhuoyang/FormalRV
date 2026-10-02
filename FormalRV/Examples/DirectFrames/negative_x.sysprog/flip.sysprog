@@ -1,0 +1,3 @@
+gadget flip[data: 14, ancilla: rv_pabase, c: rv_synbase + rv_recbase, syndrome: rv_synbase](q, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, rv_pabase) spans 75 ns:
+  @0 ns  pauli_frame_update  X data[(rv_database + q)*7:(rv_database + q)*7 + 2]
+

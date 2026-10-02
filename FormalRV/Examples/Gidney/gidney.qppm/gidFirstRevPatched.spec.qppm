@@ -1,0 +1,9 @@
+spec gidFirstRevPatched:
+  ∀ r < 2 . ∀ s < 2 . ∀ cy < 2 . ∀ u < 2 . ∀ v < 2 .
+  requires   5 ≤ dim
+  assumes    {{ |r⟩_q[0] ⊗ |s⟩_q[1] ⊗ |cy⟩_q[2] ⊗ |u⟩_q[3] ⊗ |v⟩_q[4] }}
+  ensures    {{ |r⟩_q[0] ⊗ |s⟩_q[1] ⊗ |(cy ⊕ (r * s)) ⊕ r⟩_q[2]
+  ⊗ |u ⊕ cy⟩_q[3] ⊗ |v ⊕ cy⟩_q[4] }}
+  outcomes   none
+  resource   { meas: 56, frame: 58, magicT: 7, synthEps: 0 }
+

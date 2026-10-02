@@ -1,0 +1,5 @@
+gadget gidneyLast[q: 3*i+3](i):
+  CCX(3·i, 3·i+1, 3·i+2)
+  if i != 0:
+    CX(3·(i-1)+2, 3·i+2)
+

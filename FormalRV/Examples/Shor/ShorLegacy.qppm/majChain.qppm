@@ -1,0 +1,4 @@
+gadget majChain(n, q):
+  for 0 <= k < n headfirst:
+    MAJ(2·k+q, 2·k+q+1, 2·k+q+2) @ id()
+

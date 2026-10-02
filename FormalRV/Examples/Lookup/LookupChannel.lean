@@ -5,7 +5,7 @@
   `Com.useq (Com.embedU (BaseUCom.X (2d+W))) C` with `C` the SEGMENT lowering.  What was NOT proved
   at symbolic `d` is that this IS `lookup`'s own lowering — `LookupGeneric.lkupC_split` pins it at
   `d = 1` only.  This file closes that, and with it the CLASSICAL-OFFSET question:
-  `40_Lookup.prog`'s program line writes the `cb` argument `0`, the reader injects `ctlW + 1`
+  `Lookup.prog`'s program line writes the `cb` argument `0`, the reader injects `ctlW + 1`
   (`Proof.lkProgC_pin`), and `segEnvP` — the env the three rows are stated at — carries
   `cb = 2d + W + 1`.  §2 shows those are the SAME literal, by `rfl`, at every depth.
 
@@ -34,7 +34,7 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
 open FormalRV.Framework.BaseCom (c_eval)
 
-/-! ## §1 THE PROGRAM'S OWN `VarEnv` — the SEVEN `params` of `40_Lookup.prog`, and no more. -/
+/-! ## §1 THE PROGRAM'S OWN `VarEnv` — the SEVEN `params` of `Lookup.prog`, and no more. -/
 
 /-- ⚠ exactly the file's `params  d, W, addrBase, ancBase, posBase, posStride, ctlW` line, at the
     packed layout.  It does NOT bind `segLen`/`segStride`/`base`/`tOff`/`cb` — those are supplied
@@ -69,7 +69,7 @@ theorem lkProgC_elab_gen (aenv : ArrEnv) (extra : VarEnv) (d W : Nat) :
 
 /-- ★★★★★★ **THE CLASSICAL-OFFSET STEP, AS ONE `rfl`, AT A SYMBOLIC DEPTH.**
 
-`40_Lookup.prog:26` writes the `cb` argument `0`; the reader injects the unit's declared `q:` width
+`Lookup.prog:26` writes the `cb` argument `0`; the reader injects the unit's declared `q:` width
 `ctlW + 1`.  At the packed layout that is `2d + W + 1` — which is EXACTLY the `cb` slot `segEnvP`
 carries, i.e. the record base every one of the three proved rows is stated at.  So the program line
 and the gadget call DO reconcile: the `cb` literal that reaches `unaryQROMSegCoh` through the
@@ -214,7 +214,7 @@ theorem lkupC_split_at_a_general_layout (extra : VarEnv)
 
 /-! ## §6 ★★★★★★★ THE ROW, AGAINST `lookup`'s OWN LOWERING -/
 
-/-- ★★★★★★★ **THE `lookup` ROW OF `40_Lookup.prog`, AT A SYMBOLIC DEPTH AND AN ARBITRARY Nat
+/-- ★★★★★★★ **THE `lookup` ROW OF `Lookup.prog`, AT A SYMBOLIC DEPTH AND AN ARBITRARY Nat
 TABLE, ABOUT THE CHANNEL THE PROGRAM ITSELF LOWERS TO.**
 
 `SegCohAssemble.lookup_row_generic_at_packed_layout` produced the row for a HAND-BUILT channel

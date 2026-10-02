@@ -1,0 +1,3 @@
+program[data: 1, ancilla: n*(m + 1), c: 0, syndrome: 0]:
+  for 0 <= outer < n every (m + 1)*1000 ns:
+    @epoch ns  call batch(m + 1, 0, outer*(m + 1))

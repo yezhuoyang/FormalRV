@@ -1,0 +1,2 @@
+program[q: 3, c: 0]:
+  prepare |CCZ> -> ancilla[0]

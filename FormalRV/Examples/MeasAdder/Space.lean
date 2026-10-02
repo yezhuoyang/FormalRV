@@ -12,7 +12,7 @@
 
   ## ★★★★★★ 2026-08-19 — TWO PROGRAM-LAYER CHANGES LANDED, AND THIS FILE CARRIES BOTH
 
-  **(1) `cb` LEFT `params`; THE RECORD BASE IS `3n`.**  `MeasAdder.prog` is `params n` /
+  **(1) `cb` LEFT `params`; THE RECORD BASE IS `3n`.**  `MeasAdderLegacy.prog` is `params n` /
   `program[q: 3·n, c: n]:` with body `gidneyAddMeasured(n, 3·n) @ id()`, so the shipped term is
   `Circ.call "gidneyAddMeasured" [.var "n", .mul (.lit 3) (.var "n")] MapExpr.idM` and
   `FormalRV.Examples.MeasAdder.Spec.cbOf env = (mul (lit 3) (var "n")).eval env []`.  The three whole-program ledger
@@ -441,7 +441,7 @@ theorem gidneyMeasReverse_elab_wl {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     rw [hnE, hcb]; omega
 
 /-- ⚠⚠ **2026-08-19 — THE `show` NAMES THE ARGUMENT LIST THE PROGRAM ACTUALLY PASSES.**
-`MeasAdder.prog`'s `params` lost `cb`, so `measAdder` is
+`MeasAdderLegacy.prog`'s `params` lost `cb`, so `measAdder` is
 `Circ.call "gidneyAddMeasured" [.var "n", .mul (.lit 3) (.var "n")] MapExpr.idM`.  The old `show`
 named `GExpr.var "cb"` and stopped type-checking the moment the program moved — which is exactly the
 loud failure a PIN is for.  `hcb` names the same expression, so `measAdder_elab_wires` discharges it

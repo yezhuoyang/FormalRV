@@ -1,0 +1,11 @@
+gadget probe[LogicData: 4, c: 4, ancilla: 6](offset, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, Surface[4] LogicData, Surface[0] LogicalAncilla):
+  for i <= qecLoop0 < i + 2:
+    alloc ancilla[3*(qecLoop0 - i),3*(qecLoop0 - i) + 1)
+    prepare |+> -> ancilla[3*(qecLoop0 - i),3*(qecLoop0 - i) + 1)
+    alloc ancilla[3*(qecLoop0 - i) + 1,3*(qecLoop0 - i) + 3)
+    merged1 LogicDataMerged0 = merge Z[LogicData[offset + qecLoop0 + rv_database][0]] with ancilla[3*(qecLoop0 - i),3*(qecLoop0 - i) + 1) checks ancilla[3*(qecLoop0 - i) + 1,3*(qecLoop0 - i) + 3) -> c[2*(qecLoop0 - i),2*(qecLoop0 - i) + 2) commuting=proved
+    extract LogicDataMerged0[0][0] rounds=1 using ancilla[3*(qecLoop0 - i) + 3,3*(qecLoop0 - i) + 3) -> syndrome[0,0)
+    decode rounds=1 syndrome[0,0)
+    decode rounds=1 c[2*(qecLoop0 - i),2*(qecLoop0 - i) + 2)
+    Z[LogicData[offset + qecLoop0 + rv_database][0]] = split LogicDataMerged0
+

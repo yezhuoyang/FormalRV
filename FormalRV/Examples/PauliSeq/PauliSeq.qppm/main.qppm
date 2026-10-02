@@ -1,0 +1,4 @@
+program[q: n, c: 0]:
+  frame X q[0]
+  frame X q[1]
+

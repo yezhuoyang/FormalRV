@@ -1,0 +1,17 @@
+spec andChain:
+  ∀ x < 2^n . ∀ y < 2^(n - 2) .
+    requires   3 ≤ n  ∧  n ≤ anc  ∧  anc + n - 2 ≤ dim
+    assumes    {{ |x⟩_q[0, n) ⊗ |y⟩_q[anc, anc + n - 2) }}
+    ensures    {{ |x⟩_q[0, n) ⊗ |andChainOut(n - 2, x, y)⟩_q[anc, anc + n - 2) }}
+    outcomes   none
+    resource   { toffoli:   n - 2,
+                 t:         7*(n - 2),
+                 clifford:  0,
+                 rot:       0,
+                 meas:      0,
+                 depth:     n - 2,
+                 toffdepth: n - 2,
+                 width:     1,
+                 ops:       n - 2,
+                 qubits:    2*n - 3 }
+

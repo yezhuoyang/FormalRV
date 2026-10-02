@@ -1,0 +1,36 @@
+spec unaryQROMSegCoh:
+  ∀ y < 2^W . ∀ u < 2 . ∀α .
+    requires  1 ≤ W
+          ∧ 1 ≤ segLen
+          ∧ 1 ≤ posStride
+          ∧ (∀ k < 2^d . T[tOff + base + k] < 2^W)
+          ∧ (∀ m < W . posSeg(posBase, segStride, posStride, segLen, m) = posAt(posBase, posStride, m))
+          ∧ addrBase + d ≤ ancBase
+          ∧ ancBase + d ≤ posBase
+          ∧ ancBase + d ≤ ctlW
+          ∧ (∀ m < W . ctlW ≠ posAt(posBase, posStride, m))
+          ∧ posBase + posStride * W ≤ dim
+          ∧ ctlW < dim
+          ∧ ctlW < cb
+          ∧ cb + 2^d - 1 ≤ dim
+
+    assumes   {{ Σ k < 2^d . α(k) * ( |k⟩_q[addrBase, addrBase + d)
+                                      ⊗ |y⟩_q[posBase, posBase + posStride * W : posStride)
+                                      ⊗ |0⟩_q[ancBase, ancBase + d)
+                                      ⊗ |u⟩_q[ctlW] ) }}
+
+    ensures   {{ Σ k < 2^d . α(k) * ( |k⟩_q[addrBase, addrBase + d)
+                                      ⊗ |xorLow(W, y, u * T[tOff + base + k])⟩_q[posBase, posBase + posStride * W : posStride)
+                                      ⊗ |0⟩_q[ancBase, ancBase + d)
+                                      ⊗ |u⟩_q[ctlW] ) }}
+
+    outcomes  none
+
+    resource  { toffoli:   2^d - 1,
+                t:         7 * (2^d - 1),
+                clifford:  7 * (2^d - 1) + (Σ k < 2^d . wordPop(W, T[tOff + base + k])),
+                rot:       0,
+                meas:      2^d - 1,
+                toffdepth: 2^d - 1,
+                ops:       9 * (2^d - 1) + (Σ k < 2^d . wordPop(W, T[tOff + base + k])),
+                qubits:    2 * d + 1 + posUsed(2^d, tOff + base, W) }

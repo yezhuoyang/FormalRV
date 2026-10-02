@@ -1,0 +1,10 @@
+spec gidneyFirst:
+  ∀ x < 2^5 .
+    requires   5 ≤ dim
+
+    assumes    {{ |x⟩_q[0, 5) }}
+
+    ensures    {{ |vFirst(x)⟩_q[0, 5) }}
+
+    outcomes   none
+

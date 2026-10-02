@@ -1,0 +1,2 @@
+program[data: rv_datawidth, ancilla: 25, c: 37, syndrome: 37]:
+  @0 ns  call touch(0, 0, 0, 0, 18, 0, 0)

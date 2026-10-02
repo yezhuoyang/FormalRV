@@ -1,0 +1,3 @@
+gadget work[data: 1, ancilla: 1, c: 0, syndrome: 0](q, base) spans 1000 ns:
+  @0 ns  H  data[q]
+  @0 ns  request_ancilla  count=1  ancilla[base]

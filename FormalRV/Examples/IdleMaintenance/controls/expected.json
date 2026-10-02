@@ -1,0 +1,37 @@
+[
+  {
+    "name": "missing_decode",
+    "source": "one_round",
+    "code": "PENDING_SYNDROME"
+  },
+  {
+    "name": "missing_release",
+    "source": "one_round",
+    "code": "QUBIT_CAPACITY"
+  },
+  {
+    "name": "route_early",
+    "source": "one_round",
+    "code": "QUBIT_BUSY"
+  },
+  {
+    "name": "shared_data",
+    "source": "parallel_nested",
+    "code": "DEPENDENCY_ORDER"
+  },
+  {
+    "name": "shared_records",
+    "source": "parallel_nested",
+    "code": "DEPENDENCY_ORDER"
+  },
+  {
+    "name": "decoder_capacity",
+    "source": "parallel_nested",
+    "code": "SERVICE_CAPACITY"
+  },
+  {
+    "name": "hidden_decoder_gap",
+    "source": "parallel_nested",
+    "code": "CALL_SERVICE_CAPACITY"
+  }
+]

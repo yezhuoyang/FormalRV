@@ -1,0 +1,37 @@
+program[data: 18, ancilla: 24*(1 - (1 - (a - b + (b - a)))) + 79, c: 24*(1 - (1 - (a - b + (b - a)))) + 175, syndrome: 24*(1 - (1 - (a - b + (b - a)))) + 127]:
+  @0 ns  request_ancilla  count=1  ancilla[0]
+  for 0 <= rv_plus < 1 every 25 ns:
+    @250 ns  H  ancilla[rv_plus]
+  @275 ns  request_ancilla  count=6  ancilla[1:6]
+  for 0 <= rv_s < 3 every 3550 ns:
+    @525 ns  H  ancilla[2*rv_s + 1]
+    @550 ns  route  ancilla[2*rv_s + 1], ancilla[0], data[9*a:9*a + 2], data[9*b:9*b + 2]
+    @1550 ns  CZ  ancilla[2*rv_s + 1], Z data[9*a]
+    @1600 ns  CZ  ancilla[2*rv_s + 1], Z data[9*a + 1]
+    @1650 ns  CZ  ancilla[2*rv_s + 1], Z data[9*a + 2]
+    @1700 ns  CZ  ancilla[2*rv_s + 1], Z data[9*b]
+    @1750 ns  CZ  ancilla[2*rv_s + 1], Z data[9*b + 1]
+    @1800 ns  CZ  ancilla[2*rv_s + 1], Z data[9*b + 2]
+    @1850 ns  CNOT  ancilla[2*rv_s + 1], ancilla[0]
+    @1900 ns  measure  basis=X  ancilla[2*rv_s + 1]  -> c[2*rv_s]
+    @2450 ns  H  ancilla[2*rv_s + 2]
+    @2475 ns  route  ancilla[2*rv_s + 2], ancilla[0]
+    @3475 ns  CNOT  ancilla[2*rv_s + 2], ancilla[0]
+    @3525 ns  measure  basis=X  ancilla[2*rv_s + 2]  -> c[2*rv_s + 1]
+  for 0 <= rv_r < 3 every 15700 ns:
+    @11175 ns  call surfaceRound(9*a, 8*rv_r + 7, 8*rv_r)
+  for 0 <= rv_distinct_block < 1 - (1 - (a - b + (b - a))) every 47100 ns:
+    for 0 <= rv_r < 3 every 15700 ns:
+      @58275 ns  call surfaceRound(9*b, 8*rv_r + 31, 8*rv_r + 24)
+  for (1 - (1 - (1 - (9 - 9*a + (9*a - 9))))*(1 - (1 - (9 - 9*b + (9*b - 9)))))*(1 - (1 - (1 - 9*a))*(1 - (1 - 9*b))) + (1 - (1 - (1 - 9*a))*(1 - (1 - 9*b))) <= rv_maint_patch < 2 - (1 - (1 - (1 - (9 - 9*a + (9*a - 9))))*(1 - (1 - (9 - 9*b + (9*b - 9)))) + (1 - (1 - (1 - (9 - 9*a + (9*a - 9))))*(1 - (1 - (9 - 9*b + (9*b - 9)))))*(1 - (1 - (1 - 9*a))*(1 - (1 - 9*b)))) every 57100 ns:
+    for 0 <= rv_maint_data_present < (1 - (1 - (9*a - 9*rv_maint_patch + (9*rv_maint_patch - 9*a))))*(1 - (1 - (9*b - 9*rv_maint_patch + (9*rv_maint_patch - 9*b)))) every 57100 ns:
+      for 0 <= rv_maint_round < 3 every 15700 ns:
+        @47100*(1 - (1 - (a - b + (b - a)))) + 58275 ns  call surfaceRound(9*rv_maint_patch, 24*rv_maint_patch + 8*rv_maint_round + 24*(1 - (1 - (a - b + (b - a)))) + 31, 24*rv_maint_patch + 8*rv_maint_round + 24*(1 - (1 - (a - b + (b - a)))) + 78)
+      @47100*(1 - (1 - (a - b + (b - a)))) + 105375 ns  syndrome[24*rv_maint_patch + 24*(1 - (1 - (a - b + (b - a)))) + 78:24*rv_maint_patch + 24*(1 - (1 - (a - b + (b - a)))) + 101] -> decode_syndrome  rounds=3
+  for 0 <= rv_decode_present < 1 every (24000*(1 - (1 - (a - b + (b - a)))) + 24127)/128 + 10000 ns:
+    @47100*(1 - (1 - (a - b + (b - a)))) + 57100*(2 - (1 - (1 - (1 - (9 - 9*a + (9*a - 9))))*(1 - (1 - (9 - 9*b + (9*b - 9)))) + 2*((1 - (1 - (1 - (9 - 9*a + (9*a - 9))))*(1 - (1 - (9 - 9*b + (9*b - 9)))))*(1 - (1 - (1 - 9*a))*(1 - (1 - 9*b)))) + (1 - (1 - (1 - 9*a))*(1 - (1 - 9*b))))) + 58275 ns  syndrome[0:24*(1 - (1 - (a - b + (b - a)))) + 23] -> decode_syndrome  rounds=3  input_ns=(24000*(1 - (1 - (a - b + (b - a)))) + 24127)/128 ns
+  @47100*(1 - (1 - (a - b + (b - a)))) + 57100*(2 - (1 - (1 - (1 - (9 - 9*a + (9*a - 9))))*(1 - (1 - (9 - 9*b + (9*b - 9)))) + 2*((1 - (1 - (1 - (9 - 9*a + (9*a - 9))))*(1 - (1 - (9 - 9*b + (9*b - 9)))))*(1 - (1 - (1 - 9*a))*(1 - (1 - 9*b)))) + (1 - (1 - (1 - 9*a))*(1 - (1 - 9*b))))) + (24000*(1 - (1 - (a - b + (b - a)))) + 24127)/128 + 68275 ns  c[0:5] -> decode_syndrome  rounds=3
+  @47100*(1 - (1 - (a - b + (b - a)))) + 57100*(2 - (1 - (1 - (1 - (9 - 9*a + (9*a - 9))))*(1 - (1 - (9 - 9*b + (9*b - 9)))) + 2*((1 - (1 - (1 - (9 - 9*a + (9*a - 9))))*(1 - (1 - (9 - 9*b + (9*b - 9)))))*(1 - (1 - (1 - 9*a))*(1 - (1 - 9*b)))) + (1 - (1 - (1 - 9*a))*(1 - (1 - 9*b))))) + (24000*(1 - (1 - (a - b + (b - a)))) + 24127)/128 + 78275 ns  measure  basis=Z  ancilla[0]  -> c[24*(1 - (1 - (a - b + (b - a)))) + 126]
+  @47100*(1 - (1 - (a - b + (b - a)))) + 57100*(2 - (1 - (1 - (1 - (9 - 9*a + (9*a - 9))))*(1 - (1 - (9 - 9*b + (9*b - 9)))) + 2*((1 - (1 - (1 - (9 - 9*a + (9*a - 9))))*(1 - (1 - (9 - 9*b + (9*b - 9)))))*(1 - (1 - (1 - 9*a))*(1 - (1 - 9*b)))) + (1 - (1 - (1 - 9*a))*(1 - (1 - 9*b))))) + (24000*(1 - (1 - (a - b + (b - a)))) + 24127)/128 + 78825 ns  release_ancilla  count=1  ancilla[0]
+  @47100*(1 - (1 - (a - b + (b - a)))) + 57100*(2 - (1 - (1 - (1 - (9 - 9*a + (9*a - 9))))*(1 - (1 - (9 - 9*b + (9*b - 9)))) + 2*((1 - (1 - (1 - (9 - 9*a + (9*a - 9))))*(1 - (1 - (9 - 9*b + (9*b - 9)))))*(1 - (1 - (1 - 9*a))*(1 - (1 - 9*b)))) + (1 - (1 - (1 - 9*a))*(1 - (1 - 9*b))))) + (24000*(1 - (1 - (a - b + (b - a)))) + 24127)/128 + 78825 ns  c[4:5] -> pauli_frame_update  X data[9*b], X data[9*b + 3], X data[9*b + 6]
+  @47100*(1 - (1 - (a - b + (b - a)))) + 57100*(2 - (1 - (1 - (1 - (9 - 9*a + (9*a - 9))))*(1 - (1 - (9 - 9*b + (9*b - 9)))) + 2*((1 - (1 - (1 - (9 - 9*a + (9*a - 9))))*(1 - (1 - (9 - 9*b + (9*b - 9)))))*(1 - (1 - (1 - 9*a))*(1 - (1 - 9*b)))) + (1 - (1 - (1 - 9*a))*(1 - (1 - 9*b))))) + (24000*(1 - (1 - (a - b + (b - a)))) + 24127)/128 + 78850 ns  release_ancilla  count=6  ancilla[1:6]

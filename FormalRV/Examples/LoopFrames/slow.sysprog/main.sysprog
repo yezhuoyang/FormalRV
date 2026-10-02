@@ -1,0 +1,8 @@
+program[data: 0, ancilla: n*(n - 1 + 1), c: 0, syndrome: 0]:
+  for 0 <= i < n every (1 - (1 - (n - 1 + 1)))*1700 + (n - 1 + 1)*130 ns:
+    for 0 <= rv_alloc_present < 1 - (1 - (i + 1)) every 1700 ns:
+      @0 ns  request_ancilla  count=i + 1  ancilla[i*(n - 1 + 1) + (1 - (i + 1)):i*(n - 1 + 1) + i]
+    for 0 <= rv_plus < i + 1 every 130 ns:
+      @(1 - (1 - (i + 1)))*1700 ns  H  ancilla[i*(n - 1 + 1) + rv_plus]
+    for 0 <= rv_release_present < 1 - (1 - (i + 1)) every 0 ns:
+      @(1 - (1 - (i + 1)))*((1 - (1 - (i + 1)) - 1)*1700 + 1700) + ((1 - (1 - (i + 1)))*((1 - (1 - (i + 1)))*1700 + i*130 + 130) - (1 - (1 - (i + 1)))*((1 - (1 - (i + 1)) - 1)*1700 + 1700)) ns  release_ancilla  count=i + 1  ancilla[i*(n - 1 + 1) + (1 - (i + 1)):i*(n - 1 + 1) + i]

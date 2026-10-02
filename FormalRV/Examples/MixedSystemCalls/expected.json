@@ -1,0 +1,38 @@
+[
+  {
+    "name": "mixed_two",
+    "iterations": 2,
+    "peak_qubits": 6,
+    "final_time_ns": 23800,
+    "period_ns": 11900,
+    "bandwidth": 40,
+    "operations": 54,
+    "calls": 6,
+    "factory_time_floor_ns": 10000,
+    "calculation": "Two data + one probe ancilla + one magic output + two factory workspace qubits; fixed span 10700 ns plus join route/gate, with a 50 ns bandwidth-saving delay."
+  },
+  {
+    "name": "mixed_three",
+    "iterations": 3,
+    "peak_qubits": 6,
+    "final_time_ns": 35700,
+    "period_ns": 11900,
+    "bandwidth": 40,
+    "operations": 81,
+    "calls": 9,
+    "factory_time_floor_ns": 15000,
+    "calculation": "Two data + one probe ancilla + one magic output + two factory workspace qubits; fixed span 10700 ns plus join route/gate, with a 50 ns bandwidth-saving delay."
+  },
+  {
+    "name": "bandwidth_tradeoff",
+    "iterations": 2,
+    "peak_qubits": 6,
+    "final_time_ns": 23900,
+    "period_ns": 11950,
+    "bandwidth": 21,
+    "operations": 54,
+    "calls": 6,
+    "factory_time_floor_ns": 10000,
+    "calculation": "Two data + one probe ancilla + one magic output + two factory workspace qubits; fixed span 10700 ns plus join route/gate, with a 50 ns bandwidth-saving delay."
+  }
+]

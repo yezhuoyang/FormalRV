@@ -1,0 +1,7 @@
+program[data: 1, ancilla: 6, c: 0, syndrome: 0]:
+  @0 ns  request_ancilla  count=5  ancilla[1:5]
+  @1000 ns  release_ancilla  count=5  ancilla[1:5]
+  @1000 ns  H  data[0]
+  @1100 ns  call work(0, 0)
+  @2100 ns  H  ancilla[0]
+  @2200 ns  release_ancilla  count=1  ancilla[0]

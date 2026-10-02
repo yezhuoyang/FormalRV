@@ -1,0 +1,6 @@
+program[data: 4, ancilla: 0, c: 0, syndrome: 0]:
+  for 0 <= i < 2 every 3600 ns:
+    for 0 <= j < 3 every 1200 ns:
+      @0 ns  route  data[0:1]
+      @0 ns  call internalRoute(2, 3)
+      @1000 ns  CNOT  data[0:1]

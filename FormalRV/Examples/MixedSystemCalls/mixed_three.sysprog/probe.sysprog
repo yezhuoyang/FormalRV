@@ -1,0 +1,7 @@
+gadget probe[data: 2, ancilla: 6, c: 0, syndrome: 6](d, a, s) spans 5200 ns:
+  @0 ns  request_ancilla  count=1  ancilla[a]
+  @1000 ns  route  ancilla[a], data[d]
+  @2000 ns  CNOT  data[d], ancilla[a]
+  @2200 ns  measure  basis=Z  ancilla[a]  -> syndrome[s]
+  @3200 ns  release_ancilla  count=1  ancilla[a]
+  @3200 ns  syndrome[s] -> decode_syndrome  rounds=1

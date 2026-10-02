@@ -1,0 +1,2 @@
+program[data: 15, ancilla: 0, c: 0, syndrome: 0]:
+  @0 ns  call touchSized(2, 0)

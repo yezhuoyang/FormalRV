@@ -1,0 +1,4 @@
+gadget gidneyForward[LogicData: 3*n, c: 5196*(n - 1) + 2352, ancilla: 5302*(n - 1) + 2400](n, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, Surface[3*n] LogicData, Surface[3*n + 53*(n - 1) + 13*(n - 2) + 43] LogicalAncilla):
+  gidneyForwardProp(n - 1, rv_database, 0, 0, 0, 0, LogicData, LogicalAncilla)
+  gidneyLast(n - 1, rv_database, 5302*(n - 1), 53*(n - 1), 4560*(n - 1), 636*(n - 1), LogicData, LogicalAncilla)
+

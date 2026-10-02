@@ -1,0 +1,4 @@
+gadget ccCompareConstForward[LogicData: 1, c: 2460*bits, ancilla: 2510*bits](bits, qecParam17, qecParam18, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, Surface[1] LogicData, Surface[0] LogicalAncilla):
+  ccPrepareConstRead(bits, qecParam17, 2^bits - qecParam18, rv_database, 0, 0, 0, 0, LogicData, LogicalAncilla)
+  ccMajChain(bits, qecParam17, rv_database, 0, 0, 0, 0, LogicData, LogicalAncilla)
+

@@ -1,0 +1,5 @@
+gadget privatePair[data: 0, ancilla: 2, c: 0, syndrome: 0](base) spans 1100 ns:
+  @0 ns  request_ancilla  count=2  ancilla[base:base + 1]
+  @1000 ns  H  ancilla[base]
+  @1100 ns  release_ancilla  count=2  ancilla[base:base + 1]
+

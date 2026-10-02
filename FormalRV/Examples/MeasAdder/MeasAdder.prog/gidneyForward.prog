@@ -1,0 +1,3 @@
+gadget gidneyForward[q: 3*n](n):
+  gidneyForwardProp(n-1) @ id()
+  gidneyLast(n-1) @ id()

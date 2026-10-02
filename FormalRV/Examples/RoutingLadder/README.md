@@ -1,0 +1,34 @@
+# Bounded routing and reusable maintenance
+
+`compiler/lib/routing_ladder.ml` groups an ordered physical gate ladder into route requests
+that fit `floor(bandwidth * route_latency_ns / 1000)` qubits. Each route precedes its own gates.
+A later route can invalidate an earlier capability, so splitting a route without moving its
+gates is rejected. Gate kinds, order, Pauli factors, loops and operands are preserved.
+Impossible two-qubit routes and arithmetic overflow are refused.
+
+The compiler uses this rule for extraction, surgery and encoded preparation. Fitting requests
+retain their old output. The GE2021 readout's oversized request is repaired on its fixed machine.
+
+`Resource.lean` gives complete canonical certificates for four actual compiler outputs.
+Each has 28 resident data qubits and 27 controlled gates of 80 ns, all sharing data qubit 0.
+
+| File | Routing bandwidth | Route latency | Proved time floor | Admitted completion |
+| --- | ---: | ---: | ---: | ---: |
+| two | 2 qubits/us | 1,000 ns | 27,000 ns | 29,160 ns |
+| three | 3 qubits/us | 1,000 ns | 13,667 ns | 16,160 ns |
+| ge2021 | 12 qubits/us | 1,500 ns | 2,500 ns | 5,160 ns |
+| latency | 12 qubits/us | 1,000 ns | 2,500 ns | 5,160 ns |
+
+The lower bounds cover all admitted retimings/reorderings of the declared instructions, not
+all possible route decompositions. Each domain is inhabited by the compiled schedule. The
+small `ge2021` case uses smaller qubit/factory capacities than the full paper component machine.
+
+`QParamSpecSys/RoutingLadder.lean` proves capacity, maximality, impossible-pair refusal and
+local gate readiness in arbitrary unrelated route history, using the canonical resource model.
+`../SharedMaintenance` checks one extraction implementation reused for active and idle blocks.
+
+After exporting the proof modules and building the compiler tests, run
+`python -X utf8 FormalRV/Examples/RoutingLadder/audit.py`. It regenerates the small files,
+checks production QEC compilation, imports every checked declaration independently, tests
+routing failures and executes the full GE2021 readout witness. The common dependency/import
+gate is `scripts/system_resource_audit.py`. Full readout VM admission is not its Lean certificate.

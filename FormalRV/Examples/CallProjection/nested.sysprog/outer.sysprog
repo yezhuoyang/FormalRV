@@ -1,0 +1,3 @@
+gadget outer[data: 5, ancilla: rv_pabase + n, c: 0, syndrome: 0](n, rv_pabase) spans (1 - (1 - n))*500 ns:
+  @0 ns  call reserve(n, rv_pabase)
+

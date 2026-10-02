@@ -53,18 +53,18 @@ open FormalRV.Examples.Primer.SpecTargets
 
 /-! ## §1 ★ THE THREE UNITS (b2) ALREADY COVERS — single-qubit rotation axis
 
-⚠ `01_primer` and `10_DJ` carry these blocks BYTE-IDENTICALLY (12 of their 13 units are the same
+⚠ `primer` and `DJ` carry these blocks BYTE-IDENTICALLY (12 of their 13 units are the same
 text; only `program` differs).  They are declared once, from the primer, deliberately: declaring
 both would double-count one obligation as two. `primer_nparH_is_dj_nparH` below is the `rfl` that
 holds that claim to the artifacts instead of to this comment. -/
 
-qppm_spec_def djProgram from "FormalRV/Examples/DJ/10_DJ.qppm" for "program"
+qppm_spec_def djProgram from "FormalRV/Examples/DJ/DJ.qppm" for "program"
 
 example : djProgram.assumes.isSome && djProgram.ensures.isSome := by decide
 
-qppm_spec_def djNparH from "FormalRV/Examples/DJ/10_DJ.qppm" for "nparH"
+qppm_spec_def djNparH from "FormalRV/Examples/DJ/DJ.qppm" for "nparH"
 
-qppm_spec_def djProbe from "FormalRV/Examples/DJ/10_DJ.qppm" for "probe"
+qppm_spec_def djProbe from "FormalRV/Examples/DJ/DJ.qppm" for "probe"
 
 
 example : djNparH = nparH := by rfl

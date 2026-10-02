@@ -1,0 +1,2 @@
+program[LogicData: dataBlocks, c: (bits + gSep - 1)/gSep*(pieceLen*2 + 1)*19710, ancilla: (bits + gSep - 1)/gSep*(pieceLen*2 + 1)*19711] (Surface[dataBlocks] LogicData, Surface[0] LogicalAncilla):
+  readout(bits, gSep, pieceLen, pBase, wBase, numMults, cb, 0, 0, 0, 0, 0, LogicData, LogicalAncilla)

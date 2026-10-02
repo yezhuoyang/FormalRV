@@ -1,0 +1,42 @@
+[
+  {
+    "name": "early_join",
+    "code": "CALL_OWNERSHIP"
+  },
+  {
+    "name": "early_frame",
+    "code": "DECODE_REQUIRED"
+  },
+  {
+    "name": "early_workspace_release",
+    "code": "QUBIT_BUSY"
+  },
+  {
+    "name": "missing_workspace_release",
+    "code": "QUBIT_CAPACITY"
+  },
+  {
+    "name": "shared_data",
+    "code": "DEPENDENCY_ORDER"
+  },
+  {
+    "name": "classical_capacity",
+    "code": "CALL_SERVICE_CAPACITY"
+  },
+  {
+    "name": "routing_capacity",
+    "code": "SERVICE_CAPACITY"
+  },
+  {
+    "name": "ancilla_capacity",
+    "code": "SERVICE_CAPACITY"
+  },
+  {
+    "name": "qubit_capacity",
+    "code": "QUBIT_CAPACITY"
+  },
+  {
+    "name": "hidden_data_gap",
+    "code": "DEPENDENCY_ORDER"
+  }
+]

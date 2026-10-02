@@ -1,0 +1,7 @@
+gadget mcz[q: anc + n - 2](n, anc):
+  if n - 2 ≠ 0:
+    andChain(n, anc) @ id()
+    CZ(anc+n-3, n-1)
+    andChainRev(n, anc) @ id()
+  else:
+    CZ(0, 1)

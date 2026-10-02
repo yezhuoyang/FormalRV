@@ -4,9 +4,9 @@
 
   The five `90..94` files are the corpus's deliberately-minimal ladder: one gate, then sequencing,
   then a parametric loop, then a loop with a COMPILE-TIME conditional, then a gadget call.  Three
-  columns are discharged here (`90_Pauli`, `92_PauliLoop`, `93_PauliCond`).
+  columns are discharged here (`Pauli`, `PauliLoop`, `PauliCond`).
 
-  ⚠⚠⚠ **`93_PauliCond` DECLARED `clifford: n` FOR A BITMASK LOOP.**  Its `if` is decided at
+  ⚠⚠⚠ **`PauliCond` DECLARED `clifford: n` FOR A BITMASK LOOP.**  Its `if` is decided at
   ELABORATION — the file's own margin says so — so cell `i` is an `X` when bit `i` of `cst` is set
   and `skip` otherwise, and the gate count is `popc(n, cst)`, never the register width.  Measured:
 
@@ -22,7 +22,7 @@
   `r93_old_n_is_right_at_all_bits_set` states the agreement explicitly so the defect cannot be
   re-derived from it, and `r93_refutes_the_old_n` re-runs the predicate against the rejected number.
 
-  ⚠ `94_PauliCall` IS NOT CLOSED HERE.  Its whole point is that the two rails inline through
+  ⚠ `PauliCall` IS NOT CLOSED HERE.  Its whole point is that the two rails inline through
   different doors (`elabAt` vs `toCircFreshInlined`); its column is owed a statement that says which
   door it is about, and guessing that is how a row becomes decoration.
 
@@ -47,11 +47,11 @@ open FormalRV.QParam
 open FormalRV.QParamSpec.BasisCostAlgebra (popcN popcN_succ sum_bitmask cost_unrollAsc_const cost_unrollAsc_sum)
 
 
-prog_def p91 from "FormalRV/Examples/PauliSeq/91_PauliSeq.prog"
+prog_def p91 from "FormalRV/Examples/PauliSeq/PauliSeq.prog"
 
-qparmspec_def r91 from "FormalRV/Examples/PauliSeq/91_PauliSeq.prog" for "program"
+qparmspec_def r91 from "FormalRV/Examples/PauliSeq/PauliSeq.prog" for "program"
 
-qparmspec_defs d91 from "FormalRV/Examples/PauliSeq/91_PauliSeq.prog"
+qparmspec_defs d91 from "FormalRV/Examples/PauliSeq/PauliSeq.prog"
 
 
 /-- ⚠ THE PARSE, PINNED — the body is two `X`s at LITERAL wires, so it is its own ground form. -/
@@ -106,7 +106,7 @@ theorem r91_refutes_one (F : Nat) (c : Ctx) : ¬ specCostOK r91 d91 F c { cliff 
   r91_refutes_a_wrong_clifford F c { cliff := 1 } (by decide)
 
 
-/-! ## §8 RUNG 5 — `94_PauliCall`, BOTH ROWS, AND THE DOOR IS NAMED
+/-! ## §8 RUNG 5 — `PauliCall`, BOTH ROWS, AND THE DOOR IS NAMED
 
 ⚠⚠ THE HEADER OF THIS FILE DEFERRED THIS RUNG WITH: *"its whole point is that the two rails inline
 through different doors (`elabAt` vs `toCircFreshInlined`); its column is owed a statement that says

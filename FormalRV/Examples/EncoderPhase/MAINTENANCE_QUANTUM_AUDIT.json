@@ -1,0 +1,199 @@
+{
+  "scope": "Numerical quantum branches of actual listings plus separate VM admission; decoder computes no correction in this ideal zero-syndrome case. All qubits are discarded at program end.",
+  "artifacts": {
+    "FormalRV/Examples/EncoderPhase/baseline.sysprog": "82b39aa589ef2b371ae4144bcc818c3d8d96772db9e877f27408a31cac545a8f",
+    "FormalRV/Examples/EncoderPhase/slow_route.sysprog": "94007d46d695c3df77367d0d88b77f35f579873cf12155fcdd233aa804e6b300",
+    "FormalRV/Examples/EncoderPhase/slow_decode.sysprog": "388884700f95bc76fa5c837d11d8acab97f9ed499a39bfbecab7818b5c4cca6f",
+    "FormalRV/Examples/EncoderPhase/slow_prepare.sysprog": "ff30032ee524c8063eadbe14cc2e5ac3d7f340d2c6153a02d2ae326fb60168b4"
+  },
+  "cases": [
+    {
+      "name": "baseline",
+      "runtime_ns": 3100,
+      "quantum": {
+        "before_maintenance": {
+          "stabilizer_ZZ": 0.9999999999999998,
+          "logical_Y": 0.9999999999999998
+        },
+        "trace": 0.9999999999999998,
+        "syndrome_one_probability": 0,
+        "released": [
+          0,
+          1,
+          2
+        ],
+        "branches": 2
+      },
+      "wrong_phase": {
+        "before_maintenance": {
+          "stabilizer_ZZ": 0.9999999999999998,
+          "logical_Y": -0.9999999999999998
+        },
+        "trace": 0.9999999999999998,
+        "syndrome_one_probability": 0,
+        "released": [
+          0,
+          1,
+          2
+        ],
+        "branches": 2
+      },
+      "missing_check_gate": {
+        "before_maintenance": {
+          "stabilizer_ZZ": 0.9999999999999998,
+          "logical_Y": 0.9999999999999998
+        },
+        "trace": 0.9999999999999998,
+        "syndrome_one_probability": 0.4999999999999999,
+        "released": [
+          0,
+          1,
+          2
+        ],
+        "branches": 2
+      },
+      "disjoint_reset_reordering_equal": true
+    },
+    {
+      "name": "slow_route",
+      "runtime_ns": 4100,
+      "quantum": {
+        "before_maintenance": {
+          "stabilizer_ZZ": 0.9999999999999998,
+          "logical_Y": 0.9999999999999998
+        },
+        "trace": 0.9999999999999998,
+        "syndrome_one_probability": 0,
+        "released": [
+          0,
+          1,
+          2
+        ],
+        "branches": 2
+      },
+      "wrong_phase": {
+        "before_maintenance": {
+          "stabilizer_ZZ": 0.9999999999999998,
+          "logical_Y": -0.9999999999999998
+        },
+        "trace": 0.9999999999999998,
+        "syndrome_one_probability": 0,
+        "released": [
+          0,
+          1,
+          2
+        ],
+        "branches": 2
+      },
+      "missing_check_gate": {
+        "before_maintenance": {
+          "stabilizer_ZZ": 0.9999999999999998,
+          "logical_Y": 0.9999999999999998
+        },
+        "trace": 0.9999999999999998,
+        "syndrome_one_probability": 0.4999999999999999,
+        "released": [
+          0,
+          1,
+          2
+        ],
+        "branches": 2
+      },
+      "disjoint_reset_reordering_equal": true
+    },
+    {
+      "name": "slow_decode",
+      "runtime_ns": 3800,
+      "quantum": {
+        "before_maintenance": {
+          "stabilizer_ZZ": 0.9999999999999998,
+          "logical_Y": 0.9999999999999998
+        },
+        "trace": 0.9999999999999998,
+        "syndrome_one_probability": 0,
+        "released": [
+          0,
+          1,
+          2
+        ],
+        "branches": 2
+      },
+      "wrong_phase": {
+        "before_maintenance": {
+          "stabilizer_ZZ": 0.9999999999999998,
+          "logical_Y": -0.9999999999999998
+        },
+        "trace": 0.9999999999999998,
+        "syndrome_one_probability": 0,
+        "released": [
+          0,
+          1,
+          2
+        ],
+        "branches": 2
+      },
+      "missing_check_gate": {
+        "before_maintenance": {
+          "stabilizer_ZZ": 0.9999999999999998,
+          "logical_Y": 0.9999999999999998
+        },
+        "trace": 0.9999999999999998,
+        "syndrome_one_probability": 0.4999999999999999,
+        "released": [
+          0,
+          1,
+          2
+        ],
+        "branches": 2
+      },
+      "disjoint_reset_reordering_equal": true
+    },
+    {
+      "name": "slow_prepare",
+      "runtime_ns": 3200,
+      "quantum": {
+        "before_maintenance": {
+          "stabilizer_ZZ": 0.9999999999999998,
+          "logical_Y": 0.9999999999999998
+        },
+        "trace": 0.9999999999999998,
+        "syndrome_one_probability": 0,
+        "released": [
+          0,
+          1,
+          2
+        ],
+        "branches": 2
+      },
+      "wrong_phase": {
+        "before_maintenance": {
+          "stabilizer_ZZ": 0.9999999999999998,
+          "logical_Y": -0.9999999999999998
+        },
+        "trace": 0.9999999999999998,
+        "syndrome_one_probability": 0,
+        "released": [
+          0,
+          1,
+          2
+        ],
+        "branches": 2
+      },
+      "missing_check_gate": {
+        "before_maintenance": {
+          "stabilizer_ZZ": 0.9999999999999998,
+          "logical_Y": 0.9999999999999998
+        },
+        "trace": 0.9999999999999998,
+        "syndrome_one_probability": 0.4999999999999999,
+        "released": [
+          0,
+          1,
+          2
+        ],
+        "branches": 2
+      },
+      "disjoint_reset_reordering_equal": true
+    }
+  ]
+}

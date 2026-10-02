@@ -1,7 +1,7 @@
 /-
   FormalRV.Examples.PauliLoop.PPMSpecSat
   ──────────────────────────────────────
-  **`92_PauliLoop` — A PARAMETRIC LOOP SATISFIES ITS `.qppm` SPEC — `ppmSpecSat`, not a restatement.**
+  **`PauliLoop` — A PARAMETRIC LOOP SATISFIES ITS `.qppm` SPEC — `ppmSpecSat`, not a restatement.**
 
   | program | the arm it forces |
   |---|---|
@@ -54,16 +54,16 @@ open FormalRV.QParamSpecPPM.FoldInduction
 open FormalRV.QParamSpecPPM.FrameLeaf
 open FormalRV.Examples.PauliLoop
 
-qppm_file_def loopQppm  from "FormalRV/Examples/PauliLoop/92_PauliLoop.qppm"
+qppm_file_def loopQppm  from "FormalRV/Examples/PauliLoop/PauliLoop.qppm"
 
-qppm_spec_def loopSpec  from "FormalRV/Examples/PauliLoop/92_PauliLoop.qppm" for "program"
+qppm_spec_def loopSpec  from "FormalRV/Examples/PauliLoop/PauliLoop.qppm" for "program"
 
 theorem loop_columns :
     loopSpec.binders = loopReq.binders ∧ loopSpec.requires = loopReq.requires
   ∧ loopSpec.assumes = loopReq.assumes ∧ loopSpec.ensures = loopReq.ensures :=
   ⟨rfl, rfl, rfl, rfl⟩
 
-/-! ## §6 ★★★★★ RUNG 3 — `92_PauliLoop`, A PARAMETRIC LOOP
+/-! ## §6 ★★★★★ RUNG 3 — `PauliLoop`, A PARAMETRIC LOOP
 
 ★ THE FIRST RUNG THAT IS NOT A FIXED CIRCUIT.  `n` is symbolic, so the lowering is a fold over
 `List.range n` and the theorem holds at every `n` at once — §3's two inductions are what carry it.
@@ -97,7 +97,7 @@ theorem loop_pre_gives_le (de : DefEnv) (fuel : Nat) (dim : Nat) (env : VarEnv) 
   simp only [SProp'.holds, CmpOp.rel, SExpr.evalF, hlk2, hd2, toI_natCast] at hle
   omega
 
-/-- ★ **WHAT `92_PauliLoop.qppm` LOWERS TO** — a fold, at a symbolic trip count. -/
+/-- ★ **WHAT `PauliLoop.qppm` LOWERS TO** — a fold, at a symbolic trip count. -/
 theorem loop_lowers (aenv : ArrEnv) (dim : Nat) (env : VarEnv) (ab mb ma : GExpr) :
     ppmDenote [] 8 aenv dim ab mb ma env loopQppm.prog
       = some ((List.range ((GExpr.var "n").eval env aenv)).foldl
@@ -115,7 +115,7 @@ theorem loop_lowers (aenv : ArrEnv) (dim : Nat) (env : VarEnv) (ab mb ma : GExpr
   simp only [nexpr_eval, Nat.sub_zero, leaf_frameX aenv dim env]
   exact foldl_option_some _ _ _
 
-/-- ★★★★★★ **`92_PauliLoop` SATISFIES ITS `.qppm` SPEC, AT EVERY `n`.** -/
+/-- ★★★★★★ **`PauliLoop` SATISFIES ITS `.qppm` SPEC, AT EVERY `n`.** -/
 theorem loop_ppmSpecSat (de : DefEnv) (fuel : Nat) (aenv : ArrEnv) (ab mb ma : GExpr) :
     ppmSpecSat loopSpec de fuel [] 8 aenv ab mb ma loopQppm.prog := by
   refine ppmSpecSat_of_denote_cEquiv (fun dim env hpre => ?_)
@@ -142,11 +142,11 @@ theorem loop_is_satisfiable (de : DefEnv) (fuel : Nat) :
         = SProp'.and (.cmp .lt (.lit 0) (.var "n")) (.cmp .le (.var "n") (.var "dim")) from rfl]
   simp [SProp'.holds, SExpr.evalF, Ctx.withVar, Ctx.lookupVar, FormalRV.QParamSpecPPM.Obligation.ctxOfEnv, toI, toN]
 
-prog_def loopProgC  from "FormalRV/Examples/PauliLoop/92_PauliLoop.prog"
+prog_def loopProgC  from "FormalRV/Examples/PauliLoop/PauliLoop.prog"
 
 theorem loop_artifact_is_the_compilation :
     (compilePPM loopProgC).map railNorm = some loopQppm.prog := by decide
 
-qppm_file_def badBoundQppm from "FormalRV/Examples/PauliLoop/92_PauliLoopBadBound.qppm"
+qppm_file_def badBoundQppm from "FormalRV/Examples/PauliLoop/PauliLoopBadBound.qppm"
 
 end FormalRV.Examples.PauliLoop.PPMSpecSat

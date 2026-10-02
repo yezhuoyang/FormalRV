@@ -1,0 +1,479 @@
+[
+  {
+    "status": "PASS",
+    "path": "FormalRV\\Examples\\ExtractionSequence\\nested.sysprog",
+    "source_sha256": "a33423cebde61f008d3d8ce292582573b0cc6e0c2871132f9a85ceca76333807",
+    "final_time_ns": 90880,
+    "peak_qubits": 6,
+    "operations": 148,
+    "reserved_until_ns": 90880,
+    "reserved_peak_qubits": 6,
+    "service_peaks": {
+      "factories": 0,
+      "max_parallel_gates": 1,
+      "decoders": 1,
+      "classical_data_bandwidth": 2,
+      "qubit_routing_bandwidth": 5,
+      "ancilla_bandwidth": 3
+    },
+    "machine": {
+      "qubits": 7,
+      "decoders": 1,
+      "factories": 1,
+      "classical_data_bandwidth": 2,
+      "qubit_routing_bandwidth": 5,
+      "ancilla_bandwidth": 3,
+      "max_parallel_gates": 1,
+      "gate1q_ns": 30,
+      "gate2q_ns": 75,
+      "measure_ns": 600,
+      "reset_ns": 400,
+      "route_latency_ns": 1100,
+      "decoder_latency_ns": 13000,
+      "magic_state_latency_ns": 125000,
+      "pauli_frame_update_ns": 30
+    },
+    "calls": [
+      {
+        "name": "surfaceRound",
+        "start_ns": 0,
+        "end_ns": 9720,
+        "peak_qubits": 6,
+        "execution_time_ns": 9720,
+        "returned_ancilla_qubits": 0,
+        "service_profile": {
+          "declared": {
+            "max_parallel_gates": 1,
+            "factories": 0,
+            "decoders": 0,
+            "classical_data_bandwidth": 2,
+            "qubit_routing_bandwidth": 5,
+            "ancilla_bandwidth": 3
+          },
+          "implementation_peaks": {
+            "factories": 0,
+            "max_parallel_gates": 1,
+            "decoders": 0,
+            "classical_data_bandwidth": 2,
+            "qubit_routing_bandwidth": 5,
+            "ancilla_bandwidth": 3
+          }
+        },
+        "reserved_peak_qubits": 6,
+        "private_reservation_qubits": 1
+      },
+      {
+        "name": "surfaceRound",
+        "start_ns": 9720,
+        "end_ns": 19440,
+        "peak_qubits": 6,
+        "execution_time_ns": 9720,
+        "returned_ancilla_qubits": 0,
+        "service_profile": {
+          "declared": {
+            "max_parallel_gates": 1,
+            "factories": 0,
+            "decoders": 0,
+            "classical_data_bandwidth": 2,
+            "qubit_routing_bandwidth": 5,
+            "ancilla_bandwidth": 3
+          },
+          "implementation_peaks": {
+            "factories": 0,
+            "max_parallel_gates": 1,
+            "decoders": 0,
+            "classical_data_bandwidth": 2,
+            "qubit_routing_bandwidth": 5,
+            "ancilla_bandwidth": 3
+          }
+        },
+        "reserved_peak_qubits": 6,
+        "private_reservation_qubits": 1
+      },
+      {
+        "name": "surfaceRound",
+        "start_ns": 19440,
+        "end_ns": 29160,
+        "peak_qubits": 6,
+        "execution_time_ns": 9720,
+        "returned_ancilla_qubits": 0,
+        "service_profile": {
+          "declared": {
+            "max_parallel_gates": 1,
+            "factories": 0,
+            "decoders": 0,
+            "classical_data_bandwidth": 2,
+            "qubit_routing_bandwidth": 5,
+            "ancilla_bandwidth": 3
+          },
+          "implementation_peaks": {
+            "factories": 0,
+            "max_parallel_gates": 1,
+            "decoders": 0,
+            "classical_data_bandwidth": 2,
+            "qubit_routing_bandwidth": 5,
+            "ancilla_bandwidth": 3
+          }
+        },
+        "reserved_peak_qubits": 6,
+        "private_reservation_qubits": 1
+      },
+      {
+        "name": "surfaceRound",
+        "start_ns": 29160,
+        "end_ns": 38880,
+        "peak_qubits": 6,
+        "execution_time_ns": 9720,
+        "returned_ancilla_qubits": 0,
+        "service_profile": {
+          "declared": {
+            "max_parallel_gates": 1,
+            "factories": 0,
+            "decoders": 0,
+            "classical_data_bandwidth": 2,
+            "qubit_routing_bandwidth": 5,
+            "ancilla_bandwidth": 3
+          },
+          "implementation_peaks": {
+            "factories": 0,
+            "max_parallel_gates": 1,
+            "decoders": 0,
+            "classical_data_bandwidth": 2,
+            "qubit_routing_bandwidth": 5,
+            "ancilla_bandwidth": 3
+          }
+        },
+        "reserved_peak_qubits": 6,
+        "private_reservation_qubits": 1
+      }
+    ],
+    "reserved_service_peaks": {
+      "factories": 0,
+      "max_parallel_gates": 1,
+      "decoders": 1,
+      "classical_data_bandwidth": 2,
+      "qubit_routing_bandwidth": 5,
+      "ancilla_bandwidth": 3
+    },
+    "gadget_service_profiles_complete": true,
+    "semantics": "resource/protocol simulation; no quantum-state or fault-tolerance proof"
+  },
+  {
+    "status": "PASS",
+    "path": "FormalRV\\Examples\\ExtractionSequence\\nested-wide.sysprog",
+    "source_sha256": "88d3cf41e7ce826ae39e8e03db20a0c97c2dc40faaeae137d6e77d41a0fcae14",
+    "final_time_ns": 71520,
+    "peak_qubits": 6,
+    "operations": 148,
+    "reserved_until_ns": 71520,
+    "reserved_peak_qubits": 6,
+    "service_peaks": {
+      "factories": 0,
+      "max_parallel_gates": 1,
+      "decoders": 2,
+      "classical_data_bandwidth": 4,
+      "qubit_routing_bandwidth": 4,
+      "ancilla_bandwidth": 2
+    },
+    "machine": {
+      "qubits": 7,
+      "decoders": 2,
+      "factories": 1,
+      "classical_data_bandwidth": 4,
+      "qubit_routing_bandwidth": 4,
+      "ancilla_bandwidth": 2,
+      "max_parallel_gates": 1,
+      "gate1q_ns": 60,
+      "gate2q_ns": 90,
+      "measure_ns": 800,
+      "reset_ns": 500,
+      "route_latency_ns": 1500,
+      "decoder_latency_ns": 20000,
+      "magic_state_latency_ns": 125000,
+      "pauli_frame_update_ns": 60
+    },
+    "calls": [
+      {
+        "name": "surfaceRound",
+        "start_ns": 0,
+        "end_ns": 12880,
+        "peak_qubits": 6,
+        "execution_time_ns": 12880,
+        "returned_ancilla_qubits": 0,
+        "service_profile": {
+          "declared": {
+            "max_parallel_gates": 1,
+            "factories": 0,
+            "decoders": 0,
+            "classical_data_bandwidth": 2,
+            "qubit_routing_bandwidth": 4,
+            "ancilla_bandwidth": 2
+          },
+          "implementation_peaks": {
+            "factories": 0,
+            "max_parallel_gates": 1,
+            "decoders": 0,
+            "classical_data_bandwidth": 2,
+            "qubit_routing_bandwidth": 4,
+            "ancilla_bandwidth": 2
+          }
+        },
+        "reserved_peak_qubits": 6,
+        "private_reservation_qubits": 1
+      },
+      {
+        "name": "surfaceRound",
+        "start_ns": 12880,
+        "end_ns": 25760,
+        "peak_qubits": 6,
+        "execution_time_ns": 12880,
+        "returned_ancilla_qubits": 0,
+        "service_profile": {
+          "declared": {
+            "max_parallel_gates": 1,
+            "factories": 0,
+            "decoders": 0,
+            "classical_data_bandwidth": 2,
+            "qubit_routing_bandwidth": 4,
+            "ancilla_bandwidth": 2
+          },
+          "implementation_peaks": {
+            "factories": 0,
+            "max_parallel_gates": 1,
+            "decoders": 0,
+            "classical_data_bandwidth": 2,
+            "qubit_routing_bandwidth": 4,
+            "ancilla_bandwidth": 2
+          }
+        },
+        "reserved_peak_qubits": 6,
+        "private_reservation_qubits": 1
+      },
+      {
+        "name": "surfaceRound",
+        "start_ns": 25760,
+        "end_ns": 38640,
+        "peak_qubits": 6,
+        "execution_time_ns": 12880,
+        "returned_ancilla_qubits": 0,
+        "service_profile": {
+          "declared": {
+            "max_parallel_gates": 1,
+            "factories": 0,
+            "decoders": 0,
+            "classical_data_bandwidth": 2,
+            "qubit_routing_bandwidth": 4,
+            "ancilla_bandwidth": 2
+          },
+          "implementation_peaks": {
+            "factories": 0,
+            "max_parallel_gates": 1,
+            "decoders": 0,
+            "classical_data_bandwidth": 2,
+            "qubit_routing_bandwidth": 4,
+            "ancilla_bandwidth": 2
+          }
+        },
+        "reserved_peak_qubits": 6,
+        "private_reservation_qubits": 1
+      },
+      {
+        "name": "surfaceRound",
+        "start_ns": 38640,
+        "end_ns": 51520,
+        "peak_qubits": 6,
+        "execution_time_ns": 12880,
+        "returned_ancilla_qubits": 0,
+        "service_profile": {
+          "declared": {
+            "max_parallel_gates": 1,
+            "factories": 0,
+            "decoders": 0,
+            "classical_data_bandwidth": 2,
+            "qubit_routing_bandwidth": 4,
+            "ancilla_bandwidth": 2
+          },
+          "implementation_peaks": {
+            "factories": 0,
+            "max_parallel_gates": 1,
+            "decoders": 0,
+            "classical_data_bandwidth": 2,
+            "qubit_routing_bandwidth": 4,
+            "ancilla_bandwidth": 2
+          }
+        },
+        "reserved_peak_qubits": 6,
+        "private_reservation_qubits": 1
+      }
+    ],
+    "reserved_service_peaks": {
+      "factories": 0,
+      "max_parallel_gates": 1,
+      "decoders": 2,
+      "classical_data_bandwidth": 4,
+      "qubit_routing_bandwidth": 4,
+      "ancilla_bandwidth": 2
+    },
+    "gadget_service_profiles_complete": true,
+    "semantics": "resource/protocol simulation; no quantum-state or fault-tolerance proof"
+  },
+  {
+    "status": "PASS",
+    "path": "FormalRV\\Examples\\ExtractionSequence\\nested-steane.sysprog",
+    "source_sha256": "56aeed250f6a71ba5302e86dc346407a6780ce63f104b175d89e714dae97c9e9",
+    "final_time_ns": 96560,
+    "peak_qubits": 8,
+    "operations": 208,
+    "reserved_until_ns": 96560,
+    "reserved_peak_qubits": 8,
+    "service_peaks": {
+      "factories": 0,
+      "max_parallel_gates": 1,
+      "decoders": 2,
+      "classical_data_bandwidth": 3,
+      "qubit_routing_bandwidth": 4,
+      "ancilla_bandwidth": 2
+    },
+    "machine": {
+      "qubits": 9,
+      "decoders": 2,
+      "factories": 1,
+      "classical_data_bandwidth": 4,
+      "qubit_routing_bandwidth": 4,
+      "ancilla_bandwidth": 2,
+      "max_parallel_gates": 1,
+      "gate1q_ns": 60,
+      "gate2q_ns": 90,
+      "measure_ns": 800,
+      "reset_ns": 500,
+      "route_latency_ns": 1500,
+      "decoder_latency_ns": 20000,
+      "magic_state_latency_ns": 125000,
+      "pauli_frame_update_ns": 60
+    },
+    "calls": [
+      {
+        "name": "surfaceRound",
+        "start_ns": 0,
+        "end_ns": 19140,
+        "peak_qubits": 8,
+        "execution_time_ns": 19140,
+        "returned_ancilla_qubits": 0,
+        "service_profile": {
+          "declared": {
+            "max_parallel_gates": 1,
+            "factories": 0,
+            "decoders": 0,
+            "classical_data_bandwidth": 2,
+            "qubit_routing_bandwidth": 4,
+            "ancilla_bandwidth": 2
+          },
+          "implementation_peaks": {
+            "factories": 0,
+            "max_parallel_gates": 1,
+            "decoders": 0,
+            "classical_data_bandwidth": 2,
+            "qubit_routing_bandwidth": 4,
+            "ancilla_bandwidth": 2
+          }
+        },
+        "reserved_peak_qubits": 8,
+        "private_reservation_qubits": 1
+      },
+      {
+        "name": "surfaceRound",
+        "start_ns": 19140,
+        "end_ns": 38280,
+        "peak_qubits": 8,
+        "execution_time_ns": 19140,
+        "returned_ancilla_qubits": 0,
+        "service_profile": {
+          "declared": {
+            "max_parallel_gates": 1,
+            "factories": 0,
+            "decoders": 0,
+            "classical_data_bandwidth": 2,
+            "qubit_routing_bandwidth": 4,
+            "ancilla_bandwidth": 2
+          },
+          "implementation_peaks": {
+            "factories": 0,
+            "max_parallel_gates": 1,
+            "decoders": 0,
+            "classical_data_bandwidth": 2,
+            "qubit_routing_bandwidth": 4,
+            "ancilla_bandwidth": 2
+          }
+        },
+        "reserved_peak_qubits": 8,
+        "private_reservation_qubits": 1
+      },
+      {
+        "name": "surfaceRound",
+        "start_ns": 38280,
+        "end_ns": 57420,
+        "peak_qubits": 8,
+        "execution_time_ns": 19140,
+        "returned_ancilla_qubits": 0,
+        "service_profile": {
+          "declared": {
+            "max_parallel_gates": 1,
+            "factories": 0,
+            "decoders": 0,
+            "classical_data_bandwidth": 2,
+            "qubit_routing_bandwidth": 4,
+            "ancilla_bandwidth": 2
+          },
+          "implementation_peaks": {
+            "factories": 0,
+            "max_parallel_gates": 1,
+            "decoders": 0,
+            "classical_data_bandwidth": 2,
+            "qubit_routing_bandwidth": 4,
+            "ancilla_bandwidth": 2
+          }
+        },
+        "reserved_peak_qubits": 8,
+        "private_reservation_qubits": 1
+      },
+      {
+        "name": "surfaceRound",
+        "start_ns": 57420,
+        "end_ns": 76560,
+        "peak_qubits": 8,
+        "execution_time_ns": 19140,
+        "returned_ancilla_qubits": 0,
+        "service_profile": {
+          "declared": {
+            "max_parallel_gates": 1,
+            "factories": 0,
+            "decoders": 0,
+            "classical_data_bandwidth": 2,
+            "qubit_routing_bandwidth": 4,
+            "ancilla_bandwidth": 2
+          },
+          "implementation_peaks": {
+            "factories": 0,
+            "max_parallel_gates": 1,
+            "decoders": 0,
+            "classical_data_bandwidth": 2,
+            "qubit_routing_bandwidth": 4,
+            "ancilla_bandwidth": 2
+          }
+        },
+        "reserved_peak_qubits": 8,
+        "private_reservation_qubits": 1
+      }
+    ],
+    "reserved_service_peaks": {
+      "factories": 0,
+      "max_parallel_gates": 1,
+      "decoders": 2,
+      "classical_data_bandwidth": 4,
+      "qubit_routing_bandwidth": 4,
+      "ancilla_bandwidth": 2
+    },
+    "gadget_service_profiles_complete": true,
+    "semantics": "resource/protocol simulation; no quantum-state or fault-tolerance proof"
+  }
+]

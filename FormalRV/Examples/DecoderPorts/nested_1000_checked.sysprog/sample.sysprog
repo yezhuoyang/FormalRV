@@ -1,0 +1,3 @@
+gadget sample[data: 2, ancilla: 0, c: 0, syndrome: 2](q, slot) spans 1000 ns:
+  @0 ns  measure  basis=Z  data[q]  -> syndrome[slot]
+

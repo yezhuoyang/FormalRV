@@ -1,0 +1,89 @@
+{
+  "status": "COMPLETE_SOURCE_EXPANSION_PROVED_RESOURCE_ADMISSION_OPEN",
+  "checked_at": "2026-09-15T15:17:54.955961+00:00",
+  "modules": {
+    "FormalRV/QParamSpecSys/PrimitiveSourceList": {
+      "source_sha256": "3c62ea2d931ac39e6891ffdce8122172a292965c96a00cd456d7dc889550d05b",
+      "artifact_sha256": "91d9869921d32955a71cdb9ef33162836301c9f0521fe108ef8e586e9a40f23b",
+      "log_sha256": "11f3316718c1803248005e61e556e65c9cf55d2ce09b550239f9348c10389b8a",
+      "clean_checks": 4
+    },
+    "FormalRV/QParamSpecSys/OperationListChecks": {
+      "source_sha256": "599fa71d4fc99c1c717c825695129c8bb4ca45ed49253729084163e68681f04b",
+      "artifact_sha256": "428fcf47d31bd97a5328ade478b9c898d545b67205f748baaa3240e4b5ac0d90",
+      "log_sha256": "183c30d4487a7c0ee0c5435fa9cce352b1eb497f64cf9853feb5679bf3dc7b7c",
+      "clean_checks": 3
+    },
+    "FormalRV/Examples/GE2021Preparation/Input": {
+      "source_sha256": "0b4146e7198ed903a652ed5747dab17d494b49978554040ac911ac6f347ca102",
+      "artifact_sha256": "af8f31333a04def48fa7d6e59d93bd1c2a1c4bf4314b51e54c1b6bd5fe7877f0",
+      "log_sha256": "15c08815aca20275bfdb6a59a3a0a86b66be120cc00ebb00bbf022d39640ebb7",
+      "clean_checks": 2
+    },
+    "FormalRV/Examples/GE2021Preparation/ImportControls": {
+      "source_sha256": "d0ebf3db39a9c3ea8b95139bb7721ad5c562e34f6342ad3ca31df3cc3e68832b",
+      "artifact_sha256": "29e564afce960a6ce422b65b2505e4426891e3f2da689518da08b5845d2c9a2e",
+      "log_sha256": "9d17b9426e56a93e05c50100aa921d2c663fd5256f63bea5697b599486d1c427",
+      "clean_checks": 4
+    },
+    "FormalRV/Examples/GE2021Preparation/PrimitiveImportControls": {
+      "source_sha256": "3099bd84d09b8a44e31a12cc71d02f0638a38b5876fdb100a80b20e01a63e504",
+      "artifact_sha256": "eedfe72fa33ede46d1d1863d7e46c35c0a9d08521da9ac9018ce2060fa234f6b",
+      "log_sha256": "085f21133080f0e8abc6e9bed1038971eb56bb43ba277e702c760f5961173898",
+      "clean_checks": 6
+    },
+    "FormalRV/Examples/GE2021Preparation/LinkedInput": {
+      "source_sha256": "41f59bdb48c96dc187b20eab01cd253b97fa2baf7fa15f1ecf9fe47af855f486",
+      "artifact_sha256": "67aab08c9217854e422269b31736822eb2b24ab207df8dcf03cffe316e19e3e3",
+      "log_sha256": "fe6a98bd3b44242583db9a6ec9ee6a0eac17ce74fc4f2e972b8108dc2df4ced2",
+      "clean_checks": 2
+    },
+    "FormalRV/Examples/GE2021Preparation/LocalChecks": {
+      "source_sha256": "6d407d9086ac6367ffc3bc98d998330af552fef56a7c01b6a89be8bce4b0d093",
+      "artifact_sha256": "14fece31b9f410e411dd0237ea3e79ebdc964bb7997638d0f55f3a20b3024737",
+      "log_sha256": "4db0e0e2bf8c23b4930d76b14880cd378b35f6ea57238231400cb85fed92a0eb",
+      "clean_checks": 1
+    },
+    "FormalRV/Examples/GE2021Preparation/Trace": {
+      "source_sha256": "cd2c2e469d161e1c9ef2d905b41932e12cf31e72da1f67a1a0bed2f601764fd4",
+      "artifact_sha256": "808cf44e91300ae892379550737044adb6decbcdc9d640b495c7b755d36dcf8e",
+      "log_sha256": "31e4b115db39598721bb253e31314147b5982f93250012449e56a80f08ea44e2",
+      "clean_checks": 2
+    }
+  },
+  "dependencies_sha256": {
+    "FormalRV\\QParamSpecSys\\SharedSource.lean": "923986000092cf66d974f6d39f1966702d3a0eba44dac54363b7fc408cf12ff9",
+    "FormalRV\\QParamSpecSys\\ResourceReflection.lean": "12bafd39cd19cafa9fda8d0cc090903f3400a707906f014659cc65b32cac4b65",
+    "FormalRV\\QParamSpecSys\\PrimitiveSourceImport.lean": "21f7f19f0fc0d13bb5fa6feb73428eae0bf8539ebd32849a64a933d27a24cac3",
+    "FormalRV\\Examples\\GE2021Preparation\\TraceData.lean": "b74be1ee2c8e5d054ece53fee1e49e9f0dec42436762a4e4cd77fe6625933e59",
+    "scripts\\lean_worker_frontend.lean": "49f31809f22c9bc5d51722b613ccc5924a35385d5c8e3cb364ae2579483b8205"
+  },
+  "input_sysprog_sha256": "f40eb4c9c4a0a137d648a9ef4b4957cd482ece5ad3585d333cb3dd68370910dd",
+  "driver_sha256": "363e4ace433b38495f88ce84aa1b404ef7c5360b24ca0646d981150135be1e8e",
+  "import_source_sha256": "3eb6d9278d60850ecc0a947d867f55b2653a09d9db2ca1d434d03474eab668a8",
+  "import_log_sha256": "6da1e4ca721200e34bb363e16c735c400585752dedf8d553744d98a5864e810d",
+  "resource_audit_sha256": "842e7fc648215e7ef78ede877336383cd627f5a9e5dce08ff011705c3f651ea2",
+  "source_instructions": 166868,
+  "clean_declarations": 24,
+  "clean_check_invocations": 48,
+  "importer_negative_controls": 3,
+  "false_chunk_property_rejected": true,
+  "rejection_log_sha256": "4dd9d5e2fbaa86a8058a4713ad52fea99dfe009d1fd94fbdfd465a193c590906",
+  "false_final_chunk_rejected": true,
+  "tail_rejection_log_sha256": "6f85905f06257f99e13b146922e7348cb033beaec9da0ca313b48932fbc7cdf8",
+  "large_preparation_lean_resource_certificate": false,
+  "complete_paper_resource_theorems": 0,
+  "inputs_unchanged_during_verification": true,
+  "consistency_checker_sha256": "9af91e2eb541b827d5863ceea1332156922aa2d0b773c42cc00436a7bd217e2f",
+  "fidelity_controls": {
+    "InputFidelityControl": {
+      "source_sha256": "f72c7500646060b2671d73a0af3d59badfed01bb9e1d0fc34bc4d063052a730c",
+      "log_sha256": "8638d121086f0091e3c4d264eb1658190ee68d5cd96f1001ebee8d945a796f32"
+    },
+    "InputFidelityRejectHeader": {
+      "source_sha256": "3318ef46fa32d152f3b75419ce6dca91396130e739742c550e18bc736fbeea4e",
+      "log_sha256": "195a16684144aa89376dc024d1fee9d5f91319826697054bc78f6df4347b02ed"
+    }
+  },
+  "scope": "Exact primitive source expansion, machine binding and authored budget; source linkage is not resource admission or quantum correctness."
+}

@@ -1134,7 +1134,7 @@ theorem measAdder_R_depth_unguarded_now_holds :
       circDepth env [] (elabProg env) = 12 * nOf env - 5 := by
   rintro dim env ⟨h2, -⟩
   have hcb : cbOf env = 3 * nOf env := cbOf_eq env
-  -- ⚠ 2026-08-20: THROUGH `.mpr`.  `W` is the parse of `MeasAdder.prog`'s `requires` line, so the
+  -- ⚠ 2026-08-20: THROUGH `.mpr`.  `W` is the parse of `MeasAdderLegacy.prog`'s `requires` line, so the
   -- three goals of a bare anonymous constructor come out spelled `GExpr.eval (…) …` and `omega`
   -- sees no linear facts about them.
   exact measAdder_R_depth_depth (4 * nOf env) env
@@ -1242,7 +1242,7 @@ theorem measAdder_depth_lt_ops (dim : Nat) (env : VarEnv) (hw : measAdder_W dim 
     (hsep : measAdder_RecSep env) :
     circDepth env [] (elabProg env) < (opWires env [] (elabProg env)).length := by
   rw [measAdder_R_depth_depth dim env hw hsep, measAdder_R_depth_ops dim env hw]
-  -- ⚠ 2026-08-20: THROUGH `.mp`.  `W` is the parse of `MeasAdder.prog`'s `requires` line now, so a
+  -- ⚠ 2026-08-20: THROUGH `.mp`.  `W` is the parse of `MeasAdderLegacy.prog`'s `requires` line now, so a
   -- bare `hw.1` is stated in `GExpr.eval (("dim", dim) :: env) …` — defeq to `nOf env`, but `omega`
   -- matches atoms SYNTACTICALLY and the goal names `nOf env`.
   have := ((measAdder_W_eq dim env).mp hw).1

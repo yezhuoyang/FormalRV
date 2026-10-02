@@ -4,10 +4,10 @@
   Intended repo path: `FormalRV/QParamSpec/Basis/Lookup/SegCohFreeOffsets.lean`.
 
   `SegCohStride.all_three_rows_at_an_arbitrary_positive_stride` closes all three
-  `40_Lookup.prog` rows at an arbitrary positive `posStride`, but passes `... ct 0 0 cb` to
+  `Lookup.prog` rows at an arbitrary positive `posStride`, but passes `... ct 0 0 cb` to
   `segEnv`, i.e. it pins `base = tOff = 0`.  That pin is FORCED for the `lookup` row --
   `SegToCoh.lookup_row_of_lkSeg_row_generic` reads those two scalars off the caller's `Ctx` and
-  demands they be zero, and `40_Lookup.prog`'s `program lookup` line really does pass `0, 0`.
+  demands they be zero, and `Lookup.prog`'s `program lookup` line really does pass `0, 0`.
   It is NOT forced for the other two rows: `unaryQROMSegCoh` and `unaryQROMCoh` take `base` and
   `tOff` as real gadget parameters.
 

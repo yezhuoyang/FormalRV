@@ -1,0 +1,2 @@
+program[data: 4, ancilla: 6, c: 0, syndrome: 6]:
+  @0 ns  call maintain(0, 0, 0)

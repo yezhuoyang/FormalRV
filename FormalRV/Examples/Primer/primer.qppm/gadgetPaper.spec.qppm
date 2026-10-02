@@ -1,0 +1,13 @@
+spec gadgetPaper:
+  ∀α .
+  requires   (∀ i < n . d + i ≠ a)
+  ∧  (∀ i < n . d + i < dim)
+  ∧  a < dim
+  ∧  cb + 1 ≤ dim
+  ∧  (∀ i < n . d + i < cb)
+  ∧  a < cb
+  assumes    {{ Σ x < 2^n . α(x) * ( |x⟩_q[d,d+n) ⊗ |0⟩_q[a] ) }}
+  ensures    {{ Σ x < 2^n . α(x) * ( |x⟩_q[d,d+n) ⊗ |0⟩_q[a] ) }}
+  outcomes   none
+  resource   { meas: 6·n+7, frame: 9·n+7, magicT: 0, synthEps: 0 }
+

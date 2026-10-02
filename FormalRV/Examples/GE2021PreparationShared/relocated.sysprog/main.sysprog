@@ -1,0 +1,7 @@
+program[data: 0, ancilla: 50385, c: 19656, syndrome: 59656]:
+  @7 ns  call prepareYReturn(17, 13)
+  @11396327 ns  H  ancilla[17]
+  @11396367 ns  release_ancilla  count=729  ancilla[17:745]
+  @11396367 ns  call prepareYReturn(30000, 40000)
+  @22792687 ns  H  ancilla[30000]
+  @22792727 ns  release_ancilla  count=729  ancilla[30000:30728]

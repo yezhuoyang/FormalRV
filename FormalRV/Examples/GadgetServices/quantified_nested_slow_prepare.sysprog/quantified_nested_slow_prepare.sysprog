@@ -1,0 +1,11 @@
+machine { qubits: 2 total, factories: 2 total, max_parallel_gates: 1 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 1 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1750 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+spec pulse:
+  resource { qubits: 1 total, runtime: 1750 ns, gates: 1 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 0 qubits/us }
+spec batch:
+  resource { qubits: 2 total, runtime: 1000000000 ns, gates: 1 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 1 qubits/us }
+spec wrapper:
+  resource { qubits: 2 total, runtime: 1000000000 ns, gates: 1 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 1 qubits/us }
+spec program:
+  resource { qubits: 2 total, runtime: 1000000000 ns }
+params  n, m, epoch
+witness n=3, m=2, epoch=0

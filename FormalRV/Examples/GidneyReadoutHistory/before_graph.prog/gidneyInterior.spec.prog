@@ -1,0 +1,10 @@
+spec gidneyInterior:
+  ∀ x < 2^(3*i+5) .
+    requires   1 ≤ i  ∧  3*i + 5 ≤ dim
+
+    assumes    {{ |x⟩_q[0, 3*i+5) }}
+
+    ensures    {{ |vInt(i, x)⟩_q[0, 3*i+5) }}
+
+    outcomes   none
+

@@ -1,0 +1,2 @@
+spec surfaceRound:
+  resource { qubits: 6 total, runtime: 10840 ns, gates: 1 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 2 bits/us, qubit_routing_bandwidth: 9 qubits/us, ancilla_bandwidth: 2 qubits/us }

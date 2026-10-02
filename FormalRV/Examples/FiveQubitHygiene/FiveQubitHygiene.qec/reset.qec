@@ -1,0 +1,12 @@
+gadget reset[LogicData: 2, c: 12, ancilla: 19](qecParam0, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, FiveQubit[2] LogicData, FiveQubit[0] LogicalAncilla):
+  for 0 <= qecLoop1 < 1:
+    alloc ancilla[19*qecLoop1,19*qecLoop1 + 1)
+    prepare |+> -> ancilla[19*qecLoop1,19*qecLoop1 + 1)
+    alloc ancilla[19*qecLoop1 + 1,19*qecLoop1 + 7)
+    merged1 LogicDataMerged0 = merge Z[LogicData[qecLoop1 + qecParam0 + rv_database][0]] with ancilla[19*qecLoop1,19*qecLoop1 + 1) checks ancilla[19*qecLoop1 + 1,19*qecLoop1 + 7) -> c[6*qecLoop1,6*qecLoop1 + 6) commuting=proved
+    extract LogicDataMerged0[0][0] rounds=3 using ancilla[19*qecLoop1 + 7,19*qecLoop1 + 19) -> syndrome[12*qecLoop1,12*qecLoop1 + 12)
+    decode rounds=3 syndrome[12*qecLoop1,12*qecLoop1 + 12)
+    decode rounds=3 c[6*qecLoop1,6*qecLoop1 + 6)
+    Z[LogicData[qecLoop1 + qecParam0 + rv_database][0]] = split LogicDataMerged0
+    frame on c[6*qecLoop1 + 4,6*qecLoop1 + 6) X[LogicData[qecLoop1 + qecParam0 + rv_database][0]]
+

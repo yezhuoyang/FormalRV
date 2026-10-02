@@ -1,0 +1,5 @@
+gadget prepConst[q: q + 2*bits + 1](bits, q, c):
+  for 0 <= b < bits:
+    if (c >> b) % 2 = 1:
+      X(q+2·b+2)
+

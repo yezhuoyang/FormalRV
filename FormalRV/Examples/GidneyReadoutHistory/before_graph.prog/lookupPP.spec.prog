@@ -1,0 +1,27 @@
+spec lookupPP:
+  ∀α .
+    requires     0 < a ∧ 0 < W ∧ 0 < posStride
+                 ∧ posBase + posStride*W ≤ addrBase ∧ addrBase + a ≤ ppBase
+                 ∧ ppBase + 2^a ≤ dim ∧ cb + 2^a - a - 1 ≤ dim
+                 ∧ ppBase + 2^a ≤ cb
+    assumes      {{ Σ z < 2^dim . (Σ addr < 2^a . (Σ y < 2^W . α(z + 2^dim*(addr + 2^a*y)) * (
+                      |z⟩_q[0, cb)
+                      ⊗ |z >> (cb + (2^a - a - 1))⟩_q[cb + (2^a - a - 1), dim)
+                      ⊗ |addr⟩_q[addrBase, addrBase+a)
+                      ⊗ |y⟩_q[posBase, posBase + posStride*W : posStride)
+                      ⊗ |0⟩_q[ppBase, ppBase+2^a)
+                      ⊗ |0⟩_q[cb, cb + (2^a - a - 1)) ))) }}
+    ensures      {{ Σ z < 2^dim . (Σ addr < 2^a . (Σ y < 2^W . α(z + 2^dim*(addr + 2^a*y)) * (
+                      |z⟩_q[0, cb)
+                      ⊗ |z >> (cb + (2^a - a - 1))⟩_q[cb + (2^a - a - 1), dim)
+                      ⊗ |addr⟩_q[addrBase, addrBase+a)
+                      ⊗ |bitXor(W, y, lookupVal(a, W, tOff, addr))⟩_q[posBase, posBase + posStride*W : posStride)
+                      ⊗ |0⟩_q[ppBase, ppBase+2^a) ))) }}
+    outcomes     none
+    resource     { toffoli:  toffLk(a),
+                   t:        7*toffLk(a),
+                   rot:      0,
+                   meas:     toffLk(a),
+                   clifford: cliffLk(a, W, tOff) }
+
+

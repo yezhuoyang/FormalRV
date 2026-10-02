@@ -1,0 +1,5 @@
+gadget ccMajChainInv[LogicData: 1, c: 2460*qecParam7, ancilla: 2510*qecParam7](qecParam7, qecParam8, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, Surface[1] LogicData, Surface[0] LogicalAncilla):
+  for 0 <= rv_d0 < qecParam7:
+    for qecParam7 - (rv_d0 + 1) <= k < qecParam7 - (rv_d0 + 1) + 1:
+      ccMAJinv(2*k + qecParam8, 2*k + qecParam8 + 1, 2*k + qecParam8 + 2, rv_database, 2510*rv_d0, 25*rv_d0, 2160*rv_d0, 300*rv_d0, LogicData, LogicalAncilla)
+

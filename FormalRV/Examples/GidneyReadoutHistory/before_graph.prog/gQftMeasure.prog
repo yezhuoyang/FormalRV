@@ -1,0 +1,12 @@
+gadget gQftMeasure[q: top, c: cb + w + (w-1)*(g-1)](base, w, gradBase, g, cb):
+  gQftStage(base, w-1, cb) @ id()
+  for 1 ≤ u < w:
+    for 1 ≤ d < min(g, u+1):
+      when c[cb + u - d]:
+        CX(base + w - 1 - u, gradBase + 3*(g - d - 1))
+    gidneyAddNoCarry(g, cb + w + (u-1)*(g-1)) @ shift(gradBase)
+    for 1 ≤ d < min(g, u+1):
+      when c[cb + u - d]:
+        CX(base + w - 1 - u, gradBase + 3*(g - d - 1))
+    gQftStage(base, w - 1 - u, cb + u) @ id()
+

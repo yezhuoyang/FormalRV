@@ -1,0 +1,20 @@
+gadget fill[LogicData: 1, c: b*30 + 60, ancilla: b*31 + 62](b, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, Surface[1] LogicData, Surface[0] LogicalAncilla):
+  for 0 <= j < b:
+    alloc ancilla[j*31,j*31 + 1)
+    prepare |+> -> ancilla[j*31,j*31 + 1)
+    alloc ancilla[j*31 + 1,j*31 + 7)
+    merged1 LogicDataMerged0 = merge Z[LogicData[rv_database][0]] with ancilla[j*31,j*31 + 1) checks ancilla[j*31 + 1,j*31 + 7) -> c[j*6,j*6 + 6) commuting=proved
+    extract LogicDataMerged0[0][0] rounds=3 using ancilla[j*31 + 7,j*31 + 31) -> syndrome[j*24,j*24 + 24)
+    decode rounds=3 syndrome[j*24,j*24 + 24)
+    decode rounds=3 c[j*6,j*6 + 6)
+    Z[LogicData[rv_database][0]] = split LogicDataMerged0
+  for 0 <= i < 2:
+    alloc ancilla[b*31 + i*31,b*31 + i*31 + 1)
+    prepare |+> -> ancilla[b*31 + i*31,b*31 + i*31 + 1)
+    alloc ancilla[b*31 + i*31 + 1,b*31 + i*31 + 7)
+    merged1 LogicDataMerged1 = merge Z[LogicData[rv_database][0]] with ancilla[b*31 + i*31,b*31 + i*31 + 1) checks ancilla[b*31 + i*31 + 1,b*31 + i*31 + 7) -> c[b*6 + i*6,b*6 + i*6 + 6) commuting=proved
+    extract LogicDataMerged1[0][0] rounds=3 using ancilla[b*31 + i*31 + 7,b*31 + i*31 + 31) -> syndrome[b*24 + i*24,b*24 + i*24 + 24)
+    decode rounds=3 syndrome[b*24 + i*24,b*24 + i*24 + 24)
+    decode rounds=3 c[b*6 + i*6,b*6 + i*6 + 6)
+    Z[LogicData[rv_database][0]] = split LogicDataMerged1
+

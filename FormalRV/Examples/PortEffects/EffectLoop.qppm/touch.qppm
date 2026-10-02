@@ -1,0 +1,2 @@
+gadget touch():
+  measure Z data[0] -> m[0]

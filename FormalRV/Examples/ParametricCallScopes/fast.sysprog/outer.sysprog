@@ -1,0 +1,4 @@
+gadget outer[data: 2, ancilla: 0, c: 0, syndrome: 0](q,n) spans 100*n*n ns:
+  for 0 <= i < n every 100*n ns:
+    @0 ns  call pulse(q,i+1)
+

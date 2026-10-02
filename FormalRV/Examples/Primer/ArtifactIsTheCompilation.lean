@@ -1,7 +1,7 @@
 /-
   FormalRV.Examples.Primer.ArtifactIsTheCompilation
   ─────────────────────────────────────────────────
-  **`01_primer` IS A LIBRARY, AND A LIBRARY HAS NO TOP-LEVEL PROGRAM.**
+  **`primer` IS A LIBRARY, AND A LIBRARY HAS NO TOP-LEVEL PROGRAM.**
 
   ★★ BOTH SIDES ARE PARSES OF FILES ON DISK.  The left is `prog_def`'s parse of the `.prog` that
   this example's `Proof.lean` proves its triple about; the right is `qppm_file_def`'s parse of the
@@ -36,13 +36,13 @@ open FormalRV.Shor.Program.GateLang FormalRV.Descent FormalRV.QParamPPM
 open FormalRV.QParamSpecPPM.DJTransport (compilePPM railNorm)
 
 
-prog_def primerProgC from "FormalRV/Examples/Primer/01_primer.prog"
+prog_def primerProgC from "FormalRV/Examples/Primer/primer.prog"
 
-qppm_file_def primerQppm from "FormalRV/Examples/Primer/01_primer.qppm"
+qppm_file_def primerQppm from "FormalRV/Examples/Primer/primer.qppm"
 
 /-! ## §1 ⚠⚠ WHY THERE IS NO `primer_artifact_is_the_compilation`
 
-`01_primer`'s `prog` is `.nop` on BOTH sides, so
+`primer`'s `prog` is `.nop` on BOTH sides, so
 
     (compilePPM primerProgC).map railNorm = some primerQppm.prog
 

@@ -1,0 +1,10 @@
+spec finalCxCascade:
+  ∀ x < 2^(3*n-1) .
+    requires   1 ≤ n  ∧  3*n - 1 ≤ dim
+
+    assumes    {{ |x⟩_q[0, 3*n-1) }}
+
+    ensures    {{ |vCas(n, x)⟩_q[0, 3*n-1) }}
+
+    outcomes   none
+

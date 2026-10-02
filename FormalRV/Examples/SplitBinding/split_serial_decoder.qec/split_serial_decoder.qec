@@ -1,0 +1,8 @@
+
+codes:
+  ZZ [[2,1,1]]:
+    stab    Z[0]Z[1]
+    logX[0] X[0]X[1]
+    logZ[0] Z[0]
+  ZZMerge = canonical_product base=ZZ factors=1 requires=commuting_factors(P) blocks=distinct(family,block) n=sum(n)+1 k=sum(k)-rank(P_mod_base_checks) distance=unclaimed ancillas=1 checks=(base_checks,P*X[a],X[a]) check_signs=decoded_outcomes check_scope=(P*X[a],X[a]) check_prepare=|+> check_read=X split=Z
+

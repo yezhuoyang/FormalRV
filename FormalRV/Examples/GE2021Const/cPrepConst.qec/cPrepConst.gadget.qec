@@ -1,0 +1,7 @@
+gadget cPrepConst[LogicData: 1, c: 0, ancilla: 0](addBase, cst, n, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, Surface[dataBlocks] LogicData, Surface[0] LogicalAncilla):
+  for 0 <= i < n:
+    for 0 <= rv_g0 < cst/2^i%2:
+      frame X[LogicData[rv_database + addBase + i][0]]
+    for 0 <= rv_e0 < 1 - cst/2^i%2:
+      skip
+

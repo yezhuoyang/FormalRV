@@ -1,0 +1,3 @@
+program[data: 6, ancilla: 0, c: 0, syndrome: 0]:
+  @0 ns  route  data[0:2]
+  @1500 ns  route  data[3:5]

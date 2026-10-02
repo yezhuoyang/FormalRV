@@ -1,0 +1,3 @@
+program[data: 0, ancilla: 4, c: 0, syndrome: 0]:
+  @0 ns  call delayedPair(0)
+  @1000 ns  call delayedPair(2)

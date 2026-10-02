@@ -1,0 +1,2 @@
+spec checkZ:
+  resource { qubits: 5 total, runtime: 5800 ns, gates: 1 total, factories: 0 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 5 qubits/us, ancilla_bandwidth: 1 qubits/us }

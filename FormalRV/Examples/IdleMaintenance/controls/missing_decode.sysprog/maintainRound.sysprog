@@ -1,0 +1,3 @@
+gadget maintainRound[data: 4, ancilla: 2, c: 0, syndrome: 2](d, a, s) spans 11700 ns:
+  @0 ns  call checkX(d, a, s)
+  @5900 ns  call checkZ(d, a + 1, s + 1)

@@ -1,0 +1,6 @@
+gadget compareConst[q: base + 2*bits + 1](bits, base, N, flag):
+  prepConst(bits, base, 2^(bits)-N) @ id()
+  majChain(bits, base) @ id()
+  CX(base+2*bits, flag)
+  majChainInv(bits, base) @ id()
+  prepConst(bits, base, 2^(bits)-N) @ id()

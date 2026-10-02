@@ -1,0 +1,3 @@
+spec !ctl!prepMasked:
+  resource   { meas: 42·bits, frame: 39·bits, magicT: 7·bits, synthEps: 0 }
+

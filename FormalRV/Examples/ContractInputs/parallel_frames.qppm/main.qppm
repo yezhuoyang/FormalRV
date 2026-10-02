@@ -1,0 +1,3 @@
+program[q: 2, c: 0]:
+  flip(0)
+  flip(1)

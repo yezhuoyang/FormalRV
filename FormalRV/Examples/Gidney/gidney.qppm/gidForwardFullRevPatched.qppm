@@ -1,0 +1,4 @@
+gadget gidForwardFullRevPatched(n):
+  gidLastRevPatched(n-1) @ id()
+  gidPropRevPatched(n-1) @ id()
+

@@ -1,0 +1,5 @@
+program[q: 1, c: 8*r, anc: 0] (Surface[1] M):
+  extract M[0][0] rounds=r -> c[0, 8*r)
+  decode  rounds=r         c[0, 8*r)
+
+resource { merges: 0, extracts: 1, decodes: 1 }

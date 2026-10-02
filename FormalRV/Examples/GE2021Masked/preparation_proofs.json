@@ -1,0 +1,7 @@
+{
+  "FormalRV.Examples.GE2021Masked.PreparationInput": "compiler/_scratch/resource-review/masked-preparation-input.log",
+  "FormalRV.Examples.GE2021Masked.PreparationBoundary": "compiler/_scratch/resource-review/masked-preparation-boundary.log",
+  "FormalRV.QParamSpecSys.PublicGadgetStack": "compiler/_scratch/resource-review/public-gadget-stack.log",
+  "FormalRV.Examples.GE2021Masked.PreparationCaller": "compiler/_scratch/resource-review/masked-preparation-caller.log",
+  "FormalRV.Examples.GE2021Masked.PreparationArguments": "compiler/_scratch/resource-review/masked-preparation-arguments.log"
+}

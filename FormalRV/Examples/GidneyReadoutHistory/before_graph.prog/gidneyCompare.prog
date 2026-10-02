@@ -1,0 +1,17 @@
+gadget gidneyCompare[q: 3*n+3, c: cb+n](n, cb):
+  gidneyForward(n) @ id()
+  CX(3*(n-1)+2, 3*n+2)
+  Z(3*n+2)
+  CX(3*(n-1)+2, 3*n+2)
+  for 0 ≤ k < n:
+    if k ≠ 0:
+      CX(3*(n-1-k)+2, 3*(n-k)+1)
+      CX(3*(n-1-k)+2, 3*(n-k))
+    if n-1-k ≠ 0:
+      CX(3*(n-2-k)+2, 3*(n-1-k)+2)
+    H(3*(n-1-k)+2)
+    measure (3*(n-1-k)+2) ↦ c[cb+k]
+    when c[cb+k]:
+      CZ(3*(n-1-k), 3*(n-1-k)+1)
+      X(3*(n-1-k)+2)
+

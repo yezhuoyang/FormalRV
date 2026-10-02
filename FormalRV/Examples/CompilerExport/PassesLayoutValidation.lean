@@ -20,7 +20,7 @@ model satisfying the encoding interface and every parameter point where the oper
 valid (`LeavesOK`).  `PassesGeneralCode` instantiates that for the [[5,1,3]] receipt.
 
 The artifacts cover single and multi-block measurements with symbolically aliased blocks
-(`20_ZZmerge`), conditional frames, loops (`92_PauliLoop`, `30_LoopMerge`, `ArtifactLoop`),
+(`ZZmerge`), conditional frames, loops (`PauliLoop`, `LoopMerge`, `ArtifactLoop`),
 codes other than the surface code (`ArtifactGeneralCode`, `ArtifactEncoded`), and magic-state
 and stabilizer-state preparations on source ancilla ports, repeated (`ArtifactRepeatPreparation`),
 under runtime guards (`ArtifactGuardedPreparation`, `ArtifactGuardedOverwrite`), and a
@@ -63,10 +63,10 @@ def validateTarget (p : QParamPPMAST) (t : FormalRV.QParamQEC.Syntax.File) : Boo
       code.stabs.length code.k (fun _ ↦ none) (.lit 0) p t.body
   | _ => false
 
-/-! ### `90_Pauli` -/
+/-! ### `Pauli` -/
 
-artifact_text_def pauliQppm from "FormalRV/Examples/Pauli/90_Pauli.qppm"
-artifact_text_def pauliQec from "FormalRV/Examples/Pauli/90_Pauli.qec"
+artifact_text_def pauliQppm from "FormalRV/Examples/Pauli/Pauli.qppm"
+artifact_text_def pauliQec from "FormalRV/Examples/Pauli/Pauli.qec"
 artifact_qec_def pauliTarget := ArtifactRead.target pauliQec
 passes_body_def pauliBody := sourceBody pauliQppm
 
@@ -83,10 +83,10 @@ theorem pauli_source : sourceBody pauliQppm = some pauliBody := by
 
 theorem pauli_valid : validateTarget pauliBody pauliTarget = true := by decide +kernel
 
-/-! ### `91_PauliSeq` -/
+/-! ### `PauliSeq` -/
 
-artifact_text_def pauliSeqQppm from "FormalRV/Examples/PauliSeq/91_PauliSeq.qppm"
-artifact_text_def pauliSeqQec from "FormalRV/Examples/PauliSeq/91_PauliSeq.qec"
+artifact_text_def pauliSeqQppm from "FormalRV/Examples/PauliSeq/PauliSeq.qppm"
+artifact_text_def pauliSeqQec from "FormalRV/Examples/PauliSeq/PauliSeq.qec"
 artifact_qec_def pauliSeqTarget := ArtifactRead.target pauliSeqQec
 passes_body_def pauliSeqBody := sourceBody pauliSeqQppm
 
@@ -103,10 +103,10 @@ theorem pauliSeq_source : sourceBody pauliSeqQppm = some pauliSeqBody := by
 
 theorem pauliSeq_valid : validateTarget pauliSeqBody pauliSeqTarget = true := by decide +kernel
 
-/-! ### `92_PauliLoop` -/
+/-! ### `PauliLoop` -/
 
-artifact_text_def pauliLoopQppm from "FormalRV/Examples/PauliLoop/92_PauliLoop.qppm"
-artifact_text_def pauliLoopQec from "FormalRV/Examples/PauliLoop/92_PauliLoop.qec"
+artifact_text_def pauliLoopQppm from "FormalRV/Examples/PauliLoop/PauliLoop.qppm"
+artifact_text_def pauliLoopQec from "FormalRV/Examples/PauliLoop/PauliLoop.qec"
 artifact_qec_def pauliLoopTarget := ArtifactRead.target pauliLoopQec
 passes_body_def pauliLoopBody := sourceBody pauliLoopQppm
 
@@ -123,10 +123,10 @@ theorem pauliLoop_source : sourceBody pauliLoopQppm = some pauliLoopBody := by
 
 theorem pauliLoop_valid : validateTarget pauliLoopBody pauliLoopTarget = true := by decide +kernel
 
-/-! ### `93_PauliCond` -/
+/-! ### `PauliCond` -/
 
-artifact_text_def pauliCondQppm from "FormalRV/Examples/PauliCond/93_PauliCond.qppm"
-artifact_text_def pauliCondQec from "FormalRV/Examples/PauliCond/93_PauliCond.qec"
+artifact_text_def pauliCondQppm from "FormalRV/Examples/PauliCond/PauliCond.qppm"
+artifact_text_def pauliCondQec from "FormalRV/Examples/PauliCond/PauliCond.qec"
 artifact_qec_def pauliCondTarget := ArtifactRead.target pauliCondQec
 passes_body_def pauliCondBody := sourceBody pauliCondQppm
 
@@ -143,10 +143,10 @@ theorem pauliCond_source : sourceBody pauliCondQppm = some pauliCondBody := by
 
 theorem pauliCond_valid : validateTarget pauliCondBody pauliCondTarget = true := by decide +kernel
 
-/-! ### `10_DJ` -/
+/-! ### `DJ` -/
 
-artifact_text_def djQppm from "FormalRV/Examples/QParamPPM/10_DJ.qppm"
-artifact_text_def djQec from "FormalRV/Examples/QParamPPM/10_DJ.qec"
+artifact_text_def djQppm from "FormalRV/Examples/QParamPPM/DJ.qppm"
+artifact_text_def djQec from "FormalRV/Examples/QParamPPM/DJ.qec"
 artifact_qec_def djTarget := ArtifactRead.target djQec
 passes_body_def djBody := sourceBody djQppm
 
@@ -163,10 +163,10 @@ theorem dj_source : sourceBody djQppm = some djBody := by
 
 theorem dj_valid : validateTarget djBody djTarget = true := by decide +kernel
 
-/-! ### `20_ZZmerge` -/
+/-! ### `ZZmerge` -/
 
-artifact_text_def zzMergeQppm from "FormalRV/Examples/QParamPPM/20_ZZmerge.qppm"
-artifact_text_def zzMergeQec from "FormalRV/Examples/QParamPPM/20_ZZmerge.qec"
+artifact_text_def zzMergeQppm from "FormalRV/Examples/QParamPPM/ZZmerge.qppm"
+artifact_text_def zzMergeQec from "FormalRV/Examples/QParamPPM/ZZmerge.qec"
 artifact_qec_def zzMergeTarget := ArtifactRead.target zzMergeQec
 passes_body_def zzMergeBody := sourceBody zzMergeQppm
 
@@ -183,10 +183,10 @@ theorem zzMerge_source : sourceBody zzMergeQppm = some zzMergeBody := by
 
 theorem zzMerge_valid : validateTarget zzMergeBody zzMergeTarget = true := by decide +kernel
 
-/-! ### `30_LoopMerge` -/
+/-! ### `LoopMerge` -/
 
-artifact_text_def loopMergeQppm from "FormalRV/Examples/QParamPPM/30_LoopMerge.qppm"
-artifact_text_def loopMergeQec from "FormalRV/Examples/QParamPPM/30_LoopMerge.qec"
+artifact_text_def loopMergeQppm from "FormalRV/Examples/QParamPPM/LoopMerge.qppm"
+artifact_text_def loopMergeQec from "FormalRV/Examples/QParamPPM/LoopMerge.qec"
 artifact_qec_def loopMergeTarget := ArtifactRead.target loopMergeQec
 passes_body_def loopMergeBody := sourceBody loopMergeQppm
 

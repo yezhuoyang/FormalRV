@@ -1,0 +1,4 @@
+program[LogicData: 3*n, c: 280*n + 5196*(n - 1) + 1218*(n - 2) + 4128, ancilla: 282*n + 5302*(n - 1) + 1245*(n - 2) + 4216] (Surface[3*n] LogicData, Surface[3*n + 53*(n - 1) + 13*(n - 2) + 43] LogicalAncilla):
+  gidneyAddMeasured(n, 3*n, 0, 0, 0, 0, 0, LogicData, LogicalAncilla)
+
+resource { merges: 227, extracts: 227, decodes: 454, allocs: 566, magic: 21, frames: 252, ppmrots: 0, log_meas: 0, calls: 11, loops: 9, guards: 24, preps: 91 }

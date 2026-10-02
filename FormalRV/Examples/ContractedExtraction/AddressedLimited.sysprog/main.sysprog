@@ -1,0 +1,31 @@
+program[data: 21, ancilla: 103, c: 85, syndrome: 85]:
+  @0 ns  request_ancilla  count=1  ancilla[0]
+  for 0 <= rv_plus < 1 every 5 ns:
+    @20 ns  H  ancilla[rv_plus]
+  @25 ns  request_ancilla  count=6  ancilla[1:6]
+  for 0 <= rv_s < 3 every 231 ns:
+    @45 ns  H  ancilla[rv_s*2 + 1]
+    @50 ns  route  ancilla[rv_s*2 + 1], ancilla[0], data[0:2]
+    @63 ns  CZ  ancilla[rv_s*2 + 1], Z data[0]
+    @70 ns  CZ  ancilla[rv_s*2 + 1], Z data[1]
+    @77 ns  CZ  ancilla[rv_s*2 + 1], Z data[2]
+    @84 ns  CNOT  ancilla[rv_s*2 + 1], ancilla[0]
+    @91 ns  measure  basis=X  ancilla[rv_s*2 + 1]  -> c[rv_s*2]
+    @171 ns  H  ancilla[rv_s*2 + 2]
+    @176 ns  route  ancilla[rv_s*2 + 2], ancilla[0]
+    @189 ns  CNOT  ancilla[rv_s*2 + 2], ancilla[0]
+    @196 ns  measure  basis=X  ancilla[rv_s*2 + 2]  -> c[rv_s*2 + 1]
+  @738 ns  request_ancilla  count=24  ancilla[7]
+  @758 ns  idle_extract  patches=1  rounds=3  data[0:6], ancilla[7:30]  -> syndrome[0:17], syndrome[18:20]
+  for 1 <= rv_maint_patch < 3 every 486 ns:
+    for 0 <= rv_maint_data_present < 1 - (1 - rv_maint_patch*7) every 486 ns:
+      @1142 ns  request_ancilla  count=24  ancilla[rv_maint_patch*24 + 31]
+      @1162 ns  idle_extract  patches=1  rounds=3  data[rv_maint_patch*7:rv_maint_patch*7 + 6], ancilla[rv_maint_patch*24 + 31:rv_maint_patch*24 + 54]  -> syndrome[rv_maint_patch*21 + 21:rv_maint_patch*21 + 41]
+      @1546 ns  release_ancilla  count=24  ancilla[rv_maint_patch*24 + 31]
+      @1546 ns  syndrome[rv_maint_patch*21 + 21:rv_maint_patch*21 + 41] -> decode_syndrome  rounds=3  input_ns=42 ns
+  @2114 ns  syndrome[0:17], syndrome[18:20] -> decode_syndrome  rounds=3  input_ns=42 ns
+  @2196 ns  c[0:5] -> decode_syndrome  rounds=3
+  @2236 ns  measure  basis=Z  ancilla[0]  -> c[84]
+  @2316 ns  release_ancilla  count=24  ancilla[7]
+  @2316 ns  release_ancilla  count=6  ancilla[1:6]
+  @2316 ns  release_ancilla  count=1  ancilla[0]

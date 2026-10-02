@@ -1,0 +1,7 @@
+gadget prepConst[LogicData: m + rec, c: 0, ancilla: 0](bits, q, c, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, Surface[m + rec] LogicData, Surface[309*(bits*m) + 1912*(bits^2*m) + 18*m + 9*(m/2)] LogicalAncilla):
+  for 0 <= b < bits:
+    for 0 <= rv_g0 < c/2^b%2:
+      frame X[LogicData[2*b + q + rv_database + 2][0]]
+    for 0 <= rv_e0 < 1 - c/2^b%2:
+      skip
+

@@ -1,0 +1,5 @@
+gadget !ctl!condAdd(bits, q, c, flag, __cw, __anc):
+  !ctl!prepMasked(bits, q, c, flag, __cw, __anc) @ id()
+  !ctl!adder(bits, q, __cw, __anc) @ id()
+  !ctl!prepMasked(bits, q, c, flag, __cw, __anc) @ id()
+

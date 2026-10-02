@@ -1,0 +1,3 @@
+spec MAJinv:
+  resource   { meas: 50, frame: 50, magicT: 7, synthEps: 0 }
+

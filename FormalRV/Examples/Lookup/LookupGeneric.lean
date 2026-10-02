@@ -2,7 +2,7 @@
   **THE `lookup` ROW, AS A REDUCTION TO THE `unaryQROMCoh` ROW — GENERIC IN THE LAYOUT, IN `d`,
   IN `W`, IN `dim`, IN THE TABLE, IN THE `DefEnv` AND IN THE FUEL.**
 
-  `40_Lookup.prog`'s `program lookup` body is TWO lines: `X(ctlW)` and one call to
+  `Lookup.prog`'s `program lookup` body is TWO lines: `X(ctlW)` and one call to
   `unaryQROMCoh` at `cb = ctlW + 1` (`lkProgC_pin` — the `.prog` TEXT writes `0`).  Its spec differs
   from `unaryQROMCoh`'s in exactly two places, and both are handled here:
 
@@ -58,8 +58,8 @@ noncomputable def xorECoh : SExpr :=
 Without the two `qparmspec_def`s below the rows proved here would be proved and UNCOUNTED; the two
 `rfl` pins are what stops them from being about a second, drifting parse. -/
 
-qparmspec_def lkLookupReqHere from "FormalRV/Examples/Lookup/40_Lookup.prog" for "lookup"
-qparmspec_def lkCohReqHere from "FormalRV/Examples/Lookup/40_Lookup.prog"
+qparmspec_def lkLookupReqHere from "FormalRV/Examples/Lookup/Lookup.prog" for "lookup"
+qparmspec_def lkCohReqHere from "FormalRV/Examples/Lookup/Lookup.prog"
   for "unaryQROMCoh"
 
 theorem lkLookupReqHere_is_the_corpus_req : lkLookupReqHere = lkLookupReq := rfl

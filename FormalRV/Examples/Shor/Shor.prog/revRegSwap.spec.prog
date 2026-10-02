@@ -1,0 +1,11 @@
+spec revRegSwap:
+  ∀ u < 2^n . ∀ v < 2^n .
+    requires   0 < n
+               ∧  (oA + n ≤ oB  ∨  oB + n ≤ oA)
+               ∧  oA + n ≤ dim  ∧  oB + n ≤ dim
+    assumes    {{ |u⟩_q[oA, oA+n) ⊗ |v⟩_q[oB, oB+n) }}
+    ensures    {{ |rev(n, v)⟩_q[oA, oA+n) ⊗ |rev(n, u)⟩_q[oB, oB+n) }}
+    outcomes   none
+    resource   { toffoli: 0, t: 0, clifford: 3 * n, rot: 0, meas: 0,
+                 depth: 3, width: n, ops: 3 * n }
+

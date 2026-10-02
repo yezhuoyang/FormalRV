@@ -7,8 +7,8 @@ import FormalRV.QParamSpecPPM.FromQppm
 /-!
 # `mz` ⊨ ITS `.qppm` SPEC — the first `ppmSpecSat` row closed by LOCAL PPM correctness
 
-★★★★ **WHAT THIS FILE PROVES.**  The gadget `mz(q0, cb)` of `01_primer.qppm` (and, byte for
-byte, of `10_DJ.qppm`) is
+★★★★ **WHAT THIS FILE PROVES.**  The gadget `mz(q0, cb)` of `primer.qppm` (and, byte for
+byte, of `DJ.qppm`) is
 
     measure Z[q0] -> c[cb]; if c[cb] { frame X[q0] }
 
@@ -67,18 +67,18 @@ open Matrix
 
 /-! ## §1 THE ARTIFACTS — the gadget body, pinned to BOTH parses -/
 
-qppm_file_def primerQppm from "FormalRV/Examples/Primer/01_primer.qppm"
+qppm_file_def primerQppm from "FormalRV/Examples/Primer/primer.qppm"
 
 /-- The body of `mz(q0, cb)` as the parser produces it.  ⚠ A transcription — pinned below. -/
 def mzBodyP : QParamPPMAST :=
   .app (.measP [⟨.var "q0", .z, .q⟩] ⟨.var "cb", .c⟩)
        (.cond ⟨.var "cb", .c⟩ (.frameP [⟨.var "q0", .x, .q⟩]))
 
-/-- ★ `01_primer.qppm` declares `mz` with exactly this body. -/
+/-- ★ `primer.qppm` declares `mz` with exactly this body. -/
 theorem mz_body_in_primer :
     primerQppm.gadgets.find? (·.name == "mz") = some ⟨"mz", ["q0", "cb"], mzBodyP⟩ := rfl
 
-/-- ★ `10_DJ.qppm` declares the SAME `mz`, byte for byte (memory: two papers share gadgets, so
+/-- ★ `DJ.qppm` declares the SAME `mz`, byte for byte (memory: two papers share gadgets, so
 share the proof). -/
 theorem mz_body_in_dj :
     djQppm.gadgets.find? (·.name == "mz") = some ⟨"mz", ["q0", "cb"], mzBodyP⟩ := rfl

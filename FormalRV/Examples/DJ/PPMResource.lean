@@ -1,12 +1,12 @@
 /-
   FormalRV.Examples.DJ.PPMResource
   ───────────────────────────────────
-  **`ex_DJ.qppm`'s SPEC, PROVED AS FAR AS THE ARTIFACT STATES ONE — and the answer to "can you
+  **`DJLegacy.qppm`'s SPEC, PROVED AS FAR AS THE ARTIFACT STATES ONE — and the answer to "can you
   fully prove it?" is NO, for two independent reasons, NEITHER of which is that the proof is hard.**
 
   ## ⚠⚠⚠ (1) THE SEMANTIC COLUMNS DO NOT EXIST
 
-  `FormalRV/Examples/DJ/DJ.prog` — the source `ex_DJ.qppm` is compiled from — carries **no `spec`
+  `FormalRV/Examples/DJ/DJLegacy.prog` — the source `DJLegacy.qppm` is compiled from — carries **no `spec`
   block at all**.  So the emitter derived a `resource` line and nothing else, and the artifact's
   two spec blocks read, in full:
 
@@ -17,13 +17,13 @@
 
   ⇒ **`qppm_spec_def` REFUSES this file** — *"spec `program`: no `requires` line"*.  There is no
   `assumes`, no `ensures`, no `outcomes`.  `ppmSpecSat` cannot be STATED from it, so "prove
-  `ex_DJ`'s spec" is a COUNTING obligation, not a quantum-semantics one, and the rotation-gadget
+  `DJLegacy`'s spec" is a COUNTING obligation, not a quantum-semantics one, and the rotation-gadget
   machinery a semantic claim would need is not what this file asks for.  §3 pins the absence.
 
-  ⚠ ITS SIBLING IS A DIFFERENT FILE.  `10_DJ.qppm` — the same circuit, compiled from
-  `FormalRV/Examples/DJ/10_DJ.prog` — DOES carry `requires`/`assumes`/`ensures`/
-  `outcomes`.  `ex_*` and `NN_*` are two lineages with two sources; `ex_DJ.qppm` is not built from
-  `10_DJ.prog` and never was.
+  ⚠ ITS SIBLING IS A DIFFERENT FILE.  `DJ.qppm` — the same circuit, compiled from
+  `FormalRV/Examples/DJ/DJ.prog` — DOES carry `requires`/`assumes`/`ensures`/
+  `outcomes`.  `ex_*` and `NN_*` are two lineages with two sources; `DJLegacy.qppm` is not built from
+  `DJ.prog` and never was.
 
   ## ⚠⚠⚠ (2) THE RESOURCE COLUMN IS NOT KERNEL-CHECKABLE
 
@@ -39,13 +39,13 @@
 
   ## ⚠⚠⚠⚠ THE PREDECESSOR REACHED THE WRONG VERDICT, AND ITS OWN MARGIN SAYS WHY
 
-  `PPM/Proofs/ExDJResource.lean` (deleted by `fc401acd`) was headed **"`ex_DJ.qppm`'s PROGRAM
+  `PPM/Proofs/ExDJResource.lean` (deleted by `fc401acd`) was headed **"`DJLegacy.qppm`'s PROGRAM
   RESOURCE LINE IS FALSE FOR `n ≥ 2` — machine-checked"**, on this table:
 
       n = 1 :  declared 25   counted 25    ✓        n = 3 :  declared 63   counted 51    ✗
       n = 2 :  declared 44   counted 38    ✗        n = 4 :  declared 82   counted 64    ✗
 
-  ★★ **THE COUNTED COLUMN IS NOT A FUNCTION OF `n`.**  `ex_DJ`'s oracle is
+  ★★ **THE COUNTED COLUMN IS NOT A FUNCTION OF `n`.**  `DJLegacy`'s oracle is
   `for i < n: if (a >> i) % 2 = 1: CX(i, n)`, so the ground count depends on `a` — and that table
   was taken along a line of FIXED `a` (popcount 1) and read as a law in `n`.  Re-measured at eleven
   points with BOTH parameters varied, the law is
@@ -62,8 +62,8 @@
   because which arm survives depends on the parameter point and an allocator that under-counts
   hands out a wire twice.  The fault was never in the artifact.
 
-  ⚠ THIRD OCCURRENCE OF THIS TRAP.  `93_PauliCond`'s margin records it for `clifford`,
-  `94_PauliCall` fell into it a second time, and the deleted file — whose own docstring says *"fit
+  ⚠ THIRD OCCURRENCE OF THIS TRAP.  `PauliCond`'s margin records it for `clifford`,
+  `PauliCall` fell into it a second time, and the deleted file — whose own docstring says *"fit
   at ≥3 points, and never at a symmetric one"* — then fit four points along a line that held the
   branch parameter fixed.  **A ceiling over a compile-time branch cannot be fitted by varying only
   the loop bound.**
@@ -84,7 +84,7 @@ open FormalRV.QParamSpecPPM
 
 /-! ## §1 THE BINDING — the parse of the shipped artifact, not a transcription -/
 
-qppm_file_def exDJ from "FormalRV/Examples/DJ/ex_DJ.qppm"
+qppm_file_def exDJ from "FormalRV/Examples/DJ/DJLegacy.qppm"
 
 /-- A parameter point.  ⚠ `rec` is the record BASE; it moves the record band and must not move the
 measurement count, which §2 exercises by varying it. -/
@@ -158,7 +158,7 @@ ground side is not the whole program and `≤` would hold for the wrong reason. 
 /-! ### §2d ★ `magicT: 0` IS THE TRUTH HERE, not an artefact of a weak counter
 
 ⚠ `Spec.lean`'s header records that `magicT` UNDER-counts in general (a depth-≥4 rotation consumes
-further magic with no `.useT`).  For `ex_DJ` it is nevertheless a real claim: the program is
+further magic with no `.useT`).  For `DJLegacy` it is nevertheless a real claim: the program is
 CLIFFORD — every rotation is π/2 or π/4 — so zero is the fact. -/
 
 #guard (costOf (lowerAt exDJ (pt 3 7 1) 64)).magicT == 0

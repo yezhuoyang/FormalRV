@@ -1,0 +1,6 @@
+gadget ctrlCompare[q: base + 2*bits + 1](bits, base, cst, ctrl, flag):
+  prepMasked(bits, base, 2^(bits)-cst, ctrl) @ id()
+  majChain(bits, base) @ id()
+  CX(base+2*bits, flag)
+  majChainInv(bits, base) @ id()
+  prepMasked(bits, base, 2^(bits)-cst, ctrl) @ id()

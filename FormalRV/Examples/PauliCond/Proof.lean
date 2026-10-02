@@ -7,8 +7,8 @@
   moved it to `FormalRV/PPM/Proofs/SmallProgSpecs.lean` — in a commit whose subject was about
   GE2021 and mentioned neither file — and `survey_basis_rows.py`'s own docstring records the cost:
   its six `_correct` theorems went UNSCANNED (`TOTAL proved 57 -> 51`, `basis 35/35 -> 34/35`) and
-  the script still exited 0.  It binds all five of `Corpus/Small/90_Pauli.prog`, `91_PauliSeq`,
-  `92_PauliLoop`, `93_PauliCond` and `94_PauliCall`, its namespace never stopped being
+  the script still exited 0.  It binds all five of `Corpus/Small/Pauli.prog`, `PauliSeq`,
+  `PauliLoop`, `PauliCond` and `PauliCall`, its namespace never stopped being
   `FormalRV.QParamSpec.Basis.Small`, and it imports NOTHING from PPM.
 
   ⚠⚠ **AND WHILE IT WAS DISPLACED IT SILENTLY STOPPED COMPILING.**  `1a71a7de` added
@@ -26,7 +26,7 @@
   program is one `X`, so the source triple can simply be PROVED, and then the `.qppm` obligation
   rests on nothing at all.
 
-  ⇒ with this, `90_Pauli` has every link discharged:
+  ⇒ with this, `Pauli` has every link discharged:
 
   | link | where |
   |---|---|
@@ -65,7 +65,7 @@ open FormalRV.Framework.BaseCom (c_eval)
 open FormalRV.QParamSpec.BasisRail
 
 
-qparmspec_def condReq from "FormalRV/Examples/PauliCond/93_PauliCond.prog" for "program"
+qparmspec_def condReq from "FormalRV/Examples/PauliCond/PauliCond.prog" for "program"
 
 
 theorem cond_binders : condReq.binders = [("v", some ((SExpr.lit 2).pow (.var "n")))] := rfl
@@ -146,7 +146,7 @@ open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.BQAlgo Matrix in
 open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.BQAlgo Matrix in
 /-- ★★★★★★ **THE CONSTANT-LOAD ROW, PROVED ONCE — A CALLER CITES IT, IT DOES NOT RE-DERIVE IT.**
 
-★★ THIS IS WHAT A GADGET SPEC IS FOR.  `93_PauliCond`'s program, `94_PauliCall`'s `loadConst`
+★★ THIS IS WHAT A GADGET SPEC IS FOR.  `PauliCond`'s program, `PauliCall`'s `loadConst`
 gadget and `94`'s program are THREE BLOCKS ABOUT ONE SEMANTIC FACT: a band-load that flips exactly
 the wires whose bit is set in a constant.  Proving each separately re-derives the adder every time
 somebody calls one — precisely what a contract exists to avoid.
@@ -196,7 +196,7 @@ theorem constLoad_row (b : SpecBlock) (de : DefEnv) (F : Nat) (c : Ctx) (dim W K
     · rw [condflip_ge K W _ w (by omega), writeBits_range, writeBits_range, if_neg hw, if_neg hw]
 
 open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.BQAlgo Matrix in
-/-- ★★★★★★ **`93_PauliCond`'s PROGRAM SATISFIES ITS FILE'S SPEC**, at a symbolic trip count AND a
+/-- ★★★★★★ **`PauliCond`'s PROGRAM SATISFIES ITS FILE'S SPEC**, at a symbolic trip count AND a
 symbolic constant — so neither the loop bound nor the conditional is instantiated away.
 
 ⚠ Stated over the `Com`-level fold, the form `Circ.toBaseCom`'s `forRange` arm produces; that is
@@ -238,7 +238,7 @@ theorem cond_pre_is_satisfiable (de : DefEnv) (fuel : Nat) :
   norm_num
 
 
-/-! ## §9 ★★★★★★ RUNG 5 — `94_PauliCall`, A GADGET CALL.  BOTH ROWS.
+/-! ## §9 ★★★★★★ RUNG 5 — `PauliCall`, A GADGET CALL.  BOTH ROWS.
 
 ★ This rung is rung 4's body moved behind a gadget boundary, so anything that changes is
 attributable to the CALL and not to the content.  Both the GADGET (`loadConst`) and the PROGRAM

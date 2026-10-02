@@ -1,7 +1,7 @@
 /-
   FormalRV.Examples.PauliCond.PPMSpecSat
   ──────────────────────────────────────
-  **`93_PauliCond` — THE CONDITIONAL SATISFIES ITS `.qppm` SPEC — `ppmSpecSat`, not a restatement.**
+  **`PauliCond` — THE CONDITIONAL SATISFIES ITS `.qppm` SPEC — `ppmSpecSat`, not a restatement.**
 
   | program | the arm it forces |
   |---|---|
@@ -54,16 +54,16 @@ open FormalRV.QParamSpecPPM.FoldInduction
 open FormalRV.QParamSpecPPM.FrameLeaf
 open FormalRV.Examples.PauliCond
 
-qppm_file_def condQppm  from "FormalRV/Examples/PauliCond/93_PauliCond.qppm"
+qppm_file_def condQppm  from "FormalRV/Examples/PauliCond/PauliCond.qppm"
 
-qppm_spec_def condSpec  from "FormalRV/Examples/PauliCond/93_PauliCond.qppm" for "program"
+qppm_spec_def condSpec  from "FormalRV/Examples/PauliCond/PauliCond.qppm" for "program"
 
 theorem cond_columns :
     condSpec.binders = condReq.binders ∧ condSpec.requires = condReq.requires
   ∧ condSpec.assumes = condReq.assumes ∧ condSpec.ensures = condReq.ensures :=
   ⟨rfl, rfl, rfl, rfl⟩
 
-/-! ## §7 ★★★★★ RUNG 4 — `93_PauliCond`, A PARAMETRIC CONDITIONAL
+/-! ## §7 ★★★★★ RUNG 4 — `PauliCond`, A PARAMETRIC CONDITIONAL
 
 ★ `toBaseCom`'s `ite` arm takes the branch that RUNS, so the compiled fold's body is an `if` over
 the same `testBit` the source tests.  `93` is the general form of the four pure-frame constant-load
@@ -115,7 +115,7 @@ theorem cond_lowers (aenv : ArrEnv) (dim : Nat) (env : VarEnv) (ab mb ma : GExpr
   simp only [nexpr_eval, Nat.sub_zero, leaf_frameX_ite aenv dim env]
   exact foldl_option_some _ _ _
 
-/-- ★★★★★★ **`93_PauliCond` SATISFIES ITS `.qppm` SPEC, AT EVERY `n` AND EVERY `cst`.** -/
+/-- ★★★★★★ **`PauliCond` SATISFIES ITS `.qppm` SPEC, AT EVERY `n` AND EVERY `cst`.** -/
 theorem cond_ppmSpecSat (de : DefEnv) (fuel : Nat) (aenv : ArrEnv) (ab mb ma : GExpr) :
     ppmSpecSat condSpec de fuel [] 8 aenv ab mb ma condQppm.prog := by
   refine ppmSpecSat_of_denote_cEquiv (fun dim env hpre => ?_)
@@ -138,11 +138,11 @@ theorem cond_is_satisfiable (de : DefEnv) (fuel : Nat) :
   ⟨2, [("n", 2), ("cst", 2)],
     pre_congr_fields cond_columns.1 cond_columns.2.1 (cond_pre_is_satisfiable de fuel)⟩
 
-prog_def condProgC  from "FormalRV/Examples/PauliCond/93_PauliCond.prog"
+prog_def condProgC  from "FormalRV/Examples/PauliCond/PauliCond.prog"
 
 theorem cond_artifact_is_the_compilation :
     (compilePPM condProgC).map railNorm = some condQppm.prog := by decide
 
-qppm_file_def badPolQppm   from "FormalRV/Examples/PauliCond/93_PauliCondBadPolarity.qppm"
+qppm_file_def badPolQppm   from "FormalRV/Examples/PauliCond/PauliCondBadPolarity.qppm"
 
 end FormalRV.Examples.PauliCond.PPMSpecSat

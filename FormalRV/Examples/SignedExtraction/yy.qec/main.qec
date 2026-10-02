@@ -1,0 +1,3 @@
+program[LogicData: 1, c: 0, ancilla: 1] (YY[1] LogicData):
+  extract LogicData[0][0] rounds=1 using ancilla[0,1) -> syndrome[0,1)
+  decode rounds=1 syndrome[0,1)

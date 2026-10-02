@@ -1,6 +1,6 @@
 /-
 
-  FormalRV.Examples.MeasAdder — ★★★★ **`30_MeasAdder.prog`, BOUND TO LEAN.**
+  FormalRV.Examples.MeasAdder — ★★★★ **`MeasAdder.prog`, BOUND TO LEAN.**
 
 
 
@@ -90,8 +90,8 @@ open FormalRV.QParamSpec.BasisRail
 -- ★★★★★ UNBLOCKED 2026-08-22 by `bea24fc0` (`Circ.rebaseRecArgs`): a program-level record-base
 -- ARGUMENT is a SURFACE offset, and the elaborator adds the caller's surface base.  The checker had
 -- implemented the legacy absolute reading and refused this file; `parseChecked` is now 6/6.
-prog_env maGadgets from "FormalRV/Examples/MeasAdder/30_MeasAdder.prog"
-qparmspec_defs maDefs from "FormalRV/Examples/MeasAdder/30_MeasAdder.prog"
+prog_env maGadgets from "FormalRV/Examples/MeasAdder/MeasAdder.prog"
+qparmspec_defs maDefs from "FormalRV/Examples/MeasAdder/MeasAdder.prog"
 
 
 
@@ -99,31 +99,31 @@ qparmspec_defs maDefs from "FormalRV/Examples/MeasAdder/30_MeasAdder.prog"
 
 
 
-qparmspec_def maMeasAdderReq from "FormalRV/Examples/MeasAdder/30_MeasAdder.prog" for "measAdder"
+qparmspec_def maMeasAdderReq from "FormalRV/Examples/MeasAdder/MeasAdder.prog" for "measAdder"
 
-qparmspec_def maGidneyAddMeasuredReq from "FormalRV/Examples/MeasAdder/30_MeasAdder.prog" for "gidneyAddMeasured"
+qparmspec_def maGidneyAddMeasuredReq from "FormalRV/Examples/MeasAdder/MeasAdder.prog" for "gidneyAddMeasured"
 
-qparmspec_def maGidneyForwardReq from "FormalRV/Examples/MeasAdder/30_MeasAdder.prog" for "gidneyForward"
+qparmspec_def maGidneyForwardReq from "FormalRV/Examples/MeasAdder/MeasAdder.prog" for "gidneyForward"
 
-qparmspec_def maGidneyForwardPropReq from "FormalRV/Examples/MeasAdder/30_MeasAdder.prog" for "gidneyForwardProp"
+qparmspec_def maGidneyForwardPropReq from "FormalRV/Examples/MeasAdder/MeasAdder.prog" for "gidneyForwardProp"
 
-qparmspec_def maGidneyInteriorReq from "FormalRV/Examples/MeasAdder/30_MeasAdder.prog" for "gidneyInterior"
+qparmspec_def maGidneyInteriorReq from "FormalRV/Examples/MeasAdder/MeasAdder.prog" for "gidneyInterior"
 
-qparmspec_def maGidneyFirstReq from "FormalRV/Examples/MeasAdder/30_MeasAdder.prog" for "gidneyFirst"
+qparmspec_def maGidneyFirstReq from "FormalRV/Examples/MeasAdder/MeasAdder.prog" for "gidneyFirst"
 
-qparmspec_def maGidneyLastReq from "FormalRV/Examples/MeasAdder/30_MeasAdder.prog" for "gidneyLast"
+qparmspec_def maGidneyLastReq from "FormalRV/Examples/MeasAdder/MeasAdder.prog" for "gidneyLast"
 
-qparmspec_def maFinalCxCascadeReq from "FormalRV/Examples/MeasAdder/30_MeasAdder.prog" for "finalCxCascade"
+qparmspec_def maFinalCxCascadeReq from "FormalRV/Examples/MeasAdder/MeasAdder.prog" for "finalCxCascade"
 
-qparmspec_def maGidneyMeasReverseReq from "FormalRV/Examples/MeasAdder/30_MeasAdder.prog" for "gidneyMeasReverse"
+qparmspec_def maGidneyMeasReverseReq from "FormalRV/Examples/MeasAdder/MeasAdder.prog" for "gidneyMeasReverse"
 
-qparmspec_def maGidneyMeasLastRevReq from "FormalRV/Examples/MeasAdder/30_MeasAdder.prog" for "gidneyMeasLastRev"
+qparmspec_def maGidneyMeasLastRevReq from "FormalRV/Examples/MeasAdder/MeasAdder.prog" for "gidneyMeasLastRev"
 
-qparmspec_def maGidneyMeasInteriorRevReq from "FormalRV/Examples/MeasAdder/30_MeasAdder.prog" for "gidneyMeasInteriorRev"
+qparmspec_def maGidneyMeasInteriorRevReq from "FormalRV/Examples/MeasAdder/MeasAdder.prog" for "gidneyMeasInteriorRev"
 
-qparmspec_def maGidneyMeasFirstRevReq from "FormalRV/Examples/MeasAdder/30_MeasAdder.prog" for "gidneyMeasFirstRev"
+qparmspec_def maGidneyMeasFirstRevReq from "FormalRV/Examples/MeasAdder/MeasAdder.prog" for "gidneyMeasFirstRev"
 
-qparmspec_def maMeasANDNReleaseReq from "FormalRV/Examples/MeasAdder/30_MeasAdder.prog" for "measANDNRelease"
+qparmspec_def maMeasANDNReleaseReq from "FormalRV/Examples/MeasAdder/MeasAdder.prog" for "measANDNRelease"
 
 
 
@@ -5147,7 +5147,7 @@ open FormalRV.Examples.MeasAdder.Spec
 open FormalRV.BQAlgo
 open Matrix
 
-prog_def maProgC from "FormalRV/Examples/MeasAdder/30_MeasAdder.prog"
+prog_def maProgC from "FormalRV/Examples/MeasAdder/MeasAdder.prog"
 
 /-- ★★★ **THE PROGRAM'S RECORD BASE IS ALREADY PHYSICAL.**  The surface `gidneyAddMeasured(n, 0)`
     arrives here as `cb := 3*n` — `Circ.rebaseRecArgs` substituted the program's declared `q:`

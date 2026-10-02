@@ -1,0 +1,10 @@
+spec gidneyForwardProp:
+  ∀ x < 2^(3*nSeg+2) .
+    requires   1 ≤ nSeg  ∧  3*nSeg + 2 ≤ dim
+
+    assumes    {{ |x⟩_q[0, 3*nSeg+2) }}
+
+    ensures    {{ |vFwd(nSeg-1, x)⟩_q[0, 3*nSeg+2) }}
+
+    outcomes   none
+

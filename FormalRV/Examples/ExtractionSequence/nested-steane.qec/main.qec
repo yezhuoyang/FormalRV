@@ -1,0 +1,5 @@
+program[LogicData: 1, c: 0, ancilla: 24] (Steane[1] LogicData):
+  for 2 <= i < 4:
+    for 3 <= j < 5:
+      extract LogicData[0][0] rounds=1 using ancilla[6*((i - 2)*2 + (j - 3)),((i - 2)*2 + (j - 3))*6 + 6) -> syndrome[6*((i - 2)*2 + (j - 3)),((i - 2)*2 + (j - 3))*6 + 6)
+      decode rounds=1 syndrome[6*((i - 2)*2 + (j - 3)),((i - 2)*2 + (j - 3))*6 + 6)

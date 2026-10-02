@@ -1,7 +1,7 @@
 /-
   FormalRV.Examples.Pauli.PPMSpecSat
   ──────────────────────────────────
-  **`90_Pauli` — THE LEAF SATISFIES ITS `.qppm` SPEC — `ppmSpecSat`, not a restatement.**
+  **`Pauli` — THE LEAF SATISFIES ITS `.qppm` SPEC — `ppmSpecSat`, not a restatement.**
 
   | program | the arm it forces |
   |---|---|
@@ -56,9 +56,9 @@ open FormalRV.Examples.Pauli
 
 /-! ## §1 THE BINDINGS — every one a parse of a file on disk -/
 
-qppm_file_def pauliQppm from "FormalRV/Examples/Pauli/90_Pauli.qppm"
+qppm_file_def pauliQppm from "FormalRV/Examples/Pauli/Pauli.qppm"
 
-qppm_spec_def pauliSpec from "FormalRV/Examples/Pauli/90_Pauli.qppm" for "program"
+qppm_spec_def pauliSpec from "FormalRV/Examples/Pauli/Pauli.qppm" for "program"
 
 /-! ## §2 ★★★★ THE `.qppm` SPEC **IS** THE `.prog` SPEC — mechanised, per column
 
@@ -76,12 +76,12 @@ theorem pauli_columns :
   ∧ pauliSpec.assumes = pauliReq.assumes ∧ pauliSpec.ensures = pauliReq.ensures :=
   ⟨rfl, rfl, rfl, rfl⟩
 
-/-! ## §4 ★★★★★ RUNG 1 — `90_Pauli`, THE LEAF
+/-! ## §4 ★★★★★ RUNG 1 — `Pauli`, THE LEAF
 
 ⚠ The compiled program is NOT the source program.  `X(0)` came back as `skip ; X(0 + 0)`, so the
 lowering below lands on `Com.useq Com.cskip (embedU (X 0))` and the transport is at the channel. -/
 
-/-- ★ **WHAT `90_Pauli.qppm` LOWERS TO**, at every dimension, every environment, and every choice of
+/-- ★ **WHAT `Pauli.qppm` LOWERS TO**, at every dimension, every environment, and every choice of
 the three band bases. -/
 theorem pauli_lowers (aenv : ArrEnv) (dim : Nat) (env : VarEnv) (ab mb ma : GExpr) :
     ppmDenote [] 8 aenv dim ab mb ma env pauliQppm.prog
@@ -91,7 +91,7 @@ theorem pauli_lowers (aenv : ArrEnv) (dim : Nat) (env : VarEnv) (ab mb ma : GExp
         = some (Circ.seq Circ.skip (Circ.X (GExpr.add (GExpr.lit 0) (GExpr.lit 0)))) from rfl]
   rfl
 
-/-- ★★★★★★ **`90_Pauli` SATISFIES ITS `.qppm` SPEC.**  The first `ppmSpecSat` in the tree. -/
+/-- ★★★★★★ **`Pauli` SATISFIES ITS `.qppm` SPEC.**  The first `ppmSpecSat` in the tree. -/
 theorem pauli_ppmSpecSat (de : DefEnv) (fuel : Nat) (aenv : ArrEnv) (ab mb ma : GExpr) :
     ppmSpecSat pauliSpec de fuel [] 8 aenv ab mb ma pauliQppm.prog := by
   refine ppmSpecSat_of_denote_cEquiv (fun dim env hpre => ?_)
@@ -132,15 +132,15 @@ one PARSES, each carries the same `spec` text as the file it corrupts, and `deci
 Without the refutations, the five equations above would be evidence of nothing but that `decide`
 terminates. -/
 
-prog_def pauliProgC from "FormalRV/Examples/Pauli/90_Pauli.prog"
+prog_def pauliProgC from "FormalRV/Examples/Pauli/Pauli.prog"
 
 theorem pauli_artifact_is_the_compilation :
     (compilePPM pauliProgC).map railNorm = some pauliQppm.prog := by decide
 
 -- ⚠ THE WRONG ONES ARE BOUND EXACTLY LIKE THE RIGHT ONES, so nothing about the binding
 --   distinguishes them — only the theorems do.
-qppm_file_def badAxisQppm  from "FormalRV/Examples/Pauli/90_PauliBadAxis.qppm"
+qppm_file_def badAxisQppm  from "FormalRV/Examples/Pauli/PauliBadAxis.qppm"
 
-qppm_file_def badWireQppm  from "FormalRV/Examples/Pauli/90_PauliBadWire.qppm"
+qppm_file_def badWireQppm  from "FormalRV/Examples/Pauli/PauliBadWire.qppm"
 
 end FormalRV.Examples.Pauli.PPMSpecSat

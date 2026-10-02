@@ -1,0 +1,30 @@
+gadget touch[data: n*7, ancilla: rv_pabase + n*18 + 25, c: rv_synbase + rv_recbase + n*18 + 37, syndrome: rv_synbase + n*18 + 19](d, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, rv_pabase) spans (n - (1 - (1 - n))*(1 - (1 - (1 - ((n - 1)*7 - rv_database*7 + (rv_database*7 - (n - 1)*7))))) - (1 - (1 - n))*(1 - (1 - (1 - rv_database*7))))*46225 + 67500 ns:
+  @0 ns  request_ancilla  count=1  ancilla[rv_pabase]
+  for 0 <= rv_plus < 1 every 25 ns:
+    @250 ns  H  ancilla[rv_pabase + rv_plus]
+  @275 ns  request_ancilla  count=6  ancilla[rv_pabase + 1:rv_pabase + 6]
+  for 0 <= rv_s < 3 every 3400 ns:
+    @525 ns  H  ancilla[rv_pabase + rv_s*2 + 1]
+    @550 ns  route  ancilla[rv_pabase + rv_s*2 + 1], ancilla[rv_pabase], data[rv_database*7:rv_database*7 + 2]
+    @1550 ns  CZ  ancilla[rv_pabase + rv_s*2 + 1], Z data[rv_database*7]
+    @1600 ns  CZ  ancilla[rv_pabase + rv_s*2 + 1], Z data[rv_database*7 + 1]
+    @1650 ns  CZ  ancilla[rv_pabase + rv_s*2 + 1], Z data[rv_database*7 + 2]
+    @1700 ns  CNOT  ancilla[rv_pabase + rv_s*2 + 1], ancilla[rv_pabase]
+    @1750 ns  measure  basis=X  ancilla[rv_pabase + rv_s*2 + 1]  -> c[rv_recbase + rv_s*2]
+    @2300 ns  H  ancilla[rv_pabase + rv_s*2 + 2]
+    @2325 ns  route  ancilla[rv_pabase + rv_s*2 + 2], ancilla[rv_pabase]
+    @3325 ns  CNOT  ancilla[rv_pabase + rv_s*2 + 2], ancilla[rv_pabase]
+    @3375 ns  measure  basis=X  ancilla[rv_pabase + rv_s*2 + 2]  -> c[rv_recbase + rv_s*2 + 1]
+  for 0 <= rv_r < 3 every 12075 ns:
+    @10725 ns  call surfaceRound(rv_database*7, rv_pabase + rv_r*6 + 7, rv_synbase + rv_r*6)
+  for (1 - (1 - n))*(1 - (1 - (1 - rv_database*7))) <= rv_maint_patch < n - (1 - (1 - n))*(1 - (1 - (1 - ((n - 1)*7 - rv_database*7 + (rv_database*7 - (n - 1)*7))))) every 46225 ns:
+    for 0 <= rv_maint_data_present < 1 - (1 - (rv_maint_patch*7 - rv_database*7 + (rv_database*7 - rv_maint_patch*7))) every 46225 ns:
+      for 0 <= rv_maint_round < 3 every 12075 ns:
+        @46950 ns  call surfaceRound(rv_maint_patch*7, rv_pabase + rv_maint_patch*18 + rv_maint_round*6 + 25, rv_synbase + rv_maint_patch*18 + rv_maint_round*6 + 18)
+      @83175 ns  syndrome[rv_synbase + rv_maint_patch*18 + 18:rv_synbase + rv_maint_patch*18 + 35] -> decode_syndrome  rounds=3
+  @(n - (1 - (1 - n))*(1 - (1 - (1 - ((n - 1)*7 - rv_database*7 + (rv_database*7 - (n - 1)*7))))) - (1 - (1 - n))*(1 - (1 - (1 - rv_database*7))))*46225 + 46950 ns  syndrome[rv_synbase:rv_synbase + 17] -> decode_syndrome  rounds=3
+  @(n - (1 - (1 - n))*(1 - (1 - (1 - ((n - 1)*7 - rv_database*7 + (rv_database*7 - (n - 1)*7))))) - (1 - (1 - n))*(1 - (1 - (1 - rv_database*7))))*46225 + 56950 ns  c[rv_recbase:rv_recbase + 5] -> decode_syndrome  rounds=3
+  @(n - (1 - (1 - n))*(1 - (1 - (1 - ((n - 1)*7 - rv_database*7 + (rv_database*7 - (n - 1)*7))))) - (1 - (1 - n))*(1 - (1 - (1 - rv_database*7))))*46225 + 66950 ns  measure  basis=Z  ancilla[rv_pabase]  -> c[rv_synbase + n*18 + 18]
+  @(n - (1 - (1 - n))*(1 - (1 - (1 - ((n - 1)*7 - rv_database*7 + (rv_database*7 - (n - 1)*7))))) - (1 - (1 - n))*(1 - (1 - (1 - rv_database*7))))*46225 + 67500 ns  release_ancilla  count=6  ancilla[rv_pabase + 1:rv_pabase + 6]
+  @(n - (1 - (1 - n))*(1 - (1 - (1 - ((n - 1)*7 - rv_database*7 + (rv_database*7 - (n - 1)*7))))) - (1 - (1 - n))*(1 - (1 - (1 - rv_database*7))))*46225 + 67500 ns  release_ancilla  count=1  ancilla[rv_pabase]
+

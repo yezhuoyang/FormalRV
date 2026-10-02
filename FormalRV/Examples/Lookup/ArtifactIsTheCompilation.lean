@@ -1,7 +1,7 @@
 /-
   FormalRV.Examples.Lookup.ArtifactIsTheCompilation
   ─────────────────────────────────────────────────
-  **`40_Lookup.qppm` IS THE COMPILATION OF `40_Lookup.prog`.**
+  **`Lookup.qppm` IS THE COMPILATION OF `Lookup.prog`.**
 
   ★★ BOTH SIDES ARE PARSES OF FILES ON DISK.  The left is `prog_def`'s parse of the `.prog` that
   this example's `Proof.lean` proves its triple about; the right is `qppm_file_def`'s parse of the
@@ -38,9 +38,9 @@ open FormalRV.Shor.Program.GateLang FormalRV.Descent FormalRV.QParamPPM
 open FormalRV.QParamSpecPPM.DJTransport (compilePPM railNorm)
 
 
-prog_def lookupProgC from "FormalRV/Examples/Lookup/40_Lookup.prog"
+prog_def lookupProgC from "FormalRV/Examples/Lookup/Lookup.prog"
 
-qppm_file_def lookupQppm from "FormalRV/Examples/Lookup/40_Lookup.qppm"
+qppm_file_def lookupQppm from "FormalRV/Examples/Lookup/Lookup.qppm"
 
 
 theorem lookup_artifact_is_the_compilation :

@@ -237,7 +237,7 @@ say the bands are disjoint.  On the canonical path they must be, or `Com.control
 (`ControlCompile.lean:277`: `if c ∈ u.support then none`). -/
 
 /-! ### ⚠⚠ **`W1`–`W4` AND `W6` ARE NO LONGER WRITTEN HERE — 2026-08-20.**  They are the
-`requires` line of `FormalRV/Examples/Shor/Shor.prog`'s `spec program:` block, and `shor_requires`
+`requires` line of `FormalRV/Examples/Shor/ShorLegacy.prog`'s `spec program:` block, and `shor_requires`
 below IS that line's parse — the same `spec_def` mechanism, the same file and the same
 `parseChecked` as the program itself (`FormalRV/QParamSpec/Grover.lean` §2 is the template).  So the
 precondition and the circuit it is a precondition FOR now come from ONE text.
@@ -257,10 +257,10 @@ STRENGTHENING with the reverse implication open.  It is no longer open: the boun
 `0 < a < N`, `Order a r N` and `N² < 2^m`, and `FormalRV.SQIRPort.Order_r_lt_N` turns the middle
 one into `r < N ≤ N² < 2^m`.  ⇒ the bound adds NOTHING, `shor_W_eq` is an `↔` against the
 HISTORICAL nine-clause conjunction, and the `.prog` text and this file state THE SAME `W`. -/
-spec_def shor_requires from "FormalRV/Examples/Shor/Shor.spec" for "program"
+spec_def shor_requires from "FormalRV/Examples/Shor/ShorLegacy.spec" for "program"
 
 /-- **`W`.**  ∀-parametric in `dim` and in every program parameter.  The parsed `requires` of
-    `FormalRV/Examples/Shor/Shor.prog`, plus the one clause the language cannot state (`W5`). -/
+    `FormalRV/Examples/Shor/ShorLegacy.prog`, plus the one clause the language cannot state (`W5`). -/
 def shor_W (dim : Nat) (env : VarEnv) : Prop :=
   shor_requires.holds dim env []
   ∧ funbool_to_nat (look env "bits")
@@ -327,7 +327,7 @@ theorem shor_basicRelaxed_order_lt_two_pow_m {a r N m n : Nat}
 
 /-- ★★ **`W`, IN THE NINE-CLAUSE SHAPE THE REST OF THE TREE READS.**  `Iff`, and against the
     conjunction this file HISTORICALLY wrote — `W2`'s `∃ r` is UNBOUNDED here, exactly as it was
-    before the clause moved into `FormalRV/Examples/Shor/Shor.prog`.  The parsed clause's `r < 2^m` is
+    before the clause moved into `FormalRV/Examples/Shor/ShorLegacy.prog`.  The parsed clause's `r < 2^m` is
     re-supplied in the `←` direction by `shor_basicRelaxed_order_lt_two_pow_m`, so the two `W`s are
     EQUAL, not merely comparable. -/
 theorem shor_W_eq (dim : Nat) (env : VarEnv) :
@@ -434,7 +434,7 @@ theorem shor_bounded_order_residual :
   fun a r N hN hord => Nat.le_of_lt (FormalRV.SQIRPort.Order_r_lt_N a r N (by omega) hord)
 
 /-! ### THE SIX CLAUSES, AS PROSE.  ⚠ The ARITHMETIC now lives in
-`FormalRV/Examples/Shor/Shor.prog`; what follows is the reasoning that used to sit beside it.
+`FormalRV/Examples/Shor/ShorLegacy.prog`; what follows is the reasoning that used to sit beside it.
 
 W1  NON-DEGENERACY.  ⚠ Not hygiene: at `m = 0` every loop is zero-trip, the elaborate touches
 NO wire at all (§8), and `S` would hold of the empty program.
@@ -724,7 +724,7 @@ def modMulToffoli (bits : Nat) : Nat := 16 * bits ^ 2
 /-- **CNOTs in ONE uncontrolled `modMulMCP`, as an UPPER bound: `44·bits² + 15·bits`.**
 
     ⚠⚠ **NEW 2026-08-20, AND IT IS NOT A FITTED CONSTANT.**  It is read off
-    `FormalRV/Examples/Shor/Shor.prog`'s gadget tree the same way `modMulToffoli`'s `16·bits²` is,
+    `FormalRV/Examples/Shor/ShorLegacy.prog`'s gadget tree the same way `modMulToffoli`'s `16·bits²` is,
     bounding each `prepMasked`/`prepConst` by `bits` (its `if (c >> b) % 2 = 1` guard emits at most
     one gate per bit, and the guard can only LOWER the count — hence a bound and not an equality):
 
@@ -751,7 +751,7 @@ def modMulCnot (bits : Nat) : Nat := 44 * bits ^ 2 + 15 * bits
 
 /-- **★★★ Toffolis in ONE `modMulMCP` UNDER ONE CONTROL — what the program ACTUALLY runs.**
 
-    ⚠⚠ **THIS IS THE OBJECT `R2` WAS MISSING.**  `FormalRV/Examples/Shor/Shor.prog`'s modexp body is
+    ⚠⚠ **THIS IS THE OBJECT `R2` WAS MISSING.**  `FormalRV/Examples/Shor/ShorLegacy.prog`'s modexp body is
     `ctrl j: @shift(m): modMulMCP(…)`, and `Circ.toBaseCom` lowers a control by applying
     `Com.control?` → `BaseUCom.control` PER `embedU` LEAF over `{R, CNOT}` (`GateLangLower.lean:150`).
     At one control that map is, exactly (`GateLang` §9a, `FormalRV.Examples.Shor.R.ccx_under_one_control_costs`):
@@ -781,7 +781,7 @@ def iqftCliff (m : Nat) : Nat := m + 2 * (m * (m - 1) / 2) + 3 * (m / 2)
 
 ⚠⚠⚠ **`R2` AND `R3` WERE RE-DERIVED OVER THE CONTROLLED CELL ON 2026-08-20, AND THAT IS A SPEC
 CHANGE, NOT A RELAXATION.**  Both were closed forms for the **UNCONTROLLED** multiplier while
-`FormalRV/Examples/Shor/Shor.prog` runs it under `ctrl j` — *a correct count of a different circuit*.
+`FormalRV/Examples/Shor/ShorLegacy.prog` runs it under `ctrl j` — *a correct count of a different circuit*.
 They were FALSE of the shipped program, and `shor_R_count_uncontrolled_is_false` below keeps the
 refuting numbers (`m = bits = 3`: `R2` wanted `≤ 432` against a real `3675`; `R3` wanted `2` against
 a real `15554`).
@@ -789,7 +789,7 @@ a real `15554`).
 ★ **WHAT REPLACED THEM, AND WHY EACH CONSTANT IS DERIVED RATHER THAN MEASURED.**
 * `R2` now prices `modMulToffoliCtrl` — `6·(CCX leaves) + 1·(CX leaves)` — because that is what
   `Com.control?` emits per `embedU` leaf.  Both leaf counts come from the SAME walk over
-  `Shor.prog`'s gadget tree that gives `modMulToffoli`'s `16·bits²`.
+  `ShorLegacy.prog`'s gadget tree that gives `modMulToffoli`'s `16·bits²`.
 * `R3` is now a SANDWICH rather than an equality, and the equality could not be restored:
   `shor_R_count` is quantified over EVERY `env` with `0 < m ∧ 0 < bits` — it does **not** receive
   `W` — so `cAddModN`'s `if not c = 0` guard is live (at `a = 0`, or `N ∈ {0,1}`, the constant
@@ -1363,7 +1363,7 @@ private def elabAtC (m bits : Nat) (c : Circ) : Circ :=
 -- partially-peeled `forRange`, which `Circ.cost?` then prices as ZERO TRIPS and `Circ.wires`
 -- resolves to wire `0`.  `Circ.groundIn`/`Circ.groundClosed` (`GateLang.lean` §5, with its negative and
 -- positive controls) demands call-free AND `freeVars`-clean.  See there for the measured window:
--- on `80_CainXu2026.prog`'s `qclaCtrlInPlace`, `hasCall` goes false at fuel 22 and `freeVars` only
+-- on `CainXu2026.prog`'s `qclaCtrlInPlace`, `hasCall` goes false at fuel 22 and `freeVars` only
 -- at 25, so fuel 22/23/24 pass every `hasCall` guard in this tree on a non-ground term.
 -- ★ MEASURED HERE, NOT ASSUMED: at fuel 64 both subjects ARE ground, so this strengthens the
 -- guard without moving a number.
@@ -1419,7 +1419,7 @@ private def elabAtC (m bits : Nat) (c : Circ) : Circ :=
   ((Circ.cost? [] [] (elabAtC 0 b (Circ.ctrl (GExpr.lit 999) (cell b)))).map (·.toff))
     == some (if b == 2 then 552 else if b == 3 then 1223 else 2190))
 
--- ★★★ §6's THREE NEW CLOSED FORMS, PINNED — 2026-08-20.  Each is DERIVED from `Shor.prog`'s gadget
+-- ★★★ §6's THREE NEW CLOSED FORMS, PINNED — 2026-08-20.  Each is DERIVED from `ShorLegacy.prog`'s gadget
 -- tree (see `modMulCnot`'s table); these guards are the check that the derivation is the program's.
 --
 -- (i) `modMulToffoli` still counts the CCX leaves EXACTLY: under one control every CCX contributes

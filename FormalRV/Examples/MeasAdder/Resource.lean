@@ -16,7 +16,7 @@
   Read this list as the RESOURCE column's answer to "did any number move?" — and the answer is
   **no number moved, and four statements did**.
 
-  **(1) THE RECORD BASE IS DERIVED.**  `MeasAdder.prog` is `params n` / `program[q: 3·n, c: n]:`
+  **(1) THE RECORD BASE IS DERIVED.**  `MeasAdderLegacy.prog` is `params n` / `program[q: 3·n, c: n]:`
   with body `gidneyAddMeasured(n, 3·n)`, so the shipped term is
   `Circ.call "gidneyAddMeasured" [.var "n", .mul (.lit 3) (.var "n")] MapExpr.idM` (MEASURED by
   `repr`) and `cbOf env = 3 * nOf env`.  Consequences here:
@@ -375,7 +375,7 @@ theorem gidneyMeasReverse_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Na
     states, now a THEOREM at every width rather than a `#guard` at seven of them.
 
     ⚠⚠ **2026-08-19 — THE SECOND ARGUMENT OF THE ONE `call` MOVED, AND THIS PROOF PINS IT.**
-    `cb` left `MeasAdder.prog`'s `params` (a program's slot `c[j]` IS record wire `qubits + j`, so
+    `cb` left `MeasAdderLegacy.prog`'s `params` (a program's slot `c[j]` IS record wire `qubits + j`, so
     the base it hands its callee must be its OWN declared qubit width), and MEASURED (`repr` of the
     shipped `FormalRV.QParamSpec.Programs.measAdder`) the term is now
 
@@ -522,7 +522,7 @@ theorem measAdder_peval_costN (env : VarEnv) (hn : 2 ≤ nOf env) :
 
     ⚠⚠ **2026-08-19 — THE `∀ cb` IS GONE, AND ITS DEPARTURE IS UPSTREAM'S, NOT MINE.**
     `measAdder_R_count` (`MeasAdder.lean`) now reads `∀ n, 2 ≤ n → ce.eval [("n", n)] [] = …`:
-    `cb` left `MeasAdder.prog`'s `params`, so a binding `("cb", cb)` in the environment is DEAD
+    `cb` left `MeasAdderLegacy.prog`'s `params`, so a binding `("cb", cb)` in the environment is DEAD
     (measured: the elaborate is bit-identical with and without it) and the quantifier ranged over
     a variable the program does not read.  This proof follows the definition — `intro n hn`, one
     environment — rather than keeping a `cb` it could no longer use.
@@ -676,7 +676,7 @@ repo (`Gidney2025Direct.lean:1758`).
 what makes that a fact rather than an aspiration.
 
 ★★★★★★ **2026-08-19 — AND THOSE TWO NUMBERS ARE NOW THE PROGRAM'S OWN DECLARATION.**
-`MeasAdder.prog` reads `params n` / `program[q: 3·n, c: n]:` with body `gidneyAddMeasured(n, 3·n)`,
+`MeasAdderLegacy.prog` reads `params n` / `program[q: 3·n, c: n]:` with body `gidneyAddMeasured(n, 3·n)`,
 because a program's slot `c[j]` IS record wire `qubits + j` — so the base it hands its callee must
 be its OWN declared qubit width and can no longer be a free parameter.  MEASURED (`repr` of the
 shipped `FormalRV.QParamSpec.Programs.measAdder`): the term is
@@ -812,7 +812,7 @@ theorem measAdder_R_space_split_at_the_admitted_point : measAdder_W 8 [("n", 2)]
     `cb`, where under the lowering that discarded `Circ.measure`'s record index the same `#eval`
     returned `[5, 2]`, the CARRY WIRES, at every `cb`.  What broke it:
 
-    1. **THE OBJECT.**  `cb` left `MeasAdder.prog`'s `params`, so `("cb", 37)` is a DEAD binding and
+    1. **THE OBJECT.**  `cb` left `MeasAdderLegacy.prog`'s `params`, so `("cb", 37)` is a DEAD binding and
        `elabProg` no longer reads it.  MEASURED: `measSlots` at `[("n",2),("cb",37)]` is `[6, 7]` —
        the same list as at `[("n", 2)]`.  There is no `cb = 37` instance of `measAdder` to be about.
     2. **THE ORDER.**  Even on an object with a free base the witness would not be `[38, 37]` any

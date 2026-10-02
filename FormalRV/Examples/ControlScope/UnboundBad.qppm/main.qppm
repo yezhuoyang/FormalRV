@@ -1,0 +1,2 @@
+program[q: 1, c: 0]:
+  ppmrot(pi/2^3) Z data[0] with missing magic states anc[0,2) c[0,4)

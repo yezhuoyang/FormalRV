@@ -1,0 +1,29 @@
+program[data: 5, ancilla: 19*n, c: 56*n + 18*(n*(n - 1)) + 18*(n - 1) + 18, syndrome: 37*n + 18*(n*(n - 1)) + 18*(n - 1) + 18]:
+  for 0 <= i < n every 55875 ns:
+    @0 ns  request_ancilla  count=1  ancilla[19*i]
+    for 0 <= rv_plus < 1 every 25 ns:
+      @250 ns  H  ancilla[19*i + rv_plus]
+    @275 ns  request_ancilla  count=6  ancilla[19*i + 1:19*i + 6]
+    for 0 <= rv_s < 3 every 3500 ns:
+      @525 ns  H  ancilla[19*i + 2*rv_s + 1]
+      @550 ns  route  ancilla[19*i + 2*rv_s + 1], ancilla[19*i], data[0:4]
+      @1550 ns  CZ  ancilla[19*i + 2*rv_s + 1], Z data[0]
+      @1600 ns  CZ  ancilla[19*i + 2*rv_s + 1], Z data[1]
+      @1650 ns  CZ  ancilla[19*i + 2*rv_s + 1], Z data[2]
+      @1700 ns  CZ  ancilla[19*i + 2*rv_s + 1], Z data[3]
+      @1750 ns  CZ  ancilla[19*i + 2*rv_s + 1], Z data[4]
+      @1800 ns  CNOT  ancilla[19*i + 2*rv_s + 1], ancilla[19*i]
+      @1850 ns  measure  basis=X  ancilla[19*i + 2*rv_s + 1]  -> c[6*i + 2*rv_s]
+      @2400 ns  H  ancilla[19*i + 2*rv_s + 2]
+      @2425 ns  route  ancilla[19*i + 2*rv_s + 2], ancilla[19*i]
+      @3425 ns  CNOT  ancilla[19*i + 2*rv_s + 2], ancilla[19*i]
+      @3475 ns  measure  basis=X  ancilla[19*i + 2*rv_s + 2]  -> c[6*i + 2*rv_s + 1]
+    for 0 <= rv_r < 3 every 8100 ns:
+      @11025 ns  call surfaceRound(0, 19*i + 4*rv_r + 7, 12*i + 4*rv_r)
+    @35325 ns  syndrome[12*i:12*i + 11] -> decode_syndrome  rounds=3
+    @45325 ns  c[6*i:6*i + 5] -> decode_syndrome  rounds=3
+    @55325 ns  measure  basis=Z  ancilla[19*i]  -> c[37*i + 18*(i*(n - 1)) + 18*n + 18*(n - 1) + 36]
+    @55875 ns  release_ancilla  count=6  ancilla[19*i + 1:19*i + 6]
+    @55875 ns  release_ancilla  count=1  ancilla[19*i]
+  for 0 <= j < n every 25 ns:
+    @55875*n ns  c[6*j + 4:6*j + 5] -> pauli_frame_update  X data[0:4]

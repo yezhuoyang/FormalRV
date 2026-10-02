@@ -1,0 +1,12 @@
+spec prepMasked:
+  ∀ u < 2^bits . ∀ f < 2 .
+    requires   (∀ i < bits . flag ≠ base + (2 * i) + 2)
+               ∧  base + (2 * bits) + 1 ≤ dim  ∧  flag < dim
+    assumes    {{ |f⟩_q[flag] ⊗ |u⟩_q[base+2, base + (2 * bits) + 1 : 2) }}
+    ensures    {{ |f⟩_q[flag]
+                    ⊗ |xorN(bits, u, f * cst)⟩_q[base+2, base + (2 * bits) + 1 : 2) }}
+    outcomes   none
+    resource   { toffoli: 0, t: 0, clifford: popc(bits, cst), rot: 0, meas: 0,
+                 depth: popc(bits, cst), width: nz(popc(bits, cst)),
+                 ops: popc(bits, cst) }
+

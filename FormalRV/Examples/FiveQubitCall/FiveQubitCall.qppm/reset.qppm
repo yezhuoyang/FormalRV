@@ -1,0 +1,5 @@
+gadget reset(p):
+  measure Z q[p] -> c[p]
+  when c[p]:
+    frame X q[p]
+

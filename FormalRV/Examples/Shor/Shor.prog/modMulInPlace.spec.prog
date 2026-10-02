@@ -1,0 +1,18 @@
+spec modMulInPlace:
+  ∀ u < N .
+    requires   1 ≤ bits  ∧  0 < N  ∧  2 * N ≤ 2^bits
+               ∧  0 < ainv  ∧  ainv ≤ N  ∧  (a * ainv) % N = 1
+               ∧  (4 * bits) + 3 ≤ dim
+    assumes    {{ |0⟩_q[0] ⊗ |0⟩_q[1] ⊗ |0⟩_q[2]
+                    ⊗ |0⟩_q[3, (2 * bits) + 2 : 2) ⊗ |0⟩_q[4, (2 * bits) + 3 : 2)
+                    ⊗ |u⟩_q[(2 * bits) + 3, (3 * bits) + 3) }}
+    ensures    {{ |0⟩_q[0] ⊗ |0⟩_q[1] ⊗ |0⟩_q[2]
+                    ⊗ |0⟩_q[3, (2 * bits) + 2 : 2) ⊗ |0⟩_q[4, (2 * bits) + 3 : 2)
+                    ⊗ |(a * u) % N⟩_q[(2 * bits) + 3, (3 * bits) + 3) }}
+    outcomes   none
+    resource   { toffoli:  mmTof(bits, N, a, ainv),
+                 t:        7 * mmTof(bits, N, a, ainv),
+                 clifford: mipCliff(bits, N, a, ainv),
+                 rot: 0, meas: 0,
+                 ops:      mmTof(bits, N, a, ainv) + mipCliff(bits, N, a, ainv) }
+

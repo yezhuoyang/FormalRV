@@ -1,4 +1,4 @@
-import FormalRV.Audit.Vanilla.Proof
+import FormalRV.Audit.Vanilla.Semantic.Composition.Proof
 -- groverOracle/groverDiffusion need the band-span column.  ACYCLIC, checked:
 -- no FormalRV/QParamSpec/Grover*.lean imports anything under Corpus/.
 import FormalRV.Examples.Grover.BandSpan
@@ -10,12 +10,12 @@ open FormalRV.QParamSpec.BasisTransport
 open FormalRV.QParamSpec.BasisAncillaFreshness
 
 /-!
-# `20_Grover.prog` MEETS THE CORPUS RAIL — the AND-chain's VALUE COLUMN
+# `Grover.prog` MEETS THE CORPUS RAIL — the AND-chain's VALUE COLUMN
 
 ⚠⚠ **NOTHING BOUND THE DESIGN-CORPUS GROVER FILE BEFORE THIS.**  `FormalRV.Examples.Grover.Gadgets.lean` and
-`QParamBinding.lean` bind `FormalRV/Examples/Grover/Grover.spec` and `programs/Grover.prog` — a DIFFERENT,
+`QParamBinding.lean` bind `FormalRV/Examples/Grover/GroverLegacy.spec` and `programs/GroverLegacy.prog` — a DIFFERENT,
 smaller file (3.4 kB vs 8.1 kB) with no `@ id()` maps and no `define` column.  So the eight blocks
-`scripts/survey_basis_rows.py` counts for `20_Grover.prog` had no Lean binding at all, and the two
+`scripts/survey_basis_rows.py` counts for `Grover.prog` had no Lean binding at all, and the two
 basis-reachable ones (`andChain`, `andChainRev`) could not even be STATED.  This file binds it.
 
 ★ What is proved here is the VALUE half of both rows: the `.prog`'s `andChainBit` recurrence and
@@ -40,9 +40,9 @@ open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.CorpusShor
 open FormalRV.BQAlgo
 
-prog_env grGadgets from "FormalRV/Examples/Grover/20_Grover.prog"
-qparmspec_defs grDefs from "FormalRV/Examples/Grover/20_Grover.prog"
-qparmspec_def grAndChainReq from "FormalRV/Examples/Grover/20_Grover.prog" for "andChain"
+prog_env grGadgets from "FormalRV/Examples/Grover/Grover.prog"
+qparmspec_defs grDefs from "FormalRV/Examples/Grover/Grover.prog"
+qparmspec_def grAndChainReq from "FormalRV/Examples/Grover/Grover.prog" for "andChain"
 
 theorem grAndChainReq_present :
     (grAndChainReq.assumes.isSome && grAndChainReq.ensures.isSome) = true := rfl
@@ -598,7 +598,7 @@ branch needs no conversion — but `rw [show anc = anc + 0 …]` rewrites EVERY 
 ones inside `acRFold anc` and `strideWires anc`, and the goal stops matching.  Normalise the
 HYPOTHESIS with `Nat.add_zero` instead. -/
 
-qparmspec_def grAndChainRevReq from "FormalRV/Examples/Grover/20_Grover.prog" for "andChainRev"
+qparmspec_def grAndChainRevReq from "FormalRV/Examples/Grover/Grover.prog" for "andChainRev"
 
 theorem grAndChainRevReq_present :
     (grAndChainRevReq.assumes.isSome && grAndChainRevReq.ensures.isSome) = true := rfl
@@ -852,7 +852,7 @@ theorem andChainRev_row_is_satisfiable (F : Nat) (c : Ctx)
     (andChainRev_lower_G 4 0 3 0 [] [])
 
 /-!
-# ★★★★★★ THE `mcz` ROW OF `20_Grover.prog`, BOTH ARMS
+# ★★★★★★ THE `mcz` ROW OF `Grover.prog`, BOTH ARMS
 
 `mcz` is the corpus's first Σ-with-amplitudes row: its `assumes` is
 `Σ x < 2^n . α(x) * (|x⟩_q[0,n) ⊗ |0⟩_q[anc, anc+n-2))` and its `ensures` is the same with
@@ -877,7 +877,7 @@ whole parsed `requires 2 ≤ n ∧ n ≤ anc ∧ anc + n ≤ dim`.
 belong in `Corpus/Rail.lean` beside §13 once a second row wants them.
 -/
 
-qparmspec_def grMczReq from "FormalRV/Examples/Grover/20_Grover.prog" for "mcz"
+qparmspec_def grMczReq from "FormalRV/Examples/Grover/Grover.prog" for "mcz"
 
 theorem grMczReq_present :
     (grMczReq.assumes.isSome && grMczReq.ensures.isSome) = true := rfl
@@ -1322,7 +1322,7 @@ theorem toVec_sumN (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
   exact congrArg List.sum (map_flatMap_singleton _ _ _)
 
 -- ★ `mul_list_sum` MOVED to `BasisRail` (2026-08-26): a two-line matrix fact that
---   `70_Gidney2025.prog`'s `cxCascade` needed too.  Resolved through this file's
+--   `Gidney2025.prog`'s `cxCascade` needed too.  Resolved through this file's
 --   `open … BasisRail`.
 
 /-! ## §M10b THE `mcz` MATRIX ON THE INPUT BAND — the whole physical content, once -/
@@ -1743,7 +1743,7 @@ theorem mcz_n2_pre_holds_at_the_witness : grMczReq.pre grDefs (0+3) mczWitCtx2 :
 -- ===================== PASTE FROM HERE INTO Corpus/Grover/Proof.lean =====================
 
 /-!
-# ★★★★★★ THE `groverOracle` ROW OF `20_Grover.prog`, BOTH ARMS
+# ★★★★★★ THE `groverOracle` ROW OF `Grover.prog`, BOTH ARMS
 
 ```
 gadget groverOracle[q: anc + n - 2](n, s, anc):
@@ -1790,7 +1790,7 @@ the source text instead of the parse would have produced the mask with the polar
 change, not a `groverOracle` one.
 -/
 
-qparmspec_def grOracleReq from "FormalRV/Examples/Grover/20_Grover.prog" for "groverOracle"
+qparmspec_def grOracleReq from "FormalRV/Examples/Grover/Grover.prog" for "groverOracle"
 
 theorem grOracleReq_present :
     (grOracleReq.assumes.isSome && grOracleReq.ensures.isSome) = true := rfl
@@ -2483,7 +2483,7 @@ theorem groverOracle_n2_pre_holds_at_the_witness :
 
 -- ================= groverDiffusion section =================
 
-qparmspec_def grDiffReq from "FormalRV/Examples/Grover/20_Grover.prog"
+qparmspec_def grDiffReq from "FormalRV/Examples/Grover/Grover.prog"
   for "groverDiffusion"
 
 theorem grDiffReq_present :
@@ -3222,7 +3222,7 @@ theorem groverDiffusion_row_is_satisfiable (F : Nat) (c : Ctx)
 /-! ## §16 ★★★★ THE THREE REMAINING GROVER BLOCKS, **BOUND** — and their arms, pinned
 
 ⚠⚠ **THESE THREE ROWS WERE NOT "UNPROVED". THEY WERE UNSTATABLE.**  `specTriple <Req> …` needs a
-`Req`, and until this section `20_Grover.prog`'s `groverStep`, `groverIterate` and `groverProgram`
+`Req`, and until this section `Grover.prog`'s `groverStep`, `groverIterate` and `groverProgram`
 had NO `qparmspec_def` anywhere in the tree — so no theorem about them could be written down at
 all.  The survey counted them as ordinary open rows and every handoff costed them as glue.
 `scripts/survey_basis_rows.py` now separates the two grades and names them.
@@ -3231,13 +3231,13 @@ all.  The survey counted them as ordinary open rows and every handoff costed the
 
 ★★ **THE PINS BELOW ARE THE POINT, NOT DECORATION.**  Each is `rfl` against the `qparmspec_def`
 constant, so it states what the FILE says — and it is what turns a `.prog` edit, or a change to
-`Parser.lean` underneath, from a silent re-meaning into a RED build.  (`20_Grover.prog` was edited
+`Parser.lean` underneath, from a silent re-meaning into a RED build.  (`Grover.prog` was edited
 at `e4bb41dc` and `prog-edit-does-not-invalidate-the-olean` means a green build can be reading the
 old text; these pins are the counter-measure.) -/
 
-qparmspec_def grStepReq    from "FormalRV/Examples/Grover/20_Grover.prog" for "groverStep"
-qparmspec_def grIterReq    from "FormalRV/Examples/Grover/20_Grover.prog" for "groverIterate"
-qparmspec_def grProgramReq from "FormalRV/Examples/Grover/20_Grover.prog" for "groverProgram"
+qparmspec_def grStepReq    from "FormalRV/Examples/Grover/Grover.prog" for "groverStep"
+qparmspec_def grIterReq    from "FormalRV/Examples/Grover/Grover.prog" for "groverIterate"
+qparmspec_def grProgramReq from "FormalRV/Examples/Grover/Grover.prog" for "groverProgram"
 
 /-- ★ the two gadget blocks open with the AMPLITUDE binder `∀α`; the PROGRAM opens with none. -/
 theorem grStep_binders    : grStepReq.binders    = [("α", none)] := rfl
@@ -3271,7 +3271,7 @@ theorem grProgram_ensures_is_a_writer :
 /-! ### §16b ⚠ `groverStep` and `groverIterate` are NOT equal as blocks — the transfer is at the
 OBLIGATION
 
-The two blocks are written identically in `20_Grover.prog` (bodies and spec columns alike), and a
+The two blocks are written identically in `Grover.prog` (bodies and spec columns alike), and a
 handoff recorded them as "field-for-field equal".  **They are not**: `grStepReq = grIterReq` is
 NOT a definitional equality — at minimum the `name` field differs, and `SpecBlock` carries more
 than the three fields the obligation reads.
@@ -3964,7 +3964,7 @@ theorem kz_groverProgC {dim q : Nat} (env envL : VarEnv) (fu : Nat)
     (kz_seq (kz_groverIterationsC env envL fu hq hn hanc hfit h hkn hka)
       (kz_recordBand_C env envL _ _ _ h (fun x w hw => by rw [hkr x]; exact hr w hw)))
 
-prog_def grProgC from "FormalRV/Examples/Grover/20_Grover.prog"
+prog_def grProgC from "FormalRV/Examples/Grover/Grover.prog"
 
 /-- ★ the parsed corpus program IS `grProgTerm`. -/
 theorem grProgC_eq : grProgC = grProgTerm := rfl
@@ -4117,7 +4117,7 @@ theorem grProgC_zeroAt_below_records {dim : Nat} (n k s anc rec : Nat)
 
 /-! ## §14 THE ROW -/
 
-qparmspec_def grProgReq from "FormalRV/Examples/Grover/20_Grover.prog" for "groverProgram"
+qparmspec_def grProgReq from "FormalRV/Examples/Grover/Grover.prog" for "groverProgram"
 
 /-- ★ the two parses agree — no second block was introduced. -/
 theorem gp_is_grProgramReq : grProgReq = grProgramReq := rfl
@@ -4158,7 +4158,7 @@ theorem groverProgram_correct (de : DefEnv) (F : Nat) (c : Ctx) (dim n k s anc r
 /-- ★★★★★★ **THE ROW, CLOSED — NO `hzero` HYPOTHESIS LEFT.**
 
 Every hypothesis is a conjunct of the block's own `requires`, and the circuit is the PARSE of
-`20_Grover.prog`'s `groverProgram` (`grProgC`), lowered over the file's own gadget env
+`Grover.prog`'s `groverProgram` (`grProgC`), lowered over the file's own gadget env
 (`grGadgets`).  ⚠ `rec + n + n ≤ dim` is the record-band bound the `requires` line was MISSING —
 the readout writes `c[i]` at absolute wire `rec + n + i`, so without it the lowering refuses and
 `specSat`'s existence conjunct is unsatisfiable.  It was added to the `.prog` text. -/

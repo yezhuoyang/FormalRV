@@ -1,0 +1,3 @@
+spec probe:
+  resource { qubits: 2 total, runtime: 2500 ns, gates: 1 total, factories: 0 total, decoders: 1 total, classical_data_bandwidth: 20 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 2 qubits/us }
+

@@ -1,0 +1,5 @@
+gadget gidAdder[LogicData: 1, c: 276*qecParam5 + 10944*(qecParam5 - 1) + 4980, ancilla: 282*qecParam5 + 11168*(qecParam5 - 1) + 5082](qecParam5, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, Surface[1] LogicData, Surface[0] LogicalAncilla):
+  gidForwardFull(qecParam5, rv_database, 0, 0, 0, 0, LogicData, LogicalAncilla)
+  gidFinalCxCascade(qecParam5, rv_database, 5302*(qecParam5 - 1) + 2400, 53*(qecParam5 - 1) + 24, 4560*(qecParam5 - 1) + 2064, 636*(qecParam5 - 1) + 288, LogicData, LogicalAncilla)
+  gidForwardFullRevPatched(qecParam5, rv_database, 282*qecParam5 + 5302*(qecParam5 - 1) + 2400, 3*qecParam5 + 53*(qecParam5 - 1) + 24, 240*qecParam5 + 4560*(qecParam5 - 1) + 2064, 36*qecParam5 + 636*(qecParam5 - 1) + 288, LogicData, LogicalAncilla)
+

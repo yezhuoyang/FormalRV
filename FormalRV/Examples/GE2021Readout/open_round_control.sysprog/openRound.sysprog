@@ -1,0 +1,7 @@
+gadget openRound[data: 1, ancilla: abase + 1, c: 0, syndrome: cbase + 1](abase, cbase) spans 40 ns:
+  @0 ns  request_ancilla  count=1  ancilla[abase]
+  @11 ns  route  data[0], ancilla[abase]
+  @24 ns  CNOT  data[0], ancilla[abase]
+  @29 ns  measure  basis=Z  ancilla[abase]  -> syndrome[cbase]
+  @36 ns  release_ancilla  count=1  ancilla[abase]
+

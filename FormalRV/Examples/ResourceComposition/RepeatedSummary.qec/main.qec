@@ -1,0 +1,4 @@
+program[LogicData: 1, c: 1, ancilla: 0] (Surface[1] LogicData, Surface[n + 1 + n] LogicalAncilla):
+  repeat(n, 0, 0, 0, 0, 0, LogicData, LogicalAncilla)
+
+resource { merges: 0, extracts: 0, decodes: 0, allocs: 2, magic: 2, frames: 0, ppmrots: 0, log_meas: 0, calls: 3, loops: 1, guards: 0, preps: 0 }

@@ -1,0 +1,3 @@
+program[data: 2, ancilla: 0, c: 0, syndrome: 0]:
+  @0 ns  call layer4(0)
+  @0 ns  call layer4(1)

@@ -1,0 +1,2 @@
+gadget wait[data: 0, ancilla: 0, c: 0, syndrome: 0]() spans 1000 ns:
+  skip

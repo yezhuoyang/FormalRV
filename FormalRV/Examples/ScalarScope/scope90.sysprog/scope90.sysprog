@@ -1,0 +1,9 @@
+resource { gate1q: 0, gate2q: 0, measures: 0, allocs: 0, routes: 0, decodes: 0, magic: 0, frame_updates: 1, idle_extracts: 0, call_sites: 1, loops: 0, guards: 0, nodes: 2 }
+machine { qubits: 15 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 7 bits/us, qubit_routing_bandwidth: 6 qubits/us, ancilla_bandwidth: 4 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 40 ns, gate2q_ns: 95 ns, measure_ns: 750 ns, reset_ns: 500 ns, route_latency_ns: 1500 ns, decoder_latency_ns: 17000 ns, magic_state_latency_ns: 150000 ns, pauli_frame_update_ns: 90 ns }
+spec touchSized:
+  resource { qubits: 15 total, runtime: 90 ns, gates: 0 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 0 qubits/us }
+spec program:
+  resource { qubits: 15 total, runtime: 90 ns }
+params  k
+witness k=3
+

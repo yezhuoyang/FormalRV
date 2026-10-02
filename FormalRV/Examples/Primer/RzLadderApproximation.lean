@@ -33,7 +33,7 @@ open FormalRV.QParamSpecPPM.DJTransport
 open FormalRV.Examples.Primer.ArtifactIsTheCompilation (primerQppm)
 open scoped Matrix.Norms.L2Operator
 
-qppm_spec_def targetSpec from "FormalRV/Examples/Primer/01_primer.qppm" for "rzLadder"
+qppm_spec_def targetSpec from "FormalRV/Examples/Primer/primer.qppm" for "rzLadder"
 
 /-- The body is read from the source library, not from its empty top-level program. -/
 def sourceBody : Circ :=

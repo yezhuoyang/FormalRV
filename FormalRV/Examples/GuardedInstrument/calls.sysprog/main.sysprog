@@ -1,0 +1,6 @@
+program[data: 4, ancilla: 0, c: 1, syndrome: 0]:
+  @0 ns  measure  basis=Z  data[0]  -> c[0]
+  @100 ns  c[0] -> decode_syndrome  rounds=1
+  when c[0]:
+    for 2 <= i < 4 every 500 ns:
+      @300 ns  call wrapper(i-2)

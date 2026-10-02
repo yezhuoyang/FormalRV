@@ -1,0 +1,3 @@
+spec revRegSwap:
+  resource   { meas: 18·n, frame: 24·n, magicT: 0, synthEps: 0 }
+

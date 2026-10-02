@@ -1,0 +1,5 @@
+program[LogicData: 2, c: 24, ancilla: 38] (FiveQubit[2] LogicData, FiveQubit[0] LogicalAncilla):
+  reset(0, 0, 0, 0, 0, 0, LogicData, LogicalAncilla)
+  reset(1, 0, 19, 0, 12, 6, LogicData, LogicalAncilla)
+
+resource { merges: 1, extracts: 1, decodes: 2, allocs: 2, magic: 0, frames: 1, ppmrots: 0, log_meas: 0, calls: 2, loops: 0, guards: 0, preps: 0 }

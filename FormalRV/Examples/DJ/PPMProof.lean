@@ -1,9 +1,9 @@
 /-
   FormalRV.Examples.DJ.PPMProof
   ──────────────────────────────────
-  **`10_DJ.qppm` AT THE PPM LAYER — GAP 2 CLOSED, GAP 1 MEASURED AND CORRECTLY STATED.**
+  **`DJ.qppm` AT THE PPM LAYER — GAP 2 CLOSED, GAP 1 MEASURED AND CORRECTLY STATED.**
 
-  `10_DJ.prog` is the DJ that carries a spec (its Exercise sibling carries none — `ExDJResource`).
+  `DJ.prog` is the DJ that carries a spec (its Exercise sibling carries none — `ExDJResource`).
 
   ## ★★★★ GAP 2 — CLOSED, AT THE SOURCE
 
@@ -14,7 +14,7 @@
   `P·0·Pᴴ = 0` **satisfies every writer**.  The row passed there for no reason at all
   (`WriterArmVacuity.lean` proves that chain).
 
-  ★ `10_DJ.prog` now reads
+  ★ `DJ.prog` now reads
 
       requires   0 < n  ∧  n + 1 + n ≤ dim  ∧  12*n + 8 ≤ dim  ∧  a < 2^n
 
@@ -52,7 +52,7 @@
   but at the VECTOR level and for abstract `A`/`B`/`C`, so the concrete `P ⊗ Z_anc` relations and
   the lift to a density channel are still owed — and (b) a composition rule along the gadget chain.
   One gadget lowers to a `|Y+⟩` preparation, a CX parity ladder, a measurement, an unladder and two
-  conditional frames — eight branches — and `10_DJ` has about a hundred of them.  ◻ OWED, and it is
+  conditional frames — eight branches — and `DJ` has about a hundred of them.  ◻ OWED, and it is
   the central open problem of this lane, not an oversight in this file.
 -/
 import FormalRV.Examples.Primer.SpecTargets
@@ -78,7 +78,7 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.QParamPPM
 open FormalRV.QParamSpecPPM.Obligation
 open FormalRV.QParamSpecPPM.Junk
--- ⚠ `djProgram` — the `10_DJ.qppm` `program` block — is parsed THERE, not here.
+-- ⚠ `djProgram` — the `DJ.qppm` `program` block — is parsed THERE, not here.
 open FormalRV.Examples.DJ.SpecTargets
 open FormalRV.Examples.DJ
 open FormalRV.Examples.DJ.Spec
@@ -87,10 +87,10 @@ open FormalRV.QParamSpec.BasisRail
 
 /-! ## §1 THE TWO PARSES — the artifact's block, and the source's -/
 
--- ⚠ NOT `djF`: `10_DJ.prog` DECLARES `define djF(k, a, x)` and the constant would be shadowed
+-- ⚠ NOT `djF`: `DJ.prog` DECLARES `define djF(k, a, x)` and the constant would be shadowed
 --   by the spec function of the same name.  A binding that silently resolves to something else is
 --   the `.app => 0` failure one level up.
-qppm_file_def djQppm from "FormalRV/Examples/DJ/10_DJ.qppm"
+qppm_file_def djQppm from "FormalRV/Examples/DJ/DJ.qppm"
 
 /-! ## §2 ★★★★ THE `.qppm` SPEC **IS** THE `.prog` SPEC, COLUMN BY COLUMN
 
@@ -210,7 +210,7 @@ theorem dj_source_triple_at_every_admitted_point
   exact djC_correct de F (ctxOfEnv dim env) dim env hn hnd hfit
     (valN_var _ _ _ _ _ (ctxOfEnv_lookupVar dim env [] "n" (by decide))) C hC
 
-/-- ★★★★★★ **`10_DJ.qppm` SATISFIES ITS PARSED SPEC, GIVEN ONE LEAF-LOCAL COMPILATION FACT.**
+/-- ★★★★★★ **`DJ.qppm` SATISFIES ITS PARSED SPEC, GIVEN ONE LEAF-LOCAL COMPILATION FACT.**
 
 Read: exhibit a junk channel `J` that the band projector cannot see, show the compiled program is
 the source program followed by `J`, and the `.qppm` obligation follows — with the precondition, the
@@ -273,7 +273,7 @@ theorem dj_compiler_band_from_requires (de : DefEnv) (F : Nat) (dim : Nat) (env 
 /-- ★★★★★ **EVERY WIRE IN THE COMPILER'S BAND IS INSIDE THE REGISTER** — the spine's `A < dim`,
 discharged from the file for any junk wire the lowering can allocate.
 
-⚠ THIS IS THE ANTI-VACUITY FOR THE `.prog` EDIT.  Before it, `10_DJ.prog`'s `requires` admitted
+⚠ THIS IS THE ANTI-VACUITY FOR THE `.prog` EDIT.  Before it, `DJ.prog`'s `requires` admitted
 `n = 2, dim = 3`, the record wires fell outside the register, the channel was ZERO and the row
 passed for no reason (`WriterArmVacuity`).  Now the same conjunct is what makes the junk channels
 non-degenerate: `dephaseOn_ne_id` needs exactly this `A < dim`. -/
@@ -313,7 +313,7 @@ to the block's own band projector from a WIRE COUNT.
 ⇒ what a caller now supplies is `hLower` and a statement that the fragment avoids the `ensures`
 band.  ⚠ `hLower` is still GAP 1 and still unproved; what has gone is everything around it. -/
 
-/-- ★★★★★★ **`10_DJ.qppm` SATISFIES ITS PARSED SPEC, GIVEN ONE COMPILATION FACT.**
+/-- ★★★★★★ **`DJ.qppm` SATISFIES ITS PARSED SPEC, GIVEN ONE COMPILATION FACT.**
 
 Read: exhibit the junk FRAGMENT the lowering leaves — a `BaseCom`, not an abstract channel — show
 it avoids every wire the `ensures` names, and show the compiled program is the source followed by
@@ -423,4 +423,4 @@ theorem dj_hAvoid_of_fresh_on_band (de : DefEnv) (F : Nat)
 
 end FormalRV.Examples.DJ.PPMProof
 
--- reparse-2026-09-01c — `10_DJ.prog`'s `requires` gained the record and compiler bands.
+-- reparse-2026-09-01c — `DJ.prog`'s `requires` gained the record and compiler bands.

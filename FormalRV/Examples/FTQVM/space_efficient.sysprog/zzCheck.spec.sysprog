@@ -1,0 +1,2 @@
+spec zzCheck:
+  resource { qubits: 3 total, runtime: 2925000 ns }

@@ -1,0 +1,214 @@
+{
+  "status": "PASS",
+  "checked_at": "2026-09-15T16:41:58.476907+00:00",
+  "declarations": 87,
+  "clean_check_invocations": 174,
+  "modules": {
+    "FormalRV.QParamSpecSys.LifetimeSelection": {
+      "source_sha256": "e4fa80ec8d680df7832ffeffff6741c2b57c3b1b6046af0b781ef77f5c1005eb",
+      "artifact_sha256": "01ca847de4aacd17bf06847c76b6fb48a3523e6e63a423cc7cb6229f105870f4",
+      "artifact_bytes": 219080,
+      "declarations": [
+        "FormalRV.QParamSpecSys.LifetimeSelection.direct",
+        "FormalRV.QParamSpecSys.LifetimeSelection.skip",
+        "FormalRV.QParamSpecSys.LifetimeSelection.join",
+        "FormalRV.QParamSpecSys.LifetimeSelection.bounded_append",
+        "FormalRV.QParamSpecSys.LifetimeSelection.apart_of_bounds",
+        "FormalRV.QParamSpecSys.LifetimeSelection.length_append",
+        "FormalRV.QParamSpecSys.LifetimeSelection.selected_after",
+        "FormalRV.QParamSpecSys.LifetimeSelection.covers_of_all",
+        "FormalRV.QParamSpecSys.LifetimeSelection.nil",
+        "FormalRV.QParamSpecSys.LifetimeSelection.single",
+        "FormalRV.QParamSpecSys.LifetimeSelection.block",
+        "FormalRV.QParamSpecSys.LifetimeSelection.append",
+        "FormalRV.QParamSpecSys.LifetimeSelection.transport",
+        "FormalRV.QParamSpecSys.LifetimeSelection.rebase",
+        "FormalRV.QParamSpecSys.LifetimeSelection.exists_run",
+        "FormalRV.QParamSpecSys.LifetimeSelection.closed_run"
+      ],
+      "log_sha256": "033a81550c1c7d27234dced89efbe61e1a4ab8fffbcc0055b6f66e9daf92848a"
+    },
+    "FormalRV.QParamSpecSys.LifetimeSelectionAssembly": {
+      "source_sha256": "c46cdfac36de728150bb78b96e84b3f4218287f17b59c409d84b1164a8bcfbb3",
+      "artifact_sha256": "927ec853ce833d8118b5dd2d1e57c759a1d3aeccd4b498aed021afafbf40dd73",
+      "artifact_bytes": 2122016,
+      "declarations": [
+        "FormalRV.QParamSpecSys.LifetimeSelectionAssembly.singleton_run"
+      ],
+      "log_sha256": "b587d7db8f38d7ed4d8ccf457dba1ca0daa0f1d3fd7de0147e64d377c22c552b"
+    },
+    "FormalRV.Examples.ScalableLifetimeSelection.Inputs": {
+      "source_sha256": "f12f9feaac5a37eb1a11538e98fa931ac363da95ca3998399374f11afd7d7c79",
+      "artifact_sha256": "83163ed7622a6a649ededab7769500128955cf22e439e9f6427485fecd714d77",
+      "artifact_bytes": 1376816,
+      "declarations": [
+        "FormalRV.Examples.ScalableLifetimeSelection.Inputs.Fast.source_completion",
+        "FormalRV.Examples.ScalableLifetimeSelection.Inputs.Fast.source_ownership",
+        "FormalRV.Examples.ScalableLifetimeSelection.Inputs.Fast.source_services",
+        "FormalRV.Examples.ScalableLifetimeSelection.Inputs.Fast.source_ssa",
+        "FormalRV.Examples.ScalableLifetimeSelection.Inputs.Fast.executed_trace_ssa_checked",
+        "FormalRV.Examples.ScalableLifetimeSelection.Inputs.Fast.retired_ancilla_names",
+        "FormalRV.Examples.ScalableLifetimeSelection.Inputs.Fast.certificate",
+        "FormalRV.Examples.ScalableLifetimeSelection.Inputs.Fast.vm_certificate",
+        "FormalRV.Examples.ScalableLifetimeSelection.Inputs.Fast.observation",
+        "FormalRV.Examples.ScalableLifetimeSelection.Inputs.Slow.source_completion",
+        "FormalRV.Examples.ScalableLifetimeSelection.Inputs.Slow.source_ownership",
+        "FormalRV.Examples.ScalableLifetimeSelection.Inputs.Slow.source_services",
+        "FormalRV.Examples.ScalableLifetimeSelection.Inputs.Slow.source_ssa",
+        "FormalRV.Examples.ScalableLifetimeSelection.Inputs.Slow.executed_trace_ssa_checked",
+        "FormalRV.Examples.ScalableLifetimeSelection.Inputs.Slow.retired_ancilla_names",
+        "FormalRV.Examples.ScalableLifetimeSelection.Inputs.Slow.certificate",
+        "FormalRV.Examples.ScalableLifetimeSelection.Inputs.Slow.vm_certificate",
+        "FormalRV.Examples.ScalableLifetimeSelection.Inputs.Slow.observation",
+        "FormalRV.Examples.ScalableLifetimeSelection.Inputs.Borrowed.source_completion",
+        "FormalRV.Examples.ScalableLifetimeSelection.Inputs.Borrowed.source_ownership",
+        "FormalRV.Examples.ScalableLifetimeSelection.Inputs.Borrowed.source_services",
+        "FormalRV.Examples.ScalableLifetimeSelection.Inputs.Borrowed.source_ssa",
+        "FormalRV.Examples.ScalableLifetimeSelection.Inputs.Borrowed.executed_trace_ssa_checked",
+        "FormalRV.Examples.ScalableLifetimeSelection.Inputs.Borrowed.retired_ancilla_names",
+        "FormalRV.Examples.ScalableLifetimeSelection.Inputs.Borrowed.certificate",
+        "FormalRV.Examples.ScalableLifetimeSelection.Inputs.Borrowed.vm_certificate",
+        "FormalRV.Examples.ScalableLifetimeSelection.Inputs.Borrowed.observation"
+      ],
+      "log_sha256": "7ce6d14bdc151b4f71d4f267689d482b445c78cd51dd868d4e919bbc98232ac0"
+    },
+    "FormalRV.Examples.ScalableLifetimeSelection.Selections": {
+      "source_sha256": "0ceb850ac94d6d2c413810392edf1108fe6f2764aac886bba5bbcfb6da1afdb2",
+      "artifact_sha256": "f22557e7b766c7f60cd20d9da6fd601bcd33e99d1cb89b45ad885ca646d968b0",
+      "artifact_bytes": 1065832,
+      "declarations": [
+        "FormalRV.Examples.ScalableLifetimeSelection.Selections.fast",
+        "FormalRV.Examples.ScalableLifetimeSelection.Selections.fast_exact",
+        "FormalRV.Examples.ScalableLifetimeSelection.Selections.slow",
+        "FormalRV.Examples.ScalableLifetimeSelection.Selections.slow_exact",
+        "FormalRV.Examples.ScalableLifetimeSelection.Selections.borrowed",
+        "FormalRV.Examples.ScalableLifetimeSelection.Selections.borrowed_retained",
+        "FormalRV.Examples.ScalableLifetimeSelection.Selections.fast_single",
+        "FormalRV.Examples.ScalableLifetimeSelection.Selections.fast_whole"
+      ],
+      "log_sha256": "6df7236c332b249c6fa5bd85bfdcbe047de333f796d81615d86e729854f3a22f"
+    },
+    "FormalRV.Examples.ScalableLifetimeSelection.Controls": {
+      "source_sha256": "27d314424ce140069663c634a13a71d529edc260c2daeccbdda273cd043236f9",
+      "artifact_sha256": "3defc8dbbfdc5cf688664e73a0eb6d6381baa8ccee951fedb7db6d0e4430fa96",
+      "artifact_bytes": 79280,
+      "declarations": [
+        "FormalRV.Examples.ScalableLifetimeSelection.Controls.preparation_refused",
+        "FormalRV.Examples.ScalableLifetimeSelection.Controls.gate_refused",
+        "FormalRV.Examples.ScalableLifetimeSelection.Controls.no_late_preparation",
+        "FormalRV.Examples.ScalableLifetimeSelection.Controls.alias_refused",
+        "FormalRV.Examples.ScalableLifetimeSelection.Controls.understated_peak",
+        "FormalRV.Examples.ScalableLifetimeSelection.Controls.borrowed_cannot_disappear"
+      ],
+      "log_sha256": "416967d0b1db74bf2606b7570ca3b2850004a9666543f20dfb674ae493f74b44"
+    },
+    "FormalRV.Examples.ScalableLifetimeSelection.ResidentInput": {
+      "source_sha256": "3627da9d71249fe8499709bdd71f124da03d47775138f877b17b8d6a038181f8",
+      "artifact_sha256": "e9f11bc429aff46e479b5a16e2b75dc9740ab6f1f16a7e85af2510db965b9d58",
+      "artifact_bytes": 4566056,
+      "declarations": [
+        "FormalRV.Examples.ScalableLifetimeSelection.ResidentInput.source_completion",
+        "FormalRV.Examples.ScalableLifetimeSelection.ResidentInput.source_ownership",
+        "FormalRV.Examples.ScalableLifetimeSelection.ResidentInput.source_ssa",
+        "FormalRV.Examples.ScalableLifetimeSelection.ResidentInput.source_services",
+        "FormalRV.Examples.ScalableLifetimeSelection.ResidentInput.executed_trace_ssa_checked",
+        "FormalRV.Examples.ScalableLifetimeSelection.ResidentInput.retired_ancilla_names",
+        "FormalRV.Examples.ScalableLifetimeSelection.ResidentInput.certificate",
+        "FormalRV.Examples.ScalableLifetimeSelection.ResidentInput.vm_certificate",
+        "FormalRV.Examples.ScalableLifetimeSelection.ResidentInput.observation"
+      ],
+      "log_sha256": "e3132d3900a81ecd252d2f96f654b560ff8ed7abbccd6cf1e3cde867930bcffd"
+    },
+    "FormalRV.Examples.ScalableLifetimeSelection.Resident": {
+      "source_sha256": "6d37c2884ebd1fbd44a6ef5a570a0dedee464442501e1f57916f756a0dc23b5b",
+      "artifact_sha256": "a1706269e34b6c326c123ec208049c594a9114e35b2591710d83f4b125717c54",
+      "artifact_bytes": 1440784,
+      "declarations": [
+        "FormalRV.Examples.ScalableLifetimeSelection.Resident.selected",
+        "FormalRV.Examples.ScalableLifetimeSelection.Resident.canonical"
+      ],
+      "log_sha256": "d4e36ad11112453c465defe372c1906d86c8010201521eedc2b16cb1c27ef89d"
+    },
+    "FormalRV.Examples.ScalableLifetimeSelection.Bounds": {
+      "source_sha256": "b1ecd47f1fc1c7b5dd479dd7a1bf09e546d13d789a128b387b4f740bb2202cae",
+      "artifact_sha256": "eecca04d17cf5cdb522ad54e301ccfd584e273bf589743d6fa2d19393b11aa68",
+      "artifact_bytes": 60472,
+      "declarations": [
+        "FormalRV.Examples.ScalableLifetimeSelection.Bounds.fast",
+        "FormalRV.Examples.ScalableLifetimeSelection.Bounds.slow",
+        "FormalRV.Examples.ScalableLifetimeSelection.Bounds.borrowed",
+        "FormalRV.Examples.ScalableLifetimeSelection.Bounds.resident",
+        "FormalRV.Examples.ScalableLifetimeSelection.Bounds.authored"
+      ],
+      "log_sha256": "794ddc29045896b781d4cd20853737a216fab3f22eeb9d9821347bbd2700b0b6"
+    },
+    "FormalRV.Examples.ScalableLifetimeSelection.Factory": {
+      "source_sha256": "f64f7d57b04e8716cac239d1434dc3711887c3f168e1ddf56e283edc587e869b",
+      "artifact_sha256": "8de5e437c9b344bf451c22558bf02d49867fd8f37c6167120589482aec99eb3d",
+      "artifact_bytes": 959128,
+      "declarations": [
+        "FormalRV.Examples.ScalableLifetimeSelection.Factory.source_completion",
+        "FormalRV.Examples.ScalableLifetimeSelection.Factory.source_ownership",
+        "FormalRV.Examples.ScalableLifetimeSelection.Factory.source_services",
+        "FormalRV.Examples.ScalableLifetimeSelection.Factory.source_ssa",
+        "FormalRV.Examples.ScalableLifetimeSelection.Factory.executed_trace_ssa_checked",
+        "FormalRV.Examples.ScalableLifetimeSelection.Factory.retired_ancilla_names",
+        "FormalRV.Examples.ScalableLifetimeSelection.Factory.certificate",
+        "FormalRV.Examples.ScalableLifetimeSelection.Factory.vm_certificate",
+        "FormalRV.Examples.ScalableLifetimeSelection.Factory.observation",
+        "FormalRV.Examples.ScalableLifetimeSelection.Factory.memory_selected",
+        "FormalRV.Examples.ScalableLifetimeSelection.Factory.canonical",
+        "FormalRV.Examples.ScalableLifetimeSelection.Factory.held_workspace",
+        "FormalRV.Examples.ScalableLifetimeSelection.Factory.late_factory_refused"
+      ],
+      "log_sha256": "b17722f096d0559a8d999ae2b79252dff1f29a1ca9a783c290eb3807baf21370"
+    }
+  },
+  "independent_import_sha256": "aecbeb8206a8ee4269dd26e6784ea0faed8241a04c150b6a356724a52b53a39d",
+  "independent_log_sha256": "7b8d2872334d0c5a18f84e79ddef64413e0683c1e5c3ffce939112f60d8ad90b",
+  "watched_sha256": {
+    "FormalRV\\Examples\\ScalableLifetimeSelection\\audit_proofs.py": "b7f89fa3adb7a340376ef22c671620b9c989d8964f235c2883f36a16839b071c",
+    "FormalRV\\Examples\\ScalableLifetimeSelection\\audit_vm.py": "cbea39ce756d635e572cfd66f4faf4b3b6f1e7bf1337c91226c2108d4514e445",
+    "FormalRV\\Examples\\ScalableLifetimeSelection\\VM_AUDIT.json": "730d75c74e1875527f2afa542c486ebd6108ec6cc092d5bc9188e2bb6b406ccb",
+    "ftq_vm\\sysprog.py": "04d458ce8bf44915a0b82006885c3555876f447487888ebd91664cb3c9045be0",
+    "lean-toolchain": "7dc000621e0046d1aada809e2b7177e64454645cf4c741e9daaf79c99ec2e7a2",
+    "FormalRV\\Examples\\ScalableLifetimeSelection\\partial_fast.sysprog": "8961b1403584d70dcd57a00e4a2c38ae25ee74a91a69243e46268f386218a5b5",
+    "FormalRV\\Examples\\ScalableLifetimeSelection\\partial_slow.sysprog": "fb2dbfb49ea33696b5facde033c8a8ad51579ba86535761950d547ce522ae85e",
+    "FormalRV\\Examples\\ScalableLifetimeSelection\\borrowed.sysprog": "9e7ba2ec83aa7380019e36433b3f83c392011aa12552ab5b148e21bb6ac03d16",
+    "FormalRV\\Examples\\ScalableLifetimeSelection\\resident.sysprog": "0bd21ebbf307042b53b0f8fb12a6b6e58031a5e4fa5a26029237cfc31891c576",
+    "FormalRV\\Examples\\MachineParameters\\factory_slots.sysprog": "a65f6b35c80439f92da037e29f2348a038cffb77f477c40a0355d528ffaa3a51",
+    "FormalRV\\QParamSpecSys\\LifetimeSelection.lean": "e4fa80ec8d680df7832ffeffff6741c2b57c3b1b6046af0b781ef77f5c1005eb",
+    ".lake\\build\\lib\\lean\\FormalRV\\QParamSpecSys\\LifetimeSelection.olean": "01ca847de4aacd17bf06847c76b6fb48a3523e6e63a423cc7cb6229f105870f4",
+    "compiler\\_scratch\\resource-review\\LifetimeSelection-build.log": "033a81550c1c7d27234dced89efbe61e1a4ab8fffbcc0055b6f66e9daf92848a",
+    "FormalRV\\QParamSpecSys\\LifetimeSelectionAssembly.lean": "c46cdfac36de728150bb78b96e84b3f4218287f17b59c409d84b1164a8bcfbb3",
+    ".lake\\build\\lib\\lean\\FormalRV\\QParamSpecSys\\LifetimeSelectionAssembly.olean": "927ec853ce833d8118b5dd2d1e57c759a1d3aeccd4b498aed021afafbf40dd73",
+    "compiler\\_scratch\\resource-review\\LifetimeSelectionAssembly-build.log": "b587d7db8f38d7ed4d8ccf457dba1ca0daa0f1d3fd7de0147e64d377c22c552b",
+    "FormalRV\\Examples\\ScalableLifetimeSelection\\Inputs.lean": "f12f9feaac5a37eb1a11538e98fa931ac363da95ca3998399374f11afd7d7c79",
+    ".lake\\build\\lib\\lean\\FormalRV\\Examples\\ScalableLifetimeSelection\\Inputs.olean": "83163ed7622a6a649ededab7769500128955cf22e439e9f6427485fecd714d77",
+    "compiler\\_scratch\\resource-review\\LifetimeSelectionInputs-build.log": "7ce6d14bdc151b4f71d4f267689d482b445c78cd51dd868d4e919bbc98232ac0",
+    "FormalRV\\Examples\\ScalableLifetimeSelection\\Selections.lean": "0ceb850ac94d6d2c413810392edf1108fe6f2764aac886bba5bbcfb6da1afdb2",
+    ".lake\\build\\lib\\lean\\FormalRV\\Examples\\ScalableLifetimeSelection\\Selections.olean": "f22557e7b766c7f60cd20d9da6fd601bcd33e99d1cb89b45ad885ca646d968b0",
+    "compiler\\_scratch\\resource-review\\LifetimeSelections-build.log": "6df7236c332b249c6fa5bd85bfdcbe047de333f796d81615d86e729854f3a22f",
+    "FormalRV\\Examples\\ScalableLifetimeSelection\\Controls.lean": "27d314424ce140069663c634a13a71d529edc260c2daeccbdda273cd043236f9",
+    ".lake\\build\\lib\\lean\\FormalRV\\Examples\\ScalableLifetimeSelection\\Controls.olean": "3defc8dbbfdc5cf688664e73a0eb6d6381baa8ccee951fedb7db6d0e4430fa96",
+    "compiler\\_scratch\\resource-review\\LifetimeSelectionControls-build.log": "416967d0b1db74bf2606b7570ca3b2850004a9666543f20dfb674ae493f74b44",
+    "FormalRV\\Examples\\ScalableLifetimeSelection\\ResidentInput.lean": "3627da9d71249fe8499709bdd71f124da03d47775138f877b17b8d6a038181f8",
+    ".lake\\build\\lib\\lean\\FormalRV\\Examples\\ScalableLifetimeSelection\\ResidentInput.olean": "e9f11bc429aff46e479b5a16e2b75dc9740ab6f1f16a7e85af2510db965b9d58",
+    "compiler\\_scratch\\resource-review\\LifetimeSelectionResidentInput-build.log": "e3132d3900a81ecd252d2f96f654b560ff8ed7abbccd6cf1e3cde867930bcffd",
+    "FormalRV\\Examples\\ScalableLifetimeSelection\\Resident.lean": "6d37c2884ebd1fbd44a6ef5a570a0dedee464442501e1f57916f756a0dc23b5b",
+    ".lake\\build\\lib\\lean\\FormalRV\\Examples\\ScalableLifetimeSelection\\Resident.olean": "a1706269e34b6c326c123ec208049c594a9114e35b2591710d83f4b125717c54",
+    "compiler\\_scratch\\resource-review\\LifetimeSelectionResident-build.log": "d4e36ad11112453c465defe372c1906d86c8010201521eedc2b16cb1c27ef89d",
+    "FormalRV\\Examples\\ScalableLifetimeSelection\\Bounds.lean": "b1ecd47f1fc1c7b5dd479dd7a1bf09e546d13d789a128b387b4f740bb2202cae",
+    ".lake\\build\\lib\\lean\\FormalRV\\Examples\\ScalableLifetimeSelection\\Bounds.olean": "eecca04d17cf5cdb522ad54e301ccfd584e273bf589743d6fa2d19393b11aa68",
+    "compiler\\_scratch\\resource-review\\LifetimeSelectionBounds-build.log": "794ddc29045896b781d4cd20853737a216fab3f22eeb9d9821347bbd2700b0b6",
+    "FormalRV\\Examples\\ScalableLifetimeSelection\\Factory.lean": "f64f7d57b04e8716cac239d1434dc3711887c3f168e1ddf56e283edc587e869b",
+    ".lake\\build\\lib\\lean\\FormalRV\\Examples\\ScalableLifetimeSelection\\Factory.olean": "8de5e437c9b344bf451c22558bf02d49867fd8f37c6167120589482aec99eb3d",
+    "compiler\\_scratch\\resource-review\\LifetimeSelectionFactory-build.log": "b17722f096d0559a8d999ae2b79252dff1f29a1ca9a783c290eb3807baf21370"
+  },
+  "inputs_unchanged_during_verification": true,
+  "complete_small_programs": 4,
+  "reused_factory_control": true,
+  "vm_rejections": 18,
+  "full_ge2021_lifetime_certificate": false,
+  "scope": "Canonical localized lifetime infrastructure and exact small text programs."
+}

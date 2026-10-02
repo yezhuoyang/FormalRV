@@ -1,0 +1,3 @@
+gadget surfaceRoundLogicalAncilla[data: 0, ancilla: dbase + abase + 1, c: 0, syndrome: cbase](dbase, abase, cbase) spans 0 ns:
+  skip
+

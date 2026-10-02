@@ -1,0 +1,5 @@
+program[data: 1, ancilla: 0, c: 3, syndrome: 0]:
+  for 0 <= i < 3 every 3150 ns:
+    @0 ns  call readout(i)
+    @3000 ns  call consume(i)
+    @3050 ns  H  data[0]

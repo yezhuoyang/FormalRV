@@ -1,0 +1,266 @@
+{
+  "status": "PASS",
+  "checked_at": "2026-09-15T03:32:11.802600+00:00",
+  "source_sha256": {
+    "FormalRV\\Examples\\AncillaPreparation\\audit.py": "af59f9fa2e9a021834bb996918ed8a769d300f1d534ce08083025e7b62354c6c",
+    "compiler\\test\\ancilla_prepare.ml": "70e1d60d174f9fe132568f44efdb0a4a062eb9d940bd583dd6d4bfac408c1576",
+    "compiler\\test\\loop_frames.ml": "aec04a43bd16bf824ea2786d50abe32dacd95198ac334517ec4894b739ef6db4",
+    "compiler\\bin\\qec_sys.ml": "ec7e51942626248521f602e58be9f6e349d8bd45ff474aad6f3189db441c6d21",
+    "ftq_vm\\sysprog.py": "04d458ce8bf44915a0b82006885c3555876f447487888ebd91664cb3c9045be0",
+    "ftq_vm\\test_ancilla_preparation.py": "dec17a4024b4d3841f508a7ee3f11c41f03911dcda21c233055e0810ccd3dbae",
+    "compiler\\lib\\ancilla_prepare.ml": "60db3fc30878dd10613d2c8ce8a7e92f0e3e277c53a3e34a372715e53ea28122",
+    "compiler\\lib\\artifact_io.ml": "38b9310a7ab97f68c37c1c2e4f6c8f91f02516facc7bd18b7582a37113a426c0",
+    "compiler\\lib\\code.ml": "9ae735bf887020a4007369f6ae0514b0b6088f08c73b763aae7118348c94467c",
+    "compiler\\lib\\code_lp.ml": "d33a0a5d6159e5b4b37b4ad5af97dd05085e7d69bc4a3fe9d832191c3b6dc67f",
+    "compiler\\lib\\compile_profile.ml": "0ea5473643d7ff42a170a2d4910e1557585f01f927a1b3979d34cac49d97c17c",
+    "compiler\\lib\\css_prep.ml": "dc65c7b01fff54fd4469b10e43376b95cba8d0baa1b64ef96e7e5fa94f33125e",
+    "compiler\\lib\\ctrl_elim.ml": "ad19c230924be2ffff30e382e8184423349f7aad14500b4b94e244a4a1b92b91",
+    "compiler\\lib\\decode_batch.ml": "9fd5fabcb68279439a25155e25c335d9499f1e11e74980857f5e45b89f458d88",
+    "compiler\\lib\\decode_response.ml": "f2a57f1d1e893dae0bb97bf9d97d38176124b839fb95f764a712d3c734fb12ce",
+    "compiler\\lib\\factory_decl.ml": "9a6cc7c251d0356ca887d88935cd3703d8aff2b7ec4923ae624c3d9cc70f227b",
+    "compiler\\lib\\gexpr.ml": "4f780635e2a707ef6c17cb6636d483580e652fce784088bc9c605ee0d6f97f7b",
+    "compiler\\lib\\lean_export.ml": "8ad986a23bc6673336f1612463ccbdc659db3afe854feb775ff3f3cb3524bc9c",
+    "compiler\\lib\\machine_decl.ml": "89ca207bc1f6dd9c32efabdadff85b40813c357499f3f59f922bc1ff6e7558b2",
+    "compiler\\lib\\ppmc.ml": "760b1305fb6a4b4e36ad2cf5884d3702c02aaa2957fe2f7fd641d676ba9d2f0b",
+    "compiler\\lib\\prog.ml": "9b2faa9c362c97d5668531c2226f1acb73a42459a3a92a6a9dcefcd0c99040a1",
+    "compiler\\lib\\progc.ml": "560f3f29d27d7b0f2489e737afacd21da86df6165869036bf276430753ef7b4a",
+    "compiler\\lib\\qec_ast.ml": "5b2840cc80962ea9081db4441b82f5a86a5d5065c1eddd7f4d3954f564e07a74",
+    "compiler\\lib\\qec_call_arguments.ml": "cef7fb1631db2f357d13089e63df0261f5b614774573357a9f5abe7731c72e8f",
+    "compiler\\lib\\qec_extraction_targets.ml": "69a6c3e886f0ef53ea531f7f2e3d3ea7e7f1560e84105581638d49fbc3d180e1",
+    "compiler\\lib\\qec_operand_families.ml": "d4f2522f39f379f55660c39e27e1afde40bf9cc731e32928ff8e52b2525953ee",
+    "compiler\\lib\\qec_print.ml": "adab81af5cac6307f7ac16a0be47101783939a5aac474ee75628c23c9e30d2db",
+    "compiler\\lib\\qec_scalar_scope.ml": "75ec36820848b51d8b785d5dde2d0453e586a93c36a0010cd9d3be27044b72a4",
+    "compiler\\lib\\qec_split_binding.ml": "986d403318292350ed37f15b7c2e633e0437277f643d397568377f2a8c152770",
+    "compiler\\lib\\qec_text_input.ml": "13456b8cc3e604968d045b15f3e8f6af7749b9ac8a7079621a6b6dc617b902cf",
+    "compiler\\lib\\qppm_ast.ml": "5edb717b466a6e0ff8504847e412df3284f9d8d93ebce995fbc8edc47a68c3e7",
+    "compiler\\lib\\qppm_call_scope.ml": "1ef42ff8b4115881340babee91c2aa094720e89b1f173cb8d30aec3e278b3b1a",
+    "compiler\\lib\\qppm_effects.ml": "3612c1508d99910a8d3a336f6bb420dbdfd6c3eb326e4ecf9ff92eeb3892eb76",
+    "compiler\\lib\\qppm_hygiene.ml": "cc6f510983250600870c1f18d8241be1f1786260e6fea6e7ecdd433548a6ecc9",
+    "compiler\\lib\\qppm_parse.ml": "9897fc5328d6c109f15e185c99cc6c1ff68bdb2ddbac369b5ce3d894ec2c1bbc",
+    "compiler\\lib\\qppm_scope.ml": "88cbf8a71299f0a27160f06fd9a8a922b76c4bc8f98b5c4e9d64c79a3f6844da",
+    "compiler\\lib\\resource_expr.ml": "13a5847dadcb933f8b5baee07f11617157799690120baad7440a6f256c37f496",
+    "compiler\\lib\\resource_schedule.ml": "7a1c6a0779ef4ed043578631511264b6395fa738792c262ea96ec4b0a9a44d80",
+    "compiler\\lib\\rules1.ml": "3f0ac6bb613dce1af8103eda8ab94658c00dd4f5ceed8e00e5669ef609ffd303",
+    "compiler\\lib\\rules2.ml": "85754b07efe10bb93bfd206e040ec4b3b70b9cba4b244322b5ca80d212177cab",
+    "compiler\\lib\\spec_decl.ml": "6615f78ae77a435c4c31c3a17bb3eaf73774833cc7bb86718eb74c7e961b1625",
+    "compiler\\lib\\ssa_check.ml": "2ecb256cebf3a741f991e608d2ba9b7bf50b3af08f73d4e53241c70b5e9b3468",
+    "compiler\\lib\\surgery.ml": "04ea4f5b8cd55c839fddc2af535829acf8dcc8664699fb55b017e8b1898825cf",
+    "compiler\\lib\\system_contracts.ml": "5bc25f39c7c6377018ef5fdd20f6bb247871295ccf93f091e9b153ad617f052e",
+    "compiler\\lib\\sys_ast.ml": "b58ee466f1a3ff6600a42d59969e162f6eb6a4fcb2f27db0a5a15eb496574f46",
+    "compiler\\lib\\sys_scope.ml": "3b0aefd351ea390a1108370120a0f83d29ca2e46d337f7a3878653d50896082c",
+    "FormalRV\\Examples\\AncillaPreparation\\Artifacts.lean": "9d9440878f1462c5cd7e0f6b71c02d84e26ee08c24a439bb0569e9a033e7f1b3",
+    "FormalRV\\Examples\\AncillaPreparation\\Bandwidth20.lean": "b926b27b656498c67cd13efd59d3d8ca6ee1add3d6c1fecdd51f6ea42c1c3086",
+    "FormalRV\\Examples\\AncillaPreparation\\bandwidth20.machine": "cd89174f2d816c6bfdb8e93c24834947747cf4540caa06e4865e005ca9217967",
+    "FormalRV\\Examples\\AncillaPreparation\\bandwidth20.qec": "c5cbd3b7327103d8f495bb07532955e9ee84a7fb080039a2d3a3bee42d3f83e1",
+    "FormalRV\\Examples\\AncillaPreparation\\bandwidth20.sysprog": "12de647d865e1f03fe3db2d3669c1bda8a5e52df8b2cb0cfa4be94afe30f44c0",
+    "FormalRV\\Examples\\AncillaPreparation\\bandwidth20.sysspec": "84923c47cc1df4fa169de0b975100e24c07ec50ea72944b4de99f093c31d3aaf",
+    "FormalRV\\Examples\\AncillaPreparation\\Bandwidth40.lean": "b1549ceb237e64e50f4801fb37a2a405163092ee58b4c6e6e98339d10f82bf87",
+    "FormalRV\\Examples\\AncillaPreparation\\bandwidth40.machine": "84f718965caf8d5d52f239f878b98ef573f4c897c4644cebd1552d25c02b8c4c",
+    "FormalRV\\Examples\\AncillaPreparation\\bandwidth40.qec": "c5cbd3b7327103d8f495bb07532955e9ee84a7fb080039a2d3a3bee42d3f83e1",
+    "FormalRV\\Examples\\AncillaPreparation\\bandwidth40.sysprog": "4bc42c4ee3b70f5a43f8f9067f6573bb4980b97b1e6780108524fa142f58a9cc",
+    "FormalRV\\Examples\\AncillaPreparation\\bandwidth40.sysspec": "8ab9338918cc4fc472ad7b6c2da621d7991f90ee25e228f8b718ee8256cf3b1d",
+    "FormalRV\\Examples\\AncillaPreparation\\Bandwidth5.lean": "c9452a03e40c0858b53ab422dc9efb7720b7c234cf734e31a9052e31f201dc16",
+    "FormalRV\\Examples\\AncillaPreparation\\bandwidth5.machine": "e57aae9b1b1466ac90c9436efd6632ec8b83260415a4954aedaf9edd1ef9b10d",
+    "FormalRV\\Examples\\AncillaPreparation\\bandwidth5.qec": "c5cbd3b7327103d8f495bb07532955e9ee84a7fb080039a2d3a3bee42d3f83e1",
+    "FormalRV\\Examples\\AncillaPreparation\\bandwidth5.sysprog": "e25147eecf609fc17162b70829eea5417a09bf278443ea3a0083f3541d3ebad2",
+    "FormalRV\\Examples\\AncillaPreparation\\bandwidth5.sysspec": "0f9139d2c2ee6a9ba5561808a03d891d6797898a160616410ce522201b92baf6",
+    "FormalRV\\Examples\\AncillaPreparation\\Bounds.lean": "dda402028a6e23cd268f59fde8626ff682ea3da1a2db968565f54a35b0460575",
+    "FormalRV\\Examples\\AncillaPreparation\\GE2021Block.lean": "9c291f51c916cacaff9eae7580ab203a31394d38a581b9ae563a51bb778c4c09",
+    "FormalRV\\Examples\\AncillaPreparation\\ge2021_block.machine": "5e9b817ee28a93307a861c1654a756b58612fce42bec2cc3bace4643ab1e02a7",
+    "FormalRV\\Examples\\AncillaPreparation\\ge2021_block.qec": "654e1c41f36aa183cf2251a2558fad2ab295b94a6490ce0d7c2725a64eae6c02",
+    "FormalRV\\Examples\\AncillaPreparation\\ge2021_block.sysprog": "efc9144003b5c5b9521e280c9291a8024d66d205d816af2616d16da7ba65cc75",
+    "FormalRV\\Examples\\AncillaPreparation\\ge2021_block.sysspec": "4555d77babfc5dd6afff593002655c298a211c8adcdf61883661fe5bd0fccd89"
+  },
+  "direct_cli_byte_equal_cases": 4,
+  "compiler_checks": "Ancilla batching: 198 parameter/machine cases, full readiness/release, shifted regions, mutation and overflow controls passed\n",
+  "nested_loop_checks": "loop frames: 18 changing-width instances, exact gates, pitches and retirement passed\n",
+  "independent_vm": [
+    {
+      "case": "bandwidth20",
+      "sha256": "12de647d865e1f03fe3db2d3669c1bda8a5e52df8b2cb0cfa4be94afe30f44c0",
+      "final_time_ns": 1880,
+      "peak_qubits": 17,
+      "operations": 21,
+      "service_peaks": {
+        "factories": 0,
+        "max_parallel_gates": 1,
+        "decoders": 0,
+        "classical_data_bandwidth": 0,
+        "qubit_routing_bandwidth": 0,
+        "ancilla_bandwidth": 20
+      },
+      "lower_bound_evidence": {
+        "qubits": 17,
+        "release_qubits": 17,
+        "causal_time_ns": 400,
+        "service_time_ns": {
+          "factories": 0,
+          "max_parallel_gates": 8,
+          "decoders": 0,
+          "classical_data_bandwidth": 0,
+          "qubit_routing_bandwidth": 0,
+          "ancilla_bandwidth": 860
+        },
+        "service_release_ns": {
+          "factories": null,
+          "max_parallel_gates": 0,
+          "decoders": null,
+          "classical_data_bandwidth": null,
+          "qubit_routing_bandwidth": null,
+          "ancilla_bandwidth": 0
+        },
+        "released_service_time_ns": {
+          "factories": 0,
+          "max_parallel_gates": 8,
+          "decoders": 0,
+          "classical_data_bandwidth": 0,
+          "qubit_routing_bandwidth": 0,
+          "ancilla_bandwidth": 860
+        },
+        "time_ns": 860,
+        "semantics": "schedule-independent evidence; not a Lean proof"
+      }
+    },
+    {
+      "case": "bandwidth40",
+      "sha256": "4bc42c4ee3b70f5a43f8f9067f6573bb4980b97b1e6780108524fa142f58a9cc",
+      "final_time_ns": 1480,
+      "peak_qubits": 17,
+      "operations": 20,
+      "service_peaks": {
+        "factories": 0,
+        "max_parallel_gates": 1,
+        "decoders": 0,
+        "classical_data_bandwidth": 0,
+        "qubit_routing_bandwidth": 0,
+        "ancilla_bandwidth": 40
+      },
+      "lower_bound_evidence": {
+        "qubits": 17,
+        "release_qubits": 17,
+        "causal_time_ns": 400,
+        "service_time_ns": {
+          "factories": 0,
+          "max_parallel_gates": 8,
+          "decoders": 0,
+          "classical_data_bandwidth": 0,
+          "qubit_routing_bandwidth": 0,
+          "ancilla_bandwidth": 430
+        },
+        "service_release_ns": {
+          "factories": null,
+          "max_parallel_gates": 0,
+          "decoders": null,
+          "classical_data_bandwidth": null,
+          "qubit_routing_bandwidth": null,
+          "ancilla_bandwidth": 0
+        },
+        "released_service_time_ns": {
+          "factories": 0,
+          "max_parallel_gates": 8,
+          "decoders": 0,
+          "classical_data_bandwidth": 0,
+          "qubit_routing_bandwidth": 0,
+          "ancilla_bandwidth": 430
+        },
+        "time_ns": 430,
+        "semantics": "schedule-independent evidence; not a Lean proof"
+      }
+    },
+    {
+      "case": "bandwidth5",
+      "sha256": "e25147eecf609fc17162b70829eea5417a09bf278443ea3a0083f3541d3ebad2",
+      "final_time_ns": 4280,
+      "peak_qubits": 17,
+      "operations": 27,
+      "service_peaks": {
+        "factories": 0,
+        "max_parallel_gates": 1,
+        "decoders": 0,
+        "classical_data_bandwidth": 0,
+        "qubit_routing_bandwidth": 0,
+        "ancilla_bandwidth": 5
+      },
+      "lower_bound_evidence": {
+        "qubits": 17,
+        "release_qubits": 17,
+        "causal_time_ns": 400,
+        "service_time_ns": {
+          "factories": 0,
+          "max_parallel_gates": 8,
+          "decoders": 0,
+          "classical_data_bandwidth": 0,
+          "qubit_routing_bandwidth": 0,
+          "ancilla_bandwidth": 3440
+        },
+        "service_release_ns": {
+          "factories": null,
+          "max_parallel_gates": 0,
+          "decoders": null,
+          "classical_data_bandwidth": null,
+          "qubit_routing_bandwidth": null,
+          "ancilla_bandwidth": 0
+        },
+        "released_service_time_ns": {
+          "factories": 0,
+          "max_parallel_gates": 8,
+          "decoders": 0,
+          "classical_data_bandwidth": 0,
+          "qubit_routing_bandwidth": 0,
+          "ancilla_bandwidth": 3440
+        },
+        "time_ns": 3440,
+        "semantics": "schedule-independent evidence; not a Lean proof"
+      }
+    },
+    {
+      "case": "ge2021_block",
+      "sha256": "efc9144003b5c5b9521e280c9291a8024d66d205d816af2616d16da7ba65cc75",
+      "final_time_ns": 36800,
+      "peak_qubits": 729,
+      "operations": 93,
+      "service_peaks": {
+        "factories": 0,
+        "max_parallel_gates": 0,
+        "decoders": 0,
+        "classical_data_bandwidth": 0,
+        "qubit_routing_bandwidth": 0,
+        "ancilla_bandwidth": 20
+      },
+      "lower_bound_evidence": {
+        "qubits": 729,
+        "release_qubits": 729,
+        "causal_time_ns": 400,
+        "service_time_ns": {
+          "factories": 0,
+          "max_parallel_gates": 0,
+          "decoders": 0,
+          "classical_data_bandwidth": 0,
+          "qubit_routing_bandwidth": 0,
+          "ancilla_bandwidth": 36460
+        },
+        "service_release_ns": {
+          "factories": null,
+          "max_parallel_gates": null,
+          "decoders": null,
+          "classical_data_bandwidth": null,
+          "qubit_routing_bandwidth": null,
+          "ancilla_bandwidth": 0
+        },
+        "released_service_time_ns": {
+          "factories": 0,
+          "max_parallel_gates": 0,
+          "decoders": 0,
+          "classical_data_bandwidth": 0,
+          "qubit_routing_bandwidth": 0,
+          "ancilla_bandwidth": 36460
+        },
+        "time_ns": 36460,
+        "semantics": "schedule-independent evidence; not a Lean proof"
+      }
+    }
+  ],
+  "parameter_machine_cases": 198,
+  "vm_regression_output": "........................\n----------------------------------------------------------------------\nRan 24 tests in 4.200s\n\nOK\n",
+  "scope": "Fixed-duration physical block allocation and complete return; not encoded-state preparation or factory correctness."
+}

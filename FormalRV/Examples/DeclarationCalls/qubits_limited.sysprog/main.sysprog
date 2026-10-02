@@ -1,0 +1,3 @@
+program[data: 0, ancilla: 14, c: 0, syndrome: 0]:
+  @0 ns  call prepare(0, 2, 99)
+  @1000 ns  call prepare(10, 4, 77)

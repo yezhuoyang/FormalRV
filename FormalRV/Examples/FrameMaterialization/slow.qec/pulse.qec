@@ -1,0 +1,4 @@
+gadget pulse[LogicData: 3, c: 0, ancilla: 0](p, k, Surface[3] LogicData):
+  for 0 <= j < k:
+    frame X[LogicData[p][0]]
+

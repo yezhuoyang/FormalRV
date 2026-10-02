@@ -1,0 +1,4 @@
+program[data: 0, ancilla: 20385, c: 19656, syndrome: 19656]:
+  @0 ns  call prepareYReturn()
+  @11396320 ns  H  ancilla[0]
+  @11396360 ns  release_ancilla  count=729  ancilla[0:728]

@@ -1,0 +1,19 @@
+gadget unaryQROMSegCoh[q: posBase + posStride*W + (ctrl + 1 - posBase - posStride*W), c: cb+2^d-1](d, W, addrBase, ancBase, posBase, posStride, segLen, segStride, ctrl, base, tOff, cb):
+  if d != 0:
+    CCX(ctrl, addrBase+(d-1), ancBase+(d-1))
+    unaryQROMSegCoh(d-1, W, addrBase, ancBase, posBase, posStride, segLen, segStride, ancBase+(d-1), base+2^(d-1), tOff, cb) @ id()
+    CX(ctrl, ancBase+(d-1))
+    unaryQROMSegCoh(d-1, W, addrBase, ancBase, posBase, posStride, segLen, segStride, ancBase+(d-1), base, tOff, cb+2^(d-1)-1) @ id()
+    CX(ctrl, ancBase+(d-1))
+    H(ancBase+(d-1))
+    measure ancBase+(d-1) -> c[cb+2^d-2]
+    when c[cb+2^d-2]:
+      H(addrBase+(d-1))
+      CX(ctrl, addrBase+(d-1))
+      H(addrBase+(d-1))
+      X(ancBase+(d-1))
+  else:
+    for 0 <= j < W:
+      if (T[tOff+base] >> W-1-j) % 2 = 1:
+        CX(ctrl, posBase+segStride·((W-1-j)/segLen)+posStride·((W-1-j) mod segLen))
+

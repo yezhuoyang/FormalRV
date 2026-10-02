@@ -1,0 +1,13 @@
+gadget groverOracle[LogicData: n + rec, c: 4152*(n - 3) + 4704, ancilla: 4236*(n - 3) + 4800](n, s, anc, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, Surface[n + rec] LogicData, Surface[96*k + 6*(k*n) + 84*(k*(n - 3)) + 3*n] LogicalAncilla):
+  for 0 <= i < n:
+    for 0 <= rv_g0 < s/2^i%2:
+      skip
+    for 0 <= rv_e0 < 1 - s/2^i%2:
+      frame X[LogicData[i + rv_database][0]]
+  mcz(n, anc, rv_database, 0, 0, 0, 0, LogicData, LogicalAncilla)
+  for 0 <= i < n:
+    for 0 <= rv_g2 < s/2^i%2:
+      skip
+    for 0 <= rv_e2 < 1 - s/2^i%2:
+      frame X[LogicData[i + rv_database][0]]
+

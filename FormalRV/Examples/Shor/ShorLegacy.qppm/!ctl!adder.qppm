@@ -1,0 +1,4 @@
+gadget !ctl!adder(n, q, __cw, __anc):
+  !ctl!majChain(n, q, __cw, __anc) @ id()
+  !ctl!umaChainRev(n, q, __cw, __anc) @ id()
+

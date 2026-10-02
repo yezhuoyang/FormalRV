@@ -1,0 +1,36 @@
+program[data: 0, ancilla: 25, c: 18, syndrome: 18]:
+  for 0 <= rv_prepare_batch < 4 every 1000 ns:
+    @0 ns  request_ancilla  count=2 - (2 - (7 - rv_prepare_batch*2))  ancilla[rv_prepare_batch*2:rv_prepare_batch*2 + (2 - (2 - (7 - rv_prepare_batch*2))) - 1]
+  @4000 ns  H  ancilla[3]
+  @4100 ns  route  ancilla[3:4]
+  @5100 ns  CNOT  ancilla[3:4]
+  @5300 ns  route  ancilla[3], ancilla[5]
+  @6300 ns  CNOT  ancilla[3], ancilla[5]
+  @6500 ns  route  ancilla[3], ancilla[6]
+  @7500 ns  CNOT  ancilla[3], ancilla[6]
+  @7700 ns  H  ancilla[2]
+  @7800 ns  S  ancilla[2]
+  @7900 ns  route  ancilla[2], ancilla[4]
+  @8900 ns  CNOT  ancilla[2], ancilla[4]
+  @9100 ns  route  ancilla[2], ancilla[5]
+  @10100 ns  CNOT  ancilla[2], ancilla[5]
+  @10300 ns  H  ancilla[1]
+  @10400 ns  route  ancilla[1:2]
+  @11400 ns  CNOT  ancilla[1:2]
+  @11600 ns  route  ancilla[1], ancilla[5]
+  @12600 ns  CNOT  ancilla[1], ancilla[5]
+  @12800 ns  route  ancilla[1], ancilla[6]
+  @13800 ns  CNOT  ancilla[1], ancilla[6]
+  @14000 ns  H  ancilla[0]
+  @14100 ns  route  ancilla[0], ancilla[2]
+  @15100 ns  CNOT  ancilla[0], ancilla[2]
+  @15300 ns  route  ancilla[0], ancilla[4]
+  @16300 ns  CNOT  ancilla[0], ancilla[4]
+  @16500 ns  route  ancilla[0], ancilla[6]
+  @17500 ns  CNOT  ancilla[0], ancilla[6]
+  for 0 <= rv_maint_decode < 2 every 55000 ns:
+    for 0 <= rv_maint_round < 2 - (2 - (3 - rv_maint_decode*2)) every 26500 ns:
+      @17700 ns  call surfaceRoundLogicalAncilla(0, (rv_maint_decode*2 + rv_maint_round)*6 + 7, (rv_maint_decode*2 + rv_maint_round)*6)
+    @(2 - (2 - (3 - rv_maint_decode*2)))*26500 + 17700 ns  syndrome[rv_maint_decode*2*6 + (1 - (2 - (2 - (3 - rv_maint_decode*2)))*6):rv_maint_decode*2*6 + (2 - (2 - (3 - rv_maint_decode*2)))*6 - 1] -> decode_syndrome  rounds=2 - (2 - (3 - rv_maint_decode*2))
+  for 0 <= rv_release_present < 1 every 0 ns:
+    @101200 ns  release_ancilla  count=7  ancilla[0:6]

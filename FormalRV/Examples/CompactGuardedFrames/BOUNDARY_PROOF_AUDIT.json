@@ -1,0 +1,112 @@
+{
+  "checked_at": "2026-09-14T07:04:39.022581+00:00",
+  "status": "SERIAL_OPAQUE_BOUNDARIES_GUARDS_AND_PHYSICAL_RESOURCES_JOINED",
+  "artifacts": {
+    "FormalRV/QParamSpecSys/LifetimeInputOrder": {
+      "source_sha256": "cd26c7e551bca89ee8e770e254ba4050e549a06875745afe2d7163b0d2403e16",
+      "artifact_sha256": "6d0c07197f8b9b68c00f61b005b607cf65d220f67b17029a34faf2d18dc3759b",
+      "log_sha256": "8b58c72598660d0ad960a419dbebf244f83ce6e523550fe10486090b2d2381b9",
+      "clean_check_invocations": 4
+    },
+    "FormalRV/Examples/CompactGuardedFrames/SerialCell": {
+      "source_sha256": "e4e9c4850da29bb49ee7ecb23ece3a1cbb2c2aca1556d1c243cd6467c3bde5d8",
+      "artifact_sha256": "de0ef22c95ce633311153b09fbaf82b560e4d0b9ae8cee8209710ab3f613d754",
+      "log_sha256": "243c822c7e8906d0799b0bb89d30d34121dba74c461c8a7b01f866a03166603a",
+      "clean_check_invocations": 6
+    },
+    "FormalRV/Examples/CompactGuardedFrames/SerialState": {
+      "source_sha256": "2da4fec7f5d7a0bd3f41db72cd4c53f57b515ada886288420ffd03561078aa05",
+      "artifact_sha256": "cba623a937b19398dda2acac3b90c94c06a41ddb983bf3dcd9d4b579258e3438",
+      "log_sha256": "72012e2bb0a5f69b9c7da8875873bc6692e95df23417e7304129c60b5281241c",
+      "clean_check_invocations": 6
+    },
+    "FormalRV/Examples/CompactGuardedFrames/SerialResources": {
+      "source_sha256": "23771600a74d9736eb1b43270af513e9444c45d2d99f0466c4f1a4d1af16e7d0",
+      "artifact_sha256": "d24ecba4418f1929d5f69b90317f4aac293a528f79ed02d90fec47d460b9f682",
+      "log_sha256": "ba4ec3192d0658c2aefa27993e9697a8b0826bc1b8bc0ec16212f2e360901050",
+      "clean_check_invocations": 4
+    },
+    "FormalRV/QParamSpecSys/CountedCallPaths": {
+      "source_sha256": "787adf08bc2ed58c89ad0f03b53a02845a1ada80b6144be76042c65c32ce7d16",
+      "artifact_sha256": "2492d1a5c1a69a21ad38965466c4467ba579a4960eb5c022e3180b9ee40522fa",
+      "log_sha256": "5367996cdcf457ec7c4b2b46b50aa8eb0ebdac0d4dad35dadbb6ef85af3f96b1",
+      "clean_check_invocations": 2
+    },
+    "FormalRV/QParamSpecSys/GuardedClosedCallBlocks": {
+      "source_sha256": "88ccfd72659df493970b8ddc04866525955d8c38a90e5d64fabbcf1edd85d7bd",
+      "artifact_sha256": "2c275940ec7665fb872a2f8a1bc5a3f33c17e88c425f2cb82ccaa8d9c0264f6c",
+      "log_sha256": "37137181bccc768817fb28de99c99816f58711de77e43cf5eab4cf657150738c",
+      "clean_check_invocations": 4
+    },
+    "FormalRV/Examples/CompactGuardedFrames/SerialBoundaries": {
+      "source_sha256": "5c176c280c92ff698227e0b67de22eb21739ec6c05eb21c76a13d843109d1e79",
+      "artifact_sha256": "c9b36e1acd3a9b99f2624838f9affe65cbef9d5ec8db4763b829fcc7be285aa9",
+      "log_sha256": "9aa76ac9c45f88706911f03f0f2eac07348c0751548cf2321836d8af8043ec3e",
+      "clean_check_invocations": 4
+    },
+    "FormalRV/Examples/CompactGuardedFrames/GuardPlans": {
+      "source_sha256": "1b56c59ceadb7602f52b448380fd89ee71af3d28a51a1c0bdb943f600f7b4a37",
+      "artifact_sha256": "77de8a489545f580b98e6f1430fd1f3f187307f562faf9d5a9ed609fb7d204f2",
+      "log_sha256": "1284620a0399aa76ffc5603923f27785457ecd76693199b28edde43f64caa11c",
+      "clean_check_invocations": 4
+    },
+    "FormalRV/Examples/CompactGuardedFrames/SerialAdmission": {
+      "source_sha256": "3b1d6225fd8ba5a985b2d2562961f385920a89cf3626aca83d8d97c8bcabf75d",
+      "artifact_sha256": "7d0b8065ff4bce2996c5b696df3adf6dbace07a8caff3bf4d50bdedcfcbe708f",
+      "log_sha256": "1bb45f71aaa00022f2b28ccc56ee3e56e2c9a6f6207786387d49d162b740cdf5",
+      "clean_check_invocations": 3
+    },
+    "compiler/_scratch/resource-review/CompactBoundaryImport": {
+      "source_sha256": "3f858b0dd6d47f7889c791c1fe387bded3b924c0df9e77e64ae3b6b01c832138",
+      "artifact_sha256": "abf9a05374c02ebaf089d08978ea741561e99acf4360127ec192b3758e305bab",
+      "log_sha256": "7f01d0c12a820f8c7fa491802e4da5703c0345f74d565bf3d05379a5f3bd3911",
+      "clean_check_invocations": 38
+    }
+  },
+  "historical_reports": {
+    "CONTRACT_PROOF_AUDIT.json": "66219bde6e974a4fba240d0d050b5c76cd07f368fc13b3b47608a642d02ec8d4",
+    "SERIAL_PROOF_AUDIT.json": "5a4f8b6f50e827ddc99b170d0965c40745bd8f909d6d2ea0a316f4d31dafaa90"
+  },
+  "rebuilt_dependency_artifacts": {},
+  "clean_check_invocations": 75,
+  "independent_import_checks": 38,
+  "distinct_checked_declarations": 38,
+  "vm_evidence": {
+    "artifact": "FormalRV/Examples/CompactGuardedFrames/BOUNDARY_VM_AUDIT.json",
+    "sha256": "9f437b387b7cb7235b154279a7c9dcbb7431ee20e3753ec863f879b9ec5e1736",
+    "log_sha256": "82ee4bd7601bf83a9cecd3c415fa712d2ad8a05bd7159687ba4f89a93d39e907",
+    "paths_checked": 2046,
+    "rejection_controls": {
+      "opaque_windows_overlap_by_one_ns": "CALL_QUBIT_CAPACITY",
+      "overlapping_calls_borrow_same_data": "CALL_OWNERSHIP",
+      "guard_body_before_selector_finishes": "GUARD_NOT_READY",
+      "selector_reads_wrong_record": "GUARD_SELECTOR_SERVICE"
+    }
+  },
+  "scope": {
+    "local_evidence_preserved_in_canonical_block": true,
+    "all_count_serial_immediate_call_admission": true,
+    "full_windows_include_skipped_private_slots_and_all_service_profiles": true,
+    "maximum_of_physical_and_opaque_peaks_at_most_three": true,
+    "actual_source_guards_admitted_for_all_counts_on_six_machines": true,
+    "actual_guard_registry_lookup_arguments_and_epochs_checked": true,
+    "actual_written_machine_gadget_and_program_specs_read": true,
+    "serial_upper_runtime_ns": "7000 * n",
+    "serial_same_path_every_schedule_lower_runtime_ns": "700 * n",
+    "ssa_checked_and_admitted_schedule_domain_nonempty": true,
+    "large_specialization_count": 1000000000,
+    "large_specialization_is_a_theorem_application_not_VM_execution": true,
+    "caller_interpreters_reexecuted_by_composition": false,
+    "whole_program_guard_choices_enumerated_by_Lean": false,
+    "recursive_named_boundary_hierarchy_receipts_complete": false,
+    "fast_parallel_opaque_memory_composition_complete": false,
+    "continuous_idle_maintenance_complete": false,
+    "universal_executable_compiler_correctness_proved": false,
+    "complete_paper_resource_proofs": 0
+  },
+  "sources": {
+    "compiler/_scratch/resource-review/audit-compact-boundaries.py": "3e994afa3ab4232ee50e9d422aad8ffbb68937102fce8594d912b6901de26706",
+    "FormalRV/Examples/CompactGuardedFrames/audit_boundaries.py": "31a71f6dda6f4d710867dd35a8026e99b11c3f998fb31ddd4e5706cacc3dece7",
+    "FormalRV/Examples/CompactGuardedFrames/README.md": "0d8d9897cd5ec9e24fcc74d54008a06c602144b29a6f30fb9af5b4bb4619a0e5"
+  }
+}

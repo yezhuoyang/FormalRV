@@ -1,0 +1,3 @@
+gadget swapAccMult[q: 4*bits + 3](bits):
+  for 0 ≤ s < bits:
+    qubitSwap(2+2*s+1, 2+(2*bits+1)+s) @ id()

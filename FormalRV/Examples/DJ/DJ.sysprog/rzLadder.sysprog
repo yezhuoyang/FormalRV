@@ -1,0 +1,4 @@
+gadget rzLadder[data: 9*n + 9, ancilla: rv_pabase, c: n*synthBits[j + 1] + rv_recbase + rv_synbase, syndrome: n*synthBits[j + 1] + rv_synbase](n, q0, j, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, rv_pabase) spans 145000*n ns:
+  for 0 <= i < n every 145000 ns:
+    @0 ns  ppm_rotate  angle=-pi/2^j + 1  magic=tSynth[j + 1]  rounds=3  bits=24*tSynth[j + 1]  Z data[9*q0 + 9*rv_database:9*q0 + 9*rv_database + 2]
+

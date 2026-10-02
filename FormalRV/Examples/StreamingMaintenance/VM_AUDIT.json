@@ -1,0 +1,1111 @@
+{
+  "checked_at": "2026-09-15T03:32:39.439484+00:00",
+  "status": "PASS",
+  "scope": "Compiler-owned bounded maintenance batches; finite VM and ideal quantum audit.",
+  "compiler_output_reproduced": true,
+  "instances": [
+    {
+      "machine": "rv_maint_decode",
+      "rounds": 0,
+      "jobs": 0,
+      "peak_qubits": 4,
+      "finish_ns": 0,
+      "response_ns": 0,
+      "response_bound_ns": 17400
+    },
+    {
+      "machine": "rv_maint_decode",
+      "rounds": 1,
+      "jobs": 1,
+      "peak_qubits": 5,
+      "finish_ns": 9700,
+      "response_ns": 5800,
+      "response_bound_ns": 17400
+    },
+    {
+      "machine": "rv_maint_decode",
+      "rounds": 2,
+      "jobs": 1,
+      "peak_qubits": 5,
+      "finish_ns": 17400,
+      "response_ns": 13500,
+      "response_bound_ns": 17400
+    },
+    {
+      "machine": "rv_maint_decode",
+      "rounds": 3,
+      "jobs": 2,
+      "peak_qubits": 5,
+      "finish_ns": 27100,
+      "response_ns": 13500,
+      "response_bound_ns": 17400
+    },
+    {
+      "machine": "rv_maint_decode",
+      "rounds": 4,
+      "jobs": 2,
+      "peak_qubits": 5,
+      "finish_ns": 34800,
+      "response_ns": 13500,
+      "response_bound_ns": 17400
+    },
+    {
+      "machine": "rv_maint_decode",
+      "rounds": 5,
+      "jobs": 3,
+      "peak_qubits": 5,
+      "finish_ns": 44500,
+      "response_ns": 13500,
+      "response_bound_ns": 17400
+    },
+    {
+      "machine": "rv_maint_decode",
+      "rounds": 6,
+      "jobs": 3,
+      "peak_qubits": 5,
+      "finish_ns": 52200,
+      "response_ns": 13500,
+      "response_bound_ns": 17400
+    },
+    {
+      "machine": "rv_maint_decode",
+      "rounds": 7,
+      "jobs": 4,
+      "peak_qubits": 5,
+      "finish_ns": 61900,
+      "response_ns": 13500,
+      "response_bound_ns": 17400
+    },
+    {
+      "machine": "rv_maint_decode",
+      "rounds": 8,
+      "jobs": 4,
+      "peak_qubits": 5,
+      "finish_ns": 69600,
+      "response_ns": 13500,
+      "response_bound_ns": 17400
+    },
+    {
+      "machine": "rv_maint_decode",
+      "rounds": 9,
+      "jobs": 5,
+      "peak_qubits": 5,
+      "finish_ns": 79300,
+      "response_ns": 13500,
+      "response_bound_ns": 17400
+    },
+    {
+      "machine": "rv_maint_decode",
+      "rounds": 10,
+      "jobs": 5,
+      "peak_qubits": 5,
+      "finish_ns": 87000,
+      "response_ns": 13500,
+      "response_bound_ns": 17400
+    },
+    {
+      "machine": "rv_maint_decode",
+      "rounds": 11,
+      "jobs": 6,
+      "peak_qubits": 5,
+      "finish_ns": 96700,
+      "response_ns": 13500,
+      "response_bound_ns": 17400
+    },
+    {
+      "machine": "rv_maint_decode",
+      "rounds": 12,
+      "jobs": 6,
+      "peak_qubits": 5,
+      "finish_ns": 104400,
+      "response_ns": 13500,
+      "response_bound_ns": 17400
+    },
+    {
+      "machine": "rv_maint_decode",
+      "rounds": 13,
+      "jobs": 7,
+      "peak_qubits": 5,
+      "finish_ns": 114100,
+      "response_ns": 13500,
+      "response_bound_ns": 17400
+    },
+    {
+      "machine": "rv_maint_decode",
+      "rounds": 14,
+      "jobs": 7,
+      "peak_qubits": 5,
+      "finish_ns": 121800,
+      "response_ns": 13500,
+      "response_bound_ns": 17400
+    },
+    {
+      "machine": "rv_maint_decode",
+      "rounds": 15,
+      "jobs": 8,
+      "peak_qubits": 5,
+      "finish_ns": 131500,
+      "response_ns": 13500,
+      "response_bound_ns": 17400
+    },
+    {
+      "machine": "rv_maint_decode",
+      "rounds": 16,
+      "jobs": 8,
+      "peak_qubits": 5,
+      "finish_ns": 139200,
+      "response_ns": 13500,
+      "response_bound_ns": 17400
+    },
+    {
+      "machine": "rv_maint_decode",
+      "rounds": 17,
+      "jobs": 9,
+      "peak_qubits": 5,
+      "finish_ns": 148900,
+      "response_ns": 13500,
+      "response_bound_ns": 17400
+    },
+    {
+      "machine": "rv_maint_decode",
+      "rounds": 18,
+      "jobs": 9,
+      "peak_qubits": 5,
+      "finish_ns": 156600,
+      "response_ns": 13500,
+      "response_bound_ns": 17400
+    },
+    {
+      "machine": "rv_maint_decode",
+      "rounds": 19,
+      "jobs": 10,
+      "peak_qubits": 5,
+      "finish_ns": 166300,
+      "response_ns": 13500,
+      "response_bound_ns": 17400
+    },
+    {
+      "machine": "rv_maint_decode",
+      "rounds": 20,
+      "jobs": 10,
+      "peak_qubits": 5,
+      "finish_ns": 174000,
+      "response_ns": 13500,
+      "response_bound_ns": 17400
+    },
+    {
+      "machine": "rv_maint_decode",
+      "rounds": 21,
+      "jobs": 11,
+      "peak_qubits": 5,
+      "finish_ns": 183700,
+      "response_ns": 13500,
+      "response_bound_ns": 17400
+    },
+    {
+      "machine": "rv_maint_decode",
+      "rounds": 22,
+      "jobs": 11,
+      "peak_qubits": 5,
+      "finish_ns": 191400,
+      "response_ns": 13500,
+      "response_bound_ns": 17400
+    },
+    {
+      "machine": "rv_maint_decode",
+      "rounds": 23,
+      "jobs": 12,
+      "peak_qubits": 5,
+      "finish_ns": 201100,
+      "response_ns": 13500,
+      "response_bound_ns": 17400
+    },
+    {
+      "machine": "rv_maint_decode",
+      "rounds": 24,
+      "jobs": 12,
+      "peak_qubits": 5,
+      "finish_ns": 208800,
+      "response_ns": 13500,
+      "response_bound_ns": 17400
+    },
+    {
+      "machine": "rv_maint_decode",
+      "rounds": 25,
+      "jobs": 13,
+      "peak_qubits": 5,
+      "finish_ns": 218500,
+      "response_ns": 13500,
+      "response_bound_ns": 17400
+    },
+    {
+      "machine": "rv_maint_decode",
+      "rounds": 26,
+      "jobs": 13,
+      "peak_qubits": 5,
+      "finish_ns": 226200,
+      "response_ns": 13500,
+      "response_bound_ns": 17400
+    },
+    {
+      "machine": "rv_maint_decode",
+      "rounds": 27,
+      "jobs": 14,
+      "peak_qubits": 5,
+      "finish_ns": 235900,
+      "response_ns": 13500,
+      "response_bound_ns": 17400
+    },
+    {
+      "machine": "rv_maint_decode",
+      "rounds": 28,
+      "jobs": 14,
+      "peak_qubits": 5,
+      "finish_ns": 243600,
+      "response_ns": 13500,
+      "response_bound_ns": 17400
+    },
+    {
+      "machine": "rv_maint_decode",
+      "rounds": 29,
+      "jobs": 15,
+      "peak_qubits": 5,
+      "finish_ns": 253300,
+      "response_ns": 13500,
+      "response_bound_ns": 17400
+    },
+    {
+      "machine": "rv_maint_decode",
+      "rounds": 30,
+      "jobs": 15,
+      "peak_qubits": 5,
+      "finish_ns": 261000,
+      "response_ns": 13500,
+      "response_bound_ns": 17400
+    },
+    {
+      "machine": "rv_maint_round",
+      "rounds": 0,
+      "jobs": 0,
+      "peak_qubits": 4,
+      "finish_ns": 0,
+      "response_ns": 0,
+      "response_bound_ns": 9200
+    },
+    {
+      "machine": "rv_maint_round",
+      "rounds": 1,
+      "jobs": 1,
+      "peak_qubits": 5,
+      "finish_ns": 9200,
+      "response_ns": 5300,
+      "response_bound_ns": 9200
+    },
+    {
+      "machine": "rv_maint_round",
+      "rounds": 2,
+      "jobs": 2,
+      "peak_qubits": 5,
+      "finish_ns": 18400,
+      "response_ns": 5300,
+      "response_bound_ns": 9200
+    },
+    {
+      "machine": "rv_maint_round",
+      "rounds": 3,
+      "jobs": 3,
+      "peak_qubits": 5,
+      "finish_ns": 27600,
+      "response_ns": 5300,
+      "response_bound_ns": 9200
+    },
+    {
+      "machine": "rv_maint_round",
+      "rounds": 4,
+      "jobs": 4,
+      "peak_qubits": 5,
+      "finish_ns": 36800,
+      "response_ns": 5300,
+      "response_bound_ns": 9200
+    },
+    {
+      "machine": "rv_maint_round",
+      "rounds": 5,
+      "jobs": 5,
+      "peak_qubits": 5,
+      "finish_ns": 46000,
+      "response_ns": 5300,
+      "response_bound_ns": 9200
+    },
+    {
+      "machine": "rv_maint_round",
+      "rounds": 6,
+      "jobs": 6,
+      "peak_qubits": 5,
+      "finish_ns": 55200,
+      "response_ns": 5300,
+      "response_bound_ns": 9200
+    },
+    {
+      "machine": "rv_maint_round",
+      "rounds": 7,
+      "jobs": 7,
+      "peak_qubits": 5,
+      "finish_ns": 64400,
+      "response_ns": 5300,
+      "response_bound_ns": 9200
+    },
+    {
+      "machine": "rv_maint_round",
+      "rounds": 8,
+      "jobs": 8,
+      "peak_qubits": 5,
+      "finish_ns": 73600,
+      "response_ns": 5300,
+      "response_bound_ns": 9200
+    },
+    {
+      "machine": "rv_maint_round",
+      "rounds": 9,
+      "jobs": 9,
+      "peak_qubits": 5,
+      "finish_ns": 82800,
+      "response_ns": 5300,
+      "response_bound_ns": 9200
+    },
+    {
+      "machine": "rv_maint_round",
+      "rounds": 10,
+      "jobs": 10,
+      "peak_qubits": 5,
+      "finish_ns": 92000,
+      "response_ns": 5300,
+      "response_bound_ns": 9200
+    },
+    {
+      "machine": "rv_maint_round",
+      "rounds": 11,
+      "jobs": 11,
+      "peak_qubits": 5,
+      "finish_ns": 101200,
+      "response_ns": 5300,
+      "response_bound_ns": 9200
+    },
+    {
+      "machine": "rv_maint_round",
+      "rounds": 12,
+      "jobs": 12,
+      "peak_qubits": 5,
+      "finish_ns": 110400,
+      "response_ns": 5300,
+      "response_bound_ns": 9200
+    },
+    {
+      "machine": "rv_maint_round",
+      "rounds": 13,
+      "jobs": 13,
+      "peak_qubits": 5,
+      "finish_ns": 119600,
+      "response_ns": 5300,
+      "response_bound_ns": 9200
+    },
+    {
+      "machine": "rv_maint_round",
+      "rounds": 14,
+      "jobs": 14,
+      "peak_qubits": 5,
+      "finish_ns": 128800,
+      "response_ns": 5300,
+      "response_bound_ns": 9200
+    },
+    {
+      "machine": "rv_maint_round",
+      "rounds": 15,
+      "jobs": 15,
+      "peak_qubits": 5,
+      "finish_ns": 138000,
+      "response_ns": 5300,
+      "response_bound_ns": 9200
+    },
+    {
+      "machine": "rv_maint_round",
+      "rounds": 16,
+      "jobs": 16,
+      "peak_qubits": 5,
+      "finish_ns": 147200,
+      "response_ns": 5300,
+      "response_bound_ns": 9200
+    },
+    {
+      "machine": "rv_maint_round",
+      "rounds": 17,
+      "jobs": 17,
+      "peak_qubits": 5,
+      "finish_ns": 156400,
+      "response_ns": 5300,
+      "response_bound_ns": 9200
+    },
+    {
+      "machine": "rv_maint_round",
+      "rounds": 18,
+      "jobs": 18,
+      "peak_qubits": 5,
+      "finish_ns": 165600,
+      "response_ns": 5300,
+      "response_bound_ns": 9200
+    },
+    {
+      "machine": "rv_maint_round",
+      "rounds": 19,
+      "jobs": 19,
+      "peak_qubits": 5,
+      "finish_ns": 174800,
+      "response_ns": 5300,
+      "response_bound_ns": 9200
+    },
+    {
+      "machine": "rv_maint_round",
+      "rounds": 20,
+      "jobs": 20,
+      "peak_qubits": 5,
+      "finish_ns": 184000,
+      "response_ns": 5300,
+      "response_bound_ns": 9200
+    },
+    {
+      "machine": "rv_maint_round",
+      "rounds": 21,
+      "jobs": 21,
+      "peak_qubits": 5,
+      "finish_ns": 193200,
+      "response_ns": 5300,
+      "response_bound_ns": 9200
+    },
+    {
+      "machine": "rv_maint_round",
+      "rounds": 22,
+      "jobs": 22,
+      "peak_qubits": 5,
+      "finish_ns": 202400,
+      "response_ns": 5300,
+      "response_bound_ns": 9200
+    },
+    {
+      "machine": "rv_maint_round",
+      "rounds": 23,
+      "jobs": 23,
+      "peak_qubits": 5,
+      "finish_ns": 211600,
+      "response_ns": 5300,
+      "response_bound_ns": 9200
+    },
+    {
+      "machine": "rv_maint_round",
+      "rounds": 24,
+      "jobs": 24,
+      "peak_qubits": 5,
+      "finish_ns": 220800,
+      "response_ns": 5300,
+      "response_bound_ns": 9200
+    },
+    {
+      "machine": "rv_maint_round",
+      "rounds": 25,
+      "jobs": 25,
+      "peak_qubits": 5,
+      "finish_ns": 230000,
+      "response_ns": 5300,
+      "response_bound_ns": 9200
+    },
+    {
+      "machine": "rv_maint_round",
+      "rounds": 26,
+      "jobs": 26,
+      "peak_qubits": 5,
+      "finish_ns": 239200,
+      "response_ns": 5300,
+      "response_bound_ns": 9200
+    },
+    {
+      "machine": "rv_maint_round",
+      "rounds": 27,
+      "jobs": 27,
+      "peak_qubits": 5,
+      "finish_ns": 248400,
+      "response_ns": 5300,
+      "response_bound_ns": 9200
+    },
+    {
+      "machine": "rv_maint_round",
+      "rounds": 28,
+      "jobs": 28,
+      "peak_qubits": 5,
+      "finish_ns": 257600,
+      "response_ns": 5300,
+      "response_bound_ns": 9200
+    },
+    {
+      "machine": "rv_maint_round",
+      "rounds": 29,
+      "jobs": 29,
+      "peak_qubits": 5,
+      "finish_ns": 266800,
+      "response_ns": 5300,
+      "response_bound_ns": 9200
+    },
+    {
+      "machine": "rv_maint_round",
+      "rounds": 30,
+      "jobs": 30,
+      "peak_qubits": 5,
+      "finish_ns": 276000,
+      "response_ns": 5300,
+      "response_bound_ns": 9200
+    },
+    {
+      "machine": "ordinary",
+      "rounds": 0,
+      "jobs": 0,
+      "peak_qubits": 4,
+      "finish_ns": 0,
+      "response_ns": 0,
+      "response_bound_ns": 26100
+    },
+    {
+      "machine": "ordinary",
+      "rounds": 1,
+      "jobs": 1,
+      "peak_qubits": 5,
+      "finish_ns": 10700,
+      "response_ns": 6800,
+      "response_bound_ns": 26100
+    },
+    {
+      "machine": "ordinary",
+      "rounds": 2,
+      "jobs": 1,
+      "peak_qubits": 5,
+      "finish_ns": 18400,
+      "response_ns": 14500,
+      "response_bound_ns": 26100
+    },
+    {
+      "machine": "ordinary",
+      "rounds": 3,
+      "jobs": 1,
+      "peak_qubits": 5,
+      "finish_ns": 26100,
+      "response_ns": 22200,
+      "response_bound_ns": 26100
+    },
+    {
+      "machine": "ordinary",
+      "rounds": 4,
+      "jobs": 2,
+      "peak_qubits": 5,
+      "finish_ns": 36800,
+      "response_ns": 22200,
+      "response_bound_ns": 26100
+    },
+    {
+      "machine": "ordinary",
+      "rounds": 5,
+      "jobs": 2,
+      "peak_qubits": 5,
+      "finish_ns": 44500,
+      "response_ns": 22200,
+      "response_bound_ns": 26100
+    },
+    {
+      "machine": "ordinary",
+      "rounds": 6,
+      "jobs": 2,
+      "peak_qubits": 5,
+      "finish_ns": 52200,
+      "response_ns": 22200,
+      "response_bound_ns": 26100
+    },
+    {
+      "machine": "ordinary",
+      "rounds": 7,
+      "jobs": 3,
+      "peak_qubits": 5,
+      "finish_ns": 62900,
+      "response_ns": 22200,
+      "response_bound_ns": 26100
+    },
+    {
+      "machine": "ordinary",
+      "rounds": 8,
+      "jobs": 3,
+      "peak_qubits": 5,
+      "finish_ns": 70600,
+      "response_ns": 22200,
+      "response_bound_ns": 26100
+    },
+    {
+      "machine": "ordinary",
+      "rounds": 9,
+      "jobs": 3,
+      "peak_qubits": 5,
+      "finish_ns": 78300,
+      "response_ns": 22200,
+      "response_bound_ns": 26100
+    },
+    {
+      "machine": "ordinary",
+      "rounds": 10,
+      "jobs": 4,
+      "peak_qubits": 5,
+      "finish_ns": 89000,
+      "response_ns": 22200,
+      "response_bound_ns": 26100
+    },
+    {
+      "machine": "ordinary",
+      "rounds": 11,
+      "jobs": 4,
+      "peak_qubits": 5,
+      "finish_ns": 96700,
+      "response_ns": 22200,
+      "response_bound_ns": 26100
+    },
+    {
+      "machine": "ordinary",
+      "rounds": 12,
+      "jobs": 4,
+      "peak_qubits": 5,
+      "finish_ns": 104400,
+      "response_ns": 22200,
+      "response_bound_ns": 26100
+    },
+    {
+      "machine": "ordinary",
+      "rounds": 13,
+      "jobs": 5,
+      "peak_qubits": 5,
+      "finish_ns": 115100,
+      "response_ns": 22200,
+      "response_bound_ns": 26100
+    },
+    {
+      "machine": "ordinary",
+      "rounds": 14,
+      "jobs": 5,
+      "peak_qubits": 5,
+      "finish_ns": 122800,
+      "response_ns": 22200,
+      "response_bound_ns": 26100
+    },
+    {
+      "machine": "ordinary",
+      "rounds": 15,
+      "jobs": 5,
+      "peak_qubits": 5,
+      "finish_ns": 130500,
+      "response_ns": 22200,
+      "response_bound_ns": 26100
+    },
+    {
+      "machine": "ordinary",
+      "rounds": 16,
+      "jobs": 6,
+      "peak_qubits": 5,
+      "finish_ns": 141200,
+      "response_ns": 22200,
+      "response_bound_ns": 26100
+    },
+    {
+      "machine": "ordinary",
+      "rounds": 17,
+      "jobs": 6,
+      "peak_qubits": 5,
+      "finish_ns": 148900,
+      "response_ns": 22200,
+      "response_bound_ns": 26100
+    },
+    {
+      "machine": "ordinary",
+      "rounds": 18,
+      "jobs": 6,
+      "peak_qubits": 5,
+      "finish_ns": 156600,
+      "response_ns": 22200,
+      "response_bound_ns": 26100
+    },
+    {
+      "machine": "ordinary",
+      "rounds": 19,
+      "jobs": 7,
+      "peak_qubits": 5,
+      "finish_ns": 167300,
+      "response_ns": 22200,
+      "response_bound_ns": 26100
+    },
+    {
+      "machine": "ordinary",
+      "rounds": 20,
+      "jobs": 7,
+      "peak_qubits": 5,
+      "finish_ns": 175000,
+      "response_ns": 22200,
+      "response_bound_ns": 26100
+    },
+    {
+      "machine": "ordinary",
+      "rounds": 21,
+      "jobs": 7,
+      "peak_qubits": 5,
+      "finish_ns": 182700,
+      "response_ns": 22200,
+      "response_bound_ns": 26100
+    },
+    {
+      "machine": "ordinary",
+      "rounds": 22,
+      "jobs": 8,
+      "peak_qubits": 5,
+      "finish_ns": 193400,
+      "response_ns": 22200,
+      "response_bound_ns": 26100
+    },
+    {
+      "machine": "ordinary",
+      "rounds": 23,
+      "jobs": 8,
+      "peak_qubits": 5,
+      "finish_ns": 201100,
+      "response_ns": 22200,
+      "response_bound_ns": 26100
+    },
+    {
+      "machine": "ordinary",
+      "rounds": 24,
+      "jobs": 8,
+      "peak_qubits": 5,
+      "finish_ns": 208800,
+      "response_ns": 22200,
+      "response_bound_ns": 26100
+    },
+    {
+      "machine": "ordinary",
+      "rounds": 25,
+      "jobs": 9,
+      "peak_qubits": 5,
+      "finish_ns": 219500,
+      "response_ns": 22200,
+      "response_bound_ns": 26100
+    },
+    {
+      "machine": "ordinary",
+      "rounds": 26,
+      "jobs": 9,
+      "peak_qubits": 5,
+      "finish_ns": 227200,
+      "response_ns": 22200,
+      "response_bound_ns": 26100
+    },
+    {
+      "machine": "ordinary",
+      "rounds": 27,
+      "jobs": 9,
+      "peak_qubits": 5,
+      "finish_ns": 234900,
+      "response_ns": 22200,
+      "response_bound_ns": 26100
+    },
+    {
+      "machine": "ordinary",
+      "rounds": 28,
+      "jobs": 10,
+      "peak_qubits": 5,
+      "finish_ns": 245600,
+      "response_ns": 22200,
+      "response_bound_ns": 26100
+    },
+    {
+      "machine": "ordinary",
+      "rounds": 29,
+      "jobs": 10,
+      "peak_qubits": 5,
+      "finish_ns": 253300,
+      "response_ns": 22200,
+      "response_bound_ns": 26100
+    },
+    {
+      "machine": "ordinary",
+      "rounds": 30,
+      "jobs": 10,
+      "peak_qubits": 5,
+      "finish_ns": 261000,
+      "response_ns": 22200,
+      "response_bound_ns": 26100
+    }
+  ],
+  "optimized_schedule": {
+    "finish_ns": 40500,
+    "peak_qubits": 5,
+    "response_ns": 13500,
+    "byte_identical_to": "FormalRV\\Examples\\IdleMaintenance\\bounded_decode_scheduled.sysprog",
+    "sha256": "7be93a44bb7efb74b7c0975dc41d837c9ccce703a3c9fa43885d9cd2029088d2",
+    "compiler_checks": "scheduled maintenance finishes at 40500 ns\ndecode batching: oversized reproduction and symbolic round coverage passed\n"
+  },
+  "rejection_controls": {
+    "qubits": {
+      "code": "QUBIT_CAPACITY",
+      "message": "5 live qubits exceed machine capacity",
+      "line": 15,
+      "time_ns": 0,
+      "call_stack": [
+        "rv_maint_decode_1=0",
+        "rv_maint_round=0"
+      ],
+      "required": 5,
+      "capacity": 4
+    },
+    "decoders": {
+      "code": "SERVICE_CAPACITY",
+      "message": "decoders: demand 1 exceeds 0 total",
+      "line": 32,
+      "time_ns": 15400,
+      "call_stack": [
+        "rv_maint_decode_1=0"
+      ],
+      "resource": "decoders",
+      "required": 1,
+      "capacity": 0,
+      "contributors": [
+        32
+      ]
+    },
+    "gates": {
+      "code": "SERVICE_CAPACITY",
+      "message": "max_parallel_gates: demand 1 exceeds 0 total",
+      "line": 16,
+      "time_ns": 1000,
+      "call_stack": [
+        "rv_maint_decode_1=0",
+        "rv_maint_round=0"
+      ],
+      "resource": "max_parallel_gates",
+      "required": 1,
+      "capacity": 0,
+      "contributors": [
+        16
+      ]
+    },
+    "classical": {
+      "code": "SERVICE_CAPACITY",
+      "message": "classical_data_bandwidth: demand 2 exceeds 1 bits/us",
+      "line": 32,
+      "time_ns": 15400,
+      "call_stack": [
+        "rv_maint_decode_1=0"
+      ],
+      "resource": "classical_data_bandwidth",
+      "required": 2,
+      "capacity": 1,
+      "contributors": [
+        32
+      ]
+    },
+    "routing": {
+      "code": "SERVICE_CAPACITY",
+      "message": "qubit_routing_bandwidth: demand 5 exceeds 4 qubits/us",
+      "line": 17,
+      "time_ns": 1100,
+      "call_stack": [
+        "rv_maint_decode_1=0",
+        "rv_maint_round=0"
+      ],
+      "resource": "qubit_routing_bandwidth",
+      "required": 5,
+      "capacity": 4,
+      "contributors": [
+        17
+      ]
+    },
+    "ancilla": {
+      "code": "SERVICE_CAPACITY",
+      "message": "ancilla_bandwidth: demand 1 exceeds 0 qubits/us",
+      "line": 15,
+      "time_ns": 0,
+      "call_stack": [
+        "rv_maint_decode_1=0",
+        "rv_maint_round=0"
+      ],
+      "resource": "ancilla_bandwidth",
+      "required": 1,
+      "capacity": 0,
+      "contributors": [
+        15
+      ]
+    },
+    "missing_decode": {
+      "code": "PENDING_SYNDROME",
+      "message": "undecoded syndrome outputs at return: [('syndrome', 0), ('syndrome', 1), ('syndrome', 2), ('syndrome', 3), ('syndrome', 4), ('syndrome', 5), ('syndrome', 6), ('syndrome', 7)]",
+      "line": 0,
+      "time_ns": 42500,
+      "call_stack": []
+    },
+    "missing_release": {
+      "code": "QUBIT_CAPACITY",
+      "message": "6 live qubits exceed machine capacity",
+      "line": 23,
+      "time_ns": 3900,
+      "call_stack": [
+        "rv_maint_decode_1=0",
+        "rv_maint_round=0"
+      ],
+      "required": 6,
+      "capacity": 5
+    },
+    "missing_route": {
+      "code": "ROUTE_REQUIRED",
+      "message": "two-qubit gate has no completed route for both operands",
+      "line": 17,
+      "time_ns": 2100,
+      "call_stack": [
+        "rv_maint_decode_1=0",
+        "rv_maint_round=0"
+      ]
+    },
+    "early_decode": {
+      "code": "DEPENDENCY_ORDER",
+      "message": "('syndrome', 0) moves backwards relative to line 22",
+      "line": 32,
+      "time_ns": 0,
+      "call_stack": [
+        "rv_maint_decode_1=0"
+      ]
+    },
+    "decoder_latency": {
+      "code": "PROGRAM_BUDGET",
+      "message": "operation/call horizon 44501 ns exceeds program runtime 44500 ns (primitive finish 44501 ns)",
+      "line": 0,
+      "time_ns": 44501,
+      "call_stack": [],
+      "peak_qubits": 5,
+      "final_time_ns": 44501,
+      "reserved_until_ns": 44501,
+      "specification": {
+        "qubits_min": 4,
+        "qubits": 5,
+        "runtime_min": 8500,
+        "runtime": 44500
+      }
+    },
+    "gate1q_ns": {
+      "code": "QUBIT_BUSY",
+      "message": "('ancilla', 0) is not ready until 1101 ns",
+      "line": 17,
+      "time_ns": 1100,
+      "call_stack": [
+        "rv_maint_decode_1=0",
+        "rv_maint_round=0"
+      ],
+      "earlier_line": 16
+    },
+    "gate2q_ns": {
+      "code": "QUBIT_BUSY",
+      "message": "('ancilla', 0) is not ready until 2301 ns",
+      "line": 19,
+      "time_ns": 2300,
+      "call_stack": [
+        "rv_maint_decode_1=0",
+        "rv_maint_round=0"
+      ],
+      "earlier_line": 18
+    },
+    "measure_ns": {
+      "code": "QUBIT_BUSY",
+      "message": "('ancilla', 0) is not ready until 3901 ns",
+      "line": 23,
+      "time_ns": 3900,
+      "call_stack": [
+        "rv_maint_decode_1=0",
+        "rv_maint_round=0"
+      ],
+      "earlier_line": 22
+    },
+    "reset_ns": {
+      "code": "QUBIT_BUSY",
+      "message": "('ancilla', 0) is not ready until 1001 ns",
+      "line": 16,
+      "time_ns": 1000,
+      "call_stack": [
+        "rv_maint_decode_1=0",
+        "rv_maint_round=0"
+      ],
+      "earlier_line": 15
+    },
+    "route_latency_ns": {
+      "code": "QUBIT_BUSY",
+      "message": "('ancilla', 0) is not ready until 2101 ns",
+      "line": 18,
+      "time_ns": 2100,
+      "call_stack": [
+        "rv_maint_decode_1=0",
+        "rv_maint_round=0"
+      ],
+      "earlier_line": 17
+    }
+  },
+  "source_sha256": {
+    "compiler\\lib\\ancilla_prepare.ml": "60db3fc30878dd10613d2c8ce8a7e92f0e3e277c53a3e34a372715e53ea28122",
+    "compiler\\lib\\artifact_io.ml": "38b9310a7ab97f68c37c1c2e4f6c8f91f02516facc7bd18b7582a37113a426c0",
+    "compiler\\lib\\code.ml": "9ae735bf887020a4007369f6ae0514b0b6088f08c73b763aae7118348c94467c",
+    "compiler\\lib\\code_lp.ml": "d33a0a5d6159e5b4b37b4ad5af97dd05085e7d69bc4a3fe9d832191c3b6dc67f",
+    "compiler\\lib\\compile_profile.ml": "0ea5473643d7ff42a170a2d4910e1557585f01f927a1b3979d34cac49d97c17c",
+    "compiler\\lib\\css_prep.ml": "dc65c7b01fff54fd4469b10e43376b95cba8d0baa1b64ef96e7e5fa94f33125e",
+    "compiler\\lib\\ctrl_elim.ml": "ad19c230924be2ffff30e382e8184423349f7aad14500b4b94e244a4a1b92b91",
+    "compiler\\lib\\decode_batch.ml": "9fd5fabcb68279439a25155e25c335d9499f1e11e74980857f5e45b89f458d88",
+    "compiler\\lib\\decode_response.ml": "f2a57f1d1e893dae0bb97bf9d97d38176124b839fb95f764a712d3c734fb12ce",
+    "compiler\\lib\\factory_decl.ml": "9a6cc7c251d0356ca887d88935cd3703d8aff2b7ec4923ae624c3d9cc70f227b",
+    "compiler\\lib\\gexpr.ml": "4f780635e2a707ef6c17cb6636d483580e652fce784088bc9c605ee0d6f97f7b",
+    "compiler\\lib\\lean_export.ml": "8ad986a23bc6673336f1612463ccbdc659db3afe854feb775ff3f3cb3524bc9c",
+    "compiler\\lib\\machine_decl.ml": "89ca207bc1f6dd9c32efabdadff85b40813c357499f3f59f922bc1ff6e7558b2",
+    "compiler\\lib\\ppmc.ml": "760b1305fb6a4b4e36ad2cf5884d3702c02aaa2957fe2f7fd641d676ba9d2f0b",
+    "compiler\\lib\\prog.ml": "9b2faa9c362c97d5668531c2226f1acb73a42459a3a92a6a9dcefcd0c99040a1",
+    "compiler\\lib\\progc.ml": "560f3f29d27d7b0f2489e737afacd21da86df6165869036bf276430753ef7b4a",
+    "compiler\\lib\\qec_ast.ml": "5b2840cc80962ea9081db4441b82f5a86a5d5065c1eddd7f4d3954f564e07a74",
+    "compiler\\lib\\qec_call_arguments.ml": "cef7fb1631db2f357d13089e63df0261f5b614774573357a9f5abe7731c72e8f",
+    "compiler\\lib\\qec_extraction_targets.ml": "69a6c3e886f0ef53ea531f7f2e3d3ea7e7f1560e84105581638d49fbc3d180e1",
+    "compiler\\lib\\qec_operand_families.ml": "d4f2522f39f379f55660c39e27e1afde40bf9cc731e32928ff8e52b2525953ee",
+    "compiler\\lib\\qec_print.ml": "adab81af5cac6307f7ac16a0be47101783939a5aac474ee75628c23c9e30d2db",
+    "compiler\\lib\\qec_scalar_scope.ml": "75ec36820848b51d8b785d5dde2d0453e586a93c36a0010cd9d3be27044b72a4",
+    "compiler\\lib\\qec_split_binding.ml": "986d403318292350ed37f15b7c2e633e0437277f643d397568377f2a8c152770",
+    "compiler\\lib\\qec_text_input.ml": "13456b8cc3e604968d045b15f3e8f6af7749b9ac8a7079621a6b6dc617b902cf",
+    "compiler\\lib\\qppm_ast.ml": "5edb717b466a6e0ff8504847e412df3284f9d8d93ebce995fbc8edc47a68c3e7",
+    "compiler\\lib\\qppm_call_scope.ml": "1ef42ff8b4115881340babee91c2aa094720e89b1f173cb8d30aec3e278b3b1a",
+    "compiler\\lib\\qppm_effects.ml": "3612c1508d99910a8d3a336f6bb420dbdfd6c3eb326e4ecf9ff92eeb3892eb76",
+    "compiler\\lib\\qppm_hygiene.ml": "cc6f510983250600870c1f18d8241be1f1786260e6fea6e7ecdd433548a6ecc9",
+    "compiler\\lib\\qppm_parse.ml": "9897fc5328d6c109f15e185c99cc6c1ff68bdb2ddbac369b5ce3d894ec2c1bbc",
+    "compiler\\lib\\qppm_scope.ml": "88cbf8a71299f0a27160f06fd9a8a922b76c4bc8f98b5c4e9d64c79a3f6844da",
+    "compiler\\lib\\resource_expr.ml": "13a5847dadcb933f8b5baee07f11617157799690120baad7440a6f256c37f496",
+    "compiler\\lib\\resource_schedule.ml": "7a1c6a0779ef4ed043578631511264b6395fa738792c262ea96ec4b0a9a44d80",
+    "compiler\\lib\\rules1.ml": "3f0ac6bb613dce1af8103eda8ab94658c00dd4f5ceed8e00e5669ef609ffd303",
+    "compiler\\lib\\rules2.ml": "85754b07efe10bb93bfd206e040ec4b3b70b9cba4b244322b5ca80d212177cab",
+    "compiler\\lib\\spec_decl.ml": "6615f78ae77a435c4c31c3a17bb3eaf73774833cc7bb86718eb74c7e961b1625",
+    "compiler\\lib\\ssa_check.ml": "2ecb256cebf3a741f991e608d2ba9b7bf50b3af08f73d4e53241c70b5e9b3468",
+    "compiler\\lib\\surgery.ml": "04ea4f5b8cd55c839fddc2af535829acf8dcc8664699fb55b017e8b1898825cf",
+    "compiler\\lib\\sys_ast.ml": "b58ee466f1a3ff6600a42d59969e162f6eb6a4fcb2f27db0a5a15eb496574f46",
+    "compiler\\lib\\sys_scope.ml": "3b0aefd351ea390a1108370120a0f83d29ca2e46d337f7a3878653d50896082c",
+    "compiler\\lib\\system_contracts.ml": "5bc25f39c7c6377018ef5fdd20f6bb247871295ccf93f091e9b153ad617f052e",
+    "compiler\\test\\decode_batch.ml": "6ea68305965c69c91fdd444f6be7f48576116dc2b0a051de915f20002038a687",
+    "compiler\\test\\maintenance_scope.ml": "bf58dbe1dc6a8c07619b028f5d272a1e0b27ce127e995f4f29d5c7330dfb8a68",
+    "FormalRV\\Examples\\StreamingMaintenance\\audit.py": "31804ab67593d604c636ff78a9d47f47f851e632962f0c46239b89f62bfab3bf",
+    "ftq_vm\\ownership.py": "133e7b89dd9d8ea11d608e32d0079133aef44a7200775baed1ad2ee0aff6fa34",
+    "ftq_vm\\sysprog.py": "04d458ce8bf44915a0b82006885c3555876f447487888ebd91664cb3c9045be0",
+    "ftq_vm\\test_streaming_maintenance.py": "933bb9ac919c9a7ea42a400539135968aef9c64bdabfc27317732534e9887f69"
+  },
+  "compiler_checks": "maintenance scope: 72 original-round, record coverage, bandwidth and clock controls passed\n",
+  "python_tests": "test_full_quantum_instrument_and_record_values_are_unchanged (ftq_vm.test_streaming_maintenance.StreamingMaintenanceTests.test_full_quantum_instrument_and_record_values_are_unchanged) ... ok\ntest_hand_calculated_peak_delays_and_old_schedule_counterexample (ftq_vm.test_streaming_maintenance.StreamingMaintenanceTests.test_hand_calculated_peak_delays_and_old_schedule_counterexample) ... ok\ntest_machine_sensitive_batches_and_bounded_age (ftq_vm.test_streaming_maintenance.StreamingMaintenanceTests.test_machine_sensitive_batches_and_bounded_age) ... ok\ntest_protocol_and_lifetime_mutations_fail (ftq_vm.test_streaming_maintenance.StreamingMaintenanceTests.test_protocol_and_lifetime_mutations_fail) ... ok\ntest_used_machine_capacities_and_latency_are_enforced (ftq_vm.test_streaming_maintenance.StreamingMaintenanceTests.test_used_machine_capacities_and_latency_are_enforced) ... ok\ntest_decoder_latency_changes_rate_and_finish (ftq_vm.test_decode_batching.DecodeBatchingTests.test_decoder_latency_changes_rate_and_finish) ... ok\ntest_each_used_capacity_is_enforced (ftq_vm.test_decode_batching.DecodeBatchingTests.test_each_used_capacity_is_enforced) ... ok\ntest_hand_calculation_and_exact_record_partition (ftq_vm.test_decode_batching.DecodeBatchingTests.test_hand_calculation_and_exact_record_partition) ... ok\ntest_missing_decode_retirement_route_and_early_decode_are_refused (ftq_vm.test_decode_batching.DecodeBatchingTests.test_missing_decode_retirement_route_and_early_decode_are_refused) ... ok\ntest_nonzero_encoded_state_entangled_with_spectator_is_preserved (ftq_vm.test_decode_batching.DecodeBatchingTests.test_nonzero_encoded_state_entangled_with_spectator_is_preserved) ... ok\ntest_optimized_schedule_overlaps_decoding_and_preserves_payloads (ftq_vm.test_decode_batching.DecodeBatchingTests.test_optimized_schedule_overlaps_decoding_and_preserves_payloads) ... ok\ntest_all_used_service_capacities_and_decoder_latency (ftq_vm.test_maintenance_scope.MaintenanceScopeTests.test_all_used_service_capacities_and_decoder_latency) ... ok\ntest_fresh_names_preserve_the_complete_ideal_syndrome_instrument (ftq_vm.test_maintenance_scope.MaintenanceScopeTests.test_fresh_names_preserve_the_complete_ideal_syndrome_instrument) ... ok\ntest_old_decoder_capture_is_refused (ftq_vm.test_maintenance_scope.MaintenanceScopeTests.test_old_decoder_capture_is_refused) ... ok\ntest_original_rounds_records_and_time_on_three_machines (ftq_vm.test_maintenance_scope.MaintenanceScopeTests.test_original_rounds_records_and_time_on_three_machines) ... ok\ntest_unused_round_shadow_does_not_change_this_zero_origin_trace (ftq_vm.test_maintenance_scope.MaintenanceScopeTests.test_unused_round_shadow_does_not_change_this_zero_origin_trace) ... ok\n\n----------------------------------------------------------------------\nRan 16 tests in 6.263s\n\nOK\n",
+  "outputs": {
+    "rv_maint_decode.sysprog": "eb79e52552e787cba4a3af7cfe6ebabbf462665b334ac78e9a6147279e9ab5fe",
+    "rv_maint_round.sysprog": "5ea346e82be1253fd5cd67f88430768e2b2d2c47a7007455bfde8a0c9dba2314",
+    "ordinary.sysprog": "0478350dc9bc805af80858b277711bc6009a5552071518ea7b2dc3bc84a44de7"
+  },
+  "continuous_whole_program_coverage": false,
+  "universal_compiler_quantum_correctness": false
+}

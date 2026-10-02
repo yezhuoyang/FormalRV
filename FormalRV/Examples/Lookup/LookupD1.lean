@@ -1,11 +1,11 @@
 /-
-  **THE `lookup` ROW OF `40_Lookup.prog`** — the whole program, at the smallest parameter point
+  **THE `lookup` ROW OF `Lookup.prog`** — the whole program, at the smallest parameter point
   its (repaired) `requires` admits with a NON-CONSTANT table.
 
   Structure copied from `Corpus/Lookup/SegCohD2.lean`, which is the worked example for the
   sibling gadget row `unaryQROMSegCoh` at `d = 2`.
 
-  ⚠ `cb` is read off `lkProgC_pin` (`= ctlW + 1`), NEVER off `40_Lookup.prog:26`, which writes `0`.
+  ⚠ `cb` is read off `lkProgC_pin` (`= ctlW + 1`), NEVER off `Lookup.prog:26`, which writes `0`.
 -/
 import FormalRV.Examples.Lookup.ListDriver
 open FormalRV.QParamSpec

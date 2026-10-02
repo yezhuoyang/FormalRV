@@ -1,0 +1,5 @@
+program[LogicData: 2, c: 0, ancilla: 0] (LP2[2] LogicData, LP2[3] LogicalAncilla):
+  alloc LogicalAncilla[0,3)
+  1 magic |CCZ> -> LogicalAncilla[0,3)
+
+resource { merges: 0, extracts: 0, decodes: 0, allocs: 1, magic: 1, frames: 0, ppmrots: 0, log_meas: 0, calls: 0, loops: 0, guards: 0, preps: 0 }

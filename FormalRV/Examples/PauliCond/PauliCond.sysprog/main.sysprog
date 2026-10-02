@@ -1,0 +1,6 @@
+program[data: 9*n, ancilla: 0, c: 0, syndrome: 0]:
+  for 0 <= i < n every 25 ns:
+    for 0 <= rv_g0 < cst/2^i%2 every 25 ns:
+      @0 ns  pauli_frame_update  X data[9*i], X data[9*i + 3], X data[9*i + 6]
+    for 0 <= rv_e0 < 1 - cst/2^i%2 every 0 ns:
+      skip

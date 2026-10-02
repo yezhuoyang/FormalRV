@@ -1,0 +1,19 @@
+spec modMulConst:
+  ∀ u < 2^bits . ∀ v < N .
+    requires   1 ≤ bits  ∧  0 < N  ∧  2 * N ≤ 2^bits
+               ∧  (∀ w < bits . 0 < (a * 2^w) % N)
+               ∧  (4 * bits) + 3 ≤ dim
+    assumes    {{ |0⟩_q[0] ⊗ |0⟩_q[1] ⊗ |0⟩_q[2]
+                    ⊗ |v⟩_q[3, (2 * bits) + 2 : 2) ⊗ |0⟩_q[4, (2 * bits) + 3 : 2)
+                    ⊗ |u⟩_q[(2 * bits) + 3, (3 * bits) + 3) }}
+    ensures    {{ |0⟩_q[0] ⊗ |0⟩_q[1] ⊗ |0⟩_q[2]
+                    ⊗ |(v + (a * u)) % N⟩_q[3, (2 * bits) + 2 : 2)
+                    ⊗ |0⟩_q[4, (2 * bits) + 3 : 2)
+                    ⊗ |u⟩_q[(2 * bits) + 3, (3 * bits) + 3) }}
+    outcomes   none
+    resource   { toffoli:  mcTof(bits, N, a),
+                 t:        7 * mcTof(bits, N, a),
+                 clifford: mcCliff(bits, N, a),
+                 rot: 0, meas: 0,
+                 ops:      mcTof(bits, N, a) + mcCliff(bits, N, a) }
+

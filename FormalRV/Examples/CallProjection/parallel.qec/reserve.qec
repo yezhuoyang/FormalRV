@@ -1,0 +1,3 @@
+gadget reserve[LogicData: 0, c: 0, ancilla: n](FiveQubit[1] LogicData, n):
+  alloc ancilla[0,n)
+

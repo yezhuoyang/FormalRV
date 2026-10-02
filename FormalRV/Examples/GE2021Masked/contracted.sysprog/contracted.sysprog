@@ -1,0 +1,18 @@
+resource { gate1q: 1112, gate2q: 6964, measures: 1474, allocs: 1469, routes: 2554, decodes: 25, magic: 0, frame_updates: 10, idle_extracts: 0, call_sites: 27, loops: 84, guards: 0, nodes: 30293 }
+machine { qubits: 20000000 total, decoders: 12 total, factories: 28 total, classical_data_bandwidth: 192 bits/us, qubit_routing_bandwidth: 12 qubits/us, ancilla_bandwidth: 20 qubits/us, max_parallel_gates: 96 total, gate1q_ns: 40 ns, gate2q_ns: 80 ns, measure_ns: 700 ns, reset_ns: 400 ns, route_latency_ns: 1500 ns, decoder_latency_ns: 12000 ns, magic_state_latency_ns: 135000 ns, pauli_frame_update_ns: 40 ns }
+spec surfaceRound:
+  resource { qubits: 1457 total, runtime: 2132000 ns, gates: 96 total, factories: 0 total, decoders: 12 total, classical_data_bandwidth: 192 bits/us, qubit_routing_bandwidth: 12 qubits/us, ancilla_bandwidth: 20 qubits/us }
+  resource_interface { borrows: data[dbase:dbase + 728]; private: ancilla[abase:abase + 727]; returns: none; private_qubits: 629 total; reads: none; controls: none; writes: syndrome[cbase:cbase + 727]; pending: syndrome[cbase:cbase + 727]; decodes: none; routing: local }
+spec surfaceRoundLogicalAncilla:
+  resource { qubits: 1457 total, runtime: 2132000 ns, gates: 96 total, factories: 0 total, decoders: 12 total, classical_data_bandwidth: 192 bits/us, qubit_routing_bandwidth: 12 qubits/us, ancilla_bandwidth: 20 qubits/us }
+  resource_interface { borrows: ancilla[dbase:dbase + 728]; private: ancilla[abase:abase + 727]; returns: none; private_qubits: 629 total; reads: none; controls: none; writes: syndrome[cbase:cbase + 727]; pending: syndrome[cbase:cbase + 727]; decodes: none; routing: local }
+spec cPrepMasked:
+  resource { qubits: (dataBlocks + n * 3) * 729 + 2000 total, runtime: n * (dataBlocks + n * 3 + 1) * 1000000000 ns, gates: 96 total, factories: 0 total, decoders: 12 total, classical_data_bandwidth: 192 bits/us, qubit_routing_bandwidth: 12 qubits/us, ancilla_bandwidth: 20 qubits/us }
+spec program:
+  resource { qubits_min: dataBlocks * 729 total, qubits: (dataBlocks + n * 3) * 729 + 2000 total, runtime_min: 0 ns, runtime: n * (dataBlocks + n * 3 + 1) * 1000000000 ns }
+spec prepareYReturn:
+  resource { qubits_min: 729 total, qubits: 1358 total, runtime_min: 9743500 ns, runtime: 11396320 ns, gates: 96 total, factories: 0 total, decoders: 12 total, classical_data_bandwidth: 192 bits/us, qubit_routing_bandwidth: 12 qubits/us, ancilla_bandwidth: 20 qubits/us, returned_ancilla_qubits: 729 total }
+  resource_interface { borrows: none; private: ancilla[prep_abase:prep_abase+20384]; returns: ancilla[prep_abase:prep_abase+728]; private_qubits: 1358 total; reads: none; controls: none; writes: syndrome[prep_sbase:prep_sbase+19655]; pending: none; decodes: syndrome[prep_sbase:prep_sbase+19655]; routing: local }
+params  ctrlIdx, addBase, cst, n, dataBlocks
+witness ctrlIdx=0, addBase=1, cst=1, n=1, dataBlocks=2
+

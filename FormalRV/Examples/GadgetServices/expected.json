@@ -1,0 +1,32 @@
+{
+  "disjoint": {
+    "peak_qubits": 2,
+    "final_time_ns": 600,
+    "reserved_until_ns": 1500,
+    "reserved_gates": 2
+  },
+  "sequential": {
+    "peak_qubits": 1,
+    "final_time_ns": 1100,
+    "reserved_until_ns": 2000,
+    "reserved_gates": 1
+  },
+  "nested": {
+    "peak_qubits": 2,
+    "final_time_ns": 600,
+    "reserved_until_ns": 1500,
+    "reserved_gates": 2
+  },
+  "private_calls": {
+    "peak_qubits": 4,
+    "final_time_ns": 1100,
+    "reserved_until_ns": 1100,
+    "reserved_gates": 2
+  },
+  "factory": {
+    "peak_qubits": 3,
+    "final_time_ns": 6000,
+    "reserved_until_ns": 6000,
+    "reserved_gates": 1
+  }
+}

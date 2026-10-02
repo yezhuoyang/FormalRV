@@ -110,6 +110,8 @@ theorem ladder_certificate (dim q n j : Nat) (hq : q < dim) :
     (fun _ => 2 * |θ|) (fun _ => 1) (fun _ => 1) []
     (show PendingDerivation (.emptyAt (.lit 0)) gate .nop (gateRun (.lit 0)) from
       .rz _ _ _)
+    (by rfl)
+    (by decide)
     (show Graph (.closed bodySite (gateRun bodySite)) gate (gateRun bodySite).flush from
       ⟨.nop, .rz _ _ _, rfl⟩)
     (by

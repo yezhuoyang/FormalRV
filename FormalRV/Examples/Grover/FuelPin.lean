@@ -12,7 +12,7 @@
   `grover_shipped_fuel_is_ground` is the discharge.
 
   ★ This finding was made while proving the Lookup lane and was written down there; it is about
-  `20_Grover.prog`, so it lives beside `20_Grover.prog`.
+  `Grover.prog`, so it lives beside `Grover.prog`.
 
   No `sorry`, no `axiom`, no `native_decide`.
 -/

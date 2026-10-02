@@ -1,0 +1,21 @@
+spec gidneyMeasFirstRev:
+  ∀ x < 2^5 .
+    requires   5 ≤ dim  ∧  cb + 1 ≤ dim  ∧  5 ≤ cb
+
+    assumes    {{ |x⟩_q[0, 5) }}
+
+    ensures    {{ |vMFirst(x)⟩_q[0, 5) }}
+
+    outcomes   none
+
+    resource   { toffoli:   0,
+                 t:         0,
+                 clifford: 9,
+                 rot:       0,
+                 meas:      1,
+                 depth:     7,
+                 toffdepth: 0,
+                 width:     2,
+                 ops: 10,
+                 qubits:    5 }
+

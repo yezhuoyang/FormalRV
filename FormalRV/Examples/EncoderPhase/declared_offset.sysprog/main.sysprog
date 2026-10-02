@@ -1,0 +1,2 @@
+program[data: 2, ancilla: 5, c: 1, syndrome: 1]:
+  @0 ns  call preparePhase(2)

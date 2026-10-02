@@ -1,0 +1,6 @@
+program[q: base + 2*n, c: n]:
+  for 0 <= i < n:
+    measure Z q[base + i] Z q[base + n + i] -> c[i]
+    when c[i]:
+      frame X q[base + n + i]
+

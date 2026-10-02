@@ -1,0 +1,4 @@
+gadget mmSwapAccMult[LogicData: 1, c: 828*bits, ancilla: 846*bits](bits, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, Surface[1] LogicData, Surface[0] LogicalAncilla):
+  for 0 <= k < bits:
+    mmQubitSwap(2*k + 3, 2*bits + k + 3, rv_database, 846*k, 9*k, 720*k, 108*k, LogicData, LogicalAncilla)
+

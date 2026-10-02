@@ -1,0 +1,8 @@
+gadget groverOracle[q: anc + n - 2](n, s, anc):
+  for 0 ≤ i < n:
+    if (s >> i) % 2 = 0:
+      X(i)
+  mcz(n, anc) @ id()
+  for 0 ≤ i < n:
+    if (s >> i) % 2 = 0:
+      X(i)

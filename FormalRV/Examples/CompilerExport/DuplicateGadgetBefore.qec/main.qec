@@ -1,0 +1,4 @@
+program[LogicData: 1, c: 24, ancilla: 31] (Surface[1] LogicData, Surface[0] LogicalAncilla):
+  choose(0, 0, 0, 0, 0, LogicData, LogicalAncilla)
+
+resource { merges: 2, extracts: 2, decodes: 4, allocs: 4, magic: 0, frames: 0, ppmrots: 0, log_meas: 0, calls: 1, loops: 0, guards: 0, preps: 0 }

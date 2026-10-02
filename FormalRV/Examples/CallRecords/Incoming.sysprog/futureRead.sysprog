@@ -1,0 +1,3 @@
+gadget futureRead[data: 1, ancilla: rv_pabase, c: 3, syndrome: 3](rv_pabase) spans 25 ns:
+  @0 ns  c[2] -> pauli_frame_update  Z data[0]
+

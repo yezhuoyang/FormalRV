@@ -1,0 +1,21 @@
+spec finalCxCascade:
+  ∀ x < 2^(3*n-1) .
+    requires   1 ≤ n  ∧  3*n - 1 ≤ dim
+
+    assumes    {{ |x⟩_q[0, 3*n-1) }}
+
+    ensures    {{ |vCas(n, x)⟩_q[0, 3*n-1) }}
+
+    outcomes   none
+
+    resource   { toffoli:   0,
+                 t:         0,
+                 clifford:  n,
+                 rot:       0,
+                 meas:      0,
+                 depth:     1,
+                 toffdepth: 0,
+                 width:     n,
+                 ops:       n,
+                 qubits:    2*n }
+

@@ -1,0 +1,4 @@
+gadget pulse[data: 3, ancilla: rv_pabase, c: 0, syndrome: 0](p, k, rv_pabase) spans k*250 ns:
+  for 0 <= j < k every 250 ns:
+    @0 ns  pauli_frame_update  X data[p]
+

@@ -39,7 +39,7 @@
   ## ★★ 2026-08-19 — `cb` LEFT `params` AND THE RECORD REVERSED.  WHAT MOVED IN **THIS** FILE.
 
   Two upstream changes landed: (1) a program's slot `c[j]` IS record wire `qubits + j`, so
-  `MeasAdder.prog` hands its callee its OWN declared width and `cbOf env = 3 * nOf env`
+  `MeasAdderLegacy.prog` hands its callee its OWN declared width and `cbOf env = 3 * nOf env`
   (`FormalRV.Examples.MeasAdder.Spec.cbOf_eq`) instead of reading a free `"cb"`; (2) `gidneyMeasReverse` allocates its
   record slots in TIME order, so `Circ.measSlots` is ASCENDING `[3n, 4n)` and slot `3n + k` now
   carries the outcome of cell `n − 1 − k`.
@@ -481,7 +481,7 @@ one.  `bandMix dim cb 0 = pureOf dim`, so the old reading is literally its `n = 
 
 ⚠ **2026-08-19 — `W` LOST ITS SEPARATION CLAUSE, AND THIS DOCSTRING USED TO NAME FOUR.**  It read
 "`2 ≤ n`, `3n ≤ dim`, **and** the two record-band clauses `3n ≤ cb`, `cb + n ≤ dim`".  `cb` left
-`MeasAdder.prog`'s `params` and the record base is now the program's own qubit width (`cbOf env =
+`MeasAdderLegacy.prog`'s `params` and the record base is now the program's own qubit width (`cbOf env =
 3 * nOf env`, `cbOf_eq`), so `3n ≤ cb` became `3n ≤ 3n` — true at every environment, refutable at
 none — and the root DELETED it from `W`, restating it as the unconditional `measAdder_recSep`.
 ★ THE STATEMENT OF `measAdder_hS_holds` IS UNCHANGED (it names `measAdder_W`, which is a PIN on the
@@ -537,7 +537,7 @@ theorem measAdder_A1_holds (dim : Nat) (env : VarEnv) (hw : measAdder_W dim env)
   -- move.  ★ The arity change is what made this site fail loudly rather than silently inherit a
   -- vacuous hypothesis; that is the point of the root's decision, working as intended.
   -- ⚠ 2026-08-20: THROUGH `.mp`.  `W` is now the `holds` of the `requires` line parsed out of
-  -- `FormalRV/Examples/MeasAdder/MeasAdder.prog`, so a bare `obtain … := hw` states its three hypotheses in
+  -- `FormalRV/Examples/MeasAdder/MeasAdderLegacy.prog`, so a bare `obtain … := hw` states its three hypotheses in
   -- terms of `GExpr.eval (("dim", dim) :: env) …` — defeq to `nOf env` / `cbOf env`, but `omega`
   -- matches atoms SYNTACTICALLY and `measAdder_lowering_channel_mixture` is stated in the lane's
   -- accessors.

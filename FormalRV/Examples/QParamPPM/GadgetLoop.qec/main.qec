@@ -1,0 +1,5 @@
+program[LogicData: base + 2*n, c: 55*n, ancilla: 55*n] (Surface[base + 2*n] LogicData, Surface[0] LogicalAncilla):
+  for 0 <= i < n:
+    zzm(base + i, base + i + n, 0, 55*i, 0, 48*i, 6*i, LogicData, LogicalAncilla)
+
+resource { merges: 1, extracts: 1, decodes: 2, allocs: 2, magic: 0, frames: 1, ppmrots: 0, log_meas: 0, calls: 1, loops: 1, guards: 0, preps: 0 }

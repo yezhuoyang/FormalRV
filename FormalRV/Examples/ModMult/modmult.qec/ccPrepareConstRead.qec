@@ -1,0 +1,7 @@
+gadget ccPrepareConstRead[LogicData: 1, c: 0, ancilla: 0](bits, qecParam11, qecParam12, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, Surface[1] LogicData, Surface[0] LogicalAncilla):
+  for 0 <= b < bits:
+    for 0 <= rv_g0 < qecParam12/2^b%2:
+      frame X[LogicData[2*b + qecParam11 + rv_database + 2][0]]
+    for 0 <= rv_e0 < 1 - qecParam12/2^b%2:
+      skip
+

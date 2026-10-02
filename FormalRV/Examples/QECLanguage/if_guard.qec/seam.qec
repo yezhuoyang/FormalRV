@@ -1,0 +1,6 @@
+gadget seam(a, b, abase, cbase, Surface[2*n] P):
+  alloc anc[abase, abase+5)
+  mergedSurface T = merge Z[P[a][0]] Z[P[b][0]] with anc[abase, abase+5)
+  extract T[0][0] rounds=3 -> c[cbase, cbase+48)
+  decode  rounds=3         c[cbase, cbase+48)
+

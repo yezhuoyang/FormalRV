@@ -7,7 +7,7 @@
   `.prog` files."*
 
   MeasAdder is the third lane to obey it for anything but `W`.  ⚠ Until 2026-08-21
-  `FormalRV/Examples/MeasAdder/MeasAdder.prog` carried `requires` and nothing else, so `specCostOK` on it was
+  `FormalRV/Examples/MeasAdder/MeasAdderLegacy.prog` carried `requires` and nothing else, so `specCostOK` on it was
   `∀ (k,v) ∈ []` — **vacuously true of every cost**, including one that disagreed with the program
   at every `n`.
 
@@ -22,7 +22,7 @@
 
   ## ⚠⚠ AND THE CORPUS'S `clifford` IS WRONG AGAIN — BY A DIFFERENT AMOUNT AND A DIFFERENT CAUSE
 
-  `FormalRV/Examples/MeasAdder/30_MeasAdder.prog:50` writes `clifford: 12*n - 6`; `FormalRV/QParamSpec/MeasAdder.lean:940`
+  `FormalRV/Examples/MeasAdder/MeasAdder.prog:50` writes `clifford: 12*n - 6`; `FormalRV/QParamSpec/MeasAdder.lean:940`
   says `14*n - 6` and `measAdder_R_holds` proves it.  The corpus is short by `2*n`.
 
   ★ THIS IS **NOT** GROVER'S DEFECT.  There the corpus priced a single `CZ` at 1 Clifford instead
@@ -58,7 +58,7 @@ theorem maCtx_vars (dim n : Nat) :
 theorem maLookup_n (dim n : Nat) : (maCtx dim n).lookupVar "n" = ((n : ℕ) : ℂ) := by
   simp [Ctx.lookupVar, maCtx_vars]
 
-/-- ⚠ …and the record base is `MeasAdder.prog`'s own `program[q: 3·n, c: n]`, i.e. `3n` — the same
+/-- ⚠ …and the record base is `MeasAdderLegacy.prog`'s own `program[q: 3·n, c: n]`, i.e. `3n` — the same
     expression `MeasAdder.lean`'s `cbOf` is, which is what makes `measAdder_W_eq` an `Iff.rfl`. -/
 theorem ma_qWidth_is_the_declaration :
     measReq.qWidth = some (SExpr.mul (.lit 3) (.var "n")) := rfl
@@ -165,7 +165,7 @@ theorem ma_resource_refutes_a_wrong_clifford (dim n : Nat) (hn : 2 ≤ n) (c : C
   exact hc (by exact_mod_cast hEq)
 
 /-- ★★★★★ **AND THE DESIGN CORPUS'S OWN NUMBER IS ONE OF THE REFUSED ONES.**
-`FormalRV/Examples/MeasAdder/30_MeasAdder.prog:50` writes `clifford: 12*n - 6`.  At `n = 2` that is `18` against the
+`FormalRV/Examples/MeasAdder/MeasAdder.prog:50` writes `clifford: 12*n - 6`.  At `n = 2` that is `18` against the
 proved `22`.  ⚠ The gap is `2*n`, so it GROWS — this is a per-cell miscount, not Grover's
 per-`CZ` misprice. -/
 theorem measAdder_corpus_clifford_is_refuted :

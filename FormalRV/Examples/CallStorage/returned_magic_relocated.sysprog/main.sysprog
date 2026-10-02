@@ -1,0 +1,3 @@
+program[data: 0, ancilla: 43, c: 0, syndrome: 0]:
+  @0 ns  call produceMagic(40)
+  @6000 ns  release_ancilla  count=1  ancilla[40]

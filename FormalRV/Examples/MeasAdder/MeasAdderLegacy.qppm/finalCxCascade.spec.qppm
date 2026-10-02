@@ -1,0 +1,3 @@
+spec finalCxCascade:
+  resource   { meas: 6·n, frame: 8·n, magicT: 0, synthEps: 0 }
+

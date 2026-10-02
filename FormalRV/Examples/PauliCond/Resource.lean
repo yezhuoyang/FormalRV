@@ -4,9 +4,9 @@
 
   The five `90..94` files are the corpus's deliberately-minimal ladder: one gate, then sequencing,
   then a parametric loop, then a loop with a COMPILE-TIME conditional, then a gadget call.  Three
-  columns are discharged here (`90_Pauli`, `92_PauliLoop`, `93_PauliCond`).
+  columns are discharged here (`Pauli`, `PauliLoop`, `PauliCond`).
 
-  ⚠⚠⚠ **`93_PauliCond` DECLARED `clifford: n` FOR A BITMASK LOOP.**  Its `if` is decided at
+  ⚠⚠⚠ **`PauliCond` DECLARED `clifford: n` FOR A BITMASK LOOP.**  Its `if` is decided at
   ELABORATION — the file's own margin says so — so cell `i` is an `X` when bit `i` of `cst` is set
   and `skip` otherwise, and the gate count is `popc(n, cst)`, never the register width.  Measured:
 
@@ -22,7 +22,7 @@
   `r93_old_n_is_right_at_all_bits_set` states the agreement explicitly so the defect cannot be
   re-derived from it, and `r93_refutes_the_old_n` re-runs the predicate against the rejected number.
 
-  ⚠ `94_PauliCall` IS NOT CLOSED HERE.  Its whole point is that the two rails inline through
+  ⚠ `PauliCall` IS NOT CLOSED HERE.  Its whole point is that the two rails inline through
   different doors (`elabAt` vs `toCircFreshInlined`); its column is owed a statement that says which
   door it is about, and guessing that is how a row becomes decoration.
 
@@ -51,11 +51,11 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.QParam
 open FormalRV.QParamSpec.BasisCostAlgebra (popcN popcN_succ sum_bitmask cost_unrollAsc_const cost_unrollAsc_sum)
 
-prog_def p93 from "FormalRV/Examples/PauliCond/93_PauliCond.prog"
+prog_def p93 from "FormalRV/Examples/PauliCond/PauliCond.prog"
 
-qparmspec_def r93 from "FormalRV/Examples/PauliCond/93_PauliCond.prog" for "program"
+qparmspec_def r93 from "FormalRV/Examples/PauliCond/PauliCond.prog" for "program"
 
-qparmspec_defs d93 from "FormalRV/Examples/PauliCond/93_PauliCond.prog"
+qparmspec_defs d93 from "FormalRV/Examples/PauliCond/PauliCond.prog"
 
 
 /-! ### 93 — the CORRECTED row -/
@@ -176,7 +176,7 @@ theorem r93_old_n_is_right_at_all_bits_set :
 
 
 
-/-! ## §7 RUNG 2 — `91_PauliSeq`, THE MISSING RUNG
+/-! ## §7 RUNG 2 — `PauliSeq`, THE MISSING RUNG
 
 ★ It was never refused; it was simply never written. The body is `X(0) ⨾ X(1)`, already ground, so
 the price needs no elaboration at all — and that is the point of the rung: sequencing is the first

@@ -1,0 +1,5 @@
+gadget reserve[LogicData: 1, c: 0, ancilla: 0](m, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, Surface[1] LogicData, Surface[n + 1 + n] LogicalAncilla):
+  for 0 <= i < m:
+    alloc LogicalAncilla[i,i + 1)
+    1 magic |T> -> LogicalAncilla[i,i + 1)
+

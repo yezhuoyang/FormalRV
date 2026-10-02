@@ -1,0 +1,11 @@
+program[data: 8, ancilla: rounds*2 + rounds*2*2, c: rounds*2 + rounds*2*2, syndrome: rounds*2 + rounds*2*2]:
+  for 0 <= rv_r < rounds every 7700 ns:
+    @0 ns  call surfaceRound(0, rv_r*2, rv_r*2)
+  for 1 <= rv_maint_patch < 2 every rounds*7700 + (1 - (1 - rounds) + (rounds - 1)/64)*2000 ns:
+    for 0 <= rv_maint_data_present < 1 - (1 - rv_maint_patch*4) every rounds*7700 + (1 - (1 - rounds) + (rounds - 1)/64)*2000 ns:
+      for 0 <= rv_maint_decode < 1 - (1 - rounds) + (rounds - 1)/64 every 494800 ns:
+        for 0 <= rv_maint_round < 64 - (64 - (rounds - rv_maint_decode*64)) every 7700 ns:
+          @rounds*7700 ns  call surfaceRound(rv_maint_patch*4, rounds*2 + rv_maint_patch*(rounds*2) + (rv_maint_decode*64 + rv_maint_round)*2, rounds*2 + rv_maint_patch*(rounds*2) + (rv_maint_decode*64 + rv_maint_round)*2)
+        @rounds*7700 + (64 - (64 - (rounds - rv_maint_decode*64)))*7700 ns  syndrome[rounds*2 + rv_maint_patch*(rounds*2) + rv_maint_decode*64*2 + (1 - (64 - (64 - (rounds - rv_maint_decode*64)))*2):rounds*2 + rv_maint_patch*(rounds*2) + rv_maint_decode*64*2 + (64 - (64 - (rounds - rv_maint_decode*64)))*2 - 1] -> decode_syndrome  rounds=64 - (64 - (rounds - rv_maint_decode*64))
+  for 0 <= rv_decode_present < 1 - (1 - rounds*2) every (rounds*2*1000 + 63)/64 + 2000 ns:
+    @rounds*15400 + (1 - (1 - rounds) + (rounds - 1)/64)*2000 ns  syndrome[1 - rounds*2:rounds*2 - 1] -> decode_syndrome  rounds=rounds  input_ns=(rounds*2*1000 + 63)/64 ns

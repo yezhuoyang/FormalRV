@@ -1,5 +1,5 @@
 /-
-  **THE THREE `40_Lookup.prog` ROWS.**
+  **THE THREE `Lookup.prog` ROWS.**
 
   `unaryQROMSegCoh_correct`, `unaryQROMCoh_correct` and `lookup_correct`, each concluding
   `specTriple <Req> lkDefs 64 c dim C` at an **arbitrary `c : Ctx`**, generic in the depth `d`,
@@ -29,7 +29,7 @@
   `evalF_congr_step → … → specTriple_congr` chain with `S : List String` replaced by a predicate —
   no new mathematics.  Until then, this difference is stated wherever these rows are advertised.
 
-  ⚠ `lookup_correct` pins `base = tOff = 0`.  That is CORRECT, not a gap: `40_Lookup.prog`'s
+  ⚠ `lookup_correct` pins `base = tOff = 0`.  That is CORRECT, not a gap: `Lookup.prog`'s
   `program lookup` line passes `0, 0`, and its channel is `lkProgC`'s own `toBaseCom`.
   ⚠ `0 < posStride` is the block's own `requires` conjunct 3 and is PROVED load-bearing
   (`SegCohStridedLeaf.strideBasisClaim_fails_at_posStride_zero`): at stride 0 every trip targets
@@ -70,9 +70,9 @@ Without these three lines the rows below would be PROVED AND UNCOUNTED — which
 happened to `shor_correct` until `Audit/Vanilla/RowClose.lean` got its own binding.  The `rfl` pins
 are the point: they prove the locally bound `Req`s ARE the ones `Corpus/Lookup/Proof.lean` binds. -/
 
-qparmspec_def lkSegReqRow from "FormalRV/Examples/Lookup/40_Lookup.prog" for "unaryQROMSegCoh"
-qparmspec_def lkCohReqRow from "FormalRV/Examples/Lookup/40_Lookup.prog" for "unaryQROMCoh"
-qparmspec_def lkLookupReqRow from "FormalRV/Examples/Lookup/40_Lookup.prog" for "lookup"
+qparmspec_def lkSegReqRow from "FormalRV/Examples/Lookup/Lookup.prog" for "unaryQROMSegCoh"
+qparmspec_def lkCohReqRow from "FormalRV/Examples/Lookup/Lookup.prog" for "unaryQROMCoh"
+qparmspec_def lkLookupReqRow from "FormalRV/Examples/Lookup/Lookup.prog" for "lookup"
 
 theorem lkSegReqRow_is_the_corpus_req : lkSegReqRow = lkSegReq := rfl
 theorem lkCohReqRow_is_the_corpus_req : lkCohReqRow = lkCohReq := rfl
@@ -121,7 +121,7 @@ theorem unaryQROMCoh_correct
       hc htf hWf hps haa hap hpc hcc hcd htgt C hC)
 
 /-- ★★★★★★★ **THE `lookup` ROW**, against `lkProgC`'s OWN `toBaseCom` — not an assembled channel.
-    ⚠ `base = tOff = 0` here is FORCED BY THE PROGRAM, not a residual pin: `40_Lookup.prog`'s
+    ⚠ `base = tOff = 0` here is FORCED BY THE PROGRAM, not a residual pin: `Lookup.prog`'s
     `program lookup` line passes `0, 0`. -/
 theorem lookup_correct
     (c : Ctx) (extra : VarEnv) (d W addrB ancB posB posS ct dim : Nat)

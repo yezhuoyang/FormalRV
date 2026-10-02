@@ -1,0 +1,5 @@
+gadget gidneyFirst[q: 5]():
+  CCX(0, 1, 2)
+  CX(2, 3)
+  CX(2, 4)
+

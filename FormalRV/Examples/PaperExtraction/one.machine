@@ -1,0 +1,6 @@
+# Provisional legacy-regression machine; NOT a recovered paper architecture.
+# Latencies preserve the existing snapshot. Bandwidth/capacities are explicit test assumptions.
+machine { qubits: 102000 total, factories: 1 total, max_parallel_gates: 64 total, decoders: 64 total, classical_data_bandwidth: 1024 bits/us, qubit_routing_bandwidth: 16 qubits/us, ancilla_bandwidth: 64 qubits/us, gate1q_ns: 25 ns, gate2q_ns: 50 ns, measure_ns: 550 ns, reset_ns: 250 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 10000 ns, magic_state_latency_ns: 135000 ns, pauli_frame_update_ns: 25 ns }
+# Provisional factory implementation contract; acceptance still requires explicit workspace.
+spec factory:
+  resource { output_qubits: 9 total, workspace_qubits: 819 total, latency: 135000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 8 bits/us, qubit_routing_bandwidth: 2 qubits/us }

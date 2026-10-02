@@ -1,0 +1,3 @@
+program[LogicData: 1, c: 0, ancilla: 8] (Surface[1] LogicData):
+  extract LogicData[0][0] rounds=1 using ancilla[0,8) -> syndrome[0,8)
+  decode rounds=1 syndrome[0,8)

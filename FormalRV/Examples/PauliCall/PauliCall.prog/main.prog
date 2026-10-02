@@ -1,0 +1,3 @@
+program[q: n]:
+  loadConst(n, cst) @ id()
+

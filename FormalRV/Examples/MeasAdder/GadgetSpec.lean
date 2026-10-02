@@ -46,7 +46,7 @@
 
   **(1) THE RECORD BASE IS DERIVED, NOT DECLARED.**  A program's slot `c[j]` IS record wire
   `qubits + j`, so the base a program hands its callee must be its OWN declared qubit width.
-  `MeasAdder.prog` is now `params n` / `program[q: 3·n, c: n]:` with body
+  `MeasAdderLegacy.prog` is now `params n` / `program[q: 3·n, c: n]:` with body
   `gidneyAddMeasured(n, 3·n) @ id()`, and `cbOf` is redefined to the expression the program
   actually passes.  What moved HERE:
   * `cbOf env = 3 * nOf env` (`cbOf_eq`, `rfl`).  ⚠⚠ Leaving `cbOf` reading `"cb"` out of the
@@ -83,7 +83,7 @@
   `GateLangLower` used to DISCARD `Circ.measure`'s second index, so `measANDNRelease r t c` had to
   measure the carry INTO ITSELF and every outcome was aliased onto the wire it was about to reset.
   The lowering now honours it and the cell is `measANDNRelease r t c s` with `s = cb + i`
-  (`GidneyPrograms.lean:145/241-268`, `FormalRV/Examples/MeasAdder/MeasAdder.prog:66/78/89`).  What that
+  (`GidneyPrograms.lean:145/241-268`, `FormalRV/Examples/MeasAdder/MeasAdderLegacy.prog:66/78/89`).  What that
   moved HERE, all of it measured, none of it a weakening:
   * **`cb` became a LIVE parameter of the SPACE column** — it was threaded and unused.  `cbOf`.
   * **`measAdder_R_space` WAS FALSE and is RESTATED.**  It was written on `Circ.wires`, which
@@ -332,7 +332,7 @@ instead of aliasing it onto the carry wire.
 
 ★★★★★★ **2026-08-19 — `cb` LEFT `params`, AND THIS DEFINITION IS THE WHOLE CONTRACT.**  A
 program's slot `c[j]` IS record wire `qubits + j`, so the base a program hands its callee cannot be
-a free parameter: it must be that program's OWN declared qubit width.  `MeasAdder.prog` now reads
+a free parameter: it must be that program's OWN declared qubit width.  `MeasAdderLegacy.prog` now reads
 `params n` / `program[q: 3·n, c: n]:` with body `gidneyAddMeasured(n, 3·n) @ id()`, and MEASURED
 (`repr` of the shipped `FormalRV.QParamSpec.Programs.measAdder`) the term is
 
@@ -458,21 +458,21 @@ redundancy rather than removed on a second front.
 
 ## ★★★★★★ 2026-08-20 — THE THREE CLAUSES ARE NOT WRITTEN IN THIS FILE ANY MORE
 
-They are the `requires` line of `FormalRV/Examples/MeasAdder/MeasAdder.prog`'s `spec program:` block, and
+They are the `requires` line of `FormalRV/Examples/MeasAdder/MeasAdderLegacy.prog`'s `spec program:` block, and
 `measAdder_requires` below IS that line's parse (`spec_def` — the same mechanism, the same file
 read and the same `parseChecked` as `prog_def measAdder`).  `measAdder_W` is the `holds` of it
 under the ONE interpreter.  So the precondition and the circuit it is a precondition FOR now come
 from one text, and the Lean copy that could drift is gone.
 
 ⚠ **`cb` IS NOT A `params` ENTRY, AND THE THIRD CLAUSE IS STILL EXPRESSIBLE.**  The parser refuses
-any free name in a `requires` that is not `dim` or a declared parameter, and `MeasAdder.prog`
+any free name in a `requires` that is not `dim` or a declared parameter, and `MeasAdderLegacy.prog`
 declares only `n` — deliberately (see `cbOf`: a program's record base MUST be its own qubit
 width, not a free parameter).  The clause is written `3·n + n ≤ dim`, spelling the base as the
 expression the program actually passes.  That is not a paraphrase: `cbOf` is DEFINED as
 `GExpr.mul (GExpr.lit 3) (GExpr.var "n")`, which is exactly the sub-tree the parser produces for
 `3·n` (MEASURED, `repr` of the parse), and that is why `measAdder_W_eq` is an `Iff.rfl` rather
 than an `omega`. -/
-spec_def measAdder_requires from "FormalRV/Examples/MeasAdder/MeasAdder.spec" for "program"
+spec_def measAdder_requires from "FormalRV/Examples/MeasAdder/MeasAdderLegacy.spec" for "program"
 
 /-- **`measAdder_W dim env` — the precondition, as the record's `W` field.**  The `holds` of the
 parsed `requires`; see the three clauses above and in the `.prog` file. -/
@@ -2016,7 +2016,7 @@ private def runRec (n a b : Nat) : Nat → Bool :=
 #verify_clean FormalRV.Examples.MeasAdder.Spec.cbOf_eq
 #verify_clean FormalRV.Examples.MeasAdder.Spec.measAdder_recSep
 -- ★ 2026-08-20 — the PIN that `W` still means what this file proves under, now that the three
--- clauses are read out of `FormalRV/Examples/MeasAdder/MeasAdder.prog`.
+-- clauses are read out of `FormalRV/Examples/MeasAdder/MeasAdderLegacy.prog`.
 #verify_clean FormalRV.Examples.MeasAdder.Spec.measAdder_W_eq
 #verify_clean FormalRV.Examples.MeasAdder.Spec.measAdder_W_at
 #verify_clean FormalRV.Examples.MeasAdder.Spec.measAdder_W_inhabited

@@ -1,0 +1,5 @@
+program[q: n, c: 0]:
+  for 0 <= i < n:
+    if (cst >> i) % 2 = 1:
+      frame X q[i]
+

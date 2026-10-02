@@ -1,0 +1,2 @@
+gadget pulse[data: 1, ancilla: 0, c: 0, syndrome: 0](q) spans 1000 ns:
+  @0 ns  H  data[q]

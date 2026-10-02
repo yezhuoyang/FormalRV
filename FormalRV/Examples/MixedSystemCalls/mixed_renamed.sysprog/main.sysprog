@@ -1,0 +1,14 @@
+program[data: 2, ancilla: 110, c: 22, syndrome: 204]:
+  for 0 <= i < 2 every 11900 ns:
+    @0 ns  call checkedPair(0, 2*i, 2*i)
+    @0 ns  request_ancilla  count=1  ancilla[4 + 3*i + 100]
+    @1000 ns  ancilla[4 + 3*i + 100] request_magic  state=|T>  with ancilla[5 + 3*i + 100:6 + 3*i + 100]
+    @6000 ns  release_ancilla  count=2  ancilla[5 + 3*i + 100:6 + 3*i + 100]
+    @6000 ns  route  data[1 - 1], ancilla[4 + 3*i + 100]
+    @7000 ns  CNOT  data[1 - 1], ancilla[4 + 3*i + 100]
+    @7200 ns  measure  basis=Z  ancilla[4 + 3*i + 100]  -> c[i + 20]
+    @8200 ns  release_ancilla  count=1  ancilla[4 + 3*i + 100]
+    @8200 ns  c[i + 20] -> decode_syndrome  rounds=1
+    @10200 ns  c[i + 20] -> pauli_frame_update  X data[1 - 1]
+    @10700 ns  route  data[1 - 0], data[1 - 1]
+    @11700 ns  CNOT  data[1 - 0], data[1 - 1]

@@ -1,0 +1,14 @@
+resource { ops: 212, measures: 32, decodes: 4, magic: 0, gate1q: 16, gate2q: 96, transits: 0, ancillas: 0, allocs: 32, routes: 32, frame_updates: 0, syscalls: 4, decode_bits: 32, record_bits: 32, bands_declared: 36, logical_ops: 0, physical_ops: 212, gadgets: 1, call_sites: 4, nodes: 112 }
+spec program:
+  resource { qubits: 4096 total, runtime: 1000000000 ns, bandwidth_bits_us: 4 bits/us, runtime_ns: 262000 ns, peak_qubits: 4 total, peak_width: 20 total, peak_decoders: 4 total, peak_factories: 0 total, peak_routes: 4 total, peak_gates: 4 total, overlap: 212 total }
+spec factory:
+  resource { output_qubits: 9 total, workspace_qubits: 819 total, latency: 135000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 8 bits/us, qubit_routing_bandwidth: 2 qubits/us }
+spec patchRound:
+  resource { qubits: 4096 total, runtime: 1000000000 ns }
+
+
+machine { qubits: 4096 total, decoders: 8 total, factories: 1 total, bandwidth: 1024 bits/us, routes: 4 total, max_parallel_gates: 4 total, gate1q_ns: 25 ns, gate2q_ns: 50 ns, measure_ns: 550 ns, reset_ns: 250 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 10000 ns, magic_state_latency_ns: 135000 ns, classical_data_bandwidth: 1024 bits/us, qubit_routing_bandwidth: 16 qubits/us, ancilla_bandwidth: 64 qubits/us, pauli_frame_update_ns: 25 ns }
+
+params  P
+witness P=4
+

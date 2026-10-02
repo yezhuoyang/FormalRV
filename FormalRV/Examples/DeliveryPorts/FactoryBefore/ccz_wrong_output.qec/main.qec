@@ -1,0 +1,3 @@
+program[LogicData: 0, c: 0, ancilla: 0] (Steane[0] LogicData, Steane[3] LogicalAncilla):
+  alloc LogicalAncilla[0,3)
+  1 magic |CCZ> -> LogicalAncilla[0,3)

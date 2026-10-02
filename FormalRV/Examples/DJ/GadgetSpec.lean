@@ -70,7 +70,7 @@
 
   ## ⚠⚠ THIRD PASS — 2026-08-17.  THE RECORD BAND MOVED, AND THREE CLAIMS CHANGED WITH IT
 
-  `programs/DJ.prog` now declares `program[q: rec + n, c: n]` and `FormalRV/QParamSpec/Parser.lean` resolves a
+  `programs/DJLegacy.prog` now declares `program[q: rec + n, c: n]` and `FormalRV/QParamSpec/Parser.lean` resolves a
   program's PRIVATE, 0-based classical register immediately above its qubit width.  So record slot
   `i` is the physical wire `(rec + n) + i` where it was `rec + i`.  ★ `rec` is no longer a wire
   index at all; `djRecBase env = djRec env + djN env` is (§0).
@@ -155,7 +155,7 @@ def djN (env : VarEnv) : Nat := (GExpr.var "n").eval env []
 /-- The secret.  ★ A NUMBER, not an opaque oracle environment — that is the point of §1. -/
 def djA (env : VarEnv) : Nat := (GExpr.var "a").eval env []
 /-- The `rec` parameter.  ⚠⚠ **IT IS NO LONGER THE BASE OF THE RECORD BAND — CHANGED 2026-08-17.**
-    `programs/DJ.prog` now declares `program[q: rec + n, c: n]`: `rec + n` is the program's QUBIT
+    `programs/DJLegacy.prog` now declares `program[q: rec + n, c: n]`: `rec + n` is the program's QUBIT
     width and `c` is a PRIVATE, 0-BASED classical register that `FormalRV/QParamSpec/Parser.lean` places
     immediately above it.  So `rec` is the width of the data-plus-padding band and the records
     start at `rec + n`.  Use `djRecBase`, never `djRec`, wherever a WIRE is meant. -/
@@ -372,13 +372,13 @@ Each clause is here because WITHOUT IT the rest of the spec is about a different
     `"n"`; no separate "env is well-formed" clause is needed.
 
     ⚠⚠ **THE FIVE CLAUSES ARE NOT WRITTEN HERE ANY MORE — 2026-08-19.**  They are the `requires`
-    line of `FormalRV/Examples/DJ/DJ.prog`'s `spec program:` block, and `dj_requires` below IS that
+    line of `FormalRV/Examples/DJ/DJLegacy.prog`'s `spec program:` block, and `dj_requires` below IS that
     line's parse (`spec_def`, the same mechanism and the same file read as `prog_def dj`).  `dj_W`
     is the `holds` of it under the ONE interpreter.  So the precondition and the circuit it is a
     precondition FOR now come from one text, and the copy that could drift is gone.
     `dj_W_eq` immediately below pins that the meaning did not move — by `Iff.rfl`, i.e. the two
     are DEFINITIONALLY equal, not merely equivalent. -/
-spec_def dj_requires from "FormalRV/Examples/DJ/DJ.spec" for "program"
+spec_def dj_requires from "FormalRV/Examples/DJ/DJLegacy.spec" for "program"
 
 /-- **`dj_W dim env` — the precondition, as the record's `W` field.**  The `holds` of the parsed
     `requires`; see the five clauses above and in the `.prog` file. -/
@@ -1019,7 +1019,7 @@ private def envAt (n a rec : Nat) : VarEnv := [("n", n), ("a", a), ("rec", rec)]
 #verify_clean FormalRV.Examples.DJ.Spec.djEnvConstant_params
 #verify_clean FormalRV.Examples.DJ.Spec.dj_W_is_satisfiable
 #verify_clean FormalRV.Examples.DJ.Spec.dj_decides_constancy
--- ★ the two that tie this file to `programs/DJ.prog`'s `spec program:` block
+-- ★ the two that tie this file to `programs/DJLegacy.prog`'s `spec program:` block
 #verify_clean FormalRV.Examples.DJ.Spec.dj_W_eq
 #verify_clean FormalRV.Examples.DJ.Spec.djEnvOverflow_violates_dj_W
 #verify_clean FormalRV.Examples.DJ.Spec.djEnvOverflow_violates_exactly_W5
@@ -2371,7 +2371,7 @@ theorem conj_pure {dim : Nat} (M : Square dim) (ψ : Matrix (Fin (2 ^ dim)) (Fin
 
 ⚠⚠ `djGenv` was never a real dependency of this proof — an `H` band contains no calls, so nothing
 here can look a gadget up.  It was hardcoded only because this file had one environment.
-`Corpus/DJ/10_DJ.prog` parses to a DIFFERENT `GadgetEnv`, and without this generalisation the
+`Corpus/DJ/DJ.prog` parses to a DIFFERENT `GadgetEnv`, and without this generalisation the
 corpus row would have had to copy the proof (`one-canonical-proof-path-no-second-rail`). -/
 theorem hBand_lower_gen {dim : Nat} (genv : GadgetEnv) (env : VarEnv) (g : Nat) (nE : GExpr)
     (off : Nat) :
@@ -2428,7 +2428,7 @@ theorem djOracle_lower_eq {dim : Nat} (env : VarEnv) (f : Nat) (nE aE : GExpr) (
 /-- ★★★★★ The readout band, over an **ARBITRARY** gadget environment AND an arbitrary record-base
 expression.
 
-⚠⚠ `Corpus/DJ/10_DJ.prog` needs BOTH generalisations.  Its header is `program dj[q: n + 1, c: n]`
+⚠⚠ `Corpus/DJ/DJ.prog` needs BOTH generalisations.  Its header is `program dj[q: n + 1, c: n]`
 where this file's is `program[q: rec + n, c: n]`, and the parser bakes the record base into the
 parsed term — so the corpus program measures into `(n + 1) + i` where this one measures into
 `(rec + n) + i`.  See `CorpusDJ` §2: the two BODIES are character-identical and the two parses are
@@ -2620,7 +2620,7 @@ def djFinal (env : VarEnv) : Nat → Bool :=
 rewrite: `djProg_lower_eq` turns `hC` into the explicit six-component `Com`, and every step after
 that is about that `Com` alone.  Stated here over the lowered form directly, so a program that
 lowers to the same shape at a DIFFERENT record base gets the same theorem —
-`Corpus/DJ/10_DJ.prog` is exactly that program, with base `n + 1` where this file has `rec + n`
+`Corpus/DJ/DJ.prog` is exactly that program, with base `n + 1` where this file has `rec + n`
 (`CorpusDJ` §2).
 
 ★ THE HYPOTHESES ARE THE NUMERIC CONTENT OF `dj_W`, nothing more: the band is non-empty, the target

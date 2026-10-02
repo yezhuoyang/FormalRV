@@ -1,0 +1,2 @@
+program[data: 0, ancilla: 0, c: 8, syndrome: 0]:
+  @0 ns  decode_syndrome  rounds=1

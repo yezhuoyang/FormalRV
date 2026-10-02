@@ -1,0 +1,47 @@
+{
+  "zero_entry": {
+    "peak_qubits": 2,
+    "final_time_ns": 1100,
+    "reserved_peak_qubits": 2,
+    "reserved_until_ns": 1100,
+    "entry_ns": 0,
+    "prefix_ops": 0,
+    "local_peak": 2
+  },
+  "after_gate": {
+    "peak_qubits": 2,
+    "final_time_ns": 1200,
+    "reserved_peak_qubits": 2,
+    "reserved_until_ns": 1200,
+    "entry_ns": 100,
+    "prefix_ops": 1,
+    "local_peak": 2
+  },
+  "different_ready": {
+    "peak_qubits": 3,
+    "final_time_ns": 1300,
+    "reserved_peak_qubits": 3,
+    "reserved_until_ns": 1300,
+    "entry_ns": 200,
+    "prefix_ops": 2,
+    "local_peak": 3
+  },
+  "history_peak": {
+    "peak_qubits": 4,
+    "final_time_ns": 2200,
+    "reserved_peak_qubits": 4,
+    "reserved_until_ns": 2200,
+    "entry_ns": 1100,
+    "prefix_ops": 3,
+    "local_peak": 2
+  },
+  "two_calls": {
+    "peak_qubits": 4,
+    "final_time_ns": 1200,
+    "reserved_peak_qubits": 4,
+    "reserved_until_ns": 1200,
+    "entry_ns": 100,
+    "prefix_ops": 2,
+    "local_peak": 2
+  }
+}

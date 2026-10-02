@@ -1,0 +1,5 @@
+program[data: 12, ancilla: 23, c: 0, syndrome: 0]:
+  @0 ns  request_ancilla  count=18  ancilla[0:17]
+  @1000 ns  ancilla[0:17] request_magic  state=|CCZ>  with ancilla[18:22]
+  @6000 ns  release_ancilla  count=5  ancilla[18:22]
+  @6000 ns  release_ancilla  count=18  ancilla[0:17]

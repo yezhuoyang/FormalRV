@@ -1,0 +1,15 @@
+program[LogicData: n + 2, c: 8, ancilla: 12] (Surface[n + 2] LogicData, Surface[0] LogicalAncilla):
+  for 0 <= qecLoop0 < 2:
+    for 0 <= qecLoop1 < qecLoop0 + 1:
+      for 0 <= rv_d0 < qecLoop1:
+        for qecLoop1 - 1 - rv_d0 <= qecLoop2 < qecLoop1 - 1 - rv_d0 + 1:
+          alloc ancilla[qecLoop0*6 + qecLoop1*(qecLoop0*3) + rv_d0*3,qecLoop0*6 + qecLoop1*(qecLoop0*3) + rv_d0*3 + 1)
+          prepare |+> -> ancilla[qecLoop0*6 + qecLoop1*(qecLoop0*3) + rv_d0*3,qecLoop0*6 + qecLoop1*(qecLoop0*3) + rv_d0*3 + 1)
+          alloc ancilla[qecLoop0*6 + qecLoop1*(qecLoop0*3) + rv_d0*3 + 1,qecLoop0*6 + qecLoop1*(qecLoop0*3) + rv_d0*3 + 3)
+          merged1 LogicDataMerged0 = merge Z[LogicData[qecLoop2][0]] with ancilla[qecLoop0*6 + qecLoop1*(qecLoop0*3) + rv_d0*3,qecLoop0*6 + qecLoop1*(qecLoop0*3) + rv_d0*3 + 1) checks ancilla[qecLoop0*6 + qecLoop1*(qecLoop0*3) + rv_d0*3 + 1,qecLoop0*6 + qecLoop1*(qecLoop0*3) + rv_d0*3 + 3) -> c[qecLoop0*4 + qecLoop1*(qecLoop0*2) + rv_d0*2,qecLoop0*4 + qecLoop1*(qecLoop0*2) + rv_d0*2 + 2) commuting=proved
+          extract LogicDataMerged0[0][0] rounds=1 using ancilla[qecLoop0*6 + qecLoop1*(qecLoop0*3) + rv_d0*3 + 3,qecLoop0*6 + qecLoop1*(qecLoop0*3) + rv_d0*3 + 3) -> syndrome[0,0)
+          decode rounds=1 syndrome[0,0)
+          decode rounds=1 c[qecLoop0*4 + qecLoop1*(qecLoop0*2) + rv_d0*2,qecLoop0*4 + qecLoop1*(qecLoop0*2) + rv_d0*2 + 2)
+          Z[LogicData[qecLoop2][0]] = split LogicDataMerged0
+
+resource { merges: 1, extracts: 1, decodes: 2, allocs: 2, magic: 0, frames: 0, ppmrots: 0, log_meas: 0, calls: 0, loops: 4, guards: 0, preps: 0 }

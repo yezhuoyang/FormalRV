@@ -7,16 +7,16 @@
   `a-green-module-can-be-dead-only-a-consumer-reveals-it` shape, at corpus scale.
 
   It could not be read, either: the PROGRAM half was refused by `Parser.lean` in all six exercise
-  files, because that reader implemented a dialect older than `00_GRAMMAR.md`.  Fourteen fixes on
+  files, because that reader implemented a dialect older than `GRAMMAR.md`.  Fourteen fixes on
   2026-08-22 closed the gap — `≤`/`≥` (`:540`), named `program <name>[…]` (`:518`), a bare call as
   the identity placement (`:623-625`), `↦` (`:540`), `≠` (`:540`), wrapped `requires` continuations,
   paren-aware comma splitting, `//` floor division (§1), `use` header merging, accumulating
   `params`, and library files with no `program` section.
 
   ★ THIS FILE IS THE CONSUMER.  Each binding below is a constant DEFINED BY PARSING the corpus, so
-  a theorem about it is a theorem about what the file says.  `01_primer.prog` is the shared-cell
-  library `00_GRAMMAR.md` names — `10_DJ` `use`s it, and `MAJ`/`qubitSwap`/`nparH` recur verbatim in
-  `50_Shor` — so it is where binding starts.
+  a theorem about it is a theorem about what the file says.  `primer.prog` is the shared-cell
+  library `GRAMMAR.md` names — `DJ` `use`s it, and `MAJ`/`qubitSwap`/`nparH` recur verbatim in
+  `Shor` — so it is where binding starts.
 
   No `sorry`, no `axiom`, no `native_decide`.
 -/
@@ -46,19 +46,19 @@ open FormalRV.QParamSpec.BasisRail
 
 /-! ## §1 THE PROGRAM HALF — the corpus's gadgets, as `GadgetDef`s
 
-⚠ `prog_env`, not `prog_def`: `01_primer.prog` is a LIBRARY — it declares twelve gadgets and no
-`program` section, which `00_GRAMMAR.md` explicitly sanctions ("Shared cells belong in
-`01_primer.prog`, which every other file `use`s"). `prog_def` would have nothing to name. -/
+⚠ `prog_env`, not `prog_def`: `primer.prog` is a LIBRARY — it declares twelve gadgets and no
+`program` section, which `GRAMMAR.md` explicitly sanctions ("Shared cells belong in
+`primer.prog`, which every other file `use`s"). `prog_def` would have nothing to name. -/
 
-prog_env primerGadgets from "FormalRV/Examples/Primer/01_primer.prog"
+prog_env primerGadgets from "FormalRV/Examples/Primer/primer.prog"
 
 /-! ## §2 THE SPEC HALF — the corpus's blocks, as `SpecBlock`s
 
 Read by `qparmspec_def` through `QParamParser`, which resolves the `define` table (`bit`, `delta`,
 `popCountBelow`, `maj3`, `hIter`, `djF`) that the program reader deliberately does not read. -/
 
-qparmspec_def probeReq  from "FormalRV/Examples/Primer/01_primer.prog" for "probe"
-qparmspec_defs primerDefs from "FormalRV/Examples/Primer/01_primer.prog"
+qparmspec_def probeReq  from "FormalRV/Examples/Primer/primer.prog" for "probe"
+qparmspec_defs primerDefs from "FormalRV/Examples/Primer/primer.prog"
 
 /-! ## §3 ★★★ THE FIRST PINS — the corpus is really what these constants say
 
@@ -66,7 +66,7 @@ qparmspec_defs primerDefs from "FormalRV/Examples/Primer/01_primer.prog"
 
 /-- ★★★ **`probe`'s BODY IS `CX(0,1)` — from the FILE, not from a Lean `def`.**
 
-`00_GRAMMAR.md`'s primer writes `gadget probe[q: 2](): CX(0, 1)`, and `primerGadgets` is the
+`GRAMMAR.md`'s primer writes `gadget probe[q: 2](): CX(0, 1)`, and `primerGadgets` is the
 `prog_env` PARSE of that file, so this `rfl` says the corpus term and the Lean term are one object.
 Edit the `.prog` and this line moves. -/
 theorem probe_body :
@@ -248,7 +248,7 @@ duplicating.  The rule it needs — `c_eval_cx_basis` — does NOT live here: it
 The hypotheses below are exactly the block's own `requires` (`a ≠ w ∧ a < dim ∧ w < dim`); nothing
 stronger is assumed, and `hA`/`hW` merely NAME what the context reads those two variables as. -/
 
-qparmspec_def deferMzReq from "FormalRV/Examples/Primer/01_primer.prog" for "deferMz"
+qparmspec_def deferMzReq from "FormalRV/Examples/Primer/primer.prog" for "deferMz"
 
 /-- ★★★ **`deferMz` LOWERS TO TWO CNOTs** — `Com.useq`, from the corpus's `CX(a,w); CX(w,a)`. -/
 theorem deferMz_lower (dim A W off : Nat) :
@@ -332,7 +332,7 @@ theorem deferMz_correct (de : DefEnv) (fuel : Nat) (c : Ctx) (dim A W : Nat)
 ⚠ The corpus nests `;` to the RIGHT — `seq A (seq B C)`, not `seq (seq A B) C`.  The left-nested
 pin was refused by `rfl`, which is the parser telling the truth about its own output. -/
 
-qparmspec_def qubitSwapReq from "FormalRV/Examples/Primer/01_primer.prog" for "qubitSwap"
+qparmspec_def qubitSwapReq from "FormalRV/Examples/Primer/primer.prog" for "qubitSwap"
 
 theorem qubitSwap_binders :
     qubitSwapReq.binders = [("u", some (.lit 2)), ("v", some (.lit 2))] := rfl
@@ -452,7 +452,7 @@ a `String` `==`, and a bare `rw [SExpr.evalF]` hits the RIGHT-hand side first. -
 
 open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Framework.BaseCom Matrix FormalRV.BQAlgo
 
-qparmspec_def majReq from "FormalRV/Examples/Primer/01_primer.prog" for "MAJ"
+qparmspec_def majReq from "FormalRV/Examples/Primer/primer.prog" for "MAJ"
 
 theorem maj_binders : majReq.binders
     = [("u", some (.lit 2)), ("v", some (.lit 2)), ("w", some (.lit 2))] := rfl
@@ -657,7 +657,7 @@ half is free and the entire row is the phase argument.  The survey
      block's `∀ v < 2` binder earns its keep: `(-1)^v = ±1` matches `Nat.testBit v 0` only
      because `v < 2`, and at `v = 2` the two genuinely diverge. -/
 
-qparmspec_def kickbackCXReq from "FormalRV/Examples/Primer/01_primer.prog" for "kickbackCX"
+qparmspec_def kickbackCXReq from "FormalRV/Examples/Primer/primer.prog" for "kickbackCX"
 
 /-- ★★★ **`kickbackCX`'s BODY IS `CX(ctl, tgt)`** — from the FILE. -/
 theorem kickbackCX_body :
@@ -771,7 +771,7 @@ theorem kickbackCX_row_is_satisfiable (de : DefEnv) (fuel : Nat) :
 
 /-! ## §10 ★★★★★★ `djOracle` — THE CIRCUIT HALF, AND THE PARSE **IS** DJ's HAND-WRITTEN ORACLE
 
-★★ **MEASURED, NOT ASSUMED.**  `01_primer.prog`'s `djOracle` body is written
+★★ **MEASURED, NOT ASSUMED.**  `primer.prog`'s `djOracle` body is written
 
     for 0 ≤ i < n:
       if (a >> i) % 2 = 1:
@@ -793,7 +793,7 @@ that is stated precisely at the end of this section.
 ⚠ The proof is `FormalRV.Examples.DJ.Spec.djOracle_lower_eq`'s, transplanted — NOT re-derived.  The only difference is the
 gadget environment (`primerGadgets` vs `djGenv`); every step is the same. -/
 
-qparmspec_def djOracleReq from "FormalRV/Examples/Primer/01_primer.prog" for "djOracle"
+qparmspec_def djOracleReq from "FormalRV/Examples/Primer/primer.prog" for "djOracle"
 
 /-- ★★★ **THE CORPUS'S `djOracle` IS DJ's `djOracle`** — same params, same body, by `rfl`. -/
 theorem djOracle_defines_corpus :
@@ -1102,7 +1102,7 @@ theorem djOracle_row_is_satisfiable :
 
 /-! ## §11 ★★★★★★ `nparH` — THE FIRST **Σ** ROW -/
 
-qparmspec_def nparHReq from "FormalRV/Examples/Primer/01_primer.prog" for "nparH"
+qparmspec_def nparHReq from "FormalRV/Examples/Primer/primer.prog" for "nparH"
 
 /-- ★★★ **`nparH`'s BODY IS `Ex1.hLayer`** — the corpus gadget and the shipped H-band example are
     the same term. -/
@@ -1134,7 +1134,7 @@ theorem nparH_lower (dim base n f : Nat) :
   FormalRV.QParam.Ex1.hLayer_lowers primerGadgets [] f dim [("base", base), ("n", n)]
     "base" "n" "i" (by decide) base n rfl rfl
 
--- ⚠ `foldl_setAt_false` MOVED to `BasisRail` §14d — `50_Shor` needs it too.
+-- ⚠ `foldl_setAt_false` MOVED to `BasisRail` §14d — `Shor` needs it too.
 
 open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Framework.BaseCom Matrix FormalRV.BQAlgo in
 /-- ★★★★★★ **`nparH` MEETS ITS SPEC — the corpus's first Σ ROW.**
@@ -1144,7 +1144,7 @@ is Rail §14d's `specTriple_of_hband` at this file's block: the mathematics is
 `Ex1.bandMat_on_zeros_norm`, the parse-to-state join is `toVec_uniform_band`, and neither is
 re-derived here.
 
-⚠ `50_Shor.prog` declares the SAME block with binder `v` instead of `x`, which is why the driver is
+⚠ `Shor.prog` declares the SAME block with binder `v` instead of `x`, which is why the driver is
 parametric in the binder name and lives in Rail (`prove-parametrically-never-instantiate`).
 
 ★ `nparH` has NO block binders — the `x` is bound by the `Σ` INSIDE the ket, which is why the band
@@ -1206,7 +1206,7 @@ odd branch is `(-1)^(v*b)/√2` — a RELATIVE phase inside the Σ, which the de
 ★ The mathematics is `H² = I`: the whole claim is that `H^n` is `I` at even `n` and `H` at odd `n`,
 and `hIter` is exactly that case split written in the `.prog`. -/
 
-qparmspec_def hLayerReq from "FormalRV/Examples/Primer/01_primer.prog"
+qparmspec_def hLayerReq from "FormalRV/Examples/Primer/primer.prog"
   for "hLayerCollapsed"
 
 theorem hLayer_binders : hLayerReq.binders = [("v", some (.lit 2))] := rfl
@@ -1557,7 +1557,7 @@ the case where the phase survives, and `ExB.rzChainU_relative_phase` is the theo
 and the spec's `ω(-n, 2^(j+1))` is `exp(2πi·(-n)/2^(j+1)) = exp(-iπn/2^j)`.  They agree — but the
 SIGN is the part that had to be looked up, not guessed. -/
 
-qparmspec_def rzLadderReq from "FormalRV/Examples/Primer/01_primer.prog" for "rzLadder"
+qparmspec_def rzLadderReq from "FormalRV/Examples/Primer/primer.prog" for "rzLadder"
 
 theorem rzLadder_binders : rzLadderReq.binders = [] := rfl
 
@@ -1704,7 +1704,7 @@ theorem rzLadder_row_is_satisfiable (F : Nat) :
 general `.ctrl` arm, and the emitted term is DEFINITIONALLY `BaseUCom.controlled_Rz` — so
 `QPE.controlled_Rz_acts_on_basis_correct` is the eigenvector fact, already proved. -/
 
-qparmspec_def rungCellReq from "FormalRV/Examples/Primer/01_primer.prog" for "rungCell"
+qparmspec_def rungCellReq from "FormalRV/Examples/Primer/primer.prog" for "rungCell"
 
 theorem rungCell_binders :
     rungCellReq.binders = [("u", some (.lit 2)), ("v", some (.lit 2))] := rfl
@@ -1902,7 +1902,7 @@ evaluates an amplitude, so nothing about the superposition had to move.
   which is what the `#eval` above shows.  The spec half has no counterpart: `ctxOf` sets
   `rbase :=` the declared width for EVERY block, and `mzReq.qWidth` is still `some (q0 + 1)`.  So
   `Pr[ c[cb] = … ]` reads wire `q0 + 1 + cb`, which this circuit never touches.  ⚠ That is a READER
-  defect — `c[cb]` is exactly what `00_GRAMMAR.md` §9.6 prescribes for a gadget — so "fix the spec,
+  defect — `c[cb]` is exactly what `GRAMMAR.md` §9.6 prescribes for a gadget — so "fix the spec,
   never widen the language" does NOT apply to it.  It is §0′(A) of the handoff and is still open.
 
 ★ **THE SECOND REASON IS GONE — IT IS WHAT THE `cb` EDIT BOUGHT.**  The old `requires` said only
@@ -1918,7 +1918,7 @@ pinned to wire `0`, so "measured wire ≠ slot" had to be stated by hand; `q0 + 
 it.  `hQd : Q < dim` went with it, for the same reason — `Q + 1 ≤ CB` and `CB + 1 ≤ dim` give it —
 so the row's two arithmetic hypotheses are literally the two conjuncts the block gained. -/
 
-qparmspec_def mzReq from "FormalRV/Examples/Primer/01_primer.prog" for "mz"
+qparmspec_def mzReq from "FormalRV/Examples/Primer/primer.prog" for "mz"
 
 theorem mz_binders : mzReq.binders = [] := rfl
 
@@ -2052,7 +2052,7 @@ whose `ensures` could be (and were) repaired as writers.  The `none` arm itself 
 corrected; that is what `QParamMeaning.lean`'s own §1c docstring prescribes and what its dangling
 pointer to the never-written `specTripleStabilises` was for. -/
 
-qparmspec_def gadgetPaperReq from "FormalRV/Examples/Primer/01_primer.prog" for "gadgetPaper"
+qparmspec_def gadgetPaperReq from "FormalRV/Examples/Primer/primer.prog" for "gadgetPaper"
 
 /-- ★ the `∀α` binder, and nothing else. -/
 theorem gadgetPaper_binders : gadgetPaperReq.binders.map Prod.fst = ["α"] := rfl

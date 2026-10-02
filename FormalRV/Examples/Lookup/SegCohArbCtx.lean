@@ -1,5 +1,5 @@
 /-
-  **GAP 2 — THE THREE `40_Lookup.prog` ROWS AT AN ARBITRARY `c : Ctx`.**
+  **GAP 2 — THE THREE `Lookup.prog` ROWS AT AN ARBITRARY `c : Ctx`.**
 
   Every row in `SegCohStride` is stated at the CONSTRUCTED context
   `segCtxGen d W addrB ancB posB posS sl ss ct base tOff cb dim tf`.  This file moves them to an
@@ -57,7 +57,7 @@ live beside the rest of the congruence family in `FormalRV/QParamSpec/QParamCtxC
 (namespace `FormalRV.QParamSpec.QParamSpec.CtxCongr`, `open`ed above).  Everything below is the
 Lookup lane's USE of them. -/
 
-/-! ## §2 THE COVERING LIST FOR `40_Lookup.prog`'s THREE BLOCKS -/
+/-! ## §2 THE COVERING LIST FOR `Lookup.prog`'s THREE BLOCKS -/
 
 /-- ⚠ the names that are ALWAYS shadowed before they are read — the three blocks' own binders
     (`y`, `u`, `α`, the `Σ k` of the ket) and the seven `define`s' parameters and Σ/Π binders.
@@ -163,7 +163,7 @@ structure FieldsPinned (c : Ctx) (tf : ℕ → ℂ) : Prop where
   regs  : c.regs = fun _ => false
   rbase : c.rbase = 0
 
-/-- everything an arbitrary `c` has to satisfy for the three `40_Lookup.prog` rows. -/
+/-- everything an arbitrary `c` has to satisfy for the three `Lookup.prog` rows. -/
 structure LkCtxAt (c : Ctx) (d W addrB ancB posB posS ct base tOff : Nat) (tf : ℕ → ℂ) : Prop where
   d         : c.lookupVar "d" = ((d : Nat) : ℂ)
   W         : c.lookupVar "W" = ((W : Nat) : ℂ)
@@ -191,7 +191,7 @@ theorem transport_to_c (b : SpecBlock) (hcov : CoversOn lkNames b lkDefs)
     (by rw [h.fields.arrs]; rfl) (by rw [h.fields.amps]; rfl)
     (by rw [h.fields.regs]; rfl) (by rw [h.fields.rbase]; rfl)).mpr hrow
 
-/-! ## §4 ★★★★★★★ THE THREE `40_Lookup.prog` ROWS AT AN ARBITRARY `c : Ctx` -/
+/-! ## §4 ★★★★★★★ THE THREE `Lookup.prog` ROWS AT AN ARBITRARY `c : Ctx` -/
 
 /-- ★★★★★★★ **THE `unaryQROMSegCoh` ROW AT AN ARBITRARY CONTEXT AND AN ARBITRARY POSITIVE
     STRIDE.**  `c` is a bare `Ctx` variable; the only things said about it are the nine named
@@ -312,7 +312,7 @@ theorem the_arbitrary_ctx_row_subsumes_the_segCtxGen_row
 This is the point of the generalisation.  Two contexts that `SegCohStride`'s statement cannot even
 mention: the same thirteen bindings in REVERSE order, and a context that additionally binds
 `segLen`, `segStride`, `cb`, `dim` and a junk name to values UNRELATED to the row's parameters —
-legal precisely because no `40_Lookup.prog` block mentions those four names. -/
+legal precisely because no `Lookup.prog` block mentions those four names. -/
 
 /-- the same thirteen bindings, in the OPPOSITE order. -/
 noncomputable def segCtxRev (d W addrB ancB posB posS sl ss ct base tOff cb dim : Nat)

@@ -1,7 +1,7 @@
 /-
   FormalRV.Examples.DJ.Resource — ★★★★★
 
-  **`10_DJ.prog`'s `dj` — the resource column for the corpus's first whole PROGRAM.**
+  **`DJ.prog`'s `dj` — the resource column for the corpus's first whole PROGRAM.**
 
   `dj` is six statements: an `H` layer, `X`, `H`, the oracle, a second `H` layer, and a
   measure-and-correct loop.  Its `clifford` is `3*n + 2 + popCountBelow(n, a)` and every term of
@@ -12,7 +12,7 @@
   * `+ popCountBelow(n, a)` is the ORACLE, whose own row costs the POPCOUNT of `a`, not `n`.
 
   ⚠ A row that read the oracle as `n` CXs would be right exactly at `a = 2^n − 1`, which is the
-  coincidence `93_PauliCond` shipped for two sessions.  The control below is chosen off it.
+  coincidence `PauliCond` shipped for two sessions.  The control below is chosen off it.
 
   ⚠⚠ `prog_env` BINDS GADGETS ONLY — a `program` block's circuit comes from `prog_def`, and
   `djProgC` is that.  The `dj` row was recorded as open for exactly as long as nobody wrote the
@@ -20,7 +20,7 @@
 
   ⚠⚠⚠ THE MEASUREMENT SLOT IS NOT WHAT THE TEXT SAYS.  `measure i ↦ c[i]` parses to
   `Circ.measure (var "i") (add (add (var "n") (lit 1)) (var "i"))` — the classical base (`q: n+1`)
-  is ADDED by the loader.  The same thing happens in `30_MeasAdder.prog`, where a recorded finding
+  is ADDED by the loader.  The same thing happens in `MeasAdder.prog`, where a recorded finding
   about an "unsatisfiable `requires`" turned out to be an artefact of reading the text instead of
   the parse.  Nothing here depends on the slot's value (a measurement costs `meas := 1` wherever it
   records), but the pin below states it so the next reader does not have to rediscover it.
@@ -44,12 +44,12 @@ open FormalRV.Examples.Primer.Resource
 
 /-! ## §1 THE FILE, AS A PARSE -/
 
-prog_env djG from "FormalRV/Examples/DJ/10_DJ.prog"
-prog_def djC from "FormalRV/Examples/DJ/10_DJ.prog"
-qparmspec_defs djD from "FormalRV/Examples/DJ/10_DJ.prog"
-qparmspec_def rdj from "FormalRV/Examples/DJ/10_DJ.prog" for "dj"
+prog_env djG from "FormalRV/Examples/DJ/DJ.prog"
+prog_def djC from "FormalRV/Examples/DJ/DJ.prog"
+qparmspec_defs djD from "FormalRV/Examples/DJ/DJ.prog"
+qparmspec_def rdj from "FormalRV/Examples/DJ/DJ.prog" for "dj"
 
-/-- ★★ THE CROSSING — `10_DJ.prog` `use`s `01_primer.prog`, and this is the whole dependency. -/
+/-- ★★ THE CROSSING — `DJ.prog` `use`s `primer.prog`, and this is the whole dependency. -/
 theorem djG_has_djOracle : djOracleHas djG := rfl
 
 /-- ⚠⚠⚠ **THE PARSE, PINNED — INCLUDING THE MEASUREMENT SLOT.**  The text writes `c[i]`; the

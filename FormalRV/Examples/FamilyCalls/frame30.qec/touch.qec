@@ -1,0 +1,3 @@
+gadget touch[LogicData: 1, c: 0, ancilla: 0](FiveQubit[1] LogicData):
+  frame Z[LogicData[0][0]]
+

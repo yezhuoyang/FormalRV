@@ -1,0 +1,4 @@
+gadget ccSubConstReverseOnly[LogicData: 1, c: 2460*bits, ancilla: 2510*bits](bits, qecParam16, qecParam17, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, Surface[1] LogicData, Surface[0] LogicalAncilla):
+  ccUmaChainRev(bits, qecParam16, rv_database, 0, 0, 0, 0, LogicData, LogicalAncilla)
+  ccPrepareConstRead(bits, qecParam16, 2^bits - qecParam17, rv_database, 2510*bits, 25*bits, 2160*bits, 300*bits, LogicData, LogicalAncilla)
+

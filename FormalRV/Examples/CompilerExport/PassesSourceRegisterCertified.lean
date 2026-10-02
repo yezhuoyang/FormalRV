@@ -5,7 +5,7 @@ import FormalRV.Examples.CompilerExport.GeneralCodeBlockReceipt
 /-!
 # A record read across a call, through the source record register, certified
 
-`103_FiveQubitSourceRegister.qppm` measures `Z̄` on the data qubit into `c[0]` and calls a gadget
+`FiveQubitSourceRegister.qppm` measures `Z̄` on the data qubit into `c[0]` and calls a gadget
 `apply(0)` that applies `X̄` when `c[r]` is set.  The gadget is lowered once, on its own, and no
 statement of its unit writes `c[r]`, so R1 reads it from the source record register: the gadget
 prints `frame on source c[r] …`, and the caller stores its measurement's outcome with
@@ -30,8 +30,8 @@ open FormalRV.CompilerArtifactTests.PassesCallValidation (sourceProgram)
 set_option maxRecDepth 100000
 set_option maxHeartbeats 8000000
 
-artifact_text_def qppmText from "FormalRV/Examples/FiveQubitSourceRegister/103_FiveQubitSourceRegister.qppm"
-artifact_text_def qecText from "FormalRV/Examples/FiveQubitSourceRegister/103_FiveQubitSourceRegister.qec"
+artifact_text_def qppmText from "FormalRV/Examples/FiveQubitSourceRegister/FiveQubitSourceRegister.qppm"
+artifact_text_def qecText from "FormalRV/Examples/FiveQubitSourceRegister/FiveQubitSourceRegister.qec"
 artifact_qec_def target := ArtifactRead.target qecText
 passes_source_def source := sourceProgram qppmText
 
@@ -81,7 +81,7 @@ noncomputable def E : Encoding M "LogicData" (code.k * 1) (code.k * (1 + 0)) cod
   multiBlock GeneralCodeBlockControls.receipt 1 0 "LogicData"
 
 /-- **The compiled artifact implements its source.**  The `.qec` file R1 emitted for
-`103_FiveQubitSourceRegister.qppm`, read back from disk, run statement by statement against its
+`FiveQubitSourceRegister.qppm`, read back from disk, run statement by statement against its
 own declared [[5,1,3]] code on the encoded input, with its source record register holding the
 source's input records, simulates the source program: the gadget's correction reads the outcome
 its caller measured. -/

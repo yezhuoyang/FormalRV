@@ -1,0 +1,533 @@
+{
+  "scope": "Independent resource admission and ideal branch-state comparison, including retained records and conditional frame updates. Decoder services preserve already observed values in this noiseless model. Not a Lean premise or a proof of a noisy decoder.",
+  "cases": [
+    {
+      "path": "FormalRV/Examples/RecordScheduling/fast.sysprog",
+      "sha256": "691e306b676b72fa76a746a14e5e236934e835e919b22f255f782632395341cc",
+      "audit": {
+        "resources": {
+          "status": "PASS",
+          "path": "C:\\Users\\yezhu\\Documents\\FormalRV\\FormalRV\\Examples\\RecordScheduling\\fast.sysprog",
+          "source_sha256": "691e306b676b72fa76a746a14e5e236934e835e919b22f255f782632395341cc",
+          "final_time_ns": 800,
+          "peak_qubits": 2,
+          "operations": 7,
+          "reserved_until_ns": 800,
+          "reserved_peak_qubits": 2,
+          "service_peaks": {
+            "factories": 0,
+            "max_parallel_gates": 2,
+            "decoders": 1,
+            "classical_data_bandwidth": 10,
+            "qubit_routing_bandwidth": 0,
+            "ancilla_bandwidth": 0
+          },
+          "machine": {
+            "qubits": 2,
+            "factories": 1,
+            "max_parallel_gates": 2,
+            "decoders": 1,
+            "classical_data_bandwidth": 10,
+            "qubit_routing_bandwidth": 4,
+            "ancilla_bandwidth": 1,
+            "gate1q_ns": 100,
+            "gate2q_ns": 200,
+            "measure_ns": 100,
+            "reset_ns": 1000,
+            "route_latency_ns": 500,
+            "decoder_latency_ns": 200,
+            "magic_state_latency_ns": 5000,
+            "pauli_frame_update_ns": 100
+          },
+          "calls": [],
+          "reserved_service_peaks": {
+            "factories": 0,
+            "max_parallel_gates": 2,
+            "decoders": 1,
+            "classical_data_bandwidth": 10,
+            "qubit_routing_bandwidth": 0,
+            "ancilla_bandwidth": 0
+          },
+          "gadget_service_profiles_complete": true,
+          "semantics": "resource/protocol simulation; no quantum-state or fault-tolerance proof"
+        },
+        "original_ids": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "scheduled_ids": [
+          0,
+          1,
+          2,
+          4,
+          5,
+          3,
+          6
+        ],
+        "branches": [
+          {
+            "initial_records": [
+              false,
+              false
+            ],
+            "outcomes": [
+              false,
+              false
+            ],
+            "probability": 0.04086538461538461,
+            "max_amplitude_error": 0.0
+          },
+          {
+            "initial_records": [
+              false,
+              false
+            ],
+            "outcomes": [
+              false,
+              true
+            ],
+            "probability": 0.25240384615384615,
+            "max_amplitude_error": 0.0
+          },
+          {
+            "initial_records": [
+              false,
+              false
+            ],
+            "outcomes": [
+              true,
+              false
+            ],
+            "probability": 0.35817307692307687,
+            "max_amplitude_error": 0.0
+          },
+          {
+            "initial_records": [
+              false,
+              false
+            ],
+            "outcomes": [
+              true,
+              true
+            ],
+            "probability": 0.3485576923076923,
+            "max_amplitude_error": 0.0
+          },
+          {
+            "initial_records": [
+              false,
+              true
+            ],
+            "outcomes": [
+              false,
+              false
+            ],
+            "probability": 0.04086538461538461,
+            "max_amplitude_error": 0.0
+          },
+          {
+            "initial_records": [
+              false,
+              true
+            ],
+            "outcomes": [
+              false,
+              true
+            ],
+            "probability": 0.25240384615384615,
+            "max_amplitude_error": 0.0
+          },
+          {
+            "initial_records": [
+              false,
+              true
+            ],
+            "outcomes": [
+              true,
+              false
+            ],
+            "probability": 0.35817307692307687,
+            "max_amplitude_error": 0.0
+          },
+          {
+            "initial_records": [
+              false,
+              true
+            ],
+            "outcomes": [
+              true,
+              true
+            ],
+            "probability": 0.3485576923076923,
+            "max_amplitude_error": 0.0
+          },
+          {
+            "initial_records": [
+              true,
+              false
+            ],
+            "outcomes": [
+              false,
+              false
+            ],
+            "probability": 0.04086538461538461,
+            "max_amplitude_error": 0.0
+          },
+          {
+            "initial_records": [
+              true,
+              false
+            ],
+            "outcomes": [
+              false,
+              true
+            ],
+            "probability": 0.25240384615384615,
+            "max_amplitude_error": 0.0
+          },
+          {
+            "initial_records": [
+              true,
+              false
+            ],
+            "outcomes": [
+              true,
+              false
+            ],
+            "probability": 0.35817307692307687,
+            "max_amplitude_error": 0.0
+          },
+          {
+            "initial_records": [
+              true,
+              false
+            ],
+            "outcomes": [
+              true,
+              true
+            ],
+            "probability": 0.3485576923076923,
+            "max_amplitude_error": 0.0
+          },
+          {
+            "initial_records": [
+              true,
+              true
+            ],
+            "outcomes": [
+              false,
+              false
+            ],
+            "probability": 0.04086538461538461,
+            "max_amplitude_error": 0.0
+          },
+          {
+            "initial_records": [
+              true,
+              true
+            ],
+            "outcomes": [
+              false,
+              true
+            ],
+            "probability": 0.25240384615384615,
+            "max_amplitude_error": 0.0
+          },
+          {
+            "initial_records": [
+              true,
+              true
+            ],
+            "outcomes": [
+              true,
+              false
+            ],
+            "probability": 0.35817307692307687,
+            "max_amplitude_error": 0.0
+          },
+          {
+            "initial_records": [
+              true,
+              true
+            ],
+            "outcomes": [
+              true,
+              true
+            ],
+            "probability": 0.3485576923076923,
+            "max_amplitude_error": 0.0
+          }
+        ]
+      }
+    },
+    {
+      "path": "FormalRV/Examples/RecordScheduling/slow.sysprog",
+      "sha256": "d1985769c1fb1920d05e12a3555e60b3097a3c1201396350b607d5d9180e5f0d",
+      "audit": {
+        "resources": {
+          "status": "PASS",
+          "path": "C:\\Users\\yezhu\\Documents\\FormalRV\\FormalRV\\Examples\\RecordScheduling\\slow.sysprog",
+          "source_sha256": "d1985769c1fb1920d05e12a3555e60b3097a3c1201396350b607d5d9180e5f0d",
+          "final_time_ns": 1800,
+          "peak_qubits": 2,
+          "operations": 7,
+          "reserved_until_ns": 1800,
+          "reserved_peak_qubits": 2,
+          "service_peaks": {
+            "factories": 0,
+            "max_parallel_gates": 2,
+            "decoders": 1,
+            "classical_data_bandwidth": 10,
+            "qubit_routing_bandwidth": 0,
+            "ancilla_bandwidth": 0
+          },
+          "machine": {
+            "qubits": 2,
+            "factories": 1,
+            "max_parallel_gates": 2,
+            "decoders": 1,
+            "classical_data_bandwidth": 10,
+            "qubit_routing_bandwidth": 4,
+            "ancilla_bandwidth": 1,
+            "gate1q_ns": 100,
+            "gate2q_ns": 200,
+            "measure_ns": 100,
+            "reset_ns": 1000,
+            "route_latency_ns": 500,
+            "decoder_latency_ns": 700,
+            "magic_state_latency_ns": 5000,
+            "pauli_frame_update_ns": 100
+          },
+          "calls": [],
+          "reserved_service_peaks": {
+            "factories": 0,
+            "max_parallel_gates": 2,
+            "decoders": 1,
+            "classical_data_bandwidth": 10,
+            "qubit_routing_bandwidth": 0,
+            "ancilla_bandwidth": 0
+          },
+          "gadget_service_profiles_complete": true,
+          "semantics": "resource/protocol simulation; no quantum-state or fault-tolerance proof"
+        },
+        "original_ids": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "scheduled_ids": [
+          0,
+          1,
+          2,
+          4,
+          5,
+          3,
+          6
+        ],
+        "branches": [
+          {
+            "initial_records": [
+              false,
+              false
+            ],
+            "outcomes": [
+              false,
+              false
+            ],
+            "probability": 0.04086538461538461,
+            "max_amplitude_error": 0.0
+          },
+          {
+            "initial_records": [
+              false,
+              false
+            ],
+            "outcomes": [
+              false,
+              true
+            ],
+            "probability": 0.25240384615384615,
+            "max_amplitude_error": 0.0
+          },
+          {
+            "initial_records": [
+              false,
+              false
+            ],
+            "outcomes": [
+              true,
+              false
+            ],
+            "probability": 0.35817307692307687,
+            "max_amplitude_error": 0.0
+          },
+          {
+            "initial_records": [
+              false,
+              false
+            ],
+            "outcomes": [
+              true,
+              true
+            ],
+            "probability": 0.3485576923076923,
+            "max_amplitude_error": 0.0
+          },
+          {
+            "initial_records": [
+              false,
+              true
+            ],
+            "outcomes": [
+              false,
+              false
+            ],
+            "probability": 0.04086538461538461,
+            "max_amplitude_error": 0.0
+          },
+          {
+            "initial_records": [
+              false,
+              true
+            ],
+            "outcomes": [
+              false,
+              true
+            ],
+            "probability": 0.25240384615384615,
+            "max_amplitude_error": 0.0
+          },
+          {
+            "initial_records": [
+              false,
+              true
+            ],
+            "outcomes": [
+              true,
+              false
+            ],
+            "probability": 0.35817307692307687,
+            "max_amplitude_error": 0.0
+          },
+          {
+            "initial_records": [
+              false,
+              true
+            ],
+            "outcomes": [
+              true,
+              true
+            ],
+            "probability": 0.3485576923076923,
+            "max_amplitude_error": 0.0
+          },
+          {
+            "initial_records": [
+              true,
+              false
+            ],
+            "outcomes": [
+              false,
+              false
+            ],
+            "probability": 0.04086538461538461,
+            "max_amplitude_error": 0.0
+          },
+          {
+            "initial_records": [
+              true,
+              false
+            ],
+            "outcomes": [
+              false,
+              true
+            ],
+            "probability": 0.25240384615384615,
+            "max_amplitude_error": 0.0
+          },
+          {
+            "initial_records": [
+              true,
+              false
+            ],
+            "outcomes": [
+              true,
+              false
+            ],
+            "probability": 0.35817307692307687,
+            "max_amplitude_error": 0.0
+          },
+          {
+            "initial_records": [
+              true,
+              false
+            ],
+            "outcomes": [
+              true,
+              true
+            ],
+            "probability": 0.3485576923076923,
+            "max_amplitude_error": 0.0
+          },
+          {
+            "initial_records": [
+              true,
+              true
+            ],
+            "outcomes": [
+              false,
+              false
+            ],
+            "probability": 0.04086538461538461,
+            "max_amplitude_error": 0.0
+          },
+          {
+            "initial_records": [
+              true,
+              true
+            ],
+            "outcomes": [
+              false,
+              true
+            ],
+            "probability": 0.25240384615384615,
+            "max_amplitude_error": 0.0
+          },
+          {
+            "initial_records": [
+              true,
+              true
+            ],
+            "outcomes": [
+              true,
+              false
+            ],
+            "probability": 0.35817307692307687,
+            "max_amplitude_error": 0.0
+          },
+          {
+            "initial_records": [
+              true,
+              true
+            ],
+            "outcomes": [
+              true,
+              true
+            ],
+            "probability": 0.3485576923076923,
+            "max_amplitude_error": 0.0
+          }
+        ]
+      }
+    }
+  ]
+}

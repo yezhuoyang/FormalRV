@@ -1,0 +1,8 @@
+gadget sample[data: 0, ancilla: count, c: 0, syndrome: 1](base, record, count) spans 2300 ns:
+  @0 ns  request_ancilla  count=count  ancilla[base]
+  @600 ns  H  ancilla[base]
+  @675 ns  route  ancilla[base:base + count - 1]
+  @1075 ns  CNOT  ancilla[base], ancilla[base + 1]
+  @1200 ns  measure  basis=Z  ancilla[base + 1]  -> syndrome[record]
+  @1450 ns  release_ancilla  count=count  ancilla[base]
+  @1450 ns  syndrome[record] -> decode_syndrome  rounds=1

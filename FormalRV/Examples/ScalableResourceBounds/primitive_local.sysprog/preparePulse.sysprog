@@ -1,0 +1,6 @@
+gadget preparePulse[data: 1, ancilla: 2, c: 0, syndrome: 0](q, base) spans 1600 ns:
+  @0 ns  H  data[q]
+  @0 ns  request_ancilla  count=2  ancilla[base:base + 1]
+  @1301 ns  H  ancilla[base]
+  @1438 ns  H  ancilla[base + 1]
+  @1575 ns  release_ancilla  count=2  ancilla[base:base + 1]

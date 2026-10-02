@@ -1,0 +1,63 @@
+# Concurrent gadget lifetime proofs
+
+These hand-calculated examples combine two separately checked gadget lifetime runs. The new
+`LifetimeInterleaving.run_weave` theorem derives a canonical global run for any chronological
+interleaving that preserves each component's instruction order and has disjoint full footprints.
+No global lifetime run or VM result is a premise of that theorem.
+
+| Example | Local peaks | Global peak | Last primitive (ns) | Source horizon (ns) |
+|---|---|---:|---:|---:|
+| private_parallel | 2 + 2 | 4 | 1100 | 1100 |
+| private_staggered | 2 + 2 | 4 | 1600 | 1600 |
+| factory_parallel | 3 + 3 | 6 | 6000 | 6000 |
+| factory_private | 3 + 2 | 5 | 6000 | 6000 |
+| borrowed_parallel | 1 + 1 | 2 | 600 | 1500 |
+
+The private and factory calls explicitly release their allocations, including factory workspace.
+The borrowed example starts from data qubits in a different order from the component partition:
+the composition theorem preserves complete leases up to permutation, not an arbitrary ordering
+of the allocation list. Each example proves every intermediate allocation fits its qubit bound
+and preserves unique ownership. It also combines the full-call service profiles with the derived
+qubit peak to conclude the canonical `MachineContract.check` for that same global run.
+
+All local operations come from `CallServiceContract`, which binds the exact named source call,
+arguments, canonical expansion, span and service profile. Local qubit peaks are checked against
+the hand calculations and the named resource declarations. The ordinary full resource certificate
+independently checks protocol admission, register bounds, timing and program specifications.
+
+## A discovered admission gap
+
+Primitive admission alone allowed two pulse calls on the same borrowed data qubit at 0 and
+500 ns: the gates last 100 ns, while each encapsulated call lasts 1000 ns. The independent VM
+correctly rejected this. The old Lean proof command accepted the actual invalid text.
+
+`SourceOwnership` now retains source call boundaries and checks complete quantum footprints
+before primitive materialization. Both resource proof commands require a `source_ownership`
+certificate. The same invalid text now fails at this prerequisite. Calls also exclude outside
+primitive instructions during their spans. Nested calls are checked within the parent's scope;
+loop trips are all retained with their actual argument bindings and offsets. A release ordered
+before a call at its starting timestamp is allowed; a release inside that call is not.
+
+`Controls.lean` proves primitive admission of the counterexample and source-ownership refusal,
+plus nested, loop, outside-use, and boundary controls. The Python controls independently mutate
+real source files and require the corresponding runtime errors. The audit requires both sets
+of controls and hashes the source and proof inputs.
+
+Run from the repository root:
+
+```powershell
+python -m unittest ftq_vm.test_lifetime_interleaving
+python -m ftq_vm.audit --suite LifetimeInterleaving --lean --report compiler/_scratch/resource-review/LIFETIME_INTERLEAVING_AUDIT.json
+```
+
+This establishes lifetime and service composition for disjoint concrete traces and source-call
+quantum exclusion. It does not yet package all protocol, borrowed-return and classical-record
+obligations into a complete reusable gadget contract. The source checker deliberately refuses
+runtime guards. Symbolic scheduling, positive idle-maintenance admission, and universal quantum
+compiler correctness remain separate unfinished obligations. Declared spans and resource upper
+budgets are not schedule-independent runtime lower bounds.
+
+The analogous service-capacity gap is now also closed at the command boundary:
+`source_services` checks complete authored reservations for all nested calls and loop trips.
+For example, two disjoint calls whose 100 ns gates do not overlap still require two gate slots
+when their 1000 ns call spans overlap. This restriction follows the encapsulation contract.

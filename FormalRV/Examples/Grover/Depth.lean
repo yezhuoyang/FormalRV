@@ -1625,7 +1625,7 @@ theorem groverIterBody_eq :
     PRIVATE and 0-BASED at the surface, and `FormalRV/QParamSpec/Parser.lean` resolves a PROGRAM's `c[k]` to
     the physical wire `<program qubits> + k`; Grover's program width is `rec + n`, so the record
     band sits immediately above the data band).  This `rfl` is the drift detector against the
-    shipped `FormalRV.QParamSpec.Programs.grover`: if the parse of `Grover.prog` ever stops having this
+    shipped `FormalRV.QParamSpec.Programs.grover`: if the parse of `GroverLegacy.prog` ever stops having this
     shape, THIS line fails, not something downstream. -/
 theorem groverProg_kLoop_eq :
     groverProg = (Circ.forRange "i" (.lit 0) (.var "n") (Circ.H (.var "i"))
@@ -1712,7 +1712,7 @@ theorem opSupports_env_irrel (aenv : ArrEnv) (env env' : VarEnv) : ∀ (c : Circ
     FormalRV.QParam.isGround c = true → ∀ (off : Nat) (ctrls deps : List Nat),
       opSupports env aenv off ctrls deps c = opSupports env' aenv off ctrls deps c := by
   intro c
-  induction c with
+  induction c generalizing env env' with
   | skip => intro _ _ _ _; rfl
   | X q =>
       intro h off ctrls deps
@@ -1743,21 +1743,35 @@ theorem opSupports_env_irrel (aenv : ArrEnv) (env env' : VarEnv) : ∀ (c : Circ
   | cif ce b ih =>
       intro h off ctrls deps
       simp only [FormalRV.QParam.isGround, Bool.and_eq_true] at h
-      simp only [opSupports, eval_lit_env_irrel aenv env env' ce h.1, ih h.2]
+      simp only [opSupports, eval_lit_env_irrel aenv env env' ce h.1, ih env env' h.2]
   | ctrl q b ih =>
       intro h off ctrls deps
       simp only [FormalRV.QParam.isGround, Bool.and_eq_true] at h
-      simp only [opSupports, eval_lit_env_irrel aenv env env' q h.1, ih h.2]
+      simp only [opSupports, eval_lit_env_irrel aenv env env' q h.1, ih env env' h.2]
   | embed o b ih =>
       intro h off ctrls deps
       simp only [FormalRV.QParam.isGround, Bool.and_eq_true] at h
-      simp only [opSupports, eval_lit_env_irrel aenv env env' o h.1, ih h.2]
+      simp only [opSupports, eval_lit_env_irrel aenv env env' o h.1, ih env env' h.2]
   | seq a b iha ihb =>
       intro h off ctrls deps
       simp only [FormalRV.QParam.isGround, Bool.and_eq_true] at h
-      simp only [opSupports, iha h.1, ihb h.2]
+      simp only [opSupports, iha env env' h.1, ihb env env' h.2]
+  -- a ground record parity: literal count, tables reading only the binder, a ground body
+  | cifPar v n c q b ih =>
+      intro h off ctrls deps
+      obtain ⟨hn, hc, hq, -, hb⟩ := FormalRV.QParam.isGround_cifPar_parts h
+      have hqk : ∀ j : Nat, q.eval ((v, j) :: env) aenv = q.eval ((v, j) :: env') aenv :=
+        fun j ↦ (hq j env aenv).trans (hq j env' aenv).symm
+      have hck : ∀ j : Nat, c.eval ((v, j) :: env) aenv = c.eval ((v, j) :: env') aenv :=
+        fun j ↦ (hc j env aenv).trans (hc j env' aenv).symm
+      have hbk : ∀ (x off : Nat) (ctrls deps : List Nat),
+          opSupports ((v, x) :: env) aenv off ctrls deps b
+            = opSupports ((v, x) :: env') aenv off ctrls deps b :=
+        fun x ↦ ih _ _ hb
+      simp only [opSupports, eval_lit_env_irrel aenv env env' n hn,
+        eval_lit_env_irrel aenv env env' (GExpr.lit 0) rfl, hqk, hck, hbk]
   | call _ _ _ | ite _ _ _ _ _ | forRange _ _ _ _ _ | forRangeH _ _ _ _ _
-  | forRangeDown _ _ _ _ | cifPar _ _ _ _ _ _ => intro h; simp [FormalRV.QParam.isGround] at h
+  | forRangeDown _ _ _ _ => intro h; simp [FormalRV.QParam.isGround] at h
 
 /-! ### §24.2  ★★★ THE MISSING RUNG: EVERY WIRE OF A SUPPORT ENTRY IS A WIRE OF THE CIRCUIT. -/
 
@@ -1767,7 +1781,7 @@ theorem opSupports_mem_wires (env : VarEnv) (aenv : ArrEnv) : ∀ (c : Circ),
       ∀ e ∈ L, ∀ w ∈ e.2,
         (∃ x, x ∈ Circ.wires env aenv c ∧ w = off + x) ∨ w ∈ ctrls ∨ w ∈ deps := by
   intro c
-  induction c with
+  induction c generalizing env with
   | skip =>
       intro _ off ctrls deps L hL e he _ _
       obtain rfl : ([] : List (Bool × List Nat)) = L := Option.some_inj.mp hL
@@ -1909,7 +1923,7 @@ theorem opSupports_mem_wires (env : VarEnv) (aenv : ArrEnv) : ∀ (c : Circ),
         · exact hL
         · have hnone : (none : Option (List (Bool × List Nat))) = some L := hL
           simp at hnone
-      rcases ih h.2 off [] ((off + ce.eval env aenv) :: deps) L hL' e he w hw with
+      rcases ih env h.2 off [] ((off + ce.eval env aenv) :: deps) L hL' e he w hw with
         ⟨x, hx, rfl⟩ | hc | hd
       · exact Or.inl ⟨x, by simp [Circ.wires]; exact Or.inr hx, rfl⟩
       · exact absurd hc (by simp)
@@ -1920,7 +1934,7 @@ theorem opSupports_mem_wires (env : VarEnv) (aenv : ArrEnv) : ∀ (c : Circ),
       intro h off ctrls deps L hL e he w hw
       simp only [FormalRV.QParam.isGround, Bool.and_eq_true] at h
       have hL' : opSupports env aenv off ((off + q.eval env aenv) :: ctrls) deps b = some L := hL
-      rcases ih h.2 off ((off + q.eval env aenv) :: ctrls) deps L hL' e he w hw with
+      rcases ih env h.2 off ((off + q.eval env aenv) :: ctrls) deps L hL' e he w hw with
         ⟨x, hx, rfl⟩ | hc | hd
       · exact Or.inl ⟨x, by simp [Circ.wires]; exact Or.inr hx, rfl⟩
       · rcases List.mem_cons.mp hc with rfl | h'
@@ -1931,7 +1945,7 @@ theorem opSupports_mem_wires (env : VarEnv) (aenv : ArrEnv) : ∀ (c : Circ),
       intro h off ctrls deps L hL e he w hw
       simp only [FormalRV.QParam.isGround, Bool.and_eq_true] at h
       have hL' : opSupports env aenv (off + o.eval env aenv) ctrls deps b = some L := hL
-      rcases ih h.2 (off + o.eval env aenv) ctrls deps L hL' e he w hw with
+      rcases ih env h.2 (off + o.eval env aenv) ctrls deps L hL' e he w hw with
         ⟨x, hx, rfl⟩ | hc | hd
       · refine Or.inl ⟨o.eval env aenv + x, ?_, by omega⟩
         show o.eval env aenv + x ∈ (b.wires env aenv).map (fun w => o.eval env aenv + w)
@@ -1961,16 +1975,50 @@ theorem opSupports_mem_wires (env : VarEnv) (aenv : ArrEnv) : ∀ (c : Circ),
                 rw [hA, hB] at hL'; exact Option.some_inj.mp hL'
               rw [← hxy] at he
               rcases List.mem_append.mp he with h1 | h1
-              · rcases iha h.1 off ctrls deps x hA e h1 w hw with ⟨z, hz, rfl⟩ | hc | hd
+              · rcases iha env h.1 off ctrls deps x hA e h1 w hw with ⟨z, hz, rfl⟩ | hc | hd
                 · exact Or.inl ⟨z, List.mem_append_left _ hz, rfl⟩
                 · exact Or.inr (Or.inl hc)
                 · exact Or.inr (Or.inr hd)
-              · rcases ihb h.2 off ctrls deps y hB e h1 w hw with ⟨z, hz, rfl⟩ | hc | hd
+              · rcases ihb env h.2 off ctrls deps y hB e h1 w hw with ⟨z, hz, rfl⟩ | hc | hd
                 · exact Or.inl ⟨z, List.mem_append_right _ hz, rfl⟩
                 · exact Or.inr (Or.inl hc)
                 · exact Or.inr (Or.inr hd)
+  -- a ground record parity: the body is walked once under the binder, and a parity's footprint
+  -- holds the body at `v = 0`; the body is ground, so its wires do not depend on the binder
+  | cifPar v n c q b ih =>
+      intro h off ctrls deps L hL e he w hw
+      obtain ⟨-, -, -, hkp, hb⟩ := FormalRV.QParam.isGround_cifPar_parts h
+      have hpb : Circ.parBody b = true := by
+        simp only [FormalRV.QParam.parKeeps, Bool.and_eq_true] at hkp; exact hkp.1
+      simp only [opSupports, List.range_one, List.foldl_cons, List.foldl_nil] at hL
+      obtain ⟨Y, hY, hLY⟩ : ∃ Y, opSupports ((v, (GExpr.lit 0).eval env aenv + 0) :: env) aenv
+          off ctrls ((List.range (n.eval env aenv)).filterMap (fun j =>
+            if q.eval ((v, j) :: env) aenv then some (off + c.eval ((v, j) :: env) aenv)
+            else none) ++ deps) b = some Y ∧ L = [] ++ Y := by
+        cases hB : opSupports ((v, (GExpr.lit 0).eval env aenv + 0) :: env) aenv off ctrls
+            ((List.range (n.eval env aenv)).filterMap (fun j =>
+              if q.eval ((v, j) :: env) aenv then some (off + c.eval ((v, j) :: env) aenv)
+              else none) ++ deps) b with
+        | none => rw [hB] at hL; simp at hL
+        | some Y => rw [hB] at hL; exact ⟨Y, rfl, (Option.some.inj hL).symm⟩
+      rw [hLY, List.nil_append] at he
+      rcases ih _ hb off ctrls _ Y hY e he w hw with ⟨x, hx, rfl⟩ | hc' | hd
+      · refine Or.inl ⟨x, (FormalRV.Contract.CircIR.mem_wires_cifPar env aenv v n c q b x).mpr
+          (Or.inl ?_), rfl⟩
+        rwa [FormalRV.QParam.parLeaf_wires_env aenv _
+          ((v, (GExpr.lit 0).eval env aenv + 0) :: env) b hpb hb]
+      · exact Or.inr (Or.inl hc')
+      · rcases List.mem_append.mp hd with hd | hd
+        · obtain ⟨j, hj, hjw⟩ := List.mem_filterMap.mp hd
+          by_cases hqj : q.eval ((v, j) :: env) aenv = true
+          · rw [if_pos hqj, Option.some.injEq] at hjw
+            exact Or.inl ⟨c.eval ((v, j) :: env) aenv,
+              (FormalRV.Contract.CircIR.mem_wires_cifPar env aenv v n c q b _).mpr
+                (Or.inr ⟨j, List.mem_range.mp hj, hqj, Or.inl rfl⟩), hjw.symm⟩
+          · rw [if_neg hqj] at hjw; exact absurd hjw (by simp)
+        · exact Or.inr (Or.inr hd)
   | call _ _ _ | ite _ _ _ _ _ | forRange _ _ _ _ _ | forRangeH _ _ _ _ _
-  | forRangeDown _ _ _ _ | cifPar _ _ _ _ _ _ => intro h; simp [FormalRV.QParam.isGround] at h
+  | forRangeDown _ _ _ _ => intro h; simp [FormalRV.QParam.isGround] at h
 
 /-- ★★ **A SUPPORT WIRE IS BELOW THE BOARD**, at the top of the walk.  This is the rung the four
     block lanes left open: every `w < bound` side condition in the ledger is discharged from it. -/

@@ -1,0 +1,3 @@
+program[data: 0, ancilla: 1, c: 0, syndrome: 0]:
+  @0 ns  call prepare(0)
+  @1000 ns  release_ancilla  count=1  ancilla[0]

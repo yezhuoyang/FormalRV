@@ -1,0 +1,3 @@
+resource { gate1q: 9, gate2q: 53, measures: 15, allocs: 16, routes: 14, decodes: 3, magic: 0, frame_updates: 0, idle_extracts: 2, call_sites: 0, loops: 4, guards: 0, nodes: 257 }
+machine { classical_data_bandwidth: 500 bits/us }
+

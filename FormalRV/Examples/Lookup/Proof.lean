@@ -1,11 +1,11 @@
 /-
-  FormalRV.Examples.Lookup.Proof — ★★★★★ **THE `40_Lookup.prog` LANE BINDER.**
+  FormalRV.Examples.Lookup.Proof — ★★★★★ **THE `Lookup.prog` LANE BINDER.**
 
   ⚠ REBUILD MARKER: a `.prog` edit does NOT invalidate this olean — the file is not a Lean
-  dependency.  After editing `40_Lookup.prog`, change THIS file (not just `touch` it: lake hashes
+  dependency.  After editing `Lookup.prog`, change THIS file (not just `touch` it: lake hashes
   content) or the constants below silently keep the OLD parse.
 
-  ★ WHAT THIS FILE IS FOR.  Until it existed the three blocks of `40_Lookup.prog` — `lookup`,
+  ★ WHAT THIS FILE IS FOR.  Until it existed the three blocks of `Lookup.prog` — `lookup`,
   `unaryQROMCoh`, `unaryQROMSegCoh` — could not even be STATED: `specTriple <Req> …` needs a `Req`
   and no `qparmspec_def` named one.  §1 binds all three.  §3–§5 then MEASURE what stands between
   the parse and a proof, because it is not effort.
@@ -29,12 +29,12 @@ open FormalRV.QParamSpec.BasisRail
 
 /-! ## §1 THE PROGRAM AND SPEC HALVES, FROM THE FILE -/
 
-prog_env lkGadgets from "FormalRV/Examples/Lookup/40_Lookup.prog"
-prog_def lkProgC from "FormalRV/Examples/Lookup/40_Lookup.prog"
-qparmspec_defs lkDefs from "FormalRV/Examples/Lookup/40_Lookup.prog"
-qparmspec_def lkLookupReq from "FormalRV/Examples/Lookup/40_Lookup.prog" for "lookup"
-qparmspec_def lkCohReq from "FormalRV/Examples/Lookup/40_Lookup.prog" for "unaryQROMCoh"
-qparmspec_def lkSegReq from "FormalRV/Examples/Lookup/40_Lookup.prog"
+prog_env lkGadgets from "FormalRV/Examples/Lookup/Lookup.prog"
+prog_def lkProgC from "FormalRV/Examples/Lookup/Lookup.prog"
+qparmspec_defs lkDefs from "FormalRV/Examples/Lookup/Lookup.prog"
+qparmspec_def lkLookupReq from "FormalRV/Examples/Lookup/Lookup.prog" for "lookup"
+qparmspec_def lkCohReq from "FormalRV/Examples/Lookup/Lookup.prog" for "unaryQROMCoh"
+qparmspec_def lkSegReq from "FormalRV/Examples/Lookup/Lookup.prog"
   for "unaryQROMSegCoh"
 
 /-! ## §2 THE PARSE, PINNED
@@ -51,7 +51,7 @@ theorem lkDefs_names :
 
 /-- ★★★★★ **THE PROGRAM `lookup`, PINNED — AND THE `cb` ARGUMENT IS NOT WHAT THE TEXT SAYS.**
 
-`40_Lookup.prog:26` reads `unaryQROMCoh(d, W, addrBase, ancBase, posBase, posStride, ctlW, 0, 0, 0)`
+`Lookup.prog:26` reads `unaryQROMCoh(d, W, addrBase, ancBase, posBase, posStride, ctlW, 0, 0, 0)`
 — the last argument, `cb`, is written `0`.  The PARSE below carries `ctlW + 1`: the reader injects
 the unit's declared `q:` width (`program lookup[q: ctlW + 1, …]`) into the record-base argument, so
 the record band of the whole program is `[ctlW + 1, ctlW + 2^d - 1]` and NOT `[0, 2^d - 2]`.
@@ -104,7 +104,7 @@ theorem lkCoh_recSlots :
     recSlots (((lkGadgets.find? (fun g => g.name == "unaryQROMCoh")).map (·.body)).getD Circ.skip)
       = [] := rfl
 
-/-- the record index of `40_Lookup.prog`, as a standalone expression. -/
+/-- the record index of `Lookup.prog`, as a standalone expression. -/
 abbrev lkRecSlot : GExpr := ((GExpr.var "cb").add ((GExpr.lit 2).pow (GExpr.var "d"))).sub (.lit 2)
 
 /-! ## §3 ★★★★★★ THE SPEC HALF — AND ALL THREE BLOCKS LAND ON `specTriple`'s `none` ARM

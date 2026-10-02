@@ -1,0 +1,17 @@
+spec condSub:
+  ∀ u < 2^bits . ∀ f < 2 .
+    requires   1 ≤ bits  ∧  0 < N  ∧  N ≤ 2^bits
+               ∧  (flag < base  ∨  base + (2 * bits) + 1 ≤ flag)
+               ∧  base + (2 * bits) + 1 ≤ dim  ∧  flag < dim
+    assumes    {{ |0⟩_q[base] ⊗ |u⟩_q[base+1, base + (2 * bits) : 2)
+                    ⊗ |0⟩_q[base+2, base + (2 * bits) + 1 : 2) ⊗ |f⟩_q[flag] }}
+    ensures    {{ |0⟩_q[base]
+                    ⊗ |(u + (f * (2^bits - N))) % 2^bits⟩_q[base+1, base + (2 * bits) : 2)
+                    ⊗ |0⟩_q[base+2, base + (2 * bits) + 1 : 2) ⊗ |f⟩_q[flag] }}
+    outcomes   none
+    resource   { toffoli:  2 * bits,
+                 t:        14 * bits,
+                 clifford: (4 * bits) + (2 * popc(bits, 2^bits - N)),
+                 rot: 0, meas: 0,
+                 ops:      (6 * bits) + (2 * popc(bits, 2^bits - N)) }
+

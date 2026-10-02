@@ -828,7 +828,7 @@ theorem qftInv_elab_GA (aenv : ArrEnv) (env : VarEnv) (f : Nat) (args : List GEx
 /-- ⚠ **THE RECORD BASE IS A PARAMETER, `cb`, AND THE SLOT IS `cb + i` — NOT `rec + i`.**
     `measurePhase` is a SHARED library gadget: the same entry is inlined into programs of different
     widths, so it cannot know any one program's device layout, and its own slot namespace is
-    0-based.  `FormalRV.QParamSpec.Programs.shor` supplies `cb := rec + m` at the call site (`Shor.prog`:
+    0-based.  `FormalRV.QParamSpec.Programs.shor` supplies `cb := rec + m` at the call site (`ShorLegacy.prog`:
     `measurePhase(m, 0, rec, rec+m)`), which is where the program's records sit — immediately above
     its `rec + m` qubits.  ⚠ `rec` SURVIVES as the third parameter: it is the gadget's own
     `q: rec + n` width declaration, not a record index. -/

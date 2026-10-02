@@ -1,0 +1,8 @@
+{
+  "FormalRV.Examples.PublicGadgetInterface.Checks": [
+    "FormalRV/Examples/PublicGadgetInterface/parallel_returns.sysprog"
+  ],
+  "FormalRV.Examples.PublicGadgetInterface.Boundary": [
+    "FormalRV/Examples/PublicGadgetInterface/parallel_returns.sysprog"
+  ]
+}

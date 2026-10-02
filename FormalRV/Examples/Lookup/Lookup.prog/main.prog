@@ -1,0 +1,3 @@
+program lookup[q: ctlW + 1, c: 2^d - 1]:
+  X(ctlW)
+  unaryQROMCoh(d, W, addrBase, ancBase, posBase, posStride, ctlW, 0, 0, 0) @ id()

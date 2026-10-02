@@ -1,0 +1,2 @@
+program[data: 4, ancilla: 6, c: 18, syndrome: 18]:
+  @0 ns  call probe(0, 0, 0, 0, 4, 0, 0)

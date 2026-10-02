@@ -1,0 +1,8 @@
+spec rungCell:
+  ∀ u < 2 . ∀ v < 2 .
+  requires   base + 1 + k < dim
+  assumes    {{ |u⟩_q[base+1+k] ⊗ |v⟩_q[base] }}
+  ensures {{ ω(-(u * v), 2^(k+2)) * ( |u⟩_q[base+1+k] ⊗ |v⟩_q[base] ) }}  within ||.|| <= (3·synthEps[k+3])
+  outcomes   none
+  resource   { meas: 0, frame: 0, magicT: 3·tSynth[k+3], synthEps: 3·synthEps[k+3] }
+

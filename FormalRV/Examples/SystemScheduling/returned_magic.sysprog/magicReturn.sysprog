@@ -1,0 +1,5 @@
+gadget magicReturn[data: 0, ancilla: 3, c: 0, syndrome: 0](base) spans 6000 ns:
+  @0 ns  request_ancilla  count=1  ancilla[base]
+  @1000 ns  ancilla[base] request_magic  state=|T>  with ancilla[base + 1:base + 2]
+  @6000 ns  release_ancilla  count=2  ancilla[base + 1:base + 2]
+

@@ -1,0 +1,8 @@
+gadget probe[data: 0 + 0, ancilla: 7 + (rv_pabase + 2), c: 11 + rv_synbase, syndrome: 11 + (rv_synbase + 2)](rv_synbase, unused, rv_pabase) spans 2000 ns:
+  @0 ns  request_ancilla  count=2  ancilla[7 + rv_pabase:7 + (rv_pabase + 1)]
+  @1000 ns  route  ancilla[7 + rv_pabase:7 + (rv_pabase + 1)]
+  @1500 ns  CNOT  ancilla[7 + rv_pabase:7 + (rv_pabase + 1)]
+  @1700 ns  measure  basis=Z  ancilla[7 + rv_pabase]  -> syndrome[11 + rv_synbase]
+  @1700 ns  measure  basis=Z  ancilla[7 + (rv_pabase + 1)]  -> syndrome[11 + (rv_synbase + 1)]
+  @1800 ns  syndrome[11 + rv_synbase:11 + (rv_synbase + 1)] -> decode_syndrome  rounds=1
+  @1800 ns  release_ancilla  count=2  ancilla[7 + rv_pabase:7 + (rv_pabase + 1)]

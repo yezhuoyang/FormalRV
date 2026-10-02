@@ -1,0 +1,4 @@
+gadget ccMajChain[LogicData: 1, c: 2460*qecParam0, ancilla: 2510*qecParam0](qecParam0, qecParam1, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, Surface[1] LogicData, Surface[0] LogicalAncilla):
+  for 0 <= k < qecParam0:
+    ccMAJ(2*k + qecParam1, 2*k + qecParam1 + 1, 2*k + qecParam1 + 2, rv_database, 2510*k, 25*k, 2160*k, 300*k, LogicData, LogicalAncilla)
+

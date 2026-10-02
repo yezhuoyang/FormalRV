@@ -1,0 +1,8 @@
+params  n, base, count
+witness n=0, base=3, count=2
+
+codes:
+  Surface [[1,1,1]]:
+    logX[0] X[0]
+    logZ[0] Z[0]
+

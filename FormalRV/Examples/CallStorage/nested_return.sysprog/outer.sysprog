@@ -1,0 +1,4 @@
+gadget outer[data: 0, ancilla: 1, c: 0, syndrome: 0](base) spans 1100 ns:
+  @0 ns  call prepare(base)
+  @1000 ns  H  ancilla[base]
+  @1100 ns  release_ancilla  count=1  ancilla[base]

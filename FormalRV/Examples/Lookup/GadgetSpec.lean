@@ -109,7 +109,7 @@
 
   ⚠⚠★★★★★★ **AND REASON 2 IS FIXED, 2026-08-19 — REASON 1 IS NOT, AND THAT IS THE WHOLE POINT.**
   The record base is no longer a free parameter pinned to `0`: a program's slot `c[j]` IS record
-  wire `qubits + j`, so `FormalRV/Examples/Lookup/Lookup.prog` passes its own declared qubit width
+  wire `qubits + j`, so `FormalRV/Examples/Lookup/LookupLegacy.prog` passes its own declared qubit width
   `ctrl + 1` and `lookupEnv` lost its `("cb", 0)` binding.  MEASURED: the record band is
   `[ctrl+1, ctrl+2^d)`, disjoint from every qubit band; `LookupW.hdim` was STRENGTHENED to
   `ctrl + 2^d ≤ dim` to keep it inside the register, and `cleanInput` gained a clause putting it in
@@ -303,7 +303,7 @@ so it is pinned to `0` rather than quantified"* was true of the ALIASED lowering
 *"Making `cb` an explicit NINTH PARAMETER is the right repair"*.  ⚠ **THAT IS THE OPPOSITE OF THE
 CONVENTION THAT LANDED.**  A program's slot `c[j]` IS record wire `qubits + j`, so the record base a
 program hands its callee is its OWN declared `q:` width and cannot be a free parameter at all.
-`FormalRV/Examples/Lookup/Lookup.prog` now declares `program[q: ctrl + 1, c: 2^d - 1]` and passes the
+`FormalRV/Examples/Lookup/LookupLegacy.prog` now declares `program[q: ctrl + 1, c: 2^d - 1]` and passes the
 LITERAL `ctrl+1`; `cb` is bound by INSTANTIATION inside `unaryQROMCoh`, not by this environment.
 ⇒ the arity went 8 → **7**, not 8 → 9.
 
@@ -351,7 +351,7 @@ noncomputable def lookupLower (tbl : List Nat)
 operator (`SPEC_NORM.md` §1).
 
 ★★★ **RE-SOURCED 2026-08-20 — EIGHT OF THE NINE CLAUSES ARE NOW THE PARSE OF THE `.prog` FILE.**
-`FormalRV/Examples/Lookup/Lookup.prog` grew a `spec program:` block whose `requires` line carries `hd`,
+`FormalRV/Examples/Lookup/LookupLegacy.prog` grew a `spec program:` block whose `requires` line carries `hd`,
 `hW`, `hstride`, `hanc`, `hpos`, `hctrl`, `hdim`, `hword`, and `lookup_requires` below IS its parse
 (`spec_def`, the same mechanism, the same file and the same `parseChecked` as `prog_def lookup`).
 So the precondition and the circuit it is about cannot come from two different texts.
@@ -361,11 +361,11 @@ So the precondition and the circuit it is about cannot come from two different t
 parse in `LookupW` below, so nothing downstream is weakened; what changed is only WHERE it is
 written.
 
-  * **`hlen : tbl.length = 2 ^ d` — NOT EXPRESSIBLE, BY DESIGN.**  `FormalRV/QParamSpec/QParam/00_GRAMMAR.md` §4
+  * **`hlen : tbl.length = 2 ^ d` — NOT EXPRESSIBLE, BY DESIGN.**  `FormalRV/QParamSpec/QParam/GRAMMAR.md` §4
     declares array parameters TOTAL (*"indexed `T[e]`, total — `T[k]` defined ∀ k"*), and the
     interpreter's `ArrEnv` is `List (String × (Nat → Nat))` with no length at all.  A length
     operator would be a NEW `GExpr` constructor — a machinery change this lane does not own, and
-    one `00_GRAMMAR.md` deliberately excludes.  RULED, not deferred.
+    one `GRAMMAR.md` deliberately excludes.  RULED, not deferred.
 
 ★★★ **`hword` MOVED INTO THE `.prog` FILE ON 2026-08-20 — THE ARRAY READ IS NOW HONEST.**  The
 line `∀ k < 2^d . T[k] < 2^W` always PARSED (`SProp.allLt`, `GExpr.idx`, and `holdsIn`'s `allLt`
@@ -380,17 +380,17 @@ absent table.  TWO things changed, together:
      header line, so the refusal stays attributable to the DECLARATION.
   2. `LookupW` below stops passing `[]` and passes the real supplier `lookupAenv tbl`.
 
-⚠⚠ **THE TWO NAMES MUST AGREE, AND IT IS SILENT IF THEY DO NOT.**  `Lookup.prog` declares
+⚠⚠ **THE TWO NAMES MUST AGREE, AND IT IS SILENT IF THEY DO NOT.**  `LookupLegacy.prog` declares
 `arrays  T`; `lookupAenv tbl = [("T", fun k => tbl.getD k 0)]`.  Both are the string `"T"`.  Were
 they different, `aenv.find?` would return `none`, `.idx` would evaluate to `0`, and the clause
 would read `∀ k < 2^d, 0 < 2^W` — true at every table, asserting nothing about it.  VERIFIED by
 probe: `lookup_requires.holds` at the real `aenv` is `Iff.rfl`-equal to `… ∧ ∀ k, k < 2^d →
 tbl.getD k 0 < 2^W`, which could not hold if the read were the constant `0`. -/
 
-/-! ★★★ **`lookup_requires` — THE PARSED `requires` OF `FormalRV/Examples/Lookup/Lookup.prog`**: eight of
+/-! ★★★ **`lookup_requires` — THE PARSED `requires` OF `FormalRV/Examples/Lookup/LookupLegacy.prog`**: eight of
 the nine `W` clauses, as DATA.  The `Prop` appears only when `SProp.holds` is applied, in `LookupW`.
 ⚠ A `spec_def` cannot carry a `/-- … -/` docstring, hence this `/-! … -/`. -/
-spec_def lookup_requires from "FormalRV/Examples/Lookup/Lookup.prog" for "program"
+spec_def lookup_requires from "FormalRV/Examples/Lookup/LookupLegacy.prog" for "program"
 
 /-- ★ **THE PRECONDITIONS**, on the NUMBERS and on the TABLE.  Nine clauses; sharpenings 1–5 of the
 header are `hlen`, `hword`, `hstride`, `hd`/`hW` and the four band clauses.
@@ -1530,13 +1530,13 @@ def lookupProgOLD : Circ :=
 
 /-- ★★★ **PROVED — THE TWO PROGRAMS DIFFER IN EXACTLY ONE TOKEN, THE GADGET NAME.**  `rfl` on the
 shipped side, so this is not a description of the repair — it IS the repair, and a drift in
-`Lookup.prog` breaks it.  ⇒ every difference the theorems below detect is attributable to the
+`LookupLegacy.prog` breaks it.  ⇒ every difference the theorems below detect is attributable to the
 ancilla release and to nothing else.
 
 ⚠★★ **AND IT IS ALSO THE FILE'S PIN ON THE RECORD BASE, SINCE 2026-08-19.**  The tenth argument is
 now the LITERAL `ctrl + 1` — the program's own declared qubit width — where it used to be
 `GExpr.var "cb"`, a free parameter `lookupEnv` pinned to `0`.  This `rfl` is the one site that
-fails LOUDLY if `FormalRV/Examples/Lookup/Lookup.prog` and this file disagree about that; every other
+fails LOUDLY if `FormalRV/Examples/Lookup/LookupLegacy.prog` and this file disagree about that; every other
 consequence of a mismatch is silent, because an unbound `GExpr.var` evaluates to `0`. -/
 theorem lookupProg_is_lookupProgOLD_with_the_coherent_release :
     lookupProg = Circ.seq (Circ.X (GExpr.var "ctrl"))
@@ -2541,7 +2541,7 @@ end CoherentRelease
 --   #guard lookupSlotsCb demoTbl 1 1 0 1 2 1 3 0 == [0]        -- …and five more like it
 --
 -- ⚠ **FORM 2 IS NOW FALSE, AND NOT BECAUSE THE SEMANTICS MOVED BACK.**  `cb` has LEFT the
--- program's parameter list: `FormalRV/Examples/Lookup/Lookup.prog` passes the LITERAL `ctrl+1` (the
+-- program's parameter list: `FormalRV/Examples/Lookup/LookupLegacy.prog` passes the LITERAL `ctrl+1` (the
 -- program's own declared qubit width, since slot `c[j]` IS wire `qubits + j`), and `lookupEnv`
 -- dropped `("cb", 0)`.  So the environment's `"cb"` entry is now UNREAD, the two elaborates in
 -- Form 2's first guard are EQUAL, and its slot guards name the wrong base.  ⇒ `cb`-blindness of
@@ -2967,7 +2967,7 @@ end FormalRV.Examples.Lookup.Spec
     have made the record base a free choice that every caller and every proof has to carry, and
     nothing would have stopped the next hand from choosing `0` again.  The convention that landed
     removes the choice: a program's slot `c[j]` IS record wire `qubits + j`, so the base a program
-    hands its callee is its OWN declared `q:` width.  `FormalRV/Examples/Lookup/Lookup.prog` declares
+    hands its callee is its OWN declared `q:` width.  `FormalRV/Examples/Lookup/LookupLegacy.prog` declares
     `program[q: ctrl + 1, c: 2^d - 1]` and passes the literal `ctrl+1`; `lookupEnv` went from EIGHT
     bindings to **SEVEN**, not to nine.
 
@@ -2986,7 +2986,7 @@ end FormalRV.Examples.Lookup.Spec
 
     ⚠⚠ **AND THE SILENT-FAILURE HAZARD IS PERMANENT, SO IT IS RECORDED RATHER THAN CLOSED.**
     `GExpr.eval`'s var arm returns `0` for an unbound name (`GateLang.lean:79`).  A stale binding
-    and a missing one are indistinguishable to the evaluator; if `Lookup.prog` and this file ever
+    and a missing one are indistinguishable to the evaluator; if `LookupLegacy.prog` and this file ever
     disagree about the record base, the ONLY loud failure is
     `lookupProg_is_lookupProgOLD_with_the_coherent_release`'s `rfl`.  Do not delete that theorem.
 

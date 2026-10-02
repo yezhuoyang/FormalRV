@@ -1,0 +1,3 @@
+gadget wrapper[data: 0 + 0, ancilla: 7 + (rv_pabase + 4), c: 11 + (rv_synbase + 2), syndrome: 11 + (rv_synbase + 4)](unused, rv_pabase, rv_synbase) spans 4000 ns:
+  for 0 <= i < 2 every 2000 ns:
+    @0 ns  call probe(rv_synbase + i*2, 99, rv_pabase + i*2)

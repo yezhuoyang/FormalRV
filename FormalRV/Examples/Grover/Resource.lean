@@ -1,6 +1,6 @@
 /-
   FormalRV.Examples.Grover.Resource — ★★★★★★
-  **`20_Grover.prog` COUNTED ITS `CZ` AS ONE GATE, AND THE ERROR PROPAGATED SIX ROWS.**
+  **`Grover.prog` COUNTED ITS `CZ` AS ONE GATE, AND THE ERROR PROPAGATED SIX ROWS.**
 
   ## The defect
 
@@ -27,10 +27,10 @@
      parametric, axiom-clean proof of `cliff := 3` covering both arms, and it prices the phase kick
      as `crzCost 0 = 3` explicitly.  The `.prog` had been contradicted by a shipped theorem.
   3. **A SIBLING CORPUS HAD ALREADY BEEN CORRECTED AND PROVED.**
-     `FormalRV/Examples/Grover/Grover.spec` lines 39–41 record the corrections verbatim
+     `FormalRV/Examples/Grover/GroverLegacy.spec` lines 39–41 record the corrections verbatim
      (*"mcz corpus `clifford: 1` → 3 (one CZ)"*), its `groverProgram` already reads `+ 6`, and
      `FormalRV.Examples.Grover.Gadgets.mcz_R_count_parsed` / `oracle_R_count_parsed` discharge those columns.
-     `20_Grover.prog` simply never got the edit.
+     `Grover.prog` simply never got the edit.
 
   ⚠ `depth` / `toffdepth` / `width` / `ops` / `qubits` are NOT `specCostOK` keys and are left
   EXACTLY as declared.  Repairing them by eye would be this same defect in a new place.
@@ -69,8 +69,8 @@ set_option maxHeartbeats 4000000
 ⚠ These are what stop the repair from being silently reverted: if anyone puts `1` back, these
 `rfl`s go RED. -/
 
-qparmspec_def czMczR  from "FormalRV/Examples/Grover/20_Grover.prog" for "mcz"
-qparmspec_def czDifR  from "FormalRV/Examples/Grover/20_Grover.prog" for "groverDiffusion"
+qparmspec_def czMczR  from "FormalRV/Examples/Grover/Grover.prog" for "mcz"
+qparmspec_def czDifR  from "FormalRV/Examples/Grover/Grover.prog" for "groverDiffusion"
 
 theorem mcz_resource_is_the_parse :
     czMczR.resource

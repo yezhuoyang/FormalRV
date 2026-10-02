@@ -1,0 +1,5 @@
+gadget addConstMeasured[q: 3*W, c: cb+W](W, d, cb):
+  prepConst(W, d) @ id()
+  gidneyAddMeasured(W, cb) @ id()
+  prepConst(W, d) @ id()
+

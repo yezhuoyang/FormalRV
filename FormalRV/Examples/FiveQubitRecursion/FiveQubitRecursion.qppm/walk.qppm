@@ -1,0 +1,8 @@
+gadget walk(r):
+  measure Z q[0] -> c[0]
+  when c[0]:
+    frame X q[0]
+  if r != 0:
+    walk(r-1)
+    walk(r-1)
+

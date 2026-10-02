@@ -1,0 +1,2 @@
+program[data: 1, ancilla: 2, c: 0, syndrome: 0]:
+  @321 ns  call preparePulse(0, 0)

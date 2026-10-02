@@ -1,0 +1,5 @@
+params n
+witness n=3
+program[data: 0, ancilla: n, c: 0, syndrome: 0]:
+  for 0 <= i < n every 1100 ns:
+    @0 ns  call prepare(i)

@@ -1,0 +1,52 @@
+gadget gadgetPaper(d, a, n, cb):
+  for 0 <= i < n:
+    prepare |Y+> -> anc[3·i]
+    measure Z q[d+i] X q[a] Z anc[3·i] -> m[6·i]
+    measure X anc[3·i] -> m[6·i+1]
+    when m[6·i]:
+      frame Z q[d+i] X q[a]
+    when m[6·i+1]:
+      frame Z q[d+i] X q[a]
+    prepare |Y+> -> anc[3·i+1]
+    measure Z q[d+i] Z anc[3·i+1] -> m[6·i+2]
+    measure X anc[3·i+1] -> m[6·i+3]
+    when m[6·i+2]:
+      frame Z q[d+i]
+    when m[6·i+3]:
+      frame Z q[d+i]
+    frame Z q[d+i]
+    prepare |Y+> -> anc[3·i+2]
+    measure X q[a] Z anc[3·i+2] -> m[6·i+4]
+    measure X anc[3·i+2] -> m[6·i+5]
+    when m[6·i+4]:
+      frame X q[a]
+    when m[6·i+5]:
+      frame X q[a]
+    frame X q[a]
+  prepare |Y+> -> anc[3·n]
+  measure Z q[a] Z anc[3·n] -> m[6·n]
+  measure X anc[3·n] -> m[6·n+1]
+  when m[6·n]:
+    frame Z q[a]
+  when m[6·n+1]:
+    frame Z q[a]
+  prepare |Y+> -> anc[3·n+1]
+  measure X q[a] Z anc[3·n+1] -> m[6·n+2]
+  measure X anc[3·n+1] -> m[6·n+3]
+  when m[6·n+2]:
+    frame X q[a]
+  when m[6·n+3]:
+    frame X q[a]
+  prepare |Y+> -> anc[3·n+2]
+  measure Z q[a] Z anc[3·n+2] -> m[6·n+4]
+  measure X anc[3·n+2] -> m[6·n+5]
+  when m[6·n+4]:
+    frame Z q[a]
+  when m[6·n+5]:
+    frame Z q[a]
+  measure Z q[a] -> c[cb]
+  when c[cb]:
+    for 0 <= i < n:
+      frame Z q[d+i]
+    frame X q[a]
+

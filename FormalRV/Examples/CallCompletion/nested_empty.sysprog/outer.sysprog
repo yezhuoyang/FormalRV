@@ -1,0 +1,2 @@
+gadget outer[data: 0, ancilla: 0, c: 0, syndrome: 0]() spans 2000 ns:
+  @500 ns  call wait()

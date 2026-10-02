@@ -1,0 +1,10 @@
+gadget touch[LogicData: n, c: 18, ancilla: 25](qecParam0, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, Steane[n] LogicData, Steane[0] LogicalAncilla):
+  alloc ancilla[0,1)
+  prepare |+> -> ancilla[0,1)
+  alloc ancilla[1,7)
+  merged1 LogicDataMerged0 = merge Z[LogicData[rv_database][0]] with ancilla[0,1) checks ancilla[1,7) -> c[0,6) commuting=proved
+  extract LogicDataMerged0[0][0] rounds=3 using ancilla[7,25) -> syndrome[0,18)
+  decode rounds=3 syndrome[0,18)
+  decode rounds=3 c[0,6)
+  Z[LogicData[rv_database][0]] = split LogicDataMerged0
+

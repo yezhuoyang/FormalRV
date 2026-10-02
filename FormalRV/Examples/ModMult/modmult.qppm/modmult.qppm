@@ -1,0 +1,15 @@
+code surface d=3
+
+params  n, bits, base, cst, N, flag, a, ainv
+
+define bit(e, k)               = (e >> k) % 2
+define popc(n, x)              = Σ b < n . bit(x, b)
+define maj3(u, v, w)           = w ⊕ ((u ⊕ w) * (v ⊕ w))
+define xorN(0, x, y)           = 0
+define xorN(k+1, x, y)         = xorN(k, x, y) + ((bit(x, k) ⊕ bit(y, k)) * 2^k)
+define carryAt(0, u, v, cin)   = cin
+define carryAt(k+1, u, v, cin) = maj3(carryAt(k, u, v, cin), bit(v, k), bit(u, k))
+define majWord(n, u, v, cin)   = Σ i < n . ((carryAt(i, u, v, cin) ⊕ bit(u, i)) * 2^i)
+define cmpGE(x, y)             = if y ≤ x then 1 else 0
+define nz(x) = if x = 0 then 0 else 1
+

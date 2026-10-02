@@ -1,0 +1,397 @@
+{
+  "scope": "Concrete compiled allocation calls; not universal compiler correctness",
+  "cases": [
+    {
+      "case": "parallel",
+      "sha256": {
+        "qec": "6bfa8770e2789cb708c21573006bf0aa9e7c9a8593e30433a750176a317db6cc",
+        "machine": "775eb2241f0b474a605478fd3b4e2ccf70f89784a3fc638fbbce57d2c424ab74",
+        "sysspec": "6ed40ec73b0b2b414e67f838c73f0159919254e1adcfaa6fd781deb210bae061",
+        "sysprog": "cc7b7645f31b824094215565759c72270fe51c342c0b3a3e40190f24b9522dcd"
+      },
+      "audit": {
+        "status": "PASS",
+        "path": "C:\\Users\\yezhu\\Documents\\FormalRV\\FormalRV\\Examples\\CallProjection\\parallel.sysprog",
+        "source_sha256": "cc7b7645f31b824094215565759c72270fe51c342c0b3a3e40190f24b9522dcd",
+        "final_time_ns": 500,
+        "peak_qubits": 8,
+        "operations": 4,
+        "reserved_until_ns": 500,
+        "reserved_peak_qubits": 8,
+        "service_peaks": {
+          "factories": 0,
+          "max_parallel_gates": 0,
+          "decoders": 0,
+          "classical_data_bandwidth": 0,
+          "qubit_routing_bandwidth": 0,
+          "ancilla_bandwidth": 6
+        },
+        "machine": {
+          "qubits": 9,
+          "decoders": 1,
+          "factories": 1,
+          "classical_data_bandwidth": 3,
+          "qubit_routing_bandwidth": 5,
+          "ancilla_bandwidth": 8,
+          "max_parallel_gates": 1,
+          "gate1q_ns": 30,
+          "gate2q_ns": 75,
+          "measure_ns": 600,
+          "reset_ns": 500,
+          "route_latency_ns": 1100,
+          "decoder_latency_ns": 13000,
+          "magic_state_latency_ns": 125000,
+          "pauli_frame_update_ns": 30
+        },
+        "calls": [
+          {
+            "name": "reserve",
+            "start_ns": 0,
+            "end_ns": 500,
+            "peak_qubits": 1,
+            "execution_time_ns": 500,
+            "returned_ancilla_qubits": 0,
+            "service_profile": {
+              "declared": {
+                "max_parallel_gates": 0,
+                "factories": 0,
+                "decoders": 0,
+                "classical_data_bandwidth": 0,
+                "qubit_routing_bandwidth": 0,
+                "ancilla_bandwidth": 4
+              },
+              "implementation_peaks": {
+                "factories": 0,
+                "max_parallel_gates": 0,
+                "decoders": 0,
+                "classical_data_bandwidth": 0,
+                "qubit_routing_bandwidth": 0,
+                "ancilla_bandwidth": 2
+              }
+            },
+            "reserved_peak_qubits": 1,
+            "private_reservation_qubits": 1
+          },
+          {
+            "name": "reserve",
+            "start_ns": 0,
+            "end_ns": 500,
+            "peak_qubits": 2,
+            "execution_time_ns": 500,
+            "returned_ancilla_qubits": 0,
+            "service_profile": {
+              "declared": {
+                "max_parallel_gates": 0,
+                "factories": 0,
+                "decoders": 0,
+                "classical_data_bandwidth": 0,
+                "qubit_routing_bandwidth": 0,
+                "ancilla_bandwidth": 4
+              },
+              "implementation_peaks": {
+                "factories": 0,
+                "max_parallel_gates": 0,
+                "decoders": 0,
+                "classical_data_bandwidth": 0,
+                "qubit_routing_bandwidth": 0,
+                "ancilla_bandwidth": 4
+              }
+            },
+            "reserved_peak_qubits": 2,
+            "private_reservation_qubits": 2
+          }
+        ],
+        "reserved_service_peaks": {
+          "factories": 0,
+          "max_parallel_gates": 0,
+          "decoders": 0,
+          "classical_data_bandwidth": 0,
+          "qubit_routing_bandwidth": 0,
+          "ancilla_bandwidth": 8
+        },
+        "gadget_service_profiles_complete": true,
+        "semantics": "resource/protocol simulation; no quantum-state or fault-tolerance proof"
+      }
+    },
+    {
+      "case": "serial",
+      "sha256": {
+        "qec": "6bfa8770e2789cb708c21573006bf0aa9e7c9a8593e30433a750176a317db6cc",
+        "machine": "2915257b95b09d3db411b6d7f612bcd90e4ac5595ae66e380b1d95eb87a26197",
+        "sysspec": "6ed40ec73b0b2b414e67f838c73f0159919254e1adcfaa6fd781deb210bae061",
+        "sysprog": "675c1b608f68a63c615c313ab31ff6685ca671854a9646aa18e42d704233f39f"
+      },
+      "audit": {
+        "status": "PASS",
+        "path": "C:\\Users\\yezhu\\Documents\\FormalRV\\FormalRV\\Examples\\CallProjection\\serial.sysprog",
+        "source_sha256": "675c1b608f68a63c615c313ab31ff6685ca671854a9646aa18e42d704233f39f",
+        "final_time_ns": 1000,
+        "peak_qubits": 7,
+        "operations": 4,
+        "reserved_until_ns": 1000,
+        "reserved_peak_qubits": 7,
+        "service_peaks": {
+          "factories": 0,
+          "max_parallel_gates": 0,
+          "decoders": 0,
+          "classical_data_bandwidth": 0,
+          "qubit_routing_bandwidth": 0,
+          "ancilla_bandwidth": 4
+        },
+        "machine": {
+          "qubits": 9,
+          "decoders": 1,
+          "factories": 1,
+          "classical_data_bandwidth": 3,
+          "qubit_routing_bandwidth": 5,
+          "ancilla_bandwidth": 4,
+          "max_parallel_gates": 1,
+          "gate1q_ns": 30,
+          "gate2q_ns": 75,
+          "measure_ns": 600,
+          "reset_ns": 500,
+          "route_latency_ns": 1100,
+          "decoder_latency_ns": 13000,
+          "magic_state_latency_ns": 125000,
+          "pauli_frame_update_ns": 30
+        },
+        "calls": [
+          {
+            "name": "reserve",
+            "start_ns": 0,
+            "end_ns": 500,
+            "peak_qubits": 1,
+            "execution_time_ns": 500,
+            "returned_ancilla_qubits": 0,
+            "service_profile": {
+              "declared": {
+                "max_parallel_gates": 0,
+                "factories": 0,
+                "decoders": 0,
+                "classical_data_bandwidth": 0,
+                "qubit_routing_bandwidth": 0,
+                "ancilla_bandwidth": 4
+              },
+              "implementation_peaks": {
+                "factories": 0,
+                "max_parallel_gates": 0,
+                "decoders": 0,
+                "classical_data_bandwidth": 0,
+                "qubit_routing_bandwidth": 0,
+                "ancilla_bandwidth": 2
+              }
+            },
+            "reserved_peak_qubits": 1,
+            "private_reservation_qubits": 1
+          },
+          {
+            "name": "reserve",
+            "start_ns": 500,
+            "end_ns": 1000,
+            "peak_qubits": 2,
+            "execution_time_ns": 500,
+            "returned_ancilla_qubits": 0,
+            "service_profile": {
+              "declared": {
+                "max_parallel_gates": 0,
+                "factories": 0,
+                "decoders": 0,
+                "classical_data_bandwidth": 0,
+                "qubit_routing_bandwidth": 0,
+                "ancilla_bandwidth": 4
+              },
+              "implementation_peaks": {
+                "factories": 0,
+                "max_parallel_gates": 0,
+                "decoders": 0,
+                "classical_data_bandwidth": 0,
+                "qubit_routing_bandwidth": 0,
+                "ancilla_bandwidth": 4
+              }
+            },
+            "reserved_peak_qubits": 2,
+            "private_reservation_qubits": 2
+          }
+        ],
+        "reserved_service_peaks": {
+          "factories": 0,
+          "max_parallel_gates": 0,
+          "decoders": 0,
+          "classical_data_bandwidth": 0,
+          "qubit_routing_bandwidth": 0,
+          "ancilla_bandwidth": 4
+        },
+        "gadget_service_profiles_complete": true,
+        "semantics": "resource/protocol simulation; no quantum-state or fault-tolerance proof"
+      }
+    },
+    {
+      "case": "nested",
+      "sha256": {
+        "qec": "9bfd155e45c5affb6f619b6529531db9f70a369bb1ef88b7a60004c866a49a25",
+        "machine": "775eb2241f0b474a605478fd3b4e2ccf70f89784a3fc638fbbce57d2c424ab74",
+        "sysspec": "e1a477e66c76d53c2f4c014df9a22203bfa53393d02ec031fe0d638457272773",
+        "sysprog": "08961c1d14883d2b998bdfae07e15ebccdb1bf68d9d82080295693b3e0d495f8"
+      },
+      "audit": {
+        "status": "PASS",
+        "path": "C:\\Users\\yezhu\\Documents\\FormalRV\\FormalRV\\Examples\\CallProjection\\nested.sysprog",
+        "source_sha256": "08961c1d14883d2b998bdfae07e15ebccdb1bf68d9d82080295693b3e0d495f8",
+        "final_time_ns": 500,
+        "peak_qubits": 8,
+        "operations": 4,
+        "reserved_until_ns": 500,
+        "reserved_peak_qubits": 8,
+        "service_peaks": {
+          "factories": 0,
+          "max_parallel_gates": 0,
+          "decoders": 0,
+          "classical_data_bandwidth": 0,
+          "qubit_routing_bandwidth": 0,
+          "ancilla_bandwidth": 6
+        },
+        "machine": {
+          "qubits": 9,
+          "decoders": 1,
+          "factories": 1,
+          "classical_data_bandwidth": 3,
+          "qubit_routing_bandwidth": 5,
+          "ancilla_bandwidth": 8,
+          "max_parallel_gates": 1,
+          "gate1q_ns": 30,
+          "gate2q_ns": 75,
+          "measure_ns": 600,
+          "reset_ns": 500,
+          "route_latency_ns": 1100,
+          "decoder_latency_ns": 13000,
+          "magic_state_latency_ns": 125000,
+          "pauli_frame_update_ns": 30
+        },
+        "calls": [
+          {
+            "name": "outer",
+            "start_ns": 0,
+            "end_ns": 500,
+            "peak_qubits": 1,
+            "execution_time_ns": 500,
+            "returned_ancilla_qubits": 0,
+            "service_profile": {
+              "declared": {
+                "max_parallel_gates": 0,
+                "factories": 0,
+                "decoders": 0,
+                "classical_data_bandwidth": 0,
+                "qubit_routing_bandwidth": 0,
+                "ancilla_bandwidth": 4
+              },
+              "implementation_peaks": {
+                "factories": 0,
+                "max_parallel_gates": 0,
+                "decoders": 0,
+                "classical_data_bandwidth": 0,
+                "qubit_routing_bandwidth": 0,
+                "ancilla_bandwidth": 4
+              }
+            },
+            "reserved_peak_qubits": 1,
+            "private_reservation_qubits": 1
+          },
+          {
+            "name": "reserve",
+            "start_ns": 0,
+            "end_ns": 500,
+            "peak_qubits": 1,
+            "execution_time_ns": 500,
+            "returned_ancilla_qubits": 0,
+            "service_profile": {
+              "declared": {
+                "max_parallel_gates": 0,
+                "factories": 0,
+                "decoders": 0,
+                "classical_data_bandwidth": 0,
+                "qubit_routing_bandwidth": 0,
+                "ancilla_bandwidth": 4
+              },
+              "implementation_peaks": {
+                "factories": 0,
+                "max_parallel_gates": 0,
+                "decoders": 0,
+                "classical_data_bandwidth": 0,
+                "qubit_routing_bandwidth": 0,
+                "ancilla_bandwidth": 2
+              }
+            },
+            "reserved_peak_qubits": 1,
+            "private_reservation_qubits": 1
+          },
+          {
+            "name": "outer",
+            "start_ns": 0,
+            "end_ns": 500,
+            "peak_qubits": 2,
+            "execution_time_ns": 500,
+            "returned_ancilla_qubits": 0,
+            "service_profile": {
+              "declared": {
+                "max_parallel_gates": 0,
+                "factories": 0,
+                "decoders": 0,
+                "classical_data_bandwidth": 0,
+                "qubit_routing_bandwidth": 0,
+                "ancilla_bandwidth": 4
+              },
+              "implementation_peaks": {
+                "factories": 0,
+                "max_parallel_gates": 0,
+                "decoders": 0,
+                "classical_data_bandwidth": 0,
+                "qubit_routing_bandwidth": 0,
+                "ancilla_bandwidth": 4
+              }
+            },
+            "reserved_peak_qubits": 2,
+            "private_reservation_qubits": 2
+          },
+          {
+            "name": "reserve",
+            "start_ns": 0,
+            "end_ns": 500,
+            "peak_qubits": 2,
+            "execution_time_ns": 500,
+            "returned_ancilla_qubits": 0,
+            "service_profile": {
+              "declared": {
+                "max_parallel_gates": 0,
+                "factories": 0,
+                "decoders": 0,
+                "classical_data_bandwidth": 0,
+                "qubit_routing_bandwidth": 0,
+                "ancilla_bandwidth": 4
+              },
+              "implementation_peaks": {
+                "factories": 0,
+                "max_parallel_gates": 0,
+                "decoders": 0,
+                "classical_data_bandwidth": 0,
+                "qubit_routing_bandwidth": 0,
+                "ancilla_bandwidth": 4
+              }
+            },
+            "reserved_peak_qubits": 2,
+            "private_reservation_qubits": 2
+          }
+        ],
+        "reserved_service_peaks": {
+          "factories": 0,
+          "max_parallel_gates": 0,
+          "decoders": 0,
+          "classical_data_bandwidth": 0,
+          "qubit_routing_bandwidth": 0,
+          "ancilla_bandwidth": 8
+        },
+        "gadget_service_profiles_complete": true,
+        "semantics": "resource/protocol simulation; no quantum-state or fault-tolerance proof"
+      }
+    }
+  ]
+}

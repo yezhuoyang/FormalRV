@@ -1,0 +1,2 @@
+spec program:
+  resource   { meas: 19·n+6, frame: 21·n+7, magicT: 0, synthEps: 0, bound: upper }

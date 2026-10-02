@@ -1,0 +1,3 @@
+spec !ctl!cAddModN:
+  resource   { meas: 1912·bits+126, frame: 1786·bits+117, magicT: 322·bits+21, synthEps: 0 }
+

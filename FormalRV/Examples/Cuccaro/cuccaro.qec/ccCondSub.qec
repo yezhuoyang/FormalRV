@@ -1,0 +1,3 @@
+gadget ccCondSub[LogicData: 1, c: 5472*bits, ancilla: 5584*bits](bits, qecParam25, qecParam26, ctl, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, Surface[1] LogicData, Surface[0] LogicalAncilla):
+  ccCondAdd(bits, qecParam25, 2^bits - qecParam26, ctl, rv_database, 0, 0, 0, 0, LogicData, LogicalAncilla)
+

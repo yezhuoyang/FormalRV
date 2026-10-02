@@ -1,0 +1,2 @@
+gadget outer[data: 1, ancilla: 1, c: 0, syndrome: 0]() spans 1000 ns:
+  @0 ns  call inner()

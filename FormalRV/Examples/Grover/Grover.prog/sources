@@ -1,0 +1,17 @@
+Grover.prog
+main.prog
+main.spec.prog
+groverIterate.prog
+groverIterate.spec.prog
+groverDiffusion.prog
+groverDiffusion.spec.prog
+groverOracle.prog
+groverOracle.spec.prog
+mcz.prog
+mcz.spec.prog
+andChain.prog
+andChain.spec.prog
+andChainRev.prog
+andChainRev.spec.prog
+groverStep.prog
+groverStep.spec.prog

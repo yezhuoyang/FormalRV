@@ -1,0 +1,4 @@
+gadget rzLadder(n, q0, j):
+  for 0 <= i < n:
+    ppmrot(-pi/2^(j+1)) Z q[q0] with tSynth[j+1] magic states anc[0,synthAnc[j+1]) c[0,synthBits[j+1])
+

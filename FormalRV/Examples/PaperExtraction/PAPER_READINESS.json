@@ -1,0 +1,45 @@
+{
+  "scope": "strict parse readiness only; no execution or resource proof",
+  "status": "REFUSED",
+  "inputs": [
+    {
+      "path": "C:\\Users\\yezhu\\Documents\\FormalRV\\FormalRV\\Audit\\GidneyEkera2021\\GE2021.sysprog",
+      "bytes": 2289110,
+      "sha256": "c1068f71976289443031dd218123d2c88f0a5bf5df71d3fe4161d7f9e0bcb33f",
+      "status": "REFUSED",
+      "error": {
+        "code": "MISSING_SPEC",
+        "message": "missing spec cPrepMasked",
+        "line": 161,
+        "time_ns": null,
+        "call_stack": []
+      }
+    },
+    {
+      "path": "C:\\Users\\yezhu\\Documents\\FormalRV\\FormalRV\\Audit\\Gidney2025\\Gidney2025.sysprog",
+      "bytes": 5256225,
+      "sha256": "f218325996aad8403575c25577b04459c0bd907666227505e557fc2e65f32ce7",
+      "status": "REFUSED",
+      "error": {
+        "code": "MISSING_SPEC",
+        "message": "missing spec mxDescending",
+        "line": 154,
+        "time_ns": null,
+        "call_stack": []
+      }
+    },
+    {
+      "path": "C:\\Users\\yezhu\\Documents\\FormalRV\\FormalRV\\Audit\\CainXu2026\\CainXu2026.sysprog",
+      "bytes": 7378917,
+      "sha256": "5c41c0bf7a1858a02d92f74b3702f68dfe81d928da15c69edaefc18ed8960f5b",
+      "status": "REFUSED",
+      "error": {
+        "code": "MISSING_SPEC",
+        "message": "missing spec qclaInitG",
+        "line": 161,
+        "time_ns": null,
+        "call_stack": []
+      }
+    }
+  ]
+}

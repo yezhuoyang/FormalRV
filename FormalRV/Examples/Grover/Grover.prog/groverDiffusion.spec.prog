@@ -1,0 +1,17 @@
+spec groverDiffusion:
+  ∀α .
+    requires   2 ≤ n  ∧  n ≤ anc  ∧  anc + n ≤ dim
+    assumes    {{ Σ x < 2^n . α(x) * (|x⟩_q[0, n) ⊗ |0⟩_q[anc, anc + n - 2)) }}
+    ensures    {{ Σ x < 2^n . grvNegDiffuse(n, α)(x) * (|x⟩_q[0, n) ⊗ |0⟩_q[anc, anc + n - 2)) }}
+    outcomes   none
+    resource   { toffoli:   2*(n - 2),
+                 t:         14*(n - 2),
+                 clifford:  4*n + 3,
+                 rot:       0,
+                 meas:      0,
+                 depth:     2*n + 1,
+                 toffdepth: 2*(n - 2),
+                 width:     n,
+                 ops:       6*n - 3,
+                 qubits:    2*n - 2 }
+

@@ -1,0 +1,801 @@
+{
+  "checked_at": "2026-09-14T06:29:50.423685+00:00",
+  "scope": "Finite independent VM evidence; the all-count claim is proved separately in Lean.",
+  "sources": {
+    "gates_one": "48c6d00c8fe3ff2117ad8924eccc584e2df80fdf76a8120f759e74cccac2b62c",
+    "decoder_one": "596d4b47bb5a82d4398d28f3ce74ec5e5477f3ee9d9f287fe30840576d08d168",
+    "classical_four": "047e9555676aba6521ab2db6d20d7e2d57bf248baf0aa8ca898245ab5ddc9d82",
+    "ancilla_one": "56f3f7916704bf125a7e614affc386a790ef1e19a0bb6f85f6ac3131c16ef93e",
+    "qubits_three": "c51929357eb2f1f59a63f59a7b5008517ecc61854410a6b4b1de4a0418a9f8a8"
+  },
+  "instances": {
+    "gates_one-0": {
+      "source_sha256": "d9b69920f41b81149a74818310d57affcf0d46380c7d434764a25daaabe3f915",
+      "resource_admitted": true,
+      "method": "all dynamic syntactic paths, canonical VM, bounded reference audit",
+      "paths_checked": 1,
+      "guards_checked": 0,
+      "fixed_call_interfaces": 0,
+      "maximum_path_time_ns": 0,
+      "maximum_path_qubits": 2,
+      "maximum_reserved_until_ns": 0,
+      "maximum_reserved_qubits": 2,
+      "lower_bound_evidence": {
+        "qubits": 2,
+        "time_ns": 0,
+        "semantics": "minimum schedule-independent evidence over all dynamic syntactic paths; not a Lean proof"
+      }
+    },
+    "gates_one-1": {
+      "source_sha256": "788e3333b388e066cfc18d8ed9366f5327e9a6f344e894eab378b5c42fa1233c",
+      "resource_admitted": true,
+      "method": "all dynamic syntactic paths, canonical VM, bounded reference audit",
+      "paths_checked": 4,
+      "guards_checked": 2,
+      "fixed_call_interfaces": 2,
+      "maximum_path_time_ns": 7000,
+      "maximum_path_qubits": 3,
+      "maximum_reserved_until_ns": 7000,
+      "maximum_reserved_qubits": 3,
+      "lower_bound_evidence": {
+        "qubits": 2,
+        "time_ns": 1000,
+        "semantics": "minimum schedule-independent evidence over all dynamic syntactic paths; not a Lean proof"
+      }
+    },
+    "gates_one-2": {
+      "source_sha256": "e58a553940a289ac6b28f6f505348ceb96592f1f61729833c85e96480d7b8838",
+      "resource_admitted": true,
+      "method": "all dynamic syntactic paths, canonical VM, bounded reference audit",
+      "paths_checked": 16,
+      "guards_checked": 4,
+      "fixed_call_interfaces": 4,
+      "maximum_path_time_ns": 14000,
+      "maximum_path_qubits": 3,
+      "maximum_reserved_until_ns": 14000,
+      "maximum_reserved_qubits": 3,
+      "lower_bound_evidence": {
+        "qubits": 2,
+        "time_ns": 1800,
+        "semantics": "minimum schedule-independent evidence over all dynamic syntactic paths; not a Lean proof"
+      }
+    },
+    "gates_one-3": {
+      "source_sha256": "cf6f13fed76eb8d4f75b6a92df858a9ea9cc66f329327176b112ef26de83038d",
+      "resource_admitted": true,
+      "method": "all dynamic syntactic paths, canonical VM, bounded reference audit",
+      "paths_checked": 64,
+      "guards_checked": 6,
+      "fixed_call_interfaces": 6,
+      "maximum_path_time_ns": 21000,
+      "maximum_path_qubits": 3,
+      "maximum_reserved_until_ns": 21000,
+      "maximum_reserved_qubits": 3,
+      "lower_bound_evidence": {
+        "qubits": 2,
+        "time_ns": 2700,
+        "semantics": "minimum schedule-independent evidence over all dynamic syntactic paths; not a Lean proof"
+      }
+    },
+    "gates_one-4": {
+      "source_sha256": "22a9926b852158f5f6120ed97a5950aabbfdb00abda2b97bd079cdca24eaf469",
+      "resource_admitted": true,
+      "method": "all dynamic syntactic paths, canonical VM, bounded reference audit",
+      "paths_checked": 256,
+      "guards_checked": 8,
+      "fixed_call_interfaces": 8,
+      "maximum_path_time_ns": 28000,
+      "maximum_path_qubits": 3,
+      "maximum_reserved_until_ns": 28000,
+      "maximum_reserved_qubits": 3,
+      "lower_bound_evidence": {
+        "qubits": 2,
+        "time_ns": 3600,
+        "semantics": "minimum schedule-independent evidence over all dynamic syntactic paths; not a Lean proof"
+      }
+    },
+    "gates_one-5": {
+      "source_sha256": "794e9f1a6059ad363de08e53a71dffc815d40066a3f189e94a0c7f7580824385",
+      "resource_admitted": true,
+      "method": "all dynamic syntactic paths, canonical VM, bounded reference audit",
+      "paths_checked": 1024,
+      "guards_checked": 10,
+      "fixed_call_interfaces": 10,
+      "maximum_path_time_ns": 35000,
+      "maximum_path_qubits": 3,
+      "maximum_reserved_until_ns": 35000,
+      "maximum_reserved_qubits": 3,
+      "lower_bound_evidence": {
+        "qubits": 2,
+        "time_ns": 4500,
+        "semantics": "minimum schedule-independent evidence over all dynamic syntactic paths; not a Lean proof"
+      }
+    },
+    "decoder_one-0": {
+      "source_sha256": "ab944febf4fbb66fa458abbfa4c6c9f5442e181c7dc46ecb406db0655a0ec582",
+      "resource_admitted": true,
+      "method": "all dynamic syntactic paths, canonical VM, bounded reference audit",
+      "paths_checked": 1,
+      "guards_checked": 0,
+      "fixed_call_interfaces": 0,
+      "maximum_path_time_ns": 0,
+      "maximum_path_qubits": 2,
+      "maximum_reserved_until_ns": 0,
+      "maximum_reserved_qubits": 2,
+      "lower_bound_evidence": {
+        "qubits": 2,
+        "time_ns": 0,
+        "semantics": "minimum schedule-independent evidence over all dynamic syntactic paths; not a Lean proof"
+      }
+    },
+    "decoder_one-1": {
+      "source_sha256": "516bbff2320ca92b5c8321e030fecc8c717c05ddd3bd9efb3784e1eebb6058b8",
+      "resource_admitted": true,
+      "method": "all dynamic syntactic paths, canonical VM, bounded reference audit",
+      "paths_checked": 4,
+      "guards_checked": 2,
+      "fixed_call_interfaces": 2,
+      "maximum_path_time_ns": 7000,
+      "maximum_path_qubits": 3,
+      "maximum_reserved_until_ns": 7000,
+      "maximum_reserved_qubits": 3,
+      "lower_bound_evidence": {
+        "qubits": 2,
+        "time_ns": 1400,
+        "semantics": "minimum schedule-independent evidence over all dynamic syntactic paths; not a Lean proof"
+      }
+    },
+    "decoder_one-2": {
+      "source_sha256": "bbabb5163809238f564404a806b3c0acfac0f91e8434e01ed53ef10df3857c79",
+      "resource_admitted": true,
+      "method": "all dynamic syntactic paths, canonical VM, bounded reference audit",
+      "paths_checked": 16,
+      "guards_checked": 4,
+      "fixed_call_interfaces": 4,
+      "maximum_path_time_ns": 14000,
+      "maximum_path_qubits": 3,
+      "maximum_reserved_until_ns": 14000,
+      "maximum_reserved_qubits": 3,
+      "lower_bound_evidence": {
+        "qubits": 2,
+        "time_ns": 2800,
+        "semantics": "minimum schedule-independent evidence over all dynamic syntactic paths; not a Lean proof"
+      }
+    },
+    "decoder_one-3": {
+      "source_sha256": "c6aad4ba2fabf7fec593b93aa91999cb2f975161067cf1c24447552196f51784",
+      "resource_admitted": true,
+      "method": "all dynamic syntactic paths, canonical VM, bounded reference audit",
+      "paths_checked": 64,
+      "guards_checked": 6,
+      "fixed_call_interfaces": 6,
+      "maximum_path_time_ns": 21000,
+      "maximum_path_qubits": 3,
+      "maximum_reserved_until_ns": 21000,
+      "maximum_reserved_qubits": 3,
+      "lower_bound_evidence": {
+        "qubits": 2,
+        "time_ns": 4200,
+        "semantics": "minimum schedule-independent evidence over all dynamic syntactic paths; not a Lean proof"
+      }
+    },
+    "decoder_one-4": {
+      "source_sha256": "43349336b45bef0c005b847f5556c1e21df500071011390c7fc74a22eca02bf7",
+      "resource_admitted": true,
+      "method": "all dynamic syntactic paths, canonical VM, bounded reference audit",
+      "paths_checked": 256,
+      "guards_checked": 8,
+      "fixed_call_interfaces": 8,
+      "maximum_path_time_ns": 28000,
+      "maximum_path_qubits": 3,
+      "maximum_reserved_until_ns": 28000,
+      "maximum_reserved_qubits": 3,
+      "lower_bound_evidence": {
+        "qubits": 2,
+        "time_ns": 5600,
+        "semantics": "minimum schedule-independent evidence over all dynamic syntactic paths; not a Lean proof"
+      }
+    },
+    "decoder_one-5": {
+      "source_sha256": "f92bcf3874c9b72cd3cf14aa13bae782dcdfad39cf3173f05311ae5173b5b87e",
+      "resource_admitted": true,
+      "method": "all dynamic syntactic paths, canonical VM, bounded reference audit",
+      "paths_checked": 1024,
+      "guards_checked": 10,
+      "fixed_call_interfaces": 10,
+      "maximum_path_time_ns": 35000,
+      "maximum_path_qubits": 3,
+      "maximum_reserved_until_ns": 35000,
+      "maximum_reserved_qubits": 3,
+      "lower_bound_evidence": {
+        "qubits": 2,
+        "time_ns": 7000,
+        "semantics": "minimum schedule-independent evidence over all dynamic syntactic paths; not a Lean proof"
+      }
+    },
+    "classical_four-0": {
+      "source_sha256": "d54f9efaae1868e7e87bb04e1decedd263f5c3674587d493dbdf4d49fb7ff3c8",
+      "resource_admitted": true,
+      "method": "all dynamic syntactic paths, canonical VM, bounded reference audit",
+      "paths_checked": 1,
+      "guards_checked": 0,
+      "fixed_call_interfaces": 0,
+      "maximum_path_time_ns": 0,
+      "maximum_path_qubits": 2,
+      "maximum_reserved_until_ns": 0,
+      "maximum_reserved_qubits": 2,
+      "lower_bound_evidence": {
+        "qubits": 2,
+        "time_ns": 0,
+        "semantics": "minimum schedule-independent evidence over all dynamic syntactic paths; not a Lean proof"
+      }
+    },
+    "classical_four-1": {
+      "source_sha256": "dcf445bdaac8ac13d3ff1010d7fb0a6a43c8a7c85aaf446a574e98172647dc03",
+      "resource_admitted": true,
+      "method": "all dynamic syntactic paths, canonical VM, bounded reference audit",
+      "paths_checked": 4,
+      "guards_checked": 2,
+      "fixed_call_interfaces": 2,
+      "maximum_path_time_ns": 7000,
+      "maximum_path_qubits": 3,
+      "maximum_reserved_until_ns": 7000,
+      "maximum_reserved_qubits": 3,
+      "lower_bound_evidence": {
+        "qubits": 2,
+        "time_ns": 1800,
+        "semantics": "minimum schedule-independent evidence over all dynamic syntactic paths; not a Lean proof"
+      }
+    },
+    "classical_four-2": {
+      "source_sha256": "91160b06569618239040ef6e9b8a80794fc8a2c8e417188ed98d3d0928aec8b6",
+      "resource_admitted": true,
+      "method": "all dynamic syntactic paths, canonical VM, bounded reference audit",
+      "paths_checked": 16,
+      "guards_checked": 4,
+      "fixed_call_interfaces": 4,
+      "maximum_path_time_ns": 14000,
+      "maximum_path_qubits": 3,
+      "maximum_reserved_until_ns": 14000,
+      "maximum_reserved_qubits": 3,
+      "lower_bound_evidence": {
+        "qubits": 2,
+        "time_ns": 3600,
+        "semantics": "minimum schedule-independent evidence over all dynamic syntactic paths; not a Lean proof"
+      }
+    },
+    "classical_four-3": {
+      "source_sha256": "a5bd6e13b69219bb89c080b2f6fe8494eebd754434ab37094ce416c023a5d6e0",
+      "resource_admitted": true,
+      "method": "all dynamic syntactic paths, canonical VM, bounded reference audit",
+      "paths_checked": 64,
+      "guards_checked": 6,
+      "fixed_call_interfaces": 6,
+      "maximum_path_time_ns": 21000,
+      "maximum_path_qubits": 3,
+      "maximum_reserved_until_ns": 21000,
+      "maximum_reserved_qubits": 3,
+      "lower_bound_evidence": {
+        "qubits": 2,
+        "time_ns": 5400,
+        "semantics": "minimum schedule-independent evidence over all dynamic syntactic paths; not a Lean proof"
+      }
+    },
+    "classical_four-4": {
+      "source_sha256": "c9a6fac9938748da43109bf7bbcd838338b5ded92910cc29fae32f16ab170392",
+      "resource_admitted": true,
+      "method": "all dynamic syntactic paths, canonical VM, bounded reference audit",
+      "paths_checked": 256,
+      "guards_checked": 8,
+      "fixed_call_interfaces": 8,
+      "maximum_path_time_ns": 28000,
+      "maximum_path_qubits": 3,
+      "maximum_reserved_until_ns": 28000,
+      "maximum_reserved_qubits": 3,
+      "lower_bound_evidence": {
+        "qubits": 2,
+        "time_ns": 7200,
+        "semantics": "minimum schedule-independent evidence over all dynamic syntactic paths; not a Lean proof"
+      }
+    },
+    "classical_four-5": {
+      "source_sha256": "e7afa6d9b61762d19657c97040a180b3c3f8af7653882344aa48ff33741853c9",
+      "resource_admitted": true,
+      "method": "all dynamic syntactic paths, canonical VM, bounded reference audit",
+      "paths_checked": 1024,
+      "guards_checked": 10,
+      "fixed_call_interfaces": 10,
+      "maximum_path_time_ns": 35000,
+      "maximum_path_qubits": 3,
+      "maximum_reserved_until_ns": 35000,
+      "maximum_reserved_qubits": 3,
+      "lower_bound_evidence": {
+        "qubits": 2,
+        "time_ns": 9000,
+        "semantics": "minimum schedule-independent evidence over all dynamic syntactic paths; not a Lean proof"
+      }
+    },
+    "ancilla_one-0": {
+      "source_sha256": "f00179e475995d83b635d189e80b824d359518a84c540e1f0bd98a670ce9948b",
+      "resource_admitted": true,
+      "method": "all dynamic syntactic paths, canonical VM, bounded reference audit",
+      "paths_checked": 1,
+      "guards_checked": 0,
+      "fixed_call_interfaces": 0,
+      "maximum_path_time_ns": 0,
+      "maximum_path_qubits": 2,
+      "maximum_reserved_until_ns": 0,
+      "maximum_reserved_qubits": 2,
+      "lower_bound_evidence": {
+        "qubits": 2,
+        "time_ns": 0,
+        "semantics": "minimum schedule-independent evidence over all dynamic syntactic paths; not a Lean proof"
+      }
+    },
+    "ancilla_one-1": {
+      "source_sha256": "6e02f44cf6c7e72d1d2df7e0f941846f489a6dc5711d17bf44568da25c8791ed",
+      "resource_admitted": true,
+      "method": "all dynamic syntactic paths, canonical VM, bounded reference audit",
+      "paths_checked": 4,
+      "guards_checked": 2,
+      "fixed_call_interfaces": 2,
+      "maximum_path_time_ns": 7000,
+      "maximum_path_qubits": 3,
+      "maximum_reserved_until_ns": 7000,
+      "maximum_reserved_qubits": 3,
+      "lower_bound_evidence": {
+        "qubits": 2,
+        "time_ns": 1000,
+        "semantics": "minimum schedule-independent evidence over all dynamic syntactic paths; not a Lean proof"
+      }
+    },
+    "ancilla_one-2": {
+      "source_sha256": "060640b8ba5a729dfb3eee62011353a9e79f9e251625be983cfd3f0d4e29f36c",
+      "resource_admitted": true,
+      "method": "all dynamic syntactic paths, canonical VM, bounded reference audit",
+      "paths_checked": 16,
+      "guards_checked": 4,
+      "fixed_call_interfaces": 4,
+      "maximum_path_time_ns": 14000,
+      "maximum_path_qubits": 3,
+      "maximum_reserved_until_ns": 14000,
+      "maximum_reserved_qubits": 3,
+      "lower_bound_evidence": {
+        "qubits": 2,
+        "time_ns": 1800,
+        "semantics": "minimum schedule-independent evidence over all dynamic syntactic paths; not a Lean proof"
+      }
+    },
+    "ancilla_one-3": {
+      "source_sha256": "b0dd922052b37f199abe5a5edbd858c577924b40f0408e1311d87172682dfcd6",
+      "resource_admitted": true,
+      "method": "all dynamic syntactic paths, canonical VM, bounded reference audit",
+      "paths_checked": 64,
+      "guards_checked": 6,
+      "fixed_call_interfaces": 6,
+      "maximum_path_time_ns": 21000,
+      "maximum_path_qubits": 3,
+      "maximum_reserved_until_ns": 21000,
+      "maximum_reserved_qubits": 3,
+      "lower_bound_evidence": {
+        "qubits": 2,
+        "time_ns": 2700,
+        "semantics": "minimum schedule-independent evidence over all dynamic syntactic paths; not a Lean proof"
+      }
+    },
+    "ancilla_one-4": {
+      "source_sha256": "60763a234de6953a0b3e103713e9d80a338c17dd3e16bd20e222868f21a9809d",
+      "resource_admitted": true,
+      "method": "all dynamic syntactic paths, canonical VM, bounded reference audit",
+      "paths_checked": 256,
+      "guards_checked": 8,
+      "fixed_call_interfaces": 8,
+      "maximum_path_time_ns": 28000,
+      "maximum_path_qubits": 3,
+      "maximum_reserved_until_ns": 28000,
+      "maximum_reserved_qubits": 3,
+      "lower_bound_evidence": {
+        "qubits": 2,
+        "time_ns": 3600,
+        "semantics": "minimum schedule-independent evidence over all dynamic syntactic paths; not a Lean proof"
+      }
+    },
+    "ancilla_one-5": {
+      "source_sha256": "b7cb614f1bddb5f53bbce1e938094cd5f570a465b12828049f4eea232b291ae6",
+      "resource_admitted": true,
+      "method": "all dynamic syntactic paths, canonical VM, bounded reference audit",
+      "paths_checked": 1024,
+      "guards_checked": 10,
+      "fixed_call_interfaces": 10,
+      "maximum_path_time_ns": 35000,
+      "maximum_path_qubits": 3,
+      "maximum_reserved_until_ns": 35000,
+      "maximum_reserved_qubits": 3,
+      "lower_bound_evidence": {
+        "qubits": 2,
+        "time_ns": 4500,
+        "semantics": "minimum schedule-independent evidence over all dynamic syntactic paths; not a Lean proof"
+      }
+    },
+    "qubits_three-0": {
+      "source_sha256": "7811ad8f07d92ebba06d8d9a0fbd47bfa7d89b6462943975d40f5c870a478a15",
+      "resource_admitted": true,
+      "method": "all dynamic syntactic paths, canonical VM, bounded reference audit",
+      "paths_checked": 1,
+      "guards_checked": 0,
+      "fixed_call_interfaces": 0,
+      "maximum_path_time_ns": 0,
+      "maximum_path_qubits": 2,
+      "maximum_reserved_until_ns": 0,
+      "maximum_reserved_qubits": 2,
+      "lower_bound_evidence": {
+        "qubits": 2,
+        "time_ns": 0,
+        "semantics": "minimum schedule-independent evidence over all dynamic syntactic paths; not a Lean proof"
+      }
+    },
+    "qubits_three-1": {
+      "source_sha256": "0d7a5078cef03bf9b02978710d9a4e83a9dc43bcbfbc840dfc3e893774585985",
+      "resource_admitted": true,
+      "method": "all dynamic syntactic paths, canonical VM, bounded reference audit",
+      "paths_checked": 4,
+      "guards_checked": 2,
+      "fixed_call_interfaces": 2,
+      "maximum_path_time_ns": 7000,
+      "maximum_path_qubits": 3,
+      "maximum_reserved_until_ns": 7000,
+      "maximum_reserved_qubits": 3,
+      "lower_bound_evidence": {
+        "qubits": 2,
+        "time_ns": 1000,
+        "semantics": "minimum schedule-independent evidence over all dynamic syntactic paths; not a Lean proof"
+      }
+    },
+    "qubits_three-2": {
+      "source_sha256": "a7dcf2e64e2745be2761707d4ecdb66e6d7bb3fa21ff32b3724f1f36337034c8",
+      "resource_admitted": true,
+      "method": "all dynamic syntactic paths, canonical VM, bounded reference audit",
+      "paths_checked": 16,
+      "guards_checked": 4,
+      "fixed_call_interfaces": 4,
+      "maximum_path_time_ns": 14000,
+      "maximum_path_qubits": 3,
+      "maximum_reserved_until_ns": 14000,
+      "maximum_reserved_qubits": 3,
+      "lower_bound_evidence": {
+        "qubits": 2,
+        "time_ns": 1800,
+        "semantics": "minimum schedule-independent evidence over all dynamic syntactic paths; not a Lean proof"
+      }
+    },
+    "qubits_three-3": {
+      "source_sha256": "7033499a4c77e7202d0c2fb4cf9d22ab7bbc542cf2ab510475c162443ea7610a",
+      "resource_admitted": true,
+      "method": "all dynamic syntactic paths, canonical VM, bounded reference audit",
+      "paths_checked": 64,
+      "guards_checked": 6,
+      "fixed_call_interfaces": 6,
+      "maximum_path_time_ns": 21000,
+      "maximum_path_qubits": 3,
+      "maximum_reserved_until_ns": 21000,
+      "maximum_reserved_qubits": 3,
+      "lower_bound_evidence": {
+        "qubits": 2,
+        "time_ns": 2700,
+        "semantics": "minimum schedule-independent evidence over all dynamic syntactic paths; not a Lean proof"
+      }
+    },
+    "qubits_three-4": {
+      "source_sha256": "f778c7e6356a45431389663c940e975325e3c2b955718babdb9beea50dc8a1a3",
+      "resource_admitted": true,
+      "method": "all dynamic syntactic paths, canonical VM, bounded reference audit",
+      "paths_checked": 256,
+      "guards_checked": 8,
+      "fixed_call_interfaces": 8,
+      "maximum_path_time_ns": 28000,
+      "maximum_path_qubits": 3,
+      "maximum_reserved_until_ns": 28000,
+      "maximum_reserved_qubits": 3,
+      "lower_bound_evidence": {
+        "qubits": 2,
+        "time_ns": 3600,
+        "semantics": "minimum schedule-independent evidence over all dynamic syntactic paths; not a Lean proof"
+      }
+    },
+    "qubits_three-5": {
+      "source_sha256": "a71d246c1755e8134069593b69d428153d6c77a06388089066ee099dfe3c3e5a",
+      "resource_admitted": true,
+      "method": "all dynamic syntactic paths, canonical VM, bounded reference audit",
+      "paths_checked": 1024,
+      "guards_checked": 10,
+      "fixed_call_interfaces": 10,
+      "maximum_path_time_ns": 35000,
+      "maximum_path_qubits": 3,
+      "maximum_reserved_until_ns": 35000,
+      "maximum_reserved_qubits": 3,
+      "lower_bound_evidence": {
+        "qubits": 2,
+        "time_ns": 4500,
+        "semantics": "minimum schedule-independent evidence over all dynamic syntactic paths; not a Lean proof"
+      }
+    }
+  },
+  "rejection_controls": {
+    "spectator_counts_toward_capacity": {
+      "rejected": true,
+      "diagnostic": {
+        "code": "CALL_QUBIT_CAPACITY",
+        "message": "program reserves 3 qubits across active calls",
+        "line": 26,
+        "time_ns": 0,
+        "call_stack": [],
+        "capacity": 2,
+        "resource": "qubits",
+        "required": 3,
+        "contributors": [
+          "guardedCell"
+        ],
+        "guard_choices": [
+          [
+            19,
+            false
+          ],
+          [
+            19,
+            false
+          ],
+          [
+            19,
+            false
+          ],
+          [
+            19,
+            false
+          ]
+        ],
+        "guard_occurrences": [
+          {
+            "line": 19,
+            "choice": false,
+            "scope": {
+              "n": 2,
+              "q": 0,
+              "slot": 0
+            },
+            "offset_ns": 0,
+            "call_stack": [
+              "i=0",
+              "guardedCell@0ns"
+            ]
+          },
+          {
+            "line": 19,
+            "choice": false,
+            "scope": {
+              "n": 2,
+              "q": 1,
+              "slot": 1
+            },
+            "offset_ns": 3500,
+            "call_stack": [
+              "i=0",
+              "guardedCell@3500ns"
+            ]
+          },
+          {
+            "line": 19,
+            "choice": false,
+            "scope": {
+              "n": 2,
+              "q": 0,
+              "slot": 2
+            },
+            "offset_ns": 7000,
+            "call_stack": [
+              "i=1",
+              "guardedCell@7000ns"
+            ]
+          },
+          {
+            "line": 19,
+            "choice": false,
+            "scope": {
+              "n": 2,
+              "q": 1,
+              "slot": 3
+            },
+            "offset_ns": 10500,
+            "call_stack": [
+              "i=1",
+              "guardedCell@10500ns"
+            ]
+          }
+        ]
+      },
+      "source_sha256": "c6907b0f9ae8de29908be0be0f6180fecbcdefcc4395d4d78d9ca8c625be46e6"
+    },
+    "private_release_required": {
+      "rejected": true,
+      "diagnostic": {
+        "code": "ANCILLA_LEAK",
+        "message": "ancillas/workspace not explicitly released: [('ancilla', 3)]",
+        "line": 0,
+        "time_ns": 14000,
+        "call_stack": [],
+        "guard_choices": [
+          [
+            19,
+            false
+          ],
+          [
+            19,
+            false
+          ],
+          [
+            19,
+            false
+          ],
+          [
+            19,
+            true
+          ]
+        ],
+        "guard_occurrences": [
+          {
+            "line": 19,
+            "choice": false,
+            "scope": {
+              "n": 2,
+              "q": 0,
+              "slot": 0
+            },
+            "offset_ns": 0,
+            "call_stack": [
+              "i=0",
+              "guardedCell@0ns"
+            ]
+          },
+          {
+            "line": 19,
+            "choice": false,
+            "scope": {
+              "n": 2,
+              "q": 1,
+              "slot": 1
+            },
+            "offset_ns": 3500,
+            "call_stack": [
+              "i=0",
+              "guardedCell@3500ns"
+            ]
+          },
+          {
+            "line": 19,
+            "choice": false,
+            "scope": {
+              "n": 2,
+              "q": 0,
+              "slot": 2
+            },
+            "offset_ns": 7000,
+            "call_stack": [
+              "i=1",
+              "guardedCell@7000ns"
+            ]
+          },
+          {
+            "line": 19,
+            "choice": true,
+            "scope": {
+              "n": 2,
+              "q": 1,
+              "slot": 3
+            },
+            "offset_ns": 10500,
+            "call_stack": [
+              "i=1",
+              "guardedCell@10500ns"
+            ]
+          }
+        ]
+      },
+      "source_sha256": "479bd817ca41d11be06389de788ba59952930c0b9b2878597eee27c638fcc6a5"
+    },
+    "record_identity_cannot_be_reused": {
+      "rejected": true,
+      "diagnostic": {
+        "code": "RECORD_OVERWRITE",
+        "message": "('c', 0) is already defined",
+        "line": 16,
+        "time_ns": 7000,
+        "call_stack": [
+          "i=1",
+          "guardedCell@7000ns"
+        ],
+        "guard_choices": [
+          [
+            19,
+            false
+          ],
+          [
+            19,
+            false
+          ],
+          [
+            19,
+            false
+          ],
+          [
+            19,
+            false
+          ]
+        ],
+        "guard_occurrences": [
+          {
+            "line": 19,
+            "choice": false,
+            "scope": {
+              "n": 2,
+              "q": 0,
+              "slot": 0
+            },
+            "offset_ns": 0,
+            "call_stack": [
+              "i=0",
+              "guardedCell@0ns"
+            ]
+          },
+          {
+            "line": 19,
+            "choice": false,
+            "scope": {
+              "n": 2,
+              "q": 1,
+              "slot": 1
+            },
+            "offset_ns": 3500,
+            "call_stack": [
+              "i=0",
+              "guardedCell@3500ns"
+            ]
+          },
+          {
+            "line": 19,
+            "choice": false,
+            "scope": {
+              "n": 2,
+              "q": 0,
+              "slot": 0
+            },
+            "offset_ns": 7000,
+            "call_stack": [
+              "i=1",
+              "guardedCell@7000ns"
+            ]
+          },
+          {
+            "line": 19,
+            "choice": false,
+            "scope": {
+              "n": 2,
+              "q": 1,
+              "slot": 3
+            },
+            "offset_ns": 10500,
+            "call_stack": [
+              "i=1",
+              "guardedCell@10500ns"
+            ]
+          }
+        ]
+      },
+      "source_sha256": "cdc7896397e38fa040351fb79b9c5fd0dedbcac650fa0330321a8667f7b45294"
+    }
+  },
+  "vm_sources": {
+    "sysprog.py": "50297a7821622d181f7d3f11e1acdb422ae4d5ff7a15833cdd50289332d8a1bf",
+    "guard_paths.py": "2545c0a7e5fa474a5aac72ad9126a14d30653ae8d7dfc5e17cab2a3b6d96facd",
+    "guard_dependencies.py": "04d3a9edf371f0e03178f33854f0461f32616da9dbb12384179e123527794839"
+  },
+  "paths_checked": 6825
+}

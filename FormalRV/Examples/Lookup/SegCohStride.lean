@@ -1,7 +1,7 @@
 /-
   **TARGET B — THE ASSEMBLY AT AN ARBITRARY `posStride`.**
 
-  `SegCohGenLayout` closes all three `40_Lookup.prog` rows at a general SEPARATED layout, with one
+  `SegCohGenLayout` closes all three `Lookup.prog` rows at a general SEPARATED layout, with one
   pin left: `posStride = 1`.  Two things in `SegCohAssemble` assume the CONTIGUOUS target band —
   `leafMatG_basis` (through `htgt : ∀ m < W . leafTgt … m = posB + m`) and `XCov_leafComG` (through
   the support predicate `S w := ¬(posB ≤ w ∧ w < posB + W)`).  Those two are TARGET A.
@@ -804,7 +804,7 @@ theorem lkSegResidualGen_holds_at_an_arbitrary_stride
 /-- ★★★★★★★ **THE SEGMENT ROW AT A SEPARATED LAYOUT AND AN ARBITRARY POSITIVE `posStride`**,
     generic in the depth `d`, the word width `W` (up to the evaluator's fuel), the FOUR band bases,
     BOTH segment slack parameters, the control wire, the table offsets, the record base, `dim` and
-    an ARBITRARY Nat-valued table — with the channel the REAL lowering of `40_Lookup.prog`'s own
+    an ARBITRARY Nat-valued table — with the channel the REAL lowering of `Lookup.prog`'s own
     body (`segChanG_is_the_lowering_at_generic` carries NO hypothesis and is already generic in all
     thirteen parameters, `posStride` included).
 
@@ -836,7 +836,7 @@ theorem lkSeg_row_at_an_arbitrary_stride
     (lkSegResidualGen_holds_at_an_arbitrary_stride d W addrB ancB posB posS sl ss ct base tOff cb
       dim tf tv htf hW hA1 hA2 hps haa hap hpc hcc hcd htgt C hCe')
 
-/-! ## §8 ★★★★★★★ ALL THREE `40_Lookup.prog` ROWS AT AN ARBITRARY `posStride`
+/-! ## §8 ★★★★★★★ ALL THREE `Lookup.prog` ROWS AT AN ARBITRARY `posStride`
 
 `SegToCoh.lkCoh_row_of_lkSeg_row_generic` and `SegToCoh.lookup_row_of_lkSeg_row_generic` are
 generic in `c : Ctx` and `dim` and mention no band at all, so they carry the segment row to the

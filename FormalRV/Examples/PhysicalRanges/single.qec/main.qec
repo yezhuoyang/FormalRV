@@ -1,0 +1,2 @@
+program[LogicData: 0, c: 0, ancilla: 1] (Surface[0] LogicData, Surface[0] LogicalAncilla):
+  alloc ancilla[0,1)

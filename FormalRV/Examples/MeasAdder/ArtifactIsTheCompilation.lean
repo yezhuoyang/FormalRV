@@ -1,7 +1,7 @@
 /-
   FormalRV.Examples.MeasAdder.ArtifactIsTheCompilation
   ────────────────────────────────────────────────────
-  **`30_MeasAdder.qppm` IS THE COMPILATION OF `30_MeasAdder.prog`.**
+  **`MeasAdder.qppm` IS THE COMPILATION OF `MeasAdder.prog`.**
 
   ★★ BOTH SIDES ARE PARSES OF FILES ON DISK.  The left is `prog_def`'s parse of the `.prog` that
   this example's `Proof.lean` proves its triple about; the right is `qppm_file_def`'s parse of the
@@ -38,9 +38,9 @@ open FormalRV.Shor.Program.GateLang FormalRV.Descent FormalRV.QParamPPM
 open FormalRV.QParamSpecPPM.DJTransport (compilePPM railNorm)
 
 
-prog_def measAddProgC from "FormalRV/Examples/MeasAdder/30_MeasAdder.prog"
+prog_def measAddProgC from "FormalRV/Examples/MeasAdder/MeasAdder.prog"
 
-qppm_file_def measAddQppm from "FormalRV/Examples/MeasAdder/30_MeasAdder.qppm"
+qppm_file_def measAddQppm from "FormalRV/Examples/MeasAdder/MeasAdder.qppm"
 
 
 theorem measAdd_artifact_is_the_compilation :

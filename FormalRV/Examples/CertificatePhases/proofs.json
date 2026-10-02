@@ -1,0 +1,18 @@
+{
+  "FormalRV.Examples.CertificatePhases.Input": "compiler/_scratch/resource-review/certificate-phases-input.log",
+  "FormalRV.Examples.CertificatePhases.Middle": "compiler/_scratch/resource-review/certificate-phases-middle.log",
+  "FormalRV.Examples.CertificatePhases.Resource": "compiler/_scratch/resource-review/certificate-phases-resource.log",
+  "FormalRV.QParamSpecSys.KernelCompletionTests": "compiler/_scratch/resource-review/kernel-completion-tests.log",
+  "FormalRV.QParamSpecSys.LeafOwnershipAssemblyTests": "compiler/_scratch/resource-review/leaf-ownership-tests.log",
+  "FormalRV.QParamSpecSys.ChronologicalIdentity": "compiler/_scratch/resource-review/chronological-identity.log",
+  "FormalRV.QParamSpecSys.ChronologicalIdentityTests": "compiler/_scratch/resource-review/chronological-identity-tests.log",
+  "FormalRV.QParamSpecSys.KnownCallAssembly": "compiler/_scratch/resource-review/known-call-assembly.log",
+  "FormalRV.QParamSpecSys.LocalContractOperations": "compiler/_scratch/resource-review/local-contract-operations.log",
+  "FormalRV.QParamSpecSys.ClosedLifetimeReordering": "compiler/_scratch/resource-review/closed-lifetime-reordering.log",
+  "FormalRV.QParamSpecSys.LeaseKeyOrdering": "compiler/_scratch/resource-review/lease-key-ordering.log",
+  "FormalRV.QParamSpecSys.LifetimeReuseTests": "compiler/_scratch/resource-review/lifetime-reuse-tests.log",
+  "FormalRV.QParamSpecSys.StableSSA": "compiler/_scratch/resource-review/stable-ssa.log",
+  "FormalRV.QParamSpecSys.ProtocolBandValidity": "compiler/_scratch/resource-review/protocol-band-validity.log",
+  "FormalRV.Examples.CertificatePhases.StrategyChecks": "compiler/_scratch/resource-review/certificate-strategy-checks.log",
+  "FormalRV.Examples.CertificatePhases.LeaseControl": "compiler/_scratch/resource-review/lease-control.log"
+}

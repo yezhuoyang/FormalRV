@@ -1,0 +1,46 @@
+[
+  {
+    "name": "one_round",
+    "rounds": 1,
+    "blocks": 1,
+    "peak_qubits": 5,
+    "final_time_ns": 11700,
+    "measurements": 2,
+    "decodes": 2,
+    "stagger_ns": 0,
+    "calculation": "11700 ns per decoded round plus the last call start; four borrowed data qubits and one private ancilla per concurrent block."
+  },
+  {
+    "name": "three_rounds",
+    "rounds": 3,
+    "blocks": 1,
+    "peak_qubits": 5,
+    "final_time_ns": 35100,
+    "measurements": 6,
+    "decodes": 6,
+    "stagger_ns": 0,
+    "calculation": "11700 ns per decoded round plus the last call start; four borrowed data qubits and one private ancilla per concurrent block."
+  },
+  {
+    "name": "parallel_nested",
+    "rounds": 2,
+    "blocks": 2,
+    "peak_qubits": 10,
+    "final_time_ns": 23400,
+    "measurements": 8,
+    "decodes": 8,
+    "stagger_ns": 0,
+    "calculation": "11700 ns per decoded round plus the last call start; four borrowed data qubits and one private ancilla per concurrent block."
+  },
+  {
+    "name": "staggered_nested",
+    "rounds": 2,
+    "blocks": 2,
+    "peak_qubits": 10,
+    "final_time_ns": 25400,
+    "measurements": 8,
+    "decodes": 8,
+    "stagger_ns": 2000,
+    "calculation": "11700 ns per decoded round plus the last call start; four borrowed data qubits and one private ancilla per concurrent block."
+  }
+]

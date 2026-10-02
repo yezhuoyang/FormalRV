@@ -1,0 +1,6 @@
+gadget factorySample[data: 2, ancilla: 136, c: 0, syndrome: 1]() spans 120250000 ns:
+  @0 ns  request_ancilla  count=7  ancilla[1:7]
+  @250000 ns  ancilla[1:7] request_magic  state=|T>  with ancilla[8:135]
+  @120250000 ns  release_ancilla  count=128  ancilla[8:135]
+  @120250000 ns  release_ancilla  count=7  ancilla[1:7]
+

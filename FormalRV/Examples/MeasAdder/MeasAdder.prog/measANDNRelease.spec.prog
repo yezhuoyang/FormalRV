@@ -1,0 +1,20 @@
+spec measANDNRelease:
+  ∀ x < 2^(anc+1) .
+    requires   r < anc  ∧  tgt < anc  ∧  r ≠ tgt  ∧  anc < dim  ∧  s < dim  ∧  anc < s
+
+    assumes    {{ |x⟩_q[0, anc+1) }}
+
+    ensures    {{ |relV(anc, x)⟩_q[0, anc+1) }}
+
+    outcomes   none
+
+    resource   { toffoli:   0,
+                 t:         0,
+                 clifford: 7,
+                 rot:       0,
+                 meas:      1,
+                 depth:     5,
+                 toffdepth: 0,
+                 width:     2,
+                 ops: 8,
+                 qubits:    3 }

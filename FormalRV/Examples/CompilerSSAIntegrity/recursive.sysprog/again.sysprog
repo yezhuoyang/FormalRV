@@ -1,0 +1,2 @@
+gadget again[data: 1, ancilla: 0, c: 2, syndrome: 0]() spans 1000 ns:
+  @0 ns  call again()

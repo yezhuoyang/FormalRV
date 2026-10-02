@@ -1,0 +1,3 @@
+spec gidneyLast:
+  resource   { meas: 48, frame: 47, magicT: 7, synthEps: 0 }
+

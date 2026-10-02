@@ -1,0 +1,9 @@
+program[data: 4, ancilla: 0, c: 1, syndrome: 0]:
+  @0 ns  measure  basis=Z  data[0]  -> c[0]
+  @400 ns  c[0] -> decode_syndrome  rounds=1
+  @1000 ns  c[0] -> pauli_frame_update  Y data[1]
+  @0 ns  route  data[2], data[3]
+  for 0 <= i < 2 every 70 ns:
+    @500 ns  H  data[2]
+  @640 ns  CNOT  data[2], data[3]
+  @790 ns  pauli_frame_update  Z data[3]

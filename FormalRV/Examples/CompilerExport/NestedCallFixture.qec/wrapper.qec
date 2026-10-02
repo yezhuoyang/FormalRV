@@ -1,0 +1,3 @@
+gadget wrapper[LogicData: 1, c: 2, ancilla: 3](a, r, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, Surface[1] LogicData, Surface[3 + n] LogicalAncilla):
+  refresh(a, r, rv_database, 0, 0, 0, 0, LogicData, LogicalAncilla)
+

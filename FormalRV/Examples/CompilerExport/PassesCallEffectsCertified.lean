@@ -5,7 +5,7 @@ import FormalRV.Examples.CompilerExport.GeneralCodeBlockReceipt
 /-!
 # Records across a call, certified through the verified passes
 
-`101_FiveQubitCallEffects.qppm` measures `Z̄` on the first of two [[5,1,3]] blocks into `c[0]`,
+`FiveQubitCallEffects.qppm` measures `Z̄` on the first of two [[5,1,3]] blocks into `c[0]`,
 calls a gadget `touch(1)` that measures the second block into `m[1]`, and then reads both:
 `c[0]`, bound before the call, and `m[1]`, bound by the callee.
 
@@ -30,8 +30,8 @@ open FormalRV.CompilerArtifactTests.PassesCallValidation (sourceProgram)
 set_option maxRecDepth 100000
 set_option maxHeartbeats 8000000
 
-artifact_text_def qppmText from "FormalRV/Examples/FiveQubitCallEffects/101_FiveQubitCallEffects.qppm"
-artifact_text_def qecText from "FormalRV/Examples/FiveQubitCallEffects/101_FiveQubitCallEffects.qec"
+artifact_text_def qppmText from "FormalRV/Examples/FiveQubitCallEffects/FiveQubitCallEffects.qppm"
+artifact_text_def qecText from "FormalRV/Examples/FiveQubitCallEffects/FiveQubitCallEffects.qec"
 artifact_qec_def target := ArtifactRead.target qecText
 passes_source_def source := sourceProgram qppmText
 
@@ -78,7 +78,7 @@ noncomputable def E : Encoding M "LogicData" (code.k * 2) (code.k * (2 + 0)) cod
   multiBlock GeneralCodeBlockControls.receipt 2 0 "LogicData"
 
 /-- **The compiled artifact implements its source.**  The `.qec` file R1 emitted for
-`101_FiveQubitCallEffects.qppm`, read back from disk, run statement by statement against its own
+`FiveQubitCallEffects.qppm`, read back from disk, run statement by statement against its own
 declared [[5,1,3]] code on the encoded input of two blocks, simulates the source program, both
 reads after the call included. -/
 theorem certified (R : Density (code.k * (2 + 0))) (src : FormalRV.QParamPPM.CReg → Nat → Bool)

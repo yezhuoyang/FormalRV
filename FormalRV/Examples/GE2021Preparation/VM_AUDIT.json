@@ -1,0 +1,195 @@
+{
+  "status": "PASS",
+  "checked_at": "2026-09-15T03:30:52.153867+00:00",
+  "fixed_machine_sha256": "c7dd8f1c7fabf8ac11d2c525e795b0be742b92fa447ae6ec2caab83a0eeb4d4c",
+  "source_sha256": {
+    "FormalRV\\Examples\\GE2021Preparation\\audit.py": "fb4add1012476e0a061552a8969e69df15bfc1eaaf9d477bc0e2c809591276a2",
+    "FormalRV\\Examples\\GE2021Preparation\\budget.qec": "f2b1b79b3a360ca7505343a2a75df7b8f4b71bf089f8dc835e439dd48d73c1ff",
+    "FormalRV\\Examples\\GE2021Preparation\\input.qec": "b4c691c6e7f6b02d251377b978f195f33f04e1a080ce199ff215ef34e29c4d20",
+    "FormalRV\\Examples\\GE2021Preparation\\input.machine": "c7dd8f1c7fabf8ac11d2c525e795b0be742b92fa447ae6ec2caab83a0eeb4d4c",
+    "FormalRV\\Examples\\GE2021Preparation\\budget.sysspec": "67c9bb8bc165456662955f634cdb17dfc2e2a28e779955510bf35dda868939ac",
+    "FormalRV\\Examples\\GE2021Preparation\\input.sysspec": "1548e43269edd8f812fb5ac6f8754e3f919f7d8416151b471398818a1e2ce926",
+    "FormalRV\\Examples\\GE2021Preparation\\budget.sysprog": "b3995560bab6b4f6eac7a240807c3b1b8a2c5bd9f00da64f08999566f35c4026",
+    "FormalRV\\Examples\\GE2021Preparation\\input.sysprog": "f40eb4c9c4a0a137d648a9ef4b4957cd482ece5ad3585d333cb3dd68370910dd",
+    "FormalRV\\Examples\\GE2021Preparation\\Budget.lean": "cd45bdb72abf745c54ac23ae081ddac07420e5a16ae1f8005378142e261c1395",
+    "compiler\\lib\\ancilla_prepare.ml": "60db3fc30878dd10613d2c8ce8a7e92f0e3e277c53a3e34a372715e53ea28122",
+    "compiler\\lib\\artifact_io.ml": "38b9310a7ab97f68c37c1c2e4f6c8f91f02516facc7bd18b7582a37113a426c0",
+    "compiler\\lib\\code.ml": "9ae735bf887020a4007369f6ae0514b0b6088f08c73b763aae7118348c94467c",
+    "compiler\\lib\\code_lp.ml": "d33a0a5d6159e5b4b37b4ad5af97dd05085e7d69bc4a3fe9d832191c3b6dc67f",
+    "compiler\\lib\\compile_profile.ml": "0ea5473643d7ff42a170a2d4910e1557585f01f927a1b3979d34cac49d97c17c",
+    "compiler\\lib\\css_prep.ml": "dc65c7b01fff54fd4469b10e43376b95cba8d0baa1b64ef96e7e5fa94f33125e",
+    "compiler\\lib\\ctrl_elim.ml": "ad19c230924be2ffff30e382e8184423349f7aad14500b4b94e244a4a1b92b91",
+    "compiler\\lib\\decode_batch.ml": "9fd5fabcb68279439a25155e25c335d9499f1e11e74980857f5e45b89f458d88",
+    "compiler\\lib\\decode_response.ml": "f2a57f1d1e893dae0bb97bf9d97d38176124b839fb95f764a712d3c734fb12ce",
+    "compiler\\lib\\factory_decl.ml": "9a6cc7c251d0356ca887d88935cd3703d8aff2b7ec4923ae624c3d9cc70f227b",
+    "compiler\\lib\\gexpr.ml": "4f780635e2a707ef6c17cb6636d483580e652fce784088bc9c605ee0d6f97f7b",
+    "compiler\\lib\\lean_export.ml": "8ad986a23bc6673336f1612463ccbdc659db3afe854feb775ff3f3cb3524bc9c",
+    "compiler\\lib\\machine_decl.ml": "89ca207bc1f6dd9c32efabdadff85b40813c357499f3f59f922bc1ff6e7558b2",
+    "compiler\\lib\\ppmc.ml": "760b1305fb6a4b4e36ad2cf5884d3702c02aaa2957fe2f7fd641d676ba9d2f0b",
+    "compiler\\lib\\prog.ml": "9b2faa9c362c97d5668531c2226f1acb73a42459a3a92a6a9dcefcd0c99040a1",
+    "compiler\\lib\\progc.ml": "560f3f29d27d7b0f2489e737afacd21da86df6165869036bf276430753ef7b4a",
+    "compiler\\lib\\qec_ast.ml": "5b2840cc80962ea9081db4441b82f5a86a5d5065c1eddd7f4d3954f564e07a74",
+    "compiler\\lib\\qec_call_arguments.ml": "cef7fb1631db2f357d13089e63df0261f5b614774573357a9f5abe7731c72e8f",
+    "compiler\\lib\\qec_extraction_targets.ml": "69a6c3e886f0ef53ea531f7f2e3d3ea7e7f1560e84105581638d49fbc3d180e1",
+    "compiler\\lib\\qec_operand_families.ml": "d4f2522f39f379f55660c39e27e1afde40bf9cc731e32928ff8e52b2525953ee",
+    "compiler\\lib\\qec_print.ml": "adab81af5cac6307f7ac16a0be47101783939a5aac474ee75628c23c9e30d2db",
+    "compiler\\lib\\qec_scalar_scope.ml": "75ec36820848b51d8b785d5dde2d0453e586a93c36a0010cd9d3be27044b72a4",
+    "compiler\\lib\\qec_split_binding.ml": "986d403318292350ed37f15b7c2e633e0437277f643d397568377f2a8c152770",
+    "compiler\\lib\\qec_text_input.ml": "13456b8cc3e604968d045b15f3e8f6af7749b9ac8a7079621a6b6dc617b902cf",
+    "compiler\\lib\\qppm_ast.ml": "5edb717b466a6e0ff8504847e412df3284f9d8d93ebce995fbc8edc47a68c3e7",
+    "compiler\\lib\\qppm_call_scope.ml": "1ef42ff8b4115881340babee91c2aa094720e89b1f173cb8d30aec3e278b3b1a",
+    "compiler\\lib\\qppm_effects.ml": "3612c1508d99910a8d3a336f6bb420dbdfd6c3eb326e4ecf9ff92eeb3892eb76",
+    "compiler\\lib\\qppm_hygiene.ml": "cc6f510983250600870c1f18d8241be1f1786260e6fea6e7ecdd433548a6ecc9",
+    "compiler\\lib\\qppm_parse.ml": "9897fc5328d6c109f15e185c99cc6c1ff68bdb2ddbac369b5ce3d894ec2c1bbc",
+    "compiler\\lib\\qppm_scope.ml": "88cbf8a71299f0a27160f06fd9a8a922b76c4bc8f98b5c4e9d64c79a3f6844da",
+    "compiler\\lib\\resource_expr.ml": "13a5847dadcb933f8b5baee07f11617157799690120baad7440a6f256c37f496",
+    "compiler\\lib\\resource_schedule.ml": "7a1c6a0779ef4ed043578631511264b6395fa738792c262ea96ec4b0a9a44d80",
+    "compiler\\lib\\rules1.ml": "3f0ac6bb613dce1af8103eda8ab94658c00dd4f5ceed8e00e5669ef609ffd303",
+    "compiler\\lib\\rules2.ml": "85754b07efe10bb93bfd206e040ec4b3b70b9cba4b244322b5ca80d212177cab",
+    "compiler\\lib\\spec_decl.ml": "6615f78ae77a435c4c31c3a17bb3eaf73774833cc7bb86718eb74c7e961b1625",
+    "compiler\\lib\\ssa_check.ml": "2ecb256cebf3a741f991e608d2ba9b7bf50b3af08f73d4e53241c70b5e9b3468",
+    "compiler\\lib\\surgery.ml": "04ea4f5b8cd55c839fddc2af535829acf8dcc8664699fb55b017e8b1898825cf",
+    "compiler\\lib\\system_contracts.ml": "5bc25f39c7c6377018ef5fdd20f6bb247871295ccf93f091e9b153ad617f052e",
+    "compiler\\lib\\sys_ast.ml": "b58ee466f1a3ff6600a42d59969e162f6eb6a4fcb2f27db0a5a15eb496574f46",
+    "compiler\\lib\\sys_scope.ml": "3b0aefd351ea390a1108370120a0f83d29ca2e46d337f7a3878653d50896082c",
+    "compiler\\bin\\qec_sys.ml": "ec7e51942626248521f602e58be9f6e349d8bd45ff474aad6f3189db441c6d21",
+    "ftq_vm\\sysprog.py": "04d458ce8bf44915a0b82006885c3555876f447487888ebd91664cb3c9045be0"
+  },
+  "results": {
+    "input": {
+      "compile_wall_seconds": 10.401907000050414,
+      "operations": 166868,
+      "peak_qubits": 1457,
+      "final_time_ns": 9813580,
+      "service_peaks": {
+        "factories": 0,
+        "max_parallel_gates": 10,
+        "decoders": 1,
+        "classical_data_bandwidth": 192,
+        "qubit_routing_bandwidth": 12,
+        "ancilla_bandwidth": 20
+      },
+      "lower_bound_evidence": {
+        "qubits": 729,
+        "release_qubits": 729,
+        "causal_time_ns": 12700,
+        "service_time_ns": {
+          "factories": 0,
+          "max_parallel_gates": 68316,
+          "decoders": 9000,
+          "classical_data_bandwidth": 245700,
+          "qubit_routing_bandwidth": 9743500,
+          "ancilla_bandwidth": 1215820
+        },
+        "service_release_ns": {
+          "factories": null,
+          "max_parallel_gates": 0,
+          "decoders": 700,
+          "classical_data_bandwidth": 0,
+          "qubit_routing_bandwidth": 0,
+          "ancilla_bandwidth": 0
+        },
+        "released_service_time_ns": {
+          "factories": 0,
+          "max_parallel_gates": 68316,
+          "decoders": 9700,
+          "classical_data_bandwidth": 245700,
+          "qubit_routing_bandwidth": 9743500,
+          "ancilla_bandwidth": 1215820
+        },
+        "time_ns": 9743500,
+        "semantics": "schedule-independent evidence; not a Lean proof"
+      },
+      "encoder_audit": {
+        "physical_qubits": 729,
+        "checks": 728,
+        "logical_y_checks": 1,
+        "encoder_gates": 1432,
+        "method": "Forward stabilizer evolution and signed subgroup membership",
+        "missing_phase_rejected": true,
+        "conjugated_phase_rejected": true,
+        "scope": "Encoder projection only; maintenance instruments and faults need separate proofs."
+      },
+      "hand_routing_work": 116922000
+    },
+    "rejections": {
+      "missing_route": {
+        "code": "ROUTE_REQUIRED",
+        "message": "two-qubit gate has no completed route for both operands",
+        "line": 71,
+        "time_ns": 3140,
+        "call_stack": []
+      },
+      "missing_decoders": {
+        "code": "PENDING_SYNDROME",
+        "message": "undecoded syndrome outputs at return: [('syndrome', 12), ('syndrome', 11), ('syndrome', 25), ('syndrome', 38), ('syndrome', 377), ('syndrome', 10), ('syndrome', 391), ('syndrome', 24)]",
+        "line": 0,
+        "time_ns": 9801580,
+        "call_stack": []
+      },
+      "tight_program_budget": {
+        "code": "PROGRAM_BUDGET",
+        "message": "physical peak 1457 qubits exceeds program limit 1456 qubits",
+        "line": 0,
+        "time_ns": 9813580,
+        "call_stack": [],
+        "peak_qubits": 1457,
+        "final_time_ns": 9813580,
+        "reserved_until_ns": 9813580,
+        "specification": {
+          "qubits_min": 729,
+          "qubits": 1456,
+          "runtime_min": 9743500,
+          "runtime": 9813580
+        }
+      }
+    },
+    "budget": {
+      "compile_wall_seconds": 0.2454079000162892,
+      "operations": 9,
+      "peak_qubits": 1,
+      "final_time_ns": 1320,
+      "service_peaks": {
+        "factories": 0,
+        "max_parallel_gates": 1,
+        "decoders": 0,
+        "classical_data_bandwidth": 0,
+        "qubit_routing_bandwidth": 0,
+        "ancilla_bandwidth": 3
+      },
+      "lower_bound_evidence": {
+        "qubits": 1,
+        "release_qubits": 1,
+        "causal_time_ns": 400,
+        "service_time_ns": {
+          "factories": 0,
+          "max_parallel_gates": 2,
+          "decoders": 0,
+          "classical_data_bandwidth": 0,
+          "qubit_routing_bandwidth": 0,
+          "ancilla_bandwidth": 180
+        },
+        "service_release_ns": {
+          "factories": null,
+          "max_parallel_gates": 0,
+          "decoders": null,
+          "classical_data_bandwidth": null,
+          "qubit_routing_bandwidth": null,
+          "ancilla_bandwidth": 0
+        },
+        "released_service_time_ns": {
+          "factories": 0,
+          "max_parallel_gates": 2,
+          "decoders": 0,
+          "classical_data_bandwidth": 0,
+          "qubit_routing_bandwidth": 0,
+          "ancilla_bandwidth": 180
+        },
+        "time_ns": 400,
+        "semantics": "schedule-independent evidence; not a Lean proof"
+      }
+    }
+  },
+  "large_lean_resource_certificate": false,
+  "complete_paper_resource_theorems": 0
+}

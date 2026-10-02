@@ -1,0 +1,8 @@
+gadget prepareSense[data: 2, ancilla: 1, c: 0, syndrome: 1](first, second, base, s) spans 2587 ns:
+  @0 ns  request_ancilla  count=1  ancilla[base]
+  @0 ns  H  data[first]
+  @0 ns  H  data[second]
+  @137 ns  measure  basis=Z  data[first]  -> syndrome[s]
+  @887 ns  syndrome[s] -> decode_syndrome  rounds=1
+  @1250 ns  H  ancilla[base]
+  @1387 ns  release_ancilla  count=1  ancilla[base]

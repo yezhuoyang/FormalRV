@@ -10,7 +10,7 @@ import FormalRV.QParamSpecPPM.WriterArmVacuity
 # TRUE
 
 ★★★★★★ **THE HEADLINE.**  `nparH_ppmSpecSat_canonical` (§5): the gadget `nparH(n, base)` of
-`01_primer.qppm` — byte for byte `10_DJ.qppm`'s — compiled to Pauli-product-measurement form
+`primer.qppm` — byte for byte `DJ.qppm`'s — compiled to Pauli-product-measurement form
 (three magic-state ancillas, nine records and one shared ladder wire per Hadamard) satisfies its
 own parsed spec, `ppmSpecSat`, with NO hypothesis: at every point the parsed `requires` admits,
 the compiled body denotes a circuit and that circuit satisfies the parsed block.
@@ -23,8 +23,8 @@ off-device, `meas` out of range made the channel the ZERO channel, and no state 
 `ensures` — while the `.prog` row exhibited one of trace `1`.  This file carried that refutation
 (`nparH_ppmSpecSat_canonical_is_false`) and the two `_is_unsat` theorems saying the ∀-forms of the
 room and placement hypotheses were false.  ★ THE FIX WENT IN THE SOURCE, not in Lean:
-`01_primer.prog:61` now reads `base + 13*n + 1 ≤ dim`, and `qppmc progc --write` regenerated
-`01_primer.qppm:530` and `10_DJ.qppm:598` from it (one line each; `20 byte-identical, 0 differ`).
+`primer.prog:61` now reads `base + 13*n + 1 ≤ dim`, and `qppmc progc --write` regenerated
+`primer.qppm:530` and `DJ.qppm:598` from it (one line each; `20 byte-identical, 0 differ`).
 A `.qppm`-only edit would have been overwritten by the next compile — the artifact IS the
 compilation.  The three refutations were then DELETED rather than kept beside their negations:
 each was a statement about a parse that no longer exists.
@@ -60,7 +60,7 @@ reset consumes a record slot; `NparHPin.wGE`) + `1` shared ladder wire, pairwise
 (`room_of_loopWires_canonical`); a placement below `base` (`NparHPin.loopWires_of_bands`) fits
 under different band separations, which is why §1 keeps the placement free and only §5 fixes it.
 
-⚠ `10_DJ.prog`'s own bound `12*n + 8 ≤ dim` is a DIFFERENT number for a different body (DJ inlines
+⚠ `DJ.prog`'s own bound `12*n + 8 ≤ dim` is a DIFFERENT number for a different body (DJ inlines
 its H layers and never calls this gadget) — REPORTED, not checked here.
 
 ⚠⚠ **A KERNEL TRAP, PAID FOR ONCE.**  `simp only [c_eval_useq]` (or any `simp only` carrying the
@@ -343,7 +343,7 @@ theorem ppmSpecSat_nparHBody_of_block_room (b : SpecBlock) (de : DefEnv) (F : Na
 /-! ⚠ **`nparHRoomed` IS GONE.**  Until 2026-09-03 this section carried a hand-built block —
 `nparH` with `13*n + 1` in place of `10*n + 2` — as a DRY RUN for the correction, together with
 `nparHRoomed_ppmSpecSat_holds`, `nparHRoomed_is_satisfiable` and `nparHRoomed_ne_nparH`.  The
-correction was made in the source (`01_primer.prog:61`) and the artifacts regenerated, so the
+correction was made in the source (`primer.prog:61`) and the artifacts regenerated, so the
 parse IS that block: the dry run became §5's row of the artifact itself and the hand-built copy
 was deleted rather than left beside it, which is the repo's rule — the obligation of record is
 the parse, and a Lean transcription of it standing alongside is a second, unchecked artifact. -/
@@ -358,12 +358,12 @@ satisfied the `ensures` — while the `.prog` row exhibited one of trace `1`.  T
 TRACE, never opening a ket.
 
 ★ THE FIX WAS IN THE SOURCE, AND THE ROW THEN CLOSED IN ONE LINE, exactly as §4 predicted:
-`01_primer.prog:61` now reads `base + 13*n + 1 ≤ dim`; `qppmc progc --write` regenerated
-`01_primer.qppm:530` and `10_DJ.qppm:598` (one line each, `20 byte-identical, 0 differ`); the
+`primer.prog:61` now reads `base + 13*n + 1 ≤ dim`; `qppmc progc --write` regenerated
+`primer.qppm:530` and `DJ.qppm:598` (one line each, `20 byte-identical, 0 differ`); the
 falsity theorem was deleted because its subject — that parse — no longer exists.  What survives
 is the arithmetic (`loopWires_12_1_is_false`) and the census in `NparHSpecReads`. -/
 
-/-- ★★★★★★ **`10_DJ.qppm`'s AND `01_primer.qppm`'s `nparH` GADGET SATISFIES ITS PARSED SPEC.**
+/-- ★★★★★★ **`DJ.qppm`'s AND `primer.qppm`'s `nparH` GADGET SATISFIES ITS PARSED SPEC.**
 
 `ppmSpecSat nparH` at the canonical placement — ancillas at `base + n`, records at `base + 4·n`,
 the shared ladder wire at `base + 13·n` — with NO hypothesis at all: the parsed `requires`

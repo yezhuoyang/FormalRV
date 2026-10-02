@@ -1,0 +1,4 @@
+program[LogicData: input_ctlW + input_addrBase + input_d + 1, c: 72, ancilla: 79] (Surface[input_ctlW + input_addrBase + input_d + 1] LogicData, Surface[1] LogicalAncilla):
+  probe(input_d, input_addrBase, input_ctlW, 0, 0, 0, 0, 0, LogicData, LogicalAncilla)
+
+resource { merges: 1, extracts: 1, decodes: 2, allocs: 3, magic: 1, frames: 0, ppmrots: 0, log_meas: 0, calls: 1, loops: 0, guards: 0, preps: 0 }

@@ -1,0 +1,4 @@
+gadget andChainRev[q: anc + n - 2](n, anc):
+  for 1 ≤ j < n-2:
+    CCX(n-1-j, anc+n-3-j, anc+n-2-j)
+  CCX(0, 1, anc)

@@ -1,0 +1,21 @@
+spec gidneyForward:
+  ∀ x < 2^(3*n) .
+    requires   2 ≤ n  ∧  3*n ≤ dim
+
+    assumes    {{ |x⟩_q[0, 3*n) }}
+
+    ensures    {{ |vLast(n-1, vFwd(n-2, x))⟩_q[0, 3*n) }}
+
+    outcomes   none
+
+    resource   { toffoli:   n,
+                 t:         7*n,
+                 clifford:  3*n - 3,
+                 rot:       0,
+                 meas:      0,
+                 depth:     4*n - 3,
+                 toffdepth: n,
+                 width:     1,
+                 ops:       4*n - 3,
+                 qubits:    3*n }
+

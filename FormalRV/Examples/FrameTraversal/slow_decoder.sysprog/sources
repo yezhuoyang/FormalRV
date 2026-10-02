@@ -1,0 +1,7 @@
+slow_decoder.sysprog
+main.spec.sysprog
+probe.spec.sysprog
+wrapper.spec.sysprog
+probe.sysprog
+wrapper.sysprog
+main.sysprog

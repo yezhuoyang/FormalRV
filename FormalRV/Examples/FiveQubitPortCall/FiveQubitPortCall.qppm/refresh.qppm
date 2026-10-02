@@ -1,0 +1,4 @@
+gadget refresh(a):
+  prepare |T> -> ancilla[a]
+  measure X ancilla[a] -> m[a]
+

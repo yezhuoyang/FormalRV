@@ -1,0 +1,4 @@
+gadget wrapper[data: 1, ancilla: 0, c: 1, syndrome: 0](q) spans 500 ns:
+  @0 ns  c[q] -> pauli_frame_update
+  when c[q]:
+    @250 ns  call pulse(q)

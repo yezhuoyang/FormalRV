@@ -1,0 +1,233 @@
+{
+  "checked_at": "2026-09-14T07:41:27.325942+00:00",
+  "status": "RECURSIVE_NAMED_SERIAL_SOURCE_AND_RESOURCE_CERTIFICATES_JOINED",
+  "artifacts": {
+    "FormalRV/QParamSpecSys/GuardedClosedEnvironment": {
+      "source_sha256": "2c997f99bfc05433122f0de04593d94bc3eeee88196ed3d657802207875849b9",
+      "artifact_sha256": "095786d35dde77cc296aa0fadb56e435315f842306fdb02a4fdb03329ade2cfc",
+      "log_sha256": "f4e519f975cfc0da43f7e1f259ae12f4ae77cbd877ac75f7e469931d84308975",
+      "clean_check_invocations": 5
+    },
+    "FormalRV/QParamSpecSys/GuardedPrimitiveReceipt": {
+      "source_sha256": "565ef89d4c6f3c8ac96d0368a5ec015515241d645a8b5c8baef31fa6b348103e",
+      "artifact_sha256": "d96d5d850d1eda996aadefc5e9923eb29e88503fefa29988d143868fb6c1808e",
+      "log_sha256": "f2be56751efafe266f73f853155871581f059b73cd6b73dab7de3904edcd4fc4",
+      "clean_check_invocations": 4
+    },
+    "FormalRV/QParamSpecSys/GuardedHierarchyOccurrences": {
+      "source_sha256": "5cc1d1fe667a6c514f434f4d07567a79d915aa9d054bce75114c567c1df7fdc8",
+      "artifact_sha256": "3dcdf9516ef9b7f5ef02dbb72a13d4cd85fa2c9b312a827e61e1853533edbc55",
+      "log_sha256": "1785dfde661215db9c78422052f69db1c77b6dbac7a526a3430d16dfece81dfe",
+      "clean_check_invocations": 1
+    },
+    "FormalRV/QParamSpecSys/GuardedAdmissionReuse": {
+      "source_sha256": "9cc33c8bd255ec929159fe7a3013d6836671805c4ad6f29763bae1fd4e003392",
+      "artifact_sha256": "4e8117940002961cb4e826d2ab07345de29744a643997732942cd17b87331f98",
+      "log_sha256": "d9d9c7308f825f5b007836cb995bcfcb3855127d80f29a508b003e007293c62f",
+      "clean_check_invocations": 3
+    },
+    "FormalRV/Examples/CompactGuardedFrames/NamedCell": {
+      "source_sha256": "721dff4ca72302ae2d24912b9cdab606a64fafa5254f0288e7d46bf91c038848",
+      "artifact_sha256": "4d7fb6936409f165326a709e0a28d853724c6275256e15f16907b2b98f93d82e",
+      "log_sha256": "395209606681f40bfdbe7d2f93bdcd67af9e4be8a438d208d88240c46878a0dc",
+      "clean_check_invocations": 5
+    },
+    "FormalRV/Examples/CompactGuardedFrames/NamedHierarchy": {
+      "source_sha256": "3b7e27cb1808fcf6a3d65bf7996e41f359fe75f5c7e5c144ee2f1d46186da89c",
+      "artifact_sha256": "22cced014b3ee061edbb1788ec9bb4e40950592b4767f87df3fc7061621e10c6",
+      "log_sha256": "1c680bf55820f939bcf1150c78771e4fbf04d7e63b62befffed17e376449bd8b",
+      "clean_check_invocations": 5
+    },
+    "FormalRV/Examples/CompactGuardedFrames/NamedCaller": {
+      "source_sha256": "f98f2538d7bd9c680eec53d5b2dcb38583e26cef098c2b8b69f2a1b697e25b22",
+      "artifact_sha256": "04edb94149c473835cb5e0ccbf45125e3cc53aeeec9f17a4474790cc44d93b95",
+      "log_sha256": "f57971163b7953ec1aa234e2fc37476aecb636b4c85189ce5975a679ea0e1679",
+      "clean_check_invocations": 4
+    },
+    "FormalRV/Examples/CompactGuardedFrames/NamedSerialAdmission": {
+      "source_sha256": "b6ac1085fd87dbfd20f0da9e8498a8b906248b3b317b6f3b261f4a3be0cd0a4d",
+      "artifact_sha256": "1100e860de0b6fec8178728bd0f1823ab289e05d6b66dc813089d13aebb76a5a",
+      "log_sha256": "991f2bec5757e23070f1703cf64665b63b5ba316f906bf2c2abb0b093ddc4892",
+      "clean_check_invocations": 6
+    },
+    "compiler/_scratch/resource-review/CompactNamedImport": {
+      "source_sha256": "33cee3e70dd7f7eee658eeb508f65f4d01253916304d9328e01f36e44befdbdd",
+      "artifact_sha256": "e6c1f1f3a94286d2c36296665396b869a07e1c6ba2a7bbbd1afa0d84858db24a",
+      "log_sha256": "0d8cf83454f82f22d34e98a3179433513bb3312c4c9925e2135493a6db99a046",
+      "clean_check_invocations": 120
+    }
+  },
+  "historical_reports": {
+    "CONTRACT_PROOF_AUDIT.json": "66219bde6e974a4fba240d0d050b5c76cd07f368fc13b3b47608a642d02ec8d4",
+    "SERIAL_PROOF_AUDIT.json": "5a4f8b6f50e827ddc99b170d0965c40745bd8f909d6d2ea0a316f4d31dafaa90",
+    "BOUNDARY_PROOF_AUDIT.json": "5dd302c5a4d342f53ba288a2c8d9c962fb914208e1ff5dbd3bafde849a73b913"
+  },
+  "dependency_artifacts": {
+    "FormalRV/QParamSpecSys/ClosedExecutionFamilies": {
+      "source_sha256": "8c398c3ace5a78c218e430481cb0e29a5608af86a09dde1bc53e409f3a42c6db",
+      "artifact_sha256": "1d0eb7fce9444ef347f7b12ca79ccf7a5da7db151b132c889afd27e3ecb73213",
+      "matches_historical_artifact": true,
+      "current_artifact_rechecked_by_independent_import": true,
+      "clean_check_invocations": 2
+    },
+    "FormalRV/QParamSpecSys/ExecutionOrder": {
+      "source_sha256": "7e4994c70448f7b5e657c4a881f7b1a4963c9b5a860cadfda663eca76686285b",
+      "artifact_sha256": "0a05e18c62a1064dc8b109d1ac8a0c2b39e490bc82cc493b2e4cc1286a51385f",
+      "matches_historical_artifact": true,
+      "current_artifact_rechecked_by_independent_import": true,
+      "clean_check_invocations": 2
+    },
+    "FormalRV/QParamSpecSys/SystemPathChoice": {
+      "source_sha256": "c25e43dfb1d42c0cfb07d87e107e7d9200d9117047976f20a8e224eb5284dbd2",
+      "artifact_sha256": "8be16c5c6d3fe91e0bd3b2bbae04089b600e57d1c3babc298f668689e6dc7c7e",
+      "matches_historical_artifact": true,
+      "current_artifact_rechecked_by_independent_import": true,
+      "clean_check_invocations": 1
+    },
+    "FormalRV/Examples/CompactGuardedFrames/CellResources": {
+      "source_sha256": "95588a1860d3e73729c7fc803bb9fb4a1b4d51db53ec4ef7e445bcf2ff4d533e",
+      "artifact_sha256": "a462c631ba5108ca8fc2b92f6ecfc69f3b19717bf399a4561e617ed579c31239",
+      "matches_historical_artifact": true,
+      "current_artifact_rechecked_by_independent_import": true,
+      "clean_check_invocations": 17
+    },
+    "FormalRV/Examples/CompactGuardedFrames/Services": {
+      "source_sha256": "f9fd0de7bab19e0e95732d057243b8afbe21563f689772e09bbfa980db426e44",
+      "artifact_sha256": "923ff184b1145dbc679a3cd96cf31c7e3a464e10ee8cec8a7508e2a19e9bcb7c",
+      "matches_historical_artifact": true,
+      "current_artifact_rechecked_by_independent_import": true,
+      "clean_check_invocations": 6
+    },
+    "FormalRV/Examples/CompactGuardedFrames/LaneState": {
+      "source_sha256": "c5eb34eccc66191add9404a364e83e3dbe2542e3b89cf9e6fcf86f3548f67b29",
+      "artifact_sha256": "528f257fb91eb003adc0580c8c3ae7b59de35fef7d1f6e60d09f8931acef9d88",
+      "matches_historical_artifact": true,
+      "current_artifact_rechecked_by_independent_import": true,
+      "clean_check_invocations": 6
+    },
+    "FormalRV/Examples/CompactGuardedFrames/FastState": {
+      "source_sha256": "ccc75f4cd312ed66aa237a19632128d94b3d9b9931dcb4dc1ae95e61468b8180",
+      "artifact_sha256": "7c272c2e09162305f0b24b1d390d3a7b893e9a5f3f232ae480f9d9cb14baea2e",
+      "matches_historical_artifact": true,
+      "current_artifact_rechecked_by_independent_import": true,
+      "clean_check_invocations": 6
+    },
+    "FormalRV/Examples/CompactGuardedFrames/SourceChoices": {
+      "source_sha256": "41802a9ee42225d626e67120a4cd2ef3b02e2fd2f3fb7408e367710fa9016ff1",
+      "artifact_sha256": "cb2bd6c9ba03befbe8fc61aa144c1e783898bdef8558cba5835ac48a0e875895",
+      "matches_historical_artifact": true,
+      "current_artifact_rechecked_by_independent_import": true,
+      "clean_check_invocations": 5
+    },
+    "FormalRV/Examples/CompactGuardedFrames/FastResources": {
+      "source_sha256": "df46254a0d9e9230edbbc6228967ab7269ca609fabe7ebd5df22fd2c3b69bd7d",
+      "artifact_sha256": "29023292e6fd4b1652e9cb6c00d02fc509753b856ca2192a532c5a034cfe65f7",
+      "matches_historical_artifact": true,
+      "current_artifact_rechecked_by_independent_import": true,
+      "clean_check_invocations": 4
+    },
+    "FormalRV/QParamSpecSys/LifetimeInputOrder": {
+      "source_sha256": "cd26c7e551bca89ee8e770e254ba4050e549a06875745afe2d7163b0d2403e16",
+      "artifact_sha256": "6d0c07197f8b9b68c00f61b005b607cf65d220f67b17029a34faf2d18dc3759b",
+      "matches_historical_artifact": true,
+      "current_artifact_rechecked_by_independent_import": true,
+      "clean_check_invocations": 4
+    },
+    "FormalRV/Examples/CompactGuardedFrames/SerialCell": {
+      "source_sha256": "e4e9c4850da29bb49ee7ecb23ece3a1cbb2c2aca1556d1c243cd6467c3bde5d8",
+      "artifact_sha256": "de0ef22c95ce633311153b09fbaf82b560e4d0b9ae8cee8209710ab3f613d754",
+      "matches_historical_artifact": true,
+      "current_artifact_rechecked_by_independent_import": true,
+      "clean_check_invocations": 6
+    },
+    "FormalRV/Examples/CompactGuardedFrames/SerialState": {
+      "source_sha256": "2da4fec7f5d7a0bd3f41db72cd4c53f57b515ada886288420ffd03561078aa05",
+      "artifact_sha256": "cba623a937b19398dda2acac3b90c94c06a41ddb983bf3dcd9d4b579258e3438",
+      "matches_historical_artifact": true,
+      "current_artifact_rechecked_by_independent_import": true,
+      "clean_check_invocations": 6
+    },
+    "FormalRV/Examples/CompactGuardedFrames/SerialResources": {
+      "source_sha256": "23771600a74d9736eb1b43270af513e9444c45d2d99f0466c4f1a4d1af16e7d0",
+      "artifact_sha256": "d24ecba4418f1929d5f69b90317f4aac293a528f79ed02d90fec47d460b9f682",
+      "matches_historical_artifact": true,
+      "current_artifact_rechecked_by_independent_import": true,
+      "clean_check_invocations": 4
+    },
+    "FormalRV/QParamSpecSys/CountedCallPaths": {
+      "source_sha256": "787adf08bc2ed58c89ad0f03b53a02845a1ada80b6144be76042c65c32ce7d16",
+      "artifact_sha256": "2492d1a5c1a69a21ad38965466c4467ba579a4960eb5c022e3180b9ee40522fa",
+      "matches_historical_artifact": true,
+      "current_artifact_rechecked_by_independent_import": true,
+      "clean_check_invocations": 2
+    },
+    "FormalRV/QParamSpecSys/GuardedClosedCallBlocks": {
+      "source_sha256": "88ccfd72659df493970b8ddc04866525955d8c38a90e5d64fabbcf1edd85d7bd",
+      "artifact_sha256": "2c275940ec7665fb872a2f8a1bc5a3f33c17e88c425f2cb82ccaa8d9c0264f6c",
+      "matches_historical_artifact": true,
+      "current_artifact_rechecked_by_independent_import": true,
+      "clean_check_invocations": 4
+    },
+    "FormalRV/Examples/CompactGuardedFrames/SerialBoundaries": {
+      "source_sha256": "5c176c280c92ff698227e0b67de22eb21739ec6c05eb21c76a13d843109d1e79",
+      "artifact_sha256": "c9b36e1acd3a9b99f2624838f9affe65cbef9d5ec8db4763b829fcc7be285aa9",
+      "matches_historical_artifact": true,
+      "current_artifact_rechecked_by_independent_import": true,
+      "clean_check_invocations": 4
+    },
+    "FormalRV/Examples/CompactGuardedFrames/GuardPlans": {
+      "source_sha256": "1b56c59ceadb7602f52b448380fd89ee71af3d28a51a1c0bdb943f600f7b4a37",
+      "artifact_sha256": "77de8a489545f580b98e6f1430fd1f3f187307f562faf9d5a9ed609fb7d204f2",
+      "matches_historical_artifact": true,
+      "current_artifact_rechecked_by_independent_import": true,
+      "clean_check_invocations": 4
+    },
+    "FormalRV/Examples/CompactGuardedFrames/SerialAdmission": {
+      "source_sha256": "3b1d6225fd8ba5a985b2d2562961f385920a89cf3626aca83d8d97c8bcabf75d",
+      "artifact_sha256": "d1f015d1b405719f7bc57232ae7c269baa17be27f4bc79c0d768051a19127c12",
+      "matches_historical_artifact": false,
+      "current_artifact_rechecked_by_independent_import": true,
+      "clean_check_invocations": 3
+    }
+  },
+  "clean_check_invocations": 153,
+  "independent_import_checks": 120,
+  "distinct_checked_declarations": 120,
+  "vm_evidence": {
+    "artifact": "FormalRV/Examples/CompactGuardedFrames/NAMED_VM_AUDIT.json",
+    "sha256": "c8560ad61b3ac779ba7c36ab3618751767172ed52036603a81372d2d43a87fd1",
+    "log_sha256": "502abc5f9f6c6f5932fc5db216d8da4c0d8eab630d9e1134fad8317376554557",
+    "paths_checked": 2142,
+    "rejection_controls": {
+      "missing_named_contract": "MISSING_SPEC",
+      "named_decoder_budget_zero": "GADGET_SERVICE_BUDGET",
+      "unknown_gadget_name": "UNKNOWN_GADGET",
+      "reused_record_argument": "RECORD_OVERWRITE"
+    }
+  },
+  "scope": {
+    "actual_named_gadget_clause_and_definition_bound_for_every_call": true,
+    "recursive_named_hierarchy_for_all_counts_paths_and_six_machines": true,
+    "exact_recursive_entries_joined_to_serial_boundary_and_physical_admission": true,
+    "existing_canonical_memory_and_services_reused_without_reexecution": true,
+    "serial_physical_and_reserved_peak_at_most_three": true,
+    "serial_written_upper_qubits": 4,
+    "serial_written_upper_runtime_ns": "7000 * n",
+    "same_path_every_schedule_lower_qubits": 2,
+    "same_path_every_schedule_written_lower_runtime_ns": "700 * n",
+    "guard_dependencies_and_SSA_retained": true,
+    "admitted_schedule_domain_nonempty_for_every_count": true,
+    "large_specialization_count": 1000000000,
+    "large_specialization_is_a_theorem_application_not_VM_execution": true,
+    "continuous_idle_maintenance_complete": false,
+    "fast_parallel_opaque_memory_composition_complete": false,
+    "universal_executable_compiler_correctness_proved": false,
+    "complete_paper_resource_proofs": 0
+  },
+  "sources": {
+    "compiler/_scratch/resource-review/audit-compact-named.py": "96d30080bb8ee5a53f913d7f125fd3ea47243448cac1cd251ef33653a4e38e18",
+    "compiler/_scratch/resource-review/audit-compact-boundaries.py": "3e994afa3ab4232ee50e9d422aad8ffbb68937102fce8594d912b6901de26706",
+    "FormalRV/Examples/CompactGuardedFrames/audit_named.py": "6d15872d63afb737aa0fc69ff4129ca1280d3e2fea98b4f67104a8624d2c0dac",
+    "FormalRV/Examples/CompactGuardedFrames/README.md": "7092a8271523a8b2d9aebb8894302fea4587b938fceeee5d94a080186c8af93c"
+  }
+}

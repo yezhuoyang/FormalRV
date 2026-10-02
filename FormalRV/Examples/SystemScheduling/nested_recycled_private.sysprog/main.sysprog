@@ -1,0 +1,3 @@
+program[data: 0, ancilla: 8, c: 0, syndrome: 0]:
+  @0 ns  call nestedRecycle(0)
+  @0 ns  call nestedRecycle(4)

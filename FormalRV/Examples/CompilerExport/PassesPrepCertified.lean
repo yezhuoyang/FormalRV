@@ -5,8 +5,8 @@ import FormalRV.Examples.CompilerExport.GeneralCodeBlockReceipt
 /-!
 # An R1 artifact with a magic-state preparation, certified through the verified passes
 
-`96_FiveQubitPrep.qppm` prepares `|T⟩` on a source ancilla port, measures `Z̄ ⊗ Z̄` on the data
-qubit and the port, then `X̄` on the port.  R1 compiled it to `96_FiveQubitPrep.qec`: the port is
+`FiveQubitPrep.qppm` prepares `|T⟩` on a source ancilla port, measures `Z̄ ⊗ Z̄` on the data
+qubit and the port, then `X̄` on the port.  R1 compiled it to `FiveQubitPrep.qec`: the port is
 a fresh `LogicalAncilla` block of the [[5,1,3]] code, the `|T⟩` state is delivered there
 (`magic`), and both measurements are lattice-surgery blocks, the first across the data block and
 the port's block.
@@ -39,8 +39,8 @@ open FormalRV.CompilerArtifactTests.PassesCallValidation (sourceProgram)
 set_option maxRecDepth 100000
 set_option maxHeartbeats 8000000
 
-artifact_text_def qppmText from "FormalRV/Examples/FiveQubitPrep/96_FiveQubitPrep.qppm"
-artifact_text_def qecText from "FormalRV/Examples/FiveQubitPrep/96_FiveQubitPrep.qec"
+artifact_text_def qppmText from "FormalRV/Examples/FiveQubitPrep/FiveQubitPrep.qppm"
+artifact_text_def qecText from "FormalRV/Examples/FiveQubitPrep/FiveQubitPrep.qec"
 artifact_qec_def target := ArtifactRead.target qecText
 passes_source_def source := sourceProgram qppmText
 
@@ -87,7 +87,7 @@ noncomputable def E : Encoding M "LogicData" (code.k * 1) (code.k * (1 + 1)) cod
   multiBlock GeneralCodeBlockControls.receipt 1 1 "LogicData"
 
 /-- **The compiled artifact implements its source.**  The `.qec` file R1 emitted for
-`96_FiveQubitPrep.qppm`, read back from disk, run statement by statement against its own declared
+`FiveQubitPrep.qppm`, read back from disk, run statement by statement against its own declared
 [[5,1,3]] code on an encoded input of one data block and one logical-ancilla block, simulates the
 source program from the view of that input, preparation included. -/
 theorem certified (R : Density (code.k * (1 + 1))) (src : FormalRV.QParamPPM.CReg → Nat → Bool)

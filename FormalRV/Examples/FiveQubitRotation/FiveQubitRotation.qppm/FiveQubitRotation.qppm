@@ -1,0 +1,11 @@
+params n, e
+code FiveQubit d=3
+codes:
+  FiveQubit [[5,1,3]]:
+    stab    X[0]Z[1]Z[2]X[3]
+    stab    X[1]Z[2]Z[3]X[4]
+    stab    X[0]X[2]Z[3]Z[4]
+    stab    Z[0]X[1]X[3]Z[4]
+    logX[0] X[0]X[1]X[2]X[3]X[4]
+    logZ[0] Z[0]Z[1]Z[2]Z[3]Z[4]
+

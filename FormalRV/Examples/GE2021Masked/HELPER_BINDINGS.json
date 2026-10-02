@@ -1,0 +1,10 @@
+{
+  "status": "PASS",
+  "scope": "Exact parsed extraction helper/interface/machine identity only; not a fresh import of the saved resource proofs or a full caller certificate",
+  "compiled_source_sha256": "8f63abe4181bceecc33ebd6b84456cdc91bf382e9925e784ab9985db2184e7f8",
+  "saved_source_sha256": "455192a7ba1f5eb29aac1cbed3cebc2b1d5ea72511a0f96606c23a5cbd15b817",
+  "identical_helpers": [
+    "surfaceRound",
+    "surfaceRoundLogicalAncilla"
+  ]
+}

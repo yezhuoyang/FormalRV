@@ -1,0 +1,4 @@
+gadget ccAdder[LogicData: 1, c: 4920*qecParam6, ancilla: 5020*qecParam6](qecParam6, qecParam7, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, Surface[1] LogicData, Surface[0] LogicalAncilla):
+  ccMajChain(qecParam6, qecParam7, rv_database, 0, 0, 0, 0, LogicData, LogicalAncilla)
+  ccUmaChainRev(qecParam6, qecParam7, rv_database, 2510*qecParam6, 25*qecParam6, 2160*qecParam6, 300*qecParam6, LogicData, LogicalAncilla)
+

@@ -1,0 +1,14 @@
+{
+  "scope": "Actual R2 selector transport, compared to half-open QEC source bands. This ideal quantum audit is not a Lean premise, resource certificate or universal compiler-correctness proof.",
+  "artifacts": {
+    "FormalRV/Examples/SelectorTransport/actual.qec": "1947070fb93c5cc2bd1b04bb171a6c1b6567e94601a16c602464fcebd8919345",
+    "FormalRV/Examples/SelectorTransport/actual.sysprog": "a342a2a376ebb9dafee77bae492f746d01ddc062a9f47c72a5202033871a2ccb",
+    "FormalRV/Examples/SelectorTransport/Source.lean": "058b1cef21b04ff224667ffc5d4324e97fc7d7346cbc395e97a00e3d14afa542"
+  },
+  "audit": {
+    "cases": 1500,
+    "max_amplitude_error": 0.0
+  },
+  "resource_admitted": false,
+  "resource_refusal": "UNSUPPORTED_CONTROL"
+}

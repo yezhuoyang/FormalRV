@@ -5,11 +5,11 @@ import FormalRV.Examples.CompilerExport.GeneralCodeBlockReceipt
 /-!
 # An R1 artifact with Pauli rotations, certified through the verified passes
 
-`97_FiveQubitRotation.qppm` prepares `|T⟩` on a port and measures `Z̄ ⊗ Z̄` across it and the
+`FiveQubitRotation.qppm` prepares `|T⟩` on a port and measures `Z̄ ⊗ Z̄` across it and the
 data qubit, then calls `burst(n, e)`.  The gadget loops over `i < n`; each trip prepares `|CCZ⟩`
 on three ports, measures `Z̄ ⊗ Z̄` across the data qubit and the third port, and rotates the data
 qubit by `π/2^e` about `Z̄` with a reservation of `i + 2` ancillas and `i + 3` records.  The
-program ends with a rotation about `X̄`.  R1 compiled it to `97_FiveQubitRotation.qec`: every
+program ends with a rotation about `X̄`.  R1 compiled it to `FiveQubitRotation.qec`: every
 preparation takes fresh `LogicalAncilla` blocks (SSA), and each rotation is a `ppmrot` statement.
 
 The trip width grows with the binder, so R1 pads every trip to the widest one: the pitch is
@@ -40,8 +40,8 @@ open FormalRV.CompilerArtifactTests.PassesCallValidation (sourceProgram)
 set_option maxRecDepth 100000
 set_option maxHeartbeats 8000000
 
-artifact_text_def qppmText from "FormalRV/Examples/FiveQubitRotation/97_FiveQubitRotation.qppm"
-artifact_text_def qecText from "FormalRV/Examples/FiveQubitRotation/97_FiveQubitRotation.qec"
+artifact_text_def qppmText from "FormalRV/Examples/FiveQubitRotation/FiveQubitRotation.qppm"
+artifact_text_def qecText from "FormalRV/Examples/FiveQubitRotation/FiveQubitRotation.qec"
 artifact_qec_def target := ArtifactRead.target qecText
 passes_source_def source := sourceProgram qppmText
 
@@ -91,7 +91,7 @@ noncomputable def E : Encoding M "LogicData" (code.k * 1) (code.k * (1 + 7)) cod
   multiBlock GeneralCodeBlockControls.receipt 1 7 "LogicData"
 
 /-- **The compiled artifact implements its source.**  The `.qec` file R1 emitted for
-`97_FiveQubitRotation.qppm`, read back from disk, run statement by statement against its own
+`FiveQubitRotation.qppm`, read back from disk, run statement by statement against its own
 declared [[5,1,3]] code at `n = 2`, `e = 3`, on an encoded input of one data block and seven
 logical-ancilla blocks, simulates the source program from the view of that input: the call,
 the loop with its padded pitch, the preparations and the rotations included. -/

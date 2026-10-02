@@ -1,0 +1,3 @@
+program[data: 5, ancilla: 3, c: 0, syndrome: 0]:
+  @0 ns  call reserve(1, 0)
+  @0 ns  call reserve(2, 1)

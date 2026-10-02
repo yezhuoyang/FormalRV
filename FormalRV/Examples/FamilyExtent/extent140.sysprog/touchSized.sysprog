@@ -1,0 +1,3 @@
+gadget touchSized[data: 15, ancilla: rv_pabase, c: 0, syndrome: 0](n, rv_pabase) spans 140 ns:
+  @0 ns  pauli_frame_update  Z data[(n - 1)*5:(n - 1)*5 + 4]
+

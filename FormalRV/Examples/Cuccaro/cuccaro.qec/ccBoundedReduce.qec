@@ -1,0 +1,5 @@
+gadget ccBoundedReduce[LogicData: 1, c: 15312*bits + 552, ancilla: 15624*bits + 564](bits, qecParam34, M, qecParam35, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, Surface[1] LogicData, Surface[0] LogicalAncilla):
+  ccCompareConst(bits, qecParam34, M, qecParam35, rv_database, 0, 0, 0, 0, LogicData, LogicalAncilla)
+  ccCondSub(bits, qecParam34, M, qecParam35, rv_database, 5020*bits + 282, 50*bits + 3, 4320*bits + 240, 600*bits + 36, LogicData, LogicalAncilla)
+  ccCompareConst(bits, qecParam34, M, qecParam35, rv_database, 10604*bits + 282, 106*bits + 3, 9120*bits + 240, 1272*bits + 36, LogicData, LogicalAncilla)
+

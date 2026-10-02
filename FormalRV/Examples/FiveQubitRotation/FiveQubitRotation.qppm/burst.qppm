@@ -1,0 +1,6 @@
+gadget burst(trips, exponent):
+  for 0 <= i < trips:
+    prepare |CCZ> -> ancilla[1]
+    measure Z q[0] Z ancilla[3] -> c[1]
+    ppmrot(pi/2^exponent) Z q[0] with i+1 magic states anc[0,i+2) c[0,i+3)
+

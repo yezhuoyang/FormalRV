@@ -1,0 +1,3 @@
+gadget unaryQROMCoh[q: posBase + posStride*W + (ctrl + 1 - posBase - posStride*W), c: cb+2^d-1](d, W, addrBase, ancBase, posBase, posStride, ctrl, base, tOff, cb):
+  unaryQROMSegCoh(d, W, addrBase, ancBase, posBase, posStride, W, 0, ctrl, base, tOff, cb) @ id()
+

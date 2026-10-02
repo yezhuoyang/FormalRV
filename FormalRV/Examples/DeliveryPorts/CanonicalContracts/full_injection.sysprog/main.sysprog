@@ -1,0 +1,158 @@
+program[data: 7, ancilla: 254, c: 202, syndrome: 202]:
+  @0 ns  request_ancilla  count=7  ancilla[0:6]
+  @3 ns  ancilla[0:6] request_magic  state=|T>  with ancilla[7:20]
+  @22 ns  release_ancilla  count=14  ancilla[7:20]
+  @22 ns  request_ancilla  count=1  ancilla[21]
+  for 0 <= rv_plus < 1 every 5 ns:
+    @25 ns  H  ancilla[rv_plus + 21]
+  @30 ns  request_ancilla  count=6  ancilla[22:27]
+  for 0 <= rv_s < 3 every 114 ns:
+    @33 ns  H  ancilla[rv_s*2 + 22]
+    @38 ns  route  ancilla[rv_s*2 + 22], ancilla[21], data[0:2], ancilla[0:2]
+    @51 ns  CZ  ancilla[rv_s*2 + 22], Z data[0]
+    @58 ns  CZ  ancilla[rv_s*2 + 22], Z data[1]
+    @65 ns  CZ  ancilla[rv_s*2 + 22], Z data[2]
+    @72 ns  CZ  ancilla[rv_s*2 + 22], Z ancilla[0]
+    @79 ns  CZ  ancilla[rv_s*2 + 22], Z ancilla[1]
+    @86 ns  CZ  ancilla[rv_s*2 + 22], Z ancilla[2]
+    @93 ns  CNOT  ancilla[rv_s*2 + 22], ancilla[21]
+    @100 ns  measure  basis=X  ancilla[rv_s*2 + 22]  -> c[rv_s*2]
+    @111 ns  H  ancilla[rv_s*2 + 23]
+    @116 ns  route  ancilla[rv_s*2 + 23], ancilla[21]
+    @129 ns  CNOT  ancilla[rv_s*2 + 23], ancilla[21]
+    @136 ns  measure  basis=X  ancilla[rv_s*2 + 23]  -> c[rv_s*2 + 1]
+  for 0 <= rv_r < 3 every 345 ns:
+    @375 ns  call surfaceRound(0, rv_r*6 + 28, rv_r*6)
+  for 0 <= rv_r < 3 every 345 ns:
+    @1410 ns  call surfaceRoundLogicalAncilla(0, rv_r*6 + 46, rv_r*6 + 18)
+  @2445 ns  syndrome[0:35] -> decode_syndrome  rounds=3
+  @2462 ns  c[0:5] -> decode_syndrome  rounds=3
+  @2479 ns  measure  basis=Z  ancilla[21]  -> c[108]
+  @2490 ns  request_ancilla  count=1  ancilla[64]
+  for 0 <= rv_plus < 1 every 5 ns:
+    @2493 ns  H  ancilla[rv_plus + 64]
+  @2498 ns  request_ancilla  count=6  ancilla[65:70]
+  for 0 <= rv_s < 3 every 93 ns:
+    @2501 ns  H  ancilla[rv_s*2 + 65]
+    @2506 ns  route  ancilla[rv_s*2 + 65], ancilla[64], ancilla[0:2]
+    @2519 ns  CNOT  ancilla[rv_s*2 + 65], X ancilla[0]
+    @2526 ns  CNOT  ancilla[rv_s*2 + 65], X ancilla[1]
+    @2533 ns  CNOT  ancilla[rv_s*2 + 65], X ancilla[2]
+    @2540 ns  CNOT  ancilla[rv_s*2 + 65], ancilla[64]
+    @2547 ns  measure  basis=X  ancilla[rv_s*2 + 65]  -> c[rv_s*2 + 6]
+    @2558 ns  H  ancilla[rv_s*2 + 66]
+    @2563 ns  route  ancilla[rv_s*2 + 66], ancilla[64]
+    @2576 ns  CNOT  ancilla[rv_s*2 + 66], ancilla[64]
+    @2583 ns  measure  basis=X  ancilla[rv_s*2 + 66]  -> c[rv_s*2 + 7]
+  for 0 <= rv_r < 3 every 345 ns:
+    @2780 ns  call surfaceRoundLogicalAncilla(0, rv_r*6 + 71, rv_r*6 + 36)
+  for 0 <= rv_maint_patch < 1 every 1052 ns:
+    for 0 <= rv_maint_round < 3 every 345 ns:
+      @3815 ns  call surfaceRound(rv_maint_patch*7, rv_maint_patch*18 + rv_maint_round*6 + 89, rv_maint_patch*18 + rv_maint_round*6 + 109)
+    @4850 ns  syndrome[rv_maint_patch*18 + 109:rv_maint_patch*18 + 126] -> decode_syndrome  rounds=3
+  @4867 ns  syndrome[36:53] -> decode_syndrome  rounds=3
+  @4884 ns  c[6:11] -> decode_syndrome  rounds=3
+  @4901 ns  measure  basis=Z  ancilla[64]  -> c[127]
+  @4912 ns  c[10:11] -> pauli_frame_update  Z data[0:2]
+  @4935 ns  c[4:5] -> pauli_frame_update
+  when c[4:5]:
+    @4958 ns  request_ancilla  count=7  ancilla[107:113]
+    @4961 ns  H  ancilla[110]
+    @4966 ns  route  ancilla[110:111]
+    @4979 ns  CNOT  ancilla[110:111]
+    @4986 ns  route  ancilla[110], ancilla[112]
+    @4999 ns  CNOT  ancilla[110], ancilla[112]
+    @5006 ns  route  ancilla[110], ancilla[113]
+    @5019 ns  CNOT  ancilla[110], ancilla[113]
+    @5026 ns  H  ancilla[109]
+    @5031 ns  S  ancilla[109]
+    @5036 ns  route  ancilla[109], ancilla[111]
+    @5049 ns  CNOT  ancilla[109], ancilla[111]
+    @5056 ns  route  ancilla[109], ancilla[112]
+    @5069 ns  CNOT  ancilla[109], ancilla[112]
+    @5076 ns  H  ancilla[108]
+    @5081 ns  route  ancilla[108:109]
+    @5094 ns  CNOT  ancilla[108:109]
+    @5101 ns  route  ancilla[108], ancilla[112]
+    @5114 ns  CNOT  ancilla[108], ancilla[112]
+    @5121 ns  route  ancilla[108], ancilla[113]
+    @5134 ns  CNOT  ancilla[108], ancilla[113]
+    @5141 ns  H  ancilla[107]
+    @5146 ns  route  ancilla[107], ancilla[109]
+    @5159 ns  CNOT  ancilla[107], ancilla[109]
+    @5166 ns  route  ancilla[107], ancilla[111]
+    @5179 ns  CNOT  ancilla[107], ancilla[111]
+    @5186 ns  route  ancilla[107], ancilla[113]
+    @5199 ns  CNOT  ancilla[107], ancilla[113]
+    for 0 <= rv_maint_round < 3 every 345 ns:
+      @5206 ns  call surfaceRoundLogicalAncilla(107, rv_maint_round*6 + 114, rv_maint_round*6 + 128)
+    @6241 ns  syndrome[128:145] -> decode_syndrome  rounds=3
+    @6258 ns  request_ancilla  count=1  ancilla[132]
+    for 0 <= rv_plus < 1 every 5 ns:
+      @6261 ns  H  ancilla[rv_plus + 132]
+    @6266 ns  request_ancilla  count=6  ancilla[133:138]
+    for 0 <= rv_s < 3 every 114 ns:
+      @6269 ns  H  ancilla[rv_s*2 + 133]
+      @6274 ns  route  ancilla[rv_s*2 + 133], ancilla[132], data[0:2], ancilla[107:109]
+      @6287 ns  CZ  ancilla[rv_s*2 + 133], Z data[0]
+      @6294 ns  CZ  ancilla[rv_s*2 + 133], Z data[1]
+      @6301 ns  CZ  ancilla[rv_s*2 + 133], Z data[2]
+      @6308 ns  CZ  ancilla[rv_s*2 + 133], Z ancilla[107]
+      @6315 ns  CZ  ancilla[rv_s*2 + 133], Z ancilla[108]
+      @6322 ns  CZ  ancilla[rv_s*2 + 133], Z ancilla[109]
+      @6329 ns  CNOT  ancilla[rv_s*2 + 133], ancilla[132]
+      @6336 ns  measure  basis=X  ancilla[rv_s*2 + 133]  -> c[rv_s*2 + 12]
+      @6347 ns  H  ancilla[rv_s*2 + 134]
+      @6352 ns  route  ancilla[rv_s*2 + 134], ancilla[132]
+      @6365 ns  CNOT  ancilla[rv_s*2 + 134], ancilla[132]
+      @6372 ns  measure  basis=X  ancilla[rv_s*2 + 134]  -> c[rv_s*2 + 13]
+    for 0 <= rv_r < 3 every 345 ns:
+      @6611 ns  call surfaceRound(0, rv_r*6 + 139, rv_r*6 + 54)
+    for 0 <= rv_r < 3 every 345 ns:
+      @7646 ns  call surfaceRoundLogicalAncilla(107, rv_r*6 + 157, rv_r*6 + 72)
+    for 0 <= rv_maint_round < 3 every 345 ns:
+      @8681 ns  call surfaceRoundLogicalAncilla(0, rv_maint_round*6 + 175, rv_maint_round*6 + 146)
+    @9716 ns  syndrome[146:163] -> decode_syndrome  rounds=3
+    @9733 ns  syndrome[54:89] -> decode_syndrome  rounds=3
+    @9750 ns  c[12:17] -> decode_syndrome  rounds=3
+    @9767 ns  measure  basis=Z  ancilla[132]  -> c[164]
+    @9778 ns  request_ancilla  count=1  ancilla[193]
+    for 0 <= rv_plus < 1 every 5 ns:
+      @9781 ns  H  ancilla[rv_plus + 193]
+    @9786 ns  request_ancilla  count=6  ancilla[194:199]
+    for 0 <= rv_s < 3 every 93 ns:
+      @9789 ns  H  ancilla[rv_s*2 + 194]
+      @9794 ns  route  ancilla[rv_s*2 + 194], ancilla[193], ancilla[107:109]
+      @9807 ns  CNOT  ancilla[rv_s*2 + 194], X ancilla[107]
+      @9814 ns  CNOT  ancilla[rv_s*2 + 194], X ancilla[108]
+      @9821 ns  CNOT  ancilla[rv_s*2 + 194], X ancilla[109]
+      @9828 ns  CNOT  ancilla[rv_s*2 + 194], ancilla[193]
+      @9835 ns  measure  basis=X  ancilla[rv_s*2 + 194]  -> c[rv_s*2 + 18]
+      @9846 ns  H  ancilla[rv_s*2 + 195]
+      @9851 ns  route  ancilla[rv_s*2 + 195], ancilla[193]
+      @9864 ns  CNOT  ancilla[rv_s*2 + 195], ancilla[193]
+      @9871 ns  measure  basis=X  ancilla[rv_s*2 + 195]  -> c[rv_s*2 + 19]
+    for 0 <= rv_r < 3 every 345 ns:
+      @10068 ns  call surfaceRoundLogicalAncilla(107, rv_r*6 + 200, rv_r*6 + 90)
+    for 0 <= rv_maint_patch < 1 every 1052 ns:
+      for 0 <= rv_maint_round < 3 every 345 ns:
+        @11103 ns  call surfaceRound(rv_maint_patch*7, rv_maint_patch*18 + rv_maint_round*6 + 218, rv_maint_patch*18 + rv_maint_round*6 + 165)
+      @12138 ns  syndrome[rv_maint_patch*18 + 165:rv_maint_patch*18 + 182] -> decode_syndrome  rounds=3
+    for 0 <= rv_maint_round < 3 every 345 ns:
+      @12155 ns  call surfaceRoundLogicalAncilla(0, rv_maint_round*6 + 236, rv_maint_round*6 + 183)
+    @13190 ns  syndrome[183:200] -> decode_syndrome  rounds=3
+    @13207 ns  syndrome[90:107] -> decode_syndrome  rounds=3
+    @13224 ns  c[18:23] -> decode_syndrome  rounds=3
+    @13241 ns  measure  basis=Z  ancilla[193]  -> c[201]
+    @13252 ns  release_ancilla  count=1  ancilla[193]
+    @13252 ns  c[16:17] -> pauli_frame_update  Z data[0:2]
+    @13275 ns  c[22:23] -> pauli_frame_update  Z data[0:2]
+    @13298 ns  release_ancilla  count=6  ancilla[194:199]
+    @13298 ns  release_ancilla  count=6  ancilla[133:138]
+    @13298 ns  release_ancilla  count=1  ancilla[132]
+    @13298 ns  release_ancilla  count=7  ancilla[107:113]
+  @13298 ns  release_ancilla  count=6  ancilla[65:70]
+  @13298 ns  release_ancilla  count=1  ancilla[64]
+  @13298 ns  release_ancilla  count=6  ancilla[22:27]
+  @13298 ns  release_ancilla  count=1  ancilla[21]
+  @13298 ns  release_ancilla  count=7  ancilla[0:6]

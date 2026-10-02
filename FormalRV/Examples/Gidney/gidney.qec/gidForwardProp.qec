@@ -1,0 +1,7 @@
+gadget gidForwardProp[LogicData: 1, c: 5196*qecParam1, ancilla: 5302*qecParam1](qecParam1, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, Surface[1] LogicData, Surface[0] LogicalAncilla):
+  for 0 <= i < qecParam1:
+    for 0 <= rv_g0 < 1 - (1 - i):
+      gidInterior(i, rv_database, 5302*i, 53*i, 4560*i, 636*i, LogicData, LogicalAncilla)
+    for 0 <= rv_e0 < 1 - (1 - (1 - i)):
+      gidFirst(rv_database, 5302*i + 2792, 53*i + 28, 4560*i + 2400, 636*i + 336, LogicData, LogicalAncilla)
+

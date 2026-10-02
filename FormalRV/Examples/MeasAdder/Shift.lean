@@ -1,7 +1,7 @@
 /-
   FormalRV.Examples.MeasAdder.Shift — **A DATA MAP MOVED TO A BASE.**
 
-  `70_Gidney2025.prog` writes five step gadgets under an offset (`@ shift(dlogBase)`), and
+  `Gidney2025.prog` writes five step gadgets under an offset (`@ shift(dlogBase)`), and
   `Circ.toBaseCom` applies it with its own accumulator: every QUANTUM wire becomes `off + q`, while
   the RECORD index deliberately does not move (`toBaseCom`'s `.measure` arm says so).  So an
   offset gadget's channel is the base-zero one on a moved band, with the same record slots.

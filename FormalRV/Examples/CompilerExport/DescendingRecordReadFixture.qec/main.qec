@@ -1,0 +1,7 @@
+program[LogicData: 1, c: n*3, ancilla: n*3] (Surface[1] LogicData, Surface[0] LogicalAncilla):
+  fill(n, 0, 0, 0, 0, 0, LogicData, LogicalAncilla)
+  for 0 <= rv_d1 < n:
+    for n - 1 - rv_d1 <= j < n - 1 - rv_d1 + 1:
+      frame on c[j*2,j*2 + 2) X[LogicData[0][0]]
+
+resource { merges: 1, extracts: 1, decodes: 2, allocs: 2, magic: 0, frames: 1, ppmrots: 0, log_meas: 0, calls: 1, loops: 3, guards: 0, preps: 0 }

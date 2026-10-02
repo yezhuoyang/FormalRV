@@ -1,0 +1,3 @@
+spec !ctl!ctrlCompare:
+  resource   { meas: 496·bits+42, frame: 462·bits+39, magicT: 84·bits+7, synthEps: 0 }
+

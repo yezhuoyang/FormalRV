@@ -1,0 +1,5 @@
+gadget sampleBatch[data: 0, ancilla: base + count, c: 0, syndrome: base + count](count, base) spans 800*count ns:
+  for 0 <= j < count every 800 ns:
+    @0 ns  request_ancilla  count=1  ancilla[base + j]
+    @300 ns  measure  basis=Z  ancilla[base + j]  -> syndrome[base + j]
+    @800 ns  release_ancilla  count=1  ancilla[base + j]

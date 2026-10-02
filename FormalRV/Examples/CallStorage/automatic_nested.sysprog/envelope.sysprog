@@ -1,0 +1,2 @@
+gadget envelope[data: 0, ancilla: 103, c: 0, syndrome: 0](base) spans 6000 ns:
+  @0 ns  call produceMagic(base)

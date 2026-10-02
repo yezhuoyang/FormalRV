@@ -1,0 +1,3 @@
+program[data: 9*n, ancilla: 0, c: 0, syndrome: 0]:
+  for 0 <= i < n every 25 ns:
+    @0 ns  pauli_frame_update  X data[9*i], X data[9*i + 3], X data[9*i + 6]

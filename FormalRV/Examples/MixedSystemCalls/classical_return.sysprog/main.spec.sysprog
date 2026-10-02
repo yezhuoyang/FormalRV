@@ -1,0 +1,2 @@
+spec program:
+  resource { qubits: 1 total, runtime: 3050 ns }

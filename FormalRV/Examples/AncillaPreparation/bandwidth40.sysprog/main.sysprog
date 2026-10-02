@@ -1,0 +1,7 @@
+program[data: 0, ancilla: n, c: 0, syndrome: 0]:
+  for 0 <= rv_prepare_batch < 1 - (1 - n) + (n - 1)/16 every 400 ns:
+    @0 ns  request_ancilla  count=16 - (16 - (n - rv_prepare_batch*16))  ancilla[rv_prepare_batch*16:rv_prepare_batch*16 + (16 - (16 - (n - rv_prepare_batch*16))) - 1]
+  for 0 <= rv_plus < n every 40 ns:
+    @(1 - (1 - n) + (n - 1)/16)*400 ns  H  ancilla[rv_plus]
+  for 0 <= rv_release_present < 1 - (1 - n) every 0 ns:
+    @(1 - (1 - n) + (n - 1)/16)*400 + n*40 ns  release_ancilla  count=n  ancilla[1 - n:n - 1]

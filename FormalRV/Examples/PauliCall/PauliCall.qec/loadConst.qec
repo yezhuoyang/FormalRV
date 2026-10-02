@@ -1,0 +1,7 @@
+gadget loadConst[LogicData: n, c: 0, ancilla: 0](w, k, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, Surface[n] LogicData, Surface[0] LogicalAncilla):
+  for 0 <= i < w:
+    for 0 <= rv_g0 < k/2^i%2:
+      frame X[LogicData[i + rv_database][0]]
+    for 0 <= rv_e0 < 1 - k/2^i%2:
+      skip
+

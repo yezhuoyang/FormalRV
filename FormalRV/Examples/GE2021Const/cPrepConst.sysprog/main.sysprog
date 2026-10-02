@@ -1,0 +1,2 @@
+program[data: dataBlocks*729, ancilla: 0, c: 0, syndrome: 0]:
+  @0 ns  call cPrepConst(addBase, cst, n, 0, 0, 0, 0, 0, 0)

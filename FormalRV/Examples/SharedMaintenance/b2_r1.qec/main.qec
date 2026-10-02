@@ -1,0 +1,3 @@
+program[LogicData: 2, c: 0, ancilla: rounds*2] (FourTwoTwo[2] LogicData):
+  extract LogicData[0][0] rounds=rounds using ancilla[0,rounds*2) -> syndrome[0,rounds*2)
+  decode rounds=rounds syndrome[0,rounds*2)

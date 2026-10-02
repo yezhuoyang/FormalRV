@@ -1,0 +1,8 @@
+spec program:
+  ∀ v < 2 .
+    requires   0 < n  ∧  n ≤ dim
+    assumes    {{ |v⟩_q[0] }}
+    ensures    {{ |1 ⊕ v⟩_q[0] }}
+    outcomes   none
+    resource   { toffoli: 0, t: 0, clifford: 1, rot: 0, meas: 0,
+                 depth: 1, width: 1, ops: 1, qubits: 1 }

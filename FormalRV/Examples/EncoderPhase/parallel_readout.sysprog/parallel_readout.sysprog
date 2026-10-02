@@ -1,0 +1,2 @@
+machine { qubits: 2 total, decoders: 2 total, factories: 1 total, classical_data_bandwidth: 8 bits/us, qubit_routing_bandwidth: 5 qubits/us, ancilla_bandwidth: 3 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 90 ns, gate2q_ns: 180 ns, measure_ns: 250 ns, reset_ns: 800 ns, route_latency_ns: 400 ns, decoder_latency_ns: 700 ns, magic_state_latency_ns: 900 ns, pauli_frame_update_ns: 90 ns }
+

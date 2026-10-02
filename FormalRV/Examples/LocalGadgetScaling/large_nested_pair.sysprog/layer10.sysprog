@@ -1,0 +1,4 @@
+gadget layer10[data: q + 1, ancilla: 0, c: 0, syndrome: 0](q) spans 102400 ns:
+  @0 ns  call layer9(q)
+  @51200 ns  call layer9(q)
+

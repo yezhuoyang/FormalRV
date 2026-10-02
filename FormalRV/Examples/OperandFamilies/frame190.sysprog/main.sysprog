@@ -1,0 +1,2 @@
+program[data: 5, ancilla: 0, c: 0, syndrome: 0]:
+  @0 ns  pauli_frame_update  Z data[0:4]

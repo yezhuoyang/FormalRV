@@ -1,0 +1,173 @@
+{
+  "scope": "Concrete resource audit; QEC family and quantum proofs are separate Lean checks",
+  "cases": [
+    {
+      "case": "frame30",
+      "sha256": {
+        "qec": "ebabe602a2e93119b6e0d020a214c65c1de096298310602b39ea2f2e2e036241",
+        "machine": "5cbb39718e5f1525311d00efad6363db9c540f9d13a782749aea9b6147209dd5",
+        "sysspec": "5b0eb8f29c47b22a8de068ee6df27ebebab5156fdb51ede058e140a59f61cf9f",
+        "sysprog": "dad84d07b94bcfc2dd120312a3abec4e049f456082935b4b352aa4b803f9a5c4"
+      },
+      "audit": {
+        "status": "PASS",
+        "path": "C:\\Users\\yezhu\\Documents\\FormalRV\\FormalRV\\Examples\\FamilyCalls\\frame30.sysprog",
+        "source_sha256": "dad84d07b94bcfc2dd120312a3abec4e049f456082935b4b352aa4b803f9a5c4",
+        "final_time_ns": 30,
+        "peak_qubits": 5,
+        "operations": 1,
+        "reserved_until_ns": 30,
+        "reserved_peak_qubits": 5,
+        "service_peaks": {
+          "factories": 0,
+          "max_parallel_gates": 0,
+          "decoders": 0,
+          "classical_data_bandwidth": 0,
+          "qubit_routing_bandwidth": 0,
+          "ancilla_bandwidth": 0
+        },
+        "machine": {
+          "qubits": 5,
+          "decoders": 1,
+          "factories": 1,
+          "classical_data_bandwidth": 3,
+          "qubit_routing_bandwidth": 5,
+          "ancilla_bandwidth": 8,
+          "max_parallel_gates": 1,
+          "gate1q_ns": 30,
+          "gate2q_ns": 75,
+          "measure_ns": 600,
+          "reset_ns": 500,
+          "route_latency_ns": 1100,
+          "decoder_latency_ns": 13000,
+          "magic_state_latency_ns": 125000,
+          "pauli_frame_update_ns": 30
+        },
+        "calls": [
+          {
+            "name": "touch",
+            "start_ns": 0,
+            "end_ns": 30,
+            "peak_qubits": 5,
+            "execution_time_ns": 30,
+            "returned_ancilla_qubits": 0,
+            "service_profile": {
+              "declared": {
+                "max_parallel_gates": 0,
+                "factories": 0,
+                "decoders": 0,
+                "classical_data_bandwidth": 0,
+                "qubit_routing_bandwidth": 0,
+                "ancilla_bandwidth": 0
+              },
+              "implementation_peaks": {
+                "factories": 0,
+                "max_parallel_gates": 0,
+                "decoders": 0,
+                "classical_data_bandwidth": 0,
+                "qubit_routing_bandwidth": 0,
+                "ancilla_bandwidth": 0
+              }
+            },
+            "reserved_peak_qubits": 5,
+            "private_reservation_qubits": 0
+          }
+        ],
+        "reserved_service_peaks": {
+          "factories": 0,
+          "max_parallel_gates": 0,
+          "decoders": 0,
+          "classical_data_bandwidth": 0,
+          "qubit_routing_bandwidth": 0,
+          "ancilla_bandwidth": 0
+        },
+        "gadget_service_profiles_complete": true,
+        "semantics": "resource/protocol simulation; no quantum-state or fault-tolerance proof"
+      }
+    },
+    {
+      "case": "frame90",
+      "sha256": {
+        "qec": "ebabe602a2e93119b6e0d020a214c65c1de096298310602b39ea2f2e2e036241",
+        "machine": "1a0f61893011752d435e19548b39f86a0c9b088b50d11dded000ee60062d7936",
+        "sysspec": "cbe1599e3bcab718b07032aa392472a48d07cf08a925c0a321f9453f2c8ec866",
+        "sysprog": "1a09821d80c3f8c882714f6c10ceaac90b0ac678285e22862c699d4ec32c4efa"
+      },
+      "audit": {
+        "status": "PASS",
+        "path": "C:\\Users\\yezhu\\Documents\\FormalRV\\FormalRV\\Examples\\FamilyCalls\\frame90.sysprog",
+        "source_sha256": "1a09821d80c3f8c882714f6c10ceaac90b0ac678285e22862c699d4ec32c4efa",
+        "final_time_ns": 90,
+        "peak_qubits": 5,
+        "operations": 1,
+        "reserved_until_ns": 90,
+        "reserved_peak_qubits": 5,
+        "service_peaks": {
+          "factories": 0,
+          "max_parallel_gates": 0,
+          "decoders": 0,
+          "classical_data_bandwidth": 0,
+          "qubit_routing_bandwidth": 0,
+          "ancilla_bandwidth": 0
+        },
+        "machine": {
+          "qubits": 5,
+          "decoders": 1,
+          "factories": 1,
+          "classical_data_bandwidth": 3,
+          "qubit_routing_bandwidth": 5,
+          "ancilla_bandwidth": 8,
+          "max_parallel_gates": 1,
+          "gate1q_ns": 30,
+          "gate2q_ns": 75,
+          "measure_ns": 600,
+          "reset_ns": 500,
+          "route_latency_ns": 1100,
+          "decoder_latency_ns": 13000,
+          "magic_state_latency_ns": 125000,
+          "pauli_frame_update_ns": 90
+        },
+        "calls": [
+          {
+            "name": "touch",
+            "start_ns": 0,
+            "end_ns": 90,
+            "peak_qubits": 5,
+            "execution_time_ns": 90,
+            "returned_ancilla_qubits": 0,
+            "service_profile": {
+              "declared": {
+                "max_parallel_gates": 0,
+                "factories": 0,
+                "decoders": 0,
+                "classical_data_bandwidth": 0,
+                "qubit_routing_bandwidth": 0,
+                "ancilla_bandwidth": 0
+              },
+              "implementation_peaks": {
+                "factories": 0,
+                "max_parallel_gates": 0,
+                "decoders": 0,
+                "classical_data_bandwidth": 0,
+                "qubit_routing_bandwidth": 0,
+                "ancilla_bandwidth": 0
+              }
+            },
+            "reserved_peak_qubits": 5,
+            "private_reservation_qubits": 0
+          }
+        ],
+        "reserved_service_peaks": {
+          "factories": 0,
+          "max_parallel_gates": 0,
+          "decoders": 0,
+          "classical_data_bandwidth": 0,
+          "qubit_routing_bandwidth": 0,
+          "ancilla_bandwidth": 0
+        },
+        "gadget_service_profiles_complete": true,
+        "semantics": "resource/protocol simulation; no quantum-state or fault-tolerance proof"
+      }
+    }
+  ]
+}

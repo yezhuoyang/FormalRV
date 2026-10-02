@@ -1,0 +1,16 @@
+spec mxDescending:
+  ∀ x < 2^W . ∀ mr < 2^W .
+    requires     0 < stride ∧ (∀ k < W . base + stride*k < dim)
+                 ∧ cb + W ≤ dim
+              ∧  (∀ i < W . ∀ j < W . base + stride*i ≠ cb + j)
+    assumes      {{ |0⟩_q[cb, cb + W) ⊗ |x⟩_q[base, base + stride*W : stride) }}
+    ensures      {{ |0⟩_q[base, base + stride*W : stride) }}
+    outcomes     Pr[ c[cb, cb + W) = mr ] = 1 / 2^W
+    resource     { toffoli:  0,
+                   t:        0,
+                   rot:      0,
+                   meas:     W,
+                   clifford: 2*W,
+                   ops:      3*W,
+                   qubits:   W }
+

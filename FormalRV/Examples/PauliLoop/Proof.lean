@@ -7,8 +7,8 @@
   moved it to `FormalRV/PPM/Proofs/SmallProgSpecs.lean` — in a commit whose subject was about
   GE2021 and mentioned neither file — and `survey_basis_rows.py`'s own docstring records the cost:
   its six `_correct` theorems went UNSCANNED (`TOTAL proved 57 -> 51`, `basis 35/35 -> 34/35`) and
-  the script still exited 0.  It binds all five of `Corpus/Small/90_Pauli.prog`, `91_PauliSeq`,
-  `92_PauliLoop`, `93_PauliCond` and `94_PauliCall`, its namespace never stopped being
+  the script still exited 0.  It binds all five of `Corpus/Small/Pauli.prog`, `PauliSeq`,
+  `PauliLoop`, `PauliCond` and `PauliCall`, its namespace never stopped being
   `FormalRV.QParamSpec.Basis.Small`, and it imports NOTHING from PPM.
 
   ⚠⚠ **AND WHILE IT WAS DISPLACED IT SILENTLY STOPPED COMPILING.**  `1a71a7de` added
@@ -26,7 +26,7 @@
   program is one `X`, so the source triple can simply be PROVED, and then the `.qppm` obligation
   rests on nothing at all.
 
-  ⇒ with this, `90_Pauli` has every link discharged:
+  ⇒ with this, `Pauli` has every link discharged:
 
   | link | where |
   |---|---|
@@ -65,7 +65,7 @@ open FormalRV.Framework.BaseCom (c_eval)
 open FormalRV.QParamSpec.BasisRail
 
 
-qparmspec_def loopReq from "FormalRV/Examples/PauliLoop/92_PauliLoop.prog" for "program"
+qparmspec_def loopReq from "FormalRV/Examples/PauliLoop/PauliLoop.prog" for "program"
 
 
 theorem loop_binders : loopReq.binders = [("v", some ((SExpr.lit 2).pow (.var "n")))] := rfl
@@ -123,7 +123,7 @@ theorem testBit_xor_mask (N j w : Nat) (hw : w < N) :
   cases Nat.testBit j w <;> rfl
 
 open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.BQAlgo Matrix in
-/-- ★★★★★★ **`92_PauliLoop`'s PROGRAM SATISFIES ITS FILE'S SPEC, AT A SYMBOLIC TRIP COUNT.**
+/-- ★★★★★★ **`PauliLoop`'s PROGRAM SATISFIES ITS FILE'S SPEC, AT A SYMBOLIC TRIP COUNT.**
 
 ⚠ Stated over the `Com`-LEVEL FOLD, exactly as `FormalRV.Examples.MeasAdder.finalCxCascade_correct` is: that is
 the form `Circ.toBaseCom`'s `forRange` arm produces, and `Rail.toBaseCom_unrollAsc` is what connects

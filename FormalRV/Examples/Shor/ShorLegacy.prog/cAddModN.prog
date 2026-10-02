@@ -1,0 +1,8 @@
+gadget cAddModN[q: 4*bits + 3](bits, q, N, c, ctrl, flag):
+  if not c = 0:
+    condAdd(bits, q, c, ctrl) @ id()
+    compareConst(bits, q, N, flag) @ id()
+    condSub(bits, q, N, flag) @ id()
+    ctrlCompare(bits, q, c, ctrl, flag) @ id()
+    CX(ctrl, flag)
+

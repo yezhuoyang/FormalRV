@@ -1,0 +1,13 @@
+program[q: 1, c: 3]:
+  prepare |CCZ> -> ancilla[i]
+  measure Z data[0] -> c[0]
+  when c[0]:
+    prepare |Y+> -> ancilla[i+1]
+    measure Z ancilla[i+1] -> c[1]
+    when c[1]:
+      prepare |T> -> ancilla[i+2]
+      measure Z ancilla[i+2] -> c[2]
+  when c[0]:
+    frame X ancilla[i]
+  prepare |T> -> ancilla[i+3]
+  measure Z ancilla[i+3] -> c[1]

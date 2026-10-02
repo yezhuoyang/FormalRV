@@ -1,7 +1,7 @@
 /-
   FormalRV.Examples.Grover.ArtifactIsTheCompilation
   ─────────────────────────────────────────────────
-  **`20_Grover.qppm` IS THE COMPILATION OF `20_Grover.prog`.**
+  **`Grover.qppm` IS THE COMPILATION OF `Grover.prog`.**
 
   ★★ BOTH SIDES ARE PARSES OF FILES ON DISK.  The left is `prog_def`'s parse of the `.prog` that
   this example's `Proof.lean` proves its triple about; the right is `qppm_file_def`'s parse of the
@@ -37,9 +37,9 @@ open FormalRV.Shor.Program.GateLang FormalRV.Descent FormalRV.QParamPPM
 open FormalRV.QParamSpecPPM.DJTransport (compilePPM railNorm)
 
 
-prog_def groverProgC from "FormalRV/Examples/Grover/20_Grover.prog"
+prog_def groverProgC from "FormalRV/Examples/Grover/Grover.prog"
 
-qppm_file_def groverQppm from "FormalRV/Examples/Grover/20_Grover.qppm"
+qppm_file_def groverQppm from "FormalRV/Examples/Grover/Grover.qppm"
 
 
 theorem grover_artifact_is_the_compilation :

@@ -7,8 +7,8 @@
   moved it to `FormalRV/PPM/Proofs/SmallProgSpecs.lean` — in a commit whose subject was about
   GE2021 and mentioned neither file — and `survey_basis_rows.py`'s own docstring records the cost:
   its six `_correct` theorems went UNSCANNED (`TOTAL proved 57 -> 51`, `basis 35/35 -> 34/35`) and
-  the script still exited 0.  It binds all five of `Corpus/Small/90_Pauli.prog`, `91_PauliSeq`,
-  `92_PauliLoop`, `93_PauliCond` and `94_PauliCall`, its namespace never stopped being
+  the script still exited 0.  It binds all five of `Corpus/Small/Pauli.prog`, `PauliSeq`,
+  `PauliLoop`, `PauliCond` and `PauliCall`, its namespace never stopped being
   `FormalRV.QParamSpec.Basis.Small`, and it imports NOTHING from PPM.
 
   ⚠⚠ **AND WHILE IT WAS DISPLACED IT SILENTLY STOPPED COMPILING.**  `1a71a7de` added
@@ -26,7 +26,7 @@
   program is one `X`, so the source triple can simply be PROVED, and then the `.qppm` obligation
   rests on nothing at all.
 
-  ⇒ with this, `90_Pauli` has every link discharged:
+  ⇒ with this, `Pauli` has every link discharged:
 
   | link | where |
   |---|---|
@@ -67,7 +67,7 @@ open FormalRV.QParamSpec.BasisRail
 
 /-! ## §1 THE SPEC, BOUND AS THE PARSE OF THE FILE -/
 
-qparmspec_def pauliReq from "FormalRV/Examples/Pauli/90_Pauli.prog" for "program"
+qparmspec_def pauliReq from "FormalRV/Examples/Pauli/Pauli.prog" for "program"
 
 
 /-! ## §2 WHAT THE FILE SAYS — each `rfl` against the parse, so these state the FILE's content -/
@@ -94,7 +94,7 @@ theorem pauli_ensures :
 /-! ## §3 ★★★★★ THE TRIPLE -/
 
 open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.BQAlgo Matrix in
-/-- ★★★★★ **`90_Pauli`'s PROGRAM SATISFIES THE SPEC ITS OWN FILE WRITES.**
+/-- ★★★★★ **`Pauli`'s PROGRAM SATISFIES THE SPEC ITS OWN FILE WRITES.**
 
 The `ensures` is a bare writer, so the branch is `satisfiesWriter`: the output must be STABILISED by
 the band projector of `|1 ⊕ v⟩_q[0]`.  `satisfiesWriter_of_support` reduces that two-sided statement
@@ -178,7 +178,7 @@ theorem pauli_pre_gives_dim_pos (de : DefEnv) (fuel : Nat) (dim : Nat) (e : List
   simp [SProp'.holds, SExpr.evalF, Ctx.lookupVar, toI] at hn hnd
   omega
 
-/-! ## §5 ★★★★ RUNG 2 — `91_PauliSeq`, THE SPEC OF A **SEQUENCE**
+/-! ## §5 ★★★★ RUNG 2 — `PauliSeq`, THE SPEC OF A **SEQUENCE**
 
 ★ The obligation is now a TENSOR of two band writers, and the channel is a `Com.useq`.  `c_eval` is
 functorial over `useq`, so the two gate actions compose by rewriting twice — the spec-level image of

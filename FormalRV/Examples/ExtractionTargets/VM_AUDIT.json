@@ -1,0 +1,209 @@
+{
+  "scope": "VM admission and hand resource checks on exact compiler outputs. Quantum branches are proved separately in Quantum.lean and tested by test_extraction_targets.py; this audit is not a universal compiler theorem.",
+  "cases": [
+    {
+      "case": "ancilla1000",
+      "sha256": {
+        "qec": "5e0cb76ab6a8638f59af7e0c33f9b085d60aad3104a9f529e3fdcddaee2cac08",
+        "machine": "656fe1f22ff655866f2b65bda200e87338d2b3cb9bf4f77ec10fc819821bdd77",
+        "sysspec": "4f3ea9028c035ee3c297631673647dc8c56997c109387bbe923e57a0c052c58f",
+        "sysprog": "86edcf4c6e7dfd2da1948e310b2476e6627135e8068868d120d3299e39e1e398",
+        "compiler_ast": "d10be3f45d368ee4e85d57c6a642d966aba3ac29bc022da8be85fa7167d045e0"
+      },
+      "machine": {
+        "qubits": 3,
+        "decoders": 1,
+        "factories": 1,
+        "classical_data_bandwidth": 4,
+        "qubit_routing_bandwidth": 6,
+        "ancilla_bandwidth": 2,
+        "max_parallel_gates": 1,
+        "gate1q_ns": 100,
+        "gate2q_ns": 200,
+        "measure_ns": 500,
+        "reset_ns": 1000,
+        "route_latency_ns": 500,
+        "decoder_latency_ns": 2000,
+        "magic_state_latency_ns": 100000,
+        "pauli_frame_update_ns": 100
+      },
+      "audit": {
+        "status": "PASS",
+        "path": "C:\\Users\\yezhu\\Documents\\FormalRV\\FormalRV\\Examples\\ExtractionTargets\\ancilla1000.sysprog",
+        "source_sha256": "86edcf4c6e7dfd2da1948e310b2476e6627135e8068868d120d3299e39e1e398",
+        "final_time_ns": 5500,
+        "peak_qubits": 3,
+        "operations": 10,
+        "reserved_until_ns": 5500,
+        "reserved_peak_qubits": 3,
+        "service_peaks": {
+          "factories": 0,
+          "max_parallel_gates": 1,
+          "decoders": 1,
+          "classical_data_bandwidth": 2,
+          "qubit_routing_bandwidth": 6,
+          "ancilla_bandwidth": 2
+        },
+        "machine": {
+          "qubits": 3,
+          "decoders": 1,
+          "factories": 1,
+          "classical_data_bandwidth": 4,
+          "qubit_routing_bandwidth": 6,
+          "ancilla_bandwidth": 2,
+          "max_parallel_gates": 1,
+          "gate1q_ns": 100,
+          "gate2q_ns": 200,
+          "measure_ns": 500,
+          "reset_ns": 1000,
+          "route_latency_ns": 500,
+          "decoder_latency_ns": 2000,
+          "magic_state_latency_ns": 100000,
+          "pauli_frame_update_ns": 100
+        },
+        "calls": [
+          {
+            "name": "surfaceRoundLogicalAncilla",
+            "start_ns": 1000,
+            "end_ns": 3500,
+            "peak_qubits": 3,
+            "execution_time_ns": 2500,
+            "returned_ancilla_qubits": 0,
+            "service_profile": {
+              "declared": {
+                "max_parallel_gates": 1,
+                "factories": 0,
+                "decoders": 0,
+                "classical_data_bandwidth": 2,
+                "qubit_routing_bandwidth": 6,
+                "ancilla_bandwidth": 1
+              },
+              "implementation_peaks": {
+                "factories": 0,
+                "max_parallel_gates": 1,
+                "decoders": 0,
+                "classical_data_bandwidth": 2,
+                "qubit_routing_bandwidth": 6,
+                "ancilla_bandwidth": 1
+              }
+            },
+            "reserved_peak_qubits": 3,
+            "private_reservation_qubits": 1
+          }
+        ],
+        "reserved_service_peaks": {
+          "factories": 0,
+          "max_parallel_gates": 1,
+          "decoders": 1,
+          "classical_data_bandwidth": 2,
+          "qubit_routing_bandwidth": 6,
+          "ancilla_bandwidth": 2
+        },
+        "gadget_service_profiles_complete": true,
+        "semantics": "resource/protocol simulation; no quantum-state or fault-tolerance proof"
+      }
+    },
+    {
+      "case": "ancilla2000",
+      "sha256": {
+        "qec": "5e0cb76ab6a8638f59af7e0c33f9b085d60aad3104a9f529e3fdcddaee2cac08",
+        "machine": "20e7e438afcc4e586ccaef94c9f9d05fb20d042009eab79b7537c4817057a8a3",
+        "sysspec": "2a4bdb4f684b09a5348a21df80261c3d97cac1110a88be435bb499cdc7e07589",
+        "sysprog": "beb63abf39f870234a6f4432c38380e3053bb40ae99d951414b3d07b2deee775",
+        "compiler_ast": "d10be3f45d368ee4e85d57c6a642d966aba3ac29bc022da8be85fa7167d045e0"
+      },
+      "machine": {
+        "qubits": 3,
+        "decoders": 1,
+        "factories": 1,
+        "classical_data_bandwidth": 4,
+        "qubit_routing_bandwidth": 6,
+        "ancilla_bandwidth": 1,
+        "max_parallel_gates": 1,
+        "gate1q_ns": 100,
+        "gate2q_ns": 200,
+        "measure_ns": 500,
+        "reset_ns": 2000,
+        "route_latency_ns": 500,
+        "decoder_latency_ns": 4000,
+        "magic_state_latency_ns": 100000,
+        "pauli_frame_update_ns": 100
+      },
+      "audit": {
+        "status": "PASS",
+        "path": "C:\\Users\\yezhu\\Documents\\FormalRV\\FormalRV\\Examples\\ExtractionTargets\\ancilla2000.sysprog",
+        "source_sha256": "beb63abf39f870234a6f4432c38380e3053bb40ae99d951414b3d07b2deee775",
+        "final_time_ns": 9500,
+        "peak_qubits": 3,
+        "operations": 10,
+        "reserved_until_ns": 9500,
+        "reserved_peak_qubits": 3,
+        "service_peaks": {
+          "factories": 0,
+          "max_parallel_gates": 1,
+          "decoders": 1,
+          "classical_data_bandwidth": 2,
+          "qubit_routing_bandwidth": 6,
+          "ancilla_bandwidth": 1
+        },
+        "machine": {
+          "qubits": 3,
+          "decoders": 1,
+          "factories": 1,
+          "classical_data_bandwidth": 4,
+          "qubit_routing_bandwidth": 6,
+          "ancilla_bandwidth": 1,
+          "max_parallel_gates": 1,
+          "gate1q_ns": 100,
+          "gate2q_ns": 200,
+          "measure_ns": 500,
+          "reset_ns": 2000,
+          "route_latency_ns": 500,
+          "decoder_latency_ns": 4000,
+          "magic_state_latency_ns": 100000,
+          "pauli_frame_update_ns": 100
+        },
+        "calls": [
+          {
+            "name": "surfaceRoundLogicalAncilla",
+            "start_ns": 2000,
+            "end_ns": 5500,
+            "peak_qubits": 3,
+            "execution_time_ns": 3500,
+            "returned_ancilla_qubits": 0,
+            "service_profile": {
+              "declared": {
+                "max_parallel_gates": 1,
+                "factories": 0,
+                "decoders": 0,
+                "classical_data_bandwidth": 2,
+                "qubit_routing_bandwidth": 6,
+                "ancilla_bandwidth": 1
+              },
+              "implementation_peaks": {
+                "factories": 0,
+                "max_parallel_gates": 1,
+                "decoders": 0,
+                "classical_data_bandwidth": 2,
+                "qubit_routing_bandwidth": 6,
+                "ancilla_bandwidth": 1
+              }
+            },
+            "reserved_peak_qubits": 3,
+            "private_reservation_qubits": 1
+          }
+        ],
+        "reserved_service_peaks": {
+          "factories": 0,
+          "max_parallel_gates": 1,
+          "decoders": 1,
+          "classical_data_bandwidth": 2,
+          "qubit_routing_bandwidth": 6,
+          "ancilla_bandwidth": 1
+        },
+        "gadget_service_profiles_complete": true,
+        "semantics": "resource/protocol simulation; no quantum-state or fault-tolerance proof"
+      }
+    }
+  ]
+}

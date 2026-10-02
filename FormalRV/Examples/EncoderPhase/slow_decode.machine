@@ -1,0 +1,5 @@
+# THE MACHINE THIS LISTING IS COMPILED FOR.  Declared by the SOURCE (its `machine`
+# declaration), with explicit units normalized to ns; demand is checked against it.
+machine { qubits: 3 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 10 bits/us, qubit_routing_bandwidth: 6 qubits/us, ancilla_bandwidth: 14 qubits/us, max_parallel_gates: 2 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 100 ns, reset_ns: 1000 ns, route_latency_ns: 500 ns, decoder_latency_ns: 900 ns, magic_state_latency_ns: 500 ns, pauli_frame_update_ns: 100 ns }
+spec program:
+  resource { qubits: 3 total, runtime: 3800 ns }

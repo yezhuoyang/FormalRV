@@ -1,0 +1,59 @@
+{
+  "scope": "Independent numerical sparse statevector audit; exact correctness is proved separately by the Lean certificates.",
+  "artifacts": {
+    "FormalRV/Examples/EncoderWords/Steane.json": "5004c19a726d2a43e11cb4009d18cd484b663247b6c38ef56451494c28673556",
+    "FormalRV/Examples/EncoderWords/Steane.lean": "8d26ddfa3d65f97d87fd398cb4f83a8160d422d17b65725b55c900afaab99990",
+    "FormalRV/Examples/EncoderWords/Surface3.json": "d820d58e3234d80d6a35b3c52981ba740abc84132892b204968f16d960255f3a",
+    "FormalRV/Examples/EncoderWords/Surface3.lean": "1f139f802447a840b5f41d39c2039fa8acf66de44e658c82271989444b68d98f",
+    "FormalRV/Examples/EncoderWords/Surface5.json": "fac0a1e7e34d0bb658efd9c3685432431cfd68f727f693b9e6703811dee48eae",
+    "FormalRV/Examples/EncoderWords/Surface5.lean": "dc314d0b3d307df6535bd7f2e1fb189ac13326990ec64899b62362ae4839259a",
+    "FormalRV/Examples/EncoderWords/TwoLogical.json": "197c7b20dc6a0073e3e4866c1e3e62d1d97cc74d30d35d2559a5d8b4ffae86e7",
+    "FormalRV/Examples/EncoderWords/TwoLogical.lean": "ca45486929d419fa32de1263500165623d77fa3d45572a70481306daaadfa306"
+  },
+  "cases": [
+    {
+      "name": "Steane",
+      "physical_qubits": 7,
+      "logical_qubits": 1,
+      "gates": 16,
+      "occupied_basis_states": 16,
+      "checked_observables": 7,
+      "norm_squared": 0.9999999999999993,
+      "maximum_observable_error": 0.0,
+      "wrong_phase_error": 1.9999999999999993
+    },
+    {
+      "name": "Surface3",
+      "physical_qubits": 9,
+      "logical_qubits": 1,
+      "gates": 16,
+      "occupied_basis_states": 32,
+      "checked_observables": 9,
+      "norm_squared": 0.9999999999999992,
+      "maximum_observable_error": 0.0,
+      "wrong_phase_error": 1.9999999999999993
+    },
+    {
+      "name": "Surface5",
+      "physical_qubits": 25,
+      "logical_qubits": 1,
+      "gates": 46,
+      "occupied_basis_states": 8192,
+      "checked_observables": 25,
+      "norm_squared": 0.9999999999999979,
+      "maximum_observable_error": 0.0,
+      "wrong_phase_error": 1.999999999999998
+    },
+    {
+      "name": "TwoLogical",
+      "physical_qubits": 6,
+      "logical_qubits": 2,
+      "gates": 11,
+      "occupied_basis_states": 8,
+      "checked_observables": 6,
+      "norm_squared": 0.9999999999999996,
+      "maximum_observable_error": 0.0,
+      "wrong_phase_error": 1.9999999999999996
+    }
+  ]
+}

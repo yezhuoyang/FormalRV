@@ -1,0 +1,3 @@
+program[LogicData: 3, c: 0, ancilla: 0] (Surface[3] LogicData):
+  for 0 <= k < n:
+    pulse(k, k + 1, LogicData)

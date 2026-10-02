@@ -1,0 +1,3 @@
+gadget groverStep[q: anc + n - 2](n, s, anc):
+  groverOracle(n, s, anc) @ id()
+  groverDiffusion(n, anc) @ id()

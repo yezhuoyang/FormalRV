@@ -1,0 +1,2 @@
+program[LogicData: 1, c: 0, ancilla: 0] (Steane[1] LogicData):
+  frame Y[LogicData[0][0]]

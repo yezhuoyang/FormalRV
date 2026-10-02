@@ -1,0 +1,6 @@
+{
+  "FormalRV.QParamSpecSys.ClosedExecutionEpoch": "compiler/_scratch/resource-review/ready-boundary.log",
+  "FormalRV.QParamSpecSys.ClosedExecutionFamilies": "compiler/_scratch/resource-review/ready-boundary-families.log",
+  "FormalRV.QParamSpecSys.ClosedFamilyResources": "compiler/_scratch/resource-review/ready-boundary-resources.log",
+  "FormalRV.Examples.GE2021Readout.OpenRoundControl": "compiler/_scratch/resource-review/open-round-control.log"
+}

@@ -1,0 +1,5 @@
+gadget ccCondAdd[LogicData: 1, c: 5472*bits, ancilla: 5584*bits](bits, qecParam23, qecParam24, ctl, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, Surface[1] LogicData, Surface[0] LogicalAncilla):
+  ccPrepareMaskedConstRead(bits, qecParam23, qecParam24, ctl, rv_database, 0, 0, 0, 0, LogicData, LogicalAncilla)
+  ccAdder(bits, qecParam23, rv_database, 282*bits, 3*bits, 240*bits, 36*bits, LogicData, LogicalAncilla)
+  ccPrepareMaskedConstRead(bits, qecParam23, qecParam24, ctl, rv_database, 5302*bits, 53*bits, 4560*bits, 636*bits, LogicData, LogicalAncilla)
+

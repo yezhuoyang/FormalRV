@@ -1,0 +1,6 @@
+program[data: 4, ancilla: 0, c: 1, syndrome: 0]:
+  @0 ns  measure  basis=Z  data[0]  -> c[0]
+  @1100 ns  c[0] -> decode_syndrome  rounds=1
+  @8100 ns  H  data[3]
+  for 3 <= i < 4 every 19000 ns:
+    @8100 ns  call batch(i-2,0,i-1)

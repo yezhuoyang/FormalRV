@@ -7,7 +7,7 @@
   Owner, 2026-08-21: *"you need to prove the specs of all gadgets, not just the spec for program.
   And using the specs proved for all gadgets to prove the final specs for the program."*
 
-  `FormalRV/Examples/MeasAdder/MeasAdder.prog` defines **eleven** gadgets and, until now, gave none of them an
+  `FormalRV/Examples/MeasAdder/MeasAdderLegacy.prog` defines **eleven** gadgets and, until now, gave none of them an
   obligation — so the program's `clifford: 14*n - 6` was an unexplained closed form.
 
   ## ★★ THE COMPOSITION IS REAL HERE, AND DEEPER THAN GROVER'S
@@ -68,17 +68,17 @@ open FormalRV.Examples.MeasAdder.Spec
 
 /-! ## §1 THE ELEVEN BLOCKS, AS LEAN CONSTANTS -/
 
-qparmspec_def addMeasuredReq  from "FormalRV/Examples/MeasAdder/MeasAdder.spec" for "gidneyAddMeasured"
-qparmspec_def forwardReq      from "FormalRV/Examples/MeasAdder/MeasAdder.spec" for "gidneyForward"
-qparmspec_def forwardPropReq  from "FormalRV/Examples/MeasAdder/MeasAdder.spec" for "gidneyForwardProp"
-qparmspec_def interiorReq     from "FormalRV/Examples/MeasAdder/MeasAdder.spec" for "gidneyInterior"
-qparmspec_def firstReq        from "FormalRV/Examples/MeasAdder/MeasAdder.spec" for "gidneyFirst"
-qparmspec_def lastReq         from "FormalRV/Examples/MeasAdder/MeasAdder.spec" for "gidneyLast"
-qparmspec_def cascadeReq      from "FormalRV/Examples/MeasAdder/MeasAdder.spec" for "finalCxCascade"
-qparmspec_def measReverseReq  from "FormalRV/Examples/MeasAdder/MeasAdder.spec" for "gidneyMeasReverse"
-qparmspec_def lastRevReq      from "FormalRV/Examples/MeasAdder/MeasAdder.spec" for "gidneyMeasLastRev"
-qparmspec_def interiorRevReq  from "FormalRV/Examples/MeasAdder/MeasAdder.spec" for "gidneyMeasInteriorRev"
-qparmspec_def firstRevReq     from "FormalRV/Examples/MeasAdder/MeasAdder.spec" for "gidneyMeasFirstRev"
+qparmspec_def addMeasuredReq  from "FormalRV/Examples/MeasAdder/MeasAdderLegacy.spec" for "gidneyAddMeasured"
+qparmspec_def forwardReq      from "FormalRV/Examples/MeasAdder/MeasAdderLegacy.spec" for "gidneyForward"
+qparmspec_def forwardPropReq  from "FormalRV/Examples/MeasAdder/MeasAdderLegacy.spec" for "gidneyForwardProp"
+qparmspec_def interiorReq     from "FormalRV/Examples/MeasAdder/MeasAdderLegacy.spec" for "gidneyInterior"
+qparmspec_def firstReq        from "FormalRV/Examples/MeasAdder/MeasAdderLegacy.spec" for "gidneyFirst"
+qparmspec_def lastReq         from "FormalRV/Examples/MeasAdder/MeasAdderLegacy.spec" for "gidneyLast"
+qparmspec_def cascadeReq      from "FormalRV/Examples/MeasAdder/MeasAdderLegacy.spec" for "finalCxCascade"
+qparmspec_def measReverseReq  from "FormalRV/Examples/MeasAdder/MeasAdderLegacy.spec" for "gidneyMeasReverse"
+qparmspec_def lastRevReq      from "FormalRV/Examples/MeasAdder/MeasAdderLegacy.spec" for "gidneyMeasLastRev"
+qparmspec_def interiorRevReq  from "FormalRV/Examples/MeasAdder/MeasAdderLegacy.spec" for "gidneyMeasInteriorRev"
+qparmspec_def firstRevReq     from "FormalRV/Examples/MeasAdder/MeasAdderLegacy.spec" for "gidneyMeasFirstRev"
 
 /-- ⚠ ELEVEN DISTINCT UNITS — a reader is entitled to see that `for "<g>"` did not silently return
     the `program` block eleven times. -/
@@ -470,7 +470,7 @@ theorem addMeasured_is_forward_cascade_measReverse (n : Nat) (hn : 2 ≤ n) :
   omega
 
 /-- ★★★★★★ **AND THE PROGRAM'S COLUMN IS THE TOP GADGET'S.**  The program body is
-    `gidneyAddMeasured(n, 3*n)` (`MeasAdder.prog:108`), so `maCost n` and `addMeasuredCost n` are
+    `gidneyAddMeasured(n, 3*n)` (`MeasAdderLegacy.prog:108`), so `maCost n` and `addMeasuredCost n` are
     the same `Cost` — not merely equal numbers, the SAME record. -/
 theorem program_cost_is_the_top_gadget (n : Nat) :
     FormalRV.Examples.MeasAdder.Parsed.maCost n = addMeasuredCost n := rfl

@@ -1,0 +1,3 @@
+gadget futureRead[LogicData: 1, c: 3, ancilla: 0](RecordProbe[1] LogicData):
+  frame on c[2,3) Z[LogicData[0][0]]
+

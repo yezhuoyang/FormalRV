@@ -7,8 +7,8 @@
   moved it to `FormalRV/PPM/Proofs/SmallProgSpecs.lean` — in a commit whose subject was about
   GE2021 and mentioned neither file — and `survey_basis_rows.py`'s own docstring records the cost:
   its six `_correct` theorems went UNSCANNED (`TOTAL proved 57 -> 51`, `basis 35/35 -> 34/35`) and
-  the script still exited 0.  It binds all five of `Corpus/Small/90_Pauli.prog`, `91_PauliSeq`,
-  `92_PauliLoop`, `93_PauliCond` and `94_PauliCall`, its namespace never stopped being
+  the script still exited 0.  It binds all five of `Corpus/Small/Pauli.prog`, `PauliSeq`,
+  `PauliLoop`, `PauliCond` and `PauliCall`, its namespace never stopped being
   `FormalRV.QParamSpec.Basis.Small`, and it imports NOTHING from PPM.
 
   ⚠⚠ **AND WHILE IT WAS DISPLACED IT SILENTLY STOPPED COMPILING.**  `1a71a7de` added
@@ -26,7 +26,7 @@
   program is one `X`, so the source triple can simply be PROVED, and then the `.qppm` obligation
   rests on nothing at all.
 
-  ⇒ with this, `90_Pauli` has every link discharged:
+  ⇒ with this, `Pauli` has every link discharged:
 
   | link | where |
   |---|---|
@@ -57,7 +57,7 @@ import FormalRV.Examples.PauliCond.Proof
 
 namespace FormalRV.Examples.PauliCall
 
--- ★ `constLoad_row` IS PauliCond'S.  `94_PauliCall`'s `loadConst` gadget loads the same
+-- ★ `constLoad_row` IS PauliCond'S.  `PauliCall`'s `loadConst` gadget loads the same
 --   constant the conditional program does, so the row that proves one proves the other;
 --   it is IMPORTED rather than restated, and this `open` is what makes the citation work.
 open FormalRV.Examples.PauliCond (constLoad_row)
@@ -71,11 +71,11 @@ open FormalRV.Framework.BaseCom (c_eval)
 open FormalRV.QParamSpec.BasisRail
 
 
-qparmspec_defs callDefs from "FormalRV/Examples/PauliCall/94_PauliCall.prog"
+qparmspec_defs callDefs from "FormalRV/Examples/PauliCall/PauliCall.prog"
 
-qparmspec_def loadConstReq from "FormalRV/Examples/PauliCall/94_PauliCall.prog" for "loadConst"
+qparmspec_def loadConstReq from "FormalRV/Examples/PauliCall/PauliCall.prog" for "loadConst"
 
-qparmspec_def callProgReq from "FormalRV/Examples/PauliCall/94_PauliCall.prog" for "program"
+qparmspec_def callProgReq from "FormalRV/Examples/PauliCall/PauliCall.prog" for "program"
 
 
 -- ⚠ `call_bit_lookup` / `call_xorN_lookup` DELETED: with the `⊕` spelling nothing resolves a

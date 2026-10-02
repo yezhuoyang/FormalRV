@@ -1,0 +1,2 @@
+gadget envelope[data: 1, ancilla: 3, c: 0, syndrome: 0](q, base) spans 4000 ns:
+  @500 ns  call batch(q, base)

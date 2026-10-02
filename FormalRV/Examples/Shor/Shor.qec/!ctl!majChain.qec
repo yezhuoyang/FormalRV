@@ -1,0 +1,4 @@
+gadget !ctl!majChain[LogicData: m + rec, c: 10212*n, ancilla: 10418*n](n, base, __cw, __anc, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, Surface[m + rec] LogicData, Surface[309*(bits*m) + 1912*(bits^2*m) + 18*m + 9*(m/2)] LogicalAncilla):
+  for 0 <= k < n:
+    !ctl!MAJ(base + 2*k, base + 2*k + 1, base + 2*k + 2, __cw, __anc, rv_database, 10418*k, 103*k, 8976*k, 1236*k, LogicData, LogicalAncilla)
+

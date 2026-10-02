@@ -1,0 +1,13 @@
+spec powerProductRelease:
+  ∀α .
+    requires  addrBase + k ≤ ppBase ∧ ppBase + 2^k ≤ cb
+              ∧ cb + (2^k - k - 1) ≤ dim
+    assumes   {{ Σ z < 2^cb . (Σ a < 2^k . α(z + 2^cb*a) *
+                   (|z⟩_q[0, cb) ⊗ |a⟩_q[addrBase, addrBase + k)
+                    ⊗ |(Σ S < 2^k . ppSpec(k, a, S)*2^S)⟩_q[ppBase, ppBase + 2^k)
+                    ⊗ |0⟩_q[cb, cb + (2^k - k - 1)))) }}
+    ensures   {{ Σ z < 2^cb . (Σ a < 2^k . α(z + 2^cb*a) *
+                   (|z⟩_q[0, cb) ⊗ |a⟩_q[addrBase, addrBase + k)
+                    ⊗ |0⟩_q[ppBase, ppBase + 2^k))) }}
+    outcomes  none
+

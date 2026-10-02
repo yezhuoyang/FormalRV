@@ -1,0 +1,5 @@
+program[data: 0, ancilla: 3, c: 1, syndrome: 1]:
+  @0 ns  request_ancilla  count=2  ancilla[0:1]
+  @1000 ns  call surfaceRoundLogicalAncilla(0, 2, 0)
+  @3500 ns  release_ancilla  count=2  ancilla[0:1]
+  @3500 ns  syndrome[0] -> decode_syndrome  rounds=1

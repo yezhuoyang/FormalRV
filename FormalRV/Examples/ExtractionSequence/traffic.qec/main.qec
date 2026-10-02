@@ -1,0 +1,7 @@
+program[LogicData: 1, c: 0, ancilla: 16] (FiveQubit[1] LogicData):
+  extract LogicData[0][0] rounds=1 using ancilla[0,4) -> syndrome[0,4)
+  decode rounds=1 syndrome[0,4)
+  extract LogicData[0][0] rounds=2 using ancilla[4,12) -> syndrome[4,12)
+  decode rounds=2 syndrome[4,12)
+  extract LogicData[0][0] rounds=1 using ancilla[12,16) -> syndrome[12,16)
+  decode rounds=1 syndrome[12,16)

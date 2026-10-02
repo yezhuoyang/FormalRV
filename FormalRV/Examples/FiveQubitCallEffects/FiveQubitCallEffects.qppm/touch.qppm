@@ -1,0 +1,3 @@
+gadget touch(a):
+  measure Z q[a] -> m[a]
+

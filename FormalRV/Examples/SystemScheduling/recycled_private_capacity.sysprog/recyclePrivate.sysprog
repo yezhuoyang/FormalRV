@@ -1,0 +1,6 @@
+gadget recyclePrivate[data: 0, ancilla: 2, c: 0, syndrome: 0](base) spans 2000 ns:
+  @0 ns  request_ancilla  count=1  ancilla[base]
+  @1000 ns  release_ancilla  count=1  ancilla[base]
+  @1000 ns  request_ancilla  count=1  ancilla[base + 1]
+  @2000 ns  release_ancilla  count=1  ancilla[base + 1]
+

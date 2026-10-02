@@ -1,0 +1,8 @@
+spec djOracle:
+  ∀ x < 2^n .
+  requires   n + 1 ≤ dim
+  assumes    {{ |x⟩_q[0,n) ⊗ |−⟩_q[n] }}
+  ensures    {{ (-1)^(djF(n, a, x)) * ( |x⟩_q[0,n) ⊗ |−⟩_q[n] ) }}
+  outcomes   none
+  resource   { meas: 6·n, frame: 8·n, magicT: 0, synthEps: 0 }
+

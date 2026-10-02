@@ -1,0 +1,5 @@
+program[data: 1, ancilla: 9, c: 0, syndrome: 9]:
+  for 0 <= i < 3 every 3000 ns:
+    @0 ns  call sampleBatch(i%3, 3*i)
+    for 0 <= j < i%3 every 700 ns:
+      @800*(i%3) ns  syndrome[3*i + j] -> decode_syndrome  rounds=1

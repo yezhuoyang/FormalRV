@@ -1,0 +1,17 @@
+code surface d=3
+
+params  n
+
+define bit(e, k)       = (e >> k) % 2
+define xorN(0, x, y)   = 0
+define xorN(k+1, x, y) = xorN(k, x, y) + ((bit(x, k) ⊕ bit(y, k)) * 2^k)
+define andN(0, x, y)   = 0
+define andN(k+1, x, y) = andN(k, x, y) + ((bit(x, k) * bit(y, k)) * 2^k)
+define maj3(u, v, w)   = w ⊕ ((u ⊕ w) * (v ⊕ w))
+define gCarry(0, a, b)   = 0
+define gCarry(k+1, a, b) = maj3(gCarry(k, a, b), bit(b, k), bit(a, k))
+define gAWord(m, a, b) = Σ i < m . ((bit(a, i) ⊕ gCarry(i, a, b)) * 2^i)
+define gBWord(m, a, b) = Σ i < m . ((bit(b, i) ⊕ gCarry(i, a, b)) * 2^i)
+define gCWord(m, a, b) = Σ i < m . (gCarry(i + 1, a, b) * 2^i)
+define gRevC(m, a, b, c) = xorN(m, xorN(m, xorN(m, c, 2 * c), andN(m, a, b)), a)
+

@@ -11,8 +11,8 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Examples.DJ.ArtifactIsTheCompilation
 
-prog_def djProgC from "FormalRV/Examples/DJ/10_DJ.prog"
+prog_def djProgC from "FormalRV/Examples/DJ/DJ.prog"
 
-qppm_file_def djQppm from "FormalRV/Examples/DJ/10_DJ.qppm"
+qppm_file_def djQppm from "FormalRV/Examples/DJ/DJ.qppm"
 
 end FormalRV.Examples.DJ.ArtifactIsTheCompilation

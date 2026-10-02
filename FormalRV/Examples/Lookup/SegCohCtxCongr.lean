@@ -14,7 +14,7 @@
   `QParamMeaning.lean`.  Nothing below fixes `d`, `W`, `dim`, the layout, the table, the `DefEnv`
   or the fuel.
 
-  `lkDefs_u_fresh` discharges the `DefEnv` side condition on `40_Lookup.prog`'s own seven
+  `lkDefs_u_fresh` discharges the `DefEnv` side condition on `Lookup.prog`'s own seven
   `define`s, so `lkCoh_row_at_d2_via_generic : specTriple lkCohReq lkDefs 64 ctx2 10 lkSegC`
   carries NO hypothesis.  `generic_subsumes_CohD2` then inhabits `CohD2`'s own type, twice
   discharged — the control that this really does replace the point lemma.
@@ -176,7 +176,7 @@ theorem var_u_fresh (nm : String) (h : nm ≠ "u") : FreshOff ["u"] (SExpr.var n
 
 ⚠ THE TWO SIDE CONDITIONS ARE HONEST, AND NEITHER IS ABOUT THE CIRCUIT:
 * `hde` — no `define` body in the environment mentions the segment block's own binder `u`.  It is
-  DECIDABLE, and true of `40_Lookup.prog`'s own `lkDefs`.  Without it a `define` could read `u`
+  DECIDABLE, and true of `Lookup.prog`'s own `lkDefs`.  Without it a `define` could read `u`
   and the coherent block's assertions would not be `u`-blind.
 * `hfuel` — `xorLow(…)` is a `define` CALL, and at fuel `0` it evaluates to `0` on both sides,
   which would make the `ensures` agree for the wrong reason. -/
@@ -283,7 +283,7 @@ open FormalRV.Examples.Lookup
 open FormalRV.Examples.Lookup.ListDriverLane
 open FormalRV.Framework
 
-/-- ✅ **`40_Lookup.prog`'s OWN `define` TABLE NEVER MENTIONS `u`** — the seven bodies use
+/-- ✅ **`Lookup.prog`'s OWN `define` TABLE NEVER MENTIONS `u`** — the seven bodies use
     `e k n x b s m ss ps sl off j rows wd` and the array `T`, and nothing else. -/
 theorem lkDefs_u_fresh : DefEnvFresh lkDefs ["u"] := by
   intro p hp s hs

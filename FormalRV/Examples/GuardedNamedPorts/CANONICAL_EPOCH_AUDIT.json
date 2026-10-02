@@ -1,0 +1,1296 @@
+{
+  "date": "2026-09-13",
+  "status": "CANONICAL_GUARDED_EPOCH_RESOURCE_ADMISSION_VERIFIED",
+  "artifacts": {
+    "FormalRV/QParamSpecSys/CanonicalClock": {
+      "source_sha256": "02794eedb89502b4643947c31260f95406d3cf5c9f39c041f5a26c12aae7a5e7",
+      "artifact_sha256": "3644147b1a68988a4de6adb34f4753a2cd51982b7e08f5a3db53ddfbd8a06105",
+      "clean_gates": 8,
+      "seconds": 18.0272796,
+      "log_sha256": "b66f7ef418bfbbc73a11cd5bdadf534df5349b491f159ee55e876126342a7042"
+    },
+    "FormalRV/QParamSpecSys/GuardedEpochResources": {
+      "source_sha256": "b7b06e8c271dd926c1ad36a43293ff35fc67397662fbb816a0f05b8e9fc96457",
+      "artifact_sha256": "c09177dce36c59ed7f92fd8e05360078d5f97d03a5756f9c372c0ef723e95c14",
+      "clean_gates": 4,
+      "seconds": 18.394637,
+      "log_sha256": "dc3de2ea0e666f021bf9fb4312ce3d6b4ac0ad29ebdad3495416935c92369cfa"
+    },
+    "FormalRV/Examples/GuardedNamedPorts/EpochSource": {
+      "source_sha256": "da8ff3213be65cd7e3dacd3de89f623fdd665cbaa11df9a8ca2aa01aa98475d8",
+      "artifact_sha256": "ba9633d51b51ecb1df580f0c6627340b5d2aaa2db007333090f4b730d41d4e0a",
+      "clean_gates": 3,
+      "seconds": 27.1179929,
+      "log_sha256": "02c11e3750829f9f81fca1aa780cf8d47d9916721d69f525f45f1734236679d0"
+    },
+    "FormalRV/Examples/GuardedNamedPorts/EpochResources": {
+      "source_sha256": "6878cdb316d5795afec493e1ffbffe3c339071673428d49531cb5ae4ab9cc06c",
+      "artifact_sha256": "fc0cbeee7c6dd016b3e44e0ee26225f0b600f669128a477676d46b96ace6c893",
+      "clean_gates": 9,
+      "seconds": 21.9000831,
+      "log_sha256": "9c69f75024e77869795d5026be22643a7cce93367429baab724c37f902b4367b"
+    },
+    "FormalRV/QParamSpecSys/CanonicalVerifiedClock": {
+      "source_sha256": "de84729708475feda40c0197ed0d33bab08e27bda55b349f12790febbad2de8b",
+      "artifact_sha256": "011ebdc7d6500504ebda75fcdd35787fd6abf9c7d7c6f4c20d60aab303781db6",
+      "clean_gates": 7,
+      "seconds": 16.0463538,
+      "log_sha256": "cb8d0e3058f4bce3ffe78ddc0fe135cfd00915178c8d7a20d8a69d7bb5464789"
+    },
+    "FormalRV/Audit/Resource/PaperInputs/Surface25CanonicalEpoch": {
+      "source_sha256": "336d15d00fca5422540750c511406f719d8e2707697ec139679aec7b1f7b768d",
+      "artifact_sha256": "61b445755e70a6d745329e045345686b502b7bb68f5e4dfbd3fb3f399fd86625",
+      "clean_gates": 7,
+      "seconds": 26.3474758,
+      "log_sha256": "a3c762fe3eb19ec59532ae8c0dfae9a10ea77a5597344a9153a051632e4831ae"
+    }
+  },
+  "independent_import": {
+    "source_sha256": "5e26d16806e58d99f5a429a0a7a0f4978ce59ac2afa1108f67462a58f1c56f89",
+    "artifact_sha256": "97dc26d7cad77d77358c7c921bcc578d1b9c3b275f6443be834c9a2cc5d24a90",
+    "clean_gates": 17,
+    "seconds": 22.9361263,
+    "log_sha256": "32cc311be0ed7eeecb533f0e14611865b37e5bdf7111a3fc11d66af47832fb8a"
+  },
+  "clean_proof_import_checks": 55,
+  "prior_checkpoints_sha256": {
+    "AUDIT.json": "31576cf9a330c887a88c282849afc78291e254919c65e10be2ef9d19f6044fb7",
+    "BOUNDARY_AUDIT.json": "785dff7e5b490d68f88309e0e4539da62f83043a13e6789da13160d59c8c598c",
+    "HIERARCHY_AUDIT.json": "9fcc932bb97fcbcaf41bf8de95c7a4e7026eddf3db016a6fc7ea178fcb6dbc25",
+    "REGISTRY_AUDIT.json": "54b1f7b654e03346c54b0e7d6dd80d4cb1f76e659a4f9ea0da1006c143f1ea34",
+    "CLOCK_AUDIT.json": "93a083e7d50405801194af9e2a6c1b8c4507ec2cc3915632beff7e23b40a4157",
+    "EPOCH_AUDIT.json": "83d9e6073f284b2f810cb54a0dc1a7f61e8b51b42c5b5785798cf3053427fd5d"
+  },
+  "vm_regressions": 734,
+  "vm_test_log_sha256": "9a6585426da04c404ab25c67ca8fe0352fa8c04cecc007c1fd6da7227cd57ead",
+  "profiles": {
+    "fast": {
+      "source_sha256": "1f0c9094669ba94a055abf027f5541777c5b3978d48376d54464429cf883db2f",
+      "vm": {
+        "source_sha256": "1f0c9094669ba94a055abf027f5541777c5b3978d48376d54464429cf883db2f",
+        "resource_admitted": true,
+        "method": "all dynamic syntactic paths, canonical VM, bounded reference audit",
+        "paths_checked": 4,
+        "guards_checked": 2,
+        "fixed_call_interfaces": 3,
+        "maximum_path_time_ns": 3812,
+        "maximum_path_qubits": 4,
+        "maximum_reserved_until_ns": 4437,
+        "maximum_reserved_qubits": 4,
+        "lower_bound_evidence": {
+          "qubits": 4,
+          "time_ns": 2300,
+          "semantics": "minimum schedule-independent evidence over all dynamic syntactic paths; not a Lean proof"
+        },
+        "paths": [
+          {
+            "guard_choices": [
+              [
+                11,
+                false
+              ],
+              [
+                11,
+                false
+              ]
+            ],
+            "guard_occurrences": [
+              {
+                "line": 11,
+                "choice": false,
+                "scope": {
+                  "n": 0,
+                  "q": 1,
+                  "base": 0
+                },
+                "offset_ns": 2437,
+                "call_stack": [
+                  "batch@2437ns",
+                  "j=0",
+                  "optional@2437ns"
+                ]
+              },
+              {
+                "line": 11,
+                "choice": false,
+                "scope": {
+                  "n": 0,
+                  "q": 2,
+                  "base": 0
+                },
+                "offset_ns": 3437,
+                "call_stack": [
+                  "batch@2437ns",
+                  "j=1",
+                  "optional@3437ns"
+                ]
+              }
+            ],
+            "final_time_ns": 3687,
+            "peak_qubits": 4,
+            "reserved_until_ns": 4437,
+            "reserved_peak_qubits": 4,
+            "lower_bound_evidence": {
+              "qubits": 4,
+              "causal_time_ns": 2300,
+              "service_time_ns": {
+                "factories": 0,
+                "max_parallel_gates": 63,
+                "decoders": 2000,
+                "classical_data_bandwidth": 1300,
+                "qubit_routing_bandwidth": 0,
+                "ancilla_bandwidth": 0
+              },
+              "time_ns": 2300,
+              "semantics": "schedule-independent evidence; not a Lean proof"
+            }
+          },
+          {
+            "guard_choices": [
+              [
+                11,
+                false
+              ],
+              [
+                11,
+                true
+              ]
+            ],
+            "guard_occurrences": [
+              {
+                "line": 11,
+                "choice": false,
+                "scope": {
+                  "n": 0,
+                  "q": 1,
+                  "base": 0
+                },
+                "offset_ns": 2437,
+                "call_stack": [
+                  "batch@2437ns",
+                  "j=0",
+                  "optional@2437ns"
+                ]
+              },
+              {
+                "line": 11,
+                "choice": true,
+                "scope": {
+                  "n": 0,
+                  "q": 2,
+                  "base": 0
+                },
+                "offset_ns": 3437,
+                "call_stack": [
+                  "batch@2437ns",
+                  "j=1",
+                  "optional@3437ns"
+                ]
+              }
+            ],
+            "final_time_ns": 3812,
+            "peak_qubits": 4,
+            "reserved_until_ns": 4437,
+            "reserved_peak_qubits": 4,
+            "lower_bound_evidence": {
+              "qubits": 4,
+              "causal_time_ns": 2300,
+              "service_time_ns": {
+                "factories": 0,
+                "max_parallel_gates": 125,
+                "decoders": 2000,
+                "classical_data_bandwidth": 1300,
+                "qubit_routing_bandwidth": 0,
+                "ancilla_bandwidth": 0
+              },
+              "time_ns": 2300,
+              "semantics": "schedule-independent evidence; not a Lean proof"
+            }
+          },
+          {
+            "guard_choices": [
+              [
+                11,
+                true
+              ],
+              [
+                11,
+                false
+              ]
+            ],
+            "guard_occurrences": [
+              {
+                "line": 11,
+                "choice": true,
+                "scope": {
+                  "n": 0,
+                  "q": 1,
+                  "base": 0
+                },
+                "offset_ns": 2437,
+                "call_stack": [
+                  "batch@2437ns",
+                  "j=0",
+                  "optional@2437ns"
+                ]
+              },
+              {
+                "line": 11,
+                "choice": false,
+                "scope": {
+                  "n": 0,
+                  "q": 2,
+                  "base": 0
+                },
+                "offset_ns": 3437,
+                "call_stack": [
+                  "batch@2437ns",
+                  "j=1",
+                  "optional@3437ns"
+                ]
+              }
+            ],
+            "final_time_ns": 3687,
+            "peak_qubits": 4,
+            "reserved_until_ns": 4437,
+            "reserved_peak_qubits": 4,
+            "lower_bound_evidence": {
+              "qubits": 4,
+              "causal_time_ns": 2300,
+              "service_time_ns": {
+                "factories": 0,
+                "max_parallel_gates": 125,
+                "decoders": 2000,
+                "classical_data_bandwidth": 1300,
+                "qubit_routing_bandwidth": 0,
+                "ancilla_bandwidth": 0
+              },
+              "time_ns": 2300,
+              "semantics": "schedule-independent evidence; not a Lean proof"
+            }
+          },
+          {
+            "guard_choices": [
+              [
+                11,
+                true
+              ],
+              [
+                11,
+                true
+              ]
+            ],
+            "guard_occurrences": [
+              {
+                "line": 11,
+                "choice": true,
+                "scope": {
+                  "n": 0,
+                  "q": 1,
+                  "base": 0
+                },
+                "offset_ns": 2437,
+                "call_stack": [
+                  "batch@2437ns",
+                  "j=0",
+                  "optional@2437ns"
+                ]
+              },
+              {
+                "line": 11,
+                "choice": true,
+                "scope": {
+                  "n": 0,
+                  "q": 2,
+                  "base": 0
+                },
+                "offset_ns": 3437,
+                "call_stack": [
+                  "batch@2437ns",
+                  "j=1",
+                  "optional@3437ns"
+                ]
+              }
+            ],
+            "final_time_ns": 3812,
+            "peak_qubits": 4,
+            "reserved_until_ns": 4437,
+            "reserved_peak_qubits": 4,
+            "lower_bound_evidence": {
+              "qubits": 4,
+              "causal_time_ns": 2300,
+              "service_time_ns": {
+                "factories": 0,
+                "max_parallel_gates": 188,
+                "decoders": 2000,
+                "classical_data_bandwidth": 1300,
+                "qubit_routing_bandwidth": 0,
+                "ancilla_bandwidth": 0
+              },
+              "time_ns": 2300,
+              "semantics": "schedule-independent evidence; not a Lean proof"
+            }
+          }
+        ]
+      },
+      "written_upper_ns": 4437,
+      "written_lower_ns": 2000,
+      "lean_recursive_source_assembly": true,
+      "lean_whole_delayed_program_physical_admission": true,
+      "lean_source_paths_inhabited": true,
+      "lean_machine_program_and_named_gadget_specs_bound": true,
+      "lean_whole_path_ssa": true,
+      "lean_parameter_and_register_bounds": true
+    },
+    "slow": {
+      "source_sha256": "a4d197b2816e986236441cc6ddb01dac0a91fe9c6f1b54a5374c4ccb33b29eb9",
+      "vm": {
+        "source_sha256": "a4d197b2816e986236441cc6ddb01dac0a91fe9c6f1b54a5374c4ccb33b29eb9",
+        "resource_admitted": true,
+        "method": "all dynamic syntactic paths, canonical VM, bounded reference audit",
+        "paths_checked": 4,
+        "guards_checked": 2,
+        "fixed_call_interfaces": 3,
+        "maximum_path_time_ns": 20778,
+        "maximum_path_qubits": 4,
+        "maximum_reserved_until_ns": 21303,
+        "maximum_reserved_qubits": 4,
+        "lower_bound_evidence": {
+          "qubits": 4,
+          "time_ns": 8100,
+          "semantics": "minimum schedule-independent evidence over all dynamic syntactic paths; not a Lean proof"
+        },
+        "paths": [
+          {
+            "guard_choices": [
+              [
+                11,
+                false
+              ],
+              [
+                11,
+                false
+              ]
+            ],
+            "guard_occurrences": [
+              {
+                "line": 11,
+                "choice": false,
+                "scope": {
+                  "n": 0,
+                  "q": 1,
+                  "base": 0
+                },
+                "offset_ns": 18103,
+                "call_stack": [
+                  "batch@18103ns",
+                  "j=0",
+                  "optional@18103ns"
+                ]
+              },
+              {
+                "line": 11,
+                "choice": false,
+                "scope": {
+                  "n": 0,
+                  "q": 2,
+                  "base": 0
+                },
+                "offset_ns": 19703,
+                "call_stack": [
+                  "batch@18103ns",
+                  "j=1",
+                  "optional@19703ns"
+                ]
+              }
+            ],
+            "final_time_ns": 20503,
+            "peak_qubits": 4,
+            "reserved_until_ns": 21303,
+            "reserved_peak_qubits": 4,
+            "lower_bound_evidence": {
+              "qubits": 4,
+              "causal_time_ns": 8100,
+              "service_time_ns": {
+                "factories": 0,
+                "max_parallel_gates": 138,
+                "decoders": 7000,
+                "classical_data_bandwidth": 5650,
+                "qubit_routing_bandwidth": 0,
+                "ancilla_bandwidth": 0
+              },
+              "time_ns": 8100,
+              "semantics": "schedule-independent evidence; not a Lean proof"
+            }
+          },
+          {
+            "guard_choices": [
+              [
+                11,
+                false
+              ],
+              [
+                11,
+                true
+              ]
+            ],
+            "guard_occurrences": [
+              {
+                "line": 11,
+                "choice": false,
+                "scope": {
+                  "n": 0,
+                  "q": 1,
+                  "base": 0
+                },
+                "offset_ns": 18103,
+                "call_stack": [
+                  "batch@18103ns",
+                  "j=0",
+                  "optional@18103ns"
+                ]
+              },
+              {
+                "line": 11,
+                "choice": true,
+                "scope": {
+                  "n": 0,
+                  "q": 2,
+                  "base": 0
+                },
+                "offset_ns": 19703,
+                "call_stack": [
+                  "batch@18103ns",
+                  "j=1",
+                  "optional@19703ns"
+                ]
+              }
+            ],
+            "final_time_ns": 20778,
+            "peak_qubits": 4,
+            "reserved_until_ns": 21303,
+            "reserved_peak_qubits": 4,
+            "lower_bound_evidence": {
+              "qubits": 4,
+              "causal_time_ns": 8100,
+              "service_time_ns": {
+                "factories": 0,
+                "max_parallel_gates": 275,
+                "decoders": 7000,
+                "classical_data_bandwidth": 5650,
+                "qubit_routing_bandwidth": 0,
+                "ancilla_bandwidth": 0
+              },
+              "time_ns": 8100,
+              "semantics": "schedule-independent evidence; not a Lean proof"
+            }
+          },
+          {
+            "guard_choices": [
+              [
+                11,
+                true
+              ],
+              [
+                11,
+                false
+              ]
+            ],
+            "guard_occurrences": [
+              {
+                "line": 11,
+                "choice": true,
+                "scope": {
+                  "n": 0,
+                  "q": 1,
+                  "base": 0
+                },
+                "offset_ns": 18103,
+                "call_stack": [
+                  "batch@18103ns",
+                  "j=0",
+                  "optional@18103ns"
+                ]
+              },
+              {
+                "line": 11,
+                "choice": false,
+                "scope": {
+                  "n": 0,
+                  "q": 2,
+                  "base": 0
+                },
+                "offset_ns": 19703,
+                "call_stack": [
+                  "batch@18103ns",
+                  "j=1",
+                  "optional@19703ns"
+                ]
+              }
+            ],
+            "final_time_ns": 20503,
+            "peak_qubits": 4,
+            "reserved_until_ns": 21303,
+            "reserved_peak_qubits": 4,
+            "lower_bound_evidence": {
+              "qubits": 4,
+              "causal_time_ns": 8100,
+              "service_time_ns": {
+                "factories": 0,
+                "max_parallel_gates": 275,
+                "decoders": 7000,
+                "classical_data_bandwidth": 5650,
+                "qubit_routing_bandwidth": 0,
+                "ancilla_bandwidth": 0
+              },
+              "time_ns": 8100,
+              "semantics": "schedule-independent evidence; not a Lean proof"
+            }
+          },
+          {
+            "guard_choices": [
+              [
+                11,
+                true
+              ],
+              [
+                11,
+                true
+              ]
+            ],
+            "guard_occurrences": [
+              {
+                "line": 11,
+                "choice": true,
+                "scope": {
+                  "n": 0,
+                  "q": 1,
+                  "base": 0
+                },
+                "offset_ns": 18103,
+                "call_stack": [
+                  "batch@18103ns",
+                  "j=0",
+                  "optional@18103ns"
+                ]
+              },
+              {
+                "line": 11,
+                "choice": true,
+                "scope": {
+                  "n": 0,
+                  "q": 2,
+                  "base": 0
+                },
+                "offset_ns": 19703,
+                "call_stack": [
+                  "batch@18103ns",
+                  "j=1",
+                  "optional@19703ns"
+                ]
+              }
+            ],
+            "final_time_ns": 20778,
+            "peak_qubits": 4,
+            "reserved_until_ns": 21303,
+            "reserved_peak_qubits": 4,
+            "lower_bound_evidence": {
+              "qubits": 4,
+              "causal_time_ns": 8100,
+              "service_time_ns": {
+                "factories": 0,
+                "max_parallel_gates": 413,
+                "decoders": 7000,
+                "classical_data_bandwidth": 5650,
+                "qubit_routing_bandwidth": 0,
+                "ancilla_bandwidth": 0
+              },
+              "time_ns": 8100,
+              "semantics": "schedule-independent evidence; not a Lean proof"
+            }
+          }
+        ]
+      },
+      "written_upper_ns": 21303,
+      "written_lower_ns": 7000,
+      "lean_recursive_source_assembly": true,
+      "lean_whole_delayed_program_physical_admission": true,
+      "lean_source_paths_inhabited": true,
+      "lean_machine_program_and_named_gadget_specs_bound": true,
+      "lean_whole_path_ssa": true,
+      "lean_parameter_and_register_bounds": true
+    }
+  },
+  "large_component": {
+    "source_sha256": "0184935cf905e7ba0ca1a698260addb3f875a180a8ee84a7bb59c327bb58de42",
+    "delta_ns": 137,
+    "seconds": 5.577211599971633,
+    "simulation": {
+      "status": "PASS",
+      "path": "C:\\Users\\yezhu\\AppData\\Local\\Temp\\tmpdl1fa13x\\repeat21_epoch.sysprog",
+      "source_sha256": "64c68445a5aa11c0e96f022fb6b3e38635f8823ddf4c9a9a1e1c4f9f160fa712",
+      "lower_bound_evidence": {
+        "qubits": 625,
+        "causal_time_ns": 10550,
+        "service_time_ns": {
+          "factories": 0,
+          "max_parallel_gates": 41935,
+          "decoders": 26250,
+          "classical_data_bandwidth": 215972,
+          "qubit_routing_bandwidth": 3969000,
+          "ancilla_bandwidth": 819000
+        },
+        "time_ns": 3969000,
+        "semantics": "schedule-independent evidence; not a Lean proof"
+      },
+      "final_time_ns": 4455812,
+      "peak_qubits": 1133,
+      "operations": 109389,
+      "reserved_until_ns": 4455812,
+      "reserved_peak_qubits": 1133,
+      "service_peaks": {
+        "factories": 0,
+        "max_parallel_gates": 4,
+        "decoders": 1,
+        "classical_data_bandwidth": 63,
+        "qubit_routing_bandwidth": 16,
+        "ancilla_bandwidth": 16
+      },
+      "machine": {
+        "qubits": 1000000,
+        "decoders": 8,
+        "factories": 6,
+        "classical_data_bandwidth": 128,
+        "qubit_routing_bandwidth": 16,
+        "ancilla_bandwidth": 16,
+        "max_parallel_gates": 64,
+        "gate1q_ns": 25,
+        "gate2q_ns": 50,
+        "measure_ns": 550,
+        "reset_ns": 250,
+        "route_latency_ns": 1000,
+        "decoder_latency_ns": 10000,
+        "magic_state_latency_ns": 150000,
+        "pauli_frame_update_ns": 25
+      },
+      "calls": [
+        {
+          "name": "surfaceRound",
+          "start_ns": 137,
+          "end_ns": 202312,
+          "peak_qubits": 1133,
+          "execution_time_ns": 202175,
+          "returned_ancilla_qubits": 0,
+          "service_profile": {
+            "declared": {
+              "max_parallel_gates": 64,
+              "factories": 0,
+              "decoders": 0,
+              "classical_data_bandwidth": 128,
+              "qubit_routing_bandwidth": 16,
+              "ancilla_bandwidth": 16
+            },
+            "implementation_peaks": {
+              "factories": 0,
+              "max_parallel_gates": 4,
+              "decoders": 0,
+              "classical_data_bandwidth": 10,
+              "qubit_routing_bandwidth": 16,
+              "ancilla_bandwidth": 16
+            }
+          },
+          "reserved_peak_qubits": 1133,
+          "private_reservation_qubits": 508
+        },
+        {
+          "name": "surfaceRound",
+          "start_ns": 212312,
+          "end_ns": 414487,
+          "peak_qubits": 1133,
+          "execution_time_ns": 202175,
+          "returned_ancilla_qubits": 0,
+          "service_profile": {
+            "declared": {
+              "max_parallel_gates": 64,
+              "factories": 0,
+              "decoders": 0,
+              "classical_data_bandwidth": 128,
+              "qubit_routing_bandwidth": 16,
+              "ancilla_bandwidth": 16
+            },
+            "implementation_peaks": {
+              "factories": 0,
+              "max_parallel_gates": 4,
+              "decoders": 0,
+              "classical_data_bandwidth": 10,
+              "qubit_routing_bandwidth": 16,
+              "ancilla_bandwidth": 16
+            }
+          },
+          "reserved_peak_qubits": 1133,
+          "private_reservation_qubits": 508
+        },
+        {
+          "name": "surfaceRound",
+          "start_ns": 424487,
+          "end_ns": 626662,
+          "peak_qubits": 1133,
+          "execution_time_ns": 202175,
+          "returned_ancilla_qubits": 0,
+          "service_profile": {
+            "declared": {
+              "max_parallel_gates": 64,
+              "factories": 0,
+              "decoders": 0,
+              "classical_data_bandwidth": 128,
+              "qubit_routing_bandwidth": 16,
+              "ancilla_bandwidth": 16
+            },
+            "implementation_peaks": {
+              "factories": 0,
+              "max_parallel_gates": 4,
+              "decoders": 0,
+              "classical_data_bandwidth": 10,
+              "qubit_routing_bandwidth": 16,
+              "ancilla_bandwidth": 16
+            }
+          },
+          "reserved_peak_qubits": 1133,
+          "private_reservation_qubits": 508
+        },
+        {
+          "name": "surfaceRound",
+          "start_ns": 636662,
+          "end_ns": 838837,
+          "peak_qubits": 1133,
+          "execution_time_ns": 202175,
+          "returned_ancilla_qubits": 0,
+          "service_profile": {
+            "declared": {
+              "max_parallel_gates": 64,
+              "factories": 0,
+              "decoders": 0,
+              "classical_data_bandwidth": 128,
+              "qubit_routing_bandwidth": 16,
+              "ancilla_bandwidth": 16
+            },
+            "implementation_peaks": {
+              "factories": 0,
+              "max_parallel_gates": 4,
+              "decoders": 0,
+              "classical_data_bandwidth": 10,
+              "qubit_routing_bandwidth": 16,
+              "ancilla_bandwidth": 16
+            }
+          },
+          "reserved_peak_qubits": 1133,
+          "private_reservation_qubits": 508
+        },
+        {
+          "name": "surfaceRound",
+          "start_ns": 848837,
+          "end_ns": 1051012,
+          "peak_qubits": 1133,
+          "execution_time_ns": 202175,
+          "returned_ancilla_qubits": 0,
+          "service_profile": {
+            "declared": {
+              "max_parallel_gates": 64,
+              "factories": 0,
+              "decoders": 0,
+              "classical_data_bandwidth": 128,
+              "qubit_routing_bandwidth": 16,
+              "ancilla_bandwidth": 16
+            },
+            "implementation_peaks": {
+              "factories": 0,
+              "max_parallel_gates": 4,
+              "decoders": 0,
+              "classical_data_bandwidth": 10,
+              "qubit_routing_bandwidth": 16,
+              "ancilla_bandwidth": 16
+            }
+          },
+          "reserved_peak_qubits": 1133,
+          "private_reservation_qubits": 508
+        },
+        {
+          "name": "surfaceRound",
+          "start_ns": 1061012,
+          "end_ns": 1263187,
+          "peak_qubits": 1133,
+          "execution_time_ns": 202175,
+          "returned_ancilla_qubits": 0,
+          "service_profile": {
+            "declared": {
+              "max_parallel_gates": 64,
+              "factories": 0,
+              "decoders": 0,
+              "classical_data_bandwidth": 128,
+              "qubit_routing_bandwidth": 16,
+              "ancilla_bandwidth": 16
+            },
+            "implementation_peaks": {
+              "factories": 0,
+              "max_parallel_gates": 4,
+              "decoders": 0,
+              "classical_data_bandwidth": 10,
+              "qubit_routing_bandwidth": 16,
+              "ancilla_bandwidth": 16
+            }
+          },
+          "reserved_peak_qubits": 1133,
+          "private_reservation_qubits": 508
+        },
+        {
+          "name": "surfaceRound",
+          "start_ns": 1273187,
+          "end_ns": 1475362,
+          "peak_qubits": 1133,
+          "execution_time_ns": 202175,
+          "returned_ancilla_qubits": 0,
+          "service_profile": {
+            "declared": {
+              "max_parallel_gates": 64,
+              "factories": 0,
+              "decoders": 0,
+              "classical_data_bandwidth": 128,
+              "qubit_routing_bandwidth": 16,
+              "ancilla_bandwidth": 16
+            },
+            "implementation_peaks": {
+              "factories": 0,
+              "max_parallel_gates": 4,
+              "decoders": 0,
+              "classical_data_bandwidth": 10,
+              "qubit_routing_bandwidth": 16,
+              "ancilla_bandwidth": 16
+            }
+          },
+          "reserved_peak_qubits": 1133,
+          "private_reservation_qubits": 508
+        },
+        {
+          "name": "surfaceRound",
+          "start_ns": 1485362,
+          "end_ns": 1687537,
+          "peak_qubits": 1133,
+          "execution_time_ns": 202175,
+          "returned_ancilla_qubits": 0,
+          "service_profile": {
+            "declared": {
+              "max_parallel_gates": 64,
+              "factories": 0,
+              "decoders": 0,
+              "classical_data_bandwidth": 128,
+              "qubit_routing_bandwidth": 16,
+              "ancilla_bandwidth": 16
+            },
+            "implementation_peaks": {
+              "factories": 0,
+              "max_parallel_gates": 4,
+              "decoders": 0,
+              "classical_data_bandwidth": 10,
+              "qubit_routing_bandwidth": 16,
+              "ancilla_bandwidth": 16
+            }
+          },
+          "reserved_peak_qubits": 1133,
+          "private_reservation_qubits": 508
+        },
+        {
+          "name": "surfaceRound",
+          "start_ns": 1697537,
+          "end_ns": 1899712,
+          "peak_qubits": 1133,
+          "execution_time_ns": 202175,
+          "returned_ancilla_qubits": 0,
+          "service_profile": {
+            "declared": {
+              "max_parallel_gates": 64,
+              "factories": 0,
+              "decoders": 0,
+              "classical_data_bandwidth": 128,
+              "qubit_routing_bandwidth": 16,
+              "ancilla_bandwidth": 16
+            },
+            "implementation_peaks": {
+              "factories": 0,
+              "max_parallel_gates": 4,
+              "decoders": 0,
+              "classical_data_bandwidth": 10,
+              "qubit_routing_bandwidth": 16,
+              "ancilla_bandwidth": 16
+            }
+          },
+          "reserved_peak_qubits": 1133,
+          "private_reservation_qubits": 508
+        },
+        {
+          "name": "surfaceRound",
+          "start_ns": 1909712,
+          "end_ns": 2111887,
+          "peak_qubits": 1133,
+          "execution_time_ns": 202175,
+          "returned_ancilla_qubits": 0,
+          "service_profile": {
+            "declared": {
+              "max_parallel_gates": 64,
+              "factories": 0,
+              "decoders": 0,
+              "classical_data_bandwidth": 128,
+              "qubit_routing_bandwidth": 16,
+              "ancilla_bandwidth": 16
+            },
+            "implementation_peaks": {
+              "factories": 0,
+              "max_parallel_gates": 4,
+              "decoders": 0,
+              "classical_data_bandwidth": 10,
+              "qubit_routing_bandwidth": 16,
+              "ancilla_bandwidth": 16
+            }
+          },
+          "reserved_peak_qubits": 1133,
+          "private_reservation_qubits": 508
+        },
+        {
+          "name": "surfaceRound",
+          "start_ns": 2121887,
+          "end_ns": 2324062,
+          "peak_qubits": 1133,
+          "execution_time_ns": 202175,
+          "returned_ancilla_qubits": 0,
+          "service_profile": {
+            "declared": {
+              "max_parallel_gates": 64,
+              "factories": 0,
+              "decoders": 0,
+              "classical_data_bandwidth": 128,
+              "qubit_routing_bandwidth": 16,
+              "ancilla_bandwidth": 16
+            },
+            "implementation_peaks": {
+              "factories": 0,
+              "max_parallel_gates": 4,
+              "decoders": 0,
+              "classical_data_bandwidth": 10,
+              "qubit_routing_bandwidth": 16,
+              "ancilla_bandwidth": 16
+            }
+          },
+          "reserved_peak_qubits": 1133,
+          "private_reservation_qubits": 508
+        },
+        {
+          "name": "surfaceRound",
+          "start_ns": 2334062,
+          "end_ns": 2536237,
+          "peak_qubits": 1133,
+          "execution_time_ns": 202175,
+          "returned_ancilla_qubits": 0,
+          "service_profile": {
+            "declared": {
+              "max_parallel_gates": 64,
+              "factories": 0,
+              "decoders": 0,
+              "classical_data_bandwidth": 128,
+              "qubit_routing_bandwidth": 16,
+              "ancilla_bandwidth": 16
+            },
+            "implementation_peaks": {
+              "factories": 0,
+              "max_parallel_gates": 4,
+              "decoders": 0,
+              "classical_data_bandwidth": 10,
+              "qubit_routing_bandwidth": 16,
+              "ancilla_bandwidth": 16
+            }
+          },
+          "reserved_peak_qubits": 1133,
+          "private_reservation_qubits": 508
+        },
+        {
+          "name": "surfaceRound",
+          "start_ns": 2546237,
+          "end_ns": 2748412,
+          "peak_qubits": 1133,
+          "execution_time_ns": 202175,
+          "returned_ancilla_qubits": 0,
+          "service_profile": {
+            "declared": {
+              "max_parallel_gates": 64,
+              "factories": 0,
+              "decoders": 0,
+              "classical_data_bandwidth": 128,
+              "qubit_routing_bandwidth": 16,
+              "ancilla_bandwidth": 16
+            },
+            "implementation_peaks": {
+              "factories": 0,
+              "max_parallel_gates": 4,
+              "decoders": 0,
+              "classical_data_bandwidth": 10,
+              "qubit_routing_bandwidth": 16,
+              "ancilla_bandwidth": 16
+            }
+          },
+          "reserved_peak_qubits": 1133,
+          "private_reservation_qubits": 508
+        },
+        {
+          "name": "surfaceRound",
+          "start_ns": 2758412,
+          "end_ns": 2960587,
+          "peak_qubits": 1133,
+          "execution_time_ns": 202175,
+          "returned_ancilla_qubits": 0,
+          "service_profile": {
+            "declared": {
+              "max_parallel_gates": 64,
+              "factories": 0,
+              "decoders": 0,
+              "classical_data_bandwidth": 128,
+              "qubit_routing_bandwidth": 16,
+              "ancilla_bandwidth": 16
+            },
+            "implementation_peaks": {
+              "factories": 0,
+              "max_parallel_gates": 4,
+              "decoders": 0,
+              "classical_data_bandwidth": 10,
+              "qubit_routing_bandwidth": 16,
+              "ancilla_bandwidth": 16
+            }
+          },
+          "reserved_peak_qubits": 1133,
+          "private_reservation_qubits": 508
+        },
+        {
+          "name": "surfaceRound",
+          "start_ns": 2970587,
+          "end_ns": 3172762,
+          "peak_qubits": 1133,
+          "execution_time_ns": 202175,
+          "returned_ancilla_qubits": 0,
+          "service_profile": {
+            "declared": {
+              "max_parallel_gates": 64,
+              "factories": 0,
+              "decoders": 0,
+              "classical_data_bandwidth": 128,
+              "qubit_routing_bandwidth": 16,
+              "ancilla_bandwidth": 16
+            },
+            "implementation_peaks": {
+              "factories": 0,
+              "max_parallel_gates": 4,
+              "decoders": 0,
+              "classical_data_bandwidth": 10,
+              "qubit_routing_bandwidth": 16,
+              "ancilla_bandwidth": 16
+            }
+          },
+          "reserved_peak_qubits": 1133,
+          "private_reservation_qubits": 508
+        },
+        {
+          "name": "surfaceRound",
+          "start_ns": 3182762,
+          "end_ns": 3384937,
+          "peak_qubits": 1133,
+          "execution_time_ns": 202175,
+          "returned_ancilla_qubits": 0,
+          "service_profile": {
+            "declared": {
+              "max_parallel_gates": 64,
+              "factories": 0,
+              "decoders": 0,
+              "classical_data_bandwidth": 128,
+              "qubit_routing_bandwidth": 16,
+              "ancilla_bandwidth": 16
+            },
+            "implementation_peaks": {
+              "factories": 0,
+              "max_parallel_gates": 4,
+              "decoders": 0,
+              "classical_data_bandwidth": 10,
+              "qubit_routing_bandwidth": 16,
+              "ancilla_bandwidth": 16
+            }
+          },
+          "reserved_peak_qubits": 1133,
+          "private_reservation_qubits": 508
+        },
+        {
+          "name": "surfaceRound",
+          "start_ns": 3394937,
+          "end_ns": 3597112,
+          "peak_qubits": 1133,
+          "execution_time_ns": 202175,
+          "returned_ancilla_qubits": 0,
+          "service_profile": {
+            "declared": {
+              "max_parallel_gates": 64,
+              "factories": 0,
+              "decoders": 0,
+              "classical_data_bandwidth": 128,
+              "qubit_routing_bandwidth": 16,
+              "ancilla_bandwidth": 16
+            },
+            "implementation_peaks": {
+              "factories": 0,
+              "max_parallel_gates": 4,
+              "decoders": 0,
+              "classical_data_bandwidth": 10,
+              "qubit_routing_bandwidth": 16,
+              "ancilla_bandwidth": 16
+            }
+          },
+          "reserved_peak_qubits": 1133,
+          "private_reservation_qubits": 508
+        },
+        {
+          "name": "surfaceRound",
+          "start_ns": 3607112,
+          "end_ns": 3809287,
+          "peak_qubits": 1133,
+          "execution_time_ns": 202175,
+          "returned_ancilla_qubits": 0,
+          "service_profile": {
+            "declared": {
+              "max_parallel_gates": 64,
+              "factories": 0,
+              "decoders": 0,
+              "classical_data_bandwidth": 128,
+              "qubit_routing_bandwidth": 16,
+              "ancilla_bandwidth": 16
+            },
+            "implementation_peaks": {
+              "factories": 0,
+              "max_parallel_gates": 4,
+              "decoders": 0,
+              "classical_data_bandwidth": 10,
+              "qubit_routing_bandwidth": 16,
+              "ancilla_bandwidth": 16
+            }
+          },
+          "reserved_peak_qubits": 1133,
+          "private_reservation_qubits": 508
+        },
+        {
+          "name": "surfaceRound",
+          "start_ns": 3819287,
+          "end_ns": 4021462,
+          "peak_qubits": 1133,
+          "execution_time_ns": 202175,
+          "returned_ancilla_qubits": 0,
+          "service_profile": {
+            "declared": {
+              "max_parallel_gates": 64,
+              "factories": 0,
+              "decoders": 0,
+              "classical_data_bandwidth": 128,
+              "qubit_routing_bandwidth": 16,
+              "ancilla_bandwidth": 16
+            },
+            "implementation_peaks": {
+              "factories": 0,
+              "max_parallel_gates": 4,
+              "decoders": 0,
+              "classical_data_bandwidth": 10,
+              "qubit_routing_bandwidth": 16,
+              "ancilla_bandwidth": 16
+            }
+          },
+          "reserved_peak_qubits": 1133,
+          "private_reservation_qubits": 508
+        },
+        {
+          "name": "surfaceRound",
+          "start_ns": 4031462,
+          "end_ns": 4233637,
+          "peak_qubits": 1133,
+          "execution_time_ns": 202175,
+          "returned_ancilla_qubits": 0,
+          "service_profile": {
+            "declared": {
+              "max_parallel_gates": 64,
+              "factories": 0,
+              "decoders": 0,
+              "classical_data_bandwidth": 128,
+              "qubit_routing_bandwidth": 16,
+              "ancilla_bandwidth": 16
+            },
+            "implementation_peaks": {
+              "factories": 0,
+              "max_parallel_gates": 4,
+              "decoders": 0,
+              "classical_data_bandwidth": 10,
+              "qubit_routing_bandwidth": 16,
+              "ancilla_bandwidth": 16
+            }
+          },
+          "reserved_peak_qubits": 1133,
+          "private_reservation_qubits": 508
+        },
+        {
+          "name": "surfaceRound",
+          "start_ns": 4243637,
+          "end_ns": 4445812,
+          "peak_qubits": 1133,
+          "execution_time_ns": 202175,
+          "returned_ancilla_qubits": 0,
+          "service_profile": {
+            "declared": {
+              "max_parallel_gates": 64,
+              "factories": 0,
+              "decoders": 0,
+              "classical_data_bandwidth": 128,
+              "qubit_routing_bandwidth": 16,
+              "ancilla_bandwidth": 16
+            },
+            "implementation_peaks": {
+              "factories": 0,
+              "max_parallel_gates": 4,
+              "decoders": 0,
+              "classical_data_bandwidth": 10,
+              "qubit_routing_bandwidth": 16,
+              "ancilla_bandwidth": 16
+            }
+          },
+          "reserved_peak_qubits": 1133,
+          "private_reservation_qubits": 508
+        }
+      ],
+      "reserved_service_peaks": {
+        "factories": 0,
+        "max_parallel_gates": 64,
+        "decoders": 1,
+        "classical_data_bandwidth": 128,
+        "qubit_routing_bandwidth": 16,
+        "ancilla_bandwidth": 16
+      },
+      "gadget_service_profiles_complete": true,
+      "semantics": "resource/protocol simulation; no quantum-state or fault-tolerance proof"
+    }
+  },
+  "test_source_sha256": "a82ea6252f2a0b2acfdc44afdba7f2a138ef980c78b2c3c6c980169d7cf28510",
+  "vm_source_sha256": "50297a7821622d181f7d3f11e1acdb422ae4d5ff7a15833cdd50289332d8a1bf",
+  "reference_path_auditor_sha256": "2545c0a7e5fa474a5aac72ad9126a14d30653ae8d7dfc5e17cab2a3b6d96facd",
+  "scope": "The canonical initial-state execution bridge reuses the existing earlier protocol clock and lifetime readiness rules. It preserves exact physical peak, returned identities, record/route effects and decoding completeness, including empty traces. Complete opaque admission and independent physical/protocol execution join without replaying bodies. Both actual delayed files now have recursive source layouts, inhabited conservative paths, SSA, declared parameter/register bounds, canonical physical admission and both written resource bounds. Their machine, program and named gadget contracts are linked to the parsed files. The lower bound quantifies independently admitted candidate schedules.",
+  "scale": "The saved 109389-operation component yields a strict physical certificate at every nonnegative epoch. Exact peak and completion plus all six service axes are proved without rebuilding the saved memory proof. An explicit existing region-operations lemma avoids deeply reducing the large trace during proof transport. The VM checks a 137 ns delayed copy with unchanged gadget bodies and causal floor.",
+  "controls": [
+    "At three epochs, missing ancilla allocation, missing release, missing routing and missing decoding remain rejected.",
+    "A zero-trip call loop retains zero completion and reservation horizon.",
+    "Both delayed guarded files reject using the chosen upper horizon as a causal lower bound."
+  ],
+  "limitations": [
+    "The guarded path language is conservative; quantum reachability is a separate theorem.",
+    "Uniform clock reuse preserves actual arguments and operation order. It is not a new schedule optimizer or synthesis of changed-work gadget families.",
+    "Large-component epoch transport proves physical/protocol resource admission. A newly written large delayed source would separately need its full source ownership/completion binding; the original parsed component certificate stays saved.",
+    "No continuous idle/noise protection or universal executable OCaml QEC-to-SysProg quantum/SSA correctness or parser certification is claimed.",
+    "General scalable symbolic scheduling and all three complete paper proofs remain open."
+  ],
+  "full_paper_proofs": 0
+}

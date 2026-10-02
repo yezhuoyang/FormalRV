@@ -1,0 +1,3 @@
+spec !ctl!MAJ:
+  resource   { meas: 206, frame: 192, magicT: 35, synthEps: 0 }
+

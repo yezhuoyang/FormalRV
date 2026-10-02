@@ -1,0 +1,1335 @@
+{
+  "date": "2026-09-13",
+  "status": "DIRECT_QEC_ALL_COUNT_QUANTUM_AND_RESOURCE_CERTIFICATE; INDEPENDENT_VM_PASS",
+  "source_sha256": "6f34f9fd8017149c2eb9391b9d26af3a9f8645317cd84e0d4bd012b8e294cc59",
+  "compiler_inputs": {
+    "compiler/lib/qec_text_input.ml": "3f4c84371ea5ffa86eb0c83604a44a2a9cb5df121924d5aad677879ee43fc63c",
+    "compiler/lib/rules2.ml": "4c290f567552224b409f89922bedc5dc85810f1bb44b1b82c36ee34e56cbb8ad",
+    "compiler/test/qec_text_input_tests.ml": "efef65cdef87c4425c0db75106d4452b09522f206116f7e3a824423fd4d51fc4",
+    "ftq_vm/test_compiled_text_guards.py": "ae4457ab27cfd7d64f61e918254f85c317a6bd42337e7edd4e7ea48bfcbaa0d1",
+    "ftq_vm/test_compiled_text_guard_repetition.py": "75a82aa3fac711f0819b0157cf912fc1f48bd7396a01248970aafe5cbf347e88"
+  },
+  "artifacts": {
+    "FormalRV/Compile/QecSystemControl": {
+      "source_sha256": "713178b08831fd32a01b340e1253a2a7171dff8441cd9fafd1bc9e2d817f70ff",
+      "artifact_sha256": "38916ab3c8daf5ed8772a5beac49922fbed603c7a6add3a65159c2c5b70f2aa3",
+      "artifact_bytes": 543080,
+      "clean_gates": 3,
+      "seconds": 16.4738829
+    },
+    "FormalRV/Compile/QecFrameControl": {
+      "source_sha256": "c743b1ab3521f9ce479bb5aa18f50db08387f9ee66b968e9f82e3122828a3b35",
+      "artifact_sha256": "fbe2ca7a871880a3f2a554ba67acea6efb063fa945b48a1873e4414ee55f5496",
+      "artifact_bytes": 215008,
+      "clean_gates": 2,
+      "seconds": 16.5844169
+    },
+    "FormalRV/Examples/CompiledTextGuards/Source": {
+      "source_sha256": "b7ef296ff0d4553748852d45dbfb6a60748d7053c7d6e6f5684f179ff650849d",
+      "artifact_sha256": "887680ae5534d933d8f7ae6c6a166baf644f0bd8b8cd467b6f91af4d726ac040",
+      "artifact_bytes": 844248,
+      "clean_gates": 1,
+      "seconds": 17.4365392
+    },
+    "FormalRV/Examples/CompiledTextGuards/Quantum": {
+      "source_sha256": "254a6bb941f77c4f76e899cc3614cf1196a5018debc8ccbab777951304582d9c",
+      "artifact_sha256": "121a9c7deb46300fddd00d840161f86928ba9a479e5721bf45bb61ca7cdb0cfb",
+      "artifact_bytes": 719544,
+      "clean_gates": 13,
+      "seconds": 19.6222087
+    },
+    "FormalRV/Compile/SystemBlockReadout": {
+      "source_sha256": "e8ddef247557fcc37ac5aec94448119055b75589472b37a4dc45ba3fb755aff0",
+      "artifact_sha256": "9e680ae84a5cb172090100f9bb95c2e49ae44d53da59602b931309d54b35ab9c",
+      "artifact_bytes": 280096,
+      "clean_gates": 6,
+      "seconds": 16.9701918
+    },
+    "FormalRV/Compile/QecControlEffects": {
+      "source_sha256": "fa3ddf38ec61c73213a75493271ed26d1332fbd98c5f5262265e74618dc74068",
+      "artifact_sha256": "37750a9a2b76f8f86626729e54b41e6f768650723c5d053c421b44978e543fab",
+      "artifact_bytes": 75136,
+      "clean_gates": 1,
+      "seconds": 16.3579792
+    },
+    "FormalRV/Compile/QecReadoutControl": {
+      "source_sha256": "11764795421616a2e980bd5a43637004f513f9508a594eaaf03c0689152ea644",
+      "artifact_sha256": "a0283e785a32797b8d04ca03bb8d5dcbf712430416f9deb7456c2a15f325c70a",
+      "artifact_bytes": 165688,
+      "clean_gates": 1,
+      "seconds": 16.8027013
+    },
+    "FormalRV/Examples/CompiledTextGuards/WholeQuantum": {
+      "source_sha256": "5d99dedc2980b06cfd49b99905a2b1a409f13bf998d75ca83c756c7be9b478d8",
+      "artifact_sha256": "efbebe6b033df605649b7d2e0efabc234b32f6bc32dc29e9afbddd19f828e13c",
+      "artifact_bytes": 238712,
+      "clean_gates": 11,
+      "seconds": 19.4052318
+    },
+    "FormalRV/Examples/CompiledTextGuards/ResourcePaths": {
+      "source_sha256": "c5c28906782d9b6058b4af8cc87ce7470c136b53fbf505b5f2f83b728999f160",
+      "artifact_sha256": "2ec4a93ba8f46ea0c808de36f0f1c4d2df46d7892d29846b09dac293903e0707",
+      "artifact_bytes": 613472,
+      "clean_gates": 2,
+      "seconds": 18.4533382
+    },
+    "FormalRV/Examples/CompiledTextGuards/Resources": {
+      "source_sha256": "8e14c4951ed408abae6bc1ff647d17b2fa7d5f842f0a57f3857e767a2928b47e",
+      "artifact_sha256": "4169e9703cfa91e48ddebcda69103f39465c569c958df71abf244c8fe06ef7dc",
+      "artifact_bytes": 471296,
+      "clean_gates": 12,
+      "seconds": 29.5134597
+    },
+    "FormalRV/Examples/CompiledTextGuards/Certificate": {
+      "source_sha256": "446d2a166aabd72cc0c131b9bccef3d06efefe74d75302710866de1619d0cf55",
+      "artifact_sha256": "a00e4bf6502769a101f7907e53e99a993b3d42184eaac63c14df95106d09c9ce",
+      "artifact_bytes": 86944,
+      "clean_gates": 1,
+      "seconds": 16.8099666
+    },
+    "FormalRV/QParamSpecSys/SystemPathPrefix": {
+      "source_sha256": "55adda1cc645adb220306e4b9244fa7182e8a94e98e7b670b4fea2593a55b3aa",
+      "artifact_sha256": "82d7bd2bfa10a9a0022a39793734f8f0612a3f2b39bfc9883d699cdc8e8bee5e",
+      "artifact_bytes": 62728,
+      "clean_gates": 4,
+      "seconds": 17.7522408
+    },
+    "FormalRV/Examples/CompiledTextGuards/ParametricPaths": {
+      "source_sha256": "a90ea7c85c8362db6bf5ce55c0e282aa4adf3f18c0e3a058228e2960d3b40206",
+      "artifact_sha256": "5f9e61981fc418b270e1eb3c65cb4f2b0474aa0bb105cf147f9f2a8925835073",
+      "artifact_bytes": 196104,
+      "clean_gates": 6,
+      "seconds": 16.7301006
+    },
+    "FormalRV/Examples/CompiledTextGuards/ParametricState": {
+      "source_sha256": "0f6ed59c8c984ffb937194402e14dbac2c3394932849b9553250b85f3e3d5d27",
+      "artifact_sha256": "f992dc61860bb60f8c1e2279334f1e73e3c134471ff4dcd11b92dc1ffbfa169b",
+      "artifact_bytes": 869312,
+      "clean_gates": 9,
+      "seconds": 20.9499511
+    },
+    "FormalRV/Examples/CompiledTextGuards/ParametricServices": {
+      "source_sha256": "d91d68f69ccf7f9d4122106b0f172b553e7f70baa413872921400f757edcb49e",
+      "artifact_sha256": "58f6d6bc5fdf984c6787d000be2896c8a624596c78831630a0e3fb4d1e14a41a",
+      "artifact_bytes": 241160,
+      "clean_gates": 12,
+      "seconds": 21.7720985
+    },
+    "FormalRV/Examples/CompiledTextGuards/ParametricResources": {
+      "source_sha256": "624f1075847a951370ce8af9c17b522fbf447385793b328064c89fc7d4e107e3",
+      "artifact_sha256": "0e0f9249b1bd19ad1790f95be8926b5e13fc6fbbd6318cde44098b97fb9432bd",
+      "artifact_bytes": 151984,
+      "clean_gates": 7,
+      "seconds": 16.5992818
+    },
+    "FormalRV/Examples/CompiledTextGuards/ParametricCertificate": {
+      "source_sha256": "4d02bad0a7ee9fea77679c05505bf4ea337bc9a2c0b638c99a47c4c0c8931797",
+      "artifact_sha256": "be20f2609b3d2dfe9d6ffc15c4421bceaa921a57303f696078f6bf5e89758bfd",
+      "artifact_bytes": 113912,
+      "clean_gates": 1,
+      "seconds": 16.447108
+    }
+  },
+  "clean_proof_gates": 123,
+  "independent_import": {
+    "artifact_sha256": "9bb955d5a0c0ff810066c9b66b8b33df2fe79f85555f82e32d7c3b0acbb79497",
+    "seconds": 23.3204011,
+    "scope": "new source/control/quantum results plus existing guarded family and large certificate"
+  },
+  "profiles": {
+    "fast": {
+      "machine_sha256": "8b3eb1552fc87d755a273c3918608acf9118d61eee50cbd01a4fdef943dc66c9",
+      "spec_sha256": "b23e27f1a7025c8bcdd771245a7dacfd16021953bafd59609020ffce830dafc7",
+      "sysprog_sha256": "f64b645be00344dc467b7b2bc07d7a1951df556ecc9590a8e67c81926a66aa00",
+      "fresh_cli_matches": true,
+      "vm": {
+        "source_sha256": "f64b645be00344dc467b7b2bc07d7a1951df556ecc9590a8e67c81926a66aa00",
+        "resource_admitted": true,
+        "method": "all dynamic syntactic paths, canonical VM, bounded reference audit",
+        "paths_checked": 8,
+        "guards_checked": 3,
+        "fixed_call_interfaces": 0,
+        "maximum_path_time_ns": 4600,
+        "maximum_path_qubits": 1,
+        "maximum_reserved_until_ns": 4600,
+        "maximum_reserved_qubits": 1,
+        "lower_bound_evidence": {
+          "qubits": 1,
+          "time_ns": 1700,
+          "semantics": "minimum schedule-independent evidence over all dynamic syntactic paths; not a Lean proof"
+        },
+        "paths": [
+          {
+            "guard_choices": [
+              [
+                19,
+                false
+              ],
+              [
+                23,
+                false
+              ],
+              [
+                23,
+                false
+              ]
+            ],
+            "guard_occurrences": [
+              {
+                "line": 19,
+                "choice": false,
+                "scope": {
+                  "n": 2
+                },
+                "offset_ns": 0,
+                "call_stack": []
+              },
+              {
+                "line": 23,
+                "choice": false,
+                "scope": {
+                  "n": 2,
+                  "i": 0
+                },
+                "offset_ns": 0,
+                "call_stack": [
+                  "i=0"
+                ]
+              },
+              {
+                "line": 23,
+                "choice": false,
+                "scope": {
+                  "n": 2,
+                  "i": 1
+                },
+                "offset_ns": 800,
+                "call_stack": [
+                  "i=1"
+                ]
+              }
+            ],
+            "final_time_ns": 4200,
+            "peak_qubits": 1,
+            "reserved_until_ns": 4200,
+            "reserved_peak_qubits": 1,
+            "lower_bound_evidence": {
+              "qubits": 1,
+              "causal_time_ns": 1700,
+              "service_time_ns": {
+                "factories": 0,
+                "max_parallel_gates": 0,
+                "decoders": 1200,
+                "classical_data_bandwidth": 1000,
+                "qubit_routing_bandwidth": 0,
+                "ancilla_bandwidth": 0
+              },
+              "time_ns": 1700,
+              "semantics": "schedule-independent evidence; not a Lean proof"
+            }
+          },
+          {
+            "guard_choices": [
+              [
+                19,
+                false
+              ],
+              [
+                23,
+                false
+              ],
+              [
+                23,
+                true
+              ]
+            ],
+            "guard_occurrences": [
+              {
+                "line": 19,
+                "choice": false,
+                "scope": {
+                  "n": 2
+                },
+                "offset_ns": 0,
+                "call_stack": []
+              },
+              {
+                "line": 23,
+                "choice": false,
+                "scope": {
+                  "n": 2,
+                  "i": 0
+                },
+                "offset_ns": 0,
+                "call_stack": [
+                  "i=0"
+                ]
+              },
+              {
+                "line": 23,
+                "choice": true,
+                "scope": {
+                  "n": 2,
+                  "i": 1
+                },
+                "offset_ns": 800,
+                "call_stack": [
+                  "i=1"
+                ]
+              }
+            ],
+            "final_time_ns": 4600,
+            "peak_qubits": 1,
+            "reserved_until_ns": 4600,
+            "reserved_peak_qubits": 1,
+            "lower_bound_evidence": {
+              "qubits": 1,
+              "causal_time_ns": 1700,
+              "service_time_ns": {
+                "factories": 0,
+                "max_parallel_gates": 0,
+                "decoders": 1200,
+                "classical_data_bandwidth": 1120,
+                "qubit_routing_bandwidth": 0,
+                "ancilla_bandwidth": 0
+              },
+              "time_ns": 1700,
+              "semantics": "schedule-independent evidence; not a Lean proof"
+            }
+          },
+          {
+            "guard_choices": [
+              [
+                19,
+                false
+              ],
+              [
+                23,
+                true
+              ],
+              [
+                23,
+                false
+              ]
+            ],
+            "guard_occurrences": [
+              {
+                "line": 19,
+                "choice": false,
+                "scope": {
+                  "n": 2
+                },
+                "offset_ns": 0,
+                "call_stack": []
+              },
+              {
+                "line": 23,
+                "choice": true,
+                "scope": {
+                  "n": 2,
+                  "i": 0
+                },
+                "offset_ns": 0,
+                "call_stack": [
+                  "i=0"
+                ]
+              },
+              {
+                "line": 23,
+                "choice": false,
+                "scope": {
+                  "n": 2,
+                  "i": 1
+                },
+                "offset_ns": 800,
+                "call_stack": [
+                  "i=1"
+                ]
+              }
+            ],
+            "final_time_ns": 4200,
+            "peak_qubits": 1,
+            "reserved_until_ns": 4200,
+            "reserved_peak_qubits": 1,
+            "lower_bound_evidence": {
+              "qubits": 1,
+              "causal_time_ns": 1700,
+              "service_time_ns": {
+                "factories": 0,
+                "max_parallel_gates": 0,
+                "decoders": 1200,
+                "classical_data_bandwidth": 1120,
+                "qubit_routing_bandwidth": 0,
+                "ancilla_bandwidth": 0
+              },
+              "time_ns": 1700,
+              "semantics": "schedule-independent evidence; not a Lean proof"
+            }
+          },
+          {
+            "guard_choices": [
+              [
+                19,
+                false
+              ],
+              [
+                23,
+                true
+              ],
+              [
+                23,
+                true
+              ]
+            ],
+            "guard_occurrences": [
+              {
+                "line": 19,
+                "choice": false,
+                "scope": {
+                  "n": 2
+                },
+                "offset_ns": 0,
+                "call_stack": []
+              },
+              {
+                "line": 23,
+                "choice": true,
+                "scope": {
+                  "n": 2,
+                  "i": 0
+                },
+                "offset_ns": 0,
+                "call_stack": [
+                  "i=0"
+                ]
+              },
+              {
+                "line": 23,
+                "choice": true,
+                "scope": {
+                  "n": 2,
+                  "i": 1
+                },
+                "offset_ns": 800,
+                "call_stack": [
+                  "i=1"
+                ]
+              }
+            ],
+            "final_time_ns": 4600,
+            "peak_qubits": 1,
+            "reserved_until_ns": 4600,
+            "reserved_peak_qubits": 1,
+            "lower_bound_evidence": {
+              "qubits": 1,
+              "causal_time_ns": 1700,
+              "service_time_ns": {
+                "factories": 0,
+                "max_parallel_gates": 0,
+                "decoders": 1200,
+                "classical_data_bandwidth": 1240,
+                "qubit_routing_bandwidth": 0,
+                "ancilla_bandwidth": 0
+              },
+              "time_ns": 1700,
+              "semantics": "schedule-independent evidence; not a Lean proof"
+            }
+          },
+          {
+            "guard_choices": [
+              [
+                19,
+                true
+              ],
+              [
+                23,
+                false
+              ],
+              [
+                23,
+                false
+              ]
+            ],
+            "guard_occurrences": [
+              {
+                "line": 19,
+                "choice": true,
+                "scope": {
+                  "n": 2
+                },
+                "offset_ns": 0,
+                "call_stack": []
+              },
+              {
+                "line": 23,
+                "choice": false,
+                "scope": {
+                  "n": 2,
+                  "i": 0
+                },
+                "offset_ns": 0,
+                "call_stack": [
+                  "i=0"
+                ]
+              },
+              {
+                "line": 23,
+                "choice": false,
+                "scope": {
+                  "n": 2,
+                  "i": 1
+                },
+                "offset_ns": 800,
+                "call_stack": [
+                  "i=1"
+                ]
+              }
+            ],
+            "final_time_ns": 4200,
+            "peak_qubits": 1,
+            "reserved_until_ns": 4200,
+            "reserved_peak_qubits": 1,
+            "lower_bound_evidence": {
+              "qubits": 1,
+              "causal_time_ns": 1700,
+              "service_time_ns": {
+                "factories": 0,
+                "max_parallel_gates": 0,
+                "decoders": 1200,
+                "classical_data_bandwidth": 1000,
+                "qubit_routing_bandwidth": 0,
+                "ancilla_bandwidth": 0
+              },
+              "time_ns": 1700,
+              "semantics": "schedule-independent evidence; not a Lean proof"
+            }
+          },
+          {
+            "guard_choices": [
+              [
+                19,
+                true
+              ],
+              [
+                23,
+                false
+              ],
+              [
+                23,
+                true
+              ]
+            ],
+            "guard_occurrences": [
+              {
+                "line": 19,
+                "choice": true,
+                "scope": {
+                  "n": 2
+                },
+                "offset_ns": 0,
+                "call_stack": []
+              },
+              {
+                "line": 23,
+                "choice": false,
+                "scope": {
+                  "n": 2,
+                  "i": 0
+                },
+                "offset_ns": 0,
+                "call_stack": [
+                  "i=0"
+                ]
+              },
+              {
+                "line": 23,
+                "choice": true,
+                "scope": {
+                  "n": 2,
+                  "i": 1
+                },
+                "offset_ns": 800,
+                "call_stack": [
+                  "i=1"
+                ]
+              }
+            ],
+            "final_time_ns": 4600,
+            "peak_qubits": 1,
+            "reserved_until_ns": 4600,
+            "reserved_peak_qubits": 1,
+            "lower_bound_evidence": {
+              "qubits": 1,
+              "causal_time_ns": 1700,
+              "service_time_ns": {
+                "factories": 0,
+                "max_parallel_gates": 0,
+                "decoders": 1200,
+                "classical_data_bandwidth": 1120,
+                "qubit_routing_bandwidth": 0,
+                "ancilla_bandwidth": 0
+              },
+              "time_ns": 1700,
+              "semantics": "schedule-independent evidence; not a Lean proof"
+            }
+          },
+          {
+            "guard_choices": [
+              [
+                19,
+                true
+              ],
+              [
+                23,
+                true
+              ],
+              [
+                23,
+                false
+              ]
+            ],
+            "guard_occurrences": [
+              {
+                "line": 19,
+                "choice": true,
+                "scope": {
+                  "n": 2
+                },
+                "offset_ns": 0,
+                "call_stack": []
+              },
+              {
+                "line": 23,
+                "choice": true,
+                "scope": {
+                  "n": 2,
+                  "i": 0
+                },
+                "offset_ns": 0,
+                "call_stack": [
+                  "i=0"
+                ]
+              },
+              {
+                "line": 23,
+                "choice": false,
+                "scope": {
+                  "n": 2,
+                  "i": 1
+                },
+                "offset_ns": 800,
+                "call_stack": [
+                  "i=1"
+                ]
+              }
+            ],
+            "final_time_ns": 4200,
+            "peak_qubits": 1,
+            "reserved_until_ns": 4200,
+            "reserved_peak_qubits": 1,
+            "lower_bound_evidence": {
+              "qubits": 1,
+              "causal_time_ns": 1700,
+              "service_time_ns": {
+                "factories": 0,
+                "max_parallel_gates": 0,
+                "decoders": 1200,
+                "classical_data_bandwidth": 1120,
+                "qubit_routing_bandwidth": 0,
+                "ancilla_bandwidth": 0
+              },
+              "time_ns": 1700,
+              "semantics": "schedule-independent evidence; not a Lean proof"
+            }
+          },
+          {
+            "guard_choices": [
+              [
+                19,
+                true
+              ],
+              [
+                23,
+                true
+              ],
+              [
+                23,
+                true
+              ]
+            ],
+            "guard_occurrences": [
+              {
+                "line": 19,
+                "choice": true,
+                "scope": {
+                  "n": 2
+                },
+                "offset_ns": 0,
+                "call_stack": []
+              },
+              {
+                "line": 23,
+                "choice": true,
+                "scope": {
+                  "n": 2,
+                  "i": 0
+                },
+                "offset_ns": 0,
+                "call_stack": [
+                  "i=0"
+                ]
+              },
+              {
+                "line": 23,
+                "choice": true,
+                "scope": {
+                  "n": 2,
+                  "i": 1
+                },
+                "offset_ns": 800,
+                "call_stack": [
+                  "i=1"
+                ]
+              }
+            ],
+            "final_time_ns": 4600,
+            "peak_qubits": 1,
+            "reserved_until_ns": 4600,
+            "reserved_peak_qubits": 1,
+            "lower_bound_evidence": {
+              "qubits": 1,
+              "causal_time_ns": 1700,
+              "service_time_ns": {
+                "factories": 0,
+                "max_parallel_gates": 0,
+                "decoders": 1200,
+                "classical_data_bandwidth": 1240,
+                "qubit_routing_bandwidth": 0,
+                "ancilla_bandwidth": 0
+              },
+              "time_ns": 1700,
+              "semantics": "schedule-independent evidence; not a Lean proof"
+            }
+          }
+        ]
+      }
+    },
+    "slow": {
+      "machine_sha256": "6d4ee8fb0ea30c44e71c8b90f62e49f16a24cc8c78dc1f4d65b5e6a9c1d243fe",
+      "spec_sha256": "150a4b0b5333d07eeecc7d89ac0f93c207265dd4f005bf3fa29f01a1b7cec039",
+      "sysprog_sha256": "208cad46e75ab29c873d5507e359f88151937d42dae095748e89ae19134bbbcc",
+      "fresh_cli_matches": true,
+      "vm": {
+        "source_sha256": "208cad46e75ab29c873d5507e359f88151937d42dae095748e89ae19134bbbcc",
+        "resource_admitted": true,
+        "method": "all dynamic syntactic paths, canonical VM, bounded reference audit",
+        "paths_checked": 8,
+        "guards_checked": 3,
+        "fixed_call_interfaces": 0,
+        "maximum_path_time_ns": 11900,
+        "maximum_path_qubits": 1,
+        "maximum_reserved_until_ns": 11900,
+        "maximum_reserved_qubits": 1,
+        "lower_bound_evidence": {
+          "qubits": 1,
+          "time_ns": 3600,
+          "semantics": "minimum schedule-independent evidence over all dynamic syntactic paths; not a Lean proof"
+        },
+        "paths": [
+          {
+            "guard_choices": [
+              [
+                19,
+                false
+              ],
+              [
+                23,
+                false
+              ],
+              [
+                23,
+                false
+              ]
+            ],
+            "guard_occurrences": [
+              {
+                "line": 19,
+                "choice": false,
+                "scope": {
+                  "n": 2
+                },
+                "offset_ns": 0,
+                "call_stack": []
+              },
+              {
+                "line": 23,
+                "choice": false,
+                "scope": {
+                  "n": 2,
+                  "i": 0
+                },
+                "offset_ns": 0,
+                "call_stack": [
+                  "i=0"
+                ]
+              },
+              {
+                "line": 23,
+                "choice": false,
+                "scope": {
+                  "n": 2,
+                  "i": 1
+                },
+                "offset_ns": 2400,
+                "call_stack": [
+                  "i=1"
+                ]
+              }
+            ],
+            "final_time_ns": 10700,
+            "peak_qubits": 1,
+            "reserved_until_ns": 10700,
+            "reserved_peak_qubits": 1,
+            "lower_bound_evidence": {
+              "qubits": 1,
+              "causal_time_ns": 3600,
+              "service_time_ns": {
+                "factories": 0,
+                "max_parallel_gates": 0,
+                "decoders": 2500,
+                "classical_data_bandwidth": 3567,
+                "qubit_routing_bandwidth": 0,
+                "ancilla_bandwidth": 0
+              },
+              "time_ns": 3600,
+              "semantics": "schedule-independent evidence; not a Lean proof"
+            }
+          },
+          {
+            "guard_choices": [
+              [
+                19,
+                false
+              ],
+              [
+                23,
+                false
+              ],
+              [
+                23,
+                true
+              ]
+            ],
+            "guard_occurrences": [
+              {
+                "line": 19,
+                "choice": false,
+                "scope": {
+                  "n": 2
+                },
+                "offset_ns": 0,
+                "call_stack": []
+              },
+              {
+                "line": 23,
+                "choice": false,
+                "scope": {
+                  "n": 2,
+                  "i": 0
+                },
+                "offset_ns": 0,
+                "call_stack": [
+                  "i=0"
+                ]
+              },
+              {
+                "line": 23,
+                "choice": true,
+                "scope": {
+                  "n": 2,
+                  "i": 1
+                },
+                "offset_ns": 2400,
+                "call_stack": [
+                  "i=1"
+                ]
+              }
+            ],
+            "final_time_ns": 11900,
+            "peak_qubits": 1,
+            "reserved_until_ns": 11900,
+            "reserved_peak_qubits": 1,
+            "lower_bound_evidence": {
+              "qubits": 1,
+              "causal_time_ns": 3600,
+              "service_time_ns": {
+                "factories": 0,
+                "max_parallel_gates": 0,
+                "decoders": 2500,
+                "classical_data_bandwidth": 3967,
+                "qubit_routing_bandwidth": 0,
+                "ancilla_bandwidth": 0
+              },
+              "time_ns": 3967,
+              "semantics": "schedule-independent evidence; not a Lean proof"
+            }
+          },
+          {
+            "guard_choices": [
+              [
+                19,
+                false
+              ],
+              [
+                23,
+                true
+              ],
+              [
+                23,
+                false
+              ]
+            ],
+            "guard_occurrences": [
+              {
+                "line": 19,
+                "choice": false,
+                "scope": {
+                  "n": 2
+                },
+                "offset_ns": 0,
+                "call_stack": []
+              },
+              {
+                "line": 23,
+                "choice": true,
+                "scope": {
+                  "n": 2,
+                  "i": 0
+                },
+                "offset_ns": 0,
+                "call_stack": [
+                  "i=0"
+                ]
+              },
+              {
+                "line": 23,
+                "choice": false,
+                "scope": {
+                  "n": 2,
+                  "i": 1
+                },
+                "offset_ns": 2400,
+                "call_stack": [
+                  "i=1"
+                ]
+              }
+            ],
+            "final_time_ns": 10700,
+            "peak_qubits": 1,
+            "reserved_until_ns": 10700,
+            "reserved_peak_qubits": 1,
+            "lower_bound_evidence": {
+              "qubits": 1,
+              "causal_time_ns": 3600,
+              "service_time_ns": {
+                "factories": 0,
+                "max_parallel_gates": 0,
+                "decoders": 2500,
+                "classical_data_bandwidth": 3967,
+                "qubit_routing_bandwidth": 0,
+                "ancilla_bandwidth": 0
+              },
+              "time_ns": 3967,
+              "semantics": "schedule-independent evidence; not a Lean proof"
+            }
+          },
+          {
+            "guard_choices": [
+              [
+                19,
+                false
+              ],
+              [
+                23,
+                true
+              ],
+              [
+                23,
+                true
+              ]
+            ],
+            "guard_occurrences": [
+              {
+                "line": 19,
+                "choice": false,
+                "scope": {
+                  "n": 2
+                },
+                "offset_ns": 0,
+                "call_stack": []
+              },
+              {
+                "line": 23,
+                "choice": true,
+                "scope": {
+                  "n": 2,
+                  "i": 0
+                },
+                "offset_ns": 0,
+                "call_stack": [
+                  "i=0"
+                ]
+              },
+              {
+                "line": 23,
+                "choice": true,
+                "scope": {
+                  "n": 2,
+                  "i": 1
+                },
+                "offset_ns": 2400,
+                "call_stack": [
+                  "i=1"
+                ]
+              }
+            ],
+            "final_time_ns": 11900,
+            "peak_qubits": 1,
+            "reserved_until_ns": 11900,
+            "reserved_peak_qubits": 1,
+            "lower_bound_evidence": {
+              "qubits": 1,
+              "causal_time_ns": 3600,
+              "service_time_ns": {
+                "factories": 0,
+                "max_parallel_gates": 0,
+                "decoders": 2500,
+                "classical_data_bandwidth": 4367,
+                "qubit_routing_bandwidth": 0,
+                "ancilla_bandwidth": 0
+              },
+              "time_ns": 4367,
+              "semantics": "schedule-independent evidence; not a Lean proof"
+            }
+          },
+          {
+            "guard_choices": [
+              [
+                19,
+                true
+              ],
+              [
+                23,
+                false
+              ],
+              [
+                23,
+                false
+              ]
+            ],
+            "guard_occurrences": [
+              {
+                "line": 19,
+                "choice": true,
+                "scope": {
+                  "n": 2
+                },
+                "offset_ns": 0,
+                "call_stack": []
+              },
+              {
+                "line": 23,
+                "choice": false,
+                "scope": {
+                  "n": 2,
+                  "i": 0
+                },
+                "offset_ns": 0,
+                "call_stack": [
+                  "i=0"
+                ]
+              },
+              {
+                "line": 23,
+                "choice": false,
+                "scope": {
+                  "n": 2,
+                  "i": 1
+                },
+                "offset_ns": 2400,
+                "call_stack": [
+                  "i=1"
+                ]
+              }
+            ],
+            "final_time_ns": 10700,
+            "peak_qubits": 1,
+            "reserved_until_ns": 10700,
+            "reserved_peak_qubits": 1,
+            "lower_bound_evidence": {
+              "qubits": 1,
+              "causal_time_ns": 3600,
+              "service_time_ns": {
+                "factories": 0,
+                "max_parallel_gates": 0,
+                "decoders": 2500,
+                "classical_data_bandwidth": 3567,
+                "qubit_routing_bandwidth": 0,
+                "ancilla_bandwidth": 0
+              },
+              "time_ns": 3600,
+              "semantics": "schedule-independent evidence; not a Lean proof"
+            }
+          },
+          {
+            "guard_choices": [
+              [
+                19,
+                true
+              ],
+              [
+                23,
+                false
+              ],
+              [
+                23,
+                true
+              ]
+            ],
+            "guard_occurrences": [
+              {
+                "line": 19,
+                "choice": true,
+                "scope": {
+                  "n": 2
+                },
+                "offset_ns": 0,
+                "call_stack": []
+              },
+              {
+                "line": 23,
+                "choice": false,
+                "scope": {
+                  "n": 2,
+                  "i": 0
+                },
+                "offset_ns": 0,
+                "call_stack": [
+                  "i=0"
+                ]
+              },
+              {
+                "line": 23,
+                "choice": true,
+                "scope": {
+                  "n": 2,
+                  "i": 1
+                },
+                "offset_ns": 2400,
+                "call_stack": [
+                  "i=1"
+                ]
+              }
+            ],
+            "final_time_ns": 11900,
+            "peak_qubits": 1,
+            "reserved_until_ns": 11900,
+            "reserved_peak_qubits": 1,
+            "lower_bound_evidence": {
+              "qubits": 1,
+              "causal_time_ns": 3600,
+              "service_time_ns": {
+                "factories": 0,
+                "max_parallel_gates": 0,
+                "decoders": 2500,
+                "classical_data_bandwidth": 3967,
+                "qubit_routing_bandwidth": 0,
+                "ancilla_bandwidth": 0
+              },
+              "time_ns": 3967,
+              "semantics": "schedule-independent evidence; not a Lean proof"
+            }
+          },
+          {
+            "guard_choices": [
+              [
+                19,
+                true
+              ],
+              [
+                23,
+                true
+              ],
+              [
+                23,
+                false
+              ]
+            ],
+            "guard_occurrences": [
+              {
+                "line": 19,
+                "choice": true,
+                "scope": {
+                  "n": 2
+                },
+                "offset_ns": 0,
+                "call_stack": []
+              },
+              {
+                "line": 23,
+                "choice": true,
+                "scope": {
+                  "n": 2,
+                  "i": 0
+                },
+                "offset_ns": 0,
+                "call_stack": [
+                  "i=0"
+                ]
+              },
+              {
+                "line": 23,
+                "choice": false,
+                "scope": {
+                  "n": 2,
+                  "i": 1
+                },
+                "offset_ns": 2400,
+                "call_stack": [
+                  "i=1"
+                ]
+              }
+            ],
+            "final_time_ns": 10700,
+            "peak_qubits": 1,
+            "reserved_until_ns": 10700,
+            "reserved_peak_qubits": 1,
+            "lower_bound_evidence": {
+              "qubits": 1,
+              "causal_time_ns": 3600,
+              "service_time_ns": {
+                "factories": 0,
+                "max_parallel_gates": 0,
+                "decoders": 2500,
+                "classical_data_bandwidth": 3967,
+                "qubit_routing_bandwidth": 0,
+                "ancilla_bandwidth": 0
+              },
+              "time_ns": 3967,
+              "semantics": "schedule-independent evidence; not a Lean proof"
+            }
+          },
+          {
+            "guard_choices": [
+              [
+                19,
+                true
+              ],
+              [
+                23,
+                true
+              ],
+              [
+                23,
+                true
+              ]
+            ],
+            "guard_occurrences": [
+              {
+                "line": 19,
+                "choice": true,
+                "scope": {
+                  "n": 2
+                },
+                "offset_ns": 0,
+                "call_stack": []
+              },
+              {
+                "line": 23,
+                "choice": true,
+                "scope": {
+                  "n": 2,
+                  "i": 0
+                },
+                "offset_ns": 0,
+                "call_stack": [
+                  "i=0"
+                ]
+              },
+              {
+                "line": 23,
+                "choice": true,
+                "scope": {
+                  "n": 2,
+                  "i": 1
+                },
+                "offset_ns": 2400,
+                "call_stack": [
+                  "i=1"
+                ]
+              }
+            ],
+            "final_time_ns": 11900,
+            "peak_qubits": 1,
+            "reserved_until_ns": 11900,
+            "reserved_peak_qubits": 1,
+            "lower_bound_evidence": {
+              "qubits": 1,
+              "causal_time_ns": 3600,
+              "service_time_ns": {
+                "factories": 0,
+                "max_parallel_gates": 0,
+                "decoders": 2500,
+                "classical_data_bandwidth": 4367,
+                "qubit_routing_bandwidth": 0,
+                "ancilla_bandwidth": 0
+              },
+              "time_ns": 4367,
+              "semantics": "schedule-independent evidence; not a Lean proof"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "vm_regressions": 115,
+  "new_vm_tests": 10,
+  "tested_counts": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "small_vm_paths_across_profiles_and_counts": 60,
+  "sampled_repetition_paths": 32,
+  "sampled_repetition_counts": [
+    0,
+    8,
+    31,
+    257,
+    1024,
+    50000
+  ],
+  "largest_vm_path_operations": 100006,
+  "sampling_scope": "Small counts 0 through 3 are exhaustive. Larger repetition tests sample skipped, taken and alternating choices; at 50000 only the all-taken path on each machine. The Lean theorem, independently of this sampling, quantifies over all counts and paths.",
+  "ocaml_tests": [
+    "qec_text_input_tests",
+    "frame_execution",
+    "guard_overlap",
+    "guard_empty_scope"
+  ],
+  "large_source_unchanged": "0184935cf905e7ba0ca1a698260addb3f875a180a8ee84a7bb59c327bb58de42",
+  "quantum_scope": "Every source environment, loop count, input density/record state and target offset for the entire program, including both logical measurements and the decoder. Exactly four unnormalized instrument outputs are constructed; some may have zero weight. The source text association includes the whole QEC file and declared code.",
+  "resource_scope": "For every natural loop count and every syntactic path on both machines, local lifetime/protocol/service contracts produce canonical certificates, register bounds and historical SSA without enumerating branch assignments. The upper bound is 2*measurement + decoder + (2+2*n)*frame ns, with one peak qubit. Every independently admitted same-payload reordering/retiming has at least one qubit, decoder-duration time, and time*classical_bandwidth >= (7+n)*1000. ParametricCertificate.end_to_end joins actual quantum outputs to their exact path certificates, with no execution-success premise. The upper formula and decoder floor coincide with the printed specifications at n=2.",
+  "limits": [
+    "The universal theorem covers this concrete compiled source family on the two authored machines.",
+    "Printed numeric resource specifications remain at n=2; the all-count formula is in Lean. Larger VM witnesses receive corresponding numeric upper bounds in temporary files.",
+    "Mandatory decoder and actual classical-volume lower bounds are not claimed tight.",
+    "Generic control refinement requires proved local statement/call interfaces and seam context.",
+    "No universal executable R2/SSA preservation or arbitrary caller synthesis theorem.",
+    "Runtime-guard schedules remain concrete retained schedules, not proved optimal.",
+    "Integral bandwidth reservation semantics and continuous protection policy remain open issues."
+  ],
+  "full_paper_proofs": 0,
+  "timing_scope": "Incremental Lean builds using saved dependencies, not clean-project build times."
+}

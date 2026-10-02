@@ -1,0 +1,14 @@
+gadget refresh[LogicData: 1, c: n*2, ancilla: n*3](a, r, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, Surface[1] LogicData, Surface[3 + n] LogicalAncilla):
+  for 0 <= rv_d0 < n:
+    for n - 1 - rv_d0 <= j < n - 1 - rv_d0 + 1:
+      alloc LogicalAncilla[rv_d0,rv_d0 + 1)
+      prepare |Y+> -> LogicalAncilla[rv_d0,rv_d0 + 1)
+      alloc ancilla[rv_d0*3,rv_d0*3 + 1)
+      prepare |+> -> ancilla[rv_d0*3,rv_d0*3 + 1)
+      alloc ancilla[rv_d0*3 + 1,rv_d0*3 + 3)
+      merged1 LogicDataMerged0 = merge Z[LogicalAncilla[rv_d0][0]] with ancilla[rv_d0*3,rv_d0*3 + 1) checks ancilla[rv_d0*3 + 1,rv_d0*3 + 3) -> c[rv_d0*2,rv_d0*2 + 2) commuting=proved
+      extract LogicDataMerged0[0][0] rounds=1 using ancilla[rv_d0*3 + 3,rv_d0*3 + 3) -> syndrome[0,0)
+      decode rounds=1 syndrome[0,0)
+      decode rounds=1 c[rv_d0*2,rv_d0*2 + 2)
+      Z[LogicalAncilla[rv_d0][0]] = split LogicDataMerged0
+

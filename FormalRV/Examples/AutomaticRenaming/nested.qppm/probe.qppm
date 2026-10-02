@@ -1,0 +1,3 @@
+gadget probe(offset):
+  for i <= i < i+2:
+    measure Z data[offset+i] -> c[i]

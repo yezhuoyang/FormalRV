@@ -1,0 +1,5 @@
+gadget zzm(p, q):
+  measure Z q[p] Z q[q] -> c[0]
+  when c[0]:
+    frame X q[q]
+

@@ -1,0 +1,5 @@
+program[LogicData: 1, c: 0, ancilla: 16] (FiveQubit[1] LogicData):
+  for 2 <= i < 4:
+    for 3 <= j < 5:
+      extract LogicData[0][0] rounds=1 using ancilla[4*((i - 2)*2 + (j - 3)),((i - 2)*2 + (j - 3))*4 + 4) -> syndrome[4*((i - 2)*2 + (j - 3)),((i - 2)*2 + (j - 3))*4 + 4)
+      decode rounds=1 syndrome[4*((i - 2)*2 + (j - 3)),((i - 2)*2 + (j - 3))*4 + 4)

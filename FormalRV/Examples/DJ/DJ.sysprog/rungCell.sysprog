@@ -1,0 +1,5 @@
+gadget rungCell[data: 9*n + 9, ancilla: rv_pabase, c: rv_recbase + rv_synbase + 6*synthBits[k + 3], syndrome: rv_synbase + 3*synthBits[k + 3]](base, k, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, rv_pabase) spans 435000 ns:
+  @0 ns  ppm_rotate  angle=-pi/2^k + 3  magic=tSynth[k + 3]  rounds=3  bits=24*tSynth[k + 3]  Z data[9*base + 9*k + 9*rv_database + 9:9*base + 9*k + 9*rv_database + 11]
+  @145000 ns  ppm_rotate  angle=-pi/2^k + 3  magic=tSynth[k + 3]  rounds=3  bits=24*tSynth[k + 3]  Z data[9*base + 9*rv_database:9*base + 9*rv_database + 2]
+  @290000 ns  ppm_rotate  angle=pi/2^k + 3  magic=tSynth[k + 3]  rounds=3  bits=24*tSynth[k + 3]  Z data[9*base + 9*k + 9*rv_database + 9:9*base + 9*k + 9*rv_database + 11], Z data[9*base + 9*rv_database:9*base + 9*rv_database + 2]
+

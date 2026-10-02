@@ -1,0 +1,6 @@
+gadget ccModAddCleanGate[LogicData: 1, c: 20232*bits + 552, ancilla: 20644*bits + 564](bits, qecParam51, qecParam52, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, Surface[1] LogicData, Surface[0] LogicalAncilla):
+  for 0 <= rv_g0 < 1 - (1 - (1 - qecParam52)):
+    skip
+  for 0 <= rv_e0 < 1 - (1 - qecParam52):
+    ccModAddClean(bits, 2, qecParam51, qecParam52, 1, rv_database, 0, 0, 0, 0, LogicData, LogicalAncilla)
+

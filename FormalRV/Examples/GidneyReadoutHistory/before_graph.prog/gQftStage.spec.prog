@@ -1,0 +1,12 @@
+spec gQftStage:
+  ∀ r < 2 .
+    requires     base + k < dim ∧ mb < dim ∧ base + k ≠ mb
+    assumes      {{ Σ x < 2 . (ω(r*x, 2)/sqrt(2)) * (|x⟩_q[base+k] ⊗ |0⟩_q[mb]) }}
+    ensures      {{ |r⟩_q[base+k] }}
+    outcomes     Pr[ c[mb, mb+1) = r ] = 1
+    resource     { toffoli:  0,
+                   t:        0,
+                   rot:      0,
+                   meas:     1,
+                   clifford: 1 }
+

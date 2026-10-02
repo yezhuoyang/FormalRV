@@ -1,0 +1,15 @@
+program[LogicData: 1, c: n*3 + 5, ancilla: n*3 + 3] (Surface[1] LogicData, Surface[3 + n] LogicalAncilla):
+  alloc LogicalAncilla[0,3)
+  1 magic |CCZ> -> LogicalAncilla[0,3)
+  alloc ancilla[0,1)
+  prepare |+> -> ancilla[0,1)
+  alloc ancilla[1,3)
+  merged1 LogicDataMerged0 = merge Z[LogicData[0][0]] with ancilla[0,1) checks ancilla[1,3) -> c[0,2) commuting=proved
+  extract LogicDataMerged0[0][0] rounds=1 using ancilla[3,3) -> syndrome[0,0)
+  decode rounds=1 syndrome[0,0)
+  decode rounds=1 c[0,2)
+  Z[LogicData[0][0]] = split LogicDataMerged0
+  for 0 <= k < 1:
+    wrapper(i + 1, 1, 0, k*(n*3) + 3, k*n + 3, 0, k*(n*2) + 2, LogicData, LogicalAncilla)
+
+resource { merges: 2, extracts: 2, decodes: 4, allocs: 6, magic: 1, frames: 0, ppmrots: 0, log_meas: 0, calls: 2, loops: 3, guards: 0, preps: 1 }

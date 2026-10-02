@@ -2,7 +2,7 @@
   FormalRV.Examples.MeasAdder.ShiftedLedger —
   **THE MEASURED REVERSE SWEEP'S TWO CELLS, AT A BASE.**
 
-  `70_Gidney2025.prog` writes five step gadgets under `@ shift(off)`, and `MeasAdderShift` supplied
+  `Gidney2025.prog` writes five step gadgets under `@ shift(off)`, and `MeasAdderShift` supplied
   the map half (`shiftMap`).  This is the channel half — and it is far smaller than it looks,
   because tracing `MxLC_ncTail` down shows the base-zero assumption bottoms out in exactly TWO
   per-cell lemmas:
@@ -27,7 +27,7 @@
 -/
 import FormalRV.Examples.MeasAdder.Proof
 import FormalRV.Examples.MeasAdder.Shift
-import FormalRV.Audit.Gidney2025.Semantic.MeasAdderShared
+import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.MeasAdderShared
 open FormalRV.QParamSpec
 
 set_option autoImplicit false

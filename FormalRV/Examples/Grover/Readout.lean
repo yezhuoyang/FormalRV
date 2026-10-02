@@ -67,7 +67,7 @@ theorem ez_mzInto_at {dim : Nat} (aenv : ArrEnv) (envL : VarEnv) (off : Nat) (e 
 /-- ★★★★★★ **THE READOUT BAND RELEASES WIRE `off + wire i` — AT AN ARBITRARY WIRE FAMILY.**
 
 This is `ez_recordBandAt` with `B + x` replaced by `wire x`, and it is the version the corpus
-actually needs: `70_Gidney2025.prog`'s `mzDescending` measures `base + stride*k`, which is NOT of
+actually needs: `Gidney2025.prog`'s `mzDescending` measures `base + stride*k`, which is NOT of
 the form `B + k` at any `B` unless `stride = 1`.
 
 ⚠⚠ **WHAT `B + x` WAS REALLY DOING WAS INJECTIVITY, AND NOTHING ELSE.**  Read the old proof: `B + x`
@@ -146,7 +146,7 @@ theorem ez_recordBandAtWires {genv : GadgetEnv} {dim : Nat}
 The release lemmas above are about driving a wire to `|0⟩`.  This one is the OTHER readout shape:
 `for i: measure (band i) ↦ c[rec i]` with **no fixup at all**, whose band comes back carrying
 exactly what it carried — a Z-measurement of a Z-eigenstate has a determinate outcome and does not
-disturb it.  `60_GE2021.prog`'s `readout` is that gadget.
+disturb it.  `GE2021.prog`'s `readout` is that gadget.
 
 ⚠ THE TRACKED WIRE IS ONE THE LOOP MEASURES, so `kz_measure`/`pz_meas` cannot be used at ANY trip:
 they demand `q ≠ m`.  `FormalRV.Examples.Grover.Ancilla.bitAt_meas_self` is the leaf that covers `q = m`, and
@@ -171,7 +171,7 @@ theorem kb_measureBandAt {genv : GadgetEnv} {dim : Nat}
 
 /-- ★★★★★★ **THE X-BASIS READOUT BAND ALSO RELEASES** — `H` before every measurement.
 
-`70_Gidney2025.prog`'s `mxDescending` is `mzDescending` with an `H(base + stride*k)` in front of
+`Gidney2025.prog`'s `mxDescending` is `mzDescending` with an `H(base + stride*k)` in front of
 each cell.  The released wire is the one the `H` acts on, and the RECORD slot is untouched by it,
 so the release argument is unchanged.
 
@@ -261,7 +261,7 @@ EXPRESSIONS, constrained only to walk the two bands at unit stride (`hQ`/`hCe`).
 
 ⚠⚠ **THE BASE HAD TO BE A TERM, NOT THE `off` SHIFT, AND THAT IS WHY THIS LEMMA EXISTS.**  The
 first version of this file measured the bare loop variable (`Circ.mzInto (.var "i") …`), which is
-Grover's readout — its band starts at `0`.  `50_Shor.prog`'s `measurePhase` measures `base + i`, and
+Grover's readout — its band starts at `0`.  `Shor.prog`'s `measurePhase` measures `base + i`, and
 `off` CANNOT absorb that: `off` is the wire shift `toBaseCom` applies to the whole lowered circuit,
 so moving `base` into it would move the RECORD slot too, and the record index is deliberately NOT
 shifted (`GateLangLower.lean:108`).  The base belongs in the GExpr, where the parse puts it.
@@ -330,7 +330,7 @@ theorem grover_hband_is_satisfiable (n anc rec : Nat) (hanc : n ≤ anc)
 
 /-- ★★★★★★ **THE INPUT BAND IS RELEASED — the last per-wire fact the parsed `ensures` was waiting on.**
 
-`FormalRV/Examples/Grover/Grover.prog` reads `ensures {{ |0⟩_q[0, rec + n) }}` and records it as STATED, NOT
+`FormalRV/Examples/Grover/GroverLegacy.prog` reads `ensures {{ |0⟩_q[0, rec + n) }}` and records it as STATED, NOT
 PROVED, with `grover_A_holds` supplying "the ancilla third only".  `FormalRV.Examples.Grover.Parsed.lean` names what was
 left — the input band `[0, n)` — and prescribes the fix: `kz_groverProg`'s first two factors with
 `hr` DROPPED.  That is `kz_groverIterations`, and this is the assembly it exists for.

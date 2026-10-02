@@ -1,0 +1,4 @@
+gadget gidForwardFull[LogicData: 1, c: 5196*(qecParam2 - 1) + 2352, ancilla: 5302*(qecParam2 - 1) + 2400](qecParam2, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, Surface[1] LogicData, Surface[0] LogicalAncilla):
+  gidForwardProp(qecParam2 - 1, rv_database, 0, 0, 0, 0, LogicData, LogicalAncilla)
+  gidLast(qecParam2 - 1, rv_database, 5302*(qecParam2 - 1), 53*(qecParam2 - 1), 4560*(qecParam2 - 1), 636*(qecParam2 - 1), LogicData, LogicalAncilla)
+

@@ -1,0 +1,6 @@
+program[q: 2*n, c: 48*(n-1), anc: 5*(n-1)] (Surface[2*n] P):
+  for 0 <= i < n:
+    if i < n-1:
+      seam(i, n+i, 5*i, 48*i, P)
+
+resource { merges: n-1, extracts: n-1, decodes: n-1, allocs: n-1 }

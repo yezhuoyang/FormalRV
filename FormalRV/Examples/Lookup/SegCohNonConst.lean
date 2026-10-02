@@ -967,7 +967,7 @@ At the constant table `δ0 = δ1 = flipAt tg` and `qFun` degenerates to `CX(ct,t
 
 §6 satisfies the whole bundle at `T ≡ 1`, where `δ0 = δ1`.  That alone would leave open the
 possibility that the generalisation is vacuous exactly where it is supposed to bite.  This section
-discharges the WHOLE bundle at `T = [1, 2]` — the shipped `d = 1` lookup of `40_Lookup.prog`,
+discharges the WHOLE bundle at `T = [1, 2]` — the shipped `d = 1` lookup of `Lookup.prog`,
 whose real lowering is `LookupD1.lkupC` — where `δ0 = flipAt 3 ≠ flipAt 2 = δ1`. -/
 
 /-- `LookupD1Run.dataF` — the net data map of the REAL `d = 1` lookup at `T = [1,2]` — IS a

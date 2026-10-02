@@ -1,0 +1,4 @@
+program[LogicData: 1, c: 4, ancilla: 2] (Surface[1] LogicData, Surface[0] LogicalAncilla):
+  ppmrot(pi/2^3) Z[LogicData[0][0]] with missing magic states rounds=1 ancilla[0,2) c[0,4) requires=commuting_factors(P) commuting=proved
+
+resource { merges: 0, extracts: 0, decodes: 0, allocs: 0, magic: 0, frames: 0, ppmrots: 1, log_meas: 0, calls: 0, loops: 0, guards: 0, preps: 0 }

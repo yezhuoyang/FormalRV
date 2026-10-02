@@ -1,0 +1,5 @@
+gadget walk(d):
+  measure Z data[0] -> c[0]
+  if d != 0:
+    walk(d-1)
+

@@ -1,0 +1,7 @@
+gadget gidneyForwardProp[LogicData: 3*n, c: 5196*m, ancilla: 5302*m](m, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, Surface[3*n] LogicData, Surface[3*n + 53*(n - 1) + 13*(n - 2) + 43] LogicalAncilla):
+  for 0 <= i < m:
+    for 0 <= rv_g0 < 1 - (1 - i):
+      gidneyInterior(i, rv_database, 5302*i, 53*i, 4560*i, 636*i, LogicData, LogicalAncilla)
+    for 0 <= rv_e0 < 1 - (1 - (1 - i)):
+      gidneyFirst(rv_database, 5302*i + 2792, 53*i + 28, 4560*i + 2400, 636*i + 336, LogicData, LogicalAncilla)
+

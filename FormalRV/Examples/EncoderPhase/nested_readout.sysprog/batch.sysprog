@@ -1,0 +1,3 @@
+gadget batch[data: 0, ancilla: 4, c: 0, syndrome: 2](base, rec) spans 4600 ns:
+  for 0 <= lane < 2 every 2300 ns:
+    @0 ns  call sample(base + 2*lane, rec + lane, 2)

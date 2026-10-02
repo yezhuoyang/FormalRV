@@ -1,0 +1,4 @@
+gadget mmConstGate[LogicData: 1, c: 828*bits + 21336*bits^2, ancilla: 846*bits + 21772*bits^2](bits, qecParam55, qecParam56, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, Surface[1] LogicData, Surface[0] LogicalAncilla):
+  for 0 <= j < bits:
+    mmStep(bits, qecParam55, qecParam56, j, rv_database, 21772*(bits*j) + 846*j, 218*(bits*j) + 9*j, 18720*(bits*j) + 720*j, 2616*(bits*j) + 108*j, LogicData, LogicalAncilla)
+

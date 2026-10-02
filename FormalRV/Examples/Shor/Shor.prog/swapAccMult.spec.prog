@@ -1,0 +1,13 @@
+spec swapAccMult:
+  ∀ u < 2^bits . ∀ v < 2^bits .
+    requires   0 < bits  ∧  (4 * bits) + 3 ≤ dim
+    assumes    {{ |0⟩_q[0] ⊗ |0⟩_q[1] ⊗ |0⟩_q[2]
+                    ⊗ |v⟩_q[3, (2 * bits) + 2 : 2) ⊗ |0⟩_q[4, (2 * bits) + 3 : 2)
+                    ⊗ |u⟩_q[(2 * bits) + 3, (3 * bits) + 3) }}
+    ensures    {{ |0⟩_q[0] ⊗ |0⟩_q[1] ⊗ |0⟩_q[2]
+                    ⊗ |u⟩_q[3, (2 * bits) + 2 : 2) ⊗ |0⟩_q[4, (2 * bits) + 3 : 2)
+                    ⊗ |v⟩_q[(2 * bits) + 3, (3 * bits) + 3) }}
+    outcomes   none
+    resource   { toffoli: 0, t: 0, clifford: 3 * bits, rot: 0, meas: 0,
+                 depth: 3, width: bits, ops: 3 * bits }
+

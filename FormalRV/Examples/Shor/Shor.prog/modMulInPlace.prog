@@ -1,0 +1,4 @@
+gadget modMulInPlace[q: 4*bits + 3](bits, N, a, ainv):
+  modMulConst(bits, N, a) @ id()
+  swapAccMult(bits) @ id()
+  modMulConst(bits, N, (N-ainv) % N) @ id()

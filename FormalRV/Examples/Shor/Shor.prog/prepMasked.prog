@@ -1,0 +1,4 @@
+gadget prepMasked[q: base + 2*bits + 1](bits, base, cst, flag):
+  for 0 ≤ b < bits:
+    if (cst >> b) % 2 = 1:
+      CX(flag, base+2*b+2)

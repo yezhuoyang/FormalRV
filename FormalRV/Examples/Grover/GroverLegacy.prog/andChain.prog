@@ -1,0 +1,5 @@
+gadget andChain[q: anc + n - 2](n, anc):
+  CCX(0, 1, anc)
+  for 1 <= j < n-2:
+    CCX(j+1, anc+j-1, anc+j)
+

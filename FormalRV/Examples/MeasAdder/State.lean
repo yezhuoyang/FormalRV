@@ -1461,7 +1461,7 @@ theorem measAdder_hS_of_classical (hcl : ∀ j, measAdder_classical_S j) :
       ∀ C : BaseCom dim, lowerProg dim env = some C → measAdder_S dim env C := by
   intro dim env hw C hC a b f henc
   obtain ⟨ha, hb, hread, htgt, hcar, hrec⟩ := henc
-  -- ⚠ 2026-08-20: THROUGH `.mp` — `W` is the parse of `MeasAdder.prog`'s `requires` line, and its
+  -- ⚠ 2026-08-20: THROUGH `.mp` — `W` is the parse of `MeasAdderLegacy.prog`'s `requires` line, and its
   -- hypotheses come out spelled `GExpr.eval (("dim", dim) :: env) …`, which `omega` and
   -- `measAdder_lowering_channel_mixture` do not match syntactically.
   obtain ⟨hn2, hband, hcont⟩ := (measAdder_W_eq dim env).mp hw

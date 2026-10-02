@@ -1,0 +1,13 @@
+spec accYSwapG:
+  ∀α .
+    requires 0 < aStride ∧ 0 < yStride
+             ∧ (∀ i < bits . aBase + aStride*i < dim ∧ yBase + yStride*i < dim)
+             ∧ (∀ i < bits . ∀ k < bits . aBase + aStride*i ≠ yBase + yStride*k)
+    assumes {{ Σ z < 2^(2*bits) . α(z) *
+      (|z % 2^bits⟩_q[aBase, aBase + aStride*bits : aStride)
+       ⊗ |z >> bits⟩_q[yBase, yBase + yStride*bits : yStride)) }}
+    ensures {{ Σ z < 2^(2*bits) . α(z) *
+      (|z >> bits⟩_q[aBase, aBase + aStride*bits : aStride)
+       ⊗ |z % 2^bits⟩_q[yBase, yBase + yStride*bits : yStride)) }}
+    outcomes none
+

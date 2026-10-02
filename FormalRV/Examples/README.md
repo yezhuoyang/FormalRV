@@ -7,6 +7,7 @@ Examples/<Example>/
   <nn>_<Name>.prog      the source program
   <nn>_<Name>.qppm      the Pauli-product artifact compiled from it
   <nn>_<Name>.qec       the logical QEC program
+  <nn>_<Name>.machine   required machine input to system lowering
   <nn>_<Name>.sysprog   the physical system program
   ArtifactIsTheCompilation.lean   this example's .qppm IS its .prog compiled
   SpecTargets.lean                this example's obligations + non-vacuity witnesses
@@ -18,6 +19,32 @@ Nothing here is shared between examples. Facts true of *every* PPM program live 
 `FormalRV/QParamSpec/Basis/`. `FormalRV/Audit/` is a separate lane and is not part of this tree.
 
 ## QPPM to QEC validation
+
+`CORPUS_MANIFEST.tsv` registers every QPPM source and its expected compiler outcome.
+The review refuses added, removed or duplicate entries until the inventory is updated.
+`refuse` entries must fail with the recorded typed diagnostic; `control` entries must
+compile but retain their intentionally different artifacts. Neither kind is regenerated.
+Ordinary `compile` entries still fail on any refusal, even when their names contain `Bad`.
+
+The stage is `system` for ordinary complete lowering, `qec` for QEC-only proofs, and
+`fixture` for system artifacts produced by a specialized native regression exporter.
+The final system round-trip checks include both `system` and `fixture`. The QEC format
+distinguishes exact raw emitter output from output with the optional static census footer.
+Ordinary system lowering requires `census`, matching the public driver's QEC emitter.
+The original Lookup sources remain registered positive system examples: their current
+capacity-capture refusal is a release failure, not an accepted negative control.
+
+The current manifest registers 51 QPPM sources, including 27 ordinary system inputs and
+three specialized system fixtures. System lowering requires an explicit machine; it cannot
+silently use a default profile. Authored resource declarations are admission targets, not a
+claim that every budget has been proved. The LP2/CCZ example in `ResourceComposition/System.lean`
+checks 35 physical qubits, 6000 ns and all six service axes for its supplied factory profile.
+Every machine value carries an explicit unit (`total`, `ns`/`us`, `bits/us`, or
+`qubits/us`); both the compiler and Lean reader enforce its dimension. See
+the named system form `spec gadgetName:` with
+`resource { qubits: N total, runtime: T ns }` in
+[System specifications](SYSTEM_SPECIFICATIONS.md) for input syntax, assumptions,
+the QParamSys/QParamSpecSys proof boundary, and recursive coverage checks.
 
 The OCaml compiler in `../../compiler/` preserves symbolic indices, gadget calls,
 and loops. Both source `Meas` (Z) and `measP` remain nondestructive measurements,
@@ -41,11 +68,25 @@ bands. Run from the compiler directory after loading `ocamlenv.sh`:
 
 ```sh
 dune runtest
-dune exec test/qec_corpus.exe -- ../FormalRV/Examples
+dune exec test/qec_corpus.exe -- ../FormalRV/Examples --manifest ../FormalRV/Examples/CORPUS_MANIFEST.tsv
+mkdir -p _scratch/qec-preview
+dune exec test/qec_corpus.exe -- ../FormalRV/Examples --manifest ../FormalRV/Examples/CORPUS_MANIFEST.tsv --preview-dir _scratch/qec-preview
+# Review the mirrored candidates, then refresh only changed positive siblings:
+dune exec test/qec_corpus.exe -- ../FormalRV/Examples --manifest ../FormalRV/Examples/CORPUS_MANIFEST.tsv --write
+dune exec test/qec_corpus.exe -- ../FormalRV/Examples --manifest ../FormalRV/Examples/CORPUS_MANIFEST.tsv --check
 ```
 
-The R1 corpus command parses and compiles source files without expanding physical
-schedules or replacing generated artifacts. The main compiler's `corpus` command
+The default R1 corpus command parses and compiles source files without expanding physical
+schedules or replacing generated artifacts. Preview mode writes only changed positive
+candidates to an existing directory outside this source tree and reports the first changed
+line. Write mode checks that each source and previous target have remained unchanged
+during that file's compilation before replacing its derived artifact; rerun after concurrent
+source changes. Check mode exits with failure if a positive artifact differs or compilation
+refuses, so scripts can detect drift. Differing `Bad` controls do not fail check mode and are
+never written. A typed parser/R1 refusal of a `Bad` control is reported as `CONTROL REFUSED`
+and also leaves its saved artifact untouched; the same invalid input under a positive name
+fails the audit. Internal audit, concurrent-edit and filesystem failures remain failures,
+including for controls. Check, write, and preview modes are alternatives. The main compiler's `corpus` command
 also runs the more expensive downstream physical and resource checks.
 An existing `.qec` or `.sysprog` can predate the current compiler: its presence
 does not certify regeneration or correctness. To review a fresh pair, use
@@ -81,7 +122,7 @@ says the artifact IS the compiler's output; it does **not** say the compiler is 
 the second half (`CompilerCorrect.lean`, `QuarterRotGeneralAxis.lean`), and the two must not be
 conflated, because a faithful transcription of a wrong compiler would satisfy every one of them.
 
-`01_primer`, `cuccaro`, `gidney` and `modmult` are **libraries**: their program is `.nop` on both
+`primer`, `cuccaro`, `gidney` and `modmult` are **libraries**: their program is `.nop` on both
 sides, so the program-level equation holds vacuously. It is deliberately **not stated** for them —
 a vacuous `rfl` next to real theorems is how a corpus comes to look uniformly proved. The
 gadget-level equation is owed. See `Primer/ArtifactIsTheCompilation.lean` §1.
@@ -95,7 +136,7 @@ originally offered, and the third one is the interesting one.
 
 **★★★★ THE EMITTER AND THE THEOREM READ THE `.prog` THROUGH DIFFERENT DOORS.**
 `Exercise.Parser.parseChecked` — which `prog_def` uses, hence the left side — is `parseFile` PLUS
-`resolveRecArgs`, the `00_GRAMMAR.md` §9.6 resolution of a call's record-base argument from
+`resolveRecArgs`, the `GRAMMAR.md` §9.6 resolution of a call's record-base argument from
 SURFACE to PHYSICAL. `scripts/EmitQppmExamples.lean` called bare `parseFile`, so for every program
 whose top-level call passes a record base, the artifact on the right was compiled from a
 **different circuit** than the one `prog_def` binds. Measured by
@@ -103,10 +144,10 @@ whose top-level call passes a record base, the artifact on the right was compile
 
 | unit | call | argument | artifact held | resolved circuit holds |
 |---|---|---|---|---|
-| `30_MeasAdder` | `gidneyAddMeasured` | `cb` | `0` | `3*n` |
-| `40_Lookup` | `unaryQROMCoh` | `cb` | `0` | `ctlW + 1` |
-| `80_CainXu2026` | `cxModExp`, `cxExpMeasure` | `cb` | `0` | `dim`, … |
-| `ex_MeasAdder` | `gidneyAddMeasured` | `cb` | `0` | `3*n` |
+| `MeasAdder` | `gidneyAddMeasured` | `cb` | `0` | `3*n` |
+| `Lookup` | `unaryQROMCoh` | `cb` | `0` | `ctlW + 1` |
+| `CainXu2026` | `cxModExp`, `cxExpMeasure` | `cb` | `0` | `dim`, … |
+| `MeasAdderLegacy` | `gidneyAddMeasured` | `cb` | `0` | `3*n` |
 
 Every one is the callee's declared `q:` width — exactly what §9.6 says the elaborator adds.
 
@@ -115,7 +156,7 @@ differ reports the two terms with identical leaf counts, identical `.app` spines
 constructor histograms; the whole divergence is ONE `GExpr` inside ONE `.call`. A normalisation
 cannot be missing when nothing about the shape differs.
 
-**★ AND IT WAS INVISIBLE ON EXACTLY THE TWO FILES THAT HAD THEOREMS.** `10_DJ` and `20_Grover`
+**★ AND IT WAS INVISIBLE ON EXACTLY THE TWO FILES THAT HAD THEOREMS.** `DJ` and `Grover`
 pass no record base at all, so `rebaseRecArgs` is the identity on them and they were never
 affected. The defect lived precisely where nothing looked — which is why the sweep is over the
 whole corpus and not over the units named in a handoff.
@@ -139,17 +180,17 @@ evidence that either is right.
 them vacuously, as above — the differ labels them rather than counting them). Three do not, for
 three DIFFERENT reasons, and they must not be lumped together:
 
-* **`60_GE2021` — `parseChecked` REFUSES THE SOURCE.** `gadget gExpWindowRead`: *"`when
+* **`GE2021` — `parseChecked` REFUSES THE SOURCE.** `gadget gExpWindowRead`: *"`when
   c[recBase+u]:` reads a slot no `measure` writes"*. ⚠⚠ THE EMITTER SHIPPED AN ARTIFACT ANYWAY,
   because `parseFile` does not run `checkFile` — so the wrong door was also emitting artifacts
   from `.prog` files the checker rejects. That is a second consequence of the same defect and it
   is NOT fixed by the `resolveRecArgs` line: it needs the source repaired.
-* **`70_Gidney2025` — STALE, and neither parse matches.** The artifact carries the free name `cb`
+* **`Gidney2025` — STALE, and neither parse matches.** The artifact carries the free name `cb`
   where BOTH parses of the current source carry `top`; that is drift from an older `.prog`, not
-  the record-base defect. ⚠ NOT re-emitted: `70_Gidney2025.prog` is dirty against HEAD, so
+  the record-base defect. ⚠ NOT re-emitted: `Gidney2025.prog` is dirty against HEAD, so
   re-emitting would bake another lane's half-finished edit into a derived artifact — the hazard
   `EmitQppmExamples.lean`'s own docstring names.
-* **`ex_Lookup` — the record-base defect, but its source is dirty too.** Same one-argument
+* **`LookupLegacy` — the record-base defect, but its source is dirty too.** Same one-argument
   signature as the four that were fixed; left for whoever owns that lane to re-emit.
 
 ⇒ These three are a re-emission and a source repair, not a theory question.

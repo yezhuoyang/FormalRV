@@ -1,0 +1,7 @@
+program[data: 4, ancilla: 25, c: 0, syndrome: 0]:
+  @0 ns  request_ancilla  count=25  ancilla[0:24]
+  @1000 ns  release_ancilla  count=25  ancilla[0:24]
+  for 0 <= i < n every 1200 ns:
+    @2000 ns  route  data[0:1]
+    @2000 ns  call internalRoute(2, 3)
+    @3000 ns  CNOT  data[0:1]

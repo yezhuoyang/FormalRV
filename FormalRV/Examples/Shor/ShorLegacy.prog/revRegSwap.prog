@@ -1,0 +1,4 @@
+gadget revRegSwap[q: oA + oB + n](n, oA, oB):
+  for 0 <= r < n:
+    qubitSwap(oA+r, oB+(n-1-r)) @ id()
+

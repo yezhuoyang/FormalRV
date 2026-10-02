@@ -1,0 +1,5 @@
+program[LogicData: ctlW + 1, c: ctlW + (2^d - 1) + (1 - (1 - d))*((2^(d - 1 + 1) - 1)*(W*240 + 3216))*2 + W*276 + (1 - (1 - d))*((2^(d - 1 + 1) - 1)*(W*36 + 474))*2 + 3691, ancilla: (1 - (1 - d))*((2^(d - 1 + 1) - 1)*(W*282 + 3769))*2 + W*282 + 3769] (Surface[ctlW + 1] LogicData, Surface[21 + (1 - (1 - d))*((2^(d - 1 + 1) - 1)*(39 + W*3)) + 3 + (1 - (1 - d))*((2^(d - 1 + 1) - 1)*(39 + W*3)) + 15 + W*3] LogicalAncilla):
+  frame X[LogicData[ctlW][0]]
+  unaryQROMCoh(d, W, addrBase, ancBase, posBase, posStride, ctlW, 0, 0, ctlW + 1, 0, 0, 0, 0, 0, LogicData, LogicalAncilla)
+
+resource { merges: 85, extracts: 85, decodes: 170, allocs: 212, magic: 7, frames: 91, ppmrots: 0, log_meas: 0, calls: 4, loops: 5, guards: 8, preps: 35 }

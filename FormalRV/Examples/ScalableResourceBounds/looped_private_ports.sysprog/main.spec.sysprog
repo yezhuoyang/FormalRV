@@ -1,0 +1,2 @@
+spec program:
+  resource { qubits_min: 3 total, qubits: 4 total, runtime_min: 2100 ns, runtime: 3300 ns }

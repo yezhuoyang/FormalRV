@@ -1,0 +1,4 @@
+spec program:
+  requires  1 ≤ d ∧ 1 ≤ W ∧ 1 ≤ posStride ∧ addrBase + d ≤ ancBase ∧ ancBase + d ≤ posBase ∧ posBase + posStride*W ≤ ctrl ∧ ctrl + 2^d ≤ dim ∧ ∀ k < 2^d . T[k] < 2^W
+  outcomes  none
+  resource   { meas: 6·W+79, frame: 8·W+83, magicT: 7, synthEps: 0, bound: unknown }

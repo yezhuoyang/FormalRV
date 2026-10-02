@@ -1,0 +1,4 @@
+program[data: 0, ancilla: 7, c: 0, syndrome: 0]:
+  @0 ns  request_ancilla  count=7  ancilla[0:6]
+  @250 ns  request_magic  state=|T>  ancilla[0:6]
+  @135250 ns  release_ancilla  count=7  ancilla[0:6]

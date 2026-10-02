@@ -1,0 +1,104 @@
+{
+  "checked_at": "2026-09-14T06:38:22.679128+00:00",
+  "status": "ALL_COUNT_SIX_MACHINE_PHYSICAL_UPPER_AND_SCHEDULE_INDEPENDENT_LOWER_CHECKED",
+  "artifacts": {
+    "FormalRV/Examples/CompactGuardedFrames/FastResources": {
+      "source_sha256": "df46254a0d9e9230edbbc6228967ab7269ca609fabe7ebd5df22fd2c3b69bd7d",
+      "artifact_sha256": "29023292e6fd4b1652e9cb6c00d02fc509753b856ca2192a532c5a034cfe65f7",
+      "log_sha256": "df79be69cbabcb55a1e4187f6ed2e8534f2cae3d40a70cbc49a56ee8492e34a2",
+      "clean_check_invocations": 4
+    },
+    "FormalRV/QParamSpecSys/LifetimeInputOrder": {
+      "source_sha256": "cd26c7e551bca89ee8e770e254ba4050e549a06875745afe2d7163b0d2403e16",
+      "artifact_sha256": "6d0c07197f8b9b68c00f61b005b607cf65d220f67b17029a34faf2d18dc3759b",
+      "log_sha256": "8b58c72598660d0ad960a419dbebf244f83ce6e523550fe10486090b2d2381b9",
+      "clean_check_invocations": 4
+    },
+    "FormalRV/Examples/CompactGuardedFrames/SerialCell": {
+      "source_sha256": "e4e9c4850da29bb49ee7ecb23ece3a1cbb2c2aca1556d1c243cd6467c3bde5d8",
+      "artifact_sha256": "de0ef22c95ce633311153b09fbaf82b560e4d0b9ae8cee8209710ab3f613d754",
+      "log_sha256": "243c822c7e8906d0799b0bb89d30d34121dba74c461c8a7b01f866a03166603a",
+      "clean_check_invocations": 6
+    },
+    "FormalRV/Examples/CompactGuardedFrames/SerialState": {
+      "source_sha256": "2da4fec7f5d7a0bd3f41db72cd4c53f57b515ada886288420ffd03561078aa05",
+      "artifact_sha256": "cba623a937b19398dda2acac3b90c94c06a41ddb983bf3dcd9d4b579258e3438",
+      "log_sha256": "72012e2bb0a5f69b9c7da8875873bc6692e95df23417e7304129c60b5281241c",
+      "clean_check_invocations": 6
+    },
+    "FormalRV/Examples/CompactGuardedFrames/SerialResources": {
+      "source_sha256": "23771600a74d9736eb1b43270af513e9444c45d2d99f0466c4f1a4d1af16e7d0",
+      "artifact_sha256": "d24ecba4418f1929d5f69b90317f4aac293a528f79ed02d90fec47d460b9f682",
+      "log_sha256": "ba4ec3192d0658c2aefa27993e9697a8b0826bc1b8bc0ec16212f2e360901050",
+      "clean_check_invocations": 4
+    },
+    "compiler/_scratch/resource-review/CompactSerialImport": {
+      "source_sha256": "dbecbad641152f86fdb432fc5e96eb8bd6e9cb2d1f62c33879a364b61cd73d9c",
+      "artifact_sha256": "20943279edd47b6b43689d11b24a49d97393b95949189a22ce1b5401428d23b5",
+      "log_sha256": "8942678e2e3c0801d32bc5bdab66e184f68054e4e273c885dc618087c799030f",
+      "clean_check_invocations": 25
+    }
+  },
+  "dependency_stage": {
+    "artifact": "FormalRV/Examples/CompactGuardedFrames/CONTRACT_PROOF_AUDIT.json",
+    "sha256": "66219bde6e974a4fba240d0d050b5c76cd07f368fc13b3b47608a642d02ec8d4",
+    "all_source_hashes_rechecked": true,
+    "compiled_artifact_hashes_rechecked": true,
+    "rebuilt_artifacts": {}
+  },
+  "clean_check_invocations": 49,
+  "distinct_checked_declarations": 25,
+  "independent_import_checks": 25,
+  "large_specialization_count": 1000000000,
+  "large_specialization_machines": 6,
+  "large_specialization_note": "A theorem application, not expanded VM execution.",
+  "vm_evidence": {
+    "artifact": "FormalRV/Examples/CompactGuardedFrames/SERIAL_VM_AUDIT.json",
+    "sha256": "13ece5c4684fa8e80bbb0bffd36e1dd41bc0857e039209a396b87004f8833b22",
+    "log_sha256": "59549a7de25f0b6f679e7c05081e3b63476428ecec2b3be95ff37d8c63bc5d3e",
+    "paths_checked": 6825,
+    "rejection_controls": {
+      "spectator_counts_toward_capacity": "CALL_QUBIT_CAPACITY",
+      "private_release_required": "ANCILLA_LEAK",
+      "record_identity_cannot_be_reused": "RECORD_OVERWRITE"
+    },
+    "counts": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "machines": 5
+  },
+  "scope": {
+    "caller_input_order_and_spectator_retained": true,
+    "all_count_serial_physical_upper_qubits": 3,
+    "serial_written_upper": {
+      "qubits": 4,
+      "runtime_ns": "7000 * n"
+    },
+    "serial_written_every_schedule_lower": {
+      "qubits": 2,
+      "runtime_ns": "700 * n"
+    },
+    "serial_source_operation_order_is_exact": true,
+    "all_source_guard_paths_covered": true,
+    "nonempty_admitted_schedule_domain_for_every_count_and_machine": true,
+    "ssa_release_readiness_and_protocol_history_checked": true,
+    "actual_machine_and_written_specs_read": true,
+    "service_capacity_proof_covers_all_six_axes": true,
+    "caller_interpreters_reexecuted_by_composition": false,
+    "whole_program_guard_choices_enumerated_by_Lean": false,
+    "all_count_full_opaque_VM_admission": false,
+    "continuous_idle_maintenance_complete": false,
+    "universal_executable_compiler_correctness_proved": false,
+    "complete_paper_resource_proofs": 0
+  },
+  "sources": {
+    "compiler/_scratch/resource-review/audit-compact-serial.py": "a5f1139113822f288b8979785c1aaf9f16b047b425e7c5c301f59c975b471cba",
+    "FormalRV/Examples/CompactGuardedFrames/audit_serial.py": "31f0a9c617b769f2d4e69da75ff3c58f061e09ea3b9b83476e9e2aa6bcd9b080",
+    "FormalRV/Examples/CompactGuardedFrames/README.md": "db107e07b743ab1f7236576b2c75f823b86d705e1caeab6b1f18a2c7567f450a"
+  }
+}

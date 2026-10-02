@@ -5,7 +5,7 @@ import FormalRV.Examples.CompilerExport.GeneralCodeBlockReceipt
 /-!
 # Ports across a call, certified through the verified passes
 
-`102_FiveQubitPortCall.qppm` prepares `|T⟩` on the source ancilla port `ancilla[0]`, calls a
+`FiveQubitPortCall.qppm` prepares `|T⟩` on the source ancilla port `ancilla[0]`, calls a
 gadget `refresh(1)` that prepares `|T⟩` on `ancilla[1]` and measures `X̄` there, and then
 reads both ports: `Z̄ ⊗ Z̄` across the data qubit and `ancilla[0]`, prepared before the call,
 and `X̄` on `ancilla[1]`, prepared by the callee.  R1 gave each port a fresh `LogicalAncilla`
@@ -31,8 +31,8 @@ open FormalRV.CompilerArtifactTests.PassesCallValidation (sourceProgram)
 set_option maxRecDepth 100000
 set_option maxHeartbeats 8000000
 
-artifact_text_def qppmText from "FormalRV/Examples/FiveQubitPortCall/102_FiveQubitPortCall.qppm"
-artifact_text_def qecText from "FormalRV/Examples/FiveQubitPortCall/102_FiveQubitPortCall.qec"
+artifact_text_def qppmText from "FormalRV/Examples/FiveQubitPortCall/FiveQubitPortCall.qppm"
+artifact_text_def qecText from "FormalRV/Examples/FiveQubitPortCall/FiveQubitPortCall.qec"
 artifact_qec_def target := ArtifactRead.target qecText
 passes_source_def source := sourceProgram qppmText
 
@@ -79,7 +79,7 @@ noncomputable def E : Encoding M "LogicData" (code.k * 1) (code.k * (1 + 2)) cod
   multiBlock GeneralCodeBlockControls.receipt 1 2 "LogicData"
 
 /-- **The compiled artifact implements its source.**  The `.qec` file R1 emitted for
-`102_FiveQubitPortCall.qppm`, read back from disk, run statement by statement against its own
+`FiveQubitPortCall.qppm`, read back from disk, run statement by statement against its own
 declared [[5,1,3]] code on an encoded input of one data block and two logical-ancilla blocks,
 simulates the source program from the view of that input: the port prepared before the call is
 read after it, and so is the port the callee prepared. -/

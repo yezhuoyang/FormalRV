@@ -8,8 +8,8 @@ import FormalRV.Compile.Passes.EncodingInstance
 # A certified receipt for the Surface [[9,1,3]] code of the example artifacts
 
 Every example artifact declares the rotated distance-3 surface code in its `codes:` block
-(`FormalRV/Examples/DJ/10_DJ.qec`, lines 3–14). `code` is that block exactly as the
-kernel-checked reader reads it from the artifact `FormalRV/Examples/Pauli/90_Pauli.qec`
+(`FormalRV/Examples/DJ/DJ.qec`, lines 3–14). `code` is that block exactly as the
+kernel-checked reader reads it from the artifact `FormalRV/Examples/Pauli/Pauli.qec`
 (`artifact_declares`); it is also the registry's `surface 3` (`registry_surface`).
 
 `receipt` certifies it from the common producer's data: the rank witness `rank`, the
@@ -41,7 +41,7 @@ def code : CodeBlock :=
       .uniform .z [3, 4, 6, 7], .uniform .z [5, 8]]
     logX := [.uniform .x [0, 3, 6]], logZ := [.uniform .z [0, 1, 2]] }
 
-artifact_text_def pauliQec from "FormalRV/Examples/Pauli/90_Pauli.qec"
+artifact_text_def pauliQec from "FormalRV/Examples/Pauli/Pauli.qec"
 
 /-- The kernel-checked reader reads exactly `code` from the artifact's `codes:` block. -/
 theorem artifact_declares : (ArtifactRead.target pauliQec).map File.codes = some [code] := by

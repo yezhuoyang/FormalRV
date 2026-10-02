@@ -1,0 +1,4 @@
+gadget modMulConst[LogicData: m + rec, c: 828*bits + 21336*bits^2, ancilla: 846*bits + 21772*bits^2](bits, N, qecParam5, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, Surface[m + rec] LogicData, Surface[309*(bits*m) + 1912*(bits^2*m) + 18*m + 9*(m/2)] LogicalAncilla):
+  for 0 <= w < bits:
+    cAddModN(bits, 2, N, qecParam5*2^w%N, 2*bits + w + 3, 1, rv_database, 21772*(bits*w) + 846*w, 218*(bits*w) + 9*w, 18720*(bits*w) + 720*w, 2616*(bits*w) + 108*w, LogicData, LogicalAncilla)
+

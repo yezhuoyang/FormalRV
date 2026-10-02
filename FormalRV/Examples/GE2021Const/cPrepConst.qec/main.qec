@@ -1,0 +1,2 @@
+program[LogicData: dataBlocks, c: 0, ancilla: 0] (Surface[dataBlocks] LogicData, Surface[0] LogicalAncilla):
+  cPrepConst(addBase, cst, n, 0, 0, 0, 0, 0, LogicData, LogicalAncilla)

@@ -1,0 +1,3 @@
+program[data: 2, ancilla: 0, c: 0, syndrome: 3]:
+  for 0 <= i < 3 every 2600 ns:
+    @0 ns  call routedSense(i + 0)

@@ -1,0 +1,6 @@
+gadget probe[data: 1, ancilla: 0, c: 1, syndrome: 0](q) spans 2400 ns:
+  @0 ns  measure  basis=Z  data[q]  -> c[q]
+  @500 ns  c[q] -> decode_syndrome  rounds=1
+  @2000 ns  c[q] -> pauli_frame_update
+  when c[q]:
+    @2250 ns  H  data[q]

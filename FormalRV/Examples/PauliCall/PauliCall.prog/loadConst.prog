@@ -1,0 +1,5 @@
+gadget loadConst[q: w](w, k):
+  for 0 ≤ i < w:
+    if (k >> i) % 2 = 1:
+      X(i)
+

@@ -1,0 +1,48 @@
+gadget deferMz(a, w):
+  prepare |Y+> -> anc[0]
+  measure Z q[a] X q[w] Z anc[0] -> m[0]
+  measure X anc[0] -> m[1]
+  when m[0]:
+    frame Z q[a] X q[w]
+  when m[1]:
+    frame Z q[a] X q[w]
+  prepare |Y+> -> anc[1]
+  measure Z q[a] Z anc[1] -> m[2]
+  measure X anc[1] -> m[3]
+  when m[2]:
+    frame Z q[a]
+  when m[3]:
+    frame Z q[a]
+  frame Z q[a]
+  prepare |Y+> -> anc[2]
+  measure X q[w] Z anc[2] -> m[4]
+  measure X anc[2] -> m[5]
+  when m[4]:
+    frame X q[w]
+  when m[5]:
+    frame X q[w]
+  frame X q[w]
+  prepare |Y+> -> anc[3]
+  measure Z q[w] X q[a] Z anc[3] -> m[6]
+  measure X anc[3] -> m[7]
+  when m[6]:
+    frame Z q[w] X q[a]
+  when m[7]:
+    frame Z q[w] X q[a]
+  prepare |Y+> -> anc[4]
+  measure Z q[w] Z anc[4] -> m[8]
+  measure X anc[4] -> m[9]
+  when m[8]:
+    frame Z q[w]
+  when m[9]:
+    frame Z q[w]
+  frame Z q[w]
+  prepare |Y+> -> anc[5]
+  measure X q[a] Z anc[5] -> m[10]
+  measure X anc[5] -> m[11]
+  when m[10]:
+    frame X q[a]
+  when m[11]:
+    frame X q[a]
+  frame X q[a]
+

@@ -759,7 +759,7 @@ theorem forgetRest_sees_a_named_wire (dim w u : Nat) (hw : w < dim) (hu : u < di
 ⚠ ONE `qparmspec_def` LINE IS MISSING FROM `FormalRV/QParamSpec/Basis/Primer/Proof.lean` — the
 lane is bound but this block is not.  It is the first line below, verbatim. -/
 
-qparmspec_def gadgetPaperReq from "FormalRV/Examples/Primer/01_primer.prog"
+qparmspec_def gadgetPaperReq from "FormalRV/Examples/Primer/primer.prog"
   for "gadgetPaper"
 
 /-- the `assumes`/`ensures` writer, NAMED — pinned to the file by `gadgetPaper_ensures_shape`. -/
@@ -1091,7 +1091,7 @@ theorem outer_eq_zero (dim : Nat) (w : Matrix (Fin (2 ^ dim)) (Fin 1) ℂ) (h : 
 /-- ★★★★★★ **THE ROW IS NOT SATISFIED BY THE OLD ARM.**  If it were, the record wire would have to
     come back at `|0⟩` — and the run leaves it maximally mixed.  ⇒ the corrected arm is not a
     weakening for convenience: it is the only arm this block can meet, and the block is the
-    corpus's own `01_primer.prog` text. -/
+    corpus's own `primer.prog` text. -/
 theorem gp_strict_arm_is_false (dim d a n cb : Nat) (ha : a < dim) (hcb : cb < dim) (hacb : a ≠ cb)
     (hne : ∀ i, i < n → d + i ≠ a) (hnc : ∀ i, i < n → d + i ≠ cb)
     (hlt : ∀ i, i < n → d + i < dim)

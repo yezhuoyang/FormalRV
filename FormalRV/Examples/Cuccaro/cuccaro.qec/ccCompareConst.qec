@@ -1,0 +1,67 @@
+gadget ccCompareConst[LogicData: 1, c: 4920*bits + 276, ancilla: 5020*bits + 282](bits, qecParam18, qecParam19, qecParam20, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, Surface[1] LogicData, Surface[0] LogicalAncilla):
+  ccCompareConstForward(bits, qecParam18, qecParam19, rv_database, 0, 0, 0, 0, LogicData, LogicalAncilla)
+  alloc LogicalAncilla[25*bits,25*bits + 1)
+  prepare |Y+> -> LogicalAncilla[25*bits,25*bits + 1)
+  alloc ancilla[2510*bits,2510*bits + 1)
+  prepare |+> -> ancilla[2510*bits,2510*bits + 1)
+  alloc ancilla[2510*bits + 1,2510*bits + 7)
+  merged3 LogicDataMerged0 = merge Z[LogicData[2*bits + qecParam18 + rv_database][0]] X[LogicData[qecParam20 + rv_database][0]] Z[LogicalAncilla[25*bits][0]] with ancilla[2510*bits,2510*bits + 1) checks ancilla[2510*bits + 1,2510*bits + 7) -> c[300*bits,300*bits + 6) commuting=required
+  extract LogicDataMerged0[0][0] rounds=3 using ancilla[2510*bits + 7,2510*bits + 24*(1 - (1 - (qecParam20 - (2*bits + qecParam18) + (2*bits + qecParam18 - qecParam20)))) + 55) -> syndrome[2160*bits,2160*bits + 24*(1 - (1 - (qecParam20 - (2*bits + qecParam18) + (2*bits + qecParam18 - qecParam20)))) + 48)
+  decode rounds=3 syndrome[2160*bits,2160*bits + 24*(1 - (1 - (qecParam20 - (2*bits + qecParam18) + (2*bits + qecParam18 - qecParam20)))) + 48)
+  decode rounds=3 c[300*bits,300*bits + 6)
+  Z[LogicData[2*bits + qecParam18 + rv_database][0]] X[LogicData[qecParam20 + rv_database][0]] Z[LogicalAncilla[25*bits][0]] = split LogicDataMerged0
+  alloc ancilla[2510*bits + 79,2510*bits + 80)
+  prepare |+> -> ancilla[2510*bits + 79,2510*bits + 80)
+  alloc ancilla[2510*bits + 80,2510*bits + 86)
+  merged1 LogicDataMerged1 = merge X[LogicalAncilla[25*bits][0]] with ancilla[2510*bits + 79,2510*bits + 80) checks ancilla[2510*bits + 80,2510*bits + 86) -> c[300*bits + 6,300*bits + 12) commuting=proved
+  extract LogicDataMerged1[0][0] rounds=3 using ancilla[2510*bits + 86,2510*bits + 110) -> syndrome[2160*bits + 72,2160*bits + 96)
+  decode rounds=3 syndrome[2160*bits + 72,2160*bits + 96)
+  decode rounds=3 c[300*bits + 6,300*bits + 12)
+  X[LogicalAncilla[25*bits][0]] = split LogicDataMerged1
+  frame on c[300*bits + 4,300*bits + 6) Z[LogicData[2*bits + qecParam18 + rv_database][0]] X[LogicData[qecParam20 + rv_database][0]]
+  frame on c[300*bits + 10,300*bits + 12) Z[LogicData[2*bits + qecParam18 + rv_database][0]] X[LogicData[qecParam20 + rv_database][0]]
+  alloc LogicalAncilla[25*bits + 1,25*bits + 2)
+  prepare |Y+> -> LogicalAncilla[25*bits + 1,25*bits + 2)
+  alloc ancilla[2510*bits + 110,2510*bits + 111)
+  prepare |+> -> ancilla[2510*bits + 110,2510*bits + 111)
+  alloc ancilla[2510*bits + 111,2510*bits + 117)
+  merged2 LogicDataMerged2 = merge Z[LogicData[2*bits + qecParam18 + rv_database][0]] Z[LogicalAncilla[25*bits + 1][0]] with ancilla[2510*bits + 110,2510*bits + 111) checks ancilla[2510*bits + 111,2510*bits + 117) -> c[300*bits + 12,300*bits + 18) commuting=proved
+  extract LogicDataMerged2[0][0] rounds=3 using ancilla[2510*bits + 117,2510*bits + 165) -> syndrome[2160*bits + 96,2160*bits + 144)
+  decode rounds=3 syndrome[2160*bits + 96,2160*bits + 144)
+  decode rounds=3 c[300*bits + 12,300*bits + 18)
+  Z[LogicData[2*bits + qecParam18 + rv_database][0]] Z[LogicalAncilla[25*bits + 1][0]] = split LogicDataMerged2
+  alloc ancilla[2510*bits + 165,2510*bits + 166)
+  prepare |+> -> ancilla[2510*bits + 165,2510*bits + 166)
+  alloc ancilla[2510*bits + 166,2510*bits + 172)
+  merged1 LogicDataMerged3 = merge X[LogicalAncilla[25*bits + 1][0]] with ancilla[2510*bits + 165,2510*bits + 166) checks ancilla[2510*bits + 166,2510*bits + 172) -> c[300*bits + 18,300*bits + 24) commuting=proved
+  extract LogicDataMerged3[0][0] rounds=3 using ancilla[2510*bits + 172,2510*bits + 196) -> syndrome[2160*bits + 144,2160*bits + 168)
+  decode rounds=3 syndrome[2160*bits + 144,2160*bits + 168)
+  decode rounds=3 c[300*bits + 18,300*bits + 24)
+  X[LogicalAncilla[25*bits + 1][0]] = split LogicDataMerged3
+  frame on c[300*bits + 16,300*bits + 18) Z[LogicData[2*bits + qecParam18 + rv_database][0]]
+  frame on c[300*bits + 22,300*bits + 24) Z[LogicData[2*bits + qecParam18 + rv_database][0]]
+  frame Z[LogicData[2*bits + qecParam18 + rv_database][0]]
+  alloc LogicalAncilla[25*bits + 2,25*bits + 3)
+  prepare |Y+> -> LogicalAncilla[25*bits + 2,25*bits + 3)
+  alloc ancilla[2510*bits + 196,2510*bits + 197)
+  prepare |+> -> ancilla[2510*bits + 196,2510*bits + 197)
+  alloc ancilla[2510*bits + 197,2510*bits + 203)
+  merged2 LogicDataMerged4 = merge X[LogicData[qecParam20 + rv_database][0]] Z[LogicalAncilla[25*bits + 2][0]] with ancilla[2510*bits + 196,2510*bits + 197) checks ancilla[2510*bits + 197,2510*bits + 203) -> c[300*bits + 24,300*bits + 30) commuting=proved
+  extract LogicDataMerged4[0][0] rounds=3 using ancilla[2510*bits + 203,2510*bits + 251) -> syndrome[2160*bits + 168,2160*bits + 216)
+  decode rounds=3 syndrome[2160*bits + 168,2160*bits + 216)
+  decode rounds=3 c[300*bits + 24,300*bits + 30)
+  X[LogicData[qecParam20 + rv_database][0]] Z[LogicalAncilla[25*bits + 2][0]] = split LogicDataMerged4
+  alloc ancilla[2510*bits + 251,2510*bits + 252)
+  prepare |+> -> ancilla[2510*bits + 251,2510*bits + 252)
+  alloc ancilla[2510*bits + 252,2510*bits + 258)
+  merged1 LogicDataMerged5 = merge X[LogicalAncilla[25*bits + 2][0]] with ancilla[2510*bits + 251,2510*bits + 252) checks ancilla[2510*bits + 252,2510*bits + 258) -> c[300*bits + 30,300*bits + 36) commuting=proved
+  extract LogicDataMerged5[0][0] rounds=3 using ancilla[2510*bits + 258,2510*bits + 282) -> syndrome[2160*bits + 216,2160*bits + 240)
+  decode rounds=3 syndrome[2160*bits + 216,2160*bits + 240)
+  decode rounds=3 c[300*bits + 30,300*bits + 36)
+  X[LogicalAncilla[25*bits + 2][0]] = split LogicDataMerged5
+  frame on c[300*bits + 28,300*bits + 30) X[LogicData[qecParam20 + rv_database][0]]
+  frame on c[300*bits + 34,300*bits + 36) X[LogicData[qecParam20 + rv_database][0]]
+  frame X[LogicData[qecParam20 + rv_database][0]]
+  ccMajChainInv(bits, qecParam18, rv_database, 2510*bits + 282, 25*bits + 3, 2160*bits + 240, 300*bits + 36, LogicData, LogicalAncilla)
+  ccPrepareConstRead(bits, qecParam18, 2^bits - qecParam19, rv_database, 5020*bits + 282, 50*bits + 3, 4320*bits + 240, 600*bits + 36, LogicData, LogicalAncilla)
+

@@ -1,0 +1,3 @@
+program[data: 0, ancilla: 6, c: 0, syndrome: 0]:
+  for 0 <= i < 3 every 1000 ns:
+    @0 ns  call delayedPair(2*i)

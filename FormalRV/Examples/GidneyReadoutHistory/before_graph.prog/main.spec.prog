@@ -1,0 +1,53 @@
+spec gidney2025:
+  requires       2 ≤ cl ∧ cl ≤ D ∧ m < 2^(D-cl) ∧ m ≤ W1*w1 ∧ W1*w1 < m + w1
+                 ∧ ell ≤ W3b*w3 ∧ cl ≤ W3a*w3
+                 ∧ W3a*w3 ≤ D ∧ resBase + 3*(W3b*w3) ≤ helpBase ∧ ell + 1 ≤ W4*w4 ∧ 2 ≤ W3a
+                 ∧ 2^maskBits + P*W4*(Mtrunc(765770679491, 20) - 1) ≤ trunc ∧ trunc ≤ 2^f
+                 ∧ 0 < maskBits ∧ maskBits ≤ f + 1
+                 ∧ mx + my = m ∧ 1 ≤ mx ∧ 1 ≤ my ∧ 2 ≤ gradBits
+                 ∧ 2 ≤ w1 ∧ 2 ≤ w3 ∧ 2 ≤ w4 ∧ 2 ≤ ell ∧ 1 ≤ f ∧ 0 < P
+                 ∧ (∀ i < P . 2 ≤ pAt(i) ∧ pAt(i) - 1 < 2^cl ∧ pAt(i) ≤ 2^ell
+                                ∧ Pmod[i] = pAt(i) ∧ Pm1[i] = pAt(i) - 1)
+                 ∧ offL1 = 0 ∧ gradBase = 0 ∧ top ≤ dim
+                 ∧ 2 ≤ mx - my ∧ 0 < ehLogD ∧ ehLogD < 2^(mx - my)
+                 ∧ gradBase + 3*gradBits ≤ expBase ∧ expBase + m ≤ dlogBase
+                 ∧ dlogBase + 3*(D+2) ≤ accBase ∧ accBase + 3*(f+2) ≤ resBase
+                 ∧ resBase + 3*(ell+2) ≤ helpBase ∧ helpBase + 3*(ell+2) ≤ addrBase
+                 ∧ addrBase + w1 ≤ ppBase ∧ addrBase + 2*w3 ≤ ppBase ∧ addrBase + w4 ≤ ppBase
+                 ∧ ppBase + 2^w1 ≤ top ∧ ppBase + 2^(2*w3) ≤ top ∧ ppBase + 2^w4 ≤ top
+                 ∧ cb = P*(W1*(2^w1 - w1 + 2*D - 2)
+                             + (D-cl)*(D+cl-2)
+                             + (2^(2*w3) - 2*w3 - 1
+                                + (W3a-2)*(W3b*(2^(2*w3) - 2*w3 + 3*ell) + ell + 1) + ell + 1)
+                             + W4*(2*(2^w4 - w4) + 5*f + 2^(w4 // 2) + 2^(w4 - w4 // 2) - w4)
+                             + ((W3a-2)*(2*W3b*(2*(2^(2*w3) - 2*w3 - 1) + 5*ell + 5
+                                                + 2*(2^w3 - w3 - 1)))
+                                + 2*ell + 2 + 2*(2^w3 - w3 - 1))
+                             + (D-cl)*(D+cl-2))
+                        + W1*(2^w1 - w1 + 2*D - 2) + D
+                        + W1*(2^(w1 // 2) + 2^(w1 - w1 // 2) - w1 - 2)
+                        + f + 1
+                 ∧ top + cb + mx + (mx-1)*(gradBits-1) + my + (my-1)*(gradBits-1) ≤ recBase
+                 ∧ recBase + P*((W3a-2)*W3b + 2) ≤ recTop
+                 ∧ recTop ≤ dim
+                 ∧ dlogBase + 3*D + 1 ≤ dim
+                 ∧ accBase + 3*(f+1) + 1 ≤ dim
+                 ∧ top + cb + mx ≤ dim
+                 ∧ top + cb + mx + (mx-1)*(gradBits-1) + my ≤ dim
+                 ∧ resBase + 3*(W4*w4) ≤ addrBase
+  assumes        {{ |0⟩_q[0, dim) }}
+  ensures        {{ |0⟩_q[dlogBase+1, dlogBase+3*D+1 : 3)
+                      ⊗ |0⟩_q[accBase+1, accBase+3*(f+1)+1 : 3) }}
+  outcomes       Pr[ ehGoodPair(mx - my, my, ehLogD,
+                                wordRev(mx, c[cb, cb + mx)),
+                                wordRev(my, c[cb + mx + (mx-1)*(gradBits-1),
+                                              cb + mx + (mx-1)*(gradBits-1) + my)))
+                     ∧ wordRev(mx, c[cb, cb + mx)) ≠ 0 ] ≥ 1/8
+  resource       { toffoli:  toffApprox(P) + toffQft(mx, gradBits) + toffQft(my, gradBits),
+                   t:        7*(toffApprox(P) + toffQft(mx, gradBits) + toffQft(my, gradBits))
+                             + (if 3 ≤ gradBits then 1 else 0),
+                   rot:      max(0, gradBits - 3),
+                   meas:     measApprox(P) + f + 1 + measQft(mx, gradBits) + measQft(my, gradBits),
+                   clifford: m + cliffApprox(P) + f + 1 + gradBits + min(gradBits, 2)
+                             + cliffQft(mx, gradBits) + cliffQft(my, gradBits) }
+

@@ -1,0 +1,3 @@
+program[q: 1, c: 24, anc: 0] (Surface[1] M):
+  extract M[0][0] rounds=3 -> c[0,24)
+  decode rounds=3 c[0,24)

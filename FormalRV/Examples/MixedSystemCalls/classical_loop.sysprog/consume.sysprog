@@ -1,0 +1,2 @@
+gadget consume[data: 1, ancilla: 0, c: 1, syndrome: 0](bit) spans 50 ns:
+  @0 ns  c[bit] -> pauli_frame_update  X data[0]

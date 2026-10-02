@@ -1,0 +1,12 @@
+program[LogicData: (n*2 + 2)/2, c: n + 11, ancilla: n + 10] (FourTwo[(2*n + 2)/2] LogicData, FourTwo[0] LogicalAncilla):
+  alloc ancilla[0,1)
+  prepare |+> -> ancilla[0,1)
+  alloc ancilla[1,5)
+  merged1 LogicDataMerged0 = merge Z[LogicData[2*n/2][2*n%2]] with ancilla[0,1) checks ancilla[1,5) -> c[0,4) commuting=proved
+  extract LogicDataMerged0[0][0] rounds=2 using ancilla[5,9) -> syndrome[0,4)
+  decode rounds=2 syndrome[0,4)
+  decode rounds=2 c[0,4)
+  Z[LogicData[2*n/2][2*n%2]] = split LogicDataMerged0
+  ppmrot(pi/2^e) Z[LogicData[2*n/2][2*n%2]] with 1 magic states rounds=2 ancilla[n + 9,n + 10) c[n + 5,n + 6) requires=commuting_factors(P) commuting=proved
+
+resource { merges: 1, extracts: 1, decodes: 2, allocs: 2, magic: 0, frames: 0, ppmrots: 1, log_meas: 0, calls: 0, loops: 0, guards: 0, preps: 0 }

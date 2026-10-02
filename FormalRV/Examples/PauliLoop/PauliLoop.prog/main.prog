@@ -1,0 +1,4 @@
+program[q: n]:
+  for 0 ≤ i < n:
+    X(i)
+

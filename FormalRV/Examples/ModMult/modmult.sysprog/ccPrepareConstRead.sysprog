@@ -1,0 +1,7 @@
+gadget ccPrepareConstRead[data: 9, ancilla: rv_pabase, c: rv_recbase + rv_synbase, syndrome: rv_synbase](bits, qecParam11, qecParam12, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, rv_pabase) spans 25*bits ns:
+  for 0 <= b < bits every 25 ns:
+    for 0 <= rv_g0 < qecParam12/2^b%2 every 25 ns:
+      @0 ns  pauli_frame_update  X data[18*b + 9*qecParam11 + 9*rv_database + 18], X data[18*b + 9*qecParam11 + 9*rv_database + 21], X data[18*b + 9*qecParam11 + 9*rv_database + 24]
+    for 0 <= rv_e0 < 1 - qecParam12/2^b%2 every 0 ns:
+      skip
+

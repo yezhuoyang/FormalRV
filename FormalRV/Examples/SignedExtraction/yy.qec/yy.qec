@@ -1,0 +1,7 @@
+
+codes:
+  YY [[2,1,1]]:
+    stab    Y[0]Y[1]
+    logX[0] X[0]X[1]
+    logZ[0] X[0]Z[1]
+

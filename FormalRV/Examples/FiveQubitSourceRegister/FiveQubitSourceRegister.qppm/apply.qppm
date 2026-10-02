@@ -1,0 +1,4 @@
+gadget apply(r):
+  when c[r]:
+    frame X q[0]
+

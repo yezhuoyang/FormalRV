@@ -1,0 +1,7 @@
+spec nparH:
+  requires   0 < n  ∧  base + n ≤ dim
+  assumes    {{ |0⟩_q[base, base+n) }}
+  ensures    {{ Σ v < 2^n . (1 / sqrt(2^n)) * |v⟩_q[base, base+n) }}
+  outcomes   none
+  resource   { meas: 6·n, frame: 6·n, magicT: 0, synthEps: 0 }
+

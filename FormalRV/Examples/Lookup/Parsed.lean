@@ -1,11 +1,11 @@
 /-
-  FormalRV.Examples.Lookup.Parsed — **LOOKUP'S `resource` COLUMN, AS A PARSE OF `Lookup.prog`.**
+  FormalRV.Examples.Lookup.Parsed — **LOOKUP'S `resource` COLUMN, AS A PARSE OF `LookupLegacy.prog`.**
 
   ## WHAT WAS MISSING
 
-  `FormalRV/Examples/Lookup/Lookup.prog` carried ONE spec line — `requires` — until 2026-08-21.  Its
+  `FormalRV/Examples/Lookup/LookupLegacy.prog` carried ONE spec line — `requires` — until 2026-08-21.  Its
   `resource`, `outcomes` and the whole `define` block lived only in the design corpus
-  (`FormalRV/QParamSpec/QParam/40_Lookup.prog`).  They are ported now, and this file states the `R_count` column AS the
+  (`FormalRV/QParamSpec/QParam/Lookup.prog`).  They are ported now, and this file states the `R_count` column AS the
   parse and proves it by reusing `LookupResource.lookup_R_count_holds`.
 
   ## ⚠ THE THING THAT MADE THIS LANE DIFFERENT FROM THE OTHER FOUR
@@ -335,7 +335,7 @@ language gap, not a proof gap; the `define`s the two lines need (`xorLow`, `posA
 parsed above, so the port is blocked only on the meaning function.
 
 ⚠ **THE TWO GADGETS CARRY NO SPEC BLOCK.**  `unaryQROMCoh` and `unaryQROMSegCoh` have `resource`
-lines in `FormalRV/QParamSpec/QParam/40_Lookup.prog`; they are not ported, because neither has a per-gadget cost lemma
+lines in `FormalRV/QParamSpec/QParam/Lookup.prog`; they are not ported, because neither has a per-gadget cost lemma
 in `LookupResource.lean` to weld to — that file proves the cost of the WHOLE tree by induction
 (`seg_ConvC`) on the symbolic rail, never a standalone `unaryQROMSegCoh` `Cost`. -/
 

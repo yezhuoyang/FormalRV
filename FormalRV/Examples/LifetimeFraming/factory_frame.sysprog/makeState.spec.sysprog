@@ -1,0 +1,2 @@
+spec makeState:
+  resource { qubits: 3 total, runtime: 6000 ns, gates: 1 total, factories: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us, ancilla_bandwidth: 1 qubits/us }

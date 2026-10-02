@@ -1,0 +1,1 @@
+resource { gate1q: 23, gate2q: 85, measures: 24, allocs: 22, routes: 31, decodes: 13, magic: 1, frame_updates: 4, idle_extracts: 0, call_sites: 11, loops: 21, guards: 1, nodes: 493 }

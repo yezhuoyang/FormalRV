@@ -1,0 +1,23 @@
+code surface d=3
+
+params  d, W, addrBase, ancBase, posBase, posStride, ctlW
+arrays  T
+amps    α
+
+map id()(i) = i
+
+define bit(e, k)           = (e >> k) % 2
+define wordPop(n, x) = Σ m < n . bit(x, m)
+
+define posAt(b, s, m) = b + s * m
+
+define posSeg(b, ss, ps, sl, m) = b + ss * (m // sl) + ps * (m % sl)
+
+define xorLow(0, x, y)   = 0
+define xorLow(k+1, x, y) = xorLow(k, x, y) + 2^k * (bit(x, k) ⊕ bit(y, k))
+
+define anyRowBit(0, off, j)   = 0
+define anyRowBit(k+1, off, j) = max(bit(T[off + k], j), anyRowBit(k, off, j))
+
+define posUsed(rows, off, wd) = Σ j < wd . anyRowBit(rows, off, j)
+

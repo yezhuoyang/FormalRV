@@ -1,0 +1,5 @@
+gadget umaChainRev[LogicData: m + rec, c: 2460*n, ancilla: 2510*n](n, q, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, Surface[m + rec] LogicData, Surface[309*(bits*m) + 1912*(bits^2*m) + 18*m + 9*(m/2)] LogicalAncilla):
+  for 0 <= rv_d0 < n:
+    for n - (rv_d0 + 1) <= k < n - (rv_d0 + 1) + 1:
+      UMA(2*k + q, 2*k + q + 1, 2*k + q + 2, rv_database, 2510*rv_d0, 25*rv_d0, 2160*rv_d0, 300*rv_d0, LogicData, LogicalAncilla)
+

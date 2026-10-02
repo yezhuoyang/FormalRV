@@ -1,8 +1,0 @@
-# cycle = 1000 ns
-# schedule d=3 react=10000 factories=1
-# holds gate1q=25 gate2q=50 measure=550 transit=1000 request_ancilla=250 request_magic=135000 decode_syndrome=10000 pauli_frame_update=25
-resource { gate1q: 0, gate2q: 0, measures: 0, allocs: 0, routes: 0, decodes: 0, magic: 0, frame_updates: 1, idle_extracts: 0, call_sites: 0, loops: 0, guards: 0, nodes: 1 }
-params  n
-
-program[data: n*9, ancilla: 0, c: 0, syndrome: 0]:
-  @0 ns  pauli_frame_update  X data[0:8]

@@ -1,0 +1,9 @@
+gadget measANDNRelease[q: anc+1, c: s+1](r, tgt, anc, s):
+  H(anc)
+  measure anc ↦ c[s]
+  when c[s]:
+    X(tgt)
+    CZ(r, tgt)
+    X(tgt)
+    X(anc)
+

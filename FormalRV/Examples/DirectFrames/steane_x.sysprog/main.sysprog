@@ -1,0 +1,3 @@
+program[data: 14, ancilla: 0, c: 0, syndrome: 0]:
+  @0 ns  call flip(0, 0, 0, 0, 0, 0, 0)
+  @0 ns  call flip(1, 0, 0, 0, 0, 0, 0)

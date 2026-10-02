@@ -1,0 +1,9 @@
+spec measurePhase:
+  ∀ x < 2^n .
+  requires   0 < n  ∧  base + n ≤ rec  ∧  rec + n ≤ dim
+  ∧  rec + n ≤ cb  ∧  cb + n ≤ dim
+  assumes    {{ |x⟩_q[base, base+n) }}
+  ensures    {{ |0⟩_q[base, base+n) }}
+  outcomes   Pr[ c[cb, cb+n) = x ] = 1
+  resource   { meas: n, frame: n, magicT: 0, synthEps: 0 }
+

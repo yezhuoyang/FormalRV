@@ -1,0 +1,5 @@
+gadget MAJinv[q: a + b + c + 1](a, b, c):
+  CCX(a, b, c)
+  CX(c, a)
+  CX(c, b)
+

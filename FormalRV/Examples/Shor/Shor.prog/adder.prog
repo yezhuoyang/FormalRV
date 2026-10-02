@@ -1,0 +1,3 @@
+gadget adder[q: base + 2*n + 1](n, base):
+  majChain(n, base) @ id()
+  umaChainRev(n, base) @ id()

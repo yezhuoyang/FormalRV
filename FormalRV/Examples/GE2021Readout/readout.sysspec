@@ -1,0 +1,8 @@
+spec surfaceRound:
+  resource { qubits: 1457 total, runtime: 2132000 ns, gates: 96 total, factories: 0 total, decoders: 12 total, classical_data_bandwidth: 192 bits/us, qubit_routing_bandwidth: 12 qubits/us, ancilla_bandwidth: 20 qubits/us }
+spec surfaceRoundLogicalAncilla:
+  resource { qubits: 1457 total, runtime: 2132000 ns, gates: 96 total, factories: 0 total, decoders: 12 total, classical_data_bandwidth: 192 bits/us, qubit_routing_bandwidth: 12 qubits/us, ancilla_bandwidth: 20 qubits/us }
+spec readout:
+  resource { qubits: dataBlocks * 729 + 729 total, runtime: ((bits + gSep - 1) / gSep * (pieceLen * 2 + 1)) * (dataBlocks * 57672000 + 67564000) ns, gates: 96 total, factories: 0 total, decoders: 12 total, classical_data_bandwidth: 192 bits/us, qubit_routing_bandwidth: 12 qubits/us, ancilla_bandwidth: 20 qubits/us }
+spec program:
+  resource { qubits_min: dataBlocks * 729 total, qubits: dataBlocks * 729 + 729 total, runtime_min: 12700 ns, runtime: ((bits + gSep - 1) / gSep * (pieceLen * 2 + 1)) * (dataBlocks * 57672000 + 67564000) ns }

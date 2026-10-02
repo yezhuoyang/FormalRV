@@ -1,0 +1,8 @@
+gadget gidPropRevPatched[LogicData: 1, c: 5748*qecParam3, ancilla: 5866*qecParam3](qecParam3, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, Surface[1] LogicData, Surface[0] LogicalAncilla):
+  for 0 <= rv_d0 < qecParam3:
+    for qecParam3 - (rv_d0 + 1) <= j < qecParam3 - (rv_d0 + 1) + 1:
+      for 0 <= rv_g1 < 1 - (1 - j):
+        gidInteriorRevPatched(j, rv_database, 5866*rv_d0, 59*rv_d0, 5040*rv_d0, 708*rv_d0, LogicData, LogicalAncilla)
+      for 0 <= rv_e1 < 1 - (1 - (1 - j)):
+        gidFirstRevPatched(rv_database, 5866*rv_d0 + 3074, 59*rv_d0 + 31, 5040*rv_d0 + 2640, 708*rv_d0 + 372, LogicData, LogicalAncilla)
+

@@ -1,0 +1,10 @@
+gadget checkZ[data: 4, ancilla: 6, c: 0, syndrome: 6](d, a, s) spans 5800 ns:
+  @0 ns  request_ancilla  count=1  ancilla[a]
+  @1000 ns  route  ancilla[a], data[d:d + 3]
+  @2000 ns  CNOT  data[d + 0], ancilla[a]
+  @2200 ns  CNOT  data[d + 1], ancilla[a]
+  @2400 ns  CNOT  data[d + 2], ancilla[a]
+  @2600 ns  CNOT  data[d + 3], ancilla[a]
+  @2800 ns  measure  basis=Z  ancilla[a]  -> syndrome[s]
+  @3800 ns  release_ancilla  count=1  ancilla[a]
+  @3800 ns  syndrome[s] -> decode_syndrome  rounds=1

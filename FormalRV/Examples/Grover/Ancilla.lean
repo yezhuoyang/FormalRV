@@ -53,7 +53,7 @@
 
   NO MECHANISM MOVED; ONE SLOT EXPRESSION DID.  The `.prog` surface declares the program's
   classical register PRIVATELY and 0-BASED (`program[q: rec + n, c: n]` in
-  `FormalRV/Examples/Grover/Grover.prog`), and `FormalRV/QParamSpec/Parser.lean` resolves the PROGRAM's slot `c[i]`
+  `FormalRV/Examples/Grover/GroverLegacy.prog`), and `FormalRV/QParamSpec/Parser.lean` resolves the PROGRAM's slot `c[i]`
   to the physical wire `<program qubits> + i = (rec + n) + i`.  So
   `FormalRV.QParamSpec.Programs.grover`'s readout band is `Circ.mzInto (v "i") (add (add (v "rec") (v "n"))
   (v "i"))`, and the record band is `[rec+n, rec+2n)`.  Two things in THIS file follow it:

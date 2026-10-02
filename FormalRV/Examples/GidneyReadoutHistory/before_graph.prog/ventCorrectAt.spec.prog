@@ -1,0 +1,21 @@
+spec ventCorrectAt:
+  ∀ mr < 2^width . ∀α .
+    requires     0 < stride ∧ 0 < tgtStride
+                 ∧ (∀ k < width . mBase + stride*k < dim ∧ tgtBase + tgtStride*k < dim)
+                 ∧ (∀ i < width . ∀ j < width . tgtBase + tgtStride*i ≠ mBase + stride*j)
+    assumes      {{ Σ y < 2^width . α(y) *
+                    (|mr⟩_q[mBase, mBase + stride*width : stride)
+                     ⊗ |y⟩_q[tgtBase, tgtBase + tgtStride*width : tgtStride)) }}
+    ensures      {{ Σ y < 2^width . α(y) *
+                    ((-1)^popCountBelow(width, bitAnd(width, mr, y)) *
+                     (|mr⟩_q[mBase, mBase + stride*width : stride)
+                      ⊗ |y⟩_q[tgtBase, tgtBase + tgtStride*width : tgtStride))) }}
+    outcomes     none
+    resource     { toffoli:  0,
+                   t:        0,
+                   rot:      0,
+                   meas:     0,
+                   clifford: width,
+                   ops:      width,
+                   qubits:   width }
+

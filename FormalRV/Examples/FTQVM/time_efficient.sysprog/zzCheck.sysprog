@@ -1,0 +1,10 @@
+gadget zzCheck[data: 2, ancilla: 1, c: 0, syndrome: 1]() spans 2925000 ns:
+  @0 ns  request_ancilla  count=1  ancilla[0]
+  @250000 ns  H  ancilla[0]
+  @275000 ns  route  ancilla[0], data[0:1]
+  @1275000 ns  CZ  ancilla[0], data[0]
+  @1325000 ns  CZ  ancilla[0], data[1]
+  @1375000 ns  measure  basis=X  ancilla[0]  -> syndrome[0]
+  @1925000 ns  release_ancilla  count=1  ancilla[0]
+  @1925000 ns  syndrome[0] -> decode_syndrome  rounds=1
+

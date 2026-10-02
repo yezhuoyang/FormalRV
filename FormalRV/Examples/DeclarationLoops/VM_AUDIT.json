@@ -1,0 +1,252 @@
+{
+  "scope": "Actual R2 declaration and scheduler pass outputs on physical loop ASTs. Not full QEC compilation examples. The audit checks hand-derived addresses and resources independently and supplies no Lean proof premise.",
+  "artifacts": {
+    "FormalRV/Examples/DeclarationLoops/decreasing_fast.sysprog": "b5869037043522f34b0d3b0826923d020a0d9267eda518b884d060b6c69a76f0",
+    "FormalRV/Examples/DeclarationLoops/decreasing_slow.sysprog": "53511bb54f3d8ddb8dcf67a0851b7b205fe6bb3db035d4201be780ff1f3d44b7",
+    "FormalRV/Examples/DeclarationLoops/remainder_fast.sysprog": "5613849f302bcbca5e68ec92193df1fea57f87f134c8f50304107e5dbe8a36ab",
+    "FormalRV/Examples/DeclarationLoops/remainder_slow.sysprog": "0a30614fdd9325b874b61d5861b444c5aad5dd7bf62b2ea965191ec548b41d5e",
+    "FormalRV/Examples/DeclarationLoops/Bounds.lean": "de5eed718b570d937fc90e30a3c613e0406bbf4799d7cb72933b7a4608fed6d6"
+  },
+  "cases": [
+    {
+      "name": "decreasing_fast",
+      "expected": {
+        "qubits": 11,
+        "runtime_ns": 200,
+        "parallel_gates": 2,
+        "source_indices": [
+          10,
+          9,
+          8,
+          7
+        ]
+      },
+      "simulation": {
+        "status": "PASS",
+        "path": "C:\\Users\\yezhu\\Documents\\FormalRV\\FormalRV\\Examples\\DeclarationLoops\\decreasing_fast.sysprog",
+        "source_sha256": "b5869037043522f34b0d3b0826923d020a0d9267eda518b884d060b6c69a76f0",
+        "final_time_ns": 200,
+        "peak_qubits": 11,
+        "operations": 4,
+        "reserved_until_ns": 200,
+        "reserved_peak_qubits": 11,
+        "service_peaks": {
+          "factories": 0,
+          "max_parallel_gates": 2,
+          "decoders": 0,
+          "classical_data_bandwidth": 0,
+          "qubit_routing_bandwidth": 0,
+          "ancilla_bandwidth": 0
+        },
+        "machine": {
+          "qubits": 11,
+          "decoders": 1,
+          "factories": 1,
+          "classical_data_bandwidth": 10,
+          "qubit_routing_bandwidth": 4,
+          "ancilla_bandwidth": 4,
+          "max_parallel_gates": 2,
+          "gate1q_ns": 100,
+          "gate2q_ns": 200,
+          "measure_ns": 100,
+          "reset_ns": 1000,
+          "route_latency_ns": 500,
+          "decoder_latency_ns": 200,
+          "magic_state_latency_ns": 5000,
+          "pauli_frame_update_ns": 100
+        },
+        "calls": [],
+        "reserved_service_peaks": {
+          "factories": 0,
+          "max_parallel_gates": 2,
+          "decoders": 0,
+          "classical_data_bandwidth": 0,
+          "qubit_routing_bandwidth": 0,
+          "ancilla_bandwidth": 0
+        },
+        "gadget_service_profiles_complete": true,
+        "semantics": "resource/protocol simulation; no quantum-state or fault-tolerance proof"
+      }
+    },
+    {
+      "name": "decreasing_slow",
+      "expected": {
+        "qubits": 11,
+        "runtime_ns": 1000,
+        "parallel_gates": 1,
+        "source_indices": [
+          10,
+          9,
+          8,
+          7
+        ]
+      },
+      "simulation": {
+        "status": "PASS",
+        "path": "C:\\Users\\yezhu\\Documents\\FormalRV\\FormalRV\\Examples\\DeclarationLoops\\decreasing_slow.sysprog",
+        "source_sha256": "53511bb54f3d8ddb8dcf67a0851b7b205fe6bb3db035d4201be780ff1f3d44b7",
+        "final_time_ns": 1000,
+        "peak_qubits": 11,
+        "operations": 4,
+        "reserved_until_ns": 1000,
+        "reserved_peak_qubits": 11,
+        "service_peaks": {
+          "factories": 0,
+          "max_parallel_gates": 1,
+          "decoders": 0,
+          "classical_data_bandwidth": 0,
+          "qubit_routing_bandwidth": 0,
+          "ancilla_bandwidth": 0
+        },
+        "machine": {
+          "qubits": 11,
+          "decoders": 1,
+          "factories": 1,
+          "classical_data_bandwidth": 10,
+          "qubit_routing_bandwidth": 4,
+          "ancilla_bandwidth": 4,
+          "max_parallel_gates": 1,
+          "gate1q_ns": 250,
+          "gate2q_ns": 200,
+          "measure_ns": 100,
+          "reset_ns": 1000,
+          "route_latency_ns": 500,
+          "decoder_latency_ns": 200,
+          "magic_state_latency_ns": 5000,
+          "pauli_frame_update_ns": 100
+        },
+        "calls": [],
+        "reserved_service_peaks": {
+          "factories": 0,
+          "max_parallel_gates": 1,
+          "decoders": 0,
+          "classical_data_bandwidth": 0,
+          "qubit_routing_bandwidth": 0,
+          "ancilla_bandwidth": 0
+        },
+        "gadget_service_profiles_complete": true,
+        "semantics": "resource/protocol simulation; no quantum-state or fault-tolerance proof"
+      }
+    },
+    {
+      "name": "remainder_fast",
+      "expected": {
+        "qubits": 3,
+        "runtime_ns": 200,
+        "parallel_gates": 2,
+        "source_indices": [
+          0,
+          1,
+          2,
+          0
+        ]
+      },
+      "simulation": {
+        "status": "PASS",
+        "path": "C:\\Users\\yezhu\\Documents\\FormalRV\\FormalRV\\Examples\\DeclarationLoops\\remainder_fast.sysprog",
+        "source_sha256": "5613849f302bcbca5e68ec92193df1fea57f87f134c8f50304107e5dbe8a36ab",
+        "final_time_ns": 200,
+        "peak_qubits": 3,
+        "operations": 4,
+        "reserved_until_ns": 200,
+        "reserved_peak_qubits": 3,
+        "service_peaks": {
+          "factories": 0,
+          "max_parallel_gates": 2,
+          "decoders": 0,
+          "classical_data_bandwidth": 0,
+          "qubit_routing_bandwidth": 0,
+          "ancilla_bandwidth": 0
+        },
+        "machine": {
+          "qubits": 3,
+          "decoders": 1,
+          "factories": 1,
+          "classical_data_bandwidth": 10,
+          "qubit_routing_bandwidth": 4,
+          "ancilla_bandwidth": 4,
+          "max_parallel_gates": 2,
+          "gate1q_ns": 100,
+          "gate2q_ns": 200,
+          "measure_ns": 100,
+          "reset_ns": 1000,
+          "route_latency_ns": 500,
+          "decoder_latency_ns": 200,
+          "magic_state_latency_ns": 5000,
+          "pauli_frame_update_ns": 100
+        },
+        "calls": [],
+        "reserved_service_peaks": {
+          "factories": 0,
+          "max_parallel_gates": 2,
+          "decoders": 0,
+          "classical_data_bandwidth": 0,
+          "qubit_routing_bandwidth": 0,
+          "ancilla_bandwidth": 0
+        },
+        "gadget_service_profiles_complete": true,
+        "semantics": "resource/protocol simulation; no quantum-state or fault-tolerance proof"
+      }
+    },
+    {
+      "name": "remainder_slow",
+      "expected": {
+        "qubits": 3,
+        "runtime_ns": 1000,
+        "parallel_gates": 1,
+        "source_indices": [
+          0,
+          1,
+          2,
+          0
+        ]
+      },
+      "simulation": {
+        "status": "PASS",
+        "path": "C:\\Users\\yezhu\\Documents\\FormalRV\\FormalRV\\Examples\\DeclarationLoops\\remainder_slow.sysprog",
+        "source_sha256": "0a30614fdd9325b874b61d5861b444c5aad5dd7bf62b2ea965191ec548b41d5e",
+        "final_time_ns": 1000,
+        "peak_qubits": 3,
+        "operations": 4,
+        "reserved_until_ns": 1000,
+        "reserved_peak_qubits": 3,
+        "service_peaks": {
+          "factories": 0,
+          "max_parallel_gates": 1,
+          "decoders": 0,
+          "classical_data_bandwidth": 0,
+          "qubit_routing_bandwidth": 0,
+          "ancilla_bandwidth": 0
+        },
+        "machine": {
+          "qubits": 3,
+          "decoders": 1,
+          "factories": 1,
+          "classical_data_bandwidth": 10,
+          "qubit_routing_bandwidth": 4,
+          "ancilla_bandwidth": 4,
+          "max_parallel_gates": 1,
+          "gate1q_ns": 250,
+          "gate2q_ns": 200,
+          "measure_ns": 100,
+          "reset_ns": 1000,
+          "route_latency_ns": 500,
+          "decoder_latency_ns": 200,
+          "magic_state_latency_ns": 5000,
+          "pauli_frame_update_ns": 100
+        },
+        "calls": [],
+        "reserved_service_peaks": {
+          "factories": 0,
+          "max_parallel_gates": 1,
+          "decoders": 0,
+          "classical_data_bandwidth": 0,
+          "qubit_routing_bandwidth": 0,
+          "ancilla_bandwidth": 0
+        },
+        "gadget_service_profiles_complete": true,
+        "semantics": "resource/protocol simulation; no quantum-state or fault-tolerance proof"
+      }
+    }
+  ]
+}

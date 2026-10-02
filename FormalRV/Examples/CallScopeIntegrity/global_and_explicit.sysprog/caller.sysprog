@@ -1,0 +1,3 @@
+gadget caller[data: 2, ancilla: 0, c: 0, syndrome: 0](n) spans 200 ns:
+  @0 ns  call globalLeaf()
+  @100 ns  call explicitLeaf(n)

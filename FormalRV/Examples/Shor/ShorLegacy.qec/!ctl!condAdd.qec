@@ -1,0 +1,5 @@
+gadget !ctl!condAdd[LogicData: m + rec, c: 24576*bits, ancilla: 25072*bits](bits, q, c, flag, __cw, __anc, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, Surface[m + rec] LogicData, Surface[309*(bits*m) + 1912*(bits^2*m) + 18*m + 9*(m/2)] LogicalAncilla):
+  !ctl!prepMasked(bits, q, c, flag, __cw, __anc, rv_database, 0, 0, 0, 0, LogicData, LogicalAncilla)
+  !ctl!adder(bits, q, __cw, __anc, rv_database, 2118*bits, 21*bits, 1824*bits, 252*bits, LogicData, LogicalAncilla)
+  !ctl!prepMasked(bits, q, c, flag, __cw, __anc, rv_database, 22954*bits, 227*bits, 19776*bits, 2724*bits, LogicData, LogicalAncilla)
+

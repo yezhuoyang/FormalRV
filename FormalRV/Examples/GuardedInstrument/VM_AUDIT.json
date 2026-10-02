@@ -1,0 +1,225 @@
+{
+  "scope": "Independent ideal quantum/control audit; no guarded resource conclusion, no noisy-decoder claim, and no Lean proof premise.",
+  "cases": [
+    {
+      "path": "FormalRV/Examples/GuardedInstrument/branching.sysprog",
+      "sha256": "783b8acd2d1bf65aa195d82a59f98475e99ee0ff17c77f59b87773ebb0888d1b",
+      "resource_admitted": false,
+      "resource_refusal": "UNSUPPORTED_CONTROL",
+      "probability_sum": 0.9999999999999997,
+      "branches": [
+        {
+          "probability": 0.3962765957446808,
+          "max_amplitude_error": 0.0,
+          "written_records": {
+            "c[0]": false
+          },
+          "events": [
+            [
+              "measure",
+              [
+                [
+                  "data",
+                  0
+                ]
+              ],
+              0
+            ],
+            [
+              "decode_syndrome",
+              [],
+              100
+            ]
+          ]
+        },
+        {
+          "probability": 0.29255319148936154,
+          "max_amplitude_error": 0.0,
+          "written_records": {
+            "c[0]": true,
+            "c[1]": false
+          },
+          "events": [
+            [
+              "measure",
+              [
+                [
+                  "data",
+                  0
+                ]
+              ],
+              0
+            ],
+            [
+              "decode_syndrome",
+              [],
+              100
+            ],
+            [
+              "measure",
+              [
+                [
+                  "data",
+                  1
+                ]
+              ],
+              300
+            ],
+            [
+              "decode_syndrome",
+              [],
+              400
+            ],
+            [
+              "H",
+              [
+                [
+                  "data",
+                  2
+                ]
+              ],
+              700
+            ]
+          ]
+        },
+        {
+          "probability": 0.3111702127659573,
+          "max_amplitude_error": 0.0,
+          "written_records": {
+            "c[0]": true,
+            "c[1]": true
+          },
+          "events": [
+            [
+              "measure",
+              [
+                [
+                  "data",
+                  0
+                ]
+              ],
+              0
+            ],
+            [
+              "decode_syndrome",
+              [],
+              100
+            ],
+            [
+              "measure",
+              [
+                [
+                  "data",
+                  1
+                ]
+              ],
+              300
+            ],
+            [
+              "decode_syndrome",
+              [],
+              400
+            ],
+            [
+              "X",
+              [
+                [
+                  "data",
+                  2
+                ]
+              ],
+              600
+            ],
+            [
+              "H",
+              [
+                [
+                  "data",
+                  2
+                ]
+              ],
+              700
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "path": "FormalRV/Examples/GuardedInstrument/calls.sysprog",
+      "sha256": "764a01def6f6bf13117832dd62df2a4ef1a40c9f972d99eade6be17da11c44f7",
+      "resource_admitted": false,
+      "resource_refusal": "UNSUPPORTED_CONTROL",
+      "probability_sum": 1.0,
+      "branches": [
+        {
+          "probability": 0.51159793814433,
+          "max_amplitude_error": 0.0,
+          "written_records": {
+            "c[0]": false
+          },
+          "events": [
+            [
+              "measure",
+              [
+                [
+                  "data",
+                  0
+                ]
+              ],
+              0
+            ],
+            [
+              "decode_syndrome",
+              [],
+              100
+            ]
+          ]
+        },
+        {
+          "probability": 0.48840206185567,
+          "max_amplitude_error": 0.0,
+          "written_records": {
+            "c[0]": true
+          },
+          "events": [
+            [
+              "measure",
+              [
+                [
+                  "data",
+                  0
+                ]
+              ],
+              0
+            ],
+            [
+              "decode_syndrome",
+              [],
+              100
+            ],
+            [
+              "H",
+              [
+                [
+                  "data",
+                  2
+                ]
+              ],
+              350
+            ],
+            [
+              "H",
+              [
+                [
+                  "data",
+                  3
+                ]
+              ],
+              850
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

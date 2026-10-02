@@ -1,0 +1,4 @@
+gadget nestedRecycle[data: 0, ancilla: 4, c: 0, syndrome: 0](base) spans 4000 ns:
+  @0 ns  call recyclePrivate(base)
+  @2000 ns  call recyclePrivate(base + 2)
+

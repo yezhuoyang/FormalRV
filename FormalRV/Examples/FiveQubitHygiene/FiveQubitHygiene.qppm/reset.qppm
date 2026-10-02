@@ -1,0 +1,6 @@
+gadget reset(a):
+  for 0 <= i < 1:
+    measure Z q[a+i] -> c[a+i]
+    when c[a+i]:
+      frame X q[a+i]
+

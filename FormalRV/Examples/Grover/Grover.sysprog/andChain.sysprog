@@ -1,0 +1,851 @@
+gadget andChain[LogicData: n + rec, c: 2076*(n - 3) + 2076, ancilla: 2118*(n - 3) + 2118](n, anc, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, Surface[n + rec] LogicData, Surface[96*k + 6*(k*n) + 84*(k*(n - 3)) + 3*n] LogicalAncilla):
+  alloc LogicalAncilla[0,1)
+  prepare |Y+> -> LogicalAncilla[0,1)
+  alloc ancilla[0,1)
+  prepare |+> -> ancilla[0,1)
+  alloc ancilla[1,7)
+  merged2 LogicDataMerged0 = merge Z[LogicData[anc + rv_database][0]] Z[LogicalAncilla[0][0]] with ancilla[0,1) checks ancilla[1,7) -> c[0,6) commuting=proved
+  extract LogicDataMerged0[0][0] rounds=3 using ancilla[7,55) -> syndrome[0,48)
+  decode rounds=3 syndrome[0,48)
+  decode rounds=3 c[0,6)
+  Z[LogicData[anc + rv_database][0]] Z[LogicalAncilla[0][0]] = split LogicDataMerged0
+  alloc ancilla[55,56)
+  prepare |+> -> ancilla[55,56)
+  alloc ancilla[56,62)
+  merged1 LogicDataMerged1 = merge X[LogicalAncilla[0][0]] with ancilla[55,56) checks ancilla[56,62) -> c[6,12) commuting=proved
+  extract LogicDataMerged1[0][0] rounds=3 using ancilla[62,86) -> syndrome[48,72)
+  decode rounds=3 syndrome[48,72)
+  decode rounds=3 c[6,12)
+  X[LogicalAncilla[0][0]] = split LogicDataMerged1
+  frame on c[4,6) Z[LogicData[anc + rv_database][0]]
+  frame on c[10,12) Z[LogicData[anc + rv_database][0]]
+  alloc LogicalAncilla[1,2)
+  prepare |Y+> -> LogicalAncilla[1,2)
+  alloc ancilla[86,87)
+  prepare |+> -> ancilla[86,87)
+  alloc ancilla[87,93)
+  merged2 LogicDataMerged2 = merge X[LogicData[anc + rv_database][0]] Z[LogicalAncilla[1][0]] with ancilla[86,87) checks ancilla[87,93) -> c[12,18) commuting=proved
+  extract LogicDataMerged2[0][0] rounds=3 using ancilla[93,141) -> syndrome[72,120)
+  decode rounds=3 syndrome[72,120)
+  decode rounds=3 c[12,18)
+  X[LogicData[anc + rv_database][0]] Z[LogicalAncilla[1][0]] = split LogicDataMerged2
+  alloc ancilla[141,142)
+  prepare |+> -> ancilla[141,142)
+  alloc ancilla[142,148)
+  merged1 LogicDataMerged3 = merge X[LogicalAncilla[1][0]] with ancilla[141,142) checks ancilla[142,148) -> c[18,24) commuting=proved
+  extract LogicDataMerged3[0][0] rounds=3 using ancilla[148,172) -> syndrome[120,144)
+  decode rounds=3 syndrome[120,144)
+  decode rounds=3 c[18,24)
+  X[LogicalAncilla[1][0]] = split LogicDataMerged3
+  frame on c[16,18) X[LogicData[anc + rv_database][0]]
+  frame on c[22,24) X[LogicData[anc + rv_database][0]]
+  frame Z[LogicData[anc + rv_database][0]]
+  alloc LogicalAncilla[2,3)
+  1 magic |T> -> LogicalAncilla[2,3)
+  alloc ancilla[172,173)
+  prepare |+> -> ancilla[172,173)
+  alloc ancilla[173,179)
+  merged2 LogicDataMerged4 = merge Z[LogicData[rv_database][0]] Z[LogicalAncilla[2][0]] with ancilla[172,173) checks ancilla[173,179) -> c[24,30) commuting=proved
+  extract LogicDataMerged4[0][0] rounds=3 using ancilla[179,227) -> syndrome[144,192)
+  decode rounds=3 syndrome[144,192)
+  decode rounds=3 c[24,30)
+  Z[LogicData[rv_database][0]] Z[LogicalAncilla[2][0]] = split LogicDataMerged4
+  alloc ancilla[227,228)
+  prepare |+> -> ancilla[227,228)
+  alloc ancilla[228,234)
+  merged1 LogicDataMerged5 = merge X[LogicalAncilla[2][0]] with ancilla[227,228) checks ancilla[228,234) -> c[30,36) commuting=proved
+  extract LogicDataMerged5[0][0] rounds=3 using ancilla[234,258) -> syndrome[192,216)
+  decode rounds=3 syndrome[192,216)
+  decode rounds=3 c[30,36)
+  X[LogicalAncilla[2][0]] = split LogicDataMerged5
+  frame on c[34,36) Z[LogicData[rv_database][0]]
+  when c[28,30):
+    alloc LogicalAncilla[3,4)
+    prepare |Y+> -> LogicalAncilla[3,4)
+    alloc ancilla[258,259)
+    prepare |+> -> ancilla[258,259)
+    alloc ancilla[259,265)
+    merged2 LogicDataMerged6 = merge Z[LogicData[rv_database][0]] Z[LogicalAncilla[3][0]] with ancilla[258,259) checks ancilla[259,265) -> c[36,42) commuting=proved
+    extract LogicDataMerged6[0][0] rounds=3 using ancilla[265,313) -> syndrome[216,264)
+    decode rounds=3 syndrome[216,264)
+    decode rounds=3 c[36,42)
+    Z[LogicData[rv_database][0]] Z[LogicalAncilla[3][0]] = split LogicDataMerged6
+    alloc ancilla[313,314)
+    prepare |+> -> ancilla[313,314)
+    alloc ancilla[314,320)
+    merged1 LogicDataMerged7 = merge X[LogicalAncilla[3][0]] with ancilla[313,314) checks ancilla[314,320) -> c[42,48) commuting=proved
+    extract LogicDataMerged7[0][0] rounds=3 using ancilla[320,344) -> syndrome[264,288)
+    decode rounds=3 syndrome[264,288)
+    decode rounds=3 c[42,48)
+    X[LogicalAncilla[3][0]] = split LogicDataMerged7
+    frame on c[40,42) Z[LogicData[rv_database][0]]
+    frame on c[46,48) Z[LogicData[rv_database][0]]
+  alloc LogicalAncilla[4,5)
+  1 magic |T> -> LogicalAncilla[4,5)
+  alloc ancilla[344,345)
+  prepare |+> -> ancilla[344,345)
+  alloc ancilla[345,351)
+  merged2 LogicDataMerged8 = merge Z[LogicData[rv_database + 1][0]] Z[LogicalAncilla[4][0]] with ancilla[344,345) checks ancilla[345,351) -> c[48,54) commuting=proved
+  extract LogicDataMerged8[0][0] rounds=3 using ancilla[351,399) -> syndrome[288,336)
+  decode rounds=3 syndrome[288,336)
+  decode rounds=3 c[48,54)
+  Z[LogicData[rv_database + 1][0]] Z[LogicalAncilla[4][0]] = split LogicDataMerged8
+  alloc ancilla[399,400)
+  prepare |+> -> ancilla[399,400)
+  alloc ancilla[400,406)
+  merged1 LogicDataMerged9 = merge X[LogicalAncilla[4][0]] with ancilla[399,400) checks ancilla[400,406) -> c[54,60) commuting=proved
+  extract LogicDataMerged9[0][0] rounds=3 using ancilla[406,430) -> syndrome[336,360)
+  decode rounds=3 syndrome[336,360)
+  decode rounds=3 c[54,60)
+  X[LogicalAncilla[4][0]] = split LogicDataMerged9
+  frame on c[58,60) Z[LogicData[rv_database + 1][0]]
+  when c[52,54):
+    alloc LogicalAncilla[5,6)
+    prepare |Y+> -> LogicalAncilla[5,6)
+    alloc ancilla[430,431)
+    prepare |+> -> ancilla[430,431)
+    alloc ancilla[431,437)
+    merged2 LogicDataMerged10 = merge Z[LogicData[rv_database + 1][0]] Z[LogicalAncilla[5][0]] with ancilla[430,431) checks ancilla[431,437) -> c[60,66) commuting=proved
+    extract LogicDataMerged10[0][0] rounds=3 using ancilla[437,485) -> syndrome[360,408)
+    decode rounds=3 syndrome[360,408)
+    decode rounds=3 c[60,66)
+    Z[LogicData[rv_database + 1][0]] Z[LogicalAncilla[5][0]] = split LogicDataMerged10
+    alloc ancilla[485,486)
+    prepare |+> -> ancilla[485,486)
+    alloc ancilla[486,492)
+    merged1 LogicDataMerged11 = merge X[LogicalAncilla[5][0]] with ancilla[485,486) checks ancilla[486,492) -> c[66,72) commuting=proved
+    extract LogicDataMerged11[0][0] rounds=3 using ancilla[492,516) -> syndrome[408,432)
+    decode rounds=3 syndrome[408,432)
+    decode rounds=3 c[66,72)
+    X[LogicalAncilla[5][0]] = split LogicDataMerged11
+    frame on c[64,66) Z[LogicData[rv_database + 1][0]]
+    frame on c[70,72) Z[LogicData[rv_database + 1][0]]
+  alloc LogicalAncilla[6,7)
+  1 magic |T> -> LogicalAncilla[6,7)
+  alloc ancilla[516,517)
+  prepare |+> -> ancilla[516,517)
+  alloc ancilla[517,523)
+  merged2 LogicDataMerged12 = merge Z[LogicData[anc + rv_database][0]] Z[LogicalAncilla[6][0]] with ancilla[516,517) checks ancilla[517,523) -> c[72,78) commuting=proved
+  extract LogicDataMerged12[0][0] rounds=3 using ancilla[523,571) -> syndrome[432,480)
+  decode rounds=3 syndrome[432,480)
+  decode rounds=3 c[72,78)
+  Z[LogicData[anc + rv_database][0]] Z[LogicalAncilla[6][0]] = split LogicDataMerged12
+  alloc ancilla[571,572)
+  prepare |+> -> ancilla[571,572)
+  alloc ancilla[572,578)
+  merged1 LogicDataMerged13 = merge X[LogicalAncilla[6][0]] with ancilla[571,572) checks ancilla[572,578) -> c[78,84) commuting=proved
+  extract LogicDataMerged13[0][0] rounds=3 using ancilla[578,602) -> syndrome[480,504)
+  decode rounds=3 syndrome[480,504)
+  decode rounds=3 c[78,84)
+  X[LogicalAncilla[6][0]] = split LogicDataMerged13
+  frame on c[82,84) Z[LogicData[anc + rv_database][0]]
+  when c[76,78):
+    alloc LogicalAncilla[7,8)
+    prepare |Y+> -> LogicalAncilla[7,8)
+    alloc ancilla[602,603)
+    prepare |+> -> ancilla[602,603)
+    alloc ancilla[603,609)
+    merged2 LogicDataMerged14 = merge Z[LogicData[anc + rv_database][0]] Z[LogicalAncilla[7][0]] with ancilla[602,603) checks ancilla[603,609) -> c[84,90) commuting=proved
+    extract LogicDataMerged14[0][0] rounds=3 using ancilla[609,657) -> syndrome[504,552)
+    decode rounds=3 syndrome[504,552)
+    decode rounds=3 c[84,90)
+    Z[LogicData[anc + rv_database][0]] Z[LogicalAncilla[7][0]] = split LogicDataMerged14
+    alloc ancilla[657,658)
+    prepare |+> -> ancilla[657,658)
+    alloc ancilla[658,664)
+    merged1 LogicDataMerged15 = merge X[LogicalAncilla[7][0]] with ancilla[657,658) checks ancilla[658,664) -> c[90,96) commuting=proved
+    extract LogicDataMerged15[0][0] rounds=3 using ancilla[664,688) -> syndrome[552,576)
+    decode rounds=3 syndrome[552,576)
+    decode rounds=3 c[90,96)
+    X[LogicalAncilla[7][0]] = split LogicDataMerged15
+    frame on c[88,90) Z[LogicData[anc + rv_database][0]]
+    frame on c[94,96) Z[LogicData[anc + rv_database][0]]
+  alloc LogicalAncilla[8,9)
+  1 magic |T> -> LogicalAncilla[8,9)
+  alloc ancilla[688,689)
+  prepare |+> -> ancilla[688,689)
+  alloc ancilla[689,695)
+  merged3 LogicDataMerged16 = merge Z[LogicData[rv_database][0]] Z[LogicData[rv_database + 1][0]] Z[LogicalAncilla[8][0]] with ancilla[688,689) checks ancilla[689,695) -> c[96,102) commuting=proved
+  extract LogicDataMerged16[0][0] rounds=3 using ancilla[695,767) -> syndrome[576,648)
+  decode rounds=3 syndrome[576,648)
+  decode rounds=3 c[96,102)
+  Z[LogicData[rv_database][0]] Z[LogicData[rv_database + 1][0]] Z[LogicalAncilla[8][0]] = split LogicDataMerged16
+  alloc ancilla[767,768)
+  prepare |+> -> ancilla[767,768)
+  alloc ancilla[768,774)
+  merged1 LogicDataMerged17 = merge X[LogicalAncilla[8][0]] with ancilla[767,768) checks ancilla[768,774) -> c[102,108) commuting=proved
+  extract LogicDataMerged17[0][0] rounds=3 using ancilla[774,798) -> syndrome[648,672)
+  decode rounds=3 syndrome[648,672)
+  decode rounds=3 c[102,108)
+  X[LogicalAncilla[8][0]] = split LogicDataMerged17
+  frame on c[106,108) Z[LogicData[rv_database][0]] Z[LogicData[rv_database + 1][0]]
+  when c[100,102):
+    alloc LogicalAncilla[9,10)
+    prepare |Y+> -> LogicalAncilla[9,10)
+    alloc ancilla[798,799)
+    prepare |+> -> ancilla[798,799)
+    alloc ancilla[799,805)
+    merged3 LogicDataMerged18 = merge Z[LogicData[rv_database][0]] Z[LogicData[rv_database + 1][0]] Z[LogicalAncilla[9][0]] with ancilla[798,799) checks ancilla[799,805) -> c[108,114) commuting=proved
+    extract LogicDataMerged18[0][0] rounds=3 using ancilla[805,877) -> syndrome[672,744)
+    decode rounds=3 syndrome[672,744)
+    decode rounds=3 c[108,114)
+    Z[LogicData[rv_database][0]] Z[LogicData[rv_database + 1][0]] Z[LogicalAncilla[9][0]] = split LogicDataMerged18
+    alloc ancilla[877,878)
+    prepare |+> -> ancilla[877,878)
+    alloc ancilla[878,884)
+    merged1 LogicDataMerged19 = merge X[LogicalAncilla[9][0]] with ancilla[877,878) checks ancilla[878,884) -> c[114,120) commuting=proved
+    extract LogicDataMerged19[0][0] rounds=3 using ancilla[884,908) -> syndrome[744,768)
+    decode rounds=3 syndrome[744,768)
+    decode rounds=3 c[114,120)
+    X[LogicalAncilla[9][0]] = split LogicDataMerged19
+    frame on c[112,114) Z[LogicData[rv_database][0]] Z[LogicData[rv_database + 1][0]]
+    frame on c[118,120) Z[LogicData[rv_database][0]] Z[LogicData[rv_database + 1][0]]
+  alloc LogicalAncilla[10,11)
+  prepare |Y+> -> LogicalAncilla[10,11)
+  alloc ancilla[908,909)
+  prepare |+> -> ancilla[908,909)
+  alloc ancilla[909,915)
+  merged3 LogicDataMerged20 = merge Z[LogicData[rv_database][0]] Z[LogicData[rv_database + 1][0]] Z[LogicalAncilla[10][0]] with ancilla[908,909) checks ancilla[909,915) -> c[120,126) commuting=proved
+  extract LogicDataMerged20[0][0] rounds=3 using ancilla[915,987) -> syndrome[768,840)
+  decode rounds=3 syndrome[768,840)
+  decode rounds=3 c[120,126)
+  Z[LogicData[rv_database][0]] Z[LogicData[rv_database + 1][0]] Z[LogicalAncilla[10][0]] = split LogicDataMerged20
+  alloc ancilla[987,988)
+  prepare |+> -> ancilla[987,988)
+  alloc ancilla[988,994)
+  merged1 LogicDataMerged21 = merge X[LogicalAncilla[10][0]] with ancilla[987,988) checks ancilla[988,994) -> c[126,132) commuting=proved
+  extract LogicDataMerged21[0][0] rounds=3 using ancilla[994,1018) -> syndrome[840,864)
+  decode rounds=3 syndrome[840,864)
+  decode rounds=3 c[126,132)
+  X[LogicalAncilla[10][0]] = split LogicDataMerged21
+  frame on c[124,126) Z[LogicData[rv_database][0]] Z[LogicData[rv_database + 1][0]]
+  frame on c[130,132) Z[LogicData[rv_database][0]] Z[LogicData[rv_database + 1][0]]
+  frame Z[LogicData[rv_database][0]] Z[LogicData[rv_database + 1][0]]
+  alloc LogicalAncilla[11,12)
+  1 magic |T> -> LogicalAncilla[11,12)
+  alloc ancilla[1018,1019)
+  prepare |+> -> ancilla[1018,1019)
+  alloc ancilla[1019,1025)
+  merged3 LogicDataMerged22 = merge Z[LogicData[rv_database][0]] Z[LogicData[anc + rv_database][0]] Z[LogicalAncilla[11][0]] with ancilla[1018,1019) checks ancilla[1019,1025) -> c[132,138) commuting=proved
+  extract LogicDataMerged22[0][0] rounds=3 using ancilla[1025,24*(1 - (1 - anc)) + 1073) -> syndrome[864,24*(1 - (1 - anc)) + 912)
+  decode rounds=3 syndrome[864,24*(1 - (1 - anc)) + 912)
+  decode rounds=3 c[132,138)
+  Z[LogicData[rv_database][0]] Z[LogicData[anc + rv_database][0]] Z[LogicalAncilla[11][0]] = split LogicDataMerged22
+  alloc ancilla[1097,1098)
+  prepare |+> -> ancilla[1097,1098)
+  alloc ancilla[1098,1104)
+  merged1 LogicDataMerged23 = merge X[LogicalAncilla[11][0]] with ancilla[1097,1098) checks ancilla[1098,1104) -> c[138,144) commuting=proved
+  extract LogicDataMerged23[0][0] rounds=3 using ancilla[1104,1128) -> syndrome[936,960)
+  decode rounds=3 syndrome[936,960)
+  decode rounds=3 c[138,144)
+  X[LogicalAncilla[11][0]] = split LogicDataMerged23
+  frame on c[142,144) Z[LogicData[rv_database][0]] Z[LogicData[anc + rv_database][0]]
+  when c[136,138):
+    alloc LogicalAncilla[12,13)
+    prepare |Y+> -> LogicalAncilla[12,13)
+    alloc ancilla[1128,1129)
+    prepare |+> -> ancilla[1128,1129)
+    alloc ancilla[1129,1135)
+    merged3 LogicDataMerged24 = merge Z[LogicData[rv_database][0]] Z[LogicData[anc + rv_database][0]] Z[LogicalAncilla[12][0]] with ancilla[1128,1129) checks ancilla[1129,1135) -> c[144,150) commuting=proved
+    extract LogicDataMerged24[0][0] rounds=3 using ancilla[1135,24*(1 - (1 - anc)) + 1183) -> syndrome[960,24*(1 - (1 - anc)) + 1008)
+    decode rounds=3 syndrome[960,24*(1 - (1 - anc)) + 1008)
+    decode rounds=3 c[144,150)
+    Z[LogicData[rv_database][0]] Z[LogicData[anc + rv_database][0]] Z[LogicalAncilla[12][0]] = split LogicDataMerged24
+    alloc ancilla[1207,1208)
+    prepare |+> -> ancilla[1207,1208)
+    alloc ancilla[1208,1214)
+    merged1 LogicDataMerged25 = merge X[LogicalAncilla[12][0]] with ancilla[1207,1208) checks ancilla[1208,1214) -> c[150,156) commuting=proved
+    extract LogicDataMerged25[0][0] rounds=3 using ancilla[1214,1238) -> syndrome[1032,1056)
+    decode rounds=3 syndrome[1032,1056)
+    decode rounds=3 c[150,156)
+    X[LogicalAncilla[12][0]] = split LogicDataMerged25
+    frame on c[148,150) Z[LogicData[rv_database][0]] Z[LogicData[anc + rv_database][0]]
+    frame on c[154,156) Z[LogicData[rv_database][0]] Z[LogicData[anc + rv_database][0]]
+  alloc LogicalAncilla[13,14)
+  prepare |Y+> -> LogicalAncilla[13,14)
+  alloc ancilla[1238,1239)
+  prepare |+> -> ancilla[1238,1239)
+  alloc ancilla[1239,1245)
+  merged3 LogicDataMerged26 = merge Z[LogicData[rv_database][0]] Z[LogicData[anc + rv_database][0]] Z[LogicalAncilla[13][0]] with ancilla[1238,1239) checks ancilla[1239,1245) -> c[156,162) commuting=proved
+  extract LogicDataMerged26[0][0] rounds=3 using ancilla[1245,24*(1 - (1 - anc)) + 1293) -> syndrome[1056,24*(1 - (1 - anc)) + 1104)
+  decode rounds=3 syndrome[1056,24*(1 - (1 - anc)) + 1104)
+  decode rounds=3 c[156,162)
+  Z[LogicData[rv_database][0]] Z[LogicData[anc + rv_database][0]] Z[LogicalAncilla[13][0]] = split LogicDataMerged26
+  alloc ancilla[1317,1318)
+  prepare |+> -> ancilla[1317,1318)
+  alloc ancilla[1318,1324)
+  merged1 LogicDataMerged27 = merge X[LogicalAncilla[13][0]] with ancilla[1317,1318) checks ancilla[1318,1324) -> c[162,168) commuting=proved
+  extract LogicDataMerged27[0][0] rounds=3 using ancilla[1324,1348) -> syndrome[1128,1152)
+  decode rounds=3 syndrome[1128,1152)
+  decode rounds=3 c[162,168)
+  X[LogicalAncilla[13][0]] = split LogicDataMerged27
+  frame on c[160,162) Z[LogicData[rv_database][0]] Z[LogicData[anc + rv_database][0]]
+  frame on c[166,168) Z[LogicData[rv_database][0]] Z[LogicData[anc + rv_database][0]]
+  frame Z[LogicData[rv_database][0]] Z[LogicData[anc + rv_database][0]]
+  alloc LogicalAncilla[14,15)
+  1 magic |T> -> LogicalAncilla[14,15)
+  alloc ancilla[1348,1349)
+  prepare |+> -> ancilla[1348,1349)
+  alloc ancilla[1349,1355)
+  merged3 LogicDataMerged28 = merge Z[LogicData[rv_database + 1][0]] Z[LogicData[anc + rv_database][0]] Z[LogicalAncilla[14][0]] with ancilla[1348,1349) checks ancilla[1349,1355) -> c[168,174) commuting=proved
+  extract LogicDataMerged28[0][0] rounds=3 using ancilla[1355,24*(1 - (1 - (anc - 1 + (1 - anc)))) + 1403) -> syndrome[1152,24*(1 - (1 - (anc - 1 + (1 - anc)))) + 1200)
+  decode rounds=3 syndrome[1152,24*(1 - (1 - (anc - 1 + (1 - anc)))) + 1200)
+  decode rounds=3 c[168,174)
+  Z[LogicData[rv_database + 1][0]] Z[LogicData[anc + rv_database][0]] Z[LogicalAncilla[14][0]] = split LogicDataMerged28
+  alloc ancilla[1427,1428)
+  prepare |+> -> ancilla[1427,1428)
+  alloc ancilla[1428,1434)
+  merged1 LogicDataMerged29 = merge X[LogicalAncilla[14][0]] with ancilla[1427,1428) checks ancilla[1428,1434) -> c[174,180) commuting=proved
+  extract LogicDataMerged29[0][0] rounds=3 using ancilla[1434,1458) -> syndrome[1224,1248)
+  decode rounds=3 syndrome[1224,1248)
+  decode rounds=3 c[174,180)
+  X[LogicalAncilla[14][0]] = split LogicDataMerged29
+  frame on c[178,180) Z[LogicData[rv_database + 1][0]] Z[LogicData[anc + rv_database][0]]
+  when c[172,174):
+    alloc LogicalAncilla[15,16)
+    prepare |Y+> -> LogicalAncilla[15,16)
+    alloc ancilla[1458,1459)
+    prepare |+> -> ancilla[1458,1459)
+    alloc ancilla[1459,1465)
+    merged3 LogicDataMerged30 = merge Z[LogicData[rv_database + 1][0]] Z[LogicData[anc + rv_database][0]] Z[LogicalAncilla[15][0]] with ancilla[1458,1459) checks ancilla[1459,1465) -> c[180,186) commuting=proved
+    extract LogicDataMerged30[0][0] rounds=3 using ancilla[1465,24*(1 - (1 - (anc - 1 + (1 - anc)))) + 1513) -> syndrome[1248,24*(1 - (1 - (anc - 1 + (1 - anc)))) + 1296)
+    decode rounds=3 syndrome[1248,24*(1 - (1 - (anc - 1 + (1 - anc)))) + 1296)
+    decode rounds=3 c[180,186)
+    Z[LogicData[rv_database + 1][0]] Z[LogicData[anc + rv_database][0]] Z[LogicalAncilla[15][0]] = split LogicDataMerged30
+    alloc ancilla[1537,1538)
+    prepare |+> -> ancilla[1537,1538)
+    alloc ancilla[1538,1544)
+    merged1 LogicDataMerged31 = merge X[LogicalAncilla[15][0]] with ancilla[1537,1538) checks ancilla[1538,1544) -> c[186,192) commuting=proved
+    extract LogicDataMerged31[0][0] rounds=3 using ancilla[1544,1568) -> syndrome[1320,1344)
+    decode rounds=3 syndrome[1320,1344)
+    decode rounds=3 c[186,192)
+    X[LogicalAncilla[15][0]] = split LogicDataMerged31
+    frame on c[184,186) Z[LogicData[rv_database + 1][0]] Z[LogicData[anc + rv_database][0]]
+    frame on c[190,192) Z[LogicData[rv_database + 1][0]] Z[LogicData[anc + rv_database][0]]
+  alloc LogicalAncilla[16,17)
+  prepare |Y+> -> LogicalAncilla[16,17)
+  alloc ancilla[1568,1569)
+  prepare |+> -> ancilla[1568,1569)
+  alloc ancilla[1569,1575)
+  merged3 LogicDataMerged32 = merge Z[LogicData[rv_database + 1][0]] Z[LogicData[anc + rv_database][0]] Z[LogicalAncilla[16][0]] with ancilla[1568,1569) checks ancilla[1569,1575) -> c[192,198) commuting=proved
+  extract LogicDataMerged32[0][0] rounds=3 using ancilla[1575,24*(1 - (1 - (anc - 1 + (1 - anc)))) + 1623) -> syndrome[1344,24*(1 - (1 - (anc - 1 + (1 - anc)))) + 1392)
+  decode rounds=3 syndrome[1344,24*(1 - (1 - (anc - 1 + (1 - anc)))) + 1392)
+  decode rounds=3 c[192,198)
+  Z[LogicData[rv_database + 1][0]] Z[LogicData[anc + rv_database][0]] Z[LogicalAncilla[16][0]] = split LogicDataMerged32
+  alloc ancilla[1647,1648)
+  prepare |+> -> ancilla[1647,1648)
+  alloc ancilla[1648,1654)
+  merged1 LogicDataMerged33 = merge X[LogicalAncilla[16][0]] with ancilla[1647,1648) checks ancilla[1648,1654) -> c[198,204) commuting=proved
+  extract LogicDataMerged33[0][0] rounds=3 using ancilla[1654,1678) -> syndrome[1416,1440)
+  decode rounds=3 syndrome[1416,1440)
+  decode rounds=3 c[198,204)
+  X[LogicalAncilla[16][0]] = split LogicDataMerged33
+  frame on c[196,198) Z[LogicData[rv_database + 1][0]] Z[LogicData[anc + rv_database][0]]
+  frame on c[202,204) Z[LogicData[rv_database + 1][0]] Z[LogicData[anc + rv_database][0]]
+  frame Z[LogicData[rv_database + 1][0]] Z[LogicData[anc + rv_database][0]]
+  alloc LogicalAncilla[17,18)
+  1 magic |T> -> LogicalAncilla[17,18)
+  alloc ancilla[1678,1679)
+  prepare |+> -> ancilla[1678,1679)
+  alloc ancilla[1679,1685)
+  merged4 LogicDataMerged34 = merge Z[LogicData[rv_database][0]] Z[LogicData[rv_database + 1][0]] Z[LogicData[anc + rv_database][0]] Z[LogicalAncilla[17][0]] with ancilla[1678,1679) checks ancilla[1679,1685) -> c[204,210) commuting=proved
+  extract LogicDataMerged34[0][0] rounds=3 using ancilla[1685,24*((1 - (1 - anc))*(1 - (1 - (anc - 1 + (1 - anc))))) + 1757) -> syndrome[1440,24*((1 - (1 - anc))*(1 - (1 - (anc - 1 + (1 - anc))))) + 1512)
+  decode rounds=3 syndrome[1440,24*((1 - (1 - anc))*(1 - (1 - (anc - 1 + (1 - anc))))) + 1512)
+  decode rounds=3 c[204,210)
+  Z[LogicData[rv_database][0]] Z[LogicData[rv_database + 1][0]] Z[LogicData[anc + rv_database][0]] Z[LogicalAncilla[17][0]] = split LogicDataMerged34
+  alloc ancilla[1781,1782)
+  prepare |+> -> ancilla[1781,1782)
+  alloc ancilla[1782,1788)
+  merged1 LogicDataMerged35 = merge X[LogicalAncilla[17][0]] with ancilla[1781,1782) checks ancilla[1782,1788) -> c[210,216) commuting=proved
+  extract LogicDataMerged35[0][0] rounds=3 using ancilla[1788,1812) -> syndrome[1536,1560)
+  decode rounds=3 syndrome[1536,1560)
+  decode rounds=3 c[210,216)
+  X[LogicalAncilla[17][0]] = split LogicDataMerged35
+  frame on c[214,216) Z[LogicData[rv_database][0]] Z[LogicData[rv_database + 1][0]] Z[LogicData[anc + rv_database][0]]
+  when c[208,210):
+    alloc LogicalAncilla[18,19)
+    prepare |Y+> -> LogicalAncilla[18,19)
+    alloc ancilla[1812,1813)
+    prepare |+> -> ancilla[1812,1813)
+    alloc ancilla[1813,1819)
+    merged4 LogicDataMerged36 = merge Z[LogicData[rv_database][0]] Z[LogicData[rv_database + 1][0]] Z[LogicData[anc + rv_database][0]] Z[LogicalAncilla[18][0]] with ancilla[1812,1813) checks ancilla[1813,1819) -> c[216,222) commuting=proved
+    extract LogicDataMerged36[0][0] rounds=3 using ancilla[1819,24*((1 - (1 - anc))*(1 - (1 - (anc - 1 + (1 - anc))))) + 1891) -> syndrome[1560,24*((1 - (1 - anc))*(1 - (1 - (anc - 1 + (1 - anc))))) + 1632)
+    decode rounds=3 syndrome[1560,24*((1 - (1 - anc))*(1 - (1 - (anc - 1 + (1 - anc))))) + 1632)
+    decode rounds=3 c[216,222)
+    Z[LogicData[rv_database][0]] Z[LogicData[rv_database + 1][0]] Z[LogicData[anc + rv_database][0]] Z[LogicalAncilla[18][0]] = split LogicDataMerged36
+    alloc ancilla[1915,1916)
+    prepare |+> -> ancilla[1915,1916)
+    alloc ancilla[1916,1922)
+    merged1 LogicDataMerged37 = merge X[LogicalAncilla[18][0]] with ancilla[1915,1916) checks ancilla[1916,1922) -> c[222,228) commuting=proved
+    extract LogicDataMerged37[0][0] rounds=3 using ancilla[1922,1946) -> syndrome[1656,1680)
+    decode rounds=3 syndrome[1656,1680)
+    decode rounds=3 c[222,228)
+    X[LogicalAncilla[18][0]] = split LogicDataMerged37
+    frame on c[220,222) Z[LogicData[rv_database][0]] Z[LogicData[rv_database + 1][0]] Z[LogicData[anc + rv_database][0]]
+    frame on c[226,228) Z[LogicData[rv_database][0]] Z[LogicData[rv_database + 1][0]] Z[LogicData[anc + rv_database][0]]
+  alloc LogicalAncilla[19,20)
+  prepare |Y+> -> LogicalAncilla[19,20)
+  alloc ancilla[1946,1947)
+  prepare |+> -> ancilla[1946,1947)
+  alloc ancilla[1947,1953)
+  merged2 LogicDataMerged38 = merge X[LogicData[anc + rv_database][0]] Z[LogicalAncilla[19][0]] with ancilla[1946,1947) checks ancilla[1947,1953) -> c[228,234) commuting=proved
+  extract LogicDataMerged38[0][0] rounds=3 using ancilla[1953,2001) -> syndrome[1680,1728)
+  decode rounds=3 syndrome[1680,1728)
+  decode rounds=3 c[228,234)
+  X[LogicData[anc + rv_database][0]] Z[LogicalAncilla[19][0]] = split LogicDataMerged38
+  alloc ancilla[2001,2002)
+  prepare |+> -> ancilla[2001,2002)
+  alloc ancilla[2002,2008)
+  merged1 LogicDataMerged39 = merge X[LogicalAncilla[19][0]] with ancilla[2001,2002) checks ancilla[2002,2008) -> c[234,240) commuting=proved
+  extract LogicDataMerged39[0][0] rounds=3 using ancilla[2008,2032) -> syndrome[1728,1752)
+  decode rounds=3 syndrome[1728,1752)
+  decode rounds=3 c[234,240)
+  X[LogicalAncilla[19][0]] = split LogicDataMerged39
+  frame on c[232,234) X[LogicData[anc + rv_database][0]]
+  frame on c[238,240) X[LogicData[anc + rv_database][0]]
+  alloc LogicalAncilla[20,21)
+  prepare |Y+> -> LogicalAncilla[20,21)
+  alloc ancilla[2032,2033)
+  prepare |+> -> ancilla[2032,2033)
+  alloc ancilla[2033,2039)
+  merged2 LogicDataMerged40 = merge Z[LogicData[anc + rv_database][0]] Z[LogicalAncilla[20][0]] with ancilla[2032,2033) checks ancilla[2033,2039) -> c[240,246) commuting=proved
+  extract LogicDataMerged40[0][0] rounds=3 using ancilla[2039,2087) -> syndrome[1752,1800)
+  decode rounds=3 syndrome[1752,1800)
+  decode rounds=3 c[240,246)
+  Z[LogicData[anc + rv_database][0]] Z[LogicalAncilla[20][0]] = split LogicDataMerged40
+  alloc ancilla[2087,2088)
+  prepare |+> -> ancilla[2087,2088)
+  alloc ancilla[2088,2094)
+  merged1 LogicDataMerged41 = merge X[LogicalAncilla[20][0]] with ancilla[2087,2088) checks ancilla[2088,2094) -> c[246,252) commuting=proved
+  extract LogicDataMerged41[0][0] rounds=3 using ancilla[2094,2118) -> syndrome[1800,1824)
+  decode rounds=3 syndrome[1800,1824)
+  decode rounds=3 c[246,252)
+  X[LogicalAncilla[20][0]] = split LogicDataMerged41
+  frame on c[244,246) Z[LogicData[anc + rv_database][0]]
+  frame on c[250,252) Z[LogicData[anc + rv_database][0]]
+  for 1 <= j < n - 2:
+    alloc LogicalAncilla[21*(j - 1) + 21,21*(j - 1) + 22)
+    prepare |Y+> -> LogicalAncilla[21*(j - 1) + 21,21*(j - 1) + 22)
+    alloc ancilla[2118*(j - 1) + 2118,2118*(j - 1) + 2119)
+    prepare |+> -> ancilla[2118*(j - 1) + 2118,2118*(j - 1) + 2119)
+    alloc ancilla[2118*(j - 1) + 2119,2118*(j - 1) + 2125)
+    merged2 LogicDataMerged42 = merge Z[LogicData[anc + j + rv_database][0]] Z[LogicalAncilla[21*(j - 1) + 21][0]] with ancilla[2118*(j - 1) + 2118,2118*(j - 1) + 2119) checks ancilla[2118*(j - 1) + 2119,2118*(j - 1) + 2125) -> c[252*(j - 1) + 252,252*(j - 1) + 258) commuting=proved
+    extract LogicDataMerged42[0][0] rounds=3 using ancilla[2118*(j - 1) + 2125,2118*(j - 1) + 2173) -> syndrome[1824*(j - 1) + 1824,1824*(j - 1) + 1872)
+    decode rounds=3 syndrome[1824*(j - 1) + 1824,1824*(j - 1) + 1872)
+    decode rounds=3 c[252*(j - 1) + 252,252*(j - 1) + 258)
+    Z[LogicData[anc + j + rv_database][0]] Z[LogicalAncilla[21*(j - 1) + 21][0]] = split LogicDataMerged42
+    alloc ancilla[2118*(j - 1) + 2173,2118*(j - 1) + 2174)
+    prepare |+> -> ancilla[2118*(j - 1) + 2173,2118*(j - 1) + 2174)
+    alloc ancilla[2118*(j - 1) + 2174,2118*(j - 1) + 2180)
+    merged1 LogicDataMerged43 = merge X[LogicalAncilla[21*(j - 1) + 21][0]] with ancilla[2118*(j - 1) + 2173,2118*(j - 1) + 2174) checks ancilla[2118*(j - 1) + 2174,2118*(j - 1) + 2180) -> c[252*(j - 1) + 258,252*(j - 1) + 264) commuting=proved
+    extract LogicDataMerged43[0][0] rounds=3 using ancilla[2118*(j - 1) + 2180,2118*(j - 1) + 2204) -> syndrome[1824*(j - 1) + 1872,1824*(j - 1) + 1896)
+    decode rounds=3 syndrome[1824*(j - 1) + 1872,1824*(j - 1) + 1896)
+    decode rounds=3 c[252*(j - 1) + 258,252*(j - 1) + 264)
+    X[LogicalAncilla[21*(j - 1) + 21][0]] = split LogicDataMerged43
+    frame on c[252*(j - 1) + 256,252*(j - 1) + 258) Z[LogicData[anc + j + rv_database][0]]
+    frame on c[252*(j - 1) + 262,252*(j - 1) + 264) Z[LogicData[anc + j + rv_database][0]]
+    alloc LogicalAncilla[21*(j - 1) + 22,21*(j - 1) + 23)
+    prepare |Y+> -> LogicalAncilla[21*(j - 1) + 22,21*(j - 1) + 23)
+    alloc ancilla[2118*(j - 1) + 2204,2118*(j - 1) + 2205)
+    prepare |+> -> ancilla[2118*(j - 1) + 2204,2118*(j - 1) + 2205)
+    alloc ancilla[2118*(j - 1) + 2205,2118*(j - 1) + 2211)
+    merged2 LogicDataMerged44 = merge X[LogicData[anc + j + rv_database][0]] Z[LogicalAncilla[21*(j - 1) + 22][0]] with ancilla[2118*(j - 1) + 2204,2118*(j - 1) + 2205) checks ancilla[2118*(j - 1) + 2205,2118*(j - 1) + 2211) -> c[252*(j - 1) + 264,252*(j - 1) + 270) commuting=proved
+    extract LogicDataMerged44[0][0] rounds=3 using ancilla[2118*(j - 1) + 2211,2118*(j - 1) + 2259) -> syndrome[1824*(j - 1) + 1896,1824*(j - 1) + 1944)
+    decode rounds=3 syndrome[1824*(j - 1) + 1896,1824*(j - 1) + 1944)
+    decode rounds=3 c[252*(j - 1) + 264,252*(j - 1) + 270)
+    X[LogicData[anc + j + rv_database][0]] Z[LogicalAncilla[21*(j - 1) + 22][0]] = split LogicDataMerged44
+    alloc ancilla[2118*(j - 1) + 2259,2118*(j - 1) + 2260)
+    prepare |+> -> ancilla[2118*(j - 1) + 2259,2118*(j - 1) + 2260)
+    alloc ancilla[2118*(j - 1) + 2260,2118*(j - 1) + 2266)
+    merged1 LogicDataMerged45 = merge X[LogicalAncilla[21*(j - 1) + 22][0]] with ancilla[2118*(j - 1) + 2259,2118*(j - 1) + 2260) checks ancilla[2118*(j - 1) + 2260,2118*(j - 1) + 2266) -> c[252*(j - 1) + 270,252*(j - 1) + 276) commuting=proved
+    extract LogicDataMerged45[0][0] rounds=3 using ancilla[2118*(j - 1) + 2266,2118*(j - 1) + 2290) -> syndrome[1824*(j - 1) + 1944,1824*(j - 1) + 1968)
+    decode rounds=3 syndrome[1824*(j - 1) + 1944,1824*(j - 1) + 1968)
+    decode rounds=3 c[252*(j - 1) + 270,252*(j - 1) + 276)
+    X[LogicalAncilla[21*(j - 1) + 22][0]] = split LogicDataMerged45
+    frame on c[252*(j - 1) + 268,252*(j - 1) + 270) X[LogicData[anc + j + rv_database][0]]
+    frame on c[252*(j - 1) + 274,252*(j - 1) + 276) X[LogicData[anc + j + rv_database][0]]
+    frame Z[LogicData[anc + j + rv_database][0]]
+    alloc LogicalAncilla[21*(j - 1) + 23,21*(j - 1) + 24)
+    1 magic |T> -> LogicalAncilla[21*(j - 1) + 23,21*(j - 1) + 24)
+    alloc ancilla[2118*(j - 1) + 2290,2118*(j - 1) + 2291)
+    prepare |+> -> ancilla[2118*(j - 1) + 2290,2118*(j - 1) + 2291)
+    alloc ancilla[2118*(j - 1) + 2291,2118*(j - 1) + 2297)
+    merged2 LogicDataMerged46 = merge Z[LogicData[j + rv_database + 1][0]] Z[LogicalAncilla[21*(j - 1) + 23][0]] with ancilla[2118*(j - 1) + 2290,2118*(j - 1) + 2291) checks ancilla[2118*(j - 1) + 2291,2118*(j - 1) + 2297) -> c[252*(j - 1) + 276,252*(j - 1) + 282) commuting=proved
+    extract LogicDataMerged46[0][0] rounds=3 using ancilla[2118*(j - 1) + 2297,2118*(j - 1) + 2345) -> syndrome[1824*(j - 1) + 1968,1824*(j - 1) + 2016)
+    decode rounds=3 syndrome[1824*(j - 1) + 1968,1824*(j - 1) + 2016)
+    decode rounds=3 c[252*(j - 1) + 276,252*(j - 1) + 282)
+    Z[LogicData[j + rv_database + 1][0]] Z[LogicalAncilla[21*(j - 1) + 23][0]] = split LogicDataMerged46
+    alloc ancilla[2118*(j - 1) + 2345,2118*(j - 1) + 2346)
+    prepare |+> -> ancilla[2118*(j - 1) + 2345,2118*(j - 1) + 2346)
+    alloc ancilla[2118*(j - 1) + 2346,2118*(j - 1) + 2352)
+    merged1 LogicDataMerged47 = merge X[LogicalAncilla[21*(j - 1) + 23][0]] with ancilla[2118*(j - 1) + 2345,2118*(j - 1) + 2346) checks ancilla[2118*(j - 1) + 2346,2118*(j - 1) + 2352) -> c[252*(j - 1) + 282,252*(j - 1) + 288) commuting=proved
+    extract LogicDataMerged47[0][0] rounds=3 using ancilla[2118*(j - 1) + 2352,2118*(j - 1) + 2376) -> syndrome[1824*(j - 1) + 2016,1824*(j - 1) + 2040)
+    decode rounds=3 syndrome[1824*(j - 1) + 2016,1824*(j - 1) + 2040)
+    decode rounds=3 c[252*(j - 1) + 282,252*(j - 1) + 288)
+    X[LogicalAncilla[21*(j - 1) + 23][0]] = split LogicDataMerged47
+    frame on c[252*(j - 1) + 286,252*(j - 1) + 288) Z[LogicData[j + rv_database + 1][0]]
+    when c[252*(j - 1) + 280,252*(j - 1) + 282):
+      alloc LogicalAncilla[21*(j - 1) + 24,21*(j - 1) + 25)
+      prepare |Y+> -> LogicalAncilla[21*(j - 1) + 24,21*(j - 1) + 25)
+      alloc ancilla[2118*(j - 1) + 2376,2118*(j - 1) + 2377)
+      prepare |+> -> ancilla[2118*(j - 1) + 2376,2118*(j - 1) + 2377)
+      alloc ancilla[2118*(j - 1) + 2377,2118*(j - 1) + 2383)
+      merged2 LogicDataMerged48 = merge Z[LogicData[j + rv_database + 1][0]] Z[LogicalAncilla[21*(j - 1) + 24][0]] with ancilla[2118*(j - 1) + 2376,2118*(j - 1) + 2377) checks ancilla[2118*(j - 1) + 2377,2118*(j - 1) + 2383) -> c[252*(j - 1) + 288,252*(j - 1) + 294) commuting=proved
+      extract LogicDataMerged48[0][0] rounds=3 using ancilla[2118*(j - 1) + 2383,2118*(j - 1) + 2431) -> syndrome[1824*(j - 1) + 2040,1824*(j - 1) + 2088)
+      decode rounds=3 syndrome[1824*(j - 1) + 2040,1824*(j - 1) + 2088)
+      decode rounds=3 c[252*(j - 1) + 288,252*(j - 1) + 294)
+      Z[LogicData[j + rv_database + 1][0]] Z[LogicalAncilla[21*(j - 1) + 24][0]] = split LogicDataMerged48
+      alloc ancilla[2118*(j - 1) + 2431,2118*(j - 1) + 2432)
+      prepare |+> -> ancilla[2118*(j - 1) + 2431,2118*(j - 1) + 2432)
+      alloc ancilla[2118*(j - 1) + 2432,2118*(j - 1) + 2438)
+      merged1 LogicDataMerged49 = merge X[LogicalAncilla[21*(j - 1) + 24][0]] with ancilla[2118*(j - 1) + 2431,2118*(j - 1) + 2432) checks ancilla[2118*(j - 1) + 2432,2118*(j - 1) + 2438) -> c[252*(j - 1) + 294,252*(j - 1) + 300) commuting=proved
+      extract LogicDataMerged49[0][0] rounds=3 using ancilla[2118*(j - 1) + 2438,2118*(j - 1) + 2462) -> syndrome[1824*(j - 1) + 2088,1824*(j - 1) + 2112)
+      decode rounds=3 syndrome[1824*(j - 1) + 2088,1824*(j - 1) + 2112)
+      decode rounds=3 c[252*(j - 1) + 294,252*(j - 1) + 300)
+      X[LogicalAncilla[21*(j - 1) + 24][0]] = split LogicDataMerged49
+      frame on c[252*(j - 1) + 292,252*(j - 1) + 294) Z[LogicData[j + rv_database + 1][0]]
+      frame on c[252*(j - 1) + 298,252*(j - 1) + 300) Z[LogicData[j + rv_database + 1][0]]
+    alloc LogicalAncilla[21*(j - 1) + 25,21*(j - 1) + 26)
+    1 magic |T> -> LogicalAncilla[21*(j - 1) + 25,21*(j - 1) + 26)
+    alloc ancilla[2118*(j - 1) + 2462,2118*(j - 1) + 2463)
+    prepare |+> -> ancilla[2118*(j - 1) + 2462,2118*(j - 1) + 2463)
+    alloc ancilla[2118*(j - 1) + 2463,2118*(j - 1) + 2469)
+    merged2 LogicDataMerged50 = merge Z[LogicData[rv_database + (anc + j - 1)][0]] Z[LogicalAncilla[21*(j - 1) + 25][0]] with ancilla[2118*(j - 1) + 2462,2118*(j - 1) + 2463) checks ancilla[2118*(j - 1) + 2463,2118*(j - 1) + 2469) -> c[252*(j - 1) + 300,252*(j - 1) + 306) commuting=proved
+    extract LogicDataMerged50[0][0] rounds=3 using ancilla[2118*(j - 1) + 2469,2118*(j - 1) + 2517) -> syndrome[1824*(j - 1) + 2112,1824*(j - 1) + 2160)
+    decode rounds=3 syndrome[1824*(j - 1) + 2112,1824*(j - 1) + 2160)
+    decode rounds=3 c[252*(j - 1) + 300,252*(j - 1) + 306)
+    Z[LogicData[rv_database + (anc + j - 1)][0]] Z[LogicalAncilla[21*(j - 1) + 25][0]] = split LogicDataMerged50
+    alloc ancilla[2118*(j - 1) + 2517,2118*(j - 1) + 2518)
+    prepare |+> -> ancilla[2118*(j - 1) + 2517,2118*(j - 1) + 2518)
+    alloc ancilla[2118*(j - 1) + 2518,2118*(j - 1) + 2524)
+    merged1 LogicDataMerged51 = merge X[LogicalAncilla[21*(j - 1) + 25][0]] with ancilla[2118*(j - 1) + 2517,2118*(j - 1) + 2518) checks ancilla[2118*(j - 1) + 2518,2118*(j - 1) + 2524) -> c[252*(j - 1) + 306,252*(j - 1) + 312) commuting=proved
+    extract LogicDataMerged51[0][0] rounds=3 using ancilla[2118*(j - 1) + 2524,2118*(j - 1) + 2548) -> syndrome[1824*(j - 1) + 2160,1824*(j - 1) + 2184)
+    decode rounds=3 syndrome[1824*(j - 1) + 2160,1824*(j - 1) + 2184)
+    decode rounds=3 c[252*(j - 1) + 306,252*(j - 1) + 312)
+    X[LogicalAncilla[21*(j - 1) + 25][0]] = split LogicDataMerged51
+    frame on c[252*(j - 1) + 310,252*(j - 1) + 312) Z[LogicData[rv_database + (anc + j - 1)][0]]
+    when c[252*(j - 1) + 304,252*(j - 1) + 306):
+      alloc LogicalAncilla[21*(j - 1) + 26,21*(j - 1) + 27)
+      prepare |Y+> -> LogicalAncilla[21*(j - 1) + 26,21*(j - 1) + 27)
+      alloc ancilla[2118*(j - 1) + 2548,2118*(j - 1) + 2549)
+      prepare |+> -> ancilla[2118*(j - 1) + 2548,2118*(j - 1) + 2549)
+      alloc ancilla[2118*(j - 1) + 2549,2118*(j - 1) + 2555)
+      merged2 LogicDataMerged52 = merge Z[LogicData[rv_database + (anc + j - 1)][0]] Z[LogicalAncilla[21*(j - 1) + 26][0]] with ancilla[2118*(j - 1) + 2548,2118*(j - 1) + 2549) checks ancilla[2118*(j - 1) + 2549,2118*(j - 1) + 2555) -> c[252*(j - 1) + 312,252*(j - 1) + 318) commuting=proved
+      extract LogicDataMerged52[0][0] rounds=3 using ancilla[2118*(j - 1) + 2555,2118*(j - 1) + 2603) -> syndrome[1824*(j - 1) + 2184,1824*(j - 1) + 2232)
+      decode rounds=3 syndrome[1824*(j - 1) + 2184,1824*(j - 1) + 2232)
+      decode rounds=3 c[252*(j - 1) + 312,252*(j - 1) + 318)
+      Z[LogicData[rv_database + (anc + j - 1)][0]] Z[LogicalAncilla[21*(j - 1) + 26][0]] = split LogicDataMerged52
+      alloc ancilla[2118*(j - 1) + 2603,2118*(j - 1) + 2604)
+      prepare |+> -> ancilla[2118*(j - 1) + 2603,2118*(j - 1) + 2604)
+      alloc ancilla[2118*(j - 1) + 2604,2118*(j - 1) + 2610)
+      merged1 LogicDataMerged53 = merge X[LogicalAncilla[21*(j - 1) + 26][0]] with ancilla[2118*(j - 1) + 2603,2118*(j - 1) + 2604) checks ancilla[2118*(j - 1) + 2604,2118*(j - 1) + 2610) -> c[252*(j - 1) + 318,252*(j - 1) + 324) commuting=proved
+      extract LogicDataMerged53[0][0] rounds=3 using ancilla[2118*(j - 1) + 2610,2118*(j - 1) + 2634) -> syndrome[1824*(j - 1) + 2232,1824*(j - 1) + 2256)
+      decode rounds=3 syndrome[1824*(j - 1) + 2232,1824*(j - 1) + 2256)
+      decode rounds=3 c[252*(j - 1) + 318,252*(j - 1) + 324)
+      X[LogicalAncilla[21*(j - 1) + 26][0]] = split LogicDataMerged53
+      frame on c[252*(j - 1) + 316,252*(j - 1) + 318) Z[LogicData[rv_database + (anc + j - 1)][0]]
+      frame on c[252*(j - 1) + 322,252*(j - 1) + 324) Z[LogicData[rv_database + (anc + j - 1)][0]]
+    alloc LogicalAncilla[21*(j - 1) + 27,21*(j - 1) + 28)
+    1 magic |T> -> LogicalAncilla[21*(j - 1) + 27,21*(j - 1) + 28)
+    alloc ancilla[2118*(j - 1) + 2634,2118*(j - 1) + 2635)
+    prepare |+> -> ancilla[2118*(j - 1) + 2634,2118*(j - 1) + 2635)
+    alloc ancilla[2118*(j - 1) + 2635,2118*(j - 1) + 2641)
+    merged2 LogicDataMerged54 = merge Z[LogicData[anc + j + rv_database][0]] Z[LogicalAncilla[21*(j - 1) + 27][0]] with ancilla[2118*(j - 1) + 2634,2118*(j - 1) + 2635) checks ancilla[2118*(j - 1) + 2635,2118*(j - 1) + 2641) -> c[252*(j - 1) + 324,252*(j - 1) + 330) commuting=proved
+    extract LogicDataMerged54[0][0] rounds=3 using ancilla[2118*(j - 1) + 2641,2118*(j - 1) + 2689) -> syndrome[1824*(j - 1) + 2256,1824*(j - 1) + 2304)
+    decode rounds=3 syndrome[1824*(j - 1) + 2256,1824*(j - 1) + 2304)
+    decode rounds=3 c[252*(j - 1) + 324,252*(j - 1) + 330)
+    Z[LogicData[anc + j + rv_database][0]] Z[LogicalAncilla[21*(j - 1) + 27][0]] = split LogicDataMerged54
+    alloc ancilla[2118*(j - 1) + 2689,2118*(j - 1) + 2690)
+    prepare |+> -> ancilla[2118*(j - 1) + 2689,2118*(j - 1) + 2690)
+    alloc ancilla[2118*(j - 1) + 2690,2118*(j - 1) + 2696)
+    merged1 LogicDataMerged55 = merge X[LogicalAncilla[21*(j - 1) + 27][0]] with ancilla[2118*(j - 1) + 2689,2118*(j - 1) + 2690) checks ancilla[2118*(j - 1) + 2690,2118*(j - 1) + 2696) -> c[252*(j - 1) + 330,252*(j - 1) + 336) commuting=proved
+    extract LogicDataMerged55[0][0] rounds=3 using ancilla[2118*(j - 1) + 2696,2118*(j - 1) + 2720) -> syndrome[1824*(j - 1) + 2304,1824*(j - 1) + 2328)
+    decode rounds=3 syndrome[1824*(j - 1) + 2304,1824*(j - 1) + 2328)
+    decode rounds=3 c[252*(j - 1) + 330,252*(j - 1) + 336)
+    X[LogicalAncilla[21*(j - 1) + 27][0]] = split LogicDataMerged55
+    frame on c[252*(j - 1) + 334,252*(j - 1) + 336) Z[LogicData[anc + j + rv_database][0]]
+    when c[252*(j - 1) + 328,252*(j - 1) + 330):
+      alloc LogicalAncilla[21*(j - 1) + 28,21*(j - 1) + 29)
+      prepare |Y+> -> LogicalAncilla[21*(j - 1) + 28,21*(j - 1) + 29)
+      alloc ancilla[2118*(j - 1) + 2720,2118*(j - 1) + 2721)
+      prepare |+> -> ancilla[2118*(j - 1) + 2720,2118*(j - 1) + 2721)
+      alloc ancilla[2118*(j - 1) + 2721,2118*(j - 1) + 2727)
+      merged2 LogicDataMerged56 = merge Z[LogicData[anc + j + rv_database][0]] Z[LogicalAncilla[21*(j - 1) + 28][0]] with ancilla[2118*(j - 1) + 2720,2118*(j - 1) + 2721) checks ancilla[2118*(j - 1) + 2721,2118*(j - 1) + 2727) -> c[252*(j - 1) + 336,252*(j - 1) + 342) commuting=proved
+      extract LogicDataMerged56[0][0] rounds=3 using ancilla[2118*(j - 1) + 2727,2118*(j - 1) + 2775) -> syndrome[1824*(j - 1) + 2328,1824*(j - 1) + 2376)
+      decode rounds=3 syndrome[1824*(j - 1) + 2328,1824*(j - 1) + 2376)
+      decode rounds=3 c[252*(j - 1) + 336,252*(j - 1) + 342)
+      Z[LogicData[anc + j + rv_database][0]] Z[LogicalAncilla[21*(j - 1) + 28][0]] = split LogicDataMerged56
+      alloc ancilla[2118*(j - 1) + 2775,2118*(j - 1) + 2776)
+      prepare |+> -> ancilla[2118*(j - 1) + 2775,2118*(j - 1) + 2776)
+      alloc ancilla[2118*(j - 1) + 2776,2118*(j - 1) + 2782)
+      merged1 LogicDataMerged57 = merge X[LogicalAncilla[21*(j - 1) + 28][0]] with ancilla[2118*(j - 1) + 2775,2118*(j - 1) + 2776) checks ancilla[2118*(j - 1) + 2776,2118*(j - 1) + 2782) -> c[252*(j - 1) + 342,252*(j - 1) + 348) commuting=proved
+      extract LogicDataMerged57[0][0] rounds=3 using ancilla[2118*(j - 1) + 2782,2118*(j - 1) + 2806) -> syndrome[1824*(j - 1) + 2376,1824*(j - 1) + 2400)
+      decode rounds=3 syndrome[1824*(j - 1) + 2376,1824*(j - 1) + 2400)
+      decode rounds=3 c[252*(j - 1) + 342,252*(j - 1) + 348)
+      X[LogicalAncilla[21*(j - 1) + 28][0]] = split LogicDataMerged57
+      frame on c[252*(j - 1) + 340,252*(j - 1) + 342) Z[LogicData[anc + j + rv_database][0]]
+      frame on c[252*(j - 1) + 346,252*(j - 1) + 348) Z[LogicData[anc + j + rv_database][0]]
+    alloc LogicalAncilla[21*(j - 1) + 29,21*(j - 1) + 30)
+    1 magic |T> -> LogicalAncilla[21*(j - 1) + 29,21*(j - 1) + 30)
+    alloc ancilla[2118*(j - 1) + 2806,2118*(j - 1) + 2807)
+    prepare |+> -> ancilla[2118*(j - 1) + 2806,2118*(j - 1) + 2807)
+    alloc ancilla[2118*(j - 1) + 2807,2118*(j - 1) + 2813)
+    merged3 LogicDataMerged58 = merge Z[LogicData[j + rv_database + 1][0]] Z[LogicData[rv_database + (anc + j - 1)][0]] Z[LogicalAncilla[21*(j - 1) + 29][0]] with ancilla[2118*(j - 1) + 2806,2118*(j - 1) + 2807) checks ancilla[2118*(j - 1) + 2807,2118*(j - 1) + 2813) -> c[252*(j - 1) + 348,252*(j - 1) + 354) commuting=proved
+    extract LogicDataMerged58[0][0] rounds=3 using ancilla[2118*(j - 1) + 2813,2118*(j - 1) + 24*(1 - (1 - (anc - 2 + (j + 1 - (anc + j - 1))))) + 2861) -> syndrome[1824*(j - 1) + 2400,1824*(j - 1) + 24*(1 - (1 - (anc - 2 + (j + 1 - (anc + j - 1))))) + 2448)
+    decode rounds=3 syndrome[1824*(j - 1) + 2400,1824*(j - 1) + 24*(1 - (1 - (anc - 2 + (j + 1 - (anc + j - 1))))) + 2448)
+    decode rounds=3 c[252*(j - 1) + 348,252*(j - 1) + 354)
+    Z[LogicData[j + rv_database + 1][0]] Z[LogicData[rv_database + (anc + j - 1)][0]] Z[LogicalAncilla[21*(j - 1) + 29][0]] = split LogicDataMerged58
+    alloc ancilla[2118*(j - 1) + 2885,2118*(j - 1) + 2886)
+    prepare |+> -> ancilla[2118*(j - 1) + 2885,2118*(j - 1) + 2886)
+    alloc ancilla[2118*(j - 1) + 2886,2118*(j - 1) + 2892)
+    merged1 LogicDataMerged59 = merge X[LogicalAncilla[21*(j - 1) + 29][0]] with ancilla[2118*(j - 1) + 2885,2118*(j - 1) + 2886) checks ancilla[2118*(j - 1) + 2886,2118*(j - 1) + 2892) -> c[252*(j - 1) + 354,252*(j - 1) + 360) commuting=proved
+    extract LogicDataMerged59[0][0] rounds=3 using ancilla[2118*(j - 1) + 2892,2118*(j - 1) + 2916) -> syndrome[1824*(j - 1) + 2472,1824*(j - 1) + 2496)
+    decode rounds=3 syndrome[1824*(j - 1) + 2472,1824*(j - 1) + 2496)
+    decode rounds=3 c[252*(j - 1) + 354,252*(j - 1) + 360)
+    X[LogicalAncilla[21*(j - 1) + 29][0]] = split LogicDataMerged59
+    frame on c[252*(j - 1) + 358,252*(j - 1) + 360) Z[LogicData[j + rv_database + 1][0]] Z[LogicData[rv_database + (anc + j - 1)][0]]
+    when c[252*(j - 1) + 352,252*(j - 1) + 354):
+      alloc LogicalAncilla[21*(j - 1) + 30,21*(j - 1) + 31)
+      prepare |Y+> -> LogicalAncilla[21*(j - 1) + 30,21*(j - 1) + 31)
+      alloc ancilla[2118*(j - 1) + 2916,2118*(j - 1) + 2917)
+      prepare |+> -> ancilla[2118*(j - 1) + 2916,2118*(j - 1) + 2917)
+      alloc ancilla[2118*(j - 1) + 2917,2118*(j - 1) + 2923)
+      merged3 LogicDataMerged60 = merge Z[LogicData[j + rv_database + 1][0]] Z[LogicData[rv_database + (anc + j - 1)][0]] Z[LogicalAncilla[21*(j - 1) + 30][0]] with ancilla[2118*(j - 1) + 2916,2118*(j - 1) + 2917) checks ancilla[2118*(j - 1) + 2917,2118*(j - 1) + 2923) -> c[252*(j - 1) + 360,252*(j - 1) + 366) commuting=proved
+      extract LogicDataMerged60[0][0] rounds=3 using ancilla[2118*(j - 1) + 2923,2118*(j - 1) + 24*(1 - (1 - (anc - 2 + (j + 1 - (anc + j - 1))))) + 2971) -> syndrome[1824*(j - 1) + 2496,1824*(j - 1) + 24*(1 - (1 - (anc - 2 + (j + 1 - (anc + j - 1))))) + 2544)
+      decode rounds=3 syndrome[1824*(j - 1) + 2496,1824*(j - 1) + 24*(1 - (1 - (anc - 2 + (j + 1 - (anc + j - 1))))) + 2544)
+      decode rounds=3 c[252*(j - 1) + 360,252*(j - 1) + 366)
+      Z[LogicData[j + rv_database + 1][0]] Z[LogicData[rv_database + (anc + j - 1)][0]] Z[LogicalAncilla[21*(j - 1) + 30][0]] = split LogicDataMerged60
+      alloc ancilla[2118*(j - 1) + 2995,2118*(j - 1) + 2996)
+      prepare |+> -> ancilla[2118*(j - 1) + 2995,2118*(j - 1) + 2996)
+      alloc ancilla[2118*(j - 1) + 2996,2118*(j - 1) + 3002)
+      merged1 LogicDataMerged61 = merge X[LogicalAncilla[21*(j - 1) + 30][0]] with ancilla[2118*(j - 1) + 2995,2118*(j - 1) + 2996) checks ancilla[2118*(j - 1) + 2996,2118*(j - 1) + 3002) -> c[252*(j - 1) + 366,252*(j - 1) + 372) commuting=proved
+      extract LogicDataMerged61[0][0] rounds=3 using ancilla[2118*(j - 1) + 3002,2118*(j - 1) + 3026) -> syndrome[1824*(j - 1) + 2568,1824*(j - 1) + 2592)
+      decode rounds=3 syndrome[1824*(j - 1) + 2568,1824*(j - 1) + 2592)
+      decode rounds=3 c[252*(j - 1) + 366,252*(j - 1) + 372)
+      X[LogicalAncilla[21*(j - 1) + 30][0]] = split LogicDataMerged61
+      frame on c[252*(j - 1) + 364,252*(j - 1) + 366) Z[LogicData[j + rv_database + 1][0]] Z[LogicData[rv_database + (anc + j - 1)][0]]
+      frame on c[252*(j - 1) + 370,252*(j - 1) + 372) Z[LogicData[j + rv_database + 1][0]] Z[LogicData[rv_database + (anc + j - 1)][0]]
+    alloc LogicalAncilla[21*(j - 1) + 31,21*(j - 1) + 32)
+    prepare |Y+> -> LogicalAncilla[21*(j - 1) + 31,21*(j - 1) + 32)
+    alloc ancilla[2118*(j - 1) + 3026,2118*(j - 1) + 3027)
+    prepare |+> -> ancilla[2118*(j - 1) + 3026,2118*(j - 1) + 3027)
+    alloc ancilla[2118*(j - 1) + 3027,2118*(j - 1) + 3033)
+    merged3 LogicDataMerged62 = merge Z[LogicData[j + rv_database + 1][0]] Z[LogicData[rv_database + (anc + j - 1)][0]] Z[LogicalAncilla[21*(j - 1) + 31][0]] with ancilla[2118*(j - 1) + 3026,2118*(j - 1) + 3027) checks ancilla[2118*(j - 1) + 3027,2118*(j - 1) + 3033) -> c[252*(j - 1) + 372,252*(j - 1) + 378) commuting=proved
+    extract LogicDataMerged62[0][0] rounds=3 using ancilla[2118*(j - 1) + 3033,2118*(j - 1) + 24*(1 - (1 - (anc - 2 + (j + 1 - (anc + j - 1))))) + 3081) -> syndrome[1824*(j - 1) + 2592,1824*(j - 1) + 24*(1 - (1 - (anc - 2 + (j + 1 - (anc + j - 1))))) + 2640)
+    decode rounds=3 syndrome[1824*(j - 1) + 2592,1824*(j - 1) + 24*(1 - (1 - (anc - 2 + (j + 1 - (anc + j - 1))))) + 2640)
+    decode rounds=3 c[252*(j - 1) + 372,252*(j - 1) + 378)
+    Z[LogicData[j + rv_database + 1][0]] Z[LogicData[rv_database + (anc + j - 1)][0]] Z[LogicalAncilla[21*(j - 1) + 31][0]] = split LogicDataMerged62
+    alloc ancilla[2118*(j - 1) + 3105,2118*(j - 1) + 3106)
+    prepare |+> -> ancilla[2118*(j - 1) + 3105,2118*(j - 1) + 3106)
+    alloc ancilla[2118*(j - 1) + 3106,2118*(j - 1) + 3112)
+    merged1 LogicDataMerged63 = merge X[LogicalAncilla[21*(j - 1) + 31][0]] with ancilla[2118*(j - 1) + 3105,2118*(j - 1) + 3106) checks ancilla[2118*(j - 1) + 3106,2118*(j - 1) + 3112) -> c[252*(j - 1) + 378,252*(j - 1) + 384) commuting=proved
+    extract LogicDataMerged63[0][0] rounds=3 using ancilla[2118*(j - 1) + 3112,2118*(j - 1) + 3136) -> syndrome[1824*(j - 1) + 2664,1824*(j - 1) + 2688)
+    decode rounds=3 syndrome[1824*(j - 1) + 2664,1824*(j - 1) + 2688)
+    decode rounds=3 c[252*(j - 1) + 378,252*(j - 1) + 384)
+    X[LogicalAncilla[21*(j - 1) + 31][0]] = split LogicDataMerged63
+    frame on c[252*(j - 1) + 376,252*(j - 1) + 378) Z[LogicData[j + rv_database + 1][0]] Z[LogicData[rv_database + (anc + j - 1)][0]]
+    frame on c[252*(j - 1) + 382,252*(j - 1) + 384) Z[LogicData[j + rv_database + 1][0]] Z[LogicData[rv_database + (anc + j - 1)][0]]
+    frame Z[LogicData[j + rv_database + 1][0]] Z[LogicData[rv_database + (anc + j - 1)][0]]
+    alloc LogicalAncilla[21*(j - 1) + 32,21*(j - 1) + 33)
+    1 magic |T> -> LogicalAncilla[21*(j - 1) + 32,21*(j - 1) + 33)
+    alloc ancilla[2118*(j - 1) + 3136,2118*(j - 1) + 3137)
+    prepare |+> -> ancilla[2118*(j - 1) + 3136,2118*(j - 1) + 3137)
+    alloc ancilla[2118*(j - 1) + 3137,2118*(j - 1) + 3143)
+    merged3 LogicDataMerged64 = merge Z[LogicData[j + rv_database + 1][0]] Z[LogicData[anc + j + rv_database][0]] Z[LogicalAncilla[21*(j - 1) + 32][0]] with ancilla[2118*(j - 1) + 3136,2118*(j - 1) + 3137) checks ancilla[2118*(j - 1) + 3137,2118*(j - 1) + 3143) -> c[252*(j - 1) + 384,252*(j - 1) + 390) commuting=proved
+    extract LogicDataMerged64[0][0] rounds=3 using ancilla[2118*(j - 1) + 3143,2118*(j - 1) + 24*(1 - (1 - (anc - 1 + (1 - anc)))) + 3191) -> syndrome[1824*(j - 1) + 2688,1824*(j - 1) + 24*(1 - (1 - (anc - 1 + (1 - anc)))) + 2736)
+    decode rounds=3 syndrome[1824*(j - 1) + 2688,1824*(j - 1) + 24*(1 - (1 - (anc - 1 + (1 - anc)))) + 2736)
+    decode rounds=3 c[252*(j - 1) + 384,252*(j - 1) + 390)
+    Z[LogicData[j + rv_database + 1][0]] Z[LogicData[anc + j + rv_database][0]] Z[LogicalAncilla[21*(j - 1) + 32][0]] = split LogicDataMerged64
+    alloc ancilla[2118*(j - 1) + 3215,2118*(j - 1) + 3216)
+    prepare |+> -> ancilla[2118*(j - 1) + 3215,2118*(j - 1) + 3216)
+    alloc ancilla[2118*(j - 1) + 3216,2118*(j - 1) + 3222)
+    merged1 LogicDataMerged65 = merge X[LogicalAncilla[21*(j - 1) + 32][0]] with ancilla[2118*(j - 1) + 3215,2118*(j - 1) + 3216) checks ancilla[2118*(j - 1) + 3216,2118*(j - 1) + 3222) -> c[252*(j - 1) + 390,252*(j - 1) + 396) commuting=proved
+    extract LogicDataMerged65[0][0] rounds=3 using ancilla[2118*(j - 1) + 3222,2118*(j - 1) + 3246) -> syndrome[1824*(j - 1) + 2760,1824*(j - 1) + 2784)
+    decode rounds=3 syndrome[1824*(j - 1) + 2760,1824*(j - 1) + 2784)
+    decode rounds=3 c[252*(j - 1) + 390,252*(j - 1) + 396)
+    X[LogicalAncilla[21*(j - 1) + 32][0]] = split LogicDataMerged65
+    frame on c[252*(j - 1) + 394,252*(j - 1) + 396) Z[LogicData[j + rv_database + 1][0]] Z[LogicData[anc + j + rv_database][0]]
+    when c[252*(j - 1) + 388,252*(j - 1) + 390):
+      alloc LogicalAncilla[21*(j - 1) + 33,21*(j - 1) + 34)
+      prepare |Y+> -> LogicalAncilla[21*(j - 1) + 33,21*(j - 1) + 34)
+      alloc ancilla[2118*(j - 1) + 3246,2118*(j - 1) + 3247)
+      prepare |+> -> ancilla[2118*(j - 1) + 3246,2118*(j - 1) + 3247)
+      alloc ancilla[2118*(j - 1) + 3247,2118*(j - 1) + 3253)
+      merged3 LogicDataMerged66 = merge Z[LogicData[j + rv_database + 1][0]] Z[LogicData[anc + j + rv_database][0]] Z[LogicalAncilla[21*(j - 1) + 33][0]] with ancilla[2118*(j - 1) + 3246,2118*(j - 1) + 3247) checks ancilla[2118*(j - 1) + 3247,2118*(j - 1) + 3253) -> c[252*(j - 1) + 396,252*(j - 1) + 402) commuting=proved
+      extract LogicDataMerged66[0][0] rounds=3 using ancilla[2118*(j - 1) + 3253,2118*(j - 1) + 24*(1 - (1 - (anc - 1 + (1 - anc)))) + 3301) -> syndrome[1824*(j - 1) + 2784,1824*(j - 1) + 24*(1 - (1 - (anc - 1 + (1 - anc)))) + 2832)
+      decode rounds=3 syndrome[1824*(j - 1) + 2784,1824*(j - 1) + 24*(1 - (1 - (anc - 1 + (1 - anc)))) + 2832)
+      decode rounds=3 c[252*(j - 1) + 396,252*(j - 1) + 402)
+      Z[LogicData[j + rv_database + 1][0]] Z[LogicData[anc + j + rv_database][0]] Z[LogicalAncilla[21*(j - 1) + 33][0]] = split LogicDataMerged66
+      alloc ancilla[2118*(j - 1) + 3325,2118*(j - 1) + 3326)
+      prepare |+> -> ancilla[2118*(j - 1) + 3325,2118*(j - 1) + 3326)
+      alloc ancilla[2118*(j - 1) + 3326,2118*(j - 1) + 3332)
+      merged1 LogicDataMerged67 = merge X[LogicalAncilla[21*(j - 1) + 33][0]] with ancilla[2118*(j - 1) + 3325,2118*(j - 1) + 3326) checks ancilla[2118*(j - 1) + 3326,2118*(j - 1) + 3332) -> c[252*(j - 1) + 402,252*(j - 1) + 408) commuting=proved
+      extract LogicDataMerged67[0][0] rounds=3 using ancilla[2118*(j - 1) + 3332,2118*(j - 1) + 3356) -> syndrome[1824*(j - 1) + 2856,1824*(j - 1) + 2880)
+      decode rounds=3 syndrome[1824*(j - 1) + 2856,1824*(j - 1) + 2880)
+      decode rounds=3 c[252*(j - 1) + 402,252*(j - 1) + 408)
+      X[LogicalAncilla[21*(j - 1) + 33][0]] = split LogicDataMerged67
+      frame on c[252*(j - 1) + 400,252*(j - 1) + 402) Z[LogicData[j + rv_database + 1][0]] Z[LogicData[anc + j + rv_database][0]]
+      frame on c[252*(j - 1) + 406,252*(j - 1) + 408) Z[LogicData[j + rv_database + 1][0]] Z[LogicData[anc + j + rv_database][0]]
+    alloc LogicalAncilla[21*(j - 1) + 34,21*(j - 1) + 35)
+    prepare |Y+> -> LogicalAncilla[21*(j - 1) + 34,21*(j - 1) + 35)
+    alloc ancilla[2118*(j - 1) + 3356,2118*(j - 1) + 3357)
+    prepare |+> -> ancilla[2118*(j - 1) + 3356,2118*(j - 1) + 3357)
+    alloc ancilla[2118*(j - 1) + 3357,2118*(j - 1) + 3363)
+    merged3 LogicDataMerged68 = merge Z[LogicData[j + rv_database + 1][0]] Z[LogicData[anc + j + rv_database][0]] Z[LogicalAncilla[21*(j - 1) + 34][0]] with ancilla[2118*(j - 1) + 3356,2118*(j - 1) + 3357) checks ancilla[2118*(j - 1) + 3357,2118*(j - 1) + 3363) -> c[252*(j - 1) + 408,252*(j - 1) + 414) commuting=proved
+    extract LogicDataMerged68[0][0] rounds=3 using ancilla[2118*(j - 1) + 3363,2118*(j - 1) + 24*(1 - (1 - (anc - 1 + (1 - anc)))) + 3411) -> syndrome[1824*(j - 1) + 2880,1824*(j - 1) + 24*(1 - (1 - (anc - 1 + (1 - anc)))) + 2928)
+    decode rounds=3 syndrome[1824*(j - 1) + 2880,1824*(j - 1) + 24*(1 - (1 - (anc - 1 + (1 - anc)))) + 2928)
+    decode rounds=3 c[252*(j - 1) + 408,252*(j - 1) + 414)
+    Z[LogicData[j + rv_database + 1][0]] Z[LogicData[anc + j + rv_database][0]] Z[LogicalAncilla[21*(j - 1) + 34][0]] = split LogicDataMerged68
+    alloc ancilla[2118*(j - 1) + 3435,2118*(j - 1) + 3436)
+    prepare |+> -> ancilla[2118*(j - 1) + 3435,2118*(j - 1) + 3436)
+    alloc ancilla[2118*(j - 1) + 3436,2118*(j - 1) + 3442)
+    merged1 LogicDataMerged69 = merge X[LogicalAncilla[21*(j - 1) + 34][0]] with ancilla[2118*(j - 1) + 3435,2118*(j - 1) + 3436) checks ancilla[2118*(j - 1) + 3436,2118*(j - 1) + 3442) -> c[252*(j - 1) + 414,252*(j - 1) + 420) commuting=proved
+    extract LogicDataMerged69[0][0] rounds=3 using ancilla[2118*(j - 1) + 3442,2118*(j - 1) + 3466) -> syndrome[1824*(j - 1) + 2952,1824*(j - 1) + 2976)
+    decode rounds=3 syndrome[1824*(j - 1) + 2952,1824*(j - 1) + 2976)
+    decode rounds=3 c[252*(j - 1) + 414,252*(j - 1) + 420)
+    X[LogicalAncilla[21*(j - 1) + 34][0]] = split LogicDataMerged69
+    frame on c[252*(j - 1) + 412,252*(j - 1) + 414) Z[LogicData[j + rv_database + 1][0]] Z[LogicData[anc + j + rv_database][0]]
+    frame on c[252*(j - 1) + 418,252*(j - 1) + 420) Z[LogicData[j + rv_database + 1][0]] Z[LogicData[anc + j + rv_database][0]]
+    frame Z[LogicData[j + rv_database + 1][0]] Z[LogicData[anc + j + rv_database][0]]
+    alloc LogicalAncilla[21*(j - 1) + 35,21*(j - 1) + 36)
+    1 magic |T> -> LogicalAncilla[21*(j - 1) + 35,21*(j - 1) + 36)
+    alloc ancilla[2118*(j - 1) + 3466,2118*(j - 1) + 3467)
+    prepare |+> -> ancilla[2118*(j - 1) + 3466,2118*(j - 1) + 3467)
+    alloc ancilla[2118*(j - 1) + 3467,2118*(j - 1) + 3473)
+    merged3 LogicDataMerged70 = merge Z[LogicData[rv_database + (anc + j - 1)][0]] Z[LogicData[anc + j + rv_database][0]] Z[LogicalAncilla[21*(j - 1) + 35][0]] with ancilla[2118*(j - 1) + 3466,2118*(j - 1) + 3467) checks ancilla[2118*(j - 1) + 3467,2118*(j - 1) + 3473) -> c[252*(j - 1) + 420,252*(j - 1) + 426) commuting=proved
+    extract LogicDataMerged70[0][0] rounds=3 using ancilla[2118*(j - 1) + 3473,2118*(j - 1) + 24*(1 - (1 - (anc + j - (anc + j - 1)))) + 3521) -> syndrome[1824*(j - 1) + 2976,1824*(j - 1) + 24*(1 - (1 - (anc + j - (anc + j - 1)))) + 3024)
+    decode rounds=3 syndrome[1824*(j - 1) + 2976,1824*(j - 1) + 24*(1 - (1 - (anc + j - (anc + j - 1)))) + 3024)
+    decode rounds=3 c[252*(j - 1) + 420,252*(j - 1) + 426)
+    Z[LogicData[rv_database + (anc + j - 1)][0]] Z[LogicData[anc + j + rv_database][0]] Z[LogicalAncilla[21*(j - 1) + 35][0]] = split LogicDataMerged70
+    alloc ancilla[2118*(j - 1) + 3545,2118*(j - 1) + 3546)
+    prepare |+> -> ancilla[2118*(j - 1) + 3545,2118*(j - 1) + 3546)
+    alloc ancilla[2118*(j - 1) + 3546,2118*(j - 1) + 3552)
+    merged1 LogicDataMerged71 = merge X[LogicalAncilla[21*(j - 1) + 35][0]] with ancilla[2118*(j - 1) + 3545,2118*(j - 1) + 3546) checks ancilla[2118*(j - 1) + 3546,2118*(j - 1) + 3552) -> c[252*(j - 1) + 426,252*(j - 1) + 432) commuting=proved
+    extract LogicDataMerged71[0][0] rounds=3 using ancilla[2118*(j - 1) + 3552,2118*(j - 1) + 3576) -> syndrome[1824*(j - 1) + 3048,1824*(j - 1) + 3072)
+    decode rounds=3 syndrome[1824*(j - 1) + 3048,1824*(j - 1) + 3072)
+    decode rounds=3 c[252*(j - 1) + 426,252*(j - 1) + 432)
+    X[LogicalAncilla[21*(j - 1) + 35][0]] = split LogicDataMerged71
+    frame on c[252*(j - 1) + 430,252*(j - 1) + 432) Z[LogicData[rv_database + (anc + j - 1)][0]] Z[LogicData[anc + j + rv_database][0]]
+    when c[252*(j - 1) + 424,252*(j - 1) + 426):
+      alloc LogicalAncilla[21*(j - 1) + 36,21*(j - 1) + 37)
+      prepare |Y+> -> LogicalAncilla[21*(j - 1) + 36,21*(j - 1) + 37)
+      alloc ancilla[2118*(j - 1) + 3576,2118*(j - 1) + 3577)
+      prepare |+> -> ancilla[2118*(j - 1) + 3576,2118*(j - 1) + 3577)
+      alloc ancilla[2118*(j - 1) + 3577,2118*(j - 1) + 3583)
+      merged3 LogicDataMerged72 = merge Z[LogicData[rv_database + (anc + j - 1)][0]] Z[LogicData[anc + j + rv_database][0]] Z[LogicalAncilla[21*(j - 1) + 36][0]] with ancilla[2118*(j - 1) + 3576,2118*(j - 1) + 3577) checks ancilla[2118*(j - 1) + 3577,2118*(j - 1) + 3583) -> c[252*(j - 1) + 432,252*(j - 1) + 438) commuting=proved
+      extract LogicDataMerged72[0][0] rounds=3 using ancilla[2118*(j - 1) + 3583,2118*(j - 1) + 24*(1 - (1 - (anc + j - (anc + j - 1)))) + 3631) -> syndrome[1824*(j - 1) + 3072,1824*(j - 1) + 24*(1 - (1 - (anc + j - (anc + j - 1)))) + 3120)
+      decode rounds=3 syndrome[1824*(j - 1) + 3072,1824*(j - 1) + 24*(1 - (1 - (anc + j - (anc + j - 1)))) + 3120)
+      decode rounds=3 c[252*(j - 1) + 432,252*(j - 1) + 438)
+      Z[LogicData[rv_database + (anc + j - 1)][0]] Z[LogicData[anc + j + rv_database][0]] Z[LogicalAncilla[21*(j - 1) + 36][0]] = split LogicDataMerged72
+      alloc ancilla[2118*(j - 1) + 3655,2118*(j - 1) + 3656)
+      prepare |+> -> ancilla[2118*(j - 1) + 3655,2118*(j - 1) + 3656)
+      alloc ancilla[2118*(j - 1) + 3656,2118*(j - 1) + 3662)
+      merged1 LogicDataMerged73 = merge X[LogicalAncilla[21*(j - 1) + 36][0]] with ancilla[2118*(j - 1) + 3655,2118*(j - 1) + 3656) checks ancilla[2118*(j - 1) + 3656,2118*(j - 1) + 3662) -> c[252*(j - 1) + 438,252*(j - 1) + 444) commuting=proved
+      extract LogicDataMerged73[0][0] rounds=3 using ancilla[2118*(j - 1) + 3662,2118*(j - 1) + 3686) -> syndrome[1824*(j - 1) + 3144,1824*(j - 1) + 3168)
+      decode rounds=3 syndrome[1824*(j - 1) + 3144,1824*(j - 1) + 3168)
+      decode rounds=3 c[252*(j - 1) + 438,252*(j - 1) + 444)
+      X[LogicalAncilla[21*(j - 1) + 36][0]] = split LogicDataMerged73
+      frame on c[252*(j - 1) + 436,252*(j - 1) + 438) Z[LogicData[rv_database + (anc + j - 1)][0]] Z[LogicData[anc + j + rv_database][0]]
+      frame on c[252*(j - 1) + 442,252*(j - 1) + 444) Z[LogicData[rv_database + (anc + j - 1)][0]] Z[LogicData[anc + j + rv_database][0]]
+    alloc LogicalAncilla[21*(j - 1) + 37,21*(j - 1) + 38)
+    prepare |Y+> -> LogicalAncilla[21*(j - 1) + 37,21*(j - 1) + 38)
+    alloc ancilla[2118*(j - 1) + 3686,2118*(j - 1) + 3687)
+    prepare |+> -> ancilla[2118*(j - 1) + 3686,2118*(j - 1) + 3687)
+    alloc ancilla[2118*(j - 1) + 3687,2118*(j - 1) + 3693)
+    merged3 LogicDataMerged74 = merge Z[LogicData[rv_database + (anc + j - 1)][0]] Z[LogicData[anc + j + rv_database][0]] Z[LogicalAncilla[21*(j - 1) + 37][0]] with ancilla[2118*(j - 1) + 3686,2118*(j - 1) + 3687) checks ancilla[2118*(j - 1) + 3687,2118*(j - 1) + 3693) -> c[252*(j - 1) + 444,252*(j - 1) + 450) commuting=proved
+    extract LogicDataMerged74[0][0] rounds=3 using ancilla[2118*(j - 1) + 3693,2118*(j - 1) + 24*(1 - (1 - (anc + j - (anc + j - 1)))) + 3741) -> syndrome[1824*(j - 1) + 3168,1824*(j - 1) + 24*(1 - (1 - (anc + j - (anc + j - 1)))) + 3216)
+    decode rounds=3 syndrome[1824*(j - 1) + 3168,1824*(j - 1) + 24*(1 - (1 - (anc + j - (anc + j - 1)))) + 3216)
+    decode rounds=3 c[252*(j - 1) + 444,252*(j - 1) + 450)
+    Z[LogicData[rv_database + (anc + j - 1)][0]] Z[LogicData[anc + j + rv_database][0]] Z[LogicalAncilla[21*(j - 1) + 37][0]] = split LogicDataMerged74
+    alloc ancilla[2118*(j - 1) + 3765,2118*(j - 1) + 3766)
+    prepare |+> -> ancilla[2118*(j - 1) + 3765,2118*(j - 1) + 3766)
+    alloc ancilla[2118*(j - 1) + 3766,2118*(j - 1) + 3772)
+    merged1 LogicDataMerged75 = merge X[LogicalAncilla[21*(j - 1) + 37][0]] with ancilla[2118*(j - 1) + 3765,2118*(j - 1) + 3766) checks ancilla[2118*(j - 1) + 3766,2118*(j - 1) + 3772) -> c[252*(j - 1) + 450,252*(j - 1) + 456) commuting=proved
+    extract LogicDataMerged75[0][0] rounds=3 using ancilla[2118*(j - 1) + 3772,2118*(j - 1) + 3796) -> syndrome[1824*(j - 1) + 3240,1824*(j - 1) + 3264)
+    decode rounds=3 syndrome[1824*(j - 1) + 3240,1824*(j - 1) + 3264)
+    decode rounds=3 c[252*(j - 1) + 450,252*(j - 1) + 456)
+    X[LogicalAncilla[21*(j - 1) + 37][0]] = split LogicDataMerged75
+    frame on c[252*(j - 1) + 448,252*(j - 1) + 450) Z[LogicData[rv_database + (anc + j - 1)][0]] Z[LogicData[anc + j + rv_database][0]]
+    frame on c[252*(j - 1) + 454,252*(j - 1) + 456) Z[LogicData[rv_database + (anc + j - 1)][0]] Z[LogicData[anc + j + rv_database][0]]
+    frame Z[LogicData[rv_database + (anc + j - 1)][0]] Z[LogicData[anc + j + rv_database][0]]
+    alloc LogicalAncilla[21*(j - 1) + 38,21*(j - 1) + 39)
+    1 magic |T> -> LogicalAncilla[21*(j - 1) + 38,21*(j - 1) + 39)
+    alloc ancilla[2118*(j - 1) + 3796,2118*(j - 1) + 3797)
+    prepare |+> -> ancilla[2118*(j - 1) + 3796,2118*(j - 1) + 3797)
+    alloc ancilla[2118*(j - 1) + 3797,2118*(j - 1) + 3803)
+    merged4 LogicDataMerged76 = merge Z[LogicData[j + rv_database + 1][0]] Z[LogicData[rv_database + (anc + j - 1)][0]] Z[LogicData[anc + j + rv_database][0]] Z[LogicalAncilla[21*(j - 1) + 38][0]] with ancilla[2118*(j - 1) + 3796,2118*(j - 1) + 3797) checks ancilla[2118*(j - 1) + 3797,2118*(j - 1) + 3803) -> c[252*(j - 1) + 456,252*(j - 1) + 462) commuting=proved
+    extract LogicDataMerged76[0][0] rounds=3 using ancilla[2118*(j - 1) + 3803,2118*(j - 1) + 24*((1 - (1 - (anc - 1 + (1 - anc))))*(1 - (1 - (anc + j - (anc + j - 1))))) + 24*(1 - (1 - (anc - 2 + (j + 1 - (anc + j - 1))))) + 3851) -> syndrome[1824*(j - 1) + 3264,1824*(j - 1) + 24*((1 - (1 - (anc - 1 + (1 - anc))))*(1 - (1 - (anc + j - (anc + j - 1))))) + 24*(1 - (1 - (anc - 2 + (j + 1 - (anc + j - 1))))) + 3312)
+    decode rounds=3 syndrome[1824*(j - 1) + 3264,1824*(j - 1) + 24*((1 - (1 - (anc - 1 + (1 - anc))))*(1 - (1 - (anc + j - (anc + j - 1))))) + 24*(1 - (1 - (anc - 2 + (j + 1 - (anc + j - 1))))) + 3312)
+    decode rounds=3 c[252*(j - 1) + 456,252*(j - 1) + 462)
+    Z[LogicData[j + rv_database + 1][0]] Z[LogicData[rv_database + (anc + j - 1)][0]] Z[LogicData[anc + j + rv_database][0]] Z[LogicalAncilla[21*(j - 1) + 38][0]] = split LogicDataMerged76
+    alloc ancilla[2118*(j - 1) + 3899,2118*(j - 1) + 3900)
+    prepare |+> -> ancilla[2118*(j - 1) + 3899,2118*(j - 1) + 3900)
+    alloc ancilla[2118*(j - 1) + 3900,2118*(j - 1) + 3906)
+    merged1 LogicDataMerged77 = merge X[LogicalAncilla[21*(j - 1) + 38][0]] with ancilla[2118*(j - 1) + 3899,2118*(j - 1) + 3900) checks ancilla[2118*(j - 1) + 3900,2118*(j - 1) + 3906) -> c[252*(j - 1) + 462,252*(j - 1) + 468) commuting=proved
+    extract LogicDataMerged77[0][0] rounds=3 using ancilla[2118*(j - 1) + 3906,2118*(j - 1) + 3930) -> syndrome[1824*(j - 1) + 3360,1824*(j - 1) + 3384)
+    decode rounds=3 syndrome[1824*(j - 1) + 3360,1824*(j - 1) + 3384)
+    decode rounds=3 c[252*(j - 1) + 462,252*(j - 1) + 468)
+    X[LogicalAncilla[21*(j - 1) + 38][0]] = split LogicDataMerged77
+    frame on c[252*(j - 1) + 466,252*(j - 1) + 468) Z[LogicData[j + rv_database + 1][0]] Z[LogicData[rv_database + (anc + j - 1)][0]] Z[LogicData[anc + j + rv_database][0]]
+    when c[252*(j - 1) + 460,252*(j - 1) + 462):
+      alloc LogicalAncilla[21*(j - 1) + 39,21*(j - 1) + 40)
+      prepare |Y+> -> LogicalAncilla[21*(j - 1) + 39,21*(j - 1) + 40)
+      alloc ancilla[2118*(j - 1) + 3930,2118*(j - 1) + 3931)
+      prepare |+> -> ancilla[2118*(j - 1) + 3930,2118*(j - 1) + 3931)
+      alloc ancilla[2118*(j - 1) + 3931,2118*(j - 1) + 3937)
+      merged4 LogicDataMerged78 = merge Z[LogicData[j + rv_database + 1][0]] Z[LogicData[rv_database + (anc + j - 1)][0]] Z[LogicData[anc + j + rv_database][0]] Z[LogicalAncilla[21*(j - 1) + 39][0]] with ancilla[2118*(j - 1) + 3930,2118*(j - 1) + 3931) checks ancilla[2118*(j - 1) + 3931,2118*(j - 1) + 3937) -> c[252*(j - 1) + 468,252*(j - 1) + 474) commuting=proved
+      extract LogicDataMerged78[0][0] rounds=3 using ancilla[2118*(j - 1) + 3937,2118*(j - 1) + 24*((1 - (1 - (anc - 1 + (1 - anc))))*(1 - (1 - (anc + j - (anc + j - 1))))) + 24*(1 - (1 - (anc - 2 + (j + 1 - (anc + j - 1))))) + 3985) -> syndrome[1824*(j - 1) + 3384,1824*(j - 1) + 24*((1 - (1 - (anc - 1 + (1 - anc))))*(1 - (1 - (anc + j - (anc + j - 1))))) + 24*(1 - (1 - (anc - 2 + (j + 1 - (anc + j - 1))))) + 3432)
+      decode rounds=3 syndrome[1824*(j - 1) + 3384,1824*(j - 1) + 24*((1 - (1 - (anc - 1 + (1 - anc))))*(1 - (1 - (anc + j - (anc + j - 1))))) + 24*(1 - (1 - (anc - 2 + (j + 1 - (anc + j - 1))))) + 3432)
+      decode rounds=3 c[252*(j - 1) + 468,252*(j - 1) + 474)
+      Z[LogicData[j + rv_database + 1][0]] Z[LogicData[rv_database + (anc + j - 1)][0]] Z[LogicData[anc + j + rv_database][0]] Z[LogicalAncilla[21*(j - 1) + 39][0]] = split LogicDataMerged78
+      alloc ancilla[2118*(j - 1) + 4033,2118*(j - 1) + 4034)
+      prepare |+> -> ancilla[2118*(j - 1) + 4033,2118*(j - 1) + 4034)
+      alloc ancilla[2118*(j - 1) + 4034,2118*(j - 1) + 4040)
+      merged1 LogicDataMerged79 = merge X[LogicalAncilla[21*(j - 1) + 39][0]] with ancilla[2118*(j - 1) + 4033,2118*(j - 1) + 4034) checks ancilla[2118*(j - 1) + 4034,2118*(j - 1) + 4040) -> c[252*(j - 1) + 474,252*(j - 1) + 480) commuting=proved
+      extract LogicDataMerged79[0][0] rounds=3 using ancilla[2118*(j - 1) + 4040,2118*(j - 1) + 4064) -> syndrome[1824*(j - 1) + 3480,1824*(j - 1) + 3504)
+      decode rounds=3 syndrome[1824*(j - 1) + 3480,1824*(j - 1) + 3504)
+      decode rounds=3 c[252*(j - 1) + 474,252*(j - 1) + 480)
+      X[LogicalAncilla[21*(j - 1) + 39][0]] = split LogicDataMerged79
+      frame on c[252*(j - 1) + 472,252*(j - 1) + 474) Z[LogicData[j + rv_database + 1][0]] Z[LogicData[rv_database + (anc + j - 1)][0]] Z[LogicData[anc + j + rv_database][0]]
+      frame on c[252*(j - 1) + 478,252*(j - 1) + 480) Z[LogicData[j + rv_database + 1][0]] Z[LogicData[rv_database + (anc + j - 1)][0]] Z[LogicData[anc + j + rv_database][0]]
+    alloc LogicalAncilla[21*(j - 1) + 40,21*(j - 1) + 41)
+    prepare |Y+> -> LogicalAncilla[21*(j - 1) + 40,21*(j - 1) + 41)
+    alloc ancilla[2118*(j - 1) + 4064,2118*(j - 1) + 4065)
+    prepare |+> -> ancilla[2118*(j - 1) + 4064,2118*(j - 1) + 4065)
+    alloc ancilla[2118*(j - 1) + 4065,2118*(j - 1) + 4071)
+    merged2 LogicDataMerged80 = merge X[LogicData[anc + j + rv_database][0]] Z[LogicalAncilla[21*(j - 1) + 40][0]] with ancilla[2118*(j - 1) + 4064,2118*(j - 1) + 4065) checks ancilla[2118*(j - 1) + 4065,2118*(j - 1) + 4071) -> c[252*(j - 1) + 480,252*(j - 1) + 486) commuting=proved
+    extract LogicDataMerged80[0][0] rounds=3 using ancilla[2118*(j - 1) + 4071,2118*(j - 1) + 4119) -> syndrome[1824*(j - 1) + 3504,1824*(j - 1) + 3552)
+    decode rounds=3 syndrome[1824*(j - 1) + 3504,1824*(j - 1) + 3552)
+    decode rounds=3 c[252*(j - 1) + 480,252*(j - 1) + 486)
+    X[LogicData[anc + j + rv_database][0]] Z[LogicalAncilla[21*(j - 1) + 40][0]] = split LogicDataMerged80
+    alloc ancilla[2118*(j - 1) + 4119,2118*(j - 1) + 4120)
+    prepare |+> -> ancilla[2118*(j - 1) + 4119,2118*(j - 1) + 4120)
+    alloc ancilla[2118*(j - 1) + 4120,2118*(j - 1) + 4126)
+    merged1 LogicDataMerged81 = merge X[LogicalAncilla[21*(j - 1) + 40][0]] with ancilla[2118*(j - 1) + 4119,2118*(j - 1) + 4120) checks ancilla[2118*(j - 1) + 4120,2118*(j - 1) + 4126) -> c[252*(j - 1) + 486,252*(j - 1) + 492) commuting=proved
+    extract LogicDataMerged81[0][0] rounds=3 using ancilla[2118*(j - 1) + 4126,2118*(j - 1) + 4150) -> syndrome[1824*(j - 1) + 3552,1824*(j - 1) + 3576)
+    decode rounds=3 syndrome[1824*(j - 1) + 3552,1824*(j - 1) + 3576)
+    decode rounds=3 c[252*(j - 1) + 486,252*(j - 1) + 492)
+    X[LogicalAncilla[21*(j - 1) + 40][0]] = split LogicDataMerged81
+    frame on c[252*(j - 1) + 484,252*(j - 1) + 486) X[LogicData[anc + j + rv_database][0]]
+    frame on c[252*(j - 1) + 490,252*(j - 1) + 492) X[LogicData[anc + j + rv_database][0]]
+    alloc LogicalAncilla[21*(j - 1) + 41,21*(j - 1) + 42)
+    prepare |Y+> -> LogicalAncilla[21*(j - 1) + 41,21*(j - 1) + 42)
+    alloc ancilla[2118*(j - 1) + 4150,2118*(j - 1) + 4151)
+    prepare |+> -> ancilla[2118*(j - 1) + 4150,2118*(j - 1) + 4151)
+    alloc ancilla[2118*(j - 1) + 4151,2118*(j - 1) + 4157)
+    merged2 LogicDataMerged82 = merge Z[LogicData[anc + j + rv_database][0]] Z[LogicalAncilla[21*(j - 1) + 41][0]] with ancilla[2118*(j - 1) + 4150,2118*(j - 1) + 4151) checks ancilla[2118*(j - 1) + 4151,2118*(j - 1) + 4157) -> c[252*(j - 1) + 492,252*(j - 1) + 498) commuting=proved
+    extract LogicDataMerged82[0][0] rounds=3 using ancilla[2118*(j - 1) + 4157,2118*(j - 1) + 4205) -> syndrome[1824*(j - 1) + 3576,1824*(j - 1) + 3624)
+    decode rounds=3 syndrome[1824*(j - 1) + 3576,1824*(j - 1) + 3624)
+    decode rounds=3 c[252*(j - 1) + 492,252*(j - 1) + 498)
+    Z[LogicData[anc + j + rv_database][0]] Z[LogicalAncilla[21*(j - 1) + 41][0]] = split LogicDataMerged82
+    alloc ancilla[2118*(j - 1) + 4205,2118*(j - 1) + 4206)
+    prepare |+> -> ancilla[2118*(j - 1) + 4205,2118*(j - 1) + 4206)
+    alloc ancilla[2118*(j - 1) + 4206,2118*(j - 1) + 4212)
+    merged1 LogicDataMerged83 = merge X[LogicalAncilla[21*(j - 1) + 41][0]] with ancilla[2118*(j - 1) + 4205,2118*(j - 1) + 4206) checks ancilla[2118*(j - 1) + 4206,2118*(j - 1) + 4212) -> c[252*(j - 1) + 498,252*(j - 1) + 504) commuting=proved
+    extract LogicDataMerged83[0][0] rounds=3 using ancilla[2118*(j - 1) + 4212,2118*(j - 1) + 4236) -> syndrome[1824*(j - 1) + 3624,1824*(j - 1) + 3648)
+    decode rounds=3 syndrome[1824*(j - 1) + 3624,1824*(j - 1) + 3648)
+    decode rounds=3 c[252*(j - 1) + 498,252*(j - 1) + 504)
+    X[LogicalAncilla[21*(j - 1) + 41][0]] = split LogicDataMerged83
+    frame on c[252*(j - 1) + 496,252*(j - 1) + 498) Z[LogicData[anc + j + rv_database][0]]
+    frame on c[252*(j - 1) + 502,252*(j - 1) + 504) Z[LogicData[anc + j + rv_database][0]]
+

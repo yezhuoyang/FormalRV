@@ -5,7 +5,7 @@ import FormalRV.Examples.CompilerExport.GeneralCodeBlockReceipt
 /-!
 # A self-recursive R1 artifact, certified through the verified passes
 
-`99_FiveQubitRecursion.qppm` declares a gadget `walk(r)` that measures `Z̄` on the data qubit,
+`FiveQubitRecursion.qppm` declares a gadget `walk(r)` that measures `Z̄` on the data qubit,
 applies `X̄` on outcome 1 and, at nonzero `r`, calls itself twice at `r - 1`; the program calls
 `walk(n)` on one [[5,1,3]] block.  R1 laid the gadget out with its recursive contract: each
 level's cost `L`, the solved recurrence `S(r) = (2^(r+1) - 1)·L`, and each self-call reserving
@@ -33,8 +33,8 @@ open FormalRV.CompilerArtifactTests.PassesCallValidation (sourceProgram)
 set_option maxRecDepth 100000
 set_option maxHeartbeats 8000000
 
-artifact_text_def qppmText from "FormalRV/Examples/FiveQubitRecursion/99_FiveQubitRecursion.qppm"
-artifact_text_def qecText from "FormalRV/Examples/FiveQubitRecursion/99_FiveQubitRecursion.qec"
+artifact_text_def qppmText from "FormalRV/Examples/FiveQubitRecursion/FiveQubitRecursion.qppm"
+artifact_text_def qecText from "FormalRV/Examples/FiveQubitRecursion/FiveQubitRecursion.qec"
 artifact_qec_def target := ArtifactRead.target qecText
 passes_source_def source := sourceProgram qppmText
 
@@ -84,7 +84,7 @@ noncomputable def E : Encoding M "LogicData" (code.k * 1) (code.k * (1 + 0)) cod
   multiBlock GeneralCodeBlockControls.receipt 1 0 "LogicData"
 
 /-- **The compiled recursive artifact implements its source.**  The `.qec` file R1 emitted for
-`99_FiveQubitRecursion.qppm`, read back from disk and run against its declared [[5,1,3]] code
+`FiveQubitRecursion.qppm`, read back from disk and run against its declared [[5,1,3]] code
 on the encoded input at `n = 2`, simulates the source program through all seven runs of the
 recursive gadget. -/
 theorem certified (R : Density (code.k * (1 + 0))) (src : FormalRV.QParamPPM.CReg → Nat → Bool)

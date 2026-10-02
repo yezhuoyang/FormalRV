@@ -1,6 +1,6 @@
 /-
   FormalRV.Examples.Primer.Resource — ★★★★★
-  **THE RESOURCE COLUMN FOR `FormalRV/Examples/Primer/01_primer.prog`.**
+  **THE RESOURCE COLUMN FOR `FormalRV/Examples/Primer/primer.prog`.**
 
   ★ SIX PIECES PER ROW, and all six or the row does not count:
       `_resource_is_the_parse`  the parsed block, pinned by `rfl` (anti-drift).  ⚠ every one of
@@ -41,7 +41,7 @@
   `clifford: 0, rot: n` is FALSE off the `requires`.
 
   ⚠ REBUILD MARKER: a `.prog` edit does NOT invalidate this olean.  After editing
-  `01_primer.prog`, touch THIS file or the `rfl` parse pins silently keep the OLD parse.
+  `primer.prog`, touch THIS file or the `rfl` parse pins silently keep the OLD parse.
 
   No `sorry`, no `axiom`, no `native_decide`.
 -/
@@ -62,10 +62,10 @@ set_option maxHeartbeats 1600000
 
 /-! ## §0 THE FILE, AS A PARSE -/
 
-prog_env pG from "FormalRV/Examples/Primer/01_primer.prog"
-qparmspec_defs pGD from "FormalRV/Examples/Primer/01_primer.prog"
+prog_env pG from "FormalRV/Examples/Primer/primer.prog"
+qparmspec_defs pGD from "FormalRV/Examples/Primer/primer.prog"
 
-/-- ⚠ ANTI-DRIFT: `01_primer.prog` is a LIBRARY with no `use` header, so its twelve gadgets are
+/-- ⚠ ANTI-DRIFT: `primer.prog` is a LIBRARY with no `use` header, so its twelve gadgets are
     the whole environment.  A gadget added or removed breaks the build here. -/
 theorem pG_count : pG.length = 12 := rfl
 
@@ -76,7 +76,7 @@ theorem pG_names :
 
 /-! ## §0a ★★★★ THE `popCountBelow` BRIDGE — the `.prog`'s own `define`, EVALUATED
 
-⚠ `01_primer.prog` declares `define popCountBelow(n, a) = Σ i < n . bit(a, i)` and
+⚠ `primer.prog` declares `define popCountBelow(n, a) = Σ i < n . bit(a, i)` and
 `define bit(e, k) = (e >> k) % 2`, so `djOracle`'s `clifford` line parses to
 `SExpr.app "popCountBelow" […]` and reaching a number means unfolding TWO nested defines.
 ★ Nothing new is proved here: the `Σ` walk is `QParamEval.evalF_sum_nat`, the summand is
@@ -149,7 +149,7 @@ folds it to a numeral at ANY fuel `F + 2`.  ⚠ THE FUEL IS `F + 2`, NOT THE NUM
 puts this callee at whatever fuel it had minus one, and a numeral pin cannot be composed. -/
 
 qparmspec_def probeR from
-  "FormalRV/Examples/Primer/01_primer.prog" for "probe"
+  "FormalRV/Examples/Primer/primer.prog" for "probe"
 
 theorem probe_resource_is_the_parse :
     probeR.resource
@@ -209,7 +209,7 @@ cost walk never reads them.  That is the whole content of "a CNOT costs one Clif
 sits". -/
 
 qparmspec_def kickbackCXR from
-  "FormalRV/Examples/Primer/01_primer.prog" for "kickbackCX"
+  "FormalRV/Examples/Primer/primer.prog" for "kickbackCX"
 
 theorem kickbackCX_resource_is_the_parse :
     kickbackCXR.resource
@@ -260,7 +260,7 @@ theorem kickbackCX_refutes_two (F : Nat) (c : Ctx) :
 /-! ## §3 `qubitSwap` — three `CX`s -/
 
 qparmspec_def qubitSwapR from
-  "FormalRV/Examples/Primer/01_primer.prog" for "qubitSwap"
+  "FormalRV/Examples/Primer/primer.prog" for "qubitSwap"
 
 theorem qubitSwap_resource_is_the_parse :
     qubitSwapR.resource
@@ -311,7 +311,7 @@ theorem qubitSwap_refutes_one (F : Nat) (c : Ctx) :
 /-! ## §4 `deferMz` — two `CX`s -/
 
 qparmspec_def deferMzR from
-  "FormalRV/Examples/Primer/01_primer.prog" for "deferMz"
+  "FormalRV/Examples/Primer/primer.prog" for "deferMz"
 
 theorem deferMz_resource_is_the_parse :
     deferMzR.resource
@@ -387,7 +387,7 @@ syntactically it — which is why the `_cost` pin below is a bare `rfl` (full de
 unfold it). -/
 
 qparmspec_def MAJR from
-  "FormalRV/Examples/Primer/01_primer.prog" for "MAJ"
+  "FormalRV/Examples/Primer/primer.prog" for "MAJ"
 
 theorem MAJ_resource_is_the_parse :
     MAJR.resource
@@ -462,7 +462,7 @@ the reading `specCostOK` is an equality against; a `resource` line is a BOUND, n
 The declared `clifford: 1` matches it exactly. -/
 
 qparmspec_def mzR from
-  "FormalRV/Examples/Primer/01_primer.prog" for "mz"
+  "FormalRV/Examples/Primer/primer.prog" for "mz"
 
 theorem mz_resource_is_the_parse :
     mzR.resource
@@ -542,7 +542,7 @@ open FormalRV.QParamSpec.BasisRail (valN_add valN_mul valN_lit valN_var valN_ite
 /-! ### §7a `nparH` -/
 
 qparmspec_def nparHR from
-  "FormalRV/Examples/Primer/01_primer.prog" for "nparH"
+  "FormalRV/Examples/Primer/primer.prog" for "nparH"
 
 theorem nparH_resource_is_the_parse :
     nparHR.resource
@@ -605,7 +605,7 @@ The cost is still `n`, and `nparH_cost`/`hLayerCollapsed_cost` differing in noth
 wire expression is the proof that the walk does not read it. -/
 
 qparmspec_def hLayerR from
-  "FormalRV/Examples/Primer/01_primer.prog" for "hLayerCollapsed"
+  "FormalRV/Examples/Primer/primer.prog" for "hLayerCollapsed"
 
 theorem hLayer_resource_is_the_parse :
     hLayerR.resource
@@ -669,7 +669,7 @@ on its own `requires 3 ≤ j` — at `j = 2` the same circuit is `t: n`, at `j �
 The cost lemma writes the hypothesis as `j = J + 3` so it cannot be dropped by accident. -/
 
 qparmspec_def rzLadderR from
-  "FormalRV/Examples/Primer/01_primer.prog" for "rzLadder"
+  "FormalRV/Examples/Primer/primer.prog" for "rzLadder"
 
 theorem rzLadder_resource_is_the_parse :
     rzLadderR.resource
@@ -740,7 +740,7 @@ theorem rzLadder_refutes_zero_at_three (F : Nat) (c : Ctx)
 /-! ### §7d `djOracle` — the bitmask row the `popCountBelow` bridge was built for -/
 
 qparmspec_def djOracleR from
-  "FormalRV/Examples/Primer/01_primer.prog" for "djOracle"
+  "FormalRV/Examples/Primer/primer.prog" for "djOracle"
 
 theorem djOracle_resource_is_the_parse :
     djOracleR.resource
@@ -768,7 +768,7 @@ theorem pG_has_djOracle : djOracleHas pG := rfl
 /-- ★★★★★ **THE ORACLE'S PRICE, AT AN ARBITRARY ENVIRONMENT.**
     ⚠ Fuel `F + 4`, not `F + 3`: the cell is itself an `ite`, and a branch at a symbolic `F` is
     STUCK — the failure reads as a `rfl` mismatch on `Circ.skip`.
-    ⚠⚠ AND IT IS STATED AT AN ARBITRARY `G`.  `10_DJ.prog` `use`s this file, so `dj`'s row needs
+    ⚠⚠ AND IT IS STATED AT AN ARBITRARY `G`.  `DJ.prog` `use`s this file, so `dj`'s row needs
     this lemma at ITS env, and `rfl` transport does NOT work at a symbolic fuel — `elabAt` matches
     fuel first, so both sides are stuck before `GadgetEnv.find` is consulted.  What transports is
     the LOOKUP, and `djOracle`'s body calls nothing, so ONE name is the whole dependency. -/
@@ -837,7 +837,7 @@ theorem djOracle_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (N A : Nat)
 
 /-- ⚠⚠ INHABITED, AND OFF THE COINCIDENCE.  The oracle costs the POPCOUNT, not the width: at
     `n = 5, a = 21` it is `3`, and the row REFUSES `5`.  ★ At `a = 2^n − 1` the two agree, which is
-    the same trap `93_PauliCond` fell into — stated here so it cannot be rediscovered as a "fix". -/
+    the same trap `PauliCond` fell into — stated here so it cannot be rediscovered as a "fix". -/
 theorem djOracle_refutes_the_width_at_a_sparse_a (F : Nat) (c : Ctx)
     (hn : c.lookupVar "n" = ((5 : ℕ) : ℂ)) (ha : c.lookupVar "a" = ((21 : ℕ) : ℂ)) :
     ¬ specCostOK djOracleR pGD (F + 2) c { cliff := 5 } :=
@@ -853,7 +853,7 @@ which is what a `resource` line means.  The `2*n + 2` is `n` CXs + one `H` + `n`
 `clifford: n + 2, rot: n`.  Both are one-token errors and neither is visible in the source text. -/
 
 qparmspec_def gadgetPaperR from
-  "FormalRV/Examples/Primer/01_primer.prog" for "gadgetPaper"
+  "FormalRV/Examples/Primer/primer.prog" for "gadgetPaper"
 
 theorem gadgetPaper_resource_is_the_parse :
     gadgetPaperR.resource
@@ -1002,7 +1002,7 @@ REAL, is NOT repaired here, and is still shipped as arithmetic in §9c.
 so they are DECORATION in this file and no claim below rests on them.  Flagged, not repaired. -/
 
 qparmspec_def rungCellR from
-  "FormalRV/Examples/Primer/01_primer.prog" for "rungCell"
+  "FormalRV/Examples/Primer/primer.prog" for "rungCell"
 
 /-- ⚠ READ OFF `#eval repr rungCellR.resource`, not transcribed.  BOTH the `t` and the `rot` value
     are now `iteCmp`s on `k`, and they take OPPOSITE arms. -/

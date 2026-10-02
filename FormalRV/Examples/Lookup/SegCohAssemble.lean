@@ -652,7 +652,7 @@ theorem lkSeg_row_generic_of_residual (d W sl ss : Nat) (tf : ℕ → ℂ)
 #print axioms inVecG_supp
 #print axioms lkSeg_row_generic_of_residual
 
-/-! ## §7 ★★★★★★★ THE THREE `40_Lookup.prog` ROWS, AT A SYMBOLIC DEPTH AND AN ARBITRARY TABLE -/
+/-! ## §7 ★★★★★★★ THE THREE `Lookup.prog` ROWS, AT A SYMBOLIC DEPTH AND AN ARBITRARY TABLE -/
 
 /-- the table, as an `ArrEnv`. -/
 def aenvOf (tv : ℕ → ℕ) : ArrEnv := [("T", tv)]
@@ -797,11 +797,11 @@ theorem lookup_row_generic_at_packed_layout (extra : VarEnv) (d W : Nat)
 Without the three `qparmspec_def`s below the rows proved here would be proved and UNCOUNTED; the
 three `rfl` pins are what stops them from being about a second, drifting parse. -/
 
-qparmspec_def lkSegReqHere from "FormalRV/Examples/Lookup/40_Lookup.prog"
+qparmspec_def lkSegReqHere from "FormalRV/Examples/Lookup/Lookup.prog"
   for "unaryQROMSegCoh"
-qparmspec_def lkCohReqHere from "FormalRV/Examples/Lookup/40_Lookup.prog"
+qparmspec_def lkCohReqHere from "FormalRV/Examples/Lookup/Lookup.prog"
   for "unaryQROMCoh"
-qparmspec_def lkLookupReqHere from "FormalRV/Examples/Lookup/40_Lookup.prog" for "lookup"
+qparmspec_def lkLookupReqHere from "FormalRV/Examples/Lookup/Lookup.prog" for "lookup"
 
 theorem lkSegReqHere_is_the_corpus_req : lkSegReqHere = lkSegReq := rfl
 theorem lkCohReqHere_is_the_corpus_req : lkCohReqHere = lkCohReq := rfl
@@ -864,7 +864,7 @@ theorem nonconstant_elaboration_differs :
       ≠ cxLits (elabAt lkGadgets aenvT (6 * 1 + 7) (segEnvP [] 1 2) lkSegBody) := by decide
 
 /-- ★★★★★★★ **ALL THREE ROWS, AT A NON-CONSTANT TABLE, AGAINST THE REAL LOWERING.**
-    `d = 1`, `W = 2`, `T = [1, 2]`, `dim = 6`, `ctlW = 4` — the `40_Lookup.prog` `d = 1` layout.
+    `d = 1`, `W = 2`, `T = [1, 2]`, `dim = 6`, `ctlW = 4` — the `Lookup.prog` `d = 1` layout.
     This is the witness that the generic rows are not the `T ≡ 1` rows in disguise: at this table
     the data operator is address-DEPENDENT and is NOT any `CNOT`
     (`RealiserGeneric.ctlMat_at_D1_layout_is_not_a_cnot`). -/

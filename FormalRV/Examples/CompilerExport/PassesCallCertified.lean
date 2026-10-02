@@ -5,9 +5,9 @@ import FormalRV.Examples.CompilerExport.GeneralCodeBlockReceipt
 /-!
 # An R1 artifact with gadget calls, certified through the verified passes
 
-`95_FiveQubitCall.qppm` declares a gadget `reset(p)` that measures `Z̄` on data qubit `p` into
+`FiveQubitCall.qppm` declares a gadget `reset(p)` that measures `Z̄` on data qubit `p` into
 `c[p]` and, on outcome 1, applies `X̄`; the program calls it on both qubits of two [[5,1,3]]
-blocks.  R1 compiled it to `95_FiveQubitCall.qec`: one laid-out gadget with the calling
+blocks.  R1 compiled it to `FiveQubitCall.qec`: one laid-out gadget with the calling
 convention's hidden formals, and two calls whose resource bases R1 advanced by the callee's
 footprint.
 
@@ -40,8 +40,8 @@ open FormalRV.CompilerArtifactTests.PassesCallValidation (sourceProgram)
 set_option maxRecDepth 100000
 set_option maxHeartbeats 8000000
 
-artifact_text_def qppmText from "FormalRV/Examples/FiveQubitCall/95_FiveQubitCall.qppm"
-artifact_text_def qecText from "FormalRV/Examples/FiveQubitCall/95_FiveQubitCall.qec"
+artifact_text_def qppmText from "FormalRV/Examples/FiveQubitCall/FiveQubitCall.qppm"
+artifact_text_def qecText from "FormalRV/Examples/FiveQubitCall/FiveQubitCall.qec"
 artifact_qec_def target := ArtifactRead.target qecText
 passes_source_def source := sourceProgram qppmText
 
@@ -88,7 +88,7 @@ noncomputable def E : Encoding M "LogicData" (code.k * 2) (code.k * (2 + 0)) cod
   multiBlock GeneralCodeBlockControls.receipt 2 0 "LogicData"
 
 /-- **The compiled artifact implements its source.**  The `.qec` file R1 emitted for
-`95_FiveQubitCall.qppm`, read back from disk, run statement by statement against its own
+`FiveQubitCall.qppm`, read back from disk, run statement by statement against its own
 declared [[5,1,3]] code on the encoded input of two blocks, simulates the source program,
 gadget calls included. -/
 theorem certified (R : Density (code.k * (2 + 0))) (src : FormalRV.QParamPPM.CReg → Nat → Bool)

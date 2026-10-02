@@ -1,0 +1,6 @@
+program[LogicData: 1, c: 144, ancilla: 186] (Surface[1] LogicData, Surface[0] LogicalAncilla):
+  for 0 <= i < 2:
+    fill(i, 0, i*93, 0, i*72, i*18, LogicData, LogicalAncilla)
+    frame on c[i*24 + 4,i*24 + 6) X[LogicData[0][0]]
+
+resource { merges: 2, extracts: 2, decodes: 4, allocs: 4, magic: 0, frames: 1, ppmrots: 0, log_meas: 0, calls: 1, loops: 3, guards: 0, preps: 0 }

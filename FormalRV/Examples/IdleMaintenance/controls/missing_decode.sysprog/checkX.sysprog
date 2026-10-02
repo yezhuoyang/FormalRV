@@ -1,0 +1,10 @@
+gadget checkX[data: 4, ancilla: 2, c: 0, syndrome: 2](d, a, s) spans 5900 ns:
+  @0 ns  request_ancilla  count=1  ancilla[a]
+  @1000 ns  H  ancilla[a]
+  @1100 ns  route  ancilla[a], data[d:d + 3]
+  @2100 ns  CNOT  ancilla[a], data[d + 0]
+  @2300 ns  CNOT  ancilla[a], data[d + 1]
+  @2500 ns  CNOT  ancilla[a], data[d + 2]
+  @2700 ns  CNOT  ancilla[a], data[d + 3]
+  @2900 ns  measure  basis=X  ancilla[a]  -> syndrome[s]
+  @3900 ns  release_ancilla  count=1  ancilla[a]

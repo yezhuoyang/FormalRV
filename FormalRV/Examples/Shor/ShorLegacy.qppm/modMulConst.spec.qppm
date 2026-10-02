@@ -1,0 +1,3 @@
+spec modMulConst:
+  resource   { meas: 18·bits+436·bits^(2), frame: 24·bits+450·bits^(2), magicT: 56·bits^(2), synthEps: 0 }
+

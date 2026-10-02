@@ -1,0 +1,31 @@
+spec tailAfterPrimes:
+  ∀ y < 2^m . ∀ x0 < 2^D .
+    requires     0 < w1 // 2 ∧ 0 < w1 - w1 // 2 ∧ 2 ≤ D ∧ 0 < W1
+                 ∧ m ≤ W1*w1 ∧ W1*w1 < m + w1
+                 ∧ expBase + m ≤ dlogBase ∧ dlogBase + 3*D ≤ addrBase
+                 ∧ addrBase + w1 ≤ ppBase ∧ ppBase + 2^w1 ≤ dim
+                 ∧ cb + W1*(2^w1 - w1 + 2*D - 2) + D
+                      + W1*(2^(w1 // 2) + 2^(w1 - w1 // 2) - w1 - 2) ≤ recTop
+                 ∧ ppBase + 2^w1 ≤ top ∧ top ≤ cb
+                 ∧ recTop ≤ dim
+                 ∧ offL1 = 0
+                 ∧ (∀ j < W1 . ∀ addr < 2^w1 .
+                      lookupVal(w1, D, P*primeStride + j*2^w1, addr)
+                        = lookup1(P, mx, D, w1, P, j, addr))
+    assumes      {{ |0⟩_q[addrBase, addrBase+w1) ⊗ |0⟩_q[ppBase, ppBase+2^w1)
+                    ⊗ |y⟩_q[expBase, expBase+m)
+                    ⊗ |x0⟩_q[dlogBase+1, dlogBase+3*D+1 : 3)
+                    ⊗ |0⟩_q[dlogBase, dlogBase+3*D : 3)
+                    ⊗ |0⟩_q[dlogBase+2, dlogBase+3*D+2 : 3)
+                    ⊗ |0⟩_q[cb, cb + W1*(2^w1 - w1 + 2*D - 2) + D + W1*(2^(w1 // 2) + 2^(w1 - w1 // 2) - w1 - 2)) }}
+    ensures      {{ |y⟩_q[expBase, expBase+m)
+                    ⊗ |0⟩_q[dlogBase+1, dlogBase+3*D+1 : 3)
+                    ⊗ |0⟩_q[addrBase, addrBase+w1)
+                    ⊗ |0⟩_q[ppBase, ppBase+2^w1) }}
+    outcomes     none
+    resource     { toffoli:  toffTail(P*primeStride),
+                   t:        7*toffTail(P*primeStride),
+                   rot:      0,
+                   meas:     measTail(P*primeStride),
+                   clifford: cliffTail(P*primeStride) }
+

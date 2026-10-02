@@ -1,0 +1,4 @@
+gadget pulse[data: 2, ancilla: 0, c: 0, syndrome: 0](q,n) spans 100*n ns:
+  for 0 <= k < n every 100 ns:
+    @0 ns  H  data[q]
+

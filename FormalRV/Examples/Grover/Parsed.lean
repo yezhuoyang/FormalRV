@@ -23,9 +23,9 @@
 
   `groverRcount` (`Grover.lean:455`) is a Lean `def` quantified over a `CostExpr`.  `grover_R_count`
   (`:775`) is a Lean `def` naming `groverCost` (`:449`), a Lean `def`.  Nothing in that chain reads
-  the shipped file, so all of it could drift from `FormalRV/Examples/Grover/Grover.prog` without a single
+  the shipped file, so all of it could drift from `FormalRV/Examples/Grover/GroverLegacy.prog` without a single
   build going red.  The content of `grover_R_count_parsed` below is instead
-  `FormalRV/Examples/Grover/Grover.prog`'s own `resource` line, read by `FormalRV/QParamSpec/QParamParser.lean`,
+  `FormalRV/Examples/Grover/GroverLegacy.prog`'s own `resource` line, read by `FormalRV/QParamSpec/QParamParser.lean`,
   reflected by `qparmspec_def`, and given meaning by `specCostOK`.  Delete the line from the file and
   `grover_resource_is_the_parse` goes RED.  That is the whole point.
 
@@ -62,7 +62,7 @@ open FormalRV.Examples.Grover.Spec
 /-! ## §1 THE CONTEXT — Grover's five `params`, in the spec language's ℂ-valued form
 
 ★ **THE RECORD BASE COMES FROM THE FILE.**  `ctxOf` reads `groverReq.qWidth`, i.e. the `q:`
-expression of `Grover.prog`'s own `program[q: rec + n, c: n]` line, so `c[j]` is wire `rec + n + j`
+expression of `GroverLegacy.prog`'s own `program[q: rec + n, c: n]` line, so `c[j]` is wire `rec + n + j`
 — which is exactly the band `groverS` reads (`Grover.lean:391`, `readsProb dim (rec + n) n s`).
 ⚠ `preAt` must NOT be used for anything touching `c[…]`: it never sets `rbase`, so the record band
 would silently name `[0, n)` — the DATA band.  That is the DJ bug recorded at
@@ -101,7 +101,7 @@ is the part that is genuinely Grover's: `zeroBits`, which is `Grover.lean`'s own
 
 /-! ## §2 THE ONE REAL ARITHMETIC STEP — the inlined `zeroBits`
 
-`FormalRV/Examples/Grover/Grover.prog` writes `n - (Σ i < n . (s >> i) % 2)` where the design corpus
+`FormalRV/Examples/Grover/GroverLegacy.prog` writes `n - (Σ i < n . (s >> i) % 2)` where the design corpus
 writes `zeroBits(n, s)`, because `FormalRV/QParamSpec/Parser.lean` refuses a recursive `define` twice over.
 The two are the same function, and this section is the proof of that rather than the assertion of
 it.  ⚠ `Σ` is `SExpr.sum`, whose body is evaluated under `Ctx.withVar`, so the summand's `s` must
@@ -135,7 +135,7 @@ theorem popCount_le (s n : Nat) : popCount s n ≤ n := by
 ⚠ These are `rfl`, and they are load-bearing rather than decorative.  `groverReq` is an opaque
 `qparmspec_def` constant with no equation lemmas, so `simp` cannot unfold it; rewriting with these is
 what lets `specCostOK`'s membership test reduce.  And they are the DELETION CONTROL: remove the
-`resource` line from `FormalRV/Examples/Grover/Grover.prog` and this theorem is the one that goes red. -/
+`resource` line from `FormalRV/Examples/Grover/GroverLegacy.prog` and this theorem is the one that goes red. -/
 
 /-- ★★★★★ **THE FIVE KEYS, AS THE FILE WRITES THEM.** -/
 theorem grover_resource_is_the_parse :
@@ -162,7 +162,7 @@ theorem grover_resource_is_the_parse :
 theorem grover_resource_is_not_empty : groverReq.resource ≠ [] := by
   rw [grover_resource_is_the_parse]; simp
 
-/-- ⚠ …and the record base is `Grover.prog`'s own declared qubit width, `rec + n`. -/
+/-- ⚠ …and the record base is `GroverLegacy.prog`'s own declared qubit width, `rec + n`. -/
 theorem grover_qWidth_is_the_declaration :
     groverReq.qWidth = some (SExpr.add (.var "rec") (.var "n")) := rfl
 
@@ -286,13 +286,13 @@ theorem grover_resource_refutes_a_wrong_clifford
 
 /-- ★★★★★ **AND THE DESIGN CORPUS'S OWN NUMBER IS ONE OF THE REJECTED ONES.**
 
-`FormalRV/QParamSpec/QParam/20_Grover.prog:46` writes `clifford: 2*n + k*(4*n + 2*zeroBits(n,s) + 2)`.  At
+`FormalRV/QParamSpec/QParam/Grover.prog:46` writes `clifford: 2*n + k*(4*n + 2*zeroBits(n,s) + 2)`.  At
 `n = 4, k = 1, s = 9` that is `8 + (16 + 2*2 + 2) = 30`, while `groverCost 4 1 9` has `cliff = 34`
 — the `4*k` gap from pricing each `CZ` at one Clifford instead of `crzCost`'s three.
 
 ⚠ THIS IS WHY THE SHIPPED LINE READS `+ 6` AND NOT THE CORPUS'S `+ 2`.  A verbatim port would have
 produced an obligation this very theorem refutes, and the deviation is recorded in
-`FormalRV/Examples/Grover/Grover.prog`'s own header rather than made silently. -/
+`FormalRV/Examples/Grover/GroverLegacy.prog`'s own header rather than made silently. -/
 theorem grover_corpus_clifford_is_refuted :
     ¬ specCostOK groverReq groverDefs 64 (groverCtx 20 4 1 9 4 8)
         { groverCost 4 1 9 with cliff := 30 } := by
@@ -303,11 +303,11 @@ theorem grover_corpus_clifford_is_refuted :
 
 /-! ## §4c ★★★★★ THE `R_depth` COLUMN, AS THE PARSE
 
-`FormalRV/Examples/Grover/Grover.prog`'s `resource` line now also carries
+`FormalRV/Examples/Grover/GroverLegacy.prog`'s `resource` line now also carries
 
     toffdepth: 4*k*(n - 2)
 
-taken from `FormalRV/QParamSpec/QParam/20_Grover.prog:50` verbatim — and it AGREES with what Lean proves, unlike the
+taken from `FormalRV/QParamSpec/QParam/Grover.prog:50` verbatim — and it AGREES with what Lean proves, unlike the
 corpus's `clifford` (§4b).  Its meaning is `FormalRV/QParamSpec/QParamLayering.specLayeringOK`, a NEW
 meaning function beside `specCostOK` rather than a redefinition of it: the two own DISJOINT key
 sets (`resKeyHasMeaning` is the map), so no key acquires a second reading.
@@ -353,12 +353,12 @@ theorem grover_R_depth_parsed_holds (dim n k s anc rec : Nat) (hn : 2 ≤ n) :
 
 /-! ## §5 THE `A` COLUMN, ALSO AS THE PARSE — **STATED, NOT PROVED**
 
-`FormalRV/Examples/Grover/Grover.prog` now carries
+`FormalRV/Examples/Grover/GroverLegacy.prog` now carries
 
     assumes   {{ |0⟩_q[0, rec + n) }}
     ensures   {{ |0⟩_q[0, rec + n) }}
 
-taken from `FormalRV/QParamSpec/QParam/20_Grover.prog:41-42` unchanged.  ⚠ Before these two lines existed,
+taken from `FormalRV/QParamSpec/QParam/Grover.prog:41-42` unchanged.  ⚠ Before these two lines existed,
 `specTriple groverReq …` was `False` by construction (`triple_fails_without_assumes`) — so the
 column could not be stated at all, let alone proved. -/
 
@@ -494,22 +494,22 @@ theorem grover_A_parsed_holds (dim n k s anc rec : Nat)
 
 /-! ## §6 THE `S` COLUMN, AS THE PARSE — and the FUEL BOUND it inherits
 
-`FormalRV/Examples/Grover/Grover.prog` now carries, verbatim from `FormalRV/QParamSpec/QParam/20_Grover.prog:43`,
+`FormalRV/Examples/Grover/GroverLegacy.prog` now carries, verbatim from `FormalRV/QParamSpec/QParam/Grover.prog:43`,
 
     outcomes  Pr[ c[0, n) = s ]  =  groverProb(n, k)
 
 and — as of 2026-08-21 — the five `define`s it is written in.  Until then a `.prog` file's
 `define`s never reached Lean, so this line would have MEANT `Pr[…] = 0`.
 
-⚠⚠⚠ **PROVENANCE CORRECTION (2026-08-22): THE SPEC LINES ARE IN `Grover.spec`, NOT `Grover.prog`.**
-`FormalRV/Examples/Grover/Grover.prog` now carries **ZERO** spec lines (verified by grep); the 24 spec lines
-live in `FormalRV/Examples/Grover/Grover.spec`, which opens with `use Grover.prog` to import that file's
+⚠⚠⚠ **PROVENANCE CORRECTION (2026-08-22): THE SPEC LINES ARE IN `GroverLegacy.spec`, NOT `GroverLegacy.prog`.**
+`FormalRV/Examples/Grover/GroverLegacy.prog` now carries **ZERO** spec lines (verified by grep); the 24 spec lines
+live in `FormalRV/Examples/Grover/GroverLegacy.spec`, which opens with `use GroverLegacy.prog` to import that file's
 `params`, `define` table and `program[q: …]` line — the last of which is what fixes `Ctx.recBase`.
-`QParamBinding.lean:45,66` read `groverReq`/`groverDefs` from **`Grover.spec`**.
-★ SO EVERY "`Grover.prog`'s `requires`/`assumes`/`ensures`/`outcomes`/`resource`" IN THIS FILE NAMES
+`QParamBinding.lean:45,66` read `groverReq`/`groverDefs` from **`GroverLegacy.spec`**.
+★ SO EVERY "`GroverLegacy.prog`'s `requires`/`assumes`/`ensures`/`outcomes`/`resource`" IN THIS FILE NAMES
 THE WRONG FILE.  The CONTENT is unchanged and every theorem here still holds — the split happened
 under a concurrent session and the parses re-pinned cleanly — but a reader following a citation will
-open a file that no longer contains the line.  References to `Grover.prog`'s `program[q: …]` and
+open a file that no longer contains the line.  References to `GroverLegacy.prog`'s `program[q: …]` and
 `params` remain CORRECT; only the five spec lines moved.
 
 ⚠⚠ **AND THE FUEL IS PART OF THE MEANING, NOT AN IMPLEMENTATION DETAIL.**  `SExpr.evalF`'s `.app`

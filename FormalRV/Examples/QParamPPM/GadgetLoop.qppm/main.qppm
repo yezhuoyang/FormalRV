@@ -1,0 +1,4 @@
+program[q: base + 2*n, c: n]:
+  for 0 <= i < n:
+    zzm(base + i, base + n + i) @ id()
+

@@ -1,0 +1,195 @@
+{
+  "status": "RESOURCE_COMPONENT_PROOFS_CHECKED_COMPLETE_ADMISSION_OPEN",
+  "checked_at": "2026-09-15T15:35:09.054688+00:00",
+  "modules": {
+    "FormalRV/QParamSpecSys/OperationListFold": {
+      "source_sha256": "4f62aefdbf55f66107cc02dc40bfb60518736a919221f5042f725035517ba556",
+      "artifact_sha256": "c87d18a52579834ab973d2e6b43e1c050a0fd1353567367c04bd4a6d24d842e3",
+      "log_sha256": "af8f9d80d7aff3433a2bfb364694706d72210a7eb04c1a3e94334e7c98d677fa",
+      "clean_declarations": 5
+    },
+    "FormalRV/QParamSpecSys/ServiceSweepChunks": {
+      "source_sha256": "fea70255e1d1130a4b7144b5d59cc73da9ea4bbba77715a1699ce0ced2318b5f",
+      "artifact_sha256": "3f46d338570b2e0e3ae48d84f05dedad3c8a7feac6679b937718ccdf34a2399e",
+      "log_sha256": "d9fe160109d82b07b0abcddeac585406631913f0c3ce04e123b7b6d6d24374aa",
+      "clean_declarations": 7
+    },
+    "FormalRV/Examples/GE2021Preparation/FoldControls": {
+      "source_sha256": "12d7d5c26f7ecb82c6f49741b1373df2de9a92d6b5220a7e01c586c371918464",
+      "artifact_sha256": "4b51df37c4074cd91356248f5ec5cb6d82013f10c3e70449c06f05f7cd104c0d",
+      "log_sha256": "3ea17daf54f5c56362638b44bc30f49af569bc07aaf8cac4047aa27e217efca0",
+      "clean_declarations": 6
+    },
+    "FormalRV/Examples/GE2021Preparation/ChunkInputs": {
+      "source_sha256": "834f0d3fd23f49ea3c5aa0dc48deb37b955a6f4d70fcdbb04cd76c39775974d8",
+      "artifact_sha256": "6451f1521d75a949d70d76b5cb9a68e1c0b578ba08ed7ff8bb28270386b4bfc1",
+      "log_sha256": "b0cd6d88103a3b147a5b653e316a48dd4c3c159e7da9bd2c94f398fe7f7d8c0e",
+      "clean_declarations": 18
+    },
+    "FormalRV/Examples/GE2021Preparation/ChunkBounds": {
+      "source_sha256": "790f3e989c6725e352d310156c9988c542a8c559fddf2044414d46e4b6a3df58",
+      "artifact_sha256": "5f3f0c70d0e1988c75553ab59f0630ef86158145280023d79bd88c035dca46cd",
+      "log_sha256": "b38e26710f58ccf2f79561982d1568300541c730638aa9c191f9e8169cfb51d5",
+      "clean_declarations": 7
+    },
+    "FormalRV/Examples/GE2021Preparation/SweepControls": {
+      "source_sha256": "6e15db89e73915d29e7eef753e73ca34d530c23de36a4ae3536e012116e3d22b",
+      "artifact_sha256": "bb01ca82187c991504c56a1942025725f84ab4f4e1204a93f2c9f3658b6b5073",
+      "log_sha256": "d456b4beb99496a77c4859ecb56f48959bbbc32b21443d57a8b5e3d0f86ebb46",
+      "clean_declarations": 7
+    },
+    "FormalRV/Examples/GE2021Preparation/ReleaseFloor": {
+      "source_sha256": "b3f2988f9776835de8e1964b2d836b2c7a01dd50ed2cdedbae98987125d5ab9d",
+      "artifact_sha256": "e232bcefaa5def85d051680df2a848a4c78618f07d8ee9d4bf20dd4fd13840fd",
+      "log_sha256": "25ed091e32fb5816f853f074718234ab3a829de89c1d655d2070f469094e501f",
+      "clean_declarations": 3
+    },
+    "FormalRV/Examples/GE2021Preparation/Work": {
+      "source_sha256": "3c985a1fbeed85dd8360f93d648a40567c46fd9892811e8446befd5e993823e5",
+      "artifact_sha256": "5688e48ee2a64388fb78a5c30a33c99d365128a152dcedd34e21052c8ad07aeb",
+      "log_sha256": "339dde0501a2f70a1ba79dbc838b0a59b342c5d75278efcc9e8c1af1a8c37a3c",
+      "clean_declarations": 1
+    },
+    "FormalRV/Examples/GE2021Preparation/Timing": {
+      "source_sha256": "86b8b9fe21b8b4537abc7dbc4c16aa0a0f58310ca6e3ee32b80799fbb635cadc",
+      "artifact_sha256": "f7fd3658809eebbf492ac1dc4230c8a4aed967bc040c3c56316146d35cfc3137",
+      "log_sha256": "ceb13a56e358cc892e290e1764cf1849f49d83919b97f5ee96bc1a0c8925cabd",
+      "clean_declarations": 3
+    },
+    "FormalRV/Examples/GE2021Preparation/LowerBounds": {
+      "source_sha256": "94b5d343f3bd786cab66e14804101be49c2247524971aaa8193b87f6892145ef",
+      "artifact_sha256": "a47c87a4de9893fdb6cea6296006af3b3eeffa3429fa53d3d2ce39df95ecc20b",
+      "log_sha256": "1d6045df2e74cf76118ae0769afdc695a0e491b72aa7acdfbec492ba51736374",
+      "clean_declarations": 3
+    },
+    "FormalRV/Examples/GE2021Preparation/SchedulingGap": {
+      "source_sha256": "d76937ce62968cc2990420ce20218c29fecf8fdc2db9880f09aef9b95492f470",
+      "artifact_sha256": "6f78b7b8514c6579e11213c7d226d6f9d03268d59d42ad27d132d1c71fac1be4",
+      "log_sha256": "ad62f52bff341c1c476f29127faf38d79033d6730b5e844ba34507473ae2068a",
+      "clean_declarations": 2
+    },
+    "FormalRV/Examples/GE2021Preparation/ServiceGates": {
+      "source_sha256": "e9502a711d8f5c415d3057dd8a132797e1fc84ea53a81994383edb441f9ce07d",
+      "artifact_sha256": "711c3d090ccd67a17e8d016800986fc4958b042116c63c53a3b2d738a0655f51",
+      "log_sha256": "0d10ea5ed2c376318307eddb8b82a672384f5fac9b867c828981a99d36dbf298",
+      "clean_declarations": 1
+    },
+    "FormalRV/Examples/GE2021Preparation/ServiceFactories": {
+      "source_sha256": "b43d88d72d736260590bc2dbc1277265899390f8f09cd352029df0740506225b",
+      "artifact_sha256": "68236d3951e00985a75bd94e513104f0ecf123ca20dfdf03b629d3cf3a0597d5",
+      "log_sha256": "753ec758aa21465e4cd4a827e3fda407d10c2eea7a3027506751498e8ac401a4",
+      "clean_declarations": 1
+    },
+    "FormalRV/Examples/GE2021Preparation/ServiceDecoders": {
+      "source_sha256": "1689615d261901c14ed25334e3a52506cdac0a73c9a98e8eaf980573ebf6bd10",
+      "artifact_sha256": "972dda8683184f4ef9aedeb3b70a2520eefb8b89286a763cfbe623d10e61b1d7",
+      "log_sha256": "99385e0c764faaf2c976eb4c8f90a3cdb46255a1dbcfe6ef1d24aff078b98971",
+      "clean_declarations": 1
+    },
+    "FormalRV/Examples/GE2021Preparation/ServiceClassical": {
+      "source_sha256": "b1499762ee40abc86cca22ee728c37047b46567c313f386ae4da009c6edbd632",
+      "artifact_sha256": "ac5a0145d28ba995e1122567d7a03c5cdcce29cb6fb74104d6222d560d0dee46",
+      "log_sha256": "1720bc9fc214ae7c35c8d13ec4b2e5b283acc7c9e1872998fc01098b11d169de",
+      "clean_declarations": 1
+    },
+    "FormalRV/Examples/GE2021Preparation/ServiceRouting": {
+      "source_sha256": "b43f88f8afe7a88c3a7aaaafc6649a4560eb23efdb077c59a0e0356918799ab3",
+      "artifact_sha256": "bf3dce54ac32178ef18699182d23f7e1dda059790aab3dbe666e6c07d0e499ed",
+      "log_sha256": "676becdca112235af35e458eebe080b4def9c783c3b5d407e916eb7ed97fbd8b",
+      "clean_declarations": 1
+    },
+    "FormalRV/Examples/GE2021Preparation/ServiceAncilla": {
+      "source_sha256": "fab54761e660e895a1d5d295e0fb3e43b6e8a3cca482e20fa02d484b3703d1dc",
+      "artifact_sha256": "7c39858f23884e232ca5aeeacdf5876eb9442a7260749e24a8a1d42bc2153fab",
+      "log_sha256": "13f2b6f6b6f51ead8c7e4901ebf247ebfe0e03cc67bf2e4e8423607ab0905c97",
+      "clean_declarations": 1
+    },
+    "FormalRV/Examples/GE2021Preparation/Services": {
+      "source_sha256": "7e0a266d0b5f9d7dc343a7034ad13c2a2f102ed75784313fb6adce0d089a907a",
+      "artifact_sha256": "4ed157c6e48cf1b1ed7fd0373fb2d48a0bf2b7b7edaa90af12047c971e846ff4",
+      "log_sha256": "050b22287cca1c18d2e535dd3ad3ab4fce2a2acd5699eb507b151387382476c5",
+      "clean_declarations": 2
+    },
+    "FormalRV/Examples/GE2021Preparation/LocalAdmission": {
+      "source_sha256": "7b6a3b39a1c267c4b0559302ec126da07c2dd4318ac4c7d328cdcf6f54ee6f52",
+      "artifact_sha256": "73f81a7e73f26b62572f901e55ffd56da6985340894628007f99c3ad6def578e",
+      "log_sha256": "7347b06cb90e292c172228702efef4c5ff92849a176ac3b4684f84a330d45c47",
+      "clean_declarations": 8
+    }
+  },
+  "clean_declarations": 78,
+  "clean_check_invocations": 156,
+  "export_metadata_notices": {
+    "FormalRV/Examples/GE2021Preparation/Work": "Premise-suggestion statistics timed out; fresh import required.",
+    "FormalRV/Examples/GE2021Preparation/Timing": "Premise-suggestion statistics timed out; fresh import required.",
+    "FormalRV/Examples/GE2021Preparation/ServiceGates": "Premise-suggestion statistics timed out; fresh import required.",
+    "FormalRV/Examples/GE2021Preparation/ServiceClassical": "Premise-suggestion statistics timed out; fresh import required.",
+    "FormalRV/Examples/GE2021Preparation/ServiceRouting": "Premise-suggestion statistics timed out; fresh import required.",
+    "FormalRV/Examples/GE2021Preparation/ServiceAncilla": "Premise-suggestion statistics timed out; fresh import required.",
+    "FormalRV/Examples/GE2021Preparation/LocalAdmission": "Premise-suggestion statistics timed out; fresh import required."
+  },
+  "rejected_controls": {
+    "OperationFoldRejectFalse": {
+      "source_sha256": "2075607de763e2b87bda6645adbec49f8f15bf4fd7db64a3175b79cf38ef1212",
+      "log_sha256": "b450bd300d100fce7fab1674cb202af6596d32d6fd502bfb9249e84c91aec5e3"
+    },
+    "OperationFoldRejectCandidate": {
+      "source_sha256": "96e2fff7e5d5810e152eebf3417c7abbb77966cd3b38210659b57f33c5fcfda4",
+      "log_sha256": "a938ade950341195337062cebfc1e9f1fe3a5fa57ccee54b787c7befa10a7ea0"
+    },
+    "ServiceChunksRejectBoundary": {
+      "source_sha256": "951b2fc063033f8e0f34adaff81a49b311a70784e07cfb420b26d5f6f5644d27",
+      "log_sha256": "9d2ddac4912cd3bc9a5c60523766faf5341979ad3da49d6b8c1d7dc83ca6c377"
+    },
+    "ServiceChunksRejectCursor": {
+      "source_sha256": "731d270f81641b67039b01e206f3cd92b99856a4a3422eb9d0f676214ca41a40",
+      "log_sha256": "3e0b3fa7dd8a66ab1beac43c995e7bf89155d554cdb2253b0efa0a66b50eba1a"
+    },
+    "ServiceChunksRejectProfile": {
+      "source_sha256": "7c46d2d244685fd76794d93c18a834652a020f699fa4227a2c6c97cff4f9ad71",
+      "log_sha256": "b164c208ed7cc945594fb43d6c86a47eb0e795b8a02cd1b56ccdc85e816f66ca"
+    },
+    "LocalAdmissionRejectBounds": {
+      "source_sha256": "4afbe69e4d7c02d60cd302542e8190683acf3bfe77c1aeabfb1e5f3cf09cb233",
+      "log_sha256": "a254b94531c46c3e80947789620179fb9e2cbe135d4bf15e6bcfb3785030a101"
+    }
+  },
+  "input_sysprog_sha256": "f40eb4c9c4a0a137d648a9ef4b4957cd482ece5ad3585d333cb3dd68370910dd",
+  "source_import_audit_sha256": "6fa53e3d364a56be393410fb1bc3b36e9ec5009cebf7c44f96329c4ba827bd3e",
+  "independent_import_sha256": "18fbf2e2018c62b87325b7e38e60b6de3615c635bd1b60350aa46e129fe42947",
+  "import_log_sha256": "571d1c7015349282e8c13013f09e76c7338f195779e3742093d3f0e3ed153408",
+  "candidates_sha256": {
+    "FormalRV\\Examples\\GE2021Preparation\\WorkCandidates.lean": "167872bef7ca29107e641357ae8414fb9fe6f6e42572b54e0e410a9c60d00c8d",
+    "FormalRV\\Examples\\GE2021Preparation\\ServiceCandidates.lean": "a5af649eb397f245377fe7ed42cbb1de5f4995772472b6f43e310e6998828e5d",
+    "FormalRV\\Examples\\GE2021Preparation\\generate_work_candidates.py": "b729dd90865a15840ded22a6bc8158281e2611b1fca7a720e1f778735a69799b",
+    "FormalRV\\Examples\\GE2021Preparation\\generate_service_candidates.py": "3f8e44517f1ae554439d87b7e774bfef4fde57be55158b395b9e16e0d84be734",
+    "FormalRV\\Examples\\GE2021Preparation\\ServiceProfiles\\ancilla.json": "d2841b91bbe4fdcb8568aef404491f999998dcc5b222f64a3fa82942aa63e36f",
+    "FormalRV\\Examples\\GE2021Preparation\\ServiceProfiles\\classical.json": "173fbf4dd613d11a52fcca633deed737ce53675bd39bfbb28116b193cffddc69",
+    "FormalRV\\Examples\\GE2021Preparation\\ServiceProfiles\\decoders.json": "363fa01230be364bb6065c1d3c27bf39280f59abee4a3830878ba59385c373a4",
+    "FormalRV\\Examples\\GE2021Preparation\\ServiceProfiles\\factories.json": "3389787eb2b561e8a29ecfe22fa8d1146a3397dc7f25c0458ffd79caaa8487be",
+    "FormalRV\\Examples\\GE2021Preparation\\ServiceProfiles\\gates.json": "94e1537e6a52813d66000aa2d437e3b5a2142e9b6ab1d05e1678235ed30afe5a",
+    "FormalRV\\Examples\\GE2021Preparation\\ServiceProfiles\\routing.json": "bfe36e6dafcfc2ffd1a02d6c783dde434c2c584f917ff04af8f9dbf74ea09a0f"
+  },
+  "resource_vm_audit_sha256": "842e7fc648215e7ef78ede877336383cd627f5a9e5dce08ff011705c3f651ea2",
+  "chunk_vm_audit_sha256": "e1493ef04af8b60c28cc46cf2e23a8735e47f521b8933d285f5e4ba9eeb27ba7",
+  "driver_sha256": "1f7eb5e06c3e04fae671d80384e791d49dd178652e34a6a9dde96f29ba623816",
+  "inputs_unchanged_during_verification": true,
+  "consistency_checker_sha256": "9af91e2eb541b827d5863ceea1332156922aa2d0b773c42cc00436a7bd217e2f",
+  "large_preparation": {
+    "instructions": 166868,
+    "qubit_lower_bound": 729,
+    "time_lower_bound_ns": 9743500,
+    "completion_ns": 9813580,
+    "exact_service_work_proved": true,
+    "service_capacities_proved": true,
+    "local_admission_checks_proved": true,
+    "completion_minus_work_floor_ns": 70080,
+    "completion_ratio_upper_numerator": 10072,
+    "completion_ratio_upper_denominator": 10000,
+    "admitted_witness_proved": false,
+    "lifetime_and_protocol_certificate": false
+  },
+  "complete_small_text_certificates": 2,
+  "complete_paper_resource_theorems": 0,
+  "scope": "Canonical resource observations and schedule-independent lower bounds; no complete large-program admission or paper theorem is claimed."
+}

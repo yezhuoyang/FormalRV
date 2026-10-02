@@ -1,0 +1,6 @@
+gadget measurePhase[q: rec + n, c: cb + n](n, base, rec, cb):
+  for 0 <= i < n:
+    measure base+i -> c[cb+i]
+    when c[cb+i]:
+      X(base+i)
+

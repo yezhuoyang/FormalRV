@@ -1,0 +1,5 @@
+gadget gidneyAddMeasured[q: 3*n, c: cb+n](n, cb):
+  gidneyForward(n) @ id()
+  finalCxCascade(n) @ id()
+  gidneyMeasReverse(n, cb) @ id()
+

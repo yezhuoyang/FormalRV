@@ -1,0 +1,7 @@
+spec gidneyMeasLastRev:
+  ∀ x < 2^(3*i+3) .
+    requires 1 ≤ i ∧ 3*i+3 ≤ cb ∧ cb < dim
+    assumes {{ |x⟩_q[0, 3*i+3) ⊗ |0⟩_q[cb] }}
+    ensures {{ |vMLast(i, x)⟩_q[0, 3*i+3) }}
+    outcomes none
+

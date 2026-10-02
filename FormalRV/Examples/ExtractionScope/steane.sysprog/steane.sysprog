@@ -1,0 +1,11 @@
+resource { gate1q: 6, gate2q: 48, measures: 12, allocs: 12, routes: 12, decodes: 1, magic: 0, frame_updates: 0, idle_extracts: 0, call_sites: 1, loops: 2, guards: 0, nodes: 207 }
+machine { qubits: 32 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 8 qubits/us, ancilla_bandwidth: 1 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 3500 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 100 ns }
+spec surfaceRound:
+  resource { qubits: 8 total, runtime: 23100 ns, gates: 1 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 8 qubits/us, ancilla_bandwidth: 1 qubits/us }
+spec surfaceRoundLogicalAncilla:
+  resource { qubits: 9 total, runtime: 23100 ns, gates: 1 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 8 qubits/us, ancilla_bandwidth: 1 qubits/us }
+spec program:
+  resource { qubits: 8 total, runtime: 72800 ns }
+params  rv_r
+witness rv_r=3
+

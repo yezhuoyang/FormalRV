@@ -1,0 +1,4 @@
+program[LogicData: n, c: 0, ancilla: 0] (Surface[n] LogicData, Surface[0] LogicalAncilla):
+  frame X[LogicData[0][0]]
+
+resource { merges: 0, extracts: 0, decodes: 0, allocs: 0, magic: 0, frames: 1, ppmrots: 0, log_meas: 0, calls: 0, loops: 0, guards: 0, preps: 0 }

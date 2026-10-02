@@ -1,0 +1,4 @@
+gadget scatterBand[q: accBase + 3*maskBits + 2]():
+  for 0 ≤ b < maskBits:
+    H(accBase + 3*b + 1)
+

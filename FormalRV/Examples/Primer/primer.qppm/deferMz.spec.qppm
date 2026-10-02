@@ -1,0 +1,8 @@
+spec deferMz:
+  ∀ v < 2 .
+  requires   a ≠ w  ∧  a < dim  ∧  w < dim
+  assumes    {{ |v⟩_q[a] ⊗ |0⟩_q[w] }}
+  ensures    {{ |0⟩_q[a] ⊗ |v⟩_q[w] }}
+  outcomes   none
+  resource   { meas: 12, frame: 16, magicT: 0, synthEps: 0 }
+

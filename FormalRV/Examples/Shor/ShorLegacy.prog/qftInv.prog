@@ -1,0 +1,9 @@
+gadget qftInv[q: base + n](n, base):
+  for 0 <= i < n:
+    for 0 <= t < i:
+      ctrl base+t:
+        Rz(base+i, i-t)
+    H(base+i)
+  for 0 <= i < n/2:
+    swapW(base+i, base+n-1-i) @ id()
+

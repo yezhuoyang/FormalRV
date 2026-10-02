@@ -1,0 +1,2 @@
+program[LogicData: 0, c: 8, ancilla: 0] ():
+  decode rounds=1 c[3,2)

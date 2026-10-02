@@ -1,0 +1,73 @@
+program[q: n+rec, c: 2·n+rec]:
+  for 0 <= i < n:
+    prepare |Y+> -> anc[3·i]
+    measure Z q[i] Z anc[3·i] -> m[6·i]
+    measure X anc[3·i] -> m[6·i+1]
+    when m[6·i]:
+      frame Z q[i]
+    when m[6·i+1]:
+      frame Z q[i]
+    prepare |Y+> -> anc[3·i+1]
+    measure X q[i] Z anc[3·i+1] -> m[6·i+2]
+    measure X anc[3·i+1] -> m[6·i+3]
+    when m[6·i+2]:
+      frame X q[i]
+    when m[6·i+3]:
+      frame X q[i]
+    prepare |Y+> -> anc[3·i+2]
+    measure Z q[i] Z anc[3·i+2] -> m[6·i+4]
+    measure X anc[3·i+2] -> m[6·i+5]
+    when m[6·i+4]:
+      frame Z q[i]
+    when m[6·i+5]:
+      frame Z q[i]
+  frame X q[n]
+  prepare |Y+> -> anc[3·n]
+  measure Z q[n] Z anc[3·n] -> m[6·n]
+  measure X anc[3·n] -> m[6·n+1]
+  when m[6·n]:
+    frame Z q[n]
+  when m[6·n+1]:
+    frame Z q[n]
+  prepare |Y+> -> anc[3·n+1]
+  measure X q[n] Z anc[3·n+1] -> m[6·n+2]
+  measure X anc[3·n+1] -> m[6·n+3]
+  when m[6·n+2]:
+    frame X q[n]
+  when m[6·n+3]:
+    frame X q[n]
+  prepare |Y+> -> anc[3·n+2]
+  measure Z q[n] Z anc[3·n+2] -> m[6·n+4]
+  measure X anc[3·n+2] -> m[6·n+5]
+  when m[6·n+4]:
+    frame Z q[n]
+  when m[6·n+5]:
+    frame Z q[n]
+  djOracle(n, a) @ id()
+  for 0 <= i < n:
+    prepare |Y+> -> anc[3·i+3·n+3]
+    measure Z q[i] Z anc[3·i+3·n+3] -> m[6·i+6·n+6]
+    measure X anc[3·i+3·n+3] -> m[6·i+6·n+7]
+    when m[6·i+6·n+6]:
+      frame Z q[i]
+    when m[6·i+6·n+7]:
+      frame Z q[i]
+    prepare |Y+> -> anc[3·i+3·n+4]
+    measure X q[i] Z anc[3·i+3·n+4] -> m[6·i+6·n+8]
+    measure X anc[3·i+3·n+4] -> m[6·i+6·n+9]
+    when m[6·i+6·n+8]:
+      frame X q[i]
+    when m[6·i+6·n+9]:
+      frame X q[i]
+    prepare |Y+> -> anc[3·i+3·n+5]
+    measure Z q[i] Z anc[3·i+3·n+5] -> m[6·i+6·n+10]
+    measure X anc[3·i+3·n+5] -> m[6·i+6·n+11]
+    when m[6·i+6·n+10]:
+      frame Z q[i]
+    when m[6·i+6·n+11]:
+      frame Z q[i]
+  for 0 <= i < n:
+    measure Z q[i] -> c[i+n+rec]
+    when c[i+n+rec]:
+      frame X q[i]
+

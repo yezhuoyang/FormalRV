@@ -1,0 +1,4 @@
+gadget drawOne(patch, fac, abase, cbase) spans 145000 ns:
+  @0 ns  request_magic  state=|T>  data[patch]
+  @135000 ns  syndrome[cbase:cbase + 7] -> decode_syndrome  rounds=1  ancilla[abase]
+

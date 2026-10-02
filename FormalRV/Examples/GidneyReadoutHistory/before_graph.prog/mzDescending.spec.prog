@@ -1,0 +1,16 @@
+spec mzDescending:
+  ∀ x < 2^W .
+    requires     0 < stride ∧ (∀ k < W . base + stride*k < dim)
+                 ∧ cb + W ≤ dim
+              ∧  (∀ i < W . ∀ j < W . base + stride*i ≠ cb + j)
+    assumes      {{ |0⟩_q[cb, cb + W) ⊗ |x⟩_q[base, base + stride*W : stride) }}
+    ensures      {{ |0⟩_q[base, base + stride*W : stride) }}
+    outcomes     Pr[ c[cb, cb + W) = x ] = 1
+    resource     { toffoli:  0,
+                   t:        0,
+                   rot:      0,
+                   meas:     W,
+                   clifford: W,
+                   ops:      2*W,
+                   qubits:   W }
+

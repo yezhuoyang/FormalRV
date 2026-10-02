@@ -1,0 +1,3 @@
+gadget encodeAdapter[q: 4*bits + 3](bits):
+  revRegSwap(bits, 0, bits+(2+(2·bits+1)+0)) @ id()
+

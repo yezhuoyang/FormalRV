@@ -1,0 +1,2 @@
+gadget globalLeaf[data: 2, ancilla: 0, c: 0, syndrome: 0]() spans 100 ns:
+  @0 ns  H  data[n]

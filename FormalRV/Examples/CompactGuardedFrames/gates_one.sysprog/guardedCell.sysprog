@@ -1,0 +1,9 @@
+gadget guardedCell[data: 2, ancilla: slot + 1, c: slot + 1, syndrome: 0](q, slot) spans 3500 ns:
+  @0 ns  measure  basis=Z  data[q]  -> c[slot]
+  @300 ns  c[slot] -> decode_syndrome  rounds=1
+  @1000 ns  c[slot] -> pauli_frame_update
+  when c[slot]:
+    @1500 ns  request_ancilla  count=1  ancilla[slot]
+    @2500 ns  H  ancilla[slot]
+    @3500 ns  release_ancilla  count=1  ancilla[slot]
+

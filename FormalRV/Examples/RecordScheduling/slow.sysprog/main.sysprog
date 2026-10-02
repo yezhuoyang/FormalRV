@@ -1,0 +1,8 @@
+program[data: 2, ancilla: 0, c: 1, syndrome: 1]:
+  @0 ns  H  data[0]
+  @0 ns  H  data[1]
+  @100 ns  measure  basis=Z  data[0]  -> c[0]
+  @1000 ns  measure  basis=Z  data[1]  -> syndrome[0]
+  @200 ns  c[0] -> decode_syndrome  rounds=1
+  @900 ns  c[0] -> pauli_frame_update  X data[0]
+  @1100 ns  syndrome[0] -> decode_syndrome  rounds=1

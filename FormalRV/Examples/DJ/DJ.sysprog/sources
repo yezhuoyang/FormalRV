@@ -1,0 +1,16 @@
+DJ.sysprog
+surfaceRound.sysprog
+surfaceRoundLogicalAncilla.sysprog
+probe.sysprog
+kickbackCX.sysprog
+qubitSwap.sysprog
+nparH.sysprog
+hLayerCollapsed.sysprog
+rzLadder.sysprog
+rungCell.sysprog
+MAJ.sysprog
+deferMz.sysprog
+mz.sysprog
+gadgetPaper.sysprog
+djOracle.sysprog
+main.sysprog

@@ -1,7 +1,7 @@
 /-
   FormalRV.Examples.PauliSeq.PPMSpecSat
   ─────────────────────────────────────
-  **`91_PauliSeq` — SEQUENCING SATISFIES ITS `.qppm` SPEC — `ppmSpecSat`, not a restatement.**
+  **`PauliSeq` — SEQUENCING SATISFIES ITS `.qppm` SPEC — `ppmSpecSat`, not a restatement.**
 
   | program | the arm it forces |
   |---|---|
@@ -54,16 +54,16 @@ open FormalRV.QParamSpecPPM.FoldInduction
 open FormalRV.QParamSpecPPM.FrameLeaf
 open FormalRV.Examples.PauliSeq
 
-qppm_file_def seqQppm   from "FormalRV/Examples/PauliSeq/91_PauliSeq.qppm"
+qppm_file_def seqQppm   from "FormalRV/Examples/PauliSeq/PauliSeq.qppm"
 
-qppm_spec_def seqSpec   from "FormalRV/Examples/PauliSeq/91_PauliSeq.qppm" for "program"
+qppm_spec_def seqSpec   from "FormalRV/Examples/PauliSeq/PauliSeq.qppm" for "program"
 
 theorem seq_columns :
     seqSpec.binders = seqReq.binders ∧ seqSpec.requires = seqReq.requires
   ∧ seqSpec.assumes = seqReq.assumes ∧ seqSpec.ensures = seqReq.ensures :=
   ⟨rfl, rfl, rfl, rfl⟩
 
-/-! ## §5 ★★★★★ RUNG 2 — `91_PauliSeq`, SEQUENCING -/
+/-! ## §5 ★★★★★ RUNG 2 — `PauliSeq`, SEQUENCING -/
 
 theorem seq_lowers (aenv : ArrEnv) (dim : Nat) (env : VarEnv) (ab mb ma : GExpr) :
     ppmDenote [] 8 aenv dim ab mb ma env seqQppm.prog
@@ -92,7 +92,7 @@ theorem seq_is_satisfiable (de : DefEnv) (fuel : Nat) :
   ⟨2, [("n", 2)],
     pre_congr_fields seq_columns.1 seq_columns.2.1 (seq_pre_is_satisfiable de fuel)⟩
 
-prog_def seqProgC   from "FormalRV/Examples/PauliSeq/91_PauliSeq.prog"
+prog_def seqProgC   from "FormalRV/Examples/PauliSeq/PauliSeq.prog"
 
 theorem seq_artifact_is_the_compilation :
     (compilePPM seqProgC).map railNorm = some seqQppm.prog := by decide

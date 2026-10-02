@@ -1,0 +1,9 @@
+program[data: 3, ancilla: 0, c: 2, syndrome: 0]:
+  @0 ns  measure  basis=Z  data[0]  -> c[0]
+  @100 ns  c[0] -> decode_syndrome  rounds=1
+  when c[0]:
+    @300 ns  measure  basis=Z  data[1]  -> c[1]
+    @400 ns  c[1] -> decode_syndrome  rounds=1
+    when c[1]:
+      @600 ns  X  data[2]
+    @700 ns  H  data[2]

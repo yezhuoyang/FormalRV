@@ -2,6 +2,7 @@ import FormalRV.Examples.CompilerExport.PassesCallValidation
 import FormalRV.Compile.ArtifactText
 import FormalRV.Compile.CodeInterpretation
 import FormalRV.Compile.Passes.ValidateRenamed
+import FormalRV.QParamSpec.Core.ProgramSource
 
 /-!
 # Kernel checks of large artifacts: support
@@ -1105,7 +1106,7 @@ private def addTree (name : Name) (type value : Expr) : CoreM Unit :=
 syntax "qec_tree_def " ident " from " str : command
 elab_rules : command
   | `(qec_tree_def $name:ident from $path:str) => do
-    let text ← IO.FS.readFile path.getString
+    let text ← FormalRV.ProgramSource.readText path.getString
     let some value := targetNative text
       | throwError "qec_tree_def: the reader refuses {path.getString}"
     liftTermElabM <| addTree ((← getCurrNamespace) ++ name.getId)
@@ -1115,7 +1116,7 @@ elab_rules : command
 syntax "source_tree_def " ident " from " str : command
 elab_rules : command
   | `(source_tree_def $name:ident from $path:str) => do
-    let text ← IO.FS.readFile path.getString
+    let text ← FormalRV.ProgramSource.readText path.getString
     let some value := (sourceFileNative text).bind fun f ↦ f.progBody.map ((f.gadgets, ·))
       | throwError "source_tree_def: the reader refuses {path.getString}"
     liftTermElabM <| addTree ((← getCurrNamespace) ++ name.getId)
@@ -1125,7 +1126,7 @@ elab_rules : command
 syntax "gadgets_tree_def " ident " from " str : command
 elab_rules : command
   | `(gadgets_tree_def $name:ident from $path:str) => do
-    let text ← IO.FS.readFile path.getString
+    let text ← FormalRV.ProgramSource.readText path.getString
     let some value := (sourceFileNative text).map (·.gadgets)
       | throwError "gadgets_tree_def: the reader refuses {path.getString}"
     liftTermElabM <| addTree ((← getCurrNamespace) ++ name.getId)
@@ -1135,7 +1136,7 @@ elab_rules : command
 syntax "header_tree_def " ident " from " str : command
 elab_rules : command
   | `(header_tree_def $name:ident from $path:str) => do
-    let text ← IO.FS.readFile path.getString
+    let text ← FormalRV.ProgramSource.readText path.getString
     let some value := (sourceFileNative text).map fun f ↦
         (⟨f.params, f.progQubits, f.progBits, (f.witnessDecl.getD []).map (·.1)⟩ : Hygiene.Header)
       | throwError "header_tree_def: the reader refuses {path.getString}"
@@ -1177,8 +1178,8 @@ elab_rules : command
     let (lib, o) ← match parseCertOpts ((opts.map (·.getString)).getD "") with
       | .ok r => pure r
       | .error e => throwError "cert_tree_def: {e}"
-    let t ← IO.FS.readFile qec.getString
-    let s ← IO.FS.readFile qppm.getString
+    let t ← FormalRV.ProgramSource.readText qec.getString
+    let s ← FormalRV.ProgramSource.readText qppm.getString
     let some target := targetNative t
       | throwError "cert_tree_def: the reader refuses {qec.getString}"
     let some f := sourceFileNative s
@@ -1203,7 +1204,7 @@ syntax "renamed_tree_def " ident " from " str (str)? : command
 elab_rules : command
   | `(renamed_tree_def $name:ident from $qppm:str $[$opts:str]?) => do
     let lib := (((opts.map (·.getString)).getD "").splitOn " ").contains "library"
-    let s ← IO.FS.readFile qppm.getString
+    let s ← FormalRV.ProgramSource.readText qppm.getString
     let some f := sourceFileNative s
       | throwError "renamed_tree_def: the reader refuses {qppm.getString}"
     let header : Hygiene.Header :=
@@ -1222,7 +1223,7 @@ a kernel-only definition, untrusted (`partHygLen` checks it is closed). -/
 syntax "reads_tree_def " ident " from " str : command
 elab_rules : command
   | `(reads_tree_def $name:ident from $qppm:str) => do
-    let s ← IO.FS.readFile qppm.getString
+    let s ← FormalRV.ProgramSource.readText qppm.getString
     let some f := sourceFileNative s
       | throwError "reads_tree_def: the reader refuses {qppm.getString}"
     liftTermElabM <| addTree ((← getCurrNamespace) ++ name.getId)

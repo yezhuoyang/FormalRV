@@ -1,0 +1,26 @@
+program[data: 0, ancilla: rv_maint_present*6, c: rv_maint_present*2, syndrome: rv_maint_present*2]:
+  for 0 <= rv_alloc_present < 1 - (1 - rv_maint_present*4) every 1000 ns:
+    @0 ns  request_ancilla  count=rv_maint_present*4  ancilla[1 - rv_maint_present*4:rv_maint_present*4 - 1]
+  for 0 <= rv_maint_family < rv_maint_present every 9700 ns:
+    for 0 <= rv_maint_family_present < 1 - (1 - (rv_maint_family*4 - excluded + (excluded - rv_maint_family*4))) every 9700 ns:
+      for 0 <= rv_maint_round < 1 every 7700 ns:
+        @(1 - (1 - rv_maint_present*4))*1000 ns  request_ancilla  count=1  ancilla[rv_maint_present*4 + rv_maint_family*2 + rv_maint_round*2]
+        @(1 - (1 - rv_maint_present*4))*1000 + 1000 ns  H  ancilla[rv_maint_present*4 + rv_maint_family*2 + rv_maint_round*2]
+        @(1 - (1 - rv_maint_present*4))*1000 + 1100 ns  route  ancilla[rv_maint_present*4 + rv_maint_family*2 + rv_maint_round*2], ancilla[rv_maint_family*4:rv_maint_family*4 + 3]
+        @(1 - (1 - rv_maint_present*4))*1000 + 2100 ns  CNOT  ancilla[rv_maint_present*4 + rv_maint_family*2 + rv_maint_round*2], ancilla[rv_maint_family*4]
+        @(1 - (1 - rv_maint_present*4))*1000 + 2300 ns  CNOT  ancilla[rv_maint_present*4 + rv_maint_family*2 + rv_maint_round*2], ancilla[rv_maint_family*4 + 1]
+        @(1 - (1 - rv_maint_present*4))*1000 + 2500 ns  CNOT  ancilla[rv_maint_present*4 + rv_maint_family*2 + rv_maint_round*2], ancilla[rv_maint_family*4 + 2]
+        @(1 - (1 - rv_maint_present*4))*1000 + 2700 ns  CNOT  ancilla[rv_maint_present*4 + rv_maint_family*2 + rv_maint_round*2], ancilla[rv_maint_family*4 + 3]
+        @(1 - (1 - rv_maint_present*4))*1000 + 2900 ns  measure  basis=X  ancilla[rv_maint_present*4 + rv_maint_family*2 + rv_maint_round*2]  -> syndrome[rv_maint_family*2 + rv_maint_round*2]
+        @(1 - (1 - rv_maint_present*4))*1000 + 3900 ns  request_ancilla  count=1  ancilla[rv_maint_present*4 + rv_maint_family*2 + rv_maint_round*2 + 1]
+        @(1 - (1 - rv_maint_present*4))*1000 + 4900 ns  route  ancilla[rv_maint_present*4 + rv_maint_family*2 + rv_maint_round*2 + 1], ancilla[rv_maint_family*4:rv_maint_family*4 + 3]
+        @(1 - (1 - rv_maint_present*4))*1000 + 5900 ns  CNOT  ancilla[rv_maint_family*4], ancilla[rv_maint_present*4 + rv_maint_family*2 + rv_maint_round*2 + 1]
+        @(1 - (1 - rv_maint_present*4))*1000 + 6100 ns  CNOT  ancilla[rv_maint_family*4 + 1], ancilla[rv_maint_present*4 + rv_maint_family*2 + rv_maint_round*2 + 1]
+        @(1 - (1 - rv_maint_present*4))*1000 + 6300 ns  CNOT  ancilla[rv_maint_family*4 + 2], ancilla[rv_maint_present*4 + rv_maint_family*2 + rv_maint_round*2 + 1]
+        @(1 - (1 - rv_maint_present*4))*1000 + 6500 ns  CNOT  ancilla[rv_maint_family*4 + 3], ancilla[rv_maint_present*4 + rv_maint_family*2 + rv_maint_round*2 + 1]
+        @(1 - (1 - rv_maint_present*4))*1000 + 6700 ns  release_ancilla  count=1  ancilla[rv_maint_present*4 + rv_maint_family*2 + rv_maint_round*2]
+        @(1 - (1 - rv_maint_present*4))*1000 + 6700 ns  measure  basis=Z  ancilla[rv_maint_present*4 + rv_maint_family*2 + rv_maint_round*2 + 1]  -> syndrome[rv_maint_family*2 + rv_maint_round*2 + 1]
+        @(1 - (1 - rv_maint_present*4))*1000 + 7700 ns  release_ancilla  count=1  ancilla[rv_maint_present*4 + rv_maint_family*2 + rv_maint_round*2 + 1]
+      @(1 - (1 - rv_maint_present*4))*1000 + 7700 ns  syndrome[rv_maint_family*2:rv_maint_family*2 + 1] -> decode_syndrome  rounds=1
+  for 0 <= rv_release_present < 1 - (1 - rv_maint_present*4) every 0 ns:
+    @(1 - (1 - rv_maint_present*4))*1000 + rv_maint_present*9700 ns  release_ancilla  count=rv_maint_present*4  ancilla[1 - rv_maint_present*4:rv_maint_present*4 - 1]

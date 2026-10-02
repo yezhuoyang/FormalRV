@@ -1,0 +1,3 @@
+gadget outer[data: 2, ancilla: 0, c: 0, syndrome: 0]() spans 1500 ns:
+  @0 ns  call pulse(0)
+  @500 ns  call pulse(1)

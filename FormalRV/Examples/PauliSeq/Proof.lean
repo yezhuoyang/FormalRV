@@ -7,8 +7,8 @@
   moved it to `FormalRV/PPM/Proofs/SmallProgSpecs.lean` — in a commit whose subject was about
   GE2021 and mentioned neither file — and `survey_basis_rows.py`'s own docstring records the cost:
   its six `_correct` theorems went UNSCANNED (`TOTAL proved 57 -> 51`, `basis 35/35 -> 34/35`) and
-  the script still exited 0.  It binds all five of `Corpus/Small/90_Pauli.prog`, `91_PauliSeq`,
-  `92_PauliLoop`, `93_PauliCond` and `94_PauliCall`, its namespace never stopped being
+  the script still exited 0.  It binds all five of `Corpus/Small/Pauli.prog`, `PauliSeq`,
+  `PauliLoop`, `PauliCond` and `PauliCall`, its namespace never stopped being
   `FormalRV.QParamSpec.Basis.Small`, and it imports NOTHING from PPM.
 
   ⚠⚠ **AND WHILE IT WAS DISPLACED IT SILENTLY STOPPED COMPILING.**  `1a71a7de` added
@@ -26,7 +26,7 @@
   program is one `X`, so the source triple can simply be PROVED, and then the `.qppm` obligation
   rests on nothing at all.
 
-  ⇒ with this, `90_Pauli` has every link discharged:
+  ⇒ with this, `Pauli` has every link discharged:
 
   | link | where |
   |---|---|
@@ -65,7 +65,7 @@ open FormalRV.Framework.BaseCom (c_eval)
 open FormalRV.QParamSpec.BasisRail
 
 
-qparmspec_def seqReq from "FormalRV/Examples/PauliSeq/91_PauliSeq.prog" for "program"
+qparmspec_def seqReq from "FormalRV/Examples/PauliSeq/PauliSeq.prog" for "program"
 
 
 theorem seq_binders :
@@ -95,7 +95,7 @@ theorem seq_ensures :
 set_option maxHeartbeats 1000000 in
 open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.BQAlgo Matrix in
 
-/-- ★★★★★ **`91_PauliSeq`'s PROGRAM SATISFIES ITS FILE'S SPEC** — two `X`s, two wires, one `useq`. -/
+/-- ★★★★★ **`PauliSeq`'s PROGRAM SATISFIES ITS FILE'S SPEC** — two `X`s, two wires, one `useq`. -/
 theorem seq_correct (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (h1 : 1 < dim) :
     specTriple seqReq de fuel c dim
       (Com.useq (Com.embedU (BaseUCom.X 0)) (Com.embedU (BaseUCom.X 1))) := by
@@ -165,7 +165,7 @@ theorem seq_correct (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (h1 : 1 < d
     _ = f_to_vec dim G * (f_to_vec dim G)ᴴ := by rw [p1, p0]
 
 
-/-- ★ `91_PauliSeq` acts on wires 0 and 1, so it needs `1 < dim`; its `requires 1 < n ∧ n ≤ dim`
+/-- ★ `PauliSeq` acts on wires 0 and 1, so it needs `1 < dim`; its `requires 1 < n ∧ n ≤ dim`
 supplies it.  ⚠ TWO binders to instantiate here, not one. -/
 theorem seq_pre_gives_dim_gt_one (de : DefEnv) (fuel : Nat) (dim : Nat) (e : List (String × ℂ))
     (h : seqReq.pre de fuel { vars := ("dim", ((dim : ℕ) : ℂ)) :: e }) : 1 < dim := by
@@ -177,7 +177,7 @@ theorem seq_pre_gives_dim_gt_one (de : DefEnv) (fuel : Nat) (dim : Nat) (e : Lis
   simp [SProp'.holds, SExpr.evalF, Ctx.lookupVar, toI] at hn hnd
   omega
 
-/-! ## §5b ★★★★★ RUNG 3 — `92_PauliLoop`, **A PARAMETRIC LOOP**
+/-! ## §5b ★★★★★ RUNG 3 — `PauliLoop`, **A PARAMETRIC LOOP**
 
 ★ THE FIRST ROW THAT IS NOT A FIXED CIRCUIT: one theorem for every `n` at once, at a SYMBOLIC trip
 count.  It goes through `BasisRail` §9d's driver, so the binder/band/matrix plumbing is absorbed
@@ -203,7 +203,7 @@ theorem seq_pre_is_satisfiable (de : DefEnv) (fuel : Nat) :
   rw [seq_requires]
   simp [SProp'.holds, SExpr.evalF, Ctx.withVar, Ctx.lookupVar, toI, toN]
 
-/-! ## §7 ⚠⚠⚠ **A DEFECT IN `92_PauliLoop` / `93_PauliCond` AS I WROTE THEM — RECORDED, NOT FIXED**
+/-! ## §7 ⚠⚠⚠ **A DEFECT IN `PauliLoop` / `PauliCond` AS I WROTE THEM — RECORDED, NOT FIXED**
 
 Their `ensures` cites `xorN`, a **RECURSIVE `define`**.  `SExpr.evalF`'s `.app` arm is the only
 fuel-consuming one and a recursive define burns a unit per step, so `xorN(n, …)` needs `fuel > n`:
@@ -213,9 +213,9 @@ past the fuel the recursion bottoms out at `0` and the clause silently reads `= 
 a hidden bound inside a numeral — exactly what this tree's own rule forbids.
 
 ★ THE FIX IS A FUEL-FREE SPELLING, and `Σ` consumes NO fuel:
-* `92_PauliLoop` — the complement of an `n`-bit `v` is plain arithmetic: `2^n - 1 - v`.  No define
+* `PauliLoop` — the complement of an `n`-bit `v` is plain arithmetic: `2^n - 1 - v`.  No define
   at all.
-* `93_PauliCond` — `Σ i < n . 2^i * ((bit(v,i) + bit(cst,i)) % 2)`.
+* `PauliCond` — `Σ i < n . 2^i * ((bit(v,i) + bit(cst,i)) % 2)`.
 
 ⚠ NOT APPLIED YET, AND DELIBERATELY.  Editing a `.prog` obliges re-emitting its `.qppm`, and the
 emitter currently **segfaults** (exit 139) against the half-refactored `QParamPPM/File.lean` another
@@ -223,15 +223,15 @@ session left in the tree.  Changing the source without re-emitting would leave t
 against it — the precise hazard `EmitQppmExamples.lean`'s own docstring names.  So the two `.prog`
 files are left alone and the defect is written down here instead. -/
 
-/-! ## §8 ★★★★★★ RUNG 4 — `93_PauliCond`, THE COMPILE-TIME CONDITIONAL
+/-! ## §8 ★★★★★★ RUNG 4 — `PauliCond`, THE COMPILE-TIME CONDITIONAL
 
 ⚠ §7's RECORDED DEFECT IS STALE FOR THIS RUNG, AND THE `rfl` PINS BELOW ARE THE EVIDENCE.  §7 says
-`92_PauliLoop`/`93_PauliCond`'s `ensures` cite `xorN` — a recursive `define`, hence fuel-bounded —
+`PauliLoop`/`PauliCond`'s `ensures` cite `xorN` — a recursive `define`, hence fuel-bounded —
 and that the fuel-free respelling was "NOT APPLIED YET".  It HAS been applied: `92` now reads
 `v ⊕ (2^n - 1)` and `93` reads `v ⊕ cst`, neither of which calls a define.  `cond_ensures` is `rfl`
 against the current parse, so if the old spelling were still there this section would not compile.
 
-★ This rung is `92_PauliLoop` with an `if` inside the loop body, and it is the general form of the
+★ This rung is `PauliLoop` with an `if` inside the loop body, and it is the general form of the
 four pure-frame gadgets already in the corpus (`ccPrepareConstRead`, `prepConst`, `cPrepConst`):
 load a CONSTANT into a register by flipping the wires whose bit is set.
 

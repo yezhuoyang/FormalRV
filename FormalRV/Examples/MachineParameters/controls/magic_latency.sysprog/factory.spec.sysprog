@@ -1,0 +1,2 @@
+spec factory:
+  resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 3701 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }

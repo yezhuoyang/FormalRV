@@ -1,0 +1,24 @@
+program[LogicData: 1, c: 6, ancilla: 9] (Surface[1] LogicData, Surface[4] LogicalAncilla):
+  alloc LogicalAncilla[0,3)
+  1 magic |CCZ> -> LogicalAncilla[0,3)
+  alloc ancilla[0,1)
+  prepare |+> -> ancilla[0,1)
+  alloc ancilla[1,3)
+  merged1 LogicDataMerged0 = merge Z[LogicData[0][0]] with ancilla[0,1) checks ancilla[1,3) -> c[0,2) commuting=proved
+  extract LogicDataMerged0[0][0] rounds=1 using ancilla[3,3) -> syndrome[0,0)
+  decode rounds=1 syndrome[0,0)
+  decode rounds=1 c[0,2)
+  Z[LogicData[0][0]] = split LogicDataMerged0
+  wrapper(i + 1, 1, 0, 3, 3, 0, 2, LogicData, LogicalAncilla)
+  frame on c[0,2) X[LogicData[0][0]]
+  frame on c[2,4) Z[LogicData[0][0]]
+  alloc ancilla[6,7)
+  prepare |+> -> ancilla[6,7)
+  alloc ancilla[7,9)
+  merged3 LogicDataMerged1 = merge Z[LogicalAncilla[0][0]] Z[LogicalAncilla[3][0]] Z[LogicalAncilla[2][0]] with ancilla[6,7) checks ancilla[7,9) -> c[4,6) commuting=proved
+  extract LogicDataMerged1[0][0] rounds=1 using ancilla[9,9) -> syndrome[0,0)
+  decode rounds=1 syndrome[0,0)
+  decode rounds=1 c[4,6)
+  Z[LogicalAncilla[0][0]] Z[LogicalAncilla[3][0]] Z[LogicalAncilla[2][0]] = split LogicDataMerged1
+
+resource { merges: 3, extracts: 3, decodes: 6, allocs: 8, magic: 1, frames: 2, ppmrots: 0, log_meas: 0, calls: 2, loops: 0, guards: 0, preps: 1 }

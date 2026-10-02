@@ -1,0 +1,7 @@
+program[data: 2, ancilla: 2, c: 0, syndrome: 0]:
+  @0 ns  H  data[0]
+  @0 ns  H  data[1]
+  @100 ns  call work(0, 0)
+  @100 ns  call work(1, 1)
+  @1100 ns  H  data[0]
+  @1100 ns  H  data[1]

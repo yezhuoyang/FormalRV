@@ -1,0 +1,5 @@
+gadget ccModAddClean[LogicData: 1, c: 20232*bits + 552, ancilla: 20644*bits + 564](bits, qecParam47, qecParam48, qecParam49, qecParam50, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, Surface[1] LogicData, Surface[0] LogicalAncilla):
+  ccModAddDirty(bits, qecParam47, qecParam48, qecParam49, qecParam50, rv_database, 0, 0, 0, 0, LogicData, LogicalAncilla)
+  ccCompareConst(bits, qecParam47, qecParam49, qecParam50, rv_database, 15624*bits + 282, 156*bits + 3, 13440*bits + 240, 1872*bits + 36, LogicData, LogicalAncilla)
+  frame X[LogicData[qecParam50 + rv_database][0]]
+

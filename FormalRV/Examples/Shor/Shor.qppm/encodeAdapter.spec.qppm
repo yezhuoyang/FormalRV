@@ -1,0 +1,9 @@
+spec encodeAdapter:
+  ∀ u < 2^bits . ∀ v < 2^bits .
+  requires   0 < bits  ∧  (4 * bits) + 3 ≤ dim
+  assumes    {{ |u⟩_q[0, bits) ⊗ |v⟩_q[(3 * bits) + 3, (4 * bits) + 3) }}
+  ensures    {{ |rev(bits, v)⟩_q[0, bits)
+  ⊗ |rev(bits, u)⟩_q[(3 * bits) + 3, (4 * bits) + 3) }}
+  outcomes   none
+  resource   { meas: 18·bits, frame: 24·bits, magicT: 0, synthEps: 0 }
+

@@ -1,0 +1,12 @@
+
+code surface d=3
+
+params  n, cst
+
+map id()(i) = i
+
+define bit(e, k)       = (e >> k) % 2
+define xorN(0, x, y)   = 0
+define xorN(k+1, x, y) = xorN(k, x, y) + ((bit(x, k) ⊕ bit(y, k)) * 2^k)
+define popc(n, x)      = Σ b < n . bit(x, b)
+

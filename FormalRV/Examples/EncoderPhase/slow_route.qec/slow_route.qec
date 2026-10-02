@@ -1,0 +1,7 @@
+
+codes:
+  PhasePair [[2,1,1]]:
+    stab    Z[0]Z[1]
+    logX[0] X[0]X[1]
+    logZ[0] Z[0]
+

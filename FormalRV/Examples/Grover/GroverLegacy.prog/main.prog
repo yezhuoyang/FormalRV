@@ -1,0 +1,18 @@
+program[q: rec + n, c: n]:
+  for 0 <= i < n:
+    H(i)
+  for 0 <= t < k:
+    groverOracle(n, s, anc) @ id()
+    for 0 <= i < n:
+      H(i)
+    for 0 <= i < n:
+      X(i)
+    mcz(n, anc) @ id()
+    for 0 <= i < n:
+      X(i)
+    for 0 <= i < n:
+      H(i)
+  for 0 <= i < n:
+    measure i -> c[i]
+    when c[i]:
+      X(i)

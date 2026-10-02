@@ -1,0 +1,3 @@
+gadget apply[LogicData: 1, c: 0, ancilla: 0](r, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, FiveQubit[1] LogicData, FiveQubit[0] LogicalAncilla):
+  frame on source c[r] X[LogicData[rv_database][0]]
+

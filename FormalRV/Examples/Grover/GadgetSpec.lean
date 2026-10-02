@@ -272,7 +272,7 @@ operator (`SPEC_NORM.md` §1).  The language cannot state any of them. -/
 
 ⚠⚠ **`hdim` CHANGED FROM `rec + n ≤ dim` TO `rec + n + n ≤ dim`, AND IT IS A CORRECTION, NOT A
   TIGHTENING FOR CONVENIENCE.**  The surface now declares the program's classical register
-  PRIVATELY and 0-BASED (`program[q: rec + n, c: n]` in `FormalRV/Examples/Grover/Grover.prog`), and the
+  PRIVATELY and 0-BASED (`program[q: rec + n, c: n]` in `FormalRV/Examples/Grover/GroverLegacy.prog`), and the
   parser resolves record slot `c[i]` to the physical wire `<program qubits> + i` = `(rec + n) + i`.
   So the record BAND is `[rec+n, rec+2n)`, not `[rec, rec+n)`: `rec` is now the top of the QUBIT
   band minus `n`, and the old clause no longer says "the record band fits inside `dim`".  Left
@@ -284,7 +284,7 @@ operator (`SPEC_NORM.md` §1).  The language cannot state any of them. -/
 ⚠ `k` is deliberately UNCONSTRAINED: `k = 0` is a true and empty point of `S`, not a bad one.
 
 ⚠⚠ **THE FIVE CLAUSES ARE NOT WRITTEN HERE ANY MORE — 2026-08-20.**  They are the `requires` line
-of `FormalRV/Examples/Grover/Grover.prog`'s `spec program:` block, and `grover_requires` below IS that
+of `FormalRV/Examples/Grover/GroverLegacy.prog`'s `spec program:` block, and `grover_requires` below IS that
 line's parse (`spec_def`, the same mechanism, the same file and the same `parseChecked` as
 `prog_def grover`).  `GroverW` is the `holds` of it, under the ONE interpreter, at this lane's own
 parameter point `groverEnv n k s anc rec`.  So the precondition and the circuit it is a
@@ -299,7 +299,7 @@ changed is that the five types are now DERIVED from the file rather than declare
 ⚠ ONE CONSTRUCTION SITE PER FILE HAD TO MOVE: `{ hn := …, hs := … }` structure-instance syntax
 does not apply to a `def`, so the three sites that used it now call `GroverW.mk` (§2b), which takes
 the same five proofs in the same order. -/
-spec_def grover_requires from "FormalRV/Examples/Grover/Grover.spec" for "program"
+spec_def grover_requires from "FormalRV/Examples/Grover/GroverLegacy.spec" for "program"
 
 /-- ★ **THE PRECONDITIONS**, on the NUMBERS — the `holds` of the parsed `requires` at this lane's
     parameter point.  See the five clauses above and in the `.prog` file. -/
@@ -2071,7 +2071,7 @@ theorem groverDiffusion_cost (aenv : ArrEnv) (env : VarEnv) (f : Nat)
 theorem costN_env_irrel (aenv : ArrEnv) (env env' : VarEnv) : ∀ (c : Circ),
     FormalRV.QParam.isGround c = true → ∀ n, c.costN? n env aenv = c.costN? n env' aenv := by
   intro c
-  induction c with
+  induction c generalizing env env' with
   | skip | X _ | CX _ _ | CCX _ _ _ | H _ | measure _ _ | prim _ _ => intro _ _; rfl
   | Rz q k =>
       intro h n
@@ -2080,21 +2080,29 @@ theorem costN_env_irrel (aenv : ArrEnv) (env env' : VarEnv) : ∀ (c : Circ),
       cases k <;> simp [FormalRV.QParam.isLitE] at hk
       rfl
   | call _ _ _ | ite _ _ _ _ _ | forRange _ _ _ _ _ | forRangeH _ _ _ _ _
-  | forRangeDown _ _ _ _ | cifPar _ _ _ _ _ _ => intro h; simp [FormalRV.QParam.isGround] at h
+  | forRangeDown _ _ _ _ => intro h; simp [FormalRV.QParam.isGround] at h
+  -- a ground record parity charges its ground body once, under the binder
+  | cifPar v _ _ _ b ih =>
+      intro h n
+      have hb := (FormalRV.QParam.isGround_cifPar_parts h).2.2.2.2
+      have hk : ∀ k : Nat, b.costN? n ((v, (GExpr.lit 0).eval env aenv + k) :: env) aenv
+          = b.costN? n ((v, (GExpr.lit 0).eval env' aenv + k) :: env') aenv :=
+        fun _ ↦ ih _ _ hb n
+      simp only [Circ.costN?, hk]
   | cif c b ih =>
       intro h n
       simp only [FormalRV.QParam.isGround, Bool.and_eq_true] at h
       show (if n == 0 then b.costN? 0 env aenv else none)
         = (if n == 0 then b.costN? 0 env' aenv else none)
-      rw [ih h.2 0]
+      rw [ih env env' h.2 0]
   | ctrl q b ih =>
       intro h n
       simp only [FormalRV.QParam.isGround, Bool.and_eq_true] at h
-      exact ih h.2 (n + 1)
+      exact ih env env' h.2 (n + 1)
   | embed o b ih =>
       intro h n
       simp only [FormalRV.QParam.isGround, Bool.and_eq_true] at h
-      exact ih h.2 n
+      exact ih env env' h.2 n
   | seq a b iha ihb =>
       intro h n
       simp only [FormalRV.QParam.isGround, Bool.and_eq_true] at h
@@ -2102,7 +2110,7 @@ theorem costN_env_irrel (aenv : ArrEnv) (env env' : VarEnv) : ∀ (c : Circ),
               | some x, some y => some (x + y) | _, _ => none)
         = (match a.costN? n env' aenv, b.costN? n env' aenv with
               | some x, some y => some (x + y) | _, _ => none)
-      rw [iha h.1 n, ihb h.2 n]
+      rw [iha env env' h.1 n, ihb env env' h.2 n]
 
 /-- ★★ **ONE GROVER ITERATION** — oracle then diffusion.  ⚠ TWO ENVIRONMENTS: the body is
     elaborated under the loop's binder, the cost read at the outer environment. -/

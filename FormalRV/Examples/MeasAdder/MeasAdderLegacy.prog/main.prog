@@ -1,0 +1,2 @@
+program[q: 3*n, c: n]:
+  gidneyAddMeasured(n, 0) @ id()

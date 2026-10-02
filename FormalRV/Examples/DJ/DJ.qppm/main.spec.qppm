@@ -1,0 +1,6 @@
+spec program:
+  requires   0 < n  ∧  n + 1 + n ≤ dim  ∧  12*n + 8 ≤ dim  ∧  a < 2^n
+  assumes    {{ |0⟩_q[0, n+1) }}
+  ensures    {{ |0⟩_q[0,n) ⊗ |−⟩_q[n] }}
+  outcomes   Pr[ c[0,n) = a ] = 1
+  resource   { meas: 19·n+6, frame: 21·n+7, magicT: 0, synthEps: 0, bound: upper }

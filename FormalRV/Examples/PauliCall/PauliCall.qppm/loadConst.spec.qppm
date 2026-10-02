@@ -1,0 +1,8 @@
+spec loadConst:
+  ∀ v < 2^w .
+  requires   0 < w  ∧  w ≤ dim  ∧  k < 2^w
+  assumes    {{ |v⟩_q[0, w) }}
+  ensures    {{ |v ⊕ k⟩_q[0, w) }}
+  outcomes   none
+  resource   { meas: 0, frame: w, magicT: 0, synthEps: 0 }
+

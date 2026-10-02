@@ -1,0 +1,5 @@
+program[data: 4, ancilla: 0, c: 0, syndrome: 0]:
+  @0 ns  H  data[0]
+  @100 ns  H  data[1]
+  @200 ns  H  data[2]
+  @300 ns  H  data[3]

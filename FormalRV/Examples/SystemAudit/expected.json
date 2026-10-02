@@ -1,0 +1,86 @@
+[
+  {
+    "name": "gates_decode_frame",
+    "peak_qubits": 2,
+    "final_time_ns": 3650,
+    "calculation": "100 + 1000 + 200 + 300 + 2000 + 50 = 3650 ns; two data qubits."
+  },
+  {
+    "name": "prepare_release",
+    "peak_qubits": 3,
+    "final_time_ns": 1100,
+    "calculation": "Three ancillas for 1000 ns preparation plus one 100 ns gate; release costs 0."
+  },
+  {
+    "name": "reuse",
+    "peak_qubits": 4,
+    "final_time_ns": 2000,
+    "calculation": "Two adjacent 1000 ns batches; eight fresh identities share four physical slots."
+  },
+  {
+    "name": "overlap_preparation",
+    "peak_qubits": 7,
+    "final_time_ns": 1500,
+    "calculation": "Seven live qubits from 500 to 1000 ns; bandwidth 4+3=7 qubits/us."
+  },
+  {
+    "name": "factory",
+    "peak_qubits": 4,
+    "final_time_ns": 6000,
+    "calculation": "1 data + 1 output + 2 workspace = 4; 1000+5000 ns; internal+external gates=2."
+  },
+  {
+    "name": "parallel_factories",
+    "peak_qubits": 6,
+    "final_time_ns": 6000,
+    "calculation": "2 outputs + 2*2 workspace = 6; two concurrent 5000 ns jobs after preparation."
+  },
+  {
+    "name": "parallel_decoders",
+    "peak_qubits": 2,
+    "final_time_ns": 2300,
+    "calculation": "Parallel 300 ns measurements, then parallel 2000 ns decodes; 8 bits/us readout peak."
+  },
+  {
+    "name": "parallel_routes",
+    "peak_qubits": 4,
+    "final_time_ns": 1200,
+    "calculation": "Two routes each 2 qubits/us; parallel 200 ns gates after 1000 ns routing."
+  },
+  {
+    "name": "nested_calls",
+    "peak_qubits": 1,
+    "final_time_ns": 400,
+    "calculation": "Four 100 ns calls at 0,100,200,300 ns; nonzero loop lower bounds."
+  },
+  {
+    "name": "parallel_calls",
+    "peak_qubits": 2,
+    "final_time_ns": 100,
+    "calculation": "Disjoint one-qubit calls overlap; two control channels, 100 ns total."
+  },
+  {
+    "name": "time_units",
+    "peak_qubits": 1,
+    "final_time_ns": 1300,
+    "calculation": "1000 ns initial offset + three 100 ns gates."
+  },
+  {
+    "name": "empty_loop",
+    "peak_qubits": 1,
+    "final_time_ns": 0,
+    "calculation": "Empty natural range executes zero instructions; initial data still occupies one qubit."
+  },
+  {
+    "name": "private_calls",
+    "peak_qubits": 2,
+    "final_time_ns": 2200,
+    "calculation": "Each call owns two private ancillas, prepares for 1000 ns, gates for 100 ns, then releases. Sequential calls use peak 2, despite four distinct addresses."
+  },
+  {
+    "name": "parallel_private_calls",
+    "peak_qubits": 4,
+    "final_time_ns": 1100,
+    "calculation": "Two disjoint calls each reserve two private ancillas; peak 4 and 4 qubits/us preparation bandwidth. Both release at 1100 ns."
+  }
+]

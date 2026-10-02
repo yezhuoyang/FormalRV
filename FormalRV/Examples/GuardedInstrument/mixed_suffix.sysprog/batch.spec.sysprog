@@ -1,0 +1,2 @@
+spec batch:
+  resource { qubits_min: 1 total, qubits: 1 total, runtime_min: 2000 ns, runtime: 4000 ns, gates: 1 total, factories: 0 total, decoders: 1 total, classical_data_bandwidth: 4 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 0 qubits/us }

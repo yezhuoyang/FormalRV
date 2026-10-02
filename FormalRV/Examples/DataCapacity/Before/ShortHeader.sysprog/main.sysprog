@@ -1,0 +1,2 @@
+program[data: 7, ancilla: 43, c: 55, syndrome: 55]:
+  @0 ns  call touch(0, 0, 0, 0, 18, 0, 0)

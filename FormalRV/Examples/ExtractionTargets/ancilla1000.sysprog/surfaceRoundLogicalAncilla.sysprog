@@ -1,0 +1,9 @@
+gadget surfaceRoundLogicalAncilla[data: 0, ancilla: dbase + abase + 3, c: 0, syndrome: cbase + 1](dbase, abase, cbase) spans 2500 ns:
+  @0 ns  request_ancilla  count=1  ancilla[abase]
+  @1000 ns  H  ancilla[abase]
+  @1100 ns  route  ancilla[abase], ancilla[dbase:dbase + 1]
+  @1600 ns  CY  ancilla[abase], ancilla[dbase]
+  @1800 ns  CY  ancilla[abase], ancilla[dbase + 1]
+  @2000 ns  measure  basis=X  ancilla[abase]  -> syndrome[cbase]
+  @2500 ns  release_ancilla  count=1  ancilla[abase]
+

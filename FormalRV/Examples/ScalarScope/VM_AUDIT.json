@@ -1,0 +1,213 @@
+{
+  "scope": "Resource observations at k=3; universal scalar scope is a separate Lean theorem, not a universal resource bound.",
+  "cases": [
+    {
+      "case": "scope90",
+      "sha256": {
+        "qec": "db76800af9d6aa296a2dfbf6afbadace0ccfc0f6b5580c6f560568636a1bf8b0",
+        "machine": "3b52313c0ed12738e8d63b0eea1a6dd5b00fcd0031aa686eaac4595ac069b12c",
+        "sysspec": "83e567c3051c2ad93de4dabf911695738fa18f4064b75101f0a53fac8029fae9",
+        "sysprog": "1dda6081b0d11b39deeb957c6869cd7022c4143de220e93237b56e1d447e433a"
+      },
+      "machine": {
+        "qubits": 15,
+        "decoders": 1,
+        "factories": 1,
+        "classical_data_bandwidth": 7,
+        "qubit_routing_bandwidth": 6,
+        "ancilla_bandwidth": 4,
+        "max_parallel_gates": 1,
+        "gate1q_ns": 40,
+        "gate2q_ns": 95,
+        "measure_ns": 750,
+        "reset_ns": 500,
+        "route_latency_ns": 1500,
+        "decoder_latency_ns": 17000,
+        "magic_state_latency_ns": 150000,
+        "pauli_frame_update_ns": 90
+      },
+      "witness": {
+        "k": 3
+      },
+      "audit": {
+        "status": "PASS",
+        "path": "C:\\Users\\yezhu\\Documents\\FormalRV\\FormalRV\\Examples\\ScalarScope\\scope90.sysprog",
+        "source_sha256": "1dda6081b0d11b39deeb957c6869cd7022c4143de220e93237b56e1d447e433a",
+        "final_time_ns": 90,
+        "peak_qubits": 15,
+        "operations": 1,
+        "reserved_until_ns": 90,
+        "reserved_peak_qubits": 15,
+        "service_peaks": {
+          "factories": 0,
+          "max_parallel_gates": 0,
+          "decoders": 0,
+          "classical_data_bandwidth": 0,
+          "qubit_routing_bandwidth": 0,
+          "ancilla_bandwidth": 0
+        },
+        "machine": {
+          "qubits": 15,
+          "decoders": 1,
+          "factories": 1,
+          "classical_data_bandwidth": 7,
+          "qubit_routing_bandwidth": 6,
+          "ancilla_bandwidth": 4,
+          "max_parallel_gates": 1,
+          "gate1q_ns": 40,
+          "gate2q_ns": 95,
+          "measure_ns": 750,
+          "reset_ns": 500,
+          "route_latency_ns": 1500,
+          "decoder_latency_ns": 17000,
+          "magic_state_latency_ns": 150000,
+          "pauli_frame_update_ns": 90
+        },
+        "calls": [
+          {
+            "name": "touchSized",
+            "start_ns": 0,
+            "end_ns": 90,
+            "peak_qubits": 5,
+            "execution_time_ns": 90,
+            "returned_ancilla_qubits": 0,
+            "service_profile": {
+              "declared": {
+                "max_parallel_gates": 0,
+                "factories": 0,
+                "decoders": 0,
+                "classical_data_bandwidth": 0,
+                "qubit_routing_bandwidth": 0,
+                "ancilla_bandwidth": 0
+              },
+              "implementation_peaks": {
+                "factories": 0,
+                "max_parallel_gates": 0,
+                "decoders": 0,
+                "classical_data_bandwidth": 0,
+                "qubit_routing_bandwidth": 0,
+                "ancilla_bandwidth": 0
+              }
+            },
+            "reserved_peak_qubits": 5,
+            "private_reservation_qubits": 0
+          }
+        ],
+        "reserved_service_peaks": {
+          "factories": 0,
+          "max_parallel_gates": 0,
+          "decoders": 0,
+          "classical_data_bandwidth": 0,
+          "qubit_routing_bandwidth": 0,
+          "ancilla_bandwidth": 0
+        },
+        "gadget_service_profiles_complete": true,
+        "semantics": "resource/protocol simulation; no quantum-state or fault-tolerance proof"
+      }
+    },
+    {
+      "case": "scope170",
+      "sha256": {
+        "qec": "db76800af9d6aa296a2dfbf6afbadace0ccfc0f6b5580c6f560568636a1bf8b0",
+        "machine": "9d1be0622218655429733a33186acdf694acdef42eae18083fb75c3bb9c52f6c",
+        "sysspec": "fdd3f1baa587943124d3df16e7942fffedfd8ff26e2095eb4e5db457dbd86ed2",
+        "sysprog": "cdb9f77e504900a7bea6f549369a46728f6824e97f9db9f9cb20fa93c3dae63a"
+      },
+      "machine": {
+        "qubits": 15,
+        "decoders": 1,
+        "factories": 1,
+        "classical_data_bandwidth": 7,
+        "qubit_routing_bandwidth": 6,
+        "ancilla_bandwidth": 4,
+        "max_parallel_gates": 1,
+        "gate1q_ns": 40,
+        "gate2q_ns": 95,
+        "measure_ns": 750,
+        "reset_ns": 500,
+        "route_latency_ns": 1500,
+        "decoder_latency_ns": 17000,
+        "magic_state_latency_ns": 150000,
+        "pauli_frame_update_ns": 170
+      },
+      "witness": {
+        "k": 3
+      },
+      "audit": {
+        "status": "PASS",
+        "path": "C:\\Users\\yezhu\\Documents\\FormalRV\\FormalRV\\Examples\\ScalarScope\\scope170.sysprog",
+        "source_sha256": "cdb9f77e504900a7bea6f549369a46728f6824e97f9db9f9cb20fa93c3dae63a",
+        "final_time_ns": 170,
+        "peak_qubits": 15,
+        "operations": 1,
+        "reserved_until_ns": 170,
+        "reserved_peak_qubits": 15,
+        "service_peaks": {
+          "factories": 0,
+          "max_parallel_gates": 0,
+          "decoders": 0,
+          "classical_data_bandwidth": 0,
+          "qubit_routing_bandwidth": 0,
+          "ancilla_bandwidth": 0
+        },
+        "machine": {
+          "qubits": 15,
+          "decoders": 1,
+          "factories": 1,
+          "classical_data_bandwidth": 7,
+          "qubit_routing_bandwidth": 6,
+          "ancilla_bandwidth": 4,
+          "max_parallel_gates": 1,
+          "gate1q_ns": 40,
+          "gate2q_ns": 95,
+          "measure_ns": 750,
+          "reset_ns": 500,
+          "route_latency_ns": 1500,
+          "decoder_latency_ns": 17000,
+          "magic_state_latency_ns": 150000,
+          "pauli_frame_update_ns": 170
+        },
+        "calls": [
+          {
+            "name": "touchSized",
+            "start_ns": 0,
+            "end_ns": 170,
+            "peak_qubits": 5,
+            "execution_time_ns": 170,
+            "returned_ancilla_qubits": 0,
+            "service_profile": {
+              "declared": {
+                "max_parallel_gates": 0,
+                "factories": 0,
+                "decoders": 0,
+                "classical_data_bandwidth": 0,
+                "qubit_routing_bandwidth": 0,
+                "ancilla_bandwidth": 0
+              },
+              "implementation_peaks": {
+                "factories": 0,
+                "max_parallel_gates": 0,
+                "decoders": 0,
+                "classical_data_bandwidth": 0,
+                "qubit_routing_bandwidth": 0,
+                "ancilla_bandwidth": 0
+              }
+            },
+            "reserved_peak_qubits": 5,
+            "private_reservation_qubits": 0
+          }
+        ],
+        "reserved_service_peaks": {
+          "factories": 0,
+          "max_parallel_gates": 0,
+          "decoders": 0,
+          "classical_data_bandwidth": 0,
+          "qubit_routing_bandwidth": 0,
+          "ancilla_bandwidth": 0
+        },
+        "gadget_service_profiles_complete": true,
+        "semantics": "resource/protocol simulation; no quantum-state or fault-tolerance proof"
+      }
+    }
+  ]
+}

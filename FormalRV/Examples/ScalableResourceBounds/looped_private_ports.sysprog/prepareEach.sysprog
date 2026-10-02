@@ -1,0 +1,6 @@
+gadget prepareEach[data: 3, ancilla: base + 3, c: 0, syndrome: 0](base) spans 3300 ns:
+  for 0 <= i < 3 every 1100 ns:
+    @0 ns  request_ancilla  count=1  ancilla[base + i]
+    @700 ns  H  ancilla[base + i]
+    @880 ns  H  data[i]
+    @1060 ns  release_ancilla  count=1  ancilla[base + i]

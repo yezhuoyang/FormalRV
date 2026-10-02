@@ -1,0 +1,2 @@
+program[data: 1, ancilla: n + m, c: 0, syndrome: 0]:
+  @epoch ns  call wrapper(n, m, 0)

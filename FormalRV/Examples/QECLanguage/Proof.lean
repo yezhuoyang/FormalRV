@@ -8,16 +8,16 @@
 
   | file | changes | shows |
   |---|---|---|
-  | `01_memory_surface_d3` | — | the simplest QEC program: memory, NO merge, extraction only |
-  | `02_memory_surface_d5` | the DISTANCE | syndrome register grows as `d²`, not `d` |
-  | `03_memory_steane` | the CODE | same distance, different stabilizer structure |
-  | `04_memory_lp39` | `k = 7` | ONE block, SEVEN logical qubits |
-  | `05_merge_two_logicals_one_block` | which logicals | weights 4 + 10 → 13 ancillas |
-  | `06_merge_cheap_logicals_one_block` | ★ only the INDICES | weights 4 + 4 → 7 ancillas |
-  | `07_merge_two_blocks` | two patches | the ordinary surgery merge |
-  | `08_merge_cross_code` | two CODES | ⚠ knowingly under-counted: no bridge yet |
-  | `09_cnot_surface_d3` | three seams | disjoint syndrome ranges |
-  | `21_merge_batch` | ★ the STATEMENT | ONE seam, TWO logical products — `merges: 1, ppms: 2` |
+  | `memory_surface_d3` | — | the simplest QEC program: memory, NO merge, extraction only |
+  | `memory_surface_d5` | the DISTANCE | syndrome register grows as `d²`, not `d` |
+  | `memory_steane` | the CODE | same distance, different stabilizer structure |
+  | `memory_lp39` | `k = 7` | ONE block, SEVEN logical qubits |
+  | `merge_two_logicals_one_block` | which logicals | weights 4 + 10 → 13 ancillas |
+  | `merge_cheap_logicals_one_block` | ★ only the INDICES | weights 4 + 4 → 7 ancillas |
+  | `merge_two_blocks` | two patches | the ordinary surgery merge |
+  | `merge_cross_code` | two CODES | ⚠ knowingly under-counted: no bridge yet |
+  | `cnot_surface_d3` | three seams | disjoint syndrome ranges |
+  | `merge_batch` | ★ the STATEMENT | ONE seam, TWO logical products — `merges: 1, ppms: 2` |
 
   ★★ **05 vs 06 is the pair to read.** Same file structure, same code, same distance, same block —
   only the two logical indices differ, and the ancilla demand nearly doubles.  A resource model
@@ -38,15 +38,15 @@ namespace FormalRV.QParamQEC
 
 open FormalRV.QEC.Kernel FormalRV.PPM.Prog
 
-qec_def mem_surface_d3  from "FormalRV/Examples/QECLanguage/01_memory_surface_d3.qec"
-qec_def mem_surface_d5  from "FormalRV/Examples/QECLanguage/02_memory_surface_d5.qec"
-qec_def mem_steane      from "FormalRV/Examples/QECLanguage/03_memory_steane.qec"
-qec_def mem_lp39        from "FormalRV/Examples/QECLanguage/04_memory_lp39.qec"
-qec_def merge_costly    from "FormalRV/Examples/QECLanguage/05_merge_two_logicals_one_block.qec"
-qec_def merge_cheap     from "FormalRV/Examples/QECLanguage/06_merge_cheap_logicals_one_block.qec"
-qec_def merge_two_blks  from "FormalRV/Examples/QECLanguage/07_merge_two_blocks.qec"
-qec_def merge_crosscode from "FormalRV/Examples/QECLanguage/08_merge_cross_code.qec"
-qec_def merge_batch2    from "FormalRV/Examples/QECLanguage/21_merge_batch.qec"
+qec_def mem_surface_d3  from "FormalRV/Examples/QECLanguage/memory_surface_d3.qec"
+qec_def mem_surface_d5  from "FormalRV/Examples/QECLanguage/memory_surface_d5.qec"
+qec_def mem_steane      from "FormalRV/Examples/QECLanguage/memory_steane.qec"
+qec_def mem_lp39        from "FormalRV/Examples/QECLanguage/memory_lp39.qec"
+qec_def merge_costly    from "FormalRV/Examples/QECLanguage/merge_two_logicals_one_block.qec"
+qec_def merge_cheap     from "FormalRV/Examples/QECLanguage/merge_cheap_logicals_one_block.qec"
+qec_def merge_two_blks  from "FormalRV/Examples/QECLanguage/merge_two_blocks.qec"
+qec_def merge_crosscode from "FormalRV/Examples/QECLanguage/merge_cross_code.qec"
+qec_def merge_batch2    from "FormalRV/Examples/QECLanguage/merge_batch.qec"
 
 /-! ## §1. ★ EVERY MEMORY EXAMPLE HAS NO MERGE AT ALL.
 

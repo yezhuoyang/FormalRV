@@ -1,0 +1,2 @@
+gadget touchBorrowed[data: 0, ancilla: 1, c: 0, syndrome: 0](base) spans 100 ns:
+  @0 ns  release_ancilla  count=1  ancilla[base]

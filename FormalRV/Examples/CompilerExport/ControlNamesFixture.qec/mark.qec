@@ -1,0 +1,3 @@
+gadget mark[LogicData: 1, c: 0, ancilla: 0](rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, Surface[1] LogicData, Surface[0] LogicalAncilla):
+  frame Z[LogicData[rv_database][0]]
+

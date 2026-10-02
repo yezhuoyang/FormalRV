@@ -1,0 +1,3 @@
+program[data: 9*n, ancilla: 0, c: 0, syndrome: 0]:
+  @0 ns  pauli_frame_update  X data[0], X data[3], X data[6]
+  @25 ns  pauli_frame_update  X data[9], X data[12], X data[15]

@@ -1,0 +1,8 @@
+{
+  "FormalRV.Examples.CertificatePhases.Input": [
+    "FormalRV/Examples/SharedMaintenance/b2_r1.sysprog"
+  ],
+  "FormalRV.Examples.CertificatePhases.LeaseControl": [
+    "FormalRV/Examples/CertificatePhases/lease_reordering.sysprog"
+  ]
+}

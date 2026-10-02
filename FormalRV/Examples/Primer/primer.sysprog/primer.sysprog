@@ -1,0 +1,6 @@
+resource { gate1q: 704, gate2q: 1463, measures: 388, allocs: 325, routes: 804, decodes: 1031, magic: 7, frame_updates: 197, idle_extracts: 0, call_sites: 992, loops: 1953, guards: 8, nodes: 14444 }
+machine { qubits: 4096 total, decoders: 8 total, factories: 1 total, bandwidth: 1024 bits/us, routes: 4 total, classical_data_bandwidth: 1024 bits/us, qubit_routing_bandwidth: 16 qubits/us, ancilla_bandwidth: 64 qubits/us, max_parallel_gates: 4 total, gate1q_ns: 25 ns, gate2q_ns: 50 ns, measure_ns: 550 ns, reset_ns: 250 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 10000 ns, magic_state_latency_ns: 135000 ns, pauli_frame_update_ns: 25 ns }
+spec factory:
+  resource { output_qubits: 9 total, workspace_qubits: 819 total, latency: 135000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 8 bits/us, qubit_routing_bandwidth: 2 qubits/us }
+params  theta, phaseNum, phaseDen
+

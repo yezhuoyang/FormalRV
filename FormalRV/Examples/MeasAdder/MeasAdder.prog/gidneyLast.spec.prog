@@ -1,0 +1,21 @@
+spec gidneyLast:
+  ∀ x < 2^(3*i+3) .
+    requires   1 ≤ i  ∧  3*i + 3 ≤ dim
+
+    assumes    {{ |x⟩_q[0, 3*i+3) }}
+
+    ensures    {{ |vLast(i, x)⟩_q[0, 3*i+3) }}
+
+    outcomes   none
+
+    resource   { toffoli:   1,
+                 t:         7,
+                 clifford:  1,
+                 rot:       0,
+                 meas:      0,
+                 depth:     2,
+                 toffdepth: 1,
+                 width:     1,
+                 ops:       2,
+                 qubits:    4 }
+

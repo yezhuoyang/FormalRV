@@ -1,0 +1,12 @@
+program[LogicData: 2, c: 48, ancilla: 55] (Surface[2] LogicData, Surface[0] LogicalAncilla):
+  alloc ancilla[0,1)
+  prepare |+> -> ancilla[0,1)
+  alloc ancilla[1,7)
+  merged2 LogicDataMerged0 = merge Z[LogicData[a][0]] Z[LogicData[b][0]] with ancilla[0,1) checks ancilla[1,7) -> c[0,6) commuting=proved
+  extract LogicDataMerged0[0][0] rounds=3 using ancilla[7,24*(1 - (1 - (a - b + (b - a)))) + 31) -> syndrome[0,24*(1 - (1 - (a - b + (b - a)))) + 24)
+  decode rounds=3 syndrome[0,24*(1 - (1 - (a - b + (b - a)))) + 24)
+  decode rounds=3 c[0,6)
+  Z[LogicData[a][0]] Z[LogicData[b][0]] = split LogicDataMerged0
+  frame on c[4,6) X[LogicData[b][0]]
+
+resource { merges: 1, extracts: 1, decodes: 2, allocs: 2, magic: 0, frames: 1, ppmrots: 0, log_meas: 0, calls: 0, loops: 0, guards: 0, preps: 0 }

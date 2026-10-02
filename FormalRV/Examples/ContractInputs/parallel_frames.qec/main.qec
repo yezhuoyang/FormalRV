@@ -1,0 +1,5 @@
+program[LogicData: 2, c: 0, ancilla: 0] (Steane[2] LogicData, Steane[0] LogicalAncilla):
+  flip(0, 0, 0, 0, 0, 0, LogicData, LogicalAncilla)
+  flip(1, 0, 0, 0, 0, 0, LogicData, LogicalAncilla)
+
+resource { merges: 0, extracts: 0, decodes: 0, allocs: 0, magic: 0, frames: 1, ppmrots: 0, log_meas: 0, calls: 2, loops: 0, guards: 0, preps: 0 }

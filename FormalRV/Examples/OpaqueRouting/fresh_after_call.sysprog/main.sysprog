@@ -1,0 +1,4 @@
+program[data: 4, ancilla: 0, c: 0, syndrome: 0]:
+  @0 ns  call internalRoute(0, 3)
+  @1000 ns  route  data[0:1]
+  @2000 ns  CNOT  data[0:1]

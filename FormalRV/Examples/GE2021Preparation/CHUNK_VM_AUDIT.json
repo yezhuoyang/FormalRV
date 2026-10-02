@@ -1,0 +1,39 @@
+{
+  "status": "PASS",
+  "checked_at": "2026-09-15T09:23:54.046612+00:00",
+  "observations": {
+    "chunk_linear": {
+      "operations": 66,
+      "peak_qubits": 65,
+      "completion_ns": 26000,
+      "ancilla_peak_qubits_per_us": 3,
+      "sha256": "70d905888f0472a41118a875ee73dd0ba817965a0313be210dca6562c1e28a48",
+      "profile_sha256": "702688ed87d46a37eec40d6a78d455609a6969e6c0de5d4f681ef34e328dd2be"
+    },
+    "chunk_overlap": {
+      "operations": 66,
+      "peak_qubits": 65,
+      "completion_ns": 26000,
+      "ancilla_peak_qubits_per_us": 6,
+      "sha256": "9a789ac19093729e41d30a70628abf2396c2b8368eb86bb5ef5cb4b4e22ae899",
+      "profile_sha256": "463348bcc8ae8afdf6ce8469a5fb415dbf17c28d6a1d2d00ab908c33ba35cc09"
+    }
+  },
+  "insufficient_capacity_rejected": {
+    "code": "SERVICE_CAPACITY",
+    "message": "ancilla_bandwidth: demand 6 exceeds 5 qubits/us",
+    "line": 75,
+    "time_ns": 25400,
+    "call_stack": [],
+    "resource": "ancilla_bandwidth",
+    "required": 6,
+    "capacity": 5,
+    "contributors": [
+      74,
+      75
+    ]
+  },
+  "driver_sha256": "01899ea6b4e5b28454445144d9d783e31e9b3330fa0d1baa8037fb3256178110",
+  "vm_sha256": "04d458ce8bf44915a0b82006885c3555876f447487888ebd91664cb3c9045be0",
+  "scope": "Independent VM audit of explicit 66-op inputs; Lean checks are separate."
+}

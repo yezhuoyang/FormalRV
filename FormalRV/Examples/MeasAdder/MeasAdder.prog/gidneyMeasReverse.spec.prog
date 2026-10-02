@@ -1,0 +1,21 @@
+spec gidneyMeasReverse:
+  ∀ x < 2^(3*n) .
+    requires   2 ≤ n  ∧  3*n ≤ dim  ∧  cb + n ≤ dim  ∧  3*n ≤ cb
+
+    assumes    {{ |x⟩_q[0, 3*n) }}
+
+    ensures    {{ |vMFirst(vRevSeg(n-2, n-2, vMLast(n-1, x)))⟩_q[0, 3*n) }}
+
+    outcomes   none
+
+    resource   { toffoli:   0,
+                 t:         0,
+                 clifford:  8*n - 3,
+                 rot:       0,
+                 meas:      n,
+                 depth:     8*n - 3,
+                 toffdepth: 0,
+                 width:     2,
+                 ops:       9*n - 3,
+                 qubits:    3*n }
+

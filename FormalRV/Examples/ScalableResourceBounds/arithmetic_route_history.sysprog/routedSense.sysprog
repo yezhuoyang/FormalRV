@@ -1,0 +1,5 @@
+gadget routedSense[data: 2, ancilla: 0, c: 0, syndrome: bit + 1](bit) spans 2600 ns:
+  @0 ns  route  data[0 + 0], data[1 + 0]
+  @700 ns  CNOT  data[0 + 0], data[1 + 0]
+  @1000 ns  measure  basis=Z  data[0 + 0]  -> syndrome[bit + 0]
+  @1500 ns  syndrome[bit + 0] -> decode_syndrome  rounds=1

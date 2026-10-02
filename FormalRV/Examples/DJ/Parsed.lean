@@ -23,7 +23,7 @@
   ## WHAT IS DIFFERENT HERE
 
   `dj_A_parsed` below is not a restatement of `dj_A`.  Its content comes from
-  `FormalRV/Examples/DJ/DJ.prog` lines 57-58 —
+  `FormalRV/Examples/DJ/DJLegacy.prog` lines 57-58 —
 
       assumes   {{ |0⟩_q[0, n+1) }}
       ensures   {{ |0⟩_q[0,n) ⊗ |−⟩_q[n] }}
@@ -63,7 +63,7 @@ open FormalRV.Shor.ProgramAdapters.CircTwoRailBridge (pureOf)
 /-- DJ's environment, as a spec-language `Ctx`.  ⚠ `Nat.cast`, so `toI_natCast` applies.
 
 ★★ **AND THE RECORD BASE COMES FROM THE FILE.**  `rbase` is `djReq.qWidth` evaluated here — i.e.
-the `q:` expression of `DJ.prog`'s own `program[q: rec + n, c: n]` line, so `c[j]` is wire
+the `q:` expression of `DJLegacy.prog`'s own `program[q: rec + n, c: n]` line, so `c[j]` is wire
 `rec + n + j`.  An earlier revision let `rbase` default to `0` and a still earlier one GUESSED it
 as the variable called `rec`; both named the wrong wires. -/
 noncomputable def djBase (dim : Nat) (env : VarEnv) : Ctx :=
@@ -218,11 +218,11 @@ theorem dj_A_parsed_holds (dim : Nat) (env : VarEnv) (hw : FormalRV.Examples.DJ.
 
 /-! ## §6 THE `S` COLUMN, ALSO AS THE PARSE
 
-`FormalRV/Examples/DJ/DJ.prog` now carries
+`FormalRV/Examples/DJ/DJLegacy.prog` now carries
 
     outcomes  Pr[ c[0,n) = a ] = 1
 
-taken from the design corpus `FormalRV/QParamSpec/QParam/10_DJ.prog:24`.  Its meaning is `Meaning.specOutcomes`, whose
+taken from the design corpus `FormalRV/QParamSpec/QParam/DJ.prog:24`.  Its meaning is `Meaning.specOutcomes`, whose
 Born read-off `bandReadsProb` is built from the SAME `bandProj` the `ensures` writer denotes
 (`born_reads_exactly_what_the_ket_denotes`). -/
 
@@ -230,7 +230,7 @@ Born read-off `bandReadsProb` is built from the SAME `bandProj` the `ensures` wr
 theorem dj_outcomes_is_the_band_read :
     djReq.outcomes = Outcomes.prCmp (.range .c (.lit 0) (.var "n")) (.var "a") .eq (.lit 1) := rfl
 
-/-- ⚠ …and the record base is `DJ.prog`'s own declared qubit width, `rec + n`. -/
+/-- ⚠ …and the record base is `DJLegacy.prog`'s own declared qubit width, `rec + n`. -/
 theorem dj_qWidth_is_the_declaration :
     djReq.qWidth = some (SExpr.add (.var "rec") (.var "n")) := rfl
 
@@ -342,7 +342,7 @@ theorem dj_S_parsed_holds (dim : Nat) (env : VarEnv) (hw : FormalRV.Examples.DJ.
 
 /-! ## §7 ★★★★★ THE `resource` COLUMN — **AND DJ IS THE FIRST 5/5 LANE**
 
-`FormalRV/Examples/DJ/DJ.prog` now carries all five surface lines.  Its `resource` block is SIX keys:
+`FormalRV/Examples/DJ/DJLegacy.prog` now carries all five surface lines.  Its `resource` block is SIX keys:
 the five `Cost` ones (`specCostOK`) and `depth` (`specLayeringOK`, against
 `FormalRV.QParam.ExH.circDepth` — *"ASAP depth over ALL operations"*, which is precisely what §7's
 `depth:` key means).  ★ This is `specLayeringOK`'s first `depth:` consumer in the tree.
@@ -353,7 +353,7 @@ the five `Cost` ones (`specCostOK`) and `depth` (`specLayeringOK`, against
 `dj_R_depth_holds` (`:3623`) are both `#verify_clean`.
 
 ⚠⚠ **BUT `popCountBelow` AND `djDepth` ARE INLINED, AND THE REASON IS A LIVE CORPUS DEFECT.**
-`FormalRV/QParamSpec/QParam/10_DJ.prog` opens `use 01_primer.prog` and takes `popCountBelow` from there — and **`use`
+`FormalRV/QParamSpec/QParam/DJ.prog` opens `use primer.prog` and takes `popCountBelow` from there — and **`use`
 IS NOT FILE INCLUSION**.  The only `"use"` in the reader is a line-head marker in `logicalLines`
 (`QParamParser.lean:932`); nothing reads the named file.  So the corpus's own DJ block, read by the
 shipped reader, means `clifford: 3*n + 2 + 0` and `depth: 4` — an undeclared name parses to `.app`
@@ -500,10 +500,10 @@ state one.  So `dj_A_parsed` is strictly weaker than `dj_A`, and this file BINDS
 than renaming one to the other.
 
 ★ THE HONEST CONSEQUENCE: under the law, `A3` needs a `.prog` line of its own before it can be an
-obligation at all.  `00_GRAMMAR.md` has no negative-assertion form, so that is a question for the
+obligation at all.  `GRAMMAR.md` has no negative-assertion form, so that is a question for the
 owner (rule R3: no new spec syntax without approval) — not something to invent here. -/
 
-/-! ## §F ★★★★★★ THE GADGET FRAME OBLIGATION — `spec djOracle:` OF `FormalRV/Examples/DJ/DJ.spec`
+/-! ## §F ★★★★★★ THE GADGET FRAME OBLIGATION — `spec djOracle:` OF `FormalRV/Examples/DJ/DJLegacy.spec`
 
 `djOracle` is `for 0 <= i < n: if (a >> i) % 2 = 1: CX(i, n)`.  Its `.spec` block claims the FRAME
 property — the oracle leaves wire `n` in `|−⟩` — and NOT the full phase kickback, because the

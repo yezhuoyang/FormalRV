@@ -5,7 +5,7 @@ import FormalRV.Examples.CompilerExport.GeneralCodeBlockReceipt
 /-!
 # A loop's records read by a later loop, certified through the verified passes
 
-`100_FiveQubitExports.qppm` measures `Z̄` on one [[5,1,3]] block into `c[i]` in a loop of `n`
+`FiveQubitExports.qppm` measures `Z̄` on one [[5,1,3]] block into `c[i]` in a loop of `n`
 trips, and a second loop reads `c[j]` back to apply `X̄`.  After the first loop the rules keep
 the trips' records as one family binding, `c[x] ↦ band(x)` for `x ∈ [0, n)` (the loop's
 export, R1's `lift_exports`), and the read in the second loop resolves by solving `j = x` and
@@ -26,8 +26,8 @@ open FormalRV.CompilerArtifactTests.PassesCallValidation (sourceProgram)
 set_option maxRecDepth 100000
 set_option maxHeartbeats 8000000
 
-artifact_text_def qppmText from "FormalRV/Examples/FiveQubitExports/100_FiveQubitExports.qppm"
-artifact_text_def qecText from "FormalRV/Examples/FiveQubitExports/100_FiveQubitExports.qec"
+artifact_text_def qppmText from "FormalRV/Examples/FiveQubitExports/FiveQubitExports.qppm"
+artifact_text_def qecText from "FormalRV/Examples/FiveQubitExports/FiveQubitExports.qec"
 artifact_qec_def target := ArtifactRead.target qecText
 passes_source_def source := sourceProgram qppmText
 
@@ -77,7 +77,7 @@ noncomputable def E : Encoding M "LogicData" (code.k * 1) (code.k * (1 + 0)) cod
   multiBlock GeneralCodeBlockControls.receipt 1 0 "LogicData"
 
 /-- **The compiled artifact implements its source.**  The `.qec` file R1 emitted for
-`100_FiveQubitExports.qppm`, read back from disk and run against its declared [[5,1,3]] code on
+`FiveQubitExports.qppm`, read back from disk and run against its declared [[5,1,3]] code on
 the encoded input at `n = 2`, simulates the source program, the second loop reading the records
 the first loop wrote. -/
 theorem certified (R : Density (code.k * (1 + 0))) (src : FormalRV.QParamPPM.CReg → Nat → Bool)

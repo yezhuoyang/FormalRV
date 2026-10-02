@@ -1,0 +1,3 @@
+program[LogicData: 1, c: 0, ancilla: 3] (FiveQubit[1] LogicData):
+  reserve(LogicData, 1)
+  reserve(LogicData, 2)

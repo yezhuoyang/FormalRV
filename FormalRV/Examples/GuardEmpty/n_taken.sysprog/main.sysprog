@@ -1,0 +1,9 @@
+program[data: 3, ancilla: 0, c: 3, syndrome: 0]:
+  @0 ns  measure  basis=Z  data[0]  -> c[0]
+  @1000 ns  measure  basis=Z  data[1]  -> c[1]
+  @2000 ns  measure  basis=Z  data[2]  -> c[2]
+  @3000 ns  c[0:1] -> decode_syndrome  rounds=1
+  @5000 ns  c[1] -> pauli_frame_update
+  for 0 <= rv_guard_read_present < 1 - (1 - n) every 0 ns:
+    @5000 ns  c[1 - n:n - 1] -> pauli_frame_update
+  @6500 ns  c[2] -> decode_syndrome  rounds=1

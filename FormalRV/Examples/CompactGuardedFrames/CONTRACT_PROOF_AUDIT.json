@@ -1,0 +1,128 @@
+{
+  "checked_at": "2026-09-14T06:07:28.781061+00:00",
+  "status": "ALL_COUNT_FAST_PHYSICAL_BOUNDS_AND_SIX_MACHINE_SERVICE_CONTRACTS_CHECKED",
+  "artifacts": {
+    "FormalRV/QParamSpecSys/ClosedExecutionFamilies": {
+      "source_sha256": "8c398c3ace5a78c218e430481cb0e29a5608af86a09dde1bc53e409f3a42c6db",
+      "artifact_sha256": "1d0eb7fce9444ef347f7b12ca79ccf7a5da7db151b132c889afd27e3ecb73213",
+      "log_sha256": "364d2a5f5f00788d003a91405ddb2619d6c06ab56d94dd966eba777a16f91647",
+      "clean_check_invocations": 2
+    },
+    "FormalRV/QParamSpecSys/ExecutionOrder": {
+      "source_sha256": "7e4994c70448f7b5e657c4a881f7b1a4963c9b5a860cadfda663eca76686285b",
+      "artifact_sha256": "0a05e18c62a1064dc8b109d1ac8a0c2b39e490bc82cc493b2e4cc1286a51385f",
+      "log_sha256": "18661e5e75dafd1f2234c5eef067e17345a366c7948e8b6f23ca69b91be678f2",
+      "clean_check_invocations": 2
+    },
+    "FormalRV/QParamSpecSys/SystemPathChoice": {
+      "source_sha256": "c25e43dfb1d42c0cfb07d87e107e7d9200d9117047976f20a8e224eb5284dbd2",
+      "artifact_sha256": "8be16c5c6d3fe91e0bd3b2bbae04089b600e57d1c3babc298f668689e6dc7c7e",
+      "log_sha256": "659b84eedd96b20321b366f3e437ad5e21fbb2eb5d23550e086917804213162d",
+      "clean_check_invocations": 1
+    },
+    "FormalRV/Examples/CompactGuardedFrames/CellResources": {
+      "source_sha256": "95588a1860d3e73729c7fc803bb9fb4a1b4d51db53ec4ef7e445bcf2ff4d533e",
+      "artifact_sha256": "a462c631ba5108ca8fc2b92f6ecfc69f3b19717bf399a4561e617ed579c31239",
+      "log_sha256": "b96cb9a8907ce19847dac26670bc0f553f02b50a7044d6ea3f289cd97b3a8436",
+      "clean_check_invocations": 17
+    },
+    "FormalRV/Examples/CompactGuardedFrames/Services": {
+      "source_sha256": "f9fd0de7bab19e0e95732d057243b8afbe21563f689772e09bbfa980db426e44",
+      "artifact_sha256": "923ff184b1145dbc679a3cd96cf31c7e3a464e10ee8cec8a7508e2a19e9bcb7c",
+      "log_sha256": "ff3505a4ed33972b78c1e9e1e0fc6e482cd2d56691821bc54de0d9ea847081a9",
+      "clean_check_invocations": 6
+    },
+    "FormalRV/Examples/CompactGuardedFrames/LaneState": {
+      "source_sha256": "c5eb34eccc66191add9404a364e83e3dbe2542e3b89cf9e6fcf86f3548f67b29",
+      "artifact_sha256": "528f257fb91eb003adc0580c8c3ae7b59de35fef7d1f6e60d09f8931acef9d88",
+      "log_sha256": "74164a87ac0ac8eefcc64aeccfda7c759fc8034615c0faa8d5c4fd0ed8880f17",
+      "clean_check_invocations": 6
+    },
+    "FormalRV/Examples/CompactGuardedFrames/FastState": {
+      "source_sha256": "ccc75f4cd312ed66aa237a19632128d94b3d9b9931dcb4dc1ae95e61468b8180",
+      "artifact_sha256": "7c272c2e09162305f0b24b1d390d3a7b893e9a5f3f232ae480f9d9cb14baea2e",
+      "log_sha256": "0d952adbc202377199b74a663bbbd381dd51cc6e27974100daa96efcdca3f586",
+      "clean_check_invocations": 6
+    },
+    "FormalRV/Examples/CompactGuardedFrames/SourceChoices": {
+      "source_sha256": "41802a9ee42225d626e67120a4cd2ef3b02e2fd2f3fb7408e367710fa9016ff1",
+      "artifact_sha256": "cb2bd6c9ba03befbe8fc61aa144c1e783898bdef8558cba5835ac48a0e875895",
+      "log_sha256": "66fdc12eaefecc666a0feb12da8fe481fb8f9b61baacff1088209889ff1a1df9",
+      "clean_check_invocations": 5
+    },
+    "FormalRV/Examples/CompactGuardedFrames/FastResources": {
+      "source_sha256": "df46254a0d9e9230edbbc6228967ab7269ca609fabe7ebd5df22fd2c3b69bd7d",
+      "artifact_sha256": "29023292e6fd4b1652e9cb6c00d02fc509753b856ca2192a532c5a034cfe65f7",
+      "log_sha256": "df79be69cbabcb55a1e4187f6ed2e8534f2cae3d40a70cbc49a56ee8492e34a2",
+      "clean_check_invocations": 4
+    },
+    "compiler/_scratch/resource-review/CompactContractsImport": {
+      "source_sha256": "367a377f205262b7a476a7956522a56ef0da6bec155e3ede7fd170e0306dc366",
+      "artifact_sha256": "9407520a69935d963d58e737eda59df5f0a237c6daf75e2ecf9fe3229858368d",
+      "log_sha256": "b14b24056458e62fa1ccec83f4955b972b82d68b62727d938b86aa29e6b8fe90",
+      "clean_check_invocations": 50
+    }
+  },
+  "clean_check_invocations": 99,
+  "distinct_checked_declarations": 50,
+  "independent_import_checks": 50,
+  "large_specialization_count": 1000000000,
+  "large_specialization_note": "Theorem application, not billion-iteration VM execution.",
+  "vm_evidence": {
+    "artifact": "FormalRV/Examples/CompactGuardedFrames/CONTRACT_VM_AUDIT.json",
+    "sha256": "ffe3d8710059658cb7c6cd6e3ce86833d6ddd9c22a38cc4604c78e9c4c47c4f7",
+    "log_sha256": "f35ada5c1f4bdcbd9d4871ae820b7137fe008b052e930fc908ac99322f072d8c",
+    "paths_checked": 2046,
+    "latency_controls": {
+      "measure_ns": "RECORD_NOT_READY",
+      "decoder_latency_ns": "DECODE_REQUIRED",
+      "reset_ns": "GADGET_SERVICE_BUDGET",
+      "gate1q_ns": "CALL_SPAN",
+      "pauli_frame_update_ns": "GUARD_NOT_READY"
+    },
+    "counts": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "machines": 6
+  },
+  "scope": {
+    "local_cell_contract_all_identities_epochs_and_guard_choices": true,
+    "local_cell_returns_no_private_qubits": true,
+    "local_contract_reads_all_six_actual_named_gadget_specs": true,
+    "all_count_source_service_admission_on_six_machines": true,
+    "whole_service_profiles_reserved_on_skipped_paths": true,
+    "all_count_physical_source_path_admission_on_fast_machine": true,
+    "fast_written_upper": {
+      "qubits": 4,
+      "runtime_ns": "3500 * n"
+    },
+    "fast_every_schedule_lower": {
+      "qubits": 2,
+      "runtime_ns": "700 * n"
+    },
+    "fast_source_paths_and_admitted_schedules_exist_for_every_count": true,
+    "fast_reordered_SSA_and_exact_payload_times_multiplicities": true,
+    "caller_interpreters_reexecuted_by_composition": false,
+    "whole_program_guard_combinations_enumerated_by_Lean": false,
+    "canonical_VM_equal_time_order_proved_identical_to_merge": false,
+    "all_count_opaque_call_memory_and_source_guard_admission": false,
+    "all_count_global_physical_admission_for_five_serial_variants": false,
+    "quantum_equivalence_of_new_interleaving_proved": false,
+    "universal_executable_compiler_correctness_proved": false,
+    "continuous_idle_maintenance_complete": false,
+    "complete_paper_resource_proofs": 0
+  },
+  "sources": {
+    "compiler/_scratch/resource-review/audit-compact-contracts.py": "585925265b6caada34a45125a0297532740459699ed138b5c54c7f75290606bc",
+    "compiler/_scratch/resource-review/audit-compact-contracts-vm.py": "8b45aee6956d82f8ae0f4c08445542e3309b25c66c5b0b4a374f4ff38218a08c",
+    "FormalRV/Examples/CompactGuardedFrames/README.md": "405af3820d0caeaf44665edf5c0f7567608c50b00977651563a19ff861c97450"
+  },
+  "historical_artifacts": {
+    "PROOF_AUDIT.json": "6d32ad96de849cefbe4adec5236cbfe1f336d23c51192ca2d795bdb5c8323428",
+    "VM_AUDIT.json": "eb4bb051c91ca7a9cb2386cbd37a3568a06ab94533ca71080bc1391c29afd5bf"
+  }
+}

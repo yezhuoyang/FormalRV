@@ -13,7 +13,7 @@ source.  `Hygiene` ports the renaming, checks that it is invisible to the source
 
 * `nested_valid`: `AutomaticRenaming/nested.qec`, whose gadget loop binder `i` shadows the
   parameter `i` read by the loop's own bounds (`qecLoop0`).
-* `certified`: `FiveQubitHygiene/98_FiveQubitHygiene.qec` at `a = 1`, `i = 0`.  The gadget
+* `certified`: `FiveQubitHygiene/FiveQubitHygiene.qec` at `a = 1`, `i = 0`.  The gadget
   `reset(a)` is called as `reset(i)` and `reset(a)`, so its formal is renamed (`qecParam0`); its
   loop binder `i` shadows the parameter `i` (`qecLoop1`).  Every hypothesis is a kernel
   computation except the [[5,1,3]] code block certificate.
@@ -69,10 +69,10 @@ theorem nested_valid :
      | _ => false) = true := by
   decide +kernel
 
-/-! ### `98_FiveQubitHygiene`, certified -/
+/-! ### `FiveQubitHygiene`, certified -/
 
-artifact_text_def qppmText from "FormalRV/Examples/FiveQubitHygiene/98_FiveQubitHygiene.qppm"
-artifact_text_def qecText from "FormalRV/Examples/FiveQubitHygiene/98_FiveQubitHygiene.qec"
+artifact_text_def qppmText from "FormalRV/Examples/FiveQubitHygiene/FiveQubitHygiene.qppm"
+artifact_text_def qecText from "FormalRV/Examples/FiveQubitHygiene/FiveQubitHygiene.qec"
 artifact_qec_def target := ArtifactRead.target qecText
 passes_source_def source := sourceProgram qppmText
 
@@ -131,7 +131,7 @@ noncomputable def E : Encoding M "LogicData" (code.k * 2) (code.k * (2 + 0)) cod
   multiBlock GeneralCodeBlockControls.receipt 2 0 "LogicData"
 
 /-- **The compiled artifact implements its source as written.**  R1 laid
-`98_FiveQubitHygiene.qec` out from the renamed source (`qecParam0`, `qecLoop1`); read back from
+`FiveQubitHygiene.qec` out from the renamed source (`qecParam0`, `qecLoop1`); read back from
 disk and run against its declared [[5,1,3]] code at `a = 1`, `i = 0`, it simulates the original
 source program. -/
 theorem certified (R : Density (code.k * (2 + 0))) (src : FormalRV.QParamPPM.CReg → Nat → Bool)

@@ -1,0 +1,5 @@
+gadget gidneyMeasReverse[q: 3*n, c: cb+n](n, cb):
+  gidneyMeasLastRev(n-1, cb) @ id()
+  for 0 ≤ k < n-2:
+    gidneyMeasInteriorRev(n-2-k, cb+1+k) @ id()
+  gidneyMeasFirstRev(cb+n-1) @ id()

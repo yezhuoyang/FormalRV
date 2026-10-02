@@ -169,7 +169,7 @@
   ## ⚠ WHAT MOVED ON 2026-08-19, IN ONE LIST
 
   `cb` LEFT the program's parameter list: a program's slot `c[j]` IS record wire `qubits + j`, so
-  `FormalRV/Examples/Lookup/Lookup.prog` passes its own declared qubit width `ctrl + 1` and `lookupEnv`
+  `FormalRV/Examples/Lookup/LookupLegacy.prog` passes its own declared qubit width `ctrl + 1` and `lookupEnv`
   went from EIGHT bindings to SEVEN.  `Lookup.lean` strengthened `LookupW.hdim` to
   `ctrl + 2^d ≤ dim` and added a record-clean clause to `cleanInput`.  In THIS file:
 

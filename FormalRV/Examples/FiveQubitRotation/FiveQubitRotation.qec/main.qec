@@ -1,0 +1,15 @@
+program[LogicData: 1, c: 33*n + n*(n - 1) + 33, ancilla: 33*n + n*(n - 1) + 32] (FiveQubit[1] LogicData, FiveQubit[3*n + 1] LogicalAncilla):
+  alloc LogicalAncilla[0,1)
+  1 magic |T> -> LogicalAncilla[0,1)
+  alloc ancilla[0,1)
+  prepare |+> -> ancilla[0,1)
+  alloc ancilla[1,7)
+  merged2 LogicDataMerged0 = merge Z[LogicData[0][0]] Z[LogicalAncilla[0][0]] with ancilla[0,1) checks ancilla[1,7) -> c[0,6) commuting=proved
+  extract LogicDataMerged0[0][0] rounds=3 using ancilla[7,31) -> syndrome[0,24)
+  decode rounds=3 syndrome[0,24)
+  decode rounds=3 c[0,6)
+  Z[LogicData[0][0]] Z[LogicalAncilla[0][0]] = split LogicDataMerged0
+  burst(n, e, 0, 31, 1, 24, 6, LogicData, LogicalAncilla)
+  ppmrot(pi/2^e) X[LogicData[0][0]] with 1 magic states rounds=3 ancilla[33*n + n*(n - 1) + 31,33*n + n*(n - 1) + 32) c[9*n + n*(n - 1) + 6,9*n + n*(n - 1) + 7) requires=commuting_factors(P) commuting=proved
+
+resource { merges: 2, extracts: 2, decodes: 4, allocs: 6, magic: 2, frames: 0, ppmrots: 2, log_meas: 0, calls: 1, loops: 1, guards: 0, preps: 0 }

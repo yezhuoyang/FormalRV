@@ -1,0 +1,12 @@
+program[LogicData: 2, c: (1 - (1 - (Ylimit - Xlimit)) + (1 - (1 - (1 - (Ylimit - Xlimit))))*2)*2 + 2, ancilla: (1 - (1 - (Ylimit - Xlimit)) + (1 - (1 - (1 - (Ylimit - Xlimit))))*2)*3] (Surface[2] LogicData, Surface[0] LogicalAncilla):
+  for 0 <= i < 1 - (1 - (Ylimit - Xlimit)) + (1 - (1 - (1 - (Ylimit - Xlimit))))*2:
+    alloc ancilla[i*3,i*3 + 1)
+    prepare |+> -> ancilla[i*3,i*3 + 1)
+    alloc ancilla[i*3 + 1,i*3 + 3)
+    merged1 LogicDataMerged0 = merge Z[LogicData[1 - (1 - (1 - (Ylimit - Xlimit)))][0]] with ancilla[i*3,i*3 + 1) checks ancilla[i*3 + 1,i*3 + 3) -> c[i*2,i*2 + 2) commuting=proved
+    extract LogicDataMerged0[0][0] rounds=1 using ancilla[i*3 + 3,i*3 + 3) -> syndrome[0,0)
+    decode rounds=1 syndrome[0,0)
+    decode rounds=1 c[i*2,i*2 + 2)
+    Z[LogicData[1 - (1 - (1 - (Ylimit - Xlimit)))][0]] = split LogicDataMerged0
+
+resource { merges: 1, extracts: 1, decodes: 2, allocs: 2, magic: 0, frames: 0, ppmrots: 0, log_meas: 0, calls: 0, loops: 1, guards: 0, preps: 0 }

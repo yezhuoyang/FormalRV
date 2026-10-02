@@ -1,0 +1,4 @@
+gadget ccModAddSkeleton[LogicData: 1, c: 9840*bits + 276, ancilla: 10040*bits + 282](bits, qecParam36, qecParam37, qecParam38, qecParam39, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, Surface[1] LogicData, Surface[0] LogicalAncilla):
+  ccAddConst(bits, qecParam36, qecParam38, rv_database, 0, 0, 0, 0, LogicData, LogicalAncilla)
+  ccCompareConst(bits, qecParam36, qecParam37, qecParam39, rv_database, 5020*bits, 50*bits, 4320*bits, 600*bits, LogicData, LogicalAncilla)
+

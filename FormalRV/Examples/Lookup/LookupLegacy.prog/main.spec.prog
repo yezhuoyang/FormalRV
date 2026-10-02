@@ -1,0 +1,11 @@
+spec program:
+  requires  1 ≤ d ∧ 1 ≤ W ∧ 1 ≤ posStride ∧ addrBase + d ≤ ancBase ∧ ancBase + d ≤ posBase ∧ posBase + posStride*W ≤ ctrl ∧ ctrl + 2^d ≤ dim ∧ ∀ k < 2^d . T[k] < 2^W
+
+  outcomes  none
+
+  resource  { toffoli:   2^d - 1,
+              t:         7 * (2^d - 1),
+              clifford:  7 * (2^d - 1) + 1 + (Σ k < 2^d . wordPop(W, T[k])),
+              rot:       0,
+              meas:      2^d - 1,
+              toffdepth: 2^d - 1 }

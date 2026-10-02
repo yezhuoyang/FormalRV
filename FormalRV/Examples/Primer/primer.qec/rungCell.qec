@@ -1,0 +1,5 @@
+gadget rungCell[LogicData: 1, c: 3*synthBits[k + 3], ancilla: 3*synthAnc[k + 3]](base, k, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, Surface[1] LogicData, Surface[0] LogicalAncilla):
+  ppmrot(-pi/2^k + 3) Z[LogicData[base + k + rv_database + 1][0]] with tSynth[k + 3] magic states rounds=3 ancilla[0,synthAnc[k + 3]) c[0,synthBits[k + 3]) requires=commuting_factors(P) commuting=proved
+  ppmrot(-pi/2^k + 3) Z[LogicData[base + rv_database][0]] with tSynth[k + 3] magic states rounds=3 ancilla[synthAnc[k + 3],2*synthAnc[k + 3]) c[synthBits[k + 3],2*synthBits[k + 3]) requires=commuting_factors(P) commuting=proved
+  ppmrot(pi/2^k + 3) Z[LogicData[base + k + rv_database + 1][0]] Z[LogicData[base + rv_database][0]] with tSynth[k + 3] magic states rounds=3 ancilla[2*synthAnc[k + 3],3*synthAnc[k + 3]) c[2*synthBits[k + 3],3*synthBits[k + 3]) requires=commuting_factors(P) commuting=proved
+

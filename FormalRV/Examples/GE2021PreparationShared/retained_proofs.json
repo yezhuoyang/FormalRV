@@ -1,0 +1,10 @@
+{
+  "FormalRV.QParamSpecSys.ReadyPortStorage": "compiler/_scratch/resource-review/ReadyPortStorage.log",
+  "FormalRV.QParamSpecSys.CallReservationFloor": "compiler/_scratch/resource-review/CallReservationFloor.log",
+  "FormalRV.QParamSpecSys.GadgetTableExtension": "compiler/_scratch/resource-review/GadgetTableExtension.log",
+  "FormalRV.Examples.GE2021PreparationShared.RetainedPreparation": "compiler/_scratch/resource-review/retained-preparation.log",
+  "FormalRV.Examples.GE2021PreparationShared.RetainedInput": "compiler/_scratch/resource-review/retained-input.log",
+  "FormalRV.Examples.GE2021PreparationShared.RetainedStorage": "compiler/_scratch/resource-review/retained-storage-v6.log",
+  "FormalRV.Examples.GE2021PreparationShared.RetainedServices": "compiler/_scratch/resource-review/retained-services.log",
+  "FormalRV.Examples.GE2021PreparationShared.RetainedBoundary": "compiler/_scratch/resource-review/retained-boundary.log"
+}

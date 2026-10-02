@@ -1,0 +1,11 @@
+GroverLegacy.qppm
+groverOracle.qppm
+mcz.qppm
+andChain.qppm
+!rev!andChain.qppm
+main.qppm
+groverOracle.spec.qppm
+mcz.spec.qppm
+andChain.spec.qppm
+!rev!andChain.spec.qppm
+main.spec.qppm

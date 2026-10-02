@@ -1,0 +1,9 @@
+program[data: 0, ancilla: ordinary + 2, c: 0, syndrome: 0]:
+  for 0 <= rv_alloc_present < 1 - (1 - ordinary) every 1000 ns:
+    @0 ns  request_ancilla  count=ordinary  ancilla[1 - ordinary:ordinary - 1]
+  @(1 - (1 - ordinary))*1000 ns  request_ancilla  count=2  ancilla[ordinary:ordinary + 1]
+  for 0 <= rv_plus < 2 every 125 ns:
+    @(1 - (1 - ordinary))*1000 + 1000 ns  H  ancilla[ordinary + rv_plus]
+  @(1 - (1 - ordinary))*1000 + 1250 ns  release_ancilla  count=2  ancilla[ordinary:ordinary + 1]
+  for 0 <= rv_release_present < 1 - (1 - ordinary) every 0 ns:
+    @(1 - (1 - ordinary))*1000 + 1250 ns  release_ancilla  count=ordinary  ancilla[1 - ordinary:ordinary - 1]

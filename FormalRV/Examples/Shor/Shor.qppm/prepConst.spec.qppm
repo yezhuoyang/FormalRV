@@ -1,0 +1,8 @@
+spec prepConst:
+  ∀ u < 2^bits .
+  requires   base + (2 * bits) + 1 ≤ dim
+  assumes    {{ |u⟩_q[base+2, base + (2 * bits) + 1 : 2) }}
+  ensures    {{ |xorN(bits, u, cst)⟩_q[base+2, base + (2 * bits) + 1 : 2) }}
+  outcomes   none
+  resource   { meas: 0, frame: bits, magicT: 0, synthEps: 0 }
+

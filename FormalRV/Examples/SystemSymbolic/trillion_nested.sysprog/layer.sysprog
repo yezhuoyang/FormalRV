@@ -1,0 +1,4 @@
+gadget layer[data: 0, ancilla: 6, c: 0, syndrome: 0](base) spans 3300 ns:
+  @0 ns call pair(base)
+  @1100 ns call pair(base+2)
+  @2200 ns call pair(base+4)

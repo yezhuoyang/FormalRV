@@ -1,0 +1,2 @@
+program[data: 3, ancilla: 0, c: 0, syndrome: 0]:
+  @0 ns  call pulse(0)

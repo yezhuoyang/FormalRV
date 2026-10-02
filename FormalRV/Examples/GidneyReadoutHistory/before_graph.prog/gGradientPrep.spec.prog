@@ -1,0 +1,16 @@
+spec gGradientPrep:
+  requires       0 < g ∧ gradBase = 0 ∧ (∀ k < g . gradBase + 3*k + 1 < dim)
+  assumes        {{ |0⟩_q[gradBase+1, gradBase + 3*g + 1 : 3) }}
+  ensures        {{ Σ k < 2^g . (1/sqrt(2^g)) * ω(-k, 2^g)
+                      * |k⟩_q[gradBase+1, gradBase + 3*g + 1 : 3) }}
+  outcomes       none
+  resource       { toffoli:  0,
+                   t:        (if 3 ≤ g then 1 else 0),
+                   rot:      max(0, g - 3),
+                   meas:     0,
+                   clifford: g + min(g, 2),
+                   depth:    2,
+                   width:    g,
+                   ops:      2*g,
+                   qubits:   g }
+

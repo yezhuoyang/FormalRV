@@ -1,0 +1,3 @@
+spec cAddModN:
+  resource   { meas: 436·bits+18, frame: 450·bits+24, magicT: 56·bits, synthEps: 0 }
+

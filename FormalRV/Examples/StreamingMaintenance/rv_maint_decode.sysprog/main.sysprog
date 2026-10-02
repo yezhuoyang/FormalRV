@@ -1,0 +1,21 @@
+program[data: 4, ancilla: 2*rv_maint_decode, c: 0, syndrome: 2*rv_maint_decode]:
+  for 0 <= rv_maint_decode_1 < 1 - (1 - rv_maint_decode) + (rv_maint_decode - 1)/2 every 17400 ns:
+    for 0 <= rv_maint_round < 2 - (2 - (rv_maint_decode - rv_maint_decode_1*2)) every 7700 ns:
+      @0 ns  request_ancilla  count=1  ancilla[(rv_maint_decode_1*2 + rv_maint_round)*2]
+      @1000 ns  H  ancilla[(rv_maint_decode_1*2 + rv_maint_round)*2]
+      @1100 ns  route  ancilla[(rv_maint_decode_1*2 + rv_maint_round)*2], data[0:3]
+      @2100 ns  CNOT  ancilla[(rv_maint_decode_1*2 + rv_maint_round)*2], data[0]
+      @2300 ns  CNOT  ancilla[(rv_maint_decode_1*2 + rv_maint_round)*2], data[1]
+      @2500 ns  CNOT  ancilla[(rv_maint_decode_1*2 + rv_maint_round)*2], data[2]
+      @2700 ns  CNOT  ancilla[(rv_maint_decode_1*2 + rv_maint_round)*2], data[3]
+      @2900 ns  measure  basis=X  ancilla[(rv_maint_decode_1*2 + rv_maint_round)*2]  -> syndrome[(rv_maint_decode_1*2 + rv_maint_round)*2]
+      @3900 ns  release_ancilla  count=1  ancilla[(rv_maint_decode_1*2 + rv_maint_round)*2]
+      @3900 ns  request_ancilla  count=1  ancilla[(rv_maint_decode_1*2 + rv_maint_round)*2 + 1]
+      @4900 ns  route  ancilla[(rv_maint_decode_1*2 + rv_maint_round)*2 + 1], data[0:3]
+      @5900 ns  CNOT  data[0], ancilla[(rv_maint_decode_1*2 + rv_maint_round)*2 + 1]
+      @6100 ns  CNOT  data[1], ancilla[(rv_maint_decode_1*2 + rv_maint_round)*2 + 1]
+      @6300 ns  CNOT  data[2], ancilla[(rv_maint_decode_1*2 + rv_maint_round)*2 + 1]
+      @6500 ns  CNOT  data[3], ancilla[(rv_maint_decode_1*2 + rv_maint_round)*2 + 1]
+      @6700 ns  measure  basis=Z  ancilla[(rv_maint_decode_1*2 + rv_maint_round)*2 + 1]  -> syndrome[(rv_maint_decode_1*2 + rv_maint_round)*2 + 1]
+      @7700 ns  release_ancilla  count=1  ancilla[(rv_maint_decode_1*2 + rv_maint_round)*2 + 1]
+    @(2 - (2 - (rv_maint_decode - rv_maint_decode_1*2)))*7700 ns  syndrome[rv_maint_decode_1*2*2 + (1 - (2 - (2 - (rv_maint_decode - rv_maint_decode_1*2)))*2):rv_maint_decode_1*2*2 + (2 - (2 - (rv_maint_decode - rv_maint_decode_1*2)))*2 - 1] -> decode_syndrome  rounds=2 - (2 - (rv_maint_decode - rv_maint_decode_1*2))

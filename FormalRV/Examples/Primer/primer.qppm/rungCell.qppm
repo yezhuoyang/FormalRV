@@ -1,0 +1,5 @@
+gadget rungCell(base, k):
+  ppmrot(-pi/2^(k+3)) Z q[base+k+1] with tSynth[k+3] magic states anc[0,synthAnc[k+3]) c[0,synthBits[k+3])
+  ppmrot(-pi/2^(k+3)) Z q[base] with tSynth[k+3] magic states anc[0,synthAnc[k+3]) c[0,synthBits[k+3])
+  ppmrot(pi/2^(k+3)) Z q[base+k+1] Z q[base] with tSynth[k+3] magic states anc[0,synthAnc[k+3]) c[0,synthBits[k+3])
+

@@ -1,6 +1,6 @@
 /-
   **THE LIST-LEVEL RECORD-BAND DRIVER** — the `2^d - 1`-fold analogue of the one-wire
-  `satisfiesKetStab_of_two_branches`, and the artifact the three `40_Lookup.prog` rows need.
+  `satisfiesKetStab_of_two_branches`, and the artifact the three `Lookup.prog` rows need.
 
   ⚠⚠ **NOTHING HERE CLOSES A ROW**, and no name ends in `_correct` — `survey_basis_rows.py` keys
   rows on that stem and never inspects hypotheses.  ⚠ The `d = 2` reduction that used to live in
@@ -838,7 +838,7 @@ end FormalRV.Examples.Lookup.ListDriverLane
 /-! ## §6 ⚠⚠ THE SAME GAP ON A SHIPPED LANE — **MOVED TO THE LANE IT IS ABOUT**
 
 §5c′ found that `comReady = true` is not a witness that elaboration finished.  The same gap is on
-`20_Grover.prog`'s shipped readiness pin (three fuel short), and that finding is about Grover, not
-Lookup — so it lives beside `20_Grover.prog`, as
+`Grover.prog`'s shipped readiness pin (three fuel short), and that finding is about Grover, not
+Lookup — so it lives beside `Grover.prog`, as
 `FormalRV/QParamSpec/Basis/Grover/FuelPin.lean` (`grover_comReady_is_not_ground`, and
 `grover_shipped_fuel_is_ground` discharging it).  Grover itself is SAFE. -/

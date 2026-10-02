@@ -1,5 +1,5 @@
 /-
-  FormalRV.Examples.Lookup.CohD2 — ★★★★★★ **THE `unaryQROMCoh` ROW OF `40_Lookup.prog`,
+  FormalRV.Examples.Lookup.CohD2 — ★★★★★★ **THE `unaryQROMCoh` ROW OF `Lookup.prog`,
   AT `d = 2`, AGAINST THE REAL LOWERING.**
 
   ⚠⚠ NOTHING HERE IS NAMED `*_correct`: `scripts/survey_basis_rows.py` keys a row on that stem and

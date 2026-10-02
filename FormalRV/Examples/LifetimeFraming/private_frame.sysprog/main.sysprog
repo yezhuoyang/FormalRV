@@ -1,0 +1,3 @@
+program[data: 3, ancilla: 2, c: 0, syndrome: 0]:
+  @0 ns  call preparePair(0)
+  @1100 ns  H  data[0]

@@ -1,0 +1,11 @@
+gadget touch[LogicData: n + 1, c: 2, ancilla: 3](qecParam2, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, Surface[n + 1] LogicData, Surface[0] LogicalAncilla):
+  for qecParam2 <= qecLoop3 < qecParam2 + 1:
+    alloc ancilla[(qecLoop3 - qecParam2)*3,(qecLoop3 - qecParam2)*3 + 1)
+    prepare |+> -> ancilla[(qecLoop3 - qecParam2)*3,(qecLoop3 - qecParam2)*3 + 1)
+    alloc ancilla[(qecLoop3 - qecParam2)*3 + 1,(qecLoop3 - qecParam2)*3 + 3)
+    merged1 LogicDataMerged0 = merge Z[LogicData[rv_database + qecLoop3][0]] with ancilla[(qecLoop3 - qecParam2)*3,(qecLoop3 - qecParam2)*3 + 1) checks ancilla[(qecLoop3 - qecParam2)*3 + 1,(qecLoop3 - qecParam2)*3 + 3) -> c[(qecLoop3 - qecParam2)*2,(qecLoop3 - qecParam2)*2 + 2) commuting=proved
+    extract LogicDataMerged0[0][0] rounds=1 using ancilla[(qecLoop3 - qecParam2)*3 + 3,(qecLoop3 - qecParam2)*3 + 3) -> syndrome[0,0)
+    decode rounds=1 syndrome[0,0)
+    decode rounds=1 c[(qecLoop3 - qecParam2)*2,(qecLoop3 - qecParam2)*2 + 2)
+    Z[LogicData[rv_database + qecLoop3][0]] = split LogicDataMerged0
+

@@ -1,0 +1,3 @@
+program[LogicData: 1, c: 0, ancilla: 3] (FiveQubit[1] LogicData):
+  outer(LogicData, 1)
+  outer(LogicData, 2)

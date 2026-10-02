@@ -8,7 +8,7 @@
   Two program-layer changes landed under this file on the same day.  The first is bookkeeping; the
   second cost the column its headline.
 
-  **(1) `cb` LEFT `MeasAdder.prog`'s `params`.**  A program's slot `c[j]` IS record wire
+  **(1) `cb` LEFT `MeasAdderLegacy.prog`'s `params`.**  A program's slot `c[j]` IS record wire
   `qubits + j`, so the base a program hands its callee must be its OWN declared qubit width.
   `FormalRV.QParamSpec.Programs.measAdder` is now `call "gidneyAddMeasured" [.var "n", .mul (.lit 3) (.var "n")]`
   (`FormalRV.Examples.MeasAdder.Spec.measAdder_is_the_call`).  ⇒ §7's `cz_measAdderProg` LOST its `∀ cb` and its
@@ -721,7 +721,7 @@ WHAT THAT MOVES HERE, and it is a STATEMENT change in each case, not a proof det
   (.var "cb")`, cell `0`, so `cb + 0 = cb`).  Recorded so that "all three cells changed" is not
   inferred from the box above.  What moved is its CALLER: it is now handed `(cb+n)−1`, not `cb`.
 ⚠ None of these five is a PIN on the program: they are ∀-parametric in `cb`, and `cb` is still a
-real parameter of the GADGETS even though it left `MeasAdder.prog`'s `params`.  They moved because
+real parameter of the GADGETS even though it left `MeasAdderLegacy.prog`'s `params`.  They moved because
 the GADGET moved, which is the only reason a parametric lemma may move. -/
 
 /-- ★ The cell that releases carry `0` — and the ONE release lemma the 2026-08-19 slot reversal did
@@ -969,7 +969,7 @@ theorem cz_gidneyMeasReverse {dim : Nat} {aenv : ArrEnv} (eenv lenv : VarEnv) (f
 ## ⚠⚠★★★★★★ 2026-08-19 — **`∀ cb` IS GONE, AND KEEPING IT WOULD HAVE BEEN THE VACUITY TRAP**
 
 This theorem used to take `(cb : Nat)` with `hcb : (GExpr.var "cb").eval eenv aenv = cb` and
-`hcbn : 3*j+6 ≤ cb`.  `cb` LEFT `MeasAdder.prog`'s `params` on 2026-08-19 — a program's slot `c[j]`
+`hcbn : 3*j+6 ≤ cb`.  `cb` LEFT `MeasAdderLegacy.prog`'s `params` on 2026-08-19 — a program's slot `c[j]`
 IS record wire `qubits + j`, so the base it hands its callee must be its own declared width — and
 `FormalRV.QParamSpec.Programs.measAdder` is now
 `Circ.call "gidneyAddMeasured" [.var "n", .mul (.lit 3) (.var "n")] MapExpr.idM`
@@ -1055,7 +1055,7 @@ theorem measAdder_A2_holds (dim : Nat) (env : VarEnv) (hw : measAdder_W dim env)
   -- `⟨hn2, hband, hsep, hcont⟩`; the separation clause left `W` (it became `3n ≤ 3n`) and is now
   -- `measAdder_recSep`.  Nothing below needs it: the base is DERIVED from the program.
   -- ⚠ 2026-08-20: THROUGH `.mp`.  `W` is now the `holds` of the `requires` line parsed out of
-  -- `FormalRV/Examples/MeasAdder/MeasAdder.prog`, so a bare `obtain … := hw` states `hn2` in terms of
+  -- `FormalRV/Examples/MeasAdder/MeasAdderLegacy.prog`, so a bare `obtain … := hw` states `hn2` in terms of
   -- `GExpr.eval (("dim", dim) :: env) …` — defeq to `nOf env`, but `omega` matches SYNTACTICALLY.
   obtain ⟨hn2, -, -⟩ := (measAdder_W_eq dim env).mp hw
   obtain ⟨j, hj⟩ : ∃ j, nOf env = j + 2 := ⟨nOf env - 2, by omega⟩

@@ -1,0 +1,5 @@
+gadget cell[data: 4, ancilla: 3, c: 0, syndrome: 0](q, base, size) spans 2000 ns:
+  @0 ns  request_ancilla  count=size  ancilla[base:base + size - 1]
+  @1100 ns  release_ancilla  count=size  ancilla[base:base + size - 1]
+  @1100 ns  H  data[q]
+  @1100 ns  H  data[q + 1]

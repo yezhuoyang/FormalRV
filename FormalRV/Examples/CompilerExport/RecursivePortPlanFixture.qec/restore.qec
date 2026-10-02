@@ -1,0 +1,29 @@
+gadget restore[LogicData: 1, c: (1 - (1 - d))*((d - 1 + 1)*4) + 4, ancilla: (1 - (1 - d))*((d - 1 + 1)*6) + 6](d, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, Surface[1] LogicData, Surface[3 + (1 - (1 - n))*((n - 1 + 1)*7) + 4] LogicalAncilla):
+  alloc LogicalAncilla[0,3)
+  1 magic |CCZ> -> LogicalAncilla[0,3)
+  for 0 <= rv_g0 < 1 - (1 - d):
+    restore(d - 1, rv_database, 0, 3, 0, 0, LogicData, LogicalAncilla)
+  for 0 <= rv_e0 < 1 - (1 - (1 - d)):
+    skip
+  alloc ancilla[(1 - (1 - d))*((d - 1 + 1)*6),(1 - (1 - d))*((d - 1 + 1)*6) + 1)
+  prepare |+> -> ancilla[(1 - (1 - d))*((d - 1 + 1)*6),(1 - (1 - d))*((d - 1 + 1)*6) + 1)
+  alloc ancilla[(1 - (1 - d))*((d - 1 + 1)*6) + 1,(1 - (1 - d))*((d - 1 + 1)*6) + 3)
+  merged1 LogicDataMerged0 = merge Z[LogicData[rv_database][0]] with ancilla[(1 - (1 - d))*((d - 1 + 1)*6),(1 - (1 - d))*((d - 1 + 1)*6) + 1) checks ancilla[(1 - (1 - d))*((d - 1 + 1)*6) + 1,(1 - (1 - d))*((d - 1 + 1)*6) + 3) -> c[(1 - (1 - d))*((d - 1 + 1)*4),(1 - (1 - d))*((d - 1 + 1)*4) + 2) commuting=proved
+  extract LogicDataMerged0[0][0] rounds=1 using ancilla[(1 - (1 - d))*((d - 1 + 1)*6) + 3,(1 - (1 - d))*((d - 1 + 1)*6) + 3) -> syndrome[0,0)
+  decode rounds=1 syndrome[0,0)
+  decode rounds=1 c[(1 - (1 - d))*((d - 1 + 1)*4),(1 - (1 - d))*((d - 1 + 1)*4) + 2)
+  Z[LogicData[rv_database][0]] = split LogicDataMerged0
+  when c[(1 - (1 - d))*((d - 1 + 1)*4),(1 - (1 - d))*((d - 1 + 1)*4) + 2):
+    alloc LogicalAncilla[(1 - (1 - d))*((d - 1 + 1)*7) + 3,(1 - (1 - d))*((d - 1 + 1)*7) + 4)
+    1 magic |T> -> LogicalAncilla[(1 - (1 - d))*((d - 1 + 1)*7) + 3,(1 - (1 - d))*((d - 1 + 1)*7) + 4)
+  alloc LogicalAncilla[(1 - (1 - d))*((d - 1 + 1)*7) + 4,(1 - (1 - d))*((d - 1 + 1)*7) + 7)
+  1 magic |CCZ> -> LogicalAncilla[(1 - (1 - d))*((d - 1 + 1)*7) + 4,(1 - (1 - d))*((d - 1 + 1)*7) + 7)
+  alloc ancilla[(1 - (1 - d))*((d - 1 + 1)*6) + 3,(1 - (1 - d))*((d - 1 + 1)*6) + 4)
+  prepare |+> -> ancilla[(1 - (1 - d))*((d - 1 + 1)*6) + 3,(1 - (1 - d))*((d - 1 + 1)*6) + 4)
+  alloc ancilla[(1 - (1 - d))*((d - 1 + 1)*6) + 4,(1 - (1 - d))*((d - 1 + 1)*6) + 6)
+  merged1 LogicDataMerged1 = merge Z[LogicalAncilla[(1 - (1 - d))*((d - 1 + 1)*7) + 6][0]] with ancilla[(1 - (1 - d))*((d - 1 + 1)*6) + 3,(1 - (1 - d))*((d - 1 + 1)*6) + 4) checks ancilla[(1 - (1 - d))*((d - 1 + 1)*6) + 4,(1 - (1 - d))*((d - 1 + 1)*6) + 6) -> c[(1 - (1 - d))*((d - 1 + 1)*4) + 2,(1 - (1 - d))*((d - 1 + 1)*4) + 4) commuting=proved
+  extract LogicDataMerged1[0][0] rounds=1 using ancilla[(1 - (1 - d))*((d - 1 + 1)*6) + 6,(1 - (1 - d))*((d - 1 + 1)*6) + 6) -> syndrome[0,0)
+  decode rounds=1 syndrome[0,0)
+  decode rounds=1 c[(1 - (1 - d))*((d - 1 + 1)*4) + 2,(1 - (1 - d))*((d - 1 + 1)*4) + 4)
+  Z[LogicalAncilla[(1 - (1 - d))*((d - 1 + 1)*7) + 6][0]] = split LogicDataMerged1
+

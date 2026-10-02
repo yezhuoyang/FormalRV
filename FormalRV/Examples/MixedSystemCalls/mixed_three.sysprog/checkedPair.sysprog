@@ -1,0 +1,5 @@
+gadget checkedPair[data: 2, ancilla: 6, c: 0, syndrome: 6](d, a, s) spans 10700 ns:
+  for 0 <= j < 2 every 5350 ns:
+    @0 ns  call probe(d, a + j, s + j)
+    @5200 ns  syndrome[s + j] -> pauli_frame_update  X data[d]
+    @5250 ns  H  data[d]

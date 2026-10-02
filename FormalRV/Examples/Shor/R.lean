@@ -32,7 +32,7 @@
   **§5's ledger item 4 — the re-derivation it named as owed — has been done.**
   `FormalRV/QParamSpec/Shor.lean` §6 now prices the CONTROLLED cell:
   `modMulToffoliCtrl bits = 6·modMulToffoli bits + modMulCnot bits`, with
-  `modMulCnot bits = 44·bits² + 15·bits` read off `FormalRV/Examples/Shor/Shor.prog`'s gadget tree by the
+  `modMulCnot bits = 44·bits² + 15·bits` read off `FormalRV/Examples/Shor/ShorLegacy.prog`'s gadget tree by the
   SAME walk that gives `modMulToffoli`'s `16·bits²`; and `R3` became a SANDWICH
   (`iqftRot m ≤ rot ≤ 36·m·modMulToffoli bits + iqftRot m`) because `shor_R_count` does NOT receive
   `W`, so `cAddModN`'s `if not c = 0` guard is live at `a = 0` and an equality is refutable there.
@@ -103,7 +103,7 @@
   second is the fatal one:
 
   1. A hand-written `Circ` in Lean is a SECOND DEFINITION of a program whose sole source is
-     `FormalRV/Examples/Shor/Shor.prog`.  `FormalRV.QParamSpec.Programs.shor` is the parse; Lean may only parse it.
+     `FormalRV/Examples/Shor/ShorLegacy.prog`.  `FormalRV.QParamSpec.Programs.shor` is the parse; Lean may only parse it.
   2. `modexpCellUncontrolled` was, by its own docstring, *"the body MINUS the control"*.
      `shor_R_stagewise` therefore priced **A CIRCUIT THE PROGRAM DOES NOT CONTAIN** — and it did so
      precisely at the one construct §2 shows the cost walk is wrong about.  A corrected `R` clause
@@ -139,7 +139,7 @@
   No `sorry`, no `axiom`, no `decide`.  `#guard` is never a claim.  Nothing here edits the frozen
   program layer, the spec-language `FormalRV/QParamSpec/Core/SpecAst.lean`, or `FormalRV/QParamSpec/Norm.lean`.
   **NO HAND-WRITTEN `Circ` TERM APPEARS BELOW.**  Every cost claim is about
-  `FormalRV.QParamSpec.Programs.shor` (the parse of `FormalRV/Examples/Shor/Shor.prog`), about a term pinned to it
+  `FormalRV.QParamSpec.Programs.shor` (the parse of `FormalRV/Examples/Shor/ShorLegacy.prog`), about a term pinned to it
   by an equation, or about a `CostExpr` with no circuit in sight.
 -/
 import FormalRV.Examples.Shor.Structure
@@ -266,7 +266,7 @@ BE RE-DERIVED — THIS IS NOW THE ONLY THING BLOCKING THE `R` COLUMN"* — has b
 ★ **THE RE-DERIVATION, AND WHY ITS CONSTANTS ARE NOT FITTED.**  `FormalRV/QParamSpec/Shor.lean` §6 now
 carries `modMulCnot bits := 44·bits² + 15·bits` and
 `modMulToffoliCtrl bits := 6·modMulToffoli bits + modMulCnot bits`, both read off
-`FormalRV/Examples/Shor/Shor.prog`'s gadget tree by the SAME walk that yields `modMulToffoli`'s
+`FormalRV/Examples/Shor/ShorLegacy.prog`'s gadget tree by the SAME walk that yields `modMulToffoli`'s
 `16·bits²` — which is the evidence the table is the program's.  `R3` became a SANDWICH because
 `shor_R_count` does NOT receive `W`, so `cAddModN`'s `if not c = 0` guard is live at `a = 0` and
 an EQUALITY is refutable there; the two halves are *the inverse QFT's rotations are all present*
@@ -381,7 +381,7 @@ theorem controlled_toffoli_satisfies_CostTotalOnLowerable {dim : Nat}
 
 /-! ### §2.2 …AND THE CONSTRUCT IS ON VANILLA SHOR'S CRITICAL PATH, NOT A PROBE
 
-The refuted construct is not a toy: it is what `FormalRV/Examples/Shor/Shor.prog`'s `program` block
+The refuted construct is not a toy: it is what `FormalRV/Examples/Shor/ShorLegacy.prog`'s `program` block
 emits, via `modMulMCP → modMulInPlace → modMulConst → cAddModN → condAdd → adder → majChain → MAJ`,
 whose last line is `CCX(a, b, c)` — under the block's own `ctrl j:`.
 
@@ -532,7 +532,7 @@ leaving ONE fact about the multiplier.
 
 ⚠⚠ **AND THE MULTIPLIER IS A BOUND VARIABLE, NOT A WRITTEN-OUT TERM.**  The first draft named it
 `modMulCall` and spelled out four `GExpr`s — a hand-written copy of a fragment of
-`FormalRV/Examples/Shor/Shor.prog`, i.e. exactly the second-source this lane exists to remove.  Here `B`
+`FormalRV/Examples/Shor/ShorLegacy.prog`, i.e. exactly the second-source this lane exists to remove.  Here `B`
 is universally quantified and PINNED by `hB`, an equation whose left-hand side is
 `FormalRV.QParamSpec.Programs.shor`'s own loop body (via `shorModexp_is_the_body`).  `pevalAt_modexp_peels`
 proves `hB` is inhabited, so the reduction is not vacuous: deleting the program breaks it.
@@ -594,7 +594,7 @@ fact about the multiplier, swept by `#guard` and unproved."*  It is proved here,
 by a kernel `rfl` on a closed term.  The same `rfl` peels the whole way down to the gate:
 `encodeAdapter ⨾ embed bits (modMulConst ⨾ …)`, the `for 0 ≤ w < bits` of `modMulConst`,
 `cAddModN`'s `if not c = 0` guard, and its five-statement right spine ending in
-`CX(ctrl, flag)` with `flag = 1` — `FormalRV/Examples/Shor/Shor.prog:60`.  ⚠ **NOTHING IS WRITTEN OUT.**
+`CX(ctrl, flag)` with `flag = 1` — `FormalRV/Examples/Shor/ShorLegacy.prog:60`.  ⚠ **NOTHING IS WRITTEN OUT.**
 Every sub-circuit is an EXISTENTIALLY BOUND variable pinned by the equation; deleting the program
 breaks the `rfl`.  The one non-`Circ` object that is named is the guard's constant `cE : GExpr`, and
 it too is bound — `modexp_peels_to_the_flag_cx`'s first conjunct says only what it EVALUATES to.
@@ -639,7 +639,7 @@ theorem modulus_ge_two {dim : Nat} {env : VarEnv} (hw : shor_W dim env) : 2 ≤ 
 
 /-- ★★★ **THE PEEL, ALL THE WAY TO THE FLAG'S `CX` — ONE KERNEL `rfl`.**
     Eight circuits and two `GExpr`s, every one BOUND.  The `Circ.ite`'s THEN branch is `Circ.skip`
-    because `Shor.prog:55` writes the guard as `if not c = 0`. -/
+    because `ShorLegacy.prog:55` writes the guard as `if not c = 0`. -/
 theorem modexp_peels_to_the_flag_cx :
     ∃ (E1 E2 SW MCb A B C D : Circ) (ctrlE cE : GExpr),
       (∀ (env : VarEnv) (aenv : ArrEnv), cE.eval env aenv

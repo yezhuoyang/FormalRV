@@ -7,7 +7,7 @@
   Owner, 2026-08-21: *"you need to prove the specs of all gadgets, not just the spec for program.
   And using the specs proved for all gadgets to prove the final specs for the program."*
 
-  ⚠⚠ **AND UNTIL THIS FILE, `FormalRV/Examples/Grover/Grover.prog` CARRIED EXACTLY ONE SPEC BLOCK.**  The
+  ⚠⚠ **AND UNTIL THIS FILE, `FormalRV/Examples/Grover/GroverLegacy.prog` CARRIED EXACTLY ONE SPEC BLOCK.**  The
   file DEFINES three gadgets — `groverOracle`, `mcz`, `andChain` — and none of them had an
   obligation of any kind.  `qparmspec_def NAME from "…" for "<unit>"` could always select a gadget
   block; there was simply nothing to select.  So the program's `resource` line was an unexplained
@@ -29,7 +29,7 @@
 
   ## ★ AND THE COMPOSITION EXPLAINS THE CORPUS'S ERROR RATHER THAN JUST RECORDING IT
 
-  `FormalRV/QParamSpec/QParam/20_Grover.prog` prices a `CZ` at ONE Clifford where `crzCost` prices it at THREE.  Under
+  `FormalRV/QParamSpec/QParam/Grover.prog` prices a `CZ` at ONE Clifford where `crzCost` prices it at THREE.  Under
   composition that single wrong price predicts every observed gap exactly:
 
   | unit | corpus `clifford` | Lean | gap | CZs |
@@ -65,9 +65,9 @@ open FormalRV.Examples.Grover.Parsed
 ★ Same file, same reader, same `qparmspec_def` — only the `for` unit differs.  That the command
 already supported this and no lane used it is exactly the gap the owner named. -/
 
-qparmspec_def  oracleReq   from "FormalRV/Examples/Grover/Grover.spec" for "groverOracle"
-qparmspec_def  mczReq      from "FormalRV/Examples/Grover/Grover.spec" for "mcz"
-qparmspec_def  andChainReq from "FormalRV/Examples/Grover/Grover.spec" for "andChain"
+qparmspec_def  oracleReq   from "FormalRV/Examples/Grover/GroverLegacy.spec" for "groverOracle"
+qparmspec_def  mczReq      from "FormalRV/Examples/Grover/GroverLegacy.spec" for "mcz"
+qparmspec_def  andChainReq from "FormalRV/Examples/Grover/GroverLegacy.spec" for "andChain"
 
 /-- ⚠ FOUR UNITS, FOUR BLOCKS — and they are DIFFERENT blocks, not four views of one.  A reader is
     entitled to see that `for "mcz"` did not silently return the `program` block. -/
@@ -417,7 +417,7 @@ theorem grover_composed_cost_is_groverCost (dim n k s anc rec : Nat) (hn : 2 ≤
 /-! ## §V WHAT THIS FILE DOES **NOT** CLAIM
 
 ⚠ **ONLY THE `resource` COLUMN IS PORTED FOR THE GADGETS.**  Their `assumes`/`ensures` in
-`FormalRV/QParamSpec/QParam/20_Grover.prog` are superposition kets over a DECLARED amplitude family (`∀α .`,
+`FormalRV/QParamSpec/QParam/Grover.prog` are superposition kets over a DECLARED amplitude family (`∀α .`,
 `Σ x < 2^n . α(x) * …`), and `andChain`'s `ensures` cites `andChainOut` — a RECURSIVE `define`,
 hence fuel-bounded.  Those lines are expressible (a superposition IS rank-one, so `specTriple`'s
 general-ket branch applies) but each needs a real semantic proof, and `andChain`'s needs the fuel

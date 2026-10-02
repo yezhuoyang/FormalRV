@@ -38,7 +38,7 @@ open FormalRV.Framework.BaseCom (c_eval c_eval_useq c_eval_skip)
 
 theorem lkSeg_isSome : (GadgetEnv.find lkGadgets "unaryQROMSegCoh").isSome = true := rfl
 
-/-- the gadget `unaryQROMSegCoh`, as `40_Lookup.prog` parses it — no `.getD` default. -/
+/-- the gadget `unaryQROMSegCoh`, as `Lookup.prog` parses it — no `.getD` default. -/
 def lkSegDef : GadgetDef := (GadgetEnv.find lkGadgets "unaryQROMSegCoh").get lkSeg_isSome
 
 theorem lkSegDef_find : GadgetEnv.find lkGadgets "unaryQROMSegCoh" = some lkSegDef :=

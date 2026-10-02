@@ -1,0 +1,21 @@
+program[LogicData: 1, c: 36, ancilla: 50] (FiveQubit[1] LogicData, FiveQubit[1] LogicalAncilla):
+  alloc LogicalAncilla[0,1)
+  1 magic |T> -> LogicalAncilla[0,1)
+  alloc ancilla[0,1)
+  prepare |+> -> ancilla[0,1)
+  alloc ancilla[1,7)
+  merged2 LogicDataMerged0 = merge Z[LogicData[0][0]] Z[LogicalAncilla[0][0]] with ancilla[0,1) checks ancilla[1,7) -> c[0,6) commuting=proved
+  extract LogicDataMerged0[0][0] rounds=3 using ancilla[7,31) -> syndrome[0,24)
+  decode rounds=3 syndrome[0,24)
+  decode rounds=3 c[0,6)
+  Z[LogicData[0][0]] Z[LogicalAncilla[0][0]] = split LogicDataMerged0
+  alloc ancilla[31,32)
+  prepare |+> -> ancilla[31,32)
+  alloc ancilla[32,38)
+  merged1 LogicDataMerged1 = merge X[LogicalAncilla[0][0]] with ancilla[31,32) checks ancilla[32,38) -> c[6,12) commuting=proved
+  extract LogicDataMerged1[0][0] rounds=3 using ancilla[38,50) -> syndrome[24,36)
+  decode rounds=3 syndrome[24,36)
+  decode rounds=3 c[6,12)
+  X[LogicalAncilla[0][0]] = split LogicDataMerged1
+
+resource { merges: 2, extracts: 2, decodes: 4, allocs: 5, magic: 1, frames: 0, ppmrots: 0, log_meas: 0, calls: 0, loops: 0, guards: 0, preps: 0 }

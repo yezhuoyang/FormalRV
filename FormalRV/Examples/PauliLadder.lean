@@ -10,11 +10,11 @@
 
   | rung | program | the arm it forces |
   |---|---|---|
-  | `90_Pauli`     | `X(0)`                            | the leaf |
-  | `91_PauliSeq`  | `X(0); X(1)`                      | `seq` |
-  | `92_PauliLoop` | `for 0≤i<n: X(i)`                 | `forRange` — the first PARAMETRIC rung |
-  | `93_PauliCond` | `for 0≤i<n: if bit(cst,i): X(i)`  | `ite` |
-  | `94_PauliCall` | `loadConst(n, cst)`               | `call`, through `inlineCalls` |
+  | `Pauli`     | `X(0)`                            | the leaf |
+  | `PauliSeq`  | `X(0); X(1)`                      | `seq` |
+  | `PauliLoop` | `for 0≤i<n: X(i)`                 | `forRange` — the first PARAMETRIC rung |
+  | `PauliCond` | `for 0≤i<n: if bit(cst,i): X(i)`  | `ite` |
+  | `PauliCall` | `loadConst(n, cst)`               | `call`, through `inlineCalls` |
 
   ⚠⚠ RUNGS 3–5 ARE FAMILIES, NOT CIRCUITS.  `n` and `cst` are symbolic, so no finite computation
   discharges them; the loop is an induction over `List.range n` and the theorem holds at every `n`.

@@ -1,0 +1,5 @@
+gadget modMulMCP[q: 4*bits + 3](bits, N, a, ainv):
+  encodeAdapter(bits) @ id()
+  modMulInPlace(bits, N, a, ainv) @ shift(bits)
+  encodeAdapter(bits) @ id()
+

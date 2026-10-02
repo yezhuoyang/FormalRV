@@ -1,0 +1,2 @@
+gadget wrapper[data: 1, ancilla: 0, c: 0, syndrome: 0](q) spans 200 ns:
+  @50 ns  call pulse(q, g)

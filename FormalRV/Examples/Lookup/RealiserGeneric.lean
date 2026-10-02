@@ -520,7 +520,7 @@ theorem RealiserFamily_word2_of_generic :
 example : @RealiserFamily_word2_of_generic = @RealiserFamily_word2 := rfl
 
 /-! ### §6c ⚠ THE ANTI-VACUITY WITNESSES — the control hypotheses ARE satisfiable, at the REAL
-`d = 1` layout of `40_Lookup.prog` (`dim = 6`, address `0`, ancilla `1`, positions `2,3`,
+`d = 1` layout of `Lookup.prog` (`dim = 6`, address `0`, ancilla `1`, positions `2,3`,
 control `4`, record `5`) — the layout of `SegCohNonConst.segChanG_run_at_nonconstant_table`. -/
 
 /-- ★★★★★★ the generic realiser at the shipped `d = 1` non-constant table IS `wD 6 4 0 3 2` —

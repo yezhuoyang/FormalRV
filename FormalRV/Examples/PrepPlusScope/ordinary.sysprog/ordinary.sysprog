@@ -1,0 +1,7 @@
+resource { gate1q: 1, gate2q: 0, measures: 0, allocs: 2, routes: 0, decodes: 0, magic: 0, frame_updates: 0, idle_extracts: 0, call_sites: 0, loops: 3, guards: 0, nodes: 12 }
+machine { qubits: 8 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 7 bits/us, qubit_routing_bandwidth: 3 qubits/us, ancilla_bandwidth: 8 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 125 ns, gate2q_ns: 350 ns, measure_ns: 750 ns, reset_ns: 1000 ns, route_latency_ns: 1300 ns, decoder_latency_ns: 2700 ns, magic_state_latency_ns: 9100 ns, pauli_frame_update_ns: 450 ns }
+spec program:
+  resource { qubits: 5 total, runtime: 2250 ns }
+params  ordinary
+witness ordinary=3
+

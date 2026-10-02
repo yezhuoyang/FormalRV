@@ -688,7 +688,7 @@ theorem gResidual_holds (d W addrB ancB posB sl ss ct base tOff cb dim : Nat)
 /-- ★★★★★★★ **THE SEGMENT ROW AT A SEPARATED BUT OTHERWISE ARBITRARY LAYOUT**, generic in the
     depth `d`, the word width `W` (up to the evaluator's fuel), the FOUR band bases, the control
     wire, the table offsets, the record base, the dimension, and an ARBITRARY Nat-valued table —
-    with the channel the REAL lowering of `40_Lookup.prog`'s own body.
+    with the channel the REAL lowering of `Lookup.prog`'s own body.
 
     ⚠ still at `posStride = 1`: at `posStride > 1` the `ensures` leaves unnamed GAPS *inside* the
     position band, and `Band.wires` no longer names `[posB, posB+W)`, so the statement itself
@@ -779,7 +779,7 @@ theorem row_at_a_gapped_layout_and_a_nonconstant_table :
 #print axioms the_gapped_layout_reads_a_nonconstant_slice
 #print axioms row_at_a_gapped_layout_and_a_nonconstant_table
 
-/-! ## §9 ★★★★★★★ ALL THREE `40_Lookup.prog` ROWS, AT THE GENERAL SEPARATED LAYOUT
+/-! ## §9 ★★★★★★★ ALL THREE `Lookup.prog` ROWS, AT THE GENERAL SEPARATED LAYOUT
 
 `SegToCoh.lkCoh_row_of_lkSeg_row_generic` and `SegToCoh.lookup_row_of_lkSeg_row_generic` are
 already generic in `c : Ctx` and `dim`, so the general segment row carries the other two rows with

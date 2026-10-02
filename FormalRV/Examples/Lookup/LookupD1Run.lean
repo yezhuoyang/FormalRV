@@ -1,5 +1,5 @@
 /-
-  **`lookupResidual` IS DISCHARGED — the `lookup` PROGRAM ROW OF `40_Lookup.prog` HOLDS AT `d = 1`,
+  **`lookupResidual` IS DISCHARGED — the `lookup` PROGRAM ROW OF `Lookup.prog` HOLDS AT `d = 1`,
   on the REAL lowering `lkupC`, with NO hypotheses.**
 
   Structure copied from `Corpus/Lookup/SegCohD2Run.lean` (the worked example at THREE

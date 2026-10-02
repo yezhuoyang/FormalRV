@@ -1,0 +1,5 @@
+gadget optional[data: 4, ancilla: 0, c: 2, syndrome: 0](q, base) spans 1500 ns:
+  @0 ns  c[base] -> pauli_frame_update
+  when c[base]:
+    @500 ns  H  data[q]
+

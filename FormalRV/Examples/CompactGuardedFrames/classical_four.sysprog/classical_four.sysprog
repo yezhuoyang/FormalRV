@@ -1,0 +1,9 @@
+resource { gate1q: 1, gate2q: 0, measures: 1, allocs: 1, routes: 0, decodes: 1, magic: 0, frame_updates: 1, idle_extracts: 0, call_sites: 2, loops: 1, guards: 1, nodes: 16 }
+machine { qubits: 4 total, decoders: 2 total, factories: 0 total, classical_data_bandwidth: 4 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 2 qubits/us, max_parallel_gates: 2 total, gate1q_ns: 1000 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 700 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 500 ns }
+spec program:
+  resource { qubits_min: 2 total, qubits: 4 total, runtime_min: 700*n ns, runtime: 7000*n ns }
+spec guardedCell:
+  resource { qubits: 2 total, runtime: 3500 ns, gates: 1 total, factories: 0 total, decoders: 1 total, classical_data_bandwidth: 4 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 1 qubits/us }
+params  n
+witness n=2
+

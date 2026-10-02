@@ -1,0 +1,3 @@
+gadget touchSized[LogicData: 3, c: 0, ancilla: 0](FiveQubit[n] LogicData, n):
+  frame Z[LogicData[n - 1][0]]
+

@@ -1,0 +1,8 @@
+program[q: 4, c: 96, anc: 10] (Surface[4] P):
+  alloc anc[0,10)
+  batched2 T0 = mergeBatch Z[P[0][0]] Z[P[1][0]] & Z[P[2][0]] Z[P[3][0]] with anc[0,10)
+  extract T0[0][0] rounds=3 -> c[0,96)
+  Z[P[0][0]] Z[P[1][0]] Z[P[2][0]] Z[P[3][0]] = split T0
+  decode rounds=3 c[0,96)
+
+resource { merges: 1, ppms: 2, ppmrank: 2, extracts: 1, decodes: 1, allocs: 1 }

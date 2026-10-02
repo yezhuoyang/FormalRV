@@ -1,0 +1,2 @@
+program[LogicData: 1, c: 0, ancilla: 0] (NegativeLogicalSteane[1] LogicData):
+  frame X[LogicData[0][0]]

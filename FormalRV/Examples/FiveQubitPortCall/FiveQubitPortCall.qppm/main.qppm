@@ -1,0 +1,5 @@
+program[q: 1, c: 2]:
+  prepare |T> -> ancilla[0]
+  refresh(1)
+  measure Z q[0] Z ancilla[0] -> c[0]
+  measure X ancilla[1] -> c[1]

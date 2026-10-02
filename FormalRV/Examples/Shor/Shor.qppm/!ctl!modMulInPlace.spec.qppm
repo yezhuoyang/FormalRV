@@ -1,0 +1,3 @@
+spec !ctl!modMulInPlace:
+  resource   { meas: 374·bits+3824·bits^(2), frame: 348·bits+3572·bits^(2), magicT: 63·bits+644·bits^(2), synthEps: 0 }
+

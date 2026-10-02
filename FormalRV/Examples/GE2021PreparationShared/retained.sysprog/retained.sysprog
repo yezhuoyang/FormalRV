@@ -1,0 +1,12 @@
+machine { qubits: 20000000 total, decoders: 12 total, factories: 28 total, classical_data_bandwidth: 192 bits/us, qubit_routing_bandwidth: 12 qubits/us, ancilla_bandwidth: 20 qubits/us, max_parallel_gates: 96 total, gate1q_ns: 40 ns, gate2q_ns: 80 ns, measure_ns: 700 ns, reset_ns: 400 ns, route_latency_ns: 1500 ns, decoder_latency_ns: 12000 ns, magic_state_latency_ns: 135000 ns, pauli_frame_update_ns: 40 ns }
+spec surfaceRound:
+  resource { qubits: 1457 total, runtime: 2132000 ns, gates: 96 total, factories: 0 total, decoders: 12 total, classical_data_bandwidth: 192 bits/us, qubit_routing_bandwidth: 12 qubits/us, ancilla_bandwidth: 20 qubits/us }
+  resource_interface { borrows: data[dbase:dbase + 728]; private: ancilla[abase:abase + 727]; returns: none; private_qubits: 629 total; reads: none; controls: none; writes: syndrome[cbase:cbase + 727]; pending: syndrome[cbase:cbase + 727]; decodes: none; routing: local }
+spec surfaceRoundLogicalAncilla:
+  resource { qubits: 1457 total, runtime: 2132000 ns, gates: 96 total, factories: 0 total, decoders: 12 total, classical_data_bandwidth: 192 bits/us, qubit_routing_bandwidth: 12 qubits/us, ancilla_bandwidth: 20 qubits/us }
+  resource_interface { borrows: ancilla[dbase:dbase + 728]; private: ancilla[abase:abase + 727]; returns: none; private_qubits: 629 total; reads: none; controls: none; writes: syndrome[cbase:cbase + 727]; pending: syndrome[cbase:cbase + 727]; decodes: none; routing: local }
+spec program:
+  resource { qubits_min: 729 total, qubits: 1358 total, runtime_min: 9743500 ns, runtime: 11396360 ns }
+params  n
+witness n=17
+

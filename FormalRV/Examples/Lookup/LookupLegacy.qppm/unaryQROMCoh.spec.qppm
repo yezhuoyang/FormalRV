@@ -1,0 +1,3 @@
+spec unaryQROMCoh:
+  resource   { meas: 18·W+237, frame: 24·W+246, magicT: 21, synthEps: 0 }
+

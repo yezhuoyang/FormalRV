@@ -1,0 +1,8 @@
+program[data: 0, ancilla: rv_m_1*3, c: 0, syndrome: 0]:
+  for 0 <= rv_alloc_present < 1 - (1 - rv_m_1) every 1000 ns:
+    @0 ns  request_ancilla  count=rv_m_1  ancilla[1 - rv_m_1:rv_m_1 - 1]
+  for 0 <= rv_m < rv_m_1 every 1700 ns:
+    @(1 - (1 - rv_m_1))*1000 ns  ancilla[rv_m] request_magic  state=|T>  with ancilla[rv_m_1 + rv_m*2:rv_m_1 + rv_m*2 + 1]
+    @(1 - (1 - rv_m_1))*1000 + 1700 ns  release_ancilla  count=rv_m_1 + rv_m*2 + 2 - (rv_m_1 + rv_m*2)  ancilla[rv_m_1 + rv_m*2:rv_m_1 + rv_m*2 + 1]
+  for 0 <= rv_release_present < 1 - (1 - rv_m_1) every 0 ns:
+    @(1 - (1 - rv_m_1))*1000 + rv_m_1*1700 ns  release_ancilla  count=rv_m_1  ancilla[1 - rv_m_1:rv_m_1 - 1]
