@@ -39,6 +39,9 @@ def specBlocksOf (src : String) : List (String × List String) := Id.run do
   let mut inRes := false
   for l in ls do
     let tl := l.trim
+    -- Whitespace and comments do not close a live spec (or its multiline resource field).
+    -- In particular, an empty line has no indentation but is not the next top-level block.
+    if tl.isEmpty || tl.startsWith "#" then continue
     if l.startsWith "spec " && tl.endsWith ":" then
       if let some u := cur then out := out ++ [(u, acc)]
       cur := some ((tl.drop 5).toString.dropRight 1).trim
@@ -54,7 +57,7 @@ def specBlocksOf (src : String) : List (String × List String) := Id.run do
         -- ⚠⚠ A `#` COMMENT MUST NOT RIDE INTO THE ARTIFACT.  `Render.lean`'s directive is that a
         --   `.qppm` carries no comments — it is read as a PROGRAM — and the reader enforces that
         --   by STRIPPING `#` to end-of-line.  Ten commentary lines were being copied verbatim out
-        --   of `70_Gidney2025.prog`'s spec blocks, and the reader then deleted them: the one file
+        --   of `Gidney2025.prog`'s spec blocks, and the reader then deleted them: the one file
         --   in the corpus that still would not round-trip after the reader was fixed.
         else if !tl.isEmpty && !tl.startsWith "#" then acc := acc ++ ["  " ++ tl]
     else
@@ -73,13 +76,13 @@ no table for `l1Update` states that the gadget produces the ZERO VECTOR — with
 and every TEXT gate still byte-green.
 
 ★ Measured before the table was carried: 65 of 126 transferred triples had at least one unresolved
-name, including all 8 of `20_Grover`'s.
+name, including all 8 of `Grover`'s.
 
 ⚠ VERBATIM TEXT, for `specBlocksOf`'s own reason: folding the table here and re-printing it would
 need a `Defn` printer agreeing with the reader exactly — the round-trip this corpus has been bitten
 by nine times.  Lines out, same lines in.  The READER folds them.
 
-⚠ A `define` BODY MAY WRAP.  `20_Grover.prog`'s `grvAmp` and five lines of `30_MeasAdder.prog`
+⚠ A `define` BODY MAY WRAP.  `Grover.prog`'s `grvAmp` and five lines of `MeasAdder.prog`
 continue onto an indented next line; taking only the `define` line would truncate the body into a
 DIFFERENT, well-formed expression.  Continuations are collected until the first unindented line.
 
@@ -117,38 +120,38 @@ does not fail loudly — it reads as a missing source, which the emitter reports
 artifact silently keeps its old contents."*  Measured 2026-09-02 on the OCaml port of this very
 table (`compiler/lib/progc.ml`), which had the same two stale fallbacks: **15 of 22 units refused
 for "no `.prog`" and 3 more had no artifact to compare.**  With the table repaired, every unit
-resolves and the only refusals left are the two REAL ones (`50_Shor`, `ex_Shor`).
+resolves and the only refusals left are the two REAL ones (`Shor`, `ShorLegacy`).
 
 ★ `srcOf` and `dstOf` are now both DERIVED from this function, which is the structural answer to
 this file's repeated "they are DUALS and must stay duals": adding an example is ONE line here, and
 the two cannot be edited apart. -/
 def subjectOf (nm : String) : String :=
-  -- ★ an exercise `ex_X` lives in subject `X` — `ex_DJ` compiles `Examples/DJ/DJ.prog`
-  if nm.startsWith "ex_" then (nm.drop 3).toString
-  else if nm == "01_primer" then "Primer"
-  else if nm == "10_DJ" then "DJ"
-  else if nm == "20_Grover" then "Grover"
-  else if nm == "30_MeasAdder" then "MeasAdder"
-  else if nm == "40_Lookup" then "Lookup"
-  else if nm == "50_Shor" then "Shor"
+  -- ★ an exercise `ex_X` lives in subject `X` — `DJLegacy` compiles `Examples/DJ/DJLegacy.prog`
+  if nm.endsWith "Legacy" then (nm.dropEnd 6).toString
+  else if nm == "primer" then "Primer"
+  else if nm == "DJ" then "DJ"
+  else if nm == "Grover" then "Grover"
+  else if nm == "MeasAdder" then "MeasAdder"
+  else if nm == "Lookup" then "Lookup"
+  else if nm == "Shor" then "Shor"
   else if nm == "cuccaro" then "Cuccaro"
   else if nm == "gidney" then "Gidney"
   else if nm == "modmult" then "ModMult"
-  else if nm == "90_Pauli" then "Pauli"
-  else if nm == "91_PauliSeq" then "PauliSeq"
-  else if nm == "92_PauliLoop" then "PauliLoop"
-  else if nm == "93_PauliCond" then "PauliCond"
-  else if nm == "94_PauliCall" then "PauliCall"
+  else if nm == "Pauli" then "Pauli"
+  else if nm == "PauliSeq" then "PauliSeq"
+  else if nm == "PauliLoop" then "PauliLoop"
+  else if nm == "PauliCond" then "PauliCond"
+  else if nm == "PauliCall" then "PauliCall"
   -- the three PAPERS are a separate lane under `Audit/<Paper>/`
-  else if nm == "60_GE2021" then "GidneyEkera2021"
-  else if nm == "70_Gidney2025" then "Gidney2025"
-  else if nm == "80_CainXu2026" then "CainXu2026"
+  else if nm == "GE2021" then "GidneyEkera2021"
+  else if nm == "Gidney2025" then "Gidney2025"
+  else if nm == "CainXu2026" then "CainXu2026"
   else nm
 
 /-- The three PAPER units live under `FormalRV/Audit/<Paper>/` beside the proofs that audit them.
 `Examples/README.md`: *"`FormalRV/Audit/` is a separate lane and is not part of this tree."* -/
 def isPaper (nm : String) : Bool :=
-  nm == "60_GE2021" || nm == "70_Gidney2025" || nm == "80_CainXu2026"
+  nm == "GE2021" || nm == "Gidney2025" || nm == "CainXu2026"
 
 /-- The directory every DERIVED artifact of `nm` is written to. -/
 def unitDir (nm : String) : String :=
@@ -164,40 +167,40 @@ NOTHING — no error, just an empty run, because a missing source reads as empty
 now goes through `subjectOf` above, so there is one place to move next time. -/
 -- ⚠⚠⚠ **THE THREE PAPERS LEFT THE CORPUS — AND THIS ROUTING HAS NOW BEEN REVERTED THREE TIMES.**
 --   On the owner's instruction the paper artifacts live beside the proofs that audit them:
---       FormalRV/Audit/GidneyEkera2021/60_GE2021.{prog,qppm}
---       FormalRV/Audit/Gidney2025/70_Gidney2025.{prog,qppm}
---       FormalRV/Audit/CainXu2026/80_CainXu2026.{prog,qppm}
+--       FormalRV/Audit/GidneyEkera2021/GE2021.{prog,qppm}
+--       FormalRV/Audit/Gidney2025/Gidney2025.{prog,qppm}
+--       FormalRV/Audit/CainXu2026/CainXu2026.{prog,qppm}
 --   The EXERCISES stay under `QParamSpec/Corpus/<Subject>/`.  ⚠ `srcOf` and `dstOf` are DUALS and
 --   must be edited TOGETHER: restoring only `dstOf` (as happened at 19:54) leaves the emitter able
 --   to WRITE to the right place but unable to READ, and it refuses every paper with
 --   "no such `.prog` file".  Measured immediately after that partial restore.
 -- ⚠⚠ **THE CORPUS HAS MOVED THREE TIMES AND THIS TABLE IS THE ONLY PLACE THAT KNOWS WHERE.**
---   `Arithmetic/Adder/` no longer exists (`371e7814` split it); `30_MeasAdder` left
+--   `Arithmetic/Adder/` no longer exists (`371e7814` split it); `MeasAdder` left
 --   `Corpus/MeasAdder/` (`eb23a442`); and the three PAPERS left the corpus entirely for
 --   `Audit/<Paper>/`.  A stale entry here does not fail loudly — it reads as a missing source,
 --   which the emitter reports and SKIPS, so the artifact silently keeps its old contents.
 def srcOf (nm : String) : String :=
   if nm == "cuccaro" then "FormalRV/Arithmetic/Cuccaro/cuccaro.prog"
   else if nm == "gidney" then "FormalRV/Arithmetic/RippleCarryAdder/gidney.prog"
-  else if nm == "30_MeasAdder" then "FormalRV/Examples/MeasAdder/30_MeasAdder.prog"
-  else if nm == "60_GE2021" then "FormalRV/Audit/GidneyEkera2021/60_GE2021.prog"
-  else if nm == "70_Gidney2025" then "FormalRV/Audit/Gidney2025/70_Gidney2025.prog"
-  else if nm == "80_CainXu2026" then "FormalRV/Audit/CainXu2026/80_CainXu2026.prog"
-  -- ⚠⚠ **`50_Shor` LEFT THE CORPUS FOR `Audit/Vanilla/` AND THIS TABLE DID NOT FOLLOW.**  It still
-  --   read `Corpus/Shor/50_Shor.prog`, a directory that does not exist (`Corpus/` holds only
+  else if nm == "MeasAdder" then "FormalRV/Examples/MeasAdder/MeasAdder.prog"
+  else if nm == "GE2021" then "FormalRV/Audit/GidneyEkera2021/GE2021.prog"
+  else if nm == "Gidney2025" then "FormalRV/Audit/Gidney2025/Gidney2025.prog"
+  else if nm == "CainXu2026" then "FormalRV/Audit/CainXu2026/CainXu2026.prog"
+  -- ⚠⚠ **`Shor` LEFT THE CORPUS FOR `Audit/Vanilla/` AND THIS TABLE DID NOT FOLLOW.**  It still
+  --   read `Corpus/Shor/Shor.prog`, a directory that does not exist (`Corpus/` holds only
   --   DJ Grover Lookup MeasAdder Primer Small).  Per this file's own warning above, a stale entry
   --   "does not fail loudly — it reads as a missing source, which the emitter reports and SKIPS":
-  --   so `50_Shor.qppm` was never written, and would NOT have been written even once the compiler
+  --   so `Shor.qppm` was never written, and would NOT have been written even once the compiler
   --   stopped refusing the program.  Two independent causes, one silent symptom.
-  else if nm == "50_Shor" then "FormalRV/Audit/Vanilla/50_Shor.prog"
+  else if nm == "Shor" then "FormalRV/Examples/Shor/Shor.prog"
   else if nm == "modmult" then "FormalRV/Arithmetic/ModMult/modmult.prog"
   -- ★ The exercise suite moved into `FormalRV/Examples/<Name>/` with everything else
   --   belonging to that example; `Exercise/programs/` no longer exists.
-  else if nm.startsWith "ex_" then s!"FormalRV/Examples/{nm.drop 3}/{nm.drop 3}.prog"
+  else if nm.endsWith "Legacy" then s!"FormalRV/Examples/{subjectOf nm}/{nm}.prog"
   -- ★ THE THREE PAPERS — under `Audit/<Paper>/`, not under the corpus.
-  else if nm == "60_GE2021" then "FormalRV/Audit/GidneyEkera2021/60_GE2021.prog"
-  else if nm == "70_Gidney2025" then "FormalRV/Audit/Gidney2025/70_Gidney2025.prog"
-  else if nm == "80_CainXu2026" then "FormalRV/Audit/CainXu2026/80_CainXu2026.prog"
+  else if nm == "GE2021" then "FormalRV/Audit/GidneyEkera2021/GE2021.prog"
+  else if nm == "Gidney2025" then "FormalRV/Audit/Gidney2025/Gidney2025.prog"
+  else if nm == "CainXu2026" then "FormalRV/Audit/CainXu2026/CainXu2026.prog"
   else s!"FormalRV/Examples/{subjectOf nm}/{nm}.prog"
 
 /-- ★★★ **WHERE EACH ARTIFACT IS WRITTEN — the dual of the source lookup, and it must stay its dual.**
@@ -205,7 +208,7 @@ def srcOf (nm : String) : String :=
 ⚠⚠ **THIS EXISTS BECAUSE THE FAILURE IT PREVENTS HAS NOW HAPPENED TWICE.**  The three PAPER
 artifacts live under `FormalRV/Audit/<Paper>/`, not under `FormalRV/PPM/Examples/`.  The emitter
 resolves its SOURCE correctly (via `resolveProg`) but its write site was a hardcoded
-`FormalRV/PPM/Examples/{nm}.qppm`, so it read `60_GE2021.prog` from `Audit/` and wrote the
+`FormalRV/PPM/Examples/{nm}.qppm`, so it read `GE2021.prog` from `Audit/` and wrote the
 compiled artifact back to the OLD directory — leaving a STALE `.qppm` beside the fresh source.
 Measured 2026-08-24: fresh files appeared at `PPM/Examples/` at 19:52 while the `Audit/` copies sat
 at 18:08, and the stale ones still round-tripped and still passed every gate.
@@ -242,11 +245,11 @@ a resolver that searched instead of consulting it would be a second, drifting co
 
 ⚠⚠ THIS EXISTS BECAUSE EIGHT `scripts/Check*.lean` EACH CARRIED THEIR OWN COPY, and every one of
 them had drifted.  Measured 2026-09-01: the emitter wrote 22 units while `CheckQppmRoundTrip`,
-`CheckQppmSpecs`, `CheckQppmClauseTransfer` and `CheckQppmSpecParse` each listed 14 — so `50_Shor`,
-`ex_Shor`, `80_CainXu2026` and the whole `9x` Pauli ladder were emitted and **never checked by any
+`CheckQppmSpecs`, `CheckQppmClauseTransfer` and `CheckQppmSpecParse` each listed 14 — so `Shor`,
+`ShorLegacy`, `CainXu2026` and the whole `9x` Pauli ladder were emitted and **never checked by any
 gate**.  ⚠ SEVEN OF THE EIGHT ALSO READ A HARDCODED `FormalRV/PPM/Examples/{nm}.qppm` while `dstOf`
-had long since routed the three PAPERS to `Audit/<Paper>/` — so their `60_GE2021` and
-`70_Gidney2025` rows were about two abandoned orphans, not about the shipping artifacts.
+had long since routed the three PAPERS to `Audit/<Paper>/` — so their `GE2021` and
+`Gidney2025` rows were about two abandoned orphans, not about the shipping artifacts.
 
 ★ A hand-written list per script cannot answer "is every artifact checked?": the units it omits are
 exactly the ones nothing looks at, and an omission is invisible because the report only counts the
@@ -255,11 +258,11 @@ units it was given.  Adding a program to `srcOf`/`dstOf` now adds it to every ga
 ⚠ A CHECKER MAY DELIBERATELY COVER A SUBSET — but it must then say so by FILTERING this list, not
 by retyping a shorter one, so the omission is visible as a filter rather than as an absence. -/
 def corpusUnits : List String :=
-  [ "01_primer", "10_DJ", "20_Grover", "30_MeasAdder", "40_Lookup", "50_Shor"
-  , "60_GE2021", "70_Gidney2025", "80_CainXu2026"
+  [ "primer", "DJ", "Grover", "MeasAdder", "Lookup", "Shor"
+  , "GE2021", "Gidney2025", "CainXu2026"
   , "cuccaro", "gidney", "modmult"
-  , "ex_DJ", "ex_Grover", "ex_Lookup", "ex_MeasAdder", "ex_Shor"
-  , "90_Pauli", "91_PauliSeq", "92_PauliLoop", "93_PauliCond", "94_PauliCall" ]
+  , "DJLegacy", "GroverLegacy", "LookupLegacy", "MeasAdderLegacy", "ShorLegacy"
+  , "Pauli", "PauliSeq", "PauliLoop", "PauliCond", "PauliCall" ]
 
 /-- The `.prog` behind an artifact name, as a path that exists.  ⚠ NAMES BOTH CANDIDATES on a miss:
 a silent fallback is how a stale binding looks like a fresh one.

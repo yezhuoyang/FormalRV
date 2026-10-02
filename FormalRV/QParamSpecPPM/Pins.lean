@@ -11,7 +11,7 @@
     satisfy any theorem that never pinned it.
   * §2 pins that the RESOURCE line is checked: `specPPMCostOK` is `true` on the corpus, and the
     ⚠ negative controls below were RUN (not asserted) — perturbing `meas: 1 → 2` and
-    `stmts: 2 → 5` in `20_ZZmerge.qppm` each made it `false`, and restoring made it `true`.
+    `stmts: 2 → 5` in `ZZmerge.qppm` each made it `false`, and restoring made it `true`.
   * §3 pins `refusals = 0` — a resource claim about a silently-truncated program is worthless, and
     `refusals` is the counter that exists to make truncation visible.
 
@@ -26,7 +26,7 @@ namespace FormalRV.QParamSpecPPM
 open FormalRV.QParamPPM
 open FormalRV.Shor.Program.GateLang FormalRV.PPM.Prog
 
-qppm_def zzMerge from "FormalRV/Examples/QParamPPM/20_ZZmerge.qppm"
+qppm_def zzMerge from "FormalRV/Examples/QParamPPM/ZZmerge.qppm"
 
 /-! ## §1. The parse has exactly the shape the file spells.
 
@@ -67,7 +67,7 @@ program record (`c0`), one outcome-conditioned frame — and the two widths are 
 because `qppm_def` binds only `f.prog`.  A hand-written obligation is not the file's obligation:
 editing the `.qppm`'s `resource` line would not have changed this check by one character.  Bound
 whole now, so the numbers below are READ FROM THE TEXT. -/
-qppm_file_def zzSpec from "FormalRV/Examples/QParamPPM/20_ZZmerge.qppm"
+qppm_file_def zzSpec from "FormalRV/Examples/QParamPPM/ZZmerge.qppm"
 
 #guard specPPMCostOK zzSpec [("a", 0), ("b", 1)] 4 == true
 /-! ★ and the binding really carried the five keys, rather than defaulting to "claims nothing". -/
@@ -88,7 +88,7 @@ program is worthless, so this is the companion every count needs. -/
 
 `zzMerge` is a call-free program, so §§1–3 exercise `QParamPPMAST.events` and never once elaborate a
 `.call`.  Phase L0's entire point is the `.call`, and it was checked by nothing.  Measured before
-this section existed, on `40_GadgetLoop.qppm` at `n = 3`:
+this section existed, on `GadgetLoop.qppm` at `n = 3`:
 
   | | stmts | meas | correct | `refusalsAt` |
   |---|---|---|---|---|
@@ -104,7 +104,7 @@ holds them fixed.
 ★ THE FILE IS BOUND WHOLE (`qppm_file_def`), so the `resource` line checked below is the ONE IN
 THE `.qppm`, not a copy of it transcribed into Lean. -/
 
-qppm_file_def gadgetLoop from "FormalRV/Examples/QParamPPM/40_GadgetLoop.qppm"
+qppm_file_def gadgetLoop from "FormalRV/Examples/QParamPPM/GadgetLoop.qppm"
 
 /-! The `gadget` block survived the binding — the field `qppm_def` used to drop. -/
 #guard gadgetLoop.gadgets.map (·.name) == ["zzm"]
@@ -137,7 +137,7 @@ def gadgetLoopNoEnv : QppmFile := { gadgetLoop with gadgets := [] }
 
 `events` reverses the trip list (`for n > k >= 0:` runs `k = n-1` first); `eventsIn` did not.
 Measured on a three-trip descending loop of `measure Z[k]`: `events` gave wires `[2,1,0]` and
-`eventsIn` gave `[0,1,2]`.  `Shor.prog` is the file that uses `forRangeDown`.  The four
+`eventsIn` gave `[0,1,2]`.  `ShorLegacy.prog` is the file that uses `forRangeDown`.  The four
 `paramPPM = groundPPM` guards in `QParamPPM.lean` ride on `events` and could not see it. -/
 
 def descendPin : FormalRV.QParamPPM.QParamPPMAST :=
@@ -376,13 +376,13 @@ private def gOuter : PPMGadget :=
   ⟨"outer", ["n"], QParamPPMAST.forRange "i" (.lit 0) (.var "n") (.call "inner" [.var "i"] MapExpr.idM)⟩
 
 /-! ★ A CALL IS RESOLVED THROUGH THE MEMO -- the callee counted once, its ARGUMENTS substituted.
-Scoring a call 0 is what made `20_Grover`'s top level read `0 magic`. -/
+Scoring a call 0 is what made `Grover`'s top level read `0 magic`. -/
 #guard ((QParamPPMAST.call "inner" [.lit 5] MapExpr.idM).countsWith (buildMemo [gInner])).meas.pretty == "1"
 #guard (((QParamPPMAST.call "outer" [.var "w"] MapExpr.idM).countsWith
           (buildMemo [gInner, gOuter])).fold).meas.pretty == "w"
 
 /-! ⚠⚠ **A FORWARD REFERENCE NEEDS THE FIXPOINT.**  Declared in the other order, ONE pass scores
-the call 0 -- a plausible number, not an error.  This is `40_Lookup`, whose whole magic count read
+the call 0 -- a plausible number, not an error.  This is `Lookup`, whose whole magic count read
 zero because `unaryQROMCoh` is declared before the `unaryQROMSegCoh` it calls. -/
 #guard (((QParamPPMAST.call "outer" [.var "w"] MapExpr.idM).countsWith
           (buildMemo [gOuter, gInner])).fold).meas.pretty == "w"

@@ -104,7 +104,7 @@ theorem h_both_outcomes_flip_both :
       outcome of `Z_d Z_a` = −1   ⇒   apply  `Z`  on `b`
 
 Both are PAULI corrections, so both are expressible as `when m[k]: frame X q[b]` /
-`when m[k]: frame Z q[b]` — the production `20_ZZmerge.qppm` already uses and the ground layer
+`when m[k]: frame Z q[b]` — the production `ZZmerge.qppm` already uses and the ground layer
 already carries (`frameP`, unlike `frameC`, survives lowering).
 
 ★ SO THE H GADGET IS FULLY EXPRESSIBLE IN THE EXISTING GRAMMAR, on every branch, with no new

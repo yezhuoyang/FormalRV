@@ -123,7 +123,7 @@ def criticalPath (P : SysParams) (ts : List Task) : Nat :=
 
 It recomputes the entire predecessor subtree at every level: `chainStart (f+1) b` calls
 `chainStart f a` for EVERY predecessor `a`, with no sharing.  With fuel = `ts.length` that is
-O(n^n).  MEASURED: `surfaceRound` (52 tasks) returns; `01_primer`'s 600-task file did not finish in
+O(n^n).  MEASURED: `surfaceRound` (52 tasks) returns; `primer`'s 600-task file did not finish in
 2 000 s.  It is kept because it is the shape the META-THEOREM inducts over — one clean recurrence,
 fuel-indexed so it reduces — and a definition that is easy to prove about is worth having even when
 it cannot be run.

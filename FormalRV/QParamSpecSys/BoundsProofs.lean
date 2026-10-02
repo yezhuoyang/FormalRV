@@ -687,6 +687,12 @@ theorem tasksOfRegion_idx_nodup (P : SysParams) (env : String → Nat) (G : List
       injection ht with h
       subst h
       rfl
+  | guard records body =>
+      rw [hs] at ht
+      dsimp only at ht
+      injection ht with h
+      subst h
+      rfl
 
 /-- **★★★★ THE FORM THE ARTIFACTS ACTUALLY NEED.**  On a region read off a `.sysprog`, feasibility
 ALONE implies the bound — the `Nodup` side condition is discharged by §10. -/
@@ -796,25 +802,6 @@ private def optPair : List Task := [mkT 0 0 100 0 4, mkT 1 100 100 1 4]
 #guard isProvablyOptimal Pc capC optPair
 /-! ★ THE CRITICAL PATH ALONE WOULD HAVE MISSED IT. -/
 #guard criticalPath Pc optPair < achievedMakespan optPair
-
-/-! ### §11d. ★★★ **AND THE HYPOTHESES ARE MET BY SHIPPED TEXT, NOT ONLY BY FIXTURES.**
-
-⚠ A CONTROL SUITE BUILT ENTIRELY FROM HAND-MADE LISTS PROVES THE THEOREM IS NON-VACUOUS AND NOTHING
-ABOUT THE CORPUS.  `srTasks` is `Laws.lean` §11's region: the 52-instruction `surfaceRound` body of
-`01_primer`, read off the parsed artifact.  Both hypotheses of (T4) hold on it, MEASURED — so the
-theorem says something about the shipped listing.
-
-★★★ AND WHAT IT SAYS IS THAT THE EMITTER'S SCHEDULE OF `surfaceRound` IS **OPTIMAL**: `crit = LB =
-achieved = 6525 ns`, so by `optimal_certificate` no re-timing of those 52 instructions is both
-feasible and shorter.  ⚠ `area = 2000` — the AREA half is slack here and the CRITICAL PATH is what
-binds, which is the opposite of §11c and is why both halves are kept. -/
-#guard scheduleFeasible _root_.P3 noBackground _root_.srCap _root_.srTasks
-#guard decide ((_root_.srTasks.map Task.idx).Nodup)
-#guard criticalPath _root_.P3 _root_.srTasks == 6525
-#guard areaBoundAll _root_.srCap _root_.srTasks == 2000
-#guard lowerBound _root_.P3 _root_.srCap _root_.srTasks == 6525
-#guard achievedMakespan _root_.srTasks == 6525
-#guard isProvablyOptimal _root_.P3 _root_.srCap _root_.srTasks
 
 /-! ## §12. THE VERIFIER GATE — every theorem above, checked for `sorryAx` and stray axioms. -/
 

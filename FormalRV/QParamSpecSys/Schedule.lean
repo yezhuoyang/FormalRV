@@ -93,7 +93,7 @@ def demandOf (P : SysParams) (env : String → Nat) (o : SysOp) : Res → Nat
   | .gates     => wGate o
   | .routes    => wRoute o
   | .decoders  => wDecodeAt env o
-  | .factories => wMagic o
+  | .factories => wMagicAt env o
   | .bandwidth => opSyndromeRate P env o
 
 /-- **THE CEILING ON ONE AXIS, READ FROM THE LISTING'S OWN `machine` BLOCK.**
@@ -370,13 +370,13 @@ namespace Sched
 schedule this file calls feasible is one `siteExclusive` also accepts.  It is NOT "the same predicate
 reused" and must not be documented as such. -/
 def siteKeys (env : String → Nat) (o : SysOp) : List SiteKey :=
-  ((o.qubits ++ o.consumes).map (fun q => (q.reg, q.idx.eval env))).eraseDups
+  (operandKeysAt env o ++ o.consumes.flatMap (siteKeysAt env 1)).eraseDups
 
 def bandIvs (env : String → Nat) (bs : List RecordBand) : List BandIv :=
   bs.map (fun b => (b.base.eval env, b.lenOf env))
 
 def isDecodeOp (o : SysOp) : Bool :=
-  match o.kind with | .decodeSyndrome _ => true | _ => false
+  match o.kind with | .decodeSyndrome _ | .decodeSyndromeInput _ _ => true | _ => false
 
 def isIdleOp (o : SysOp) : Bool :=
   match o.kind with | .idleExtract _ _ => true | _ => false
@@ -420,8 +420,8 @@ def callTask (P : SysParams) (env : String → Nat) (G : List SysGadget)
     -- ⚠⚠⚠ **`resolve`, NOT `resolveStep` — ONE LEVEL IS NOT THE CALLEE.**  `resolveStep`
     --   substitutes a single level and `windows` DROPS a residual `.call`, so a gadget that calls
     --   another gadget contributed NOTHING: no sites, no bands, zero demand on all five axes.
-    --   MEASURED before the fix: 151 of `10_DJ`'s 162 call statements became wholly inert tasks
-    --   (132/142 on `01_primer`, 218/234 on `20_Grover`).  Only the two HAND-WRITTEN listings were
+    --   MEASURED before the fix: 151 of `DJ`'s 162 call statements became wholly inert tasks
+    --   (132/142 on `primer`, 218/234 on `Grover`).  Only the two HAND-WRITTEN listings were
     --   clean, because their callees are leaves — which is why this was invisible.
     -- ★ IT WAS WRONG IN BOTH DIRECTIONS.  `scheduleFeasible` went PERMISSIVE (an inert task fits
     --   anywhere, so unbounded concurrent extraction on one qubit would be accepted) and
@@ -457,7 +457,7 @@ WRONG FOR A MINIMUM.  When I gave `loopTask` a real start by taking `min` over t
 a loop whose earliest statement is a CALL into a loop-bearing gadget got its start over-read by that
 callee's last-trip offset.
 
-★ MEASURED, and it is the whole of the residual: `ex_DJ.sysprog:249` is
+★ MEASURED, and it is the whole of the residual: `DJLegacy.sysprog:249` is
 `@2703575 + i*29575 ns  call extractP1R3(…)`, and `extractP1R3` (`:134`) is
 `for 0 ≤ r < 3 every 6525 ns`.  So the start was over-read by `(3-1) * 6525 = 13050` — the exact
 gap `slackOps` reported at idx 28 and the exact `boundGap` on three listings.
@@ -475,6 +475,7 @@ def firstStartOf (env : String → Nat) : SysProg → Option Nat
   -- ★ THE FIRST TRIP, SO OFFSET ZERO.  This is the one line `windows` gets right for its purpose
   --   and wrong for this one.
   | .forRange _ _ _ _ b => firstStartOf env b
+  | .guard _ b => firstStartOf env b
   | .seq a b =>
     match firstStartOf env a, firstStartOf env b with
     | some x, some y => some (min x y)
@@ -493,10 +494,10 @@ def loopTask (P : SysParams) (env : String → Nat) (G : List SysGadget)
   -- ⚠⚠⚠ **A LOOP'S START IS ITS BODY'S EARLIEST WINDOW, NOT ZERO.**  `SysProg.forRange` carries no
   --   start field, so this used to be handed a literal `0` — while the emitter FOLDS the loop's
   --   greedy placement into the printed body times (`@1958875 + i*186175 ns`).  Every loop task in
-  --   the corpus therefore claimed to start at 0: 13/13 on `10_DJ`, 10/10 on `01_primer`, all of
+  --   the corpus therefore claimed to start at 0: 13/13 on `DJ`, 10/10 on `primer`, all of
   --   them.  `releaseOf ≤ b.start` then failed by construction and `scheduleFeasible` was FALSE
   --   INDEPENDENT OF ANY CAP.
-  -- ⚠⚠ THAT FALSIFIES THE DIAGNOSIS THIS FILE CARRIED: `feasible=false` on `10_DJ`/`ex_DJ` was
+  -- ⚠⚠ THAT FALSIFIES THE DIAGNOSIS THIS FILE CARRIED: `feasible=false` on `DJ`/`DJLegacy` was
   --   read as the idle-extraction background overrunning `surface_d3`'s decoders.  It was not a cap
   --   violation at all.  It was this zero.
   -- ★ `firstStartOf`, NOT `min` OVER `windows` — see its docstring: `windows` visits a nested
@@ -510,6 +511,23 @@ def loopTask (P : SysParams) (env : String → Nat) (G : List SysGadget)
   , isDecode := bws.any (fun w => isDecodeOp w.2.2)
   , demand := fun r => peakOf (fun o => demandOf P env o r) bws }
 
+/-- Reserve a runtime-guarded block as one macro task, including the records enabling it.
+The body is audited as its own region. This reserves the enabled branch; it does not claim
+that the guarded quantum operations execute on every runtime outcome. -/
+def guardTask (P : SysParams) (env : String → Nat) (G : List SysGadget)
+    (records : List RecordBand) (body : SysProg) (i : Nat) : Task :=
+  let resolvedBody := resolve G (resolveFuel G) body
+  let bws := (windows P env resolvedBody).filter (fun w => !isIdleOp w.2.2)
+  let start := (firstStartOf env resolvedBody).getD 0
+  let span := max 1 (makespan P env resolvedBody G - start)
+  { idx := i, start := start, dur := span, siteHold := span
+  , sites := (bws.flatMap (fun w => siteKeys env w.2.2)).eraseDups
+  , writes := bws.flatMap (fun w => bandIvs env w.2.2.writes)
+  , reads := bandIvs env records ++ bws.flatMap (fun w => bandIvs env w.2.2.reads)
+  , adaptive := true
+  , isDecode := bws.any (fun w => isDecodeOp w.2.2)
+  , demand := fun r => peakOf (fun o => demandOf P env o r) bws }
+
 /-- The straight-line statement list of ONE region, in `seq`-spine order.
 ★ `.forRange` and `.call` are LEAVES here — they are their own tasks, and a loop's body is its own
 region. -/
@@ -519,6 +537,7 @@ def stmtsOf : SysProg → List SysProg
   | .seq a b => stmtsOf a ++ stmtsOf b
   | .call n args t => [.call n args t]
   | .forRange v lo hi pd b => [.forRange v lo hi pd b]
+  | .guard records body => [.guard records body]
 
 end Sched
 
@@ -532,6 +551,7 @@ def tasksOfRegion (P : SysParams) (env : String → Nat) (G : List SysGadget)
     | .op o => if Sched.isIdleOp o then none else some (Sched.taskOfOp P env si.2 0 o)
     | .call nm args t => Sched.callTask P env G nm args t si.2 0
     | .forRange _ lo hi pd b => some (Sched.loopTask P env G lo hi pd b si.2 0 0)
+    | .guard records body => some (Sched.guardTask P env G records body si.2)
     | _ => none)
 
 /-- **★★★ A REGION'S SCHEDULE IS RELATIVE, SO REBASE IT TO ITS OWN ZERO.**
@@ -541,7 +561,7 @@ as its own region, but the emitter folds the loop's placement into the printed b
 (`@1958875 + i*186175 ns`), so those tasks start deep in the program while the region's dependence
 releases start at 0.  Every region-local quantity computed on them is then wrong by the offset.
 
-MEASURED before this fix, on `10_DJ`: the `<program>:for i` region reported a lower bound of 186 175
+MEASURED before this fix, on `DJ`: the `<program>:for i` region reported a lower bound of 186 175
 against an "achieved" makespan of **2 145 050** — an 11.5× gap that is entirely the loop's absolute
 base, not a schedule that is 11.5× too slow.  `patchRound` likewise: 16 525 against 262 000.
 
@@ -566,7 +586,7 @@ def unresolvedCallsOf (G : List SysGadget) (p : SysProg) : List String :=
 alternative:
  1. A gadget called from two hundred sites cannot be tight at all of them — the claim is about the
     gadget's own body, once.
- 2. `20_Grover` resolves to ~39 000 ops and `releaseOf` is quadratic; the check would not terminate.
+ 2. `Grover` resolves to ~39 000 ops and `releaseOf` is quadratic; the check would not terminate.
  3. A loop body's `startAt` is TRIP-RELATIVE and `env` sends the loop variable to `0`, which is
     exactly right at base 0 and wrong at any other offset. -/
 
@@ -574,6 +594,7 @@ alternative:
 def loopRegionsOf (nm : String) : SysProg → List (String × SysProg)
   | .seq a b => loopRegionsOf nm a ++ loopRegionsOf nm b
   | .forRange v _ _ _ b => (nm ++ ":for " ++ v, b) :: loopRegionsOf nm b
+  | .guard _ b => (nm ++ ":when", b) :: loopRegionsOf nm b
   | _ => []
 
 /-- Every straight-line region of a file: each gadget body, the program body, and every loop body at
@@ -589,6 +610,7 @@ DISCLAIMS.  `windows` visits only the last trip, so a period shorter than the bo
 trips that no column ever compares. -/
 def periodCoversBody (P : SysParams) (env : String → Nat) (G : List SysGadget) : SysProg → Bool
   | .seq a b => periodCoversBody P env G a && periodCoversBody P env G b
+  | .guard _ b => periodCoversBody P env G b
   | .forRange _ _ _ pd b =>
     makespan P env (resolve G (resolveFuel G) b) ≤ Time.toNs env pd
       && periodCoversBody P env G b
@@ -598,6 +620,7 @@ def periodCoversBody (P : SysParams) (env : String → Nat) (G : List SysGadget)
 def badPeriods (P : SysParams) (env : String → Nat) (G : List SysGadget) :
     SysProg → List (String × Nat × Nat)
   | .seq a b => badPeriods P env G a ++ badPeriods P env G b
+  | .guard _ b => badPeriods P env G b
   | .forRange v _ _ pd b =>
     let need := makespan P env (resolve G (resolveFuel G) b)
     let hav  := Time.toNs env pd
@@ -611,6 +634,7 @@ term while the record base carries the round — so a hand-written REFUSING cont
 this may be quoted as checked. -/
 def loopSitesTripInvariant (env : String → Nat) (G : List SysGadget) : SysProg → Bool
   | .seq a b => loopSitesTripInvariant env G a && loopSitesTripInvariant env G b
+  | .guard _ b => loopSitesTripInvariant env G b
   | .forRange v _ _ _ b =>
     let at0 := ((opsOf (resolve G (resolveFuel G) (substProg [(v, .lit 0)] (.lit 0) b))).flatMap
                  (Sched.siteKeys env)).eraseDups
@@ -684,7 +708,7 @@ def scheduleReport (P : SysParams) (f : SysFile) (ms : List (String × Nat)) : S
   --   PRINTED body times, so those tasks start deep in the program while the region's dependence
   --   releases start at 0.  Every task is then `start > release` by the offset, and the whole
   --   region is slack by construction.
-  -- ★ MEASURED: with the `13050` defect fixed, `10_DJ`'s first slack row became
+  -- ★ MEASURED: with the `13050` defect fixed, `DJ`'s first slack row became
   --   `(<program>:for i, idx 0, release 0, start 1958875)` — release ZERO against a start deep in
   --   the program, which is this and nothing else.  `_ProbeBounds` already rebased; this walk did
   --   not, so the two probes were measuring different things and only one of them was right.

@@ -138,49 +138,49 @@ done
   written out by hand, rule by rule.
 - [Examples/CompilerExport/PassesCallValidation.lean](../../Examples/CompilerExport/PassesCallValidation.lean)
   validates three R1 outputs with gadget calls in the kernel (`validateProgram`):
-  `94_PauliCall` (a parameter conditional in the callee), `40_GadgetLoop` (a measuring gadget
+  `PauliCall` (a parameter conditional in the callee), `GadgetLoop` (a measuring gadget
   called in a loop) and `parallel_frames` (Steane).
 - [Examples/CompilerExport/PassesCallCertified.lean](../../Examples/CompilerExport/PassesCallCertified.lean)
-  certifies `Examples/FiveQubitCall/95_FiveQubitCall.qec` end to end with
+  certifies `Examples/FiveQubitCall/FiveQubitCall.qec` end to end with
   `compile_sound_certified`: a measuring gadget called on two [[5,1,3]] blocks. Every
   hypothesis is a kernel computation except the code block's certificate.
 - [Examples/CompilerExport/PassesPrepCertified.lean](../../Examples/CompilerExport/PassesPrepCertified.lean)
-  certifies `Examples/FiveQubitPrep/96_FiveQubitPrep.qec` end to end: a `|T⟩` preparation on a
+  certifies `Examples/FiveQubitPrep/FiveQubitPrep.qec` end to end: a `|T⟩` preparation on a
   logical-ancilla block of the [[5,1,3]] code, a measurement across the data block and the
   port's block, and a readout of the port. Every hypothesis is a kernel computation except the
   code block's certificate.
 - [Examples/CompilerExport/PassesRotationCertified.lean](../../Examples/CompilerExport/PassesRotationCertified.lean)
-  certifies `Examples/FiveQubitRotation/97_FiveQubitRotation.qec` end to end at `n = 2`,
+  certifies `Examples/FiveQubitRotation/FiveQubitRotation.qec` end to end at `n = 2`,
   `e = 3`: a gadget whose loop prepares `|CCZ⟩` on three ports, measures across the data block
   and a port block, and rotates the data qubit with a reservation that grows with the loop
   binder, so the printed pitch is R1's bound over the range; the program ends with a rotation
   about `X̄`.
 - [Examples/CompilerExport/PassesSourceRegisterCertified.lean](../../Examples/CompilerExport/PassesSourceRegisterCertified.lean)
-  certifies `Examples/FiveQubitSourceRegister/103_FiveQubitSourceRegister.qec` end to end with
+  certifies `Examples/FiveQubitSourceRegister/FiveQubitSourceRegister.qec` end to end with
   `compile_sound_certified`: the program measures `Z̄` into `c[0]` and calls a gadget that
   applies `X̄` when `c[r]` is set. The gadget reads `source c[r]`, and the caller stores its
   outcome with `source c[0] <- c[4,6)`; `π.mirror = [c]` (`kept`). It also proves `allocated`.
 - [Examples/CompilerExport/PassesHygieneCertified.lean](../../Examples/CompilerExport/PassesHygieneCertified.lean)
   validates `AutomaticRenaming/nested.qec` through hygiene in the kernel, and certifies
-  `Examples/FiveQubitHygiene/98_FiveQubitHygiene.qec` with `compile_sound_certified_hygienic`:
+  `Examples/FiveQubitHygiene/FiveQubitHygiene.qec` with `compile_sound_certified_hygienic`:
   R1 renamed a gadget formal that shadows a parameter (`qecParam0`) and a loop binder that
   shadows one (`qecLoop1`), and the theorem is about the source as written.
 - [Examples/CompilerExport/PassesRecursionCertified.lean](../../Examples/CompilerExport/PassesRecursionCertified.lean)
-  certifies `Examples/FiveQubitRecursion/99_FiveQubitRecursion.qec` at `n = 2`: a gadget
+  certifies `Examples/FiveQubitRecursion/FiveQubitRecursion.qec` at `n = 2`: a gadget
   `walk(r)` that measures and corrects the data qubit and, at nonzero `r`, calls itself twice
   at `r - 1`. The validator reproduces R1's recursive contract and checks the recurrence; at
   call budget 4, the program's rank ceiling there, the printed program simulates the source
   through all seven runs of the gadget.
 - [Examples/CompilerExport/PassesExportsCertified.lean](../../Examples/CompilerExport/PassesExportsCertified.lean)
-  certifies `Examples/FiveQubitExports/100_FiveQubitExports.qec` at `n = 2`: one loop measures
+  certifies `Examples/FiveQubitExports/FiveQubitExports.qec` at `n = 2`: one loop measures
   into `c[i]`, a second loop reads `c[j]`. The first loop exports its records as one family,
   and the read resolves by solving `j = x` and checking `j ∈ [0, n)` against the second loop's
   range.
 - [Examples/CompilerExport/PassesCallEffectsCertified.lean](../../Examples/CompilerExport/PassesCallEffectsCertified.lean)
-  certifies `Examples/FiveQubitCallEffects/101_FiveQubitCallEffects.qec`: a record bound before
+  certifies `Examples/FiveQubitCallEffects/FiveQubitCallEffects.qec`: a record bound before
   a call of a measuring gadget and read after it, and the callee's own record read after it.
 - [Examples/CompilerExport/PassesPortCallCertified.lean](../../Examples/CompilerExport/PassesPortCallCertified.lean)
-  certifies `Examples/FiveQubitPortCall/102_FiveQubitPortCall.qec`: a `|T⟩` port prepared before
+  certifies `Examples/FiveQubitPortCall/FiveQubitPortCall.qec`: a `|T⟩` port prepared before
   a call and measured after it across the data block, and a `|T⟩` port the callee prepares and
   the caller measures. It also proves `allocated`, as do the preparation, rotation and recursion
   modules: the printed program allocates soundly within its header's totals.
@@ -314,7 +314,7 @@ The OCaml compiler is not trusted: its output is only read.
   `ScalarNestedRecordWriters` (a gadget reads a record its caller measured), `RecordAlias`,
   `LoopStableRecord`, `ReadOnlyLoopGuard`, `CallLoopGuard`, `RecursiveEffect` and
   `RecursiveReturnEffect` (a newer write may alias the read, or a loop, call or recursion may
-  rewrite it), and `103_FiveQubitSourceRegister`. Both papers R1 compiles, `GE2021` and
+  rewrite it), and `FiveQubitSourceRegister`. Both papers R1 compiles, `GE2021` and
   `CainXu2026`, validate as committed; they keep no register. The reader parses a source's
   `noise` block (`SourceFile.noise`), and `CainXu2026`'s working copy, which opens with one,
   validates too. `GE2021`'s working copy (2026-09-28, being rewritten) fails in `derive` on the
@@ -323,7 +323,7 @@ The OCaml compiler is not trusted: its output is only read.
   validate. In the other eight (`22`–`25`, `27`–`29`, `31`), none of which keeps a register, the
   lookup cannot resolve a read R1 resolves (in `22`, placing a loop-export read needs
   `0 < n + 1`, which no fact supplies), so `derive` fails. The
-  four gadget libraries without a program body (`Cuccaro`, `Gidney`, `ModMult`, `01_primer`,
+  four gadget libraries without a program body (`Cuccaro`, `Gidney`, `ModMult`, `primer`,
   78 gadgets) validate through hygiene (`validateLibraryHygienic`); three of them R1 renames.
 - **Hygiene.** R1 renames a gadget formal that shadows an ambient name some call rebinds
   (`qecParam⟨k⟩`) and a loop binder already in scope (`qecLoop⟨k⟩`). The source semantics

@@ -96,8 +96,8 @@ previous shape quantified the two environments INDEPENDENTLY:
 obligation demanded the triple even when `env` says `n = 5` and `e` says `n = 3` — at which point
 the loop's trip count and the band's width disagree and the triple is FALSE.
 
-★★ IT WAS INVISIBLE ON THE ONLY UNITS THAT HAD BEEN CLOSED.  `90_Pauli`'s program is
-`frame X q[0]` and `91_PauliSeq`'s is `frame X q[0]; frame X q[1]` — LITERAL wires, so `ppmDenote`
+★★ IT WAS INVISIBLE ON THE ONLY UNITS THAT HAD BEEN CLOSED.  `Pauli`'s program is
+`frame X q[0]` and `PauliSeq`'s is `frame X q[0]; frame X q[1]` — LITERAL wires, so `ppmDenote`
 does not depend on `env` at all and the free quantifier was harmless.  Every one of the twelve real
 `PPM/Examples` artifacts IS parametric, so all of them were unprovable and nothing said so.
 
@@ -180,7 +180,7 @@ So the whole transport is the agreement of two circuits under `Circ.toBaseCom`, 
 | (c) COMPOSITION along the gadget chain | ⚠ open |
 
 ⚠⚠ SO A UNIT WHOSE ROTATIONS ARE MULTI-FACTOR — anything containing a `CX` — IS BLOCKED ON (b2),
-not on this file.  `01_primer`'s `probe` and `kickbackCX` are exactly that case. -/
+not on this file.  `primer`'s `probe` and `kickbackCX` are exactly that case. -/
 
 /-- **THE TRANSPORT OBLIGATION, AS A PROPOSITION.**  If the PPM program's denotation agrees with
 the source circuit's, the `.prog` triple carries to the `.qppm` one — for the SAME parsed block.

@@ -94,33 +94,45 @@ theorem alloc_ite_of (ab mb ma off base : GExpr) (cm : CMap) (guard : GPred)
       some (.ite guard ca cb, base₂, cm) := by
   simp only [allocCircAt, ha, hb, Option.map_some]
 
-/-- The ascending body is allocated at `base + (v - lo) * mWidth body`. Its updated map does
-not escape the loop. This equation alone does not establish that the width is binder-independent. -/
+/-- The ascending body uses the checked binder-independent record pitch. Its updated map
+does not escape the loop. The layout premise is a check of the actual allocator. -/
 theorem alloc_forRange_of (ab mb ma off base : GExpr) (cm : CMap) (v : String)
     (lo hi : GExpr) (p : QParamPPMAST) (c : Circ) (bodyNext : GExpr) (bodyMap : CMap)
+    (layout : recordLayoutOK v hi p = true)
     (hb : allocCircAt ab mb ma off
-      (.add base (.mul (.sub (.var v) lo) (mWidth p))) cm p = some (c, bodyNext, bodyMap)) :
+      (.add base (.mul (.sub (.var v) lo) (recordPitch v hi (mWidth p)))) cm p =
+        some (c, bodyNext, bodyMap)) :
     allocCircAt ab mb ma off base cm (.forRange v lo hi p) =
-      some (.forRange v lo hi c, .add base (.mul (.sub hi lo) (mWidth p)), cm) := by
-  simp only [allocCircAt, hb, Option.map_some]
+      some (.forRange v lo hi c,
+        .add base (.mul (.sub hi lo) (recordPitch v hi (mWidth p))), cm) := by
+  simp only [allocCircAt, layout, Bool.not_true, Bool.false_eq_true, if_false,
+    hb, Option.map_some]
 
 /-- The head-loop form uses the same actual trip-indexed slot formula. -/
 theorem alloc_forRangeH_of (ab mb ma off base : GExpr) (cm : CMap) (v : String)
     (lo hi : GExpr) (p : QParamPPMAST) (c : Circ) (bodyNext : GExpr) (bodyMap : CMap)
+    (layout : recordLayoutOK v hi p = true)
     (hb : allocCircAt ab mb ma off
-      (.add base (.mul (.sub (.var v) lo) (mWidth p))) cm p = some (c, bodyNext, bodyMap)) :
+      (.add base (.mul (.sub (.var v) lo) (recordPitch v hi (mWidth p)))) cm p =
+        some (c, bodyNext, bodyMap)) :
     allocCircAt ab mb ma off base cm (.forRangeH v lo hi p) =
-      some (.forRangeH v lo hi c, .add base (.mul (.sub hi lo) (mWidth p)), cm) := by
-  simp only [allocCircAt, hb, Option.map_some]
+      some (.forRangeH v lo hi c,
+        .add base (.mul (.sub hi lo) (recordPitch v hi (mWidth p))), cm) := by
+  simp only [allocCircAt, layout, Bool.not_true, Bool.false_eq_true, if_false,
+    hb, Option.map_some]
 
-/-- Descending iteration uses `base + v * mWidth body` and reserves `hi * mWidth body`. -/
+/-- Descending iteration uses the same checked record pitch. -/
 theorem alloc_forRangeDown_of (ab mb ma off base : GExpr) (cm : CMap) (v : String)
     (hi : GExpr) (p : QParamPPMAST) (c : Circ) (bodyNext : GExpr) (bodyMap : CMap)
-    (hb : allocCircAt ab mb ma off (.add base (.mul (.var v) (mWidth p))) cm p =
+    (layout : recordLayoutOK v hi p = true)
+    (hb : allocCircAt ab mb ma off
+      (.add base (.mul (.var v) (recordPitch v hi (mWidth p)))) cm p =
       some (c, bodyNext, bodyMap)) :
     allocCircAt ab mb ma off base cm (.forRangeDown v hi p) =
-      some (.forRangeDown v hi c, .add base (.mul hi (mWidth p)), cm) := by
-  simp only [allocCircAt, hb, Option.map_some]
+      some (.forRangeDown v hi c,
+        .add base (.mul hi (recordPitch v hi (mWidth p))), cm) := by
+  simp only [allocCircAt, layout, Bool.not_true, Bool.false_eq_true, if_false,
+    hb, Option.map_some]
 
 /-- Expose the fresh allocator's actual output behind the public circuit adapter. -/
 theorem toCircFresh_some_iff (ab mb ma : GExpr) (p : QParamPPMAST) (c : Circ) :

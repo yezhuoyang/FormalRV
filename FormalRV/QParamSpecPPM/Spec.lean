@@ -69,7 +69,7 @@ def costOf (p : PPMProg) : PPMCost :=
 
 ⚠⚠ **THIS USED `QParamPPMAST.events`, WHICH DELETES EVERY `.call`.**  `QppmFile.gadgets` was parsed,
 stored — and never read, so a `.qppm` that CALLS a gadget was counted with its calls removed.
-Measured on `40_GadgetLoop.qppm` at `n = 3`: the shipped route lowered the whole program to
+Measured on `GadgetLoop.qppm` at `n = 3`: the shipped route lowered the whole program to
 **0 statements** (its only statement is a gadget call in a loop) while the file's own `resource`
 line correctly claims `meas: n, correct: n`.  Threading `f.gadgets` through `eventsIn` gives
 6 statements, `meas = 3`, `correct = 3` — which is what the file says. -/
@@ -78,7 +78,7 @@ def lowerAt (f : QppmFile) (env : VarEnv) (dataW : Nat) : PPMProg :=
 
 /-! ⚠⚠ **THREE COUNTERS ARE NEEDED AND NO TWO OF THEM ARE SOUND.**  `refusals` takes a
 `List Event`, so anything the elaboration DROPS is invisible to it — the events never exist to be
-counted.  That is how `40_GadgetLoop.qppm` could lower to the empty program with `refusalsAt = 0`
+counted.  That is how `GadgetLoop.qppm` could lower to the empty program with `refusalsAt = 0`
 (unresolved call), and how every Clifford-bearing program in the corpus reports zero today
 (dropped `frameC`).  Both fixes are AST walks: `callRefusals`, and `frameRefusals` below. -/
 
@@ -86,7 +86,7 @@ counted.  That is how `40_GadgetLoop.qppm` could lower to the empty program with
 
 `QParamPPMAST.events`/`eventsIn` both carry the arm `| .frameC _ => []`, and `injectT` turns EVERY π/4
 rotation into a `.frameC`.  A `CNOT` is three π/4 rotations and an `H` is three more, so **every
-Clifford in a program vanishes on the way to the ground layer.**  MEASURED on `10_DJ.qppm` at
+Clifford in a program vanishes on the way to the ground layer.**  MEASURED on `DJ.qppm` at
 `n = 3`: nine `frameC` in, zero Cliffords out — `eventsIn` returns the measurement skeleton and
 nothing else.
 
@@ -167,7 +167,7 @@ depends on the parameter point and an allocator that under-counts hands out a wi
 GROUND count takes the branch that runs.  So on any program with an `ite` the two differ by
 construction, and `==` reports a defect that is not one.
 
-★ MEASURED, on `ex_DJ.qppm`, whose oracle is `for i < n: if (a >> i) % 2 = 1: CX(i, n)`:
+★ MEASURED, on `DJLegacy.qppm`, whose oracle is `for i < n: if (a >> i) % 2 = 1: CX(i, n)`:
 
       ground meas  =  declared meas  −  6 · (n − popcount(a below n))
 

@@ -1,4 +1,6 @@
 import FormalRV.QParamSpecPPM.PendingCompiler
+import FormalRV.QParamSpecPPM.ExactLoop
+import FormalRV.QParamSpecPPM.PendingExact
 
 /-!
 # Local certificates for the actual pending compiler, including every structural case
@@ -86,6 +88,11 @@ inductive Certificate (dim : Nat) (aenv : ArrEnv) : Stage → VarEnv → Nat →
       (hd : ∀ ρ, idealRotations dim env aenv off rs ρ = c_eval Cs ρ) :
       Certificate dim aenv (.pending pin (pin.push c rs)) env off c .nop W
         Com.cskip Cs id 0
+  | run_close {env off site c rs ds W Cp Cs J}
+      (source : RunDictionary.Certificate dim env aenv off c rs ds Cs)
+      (target : Flush dim env aenv off ⟨rs, ds, site⟩ W Cp J 0) :
+      Certificate dim aenv (.closed site ⟨rs, ds, site⟩) env off c
+        (PendingRun.flush ⟨rs, ds, site⟩) W Cp Cs J 0
   | seq {env off p₀ p₁ p₂ a b ta tb W W₁ W₂ Cp₁ Cp₂ Cs₁ Cs₂ J₁ J₂ ε₁ ε₂ K₁ L₂}
       (ha : Certificate dim aenv (.pending p₀ p₁) env off a ta W₁ Cp₁ Cs₁ J₁ ε₁)
       (hb : Certificate dim aenv (.pending p₁ p₂) env off b tb W₂ Cp₂ Cs₂ J₂ ε₂)
@@ -98,6 +105,18 @@ inductive Certificate (dim : Nat) (aenv : ArrEnv) : Stage → VarEnv → Nat →
       (hc : SeqConditions W Wf Wb Cf Cs Jf J ε K L) :
       Certificate dim aenv (.pending pin (.emptyAt next)) env off c (pin.flush.appS t) W
         (Com.useq Cf Cp) Cs (J ∘ Jf) (L * εf + ε * K)
+  | seq_exact {env off p₀ p₁ p₂ a b ta tb W W₁ W₂ Cp₁ Cp₂ Cs₁ Cs₂ J₁ J₂}
+      (ha : Certificate dim aenv (.pending p₀ p₁) env off a ta W₁ Cp₁ Cs₁ J₁ 0)
+      (hb : Certificate dim aenv (.pending p₁ p₂) env off b tb W₂ Cp₂ Cs₂ J₂ 0)
+      (hc : ExactSeqConditions W W₁ W₂ Cp₁ Cs₂ J₁) :
+      Certificate dim aenv (.pending p₀ p₂) env off (.seq a b) (ta.appS tb) W
+        (Com.useq Cp₁ Cp₂) (Com.useq Cs₁ Cs₂) (J₂ ∘ J₁) 0
+  | enter_exact {env off pin next c t W Wf Wb Cf Cp Cs Jf J}
+      (hb : Certificate dim aenv (.body pin next) env off c t Wb Cp Cs J 0)
+      (hf : Flush dim env aenv off pin Wf Cf Jf 0)
+      (hc : ExactSeqConditions W Wf Wb Cf Cs Jf) :
+      Certificate dim aenv (.pending pin (.emptyAt next)) env off c (pin.flush.appS t) W
+        (Com.useq Cf Cp) Cs (J ∘ Jf) 0
   | enter_empty {env off site next c t W Cp Cs J ε}
       (hb : Certificate dim aenv (.body (.emptyAt site) next) env off c t W Cp Cs J ε) :
       Certificate dim aenv (.pending (.emptyAt site) (.emptyAt next)) env off
@@ -113,6 +132,12 @@ inductive Certificate (dim : Nat) (aenv : ArrEnv) : Stage → VarEnv → Nat →
         env off c t W Cp Cs J ε) :
       Certificate dim aenv (.closed site (.emptyAt next)) env off
         c (t.appS (PendingRun.emptyAt next).flush) W Cp Cs J ε
+  | close_exact {env off site pend c t W W₁ W₂ Cp Cf Cs J Jf}
+      (hp : Certificate dim aenv (.pending (.emptyAt site) pend) env off c t W₁ Cp Cs J 0)
+      (hf : Flush dim env aenv off pend W₂ Cf Jf 0)
+      (hc : ExactSeqConditions W W₁ W₂ Cp Com.cskip J) :
+      Certificate dim aenv (.closed site pend) env off c (t.appS pend.flush) W
+        (Com.useq Cp Cf) Cs (Jf ∘ J) 0
   | measure {env off pin W Cp Cs J ε} (q r : GExpr)
       (hl : ApproxLowersUpToJunkOn W Cp Cs J ε) :
       Certificate dim aenv (.body pin pin.flushAt.2) env off
@@ -144,20 +169,22 @@ inductive Certificate (dim : Nat) (aenv : ArrEnv) : Stage → VarEnv → Nat →
         (if guard.eval env aenv then Cpt else Cpf)
         (if guard.eval env aenv then Cst else Csf)
         (if guard.eval env aenv then Jt else Jf) (if guard.eval env aenv then εt else εf)
-  | forRange {env off pin p₀ pend body t₀ t} (v : String) (lo hi : GExpr)
+  | forRange {env off pin p₀ pend body t₀ t pitch} (v : String) (lo hi : GExpr)
       (F S : Nat → BaseCom dim) (Jf : Nat → DensityMat dim → DensityMat dim)
       (W : Nat → List Nat) (ε L K : Nat → ℝ) (W0 : List Nat)
       (count : PendingDerivation (.emptyAt (.lit 0)) body t₀ p₀)
+      (footprint : loopFootprint v hi p₀.flushAt.2 = some pitch)
+      (layout : loopLayoutOK v lo pin.flushAt.2 pitch = true)
       (shape : Graph (.closed (.add pin.flushAt.2
-        (.mul (.var v) (.lit (p₀.flushAt.2.eval [] [])))) pend) body t)
+        (.mul (loopOrdinal v lo) pitch)) pend) body t)
       (child : ∀ k ∈ List.range (hi.eval env aenv - lo.eval env aenv),
         Certificate dim aenv (.closed (.add pin.flushAt.2
-          (.mul (.var v) (.lit (p₀.flushAt.2.eval [] [])))) pend)
+          (.mul (loopOrdinal v lo) pitch)) pend)
           ((v, lo.eval env aenv + k) :: env) off body t (W k) (F k) (S k) (Jf k) (ε k))
       (hc : LoopConditions (List.range (hi.eval env aenv - lo.eval env aenv))
         F S Jf W ε L K W0) :
       Certificate dim aenv (.body pin (.add pin.flushAt.2
-        (.mul (.sub hi lo) (.lit (p₀.flushAt.2.eval [] []))))) env off
+        (.mul (.sub hi lo) pitch))) env off
         (.forRange v lo hi body) (.forRange v lo hi t) W0
         ((List.range (hi.eval env aenv - lo.eval env aenv)).foldl
           (fun acc k => Com.useq acc (F k)) Com.cskip)
@@ -165,20 +192,44 @@ inductive Certificate (dim : Nat) (aenv : ArrEnv) : Stage → VarEnv → Nat →
           (fun acc k => Com.useq acc (S k)) Com.cskip)
         (junkFoldL Jf (List.range (hi.eval env aenv - lo.eval env aenv)) id)
         (errorFoldL ε L K (List.range (hi.eval env aenv - lo.eval env aenv)) 0 1)
-  | forRangeH {env off pin p₀ pend body t₀ t} (v : String) (lo hi : GExpr)
+  | forRange_exact {env off pin p₀ pend body t₀ t pitch} (v : String) (lo hi : GExpr)
+      (F S : Nat → BaseCom dim) (Jf : Nat → DensityMat dim → DensityMat dim)
+      (W : Nat → List Nat) (W0 : List Nat)
+      (count : PendingDerivation (.emptyAt (.lit 0)) body t₀ p₀)
+      (footprint : loopFootprint v hi p₀.flushAt.2 = some pitch)
+      (layout : loopLayoutOK v lo pin.flushAt.2 pitch = true)
+      (shape : Graph (.closed (.add pin.flushAt.2
+        (.mul (loopOrdinal v lo) pitch)) pend) body t)
+      (child : ∀ k ∈ List.range (hi.eval env aenv - lo.eval env aenv),
+        Certificate dim aenv (.closed (.add pin.flushAt.2
+          (.mul (loopOrdinal v lo) pitch)) pend)
+          ((v, lo.eval env aenv + k) :: env) off body t (W k) (F k) (S k) (Jf k) 0)
+      (hc : ExactLoopConditions (List.range (hi.eval env aenv - lo.eval env aenv))
+        F S Jf W W0) :
+      Certificate dim aenv (.body pin (.add pin.flushAt.2
+        (.mul (.sub hi lo) pitch))) env off
+        (.forRange v lo hi body) (.forRange v lo hi t) W0
+        ((List.range (hi.eval env aenv - lo.eval env aenv)).foldl
+          (fun acc k => Com.useq acc (F k)) Com.cskip)
+        ((List.range (hi.eval env aenv - lo.eval env aenv)).foldl
+          (fun acc k => Com.useq acc (S k)) Com.cskip)
+        (junkFoldL Jf (List.range (hi.eval env aenv - lo.eval env aenv)) id) 0
+  | forRangeH {env off pin p₀ pend body t₀ t pitch} (v : String) (lo hi : GExpr)
       (F S : Nat → BaseCom dim) (Jf : Nat → DensityMat dim → DensityMat dim)
       (W : Nat → List Nat) (ε L K : Nat → ℝ) (W0 : List Nat)
       (count : PendingDerivation (.emptyAt (.lit 0)) body t₀ p₀)
+      (footprint : loopFootprint v hi p₀.flushAt.2 = some pitch)
+      (layout : loopLayoutOK v lo pin.flushAt.2 pitch = true)
       (shape : Graph (.closed (.add pin.flushAt.2
-        (.mul (.var v) (.lit (p₀.flushAt.2.eval [] [])))) pend) body t)
+        (.mul (loopOrdinal v lo) pitch)) pend) body t)
       (child : ∀ k ∈ List.range (hi.eval env aenv - lo.eval env aenv),
         Certificate dim aenv (.closed (.add pin.flushAt.2
-          (.mul (.var v) (.lit (p₀.flushAt.2.eval [] [])))) pend)
+          (.mul (loopOrdinal v lo) pitch)) pend)
           ((v, lo.eval env aenv + k) :: env) off body t (W k) (F k) (S k) (Jf k) (ε k))
       (hc : LoopConditions (List.range (hi.eval env aenv - lo.eval env aenv))
         F S Jf W ε L K W0) :
       Certificate dim aenv (.body pin (.add pin.flushAt.2
-        (.mul (.sub hi lo) (.lit (p₀.flushAt.2.eval [] []))))) env off
+        (.mul (.sub hi lo) pitch))) env off
         (.forRangeH v lo hi body) (.forRangeH v lo hi t) W0
         ((List.range (hi.eval env aenv - lo.eval env aenv)).foldr
           (fun k acc => Com.useq (F k) acc) Com.cskip)
@@ -186,19 +237,21 @@ inductive Certificate (dim : Nat) (aenv : ArrEnv) : Stage → VarEnv → Nat →
           (fun k acc => Com.useq (S k) acc) Com.cskip)
         (junkFoldL Jf (List.range (hi.eval env aenv - lo.eval env aenv)) id)
         (errorFoldL ε L K (List.range (hi.eval env aenv - lo.eval env aenv)) 0 1)
-  | forRangeDown {env off pin p₀ pend body t₀ t} (v : String) (hi : GExpr)
+  | forRangeDown {env off pin p₀ pend body t₀ t pitch} (v : String) (hi : GExpr)
       (F S : Nat → BaseCom dim) (Jf : Nat → DensityMat dim → DensityMat dim)
       (W : Nat → List Nat) (ε L K : Nat → ℝ) (W0 : List Nat)
       (count : PendingDerivation (.emptyAt (.lit 0)) body t₀ p₀)
+      (footprint : loopFootprint v hi p₀.flushAt.2 = some pitch)
+      (layout : loopLayoutOK v (.lit 0) pin.flushAt.2 pitch = true)
       (shape : Graph (.closed (.add pin.flushAt.2
-        (.mul (.var v) (.lit (p₀.flushAt.2.eval [] [])))) pend) body t)
+        (.mul (.var v) pitch)) pend) body t)
       (child : ∀ k ∈ (List.range (hi.eval env aenv)).reverse,
         Certificate dim aenv (.closed (.add pin.flushAt.2
-          (.mul (.var v) (.lit (p₀.flushAt.2.eval [] [])))) pend)
+          (.mul (.var v) pitch)) pend)
           ((v, k) :: env) off body t (W k) (F k) (S k) (Jf k) (ε k))
       (hc : LoopConditions (List.range (hi.eval env aenv)).reverse F S Jf W ε L K W0) :
       Certificate dim aenv (.body pin (.add pin.flushAt.2
-        (.mul hi (.lit (p₀.flushAt.2.eval [] []))))) env off
+        (.mul hi pitch))) env off
         (.forRangeDown v hi body) (.forRangeDown v hi t) W0
         ((List.range (hi.eval env aenv)).reverse.foldl
           (fun acc k => Com.useq acc (F k)) Com.cskip)
@@ -206,6 +259,49 @@ inductive Certificate (dim : Nat) (aenv : ArrEnv) : Stage → VarEnv → Nat →
           (fun acc k => Com.useq acc (S k)) Com.cskip)
         (junkFoldL Jf (List.range (hi.eval env aenv)).reverse id)
         (errorFoldL ε L K (List.range (hi.eval env aenv)).reverse 0 1)
+  | forRangeH_exact {env off pin p₀ pend body t₀ t pitch} (v : String) (lo hi : GExpr)
+      (F S : Nat → BaseCom dim) (Jf : Nat → DensityMat dim → DensityMat dim)
+      (W : Nat → List Nat) (W0 : List Nat)
+      (count : PendingDerivation (.emptyAt (.lit 0)) body t₀ p₀)
+      (footprint : loopFootprint v hi p₀.flushAt.2 = some pitch)
+      (layout : loopLayoutOK v lo pin.flushAt.2 pitch = true)
+      (shape : Graph (.closed (.add pin.flushAt.2
+        (.mul (loopOrdinal v lo) pitch)) pend) body t)
+      (child : ∀ k ∈ List.range (hi.eval env aenv - lo.eval env aenv),
+        Certificate dim aenv (.closed (.add pin.flushAt.2
+          (.mul (loopOrdinal v lo) pitch)) pend)
+          ((v, lo.eval env aenv + k) :: env) off body t (W k) (F k) (S k) (Jf k) 0)
+      (hc : ExactLoopConditions (List.range (hi.eval env aenv - lo.eval env aenv))
+        F S Jf W W0) :
+      Certificate dim aenv (.body pin (.add pin.flushAt.2
+        (.mul (.sub hi lo) pitch))) env off
+        (.forRangeH v lo hi body) (.forRangeH v lo hi t) W0
+        ((List.range (hi.eval env aenv - lo.eval env aenv)).foldr
+          (fun k acc => Com.useq (F k) acc) Com.cskip)
+        ((List.range (hi.eval env aenv - lo.eval env aenv)).foldr
+          (fun k acc => Com.useq (S k) acc) Com.cskip)
+        (junkFoldL Jf (List.range (hi.eval env aenv - lo.eval env aenv)) id) 0
+  | forRangeDown_exact {env off pin p₀ pend body t₀ t pitch} (v : String) (hi : GExpr)
+      (F S : Nat → BaseCom dim) (Jf : Nat → DensityMat dim → DensityMat dim)
+      (W : Nat → List Nat) (W0 : List Nat)
+      (count : PendingDerivation (.emptyAt (.lit 0)) body t₀ p₀)
+      (footprint : loopFootprint v hi p₀.flushAt.2 = some pitch)
+      (layout : loopLayoutOK v (.lit 0) pin.flushAt.2 pitch = true)
+      (shape : Graph (.closed (.add pin.flushAt.2
+        (.mul (.var v) pitch)) pend) body t)
+      (child : ∀ k ∈ (List.range (hi.eval env aenv)).reverse,
+        Certificate dim aenv (.closed (.add pin.flushAt.2
+          (.mul (.var v) pitch)) pend)
+          ((v, k) :: env) off body t (W k) (F k) (S k) (Jf k) 0)
+      (hc : ExactLoopConditions (List.range (hi.eval env aenv)).reverse F S Jf W W0) :
+      Certificate dim aenv (.body pin (.add pin.flushAt.2
+        (.mul hi pitch))) env off
+        (.forRangeDown v hi body) (.forRangeDown v hi t) W0
+        ((List.range (hi.eval env aenv)).reverse.foldl
+          (fun acc k => Com.useq acc (F k)) Com.cskip)
+        ((List.range (hi.eval env aenv)).reverse.foldl
+          (fun acc k => Com.useq acc (S k)) Com.cskip)
+        (junkFoldL Jf (List.range (hi.eval env aenv)).reverse id) 0
 
 /-- Every certificate describes the ACTUAL compiler, including its two loop passes. -/
 theorem Certificate.graph {dim aenv stage env off c t W Cp Cs J ε}
@@ -214,10 +310,17 @@ theorem Certificate.graph {dim aenv stage env off c t W Cp Cs J ε}
   | congr _ _ _ ih => exact ih
   | run hr _ =>
       exact PendingDerivation.complete _ _ _ _ (RunDictionary.Certificate.compile_leaf _ _ _ hr)
+  | @run_close env off site c rs ds W Cp Cs J hs ht =>
+      refine ⟨.nop, ?_, rfl⟩
+      apply PendingDerivation.complete
+      simpa only [PendingRun.emptyAt, List.nil_append] using hs.compile (.emptyAt site)
   | seq _ _ _ ha hb => exact .seq ha hb
+  | seq_exact _ _ _ ha hb => exact .seq ha hb
   | enter _ _ _ hb => exact hb
+  | enter_exact _ _ _ hb => exact hb
   | enter_empty _ hb => exact hb
   | close _ _ _ hp => exact ⟨_, hp, rfl⟩
+  | close_exact _ _ _ hp => exact ⟨_, hp, rfl⟩
   | close_empty _ hp => exact ⟨_, hp, rfl⟩
   | measure q r _ => exact .measure _ q r
   | call name args place _ _ => exact .call _ name args place
@@ -231,15 +334,24 @@ theorem Certificate.graph {dim aenv stage env off c t W Cp Cs J ε}
       obtain ⟨tp, hp, rfl⟩ := ht
       obtain ⟨tq, hq, rfl⟩ := hf
       exact .ite hp hq
-  | forRange _ _ _ _ _ _ _ _ _ _ _ count shape _ _ _ =>
+  | forRange _ _ _ _ _ _ _ _ _ _ _ count footprint layout shape _ _ _ =>
       obtain ⟨tp, hp, rfl⟩ := shape
-      exact .forRange count hp
-  | forRangeH _ _ _ _ _ _ _ _ _ _ _ count shape _ _ _ =>
+      exact .forRange count footprint layout hp
+  | forRange_exact _ _ _ _ _ _ _ _ count footprint layout shape _ _ _ =>
       obtain ⟨tp, hp, rfl⟩ := shape
-      exact .forRangeH count hp
-  | forRangeDown _ _ _ _ _ _ _ _ _ _ count shape _ _ _ =>
+      exact .forRange count footprint layout hp
+  | forRangeH _ _ _ _ _ _ _ _ _ _ _ count footprint layout shape _ _ _ =>
       obtain ⟨tp, hp, rfl⟩ := shape
-      exact .forRangeDown count hp
+      exact .forRangeH count footprint layout hp
+  | forRangeDown _ _ _ _ _ _ _ _ _ _ count footprint layout shape _ _ _ =>
+      obtain ⟨tp, hp, rfl⟩ := shape
+      exact .forRangeDown count footprint layout hp
+  | forRangeH_exact _ _ _ _ _ _ _ _ count footprint layout shape _ _ _ =>
+      obtain ⟨tp, hp, rfl⟩ := shape
+      exact .forRangeH count footprint layout hp
+  | forRangeDown_exact _ _ _ _ _ _ _ count footprint layout shape _ _ _ =>
+      obtain ⟨tp, hp, rfl⟩ := shape
+      exact .forRangeDown count footprint layout hp
 
 /-- Gate-by-gate and single-rotation proofs encapsulate through arbitrary finite nested
 compiler structure. In particular this theorem takes NO whole-program lowering premise. -/
@@ -249,9 +361,19 @@ theorem Certificate.sound {dim aenv stage env off c t W Cp Cs J ε}
   induction h with
   | congr _ hp hs ih => exact ih.congr hp hs
   | run hr hd => exact PendingApproximation.push _ _ _ _ hd
+  | run_close hs ht =>
+      intro ρ hρ
+      have h := ht.sound ρ hρ
+      simpa only [c_eval_skip, ideal, PendingRun.emptyAt, idealRotations_nil,
+        hs.ideal_eq] using h
   | seq _ _ hc ha hb =>
       exact PendingApproximation.seq ha hb hc.commutes hc.initial hc.preserves
         hc.error_nonneg hc.ideal_amp_nonneg hc.target_bound hc.ideal_lipschitz
+  | seq_exact _ _ hc ha hb => exact PendingApproximation.seq_exact ha hb hc
+  | enter_exact _ hf hc hb =>
+      have h := PendingApproximation.seq_exact hf.sound
+        ((PendingApproximation.empty_iff (b₂ := .lit 0)).mpr hb) hc
+      simpa only [Bound, PendingBound, c_eval_useq, c_eval, ideal_emptyAt] using h
   | enter _ hf hc hb =>
       have h := PendingApproximation.seq hf.sound
         ((PendingApproximation.empty_iff (b₂ := .lit 0)).mpr hb)
@@ -265,6 +387,10 @@ theorem Certificate.sound {dim aenv stage env off c t W Cp Cs J ε}
       have hh := PendingApproximation.empty_iff.mp h
       simpa only [Bound, ApproxLowersUpToJunkOn, c_eval_useq, c_eval] using hh
   | close_empty _ hp => exact PendingApproximation.empty_iff.mp hp
+  | close_exact _ hf hc hp =>
+      have h := PendingApproximation.seq_exact hp hf.sound hc
+      have hh := PendingApproximation.empty_iff.mp h
+      simpa only [Bound, ApproxLowersUpToJunkOn, c_eval_useq, c_eval] using hh
   | measure _ _ hl => exact hl
   | call _ _ _ _ ih => exact ih
   | embed _ _ ih => exact ih
@@ -278,14 +404,23 @@ theorem Certificate.sound {dim aenv stage env off c t W Cp Cs J ε}
   | ite guard _ _ ht hf =>
       simp only [Bound] at ht hf ⊢
       split <;> assumption
-  | forRange _ _ _ _ _ _ _ _ _ _ _ _ _ _ hc ih =>
+  | forRange _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ hc ih =>
       exact hc.fold List.nodup_range ih
-  | forRangeH _ _ _ _ _ _ _ _ _ _ _ _ _ _ hc ih =>
+  | forRange_exact _ _ _ _ _ _ _ _ _ _ _ _ _ hc ih =>
+      exact hc.fold List.nodup_range ih
+  | forRangeH _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ hc ih =>
       have hf := hc.fold List.nodup_range ih
       intro ρ hρ
       have hh := hf ρ hρ
       simpa only [eval_foldl_eq_foldr, c_eval] using hh
-  | forRangeDown _ _ _ _ _ _ _ _ _ _ _ _ _ hc ih =>
+  | forRangeDown _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ hc ih =>
+      exact hc.fold (by simpa using List.nodup_range) ih
+  | forRangeH_exact _ _ _ _ _ _ _ _ _ _ _ _ _ hc ih =>
+      have hf := hc.fold List.nodup_range ih
+      intro ρ hρ
+      have hh := hf ρ hρ
+      simpa only [eval_foldl_eq_foldr, c_eval] using hh
+  | forRangeDown_exact _ _ _ _ _ _ _ _ _ _ _ _ hc ih =>
       exact hc.fold (by simpa using List.nodup_range) ih
 
 #verify_clean FormalRV.QParamSpecPPM.PendingCertificate.Certificate.graph

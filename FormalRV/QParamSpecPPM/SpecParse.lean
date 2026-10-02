@@ -33,7 +33,7 @@
   `define`d function as the number ZERO: `ensures {{ Σ x < 2^n . l1Update(n, s, α)(x) * … }}`
   denotes the ZERO VECTOR, and the "obligation" says the gadget annihilates the state.  Measured on
   this corpus before `QppmFile.defines` existed: **65 of 126 transferred triples** had at least one
-  unresolved call, including **all 8 of `20_Grover`'s**.  Nothing textual could see it —
+  unresolved call, including **all 8 of `Grover`'s**.  Nothing textual could see it —
   `CheckQppmClauseTransfer` was byte-green throughout, because the text was never the problem.
 
   §3 therefore REFUSES a block with an unresolved name instead of returning it, and `qppm_spec_def`
@@ -42,6 +42,9 @@
 import FormalRV.QParamPPM.File
 import FormalRV.QParamSpec.QParamParser
 import FormalRV.QParamSpec.Core.SourceLoad
+import FormalRV.QParamSpecPPM.CompilationChecks
+import FormalRV.QParamSpecPPM.OutcomeErrorSurface
+import FormalRV.QParamSpec.Core.ProgramSource
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -101,13 +104,16 @@ def normOps (l : String) : String := l.replace "·" "*"
 than restating it; two copies of a slicer is how a checker comes to agree with a bug instead of
 catching it, which is the reasoning `SourceSpecs.lean` already gives for itself. -/
 def semanticLines (lines : List String) : List String × List String :=
-  let keep := lines.filter (fun l => !l.trimAscii.toString.startsWith "resource")
+  -- Join before removing a resource column: its continuation lines belong to that column.
+  let joined := logicalLines (specKeywords ++ ["∀", "∃", "verify"]) lines
+  let keep := (CompilationChecks.semanticPart joined).filter
+    (fun l => !l.trimAscii.toString.startsWith "resource")
   (keep.map (fun l => normOps (cutWithin l).1), keep.filterMap (fun l => (cutWithin l).2))
 
 /-! ## §2 THE ARTIFACT'S OWN ENVIRONMENT -/
 
 /-- Fold the artifact's own `define` lines into the two environments `SExpr.evalF` and
-`SProp'.holds` consult.  ⚠ `logicalLines` first: a `define` body may wrap, and `20_Grover`'s
+`SProp'.holds` consult.  ⚠ `logicalLines` first: a `define` body may wrap, and `Grover`'s
 `grvAmp` does. -/
 def envOf (f : QppmFile) : Except String (DefEnv × PDefEnv) := do
   let defLines := logicalLines ["define"] f.defines
@@ -168,6 +174,7 @@ partial def namesE : SExpr → Names
 def namesBand : Band → Names
   | .range _ lo hi     => namesE lo ++ namesE hi
   | .strided _ lo hi s => namesE lo ++ namesE hi ++ namesE s
+  | .mapped _ _ count position => namesE count ++ namesE position
   | .one _ e           => namesE e
 
 partial def namesW : Writer → Names
@@ -223,17 +230,50 @@ def unresolved (f : QppmFile) (de : DefEnv) (b : SpecBlock) : Names :=
 
 /-! ## §4 THE PARSE -/
 
+/-- One parsed definition environment for all rows of the same artifact. -/
+structure PreparedFile where
+  private mk ::
+  file : QppmFile
+  defs : DefEnv
+  context : PCtx
+
+def prepareFile (f : QppmFile) : Except String PreparedFile := do
+  let (de, pde) ← envOf f
+  return ⟨f, de, { amps := f.amps, pdefs := pde }⟩
+
+/-- Validate quantum suffix placement before `semanticLines` extracts it. Otherwise a bound
+written on `assumes` could be removed there and silently attached to `ensures`. The shared
+source/PPM suffix reader also refuses malformed, empty and duplicate annotations. -/
+def checkQuantumSuffixes (pc : PCtx) (lines : List String) : Except String Unit := do
+  let mut seen := false
+  for line in logicalLines (specKeywords ++ ["∀", "∃", "verify"]) lines do
+    let t := line.trimAscii.toString
+    let (_, error, _) ← splitQuantumError pc t
+    if error.isSome then
+      let (_, rest) ← peelBinders pc t
+      if !rest.trimAscii.toString.startsWith "ensures" then
+        throw "quantum budget is outside the ensures clause"
+      if seen then throw "duplicate quantum budget"
+      seen := true
+
 /-- ★★★ **THE `.qppm`'s OWN `spec <unit>:` BLOCK, AS A `SpecBlock`** — the thing
 `QParamMeaning.specTriple` consumes, built from this artifact's lines against this artifact's
 `amps`/`define` table, and REFUSED if any name in it would denote `0`. -/
-def blockOf (f : QppmFile) (unit : String) : Except String (SpecBlock × DefEnv) := do
-  let (de, pde) ← envOf f
-  let pc : PCtx := { amps := f.amps, pdefs := pde }
+private def blockWithOutcomePrepared (prepared : PreparedFile) (unit : String) :
+    Except String (SpecBlock × DefEnv × Option SExpr) := do
+  let f := prepared.file
+  let de := prepared.defs
+  let pc := prepared.context
   match f.specs.find? (fun s => s.1 == unit) with
   | none =>
       throw s!"no `spec {unit}:` block (this artifact declares: {f.specs.map Prod.fst})"
   | some (_, lines) =>
-      let (sem, bounds) := semanticLines lines
+      let checks ← CompilationChecks.read lines
+      if !checks.isEmpty then
+        let _ ← CompilationChecks.readComplete lines
+      let _ ← checkQuantumSuffixes pc lines
+      let (outcomeSem, outcomeError) ← OutcomeErrorSurface.read pc lines
+      let (sem, bounds) := semanticLines outcomeSem
       let b0 ← parseSpecBlock pc unit sem
       -- ★★★★ **ATTACH THE `within ||.|| <= e` BOUND** (2026-08-25).  It used to be cut and DROPPED,
       --   so an artifact saying "within ε" produced a block asserting the EXACT ket and
@@ -262,11 +302,63 @@ allows one, on the `ensures` line."
         throw s!"spec `{unit}` mentions names this artifact cannot resolve — each would denote 0 \
 at `SExpr.evalF`: defines {u.apps}, amplitude families {u.amps}.  The `.prog` declares them; the \
 artifact must carry them (`QppmFile.defines`/`QppmFile.amps`)."
-      return (b, de)
+      return (b, de, outcomeError)
+
+def blockOf (f : QppmFile) (unit : String) : Except String (SpecBlock × DefEnv) := do
+  let (b, de, _) ← blockWithOutcomePrepared (← prepareFile f) unit
+  return (b, de)
+
+/-- Validate a selected row using the same prepared file, including its probability budget. -/
+def checkedBlockWithOutcomePrepared (prepared : PreparedFile) (unit : String) :
+    Except String (SpecBlock × DefEnv × List CompilationChecks.Check × Option SExpr) := do
+  let f := prepared.file
+  if (f.specs.filter (fun s => s.1 == unit)).length != 1 then
+    throw s!"expected exactly one `spec {unit}:` block"
+  let (b, de, outcomeError) ← blockWithOutcomePrepared prepared unit
+  let some (_, lines) := f.specs.find? (fun s => s.1 == unit)
+    | throw s!"no `spec {unit}:` block"
+  return (b, de, ← CompilationChecks.readComplete lines, outcomeError)
+
+/-- Strict proof entry: declarations and state assertions come from the same target block.
+Legacy rows without compilation clauses remain readable by `blockOf`, but cannot enter here. -/
+def checkedBlockOf (f : QppmFile) (unit : String) :
+    Except String (SpecBlock × DefEnv × List CompilationChecks.Check) := do
+  if (f.specs.filter (fun s => s.1 == unit)).length != 1 then
+    throw s!"expected exactly one `spec {unit}:` block"
+  let (b, de, checks, _) ← checkedBlockWithOutcomePrepared (← prepareFile f) unit
+  return (b, de, checks)
+
+/-- Companion strict entry retaining the separately parsed probability-error annotation.
+The old triple API remains available for consumers of the quantum column alone. -/
+def checkedBlockWithOutcomeOf (f : QppmFile) (unit : String) :
+    Except String (SpecBlock × DefEnv × List CompilationChecks.Check × Option SExpr) := do
+  if (f.specs.filter (fun s => s.1 == unit)).length != 1 then
+    throw s!"expected exactly one `spec {unit}:` block"
+  checkedBlockWithOutcomePrepared (← prepareFile f) unit
+
+def checkedBlockOfFile (path unit : String) :
+    IO (SpecBlock × DefEnv × List CompilationChecks.Check) := do
+  let txt ← FormalRV.ProgramSource.readText path
+  let f ← match Parser.parseFile txt with
+    | .error e => throw <| IO.userError s!"{path}: {e}"
+    | .ok f => pure f
+  match checkedBlockOf f unit with
+  | .error e => throw <| IO.userError s!"{path}: {e}"
+  | .ok r => return r
+
+def checkedBlockWithOutcomeOfFile (path unit : String) :
+    IO (SpecBlock × DefEnv × List CompilationChecks.Check × Option SExpr) := do
+  let txt ← FormalRV.ProgramSource.readText path
+  let f ← match Parser.parseFile txt with
+    | .error e => throw <| IO.userError s!"{path}: {e}"
+    | .ok f => pure f
+  match checkedBlockWithOutcomeOf f unit with
+  | .error e => throw <| IO.userError s!"{path}: {e}"
+  | .ok r => return r
 
 /-- Read a `.qppm` from disk and take one unit's block. -/
 def blockOfFile (path unit : String) : IO (SpecBlock × DefEnv) := do
-  let txt ← IO.FS.readFile path
+  let txt ← FormalRV.ProgramSource.readText path
   match Parser.parseFile txt with
   | .error e => throw <| IO.userError s!"{path}: REFUSED BY ITS OWN READER — {e}"
   | .ok f    =>
@@ -285,7 +377,7 @@ two commands, so a consumer can pair one file's block with another file's `defin
 nothing notices.  Here the block and its `DefEnv` come out of ONE `blockOf` call on ONE artifact,
 so the pairing cannot be got wrong. -/
 
-/-- `qppm_spec_def nparH from "FormalRV/Examples/Primer/01_primer.qppm" for "nparH"` declares
+/-- `qppm_spec_def nparH from "FormalRV/Examples/Primer/primer.qppm" for "nparH"` declares
 `nparH : SpecBlock` and `nparH_defs : DefEnv` as the parse of that artifact's own `spec nparH:`
 block and its own `define` table. -/
 syntax (name := qppmSpecDef) "qppm_spec_def " ident " from " str " for " str : command
@@ -303,6 +395,36 @@ def elabQppmSpecDef : CommandElab := fun stx => do
         Lean.addAndCompile (.defnDecl {
           name := (← getCurrNamespace) ++ (nm.getId.appendAfter "_defs"), levelParams := []
           type := mkConst ``DefEnv, value := toExpr de, hints := .abbrev, safety := .safe })
+  | _ => throwUnsupportedSyntax
+
+/-- Reflect the exact target row, its definitions, and its complete compilation declarations.
+The generated `_checks` constant is a list of obligations, never a proof of them. -/
+syntax (name := qppmCompilationDef)
+  "qppm_compilation_def " ident " from " str " for " str : command
+
+open Lean.Elab.Command in
+@[command_elab qppmCompilationDef]
+def elabQppmCompilationDef : CommandElab := fun stx => do
+  match stx with
+  | `(qppm_compilation_def $nm:ident from $path:str for $u:str) => do
+      let (b, de, checks, outcomeError) ←
+        liftM (m := IO) (checkedBlockWithOutcomeOfFile path.getString u.getString)
+      liftTermElabM do
+        let name := (← getCurrNamespace) ++ nm.getId
+        Lean.addAndCompile (.defnDecl {
+          name, levelParams := [], type := mkConst ``SpecBlock, value := toExpr b,
+          hints := .abbrev, safety := .safe })
+        Lean.addAndCompile (.defnDecl {
+          name := name.appendAfter "_defs", levelParams := [], type := mkConst ``DefEnv,
+          value := toExpr de, hints := .abbrev, safety := .safe })
+        Lean.addAndCompile (.defnDecl {
+          name := name.appendAfter "_checks", levelParams := [],
+          type := mkApp (mkConst ``List [0]) (mkConst ``CompilationChecks.Check),
+          value := toExpr checks, hints := .abbrev, safety := .safe })
+        Lean.addAndCompile (.defnDecl {
+          name := name.appendAfter "_outcomeError", levelParams := [],
+          type := mkApp (mkConst ``Option [0]) (mkConst ``SExpr),
+          value := toExpr outcomeError, hints := .abbrev, safety := .safe })
   | _ => throwUnsupportedSyntax
 
 end FormalRV.QParamSpecPPM.SpecParse

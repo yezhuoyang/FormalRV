@@ -4,7 +4,7 @@
   **⚠⚠⚠⚠ `specTriple`'s WRITER ARM IS SATISFIED BY A PROGRAM THAT ANNIHILATES THE STATE — and an
   out-of-range record wire produces exactly that.**
 
-  Found while asking whether `10_DJ.qppm`'s spec can be proved.  It can be *approached*; what this
+  Found while asking whether `DJ.qppm`'s spec can be proved.  It can be *approached*; what this
   file records is that a GREEN writer-arm row is weaker evidence than it looks, and by how much.
 
   ## THE CHAIN, IN THREE STEPS
@@ -34,9 +34,9 @@
   `nparH` case, `Examples/Primer/NparHPPMSpecSat.lean` §5).  **The hole is exactly the writer arm**
   — which is the arm DJ, Grover and MeasAdder all use, i.e. the corpus's main rows.
 
-  ## ⚠⚠ WHY THIS WAS NOT HYPOTHETICAL: `10_DJ`'s OLD `requires` ADMITTED SUCH A POINT
+  ## ⚠⚠ WHY THIS WAS NOT HYPOTHETICAL: `DJ`'s OLD `requires` ADMITTED SUCH A POINT
 
-  `10_DJ.prog` declares `program dj[q: n + 1, c: n]`, so the parser places the record band
+  `DJ.prog` declares `program dj[q: n + 1, c: n]`, so the parser places the record band
   immediately above the qubits: slot `i` is wire `n + 1 + i`, and the band is `[n+1, 2n+1)`.  Its
   `requires` USED TO read (pre-2026-09-01; that text now survives only in the git index)
 
@@ -55,13 +55,13 @@
   and `specSat`/`ppmSpecSat` — which quantify over EVERY point `requires` admits — did not follow
   from it.
 
-  ⇒ **THE GAP WAS IN THE SPEC, NOT IN THE PROGRAM.**  The repair is upstream, in `10_DJ.prog`'s
+  ⇒ **THE GAP WAS IN THE SPEC, NOT IN THE PROGRAM.**  The repair is upstream, in `DJ.prog`'s
   `requires`, not here (a `.qppm` is compiler output; hand-editing it would break "the artifact is
-  the compilation").  ✅ LANDED 2026-09-01, by the owner — `10_DJ.prog:52` now reads
+  the compilation").  ✅ LANDED 2026-09-01, by the owner — `DJ.prog:52` now reads
 
       0 < n  ∧  n + 1 + n ≤ dim  ∧  12*n + 8 ≤ dim  ∧  a < 2^n
 
-  (record band, then the compiler's band), `10_DJ.qppm:674` carries the same line, and
+  (record band, then the compiler's band), `DJ.qppm:674` carries the same line, and
   `Examples/DJ/PPMProof.lean` derives `hfit` from it (`dj_fit_from_requires`, :134).  What this
   file proves is unchanged: the writer arm still cannot see a zero channel.  The repair removes
   the points THIS SECTION exhibits — the source record band `[n+1, 2n+1)`.  ⚠ WHETHER IT REMOVES

@@ -8,7 +8,7 @@
 
   A `.qppm` obligation cannot be discharged by showing the compiled program has the SAME channel as
   the source: the compiled program acts on wires the source never touches.  Measured on the shipped
-  `10_DJ.qppm`: **214 `anc[…]` and 281 `m[…]` mentions.**  A `|Y+⟩` preparation puts an ancilla in a
+  `DJ.qppm`: **214 `anc[…]` and 281 `m[…]` mentions.**  A `|Y+⟩` preparation puts an ancilla in a
   non-`|0⟩` state; a `measure … -> m[k]` leaves an outcome on a record wire.  So
   `c_eval Cp = c_eval Cs` is FALSE, and a transport resting on it is vacuous — this file exists
   because an earlier version of `DJPPMStatus` shipped exactly that.
@@ -41,7 +41,7 @@
 
   It does not compute any gadget's channel.  Gap 1 is now **one leaf-local hypothesis** —
   `hLower : ∀ ρ, c_eval Cp ρ = J (c_eval Cs ρ)` — instead of an unstructured "the channels agree",
-  and for `10_DJ` every OTHER hypothesis is discharged (`DJPPMStatus`).  Supplying `hLower` still
+  and for `DJ` every OTHER hypothesis is discharged (`DJPPMStatus`).  Supplying `hLower` still
   needs the `quarterRot` gadget's channel identity at arbitrary wires and a composition rule along
   the chain.  ◻ OWED.
 
@@ -189,7 +189,7 @@ theorem ppmSpecSat_of_resourceLocal
     {src : VarEnv → Circ}
     -- ⚠⚠⚠ `J` IS INDEXED BY THE ENVIRONMENT AS WELL AS `dim`, AND EVERY HYPOTHESIS BELOW IS
     --     GUARDED BY `b.pre`.  Both were free before 2026-09-03, and that made this interface
-    --     VACUOUS for `10_DJ`: at `dim = 0` an unguarded `∀ dim c, WriterAvoids …` demands
+    --     VACUOUS for `DJ`: at `dim = 0` an unguarded `∀ dim c, WriterAvoids …` demands
     --     `w < 0` of the single wire a `Band.one` names
     --     (`Examples/DJ/PPMProof.dj_hAvoid_unguarded_is_unsat`), and an unguarded `hLower` is
     --     refuted by trace (one `J` cannot serve both an `n` whose compiled records fit and one
@@ -198,8 +198,8 @@ theorem ppmSpecSat_of_resourceLocal
     --     guard costs nothing.
     (J : (dim : Nat) → VarEnv → DensityMat dim → DensityMat dim)
     -- (0) ⚠ NO BINDER PREFIX.  `underBinders` introduces a `∀ j < e` and the junk argument would
-    --     have to run under it.  Every block this interface is for (`10_DJ`, `20_Grover`,
-    --     `30_MeasAdder`) has `binders = []`, so the restriction is a STATED hypothesis rather
+    --     have to run under it.  Every block this interface is for (`DJ`, `Grover`,
+    --     `MeasAdder`) has `binders = []`, so the restriction is a STATED hypothesis rather
     --     than a case swept under a `simp`.
     (hbind : b.binders = [])
     -- (1) the compiled channel IS the source's, up to `J`

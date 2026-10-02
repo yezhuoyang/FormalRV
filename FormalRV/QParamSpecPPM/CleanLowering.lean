@@ -5,7 +5,7 @@
   FALSE for every real rotation gadget.**
 
   `LoweringComposition.LowersUpToJunk Cp Cs J` quantifies over EVERY input `ρ`.  A compiled
-  rotation gadget reads its measurement-ancilla and record wires — `10_DJ`'s `quarterRot` writes
+  rotation gadget reads its measurement-ancilla and record wires — `DJ`'s `quarterRot` writes
   three records `m[base], m[base+1], m[base+2]` and measures `anc[0]` twice — and a DIRTY record
   inverts the frame correction: with `m[base+1] = |1⟩` on input the gadget applies `Z_Q · S`
   instead of `S`, a state distinguishable on the data wire.  No junk `J` supported away from the
@@ -231,7 +231,7 @@ precondition must survive).  Both range over `l`; the `j ≠ k` guard is what a 
 supplies at the cons step.
 
 ★ `hpres` IS THE STRONG FORM: step `k` runs on an input clean on ITS OWN wire set `W k` AS WELL
-AS on `W j`.  The weak form (only `CleanOn (W j)`) is unprovable for a SHARED wire — `10_DJ`'s
+AS on `W j`.  The weak form (only `CleanOn (W j)`) is unprovable for a SHARED wire — `DJ`'s
 `H` cells all measure into the same ancilla `M`, so `M ∈ W j` for every `j`, and step `k` keeps
 `M` clean only when its own records are clean too (that is what the leaf equation gives).  The
 seed `A` delivers every step's precondition, so the cons step has both. -/

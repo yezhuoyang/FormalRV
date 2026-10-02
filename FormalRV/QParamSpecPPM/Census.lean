@@ -132,13 +132,13 @@ def someGadgetHas (f : QppmFile) (w : QParamPPMAST → Nat) : Bool :=
 /-! ## §B′ ⚠⚠⚠ **THE FIVE WALKS ARE BLIND TO `.call`, AND ON A PAPER PROGRAM THAT IS FATAL**
 
 `QParamPPMAST.call` (`Descent/QParamPPM.lean:308`) matches none of the arms above, so it falls to
-`| _ => 0`.  For `10_DJ` that is harmless — its program is `H`/`X`/`CNOT`/`measure` written INLINE
+`| _ => 0`.  For `DJ` that is harmless — its program is `H`/`X`/`CNOT`/`measure` written INLINE
 with a single call — and `DJTransport` pairs each `= 0` with a per-gadget companion.
 
-**IT IS NOT HARMLESS FOR THE PAPERS.**  Measured 2026-08-24: `60_GE2021`'s program body is nothing
+**IT IS NOT HARMLESS FOR THE PAPERS.**  Measured 2026-08-24: `GE2021`'s program body is nothing
 but calls, and `approxSources` scores it **0** — while six of its gadgets approximate
 (`cuccaroMAJ`, `cuccaroUMA`, `unaryQROMSegCoh`, `powerProduct`, `gIdealIQFTRead`,
-`gExpWindowRead`) and four prepare distilled `|T⟩`.  `70_Gidney2025` scores **0** the same way,
+`gExpWindowRead`) and four prepare distilled `|T⟩`.  `Gidney2025` scores **0** the same way,
 with magic in `gidneyFirst`/`gidneyInterior`/`gidneyLast`/`powerProduct`.
 
 ⇒ **`approxSources f.prog = 0` ON A PAPER ARTIFACT IS THE `magicCount`-`call`-arm DEFECT AGAIN**,
@@ -162,7 +162,7 @@ in the reachability sense; `fileCensus f w = 0` says the constructor occurs nowh
 all, which is a stronger and simpler claim than "no run reaches one".
 
 ⚠ A fuel-bounded call-following version would UNDER-count on exhaustion, and `unaryQROMSegCoh`
-(`60_GE2021.prog:582`) is genuinely recursive — an under-count in the direction of `= 0` is the
+(`GE2021.prog:582`) is genuinely recursive — an under-count in the direction of `= 0` is the
 one error mode that must not be available here. -/
 def fileCensus (f : QppmFile) (w : QParamPPMAST → Nat) : Nat :=
   w f.prog + (f.gadgets.map (fun g => w g.body)).foldl (· + ·) 0

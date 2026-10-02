@@ -1,0 +1,72 @@
+import FormalRV.Compile.ReservationTraversal
+
+/-! Uniform resource envelopes for recursive calls. A level reserves its own storage followed
+by disjoint child regions; the number of children includes retained-loop multiplicity.
+These arithmetic laws apply independently to every virtual resource namespace. -/
+namespace FormalRV.Compile.RecursiveResourceEnvelope
+
+def nodes (children : Nat) : Nat → Nat
+  | 0 => 1
+  | depth + 1 => 1 + children * nodes children depth
+
+def width (cost children depth : Nat) : Nat := cost * nodes children depth
+
+theorem unary (depth : Nat) : nodes 1 depth = depth + 1 := by
+  induction depth with
+  | zero => rfl
+  | succ depth ih => simp [nodes, ih, Nat.add_comm]
+
+theorem binary (depth : Nat) : nodes 2 depth = 2 ^ (depth + 1) - 1 := by
+  induction depth with
+  | zero => rfl
+  | succ depth ih =>
+      rw [nodes, ih, pow_succ]
+      have positive : 0 < 2 ^ (depth + 1) := pow_pos (by decide) _
+      omega
+
+theorem step (cost children depth : Nat) :
+    width cost children (depth + 1) = cost + children * width cost children depth := by
+  simp only [width, nodes, Nat.mul_add, Nat.mul_one]
+  congr 1
+  ac_rfl
+
+def childBase (base cost children depth child : Nat) : Nat :=
+  base + cost + child * width cost children depth
+
+theorem local_before_child (base cost children depth child : Nat) :
+    base + cost ≤ childBase base cost children depth child := Nat.le_add_right _ _
+
+theorem child_inside (base cost children depth child : Nat) (present : child < children) :
+    childBase base cost children depth child + width cost children depth ≤
+      base + width cost children (depth + 1) := by
+  have bound := Nat.mul_le_mul_right (width cost children depth)
+    (show child + 1 ≤ children by omega)
+  rw [Nat.add_mul, Nat.one_mul] at bound
+  rw [step]
+  unfold childBase
+  omega
+
+theorem children_disjoint (base cost children depth first second : Nat)
+    (order : first < second) :
+    childBase base cost children depth first + width cost children depth ≤
+      childBase base cost children depth second := by
+  have bound := Nat.mul_le_mul_right (width cost children depth)
+    (show first + 1 ≤ second by omega)
+  rw [Nat.add_mul, Nat.one_mul] at bound
+  unfold childBase
+  omega
+
+theorem underestimated_binary_child (cost : Nat) (positive : 0 < cost) :
+    cost * (1 + 1) < width cost 2 1 := by
+  simp [width, nodes]
+  omega
+
+#verify_clean unary
+#verify_clean binary
+#verify_clean step
+#verify_clean local_before_child
+#verify_clean child_inside
+#verify_clean children_disjoint
+#verify_clean underestimated_binary_child
+
+end FormalRV.Compile.RecursiveResourceEnvelope

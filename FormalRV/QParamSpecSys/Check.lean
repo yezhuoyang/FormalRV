@@ -4,8 +4,8 @@
   **`#sys_resource "…/f.sysprog"` — RUN THE SYSTEM-LEVEL OBLIGATION AT BUILD TIME.**
 
   Why a command rather than a `#guard` over a bound term: `sys_def` reflects a listing through
-  `ToExpr`, and the two largest shipped listings (`60_GE2021`, 9,350 instructions;
-  `70_Gidney2025`, 5,170) overflow the elaborator's stack as terms.  They are exactly the listings
+  `ToExpr`, and the two largest shipped listings (`GE2021`, 9,350 instructions;
+  `Gidney2025`, 5,170) overflow the elaborator's stack as terms.  They are exactly the listings
   whose resource figures matter most.  This command streams instead — it parses, counts, checks and
   stores nothing — so the obligation runs on the whole corpus rather than on the part that fits.
 
@@ -39,6 +39,9 @@ def elabSysResource : CommandElab := fun stx => do
   match stx with
   | `(#sys_resource $path:str $[with $v:ident = $n:num]?) => do
       let p := path.getString
+      logInfo "Resource report only: legacy liveness and loop projections do not certify \
+        allocation/release or syscall completeness. Use VerifiedResources.FileCertificate \
+        for the strict supported-region resource and protocol certificate."
       -- ★ THE PARAMETER POINT, from the command itself — now an OVERRIDE, not the only source.
       let binds : List (String × Nat) :=
         match v, n with
@@ -65,7 +68,9 @@ def elabSysResource : CommandElab := fun stx => do
         --   computed at a different distance than the one the listing was compiled at is the
         --   mispricing `system-layer` errata already found (a d=27 schedule priced as d=51);
         --   re-reading it inline at each use is how two figures in one report come to differ.
-        let ms := parseBlockKV "machine" src
+        let ms ← match parseMachineUnits src with
+          | .ok fields => pure fields
+          | .error error => throwError "{error}"
         -- ★★★ THE TIMING PARAMETERS ARE THE PARSED ONES.  ⚠ `paramsOf` is `none` when the block
         --    omits an atomic latency, and that is a REFUSAL — the checker must not supply a
         --    duration the artifact did not declare.
@@ -103,7 +108,9 @@ def elabSysResource : CommandElab := fun stx => do
           throwError s!"#sys_resource: {p} MISSTATES its resource — {String.intercalate "; " bad}"
         -- (1b) ★★ THE SIX SYSTEM PARAMETERS.  A declared peak that disagrees with the computed one
         --      is refused exactly as a declared count is — same mechanism, different KIND of number.
-        let ss := parseBlockKV "spec" src
+        let ss ← match parseNamedResourceSpecs src with
+          | .ok fields => pure fields
+          | .error error => throwError "{error}"
         if !specSpecOK P env rp ss then
           let bad := (specKeys P env rp).filterMap (fun kv =>
             match declared ss kv.1 with
@@ -162,7 +169,7 @@ def elabSysResource : CommandElab := fun stx => do
         --      ⚠⚠ A patch is protected by being MEASURED, not by being allocated.  A listing that
         --      names a logical qubit and does not cover it with an `idle_extract` is describing a
         --      qubit that is decohering — and its decoder demand is under-reported by the live-patch
-        --      count, which is how `20_Grover` came to claim `peak_decoders: 1` while holding ~76
+        --      count, which is how `Grover` came to claim `peak_decoders: 1` while holding ~76
         --      patches live.
         if !idleExtractOK env rp then
           throwError s!"#sys_resource: {p} leaves {uncoveredPatches env rp} LOGICAL QUBITS WITHOUT                         IDLE EXTRACTION — it names {patchesNamed env rp} patches and covers                         {idleCover env rp}.  Every live logical qubit is extracted and decoded                         every round; add `idle_extract patches=… rounds=…`."

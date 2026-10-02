@@ -23,7 +23,7 @@ fact the row has (the `assumes` ket pins every unnamed wire to `|0⟩`, and `Cs`
 band) but an arbitrary `σ` lacks.  A `∀ σ` version would be a false generalisation
 (`QuarterRotPin.mzInto_not_identity_on_dirty`).
 
-⚠ `hbind : b.binders = []` — every block this rail serves (`nparH` in both `01_primer` and `10_DJ`)
+⚠ `hbind : b.binders = []` — every block this rail serves (`nparH` in both `primer` and `DJ`)
 opens with no `∀` prefix; a binder-carrying block would need the `underBinders_mp1` route of
 `Rail.specTriple_of_conjugation`, and is not needed yet.
 

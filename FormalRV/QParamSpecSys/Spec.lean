@@ -41,6 +41,8 @@ import FormalRV.QParamSys.FromSys
 --    modules re-modelling the same quantities with figures that contradict each other.  See
 --    `machineSupply`.
 import FormalRV.System.Machine
+import FormalRV.QParamSpecSys.MachineUnits
+import FormalRV.QParamSpecSys.NamedResourceSpec
 
 namespace FormalRV.QParamSpecSys
 
@@ -92,7 +94,7 @@ def kindCost (k : SysOpKind) : SysCost :=
   let base : SysCost := { SysCost.zero with ops := 1, syscalls := opSyscalls k }
   match k with
   | .measure _        => { base with measures := 1 }
-  | .decodeSyndrome _ => { base with decodes := 1 }
+  | .decodeSyndrome _ | .decodeSyndromeInput _ _ => { base with decodes := 1 }
   | .requestMagic _   => { base with magic := 1 }
   | .gate1q _         => { base with gate1q := 1 }
   | .gate2q _         => { base with gate2q := 1 }
@@ -108,6 +110,7 @@ def kindCost (k : SysOpKind) : SysCost :=
   --   `request_magic` before it already paid for - counting it again would double the magic
   --   column.  `ppm_rotate` DECLARES its own `magic=`, so it is a draw.
   | .ppmRotate _ _ _ _ => { base with magic := 1 }
+  | .ppmRotateNeg _ _ _ _ => { base with magic := 1 }
   -- ⚠⚠ COUNTED AS **ONE** INSTRUCTION, NOT AS `patches * rounds` DECODES.  `SysCost` is a `Nat`
   --   record and `patches` is an `IdxExpr`; multiplying here would need a parameter point, which
   --   `costOf` does not take.  ★ The per-patch figure IS available — `idleDecodes` below, at an
@@ -119,7 +122,7 @@ def kindCost (k : SysOpKind) : SysCost :=
 
 A `.sysprog` is a RIGHT-NESTED `seq` spine one node deep per instruction, so the obvious structural
 walk `costOf (.seq a b) = add (costOf a) (costOf b)` recurses once per instruction.  At 9,350
-instructions that survived; at 9,728 — after `60_GE2021` gained its 378 `request_magic` calls — it
+instructions that survived; at 9,728 — after `GE2021` gained its 378 `request_magic` calls — it
 overflowed the stack (Windows `0xC0000409`) and the whole obligation went dark on the largest
 listing in the corpus, which is exactly the one whose numbers matter most.
 
@@ -171,6 +174,14 @@ def substOp (σ : List (String × IdxExpr)) (o : SysOp) : SysOp :=
   { o with
     kind := match o.kind with
             | .decodeSyndrome r => .decodeSyndrome (substIdx σ r)
+            | .decodeSyndromeInput r input => .decodeSyndromeInput (substIdx σ r) (substIdx σ input)
+            | .requestAncilla n => .requestAncilla (substIdx σ n)
+            | .releaseAncilla n => .releaseAncilla (substIdx σ n)
+            | .ppmRotate e m r b =>
+                .ppmRotate (substIdx σ e) (substIdx σ m) (substIdx σ r) (substIdx σ b)
+            | .ppmRotateNeg e m r b =>
+                .ppmRotateNeg (substIdx σ e) (substIdx σ m) (substIdx σ r) (substIdx σ b)
+            | .idleExtract p r => .idleExtract (substIdx σ p) (substIdx σ r)
             | k => k
     -- ⚠⚠ `q.pauli` IS CARRIED, NOT REBUILT AS `none`.  `Site` gained a fourth field and the
     --   anonymous constructor does not fill defaults, so the compiler demanded a fourth argument
@@ -199,6 +210,9 @@ def substProg (σ : List (String × IdxExpr)) (off : IdxExpr) : SysProg → SysP
   | .skip => .skip
   | .op o => .op (substOp σ { o with startAt := ⟨.add off o.startAt.value, o.startAt.unit⟩ })
   | .seq a b => .seq (substProg σ off a) (substProg σ off b)
+  | .guard records body =>
+      .guard (records.map fun b => ⟨substIdx σ b.base, substIdx σ b.hi, b.reg⟩)
+        (substProg σ off body)
   | .forRange v lo hi per body =>
       .forRange v (substIdx σ lo) (substIdx σ hi)
         ⟨substIdx σ per.value, per.unit⟩
@@ -236,13 +250,13 @@ This is the `expand1`/`expand` shape `Circ` already uses one layer down, for the
 
 ⚠⚠⚠ `QParamSys.Parser` NOW ADMITS A SELF-CALL, and it had to: `unaryQROMSegCoh`, the
 address-decode tree of a unary QROM, calls itself twice per level, and while the parser refused
-that BOTH `60_GE2021.sysprog` and `80_CainXu2026.sysprog` were unreadable — so any obligation
+that BOTH `GE2021.sysprog` and `CainXu2026.sysprog` were unreadable — so any obligation
 believed to have been discharged against them was discharged against something this reader could
 not parse.
 
 ★ BUT `resolveStep` MUST NOT FOLLOW A SELF-CALL.  Inlining it does not terminate, and the fuel does
 not save you: `resolveStep` inlines EVERY call at once, so a gadget with two self-calls DOUBLES on
-each of `resolveFuel = |G| + 1` steps.  MEASURED on the acyclic `70_Gidney2025` — whose call graph
+each of `resolveFuel = |G| + 1` steps.  MEASURED on the acyclic `Gidney2025` — whose call graph
 is depth 13 and merely deep, not cyclic — `resolveStep` grows 217 → 1945 → 6517 → 19482 nodes and
 the fixed point is **434 163 instructions**.  With a self-loop there is no fixed point at all.
 
@@ -272,6 +286,7 @@ def resolveStep (G : List SysGadget) (R : List String) : SysProg → SysProg
   | .skip => .skip
   | .op o => .op o
   | .seq a b => .seq (resolveStep G R a) (resolveStep G R b)
+  | .guard records body => .guard records (resolveStep G R body)
   | .forRange v lo hi per body => .forRange v lo hi per (resolveStep G R body)
   | .call nm args t =>
       -- ★ A RECURSIVE CALLEE IS LEFT ALONE.  See the note above `callsItself`.
@@ -328,7 +343,7 @@ def logicalOps (p : SysProg) : Nat :=
 /-- Instructions naming at least one PHYSICAL qubit — data or syndrome ancilla.
 
 ⚠⚠ THESE TWO DO NOT SUM TO `ops`, AND THE GAP IS A FINDING.  An instruction naming NO SITE AT ALL is
-in neither census, and the shipped corpus has some: `10_DJ` carries SIX (`measure []`,
+in neither census, and the shipped corpus has some: `DJ` carries SIX (`measure []`,
 `decode_syndrome []`), which come from `PPMStmt.record` statements whose `stmtQubits` is empty — a
 record names classical slots and touches no qubit, so the lowering emitted a merge and a decode over
 nothing.  `siteless` counts them rather than letting the two columns quietly not add up. -/
@@ -389,7 +404,7 @@ def volumeOf (env : String → Nat) (p : SysProg) : Volume :=
 `gate2q` at `d`, `measure` at `d`, `route` at `d + 3n` — every duration in units of a surface-code
 round.  That is the LOGICAL cost model, and it is wrong here twice over:
 
-1. **THE LISTINGS ARE PHYSICAL.**  A census of `10_DJ` finds `H`, `CNOT`, `measure`,
+1. **THE LISTINGS ARE PHYSICAL.**  A census of `DJ` finds `H`, `CNOT`, `measure`,
    `alloc_ancilla`, `route`, `decode_syndrome`, `request_magic`, `pauli_frame_update` — and NOT ONE
    of them is a logical operation.  The `d` rounds are already unrolled into the extraction gadget's
    `for 0 ≤ r < 3` loop.  Pricing a physical CNOT at `d = 3` cycles charged it 3 µs where its own
@@ -458,11 +473,14 @@ def opHoldNs (P : SysParams) (k : SysOpKind) : Nat :=
   | .releaseAncilla _ => 0
   | .route            => P.routeLatencyNs
   | .decodeSyndrome _ => P.decoderLatencyNs
+  | .decodeSyndromeInput _ input => P.decoderLatencyNs + input.eval (fun (_ : String) ↦ 0)
   | .requestMagic _   => P.magicLatencyNs
   | .pauliFrameUpdate => P.frameUpdateNs
   -- ★ THE THREE THAT RETURN A RESOURCE cost a frame update's time - a bookkeeping write,
   --   not a physical operation.  A `seam` is a surgery and holds for a route's latency.
-  | .ppmRotate _ _ _ _ => P.magicLatencyNs
+  -- Synthesis is followed by decoding while the same operands remain live.
+  | .ppmRotate _ _ _ _ => P.magicLatencyNs + P.decoderLatencyNs
+  | .ppmRotateNeg _ _ _ _ => P.magicLatencyNs + P.decoderLatencyNs
   -- ⚠ A TRANSIT IS A MOVE BETWEEN ZONES and this corpus contains none; priced as a route, which is
   --   the same mechanism-free "bring things together" cost.  Stated rather than defaulted silently.
   -- ★ `rounds` ROUNDS OF THE SURFACE CYCLE, and the cycle is DERIVED from the atomic latencies
@@ -473,7 +491,6 @@ def opHoldNs (P : SysParams) (k : SysOpKind) : Nat :=
 /-- **THE HOLD, WHERE A SYMBOLIC FIELD CAN BE EVALUATED.**
 
 ⚠⚠⚠ `opHoldNs` TAKES NO `env`, SO `idle_extract`'s `rounds` WAS READ BY NOTHING.  A census of the
-  | .decodeSyndromeInput _ input => P.decoderLatencyNs + input.eval (fun (_ : String) ↦ 0)
 constructor found `rounds` bound as `_` at EVERY site: `kindCost`, `opHoldNs`, `occsOf`, `dropIdle`.
 It parsed, pretty-printed and round-tripped, and no code consulted it — the same
 written-in-every-listing-and-parsed-by-nothing shape `cycle_ns` had.
@@ -488,6 +505,7 @@ the opposite of what "every logical qubit is constantly extracted" means.
 reaction budget — not a per-round cost, so scaling it by `rounds` would double-count. -/
 def opHoldNsAt (P : SysParams) (env : String → Nat) (k : SysOpKind) : Nat :=
   match k with
+  | .decodeSyndromeInput _ input => P.decoderLatencyNs + input.eval env
   | .idleExtract _ r => max 1 (r.eval env) * (4 * P.gate2qNs + P.measureNs + P.resetNs)
   | k => opHoldNs P k
 
@@ -530,7 +548,7 @@ where
       -- ⚠⚠⚠ **`Time.toNs`, NOT `.value.eval` — THE UNIT IS PART OF THE NUMBER.**  This walk read
       --   the numeral and DISCARDED the unit, while `opHoldNs` returns nanoseconds; a listing
       --   timed in µs therefore had its starts read as ns and its holds in ns, compressing the
-      --   whole schedule by 1000×.  `95_ParallelExtraction_d3` peaked at **32** concurrent gates
+      --   whole schedule by 1000×.  `ParallelExtraction_d3` peaked at **32** concurrent gates
       --   and **32** routing corridors under that reading against a supply of 4 — an entirely
       --   manufactured over-subscription.  `Time.toNs` had been PROVED CORRECT at `SysProg.lean:849`
       --   and had ZERO CALLERS ON THIS RAIL, which is the shape this repo keeps finding: the fix
@@ -543,11 +561,13 @@ where
       --   unchanged: `opHoldNsAt` falls through to `opHoldNs` for all of them.
       go rest ((s, s + opHoldNsAt P env o.kind, o) :: acc)
     | (off, .seq a b) :: rest => go ((off, a) :: (off, b) :: rest) acc
+    -- Reserve the enabled branch; runtime control remains in the program AST.
+    | (off, .guard _ body) :: rest => go ((off, body) :: rest) acc
     | (off, .forRange _ lo hi period body) :: rest =>
       let n := hi.eval env - lo.eval env
       if n == 0 then go rest acc
       -- ⚠ THE PERIOD CARRIES A UNIT TOO, and a loop is where discarding it compounds by the
-      --   trip count.  `01_primer.sysprog` writes `every 47100 µs` over an ns value.
+      --   trip count.  `primer.sysprog` writes `every 47100 µs` over an ns value.
       else go ((off + (n - 1) * Time.toNs env period, body) :: rest) acc
     -- ⚠⚠ AN UNRESOLVED CALL CONTRIBUTES NO WINDOW, so `makespan` under-reports by the callee's whole
     --   span and `serialFits`/`siteExclusive` see nothing to conflict.  This walk takes no gadget
@@ -590,6 +610,7 @@ where
     | (_, .skip) :: rest => go rest acc
     | (_, .op _) :: rest => go rest acc
     | (off, .seq a b) :: rest => go ((off, a) :: (off, b) :: rest) acc
+    | (off, .guard _ body) :: rest => go ((off, body) :: rest) acc
     | (off, .forRange _ lo hi period body) :: rest =>
       let n := hi.eval env - lo.eval env
       if n == 0 then go rest acc
@@ -607,7 +628,7 @@ where
 /-- The listing's makespan: the last window to close, or the last residual call to finish.
 
 ⚠ THIS IS NOT LITERALLY `Compile.lastEndAt`, AND THE DIFFERENCE IS STATED RATHER THAN HIDDEN.
-`lastEndAt` recurses structurally on the `seq` spine — which overflows the stack on `60_GE2021` —
+`lastEndAt` recurses structurally on the `seq` spine — which overflows the stack on `GE2021` —
 and it answers **0** on a `forRange`, leaving loop bodies to `Compile.sched_forRange_ops_fit`.  This
 folds `Compile.opHold` over `opsOf` instead, so it is stack-safe and it DOES see loop bodies.
 ★ On any loop-free program the two agree, and `Pins.lean` checks that agreement against
@@ -650,6 +671,23 @@ it on listings of a few thousand instructions; `Pins.lean` records which corpora
 confuse them. -/
 abbrev Occ := Nat × Nat × List (Reg × Nat)
 
+/-- Expand an inclusive site range at one parameter point. A site without `hi` uses the
+instruction's fallback width (one for ordinary operands). Reversed ranges are empty.
+This finite checking view allocates one key per range element; it does not alter the program AST. -/
+def siteKeysAt (env : String → Nat) (fallback : Nat) (q : Site) : List (Reg × Nat) :=
+  let lo := q.idx.eval env
+  let width := match q.hi with
+    | none => fallback
+    | some hi => hi.eval env + 1 - lo
+  (List.range width).map fun i ↦ (q.reg, lo + i)
+
+/-- Actual operand keys, including an allocation/release's implicit contiguous count. -/
+def operandKeysAt (env : String → Nat) (o : SysOp) : List (Reg × Nat) :=
+  let count := match o.kind with
+    | .requestAncilla n | .releaseAncilla n => n.eval env
+    | _ => 1
+  o.qubits.flatMap (siteKeysAt env count)
+
 /-- **THE PAIRWISE CHECK, AS A TOP-LEVEL FUNCTION.**
 
 ⚠ EXTRACTED FROM INSIDE `siteExclusive`, WHERE IT WAS A `let rec` AND THEREFORE UNNAMEABLE.  A
@@ -676,7 +714,7 @@ def occsOf (P : SysParams) (env : String → Nat) (p : SysProg) : List Occ :=
   ((windows P env p).filter (fun w => match w.2.2.kind with
       | .idleExtract _ _ => false
       | _ => true)).map (fun w =>
-    (w.1, w.2.1, w.2.2.qubits.map (fun q => (q.reg, q.idx.eval env))))
+    (w.1, w.2.1, operandKeysAt env w.2.2))
 
 def siteExclusive (P : SysParams) (env : String → Nat) (p : SysProg) : Bool :=
   occDisjoint (occsOf P env p)
@@ -721,7 +759,8 @@ on the current corpus it distinguishes nothing. -/
 def reactionOK (P : SysParams) (env : String → Nat) (p : SysProg) : Bool :=
   let ws := windows P env p
   let decodeEnds := ws.filterMap (fun w =>
-    match w.2.2.kind with | .decodeSyndrome _ => some w.2.1 | _ => none)
+    match w.2.2.kind with
+    | .decodeSyndrome _ | .decodeSyndromeInput _ _ => some w.2.1 | _ => none)
   ws.all (fun w =>
     if w.2.2.adaptive then
       (decodeEnds.filter (fun e => e ≤ w.1)).all (fun e => e + P.decoderLatencyNs ≤ w.1)
@@ -762,7 +801,7 @@ THE COMMON CASE.**
 `gadgetSpanOK` evaluates a gadget's declared span and its body's makespan at `env` — the FILE's
 parameter point — in which a gadget's own FORMALS are unbound, and an unbound name is `0`.  A leaf
 whose span is a literal is therefore checked for real (`surfaceRound`: 15700 both sides).  A gadget
-whose span depends on a formal is not: `70_Gidney2025`'s `mxDescending` declares
+whose span depends on a formal is not: `Gidney2025`'s `mxDescending` declares
 
     spans W*294200 ns
 
@@ -780,7 +819,7 @@ a promise to a CALLER, and every caller supplies the arguments that make it a nu
 records them.  So bind the callee's formals to the call's own arguments and compare there.
 
 ★ AND IT IS CHEAP, WHICH `gadgetSpanOK` IS NOT.  `gadgetSpanOK` calls `resolve` on the body, and on
-a deep call graph that inlines exponentially — `badSpans` does not terminate on `70_Gidney2025`.
+a deep call graph that inlines exponentially — `badSpans` does not terminate on `Gidney2025`.
 This walks the body ONCE and prices its calls from their declarations, so it is O(body) per site.
 
 ⚠⚠ IT IS AN INDUCTION, AND THE BASE CASE IS THE LEAVES.  "The body fits, with its own calls priced
@@ -905,7 +944,7 @@ and the ENDS are interleaved out of order the moment two instructions have diffe
 corpus spans `pauli_frame_update = 25 ns` to `request_magic = 135 000 ns`, a factor of 5 400, so a
 decode's END sinks thousands of positions below the starts that follow it.
 
-MEASURED: `70_Gidney2025.sysprog` at a real parameter point died with *"deep recursion was detected
+MEASURED: `Gidney2025.sysprog` at a real parameter point died with *"deep recursion was detected
 at 'interpreter'"* inside `insertDesc._redArg`, on a listing that had just been made parseable.
 
 ★ **THE FIX IS A `@[csimp]` TWIN, NOT AN EDIT TO `insertDesc`.**  `Laws.insertDesc_perm`,
@@ -948,7 +987,7 @@ the kernel sees, which is exactly the split this fix needs. -/
 /-- **INSERTION SORT, DESCENDING-ACCUMULATOR THEN REVERSED.**
 
 ⚠⚠ **THE SHAPE IS FORCED BY A STACK OVERFLOW, NOT CHOSEN.**  The obvious
-`sortBy le (x :: xs) = insertBy le x (sortBy le xs)` recurses once per element, and `20_Grover`
+`sortBy le (x :: xs) = insertBy le x (sortBy le xs)` recurses once per element, and `Grover`
 resolves to 38 879 instructions = 77 758 sweep events: Lean died with `0xC0000409` — the very
 failure this rail already documents for `prettyAt`, `costOf` and `parseBlock`.
 
@@ -977,7 +1016,7 @@ starts first would report an overlap of one on every back-to-back pair — which
 make every SERIAL listing in this corpus look parallel, and every column below would be off by one
 in the direction that flatters.
 
-⚠ `O(n log n)`, not the obvious `O(n²)` "for each start, sum the covering windows".  `20_Grover`
+⚠ `O(n log n)`, not the obvious `O(n²)` "for each start, sum the covering windows".  `Grover`
 resolves to 38 879 instructions; the quadratic form is 1.5 × 10⁹ steps and does not elaborate. -/
 def peakOf (w : SysOp → Nat) (ws : List Window) : Nat :=
   -- (time, isStart, weight)
@@ -1021,12 +1060,12 @@ def overlapWitness (ws : List Window) : Nat :=
 /-! ### The six weights. -/
 
 /-- ⚠⚠ **AN `idle_extract` OCCUPIES ONE DECODER LANE PER PATCH, CONCURRENTLY.**  That is the whole
-reason the instruction exists: `20_Grover` holds ~76 patches live, so its real decoder demand is ~76
+reason the instruction exists: `Grover` holds ~76 patches live, so its real decoder demand is ~76
 continuous lanes, and the corpus reported `peak_decoders: 1` because only EXPLICIT decodes counted.
 ⚠ Needs the parameter point to evaluate `patches`, which is why this weight takes `env`. -/
 def wDecodeAt (env : String → Nat) (o : SysOp) : Nat :=
   match o.kind with
-  | .decodeSyndrome _ => 1
+  | .decodeSyndrome _ | .decodeSyndromeInput _ _ => 1
   | .idleExtract p _  => p.eval env
   | _ => 0
 
@@ -1036,17 +1075,27 @@ def wDecodeAt (env : String → Nat) (o : SysOp) : Nat :=
 still drive only `k` gates in one instant — the waveform generators / AOD channels / control lines are
 finite — and until this column existed a schedule firing 900 CNOTs at once passed every check.
 
-⚠ MEASUREMENT AND RESET ARE NOT COUNTED, and that is a MODELLING CHOICE, not an oversight: they run
-on the readout chain, which `bandwidth` already bounds.  Counting them here would bound one physical
-resource twice and make the two columns disagree about the same instant. -/
+Measurement and reset are not counted by this gate-control axis. Measurement's explicit record
+traffic is charged separately, but that does not prove a detector or readout-channel bound.
+Reset normally emits no classical traffic and assumes enough parallel reset hardware for its
+entire requested range. Independent readout and reset-controller limits need implementation
+contracts or additional machine axes; the current bandwidth check does not establish them. -/
 def wGate (o : SysOp) : Nat :=
   match o.kind with
   | .gate1q _ => 1
   | .gate2q _ => 1
   | _ => 0
 
-def wDecode (o : SysOp) : Nat := match o.kind with | .decodeSyndrome _ => 1 | _ => 0
+def wDecode (o : SysOp) : Nat := match o.kind with
+  | .decodeSyndrome _ | .decodeSyndromeInput _ _ => 1 | _ => 0
 def wMagic (o : SysOp) : Nat := match o.kind with | .requestMagic _ => 1 | _ => 0
+
+/-- Reserve the declared magic demand of either rotation sign at the current parameters.
+`wMagic` remains the single-request counter; resource audits use this parameter-aware weight. -/
+def wMagicAt (env : String → Nat) (o : SysOp) : Nat :=
+  match o.kind with
+  | .ppmRotate _ magic _ _ | .ppmRotateNeg _ magic _ _ => magic.eval env
+  | _ => wMagic o
 def wRoute (o : SysOp) : Nat := match o.kind with | .route => 1 | _ => 0
 
 /-- **THE SYNDROME RATE OF ONE DECODE**, in bits per µs — the bits it ingests, spread over the
@@ -1096,9 +1145,9 @@ two allocations cannot be told apart from one."*  The field was written on every
 nothing — the same shape as `cycle_ns` and `idle_extract`'s `rounds` before them.
 
 The same sweep also dropped `Site.hi`, so a RUN `data[a:b]` counted as one qubit rather than
-`b-a+1`.  `60_GE2021` carries 2,810 run sites against 6,230 single ones.
+`b-a+1`.  `GE2021` carries 2,810 run sites against 6,230 single ones.
 
-MEASURED on `60_GE2021` at its witness:
+MEASURED on `GE2021` at its witness:
 
     peak_qubits as computed before   =    1191
     peak_qubits honouring count/runs =   49696        41.7x
@@ -1117,10 +1166,35 @@ Counting intervals instead is exact under that invariant and linear.
 ⚠ IF SSA IS EVER VIOLATED this over-counts rather than under-counts — the safe direction for a
 demand figure, and the violation is a defect the SSA checker exists to catch upstream. -/
 
-/-- Peak simultaneously-live qubits.  ⚠ A site is `(register, index)`: `a[0]` and `d[0]` are
-DIFFERENT QUBITS, and collapsing them is the defect `Reg` exists to prevent. -/
-def peakLive (env : String → Nat) (ws : List Window) : Nat :=
-  let evs := sortBy (fun a b => decide (a.1 ≤ b.1)) ws
+/-- Liveness windows retain whether an operation is under a runtime guard. The time and
+operation are unchanged; this provenance is used only to prevent conditional closes from
+retiring an allocation on branches where the guard does not fire. -/
+def livenessWindows (P : SysParams) (env : String → Nat) (p : SysProg) : List (Window × Bool) :=
+  go [(false, 0, p)] []
+where
+  go (stack : List (Bool × Nat × SysProg)) (acc : List (Window × Bool)) : List (Window × Bool) :=
+    match stack with
+    | [] => acc.reverse
+    | (_, _, .skip) :: rest => go rest acc
+    | (guarded, off, .op o) :: rest =>
+      let s := off + Time.toNs env o.startAt
+      go rest (((s, s + opHoldNsAt P env o.kind, o), guarded) :: acc)
+    | (guarded, off, .seq a b) :: rest =>
+      go ((guarded, off, a) :: (guarded, off, b) :: rest) acc
+    | (_, off, .guard _ body) :: rest => go ((true, off, body) :: rest) acc
+    | (guarded, off, .forRange _ lo hi period body) :: rest =>
+      let n := hi.eval env - lo.eval env
+      if n == 0 then go rest acc
+      else go ((guarded, off + (n - 1) * Time.toNs env period, body) :: rest) acc
+    | (_, _, .call _ _ _) :: rest => go rest acc
+  termination_by (stack.map (fun q => SysProg.nodes q.2.2)).sum
+  decreasing_by all_goals (simp [SysProg.nodes]; try omega)
+
+/-- Peak for annotated liveness events. Opens reserve space even in guarded blocks; conditional
+measurements, releases, and explicit `consumes` never close an outer live allocation. This is a
+conservative guard projection, not a claim that all guarded instructions execute. -/
+def peakLiveTagged (env : String → Nat) (ws : List (Window × Bool)) : Nat :=
+  let evs := sortBy (fun a b => decide (a.1.1 ≤ b.1.1)) ws
   -- ★ HOW MANY QUBITS ONE SITE NAMES: the run `[idx .. hi]` when the printer collapsed one,
   --   otherwise the instruction's own `count` (and 1 for a site that is not an allocation).
   let width : Site → Nat → Nat := fun q fallback =>
@@ -1128,7 +1202,7 @@ def peakLive (env : String → Nat) (ws : List Window) : Nat :=
     | some h => (h.eval env + 1) - q.idx.eval env
     | none   => fallback
   (evs.foldl (fun (acc : Nat × Nat) x =>
-    let o := x.2.2
+    let o := x.1.2.2
     -- ★★★ A FACTORY'S WORKSPACE IS LIVE FOR THE WHOLE DISTILLATION, and until the owner's
     --   2026-09-04 ruling it was not counted at all: a `request_magic` named only its 9-qubit
     --   OUTPUT patch, so an 819-qubit distillery cost the listing NOTHING.  `SysOp.work` is where
@@ -1143,7 +1217,7 @@ def peakLive (env : String → Nat) (ws : List Window) : Nat :=
     --   ruling — *"There is no need to add `consumes data[0]` … anywhere for any resource"* —
     --   so `Parser.lean` hard-codes `consumes := []` on every parsed op.  The closing term was
     --   therefore IDENTICALLY ZERO, `peakLive` never decremented, and what it returned was not a
-    --   peak at all: it was the TOTAL EVER ALLOCATED.  On `60_GE2021` that is 49,696 against a
+    --   peak at all: it was the TOTAL EVER ALLOCATED.  On `GE2021` that is 49,696 against a
     --   true peak that is far smaller, because an ancilla is live only between its request and
     --   its measurement.
     -- ★ THE CLOSING EVENT IS DERIVABLE AND NEEDS NO ANNOTATION, which is exactly why the owner
@@ -1152,16 +1226,21 @@ def peakLive (env : String → Nat) (ws : List Window) : Nat :=
     --   handed back."*  So a `measure` retires the sites it names, and the sweep closes there.
     -- ⚠ `o.consumes` IS STILL ADDED, not dropped: it is empty on every parsed listing, but a
     --   hand-built `SysOp` may carry one and silently ignoring it would be the same class of bug.
-    let closed : Nat :=
+    let closed : Nat := if x.2 then 0 else
       (match o.kind with
        | .measure _ => (o.qubits.map (fun q => width q 1)).foldl (· + ·) 0
        -- ★★★ THE DECLARED RELEASE.  The only event that can retire an ancilla the program never
-       --   measures — and 71% of `60_GE2021`'s allocations are in that class.
+       --   measures — and 71% of `GE2021`'s allocations are in that class.
        | .releaseAncilla n => (o.qubits.map (fun q => width q (n.eval env))).foldl (· + ·) 0
        | _ => 0)
       + (o.consumes.map (fun q => width q 1)).foldl (· + ·) 0
     let live := acc.1 + opened - closed
     (live, max acc.2 live)) (0, 0)).2
+
+/-- Peak simultaneously-live qubits.  ⚠ A site is `(register, index)`: `a[0]` and `d[0]` are
+DIFFERENT QUBITS, and collapsing them is the defect `Reg` exists to prevent. -/
+def peakLive (env : String → Nat) (ws : List Window) : Nat :=
+  peakLiveTagged env (ws.map fun w => (w, false))
 
 /-- Peak instantaneous WIDTH — sites named at once.  ★ Kept beside `peakLive` because the two answer
 different questions and quoting one as the other is the mis-sizing above. -/
@@ -1215,10 +1294,10 @@ def specOf (P : SysParams) (env : String → Nat) (p : SysProg)
   let ws := windows P env p
   { bandwidth  := peakOf (opSyndromeRate P env) ws
     runtimeNs  := makespan P env p G
-    peakQubits := peakLive env ws
+    peakQubits := peakLiveTagged env (livenessWindows P env p)
     peakWidth  := peakWidth ws
     peakDecode := peakOf (wDecodeAt env) ws
-    peakMagic  := peakOf wMagic ws
+    peakMagic  := peakOf (wMagicAt env) ws
     peakRoute  := peakOf wRoute ws
     peakGates  := peakOf wGate ws
     overlap    := overlapWitness ws }
@@ -1268,6 +1347,7 @@ def dropIdle : SysProg → SysProg
              | .idleExtract _ _ => .skip
              | _ => .op o
   | .seq a b => .seq (dropIdle a) (dropIdle b)
+  | .guard records body => .guard records (dropIdle body)
   | .call n args t => .call n args t
   | .forRange v lo hi pd b => .forRange v lo hi pd (dropIdle b)
 
@@ -1313,7 +1393,10 @@ lines.
 same shape and three readers for one shape is how three blocks come to disagree about what a
 trailing brace means. -/
 def parseBlockKV (kw : String) (src : String) : List (String × Nat) :=
-  let ls : List String := (src.splitOn "\n").map (fun l => tr (noComment l))
+  if kw == "machine" then (parseMachineUnits src).toOption.getD [] else
+  if kw == "spec" then (parseNamedResourceSpecs src).toOption.getD [] else
+  let ls : List String := (src.splitOn "\n").filter (fun l => l.startsWith kw)
+    |>.map (fun l => tr (noComment l))
   let bodies : List String := ls.filterMap (fun l =>
     if l.startsWith kw then
       let r := tr (drp kw.length l)
@@ -1501,7 +1584,7 @@ def specBoundKeyNames : List String :=
 `windows` skips a `forRange` whose trip count evaluates to `0`.  A listing whose loop bounds are
 SYMBOLIC and which declares no `witness` grounds every variable to `0`, so every loop is skipped
 and the whole program disappears from the timing walk — while `costOf` still counts its
-instructions.  Measured on `20_Grover.sysprog`: `makespan = 0` with **31560** resolved ops, and no
+instructions.  Measured on `Grover.sysprog`: `makespan = 0` with **31560** resolved ops, and no
 `witness` line at all.
 
 ⚠ THAT MAKES EVERY `k_max` TRIVIALLY TRUE.  `peak_qubits_max: 0`, `runtime_ns_max: 1` — anything at
@@ -1510,7 +1593,7 @@ vacuity `specKeysPresent` was written for, one layer down: not "compared nothing
 against nothing".  A bound adjudicated on an empty walk is not a weak bound, it is not a bound.
 
 ★ So a degenerate walk REFUSES every declared bound rather than satisfying it.  The two halves are
-checked together deliberately: `runtimeNs = 0` alone is legitimate (`01_primer`'s body really is
+checked together deliberately: `runtimeNs = 0` alone is legitimate (`primer`'s body really is
 `skip`, and `Pins.lean:44` says so), and `0 < ops` alone is the normal case.  It is the CONJUNCTION
 — instructions that take no time — that says the walk lost the program. -/
 def scheduleIsVacuous (P : SysParams) (env : String → Nat) (p : SysProg) : Bool :=
@@ -1707,7 +1790,8 @@ here made `renderMachine` take an argument that had nothing to do with the recor
 def renderMachine (M : FormalRV.System.Machine.Machine) : String :=
   "machine { " ++ String.intercalate ", "
     ((machineSupply M ++ machineTunables M).map
-      (fun kv => kv.1 ++ ": " ++ toString kv.2)) ++ " }"
+      (fun kv => kv.1 ++ ": " ++ toString kv.2 ++ " " ++
+        (machineUnit kv.1).getD "UNSUPPORTED")) ++ " }"
 
 /-! ### ★★★ EVERY TUNABLE IS READ FROM THE FILE — the accessors, and the refusal.
 
@@ -1852,7 +1936,7 @@ def countedKeys (p : SysProg) : List (String × Nat) :=
 what erases the distinction between a listing that keeps its structure and one that was written out
 flat.  `ops: 4104` says the same thing about both.  `gadgets`/`call_sites`/`nodes` are what tell them
 apart — and `nodes` is the one that has to stay small: it is the number that made `sys_def` unable to
-bind `60_GE2021` at all, and the property `SysProg.pretty` was built to guarantee.
+bind `GE2021` at all, and the property `SysProg.pretty` was built to guarantee.
 
 ★ `nodes` IS THE SIZE OF THE TEXT, `ops` THE SIZE OF THE COMPUTATION.  A listing whose two figures
 are within a constant factor of each other is a listing that has been inlined. -/
@@ -1977,11 +2061,18 @@ def idxHasVar : IdxExpr → Bool
 
 /-- Does this instruction mention a variable? -/
 def opHasVar (o : SysOp) : Bool :=
-  idxHasVar o.startAt.value || o.qubits.any (fun q => idxHasVar q.idx)
-    || o.consumes.any (fun q => idxHasVar q.idx)
+  let siteHasVar := fun (q : Site) => idxHasVar q.idx || q.hi.any idxHasVar
+  idxHasVar o.startAt.value || o.qubits.any siteHasVar
+    || o.work.any siteHasVar || o.consumes.any siteHasVar
     || o.writes.any (fun b => idxHasVar b.base || idxHasVar b.hi)
     || o.reads.any (fun b => idxHasVar b.base || idxHasVar b.hi)
-    || (match o.kind with | .decodeSyndrome r => idxHasVar r | _ => false)
+    || (match o.kind with
+        | .decodeSyndrome r | .requestAncilla r | .releaseAncilla r => idxHasVar r
+        | .decodeSyndromeInput r input => idxHasVar r || idxHasVar input
+        | .ppmRotate e m r b | .ppmRotateNeg e m r b =>
+            idxHasVar e || idxHasVar m || idxHasVar r || idxHasVar b
+        | .idleExtract p r => idxHasVar p || idxHasVar r
+        | _ => false)
 
 /-- **DOES ANY NUMBER IN THIS LISTING DEPEND ON A PARAMETER?**  The control for `litEnv`: every
 figure computed at `litEnv` sends each variable to 0, which is sound only for a listing that has
@@ -2001,6 +2092,8 @@ where
     | .skip :: rest => go rest
     | .op o :: rest => opHasVar o || go rest
     | .seq a b :: rest => go (a :: b :: rest)
+    | .guard records body :: rest =>
+        records.any (fun b => idxHasVar b.base || idxHasVar b.hi) || go (body :: rest)
     | .forRange _ lo hi period b :: rest =>
         idxHasVar lo || idxHasVar hi || idxHasVar period.value || go (b :: rest)
     -- ★ A CALL'S ARGUMENTS AND START TIME ARE INDEX EXPRESSIONS AND ARE CHECKED HERE.  ⚠ Its
@@ -2071,7 +2164,7 @@ private def ctlQubits : SysProg :=
 #guard (specOf ctlP litEnv ctlQubits).peakQubits == 3
 #guard (match magicSupplyFloorOf ctlProg ctlMachine with | .ok n => n | .error _ => 0) == 4000
 
-/-! ### ⚠⚠⚠ CONTROL (4) — THE VANISHED WALK.  Found by `formalrv-bf` on `20_Grover.sysprog`:
+/-! ### ⚠⚠⚠ CONTROL (4) — THE VANISHED WALK.  Found by `formalrv-bf` on `Grover.sysprog`:
 makespan **0** with **31560** resolved ops and no `witness`, because `windows` skips a `forRange`
 whose trip count grounds to `0`.  Every `k_max` is then trivially true — a bound satisfied by a
 schedule that does not exist.

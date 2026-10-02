@@ -6,7 +6,7 @@
 
   ## ⚠⚠⚠ READ §9 FIRST — IT IS THE ORGANISING PRINCIPLE, NOT AN ADDENDUM
 
-  `10_DJ.qppm` carries 143 measurements, i.e. `2^143` outcome branches in `c_eval`'s `meas` tree.
+  `DJ.qppm` carries 143 measurements, i.e. `2^143` outcome branches in `c_eval`'s `meas` tree.
   **NOTHING HERE MAY EVER REASON ABOUT THAT NUMBER, AND NOTHING DOES.**  The branch sum is collapsed
   ONCE, LOCALLY, inside a per-gadget leaf lemma — a FOUR-branch computation on one gadget — and past
   that point the gadget is a `Com.embedU`, the program is a unitary circuit, and the obligation is
@@ -30,7 +30,7 @@
 
   `ResourceLocal.lean` says what it MEANS for a compiled channel to implement a source channel up
   to junk (`ppmSpecSat_of_resourceLocal`), and then hands the whole of it to ONE hypothesis
-  `hLower` over the WHOLE program.  That is a statement nobody can prove directly: `10_DJ.qppm` is
+  `hLower` over the WHOLE program.  That is a statement nobody can prove directly: `DJ.qppm` is
   about a hundred gadgets deep.  **What was missing is the rule that lets `hLower` be proved GADGET
   BY GADGET.**  This file is that rule.
 
@@ -122,7 +122,7 @@ open Matrix
 
 ⚠ NOT `c_equiv`.  Equality of the two channels on the whole register is FALSE for every real
 compilation — the compiled program acts on ancilla and outcome wires the source never mentions
-(measured on `10_DJ.qppm`: 214 `anc[…]`, 281 `m[…]`) — and a reduction resting on it proves
+(measured on `DJ.qppm`: 214 `anc[…]`, 281 `m[…]`) — and a reduction resting on it proves
 nothing.  `J` is where that difference is allowed to live. -/
 def LowersUpToJunk {dim : Nat} (Cp Cs : BaseCom dim)
     (J : DensityMat dim → DensityMat dim) : Prop :=
@@ -286,7 +286,7 @@ theorem junkLocalIn_mixOn {dim A : Nat} (hA : A < dim) :
 
 Read: if wire `A` is fresh in the source command, then the junk `mixOn A` is transparent to it, so
 the sequence rule applies with no further obligation.  ⚠ `A < dim` is the ONLY arithmetic, and it
-is the same band condition `10_DJ.prog`'s third `requires` conjunct exists to supply. -/
+is the same band condition `DJ.prog`'s third `requires` conjunct exists to supply. -/
 theorem junkCommutesWith_mixOn {dim A : Nat} (hA : A < dim) (C : BaseCom dim)
     (hfresh : ComFresh A C) : JunkCommutesWith (mixOn dim A) C :=
   junkCommutesWith_of_junkLocalIn mixOn_additive C (junkLocalIn_mixOn hA C hfresh)
@@ -807,7 +807,7 @@ theorem resourceLocal_writerProj_c_eval {dim : Nat} (de : DefEnv) (F : Nat) (c :
 
 /-! ## §9 ★★★★★★ ENCAPSULATION — A COMPILED GADGET **IS** A UNITARY GATE
 
-⚠⚠⚠ **THE BRANCH SUM IS COLLAPSED ONCE, PER GADGET, AND NEVER AGAIN.**  `10_DJ.qppm` carries 143
+⚠⚠⚠ **THE BRANCH SUM IS COLLAPSED ONCE, PER GADGET, AND NEVER AGAIN.**  `DJ.qppm` carries 143
 measurements, i.e. `2^143` outcome branches in `c_eval`'s `meas` tree.  Nothing in this development
 may ever reason about that number, and nothing does: `EncapsulatesGate` says a compiled gadget's
 CHANNEL equals conjugation by one unitary followed by junk, and proving it is a FOUR-branch
@@ -971,7 +971,7 @@ UNITARY CIRCUIT — so from there the obligation is discharged by whatever the `
 proves, with no branch anywhere. -/
 
 /-- ★★★★★★ **A LOOP OF ENCAPSULATED GADGETS IS A LOOP OF GATES.**  This is the statement that makes
-`10_DJ`'s `for 0 ≤ i < n` tractable: one leaf per gadget, then this. -/
+`DJ`'s `for 0 ≤ i < n` tractable: one leaf per gadget, then this. -/
 theorem loop_of_encapsulated_is_loop_of_gates {dim : Nat} (F : Nat → BaseCom dim)
     (G : Nat → BaseUCom dim) (Jf : Nat → DensityMat dim → DensityMat dim) (l : List Nat)
     (hleaf : ∀ k ∈ l, EncapsulatesGate (F k) (G k) (Jf k))
