@@ -403,9 +403,29 @@ def build(verbose=True):
 
 # ---------------------------------------------------------------- queries
 
-def connect():
+def stale():
+    """The index is rebuilt when it is missing, when HEAD moved, or when it is more than six hours old."""
     if not os.path.exists(DB):
-        build(verbose=False)
+        return True
+    if time.time() - os.path.getmtime(DB) > 6 * 3600:
+        return True
+    try:
+        db = sqlite3.connect("file:" + DB.replace(chr(92), "/") + "?mode=ro", uri=True)
+        head = db.execute("select value from meta where key='head'").fetchone()
+        db.close()
+    except sqlite3.Error:
+        return True
+    now = git_lines("rev-parse", "--short", "HEAD")
+    return bool(now) and (head is None or head[0] != now[0])
+
+
+def connect():
+    if stale():
+        try:
+            build(verbose=False)
+        except Exception:  # another session is rebuilding or holds the file: use the index that exists
+            if not os.path.exists(DB):
+                raise
     db = sqlite3.connect("file:" + DB.replace("\\", "/") + "?mode=ro", uri=True)
     db.row_factory = sqlite3.Row
     return db

@@ -1,3 +1,15 @@
+# Code map: the shared knowledge base (owner rule, 2026-10-02)
+
+No legacy code, no leftover temporary files and no duplicated code. Every agent uses the code map (`docs/codemap/README.md`) so that it knows what exists before it writes.
+
+- Before creating a file, run `python scripts/codemap/codemap.py where "<what you are about to write>"` (MCP tool `codemap_where`). If a component already covers the subject, extend it or reuse its entry points; do not write a second copy.
+- Before moving, renaming or deleting anything, run `codemap.py status <path>` and `codemap.py dependents <path>`. Do not touch a path that another session claims in `docs/codemap/owners.json`. A file can be alive with no Lean importer: scripts, OCaml emitters, CI and audit runners name modules and paths as strings.
+- When you start work on a path, add your claim to `docs/codemap/owners.json`; remove it when the work is installed and committed.
+- When you add a component, retire code or change what a directory is for, update `docs/codemap/areas.json` (purpose, status, entry points, where new code goes) in the same change. A superseded implementation is deleted or archived in the change that supersedes it, not left beside the new one.
+- Do not add flat files to `FormalRV/Compile`, `FormalRV/QParamSpecSys` or `FormalRV/QParamSpecPPM`; new code goes in the subject subfolder that `codemap.py where` names.
+- Scratch work lives in `compiler/_scratch/<topic>-<date>/` or the session scratchpad and is deleted by its owner when the work is installed. Private build directories (`compiler/_build_*`) are deleted the same way.
+- In this shared tree, stage and commit by explicit path (`git add <paths>`, `git commit -- <paths>`); never `git add -A` or `git commit -a`.
+
 # Program artifacts and paper audits
 
 - Do not add `#` comments to `.prog`, `.qppm`, `.qec`, or `.sysprog` files. Put explanations, assumptions, diagnostics and provenance in adjacent Markdown/JSON reports or compiler output. Preserve explicit machine declarations and specifications as executable syntax.
