@@ -1,0 +1,272 @@
+(* Mutation controls for the listing-level checkers (Sysc_listing; design §7, F16-F18).
+
+     sysc_listing_mutants input.qec --machine M --system-spec K [--maintenance m] [--opt a,b]
+                          [--limit N] [--gaps]
+
+   The example is compiled without the listing checks.  The clean listing must pass them.
+   Then one fault at a time is planted in the listing (at most N sites per kind and unit,
+   spread over the unit) and every mutant must be refused.  An accepted mutant is printed
+   and the exit code is 1: either a checker misses a fault, or the mutant is the same
+   program and the generator must not produce it.
+
+   Faults in a compiler helper (round, representative, encoder): every kind of operation.
+   Faults in an authored unit: the work the .qec demands (a call, the last trip of a loop, a
+   decode, the last bit of a decode, a magic request).
+   `--gaps` also plants faults no listing checker claims yet (gates, measurements, routes
+   and requests of an authored unit) and prints how many are accepted; they do not fail. *)
+
+open Formalrv_compile
+open Gexpr
+module S = Sys_ast
+
+(* The nodes a fault can replace, in listing order: operations, calls and loops. *)
+let nodes_of (p : S.prog) : S.prog list =
+  let rec go acc = function
+    | S.Skip -> acc
+    | (S.Op _ | S.Call _) as n -> n :: acc
+    | S.Seq (a, b) -> go (go acc a) b
+    | S.ForRange (_, _, _, _, b) as n -> go (n :: acc) b
+    | S.Guard (_, b) -> go acc b
+    | S.Case (_, arms) -> List.fold_left (fun acc (_, b) -> go acc b) acc arms in
+  List.rev (go [] p)
+
+(* Replace node number k by `repl`. *)
+let at_node (k : int) (repl : S.prog) (p : S.prog) : S.prog =
+  let n = ref (-1) in
+  let rec go = function
+    | S.Skip -> S.Skip
+    | (S.Op _ | S.Call _) as x -> incr n; if !n = k then repl else x
+    | S.Seq (a, b) -> let a = go a in let b = go b in S.Seq (a, b)
+    | S.ForRange (v, lo, hi, per, b) ->
+        incr n;
+        if !n = k then repl else S.ForRange (v, lo, hi, per, go b)
+    | S.Guard (bs, b) -> S.Guard (bs, go b)
+    | S.Case (sel, arms) -> S.Case (sel, List.map (fun (j, b) -> (j, go b)) arms) in
+  go p
+
+let shift_index (s : S.site) : S.site = { s with S.sidx = fold (Add (s.S.sidx, Lit 1)) }
+
+(* The single faults of operation k of a helper: (name, replacement). *)
+let helper_faults (ops : S.prog array) (k : int) : (string * S.prog) list =
+  match ops.(k) with
+  | S.Op o ->
+      (* Two operations on one qubit at once: this one starts when the latest earlier
+         operation naming one of its operands starts.  A release takes no time, so it is not
+         such a predecessor. *)
+      let plain (s : S.site) = { s with S.spauli = None } in
+      let overlap =
+        let mine = List.map plain o.S.sites in
+        let best = ref None in
+        Array.iteri (fun i n ->
+          match n with
+          | S.Op p when i <> k ->
+              (match fold p.S.at, fold o.S.at, p.S.kind with
+               | _, _, S.ReleaseAncilla _ -> ()
+               | Lit tp, Lit t, _ when tp < t && List.exists (fun s -> List.mem (plain s) mine) p.S.sites ->
+                   (match !best with Some b when b >= tp -> () | _ -> best := Some tp)
+               | _ -> ())
+          | _ -> ()) ops;
+        match !best with
+        | Some tp -> [ ("starts with the previous operation on one of its qubits", S.Op { o with S.at = Lit tp }) ]
+        | None -> [] in
+      [ ("dropped", S.Skip) ]
+      @ (match o.S.kind, o.S.sites with
+         | S.Gate2q g, [ a; b ] ->
+             (if g = "CZ" then [] else [ ("operands swapped", S.Op { o with S.sites = [ b; a ] }) ])
+             @ [ ("second operand moved to the next qubit", S.Op { o with S.sites = [ a; shift_index b ] })
+               ; ("first operand moved to the next qubit", S.Op { o with S.sites = [ shift_index a; b ] })
+               ; ("gate changed", S.Op { o with S.kind = S.Gate2q (if g = "CZ" then "CNOT" else "CZ") }) ]
+             @ overlap
+         | S.Gate1q g, _ ->
+             [ ("gate changed", S.Op { o with S.kind = S.Gate1q (if g = "H" then "S" else "H") }) ] @ overlap
+         | S.Measure b, _ ->
+             [ ("basis flipped", S.Op { o with S.kind = S.Measure (if b = S.BX then S.BZ else S.BX) })
+             ; ("outcome written one bit further", S.Op { o with S.writes =
+                  List.map (fun (w : S.rec_band) -> { w with S.rbase = fold (Add (w.S.rbase, Lit 1)) }) o.S.writes }) ]
+             @ overlap
+         | (S.Route | S.ReleaseAncilla _ | S.RequestAncilla _), _ -> overlap
+         | S.PauliFrameUpdate, s :: rest ->
+             [ ("first site moved to the next qubit", S.Op { o with S.sites = shift_index s :: rest })
+             ; ("axis of the first site changed", S.Op { o with S.sites =
+                  { s with S.spauli = Some (if s.S.spauli = Some S.PaX then S.PaZ else S.PaX) } :: rest })
+             ; ("condition moved one bit further", S.Op { o with S.reads =
+                  List.map (fun (r : S.rec_band) -> { r with S.rbase = fold (Add (r.S.rbase, Lit 1)) }) o.S.reads })
+             ; ("condition dropped", S.Op { o with S.reads = [] }) ]
+         | _ -> [])
+  | _ -> []
+
+let is_decode (o : S.op) = match o.S.kind with
+  | S.DecodeSyndrome _ | S.DecodeSyndromeInput _ -> true | _ -> false
+
+(* Does the body hold work the .qec demands (a call, a decode, a magic request)? *)
+let rec demanded (p : S.prog) : bool = match p with
+  | S.Skip -> false
+  | S.Call (n, _, _) -> not (Sysc_expand.is_derived_helper n)
+  | S.Op o -> is_decode o || (match o.S.kind with S.RequestMagic _ -> true | _ -> false)
+  | S.Seq (a, b) -> demanded a || demanded b
+  | S.ForRange (_, _, _, _, b) | S.Guard (_, b) -> demanded b
+  | S.Case (_, arms) -> List.exists (fun (_, b) -> demanded b) arms
+
+(* The faults of a node of an authored unit against the demand: (name, replacement). *)
+let demand_faults (node : S.prog) : (string * S.prog) list =
+  match node with
+  | S.Call (n, _, _) when not (Sysc_expand.is_derived_helper n) -> [ ("call dropped", S.Skip) ]
+  | S.ForRange (v, lo, hi, per, b) when demanded b && fold (Sub (hi, lo)) <> Lit 0 ->
+      [ ("loop one trip short", S.ForRange (v, lo, fold (Sub (hi, Lit 1)), per, b)) ]
+  | S.Op o when is_decode o ->
+      [ ("decode dropped", S.Skip)
+      ; ("decode one bit short", S.Op { o with S.reads =
+           List.mapi (fun i (r : S.rec_band) ->
+             if i = 0 then { r with S.rlen = fold (Sub (r.S.rlen, Lit 1)) } else r) o.S.reads }) ]
+  | S.Op ({ S.kind = S.RequestMagic _; _ }) -> [ ("magic request dropped", S.Skip) ]
+  | _ -> []
+
+(* The faults of a node of an authored unit against the record discipline. *)
+let record_faults (node : S.prog) : (string * S.prog) list =
+  let further (r : S.rec_band) = { r with S.rbase = fold (Add (r.S.rbase, Lit 1)) } in
+  match node with
+  | S.Op o when is_decode o ->
+      [ ("decode band moved one bit further", S.Op { o with S.reads = List.map further o.S.reads })
+      ; ("decode starts at time 0", S.Op { o with S.at = Lit 0 }) ]
+  | S.Op ({ S.kind = S.Measure _; _ } as o)
+    when List.exists (fun (w : S.rec_band) -> w.S.rreg = S.CSyn || w.S.rreg = S.CSeam) o.S.writes ->
+      [ ("syndrome measurement dropped", S.Skip)
+      ; ("syndrome outcome written one bit further", S.Op { o with S.writes = List.map further o.S.writes }) ]
+  | S.Call (n, args, at) when Sysc_expand.is_round_helper n ->
+      (match args with
+       | [ d; a; c ] -> [ ("round writes its syndrome one bit further", S.Call (n, [ d; a; fold (Add (c, Lit 1)) ], at)) ]
+       | _ -> [])
+  | _ -> []
+
+(* Faults outside what the listing checkers claim so far. *)
+let gap_faults (node : S.prog) : (string * S.prog) list =
+  match node with
+  | S.Op ({ S.kind = S.Gate1q _ | S.Gate2q _; _ }) -> [ ("gate dropped (authored unit)", S.Skip) ]
+  | S.Op ({ S.kind = S.Measure _; _ }) -> [ ("measurement dropped (authored unit)", S.Skip) ]
+  | S.Op ({ S.kind = S.Route; _ }) -> [ ("route dropped (authored unit)", S.Skip) ]
+  | S.Op ({ S.kind = S.RequestAncilla _; _ }) -> [ ("request dropped (authored unit)", S.Skip) ]
+  | S.Op ({ S.kind = S.PauliFrameUpdate; _ }) -> [ ("frame update dropped (authored unit)", S.Skip) ]
+  | _ -> []
+
+let () =
+  let args = Array.to_list Sys.argv in
+  let get flag = let rec go = function
+      | f :: v :: _ when f = flag -> Some v | _ :: rest -> go rest | [] -> None in go args in
+  let need flag = match get flag with Some v -> v | None -> failwith (flag ^ " is required") in
+  let limit = match get "--limit" with Some n -> int_of_string n | None -> 3 in
+  let gaps = List.mem "--gaps" args in
+  (* `--dump path`: a listing dumped by SYSC_DUMP_LISTING, instead of compiling one *)
+  let checked, file = match get "--dump" with
+    | Some path ->
+        let ic = open_in_bin path in
+        let (checked, file, tables, explicit) :
+          Sysc.listing_inputs * S.sys_file * (string * int array) list * bool = Marshal.from_channel ic in
+        close_in ic;
+        List.iter (fun (k, v) -> S.register_table k v) tables;
+        Sysc_expand.explicit_maintenance := explicit;
+        Gexpr.tight_division := true;
+        (checked, file)
+    | None ->
+        let source = match List.filter (fun a -> Filename.check_suffix a ".qec") args with
+          | [ s ] -> s | _ -> failwith "usage: sysc_listing_mutants input.qec --machine M --system-spec K" in
+        Canon_emit.enable ();
+        let newline = String.make 1 (Char.chr 10) in
+        let text = Artifact_io.read_file source |> String.split_on_char (Char.chr 10)
+          |> List.filter (fun l -> not (String.starts_with ~prefix:"resource {" (String.trim l)))
+          |> String.concat newline in
+        let input = Qec_text_input.parse text in
+        let machine = Sysc_machine.of_text (Artifact_io.read_file (need "--machine")) in
+        let spec_text = Artifact_io.read_file (need "--system-spec") in
+        let maintain = match get "--maintenance" with
+          | None | Some "background" -> true | Some "none" -> false
+          | Some "explicit" -> Sysc_expand.explicit_maintenance := true; false
+          | Some m -> failwith ("--maintenance: " ^ m) in
+        let opts = match get "--opt" with
+          | None -> [] | Some s -> List.filter (( <> ) "") (String.split_on_char ',' s) in
+        let out = try Sysc.compile ~maintain ~opts ~listing_checks:false ~machine ~spec_text input
+          with Sysc_ir.Refused m -> Printf.eprintf "compilation refused: %s
+" m; exit 2 in
+        (out.Sysc.checked, out.Sysc.file) in
+  let run (f : S.sys_file) : string option =
+    try ignore (Gexpr.with_physical_fold_cache (fun () -> Sysc.listing_report checked f)); None
+    with Sysc_ir.Refused m -> Some m in
+  (match run file with
+   | Some m -> Printf.printf "the clean listing is refused: %s\n" m; exit 1
+   | None -> Printf.printf "clean listing: accepted\n");
+  let total = ref 0 and accepted = ref 0 and gap_total = ref 0 and gap_accepted = ref 0 in
+  let reasons : (string, int) Hashtbl.t = Hashtbl.create 16 in
+  let gap_kinds : (string, int * int) Hashtbl.t = Hashtbl.create 16 in
+  let with_body name body =
+    if name = "program" then { file with S.body = body }
+    else { file with S.gadgets = List.map (fun (h : S.gadget) ->
+      if h.S.gname = name then { h with S.gbody = body } else h) file.S.gadgets } in
+  let unit_ name (body : S.prog) =
+    let nodes = Array.of_list (nodes_of body) in
+    let helper = Sysc_expand.is_local_helper name in
+    (* per fault kind, at most `limit` sites, spread over the unit *)
+    let sites : (string * bool, (int * S.prog) list) Hashtbl.t = Hashtbl.create 32 in
+    let note gap k (fault, repl) =
+      let what = match nodes.(k) with
+        | S.Op o -> List.hd (String.split_on_char ' ' (S.opkind_pretty o.S.kind)) ^ " "
+        | _ -> "" in
+      let key = (what ^ fault, gap) in
+      Hashtbl.replace sites key ((k, repl) :: Option.value ~default:[] (Hashtbl.find_opt sites key)) in
+    Array.iteri (fun k node ->
+      if helper then List.iter (note false k) (helper_faults nodes k)
+      else begin
+        List.iter (note false k) (demand_faults node);
+        List.iter (note false k) (record_faults node);
+        if gaps then List.iter (note true k) (gap_faults node)
+      end) nodes;
+    Hashtbl.iter (fun (key, gap) l ->
+      let l = Array.of_list (List.rev l) in
+      let n = Array.length l in
+      let count = min limit n in
+      let picks = List.sort_uniq compare (List.init count (fun i ->
+        if count = 1 then 0 else i * (n - 1) / (count - 1))) in
+      List.iter (fun i ->
+        let k, repl = l.(i) in
+        let mutant = with_body name (at_node k repl body) in
+        let verdict = run mutant in
+        if gap then begin
+          incr gap_total;
+          let a, t = Option.value ~default:(0, 0) (Hashtbl.find_opt gap_kinds key) in
+          Hashtbl.replace gap_kinds key ((if verdict = None then a + 1 else a), t + 1);
+          if verdict = None then incr gap_accepted
+        end else begin
+          incr total;
+          match verdict with
+          | Some m ->
+              (* the reason, without its site-specific numbers *)
+              let b = Buffer.create 128 in
+              String.iter (fun c -> if not (c >= '0' && c <= '9') then Buffer.add_char b c) m;
+              let r = Buffer.contents b in
+              let r = if String.length r > 110 then String.sub r 0 110 else r in
+              let key = key ^ " -> " ^ r in
+              Hashtbl.replace reasons key (1 + Option.value ~default:0 (Hashtbl.find_opt reasons key))
+          | None ->
+              incr accepted;
+              Printf.printf "ACCEPTED: %s, node %d (%s): %s\n" name k
+                (match nodes.(k) with
+                 | S.Op o -> S.op_line o
+                 | S.Call (n, _, _) -> "call " ^ n
+                 | S.ForRange (v, _, hi, _, _) -> Printf.sprintf "for %s < %s" v (pp hi)
+                 | _ -> "?") key;
+              flush stdout
+        end) picks) sites in
+  (* `--units a,b`: only these units (a paper listing has dozens) *)
+  let only = Option.map (String.split_on_char ',') (get "--units") in
+  let wanted name = match only with None -> true | Some l -> List.mem name l in
+  List.iter (fun (g : S.gadget) -> if wanted g.S.gname then begin
+    unit_ g.S.gname g.S.gbody;
+    Printf.printf "%s: %d mutants so far, %d accepted\n%!" g.S.gname !total !accepted end) file.S.gadgets;
+  if wanted "program" then unit_ "program" file.S.body;
+  Printf.printf "%d mutants, %d refused, %d accepted\n" !total (!total - !accepted) !accepted;
+  List.iter (fun (r, n) -> Printf.printf "  %4d  %s\n" n r)
+    (List.sort compare (Hashtbl.fold (fun r n acc -> (r, n) :: acc) reasons []));
+  if gaps then begin
+    Printf.printf "outside the listing checks so far: %d faults planted, %d accepted\n" !gap_total !gap_accepted;
+    List.iter (fun (k, (a, t)) -> Printf.printf "  %4d of %4d accepted  %s\n" a t k)
+      (List.sort compare (Hashtbl.fold (fun k v acc -> (k, v) :: acc) gap_kinds []))
+  end;
+  exit (if !accepted = 0 then 0 else 1)

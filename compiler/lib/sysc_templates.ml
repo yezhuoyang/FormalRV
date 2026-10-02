@@ -1,0 +1,515 @@
+(* C2: the template checker (obligations 1 and 2; design 4.2).
+
+   Translation validation of the emitted VPC against the declared code, by
+   stabilizer simulation with symbolic outcomes (Sysc_stab):
+
+   - every check of every round helper: the emitted circuit, run on its fresh
+     ancilla and on physical Choi pairs of the data it touches, must leave
+     exactly the state of "measure the declared signed stabilizer row, outcome =
+     the bit it writes" -- for every input, not only code states;
+   - every merge: the emitted round loop, unrolled at the declared distance,
+     after the helper's |+> preparation and followed by the split, must leave
+     exactly the state of "measure P = the product of the declared
+     representatives, outcome = the parity of the last check pair", for every
+     identification of its symbolic block indices (aliasing included).
+
+   Equality is of stabilizer groups with affine signs: every generator of the
+   specification's group must lie in the implementation's group with the same
+   sign, once the specification's outcome is replaced by the implementation's.
+   Both states are pure on the same data and reference qubits, so containment is
+   equality; in particular every ancilla ends in product with the data. *)
+
+open Gexpr
+open Sysc_ir
+module T = Sysc_stab
+
+exception Mismatch of string
+let mismatch fmt = Printf.ksprintf (fun s -> raise (Mismatch s)) fmt
+
+let subst_env env e = if env = [] then fold e else fold (subst_idx (List.map (fun (v, n) -> (v, Lit n)) env) e)
+let lit_of env e = match subst_env env e with Lit n -> n | e -> mismatch "index `%s` is not literal in a template" (pp e)
+
+let ck env e = Sysc_lin.canon_key (subst_env env e)
+
+let raw_key env = function
+  | QD e -> "d:" ^ ck env e
+  | QP e -> "p:" ^ ck env e
+  | QA e -> "a:" ^ ck env e
+  | QG (g, e) -> g ^ ":" ^ ck env e
+
+let bkey env = function
+  | BQ (k, lo, _) | BA (k, lo, _) -> ckind_pretty k ^ ":" ^ ck env lo
+  | BI (g, lo, _) -> g ^ ":" ^ ck env lo
+  | BS (r, i) -> "src:" ^ Qppm_ast.creg_pretty r ^ ck env i
+
+(* The straight-line operations of a fragment, loops unrolled at literal bounds. *)
+let rec unroll env (p : prog) : (op * (string * int) list) list =
+  match p with
+  | Skip | Def _ | IDef _ -> []
+  | Op o -> [ (o, env) ]
+  | Seq (a, b) -> unroll env a @ unroll env b
+  | For (v, lo, hi, b) ->
+      let lo = lit_of env lo and hi = lit_of env hi in
+      (* a group defined in the body is fresh on every trip (P4/P5 allocate it per trip) *)
+      let defs = fold_prog (fun acc -> function Def (g, _, _) | IDef (g, _, _) -> g :: acc | _ -> acc) [] b in
+      List.concat_map (fun i ->
+        let b = if defs = [] then b else
+          Sysc_opt.rename_groups (fun g -> if List.mem g defs then Printf.sprintf "%s#%s%d" g v i else g) b in
+        unroll ((v, i) :: env) b) (List.init (max 0 (hi - lo)) (fun k -> lo + k))
+  | Guard _ | Call _ | Cases _ -> mismatch "a template fragment contains a guard, a call or a case"
+
+type sim = { t : T.t; data : string list; outs : (string, T.aff) Hashtbl.t }
+
+(* Run a fragment.  `key` names each qubit; `is_data` says which names carry
+   input data (and so get a Choi reference); every other qubit starts in |0>. *)
+let simulate ~(key : (string * int) list -> qubit -> string) ~(is_data : string -> bool)
+    ?(plus = []) (ops : (op * (string * int) list) list) : sim =
+  let keys = ref [] in
+  let note k = if not (List.mem k !keys) then keys := !keys @ [ k ] in
+  List.iter (fun q -> note (key [] q)) plus;
+  List.iter (fun (o, env) -> List.iter (fun q -> note (key env q)) (op_qubits o)) ops;
+  let data = List.filter is_data !keys and fresh = List.filter (fun k -> not (is_data k)) !keys in
+  let nd = List.length data in
+  let t = T.create (List.length fresh + 2 * nd) in
+  let index = Hashtbl.create 32 in
+  List.iteri (fun i k -> Hashtbl.replace index k i) data;
+  List.iteri (fun i k -> Hashtbl.replace index k (2 * nd + i)) fresh;
+  for i = 0 to nd - 1 do T.h t i; T.cnot t i (nd + i) done;   (* data i ~ reference nd + i *)
+  let ix env q = Hashtbl.find index (key env q) in
+  List.iter (fun q -> T.h t (ix [] q)) plus;
+  let outs = Hashtbl.create 16 in
+  List.iter (fun (o, env) -> match o with
+    | G1 (g, q) -> T.gate1 t g (ix env q)
+    | G2 (g, a, b) -> T.gate2 t g (ix env a) (ix env b)
+    | Meas (b, q, r) ->
+        let p = match b with Sys_ast.BX -> Code.PX | Sys_ast.BZ -> Code.PZ in
+        Hashtbl.replace outs (bkey env r) (T.measure t [ (ix env q, p) ])
+    | Parity (v, n, mask, bs, dst, _) ->
+        (* the destination bit is the XOR of every read bit whose mask is 1 *)
+        let acc = ref (T.aconst false) in
+        for w = 0 to lit_of env n - 1 do
+          let env' = (v, w) :: env in
+          if lit_of env' mask <> 0 then
+            List.iter (fun b ->
+              let base, len = match b with
+                | BQ (_, lo, l) | BA (_, lo, l) | BI (_, lo, l) -> (lo, lit_of env' l)
+                | BS (_, i) -> (i, 1) in
+              for k = 0 to len - 1 do
+                let key = bkey env' (match b with
+                  | BQ (c, _, _) -> BQ (c, Add (base, Lit k), Lit 1)
+                  | BA (c, _, _) -> BA (c, Add (base, Lit k), Lit 1)
+                  | BI (g, _, _) -> BI (g, Add (base, Lit k), Lit 1)
+                  | BS (r, _) -> BS (r, base)) in
+                match Hashtbl.find_opt outs key with
+                | Some a -> acc := T.axor !acc a
+                | None -> mismatch "a record parity reads %s, which the fragment never wrote" key
+              done) bs
+        done;
+        Hashtbl.replace outs (bkey env dst) !acc
+    | Frame _ | Decode _ -> ()
+    | o -> mismatch "unexpected operation in a template fragment: %s" (op_pretty o)) ops;
+  { t; data; outs }
+
+(* Compare with "measure the signed observable `obs` on the same data". *)
+let against ~(what : string) (sim : sim) (obs : (string * Code.pauli) list) (negative : bool) (outcome : T.aff) =
+  let nd = List.length sim.data in
+  List.iter (fun (k, _) -> if not (List.mem k sim.data) then
+    mismatch "%s: the observable acts on %s, which the emitted circuit never touches" what k) obs;
+  let spec = T.create (2 * nd) in
+  for i = 0 to nd - 1 do T.h spec i; T.cnot spec i (nd + i) done;
+  let pos k = let rec go i = function [] -> assert false | x :: r -> if x = k then i else go (i + 1) r in go 0 sim.data in
+  let w = T.measure spec ~negative (List.map (fun (k, p) -> (pos k, p)) obs) in
+  let wv = match w.T.vs with [ v ] -> v | _ -> mismatch "%s: the specification's outcome is not random" what in
+  let subst (a : T.aff) =
+    if List.mem wv a.T.vs then T.axor { a with T.vs = List.filter (( <> ) wv) a.T.vs } outcome else a in
+  for r = spec.T.n to 2 * spec.T.n - 1 do
+    let row = spec.T.rows.(r) in
+    let sites = List.filter_map (fun q ->
+      match T.get row.T.x q, T.get row.T.z q with
+      | false, false -> None
+      | true, false -> Some (q, Code.PX) | false, true -> Some (q, Code.PZ)
+      | true, true -> Some (q, Code.PY)) (List.init spec.T.n Fun.id) in
+    (* spec index i < nd is data i and nd + i its reference: the same indices in the impl *)
+    match T.sign_of sim.t sites with
+    | None -> mismatch "%s: the emitted circuit does not keep a required stabilizer (an ancilla may stay entangled with the data)" what
+    | Some s ->
+        let expect = subst row.T.s in
+        if s <> expect then
+          mismatch "%s: a required stabilizer has sign %s in the emitted circuit but %s in the specification"
+            what (T.aff_pretty s) (T.aff_pretty expect)
+  done
+
+(* ---- round helpers ---- *)
+
+let check_helper (code : Code.block) (u : unit_) : int =
+  let port = u.uname = Sysc_expand.round_port in
+  let items = Sysc_ir.items in
+  let body = items u.ubody in
+  let defs = List.filter_map (function Def (a, _, _) -> Some a | _ -> None) body in
+  let n_defs = List.length defs in
+  let grouped =
+    n_defs > 1 && List.length (List.filter (function Def _ -> true | _ -> false)
+                                 (List.filteri (fun i _ -> i < n_defs) body)) = n_defs in
+  let chunks =
+    if not grouped then
+      List.fold_left (fun acc it -> match it, acc with
+        | Def _, _ -> [ it ] :: acc
+        | _, c :: rest -> (c @ [ it ]) :: rest
+        | _, [] -> mismatch "%s: an operation before any check ancilla" u.uname) [] body |> List.rev
+    else begin
+      (* `route-rounds`: every ancilla first, then the operations.  Each operation acts on
+         exactly one check ancilla and is returned to that check; the grouped round equals
+         the checks one after another when every qubit sees its operations in the checks'
+         order (the two circuits then have one dependency graph). *)
+      let rank = Hashtbl.create (2 * n_defs + 1) in
+      List.iteri (fun i a -> if Hashtbl.mem rank a then mismatch "%s: ancilla `%s` defined twice" u.uname a;
+                   Hashtbl.replace rank a i) defs;
+      let per = Array.make n_defs [] in
+      let last = Hashtbl.create 1024 in
+      List.iteri (fun pos it -> if pos >= n_defs then match it with
+        | Op o ->
+            let qs = match o with
+              | G1 (_, x) | Meas (_, x, _) -> [ x ]
+              | G2 (_, x, y) -> [ x; y ]
+              | _ -> mismatch "%s: operation %d of a grouped round is not a gate or measurement" u.uname pos in
+            let owners = List.sort_uniq compare (List.filter_map (function
+              | QG (a, _) -> Some (match Hashtbl.find_opt rank a with
+                  | Some r -> r | None -> mismatch "%s: `%s` is not a check ancilla of the round" u.uname a)
+              | _ -> None) qs) in
+            let r = match owners with
+              | [ r ] -> r
+              | _ -> mismatch "%s: operation %d of a grouped round must act on one check ancilla" u.uname pos in
+            (* the Pauli the operation applies to each of its qubits ('O': not a Pauli
+               action); operations of one Pauli on a qubit commute, so only operations of
+               different ones must keep the checks' order *)
+            let cls = match o with
+              | G2 ("CNOT", _, _) -> [ 'Z'; 'X' ]
+              | G2 ("CY", _, _) -> [ 'Z'; 'Y' ]
+              | G2 ("CZ", _, _) -> [ 'Z'; 'Z' ]
+              | _ -> List.map (fun _ -> 'O') qs in
+            List.iter2 (fun q c -> let k = raw_key [] q in
+              List.iter (fun c' ->
+                if c' <> c || c = 'O' then
+                  match Hashtbl.find_opt last (k, c') with
+                  | Some r' when r' > r -> mismatch "%s: qubit %s sees check %d after check %d" u.uname k r r'
+                  | _ -> ()) [ 'X'; 'Y'; 'Z'; 'O' ];
+              Hashtbl.replace last (k, c) (max r (Option.value ~default:r (Hashtbl.find_opt last (k, c))))) qs cls;
+            per.(r) <- it :: per.(r)
+        | _ -> mismatch "%s: item %d of a grouped round is not an operation" u.uname pos) body;
+      List.mapi (fun r a -> List.nth (List.filter (function Def (b, _, _) -> b = a | _ -> false) body) 0
+                            :: List.rev per.(r)) defs
+    end in
+  if List.length chunks <> List.length code.Code.stabs then
+    mismatch "%s: %d checks emitted for %d declared" u.uname (List.length chunks) (List.length code.Code.stabs);
+  let is_data k = String.length k > 2 && (String.sub k 0 2 = "d:" || String.sub k 0 2 = "p:") in
+  (* A check is identified by the one outcome it writes, not by its position (a round may be
+     emitted in any order, `colour-rounds`); every declared check must be written exactly once. *)
+  let n = List.length code.Code.stabs in
+  let seen = Array.make n false in
+  let index = Hashtbl.create (2 * n + 1) in
+  List.iter (fun j -> Hashtbl.replace index ("syndrome:" ^ Sysc_lin.canon_key (Lit j)) j) (List.init n Fun.id);
+  List.iteri (fun pos chunk ->
+    let sim = simulate ~key:raw_key ~is_data (unroll [] (seq_all chunk)) in
+    let j, out = match List.of_seq (Hashtbl.to_seq sim.outs) with
+      | [ (k, o) ] ->
+          let j = match Hashtbl.find_opt index k with
+            | Some j -> j
+            | None -> mismatch "%s: emitted check %d writes %s, not a declared syndrome bit" u.uname pos k in
+          if seen.(j) then mismatch "%s: check %d is emitted twice" u.uname j;
+          seen.(j) <- true; (j, o)
+      | _ -> mismatch "%s: emitted check %d must write exactly one syndrome bit" u.uname pos in
+    let h = List.nth code.Code.stabs j in
+    let site i = (if port then "p:" else "d:") ^ Sysc_lin.canon_key (Add (Var "dbase", Lit i)) in
+    if List.length sim.data <> List.length h.Code.sites then
+      mismatch "%s: check %d touches %d data qubits, its row has weight %d" u.uname j
+        (List.length sim.data) (List.length h.Code.sites);
+    against ~what:(Printf.sprintf "%s check %d (%s)" u.uname j (Code.oper_pretty h)) sim
+      (List.map (fun (i, p) -> (site i, p)) h.Code.sites) h.Code.negative out) chunks;
+  List.length chunks
+
+(* ---- merges ---- *)
+
+let rec partitions = function
+  | [] -> [ [] ]
+  | x :: rest -> List.concat_map (fun p ->
+      ([ x ] :: p) :: List.mapi (fun i _ -> List.mapi (fun j b -> if i = j then x :: b else b) p) p)
+      (partitions rest)
+
+(* Side conditions a merge needs and the .qec defers to its source (`commuting=required`):
+   an identification of blocks under which the declared product is not an observable. *)
+let obligations : string list ref = ref []
+
+exception Undefined of string
+
+(* The emitted loop is a deterministic function of the code and the merge's shape: each
+   factor's letter, logical index and register, which factors name the same block, which
+   blocks may be equal at all, and the rounds.  Two merges of one shape simulate
+   isomorphically, so each shape is checked once; a cached result records the undefined
+   identifications by block position and is rendered with each instance's own blocks. *)
+let shape_memo : (string, int * int list list list) Hashtbl.t = Hashtbl.create 64
+
+(* The distinct data blocks of a merge, in first-occurrence order. *)
+let data_blocks (c : Sysc_expand.merge_cert) : (string * idx) list =
+  List.fold_left (fun acc (_, f, _) ->
+    if Sysc_expand.is_port f then acc else
+    let k = Sysc_lin.canon_key f.Qec_ast.patch in
+    if List.mem_assoc k acc then acc else acc @ [ (k, f.Qec_ast.patch) ]) [] c.Sysc_expand.mc_factors
+
+let may_equal (a : idx) (b : idx) =
+  let ta, ca = Sysc_lin.exact (fold a) and tb, cb = Sysc_lin.exact (fold b) in
+  not (ta = tb && ca <> cb)
+
+let merge_shape (c : Sysc_expand.merge_cert) : string =
+  let blocks = data_blocks c in
+  let pos k = let rec go i = function [] -> -1 | (x, _) :: r -> if x = k then i else go (i + 1) r in go 0 blocks in
+  (* A port (logical-ancilla block) enters the simulation only through which factors
+     name the same port: its key is its first-occurrence position among the merge's
+     ports, not its address. *)
+  let ports = List.fold_left (fun acc (_, f, _) ->
+    if not (Sysc_expand.is_port f) then acc else
+    let k = Sysc_lin.canon_key f.Qec_ast.patch in if List.mem k acc then acc else acc @ [ k ])
+    [] c.Sysc_expand.mc_factors in
+  let ppos k = let rec go i = function [] -> -1 | x :: r -> if x = k then i else go (i + 1) r in go 0 ports in
+  let factors = String.concat ";" (List.map (fun (_, f, j) ->
+    Printf.sprintf "%s%d%s" (Qppm_ast.pkind_pretty f.Qec_ast.lkind) j
+      (if Sysc_expand.is_port f then "p" ^ string_of_int (ppos (Sysc_lin.canon_key f.Qec_ast.patch))
+       else "@" ^ string_of_int (pos (Sysc_lin.canon_key f.Qec_ast.patch)))) c.Sysc_expand.mc_factors) in
+  let eqs = String.concat "" (List.concat_map (fun (_, x) ->
+    List.map (fun (_, y) -> if may_equal x y then "1" else "0") blocks) blocks) in
+  Printf.sprintf "%s|%s|r%d|%b" factors eqs c.mc_rounds c.mc_commuting
+
+let render_condition (c : Sysc_expand.merge_cert) (part : int list list) : string =
+  let blocks = Array.of_list (List.map fst (data_blocks c)) in
+  String.concat " and " (List.filter_map (fun cls -> match cls with
+    | _ :: _ :: _ -> Some (String.concat " = " (List.map (fun i -> blocks.(i)) cls)) | _ -> None) part)
+
+let record_undefined (c : Sysc_expand.merge_cert) (parts : int list list list) =
+  List.iter (fun part ->
+    let cond = render_condition c part in
+    if c.Sysc_expand.mc_commuting then
+      mismatch "%s: the .qec claims the merge's factors commute, but their product is not an \
+                observable when %s" c.mc_unit cond
+    else
+      obligations := Printf.sprintf "%s: a merge is defined only when not (%s); the .qec defers \
+                                     this (commuting=required) to its source preconditions" c.mc_unit cond
+                     :: !obligations) parts
+
+let rec check_merge (code : Code.block) (c : Sysc_expand.merge_cert) : int =
+  let key = merge_shape c in
+  let n, parts = match Hashtbl.find_opt shape_memo key with
+    | Some r -> r
+    | None ->
+        let t0 = Unix.gettimeofday () in
+        let r = check_merge_uncached code c in
+        if Sys.getenv_opt "SYSC_PROFILE" = Some "1" then
+          Printf.eprintf "[c2] %s: shape %s: %.1f s\n%!" c.Sysc_expand.mc_unit
+            (if String.length key > 80 then String.sub key 0 80 else key) (Unix.gettimeofday () -. t0);
+        Hashtbl.replace shape_memo key r; r in
+  record_undefined c parts; n
+
+and check_merge_uncached (code : Code.block) (c : Sysc_expand.merge_cert) : int * int list list list =
+  let n = code.Code.n in
+  let undefined = ref [] in
+  let positions = List.map fst (data_blocks c) in
+  let pos k = let rec go i = function [] -> -1 | x :: r -> if x = k then i else go (i + 1) r in go 0 positions in
+  (* Data blocks are the patch expressions of data factors; ports never alias. *)
+  let blocks = List.sort_uniq compare (List.filter_map (fun (_, f, _) ->
+    if Sysc_expand.is_port f then None else Some (Sysc_lin.canon_key f.Qec_ast.patch)) c.Sysc_expand.mc_factors) in
+  if List.length blocks > 5 then mismatch "%s: a merge over more than five symbolic data blocks" c.mc_unit;
+  (* Every data index a factor names, as (block, offset). *)
+  let where = Hashtbl.create 64 in
+  List.iter (fun (_, f, _) ->
+    if not (Sysc_expand.is_port f) then
+      for i = 0 to n - 1 do
+        Hashtbl.replace where ("d:" ^ Sysc_lin.canon_key (Add (Mul (f.Qec_ast.patch, Lit n), Lit i)))
+          (Sysc_lin.canon_key f.Qec_ast.patch, i)
+      done) c.mc_factors;
+  let port_keys = List.concat_map (List.filter_map (fun (q, _) -> match q with
+    | QG _ -> Some (raw_key [] q) | _ -> None)) c.mc_sites in
+  (* Only identifications that can hold: two blocks whose exact linear forms have the same
+     variable part and different constants are never equal. *)
+  let patch_of = data_blocks c in
+  let possible part = List.for_all (fun cls ->
+    List.for_all (fun a -> List.for_all (fun b ->
+      a = b || may_equal (List.assoc a patch_of) (List.assoc b patch_of)) cls) cls) part in
+  (* A parametric merge is simulated with its blocks distinct; its other instances
+     (other representatives, identified blocks) follow by the template lemma. *)
+  let partitions =
+    if c.Sysc_expand.mc_parametric then [ List.map (fun b -> [ b ]) blocks ]
+    else List.filter possible (partitions blocks) in
+  List.iter (fun part -> try
+    let rep b = List.hd (List.find (fun cls -> List.mem b cls) part) in
+    let key env q =
+      let k = raw_key env q in
+      match Hashtbl.find_opt where k with
+      | Some (b, i) -> Printf.sprintf "B[%s]#%d" (rep b) i
+      | None -> k in
+    let is_data k = (String.length k > 2 && String.sub k 0 2 = "B[") || List.mem k port_keys in
+    let split = (Meas (Sys_ast.BZ, c.mc_helper, BI ("split", Lit 0, Lit 1)), []) in
+    let sim = simulate ~key ~is_data ~plus:[ c.mc_helper ] (unroll [] c.mc_loop @ [ split ]) in
+    let s, lo = c.mc_parity in
+    let r = c.mc_rounds in
+    let last j = match Hashtbl.find_opt sim.outs
+        ("c:" ^ ck [ (s, r - 1) ] (Add (lo, Lit (2 * (r - 1) + j)))) with
+      | Some o -> o | None -> mismatch "%s: the merge's last check pair is not written" c.mc_unit in
+    let outcome = T.axor (last 0) (last 1) in
+    (* The declared product: the signed rows, multiplied site by site with the
+       phase kept (X Z = -iY, Z X = iY, ...).  It is an observable only when the
+       total phase is real. *)
+    let mul p q = match p, q with
+      | Code.PX, Code.PZ -> Some Code.PY, 3 | Code.PZ, Code.PX -> Some Code.PY, 1
+      | Code.PX, Code.PY -> Some Code.PZ, 1 | Code.PY, Code.PX -> Some Code.PZ, 3
+      | Code.PY, Code.PZ -> Some Code.PX, 1 | Code.PZ, Code.PY -> Some Code.PX, 3
+      | _ -> None, 0 in
+    let obs, phase = List.fold_left2 (fun (acc, ph) (_, f, j) sites ->
+      let row = Sysc_expand.factor_row code f.Qec_ast.lkind j in
+      List.fold_left (fun (acc, ph) (q, p) ->
+        let k = key [] q in
+        match List.assoc_opt k acc with
+        | None -> (acc @ [ (k, p) ], ph)
+        | Some p' ->
+            let r, dph = mul p' p in
+            let acc = List.remove_assoc k acc in
+            ((match r with Some r -> acc @ [ (k, r) ] | None -> acc), ph + dph))
+        (acc, ph + (if row.Code.negative then 2 else 0)) sites) ([], 0) c.mc_factors c.mc_sites in
+    let negative = match phase mod 4 with
+      | 0 -> false | 2 -> true
+      | _ -> raise (Undefined (String.concat "," (List.map fst obs))) in
+    let what = Printf.sprintf "%s merge (blocks %s)" c.mc_unit
+        (String.concat " | " (List.map (String.concat " = ") part)) in
+    if obs = [] then begin
+      if outcome <> T.aconst negative then
+        mismatch "%s: the product is the identity but the reported outcome is %s" what (T.aff_pretty outcome)
+    end else against ~what sim obs negative outcome
+    with Undefined _ ->
+      undefined := List.map (List.map pos) part :: !undefined) partitions;
+  (List.length partitions, List.rev !undefined)
+
+(* ---- representative helpers ----
+
+   Alternative j of a ladder helper must be, exactly, the controlled Pauli of the
+   declared row K[j] from the check qubit `cq`: one CNOT/CY/CZ per site of the row (X/Y/Z)
+   onto `dbase + site` in the right register, no site twice, and a Z on `cq` iff the row
+   is negative.  Controlled Paulis with one control and distinct targets commute and
+   compose to the controlled product, so the alternative is controlled-K[j]; the merge
+   round around the call is checked (at representative 0) as an ordinary merge, and its
+   correctness uses only that its ladder is a controlled logical of the declared code.
+   Alternative j of a frame helper must be one frame update on exactly the sites and
+   axes of K[j].  Rows are read here from `Code`, independently of P2; a Y row is the
+   product of the X and Z rows with its phase recomputed. *)
+let declared_row (code : Code.block) (kind : Qppm_ast.pkind) (j : int) : (int * Code.pauli) list * bool =
+  let row k = match Code.logical_row code k j with
+    | Some r -> r | None -> mismatch "code `%s` declares no representative %d" code.Code.name j in
+  match kind with
+  | Qppm_ast.X -> let r = row Code.PX in (List.sort compare r.Code.sites, r.Code.negative)
+  | Qppm_ast.Z -> let r = row Code.PZ in (List.sort compare r.Code.sites, r.Code.negative)
+  | Qppm_ast.Y ->
+      let a = row Code.PX and b = row Code.PZ in
+      (* i X Z, site by site: X.Z = -iY, Z.X = iY, X.Y = iZ, ... with the phase counted in quarter turns *)
+      let mul p q = match p, q with
+        | Code.PX, Code.PZ -> Some Code.PY, 3 | Code.PZ, Code.PX -> Some Code.PY, 1
+        | Code.PX, Code.PY -> Some Code.PZ, 1 | Code.PY, Code.PX -> Some Code.PZ, 3
+        | Code.PY, Code.PZ -> Some Code.PX, 1 | Code.PZ, Code.PY -> Some Code.PX, 3
+        | p, q when p = q -> None, 0
+        | _ -> None, 0 in
+      let qs = List.sort_uniq compare (List.map fst a.Code.sites @ List.map fst b.Code.sites) in
+      let phase = ref (1 + (if a.Code.negative then 2 else 0) + (if b.Code.negative then 2 else 0)) in
+      let ta = Hashtbl.create 64 and tb = Hashtbl.create 64 in
+      List.iter (fun (q, p) -> Hashtbl.replace ta q p) a.Code.sites;
+      List.iter (fun (q, p) -> Hashtbl.replace tb q p) b.Code.sites;
+      let sites = List.filter_map (fun q ->
+        match Hashtbl.find_opt ta q, Hashtbl.find_opt tb q with
+        | Some p, None | None, Some p -> Some (q, p)
+        | Some p, Some p' -> let r, k = mul p p' in phase := !phase + k; Option.map (fun r -> (q, r)) r
+        | None, None -> None) qs in
+      (match !phase mod 4 with
+       | 0 -> (sites, false) | 2 -> (sites, true)
+       | _ -> mismatch "logical Y of code `%s` at index %d is not Hermitian" code.Code.name j)
+
+let dispatch_kind (name : string) : Qppm_ast.pkind * bool =
+  let rest = if Sysc_expand.has_prefix Sysc_expand.ladder_prefix name
+    then String.sub name (String.length Sysc_expand.ladder_prefix) (String.length name - String.length Sysc_expand.ladder_prefix)
+    else String.sub name (String.length Sysc_expand.frame_prefix) (String.length name - String.length Sysc_expand.frame_prefix) in
+  let kind = match rest.[0] with 'X' -> Qppm_ast.X | 'Y' -> Qppm_ast.Y | 'Z' -> Qppm_ast.Z
+    | _ -> mismatch "%s: unknown Pauli kind" name in
+  let port = Sysc_expand.has_prefix "LogicalAncilla" (String.sub rest 1 (String.length rest - 1)) in
+  (kind, port)
+
+(* The site of `dbase + q` in the helper's register, as an integer q. *)
+let block_offset ~(port : bool) (what : string) (q : qubit) : int =
+  let e = match q, port with
+    | QD e, false | QP e, true -> e
+    | _ -> mismatch "%s: a target outside the block's register" what in
+  match e with
+  | Add (Var "dbase", Lit c) -> c
+  | Var "dbase" -> 0
+  | _ ->
+      match Sysc_lin.exact (fold e) with
+      | [ ("dbase", 1) ], c -> c
+      | _ -> mismatch "%s: target `%s` is not dbase + a literal site" what (pp e)
+
+let check_dispatch (code : Code.block) (u : unit_) : int =
+  let kind, port = dispatch_kind u.uname in
+  let ladder = Sysc_expand.has_prefix Sysc_expand.ladder_prefix u.uname in
+  let alts = match u.ubody with
+    | Cases (Var "sel", alts) -> alts
+    | _ -> mismatch "%s: a representative helper must be one case on its selector" u.uname in
+  if List.map fst alts <> List.init code.Code.k Fun.id then
+    mismatch "%s: the alternatives must be the representatives 0..%d, once each" u.uname (code.Code.k - 1);
+  List.iter (fun (j, body) ->
+    let what = Printf.sprintf "%s alternative %d" u.uname j in
+    let sites, negative = declared_row code kind j in
+    let ops = List.map (function Op o -> o | _ -> mismatch "%s: a non-operation" what) (Sysc_ir.items body) in
+    if ladder then begin
+      let letter = function "CNOT" -> Code.PX | "CY" -> Code.PY | "CZ" -> Code.PZ
+        | g -> mismatch "%s: gate %s is not a controlled Pauli" what g in
+      let is_cq = function QP (Var "cq") -> true | _ -> false in
+      let gates, rest = List.partition (function G2 _ -> true | _ -> false) ops in
+      let got = List.map (function
+        | G2 (g, c, t) when is_cq c -> (block_offset ~port what t, letter g)
+        | o -> mismatch "%s: %s is not controlled by cq" what (op_pretty o)) gates in
+      let got = List.sort compare got in
+      if List.length (List.sort_uniq compare (List.map fst got)) <> List.length got then
+        mismatch "%s: a site is targeted twice" what;
+      if got <> sites then mismatch "%s: the ladder is not the declared row" what;
+      (match rest with
+       | [] -> if negative then mismatch "%s: the row is negative and no Z corrects the sign" what
+       | [ G1 ("Z", c) ] when is_cq c ->
+           if not negative then mismatch "%s: a Z on cq for a positive row" what
+       | _ -> mismatch "%s: unexpected operations besides the ladder" what)
+    end else begin
+      match ops with
+      | [ Frame (_, fs) ] ->
+          let ax = function Sys_ast.PaX -> Code.PX | Sys_ast.PaY -> Code.PY | Sys_ast.PaZ -> Code.PZ in
+          let got = List.sort compare (List.map (fun (q, a) -> (block_offset ~port what q, ax a)) fs) in
+          if got <> sites then mismatch "%s: the frame update is not the declared row" what
+      | _ -> mismatch "%s: a frame alternative must be one frame update" what
+    end) alts;
+  List.length alts
+
+(* ---- the pass ---- *)
+
+type report = { helper_checks : int; merges : int; merge_cases : int; unverified : string list
+              ; side_conditions : string list
+              ; dispatch_alternatives : int; dispatched_merges : int; parametric_merges : int }
+
+let check ~(code : Code.block) (units : unit_ list) : report =
+  let helper_checks = Sysc_ir.timed_hook "C2 round helpers" (fun () -> List.fold_left (fun a u ->
+    if Sysc_expand.is_round_helper u.uname then a + check_helper code u else a) 0 units) in
+  let certs = !Sysc_expand.merge_certs in
+  obligations := [];
+  Hashtbl.reset shape_memo;
+  let merge_cases = Sysc_ir.timed_hook "C2 merges" (fun () ->
+    List.fold_left (fun a c -> a + check_merge code c) 0 certs) in
+  let dispatch_alternatives = Sysc_ir.timed_hook "C2 representatives" (fun () -> List.fold_left (fun a u ->
+    if Sysc_expand.is_dispatch_helper u.uname then a + check_dispatch code u else a) 0 units) in
+  (* A parametric merge's product must be Hermitian at every instance: proved when the
+     .qec says commuting=proved, otherwise a condition on the source. *)
+  List.iter (fun c ->
+    if c.Sysc_expand.mc_parametric && not c.Sysc_expand.mc_commuting then
+      obligations := Printf.sprintf "%s: a merge with a symbolic logical index is defined only where its                                      factors commute; the .qec defers this (commuting=required) to its                                      source preconditions" c.Sysc_expand.mc_unit :: !obligations) certs;
+  { helper_checks; merges = List.length certs; merge_cases; unverified = !Sysc_expand.unverified
+  ; side_conditions = List.sort_uniq compare !obligations
+  ; dispatch_alternatives
+  ; dispatched_merges = List.length (List.filter (fun c -> c.Sysc_expand.mc_dispatched) certs)
+  ; parametric_merges = List.length (List.filter (fun c -> c.Sysc_expand.mc_parametric) certs) }

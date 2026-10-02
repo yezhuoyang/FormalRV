@@ -1,0 +1,278 @@
+(* The intermediate languages of the staged .qec -> .sysprog compiler
+   (docs/design/QEC_TO_SYS_PASSES.md, section 3).
+
+   One program type serves VPC (after expansion), VSC (after system-call
+   insertion) and ASC (after allocation).  Each later stage narrows it:
+   - VPC has no Req/Rel/Route, and its ancilla qubits are named group elements;
+   - VSC adds Req/Rel/Route;
+   - ASC has no Def/IDef, no group qubit and no invented band: every ancilla is
+     an index of the ancilla register and every record band is absolute.
+   The narrowing is checked by `Sysc_check`, not by the type. *)
+
+open Gexpr
+
+exception Refused of string
+
+let refuse fmt = Printf.ksprintf (fun s -> raise (Refused s)) fmt
+
+(* The two classical registers of the listing. *)
+type ckind = Syn | Rec
+
+type qubit =
+  | QD of idx            (* data[e] *)
+  | QG of string * idx   (* element e of virtual group g *)
+  | QA of idx            (* ancilla[e], after allocation *)
+  | QP of idx            (* ancilla[e] of an encoded block, addressed absolutely by a round
+                            helper; the printer never shifts it by the helper's frame *)
+
+type band =
+  | BQ of ckind * idx * idx   (* a .qec band [lo, lo + len), in the unit's .qec frame *)
+  | BI of string * idx * idx  (* elements [lo, lo + len) of invented record group g *)
+  | BS of Qppm_ast.creg * idx (* one cell of the source record register *)
+  | BA of ckind * idx * idx   (* an absolute band [base, base + len), after allocation *)
+
+(* What a quantum group is for.  Only the allocation discipline differs:
+   - GPhys: fresh |0> qubits, requested by `request_ancilla` and released by this unit;
+   - GWork: factory workspace, acquired by the `request_magic` that names it;
+   - GFrame: address space handed to round-helper calls, which request and
+     release their own qubits inside it; this unit never touches it directly. *)
+type gkind = GPhys | GWork | GFrame
+
+type op =
+  | G1 of string * qubit                       (* H S Sdg X Z *)
+  | G2 of string * qubit * qubit               (* CNOT CZ CY; control, target *)
+  | Meas of Sys_ast.basis * qubit * band       (* one bit *)
+  | Decode of idx * band list                  (* rounds, the records it reads *)
+  | Frame of band list * (qubit * Sys_ast.paxis) list  (* reads (a conjunction); sites *)
+  | Parity of string * idx * idx * band list * band * idx
+      (* binder, count, 0/1 mask, family bands (a conjunction), destination, bits read *)
+  | Magic of int * qubit list * qubit list     (* state kind, output block, workspace *)
+  | Rotate of bool * idx * idx * idx * idx * (qubit * Sys_ast.paxis) list
+      (* negative, exponent, magic, rounds, bits, axis *)
+  | Req of string                              (* request a whole group (P4) *)
+  | Rel of string                              (* release a whole group (P4) *)
+  | Route of qubit list                        (* route before a two-qubit gate (P4) *)
+  | ReqA of idx * idx * bool   (* request ancilla[base, base + count) (P5); true: a maintained patch *)
+  | RelA of idx * idx * bool   (* release ancilla[base, base + count) (P5) *)
+
+type prog =
+  | Skip
+  | Op of op
+  | Seq of prog * prog
+  | For of string * idx * idx * prog
+  | Guard of band list * prog
+  | Call of string * idx list
+  | Cases of idx * (int * prog) list
+      (* at most one alternative runs: the one whose literal equals the selector *)
+  | Def of string * idx * gkind   (* a quantum group of the given width *)
+  | IDef of string * idx * ckind  (* an invented record group of the given width *)
+
+let seq a b = match a, b with Skip, x | x, Skip -> x | _ -> Seq (a, b)
+
+(* The statements of a sequence, in order, in linear time. *)
+let items (p : prog) : prog list =
+  let rec go acc = function
+    | Skip -> acc
+    | Seq (a, b) -> go (go acc b) a
+    | p -> p :: acc in
+  go [] p
+let seq_all ps = List.fold_left seq Skip ps
+
+(* A compilation unit: a gadget or the program body. *)
+type unit_ =
+  { uname : string
+  ; uformals : string list      (* scalar formals, in call order *)
+  ; ubody : prog
+  ; uprogram : bool }
+
+(* ---- traversal helpers ---- *)
+
+(* Sequences are left-nested and can hold tens of thousands of statements (an encoder
+   of a large code): every traversal walks a sequence's statements iteratively. *)
+let rec fold_prog (f : 'a -> prog -> 'a) (acc : 'a) (p : prog) : 'a =
+  let acc = f acc p in
+  match p with
+  | Seq _ -> List.fold_left (fold_prog f) acc (items p)
+  | For (_, _, _, b) | Guard (_, b) -> fold_prog f acc b
+  | Cases (_, alts) -> List.fold_left (fun acc (_, b) -> fold_prog f acc b) acc alts
+  | Skip | Op _ | Call _ | Def _ | IDef _ -> acc
+
+let ops_of (p : prog) : op list =
+  List.rev (fold_prog (fun acc -> function Op o -> o :: acc | _ -> acc) [] p)
+
+let op_qubits : op -> qubit list = function
+  | G1 (_, q) -> [ q ]
+  | G2 (_, a, b) -> [ a; b ]
+  | Meas (_, q, _) -> [ q ]
+  | Frame (_, sites) | Rotate (_, _, _, _, _, sites) -> List.map fst sites
+  | Magic (_, out, work) -> out @ work
+  | Route qs -> qs
+  | Decode _ | Parity _ | Req _ | Rel _ | ReqA _ | RelA _ -> []
+
+let op_reads : op -> band list = function
+  | Decode (_, bs) | Frame (bs, _) -> bs
+  | Parity (_, _, _, bs, _, _) -> bs
+  | _ -> []
+
+let group_of = function QG (g, _) -> Some g | QD _ | QA _ | QP _ -> None
+
+(* ---- printing (diagnostics and stage dumps) ---- *)
+
+let ckind_pretty = function Syn -> "syndrome" | Rec -> "c"
+
+let qubit_pretty = function
+  | QD e -> Printf.sprintf "data[%s]" (pp e)
+  | QG (g, e) -> Printf.sprintf "%s[%s]" g (pp e)
+  | QA e -> Printf.sprintf "ancilla[%s]" (pp e)
+  | QP e -> Printf.sprintf "ancilla[%s]" (pp e)
+
+let band_pretty = function
+  | BQ (k, lo, len) -> Printf.sprintf "%s.qec[%s +%s]" (ckind_pretty k) (pp lo) (pp len)
+  | BI (g, lo, len) -> Printf.sprintf "%s[%s +%s]" g (pp lo) (pp len)
+  | BS (r, i) -> Printf.sprintf "source %s[%s]" (Qppm_ast.creg_pretty r) (pp i)
+  | BA (k, lo, len) -> Printf.sprintf "%s[%s +%s]" (ckind_pretty k) (pp lo) (pp len)
+
+let bands_pretty bs = String.concat ", " (List.map band_pretty bs)
+
+let sites_pretty sites =
+  String.concat ", "
+    (List.map (fun (q, a) -> Sys_ast.paxis_pretty a ^ " " ^ qubit_pretty q) sites)
+
+let op_pretty = function
+  | G1 (g, q) -> Printf.sprintf "%s %s" g (qubit_pretty q)
+  | G2 (g, a, b) -> Printf.sprintf "%s %s, %s" g (qubit_pretty a) (qubit_pretty b)
+  | Meas (b, q, r) ->
+      Printf.sprintf "measure %s %s -> %s"
+        (match b with Sys_ast.BX -> "X" | Sys_ast.BZ -> "Z") (qubit_pretty q) (band_pretty r)
+  | Decode (r, bs) -> Printf.sprintf "decode rounds=%s %s" (pp r) (bands_pretty bs)
+  | Frame (bs, sites) -> Printf.sprintf "frame [%s] %s" (bands_pretty bs) (sites_pretty sites)
+  | Parity (v, n, m, bs, d, bits) ->
+      Printf.sprintf "parity %s<%s mask=%s [%s] -> %s bits=%s" v (pp n) (pp m) (bands_pretty bs)
+        (band_pretty d) (pp bits)
+  | Magic (k, out, work) ->
+      Printf.sprintf "magic %s -> %s with %s" (Sys_ast.magic_state_pretty k)
+        (String.concat "," (List.map qubit_pretty out))
+        (String.concat "," (List.map qubit_pretty work))
+  | Rotate (neg, e, m, r, bits, sites) ->
+      Printf.sprintf "rotate %spi/2^%s magic=%s rounds=%s bits=%s %s" (if neg then "-" else "")
+        (pp e) (pp m) (pp r) (pp bits) (sites_pretty sites)
+  | Req g -> "request " ^ g
+  | Rel g -> "release " ^ g
+  | Route qs -> "route " ^ String.concat ", " (List.map qubit_pretty qs)
+  | ReqA (b, n, p) -> Printf.sprintf "request ancilla[%s +%s]%s" (pp b) (pp n) (if p then " patch" else "")
+  | RelA (b, n, p) -> Printf.sprintf "release ancilla[%s +%s]%s" (pp b) (pp n) (if p then " patch" else "")
+
+let rec prog_lines (indent : string) (p : prog) : string list =
+  match p with
+  | Skip -> []
+  | Op o -> [ indent ^ op_pretty o ]
+  | Seq (a, b) -> prog_lines indent a @ prog_lines indent b
+  | For (v, lo, hi, b) ->
+      (indent ^ Printf.sprintf "for %s <= %s < %s:" (pp lo) v (pp hi)) :: prog_lines (indent ^ "  ") b
+  | Guard (bs, b) -> (indent ^ "when " ^ bands_pretty bs ^ ":") :: prog_lines (indent ^ "  ") b
+  | Cases (s, alts) ->
+      (indent ^ Printf.sprintf "case %s:" (pp s))
+      :: List.concat_map (fun (j, b) ->
+           (indent ^ Printf.sprintf "  %d:" j) :: prog_lines (indent ^ "    ") b) alts
+  | Call (n, args) -> [ indent ^ Printf.sprintf "call %s(%s)" n (String.concat ", " (List.map pp args)) ]
+  | Def (g, w, k) ->
+      [ indent ^ Printf.sprintf "group %s[%s]%s" g (pp w)
+          (match k with GPhys -> "" | GWork -> " workspace" | GFrame -> " frame") ]
+  | IDef (g, w, k) -> [ indent ^ Printf.sprintf "records %s %s[%s]" (ckind_pretty k) g (pp w) ]
+
+let unit_pretty (u : unit_) : string =
+  String.concat "\n"
+    ((Printf.sprintf "%s %s(%s):" (if u.uprogram then "program" else "gadget") u.uname
+        (String.concat ", " u.uformals))
+     :: prog_lines "  " u.ubody)
+
+(* The variables an index mentions (table names excluded), without repetition.
+   Indices printed by the upper layers are shared DAGs whose tree size can be
+   exponential, so shared nodes are visited once (physical identity). *)
+module PhysNode = Hashtbl.Make (struct
+  type t = idx
+  let equal = ( == )
+  let hash = Hashtbl.hash
+end)
+
+let vars_memo : string list PhysNode.t = PhysNode.create 4096
+
+let rec expr_vars (e : idx) : string list =
+  match e with
+  | Lit _ -> []
+  | Var v -> [ v ]
+  | _ ->
+      match PhysNode.find_opt vars_memo e with
+      | Some vs -> vs
+      | None ->
+          let union a b = List.fold_left (fun acc x -> if List.mem x acc then acc else x :: acc) a b in
+          let vs = match e with
+            | Add (a, b) | Sub (a, b) | Mul (a, b) | Pow (a, b) | Div (a, b) | Mod (a, b) ->
+                union (expr_vars a) (expr_vars b)
+            | Arr (_, a) | TableMax (_, a) -> expr_vars a
+            | IfLt (a, b, c, d) -> union (union (expr_vars a) (expr_vars b)) (union (expr_vars c) (expr_vars d))
+            | RecBand (a, b, c) -> union (union (expr_vars a) (expr_vars b)) (expr_vars c)
+            | Sum (v, a, b) -> union (expr_vars a) (List.filter (fun x -> x <> v) (expr_vars b))
+            | Lit _ | Var _ -> [] in
+          if PhysNode.length vars_memo > 2_000_000 then PhysNode.reset vars_memo;
+          PhysNode.replace vars_memo e vs; vs
+
+(* Replace every presence `1 - (1 - e)` whose `e` mentions `v`, in a monotone position
+   (under sums and products only), by 1: an upper bound of a width or span, which is a
+   sum of products of nonnegative quantities. *)
+(* Shared nodes are rewritten once (physical identity), so the result keeps the
+   input's sharing. *)
+let presence_rewrite (hit : idx -> bool) (e : idx) : idx =
+  let memo = PhysNode.create 256 in
+  let rec go e =
+    match e with
+    | Lit _ | Var _ -> e
+    | _ ->
+        match PhysNode.find_opt memo e with
+        | Some r -> r
+        | None ->
+            let r = match e with
+              | Sub (Lit 1, Sub (Lit 1, _)) when hit e -> Lit 1
+              | Add (a, b) -> let a' = go a and b' = go b in if a' == a && b' == b then e else Add (a', b')
+              | Mul (a, b) -> let a' = go a and b' = go b in if a' == a && b' == b then e else Mul (a', b')
+              (* division by a positive literal is monotone in its numerator, and a
+                 truncated subtraction in its minuend (never rewrite the subtrahend) *)
+              | Div (a, (Lit k as d)) when k > 0 -> let a' = go a in if a' == a then e else Div (a', d)
+              | Sub (a, b) -> let a' = go a in if a' == a then e else Sub (a', b)
+              | e -> e in
+            PhysNode.replace memo e r; r in
+  go e
+
+(* Every presence `1 - (1 - e)` in a monotone position (under sums, products,
+   division by a positive literal and the minuend of a subtraction), bounded by 1. *)
+let bound_all_presence (e : idx) : idx = presence_rewrite (fun _ -> true) e
+
+(* A literal upper bound of a natural expression, when a simple one exists: presences are
+   at most 1, `x % m` at most m - 1, `a - b` at most a. *)
+let rec upper (e : idx) : int option =
+  match e with
+  | Lit n -> Some n
+  | Sub (Lit 1, Sub (Lit 1, _)) -> Some 1
+  | Mod (_, Lit m) when m > 0 -> Some (m - 1)
+  | Sub (a, _) -> upper a
+  | Add (a, b) -> (match upper a, upper b with Some x, Some y -> Some (x + y) | _ -> None)
+  | Mul (a, b) -> (match upper a, upper b with Some x, Some y -> Some (x * y) | _ -> None)
+  | Div (a, Lit k) when k > 0 -> Option.map (fun x -> x / k) (upper a)
+  | _ -> None
+
+(* A loop over [lo, hi) runs at most one trip. *)
+let at_most_one (lo : idx) (hi : idx) : bool =
+  match upper (fold (Sub (hi, lo))) with Some k -> k <= 1 | None -> false
+
+(* Stage timing (SYSC_PROFILE=1), available below the driver. *)
+let timed_hook (name : string) (f : unit -> 'a) : 'a =
+  if Sys.getenv_opt "SYSC_PROFILE" <> Some "1" then f () else begin
+    let t0 = Unix.gettimeofday () in
+    if Sys.getenv_opt "SYSC_TRACE" = Some "1" then
+      Printf.eprintf "[sysc]   > %s  heap %d MB\n%!" name
+        ((Gc.quick_stat ()).Gc.heap_words * (Sys.word_size / 8) / 1048576);
+    let r = f () in
+    Printf.eprintf "[sysc]   %-20s %8.2f s  heap %d MB\n%!" name (Unix.gettimeofday () -. t0)
+      ((Gc.quick_stat ()).Gc.heap_words * (Sys.word_size / 8) / 1048576);
+    r
+  end

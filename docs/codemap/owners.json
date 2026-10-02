@@ -107,8 +107,8 @@
  {
   "session": "formalrv-45",
   "lane": "staged .qec -> .sysprog compiler and formalization",
-  "rule": "new untracked mutation controls and one appended stanza in the shared compiler/test/dune: do not move or rewrite",
-  "paths": "compiler/test/sysc_listing_mutants.ml, compiler/test/dune",
+  "rule": "new untracked mutation controls and listing replay, two appended stanzas in the shared compiler/test/dune: do not move or rewrite",
+  "paths": "compiler/test/sysc_listing_mutants.ml, compiler/test/sysc_listing_replay.ml, compiler/test/dune",
   "since": "2026-10-02"
  },
  {

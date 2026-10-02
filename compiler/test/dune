@@ -1083,3 +1083,13 @@
  (name canon_service_test)
  (modules canon_service_test)
  (libraries formalrv_compile str))
+
+(executable
+ (name sysc_listing_mutants)
+ (modules sysc_listing_mutants)
+ (libraries formalrv_compile unix))
+
+(executable
+ (name sysc_listing_replay)
+ (modules sysc_listing_replay)
+ (libraries formalrv_compile unix))

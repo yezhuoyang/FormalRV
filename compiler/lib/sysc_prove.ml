@@ -1,0 +1,389 @@
+(* A small prover for the listing checkers: equalities and inequalities between natural
+   index expressions, at every valuation.
+
+   An expression is normalized to a polynomial with integer coefficients over atoms.  An atom
+   is a variable or a node that is not a sum, a product or a literal power; every atom
+   denotes a natural.  A truncated subtraction `a - b` is the polynomial difference when the
+   context proves a >= b, zero when it proves b >= a, and an atom otherwise.
+
+   A context is a list of polynomials known to be nonnegative.  `p >= 0` holds in a context
+   when p has no negative coefficient, or when p minus a nonnegative combination of the
+   context's polynomials has none (a Farkas certificate over the monomials, found by
+   `Sysc_lin.farkas`; every monomial is a product of naturals, so it is nonnegative).
+
+   A goal that is not proved outright is split on one undecided truncated subtraction
+   `a - b` of its expressions: the case a >= b + 1 and the case b >= a.  The two cases
+   cover every valuation, so a goal proved in both holds.  A 0/1 presence `1 - (1 - x)` is
+   decided this way: `1 - x` is 0 where x >= 1 and 1 - x where x = 0.
+
+   Everything here is sound and incomplete: `false` means "not proved". *)
+
+open Gexpr
+
+module Mono = Map.Make (struct type t = string list let compare = compare end)
+type poly = int Mono.t
+
+let padd (a : poly) (b : poly) : poly =
+  Mono.union (fun _ x y -> let s = x + y in if s = 0 then None else Some s) a b
+let pscale k (a : poly) : poly = if k = 0 then Mono.empty else Mono.map (fun x -> k * x) a
+let pneg a = pscale (-1) a
+let psub a b = padd a (pneg b)
+let pconst n : poly = if n = 0 then Mono.empty else Mono.singleton [] n
+let patom k : poly = Mono.singleton [ k ] 1
+let pmul (a : poly) (b : poly) : poly =
+  Mono.fold (fun ma ca acc ->
+    Mono.fold (fun mb cb acc -> padd acc (Mono.singleton (List.sort compare (ma @ mb)) (ca * cb))) b acc)
+    a Mono.empty
+
+let pkey (p : poly) : string =
+  if Mono.is_empty p then "0" else
+  String.concat " + " (List.map (fun (m, c) ->
+    if m = [] then string_of_int c
+    else (if c = 1 then "" else string_of_int c ^ "*") ^ String.concat "*" m) (Mono.bindings p))
+
+let nonneg (p : poly) = Mono.for_all (fun _ c -> c >= 0) p
+
+(* One expression per atom key, and the operands of every truncated subtraction kept as an
+   atom (as polynomials of the context that made it). *)
+let atom_expr : (string, idx) Hashtbl.t = Hashtbl.create 1024
+let monus_atoms : (string, poly * poly) Hashtbl.t = Hashtbl.create 256
+
+module Phys = Hashtbl.Make (struct type t = idx let equal = ( == ) let hash = Hashtbl.hash end)
+
+(* `zeros`: monomials the context forces to 0.  A fact `-(c1*m1 + ... + ck*mk) >= 0` with
+   every c positive and no constant makes each m zero, since each is a natural. *)
+type ctx = { ge : poly list; zeros : string list list; values : (string * int) list; memo : poly Phys.t }
+let empty () = { ge = []; zeros = []; values = []; memo = Phys.create 256 }
+(* A fact over integers: `g*(c1*m1 + ...) + k >= 0` gives `c1*m1 + ... + floor(k/g) >= 0`,
+   every monomial being an integer. *)
+let tighten (p : poly) : poly =
+  let rec gcd a b = if b = 0 then abs a else gcd b (a mod b) in
+  let g = Mono.fold (fun m k acc -> if m = [] then acc else gcd acc k) p 0 in
+  if g <= 1 then p else
+  let fdiv a b = if a >= 0 then a / b else - ((- a + b - 1) / b) in
+  Mono.filter_map (fun m k -> let q = if m = [] then fdiv k g else k / g in if q = 0 then None else Some q) p
+
+let extend (c : ctx) (p : poly) =
+  let p = tighten p in
+  let forced = if not (Mono.is_empty p) && Mono.for_all (fun m k -> m <> [] && k < 0) p
+    then List.map fst (Mono.bindings p) else [] in
+  { c with ge = p :: c.ge; zeros = forced @ c.zeros; memo = Phys.create 256 }
+
+(* A monomial that contains every atom of a zero monomial (with multiplicity) is zero. *)
+let rec contains (m : string list) (z : string list) : bool =
+  match m, z with
+  | _, [] -> true
+  | [], _ -> false
+  | x :: m', y :: z' -> if x = y then contains m' z' else if x < y then contains m' z else false
+(* `values`: atoms the context fixes to a literal (a case of a bounded atom). *)
+let drop_zeros (c : ctx) (p : poly) : poly =
+  let p = if c.values = [] then p else
+    Mono.fold (fun m k acc ->
+      let k = List.fold_left (fun k a -> match List.assoc_opt a c.values with Some v -> k * v | None -> k) k m in
+      let m = List.filter (fun a -> not (List.mem_assoc a c.values)) m in
+      padd acc (if k = 0 then Mono.empty else Mono.singleton m k)) p Mono.empty in
+  if c.zeros = [] then p else Mono.filter (fun m _ -> not (List.exists (contains m) c.zeros)) p
+
+(* The case `atom = v`. *)
+let fix (c : ctx) (a : string) (v : int) : ctx =
+  let c = extend (extend c (psub (patom a) (pconst v))) (psub (pconst v) (patom a)) in
+  { c with values = (a, v) :: c.values }
+
+let form_of (p : poly) : Sysc_lin.form =
+  Mono.fold (fun m c (t, k) -> if m = [] then (t, k + c) else ((String.concat "*" m, c) :: t, k)) p ([], 0)
+
+(* Floor quotients by a positive literal: the atom q of `a / g` satisfies
+   g*q <= a <= g*q + g - 1, and `a % g` is a - g*q. *)
+let div_atoms : (string, poly * int) Hashtbl.t = Hashtbl.create 64
+
+let atoms_of (ps : poly list) : (string, unit) Hashtbl.t =
+  let t = Hashtbl.create 32 in
+  List.iter (fun p -> Mono.iter (fun m _ -> List.iter (fun k -> Hashtbl.replace t k ()) m) p) ps;
+  t
+
+(* The floor facts of the quotients the polynomials read. *)
+let floor_facts (ps : poly list) : poly list =
+  let seen = atoms_of ps in
+  Hashtbl.fold (fun k () acc ->
+    match Hashtbl.find_opt div_atoms k with
+    | Some (pa, g) ->
+        let gq = pscale g (patom k) in
+        psub pa gq :: padd (psub gq pa) (pconst (g - 1)) :: acc
+    | None -> acc) seen []
+
+let ge0 (c : ctx) (p : poly) : bool =
+  nonneg p ||
+  (let facts = c.ge @ floor_facts (p :: c.ge) in
+   facts <> [] && (try Sysc_lin.farkas (List.map form_of facts) (form_of p) with _ -> false))
+
+let atom (k : string) (e : idx) : poly =
+  if not (Hashtbl.mem atom_expr k) then Hashtbl.replace atom_expr k e;
+  patom k
+
+let poly_cap = 2048
+
+(* Sums: one atom per class of sums over one bound whose bodies are provably equal at every
+   valuation (context-free, so a class holds in every context).  `sum_bodies_equal` is the
+   prover itself, set below. *)
+let sum_classes : (string, (string * idx * string) list) Hashtbl.t = Hashtbl.create 64
+let sum_bodies_equal : (idx -> idx -> bool) ref = ref (fun _ _ -> false)
+
+(* The nesting depth of sums, for a binder name no inner sum uses. *)
+let rec sum_depth (e : idx) : int = match e with
+  | Sum (_, n, b) -> 1 + max (sum_depth n) (sum_depth b)
+  | Add (a, b) | Sub (a, b) | Mul (a, b) | Pow (a, b) | Div (a, b) | Mod (a, b) -> max (sum_depth a) (sum_depth b)
+  | Arr (_, a) | TableMax (_, a) -> sum_depth a
+  | _ -> 0
+
+let rec poly (c : ctx) (e : idx) : poly =
+  match e with
+  | Lit n -> pconst n
+  | Var v -> atom v e
+  | _ ->
+      match Phys.find_opt c.memo e with
+      | Some p -> p
+      | None -> let p = drop_zeros c (poly_uncached c e) in Phys.replace c.memo e p; p
+
+and poly_uncached (c : ctx) (e : idx) : poly =
+  let opaque () = atom ("{" ^ pp e ^ "}") e in
+  match e with
+  | Lit n -> pconst n
+  | Var v -> atom v e
+  | Add (a, b) -> padd (poly c a) (poly c b)
+  | Mul (a, b) ->
+      let pa = poly c a and pb = poly c b in
+      if Mono.cardinal pa * Mono.cardinal pb > poly_cap then opaque () else pmul pa pb
+  | Sub (a, b) ->
+      let pa = poly c a and pb = poly c b in
+      let d = drop_zeros c (psub pa pb) in
+      (* b >= a first: the difference is then exactly 0 *)
+      if ge0 c (pneg d) then Mono.empty
+      else if ge0 c d then d
+      else begin
+        let k = "(" ^ pkey pa ^ " -. " ^ pkey pb ^ ")" in
+        Hashtbl.replace monus_atoms k (pa, pb);
+        atom k e
+      end
+  | Pow (a, Lit k) when k >= 0 && k <= 8 ->
+      let pa = poly c a in
+      let r = ref (pconst 1) in
+      (try for _ = 1 to k do
+           if Mono.cardinal !r * Mono.cardinal pa > poly_cap then raise Exit;
+           r := pmul !r pa done; !r
+       with Exit -> opaque ())
+  | Pow (a, b) -> atom ("(" ^ pkey (poly c a) ^ " ^ " ^ pkey (poly c b) ^ ")") e
+  | Div (a, Lit g) when g >= 1 -> quotient c a g e
+  | Mod (a, Lit g) when g >= 1 ->
+      let pa = poly c a in
+      psub pa (pscale g (quotient c a g (Div (a, Lit g))))
+  | Div (a, b) -> atom ("(" ^ pkey (poly c a) ^ " / " ^ pkey (poly c b) ^ ")") e
+  | Mod (a, b) -> atom ("(" ^ pkey (poly c a) ^ " % " ^ pkey (poly c b) ^ ")") e
+  | Arr (t, a) -> atom (t ^ "[" ^ pkey (poly c a) ^ "]") e
+  | TableMax (t, a) -> atom ("tablemax(" ^ t ^ "," ^ pkey (poly c a) ^ ")") e
+  | Sum (v, n, b) ->
+      (* the binder renamed to one that depends only on the sum's shape *)
+      let w = "\xcf\x83" ^ string_of_int (sum_depth e) in
+      let b' = if v = w then b else subst_idx [ (v, Var w) ] b in
+      let nk = pkey (poly c n) in
+      let key = "{sum " ^ w ^ " < " ^ nk ^ " . " ^ pkey (poly c b') ^ "}" in
+      let known = Option.value ~default:[] (Hashtbl.find_opt sum_classes nk) in
+      (match List.find_opt (fun (k, body, w') -> k = key || (w' = w && !sum_bodies_equal body b')) known with
+       | Some (k, _, _) -> atom k e
+       | None -> Hashtbl.replace sum_classes nk ((key, b', w) :: known); atom key e)
+  | IfLt _ | RecBand _ -> opaque ()
+
+(* `a / g` for a literal g >= 1: exact when g divides every coefficient, else an atom with
+   its floor facts. *)
+and quotient (c : ctx) (a : idx) (g : int) (e : idx) : poly =
+  let pa = poly c a in
+  if Mono.for_all (fun _ k -> k mod g = 0) pa then Mono.map (fun k -> k / g) pa
+  else begin
+    let k = "(" ^ pkey pa ^ " / " ^ string_of_int g ^ ")" in
+    Hashtbl.replace div_atoms k (pa, g);
+    atom k e
+  end
+
+(* ---- goals ---- *)
+
+(* An undecided truncated subtraction among the atoms of the polynomials: the one with the
+   shortest key, so an inner subtraction is decided before one that contains it. *)
+let pick (ps : poly list) : (poly * poly) option =
+  let best = ref None in
+  let seen = Hashtbl.create 32 in
+  (* every atom of the polynomials, and of the operands of the subtractions and quotients
+     among them: a subtraction is decided only after those inside it *)
+  let rec visit (p : poly) = Mono.iter (fun m _ -> List.iter (fun k ->
+    if not (Hashtbl.mem seen k) then begin
+      Hashtbl.replace seen k ();
+      (match Hashtbl.find_opt monus_atoms k with
+       | Some ((pa, pb) as ab) ->
+           visit pa; visit pb;
+           (match !best with
+            | Some (k', _) when String.length k' <= String.length k -> ()
+            | _ -> best := Some (k, ab))
+       | None -> ());
+      (match Hashtbl.find_opt div_atoms k with Some (pa, _) -> visit pa | None -> ())
+    end) m) p in
+  List.iter visit ps;
+  Option.map snd !best
+
+let splits = ref 0
+
+(* Prove `goal` in the context, splitting on at most `depth` nested subtractions.  `goal`
+   returns the polynomials it compared when it fails. *)
+let rec prove ?(depth = 8) (c : ctx) (goal : ctx -> (bool * poly list)) : bool =
+  let ok, ps = goal c in
+  ok ||
+  (let trace why =
+     if Sys.getenv_opt "SYSC_PROVE_TRACE" = Some "1" then
+       Printf.eprintf "[prove] open leaf (%s): %s
+  under: %s
+%!" why
+         (String.concat " ; " (List.map pkey ps)) (String.concat " ; " (List.map pkey c.ge));
+     false in
+   if depth = 0 then trace "depth" else
+   match pick ps with
+   | None ->
+       (* no subtraction left: an atom of the goal the context bounds by a small literal
+          takes each of its values in turn *)
+       let atoms = List.sort_uniq compare (List.concat_map (fun p ->
+         Mono.fold (fun m _ acc -> m @ acc) p []) ps) in
+       let bounded = List.find_map (fun a ->
+         if List.mem_assoc a c.values then None
+         else List.find_opt (fun k -> ge0 c (psub (pconst k) (patom a))) [ 1; 2; 3 ]
+              |> Option.map (fun k -> (a, k))) atoms in
+       (match bounded with
+        | None -> trace "nothing to split"
+        | Some (a, k) ->
+            incr splits;
+            List.for_all (fun v -> prove ~depth:(depth - 1) (fix c a v) goal) (List.init (k + 1) Fun.id))
+   | Some (pa, pb) ->
+       incr splits;
+       let d = psub pa pb in
+       prove ~depth:(depth - 1) (extend c (psub d (pconst 1))) goal
+       && prove ~depth:(depth - 1) (extend c (pneg d)) goal)
+
+(* Prover control (SYSC_PROVE_CHECK=1): every context-free verdict "proved" is evaluated at
+   random small valuations; a counterexample is a bug of this module and stops the run. *)
+let controls = ref 0
+
+(* `Gexpr.idx_eval` with a step budget: a sum with an exponential bound is skipped. *)
+let eval_bounded (env : string -> int) (e : idx) : int =
+  let fuel = ref 200_000 in
+  let rec go env e =
+    decr fuel; if !fuel < 0 then failwith "budget";
+    match e with
+    | Lit n -> n
+    | Var v -> env v
+    | Add (a, b) -> checked_add (go env a) (go env b)
+    | Sub (a, b) -> max 0 (go env a - go env b)
+    | Mul (a, b) -> checked_mul (go env a) (go env b)
+    | Pow (a, b) -> checked_pow (go env a) (go env b)
+    | Div (a, b) -> let x = go env a and y = go env b in if y = 0 then failwith "division by zero" else x / y
+    | Mod (a, b) -> let x = go env a and y = go env b in if y = 0 then failwith "remainder by zero" else x mod y
+    | Arr (nm, i) -> env (Printf.sprintf "%s[%d]" nm (go env i))
+    | TableMax (nm, bound) ->
+        let upper = go env bound in
+        if upper > 4096 then failwith "budget";
+        let r = ref 0 in
+        for i = 0 to upper - 1 do r := max !r (env (Printf.sprintf "%s[%d]" nm i)) done; !r
+    | Sum (w, n, b) ->
+        let upper = go env n in
+        if upper > 100_000 then failwith "budget";
+        let r = ref 0 in
+        for i = 0 to upper - 1 do r := checked_add !r (go (fun x -> if x = w then i else env x) b) done; !r
+    | IfLt _ | RecBand _ -> failwith "no index image" in
+  go env e
+let control (what : string) (holds : int -> int -> bool) (a : idx) (b : idx) : unit =
+  if Sys.getenv_opt "SYSC_PROVE_CHECK" = Some "1" then begin
+    let rng = Random.State.make [| Hashtbl.hash (pp a); Hashtbl.hash (pp b) |] in
+    for trial = 1 to 24 do
+      let range = if trial <= 8 then 2 else if trial <= 16 then 4 else 9 in
+      let memo = Hashtbl.create 16 in
+      let env v = match Hashtbl.find_opt memo v with
+        | Some x -> x
+        | None -> let x = Random.State.int rng (range + 1) in Hashtbl.replace memo v x; x in
+      match (try Some (eval_bounded env a, eval_bounded env b) with _ -> None) with
+      | Some (x, y) ->
+          incr controls;
+          if not (holds x y) then begin
+            Printf.eprintf "[prove] UNSOUND %s: %s versus %s evaluates to %d versus %d at %s\n%!" what (pp a) (pp b) x y
+              (String.concat ", " (Hashtbl.fold (fun k v acc -> Printf.sprintf "%s=%d" k v :: acc) memo []));
+            exit 3
+          end
+      | None -> ()
+    done
+  end
+
+(* a >= b at every valuation the context allows. *)
+let geq ?depth ?ctx (a : idx) (b : idx) : bool =
+  let r = prove ?depth (match ctx with Some c -> c | None -> empty ())
+      (fun c -> let d = psub (poly c a) (poly c b) in (ge0 c d, [ d ])) in
+  if r && ctx = None then control ">=" ( >= ) a b;
+  r
+
+let equal ?depth ?ctx (a : idx) (b : idx) : bool =
+  a == b ||
+  (let r = prove ?depth (match ctx with Some c -> c | None -> empty ()) (fun c ->
+     let d = psub (poly c a) (poly c b) in
+     (Mono.is_empty d || (ge0 c d && ge0 c (pneg d)), [ d ])) in
+   if r && ctx = None then control "=" ( = ) a b;
+   r)
+
+let () = sum_bodies_equal := (fun a b -> equal ~depth:6 a b)
+
+(* ---- sums ---- *)
+
+let rec mentions_var (w : string) (e : idx) : bool = List.mem w (Sysc_ir.expr_vars e)
+
+(* A natural expression with the polynomial's value, when every negative part is dominated
+   (the polynomial is the normal form of a natural, so `positive - negative` never truncates). *)
+let idx_of_poly (p : poly) : idx =
+  let term m k =
+    let prod = List.fold_left (fun acc a ->
+      let e = match Hashtbl.find_opt atom_expr a with Some e -> e | None -> Var a in
+      match acc with None -> Some e | Some x -> Some (Mul (x, e))) None m in
+    match prod with None -> Lit k | Some x -> if k = 1 then x else Mul (Lit k, x) in
+  let pos = Mono.fold (fun m k acc -> if k > 0 then Add (acc, term m k) else acc) p (Lit 0)
+  and neg = Mono.fold (fun m k acc -> if k < 0 then Add (acc, term m (- k)) else acc) p (Lit 0) in
+  fold (if fold neg = Lit 0 then pos else Sub (pos, neg))
+
+(* From some small trip K on, the body no longer depends on the index (a 0/1 test of the
+   index against a literal): then the sum is the first K trips, each present where the range
+   reaches it, plus the remaining `n - K` trips of the constant body. *)
+let threshold (w : string) (n : idx) (body : idx) : idx option =
+  List.find_map (fun k ->
+    let w' = w ^ "+" in
+    let p = poly (empty ()) (fold (subst_idx [ (w, Add (Lit k, Var w')) ] body)) in
+    let free = Mono.for_all (fun m _ -> List.for_all (fun a ->
+      a <> w' && (match Hashtbl.find_opt atom_expr a with
+        | Some e -> not (List.mem w' (Sysc_ir.expr_vars e)) | None -> true)) m) p in
+    if not free then None else
+    let head = List.init k (fun i ->
+      Mul (Sub (Lit 1, Sub (Lit 1, Sub (n, Lit i))), subst_idx [ (w, Lit i) ] body)) in
+    Some (fold (List.fold_left (fun acc x -> Add (acc, x)) (Mul (Sub (n, Lit k), idx_of_poly p)) head)))
+    [ 1; 2; 3 ]
+
+(* The sum over w in [0, n) of `body`, with what does not depend on w taken out. *)
+let rec sum (w : string) (n : idx) (body : idx) : idx =
+  let body = fold body in
+  if not (mentions_var w body) then fold (Mul (n, body))
+  else match fold n with
+    | Lit k when k <= 64 ->
+        fold (List.fold_left (fun acc i -> Add (acc, subst_idx [ (w, Lit i) ] body)) (Lit 0) (List.init (max k 0) Fun.id))
+    | n when Sysc_ir.upper n = Some 1 || Sysc_ir.upper n = Some 0 ->
+        (* at most one trip: the trip w = 0 *)
+        fold (Mul (n, subst_idx [ (w, Lit 0) ] body))
+    | n ->
+        match body with
+        | Add (a, b) -> fold (Add (sum w n a, sum w n b))
+        | Mul (a, b) when not (mentions_var w a) -> fold (Mul (a, sum w n b))
+        | Mul (a, b) when not (mentions_var w b) -> fold (Mul (sum w n a, b))
+        | _ -> match threshold w n body with Some e -> e | None -> Sum (w, n, body)
+
+(* The sum over v in [lo, hi) of `body`. *)
+let sum_range (v : string) (lo : idx) (hi : idx) (body : idx) : idx =
+  if not (mentions_var v body) then fold (Mul (Sub (hi, lo), body))
+  else match fold lo with
+    | Lit 0 -> sum v hi body
+    | lo -> let w = v ^ "'" in sum w (fold (Sub (hi, lo))) (subst_idx [ (v, Add (lo, Var w)) ] body)

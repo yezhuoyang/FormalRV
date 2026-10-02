@@ -853,6 +853,118 @@ stabilizer of weight at least 2, so any encoder routes a two-qubit gate on it.
 - `GE2021PreparationShared`: 9,568,125 ns.
 - `GE2021Preparation` gets the same rule (approved 2026-10-01; applied by the folder's converter).
 
+### 4.7 Checkers of the final listing (2026-10-02)
+
+C2, C4 and C6 each read the program of one stage. A fault introduced by a later pass is outside
+them (F16-F18). The listing checkers read only the final `Sys_ast`, as the printer writes it
+(`Sys_ast.gadget_body_for_export`), with the declared code, the machine and the admitted `.qec`.
+They run after P7 on every compile, and a failure refuses it. Code: `compiler/lib/sysc_listing.ml`,
+`compiler/lib/sysc_prove.ml`.
+
+**L1, templates of the helpers.** Each helper body is flattened to its operations in time order.
+
+- Discipline, for every helper: an ancilla is used only between its request and its release and
+  never after its measurement; no two operations hold one qubit at once (durations from the
+  machine); every two-qubit gate starts after a completed route over both operands that no later
+  route, request or release has invalidated.
+- A round helper: the operations on one requested ancilla are one check. Each check is simulated
+  (`Sysc_stab`, the comparison of C2) against the declared row of the one syndrome bit it writes,
+  `syndrome[cbase + j]`, and every declared row is written exactly once. The timed round equals
+  the checks run one after another when the relation "an operation of A precedes a non-commuting
+  operation of B on a shared qubit" has no cycle; that is checked, so the result does not depend
+  on the order P2 chose (`colour-rounds`, `layered-rounds`).
+- A representative helper: alternative j is exactly the controlled row (or the frame update) of
+  declared representative j, and a frame alternative reads exactly the bands the caller passes.
+- The |Y+> encoder: its gate list, in time order, passes `Css_prep.verify_y_plus`.
+
+**L2, the work the `.qec` demands.** A census per unit, computed twice.
+
+| Entry | From the `.qec` unit | From the listing unit |
+|---|---|---|
+| `rounds:data`, `rounds:port` | extraction: rounds per present slot and per family member; re-encoding after a preparation or a destructive read: `d`; under `--maintenance explicit`, rounds for every block not surely covered | calls of the round helpers |
+| `decoded:syndrome`, `decoded:c` | the width of every `decode` band | bits read by decodes of bands in the `.qec` frame |
+| `decoded:syndrome+`, `decoded:c+` | re-encoding and idle maintenance: rounds times checks | bits read by decodes of invented bands |
+| `magic:<state>` | the count of every magic statement | `request_magic` operations |
+| `call:<unit>` | calls, and one walk call per synthesized rotation | calls of each authored unit |
+
+A loop sums its body over its range, a guard counts as taken on both sides, and a `case` counts
+the arm its selector names. The listing entry must be at least the demand at every valuation.
+The report lists the entries that are larger (today: the decode of a cat check, which the `.qec`
+does not name).
+
+**L3, the record discipline.** Every band a decode reads is written, bit for bit, before the
+decode starts, and every syndrome bit written is read by a decode.
+
+- A unit is summarized by the bands it writes (measurements, record parities) and the bands its
+  decodes read, as symbolic intervals per register.
+- In a scope, a group of decode bands laid end to end is matched with a group of write bands laid
+  end to end from the same base, until both chains end together. The next band of a chain starts
+  where the chain ends, or is empty there (`len * |lo - end| = 0`), which covers a band under a
+  0/1 presence and the two exclusive forms of a decode of symbolic width.
+- What a scope does not match goes up: through a loop whose trips lay a band end to end, as one
+  band; through a loop of at most one trip, times the trip count; otherwise as a family over the
+  loop's range (families of one range are fused trip by trip, and a family of decodes is matched
+  against the families of writes over the same range); through a `case` arm, times "the selector
+  names this arm"; through a call, at the arguments.
+- Two nested loops are interchanged when that lays a band end to end (a round-major extraction
+  writes member-major syndrome slots).
+- At the top of the program every decode must be matched and no syndrome write may remain.
+- **Masked slots.** A family extraction skips the members its mask excludes, and its decode reads
+  the whole declared band. A unit that does not match exactly is matched again with every write
+  under a 0/1-trip loop taken as present; such units are listed in the report (F23).
+- Order: for each matched pair, `start(decode) >= ready(write)` or one of the two bands is empty,
+  with the write's time taken at its last trip and the decode's at its first.
+
+With records written once (C5, open), a decode band matched this way is read by that decode only.
+L3 does not yet check that a record parity or a frame reads decoded bits (F21).
+Lean: `FormalRV/Compile/SysPasses/Records.lean` states the chain judgement at one parameter point
+and proves `group_exact`, `read_bit_written_once`, `written_bit_read_once` and `check_sound`
+(`propext`, `Classical.choice`, `Quot.sound` only).
+
+**Development tools.** `SYSC_DUMP_LISTING=path` writes the listing and the checkers' inputs;
+`compiler/test/sysc_listing_replay path` re-runs L1-L3 on it (GE2021: 2.4 s instead of a 25 minute
+compile), and `sysc_listing_mutants --dump path` runs the mutation controls on it.
+`SYSC_PROVE_TRACE=1` prints the open leaves of a failed proof; `SYSC_LISTING_REPORT_ONLY=1` prints
+the full L3 report without refusing.
+
+**The prover (`Sysc_prove`).** Expressions are normalized to integer polynomials over atoms. A
+truncated subtraction `a - b` is the difference where the context proves `a >= b`, zero where it
+proves `b >= a`, and an atom otherwise. `a / g` and `a % g` for a literal `g` carry the floor facts.
+`p >= 0` holds when p minus a nonnegative combination of the context has no negative coefficient
+(a Farkas certificate over monomials, `Sysc_lin.farkas`). A goal not proved outright is split on
+one undecided subtraction, innermost first: `a >= b + 1` and `b >= a`. When none is left, an atom
+the context bounds by 1, 2 or 3 takes each of its values. Facts are tightened over the integers. A sum is one atom per class of sums over one bound with provably equal bodies, and a
+sum whose body stops depending on the index after a few trips (a peeled loop) is written out.
+The prover is sound and incomplete; "not proved" refuses the compile.
+
+**Prover control.** With `SYSC_PROVE_CHECK=1` every context-free "proved" verdict is evaluated at
+24 random small valuations (a step budget skips sums with exponential bounds); a counterexample stops
+the run. 2026-10-02: GE2021, 174,986 evaluations; the corpus under explicit and no maintenance with
+every pass; no counterexample. Verdicts under a context (inside a case split) are not covered by it.
+
+**Mutation controls** (`compiler/test/sysc_listing_mutants.ml`). One fault is planted in the
+listing and the checks are re-run; an accepted mutant fails the control.
+
+| Example | Mutants refused |
+|---|---|
+| `SharedMaintenance/b2_r3` (explicit maintenance), every site | 76 of 76 |
+| `SharedPreparation/Surface_baseline` (round helper, encoder), all passes | 153 of 153 |
+| `QParamPPM/ZZmerge`, default and all passes | 110 of 110, 113 of 113 |
+| `QParamPPM/GadgetLoop`, all passes | 116 of 116 |
+| `GE2021Readout/readout`, default passes | 103 of 103 |
+| `GE2021Readout/readout` and `GE2021Masked/cPrepMasked` with `cat-checks` | all but 2 each: a dropped or shortened decode of the cat band (F21) |
+| a k = 2 program with a symbolic logical index (ladder and frame helpers) | 111 of 111 |
+| GE2021 at the paper machine, from its dump: both round helpers, the encoder, `cPrepMasked`, `unaryQROMSegCoh`, `maskedPhaseParity`, `relocMajChain` | 139 of 140: the cat band decode (F21) |
+
+Fault kinds: in a helper, every operation dropped, retargeted, changed, or overlapped in time; in
+an authored unit, a call dropped, a loop one trip short, a decode dropped, shortened, moved by one
+bit or started at time 0, a magic request dropped, a syndrome measurement dropped or written one
+bit further, a round writing its syndrome one bit further.
+
+With `--gaps` the control also plants faults that no listing checker claims yet. All of them are
+accepted today (F20), except a dropped measurement whose bit a decode reads: a dropped gate,
+route, request or frame update in an authored unit.
+
 ## 5. Obligations → stages
 
 | User obligation | Discharged in | Checker | Lean module |
@@ -888,6 +1000,9 @@ readers.
 | P6 schedule | `Sysc_schedule` | done: list scheduling under all seven services and a live-ancilla budget; calls, loops, guards are barriers by default (`pack-calls` and `pipeline-loops` relax the first two, §4.6a); cross-signature dependences checked, long accesses as intervals, the live count restored after symbolic requests are released; call port windows, trip clocks (§4.6a) |
 | C6 capacity | `Sysc_schedule.c6_segment` | done: every segment's per-service load and live-ancilla count recomputed at every start time from the placed operations alone (the finite check of `Capacity.capOK_sound`); a literal span over the authored literal runtime is refused (2026-10-01) |
 | C5, C6 dependences | — | **open** (the VMs check qubit exclusivity, route validity and causality at the witness) |
+| L1 listing templates | `Sysc_listing.templates` | done (2026-10-02, §4.7): helpers of the final listing, for every parameter point (helper bodies are literal) |
+| L2 listing demand | `Sysc_listing.demand`, `Sysc_prove` | done (2026-10-02, §4.7): symbolic census against the `.qec`; corpus 66 of 66 proved, in four configurations |
+| L3 record discipline | `Sysc_listing.records`, `Sysc_prove` | done (2026-10-02, §4.7): corpus 66 of 66 and GE2021, every decode band matched and every order obligation proved |
 | P7 assemble | `Sysc` | done |
 
 Papers (2026-09-28, scratch machines and contracts, not kept; `.qec` regenerated
@@ -963,9 +1078,10 @@ compile time, since the VM reserves the whole profile for every call.
 | `SyscallOrder` | `commute_of_indep`, `time_order_runs`: the system-call discipline survives scheduling |
 | `Layout` | `place_disjoint`, `place_within`: P5's cursor layout gives pairwise disjoint bands when every loop's pitch bounds its trips |
 | `Capacity` | `capOK_sound`: the load checked at the operations' start times bounds the load at every instant |
+| `Records` | `group_exact`, `read_bit_written_once`, `written_bit_read_once`, `check_sound`: two chains of bands from one base to one end cover the same bits, each once (L3's judgement at one parameter point) |
 | `Ladder` | `ctrl_list_prod`, `ctrl_neg`, `ctrl_conj`: controlled ladders compose to the control of the product, a negative row is a control `Z`, and controlling a conjugate conjugates on both branches (C2's template lemma).  `round_measures`, `proj_idem`, `proj_orth`, `proj_sum`, `proj_herm`: a check round (`H`, `ctrl P`, `X` readout) applies `(1 ± P)/2` on outcome 0/1, and for a Hermitian involution these are complementary orthogonal projectors, so the round is the projective measurement of the row C2 matched |
 
-All six use only `propext`, `Classical.choice`, `Quot.sound`.  Translation validation: the exported
+All seven use only `propext`, `Classical.choice`, `Quot.sound`.  Translation validation: the exported
 VSC of `SplitBinding/split1000`, `QParamPPM/ZZmerge` and `GE2021Masked/cPrepMasked` (d=27; 1,456
 checks, 6 merges) is accepted by `check` in the kernel (`decide +kernel`).
 
@@ -986,6 +1102,15 @@ checks, 6 merges) is accepted by `check` in the kernel (`decide +kernel`).
 | F12 | P5 laid out every loop trip at `origin + (v − lo)·W`, including the 0/1-trip presence loops by which the `.qec` spells an if/else (R1's `for rv_g0 < 1 − (1 − d)`).  Their binder then entered every address and every frame argument (GE2021's recursive `unaryQROMSegCoh` passed `rv_anc + 3377320·rv_g0 + …` to its self calls), and the VM walked the recursion level by level (20 GB and rising).  A loop of at most one trip now lays its trip at the origin (exact: the body runs only at v = lo); GE2021's listing has 752 instead of 5,723 mentions of that binder. |
 | F13 | A self-recursive gadget declared its span as a closed form in its rank.  It now declares `spans rv_span ns`, and every call, its self calls included, passes the per-level recurrence bound at its arguments (as R2's listings do); the VM checks the body against the value passed.  That check exposed F14. |
 | F14 | P6 and P5 advanced the clock and the ancilla cursor past a recursive unit's step guard `for rv_g0 < 1 − (1 − d)` by its bound with the presence taken as 1.  At d = 0 the base case was therefore placed after the guard not taken, whose period includes two phantom children (d − 1 truncates to 0): the leaf ran to 3L against a declared L, and its ancillas overran the reservation (VM: `CALL_SPAN`, then `SSA_REALLOCATION`).  While a recursive unit is placed, presences of its rank now stay exact; the per-level bound L and width A are still taken with every presence bounded.  The recurrence S(d) = (2^(d+1) − 1)·L then holds exactly (reproduced on GE's `unaryQROMSegCoh` verbatim: d = 3 validated at 15·L, d = 5 at 63·L), and the VM summarizes the recursion parametrically: 6 walks at d = 5 instead of 63, 0.7 GB instead of 1.8 GB, and on GE2021 a few GB instead of more than 20 GB. |
+| F15 | Found by a witness sweep (`scripts/sweep_staged_witness.py`, 2026-10-02): the VMs check a listing at its witness only. With a symbolic round count, a batch of decode jobs is `r / g` jobs plus one leftover job present when `r % g ≠ 0`. `span_bound` took that presence as 1, so the clock passed the leftover's slot at every count `g` divides: `SharedMaintenance/b2` at 4, 6 and 8 rounds finished one decoder latency late (73,600 ns against R2's and the budget's 71,600 ns) and was refused. An over-count, so no audit figure was too small; no corpus witness was an even count above 2. A presence of a remainder now stays exact. |
+| F16 | Mutation controls (2026-10-02; eleven single faults planted in a valid staged listing, `SharedMaintenance/b2_r3`). **No checker of the final listing looks at gate content.** A dropped CNOT, a CNOT on the wrong data qubit and a dropped H are accepted by both VMs. C2 checks templates on the VSC, before P4–P7, so a fault those passes introduced would not be seen; an R2 listing has no template check at all. Needed: the template check re-run on the helper bodies of the emitted listing. |
+| F17 | Same controls. **Nothing checks that the listing does the work the `.qec` demands.** Removing an idle block's maintenance rounds together with their decodes is accepted by the OCaml VM. The Python VM refuses it only through the fixture's authored `runtime_min`; a spec with no tight lower bound would not. Needed: a demand check of the listing against the `.qec` (the census of `scripts/census_staged_vs_r2.py` is the first, differential form: staged and R2 agree on 60 examples and 88 swept points). |
+| F18 | Same controls. **The OCaml VM is resource-only.** It accepts a dropped route, a dropped measurement, a round loop one trip short and a dropped decode loop; the Python VM refuses those (`ROUTE_REQUIRED`, `RECORD_NOT_READY`, `PENDING_SYNDROME`). The Python VM expands every operation, so it cannot run a paper-point listing. For GE2021 and CainXu the record discipline (every syndrome bit written before its decode and decoded once) is therefore checked by nothing; C4 covers routes, requests and releases. Needed: C6 dependences as a symbolic checker on the listing. |
+| F19 | 2026-10-02. L1 and L2 (§4.7) close F16 for the compiler helpers and F17 for counts. They found **no compiler fault**: every corpus listing passes under every optional pass, with explicit, background and no maintenance. GE2021 at the A.2 paper machine (the 23.94 d listing): **accepted by L1, L2 and L3.** L1: 1,456 round checks and the 1,432-gate encoder. L2: 62 units, 195 entries equal the demand and 29 exceed it (cat-check decodes), all proved for every valuation; the two walk units have no `.qec` demand. L3: 706 decode bands matched, 5,474 order obligations proved, none open, 2 units with masked slots (F23). The first two GE2021 runs were refused by L2 and L3 for prover and matcher limits (sums over 0/1 masks written as `case` arms, a peeled loop, a write chain extended past its decode), none a compiler fault. |
+| F23 | Found by L3 on GE2021 (2026-10-02). **A family extraction decodes slots it never writes.** `cPrepMasked` and `unaryQROMSegCoh` extract a family merge's members under a mask (a bit of a classical constant); the `.qec` declares one syndrome slot per member, the listing writes the slots of the members present, and the decode reads the whole declared band (with `parallel-decode`, one decode job per slot, absent members included). The bits of an absent member are decoded and never written. This charges decoder jobs and classical traffic for syndromes that do not exist: an over-count, so no audit figure is too small, and its size in the 23.94 d figure is not measured yet. L3 accepts it only in the named masked-slot mode and lists the units. |
+| F20 | Still open after L1 and L2: **gate content of authored units**. A merge's rounds live in the unit that states the merge, and no listing checker reads them: every planted fault of that kind is accepted (`sysc_listing_mutants --gaps`). C2 checks those rounds before P4-P7. Closing it needs either the merge check on the listing or a per-pass check that P4-P7 keep each unit's operations. |
+| F21 | Found by the mutation controls on L2. A count hides a fault when another term over-counts: with `cat-checks`, the cat band's decode (not named by the `.qec`) masked a dropped decode of a declared band. Declared and invented bands are now counted apart, and the declared entry must be met on its own. The cat band's own decode has no `.qec` demand; dropping it is accepted until L3 checks that a record parity reads decoded bits. |
+| F22 | L2 counts work; it does not check where the work lands. Right count on the wrong block or band passes L2. That is L3 (bands) and C5 (addresses). Walk units of synthesized rotations have no `.qec` demand and are listed as unchecked. |
 | F8 | CainXu2026 (LP24, k = 1480) names logical qubits by symbolic index `(…)%1480` in 316 merges, 638 frames and 3 rotations; two rotations have two symbolic factors.  An inline dispatch spells out every representative (1.7 M sites per axis in all), and a two-factor axis needs 1480² products.  The `.sysprog` has no form that names a representative by its index, so P2 refuses (it used to exhaust memory).  R2 maps every such index to representative 0 (R2-7). |
 
 ## 8. Milestones

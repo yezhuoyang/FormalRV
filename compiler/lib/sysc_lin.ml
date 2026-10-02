@@ -1,0 +1,678 @@
+(* Linear forms for sound disjointness tests of symbolic addresses.
+
+   An index is split as `sig + c`: `c` a literal, `sig` a canonical sum of
+   `coefficient * atom`.  An atom is a variable, or any subexpression that is
+   not addition or multiplication by a literal.  In particular a truncated
+   subtraction is an atom: reading `n - 1` as n minus one would claim
+   `n - 1 <> n - 2`, which is false at n = 0.
+
+   Two addresses with the same `sig` differ by exactly the difference of their
+   constants.  Addresses with different `sig`s may be equal; callers must treat
+   them as possibly overlapping. *)
+
+open Gexpr
+
+let rec terms (e : idx) : ((string * int) list * int) =
+  match e with
+  | Lit n -> [], n
+  | Add (a, b) ->
+      let ta, ca = terms a and tb, cb = terms b in
+      merge ta tb, ca + cb
+  | Mul (Lit k, a) | Mul (a, Lit k) ->
+      let t, c = terms a in
+      List.map (fun (v, x) -> (v, k * x)) t, k * c
+  | Var v -> [ (v, 1) ], 0
+  | e -> [ ("(" ^ pp e ^ ")", 1) ], 0
+and merge a b =
+  let tbl = Hashtbl.create 8 in
+  List.iter (fun (v, k) -> Hashtbl.replace tbl v (k + Option.value ~default:0 (Hashtbl.find_opt tbl v))) (a @ b);
+  Hashtbl.fold (fun v k acc -> if k = 0 then acc else (v, k) :: acc) tbl [] |> List.sort compare
+
+let split_terms (e : idx) : string * int =
+  let t, c = terms (fold e) in
+  (String.concat "+" (List.map (fun (v, k) -> string_of_int k ^ "*" ^ v) t), c)
+
+(* [lo, lo + len) with a literal length, or the whole signature when the length
+   is symbolic. *)
+type span = { sig_ : string; lo : int; len : int option }
+let split_ref : (idx -> string * int) ref = ref split_terms
+let split e = !split_ref e
+
+let span_of (base : idx) (len : idx) : span =
+  let s, c = split base in
+  { sig_ = s; lo = c; len = (match fold len with Lit n -> Some n | _ -> None) }
+
+let point (e : idx) : span = let s, c = split e in { sig_ = s; lo = c; len = Some 1 }
+
+(* A signature's terms `k*atom`, split at the top level (an atom may contain `+` inside its
+   parentheses). *)
+let sig_terms (s : string) : (string * int) list =
+  if s = "" then [] else begin
+    let parts = ref [] and depth = ref 0 and start = ref 0 in
+    String.iteri (fun i c ->
+      if c = '(' then incr depth else if c = ')' then decr depth
+      else if c = '+' && !depth = 0 then (parts := String.sub s !start (i - !start) :: !parts; start := i + 1)) s;
+    parts := String.sub s !start (String.length s - !start) :: !parts;
+    List.map (fun p -> match String.index_opt p '*' with
+      | Some i -> (String.sub p (i + 1) (String.length p - i - 1), int_of_string (String.sub p 0 i))
+      | None -> (p, 1)) !parts
+  end
+
+(* ---- facts: a unit's carried `requires` and the ranges of the loops around the point ----
+
+   A fact is a linear form over atoms known to be nonnegative, or a form known to be nonzero
+   (a distinctness).  Atoms denote naturals, so a form whose coefficients and constant are
+   all nonnegative is nonnegative.  `provable_ge f` looks for a certificate
+   f = r + l1*g1 + l2*g2 with g1, g2 facts, l1, l2 > 0 and r of that shape (each l chosen to
+   cancel an atom of what remains, or 1); a nonzero form splits a disjointness question into
+   its two strict cases.  With no facts every answer is the one before facts existed. *)
+type form = (string * int) list * int
+
+let facts_ge : form list ref = ref []
+let facts_ne : form list ref = ref []
+let facts_gen = ref 0
+
+let fneg ((t, c) : form) : form = (List.map (fun (v, k) -> (v, - k)) t, - c)
+let fadd ((ta, ca) : form) ((tb, cb) : form) : form = (merge ta tb, ca + cb)
+let fsub a b = fadd a (fneg b)
+let fscale l ((t, c) : form) : form = (List.map (fun (v, k) -> (v, l * k)) t, l * c)
+let nonneg ((t, c) : form) = c >= 0 && List.for_all (fun (_, k) -> k >= 0) t
+
+(* ---- floor quotients, products, and certificates over more than two facts ----
+
+   `exact` registers every quotient atom `(n/g)` with its numerator and divisor, and every
+   product atom `(x*y)` with its two factors.  For a form that reads a quotient (alone or as a
+   factor of a product), `lemmas` (set below `exact`) gives facts that hold on the naturals
+   wherever the divisor is at least 1:
+   * g*q <= n <= g*q + g - 1, the floor's definition;
+   * q >= 1 when n >= g;
+   * q2 - q1 >= k when n2 - n1 >= k*g (k = 1, else 0), for two quotients by one divisor;
+   * each of the last two times x >= 0, for an atom x that multiplies one of its quotients
+     somewhere, and times a fact whose atoms are all such multipliers.
+   When two facts do not certify a form that reads a quotient, a Farkas certificate over the
+   facts and lemmas that share its atoms is sought: f - sum l_j g_j with every l_j >= 0 and
+   every coefficient and the constant nonnegative (an exact simplex, phase one). *)
+let div_atoms : (string, idx * idx) Hashtbl.t = Hashtbl.create 256
+let prod_atoms : (string, string * string) Hashtbl.t = Hashtbl.create 1024
+let prod_atom (x : string) (y : string) : string =
+  let a, b = if x <= y then (x, y) else (y, x) in
+  let p = "(" ^ a ^ "*" ^ b ^ ")" in
+  if not (Hashtbl.mem prod_atoms p) then Hashtbl.replace prod_atoms p (a, b);
+  p
+let reads_quotient ((t, _) : form) : bool =
+  List.exists (fun (a, _) -> Hashtbl.mem div_atoms a ||
+    (match Hashtbl.find_opt prod_atoms a with
+     | Some (x, y) -> Hashtbl.mem div_atoms x || Hashtbl.mem div_atoms y
+     | None -> false)) t
+let lemmas_ref : (form -> form list) ref = ref (fun _ -> [])
+let in_lemmas = ref false
+
+let farkas (gs : form list) (f : form) : bool =
+  let gs = Array.of_list gs in
+  let n = Array.length gs in
+  let atoms = List.sort_uniq compare
+      (List.map fst (fst f) @ List.concat_map (fun (t, _) -> List.map fst t) (Array.to_list gs)) in
+  let rows = Array.of_list (None :: List.map (fun a -> Some a) atoms) in
+  let m = Array.length rows in
+  let coef ((t, c) : form) = function
+    | None -> c | Some a -> Option.value ~default:0 (List.assoc_opt a t) in
+  (* columns: the multipliers (n), a slack per row (m), an artificial per row (m); the last
+     column is the right-hand side *)
+  let cols = n + 2 * m in
+  let t = Array.init m (fun _ -> Array.make (cols + 1) Q.zero) in
+  let basis = Array.make m 0 in
+  Array.iteri (fun i r ->
+    let b = coef f r in
+    let sg = if b < 0 then -1 else 1 in
+    Array.iteri (fun j g -> t.(i).(j) <- Q.of_int (sg * coef g r)) gs;
+    t.(i).(n + i) <- Q.of_int sg;
+    if sg < 0 then (t.(i).(n + m + i) <- Q.one; basis.(i) <- n + m + i) else basis.(i) <- n + i;
+    t.(i).(cols) <- Q.of_int (abs b)) rows;
+  let rec iterate k =
+    k <= 400 &&
+    let arows = List.filter (fun i -> basis.(i) >= n + m) (List.init m Fun.id) in
+    if List.for_all (fun i -> Q.sign t.(i).(cols) = 0) arows then true else begin
+      let reduced j = List.fold_left (fun a i -> Q.add a t.(i).(j)) Q.zero arows in
+      (* Bland's rule: the least entering column, then the least leaving basic column *)
+      match List.find_opt (fun j -> not (Array.mem j basis) && Q.sign (reduced j) > 0)
+              (List.init (n + m) Fun.id) with
+      | None -> false
+      | Some j ->
+          let best = ref None in
+          for i = 0 to m - 1 do
+            if Q.sign t.(i).(j) > 0 then begin
+              let r = Q.div t.(i).(cols) t.(i).(j) in
+              match !best with
+              | Some (i', r') when (let c = Q.compare r r' in c > 0 || (c = 0 && basis.(i) > basis.(i'))) -> ()
+              | _ -> best := Some (i, r)
+            end
+          done;
+          (match !best with
+           | None -> false
+           | Some (r, _) ->
+               let pv = t.(r).(j) in
+               for c = 0 to cols do t.(r).(c) <- Q.div t.(r).(c) pv done;
+               for i = 0 to m - 1 do
+                 if i <> r && Q.sign t.(i).(j) <> 0 then begin
+                   let x = t.(i).(j) in
+                   for c = 0 to cols do t.(i).(c) <- Q.sub t.(i).(c) (Q.mul x t.(r).(c)) done
+                 end
+               done;
+               basis.(r) <- j;
+               iterate (k + 1))
+    end in
+  iterate 0
+
+(* the facts (and lemmas) that share an atom with the form, or with one that does *)
+let relevant (fs : form list) (f : form) : form list =
+  let mem = Hashtbl.create 16 in
+  List.iter (fun (a, _) -> Hashtbl.replace mem a ()) (fst f);
+  let touches (t, _) = List.exists (fun (a, _) -> Hashtbl.mem mem a) t in
+  List.iter (fun (t, _) -> List.iter (fun (a, _) -> Hashtbl.replace mem a ()) t)
+    (List.filter touches fs);
+  List.filter touches fs
+
+let two_facts (fs : form list) (f : form) : bool =
+  fs <> [] &&
+  (* a fact helps only where it can raise what is negative: an atom with a negative
+     coefficient in both, or a negative constant in both *)
+  let helps ((t, c) : form) ((gt, gc) : form) =
+    (c < 0 && gc < 0) || List.exists (fun (v, k) -> k < 0 &&
+      (match List.assoc_opt v gt with Some gk -> gk < 0 | None -> false)) t in
+  (* scales that cancel an atom exactly, or 1 *)
+  let scales ((t, _) : form) (g : form) =
+    List.sort_uniq compare (1 :: List.filter_map (fun (v, k) ->
+      match List.assoc_opt v (fst g) with
+      | Some gk when gk <> 0 && k <> 0 && (k > 0) = (gk > 0) && k mod gk = 0 -> Some (k / gk)
+      | _ -> None) t) in
+  let step f = List.concat_map (fun g ->
+      if helps f g then List.map (fun l -> fsub f (fscale l g)) (scales f g) else []) fs in
+  let once = step f in
+  List.exists nonneg once || List.exists (fun f' -> List.exists nonneg (step f')) once
+
+(* the certificates over lemmas, per fact context (a form with no extra facts) *)
+let farkas_memo : (int * form, bool) Hashtbl.t = Hashtbl.create 4096
+let provable_ge ?(extra = []) (f : form) : bool =
+  nonneg f ||
+  let fs = extra @ !facts_ge in
+  two_facts fs f ||
+  (not !in_lemmas && reads_quotient f &&
+   (let decide () = let ls = !lemmas_ref f in ls <> [] && farkas (relevant (ls @ fs) f) f in
+    if extra <> [] then decide () else
+    let key = (!facts_gen, (List.sort compare (fst f), snd f)) in
+    match Hashtbl.find_opt farkas_memo key with
+    | Some x -> x
+    | None ->
+        let x = decide () in
+        if Hashtbl.length farkas_memo > 1_000_000 then Hashtbl.reset farkas_memo;
+        Hashtbl.replace farkas_memo key x; x))
+
+let with_facts ?(ge = []) ?(ne = []) (k : unit -> 'a) : 'a =
+  if ge = [] && ne = [] then k () else begin
+    let sg = !facts_ge and sn = !facts_ne in
+    facts_ge := ge @ sg; facts_ne := ne @ sn; incr facts_gen;
+    Fun.protect ~finally:(fun () -> facts_ge := sg; facts_ne := sn; incr facts_gen) k
+  end
+
+let has_facts () = !facts_ge <> [] || !facts_ne <> []
+
+(* `[X >= 1]*a + [1 - X >= 1]*b`, how the `.qec` writes a choice, is min(a, b) when X is
+   b - a (X >= 1 exactly when a < b) and max(a, b) when X is a - b. *)
+type choice = Min of idx * idx | Max of idx * idx
+let choice (e : idx) : choice option =
+  let presence = function Sub (Lit 1, Sub (Lit 1, x)) -> Some x | _ -> None in
+  let weighted = function
+    | Mul (p, a) when presence p <> None -> Some (Option.get (presence p), a)
+    | Mul (a, p) when presence p <> None -> Some (Option.get (presence p), a)
+    | _ -> None in
+  let same x y = fold x = fold y || pp (fold x) = pp (fold y) in
+  let pick (x, a) (y, b) =
+    if not (same y (Sub (Lit 1, x))) then None
+    else if same x (Sub (b, a)) then Some (Min (a, b))
+    else if same x (Sub (a, b)) then Some (Max (a, b))
+    else None in
+  match e with
+  | Add (t1, t2) ->
+      (match weighted t1, weighted t2 with
+       | Some w1, Some w2 -> (match pick w1 w2 with Some c -> Some c | None -> pick w2 w1)
+       | _ -> None)
+  | _ -> None
+
+let equal_idx (a : idx) (b : idx) : bool = a == b || pp a = pp b
+
+let form_of (e : idx) : form = let s, c = split e in (sig_terms s, c)
+
+(* A choice's bounds as facts: min(a, b) <= a, b and max(a, b) >= a, b. *)
+let choice_facts (e : idx) : form list =
+  match (match choice e with Some c -> Some c | None -> choice (fold e)) with
+  | Some (Min (a, b)) -> [ fsub (form_of a) (form_of e); fsub (form_of b) (form_of e) ]
+  | Some (Max (a, b)) -> [ fsub (form_of e) (form_of a); fsub (form_of e) (form_of b) ]
+  | None -> []
+
+(* An upper bound that a natural lies strictly below: `x < a - b` means a - b > x >= 0, so
+   the subtraction does not truncate there and the bound is the linear a - b. *)
+let rec below_form (hi : idx) : form =
+  match hi with
+  | Sub (a, b) -> fsub (below_form a) (form_of b)
+  | _ -> form_of hi
+
+(* A carried precondition as facts: `x < y` is y - x - 1 >= 0, `x <= y` is y - x >= 0, `x = y`
+   both ways, `x <> y` a nonzero form; a clause of several comparisons is not used. *)
+let fact_of_atom (a : Requires.atom) : form list * form list =
+  let x = form_of a.Requires.lhs and y = form_of a.Requires.rhs in
+  match a.Requires.rel with
+  | Requires.Lt -> ([ fadd (fsub y x) ([], -1) ], [])
+  | Requires.Le -> ([ fsub y x ], [])
+  | Requires.Eq -> ([ fsub y x; fsub x y ], [])
+  | Requires.Ne -> ([], [ fsub x y ])
+
+(* A carried precondition's unconditional one-comparison clauses as facts: `x < y` is
+   y - x - 1 >= 0, `x <= y` is y - x >= 0, `x = y` both ways, `x <> y` a nonzero form.  A
+   quantified or conditional clause is instantiated where it is used (`instances`). *)
+let facts_of_requires (r : Requires.t) : form list * form list =
+  List.fold_left (fun (ge, ne) (c : Requires.clause) -> match c with
+    | { Requires.qvars = []; premise = []; disj = [ a ] } ->
+        let g, n = fact_of_atom a in (g @ ge, n @ ne)
+    | _ -> (ge, ne)) ([], []) r
+
+(* The quantified and conditional clauses of the unit being scheduled. *)
+let quantified : Requires.clause list ref = ref []
+let quantified_of (r : Requires.t) : Requires.clause list =
+  List.filter (fun (c : Requires.clause) ->
+    (c.Requires.qvars <> [] || c.Requires.premise <> []) && List.length c.Requires.disj = 1) r
+
+(* Is x <> y known: a nonzero fact equal to x - y or y - x, or one strictly above the other? *)
+let known_distinct (x : idx) (y : idx) : bool =
+  let d = fsub (form_of x) (form_of y) in
+  let same (t, c) (t', c') = c = c' && List.sort compare t = List.sort compare t' in
+  List.exists (fun e -> same e d || same e (fneg d)) !facts_ne
+  || provable_ge (fadd d ([], -1)) || provable_ge (fadd (fneg d) ([], -1))
+
+(* Is e >= 1 known?  |x - y| (written x - y + (y - x)) is positive when x <> y is known. *)
+let known_positive (e : idx) : bool =
+  match e with
+  | Add (Sub (x, y), Sub (y', x')) when equal_idx x x' && equal_idx y y' -> known_distinct x y
+  | _ -> (try provable_ge (fadd (form_of e) ([], -1)) with _ -> false)
+
+(* Is the comparison known under the facts? *)
+let known_atom (a : Requires.atom) : bool =
+  let x = form_of a.Requires.lhs and y = form_of a.Requires.rhs in
+  match a.Requires.rel with
+  | Requires.Lt -> provable_ge (fadd (fsub y x) ([], -1))
+  | Requires.Le -> provable_ge (fsub y x)
+  | Requires.Eq -> provable_ge (fsub y x) && provable_ge (fsub x y)
+  | Requires.Ne -> known_distinct a.Requires.lhs a.Requires.rhs
+
+(* The instances of the quantified and conditional clauses at the given terms (the loop
+   indices in scope): every assignment of terms to a clause's variables whose bounds hold
+   (term < bound) and whose premise is known gives its conclusion as facts. *)
+let instances (terms : idx list) : form list * form list =
+  let out_ge = ref [] and out_ne = ref [] in
+  List.iter (fun (c : Requires.clause) ->
+    let rec assign env = function
+      | [] ->
+          let s e = fold (subst_idx env e) in
+          let at (a : Requires.atom) = { a with Requires.lhs = s a.Requires.lhs; rhs = s a.Requires.rhs } in
+          if List.for_all (fun a -> known_atom (at a)) c.Requires.premise then
+            (match c.Requires.disj with
+             | [ a ] -> let g, n = fact_of_atom (at a) in
+                 out_ge := g @ !out_ge; out_ne := n @ !out_ne
+             | _ -> ())
+      | (v, bound) :: rest ->
+          List.iter (fun t ->
+            let b = fold (subst_idx env bound) in
+            if provable_ge (fadd (fsub (form_of b) (form_of t)) ([], -1)) then assign ((v, t) :: env) rest) terms in
+    assign [] c.Requires.qvars) !quantified;
+  (!out_ge, !out_ne)
+
+(* Is `sb + cb` at least `sa + ca` at every valuation satisfying the facts? *)
+let geq_by ?(extra = []) (sa : string) (ca : int) (sb : string) (cb : int) : bool =
+  try provable_ge ~extra (merge (sig_terms sb) (List.map (fun (v, k) -> (v, - k)) (sig_terms sa)), cb - ca)
+  with _ -> false
+
+(* Are [sa + alo, sa + ahi) and [sb + blo, sb + bhi) disjoint at every valuation satisfying the
+   facts?  One lies above the other's end, or, for a known-nonzero form, it does in each of
+   the two strict cases. *)
+let separated_memo : (int * string * int * int * string * int * int, bool) Hashtbl.t = Hashtbl.create 4096
+let separated (sa : string) (alo : int) (ahi : int) (sb : string) (blo : int) (bhi : int) : bool =
+  let apart extra = geq_by ~extra sa ahi sb blo || geq_by ~extra sb bhi sa alo in
+  if not (has_facts ()) then apart [] else
+  let key = (!facts_gen, sa, alo, ahi, sb, blo, bhi) in
+  match Hashtbl.find_opt separated_memo key with
+  | Some x -> x
+  | None ->
+      let x = apart [] || List.exists (fun e ->
+        apart [ fadd e ([], -1) ] && apart [ fadd (fneg e) ([], -1) ]) !facts_ne in
+      if Hashtbl.length separated_memo > 1_000_000 then Hashtbl.reset separated_memo;
+      Hashtbl.replace separated_memo key x; x
+
+(* May the two spans share an address?  Same-signature spans with literal lengths are
+   compared by their constants; spans of different signatures are separated when one lies
+   provably above the other's end. *)
+let may_overlap (a : span) (b : span) : bool =
+  match a.len, b.len with
+  | Some la, Some lb when a.sig_ = b.sig_ -> a.lo < b.lo + lb && b.lo < a.lo + la && la > 0 && lb > 0
+  | Some la, Some lb when la > 0 && lb > 0 ->
+      not (separated a.sig_ a.lo (a.lo + la) b.sig_ b.lo (b.lo + lb))
+  | Some 0, _ | _, Some 0 -> false
+  | _ -> true
+
+(* An exact linear form, when there is one.  A truncated subtraction `a - b` is
+   linear when the difference of the two forms has nonnegative coefficients and
+   constant: then a >= b at every natural valuation, so the monus never
+   truncates.  Anything else is an opaque atom. *)
+(* Shared subexpressions (a unit's placed base, repeated in every address) are
+   analysed once: results are memoized on physical identity. *)
+module Phys = Hashtbl.Make (struct
+  type t = idx
+  let equal = ( == )
+  let hash = Hashtbl.hash
+end)
+
+let exact_memo : ((string * int) list * int) Phys.t = Phys.create 4096
+
+(* Under facts, `a - b` is also exact when the facts prove a >= b (the subtraction never
+   truncates there); such a result holds only under the facts, so it is not memoized. *)
+let fact_uses = ref 0
+
+(* Under facts, results are memoized per fact context (stamped with its generation): a result
+   derived without facts must not stand in where the facts can make a subtraction exact. *)
+let fact_memo : (int * ((string * int) list * int)) Phys.t = Phys.create 4096
+
+let rec exact (e : idx) : ((string * int) list * int) =
+  match e with
+  | Lit n -> [], n
+  | Var v -> [ (v, 1) ], 0
+  | _ when has_facts () ->
+      (match Phys.find_opt fact_memo e with
+       | Some (g, r) when g = !facts_gen -> r
+       | _ ->
+           let r = exact_uncached e in
+           (* inside `lemmas` a subtraction is judged without the lemmas: not kept, so a
+              node's form in a context never depends on where it was first met *)
+           if not !in_lemmas then begin
+             if Phys.length fact_memo > 1_000_000 then Phys.reset fact_memo;
+             Phys.replace fact_memo e (!facts_gen, r)
+           end;
+           r)
+  | _ ->
+      match Phys.find_opt exact_memo e with
+      | Some r -> r
+      | None ->
+          let before = !fact_uses in
+          let r = exact_uncached e in
+          if Phys.length exact_memo > 1_000_000 then Phys.reset exact_memo;
+          if !fact_uses = before then Phys.replace exact_memo e r;
+          r
+
+and exact_uncached (e : idx) : ((string * int) list * int) =
+  match e with
+  | Lit n -> [], n
+  | Var v -> [ (v, 1) ], 0
+  | Add (a, b) -> let ta, ca = exact a and tb, cb = exact b in merge ta tb, ca + cb
+  | Mul (Lit k, a) | Mul (a, Lit k) -> let t, c = exact a in List.map (fun (v, x) -> (v, k * x)) t, k * c
+  | Mul (a, b) ->
+      (* a single atom times a linear form distributes (x (y + k) = x y + k x, exact on the
+         naturals), the product of two atoms being one atom named by its sorted factors: then
+         `s * (w + d)` and `s * w` differ by `d * s` *)
+      let ta, ca = exact a and tb, cb = exact b in
+      let prod = prod_atom in
+      let distribute (x, kx) (t, c) =
+        merge (List.map (fun (y, k) -> (prod x y, kx * k)) t) (if c = 0 then [] else [ (x, kx * c) ]), 0 in
+      (match ta, ca, tb, cb with
+       | [ xa ], 0, _, _ -> distribute xa (tb, cb)
+       | _, _, [ yb ], 0 -> distribute yb (ta, ca)
+       | _ -> [ ("(" ^ pp e ^ ")", 1) ], 0)
+  | Sub (a, b) ->
+      let ta, ca = exact a and tb, cb = exact b in
+      let d = merge ta (List.map (fun (v, x) -> (v, - x)) tb) in
+      if ca - cb >= 0 && List.for_all (fun (_, x) -> x >= 0) d then d, ca - cb
+      else if has_facts () && provable_ge (d, ca - cb) then (incr fact_uses; (d, ca - cb))
+      else [ ("(" ^ pp e ^ ")", 1) ], 0
+  | Div (a, b) ->
+      let q = "(" ^ pp e ^ ")" in
+      if not (Hashtbl.mem div_atoms q) then Hashtbl.replace div_atoms q (a, b);
+      [ (q, 1) ], 0
+  | Mod (a, b) when has_facts () && divisor_ok b ->
+      (* n % g = n - g*(n/g) on the naturals, g >= 1 *)
+      incr fact_uses;
+      let ta, ca = exact a and tg, cg = exact (Mul (b, Div (a, b))) in
+      merge ta (List.map (fun (v, x) -> (v, - x)) tg), ca - cg
+  | e -> [ ("(" ^ pp e ^ ")", 1) ], 0
+
+(* a divisor known to be at least 1 *)
+and divisor_ok (g : idx) : bool =
+  match fold g with
+  | Lit k -> k >= 1
+  | g -> let t, c = exact g in provable_ge (t, c - 1)
+
+let () = lemmas_ref := (fun (f : form) ->
+  in_lemmas := true;
+  Fun.protect ~finally:(fun () -> in_lemmas := false) @@ fun () ->
+  let form (e : idx) : form = exact (fold e) in
+  (* the quotients read by the form or the facts, each with the atoms it is multiplied by *)
+  let partners : (string, string list) Hashtbl.t = Hashtbl.create 8 in
+  let note q x =
+    if Hashtbl.mem div_atoms q then begin
+      let l = Option.value ~default:[] (Hashtbl.find_opt partners q) in
+      Hashtbl.replace partners q (if x = "" || List.mem x l then l else x :: l)
+    end in
+  let scan ((t, _) : form) = List.iter (fun (a, _) -> note a "";
+    match Hashtbl.find_opt prod_atoms a with Some (x, y) -> note x y; note y x | None -> ()) t in
+  scan f; List.iter scan !facts_ge;
+  let qs = List.filter (fun q -> divisor_ok (snd (Hashtbl.find div_atoms q)))
+      (List.sort compare (Hashtbl.fold (fun q _ acc -> q :: acc) partners [])) in
+  (* g*q as a form over product atoms *)
+  let times (g : idx) (q : string) : form =
+    let gt, gc = form g in
+    (List.fold_left (fun acc (x, k) -> merge acc [ (prod_atom x q, k) ])
+       (if gc = 0 then [] else [ (q, gc) ]) gt, 0) in
+  let floors = List.concat_map (fun q ->
+      let n, g = Hashtbl.find div_atoms q in
+      let nf = form n and gf = form g and gq = times g q in
+      [ fsub nf gq; fadd (fsub gq nf) (fadd gf ([], -1)) ]) qs in
+  let known fm = nonneg fm || two_facts (floors @ !facts_ge) fm
+                 || farkas (relevant (floors @ !facts_ge) fm) fm in
+  (* lemmas linear in the quotients, each with the quotients it reads: q >= 1 when n >= g, and
+     q2 - q1 >= k when n2 - n1 >= k*g (k = 1, else 0) for two quotients by one divisor *)
+  let at_least_one = List.filter_map (fun q ->
+      let n, g = Hashtbl.find div_atoms q in
+      if known (fsub (form n) (form g)) then Some ([ q ], ([ (q, 1) ], -1)) else None) qs in
+  let diffs = List.concat_map (fun q1 -> List.filter_map (fun q2 ->
+      let n1, g1 = Hashtbl.find div_atoms q1 and n2, g2 = Hashtbl.find div_atoms q2 in
+      if q1 = q2 || pp (fold g1) <> pp (fold g2) then None else
+      let dn = fsub (form n2) (form n1) and gf = form g1 in
+      if known (fsub dn gf) then Some ([ q1; q2 ], ([ (q2, 1); (q1, -1) ], -1))
+      else if known dn then Some ([ q1; q2 ], ([ (q2, 1); (q1, -1) ], 0))
+      else None) qs) qs in
+  let linear = at_least_one @ diffs in
+  (* each times a nonnegative multiplier: an atom x that multiplies one of its quotients
+     somewhere, or a fact whose atoms are all such *)
+  let times_atom x ((t, c) : form) : form =
+    let tx = List.fold_left (fun acc (a, k) -> merge acc [ (prod_atom x a, k) ]) [] t in
+    ((if c = 0 then tx else merge tx [ (x, c) ]), 0) in
+  let products = List.concat_map (fun (qs', l) ->
+      let xs = List.sort_uniq compare
+          (List.concat_map (fun q -> Option.value ~default:[] (Hashtbl.find_opt partners q)) qs') in
+      let by_atoms = List.map (fun x -> times_atom x l) xs in
+      let by_facts = List.filter_map (fun ((gt, gc) : form) ->
+          if gt = [] || not (List.for_all (fun (x, _) -> List.mem x xs) gt) then None
+          else Some (List.fold_left (fun acc (x, k) -> fadd acc (fscale k (times_atom x l)))
+                       (fscale gc l) gt))
+          !facts_ge in
+      by_atoms @ by_facts) linear in
+  floors @ List.map snd linear @ products)
+
+(* `a - b` never truncates, by the rule `exact` uses for a subtraction. *)
+let sub_is_exact (a : idx) (b : idx) : bool =
+  let ta, ca = exact a and tb, cb = exact b in
+  let d = merge ta (List.map (fun (v, x) -> (v, - x)) tb) in
+  ca - cb >= 0 && List.for_all (fun (_, x) -> x >= 0) d
+
+(* Equality of two naturals at every valuation: equal exact linear forms, or
+   the shared conservative equivalence. *)
+let equal (a : idx) (b : idx) : bool =
+  let a = fold a and b = fold b in
+  a = b || exact a = exact b
+  || Index_equivalence.equal (norm (fold (Add (a, Lit 0)))) (norm (fold (Add (b, Lit 0))))
+
+let () = split_ref := (fun e ->
+  let t, c = exact (fold e) in
+  (String.concat "+" (List.map (fun (v, k) -> string_of_int k ^ "*" ^ v) t), c))
+
+(* ---- a polynomial normal form with monus atoms ----
+
+   `poly e` is a map from monomials (sorted lists of atom keys) to integer
+   coefficients.  Addition and multiplication are those of polynomials, so
+   commutativity, associativity and distribution are built in.  An atom is a
+   variable, or a node that is not a polynomial operation; its key is printed
+   from the normal forms of its children, so it too is independent of operand
+   order.  A monus `a - b` is the polynomial difference when that difference
+   has only nonnegative coefficients (then it never truncates), and an atom
+   otherwise.  Equal normal forms denote equal naturals at every valuation. *)
+module Mono = Map.Make (struct type t = string list let compare = compare end)
+
+type poly = int Mono.t
+
+let padd (a : poly) (b : poly) : poly =
+  Mono.union (fun _ x y -> let s = x + y in if s = 0 then None else Some s) a b
+let pscale k (a : poly) : poly = if k = 0 then Mono.empty else Mono.map (fun x -> k * x) a
+let pmul (a : poly) (b : poly) : poly =
+  Mono.fold (fun ma ca acc ->
+    Mono.fold (fun mb cb acc -> padd acc (Mono.singleton (List.sort compare (ma @ mb)) (ca * cb))) b acc)
+    a Mono.empty
+let pconst n : poly = if n = 0 then Mono.empty else Mono.singleton [] n
+let patom k : poly = Mono.singleton [ k ] 1
+
+let pkey (p : poly) : string =
+  if Mono.is_empty p then "0" else
+  String.concat " + " (List.map (fun (m, c) ->
+    (if m = [] then string_of_int c else (if c = 1 then "" else string_of_int c ^ "*") ^ String.concat "*" m))
+    (Mono.bindings p))
+
+(* An atom's key is printed from the normal forms of its children, so equal keys
+   denote equal naturals; `atom_expr` keeps one expression per key, from which
+   `normalize` rebuilds.  Shared nodes are analysed once (physical identity). *)
+let atom_expr : (string, idx) Hashtbl.t = Hashtbl.create 1024
+let poly_memo : poly Phys.t = Phys.create 4096
+
+let atom (k : string) (e : idx) : poly =
+  if not (Hashtbl.mem atom_expr k) then Hashtbl.replace atom_expr k e;
+  patom k
+
+(* A node whose normal form would exceed `poly_cap` monomials stays an opaque atom,
+   keyed by its identity: the analysis loses merging there, never soundness. *)
+let poly_cap = 256
+let node_ids : int Phys.t = Phys.create 1024
+let opaque (e : idx) : poly =
+  let id = match Phys.find_opt node_ids e with
+    | Some i -> i | None -> let i = Phys.length node_ids in Phys.replace node_ids e i; i in
+  atom ("#" ^ string_of_int id) e
+
+let rec poly (e : idx) : poly =
+  match e with
+  | Lit n -> pconst n
+  | Var v -> patom v
+  | _ ->
+      match Phys.find_opt poly_memo e with
+      | Some p -> p
+      | None ->
+          let p = poly_uncached e in
+          if Phys.length poly_memo > 1_000_000 then Phys.reset poly_memo;
+          Phys.replace poly_memo e p; p
+
+and poly_uncached (e : idx) : poly =
+  match e with
+  | Lit n -> pconst n
+  | Var v -> patom v
+  | Add (a, b) ->
+      let pa = poly a and pb = poly b in
+      if Mono.cardinal pa + Mono.cardinal pb > poly_cap then opaque e else padd pa pb
+  | Mul (a, b) ->
+      let pa = poly a and pb = poly b in
+      if Mono.cardinal pa * Mono.cardinal pb > poly_cap then opaque e else pmul pa pb
+  | Sub (a, b) ->
+      let pa = poly a and pb = poly b in
+      let d = padd pa (pscale (-1) pb) in
+      if Mono.for_all (fun _ c -> c >= 0) d then d
+      else atom ("(" ^ pkey pa ^ " -. " ^ pkey pb ^ ")") e
+  | Pow (a, Lit k) when k >= 0 && k <= 8 ->
+      let pa = poly a in let r = ref (pconst 1) in for _ = 1 to k do r := pmul !r pa done; !r
+  | Pow (a, b) -> atom ("(" ^ pkey (poly a) ^ " ^ " ^ pkey (poly b) ^ ")") e
+  | Div (a, b) -> atom ("(" ^ pkey (poly a) ^ " / " ^ pkey (poly b) ^ ")") e
+  | Mod (a, b) -> atom ("(" ^ pkey (poly a) ^ " % " ^ pkey (poly b) ^ ")") e
+  | Arr (t, a) -> atom (t ^ "[" ^ pkey (poly a) ^ "]") e
+  | TableMax (t, a) -> atom ("tablemax(" ^ t ^ "," ^ pkey (poly a) ^ ")") e
+  | e -> atom ("{" ^ pp e ^ "}") e
+
+let canon_key (e : idx) : string = pkey (poly e)
+
+(* The same natural as `e`, as a sum of monomials over its atoms (each atom one of
+   the expressions it was read from), when that sum has at most `limit` monomials;
+   otherwise `e`.  A clock built by adding spans is kept this way, so repeated
+   spans collapse into coefficients instead of a growing chain of sums. *)
+(* simplify_exact's memo (below); normalize's outputs are recorded in it as fixed points *)
+let simp_memo : idx Phys.t = Phys.create 4096
+
+let normalize ?(limit = 48) (e : idx) : idx =
+  let p = poly (fold e) in
+  if Mono.cardinal p > limit then e
+  else
+    let atom_of k = match Hashtbl.find_opt atom_expr k with Some x -> x | None -> Var k in
+    let term m c =
+      match m with
+      | [] -> Lit c
+      | a :: rest ->
+          let prod = List.fold_left (fun acc k -> Mul (acc, atom_of k)) (atom_of a) rest in
+          if c = 1 then prod else Mul (Lit c, prod) in
+    let const = match Mono.find_opt [] p with Some c -> c | None -> 0 in
+    let sum = Mono.fold (fun m c acc -> if m = [] then acc else
+      match acc with None -> Some (term m c) | Some s -> Some (Add (s, term m c))) p None in
+    let r = match sum with
+      | None -> Lit const
+      | Some s -> fold (if const = 0 then s else Add (s, Lit const)) in
+    r
+
+(* a >= b at every natural valuation: every atom is a natural, so a polynomial
+   difference with nonnegative coefficients is nonnegative. *)
+let geq (a : idx) (b : idx) : bool =
+  let d = padd (poly (fold a)) (pscale (-1) (poly (fold b))) in
+  Mono.for_all (fun _ c -> c >= 0) d
+
+(* An exactly equal index with every truncated subtraction `a - b` that provably
+   truncates (b >= a at every valuation) replaced by 0.  A presence `1 - (1 - x)`
+   with x provably >= 1 so becomes 1.  Shared nodes are rewritten once. *)
+let rec simplify_exact (e : idx) : idx =
+  match e with
+  | Lit _ | Var _ -> e
+  | _ ->
+      match Phys.find_opt simp_memo e with
+      | Some r -> r
+      | None ->
+          let s = simplify_exact in
+          let r = match e with
+            | Add (a, b) -> Add (s a, s b)
+            | Mul (a, b) -> Mul (s a, s b)
+            | Sub (a, b) ->
+                let a = s a and b = s b in
+                if geq b a then Lit 0 else Sub (a, b)
+            | Div (a, b) -> Div (s a, s b)
+            | Mod (a, b) -> Mod (s a, s b)
+            | Pow (a, b) -> Pow (s a, s b)
+            | Arr (t, a) -> Arr (t, s a)
+            | TableMax (t, a) -> TableMax (t, s a)
+            | e -> e in
+          let r = fold r in
+          if Phys.length simp_memo > 1_000_000 then Phys.reset simp_memo;
+          Phys.replace simp_memo e r; r
+
+let equal (a : idx) (b : idx) : bool =
+  canon_key a = canon_key b || equal a b
+
+(* An index with the same value, simplified through the exact linear form when
+   that form uses only variables; otherwise the folded original. *)
+let simplify (e : idx) : idx =
+  let t, c = exact (fold e) in
+  if List.exists (fun (v, _) -> String.length v > 0 && v.[0] = '(') t then fold e
+  else if c < 0 || List.exists (fun (_, k) -> k < 0) t then fold e
+  else fold (List.fold_left (fun acc (v, k) -> Add (acc, Mul (Lit k, Var v))) (Lit c) t)

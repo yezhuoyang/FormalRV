@@ -39,3 +39,8 @@
  (name export_plan)
  (modules export_plan)
  (libraries formalrv_compile))
+
+(executable
+ (name qec_sys_staged)
+ (modules qec_sys_staged)
+ (libraries formalrv_compile unix))

@@ -1,0 +1,189 @@
+# Handoff: formalize the `.qec` → `.sysprog` compilation (2026-10-02)
+
+Paste everything below the line into a fresh session started in `C:\Users\yezhu\Documents\FormalRV`.
+
+---
+
+You are picking up one goal in the FormalRV repository: **formalize the compilation from `.qec`
+(QParamQEC) to `.sysprog` (QParamSys)**, and complete it. The owner has decided the items below must be
+finished. Ask only when an item needs a design decision that is theirs.
+
+## The goal, in the owner's words
+
+"The goal is to prove no bug exists (that will make the resource auditing wrong), so you should try
+to find bugs throughout the process."
+
+A resource audit reports a runtime and a qubit count read from a `.sysprog`. Those numbers are wrong
+if the listing:
+- omits work the `.qec` program requires;
+- sizes a span or a register by a formula that is too small at some parameter point;
+- breaks a machine constraint that a checker fails to notice.
+
+Done means a machine-checked statement that none of these happens, for every parameter point meeting
+the program's `requires`, for the three paper programs.
+
+## What "done" looks like
+
+1. **One compiler.** `compiler/_build/default/bin/qec_sys_staged.exe` (the staged chain P1–P7 in
+   `compiler/lib/sysc_*.ml`) produces every `.sysprog`. R2 (`rules2.ml`, `qec_sys.exe`) is retired for
+   the paper artifacts.
+2. **Each pass formalized.** In Lean each pass has a judgement, a checker function, a
+   `checker = true → judgement` theorem and a soundness lemma. The chain composes to the theorem of
+   item 3.
+3. **Resource soundness, for every parameter point.** For a listing `L` compiled from a program `Q`
+   on machine `M`, and every valuation `ρ` meeting `Q`'s `requires`:
+   - *completeness of work:* each execution of `L` at `ρ` contains, for every statement `Q` executes
+     at `ρ`, that statement's template operations (rounds, merges, decodes, magic requests);
+   - *validity:* the execution respects every capacity of `M` at every instant, the route, request
+     and release discipline, qubit exclusivity and causality;
+   - *bounds:* `L`'s declared spans and register widths bound the execution's.
+
+   The scope is resources. Quantum-state correctness of the templates is C2's stabilizer check plus
+   `Ladder.lean`. Noise is out of scope.
+4. **Each artifact validated.** For GE2021, Gidney2025 and CainXu2026, with only `propext`,
+   `Quot.sound`, `Classical.choice`:
+   - the installed `.sysprog` is the chain's output on the installed `.qec`;
+   - the item-3 theorem is instantiated for it;
+   - its reported runtime and qubits are the theorem's bounds at the paper point.
+5. **Reproducible.** `python scripts/check_staged_corpus.py` passes every example on both VMs, and
+   one command regenerates the three paper listings.
+
+## Where it stands (verified 2026-10-02)
+
+Read `docs/design/QEC_TO_SYS_PASSES.md` first: the pass chain, the rules, §4.6a–§4.6e (optional
+passes), §7 (status and findings F1–F14) and §8 (milestones).
+
+- **Installed artifacts.**
+  - `FormalRV/Audit/CainXu2026/CainXu2026Kernel.sysprog/` is **R2 output**, not the staged chain's.
+  - GE2021 and Gidney2025 have **no installed `.sysprog`**.
+- **OCaml chain.** P1–P7 work for the core fragment. Checkers C2 (templates), C4 (system calls) and
+  C6 capacity run on every compile, and a failing check refuses the compile.
+  - The sources are **uncommitted**: they depend on other sessions' uncommitted shared modules.
+  - Corpus: 65 of 66 examples pass both VMs. The exception is `GE2021Const/cPrepConst`, which the
+    OCaml VM refuses because of its footprint hull.
+- **GE2021.** 2,068,287,318,102,587 ns (23.94 d) at the A.2 point. It is certified by the OCaml
+  checkers C2/C4/C6 and **not admitted by the VM** (two refusals from VM abstractions, §4.6c). Its
+  `.qec` comes from a scratch `.qppm` (`compiler/_scratch/onezone_parity/out/60_GE2021.qppm`).
+- **Lean.** `FormalRV/Compile/SysPasses/` has six modules with no `sorry`: `Syscall`, `Reorder`,
+  `SyscallOrder`, `Layout`, `Capacity`, `Ladder`. They prove the checkers' judgements sound. The C4
+  export is re-checked in the kernel for three small examples.
+- **What is trusted and should not be:**
+  - the OCaml checkers themselves, C4's export excepted;
+  - `Sysc_lin`'s prover (facts, quotients, a Farkas simplex);
+  - span and width formulas away from the witness;
+  - the VMs, which check qubit exclusivity, route validity and causality **at the witness point only**.
+
+## What the first bug hunt found (2026-10-02)
+
+- **Witness sweep** (`scripts/sweep_staged_witness.py`): 199 points beyond the witnesses. One bug,
+  F15: a leftover decode job's slot was reserved when the job was absent. It was an over-count, and
+  it is fixed.
+- **Census** (`scripts/census_staged_vs_r2.py`): the staged and R2 listings execute the same
+  measurements, decodes, decoded bits, magic requests and frames on 60 examples and 88 swept points,
+  and each decodes every syndrome bit exactly once.
+- **Mutation controls**: eleven planted faults. They show what no checker sees today (F16–F18 in the
+  design doc): gate content of the final listing, work the `.qec` demands, and, for listings too
+  large for the Python VM, the record discipline.
+
+These three gaps set the order below: a checker on the **emitted listing** for each, then its proof.
+
+## Progress since this handoff was written (2026-10-02, afternoon)
+
+Item 0 is done. Design doc §4.7 describes the three checkers; §7 has findings F19-F23.
+
+- **L1, L2, L3** (`compiler/lib/sysc_listing.ml`, prover `compiler/lib/sysc_prove.ml`) run on every
+  compile after P7 and refuse it on failure.
+  - L1: gate content and lifetime, exclusivity and route discipline of every compiler helper.
+  - L2: per unit, the listing's rounds, decoded bits, magic requests and calls are at least the
+    `.qec`'s demand, proved for every valuation.
+  - L3: every decode band is matched bit for bit with writes that finish before it starts, and no
+    syndrome write is left undecoded.
+- **Results.** Corpus: 66 of 66 under every optional pass (explicit and no maintenance). GE2021 at
+  the paper machine: accepted by all three (706 decode bands, 5,474 order obligations).
+  No compiler fault found. One finding about the program: F23, a family extraction decodes the
+  slots of members its mask excludes (an over-count, not yet measured).
+- **Controls.** `compiler/test/sysc_listing_mutants.ml`: every planted fault of the kinds the
+  checkers claim is refused, except the decode of a cat band (F21). `--gaps` shows what is not
+  claimed yet: gates, routes, requests and frame updates of authored units (F20).
+- **Lean.** `FormalRV/Compile/SysPasses/Records.lean`: L3's chain judgement, its checker and its
+  soundness at one parameter point.
+- **Tools.** `SYSC_DUMP_LISTING=path`, `compiler/test/sysc_listing_replay`, `sysc_listing_mutants
+  --dump`: a paper listing is re-checked in seconds.
+
+What this changes in the list below:
+
+- Item 1: the mutation controls now exist per checker. Prover controls are still to do, and now
+  cover `Sysc_prove` as well as `Sysc_lin`.
+- New item, before item 2: **gate content of authored units (F20).** Either the merge check on the
+  listing, or a per-pass check that P4-P7 keep each unit's operations.
+- Item 2 (C5) also owes L3 two facts: records are written once, and decode bands are disjoint.
+- Items 2-5: the Lean side now also owes soundness for L1, L2 and the prover's certificates
+  (a case tree with a Farkas combination at each leaf is the natural export).
+- Item 6: run L1-L3 on Gidney2025 and CainXu2026 before installing their listings.
+- formalrv-0e's cold storage adds phased round helpers; L1 and L2 must become phase-aware when it
+  merges (the demand stays computed from the `.qec` and the code only).
+
+## Open items, in the order I would take them
+
+0. **Listing-level checkers for F16–F18** (before items 2–5; each runs on the final `Sys_ast`,
+   symbolically, so it scales to the paper programs):
+   - the C2 template check on the emitted helper bodies;
+   - a demand check: every extraction, merge, decode and magic request of the `.qec`, with its
+     trip count, appears in the listing;
+   - the record discipline: each syndrome band is written before the decode that reads it and is
+     read by exactly one decode.
+1. **Hunt bugs before proving.** Each of these is cheap and targets a way the audit could be wrong.
+   - *Witness sweep.* Re-run both VMs on each parametric listing at many parameter points meeting the
+     `requires`, not only the witness.
+   - *Census conservation.* Count the template operations the `.qec` demands at a point and compare
+     them with the listing's expansion at that point.
+   - *Mutation controls.* For every checker, a listing with one fault (a dropped round, a shortened
+     span, an overlapping band, a missing route) must be refused.
+   - *Prover controls.* Random integer points against every `Sysc_lin` verdict used by a pass.
+
+   Record every bug as a finding in the design doc §7.
+2. **C5 (allocation) and C6 dependences.** Checkers that recompute band disjointness and
+   dependence order from the placed listing alone, with their Lean judgements and soundness theorems
+   (`Layout.place_disjoint`, `Reorder.run_time_order` and `SyscallOrder.time_order_runs` are the
+   lemmas they need).
+3. **Symbolic bounds.** Prove that the declared span and widths bound the execution for every `ρ`:
+   the per-loop period bounds its trips, the recursion bound `S(r) ≤ levels(r)·L` holds, and each
+   presence is at most 1. Today this is a claim of P5 and P6.
+4. **Completeness of work.** A Lean relation between a `.qec` statement and its template's
+   operations, and a checker that the expanded program (P2's output) contains each. C2 already
+   matches every emitted check and merge to a declared row; the converse (nothing demanded is
+   missing) is not checked.
+5. **Certificates in the kernel.** Export what C2, C5 and C6 checked, as `--lean-syscalls` does for
+   C4, and re-check it with `decide +kernel`. Do it per unit so the paper programs stay feasible.
+6. **Install the paper listings.** Generate `GE2021.sysprog`, `Gidney2025.sysprog` and
+   `CainXu2026.sysprog` with the staged chain, with machine and spec inputs under each paper's
+   `Resource/Inputs`. Replace the R2 kernel listing only with the owner's agreement.
+7. **Artifact theorems.** Per paper: `ArtifactIsTheCompilation`, the instantiated soundness theorem
+   and the paper-point figures, in `Resource/` of each paper folder.
+8. **VM admission of GE2021.** The VM is frozen (owner formalrv-d5). The two refusals need its
+   trip-by-trip fallback. Until then the admissible figure is the checker-certified bound, and the
+   report says so.
+
+## Rules that are easy to break here
+
+`AGENTS.md` and the memory index load automatically. The ones that bite:
+
+- **Many sessions share this working tree and one `.lake` cache.** Run at most one `lake build` at a
+  time and announce it first. Check processes with CIM (`Get-CimInstance Win32_Process`).
+- **Never edit `rules2.ml`, the shared `Sys_ast`, or the VMs.** They belong to formalrv-d5, and the VM
+  is frozen. A VM defect is reported, not patched.
+- **General passes only.** No pass, language form or VM rule may serve one paper.
+- **Program stages are folders.** Read them through `Artifact_io.read_file`,
+  `FormalRV.ProgramSource.readText` or `scripts/program_sources.py`. Never hand-edit a generated
+  stage. No `#` comments in program files.
+- **`unroll-small` must stay narrow** (`n ≤ 8`). Widening it cost GE2021 2.6 d on 2026-10-01, because
+  a segment over 256 items is no longer pipelined (§4.6e).
+- **A GE2021 compile takes about 11 minutes and a few GB.** A full CainXu VM replay takes about
+  30 GB, so run one at a time.
+- **Commit only when the owner asks, and stage only your own hunks.**
+
+## How to report
+
+Give the owner a completion percentage and the count of fully proved statements. Say plainly what is
+proved, what a checker certifies without a proof, and what is trusted. Report every bug found, with
+the audit number it would have changed.

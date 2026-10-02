@@ -1,0 +1,1676 @@
+(* P2 expand: each .qec statement becomes one template instance over virtual
+   qubits (design section 4.2).  No index of the ancilla register, no time and
+   no system call is chosen here.
+
+   Physical data qubits are `data[block * n + i]` for the single declared code.
+   Every other physical qubit belongs to a named group:
+   - a `.qec` `alloc ancilla[..)` or `alloc LogicalAncilla[..)` is a GPhys group;
+   - an extraction's `using ancilla[..)` band, and the workspace of every
+     re-encoding, is a GFrame group: address space handed to the round helper,
+     which requests and releases its own check ancillas inside it;
+   - a factory workspace is a GWork group.
+   A group's base address, needed only as a call argument, is the variable
+   `base_var g`, which P5 substitutes.
+
+   Records keep their `.qec` band in the unit's `.qec` frame (BQ).  Records the
+   `.qec` does not declare (split outcomes, re-encoding syndromes, reset bits)
+   are invented record groups (IDef/BI). *)
+
+open Gexpr
+open Sysc_ir
+
+let base_var (g : string) : string = "rv_base_" ^ g
+let base_prefix = "rv_base_"
+let is_base_var (v : string) =
+  String.length v > String.length base_prefix
+  && String.sub v 0 (String.length base_prefix) = base_prefix
+let group_of_base_var (v : string) =
+  String.sub v (String.length base_prefix) (String.length v - String.length base_prefix)
+
+(* The .qec frame formals keep their meaning and change their name, so the
+   printer's implicit frame shifting (Sys_ast.gadget_body_for_export) never
+   applies to a staged listing: every offset is explicit in the text. *)
+let qec_syn_frame = "rv_qsyn"
+let qec_rec_frame = "rv_qrec"
+let rename_formal = function
+  | f when f = Qec_ast.syn_base_formal -> qec_syn_frame
+  | f when f = Qec_ast.rec_base_formal -> qec_rec_frame
+  | f -> f
+
+(* The round helpers keep R2's names and signature, so existing system
+   specifications and both VMs treat them as the same gadgets. *)
+let round_data = "surfaceRound"
+let round_port = "surfaceRoundLogicalAncilla"
+let is_round_helper n = n = round_data || n = round_port
+
+(* Representative helpers (a symbolic logical index, resolved from the declared rows). *)
+let ladder_prefix = "logicalLadder"
+let frame_prefix = "logicalFrame"
+let has_prefix p n = String.length n >= String.length p && String.sub n 0 (String.length p) = p
+let is_dispatch_helper n = has_prefix ladder_prefix n || has_prefix frame_prefix n
+(* The |Y+> encoder of the declared code, written once (`dbase`: the fresh block). *)
+let encoder_name = "encodeYPlus"
+let is_encoder_helper n = n = encoder_name
+(* The word walk of a synthesized rotation, per sign and axis shape (a framed gadget). *)
+let is_walk n = has_prefix "synthRot" n
+(* Helpers the compiler introduces, whose header and contract it derives. *)
+let is_derived_helper n = is_dispatch_helper n || is_encoder_helper n
+let is_local_helper n = is_round_helper n || is_derived_helper n
+
+(* What C2 must validate about one emitted merge: the actual round loop, the
+   helper qubit, and the declared product it must measure. *)
+type merge_cert =
+  { mc_unit : string
+  ; mc_rounds : int
+  ; mc_loop : prog                                    (* the emitted For over rounds *)
+  ; mc_helper : qubit
+  ; mc_factors : (idx * Qec_ast.lfactor * int) list  (* block, factor, literal logical *)
+  ; mc_sites : (qubit * Code.pauli) list list        (* each factor's emitted sites *)
+  ; mc_parity : string * idx                         (* the round binder and outcome band base *)
+  ; mc_commuting : bool                               (* R1 proved the factors commute *)
+  ; mc_dispatched : bool    (* a symbolic factor: checked at one representative; its ladder per
+                               representative is checked on the helper (C2) *)
+  ; mc_parametric : bool }  (* a symbolic factor may share a block with another: only the
+                               instance with distinct blocks is simulated; the others follow by
+                               the template lemma (design 4.2a) *)
+
+let merge_certs : merge_cert list ref = ref []
+
+(* Each gadget's carried precondition (`requires`, Qec_requires), for P6's disjointness facts. *)
+let unit_requires : (string, Requires.t) Hashtbl.t = Hashtbl.create 64
+
+(* The representative helpers this file needs, by name. *)
+let dispatch_units : (string, unit_) Hashtbl.t = Hashtbl.create 8
+
+(* (unit, group) of every logical-ancilla block: a maintained patch under P3. *)
+let port_groups : (string * string) list ref = ref []
+let unverified : string list ref = ref []
+
+type seam =
+  { helper : qubit
+  ; parity : band
+  ; target : Qec_ast.ltarget
+  ; mname : string option
+  ; fan : Qec_ast.fan option }   (* a merge's parametric family: its extraction covers every member *)
+
+type env =
+  { code : Code.block
+  ; machine : Sysc_machine.t
+  ; data_family : string
+  ; unit_name : string
+  ; program : bool
+  ; reserved : string list
+  ; formals : string list                (* the unit's .qec scalar formals *)
+  ; mutable counter : int
+  ; mutable anc : (string * (string * idx * idx)) list   (* key -> group, offset, capacity *)
+  ; mutable port : (string * (string * idx)) list        (* key -> group, offset *)
+  ; mutable seam : seam option
+  ; mutable helpers : string list
+  ; mutable pending : prog list        (* a cat check's decode and parities, deferred past its extraction *)
+  ; qec_gadgets : (string * Qec_ast.formal list) list
+  ; data_count : idx option            (* the blocks of the unit's data register *)
+  ; data_base : idx }                  (* the patch index of its first block *)
+
+let flush_pending (e : env) : prog =
+  let p = seq_all e.pending in
+  e.pending <- []; p
+
+let fresh (e : env) (stem : string) : string =
+  let rec go () =
+    e.counter <- e.counter + 1;
+    let n = Printf.sprintf "%s%d" stem e.counter in
+    if List.mem n e.reserved then go () else n in
+  go ()
+
+let n_of (e : env) = e.code.Code.n
+let per_round (e : env) = Code.check_count e.code
+let rounds_of (e : env) = Code.rounds e.code
+let key reg (lo : idx) = reg ^ "|" ^ pp (fold lo)
+let width_of (b : Qec_ast.band) : idx = Sysc_lin.simplify (Sub (b.Qec_ast.hi, b.Qec_ast.lo))
+
+(* The .qec frame of a register: zero in the program, the renamed frame formal in a gadget. *)
+let qframe (e : env) (k : ckind) : idx =
+  let formal, renamed = match k with
+    | Syn -> Qec_ast.syn_base_formal, qec_syn_frame | Rec -> Qec_ast.rec_base_formal, qec_rec_frame in
+  if e.program || not (List.mem formal e.formals) then Lit 0 else Var renamed
+
+let lit_eq (a : idx) (b : idx) : bool = Sysc_lin.equal a b
+
+let require_width label (b : Qec_ast.band) (w : idx) =
+  if not (lit_eq (width_of b) w) then
+    refuse "%s must declare exactly %s entries, got [%s,%s)" label (pp w) (pp b.Qec_ast.lo) (pp b.Qec_ast.hi)
+
+(* ---- operand resolution ---- *)
+
+let anc_group (e : env) (b : Qec_ast.band) : string * idx =
+  match List.assoc_opt (key "ancilla" b.Qec_ast.lo) e.anc with
+  | Some (g, off, cap) ->
+      (match fold (width_of b), fold cap with
+       | Lit u, Lit c when u > c ->
+           refuse "ancilla band [%s,%s) exceeds its allocation (%d > %d)" (pp b.lo) (pp b.hi) u c
+       | _ -> ());
+      (g, off)
+  | None -> refuse "ancilla band [%s,%s) has no allocation in unit `%s`" (pp b.lo) (pp b.hi) e.unit_name
+
+let port_of (e : env) (patch : idx) : string * idx =
+  match List.assoc_opt (key "LogicalAncilla" patch) e.port with
+  | Some x -> x
+  | None -> refuse "LogicalAncilla[%s] has no allocation in unit `%s`" (pp patch) e.unit_name
+
+let is_port (f : Qec_ast.lfactor) = String.equal f.Qec_ast.lfam "LogicalAncilla"
+
+let check_family (e : env) (f : Qec_ast.lfactor) =
+  if not (is_port f) && f.Qec_ast.lfam <> e.data_family then
+    refuse "factor family `%s` is neither the data family `%s` nor LogicalAncilla" f.lfam e.data_family;
+  if f.Qec_ast.lsel <> None then
+    refuse "a record-selected factor is an optional R2 extension outside the staged core"
+
+(* The physical qubit i of the block a factor names. *)
+let block_qubit (e : env) (f : Qec_ast.lfactor) (i : int) : qubit =
+  check_family e f;
+  if is_port f then let g, off = port_of e f.Qec_ast.patch in QG (g, fold (Add (off, Lit i)))
+  else QD (fold (Add (Mul (f.Qec_ast.patch, Lit (n_of e)), Lit i)))
+
+(* The base address of a factor's block, as a helper-call argument. *)
+let block_base (e : env) (f : Qec_ast.lfactor) : idx =
+  check_family e f;
+  if is_port f then let g, off = port_of e f.Qec_ast.patch in fold (Add (Var (base_var g), off))
+  else fold (Mul (f.Qec_ast.patch, Lit (n_of e)))
+
+let paxis_of = function Code.PX -> Sys_ast.PaX | Code.PY -> Sys_ast.PaY | Code.PZ -> Sys_ast.PaZ
+let ctrl_gate = function Code.PX -> "CNOT" | Code.PY -> "CY" | Code.PZ -> "CZ"
+
+(* The declared signed row of a factor at a literal logical index; Y is the
+   Hermitian i X Z, folded into one signed row. *)
+let factor_row (code : Code.block) (kind : Qppm_ast.pkind) (j : int) : Code.oper =
+  if j < 0 || j >= code.Code.k then
+    refuse "logical index %d is outside code `%s` (k=%d)" j code.Code.name code.Code.k;
+  let row k = match Code.logical_row code k j with
+    | Some r -> r
+    | None -> refuse "code `%s` declares no %s representative for logical %d"
+                code.Code.name (Code.pauli_pretty k) j in
+  match kind with
+  | Qppm_ast.X -> row Code.PX
+  | Qppm_ast.Z -> row Code.PZ
+  | Qppm_ast.Y ->
+      let a = row Code.PX and b = row Code.PZ in
+      let phase = ref ((if a.Code.negative then 2 else 0) + (if b.Code.negative then 2 else 0) + 1) in
+      let mul p q = match p, q with
+        | Code.PX, Code.PZ -> Some Code.PY, 3 | Code.PZ, Code.PX -> Some Code.PY, 1
+        | Code.PX, Code.PY -> Some Code.PZ, 1 | Code.PY, Code.PX -> Some Code.PZ, 3
+        | Code.PY, Code.PZ -> Some Code.PX, 1 | Code.PZ, Code.PY -> Some Code.PX, 3
+        | _ -> None, 0 in
+      let first = List.filter_map (fun (q, p) -> match Code.letter_at b q with
+        | None -> Some (q, p)
+        | Some p' -> let r, k = mul p p' in phase := !phase + k; Option.map (fun r -> (q, r)) r)
+        a.Code.sites in
+      let rest = List.filter (fun (q, _) -> Code.letter_at a q = None) b.Code.sites in
+      (match !phase mod 4 with
+       | 0 -> { Code.negative = false; sites = first @ rest }
+       | 2 -> { Code.negative = true; sites = first @ rest }
+       | _ -> refuse "logical Y of code `%s` at index %d is not Hermitian" code.Code.name j)
+
+(* The literal cases of a factor's logical index, each with its 0/1 presence.
+
+   A symbolic index is dispatched inline: one guarded copy of the statement per
+   declared representative.  That is linear in the code's total representative
+   weight per statement, so it is refused above `dispatch_limit` sites: such a
+   program needs a listing form that names a representative by its index (the
+   .sysprog has none), not a listing that spells every one out at every use. *)
+let dispatch_limit = 65536
+
+let factor_cases (e : env) (f : Qec_ast.lfactor) : (idx * int) list =
+  match fold f.Qec_ast.logical with
+  | Lit j -> [ (Lit 1, j) ]
+  | l ->
+      let sites = List.fold_left (fun acc j ->
+        acc + List.length (factor_row e.code f.Qec_ast.lkind j).Code.sites) 0 (List.init e.code.Code.k Fun.id) in
+      if sites > dispatch_limit then
+        refuse "`%s`: the symbolic logical index `%s` of a %s factor ranges over the %d representatives of \
+                code `%s`; dispatching it inline would spell out %d sites in one statement (limit %d).  \
+                The .sysprog has no form that names a representative by its index"
+          e.unit_name (pp l) (Qppm_ast.pkind_pretty f.Qec_ast.lkind) e.code.Code.k e.code.Code.name sites dispatch_limit;
+      List.init e.code.Code.k (fun j -> (fold (Qec_ast.idx_equal l (Lit j)), j))
+
+(* Run `body` only when the 0/1 presence is 1: a zero-or-one-trip loop. *)
+let when_present (e : env) (present : idx) (body : prog) : prog =
+  match fold present with
+  | Lit 0 -> Skip
+  | Lit 1 -> body
+  | p -> if body = Skip then Skip else For (fresh e "rv_case", Lit 0, p, body)
+
+let factor_sites (e : env) (f : Qec_ast.lfactor) (j : int) : (qubit * Code.pauli) list =
+  List.map (fun (q, p) -> (block_qubit e f q, p)) (factor_row e.code f.Qec_ast.lkind j).Code.sites
+
+(* ---- representative helpers ----
+
+   `logicalLadder<K>[LogicalAncilla](sel, cq, dbase)`: alternative j is the controlled
+   ladder of the declared row K[j] from check qubit `cq` onto the block at `dbase`,
+   exactly the gates a literal index j inlines.  `logicalFrame<K>[LogicalAncilla]_<reads>
+   (sel, dbase, r0, n0, ...)`: alternative j is the frame update of row K[j] conditioned
+   on the read bands [r_i, r_i + n_i).  Every declared representative is one alternative,
+   so the helper is linear in the declared basis. *)
+let kind_name (k : Qppm_ast.pkind) = Qppm_ast.pkind_pretty k
+let helper_block ~(port : bool) (q : int) : qubit =
+  let x = fold (Add (Var "dbase", Lit q)) in if port then QP x else QD x
+
+let ladder_name kind ~port = ladder_prefix ^ kind_name kind ^ (if port then "LogicalAncilla" else "")
+
+let ladder_alt (code : Code.block) (kind : Qppm_ast.pkind) ~port ~(cq : qubit) (j : int) : prog =
+  let row = factor_row code kind j in
+  seq_all (List.map (fun (q, p) -> Op (G2 (ctrl_gate p, cq, helper_block ~port q))) row.Code.sites
+           @ (if row.Code.negative then [ Op (G1 ("Z", cq)) ] else []))
+
+let ladder_helper (code : Code.block) (kind : Qppm_ast.pkind) ~(port : bool) : unit_ =
+  { uname = ladder_name kind ~port
+  ; uformals = [ "sel"; "cq"; "dbase" ]
+  ; ubody = Cases (Var "sel", List.init code.Code.k (fun j ->
+      (j, ladder_alt code kind ~port ~cq:(QP (Var "cq")) j)))
+  ; uprogram = false }
+
+type read_kind = RSyn | RRec | RSrc of Qppm_ast.creg
+
+let read_kind_name = function
+  | RSyn -> "s" | RRec -> "c"
+  | RSrc r -> "src" ^ String.map (fun c -> if (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z')
+                                              || (c >= '0' && c <= '9') then c else '_')
+                                   (Qppm_ast.creg_pretty r)
+
+let frame_name kind ~port (shape : read_kind list) =
+  frame_prefix ^ kind_name kind ^ (if port then "LogicalAncilla" else "")
+  ^ "_" ^ String.concat "" (List.map read_kind_name shape)
+
+let frame_helper (code : Code.block) (kind : Qppm_ast.pkind) ~(port : bool) (shape : read_kind list) : unit_ =
+  let reads = List.mapi (fun i k ->
+    let r = Var ("r" ^ string_of_int i) and n = Var ("n" ^ string_of_int i) in
+    match k with RSyn -> BQ (Syn, r, n) | RRec -> BQ (Rec, r, n) | RSrc c -> BS (c, r)) shape in
+  let formals = List.concat (List.mapi (fun i k ->
+    let r = "r" ^ string_of_int i in match k with RSrc _ -> [ r ] | _ -> [ r; "n" ^ string_of_int i ]) shape) in
+  { uname = frame_name kind ~port shape
+  ; uformals = "sel" :: "dbase" :: formals
+  ; ubody = Cases (Var "sel", List.init code.Code.k (fun j ->
+      let sites = List.map (fun (q, p) -> (helper_block ~port q, paxis_of p))
+          (factor_row code kind j).Code.sites in
+      (j, Op (Frame (reads, sites)))))
+  ; uprogram = false }
+
+let need_helper (u : unit_ Lazy.t) (name : string) =
+  if not (Hashtbl.mem dispatch_units name) then Hashtbl.replace dispatch_units name (Lazy.force u)
+
+(* ---- selectors ---- *)
+
+let sel_band (e : env) : Qec_ast.csel -> band = function
+  | Qec_ast.SelBits (Qec_ast.CSyn, b, _) -> BQ (Syn, b.Qec_ast.lo, width_of b)
+  | Qec_ast.SelBits (Qec_ast.CRec, b, _) -> BQ (Rec, b.Qec_ast.lo, width_of b)
+  | Qec_ast.SelSrc (r, i) -> BS (r, i)
+  | Qec_ast.SelSeam -> (match e.seam with
+      | Some s -> s.parity
+      | None -> refuse "a selector names a merge's parity and no merge is open in `%s`" e.unit_name)
+  | Qec_ast.SelNot _ -> refuse "a negated selector outside a Pauli frame has no .sysprog form"
+
+let sel_bands e sels =
+  if sels = [] then refuse "an empty selector list";
+  List.map (sel_band e) sels
+
+(* ---- templates ---- *)
+
+(* One check of the declared code (design 4.2). *)
+let rec check_circuit ~(anc : qubit) ~(dq : int -> qubit) ~(out : band) (h : Code.oper) : prog =
+  let prep, ladder, meas = check_parts ~anc ~dq ~out h in
+  seq_all (prep @ ladder @ meas)
+
+and check_parts ~(anc : qubit) ~(dq : int -> qubit) ~(out : band) (h : Code.oper) : prog list * prog list * prog list =
+  let kind = Code.uniform_kind h in
+  let general = h.Code.negative || not (kind = Some Code.PX || kind = Some Code.PZ) in
+  let read_x = general || kind = Some Code.PX in
+  let prep = (if read_x then [ Op (G1 ("H", anc)) ] else [])
+             @ (if h.Code.negative then [ Op (G1 ("Z", anc)) ] else []) in
+  let ladder =
+    if general then List.map (fun (i, p) -> Op (G2 (ctrl_gate p, anc, dq i))) h.Code.sites
+    else if kind = Some Code.PX then List.map (fun i -> Op (G2 ("CNOT", anc, dq i))) (Code.support h)
+    else List.map (fun i -> Op (G2 ("CNOT", dq i, anc))) (Code.support h) in
+  (prep, ladder, [ Op (Meas ((if read_x then Sys_ast.BX else Sys_ast.BZ), anc, out)) ])
+
+(* Optimization `colour-rounds` (off by default, design 4.6a): a round's checks are emitted
+   colour by colour, a greedy colouring (largest degree first) of the graph in which two
+   checks conflict when their supports share a qubit.  Declared order puts neighbouring rows
+   next to each other, so program-order list scheduling chains them row after row; in colour
+   order every check of one colour is independent of the others and they run together.  The
+   stabilizers commute (A1), so the order of their measurements is immaterial; each check
+   keeps its index j (ancilla abase + j, outcome cbase + j), and C2 matches checks by the
+   outcome they write. *)
+let colour_rounds = ref false
+
+(* Optimization `route-rounds` (off by default, design 4.6a): a round requests every check
+   ancilla first, then runs every preparation, every ladder (colour order) and every
+   measurement, so its gates form one run that P4 covers with one route over the round's
+   qubits (when that fits the machine's route capacity).  Program order on every shared
+   qubit is the colour order's, so the round is the colour-ordered round; C2 checks the
+   grouped round as a whole against the measurement of every declared row. *)
+let route_rounds = ref false
+
+(* Optimization `round-major` (off by default, design 4.6a): an extraction over several
+   parent blocks runs round by round, every present block's round in each, instead of all
+   rounds of one block and then the next.  The present slots name distinct blocks
+   (Qec_ast.distinct_block_slots gives a later slot on an equal block presence 0), and every
+   call keeps its own ancilla and syndrome slice, so the two orders differ only by commuting
+   operations on disjoint qubits and records; the blocks' rounds may then run together. *)
+let round_major = ref false
+
+(* The live check ancillas a round helper's contract allows (contract qubits - n), when
+   declared: the grouped round holds every check ancilla at once, so it is emitted only
+   when they fit; otherwise the round keeps one check at a time. *)
+let round_room : (string -> int option) ref = ref (fun _ -> None)
+
+(* Optimization `parallel-decode` (off by default, design 4.6a): a syndrome decode whose band is
+   k whole block slots (k * rounds * |S| bits, as an extraction lays them out) becomes k
+   decode jobs, one per block, in a loop whose trips read disjoint slots; with
+   `pipeline-loops` the jobs run on separate decoders at once.  Every job is still charged
+   its input transfer at the decoder bandwidth, its latency, one decoder, and the classical
+   rate, so the machine's decoder count bounds the parallelism. *)
+let parallel_decode = ref false
+
+(* Binders of the loops that extract a family merge's members, member v's block at a
+   (possibly nonlinear) function of v.  The canonical product requires the members to be
+   distinct blocks (`blocks=distinct(family,block)`), so two trips' member blocks are
+   disjoint wherever the program is defined; scheduling may use it, and the report states it
+   as a side condition. *)
+let family_binders : (string, unit) Hashtbl.t = Hashtbl.create 8
+
+(* Optimization `cat-checks` (off by default, design 4.6a): a family merge's product check
+   is measured through a cat state of one check qubit per member plus a root, instead of
+   one check qubit laddering onto every member in turn.  The cat is prepared in
+   ceil(log2 m) doubling layers (layer l: CNOT k_i -> k_{i + 2^l}), each member's ladder
+   runs from its own cat qubit, every cat qubit is read in X into an invented record band,
+   and one record parity writes the declared outcome.  The layer count is read from a
+   listing table indexed by the cat size (the syntax has no logarithm).
+   A merge of literal factors only (no family, no dispatched index) whose product has more than
+   2 * cat_chunk sites is measured the same way: its ladder, in factor order, is cut into
+   chunks of cat_chunk gates (more when the cat's parity, m + 1 bits in one frame update,
+   would exceed the machine's classical capacity), chunk c laddered from cat qubit c (the
+   root carries chunk 0 and the rows' signs), the cat of literal size read in literal
+   ceil(log2 m) layers. *)
+let cat_checks = ref false
+let cat_chunk = 4
+
+(* Binders of loops the compiler builds as matchings: every trip touches qubits no other trip
+   of the same loop touches (a cat layer: sources i < 2^l, targets i + 2^l). *)
+let independent_binders : (string, unit) Hashtbl.t = Hashtbl.create 8
+let cat_layers_table = "rvCatLayers"
+let ceil_log2 m = let rec go l = if 1 lsl l >= m then l else go (l + 1) in if m <= 1 then 0 else go 0
+let cat_pow_table = "rvPow2"
+let ensure_cat_table () =
+  if not (Hashtbl.mem Sys_ast.listing_tables cat_layers_table) then
+    Sys_ast.register_table cat_layers_table (Array.init 65537 ceil_log2);
+  (* a layer's stride 2^l read from a table: a trip clock sums table reads (DECLARED_TRIP_CLOCKS),
+     not powers of its index, so each layer is charged its own width *)
+  if not (Hashtbl.mem Sys_ast.listing_tables cat_pow_table) then
+    Sys_ast.register_table cat_pow_table (Array.init 41 (fun l -> 1 lsl l))
+let family_conditions : string list ref = ref []
+
+let colour_order (code : Code.block) : int list =
+  let stabs = Array.of_list code.Code.stabs in
+  let n = Array.length stabs in
+  let holders = Hashtbl.create 1024 in
+  Array.iteri (fun j (h : Code.oper) -> List.iter (fun q ->
+    Hashtbl.replace holders q (j :: Option.value ~default:[] (Hashtbl.find_opt holders q)))
+    (Code.support h)) stabs;
+  let nbrs = Array.init n (fun j -> List.sort_uniq compare (List.filter (fun k -> k <> j)
+    (List.concat_map (fun q -> Option.value ~default:[] (Hashtbl.find_opt holders q)) (Code.support stabs.(j))))) in
+  let by_degree = List.stable_sort (fun a b -> compare (List.length nbrs.(b)) (List.length nbrs.(a)))
+      (List.init n Fun.id) in
+  let colour = Array.make n (-1) in
+  List.iter (fun j ->
+    let used = List.filter_map (fun k -> if colour.(k) >= 0 then Some colour.(k) else None) nbrs.(j) in
+    let rec least c = if List.mem c used then least (c + 1) else c in
+    colour.(j) <- least 0) by_degree;
+  List.stable_sort (fun a b -> compare colour.(a) colour.(b)) (List.init n Fun.id)
+
+(* Optimization `layered-rounds` (with `route-rounds`, design 4.6a): the grouped round's
+   ladders are emitted step by step.  Each check's gates get steps greedily, in a check order
+   chosen among a few candidates for the fewest steps: a gate takes the least step its
+   check's ancilla and its data qubit have free and that follows every gate of an earlier
+   check that acts on the same data qubit with another Pauli (CNOT target: X; control or CZ:
+   Z; CY target: Y).  Gates of one Pauli on a qubit commute, so on every qubit the operations
+   that do not commute keep the check order, and the round is the checks run one after
+   another in that order, up to commuting gates; C2 checks exactly that.  The check order is
+   also the ancillas' definition order. *)
+let layered_rounds = ref false
+(* The machine's route capacity: a layered round is emitted only when its qubits fit one route
+   (step-major order puts few consecutive gates on shared qubits, so P4's per-bundle routes
+   would otherwise route nearly every gate on its own). *)
+let route_capacity = ref max_int
+
+let layer_ladders (stabs : Code.oper array) (orders : int list list)
+    (ladder : int -> (int * char * prog) list) : int list * (int * int * prog) list =
+  let best = ref None in
+  List.iter (fun order ->
+    let occupied = Hashtbl.create 4096 and last = Hashtbl.create 4096 in
+    let placed = ref [] and depth = ref 0 in
+    List.iter (fun j ->
+      let used = Hashtbl.create 8 in
+      let lb (q, c, _) = List.fold_left (fun m c' ->
+        if c' = c then m else max m (Option.value ~default:0 (Hashtbl.find_opt last (q, c')))) 0 [ 'X'; 'Y'; 'Z' ] in
+      let gates = List.stable_sort (fun a b -> compare (lb a) (lb b)) (ladder j) in
+      List.iter (fun ((q, c, op) as g) ->
+        let rec free t = if Hashtbl.mem used t || Hashtbl.mem occupied (q, t) then free (t + 1) else t in
+        let t = free (lb g + 1) in
+        Hashtbl.replace used t (); Hashtbl.replace occupied (q, t) ();
+        Hashtbl.replace last (q, c) (max t (Option.value ~default:0 (Hashtbl.find_opt last (q, c))));
+        depth := max !depth t;
+        placed := (t, j, op) :: !placed) gates) order;
+    match !best with
+    | Some (d, _, _) when d <= !depth -> ()
+    | _ -> best := Some (!depth, order, List.rev !placed)) orders;
+  ignore stabs;
+  match !best with
+  | Some (_, order, placed) -> (order, List.stable_sort (fun (a, _, _) (b, _, _) -> compare a b) placed)
+  | None -> ([], [])
+
+(* The round helper: one round of every declared check on the block at `dbase`
+   (in `data`, or in `ancilla` for a logical-ancilla block), check ancilla j at
+   `abase + j`, outcome j at `syndrome[cbase + j]`.  Built frame-local: the
+   printer adds `abase` and `cbase` (Sys_ast.extraction_body_for_export). *)
+let round_helper (code : Code.block) ~(port : bool) : unit_ =
+  let stabs = Array.of_list code.Code.stabs in
+  let order = if !colour_rounds then colour_order code else List.init (Array.length stabs) Fun.id in
+  let dq i = let e = fold (Add (Var "dbase", Lit i)) in if port then QP e else QD e in
+  let grouped = !route_rounds &&
+    (match !round_room (if port then round_port else round_data) with
+     | Some r -> r >= Array.length stabs | None -> true) in
+  let body =
+    if grouped && !layered_rounds && code.Code.n + Array.length stabs <= !route_capacity then begin
+      let n = Array.length stabs in
+      let anc j = QG ("c" ^ string_of_int j, Lit 0) in
+      let parts = Array.init n (fun j -> check_parts ~anc:(anc j) ~dq ~out:(BA (Syn, Lit j, Lit 1)) stabs.(j)) in
+      let data_index (q : qubit) = match q with
+        | QD e | QP e -> (match fold (Sub (e, Var "dbase")) with Lit i -> i | _ -> -1)
+        | _ -> -1 in
+      (* the Pauli each ladder gate applies to its data qubit *)
+      let ladder j = let _, l, _ = parts.(j) in List.map (fun op -> match op with
+        | Op (G2 (g, a, b)) when a = anc j -> (data_index b, (match g with "CNOT" -> 'X' | "CY" -> 'Y' | _ -> 'Z'), op)
+        | Op (G2 (_, a, _)) -> (data_index a, 'Z', op)
+        | _ -> refuse "a round ladder holds a non-gate operation") l in
+      let support_key j = match Code.support stabs.(j) with [] -> 0 | l -> List.fold_left min max_int l in
+      let by f = List.stable_sort (fun a b -> compare (f a) (f b)) (List.init n Fun.id) in
+      let candidates = [ order; List.rev order; List.init n Fun.id; by support_key;
+                         by (fun j -> - support_key j);
+                         by (fun j -> (Code.uniform_kind stabs.(j) = Some Code.PZ, support_key j));
+                         by (fun j -> (Code.uniform_kind stabs.(j) = Some Code.PX, support_key j)) ] in
+      let order, placed = layer_ladders stabs candidates ladder in
+      seq_all (List.map (fun j -> Def ("c" ^ string_of_int j, Lit 1, GPhys)) order
+               @ List.concat_map (fun j -> let p, _, _ = parts.(j) in p) order
+               @ List.map (fun (_, _, op) -> op) placed
+               @ List.concat_map (fun j -> let _, _, m = parts.(j) in m) order)
+    end else
+    if grouped then begin
+      let parts = List.map (fun j ->
+        (j, check_parts ~anc:(QG ("c" ^ string_of_int j, Lit 0)) ~dq ~out:(BA (Syn, Lit j, Lit 1)) stabs.(j))) order in
+      seq_all (List.map (fun (j, _) -> Def ("c" ^ string_of_int j, Lit 1, GPhys)) parts
+               @ List.concat_map (fun (_, (p, _, _)) -> p) parts
+               @ List.concat_map (fun (_, (_, l, _)) -> l) parts
+               @ List.concat_map (fun (_, (_, _, m)) -> m) parts)
+    end else
+    seq_all (List.map (fun j ->
+    let h = stabs.(j) in
+    let a = "c" ^ string_of_int j in
+    seq_all
+      [ Def (a, Lit 1, GPhys)
+      ; check_circuit ~anc:(QG (a, Lit 0)) ~dq ~out:(BA (Syn, Lit j, Lit 1)) h ]) order) in
+  { uname = (if port then round_port else round_data)
+  ; uformals = [ "dbase"; "abase"; "cbase" ]
+  ; ubody = body
+  ; uprogram = false }
+
+let use_helper (e : env) (name : string) =
+  if not (List.mem name e.helpers) then e.helpers <- e.helpers @ [ name ]
+
+(* The decode of `rounds` complete syndrome rounds of invented group `syn` from element
+   `off`, as decoder jobs whose input fits the classical bandwidth times the decoder
+   latency (Decode_batch, the rule R2 applies; owner decision 2026-10-01).  When one round
+   alone exceeds that product, each job is one round.  Authored decodes are not split. *)
+(* the most decode jobs a re-encoding writes out instead of looping over them *)
+let job_unroll = 64
+
+let job_limit (e : env) : int =
+  let m = e.machine in
+  match Decode_batch.rounds_per_job ~bits_per_us:m.Sysc_machine.classical_bw
+      ~latency_ns:m.Sysc_machine.decoder_ns ~checks:(per_round e) with Ok l -> l | Error _ -> 1
+
+let decode_jobs (e : env) (rounds : idx) (syn : string) (off : idx) : prog =
+  let per = per_round e and limit = job_limit e in
+  match fold rounds with
+  | Lit 0 -> Skip
+  | Lit r when r <= limit -> Op (Decode (Lit r, [ BI (syn, off, Lit (r * per)) ]))
+  | Lit r ->
+      seq_all (List.init (Decode_batch.count r limit) (fun j ->
+        let size = Decode_batch.size r limit j in
+        Op (Decode (Lit size, [ BI (syn, fold (Add (off, Lit (j * limit * per))), Lit (size * per)) ]))))
+  | r ->
+      (* r / limit full jobs (every trip alike, so the loop needs no trip clock), then the
+         remainder r % limit as one more job when it is nonzero *)
+      let j = fresh e "rv_job" in
+      let full = fold (Div (r, Lit limit)) and rest = fold (Mod (r, Lit limit)) in
+      let tail = fold (Add (off, Mul (full, Lit (limit * per)))) in
+      seq_all
+        [ For (j, Lit 0, full,
+            Op (Decode (Lit limit, [ BI (syn, fold (Add (off, Mul (Var j, Lit (limit * per)))), Lit (limit * per)) ])))
+        ; when_present e (fold (Sub (Lit 1, Sub (Lit 1, rest))))
+            (Op (Decode (rest, [ BI (syn, tail, fold (Mul (rest, Lit per))) ]))) ]
+
+(* `--maintenance explicit` (owner decision 2026-10-01; R2's rule): while an extraction runs
+   `rounds` rounds, every other block of the unit's data register gets the same rounds of its
+   checks, decoded in jobs, so an idle block is not left uncorrected.  [covered] lists the
+   extracted blocks with the presence of each.  The machine then needs no background
+   maintenance service. *)
+let explicit_maintenance = ref false
+
+(* The idle patch indices of [0, count), as disjoint ranges between the covered indices
+   (R2's `idle_segments`): [0, min e) and, for each first occurrence e_i, [e_i + 1, next_i)
+   with next_i the least covered index above e_i, or count.  Monus arithmetic makes the
+   ranges correct for any order, repetition, or index at or above count. *)
+let idle_segments (count : idx) (excl : idx list) : (idx * idx) list =
+  let sub a b = fold (Sub (a, b)) and add a b = fold (Add (a, b)) and mul a b = fold (Mul (a, b)) in
+  let gt a b = sub (Lit 1) (sub (Lit 1) (sub a b)) in
+  let lower a b = sub a (sub a b) in
+  let indexed = List.mapi (fun i x -> (i, x)) excl in
+  let segment (i, x) =
+    let first = List.fold_left (fun acc (j, f) ->
+      if j >= i then acc else mul acc (add (gt f x) (gt x f))) (Lit 1) indexed in
+    let next = List.fold_left (fun acc (j, f) ->
+      if j = i then acc else lower acc (sub count (mul (gt f x) (sub count f)))) count indexed in
+    let lo = add x (Lit 1) in
+    (lo, add lo (mul first (sub next lo))) in
+  (Lit 0, List.fold_left lower count excl) :: List.map segment indexed
+
+let idle_maintenance (e : env) (rounds : idx) (covered : (idx * idx) list) : prog =
+  match e.data_count with
+  | _ when not !explicit_maintenance -> Skip
+  | None -> Skip
+  | Some count ->
+      if fold rounds = Lit 0 || fold count = Lit 0 then Skip else begin
+        let per = per_round e in
+        use_helper e round_data;
+        (* a block whose slot is surely present is covered; one under a symbolic presence is
+           maintained too (an over-count, never an omission) *)
+        let excl = List.filter_map (fun (present, x) ->
+            if fold present = Lit 1 then Some (fold (Sub (x, e.data_base))) else None) covered in
+        let width = fold (Mul (rounds, Lit per)) in
+        let syn = fresh e "s" and work = fresh e "w" in
+        let block (pi : idx) =
+          let v = fresh e "rv_maint_round" in
+          let patch = fold (Add (e.data_base, pi)) and off = fold (Mul (pi, width)) in
+          seq_all
+            [ For (v, Lit 0, rounds,
+                Call (round_data,
+                  [ fold (Mul (patch, Lit (n_of e)))
+                  ; fold (Add (Add (Var (base_var work), off), Mul (Var v, Lit per)))
+                  ; fold (Add (Add (Var (base_var syn), off), Mul (Var v, Lit per))) ]))
+            ; decode_jobs e rounds syn off ] in
+        let defs = [ IDef (syn, fold (Mul (count, width)), Syn)
+                   ; Def (work, fold (Mul (count, width)), GFrame) ] in
+        match excl with
+        | [ x ] ->
+            (* one covered block, inside the register (it is one of its blocks): count - 1
+               trips, trip q maintaining block q + [q >= x], so the loop's length does not
+               move with x *)
+            let q = fresh e "rv_maint_slot" in
+            let skip = fold (Sub (Lit 1, Sub (Lit 1, Sub (Add (Var q, Lit 1), x)))) in
+            seq_all (defs @ [ For (q, Lit 0, fold (Sub (count, Lit 1)),
+                                block (fold (Add (Var q, skip)))) ])
+        | _ ->
+            seq_all (defs @ List.filter_map (fun (lo, hi) ->
+                if fold (Sub (hi, lo)) = Lit 0 then None
+                else let p = fresh e "rv_maint_patch" in Some (For (p, lo, hi, block (Var p))))
+                (idle_segments count excl))
+      end
+
+(* `r` rounds of the declared checks on one block, into fresh invented syndrome
+   bits, and their decode: the re-encoding after a preparation or a destructive
+   read.  The workspace is a frame the helper requests from. *)
+let reencode (e : env) ~(port : bool) (base : idx) : prog =
+  let r = rounds_of e and per = per_round e in
+  let helper = if port then round_port else round_data in
+  use_helper e helper;
+  let syn = fresh e "s" and work = fresh e "w" and v = fresh e "rv_round" in
+  let round at = Call (helper,
+      [ base
+      ; fold (Add (Var (base_var work), Mul (at, Lit per)))
+      ; fold (Add (Var (base_var syn), Mul (at, Lit per))) ]) in
+  let limit = job_limit e in
+  let body =
+    if r <= limit then
+      [ For (v, Lit 0, Lit r, round (Var v)); decode_jobs e (Lit r) syn (Lit 0) ]
+    else begin
+      (* job by job, each job's rounds then its decode, so one job's decode can run while
+         the next job's rounds do *)
+      let j = fresh e "rv_job" and full = r / limit and rest = r mod limit in
+      let job (jx : idx) =
+        seq_all
+          [ For (v, Lit 0, Lit limit, round (Add (Mul (jx, Lit limit), Var v)))
+          ; Op (Decode (Lit limit, [ BI (syn, fold (Mul (jx, Lit (limit * per))), Lit (limit * per)) ])) ] in
+      (* a few jobs are written out, so they share one segment and a job's decode can run
+         beside the next job's rounds; `unroll-small` keeps longer loops whole *)
+      (if full <= job_unroll then List.init full (fun i -> job (Lit i))
+       else [ For (j, Lit 0, Lit full, job (Var j)) ])
+      @ (if rest = 0 then [] else
+         let w = fresh e "rv_round" in
+         [ For (w, Lit 0, Lit rest, round (Add (Lit (full * limit), Var w)))
+         ; Op (Decode (Lit rest, [ BI (syn, Lit (full * limit * per), Lit (rest * per)) ])) ])
+    end in
+  seq_all ([ IDef (syn, Lit (r * per), Syn); Def (work, Lit (r * per), GFrame) ] @ body)
+
+(* ---- statements ---- *)
+
+let expand_merge (e : env) (tgt : Qec_ast.ltarget) (m : Qec_ast.merged_blk) : prog =
+  if tgt = [] then refuse "canonical surgery requires a nonempty Pauli product";
+  let r = rounds_of e in
+  require_width "canonical surgery ancilla" m.manc (Lit 1);
+  require_width "canonical surgery check workspace" m.mcheck_anc (Lit (2 * r));
+  require_width "canonical surgery outcomes" m.mout (Lit (2 * r));
+  let gh, oh = anc_group e m.manc and gc, oc = anc_group e m.mcheck_anc in
+  let helper = QG (gh, oh) in
+  let s = fresh e "rv_s" in
+  let chk j = QG (gc, fold (Add (oc, Add (Mul (Var s, Lit 2), Lit j)))) in
+  let out j = BQ (Rec, fold (Add (m.mout.lo, Add (Mul (Var s, Lit 2), Lit j))), Lit 1) in
+  let c0 = chk 0 and c1 = chk 1 in
+  let nf = List.length tgt in
+  (* the controlled ladder of representative j of factor f, inlined *)
+  let inline ?(ctl = c0) f j =
+    let row = factor_row e.code f.Qec_ast.lkind j in
+    let gates = List.map (fun (q, p) ->
+      Op (G2 (ctrl_gate p, ctl, block_qubit e f q))) row.Code.sites in
+    let sign = if row.Code.negative then [ Op (G1 ("Z", ctl)) ] else [] in
+    seq_all (gates @ sign) in
+  (* a symbolic index calls the representative helper with the check qubit and block *)
+  let dispatch f l =
+    check_family e f;
+    let port = is_port f in
+    let name = ladder_name f.Qec_ast.lkind ~port in
+    need_helper (lazy (ladder_helper e.code f.Qec_ast.lkind ~port)) name;
+    let cq = match c0 with QG (g, x) -> fold (Add (Var (base_var g), x)) | _ -> assert false in
+    Call (name, [ l; cq; block_base e f ]) in
+  let round_of ladders =
+    seq_all ([ Op (G1 ("H", c0)) ] @ ladders
+             @ [ Op (G2 ("CNOT", c0, helper)) ] @ [ Op (Meas (Sys_ast.BX, c0, out 0))
+               ; Op (G1 ("H", c1)); Op (G2 ("CNOT", c1, helper)); Op (Meas (Sys_ast.BX, c1, out 1)) ]) in
+  (* The cat version of a round: `m` cat qubits (root 0, member u at 1 + u), `fixed` the
+     fixed factors' ladders from a control, `member_ladders` the members' from theirs. *)
+  let cat_round ?hoisted ~(rg : string) ~(m : idx) ~(layers : idx) (fixed : qubit -> prog list) (member_ladders : (idx -> qubit) -> prog) =
+    (* a hoisted cat: every round's cat qubits in one group defined before the rounds, round s
+       at offset s * m *)
+    let g, at = match hoisted with
+      | Some g -> g, (fun i -> fold (Add (Mul (Var s, m), i)))
+      | None -> fresh e "cat", (fun i -> fold i) in
+    let k i = QG (g, at i) in
+    let root = k (Lit 0) in
+    let l = fresh e "rv_layer" and i = fresh e "rv_cat" in
+    let step = (ensure_cat_table (); Arr (cat_pow_table, Var l)) in
+    (* layer l: CNOT k_i -> k_{i + 2^l} for i < 2^l while i + 2^l < m *)
+    Hashtbl.replace independent_binders i ();
+    let literal = match fold m, fold layers with Lit mm, Lit ll -> Some (mm, ll) | _ -> None in
+    (* a literal cat is written out: one run, so P4 gives the whole round one route *)
+    let prep = match literal with
+      | Some (mm, ll) ->
+          seq_all (List.concat_map (fun lv -> List.filter_map (fun iv ->
+            if iv + (1 lsl lv) < mm then Some (Op (G2 ("CNOT", k (Lit iv), k (Lit (iv + (1 lsl lv))))))
+            else None) (List.init (1 lsl lv) Fun.id)) (List.init ll Fun.id))
+      | None ->
+          (* i < min(2^l, m - 2^l), as a loop bound (min(a, b) = a - (a - b)): no trip reaches
+             past the cat, so no footprint does (a 0/1 guard kept the trips, and the VM's
+             all-taken envelope of the guarded CNOTs ran 2^L - m past the band) *)
+          For (l, Lit 0, layers,
+            For (i, Lit 0, fold (Sub (step, Sub (step, Sub (m, step)))),
+              Op (G2 ("CNOT", k (Var i), k (Add (Var i, step)))))) in
+    let r = fresh e "rv_catm" in
+    let read x = Op (Meas (Sys_ast.BX, k x, BI (rg, fold (Add (Mul (Var s, m), x)), Lit 1))) in
+    let reads = match literal with
+      | Some (mm, _) -> seq_all (List.init mm (fun x -> read (Lit x)))
+      | None -> For (r, Lit 0, m, read (Var r)) in
+    seq_all ((if hoisted = None then [ Def (g, m, GPhys) ] else []) @ [ Op (G1 ("H", root)); prep ]
+             @ fixed root
+             @ [ member_ladders (fun u -> k (Add (Lit 1, u)))
+               ; Op (G2 ("CNOT", root, helper))
+               ; reads
+               ; Op (G1 ("H", c1)); Op (G2 ("CNOT", c1, helper)); Op (Meas (Sys_ast.BX, c1, out 1)) ]) in
+  (* The rounds of a cat check: each round's m cat bits go to one invented band for the
+     whole merge; after the rounds one decode reads it (a record parity consumes decoded
+     records only), and one parity per round writes the declared outcome.  The merge's own
+     decode of its outcome band comes after its extraction, so this decode runs beside it. *)
+  let cat_loop ~(m : idx) ~(layers : idx) fixed member_ladders : prog * prog =
+    let rg = fresh e "catrec" and pv = fresh e "rv_catp" in
+    let total = fold (Mul (Lit r, m)) in
+    (* a cat of symbolic size is allocated once for all rounds: its layers stay loops, and a
+       loop that also allocated them was beyond the VM's summary (DOUBLE_ALLOCATION) *)
+    let hoisted = match fold m with Lit _ -> None | _ -> Some (fresh e "cat") in
+    ( seq_all
+        ((match hoisted with Some g -> [ Def (g, total, GPhys) ] | None -> [])
+         @ [ IDef (rg, total, Rec)
+           ; For (s, Lit 0, Lit r, cat_round ?hoisted ~rg ~m ~layers fixed member_ladders) ])
+    , seq_all
+        [ Op (Decode (Lit r, [ BI (rg, Lit 0, total) ]))
+        ; For (s, Lit 0, Lit r,
+            Op (Parity (pv, m, Lit 1, [ BI (rg, fold (Add (Mul (Var s, m), Var pv)), Lit 1) ], out 0, m))) ] ) in
+  (* A symbolic factor is instantiated at a representative distinct from every other
+     symbolic factor's on a syntactically equal block, so the simulated product is not
+     trivially the identity (P0 P0 = I). *)
+  let reps =
+    let used = ref [] in
+    List.map (fun f -> match fold f.Qec_ast.logical with
+      | Lit j -> (f, j, None)
+      | l ->
+          let key = (is_port f, Sysc_lin.canon_key f.Qec_ast.patch) in
+          let j = List.length (List.filter (( = ) key) !used) in
+          used := key :: !used;
+          if j >= e.code.Code.k then
+            refuse "`%s`: a merge names more symbolic factors on one block than the code has logical qubits"
+              e.unit_name;
+          (f, j, Some l)) tgt in
+  let ladders = List.mapi (fun fi (f, j, sym) ->
+    match sym with None -> inline f j | Some l -> dispatch f l) reps in
+  (* A parametric family (`* PROD v from lo to hi if mask . F`): the same check also carries
+     the ladder of every member whose mask is 1 (one joint check, as R2 lowers it).  A member
+     names its representative by a literal index. *)
+  let member (fn : Qec_ast.fan) (at : idx) =
+    let sub e = fold (subst_idx [ (fn.Qec_ast.fbinder, at) ] e) in
+    let f = { fn.Qec_ast.ffactor with Qec_ast.patch = sub fn.Qec_ast.ffactor.Qec_ast.patch
+                                    ; logical = sub fn.Qec_ast.ffactor.Qec_ast.logical } in
+    let j = match fold f.Qec_ast.logical with
+      | Lit j -> j
+      | l -> refuse "`%s`: a family member names the symbolic logical index `%s`" e.unit_name (pp l) in
+    (f, j, sub fn.Qec_ast.fmask) in
+  let fan_ladder = match m.Qec_ast.mfan with
+    | None -> []
+    | Some fn ->
+        let v = fresh e "rv_fan" in
+        let f, j, mask = member fn (Var v) in
+        [ For (v, fn.Qec_ast.flo, fn.Qec_ast.fhi, when_present e mask (inline f j)) ] in
+  let ladders = ladders @ fan_ladder in
+  e.seam <- Some { helper; parity = BQ (Rec, fold (Add (m.mout.lo, Lit (2 * (r - 1)))), Lit 2)
+                 ; target = tgt; mname = Some m.mname; fan = m.Qec_ast.mfan };
+  (* cat checks: a family merge whose fixed factors name literal representatives *)
+  let cat = match m.Qec_ast.mfan with
+    | Some fn when !cat_checks && List.for_all (fun (_, _, sym) -> sym = None) reps -> Some fn
+    | _ -> None in
+  let fixed_from root = List.map (fun (f, j, _) -> inline ~ctl:root f j) reps in
+  (* cat checks for a product of literal factors: the flattened ladder in chunks *)
+  let fixed_cat =
+    if not !cat_checks || m.Qec_ast.mfan <> None
+       || not (List.for_all (fun (_, _, sym) -> sym = None) reps) then None else
+    let gates = List.concat_map (fun (f, j, _) ->
+      List.map (fun (q, p) -> (ctrl_gate p, block_qubit e f q))
+        (factor_row e.code f.Qec_ast.lkind j).Code.sites) reps in
+    let negatives = List.length (List.filter (fun (f, j, _) ->
+      (factor_row e.code f.Qec_ast.lkind j).Code.negative) reps) in
+    (* the parity reads m cat bits and writes one in a frame update: m + 1 bits within the
+       machine's classical capacity *)
+    let m_max = e.machine.Sysc_machine.classical_bw * e.machine.Sysc_machine.frame_ns / 1000 - 1 in
+    let sites = List.length gates in
+    let size = max cat_chunk ((sites + m_max - 1) / max 1 m_max) in
+    if sites <= 2 * cat_chunk || m_max < 3 then None else
+    let rec chunks acc cur n = function
+      | [] -> List.rev (if cur = [] then acc else List.rev cur :: acc)
+      | g :: rest -> if n = size then chunks (List.rev cur :: acc) [ g ] 1 rest
+                     else chunks acc (g :: cur) (n + 1) rest in
+    Some (chunks [] [] 0 gates, negatives mod 2 = 1) in
+  let loop, tail = match cat, fixed_cat with
+    | None, Some (chs, negative) ->
+        let mm = List.length chs in
+        let ladder ctl ch = List.map (fun (g, q) -> Op (G2 (g, ctl, q))) ch in
+        cat_loop ~m:(Lit mm) ~layers:(Lit (ceil_log2 mm))
+          (fun root -> ladder root (List.hd chs) @ (if negative then [ Op (G1 ("Z", root)) ] else []))
+          (fun kq -> seq_all (List.mapi (fun c ch -> seq_all (ladder (kq (Lit c)) ch)) (List.tl chs)))
+    | None, None -> (For (s, Lit 0, Lit r, round_of ladders), Skip)
+    | Some fn, _ ->
+        ensure_cat_table ();
+        let size = fold (Add (Lit 1, Sub (fn.Qec_ast.fhi, fn.Qec_ast.flo))) in
+        let v = fresh e "rv_fan" in
+        let f, j, mask = member fn (Var v) in
+        Hashtbl.replace family_binders v ();
+        family_conditions := Printf.sprintf "%s: the members of a family merge are distinct blocks           (the canonical product's `blocks=distinct`), used to run their ladders together" e.unit_name
+          :: !family_conditions;
+        cat_loop ~m:size ~layers:(Arr (cat_layers_table, size)) fixed_from
+          (fun kq -> For (v, fn.Qec_ast.flo, fn.Qec_ast.fhi,
+             when_present e mask (inline ~ctl:(kq (fold (Sub (Var v, fn.Qec_ast.flo)))) f j))) in
+  (* C2 certificate.  A dispatched factor is checked at representative 0 (the round is
+     the same for every representative but the ladder, which C2 checks per representative
+     on the helper).  That argument needs the symbolic factor's block to be distinct from
+     every other factor's block of the same register; otherwise the merge is reported. *)
+  let dispatched = List.exists (fun (_, _, sym) -> sym <> None) reps in
+  let distinct (a : Qec_ast.lfactor) (b : Qec_ast.lfactor) =
+    is_port a <> is_port b ||
+    (let ta, ca = Sysc_lin.exact (fold a.Qec_ast.patch) and tb, cb = Sysc_lin.exact (fold b.Qec_ast.patch) in
+     ta = tb && ca <> cb) in
+  let separable = List.for_all (fun (f, _, sym) ->
+    sym = None || List.for_all (fun (g, _, _) -> g == f || distinct f g) reps) reps in
+  begin
+    (* A family is certified at one member, its first (mask ignored), with the fixed factors:
+       the members' ladders compose to the ladder of their product (Ladder.ctrl_list_prod)
+       when their blocks are distinct, the side condition of a parametric merge. *)
+    let rep_member = match m.Qec_ast.mfan with
+      | None -> []
+      | Some fn -> let f, j, _ = member fn fn.Qec_ast.flo in [ (f, j) ] in
+    let fixed = List.map (fun (f, j, _) -> inline f j) reps in
+    let cert_loop = match cat, rep_member with
+      | Some _, [ (f, j) ] ->
+          (* the cat at one member: a root and one member qubit, one doubling layer *)
+          (let a, b = cat_loop ~m:(Lit 2) ~layers:(Lit 1) fixed_from (fun kq -> inline ~ctl:(kq (Lit 0)) f j) in
+           seq a b)
+      | _ ->
+          if not dispatched && rep_member = [] then seq loop tail else
+          For (s, Lit 0, Lit r, round_of (fixed @ List.map (fun (f, j) -> inline f j) rep_member)) in
+    let all = List.map (fun (f, j, _) -> (f, j)) reps @ rep_member in
+    merge_certs := { mc_unit = e.unit_name; mc_rounds = r; mc_loop = cert_loop; mc_helper = helper
+                   ; mc_factors = List.map (fun (f, j) -> (f.Qec_ast.patch, f, j)) all
+                   ; mc_sites = List.map (fun (f, j) -> factor_sites e f j) all
+                   ; mc_parity = (s, m.mout.lo); mc_commuting = m.mcommuting
+                   ; mc_dispatched = dispatched || rep_member <> []
+                   ; mc_parametric = (dispatched && not separable) || rep_member <> [] } :: !merge_certs
+  end;
+  (* the cat tail (its decode and parities) waits for the next statement that is not the
+     merge's extraction: they touch only the invented band and the outcome records *)
+  if tail <> Skip then e.pending <- e.pending @ [ tail ];
+  loop
+
+let expand_extract (e : env) (rounds : idx) (site : Qec_ast.extract_site option) : prog =
+  let st = match site with Some st -> st | None -> refuse "an extraction must name its syndrome band" in
+  let last_name, last_parents = match e.seam with
+    | Some s -> s.mname, Some s.target | None -> None, None in
+  let plan = match Qec_extraction_targets.resolve ~data_family:e.data_family ~last_name
+      ~last_parents site with
+    | Ok p -> p | Error m -> refuse "%s" m in
+  let slots, parents = Qec_extraction_targets.slots plan in
+  (* The extraction of a family merge's merged block also extracts every member's block
+     (mask 1), member v in slot parents + (v - lo) of the declared band. *)
+  let fan = match e.seam, site with
+    | Some { fan = Some fn; mname = Some n; _ }, Some st when st.Qec_ast.eblk.Qec_ast.fam = n -> Some fn
+    | _ -> None in
+  let members = match fan with Some fn -> fold (Sub (fn.Qec_ast.fhi, fn.Qec_ast.flo)) | None -> Lit 0 in
+  let per = per_round e in
+  let required = fold (Mul (Add (parents, members), Mul (rounds, Lit per))) in
+  (* A band may count its blocks with distinct-block presences (`1 - (1 - (a - b + (b - a)))`);
+     under the canonical product's `blocks=distinct` those are 1, so the band is accepted when
+     it then has the required width, and the assumption is reported. *)
+  let width_ok (b : Qec_ast.band) =
+    lit_eq (width_of b) required
+    || (lit_eq (fold (bound_all_presence (fold (width_of b)))) required
+        && (family_conditions := Printf.sprintf "%s: an extraction band counts its blocks assuming they are               distinct (the canonical product's `blocks=distinct`)" e.unit_name :: !family_conditions; true)) in
+  if not (width_ok st.edst) then require_width "extraction syndrome band" st.edst required;
+  let work = fresh e "w" in
+  let wdef = match st.eanc with
+    | Some b -> if not (width_ok b) then require_width "extraction workspace band" b required;
+        Def (work, width_of b, GFrame)
+    | None -> Def (work, required, GFrame) in
+  let cbase = fold (Add (qframe e Syn, st.edst.lo)) in
+  let calls f prefix =
+    let helper = if is_port f then round_port else round_data in
+    use_helper e helper;
+    let slice = fold (Mul (rounds, Mul (prefix, Lit per))) in
+    let v = fresh e "rv_r" in
+    For (v, Lit 0, rounds,
+      Call (helper,
+        [ block_base e f
+        ; fold (Add (Add (Var (base_var work), slice), Mul (Var v, Lit per)))
+        ; fold (Add (Add (cbase, slice), Mul (Var v, Lit per))) ])) in
+  let one (f, first, prefix) = when_present e first (calls f prefix) in
+  let round_major_slots () =
+    let rr = fresh e "rv_r" in
+    (* the always-present slots first: a presence loop is a barrier of its trip *)
+    let always, maybe = List.partition (fun (_, first, _) -> fold first = Lit 1) slots in
+    For (rr, Lit 0, rounds, seq_all (List.map (fun (f, first, prefix) ->
+      let helper = if is_port f then round_port else round_data in
+      use_helper e helper;
+      let slice = fold (Mul (rounds, Mul (prefix, Lit per))) in
+      (* ancillas round-major (round rr's slots in one stride of parents * per: the VM's
+         loop-private rule); syndrome bits slot-major, as the decodes read them *)
+      when_present e first
+        (Call (helper,
+           [ block_base e f
+           ; fold (Add (Var (base_var work), Mul (Add (Mul (Var rr, parents), prefix), Lit per)))
+           ; fold (Add (Add (cbase, slice), Mul (Var rr, Lit per))) ]))) (always @ maybe))) in
+  let family = match fan with
+    | None -> []
+    | Some fn ->
+        let v = fresh e "rv_fan" in
+        let sub x = fold (subst_idx [ (fn.Qec_ast.fbinder, Var v) ] x) in
+        let f = { fn.Qec_ast.ffactor with Qec_ast.patch = sub fn.Qec_ast.ffactor.Qec_ast.patch
+                                        ; logical = sub fn.Qec_ast.ffactor.Qec_ast.logical } in
+        let prefix = fold (Add (parents, Sub (Var v, fn.Qec_ast.flo))) in
+        (* round-major: in each round every member (mask 1) calls its block's round helper,
+           so the members' rounds may run together (their blocks and slots are disjoint) *)
+        let helper = if is_port f then round_port else round_data in
+        use_helper e helper;
+        let slice = fold (Mul (rounds, Mul (prefix, Lit per))) in
+        let rr = fresh e "rv_r" in
+        (* the members' workspace round-major after the parents' band: member v of round rr at
+           R0 + (rr * members + (v - lo)) * per.  The VM's loop-private rule wants each loop's
+           stride at least one trip's private span (per for a member, members * per for a
+           round); the syndrome bits stay member-major, as the decodes read them *)
+        let members_n = fold (Sub (fn.Qec_ast.fhi, fn.Qec_ast.flo)) in
+        let work_at = fold (Add (Add (Var (base_var work), Mul (rounds, Mul (parents, Lit per))),
+                                 Mul (Add (Mul (Var rr, members_n), Sub (Var v, fn.Qec_ast.flo)), Lit per))) in
+        Hashtbl.replace family_binders v ();
+        family_conditions := Printf.sprintf "%s: the members of a family merge are distinct blocks           (the canonical product's `blocks=distinct`), used to extract them together" e.unit_name
+          :: !family_conditions;
+        [ For (rr, Lit 0, rounds,
+            For (v, fn.Qec_ast.flo, fn.Qec_ast.fhi, when_present e (sub fn.Qec_ast.fmask)
+              (Call (helper,
+                 [ block_base e f
+                 ; work_at
+                 ; fold (Add (Add (cbase, slice), Mul (Var rr, Lit per))) ])))) ] in
+  (* the data blocks this extraction covers; a family's members are maintained as idle too,
+     an over-count, never an omission *)
+  let covered = List.filter_map (fun (f, first, _) ->
+      if is_port f then None else Some (first, f.Qec_ast.patch)) slots in
+  let idle = idle_maintenance e rounds covered in
+  if !round_major && List.length slots > 1 then seq_all (wdef :: round_major_slots () :: family @ [ idle ])
+  else seq_all (wdef :: List.map one slots @ family @ [ idle ])
+
+let expand_split (e : env) (site : Qec_ast.split_site option) : prog =
+  let s = match e.seam with
+    | Some s -> s
+    | None -> refuse "split requires an open merge in this scope of `%s`" e.unit_name in
+  (match Qec_split_binding.validate ~last_name:s.mname ~last_parents:(Some s.target) site with
+   | Ok () -> () | Error m -> refuse "%s" m);
+  e.seam <- None;
+  let r = fresh e "o" in
+  seq_all [ IDef (r, Lit 1, Rec); Op (Meas (Sys_ast.BZ, s.helper, BI (r, Lit 0, Lit 1))) ]
+
+let expand_measure (e : env) (f : Qec_ast.lfactor) (band : Qec_ast.band) : prog =
+  if e.code.Code.k <> 1 || fold f.Qec_ast.logical <> Lit 0 then
+    refuse "a destructive logical readout is supported only at logical 0 of a k=1 code";
+  let row = factor_row e.code f.Qec_ast.lkind 0 in
+  let basis = match f.Qec_ast.lkind, Code.uniform_kind row, row.Code.negative with
+    | Qppm_ast.Y, _, _ -> refuse "a Y logical has no transversal single-basis readout"
+    | _, Some Code.PZ, false -> Sys_ast.BZ
+    | _, Some Code.PX, false -> Sys_ast.BX
+    | _ -> refuse "a destructive readout needs a positive uniform X or Z representative (code `%s`)"
+             e.code.Code.name in
+  let supp = Code.support row in
+  require_width "logical readout band" band (Lit (List.length supp));
+  let reads = List.mapi (fun i q ->
+    Op (Meas (basis, block_qubit e f q, BQ (Rec, fold (Add (band.lo, Lit i)), Lit 1)))) supp in
+  let tail = if is_port f then [] else [ reencode e ~port:false (block_base e f) ] in
+  seq_all (reads @ tail)
+
+(* ---- a runtime if/else (owner-approved negated selectors, design 4.2) ----
+
+   The listing's guards are conjunctions of positive parities, so a negated selector is lowered
+   in two general forms:
+
+   * Frames.  `when ... not m ...: frames` is the same frames without `not m`, then again under
+     `m`: Pauli frame updates compose by XOR, so a frame applied twice is none, and the two
+     together apply the frames exactly when `m` is 0.
+   * A complementary readout pair.  `when s: measure P[k] -> a` next to `when not s:
+     measure Q[k] -> b` (either order, each branch optionally decoding its own band), on one
+     logical-ancilla block, P and Q in {X, Z}.  A readout consumes the block, and the VM
+     refuses consuming qubits inside a guard, so the pair is one unconditional readout: an H on
+     every qubit of either representative's support, guarded by s when P <> Q, then every one
+     of them measured in Q's basis (H turns a Q-basis measurement into a P-basis one).  Band a
+     gets the P support's outcomes and band b the Q support's; the band of the branch not taken
+     holds outcomes whose readers are guarded out.  Both decodes run. *)
+let readout_of (p : Qec_ast.prog) : (Qec_ast.lfactor * Qec_ast.band * bool) option =
+  let rec flat = function
+    | Qec_ast.Seq (a, b) -> flat a @ flat b | Qec_ast.Skip -> [] | x -> [ x ] in
+  match flat p with
+  | [ Qec_ast.Stmt (Qec_ast.MeasLogical (f, b)) ] -> Some (f, b, false)
+  | [ Qec_ast.Stmt (Qec_ast.MeasLogical (f, b)); Qec_ast.Stmt (Qec_ast.Decode (_, Some (Qec_ast.CRec, d))) ]
+    when fold d.Qec_ast.lo = fold b.Qec_ast.lo && fold d.Qec_ast.hi = fold b.Qec_ast.hi -> Some (f, b, true)
+  | _ -> None
+
+let readout_pair (a : Qec_ast.prog) (b : Qec_ast.prog) =
+  let pair s x y = match readout_of x, readout_of y with
+    | Some ((f, _, _) as rx), Some ((g, _, _) as ry)
+      when f.Qec_ast.lfam = g.Qec_ast.lfam && fold f.Qec_ast.patch = fold g.Qec_ast.patch -> Some (s, rx, ry)
+    | _ -> None in
+  match a, b with
+  | Qec_ast.Guard ([ s ], x), Qec_ast.Guard ([ Qec_ast.SelNot s2 ], y)
+  | Qec_ast.Guard ([ Qec_ast.SelNot s2 ], y), Qec_ast.Guard ([ s ], x)
+    when s = s2 && (match s with Qec_ast.SelNot _ -> false | _ -> true) -> pair s x y
+  | _ -> None
+
+let complementary_readouts = ref 0
+
+let expand_readout_pair (e : env) (s : Qec_ast.csel) ((fa, ba, da) : Qec_ast.lfactor * Qec_ast.band * bool)
+    ((fb, bb, db) : Qec_ast.lfactor * Qec_ast.band * bool) : prog =
+  if not (is_port fa) then refuse "a complementary readout pair is lowered for logical-ancilla blocks only";
+  if e.code.Code.k <> 1 || fold fa.Qec_ast.logical <> Lit 0 || fold fb.Qec_ast.logical <> Lit 0 then
+    refuse "a complementary readout pair reads logical 0 of a k=1 code";
+  let support (f : Qec_ast.lfactor) (b : Qec_ast.band) =
+    let row = factor_row e.code f.Qec_ast.lkind 0 in
+    let basis = match f.Qec_ast.lkind, Code.uniform_kind row, row.Code.negative with
+      | Qppm_ast.Z, Some Code.PZ, false -> Sys_ast.BZ
+      | Qppm_ast.X, Some Code.PX, false -> Sys_ast.BX
+      | _ -> refuse "a complementary readout needs positive uniform X or Z representatives (code `%s`)"
+               e.code.Code.name in
+    let supp = Code.support row in
+    require_width "logical readout band" b (Lit (List.length supp));
+    (supp, basis) in
+  let sa, basis_a = support fa ba and sb, basis_b = support fb bb in
+  incr complementary_readouts;
+  let union = List.sort_uniq compare (sa @ sb) in
+  let flip = if basis_a = basis_b then Skip
+    else Guard ([ sel_band e s ], seq_all (List.map (fun q -> Op (G1 ("H", block_qubit e fa q))) union)) in
+  let reads f supp (b : Qec_ast.band) =
+    List.mapi (fun i q -> Op (Meas (basis_b, block_qubit e f q, BQ (Rec, fold (Add (b.lo, Lit i)), Lit 1)))) supp in
+  let decode (b : Qec_ast.band) = Op (Decode (Lit 1, [ BQ (Rec, b.lo, width_of b) ])) in
+  seq_all ([ Op (Frame ([ sel_band e s ], [])); flip ] @ reads fa sa ba @ reads fb sb bb
+           @ (if da || db then [ decode ba; decode bb ] else []))
+
+(* A guard whose body is Pauli frames only. *)
+let rec frames_only = function
+  | Qec_ast.Seq (a, b) -> frames_only a && frames_only b
+  | Qec_ast.Skip | Qec_ast.Stmt (Qec_ast.Frame _ | Qec_ast.CondFrame _) -> true
+  | Qec_ast.Guard (_, b) -> frames_only b
+  | _ -> false
+
+(* `when sels: frames` with a negated selector in `sels`: the frames without it, then again
+   under the positive selector. *)
+let rec positive_frame_guards (sels : Qec_ast.csel list) (body : Qec_ast.prog) : Qec_ast.prog =
+  match List.partition (function Qec_ast.SelNot _ -> true | _ -> false) sels with
+  | [], _ -> Qec_ast.Guard (sels, body)
+  | (Qec_ast.SelNot m as n) :: _, _ ->
+      let rest = List.filter (fun x -> x != n) sels in
+      let without = if rest = [] then body else positive_frame_guards rest body in
+      Qec_ast.Seq (without, positive_frame_guards (m :: rest) body)
+  | _ -> Qec_ast.Guard (sels, body)
+
+(* The |Y+> encoder depends only on the code: derived and validated once per code
+   (a stabilizer simulation of the whole block, costly on a large code).  Each candidate
+   is validated once: the sparse and shallow encoders validate themselves (and return
+   None when they do not), the elimination encoder here. *)
+let y_plus_memo : (Code.block * Css_prep.gate list) list ref = ref []
+
+(* Optimization `shallow-prep` (off by default): the fully reduced encoder, whose depth is
+   about the largest number of CNOTs on one qubit rather than the number of rows, tried
+   first.  It has more gates than the sparse encoder over the declared checks. *)
+let shallow_prep = ref false
+
+let y_plus_encoder (code : Code.block) : Css_prep.gate list =
+  match List.assq_opt code !y_plus_memo with
+  | Some g -> g
+  | None ->
+      let shallow = if !shallow_prep then Sysc_prep.y_plus_shallow code else None in
+      let gates = match shallow with
+        | Some g -> g
+        | None -> match Sysc_prep.y_plus_sparse code with
+          | Some g -> g
+          | None ->
+              let g = (try Css_prep.y_plus code with Invalid_argument m -> refuse "%s" m) in
+              (match Css_prep.verify_y_plus code g with
+               | Ok () -> g | Error m -> refuse "|Y+> encoder failed validation: %s" m) in
+      y_plus_memo := (code, gates) :: !y_plus_memo;
+      gates
+
+let expand_prepare (e : env) (st : Qec_ast.pstate) (dst : Qec_ast.pdest) : prog =
+  let code = e.code and n = n_of e in
+  match dst with
+  | Qec_ast.PFresh b ->
+      require_width "a preparation destination" b (Lit 1);
+      let g, off = port_of e b.lo in
+      let q i = QG (g, fold (Add (off, Lit i))) in
+      let base = fold (Add (Var (base_var g), off)) in
+      let layer = match st with
+        | Qec_ast.PSZero ->
+            let zrows = List.filter (fun h -> Code.uniform_kind h = Some Code.PZ) code.Code.stabs in
+            if not (Code.is_css code) || List.exists (fun (h : Code.oper) -> h.negative) zrows then
+              refuse "|0> on fresh qubits needs a CSS code with positive Z-type checks";
+            (match code.Code.log_z with
+             | op :: _ when Code.uniform_kind op = Some Code.PZ && not op.Code.negative -> ()
+             | _ -> refuse "|0> on fresh qubits needs a positive Z-type logical Z representative");
+            Skip
+        | Qec_ast.PSPlus ->
+            let xrows = List.filter (fun h -> Code.uniform_kind h = Some Code.PX) code.Code.stabs in
+            if not (Code.is_css code) || List.exists (fun (h : Code.oper) -> h.negative) xrows then
+              refuse "transversal |+> needs a CSS code with positive X-type checks";
+            (match code.Code.log_x with
+             | op :: _ when Code.uniform_kind op = Some Code.PX && not op.Code.negative -> ()
+             | _ -> refuse "transversal |+> needs a positive X-type logical X representative");
+            let v = fresh e "rv_h" in
+            For (v, Lit 0, Lit n, Op (G1 ("H", QG (g, fold (Add (off, Var v))))))
+        | Qec_ast.PSYPlus ->
+            ignore q;
+            need_helper (lazy (
+              let gates = y_plus_encoder code in
+              let q i = QP (fold (Add (Var "dbase", Lit i))) in
+              { uname = encoder_name; uformals = [ "dbase" ]; uprogram = false
+              ; ubody = seq_all (List.rev (List.rev_map (function
+                  | Css_prep.H i -> Op (G1 ("H", q i)) | Css_prep.S i -> Op (G1 ("S", q i))
+                  | Css_prep.Sdg i -> Op (G1 ("Sdg", q i)) | Css_prep.X i -> Op (G1 ("X", q i))
+                  | Css_prep.Cnot (a, b) -> Op (G2 ("CNOT", q a, q b))) gates)) })) encoder_name;
+            Call (encoder_name, [ base ]) in
+      seq layer (reencode e ~port:true base)
+  | Qec_ast.PLogical f ->
+      if code.Code.k <> 1 || fold f.Qec_ast.logical <> Lit 0 then
+        refuse "preparing an existing logical qubit is supported only at logical 0 of a k=1 code";
+      if is_port f then refuse "preparing an existing block addresses a data block";
+      if not (Code.is_css code) then refuse "preparing an existing logical qubit needs a CSS code";
+      let basis, axis = match st with
+        | Qec_ast.PSZero -> Sys_ast.BZ, Sys_ast.PaX
+        | Qec_ast.PSPlus -> Sys_ast.BX, Sys_ast.PaZ
+        | Qec_ast.PSYPlus -> refuse "|Y+> on an existing block has no single-basis physical preparation" in
+      let bits = fresh e "o" and v = fresh e "rv_reset" in
+      let site = QD (fold (Add (block_base e f, Var v))) in
+      let bit = BI (bits, Var v, Lit 1) in
+      seq_all
+        [ IDef (bits, Lit n, Rec)
+        ; For (v, Lit 0, Lit n, seq (Op (Meas (basis, site, bit))) (Op (Frame ([ bit ], [ (site, axis) ]))))
+        ; reencode e ~port:false (block_base e f) ]
+
+let expand_magic (e : env) (k : Qec_ast.magic_kind) (count : idx) (dst : Qec_ast.band option) : prog =
+  let kind, per_state = match k with
+    | Qec_ast.MTState -> 0, 1 | Qec_ast.MCczState -> 1, 3
+    | Qec_ast.MAutoCczState -> 2, 9 in
+  let b = match dst with Some b -> b | None -> refuse "a magic statement names no destination block" in
+  require_width "magic destination" b (fold (Mul (count, Lit per_state)));
+  let factory = Sysc_machine.factory_for e.machine kind in
+  let out_q = per_state * n_of e in
+  (match Factory_decl.check_request ~output_qubits:out_q ~hold_ns:e.machine.Sysc_machine.magic_ns factory with
+   | Ok () -> () | Error m -> refuse "%s" m);
+  let wq = Factory_decl.workspace_qubits factory in
+  let g, off = port_of e b.lo in
+  let one (offset : idx) =
+    let w = fresh e "f" in
+    let out = List.init out_q (fun i -> QG (g, fold (Add (off, Add (offset, Lit i))))) in
+    seq (Def (w, Lit wq, GWork)) (Op (Magic (kind, out, List.init wq (fun i -> QG (w, Lit i))))) in
+  match fold count with
+  | Lit 0 -> Skip
+  | Lit 1 -> one (Lit 0)
+  | c -> let v = fresh e "rv_m" in For (v, Lit 0, c, one (fold (Mul (Var v, Lit out_q))))
+
+let frame_ops (e : env) (reads : band list) (tgt : Qec_ast.ltarget) : prog =
+  seq_all (List.map (fun f ->
+    match fold f.Qec_ast.logical with
+    | Lit j ->
+        let sites = List.map (fun (q, p) -> (q, paxis_of p)) (factor_sites e f j) in
+        Op (Frame (reads, sites))
+    | l ->
+        (* a symbolic index: the frame helper, with the reads passed as bands *)
+        check_family e f;
+        let port = is_port f in
+        let shape = List.map (function
+          | BQ (Syn, _, _) -> RSyn | BQ (Rec, _, _) -> RRec | BS (r, _) -> RSrc r
+          | b -> refuse "a frame with a symbolic logical index reads %s, which has no helper form"
+                   (band_pretty b)) reads in
+        let args = List.concat_map (function
+          | BQ (k, lo, len) -> [ fold (Add (qframe e k, lo)); len ]
+          | BS (_, i) -> [ i ]
+          | _ -> []) reads in
+        let name = frame_name f.Qec_ast.lkind ~port shape in
+        need_helper (lazy (frame_helper e.code f.Qec_ast.lkind ~port shape)) name;
+        Call (name, l :: block_base e f :: args)) tgt)
+
+(* ---- synthesized rotations (DECLARED_TRIP_CLOCKS.md §3; Rotation_synthesis) ----
+
+   When the .qec carries the item gadgets of the certified words (`--opt synth-rotations`),
+   a rotation is a call of the word walk for its sign and axis shape: a loop over the word's
+   positions whose body runs the item of that position's code (`Cases` on a listing table),
+   each item ordinary surgery on the rotation's wires.  A wire is the factor's flat qubit
+   index W: the factor reads `LogicData[(db + W)/k][(db + W)%k]` (`[db + W][0]` when k = 1),
+   which is how an item addresses its formal `w_i`, with `db` the caller's data base. *)
+let walk_requests : (string * bool * Qppm_ast.pkind list) list ref = ref []
+let synth_available (e : env) =
+  List.exists (fun (n, _) -> has_prefix "synthItem" n) e.qec_gadgets
+
+let flat_wire (e : env) (f : Qec_ast.lfactor) : idx =
+  if is_port f then refuse "`%s`: a synthesized rotation about a logical-ancilla factor" e.unit_name;
+  let k = e.code.Code.k in
+  let flat = match fold f.Qec_ast.patch, fold f.Qec_ast.logical with
+    | p, Lit 0 when k = 1 -> p
+    | Div (x, Lit k1), Mod (x', Lit k2) when k1 = k && k2 = k && Gexpr.equal_shared x x' -> x
+    | p, l -> refuse "`%s`: rotation factor LogicData[%s][%s] is not the flat qubit index an item \
+                      addresses" e.unit_name (pp p) (pp l) in
+  let db = Qec_ast.data_base_formal in
+  if not (List.mem db e.formals) then flat
+  else
+    let rec spine x acc = match x with Add (a, b) -> spine a (spine b acc) | x -> x :: acc in
+    let terms = spine flat [] in
+    match List.partition (fun t -> t = Var db) terms with
+    | [ _ ], rest -> fold (List.fold_left (fun a t -> Add (a, t)) (Lit 0) rest)
+    | _ -> refuse "`%s`: rotation factor `%s` does not add the data base once" e.unit_name (pp flat)
+
+let expand_synth_rotation (e : env) ~neg ~(axis : Qec_ast.ltarget) ~exp : prog =
+  if axis = [] then Skip else begin
+    let kinds = List.map (fun (f : Qec_ast.lfactor) -> f.Qec_ast.lkind) axis in
+    let name = Rotation_synthesis.rotation_name neg (Rotation_synthesis.shape kinds) in
+    if not (List.exists (fun (n, _, _) -> n = name) !walk_requests) then
+      walk_requests := (name, neg, kinds) :: !walk_requests;
+    let db = Qec_ast.data_base_formal in
+    let db_arg = if List.mem db e.formals then Var db else Lit 0 in
+    Call (name, [ fold exp ] @ List.map (flat_wire e) axis @ [ db_arg ])
+  end
+
+let expand_rotation (e : env) ~neg ~(axis : Qec_ast.ltarget) ~exp ~magic ~rounds : prog =
+  if synth_available e then expand_synth_rotation e ~neg ~axis ~exp else begin
+  List.iter (fun (f : Qec_ast.lfactor) -> match fold f.Qec_ast.logical with
+    | Lit _ -> ()
+    | l -> refuse "`%s`: a ppmrot axis names the symbolic logical index `%s`.  A rotation reaches \
+                   the .sysprog only as the opaque `ppm_rotate`, whose concrete circuit is the \
+                   synthesized word (rotation synthesis v2), which this .qec does not carry"
+             e.unit_name (pp l)) axis;
+  let combos = List.fold_left (fun acc f ->
+    List.concat_map (fun (present, cases) ->
+      List.map (fun (p, j) -> (fold (Mul (present, p)), cases @ [ (f, j) ])) (factor_cases e f)) acc)
+    [ (Lit 1, []) ] axis in
+  if List.length combos > 256 then refuse "a rotation axis has more than 256 representative combinations";
+  let bits = fold (Mul (magic, Mul (rounds, Lit (per_round e)))) in
+  seq_all (List.map (fun (present, cases) ->
+    let negative = List.fold_left (fun s (f, j) ->
+      s <> (factor_row e.code f.Qec_ast.lkind j).Code.negative) neg cases in
+    let sites = List.concat_map (fun (f, j) ->
+      List.map (fun (q, p) -> (q, paxis_of p)) (factor_sites e f j)) cases in
+    when_present e present (Op (Rotate (negative, exp, magic, rounds, bits, sites)))) combos)
+  end
+
+let rename_binder (e : env) (v : string) (x : idx) (fresh_v : string) : idx =
+  fold (subst_idx [ v, Var fresh_v ] x)
+
+let band_rename (e : env) v fv = function
+  | BQ (k, lo, len) -> BQ (k, rename_binder e v lo fv, rename_binder e v len fv)
+  | BI (g, lo, len) -> BI (g, rename_binder e v lo fv, rename_binder e v len fv)
+  | BA (k, lo, len) -> BA (k, rename_binder e v lo fv, rename_binder e v len fv)
+  | BS (r, i) -> BS (r, rename_binder e v i fv)
+
+let band_len = function
+  | BQ (_, _, len) | BI (_, _, len) | BA (_, _, len) -> len
+  | BS _ -> Lit 1
+
+let expand_stmt (e : env) (s : Qec_ast.stmt) : prog =
+  match s with
+  | Qec_ast.Alloc (Qec_ast.APhys, b) ->
+      let w = width_of b and g = fresh e "a" in
+      e.anc <- (key "ancilla" b.lo, (g, Lit 0, w)) :: e.anc;
+      Def (g, w, GPhys)
+  | Qec_ast.Alloc (Qec_ast.ALogical, b) ->
+      let w = width_of b and g = fresh e "p" and n = n_of e in
+      (match fold w with
+       | Lit k -> for j = 0 to k - 1 do
+           e.port <- (key "LogicalAncilla" (fold (Add (b.lo, Lit j))), (g, Lit (j * n))) :: e.port done
+       | _ -> e.port <- (key "LogicalAncilla" b.lo, (g, Lit 0)) :: e.port);
+      port_groups := (e.unit_name, g) :: !port_groups;
+      Def (g, fold (Mul (w, Lit n)), GPhys)
+  | Qec_ast.PrepPlus b ->
+      let g, off = anc_group e b in
+      let v = fresh e "rv_plus" in
+      For (v, Lit 0, width_of b, Op (G1 ("H", QG (g, fold (Add (off, Var v))))))
+  | Qec_ast.MergeOp (tgt, Some m) -> expand_merge e tgt m
+  | Qec_ast.MergeOp (_, None) -> refuse "merge requires an explicit canonical-product descriptor"
+  | Qec_ast.Extract (rounds, site) -> expand_extract e rounds site
+  | Qec_ast.Split site -> expand_split e site
+  | Qec_ast.Decode (_, None) -> refuse "decode requires an explicit record band"
+  | Qec_ast.Decode (rounds, Some (reg, b)) ->
+      let k = match reg with Qec_ast.CSyn -> Syn | Qec_ast.CRec -> Rec in
+      (match fold (width_of b) with
+       | Lit 0 -> Skip
+       | w ->
+           let slot = fold (Mul (rounds, Lit (per_round e))) in
+           (* k whole slots: the width's linear form, every coefficient a multiple of the slot *)
+           let blocks = match slot with
+             | Lit s when s > 0 ->
+                 let rec lin = function
+                   | Lit n -> if n mod s = 0 then Some (Lit (n / s)) else None
+                   | Add (a, b) -> (match lin a, lin b with Some x, Some y -> Some (fold (Add (x, y))) | _ -> None)
+                   | Mul (Lit c, x) | Mul (x, Lit c) when c mod s = 0 -> Some (fold (Mul (Lit (c / s), x)))
+                   | Mul (Lit c, x) | Mul (x, Lit c) ->
+                       (match lin x with Some y when c > 0 -> Some (fold (Mul (Lit c, y))) | _ -> None)
+                   | _ -> None in
+                 lin (fold w)
+             | _ -> None in
+           match blocks with
+           | Some blocks when !parallel_decode && k = Syn && blocks <> Lit 1 -> begin
+             let v = fresh e "rv_dec" in
+             For (v, Lit 0, blocks,
+               Op (Decode (rounds, [ BQ (k, fold (Add (b.lo, Mul (Var v, slot))), slot) ])))
+           end
+           | _ -> Op (Decode (rounds, [ BQ (k, b.lo, w) ])))
+  | Qec_ast.Magic (k, count, dst) -> expand_magic e k count dst
+  | Qec_ast.PrepState (st, dst) -> expand_prepare e st dst
+  | Qec_ast.Frame tgt -> frame_ops e [] tgt
+  | Qec_ast.CondFrame (sels, tgt) -> frame_ops e (sel_bands e sels) tgt
+  | Qec_ast.MeasLogical (f, b) -> expand_measure e f b
+  | Qec_ast.ParityRec (v, n, mask, sels, dst) ->
+      let fv = fresh e "rv_parity" in
+      let bands = List.map (band_rename e v fv) (sel_bands e sels) in
+      let mask = rename_binder e v mask fv in
+      let width b = match Gexpr.extremes ~v:fv ~lo:(Lit 0) ~hi:n (band_len b) with
+        | Some (_, w) -> w | None -> band_len b in
+      (* a literal count: the bits read, trip by trip (a bound over the binder can exceed the
+         read hull, which the VM refuses) *)
+      let exact = match fold n with
+        | Lit k when k <= 4096 ->
+            let per t = List.map (fun b -> fold (subst_idx [ (fv, Lit t) ] (band_len b))) bands in
+            let all = List.concat (List.init k per) in
+            if List.for_all (function Lit _ -> true | _ -> false) all
+            then Some (Lit (List.fold_left (fun a x -> match x with Lit y -> a + y | _ -> a) 0 all)) else None
+        | _ -> None in
+      let bits = match exact with
+        | Some b -> b
+        | None -> List.fold_left (fun a b -> fold (Add (a, Mul (n, width b)))) (Lit 0) bands in
+      Op (Parity (fv, n, mask, bands, BQ (Rec, dst.lo, Lit 1), bits))
+  | Qec_ast.StoreSrc (r, i, sel) ->
+      let band = sel_band e sel in
+      (match band with BS _ -> refuse "a source record store reads a measured band" | _ -> ());
+      Op (Parity (fresh e "rv_parity", Lit 1, Lit 1, [ band ], BS (r, i), band_len band))
+  | Qec_ast.PpmRot { rneg; raxis; rexp; rmagic; rrounds; _ } ->
+      expand_rotation e ~neg:rneg ~axis:raxis ~exp:rexp ~magic:rmagic ~rounds:rrounds
+  | Qec_ast.MergeBatch _ -> refuse "mergebatch is an optional R2 extension outside the staged core"
+  | Qec_ast.CondMerge _ -> refuse "legacy condmerge has no explicit resource descriptor"
+  | Qec_ast.Request _ -> refuse "legacy region request has no physical operand binding"
+  | Qec_ast.Release -> refuse "legacy release has no named ownership boundary"
+
+type snapshot =
+  { s_anc : (string * (string * idx * idx)) list
+  ; s_port : (string * (string * idx)) list
+  ; s_seam : seam option }
+
+let snapshot e = { s_anc = e.anc; s_port = e.port; s_seam = e.seam }
+
+(* A loop trip or a guard body may not export its groups; a seam changed inside
+   it is unknown afterwards. *)
+let restore e s =
+  e.anc <- s.s_anc; e.port <- s.s_port;
+  if e.seam != s.s_seam then e.seam <- None
+
+let expand_call (e : env) (name : string) (args : idx list) : prog =
+  let formals = match List.assoc_opt name e.qec_gadgets with
+    | Some f -> f | None -> refuse "call to undeclared gadget `%s`" name in
+  let bindings = match Qec_call_arguments.project_identity formals args with
+    | Ok b -> b | Error m -> refuse "call `%s`: %s" name m in
+  Call (name, List.map (fun (f, a) ->
+    if f = Qec_ast.syn_base_formal then fold (Add (qframe e Syn, a))
+    else if f = Qec_ast.rec_base_formal then fold (Add (qframe e Rec, a))
+    else a) bindings)
+
+let rec expand_prog (e : env) : Qec_ast.prog -> prog = function
+  | Qec_ast.Skip -> Skip
+  | Qec_ast.Stmt (Qec_ast.Extract _ as s) -> expand_stmt e s
+  | Qec_ast.Stmt s when e.pending <> [] -> let pre = flush_pending e in seq pre (expand_prog e (Qec_ast.Stmt s))
+  | Qec_ast.Stmt s -> expand_stmt e s
+  | Qec_ast.Seq _ as p ->
+      (* flattened, so that a runtime if/else of two readouts is seen as one pair *)
+      let rec flat = function
+        | Qec_ast.Seq (a, b) -> flat a @ flat b | Qec_ast.Skip -> [] | x -> [ x ] in
+      let rec go acc = function
+        | a :: b :: rest when readout_pair a b <> None ->
+            let s, rx, ry = Option.get (readout_pair a b) in
+            let pre = flush_pending e in
+            go (expand_readout_pair e s rx ry :: pre :: acc) rest
+        | x :: rest -> go (expand_prog e x :: acc) rest
+        | [] -> seq_all (List.rev acc) in
+      go [] (flat p)
+  | Qec_ast.ForRange (v, lo, hi, body) ->
+      let pre = flush_pending e in
+      let s = snapshot e in
+      let b = expand_prog e body in
+      let b = seq b (flush_pending e) in
+      restore e s;
+      seq pre (For (v, lo, hi, b))
+  | Qec_ast.Guard (sels, body)
+    when List.exists (function Qec_ast.SelNot _ -> true | _ -> false) sels && frames_only body ->
+      expand_prog e (positive_frame_guards sels body)
+  | Qec_ast.Guard (sels, body) ->
+      let pre = flush_pending e in
+      let reads = sel_bands e sels in
+      let s = snapshot e in
+      let b = expand_prog e body in
+      let b = seq b (flush_pending e) in
+      restore e s;
+      (* The classical read that decides the guard, then the guarded body. *)
+      seq pre (seq (Op (Frame (reads, []))) (Guard (reads, b)))
+  | Qec_ast.Call (name, args) -> let pre = flush_pending e in seq pre (expand_call e name args)
+
+(* ---- files ---- *)
+
+let rec names_of_prog acc = function
+  | Qec_ast.Skip | Qec_ast.Stmt _ -> acc
+  | Qec_ast.Seq (a, b) -> names_of_prog (names_of_prog acc a) b
+  | Qec_ast.ForRange (v, _, _, b) -> names_of_prog (v :: acc) b
+  | Qec_ast.Guard (_, b) -> names_of_prog acc b
+  | Qec_ast.Call (n, _) -> n :: acc
+
+type expanded =
+  { units : unit_ list          (* helpers first, then gadgets in declaration order, then program *)
+  ; data_blocks : idx }         (* the program's data register, in blocks *)
+
+let expand_file ~(code : Code.block) ~(machine : Sysc_machine.t) ~(data_family : string)
+    ~(data_blocks : idx) (f : Qec_ast.qec_file) : expanded =
+  merge_certs := []; unverified := []; port_groups := []; Hashtbl.reset dispatch_units;
+  Hashtbl.reset unit_requires;
+  List.iter (fun (g : Qec_ast.gadget) ->
+    if g.grequires <> [] then Hashtbl.replace unit_requires g.gname g.grequires) f.gadgets;
+  walk_requests := [];
+  let qec_gadgets = List.map (fun (g : Qec_ast.gadget) -> (g.gname, g.gformals)) f.gadgets in
+  let helpers = ref [] in
+  let one ~program name formals body =
+    let reserved = names_of_prog (List.map (function Qec_ast.FIdx v | Qec_ast.FFam (_, _, v) -> v) formals) body in
+    let e = { code; machine; data_family; unit_name = name; program; reserved
+            ; formals = Qec_call_arguments.scalar_names formals; counter = 0
+            ; anc = []; port = []; seam = None; helpers = []; qec_gadgets; pending = []
+            ; data_count = List.find_map (function
+                | Qec_ast.FFam (_, c, v) when v = data_family -> Some c | _ -> None) formals
+            ; data_base = (if List.mem "rv_database" (Qec_call_arguments.scalar_names formals)
+                           then Var "rv_database" else Lit 0) } in
+    let b = expand_prog e body in
+    let b = seq b (flush_pending e) in
+    List.iter (fun h -> if not (List.mem h !helpers) then helpers := !helpers @ [ h ]) e.helpers;
+    { uname = name
+    ; uformals = List.map rename_formal (Qec_call_arguments.scalar_names formals)
+    ; ubody = b; uprogram = program } in
+  let gadgets = List.map (fun (g : Qec_ast.gadget) ->
+    if is_round_helper g.gname then refuse "gadget `%s` shadows a compiler round helper" g.gname;
+    Sysc_ir.timed_hook ("P2 " ^ g.gname) (fun () -> one ~program:false g.gname g.gformals g.gbody)) f.gadgets in
+  let program = one ~program:true "program" f.prog_formals f.body in
+  let helper_units = List.map (fun h -> round_helper code ~port:(h = round_port)) !helpers in
+  let dispatch = Hashtbl.fold (fun _ u acc -> u :: acc) dispatch_units []
+                 |> List.sort (fun a b -> compare a.uname b.uname) in
+  List.iter (fun (g : Qec_ast.gadget) ->
+    if is_derived_helper g.gname then refuse "gadget `%s` shadows a compiler helper" g.gname)
+    f.gadgets;
+  { units = helper_units @ dispatch @ gadgets @ [ program ]; data_blocks }
+
+(* ---- the .qec record extent of each unit, per register ----
+
+   The unit's .qec header does not bound its syndrome register (a program may
+   declare `c: 0` and write `syndrome[0,8)`), so the extent is computed from
+   every band the unit writes or reads, relative to the unit's own .qec frame.
+   A loop takes a binder-free bound of its body's extent; a call contributes its
+   frame argument plus the callee's extent at its arguments.
+
+   An extent is kept as the list of candidate ends no other candidate provably
+   dominates (Sysc_lin.geq); its value is their maximum, bounded above by their
+   sum when more than one remains.
+
+   A self-recursive gadget of rank `r` (every self call passes `r - 1` and runs
+   only under the presence `1 - (1 - r)`) is bounded by induction on `r`:
+   with M(r) the extent of one level (its own bands and the frame bases it
+   passes, self calls contributing nothing further) and M nondecreasing in r,
+     E(0) <= M(0),   E(r) <= max(M(r), M(r) + E(r - 1)) <= (r + 1) * M(r).
+   M is first bounded by replacing each 0/1 presence under sums and products by 1. *)
+let add_end (ends : idx list) (e : idx) : idx list =
+  let e = fold e in
+  if e = Lit 0 || List.exists (fun x -> Sysc_lin.geq x e) ends then ends
+  else e :: List.filter (fun x -> not (Sysc_lin.geq e x)) ends
+
+let ends_bound (ends : idx list) : idx =
+  match ends with
+  | [] -> Lit 0
+  | x :: xs -> fold (List.fold_left (fun a b -> Add (a, b)) x xs)
+
+(* `e` is nondecreasing in `v` at every natural valuation (syntactically). *)
+let rec monotone_in ?(pos = true) (v : string) (e : idx) : bool =
+  match e with
+  | Lit _ -> true
+  | Var x -> x <> v || pos
+  | _ when not (List.mem v (expr_vars e)) -> true
+  | Add (a, b) | Mul (a, b) -> monotone_in ~pos v a && monotone_in ~pos v b
+  | Sub (a, b) -> monotone_in ~pos v a && monotone_in ~pos:(not pos) v b
+  | Pow (Lit k, b) when k >= 1 -> monotone_in ~pos v b
+  | Pow (a, Lit _) -> monotone_in ~pos v a
+  | Div (a, Lit k) when k > 0 -> monotone_in ~pos v a
+  | _ -> false
+
+let qec_extents (f : Qec_ast.qec_file) : (string * (idx * idx)) list =
+  let tbl = Hashtbl.create 16 in
+  let active = Hashtbl.create 16 in
+  let find name = match List.find_opt (fun (g : Qec_ast.gadget) -> g.Qec_ast.gname = name) f.Qec_ast.gadgets with
+    | Some g -> g | None -> refuse "call to undeclared gadget `%s`" name in
+  let stmt_ends (s : Qec_ast.stmt) : (ckind * idx) list =
+    let b k (x : Qec_ast.band) = [ (k, x.Qec_ast.hi) ] in
+    let sels ss = List.concat_map (function
+      | Qec_ast.SelBits (Qec_ast.CSyn, x, _) | Qec_ast.SelNot (Qec_ast.SelBits (Qec_ast.CSyn, x, _)) -> b Syn x
+      | Qec_ast.SelBits (Qec_ast.CRec, x, _) | Qec_ast.SelNot (Qec_ast.SelBits (Qec_ast.CRec, x, _)) -> b Rec x
+      | _ -> []) ss in
+    match s with
+    | Qec_ast.MergeOp (_, Some m) -> b Rec m.Qec_ast.mout
+    | Qec_ast.Extract (_, Some st) -> b Syn st.Qec_ast.edst
+    | Qec_ast.MeasLogical (_, x) -> b Rec x
+    | Qec_ast.ParityRec (v, n, _, ss, x) ->
+        (* a family's band ends are taken at their largest over the binder's range *)
+        let over (k, e) =
+          if not (List.mem v (expr_vars e)) then (k, e)
+          else match Gexpr.extremes ~v ~lo:(Lit 0) ~hi:n e with
+            | Some (_, h) -> (k, fold h)
+            | None -> refuse "a record parity family's band end `%s` has no bound over `%s`" (pp e) v in
+        b Rec x @ List.map over (sels ss)
+    | Qec_ast.Decode (_, Some (Qec_ast.CSyn, x)) -> b Syn x
+    | Qec_ast.Decode (_, Some (Qec_ast.CRec, x)) -> b Rec x
+    | Qec_ast.CondFrame (ss, _) | Qec_ast.CondMerge (ss, _, _) -> sels ss
+    | Qec_ast.StoreSrc (_, _, sel) -> sels [ sel ]
+    | _ -> [] in
+  (* self: the gadget being solved and its self calls; guards: the enclosing presences *)
+  let rec walk ~self ~(guards : idx list) (p : Qec_ast.prog) : idx list * idx list =
+    let join (a1, a2) (b1, b2) = List.fold_left add_end a1 b1, List.fold_left add_end a2 b2 in
+    match p with
+    | Qec_ast.Skip -> [], []
+    | Qec_ast.Stmt s ->
+        List.fold_left (fun (sy, rc) (k, e) -> match k with
+          | Syn -> add_end sy e, rc | Rec -> sy, add_end rc e) ([], []) (stmt_ends s)
+    | Qec_ast.Seq (a, b) -> join (walk ~self ~guards a) (walk ~self ~guards b)
+    | Qec_ast.Guard (ss, body) ->
+        join (walk ~self ~guards (Qec_ast.Stmt (Qec_ast.CondFrame (ss, [])))) (walk ~self ~guards body)
+    | Qec_ast.ForRange (v, lo, hi, body) ->
+        let guards = if fold lo = Lit 0 then fold hi :: guards else guards in
+        let b1, b2 = walk ~self ~guards body in
+        let over e = if not (List.mem v (expr_vars e)) then e else
+          match Gexpr.bound_over ~v ~lo ~hi e with
+          | Some x when not (List.mem v (expr_vars x)) -> fold x
+          | _ -> refuse "loop `%s`: record extent `%s` has no binder-free bound" v (pp e) in
+        List.fold_left add_end [] (List.map over b1), List.fold_left add_end [] (List.map over b2)
+    | Qec_ast.Call (name, args) ->
+        let g = find name in
+        let bindings = match Qec_call_arguments.project_identity g.Qec_ast.gformals args with
+          | Ok b -> b | Error m -> refuse "call `%s`: %s" name m in
+        let frame formal = match List.assoc_opt formal bindings with Some a -> a | None -> Lit 0 in
+        let cs, cr = match self with
+          | Some (me, calls) when me = name ->
+              (* a self call: its bindings and guards are kept for the induction *)
+              calls := (bindings, guards) :: !calls;
+              Lit 0, Lit 0
+          | _ ->
+              if Hashtbl.mem active name then
+                refuse "gadget `%s`: mutual recursion has no record-extent bound" name;
+              unit_extent g in
+        let inst e = fold (subst_idx bindings e) in
+        [ fold (Add (frame Qec_ast.syn_base_formal, inst cs)) ], [ fold (Add (frame Qec_ast.rec_base_formal, inst cr)) ]
+  and unit_extent (g : Qec_ast.gadget) : idx * idx =
+    match Hashtbl.find_opt tbl g.Qec_ast.gname with
+    | Some x -> x
+    | None ->
+        Hashtbl.replace active g.Qec_ast.gname ();
+        let calls = ref [] in
+        let m1, m2 = walk ~self:(Some (g.Qec_ast.gname, calls)) ~guards:[] g.Qec_ast.gbody in
+        let m1 = ends_bound m1 and m2 = ends_bound m2 in
+        let x = match !calls with
+          | [] -> m1, m2
+          | calls ->
+              (* Every 0/1 presence in a monotone position (the rank's guard, a
+                 block-aliasing indicator) bounded by 1: M' >= M, and the induction
+                 below holds for M'. *)
+              let m1 = fold (bound_all_presence m1) and m2 = fold (bound_all_presence m2) in
+              (* the rank: a formal every self call passes as `r - 1`, under the presence of r *)
+              let presence r = fold (Sub (Lit 1, Sub (Lit 1, Var r))) in
+              let decrements r (bindings, guards) =
+                (match List.assoc_opt r bindings with
+                 | Some a -> fold a = fold (Sub (Var r, Lit 1))
+                 | None -> false)
+                && List.exists (fun h -> h = presence r) guards in
+              let rank = match List.find_opt (fun (r, _) -> List.for_all (decrements r) calls)
+                                 (fst (List.hd calls)) with
+                | Some (r, _) -> r
+                | None -> refuse "gadget `%s`: a self call does not pass a guarded `rank - 1`; \
+                                  its record extent has no bound" g.Qec_ast.gname in
+              if not (monotone_in rank m1 && monotone_in rank m2) then
+                refuse "gadget `%s`: its per-level record extent (%s; %s) is not nondecreasing in `%s`"
+                  g.Qec_ast.gname (pp m1) (pp m2) rank;
+              (* M(r - 1) is read at the self call's arguments: every other
+                 parameter of M must be passed unchanged. *)
+              List.iter (fun v ->
+                if v <> rank then
+                  List.iter (fun (bindings, _) -> match List.assoc_opt v bindings with
+                    | Some a when fold a <> Var v ->
+                        refuse "gadget `%s`: a self call changes `%s`, on which its per-level \
+                                record extent depends" g.Qec_ast.gname v
+                    | _ -> ()) calls) (expr_vars m1 @ expr_vars m2);
+              let levels = Add (Var rank, Lit 1) in
+              fold (Mul (levels, m1)), fold (Mul (levels, m2)) in
+        Hashtbl.remove active g.Qec_ast.gname;
+        Hashtbl.replace tbl g.Qec_ast.gname x; x in
+  let gadgets = List.map (fun g -> (g.Qec_ast.gname, unit_extent g)) f.Qec_ast.gadgets in
+  let p1, p2 = walk ~self:None ~guards:[] f.Qec_ast.body in
+  gadgets @ [ ("program", (ends_bound p1, ends_bound p2)) ]
+
+(* The word walk of each synthesized rotation's sign and shape: for each position of the word
+   of depth `e`, its item in order.  Tables (listing data): the words' codes, each depth's
+   first position and length; depth tables cover 65536 depths (empty past the certified words,
+   as the policy truncates).  Each position gets fresh record groups sized for the widest item;
+   ancillas are placed by P5 per trip, as for any loop. *)
+let synth_depths = 65536
+
+let walk_units (f : Qec_ast.qec_file) : unit_ list =
+  if !walk_requests = [] then [] else
+  let extents = qec_extents f in
+  List.map (fun (name, neg, kinds) ->
+    let shape = Rotation_synthesis.shape kinds in
+    let codes = Rotation_synthesis.codes neg in
+    let item code =
+      let n = Rotation_synthesis.item_name shape code in
+      match List.find_opt (fun (g : Qec_ast.gadget) -> g.Qec_ast.gname = n) f.Qec_ast.gadgets with
+      | Some g -> g | None -> refuse "synthesized rotation `%s`: the .qec has no item gadget `%s`" name n in
+    let items = List.map (fun c -> (c, item c)) codes in
+    (* An item's extent may test whether two wires share a block (the number of parents an
+       extraction counts); a position reserves the larger case (each 0/1 presence bounded by 1). *)
+    let lit what (e : idx) = match fold (bound_all_presence (fold e)) with
+      | Lit k -> k | e -> refuse "synthesized rotation `%s`: %s `%s` is not literal" name what (pp e) in
+    let s = List.fold_left (fun a (_, (g : Qec_ast.gadget)) ->
+      max a (lit "item syndrome extent" (fst (List.assoc g.Qec_ast.gname extents)))) 0 items
+    and r = List.fold_left (fun a (_, (g : Qec_ast.gadget)) ->
+      max a (lit "item record extent" (snd (List.assoc g.Qec_ast.gname extents)))) 0 items in
+    let words = Array.init (Rotation_synthesis.max_depth + 1) (fun d -> Rotation_synthesis.word d neg) in
+    let longest = Array.fold_left (fun a w -> max a (Array.length w)) 1 words in
+    let starts = Array.make (Rotation_synthesis.max_depth + 1) 0 in
+    Array.iteri (fun d _ -> if d > 0 then starts.(d) <- starts.(d - 1) + Array.length words.(d - 1)) words;
+    let flat = Array.concat (Array.to_list words) in
+    let pad a = Array.append a (Array.make longest 0) in
+    let depth g = Array.init synth_depths (fun d -> if d <= Rotation_synthesis.max_depth then g d else 0) in
+    let table what = "synth" ^ what ^ (if neg then "n" else "p") ^ shape in
+    let t_code = table "Code" and t_start = table "Start" and t_len = table "Len" in
+    Sys_ast.register_table t_code (pad flat);
+    Sys_ast.register_table t_start (depth (fun d -> starts.(d)));
+    Sys_ast.register_table t_len (depth (fun d -> Array.length words.(d)));
+    let wires = List.mapi (fun k _ -> Printf.sprintf "w%d" k) kinds in
+    let db = Qec_ast.data_base_formal in
+    let args (g : Qec_ast.gadget) = List.map (fun fm ->
+      if List.mem fm wires || fm = db then Var fm
+      else if fm = Qec_ast.anc_base_formal || fm = Qec_ast.lanc_base_formal then Lit 0
+      else if fm = Qec_ast.syn_base_formal then Var (base_var "wsyn")
+      else if fm = Qec_ast.rec_base_formal then Var (base_var "wrec")
+      else refuse "synthesized rotation item `%s`: unexpected formal `%s`" g.Qec_ast.gname fm)
+      (Qec_call_arguments.scalar_names g.Qec_ast.gformals) in
+    let pos = Add (Arr (t_start, Var "e"), Var "rv_word") in
+    let arms = List.map (fun (c, (g : Qec_ast.gadget)) -> (c, Call (g.Qec_ast.gname, args g))) items in
+    let body = For ("rv_word", Lit 0, Arr (t_len, Var "e"),
+      seq_all [ (if s > 0 then IDef ("wsyn", Lit s, Syn) else Skip)
+              ; (if r > 0 then IDef ("wrec", Lit r, Rec) else Skip)
+              ; Cases (Arr (t_code, pos), arms) ]) in
+    { uname = name; uformals = [ "e" ] @ wires @ [ db ]; ubody = body; uprogram = false })
+    (List.rev !walk_requests)
