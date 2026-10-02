@@ -33,9 +33,9 @@ let () =
   check "no unsolicited inverse definitions"
     ((Progc.materialize_reverses (source [leaf; outer] CSkip)).fgadgets = [leaf; outer]);
   let frame wire = Qppm_ast.FrameP
-    [{Qppm_ast.qubit = Lit wire; kind = Qppm_ast.X; reg = Qppm_ast.Q}] in
+    [{Qppm_ast.qubit = Lit wire; kind = Qppm_ast.X; reg = Qppm_ast.Q; sel = None }] in
   check "compiled inverse is locally closed frames"
-    (Ppmc.to_ppm (find result.fgadgets "!rev!leaf").dbody =
+    (Passes.to_ppm (find result.fgadgets "!rev!leaf").dbody =
       Qppm_ast.App (frame 1, frame 0));
   rejects "unknown reverse" (fun () ->
     Progc.materialize_reverses (source [leaf] (CCall ("!rev!missing", [], map_id))));
@@ -69,10 +69,10 @@ let () =
     (Qppm_ast.Call ("!rev!leaf", [], Qppm_ast.MapId)) in
   check "resource lookup selects materialized reverse definition" (counted.frame = Lit 7);
   let gs = List.map (fun g ->
-    {Progc.qname = g.dname; qparams = g.dparams; qbody = Ppmc.to_ppm g.dbody}) result.fgadgets in
+    {Progc.qname = g.dname; qparams = g.dparams; qbody = Passes.to_ppm g.dbody}) result.fgadgets in
   let text = Progc.assemble result
     ["spec leaf:"; "  assumes {{ forward_input }}"; "  ensures {{ forward_output }}"]
-    gs (Ppmc.to_ppm (List.hd result.fprograms).pbody) (Lit 2) (Lit 0) "program" in
+    gs (Passes.to_ppm (List.hd result.fprograms).pbody) (Lit 2) (Lit 0) "program" in
   let blocks = Prog.spec_blocks (Prog.split_on "\n" text) in
   let reverse_spec = List.assoc "!rev!leaf" blocks in
   check "inverse does not inherit the forward state assertion"

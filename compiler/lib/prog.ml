@@ -100,7 +100,7 @@ let rec pretty_p (paren : bool) (e : gexpr) : string =
   | Pow (a, b) -> pretty_p true a ^ "^(" ^ pretty_p false b ^ ")"
   | Mod (a, b) -> wrap (pretty_p true a ^ " mod " ^ pretty_p true b)
   | Arr (n, i) -> n ^ "[" ^ pretty_p false i ^ "]"
-  (* A RECORD BAND, in the surface spelling 00_GRAMMAR.md §6 gives it, and the same
+  (* A RECORD BAND, in the surface spelling GRAMMAR.md §6 gives it, and the same
      one the Lean printer writes: a `Lit 1` stride prints as the CONTIGUOUS form,
      so what the reader built is what comes back. *)
   | RecBand (lo, hi, st) ->
@@ -228,7 +228,7 @@ let rec fold_e (e : gexpr) : gexpr =
 
    The MIRROR of `Gexpr.extremes`/`Gexpr.bound_over`, one index language up.  R2
    already had this for `IdxExpr`; the `.qppm` producer did not, and that is
-   exactly what let `loop_arm` price a body footprint with `eval0` — grounding the
+   exactly what let the old loop rule price a body footprint with `eval0` — grounding the
    binder at ZERO and collapsing a parameter-dependent nested loop's footprint to
    nothing, so two trips of an outer loop prepared the SAME ancilla.
 
@@ -287,7 +287,7 @@ let rec extremes_e ~(v : string) ~(lo : gexpr) ~(hi : gexpr) (e : gexpr) :
         | _ -> None)
   (* ★ A REMAINDER IS BOUNDED BY ITS MODULUS, NOT ONLY BY ITS DIVIDEND.  `x % 2`
      is at most 1 however large `x` is — and the dividend bound is what made a
-     93_PauliCond loop period read `cst*25 ns` where the truth is `25`. *)
+     PauliCond loop period read `cst*25 ns` where the truth is `25`. *)
   | Mod (a, b) ->
       if not (mentions_e v e) then Some (e, e)
       else
@@ -339,6 +339,10 @@ type circ =
   | CSeq of circ * circ
   | CMeasure of gexpr * gexpr
   | CCif of gexpr * circ
+  (* Record-parity guard: the body runs iff the XOR over binder < count of
+     (record at the slot AND the classical mask) is 1.  Slot and mask may mention
+     the binder; the mask reads no record. *)
+  | CCifPar of string * gexpr * gexpr * gpred * circ
   | CEmbed of gexpr * circ
   | CForRange of string * gexpr * gexpr * circ
   | CForRangeH of string * gexpr * gexpr * circ
@@ -359,7 +363,7 @@ let rev_prefix = "!rev!"
       on `Qec_ast` without inverting the layering — and it therefore keyed its
       gadget memo on the RAW name.  `!rev!andChain` is in no memo, the miss arm is
       `zero_counts`, and the uncompute half of every compute/uncompute pair was
-      declared FREE: `ex_Grover`'s `mcz` claimed 7 magic states for a body that
+      declared FREE: `GroverLegacy`'s `mcz` claimed 7 magic states for a body that
       spends 14.
     ★ DEFINED HERE AND DELEGATED TO from `Qec_ast`, so the standing rule quoted
       there — "EVERY BY-NAME LOOKUP MUST GO THROUGH `callee_of`" — has ONE
@@ -552,7 +556,7 @@ and atom (s : string) : gexpr =
         (* ⚠ THE PROGRAM DIALECT REFUSES A `define` CALL — §9.3.  Refusing by name
            is the point; "unparseable index expression" named nothing. *)
         err "`%s(…)`: a `define` is a SPEC function and may not appear in a program body \
-             or a wire index (00_GRAMMAR.md §9.3)" nm
+             or a wire index (GRAMMAR.md §9.3)" nm
     | None ->
         if ends_with "]" s then
           match split_on "[" s with
@@ -606,6 +610,25 @@ let rec parse_pred (s : string) : gpred * bool =
     else if starts_with "bit " s then
       err "`bit k of e` is gone — write `(e >> k) %% 2 = 1`, where `>>` is a RIGHT shift"
     else err "unparseable predicate: %s" s
+
+(* `when ⊕ i < n . (c[e] ∧ P):` -- the record-parity guard (scratch). *)
+let parse_parity_guard (s : string) (body : circ) : circ =
+  let s = trim s in
+  match split_on " . " s with
+  | [ range; term ] ->
+      let binder, count = match split_on "<" range with
+        | [ v; n ] -> (trim v, parse_expr (trim n))
+        | _ -> err "a record-parity guard binds `i < n`; got `%s`" range in
+      let term = trim term in
+      let term = if starts_with "(" term && ends_with ")" term
+        then trim (drp_r 1 (drp 1 term)) else term in
+      (match split_on "\xe2\x88\xa7" term with
+       | [ slot; mask ] ->
+           let pred, neg = parse_pred (trim mask) in
+           if neg then err "a record-parity mask must be a positive predicate; got `%s`" mask;
+           CCifPar (binder, count, parse_slot (trim slot), pred, body)
+       | _ -> err "a record-parity term is `(c[e] \xe2\x88\xa7 P)`; got `%s`" term)
+  | _ -> err "a record-parity guard is `\xe2\x8a\x95 i < n . (c[e] \xe2\x88\xa7 P)`; got `%s`" s
 
 (* ── §5c.  Maps. ──────────────────────────────────────────────────────────── *)
 
@@ -708,7 +731,11 @@ and parse_one (maps : mapdef list) (ind : int) (t : string) (rest : string list)
   if ends_with ":" t then begin
     let head = trim (drp_r 1 t) in
     let inner, rem = parse_block maps (ind + 1) rest in
-    if starts_with "when " head then (CCif (parse_slot (drp 5 head), inner), rem)
+    if starts_with "when " head then begin
+      let guard = trim (drp 5 head) in
+      if starts_with "\xe2\x8a\x95" guard then (parse_parity_guard (drp 3 guard) inner, rem)
+      else (CCif (parse_slot guard, inner), rem)
+    end
     else if starts_with "ctrl " head then (CCtrl (parse_expr (drp 5 head), inner), rem)
     else if starts_with "@ " head then
       err "a placed BLOCK is not syntax: `@ map` is a POSTFIX on a gadget call.  Got: %s" head
@@ -805,7 +832,7 @@ and parse_one (maps : mapdef list) (ind : int) (t : string) (rest : string list)
               | _ ->
                   err
                     "a gadget call needs a PLACEMENT — write `%s(…) @ id()`.  `@ map` is \
-                     mandatory (00_GRAMMAR.md §9.2).  Got: %s"
+                     mandatory (GRAMMAR.md §9.2).  Got: %s"
                     nm t)
           | _ -> err "malformed invocation: %s" t
         else err "unparseable statement: %s" t
@@ -927,8 +954,8 @@ let take_indented (ind : int) (ls : string list) : string list * string list =
 
     [!!] TAKEN FROM THE ROOT `.prog` ONLY, NEVER FROM THE `use`-EXPANDED TEXT.
       `expand_uses` splices a used file's header above the using file's, so a
-      library's declaration would otherwise LEAK into its caller: `10_DJ.prog`
-      uses `01_primer.prog` and `10_DJ.qppm` must NOT carry a `code` line, while
+      library's declaration would otherwise LEAK into its caller: `DJ.prog`
+      uses `primer.prog` and `DJ.qppm` must NOT carry a `code` line, while
       `modmult.prog` uses `cuccaro.prog` and would have collected TWO.  The
       declaration is a property of the program being compiled, so the root file
       is the only one that may state it. *)
@@ -1064,8 +1091,8 @@ let parse_file (src : string) : prog_file =
 
    ⚠⚠ NOT OPTIONAL AND NOT IDEMPOTENT.  A top-level call passing a RECORD BASE
    compiles a DIFFERENT circuit without it:
-       30_MeasAdder  `gidneyAddMeasured` arg `cb`:  0  should be  3*n
-       40_Lookup     `unaryQROMCoh`      arg `cb`:  0  should be  ctlW + 1
+       MeasAdder  `gidneyAddMeasured` arg `cb`:  0  should be  3*n
+       Lookup     `unaryQROMCoh`      arg `cb`:  0  should be  ctlW + 1
    Exactly one application per pipeline. ─────────────────────────────────── *)
 
 let rec circ_map_call (fn : string -> gexpr list -> gexpr list) (c : circ) : circ =
@@ -1073,6 +1100,7 @@ let rec circ_map_call (fn : string -> gexpr list -> gexpr list) (c : circ) : cir
   | CCall (nm, args, m) -> CCall (nm, fn nm args, m)
   | CSeq (a, b) -> CSeq (circ_map_call fn a, circ_map_call fn b)
   | CCif (g, b) -> CCif (g, circ_map_call fn b)
+  | CCifPar (v, n, s, p, b) -> CCifPar (v, n, s, p, circ_map_call fn b)
   | CCtrl (g, b) -> CCtrl (g, circ_map_call fn b)
   | CEmbed (o, b) -> CEmbed (o, circ_map_call fn b)
   | CForRange (v, lo, hi, b) -> CForRange (v, lo, hi, circ_map_call fn b)

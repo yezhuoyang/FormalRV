@@ -1,10 +1,10 @@
 (** CONTROL ELIMINATION — the OCaml port of [FormalRV/Descent/CtrlGadget.lean].
 
-    [!!!] WHY THIS FILE EXISTS.  [Ppmc.to_ppm_pending] refuses [CCtrl] over anything
+    [!!!] WHY THIS FILE EXISTS.  [Pass_dict.run] refuses [CCtrl] over anything
       but [Rz] ("a quantum control over anything but `Rz` has no PPM image"), and
-      that refusal was correct but terminal: [50_Shor.prog:139] wraps its whole
-      modexp stage in [ctrl j:], so `qppmc progc 50_Shor` refused, and the
-      [50_Shor.qppm] on disk could not have been produced by this compiler.  It was
+      that refusal was correct but terminal: [Shor.prog:139] wraps its whole
+      modexp stage in [ctrl j:], so `qppmc progc Shor` refused, and the
+      [Shor.qppm] on disk could not have been produced by this compiler.  It was
       produced by the LEAN emitter, which owns this pass.  This module is the same
       pass, so the OCaml compiler can produce the artifact itself.
 
@@ -158,7 +158,7 @@ let rec ctrl_one (anc : gexpr) (cw : gexpr) (c : circ) : circ option =
   (* ⚠ ANYTHING UNDER A QUANTUM CONTROL MUST BE UNITARY, so `measure` and `cif` stay
      refused — there is no classical register inside a coherent branch.  `ctrl` is
      refused because nesting is peeled bottom-up before this function sees it. *)
-  | CMeasure _ | CCif _ | CCtrl _ | CEmbed _ -> None
+  | CMeasure _ | CCif _ | CCifPar _ | CCtrl _ | CEmbed _ -> None
 
 (* ── §6.  STRUCTURAL PREDICATES. ──────────────────────────────────────────── *)
 
@@ -166,7 +166,7 @@ let rec has_ctrl (c : circ) : bool =
   match c with
   | CCtrl _ -> true
   | CSeq (a, b) | CIte (_, a, b) -> has_ctrl a || has_ctrl b
-  | CCif (_, b) | CEmbed (_, b) | CForRange (_, _, _, b) | CForRangeH (_, _, _, b)
+  | CCif (_, b) | CCifPar (_, _, _, _, b) | CEmbed (_, b) | CForRange (_, _, _, b) | CForRangeH (_, _, _, b)
   | CForRangeDown (_, _, b) ->
       has_ctrl b
   | _ -> false
@@ -178,7 +178,7 @@ let rec ctrl_ppm_ready (c : circ) : bool =
   | CCtrl (_, CRz _) -> true
   | CCtrl _ -> false
   | CSeq (a, b) | CIte (_, a, b) -> ctrl_ppm_ready a && ctrl_ppm_ready b
-  | CCif (_, b) | CEmbed (_, b) | CForRange (_, _, _, b) | CForRangeH (_, _, _, b)
+  | CCif (_, b) | CCifPar (_, _, _, _, b) | CEmbed (_, b) | CForRange (_, _, _, b) | CForRangeH (_, _, _, b)
   | CForRangeDown (_, _, b) ->
       ctrl_ppm_ready b
   | _ -> true
@@ -186,7 +186,7 @@ let rec ctrl_ppm_ready (c : circ) : bool =
 let rec called_names (c : circ) : string list =
   match c with
   | CCall (n, _, _) -> [ n ]
-  | CCif (_, b) | CCtrl (_, b) | CEmbed (_, b) -> called_names b
+  | CCif (_, b) | CCifPar (_, _, _, _, b) | CCtrl (_, b) | CEmbed (_, b) -> called_names b
   | CSeq (a, b) | CIte (_, a, b) -> called_names a @ called_names b
   | CForRange (_, _, _, b) | CForRangeH (_, _, _, b) | CForRangeDown (_, _, b) -> called_names b
   | _ -> []
@@ -196,7 +196,7 @@ let rec ctrl_callees (c : circ) : string list =
   match c with
   | CCtrl (_, b) -> called_names b
   | CSeq (a, b) | CIte (_, a, b) -> ctrl_callees a @ ctrl_callees b
-  | CCif (_, b) | CEmbed (_, b) -> ctrl_callees b
+  | CCif (_, b) | CCifPar (_, _, _, _, b) | CEmbed (_, b) -> ctrl_callees b
   | CForRange (_, _, _, b) | CForRangeH (_, _, _, b) | CForRangeDown (_, _, b) -> ctrl_callees b
   | _ -> []
 
@@ -267,6 +267,8 @@ let rec elim_ctrl_g (anc : gexpr) (c : circ) : circ option =
       match elim_ctrl_g anc b with Some b' -> Some (CForRangeDown (v, hi, b')) | None -> None)
   | CCif (cc, b) -> (
       match elim_ctrl_g anc b with Some b' -> Some (CCif (cc, b')) | None -> None)
+  | CCifPar (v, n, cc, p, b) -> (
+      match elim_ctrl_g anc b with Some b' -> Some (CCifPar (v, n, cc, p, b')) | None -> None)
   | CEmbed (o, b) -> if ctrl_ppm_ready b then Some (CEmbed (o, b)) else None
   | leaf -> Some leaf
 

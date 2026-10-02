@@ -22,6 +22,8 @@ open Ppmc
 (* ── §1.  `use` EXPANSION — `SourceLoad.expandUses`. ─────────────────────── *)
 
 let read_file (p : string) : string =
+  (* a program stage may be a source folder: its listed members joined (Program_source) *)
+  if Program_source.is_stage p && Program_source.is_folder p then Program_source.join p else
   let ic = open_in_bin p in
   let n = in_channel_length ic in
   let s = really_input_string ic n in
@@ -29,6 +31,8 @@ let read_file (p : string) : string =
   s
 
 let write_file (p : string) (s : string) : unit =
+  (* a program stage that is a source folder is rewritten as a folder (Artifact_io swaps it in whole) *)
+  if Artifact_io.folder_target p then Artifact_io.write_file p s else
   let oc = open_out_bin p in
   output_string oc s;
   close_out oc
@@ -106,38 +110,38 @@ let load_prog (p : string) : string = expand_uses 8 [] p
       this one function, so the four layers cannot drift apart the way [srcOf]
       and [dstOf] did.  Adding an example means adding ONE line here. *)
 let subject_of (nm : string) : string =
-  if starts_with "ex_" nm then drp 3 nm
+  if ends_with "Legacy" nm then drp_r 6 nm
   else
     match nm with
-    | "01_primer" -> "Primer"
-    | "10_DJ" -> "DJ"
-    | "20_Grover" -> "Grover"
-    | "30_MeasAdder" -> "MeasAdder"
-    | "40_Lookup" -> "Lookup"
-    | "50_Shor" -> "Shor"
+    | "primer" -> "Primer"
+    | "DJ" -> "DJ"
+    | "Grover" -> "Grover"
+    | "MeasAdder" -> "MeasAdder"
+    | "Lookup" -> "Lookup"
+    | "Shor" -> "Shor"
     | "cuccaro" -> "Cuccaro"
     | "gidney" -> "Gidney"
     | "modmult" -> "ModMult"
-    | "90_Pauli" -> "Pauli"
-    | "91_PauliSeq" -> "PauliSeq"
-    | "92_PauliLoop" -> "PauliLoop"
-    | "93_PauliCond" -> "PauliCond"
-    | "94_PauliCall" -> "PauliCall"
+    | "Pauli" -> "Pauli"
+    | "PauliSeq" -> "PauliSeq"
+    | "PauliLoop" -> "PauliLoop"
+    | "PauliCond" -> "PauliCond"
+    | "PauliCall" -> "PauliCall"
     (* the three PAPERS are a separate lane -- see [is_paper] / [unit_dir] *)
-    | "60_GE2021" -> "GidneyEkera2021"
-    | "70_Gidney2025" -> "Gidney2025"
-    | "80_CainXu2026" -> "CainXu2026"
+    | "GE2021" -> "GidneyEkera2021"
+    | "Gidney2025" -> "Gidney2025"
+    | "CainXu2026" -> "CainXu2026"
     | _ -> err "no `Examples/` folder is known for `%s` -- add it to `subject_of`" nm
 
 (** The three PAPER units live under [FormalRV/Audit/<Paper>/] beside the proofs
     that audit them, NOT under [Examples/].  [Examples/README.md]: "FormalRV/Audit/
     is a separate lane and is not part of this tree." *)
 let is_paper (nm : string) : bool =
-  nm = "60_GE2021" || nm = "70_Gidney2025" || nm = "80_CainXu2026"
+  nm = "GE2021" || nm = "Gidney2025" || nm = "CainXu2026"
 
 (** [!!] FOUR UNITS' SOURCES LIVE BESIDE THEIR LEAN PROOFS, NOT IN [Examples/].
     [cuccaro], [gidney] and [modmult] are bound by [prog_env ... from "..."] in
-    [FormalRV/Arithmetic/Corpus/CorpusArith*.lean], and [50_Shor] by the whole
+    [FormalRV/Arithmetic/Corpus/CorpusArith*.lean], and [Shor] by the whole
     [FormalRV/Audit/Vanilla/] lane -- the path string is part of those proofs, so
     the source cannot move without moving them.  Only the DERIVED artifacts land
     in [Examples/<Subject>/]. *)
@@ -146,16 +150,15 @@ let src_of (nm : string) : string =
   | "cuccaro" -> "FormalRV/Arithmetic/Cuccaro/cuccaro.prog"
   | "gidney" -> "FormalRV/Arithmetic/RippleCarryAdder/gidney.prog"
   | "modmult" -> "FormalRV/Arithmetic/ModMult/modmult.prog"
-  | "50_Shor" -> "FormalRV/Examples/Shor/50_Shor.prog"
-  | "60_GE2021" -> "FormalRV/Audit/GidneyEkera2021/60_GE2021.prog"
-  | "70_Gidney2025" -> "FormalRV/Audit/Gidney2025/70_Gidney2025.prog"
-  | "80_CainXu2026" -> "FormalRV/Audit/CainXu2026/80_CainXu2026.prog"
+  | "Shor" -> "FormalRV/Examples/Shor/Shor.prog"
+  | "GE2021" -> "FormalRV/Audit/GidneyEkera2021/GE2021.prog"
+  | "Gidney2025" -> "FormalRV/Audit/Gidney2025/Gidney2025.prog"
+  | "CainXu2026" -> "FormalRV/Audit/CainXu2026/CainXu2026.prog"
   | _ ->
-      (* [!] AN EXERCISE'S SOURCE DROPS THE `ex_`: `ex_DJ` compiles
-         `Examples/DJ/DJ.prog` and writes `Examples/DJ/ex_DJ.qppm`, so the two
-         programs of one subject sit side by side without colliding. *)
-      let base = if starts_with "ex_" nm then drp 3 nm else nm in
-      "FormalRV/Examples/" ^ subject_of nm ^ "/" ^ base ^ ".prog"
+      (* [!] AN EXERCISE IS NAMED FOR ITS OLDER SOURCE: `DJLegacy` compiles
+         `Examples/DJ/DJLegacy.prog` and writes `Examples/DJ/DJLegacy.qppm`, beside the
+         `DJ` pipeline of the same subject. *)
+      "FormalRV/Examples/" ^ subject_of nm ^ "/" ^ nm ^ ".prog"
 
 (** The directory every DERIVED artifact of [nm] is written to. *)
 let unit_dir (nm : string) : string =
@@ -173,77 +176,27 @@ let sysprog_of (nm : string) : string = unit_dir nm ^ "/" ^ nm ^ ".sysprog"
 
 (** ★★ ONE LIST — `SourceSpecs.corpusUnits`, and every producer reads it. *)
 let corpus_units =
-  [ "01_primer"; "10_DJ"; "20_Grover"; "30_MeasAdder"; "40_Lookup"; "50_Shor"; "60_GE2021"
-  ; "70_Gidney2025"; "80_CainXu2026"; "cuccaro"; "gidney"; "modmult"; "ex_DJ"; "ex_Grover"
-  ; "ex_Lookup"; "ex_MeasAdder"; "ex_Shor"; "90_Pauli"; "91_PauliSeq"; "92_PauliLoop"
-  ; "93_PauliCond"; "94_PauliCall" ]
+  [ "primer"; "DJ"; "Grover"; "MeasAdder"; "Lookup"; "Shor"; "GE2021"
+  ; "Gidney2025"; "CainXu2026"; "cuccaro"; "gidney"; "modmult"; "DJLegacy"; "GroverLegacy"
+  ; "LookupLegacy"; "MeasAdderLegacy"; "ShorLegacy"; "Pauli"; "PauliSeq"; "PauliLoop"
+  ; "PauliCond"; "PauliCall" ]
 
 (* ── §3.  §9.6 SURFACE → PHYSICAL: `resolveRecArgs`. ─────────────────────── *)
 
-let rec base_var_of : gexpr -> string option = function
-  | Var v -> Some v
-  | Add (a, _) | Sub (a, _) -> base_var_of a
-  | _ -> None
+(* The record-base formal of a gadget is P1's sort `rec`.  It replaced a bounded
+   fixpoint that GUESSED the formal and fell back, silently, to "no record base"
+   when a gadget's record indices disagreed; on the 22 corpus units the two tables
+   were equal (2026-10-02). *)
 
-let rec rec_writes : circ -> gexpr list = function
-  | CMeasure (_, c) -> [ c ]
-  | CSeq (a, b) | CIte (_, a, b) -> rec_writes a @ rec_writes b
-  | CCif (_, b) | CCtrl (_, b) | CEmbed (_, b) -> rec_writes b
-  | CForRange (_, _, _, b) | CForRangeH (_, _, _, b) | CForRangeDown (_, _, b) -> rec_writes b
-  | _ -> []
+let base_var_of = Prog_check.base_var_of
+let rec_writes = Prog_check.rec_writes
+let rec_reads = Prog_check.rec_reads
+let call_arg_sites = Prog_check.call_arg_sites
 
-let rec rec_reads : circ -> gexpr list = function
-  | CCif (c, b) -> c :: rec_reads b
-  | CSeq (a, b) | CIte (_, a, b) -> rec_reads a @ rec_reads b
-  | CCtrl (_, b) | CEmbed (_, b) -> rec_reads b
-  | CForRange (_, _, _, b) | CForRangeH (_, _, _, b) | CForRangeDown (_, _, b) -> rec_reads b
-  | _ -> []
-
-let rec call_arg_sites : circ -> (string * gexpr list) list = function
-  | CCall (n, args, _) -> [ (n, args) ]
-  | CCif (_, b) | CCtrl (_, b) | CEmbed (_, b) -> call_arg_sites b
-  | CSeq (a, b) | CIte (_, a, b) -> call_arg_sites a @ call_arg_sites b
-  | CForRange (_, _, _, b) | CForRangeH (_, _, _, b) | CForRangeDown (_, _, b) -> call_arg_sites b
-  | _ -> []
-
-let nth_opt l i = List.nth_opt l i
-
-let rec_base_vars_of (rb : string -> int option) (d : gadget_decl) : string option list =
-  let es =
-    rec_writes d.dbody @ rec_reads d.dbody
-    @ List.filter_map
-        (fun (n, args) -> match rb n with Some p -> nth_opt args p | None -> None)
-        (call_arg_sites d.dbody)
-  in
-  List.map
-    (fun e -> match base_var_of e with Some v when List.mem v d.dparams -> Some v | _ -> None)
-    es
-
-let index_of (x : string) (l : string list) : int option =
-  let rec go i = function [] -> None | y :: t -> if y = x then Some i else go (i + 1) t in
-  go 0 l
-
-let rec_base_round (gs : gadget_decl list) (tbl : (string * int) list) : (string * int) list =
-  let look nm = List.assoc_opt nm tbl in
-  List.filter_map
-    (fun d ->
-      match rec_base_vars_of look d with
-      | [] -> None
-      | v0 :: vs ->
-          if List.for_all (fun x -> x = v0) vs then
-            match v0 with
-            | Some v -> ( match index_of v d.dparams with Some i -> Some (d.dname, i) | None -> None)
-            | None -> None
-          else None)
-    gs
-
-(** ⚠ A FIXPOINT, NOT A PASS: `unaryQROMSegCoh` calls ITSELF, and
-    `gidneyAddMeasured` inherits its base from a gadget declared eight blocks
-    LATER — neither declaration order nor a single pass is enough. *)
+(** P2a's table is P1's sort `rec` (`Prog_check.rec_sorts`). *)
 let rec_base_table (gs : gadget_decl list) : string -> int option =
-  let rec go k t = if k <= 0 then t else go (k - 1) (rec_base_round gs t) in
-  let tbl = go (List.length gs + 1) [] in
-  fun nm -> List.assoc_opt nm tbl
+  let tbl = fst (Prog_check.rec_sorts gs) in
+  fun nm -> List.assoc_opt (callee_of nm) tbl
 
 (** ★ `Lit 0` IS SPECIAL-CASED so a surface base of `0` yields the program's
     width EXACTLY, not `w + 0` — which is what keeps the elaborated circuit
@@ -268,6 +221,7 @@ let rec drop_rec_base (c : circ) : circ =
   match c with
   | CMeasure (q, s) -> CMeasure (q, drop_rec_base_e s)
   | CCif (s, b) -> CCif (drop_rec_base_e s, drop_rec_base b)
+  | CCifPar (v, n, s, p, b) -> CCifPar (v, n, drop_rec_base_e s, p, drop_rec_base b)
   | CCtrl (q, b) -> CCtrl (q, drop_rec_base b)
   | CEmbed (o, b) -> CEmbed (o, drop_rec_base b)
   | CIte (p, a, b) -> CIte (p, drop_rec_base a, drop_rec_base b)
@@ -290,6 +244,14 @@ let rec subst_circ (s : (string * gexpr) list) (c : circ) : circ =
   | CSeq (a, b) -> CSeq (subst_circ s a, subst_circ s b)
   | CMeasure (q, c') -> CMeasure (e q, e c')
   | CCif (c', b) -> CCif (e c', subst_circ s b)
+  | CCifPar (v, n, c', p, b) ->
+      let s' = List.filter (fun (name, _) -> name <> v) s in
+      let e' = subst_e s' in
+      let p' = match p with
+        | PIsZero x -> PIsZero (e' x)
+        | PNonzero x -> PNonzero (e' x)
+        | PTestBit (x, y) -> PTestBit (e' x, e' y) in
+      CCifPar (v, e n, e' c', p', subst_circ s' b)
   | CEmbed (o, b) -> CEmbed (e o, subst_circ s b)
   | CForRange (v, lo, hi, b) ->
       CForRange (v, e lo, e hi, subst_circ (List.filter (fun (n, _) -> n <> v) s) b)
@@ -320,6 +282,7 @@ let rec reverse_circ = function
   | CCall (nm, args, m) ->
       CCall ((if is_reversed nm then callee_of nm else rev_prefix ^ nm), args, m)
   | CCif (c, b) -> CCif (c, reverse_circ b)
+  | CCifPar (v, n, c, p, b) -> CCifPar (v, n, c, p, reverse_circ b)
   | CCtrl (q, b) -> CCtrl (q, reverse_circ b)
   | CEmbed (o, b) -> CEmbed (o, reverse_circ b)
   | CIte (p, a, b) -> CIte (p, reverse_circ a, reverse_circ b)
@@ -331,7 +294,7 @@ let rec reverse_circ = function
 
 let rec reverse_body_ok = function
   | CRz _ | CMeasure _ -> false
-  | CCif (_, b) | CCtrl (_, b) | CEmbed (_, b) -> reverse_body_ok b
+  | CCif (_, b) | CCifPar (_, _, _, _, b) | CCtrl (_, b) | CEmbed (_, b) -> reverse_body_ok b
   | CSeq (a, b) | CIte (_, a, b) -> reverse_body_ok a && reverse_body_ok b
   | CForRange (_, _, _, b) | CForRangeH (_, _, _, b) | CForRangeDown (_, _, b) ->
       reverse_body_ok b
@@ -412,7 +375,7 @@ let memo_pass (gs : ppm_gadget list) (seed : memo) : memo =
     [] gs
 
 (** ⚠⚠ ONE PASS IN DECLARATION ORDER IS NOT ENOUGH, AND THE FAILURE IS SILENT.
-    `40_Lookup` declares `unaryQROMCoh` before the `unaryQROMSegCoh` it calls, so
+    `Lookup` declares `unaryQROMCoh` before the `unaryQROMSegCoh` it calls, so
     a single forward pass scored that call `0` and the file's magic count read
     `0` — a plausible number, not an error. *)
 let build_memo (gs : ppm_gadget list) : memo =
@@ -464,9 +427,110 @@ let paren_e (e : gexpr) : string =
 let within_suffix = "  within ||.|| <= "
 let probability_suffix = "  within probability <= "
 
+(** ★ THE NORM A ROW STATES.  The verified pass chain (`Descent/Passes`) proves, for the artifact
+    it compiles, `‖Tr_anc (ρ' − σ)‖₁ ≤ E`: the output `ρ'` is within `E` in trace norm, after
+    tracing out the ancillas and records it allocates, of a state `σ` meeting the source's
+    `ensures`; and every outcome probability moves by at most `E`
+    (`Descent/Passes/TraceNormSpec.lean`, `TraceNorm.dClose_iff_traceNormLe`).  A row compiled
+    through that chain says so: `within ||Tr_anc(.)||_1 <= E`, and its outcome bounds relaxed by
+    `E` (`≥ q` to `≥ q - E`, `≤ q` to `≤ q + E`), with no `2^(2*dim)` readout factor.
+    ⚠ The operator-norm reading of `within ||.||` is NOT what that chain proves: it compares whole
+    states, fresh-resource junk included.  The paper units are compiled through the chain; the
+    other units keep the spelling their existing proofs read. *)
+let trace_norm_metric = ref false
+let trace_norm_suffix = "  within ||Tr_anc(.)||_1 <= "
+
+(** The logical-error term of the unit being printed, `(1 + pL)^(N_L) * (1 + pT)^(N_T) - 1`
+    (`Noise_count.lterm`).  Set only for a paper program's row: it is added to the trace-norm
+    bound and subtracted from each outcome bound as its own term, after the synthesis error. *)
+let logical_term : string option ref = ref None
+
+(* Split on [sep] outside every bracket: `(`, `[` open and `)`, `]` close, so a half-open band
+   `c[a, b)` balances too. *)
+let split_top (sep : string) (s : string) : string list =
+  let n = String.length s and k = String.length sep in
+  let parts = ref [] and depth = ref 0 and start = ref 0 and i = ref 0 in
+  while !i < n do
+    let c = s.[!i] in
+    if c = '(' || c = '[' then (incr depth; incr i)
+    else if c = ')' || c = ']' then (decr depth; incr i)
+    else if !depth = 0 && !i + k <= n && String.sub s !i k = sep then begin
+      parts := String.sub s !start (!i - !start) :: !parts;
+      i := !i + k;
+      start := !i
+    end else incr i
+  done;
+  List.rev (String.sub s !start (n - !start) :: !parts)
+
+(* A bound needs no brackets when it is one number, fraction or name. *)
+let simple_bound (q : string) : bool =
+  q <> "" && String.for_all (fun c ->
+    (c >= '0' && c <= '9') || (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c = '/'
+      || c = '.' || c = '_') q
+
+(** An outcomes clause with every probability bound relaxed by [e]: `Pr[ P ] ≥ q` becomes
+    `Pr[ P ] ≥ q - e` and `Pr[ P ] ≤ q` becomes `Pr[ P ] ≤ q + e`, conjunct by conjunct.  This is
+    `widen` in `Descent/Passes/TraceNormSpec.lean`, spelled.  `=` and `≠` are refused: `=` would
+    need two conjuncts, and a probability known up to `e` refutes no single value. *)
+let widen_outcomes (e : string) (outcome : string) : string =
+  let widen_one conj =
+    let t = trim conj in
+    if not (starts_with "Pr[" t) then err "cannot relax outcome `%s`: not a `Pr[…]` bound" t;
+    let n = String.length t in
+    let rec close depth i =
+      if i >= n then err "unbalanced outcome `%s`" t
+      else match t.[i] with
+        | '(' | '[' -> close (depth + 1) (i + 1)
+        | ')' | ']' -> if depth = 1 then i + 1 else close (depth - 1) (i + 1)
+        | _ -> close depth (i + 1) in
+    let stop = close 0 2 in
+    let pr = String.sub t 0 stop and rest = trim (String.sub t stop (n - stop)) in
+    let ops = [ ("≥", "-"); (">=", "-"); ("≤", "+"); ("<=", "+"); (">", "-"); ("<", "+") ] in
+    let refused = [ "≠"; "!="; "=" ] in
+    match List.find_opt (fun (op, _) -> starts_with op rest) ops with
+    | Some (op, sign) ->
+        let q = trim (String.sub rest (String.length op) (String.length rest - String.length op)) in
+        let q = if simple_bound q then q else "(" ^ q ^ ")" in
+        let l = match !logical_term with Some l -> " " ^ sign ^ " (" ^ l ^ ")" | None -> "" in
+        pr ^ "  " ^ op ^ "  " ^ q ^ " " ^ sign ^ " " ^ e ^ l
+    | None ->
+        if List.exists (fun op -> starts_with op rest) refused then
+          err "cannot relax `%s` by an error: an `=` or `≠` outcome has no one-sided bound" t
+        else err "cannot read the comparison of outcome `%s`" t in
+  String.concat " ∧ " (List.map widen_one (split_top "∧" outcome))
+
+(** ⚠⚠ A BUDGET IS PRINTED IN THE SPEC SURFACE, NOT THE BODY SURFACE.  A body index reads `/` as
+    FLOOR division (`GExpr`); the spec reader (`QParamParser`) reads `/` as EXACT division over ℂ
+    and `//` as floor.  `nA·((m·wExp)/nA)` in a `within` bound therefore meant `m·wExp` — the
+    budget of `GE2021` and `CainXu2026` undercounted the synthesis requests of every
+    window not aligned to `nA`.  Everything else is `Prog.pretty_p`'s spelling. *)
+let rec spec_pretty_p (paren : bool) (e : gexpr) : string =
+  let wrap s = if paren then "(" ^ s ^ ")" else s in
+  match e with
+  | Div (a, b) -> wrap (spec_pretty_p true a ^ "//" ^ spec_pretty_p true b)
+  | Mod (a, b) -> wrap (spec_pretty_p true a ^ "%" ^ spec_pretty_p true b)
+  | Add (a, b) -> wrap (spec_pretty_p false a ^ "+" ^ spec_pretty_p (is_add_sub b) b)
+  | Sub (a, b) -> wrap (spec_pretty_p false a ^ "-" ^ spec_pretty_p (is_add_sub b) b)
+  | IfLt (x, y, a, b) ->
+      "(if " ^ spec_pretty_p false x ^ " < " ^ spec_pretty_p false y ^ " then "
+      ^ spec_pretty_p false a ^ " else " ^ spec_pretty_p false b ^ ")"
+  | Mul (a, b) -> wrap (spec_pretty_p true a ^ "\xc2\xb7" ^ spec_pretty_p true b)
+  | Pow (a, b) -> spec_pretty_p true a ^ "^(" ^ spec_pretty_p false b ^ ")"
+  | Arr (n, i) -> n ^ "[" ^ spec_pretty_p false i ^ "]"
+  | RecBand (lo, hi, st) ->
+      "c[" ^ spec_pretty_p false lo ^ ", " ^ spec_pretty_p false hi
+      ^ (match st with Lit 1 -> "" | _ -> " : " ^ spec_pretty_p false st)
+      ^ ")"
+  | Sum (v, bd, b) ->
+      "(\xce\xa3 " ^ v ^ " < " ^ spec_pretty_p false bd ^ " . " ^ spec_pretty_p false b ^ ")"
+  | Var _ | Lit _ -> pretty e
+  | TableMax _ -> err "a `tablemax` budget has no spec-surface spelling"
+
+let spec_pretty (e : gexpr) : string = spec_pretty_p false e
+
 let spec_keyword t =
   List.exists (fun k -> starts_with k t)
-    ["requires"; "assumes"; "ensures"; "outcomes"; "resource"; "∀"; "∃"; "verify"]
+    ["requires"; "assumes"; "ensures"; "outcomes"; "resource"; "∀"; "∃"]
 
 (* Recognize the same optional inline binder form as Lean's peelBinders. The binder
    remains verbatim in the replacement; unsupported ambiguous heads are refused. *)
@@ -582,15 +646,22 @@ let annotate_outcomes ?readout_continuity quantum_budget lines =
     | _ -> err "expected one `within probability <= E` suffix on nonempty outcomes" in
   if trim quantum_budget = "0" then lines
   else if bare = "" || bare = "none" then lines
-  else
-    let factor = match readout_continuity with
-      | Some text when balanced_budget text -> "(" ^ text ^ ")"
-      | Some _ -> err "malformed explicit readout-continuity bound"
-      | None ->
-          if not (basis_assumption lines) then
-            err "cannot infer input normalization; supply an explicit readout-continuity bound and prove it";
-          "2^(2*dim)" in
-    let increment = "(" ^ factor ^ " * (" ^ quantum_budget ^ "))" in
+  else if !trace_norm_metric then begin
+    (* ★ Under the trace norm a probability moves by at most the same `E`, whatever the input's
+       normalization: the bound itself is relaxed, with no readout factor. *)
+    if authored <> None then
+      err "an authored `within probability` allowance cannot be restated under the trace norm";
+    replace_logical_clause "outcomes" (widen_outcomes quantum_budget bare) lines
+  end else
+    let increment =
+      let factor = match readout_continuity with
+        | Some text when balanced_budget text -> "(" ^ text ^ ")"
+        | Some _ -> err "malformed explicit readout-continuity bound"
+        | None ->
+            if not (basis_assumption lines) then
+              err "cannot infer input normalization; supply an explicit readout-continuity bound and prove it";
+            "2^(2*dim)" in
+      "(" ^ factor ^ " * (" ^ quantum_budget ^ "))" in
     let total = match authored with None -> increment
       | Some source -> "(" ^ increment ^ " + (1 * (" ^ source ^ ")))" in
     replace_logical_clause "outcomes" (bare ^ probability_suffix ^ total) lines
@@ -632,33 +703,43 @@ let annotate_quantum ?continuity quantum_budget lines =
         let inherited = "((" ^ l ^ ") * (" ^ source ^ "))" in
         Some (match compiler with None -> inherited
           | Some e -> "(" ^ e ^ " + " ^ inherited ^ ")") in
+  let suffix = if !trace_norm_metric then trace_norm_suffix else within_suffix in
+  let total = match total, !logical_term with
+    | Some t, Some l when !trace_norm_metric -> Some (t ^ " + (" ^ l ^ ")")
+    | None, Some l when !trace_norm_metric -> Some ("(" ^ l ^ ")")
+    | t, _ -> t in
+  if !trace_norm_metric && source_error <> None then
+    err "an authored `within ||.||` bound cannot be restated under the trace norm";
   match total with
   | None -> lines
   | Some total ->
       let count = List.length (List.filter (fun l -> Option.is_some (clause_parts "ensures" l)) (logical_spec_lines lines)) in
       if count > 1 then err "quantum emission requires exactly one ensures clause";
-      if count = 0 then lines @ ["  ensures    unspecified" ^ within_suffix ^ total]
+      if count = 0 then lines @ ["  ensures    unspecified" ^ suffix ^ total]
       else begin
         let t = trim bare in
         if not (t = "unspecified" || (starts_with "{{" t && ends_with "}}" t)) then
           err "quantum emission requires a complete doubly-braced ensures assertion";
-        replace_logical_clause "ensures" (bare ^ within_suffix ^ total) lines
+        replace_logical_clause "ensures" (bare ^ suffix ^ total) lines
       end
 
-(** These are proof demands, not successful verification results. Their Lean meanings are
-    CheckedCompilation.meaning; CheckQppmCompilationChecks checks this spelling against
-    CompilationChecks.render and the actual emitted artifacts. *)
-let compilation_checks =
-  List.map (fun name -> "  verify " ^ name)
-    [ "source-spec"; "parameter-bindings"; "execution-pins"; "local-compilation";
-      "clean-resources"; "local-frame"; "error-budget"; "preserved-clauses" ]
+(** ★ AN EXACT POSTCONDITION CARRIES NO SUFFIX, and that is the COMMON case.
 
-(** ★ AN EXACT POSTCONDITION CARRIES NO SUFFIX, and that is the COMMON case. *)
+    A spec block holds specification clauses only. A `verify …` line is not specification
+    syntax: the verifier's proof obligations are fixed on the Lean side
+    (`CompilationChecks.all`), never declared by the artifact. *)
 let spec_lines ?continuity ?readout_continuity (c : counts) (inherited : string list) : string list =
-  let inherited = List.filter (fun l -> not (starts_with "verify" (trim l))) inherited in
+  if List.exists (fun l -> starts_with "verify" (trim l)) inherited then
+    err "a `verify` line is not specification syntax";
   let e = norm_e c.synth_eps in
-  let inherited = annotate_outcomes ?readout_continuity (pretty e) inherited in
-  annotate_quantum ?continuity (paren_e e) inherited @ compilation_checks
+  let spec_paren = match e with Lit _ | Var _ -> spec_pretty e | _ -> "(" ^ spec_pretty e ^ ")" in
+  (* Under the trace norm `E` is subtracted from an outcome bound, so it is spelled as an atom;
+     a `Σ` already carries its brackets. *)
+  let atom = match e with Lit _ | Var _ | Sum _ -> spec_pretty e | _ -> spec_paren in
+  let inherited =
+    annotate_outcomes ?readout_continuity (if !trace_norm_metric then atom else spec_pretty e)
+      inherited in
+  annotate_quantum ?continuity (if !trace_norm_metric then atom else spec_paren) inherited
 
 (** The simplification pass: every expression of a body, through the installed normaliser. *)
 let simplified (b : Qppm_ast.ast) : Qppm_ast.ast =
@@ -681,7 +762,7 @@ let assemble (f : prog_file) (src_lines : string list) (gs : ppm_gadget list)
        for `Ite` (both branches summed), for `Cond` (a guarded body charged
        unconditionally) and for a loop column closed at its dominating endpoint —
        and an UNDERCOUNT for a call whose callee is not in the memo.
-       `93_PauliCond` declared `frame: n, bound: exact` for a body that runs one
+       `PauliCond` declared `frame: n, bound: exact` for a body that runs one
        frame update per SET BIT of `cst`: zero at `n=4, cst=0`, against a contract
        claiming exactly four.  The transformation was right and its stated
        resource was false.
@@ -715,7 +796,7 @@ let assemble (f : prog_file) (src_lines : string list) (gs : ppm_gadget list)
     match snd (quantum_source lines) with
     | None -> acc
     | Some _ -> acc @ [unit, fresh "Resource" (List.length acc) (List.map snd acc)]) [] units in
-  let readout_continuity = List.fold_left (fun acc (unit, count, lines) ->
+  let readout_continuity = if !trace_norm_metric then [] else List.fold_left (fun acc (unit, count, lines) ->
     let outcome = clause_text "outcomes" lines in
     if pretty (norm_e count.synth_eps) = "0" || outcome = "" || outcome = "none"
       || basis_assumption lines then acc
@@ -727,12 +808,19 @@ let assemble (f : prog_file) (src_lines : string list) (gs : ppm_gadget list)
   in
   let hdr_amps = if f.famps = [] then [] else [ "amps    " ^ String.concat ", " f.famps ] in
   let hdr_defs = if f.fdefines = [] then [] else f.fdefines @ [ "" ] in
+  (* ★ THE GLOBAL NOISE SPECIFICATION of a paper program: the rates, the program's step counts
+     and every gadget's count function. *)
+  let hdr_noise =
+    if !trace_norm_metric && not is_lib then
+      Noise_count.noise_block (simplified prog)
+        (List.map (fun g -> (g.qname, g.qparams, simplified g.qbody)) gs) @ [ "" ]
+    else [] in
   (* [!] THE SOURCE'S `code` / `witness` DECLARATIONS LEAD THE ARTIFACT, verbatim
      and before `params`, which is where all 16 shipped artifacts carry them. *)
   let hdr =
     f.fpreamble
-    @ (if hdr_params = [] && hdr_amps = [] then hdr_defs
-       else hdr_params @ hdr_amps @ [ "" ] @ hdr_defs)
+    @ (if hdr_params = [] && hdr_amps = [] then hdr_noise @ hdr_defs
+       else hdr_params @ hdr_amps @ [ "" ] @ hdr_noise @ hdr_defs)
   in
   let gs_txt = List.concat_map render_gadget gs in
   let body = render_body 2 (simplified prog) in
@@ -753,10 +841,13 @@ let assemble (f : prog_file) (src_lines : string list) (gs : ppm_gadget list)
           ?readout_continuity:(List.assoc_opt g.qname readout_continuity) gc inh @ [ res_line gc "" ]))
       gs
   in
-  let specs = gadget_specs @ [ ("program",
-    spec_lines ?continuity:(List.assoc_opt "program" continuity)
-      ?readout_continuity:(List.assoc_opt "program" readout_continuity) c prog_inh
-      @ [ res_line c (", bound: " ^ bound) ]) ] in
+  let prog_lines =
+    if !trace_norm_metric && not is_lib then
+      logical_term := Some Noise_count.lterm;
+    Fun.protect ~finally:(fun () -> logical_term := None) (fun () ->
+      spec_lines ?continuity:(List.assoc_opt "program" continuity)
+        ?readout_continuity:(List.assoc_opt "program" readout_continuity) c prog_inh) in
+  let specs = gadget_specs @ [ ("program", prog_lines @ [ res_line c (", bound: " ^ bound) ]) ] in
   let spec_txt =
     List.concat_map (fun (unit, lines) -> ("" :: ("spec " ^ unit ^ ":") :: lines)) specs
   in
@@ -764,16 +855,22 @@ let assemble (f : prog_file) (src_lines : string list) (gs : ppm_gadget list)
 
 (* ── §7.  ★ THE COMPILER, END TO END. ────────────────────────────────────── *)
 
-let compile_unit (nm : string) : string =
-  let path = src_of nm in
-  if not (Sys.file_exists path) then err "no `.prog` for `%s`: `%s` does not exist" nm path;
+(** P2 — the source-to-source elaboration: record bases, record arguments, control
+    elimination (`Shor.prog` wraps its modexp stage in `ctrl j:`, which has no PPM
+    image; a file with no control comes back unchanged), then reversal. *)
+let elaborate (f : prog_file) : prog_file =
+  f |> resolve_bases |> resolve_rec_args |> Ctrl_elim.descend |> materialize_reverses
+
+let compile_path (path : string) : string =
+  if not (Filename.check_suffix path ".prog") then err "source must be a `.prog`: `%s`" path;
+  if not (Sys.file_exists path) then err "no `.prog` at `%s`" path;
   let src = load_prog path in
   let src_lines = List.map (fun l -> replace "\r" "" l) (split_on "\n" src) in
   let f = parse_file src in
   (* [!!] THE PREAMBLE IS THE ROOT FILE'S, NOT THE `use`-EXPANDED TEXT'S.  `src`
      above is the EXPANDED source, in which a used library's header sits ABOVE
-     this file's -- so reading the preamble from it would give `10_DJ` the `code`
-     line of `01_primer` (which `10_DJ.qppm` must not carry) and give `modmult`
+     this file's -- so reading the preamble from it would give `DJ` the `code`
+     line of `primer` (which `DJ.qppm` must not carry) and give `modmult`
      both `cuccaro`'s and its own.  Re-read from the root file alone. *)
   let f =
     { f with
@@ -782,16 +879,23 @@ let compile_unit (nm : string) : string =
 " "" l) (split_on "
 " (read_file path))) }
   in
-  let f = resolve_bases f in
-  let f = resolve_rec_args f in
-  (* ★ CONTROL ELIMINATION.  `50_Shor.prog:139` wraps its modexp stage in `ctrl j:`,
-     which has no PPM image; `Ctrl_elim.descend` rewrites it and appends the `!ctl!`
-     twins it cites.  A file with no control comes back UNCHANGED. *)
-  let f = Ctrl_elim.descend f in
-  let f = materialize_reverses f in
+  (* P1.  A source with a well-formedness error is refused, with every error named. *)
+  (match Prog_check.errors (Prog_check.check_file ~source:src f) with
+   | [] -> ()
+   | ds -> err "%s" (String.concat "; " (List.map Prog_check.diag_string ds)));
+  let f = elaborate f in
+  (* P1 again, on what P2 produced: the control twins and the rewritten program. *)
+  (match Prog_check.errors (Prog_check.check_elaborated ~source:src f) with
+   | [] -> ()
+   | ds -> err "after elaboration: %s" (String.concat "; " (List.map Prog_check.diag_string ds)));
   let gs =
-    List.map (fun (g : gadget_decl) -> { qname = g.dname; qparams = g.dparams; qbody = to_ppm g.dbody }) f.fgadgets
+    List.map (fun (g : gadget_decl) -> { qname = g.dname; qparams = g.dparams; qbody = Passes.to_ppm g.dbody }) f.fgadgets
   in
   match f.fprograms with
   | [] -> assemble f src_lines gs Qppm_ast.Nop (Lit 0) (Lit 0) "program"
-  | d :: _ -> assemble f src_lines gs (to_ppm d.pbody) d.pqubits d.precords d.pname
+  | d :: _ -> assemble f src_lines gs (Passes.to_ppm d.pbody) d.pqubits d.precords d.pname
+
+let compile_unit (nm : string) : string =
+  trace_norm_metric := is_paper nm;
+  Fun.protect ~finally:(fun () -> trace_norm_metric := false)
+    (fun () -> compile_path (src_of nm))

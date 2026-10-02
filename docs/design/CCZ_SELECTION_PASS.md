@@ -1,0 +1,140 @@
+# Toffoli through one `|CCZ>` state: the selection rule `S-CCZ`
+
+Status (2026-10-02): plan. The owner chose this as the first general optimization pass of the
+`.prog` → `.qppm` front end (`docs/design/PROG_TO_QPPM_PASSES.md`). Nothing is implemented yet.
+The plan comes from a read-only study of the tree; importer counts are from a scan of `import`
+lines, and no build was run.
+
+## 1. What changes
+
+Today `CCX(a,b,t)` is `H t · ccz(a,b,t) · H t`, and `ccz` is seven depth-3 rotations. P5 selects
+each as an `Inject` template: one `|T>` state and two conditional `|Y+>` corrections. The audited
+papers consume one `|CCZ>` state per Toffoli instead.
+
+The pass is a P5 window rule, off by default. P3 and P4 are untouched. `d` is the run's
+distinctness list, and `ccz(a,b,c)` is the seven-rotation table of `PROG_TO_QPPM_PASSES.md` §3.3.
+
+```
+────────────── [S-Nil]          r ⇒S t     d ⊢ rs ⇒S* ts
+d ⊢ [] ⇒S* []                   ───────────────────────── [S-One]
+                                d ⊢ r :: rs ⇒S* t :: ts
+
+ccz ∈ opts     d ⊢ a≠b, a≠c, b≠c     d ⊢ rs ⇒S* ts
+────────────────────────────────────────────────────── [S-CCZ]
+d ⊢ ccz(a,b,c) ++ rs ⇒S* CczTel(a,b,c) :: ts
+```
+
+- The function `selectRun opts` is leftmost-greedy with `S-CCZ` first. Without the option it is
+  `map select`.
+- The relation is non-deterministic (`S-One` always applies), which suits translation validation.
+- **Contract:** on fresh clean sites, `CczTel(a,b,c)` realises `Π ccz(a,b,c) = CCZ` exactly.
+- The group is contiguous after P4: the merge only keeps a rotation, lowers it in place, or deletes
+  it with its partner, and it never merges at depth 3 (`ppmc.ml`, `merge_rots_aux`). Lean confirms
+  it for one Toffoli (`QParamSpecPPM/LocalGateMergeForms.lean:13-24`). Soundness does not depend on
+  contiguity; only the firing rate does.
+
+Why not a non-rotation leaf in RotIR: it breaks `Run.rots : List RotSym`, `dict_gate`,
+`mergeRun_is_flush_merge` and the admission `check`/`merged` every endpoint uses.
+
+## 2. The template
+
+Data `a, b, c`; three fresh sites `s, s+1, s+2` hold `|CCZ>`.
+
+```
+prepare |CCZ> -> anc[s]
+measure Z q[a] Z anc[s]   -> m[k]
+measure Z q[b] Z anc[s+1] -> m[k+1]
+measure Z q[c] Z anc[s+2] -> m[k+2]
+measure X anc[s] -> m[k+3]   measure X anc[s+1] -> m[k+4]   measure X anc[s+2] -> m[k+5]
+when m[k+3]: frame Z q[a]    when m[k+4]: frame Z q[b]    when m[k+5]: frame Z q[c]
+when m[k]:   cz(b,c) at (s+3, k+6)
+when m[k+1]: cz(a,c) at (s+6, k+12)
+when m[k+2]: cz(a,b) at (s+9, k+18)
+when m[k]:   when m[k+1]: frame Z q[c]
+when m[k]:   when m[k+2]: frame Z q[b]
+when m[k+1]: when m[k+2]: frame Z q[a]
+```
+
+`cz(u,v) at (s,k)` is three `Quarter` templates: `(−,Zu)` at `(s,k)`, `(−,Zv)` at `(s+1,k+2)`,
+`(+,ZuZv)` at `(s+2,k+4)`.
+
+The correction table: with outcomes `m_i` of `Z_qi Z_ai` and `x_i` of `X_ai`, the data receives
+
+`CCZ · CZ(b,c)^m1 · CZ(a,c)^m2 · CZ(a,b)^m3 · Z_a^(x1 ⊕ m2·m3) · Z_b^(x2 ⊕ m1·m3) · Z_c^(x3 ⊕ m1·m2)`
+
+up to a global sign. Every factor is diagonal and self-inverse, so the corrections are those
+factors. The operator identities are already proved in Lean (`Compile/Passes/CczAlgebra.lean`:
+`ccz_teleport`, `cz_diag3`, `fixups_shift`, `tRots_ccz`), and R1 records the same table as checked
+on all 64 branches (`compiler/lib/rules1.ml:1371-1379`).
+
+Demand of one Toffoli's CCZ part:
+
+| | Seven `Inject` | `CczTel` |
+|---|---|---|
+| Ancilla sites | 21 | 12 |
+| `m` records | 34 | 24 |
+| Magic states | 7 `|T>` | 1 `|CCZ>` |
+| `N_L` | 44 | 33 |
+| `N_T` | 7 | 1 |
+
+## 3. What exists, and the one expensive step
+
+- **Exists at source level:** the species (`Qppm_ast`, `QParamPPM/Ast.lean`), parser, printer, the
+  resource column (charged to `magic`), the noise class (`pT`), instantiation. The `.qec` lane
+  already reads a source `prepare |CCZ> -> anc[s]` as three sites `s, s+1, s+2`.
+- **Refused by the ground semantics:** the scoper (`QParamPPM/ScopedCalls.lean:76`) and
+  `prepCirc`/`allocCircAt` (`QParamPPM/ToCirc.lean:253-259`) return `none` for `cczState`. P6's
+  `claims` gives one site per preparation.
+- **The expensive step** is giving `prepare |CCZ>` a ground meaning (three sites, three resets,
+  `H³` then CCZ). `ToCirc` has 1,722 transitive importers, among them the three
+  `CliffordTChecks` (about 25 minutes each). The edit must replace only the `none` arms, so every
+  existing artifact keeps its meaning (none contains a `|CCZ>` today).
+
+## 4. Stages
+
+| # | Step | Size | Rebuild |
+|---|---|---|---|
+| 0 | Install `GroundMixed` (its `RotsSound` interface is what the leaf rule needs) | 474 lines, proved | leaf module |
+| 1 | OCaml: window rule in `pass_select.ml`, template in `ppmc.ml`/`pass_alloc.ml`, three-site claims in `ppm_ssa.ml`/`qppm_scope.ml`, `progc --ccz`, tests | ~250 | none |
+| 2 | Lean syntax: `Tmpl.cczTel`, `SelectRun`/`selectRun`/`selectRun_iff`, `cczAt`, `claims`, `inst_fits`, `compileWith*`; pin one small unit | ~450 | 85 modules |
+| 3 | Core semantics: `inlineAt`, `prepCirc`, `allocCircAt`, `mWidth`, repairs | ~60 + 100–300 | 1,722 modules |
+| 4 | Exact capsule: preparation, teleport, conditional CZ fix-ups, junk invisibility | 1,500–2,500 | new modules |
+| 5 | Leaf rule: `scopeL_cczTel`, `rotsSound_ccz`, generalised accumulator, `_with` endpoints | ~900 | ~60 modules |
+| 6 | Counts: `free_cczTel`, `inlineAt_count` repair | ~60 | small |
+| 7 | Per paper: regenerate, restate the pin, switch endpoints, re-check the noise pins | ~100 each | per paper |
+
+The pass stays optional throughout. `compile`, `compileK` and `compileGadgets` keep their text;
+`compileWith {}` equals them, so `ArtifactIsTheCompilation` holds for a paper until its artifact is
+regenerated with the option.
+
+## 5. What moves in the paper artifacts
+
+- **Bodies:** `cuccaroMAJ`, `cuccaroUMA`, `powerProduct`, `unaryQROMSegCoh` (GE2021 and CainXu2026);
+  the four `qcla*` levels (CainXu2026); `gidneyFirst`, `gidneyInterior`, `gidneyLast`,
+  `powerProduct` (Gidney2025).
+- **Numbers:** the resource rows of those gadgets and their callers, the `NL_*`/`NT_*` functions,
+  `N_L`, `N_T`, the loop pitches and footprints. `E`, `synthBits` and `tSynth` do not move.
+- **Not affected:** `Audit/*/Resource/**` reads the `.prog` files.
+- **Affected, older lane:** 55 modules of `Audit/CompilationApproximation_2026_09_05` read the paper
+  `.qppm` files, and that lane's resource checker refuses CCZ bodies.
+- **Downstream:** the `.qec` and `.sysprog` artifacts derive from the `.qppm`. With a source-level
+  CCZ the `.qec` lane's own `fuse-ccz` matcher no longer fires; its behaviour on paper-sized
+  artifacts is untested.
+
+## 6. Open decisions
+
+- **Resource column.** `magic` would count CCZ states beside T states. A separate column changes
+  the row grammar. Default taken here: keep the four columns for the first switch and document the
+  meaning.
+- **Noise rate.** A CCZ state is charged `pT` today. A separate rate changes the noise header.
+  Default: keep `pT`.
+- **Older lane.** When a paper's canonical artifact switches, its
+  `CompilationApproximation_2026_09_05` readers must point at a frozen copy or be retired.
+
+## 7. Risks
+
+- The wall-clock cost of rebuilding 1,722 modules is not measured.
+- Stage 4 is the bulk of the proof work: the bridge from the allocator's measurement commands to
+  the `CczAlgebra` operator forms is new.
+- Scoper keys are syntactic: `a+1` must match after instantiation. This is fine at ground level and
+  untested for the symbolic scoper.

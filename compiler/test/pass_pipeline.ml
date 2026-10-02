@@ -1,0 +1,133 @@
+(* The pass-structured front end (docs/design/PROG_TO_QPPM_PASSES.md).
+
+   1. P3–P6 compose on programs exercising every rule of every pass, and every
+      rotation IR is run-maximal.  (The text oracle is `progc --check`: the stored
+      artifacts, which Lean pins to its own pass chain.)
+   2. The allocation contract (P6) holds on the ground unfolding at several
+      parameter points, including a loop whose per-trip footprint depends on an
+      outer binder; and it FAILS on a hand-broken allocation (anti-vacuity).
+   3. P1 accepts the positive programs and refuses one negative control per
+      defect class. *)
+
+open Formalrv_compile
+
+let fail fmt = Printf.ksprintf failwith fmt
+let parse src = Progc.elaborate (Prog.parse_file src)
+
+let bodies (f : Prog.prog_file) =
+  List.map (fun (g : Prog.gadget_decl) -> (g.dname, g.dbody)) f.fgadgets
+  @ List.map (fun (p : Prog.prog_decl) -> ("program", p.pbody)) f.fprograms
+
+let header = "params n, k\nmap id()(i) = i\n"
+
+let positives =
+  [ ( "leaf table and merges"
+    , header
+      ^ "program[q: 4]:\n  X(0)\n  CX(0, 1)\n  CX(0, 1)\n  H(2)\n  H(2)\n  CCX(0, 1, 2)\n\
+        \  Rz(3, 0)\n  Rz(3, 1)\n  Rz(3, 2)\n  Rz(3, 5)\n  Rz(3, n)\n  CZ(0, 1)\n" )
+  ; ( "measurement, guards and three loop kinds"
+    , header
+      ^ "gadget body[q: n + 1, c: n](n):\n  for 0 <= i < n:\n    H(i)\n    CX(i, n)\n\
+        \    measure n -> c[i]\n    when c[i]:\n      X(n)\n      CCX(0, 1, n)\n\
+        \  for n > j >= 0:\n    Rz(j, 2)\n  for 0 <= t < n headfirst:\n    CCX(t, t + 1, n)\n\
+         program[q: n + 1, c: n]:\n  body(n) @ id()\n" )
+  ; ( "binder-dependent footprint"
+    , header
+      ^ "gadget tri[q: n + 3](n):\n  for 0 <= i < n:\n    for 0 <= j < i:\n      CCX(0, 1, 2)\n\
+        \    H(n)\n" )
+  ; ( "parameter branch"
+    , header
+      ^ "gadget sel[q: 3](k):\n  if (k >> 0) % 2 = 1:\n    CCX(0, 1, 2)\n  else:\n    H(0)\n\
+        \    Rz(1, 2)\n  CCX(0, 1, 2)\n" )
+  ; ( "calls and uncompute"
+    , header
+      ^ "gadget pair[q: 3](a, b, t):\n  CCX(a, b, t)\n  CX(a, b)\n\
+         program[q: 3]:\n  pair(0, 1, 2) @ id()\n  H(0)\n  uncompute pair(0, 1, 2) @ id()\n" )
+  ; ( "record parity guard"
+    , header
+      ^ "program[q: 3, c: 3]:\n  measure 0 -> c[0]\n  measure 1 -> c[1]\n\
+        \  when \xe2\x8a\x95 i < 2 . (c[i] \xe2\x88\xa7 (5 >> i) % 2 = 1):\n    CCX(0, 1, 2)\n    H(0)\n" ) ]
+
+let witnesses = [ [ ("n", 0); ("k", 0) ]; [ ("n", 1); ("k", 1) ]; [ ("n", 3); ("k", 0) ]; [ ("n", 5); ("k", 3) ] ]
+
+let () =
+  let agree = ref 0 and ssa = ref 0 in
+  List.iter
+    (fun (name, src) ->
+      let f = parse src in
+      List.iter
+        (fun (bn, c) ->
+          let passes = Passes.to_ppm c in
+          if not (Pass_ir.run_maximal (Pass_dict.run c)) then
+            fail "%s / %s: rotation IR is not run-maximal" name bn;
+          incr agree;
+          List.iter
+            (fun env ->
+              let r = Ppm_ssa.check env passes in
+              if not (Ppm_ssa.ok r) then
+                fail "%s / %s: allocation contract violated: %s" name bn (Ppm_ssa.describe r);
+              incr ssa)
+            witnesses)
+        (bodies f);
+      match Prog_check.errors (Prog_check.check_file ~source:src (Prog.parse_file src)) with
+      | [] -> ()
+      | d :: _ -> fail "%s: P1 refused a good program: %s" name (Prog_check.diag_string d))
+    positives;
+  (* Anti-vacuity: the validator must see a broken allocation.  Re-prepare the
+     first site of a quarter rotation inside a loop at a trip-independent index. *)
+  let f = parse (List.assoc "measurement, guards and three loop kinds" positives) in
+  let g = List.assoc "body" (bodies f) in
+  let broken =
+    Qppm_ast.map_exprs (fun e -> e) (Passes.to_ppm g)
+    |> fun p ->
+    let rec clobber (p : Qppm_ast.ast) : Qppm_ast.ast =
+      match p with
+      | Qppm_ast.PrepMagic (sp, _) -> Qppm_ast.PrepMagic (sp, Gexpr.Lit 0)
+      | Qppm_ast.App (a, b) -> Qppm_ast.App (clobber a, clobber b)
+      | Qppm_ast.ForRange (v, lo, hi, b) -> Qppm_ast.ForRange (v, lo, hi, clobber b)
+      | Qppm_ast.Cond (c, b) -> Qppm_ast.Cond (c, clobber b)
+      | x -> x
+    in
+    clobber p
+  in
+  if Ppm_ssa.ok (Ppm_ssa.check [ ("n", 3) ] broken) then
+    fail "the allocation validator accepted a body that prepares anc[0] repeatedly";
+  (* P1 negative controls: one per defect class. *)
+  let negatives =
+    [ ("unbound variable", header ^ "program[q: 2]:\n  X(zz)\n")
+    ; ("undefined gadget", header ^ "program[q: 2]:\n  nothere(0) @ id()\n")
+    ; ("arity", header ^ "gadget g[q: 1](a):\n  X(a)\nprogram[q: 1]:\n  g(0, 1) @ id()\n")
+    ; ("identical operands", header ^ "program[q: 2]:\n  CX(1, 1)\n")
+    ; ("same wire", header ^ "program[q: 3]:\n  CCX(0, 2, 1 + 1)\n")
+    ; ("symbolic identical operands", header ^ "gadget g[q: n](n, i):\n  CX(i, i)\n")
+    ; ("duplicate gadget", header ^ "gadget g[q: 1](a):\n  X(a)\ngadget g[q: 1](a):\n  X(a)\n")
+    ; ("duplicate formal", header ^ "gadget g[q: 1](a, a):\n  X(a)\n")
+    ; ("reserved formal", header ^ "gadget g[q: 1](rv_a):\n  X(rv_a)\n")
+    ; ("binder in lower bound", header ^ "gadget g[q: n](n):\n  for i <= i < n:\n    X(i)\n")
+    ; ("control over a measurement", header ^ "program[q: 2, c: 1]:\n  ctrl 0:\n    measure 1 -> c[0]\n")
+    ; ("control is an operand", header ^ "program[q: 2]:\n  ctrl 0:\n    X(0)\n")
+    ; ("undeclared array", header ^ "program[q: 2]:\n  X(T[0])\n")
+    ; ( "control needing the outer scratch wire"
+      , header ^ "program[q: 4]:\n  ctrl 3:\n    CCX(0, 1, 2)\n" )
+    ; ( "two record bases"
+      , header ^ "gadget g[q: 2, c: 2](r, s):\n  measure 0 -> c[r]\n  measure 1 -> c[s]\n" )
+    ; ( "record index off the record base"
+      , header ^ "gadget g[q: 2, c: 2](r):\n  measure 0 -> c[r]\n  measure 1 -> c[1]\n" )
+    ; ( "record base passed on beside another"
+      , header
+        ^ "gadget h[q: 1, c: 1](r):\n  measure 0 -> c[r]\n"
+        ^ "gadget g[q: 2, c: 2](r, s):\n  measure 1 -> c[s]\n  h(r) @ id()\n" ) ]
+  in
+  List.iter
+    (fun (what, src) ->
+      match Prog_check.errors (Prog_check.check_file ~source:src (Prog.parse_file src)) with
+      | [] -> fail "P1 accepted the negative control `%s`" what
+      | _ -> ())
+    negatives;
+  (* Obligations are recorded, not refused. *)
+  let obl = Prog_check.check_file (Prog.parse_file (header ^ "gadget g[q: n](a, b):\n  CX(a, b)\n")) in
+  if Prog_check.errors obl <> [] || Prog_check.obligations obl = [] then
+    fail "a symbolic CX must yield an obligation `a != b`, not an error";
+  Printf.printf
+    "pass pipeline: %d bodies compiled; %d allocation checks; %d P1 negative controls refused\n"
+    !agree !ssa (List.length negatives)

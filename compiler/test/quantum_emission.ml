@@ -17,7 +17,7 @@ let () =
   check "suffix follows the complete multiline assertion"
     (post exact = "{{ |0⟩_q[0] ⊗ |0⟩_q[1,dim) }}  within ||.|| <= compilerE");
   check "exact zero is byte-preserving"
-    (Progc.spec_lines Ppmc.zero_counts multiline = multiline @ Progc.compilation_checks);
+    (Progc.spec_lines Ppmc.zero_counts multiline = multiline);
   let inherited = Progc.annotate_quantum "sourceE" multiline in
   let composed = Progc.spec_lines ~continuity:"L" approx inherited in
   check "source quantum allowance is retained with explicit continuity"
@@ -60,7 +60,7 @@ let () =
     "ensures {{ |0⟩_q[0] }} within ||.|| <= sourceE";
     "outcomes Pr[ c[0] = 0 ] = 1 within"; "probability <= sourceP"] in
   let probability_output = Progc.spec_lines ~continuity:"L" ~readout_continuity:"a + b" approx probability in
-  let approximate_body = Ppmc.to_ppm (Prog.CRz (Lit 0, Lit 4)) in
+  let approximate_body = Passes.to_ppm (Prog.CRz (Lit 0, Lit 4)) in
   let assembled_probability = Progc.assemble f (header :: "spec program:" :: List.map (fun line -> "  " ^ line) probability)
     [] approximate_body (Lit 1) (Lit 1) "program" in
   check "assembly declares separate resource and readout continuity inputs"
@@ -94,11 +94,11 @@ let () =
       put (Filename.concat output (stem ^ ".exact.lines")) emitted;
       put (Filename.concat output (stem ^ ".inherited.lines")) composed;
       Printf.printf "actual source %s: multiline exact/inherited controls passed\n" stem)
-      ["50_Shor-program", "Audit/Vanilla/50_Shor.prog", "shor";
-       "70_Gidney2025-program", "Audit/Gidney2025/70_Gidney2025.prog", "gidney2025";
-       "70_Gidney2025-gGradientPrep", "Audit/Gidney2025/70_Gidney2025.prog", "gGradientPrep";
-       "80_CainXu2026-program", "Audit/CainXu2026/80_CainXu2026.prog", "cainxu2026";
-       "80_CainXu2026-cxIQFT", "Audit/CainXu2026/80_CainXu2026.prog", "cxIQFT"];
+      ["Shor-program", "Audit/Vanilla/Shor.prog", "shor";
+       "Gidney2025-program", "Audit/Gidney2025/Gidney2025.prog", "gidney2025";
+       "Gidney2025-gGradientPrep", "Audit/Gidney2025/Gidney2025.prog", "gGradientPrep";
+       "CainXu2026-program", "Audit/CainXu2026/CainXu2026.prog", "cainxu2026";
+       "CainXu2026-cxIQFT", "Audit/CainXu2026/CainXu2026.prog", "cxIQFT"];
     let source = Progc.load_prog (Filename.concat root
       "Audit/CompilationApproximation_2026_09_05/ScopedInheritedRz.prog") in
     let lines = List.assoc "program" (Prog.spec_blocks (Prog.split_on "\n" source)) in

@@ -32,7 +32,7 @@ let range n = List.init n Fun.id
 let h = CH (Lit 0)
 let followed loop = CSeq (loop,h)
 let check_output name env expected source =
-  let a,m = addresses env (Ppmc.to_ppm source) in
+  let a,m = addresses env (Passes.to_ppm source) in
   check (name ^ " ancilla sites") (a = range (3*expected));
   check (name ^ " SSA records") (m = range (6*expected))
 
@@ -49,14 +49,14 @@ let () =
     (followed (CForRange ("i",Lit 1,Lit 3,
       CForRange ("j",Lit 0,Var "n",h))));
   List.iter (fun loop ->
-    match Ppmc.to_ppm (followed loop) with
+    match Passes.to_ppm (followed loop) with
     | _ -> failwith "loop allocation: captured lower bound was accepted"
     | exception Ppmc.Refuse msg ->
         check "captured lower-bound refusal explains rename"
           (List.length (Prog.split_on "Rename the loop binder" msg) = 2))
     [CForRange ("i",Var "i",Lit 3,h);
      CForRangeH ("i",Add (Var "i",Lit 1),Lit 4,h)];
-  (match Ppmc.to_ppm
+  (match Passes.to_ppm
       (CSeq (CForRange ("j",Lit 0,Var "n",h),
         CForRange ("n",Lit 0,Lit 2,h))) with
    | _ -> failwith "loop allocation: captured incoming resource base was accepted"
@@ -73,7 +73,7 @@ let () =
   check "division across zero has a nonzero ceiling" (bounded inverse = 1);
   check "division across zero has zero lower bound"
     (bounded (Sub (Lit 2, inverse)) = 2);
-  let a,m = addresses [] (Ppmc.to_ppm
+  let a,m = addresses [] (Passes.to_ppm
     (followed (CForRange ("i",Lit 0,Lit 2,
       CForRange ("j",Lit 0,inverse,h))))) in
   check "varying division-loop ancillas are distinct"
