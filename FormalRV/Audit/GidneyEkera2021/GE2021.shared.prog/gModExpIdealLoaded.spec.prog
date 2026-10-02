@@ -1,0 +1,56 @@
+spec gModExpIdealLoaded:
+  ∀α .
+  requires  0 < numMults  ∧  0 < numWinMul  ∧  0 < wExp  ∧  0 < wMul
+            ∧  numWinMul = ceilDiv(vwWidth(bits, gSep, pieceLen), wMul)
+            ∧  pBase + regWidth(bits, gSep, pieceLen) ≤ wBase
+            ∧  wBase + regWidth(bits, gSep, pieceLen) ≤ outBase
+            ∧  outBase + outWidth(bits, gSep, pieceLen) ≤ addrZone
+            ∧  addrZone + zoneStride(wExp, wMul) ≤ expWire
+            ∧  expWire + numMults*wExp ≤ ctrl  ∧  ctrl < dim
+            ∧  ctrl < cb
+            ∧  cb + measLaChain(wExp, wMul, W, numMults, numWinMul) ≤ dim
+            ∧  0 < bits  ∧  0 < gSep  ∧  gSep < pieceLen  ∧  pieceLen < 2*gSep
+            ∧  0 < W  ∧  W ≤ gSep*pieceCount(bits, gSep)
+            ∧ tSize = 2^(wExp + wMul)
+            ∧ (∀ m < numMults . ∀ pass < 2 . ∀ k < numWinMul . ∀ a < 2^(wExp + wMul) .
+                 0 ≤ T[((2*m + pass)*numWinMul + k)*tSize + a]
+                 ∧ T[((2*m + pass)*numWinMul + k)*tSize + a] < 2^W)
+            ∧ (∀ m < numMults . ∀ pass < 2 . ∀ k < numWinMul . ∀ i < W . ∀ lo < 2^halfLo(wExp + wMul) .
+                 Tbar[((2*m + pass)*numWinMul + k)*tSize*(W*2^halfLo(wExp + wMul))
+                        + i*2^halfLo(wExp + wMul) + lo]
+                   = gePhaseWord(wExp + wMul, ((2*m + pass)*numWinMul + k)*tSize, i, lo))
+  assumes   {{ Σ z < 2^dim . α(z)
+                 * |setReg(setReg(setReg(setReg(setReg(setReg(z, pBase + pieceCount(bits, gSep)*pieceLen, pieceCount(bits, gSep), 0),
+                                   wBase + pieceCount(bits, gSep)*pieceLen, pieceCount(bits, gSep), 0),
+                                   outBase, outWidth(bits, gSep, pieceLen), 0),
+                            addrZone, zoneStride(wExp, wMul), 0),
+                     ctrl, 1, 1),
+              cb, measLaChain(wExp, wMul, W, numMults, numWinMul), 0)⟩_q[0, dim) }}
+  ensures   {{ Σ z < 2^dim . α(z)
+                 * (|setReg(setReg(setReg(setReg(setReg(setReg(setReg(z, pBase + pieceCount(bits, gSep)*pieceLen, pieceCount(bits, gSep), 0),
+                                   wBase + pieceCount(bits, gSep)*pieceLen, pieceCount(bits, gSep), 0),
+                                   outBase, outWidth(bits, gSep, pieceLen), 0),
+                            addrZone, zoneStride(wExp, wMul), 0),
+                     ctrl, 1, 1),
+                     pBase, pieceCount(bits, gSep)*pieceLen, rwModState(numMults, bits, gSep, pieceLen, wExp, wMul, getReg(z, pBase, pieceCount(bits, gSep)*pieceLen), getReg(z, wBase, pieceCount(bits, gSep)*pieceLen),
+                                 getReg(z, expWire, numMults*wExp), numWinMul, tSize)%2^(pieceCount(bits, gSep)*pieceLen)),
+              wBase, pieceCount(bits, gSep)*pieceLen, rwModState(numMults, bits, gSep, pieceLen, wExp, wMul, getReg(z, pBase, pieceCount(bits, gSep)*pieceLen), getReg(z, wBase, pieceCount(bits, gSep)*pieceLen),
+                                 getReg(z, expWire, numMults*wExp), numWinMul, tSize)//2^(pieceCount(bits, gSep)*pieceLen))⟩_q[0, cb)
+                    ⊗ |setReg(setReg(setReg(setReg(setReg(setReg(setReg(z, pBase + pieceCount(bits, gSep)*pieceLen, pieceCount(bits, gSep), 0),
+                                   wBase + pieceCount(bits, gSep)*pieceLen, pieceCount(bits, gSep), 0),
+                                   outBase, outWidth(bits, gSep, pieceLen), 0),
+                            addrZone, zoneStride(wExp, wMul), 0),
+                     ctrl, 1, 1),
+                     pBase, pieceCount(bits, gSep)*pieceLen, rwModState(numMults, bits, gSep, pieceLen, wExp, wMul, getReg(z, pBase, pieceCount(bits, gSep)*pieceLen), getReg(z, wBase, pieceCount(bits, gSep)*pieceLen),
+                                 getReg(z, expWire, numMults*wExp), numWinMul, tSize)%2^(pieceCount(bits, gSep)*pieceLen)),
+              wBase, pieceCount(bits, gSep)*pieceLen, rwModState(numMults, bits, gSep, pieceLen, wExp, wMul, getReg(z, pBase, pieceCount(bits, gSep)*pieceLen), getReg(z, wBase, pieceCount(bits, gSep)*pieceLen),
+                                 getReg(z, expWire, numMults*wExp), numWinMul, tSize)//2^(pieceCount(bits, gSep)*pieceLen))
+                         >> (cb + measLaChain(wExp, wMul, W, numMults, numWinMul))⟩_q[cb + measLaChain(wExp, wMul, W, numMults, numWinMul), dim)) }}
+  outcomes  none
+  resource  { toffoli: toffLaChain(wExp, wMul, bits, gSep, pieceLen, numMults, numWinMul),
+              t: 7*toffLaChain(wExp, wMul, bits, gSep, pieceLen, numMults, numWinMul),
+              clifford: cliffLaChain(wExp, wMul, W, bits, gSep, pieceLen,
+                                     numMults, numWinMul, tSize),
+              rot: 0,
+              meas: measLaChain(wExp, wMul, W, numMults, numWinMul) }
+

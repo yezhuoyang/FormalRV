@@ -1,0 +1,194 @@
+{
+  "generated_at": "2026-09-21T16:05:08.513760+00:00",
+  "full_paper_validations_complete": 0,
+  "formal_proof": false,
+  "new_qparamqec_primitive": false,
+  "canonical_paper_stages_modified": false,
+  "implementation": "Optional prepare_qec --select-record-writers, composable with --inline-gadget.",
+  "syntax": "Existing natural-index equality and zero-or-one-trip ForRange around ordinary CondFrame/Guard.",
+  "supported": [
+    "newest scalar alias selection",
+    "scalar-conditional writer presence",
+    "single injective affine loop membership, using actual lower bound",
+    "separate allocation depth per candidate",
+    "retained-call export substitution"
+  ],
+  "restrictions": [
+    "single Pauli-frame consumer body",
+    "established producer on every selected path",
+    "32 uncertain candidates per read",
+    "runtime-guard and loop-carried barriers preserved",
+    "nested or ambiguously ordered loop exports refused",
+    "native-plan certificate exporter explicitly refuses this mode"
+  ],
+  "source_assumptions_added": false,
+  "fixture_restoration": {
+    "restored_file": "compiler/test/fixtures/translation/RecordSelection.qppm",
+    "restored_sha256": "087e8ef493121bfbdf51ea2ec49678499165c6f7a75b4499ef029f145b6627e8",
+    "new_fixture": "compiler/test/fixtures/translation/ScalarRecordWriters.qppm",
+    "new_fixture_sha256": "09b8c462848423e84a7708c111585a12ad3a28ae0a133f623d27a56f7930b873",
+    "source_copy": "compiler/_build_resource_continuation/default/test/fixtures/translation/RecordSelection.qppm",
+    "interpretation": "Restored original fixture bytes after new-fixture filename collision; no production or test assertion workaround."
+  },
+  "checks": {
+    "independent_source_target_record_traces": 12064,
+    "compiler_dune_runtest_exit": 0,
+    "public_pipeline_methods": 7,
+    "public_suite_seconds": 71.634,
+    "new_public_record_selection_parameter_cases": 6,
+    "public_scope": "All seven borrowed-maintenance module methods; ordinary and compact SysProg compared with native and literal VMs. No rerun of the historical 929-method root suite.",
+    "trace_scope": "Exact classical record transport and conditional-frame traces; assumes corresponding source/target logical measurement outcomes, not a quantum measurement implementation proof.",
+    "audit_layout": {
+      "status": "PASS",
+      "paper_folders": 8,
+      "errors": []
+    }
+  },
+  "full_gidney_attempt": {
+    "generated_at": "2026-09-21T15:52:42.979929+00:00",
+    "command": [
+      "C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_build_three_paper_preflight\\default\\bin\\prepare_qec.exe",
+      "C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\three_paper_pipeline\\Gidney2025.current_source.qppm",
+      "--code",
+      "surface",
+      "--distance",
+      "25",
+      "--select-record-writers",
+      "--zero-on-skip",
+      "gLoop4Step:mxDescending",
+      "-o",
+      "C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\three_paper_pipeline\\Gidney2025.record_selection.qec",
+      "--inline-gadget",
+      "gUnloop3Step",
+      "--inline-gadget",
+      "gUnloop3HalfA",
+      "--inline-gadget",
+      "gUnloop3HalfB",
+      "--inline-gadget",
+      "gUnloop3Round",
+      "--inline-gadget",
+      "gUnloop3Rounds",
+      "--inline-gadget",
+      "gUnloop3",
+      "--inline-gadget",
+      "gOnePrime",
+      "--inline-gadget",
+      "gPrimes",
+      "--inline-gadget",
+      "gApproxModexp"
+    ],
+    "compiler_sha256": "c71acf6b0de8416244bc1d986a64dc29e2bae548d188ed7f82e64e551c6ece56",
+    "qppm_sha256": "80c2a771225336d3351e52991b20e7892c3f98727ce984e939e80ce1e59e93b8",
+    "authored_source_sha256": "2caf1b6a96006eb19695d1f7a5fe83274f37feacdd2b07da5616a03d5ee63ae3",
+    "full_paper_validation": false,
+    "formal_proof": false,
+    "status": "REFUSED",
+    "exit_code": 1,
+    "wall_seconds": 1.316,
+    "inputs_unchanged": true,
+    "diagnostic_tail": "y: source outcome c[top + qecInline45*(W1*(2^w1 - w1 + 2*D - 2) + (D - cl)*(D + cl - 2) + (2^(2*w3) - 2*w3 - 1 + (W3a - 2)*(W3b*(2^(2*w3) - 2*w3 + 3*ell) + ell + 1) + ell + 1) + W4*(2*(2^w4 - w4) + 5*f + 2^(w4/2) + 2^(w4 - w4/2) - w4) + ((W3a - 2)*(2*W3b*(2*(2^(2*w3) - 2*w3 - 1) + 5*ell + 5 + 2*(2^w3 - w3 - 1))) + 2*ell + 2 + 2*(2^w3 - w3 - 1)) + (D - cl)*(D + cl - 2)) + W1*(2^w1 - w1 + 2*D - 2) + (D - cl)*(D + cl - 2) + (2^(2*w3) - 2*w3 - 1 + (W3a - 2)*(W3b*(2^(2*w3) - 2*w3 + 3*ell) + ell + 1) + ell + 1) + W4*(2*(2^w4 - w4) + 5*f + 2^(w4/2) + 2^(w4 - w4/2) - w4) + qecInline48*(2*W3b*(2*(2^(2*w3) - 2*w3 - 1) + 5*ell + 5 + 2*(2^w3 - w3 - 1))) + qecInline52*(2*(2^(2*w3) - 2*w3 - 1) + 5*ell + 5 + 2*(2^w3 - w3 - 1)) + (recBase + qecInline45*((W3a - 2)*W3b + 2) + (W3a - 2)*W3b - (top + qecInline45*(W1*(2^w1 - w1 + 2*D - 2) + (D - cl)*(D + cl - 2) + (2^(2*w3) - 2*w3 - 1 + (W3a - 2)*(W3b*(2^(2*w3) - 2*w3 + 3*ell) + ell + 1) + ell + 1) + W4*(2*(2^w4 - w4) + 5*f + 2^(w4/2) + 2^(w4 - w4/2) - w4) + ((W3a - 2)*(2*W3b*(2*(2^(2*w3) - 2*w3 - 1) + 5*ell + 5 + 2*(2^w3 - w3 - 1))) + 2*ell + 2 + 2*(2^w3 - w3 - 1)) + (D - cl)*(D + cl - 2)) + W1*(2^w1 - w1 + 2*D - 2) + (D - cl)*(D + cl - 2) + (2^(2*w3) - 2*w3 - 1 + (W3a - 2)*(W3b*(2^(2*w3) - 2*w3 + 3*ell) + ell + 1) + ell + 1) + W4*(2*(2^w4 - w4) + 5*f + 2^(w4/2) + 2^(w4 - w4/2) - w4) + qecInline48*(2*W3b*(2*(2^(2*w3) - 2*w3 - 1) + 5*ell + 5 + 2*(2^w3 - w3 - 1))) + qecInline52*(2*(2^(2*w3) - 2*w3 - 1) + 5*ell + 5 + 2*(2^w3 - w3 - 1))))] may alias a newer write (nested loop output has no single-trip export; writer top + qecInline45*(W1*(2^w1 - w1 + 2*D - 2) + (D - cl)*(D + cl - 2) + (2^(2*w3) - 2*w3 - 1 + (W3a - 2)*(W3b*(2^(2*w3) - 2*w3 + 3*ell) + ell + 1) + ell + 1) + W4*(2*(2^w4 - w4) + 5*f + 2^(w4/2) + 2^(w4 - w4/2) - w4) + ((W3a - 2)*(2*W3b*(2*(2^(2*w3) - 2*w3 - 1) + 5*ell + 5 + 2*(2^w3 - w3 - 1))) + 2*ell + 2 + 2*(2^w3 - w3 - 1)) + (D - cl)*(D + cl - 2)) + W1*(2^w1 - w1 + 2*D - 2) + (D - cl)*(D + cl - 2) + (2^(2*w3) - 2*w3 - 1 + (W3a - 2)*(W3b*(2^(2*w3) - 2*w3 + 3*ell) + ell + 1) + ell + 1) + W4*(2*(2^w4 - w4) + 5*f + 2^(w4/2) + 2^(w4 - w4/2) - w4) + qecInline48*(2*W3b*(2*(2^(2*w3) - 2*w3 - 1) + 5*ell + 5 + 2*(2^w3 - w3 - 1))) + qecInline52*(2*(2^(2*w3) - 2*w3 - 1) + 5*ell + 5 + 2*(2^w3 - w3 - 1)) + (2^qecInline43 - 1)*2^(2*w3 - qecInline43) - qecInline43 + (qecInline44 - 1) with 1 <= qecInline44 < 2^(2*w3 - 1 - qecInline43)); selecting its latest value requires proven index separation or last-writer/SSA phi resolution\")\r\n"
+  },
+  "default_path_recheck": [
+    {
+      "paper": "GE2021",
+      "command": [
+        "C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_build_three_paper_preflight\\default\\bin\\prepare_qec.exe",
+        "C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\three_paper_pipeline\\GE2021.qppm",
+        "--code",
+        "surface",
+        "--distance",
+        "27",
+        "-o",
+        "C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\three_paper_pipeline\\GE2021.record_selection_default.qec"
+      ],
+      "compiler_sha256": "c71acf6b0de8416244bc1d986a64dc29e2bae548d188ed7f82e64e551c6ece56",
+      "source_sha256": "c6cc47e034ae63e560b65d3063f32174ee3ccc147c55cf33c1cdbcd127c1d7d6",
+      "full_paper_validation": false,
+      "exit_code": 0,
+      "wall_seconds": 2.47,
+      "inputs_unchanged": true,
+      "output_sha256": "34f0513f07ffd7e425611386ed7e3b15831bc68871dbba714e32ae4c44720e5a",
+      "output_bytes": 576892,
+      "byte_identical_to_previous": true
+    },
+    {
+      "paper": "Gidney2025",
+      "command": [
+        "C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_build_three_paper_preflight\\default\\bin\\prepare_qec.exe",
+        "C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\three_paper_pipeline\\Gidney2025.current_source.qppm",
+        "--code",
+        "surface",
+        "--distance",
+        "25",
+        "-o",
+        "C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\three_paper_pipeline\\Gidney2025.current_source.record_selection_default.qec",
+        "--zero-on-skip",
+        "gLoop4Step:mxDescending"
+      ],
+      "compiler_sha256": "c71acf6b0de8416244bc1d986a64dc29e2bae548d188ed7f82e64e551c6ece56",
+      "source_sha256": "80c2a771225336d3351e52991b20e7892c3f98727ce984e939e80ce1e59e93b8",
+      "full_paper_validation": false,
+      "exit_code": 1,
+      "wall_seconds": 5.194,
+      "inputs_unchanged": true,
+      "diagnostic_tail": "Reading complete QPPM source C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\three_paper_pipeline\\Gidney2025.current_source.qppm\r\nPreparing QEC using Surface [[625,1,25]], 53 source gadgets\r\nSource semantic contract required: in gLoop4Step, C outputs of guarded mxDescending calls are zero when their guard is skipped. This is a compilation assumption, not a discharged proof.\r\nQEC input preparation refused: Formalrv_compile.Rules1.Refuse1(\"program body: call `gApproxModexp`: THE CALLEE ITSELF DID NOT LOWER \\226\\128\\148 call `gPrimes`: THE CALLEE ITSELF DID NOT LOWER \\226\\128\\148 call `gOnePrime`: THE CALLEE ITSELF DID NOT LOWER \\226\\128\\148 call `gUnloop3`: THE CALLEE ITSELF DID NOT LOWER \\226\\128\\148 call `gUnloop3Rounds`: THE CALLEE ITSELF DID NOT LOWER \\226\\128\\148 call `gUnloop3Round`: THE CALLEE ITSELF DID NOT LOWER \\226\\128\\148 call `gUnloop3HalfA`: THE CALLEE ITSELF DID NOT LOWER \\226\\128\\148 call `gUnloop3Step`: THE CALLEE ITSELF DID NOT LOWER \\226\\128\\148 source outcome c[qecParam25 + rOff] may alias a newer write (source index qecParam25 + 2^(2*w3) - 2*w3 - 1 + 2*ell + 1 + ell); selecting its latest value requires proven index separation or last-writer/SSA phi resolution\")\r\n"
+    }
+  ],
+  "remaining": "Full Gidney reaches a nested lookup-record export with two producer binders. The one-binder export cannot safely identify it. Source preconditions are not assumed. Cold-storage/yoke composition remains missing.",
+  "files": [
+    {
+      "path": "compiler/lib/rules1.ml",
+      "sha256": "8c5676acaad66fb4ac162d28b1df258fb0c8b1353cca2f86f2ca89221877d4ec"
+    },
+    {
+      "path": "compiler/bin/prepare_qec.ml",
+      "sha256": "599603d53ae349f359bd35b195d85f3170894d259726fa5a23bb9b5d4d41a269"
+    },
+    {
+      "path": "compiler/test/record_selection.ml",
+      "sha256": "d03540983a9c516c7e23c9153918b8647da69843989d8612e17fdd2262208c33"
+    },
+    {
+      "path": "compiler/test/dune",
+      "sha256": "21f5d9a285f0b58f421c141ad0f7f637d1a77c9e06fa230b89bc84cf1551cfa1"
+    },
+    {
+      "path": "compiler/test/call_export_capture.ml",
+      "sha256": "a16b6a6eea29dae7a731baef1254551ccef49cd5c32880197c59acbb078029db"
+    },
+    {
+      "path": "compiler/test/source_effects.ml",
+      "sha256": "9aeec229d20d963337eb4af05d9e19a6937a4aee6a516be69a1c675b4c3d2109"
+    },
+    {
+      "path": "compiler/test/fixtures/translation/ScalarRecordWriters.qppm",
+      "sha256": "09b8c462848423e84a7708c111585a12ad3a28ae0a133f623d27a56f7930b873"
+    },
+    {
+      "path": "ftq_vm/test_borrowed_maintenance.py",
+      "sha256": "aae3be42995fa7b27da4e8d103d98fab462e5349dc7e4484fbff8141533b4093"
+    }
+  ],
+  "evidence": [
+    {
+      "path": "compiler/_scratch/three_paper_pipeline/record_selection_final_traces.log",
+      "sha256": "43dbe4ed07e1ba7d9af9267ca80837b30bb1edddbe1a6e46999f0b873277ee13"
+    },
+    {
+      "path": "compiler/_scratch/three_paper_pipeline/record_selection_compiler_suite.log",
+      "sha256": "d67b7c08b4d5a76474a5d27eeb1dff274a80971f50649d0e0d2476cbd8cd6bab"
+    },
+    {
+      "path": "compiler/_scratch/three_paper_pipeline/record_selection_public_test.log",
+      "sha256": "ed387f196ce267a0ce0cef9d71a7ff926f6250fadc9882cc3c320a8677fc23bc"
+    },
+    {
+      "path": "compiler/_scratch/three_paper_pipeline/record_selection_public_suite.log",
+      "sha256": "6e04949f21879a3183797ddb1449070f75a4e98da8a88bca012cd2861461ecb5"
+    },
+    {
+      "path": "compiler/_scratch/three_paper_pipeline/record_selection_layout.json",
+      "sha256": "5288b4a4546851da259377005339d50383b903337d71a7d133537680d8d83fd6"
+    }
+  ]
+}

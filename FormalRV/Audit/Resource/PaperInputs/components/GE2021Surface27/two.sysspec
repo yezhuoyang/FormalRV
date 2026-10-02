@@ -1,0 +1,6 @@
+spec surfaceRound:
+  resource { qubits: 730 total, runtime: 2132000 ns, gates: 1 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 2 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 3 qubits/us }
+spec surfaceRoundLogicalAncilla:
+  resource { qubits: 730 total, runtime: 2132000 ns, gates: 1 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 2 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 3 qubits/us }
+spec program:
+  resource { qubits_min: 729 total, qubits: 730 total, runtime_min: 12700 ns, runtime: 4276000 ns }

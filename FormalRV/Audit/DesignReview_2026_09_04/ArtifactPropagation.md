@@ -10,12 +10,12 @@ The following exact inherited/generated deltas were applied, then checked agains
 OCaml generator from the repository root:
 
 ```text
-./compiler/_build/default/bin/main.exe progc --check 70_Gidney2025 80_CainXu2026
+./compiler/_build/default/bin/main.exe progc --check Gidney2025 CainXu2026
 ```
 
 - Gidney2025: `gLoop2Step.assumes` now names the two zero work rails before the data rail.
 - Gidney–Ekerå: the canonical shared top specification now inherits
-  `tSize = 2^(wExp + wMul)` into `60_GE2021.qppm`.
+  `tSize = 2^(wExp + wMul)` into `GE2021.qppm`.
 - Both table-driven papers also inherit the accessed-entry fit requirement
   `∀ a < 2*numMults*numWinMul*tSize . T[a] < 2^W`. This bounds table values without
   inventing their modular-arithmetic contents.
@@ -32,11 +32,11 @@ A final check covered all three paper artifacts after the GE shared-source split
 correction:
 
 ```text
-./compiler/_build/default/bin/main.exe progc --check 60_GE2021 70_Gidney2025 80_CainXu2026
+./compiler/_build/default/bin/main.exe progc --check GE2021 Gidney2025 CainXu2026
 
-60_GE2021      OK  1768 lines
-70_Gidney2025  OK  2567 lines
-80_CainXu2026  OK  3389 lines
+GE2021      OK  1768 lines
+Gidney2025  OK  2567 lines
+CainXu2026  OK  3389 lines
 3 byte-identical, 0 differ, 0 refused
 ```
 
@@ -53,7 +53,7 @@ program or gadget code.
 
 ## Cain–Xu QEC/system regeneration attempted, not installed
 
-Live `Audit/CainXu2026/80_CainXu2026.qec` and `.sysprog` were copied with the corrected `.qppm`
+Live `Audit/CainXu2026/CainXu2026.qec` and `.sysprog` were copied with the corrected `.qppm`
 into this staging directory:
 
 ```text

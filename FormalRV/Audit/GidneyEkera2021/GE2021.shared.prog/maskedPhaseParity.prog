@@ -1,0 +1,6 @@
+gadget maskedPhaseParity[q: cb, c: cb + W](W, kL, kH, ppLow, ppHigh, tOff, cb):
+  for 0 ≤ mL < 2^kL:
+    for 0 ≤ mH < 2^kH:
+      when ⊕ i < W . (c[cb + i] ∧ (Tbar[tOff*(W*2^kL) + i*2^kL + mL] >> mH) % 2 = 1):
+        CZ(ppLow + mL, ppHigh + mH)
+

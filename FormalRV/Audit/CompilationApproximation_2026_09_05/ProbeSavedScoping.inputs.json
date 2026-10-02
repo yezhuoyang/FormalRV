@@ -1,0 +1,41 @@
+{
+  "kind": "runtime diagnostic input freshness; not a kernel certificate",
+  "inputs": [
+    {
+      "path": "FormalRV/Examples/Lookup/Lookup.qppm",
+      "manifest_sha256": "ec2fb3800acd411e7350c6a5d70b3e49b88ca557acf845084f7af8946fca9537",
+      "main": "ec2fb3800acd411e7350c6a5d70b3e49b88ca557acf845084f7af8946fca9537",
+      "private": "ec2fb3800acd411e7350c6a5d70b3e49b88ca557acf845084f7af8946fca9537",
+      "matches": true
+    },
+    {
+      "path": "FormalRV/Examples/Shor/Shor.qppm",
+      "manifest_sha256": "37a21935a39101314561291643e077d1cea13643297a50979a9c1a8ee008c6d7",
+      "main": "37a21935a39101314561291643e077d1cea13643297a50979a9c1a8ee008c6d7",
+      "private": "37a21935a39101314561291643e077d1cea13643297a50979a9c1a8ee008c6d7",
+      "matches": true
+    },
+    {
+      "path": "FormalRV/Audit/GidneyEkera2021/GE2021.qppm",
+      "manifest_sha256": "173b64bfd31abd54ee29c7d915d4fceff38ed6b6d7cf79d1a720ed86f4cd4298",
+      "main": "173b64bfd31abd54ee29c7d915d4fceff38ed6b6d7cf79d1a720ed86f4cd4298",
+      "private": "173b64bfd31abd54ee29c7d915d4fceff38ed6b6d7cf79d1a720ed86f4cd4298",
+      "matches": true
+    },
+    {
+      "path": "FormalRV/Audit/Gidney2025/Gidney2025.qppm",
+      "manifest_sha256": "4cf64a7f06cf894564d4fb57f4e82034d1cad8f455ed4df90a4036e06ae30bf5",
+      "main": "4cf64a7f06cf894564d4fb57f4e82034d1cad8f455ed4df90a4036e06ae30bf5",
+      "private": "4cf64a7f06cf894564d4fb57f4e82034d1cad8f455ed4df90a4036e06ae30bf5",
+      "matches": true
+    },
+    {
+      "path": "FormalRV/Audit/CainXu2026/CainXu2026.qppm",
+      "manifest_sha256": "feb0c3fc1d87c2239f199899f12f4565df3b710f8488f49a20975c42e67a081e",
+      "main": "feb0c3fc1d87c2239f199899f12f4565df3b710f8488f49a20975c42e67a081e",
+      "private": "feb0c3fc1d87c2239f199899f12f4565df3b710f8488f49a20975c42e67a081e",
+      "matches": true
+    }
+  ],
+  "log_sha256": "171c7e7f8b9836149fa81eecd8deb47877802c5288bc1705c40a10a830dbebe2"
+}

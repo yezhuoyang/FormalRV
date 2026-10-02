@@ -1,0 +1,40 @@
+# GidneyEkera2021: FullState/Lookup
+
+[Back to semantic index](../../README.md)
+
+File placement identifies the subject; it does not assert that every obligation is closed.
+
+Masked phases, power products and releases, the unlookup phase-up and unlookup (with their fair-record outcomes), the unary QROM and the two lookup-adds; `LoadedWordsRw` to `LoadedCall2Rw` prove `gLaRwAtLoaded` reading its multiplicand window from the folded register. Modules form one import chain in checked order; they read the paper source [GE2021.prog](../../../GE2021.prog).
+
+- [LoadedCall](LoadedCall.lean)
+- [LoadedCall2Rw](LoadedCall2Rw.lean)
+- [LoadedCallRw](LoadedCallRw.lean)
+- [LoadedChain](LoadedChain.lean)
+- [LoadedChainRw](LoadedChainRw.lean)
+- [LoadedRow](LoadedRow.lean)
+- [LoadedRowRw](LoadedRowRw.lean)
+- [LoadedWords](LoadedWords.lean)
+- [LoadedWordsRw](LoadedWordsRw.lean)
+- [LookupAddCall](LookupAddCall.lean)
+- [LookupAddChain](LookupAddChain.lean)
+- [LookupAddIds](LookupAddIds.lean)
+- [LookupAddRow](LookupAddRow.lean)
+- [LookupAddSupport](LookupAddSupport.lean)
+- [LookupAddWords](LookupAddWords.lean)
+- [MaskedPhase](MaskedPhase.lean)
+- [Positions](Positions.lean)
+- [PowerProduct](PowerProduct.lean)
+- [PowerProductRelease](PowerProductRelease.lean)
+- [QromChain](QromChain.lean)
+- [QromFrame](QromFrame.lean)
+- [QromRow](QromRow.lean)
+- [QromStep](QromStep.lean)
+- [QromWords](QromWords.lean)
+- [UnlookPhaseup](UnlookPhaseup.lean)
+- [UnlookPhaseupRow](UnlookPhaseupRow.lean)
+- [UnlookPhaseupSemantic](UnlookPhaseupSemantic.lean)
+- [Unlookup](Unlookup.lean)
+- [UnlookupChain](UnlookupChain.lean)
+- [UnlookupRow](UnlookupRow.lean)
+- [UnlookupSemantic](UnlookupSemantic.lean)
+- [UnlookupWords](UnlookupWords.lean)

@@ -1,0 +1,4 @@
+gadget relocAdder[q: addBase + n + 1](n, accBase, addBase):
+  relocMajChain(n, accBase, addBase) @ id()
+  relocUmaChainRev(n, accBase, addBase) @ id()
+

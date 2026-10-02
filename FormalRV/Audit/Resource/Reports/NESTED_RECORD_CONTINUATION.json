@@ -1,0 +1,426 @@
+{
+  "generated_at": "2026-09-21T16:52:17.700448+00:00",
+  "full_paper_validations_complete": 0,
+  "formal_proof": false,
+  "new_qparamqec_primitive": false,
+  "canonical_paper_stages_modified": false,
+  "implementation": "Optional nested record metadata and explicit closed-program scalar specialization; bounded native VM evaluation of dependent loop bounds.",
+  "source_syntax": "Unchanged .qppm and .qec grammar. Quantum loops remain symbolic.",
+  "supported": [
+    "one export per source register through nested producer loops",
+    "capture-safe transport of all producer binders",
+    "newest-first metadata expansion for concrete outer ranges",
+    "range-based affine matching for ordinary record consumers",
+    "explicit --specialize NAME=DECIMAL_NATURAL, never implicit witness specialization",
+    "all-call-site constant propagation through retained gadget interfaces",
+    "native VM exact partition fallback for small dependent inner bounds"
+  ],
+  "limits": {
+    "outer_range_iterations": 32,
+    "expanded_exports": 32,
+    "metadata_visits": 256,
+    "uncertain_record_candidates": 32,
+    "source_transformation_nodes": 200000,
+    "vm_exact_partition_iterations": 32
+  },
+  "retained_refusals": [
+    "symbolic or oversized outer producer ranges",
+    "ambiguous ordering among multiple producer body positions",
+    "missing fallback producers and runtime-guarded writes",
+    "previous-iteration record selection",
+    "native-plan certificate export with record selection"
+  ],
+  "specialization_scope": "Only explicitly fixed scalar values; internal interfaces belong to this closed program, not an external library. This does not discharge source preconditions.",
+  "paper_parameter_source": {
+    "url": "https://arxiv.org/html/2505.15917v1",
+    "location": "Table 5, RSA-2048",
+    "values": {
+      "w1": 6,
+      "w3": 3,
+      "w4": 5,
+      "f": 33,
+      "ell": 21,
+      "m": 1280
+    },
+    "complete_execution_witness": false
+  },
+  "existing_source_assumption": "gLoop4Step:mxDescending zero-on-skip contract is still explicit and unproved.",
+  "checks": {
+    "compiler_exit_codes": {
+      "full_compiler_suite_exit": 0,
+      "final_compiler_suite_exit": 0,
+      "final_record_traces_exit": 0,
+      "specialization_traces_exit": 0,
+      "public_pipeline_exit": 0,
+      "additional_vm_regression_exit": 0,
+      "default_path_recheck_exit": 0,
+      "audit_layout_exit": 0,
+      "diff_check_exit": 0
+    },
+    "independent_source_target_record_traces": 24480,
+    "source_expansion_traces": 73,
+    "explicit_specialization_traces": 14,
+    "public_pipeline": {
+      "methods": 9,
+      "seconds": 179.472
+    },
+    "additional_vm_regression": {
+      "methods": 50,
+      "seconds": 29.928
+    },
+    "new_public_nested_parameter_cases": 4,
+    "dependent_bounds_oracle_cases": 15,
+    "scope": "All nine borrowed-maintenance methods plus 50 native VM/ownership/scope/execution-input methods. The historical 929-method root suite was not rerun.",
+    "trace_scope": "Classical record transport and conditional-frame traces with corresponding logical measurement outcomes; not quantum measurement or compiler refinement proofs.",
+    "audit_layout": {
+      "status": "PASS",
+      "paper_folders": 8,
+      "errors": []
+    }
+  },
+  "earlier_test_failures_and_resolution": [
+    "Generated nested pipeline initially refused NONUNIFORM_LOOP; the bounded VM fallback now supports dependent bounds and preserves bad-release/oversized-range refusals.",
+    "An empty-loop test initially demanded equality with the literal event horizon. It now checks the explicit conservative scheduled horizon and zero literal events.",
+    "Earlier public attempts timed out in compact compilation or repeated VM build invocation. The final module builds the native VM once and all methods pass with existing timeouts."
+  ],
+  "full_gidney_attempt": {
+    "generated_at": "2026-09-21T16:50:40.544475+00:00",
+    "command": [
+      "C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_build_three_paper_preflight\\default\\bin\\prepare_qec.exe",
+      "C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\three_paper_pipeline\\Gidney2025.nested_refreshed.qppm",
+      "--code",
+      "surface",
+      "--distance",
+      "25",
+      "--select-record-writers",
+      "--specialize",
+      "w1=6",
+      "--specialize",
+      "w3=3",
+      "--specialize",
+      "w4=5",
+      "--specialize",
+      "f=33",
+      "--specialize",
+      "ell=21",
+      "--specialize",
+      "m=1280",
+      "--zero-on-skip",
+      "gLoop4Step:mxDescending",
+      "-o",
+      "C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\three_paper_pipeline\\Gidney2025.nested_refreshed_paper_point.qec",
+      "--inline-gadget",
+      "gUnloop3Step",
+      "--inline-gadget",
+      "gUnloop3HalfA",
+      "--inline-gadget",
+      "gUnloop3HalfB",
+      "--inline-gadget",
+      "gUnloop3Round",
+      "--inline-gadget",
+      "gUnloop3Rounds",
+      "--inline-gadget",
+      "gUnloop3",
+      "--inline-gadget",
+      "gOnePrime",
+      "--inline-gadget",
+      "gPrimes",
+      "--inline-gadget",
+      "gApproxModexp"
+    ],
+    "compiler_sha256": "22d07d5ed968bf74b86954fbd2f8d579abdafb222f1ef65bd4e9a83348ecb896",
+    "qppm_sha256": "319602f60dae899690a9d1476a69d70c0dc08890cadf40e690ec84ca97b8bee5",
+    "authored_source_sha256": "20bfc4541d68d9d04f122d78393d4ae9914a0ca464055d5bd052c1ed6b423b8b",
+    "full_paper_validation": false,
+    "formal_proof": false,
+    "status": "REFUSED",
+    "exit_code": 1,
+    "wall_seconds": 1.302,
+    "inputs_unchanged": true,
+    "diagnostic_tail": "ed scalar m=1280; output represents this parameter slice, not all source inputs.\r\nSpecialized declared scalar ell=21; output represents this parameter slice, not all source inputs.\r\nSpecialized declared scalar f=33; output represents this parameter slice, not all source inputs.\r\nSpecialized declared scalar w4=5; output represents this parameter slice, not all source inputs.\r\nSpecialized declared scalar w3=3; output represents this parameter slice, not all source inputs.\r\nSpecialized declared scalar w1=6; output represents this parameter slice, not all source inputs.\r\nPropagated constants through 13 retained gadget interfaces using all in-file call sites.\r\nExpanded 10 calls to [gApproxModexp, gOnePrime, gPrimes, gUnloop3, gUnloop3HalfA, gUnloop3HalfB, gUnloop3Round, gUnloop3Rounds, gUnloop3Step] across 3948 source nodes; loops remain symbolic. No new syntax or refinement certificate.\r\nPreparing QEC using Surface [[625,1,25]], 44 source gadgets\r\nSource semantic contract required: in gLoop4Step, C outputs of guarded mxDescending calls are zero when their guard is skipped. This is a compilation assumption, not a discharged proof.\r\nQEC input preparation refused: Formalrv_compile.Rules1.Refuse1(\"program body: source outcome c[top + qecInline45*(W1*(58 + 2*D - 2) + (D - cl)*(D + cl - 2) + (57 + (W3a - 2)*(W3b*121 + 22) + 22) + W4*226 + ((W3a - 2)*(2*W3b*232) + 52) + (D - cl)*(D + cl - 2)) + W1*(58 + 2*D - 2) + (D - cl)*(D + cl - 2) + (57 + (W3a - 2)*(W3b*121 + 22) + 22) + W4*226 + qecInline48*(2*W3b*232) + qecInline52*232 + (recBase + qecInline45*((W3a - 2)*W3b + 2) + (W3a - 2)*W3b - (top + qecInline45*(W1*(58 + 2*D - 2) + (D - cl)*(D + cl - 2) + (57 + (W3a - 2)*(W3b*121 + 22) + 22) + W4*226 + ((W3a - 2)*(2*W3b*232) + 52) + (D - cl)*(D + cl - 2)) + W1*(58 + 2*D - 2) + (D - cl)*(D + cl - 2) + (57 + (W3a - 2)*(W3b*121 + 22) + 22) + W4*226 + qecInline48*(2*W3b*232) + qecInline52*232))] may alias a newer write (loop-carried overwrite requires previous-iteration state selection; writer top + qecInline45*(W1*(58 + 2*D - 2) + (D - cl)*(D + cl - 2) + (57 + (W3a - 2)*(W3b*121 + 22) + 22) + W4*226 + ((W3a - 2)*(2*W3b*232) + 52) + (D - cl)*(D + cl - 2)) + W1*(58 + 2*D - 2) + (D - cl)*(D + cl - 2) + (57 + (W3a - 2)*(W3b*121 + 22) + 22) + qecInline63*226 + 222 + (2^qecInline43 - 1)*2^(3 - qecInline43) - qecInline43 + (qecInline44 - 1) with 1 <= qecInline44 < 2^(2 - qecInline43)); selecting its latest value requires proven index separation or last-writer/SSA phi resolution\")\r\n"
+  },
+  "earlier_source_attempt": {
+    "generated_at": "2026-09-21T16:25:07.042290+00:00",
+    "command": [
+      "C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_build_three_paper_preflight\\default\\bin\\prepare_qec.exe",
+      "C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\three_paper_pipeline\\Gidney2025.current_source.qppm",
+      "--code",
+      "surface",
+      "--distance",
+      "25",
+      "--select-record-writers",
+      "--specialize",
+      "w1=6",
+      "--specialize",
+      "w3=3",
+      "--specialize",
+      "w4=5",
+      "--specialize",
+      "f=33",
+      "--specialize",
+      "ell=21",
+      "--specialize",
+      "m=1280",
+      "--zero-on-skip",
+      "gLoop4Step:mxDescending",
+      "-o",
+      "C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\three_paper_pipeline\\Gidney2025.nested_paper_point.qec",
+      "--inline-gadget",
+      "gUnloop3Step",
+      "--inline-gadget",
+      "gUnloop3HalfA",
+      "--inline-gadget",
+      "gUnloop3HalfB",
+      "--inline-gadget",
+      "gUnloop3Round",
+      "--inline-gadget",
+      "gUnloop3Rounds",
+      "--inline-gadget",
+      "gUnloop3",
+      "--inline-gadget",
+      "gOnePrime",
+      "--inline-gadget",
+      "gPrimes",
+      "--inline-gadget",
+      "gApproxModexp"
+    ],
+    "compiler_sha256": "22d07d5ed968bf74b86954fbd2f8d579abdafb222f1ef65bd4e9a83348ecb896",
+    "qppm_sha256": "80c2a771225336d3351e52991b20e7892c3f98727ce984e939e80ce1e59e93b8",
+    "authored_source_sha256": "2caf1b6a96006eb19695d1f7a5fe83274f37feacdd2b07da5616a03d5ee63ae3",
+    "full_paper_validation": false,
+    "formal_proof": false,
+    "status": "REFUSED",
+    "exit_code": 1,
+    "wall_seconds": 4.478,
+    "inputs_unchanged": true,
+    "diagnostic_tail": "ed scalar m=1280; output represents this parameter slice, not all source inputs.\r\nSpecialized declared scalar ell=21; output represents this parameter slice, not all source inputs.\r\nSpecialized declared scalar f=33; output represents this parameter slice, not all source inputs.\r\nSpecialized declared scalar w4=5; output represents this parameter slice, not all source inputs.\r\nSpecialized declared scalar w3=3; output represents this parameter slice, not all source inputs.\r\nSpecialized declared scalar w1=6; output represents this parameter slice, not all source inputs.\r\nPropagated constants through 13 retained gadget interfaces using all in-file call sites.\r\nExpanded 10 calls to [gApproxModexp, gOnePrime, gPrimes, gUnloop3, gUnloop3HalfA, gUnloop3HalfB, gUnloop3Round, gUnloop3Rounds, gUnloop3Step] across 3948 source nodes; loops remain symbolic. No new syntax or refinement certificate.\r\nPreparing QEC using Surface [[625,1,25]], 44 source gadgets\r\nSource semantic contract required: in gLoop4Step, C outputs of guarded mxDescending calls are zero when their guard is skipped. This is a compilation assumption, not a discharged proof.\r\nQEC input preparation refused: Formalrv_compile.Rules1.Refuse1(\"program body: source outcome c[top + qecInline45*(W1*(58 + 2*D - 2) + (D - cl)*(D + cl - 2) + (57 + (W3a - 2)*(W3b*121 + 22) + 22) + W4*226 + ((W3a - 2)*(2*W3b*232) + 52) + (D - cl)*(D + cl - 2)) + W1*(58 + 2*D - 2) + (D - cl)*(D + cl - 2) + (57 + (W3a - 2)*(W3b*121 + 22) + 22) + W4*226 + qecInline48*(2*W3b*232) + qecInline52*232 + (recBase + qecInline45*((W3a - 2)*W3b + 2) + (W3a - 2)*W3b - (top + qecInline45*(W1*(58 + 2*D - 2) + (D - cl)*(D + cl - 2) + (57 + (W3a - 2)*(W3b*121 + 22) + 22) + W4*226 + ((W3a - 2)*(2*W3b*232) + 52) + (D - cl)*(D + cl - 2)) + W1*(58 + 2*D - 2) + (D - cl)*(D + cl - 2) + (57 + (W3a - 2)*(W3b*121 + 22) + 22) + W4*226 + qecInline48*(2*W3b*232) + qecInline52*232))] may alias a newer write (loop-carried overwrite requires previous-iteration state selection; writer top + qecInline45*(W1*(58 + 2*D - 2) + (D - cl)*(D + cl - 2) + (57 + (W3a - 2)*(W3b*121 + 22) + 22) + W4*226 + ((W3a - 2)*(2*W3b*232) + 52) + (D - cl)*(D + cl - 2)) + W1*(58 + 2*D - 2) + (D - cl)*(D + cl - 2) + (57 + (W3a - 2)*(W3b*121 + 22) + 22) + qecInline63*226 + 222 + (2^qecInline43 - 1)*2^(3 - qecInline43) - qecInline43 + (qecInline44 - 1) with 1 <= qecInline44 < 2^(2 - qecInline43)); selecting its latest value requires proven index separation or last-writer/SSA phi resolution\")\r\n"
+  },
+  "current_source_generation": {
+    "generated_at": "2026-09-21T16:50:39.708369+00:00",
+    "source_sha256": "20bfc4541d68d9d04f122d78393d4ae9914a0ca464055d5bd052c1ed6b423b8b",
+    "compiler_sha256": "9301cf46447d4fe5fd411985329d1699d938f3c98ec8bc930e85bbc6a13115e1",
+    "runs": [
+      {
+        "command": [
+          "C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_build_three_paper_preflight\\default\\bin\\prepare_qppm.exe",
+          "Gidney2025",
+          "-o",
+          "C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\three_paper_pipeline\\Gidney2025.nested_refreshed.qppm"
+        ],
+        "exit_code": 0,
+        "seconds": 0.483,
+        "output_sha256": "319602f60dae899690a9d1476a69d70c0dc08890cadf40e690ec84ca97b8bee5",
+        "output_bytes": 232251
+      },
+      {
+        "command": [
+          "C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_build_three_paper_preflight\\default\\bin\\prepare_qppm.exe",
+          "Gidney2025",
+          "-o",
+          "C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\three_paper_pipeline\\Gidney2025.nested_refreshed_repeat.qppm"
+        ],
+        "exit_code": 0,
+        "seconds": 0.168,
+        "output_sha256": "319602f60dae899690a9d1476a69d70c0dc08890cadf40e690ec84ca97b8bee5",
+        "output_bytes": 232251
+      }
+    ],
+    "canonical_stages_modified": false,
+    "formal_proof": false,
+    "full_paper_validation": false,
+    "inputs_unchanged": true,
+    "byte_identical_repeat": true
+  },
+  "concurrent_source_update": "The authored Gidney source changed during the compiler suite. Preserved that edit, regenerated a separate candidate twice, and repeated the optional paper attempt. Historical attempts retain their original source hashes.",
+  "default_path_recheck": [
+    {
+      "paper": "GE2021",
+      "command": [
+        "C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_build_three_paper_preflight\\default\\bin\\prepare_qec.exe",
+        "C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\three_paper_pipeline\\GE2021.qppm",
+        "--code",
+        "surface",
+        "--distance",
+        "27",
+        "-o",
+        "C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\three_paper_pipeline\\GE2021.nested_default.qec"
+      ],
+      "compiler_sha256": "22d07d5ed968bf74b86954fbd2f8d579abdafb222f1ef65bd4e9a83348ecb896",
+      "source_sha256": "c6cc47e034ae63e560b65d3063f32174ee3ccc147c55cf33c1cdbcd127c1d7d6",
+      "full_paper_validation": false,
+      "exit_code": 0,
+      "wall_seconds": 4.095,
+      "inputs_unchanged": true,
+      "output_sha256": "34f0513f07ffd7e425611386ed7e3b15831bc68871dbba714e32ae4c44720e5a",
+      "output_bytes": 576892,
+      "byte_identical_to_previous": true
+    },
+    {
+      "paper": "Gidney2025",
+      "command": [
+        "C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_build_three_paper_preflight\\default\\bin\\prepare_qec.exe",
+        "C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\three_paper_pipeline\\Gidney2025.current_source.qppm",
+        "--code",
+        "surface",
+        "--distance",
+        "25",
+        "-o",
+        "C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\three_paper_pipeline\\Gidney2025.current_source.nested_default.qec",
+        "--zero-on-skip",
+        "gLoop4Step:mxDescending"
+      ],
+      "compiler_sha256": "22d07d5ed968bf74b86954fbd2f8d579abdafb222f1ef65bd4e9a83348ecb896",
+      "source_sha256": "80c2a771225336d3351e52991b20e7892c3f98727ce984e939e80ce1e59e93b8",
+      "full_paper_validation": false,
+      "exit_code": 1,
+      "wall_seconds": 7.019,
+      "inputs_unchanged": true,
+      "diagnostic_tail": "Reading complete QPPM source C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\three_paper_pipeline\\Gidney2025.current_source.qppm\r\nPreparing QEC using Surface [[625,1,25]], 53 source gadgets\r\nSource semantic contract required: in gLoop4Step, C outputs of guarded mxDescending calls are zero when their guard is skipped. This is a compilation assumption, not a discharged proof.\r\nQEC input preparation refused: Formalrv_compile.Rules1.Refuse1(\"program body: call `gApproxModexp`: THE CALLEE ITSELF DID NOT LOWER \\226\\128\\148 call `gPrimes`: THE CALLEE ITSELF DID NOT LOWER \\226\\128\\148 call `gOnePrime`: THE CALLEE ITSELF DID NOT LOWER \\226\\128\\148 call `gUnloop3`: THE CALLEE ITSELF DID NOT LOWER \\226\\128\\148 call `gUnloop3Rounds`: THE CALLEE ITSELF DID NOT LOWER \\226\\128\\148 call `gUnloop3Round`: THE CALLEE ITSELF DID NOT LOWER \\226\\128\\148 call `gUnloop3HalfA`: THE CALLEE ITSELF DID NOT LOWER \\226\\128\\148 call `gUnloop3Step`: THE CALLEE ITSELF DID NOT LOWER \\226\\128\\148 source outcome c[qecParam25 + rOff] may alias a newer write (source index qecParam25 + 2^(2*w3) - 2*w3 - 1 + 2*ell + 1 + ell); selecting its latest value requires proven index separation or last-writer/SSA phi resolution\")\r\n"
+    },
+    {
+      "paper": "Gidney2025 current source",
+      "command": [
+        "C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_build_three_paper_preflight\\default\\bin\\prepare_qec.exe",
+        "C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\three_paper_pipeline\\Gidney2025.nested_refreshed.qppm",
+        "--code",
+        "surface",
+        "--distance",
+        "25",
+        "--zero-on-skip",
+        "gLoop4Step:mxDescending",
+        "-o",
+        "C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\three_paper_pipeline\\Gidney2025.nested_refreshed_default.qec"
+      ],
+      "source_sha256": "319602f60dae899690a9d1476a69d70c0dc08890cadf40e690ec84ca97b8bee5",
+      "compiler_sha256": "22d07d5ed968bf74b86954fbd2f8d579abdafb222f1ef65bd4e9a83348ecb896",
+      "full_paper_validation": false,
+      "exit_code": 1,
+      "wall_seconds": 5.324,
+      "inputs_unchanged": true,
+      "diagnostic_tail": "Reading complete QPPM source C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\three_paper_pipeline\\Gidney2025.nested_refreshed.qppm\r\nPreparing QEC using Surface [[625,1,25]], 53 source gadgets\r\nSource semantic contract required: in gLoop4Step, C outputs of guarded mxDescending calls are zero when their guard is skipped. This is a compilation assumption, not a discharged proof.\r\nQEC input preparation refused: Formalrv_compile.Rules1.Refuse1(\"program body: call `gApproxModexp`: THE CALLEE ITSELF DID NOT LOWER \\226\\128\\148 call `gPrimes`: THE CALLEE ITSELF DID NOT LOWER \\226\\128\\148 call `gOnePrime`: THE CALLEE ITSELF DID NOT LOWER \\226\\128\\148 call `gUnloop3`: THE CALLEE ITSELF DID NOT LOWER \\226\\128\\148 call `gUnloop3Rounds`: THE CALLEE ITSELF DID NOT LOWER \\226\\128\\148 call `gUnloop3Round`: THE CALLEE ITSELF DID NOT LOWER \\226\\128\\148 call `gUnloop3HalfA`: THE CALLEE ITSELF DID NOT LOWER \\226\\128\\148 call `gUnloop3Step`: THE CALLEE ITSELF DID NOT LOWER \\226\\128\\148 source outcome c[qecParam25 + rOff] may alias a newer write (source index qecParam25 + 2^(2*w3) - 2*w3 - 1 + 2*ell + 1 + ell); selecting its latest value requires proven index separation or last-writer/SSA phi resolution\")\r\n"
+    }
+  ],
+  "remaining": "At the six explicit Table 5 scalar bindings, full Gidney2025 lowering passes the nested lookup record but refuses a possible loop-carried overwrite. The authored recBase-versus-scratch precondition is not transported as a checked compiler fact. Default lowering still refuses the incoming record. Cold-storage/yoke composition and a complete justified execution witness remain missing.",
+  "files": [
+    {
+      "path": "compiler/lib/rules1.ml",
+      "sha256": "7357ec94aeb0663a358b3b606e05b3fe25abc80347fb343cd3bf26975eb4fe37"
+    },
+    {
+      "path": "compiler/lib/qppm_inline.ml",
+      "sha256": "7724703d06b6649e59dd05063df91f04f627ad6ebc82c11e6039c135424de1b6"
+    },
+    {
+      "path": "compiler/bin/prepare_qec.ml",
+      "sha256": "c48aaad3fc17674a34d3c2cb9b27fb5740359e97e993733065e26ad83fd1dec4"
+    },
+    {
+      "path": "compiler/test/record_selection.ml",
+      "sha256": "bad47c791059972889e2261cc9c63d168931610d1e5c4b2466488aba48e947ba"
+    },
+    {
+      "path": "compiler/test/qppm_inline.ml",
+      "sha256": "1dd2d33e90c4fb785fc7220eba369043ddb870ca38a8d31a3a12f47ca6c0b23a"
+    },
+    {
+      "path": "compiler/test/call_export_capture.ml",
+      "sha256": "e76f7498c5c5401c0ce0b7f74b50d13cd097fb9a2f3c0f0ff53e3d2f58f97fcf"
+    },
+    {
+      "path": "compiler/test/source_effects.ml",
+      "sha256": "a66659cbfa2827ec5f37806830294585c874c40ddf4d3a35ad7642ae93110b8d"
+    },
+    {
+      "path": "ftq_vm/ocaml/resource_vm.ml",
+      "sha256": "a2b8598e5600a585ff41970b9ed6bcb2ad52d958609112b6fa6539ea971f4ab9"
+    },
+    {
+      "path": "ftq_vm/test_borrowed_maintenance.py",
+      "sha256": "afbe3e1051968f69ce03ebca4d0f6c3f01378987b018b698adfe8c33c09db64b"
+    },
+    {
+      "path": "compiler/test/fixtures/translation/ScalarNestedRecordWriters.qppm",
+      "sha256": "d6e29ffbcdb8622fc4a41c461fef1d802fed8fdf9a67ab329ce6e24acc9bc2a8"
+    },
+    {
+      "path": "compiler/README.md",
+      "sha256": "bd97ca9f63681014baebffd684fc06b81d8ef0d31047a03a13dc29eb125b0761"
+    },
+    {
+      "path": "docs/design/PAPER_PIPELINE_CONTINUATION.md",
+      "sha256": "2f2500bfb32c7578baa825b67a41717b5b1de6bcc3655c78f75226947fca4c31"
+    }
+  ],
+  "executables": [
+    {
+      "path": "compiler/_build_three_paper_preflight/default/bin/prepare_qec.exe",
+      "sha256": "22d07d5ed968bf74b86954fbd2f8d579abdafb222f1ef65bd4e9a83348ecb896"
+    },
+    {
+      "path": "compiler/_build_three_paper_pipeline/default/bin/prepare_qec.exe",
+      "sha256": "8f1149e33360e5bc7ce0aa56e4eb3634c2b7ed64d3fd8465609b2b5d8541f6a5"
+    },
+    {
+      "path": "compiler/_build_three_paper_pipeline/default/bin/qec_sys.exe",
+      "sha256": "9483c27c2cb51c0a26fd9ec764105a017aa80064079cffa396053af31f4a9764"
+    },
+    {
+      "path": "ftq_vm/ocaml/_build/default/resource_vm.exe",
+      "sha256": "5dc91f54de74097468ae57ba5f19f36eb45a7d50b402e15e4bb630bf0e19c8fb"
+    }
+  ],
+  "evidence": [
+    {
+      "path": "compiler/_scratch/three_paper_pipeline/nested_record_full_compiler.log",
+      "sha256": "476056435b1dd019f58ced9ef2619a4ea1a3b102c5f6e16129ff03a9fc7b90d9"
+    },
+    {
+      "path": "compiler/_scratch/three_paper_pipeline/nested_record_final_compiler.log",
+      "sha256": "742deac9b1deabed2e64bb792ef800491c30ecbeb31c8f55af07f240ddf87ab1"
+    },
+    {
+      "path": "compiler/_scratch/three_paper_pipeline/nested_record_final_traces.log",
+      "sha256": "da3428dd4c6bf80fdc0748046f6fe3a7beca944750339599139fe05be24b9963"
+    },
+    {
+      "path": "compiler/_scratch/three_paper_pipeline/nested_specialize_tests.log",
+      "sha256": "72b43b28c503abe7f232c7f020c6d074931dae4eeed371e3a697889ade44cf0d"
+    },
+    {
+      "path": "compiler/_scratch/three_paper_pipeline/nested_record_public_final.log",
+      "sha256": "5fbde92d264c71c9e2a6b69bc33cb6eb89b7370a27dfa86552f6ecae70172236"
+    },
+    {
+      "path": "compiler/_scratch/three_paper_pipeline/nested_record_vm_regression.log",
+      "sha256": "2121bee1aea01a5a0082becd07b732c53a755eb7b40d11d9817b29f402540d97"
+    },
+    {
+      "path": "compiler/_scratch/three_paper_pipeline/nested_record_layout.json",
+      "sha256": "5288b4a4546851da259377005339d50383b903337d71a7d133537680d8d83fd6"
+    },
+    {
+      "path": "compiler/_scratch/three_paper_pipeline/GIDNEY_NESTED_PAPER_POINT_RUN.json",
+      "sha256": "56edf2cccccd6c4789fe7570f42e284c12f9baf5d341728a0236c37f4bca3579"
+    },
+    {
+      "path": "compiler/_scratch/three_paper_pipeline/GIDNEY_NESTED_REFRESHED_PAPER_POINT_RUN.json",
+      "sha256": "0fd6dccb13c70ebdcac2cb2f931093448fc3af1048f7c32be73191f2a9b12fd2"
+    },
+    {
+      "path": "compiler/_scratch/three_paper_pipeline/NESTED_CURRENT_GENERATION.json",
+      "sha256": "d7feb155e57e689431dbd6fe42b8f6415afe054d02e55309b6791921806fe0d4"
+    },
+    {
+      "path": "compiler/_scratch/three_paper_pipeline/NESTED_DEFAULT_RECHECK.json",
+      "sha256": "1fe9087eb9368f4d7b2d0f06cad16d89045ccb529cceef9fd4c823e4e16614be"
+    },
+    {
+      "path": "compiler/_scratch/three_paper_pipeline/NESTED_RECORD_CHECKS_COMPLETED.json",
+      "sha256": "32d562f02654b916e14a31542e1b6446001f515dc87d6698377cd10f3be38f2a"
+    },
+    {
+      "path": "compiler/_scratch/three_paper_pipeline/NESTED_REFRESHED_DEFAULT_RECHECK.json",
+      "sha256": "f3eaa102a9b670650631ea61670abb076f1da6a0c6d9ca6a781fed7e9ec95d38"
+    }
+  ]
+}

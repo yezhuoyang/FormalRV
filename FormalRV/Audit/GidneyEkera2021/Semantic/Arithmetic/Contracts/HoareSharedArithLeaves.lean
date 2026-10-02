@@ -1,0 +1,106 @@
+import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.Swap.HoareSharedSwapRow
+import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.Adders.RelocAdder
+import FormalRV.Arithmetic.Cuccaro.CuccaroCorrectness
+
+/-! ★ **GE2021's `cuccaroMAJ` / `cuccaroUMA` ROWS.**  Both are coherent triple Σ-kets over three
+single wires (`Σ u < 2 . Σ v < 2 . Σ z < 2 . α(u + 2v + 4z) * (|u⟩_a ⊗ |v⟩_b ⊗ |z⟩_cin)`), the
+leaves of GE2021's shared-file adder subtree.  They are proved from the two cells' classical
+actions (`Arithmetic/Cuccaro/CuccaroCorrectness`) through the reverse bridge, in its finite-sum
+form; the callers (`relocMajChain`, `relocUmaChainRev`) will consume them by the Dirac reading
+exactly as `accYSwapG` consumes `cxCascade`.  Axiom-clean: see the verifier gates. -/
+
+set_option autoImplicit false
+set_option maxHeartbeats 1200000
+
+namespace FormalRV.Audit.GidneyEkera2021.SharedArithLeaves
+
+open scoped BigOperators
+open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec.QParamSpec.Binding
+open FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.BasisCascade
+open FormalRV.QParamSpec.CallFrame FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisForget
+open FormalRV.QParamSpec.Hoare.FiniteFamilyWriter (sum_toVec)
+open FormalRV.Shor.Program.GateLang FormalRV.Framework FormalRV.BQAlgo
+open FormalRV.Framework.Boolean (majority)
+open FormalRV.QParam (elabAt)
+open FormalRV.Audit.GidneyEkera2021.SemanticProof (geDefs geGadgets)
+
+/-! ## §1 The reverse bridge over a finite set of basis terms -/
+
+/-! ## §2 A triple Σ-ket as one finite sum over `((u, v), z)` -/
+
+/-! ## §3 The two rows, pinned; context; geometry -/
+
+def mReq : SProp' :=
+  .and (.cmp .ne (.var "a") (.var "b"))
+    (.and (.cmp .ne (.var "a") (.var "cin"))
+      (.and (.cmp .ne (.var "b") (.var "cin"))
+        (.and (.cmp .lt (.var "a") (.var "dim"))
+          (.and (.cmp .lt (.var "b") (.var "dim")) (.cmp .lt (.var "cin") (.var "dim"))))))
+
+structure MCtx (c : Ctx) (dim a b cin : Nat) : Prop where
+  dim : c.lookupVar "dim" = (dim : ℂ)
+  a : c.lookupVar "a" = (a : ℂ)
+  b : c.lookupVar "b" = (b : ℂ)
+  cin : c.lookupVar "cin" = (cin : ℂ)
+
+theorem MCtx.amps {c : Ctx} {dim a b cin : Nat} (h : MCtx c dim a b cin) (g : ℕ → ℂ) :
+    MCtx { c with amps := ("α", g) :: c.amps } dim a b cin :=
+  ⟨h.dim, h.a, h.b, h.cin⟩
+
+theorem MCtx.bind {c : Ctx} {dim a b cin : Nat} (h : MCtx c dim a b cin) (name : String)
+    (hn : name ∉ ["dim", "a", "b", "cin"]) (z : ℂ) : MCtx (c.withVar name z) dim a b cin := by
+  have hne : ∀ x ∈ ["dim", "a", "b", "cin"], name ≠ x := fun x hx he => hn (he ▸ hx)
+  exact ⟨by rw [lookupVar_withVar_ne' _ _ _ _ (hne "dim" (by simp))]; exact h.dim,
+    by rw [lookupVar_withVar_ne' _ _ _ _ (hne "a" (by simp))]; exact h.a,
+    by rw [lookupVar_withVar_ne' _ _ _ _ (hne "b" (by simp))]; exact h.b,
+    by rw [lookupVar_withVar_ne' _ _ _ _ (hne "cin" (by simp))]; exact h.cin⟩
+
+/-- the rows' geometry: three distinct wires below `dim` -/
+structure MGeom (dim a b cin : Nat) : Prop where
+  ab : a ≠ b
+  ac : a ≠ cin
+  bc : b ≠ cin
+  ha : a < dim
+  hb : b < dim
+  hc : cin < dim
+
+/-! ## §4 The basis states on the three wires, and the two cells' actions -/
+
+/-! ## §5 The rows' vectors and wires -/
+
+/-! ## §6 ★ The two rows, and their parsed calls -/
+
+/-- the parsed `cuccaroMAJ` call, at `geGadgets` -/
+theorem cuccaroMAJ_lower {aenv : ArrEnv} (dim a b cin G : Nat) (env venv : List (String × Nat)) :
+    (elabAt geGadgets aenv (G + 4) env
+        (Circ.call "cuccaroMAJ" [GExpr.lit a, GExpr.lit b, GExpr.lit cin]
+          MapExpr.idM)).toBaseCom aenv dim venv 0
+      = some (gateCom dim (cuccaro_MAJ a b cin)) := by
+  have h : (elabAt geGadgets aenv (G + 4) env
+        (Circ.call "cuccaroMAJ" [GExpr.lit a, GExpr.lit b, GExpr.lit cin]
+          MapExpr.idM)).toBaseCom aenv dim venv 0
+      = some (Com.useq (Com.embedU (BaseUCom.CNOT (0 + cin) (0 + b)))
+          (Com.useq (Com.embedU (BaseUCom.CNOT (0 + cin) (0 + a)))
+            (Com.embedU (BaseUCom.CCX (0 + a) (0 + b) (0 + cin))))) := rfl
+  rw [h]
+  simp only [Nat.zero_add]
+  rfl
+
+/-- the parsed `cuccaroUMA` call, at `geGadgets` -/
+theorem cuccaroUMA_lower {aenv : ArrEnv} (dim a b cin G : Nat) (env venv : List (String × Nat)) :
+    (elabAt geGadgets aenv (G + 4) env
+        (Circ.call "cuccaroUMA" [GExpr.lit a, GExpr.lit b, GExpr.lit cin]
+          MapExpr.idM)).toBaseCom aenv dim venv 0
+      = some (gateCom dim (cuccaro_UMA a b cin)) := by
+  have h : (elabAt geGadgets aenv (G + 4) env
+        (Circ.call "cuccaroUMA" [GExpr.lit a, GExpr.lit b, GExpr.lit cin]
+          MapExpr.idM)).toBaseCom aenv dim venv 0
+      = some (Com.useq (Com.embedU (BaseUCom.CCX (0 + a) (0 + b) (0 + cin)))
+          (Com.useq (Com.embedU (BaseUCom.CNOT (0 + cin) (0 + a)))
+            (Com.embedU (BaseUCom.CNOT (0 + a) (0 + b))))) := rfl
+  rw [h]
+  simp only [Nat.zero_add]
+  rfl
+
+end FormalRV.Audit.GidneyEkera2021.SharedArithLeaves

@@ -119,7 +119,7 @@ to `1/(log2 N)^4`; those interfaces do not prove this two-register short-log eve
 
 ## Concrete remaining obligations for the top `1/8`
 
-1. **The currently specified event is different.** `70_Gidney2025.prog:329` conjoins EH goodness
+1. **The currently specified event is different.** `Gidney2025.prog:329` conjoins EH goodness
    with a nonzero first word. The historical count includes the zero first word. Removing a
    counted term from a proof whose displayed lower estimate is exactly `1/8` does not preserve
    that estimate. A sharper nonzero count/mass argument or a separately bounded subtraction term
@@ -174,9 +174,9 @@ soundness or vacuity blocker in their current statements.
 
 ## Validation at lane handoff
 
-- `LEAN_NUM_THREADS=2 lake env lean FormalRV/Audit/Gidney2025/Semantic/MzOutcomes.lean`: exit 0;
+- `LEAN_NUM_THREADS=2 lake env lean FormalRV/Audit/Gidney2025/Semantic/Readout/Outcomes/MzOutcomes.lean`: exit 0;
   preserved unused-argument warning described above.
-- `LEAN_NUM_THREADS=2 lake env lean FormalRV/Audit/Gidney2025/HoareOutcomes.lean`: exit 0;
+- `LEAN_NUM_THREADS=2 lake env lean FormalRV/Audit/Gidney2025/Semantic/Readout/Outcomes/HoareOutcomes.lean`: exit 0;
   all seven hard axiom gates accepted.
 - Parent reported normal Lake build of the migrated MzOutcomes passed and exported it.
 - Parent owns normal compilation of the frozen new endpoint and source-fresh aggregate validation.

@@ -1,0 +1,71 @@
+{
+  "timestamp_utc": "2026-09-09T01:19:03.493797+00:00",
+  "milestone": "resource-ssa",
+  "target": "FormalRV.Audit.CompilationApproximation_2026_09_05.ReusableCompilation",
+  "success": true,
+  "aggregate_jobs": 9162,
+  "build_after_snapshot": true,
+  "manifest_inputs": 2287,
+  "target_inputs": 949,
+  "new_exports": [
+    "FormalRV.QParamSpecPPM.ResourceExpressions.IndexContext.withVar",
+    "FormalRV.QParamSpecPPM.ResourceExpressions.index_value",
+    "FormalRV.QParamSpecPPM.ResourceExpressions.Counts.Value.add",
+    "FormalRV.QParamSpecPPM.ResourceExpressions.Counts.Value.interval",
+    "FormalRV.QParamSpecPPM.ResourceExpressions.derive_value",
+    "FormalRV.QParamSpecPPM.SSAReservation.conditions_sound",
+    "FormalRV.QParamSpecPPM.SSAReservation.Verified.ssa",
+    "FormalRV.QParamSpecPPM.GeneratedResourceColumn.correctAt",
+    "FormalRV.QParamSpecPPM.GeneratedResourceColumn.total_error",
+    "FormalRV.QParamSpecPPM.ProductionSavedFrontend.Stage.resource_column",
+    "FormalRV.QParamSpecPPM.ProductionSavedFrontend.Stage.reviewed_resource_error",
+    "FormalRV.Audit.CompilationApproximation_2026_09_05.GeneratedGuardedReadout.counts_generated",
+    "FormalRV.Audit.CompilationApproximation_2026_09_05.GeneratedGuardedReadout.generated_counts_correct",
+    "FormalRV.Audit.CompilationApproximation_2026_09_05.GeneratedGuardedReadout.actual_counts",
+    "FormalRV.Audit.CompilationApproximation_2026_09_05.GeneratedGuardedReadout.saved_counts_correct",
+    "FormalRV.Audit.CompilationApproximation_2026_09_05.GeneratedGuardedReadout.ssa_conditions",
+    "FormalRV.Audit.CompilationApproximation_2026_09_05.GeneratedGuardedReadout.namespace_widths",
+    "FormalRV.Audit.CompilationApproximation_2026_09_05.GeneratedGuardedReadout.written_ssa",
+    "FormalRV.Audit.CompilationApproximation_2026_09_05.GeneratedGuardedReadout.zero_origin_ssa",
+    "FormalRV.Audit.CompilationApproximation_2026_09_05.GeneratedGuardedReadout.joint_nonvacuous",
+    "FormalRV.Audit.CompilationApproximation_2026_09_05.ResourceSSARegression.descending_ssa",
+    "FormalRV.Audit.CompilationApproximation_2026_09_05.ResourceSSARegression.repeated_handle_rejected",
+    "FormalRV.Audit.CompilationApproximation_2026_09_05.ResourceSSARegression.guarded_reservation_counted",
+    "FormalRV.Audit.CompilationApproximation_2026_09_05.ResourceSSARegression.branch_reservation_alias_rejected",
+    "FormalRV.Audit.CompilationApproximation_2026_09_05.ResourceSSARegression.unresolved_call_refused",
+    "FormalRV.Audit.CompilationApproximation_2026_09_05.ResourceSSARegression.unresolved_rotation_refused",
+    "FormalRV.Audit.CompilationApproximation_2026_09_05.ResourceSSARegression.index_remainder_zero",
+    "FormalRV.Audit.CompilationApproximation_2026_09_05.GeneratedResourceErrorRegression.context_bound",
+    "FormalRV.Audit.CompilationApproximation_2026_09_05.GeneratedResourceErrorRegression.generated_column",
+    "FormalRV.Audit.CompilationApproximation_2026_09_05.GeneratedResourceErrorRegression.all_numeric_fields",
+    "FormalRV.Audit.CompilationApproximation_2026_09_05.GeneratedResourceErrorRegression.compiler_error_is_separate",
+    "FormalRV.Audit.CompilationApproximation_2026_09_05.GeneratedResourceErrorRegression.inherited_error_retained",
+    "FormalRV.Audit.CompilationApproximation_2026_09_05.GeneratedResourceErrorRegression.erasing_source_error_rejected"
+  ],
+  "new_export_count": 33,
+  "missing_exports": [],
+  "unrecorded_target_inputs": [],
+  "rejected_exports": [],
+  "unresolved_literal_paths": [],
+  "all_mismatches": [
+    {
+      "side": "main",
+      "path": "FormalRV.lean",
+      "target_dependency": false
+    },
+    {
+      "side": "main",
+      "path": "FormalRV/Audit/GidneyEkera2021/Semantic/Contracts/HoareContractChainMeasured.lean",
+      "target_dependency": false
+    },
+    {
+      "side": "main",
+      "path": "FormalRV/Audit/Semantic/Shared/Composition/Hoare.lean",
+      "target_dependency": false
+    }
+  ],
+  "manifest_sha256": "817b0f325e1fd6ae1379ea83a09caa176030e5f5b8e674d5c6d7efd8b14bb6d8",
+  "build_log_sha256": "946e0d62acc5a082c4d2d00fe7d6e7d57ae38a2d4cc3efd2ab4fe6765618c175",
+  "validator_sha256": "a97a18fc4a3bfbd1d8941fe3ccecf216512a2f022c53b590d8ee289fbf3f1dfe",
+  "snapshot_helper_sha256": "1ed8b49e0b3b26bcb0161d97e1b1540551d1dff16c6efc982a2fdc1f66584a04"
+}

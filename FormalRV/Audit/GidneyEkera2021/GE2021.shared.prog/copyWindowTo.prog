@@ -1,0 +1,5 @@
+gadget copyWindowTo[q: max((yBase + j*w + w), (addrBase + w))]
+                   (w, yBase, j, addrBase):
+  for 0 ≤ i < w:
+    CX((yBase + j*w + i), (addrBase + i))
+

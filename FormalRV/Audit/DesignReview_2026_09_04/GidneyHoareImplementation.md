@@ -35,7 +35,7 @@ to arbitrary density matrices satisfying only its partial writer assertion.
 
 ## Source correction
 
-`Audit/Gidney2025/70_Gidney2025.prog:608` now explicitly initializes the operand and helper rails
+`Audit/Gidney2025/Gidney2025.prog:608` now explicitly initializes the operand and helper rails
 in `gLoop2Step.assumes`. Previously the input mentioned only the interleaved data rail. The
 existing prepared-state interpretation supplied unnamed zeros silently, which made the old
 row provable while hiding obligations needed for local composition.
@@ -44,7 +44,7 @@ The new source orders the two zero work factors before the data factor. The prep
 in `Semantic/Loop2StepRow.lean` uses `basisOf_ketConst_of_agrees` twice to show that writing these
 zero factors onto an already zero background does not change the prepared input. The signature
 of `gLoop2Step_correct` is unchanged. Its parsed input pin was intentionally updated to the
-corrected source. The corresponding inherited clause in `70_Gidney2025.qppm` was synchronized.
+corrected source. The corresponding inherited clause in `Gidney2025.qppm` was synchronized.
 
 This repairs the hidden quantum work-rail assumption. It does not, by itself, initialize the
 measurement records in a general current state. `HoareRequirements.lean:48` pins the absence of
@@ -83,7 +83,7 @@ the semantic loop imports that owner directly. There is one declaration, not a c
   `#verify_clean` checks, including `step`, `loop`, `parsed_prepared_contract`, the changed
   `gLoop2Step_correct`, and all source requirement checks. Their transitive axiom sets contain
   only `propext`, `Classical.choice`, and `Quot.sound`, or are empty.
-- OCaml `progc --check 70_Gidney2025 80_CainXu2026` reported **2 byte-identical, 0 differ,
+- OCaml `progc --check Gidney2025 CainXu2026` reported **2 byte-identical, 0 differ,
   0 refused**. Cain–Xu synchronization was separately requested and limited to the authorized
   quantum-width/record-base changes and requirement clauses.
 - The first attempted semantic build hit existing failures in `Resource/Tail.lean`: a missing

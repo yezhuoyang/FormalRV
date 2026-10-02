@@ -1,0 +1,10 @@
+program[q: ctrl+1, c: ctrl+recSlots+1]:
+  gePrepareRunways(bits, cm, N, Ninv, 1, gSep, pBase, outBase, addBase) @ id()
+  gePrepareRunways(bits, cm, N, Ninv, 0, gSep, wBase, outBase, addBase) @ id()
+  hadamards(expWire, ehL+nA) @ id()
+  frame X q[ctrl]
+  gModExpIdealLoaded(wExp, wMul, W, bits, gSep, pieceLen, pBase, wBase, outBase, addrZone, expWire, numMults, numWin, numWinMul, tSize, ctrl, ctrl+1, nA) @ id()
+  gIdealIQFT(expWire, ehL+nA, nA) @ id()
+  gExpAllMeasure(1, expWire, ehL+nA, 2·((W·numMults)·numWinMul)+ctrl+2·((numMults·numWinMul)·(2^(wExp+wMul)-1))+2·((numMults·numWinMul)·(2^(wExp+wMul-(wExp+wMul)/2)-(wExp+wMul-(wExp+wMul)/2+1)))+2·((numMults·numWinMul)·(2^((wExp+wMul)/2)-((wExp+wMul)/2+1)))+1) @ id()
+  readout(bits, gSep, pieceLen, pBase, wBase, numMults, 2·((W·numMults)·numWinMul)+ctrl+ehL+nA+2·((numMults·numWinMul)·(2^(wExp+wMul)-1))+2·((numMults·numWinMul)·(2^(wExp+wMul-(wExp+wMul)/2)-(wExp+wMul-(wExp+wMul)/2+1)))+2·((numMults·numWinMul)·(2^((wExp+wMul)/2)-((wExp+wMul)/2+1)))+1) @ id()
+

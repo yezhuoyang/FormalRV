@@ -1,0 +1,41 @@
+import FormalRV.Audit.CompilationApproximation_2026_09_05.ShorPrintedShiftedForwardConditions
+import FormalRV.QParamSpecPPM.CertifiedRightLoopIntervals
+set_option autoImplicit false
+set_option maxRecDepth 1000000
+set_option maxHeartbeats 3000000
+namespace FormalRV.Audit.CompilationApproximation_2026_09_05.ShorPrintedShiftedForwardCarry
+open FormalRV.Shor.Program.GateLang FormalRV.QParamPPM FormalRV.QParamSpecPPM
+open ScopedCalls ToCirc ContextualAllocation
+open ShorControlledCarry (Kind)
+open ShorPrintedShiftedCarry (certificate)
+attribute [local irreducible] certificate loopCertificate
+
+theorem loop_intervals (kind : Kind) (dim D R M : Nat) (cmap : CMap)
+    (off site record : GExpr) (hs : "k" ∉ site.freeVars []) (env : VarEnv) :
+    (loopCertificate kind dim D R M cmap off site record hs).packet.lo env =
+        R + record.eval env [] ∧
+      (loopCertificate kind dim D R M cmap off site record hs).packet.hi env =
+        R + record.eval env [] +
+          (recordStep kind dim D R M cmap off record).eval env [] *
+            (GExpr.var "bits").eval env [] := by
+  have hy : loopLayoutOK "k" (.lit 0) site (.lit 103) = true := by
+    simp [loopLayoutOK, FormalRV.Symbolic.NExpr.freeVars, hs]
+  let c := certificate kind dim D R M cmap off
+    (addIndex site (mulIndex (loopOrdinal "k" (.lit 0)) (.lit 103)))
+    (.add record (.mul (.sub (.var "k") (.lit 0))
+      (recordStep kind dim D R M cmap off record)))
+  refine CertifiedPacket.deriveLoopH_intervals
+    (s0 := ⟨site, []⟩) (r0 := ⟨record, cmap⟩)
+    "k" (.lit 0) (.var "bits") (count kind dim D R M cmap off record)
+    (child kind dim D R M off) (.lit 103) ?_ hy c.forget ?_ ?_ ?_
+    (loopCertificate kind dim D R M cmap off site record hs) ?_ env
+  · cases kind <;> qppm_kernel_rfl
+  · simp only [child]
+    rfl
+  · cases kind <;> qppm_kernel_rfl
+  · cases kind <;> qppm_kernel_rfl
+  · unfold loopCertificate
+    exact (Option.some_get _).symm
+#verify_clean loop_intervals
+end FormalRV.Audit.CompilationApproximation_2026_09_05.ShorPrintedShiftedForwardCarry
+

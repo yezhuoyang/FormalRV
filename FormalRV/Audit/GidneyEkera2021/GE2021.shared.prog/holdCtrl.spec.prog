@@ -1,0 +1,10 @@
+spec holdCtrl:
+  ∀α .
+  requires  ctrl < dim
+  assumes   {{ Σ z < 2^dim . α(z) * |setReg(z, ctrl, 1, 0)⟩_q[0, dim) }}
+  ensures   {{ Σ z < 2^dim . α(z) * |setReg(z, ctrl, 1, 1)⟩_q[0, dim) }}
+  outcomes  none
+  resource  { toffoli: 0, t: 0, clifford: 1, rot: 0, meas: 0,
+              depth: 1, width: 1, ops: 1,
+              qubits: 1 }
+

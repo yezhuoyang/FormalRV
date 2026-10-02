@@ -1,0 +1,183 @@
+--- workspace_reuse/60_GE2021.shared.prog
++++ exponent_boundaries/60_GE2021.shared.prog
+@@ -49,13 +49,13 @@
+ 
+ define rev(x, n) = Σ i < n . bit(x, i)*2^(n - 1 - i)
+ 
+-define geExpWord(wExp, nA, numMults, m, e) = rev(e, wExp)*2^(if m*wExp < nA then nA - (m + 1)*wExp else numMults*wExp - (m + 1)*wExp)
+-
+-define geFactor(N, g, gInv, wExp, nA, numMults, m, e) = if m*wExp < nA then g^geExpWord(wExp, nA, numMults, m, e)%N else gInv^((N + 1)*geExpWord(wExp, nA, numMults, m, e))%N
++define geExpWord(wExp, start, width, m, e) = Σ i < wExp . (if m*wExp + i < start then 0 else (if m*wExp + i < start + width then bit(e, i)*2^(start + width - 1 - (m*wExp + i)) else 0))
++
++define geFactor(N, g, gInv, wExp, nA, nE, m, e) = (g^geExpWord(wExp, 0, nA, m, e)*gInv^((N + 1)*geExpWord(wExp, nA, nE - nA, m, e)))%N
+ 
+ define geSourceWindow(bits, gSep, pieceLen, wMul, k, y) = Σ i < wMul . (if k*wMul + i < pieceCount(bits, gSep)*pieceLen then bit(y, i)*2^(((k*wMul + i)//pieceLen)*gSep + (k*wMul + i)%pieceLen) else 0)
+ 
+-define geTableValue(bits, N, g, gInv, wExp, wMul, gSep, pieceLen, nA, numMults, m, pass, k, a) = ((if pass = 0 then geFactor(N, g, gInv, wExp, nA, numMults, m, a%2^wExp) else N - geFactor(N, gInv, g, wExp, nA, numMults, m, a%2^wExp))*geSourceWindow(bits, gSep, pieceLen, wMul, k, a//2^wExp))%N
++define geTableValue(bits, N, g, gInv, wExp, wMul, gSep, pieceLen, nA, nE, m, pass, k, a) = ((if pass = 0 then geFactor(N, g, gInv, wExp, nA, nE, m, a%2^wExp) else N - geFactor(N, gInv, g, wExp, nA, nE, m, a%2^wExp))*geSourceWindow(bits, gSep, pieceLen, wMul, k, a//2^wExp))%N
+ 
+ define gePhaseCoeff(w, tOff, i, s) = (Σ a < 2^w . bit(T[tOff + a], i)*ppSpec(w, s, a))%2
+ 
+@@ -169,7 +169,7 @@
+   cosetPrepFromZero(bits, cm, N, Ninv, 1, pBase, accBase, addBase) @ id()
+   cosetPrepFromZero(bits, cm, N, Ninv, 0, wBase, accBase, addBase) @ id()
+ 
+-  hadamards(expWire, numMults*wExp) @ id()
++  hadamards(expWire, nA + ehL) @ id()
+ 
+   X(ctrl)
+ 
+@@ -177,9 +177,9 @@
+                      expWire, recBase, numMults, numWin, numWinMul,
+                      tSize, ctrl, 0, nA) @ id()
+ 
+-  gIdealIQFT(wExp, expWire, numMults, nA) @ id()
+-
+-  gExpAllMeasure(wExp, expWire, recBase, numMults,
++  gIdealIQFT(expWire, nA, nA + ehL) @ id()
++
++  gExpAllMeasure(1, expWire, recBase, nA + ehL,
+                  2*numMults*numWinMul*((2^(wExp + wMul) - 1) + W
+                    + (2^((wExp + wMul)//2) - (wExp + wMul)//2 - 1)
+                    + (2^((wExp + wMul) - (wExp + wMul)//2)
+@@ -190,10 +190,10 @@
+             + (2^((wExp + wMul)//2) - (wExp + wMul)//2 - 1)
+             + (2^((wExp + wMul) - (wExp + wMul)//2)
+                - ((wExp + wMul) - (wExp + wMul)//2) - 1))
+-          + numMults*wExp) @ id()
++          + nA + ehL) @ id()
+ 
+ spec ge2021Ideal:
+-  requires  0 < wExp  ∧  0 < numMults  ∧  0 < nA  ∧  nA%wExp = 0
++  requires  0 < wExp  ∧  0 < numMults  ∧  0 < nA
+             ∧  0 < cm  ∧  cm ≤ bits  ∧  N*2^cm ≤ 2^bits
+             ∧  1024*(2*numMults*numWinMul) ≤ 2^cm
+             ∧  N%2 = 1  ∧  N < 2^bits  ∧  N*Ninv%2^bits = 1  ∧  Ninv < 2^bits
+@@ -204,7 +204,7 @@
+             ∧  (∀ m < numMults . ∀ pass < 2 . ∀ k < numWinMul . ∀ a < tSize .
+                   T[((2*m + pass)*numWinMul + k)*tSize + a]
+                     = geTableValue(bits, N, g, gInv, wExp, wMul, gSep, pieceLen,
+-                                   nA, numMults, m, pass, k, a))
++                                   nA, nA + ehL, m, pass, k, a))
+             ∧  (∀ b < 2*numMults*numWinMul . ∀ i < W . ∀ lo < 2^halfLo(wExp + wMul) .
+                   Tbar[(b*tSize)*(W*2^halfLo(wExp + wMul)) + i*2^halfLo(wExp + wMul) + lo]
+                     = gePhaseWord(wExp + wMul, b*tSize, i, lo))
+@@ -212,7 +212,7 @@
+             ∧  numWinMul*wMul ≤ regWidth(bits, gSep, pieceLen)
+             ∧  numWinMul = ceilDiv(pieceCount(bits, gSep)*pieceLen, wMul)
+             ∧  1 ≤ ehL  ∧  2 ≤ ehM  ∧  ehD < 2^ehM
+-            ∧  nA = ehL + ehM  ∧  numMults*wExp - nA = ehL
++            ∧  nA = ehL + ehM  ∧  numMults = ceilDiv(nA + ehL, wExp)
+             ∧  (∀ t < 2^nA + ehD*(2^ehL - 1) . t = 0 ∨ g^t%N ≠ 1)
+             ∧  4*N ≤ ehD*ehD
+             ∧  ehRootEq(ehFactorHigh(ehD, N), ehD, N)
+@@ -222,7 +222,7 @@
+             ∧  (∀ a < ehFactorLow(ehD, N) . a < 2 ∨ ehFactorLow(ehD, N)%a ≠ 0)
+             ∧  (∀ a < ehFactorHigh(ehD, N) . a < 2 ∨ ehFactorHigh(ehD, N)%a ≠ 0)
+             ∧  recSlots = measLaChain(wExp, wMul, W, numMults, numWinMul)
+-                          + numMults*wExp + regWidth(bits, gSep, pieceLen)
++                          + nA + ehL + regWidth(bits, gSep, pieceLen)
+             ∧  ctrl + 1 + recSlots ≤ dim
+             ∧  ge2021Layout(bits, pBase, wBase, accBase, addBase, addrZone, expWire,
+                             recBase, ctrl, gSep, pieceLen, wExp, wMul, numMults, numWinMul)
+@@ -239,24 +239,24 @@
+                              measLaChain(wExp, wMul, W, numMults, numWinMul) + nA),
+                            c[measLaChain(wExp, wMul, W, numMults, numWinMul) + nA,
+                              measLaChain(wExp, wMul, W, numMults, numWinMul)
+-                               + numMults*wExp))
++                               + nA + ehL))
+                 ∧ c[measLaChain(wExp, wMul, W, numMults, numWinMul),
+                     measLaChain(wExp, wMul, W, numMults, numWinMul) + nA) ≠ 0 ]  ≥  1/16
+   resource  { toffoli: 2*toffCosetPrep(bits, cm)
+                        + toffLaChain(wExp, wMul, bits, gSep, pieceLen, numMults, numWinMul),
+               t: 7*(2*toffCosetPrep(bits, cm)
+                     + toffLaChain(wExp, wMul, bits, gSep, pieceLen, numMults, numWinMul))
+-                 + (Σ m < numMults . tIdealRead(wExp, nA, m)),
++                 + (Σ m < nA + ehL . tIdealRead(1, nA, m)),
+               clifford: cliffCosetPrep(bits, cm, N, Ninv, 1)
+                         + cliffCosetPrep(bits, cm, N, Ninv, 0)
+-                        + numMults*wExp + 1
++                        + nA + ehL + 1
+                         + cliffLaChain(wExp, wMul, W, bits, gSep, pieceLen,
+                                        numMults, numWinMul, tSize)
+-                        + (Σ m < numMults . cliffIdealRead(wExp, nA, m))
+-                        + 2*numMults*wExp,
+-              rot: (Σ m < numMults . rotIdealRead(wExp, nA, m)),
++                        + (Σ m < nA + ehL . cliffIdealRead(1, nA, m))
++                        + 2*(nA + ehL),
++              rot: (Σ m < nA + ehL . rotIdealRead(1, nA, m)),
+               meas: measLaChain(wExp, wMul, W, numMults, numWinMul)
+-                    + numMults*wExp + regWidth(bits, gSep, pieceLen),
++                    + nA + ehL + regWidth(bits, gSep, pieceLen),
+               qubits: 2*regWidth(bits, gSep, pieceLen)
+                       + zoneStride(wExp, wMul)
+                       + 2*bits + 2*numMults*wExp + 2 }
+@@ -1015,9 +1015,9 @@
+                 clifford: 3*czMasked(kL, kH, tOff),
+                 rot: 0, meas: 0 }
+ 
+-gadget gIdealIQFT[q: expWire + numMults*wExp](wExp, expWire, numMults, nA):
+-  for 0 ≤ m < numMults:
+-    gIdealIQFTRead(wExp, expWire, m, nA) @ id()
++gadget gIdealIQFT[q: expWire + nE](expWire, nA, nE):
++  for 0 ≤ m < nE:
++    gIdealIQFTRead(1, expWire, m, nA) @ id()
+ 
+ gadget gIdealIQFTRead[q: expWire + (m + 1)*wExp](wExp, expWire, m, nA):
+   for 0 ≤ i < wExp:
+@@ -1028,30 +1028,30 @@
+ 
+ spec gIdealIQFT:
+   ∀α .
+-  requires  0 < nA  ∧  0 < wExp  ∧  0 < numMults*wExp - nA
+-            ∧  nA%wExp = 0  ∧  numMults*wExp - nA ≤ nA
+-            ∧  expWire + numMults*wExp ≤ dim
+-  assumes   {{ Σ z < 2^dim . (Σ e < 2^(numMults*wExp) .
++  requires  0 < nA  ∧  0 < nE - nA
++            ∧  nE - nA ≤ nA
++            ∧  expWire + nE ≤ dim
++  assumes   {{ Σ z < 2^dim . (Σ e < 2^(nE) .
+                  α(z + 2^dim*e) * (
+                    |z⟩_q[0, expWire)
+-                   ⊗ |e⟩_q[expWire, expWire + numMults*wExp)
+-                   ⊗ |z >> (expWire + numMults*wExp)⟩_q[expWire + numMults*wExp, dim) )) }}
+-  ensures   {{ Σ z < 2^dim . (Σ e < 2^(numMults*wExp) . (Σ a < 2^nA . (Σ b < 2^(numMults*wExp - nA) .
++                   ⊗ |e⟩_q[expWire, expWire + nE)
++                   ⊗ |z >> (expWire + nE)⟩_q[expWire + nE, dim) )) }}
++  ensures   {{ Σ z < 2^dim . (Σ e < 2^(nE) . (Σ a < 2^nA . (Σ b < 2^(nE - nA) .
+                  ( α(z + 2^dim*e)
+-                   * (1/sqrt(2^(numMults*wExp)))
++                   * (1/sqrt(2^(nE)))
+                    * ω(-rev(e%2^nA, nA)*a, 2^nA)
+-                   * ω(-rev(e//2^nA, numMults*wExp - nA)*b, 2^(numMults*wExp - nA)) )
++                   * ω(-rev(e//2^nA, nE - nA)*b, 2^(nE - nA)) )
+                  * ( |z⟩_q[0, expWire)
+                      ⊗ |a⟩_q[expWire, expWire + nA)
+-                     ⊗ |b⟩_q[expWire + nA, expWire + numMults*wExp)
+-                     ⊗ |z >> (expWire + numMults*wExp)⟩_q[expWire + numMults*wExp, dim) ) ))) }}
++                     ⊗ |b⟩_q[expWire + nA, expWire + nE)
++                     ⊗ |z >> (expWire + nE)⟩_q[expWire + nE, dim) ) ))) }}
+   outcomes  none
+   resource  { toffoli: 0,
+-              t: (Σ m < numMults . tIdealRead(wExp, nA, m)),
+-              clifford: (Σ m < numMults . cliffIdealRead(wExp, nA, m)),
+-              rot: (Σ m < numMults . rotIdealRead(wExp, nA, m)),
++              t: (Σ m < nE . tIdealRead(1, nA, m)),
++              clifford: (Σ m < nE . cliffIdealRead(1, nA, m)),
++              rot: (Σ m < nE . rotIdealRead(1, nA, m)),
+               meas: 0,
+-              qubits: numMults*wExp }
++              qubits: nE }
+ 
+ gadget gExpAllMeasure[q: recBase + numMults*wExp, c: cb + numMults*wExp]
+                      (wExp, expWire, recBase, numMults, cb):
+--- workspace_reuse/60_GE2021.prog
++++ exponent_boundaries/60_GE2021.prog
+@@ -3,6 +3,7 @@
+ spec gIdealIQFTRead:
+   ∀ p < 2^((m*wExp//nA)*nA) . ∀ x < 2^ladderLen(wExp, nA, m, 0) . ∀ z < 2^wExp .
+     requires  0 < nA  ∧  0 < wExp
++              ∧  m*wExp//nA = ((m + 1)*wExp - 1)//nA
+               ∧  expWire + (m + 1)*wExp ≤ dim
+     assumes   {{ |p⟩_q[expWire, expWire + (m*wExp//nA)*nA)
+                  ⊗ |x⟩_q[expWire + (m*wExp//nA)*nA, expWire + m*wExp)

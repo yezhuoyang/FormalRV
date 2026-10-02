@@ -1,0 +1,4 @@
+gadget geShiftUp[q: base + n + s](n, s, base):
+  for 0 ≤ j < n:
+    accYSwapG(1, base + n - 1 - j, 1, base + n - 1 - j + s, 1) @ id()
+

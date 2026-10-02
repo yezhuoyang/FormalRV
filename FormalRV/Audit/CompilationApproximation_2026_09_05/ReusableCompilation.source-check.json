@@ -1,0 +1,42 @@
+{
+  "timestamp_utc": "2026-09-10T04:47:32.794870+00:00",
+  "checked_inputs": 2624,
+  "mismatches": [
+    {
+      "side": "main",
+      "path": "FormalRV.lean"
+    },
+    {
+      "side": "main",
+      "path": "FormalRV/Audit/Gidney2025/Gidney2025.prog"
+    },
+    {
+      "side": "main",
+      "path": "FormalRV/Audit/Gidney2025/Semantic/Cleanup/HoareVent.lean"
+    },
+    {
+      "side": "main",
+      "path": "FormalRV/Audit/Semantic/Shared/Composition/Hoare.lean"
+    },
+    {
+      "side": "main",
+      "path": "FormalRV/Compile/CallReturn.lean"
+    },
+    {
+      "side": "main",
+      "path": "FormalRV/Compile/EffectLoopEntry.lean"
+    },
+    {
+      "side": "main",
+      "path": "FormalRV/Compile/RecordComposition.lean"
+    },
+    {
+      "side": "main",
+      "path": "FormalRV/QParamSpec/Parser.lean"
+    },
+    {
+      "side": "main",
+      "path": "FormalRV/QParamSpec/ParserCheck.lean"
+    }
+  ]
+}

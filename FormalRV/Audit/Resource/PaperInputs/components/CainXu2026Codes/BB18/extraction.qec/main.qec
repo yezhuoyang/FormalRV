@@ -1,0 +1,3 @@
+program[LogicData: 1, c: 0, ancilla: 248*rounds] (BB18[1] LogicData):
+  extract LogicData[0][0] rounds=rounds using ancilla[0,248*rounds) -> syndrome[0,248*rounds)
+  decode rounds=rounds syndrome[0,248*rounds)

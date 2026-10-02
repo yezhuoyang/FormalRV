@@ -1,0 +1,253 @@
+{
+  "created_at": "2026-09-24T22:21:46.386382+00:00",
+  "purpose": "Fresh-agent ownership handoff; not a full-paper admission.",
+  "active_exec_session": 82069,
+  "observed_qec_sys_pid": 6844,
+  "system_receipt_snapshot": {
+    "status": "RUNNING",
+    "command": [
+      "C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_build_three_paper_preflight\\default\\bin\\qec_sys.exe",
+      "C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\three_paper_pipeline\\physical_ge2021\\GE2021.qec",
+      "--machine",
+      "C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\three_paper_pipeline\\physical_ge2021\\input.machine",
+      "--system-spec",
+      "C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\three_paper_pipeline\\physical_ge2021\\input.sysspec",
+      "-o",
+      "C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\three_paper_pipeline\\physical_ge2021\\GE2021.sysprog",
+      "--outline-preparations",
+      "--resource-audit",
+      "--compact-expressions"
+    ],
+    "compiler_sha256": "a79ee3b0395e081c0ea26233b34289ad847295010adf8d96fdddbef4c03fd870",
+    "qec_sha256": "652e8b45aa2361ad8bd599c703b9fee4abcde50fae977d6a32478290f24bebd0",
+    "input_hashes": {
+      "compiler\\_scratch\\three_paper_pipeline\\physical_ge2021\\GE2021.prog": "bc6db9e0ca1d5db7c68dfc3fa96c1a5828af4fda78575eaf2a3ecf0c1d74bde9",
+      "compiler\\_scratch\\three_paper_pipeline\\physical_ge2021\\GE2021.shared.prog": "0ea3ab2aad41ba4eb3c2870c848c2c54bf7ee3a1f13de552b38d769049d07609",
+      "compiler\\_scratch\\three_paper_pipeline\\physical_ge2021\\GE2021.qec": "652e8b45aa2361ad8bd599c703b9fee4abcde50fae977d6a32478290f24bebd0",
+      "compiler\\_build_three_paper_preflight\\default\\bin\\qec_sys.exe": "a79ee3b0395e081c0ea26233b34289ad847295010adf8d96fdddbef4c03fd870",
+      "compiler\\_scratch\\three_paper_pipeline\\physical_ge2021\\input.machine": "15383e4ad2c9993bdfad74cd316119a82beedb5afb24e178ce2ca8438d4d65aa",
+      "compiler\\_scratch\\three_paper_pipeline\\physical_ge2021\\input.sysspec": "3524e6dea6c9787104947c79ad330c3cc269401c8537efdbb532c528788acb2d",
+      ".lake\\build\\bin\\nexpr_canon.exe": "04ac9e446e1a807da36ba76f475dee49ef7dd247e8f3da66ace0c83218aaff99"
+    }
+  },
+  "full_body_vm_admitted": false,
+  "formal_proof": false,
+  "files": [
+    {
+      "path": ".lake/build/bin/nexpr_canon.exe",
+      "bytes": 3779072,
+      "sha256": "04ac9e446e1a807da36ba76f475dee49ef7dd247e8f3da66ace0c83218aaff99"
+    },
+    {
+      "path": "AGENTS.md",
+      "bytes": 1883,
+      "sha256": "0f541d53df7d26420f3e733d1267b5510b1c3e9e1c52fbf5f3fb6e4083800acb"
+    },
+    {
+      "path": "FormalRV/Audit/GidneyEkera2021/GE2021.prog",
+      "bytes": 1116,
+      "sha256": "7dbc436a4f92bbc7ed02f36da0d3ea078a9cd1309fe52511f4cc8733f06d9a8b"
+    },
+    {
+      "path": "FormalRV/Audit/GidneyEkera2021/GE2021.shared.prog",
+      "bytes": 70710,
+      "sha256": "9fd396af9c5ca85ac97cc3bb017abbfebfeebbe6e664349749c5f5f7ed703577"
+    },
+    {
+      "path": "FormalRV/Audit/GidneyEkera2021/Resource/Reports/GE2021_HANDOFF_2026_09_24.md",
+      "bytes": 18776,
+      "sha256": "d455bdcfb03e06f47420153239c0657610cbec6de1d8e42d32549f4960c6ad15"
+    },
+    {
+      "path": "FormalRV/Audit/GidneyEkera2021/Resource/Reports/ROTATION_SEQUENCES.json",
+      "bytes": 14401,
+      "sha256": "01405c1c3a93ac19ada815ecc504f351337e76bf32404d2a084f7f72138c8d8a"
+    },
+    {
+      "path": "FormalRV/Audit/GidneyEkera2021/Resource/Tools/check_execution_inputs.py",
+      "bytes": 9840,
+      "sha256": "243ce22395677aa247554a9351a7d278ca33adba26db0b31215ff0e6f4c5d13d"
+    },
+    {
+      "path": "FormalRV/Audit/GidneyEkera2021/Resource/Tools/check_exponent_boundaries.py",
+      "bytes": 15535,
+      "sha256": "29abd37d8f4ef48cdc98ce6268fb2680c44cedfa96c5a59ca067519eb8c0ee54"
+    },
+    {
+      "path": "FormalRV/Audit/GidneyEkera2021/Resource/Tools/check_ge2021_full_candidate.py",
+      "bytes": 10081,
+      "sha256": "a28f645fd2d2bcdbfd44bba1619414a80c8fd98c4b2f0f34f763b91318f9b3be"
+    },
+    {
+      "path": "FormalRV/Audit/GidneyEkera2021/Resource/Tools/check_ge2021_physical_candidate.py",
+      "bytes": 7080,
+      "sha256": "eb7d4fb705cdb997ffa0ab067e760314e4a6bf453836211a09a97f0f6f7803b3"
+    },
+    {
+      "path": "FormalRV/Audit/GidneyEkera2021/Resource/Tools/check_padded_arithmetic.py",
+      "bytes": 5315,
+      "sha256": "1020209ebfac517cf79087dd2a4d0a0065dfbaec4b470a565144037a21ea8b9b"
+    },
+    {
+      "path": "FormalRV/Audit/GidneyEkera2021/Resource/Tools/check_workspace_reuse.py",
+      "bytes": 16635,
+      "sha256": "dad156d1d68caa3b4635829a73a3146bab07e45288980680cf2cb87073904ed9"
+    },
+    {
+      "path": "FormalRV/Audit/GidneyEkera2021/Resource/Tools/run_ge2021_physical_vm.py",
+      "bytes": 1500,
+      "sha256": "f0794bd19dcb8d82929f539b3a95d7334831b5ef89719b585e341deb436762f5"
+    },
+    {
+      "path": "compiler/_build_three_paper_preflight/default/bin/qec_sys.exe",
+      "bytes": 10522693,
+      "sha256": "a79ee3b0395e081c0ea26233b34289ad847295010adf8d96fdddbef4c03fd870"
+    },
+    {
+      "path": "compiler/lib/gexpr.ml",
+      "bytes": 42828,
+      "sha256": "b3fdaed8db8ad28ddfcf3efbfbec81aecdf93a3de35fbe02d3a32654ec25cb6b"
+    },
+    {
+      "path": "compiler/lib/rules1.ml",
+      "bytes": 104287,
+      "sha256": "2b5fb8d07b8d66e9510c4a88d9ea21e01c236acf7d6cb6ed25b0811c0ed8d0c7"
+    },
+    {
+      "path": "compiler/lib/system_contracts.ml",
+      "bytes": 10912,
+      "sha256": "1f110199221f745d8de13c049f72e65c5f5e0c6331bf13afcde04f57e8a7e0dc"
+    },
+    {
+      "path": "compiler/test/dune",
+      "bytes": 26486,
+      "sha256": "c4c09c10da95ef22a21057ba1223150f66a5244f02ca5156490880ae31e931c4"
+    },
+    {
+      "path": "compiler/test/export_compaction.ml",
+      "bytes": 2858,
+      "sha256": "faccdb8f16c07632e47b596b335faf700925b118ec84a9aa337a50309a147664"
+    },
+    {
+      "path": "compiler/test/system_contract_input.ml",
+      "bytes": 4663,
+      "sha256": "e9860532dd3e70a2c6177a92f680dce381bb572681c52ef3e9ec6f2a40f270a6"
+    },
+    {
+      "path": "compiler/_scratch/three_paper_pipeline/physical_ge2021/GE2021.prog",
+      "bytes": 1171,
+      "sha256": "bc6db9e0ca1d5db7c68dfc3fa96c1a5828af4fda78575eaf2a3ecf0c1d74bde9"
+    },
+    {
+      "path": "compiler/_scratch/three_paper_pipeline/physical_ge2021/GE2021.qec",
+      "bytes": 2477914,
+      "sha256": "652e8b45aa2361ad8bd599c703b9fee4abcde50fae977d6a32478290f24bebd0"
+    },
+    {
+      "path": "compiler/_scratch/three_paper_pipeline/physical_ge2021/GE2021.qppm",
+      "bytes": 322391,
+      "sha256": "feae0a0c3ae9d5a70fd3f646138e07ca0fe86d9ca920d9427b8aa073f6f68936"
+    },
+    {
+      "path": "compiler/_scratch/three_paper_pipeline/physical_ge2021/GE2021.shared.prog",
+      "bytes": 134795,
+      "sha256": "0ea3ab2aad41ba4eb3c2870c848c2c54bf7ee3a1f13de552b38d769049d07609"
+    },
+    {
+      "path": "compiler/_scratch/three_paper_pipeline/physical_ge2021/execution.inputs",
+      "bytes": 2831,
+      "sha256": "624fd1fe2fb9c321d42d9ea765a708125acf4d2ce38e03ffff09f302f6cdbaa9"
+    },
+    {
+      "path": "compiler/_scratch/three_paper_pipeline/physical_ge2021/execution_provenance.json",
+      "bytes": 3871,
+      "sha256": "06aaf0ff3de5ad5c6ba95e6d06bee96a064833acf0093e3ff9d41b1571508cf5"
+    },
+    {
+      "path": "compiler/_scratch/three_paper_pipeline/physical_ge2021/generation.json",
+      "bytes": 3038,
+      "sha256": "0f2220851e14c0783df400b9f598cca7a0b7b895fe8781cd81e92483eade3958"
+    },
+    {
+      "path": "compiler/_scratch/three_paper_pipeline/physical_ge2021/gexpr.before_hash.ml",
+      "bytes": 41993,
+      "sha256": "8fdf70f6d51b308fedc4b379373b2685126be2e1b3d76662f12f249932b92077"
+    },
+    {
+      "path": "compiler/_scratch/three_paper_pipeline/physical_ge2021/input.machine",
+      "bytes": 1078,
+      "sha256": "15383e4ad2c9993bdfad74cd316119a82beedb5afb24e178ce2ca8438d4d65aa"
+    },
+    {
+      "path": "compiler/_scratch/three_paper_pipeline/physical_ge2021/input.sysspec",
+      "bytes": 60228,
+      "sha256": "3524e6dea6c9787104947c79ad330c3cc269401c8537efdbb532c528788acb2d"
+    },
+    {
+      "path": "compiler/_scratch/three_paper_pipeline/physical_ge2021/rotation_budget.json",
+      "bytes": 575,
+      "sha256": "30ab3b1e6b5d2bf28fda9544eb9fe9ed6a8503aa6612fcbc4deddca9ddcc6883"
+    },
+    {
+      "path": "compiler/_scratch/three_paper_pipeline/physical_ge2021/system_before_hash.json",
+      "bytes": 2059,
+      "sha256": "2231214f72e8f21bab8affcad31f3ac42a325cc14dbf6cf974a313bc405bc715"
+    },
+    {
+      "path": "ftq_vm/SYMBOLIC_OCAML.md",
+      "bytes": 16521,
+      "sha256": "f5e6c18e6e91b6ea0805cb4d3a780c1c3cc5080d52af83ebc1590143a5c6cb9c"
+    },
+    {
+      "path": "ftq_vm/ocaml/resource_vm.ml",
+      "bytes": 71664,
+      "sha256": "0958cbbbc9954ef063a55efc2fb5912d9cb0b25c02b81b9223130165db9b6434"
+    },
+    {
+      "path": "ftq_vm/test_bounded_table_inputs.py",
+      "bytes": 3886,
+      "sha256": "e4014152c84c0da809ddf36a88ced598435fc90f9d09478d0aac56e018bec1d3"
+    },
+    {
+      "path": "scripts/ge2021_synthesis.py",
+      "bytes": 5881,
+      "sha256": "61324164853109e6292e8b48fa561e1df8634dd56cd044680c8dde6953736168"
+    },
+    {
+      "path": "scripts/ge2021_tables.py",
+      "bytes": 25469,
+      "sha256": "03f36d1cb472b3c6ce2231bf32b11331dbe17ba1301f384b402b02cebb92ae6b"
+    },
+    {
+      "path": "scripts/tests/test_ge2021_explicit_rotations.py",
+      "bytes": 3052,
+      "sha256": "f003495412c2176f7ddd6906aee4f62d47f5169c5543d04705c3f7aff9af7369"
+    },
+    {
+      "path": "scripts/tests/test_ge2021_exponent_boundaries.py",
+      "bytes": 11915,
+      "sha256": "835a57ab46e0be8a9b2cc46a2abc452918220e15629bdec4bf581e6ac1c4b2e8"
+    },
+    {
+      "path": "scripts/tests/test_ge2021_folded_tables.py",
+      "bytes": 2732,
+      "sha256": "f8b47a8a0a9e4b5522f79453d1de065e72f41a3a5df5325fa34d6e3aaa650288"
+    },
+    {
+      "path": "scripts/tests/test_ge2021_padded_arithmetic.py",
+      "bytes": 6088,
+      "sha256": "db229d455a3d3a623fb13a36bf7e59c82a4a10a4c7e2f333487773e171c07787"
+    },
+    {
+      "path": "scripts/tests/test_ge2021_recycled_exponents.py",
+      "bytes": 4754,
+      "sha256": "8a2507546459935e6b00d83025416206aaa7707c2270855e3dbd5ae0939ef575"
+    },
+    {
+      "path": "scripts/tests/test_ge2021_workspace.py",
+      "bytes": 15757,
+      "sha256": "ba10944f75e0215cefb5f454f35b25a9b8999a9611c8bba45fa8916533c929f8"
+    }
+  ],
+  "mutable_logs_excluded": true
+}

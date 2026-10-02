@@ -1,0 +1,30 @@
+spec ge2021UnlookPhaseup:
+  ∀ i < W . ∀α .
+    requires  0 < W  ∧  0 < segLen  ∧  0 < posStride
+              ∧  (∀ m < W . ∀ n < W . m ≠ n →
+                    posWire(posBase, posStride, segLen, segStride, m)
+                      ≠ posWire(posBase, posStride, segLen, segStride, n))
+              ∧  (∀ m < W . ∀ S < 2^kL .
+                    posWire(posBase, posStride, segLen, segStride, m) ≠ ppLow + S)
+              ∧  (∀ m < W . ∀ S < 2^kH .
+                    posWire(posBase, posStride, segLen, segStride, m) ≠ ppHigh + S)
+              ∧  (∀ m < W . posWire(posBase, posStride, segLen, segStride, m) < dim)
+              ∧  ppLow + 2^kL ≤ ppHigh
+              ∧  ppHigh + 2^kH ≤ dim
+              ∧  ppHigh + 2^kH ≤ cb
+              ∧  (∀ m < W . posWire(posBase, posStride, segLen, segStride, m) < cb)
+              ∧  cb + W ≤ dim
+    assumes   {{ Σ z < 2^dim . α(z)
+                   * |posSet(W, setReg(z, cb, W, 0), posBase, posStride, segLen, segStride,
+                             phaseBits(W, kL, kH, ppLow, ppHigh, tOff, z))⟩_q[0, dim) }}
+    ensures   {{ Σ z < 2^dim . α(z)
+                   * (|posSet(W, z, posBase, posStride, segLen, segStride, 0)⟩_q[0, cb)
+                      ⊗ |posSet(W, z, posBase, posStride, segLen, segStride, 0) >> (cb + W)⟩_q[cb + W,
+                                                                                            dim)) }}
+    outcomes  Pr[ c[i] = 1 ]  =  1/2
+    resource  { toffoli: 0,
+                t: 0,
+                clifford: 2*W + 3*2^kL*2^kH,
+                rot: 0,
+                meas: W }
+

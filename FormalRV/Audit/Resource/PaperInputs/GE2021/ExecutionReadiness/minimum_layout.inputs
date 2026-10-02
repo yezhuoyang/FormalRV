@@ -1,0 +1,16 @@
+bits=2048
+cm=38
+wExp=5
+wMul=5
+gSep=1024
+pieceLen=1062
+numMults=606
+numWinMul=425
+pBase=0
+wBase=4250
+addrZone=8500
+accBase=44200
+addBase=46248
+expWire=48297
+recBase=51327
+ctrl=54357

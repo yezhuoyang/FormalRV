@@ -1,0 +1,34 @@
+{
+  "timestamp_utc": "2026-09-08T17:30:17.332480+00:00",
+  "checked_inputs": 2177,
+  "mismatches": [
+    {
+      "side": "main",
+      "path": "FormalRV.lean"
+    },
+    {
+      "side": "main",
+      "path": "FormalRV/Audit/Gidney2025/Gidney2025.prog"
+    },
+    {
+      "side": "main",
+      "path": "FormalRV/Audit/Semantic/Shared/Composition/Hoare.lean"
+    },
+    {
+      "side": "main",
+      "path": "FormalRV/Compile/CanonicalSourceExecution.lean"
+    },
+    {
+      "side": "main",
+      "path": "FormalRV/Compile/ExecutionLaws.lean"
+    },
+    {
+      "side": "main",
+      "path": "FormalRV/Compile/TargetExecution.lean"
+    },
+    {
+      "side": "main",
+      "path": "FormalRV/Examples/CompilerExport/AllFixtures.lean"
+    }
+  ]
+}

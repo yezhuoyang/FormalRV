@@ -1,0 +1,837 @@
+{
+  "status": "COMPONENTS_PASS",
+  "full_paper_certificates": 0,
+  "results": [
+    {
+      "status": "PASS",
+      "path": "FormalRV\\Audit\\Resource\\PaperInputs\\components\\Gidney2025Surface25\\one.sysprog",
+      "source_sha256": "f1feefea7dccd692bea1f2979ea03215be13c2c73c2e71f100f43004ac40d4b5",
+      "lower_bound_evidence": {
+        "qubits": 625,
+        "release_qubits": 1,
+        "causal_time_ns": 10550,
+        "service_time_ns": {
+          "factories": 0,
+          "max_parallel_gates": 1997,
+          "decoders": 1250,
+          "classical_data_bandwidth": 10285,
+          "qubit_routing_bandwidth": 189000,
+          "ancilla_bandwidth": 39000
+        },
+        "service_release_ns": {
+          "factories": null,
+          "max_parallel_gates": 0,
+          "decoders": 550,
+          "classical_data_bandwidth": 0,
+          "qubit_routing_bandwidth": 0,
+          "ancilla_bandwidth": 0
+        },
+        "released_service_time_ns": {
+          "factories": 0,
+          "max_parallel_gates": 1997,
+          "decoders": 1800,
+          "classical_data_bandwidth": 10285,
+          "qubit_routing_bandwidth": 189000,
+          "ancilla_bandwidth": 39000
+        },
+        "time_ns": 189000,
+        "semantics": "schedule-independent evidence; not a Lean proof"
+      },
+      "final_time_ns": 1261000,
+      "peak_qubits": 626,
+      "operations": 5209,
+      "reserved_until_ns": 1261000,
+      "reserved_peak_qubits": 626,
+      "service_peaks": {
+        "factories": 0,
+        "max_parallel_gates": 1,
+        "decoders": 1,
+        "classical_data_bandwidth": 63,
+        "qubit_routing_bandwidth": 5,
+        "ancilla_bandwidth": 4
+      },
+      "machine": {
+        "qubits": 1000000,
+        "decoders": 8,
+        "factories": 6,
+        "classical_data_bandwidth": 128,
+        "qubit_routing_bandwidth": 16,
+        "ancilla_bandwidth": 16,
+        "max_parallel_gates": 64,
+        "gate1q_ns": 25,
+        "gate2q_ns": 50,
+        "measure_ns": 550,
+        "reset_ns": 250,
+        "route_latency_ns": 1000,
+        "decoder_latency_ns": 10000,
+        "magic_state_latency_ns": 150000,
+        "pauli_frame_update_ns": 25
+      },
+      "calls": [
+        {
+          "name": "surfaceRound",
+          "start_ns": 0,
+          "end_ns": 1251000,
+          "peak_qubits": 626,
+          "execution_time_ns": 1251000,
+          "returned_ancilla_qubits": 0,
+          "authored_interface": null,
+          "service_profile": {
+            "declared": {
+              "max_parallel_gates": 1,
+              "factories": 0,
+              "decoders": 0,
+              "classical_data_bandwidth": 2,
+              "qubit_routing_bandwidth": 5,
+              "ancilla_bandwidth": 4
+            },
+            "implementation_peaks": {
+              "factories": 0,
+              "max_parallel_gates": 1,
+              "decoders": 0,
+              "classical_data_bandwidth": 2,
+              "qubit_routing_bandwidth": 5,
+              "ancilla_bandwidth": 4
+            }
+          },
+          "reserved_peak_qubits": 626,
+          "private_reservation_qubits": 1
+        }
+      ],
+      "reserved_service_peaks": {
+        "factories": 0,
+        "max_parallel_gates": 1,
+        "decoders": 1,
+        "classical_data_bandwidth": 63,
+        "qubit_routing_bandwidth": 5,
+        "ancilla_bandwidth": 4
+      },
+      "gadget_service_profiles_complete": true,
+      "missing_public_interfaces": [
+        "surfaceRound",
+        "surfaceRoundLogicalAncilla"
+      ],
+      "semantics": "resource/protocol simulation; no quantum-state or fault-tolerance proof",
+      "inputs_sha256": {
+        ".qec": "bfbf2ff70552bbb2263b3e144b85c6fcf65e390d65b527bb7dc39614c0112949",
+        ".machine": "ed9c85731b3ebf7c652b9952dc3c870fcd5921f4a24507d5794ac55119d89aa0",
+        ".sysspec": "d1cfc84bcc2672af7a9a37eda7ba9d9c6fb2a973c7c173541f92a4ca171bb652"
+      },
+      "distance": 25,
+      "scheduler_notes": [],
+      "rounds": 1,
+      "hand_peak_qubits": 626,
+      "hand_time_ns": 1261000,
+      "extraction_round_ns": 1251000,
+      "paper_reference_period_ns": 1000,
+      "scope": "single surface data block; for Cain-Xu this is the cultivation code, not its LP/BB memory/processor; primitive inputs are engineering assumptions"
+    },
+    {
+      "status": "PASS",
+      "path": "FormalRV\\Audit\\Resource\\PaperInputs\\components\\Gidney2025Surface25\\two.sysprog",
+      "source_sha256": "bc69ba00984ef22e29d77783a814024c51bfc88bea991ab16a4356d11a3f3eff",
+      "lower_bound_evidence": {
+        "qubits": 625,
+        "release_qubits": 1,
+        "causal_time_ns": 10550,
+        "service_time_ns": {
+          "factories": 0,
+          "max_parallel_gates": 3994,
+          "decoders": 1250,
+          "classical_data_bandwidth": 20491,
+          "qubit_routing_bandwidth": 378000,
+          "ancilla_bandwidth": 78000
+        },
+        "service_release_ns": {
+          "factories": null,
+          "max_parallel_gates": 0,
+          "decoders": 550,
+          "classical_data_bandwidth": 0,
+          "qubit_routing_bandwidth": 0,
+          "ancilla_bandwidth": 0
+        },
+        "released_service_time_ns": {
+          "factories": 0,
+          "max_parallel_gates": 3994,
+          "decoders": 1800,
+          "classical_data_bandwidth": 20491,
+          "qubit_routing_bandwidth": 378000,
+          "ancilla_bandwidth": 78000
+        },
+        "time_ns": 378000,
+        "semantics": "schedule-independent evidence; not a Lean proof"
+      },
+      "final_time_ns": 2512000,
+      "peak_qubits": 626,
+      "operations": 10417,
+      "reserved_until_ns": 2512000,
+      "reserved_peak_qubits": 626,
+      "service_peaks": {
+        "factories": 0,
+        "max_parallel_gates": 1,
+        "decoders": 1,
+        "classical_data_bandwidth": 125,
+        "qubit_routing_bandwidth": 5,
+        "ancilla_bandwidth": 4
+      },
+      "machine": {
+        "qubits": 1000000,
+        "decoders": 8,
+        "factories": 6,
+        "classical_data_bandwidth": 128,
+        "qubit_routing_bandwidth": 16,
+        "ancilla_bandwidth": 16,
+        "max_parallel_gates": 64,
+        "gate1q_ns": 25,
+        "gate2q_ns": 50,
+        "measure_ns": 550,
+        "reset_ns": 250,
+        "route_latency_ns": 1000,
+        "decoder_latency_ns": 10000,
+        "magic_state_latency_ns": 150000,
+        "pauli_frame_update_ns": 25
+      },
+      "calls": [
+        {
+          "name": "surfaceRound",
+          "start_ns": 0,
+          "end_ns": 1251000,
+          "peak_qubits": 626,
+          "execution_time_ns": 1251000,
+          "returned_ancilla_qubits": 0,
+          "authored_interface": null,
+          "service_profile": {
+            "declared": {
+              "max_parallel_gates": 1,
+              "factories": 0,
+              "decoders": 0,
+              "classical_data_bandwidth": 2,
+              "qubit_routing_bandwidth": 5,
+              "ancilla_bandwidth": 4
+            },
+            "implementation_peaks": {
+              "factories": 0,
+              "max_parallel_gates": 1,
+              "decoders": 0,
+              "classical_data_bandwidth": 2,
+              "qubit_routing_bandwidth": 5,
+              "ancilla_bandwidth": 4
+            }
+          },
+          "reserved_peak_qubits": 626,
+          "private_reservation_qubits": 1
+        },
+        {
+          "name": "surfaceRound",
+          "start_ns": 1251000,
+          "end_ns": 2502000,
+          "peak_qubits": 626,
+          "execution_time_ns": 1251000,
+          "returned_ancilla_qubits": 0,
+          "authored_interface": null,
+          "service_profile": {
+            "declared": {
+              "max_parallel_gates": 1,
+              "factories": 0,
+              "decoders": 0,
+              "classical_data_bandwidth": 2,
+              "qubit_routing_bandwidth": 5,
+              "ancilla_bandwidth": 4
+            },
+            "implementation_peaks": {
+              "factories": 0,
+              "max_parallel_gates": 1,
+              "decoders": 0,
+              "classical_data_bandwidth": 2,
+              "qubit_routing_bandwidth": 5,
+              "ancilla_bandwidth": 4
+            }
+          },
+          "reserved_peak_qubits": 626,
+          "private_reservation_qubits": 1
+        }
+      ],
+      "reserved_service_peaks": {
+        "factories": 0,
+        "max_parallel_gates": 1,
+        "decoders": 1,
+        "classical_data_bandwidth": 125,
+        "qubit_routing_bandwidth": 5,
+        "ancilla_bandwidth": 4
+      },
+      "gadget_service_profiles_complete": true,
+      "missing_public_interfaces": [
+        "surfaceRound",
+        "surfaceRoundLogicalAncilla"
+      ],
+      "semantics": "resource/protocol simulation; no quantum-state or fault-tolerance proof",
+      "inputs_sha256": {
+        ".qec": "14bc9dd2b94aeb0307733f947284718b168765f9dd5392f56dbc75bde66a629a",
+        ".machine": "ed9c85731b3ebf7c652b9952dc3c870fcd5921f4a24507d5794ac55119d89aa0",
+        ".sysspec": "0aab80c9f19839b9972c78c015255dba69121fb04158988f12c3b6d90b7233bd"
+      },
+      "distance": 25,
+      "scheduler_notes": [],
+      "rounds": 2,
+      "hand_peak_qubits": 626,
+      "hand_time_ns": 2512000,
+      "extraction_round_ns": 1251000,
+      "paper_reference_period_ns": 1000,
+      "scope": "single surface data block; for Cain-Xu this is the cultivation code, not its LP/BB memory/processor; primitive inputs are engineering assumptions"
+    },
+    {
+      "status": "PASS",
+      "path": "FormalRV\\Audit\\Resource\\PaperInputs\\components\\GE2021Surface27\\one.sysprog",
+      "source_sha256": "41d1d718110ff363f0b93deb65e49f06fac7bb3ae5075b1434f5a5a252dd423a",
+      "lower_bound_evidence": {
+        "qubits": 729,
+        "release_qubits": 1,
+        "causal_time_ns": 12700,
+        "service_time_ns": {
+          "factories": 0,
+          "max_parallel_gates": 2492,
+          "decoders": 1000,
+          "classical_data_bandwidth": 9121,
+          "qubit_routing_bandwidth": 351000,
+          "ancilla_bandwidth": 43680
+        },
+        "service_release_ns": {
+          "factories": null,
+          "max_parallel_gates": 0,
+          "decoders": 700,
+          "classical_data_bandwidth": 0,
+          "qubit_routing_bandwidth": 0,
+          "ancilla_bandwidth": 0
+        },
+        "released_service_time_ns": {
+          "factories": 0,
+          "max_parallel_gates": 2492,
+          "decoders": 1700,
+          "classical_data_bandwidth": 9121,
+          "qubit_routing_bandwidth": 351000,
+          "ancilla_bandwidth": 43680
+        },
+        "time_ns": 351000,
+        "semantics": "schedule-independent evidence; not a Lean proof"
+      },
+      "final_time_ns": 2144000,
+      "peak_qubits": 730,
+      "operations": 6085,
+      "reserved_until_ns": 2144000,
+      "reserved_peak_qubits": 730,
+      "service_peaks": {
+        "factories": 0,
+        "max_parallel_gates": 1,
+        "decoders": 1,
+        "classical_data_bandwidth": 61,
+        "qubit_routing_bandwidth": 4,
+        "ancilla_bandwidth": 3
+      },
+      "machine": {
+        "qubits": 20000000,
+        "decoders": 12,
+        "factories": 28,
+        "classical_data_bandwidth": 192,
+        "qubit_routing_bandwidth": 12,
+        "ancilla_bandwidth": 20,
+        "max_parallel_gates": 96,
+        "gate1q_ns": 40,
+        "gate2q_ns": 80,
+        "measure_ns": 700,
+        "reset_ns": 400,
+        "route_latency_ns": 1500,
+        "decoder_latency_ns": 12000,
+        "magic_state_latency_ns": 135000,
+        "pauli_frame_update_ns": 40
+      },
+      "calls": [
+        {
+          "name": "surfaceRound",
+          "start_ns": 0,
+          "end_ns": 2132000,
+          "peak_qubits": 730,
+          "execution_time_ns": 2132000,
+          "returned_ancilla_qubits": 0,
+          "authored_interface": null,
+          "service_profile": {
+            "declared": {
+              "max_parallel_gates": 1,
+              "factories": 0,
+              "decoders": 0,
+              "classical_data_bandwidth": 2,
+              "qubit_routing_bandwidth": 4,
+              "ancilla_bandwidth": 3
+            },
+            "implementation_peaks": {
+              "factories": 0,
+              "max_parallel_gates": 1,
+              "decoders": 0,
+              "classical_data_bandwidth": 2,
+              "qubit_routing_bandwidth": 4,
+              "ancilla_bandwidth": 3
+            }
+          },
+          "reserved_peak_qubits": 730,
+          "private_reservation_qubits": 1
+        }
+      ],
+      "reserved_service_peaks": {
+        "factories": 0,
+        "max_parallel_gates": 1,
+        "decoders": 1,
+        "classical_data_bandwidth": 61,
+        "qubit_routing_bandwidth": 4,
+        "ancilla_bandwidth": 3
+      },
+      "gadget_service_profiles_complete": true,
+      "missing_public_interfaces": [
+        "surfaceRound",
+        "surfaceRoundLogicalAncilla"
+      ],
+      "semantics": "resource/protocol simulation; no quantum-state or fault-tolerance proof",
+      "inputs_sha256": {
+        ".qec": "d04cabdd1db133842d6a3e1fb80aaff26013bc5db4b95fe3f5a16498d1b53457",
+        ".machine": "c7dd8f1c7fabf8ac11d2c525e795b0be742b92fa447ae6ec2caab83a0eeb4d4c",
+        ".sysspec": "cac0b1a2081a551a9c8cc5a22ec0928e55639524d2f060008fa59cca805e5f64"
+      },
+      "distance": 27,
+      "scheduler_notes": [],
+      "rounds": 1,
+      "hand_peak_qubits": 730,
+      "hand_time_ns": 2144000,
+      "extraction_round_ns": 2132000,
+      "paper_reference_period_ns": 1000,
+      "scope": "single surface data block; for Cain-Xu this is the cultivation code, not its LP/BB memory/processor; primitive inputs are engineering assumptions"
+    },
+    {
+      "status": "PASS",
+      "path": "FormalRV\\Audit\\Resource\\PaperInputs\\components\\GE2021Surface27\\two.sysprog",
+      "source_sha256": "ca453f46c2732641647db8eb0bf93e6079ca443e8f6e2b648b6f7bcf46d6c710",
+      "lower_bound_evidence": {
+        "qubits": 729,
+        "release_qubits": 1,
+        "causal_time_ns": 12700,
+        "service_time_ns": {
+          "factories": 0,
+          "max_parallel_gates": 4984,
+          "decoders": 1000,
+          "classical_data_bandwidth": 18242,
+          "qubit_routing_bandwidth": 702000,
+          "ancilla_bandwidth": 87360
+        },
+        "service_release_ns": {
+          "factories": null,
+          "max_parallel_gates": 0,
+          "decoders": 700,
+          "classical_data_bandwidth": 0,
+          "qubit_routing_bandwidth": 0,
+          "ancilla_bandwidth": 0
+        },
+        "released_service_time_ns": {
+          "factories": 0,
+          "max_parallel_gates": 4984,
+          "decoders": 1700,
+          "classical_data_bandwidth": 18242,
+          "qubit_routing_bandwidth": 702000,
+          "ancilla_bandwidth": 87360
+        },
+        "time_ns": 702000,
+        "semantics": "schedule-independent evidence; not a Lean proof"
+      },
+      "final_time_ns": 4276000,
+      "peak_qubits": 730,
+      "operations": 12169,
+      "reserved_until_ns": 4276000,
+      "reserved_peak_qubits": 730,
+      "service_peaks": {
+        "factories": 0,
+        "max_parallel_gates": 1,
+        "decoders": 1,
+        "classical_data_bandwidth": 122,
+        "qubit_routing_bandwidth": 4,
+        "ancilla_bandwidth": 3
+      },
+      "machine": {
+        "qubits": 20000000,
+        "decoders": 12,
+        "factories": 28,
+        "classical_data_bandwidth": 192,
+        "qubit_routing_bandwidth": 12,
+        "ancilla_bandwidth": 20,
+        "max_parallel_gates": 96,
+        "gate1q_ns": 40,
+        "gate2q_ns": 80,
+        "measure_ns": 700,
+        "reset_ns": 400,
+        "route_latency_ns": 1500,
+        "decoder_latency_ns": 12000,
+        "magic_state_latency_ns": 135000,
+        "pauli_frame_update_ns": 40
+      },
+      "calls": [
+        {
+          "name": "surfaceRound",
+          "start_ns": 0,
+          "end_ns": 2132000,
+          "peak_qubits": 730,
+          "execution_time_ns": 2132000,
+          "returned_ancilla_qubits": 0,
+          "authored_interface": null,
+          "service_profile": {
+            "declared": {
+              "max_parallel_gates": 1,
+              "factories": 0,
+              "decoders": 0,
+              "classical_data_bandwidth": 2,
+              "qubit_routing_bandwidth": 4,
+              "ancilla_bandwidth": 3
+            },
+            "implementation_peaks": {
+              "factories": 0,
+              "max_parallel_gates": 1,
+              "decoders": 0,
+              "classical_data_bandwidth": 2,
+              "qubit_routing_bandwidth": 4,
+              "ancilla_bandwidth": 3
+            }
+          },
+          "reserved_peak_qubits": 730,
+          "private_reservation_qubits": 1
+        },
+        {
+          "name": "surfaceRound",
+          "start_ns": 2132000,
+          "end_ns": 4264000,
+          "peak_qubits": 730,
+          "execution_time_ns": 2132000,
+          "returned_ancilla_qubits": 0,
+          "authored_interface": null,
+          "service_profile": {
+            "declared": {
+              "max_parallel_gates": 1,
+              "factories": 0,
+              "decoders": 0,
+              "classical_data_bandwidth": 2,
+              "qubit_routing_bandwidth": 4,
+              "ancilla_bandwidth": 3
+            },
+            "implementation_peaks": {
+              "factories": 0,
+              "max_parallel_gates": 1,
+              "decoders": 0,
+              "classical_data_bandwidth": 2,
+              "qubit_routing_bandwidth": 4,
+              "ancilla_bandwidth": 3
+            }
+          },
+          "reserved_peak_qubits": 730,
+          "private_reservation_qubits": 1
+        }
+      ],
+      "reserved_service_peaks": {
+        "factories": 0,
+        "max_parallel_gates": 1,
+        "decoders": 1,
+        "classical_data_bandwidth": 122,
+        "qubit_routing_bandwidth": 4,
+        "ancilla_bandwidth": 3
+      },
+      "gadget_service_profiles_complete": true,
+      "missing_public_interfaces": [
+        "surfaceRound",
+        "surfaceRoundLogicalAncilla"
+      ],
+      "semantics": "resource/protocol simulation; no quantum-state or fault-tolerance proof",
+      "inputs_sha256": {
+        ".qec": "dac0bbaf83da0e6cede9289b2b0b7d18906afba25dc9c51d7ee69f243b69b86f",
+        ".machine": "c7dd8f1c7fabf8ac11d2c525e795b0be742b92fa447ae6ec2caab83a0eeb4d4c",
+        ".sysspec": "2c050e233a43dbe81cd266c24573b18c4cdfbecf803397ba59a51f6b255f1e35"
+      },
+      "distance": 27,
+      "scheduler_notes": [],
+      "rounds": 2,
+      "hand_peak_qubits": 730,
+      "hand_time_ns": 4276000,
+      "extraction_round_ns": 2132000,
+      "paper_reference_period_ns": 1000,
+      "scope": "single surface data block; for Cain-Xu this is the cultivation code, not its LP/BB memory/processor; primitive inputs are engineering assumptions"
+    },
+    {
+      "status": "PASS",
+      "path": "FormalRV\\Audit\\Resource\\PaperInputs\\components\\CainXu2026Surface7\\one.sysprog",
+      "source_sha256": "80e31300bea87b012b137c052ee50159578eec7d609a4345713a5402e8eb5905",
+      "lower_bound_evidence": {
+        "qubits": 49,
+        "release_qubits": 1,
+        "causal_time_ns": 1550000,
+        "service_time_ns": {
+          "factories": 0,
+          "max_parallel_gates": 562500,
+          "decoders": 250000,
+          "classical_data_bandwidth": 27400000,
+          "qubit_routing_bandwidth": 48000000,
+          "ancilla_bandwidth": 12000000
+        },
+        "service_release_ns": {
+          "factories": null,
+          "max_parallel_gates": 0,
+          "decoders": 550000,
+          "classical_data_bandwidth": 0,
+          "qubit_routing_bandwidth": 0,
+          "ancilla_bandwidth": 0
+        },
+        "released_service_time_ns": {
+          "factories": 0,
+          "max_parallel_gates": 562500,
+          "decoders": 800000,
+          "classical_data_bandwidth": 27400000,
+          "qubit_routing_bandwidth": 48000000,
+          "ancilla_bandwidth": 12000000
+        },
+        "time_ns": 48000000,
+        "semantics": "schedule-independent evidence; not a Lean proof"
+      },
+      "final_time_ns": 96400000,
+      "peak_qubits": 50,
+      "operations": 385,
+      "reserved_until_ns": 96400000,
+      "reserved_peak_qubits": 50,
+      "service_peaks": {
+        "factories": 0,
+        "max_parallel_gates": 1,
+        "decoders": 1,
+        "classical_data_bandwidth": 1,
+        "qubit_routing_bandwidth": 1,
+        "ancilla_bandwidth": 1
+      },
+      "machine": {
+        "qubits": 11033,
+        "decoders": 4,
+        "factories": 1,
+        "classical_data_bandwidth": 1,
+        "qubit_routing_bandwidth": 1,
+        "ancilla_bandwidth": 1,
+        "max_parallel_gates": 16,
+        "gate1q_ns": 25000,
+        "gate2q_ns": 50000,
+        "measure_ns": 550000,
+        "reset_ns": 250000,
+        "route_latency_ns": 1000000,
+        "decoder_latency_ns": 1000000,
+        "magic_state_latency_ns": 120000000,
+        "pauli_frame_update_ns": 25000
+      },
+      "calls": [
+        {
+          "name": "surfaceRound",
+          "start_ns": 0,
+          "end_ns": 95400000,
+          "peak_qubits": 50,
+          "execution_time_ns": 95400000,
+          "returned_ancilla_qubits": 0,
+          "authored_interface": null,
+          "service_profile": {
+            "declared": {
+              "max_parallel_gates": 1,
+              "factories": 0,
+              "decoders": 0,
+              "classical_data_bandwidth": 1,
+              "qubit_routing_bandwidth": 1,
+              "ancilla_bandwidth": 1
+            },
+            "implementation_peaks": {
+              "factories": 0,
+              "max_parallel_gates": 1,
+              "decoders": 0,
+              "classical_data_bandwidth": 1,
+              "qubit_routing_bandwidth": 1,
+              "ancilla_bandwidth": 1
+            }
+          },
+          "reserved_peak_qubits": 50,
+          "private_reservation_qubits": 1
+        }
+      ],
+      "reserved_service_peaks": {
+        "factories": 0,
+        "max_parallel_gates": 1,
+        "decoders": 1,
+        "classical_data_bandwidth": 1,
+        "qubit_routing_bandwidth": 1,
+        "ancilla_bandwidth": 1
+      },
+      "gadget_service_profiles_complete": true,
+      "missing_public_interfaces": [
+        "surfaceRound",
+        "surfaceRoundLogicalAncilla"
+      ],
+      "semantics": "resource/protocol simulation; no quantum-state or fault-tolerance proof",
+      "inputs_sha256": {
+        ".qec": "c219a761d7cf4b449d280844f8157c361cdb06f522d0fd7df8c10177aa991ffc",
+        ".machine": "d43a04862bd37e5f39669e6ec6d60fa0ebe770105b14e0b404e19cae10bb80ed",
+        ".sysspec": "a22200fe54b026b3d1d099590e99b2dab991b32251740568857d62f6a1a186f6"
+      },
+      "distance": 7,
+      "scheduler_notes": [],
+      "rounds": 1,
+      "hand_peak_qubits": 50,
+      "hand_time_ns": 96400000,
+      "extraction_round_ns": 95400000,
+      "paper_reference_period_ns": 1000000,
+      "scope": "single surface data block; for Cain-Xu this is the cultivation code, not its LP/BB memory/processor; primitive inputs are engineering assumptions"
+    },
+    {
+      "status": "PASS",
+      "path": "FormalRV\\Audit\\Resource\\PaperInputs\\components\\CainXu2026Surface7\\two.sysprog",
+      "source_sha256": "b96eeeab621f58c28b7c615b01d5e938cf83a06ac18d08549ccaebd82d6d1807",
+      "lower_bound_evidence": {
+        "qubits": 49,
+        "release_qubits": 1,
+        "causal_time_ns": 1550000,
+        "service_time_ns": {
+          "factories": 0,
+          "max_parallel_gates": 1125000,
+          "decoders": 250000,
+          "classical_data_bandwidth": 53800000,
+          "qubit_routing_bandwidth": 96000000,
+          "ancilla_bandwidth": 24000000
+        },
+        "service_release_ns": {
+          "factories": null,
+          "max_parallel_gates": 0,
+          "decoders": 550000,
+          "classical_data_bandwidth": 0,
+          "qubit_routing_bandwidth": 0,
+          "ancilla_bandwidth": 0
+        },
+        "released_service_time_ns": {
+          "factories": 0,
+          "max_parallel_gates": 1125000,
+          "decoders": 800000,
+          "classical_data_bandwidth": 53800000,
+          "qubit_routing_bandwidth": 96000000,
+          "ancilla_bandwidth": 24000000
+        },
+        "time_ns": 96000000,
+        "semantics": "schedule-independent evidence; not a Lean proof"
+      },
+      "final_time_ns": 191800000,
+      "peak_qubits": 50,
+      "operations": 769,
+      "reserved_until_ns": 191800000,
+      "reserved_peak_qubits": 50,
+      "service_peaks": {
+        "factories": 0,
+        "max_parallel_gates": 1,
+        "decoders": 1,
+        "classical_data_bandwidth": 1,
+        "qubit_routing_bandwidth": 1,
+        "ancilla_bandwidth": 1
+      },
+      "machine": {
+        "qubits": 11033,
+        "decoders": 4,
+        "factories": 1,
+        "classical_data_bandwidth": 1,
+        "qubit_routing_bandwidth": 1,
+        "ancilla_bandwidth": 1,
+        "max_parallel_gates": 16,
+        "gate1q_ns": 25000,
+        "gate2q_ns": 50000,
+        "measure_ns": 550000,
+        "reset_ns": 250000,
+        "route_latency_ns": 1000000,
+        "decoder_latency_ns": 1000000,
+        "magic_state_latency_ns": 120000000,
+        "pauli_frame_update_ns": 25000
+      },
+      "calls": [
+        {
+          "name": "surfaceRound",
+          "start_ns": 0,
+          "end_ns": 95400000,
+          "peak_qubits": 50,
+          "execution_time_ns": 95400000,
+          "returned_ancilla_qubits": 0,
+          "authored_interface": null,
+          "service_profile": {
+            "declared": {
+              "max_parallel_gates": 1,
+              "factories": 0,
+              "decoders": 0,
+              "classical_data_bandwidth": 1,
+              "qubit_routing_bandwidth": 1,
+              "ancilla_bandwidth": 1
+            },
+            "implementation_peaks": {
+              "factories": 0,
+              "max_parallel_gates": 1,
+              "decoders": 0,
+              "classical_data_bandwidth": 1,
+              "qubit_routing_bandwidth": 1,
+              "ancilla_bandwidth": 1
+            }
+          },
+          "reserved_peak_qubits": 50,
+          "private_reservation_qubits": 1
+        },
+        {
+          "name": "surfaceRound",
+          "start_ns": 95400000,
+          "end_ns": 190800000,
+          "peak_qubits": 50,
+          "execution_time_ns": 95400000,
+          "returned_ancilla_qubits": 0,
+          "authored_interface": null,
+          "service_profile": {
+            "declared": {
+              "max_parallel_gates": 1,
+              "factories": 0,
+              "decoders": 0,
+              "classical_data_bandwidth": 1,
+              "qubit_routing_bandwidth": 1,
+              "ancilla_bandwidth": 1
+            },
+            "implementation_peaks": {
+              "factories": 0,
+              "max_parallel_gates": 1,
+              "decoders": 0,
+              "classical_data_bandwidth": 1,
+              "qubit_routing_bandwidth": 1,
+              "ancilla_bandwidth": 1
+            }
+          },
+          "reserved_peak_qubits": 50,
+          "private_reservation_qubits": 1
+        }
+      ],
+      "reserved_service_peaks": {
+        "factories": 0,
+        "max_parallel_gates": 1,
+        "decoders": 1,
+        "classical_data_bandwidth": 1,
+        "qubit_routing_bandwidth": 1,
+        "ancilla_bandwidth": 1
+      },
+      "gadget_service_profiles_complete": true,
+      "missing_public_interfaces": [
+        "surfaceRound",
+        "surfaceRoundLogicalAncilla"
+      ],
+      "semantics": "resource/protocol simulation; no quantum-state or fault-tolerance proof",
+      "inputs_sha256": {
+        ".qec": "e2c75d8a54a664e18f68cdcbbf86cc93ea616e9041b756a204c096f1aa953f9b",
+        ".machine": "d43a04862bd37e5f39669e6ec6d60fa0ebe770105b14e0b404e19cae10bb80ed",
+        ".sysspec": "c75be1e463c44d4109ab6dc8884c7fafe655e33245bcaf49f446bc796e803f79"
+      },
+      "distance": 7,
+      "scheduler_notes": [],
+      "rounds": 2,
+      "hand_peak_qubits": 50,
+      "hand_time_ns": 191800000,
+      "extraction_round_ns": 95400000,
+      "paper_reference_period_ns": 1000000,
+      "scope": "single surface data block; for Cain-Xu this is the cultivation code, not its LP/BB memory/processor; primitive inputs are engineering assumptions"
+    }
+  ]
+}

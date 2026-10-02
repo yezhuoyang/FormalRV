@@ -1,0 +1,6 @@
+import FormalRV.Audit.CompilationApproximation_2026_09_05.ShorMultiplicationChainEntry
+import FormalRV.Audit.CompilationApproximation_2026_09_05.ShorMultiplicationAdderEntry
+import FormalRV.Audit.CompilationApproximation_2026_09_05.ShorMultiplicationAdderSummaries
+import FormalRV.Audit.CompilationApproximation_2026_09_05.ShorMultiplicationAdderEntryProvider
+
+/-! Actual multiplication carry-chain calls at arbitrary syntactic caller entries. -/

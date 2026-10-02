@@ -1,0 +1,5 @@
+gadget gePrepareRunways[q: max(regBase + ((bits + gSep - 1)//gSep)*(gSep + cm), addBase + bits + cm + 1)]
+                       (bits, cm, N, Ninv, k, gSep, regBase, accBase, addBase):
+  cosetPrepFromZero(bits + cm, cm, N, Ninv, k, regBase, accBase, addBase) @ id()
+  geInsertRunways(bits, cm, gSep, regBase, addBase) @ id()
+

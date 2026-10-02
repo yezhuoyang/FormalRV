@@ -1,0 +1,269 @@
+{
+  "generated_at": "2026-09-24T20:52:31.209225+00:00",
+  "status": "STAGED_EXPONENT_COMPONENTS_AND_COMPILATION_PASS_VM_INPUTS_MISSING",
+  "source": {
+    "status": "STAGED",
+    "canonical_unchanged": true,
+    "sources": {
+      "GE2021.prog": "bc6db9e0ca1d5db7c68dfc3fa96c1a5828af4fda78575eaf2a3ecf0c1d74bde9",
+      "GE2021.shared.prog": "3d6a09b48927caf3064e2c1e85036a1e960bf5810e5d809b3dba9cf118033e81"
+    },
+    "new_primitive_syntax": false,
+    "formal_proof": "NOT_ESTABLISHED",
+    "full_paper_admission": false
+  },
+  "paper_point": {
+    "bits": 2048,
+    "exponent_bits": 3029,
+    "cm": 38,
+    "gSep": 1024,
+    "pieceLen": 1062,
+    "piece_count": 2,
+    "logical_register_bits": 2124,
+    "readout_register_slots": 4250,
+    "wExp": 5,
+    "wMul": 5,
+    "numMults": 606,
+    "source": "Library\\1905.09749\\source\\anc\\estimate_costs.py",
+    "source_sha256": "f5a6464cf8f319c89adade8ad368efe15bb6980b22d963a24ba6db5ee3537ea0",
+    "function_lines": {
+      "compute_deviation_properties": 163,
+      "eh_rsa": 450
+    },
+    "ehM": 1023,
+    "ehL": 1003,
+    "nA": 2026
+  },
+  "generation": [
+    {
+      "stage": "qppm",
+      "repeat": 0,
+      "command": [
+        "C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_build_three_paper_preflight\\default\\bin\\prepare_qppm.exe",
+        "--source",
+        "C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\three_paper_pipeline\\exponent_boundaries\\GE2021.prog",
+        "-o",
+        "C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\three_paper_pipeline\\exponent_boundaries\\GE2021.qppm"
+      ],
+      "compiler_sha256": "2b7387dc5e532f39e9f287dffc82a72c410d86127e76c273d07edcbeeba6e132",
+      "exit_code": 0,
+      "wall_seconds": 0.1944632000522688,
+      "bytes": 150923,
+      "sha256": "497548a282a29c172391722449f9db588b8e3d54c803ab75a5740d4a30af65a9"
+    },
+    {
+      "stage": "qppm",
+      "repeat": 1,
+      "command": [
+        "C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_build_three_paper_preflight\\default\\bin\\prepare_qppm.exe",
+        "--source",
+        "C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\three_paper_pipeline\\exponent_boundaries\\GE2021.prog",
+        "-o",
+        "C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\three_paper_pipeline\\exponent_boundaries\\GE2021.repeat.qppm"
+      ],
+      "compiler_sha256": "2b7387dc5e532f39e9f287dffc82a72c410d86127e76c273d07edcbeeba6e132",
+      "exit_code": 0,
+      "wall_seconds": 0.09198389993980527,
+      "bytes": 150923,
+      "sha256": "497548a282a29c172391722449f9db588b8e3d54c803ab75a5740d4a30af65a9"
+    },
+    {
+      "stage": "qec",
+      "repeat": 0,
+      "command": [
+        "C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_build_three_paper_preflight\\default\\bin\\prepare_qec.exe",
+        "C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\three_paper_pipeline\\exponent_boundaries\\GE2021.qppm",
+        "--code",
+        "surface",
+        "--distance",
+        "27",
+        "-o",
+        "C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\three_paper_pipeline\\exponent_boundaries\\GE2021.qec"
+      ],
+      "compiler_sha256": "98d5465d67f4b627ddf689f66bf5d4788548ee8a1bf5413bf97d12d3a3526bf1",
+      "exit_code": 0,
+      "wall_seconds": 2.2430102999787778,
+      "bytes": 585392,
+      "sha256": "506b2ded3516ed38276fb72abb9366a89b70b722f980a4fabd5d8809e07e9b85"
+    },
+    {
+      "stage": "qec",
+      "repeat": 1,
+      "command": [
+        "C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_build_three_paper_preflight\\default\\bin\\prepare_qec.exe",
+        "C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\three_paper_pipeline\\exponent_boundaries\\GE2021.qppm",
+        "--code",
+        "surface",
+        "--distance",
+        "27",
+        "-o",
+        "C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\three_paper_pipeline\\exponent_boundaries\\GE2021.repeat.qec"
+      ],
+      "compiler_sha256": "98d5465d67f4b627ddf689f66bf5d4788548ee8a1bf5413bf97d12d3a3526bf1",
+      "exit_code": 0,
+      "wall_seconds": 2.234228799934499,
+      "bytes": 585392,
+      "sha256": "506b2ded3516ed38276fb72abb9366a89b70b722f980a4fabd5d8809e07e9b85"
+    }
+  ],
+  "system": {
+    "status": "PASS",
+    "command": [
+      "C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_build_three_paper_preflight\\default\\bin\\qec_sys.exe",
+      "C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\three_paper_pipeline\\exponent_boundaries\\GE2021.qec",
+      "--machine",
+      "C:\\Users\\yezhu\\Documents\\FormalRV\\FormalRV\\Audit\\Resource\\PaperInputs\\GE2021\\WorkspaceReuse\\input.machine",
+      "--system-spec",
+      "C:\\Users\\yezhu\\Documents\\FormalRV\\FormalRV\\Audit\\Resource\\PaperInputs\\GE2021\\WorkspaceReuse\\input.sysspec",
+      "-o",
+      "C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\three_paper_pipeline\\exponent_boundaries\\GE2021.sysprog",
+      "--outline-preparations",
+      "--resource-audit",
+      "--compact-expressions"
+    ],
+    "compiler_sha256": "e929664d68e1df5f2ddf7908a29fbcdefe53fc1751a71f966e226404f302cc53",
+    "qec_sha256": "506b2ded3516ed38276fb72abb9366a89b70b722f980a4fabd5d8809e07e9b85",
+    "input_hashes": {
+      "compiler\\_scratch\\three_paper_pipeline\\exponent_boundaries\\GE2021.prog": "bc6db9e0ca1d5db7c68dfc3fa96c1a5828af4fda78575eaf2a3ecf0c1d74bde9",
+      "compiler\\_scratch\\three_paper_pipeline\\exponent_boundaries\\GE2021.shared.prog": "3d6a09b48927caf3064e2c1e85036a1e960bf5810e5d809b3dba9cf118033e81",
+      "compiler\\_scratch\\three_paper_pipeline\\exponent_boundaries\\GE2021.qec": "506b2ded3516ed38276fb72abb9366a89b70b722f980a4fabd5d8809e07e9b85",
+      "compiler\\_build_three_paper_preflight\\default\\bin\\qec_sys.exe": "e929664d68e1df5f2ddf7908a29fbcdefe53fc1751a71f966e226404f302cc53",
+      "FormalRV\\Audit\\Resource\\PaperInputs\\GE2021\\WorkspaceReuse\\input.machine": "15383e4ad2c9993bdfad74cd316119a82beedb5afb24e178ce2ca8438d4d65aa",
+      "FormalRV\\Audit\\Resource\\PaperInputs\\GE2021\\WorkspaceReuse\\input.sysspec": "82bf24d3f3674da479ed4cd928ba0d42c26ba5e20b99ee1d99bcf083b0f0a048",
+      ".lake\\build\\bin\\nexpr_canon.exe": "04ac9e446e1a807da36ba76f475dee49ef7dd247e8f3da66ace0c83218aaff99"
+    },
+    "exit_code": 0,
+    "wall_seconds": 868.4432001999812,
+    "sysprog_bytes": 81282514,
+    "sysprog_sha256": "45a21c98d76a93ad02f93087e8cb90342ae4dd31e987735f1f7437e4e1924d42"
+  },
+  "tests": {
+    "status": "PASS",
+    "generated_at": "2026-09-24T20:51:50.908251+00:00",
+    "runs": [
+      {
+        "name": "exponent",
+        "command": [
+          "C:\\Python314\\python.exe",
+          "-m",
+          "unittest",
+          "scripts.tests.test_ge2021_exponent_boundaries",
+          "-v"
+        ],
+        "environment": {},
+        "exit_code": 0,
+        "wall_seconds": 1.5218668000306934,
+        "log": "compiler\\_scratch\\three_paper_pipeline\\exponent_boundaries\\exponent_tests.log",
+        "log_sha256": "1a8e8ecf5ac2ac83a3b104081f0cd0dbe693224b1f26c6d3eb03028f713f84ad"
+      },
+      {
+        "name": "workspace",
+        "command": [
+          "C:\\Python314\\python.exe",
+          "-m",
+          "unittest",
+          "scripts.tests.test_ge2021_workspace",
+          "-v"
+        ],
+        "environment": {
+          "GE_WORKSPACE_SOURCE": "C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\three_paper_pipeline\\exponent_boundaries\\GE2021.prog"
+        },
+        "exit_code": 0,
+        "wall_seconds": 3.5161255000857636,
+        "log": "compiler\\_scratch\\three_paper_pipeline\\exponent_boundaries\\workspace_tests.log",
+        "log_sha256": "c7f830c2e8b2b877d6d01d65b4dece8e71459efc9867b1da131f6852dd45d635"
+      },
+      {
+        "name": "generation",
+        "command": [
+          "C:\\Python314\\python.exe",
+          "C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\test\\test_generation_cli.py",
+          "-v"
+        ],
+        "environment": {
+          "PROGC_BIN": "C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_build_three_paper_preflight\\default\\bin\\main.exe"
+        },
+        "exit_code": 0,
+        "wall_seconds": 2.0900212000124156,
+        "log": "compiler\\_scratch\\three_paper_pipeline\\exponent_boundaries\\generation_tests.log",
+        "log_sha256": "676165fde18eb655992577ba75af6313ed1b480f42b9d3c96824c38b034f2b42"
+      }
+    ],
+    "source_hashes": {
+      "compiler\\_scratch\\three_paper_pipeline\\exponent_boundaries\\GE2021.prog": "bc6db9e0ca1d5db7c68dfc3fa96c1a5828af4fda78575eaf2a3ecf0c1d74bde9",
+      "compiler\\_scratch\\three_paper_pipeline\\exponent_boundaries\\GE2021.shared.prog": "3d6a09b48927caf3064e2c1e85036a1e960bf5810e5d809b3dba9cf118033e81",
+      "FormalRV\\Audit\\GidneyEkera2021\\Resource\\Tools\\check_exponent_boundaries.py": "29abd37d8f4ef48cdc98ce6268fb2680c44cedfa96c5a59ca067519eb8c0ee54",
+      "scripts\\ge2021_tables.py": "854c6ee52a727dd1f4084116e7edcf84b0ec845a3fc39f49ee4947168acd3626",
+      "scripts\\tests\\test_ge2021_exponent_boundaries.py": "835a57ab46e0be8a9b2cc46a2abc452918220e15629bdec4bf581e6ac1c4b2e8",
+      "scripts\\tests\\test_ge2021_workspace.py": "50f9817b8e685e38562cd39c1c9fabb624df2184dbbf1dab694a5bd699df5097",
+      "scripts\\tests\\qparamspec_component_expr.py": "aa227069e4678a1bebd74c6386ae05eda178482b7cac2840932bf7cb46c27747",
+      "compiler\\test\\prog_channel_export.ml": "2c929fb842a43ab4af7717aa9f84bb3f8178b84d5e03b1a140c9ff0bbf54d1c8",
+      "compiler\\_build_three_paper_preflight\\default\\test\\prog_channel_export.exe": "44bb3220a49adbee4b18708d81609430920878f206d13ac53f5145b6031d888e",
+      "compiler\\test\\test_generation_cli.py": "af5109513e5d2503e2cac922c1647b6b3a948fc0c05398e44daa136c90a54cfa",
+      "compiler\\_build_three_paper_preflight\\default\\bin\\prepare_qppm.exe": "2b7387dc5e532f39e9f287dffc82a72c410d86127e76c273d07edcbeeba6e132",
+      "compiler\\_build_three_paper_preflight\\default\\bin\\main.exe": "1b526be32bb7b8acdc21a61cba85af531a435cc2edc0895468915dbc5334043f"
+    }
+  },
+  "new_primitive_syntax": false,
+  "canonical_source_modified": false,
+  "formal_proof": false,
+  "full_paper_validation": false,
+  "vm_body_executed": false,
+  "resolved_candidate_conflicts": [
+    "nA need not be divisible by wExp",
+    "Actual exponent length is 3029; allocation is 3030 with one zero padding bit"
+  ],
+  "remaining_entry_conflicts": [
+    "gSep=1024 but bits=2048",
+    "pieceLen=1062 but bits=2048",
+    "A 2048-bit modulus with 38 padding bits cannot fit in the current 2048-bit preparation"
+  ],
+  "native_vm": {
+    "executable": "ftq_vm\\ocaml\\_build\\default\\resource_vm.exe",
+    "executable_sha256": "ea703ee6fa5513209f4e9cdcfde0b438e79674c890fc1121f9b70e4ab606e1ac",
+    "inputs": "compiler\\_scratch\\three_paper_pipeline\\exponent_boundaries\\minimum_layout.inputs",
+    "inputs_sha256": "a2efda930633d8daab796fe1afcf2905f3b9a8f9d146b0c806abdf100955cf18",
+    "result": {
+      "status": "ERROR",
+      "mode": "resource-only-upper-bound",
+      "source": "C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\three_paper_pipeline\\exponent_boundaries\\GE2021.sysprog",
+      "code": "WITNESS",
+      "message": "witness must bind exactly the parameters; missing: N, Ninv, w, numWin, cb, ehD, g, gInv, recSlots; unexpected: ",
+      "line": 0,
+      "cpu_seconds": 0.547,
+      "source_sha256": "45a21c98d76a93ad02f93087e8cb90342ae4dd31e987735f1f7437e4e1924d42",
+      "evaluator_sha256": "ea703ee6fa5513209f4e9cdcfde0b438e79674c890fc1121f9b70e4ab606e1ac",
+      "evaluator_wall_seconds": 0.631914,
+      "execution_inputs": "C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\three_paper_pipeline\\exponent_boundaries\\minimum_layout.inputs",
+      "execution_inputs_sha256": "a2efda930633d8daab796fe1afcf2905f3b9a8f9d146b0c806abdf100955cf18"
+    },
+    "exit_code": 2,
+    "initial_physical_data_qubits": 13662918,
+    "negative_control": {
+      "inputs": "compiler\\_scratch\\three_paper_pipeline\\exponent_boundaries\\over_capacity.inputs",
+      "inputs_sha256": "8f9d76321c9bc0e470060f86745af47790693c5bfd17b9af746263fa32e4aa49",
+      "result": {
+        "status": "ERROR",
+        "mode": "resource-only-upper-bound",
+        "source": "C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\three_paper_pipeline\\exponent_boundaries\\GE2021.sysprog",
+        "code": "QUBIT_CAPACITY",
+        "message": "initial data qubits 20000115 exceed machine capacity 20000000; this necessary rejection uses only supplied inputs, not a complete execution witness",
+        "line": 0,
+        "cpu_seconds": 0.594,
+        "source_sha256": "45a21c98d76a93ad02f93087e8cb90342ae4dd31e987735f1f7437e4e1924d42",
+        "evaluator_sha256": "ea703ee6fa5513209f4e9cdcfde0b438e79674c890fc1121f9b70e4ab606e1ac",
+        "evaluator_wall_seconds": 0.698857,
+        "execution_inputs": "C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\three_paper_pipeline\\exponent_boundaries\\over_capacity.inputs",
+        "execution_inputs_sha256": "8f9d76321c9bc0e470060f86745af47790693c5bfd17b9af746263fa32e4aa49"
+      },
+      "exit_code": 2
+    }
+  },
+  "remaining_physical_work": [
+    "Padded coset preparation and runway folding",
+    "Complete justified table, synthesis and execution inputs",
+    "Paper semiclassical Fourier schedule and recycling of exponent-window qubits",
+    "Paper-faithful physical schedule and budgets",
+    "Source-bound proof rebinding and canonical installation"
+  ]
+}

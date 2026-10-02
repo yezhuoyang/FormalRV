@@ -1,0 +1,7 @@
+import FormalRV.Audit.CompilationApproximation_2026_09_05.ShorMulModularContracts
+import FormalRV.Audit.CompilationApproximation_2026_09_05.ShorMaskedInstanceSummaries
+import FormalRV.Audit.CompilationApproximation_2026_09_05.ShorMultiplicationMaskedEntry
+import FormalRV.Audit.CompilationApproximation_2026_09_05.ShorConstantInstanceSummaries
+import FormalRV.Audit.CompilationApproximation_2026_09_05.ShorMultiplicationCarrySummaries
+
+/-! Actual modular-addition contracts and unconditional preparation layout evidence. -/

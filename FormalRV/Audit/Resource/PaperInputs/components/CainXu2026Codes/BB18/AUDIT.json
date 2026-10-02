@@ -1,0 +1,274 @@
+{
+  "scope": "code_extraction_component",
+  "code": [
+    248,
+    10,
+    18
+  ],
+  "distance_status": "paper_upper_bound",
+  "check_rows": 248,
+  "check_weight": [
+    6
+  ],
+  "paper_sha256": "84f02d113c82b5656f971c40a006c22c9208747cb5013e0e66ad94bf02a56175",
+  "basis_source": "FormalRV\\QEC\\Codes\\BB18.qec",
+  "basis_sha256": "d7e9848851ccd0a631e30542d7af8f5d57bde3876ce95ee2036cb4fc6426880a",
+  "qec_sha256": "4ce7137551d38daca08a2bce1ee55573aaecf59e535fdeec4e6de49323e2f520",
+  "machine_sha256": "2d1a76044c9fd66190c637f6a01badb0d9b87b63a3801df81d5b7aa9a8916ebf",
+  "spec_sha256": "eb622c43c62514c1c40c144bf8f0972eae91cc624d5d7f866185642a5691d9f4",
+  "compiler_sha256": "c5af3df40509a418622508e3e0d17e86739545f42a3c6d93024771bef51ef529",
+  "sysprog_sha256": "cf5607aa4ca4848770808cd71fa1035a3af9480263c0322f075f88b35f09b6bd",
+  "compile_seconds": 0.683037,
+  "results": [
+    {
+      "rounds": 1,
+      "vm": {
+        "status": "RESOURCE_VALIDATED",
+        "mode": "resource-only-upper-bound",
+        "full_resource_validation": true,
+        "allocation_lifetimes": "checked_compositionally",
+        "source": "C:\\Users\\yezhu\\Documents\\FormalRV\\FormalRV\\Audit\\Resource\\PaperInputs\\components\\CainXu2026Codes\\BB18\\extraction.sysprog",
+        "initial_data_qubits": 248,
+        "machine": {
+          "qubits": {
+            "value": 11033,
+            "unit": "total"
+          },
+          "decoders": {
+            "value": 4,
+            "unit": "total"
+          },
+          "factories": {
+            "value": 1,
+            "unit": "total"
+          },
+          "classical_data_bandwidth": {
+            "value": 1,
+            "unit": "bits/us"
+          },
+          "qubit_routing_bandwidth": {
+            "value": 1,
+            "unit": "qubits/us"
+          },
+          "ancilla_bandwidth": {
+            "value": 1,
+            "unit": "qubits/us"
+          },
+          "max_parallel_gates": {
+            "value": 16,
+            "unit": "total"
+          },
+          "gate1q_ns": {
+            "value": 25000,
+            "unit": "ns"
+          },
+          "gate2q_ns": {
+            "value": 50000,
+            "unit": "ns"
+          },
+          "measure_ns": {
+            "value": 550000,
+            "unit": "ns"
+          },
+          "reset_ns": {
+            "value": 250000,
+            "unit": "ns"
+          },
+          "route_latency_ns": {
+            "value": 1000000,
+            "unit": "ns"
+          },
+          "decoder_latency_ns": {
+            "value": 1000000,
+            "unit": "ns"
+          },
+          "magic_state_latency_ns": {
+            "value": 120000000,
+            "unit": "ns"
+          },
+          "pauli_frame_update_ns": {
+            "value": 25000,
+            "unit": "ns"
+          }
+        },
+        "peak_qubits_upper_bound": 436,
+        "runtime_upper_bound_ns": 250373000,
+        "service_reservations": {
+          "max_parallel_gates": 16,
+          "factories": 0,
+          "decoders": 4,
+          "classical_data_bandwidth": 1,
+          "qubit_routing_bandwidth": 1,
+          "ancilla_bandwidth": 1
+        },
+        "dynamic_instruction_count": 2605,
+        "dynamic_call_count": 1,
+        "instruction_count_interpretation": "upper bounds, including optional branches",
+        "summary_nodes_visited": 2608,
+        "cached_gadget_instances": 1,
+        "summary_cache_hits": 0,
+        "compressed_loops": true,
+        "inferred_gadget_specs": [],
+        "cpu_seconds": 0.063,
+        "scope": "Resource admission for the printed schedule: physical register bounds, compositional allocation/release identities, exclusive qubit use, machine capacities, and gadget/program upper budgets. Factory internals are the authored service contract. Conservative loop/call envelopes and all-taken guards. Does not certify quantum semantics, classical record causality/SSA, declarative protocol interfaces, lower bounds, or optimality.",
+        "source_sha256": "cf5607aa4ca4848770808cd71fa1035a3af9480263c0322f075f88b35f09b6bd",
+        "evaluator_sha256": "a425c6b6098828a79166efaa833b59f4a83164759f3ec56ecd08121f538cb2d0",
+        "evaluator_wall_seconds": 0.097046
+      },
+      "exit_code": 0
+    },
+    {
+      "rounds": 18,
+      "vm": {
+        "status": "RESOURCE_VALIDATED",
+        "mode": "resource-only-upper-bound",
+        "full_resource_validation": true,
+        "allocation_lifetimes": "checked_compositionally",
+        "source": "C:\\Users\\yezhu\\Documents\\FormalRV\\FormalRV\\Audit\\Resource\\PaperInputs\\components\\CainXu2026Codes\\BB18\\repeated.sysprog",
+        "initial_data_qubits": 248,
+        "machine": {
+          "qubits": {
+            "value": 11033,
+            "unit": "total"
+          },
+          "decoders": {
+            "value": 4,
+            "unit": "total"
+          },
+          "factories": {
+            "value": 1,
+            "unit": "total"
+          },
+          "classical_data_bandwidth": {
+            "value": 1,
+            "unit": "bits/us"
+          },
+          "qubit_routing_bandwidth": {
+            "value": 1,
+            "unit": "qubits/us"
+          },
+          "ancilla_bandwidth": {
+            "value": 1,
+            "unit": "qubits/us"
+          },
+          "max_parallel_gates": {
+            "value": 16,
+            "unit": "total"
+          },
+          "gate1q_ns": {
+            "value": 25000,
+            "unit": "ns"
+          },
+          "gate2q_ns": {
+            "value": 50000,
+            "unit": "ns"
+          },
+          "measure_ns": {
+            "value": 550000,
+            "unit": "ns"
+          },
+          "reset_ns": {
+            "value": 250000,
+            "unit": "ns"
+          },
+          "route_latency_ns": {
+            "value": 1000000,
+            "unit": "ns"
+          },
+          "decoder_latency_ns": {
+            "value": 1000000,
+            "unit": "ns"
+          },
+          "magic_state_latency_ns": {
+            "value": 120000000,
+            "unit": "ns"
+          },
+          "pauli_frame_update_ns": {
+            "value": 25000,
+            "unit": "ns"
+          }
+        },
+        "peak_qubits_upper_bound": 436,
+        "runtime_upper_bound_ns": 4489714000,
+        "service_reservations": {
+          "max_parallel_gates": 16,
+          "factories": 0,
+          "decoders": 4,
+          "classical_data_bandwidth": 1,
+          "qubit_routing_bandwidth": 1,
+          "ancilla_bandwidth": 1
+        },
+        "dynamic_instruction_count": 46873,
+        "dynamic_call_count": 18,
+        "instruction_count_interpretation": "upper bounds, including optional branches",
+        "summary_nodes_visited": 2608,
+        "cached_gadget_instances": 1,
+        "summary_cache_hits": 0,
+        "compressed_loops": true,
+        "inferred_gadget_specs": [],
+        "cpu_seconds": 0.062,
+        "scope": "Resource admission for the printed schedule: physical register bounds, compositional allocation/release identities, exclusive qubit use, machine capacities, and gadget/program upper budgets. Factory internals are the authored service contract. Conservative loop/call envelopes and all-taken guards. Does not certify quantum semantics, classical record causality/SSA, declarative protocol interfaces, lower bounds, or optimality.",
+        "source_sha256": "b9e49f281249dd8be477985e4d41f1106d981bb00527ac22628409282e012ee9",
+        "evaluator_sha256": "a425c6b6098828a79166efaa833b59f4a83164759f3ec56ecd08121f538cb2d0",
+        "evaluator_wall_seconds": 0.105757
+      },
+      "exit_code": 0
+    }
+  ],
+  "rejected_mutations": [
+    {
+      "mutation": "qubit_capacity",
+      "code": "CAPACITY_NOT_ADMITTED",
+      "message": "peak qubits upper bound: reservation 436 exceeds limit 435",
+      "input_sha256": "dcb98c839ca41b22eebadd46ce152d802d5e38b278990ef380d79a3fd584b168"
+    },
+    {
+      "mutation": "decoder_capacity",
+      "code": "CAPACITY_NOT_ADMITTED",
+      "message": "decoders: reservation 4 exceeds limit 0",
+      "input_sha256": "b176c6f867db31df03ddbd7cd36832d86d321267ba8ec0672e7fa3d215a777b4"
+    },
+    {
+      "mutation": "classical_bandwidth",
+      "code": "CAPACITY_NOT_ADMITTED",
+      "message": "classical_data_bandwidth: reservation 1 exceeds limit 0",
+      "input_sha256": "0d6737b70ae2c53c8feefeb8868dc72f9ad9fa233d5ea10ba3aba868c574b61d"
+    },
+    {
+      "mutation": "routing_bandwidth",
+      "code": "CAPACITY_NOT_ADMITTED",
+      "message": "qubit_routing_bandwidth: reservation 1 exceeds limit 0",
+      "input_sha256": "de079ada5c5f68bbfe3e4abc3be533e7dce67a1b7b71cc7b45da1d43c6da5c86"
+    },
+    {
+      "mutation": "ancilla_bandwidth",
+      "code": "CAPACITY_NOT_ADMITTED",
+      "message": "ancilla_bandwidth: reservation 1 exceeds limit 0",
+      "input_sha256": "737495937e9e91424bd0390356cf63a6c734cbafe92d56a12d79d4ede8fd0ea4"
+    },
+    {
+      "mutation": "gate_duration",
+      "code": "QUBIT_BUSY",
+      "message": "operand is reserved until 1325001 ns",
+      "input_sha256": "8dece5837693195b7f25c7fdf3e107484206f5f20882a9b2bd6ed84c3eaaa1ca"
+    },
+    {
+      "mutation": "missing_release",
+      "code": "ANCILLA_LEAK",
+      "message": "1 allocated ancillas/workspace remain at program return",
+      "input_sha256": "add9ee2fa328beb5f0261519dea404a3164876baee0e357c07ca3c58a27e5d31"
+    }
+  ],
+  "independent_literal_vm": {
+    "operations": 2605,
+    "peak_qubits": 436,
+    "final_time_ns": 250373000,
+    "reserved_until_ns": 250373000
+  },
+  "full_paper_comparison_allowed": false,
+  "assumptions": [
+    "Fixed engineering machine values; no measured bandwidth claim.",
+    "Selected repetition count is not a proof of protection distance.",
+    "Memory/processor transfer and heterogeneous surgery are outside this component."
+  ]
+}

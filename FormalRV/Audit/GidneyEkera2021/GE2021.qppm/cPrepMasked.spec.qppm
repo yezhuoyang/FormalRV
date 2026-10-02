@@ -1,0 +1,8 @@
+spec cPrepMasked:
+  ∀α .
+  requires ctrlIdx < dim ∧ addBase+n ≤ dim ∧ (ctrlIdx < addBase ∨ addBase+n ≤ ctrlIdx)
+  assumes {{ Σ z < 2^dim . α(z) * |z⟩_q[0, dim) }}
+  ensures {{ Σ z < 2^dim . α(z) * |xorReg(z, addBase, n, bit(z, ctrlIdx)*cst)⟩_q[0, dim) }}
+  outcomes none
+  resource   { meas: 6·n, frame: 8·n, magicT: 0, synthEps: 0 }
+

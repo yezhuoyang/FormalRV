@@ -1,0 +1,117 @@
+{
+  "timestamp_utc": "2026-09-10T04:47:48.357640+00:00",
+  "milestone": "qrom-compiler",
+  "target": "FormalRV.Audit.CompilationApproximation_2026_09_05.ReusableCompilation",
+  "success": false,
+  "aggregate_jobs": 9250,
+  "build_after_snapshot": true,
+  "manifest_inputs": 2624,
+  "target_inputs": 1049,
+  "new_exports": [
+    "FormalRV.QParamSpecPPM.ProductionFrontend.finish",
+    "FormalRV.QParamSpecPPM.ProductionFrontend.associateDraft",
+    "FormalRV.QParamSpecPPM.ProductionFrontend.associateDraft_out",
+    "FormalRV.QParamSpecPPM.ProductionFrontend.finishDraft",
+    "FormalRV.QParamSpecPPM.ProductionFrontend.buildDraft",
+    "FormalRV.QParamSpecPPM.ProductionFrontend.finishDraft_out",
+    "FormalRV.QParamSpecPPM.ProductionFrontend.build",
+    "FormalRV.QParamSpecPPM.ProductionFrontend.Generated.checked",
+    "FormalRV.QParamSpecPPM.GuardedProductionDraft.of_plain",
+    "FormalRV.QParamSpecPPM.GuardedProductionDraft.seq",
+    "FormalRV.QParamSpecPPM.GuardedProductionDraft.cif",
+    "FormalRV.QParamSpecPPM.GuardedProductionDraft.targetAssociation",
+    "FormalRV.QParamSpecPPM.GuardedProductionDraft.adapt",
+    "FormalRV.QParamSpecPPM.GuardedProductionDraft.adapt_out",
+    "FormalRV.QParamSpecPPM.GuardedProductionDraft.finish",
+    "FormalRV.QParamSpecPPM.GuardedProductionDraft.finish_out",
+    "FormalRV.QParamSpecPPM.SourceReadOnlyRun.checked",
+    "FormalRV.QParamSpecPPM.CircuitRecordSSA.site_value",
+    "FormalRV.QParamSpecPPM.CircuitRecordSSA.tags_writes",
+    "FormalRV.QParamSpecPPM.CircuitRecordSSA.view_writes",
+    "FormalRV.QParamSpecPPM.CircuitRecordSSA.distinct",
+    "FormalRV.QParamSpecPPM.CircuitRecordSSA.bounded",
+    "FormalRV.Audit.CompilationApproximation_2026_09_05.DraftReuseRegression.plain_same",
+    "FormalRV.Audit.CompilationApproximation_2026_09_05.DraftReuseRegression.guarded_same",
+    "FormalRV.Audit.CompilationApproximation_2026_09_05.CircuitRecordRegression.allocated",
+    "FormalRV.Audit.CompilationApproximation_2026_09_05.CircuitRecordRegression.conditions",
+    "FormalRV.Audit.CompilationApproximation_2026_09_05.CircuitRecordRegression.public_width",
+    "FormalRV.Audit.CompilationApproximation_2026_09_05.CircuitRecordRegression.distinct",
+    "FormalRV.Audit.CompilationApproximation_2026_09_05.CircuitRecordRegression.private_width",
+    "FormalRV.Audit.CompilationApproximation_2026_09_05.CircuitRecordRegression.capacity",
+    "FormalRV.Audit.CompilationApproximation_2026_09_05.CircuitRecordRegression.reject_alias",
+    "FormalRV.Audit.CompilationApproximation_2026_09_05.ClosedQromRecordSSA.view_pin",
+    "FormalRV.Audit.CompilationApproximation_2026_09_05.ClosedQromRecordSSA.private_conditions",
+    "FormalRV.Audit.CompilationApproximation_2026_09_05.ClosedQromRecordSSA.public_conditions",
+    "FormalRV.Audit.CompilationApproximation_2026_09_05.ClosedQromRecordSSA.private_width",
+    "FormalRV.Audit.CompilationApproximation_2026_09_05.ClosedQromRecordSSA.public_width",
+    "FormalRV.Audit.CompilationApproximation_2026_09_05.ClosedQromRecordSSA.distinct",
+    "FormalRV.Audit.CompilationApproximation_2026_09_05.ClosedQromRecordSSA.capacity",
+    "FormalRV.QParamSpecPPM.ClosedProductionConditions.readsOnly_of_empty",
+    "FormalRV.QParamSpecPPM.ClosedProductionFrontend.Generated.general_source",
+    "FormalRV.QParamSpecPPM.ClosedProductionFrontend.Generated.reviewed_general_source",
+    "FormalRV.Audit.CompilationApproximation_2026_09_05.CompilerSyntaxRegression.parameters_remain_distinct",
+    "FormalRV.Audit.CompilationApproximation_2026_09_05.CompilerSyntaxRegression.rejects_shifted_operand",
+    "FormalRV.Audit.CompilationApproximation_2026_09_05.CompilerSyntaxRegression.remainder_bound",
+    "FormalRV.Audit.CompilationApproximation_2026_09_05.CompilerSyntaxRegression.substituted_loop_bound",
+    "FormalRV.Audit.CompilationApproximation_2026_09_05.ClosedQromGenerated.conditions",
+    "FormalRV.Audit.CompilationApproximation_2026_09_05.ClosedQromGenerated.compiler_error",
+    "FormalRV.Audit.CompilationApproximation_2026_09_05.ClosedQromGenerated.compiled_correct",
+    "FormalRV.Audit.CompilationApproximation_2026_09_05.ClosedQromGenerated.source_spec"
+  ],
+  "new_export_count": 49,
+  "missing_exports": [],
+  "unrecorded_target_inputs": [],
+  "rejected_exports": [],
+  "unresolved_literal_paths": [],
+  "all_mismatches": [
+    {
+      "side": "main",
+      "path": "FormalRV.lean",
+      "target_dependency": false
+    },
+    {
+      "side": "main",
+      "path": "FormalRV/Audit/Gidney2025/Gidney2025.prog",
+      "target_dependency": true
+    },
+    {
+      "side": "main",
+      "path": "FormalRV/Audit/Gidney2025/Semantic/Cleanup/HoareVent.lean",
+      "target_dependency": false
+    },
+    {
+      "side": "main",
+      "path": "FormalRV/Audit/Semantic/Shared/Composition/Hoare.lean",
+      "target_dependency": false
+    },
+    {
+      "side": "main",
+      "path": "FormalRV/Compile/CallReturn.lean",
+      "target_dependency": false
+    },
+    {
+      "side": "main",
+      "path": "FormalRV/Compile/EffectLoopEntry.lean",
+      "target_dependency": false
+    },
+    {
+      "side": "main",
+      "path": "FormalRV/Compile/RecordComposition.lean",
+      "target_dependency": false
+    },
+    {
+      "side": "main",
+      "path": "FormalRV/QParamSpec/Parser.lean",
+      "target_dependency": true
+    },
+    {
+      "side": "main",
+      "path": "FormalRV/QParamSpec/ParserCheck.lean",
+      "target_dependency": false
+    }
+  ],
+  "manifest_sha256": "7dddc19c6880937d0c5c1c98025b5c23f7b853b7ad8b76c0974381a103eca373",
+  "build_log_sha256": "728a66085cca73762f7c572625729a45f12a7f4444fc618332135ec2b6eecd35",
+  "validator_sha256": "696f72386bbfbbf719482625b477e60d20b9c00bd78faf294bbd88e7c6897fdb",
+  "snapshot_helper_sha256": "3c679132e09fb14c6dd89b00b1167961fe71aef7fe976856dbdada56c7d99484"
+}

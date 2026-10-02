@@ -1,0 +1,207 @@
+{
+  "generated_at": "2026-09-24T19:42:05.773363+00:00",
+  "status": "INPUT_INCOMPATIBLE_AND_DATA_CAPACITY_REJECTED",
+  "full_paper_validation": false,
+  "full_resource_validation": false,
+  "formal_proof": false,
+  "source_contract_admitted": false,
+  "compiler_output_modified": false,
+  "paper_scale": {
+    "bits": 2048,
+    "exponent_bits": 3029,
+    "cm": 38,
+    "gSep": 1024,
+    "pieceLen": 1062,
+    "piece_count": 2,
+    "logical_register_bits": 2124,
+    "readout_register_slots": 4250,
+    "wExp": 5,
+    "wMul": 5,
+    "numMults": 606,
+    "source": "Library\\1905.09749\\source\\anc\\estimate_costs.py",
+    "source_sha256": "f5a6464cf8f319c89adade8ad368efe15bb6980b22d963a24ba6db5ee3537ea0",
+    "function_lines": {
+      "compute_deviation_properties": 163,
+      "eh_rsa": 450
+    }
+  },
+  "paper_point": {
+    "bits": 2048,
+    "cm": 38,
+    "wExp": 5,
+    "wMul": 5,
+    "gSep": 1024,
+    "pieceLen": 1062,
+    "numMults": 606,
+    "ehM": 1023,
+    "ehL": 1003,
+    "exponent_bits": 3029,
+    "nA": 2026,
+    "numWinMul": 425
+  },
+  "entry_contract_checks": [
+    {
+      "source": {
+        "path": "FormalRV/Audit/GidneyEkera2021/GE2021.shared.prog",
+        "line": 231,
+        "clause": "gSep = bits"
+      },
+      "left": 1024,
+      "right": 2048,
+      "satisfied": false
+    },
+    {
+      "source": {
+        "path": "FormalRV/Audit/GidneyEkera2021/GE2021.shared.prog",
+        "line": 231,
+        "clause": "pieceLen = bits"
+      },
+      "left": 1062,
+      "right": 2048,
+      "satisfied": false
+    },
+    {
+      "source": {
+        "path": "FormalRV/Audit/GidneyEkera2021/GE2021.shared.prog",
+        "line": 196,
+        "clause": "nA%wExp = 0"
+      },
+      "left": 1,
+      "right": 0,
+      "satisfied": false
+    },
+    {
+      "source": {
+        "path": "FormalRV/Audit/GidneyEkera2021/GE2021.shared.prog",
+        "line": 215,
+        "clause": "numMults*wExp - nA = ehL"
+      },
+      "left": 1004,
+      "right": 1003,
+      "satisfied": false
+    },
+    {
+      "source": {
+        "path": "FormalRV/Audit/GidneyEkera2021/GE2021.shared.prog",
+        "line": 197,
+        "clause": "N*2^cm \u2264 2^bits"
+      },
+      "satisfied": false,
+      "derivation": "Every 2048-bit modulus has N >= 2^2047. With cm=38, N*2^cm >= 2^2085 > 2^2048.",
+      "smallest_modulus_exponent": 2047,
+      "minimum_product_exponent": 2085,
+      "allowed_exponent": 2048
+    }
+  ],
+  "minimum_authored_layout": {
+    "values": {
+      "pBase": 0,
+      "wBase": 4250,
+      "addrZone": 8500,
+      "accBase": 44200,
+      "addBase": 46248,
+      "expWire": 48297,
+      "recBase": 51327,
+      "ctrl": 54357
+    },
+    "register_slots": 4250,
+    "zone_stride": 84,
+    "source": {
+      "path": "FormalRV/Audit/GidneyEkera2021/GE2021.shared.prog",
+      "line": 152,
+      "clause": "define ge2021Layout(bits, pBase, wBase, accBase, addBase, addrZone, expWire, recBase, ctrl, gSep, pieceLen, wExp, wMul, numMults, numWinMul) = pBase + regWidth(bits, gSep, pieceLen) \u2264 wBase \u2227 wBase + regWidth(bits, gSep, pieceLen) \u2264 addrZone \u2227 addrZone + numWinMul*zoneStride(wExp, wMul) \u2264 accBase \u2227 accBase + bits \u2264 addBase \u2227 addBase + bits + 1 \u2264 expWire \u2227 expWire + numMults*wExp \u2264 recBase \u2227 recBase + numMults*wExp \u2264 ctrl \u2227 ctrl < dim"
+    },
+    "data_blocks": 54358,
+    "physical_data_qubits": 39626982
+  },
+  "execution_inputs": "FormalRV/Audit/Resource/PaperInputs/GE2021/ExecutionReadiness/minimum_layout.inputs",
+  "execution_input_scope": "Partial minimum layout for a necessary resource rejection; not a complete witness and not an admitted source-precondition instance.",
+  "compilation_receipt": {
+    "path": "FormalRV/Audit/Resource/Reports/THREE_PAPER_PIPELINE_CHECKPOINT.json",
+    "historical_run": {
+      "status": "COMPILED",
+      "compiler_executable": "C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\three_paper_pipeline\\bin\\qec_sys_dcc4a3ee995006e3.exe",
+      "compiler_sha256": "dcc4a3ee995006e36a268640dae97321d602d1870a0ba1a1bafb7c0dbc11548e",
+      "qec_sha256": "34f0513f07ffd7e425611386ed7e3b15831bc68871dbba714e32ae4c44720e5a",
+      "machine_sha256": "15383e4ad2c9993bdfad74cd316119a82beedb5afb24e178ce2ca8438d4d65aa",
+      "system_spec_sha256": "82bf24d3f3674da479ed4cd928ba0d42c26ba5e20b99ee1d99bcf083b0f0a048",
+      "command": [
+        "C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\three_paper_pipeline\\bin\\qec_sys_dcc4a3ee995006e3.exe",
+        "C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\three_paper_pipeline\\GE2021.qec",
+        "--machine",
+        "C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\full_resource_run\\ge2021.machine",
+        "--system-spec",
+        "C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\three_paper_pipeline\\GE2021.sysspec",
+        "-o",
+        "C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\three_paper_pipeline\\GE2021.adaptive.sysprog",
+        "--outline-preparations",
+        "--resource-audit",
+        "--compact-expressions"
+      ],
+      "timeout_seconds": 1800,
+      "scope": "full_program",
+      "full_paper_validation": false,
+      "formal_proof": false,
+      "exit_code": 0,
+      "wall_seconds": 1739.144,
+      "sysprog_sha256": "b91a5716f665bb52869764acf8e193859a74f1a391a7de758dc100da09fa3286",
+      "sysprog_bytes": 681075103
+    },
+    "current_system_compiler_rerun": false
+  },
+  "native_vm": {
+    "exit_code": 2,
+    "report": {
+      "status": "ERROR",
+      "mode": "resource-only-upper-bound",
+      "source": "C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\three_paper_pipeline\\GE2021.adaptive.sysprog",
+      "code": "QUBIT_CAPACITY",
+      "message": "initial data qubits 39626982 exceed machine capacity 20000000; this necessary rejection uses only supplied inputs, not a complete execution witness",
+      "line": 0,
+      "cpu_seconds": 2.421,
+      "source_sha256": "b91a5716f665bb52869764acf8e193859a74f1a391a7de758dc100da09fa3286",
+      "evaluator_sha256": "ea703ee6fa5513209f4e9cdcfde0b438e79674c890fc1121f9b70e4ab606e1ac",
+      "evaluator_wall_seconds": 2.53737,
+      "execution_inputs": "C:\\Users\\yezhu\\Documents\\FormalRV\\FormalRV\\Audit\\Resource\\PaperInputs\\GE2021\\ExecutionReadiness\\minimum_layout.inputs",
+      "execution_inputs_sha256": "17e6ecef9f53dfb8e76e9182e1057646817104cc14d4c4cc9f10abd65bda2cd4"
+    }
+  },
+  "initial_data_excess_qubits": 19626982,
+  "whole_program_peak_upper_bound": null,
+  "whole_program_runtime_ns": null,
+  "interpretation": "The complete historical compiled SysProg is rejected before body execution. This diagnoses the current transcription/layout; it does not refute the paper estimate or validate a simplified substitute.",
+  "missing": [
+    "consistent authored paper-point parameter and width contract",
+    "justified workspace reuse and corresponding source/layout update",
+    "complete modular lookup/phase and rotation-synthesis inputs after fixing feasibility"
+  ],
+  "source_hashes": {
+    "FormalRV/Audit/GidneyEkera2021/GE2021.shared.prog": "9fd396af9c5ca85ac97cc3bb017abbfebfeebbe6e664349749c5f5f7ed703577",
+    "FormalRV/Audit/GidneyEkera2021/GE2021.prog": "7dbc436a4f92bbc7ed02f36da0d3ea078a9cd1309fe52511f4cc8733f06d9a8b",
+    "Library/1905.09749/source/anc/estimate_costs.py": "f5a6464cf8f319c89adade8ad368efe15bb6980b22d963a24ba6db5ee3537ea0",
+    "FormalRV/Audit/GidneyEkera2021/Resource/Tools/check_execution_inputs.py": "243ce22395677aa247554a9351a7d278ca33adba26db0b31215ff0e6f4c5d13d",
+    "ftq_vm/ocaml/resource_vm.ml": "8665fd2878d8497bdc26294c591f102bf81c9ddedb82529eee81f613ac6255c5",
+    "ftq_vm/symbolic.py": "8c491d12f428ee9a68765d82a1c9dd3babb7f44fe455cc1d0494967d5c3a3d9c",
+    "compiler/_scratch/three_paper_pipeline/GE2021.qec": "34f0513f07ffd7e425611386ed7e3b15831bc68871dbba714e32ae4c44720e5a"
+  },
+  "regression_checks": [
+    {
+      "methods": 16,
+      "seconds": 9.158,
+      "log": "compiler/_scratch/three_paper_pipeline/ge2021_input_vm_regression.log",
+      "sha256": "9df819716427dcaa2f70f9dd09ff13aa8fd9dc651b7d73430ae6672a85085f9b"
+    },
+    {
+      "methods": 27,
+      "seconds": 9.369,
+      "log": "compiler/_scratch/three_paper_pipeline/ge2021_capacity_vm_regression.log",
+      "sha256": "fb8a2ab4fa43ec80553d46b004ecc8429e2336c47b318845fa48d00882f36893"
+    }
+  ],
+  "audit_layout": {
+    "status": "PASS",
+    "paper_folders": 8,
+    "errors": []
+  },
+  "regression_test_source_sha256": "21144a21a94cd3792cf642af9022f67782208e694c23d0b79c936839c0cfe1e2"
+}

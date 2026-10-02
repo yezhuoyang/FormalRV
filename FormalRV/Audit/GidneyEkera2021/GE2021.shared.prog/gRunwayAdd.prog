@@ -1,0 +1,6 @@
+gadget gRunwayAdd[q: max(runBase + (((bits + gSep - 1)//gSep))*pieceLen, outBase + (((bits + gSep - 1)//gSep))*(pieceLen + 1))](bits, gSep, pieceLen, runBase, outBase):
+  for 0 ≤ p < (((bits + gSep - 1)//gSep)):
+    relocAdder(pieceLen,
+               runBase + p*pieceLen,
+               outBase + p*(pieceLen + 1)) @ id()
+

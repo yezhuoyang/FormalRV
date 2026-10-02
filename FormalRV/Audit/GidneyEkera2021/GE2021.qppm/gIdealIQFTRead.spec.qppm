@@ -1,0 +1,9 @@
+spec gIdealIQFTRead:
+  ∀α .
+  requires  0 < nA  ∧  0 < wExp
+  ∧  expWire + (m + 1)*wExp ≤ dim
+  assumes   {{ Σ z < 2^dim . α(z) * |z⟩_q[0, dim) }}
+  ensures {{ Σ z < 2^dim . (Σ y < 2^wExp . (α(z) * ((1/sqrt(2^wExp)) * ω(-rev(getReg(z, expWire + m*wExp, wExp), wExp) * (getReg(z, expWire + (m*wExp//nA)*nA, ladderLen(wExp, nA, m, 0)) + 2^ladderLen(wExp, nA, m, 0)*y), 2^(ladderLen(wExp, nA, m, 0) + wExp)))) * |setReg(z, expWire + (m*wExp//nA)*nA, ladderLen(wExp, nA, m, 0) + wExp, getReg(z, expWire + (m*wExp//nA)*nA, ladderLen(wExp, nA, m, 0)) + 2^ladderLen(wExp, nA, m, 0)*y)⟩_q[0, dim)) }}  within ||Tr_anc(.)||_1 <= (Σ rv_i < wExp . (Σ rv_u < m·wExp+rv_i-nA·((m·wExp)//nA) . 3·synthEps[m·wExp+rv_i-(nA·((m·wExp)//nA)+rv_u)+2]))
+  outcomes  none
+  resource   { meas: 6·wExp, frame: 6·wExp, magicT: (Σ rv_i < wExp . (Σ rv_u < m·wExp+rv_i-nA·((m·wExp)/nA) . 3·tSynth[m·wExp+rv_i-(nA·((m·wExp)/nA)+rv_u)+2])), synthEps: (Σ rv_i < wExp . (Σ rv_u < m·wExp+rv_i-nA·((m·wExp)/nA) . 3·synthEps[m·wExp+rv_i-(nA·((m·wExp)/nA)+rv_u)+2])) }
+

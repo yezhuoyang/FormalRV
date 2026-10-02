@@ -13,7 +13,7 @@ The existing negative controls and honest discussion of limitations are valuable
 - Rebuilt successfully with `dune build` after prepending `C:/Users/yezhu/AppData/Local/opam/4.14.1/bin` to `PATH`. The default PATH finds Dune from the Coq installation but does not find this OCaml compiler.
 - Ran `compiler/_build/default/bin/main.exe progc --check` from the outer repository root: **22 byte-identical, 0 differ, 0 refused**. This checks the current compiler against current files, not an independent implementation.
 - Ran `main.exe selftest`: all currently printed negative/positive controls passed; code well-formedness printed `wf=ok` for Surface, Steane, LP2, LPProc, and LP20.
-- Ran `progc --check 90_Pauli 50_Shor does_not_exist`: printed **2 byte-identical, 0 differ, 1 refused**, with **process exit code 0**.
+- Ran `progc --check Pauli Shor does_not_exist`: printed **2 byte-identical, 0 differ, 1 refused**, with **process exit code 0**.
 - Loaded the rebuilt `formalrv_compile.cma` in OCaml 4.14.1 through standard input. In-memory probes below exercised real library functions, not rewritten approximations. They created no fixtures or source edits.
 
 No complete Lean/OCaml semantic equivalence check, full QEC/system verification, or fault-tolerance proof was performed here. The previous compilation audits contain important additional physical and semantic findings; they are not superseded by a successful build or golden comparison.

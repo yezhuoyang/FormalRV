@@ -1,67 +1,92 @@
-# `FormalRV/Audit/` — per-paper audit, reader-verifiable, one folder per paper
+# Paper audit index
 
-Each paper has its **own folder** with the **same uniform structure**. **All general / reusable code
-lives in the framework folders** (`Arithmetic`, `Codegen`, `Core`, `LatticeSurgery`, `QEC`, `PPM`,
-`Shor`, `System`, `Framework`, `Qualtran`, `Verifier`) — the surgery gadgets, the Shor/surface
-pipeline, the resource/decoder/zone models, the claim constants, the verifiers. A paper folder holds
-**only that paper's specific implementation + scheduling**, and may import **only** general framework
-folders — never another `Audit/<Paper2>/`. (There is no `Audit/Common/`.)
+Open a paper folder to review its program files. Its root contains only `.prog`,
+`.qppm`, `.qec` and `.sysprog` artifacts and the two proof directories below.
 
-```
-Audit/
-  <Paper>/                    -- CainXu2026 · GidneyEkera2021 · Gidney2025 · Pinnacle · Babbush2026 · Xu2024 · Peng2022
-    Hardware.lean             -- physical assumptions (error, cycle, reaction)
-    SystemZones.lean          -- the paper's zoned architecture + invariant checks (or a documented GAP)
-    L1_Algorithm.lean         -- the ShorAlgorithm instance + the shared success bound
-    L2_Arithmetic.lean        -- the paper's arithmetic results (or GAP)
-    L3_PPM.lean               -- the paper's Pauli-product-measurement results (or GAP)
-    L4_Code.lean              -- the paper's QEC code + k derived from matrices (or GAP)
-    Verifier.lean             -- the end-to-end obligation + #verify_clean (the anti-cheat gate)
-    README.md                 -- claim · settings-to-check · approach · gap · still-unsolved
-    <paper-specific .lean>    -- this paper's own implementation/bridge/scheduling files
-  <Paper>.lean                -- the folder index (imports the folder's files)
-```
+| Paper | Authored program | Resource review | Semantic review |
+|---|---|---|---|
+| Cain–Xu 2026 | [CainXu2026.prog](CainXu2026/CainXu2026.prog) | [Resource](CainXu2026/Resource/README.md) | [Semantic](CainXu2026/Semantic/README.md) |
+| Gidney 2025 | [Gidney2025.prog](Gidney2025/Gidney2025.prog) | [Resource](Gidney2025/Resource/README.md) | [Semantic](Gidney2025/Semantic/README.md) |
+| Gidney–Ekerå 2021 | [GE2021.prog](GidneyEkera2021/GE2021.prog) | [Resource](GidneyEkera2021/Resource/README.md) | [Semantic](GidneyEkera2021/Semantic/README.md) |
 
-Each paper folder imports its general dependencies from the framework folders (e.g. the success bound
-from `Shor`/`StandardShor`, surgery gadgets from `LatticeSurgery`, `derivedK` from `QEC`, resource
-models from `System`); a paper's *own* bridge/instantiation files (e.g. cain-xu's `Qianxu*`,
-`ShorOnLPBridge`) live inside its folder.
+## Layout and generation
 
-## The rigor / anti-cheating contract (enforced on build)
-
-`Verifier.lean` (and each layer file) runs **`#verify_clean`** — it ACCEPTS a theorem only if its
-transitive axioms ⊆ `{propext, Classical.choice, Quot.sound}`; a `sorry` or a native-tainted axiom
-makes the **build fail**. So a folder cannot pass by "counting numbers". Every layer is exactly one of:
-
-- ✅ **verified** — a semantic-correctness theorem the gate ACCEPTS, or
-- ➗ **arithmetic-only** — a `decide`/`native_decide` numeric bound, labelled as *not* semantic, or
-- ⬜ **GAP** — a documented note with **no** theorem (never a number passed off as a proof).
-
-## How to verify one paper
-
-```bash
-lake build FormalRV.Audit.CainXu2026      # or any folder below
+```text
+<Paper>/
+  <name>.prog                authored source
+  <name>.qppm                OCaml output, when generated
+  <name>.qec                 OCaml output, when generated with the paper's code
+  <name>.sysprog             OCaml output, when generated with explicit machine/spec inputs
+  Resource/
+    README.md               resource index and current input links
+    Logical/                source-level counts and contracts, grouped by subject
+    System/                 physical-machine resource proofs, where available
+    Tools/                  resource analysis tools, where available
+  Semantic/
+    README.md               semantic index
+    Arithmetic/             adder, modular, multiplication and phase-product proofs
+    Lookup/                 lookup and unlookup proofs
+    Preparation/            state preparation
+    Readout/                Fourier and measurement proofs
+    Loops/                  per-loop contracts and composition, where applicable
+    ModExp/                 modular-exponentiation composition, where applicable
+    Bindings/               parsed-source bindings
+    Contracts/              shared obligations within the paper
+    Composition/            whole-program composition
+    Validation/             regression and counterexample checks
+    Reports/                earlier gap maps and handoffs
 ```
 
-## THE headline ledger (start here)
+Only populated categories are present. The GE2021 `.shared.prog` at the root is
+an authored source library used by the main program. A proof-specific readout
+contract is under `Semantic/Inputs`; it is not a second full-paper implementation.
 
-All paper headline capstones are enumerated and re-`#verify_clean`-gated in one build-checked file:
-[`HEADLINES.lean`](HEADLINES.lean) (imported directly, so a rename/move/detach fails the build). Open
-it first for the exact theorem names and files; each paper's README carries its per-claim routing and
-assumption ledger.
+Generate downstream stages with the [OCaml compiler](../../compiler/README.md).
+Do not hand-edit generated program stages or add `#` comments to any of the four
+program formats. Put explanations in Markdown and explicit machine/contract
+inputs in the resource branch or shared input catalog.
 
-## Index (✅ verify-clean · ➗ arithmetic-only · ⬜ recorded/GAP)
+The existing three QPPM snapshots currently **differ from the current OCaml
+emitter's output**, including specification/resource fields. They were retained
+unchanged during this move because downstream audits bind to those bytes.
+Do not treat them as reproduced current OCaml outputs. See the
+[generation check](Resource/Reports/GENERATION_STATUS.json); reproduce it with
+`python scripts/check_paper_generation.py`. Reconciliation and regeneration of
+dependent inputs remain necessary; layout validation does not certify generation.
+The current check also generates each authored paper twice into temporary review
+paths using `prepare_qppm`. These fresh candidates reproduce byte-for-byte, as
+does fresh distance-27 GE2021 QEC generated from its new QPPM candidate. This
+separate positive result does not reconcile the stored proof snapshots.
+The stored GE2021 QEC preparation also differs from fresh OCaml lowering of its
+current QPPM input. The same check records that difference and its first location.
 
-| Folder | Paper | Status in one line |
-|---|---|---|
-| [`Vanilla`](Vanilla) | *(not a paper)* — textbook Shor, `50_Shor.prog` | the REFERENCE lane, moved here 2026-08-31 from `QParamSpec/Corpus/Shor/`: plain order-finding carried as the one example whose semantics AND resource columns are both meant to close, so the paper rows above can be read against it. ⚠ its declarations still live in the `FormalRV.QParamSpec.CorpusShor*` namespaces — path and namespace disagree on purpose |
-| [`Peng2022`](Peng2022) | peng-2022 ([2204.07112](https://arxiv.org/abs/2204.07112)) | ✅ **the cross-cutting bound** — order finding ≥ κ/(log₂N)⁴, N-parametric; the rest is honest GAP (algorithm-level paper) |
-| [`Gidney2025`](Gidney2025) | gidney-2025 ([2505.15917](https://arxiv.org/abs/2505.15917)) | ✅ CFS residue engine axiom-clean; ❌ **no end-to-end correctness claim** — `gidney25_welded_EH_end_to_end_unconditional` WITHDRAWN 2026-07-25 as vacuous, and 7 further gated theorems (incl. the A2 endpoint) carry the same unsatisfiable bundle, proved in `CFS.MaskVacuity`; efficient oracle factors ∧ costs exact Toffoli (`…claim2_ledger_unified`); ⬜ deferred-measurement schedule + Assumption 1/2 named |
-| [`GidneyEkera2021`](GidneyEkera2021) | GE-2021 ([1905.09749](https://arxiv.org/abs/1905.09749)) | ✅ from-\|0…0⟩ factors at paper Toffoli count (`ge2021_measuredUnaryPCSC_fused_factors_at_paper_count`) + end-to-end (`ge2021_from_zero_end_to_end`, rests on `EHNoWrap`); ✅ finite-zone invariants |
-| [`CainXu2026`](CainXu2026) | cain-xu-2026 ([2603.28627](https://arxiv.org/abs/2603.28627)) | ✅ modexp-on-LP code-preservation + LP surgery + verified resource bounds; ➗ k derived; ⬜ optimisation gaps sized |
-| [`Pinnacle`](Pinnacle) | webster-2026 ([2602.11457](https://arxiv.org/abs/2602.11457)) | ➗ GB code k derived; ✅ RSA instance recorded; ⬜ gadget/engine/<100k bound (roadmap) |
-| [`Babbush2026`](Babbush2026) | babbush-2026 ([2603.28846](https://arxiv.org/abs/2603.28846)) | ✅ shared bound (modulus-agnostic); ➗ magic-state floor; ⬜ first non-RSA, end-to-end open |
-| [`Xu2024`](Xu2024) | xu-2024 ([2308.08648](https://arxiv.org/abs/2308.08648)) | ➗ 24,000× cycle-time outlier; ⬜ tuple (the arch the neutral-atom demo realizes) |
+**Missing stages remain missing.** The three roots currently have authored source
+and generated QPPM. The full distance-27 GE2021 QEC preparation is in the
+[resource input catalog](Resource/PaperInputs/GE2021/README.md), with its
+limitations. No paper-faithful, admitted full `.sysprog` is currently available
+for these three papers. This reorganization does not establish new resource results.
+See the [current OCaml audit status](Resource/PaperInputs/OCAML_RESOURCE_STATUS.md).
+The [compilation continuation](Resource/Reports/THREE_PAPER_COMPILATION_CONTINUATION.md)
+records a complete current GE2021 review compilation in compiler scratch. Its VM
+run requires missing execution inputs; compilation is not full-paper admission.
 
-The two Gidney papers + cain-xu have substantial ✅ stacks; the LDPC-Shor/neutral-atom papers
-(Pinnacle, Babbush2026, Xu2024) have open problems, each named under *STILL UNSOLVED* in its folder.
+## Shared audits and supporting material
+
+- [Resource inputs and machine profiles](Resource/PaperInputs/README.md): actual-code components, compiler inputs and VM reports.
+- [Resource reports](Resource/Reports): resource ledgers, cleanup records and the [old-to-new path map](Resource/Reports/LAYOUT_MIGRATION.json).
+- [Shared semantic rules](Semantic/README.md): cross-paper Hoare contracts, outcomes and validation.
+- [Vanilla reference](Vanilla/Semantic/README.md): textbook Shor, separate from paper implementations; [resource branch](Vanilla/Resource/README.md).
+- [Compiler audit](CompilationApproximation_2026_09_05): existing compiler proof and review collection.
+- [Design review](DesignReview_2026_09_04) and [example pipeline review](ExamplePipelineReview_2026_09_04): supporting review records and tools.
+- Other paper notes: [Babbush2026](Babbush2026/Semantic/README.md), [Peng2022](Peng2022/Semantic/README.md), [Pinnacle](Pinnacle/Semantic/README.md), [Xu2024](Xu2024/Semantic/README.md).
+
+Earlier overviews are retained in `Semantic/Reports` as historical records. Use
+the current input reports and the actual theorem statements to assess scope.
+
+## Maintaining the layout
+
+Run `python scripts/check_audit_layout.py` from the repository root. It checks the
+paper-root layout, program includes, comment policy and Audit import targets.
+Run `python scripts/build_hoare.py --list` to inspect source-bound build targets
+before a selective Lean build. The relocation preserves declaration namespaces;
+import modules by their new paths, without renaming existing theorem references.

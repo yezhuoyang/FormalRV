@@ -1,0 +1,406 @@
+{
+  "scope": "Source-backed architecture requirements for QEC-to-SysProg compilation; not resource certificates",
+  "status": "NOT_READY",
+  "unresolved_machine_inputs": [
+    "max_parallel_gates",
+    "decoders",
+    "classical_data_bandwidth",
+    "qubit_routing_bandwidth",
+    "ancilla_bandwidth",
+    "gate1q_ns",
+    "gate2q_ns",
+    "measure_ns",
+    "reset_ns",
+    "route_latency_ns",
+    "decoder_latency_ns",
+    "pauli_frame_update_ns"
+  ],
+  "policy": "Choose and record explicit engineering assumptions for unresolved inputs. Do not infer them by equating logical parallelism with physical service slots. Reference stabilizer periods are constraints to derive from scheduled protocols, never primitive cycle_ns fields. No factory_tiles field. Resource proofs must distinguish a deterministic attempt from stochastic retries.",
+  "profiles": [
+    {
+      "id": "cainxu2026_rsa_space",
+      "status": "NOT_READY",
+      "paper_source": {
+        "path": "Library/2603.28627/source/main.tex",
+        "sha256": "84f02d113c82b5656f971c40a006c22c9208747cb5013e0e66ad94bf02a56175",
+        "bytes": 134214,
+        "references": [
+          {
+            "line": 69,
+            "anchor": "\\newcommand{\\nspacelarge}{11,033}"
+          },
+          {
+            "line": 70,
+            "anchor": "\\newcommand{\\nbalancedlarge}{13,255}"
+          },
+          {
+            "line": 81,
+            "anchor": "\\newcommand{\\trsatime}{97 days}"
+          },
+          {
+            "line": 780,
+            "anchor": "n_\\text{batch}=2"
+          }
+        ]
+      },
+      "architecture": "RSA-2048 space-efficient; Gidney2025 arithmetic",
+      "required_codes": [
+        {
+          "role": "memory",
+          "name": "LP24",
+          "n": 5278,
+          "k": 1480,
+          "distance_upper_bound": 24
+        },
+        {
+          "role": "processor",
+          "name": "BB18",
+          "n": 248,
+          "k": 10,
+          "distance_upper_bound": 18
+        },
+        {
+          "role": "factory",
+          "name": "BB18",
+          "n": 248,
+          "k": 10,
+          "blocks": 5,
+          "distance_upper_bound": 18
+        },
+        {
+          "role": "cultivation",
+          "name": "Surface",
+          "n": 49,
+          "k": 1,
+          "distance": 7
+        }
+      ],
+      "legacy_qec": {
+        "path": "FormalRV/Audit/CainXu2026/CainXu2026.qec",
+        "status": "MISSING_ARTIFACT",
+        "sha256": null,
+        "bytes": 0,
+        "codes": []
+      },
+      "qec_candidates": [
+        {
+          "path": "FormalRV/Audit/Resource/PaperInputs/components/CainXu2026Codes/LP24/extraction.qec",
+          "sha256": "b13aa0f0132843ef3be448ea7450af5be6c29d16c7242fac81e0a5e29d2a56a0",
+          "bytes": 11540852,
+          "codes": [
+            {
+              "name": "LP24",
+              "parameters": "5278,1480,24",
+              "line": 4
+            }
+          ],
+          "complete_semantics_checked": false
+        },
+        {
+          "path": "FormalRV/Audit/Resource/PaperInputs/components/CainXu2026Codes/BB18/extraction.qec",
+          "sha256": "4ce7137551d38daca08a2bce1ee55573aaecf59e535fdeec4e6de49323e2f520",
+          "bytes": 18793,
+          "codes": [
+            {
+              "name": "BB18",
+              "parameters": "248,10,18",
+              "line": 4
+            }
+          ],
+          "complete_semantics_checked": false
+        },
+        {
+          "path": "FormalRV/Audit/Resource/PaperInputs/components/CainXu2026Surface7/one.qec",
+          "sha256": "c219a761d7cf4b449d280844f8157c361cdb06f522d0fd7df8c10177aa991ffc",
+          "bytes": 1723,
+          "codes": [
+            {
+              "name": "Surface",
+              "parameters": "49,1,7",
+              "line": 3
+            }
+          ],
+          "complete_semantics_checked": false
+        }
+      ],
+      "legacy_machine": {},
+      "sysprog": {
+        "path": "C:\\Users\\yezhu\\Documents\\FormalRV\\FormalRV\\Audit\\CainXu2026\\CainXu2026.sysprog",
+        "status": "REFUSED",
+        "sha256": null,
+        "bytes": 0,
+        "error": {
+          "code": "MISSING_ARTIFACT",
+          "message": "No paper-faithful full SysProg is available; obsolete surrogate removed."
+        }
+      },
+      "blockers": [
+        "Heterogeneous code families and their surgery implementations must be lowered without substitution by a single surface code",
+        "Five factory blocks are not five independent factory jobs",
+        "Ten CCZ outputs share three encoded output blocks; private per-output block allocation does not reproduce this layout",
+        "Distance upper bounds must not be treated as proved protection distances",
+        "Obsolete physical surrogate removed; complete paper-faithful compilation is not available.",
+        "Snapshot qubits=None; selected paper target=11033 total"
+      ],
+      "compiled_from_selected_qec": false,
+      "resource_proven": false
+    },
+    {
+      "id": "cainxu2026_rsa_p1160",
+      "status": "NOT_READY",
+      "paper_source": {
+        "path": "Library/2603.28627/source/main.tex",
+        "sha256": "84f02d113c82b5656f971c40a006c22c9208747cb5013e0e66ad94bf02a56175",
+        "bytes": 134214,
+        "references": [
+          {
+            "line": 228,
+            "anchor": "P=1{,}160"
+          },
+          {
+            "line": 780,
+            "anchor": "n_\\text{batch}=2"
+          },
+          {
+            "line": 774,
+            "anchor": "we do not specify the concrete block size"
+          }
+        ]
+      },
+      "architecture": "RSA-2048 time-efficient; GidneyEkera2021 arithmetic with carry-lookahead addition",
+      "required_codes": [],
+      "legacy_qec": {
+        "path": "FormalRV/Audit/CainXu2026/CainXu2026.qec",
+        "status": "MISSING_ARTIFACT",
+        "sha256": null,
+        "bytes": 0,
+        "codes": []
+      },
+      "qec_candidates": [],
+      "legacy_machine": {},
+      "sysprog": {
+        "path": "C:\\Users\\yezhu\\Documents\\FormalRV\\FormalRV\\Audit\\CainXu2026\\CainXu2026.sysprog",
+        "status": "REFUSED",
+        "sha256": null,
+        "bytes": 0,
+        "error": {
+          "code": "MISSING_ARTIFACT",
+          "message": "No paper-faithful full SysProg is available; obsolete surrogate removed."
+        }
+      },
+      "blockers": [
+        "Paper does not specify concrete blocks for this rate-based architecture; select and check an explicit realization",
+        "P=1160 is logical CCZ parallelism, not max_parallel_gates or decoders",
+        "High-rate surgery footprint and batch factory release/reuse must be implemented and checked",
+        "Obsolete physical surrogate removed; complete paper-faithful compilation is not available.",
+        "Snapshot qubits=None; selected paper target=102000 total"
+      ],
+      "compiled_from_selected_qec": false,
+      "resource_proven": false
+    },
+    {
+      "id": "gidney2025_rsa2048",
+      "status": "NOT_READY",
+      "paper_source": {
+        "path": "Library/2505.15917/source/main.tex",
+        "sha256": "8097102963867d4d71bbeb8d61badcbe039c83db21eabc2d8e3f4402b50313f2",
+        "bytes": 114122,
+        "references": [
+          {
+            "line": 1161,
+            "anchor": "a distance of 25"
+          },
+          {
+            "line": 1171,
+            "anchor": "six magic state factories"
+          },
+          {
+            "line": 1174,
+            "anchor": "total number of physical qubits is $897864$"
+          },
+          {
+            "line": 1189,
+            "anchor": "round up to 150 rounds"
+          },
+          {
+            "line": 1166,
+            "anchor": "$f=33$"
+          }
+        ]
+      },
+      "architecture": "RSA-2048; hot compute, hot storage and yoked cold storage",
+      "required_codes": [
+        {
+          "role": "hot",
+          "name": "Surface",
+          "n": 625,
+          "k": 1,
+          "distance": 25
+        },
+        {
+          "role": "cold",
+          "name": "YokedSurface",
+          "physical_qubits_per_logical": 430,
+          "status": "paper_density_estimate_needs_explicit_yoke_construction"
+        }
+      ],
+      "legacy_qec": {
+        "path": "FormalRV/Audit/Gidney2025/Gidney2025.qec",
+        "status": "MISSING_ARTIFACT",
+        "sha256": null,
+        "bytes": 0,
+        "codes": []
+      },
+      "qec_candidates": [
+        {
+          "path": "FormalRV/Audit/Resource/PaperInputs/components/Gidney2025Surface25/one.qec",
+          "sha256": "bfbf2ff70552bbb2263b3e144b85c6fcf65e390d65b527bb7dc39614c0112949",
+          "bytes": 22610,
+          "codes": [
+            {
+              "name": "Surface",
+              "parameters": "625,1,25",
+              "line": 3
+            }
+          ],
+          "complete_semantics_checked": false
+        }
+      ],
+      "legacy_machine": {},
+      "sysprog": {
+        "path": "C:\\Users\\yezhu\\Documents\\FormalRV\\FormalRV\\Audit\\Gidney2025\\Gidney2025.sysprog",
+        "status": "REFUSED",
+        "sha256": null,
+        "bytes": 0,
+        "error": {
+          "code": "MISSING_ARTIFACT",
+          "message": "No paper-faithful full SysProg is available; obsolete surrogate removed."
+        }
+      },
+      "blockers": [
+        "Cold-storage extraction, streaming and shared yoke workspace require explicit protocols",
+        "One million / one week is an estimated factoring cost with retries, not a deterministic single-shot runtime theorem",
+        "Obsolete physical surrogate removed; complete paper-faithful compilation is not available.",
+        "Snapshot qubits=None; selected paper target=1000000 total",
+        "Snapshot factories=None; paper factory count=6 total"
+      ],
+      "compiled_from_selected_qec": false,
+      "resource_proven": false
+    },
+    {
+      "id": "gidneyekera2021_rsa2048",
+      "status": "NOT_READY",
+      "paper_source": {
+        "path": "Library/1905.09749/source/main.tex",
+        "sha256": "112223f491a601d926b6b05d70d606128375383b515fa795a439cd1c8f4a0634",
+        "bytes": 149195,
+        "references": [
+          {
+            "line": 74,
+            "anchor": "a surface code cycle time of 1 microsecond"
+          },
+          {
+            "line": 75,
+            "anchor": "a reaction time of 10 microseconds"
+          },
+          {
+            "line": 1155,
+            "anchor": "$2048$    &   &$15$      &$27$"
+          },
+          {
+            "line": 113,
+            "anchor": "estimate\\_costs.py"
+          }
+        ]
+      },
+      "architecture": "RSA-2048 optimized estimator point; nearest-neighbor surface-code layout",
+      "required_codes": [
+        {
+          "role": "data_and_second_factory_level",
+          "name": "Surface",
+          "n": 729,
+          "k": 1,
+          "distance": 27
+        },
+        {
+          "role": "first_factory_level",
+          "name": "Surface",
+          "n": 225,
+          "k": 1,
+          "distance": 15
+        }
+      ],
+      "legacy_qec": {
+        "path": "FormalRV/Audit/GidneyEkera2021/GE2021.qec",
+        "status": "MISSING_ARTIFACT",
+        "sha256": null,
+        "bytes": 0,
+        "codes": []
+      },
+      "qec_candidates": [
+        {
+          "path": "FormalRV/Audit/Resource/PaperInputs/GE2021/program.qec",
+          "sha256": "77e7ecf8d2622b45eaaa794e04c4bb9f33fa235d2b540c2d7473d63a7aac749b",
+          "bytes": 548360,
+          "codes": [
+            {
+              "name": "Surface",
+              "parameters": "729,1,27",
+              "line": 4
+            }
+          ],
+          "complete_semantics_checked": false
+        }
+      ],
+      "legacy_machine": {},
+      "sysprog": {
+        "path": "C:\\Users\\yezhu\\Documents\\FormalRV\\FormalRV\\Audit\\GidneyEkera2021\\GE2021.sysprog",
+        "status": "REFUSED",
+        "sha256": null,
+        "bytes": 0,
+        "error": {
+          "code": "MISSING_ARTIFACT",
+          "message": "No paper-faithful full SysProg is available; obsolete surrogate removed."
+        }
+      },
+      "blockers": [
+        "Factory count, layout and physical footprint must come from the estimator at the selected parameters",
+        "The illustrative distance-17 factory differs from the optimized distance-15 factory",
+        "Rounded per-run and expected factoring costs must remain separate",
+        "Obsolete physical surrogate removed; complete paper-faithful compilation is not available.",
+        "Snapshot qubits=None; selected paper target=20000000 total"
+      ],
+      "compiled_from_selected_qec": false,
+      "resource_proven": false,
+      "factory_reference": {
+        "source": "Library\\1905.09749\\source\\anc\\estimate_costs.py",
+        "sha256": "f5a6464cf8f319c89adade8ad368efe15bb6980b22d963a24ba6db5ee3537ea0",
+        "source_lines": {
+          "logical_factory_dimensions": 197,
+          "board_logical_dimensions": 227
+        },
+        "status": "NUMERICAL_SOURCE_DERIVATION_NOT_RESOURCE_PROOF",
+        "parameters": {
+          "bits": 2048,
+          "runway_sep": 1024,
+          "data_distance": 27,
+          "first_level_distance": 15
+        },
+        "independent_ccz_factories": 28,
+        "single_factory_footprint": {
+          "value": 142688,
+          "unit": "total"
+        },
+        "reference_factory_duration": {
+          "value": 135000,
+          "unit": "ns"
+        },
+        "single_factory_layout_in_logical_patches": [
+          13,
+          7
+        ],
+        "note": "Derived patch area is gadget layout data, not a factory_tiles machine parameter. Duration assumes the paper reference stabilizer period; primitive scheduling and all service admission obligations remain to be proved."
+      }
+    }
+  ]
+}

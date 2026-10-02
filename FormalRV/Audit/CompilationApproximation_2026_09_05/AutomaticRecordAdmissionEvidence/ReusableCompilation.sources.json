@@ -1,0 +1,3941 @@
+{
+  "timestamp_utc": "2026-09-10T08:04:02.386231+00:00",
+  "main": "C:\\Users\\yezhu\\Documents\\FormalRV",
+  "private": "C:\\Users\\yezhu\\.codex\\scratch\\FormalRV-compiler-closure-20260910",
+  "target": "FormalRV.Audit.CompilationApproximation_2026_09_05.AutomaticRecordAdmission",
+  "modules": [
+    "FormalRV.Arithmetic.Adder",
+    "FormalRV.Arithmetic.Adder.Cuccaro",
+    "FormalRV.Arithmetic.Adder.Gidney",
+    "FormalRV.Arithmetic.BabbushQROM.BabbushLookupAddValue",
+    "FormalRV.Arithmetic.BabbushQROM.BabbushQROMCorrect",
+    "FormalRV.Arithmetic.BabbushQROM.BabbushQROMDef",
+    "FormalRV.Arithmetic.BabbushQROM.BabbushQROMLookupAdd",
+    "FormalRV.Arithmetic.BabbushQROM.BabbushQROMResource",
+    "FormalRV.Arithmetic.BitReverseVal",
+    "FormalRV.Arithmetic.Correctness",
+    "FormalRV.Arithmetic.Cuccaro.Cuccaro",
+    "FormalRV.Arithmetic.Cuccaro.CuccaroAddConst",
+    "FormalRV.Arithmetic.Cuccaro.CuccaroAdderCorrectness",
+    "FormalRV.Arithmetic.Cuccaro.CuccaroAdderDef",
+    "FormalRV.Arithmetic.Cuccaro.CuccaroAdderResource",
+    "FormalRV.Arithmetic.Cuccaro.CuccaroCompare",
+    "FormalRV.Arithmetic.Cuccaro.CuccaroCorrectness",
+    "FormalRV.Arithmetic.Cuccaro.CuccaroDecoded",
+    "FormalRV.Arithmetic.Cuccaro.CuccaroFull",
+    "FormalRV.Arithmetic.Cuccaro.CuccaroModReduce",
+    "FormalRV.Arithmetic.Cuccaro.CuccaroSQIRCondAdd",
+    "FormalRV.Arithmetic.Cuccaro.CuccaroSQIRDirtyFlag",
+    "FormalRV.Arithmetic.Cuccaro.CuccaroSQIRDirtyFlag.CuccaroCleanModularAddCorrectness",
+    "FormalRV.Arithmetic.Cuccaro.CuccaroSQIRDirtyFlag.CuccaroCleanModularAddCorrectness.CleanIdentityAndTotalTheorem",
+    "FormalRV.Arithmetic.Cuccaro.CuccaroSQIRDirtyFlag.CuccaroCleanModularAddCorrectness.ControlledModAddRouteAndDesign",
+    "FormalRV.Arithmetic.Cuccaro.CuccaroSQIRDirtyFlag.CuccaroCleanModularAddCorrectness.ParametricPorts",
+    "FormalRV.Arithmetic.Cuccaro.CuccaroSQIRDirtyFlag.CuccaroCleanModularAddCorrectness.StageHelpersAndControlFalse",
+    "FormalRV.Arithmetic.Cuccaro.CuccaroSQIRDirtyFlag.CuccaroControlledModularAddCorrectness",
+    "FormalRV.Arithmetic.Cuccaro.CuccaroSQIRDirtyFlag.CuccaroDirtyFlagStageCorrectness",
+    "FormalRV.Arithmetic.Cuccaro.CuccaroSQIRDirtyFlag.CuccaroDirtyFlagStageCorrectness.BitLevelWorkspaceStateEq",
+    "FormalRV.Arithmetic.Cuccaro.CuccaroSQIRDirtyFlag.CuccaroDirtyFlagStageCorrectness.DirtyFlagArithmeticAndPostState",
+    "FormalRV.Arithmetic.Cuccaro.CuccaroSQIRDirtyFlag.CuccaroDirtyFlagStageCorrectness.ExactLayoutAndFlagUncompute",
+    "FormalRV.Arithmetic.Cuccaro.CuccaroSQIRDirtyFlag.CuccaroDirtyFlagStageCorrectness.WellTypedAndSizing",
+    "FormalRV.Arithmetic.Cuccaro.CuccaroSQIRDirtyFlag.CuccaroModularAddDefinitions",
+    "FormalRV.Arithmetic.Cuccaro.CuccaroSQIRModAdd",
+    "FormalRV.Arithmetic.Cuccaro.CuccaroSQIRStyle",
+    "FormalRV.Arithmetic.Cuccaro.CuccaroSubConst",
+    "FormalRV.Arithmetic.Cuccaro.CuccaroVariantsResource",
+    "FormalRV.Arithmetic.GateShift",
+    "FormalRV.Arithmetic.GateToUCom",
+    "FormalRV.Arithmetic.MCPBridge",
+    "FormalRV.Arithmetic.ModExp",
+    "FormalRV.Arithmetic.ModExp.ModExpCorrectness",
+    "FormalRV.Arithmetic.ModExp.ModExpDef",
+    "FormalRV.Arithmetic.ModExp.ModExpResource",
+    "FormalRV.Arithmetic.ModMult",
+    "FormalRV.Arithmetic.ModMult.Internal.AccumulatorRange",
+    "FormalRV.Arithmetic.ModMult.Internal.AccumulatorRange.CleanBundleAndAdapter",
+    "FormalRV.Arithmetic.ModMult.Internal.AccumulatorRange.InverseAndInPlace",
+    "FormalRV.Arithmetic.ModMult.Internal.AccumulatorRange.SwapConcrete",
+    "FormalRV.Arithmetic.ModMult.Internal.AccumulatorRange.SwapQStart",
+    "FormalRV.Arithmetic.ModMult.Internal.BitPositioning",
+    "FormalRV.Arithmetic.ModMult.Internal.BitPositioning.ControlIdxAndCommute",
+    "FormalRV.Arithmetic.ModMult.Internal.BitPositioning.InstallBridgeAndTargetDecode",
+    "FormalRV.Arithmetic.ModMult.Internal.BitPositioning.QStartStepPosAndCarryInChain",
+    "FormalRV.Arithmetic.ModMult.Internal.BitPositioning.QStartTargetAndWorkspacePorts",
+    "FormalRV.Arithmetic.ModMult.Internal.Encoding",
+    "FormalRV.Arithmetic.ModMult.Internal.Family",
+    "FormalRV.Arithmetic.ModMult.Internal.PrefixInvariant",
+    "FormalRV.Arithmetic.ModMult.Internal.PrefixInvariant.CleanBundle",
+    "FormalRV.Arithmetic.ModMult.Internal.PrefixInvariant.OneStep",
+    "FormalRV.Arithmetic.ModMult.Internal.PrefixInvariant.StateEq",
+    "FormalRV.Arithmetic.ModMult.Internal.PrefixInvariant.StepPositions",
+    "FormalRV.Arithmetic.ModMult.Internal.QStart",
+    "FormalRV.Arithmetic.ModMult.Internal.Spec",
+    "FormalRV.Arithmetic.ModMult.Internal.ToffoliCount",
+    "FormalRV.Arithmetic.ModMult.ModMultCorrectness",
+    "FormalRV.Arithmetic.ModMult.ModMultDef",
+    "FormalRV.Arithmetic.ModMult.ModMultResource",
+    "FormalRV.Arithmetic.ModMult.ShorOracle.Correctness",
+    "FormalRV.Arithmetic.ModMult.ShorOracle.Def",
+    "FormalRV.Arithmetic.ModularAdder",
+    "FormalRV.Arithmetic.ModularAdder.Cuccaro",
+    "FormalRV.Arithmetic.ModularAdder.Cuccaro.Correctness",
+    "FormalRV.Arithmetic.ModularAdder.Cuccaro.Def",
+    "FormalRV.Arithmetic.ModularAdder.Cuccaro.Resource",
+    "FormalRV.Arithmetic.ModularAdder.Cuccaro.TimeCount",
+    "FormalRV.Arithmetic.ModularAdder.Gidney",
+    "FormalRV.Arithmetic.ModularAdder.Gidney.CondAddTightFlag",
+    "FormalRV.Arithmetic.ModularAdder.Gidney.ControlledPipeline",
+    "FormalRV.Arithmetic.ModularAdder.Gidney.ControlledPipeline.ModInverseAndSwapCorrectness",
+    "FormalRV.Arithmetic.ModularAdder.Gidney.ControlledPipeline.MultiplierCommuteAndReorder",
+    "FormalRV.Arithmetic.ModularAdder.Gidney.ControlledPipeline.MultiplierCorrectness",
+    "FormalRV.Arithmetic.ModularAdder.Gidney.ControlledPipeline.MultiplierStepBaseCases",
+    "FormalRV.Arithmetic.ModularAdder.Gidney.Correctness",
+    "FormalRV.Arithmetic.ModularAdder.Gidney.Def",
+    "FormalRV.Arithmetic.ModularAdder.Gidney.ForwardFaithfulness",
+    "FormalRV.Arithmetic.ModularAdder.Gidney.ForwardFaithfulness.AdderAndConstReadFrames",
+    "FormalRV.Arithmetic.ModularAdder.Gidney.ForwardFaithfulness.ConditionalAddStateEq",
+    "FormalRV.Arithmetic.ModularAdder.Gidney.ForwardFaithfulness.ControlledModAddCommute",
+    "FormalRV.Arithmetic.ModularAdder.Gidney.ForwardFaithfulness.DirtyFlagWorkspaceAndUncompute",
+    "FormalRV.Arithmetic.ModularAdder.Gidney.PowerOfTwoCase",
+    "FormalRV.Arithmetic.ModularAdder.Gidney.PowerOfTwoCase.FrameRestorationAndUnderflowFlag",
+    "FormalRV.Arithmetic.ModularAdder.Gidney.PowerOfTwoCase.PerStepAndCascadeFrames",
+    "FormalRV.Arithmetic.ModularAdder.Gidney.PowerOfTwoCase.PowerOfTwoAdderAndSplitCases",
+    "FormalRV.Arithmetic.ModularAdder.Gidney.PowerOfTwoCase.WidenedModAddPipeline",
+    "FormalRV.Arithmetic.ModularAdder.Gidney.Resource",
+    "FormalRV.Arithmetic.ModularAdder.Gidney.SwapSemantics",
+    "FormalRV.Arithmetic.ModularAdder.Gidney.TimeCount",
+    "FormalRV.Arithmetic.RippleCarryAdder",
+    "FormalRV.Arithmetic.RippleCarryAdder.ClassicalBridge.InputEval",
+    "FormalRV.Arithmetic.RippleCarryAdder.ClassicalBridge.PropagationInvariantBackbone",
+    "FormalRV.Arithmetic.RippleCarryAdder.ClassicalBridge.SumfbTestBit",
+    "FormalRV.Arithmetic.RippleCarryAdder.ClassicalBridge.UnfoldAndCarry",
+    "FormalRV.Arithmetic.RippleCarryAdder.DecideWitnesses.FinalCXLayer",
+    "FormalRV.Arithmetic.RippleCarryAdder.DecideWitnesses.ForwardInvariant",
+    "FormalRV.Arithmetic.RippleCarryAdder.DecideWitnesses.ReverseFramesAndHeadline",
+    "FormalRV.Arithmetic.RippleCarryAdder.DecideWitnesses.ReverseStepScaffold",
+    "FormalRV.Arithmetic.RippleCarryAdder.ForwardAndCost.FaithfulBackbone",
+    "FormalRV.Arithmetic.RippleCarryAdder.ForwardAndCost.FirstBit",
+    "FormalRV.Arithmetic.RippleCarryAdder.ForwardAndCost.InteriorBit",
+    "FormalRV.Arithmetic.RippleCarryAdder.ForwardAndCost.LastBitAndSkeletonRev",
+    "FormalRV.Arithmetic.RippleCarryAdder.ForwardAndCost.SkeletonCost",
+    "FormalRV.Arithmetic.RippleCarryAdder.PropagationReverse.ApplyNatBridge",
+    "FormalRV.Arithmetic.RippleCarryAdder.PropagationReverse.CarryClearanceBackbone",
+    "FormalRV.Arithmetic.RippleCarryAdder.PropagationReverse.PatchedCarryLemmas",
+    "FormalRV.Arithmetic.RippleCarryAdder.PropagationReverse.SemanticCorrectness",
+    "FormalRV.Arithmetic.RippleCarryAdder.RippleCarryAdderClassicalBridge",
+    "FormalRV.Arithmetic.RippleCarryAdder.RippleCarryAdderCorrectness",
+    "FormalRV.Arithmetic.RippleCarryAdder.RippleCarryAdderCostSkeleton",
+    "FormalRV.Arithmetic.RippleCarryAdder.RippleCarryAdderDecideWitnesses",
+    "FormalRV.Arithmetic.RippleCarryAdder.RippleCarryAdderDef",
+    "FormalRV.Arithmetic.RippleCarryAdder.RippleCarryAdderForwardAndCost",
+    "FormalRV.Arithmetic.RippleCarryAdder.RippleCarryAdderPostStates",
+    "FormalRV.Arithmetic.RippleCarryAdder.RippleCarryAdderPropagationReverse",
+    "FormalRV.Arithmetic.RippleCarryAdder.RippleCarryAdderResource",
+    "FormalRV.Arithmetic.RippleCarryAdder.RippleCarryAdderSpec",
+    "FormalRV.Arithmetic.RippleCarryAdder.RippleCarryAdderUncomputeCascade",
+    "FormalRV.Arithmetic.RippleCarryAdder.UncomputeCascade.Correctness",
+    "FormalRV.Arithmetic.RippleCarryAdder.UncomputeCascade.FrameLemmas",
+    "FormalRV.Arithmetic.RippleCarryAdder.UncomputeCascade.WellTypedBackbone",
+    "FormalRV.Arithmetic.RippleCarryAdder.UncomputeCascade.WellTypedTight",
+    "FormalRV.Arithmetic.UnaryLookup.UnaryLookupDefinitions",
+    "FormalRV.Arithmetic.UnaryLookup.UnaryLookupGateDerivations",
+    "FormalRV.Arithmetic.UnaryLookup.UnaryLookupGrayCode",
+    "FormalRV.Arithmetic.UnaryLookup.UnaryLookupIterationCorrectness",
+    "FormalRV.Arithmetic.Windowed.WindowedArith",
+    "FormalRV.Arithmetic.Windowed.WindowedCircuit",
+    "FormalRV.Arithmetic.Windowed.WindowedCircuitCorrect",
+    "FormalRV.Arithmetic.Windowed.WindowedCopySemantics",
+    "FormalRV.Arithmetic.Windowed.WindowedCostModel",
+    "FormalRV.Arithmetic.Windowed.WindowedGrayLookup",
+    "FormalRV.Arithmetic.Windowed.WindowedInPlace",
+    "FormalRV.Arithmetic.Windowed.WindowedLookupAdd",
+    "FormalRV.Arithmetic.Windowed.WindowedLookupSelect",
+    "FormalRV.Arithmetic.Windowed.WindowedModN",
+    "FormalRV.Arithmetic.Windowed.WindowedModN.Comparators",
+    "FormalRV.Arithmetic.Windowed.WindowedModN.CondSub",
+    "FormalRV.Arithmetic.Windowed.WindowedModN.Counts",
+    "FormalRV.Arithmetic.Windowed.WindowedModN.Fold",
+    "FormalRV.Arithmetic.Windowed.WindowedModN.Helpers",
+    "FormalRV.Arithmetic.Windowed.WindowedModN.Reduction",
+    "FormalRV.Arithmetic.Windowed.WindowedModN.Step",
+    "FormalRV.Arithmetic.Windowed.WindowedModN.StepInvariant",
+    "FormalRV.Arithmetic.Windowed.WindowedModNInPlace",
+    "FormalRV.Audit.CompilationApproximation_2026_09_05.AllocatorRecordRegression",
+    "FormalRV.Audit.CompilationApproximation_2026_09_05.AutomaticQromRecords",
+    "FormalRV.Audit.CompilationApproximation_2026_09_05.AutomaticRecordAdmission",
+    "FormalRV.Audit.CompilationApproximation_2026_09_05.ClosedQromData",
+    "FormalRV.Audit.CompilationApproximation_2026_09_05.ClosedQromGenerated",
+    "FormalRV.Audit.CompilationApproximation_2026_09_05.ClosedQromPins",
+    "FormalRV.Audit.CompilationApproximation_2026_09_05.ClosedQromQuantum",
+    "FormalRV.Audit.CompilationApproximation_2026_09_05.ClosedQromRecordData",
+    "FormalRV.Audit.CompilationApproximation_2026_09_05.ClosedQromRecordSSA",
+    "FormalRV.Audit.CompilationApproximation_2026_09_05.ClosedQromResources",
+    "FormalRV.Audit.CompilationApproximation_2026_09_05.ClosedQromSSA",
+    "FormalRV.Audit.CompilationApproximation_2026_09_05.ClosedQromSavedSpec",
+    "FormalRV.Audit.CompilationApproximation_2026_09_05.ClosedQromSemantics",
+    "FormalRV.Audit.CompilationApproximation_2026_09_05.CompilerClosure",
+    "FormalRV.Audit.CompilationApproximation_2026_09_05.GeneratedLoopH",
+    "FormalRV.Audit.CompilationApproximation_2026_09_05.GeneratedRecordError",
+    "FormalRV.Audit.CompilationApproximation_2026_09_05.QromRecursiveComposition",
+    "FormalRV.Audit.CompilationApproximation_2026_09_05.QromSourceSupport",
+    "FormalRV.Audit.CompilationApproximation_2026_09_05.RecursivePhaseArtifact",
+    "FormalRV.Audit.CompilationApproximation_2026_09_05.RecursivePhaseChecked",
+    "FormalRV.Audit.CompilationApproximation_2026_09_05.RecursivePhaseData",
+    "FormalRV.Audit.CompilationApproximation_2026_09_05.RecursivePhaseResources",
+    "FormalRV.Audit.CompilationApproximation_2026_09_05.RecursivePhaseSemantics",
+    "FormalRV.Audit.CompilationApproximation_2026_09_05.RecursivePhaseSpecification",
+    "FormalRV.Audit.CompilationApproximation_2026_09_05.RecursiveRecordSupport",
+    "FormalRV.Audit.CompilationApproximation_2026_09_05.RestoredLookupSpecs",
+    "FormalRV.Audit.CompilationApproximation_2026_09_05.SourceSupportRegression",
+    "FormalRV.Contract.Instances.CircIR",
+    "FormalRV.Contract.Instances.CircSyntax",
+    "FormalRV.Contract.Instances.GateIR",
+    "FormalRV.Contract.Obligation",
+    "FormalRV.Contract.Transfer",
+    "FormalRV.Core.ApproxQFT",
+    "FormalRV.Core.Boolean",
+    "FormalRV.Core.CliffordTRotations",
+    "FormalRV.Core.ControlCompile",
+    "FormalRV.Core.DensitySem",
+    "FormalRV.Core.FoldMax",
+    "FormalRV.Core.Gate",
+    "FormalRV.Core.GateDecompositions",
+    "FormalRV.Core.GateToUComDef",
+    "FormalRV.Core.NDSem",
+    "FormalRV.Core.PadAction",
+    "FormalRV.Core.PadAction.CCXToffoliComplete",
+    "FormalRV.Core.PadAction.PadActionComposite",
+    "FormalRV.Core.PadAction.PadActionComposite.CCXPrefixContinued",
+    "FormalRV.Core.PadAction.PadActionComposite.ChainValidationAndCCXPrefix",
+    "FormalRV.Core.PadAction.PadActionComposite.PadCompositionBasics",
+    "FormalRV.Core.PadAction.PadActionComposite.SevenTPhaseCancellation",
+    "FormalRV.Core.PadAction.PadActionDefinitions",
+    "FormalRV.Core.PadAction.PadActionGateEntry",
+    "FormalRV.Core.PadAction.PadActionGateEntry.CompositionalInverseIdentities",
+    "FormalRV.Core.PadAction.PadActionGateEntry.EntryFormulaAndBasisAction",
+    "FormalRV.Core.PadAction.PadActionGateEntry.FToVecBridge",
+    "FormalRV.Core.PadAction.PadActionGateEntry.PhaseGateEntries",
+    "FormalRV.Core.QuantumGate",
+    "FormalRV.Core.QuantumLib",
+    "FormalRV.Core.UComUnitary",
+    "FormalRV.Core.UnitaryOps",
+    "FormalRV.Core.UnitarySem",
+    "FormalRV.Core.UnitarySem.CircuitEquivalences",
+    "FormalRV.Core.UnitarySem.GateMatricesAndPadding",
+    "FormalRV.Core.UnitarySem.MatrixFoundations",
+    "FormalRV.Core.UnitarySem.PadCtrlAndCongruence",
+    "FormalRV.Core.UnitarySem.SkipIdEquivalences",
+    "FormalRV.Core.UnitarySem.UnitarySemantics",
+    "FormalRV.Descent.AngleDepth",
+    "FormalRV.Descent.ApproxError",
+    "FormalRV.Descent.CoherentPPM",
+    "FormalRV.Descent.DictionaryLeg",
+    "FormalRV.Descent.EmitterGadgetSoundness",
+    "FormalRV.Descent.ExactQFTInPPM",
+    "FormalRV.Descent.LadderProd",
+    "FormalRV.Descent.LowerRotN",
+    "FormalRV.Descent.PPMCompile",
+    "FormalRV.Descent.Parametric",
+    "FormalRV.Descent.Prims",
+    "FormalRV.Descent.RealDictionary",
+    "FormalRV.Descent.RotN",
+    "FormalRV.Examples.DJ.GadgetSpec",
+    "FormalRV.Examples.Grover.GadgetSpec",
+    "FormalRV.Examples.Primer.RzDropApproximation",
+    "FormalRV.Framework.L4_QECCode",
+    "FormalRV.Framework.PaperClaims",
+    "FormalRV.PPM.Magic.GidneyAND",
+    "FormalRV.PPM.Magic.MagicStateTeleport",
+    "FormalRV.PPM.Rules.EightTToCCZScheme",
+    "FormalRV.PPM.Rules.PPMUpdateInvariants",
+    "FormalRV.PPM.Semantics.LogicalState",
+    "FormalRV.PPM.Semantics.PPMDenote",
+    "FormalRV.PPM.Semantics.PPMOperational",
+    "FormalRV.PPM.Semantics.ProgramSemantics",
+    "FormalRV.PPM.Syntax.Core",
+    "FormalRV.PPM.Syntax.PauliAlgebra",
+    "FormalRV.PPM.Syntax.PauliSemantics",
+    "FormalRV.PPM.Syntax.Program",
+    "FormalRV.PauliRotation.Compiler.GateBridge",
+    "FormalRV.PauliRotation.Compiler.GateDictionary",
+    "FormalRV.PauliRotation.Compiler.QFTLadder",
+    "FormalRV.PauliRotation.Compiler.Scheduler",
+    "FormalRV.PauliRotation.Compiler.ToPPM.BlockIdentities",
+    "FormalRV.PauliRotation.Compiler.ToPPM.Embed",
+    "FormalRV.PauliRotation.Compiler.ToPPM.GadgetLowering",
+    "FormalRV.PauliRotation.Compiler.ToPPM.Induction",
+    "FormalRV.PauliRotation.Compiler.ToPPM.Lowering",
+    "FormalRV.PauliRotation.Compiler.ToPPM.RotStep",
+    "FormalRV.PauliRotation.Compiler.ToPPM.SBlock",
+    "FormalRV.PauliRotation.Compiler.ToPPM.TBlock",
+    "FormalRV.PauliRotation.Compiler.ToPPM.TBlockNeg",
+    "FormalRV.PauliRotation.Compiler.ToPPM.TensorHigh",
+    "FormalRV.PauliRotation.Correctness.Assembly",
+    "FormalRV.PauliRotation.Correctness.CCXRow",
+    "FormalRV.PauliRotation.Correctness.CCZRow",
+    "FormalRV.PauliRotation.Correctness.CircuitIdentities",
+    "FormalRV.PauliRotation.Correctness.GateRows",
+    "FormalRV.PauliRotation.Correctness.QFTRows",
+    "FormalRV.PauliRotation.Correctness.ShorEndToEnd",
+    "FormalRV.PauliRotation.Correctness.SingleQubitRows",
+    "FormalRV.PauliRotation.Gadgets",
+    "FormalRV.PauliRotation.Gadgets.CuccaroAdder",
+    "FormalRV.PauliRotation.Gadgets.GidneyAdder",
+    "FormalRV.PauliRotation.Gadgets.ModExp",
+    "FormalRV.PauliRotation.Gadgets.ModMult",
+    "FormalRV.PauliRotation.Gadgets.ModularAdderCuccaro",
+    "FormalRV.PauliRotation.Gadgets.ModularAdderGidney",
+    "FormalRV.PauliRotation.Gadgets.UnaryLookup",
+    "FormalRV.PauliRotation.Gadgets.Windowed",
+    "FormalRV.PauliRotation.Semantics.BasisAction",
+    "FormalRV.PauliRotation.Semantics.CommBridge",
+    "FormalRV.PauliRotation.Semantics.Core",
+    "FormalRV.PauliRotation.Syntax",
+    "FormalRV.QEC.CSSCode",
+    "FormalRV.QEC.GF2Linear",
+    "FormalRV.QEC.LDPCMatrix",
+    "FormalRV.QEC.Logical",
+    "FormalRV.QFT.AQFTCompile",
+    "FormalRV.QFT.ControlledRzCommute",
+    "FormalRV.QFT.IQFTCircuitCorrectness",
+    "FormalRV.QFT.IQFTCircuitCorrectness.CircuitActionColumns",
+    "FormalRV.QFT.IQFTCircuitCorrectness.CountdownDecomposition",
+    "FormalRV.QFT.IQFTCircuitCorrectness.CountdownOutputAndBitReversal",
+    "FormalRV.QFT.IQFTCircuitCorrectness.OneAndTwoQubitCorrectness",
+    "FormalRV.QFT.IQFTCorrectness",
+    "FormalRV.QFT.IQFTDef",
+    "FormalRV.QFT.IQFTDefinitions",
+    "FormalRV.QFT.IQFTRecursiveArbitrary",
+    "FormalRV.QPE.ControlledGates",
+    "FormalRV.QPE.PhaseKickback",
+    "FormalRV.QPE.PhaseKickback.ControlFactorization",
+    "FormalRV.QPE.PhaseKickback.ControlSideLinearity",
+    "FormalRV.QPE.PhaseKickback.FourierFormQPE",
+    "FormalRV.QPE.PhaseKickback.PadEquivBridge",
+    "FormalRV.QPE.PhaseKickback.ShiftedCascade",
+    "FormalRV.QPE.PhaseKickback.UniformSuperpositionEigenstate",
+    "FormalRV.QPE.QPE",
+    "FormalRV.QPE.QPEAmplitude",
+    "FormalRV.QPE.QPECorrectness",
+    "FormalRV.QParam.DepthOne",
+    "FormalRV.QParam.Elab",
+    "FormalRV.QParam.EmbedIsAMap",
+    "FormalRV.QParam.Ex1_HBandWires",
+    "FormalRV.QParam.Ex1_ParallelH",
+    "FormalRV.QParam.ExA_Reversible",
+    "FormalRV.QParam.ExB_HPhase",
+    "FormalRV.QParam.ExE_Loops",
+    "FormalRV.QParam.ExH_QFT",
+    "FormalRV.QParam.ExprBounds",
+    "FormalRV.QParam.GateLang",
+    "FormalRV.QParam.GateLangLemmas",
+    "FormalRV.QParam.Unitary",
+    "FormalRV.QParamPPM.Ast",
+    "FormalRV.QParamPPM.ClosedBranchScoping",
+    "FormalRV.QParamPPM.Denote",
+    "FormalRV.QParamPPM.DictBridge",
+    "FormalRV.QParamPPM.File",
+    "FormalRV.QParamPPM.GenericQuarterBranch",
+    "FormalRV.QParamPPM.GenericQuarterChannel",
+    "FormalRV.QParamPPM.GenericQuarterPhysical",
+    "FormalRV.QParamPPM.GenericQuarterProduction",
+    "FormalRV.QParamPPM.GenericTChannel",
+    "FormalRV.QParamPPM.GenericTNegative",
+    "FormalRV.QParamPPM.GenericTPhysical",
+    "FormalRV.QParamPPM.GenericTProduction",
+    "FormalRV.QParamPPM.HLoopEncapsulation",
+    "FormalRV.QParamPPM.JunkForget",
+    "FormalRV.QParamPPM.LadderConjugation",
+    "FormalRV.QParamPPM.MeasureResetCore",
+    "FormalRV.QParamPPM.Parser",
+    "FormalRV.QParamPPM.PauliAlgebra",
+    "FormalRV.QParamPPM.PauliBasisConjugation",
+    "FormalRV.QParamPPM.PauliBasisPin",
+    "FormalRV.QParamPPM.PauliLadderChannel",
+    "FormalRV.QParamPPM.PauliLadderConjugation",
+    "FormalRV.QParamPPM.PauliLadderPin",
+    "FormalRV.QParamPPM.PauliMeasurementChannel",
+    "FormalRV.QParamPPM.PauliMeasurementSupport",
+    "FormalRV.QParamPPM.PauliProductResources",
+    "FormalRV.QParamPPM.PendingDerivation",
+    "FormalRV.QParamPPM.QuarterRotAlgebra",
+    "FormalRV.QParamPPM.QuarterRotChannel",
+    "FormalRV.QParamPPM.QuarterRotEncapsulation",
+    "FormalRV.QParamPPM.QuarterRotGeneral",
+    "FormalRV.QParamPPM.RecordedBranchJunk",
+    "FormalRV.QParamPPM.RotMerge",
+    "FormalRV.QParamPPM.RotMergeSoundness",
+    "FormalRV.QParamPPM.ScopedCalls",
+    "FormalRV.QParamPPM.Synthesis",
+    "FormalRV.QParamPPM.TActualPrefix",
+    "FormalRV.QParamPPM.TCompiledComposition",
+    "FormalRV.QParamPPM.TInjectionAlgebra",
+    "FormalRV.QParamPPM.TInjectionPin",
+    "FormalRV.QParamPPM.TPreparation",
+    "FormalRV.QParamPPM.TProjectionBridge",
+    "FormalRV.QParamPPM.TRecordAllocation",
+    "FormalRV.QParamPPM.TResourceComposition",
+    "FormalRV.QParamPPM.ToCirc",
+    "FormalRV.QParamSpec.Basis.CostAlgebra",
+    "FormalRV.QParamSpec.Basis.ForgetBasis",
+    "FormalRV.QParamSpec.Basis.MeasBasis",
+    "FormalRV.QParamSpec.Basis.Rail",
+    "FormalRV.QParamSpec.Basis.ZeroAtCalculus",
+    "FormalRV.QParamSpec.Core.Ledger",
+    "FormalRV.QParamSpec.Core.Normalise",
+    "FormalRV.QParamSpec.Core.SourceLoad",
+    "FormalRV.QParamSpec.Core.SpecAst",
+    "FormalRV.QParamSpec.ExprLemmas",
+    "FormalRV.QParamSpec.FromProg",
+    "FormalRV.QParamSpec.LoweringDomain",
+    "FormalRV.QParamSpec.Norm",
+    "FormalRV.QParamSpec.Oracles",
+    "FormalRV.QParamSpec.Parser",
+    "FormalRV.QParamSpec.Programs",
+    "FormalRV.QParamSpec.QParamAst",
+    "FormalRV.QParamSpec.QParamBinding",
+    "FormalRV.QParamSpec.QParamCompose",
+    "FormalRV.QParamSpec.QParamCtxCongr",
+    "FormalRV.QParamSpec.QParamEval",
+    "FormalRV.QParamSpec.QParamExpr",
+    "FormalRV.QParamSpec.QParamFromProg",
+    "FormalRV.QParamSpec.QParamMeaning",
+    "FormalRV.QParamSpec.QParamParser",
+    "FormalRV.QParamSpecPPM.AccessCapacity",
+    "FormalRV.QParamSpecPPM.AccessSummary",
+    "FormalRV.QParamSpecPPM.AllocatedAssociation",
+    "FormalRV.QParamSpecPPM.AllocatedBranches",
+    "FormalRV.QParamSpecPPM.AllocatedLoops",
+    "FormalRV.QParamSpecPPM.AllocatedNormalization",
+    "FormalRV.QParamSpecPPM.AllocatedSequences",
+    "FormalRV.QParamSpecPPM.AllocatorRecordAdmission",
+    "FormalRV.QParamSpecPPM.AllocatorRecordLayout",
+    "FormalRV.QParamSpecPPM.AllocatorRecordShape",
+    "FormalRV.QParamSpecPPM.AllocatorStructure",
+    "FormalRV.QParamSpecPPM.ApproximateObligation",
+    "FormalRV.QParamSpecPPM.ApproximateOutcomes",
+    "FormalRV.QParamSpecPPM.ApproximateRegionBackward",
+    "FormalRV.QParamSpecPPM.ApproximateRegionComposition",
+    "FormalRV.QParamSpecPPM.ApproximateSource",
+    "FormalRV.QParamSpecPPM.ApproximateSpec",
+    "FormalRV.QParamSpecPPM.ApproximateTargetCongruence",
+    "FormalRV.QParamSpecPPM.Approximation",
+    "FormalRV.QParamSpecPPM.AuthoredResourceColumn",
+    "FormalRV.QParamSpecPPM.AxisProductCommute",
+    "FormalRV.QParamSpecPPM.BoundedAllocatedLoops",
+    "FormalRV.QParamSpecPPM.BuiltinRotationCapsules",
+    "FormalRV.QParamSpecPPM.CXCompilerCertificate",
+    "FormalRV.QParamSpecPPM.CXCompilerSyntax",
+    "FormalRV.QParamSpecPPM.CheckedCompilation",
+    "FormalRV.QParamSpecPPM.CheckedRunCompilation",
+    "FormalRV.QParamSpecPPM.CheckedRunFreshness",
+    "FormalRV.QParamSpecPPM.CircuitRecordConditions",
+    "FormalRV.QParamSpecPPM.CircuitRecordSSA",
+    "FormalRV.QParamSpecPPM.ClassicalExecution",
+    "FormalRV.QParamSpecPPM.ClassicalRead",
+    "FormalRV.QParamSpecPPM.ClassicalTransfer",
+    "FormalRV.QParamSpecPPM.CleanApproximationWitness",
+    "FormalRV.QParamSpecPPM.CleanLowering",
+    "FormalRV.QParamSpecPPM.ClosedBranchInterpretation",
+    "FormalRV.QParamSpecPPM.ClosedCompilationReflection",
+    "FormalRV.QParamSpecPPM.ClosedProductionCompile",
+    "FormalRV.QParamSpecPPM.ClosedProductionConditions",
+    "FormalRV.QParamSpecPPM.ClosedProductionExactSpec",
+    "FormalRV.QParamSpecPPM.ClosedProductionFrontend",
+    "FormalRV.QParamSpecPPM.ClosedProductionGeneralSpec",
+    "FormalRV.QParamSpecPPM.ClosedProductionRecordAdmission",
+    "FormalRV.QParamSpecPPM.ClosedProductionSemantics",
+    "FormalRV.QParamSpecPPM.CompilationChecks",
+    "FormalRV.QParamSpecPPM.CompilerSyntaxReduction",
+    "FormalRV.QParamSpecPPM.ConditionalApproximation",
+    "FormalRV.QParamSpecPPM.ConditionalCapsule",
+    "FormalRV.QParamSpecPPM.ConditionalFrameClosure",
+    "FormalRV.QParamSpecPPM.ContextualAllocation",
+    "FormalRV.QParamSpecPPM.ErrorDefinitions",
+    "FormalRV.QParamSpecPPM.ErrorInputs",
+    "FormalRV.QParamSpecPPM.ExactChannelBounds",
+    "FormalRV.QParamSpecPPM.ExactLoop",
+    "FormalRV.QParamSpecPPM.ExactRunComposition",
+    "FormalRV.QParamSpecPPM.ExactSourceSpec",
+    "FormalRV.QParamSpecPPM.FlushCertificate",
+    "FormalRV.QParamSpecPPM.FoldInduction",
+    "FormalRV.QParamSpecPPM.FrameDictionary",
+    "FormalRV.QParamSpecPPM.FrameResourceSupport",
+    "FormalRV.QParamSpecPPM.FreshRecordConsumption",
+    "FormalRV.QParamSpecPPM.FromQppm",
+    "FormalRV.QParamSpecPPM.GateDictionary",
+    "FormalRV.QParamSpecPPM.GateDictionaryBasic",
+    "FormalRV.QParamSpecPPM.GateDictionaryMatrices",
+    "FormalRV.QParamSpecPPM.GateDictionaryPauli",
+    "FormalRV.QParamSpecPPM.GeneratedResourceColumn",
+    "FormalRV.QParamSpecPPM.GenericFrameCapsule",
+    "FormalRV.QParamSpecPPM.GenericQuarterCapsule",
+    "FormalRV.QParamSpecPPM.GenericQuarterSupport",
+    "FormalRV.QParamSpecPPM.GenericRotationAllocation",
+    "FormalRV.QParamSpecPPM.GenericTAllocation",
+    "FormalRV.QParamSpecPPM.GenericTCapsule",
+    "FormalRV.QParamSpecPPM.GenericTLayout",
+    "FormalRV.QParamSpecPPM.GenericTSupport",
+    "FormalRV.QParamSpecPPM.GuardErasedFrame",
+    "FormalRV.QParamSpecPPM.GuardErasedSpec",
+    "FormalRV.QParamSpecPPM.GuardedBranchDraft",
+    "FormalRV.QParamSpecPPM.GuardedFullSpec",
+    "FormalRV.QParamSpecPPM.GuardedOutcomeTransport",
+    "FormalRV.QParamSpecPPM.GuardedProductionBounds",
+    "FormalRV.QParamSpecPPM.GuardedProductionConditions",
+    "FormalRV.QParamSpecPPM.GuardedProductionDraft",
+    "FormalRV.QParamSpecPPM.GuardedProductionFrontend",
+    "FormalRV.QParamSpecPPM.GuardedProductionGuards",
+    "FormalRV.QParamSpecPPM.GuardedProductionLoopH",
+    "FormalRV.QParamSpecPPM.GuardedProductionOutcomes",
+    "FormalRV.QParamSpecPPM.GuardedProductionReviewed",
+    "FormalRV.QParamSpecPPM.GuardedProductionStructure",
+    "FormalRV.QParamSpecPPM.GuardedProgramBranches",
+    "FormalRV.QParamSpecPPM.GuardedRegionComposition",
+    "FormalRV.QParamSpecPPM.GuardedSpecTransport",
+    "FormalRV.QParamSpecPPM.HCompilation",
+    "FormalRV.QParamSpecPPM.HCompilerCertificate",
+    "FormalRV.QParamSpecPPM.InputLocality",
+    "FormalRV.QParamSpecPPM.JunkFoldSupport",
+    "FormalRV.QParamSpecPPM.KernelSyntax",
+    "FormalRV.QParamSpecPPM.KetStabTransport",
+    "FormalRV.QParamSpecPPM.LoweringComposition",
+    "FormalRV.QParamSpecPPM.MeasurementCapsule",
+    "FormalRV.QParamSpecPPM.MeasurementPacket",
+    "FormalRV.QParamSpecPPM.NamedCXAllocation",
+    "FormalRV.QParamSpecPPM.NamedQuarterAllocation",
+    "FormalRV.QParamSpecPPM.Obligation",
+    "FormalRV.QParamSpecPPM.OutcomeError",
+    "FormalRV.QParamSpecPPM.OutcomeErrorEmission",
+    "FormalRV.QParamSpecPPM.OutcomeErrorSurface",
+    "FormalRV.QParamSpecPPM.OutcomeForget",
+    "FormalRV.QParamSpecPPM.OutcomeTransfer",
+    "FormalRV.QParamSpecPPM.PPMCompileNorm",
+    "FormalRV.QParamSpecPPM.PendingApproximation",
+    "FormalRV.QParamSpecPPM.PendingCertificate",
+    "FormalRV.QParamSpecPPM.PendingCertifiedSpec",
+    "FormalRV.QParamSpecPPM.PendingCompiler",
+    "FormalRV.QParamSpecPPM.PendingExact",
+    "FormalRV.QParamSpecPPM.PostconditionLocality",
+    "FormalRV.QParamSpecPPM.PrimitiveInterval",
+    "FormalRV.QParamSpecPPM.PrimitiveItemsCertificate",
+    "FormalRV.QParamSpecPPM.PrimitiveItemsRegion",
+    "FormalRV.QParamSpecPPM.PrimitiveRelocation",
+    "FormalRV.QParamSpecPPM.PrimitiveRotation",
+    "FormalRV.QParamSpecPPM.PrimitiveRotationFrame",
+    "FormalRV.QParamSpecPPM.PrimitiveRotationSupport",
+    "FormalRV.QParamSpecPPM.PrimitiveRunAllocation",
+    "FormalRV.QParamSpecPPM.PrimitiveRunAmplification",
+    "FormalRV.QParamSpecPPM.PrimitiveRunCertificate",
+    "FormalRV.QParamSpecPPM.PrimitiveRunCompiler",
+    "FormalRV.QParamSpecPPM.PrimitiveRunFrame",
+    "FormalRV.QParamSpecPPM.PrimitiveRunRegion",
+    "FormalRV.QParamSpecPPM.PrimitiveRunResources",
+    "FormalRV.QParamSpecPPM.ProductionCompile",
+    "FormalRV.QParamSpecPPM.ProductionConditions",
+    "FormalRV.QParamSpecPPM.ProductionDraft",
+    "FormalRV.QParamSpecPPM.ProductionDraftStructure",
+    "FormalRV.QParamSpecPPM.ProductionFrontend",
+    "FormalRV.QParamSpecPPM.ProductionFrontendSpec",
+    "FormalRV.QParamSpecPPM.ProductionReflection",
+    "FormalRV.QParamSpecPPM.ProductionSavedFrontend",
+    "FormalRV.QParamSpecPPM.QuarterFrameClosure",
+    "FormalRV.QParamSpecPPM.RegionComposition",
+    "FormalRV.QParamSpecPPM.ReservedCostFold",
+    "FormalRV.QParamSpecPPM.ResetAmplification",
+    "FormalRV.QParamSpecPPM.ResolvedFullSpec",
+    "FormalRV.QParamSpecPPM.ResourceAmplification",
+    "FormalRV.QParamSpecPPM.ResourceAmplificationBounds",
+    "FormalRV.QParamSpecPPM.ResourceColumn",
+    "FormalRV.QParamSpecPPM.ResourceCommutation",
+    "FormalRV.QParamSpecPPM.ResourceDerivationSoundness",
+    "FormalRV.QParamSpecPPM.ResourceExpressions",
+    "FormalRV.QParamSpecPPM.ResourceIndexSoundness",
+    "FormalRV.QParamSpecPPM.ResourceInputScope",
+    "FormalRV.QParamSpecPPM.ResourceLocal",
+    "FormalRV.QParamSpecPPM.ResourceUsage",
+    "FormalRV.QParamSpecPPM.RetainedConditionalFrame",
+    "FormalRV.QParamSpecPPM.RetainedFramePacket",
+    "FormalRV.QParamSpecPPM.RotationPlacement",
+    "FormalRV.QParamSpecPPM.RunCertificateProducer",
+    "FormalRV.QParamSpecPPM.RunDictionary",
+    "FormalRV.QParamSpecPPM.RzDictionary",
+    "FormalRV.QParamSpecPPM.RzLadderPacket",
+    "FormalRV.QParamSpecPPM.RzTruncationPacket",
+    "FormalRV.QParamSpecPPM.SSAReservation",
+    "FormalRV.QParamSpecPPM.ScopedApproximateSpecTransport",
+    "FormalRV.QParamSpecPPM.ScopedCallBoundary",
+    "FormalRV.QParamSpecPPM.ScopedCheckedRun",
+    "FormalRV.QParamSpecPPM.ScopedCheckedRunBackward",
+    "FormalRV.QParamSpecPPM.ScopedCheckedRunEndpoint",
+    "FormalRV.QParamSpecPPM.ScopedCheckedRunIntervals",
+    "FormalRV.QParamSpecPPM.ScopedCheckedRunLoops",
+    "FormalRV.QParamSpecPPM.ScopedExactSpecTransport",
+    "FormalRV.QParamSpecPPM.ScopedFromQppm",
+    "FormalRV.QParamSpecPPM.ScopedGuardedLoopH",
+    "FormalRV.QParamSpecPPM.ScopedGuardedLoops",
+    "FormalRV.QParamSpecPPM.ScopedGuardedPacket",
+    "FormalRV.QParamSpecPPM.ScopedInterpretation",
+    "FormalRV.QParamSpecPPM.ScopedOutcomeTransport",
+    "FormalRV.QParamSpecPPM.ScopedPacketProducer",
+    "FormalRV.QParamSpecPPM.ScopedPrimitiveRotation",
+    "FormalRV.QParamSpecPPM.ScopedPrimitiveSyntax",
+    "FormalRV.QParamSpecPPM.ScopedProducedCalls",
+    "FormalRV.QParamSpecPPM.ScopedProducedSpec",
+    "FormalRV.QParamSpecPPM.ScopedProductionBounds",
+    "FormalRV.QParamSpecPPM.ScopedProductionCore",
+    "FormalRV.QParamSpecPPM.ScopedProgramBranches",
+    "FormalRV.QParamSpecPPM.ScopedProgramComposition",
+    "FormalRV.QParamSpecPPM.ScopedProgramLoops",
+    "FormalRV.QParamSpecPPM.ScopedRunAccounting",
+    "FormalRV.QParamSpecPPM.ScopedRunAllocation",
+    "FormalRV.QParamSpecPPM.ScopedRunIntervals",
+    "FormalRV.QParamSpecPPM.ScopedRunPositions",
+    "FormalRV.QParamSpecPPM.ScopedSSAConditions",
+    "FormalRV.QParamSpecPPM.ScopedStructuralCall",
+    "FormalRV.QParamSpecPPM.SelectedBranchDraft",
+    "FormalRV.QParamSpecPPM.SelectedProgramBranches",
+    "FormalRV.QParamSpecPPM.SignedProductExchange",
+    "FormalRV.QParamSpecPPM.SingleZMeasurement",
+    "FormalRV.QParamSpecPPM.SourceCallSubstitution",
+    "FormalRV.QParamSpecPPM.SourceExecution",
+    "FormalRV.QParamSpecPPM.SourceReadOnlyRun",
+    "FormalRV.QParamSpecPPM.SourceRunGrouping",
+    "FormalRV.QParamSpecPPM.SourceScopedSubstitution",
+    "FormalRV.QParamSpecPPM.SourceSequenceAssociation",
+    "FormalRV.QParamSpecPPM.SourceWriteSupport",
+    "FormalRV.QParamSpecPPM.Spec",
+    "FormalRV.QParamSpecPPM.SpecErrorCongruence",
+    "FormalRV.QParamSpecPPM.SpecErrorEmission",
+    "FormalRV.QParamSpecPPM.SpecErrorProbability",
+    "FormalRV.QParamSpecPPM.SpecErrorReflection",
+    "FormalRV.QParamSpecPPM.SpecErrorResolved",
+    "FormalRV.QParamSpecPPM.SpecErrorSurface",
+    "FormalRV.QParamSpecPPM.SpecParse",
+    "FormalRV.QParamSpecPPM.SpecSyntaxEquality",
+    "FormalRV.QParamSpecPPM.StructuralApproximation",
+    "FormalRV.QParamSpecPPM.StructuralCertificate",
+    "FormalRV.QParamSpecPPM.SymbolicAccess",
+    "FormalRV.QParamSpecPPM.SymbolicPauliExchange",
+    "FormalRV.QParamSpecPPM.TFrameClosure",
+    "FormalRV.QParamSpecPPM.TResourceAmplification",
+    "FormalRV.QParamSpecPPM.TargetSequenceCut",
+    "FormalRV.QParamSpecPPM.XRotationCapsules",
+    "FormalRV.Resource.GateCount",
+    "FormalRV.Resource.PPMCount",
+    "FormalRV.Resource.RotationCount",
+    "FormalRV.Shor.CFS.CoherentControl",
+    "FormalRV.Shor.EGatePPMLowering",
+    "FormalRV.Shor.EGateShift",
+    "FormalRV.Shor.EGateToUnitaryBridge",
+    "FormalRV.Shor.GidneyInPlace.Gate.Def.GateReversible",
+    "FormalRV.Shor.MainAlgorithm",
+    "FormalRV.Shor.MainAlgorithm.ContinuedFractionBridge",
+    "FormalRV.Shor.MainAlgorithm.ContinuedFractionBridge.CFAuxDepthMatching",
+    "FormalRV.Shor.MainAlgorithm.ContinuedFractionBridge.CFAuxStreamMatchingStrong",
+    "FormalRV.Shor.MainAlgorithm.ContinuedFractionBridge.ConvergentBoundsAndOrder",
+    "FormalRV.Shor.MainAlgorithm.ContinuedFractionBridge.ConvergentRecurrence",
+    "FormalRV.Shor.MainAlgorithm.ContinuedFractionBridge.EuclideanTerminationEquivalence",
+    "FormalRV.Shor.MainAlgorithm.ContinuedFractionBridge.MathlibDenominators",
+    "FormalRV.Shor.MainAlgorithm.ContinuedFractionBridge.MathlibOFPostStep",
+    "FormalRV.Shor.MainAlgorithm.ContinuedFractionBridge.OFPostStepValues",
+    "FormalRV.Shor.MainAlgorithm.PostProcessingAndMeasurement",
+    "FormalRV.Shor.MainAlgorithm.PostProcessingAndMeasurement.EuclideanIterationBoundsAndGcd",
+    "FormalRV.Shor.MainAlgorithm.PostProcessingAndMeasurement.OFPostStepNatEqualities",
+    "FormalRV.Shor.MainAlgorithm.PostProcessingAndMeasurement.PartialMeasurementBasis",
+    "FormalRV.Shor.MainAlgorithm.PostProcessingAndMeasurement.PartialMeasurementOrthogonalSum",
+    "FormalRV.Shor.MainAlgorithm.PostProcessingAndMeasurement.QPEMMICorrectFromOrbit",
+    "FormalRV.Shor.MainAlgorithm.PostProcessingAndMeasurement.RFoundExactRationalCase",
+    "FormalRV.Shor.MainAlgorithm.PostProcessingAndMeasurement.RFoundGenericAndAssembly",
+    "FormalRV.Shor.MainAlgorithm.QuantumAndContinuedFractions",
+    "FormalRV.Shor.MainAlgorithm.QuantumAndContinuedFractions.ContinuedFractionBridgeAndOrderFinding",
+    "FormalRV.Shor.MainAlgorithm.QuantumAndContinuedFractions.ContinuedFractionInvariants",
+    "FormalRV.Shor.MainAlgorithm.QuantumAndContinuedFractions.GenContFractIntegerValued",
+    "FormalRV.Shor.MainAlgorithm.QuantumAndContinuedFractions.KhinchinConvergentRecovery",
+    "FormalRV.Shor.MainAlgorithm.QuantumAndContinuedFractions.OrderAndContinuedFractionDefs",
+    "FormalRV.Shor.MainAlgorithm.QuantumAndContinuedFractions.QPEPeakBound",
+    "FormalRV.Shor.MainAlgorithm.QuantumAndContinuedFractions.QuantumPrimitives",
+    "FormalRV.Shor.MainAlgorithm.QuantumAndContinuedFractions.ShorStatesAndHeadlineStatements",
+    "FormalRV.Shor.MainAlgorithm.SuccessProbability",
+    "FormalRV.Shor.MainAlgorithm.SuccessProbability.ModMultSingleOrbit",
+    "FormalRV.Shor.MainAlgorithm.SuccessProbability.QPEEigenstateAndDimCast",
+    "FormalRV.Shor.MainAlgorithm.SuccessProbability.SpecializedShorVersion",
+    "FormalRV.Shor.MainAlgorithm.SuccessProbability.Tier3AxiomsAndLinearity",
+    "FormalRV.Shor.MeasUncompute",
+    "FormalRV.Shor.MeasUncomputeAt",
+    "FormalRV.Shor.MeasUncomputeValue",
+    "FormalRV.Shor.MeasuredANDUncompute",
+    "FormalRV.Shor.MeasuredLookupUncompute",
+    "FormalRV.Shor.OrderFinding.Eigenstate",
+    "FormalRV.Shor.OrderFinding.FourierEigenstate",
+    "FormalRV.Shor.OrderFinding.TotientLowerBound",
+    "FormalRV.Shor.PostQFT",
+    "FormalRV.Shor.PostQFT.PostQFTCompletion",
+    "FormalRV.Shor.PostQFT.QPEModmultEigenstate",
+    "FormalRV.Shor.Program.CostSym",
+    "FormalRV.Shor.Program.Gadgets",
+    "FormalRV.Shor.Program.GateLangLower",
+    "FormalRV.Shor.Program.GidneyPrograms",
+    "FormalRV.Shor.Program.Layering",
+    "FormalRV.Shor.Program.ShorFull",
+    "FormalRV.Shor.Program.WiresFootprint",
+    "FormalRV.Shor.ProgramAdapters.BaseComCPTP",
+    "FormalRV.Shor.ProgramAdapters.EGateFlatten",
+    "FormalRV.Shor.ProgramAdapters.Semantics.BaseCom.CircBaseComBridge",
+    "FormalRV.Shor.ProgramAdapters.Semantics.BaseCom.CircBaseComGateFragment",
+    "FormalRV.Shor.ProgramAdapters.Semantics.BaseCom.CircBaseComMeasFragment",
+    "FormalRV.Shor.ProgramAdapters.Semantics.Gate.CircEGateBridge",
+    "FormalRV.Shor.ProgramAdapters.Semantics.Gate.CircGateBridge",
+    "FormalRV.Shor.ProgramAdapters.Semantics.Gate.CircTwoRailBridge",
+    "FormalRV.Shor.ProgramAdapters.Semantics.Measured.CircBornRail",
+    "FormalRV.Shor.ProgramAdapters.Semantics.Measured.CircMeasuredRailBridge",
+    "FormalRV.Shor.ProgramAdapters.Semantics.Measured.CircMzFragment",
+    "FormalRV.Shor.ProgramAdapters.Semantics.Pair.CircPairRail",
+    "FormalRV.Shor.ProgramAdapters.SignedBasisAction",
+    "FormalRV.Shor.ProgramAdapters.SignedCircBridge",
+    "FormalRV.Shor.ProgramAdapters.SignedMaskedState",
+    "FormalRV.Shor.ProgramAdapters.SignedRelease",
+    "FormalRV.Shor.VerifiedShor",
+    "FormalRV.Shor.VerifiedShor.CanonicalBitWidth",
+    "FormalRV.Shor.VerifiedShor.ControlledModAddLayer",
+    "FormalRV.Shor.VerifiedShor.McpAdapterLayerIntro",
+    "FormalRV.Shor.VerifiedShor.ModExpWelded",
+    "FormalRV.Shor.VerifiedShor.ModularMultiplicationGates",
+    "FormalRV.Shor.VerifiedShor.MultiplierStepLayerIntro",
+    "FormalRV.Shor.VerifiedShor.RelaxedBasicSetting",
+    "FormalRV.Shor.VerifiedShor.RelaxedQPE_MMI",
+    "FormalRV.Shor.VerifiedShor.RelaxedSetting",
+    "FormalRV.Shor.VerifiedShor.ReservedExtensionSlot",
+    "FormalRV.Shor.VerifiedShor.ShorAPIDeprecationCompat",
+    "FormalRV.Shor.VerifiedShor.ShorFromVerifiedModMulFamily",
+    "FormalRV.Shor.VerifiedShor.ShorSettingCircuitSizing",
+    "FormalRV.Shor.VerifiedShor.ShorSettingLemmas",
+    "FormalRV.Shor.VerifiedShor.ShorSuccessProbabilityTheorems",
+    "FormalRV.Shor.VerifiedShor.SqirModMulFamilyInstance",
+    "FormalRV.Shor.VerifiedShor.ToyWindow2Case3StateEquality",
+    "FormalRV.Shor.VerifiedShor.ToyWindow2Case3StateEquality.AboveLayoutHelper",
+    "FormalRV.Shor.VerifiedShor.ToyWindow2Case3StateEquality.ArithmeticSpecsAndInterfaces",
+    "FormalRV.Shor.VerifiedShor.ToyWindow2Case3StateEquality.CasesV1V2AndComposedGate",
+    "FormalRV.Shor.VerifiedShor.ToyWindow2Case3StateEquality.WindowBitPreservation",
+    "FormalRV.Shor.VerifiedShor.ToyWindow2Case3StateEquality.WorkspaceAndBitExtraction",
+    "FormalRV.Shor.VerifiedShor.ToyWindow2CaseNoOpHelper",
+    "FormalRV.Shor.VerifiedShor.ToyWindow2CaseNoOpHelper.Case1PerPositionHelpers",
+    "FormalRV.Shor.VerifiedShor.ToyWindow2CaseNoOpHelper.Case1StateEquality",
+    "FormalRV.Shor.VerifiedShor.ToyWindow2CaseNoOpHelper.Case2StateEquality",
+    "FormalRV.Shor.VerifiedShor.ToyWindow2CaseNoOpHelper.Case3StateEqAndCase1Companion",
+    "FormalRV.Shor.VerifiedShor.VerifiedModMulFamilyCorrectness",
+    "FormalRV.Shor.VerifiedShor.VerifiedShorTheorem",
+    "FormalRV.Shor.VerifiedShor.WindowedCaseUnifiedStateEq",
+    "FormalRV.Shor.VerifiedShor.WindowedCaseUnifiedStateEq.Case1NoOpStateEqFF",
+    "FormalRV.Shor.VerifiedShor.WindowedCaseUnifiedStateEq.Case1NoOpStateEqFT",
+    "FormalRV.Shor.VerifiedShor.WindowedCaseUnifiedStateEq.Case1NoOpStateEqTT",
+    "FormalRV.Shor.VerifiedShor.WindowedCaseUnifiedStateEq.Case2GateStateEq",
+    "FormalRV.Shor.VerifiedShor.WindowedLoaderBitExtraction",
+    "FormalRV.Shor.VerifiedShor.WindowedLoaderBitExtraction.MultiWindowSelectedAdd",
+    "FormalRV.Shor.VerifiedShor.WindowedLoaderBitExtraction.ParametricSelectedAddFrame",
+    "FormalRV.Shor.VerifiedShor.WindowedLoaderBitExtraction.PerWindowSelectedAddFrame",
+    "FormalRV.Shor.VerifiedShor.WindowedLoaderBitExtraction.ShiftedLayoutDisjointness",
+    "FormalRV.Shor.VerifiedShor.WindowedLoaderBitExtraction.StateBuilderReconstruction",
+    "FormalRV.Shor.VerifiedShor.WindowedMultiplyAddSpecification",
+    "FormalRV.Shor.VerifiedShor.WindowedMultiplyAddSpecification.Case2NoOpReusable",
+    "FormalRV.Shor.VerifiedShor.WindowedMultiplyAddSpecification.Case3NoOpAndComposedCorrect",
+    "FormalRV.Shor.VerifiedShor.WindowedMultiplyAddSpecification.MultiWindowSpecScaffold",
+    "FormalRV.Shor.VerifiedShor.WindowedMultiplyAddSpecification.ReusableGuardAndCase1Unified",
+    "FormalRV.Shor.VerifiedShor.WindowedSwapLoaderWithDataClear",
+    "FormalRV.Shor.VerifiedShor.WindowedSwapLoaderWithDataClear.LoadedStateEncoding",
+    "FormalRV.Shor.VerifiedShor.WindowedSwapLoaderWithDataClear.LoaderAdapterBitExtraction",
+    "FormalRV.Shor.VerifiedShor.WindowedSwapLoaderWithDataClear.MultiWindowFoldCorrect",
+    "FormalRV.Shor.VerifiedShor.WindowedSwapLoaderWithDataClear.SourceIndexArithmetic",
+    "FormalRV.Shor.WindowedComposed",
+    "FormalRV.Shor.WindowedComposedAt",
+    "FormalRV.Shor.WindowedComposedCost",
+    "FormalRV.Shor.WindowedEndToEnd",
+    "FormalRV.Shor.WindowedShorConnection",
+    "FormalRV.Shor.WindowedShorConnection.ForwardGate",
+    "FormalRV.Shor.WindowedShorConnection.Headline",
+    "FormalRV.Shor.WindowedShorConnection.Multiplier",
+    "FormalRV.Shor.WindowedShorConnection.Obligation",
+    "FormalRV.Shor.WindowedShorConnection.Parity",
+    "FormalRV.Shor.WindowedShorConnection.Residual",
+    "FormalRV.Shor.WindowedShorConnection.SwapAtoms",
+    "FormalRV.Shor.WindowedShorConnection.SwapCascade",
+    "FormalRV.Verifier",
+    "FormalRV.Verifier.DepGate",
+    "FormalRV.Verifier.ProofGate",
+    "FormalRV.Verifier.ShorSpec"
+  ],
+  "files": {
+    "FormalRV/Arithmetic/Adder.lean": {
+      "sha256": "8f22834f5452ec1ae0c2c0808ea153582dd274127b6fd6903f889cc795b052e5",
+      "bytes": 5313
+    },
+    "FormalRV/Arithmetic/Adder/Cuccaro.lean": {
+      "sha256": "768f268e90acda31f219698e08ac15c59ab39e9fef21ada0906c967ebdb8036a",
+      "bytes": 9249
+    },
+    "FormalRV/Arithmetic/Adder/Gidney.lean": {
+      "sha256": "eee04da25469dd922d6f16b702bb9a75516f49d31e5019056711dda0073e4b57",
+      "bytes": 32763
+    },
+    "FormalRV/Arithmetic/BabbushQROM/BabbushLookupAddValue.lean": {
+      "sha256": "f703f55a6b55c20558955e983655cddbb34dc0303ace72c0234b5933e98db15d",
+      "bytes": 37548
+    },
+    "FormalRV/Arithmetic/BabbushQROM/BabbushQROMCorrect.lean": {
+      "sha256": "f147b52d507b73ce243fa6539e1f9501592e703bbe7193809e1287ab5807f8b2",
+      "bytes": 27792
+    },
+    "FormalRV/Arithmetic/BabbushQROM/BabbushQROMDef.lean": {
+      "sha256": "3dc1aff420785afabd0285e16698b85b01e1e0b31d163503538da38fa52d27d5",
+      "bytes": 8448
+    },
+    "FormalRV/Arithmetic/BabbushQROM/BabbushQROMLookupAdd.lean": {
+      "sha256": "8d35839b57486d1c863cfbc5e45d46bfc0a3508bf9f45fb0e9d1a50ecf9be098",
+      "bytes": 7254
+    },
+    "FormalRV/Arithmetic/BabbushQROM/BabbushQROMResource.lean": {
+      "sha256": "278b3850cf1ba661845a8d16ada6d69928a2a0830dbb3328c70200da266c8d92",
+      "bytes": 13010
+    },
+    "FormalRV/Arithmetic/BitReverseVal.lean": {
+      "sha256": "aaa1d6f11fbaf12cab79fa860dd03a135e5331304455439fbfdca41ea03584f4",
+      "bytes": 3942
+    },
+    "FormalRV/Arithmetic/Correctness.lean": {
+      "sha256": "69402b06f09fbc2127919efac9cac1fe5859cb7a2a1b4a97739709cbbb2fed0c",
+      "bytes": 16698
+    },
+    "FormalRV/Arithmetic/Cuccaro/Cuccaro.lean": {
+      "sha256": "205446821d057adbea9e5e12217f5b82f448ab0499ce54a3811a39e5936de262",
+      "bytes": 37953
+    },
+    "FormalRV/Arithmetic/Cuccaro/CuccaroAddConst.lean": {
+      "sha256": "1c9c94adce91e177537e97615025a44d95e895186be314a58d7d6b0570a69e75",
+      "bytes": 17187
+    },
+    "FormalRV/Arithmetic/Cuccaro/CuccaroAdderCorrectness.lean": {
+      "sha256": "4f1d902f666998340ab9a4e4daf782b862a9c7ff15fc14065b0eed4a435ea01d",
+      "bytes": 2587
+    },
+    "FormalRV/Arithmetic/Cuccaro/CuccaroAdderDef.lean": {
+      "sha256": "ae6269dd1e4d94191807dab5b607afa35d00656f59bd9f1d1ce41fdff85374fe",
+      "bytes": 2896
+    },
+    "FormalRV/Arithmetic/Cuccaro/CuccaroAdderResource.lean": {
+      "sha256": "ea6d2f7e9b3cd39ac73d09b63647c3f6c9053c06dc4ba90e4247fff3a280c3a8",
+      "bytes": 2710
+    },
+    "FormalRV/Arithmetic/Cuccaro/CuccaroCompare.lean": {
+      "sha256": "cd320fded0ae69a990388cf2cf5c585cf183cd4bdf87943c5f2b6fd376e355fe",
+      "bytes": 12230
+    },
+    "FormalRV/Arithmetic/Cuccaro/CuccaroCorrectness.lean": {
+      "sha256": "2799a073f0ef90a1fd8e4e7f8c52b60f742faaa966fa80c4701de0e2a2ba1f3c",
+      "bytes": 10828
+    },
+    "FormalRV/Arithmetic/Cuccaro/CuccaroDecoded.lean": {
+      "sha256": "2d613eaa5db5207494f56c49f12913a44a27b3432088c8e6f0fe0215a4f88ff7",
+      "bytes": 13883
+    },
+    "FormalRV/Arithmetic/Cuccaro/CuccaroFull.lean": {
+      "sha256": "f6d33cac2b0d561fb931ae34c23a95be2ac0a4696cba41c241981f8686393672",
+      "bytes": 43965
+    },
+    "FormalRV/Arithmetic/Cuccaro/CuccaroModReduce.lean": {
+      "sha256": "c21ca1177de5c181ec93d80119fc8bb1b7e756817cecc60b4dd19881bca40d96",
+      "bytes": 9451
+    },
+    "FormalRV/Arithmetic/Cuccaro/CuccaroSQIRCondAdd.lean": {
+      "sha256": "67dcc93415bebdfb30e6b1d46ef37772f3ba9a1a9e9aa8d8bb225ff71b143391",
+      "bytes": 48150
+    },
+    "FormalRV/Arithmetic/Cuccaro/CuccaroSQIRDirtyFlag.lean": {
+      "sha256": "255adc722d932caf21f1859e9c044346c3da90877e361b2949e97bc8df13c171",
+      "bytes": 363
+    },
+    "FormalRV/Arithmetic/Cuccaro/CuccaroSQIRDirtyFlag/CuccaroCleanModularAddCorrectness.lean": {
+      "sha256": "ba7e38167867ddf30244cb74e4e655d8fd3d916ff8947ff3559c0ff3314999e7",
+      "bytes": 601
+    },
+    "FormalRV/Arithmetic/Cuccaro/CuccaroSQIRDirtyFlag/CuccaroCleanModularAddCorrectness/CleanIdentityAndTotalTheorem.lean": {
+      "sha256": "c9b83cd93944394581ea9c46e3ed4ed3e59416604d90b8e5afcebaacdcb72f8f",
+      "bytes": 19480
+    },
+    "FormalRV/Arithmetic/Cuccaro/CuccaroSQIRDirtyFlag/CuccaroCleanModularAddCorrectness/ControlledModAddRouteAndDesign.lean": {
+      "sha256": "9dd1dd8f035f90f6fa2a591f34b5f4726f97e8f4a879a1301617482900a6c723",
+      "bytes": 22136
+    },
+    "FormalRV/Arithmetic/Cuccaro/CuccaroSQIRDirtyFlag/CuccaroCleanModularAddCorrectness/ParametricPorts.lean": {
+      "sha256": "b06488a87cf77650179b3a2f0b140ac922235417152398937b504764842f8795",
+      "bytes": 21767
+    },
+    "FormalRV/Arithmetic/Cuccaro/CuccaroSQIRDirtyFlag/CuccaroCleanModularAddCorrectness/StageHelpersAndControlFalse.lean": {
+      "sha256": "086c5065cd6aaed755af68a832ef4b88a4e9de6c3593b261877b2cc0d27f9c72",
+      "bytes": 7252
+    },
+    "FormalRV/Arithmetic/Cuccaro/CuccaroSQIRDirtyFlag/CuccaroControlledModularAddCorrectness.lean": {
+      "sha256": "022a93c84cff42b96b93317392e353c7153baecd75c3af2c5c4236789c197442",
+      "bytes": 65609
+    },
+    "FormalRV/Arithmetic/Cuccaro/CuccaroSQIRDirtyFlag/CuccaroDirtyFlagStageCorrectness.lean": {
+      "sha256": "af01f38d616e8d82233e22007b21fc423f526c13a123eee66a56d493bfc302dd",
+      "bytes": 596
+    },
+    "FormalRV/Arithmetic/Cuccaro/CuccaroSQIRDirtyFlag/CuccaroDirtyFlagStageCorrectness/BitLevelWorkspaceStateEq.lean": {
+      "sha256": "b1c36ae953d5ebd1cd981ca44528d95a208e8f2d683c1d1fc6e426b45765fa4c",
+      "bytes": 15899
+    },
+    "FormalRV/Arithmetic/Cuccaro/CuccaroSQIRDirtyFlag/CuccaroDirtyFlagStageCorrectness/DirtyFlagArithmeticAndPostState.lean": {
+      "sha256": "79b0baca35c7f281d5cebcc89d2c0bed14844ef86dd86975e70e110b476c6091",
+      "bytes": 21850
+    },
+    "FormalRV/Arithmetic/Cuccaro/CuccaroSQIRDirtyFlag/CuccaroDirtyFlagStageCorrectness/ExactLayoutAndFlagUncompute.lean": {
+      "sha256": "e06f58ff71d529517680a6d9c82238809c678d1d21f0937ea7d4f5e073b33b16",
+      "bytes": 16956
+    },
+    "FormalRV/Arithmetic/Cuccaro/CuccaroSQIRDirtyFlag/CuccaroDirtyFlagStageCorrectness/WellTypedAndSizing.lean": {
+      "sha256": "dfabb5e170a61a56ee3c675fd0123d6f4109a73ba93c87b2bafec49320a880d6",
+      "bytes": 19196
+    },
+    "FormalRV/Arithmetic/Cuccaro/CuccaroSQIRDirtyFlag/CuccaroModularAddDefinitions.lean": {
+      "sha256": "a3812fb1d4a7725e14acb3b9ed6a3b87af70f8eb203b6e511ff4b962ff7ee0a5",
+      "bytes": 5923
+    },
+    "FormalRV/Arithmetic/Cuccaro/CuccaroSQIRModAdd.lean": {
+      "sha256": "411f45f6c602f387071af9dfc889d67285d77f641bdce1b1fa9acba010522f79",
+      "bytes": 10143
+    },
+    "FormalRV/Arithmetic/Cuccaro/CuccaroSQIRStyle.lean": {
+      "sha256": "42d7c61c2ea6de8ee8f3b7e7c113c3ea1315a3040bfa1d595c3d032d0e9ce072",
+      "bytes": 39235
+    },
+    "FormalRV/Arithmetic/Cuccaro/CuccaroSubConst.lean": {
+      "sha256": "3dcddd029e35a0ad2b0f71a92b7b38382dd55f766896be1fd83729ec9da02106",
+      "bytes": 10326
+    },
+    "FormalRV/Arithmetic/Cuccaro/CuccaroVariantsResource.lean": {
+      "sha256": "6409f00aa0e52ea094649dfe68cd5eb3adf1960d9a0226eefd7a1a66bb350684",
+      "bytes": 13520
+    },
+    "FormalRV/Arithmetic/GateShift.lean": {
+      "sha256": "88b8f2e1a030624716ab37bd70261b14c3a01a0eeebd86280034f942e30e4660",
+      "bytes": 8511
+    },
+    "FormalRV/Arithmetic/GateToUCom.lean": {
+      "sha256": "44413cb433c169f57f80ef4f0f8d69e15fea1d2a10690d044b9b65394a73678a",
+      "bytes": 23717
+    },
+    "FormalRV/Arithmetic/MCPBridge.lean": {
+      "sha256": "76ffa7aa4ba2d330ed3de3522120e9ae6492c78d903260a6cd2d00d35a58c066",
+      "bytes": 44309
+    },
+    "FormalRV/Arithmetic/ModExp.lean": {
+      "sha256": "8aa30dbf294fc0f40732322a1ee03c70909932f5a453f5d55f3c91d084c2ac2c",
+      "bytes": 148
+    },
+    "FormalRV/Arithmetic/ModExp/ModExpCorrectness.lean": {
+      "sha256": "bb28785791866520ed430266a4f0a06534cb577a4eb8507102c54204f4e99052",
+      "bytes": 25900
+    },
+    "FormalRV/Arithmetic/ModExp/ModExpDef.lean": {
+      "sha256": "bb3bf7a0f695eb0880bb47d364f66d408a58670615b4b1d64049689761e20343",
+      "bytes": 3217
+    },
+    "FormalRV/Arithmetic/ModExp/ModExpResource.lean": {
+      "sha256": "8838ae5bcc813cc8739fa7ee6aaaf792a21df2f060d8c934eeebcaab34ec7153",
+      "bytes": 7403
+    },
+    "FormalRV/Arithmetic/ModMult.lean": {
+      "sha256": "0438ab72615c336d2b3f14fc1e043a0c7a43892eea91e1d30b2c8848581a2501",
+      "bytes": 713
+    },
+    "FormalRV/Arithmetic/ModMult/Internal/AccumulatorRange.lean": {
+      "sha256": "861e5741c8419d83338576df242efaf1bdae5bc053ef1fcb4080da4129d40838",
+      "bytes": 312
+    },
+    "FormalRV/Arithmetic/ModMult/Internal/AccumulatorRange/CleanBundleAndAdapter.lean": {
+      "sha256": "06d74a854ce36d49093f2d360c0bb3cac57d45c1a9effa407fc3be3a18ed0c1f",
+      "bytes": 23120
+    },
+    "FormalRV/Arithmetic/ModMult/Internal/AccumulatorRange/InverseAndInPlace.lean": {
+      "sha256": "ceb747c243887fce6c956f997eb37848334e449ffb5455e03bb179048a34209e",
+      "bytes": 14010
+    },
+    "FormalRV/Arithmetic/ModMult/Internal/AccumulatorRange/SwapConcrete.lean": {
+      "sha256": "2df5b37ea4b5f3be398d1677f4b7b0f42452be6b3ff0a8fb903863507d992008",
+      "bytes": 12448
+    },
+    "FormalRV/Arithmetic/ModMult/Internal/AccumulatorRange/SwapQStart.lean": {
+      "sha256": "eb65b3b8a12d5242872c67b603c8d21ac04e2eb716b47e8679c387e3c3b81f54",
+      "bytes": 11696
+    },
+    "FormalRV/Arithmetic/ModMult/Internal/BitPositioning.lean": {
+      "sha256": "ae72c2e3f5505532c715875eb717f280443d876d0a37b07076cd8a48a7895520",
+      "bytes": 349
+    },
+    "FormalRV/Arithmetic/ModMult/Internal/BitPositioning/ControlIdxAndCommute.lean": {
+      "sha256": "d616177fa93df9273937f0577712e7dc716f54a97665619b2e3b884c91261d77",
+      "bytes": 16892
+    },
+    "FormalRV/Arithmetic/ModMult/Internal/BitPositioning/InstallBridgeAndTargetDecode.lean": {
+      "sha256": "a0ffc1e7b414dbbe1fe7a8a8c3b9194e4fc2e999099aee25609a68e375ac2b65",
+      "bytes": 14063
+    },
+    "FormalRV/Arithmetic/ModMult/Internal/BitPositioning/QStartStepPosAndCarryInChain.lean": {
+      "sha256": "95d93153c26d8893b12524e9b48531f3340ad3c40cf517b70735ce3bfe74187e",
+      "bytes": 16336
+    },
+    "FormalRV/Arithmetic/ModMult/Internal/BitPositioning/QStartTargetAndWorkspacePorts.lean": {
+      "sha256": "5902c930bf7cf8c8ad7a4b8d34a322ab15976e6aa74e07f693e6225fd85ef106",
+      "bytes": 25025
+    },
+    "FormalRV/Arithmetic/ModMult/Internal/Encoding.lean": {
+      "sha256": "6656556a27f03bff34e346088c4c94a8ae42853fc02d0c1b1fbeb0262136579c",
+      "bytes": 1276
+    },
+    "FormalRV/Arithmetic/ModMult/Internal/Family.lean": {
+      "sha256": "d7f74328e8e324355242f6038397c54cf9a11a1b10e14badb407d7804fa0203e",
+      "bytes": 1319
+    },
+    "FormalRV/Arithmetic/ModMult/Internal/PrefixInvariant.lean": {
+      "sha256": "ef94692c0acd01387145aa9aab552fb5008e51a8d148dd268337a1ab3539dd0c",
+      "bytes": 286
+    },
+    "FormalRV/Arithmetic/ModMult/Internal/PrefixInvariant/CleanBundle.lean": {
+      "sha256": "c2a00fee72fb94570c110a53f4e794eb336ecc0eb5469331c70b919f5c44c44d",
+      "bytes": 22104
+    },
+    "FormalRV/Arithmetic/ModMult/Internal/PrefixInvariant/OneStep.lean": {
+      "sha256": "f99e76974525438884146df274c75fc641593bae1badf437a88f64d62fbead7e",
+      "bytes": 13916
+    },
+    "FormalRV/Arithmetic/ModMult/Internal/PrefixInvariant/StateEq.lean": {
+      "sha256": "b739dbcbb482deb3da1f2248747687c4567dc2783ff9f6ffb9e89ee570ea4f83",
+      "bytes": 20887
+    },
+    "FormalRV/Arithmetic/ModMult/Internal/PrefixInvariant/StepPositions.lean": {
+      "sha256": "262135c739241194e99c2e46c980712efa02110e09a52c79198ca2777e2be5a6",
+      "bytes": 14587
+    },
+    "FormalRV/Arithmetic/ModMult/Internal/QStart.lean": {
+      "sha256": "3aba478a784dfed5a6a66d71af54b12f8b56fb97c86a1503235044d9ad803969",
+      "bytes": 3689
+    },
+    "FormalRV/Arithmetic/ModMult/Internal/Spec.lean": {
+      "sha256": "3178f63bc30b3d2596c35167b5724e5fc2ff0c31d92860fbee8845b54dcd5292",
+      "bytes": 1085
+    },
+    "FormalRV/Arithmetic/ModMult/Internal/ToffoliCount.lean": {
+      "sha256": "0f26e89b655b84d0f28d03a98855a4b3e92d4568c677cc9dd12e6fec31e83d7b",
+      "bytes": 13459
+    },
+    "FormalRV/Arithmetic/ModMult/ModMultCorrectness.lean": {
+      "sha256": "bbc21e2267039aebe0cfe4362cb48fcdd77001b672aa2a98b0f4986f627ce965",
+      "bytes": 1678
+    },
+    "FormalRV/Arithmetic/ModMult/ModMultDef.lean": {
+      "sha256": "83f85c3f01a6612bb72ed2d071f591203c9ddf5380f905b31642c53675b1ddef",
+      "bytes": 5200
+    },
+    "FormalRV/Arithmetic/ModMult/ModMultResource.lean": {
+      "sha256": "c96a96771a91f9ed4b2485835d79bea63f691385d5614af04c4835d28a10e161",
+      "bytes": 2521
+    },
+    "FormalRV/Arithmetic/ModMult/ShorOracle/Correctness.lean": {
+      "sha256": "e769d4f5e4fe8b448d3df1ae7f317cbd006b5d84cc939fd9f55a2da0c14a0f88",
+      "bytes": 6053
+    },
+    "FormalRV/Arithmetic/ModMult/ShorOracle/Def.lean": {
+      "sha256": "5c8067375c10a4848f6b6d911c31c1f4f5cc7020d30695353c7b451afeefb09a",
+      "bytes": 1190
+    },
+    "FormalRV/Arithmetic/ModularAdder.lean": {
+      "sha256": "cbf21bbeca0738094d0ead69ca99c3368e8a016342e3d7e3fbdfb3c00f1e5fca",
+      "bytes": 1166
+    },
+    "FormalRV/Arithmetic/ModularAdder/Cuccaro.lean": {
+      "sha256": "4bebb99b3318496eb5ae1e62ccd7a569975d7329ac68dcb00c9e04542178eb37",
+      "bytes": 1414
+    },
+    "FormalRV/Arithmetic/ModularAdder/Cuccaro/Correctness.lean": {
+      "sha256": "f84f8ba7b0cc8c119bdbb899d8d50e37c6fee1181f9dd40644b25b72edd59525",
+      "bytes": 4737
+    },
+    "FormalRV/Arithmetic/ModularAdder/Cuccaro/Def.lean": {
+      "sha256": "fa66652954367a249732ab7d6c808d0943f5553425c8e7960f5314d9d2c16168",
+      "bytes": 1688
+    },
+    "FormalRV/Arithmetic/ModularAdder/Cuccaro/Resource.lean": {
+      "sha256": "41299dd5ba880daa89b75669403d2cc48305b426a27c0a380644e05ba4c1dc60",
+      "bytes": 2853
+    },
+    "FormalRV/Arithmetic/ModularAdder/Cuccaro/TimeCount.lean": {
+      "sha256": "4e7339acacd1589bcad66b1d4226ec48d2511da959191c01d26884b010f65d19",
+      "bytes": 2148
+    },
+    "FormalRV/Arithmetic/ModularAdder/Gidney.lean": {
+      "sha256": "b3a5dfbe25270a0087425b33e4ea435ce2f4eff28b2c46f81aa06afbbbe5314e",
+      "bytes": 1606
+    },
+    "FormalRV/Arithmetic/ModularAdder/Gidney/CondAddTightFlag.lean": {
+      "sha256": "321729dd6928f238f3cb5a21e17653385a78279b4314d0ceea9b2d10b2f3c514",
+      "bytes": 10468
+    },
+    "FormalRV/Arithmetic/ModularAdder/Gidney/ControlledPipeline.lean": {
+      "sha256": "2e5b7c4a516245d8a772f6bac90cee156ef5ed299327583fc6910491f905b887",
+      "bytes": 489
+    },
+    "FormalRV/Arithmetic/ModularAdder/Gidney/ControlledPipeline/ModInverseAndSwapCorrectness.lean": {
+      "sha256": "4abed3aa043f65c110a29c708bde8b7dc6433d27f5bc25467e36fdd0774b1c10",
+      "bytes": 11720
+    },
+    "FormalRV/Arithmetic/ModularAdder/Gidney/ControlledPipeline/MultiplierCommuteAndReorder.lean": {
+      "sha256": "3ddabc885f260553e512816098304277f70de09b3c77428881a7c289a01b1078",
+      "bytes": 15415
+    },
+    "FormalRV/Arithmetic/ModularAdder/Gidney/ControlledPipeline/MultiplierCorrectness.lean": {
+      "sha256": "e6706877dbe408cce8ff627a5112323b29109e8d6e98b550e6ab984c9672246b",
+      "bytes": 20366
+    },
+    "FormalRV/Arithmetic/ModularAdder/Gidney/ControlledPipeline/MultiplierStepBaseCases.lean": {
+      "sha256": "bb06ff27b7fa3940f6df5643a209739af58338a75181df5686731c33365291e4",
+      "bytes": 22323
+    },
+    "FormalRV/Arithmetic/ModularAdder/Gidney/Correctness.lean": {
+      "sha256": "f8fd419dae0504f5f1d5aa40d9906d265e1fe4dd23e61acec1bd14825100b1c4",
+      "bytes": 3750
+    },
+    "FormalRV/Arithmetic/ModularAdder/Gidney/Def.lean": {
+      "sha256": "e17898c3a48451481757284859baa73e3984c7fa11808aecb397d44c7be3c694",
+      "bytes": 26983
+    },
+    "FormalRV/Arithmetic/ModularAdder/Gidney/ForwardFaithfulness.lean": {
+      "sha256": "fe918f8bf7d6de432d50670436debbf6a8f6b98d13d6421064285eb99027cd45",
+      "bytes": 990
+    },
+    "FormalRV/Arithmetic/ModularAdder/Gidney/ForwardFaithfulness/AdderAndConstReadFrames.lean": {
+      "sha256": "7f2ee4dc0ff524e5a7555ccba29d27e5496f32dc1cf0ef7a1cf96c88954e04b7",
+      "bytes": 16915
+    },
+    "FormalRV/Arithmetic/ModularAdder/Gidney/ForwardFaithfulness/ConditionalAddStateEq.lean": {
+      "sha256": "40ee458ecdd48d32598bab9f2f96e0bc638d501c571b70a93a9eb7df68ce58dd",
+      "bytes": 16164
+    },
+    "FormalRV/Arithmetic/ModularAdder/Gidney/ForwardFaithfulness/ControlledModAddCommute.lean": {
+      "sha256": "546770ee6cbe6dbc7902969613892fd1273426b020af38ce536435553fc50cc9",
+      "bytes": 19339
+    },
+    "FormalRV/Arithmetic/ModularAdder/Gidney/ForwardFaithfulness/DirtyFlagWorkspaceAndUncompute.lean": {
+      "sha256": "a359d298b7384850a206205e6f7a5e8775685b1823c0d2ca55e3114fb65d486e",
+      "bytes": 21285
+    },
+    "FormalRV/Arithmetic/ModularAdder/Gidney/PowerOfTwoCase.lean": {
+      "sha256": "5000c43a2575f3c24a383e314b56f4bd86a9b650b1f5f8c32f154c26f9ca74b3",
+      "bytes": 474
+    },
+    "FormalRV/Arithmetic/ModularAdder/Gidney/PowerOfTwoCase/FrameRestorationAndUnderflowFlag.lean": {
+      "sha256": "7f46f7bbe33078bcae9586a163a6f5340b63d2feb3c11e0a47b8ba9ca23f566a",
+      "bytes": 21669
+    },
+    "FormalRV/Arithmetic/ModularAdder/Gidney/PowerOfTwoCase/PerStepAndCascadeFrames.lean": {
+      "sha256": "2cae4b1308abb70febaaa2f8974e4f1b099d1df1ee1df4810ddada498c2e991c",
+      "bytes": 7145
+    },
+    "FormalRV/Arithmetic/ModularAdder/Gidney/PowerOfTwoCase/PowerOfTwoAdderAndSplitCases.lean": {
+      "sha256": "a644ae6fa8c8f0a4e4289e0e0b3df30ea99ef82bb0e8e9b67ce9613920a80bc7",
+      "bytes": 20098
+    },
+    "FormalRV/Arithmetic/ModularAdder/Gidney/PowerOfTwoCase/WidenedModAddPipeline.lean": {
+      "sha256": "613194df306384fa2e99502b8be97a42a79eabffe936fbf070aa2db740d983c1",
+      "bytes": 20142
+    },
+    "FormalRV/Arithmetic/ModularAdder/Gidney/Resource.lean": {
+      "sha256": "2b29091adeb2e3bce01f3cf001cd292cd1493781e841bf3214b5dfe73f16837a",
+      "bytes": 2561
+    },
+    "FormalRV/Arithmetic/ModularAdder/Gidney/SwapSemantics.lean": {
+      "sha256": "0bd402897e8dd23bfd874eb7d7692fe1edeccfd9a7605869af88039b41bb2eaf",
+      "bytes": 17878
+    },
+    "FormalRV/Arithmetic/ModularAdder/Gidney/TimeCount.lean": {
+      "sha256": "bf56f1f0ae1003d5025eef1dbaf6707fe4f6a064197a7d6fdb7a9e067f5c50fc",
+      "bytes": 9956
+    },
+    "FormalRV/Arithmetic/RippleCarryAdder.lean": {
+      "sha256": "dd99ca1bf09fb519856b87609fe20305aefa219042413943bec131421b00200a",
+      "bytes": 1213
+    },
+    "FormalRV/Arithmetic/RippleCarryAdder/ClassicalBridge/InputEval.lean": {
+      "sha256": "6de6042443a0090af00b7d4dd9fc749a76206f007e3251c7e48e5d6a25674fa6",
+      "bytes": 8903
+    },
+    "FormalRV/Arithmetic/RippleCarryAdder/ClassicalBridge/PropagationInvariantBackbone.lean": {
+      "sha256": "5297792300c16d5a0ad45e60917ed2a3c4402f176fb086aef8aebec5c36165da",
+      "bytes": 29534
+    },
+    "FormalRV/Arithmetic/RippleCarryAdder/ClassicalBridge/SumfbTestBit.lean": {
+      "sha256": "0d1e655d64a3d5161e38c68b5fb79ccc96785be5982f71626e70859b67367bc6",
+      "bytes": 11005
+    },
+    "FormalRV/Arithmetic/RippleCarryAdder/ClassicalBridge/UnfoldAndCarry.lean": {
+      "sha256": "e2f527a414c4c64c9720c659ab6aa5ec980ce8cf943f6d7e1faf4083d2d59ebf",
+      "bytes": 22981
+    },
+    "FormalRV/Arithmetic/RippleCarryAdder/DecideWitnesses/FinalCXLayer.lean": {
+      "sha256": "fd4ddd524bee27b146ab1df0ca098c046abfbd236d6870814d670945121bcee5",
+      "bytes": 24552
+    },
+    "FormalRV/Arithmetic/RippleCarryAdder/DecideWitnesses/ForwardInvariant.lean": {
+      "sha256": "f2103239a5bb5faa043c3c1f55ec010a6aa34b78a90dfbc31c88294bf49bece7",
+      "bytes": 7749
+    },
+    "FormalRV/Arithmetic/RippleCarryAdder/DecideWitnesses/ReverseFramesAndHeadline.lean": {
+      "sha256": "b5431a6a364489a04dc6b5743c09ff2e9806664ad86f2b83e5fed43cd23589d3",
+      "bytes": 28575
+    },
+    "FormalRV/Arithmetic/RippleCarryAdder/DecideWitnesses/ReverseStepScaffold.lean": {
+      "sha256": "3666c34cc2c4ff3dde6dcd4f5b249da555ff3fba96d9a0e11617ca9f474530c3",
+      "bytes": 10548
+    },
+    "FormalRV/Arithmetic/RippleCarryAdder/ForwardAndCost/FaithfulBackbone.lean": {
+      "sha256": "20c9b4bf487c537ab6554227507bb6d3e3d39e20e5f77148d627a18915860289",
+      "bytes": 25050
+    },
+    "FormalRV/Arithmetic/RippleCarryAdder/ForwardAndCost/FirstBit.lean": {
+      "sha256": "538287ea307fcb803f5ef6db2c1b370d098eb42f8c19f2e4db388e59eaccca55",
+      "bytes": 8525
+    },
+    "FormalRV/Arithmetic/RippleCarryAdder/ForwardAndCost/InteriorBit.lean": {
+      "sha256": "bc5e1a1b275fcc3145852d62e649c715bbbfa703a7ce51c29c3e922b8af0fc1c",
+      "bytes": 17410
+    },
+    "FormalRV/Arithmetic/RippleCarryAdder/ForwardAndCost/LastBitAndSkeletonRev.lean": {
+      "sha256": "30c6cbfcecf73ac515c903e7756e2701262575e49281484d6826dd29e7fca3f4",
+      "bytes": 18762
+    },
+    "FormalRV/Arithmetic/RippleCarryAdder/ForwardAndCost/SkeletonCost.lean": {
+      "sha256": "df35c5b3e95a61eecc75ff3f1ab3f3bff89180b312f5d188f20ef8b86b8cedc7",
+      "bytes": 9645
+    },
+    "FormalRV/Arithmetic/RippleCarryAdder/PropagationReverse/ApplyNatBridge.lean": {
+      "sha256": "cb434ac4727e15bdfac75a705326a4e93656982e3b1e61ff816825fb339b2250",
+      "bytes": 21195
+    },
+    "FormalRV/Arithmetic/RippleCarryAdder/PropagationReverse/CarryClearanceBackbone.lean": {
+      "sha256": "02890d85b88292443ee7b10473864a084061c939191ce5b528664768ee3b3152",
+      "bytes": 20113
+    },
+    "FormalRV/Arithmetic/RippleCarryAdder/PropagationReverse/PatchedCarryLemmas.lean": {
+      "sha256": "f38b3f4f1e1ef71b64596e31f3af488c6c9ced1eda5c554d0f3f3cba52ad0b3d",
+      "bytes": 13270
+    },
+    "FormalRV/Arithmetic/RippleCarryAdder/PropagationReverse/SemanticCorrectness.lean": {
+      "sha256": "d4e31d97083f5ca98e2f0ef40d53400a7227fdbd37ebaa75429951ef84ad9fff",
+      "bytes": 22086
+    },
+    "FormalRV/Arithmetic/RippleCarryAdder/RippleCarryAdderClassicalBridge.lean": {
+      "sha256": "dbfd4078b0abde47e63ce1cf2d8b1cfe9f42b3af1fad5f423fcdac47d5517420",
+      "bytes": 619
+    },
+    "FormalRV/Arithmetic/RippleCarryAdder/RippleCarryAdderCorrectness.lean": {
+      "sha256": "f819fdc6c26dd412c2d3ab5aaf18930933deb47977d25c83ff03a3e9a01ea2ba",
+      "bytes": 4840
+    },
+    "FormalRV/Arithmetic/RippleCarryAdder/RippleCarryAdderCostSkeleton.lean": {
+      "sha256": "f3c6d9d535d70e424efba59ed474a2b001448ab9f72c0e9762843e8bca075adc",
+      "bytes": 4005
+    },
+    "FormalRV/Arithmetic/RippleCarryAdder/RippleCarryAdderDecideWitnesses.lean": {
+      "sha256": "1b68e2e5e149015eb06ebf1bef72d82e3c2d12810a1012d4617c64a9cc99c830",
+      "bytes": 635
+    },
+    "FormalRV/Arithmetic/RippleCarryAdder/RippleCarryAdderDef.lean": {
+      "sha256": "add091dbf39ff227b336114a4373a600d732b08bf65d56010c07437dfe7e9761",
+      "bytes": 9918
+    },
+    "FormalRV/Arithmetic/RippleCarryAdder/RippleCarryAdderForwardAndCost.lean": {
+      "sha256": "cb6a82b9e8edd2e93f408cf34a91abc44e7a5510d3f860abcb68c658c18fe960",
+      "bytes": 797
+    },
+    "FormalRV/Arithmetic/RippleCarryAdder/RippleCarryAdderPostStates.lean": {
+      "sha256": "f8bccf0262462969a00828665977a89dcae3c41757a31697332a9297092c3ddf",
+      "bytes": 11601
+    },
+    "FormalRV/Arithmetic/RippleCarryAdder/RippleCarryAdderPropagationReverse.lean": {
+      "sha256": "595c8da5c92cbcf4b0e50270e6a3822d26093121049cb2b62cb042cca2121a8e",
+      "bytes": 676
+    },
+    "FormalRV/Arithmetic/RippleCarryAdder/RippleCarryAdderResource.lean": {
+      "sha256": "e2c08c7f3b82ef0d212d3a2f4511aa9221566ff0a3a00ad9d0aa57536039a6cb",
+      "bytes": 5348
+    },
+    "FormalRV/Arithmetic/RippleCarryAdder/RippleCarryAdderSpec.lean": {
+      "sha256": "11f7bf7c826d304a90bc69b1a71595f336f41cc71faf798bbcc56914a0e02410",
+      "bytes": 5045
+    },
+    "FormalRV/Arithmetic/RippleCarryAdder/RippleCarryAdderUncomputeCascade.lean": {
+      "sha256": "df403858f3edfe2e67e61ddd8e7fc1d921b098feddc84f895e3d0ae4ed5a8ac8",
+      "bytes": 1028
+    },
+    "FormalRV/Arithmetic/RippleCarryAdder/UncomputeCascade/Correctness.lean": {
+      "sha256": "7a37a16aa01285abc0eb0db78fe8969ebd1b927867104fd3ff19d960fdb9718c",
+      "bytes": 8808
+    },
+    "FormalRV/Arithmetic/RippleCarryAdder/UncomputeCascade/FrameLemmas.lean": {
+      "sha256": "2083278d6e4d85e45343361885bb23a58211ec95c7e969e715bdcd81fdc2a5a1",
+      "bytes": 9420
+    },
+    "FormalRV/Arithmetic/RippleCarryAdder/UncomputeCascade/WellTypedBackbone.lean": {
+      "sha256": "7f7165e3792d2978acaeb5d8b16fc84fa4d5804747705f63b7f53d58accd2d57",
+      "bytes": 9812
+    },
+    "FormalRV/Arithmetic/RippleCarryAdder/UncomputeCascade/WellTypedTight.lean": {
+      "sha256": "7cab258428486e4dd110ad27aac31ed93d3b8955292dd72395bec57c6952ddfb",
+      "bytes": 8392
+    },
+    "FormalRV/Arithmetic/UnaryLookup/UnaryLookupDefinitions.lean": {
+      "sha256": "30760047da48e9ac22fd20ae5b308a6d4193661145b7d8b8bd1e84416f05ca2b",
+      "bytes": 26213
+    },
+    "FormalRV/Arithmetic/UnaryLookup/UnaryLookupGateDerivations.lean": {
+      "sha256": "f2650f21cacba91e330c9621e1d7cfcc29addd61ef149886e03882f1b819cf04",
+      "bytes": 66113
+    },
+    "FormalRV/Arithmetic/UnaryLookup/UnaryLookupGrayCode.lean": {
+      "sha256": "0c935da58ef61694396028b7f36cb5e828271d87f52abfaf8f696ae54fe8ec70",
+      "bytes": 37416
+    },
+    "FormalRV/Arithmetic/UnaryLookup/UnaryLookupIterationCorrectness.lean": {
+      "sha256": "a723364d77a33567367842dc6db8be4b4e8b45f701a706410faedeb557391ec5",
+      "bytes": 57674
+    },
+    "FormalRV/Arithmetic/Windowed/WindowedArith.lean": {
+      "sha256": "15444b72d0b02e082dbc8a25ba01e0109aa76cb672dda1e7d1a74f1ae6084723",
+      "bytes": 10748
+    },
+    "FormalRV/Arithmetic/Windowed/WindowedCircuit.lean": {
+      "sha256": "cd344ea361bde61be16cd031a31377c558283ea82cf0602562b19d1014164b07",
+      "bytes": 23600
+    },
+    "FormalRV/Arithmetic/Windowed/WindowedCircuitCorrect.lean": {
+      "sha256": "7be657e50f6ad0ffe1e5f334382be86a0992a84242fe7fc4b0e9cd46f6327d0a",
+      "bytes": 27887
+    },
+    "FormalRV/Arithmetic/Windowed/WindowedCopySemantics.lean": {
+      "sha256": "5dd88e4d709a00a07509810a95f31fd72cc3e342965b5d6e87d5a9f2b043de11",
+      "bytes": 11113
+    },
+    "FormalRV/Arithmetic/Windowed/WindowedCostModel.lean": {
+      "sha256": "6ab07a455f0eeec88877022127f2cb04cc66bf1e1d02255809490119de75a46c",
+      "bytes": 11919
+    },
+    "FormalRV/Arithmetic/Windowed/WindowedGrayLookup.lean": {
+      "sha256": "9f10a99280691a20a9c62bb4a230d2ae72bc4113ccbf0aba204e838cae8b4108",
+      "bytes": 34329
+    },
+    "FormalRV/Arithmetic/Windowed/WindowedInPlace.lean": {
+      "sha256": "809a5b77abe977d32ea75a8714c4d6ea47695d03079c15ae67c6df0f569d37bf",
+      "bytes": 45794
+    },
+    "FormalRV/Arithmetic/Windowed/WindowedLookupAdd.lean": {
+      "sha256": "141a21de718118b734bab66a1993aba5f0ddff45ae6003ceb1bc6c169030d1b1",
+      "bytes": 4693
+    },
+    "FormalRV/Arithmetic/Windowed/WindowedLookupSelect.lean": {
+      "sha256": "1ff56441ef6335a8fdd6d73f8cb9cce2e73d0162eae3a7717e8f4e39c8aaf3f8",
+      "bytes": 25871
+    },
+    "FormalRV/Arithmetic/Windowed/WindowedModN.lean": {
+      "sha256": "39a6937759e49b31ef558d0f39480780cabea1428f0e6ecf143291c094fc243f",
+      "bytes": 3197
+    },
+    "FormalRV/Arithmetic/Windowed/WindowedModN/Comparators.lean": {
+      "sha256": "2e470adc9334ceb7d087942760f486b9d4564a430192ccc0537d1c2905124bb6",
+      "bytes": 15458
+    },
+    "FormalRV/Arithmetic/Windowed/WindowedModN/CondSub.lean": {
+      "sha256": "6810ad2b8cb4e2b34d70bfa6ab533fcccc6f8bd37bd66f6c565065a5f7871aa9",
+      "bytes": 6262
+    },
+    "FormalRV/Arithmetic/Windowed/WindowedModN/Counts.lean": {
+      "sha256": "8413d36ea145d36696a447207d7bc9ada5d0d83048785577b784a5e9b68acf72",
+      "bytes": 6884
+    },
+    "FormalRV/Arithmetic/Windowed/WindowedModN/Fold.lean": {
+      "sha256": "a48fa07474384ef60baf16e43467097ea76b70f62bef75ca8528ca11c58e8c49",
+      "bytes": 4679
+    },
+    "FormalRV/Arithmetic/Windowed/WindowedModN/Helpers.lean": {
+      "sha256": "74a760b9218203171313c1c2cd19cf1edfbcdff352dda50cf19e492fc259c080",
+      "bytes": 6650
+    },
+    "FormalRV/Arithmetic/Windowed/WindowedModN/Reduction.lean": {
+      "sha256": "3091948639916e5cab7853587cb58536524f7c8a103b4fbe4ef4c7188213e44e",
+      "bytes": 4850
+    },
+    "FormalRV/Arithmetic/Windowed/WindowedModN/Step.lean": {
+      "sha256": "4e255dcdc7c3621d0ff14855ea98f5a33db43c76b12fd0d0a184f916b8dbf59a",
+      "bytes": 2757
+    },
+    "FormalRV/Arithmetic/Windowed/WindowedModN/StepInvariant.lean": {
+      "sha256": "326193bf569631b02fb559add27199978ca5f4f4f8f65f26c260b96cafe1708c",
+      "bytes": 27059
+    },
+    "FormalRV/Arithmetic/Windowed/WindowedModNInPlace.lean": {
+      "sha256": "87ce6fe55344404115168bccfeb0d39f4e2d9f19fff065782f7bb3b6162c2be8",
+      "bytes": 27287
+    },
+    "FormalRV/Audit/CompilationApproximation_2026_09_05/AllocatorRecordRegression.lean": {
+      "sha256": "3527d2425b4a642b1694336f6c5f2964f0c6f0658a087a8cad06bea836ec4ddd",
+      "bytes": 3822
+    },
+    "FormalRV/Audit/CompilationApproximation_2026_09_05/AutomaticQromRecords.lean": {
+      "sha256": "9e2cab2f78545519f1fd2e6dc348f9e50c700d93ecf19402e2d5e1d945fbd221",
+      "bytes": 1767
+    },
+    "FormalRV/Audit/CompilationApproximation_2026_09_05/AutomaticRecordAdmission.lean": {
+      "sha256": "24bf4a9efd93e31b8bb7f2247d11fc38fc2ca56a232070dde9f04584ed9a7126",
+      "bytes": 323
+    },
+    "FormalRV/Audit/CompilationApproximation_2026_09_05/ClosedQromData.lean": {
+      "sha256": "9b5826c7140ab8f75be7e1b876687d52ff383e70541144ea024284a842bcd474",
+      "bytes": 745,
+      "private_sha256": "cd33d2105928bf1398d9d2a3a671938c491abd8fcc70f9d80ef350ddb28fd887",
+      "private_bytes": 859
+    },
+    "FormalRV/Audit/CompilationApproximation_2026_09_05/ClosedQromGenerated.lean": {
+      "sha256": "0bd1b180958341f1e59e306a95a9b43f7a1beeec93644b6b616b058ebfbb1715",
+      "bytes": 1555
+    },
+    "FormalRV/Audit/CompilationApproximation_2026_09_05/ClosedQromPins.lean": {
+      "sha256": "6aabeec3dbf8f99b6ddf3673756101e87f21e9fa277b1268cb891a9d31934503",
+      "bytes": 2761
+    },
+    "FormalRV/Audit/CompilationApproximation_2026_09_05/ClosedQromQuantum.lean": {
+      "sha256": "5797ee745022d9afc26c383e5570f92876ad956be0f2e5c639c5ae9c33fa354d",
+      "bytes": 782
+    },
+    "FormalRV/Audit/CompilationApproximation_2026_09_05/ClosedQromRecordData.lean": {
+      "sha256": "851d77480609b2d65bbe206760708f09265a651ab110168ba6503e35ca5bf333",
+      "bytes": 1541
+    },
+    "FormalRV/Audit/CompilationApproximation_2026_09_05/ClosedQromRecordSSA.lean": {
+      "sha256": "e18b1b39bde345d008e8598016fbe11ae607359461b0df61378d49d28611fa34",
+      "bytes": 3100
+    },
+    "FormalRV/Audit/CompilationApproximation_2026_09_05/ClosedQromResources.lean": {
+      "sha256": "2a191452401d7bd045ae3c3ed469894a89fa38eeca669dd248be0444bd6ed75c",
+      "bytes": 3860
+    },
+    "FormalRV/Audit/CompilationApproximation_2026_09_05/ClosedQromSSA.lean": {
+      "sha256": "745bf5614c2682e3bfa2141f92a20f4778967bd2ef4c228ac8c7b6018d3e7366",
+      "bytes": 2350
+    },
+    "FormalRV/Audit/CompilationApproximation_2026_09_05/ClosedQromSavedSpec.lean": {
+      "sha256": "55baedd760754d0dfaa60fa14bfb54e8e85045c99d5aa774f13c47b44e105679",
+      "bytes": 6992
+    },
+    "FormalRV/Audit/CompilationApproximation_2026_09_05/ClosedQromSemantics.lean": {
+      "sha256": "dae549e349a8bb37d4387cfadf86643a117c9e598aca9a478bf98f9cbad9e9e5",
+      "bytes": 3795
+    },
+    "FormalRV/Audit/CompilationApproximation_2026_09_05/CompilerClosure.lean": {
+      "sha256": "9e6c3bb3139a367d9a637a08b352ab95f71d3379e0f641ea4c8a7440687f9990",
+      "bytes": 443
+    },
+    "FormalRV/Audit/CompilationApproximation_2026_09_05/GeneratedLoopH.lean": {
+      "sha256": "d9d10882642bfd41440d76b62241c23f240ff837794bbe0d8d6c4709d9c912a4",
+      "bytes": 5267
+    },
+    "FormalRV/Audit/CompilationApproximation_2026_09_05/GeneratedRecordError.lean": {
+      "sha256": "a7ce5089c48f2f7c31539752417b28bdedd159dcaa560072413bed91a76ad0fa",
+      "bytes": 2974
+    },
+    "FormalRV/Audit/CompilationApproximation_2026_09_05/QromRecursiveComposition.lean": {
+      "sha256": "46436db7aa4921429ef605f06d7a56e20b67ee5ebb36e3267c4c0c53ee2b9718",
+      "bytes": 3623
+    },
+    "FormalRV/Audit/CompilationApproximation_2026_09_05/QromSourceSupport.lean": {
+      "sha256": "06a6cc1841c93674a89e4f681adc0402e2f10ff351cd526ee8af0d6ddbabfb3c",
+      "bytes": 6880
+    },
+    "FormalRV/Audit/CompilationApproximation_2026_09_05/RecursivePhase.prog": {
+      "sha256": "2160a650a7a3debfdde3c3f7d4ba88da72a8fdc2e4b16e1f305065d733a23709",
+      "bytes": 641
+    },
+    "FormalRV/Audit/CompilationApproximation_2026_09_05/RecursivePhase.qppm": {
+      "sha256": "c15003cf6de2f7c5b168ac6406889f6879a11626406dd7551352a5b6e11ed4d5",
+      "bytes": 1816
+    },
+    "FormalRV/Audit/CompilationApproximation_2026_09_05/RecursivePhaseArtifact.lean": {
+      "sha256": "cf4717271fb5025cde348e43dafc9798a1e86a02c26e2a90940d9acf8fd59f9a",
+      "bytes": 4076,
+      "private_sha256": "0761fb0474fd4c6c9ee39587d2172603da61ceb0b2c4f54455a701b2c565aa47",
+      "private_bytes": 4190
+    },
+    "FormalRV/Audit/CompilationApproximation_2026_09_05/RecursivePhaseChecked.lean": {
+      "sha256": "6f10270648414ba9fd72ee4bb95d79f9f92e3b4d7bc478469be61bb3bc1899a7",
+      "bytes": 5992
+    },
+    "FormalRV/Audit/CompilationApproximation_2026_09_05/RecursivePhaseData.lean": {
+      "sha256": "dd48fa9b324babf881959be80f9c774cc24a1ebe10e4de6c08146644329056f8",
+      "bytes": 1789
+    },
+    "FormalRV/Audit/CompilationApproximation_2026_09_05/RecursivePhaseResources.lean": {
+      "sha256": "df289df038530c790cfc2a0a0ad337510a3902cecd2805b82c607edd53fafff5",
+      "bytes": 3266
+    },
+    "FormalRV/Audit/CompilationApproximation_2026_09_05/RecursivePhaseSemantics.lean": {
+      "sha256": "de9626d285e03de65a1b5b16458303e7909e7e43a6f259352843b649306be922",
+      "bytes": 6194
+    },
+    "FormalRV/Audit/CompilationApproximation_2026_09_05/RecursivePhaseSpecification.lean": {
+      "sha256": "6b2f3618deaea33362e06496a9fbd03ec5a610a3cf84ec1898e76bd0db3c1039",
+      "bytes": 3294
+    },
+    "FormalRV/Audit/CompilationApproximation_2026_09_05/RecursiveRecordSupport.lean": {
+      "sha256": "9e0e5e9aa2148c58d50df9cc508ffd1a06111efac05a2299a66a6fadd5a21e8a",
+      "bytes": 239
+    },
+    "FormalRV/Audit/CompilationApproximation_2026_09_05/RestoredLookupSpecs.lean": {
+      "sha256": "2cc0a6565ac0c590e094687de5436b1a88161e4e346127b8a0623206a851083b",
+      "bytes": 3220,
+      "private_sha256": "90a892271811b8891d83a8baad34e3e45d6d202c70d0f653c2addc227a8167fa",
+      "private_bytes": 3334
+    },
+    "FormalRV/Audit/CompilationApproximation_2026_09_05/SourceSupportRegression.lean": {
+      "sha256": "33b677d97d04c26663555daf65f8878d1203a10ae455e1dd6057f5c9848e6413",
+      "bytes": 3103
+    },
+    "FormalRV/Contract/Instances/CircIR.lean": {
+      "sha256": "cfc99b8dec010091d99d63ec24db3c10a93164dd2566bebdf731c3f2f463ce70",
+      "bytes": 57974
+    },
+    "FormalRV/Contract/Instances/CircSyntax.lean": {
+      "sha256": "0da47f2bfd20092522cfad5da8fca0c6c229df849b6328028feabc8c0cc5cccf",
+      "bytes": 56729
+    },
+    "FormalRV/Contract/Instances/GateIR.lean": {
+      "sha256": "f107674cf3beb7e0a13224d5403fe50d4da66a9891c73ce70f183f03e12c08cb",
+      "bytes": 6760
+    },
+    "FormalRV/Contract/Obligation.lean": {
+      "sha256": "df25aaea0e09e3810464a77a951afc94bcd451e6931cab12b45aa3f33216a346",
+      "bytes": 38808
+    },
+    "FormalRV/Contract/Transfer.lean": {
+      "sha256": "24a57f073a5d405d923dc5581b010e04686975c5c748fe3e9fa21b52af6bf20f",
+      "bytes": 61031
+    },
+    "FormalRV/Core/ApproxQFT.lean": {
+      "sha256": "b34afaca34ec60c6edf3b8943a3a69bc82f348984be0bc9e0c29f206bdbb7aeb",
+      "bytes": 5054
+    },
+    "FormalRV/Core/Boolean.lean": {
+      "sha256": "ee451ab40b6851d76c039c61e4670a3d7e7c332262beada1058a9a8bc210e45f",
+      "bytes": 1442
+    },
+    "FormalRV/Core/CliffordTRotations.lean": {
+      "sha256": "6a2705040a16d61704707793f162c797d89108f6a5eac18cfb64366163853f30",
+      "bytes": 5404
+    },
+    "FormalRV/Core/ControlCompile.lean": {
+      "sha256": "280381ab0167d387d3dc9a51cd1c7288d714ed225aa095df2c5f456f2a5a2551",
+      "bytes": 21405
+    },
+    "FormalRV/Core/DensitySem.lean": {
+      "sha256": "f0ee555a014bff293d0ebe5a2b3d5ce118f02c6fefde615a4739f2bb96352d21",
+      "bytes": 14408
+    },
+    "FormalRV/Core/FoldMax.lean": {
+      "sha256": "f9e5b840e56151adf9172112ff67cdc5c8d90f8462a8aed9ee98ae3210e8a15c",
+      "bytes": 4252
+    },
+    "FormalRV/Core/Gate.lean": {
+      "sha256": "b92e5a990979b226afcc3b99b18dba7681d9d13de1826ec4bee331112f7f3db4",
+      "bytes": 2960
+    },
+    "FormalRV/Core/GateDecompositions.lean": {
+      "sha256": "7742b1e2c760568df0f7ac0b50865ce378043eed0842f66522e2ec36f2692eee",
+      "bytes": 36508
+    },
+    "FormalRV/Core/GateToUComDef.lean": {
+      "sha256": "2b3ba59166a739cc35a5deeb282a7b64f6e83e4e456285efb15719aad61107f7",
+      "bytes": 2350
+    },
+    "FormalRV/Core/NDSem.lean": {
+      "sha256": "be68931c9896695aa7915d58b4ad38fdbad77d39e7ac4d3ccfb6dba81151e6ed",
+      "bytes": 3047
+    },
+    "FormalRV/Core/PadAction.lean": {
+      "sha256": "76dcd995ea4a8cf52fe739b2174ad109c637123e3bb183a0e59718e04d61dc28",
+      "bytes": 202
+    },
+    "FormalRV/Core/PadAction/CCXToffoliComplete.lean": {
+      "sha256": "9b90e0edb73ef2405a92b4ae87cbbdc92286a77a2441a7f473e3ca8e9eaf3917",
+      "bytes": 43995
+    },
+    "FormalRV/Core/PadAction/PadActionComposite.lean": {
+      "sha256": "57730170e0b51ccde8f2706a02ae5adb4da4eb1f9e094728b7a7964db7b7c4cf",
+      "bytes": 414
+    },
+    "FormalRV/Core/PadAction/PadActionComposite/CCXPrefixContinued.lean": {
+      "sha256": "c11c0e69bad159a30f832fe58ede839cb9fcfc48ace73a3e2d7a4bd99968cb3c",
+      "bytes": 11263
+    },
+    "FormalRV/Core/PadAction/PadActionComposite/ChainValidationAndCCXPrefix.lean": {
+      "sha256": "82b7d06c4d825ae82f52e4b375fa86e087ac3a864cb4f2744daafbccfa1445ca",
+      "bytes": 19132
+    },
+    "FormalRV/Core/PadAction/PadActionComposite/PadCompositionBasics.lean": {
+      "sha256": "0bb1f06da45e9121efc7d898ef6e581524c74422073f0883a61591efafc4e1bd",
+      "bytes": 27543
+    },
+    "FormalRV/Core/PadAction/PadActionComposite/SevenTPhaseCancellation.lean": {
+      "sha256": "f5ee0f8c0480e13f09813823f90b9b13674f9084097ac8e72b9381668b1064e7",
+      "bytes": 12069
+    },
+    "FormalRV/Core/PadAction/PadActionDefinitions.lean": {
+      "sha256": "11797cba8e5d6e98466a5a0aa916d639c8a5b25256b0c91b4c456102fabbe1d7",
+      "bytes": 3320
+    },
+    "FormalRV/Core/PadAction/PadActionGateEntry.lean": {
+      "sha256": "413d33c9b24e6f76fb8e4b241dd620232e14de1fe85d8bdb7f7b77cf2b6665fb",
+      "bytes": 410
+    },
+    "FormalRV/Core/PadAction/PadActionGateEntry/CompositionalInverseIdentities.lean": {
+      "sha256": "285a719ea9cdc72a836b05ae79fb8ce1fdf9b5c7d17b84e0dc7d3297cacbd0ff",
+      "bytes": 11764
+    },
+    "FormalRV/Core/PadAction/PadActionGateEntry/EntryFormulaAndBasisAction.lean": {
+      "sha256": "44c93e207f5576f4f91418b7469d09abe738d8ed36c8d74ff94995a2393cf193",
+      "bytes": 18893
+    },
+    "FormalRV/Core/PadAction/PadActionGateEntry/FToVecBridge.lean": {
+      "sha256": "1ed91ecfdd4ec25f1ff97368fce5f782fdecee730948a3507059d3936d5630dd",
+      "bytes": 13365
+    },
+    "FormalRV/Core/PadAction/PadActionGateEntry/PhaseGateEntries.lean": {
+      "sha256": "94ff9089e896e68024510aff7f97db1daf99d29ada952dcb482f274dc7886448",
+      "bytes": 18381
+    },
+    "FormalRV/Core/QuantumGate.lean": {
+      "sha256": "7b3ff9e6f92c9061849db1feb2a2ca9368c7a25a1ac9204f95f598f518e47091",
+      "bytes": 9730
+    },
+    "FormalRV/Core/QuantumLib.lean": {
+      "sha256": "511bfb426e1906fa4dbf7a51cf46a04cb4924a528a0fbdeb0de934d7a70b1a7f",
+      "bytes": 42970
+    },
+    "FormalRV/Core/UComUnitary.lean": {
+      "sha256": "9a80f759104b0411c273559519aa9ac9606e9755c64c0a64ff30b38993e38af7",
+      "bytes": 11952
+    },
+    "FormalRV/Core/UnitaryOps.lean": {
+      "sha256": "1637d5fc5d956568c0cb6a06c351a7e36c07e8c7bd81017858678e57dc373a80",
+      "bytes": 60953
+    },
+    "FormalRV/Core/UnitarySem.lean": {
+      "sha256": "95e5778052e2d5fff2b2b6b0afd6dc0ce9912b44b6579df4e7538f8128873ecc",
+      "bytes": 2132
+    },
+    "FormalRV/Core/UnitarySem/CircuitEquivalences.lean": {
+      "sha256": "012cb53af0dd9c82a01a752411e77d0fec7c0dcf6ecbdbc76853957e4a3ee0eb",
+      "bytes": 18709
+    },
+    "FormalRV/Core/UnitarySem/GateMatricesAndPadding.lean": {
+      "sha256": "8b83589c5356b51bab3fb696201f5eb0003c244478c8ce875f67f8e15908bd3b",
+      "bytes": 15013
+    },
+    "FormalRV/Core/UnitarySem/MatrixFoundations.lean": {
+      "sha256": "5c2e48c369fac995f6f5cb1e448dec4062292e65cd6b5d328f7ee294c7d66f08",
+      "bytes": 16057
+    },
+    "FormalRV/Core/UnitarySem/PadCtrlAndCongruence.lean": {
+      "sha256": "de9c68ba4c64ced747b53b05e0e98c8a1fa019d4dfbee6fcdcdc67079038b863",
+      "bytes": 9113
+    },
+    "FormalRV/Core/UnitarySem/SkipIdEquivalences.lean": {
+      "sha256": "18007222c91ac6b2a7a847a3630b2590733a4b5dc44e3dfef7118255379b3512",
+      "bytes": 16762
+    },
+    "FormalRV/Core/UnitarySem/UnitarySemantics.lean": {
+      "sha256": "e36cbf9e38ab514bd5f8986dab641d2a0f599b9890a25ae13a0acbee6b7b043f",
+      "bytes": 23310
+    },
+    "FormalRV/Descent/AngleDepth.lean": {
+      "sha256": "4e7aef83d4758f75125415b2d2d7abb6411fa0216192fb98c0b24b30e00564d9",
+      "bytes": 29338
+    },
+    "FormalRV/Descent/ApproxError.lean": {
+      "sha256": "e6c4a493700b6ea739d9355de8a53cb2e47f2de73caa87abfa8ff095c2e9cc23",
+      "bytes": 8175
+    },
+    "FormalRV/Descent/CoherentPPM.lean": {
+      "sha256": "9636fbb96d3749db4af61fa184cae1053c56db7806baf803a79817ad703ab77d",
+      "bytes": 122550
+    },
+    "FormalRV/Descent/DictionaryLeg.lean": {
+      "sha256": "a455f4b0ff2f481fb05d96d071af3ef2f5ae15c4a0a88cb62fbc05455634ff3d",
+      "bytes": 40140
+    },
+    "FormalRV/Descent/EmitterGadgetSoundness.lean": {
+      "sha256": "fbf66ef4d71657e9dbabdaa1f7d9e9ca25e3f84301bc8bf783685903aff3b4bd",
+      "bytes": 25128
+    },
+    "FormalRV/Descent/ExactQFTInPPM.lean": {
+      "sha256": "9f8143d232bca7e70d13a7031142086d5d60bb43b93400aae12f3a43c95c0235",
+      "bytes": 39378
+    },
+    "FormalRV/Descent/LadderProd.lean": {
+      "sha256": "efef28759c51537fc7f80f3c77997ab0ccbec0ad02b4021a586386b6d6439f85",
+      "bytes": 19479
+    },
+    "FormalRV/Descent/LowerRotN.lean": {
+      "sha256": "acab6b1fdfcf891126a518ac3e56a0755d603295958b70d76ae2c40712c46593",
+      "bytes": 73232
+    },
+    "FormalRV/Descent/PPMCompile.lean": {
+      "sha256": "70da181b92ec6c25d382acd047d6565661cd52cb2620bf29507b12737280d7a9",
+      "bytes": 32622
+    },
+    "FormalRV/Descent/Parametric.lean": {
+      "sha256": "5d3630f4431ddc56689bcb560ea9d3e5a03fe595513d3b94fe9a96667f909100",
+      "bytes": 14406
+    },
+    "FormalRV/Descent/Prims.lean": {
+      "sha256": "71aa822ac766f3fb2b6a54bcbb777af600055b687db69554595787701d2d347a",
+      "bytes": 56366
+    },
+    "FormalRV/Descent/RealDictionary.lean": {
+      "sha256": "3f1c044be05997b2952bb861b7453acc9fc67556fc4c420f5caa47b30cc48c7b",
+      "bytes": 23335
+    },
+    "FormalRV/Descent/RotN.lean": {
+      "sha256": "6b09d5ddd066c2133147662d07ee8e9955024825ea0d8498aed51c1a4551019f",
+      "bytes": 20190
+    },
+    "FormalRV/Examples/DJ/DJLegacy.prog": {
+      "sha256": "6565e6631673d539a8a27bb6f179a4f0637a744734a896cc98ec7d75677e0375",
+      "bytes": 1595
+    },
+    "FormalRV/Examples/DJ/DJLegacy.spec": {
+      "sha256": "390f609e795c46d53e1b24b62cc86f3a958b59918fa2bf550f65c14c2e2ee002",
+      "bytes": 7956
+    },
+    "FormalRV/Examples/DJ/GadgetSpec.lean": {
+      "sha256": "f2836d973fa9d71dab7b04bd152835115aa49b28326d1f181894370c9bb4115a",
+      "bytes": 219951,
+      "private_sha256": "eb86c840f16b84d7a661949d8d9f58ea5a1f2f10fac8c2c0f57d5869393e5f80",
+      "private_bytes": 220065
+    },
+    "FormalRV/Examples/Grover/GadgetSpec.lean": {
+      "sha256": "b4b65f98bd413df82c33612a857b0d54ab9c41a45afdf6caab0f42446f058f6a",
+      "bytes": 268699,
+      "private_sha256": "1995fb3bf5531d3185e6ed8713174b6de4737e67be89f18161d58f2b6c7a7103",
+      "private_bytes": 268813
+    },
+    "FormalRV/Examples/Grover/GroverLegacy.prog": {
+      "sha256": "ff1c79874a898faa42f895247570e3a115bf7ac8855ba4ef93e584d955cfb262",
+      "bytes": 3688
+    },
+    "FormalRV/Examples/Grover/GroverLegacy.spec": {
+      "sha256": "d8eac4eedb62213dc1f51395a19a2f06d84c463b29d4e52f5f2c645b293229f8",
+      "bytes": 12858
+    },
+    "FormalRV/Examples/Lookup/Lookup.prog": {
+      "sha256": "b77f1dc12aef61b585fb6a9ea1c4a5c42c603ef04d4af9a29c82610d63513407",
+      "bytes": 6907
+    },
+    "FormalRV/Examples/Lookup/Lookup.qppm": {
+      "sha256": "b483c81ef09bb54dc36232c9b602074aac6f8ea15d26e5bca2d1c36826c583a5",
+      "bytes": 15889
+    },
+    "FormalRV/Examples/Lookup/LookupLegacy.prog": {
+      "sha256": "109e9926087f99ef6653c2d0a9bed4887ba4c99c63355613b8d39ae435f72e08",
+      "bytes": 10596
+    },
+    "FormalRV/Examples/MeasAdder/MeasAdderLegacy.prog": {
+      "sha256": "636088a90cdbed6bcbe979f1ad793f487e1a70982d380123aff6825d8b295a49",
+      "bytes": 4104
+    },
+    "FormalRV/Examples/MeasAdder/MeasAdderLegacy.spec": {
+      "sha256": "6d11df90d5d538105e31f870349131530ef416f373b8ed0d3d1e431256443961",
+      "bytes": 9396
+    },
+    "FormalRV/Examples/Primer/RzDropApproximation.lean": {
+      "sha256": "ccd772c5e28b674f20f19ee39ccd8195c36690142d5e16e8c4be7cf01400c379",
+      "bytes": 14409
+    },
+    "FormalRV/Examples/Shor/ShorLegacy.prog": {
+      "sha256": "3a5dde138bc56f6ebb324a85895beb5f7ad692896c91dd69732e3a3bc9fcd5c5",
+      "bytes": 5779
+    },
+    "FormalRV/Examples/Shor/ShorLegacy.spec": {
+      "sha256": "a18b32097911e013433320e04230a23c80d795c25515eddc53ef216d5d6322c6",
+      "bytes": 6935
+    },
+    "FormalRV/Framework/L4_QECCode.lean": {
+      "sha256": "ef4b756e06eed405489b6c757ceb5cecfe6be7be3b3399563159bfe570e95f04",
+      "bytes": 1863
+    },
+    "FormalRV/Framework/PaperClaims.lean": {
+      "sha256": "a1232125ce887b947e39d9af1c44dc5787bd74355792965f33c793b2d46d3232",
+      "bytes": 38882
+    },
+    "FormalRV/PPM/Magic/GidneyAND.lean": {
+      "sha256": "93ad38349a69e284100cbe1e92d61c14fef0bd78b3164b297fc990d9b97fb991",
+      "bytes": 5301
+    },
+    "FormalRV/PPM/Magic/MagicStateTeleport.lean": {
+      "sha256": "6dcd21c07cd78f3049d48f60204a6c699eda57363507ed9a4865b5a26f49253a",
+      "bytes": 5307
+    },
+    "FormalRV/PPM/Rules/EightTToCCZScheme.lean": {
+      "sha256": "54933b38fe2bbc26e826d1d9dbce0ec6b3f44cc26a936e1b22172c03e12a6f47",
+      "bytes": 5769
+    },
+    "FormalRV/PPM/Rules/PPMUpdateInvariants.lean": {
+      "sha256": "5a9d43f39d7d3cb197a2b0e072274dbeecdf1d87288492121b29582570cc1999",
+      "bytes": 19163
+    },
+    "FormalRV/PPM/Semantics/LogicalState.lean": {
+      "sha256": "63761656988a06984c900a0db745ee0cac8f7c381ddf7a02c9bddece4cbcc9bc",
+      "bytes": 59427
+    },
+    "FormalRV/PPM/Semantics/PPMDenote.lean": {
+      "sha256": "ca4d45dd5befc2be0c2a6843cf3a13a0b4c41a3de1b3506e152eadf1b08069a1",
+      "bytes": 12258
+    },
+    "FormalRV/PPM/Semantics/PPMOperational.lean": {
+      "sha256": "00d22234bdca9754a4f86736785f2eeae6218110d0d0e98fa4d9d3a988630a16",
+      "bytes": 7291
+    },
+    "FormalRV/PPM/Semantics/ProgramSemantics.lean": {
+      "sha256": "8e83ca413c55fa78223fa5debe01d5f0b8b884e2d0de38eed857bc237eeaa935",
+      "bytes": 11980
+    },
+    "FormalRV/PPM/Syntax/Core.lean": {
+      "sha256": "d512994bcdf0f7850aeaf7b0a593f33692d937c5977b0e8fbdd79d13cb571e02",
+      "bytes": 64099
+    },
+    "FormalRV/PPM/Syntax/PauliAlgebra.lean": {
+      "sha256": "1da0a09c602ce9b2e24590ab927e1b4f22efea30cfc2dd90e4c2e85520ec44b0",
+      "bytes": 10065
+    },
+    "FormalRV/PPM/Syntax/PauliSemantics.lean": {
+      "sha256": "5ddb5a95b40323676224b62c509835fae5ae78dfde055da7011d5dc09887c115",
+      "bytes": 8448
+    },
+    "FormalRV/PPM/Syntax/Program.lean": {
+      "sha256": "66b700a4f06b2193a3028510e80ce7e0c3cbeb3d96b49704445dd3359645215f",
+      "bytes": 15775
+    },
+    "FormalRV/PauliRotation/Compiler/GateBridge.lean": {
+      "sha256": "d3435b9f6fd3e0ca78a54f0ec9dd5e06bc218fb8b2cb4f593d85c2ffc1550f50",
+      "bytes": 9914
+    },
+    "FormalRV/PauliRotation/Compiler/GateDictionary.lean": {
+      "sha256": "de9f98e4f71ca5ad245414bfe68dbf9413c8e464bcaa4c6a14c1f1c0bdb856be",
+      "bytes": 6017
+    },
+    "FormalRV/PauliRotation/Compiler/QFTLadder.lean": {
+      "sha256": "f42654ace42ebb422a0a0150f984bbf41c8e4451a8988727451833927ff12ac8",
+      "bytes": 8227
+    },
+    "FormalRV/PauliRotation/Compiler/Scheduler.lean": {
+      "sha256": "5f05c063b3237b1c16792e380ec0688b63510f86f1493f46b18627cc08782f6e",
+      "bytes": 13847
+    },
+    "FormalRV/PauliRotation/Compiler/ToPPM/BlockIdentities.lean": {
+      "sha256": "82207d860005a2b51e24f89b435c3e1a15aeccb6629decfb3d604056a2bb67ce",
+      "bytes": 4997
+    },
+    "FormalRV/PauliRotation/Compiler/ToPPM/Embed.lean": {
+      "sha256": "0eba9f44797d359c2758221c09b94056b79ec8ab8bbb247e9f8074eaa2071421",
+      "bytes": 10670
+    },
+    "FormalRV/PauliRotation/Compiler/ToPPM/GadgetLowering.lean": {
+      "sha256": "8d059752445c0b43876ffa4ddd59160cc37282174d812da1f81457987c3149f0",
+      "bytes": 11207
+    },
+    "FormalRV/PauliRotation/Compiler/ToPPM/Induction.lean": {
+      "sha256": "302ca405a7727c6468acf6a5050d60925c19688bde75d979597846b5eb45738d",
+      "bytes": 23466
+    },
+    "FormalRV/PauliRotation/Compiler/ToPPM/Lowering.lean": {
+      "sha256": "e55e2e90f0d75e478a4ec23c3e1690ce2bad1d64fcd20dfd8a07ae4964143761",
+      "bytes": 7124
+    },
+    "FormalRV/PauliRotation/Compiler/ToPPM/RotStep.lean": {
+      "sha256": "fe59e82bcab092189f6bbd2b518187195d7f49e3490e62b71713953ff364da9c",
+      "bytes": 14877
+    },
+    "FormalRV/PauliRotation/Compiler/ToPPM/SBlock.lean": {
+      "sha256": "ce3be1aa4cca7820b7a18737b604085a0fbc944781d1c0e655fd5ed775afde92",
+      "bytes": 12441
+    },
+    "FormalRV/PauliRotation/Compiler/ToPPM/TBlock.lean": {
+      "sha256": "cfbd0f43067a654929c3f44df8319bdb5751b22fc6e2638a44278dd7bc88fd5a",
+      "bytes": 18236
+    },
+    "FormalRV/PauliRotation/Compiler/ToPPM/TBlockNeg.lean": {
+      "sha256": "370b396d7694b53d6793e3ec77f8f7e2e430e39587593c0394582a53f7c43ee4",
+      "bytes": 12586
+    },
+    "FormalRV/PauliRotation/Compiler/ToPPM/TensorHigh.lean": {
+      "sha256": "acfecb00f37638aeec4ec5e0182f7d4de3a1d008437a88c672c2606cc457cfb4",
+      "bytes": 11052
+    },
+    "FormalRV/PauliRotation/Correctness/Assembly.lean": {
+      "sha256": "2324254cc59fd6034a92814f2ea487644db34bab4bd1e396349eef70a82a6a7a",
+      "bytes": 9180
+    },
+    "FormalRV/PauliRotation/Correctness/CCXRow.lean": {
+      "sha256": "bf64ade35a26a8f4b1b822fc590a8196002909a0ab69cdf6c924da98a79a5896",
+      "bytes": 11825
+    },
+    "FormalRV/PauliRotation/Correctness/CCZRow.lean": {
+      "sha256": "96c3c83a28d9a68eace73dae54b59877dd4454657b0bebd3caab78939da772ec",
+      "bytes": 7455
+    },
+    "FormalRV/PauliRotation/Correctness/CircuitIdentities.lean": {
+      "sha256": "96060af95e36499eae7a4d20f25d3ef737dad1d633e32e5aedb7527983da8a03",
+      "bytes": 9419
+    },
+    "FormalRV/PauliRotation/Correctness/GateRows.lean": {
+      "sha256": "7a10a00e93fe9d03662c543cf3d0781f494cfc680698b2eb46c7d165ede09001",
+      "bytes": 9331
+    },
+    "FormalRV/PauliRotation/Correctness/QFTRows.lean": {
+      "sha256": "6d618c5b5f728962ced3f93bd0c8dd949b18416537d4fe7c0bc37511c8eafc3b",
+      "bytes": 4190
+    },
+    "FormalRV/PauliRotation/Correctness/ShorEndToEnd.lean": {
+      "sha256": "9c66a17427dd05827021515285e5f1876468b09a379cca08ff096b35e8a18798",
+      "bytes": 10381
+    },
+    "FormalRV/PauliRotation/Correctness/SingleQubitRows.lean": {
+      "sha256": "22df9647f6d0c3daee47411265afe2eb9a0acb02cccbbba3d2001043618a11e4",
+      "bytes": 4420
+    },
+    "FormalRV/PauliRotation/Gadgets.lean": {
+      "sha256": "f85b7c6dfe05e87871b6b6936b0ed9fc686ad9aecea5f145f59409091311f37e",
+      "bytes": 1633
+    },
+    "FormalRV/PauliRotation/Gadgets/CuccaroAdder.lean": {
+      "sha256": "794b627cea42e6053733febc087c238d76aaa21d781971f488728bb22d8a8b04",
+      "bytes": 4883
+    },
+    "FormalRV/PauliRotation/Gadgets/GidneyAdder.lean": {
+      "sha256": "b88828283b91cf8a8dc911f4880988576b4ee36647f4f1fbbb6c2f67bcbf8a01",
+      "bytes": 3136
+    },
+    "FormalRV/PauliRotation/Gadgets/ModExp.lean": {
+      "sha256": "3206f21be0ea928a479f782cd6e7662a18fb7f9e7d8b799b42b33820efe8d586",
+      "bytes": 3153
+    },
+    "FormalRV/PauliRotation/Gadgets/ModMult.lean": {
+      "sha256": "f6e651b579a148145e5f6e453fdc3461c1cb46020028f969b20ad95dd5c0d7b2",
+      "bytes": 3284
+    },
+    "FormalRV/PauliRotation/Gadgets/ModularAdderCuccaro.lean": {
+      "sha256": "4ea8933544102898803134033afb915fde9028676ee672fe2b2d9ee479a912bb",
+      "bytes": 2575
+    },
+    "FormalRV/PauliRotation/Gadgets/ModularAdderGidney.lean": {
+      "sha256": "644e29924ed81a9af580cc855424ac8bf9d332a907d9fbf6c02a948bb6453557",
+      "bytes": 3336
+    },
+    "FormalRV/PauliRotation/Gadgets/UnaryLookup.lean": {
+      "sha256": "4d48719d2f443f2f3a9c5240184c7fb422e81c5af7cd40258b7d2b1d198ec0f2",
+      "bytes": 2491
+    },
+    "FormalRV/PauliRotation/Gadgets/Windowed.lean": {
+      "sha256": "e9f193deddac3a5c0a10e02aa09e1ed2701ec7257f7fd0f6983b5bbed112a06b",
+      "bytes": 4494
+    },
+    "FormalRV/PauliRotation/Semantics/BasisAction.lean": {
+      "sha256": "69e493013cc9144a3edc9aaa7ea5a1814940fe8625d2df906a55a7596eb046fa",
+      "bytes": 20411
+    },
+    "FormalRV/PauliRotation/Semantics/CommBridge.lean": {
+      "sha256": "a1670ad1b9c008533a0d5fb34cde86abb4a618c4198e382e1cd7cdd15210dc5e",
+      "bytes": 11666
+    },
+    "FormalRV/PauliRotation/Semantics/Core.lean": {
+      "sha256": "1f9f0f7ff8d9d56f9ce08b9b496029db95d29fb4fb48ba976710c9b459234d21",
+      "bytes": 9842
+    },
+    "FormalRV/PauliRotation/Syntax.lean": {
+      "sha256": "36fe882613897a957ba402b9174b919d619cc1afbce8f33939893186da912b04",
+      "bytes": 8329
+    },
+    "FormalRV/QEC/CSSCode.lean": {
+      "sha256": "38bff12a00b1714a56202ea96e96d228be9a089af583e77260e18dba6991987d",
+      "bytes": 12123
+    },
+    "FormalRV/QEC/GF2Linear.lean": {
+      "sha256": "81704f3fe9771a348fbf18d2227bdac9350522a1866b9d3dd5529654bd9c3e74",
+      "bytes": 3559
+    },
+    "FormalRV/QEC/LDPCMatrix.lean": {
+      "sha256": "f9ac27875d60a12fa39cb49e8810c7b3c7b6fc1c1754f5b8240aa9b876a6d815",
+      "bytes": 5629
+    },
+    "FormalRV/QEC/Logical.lean": {
+      "sha256": "a694b80b17ccc7f195eb5d1b418afa0595b1c3dd97c0cc2b19f4ab6c81605ee5",
+      "bytes": 7420
+    },
+    "FormalRV/QFT/AQFTCompile.lean": {
+      "sha256": "98059e2a0fc965a828b0d4589d5a33e5d3511dc539527e37dded5fdf43dc09ed",
+      "bytes": 6264
+    },
+    "FormalRV/QFT/ControlledRzCommute.lean": {
+      "sha256": "033f1c28f617ebb217870057c69d2a8750f74866f00520ee1a8366c1f55fe3ee",
+      "bytes": 8085
+    },
+    "FormalRV/QFT/IQFTCircuitCorrectness.lean": {
+      "sha256": "4a1a75d82c879bba1083d080b7902edc4053d81d4d23cb6696ee65538e92d079",
+      "bytes": 398
+    },
+    "FormalRV/QFT/IQFTCircuitCorrectness/CircuitActionColumns.lean": {
+      "sha256": "b6b06b764ac662f02df7f203fef27f0f81b54fb2c8cb8d0af7a517a35bd9eb5f",
+      "bytes": 19713
+    },
+    "FormalRV/QFT/IQFTCircuitCorrectness/CountdownDecomposition.lean": {
+      "sha256": "e931d0206634ab9b94bd35e1e47890b241bf75aab4c92470bd3086804b1b3e4e",
+      "bytes": 16125
+    },
+    "FormalRV/QFT/IQFTCircuitCorrectness/CountdownOutputAndBitReversal.lean": {
+      "sha256": "f192dba93b7dbd1195c7db743c37c1cdb959f40c2f4a28b25cfee3ae9bb39074",
+      "bytes": 18084
+    },
+    "FormalRV/QFT/IQFTCircuitCorrectness/OneAndTwoQubitCorrectness.lean": {
+      "sha256": "a42a60336359cee3161a62c4f4a8fac55097b03cf675ab14b34f79bc5f2db123",
+      "bytes": 13383
+    },
+    "FormalRV/QFT/IQFTCorrectness.lean": {
+      "sha256": "d509b2458d2f1c456964dc213c4b5ff7f183ec4d77f3508e36422f30c12463b6",
+      "bytes": 2278
+    },
+    "FormalRV/QFT/IQFTDef.lean": {
+      "sha256": "715c0f581ab3f143c7c9c92e4409aecd942e050a7992484f26b251bb50f7518a",
+      "bytes": 2763
+    },
+    "FormalRV/QFT/IQFTDefinitions.lean": {
+      "sha256": "5dd7dd7718188b4d06bbdeb3304bd12b7a6d49a42bd67c5133667e2fc99c6d88",
+      "bytes": 13934
+    },
+    "FormalRV/QFT/IQFTRecursiveArbitrary.lean": {
+      "sha256": "0d20936c217267013402b8daf4330f0eade570b54be28e91f1336d835f781892",
+      "bytes": 46059
+    },
+    "FormalRV/QPE/ControlledGates.lean": {
+      "sha256": "1806b6f17c49b2e3cc02b98c37f25bb749e92ad9fcf60a0ebf39e3c2b201f031",
+      "bytes": 59262
+    },
+    "FormalRV/QPE/PhaseKickback.lean": {
+      "sha256": "e18b16db7a88058924c891485cf15c9cb37561cc9dc752a216a8b490e4aefd1e",
+      "bytes": 1622
+    },
+    "FormalRV/QPE/PhaseKickback/ControlFactorization.lean": {
+      "sha256": "2022440bfc072dc8bbf39261448ca0df9e2aa176574d614207517f4de4f74272",
+      "bytes": 3442
+    },
+    "FormalRV/QPE/PhaseKickback/ControlSideLinearity.lean": {
+      "sha256": "242045547bb951427c21f60d58ba06c1fa260a104fa6819cba535821979419cc",
+      "bytes": 15399
+    },
+    "FormalRV/QPE/PhaseKickback/FourierFormQPE.lean": {
+      "sha256": "4b26749108e859c12c36c6589d6932dbd1a0e8eb62ff8466acaaa8f398ea19cf",
+      "bytes": 17501
+    },
+    "FormalRV/QPE/PhaseKickback/PadEquivBridge.lean": {
+      "sha256": "0ec78b8624554cc3c119c85061ca0fb56b33868d2f824794be30897e5b0f0780",
+      "bytes": 16523
+    },
+    "FormalRV/QPE/PhaseKickback/ShiftedCascade.lean": {
+      "sha256": "e572eb0b349488ce8e0cdb74c139e53a996fc7f520a0c4838e9fe200cc629ebd",
+      "bytes": 14346
+    },
+    "FormalRV/QPE/PhaseKickback/UniformSuperpositionEigenstate.lean": {
+      "sha256": "be0c6f51064748d9c1c638fb9acc8fa82d6fdfd3a314696ab040bab6d76e52d0",
+      "bytes": 12390
+    },
+    "FormalRV/QPE/QPE.lean": {
+      "sha256": "43ec79216f073f0075e12306552565156e69fe9cf58901f8962bff70cabb79ec",
+      "bytes": 13888
+    },
+    "FormalRV/QPE/QPEAmplitude.lean": {
+      "sha256": "4e43d1ea08564e71a17416daea0ef55eed306ffddf45bb31ec3f5cf0d8dc64ef",
+      "bytes": 25027
+    },
+    "FormalRV/QPE/QPECorrectness.lean": {
+      "sha256": "4c69ea5bbc4fa6235c2b37835283ae49c803194ef63841f535ec7316a1cf83d1",
+      "bytes": 12987
+    },
+    "FormalRV/QParam/DepthOne.lean": {
+      "sha256": "5557cb760376fe2e49f12c749cc1b9bcd228e1bb97e401161b4e33654dc0973c",
+      "bytes": 34763
+    },
+    "FormalRV/QParam/Elab.lean": {
+      "sha256": "a8d27f6a10c0e33fb66fa9cbaf9f3b245eeb613de9f9a9d7a7ada0ac88b7ea77",
+      "bytes": 77227
+    },
+    "FormalRV/QParam/EmbedIsAMap.lean": {
+      "sha256": "686e2f970b499007e102fe1ba7cb1061a4da86b2db5abcbb31c8c65b1a985212",
+      "bytes": 75661
+    },
+    "FormalRV/QParam/Ex1_HBandWires.lean": {
+      "sha256": "6e052aab2e60b1061473e493711907c10eb7feef5276155dcdf0ce076528520c",
+      "bytes": 19567
+    },
+    "FormalRV/QParam/Ex1_ParallelH.lean": {
+      "sha256": "2ea37fd9d0aecb6fd2dd2e207788a654b02d8f7e10bfb88b71148c9e93f22017",
+      "bytes": 39790
+    },
+    "FormalRV/QParam/ExA_Reversible.lean": {
+      "sha256": "67d2c074777e7676548433b295a729c1198bddd69b5dd314f14c752f9ee12fc7",
+      "bytes": 63497
+    },
+    "FormalRV/QParam/ExB_HPhase.lean": {
+      "sha256": "6e97d78f2195798e6ab88eb6663e59bd9d78a078727ce49fe9be9a6877d086e2",
+      "bytes": 68663
+    },
+    "FormalRV/QParam/ExE_Loops.lean": {
+      "sha256": "ff4c81eb8e1c5a8a4bc58610040e6c3424ab3fff81121423d91a5b1985afd083",
+      "bytes": 88862
+    },
+    "FormalRV/QParam/ExH_QFT.lean": {
+      "sha256": "aa7354ec21b688f5ca0ad832c484a7ddd3e70fbc460b88b1764838f0b11e7a28",
+      "bytes": 72530
+    },
+    "FormalRV/QParam/ExprBounds.lean": {
+      "sha256": "3d8615b94d19c86541d83097ef8491687db2bbf9d2f2385705500ff80d881163",
+      "bytes": 7078
+    },
+    "FormalRV/QParam/GateLang.lean": {
+      "sha256": "986e5dca89feab75686ababc8b334b0c55190bc85081d679a262dee267e57354",
+      "bytes": 141472
+    },
+    "FormalRV/QParam/GateLangLemmas.lean": {
+      "sha256": "a69b13d7afc708575895ce44c0fb05391fb11ad52c09fc456cccdb6148cb44f8",
+      "bytes": 3387
+    },
+    "FormalRV/QParam/Unitary.lean": {
+      "sha256": "c3389b551736a3ef559e3d6e982e77a505fd982d2892abd31a56bbc80615ba83",
+      "bytes": 58627
+    },
+    "FormalRV/QParamPPM/Ast.lean": {
+      "sha256": "7fc0c3ef94c01ab0dade630fa35d0a3228d5cb7797ee6a4b6d336b277d94aea4",
+      "bytes": 27432
+    },
+    "FormalRV/QParamPPM/ClosedBranchScoping.lean": {
+      "sha256": "7cd51f0a8a6df5b9ca3bfade894a84eec2251c873c055c1acad84427a7fe4107",
+      "bytes": 6329
+    },
+    "FormalRV/QParamPPM/Denote.lean": {
+      "sha256": "4263a1044e00e279ef2bb96662bb625df6f22c69620d64b60d48ecd8ada81271",
+      "bytes": 58488
+    },
+    "FormalRV/QParamPPM/DictBridge.lean": {
+      "sha256": "4dd3f6d9f191327fa70b010d433d3bb5e70d6f49225a178378cb5c6cc618adf2",
+      "bytes": 7926
+    },
+    "FormalRV/QParamPPM/File.lean": {
+      "sha256": "0dbc622b00b53f12ea83aba576deb09d9ba220c8ff03078a47e6a83cc944b0d5",
+      "bytes": 24111
+    },
+    "FormalRV/QParamPPM/GenericQuarterBranch.lean": {
+      "sha256": "2e9cd789445c59c4e22eb469abfdb560fd7b5a937e62fefd9b9ae03f76887c11",
+      "bytes": 7207
+    },
+    "FormalRV/QParamPPM/GenericQuarterChannel.lean": {
+      "sha256": "5a462fbdea5f25e6b234b4d4d521d836604703128f5066ecf30b088002b7c342",
+      "bytes": 6319
+    },
+    "FormalRV/QParamPPM/GenericQuarterPhysical.lean": {
+      "sha256": "34335b872f36263899180e7c694fd46477181a7faa1341ad80870d99f75fae7e",
+      "bytes": 7703
+    },
+    "FormalRV/QParamPPM/GenericQuarterProduction.lean": {
+      "sha256": "6387002454a4b10bd6b4ef2d30ed0dda574538cd82b738683fb37d5b87f12743",
+      "bytes": 6691
+    },
+    "FormalRV/QParamPPM/GenericTChannel.lean": {
+      "sha256": "b4bcb36cd313ca9f910ea9c399e3da692a36ddcf37697e8a01bfda021e6f32e6",
+      "bytes": 8445
+    },
+    "FormalRV/QParamPPM/GenericTNegative.lean": {
+      "sha256": "e6679ea5725ec3d62124bb1af4ccba11eb2659d331d6ae15fe0dda87a0d59569",
+      "bytes": 4858
+    },
+    "FormalRV/QParamPPM/GenericTPhysical.lean": {
+      "sha256": "ebe589d3eec09c454967f58620a6b2591914a199275c72fa242659bb0f267651",
+      "bytes": 4341
+    },
+    "FormalRV/QParamPPM/GenericTProduction.lean": {
+      "sha256": "fb79a7d8361f89df88804d096086803d6846a628babb27dbdd3a8af2ef3f2d68",
+      "bytes": 5946
+    },
+    "FormalRV/QParamPPM/HLoopEncapsulation.lean": {
+      "sha256": "87f2d65776e58b75842c2396aa2b8ffe2eff2de5d74cf5c7807974d9158da2ca",
+      "bytes": 12901
+    },
+    "FormalRV/QParamPPM/JunkForget.lean": {
+      "sha256": "a74144765f4883e7d217cee2bb12704d6b51036f98036be815ef03aed86414b8",
+      "bytes": 21866
+    },
+    "FormalRV/QParamPPM/LadderConjugation.lean": {
+      "sha256": "7b2802cf749cf3ba06b2b5f6ede8182c946038d7e8874a5c7c0ad363f219a14f",
+      "bytes": 22099
+    },
+    "FormalRV/QParamPPM/MeasureResetCore.lean": {
+      "sha256": "8244b9974d7d6c9966323ba2e8e75671eef5121970af5f312a63c91bd84fdfc6",
+      "bytes": 35038
+    },
+    "FormalRV/QParamPPM/Parser.lean": {
+      "sha256": "5484fe11878d10c82d637d5a141edf4c9e4c21f43fef32374ead63fc02413587",
+      "bytes": 8150
+    },
+    "FormalRV/QParamPPM/PauliAlgebra.lean": {
+      "sha256": "ee7e16c32ddd0fcc23c395779ae8cd378a7603ba3ce1ca79535e93effd975aac",
+      "bytes": 22726
+    },
+    "FormalRV/QParamPPM/PauliBasisConjugation.lean": {
+      "sha256": "7055890402a692aea646358c06794d58f08c9dfb5750eb37ab3971d68c70b962",
+      "bytes": 7468
+    },
+    "FormalRV/QParamPPM/PauliBasisPin.lean": {
+      "sha256": "7b1516ef3083677f3b043cae48dc034a1643dac4dc3eb864670266699c23d818",
+      "bytes": 8408
+    },
+    "FormalRV/QParamPPM/PauliLadderChannel.lean": {
+      "sha256": "0168571793cc69f223f4a9e88a61e4dcad8b29fdbe52fead3f69f80854fc58a2",
+      "bytes": 5487
+    },
+    "FormalRV/QParamPPM/PauliLadderConjugation.lean": {
+      "sha256": "906cc3db37825dc49e0e9edcd07e52594c9aff1231b14eb36c72e50f39fd491a",
+      "bytes": 5577
+    },
+    "FormalRV/QParamPPM/PauliLadderPin.lean": {
+      "sha256": "2e5e3164a4aa1f3748af49dd756b880c4a9447f91a0c377b0d13ceb54a299bdd",
+      "bytes": 5360
+    },
+    "FormalRV/QParamPPM/PauliMeasurementChannel.lean": {
+      "sha256": "e211bff1a8114d450f82e8bd6e8ae690db0096b5cef39caf47dc4b617f95edac",
+      "bytes": 6198
+    },
+    "FormalRV/QParamPPM/PauliMeasurementSupport.lean": {
+      "sha256": "f96d7e8bfd8c80909cd119b9caf74fcfa665f7f6be675b9a47b51eb1c0962644",
+      "bytes": 1586
+    },
+    "FormalRV/QParamPPM/PauliProductResources.lean": {
+      "sha256": "263b58ce48f04ff32c1133098d71e6dddbf9f00cefc3fd540e1792e95128227f",
+      "bytes": 2319
+    },
+    "FormalRV/QParamPPM/PendingDerivation.lean": {
+      "sha256": "8be3db9167e8490ae2bc28cd4c57ab271f1d0660d729e3fed8efb4d76ef051b8",
+      "bytes": 11439
+    },
+    "FormalRV/QParamPPM/QuarterRotAlgebra.lean": {
+      "sha256": "9d819aa072b88e224d7104adc6eb1f03964643a49fba47b64f7a49055a02f4aa",
+      "bytes": 5273
+    },
+    "FormalRV/QParamPPM/QuarterRotChannel.lean": {
+      "sha256": "9d8be6d5285ad5085a59f9dca3a3e211707ca3f620f819c1421020d5a4dc2d4e",
+      "bytes": 19695
+    },
+    "FormalRV/QParamPPM/QuarterRotEncapsulation.lean": {
+      "sha256": "64534344ebd03ba0b63a15bcf43a8312bda484bacec2dc93fc40b1aef2453017",
+      "bytes": 82091
+    },
+    "FormalRV/QParamPPM/QuarterRotGeneral.lean": {
+      "sha256": "29fe33cf6665e15a6f869abf62261a587f495ae1653663cdcc4764466fac59dc",
+      "bytes": 23165
+    },
+    "FormalRV/QParamPPM/RecordedBranchJunk.lean": {
+      "sha256": "1c1ad846293f351dcb544da9285d410af25ae1ccc8ceaf76c1aa2d1d68bf28b0",
+      "bytes": 2601
+    },
+    "FormalRV/QParamPPM/RotMerge.lean": {
+      "sha256": "9eb504bd41c5f0b19520613c61daf4c9e58e3fb0e35fd2c68021d20694d2bd9a",
+      "bytes": 19952
+    },
+    "FormalRV/QParamPPM/RotMergeSoundness.lean": {
+      "sha256": "7edbbc4ea751f172ff457919364d0974574632b6672cf1e200f9ff1544c2eb58",
+      "bytes": 14298
+    },
+    "FormalRV/QParamPPM/ScopedCalls.lean": {
+      "sha256": "983cbe19ffccc897d2ab39611492f9d5ac4c628d3859cf44a66d2cd781e9c775",
+      "bytes": 7464
+    },
+    "FormalRV/QParamPPM/Synthesis.lean": {
+      "sha256": "8a08937ad81ea1f886fe4fd16ed1b832d3aede159284bd1e18f002c9b95da51c",
+      "bytes": 4417
+    },
+    "FormalRV/QParamPPM/TActualPrefix.lean": {
+      "sha256": "d7232fc41058a302c86336cb2145b317dd42859fdd9ed71700d17fa212abce2e",
+      "bytes": 7983
+    },
+    "FormalRV/QParamPPM/TCompiledComposition.lean": {
+      "sha256": "f28597875db9708b0ecb67709360e9d0103825aae833ea8c6102570eb9344fff",
+      "bytes": 4254
+    },
+    "FormalRV/QParamPPM/TInjectionAlgebra.lean": {
+      "sha256": "3b2f98e5c6ffa55bcba3efa7b37e52afd3bcd72756995c012a5d4eddfe2c2553",
+      "bytes": 10447
+    },
+    "FormalRV/QParamPPM/TInjectionPin.lean": {
+      "sha256": "a8944badbee4a285dcbfc6623b98391021a1a892137dd74d294845cb648cbd5b",
+      "bytes": 5298
+    },
+    "FormalRV/QParamPPM/TPreparation.lean": {
+      "sha256": "d29a3bfcb41e3be1001d0aa652bff05a706ae4d6faab6227c78b606905749737",
+      "bytes": 7535
+    },
+    "FormalRV/QParamPPM/TProjectionBridge.lean": {
+      "sha256": "8273ff668ce62d9170ba9d397f0300d5c2cac616445be21330414c95b73d9798",
+      "bytes": 7275
+    },
+    "FormalRV/QParamPPM/TRecordAllocation.lean": {
+      "sha256": "a1df94e94211a064d181dab68dfeb10e7b42aceda41a385cdbf722574263624b",
+      "bytes": 2571
+    },
+    "FormalRV/QParamPPM/TResourceComposition.lean": {
+      "sha256": "bf0d0b7d67896e99077a5699b5c6dfe16a4af07d46725fca0000d6a1af9e137a",
+      "bytes": 4285
+    },
+    "FormalRV/QParamPPM/ToCirc.lean": {
+      "sha256": "0c4410859400803ea219263acd3c9821e7adc64b2d2990f6379cf0602c9e4c1d",
+      "bytes": 48457
+    },
+    "FormalRV/QParamSpec/Basis/CostAlgebra.lean": {
+      "sha256": "39d4f66ed806f8e9b380319ef73de8a8b058dd62f2cf599730aab15ffb041789",
+      "bytes": 21431
+    },
+    "FormalRV/QParamSpec/Basis/ForgetBasis.lean": {
+      "sha256": "f0bf8636b725ec44db66d74891b3724a434746eeae4c775f50284eff6ac4907d",
+      "bytes": 13010
+    },
+    "FormalRV/QParamSpec/Basis/MeasBasis.lean": {
+      "sha256": "0a2779ed45043cc74f9b59bdfb97267013896632595a008a3f40e38c29d813b7",
+      "bytes": 24344
+    },
+    "FormalRV/QParamSpec/Basis/Rail.lean": {
+      "sha256": "915ef7371f12c394b8e31b7e255d7d007a01744b994274936cd9099b64a9885e",
+      "bytes": 239239
+    },
+    "FormalRV/QParamSpec/Basis/ZeroAtCalculus.lean": {
+      "sha256": "3acbca2276a6093d0595131e21d4acb3dad49ef98b8c9e033f21c49b17c0e66d",
+      "bytes": 7434
+    },
+    "FormalRV/QParamSpec/Core/Ledger.lean": {
+      "sha256": "5b519e6eba3946b4d539b39ff021e1fa804d3d3708069cf724b1fa58c03c840f",
+      "bytes": 9602
+    },
+    "FormalRV/QParamSpec/Core/Normalise.lean": {
+      "sha256": "4382d986c0464a5378196eee7be2deb243d10806e240ebd9226c5cb98126e2fd",
+      "bytes": 5760
+    },
+    "FormalRV/QParamSpec/Core/SourceLoad.lean": {
+      "sha256": "18caa546e1d0c538d9c81542937fd761558c213701119980eacecfcc7f7f26cc",
+      "bytes": 8105
+    },
+    "FormalRV/QParamSpec/Core/SpecAst.lean": {
+      "sha256": "0dc44a4358b3794258fb382ed4c0ceeeb06fdd9a07dae7594b2b327eaa2e83d4",
+      "bytes": 22481
+    },
+    "FormalRV/QParamSpec/ExprLemmas.lean": {
+      "sha256": "95490bd369e9fb1bed2e0aadf21c404287f409bac9b5e8ea80e1d9868a13fdb8",
+      "bytes": 5788
+    },
+    "FormalRV/QParamSpec/FromProg.lean": {
+      "sha256": "23fcbf7e92c037a407c9640f3ae7dac90f8da40ceb8b8ca3e054903b2e220eb1",
+      "bytes": 13303
+    },
+    "FormalRV/QParamSpec/LoweringDomain.lean": {
+      "sha256": "41508c9b1875c87f34b10483f1616a3aca8cdca83f2730e1a6fcf72b47c4b0a6",
+      "bytes": 57318
+    },
+    "FormalRV/QParamSpec/Norm.lean": {
+      "sha256": "c3c3cd226708522db9cd754ec9a02f5c9f4464c574fc94af665cda0775b9e067",
+      "bytes": 18270
+    },
+    "FormalRV/QParamSpec/Oracles.lean": {
+      "sha256": "d3e19c581f83061e306cde232af8adb5d50ae2a08150b9899c9117d63b9c2efd",
+      "bytes": 8215
+    },
+    "FormalRV/QParamSpec/Parser.lean": {
+      "sha256": "c63bbe4b21569a5e0a9e503a2e10a3af84077d3956b3673f4fc2522f18841260",
+      "bytes": 195591
+    },
+    "FormalRV/QParamSpec/Programs.lean": {
+      "sha256": "b1e13c579c8c799ca932a69d87920c869682ba7dc37a55b3043c2c2964ee2a35",
+      "bytes": 6650,
+      "private_sha256": "b762700520743847d9daaf729058858411c3b9fe2957e3d4e8ca4e52090e8e5e",
+      "private_bytes": 6764
+    },
+    "FormalRV/QParamSpec/QParamAst.lean": {
+      "sha256": "63ea90cb35c33a9e398d776d503ad062dcf6823fd4e05c26dd9efd7c7e39c51f",
+      "bytes": 19916
+    },
+    "FormalRV/QParamSpec/QParamBinding.lean": {
+      "sha256": "df01962bb1adfbaf3f713744b001e5c7fcd5511f9e1b86e4fbe9150c949f7f14",
+      "bytes": 17910,
+      "private_sha256": "a9b0bacb7712f9b2bd3e653f22537286f7d0d50df68e05fa23c8f7a5001ea93b",
+      "private_bytes": 18024
+    },
+    "FormalRV/QParamSpec/QParamCompose.lean": {
+      "sha256": "572c5bea58f0896c557934162560fd8fa6b6c9f8d27867ab552e5150cdd7cd06",
+      "bytes": 68401
+    },
+    "FormalRV/QParamSpec/QParamCtxCongr.lean": {
+      "sha256": "85ad7824ee50d418f87aebe320a00a1e612e5c6f175d29def550ddb7bb279f83",
+      "bytes": 39472
+    },
+    "FormalRV/QParamSpec/QParamEval.lean": {
+      "sha256": "bbf75b85933b5862aec950c9cc3afa15eb929ba351823210c15883fb055133a9",
+      "bytes": 22770
+    },
+    "FormalRV/QParamSpec/QParamExpr.lean": {
+      "sha256": "295381605203078689d1070234a01d64881cffe2382bf1ce7f89b8e8f2b2433f",
+      "bytes": 33585
+    },
+    "FormalRV/QParamSpec/QParamFromProg.lean": {
+      "sha256": "d0f36667ebd84f285f0f536807dfade3abadf3a47ed07d344edd2c0e02b39ee5",
+      "bytes": 6633
+    },
+    "FormalRV/QParamSpec/QParamMeaning.lean": {
+      "sha256": "87ff3ef40ca1cb13f576bfca88ff3dfcf1afc1c031be365ef7b6043888687560",
+      "bytes": 90381
+    },
+    "FormalRV/QParamSpec/QParamParser.lean": {
+      "sha256": "fb3bcaf28fe8895b701cea39f179a0a23b1c2132e6d834292fd7282bf05c61bb",
+      "bytes": 50675
+    },
+    "FormalRV/QParamSpecPPM/AccessCapacity.lean": {
+      "sha256": "a541a5d5076bc294847d9b9b82c49bf6ed3b8502340ef61887542e8e242156ac",
+      "bytes": 7643
+    },
+    "FormalRV/QParamSpecPPM/AccessSummary.lean": {
+      "sha256": "1ee6827938fcb51fb507f2a493b0b3e5284fa6f6d0dfcbb8dc3aab5fa52d82cf",
+      "bytes": 11524
+    },
+    "FormalRV/QParamSpecPPM/AllocatedAssociation.lean": {
+      "sha256": "694f0ed8dd922477431cd02ac143367fa9b64afa4dbeaa66ec8994a9b14c51fa",
+      "bytes": 4165
+    },
+    "FormalRV/QParamSpecPPM/AllocatedBranches.lean": {
+      "sha256": "2112bd106dd918d2c31cda46bc6be3a4f1ded9bba767530fe6e71a2e1fcb5b71",
+      "bytes": 1190
+    },
+    "FormalRV/QParamSpecPPM/AllocatedLoops.lean": {
+      "sha256": "c8086ac2c8e2856795f7bc01874fe516c7281b97df62007897b3a141554d73cc",
+      "bytes": 4238
+    },
+    "FormalRV/QParamSpecPPM/AllocatedNormalization.lean": {
+      "sha256": "e3c33ab66f7b0489801b43a7b4c081b4b5d19da2270cbbdd61c647ed5a2cdff9",
+      "bytes": 5260
+    },
+    "FormalRV/QParamSpecPPM/AllocatedSequences.lean": {
+      "sha256": "ad56b3f6d8bd9b325c5fcc6be7b061dee8053f5c61e66da3fb98fdd47ba55884",
+      "bytes": 4325
+    },
+    "FormalRV/QParamSpecPPM/AllocatorRecordAdmission.lean": {
+      "sha256": "9f058e0faa1f02a5b816c8c69a1f404497d6655dc0b08cc9e3076d93db5a0c56",
+      "bytes": 3456
+    },
+    "FormalRV/QParamSpecPPM/AllocatorRecordLayout.lean": {
+      "sha256": "5b3bd157b1c6966af95f400dba8168658dd626483190729a8641ac4f09983b3c",
+      "bytes": 3431
+    },
+    "FormalRV/QParamSpecPPM/AllocatorRecordShape.lean": {
+      "sha256": "ac10d0ae79bd712b7d833a90a7a2150d12dacae2f96607bdeae4dcf09529efff",
+      "bytes": 10688
+    },
+    "FormalRV/QParamSpecPPM/AllocatorStructure.lean": {
+      "sha256": "9d541434f9d4db4a86b7c7ac8379632afd50e5c745928fd7f92b05201ca981b9",
+      "bytes": 8870
+    },
+    "FormalRV/QParamSpecPPM/ApproximateObligation.lean": {
+      "sha256": "1f18d25610be40582152d6bab76b689c573d0f1c61a51a3f462c4849396614df",
+      "bytes": 14482
+    },
+    "FormalRV/QParamSpecPPM/ApproximateOutcomes.lean": {
+      "sha256": "4ce84e14ee3d1689c71dc95977d7a925ab126c7b3827d63d8af9cfcf111a9bb3",
+      "bytes": 6722
+    },
+    "FormalRV/QParamSpecPPM/ApproximateRegionBackward.lean": {
+      "sha256": "ed636034cdfc47fda47dd15c25c0eaa5d06ad0a58ef096858666b59989a36af3",
+      "bytes": 10166
+    },
+    "FormalRV/QParamSpecPPM/ApproximateRegionComposition.lean": {
+      "sha256": "84b43153cbb06b130e96b23da9dead51459ae903a9474e10965e761e755a20b6",
+      "bytes": 14835
+    },
+    "FormalRV/QParamSpecPPM/ApproximateSource.lean": {
+      "sha256": "6a053cec1fce8aeba5a64074a4b5debd271c401d1cdb4b4d3c94afb0df4b23dc",
+      "bytes": 3154
+    },
+    "FormalRV/QParamSpecPPM/ApproximateSpec.lean": {
+      "sha256": "d195b38d02c960a29e83b0224d2bd43eb5fc4eb165a8c8d0ba10e7fcba635ddf",
+      "bytes": 25314
+    },
+    "FormalRV/QParamSpecPPM/ApproximateTargetCongruence.lean": {
+      "sha256": "e745271aab4619b76f7cdd6a8dcd63a3dc72aab785d591c72899a768542ab0f9",
+      "bytes": 1173
+    },
+    "FormalRV/QParamSpecPPM/Approximation.lean": {
+      "sha256": "1e0d44709abaf0868e4211c38659f65db55685181752af84a4e7729d90d4f5f6",
+      "bytes": 15865
+    },
+    "FormalRV/QParamSpecPPM/AuthoredResourceColumn.lean": {
+      "sha256": "19afe0f038daa5e28b68750a2ee817ab4ae2e888d2d6481beac1ac0c678bb2ae",
+      "bytes": 7267
+    },
+    "FormalRV/QParamSpecPPM/AxisProductCommute.lean": {
+      "sha256": "b42bf5334b9b6225626f179c021fd69ced975fc2b5623af1514ff12088155e3e",
+      "bytes": 2933
+    },
+    "FormalRV/QParamSpecPPM/BoundedAllocatedLoops.lean": {
+      "sha256": "b56af12ed20f6ffef8ab7b05f62f07d76013e84a7c129810dbe3bc2b6aa5ca89",
+      "bytes": 6798
+    },
+    "FormalRV/QParamSpecPPM/BuiltinRotationCapsules.lean": {
+      "sha256": "3de894daea18e651e2fc18891931f6e3638d123fd5b5ef850dd3214b4a4e19c2",
+      "bytes": 15528
+    },
+    "FormalRV/QParamSpecPPM/CXCompilerCertificate.lean": {
+      "sha256": "691106ca89467a6d277d23b93b875340426695725ea4264f0a6b1ce1a54c3c1a",
+      "bytes": 16965
+    },
+    "FormalRV/QParamSpecPPM/CXCompilerSyntax.lean": {
+      "sha256": "69de5a1bca49154210a8c2b58b7ac33ff51fc984291c842a9d8243ca6fc77a42",
+      "bytes": 4708
+    },
+    "FormalRV/QParamSpecPPM/CheckedCompilation.lean": {
+      "sha256": "3afc9fdcb92faa60d65729b81785dc56d211d03ca5ea5ec4b6fd8ece1cbc278d",
+      "bytes": 9350
+    },
+    "FormalRV/QParamSpecPPM/CheckedRunCompilation.lean": {
+      "sha256": "2595b41eea1e101d45367b8039b22790610d5d2cd0ecb9b7924c48e78a3adb31",
+      "bytes": 5851
+    },
+    "FormalRV/QParamSpecPPM/CheckedRunFreshness.lean": {
+      "sha256": "96634532ca148131d6c2b0961a36e18305d5eff2e0594d8899698b1f161def87",
+      "bytes": 2688
+    },
+    "FormalRV/QParamSpecPPM/CircuitRecordConditions.lean": {
+      "sha256": "5b80f51c270d9ef28baf0a107141cf054ca4cf866f0dd910597f632ef711a11e",
+      "bytes": 1392
+    },
+    "FormalRV/QParamSpecPPM/CircuitRecordSSA.lean": {
+      "sha256": "860ce2581079c161d147a1d9cce757bf49789997cb2884e87b2e532a9990d1bf",
+      "bytes": 8167
+    },
+    "FormalRV/QParamSpecPPM/ClassicalExecution.lean": {
+      "sha256": "c0fb85247ab80bd07e542319167080c6f79e74702c365eaaec4df968f6fee95c",
+      "bytes": 5754
+    },
+    "FormalRV/QParamSpecPPM/ClassicalRead.lean": {
+      "sha256": "63b1b9d2f0e887f042962bab8661e26db1537773f4ad799fa9ea59ec109afaa8",
+      "bytes": 4731
+    },
+    "FormalRV/QParamSpecPPM/ClassicalTransfer.lean": {
+      "sha256": "505eb0c11cdd14c712d79b27e65bd0a2cea4c940ebd44af0bc15e9cb46071453",
+      "bytes": 8543
+    },
+    "FormalRV/QParamSpecPPM/CleanApproximationWitness.lean": {
+      "sha256": "a037bff01aa54fb981fec05da83a4a2d7ebcedd2e0dbe1c09872561ce61dca19",
+      "bytes": 10947
+    },
+    "FormalRV/QParamSpecPPM/CleanLowering.lean": {
+      "sha256": "d2ee18d7cc020a128b5564ea9e857d5d787333260660fc8490b92ec6f8ab46ee",
+      "bytes": 18218
+    },
+    "FormalRV/QParamSpecPPM/ClosedBranchInterpretation.lean": {
+      "sha256": "b46d35d271c472b22e51f16f446f2a5b8ef8ed3a9abcac7aa5d405a4844c4d18",
+      "bytes": 5442
+    },
+    "FormalRV/QParamSpecPPM/ClosedCompilationReflection.lean": {
+      "sha256": "2ddf7c5ba851ad3ae81b595a9e3b1bc307c2f05b0fe6b59ceeec5557e31d98ab",
+      "bytes": 3569
+    },
+    "FormalRV/QParamSpecPPM/ClosedProductionCompile.lean": {
+      "sha256": "dc1b6948bc15f486a2c2568e96142e128df3ab7b00419870b05240d2f26fcae9",
+      "bytes": 2321
+    },
+    "FormalRV/QParamSpecPPM/ClosedProductionConditions.lean": {
+      "sha256": "c938b837dcd92c7023b25cb3140d1abdd06c990742e7996c1e55382986951d8d",
+      "bytes": 5579
+    },
+    "FormalRV/QParamSpecPPM/ClosedProductionExactSpec.lean": {
+      "sha256": "ae07ab784a380c8c0f9d53ea4a4696b022ec0e3dab725cf0ee0081d45b72962a",
+      "bytes": 6482
+    },
+    "FormalRV/QParamSpecPPM/ClosedProductionFrontend.lean": {
+      "sha256": "4b221f806e8dfbdf3b69112a6b927629250d95da3cdae85b13b66c68de27537c",
+      "bytes": 6548
+    },
+    "FormalRV/QParamSpecPPM/ClosedProductionGeneralSpec.lean": {
+      "sha256": "48a03f8d621456fe13c2cdbee017581375127ea564f8fae3cc642bdeb74adf08",
+      "bytes": 4442
+    },
+    "FormalRV/QParamSpecPPM/ClosedProductionRecordAdmission.lean": {
+      "sha256": "58423e3f59d7e86bc2db20f7cc4815c72014773f3ec4681266978402d4bd35ca",
+      "bytes": 4899
+    },
+    "FormalRV/QParamSpecPPM/ClosedProductionSemantics.lean": {
+      "sha256": "8406c8c03d469e7f325dd0ad8fdd287bd2808975147216c953fec8c83e956a18",
+      "bytes": 6140
+    },
+    "FormalRV/QParamSpecPPM/CompilationChecks.lean": {
+      "sha256": "be585bb1e5c38ffe42f73a3f3369a47f82a5f9b673dfb8085a015fa8ca0149c0",
+      "bytes": 4523
+    },
+    "FormalRV/QParamSpecPPM/CompilerSyntaxReduction.lean": {
+      "sha256": "448a022f66c8eb42506ce0f878feb5170f6e22f49b0fc365669615251422de9f",
+      "bytes": 3456
+    },
+    "FormalRV/QParamSpecPPM/ConditionalApproximation.lean": {
+      "sha256": "65b9c30ee98782ea9c3e9241243f4569d02094dcd45dcffafe77481470f8f7dc",
+      "bytes": 2493
+    },
+    "FormalRV/QParamSpecPPM/ConditionalCapsule.lean": {
+      "sha256": "ede1072e23416ad61f5719744517be9a7346b81e60f37415deaf9ec05196e12b",
+      "bytes": 5935
+    },
+    "FormalRV/QParamSpecPPM/ConditionalFrameClosure.lean": {
+      "sha256": "fac464e5cfb26ddfa005e8039f21bc3480550c1736c81b2095f1119e3df7367b",
+      "bytes": 2559
+    },
+    "FormalRV/QParamSpecPPM/ContextualAllocation.lean": {
+      "sha256": "bf40078af565069223d3d732ac6d73dd5fc7ab35d0566697792d512dd58cf72a",
+      "bytes": 9397
+    },
+    "FormalRV/QParamSpecPPM/ErrorDefinitions.lean": {
+      "sha256": "fad9175077b3d0d93ed8a8687baf9a6e5a925e60ce2f1b1d318e2234cc4b5eed",
+      "bytes": 12819
+    },
+    "FormalRV/QParamSpecPPM/ErrorInputs.lean": {
+      "sha256": "0ad7a3bb271230d0c5e00879d7e1d1cc9cba1e441b66a7c088ff3b847724cb99",
+      "bytes": 5332
+    },
+    "FormalRV/QParamSpecPPM/ExactChannelBounds.lean": {
+      "sha256": "21ccc7bfe7918c3ca3235b50d2508b3334baa223b4da56389430cad0e183ff2c",
+      "bytes": 3860
+    },
+    "FormalRV/QParamSpecPPM/ExactLoop.lean": {
+      "sha256": "740ad917f11cf5698cebf996aae5f6a81be1c56cf0c854f17e4894efe685579b",
+      "bytes": 1959
+    },
+    "FormalRV/QParamSpecPPM/ExactRunComposition.lean": {
+      "sha256": "5c94e65511a1e66d385a9c1ff502582dfc4a059694b78e0ce31a4a16195c1eae",
+      "bytes": 4950
+    },
+    "FormalRV/QParamSpecPPM/ExactSourceSpec.lean": {
+      "sha256": "c8fc572b3e540454c61b6690a0661f176d3259094324210c78cfff30e1a2c310",
+      "bytes": 6983
+    },
+    "FormalRV/QParamSpecPPM/FlushCertificate.lean": {
+      "sha256": "2d31c6b6625602015e96feb7ba3bfcadfdf82f756f3a3bf30b1eee4ef402b612",
+      "bytes": 10449
+    },
+    "FormalRV/QParamSpecPPM/FoldInduction.lean": {
+      "sha256": "1cebb971e9513398e13e0d7b3577dccc141315c5394e75c75062118de175cf0b",
+      "bytes": 2560
+    },
+    "FormalRV/QParamSpecPPM/FrameDictionary.lean": {
+      "sha256": "318c86b4fad2ec05de8277bbc88c1c3db959e607fcada3624adc43fc63ca65f0",
+      "bytes": 9322
+    },
+    "FormalRV/QParamSpecPPM/FrameResourceSupport.lean": {
+      "sha256": "cb89cf341ba4338194f4468cda48c4639f0501052fc893ac9cd6fdb5a4d3ad99",
+      "bytes": 2753
+    },
+    "FormalRV/QParamSpecPPM/FreshRecordConsumption.lean": {
+      "sha256": "c70d8fcd6fdf2f69a68794d09c2d437bd7db5dbecf6f33b25aaede57023ea6d0",
+      "bytes": 3331
+    },
+    "FormalRV/QParamSpecPPM/FromQppm.lean": {
+      "sha256": "0090da21c1550350a119e9a85ec956307ebc533907b96a3d8cd036ccda1ea489",
+      "bytes": 5302
+    },
+    "FormalRV/QParamSpecPPM/GateDictionary.lean": {
+      "sha256": "1a86bd07161b7713721bd064ad49c7addbea03ae2d77b6ce008c4deef1b1cd34",
+      "bytes": 5745
+    },
+    "FormalRV/QParamSpecPPM/GateDictionaryBasic.lean": {
+      "sha256": "533cfb08d650b88c0365c46b01e667826f36533e8cbcb2850f632224fd452220",
+      "bytes": 4457
+    },
+    "FormalRV/QParamSpecPPM/GateDictionaryMatrices.lean": {
+      "sha256": "11cebeaae4bf5dbff239b35a5332844c89411b4efc49c1719a82e2330d0af873",
+      "bytes": 13507
+    },
+    "FormalRV/QParamSpecPPM/GateDictionaryPauli.lean": {
+      "sha256": "586a66618c7f583f9c88f89141cd9695e2435059d639afd1be509ba8959cbeb7",
+      "bytes": 8832
+    },
+    "FormalRV/QParamSpecPPM/GeneratedResourceColumn.lean": {
+      "sha256": "3d7841c4b147f970720b7797ffaa99bee5e2ae6ad5b8995549820cba392fd42f",
+      "bytes": 7216
+    },
+    "FormalRV/QParamSpecPPM/GenericFrameCapsule.lean": {
+      "sha256": "ed28273159730012fdc5038ddcd4a0c6a2a09abed89cf33583460cc7eddcd005",
+      "bytes": 5184
+    },
+    "FormalRV/QParamSpecPPM/GenericQuarterCapsule.lean": {
+      "sha256": "79b30b219e326f4522a488edd2b2ebce80b47a44f80efde15662854225d3f970",
+      "bytes": 7753
+    },
+    "FormalRV/QParamSpecPPM/GenericQuarterSupport.lean": {
+      "sha256": "0b11e271a9fa0994f8b03b6de838f5675c0d3f201aa9c593ec18319246ce54b9",
+      "bytes": 5136
+    },
+    "FormalRV/QParamSpecPPM/GenericRotationAllocation.lean": {
+      "sha256": "674682a2a3d5fe2a8c8d5859d4f592dd32905a02063a88fba9eed11b53d65fd5",
+      "bytes": 7906
+    },
+    "FormalRV/QParamSpecPPM/GenericTAllocation.lean": {
+      "sha256": "a221513e99a454cd300a32539e45fd5e4e5584dd1ecf1c28cd401cdb9b809431",
+      "bytes": 5941
+    },
+    "FormalRV/QParamSpecPPM/GenericTCapsule.lean": {
+      "sha256": "4209f58a941bd1d20a7cac2b62b9994621fd938e2de472ee9c7f11d8ce855f21",
+      "bytes": 8989
+    },
+    "FormalRV/QParamSpecPPM/GenericTLayout.lean": {
+      "sha256": "0b399c1c291e987792a3b3d8bc26ffdc87059d2cb5100ca7b13edc53956b8870",
+      "bytes": 5977
+    },
+    "FormalRV/QParamSpecPPM/GenericTSupport.lean": {
+      "sha256": "f019c18723afbe18cf1c9c00de308a5935f0b3dfb18d5c162fa8fa5a9ca33972",
+      "bytes": 5385
+    },
+    "FormalRV/QParamSpecPPM/GuardErasedFrame.lean": {
+      "sha256": "5e895080b35d8a3fda30f08dc381b64d7417b726b49b684695214e5dbf0e2307",
+      "bytes": 3688
+    },
+    "FormalRV/QParamSpecPPM/GuardErasedSpec.lean": {
+      "sha256": "1e06e18d4ae59b4602006692059e4215f0595f584d4cd2b3b0f283d3185a1845",
+      "bytes": 6329
+    },
+    "FormalRV/QParamSpecPPM/GuardedBranchDraft.lean": {
+      "sha256": "df9cd89113edc1bfd8bd684c2259553e73246e6e884fa73a059372c8fcabfe3e",
+      "bytes": 1876
+    },
+    "FormalRV/QParamSpecPPM/GuardedFullSpec.lean": {
+      "sha256": "b066974c679c08d0b9e78b7b0e15380cb8928267a797e641c35841ac7369e550",
+      "bytes": 9432
+    },
+    "FormalRV/QParamSpecPPM/GuardedOutcomeTransport.lean": {
+      "sha256": "a58f74da40366408d4fb9e7e91b4460b6bfb2c219765bdbb06c5179f02c5b48e",
+      "bytes": 7143
+    },
+    "FormalRV/QParamSpecPPM/GuardedProductionBounds.lean": {
+      "sha256": "c600f75caa747c8875ef38cbf472f47ba9b40ce56a0f95f9b0893fe77f3b0940",
+      "bytes": 1790
+    },
+    "FormalRV/QParamSpecPPM/GuardedProductionConditions.lean": {
+      "sha256": "6321e72ebaa837ca528415be32a2392849c531d182a4ff30b9c582413c6105ac",
+      "bytes": 5833
+    },
+    "FormalRV/QParamSpecPPM/GuardedProductionDraft.lean": {
+      "sha256": "3401e58a3fe78cde64a20af634145156a5962fb309d329106eb684a176947b57",
+      "bytes": 7040
+    },
+    "FormalRV/QParamSpecPPM/GuardedProductionFrontend.lean": {
+      "sha256": "c466f17c6c56b787522281f0563c791186e8ae17bfe2c23734f0e26793dc74df",
+      "bytes": 10266
+    },
+    "FormalRV/QParamSpecPPM/GuardedProductionGuards.lean": {
+      "sha256": "2363a514cf940d64752a4dca7e4e8b61547ad03e61527e78ff961c1b3f77b734",
+      "bytes": 1571
+    },
+    "FormalRV/QParamSpecPPM/GuardedProductionLoopH.lean": {
+      "sha256": "d801027c5ca9b8249108227025cf2256245d2ef2cc583c1d260c717677120d8f",
+      "bytes": 5092
+    },
+    "FormalRV/QParamSpecPPM/GuardedProductionOutcomes.lean": {
+      "sha256": "12433409a2743ccab70cd03989af3ccc79ae929e024db637d19b16ded5581ac6",
+      "bytes": 4792
+    },
+    "FormalRV/QParamSpecPPM/GuardedProductionReviewed.lean": {
+      "sha256": "1ca907ba0fd982b7bbcc8c9a767bd69926b1d3d416235d739b29622b89f92ea2",
+      "bytes": 7313
+    },
+    "FormalRV/QParamSpecPPM/GuardedProductionStructure.lean": {
+      "sha256": "d41730c669ee5c3bbf1764941be341bdad5b1a65ead7d7c974e759efb80a5201",
+      "bytes": 6162
+    },
+    "FormalRV/QParamSpecPPM/GuardedProgramBranches.lean": {
+      "sha256": "1a6053c6f71e1f043d531c8b3a8c6123d31561898e84f082f4c8a13a88927cc0",
+      "bytes": 4390
+    },
+    "FormalRV/QParamSpecPPM/GuardedRegionComposition.lean": {
+      "sha256": "3cc9393a3aaa6b46c5784dac7815da7ecc3ca76ad103bf5c5f701c613c519806",
+      "bytes": 13501
+    },
+    "FormalRV/QParamSpecPPM/GuardedSpecTransport.lean": {
+      "sha256": "d227e652cc2db6c55be3bd6c1f083162f038c3cc6bf28be44e84c33120dd35d7",
+      "bytes": 11010
+    },
+    "FormalRV/QParamSpecPPM/HCompilation.lean": {
+      "sha256": "c8def57d1304bcfe375ca36515fdd18b30a23744c7b4274768274225d56e707e",
+      "bytes": 5545
+    },
+    "FormalRV/QParamSpecPPM/HCompilerCertificate.lean": {
+      "sha256": "85de23f9d79ce4c97c76be254a6386f4119e6cb03442f7fccc197be82c051834",
+      "bytes": 20500
+    },
+    "FormalRV/QParamSpecPPM/InputLocality.lean": {
+      "sha256": "e482aa4139893c47c69527fe9cf8cb860d3b06966f7f5e008d3609beae5d2349",
+      "bytes": 7641
+    },
+    "FormalRV/QParamSpecPPM/JunkFoldSupport.lean": {
+      "sha256": "b9c67673f872c0e197ee4f8124bb616c66c74ec2b622f1920f2c5c73c08e3b71",
+      "bytes": 3573
+    },
+    "FormalRV/QParamSpecPPM/KernelSyntax.lean": {
+      "sha256": "0cecf825fe7cdd2a2096206d841b504b026bded9fc1c8e7fcfa77de19a40b304",
+      "bytes": 1241
+    },
+    "FormalRV/QParamSpecPPM/KetStabTransport.lean": {
+      "sha256": "5caaf7ac192c15d07f7ab1eb193df628da062216f25a79f73e2faca97d2ea35a",
+      "bytes": 6111
+    },
+    "FormalRV/QParamSpecPPM/LoweringComposition.lean": {
+      "sha256": "4fc6f9bb016537de18fbbb260bc4b42d37515350a295da36be65bdf99f746a37",
+      "bytes": 54638
+    },
+    "FormalRV/QParamSpecPPM/MeasurementCapsule.lean": {
+      "sha256": "0cb8c8d703610b7eb6a4120b57109c166f29a27622b6a25578d10b0a179694bb",
+      "bytes": 2792
+    },
+    "FormalRV/QParamSpecPPM/MeasurementPacket.lean": {
+      "sha256": "b011ddf2ac7ef6629c2ba7c5443bcb61d2433b82125da5ad2fb2b006ae08c281",
+      "bytes": 3481
+    },
+    "FormalRV/QParamSpecPPM/NamedCXAllocation.lean": {
+      "sha256": "547cc5665300fab125b73c00135810c1f379f84a106da325062027e1233d9d29",
+      "bytes": 3738
+    },
+    "FormalRV/QParamSpecPPM/NamedQuarterAllocation.lean": {
+      "sha256": "2905d3c26089777a4b87690603519ca95ede6bac7912b40e1ff148152d8fc1f5",
+      "bytes": 3574
+    },
+    "FormalRV/QParamSpecPPM/Obligation.lean": {
+      "sha256": "ae660451ff7a6dd55aa29007e6a7d7e69fe6e29b2373c31f8f460c03fe47307e",
+      "bytes": 17789
+    },
+    "FormalRV/QParamSpecPPM/OutcomeError.lean": {
+      "sha256": "ced06e7b15ff14be278c524c52bf579a1ef67a4e42b031fa8af173d2d25a783f",
+      "bytes": 8775
+    },
+    "FormalRV/QParamSpecPPM/OutcomeErrorEmission.lean": {
+      "sha256": "2bccd92df6728995a84879c2b5600e19ae33d5ad699580dde03608cb6ece97a2",
+      "bytes": 3036
+    },
+    "FormalRV/QParamSpecPPM/OutcomeErrorSurface.lean": {
+      "sha256": "7ea705d1c3a9275e46d543a7a4a93bca866930d328b9656fbb7d8506d6586fbd",
+      "bytes": 3750
+    },
+    "FormalRV/QParamSpecPPM/OutcomeForget.lean": {
+      "sha256": "c6cd08ed406b4cb54e308d56220e819fb59e7d3b38d7a1c720b762b093d48efb",
+      "bytes": 5658
+    },
+    "FormalRV/QParamSpecPPM/OutcomeTransfer.lean": {
+      "sha256": "76b7b88ebdc4d4e237f456834b904fcfaed49dca15311718215ea5b06057521a",
+      "bytes": 7752
+    },
+    "FormalRV/QParamSpecPPM/PPMCompileNorm.lean": {
+      "sha256": "ba6614927f1a85bb74fdf256ddbab7a25768191dbada77d5373c7af5c2070023",
+      "bytes": 3968
+    },
+    "FormalRV/QParamSpecPPM/PendingApproximation.lean": {
+      "sha256": "c41c50ba0705533b47b380e47d53e2cf10f86844473b2d9f335223fa223055e8",
+      "bytes": 8726
+    },
+    "FormalRV/QParamSpecPPM/PendingCertificate.lean": {
+      "sha256": "b0a80b29c62235286e60685190a8718541cbd640c40ce427456635d0273bc182",
+      "bytes": 24818
+    },
+    "FormalRV/QParamSpecPPM/PendingCertifiedSpec.lean": {
+      "sha256": "8a02a45ffaeae57b9f900d0e1aa059ae8b6479b530c9affd26c6a7935499cabf",
+      "bytes": 6981
+    },
+    "FormalRV/QParamSpecPPM/PendingCompiler.lean": {
+      "sha256": "aa7212cbe484886a793cca8a4fa7c29825704bb72d9e8c7e0831d93a86e56c18",
+      "bytes": 9854
+    },
+    "FormalRV/QParamSpecPPM/PendingExact.lean": {
+      "sha256": "a4463d412bd92d2534842df176eaec5b4242516748cb735dc6645e9b068ede47",
+      "bytes": 2475
+    },
+    "FormalRV/QParamSpecPPM/PostconditionLocality.lean": {
+      "sha256": "1a06f749768d10aa381e05daddbdad490393cedcf162d0d1337cfd760cbbad7f",
+      "bytes": 4511
+    },
+    "FormalRV/QParamSpecPPM/PrimitiveInterval.lean": {
+      "sha256": "24d1c977e8b82c2c4bcbf11d0c16649984fb34bf75756017b46100b66d11244b",
+      "bytes": 4894
+    },
+    "FormalRV/QParamSpecPPM/PrimitiveItemsCertificate.lean": {
+      "sha256": "9f43bdfbd0fb97bfd280a2891488ce8f4b8305556b0653d6da67df9701f32225",
+      "bytes": 3910
+    },
+    "FormalRV/QParamSpecPPM/PrimitiveItemsRegion.lean": {
+      "sha256": "eb41e5145f1bdffb3aa94a162664328e9b77eb18bdb36c48baa7c4262a57d3f7",
+      "bytes": 4743
+    },
+    "FormalRV/QParamSpecPPM/PrimitiveRelocation.lean": {
+      "sha256": "0cfd18d266227998c85022280d249dea4e990a856b7d49fc3b04b2b56a6f6dfd",
+      "bytes": 5191
+    },
+    "FormalRV/QParamSpecPPM/PrimitiveRotation.lean": {
+      "sha256": "bacd6494b20b66d179d990a19d7e8a877bc887a49534a00d9deb3899c880abe1",
+      "bytes": 7724
+    },
+    "FormalRV/QParamSpecPPM/PrimitiveRotationFrame.lean": {
+      "sha256": "c0b907c4bfa5668d09af912604ea287dae91a034c3e5e1f1c02c9fcdc93f542a",
+      "bytes": 4868
+    },
+    "FormalRV/QParamSpecPPM/PrimitiveRotationSupport.lean": {
+      "sha256": "8b820ef1507d453e6ac2e367d834d376605489f3a57ba393807f7c1cc0b10726",
+      "bytes": 5283
+    },
+    "FormalRV/QParamSpecPPM/PrimitiveRunAllocation.lean": {
+      "sha256": "fc531f3c7a9705a3fa59ebb246e884e62616b305883c56fb70d747d8a54c69bf",
+      "bytes": 5023
+    },
+    "FormalRV/QParamSpecPPM/PrimitiveRunAmplification.lean": {
+      "sha256": "26c71557e21e0e20db3c674aac42f2f9dd708493645e7ffc1ef0ba147c5e5dc7",
+      "bytes": 5860
+    },
+    "FormalRV/QParamSpecPPM/PrimitiveRunCertificate.lean": {
+      "sha256": "9e2bb111635ae970dfc09321672abd06c032b1c9e5a0ad5701bfc54967323f9b",
+      "bytes": 6447
+    },
+    "FormalRV/QParamSpecPPM/PrimitiveRunCompiler.lean": {
+      "sha256": "ad6875ea35d7450d450e3dfd30b05c3632849e0e96d9c4ce203fb838e628e199",
+      "bytes": 3165
+    },
+    "FormalRV/QParamSpecPPM/PrimitiveRunFrame.lean": {
+      "sha256": "6ac604b33b44a9b8f3bb6bc563bbdc82933c093154c9f734dfa2fb9db162e623",
+      "bytes": 2603
+    },
+    "FormalRV/QParamSpecPPM/PrimitiveRunRegion.lean": {
+      "sha256": "337d553e220f766e1e56dc3fbd919258d19e7c551c044fd9e3b30e95a54b8d47",
+      "bytes": 5705
+    },
+    "FormalRV/QParamSpecPPM/PrimitiveRunResources.lean": {
+      "sha256": "b1c0d79d3d3f7c3d4c9917148cd4d41daaea28551008fac724ee5111df811b89",
+      "bytes": 6836
+    },
+    "FormalRV/QParamSpecPPM/ProductionCompile.lean": {
+      "sha256": "60fca90569d4b055ef0b0530a686fadb04a6f722469f7351b128e3fc18e84833",
+      "bytes": 2446
+    },
+    "FormalRV/QParamSpecPPM/ProductionConditions.lean": {
+      "sha256": "003e23794eba3f3fe17580b5fab316054f381eb39d31586fb6c0715ef3a20bae",
+      "bytes": 3048
+    },
+    "FormalRV/QParamSpecPPM/ProductionDraft.lean": {
+      "sha256": "ef7244dda8a657d23657f67fbe9c38df22a62860c4b209cca9cd03ea6017b673",
+      "bytes": 8620
+    },
+    "FormalRV/QParamSpecPPM/ProductionDraftStructure.lean": {
+      "sha256": "38c1990a8b8db41c3ae0503f6078bc006e98d2fc140ff54eb4344a00423dc681",
+      "bytes": 9406
+    },
+    "FormalRV/QParamSpecPPM/ProductionFrontend.lean": {
+      "sha256": "28d719a67e500d40829a93a283e0a4e50af603b494a4a2bd482525bf8661d556",
+      "bytes": 10127
+    },
+    "FormalRV/QParamSpecPPM/ProductionFrontendSpec.lean": {
+      "sha256": "396e9d38888254f0fa4d11f37822ac69798b327eb18a8bef564aba8628d3e385",
+      "bytes": 4268
+    },
+    "FormalRV/QParamSpecPPM/ProductionReflection.lean": {
+      "sha256": "bf2207144359d1d61a5ce26cc8f6bd611607e7b7a91fca6a03e00a164fb9114e",
+      "bytes": 1943
+    },
+    "FormalRV/QParamSpecPPM/ProductionSavedFrontend.lean": {
+      "sha256": "2b7196e588b07b43ba837c8afcf4f72b1370a4610cbb337f78d9cb4498db4b71",
+      "bytes": 7966
+    },
+    "FormalRV/QParamSpecPPM/QuarterFrameClosure.lean": {
+      "sha256": "9e61268498e4e0cca9bd07b42d0498de5a6eb3cd935c2f1bf4ce7515ea880ca1",
+      "bytes": 6751
+    },
+    "FormalRV/QParamSpecPPM/RegionComposition.lean": {
+      "sha256": "d590682c05ae3785e8a80e5ccf7f15fd2c51e65f51bf0bf86ee58044bfb867e3",
+      "bytes": 5320
+    },
+    "FormalRV/QParamSpecPPM/ReservedCostFold.lean": {
+      "sha256": "75babdff044aca6ab2cf5104cc00d2a9e1c4dd71134d029b928cf46ee1c57a61",
+      "bytes": 4550
+    },
+    "FormalRV/QParamSpecPPM/ResetAmplification.lean": {
+      "sha256": "44de605e16156ba418e303e5bdc2b2cf546191618d65c9814162baf8c5c0ca3c",
+      "bytes": 2448
+    },
+    "FormalRV/QParamSpecPPM/ResolvedFullSpec.lean": {
+      "sha256": "e428bd0bd4710a7c9493d48a5857e4e1dad8c9ba760c9e681562222329f43cf6",
+      "bytes": 8029
+    },
+    "FormalRV/QParamSpecPPM/ResourceAmplification.lean": {
+      "sha256": "7b2b729279372c23fcb8911ec5df9de468bcc5894cf1b37bbe217d7f18f1a6d9",
+      "bytes": 3907
+    },
+    "FormalRV/QParamSpecPPM/ResourceAmplificationBounds.lean": {
+      "sha256": "27519fd470505e5898a305ad53e17ebfc812ee547045f08a95f5e270685990b4",
+      "bytes": 6179
+    },
+    "FormalRV/QParamSpecPPM/ResourceColumn.lean": {
+      "sha256": "4ca0f57e144aa88706891655cfaf0962a5603d886b31173847206cff362d6992",
+      "bytes": 9251
+    },
+    "FormalRV/QParamSpecPPM/ResourceCommutation.lean": {
+      "sha256": "432f1236b3b265993fd9ae92d4f444260449e928eade7f2b18192233bb600f57",
+      "bytes": 3062
+    },
+    "FormalRV/QParamSpecPPM/ResourceDerivationSoundness.lean": {
+      "sha256": "871f551717b23e37e2515edbdbac0c6387aa9248b09219104dda927ed51d1c2a",
+      "bytes": 9698
+    },
+    "FormalRV/QParamSpecPPM/ResourceExpressions.lean": {
+      "sha256": "4bd158dfe63a1b9e9216e9fb27226b8a7ab10ee69a378daa11827846e6c67a74",
+      "bytes": 9903
+    },
+    "FormalRV/QParamSpecPPM/ResourceIndexSoundness.lean": {
+      "sha256": "37485b22068515749dd1efa5de98fc3147c8ba044623380d01b506352ba2b8d7",
+      "bytes": 6909
+    },
+    "FormalRV/QParamSpecPPM/ResourceInputScope.lean": {
+      "sha256": "07c949dcf8b3a77af13e295229a3fd1135b99685be6ba51033b52aec10d0af9e",
+      "bytes": 7275
+    },
+    "FormalRV/QParamSpecPPM/ResourceLocal.lean": {
+      "sha256": "995d36ee018c673837a0472c9afcd99be6e23cb1ee114e8e2740b4a6e3b188fe",
+      "bytes": 14202
+    },
+    "FormalRV/QParamSpecPPM/ResourceUsage.lean": {
+      "sha256": "31e370a954ce201db0205bce90d2661d62dbf24ef3df5c6a0ac25802038116ff",
+      "bytes": 6564
+    },
+    "FormalRV/QParamSpecPPM/RetainedConditionalFrame.lean": {
+      "sha256": "9ce2c527bd8345b509b2543c76eb7cace088535292d016173db4d0eabca20028",
+      "bytes": 8751
+    },
+    "FormalRV/QParamSpecPPM/RetainedFramePacket.lean": {
+      "sha256": "5c94d3fe68f816e1b1a1344f7446caaef0f4d7568f35d9d21097fccf912b8c6e",
+      "bytes": 6400
+    },
+    "FormalRV/QParamSpecPPM/RotationPlacement.lean": {
+      "sha256": "8bc7297917fa7ba287a1a98fe8d83997ebe50f3821b056f0df719d3e5d4a9670",
+      "bytes": 3448
+    },
+    "FormalRV/QParamSpecPPM/RunCertificateProducer.lean": {
+      "sha256": "91425fe756dfa933d2c9c6314499ad7acd7e6b5c852aad20a317fed509df2184",
+      "bytes": 13131
+    },
+    "FormalRV/QParamSpecPPM/RunDictionary.lean": {
+      "sha256": "4f2a499702a7ffadba98acb0e3101be5bac4fc24c07c103f7161ec7f0e2a7901",
+      "bytes": 4604
+    },
+    "FormalRV/QParamSpecPPM/RzDictionary.lean": {
+      "sha256": "907dde61a9c2686243041254b5d3184fa618b3cd64eb8dd20cc5049c070bf2de",
+      "bytes": 7418
+    },
+    "FormalRV/QParamSpecPPM/RzLadderPacket.lean": {
+      "sha256": "3c9db7484d0be099bd0f9da8cf50275b37e26ced390a1d4101f5fd102c3ccaf4",
+      "bytes": 4177
+    },
+    "FormalRV/QParamSpecPPM/RzTruncationPacket.lean": {
+      "sha256": "2de3cbf3866b1fb8cc2874e4381b7351c6148b11ff9ece46e330654d84b72c9c",
+      "bytes": 5164
+    },
+    "FormalRV/QParamSpecPPM/SSAReservation.lean": {
+      "sha256": "244aa9f1604103df80c95035d616fb29efb0878f48234e3c53ca66b0a6b973f9",
+      "bytes": 8088
+    },
+    "FormalRV/QParamSpecPPM/ScopedApproximateSpecTransport.lean": {
+      "sha256": "ca7f398830751db7adbf02d82fc27dddc438066b98b236f0f13259348fd45638",
+      "bytes": 7883
+    },
+    "FormalRV/QParamSpecPPM/ScopedCallBoundary.lean": {
+      "sha256": "486bfc09a30c96433bdc0ed75e18a5acaf41e465603296cb9dc5585d72c75fe6",
+      "bytes": 4524
+    },
+    "FormalRV/QParamSpecPPM/ScopedCheckedRun.lean": {
+      "sha256": "c6cf1e9878a0bbd3ebc59e6769d18c06508b9bbea0facfd6e20dc2571ca0dc07",
+      "bytes": 8245
+    },
+    "FormalRV/QParamSpecPPM/ScopedCheckedRunBackward.lean": {
+      "sha256": "4988ccd2011246e6e4980df3d89df194c6cdac46dc44c23d5cc3befbb81b5784",
+      "bytes": 5527
+    },
+    "FormalRV/QParamSpecPPM/ScopedCheckedRunEndpoint.lean": {
+      "sha256": "f62f3a4dc2699bc028dbe067b64a60811c8d4db61333a777bef6853b36a0a15f",
+      "bytes": 3154
+    },
+    "FormalRV/QParamSpecPPM/ScopedCheckedRunIntervals.lean": {
+      "sha256": "28e6f99b6f4c3a92edd77acfe6630775f7f1dd1a5d05104762308c4aaba98015",
+      "bytes": 5293
+    },
+    "FormalRV/QParamSpecPPM/ScopedCheckedRunLoops.lean": {
+      "sha256": "118975fa268b65afb6f9bfd90861cda4ff213216ddcb41fb3c4eca93e515eb73",
+      "bytes": 9670
+    },
+    "FormalRV/QParamSpecPPM/ScopedExactSpecTransport.lean": {
+      "sha256": "d7d0065074ab66ec9f443d8383ea343f48dc4cfceaeb9895b8b977074ca25378",
+      "bytes": 7313
+    },
+    "FormalRV/QParamSpecPPM/ScopedFromQppm.lean": {
+      "sha256": "fa82ebd879c0c1d52ec3d5509a75ca272a909c16558505aeb281ff69bb160b23",
+      "bytes": 1864
+    },
+    "FormalRV/QParamSpecPPM/ScopedGuardedLoopH.lean": {
+      "sha256": "162a321cb624139df1a808f6a0a740233bedf7b382fccf610a84727d661ae589",
+      "bytes": 6167
+    },
+    "FormalRV/QParamSpecPPM/ScopedGuardedLoops.lean": {
+      "sha256": "2ff895fff8c77d06d18d56cc60a18eba34af7ae2d05b79c8781152ebc2e29075",
+      "bytes": 6096
+    },
+    "FormalRV/QParamSpecPPM/ScopedGuardedPacket.lean": {
+      "sha256": "ba11c0918157c49613b19a6620e286b08872ac2af03a9a003d8a60b1dff7f8a6",
+      "bytes": 5907
+    },
+    "FormalRV/QParamSpecPPM/ScopedInterpretation.lean": {
+      "sha256": "3a34d37fa21644417a8c9c8f68cbafa441768d2c338ef3e803cbc7a44d589baa",
+      "bytes": 5432
+    },
+    "FormalRV/QParamSpecPPM/ScopedOutcomeTransport.lean": {
+      "sha256": "b54159da92b11aef85c702cc208b1cb8b1d188fe855f449b0012749775ef7565",
+      "bytes": 6722
+    },
+    "FormalRV/QParamSpecPPM/ScopedPacketProducer.lean": {
+      "sha256": "63648a68a9821e4186b9599c4eaf2d9c36fdbafe89d1dba334d652d099924680",
+      "bytes": 17343
+    },
+    "FormalRV/QParamSpecPPM/ScopedPrimitiveRotation.lean": {
+      "sha256": "5b8c4deca5ca87f291f2452e523524ccb94d5ca5f3ce9236f41df792fada28b6",
+      "bytes": 6739
+    },
+    "FormalRV/QParamSpecPPM/ScopedPrimitiveSyntax.lean": {
+      "sha256": "341f3b33edbd0c9eed1bef598ad72bcabdcb9abd69f3ba892fa81e1a621ae930",
+      "bytes": 4009
+    },
+    "FormalRV/QParamSpecPPM/ScopedProducedCalls.lean": {
+      "sha256": "87a6e5ff911f9b77f16fae72c47bd2341cc20ae58339e53f8daa2682f3502fb9",
+      "bytes": 1989
+    },
+    "FormalRV/QParamSpecPPM/ScopedProducedSpec.lean": {
+      "sha256": "7583d3b48fa5a0325b5d2c7e4a6af6fa1bb3a51e41454de64c01ac5d9fd4b1d8",
+      "bytes": 5788
+    },
+    "FormalRV/QParamSpecPPM/ScopedProductionBounds.lean": {
+      "sha256": "9f69b190e623346b744ef5ca3e6ec51fe25ad232d0bc29931c5ababb31108d36",
+      "bytes": 1362
+    },
+    "FormalRV/QParamSpecPPM/ScopedProductionCore.lean": {
+      "sha256": "cc973d79a9b9d5fcd75cb326044ac223bae50a0d058abece71d28fd23ad1e4e4",
+      "bytes": 5761
+    },
+    "FormalRV/QParamSpecPPM/ScopedProgramBranches.lean": {
+      "sha256": "1def695e2d4f85932278f94dcc5988d0f3ccd5a479a5c8cc19508ab747aaed26",
+      "bytes": 8633
+    },
+    "FormalRV/QParamSpecPPM/ScopedProgramComposition.lean": {
+      "sha256": "bb0a53e52708fe8e63396d04a7adbacda39b93c04b49e90c04726ef90a08efbb",
+      "bytes": 8880
+    },
+    "FormalRV/QParamSpecPPM/ScopedProgramLoops.lean": {
+      "sha256": "ef379035c641dddc9811c47e45c6f087d78b6c07deb73d9726fe0eafb7f2f9f6",
+      "bytes": 8751
+    },
+    "FormalRV/QParamSpecPPM/ScopedRunAccounting.lean": {
+      "sha256": "4db498a30181e1d0159d5a525e2006d16d556c55d6cd99dd24cf922b94ad1829",
+      "bytes": 2991
+    },
+    "FormalRV/QParamSpecPPM/ScopedRunAllocation.lean": {
+      "sha256": "e87a9b553fb19fc6f9f2b774243a3de30fb8d4672d45ae03ddad69e18b6d99d1",
+      "bytes": 7047
+    },
+    "FormalRV/QParamSpecPPM/ScopedRunIntervals.lean": {
+      "sha256": "63773310782bfe6347857c6d535e81b6b8ad42a92c3e49ebc6418d06c0d135dc",
+      "bytes": 5756
+    },
+    "FormalRV/QParamSpecPPM/ScopedRunPositions.lean": {
+      "sha256": "dd3b0d5b6e0e0a28316132bec1b04f0d9ba85cc06f9e83fcf911eaa54ac8c19c",
+      "bytes": 3463
+    },
+    "FormalRV/QParamSpecPPM/ScopedSSAConditions.lean": {
+      "sha256": "d9293dfe41b330f48edf9545f951540c01867f0cebc20e9029fc50ccef1294fc",
+      "bytes": 1225
+    },
+    "FormalRV/QParamSpecPPM/ScopedStructuralCall.lean": {
+      "sha256": "fa8a016b3a5c21d036295a207f3c4f8c12e826bf2b594ce4f52a9a975165dabb",
+      "bytes": 2746
+    },
+    "FormalRV/QParamSpecPPM/SelectedBranchDraft.lean": {
+      "sha256": "639fd64c1185e79a67bf52bf87bda137e1f7f4144550c2c8e6adfb8c24d39cc1",
+      "bytes": 2047
+    },
+    "FormalRV/QParamSpecPPM/SelectedProgramBranches.lean": {
+      "sha256": "4ed9bf29c204221fa0ca6e0ac1ec8f6e88ece2a54cbea1a1e624f47df141372a",
+      "bytes": 5674
+    },
+    "FormalRV/QParamSpecPPM/SignedProductExchange.lean": {
+      "sha256": "f5ca88b1b501ad3e071779eaee9624af3f78b56b47c262aef36081475f003e08",
+      "bytes": 7244
+    },
+    "FormalRV/QParamSpecPPM/SingleZMeasurement.lean": {
+      "sha256": "f67cd7c07c6b97e7afc589816a90957e58760f26b9ca4f854315030474a13bec",
+      "bytes": 3971
+    },
+    "FormalRV/QParamSpecPPM/SourceCallSubstitution.lean": {
+      "sha256": "236e385789c6608949ddcd957bdc13f9316aba4e8565e7e876a035968e86b325",
+      "bytes": 4977
+    },
+    "FormalRV/QParamSpecPPM/SourceExecution.lean": {
+      "sha256": "bfc0a95f3de31eeb941dcf3872a1f2f72e4f2fb949236a4d2185843425056cf2",
+      "bytes": 6653
+    },
+    "FormalRV/QParamSpecPPM/SourceReadOnlyRun.lean": {
+      "sha256": "1dcc7edf538caef9bc33386188b49ce44619ad3262d39b974ccda8067e5c250a",
+      "bytes": 1266
+    },
+    "FormalRV/QParamSpecPPM/SourceRunGrouping.lean": {
+      "sha256": "0ec35244a2d8f528f60e6463af50f6cf61608ec1c5043116580359d9388d31de",
+      "bytes": 2026
+    },
+    "FormalRV/QParamSpecPPM/SourceScopedSubstitution.lean": {
+      "sha256": "8de7311eb8d44db781c9bf955542add2f7d69c103ab3dc98b5731787e943ecfc",
+      "bytes": 6939
+    },
+    "FormalRV/QParamSpecPPM/SourceSequenceAssociation.lean": {
+      "sha256": "78380cc4d24b3701611133f1f35f5515255727a5af90f6263dc3c78bea398365",
+      "bytes": 7105
+    },
+    "FormalRV/QParamSpecPPM/SourceWriteSupport.lean": {
+      "sha256": "1690639e76cb2d73135d2ef794daf31e4a49a902f25dc6a9a31ec52999dc972c",
+      "bytes": 10294
+    },
+    "FormalRV/QParamSpecPPM/Spec.lean": {
+      "sha256": "3f7d167072721019539f1a09f7e1c9da3cc96d30cce45f3838c8c6d5db426d18",
+      "bytes": 10726
+    },
+    "FormalRV/QParamSpecPPM/SpecErrorCongruence.lean": {
+      "sha256": "e2db5855a2fd991a7330372b41dec4e2580f89f9d0292f31b1470fd1dabf84bd",
+      "bytes": 1650
+    },
+    "FormalRV/QParamSpecPPM/SpecErrorEmission.lean": {
+      "sha256": "e78ad5ad0b9d7b26e4a2cf71d85bd7fcdbb6db610e3fcb48245f7100dad70770",
+      "bytes": 8959
+    },
+    "FormalRV/QParamSpecPPM/SpecErrorProbability.lean": {
+      "sha256": "a2db9c3fe84ac9398dc2c8e94ab71400696f49cd179729cefa3b19a312377c25",
+      "bytes": 2704
+    },
+    "FormalRV/QParamSpecPPM/SpecErrorReflection.lean": {
+      "sha256": "2dcb0b3988c89d5cb502f182494bad345feb4b1a23bd0bcb6e950218f1649f91",
+      "bytes": 6190
+    },
+    "FormalRV/QParamSpecPPM/SpecErrorResolved.lean": {
+      "sha256": "8f3e0c0f86770523e49c7d4dfbfc8336728056ebe5a25c240851f5aad70dbbd5",
+      "bytes": 12332
+    },
+    "FormalRV/QParamSpecPPM/SpecErrorSurface.lean": {
+      "sha256": "bd71392bb22962f7cb4ad516b016ad056795bb1730d66b7a47ebc42e3daf87cc",
+      "bytes": 12596
+    },
+    "FormalRV/QParamSpecPPM/SpecParse.lean": {
+      "sha256": "fc9cffbf6df5c97a6d920bf12f58114c4da72587df54c236d79796421ddcaee4",
+      "bytes": 22971
+    },
+    "FormalRV/QParamSpecPPM/SpecSyntaxEquality.lean": {
+      "sha256": "c87ec8729e38100ddb2d11ed97412f83b2f40c76849f3942e7c94157115d987a",
+      "bytes": 3629
+    },
+    "FormalRV/QParamSpecPPM/StructuralApproximation.lean": {
+      "sha256": "325515ebd8d9f501586e3c64c03c749021a9f7062e43f290a720c53116e0289a",
+      "bytes": 15556
+    },
+    "FormalRV/QParamSpecPPM/StructuralCertificate.lean": {
+      "sha256": "61234e4f9742536d25c9ae03cac4a5a05780b173be1076ff6c0366c2fb2f4832",
+      "bytes": 9217
+    },
+    "FormalRV/QParamSpecPPM/SymbolicAccess.lean": {
+      "sha256": "947070b063dcfe8a5fbd74e74aeb00c2fc7554854b38d108397d7ebc8614b560",
+      "bytes": 7093
+    },
+    "FormalRV/QParamSpecPPM/SymbolicPauliExchange.lean": {
+      "sha256": "44a04edd2bed26ef7628576044e67af81e9ea3951a42ae2db93f115634a59b76",
+      "bytes": 7862
+    },
+    "FormalRV/QParamSpecPPM/TFrameClosure.lean": {
+      "sha256": "479213ef57d65435d1b7a11641cfee6422750cb61238d05ccdb020604bc341c6",
+      "bytes": 5403
+    },
+    "FormalRV/QParamSpecPPM/TResourceAmplification.lean": {
+      "sha256": "55a43faf4adc082c21558b0774a324d755143c9f7c4f5625d0e49e8bec1a536a",
+      "bytes": 4831
+    },
+    "FormalRV/QParamSpecPPM/TargetSequenceCut.lean": {
+      "sha256": "24e108252ec56c52842bb7a4a0f5c6f470db3c01a6b6d3c76410a20319e3bf15",
+      "bytes": 1978
+    },
+    "FormalRV/QParamSpecPPM/XRotationCapsules.lean": {
+      "sha256": "67250b360cd88fe21d1026c9b53bbf9cd6bfe0af79b901c444348edddc891f32",
+      "bytes": 6003
+    },
+    "FormalRV/Resource/GateCount.lean": {
+      "sha256": "7ed5780ac5af9c45882e3b42030083050c06fd8928cb892fe68216367df558f6",
+      "bytes": 6618
+    },
+    "FormalRV/Resource/PPMCount.lean": {
+      "sha256": "b41530ae0f05f3ff3b77820777ed01f6bb63984c332a35b9a599e023081c93d7",
+      "bytes": 4845
+    },
+    "FormalRV/Resource/RotationCount.lean": {
+      "sha256": "fd5a069fa5220422a4ed2d3d7449016993d9c4c853ea23ee5bc1021053f611d5",
+      "bytes": 5238
+    },
+    "FormalRV/Shor/CFS/CoherentControl.lean": {
+      "sha256": "f83bb630f135d03b94cabe1d775509d399f560f35a85ad334a5546e3404917b9",
+      "bytes": 9183
+    },
+    "FormalRV/Shor/EGatePPMLowering.lean": {
+      "sha256": "611e7145c5663a2823e351182588992213adeaf2d6db1c26bbab8e476c563fcf",
+      "bytes": 16517
+    },
+    "FormalRV/Shor/EGateShift.lean": {
+      "sha256": "649118456fbf3ea52e2f633e5576eff2a5b404f942ec858ad40af95b3c7d5a7e",
+      "bytes": 5829
+    },
+    "FormalRV/Shor/EGateToUnitaryBridge.lean": {
+      "sha256": "ab12709559f4a55dda8fe715897b9ba04f9d57c31192d74cf364beb979692b5b",
+      "bytes": 18361
+    },
+    "FormalRV/Shor/GidneyInPlace/Gate/Def/GateReversible.lean": {
+      "sha256": "b68629bb646d712a7e07bd2e10bba4382c70b4828ddae8ba621179b6a9068eec",
+      "bytes": 5788
+    },
+    "FormalRV/Shor/MainAlgorithm.lean": {
+      "sha256": "e5e06d987fbe960c7ac679b512eea3a37db66fdc1cf0d67046d7e3fe868fba61",
+      "bytes": 1261
+    },
+    "FormalRV/Shor/MainAlgorithm/ContinuedFractionBridge.lean": {
+      "sha256": "6b2a4207e0e83c084f49c0759375945c3561a16cc50c5827fa393f6aa1f3b263",
+      "bytes": 940
+    },
+    "FormalRV/Shor/MainAlgorithm/ContinuedFractionBridge/CFAuxDepthMatching.lean": {
+      "sha256": "af50cf6b631401acf05d828ea6750b927920bb6a296792fbc6cc7742bf7d766f",
+      "bytes": 10633
+    },
+    "FormalRV/Shor/MainAlgorithm/ContinuedFractionBridge/CFAuxStreamMatchingStrong.lean": {
+      "sha256": "e38beffe4bc7e04678c286e3854a5ffa340657f29ad5f6a8382aa34a361a69a4",
+      "bytes": 10657
+    },
+    "FormalRV/Shor/MainAlgorithm/ContinuedFractionBridge/ConvergentBoundsAndOrder.lean": {
+      "sha256": "08164c1232c8622aee0f243b0615fde0edc88887545cd1088e1b74aff6006e78",
+      "bytes": 13245
+    },
+    "FormalRV/Shor/MainAlgorithm/ContinuedFractionBridge/ConvergentRecurrence.lean": {
+      "sha256": "3831e471f9c9015a9f6fea87c3fc607933b7476a33dc28239cc1ebe1e8553448",
+      "bytes": 8006
+    },
+    "FormalRV/Shor/MainAlgorithm/ContinuedFractionBridge/EuclideanTerminationEquivalence.lean": {
+      "sha256": "48116abec6f7efb10a343d6c1f93ba5ae618be5298e95317a65c2826b99ef5e9",
+      "bytes": 8889
+    },
+    "FormalRV/Shor/MainAlgorithm/ContinuedFractionBridge/MathlibDenominators.lean": {
+      "sha256": "77e32e4704b370c001b6c5369586783fe09cdaad3d782e27413a955c7afd8212",
+      "bytes": 15243
+    },
+    "FormalRV/Shor/MainAlgorithm/ContinuedFractionBridge/MathlibOFPostStep.lean": {
+      "sha256": "eaa40c8e2d654dcafd44d41dfdc014e3fbf8b5c7c04ee36154ed2bb2fb06c92e",
+      "bytes": 5495
+    },
+    "FormalRV/Shor/MainAlgorithm/ContinuedFractionBridge/OFPostStepValues.lean": {
+      "sha256": "2dc8838ae8b1351e5f5b01f6230d53ddad67cf082c0a9058494e94cd443c8cc0",
+      "bytes": 3189
+    },
+    "FormalRV/Shor/MainAlgorithm/PostProcessingAndMeasurement.lean": {
+      "sha256": "16af3bc1293b0e34dd6b1b1b9de256763b64378ff60cd41f0210eebc654dade1",
+      "bytes": 888
+    },
+    "FormalRV/Shor/MainAlgorithm/PostProcessingAndMeasurement/EuclideanIterationBoundsAndGcd.lean": {
+      "sha256": "a068896049f791479fffaf309b10138c06e12f29e1a6719418cfcddc499a5bfd",
+      "bytes": 15726
+    },
+    "FormalRV/Shor/MainAlgorithm/PostProcessingAndMeasurement/OFPostStepNatEqualities.lean": {
+      "sha256": "f5e5f76a28f061eb6ffdfda02a3b4e3f297d5a86fc71f1bd490081015162b84b",
+      "bytes": 8609
+    },
+    "FormalRV/Shor/MainAlgorithm/PostProcessingAndMeasurement/PartialMeasurementBasis.lean": {
+      "sha256": "4b410365915a56181741cf9a6db50d452b01dec9b7c153f1979aa20f821b8199",
+      "bytes": 8215
+    },
+    "FormalRV/Shor/MainAlgorithm/PostProcessingAndMeasurement/PartialMeasurementOrthogonalSum.lean": {
+      "sha256": "1ed0230d1b8d206cec1ec8c1348f07d8490176ad4aef90b10e6362ff63add71e",
+      "bytes": 7968
+    },
+    "FormalRV/Shor/MainAlgorithm/PostProcessingAndMeasurement/QPEMMICorrectFromOrbit.lean": {
+      "sha256": "c70693cb528e2a623066687c563b91edcbd7aea89a5bdc92dcd255ff308234e3",
+      "bytes": 10887
+    },
+    "FormalRV/Shor/MainAlgorithm/PostProcessingAndMeasurement/RFoundExactRationalCase.lean": {
+      "sha256": "4e3ff8a0510c7f0780cdd7034f18cf13333c1216c2a5e47a4ea98effd211982c",
+      "bytes": 10848
+    },
+    "FormalRV/Shor/MainAlgorithm/PostProcessingAndMeasurement/RFoundGenericAndAssembly.lean": {
+      "sha256": "c8a80ad02f9148b90ef5169086070ff28b35831261516ab1a6c66d76a1f928ef",
+      "bytes": 11979
+    },
+    "FormalRV/Shor/MainAlgorithm/QuantumAndContinuedFractions.lean": {
+      "sha256": "138db1638f4f6127a08e0e525a0ed4afd9d8502b310c75ab894fb65d9d919cc8",
+      "bytes": 1029
+    },
+    "FormalRV/Shor/MainAlgorithm/QuantumAndContinuedFractions/ContinuedFractionBridgeAndOrderFinding.lean": {
+      "sha256": "a2dadd94b02435e0dea542fec962257e8407a7420d39af46fedf5b090dc428e7",
+      "bytes": 7632
+    },
+    "FormalRV/Shor/MainAlgorithm/QuantumAndContinuedFractions/ContinuedFractionInvariants.lean": {
+      "sha256": "df62704f39ea218d1f3e7897c9ef449f86bca374602419946098f43a36977096",
+      "bytes": 11083
+    },
+    "FormalRV/Shor/MainAlgorithm/QuantumAndContinuedFractions/GenContFractIntegerValued.lean": {
+      "sha256": "d0a42a9ccbccbeba37d43e4578c8a8caf4b590ed6e1aa1c1d14af125d71870e1",
+      "bytes": 8777
+    },
+    "FormalRV/Shor/MainAlgorithm/QuantumAndContinuedFractions/KhinchinConvergentRecovery.lean": {
+      "sha256": "e0bbed5de279a9828baf76eabc9035e868f5a2cbda64338b74424be6ffeae143",
+      "bytes": 7118
+    },
+    "FormalRV/Shor/MainAlgorithm/QuantumAndContinuedFractions/OrderAndContinuedFractionDefs.lean": {
+      "sha256": "b281717d4aa3af4072e4229f090f4a7bed1b3ca934f1ea784ae51d56aef8a38e",
+      "bytes": 8919
+    },
+    "FormalRV/Shor/MainAlgorithm/QuantumAndContinuedFractions/QPEPeakBound.lean": {
+      "sha256": "4e73dbc398771e1568585e2b236b3dc5a6fad05dce197c38fac3e26fc2ab297d",
+      "bytes": 7194
+    },
+    "FormalRV/Shor/MainAlgorithm/QuantumAndContinuedFractions/QuantumPrimitives.lean": {
+      "sha256": "4b9426030ee471d9e258eec67678958b790803dd43331cb10c29abd2e3f961a9",
+      "bytes": 9336
+    },
+    "FormalRV/Shor/MainAlgorithm/QuantumAndContinuedFractions/ShorStatesAndHeadlineStatements.lean": {
+      "sha256": "11e646ca2080fa4294708e1f6cb5e6cbcb55c74c7b6712a5a7601dc5f5e55de2",
+      "bytes": 10792
+    },
+    "FormalRV/Shor/MainAlgorithm/SuccessProbability.lean": {
+      "sha256": "96eac3eddc45cbd8a148cc24ae787b010b8006a295c91f97b0b95d14963488f9",
+      "bytes": 577
+    },
+    "FormalRV/Shor/MainAlgorithm/SuccessProbability/ModMultSingleOrbit.lean": {
+      "sha256": "a5bb006271fc0d36d0549b4fb2b1455959c7cb9c91e6f1e9218bdb64bc7d4da8",
+      "bytes": 1686
+    },
+    "FormalRV/Shor/MainAlgorithm/SuccessProbability/QPEEigenstateAndDimCast.lean": {
+      "sha256": "7f8374de8c8564c1d04b229a91eb895b690d2d77ce4e29a7bc0c260b13f55974",
+      "bytes": 12542
+    },
+    "FormalRV/Shor/MainAlgorithm/SuccessProbability/SpecializedShorVersion.lean": {
+      "sha256": "3c7c7c45b2793a03abf80d376f50cc4c64f3ef7d6384b71639791ab81053b9aa",
+      "bytes": 14037
+    },
+    "FormalRV/Shor/MainAlgorithm/SuccessProbability/Tier3AxiomsAndLinearity.lean": {
+      "sha256": "24c5414e071bc6fac85c822064e10030928d1bb578dbba8e2e62f20d426c1499",
+      "bytes": 7191
+    },
+    "FormalRV/Shor/MeasUncompute.lean": {
+      "sha256": "765de440a3f8c3fbf83e67286ff9cc81f739aad04da102a53ca317aeae9bd6f1",
+      "bytes": 16404
+    },
+    "FormalRV/Shor/MeasUncomputeAt.lean": {
+      "sha256": "f641491595eb8fcd58fefc6bc71290015e990546c479b099f8c79f11686a5a1b",
+      "bytes": 34356
+    },
+    "FormalRV/Shor/MeasUncomputeValue.lean": {
+      "sha256": "5f734373a94ed57f5be0f6788c133a9666da586a8a009ac44d8a0b6529d61dc6",
+      "bytes": 38223
+    },
+    "FormalRV/Shor/MeasuredANDUncompute.lean": {
+      "sha256": "b189109718c64f3110dd6d422d9121db6afce53ef64de77754d60d7087199ca9",
+      "bytes": 15831
+    },
+    "FormalRV/Shor/MeasuredLookupUncompute.lean": {
+      "sha256": "347603bfaf20e767220f33ace8118e1c065ce5758dfe4590d4c98c7373d72261",
+      "bytes": 19842
+    },
+    "FormalRV/Shor/OrderFinding/Eigenstate.lean": {
+      "sha256": "7592ca977ec140850268035ec755c7b68984ea3e0c554ff89b6111d706eab6cc",
+      "bytes": 53954
+    },
+    "FormalRV/Shor/OrderFinding/FourierEigenstate.lean": {
+      "sha256": "79a46daef9289f25f16d066dfeb12a74a547f0479ec330991117c26685b86c3d",
+      "bytes": 5947
+    },
+    "FormalRV/Shor/OrderFinding/TotientLowerBound.lean": {
+      "sha256": "795f9848337f08602c897c40aa5534f6d6f3dd82a810ec144eb39831330b1e0e",
+      "bytes": 15531
+    },
+    "FormalRV/Shor/PostQFT.lean": {
+      "sha256": "ed724fa55b01e41d01462680560657a6e8b41b46245737e0b21b153bf57d725c",
+      "bytes": 173
+    },
+    "FormalRV/Shor/PostQFT/PostQFTCompletion.lean": {
+      "sha256": "3179500876e6ac79424046892ffe3af538cce3d6780f9d7ca7a446ab16f4d9b7",
+      "bytes": 12008
+    },
+    "FormalRV/Shor/PostQFT/QPEModmultEigenstate.lean": {
+      "sha256": "79e22911ee4c895aa256e1517555ed50dd6e8674c23d6548d4737ed8a70930ca",
+      "bytes": 10868
+    },
+    "FormalRV/Shor/Program/CostSym.lean": {
+      "sha256": "03c07771deb719cdc76d9795d81d5e8d319450d9b4089de3a06616e71a796672",
+      "bytes": 17962
+    },
+    "FormalRV/Shor/Program/Gadgets.lean": {
+      "sha256": "d89d733db74d25bd1a73d05a6134427f9b3f8605ac4fa4cc61175f5c82b51b0c",
+      "bytes": 9479
+    },
+    "FormalRV/Shor/Program/GateLangLower.lean": {
+      "sha256": "7171da21dbae4b6866bd71774a8f129987fca85d01a86379453ecba5ea5b82fd",
+      "bytes": 14513
+    },
+    "FormalRV/Shor/Program/GidneyPrograms.lean": {
+      "sha256": "558e9729528aaecc5608a275fccb9ad4cb97200f6252d08b3ad7e8d3f0f8c8f9",
+      "bytes": 157377
+    },
+    "FormalRV/Shor/Program/Layering.lean": {
+      "sha256": "ec945b606bfeb837137165d5e308eeff0a87006bbdf2d47debc582182009c50f",
+      "bytes": 26561
+    },
+    "FormalRV/Shor/Program/ShorFull.lean": {
+      "sha256": "586b2759e6cda4f7cf48aeb30693c71ae0267a5a968653e8a5d2bf0ec388ab66",
+      "bytes": 3754
+    },
+    "FormalRV/Shor/Program/WiresFootprint.lean": {
+      "sha256": "49795a0ffb81b1c410b2dbfb54d93ec55b1958311cb458b595df10f6d5457ab2",
+      "bytes": 27043
+    },
+    "FormalRV/Shor/ProgramAdapters/BaseComCPTP.lean": {
+      "sha256": "b444c32e02efc3bf3c629494aa0e3dfab0f886df0b8dfce5c84c9c00af357b5a",
+      "bytes": 10143
+    },
+    "FormalRV/Shor/ProgramAdapters/EGateFlatten.lean": {
+      "sha256": "a381bba34e49a643b532b2f2ef3bdf544f6c4c10ba2e8961a71de1d2c7de62c3",
+      "bytes": 9969
+    },
+    "FormalRV/Shor/ProgramAdapters/Semantics/BaseCom/CircBaseComBridge.lean": {
+      "sha256": "8e89981964f5c3d70a3adf5e056f03d1822b213415f5a3d4324568aeff44c718",
+      "bytes": 72828
+    },
+    "FormalRV/Shor/ProgramAdapters/Semantics/BaseCom/CircBaseComGateFragment.lean": {
+      "sha256": "9a04241ff81af0417737892ec70e286c9f4c66eb66551c5d70987755027f2d62",
+      "bytes": 47267
+    },
+    "FormalRV/Shor/ProgramAdapters/Semantics/BaseCom/CircBaseComMeasFragment.lean": {
+      "sha256": "2a25d590f0098d64861fbaf4aa8de778fba4355e611cf424879bfe24b818f84c",
+      "bytes": 9751
+    },
+    "FormalRV/Shor/ProgramAdapters/Semantics/Gate/CircEGateBridge.lean": {
+      "sha256": "ad212390d1a39ef55ebf58bd51beefa4c453e4f0f261565f79ca329770fe1853",
+      "bytes": 44431
+    },
+    "FormalRV/Shor/ProgramAdapters/Semantics/Gate/CircGateBridge.lean": {
+      "sha256": "fbb7ce4547af60844a2233689b81ea4f158a536c771fe48939ac9acbd88b1330",
+      "bytes": 18835
+    },
+    "FormalRV/Shor/ProgramAdapters/Semantics/Gate/CircTwoRailBridge.lean": {
+      "sha256": "14a72fbabd1d83b567cb01e1ca94d0cb0b2261ed6cee39ffd4a53751d1bc714c",
+      "bytes": 35329
+    },
+    "FormalRV/Shor/ProgramAdapters/Semantics/Measured/CircBornRail.lean": {
+      "sha256": "a748967aebffaf5ecd438a4200f4e6fcb938baf5fb0fc5b30aba97b9a68783e2",
+      "bytes": 9749
+    },
+    "FormalRV/Shor/ProgramAdapters/Semantics/Measured/CircMeasuredRailBridge.lean": {
+      "sha256": "b16c0682df9bacc61a9b20da787ea91f6205c29727b0fd7f99c371a895b8ce88",
+      "bytes": 59446
+    },
+    "FormalRV/Shor/ProgramAdapters/Semantics/Measured/CircMzFragment.lean": {
+      "sha256": "f3aa9f37ab8b9258c2846379543d0b2341cf1500f92a87682e984fdf674c5fa1",
+      "bytes": 136975
+    },
+    "FormalRV/Shor/ProgramAdapters/Semantics/Pair/CircPairRail.lean": {
+      "sha256": "9cdbdfd61b876872e73d4f7b27c84d6afa5a4cd121dad1daf33ee6bb00cacc6b",
+      "bytes": 69565
+    },
+    "FormalRV/Shor/ProgramAdapters/SignedBasisAction.lean": {
+      "sha256": "74384e212d6c43d5863610ca0fa07898280a27f86b9a06061842279f86fc18a0",
+      "bytes": 13607
+    },
+    "FormalRV/Shor/ProgramAdapters/SignedCircBridge.lean": {
+      "sha256": "0ef7438a507af9fab36d723cbfb8df3af27b429881b0b91fbcaaf8ea83e3383a",
+      "bytes": 8894
+    },
+    "FormalRV/Shor/ProgramAdapters/SignedMaskedState.lean": {
+      "sha256": "88ace4772073afedcfa462b1ec92a9b5f3ef002a3514fe07f8a66420d4b12de1",
+      "bytes": 11302
+    },
+    "FormalRV/Shor/ProgramAdapters/SignedRelease.lean": {
+      "sha256": "b6b9be817c8781eed4b90fa808e7eca03dc07a09bee2dac2dbcb8ba9aa15cb8a",
+      "bytes": 12073
+    },
+    "FormalRV/Shor/VerifiedShor.lean": {
+      "sha256": "727042f6a7726b04f58416dbc25d8c85774d68b7e6e8c05094516a4f51794c6f",
+      "bytes": 1417
+    },
+    "FormalRV/Shor/VerifiedShor/CanonicalBitWidth.lean": {
+      "sha256": "e00f9ebee949006ac401254eb658d5cf12536ddf3f947be6ae3495476e714e79",
+      "bytes": 962
+    },
+    "FormalRV/Shor/VerifiedShor/ControlledModAddLayer.lean": {
+      "sha256": "75dfbbdd304b175cdd0a270cc0a90b11890cfe0c570b1e6bf70b7b7e957a7fa7",
+      "bytes": 5027
+    },
+    "FormalRV/Shor/VerifiedShor/McpAdapterLayerIntro.lean": {
+      "sha256": "03d3cb837d474e9ad9d543c748a2861f1911a90f38e58a8e91562462226ce03b",
+      "bytes": 42657
+    },
+    "FormalRV/Shor/VerifiedShor/ModExpWelded.lean": {
+      "sha256": "892a9e579a9d9eac48d7ef9831bab3c381bcda8f544b518817ea2ec2b5c7b9bd",
+      "bytes": 9651
+    },
+    "FormalRV/Shor/VerifiedShor/ModularMultiplicationGates.lean": {
+      "sha256": "f9ec28e8876e06eb52daa7786c54eac1ee2e6dca0592734c61efa95ac5821a27",
+      "bytes": 1098
+    },
+    "FormalRV/Shor/VerifiedShor/MultiplierStepLayerIntro.lean": {
+      "sha256": "e80ee6bc2aba59d72818a275e799646034929b64a56d6990dfc813772b03d004",
+      "bytes": 16803
+    },
+    "FormalRV/Shor/VerifiedShor/RelaxedBasicSetting.lean": {
+      "sha256": "24fc11d4e4e6a8e38c5b700992776909beded8ff76a8e348f420493d402a215a",
+      "bytes": 12019
+    },
+    "FormalRV/Shor/VerifiedShor/RelaxedQPE_MMI.lean": {
+      "sha256": "d5c797597709f01ebd082715abcc2cfb175f69d53b3d33d2ff037926f08cfadc",
+      "bytes": 16835
+    },
+    "FormalRV/Shor/VerifiedShor/RelaxedSetting.lean": {
+      "sha256": "abab1c32f53b2f1d2d57cf0fa11b3fede99229065dd5e44006eeae8c42c888f2",
+      "bytes": 1175
+    },
+    "FormalRV/Shor/VerifiedShor/ReservedExtensionSlot.lean": {
+      "sha256": "47101c46695b64970db6b808ea5a659460a74d0ac1548e5d17c2df26c1906ec2",
+      "bytes": 15256
+    },
+    "FormalRV/Shor/VerifiedShor/ShorAPIDeprecationCompat.lean": {
+      "sha256": "dacd4702d5c5f7561c12e664856b8646826a9bf4c7347054336942ba4079c45f",
+      "bytes": 35769
+    },
+    "FormalRV/Shor/VerifiedShor/ShorFromVerifiedModMulFamily.lean": {
+      "sha256": "4ddc549c72fed4a4419cf81079c858023a7ec63fd8a432d9699e7066aa9d70da",
+      "bytes": 10516
+    },
+    "FormalRV/Shor/VerifiedShor/ShorSettingCircuitSizing.lean": {
+      "sha256": "4a2cfc7665f88099df745a5763e0ff86f2393de7a73cf7f2df93021fe7485be2",
+      "bytes": 1103
+    },
+    "FormalRV/Shor/VerifiedShor/ShorSettingLemmas.lean": {
+      "sha256": "2ac90602b68f6bba72a34297db46a2d04551cc2f44068b440219efe709adb6d6",
+      "bytes": 2292
+    },
+    "FormalRV/Shor/VerifiedShor/ShorSuccessProbabilityTheorems.lean": {
+      "sha256": "24055a8a5c7613bc8e05e5afdcc50c7fc9e4e4af95216295ead04f0d3d8727a8",
+      "bytes": 4624
+    },
+    "FormalRV/Shor/VerifiedShor/SqirModMulFamilyInstance.lean": {
+      "sha256": "3e6f4639961cb6bcce2a82c856591718976a85601817e3aabbee2f8f9c9f8abc",
+      "bytes": 1282
+    },
+    "FormalRV/Shor/VerifiedShor/ToyWindow2Case3StateEquality.lean": {
+      "sha256": "51caef0ef6fe0d1e649c7aae7ff6b6c4c6b4492c23b9ff1903deee966613b33e",
+      "bytes": 567
+    },
+    "FormalRV/Shor/VerifiedShor/ToyWindow2Case3StateEquality/AboveLayoutHelper.lean": {
+      "sha256": "d76730ab58852f5a480fd3bb7ffe6238eecfb0e42ec8d90640f41e690a87136c",
+      "bytes": 5891
+    },
+    "FormalRV/Shor/VerifiedShor/ToyWindow2Case3StateEquality/ArithmeticSpecsAndInterfaces.lean": {
+      "sha256": "c6c3d064de504e69973cb84657e3e19e500f957c61a4dff1015c804371581cdf",
+      "bytes": 16914
+    },
+    "FormalRV/Shor/VerifiedShor/ToyWindow2Case3StateEquality/CasesV1V2AndComposedGate.lean": {
+      "sha256": "bee4688c559066f98662cc268e5f8fa3d98f4e9aadf8b062ec12da58db319ea6",
+      "bytes": 15579
+    },
+    "FormalRV/Shor/VerifiedShor/ToyWindow2Case3StateEquality/WindowBitPreservation.lean": {
+      "sha256": "332d194f6ffa977b6c8a1fc7177ca6494a8ff1dc54656efaf42294ded9763c8f",
+      "bytes": 14014
+    },
+    "FormalRV/Shor/VerifiedShor/ToyWindow2Case3StateEquality/WorkspaceAndBitExtraction.lean": {
+      "sha256": "533bff7513e70b3c1f4188c7f6e354ef9f4d26caf5b910c3bd68f4353178968f",
+      "bytes": 20367
+    },
+    "FormalRV/Shor/VerifiedShor/ToyWindow2CaseNoOpHelper.lean": {
+      "sha256": "f1f0ab495b6b4fbee5f363d4cce28758b24ecf3e6dce3802f3a75fdc98ffbc49",
+      "bytes": 456
+    },
+    "FormalRV/Shor/VerifiedShor/ToyWindow2CaseNoOpHelper/Case1PerPositionHelpers.lean": {
+      "sha256": "2ec145f0f31da57ed0f30cb00a8b7c0df68ccff0d1fa83ef96624fc158f651ea",
+      "bytes": 11923
+    },
+    "FormalRV/Shor/VerifiedShor/ToyWindow2CaseNoOpHelper/Case1StateEquality.lean": {
+      "sha256": "20c226f8a02396ed86360c1dfde565d1399e4c606636c32b782117df8c80c469",
+      "bytes": 21592
+    },
+    "FormalRV/Shor/VerifiedShor/ToyWindow2CaseNoOpHelper/Case2StateEquality.lean": {
+      "sha256": "8765c332c8f79ae3817bde18f543c395f3c1599824f108ddd69cfa56097402c0",
+      "bytes": 22819
+    },
+    "FormalRV/Shor/VerifiedShor/ToyWindow2CaseNoOpHelper/Case3StateEqAndCase1Companion.lean": {
+      "sha256": "84f3b282efa2b11eab26481797fb397ca7a9bb76efe1097cb7c4ff76ea22b2e6",
+      "bytes": 16901
+    },
+    "FormalRV/Shor/VerifiedShor/VerifiedModMulFamilyCorrectness.lean": {
+      "sha256": "8c9249b6309056d27dfaa613c0f1e0789bff9dcfde7ff5d7989faca5d63eee18",
+      "bytes": 5077
+    },
+    "FormalRV/Shor/VerifiedShor/VerifiedShorTheorem.lean": {
+      "sha256": "cfbd56633b1bf00aa9d0a716cb088997f7cedd3fcc6a2b3664e29ecc699d857e",
+      "bytes": 4518
+    },
+    "FormalRV/Shor/VerifiedShor/WindowedCaseUnifiedStateEq.lean": {
+      "sha256": "adc4ed52d061864b306bf04fc695f9ffb4e1a7350c9fe06a920105833aec42c3",
+      "bytes": 448
+    },
+    "FormalRV/Shor/VerifiedShor/WindowedCaseUnifiedStateEq/Case1NoOpStateEqFF.lean": {
+      "sha256": "666df7843f6b1679e00de6eac5f3adf56898a4349ae9a99514912d9720d49d18",
+      "bytes": 20313
+    },
+    "FormalRV/Shor/VerifiedShor/WindowedCaseUnifiedStateEq/Case1NoOpStateEqFT.lean": {
+      "sha256": "09db29751a14078c95410c3d7e8b785d63ddbb3ceea5797ecac75580fcffd9c1",
+      "bytes": 20700
+    },
+    "FormalRV/Shor/VerifiedShor/WindowedCaseUnifiedStateEq/Case1NoOpStateEqTT.lean": {
+      "sha256": "dfe58af3e2df268a411f0d20430600fa3c9b1c14ecf4c3dd9a307acc4dfe4315",
+      "bytes": 23098
+    },
+    "FormalRV/Shor/VerifiedShor/WindowedCaseUnifiedStateEq/Case2GateStateEq.lean": {
+      "sha256": "da328bd97d1e2e6b488808890b67643f4cc1bf8a69fa59eb49a6202ea29dc64d",
+      "bytes": 16114
+    },
+    "FormalRV/Shor/VerifiedShor/WindowedLoaderBitExtraction.lean": {
+      "sha256": "9088f03f777c69c0fe933157729b1a7779f91173b7d0e485d52c1e0d6bb5e539",
+      "bytes": 570
+    },
+    "FormalRV/Shor/VerifiedShor/WindowedLoaderBitExtraction/MultiWindowSelectedAdd.lean": {
+      "sha256": "7b2489252fd2d55ca0ea9303e8141c64e70ee39f12b37df3adb002e26fe7f73d",
+      "bytes": 13388
+    },
+    "FormalRV/Shor/VerifiedShor/WindowedLoaderBitExtraction/ParametricSelectedAddFrame.lean": {
+      "sha256": "9bf8ea6930e6ec3c91ebc30d379e9a3ab1648fdda107e25d01272cb361721f61",
+      "bytes": 19401
+    },
+    "FormalRV/Shor/VerifiedShor/WindowedLoaderBitExtraction/PerWindowSelectedAddFrame.lean": {
+      "sha256": "07122524f9c51d36b8c69cad4f92fce647f078034d30e91d902fcbd0c5da9278",
+      "bytes": 12364
+    },
+    "FormalRV/Shor/VerifiedShor/WindowedLoaderBitExtraction/ShiftedLayoutDisjointness.lean": {
+      "sha256": "629c094f8bfc0acc95054384c161b4799c84fac4997f7581c63b4308fcd1fff1",
+      "bytes": 7316
+    },
+    "FormalRV/Shor/VerifiedShor/WindowedLoaderBitExtraction/StateBuilderReconstruction.lean": {
+      "sha256": "358ff984d8290665a61259e6ea09ced8b4553d480c15b7b8f4b5b4c01068f03a",
+      "bytes": 20120
+    },
+    "FormalRV/Shor/VerifiedShor/WindowedMultiplyAddSpecification.lean": {
+      "sha256": "d4de8f2310e6a029a86287fec75d63ff70f1745c7942bdd50feff8ee0b1867e2",
+      "bytes": 503
+    },
+    "FormalRV/Shor/VerifiedShor/WindowedMultiplyAddSpecification/Case2NoOpReusable.lean": {
+      "sha256": "48f87dc4c626f34f2a1ca0eb9f5e7ce4cfbe7a48435f624c2c71be36fffdedc0",
+      "bytes": 15775
+    },
+    "FormalRV/Shor/VerifiedShor/WindowedMultiplyAddSpecification/Case3NoOpAndComposedCorrect.lean": {
+      "sha256": "722e0cfc4f2a56040d748434ca1807b84759e10b9a6e7d3cb6f2e65a4c269515",
+      "bytes": 20658
+    },
+    "FormalRV/Shor/VerifiedShor/WindowedMultiplyAddSpecification/MultiWindowSpecScaffold.lean": {
+      "sha256": "9689fccd28af0ab3097c10d15acc51671b92d4582fa839b979676f8038f8e0c6",
+      "bytes": 20838
+    },
+    "FormalRV/Shor/VerifiedShor/WindowedMultiplyAddSpecification/ReusableGuardAndCase1Unified.lean": {
+      "sha256": "0af52f750e2a4e9a2c529c3869ebe0173f2ecbb0e6d7882990791c4747ada4d1",
+      "bytes": 13136
+    },
+    "FormalRV/Shor/VerifiedShor/WindowedSwapLoaderWithDataClear.lean": {
+      "sha256": "908e94b74d87f941f46a522cc5eb74258c90aa09e7645b77e400a4c4f138a038",
+      "bytes": 491
+    },
+    "FormalRV/Shor/VerifiedShor/WindowedSwapLoaderWithDataClear/LoadedStateEncoding.lean": {
+      "sha256": "12d3fdcce65639ec8953291bc540a251c153b796be010bf9bca8eceb6b89e532",
+      "bytes": 12933
+    },
+    "FormalRV/Shor/VerifiedShor/WindowedSwapLoaderWithDataClear/LoaderAdapterBitExtraction.lean": {
+      "sha256": "5580c5da3ceccf4945ee0b9dd178774c635a0e69883d8ffa79d8582763b8fdb3",
+      "bytes": 15093
+    },
+    "FormalRV/Shor/VerifiedShor/WindowedSwapLoaderWithDataClear/MultiWindowFoldCorrect.lean": {
+      "sha256": "8367a4e93b4e78cf399dfb0583335f6665ee032b1edcc3ff775dbcc752d58159",
+      "bytes": 14930
+    },
+    "FormalRV/Shor/VerifiedShor/WindowedSwapLoaderWithDataClear/SourceIndexArithmetic.lean": {
+      "sha256": "55a969f87506e2feae61bf18abe58e4fe258762450ee3ec1d8fc6311a9006655",
+      "bytes": 27605
+    },
+    "FormalRV/Shor/WindowedComposed.lean": {
+      "sha256": "65c064819f7a110e2a876a80b5bbd36637ebbaf5a52fc454e8d4369aec140cd4",
+      "bytes": 7602
+    },
+    "FormalRV/Shor/WindowedComposedAt.lean": {
+      "sha256": "d24a7e9291a568e764b2fb1b7300c6398a31dc5ab141ed4ff9b62a294f12d465",
+      "bytes": 30726
+    },
+    "FormalRV/Shor/WindowedComposedCost.lean": {
+      "sha256": "34ff07c25c1d49b55ae2423b703524cf2ecfb29a7d4f468a26b37126e0bdcf5f",
+      "bytes": 6676
+    },
+    "FormalRV/Shor/WindowedEndToEnd.lean": {
+      "sha256": "67e48289c8cd989945dc6ef48d1f25bfb7fc6a2980e3eb382df53f800db41f4b",
+      "bytes": 6684
+    },
+    "FormalRV/Shor/WindowedShorConnection.lean": {
+      "sha256": "6e8a792e6a3912f8682417b8dc5ef1d0da0f4c1ad0c9d5ed48b9f07aedcbc33f",
+      "bytes": 3136
+    },
+    "FormalRV/Shor/WindowedShorConnection/ForwardGate.lean": {
+      "sha256": "213d56bade80971ed71fcb52ec58743f9e8364c921f8dbabbe7da5210e8427b1",
+      "bytes": 3845
+    },
+    "FormalRV/Shor/WindowedShorConnection/Headline.lean": {
+      "sha256": "24b012546883eab8ec2966833fc512828d31682d0d4a53faa8a64d1459d8d528",
+      "bytes": 6415
+    },
+    "FormalRV/Shor/WindowedShorConnection/Multiplier.lean": {
+      "sha256": "1de92088731d3a85706c9c1a33d31d13172b1958cfa4ec05ffbe3ba79d43325b",
+      "bytes": 11451
+    },
+    "FormalRV/Shor/WindowedShorConnection/Obligation.lean": {
+      "sha256": "2da92a4801f710bf18e2642e0ae22f52d71cc1e4280024dde9c669c5fb9ffec2",
+      "bytes": 4543
+    },
+    "FormalRV/Shor/WindowedShorConnection/Parity.lean": {
+      "sha256": "f1510dce600ca10c35c1031bd86ce6a6a09253b0d66b7949fe0b49a51c70e586",
+      "bytes": 3335
+    },
+    "FormalRV/Shor/WindowedShorConnection/Residual.lean": {
+      "sha256": "300401f8b5207808b81d6c51922e7c592cc7ccd3d51fc0183f492449960bbaf7",
+      "bytes": 11575
+    },
+    "FormalRV/Shor/WindowedShorConnection/SwapAtoms.lean": {
+      "sha256": "ffd2a4dac6e7443987ce60aaecdeef646201e9a513433f8d552dec59a815cd9e",
+      "bytes": 13781
+    },
+    "FormalRV/Shor/WindowedShorConnection/SwapCascade.lean": {
+      "sha256": "a7e130abff26ca2bf4e71e9bf2b20ded019b9ad058ee7c09d2272895c757f2ce",
+      "bytes": 23461
+    },
+    "FormalRV/Verifier.lean": {
+      "sha256": "c48a049439719a7843a365bfdb03e53edc552be660f634b120301b5528df476c",
+      "bytes": 785
+    },
+    "FormalRV/Verifier/DepGate.lean": {
+      "sha256": "63055e71c8248504efb9a3953442dc44ed10af63257ebf221a186d81ab64b544",
+      "bytes": 6178
+    },
+    "FormalRV/Verifier/ProofGate.lean": {
+      "sha256": "e236a609eb007a01cd9119290351d5a838b1ef51d18ce47540e98265d994ed5a",
+      "bytes": 3277
+    },
+    "FormalRV/Verifier/ShorSpec.lean": {
+      "sha256": "87a331e6f92bc65b86854f419bef94a0cc29f958bb14819e33d892c128cc407d",
+      "bytes": 5405
+    }
+  },
+  "removed_historical_inputs": [],
+  "unresolved_literal_paths": [],
+  "dynamic_path_templates": [],
+  "external_input_stamp": "95792001c09eb940b93ba94e98fdcb045d9932e4b0d50ba37a1ec9b01ce77b54",
+  "stamped_reader_modules": [
+    "FormalRV/Audit/CompilationApproximation_2026_09_05/ClosedQromData.lean",
+    "FormalRV/Audit/CompilationApproximation_2026_09_05/RecursivePhaseArtifact.lean",
+    "FormalRV/Audit/CompilationApproximation_2026_09_05/RestoredLookupSpecs.lean",
+    "FormalRV/Examples/DJ/GadgetSpec.lean",
+    "FormalRV/Examples/Grover/GadgetSpec.lean",
+    "FormalRV/QParamSpec/Programs.lean",
+    "FormalRV/QParamSpec/QParamBinding.lean"
+  ],
+  "reader_external_inputs": {
+    "FormalRV/Audit/CompilationApproximation_2026_09_05/ClosedQromData.lean": {
+      "sha256": "beb5fd932d50ee2fbbc068dcc16b252b2747ae00fd9a616c4054cdd796164518",
+      "inputs": [
+        "FormalRV/Examples/Lookup/Lookup.prog",
+        "FormalRV/Examples/Lookup/Lookup.qppm"
+      ]
+    },
+    "FormalRV/Audit/CompilationApproximation_2026_09_05/RecursivePhaseArtifact.lean": {
+      "sha256": "499e1130f86595aec6558396ace388efb40c1c6af11c13ad9838dd024a051abd",
+      "inputs": [
+        "FormalRV/Audit/CompilationApproximation_2026_09_05/RecursivePhase.prog",
+        "FormalRV/Audit/CompilationApproximation_2026_09_05/RecursivePhase.qppm"
+      ]
+    },
+    "FormalRV/Audit/CompilationApproximation_2026_09_05/RestoredLookupSpecs.lean": {
+      "sha256": "beb5fd932d50ee2fbbc068dcc16b252b2747ae00fd9a616c4054cdd796164518",
+      "inputs": [
+        "FormalRV/Examples/Lookup/Lookup.prog",
+        "FormalRV/Examples/Lookup/Lookup.qppm"
+      ]
+    },
+    "FormalRV/Examples/DJ/GadgetSpec.lean": {
+      "sha256": "a2234ea4f01c219c9fbbb910d7fedeff4d78d9221e253c6692d8c7c9f795e990",
+      "inputs": [
+        "FormalRV/Examples/DJ/DJLegacy.prog",
+        "FormalRV/Examples/DJ/DJLegacy.spec"
+      ]
+    },
+    "FormalRV/Examples/Grover/GadgetSpec.lean": {
+      "sha256": "2a171c4cf01539a272bfb2c1cf9950de0165761b9980d9db353cfb2072b63a54",
+      "inputs": [
+        "FormalRV/Examples/Grover/GroverLegacy.prog",
+        "FormalRV/Examples/Grover/GroverLegacy.spec"
+      ]
+    },
+    "FormalRV/QParamSpec/Programs.lean": {
+      "sha256": "e425a381e29ea49d5c34d3e9a2c52e74656ba472fe651f5fda0a0558f0592732",
+      "inputs": [
+        "FormalRV/Examples/DJ/DJLegacy.prog",
+        "FormalRV/Examples/Grover/GroverLegacy.prog",
+        "FormalRV/Examples/Lookup/LookupLegacy.prog",
+        "FormalRV/Examples/MeasAdder/MeasAdderLegacy.prog",
+        "FormalRV/Examples/Shor/ShorLegacy.prog"
+      ]
+    },
+    "FormalRV/QParamSpec/QParamBinding.lean": {
+      "sha256": "87f6bfb07e719720d7881ba067ea96eeeed16b6c1bdbb8e4ff13869b8a42b367",
+      "inputs": [
+        "FormalRV/Examples/DJ/DJLegacy.prog",
+        "FormalRV/Examples/DJ/DJLegacy.spec",
+        "FormalRV/Examples/Grover/GroverLegacy.prog",
+        "FormalRV/Examples/Grover/GroverLegacy.spec",
+        "FormalRV/Examples/Lookup/LookupLegacy.prog",
+        "FormalRV/Examples/MeasAdder/MeasAdderLegacy.prog",
+        "FormalRV/Examples/MeasAdder/MeasAdderLegacy.spec",
+        "FormalRV/Examples/Shor/ShorLegacy.prog",
+        "FormalRV/Examples/Shor/ShorLegacy.spec"
+      ]
+    }
+  },
+  "reused_reader_stamps": []
+}

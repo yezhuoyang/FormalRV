@@ -1,0 +1,8 @@
+# Larger helper workspace permits internal parallelism. Primitive machine inputs
+# are the same engineering assumptions as the space-efficient surface-25 component.
+spec surfaceRound:
+  resource { qubits: 1352 total, runtime: 202175 ns, gates: 64 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 128 bits/us, qubit_routing_bandwidth: 16 qubits/us, ancilla_bandwidth: 16 qubits/us }
+spec surfaceRoundLogicalAncilla:
+  resource { qubits: 1352 total, runtime: 202175 ns, gates: 64 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 128 bits/us, qubit_routing_bandwidth: 16 qubits/us, ancilla_bandwidth: 16 qubits/us }
+spec program:
+  resource { qubits_min: 625 total, qubits: 1352 total, runtime_min: 189000 ns, runtime: 212175 ns }

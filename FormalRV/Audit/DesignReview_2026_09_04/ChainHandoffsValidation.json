@@ -1,0 +1,61 @@
+{
+  "date": "2026-09-07",
+  "target": "canonical parsed .prog semantics",
+  "sources": [
+    {
+      "path": "Audit/CainXu2026/CainXu2026.prog",
+      "sha256": "B856A95CA17E2C9251447EB33C519BF22A2A02F03FD39794873E8D08E967C744"
+    },
+    {
+      "path": "Audit/Gidney2025/Gidney2025.prog",
+      "sha256": "FAB3746673AD43521704D4153936B66B62505343006CE0B45E7565A864346EA6"
+    }
+  ],
+  "checks": [
+    {
+      "name": "Gidney2025 source refresh and Audit.Hoare",
+      "exitCode": 0,
+      "jobs": 4194,
+      "log": "mask-admission-source-build.log"
+    },
+    {
+      "name": "New chain and mask modules",
+      "exitCode": 0,
+      "jobs": 4072,
+      "log": "chain-handoffs-modules-build.log"
+    },
+    {
+      "name": "Audit.Hoare with registered new modules",
+      "exitCode": 0,
+      "jobs": 4202,
+      "log": "chain-handoffs-aggregate-build.log"
+    }
+  ],
+  "cainXu": {
+    "parsedPrefixThroughIQFT": true,
+    "arbitraryCallerArrays": true,
+    "preparationToModexpStateDerived": true,
+    "completeModexpAdmissionFromParsedTop": true,
+    "iqftAdmissionFromParsedTop": true,
+    "fullOutcomeChain": false,
+    "remaining": [
+      "Parsed modexp output to arithmetic reference",
+      "Terminal measurement-row consumption and readout/cleanup composition",
+      "Actual parsed outcome probability transfer",
+      "Recursive child-contract closure"
+    ]
+  },
+  "gidney2025": {
+    "sourceMaskBudgetRepaired": true,
+    "maskNoWrapFromParsedTop": true,
+    "bothQftPreconditionsFromParsedTop": true,
+    "fullOutcomeChain": false,
+    "remaining": [
+      "Arithmetic prime/table/loop admission",
+      "Coherent state handoffs",
+      "Hard-coded instance to ehLogD connection",
+      "Approximation and final probability proof",
+      "Recursive child-contract closure"
+    ]
+  }
+}

@@ -1,0 +1,22 @@
+spec geInsertRunways:
+  ∀α .
+    requires  0 < cm  ∧  cm < gSep  ∧  0 < bits
+              ∧  regBase + pieceCount(bits, gSep)*(gSep + cm) ≤ addBase
+              ∧  addBase + bits + cm + 1 ≤ dim
+    assumes   {{ Σ z < 2^dim . α(z)
+                 * |setReg(setReg(z, regBase + bits + cm,
+                                  pieceCount(bits, gSep)*(gSep + cm) - bits - cm, 0),
+                           addBase, bits + cm + 1, 0)⟩_q[0, dim) }}
+    ensures   {{ Σ z < 2^dim . (Σ cc < 2^((pieceCount(bits, gSep) - 1)*cm) .
+                 (α(z) * (1/sqrt(2^((pieceCount(bits, gSep) - 1)*cm))))
+                 * |setReg(setReg(setReg(z, regBase + bits + cm,
+                                         pieceCount(bits, gSep)*(gSep + cm) - bits - cm, 0),
+                                  addBase, bits + cm + 1, 0),
+                           regBase, pieceCount(bits, gSep)*(gSep + cm),
+                           rwEnc(bits, gSep, cm, getReg(z, regBase, bits + cm), cc))⟩_q[0, dim)) }}
+    outcomes  none
+    resource  { toffoli: toffInsertRunways(bits, cm, gSep),
+                t: 7*toffInsertRunways(bits, cm, gSep),
+                clifford: cliffInsertRunways(bits, cm, gSep),
+                rot: 0, meas: 0 }
+

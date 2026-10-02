@@ -1,0 +1,15 @@
+spec geUnfoldOne:
+  ∀α .
+    requires  0 < cm  ∧  rBase + cm ≤ accBase  ∧  accBase + cm + 1 ≤ zPos  ∧  zPos < addBase
+              ∧  addBase + cm + 2 ≤ dim
+    assumes   {{ Σ z < 2^dim . α(z) * |setReg(z, addBase, cm + 2, 0)⟩_q[0, dim) }}
+    ensures   {{ Σ z < 2^dim . α(z)
+                 * |setReg(setReg(setReg(z, addBase, cm + 2, 0), accBase, cm,
+                                  (getReg(z, accBase, cm) + 2^cm*bit(z, zPos) - getReg(z, rBase, cm))
+                                    %2^(cm + 1)%2^cm),
+                           zPos, 1, (getReg(z, accBase, cm) + 2^cm*bit(z, zPos) - getReg(z, rBase, cm))
+                                      %2^(cm + 1) >> cm)⟩_q[0, dim) }}
+    outcomes  none
+    resource  { toffoli: toffRelocAdder(cm + 1), t: 7*toffRelocAdder(cm + 1),
+                clifford: 8 + 4*cm + cliffRelocAdder(cm + 1), rot: 0, meas: 0 }
+

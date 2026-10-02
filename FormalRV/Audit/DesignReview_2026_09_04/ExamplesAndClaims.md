@@ -41,13 +41,13 @@ After constructing the state chain, the proof ends with `exact hborn hchain` at 
 
 ## 3. [P1] Vanilla's public source domain is wider than its compositional proof domain
 
-**Evidence.** In `Audit/Vanilla/50_Shor.prog`, `modMulInPlace` calls `modMulConst` at `:201` and `:203`. Its requirements at `:206–208` allow powers of two as moduli. The callee requirements at `:227–229` demand
+**Evidence.** In `Audit/Vanilla/Shor.prog`, `modMulInPlace` calls `modMulConst` at `:201` and `:203`. Its requirements at `:206–208` allow powers of two as moduli. The callee requirements at `:227–229` demand
 
 ```text
 ∀ w < bits . 0 < (a * 2^w) % N
 ```
 
-That demand fails for powers of two. Correspondingly, `Audit/Vanilla/ChainShor.lean:18–21` explicitly describes an extra no-power-of-two hypothesis, and `Audit/Vanilla/ChainOutcomes.lean:454–467` requires `hnp : ∀ j, N ≠ 2^j` at `:458`. The source's top requirements at `50_Shor.prog:150–157` contain no such restriction.
+That demand fails for powers of two. Correspondingly, `Audit/Vanilla/ChainShor.lean:18–21` explicitly describes an extra no-power-of-two hypothesis, and `Audit/Vanilla/ChainOutcomes.lean:454–467` requires `hnp : ∀ j, N ≠ 2^j` at `:458`. The source's top requirements at `Shor.prog:150–157` contain no such restriction.
 
 **Independent witness.** Take `N=4`, `a=ainv=3`, `r=2`, `m=5`, `bits=4`, `rec=24`, `dim=34`. Then `a` has order 2 modulo 4; `16 < 32 ≤ 32`; `2*N ≤ 2^bits`; `a*ainv % N = 1`; `m+4*bits+3 = rec`; `rec+2*m = dim`; and `a % N ≠ 1`. Thus the actual `BasicSetting` branch and all its consequent numerical requirements hold. For `modMulInPlace(bits=4,N=4,a=3,ainv=3)` and `u<4`, the declared numeric requirements also hold, but its first `modMulConst` call has `(3*2^2)%4=0` with `2<bits`, violating the child contract. At the top program's actual calls, constants are 1 or 3 modulo 4 and the same zero-residue issue occurs.
 
@@ -83,7 +83,7 @@ In contrast, `Audit/Gidney2025/Resource/Program.lean:1493–1536` is genuinely q
 
 ## 6. [P2] Lookup's advertised generic theorem still has an implementation width cap
 
-**Evidence.** `Examples/Lookup/Rows.lean:4–7` advertises generic depth, word width, placement, and tables. All three main results nevertheless contain `hWf : W + 2 ≤ 64` at `:89`, `:109`, and `:130`, and conclude `specTriple ... 64`. Thus these exported results only cover `W≤62`, although the source requirements in `Examples/Lookup/40_Lookup.prog:34–44`, `:69–80`, and `:121–134` do not impose that cap.
+**Evidence.** `Examples/Lookup/Rows.lean:4–7` advertises generic depth, word width, placement, and tables. All three main results nevertheless contain `hWf : W + 2 ≤ 64` at `:89`, `:109`, and `:130`, and conclude `specTriple ... 64`. Thus these exported results only cover `W≤62`, although the source requirements in `Examples/Lookup/Lookup.prog:34–44`, `:69–80`, and `:121–134` do not impose that cap.
 
 The same facade explains at `Rows.lean:15–21` that its context must leave seventeen names unbound and satisfy whole-field equalities for arrays, amplitudes, and records. Those are artifacts of the congruence mechanism, not conditions naturally stated by the program. Its segment theorem also requires the ordered position/control bound at `:91`, which the source's segment block does not imply; the distinction is explicitly recorded at `:37–39` and proved in `SegCohInclusion.lean:534` and `:584`.
 
@@ -126,7 +126,7 @@ These are folder-level mutual dependencies; this review does not claim they form
 
 ## 9. [P2] Several Shor programs coexist without a single public identity certificate
 
-**Evidence.** `Examples/Shor/GadgetSpec.lean:12–16` explicitly targets the handwritten `QParamSpec.Programs.shor`, a sibling of frozen `Shor.Program.shorProgram`. Its `shorSpec` assembler at `:1298–1332` certifies that handwritten object by definition. The parsed Vanilla proof instead binds `Audit/Vanilla/50_Shor.prog` at `Audit/Vanilla/Proof.lean:80–81`, with its program binding at `Audit/Vanilla/ProgramRow.lean:62`. `Examples/Shor/Shor.prog:1–14` is another source presentation explaining its relation to the frozen program. Generated Shor artifacts live under `Examples/Shor`, while the primary spec-bearing `50_Shor.prog` lives under `Audit/Vanilla`.
+**Evidence.** `Examples/Shor/GadgetSpec.lean:12–16` explicitly targets the handwritten `QParamSpec.Programs.shor`, a sibling of frozen `Shor.Program.shorProgram`. Its `shorSpec` assembler at `:1298–1332` certifies that handwritten object by definition. The parsed Vanilla proof instead binds `Audit/Vanilla/Shor.prog` at `Audit/Vanilla/Proof.lean:80–81`, with its program binding at `Audit/Vanilla/ProgramRow.lean:62`. `Examples/Shor/ShorLegacy.prog:1–14` is another source presentation explaining its relation to the frozen program. Generated Shor artifacts live under `Examples/Shor`, while the primary spec-bearing `Shor.prog` lives under `Audit/Vanilla`.
 
 `Audit/Vanilla.lean:10–16` says the module and namespaces deliberately disagree: declarations remain in `QParamSpec.CorpusShor*`. This is survivable with aliases, but is currently a reader instruction to use grep rather than a clear canonical API.
 
@@ -186,9 +186,9 @@ Its title at `:2` says “system-level obligations ... discharged against the ar
 
 The previous `Audit/ExamplePipelineReview_2026_09_04/Review.md` was read as a lead list, not accepted as current evidence. Three of its source findings are already repaired in the working tree inspected here:
 
-- GE2021's `w=1` unlookup case is excluded by `1 < w` at `Audit/GidneyEkera2021/60_GE2021.prog:903`; the repair is explained at `:886–902`.
+- GE2021's `w=1` unlookup case is excluded by `1 < w` at `Audit/GidneyEkera2021/GE2021.prog:903`; the repair is explained at `:886–902`.
 - Its wrong record index is replaced by `c[cb+i]` at `:936`, with the old failure described at `:928–935`.
-- CainXu's lookup fit condition is present at `Audit/CainXu2026/80_CainXu2026.prog:340`: `W ≤ pieceCount(bits,gSep)*gSep`.
+- CainXu's lookup fit condition is present at `Audit/CainXu2026/CainXu2026.prog:340`: `W ≤ pieceCount(bits,gSep)*gSep`.
 
 These are **verified-current source repairs**, not proof that every caller has been updated or every generated artifact is current. The compiler-specific findings in that older report were not revalidated by this subreview; the compiler review covers that boundary. A machine-readable issue ledger should track `open`, `source-repaired`, `proof-repaired`, `artifact-regenerated`, and `regression-checked` separately instead of retaining a static all-open report beside newly repaired source.
 

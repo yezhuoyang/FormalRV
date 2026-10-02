@@ -1,0 +1,5 @@
+program[data: 248, ancilla: 248*rounds, c: rounds*248, syndrome: rounds*248]:
+  for 0 <= rv_r < rounds every 249125000 ns:
+    @0 ns  call surfaceRound(0, rv_r*248, rv_r*248)
+  for 0 <= rv_decode_present < 1 - (1 - 248*rounds) every 248*rounds*1000 + 1000000 ns:
+    @rounds*249125000 ns  syndrome[1 - 248*rounds:248*rounds - 1] -> decode_syndrome  rounds=rounds  input_ns=248*rounds*1000 ns

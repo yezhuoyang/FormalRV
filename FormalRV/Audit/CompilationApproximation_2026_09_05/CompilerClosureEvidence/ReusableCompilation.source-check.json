@@ -1,0 +1,14 @@
+{
+  "timestamp_utc": "2026-09-10T06:55:20.371837+00:00",
+  "checked_inputs": 770,
+  "mismatches": [
+    {
+      "side": "main",
+      "path": "FormalRV/Audit/CainXu2026/CainXu2026.prog"
+    },
+    {
+      "side": "main",
+      "path": "FormalRV/Audit/Gidney2025/Gidney2025.prog"
+    }
+  ]
+}

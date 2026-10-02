@@ -160,3 +160,39 @@ The next proof work should reuse the owners above in this order:
 4. Prove the probability bound for the source's accepted event, including the exclusion of
    first word zero and any approximation error. Then connect semantic correctness to the
    existing resource proof for that same program and parameter assignment.
+
+
+## Gidney resource compatibility defect found during the fresh build (2026-09-05)
+
+The normal dependency build exposed a stale source binding in `Resource/Tail.lean`.
+`gUnloop3Step_defines` still described the old single embedded add-back block. The
+loaded program contains its five operations as separate statements, with only the
+conditional adder embedded. The old equality was false and the old resource proof
+therefore did not check against the current program.
+
+The replacement `u3StepBody` preserves the source expressions, including the association
+of natural-number subtraction and record-slot additions, and is checked against the
+loaded gadget. Each new spine statement is priced with the existing resource lemmas.
+No circuit, grammar, gate semantics, or resource formula is changed by this repair.
+
+Flattening the block adds four elaboration levels. The conditional comparison is now
+statement 14 of 23, where the existing comparison theorem requires 25 levels. A
+sufficient total step fuel is therefore 41. The resulting sufficient bounds are Step
+41, Half 43, Round 47, Rounds 49, Unloop
+51, OnePrime 57, Primes 59, ApproxModexp 62, and whole-program body 64. Internal Tail
+lemmas retain their historical fuel expressions with an explicit `4 ≤ f` condition;
+public program and concrete cost-witness statements use the corrected concrete bound,
+without adding a semantic assumption.
+
+A separate stale call in `gLoop4_elab_cost` already promised sufficient fuel 38 but
+instantiated its step theorem with the old offset. It now passes the available four
+levels of slack and proves that bound. Three old cost-witness comments also claimed
+semantic `requires` admissibility without such proofs; they now state their actual
+`SpecCost` scope.
+
+Validation status for this compatibility repair: the corrected source-body equality
+and the extracted arithmetic resource ledger passed focused direct kernel checks.
+The complete downstream proof is in the normal source-fresh integration build. The separately added
+`HoareCopyWindow.lean` has passed all six direct kernel gates; it reuses CNOT involution,
+the Hoare unitary frame rule, and existing record-mixture covariance on arbitrary
+density matrices, and binds width-one loaded copies in arbitrary array environments.

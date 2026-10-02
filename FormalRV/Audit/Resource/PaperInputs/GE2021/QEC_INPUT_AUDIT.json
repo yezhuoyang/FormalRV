@@ -1,0 +1,665 @@
+{
+  "status": "GE2021_QEC_TEXT_READY_LOCAL_VM_TESTS_PASS_FULL_RESOURCE_PROOF_PENDING",
+  "checked_at": "2026-09-15T03:33:47.150282+00:00",
+  "sources": {
+    "FormalRV\\Audit\\GidneyEkera2021\\GE2021.qppm": "59ad60f0c4dd5854d2bc7ce46f14a033d08b6feb72d284a4437b9e1b195e888a",
+    "FormalRV\\Audit\\Resource\\PaperInputs\\GE2021\\program.qec": "ebbadeddbefadea6b31c5d1acfb318de9427e028e5fdd6880beb46732f232e5b",
+    "scripts\\audit_ge2021_qec_input.py": "a1656fd2c2d8524adc5f9b4e4c87a0999a6a060db09334afd8335b46564e3c8b",
+    "FormalRV\\Audit\\Resource\\PaperInputs\\components\\GE2021Surface27\\input.machine": "c7dd8f1c7fabf8ac11d2c525e795b0be742b92fa447ae6ec2caab83a0eeb4d4c",
+    "FormalRV\\Audit\\Resource\\PaperInputs\\components\\GE2021Surface27\\one.sysspec": "cac0b1a2081a551a9c8cc5a22ec0928e55639524d2f060008fa59cca805e5f64",
+    "compiler\\bin\\prepare_qec.ml": "a31388cfb723de2369d8925f3d1548a4f9e91a96e0bea600ce0ec465b7f548f4",
+    "compiler\\bin\\qec_sys.ml": "ec7e51942626248521f602e58be9f6e349d8bd45ff474aad6f3189db441c6d21",
+    "compiler\\test\\qec_canonical_text.ml": "a36e504db58dd4f0fdec7913ac6ffe83183d81d527e27a188af7021478a0b3e6",
+    "compiler\\test\\lowering_ledger.ml": "029d9db9d1e7ab92c4f5ee0b4b75e0900a566840bc69e02b8f036bb9b37e03ea",
+    "ftq_vm\\sysprog.py": "04d458ce8bf44915a0b82006885c3555876f447487888ebd91664cb3c9045be0",
+    "ftq_vm\\ownership.py": "133e7b89dd9d8ea11d608e32d0079133aef44a7200775baed1ad2ee0aff6fa34",
+    "compiler\\lib\\ancilla_prepare.ml": "60db3fc30878dd10613d2c8ce8a7e92f0e3e277c53a3e34a372715e53ea28122",
+    "compiler\\lib\\artifact_io.ml": "38b9310a7ab97f68c37c1c2e4f6c8f91f02516facc7bd18b7582a37113a426c0",
+    "compiler\\lib\\code.ml": "9ae735bf887020a4007369f6ae0514b0b6088f08c73b763aae7118348c94467c",
+    "compiler\\lib\\code_lp.ml": "d33a0a5d6159e5b4b37b4ad5af97dd05085e7d69bc4a3fe9d832191c3b6dc67f",
+    "compiler\\lib\\compile_profile.ml": "0ea5473643d7ff42a170a2d4910e1557585f01f927a1b3979d34cac49d97c17c",
+    "compiler\\lib\\css_prep.ml": "dc65c7b01fff54fd4469b10e43376b95cba8d0baa1b64ef96e7e5fa94f33125e",
+    "compiler\\lib\\ctrl_elim.ml": "ad19c230924be2ffff30e382e8184423349f7aad14500b4b94e244a4a1b92b91",
+    "compiler\\lib\\decode_batch.ml": "9fd5fabcb68279439a25155e25c335d9499f1e11e74980857f5e45b89f458d88",
+    "compiler\\lib\\decode_response.ml": "f2a57f1d1e893dae0bb97bf9d97d38176124b839fb95f764a712d3c734fb12ce",
+    "compiler\\lib\\factory_decl.ml": "9a6cc7c251d0356ca887d88935cd3703d8aff2b7ec4923ae624c3d9cc70f227b",
+    "compiler\\lib\\gexpr.ml": "4f780635e2a707ef6c17cb6636d483580e652fce784088bc9c605ee0d6f97f7b",
+    "compiler\\lib\\lean_export.ml": "8ad986a23bc6673336f1612463ccbdc659db3afe854feb775ff3f3cb3524bc9c",
+    "compiler\\lib\\machine_decl.ml": "89ca207bc1f6dd9c32efabdadff85b40813c357499f3f59f922bc1ff6e7558b2",
+    "compiler\\lib\\ppmc.ml": "760b1305fb6a4b4e36ad2cf5884d3702c02aaa2957fe2f7fd641d676ba9d2f0b",
+    "compiler\\lib\\prog.ml": "9b2faa9c362c97d5668531c2226f1acb73a42459a3a92a6a9dcefcd0c99040a1",
+    "compiler\\lib\\progc.ml": "560f3f29d27d7b0f2489e737afacd21da86df6165869036bf276430753ef7b4a",
+    "compiler\\lib\\qec_ast.ml": "5b2840cc80962ea9081db4441b82f5a86a5d5065c1eddd7f4d3954f564e07a74",
+    "compiler\\lib\\qec_call_arguments.ml": "cef7fb1631db2f357d13089e63df0261f5b614774573357a9f5abe7731c72e8f",
+    "compiler\\lib\\qec_extraction_targets.ml": "69a6c3e886f0ef53ea531f7f2e3d3ea7e7f1560e84105581638d49fbc3d180e1",
+    "compiler\\lib\\qec_operand_families.ml": "d4f2522f39f379f55660c39e27e1afde40bf9cc731e32928ff8e52b2525953ee",
+    "compiler\\lib\\qec_print.ml": "adab81af5cac6307f7ac16a0be47101783939a5aac474ee75628c23c9e30d2db",
+    "compiler\\lib\\qec_scalar_scope.ml": "75ec36820848b51d8b785d5dde2d0453e586a93c36a0010cd9d3be27044b72a4",
+    "compiler\\lib\\qec_split_binding.ml": "986d403318292350ed37f15b7c2e633e0437277f643d397568377f2a8c152770",
+    "compiler\\lib\\qec_text_input.ml": "13456b8cc3e604968d045b15f3e8f6af7749b9ac8a7079621a6b6dc617b902cf",
+    "compiler\\lib\\qppm_ast.ml": "5edb717b466a6e0ff8504847e412df3284f9d8d93ebce995fbc8edc47a68c3e7",
+    "compiler\\lib\\qppm_call_scope.ml": "1ef42ff8b4115881340babee91c2aa094720e89b1f173cb8d30aec3e278b3b1a",
+    "compiler\\lib\\qppm_effects.ml": "3612c1508d99910a8d3a336f6bb420dbdfd6c3eb326e4ecf9ff92eeb3892eb76",
+    "compiler\\lib\\qppm_hygiene.ml": "cc6f510983250600870c1f18d8241be1f1786260e6fea6e7ecdd433548a6ecc9",
+    "compiler\\lib\\qppm_parse.ml": "9897fc5328d6c109f15e185c99cc6c1ff68bdb2ddbac369b5ce3d894ec2c1bbc",
+    "compiler\\lib\\qppm_scope.ml": "88cbf8a71299f0a27160f06fd9a8a922b76c4bc8f98b5c4e9d64c79a3f6844da",
+    "compiler\\lib\\resource_expr.ml": "13a5847dadcb933f8b5baee07f11617157799690120baad7440a6f256c37f496",
+    "compiler\\lib\\resource_schedule.ml": "7a1c6a0779ef4ed043578631511264b6395fa738792c262ea96ec4b0a9a44d80",
+    "compiler\\lib\\rules1.ml": "3f0ac6bb613dce1af8103eda8ab94658c00dd4f5ceed8e00e5669ef609ffd303",
+    "compiler\\lib\\rules2.ml": "85754b07efe10bb93bfd206e040ec4b3b70b9cba4b244322b5ca80d212177cab",
+    "compiler\\lib\\spec_decl.ml": "6615f78ae77a435c4c31c3a17bb3eaf73774833cc7bb86718eb74c7e961b1625",
+    "compiler\\lib\\ssa_check.ml": "2ecb256cebf3a741f991e608d2ba9b7bf50b3af08f73d4e53241c70b5e9b3468",
+    "compiler\\lib\\surgery.ml": "04ea4f5b8cd55c839fddc2af535829acf8dcc8664699fb55b017e8b1898825cf",
+    "compiler\\lib\\system_contracts.ml": "5bc25f39c7c6377018ef5fdd20f6bb247871295ccf93f091e9b153ad617f052e",
+    "compiler\\lib\\sys_ast.ml": "b58ee466f1a3ff6600a42d59969e162f6eb6a4fcb2f27db0a5a15eb496574f46",
+    "compiler\\lib\\sys_scope.ml": "3b0aefd351ea390a1108370120a0f83d29ca2e46d337f7a3878653d50896082c"
+  },
+  "code": {
+    "name": "Surface",
+    "n": 729,
+    "k": 1,
+    "d": 27
+  },
+  "source_gadgets": [
+    "cPrepMasked",
+    "cPrepConst",
+    "cxCascade",
+    "accYSwapG",
+    "cuccaroMAJ",
+    "cuccaroUMA",
+    "hadamards",
+    "copyWindowTo",
+    "unaryQROMSegCoh",
+    "powerProduct",
+    "powerProductRelease",
+    "maskedPhaseFlips",
+    "gIdealIQFTRead",
+    "gExpAllMeasure",
+    "readout",
+    "relocMajChain",
+    "relocUmaChainRev",
+    "ge2021UnlookPhaseup",
+    "ge2021Unlookup",
+    "gIdealIQFT",
+    "relocAdder",
+    "gRunwayAdd",
+    "ctrlAddConst",
+    "addConstInto",
+    "gLaRunwayAt",
+    "mulAccConst",
+    "mulAccConstLow",
+    "mulFromLowConst",
+    "gLaRwAtLoaded",
+    "cosetPrepFromZero",
+    "gMultiplyAddRwLoaded",
+    "gMultiplicationRwLoaded",
+    "gModExpIdealLoaded"
+  ],
+  "scalar_parameters": 134,
+  "canonical_product_templates": 4,
+  "layout_obligations": [
+    "# layout logical-ancilla: forall 1 <= S < 2^i, 21 <= 21",
+    "# layout classical-bit: forall 1 <= S < 2^i, 2268 <= 2268",
+    "# layout syndrome: forall 1 <= S < 2^i, 1493856 <= 1493856",
+    "# layout physical-ancilla: forall 1 <= S < 2^i, 1496166 <= 1496166",
+    "# layout logical-ancilla: forall 1 <= S < 2^(k - 1 - i), 6 <= 6",
+    "# layout classical-bit: forall 1 <= S < 2^(k - 1 - i), 702 <= 702",
+    "# layout syndrome: forall 1 <= S < 2^(k - 1 - i), 393120 <= 393120",
+    "# layout physical-ancilla: forall 1 <= S < 2^(k - 1 - i), 393835 <= 393835",
+    "# layout logical-ancilla: forall 0 <= i < W, 3 + 2^kL*(2^kH*3) <= 3 + 2^kL*(2^kH*3)",
+    "# layout classical-bit: forall 0 <= i < W, 378 + 2^kL*(2^kH*324) <= 378 + 2^kL*(2^kH*324)",
+    "# layout syndrome: forall 0 <= i < W, 196560 + 2^kL*(2^kH*196560) <= 196560 + 2^kL*(2^kH*196560)",
+    "# layout physical-ancilla: forall 0 <= i < W, 196945 + 2^kL*(2^kH*196890) <= 196945 + 2^kL*(2^kH*196890)",
+    "# layout logical-ancilla: forall 0 <= i < bits, bits*3 + (bits*50 + bits*50) + bits*3 <= bits*3 + (bits*50 + bits*50) + bits*3",
+    "# layout classical-bit: forall 0 <= i < bits, bits*324 + (bits*5400 + bits*5400) + bits*324 <= bits*324 + (bits*5400 + bits*5400) + bits*324",
+    "# layout syndrome: forall 0 <= i < bits, bits*196560 + (bits*3538080 + bits*3538080) + bits*196560 <= bits*196560 + (bits*3538080 + bits*3538080) + bits*196560",
+    "# layout physical-ancilla: forall 0 <= i < bits, bits*196890 + (bits*3543580 + bits*3543580) + bits*196890 <= bits*196890 + (bits*3543580 + bits*3543580) + bits*196890",
+    "# layout logical-ancilla: forall 0 <= i < k, 3 <= 3",
+    "# layout classical-bit: forall 0 <= i < k, 324 <= 324",
+    "# layout syndrome: forall 0 <= i < k, 196560 <= 196560",
+    "# layout physical-ancilla: forall 0 <= i < k, 196890 <= 196890",
+    "# layout logical-ancilla: forall 0 <= i < k, (2^(k - 1 - i) - 1)*6 <= (2^(k - 1) - 1)*6",
+    "# layout classical-bit: forall 0 <= i < k, (2^(k - 1 - i) - 1)*702 <= (2^(k - 1) - 1)*702",
+    "# layout syndrome: forall 0 <= i < k, (2^(k - 1 - i) - 1)*393120 <= (2^(k - 1) - 1)*393120",
+    "# layout physical-ancilla: forall 0 <= i < k, (2^(k - 1 - i) - 1)*393835 <= (2^(k - 1) - 1)*393835",
+    "# layout logical-ancilla: forall 0 <= i < low, bits*3 + (bits*50 + bits*50) + bits*3 <= bits*3 + (bits*50 + bits*50) + bits*3",
+    "# layout classical-bit: forall 0 <= i < low, bits*324 + (bits*5400 + bits*5400) + bits*324 <= bits*324 + (bits*5400 + bits*5400) + bits*324",
+    "# layout syndrome: forall 0 <= i < low, bits*196560 + (bits*3538080 + bits*3538080) + bits*196560 <= bits*196560 + (bits*3538080 + bits*3538080) + bits*196560",
+    "# layout physical-ancilla: forall 0 <= i < low, bits*196890 + (bits*3543580 + bits*3543580) + bits*196890 <= bits*196890 + (bits*3543580 + bits*3543580) + bits*196890",
+    "# layout classical-bit: forall 0 <= i < n, 0 <= 0",
+    "# layout logical-ancilla: forall 0 <= i < n, 0 <= 0",
+    "# layout physical-ancilla: forall 0 <= i < n, 0 <= 0",
+    "# layout syndrome: forall 0 <= i < n, 0 <= 0",
+    "# layout logical-ancilla: forall 0 <= i < n, 3 <= 3",
+    "# layout classical-bit: forall 0 <= i < n, 324 <= 324",
+    "# layout syndrome: forall 0 <= i < n, 176904 <= 176904",
+    "# layout physical-ancilla: forall 0 <= i < n, 177234 <= 177234",
+    "# layout syndrome: forall 0 <= i < n, 196560 <= 196560",
+    "# layout physical-ancilla: forall 0 <= i < n, 196890 <= 196890",
+    "# layout logical-ancilla: forall 0 <= i < w, 3 <= 3",
+    "# layout classical-bit: forall 0 <= i < w, 324 <= 324",
+    "# layout syndrome: forall 0 <= i < w, 196560 <= 196560",
+    "# layout physical-ancilla: forall 0 <= i < w, 196890 <= 196890",
+    "# layout logical-ancilla: forall 0 <= i < wExp, 3 <= 3",
+    "# layout syndrome: forall 0 <= i < wExp, 176904 <= 176904",
+    "# layout physical-ancilla: forall 0 <= i < wExp, (m*wExp + i - m*wExp/nA*nA)*(tablemax(synthAnc, m*wExp + i - m*wExp/nA*nA + 3) + tablemax(synthAnc, m*wExp + i - m*wExp/nA*nA + 3) + tablemax(synthAnc, m*wExp + i - m*wExp/nA*nA + 3)) + 177234 <= (m*wExp + (wExp - 1))*(tablemax(synthAnc, m*wExp + (wExp - 1) + 3) + tablemax(synthAnc, m*wExp + (wExp - 1) + 3) + tablemax(synthAnc, m*wExp + (wExp - 1) + 3)) + 177234",
+    "# layout classical-bit: forall 0 <= i < wExp, (m*wExp + i - m*wExp/nA*nA)*(tablemax(synthBits, m*wExp + i - m*wExp/nA*nA + 3) + tablemax(synthBits, m*wExp + i - m*wExp/nA*nA + 3) + tablemax(synthBits, m*wExp + i - m*wExp/nA*nA + 3)) + 324 <= (m*wExp + (wExp - 1))*(tablemax(synthBits, m*wExp + (wExp - 1) + 3) + tablemax(synthBits, m*wExp + (wExp - 1) + 3) + tablemax(synthBits, m*wExp + (wExp - 1) + 3)) + 324",
+    "# layout logical-ancilla: forall 0 <= i < (bits + gSep - 1)/gSep*(2*pieceLen + 1), 0 <= 0",
+    "# layout classical-bit: forall 0 <= i < (bits + gSep - 1)/gSep*(2*pieceLen + 1), 54 <= 54",
+    "# layout syndrome: forall 0 <= i < (bits + gSep - 1)/gSep*(2*pieceLen + 1), 19656 <= 19656",
+    "# layout physical-ancilla: forall 0 <= i < (bits + gSep - 1)/gSep*(2*pieceLen + 1), 19711 <= 19711",
+    "# layout logical-ancilla: forall 1 <= i < k, 3 + (2^i - 1)*21 <= 3 + (2^(k - 1) - 1)*21",
+    "# layout classical-bit: forall 1 <= i < k, 324 + (2^i - 1)*2268 <= 324 + (2^(k - 1) - 1)*2268",
+    "# layout syndrome: forall 1 <= i < k, 196560 + (2^i - 1)*1493856 <= 196560 + (2^(k - 1) - 1)*1493856",
+    "# layout physical-ancilla: forall 1 <= i < k, 196890 + (2^i - 1)*1496166 <= 196890 + (2^(k - 1) - 1)*1496166",
+    "# layout logical-ancilla: forall 0 <= j < W, 3 <= 3",
+    "# layout classical-bit: forall 0 <= j < W, 324 <= 324",
+    "# layout syndrome: forall 0 <= j < W, 196560 <= 196560",
+    "# layout physical-ancilla: forall 0 <= j < W, 196890 <= 196890",
+    "# layout logical-ancilla: forall 0 <= k < n, 50 <= 50",
+    "# layout classical-bit: forall 0 <= k < n, 5400 <= 5400",
+    "# layout syndrome: forall 0 <= k < n, 3538080 <= 3538080",
+    "# layout physical-ancilla: forall 0 <= k < n, 3543580 <= 3543580",
+    "# layout logical-ancilla: forall 0 <= k < numWinMul, wExp*3 + wMul*3 + (21 + (2^(wExp + wMul - 1 + 1) - 1)*(39 + W*3) + 3 + (2^(wExp + wMul - 1 + 1) - 1)*(39 + W*3) + 15 + W*3 + (bits + gSep - 1)/gSep*(pieceLen*50 + pieceLen*50) + (3 + ((wExp + wMul)/2 - 1)*(3 + (2^((wExp + wMul)/2 - 1) - 1)*21) + (3 + (wExp + wMul - (wExp + wMul)/2 - 1)*(3 + (2^(wExp + wMul - (wExp + wMul)/2 - 1) - 1)*21)) + W*(3 + 2^((wExp + wMul)/2)*(2^(wExp + wMul - (wExp + wMul)/2)*3)) + ((wExp + wMul)/2*((2^((wExp + wMul)/2 - 1) - 1)*6) + (wExp + wMul)/2*3) + ((wExp + wMul - (wExp + wMul)/2)*((2^(wExp + wMul - (wExp + wMul)/2 - 1) - 1)*6) + (wExp + wMul - (wExp + wMul)/2)*3))) + wMul*3 + wExp*3 <= wExp*3 + wMul*3 + (21 + (2^(wExp + wMul - 1 + 1) - 1)*(39 + W*3) + 3 + (2^(wExp + wMul - 1 + 1) - 1)*(39 + W*3) + 15 + W*3 + (bits + gSep - 1)/gSep*(pieceLen*50 + pieceLen*50) + (3 + ((wExp + wMul)/2 - 1)*(3 + (2^((wExp + wMul)/2 - 1) - 1)*21) + (3 + (wExp + wMul - (wExp + wMul)/2 - 1)*(3 + (2^(wExp + wMul - (wExp + wMul)/2 - 1) - 1)*21)) + W*(3 + 2^((wExp + wMul)/2)*(2^(wExp + wMul - (wExp + wMul)/2)*3)) + ((wExp + wMul)/2*((2^((wExp + wMul)/2 - 1) - 1)*6) + (wExp + wMul)/2*3) + ((wExp + wMul - (wExp + wMul)/2)*((2^(wExp + wMul - (wExp + wMul)/2 - 1) - 1)*6) + (wExp + wMul - (wExp + wMul)/2)*3))) + wMul*3 + wExp*3",
+    "# layout classical-bit: forall 0 <= k < numWinMul, wExp*324 + wMul*324 + (2268 + (2^(wExp + wMul - 1 + 1) - 1)*(4266 + W*324) + 324 + (2^(wExp + wMul - 1 + 1) - 1)*(4266 + W*324) + 1674 + W*324 + (bits + gSep - 1)/gSep*(pieceLen*5400 + pieceLen*5400) + (324 + ((wExp + wMul)/2 - 1)*(324 + (2^((wExp + wMul)/2 - 1) - 1)*2268) + (324 + (wExp + wMul - (wExp + wMul)/2 - 1)*(324 + (2^(wExp + wMul - (wExp + wMul)/2 - 1) - 1)*2268)) + W*(378 + 2^((wExp + wMul)/2)*(2^(wExp + wMul - (wExp + wMul)/2)*324)) + ((wExp + wMul)/2*((2^((wExp + wMul)/2 - 1) - 1)*702) + (wExp + wMul)/2*324) + ((wExp + wMul - (wExp + wMul)/2)*((2^(wExp + wMul - (wExp + wMul)/2 - 1) - 1)*702) + (wExp + wMul - (wExp + wMul)/2)*324))) + wMul*324 + wExp*324 <= wExp*324 + wMul*324 + (2268 + (2^(wExp + wMul - 1 + 1) - 1)*(4266 + W*324) + 324 + (2^(wExp + wMul - 1 + 1) - 1)*(4266 + W*324) + 1674 + W*324 + (bits + gSep - 1)/gSep*(pieceLen*5400 + pieceLen*5400) + (324 + ((wExp + wMul)/2 - 1)*(324 + (2^((wExp + wMul)/2 - 1) - 1)*2268) + (324 + (wExp + wMul - (wExp + wMul)/2 - 1)*(324 + (2^(wExp + wMul - (wExp + wMul)/2 - 1) - 1)*2268)) + W*(378 + 2^((wExp + wMul)/2)*(2^(wExp + wMul - (wExp + wMul)/2)*324)) + ((wExp + wMul)/2*((2^((wExp + wMul)/2 - 1) - 1)*702) + (wExp + wMul)/2*324) + ((wExp + wMul - (wExp + wMul)/2)*((2^(wExp + wMul - (wExp + wMul)/2 - 1) - 1)*702) + (wExp + wMul - (wExp + wMul)/2)*324))) + wMul*324 + wExp*324",
+    "# layout syndrome: forall 0 <= k < numWinMul, wExp*196560 + wMul*196560 + (1493856 + (2^(wExp + wMul - 1 + 1) - 1)*(2633904 + W*196560) + 196560 + (2^(wExp + wMul - 1 + 1) - 1)*(2633904 + W*196560) + 943488 + W*196560 + (bits + gSep - 1)/gSep*(pieceLen*3538080 + pieceLen*3538080) + (196560 + ((wExp + wMul)/2 - 1)*(196560 + (2^((wExp + wMul)/2 - 1) - 1)*1493856) + (196560 + (wExp + wMul - (wExp + wMul)/2 - 1)*(196560 + (2^(wExp + wMul - (wExp + wMul)/2 - 1) - 1)*1493856)) + W*(196560 + 2^((wExp + wMul)/2)*(2^(wExp + wMul - (wExp + wMul)/2)*196560)) + ((wExp + wMul)/2*((2^((wExp + wMul)/2 - 1) - 1)*393120) + (wExp + wMul)/2*196560) + ((wExp + wMul - (wExp + wMul)/2)*((2^(wExp + wMul - (wExp + wMul)/2 - 1) - 1)*393120) + (wExp + wMul - (wExp + wMul)/2)*196560))) + wMul*196560 + wExp*196560 <= wExp*196560 + wMul*196560 + (1493856 + (2^(wExp + wMul - 1 + 1) - 1)*(2633904 + W*196560) + 196560 + (2^(wExp + wMul - 1 + 1) - 1)*(2633904 + W*196560) + 943488 + W*196560 + (bits + gSep - 1)/gSep*(pieceLen*3538080 + pieceLen*3538080) + (196560 + ((wExp + wMul)/2 - 1)*(196560 + (2^((wExp + wMul)/2 - 1) - 1)*1493856) + (196560 + (wExp + wMul - (wExp + wMul)/2 - 1)*(196560 + (2^(wExp + wMul - (wExp + wMul)/2 - 1) - 1)*1493856)) + W*(196560 + 2^((wExp + wMul)/2)*(2^(wExp + wMul - (wExp + wMul)/2)*196560)) + ((wExp + wMul)/2*((2^((wExp + wMul)/2 - 1) - 1)*393120) + (wExp + wMul)/2*196560) + ((wExp + wMul - (wExp + wMul)/2)*((2^(wExp + wMul - (wExp + wMul)/2 - 1) - 1)*393120) + (wExp + wMul - (wExp + wMul)/2)*196560))) + wMul*196560 + wExp*196560",
+    "# layout physical-ancilla: forall 0 <= k < numWinMul, wExp*196890 + wMul*196890 + (1496166 + (2^(wExp + wMul - 1 + 1) - 1)*(2638249 + W*196890) + 196890 + (2^(wExp + wMul - 1 + 1) - 1)*(2638249 + W*196890) + 945193 + W*196890 + (bits + gSep - 1)/gSep*(pieceLen*3543580 + pieceLen*3543580) + (196890 + ((wExp + wMul)/2 - 1)*(196890 + (2^((wExp + wMul)/2 - 1) - 1)*1496166) + (196890 + (wExp + wMul - (wExp + wMul)/2 - 1)*(196890 + (2^(wExp + wMul - (wExp + wMul)/2 - 1) - 1)*1496166)) + W*(196945 + 2^((wExp + wMul)/2)*(2^(wExp + wMul - (wExp + wMul)/2)*196890)) + ((wExp + wMul)/2*((2^((wExp + wMul)/2 - 1) - 1)*393835) + (wExp + wMul)/2*196890) + ((wExp + wMul - (wExp + wMul)/2)*((2^(wExp + wMul - (wExp + wMul)/2 - 1) - 1)*393835) + (wExp + wMul - (wExp + wMul)/2)*196890))) + wMul*196890 + wExp*196890 <= wExp*196890 + wMul*196890 + (1496166 + (2^(wExp + wMul - 1 + 1) - 1)*(2638249 + W*196890) + 196890 + (2^(wExp + wMul - 1 + 1) - 1)*(2638249 + W*196890) + 945193 + W*196890 + (bits + gSep - 1)/gSep*(pieceLen*3543580 + pieceLen*3543580) + (196890 + ((wExp + wMul)/2 - 1)*(196890 + (2^((wExp + wMul)/2 - 1) - 1)*1496166) + (196890 + (wExp + wMul - (wExp + wMul)/2 - 1)*(196890 + (2^(wExp + wMul - (wExp + wMul)/2 - 1) - 1)*1496166)) + W*(196945 + 2^((wExp + wMul)/2)*(2^(wExp + wMul - (wExp + wMul)/2)*196890)) + ((wExp + wMul)/2*((2^((wExp + wMul)/2 - 1) - 1)*393835) + (wExp + wMul)/2*196890) + ((wExp + wMul - (wExp + wMul)/2)*((2^(wExp + wMul - (wExp + wMul)/2 - 1) - 1)*393835) + (wExp + wMul - (wExp + wMul)/2)*196890))) + wMul*196890 + wExp*196890",
+    "# layout logical-ancilla: forall 0 <= m < numMults, numWinMul*(wExp*3 + wMul*3 + (21 + (2^(wExp + wMul - 1 + 1) - 1)*(39 + W*3) + 3 + (2^(wExp + wMul - 1 + 1) - 1)*(39 + W*3) + 15 + W*3 + (bits + gSep - 1)/gSep*(pieceLen*50 + pieceLen*50) + (3 + ((wExp + wMul)/2 - 1)*(3 + (2^((wExp + wMul)/2 - 1) - 1)*21) + (3 + (wExp + wMul - (wExp + wMul)/2 - 1)*(3 + (2^(wExp + wMul - (wExp + wMul)/2 - 1) - 1)*21)) + W*(3 + 2^((wExp + wMul)/2)*(2^(wExp + wMul - (wExp + wMul)/2)*3)) + ((wExp + wMul)/2*((2^((wExp + wMul)/2 - 1) - 1)*6) + (wExp + wMul)/2*3) + ((wExp + wMul - (wExp + wMul)/2)*((2^(wExp + wMul - (wExp + wMul)/2 - 1) - 1)*6) + (wExp + wMul - (wExp + wMul)/2)*3))) + wMul*3 + wExp*3) + numWinMul*(wExp*3 + wMul*3 + (21 + (2^(wExp + wMul - 1 + 1) - 1)*(39 + W*3) + 3 + (2^(wExp + wMul - 1 + 1) - 1)*(39 + W*3) + 15 + W*3 + (bits + gSep - 1)/gSep*(pieceLen*50 + pieceLen*50) + (3 + ((wExp + wMul)/2 - 1)*(3 + (2^((wExp + wMul)/2 - 1) - 1)*21) + (3 + (wExp + wMul - (wExp + wMul)/2 - 1)*(3 + (2^(wExp + wMul - (wExp + wMul)/2 - 1) - 1)*21)) + W*(3 + 2^((wExp + wMul)/2)*(2^(wExp + wMul - (wExp + wMul)/2)*3)) + ((wExp + wMul)/2*((2^((wExp + wMul)/2 - 1) - 1)*6) + (wExp + wMul)/2*3) + ((wExp + wMul - (wExp + wMul)/2)*((2^(wExp + wMul - (wExp + wMul)/2 - 1) - 1)*6) + (wExp + wMul - (wExp + wMul)/2)*3))) + wMul*3 + wExp*3) <= numWinMul*(wExp*3 + wMul*3 + (21 + (2^(wExp + wMul - 1 + 1) - 1)*(39 + W*3) + 3 + (2^(wExp + wMul - 1 + 1) - 1)*(39 + W*3) + 15 + W*3 + (bits + gSep - 1)/gSep*(pieceLen*50 + pieceLen*50) + (3 + ((wExp + wMul)/2 - 1)*(3 + (2^((wExp + wMul)/2 - 1) - 1)*21) + (3 + (wExp + wMul - (wExp + wMul)/2 - 1)*(3 + (2^(wExp + wMul - (wExp + wMul)/2 - 1) - 1)*21)) + W*(3 + 2^((wExp + wMul)/2)*(2^(wExp + wMul - (wExp + wMul)/2)*3)) + ((wExp + wMul)/2*((2^((wExp + wMul)/2 - 1) - 1)*6) + (wExp + wMul)/2*3) + ((wExp + wMul - (wExp + wMul)/2)*((2^(wExp + wMul - (wExp + wMul)/2 - 1) - 1)*6) + (wExp + wMul - (wExp + wMul)/2)*3))) + wMul*3 + wExp*3) + numWinMul*(wExp*3 + wMul*3 + (21 + (2^(wExp + wMul - 1 + 1) - 1)*(39 + W*3) + 3 + (2^(wExp + wMul - 1 + 1) - 1)*(39 + W*3) + 15 + W*3 + (bits + gSep - 1)/gSep*(pieceLen*50 + pieceLen*50) + (3 + ((wExp + wMul)/2 - 1)*(3 + (2^((wExp + wMul)/2 - 1) - 1)*21) + (3 + (wExp + wMul - (wExp + wMul)/2 - 1)*(3 + (2^(wExp + wMul - (wExp + wMul)/2 - 1) - 1)*21)) + W*(3 + 2^((wExp + wMul)/2)*(2^(wExp + wMul - (wExp + wMul)/2)*3)) + ((wExp + wMul)/2*((2^((wExp + wMul)/2 - 1) - 1)*6) + (wExp + wMul)/2*3) + ((wExp + wMul - (wExp + wMul)/2)*((2^(wExp + wMul - (wExp + wMul)/2 - 1) - 1)*6) + (wExp + wMul - (wExp + wMul)/2)*3))) + wMul*3 + wExp*3)",
+    "# layout classical-bit: forall 0 <= m < numMults, numWinMul*(wExp*324 + wMul*324 + (2268 + (2^(wExp + wMul - 1 + 1) - 1)*(4266 + W*324) + 324 + (2^(wExp + wMul - 1 + 1) - 1)*(4266 + W*324) + 1674 + W*324 + (bits + gSep - 1)/gSep*(pieceLen*5400 + pieceLen*5400) + (324 + ((wExp + wMul)/2 - 1)*(324 + (2^((wExp + wMul)/2 - 1) - 1)*2268) + (324 + (wExp + wMul - (wExp + wMul)/2 - 1)*(324 + (2^(wExp + wMul - (wExp + wMul)/2 - 1) - 1)*2268)) + W*(378 + 2^((wExp + wMul)/2)*(2^(wExp + wMul - (wExp + wMul)/2)*324)) + ((wExp + wMul)/2*((2^((wExp + wMul)/2 - 1) - 1)*702) + (wExp + wMul)/2*324) + ((wExp + wMul - (wExp + wMul)/2)*((2^(wExp + wMul - (wExp + wMul)/2 - 1) - 1)*702) + (wExp + wMul - (wExp + wMul)/2)*324))) + wMul*324 + wExp*324) + numWinMul*(wExp*324 + wMul*324 + (2268 + (2^(wExp + wMul - 1 + 1) - 1)*(4266 + W*324) + 324 + (2^(wExp + wMul - 1 + 1) - 1)*(4266 + W*324) + 1674 + W*324 + (bits + gSep - 1)/gSep*(pieceLen*5400 + pieceLen*5400) + (324 + ((wExp + wMul)/2 - 1)*(324 + (2^((wExp + wMul)/2 - 1) - 1)*2268) + (324 + (wExp + wMul - (wExp + wMul)/2 - 1)*(324 + (2^(wExp + wMul - (wExp + wMul)/2 - 1) - 1)*2268)) + W*(378 + 2^((wExp + wMul)/2)*(2^(wExp + wMul - (wExp + wMul)/2)*324)) + ((wExp + wMul)/2*((2^((wExp + wMul)/2 - 1) - 1)*702) + (wExp + wMul)/2*324) + ((wExp + wMul - (wExp + wMul)/2)*((2^(wExp + wMul - (wExp + wMul)/2 - 1) - 1)*702) + (wExp + wMul - (wExp + wMul)/2)*324))) + wMul*324 + wExp*324) <= numWinMul*(wExp*324 + wMul*324 + (2268 + (2^(wExp + wMul - 1 + 1) - 1)*(4266 + W*324) + 324 + (2^(wExp + wMul - 1 + 1) - 1)*(4266 + W*324) + 1674 + W*324 + (bits + gSep - 1)/gSep*(pieceLen*5400 + pieceLen*5400) + (324 + ((wExp + wMul)/2 - 1)*(324 + (2^((wExp + wMul)/2 - 1) - 1)*2268) + (324 + (wExp + wMul - (wExp + wMul)/2 - 1)*(324 + (2^(wExp + wMul - (wExp + wMul)/2 - 1) - 1)*2268)) + W*(378 + 2^((wExp + wMul)/2)*(2^(wExp + wMul - (wExp + wMul)/2)*324)) + ((wExp + wMul)/2*((2^((wExp + wMul)/2 - 1) - 1)*702) + (wExp + wMul)/2*324) + ((wExp + wMul - (wExp + wMul)/2)*((2^(wExp + wMul - (wExp + wMul)/2 - 1) - 1)*702) + (wExp + wMul - (wExp + wMul)/2)*324))) + wMul*324 + wExp*324) + numWinMul*(wExp*324 + wMul*324 + (2268 + (2^(wExp + wMul - 1 + 1) - 1)*(4266 + W*324) + 324 + (2^(wExp + wMul - 1 + 1) - 1)*(4266 + W*324) + 1674 + W*324 + (bits + gSep - 1)/gSep*(pieceLen*5400 + pieceLen*5400) + (324 + ((wExp + wMul)/2 - 1)*(324 + (2^((wExp + wMul)/2 - 1) - 1)*2268) + (324 + (wExp + wMul - (wExp + wMul)/2 - 1)*(324 + (2^(wExp + wMul - (wExp + wMul)/2 - 1) - 1)*2268)) + W*(378 + 2^((wExp + wMul)/2)*(2^(wExp + wMul - (wExp + wMul)/2)*324)) + ((wExp + wMul)/2*((2^((wExp + wMul)/2 - 1) - 1)*702) + (wExp + wMul)/2*324) + ((wExp + wMul - (wExp + wMul)/2)*((2^(wExp + wMul - (wExp + wMul)/2 - 1) - 1)*702) + (wExp + wMul - (wExp + wMul)/2)*324))) + wMul*324 + wExp*324)",
+    "# layout syndrome: forall 0 <= m < numMults, numWinMul*(wExp*196560 + wMul*196560 + (1493856 + (2^(wExp + wMul - 1 + 1) - 1)*(2633904 + W*196560) + 196560 + (2^(wExp + wMul - 1 + 1) - 1)*(2633904 + W*196560) + 943488 + W*196560 + (bits + gSep - 1)/gSep*(pieceLen*3538080 + pieceLen*3538080) + (196560 + ((wExp + wMul)/2 - 1)*(196560 + (2^((wExp + wMul)/2 - 1) - 1)*1493856) + (196560 + (wExp + wMul - (wExp + wMul)/2 - 1)*(196560 + (2^(wExp + wMul - (wExp + wMul)/2 - 1) - 1)*1493856)) + W*(196560 + 2^((wExp + wMul)/2)*(2^(wExp + wMul - (wExp + wMul)/2)*196560)) + ((wExp + wMul)/2*((2^((wExp + wMul)/2 - 1) - 1)*393120) + (wExp + wMul)/2*196560) + ((wExp + wMul - (wExp + wMul)/2)*((2^(wExp + wMul - (wExp + wMul)/2 - 1) - 1)*393120) + (wExp + wMul - (wExp + wMul)/2)*196560))) + wMul*196560 + wExp*196560) + numWinMul*(wExp*196560 + wMul*196560 + (1493856 + (2^(wExp + wMul - 1 + 1) - 1)*(2633904 + W*196560) + 196560 + (2^(wExp + wMul - 1 + 1) - 1)*(2633904 + W*196560) + 943488 + W*196560 + (bits + gSep - 1)/gSep*(pieceLen*3538080 + pieceLen*3538080) + (196560 + ((wExp + wMul)/2 - 1)*(196560 + (2^((wExp + wMul)/2 - 1) - 1)*1493856) + (196560 + (wExp + wMul - (wExp + wMul)/2 - 1)*(196560 + (2^(wExp + wMul - (wExp + wMul)/2 - 1) - 1)*1493856)) + W*(196560 + 2^((wExp + wMul)/2)*(2^(wExp + wMul - (wExp + wMul)/2)*196560)) + ((wExp + wMul)/2*((2^((wExp + wMul)/2 - 1) - 1)*393120) + (wExp + wMul)/2*196560) + ((wExp + wMul - (wExp + wMul)/2)*((2^(wExp + wMul - (wExp + wMul)/2 - 1) - 1)*393120) + (wExp + wMul - (wExp + wMul)/2)*196560))) + wMul*196560 + wExp*196560) <= numWinMul*(wExp*196560 + wMul*196560 + (1493856 + (2^(wExp + wMul - 1 + 1) - 1)*(2633904 + W*196560) + 196560 + (2^(wExp + wMul - 1 + 1) - 1)*(2633904 + W*196560) + 943488 + W*196560 + (bits + gSep - 1)/gSep*(pieceLen*3538080 + pieceLen*3538080) + (196560 + ((wExp + wMul)/2 - 1)*(196560 + (2^((wExp + wMul)/2 - 1) - 1)*1493856) + (196560 + (wExp + wMul - (wExp + wMul)/2 - 1)*(196560 + (2^(wExp + wMul - (wExp + wMul)/2 - 1) - 1)*1493856)) + W*(196560 + 2^((wExp + wMul)/2)*(2^(wExp + wMul - (wExp + wMul)/2)*196560)) + ((wExp + wMul)/2*((2^((wExp + wMul)/2 - 1) - 1)*393120) + (wExp + wMul)/2*196560) + ((wExp + wMul - (wExp + wMul)/2)*((2^(wExp + wMul - (wExp + wMul)/2 - 1) - 1)*393120) + (wExp + wMul - (wExp + wMul)/2)*196560))) + wMul*196560 + wExp*196560) + numWinMul*(wExp*196560 + wMul*196560 + (1493856 + (2^(wExp + wMul - 1 + 1) - 1)*(2633904 + W*196560) + 196560 + (2^(wExp + wMul - 1 + 1) - 1)*(2633904 + W*196560) + 943488 + W*196560 + (bits + gSep - 1)/gSep*(pieceLen*3538080 + pieceLen*3538080) + (196560 + ((wExp + wMul)/2 - 1)*(196560 + (2^((wExp + wMul)/2 - 1) - 1)*1493856) + (196560 + (wExp + wMul - (wExp + wMul)/2 - 1)*(196560 + (2^(wExp + wMul - (wExp + wMul)/2 - 1) - 1)*1493856)) + W*(196560 + 2^((wExp + wMul)/2)*(2^(wExp + wMul - (wExp + wMul)/2)*196560)) + ((wExp + wMul)/2*((2^((wExp + wMul)/2 - 1) - 1)*393120) + (wExp + wMul)/2*196560) + ((wExp + wMul - (wExp + wMul)/2)*((2^(wExp + wMul - (wExp + wMul)/2 - 1) - 1)*393120) + (wExp + wMul - (wExp + wMul)/2)*196560))) + wMul*196560 + wExp*196560)",
+    "# layout physical-ancilla: forall 0 <= m < numMults, numWinMul*(wExp*196890 + wMul*196890 + (1496166 + (2^(wExp + wMul - 1 + 1) - 1)*(2638249 + W*196890) + 196890 + (2^(wExp + wMul - 1 + 1) - 1)*(2638249 + W*196890) + 945193 + W*196890 + (bits + gSep - 1)/gSep*(pieceLen*3543580 + pieceLen*3543580) + (196890 + ((wExp + wMul)/2 - 1)*(196890 + (2^((wExp + wMul)/2 - 1) - 1)*1496166) + (196890 + (wExp + wMul - (wExp + wMul)/2 - 1)*(196890 + (2^(wExp + wMul - (wExp + wMul)/2 - 1) - 1)*1496166)) + W*(196945 + 2^((wExp + wMul)/2)*(2^(wExp + wMul - (wExp + wMul)/2)*196890)) + ((wExp + wMul)/2*((2^((wExp + wMul)/2 - 1) - 1)*393835) + (wExp + wMul)/2*196890) + ((wExp + wMul - (wExp + wMul)/2)*((2^(wExp + wMul - (wExp + wMul)/2 - 1) - 1)*393835) + (wExp + wMul - (wExp + wMul)/2)*196890))) + wMul*196890 + wExp*196890) + numWinMul*(wExp*196890 + wMul*196890 + (1496166 + (2^(wExp + wMul - 1 + 1) - 1)*(2638249 + W*196890) + 196890 + (2^(wExp + wMul - 1 + 1) - 1)*(2638249 + W*196890) + 945193 + W*196890 + (bits + gSep - 1)/gSep*(pieceLen*3543580 + pieceLen*3543580) + (196890 + ((wExp + wMul)/2 - 1)*(196890 + (2^((wExp + wMul)/2 - 1) - 1)*1496166) + (196890 + (wExp + wMul - (wExp + wMul)/2 - 1)*(196890 + (2^(wExp + wMul - (wExp + wMul)/2 - 1) - 1)*1496166)) + W*(196945 + 2^((wExp + wMul)/2)*(2^(wExp + wMul - (wExp + wMul)/2)*196890)) + ((wExp + wMul)/2*((2^((wExp + wMul)/2 - 1) - 1)*393835) + (wExp + wMul)/2*196890) + ((wExp + wMul - (wExp + wMul)/2)*((2^(wExp + wMul - (wExp + wMul)/2 - 1) - 1)*393835) + (wExp + wMul - (wExp + wMul)/2)*196890))) + wMul*196890 + wExp*196890) <= numWinMul*(wExp*196890 + wMul*196890 + (1496166 + (2^(wExp + wMul - 1 + 1) - 1)*(2638249 + W*196890) + 196890 + (2^(wExp + wMul - 1 + 1) - 1)*(2638249 + W*196890) + 945193 + W*196890 + (bits + gSep - 1)/gSep*(pieceLen*3543580 + pieceLen*3543580) + (196890 + ((wExp + wMul)/2 - 1)*(196890 + (2^((wExp + wMul)/2 - 1) - 1)*1496166) + (196890 + (wExp + wMul - (wExp + wMul)/2 - 1)*(196890 + (2^(wExp + wMul - (wExp + wMul)/2 - 1) - 1)*1496166)) + W*(196945 + 2^((wExp + wMul)/2)*(2^(wExp + wMul - (wExp + wMul)/2)*196890)) + ((wExp + wMul)/2*((2^((wExp + wMul)/2 - 1) - 1)*393835) + (wExp + wMul)/2*196890) + ((wExp + wMul - (wExp + wMul)/2)*((2^(wExp + wMul - (wExp + wMul)/2 - 1) - 1)*393835) + (wExp + wMul - (wExp + wMul)/2)*196890))) + wMul*196890 + wExp*196890) + numWinMul*(wExp*196890 + wMul*196890 + (1496166 + (2^(wExp + wMul - 1 + 1) - 1)*(2638249 + W*196890) + 196890 + (2^(wExp + wMul - 1 + 1) - 1)*(2638249 + W*196890) + 945193 + W*196890 + (bits + gSep - 1)/gSep*(pieceLen*3543580 + pieceLen*3543580) + (196890 + ((wExp + wMul)/2 - 1)*(196890 + (2^((wExp + wMul)/2 - 1) - 1)*1496166) + (196890 + (wExp + wMul - (wExp + wMul)/2 - 1)*(196890 + (2^(wExp + wMul - (wExp + wMul)/2 - 1) - 1)*1496166)) + W*(196945 + 2^((wExp + wMul)/2)*(2^(wExp + wMul - (wExp + wMul)/2)*196890)) + ((wExp + wMul)/2*((2^((wExp + wMul)/2 - 1) - 1)*393835) + (wExp + wMul)/2*196890) + ((wExp + wMul - (wExp + wMul)/2)*((2^(wExp + wMul - (wExp + wMul)/2 - 1) - 1)*393835) + (wExp + wMul - (wExp + wMul)/2)*196890))) + wMul*196890 + wExp*196890)",
+    "# layout logical-ancilla: forall 0 <= m < numMults, wExp*3 <= wExp*3",
+    "# layout syndrome: forall 0 <= m < numMults, wExp*176904 <= wExp*176904",
+    "# layout physical-ancilla: forall 0 <= m < numMults, wExp*((m*wExp + (wExp - 1))*(tablemax(synthAnc, m*wExp + (wExp - 1) + 3) + tablemax(synthAnc, m*wExp + (wExp - 1) + 3) + tablemax(synthAnc, m*wExp + (wExp - 1) + 3)) + 177234) <= wExp*(((numMults - 1)*wExp + (wExp - 1))*(tablemax(synthAnc, (numMults - 1)*wExp + (wExp - 1) + 3) + tablemax(synthAnc, (numMults - 1)*wExp + (wExp - 1) + 3) + tablemax(synthAnc, (numMults - 1)*wExp + (wExp - 1) + 3)) + 177234)",
+    "# layout classical-bit: forall 0 <= m < numMults, wExp*((m*wExp + (wExp - 1))*(tablemax(synthBits, m*wExp + (wExp - 1) + 3) + tablemax(synthBits, m*wExp + (wExp - 1) + 3) + tablemax(synthBits, m*wExp + (wExp - 1) + 3)) + 324) <= wExp*(((numMults - 1)*wExp + (wExp - 1))*(tablemax(synthBits, (numMults - 1)*wExp + (wExp - 1) + 3) + tablemax(synthBits, (numMults - 1)*wExp + (wExp - 1) + 3) + tablemax(synthBits, (numMults - 1)*wExp + (wExp - 1) + 3)) + 324)",
+    "# layout logical-ancilla: forall 0 <= mH < 2^kH, 3 <= 3",
+    "# layout classical-bit: forall 0 <= mH < 2^kH, 324 <= 324",
+    "# layout syndrome: forall 0 <= mH < 2^kH, 196560 <= 196560",
+    "# layout physical-ancilla: forall 0 <= mH < 2^kH, 196890 <= 196890",
+    "# layout logical-ancilla: forall 0 <= mL < 2^kL, 2^kH*3 <= 2^kH*3",
+    "# layout classical-bit: forall 0 <= mL < 2^kL, 2^kH*324 <= 2^kH*324",
+    "# layout syndrome: forall 0 <= mL < 2^kL, 2^kH*196560 <= 2^kH*196560",
+    "# layout physical-ancilla: forall 0 <= mL < 2^kL, 2^kH*196890 <= 2^kH*196890",
+    "# layout logical-ancilla: forall 0 <= p < (bits + gSep - 1)/gSep, pieceLen*50 + pieceLen*50 <= pieceLen*50 + pieceLen*50",
+    "# layout classical-bit: forall 0 <= p < (bits + gSep - 1)/gSep, pieceLen*5400 + pieceLen*5400 <= pieceLen*5400 + pieceLen*5400",
+    "# layout syndrome: forall 0 <= p < (bits + gSep - 1)/gSep, pieceLen*3538080 + pieceLen*3538080 <= pieceLen*3538080 + pieceLen*3538080",
+    "# layout physical-ancilla: forall 0 <= p < (bits + gSep - 1)/gSep, pieceLen*3543580 + pieceLen*3543580 <= pieceLen*3543580 + pieceLen*3543580",
+    "# layout logical-ancilla: forall 0 <= qecLoop0 < numMults*wExp, 3 <= 3",
+    "# layout classical-bit: forall 0 <= qecLoop0 < numMults*wExp, 378 <= 378",
+    "# layout syndrome: forall 0 <= qecLoop0 < numMults*wExp, 216216 <= 216216",
+    "# layout physical-ancilla: forall 0 <= qecLoop0 < numMults*wExp, 216601 <= 216601",
+    "# layout logical-ancilla: forall m*wExp/nA*nA <= u < m*wExp + i, 0 <= 0",
+    "# layout syndrome: forall m*wExp/nA*nA <= u < m*wExp + i, 0 <= 0",
+    "# layout physical-ancilla: forall m*wExp/nA*nA <= u < m*wExp + i, synthAnc[m*wExp + i - u + 2] + synthAnc[m*wExp + i - u + 2] + synthAnc[m*wExp + i - u + 2] <= tablemax(synthAnc, m*wExp + i - m*wExp/nA*nA + 3) + tablemax(synthAnc, m*wExp + i - m*wExp/nA*nA + 3) + tablemax(synthAnc, m*wExp + i - m*wExp/nA*nA + 3)",
+    "# layout classical-bit: forall m*wExp/nA*nA <= u < m*wExp + i, synthBits[m*wExp + i - u + 2] + synthBits[m*wExp + i - u + 2] + synthBits[m*wExp + i - u + 2] <= tablemax(synthBits, m*wExp + i - m*wExp/nA*nA + 3) + tablemax(synthBits, m*wExp + i - m*wExp/nA*nA + 3) + tablemax(synthBits, m*wExp + i - m*wExp/nA*nA + 3)"
+  ],
+  "paper_factory_reference": {
+    "source": "Library\\1905.09749\\source\\anc\\estimate_costs.py",
+    "sha256": "f5a6464cf8f319c89adade8ad368efe15bb6980b22d963a24ba6db5ee3537ea0",
+    "source_lines": {
+      "logical_factory_dimensions": 197,
+      "board_logical_dimensions": 227
+    },
+    "status": "NUMERICAL_SOURCE_DERIVATION_NOT_RESOURCE_PROOF",
+    "parameters": {
+      "bits": 2048,
+      "runway_sep": 1024,
+      "data_distance": 27,
+      "first_level_distance": 15
+    },
+    "independent_ccz_factories": 28,
+    "single_factory_footprint": {
+      "value": 142688,
+      "unit": "total"
+    },
+    "reference_factory_duration": {
+      "value": 135000,
+      "unit": "ns"
+    },
+    "single_factory_layout_in_logical_patches": [
+      13,
+      7
+    ],
+    "note": "Derived patch area is gadget layout data, not a factory_tiles machine parameter. Duration assumes the paper reference stabilizer period; primitive scheduling and all service admission obligations remain to be proved."
+  },
+  "preparation_output": "Reading complete QPPM source C:\\Users\\yezhu\\Documents\\FormalRV\\FormalRV\\Audit\\GidneyEkera2021\\GE2021.qppm\nPreparing QEC using Surface [[729,1,27]], 33 source gadgets\nPrepared C:\\Users\\yezhu\\AppData\\Local\\Temp\\ge2021_qec_audit_3yn3wved\\program.qec (577315 bytes); system compilation and proof remain separate.\n",
+  "text_test_output": "Canonical text: 1000 index terms, 3 codes x 2 machines, state/rotation fields, 9 refusals passed\nPaper QEC parsed: 33 gadgets, 134 parameters, 4 product templates, 548360 bytes\n",
+  "direct_cli_byte_equal_cases": 6,
+  "independent_vm": [
+    {
+      "case": "FiveQubit_1900",
+      "compiled_sha256": "fdf6f49c6c71adb9ad0a6084e21bd55614387f1104a015b0ad9bf3c93fe54a3c",
+      "final_time_ns": 148450,
+      "peak_qubits": 23,
+      "operations": 401,
+      "reserved_peak_qubits": 23,
+      "service_peaks": {
+        "factories": 0,
+        "max_parallel_gates": 1,
+        "decoders": 1,
+        "classical_data_bandwidth": 19,
+        "qubit_routing_bandwidth": 17,
+        "ancilla_bandwidth": 6
+      },
+      "reserved_service_peaks": {
+        "factories": 0,
+        "max_parallel_gates": 1,
+        "decoders": 1,
+        "classical_data_bandwidth": 19,
+        "qubit_routing_bandwidth": 17,
+        "ancilla_bandwidth": 6
+      },
+      "lower_bound_evidence": {
+        "qubits": 15,
+        "release_qubits": 6,
+        "causal_time_ns": 2900,
+        "service_time_ns": {
+          "factories": 0,
+          "max_parallel_gates": 21650,
+          "decoders": 3800,
+          "classical_data_bandwidth": 87,
+          "qubit_routing_bandwidth": 237,
+          "ancilla_bandwidth": 43
+        },
+        "service_release_ns": {
+          "factories": null,
+          "max_parallel_gates": 0,
+          "decoders": 1000,
+          "classical_data_bandwidth": 0,
+          "qubit_routing_bandwidth": 0,
+          "ancilla_bandwidth": 0
+        },
+        "released_service_time_ns": {
+          "factories": 0,
+          "max_parallel_gates": 21650,
+          "decoders": 4800,
+          "classical_data_bandwidth": 87,
+          "qubit_routing_bandwidth": 237,
+          "ancilla_bandwidth": 43
+        },
+        "time_ns": 21650,
+        "semantics": "schedule-independent evidence; not a Lean proof"
+      }
+    },
+    {
+      "case": "FiveQubit_700",
+      "compiled_sha256": "6e00ecae4f2b26aa5329266955d11f0b7757ee0132e0c88ded0b18f8493fdc84",
+      "final_time_ns": 146050,
+      "peak_qubits": 23,
+      "operations": 401,
+      "reserved_peak_qubits": 23,
+      "service_peaks": {
+        "factories": 0,
+        "max_parallel_gates": 1,
+        "decoders": 1,
+        "classical_data_bandwidth": 52,
+        "qubit_routing_bandwidth": 17,
+        "ancilla_bandwidth": 6
+      },
+      "reserved_service_peaks": {
+        "factories": 0,
+        "max_parallel_gates": 1,
+        "decoders": 1,
+        "classical_data_bandwidth": 52,
+        "qubit_routing_bandwidth": 17,
+        "ancilla_bandwidth": 6
+      },
+      "lower_bound_evidence": {
+        "qubits": 15,
+        "release_qubits": 6,
+        "causal_time_ns": 1700,
+        "service_time_ns": {
+          "factories": 0,
+          "max_parallel_gates": 21650,
+          "decoders": 1400,
+          "classical_data_bandwidth": 86,
+          "qubit_routing_bandwidth": 237,
+          "ancilla_bandwidth": 43
+        },
+        "service_release_ns": {
+          "factories": null,
+          "max_parallel_gates": 0,
+          "decoders": 1000,
+          "classical_data_bandwidth": 0,
+          "qubit_routing_bandwidth": 0,
+          "ancilla_bandwidth": 0
+        },
+        "released_service_time_ns": {
+          "factories": 0,
+          "max_parallel_gates": 21650,
+          "decoders": 2400,
+          "classical_data_bandwidth": 86,
+          "qubit_routing_bandwidth": 237,
+          "ancilla_bandwidth": 43
+        },
+        "time_ns": 21650,
+        "semantics": "schedule-independent evidence; not a Lean proof"
+      }
+    },
+    {
+      "case": "Steane_1900",
+      "compiled_sha256": "22bc4af91266ec0dd6d5bad3a581445d5f1af3822246895e693f8f9c22902db6",
+      "final_time_ns": 207550,
+      "peak_qubits": 29,
+      "operations": 521,
+      "reserved_peak_qubits": 29,
+      "service_peaks": {
+        "factories": 0,
+        "max_parallel_gates": 1,
+        "decoders": 1,
+        "classical_data_bandwidth": 29,
+        "qubit_routing_bandwidth": 11,
+        "ancilla_bandwidth": 6
+      },
+      "reserved_service_peaks": {
+        "factories": 0,
+        "max_parallel_gates": 1,
+        "decoders": 1,
+        "classical_data_bandwidth": 29,
+        "qubit_routing_bandwidth": 11,
+        "ancilla_bandwidth": 6
+      },
+      "lower_bound_evidence": {
+        "qubits": 21,
+        "release_qubits": 6,
+        "causal_time_ns": 2900,
+        "service_time_ns": {
+          "factories": 0,
+          "max_parallel_gates": 26750,
+          "decoders": 3800,
+          "classical_data_bandwidth": 124,
+          "qubit_routing_bandwidth": 309,
+          "ancilla_bandwidth": 61
+        },
+        "service_release_ns": {
+          "factories": null,
+          "max_parallel_gates": 0,
+          "decoders": 1000,
+          "classical_data_bandwidth": 0,
+          "qubit_routing_bandwidth": 0,
+          "ancilla_bandwidth": 0
+        },
+        "released_service_time_ns": {
+          "factories": 0,
+          "max_parallel_gates": 26750,
+          "decoders": 4800,
+          "classical_data_bandwidth": 124,
+          "qubit_routing_bandwidth": 309,
+          "ancilla_bandwidth": 61
+        },
+        "time_ns": 26750,
+        "semantics": "schedule-independent evidence; not a Lean proof"
+      }
+    },
+    {
+      "case": "Steane_700",
+      "compiled_sha256": "3489e125ce5f31b25b0241d076ed418d17514d75fd94e383e1e67999b64a856c",
+      "final_time_ns": 205150,
+      "peak_qubits": 29,
+      "operations": 521,
+      "reserved_peak_qubits": 29,
+      "service_peaks": {
+        "factories": 0,
+        "max_parallel_gates": 1,
+        "decoders": 1,
+        "classical_data_bandwidth": 78,
+        "qubit_routing_bandwidth": 11,
+        "ancilla_bandwidth": 6
+      },
+      "reserved_service_peaks": {
+        "factories": 0,
+        "max_parallel_gates": 1,
+        "decoders": 1,
+        "classical_data_bandwidth": 78,
+        "qubit_routing_bandwidth": 11,
+        "ancilla_bandwidth": 6
+      },
+      "lower_bound_evidence": {
+        "qubits": 21,
+        "release_qubits": 6,
+        "causal_time_ns": 1700,
+        "service_time_ns": {
+          "factories": 0,
+          "max_parallel_gates": 26750,
+          "decoders": 1400,
+          "classical_data_bandwidth": 122,
+          "qubit_routing_bandwidth": 309,
+          "ancilla_bandwidth": 61
+        },
+        "service_release_ns": {
+          "factories": null,
+          "max_parallel_gates": 0,
+          "decoders": 1000,
+          "classical_data_bandwidth": 0,
+          "qubit_routing_bandwidth": 0,
+          "ancilla_bandwidth": 0
+        },
+        "released_service_time_ns": {
+          "factories": 0,
+          "max_parallel_gates": 26750,
+          "decoders": 2400,
+          "classical_data_bandwidth": 122,
+          "qubit_routing_bandwidth": 309,
+          "ancilla_bandwidth": 61
+        },
+        "time_ns": 26750,
+        "semantics": "schedule-independent evidence; not a Lean proof"
+      }
+    },
+    {
+      "case": "Surface_1900",
+      "compiled_sha256": "ffb02f65e069c30ec60052ca4e519e6024a56293f4e668fb43d84ab4c7364459",
+      "final_time_ns": 262450,
+      "peak_qubits": 35,
+      "operations": 605,
+      "reserved_peak_qubits": 35,
+      "service_peaks": {
+        "factories": 0,
+        "max_parallel_gates": 1,
+        "decoders": 1,
+        "classical_data_bandwidth": 38,
+        "qubit_routing_bandwidth": 13,
+        "ancilla_bandwidth": 6
+      },
+      "reserved_service_peaks": {
+        "factories": 0,
+        "max_parallel_gates": 1,
+        "decoders": 1,
+        "classical_data_bandwidth": 38,
+        "qubit_routing_bandwidth": 13,
+        "ancilla_bandwidth": 6
+      },
+      "lower_bound_evidence": {
+        "qubits": 27,
+        "release_qubits": 6,
+        "causal_time_ns": 2900,
+        "service_time_ns": {
+          "factories": 0,
+          "max_parallel_gates": 27650,
+          "decoders": 3800,
+          "classical_data_bandwidth": 159,
+          "qubit_routing_bandwidth": 333,
+          "ancilla_bandwidth": 79
+        },
+        "service_release_ns": {
+          "factories": null,
+          "max_parallel_gates": 0,
+          "decoders": 1000,
+          "classical_data_bandwidth": 0,
+          "qubit_routing_bandwidth": 0,
+          "ancilla_bandwidth": 0
+        },
+        "released_service_time_ns": {
+          "factories": 0,
+          "max_parallel_gates": 27650,
+          "decoders": 4800,
+          "classical_data_bandwidth": 159,
+          "qubit_routing_bandwidth": 333,
+          "ancilla_bandwidth": 79
+        },
+        "time_ns": 27650,
+        "semantics": "schedule-independent evidence; not a Lean proof"
+      }
+    },
+    {
+      "case": "Surface_700",
+      "compiled_sha256": "5829fe052daa9281a0413ec209e29129443012c78ad2c9b27300b0c8a0f4389f",
+      "final_time_ns": 260050,
+      "peak_qubits": 35,
+      "operations": 605,
+      "reserved_peak_qubits": 35,
+      "service_peaks": {
+        "factories": 0,
+        "max_parallel_gates": 1,
+        "decoders": 1,
+        "classical_data_bandwidth": 103,
+        "qubit_routing_bandwidth": 13,
+        "ancilla_bandwidth": 6
+      },
+      "reserved_service_peaks": {
+        "factories": 0,
+        "max_parallel_gates": 1,
+        "decoders": 1,
+        "classical_data_bandwidth": 103,
+        "qubit_routing_bandwidth": 13,
+        "ancilla_bandwidth": 6
+      },
+      "lower_bound_evidence": {
+        "qubits": 27,
+        "release_qubits": 6,
+        "causal_time_ns": 1700,
+        "service_time_ns": {
+          "factories": 0,
+          "max_parallel_gates": 27650,
+          "decoders": 1400,
+          "classical_data_bandwidth": 158,
+          "qubit_routing_bandwidth": 333,
+          "ancilla_bandwidth": 79
+        },
+        "service_release_ns": {
+          "factories": null,
+          "max_parallel_gates": 0,
+          "decoders": 1000,
+          "classical_data_bandwidth": 0,
+          "qubit_routing_bandwidth": 0,
+          "ancilla_bandwidth": 0
+        },
+        "released_service_time_ns": {
+          "factories": 0,
+          "max_parallel_gates": 27650,
+          "decoders": 2400,
+          "classical_data_bandwidth": 158,
+          "qubit_routing_bandwidth": 333,
+          "ancilla_bandwidth": 79
+        },
+        "time_ns": 27650,
+        "semantics": "schedule-independent evidence; not a Lean proof"
+      }
+    }
+  ],
+  "machine_negative_controls": {
+    "ancilla_bandwidth": {
+      "code": "SERVICE_CAPACITY",
+      "message": "ancilla_bandwidth: demand 6 exceeds 1 qubits/us",
+      "line": 143,
+      "time_ns": 1050,
+      "call_stack": [],
+      "resource": "ancilla_bandwidth",
+      "required": 6,
+      "capacity": 1,
+      "contributors": [
+        143
+      ]
+    },
+    "qubit_routing_bandwidth": {
+      "code": "SERVICE_CAPACITY",
+      "message": "qubit_routing_bandwidth: demand 13 exceeds 1 qubits/us",
+      "line": 146,
+      "time_ns": 2100,
+      "call_stack": [
+        "rv_s=0"
+      ],
+      "resource": "qubit_routing_bandwidth",
+      "required": 13,
+      "capacity": 1,
+      "contributors": [
+        146
+      ]
+    },
+    "classical_data_bandwidth": {
+      "code": "SERVICE_CAPACITY",
+      "message": "classical_data_bandwidth: demand 103 exceeds 1 bits/us",
+      "line": 170,
+      "time_ns": 257650,
+      "call_stack": [],
+      "resource": "classical_data_bandwidth",
+      "required": 103,
+      "capacity": 1,
+      "contributors": [
+        170
+      ]
+    },
+    "decoders": {
+      "code": "SERVICE_CAPACITY",
+      "message": "decoders: demand 1 exceeds 0 total",
+      "line": 170,
+      "time_ns": 257650,
+      "call_stack": [],
+      "resource": "decoders",
+      "required": 1,
+      "capacity": 0,
+      "contributors": [
+        170
+      ]
+    },
+    "max_parallel_gates": {
+      "code": "SERVICE_CAPACITY",
+      "message": "max_parallel_gates: demand 1 exceeds 0 total",
+      "line": 142,
+      "time_ns": 1000,
+      "call_stack": [
+        "rv_plus=0"
+      ],
+      "resource": "max_parallel_gates",
+      "required": 1,
+      "capacity": 0,
+      "contributors": [
+        142
+      ]
+    },
+    "qubits": {
+      "code": "QUBIT_CAPACITY",
+      "message": "28 live qubits exceed machine capacity",
+      "line": 140,
+      "time_ns": 0,
+      "call_stack": [],
+      "required": 28,
+      "capacity": 27
+    }
+  },
+  "unchanged_target_negative_controls": 4,
+  "missing_contract_preflight": "QEC compilation refused: Failure(\"missing system resource contracts for 33 source gadgets: cPrepMasked, cPrepConst, cxCascade, accYSwapG, cuccaroMAJ, cuccaroUMA, hadamards, copyWindowTo, unaryQROMSegCoh, powerProduct, powerProductRelease, maskedPhaseFlips, gIdealIQFTRead, gExpAllMeasure, readout, relocMajChain, relocUmaChainRev, ge2021UnlookPhaseup, ge2021Unlookup, gIdealIQFT, relocAdder, gRunwayAdd, ctrlAddConst, addConstInto, gLaRunwayAt, mulAccConst, mulAccConstLow, mulFromLowConst, gLaRwAtLoaded, cosetPrepFromZero, gMultiplyAddRwLoaded, gMultiplicationRwLoaded, gModExpIdealLoaded\")\n",
+  "encoded_preparation_bandwidth": {
+    "source_instruction": "alloc LogicalAncilla[i*3,i*3 + 1)",
+    "physical_qubits_per_block": 729,
+    "reset_ns": 400,
+    "current_qubits_per_us": 20,
+    "unsplit_required_qubits_per_us": 1823,
+    "batch_capacity": 8,
+    "batches": 92,
+    "allocation_finish_ns": 36800,
+    "allocation_peak_qubits": 729,
+    "local_compiled_sha256": "efc9144003b5c5b9521e280c9291a8024d66d205d816af2616d16da7ba65cc75",
+    "scope": "Bandwidth-aware physical allocation is admitted; encoded-state preparation and whole-paper resource conclusions remain separate obligations"
+  },
+  "open_obligations": [
+    "Author and prove all 33 paper gadget contracts, then the program contract.",
+    "Supply complete scalar/table witnesses for the selected arithmetic instance.",
+    "Discharge recorded layout and symbolic commuting-factor obligations.",
+    "Supply an admitted timed factory implementation for the distance-27/15 profile.",
+    "Admit complete encoded-state preparation and whole-program idle maintenance.",
+    "Compile and admit the complete schedule; prove its upper and causal lower bounds."
+  ],
+  "universal_compiler_correctness": false,
+  "complete_paper_resource_proofs": 0
+}

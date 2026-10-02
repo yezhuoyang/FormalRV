@@ -1,0 +1,13 @@
+{
+  "status": "NOT_CERTIFIED",
+  "date": "2026-09-12",
+  "artifact": "FormalRV/Audit/Resource/PaperInputs/components/Gidney2025Surface25/one.sysprog",
+  "artifact_sha256": "838728b7645dba97f2ff8bc0ddc95c438583d39a3d91527cebd4303dbe81e2bb",
+  "entry": "sys_certify_scheduled_resources",
+  "text_roundtrip": "PASS",
+  "lines": 10422,
+  "first_failed_prerequisite": "SourceCompletion.check timing program.gadgets program.witness specFields 4096 [] [] 0 program.body budget.runtimeNs = true",
+  "failure": "Lean decide proved the checked proposition false; certificate construction stopped",
+  "certificate_produced": false,
+  "next_requirement": "Handle long local sequential bodies without the fixed 4096-depth admission limit, retain source-completion soundness, then reuse local certificates at calls."
+}

@@ -1,0 +1,8 @@
+spec cuccaroMAJ:
+  ∀α .
+  requires a ≠ b ∧ a ≠ cin ∧ b ≠ cin ∧ a < dim ∧ b < dim ∧ cin < dim
+  assumes {{ Σ z < 2^dim . α(z) * |z⟩_q[0, dim) }}
+  ensures {{ Σ z < 2^dim . α(z) * |majWord(z, a, b, cin)⟩_q[0, dim) }}
+  outcomes none
+  resource   { meas: 50, frame: 50, magicT: 7, synthEps: 0 }
+

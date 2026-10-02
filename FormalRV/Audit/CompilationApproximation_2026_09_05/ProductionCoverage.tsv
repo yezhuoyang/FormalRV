@@ -1,0 +1,440 @@
+METHOD	shared SourceSpecs map; checked source parser; actual pending compiler; saved target parser; existing railNorm; direct frontend obstacles; no semantic inference
+PAIR	primer	FormalRV/Examples/Primer/primer.prog	FormalRV/Examples/Primer/primer.qppm
+UNIT	primer	program	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	primer	probe	normalized-syntax-different		semantic-proof-not-inferred
+UNIT	primer	kickbackCX	normalized-syntax-different		semantic-proof-not-inferred
+UNIT	primer	qubitSwap	normalized-syntax-different		semantic-proof-not-inferred
+UNIT	primer	nparH	normalized-syntax-different		semantic-proof-not-inferred
+UNIT	primer	hLayerCollapsed	normalized-syntax-different		semantic-proof-not-inferred
+UNIT	primer	rzLadder	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	primer	rungCell	normalized-syntax-equal	synthesis-in-run	semantic-proof-not-inferred
+UNIT	primer	MAJ	normalized-syntax-different		semantic-proof-not-inferred
+UNIT	primer	deferMz	normalized-syntax-different		semantic-proof-not-inferred
+UNIT	primer	mz	normalized-syntax-equal	retained-classical-invariant	semantic-proof-not-inferred
+UNIT	primer	gadgetPaper	normalized-syntax-different	retained-classical-invariant	semantic-proof-not-inferred
+UNIT	primer	djOracle	normalized-syntax-different		semantic-proof-not-inferred
+DONE	primer
+PAIR	DJ	FormalRV/Examples/DJ/DJ.prog	FormalRV/Examples/DJ/DJ.qppm
+UNIT	DJ	program	normalized-syntax-different	pending-run-boundary,retained-classical-invariant	semantic-proof-not-inferred
+UNIT	DJ	probe	normalized-syntax-different		semantic-proof-not-inferred
+UNIT	DJ	kickbackCX	normalized-syntax-different		semantic-proof-not-inferred
+UNIT	DJ	qubitSwap	normalized-syntax-different		semantic-proof-not-inferred
+UNIT	DJ	nparH	normalized-syntax-different		semantic-proof-not-inferred
+UNIT	DJ	hLayerCollapsed	normalized-syntax-different		semantic-proof-not-inferred
+UNIT	DJ	rzLadder	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	DJ	rungCell	normalized-syntax-equal	synthesis-in-run	semantic-proof-not-inferred
+UNIT	DJ	MAJ	normalized-syntax-different		semantic-proof-not-inferred
+UNIT	DJ	deferMz	normalized-syntax-different		semantic-proof-not-inferred
+UNIT	DJ	mz	normalized-syntax-equal	retained-classical-invariant	semantic-proof-not-inferred
+UNIT	DJ	gadgetPaper	normalized-syntax-different	retained-classical-invariant	semantic-proof-not-inferred
+UNIT	DJ	djOracle	normalized-syntax-different		semantic-proof-not-inferred
+DONE	DJ
+PAIR	Grover	FormalRV/Examples/Grover/Grover.prog	FormalRV/Examples/Grover/Grover.qppm
+UNIT	Grover	program	normalized-syntax-different	retained-classical-invariant	semantic-proof-not-inferred
+UNIT	Grover	groverIterate	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	Grover	groverDiffusion	normalized-syntax-different		semantic-proof-not-inferred
+UNIT	Grover	groverOracle	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	Grover	mcz	normalized-syntax-different		semantic-proof-not-inferred
+UNIT	Grover	andChain	normalized-syntax-different		semantic-proof-not-inferred
+UNIT	Grover	andChainRev	normalized-syntax-different		semantic-proof-not-inferred
+UNIT	Grover	groverStep	normalized-syntax-equal		semantic-proof-not-inferred
+DONE	Grover
+PAIR	MeasAdder	FormalRV/Examples/MeasAdder/MeasAdder.prog	FormalRV/Examples/MeasAdder/MeasAdder.qppm
+UNIT	MeasAdder	program	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	MeasAdder	gidneyAddMeasured	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	MeasAdder	gidneyForward	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	MeasAdder	gidneyForwardProp	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	MeasAdder	gidneyInterior	normalized-syntax-different		semantic-proof-not-inferred
+UNIT	MeasAdder	gidneyFirst	normalized-syntax-different		semantic-proof-not-inferred
+UNIT	MeasAdder	gidneyLast	normalized-syntax-different		semantic-proof-not-inferred
+UNIT	MeasAdder	finalCxCascade	normalized-syntax-different		semantic-proof-not-inferred
+UNIT	MeasAdder	gidneyMeasReverse	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	MeasAdder	gidneyMeasLastRev	normalized-syntax-different	retained-classical-invariant	semantic-proof-not-inferred
+UNIT	MeasAdder	gidneyMeasInteriorRev	normalized-syntax-different	pending-run-boundary,retained-classical-invariant	semantic-proof-not-inferred
+UNIT	MeasAdder	gidneyMeasFirstRev	normalized-syntax-different	pending-run-boundary,retained-classical-invariant	semantic-proof-not-inferred
+UNIT	MeasAdder	measANDNRelease	normalized-syntax-different	retained-classical-invariant	semantic-proof-not-inferred
+DONE	MeasAdder
+PAIR	Lookup	FormalRV/Examples/Lookup/Lookup.prog	FormalRV/Examples/Lookup/Lookup.qppm
+UNIT	Lookup	program	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	Lookup	unaryQROMCoh	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	Lookup	unaryQROMSegCoh	normalized-syntax-different	pending-run-boundary,retained-classical-invariant	semantic-proof-not-inferred
+DONE	Lookup
+PAIR	Shor	FormalRV/Audit/Vanilla/Shor.prog	FormalRV/Examples/Shor/Shor.qppm
+UNIT	Shor	program	source-compiler-refused	source-control-prepass,embedding-dispatch	semantic-proof-not-inferred
+UNIT	Shor	nparH	normalized-syntax-different		semantic-proof-not-inferred
+UNIT	Shor	modMulMCP	normalized-syntax-equal	embedding-dispatch	semantic-proof-not-inferred
+UNIT	Shor	modMulInPlace	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	Shor	modMulConst	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	Shor	cAddModN	normalized-syntax-different		semantic-proof-not-inferred
+UNIT	Shor	condAdd	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	Shor	adder	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	Shor	majChain	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	Shor	MAJ	normalized-syntax-different		semantic-proof-not-inferred
+UNIT	Shor	umaChainRev	normalized-syntax-equal	descending-dispatch	semantic-proof-not-inferred
+UNIT	Shor	UMA	normalized-syntax-different		semantic-proof-not-inferred
+UNIT	Shor	compareConst	normalized-syntax-different		semantic-proof-not-inferred
+UNIT	Shor	condSub	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	Shor	ctrlCompare	normalized-syntax-different		semantic-proof-not-inferred
+UNIT	Shor	qftInv	normalized-syntax-different	synthesis-in-run	semantic-proof-not-inferred
+UNIT	Shor	swapW	normalized-syntax-different		semantic-proof-not-inferred
+UNIT	Shor	measurePhase	normalized-syntax-equal	retained-classical-invariant	semantic-proof-not-inferred
+UNIT	Shor	qubitSwap	normalized-syntax-different		semantic-proof-not-inferred
+UNIT	Shor	revRegSwap	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	Shor	encodeAdapter	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	Shor	prepMasked	normalized-syntax-different		semantic-proof-not-inferred
+UNIT	Shor	prepConst	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	Shor	swapAccMult	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	Shor	majChainInv	normalized-syntax-equal	descending-dispatch	semantic-proof-not-inferred
+UNIT	Shor	MAJinv	normalized-syntax-different		semantic-proof-not-inferred
+TARGET_ONLY	Shor	!ctl!swapAccMult	needs-prepass-provenance-or-separate-source
+TARGET_ONLY	Shor	!ctl!ctrlCompare	needs-prepass-provenance-or-separate-source
+TARGET_ONLY	Shor	!ctl!condSub	needs-prepass-provenance-or-separate-source
+TARGET_ONLY	Shor	!ctl!MAJinv	needs-prepass-provenance-or-separate-source
+TARGET_ONLY	Shor	!ctl!majChainInv	needs-prepass-provenance-or-separate-source
+TARGET_ONLY	Shor	!ctl!prepConst	needs-prepass-provenance-or-separate-source
+TARGET_ONLY	Shor	!ctl!compareConst	needs-prepass-provenance-or-separate-source
+TARGET_ONLY	Shor	!ctl!UMA	needs-prepass-provenance-or-separate-source
+TARGET_ONLY	Shor	!ctl!umaChainRev	needs-prepass-provenance-or-separate-source
+TARGET_ONLY	Shor	!ctl!MAJ	needs-prepass-provenance-or-separate-source
+TARGET_ONLY	Shor	!ctl!majChain	needs-prepass-provenance-or-separate-source
+TARGET_ONLY	Shor	!ctl!adder	needs-prepass-provenance-or-separate-source
+TARGET_ONLY	Shor	!ctl!prepMasked	needs-prepass-provenance-or-separate-source
+TARGET_ONLY	Shor	!ctl!condAdd	needs-prepass-provenance-or-separate-source
+TARGET_ONLY	Shor	!ctl!cAddModN	needs-prepass-provenance-or-separate-source
+TARGET_ONLY	Shor	!ctl!modMulConst	needs-prepass-provenance-or-separate-source
+TARGET_ONLY	Shor	!ctl!modMulInPlace	needs-prepass-provenance-or-separate-source
+TARGET_ONLY	Shor	!ctl!qubitSwap	needs-prepass-provenance-or-separate-source
+TARGET_ONLY	Shor	!ctl!revRegSwap	needs-prepass-provenance-or-separate-source
+TARGET_ONLY	Shor	!ctl!encodeAdapter	needs-prepass-provenance-or-separate-source
+TARGET_ONLY	Shor	!ctl!modMulMCP	needs-prepass-provenance-or-separate-source
+DONE	Shor
+PAIR	GE2021	FormalRV/Audit/GidneyEkera2021/GE2021.prog	FormalRV/Audit/GidneyEkera2021/GE2021.qppm
+UNIT	GE2021	program	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	GE2021	cosetPrepFromZero	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	GE2021	mulInPlaceConst	missing-saved-unit		semantic-proof-not-inferred
+UNIT	GE2021	mulAccConst	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	GE2021	mulAccConstLow	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	GE2021	mulFromLowConst	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	GE2021	ctrlAddConst	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	GE2021	addConstInto	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	GE2021	cPrepMasked	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	GE2021	cPrepConst	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	GE2021	cxCascade	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	GE2021	accYSwapG	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	GE2021	relocAdder	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	GE2021	relocMajChain	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	GE2021	relocUmaChainRev	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	GE2021	cuccaroMAJ	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	GE2021	cuccaroUMA	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	GE2021	hadamards	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	GE2021	holdCtrl	missing-saved-unit		semantic-proof-not-inferred
+UNIT	GE2021	gModExpIdealLoaded	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	GE2021	gMultiplicationRwLoaded	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	GE2021	gMultiplyAddRwLoaded	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	GE2021	gLaRwAtLoaded	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	GE2021	copyWindowTo	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	GE2021	gLaRunwayAt	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	GE2021	gRunwayAdd	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	GE2021	unaryQROMSegCoh	normalized-syntax-equal	pending-run-boundary,retained-classical-invariant	semantic-proof-not-inferred
+UNIT	GE2021	ge2021UnlookPhaseup	normalized-syntax-equal	retained-classical-invariant	semantic-proof-not-inferred
+UNIT	GE2021	ge2021Unlookup	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	GE2021	powerProduct	normalized-syntax-equal	pending-run-boundary	semantic-proof-not-inferred
+UNIT	GE2021	powerProductRelease	normalized-syntax-equal	retained-classical-invariant	semantic-proof-not-inferred
+UNIT	GE2021	maskedPhaseFlips	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	GE2021	gIdealIQFT	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	GE2021	gIdealIQFTRead	normalized-syntax-equal	synthesis-in-run	semantic-proof-not-inferred
+UNIT	GE2021	gExpAllMeasure	normalized-syntax-equal	retained-classical-invariant	semantic-proof-not-inferred
+UNIT	GE2021	readout	normalized-syntax-equal		semantic-proof-not-inferred
+DONE	GE2021
+PAIR	Gidney2025	FormalRV/Audit/Gidney2025/Gidney2025.prog	FormalRV/Audit/Gidney2025/Gidney2025.qppm
+UNIT	Gidney2025	program	normalized-syntax-different		semantic-proof-not-inferred
+UNIT	Gidney2025	gPrimes	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	Gidney2025	gApproxModexp	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	Gidney2025	gOnePrime	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	Gidney2025	gLoop1	normalized-syntax-equal	embedding-dispatch	semantic-proof-not-inferred
+UNIT	Gidney2025	gLoop2Step	normalized-syntax-equal	embedding-dispatch	semantic-proof-not-inferred
+UNIT	Gidney2025	gLoop2	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	Gidney2025	gUnloop2Step	normalized-syntax-equal	embedding-dispatch	semantic-proof-not-inferred
+UNIT	Gidney2025	gUnloop2	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	Gidney2025	gLoop3Step	normalized-syntax-equal	embedding-dispatch	semantic-proof-not-inferred
+UNIT	Gidney2025	gLoop3	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	Gidney2025	gLoop4Step	normalized-syntax-different	embedding-dispatch,retained-classical-invariant	semantic-proof-not-inferred
+UNIT	Gidney2025	gLoop4	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	Gidney2025	gUnloop3Step	normalized-syntax-different	embedding-dispatch,retained-classical-invariant	semantic-proof-not-inferred
+UNIT	Gidney2025	gUnloop3HalfA	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	Gidney2025	gUnloop3HalfB	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	Gidney2025	gUnloop3Round	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	Gidney2025	gUnloop3Rounds	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	Gidney2025	gUnloop3	normalized-syntax-different	retained-classical-invariant	semantic-proof-not-inferred
+UNIT	Gidney2025	mxDescending	normalized-syntax-different	retained-classical-invariant	semantic-proof-not-inferred
+UNIT	Gidney2025	mzDescending	normalized-syntax-equal	retained-classical-invariant	semantic-proof-not-inferred
+UNIT	Gidney2025	lookupPP	normalized-syntax-different		semantic-proof-not-inferred
+UNIT	Gidney2025	maskedPhaseFlips	normalized-syntax-different		semantic-proof-not-inferred
+UNIT	Gidney2025	ventCorrectAt	normalized-syntax-equal	retained-classical-invariant	semantic-proof-not-inferred
+UNIT	Gidney2025	gidneyModAddSub	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	Gidney2025	gidneyModAddBack	normalized-syntax-different	retained-classical-invariant	semantic-proof-not-inferred
+UNIT	Gidney2025	gidneyModAddBackRec	normalized-syntax-different	retained-classical-invariant	semantic-proof-not-inferred
+UNIT	Gidney2025	gidneyAddNoCarry	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	Gidney2025	gidneyAddMeasured	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	Gidney2025	gidneyForward	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	Gidney2025	gidneyForwardProp	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	Gidney2025	gidneyFirst	normalized-syntax-different		semantic-proof-not-inferred
+UNIT	Gidney2025	gidneyInterior	normalized-syntax-different		semantic-proof-not-inferred
+UNIT	Gidney2025	gidneyLast	normalized-syntax-different		semantic-proof-not-inferred
+UNIT	Gidney2025	finalCxCascade	normalized-syntax-different		semantic-proof-not-inferred
+UNIT	Gidney2025	gidneyMeasReverse	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	Gidney2025	gidneyMeasLastRev	normalized-syntax-different	retained-classical-invariant	semantic-proof-not-inferred
+UNIT	Gidney2025	gidneyMeasInteriorRev	normalized-syntax-different	pending-run-boundary,retained-classical-invariant	semantic-proof-not-inferred
+UNIT	Gidney2025	gidneyMeasFirstRev	normalized-syntax-different	pending-run-boundary,retained-classical-invariant	semantic-proof-not-inferred
+UNIT	Gidney2025	prepMaskedP	normalized-syntax-different		semantic-proof-not-inferred
+UNIT	Gidney2025	prepConst	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	Gidney2025	conditionalAddPNC	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	Gidney2025	addConstMeasured	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	Gidney2025	addConstNoCarry	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	Gidney2025	gidneyCompare	normalized-syntax-different	pending-run-boundary	semantic-proof-not-inferred
+UNIT	Gidney2025	cxCascade	normalized-syntax-different		semantic-proof-not-inferred
+UNIT	Gidney2025	tailAfterPrimes	normalized-syntax-equal	retained-classical-invariant	semantic-proof-not-inferred
+UNIT	Gidney2025	scatterBand	normalized-syntax-different		semantic-proof-not-inferred
+UNIT	Gidney2025	gGradientPrep	normalized-syntax-different		semantic-proof-not-inferred
+UNIT	Gidney2025	gQftStage	normalized-syntax-different		semantic-proof-not-inferred
+UNIT	Gidney2025	gQftMeasure	normalized-syntax-different	retained-classical-invariant,embedding-dispatch	semantic-proof-not-inferred
+UNIT	Gidney2025	powerProduct	normalized-syntax-different	pending-run-boundary	semantic-proof-not-inferred
+UNIT	Gidney2025	powerProductRelease	normalized-syntax-different	retained-classical-invariant	semantic-proof-not-inferred
+UNIT	Gidney2025	accYSwapG	normalized-syntax-equal		semantic-proof-not-inferred
+DONE	Gidney2025
+PAIR	CainXu2026	FormalRV/Audit/CainXu2026/CainXu2026.prog	FormalRV/Audit/CainXu2026/CainXu2026.qppm
+UNIT	CainXu2026	program	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	CainXu2026	qclaInitG	normalized-syntax-different		semantic-proof-not-inferred
+UNIT	CainXu2026	qclaInitP	normalized-syntax-different		semantic-proof-not-inferred
+UNIT	CainXu2026	qclaPLevel	normalized-syntax-different		semantic-proof-not-inferred
+UNIT	CainXu2026	qclaGLevel	normalized-syntax-different		semantic-proof-not-inferred
+UNIT	CainXu2026	qclaCLevel	normalized-syntax-different		semantic-proof-not-inferred
+UNIT	CainXu2026	qclaPRounds	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	CainXu2026	qclaPRoundsInv	normalized-syntax-equal	descending-dispatch	semantic-proof-not-inferred
+UNIT	CainXu2026	qclaGRounds	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	CainXu2026	qclaGRoundsInv	normalized-syntax-equal	descending-dispatch	semantic-proof-not-inferred
+UNIT	CainXu2026	qclaCRounds	normalized-syntax-equal	descending-dispatch	semantic-proof-not-inferred
+UNIT	CainXu2026	qclaCRoundsInv	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	CainXu2026	qclaCarry	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	CainXu2026	qclaCarryInv	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	CainXu2026	qclaSumOut	normalized-syntax-different		semantic-proof-not-inferred
+UNIT	CainXu2026	qclaSumIn	normalized-syntax-different		semantic-proof-not-inferred
+UNIT	CainXu2026	qclaNotB	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	CainXu2026	qclaCompute	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	CainXu2026	qclaComputeInv	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	CainXu2026	qclaOutOfPlace	normalized-syntax-different		semantic-proof-not-inferred
+UNIT	CainXu2026	qclaInPlace	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	CainXu2026	qclaFanout	normalized-syntax-different		semantic-proof-not-inferred
+UNIT	CainXu2026	qclaFanoutInv	normalized-syntax-different	descending-dispatch	semantic-proof-not-inferred
+UNIT	CainXu2026	qclaMask	normalized-syntax-different		semantic-proof-not-inferred
+UNIT	CainXu2026	qclaCtrlInPlace	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	CainXu2026	qclaInPlaceStd	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	CainXu2026	qclaOutOfPlaceStd	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	CainXu2026	qclaCtrlInPlaceStd	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	CainXu2026	qclaPieceAdd	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	CainXu2026	qclaRunwayAdd	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	CainXu2026	qclaPieceAddC	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	CainXu2026	qclaRunwayAddC	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	CainXu2026	hadamards	normalized-syntax-different		semantic-proof-not-inferred
+UNIT	CainXu2026	cuccaroMAJ	normalized-syntax-different		semantic-proof-not-inferred
+UNIT	CainXu2026	cuccaroUMA	normalized-syntax-different		semantic-proof-not-inferred
+UNIT	CainXu2026	relocMajChain	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	CainXu2026	relocUmaChainRev	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	CainXu2026	relocAdder	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	CainXu2026	cPrepMasked	normalized-syntax-different		semantic-proof-not-inferred
+UNIT	CainXu2026	cPrepConst	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	CainXu2026	ctrlAddConst	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	CainXu2026	addConstInto	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	CainXu2026	mulAccConst	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	CainXu2026	mulAccConstLow	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	CainXu2026	cxCascade	normalized-syntax-different		semantic-proof-not-inferred
+UNIT	CainXu2026	accYSwapG	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	CainXu2026	mulInPlaceConst	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	CainXu2026	mulFromLowConst	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	CainXu2026	cosetPrepFromZero	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	CainXu2026	copyWindowTo	normalized-syntax-different		semantic-proof-not-inferred
+UNIT	CainXu2026	unaryQROMSegCoh	normalized-syntax-different	pending-run-boundary,retained-classical-invariant	semantic-proof-not-inferred
+UNIT	CainXu2026	powerProduct	normalized-syntax-different	pending-run-boundary	semantic-proof-not-inferred
+UNIT	CainXu2026	powerProductRelease	normalized-syntax-different	retained-classical-invariant	semantic-proof-not-inferred
+UNIT	CainXu2026	maskedPhaseFlips	normalized-syntax-different		semantic-proof-not-inferred
+UNIT	CainXu2026	cxPhaseFixup	normalized-syntax-different	retained-classical-invariant	semantic-proof-not-inferred
+UNIT	CainXu2026	cxUnlookup	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	CainXu2026	cxLaRunwayAt	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	CainXu2026	cxLaAt	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	CainXu2026	cxMultiplyAdd	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	CainXu2026	cxMultiplication	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	CainXu2026	cxModExp	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	CainXu2026	cxIQFTRead	normalized-syntax-different	synthesis-in-run	semantic-proof-not-inferred
+UNIT	CainXu2026	cxIQFT	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	CainXu2026	cxExpMeasure	normalized-syntax-different	retained-classical-invariant	semantic-proof-not-inferred
+DONE	CainXu2026
+PAIR	cuccaro	FormalRV/Arithmetic/Cuccaro/cuccaro.prog	FormalRV/Examples/Cuccaro/cuccaro.qppm
+UNIT	cuccaro	program	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	cuccaro	ccMAJ	normalized-syntax-different		semantic-proof-not-inferred
+UNIT	cuccaro	ccUMA	normalized-syntax-different		semantic-proof-not-inferred
+UNIT	cuccaro	ccMAJinv	normalized-syntax-different		semantic-proof-not-inferred
+UNIT	cuccaro	ccMajChain	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	cuccaro	ccUmaChainRev	normalized-syntax-equal	descending-dispatch	semantic-proof-not-inferred
+UNIT	cuccaro	ccMajChainInv	normalized-syntax-equal	descending-dispatch	semantic-proof-not-inferred
+UNIT	cuccaro	ccAdder	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	cuccaro	ccPrepareConstRead	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	cuccaro	ccAddConst	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	cuccaro	ccSubConst	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	cuccaro	ccCompareConstForward	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	cuccaro	ccSubConstReverseOnly	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	cuccaro	ccCompareConst	normalized-syntax-different		semantic-proof-not-inferred
+UNIT	cuccaro	ccPrepareMaskedConstRead	normalized-syntax-different		semantic-proof-not-inferred
+UNIT	cuccaro	ccCondAdd	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	cuccaro	ccCondSub	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	cuccaro	ccCtrlCompareConst	normalized-syntax-different		semantic-proof-not-inferred
+UNIT	cuccaro	ccCtrlModAddConst	normalized-syntax-different		semantic-proof-not-inferred
+UNIT	cuccaro	ccBoundedReduce	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	cuccaro	ccModAddSkeleton	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	cuccaro	ccModAddDirty	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	cuccaro	ccModAddClean	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	cuccaro	ccModAddCleanGate	normalized-syntax-equal		semantic-proof-not-inferred
+DONE	cuccaro
+PAIR	gidney	FormalRV/Arithmetic/RippleCarryAdder/gidney.prog	FormalRV/Examples/Gidney/gidney.qppm
+UNIT	gidney	program	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	gidney	gidFinalCxCascade	normalized-syntax-different		semantic-proof-not-inferred
+UNIT	gidney	gidFirst	normalized-syntax-different		semantic-proof-not-inferred
+UNIT	gidney	gidFirstRev	normalized-syntax-different		semantic-proof-not-inferred
+UNIT	gidney	gidInterior	normalized-syntax-different		semantic-proof-not-inferred
+UNIT	gidney	gidInteriorRev	normalized-syntax-different		semantic-proof-not-inferred
+UNIT	gidney	gidLast	normalized-syntax-different		semantic-proof-not-inferred
+UNIT	gidney	gidLastRev	normalized-syntax-different		semantic-proof-not-inferred
+UNIT	gidney	gidFirstRevPatched	normalized-syntax-different		semantic-proof-not-inferred
+UNIT	gidney	gidInteriorRevPatched	normalized-syntax-different		semantic-proof-not-inferred
+UNIT	gidney	gidLastRevPatched	normalized-syntax-different		semantic-proof-not-inferred
+UNIT	gidney	gidForwardProp	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	gidney	gidForwardFull	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	gidney	gidPropRevPatched	normalized-syntax-equal	descending-dispatch	semantic-proof-not-inferred
+UNIT	gidney	gidForwardFullRevPatched	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	gidney	gidAdder	normalized-syntax-equal		semantic-proof-not-inferred
+DONE	gidney
+PAIR	modmult	FormalRV/Arithmetic/ModMult/modmult.prog	FormalRV/Examples/ModMult/modmult.qppm
+UNIT	modmult	program	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	modmult	ccMAJ	normalized-syntax-different		semantic-proof-not-inferred
+UNIT	modmult	ccUMA	normalized-syntax-different		semantic-proof-not-inferred
+UNIT	modmult	ccMAJinv	normalized-syntax-different		semantic-proof-not-inferred
+UNIT	modmult	ccMajChain	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	modmult	ccUmaChainRev	normalized-syntax-equal	descending-dispatch	semantic-proof-not-inferred
+UNIT	modmult	ccMajChainInv	normalized-syntax-equal	descending-dispatch	semantic-proof-not-inferred
+UNIT	modmult	ccAdder	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	modmult	ccPrepareConstRead	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	modmult	ccAddConst	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	modmult	ccSubConst	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	modmult	ccCompareConstForward	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	modmult	ccSubConstReverseOnly	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	modmult	ccCompareConst	normalized-syntax-different		semantic-proof-not-inferred
+UNIT	modmult	ccPrepareMaskedConstRead	normalized-syntax-different		semantic-proof-not-inferred
+UNIT	modmult	ccCondAdd	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	modmult	ccCondSub	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	modmult	ccCtrlCompareConst	normalized-syntax-different		semantic-proof-not-inferred
+UNIT	modmult	ccCtrlModAddConst	normalized-syntax-different		semantic-proof-not-inferred
+UNIT	modmult	ccBoundedReduce	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	modmult	ccModAddSkeleton	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	modmult	ccModAddDirty	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	modmult	ccModAddClean	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	modmult	ccModAddCleanGate	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	modmult	mmQubitSwap	normalized-syntax-different		semantic-proof-not-inferred
+UNIT	modmult	mmSwapAccMult	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	modmult	mmStep	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	modmult	mmConstGate	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	modmult	mmInPlace	normalized-syntax-equal		semantic-proof-not-inferred
+DONE	modmult
+PAIR	DJLegacy	FormalRV/Examples/DJ/DJLegacy.prog	FormalRV/Examples/DJ/DJLegacy.qppm
+UNIT	DJLegacy	program	normalized-syntax-different	pending-run-boundary,retained-classical-invariant	semantic-proof-not-inferred
+UNIT	DJLegacy	djOracle	normalized-syntax-different		semantic-proof-not-inferred
+DONE	DJLegacy
+PAIR	GroverLegacy	FormalRV/Examples/Grover/GroverLegacy.prog	FormalRV/Examples/Grover/GroverLegacy.qppm
+UNIT	GroverLegacy	program	normalized-syntax-different	retained-classical-invariant	semantic-proof-not-inferred
+UNIT	GroverLegacy	groverOracle	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	GroverLegacy	mcz	normalized-syntax-different	reverse-call	semantic-proof-not-inferred
+UNIT	GroverLegacy	andChain	normalized-syntax-different		semantic-proof-not-inferred
+TARGET_ONLY	GroverLegacy	!rev!andChain	needs-prepass-provenance-or-separate-source
+DONE	GroverLegacy
+PAIR	LookupLegacy	FormalRV/Examples/Lookup/LookupLegacy.prog	FormalRV/Examples/Lookup/LookupLegacy.qppm
+UNIT	LookupLegacy	program	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	LookupLegacy	unaryQROMCoh	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	LookupLegacy	unaryQROMSegCoh	normalized-syntax-different	pending-run-boundary,retained-classical-invariant	semantic-proof-not-inferred
+DONE	LookupLegacy
+PAIR	MeasAdderLegacy	FormalRV/Examples/MeasAdder/MeasAdderLegacy.prog	FormalRV/Examples/MeasAdder/MeasAdderLegacy.qppm
+UNIT	MeasAdderLegacy	program	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	MeasAdderLegacy	gidneyAddMeasured	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	MeasAdderLegacy	gidneyForward	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	MeasAdderLegacy	gidneyForwardProp	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	MeasAdderLegacy	gidneyInterior	normalized-syntax-different		semantic-proof-not-inferred
+UNIT	MeasAdderLegacy	gidneyFirst	normalized-syntax-different		semantic-proof-not-inferred
+UNIT	MeasAdderLegacy	gidneyLast	normalized-syntax-different		semantic-proof-not-inferred
+UNIT	MeasAdderLegacy	finalCxCascade	normalized-syntax-different		semantic-proof-not-inferred
+UNIT	MeasAdderLegacy	gidneyMeasReverse	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	MeasAdderLegacy	gidneyMeasLastRev	normalized-syntax-different	retained-classical-invariant	semantic-proof-not-inferred
+UNIT	MeasAdderLegacy	gidneyMeasInteriorRev	normalized-syntax-different	pending-run-boundary,retained-classical-invariant	semantic-proof-not-inferred
+UNIT	MeasAdderLegacy	gidneyMeasFirstRev	normalized-syntax-different	pending-run-boundary,retained-classical-invariant	semantic-proof-not-inferred
+DONE	MeasAdderLegacy
+PAIR	ShorLegacy	FormalRV/Examples/Shor/ShorLegacy.prog	FormalRV/Examples/Shor/ShorLegacy.qppm
+UNIT	ShorLegacy	program	source-compiler-refused	source-control-prepass,embedding-dispatch	semantic-proof-not-inferred
+UNIT	ShorLegacy	nparH	normalized-syntax-different		semantic-proof-not-inferred
+UNIT	ShorLegacy	modMulMCP	normalized-syntax-equal	embedding-dispatch	semantic-proof-not-inferred
+UNIT	ShorLegacy	encodeAdapter	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	ShorLegacy	revRegSwap	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	ShorLegacy	qubitSwap	normalized-syntax-different		semantic-proof-not-inferred
+UNIT	ShorLegacy	modMulInPlace	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	ShorLegacy	modMulConst	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	ShorLegacy	cAddModN	normalized-syntax-different		semantic-proof-not-inferred
+UNIT	ShorLegacy	condAdd	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	ShorLegacy	prepMasked	normalized-syntax-different		semantic-proof-not-inferred
+UNIT	ShorLegacy	adder	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	ShorLegacy	majChain	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	ShorLegacy	MAJ	normalized-syntax-different		semantic-proof-not-inferred
+UNIT	ShorLegacy	umaChainRev	normalized-syntax-equal	descending-dispatch	semantic-proof-not-inferred
+UNIT	ShorLegacy	UMA	normalized-syntax-different		semantic-proof-not-inferred
+UNIT	ShorLegacy	compareConst	normalized-syntax-different		semantic-proof-not-inferred
+UNIT	ShorLegacy	prepConst	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	ShorLegacy	majChainInv	normalized-syntax-equal	descending-dispatch	semantic-proof-not-inferred
+UNIT	ShorLegacy	MAJinv	normalized-syntax-different		semantic-proof-not-inferred
+UNIT	ShorLegacy	condSub	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	ShorLegacy	ctrlCompare	normalized-syntax-different		semantic-proof-not-inferred
+UNIT	ShorLegacy	swapAccMult	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	ShorLegacy	qftInv	normalized-syntax-different	synthesis-in-run	semantic-proof-not-inferred
+UNIT	ShorLegacy	swapW	normalized-syntax-different		semantic-proof-not-inferred
+UNIT	ShorLegacy	measurePhase	normalized-syntax-equal	retained-classical-invariant	semantic-proof-not-inferred
+TARGET_ONLY	ShorLegacy	!ctl!swapAccMult	needs-prepass-provenance-or-separate-source
+TARGET_ONLY	ShorLegacy	!ctl!ctrlCompare	needs-prepass-provenance-or-separate-source
+TARGET_ONLY	ShorLegacy	!ctl!condSub	needs-prepass-provenance-or-separate-source
+TARGET_ONLY	ShorLegacy	!ctl!MAJinv	needs-prepass-provenance-or-separate-source
+TARGET_ONLY	ShorLegacy	!ctl!majChainInv	needs-prepass-provenance-or-separate-source
+TARGET_ONLY	ShorLegacy	!ctl!prepConst	needs-prepass-provenance-or-separate-source
+TARGET_ONLY	ShorLegacy	!ctl!compareConst	needs-prepass-provenance-or-separate-source
+TARGET_ONLY	ShorLegacy	!ctl!UMA	needs-prepass-provenance-or-separate-source
+TARGET_ONLY	ShorLegacy	!ctl!umaChainRev	needs-prepass-provenance-or-separate-source
+TARGET_ONLY	ShorLegacy	!ctl!MAJ	needs-prepass-provenance-or-separate-source
+TARGET_ONLY	ShorLegacy	!ctl!majChain	needs-prepass-provenance-or-separate-source
+TARGET_ONLY	ShorLegacy	!ctl!adder	needs-prepass-provenance-or-separate-source
+TARGET_ONLY	ShorLegacy	!ctl!prepMasked	needs-prepass-provenance-or-separate-source
+TARGET_ONLY	ShorLegacy	!ctl!condAdd	needs-prepass-provenance-or-separate-source
+TARGET_ONLY	ShorLegacy	!ctl!cAddModN	needs-prepass-provenance-or-separate-source
+TARGET_ONLY	ShorLegacy	!ctl!modMulConst	needs-prepass-provenance-or-separate-source
+TARGET_ONLY	ShorLegacy	!ctl!modMulInPlace	needs-prepass-provenance-or-separate-source
+TARGET_ONLY	ShorLegacy	!ctl!qubitSwap	needs-prepass-provenance-or-separate-source
+TARGET_ONLY	ShorLegacy	!ctl!revRegSwap	needs-prepass-provenance-or-separate-source
+TARGET_ONLY	ShorLegacy	!ctl!encodeAdapter	needs-prepass-provenance-or-separate-source
+TARGET_ONLY	ShorLegacy	!ctl!modMulMCP	needs-prepass-provenance-or-separate-source
+DONE	ShorLegacy
+PAIR	Pauli	FormalRV/Examples/Pauli/Pauli.prog	FormalRV/Examples/Pauli/Pauli.qppm
+UNIT	Pauli	program	normalized-syntax-equal		semantic-proof-not-inferred
+DONE	Pauli
+PAIR	PauliSeq	FormalRV/Examples/PauliSeq/PauliSeq.prog	FormalRV/Examples/PauliSeq/PauliSeq.qppm
+UNIT	PauliSeq	program	normalized-syntax-equal		semantic-proof-not-inferred
+DONE	PauliSeq
+PAIR	PauliLoop	FormalRV/Examples/PauliLoop/PauliLoop.prog	FormalRV/Examples/PauliLoop/PauliLoop.qppm
+UNIT	PauliLoop	program	normalized-syntax-equal		semantic-proof-not-inferred
+DONE	PauliLoop
+PAIR	PauliCond	FormalRV/Examples/PauliCond/PauliCond.prog	FormalRV/Examples/PauliCond/PauliCond.qppm
+UNIT	PauliCond	program	normalized-syntax-equal		semantic-proof-not-inferred
+DONE	PauliCond
+PAIR	PauliCall	FormalRV/Examples/PauliCall/PauliCall.prog	FormalRV/Examples/PauliCall/PauliCall.qppm
+UNIT	PauliCall	program	normalized-syntax-equal		semantic-proof-not-inferred
+UNIT	PauliCall	loadConst	normalized-syntax-equal		semantic-proof-not-inferred
+DONE	PauliCall

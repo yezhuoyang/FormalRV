@@ -1,0 +1,141 @@
+{
+  "status": "FAIL",
+  "mode": "read-only reproduction check",
+  "generated_at": "2026-09-20T02:33:27.736293+00:00",
+  "compiler": "C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_build_resource_continuation\\default\\bin\\main.exe",
+  "compiler_sha256": "82fadf8ef277f8342cad1bbaf0d440cbb23c35401f02349a0e25a7f558958476",
+  "compiler_exit_code": 1,
+  "papers": [
+    {
+      "paper": "GidneyEkera2021",
+      "unit": "GE2021",
+      "status": "DIFFERS",
+      "source": "FormalRV/Audit/GidneyEkera2021/GE2021.prog",
+      "source_sha256": "7dbc436a4f92bbc7ed02f36da0d3ea078a9cd1309fe52511f4cc8733f06d9a8b",
+      "qppm_sha256": "d6adbd56989c6845e3f3a031319d66949fa2488fb8fded4655041a26b0557190"
+    },
+    {
+      "paper": "Gidney2025",
+      "unit": "Gidney2025",
+      "status": "DIFFERS",
+      "source": "FormalRV/Audit/Gidney2025/Gidney2025.prog",
+      "source_sha256": "be095536ae4d1fff25cd204debade5766e373af66290aeeba988184876c396e4",
+      "qppm_sha256": "4cf64a7f06cf894564d4fb57f4e82034d1cad8f455ed4df90a4036e06ae30bf5"
+    },
+    {
+      "paper": "CainXu2026",
+      "unit": "CainXu2026",
+      "status": "DIFFERS",
+      "source": "FormalRV/Audit/CainXu2026/CainXu2026.prog",
+      "source_sha256": "b6e67f8cc20122fd21a8da25edb9f3cdacfd07b29063f93612f55a70a2f9170b",
+      "qppm_sha256": "26c775b971626e4b4a3e99f0b200d10a6d769a60896cdea5b83e45b7140d068b"
+    }
+  ],
+  "diagnostics": "  GE2021      DIFFERS  2356 lines vs 2083\n        line 1\n          generated: params  bits, cm, N, Ninv, pBase, wBase, accBase, addBase, wExp, wMul, W, w, gSep, pieceLen, addrZone, expWire, recBase, numMults, numWin, numWinMul, tSize, ctrl, cb, nA, ehM, ehL, ehD, g, gInv, recSlots\n          stored: params  bits, cm, N, Ninv, pBase, wBase, accBase, addBase, wExp, wMul, W, w, gSep, pieceLen, addrZone, expWire, recBase, numMults, numWin, numWinMul, tSize, ctrl, cb, nA, ehM, ehL, ehD, g, gInv, recSlots, ppm0_SynthesisMeas, ppm0_SynthesisFrame, ppm0_SynthesisError, ppm0_DataEnd_cosetPrepFromZero, ppm0_AncillaReservation_cosetPrepFromZero, ppm0_RecordReservation_cosetPrepFromZero, ppm0_DataEnd_mulAccConst, ppm0_AncillaReservation_mulAccConst, ppm0_RecordReservation_mulAccConst, ppm0_DataEnd_mulAccConstLow, ppm0_AncillaReservation_mulAccConstLow, ppm0_RecordReservation_mulAccConstLow, ppm0_DataEnd_mulFromLowConst, ppm0_AncillaReservation_mulFromLowConst, ppm0_RecordReservation_mulFromLowConst, ppm0_DataEnd_ctrlAddConst, ppm0_AncillaReservation_ctrlAddConst, ppm0_RecordReservation_ctrlAddConst, ppm0_DataEnd_addConstInto, ppm0_AncillaReservation_addConstInto, ppm0_RecordReservation_addConstInto, ppm0_DataEnd_cPrepMasked, ppm0_AncillaReservation_cPrepMasked, ppm0_RecordReservation_cPrepMasked, ppm0_DataEnd_cPrepConst, ppm0_AncillaReservation_cPrepConst, ppm0_RecordReservation_cPrepConst, ppm0_DataEnd_cxCascade, ppm0_AncillaReservation_cxCascade, ppm0_RecordReservation_cxCascade, ppm0_DataEnd_accYSwapG, ppm0_AncillaReservation_accYSwapG, ppm0_RecordReservation_accYSwapG, ppm0_DataEnd_relocAdder, ppm0_AncillaReservation_relocAdder, ppm0_RecordReservation_relocAdder, ppm0_DataEnd_relocMajChain, ppm0_AncillaReservation_relocMajChain, ppm0_RecordReservation_relocMajChain, ppm0_DataEnd_relocUmaChainRev, ppm0_AncillaReservation_relocUmaChainRev, ppm0_RecordReservation_relocUmaChainRev, ppm0_DataEnd_cuccaroMAJ, ppm0_AncillaReservation_cuccaroMAJ, ppm0_RecordReservation_cuccaroMAJ,",
+  "diagnostics_truncated": true,
+  "qppm_comparison": "line equality (compiler normalizes CRLF); QEC uses byte equality",
+  "interpretation": "Reproduction is not compiler correctness. A differing artifact must be reconciled before calling it current OCaml output.",
+  "ge2021_qec_check": {
+    "status": "DIFFERS",
+    "source": "FormalRV/Audit/GidneyEkera2021/GE2021.qppm",
+    "stored": "FormalRV/Audit/Resource/PaperInputs/GE2021/program.qec",
+    "stored_sha256": "77e7ecf8d2622b45eaaa794e04c4bb9f33fa235d2b540c2d7473d63a7aac749b",
+    "distance": 27,
+    "compiler_sha256": "17bf58a1a96032321d773aed796e88753f50004d9eccfb8c67996723d4c6572c",
+    "regenerated_sha256": "1fc18d6fde1de5f0a5465c2cda1c063e58629e1314b718a82d7c761579048037",
+    "stored_bytes": 548360,
+    "regenerated_bytes": 575886,
+    "first_differing_line": 740,
+    "stored_line": "gadget cPrepMasked[LogicData: 5, c: n*196884, ancilla: n*196890](ctrlIdx, addBase, cst, n, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, Surface[ctrl + 1] LogicData, Surface[cm*3 + (cm*(bits*3 + (bits*50 + bits*50) + bits*3) + (bits*3 + bits*3 + bits*3) + bits*(bits*3 + (bits*50 + bits*50) + bits*3)) + (bits*50 + bits*",
+    "regenerated_line": "gadget cPrepMasked[LogicData: ctrl + 1, c: n*196884, ancilla: n*196890](ctrlIdx, qecParam12, cst, n, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, Surface[ctrl + 1] LogicData, Surface[cm*3 + (cm*(bits*3 + (bits*50 + bits*50) + bits*3) + (bits*3 + bits*3 + bits*3) + bits*(bits*3 + (bits*50 + bits*50) + bits*3)) + (bits*",
+    "layout_obligations_in_diagnostics": 94
+  },
+  "fresh_generation": {
+    "status": "PASS",
+    "compiler_sha256": "646d31a2010f0023bb40c2852820a3b4851b53154a21317347e2f6f94c662d6a",
+    "papers": [
+      {
+        "paper": "GidneyEkera2021",
+        "source_closure": [
+          {
+            "path": "FormalRV/Audit/GidneyEkera2021/GE2021.prog",
+            "sha256": "7dbc436a4f92bbc7ed02f36da0d3ea078a9cd1309fe52511f4cc8733f06d9a8b"
+          },
+          {
+            "path": "FormalRV/Audit/GidneyEkera2021/GE2021.shared.prog",
+            "sha256": "9fd396af9c5ca85ac97cc3bb017abbfebfeebbe6e664349749c5f5f7ed703577"
+          }
+        ],
+        "status": "PASS",
+        "comparison_with_stored": {
+          "byte_identical": false,
+          "line_identical": false,
+          "generated_sha256": "c6cc47e034ae63e560b65d3063f32174ee3ccc147c55cf33c1cdbcd127c1d7d6",
+          "stored_sha256": "d6adbd56989c6845e3f3a031319d66949fa2488fb8fded4655041a26b0557190",
+          "stored_bytes": 167387,
+          "generated_bytes": 152227,
+          "first_differing_line": 1,
+          "stored_line": "params  bits, cm, N, Ninv, pBase, wBase, accBase, addBase, wExp, wMul, W, w, gSep, pieceLen, addrZone, expWire, recBase, numMults, numWin, numWinMul, tSize, ctrl, cb, nA, ehM, ehL, ehD, g, gInv, recSlots, ppm0_SynthesisMeas, ppm0_SynthesisFrame, ppm0_SynthesisError, ppm0_DataEnd_cosetPrepFromZero, ppm0_AncillaReservation_cosetPrepFromZero, ppm0_Rec",
+          "generated_line": "params  bits, cm, N, Ninv, pBase, wBase, accBase, addBase, wExp, wMul, W, w, gSep, pieceLen, addrZone, expWire, recBase, numMults, numWin, numWinMul, tSize, ctrl, cb, nA, ehM, ehL, ehD, g, gInv, recSlots"
+        },
+        "generated_gadgets": 35,
+        "fresh_qec": {
+          "status": "PASS",
+          "code": [
+            729,
+            1,
+            27
+          ],
+          "sha256": "34f0513f07ffd7e425611386ed7e3b15831bc68871dbba714e32ae4c44720e5a",
+          "bytes": 576892,
+          "source_qppm_sha256": "c6cc47e034ae63e560b65d3063f32174ee3ccc147c55cf33c1cdbcd127c1d7d6"
+        }
+      },
+      {
+        "paper": "Gidney2025",
+        "source_closure": [
+          {
+            "path": "FormalRV/Audit/Gidney2025/Gidney2025.prog",
+            "sha256": "be095536ae4d1fff25cd204debade5766e373af66290aeeba988184876c396e4"
+          }
+        ],
+        "status": "PASS",
+        "comparison_with_stored": {
+          "byte_identical": false,
+          "line_identical": false,
+          "generated_sha256": "64b9e6321f9215868b4020be6a4a638de02b3c3afe401add5ee2a0ba98ed9319",
+          "stored_sha256": "4cf64a7f06cf894564d4fb57f4e82034d1cad8f455ed4df90a4036e06ae30bf5",
+          "stored_bytes": 183847,
+          "generated_bytes": 235469,
+          "first_differing_line": 2,
+          "stored_line": "amps    α",
+          "generated_line": "amps    α, β"
+        },
+        "generated_gadgets": 53
+      },
+      {
+        "paper": "CainXu2026",
+        "source_closure": [
+          {
+            "path": "FormalRV/Audit/CainXu2026/CainXu2026.prog",
+            "sha256": "b6e67f8cc20122fd21a8da25edb9f3cdacfd07b29063f93612f55a70a2f9170b"
+          }
+        ],
+        "status": "PASS",
+        "comparison_with_stored": {
+          "byte_identical": false,
+          "line_identical": false,
+          "generated_sha256": "d1f92fdd2ceb501256f8cbeeaa331eefa94bf2bf843081965eb5280f3831fde0",
+          "stored_sha256": "26c775b971626e4b4a3e99f0b200d10a6d769a60896cdea5b83e45b7140d068b",
+          "stored_bytes": 275754,
+          "generated_bytes": 324606,
+          "first_differing_line": 1,
+          "stored_line": "params  bits, cm, N, Ninv, pBase, wBase, accBase, addBase, wExp, wMul, W, gSep, pieceLen, lgPiece, addrZone, ancZone, expWire, recBase, numMults, numWinMul, tSize, ctrlWire, nA, recSlots, ehM, ehL, ehD",
+          "generated_line": "params  bits, cm, N, Ninv, pBase, wBase, accBase, addBase, wExp, wMul, W, gSep, pieceLen, lgPiece, addrZone, ancZone, expWire, recBase, numMults, numWinMul, tSize, ctrlWire, nA, recSlots, ehM, ehL, ehD, g, gInv"
+        },
+        "generated_gadgets": 63
+      }
+    ],
+    "scope": "Repeatable candidate generation from current authored sources; stored artifacts are not reconciled; no semantic or resource certificate"
+  }
+}

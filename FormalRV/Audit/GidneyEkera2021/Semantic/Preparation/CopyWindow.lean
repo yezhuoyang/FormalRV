@@ -1,0 +1,476 @@
+/-
+  FormalRV.Audit.GidneyEkera2021.Semantic.CopyWindow — `copyWindowTo`'s row.
+
+  The `Nat` model of `xorBitAt`/`copyWindow`, the four-`define` value chain, and the row itself.
+-/
+import FormalRV.Audit.GidneyEkera2021.Semantic.Bindings.Bindings
+import FormalRV.QParamSpec.Hoare
+
+set_option autoImplicit false
+set_option relaxedAutoImplicit false
+
+namespace FormalRV.Audit.GidneyEkera2021.SemanticProof
+
+open FormalRV.QParamSpec.QParamSpec
+open FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec.QParamSpec.Binding
+open FormalRV.Shor.Program.GateLang
+open FormalRV.Framework
+open FormalRV.QParamSpec.BasisRail
+open FormalRV.QParam (elabAt)
+-- ⚠ `c_eval` is `FormalRV.Framework.BaseCom.c_eval`; without this open every mention of it in a
+--   `show` becomes an unknown identifier rather than a shape mismatch.
+open FormalRV.Framework.BaseCom
+
+/-! ## §1b ★★★★★★ THE `Nat` MODEL OF `xorBitAt` AND `copyWindow` — the arithmetic half of
+`copyWindowTo`, with NO parse in it
+
+★ Written first and kept separate on purpose: these are statements about `Nat`, so they can be read
+and checked without any of the `.prog` machinery, and a fuel-bookkeeping mistake in the value chain
+(§3) cannot silently change what they say.
+
+    define xorBitAt(x, p, v)  = x%2^p + 2^p*(bit(x, p) ⊕ v) + 2^(p+1)*(x >> (p+1))
+    define copyWindow(0,   f, w, yBase, j, addrBase) = f
+    define copyWindow(n+1, f, w, yBase, j, addrBase) =
+             xorBitAt(copyWindow(n, …), copyTgt(addrBase, n), bit(f, copySrc(w, yBase, j, n)))
+
+⚠ `xorBitAt` is "x with bit p replaced by `x_p ⊕ v`" written out in ARITHMETIC, and the three
+summands occupy DISJOINT bit ranges — below `p`, exactly `p`, and above `p`.  That is the whole
+content, and `Nat.testBit_two_pow_mul_add` is the primitive that reads it. -/
+
+-- ★ `bitN_lt_two` MOVED TO `BasisRail`, beside the `bitN` it is about — two lanes read it.
+
+/-- the `.prog`'s `xorBitAt`, as a `Nat` function.  ⚠ Transcribed operator-for-operator, NOT
+simplified to `x ^^^ (v * 2^p)` — the row must be about what the artifact says. -/
+def xorBitAtN (x p v : Nat) : Nat :=
+  x % 2^p + 2^p * (Nat.xor (bitN x p) v) + 2^(p+1) * (x >>> (p+1))
+
+/-- ★ the regrouping that makes the three summands one `2^p * _ + lo`, which is the shape
+`Nat.testBit_two_pow_mul_add` consumes. -/
+theorem xorBitAtN_group (x p v : Nat) :
+    xorBitAtN x p v = 2^p * (Nat.xor (bitN x p) v + 2 * (x >>> (p+1))) + x % 2^p := by
+  unfold xorBitAtN
+  have h : (2:Nat)^(p+1) = 2^p * 2 := by rw [pow_succ]
+  rw [h]; ring
+
+/-- ★★★★★ **`xorBitAt` TOUCHES BIT `p` AND NOTHING ELSE** — the off-bit half. -/
+theorem testBit_xorBitAtN_off (x p v q : Nat) (hv : v < 2) (hq : q ≠ p) :
+    Nat.testBit (xorBitAtN x p v) q = Nat.testBit x q := by
+  have hb : Nat.xor (bitN x p) v < 2 := by
+    unfold bitN; cases Nat.testBit x p <;> interval_cases v <;> decide
+  rw [xorBitAtN_group,
+      Nat.testBit_two_pow_mul_add _ (Nat.mod_lt x (Nat.two_pow_pos p)) q]
+  by_cases hlt : q < p
+  · rw [if_pos hlt, Nat.testBit_mod_two_pow]
+    simp [hlt]
+  · rw [if_neg hlt]
+    have hgt : p + 1 ≤ q := by omega
+    -- above `p` the value is the shifted tail, and the shift composes
+    rw [show Nat.xor (bitN x p) v + 2 * (x >>> (p+1))
+           = 2^1 * (x >>> (p+1)) + Nat.xor (bitN x p) v from by ring,
+        Nat.testBit_two_pow_mul_add _ (by simpa using hb) (q - p)]
+    rw [if_neg (by omega), Nat.testBit_shiftRight]
+    congr 1
+    omega
+
+/-- ★★★★★ …and the AT-bit half: bit `p` becomes `x_p ⊕ v`. -/
+theorem testBit_xorBitAtN_at (x p v : Nat) (hv : v < 2) :
+    Nat.testBit (xorBitAtN x p v) p = xor (Nat.testBit x p) (decide (v = 1)) := by
+  have hb : Nat.xor (bitN x p) v < 2 := by
+    unfold bitN; cases Nat.testBit x p <;> interval_cases v <;> decide
+  rw [xorBitAtN_group,
+      Nat.testBit_two_pow_mul_add _ (Nat.mod_lt x (Nat.two_pow_pos p)) p,
+      if_neg (by omega),
+      show Nat.xor (bitN x p) v + 2 * (x >>> (p+1))
+         = 2^1 * (x >>> (p+1)) + Nat.xor (bitN x p) v from by ring,
+      Nat.testBit_two_pow_mul_add _ (by simpa using hb) (p - p),
+      if_pos (by omega)]
+  unfold bitN
+  cases hx : Nat.testBit x p <;> interval_cases v <;> simp [Nat.testBit] <;> decide
+
+/-- the `.prog`'s `copyWindow`, as a `Nat` function.  ⚠ The recursion variable is the FIRST
+argument and counts trips, exactly as the `define`'s `0` / `n+1` split does. -/
+def copyWindowN (f w yBase j addrBase : Nat) : Nat → Nat
+  | 0     => f
+  | n + 1 => xorBitAtN (copyWindowN f w yBase j addrBase n) (addrBase + n)
+               (bitN f (yBase + j * w + n))
+
+/-- ★★★★★★ **WHAT `copyWindow` DOES TO EACH WIRE** — and it is the whole mathematical content of
+the row.  Trip `i` XORs source bit `i` into target wire `addrBase + i`; every other wire is
+untouched.
+
+⚠ THE DISJOINTNESS `requires` IS LOAD-BEARING HERE AND NOWHERE ELSE: without it a later trip could
+read a wire an earlier trip had already written, and `f`'s bit would not be the source. -/
+theorem testBit_copyWindowN_off (f w yBase j addrBase : Nat) :
+    ∀ (n q : Nat), (∀ i, i < n → q ≠ addrBase + i) →
+      Nat.testBit (copyWindowN f w yBase j addrBase n) q = Nat.testBit f q := by
+  intro n
+  induction n with
+  | zero => intro q _; rfl
+  | succ m ih =>
+      intro q hq
+      show Nat.testBit (xorBitAtN (copyWindowN f w yBase j addrBase m) (addrBase + m) _) q = _
+      rw [testBit_xorBitAtN_off _ _ _ _ (bitN_lt_two f _) (hq m (by omega))]
+      exact ih q (fun i hi => hq i (by omega))
+
+theorem testBit_copyWindowN_at (f w yBase j addrBase : Nat) :
+    ∀ (n i : Nat), i < n →
+      Nat.testBit (copyWindowN f w yBase j addrBase n) (addrBase + i)
+        = xor (Nat.testBit f (addrBase + i)) (Nat.testBit f (yBase + j * w + i)) := by
+  intro n
+  induction n with
+  | zero => intro i hi; omega
+  | succ m ih =>
+      intro i hi
+      show Nat.testBit (xorBitAtN (copyWindowN f w yBase j addrBase m) (addrBase + m)
+             (bitN f (yBase + j * w + m))) (addrBase + i) = _
+      by_cases him : i = m
+      · subst him
+        rw [testBit_xorBitAtN_at _ _ _ (bitN_lt_two f _),
+            -- the accumulated value still carries `f`'s bit at the target, because earlier trips
+            -- wrote only targets `addrBase + i'` with `i' < i`
+            testBit_copyWindowN_off f w yBase j addrBase i (addrBase + i)
+              (fun i' hi' => by omega)]
+        unfold bitN
+        cases Nat.testBit f (yBase + j * w + i) <;> simp
+      · have hne : addrBase + i ≠ addrBase + m := by omega
+        rw [testBit_xorBitAtN_off _ _ _ _ (bitN_lt_two f _) hne]
+        exact ih i (by omega)
+
+/-! ## §1c ★★★★★★ THE VALUE CHAIN — four `define`s, three of them NESTED
+
+⚠⚠ **THE FUEL IS THE HARD PART AND IT IS ARITHMETIC, NOT TASTE.**  `.app` is the only
+fuel-consuming arm, and `copyWindow`'s body nests four calls:
+
+    copyWindow(n)  =  xorBitAt( copyWindow(n-1),  copyTgt(…),  bit(f, copySrc(…)) )
+       consumes 1        +1         at F'-2        at F'-2      +1 then copySrc +1
+
+so from `F'` at level `n` the RECURSIVE call sits at `F' - 2`, while `copySrc` — the deepest nest —
+needs `F' - 3 ≥ 1`.  Level `n` therefore needs `F' = F + 2n + 2`: the `+2` is what makes the FIRST
+recursive level reach `copySrc`, and `F + 2n + 1` would fail there and nowhere else.
+
+★ All six arguments of the outer call are plain VARIABLES (`copyWindow(w, f, w, yBase, j,
+addrBase)`), so their hypotheses are `∀ fuel` — a lookup ignores fuel.  Only the recursion argument
+`n - 1` moves, and it becomes a lookup in the substituted context, exactly as Rail §8a′'s
+`hpred` does. -/
+
+theorem ge_copySrc_lookup : geDefs.find? (fun p => p.1 == "copySrc")
+    = some ("copySrc",
+            { params := ["w","yBase","j","i"],
+              body := SExpr.add (SExpr.add (.var "yBase") (SExpr.mul (.var "j") (.var "w")))
+                        (.var "i") }) := rfl
+
+theorem ge_copyTgt_lookup : geDefs.find? (fun p => p.1 == "copyTgt")
+    = some ("copyTgt",
+            { params := ["addrBase","i"],
+              body := SExpr.add (.var "addrBase") (.var "i") }) := rfl
+
+theorem ge_xorBitAt_lookup : geDefs.find? (fun p => p.1 == "xorBitAt")
+    = some ("xorBitAt",
+            { params := ["x","p","v"],
+              body := SExpr.add
+                        (SExpr.add (SExpr.mod (.var "x") (SExpr.pow (.lit 2) (.var "p")))
+                          (SExpr.mul (SExpr.pow (.lit 2) (.var "p"))
+                            (SExpr.xor (SExpr.app "bit" [.var "x", .var "p"]) (.var "v"))))
+                        (SExpr.mul (SExpr.pow (.lit 2) (SExpr.add (.var "p") (.lit 1)))
+                          (SExpr.shr (.var "x") (SExpr.add (.var "p") (.lit 1)))) }) := rfl
+
+theorem ge_copyWindow_lookup : geDefs.find? (fun p => p.1 == "copyWindow")
+    = some ("copyWindow",
+            { params := ["n","f","w","yBase","j","addrBase"],
+              body := SExpr.iteCmp CmpOp.eq (.var "n") (.lit 0) (.var "f")
+                        (SExpr.app "xorBitAt"
+                          [SExpr.app "copyWindow"
+                             [SExpr.sub (.var "n") (.lit 1), .var "f", .var "w",
+                              .var "yBase", .var "j", .var "addrBase"],
+                           SExpr.app "copyTgt" [.var "addrBase", SExpr.sub (.var "n") (.lit 1)],
+                           SExpr.app "bit"
+                             [.var "f",
+                              SExpr.app "copySrc"
+                                [.var "w", .var "yBase", .var "j",
+                                 SExpr.sub (.var "n") (.lit 1)]]]) }) := rfl
+
+/-- `copySrc(w, yBase, j, i) = yBase + j*w + i`, as a value. -/
+theorem ge_copySrc_value (F : Nat) (c : Ctx) (We Ye Je Ie : SExpr) (w yBase j i : Nat)
+    (hW : SExpr.evalF geDefs F c We = ((w : ℕ) : ℂ))
+    (hY : SExpr.evalF geDefs F c Ye = ((yBase : ℕ) : ℂ))
+    (hJ : SExpr.evalF geDefs F c Je = ((j : ℕ) : ℂ))
+    (hI : SExpr.evalF geDefs F c Ie = ((i : ℕ) : ℂ)) :
+    SExpr.evalF geDefs (F+1) c (SExpr.app "copySrc" [We, Ye, Je, Ie])
+      = ((yBase + j * w + i : Nat) : ℂ) := by
+  have hu : SExpr.evalF geDefs (F+1) c (SExpr.app "copySrc" [We, Ye, Je, Ie])
+      = SExpr.evalF geDefs F
+          { c with vars := [("w", SExpr.evalF geDefs F c We),
+                            ("yBase", SExpr.evalF geDefs F c Ye),
+                            ("j", SExpr.evalF geDefs F c Je),
+                            ("i", SExpr.evalF geDefs F c Ie)] ++ c.vars }
+          (SExpr.add (SExpr.add (.var "yBase") (SExpr.mul (.var "j") (.var "w"))) (.var "i")) := by
+    conv_lhs => rw [SExpr.evalF]
+    rw [ge_copySrc_lookup]
+    rfl
+  rw [hu, hW, hY, hJ, hI]
+  exact valN_add _ _ _ _ _ (yBase + j * w) i
+    (valN_add _ _ _ _ _ yBase (j * w) (valN_var _ _ _ _ _ rfl)
+      (valN_mul _ _ _ _ _ _ _ (valN_var _ _ _ _ _ rfl) (valN_var _ _ _ _ _ rfl)))
+    (valN_var _ _ _ _ _ rfl)
+
+/-- `copyTgt(addrBase, i) = addrBase + i`, as a value. -/
+theorem ge_copyTgt_value (F : Nat) (c : Ctx) (Ae Ie : SExpr) (addrBase i : Nat)
+    (hA : SExpr.evalF geDefs F c Ae = ((addrBase : ℕ) : ℂ))
+    (hI : SExpr.evalF geDefs F c Ie = ((i : ℕ) : ℂ)) :
+    SExpr.evalF geDefs (F+1) c (SExpr.app "copyTgt" [Ae, Ie])
+      = ((addrBase + i : Nat) : ℂ) := by
+  have hu : SExpr.evalF geDefs (F+1) c (SExpr.app "copyTgt" [Ae, Ie])
+      = SExpr.evalF geDefs F
+          { c with vars := [("addrBase", SExpr.evalF geDefs F c Ae),
+                            ("i", SExpr.evalF geDefs F c Ie)] ++ c.vars }
+          (SExpr.add (.var "addrBase") (.var "i")) := by
+    conv_lhs => rw [SExpr.evalF]
+    rw [ge_copyTgt_lookup]
+    rfl
+  rw [hu, hA, hI]
+  exact valN_add _ _ _ _ _ addrBase i (valN_var _ _ _ _ _ rfl) (valN_var _ _ _ _ _ rfl)
+
+/-- ★★★★★ `xorBitAt` AS A VALUE — `xorBitAtN`, operator for operator.
+⚠ Fuel `F+2`: the unfold costs one and the `bit(x, p)` inside the body costs the second. -/
+theorem ge_xorBitAt_value (F : Nat) (c : Ctx) (Xe Pe Ve : SExpr) (x p v : Nat)
+    (hX : SExpr.evalF geDefs (F+1) c Xe = ((x : ℕ) : ℂ))
+    (hP : SExpr.evalF geDefs (F+1) c Pe = ((p : ℕ) : ℂ))
+    (hV : SExpr.evalF geDefs (F+1) c Ve = ((v : ℕ) : ℂ)) :
+    SExpr.evalF geDefs (F+2) c (SExpr.app "xorBitAt" [Xe, Pe, Ve])
+      = ((xorBitAtN x p v : Nat) : ℂ) := by
+  have hu : SExpr.evalF geDefs (F+2) c (SExpr.app "xorBitAt" [Xe, Pe, Ve])
+      = SExpr.evalF geDefs (F+1)
+          { c with vars := [("x", SExpr.evalF geDefs (F+1) c Xe),
+                            ("p", SExpr.evalF geDefs (F+1) c Pe),
+                            ("v", SExpr.evalF geDefs (F+1) c Ve)] ++ c.vars }
+          (SExpr.add
+            (SExpr.add (SExpr.mod (.var "x") (SExpr.pow (.lit 2) (.var "p")))
+              (SExpr.mul (SExpr.pow (.lit 2) (.var "p"))
+                (SExpr.xor (SExpr.app "bit" [.var "x", .var "p"]) (.var "v"))))
+            (SExpr.mul (SExpr.pow (.lit 2) (SExpr.add (.var "p") (.lit 1)))
+              (SExpr.shr (.var "x") (SExpr.add (.var "p") (.lit 1))))) := by
+    conv_lhs => rw [SExpr.evalF]
+    rw [ge_xorBitAt_lookup]
+    rfl
+  rw [hu, hX, hP, hV]
+  set c' : Ctx := { c with vars := [("x", ((x : ℕ) : ℂ)), ("p", ((p : ℕ) : ℂ)),
+                                    ("v", ((v : ℕ) : ℂ))] ++ c.vars } with hc'
+  have hx : ∀ fu, SExpr.evalF geDefs fu c' (SExpr.var "x") = ((x : ℕ) : ℂ) :=
+    fun _ => valN_var _ _ _ _ _ rfl
+  have hp : ∀ fu, SExpr.evalF geDefs fu c' (SExpr.var "p") = ((p : ℕ) : ℂ) :=
+    fun _ => valN_var _ _ _ _ _ rfl
+  have hv : ∀ fu, SExpr.evalF geDefs fu c' (SExpr.var "v") = ((v : ℕ) : ℂ) :=
+    fun _ => valN_var _ _ _ _ _ rfl
+  have hbit : SExpr.evalF geDefs (F+1) c' (SExpr.app "bit" [.var "x", .var "p"])
+      = ((bitN x p : Nat) : ℂ) := bit_value_gen geDefs ge_bit_lookup F c' _ _ x p (hx _) (hp _)
+  -- ⚠ `valN_mod` carries a POSITIVITY side condition, and `valN_shr` concludes at `/ 2^k`
+  --   while `xorBitAtN` is written with `>>>` — `Nat.shiftRight_eq_div_pow` is the bridge.
+  have hshr : SExpr.evalF geDefs (F+1) c' (SExpr.shr (.var "x") (SExpr.add (.var "p") (.lit 1)))
+      = ((x >>> (p+1) : Nat) : ℂ) := by
+    rw [valN_shr _ _ _ _ _ x (p+1) (hx _) (valN_add _ _ _ _ _ p 1 (hp _) (valN_lit _ _ _ _)),
+        Nat.shiftRight_eq_div_pow]
+  show SExpr.evalF geDefs (F+1) c' _ = _
+  exact valN_add _ _ _ _ _ (x % 2^p + 2^p * (Nat.xor (bitN x p) v))
+      (2^(p+1) * (x >>> (p+1)))
+    (valN_add _ _ _ _ _ (x % 2^p) (2^p * (Nat.xor (bitN x p) v))
+      (valN_mod _ _ _ _ _ x (2^p) (hx _)
+        (valN_pow _ _ _ _ _ 2 p (valN_lit _ _ _ _) (hp _)) (Nat.two_pow_pos p))
+      (valN_mul _ _ _ _ _ _ _
+        (valN_pow _ _ _ _ _ 2 p (valN_lit _ _ _ _) (hp _))
+        (valN_xor _ _ _ _ _ _ _ hbit (hv _))))
+    (valN_mul _ _ _ _ _ _ _
+      (valN_pow _ _ _ _ _ 2 (p+1) (valN_lit _ _ _ _)
+        (valN_add _ _ _ _ _ p 1 (hp _) (valN_lit _ _ _ _)))
+      hshr)
+
+/-- ★★★★★★ **`copyWindow` AS A VALUE** — the recursive chain, and the one that needed the fuel
+count above.  ⚠ `F + 2n + 2`: each level costs TWO (the `xorBitAt` wrapper plus the recursive call
+inside its first argument), and the `+2` is what lets the FIRST recursive level reach `copySrc`,
+which sits three `.app`s down.  At `F + 2n + 1` it fails there and nowhere else. -/
+theorem ge_copyWindow_value (f w yBase j addrBase : Nat) :
+    ∀ (n F : Nat) (c : Ctx) (Ne Fe We Ye Je Ae : SExpr),
+      SExpr.evalF geDefs (F + 2*n + 1) c Ne = ((n : ℕ) : ℂ) →
+      (∀ fu, SExpr.evalF geDefs fu c Fe = ((f : ℕ) : ℂ)) →
+      (∀ fu, SExpr.evalF geDefs fu c We = ((w : ℕ) : ℂ)) →
+      (∀ fu, SExpr.evalF geDefs fu c Ye = ((yBase : ℕ) : ℂ)) →
+      (∀ fu, SExpr.evalF geDefs fu c Je = ((j : ℕ) : ℂ)) →
+      (∀ fu, SExpr.evalF geDefs fu c Ae = ((addrBase : ℕ) : ℂ)) →
+      SExpr.evalF geDefs (F + 2*n + 2) c (SExpr.app "copyWindow" [Ne, Fe, We, Ye, Je, Ae])
+        = ((copyWindowN f w yBase j addrBase n : Nat) : ℂ) := by
+  intro n
+  induction n with
+  | zero =>
+      intro F c Ne Fe We Ye Je Ae hN hF _ _ _ _
+      have hu : SExpr.evalF geDefs (F + 2*0 + 2) c
+            (SExpr.app "copyWindow" [Ne, Fe, We, Ye, Je, Ae])
+          = SExpr.evalF geDefs (F + 2*0 + 1)
+              { c with vars := [("n", SExpr.evalF geDefs (F + 2*0 + 1) c Ne),
+                                ("f", SExpr.evalF geDefs (F + 2*0 + 1) c Fe),
+                                ("w", SExpr.evalF geDefs (F + 2*0 + 1) c We),
+                                ("yBase", SExpr.evalF geDefs (F + 2*0 + 1) c Ye),
+                                ("j", SExpr.evalF geDefs (F + 2*0 + 1) c Je),
+                                ("addrBase", SExpr.evalF geDefs (F + 2*0 + 1) c Ae)] ++ c.vars }
+              (SExpr.iteCmp CmpOp.eq (.var "n") (.lit 0) (.var "f")
+                (SExpr.app "xorBitAt"
+                  [SExpr.app "copyWindow"
+                     [SExpr.sub (.var "n") (.lit 1), .var "f", .var "w",
+                      .var "yBase", .var "j", .var "addrBase"],
+                   SExpr.app "copyTgt" [.var "addrBase", SExpr.sub (.var "n") (.lit 1)],
+                   SExpr.app "bit"
+                     [.var "f",
+                      SExpr.app "copySrc"
+                        [.var "w", .var "yBase", .var "j",
+                         SExpr.sub (.var "n") (.lit 1)]]])) := by
+        conv_lhs => rw [SExpr.evalF]
+        rw [ge_copyWindow_lookup]
+        rfl
+      rw [hu, hN, hF _]
+      refine valN_iteCmp_eq geDefs _ _ _ _ _ _ 0 0 (copyWindowN f w yBase j addrBase 0)
+        (valN_var _ _ _ _ _ rfl) (valN_lit _ _ _ _) ?_ ?_
+      · intro _; exact valN_var _ _ _ _ _ rfl
+      · intro hne; exact absurd rfl hne
+  | succ N ih =>
+      intro F c Ne Fe We Ye Je Ae hN hF hW hY hJ hA
+      have hfu : F + 2*(N+1) + 2 = (F + 2*N + 3) + 1 := by omega
+      have hfu' : F + 2*(N+1) + 1 = F + 2*N + 3 := by omega
+      rw [hfu'] at hN
+      have hu : SExpr.evalF geDefs (F + 2*(N+1) + 2) c
+            (SExpr.app "copyWindow" [Ne, Fe, We, Ye, Je, Ae])
+          = SExpr.evalF geDefs (F + 2*N + 3)
+              { c with vars := [("n", SExpr.evalF geDefs (F + 2*N + 3) c Ne),
+                                ("f", SExpr.evalF geDefs (F + 2*N + 3) c Fe),
+                                ("w", SExpr.evalF geDefs (F + 2*N + 3) c We),
+                                ("yBase", SExpr.evalF geDefs (F + 2*N + 3) c Ye),
+                                ("j", SExpr.evalF geDefs (F + 2*N + 3) c Je),
+                                ("addrBase", SExpr.evalF geDefs (F + 2*N + 3) c Ae)] ++ c.vars }
+              (SExpr.iteCmp CmpOp.eq (.var "n") (.lit 0) (.var "f")
+                (SExpr.app "xorBitAt"
+                  [SExpr.app "copyWindow"
+                     [SExpr.sub (.var "n") (.lit 1), .var "f", .var "w",
+                      .var "yBase", .var "j", .var "addrBase"],
+                   SExpr.app "copyTgt" [.var "addrBase", SExpr.sub (.var "n") (.lit 1)],
+                   SExpr.app "bit"
+                     [.var "f",
+                      SExpr.app "copySrc"
+                        [.var "w", .var "yBase", .var "j",
+                         SExpr.sub (.var "n") (.lit 1)]]])) := by
+        rw [hfu]
+        conv_lhs => rw [SExpr.evalF]
+        rw [ge_copyWindow_lookup]
+        rfl
+      rw [hu, hN, hF _, hW _, hY _, hJ _, hA _]
+      set c' : Ctx := { c with vars := [("n", (((N+1 : Nat)) : ℂ)), ("f", ((f : ℕ) : ℂ)),
+                                        ("w", ((w : ℕ) : ℂ)), ("yBase", ((yBase : ℕ) : ℂ)),
+                                        ("j", ((j : ℕ) : ℂ)),
+                                        ("addrBase", ((addrBase : ℕ) : ℂ))] ++ c.vars } with hc'
+  -- every parameter is now a LOOKUP in `c'`, so its value is available at ANY fuel
+      have vn : ∀ fu, SExpr.evalF geDefs fu c' (SExpr.var "n") = (((N+1 : Nat)) : ℂ) :=
+        fun _ => valN_var _ _ _ _ _ rfl
+      have vf : ∀ fu, SExpr.evalF geDefs fu c' (SExpr.var "f") = ((f : ℕ) : ℂ) :=
+        fun _ => valN_var _ _ _ _ _ rfl
+      have vw : ∀ fu, SExpr.evalF geDefs fu c' (SExpr.var "w") = ((w : ℕ) : ℂ) :=
+        fun _ => valN_var _ _ _ _ _ rfl
+      have vy : ∀ fu, SExpr.evalF geDefs fu c' (SExpr.var "yBase") = ((yBase : ℕ) : ℂ) :=
+        fun _ => valN_var _ _ _ _ _ rfl
+      have vj : ∀ fu, SExpr.evalF geDefs fu c' (SExpr.var "j") = ((j : ℕ) : ℂ) :=
+        fun _ => valN_var _ _ _ _ _ rfl
+      have va : ∀ fu, SExpr.evalF geDefs fu c' (SExpr.var "addrBase") = ((addrBase : ℕ) : ℂ) :=
+        fun _ => valN_var _ _ _ _ _ rfl
+      have vpred : ∀ fu, SExpr.evalF geDefs fu c' (SExpr.sub (.var "n") (.lit 1))
+          = ((N : ℕ) : ℂ) := by
+        intro fu
+        have h := valN_sub geDefs fu c' (.var "n") (.lit 1) (N+1) 1 (vn fu)
+          (valN_lit _ _ _ _) (by omega)
+        simpa using h
+      refine valN_iteCmp_eq geDefs (F + 2*N + 3) c' _ _ _ _ (N+1) 0
+        (copyWindowN f w yBase j addrBase (N+1)) (vn _) (valN_lit _ _ _ _) ?_ ?_
+      · intro hc0; exact absurd hc0 (by omega)
+      · intro _
+        -- the three arguments, each at `F + 2N + 2`, then the wrapper at `F + 2N + 3`
+        have hA1 : SExpr.evalF geDefs (F + 2*N + 2) c'
+            (SExpr.app "copyWindow"
+              [SExpr.sub (.var "n") (.lit 1), .var "f", .var "w",
+               .var "yBase", .var "j", .var "addrBase"])
+            = ((copyWindowN f w yBase j addrBase N : Nat) : ℂ) :=
+          ih F c' _ _ _ _ _ _ (vpred _) vf vw vy vj va
+        have hA2 : SExpr.evalF geDefs (F + 2*N + 2) c'
+            (SExpr.app "copyTgt" [.var "addrBase", SExpr.sub (.var "n") (.lit 1)])
+            = ((addrBase + N : Nat) : ℂ) :=
+          ge_copyTgt_value (F + 2*N + 1) c' _ _ addrBase N (va _) (vpred _)
+        have hA3 : SExpr.evalF geDefs (F + 2*N + 2) c'
+            (SExpr.app "bit"
+              [.var "f",
+               SExpr.app "copySrc" [.var "w", .var "yBase", .var "j",
+                                    SExpr.sub (.var "n") (.lit 1)]])
+            = ((bitN f (yBase + j * w + N) : Nat) : ℂ) :=
+          bit_value_gen geDefs ge_bit_lookup (F + 2*N + 1) c' _ _ f (yBase + j * w + N) (vf _)
+            (ge_copySrc_value (F + 2*N) c' _ _ _ _ w yBase j N (vw _) (vy _) (vj _) (vpred _))
+        show SExpr.evalF geDefs (F + 2*N + 3) c' _ = _
+        rw [show F + 2*N + 3 = (F + 2*N + 1) + 2 from by omega]
+        exact ge_xorBitAt_value (F + 2*N + 1) c' _ _ _ _ _ _ hA1 hA2 hA3
+
+/-! ## §1d `copyWindowTo` — THE ROW, THROUGH §9d's DRIVER
+
+    gadget copyWindowTo[q: max(yBase + j*w + w, addrBase + w)](w, yBase, j, addrBase):
+      for 0 ≤ i < w:
+        CX(yBase + j*w + i, addrBase + i)
+
+    spec copyWindowTo:
+      ∀ f < 2^dim .
+        requires  0 < w
+                  ∧ (∀ i < w . ∀ i2 < w . copySrc(w, yBase, j, i) ≠ copyTgt(addrBase, i2))
+                  ∧ copySrc(w, yBase, j, w) ≤ dim ∧ copyTgt(addrBase, w) ≤ dim
+        assumes   {{ |f⟩_q[0, dim) }}
+        ensures   {{ |copyWindow(w, f, w, yBase, j, addrBase)⟩_q[0, dim) }}
+
+★★ **THE ONLY REMAINING ROW §9d REACHES.**  Its band is `q[0, dim)` — CONTIGUOUS AT BASE ZERO,
+which is exactly `specTriple_of_range_row`'s scope and exactly what every QCLA row is not.  So the
+binder and band plumbing is free here and the whole cost was the four-`define` value chain above. -/
+
+/-- ★★★★★★ **THE LOOP'S FOLD IS `copyWindowN`.**
+
+⚠⚠ THIS IS WHERE THE DISJOINTNESS `requires` IS SPENT, and it is spent on ONE step: the circuit
+reads the LIVE state for its source, while `copyWindow` reads the ORIGINAL `f`.  Those agree only
+because no earlier trip wrote the source wire — which is exactly
+`∀ i < w . ∀ i2 < w . copySrc(…, i) ≠ copyTgt(…, i2)`.  Drop it and the row is FALSE, not merely
+unprovable. -/
+theorem copyWindow_fold_eq (dim w yBase j addrBase jf : Nat)
+    (hdisj : ∀ i, i < w → ∀ i2, i2 < w → yBase + j*w + i ≠ addrBase + i2)
+    (hsrc : yBase + j*w + w ≤ dim) (htgt : addrBase + w ≤ dim) :
+    ∀ m, m ≤ w →
+      (List.range m).foldl
+          (fun g i => update g (addrBase + i) (xor (g (addrBase + i)) (g (yBase + j*w + i))))
+          (writeBits (List.range dim) jf (fun _ => false))
+        = writeBits (List.range dim) (copyWindowN jf w yBase j addrBase m) (fun _ => false) := by
+  intro m
+  induction m with
+  | zero => intro _; rfl
+  | succ M ih =>
+      intro hM
+      rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil, ih (by omega)]
+      have hTlt : addrBase + M < dim := by omega
+      have hSlt : yBase + j*w + M < dim := by omega
+      -- the TARGET, read out of the accumulated band write
+      rw [writeBits_range _ _ _ (addrBase + M), if_pos hTlt]
+      -- the SOURCE — still `f`'s bit, because no earlier trip wrote it
+      rw [writeBits_range _ _ _ (yBase + j*w + M), if_pos hSlt,
+          testBit_copyWindowN_off jf w yBase j addrBase M (yBase + j*w + M)
+            (fun i hi => hdisj M (by omega) i (by omega))]
+      -- one cell of the band, via Rail §9c
+      rw [show xor (Nat.testBit (copyWindowN jf w yBase j addrBase M) (addrBase + M))
+                   (Nat.testBit jf (yBase + j*w + M))
+             = Nat.testBit (copyWindowN jf w yBase j addrBase (M+1)) (addrBase + M) from by
+            show _ = Nat.testBit (xorBitAtN (copyWindowN jf w yBase j addrBase M) (addrBase + M)
+                       (bitN jf (yBase + j*w + M))) (addrBase + M)
+            rw [testBit_xorBitAtN_at _ _ _ (bitN_lt_two jf _)]
+            unfold bitN
+            cases Nat.testBit jf (yBase + j*w + M) <;> simp]
+      refine update_writeBits_range dim (addrBase + M) _ _ hTlt ?_
+      intro k hk
+      show Nat.testBit (xorBitAtN (copyWindowN jf w yBase j addrBase M) (addrBase + M) _) k = _
+      exact testBit_xorBitAtN_off _ _ _ _ (bitN_lt_two jf _) hk
+
+end FormalRV.Audit.GidneyEkera2021.SemanticProof
+
+-- reparse-2026-08-29

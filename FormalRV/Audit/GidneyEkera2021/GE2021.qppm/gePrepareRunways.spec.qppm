@@ -1,0 +1,17 @@
+spec gePrepareRunways:
+  ∀α .
+  requires  0 < cm  ∧  cm < gSep  ∧  0 < bits  ∧  k < N  ∧  N%2 = 1  ∧  N < 2^bits
+  ∧  N*Ninv%2^(bits + cm) = 1  ∧  Ninv < 2^(bits + cm)
+  ∧  regBase + pieceCount(bits, gSep)*(gSep + cm) ≤ accBase
+  ∧  accBase + bits + cm ≤ addBase  ∧  addBase + bits + cm + 1 ≤ dim
+  assumes   {{ Σ z < 2^dim . α(z)
+  * |setReg(prepZeroWord(bits + cm, regBase, accBase, addBase, z), regBase,
+  pieceCount(bits, gSep)*(gSep + cm), 0)⟩_q[0, dim) }}
+  ensures   {{ Σ z < 2^dim . (Σ t < 2^(pieceCount(bits, gSep)*cm) .
+  (α(z) * (1/sqrt(2^(pieceCount(bits, gSep)*cm))))
+  * |setReg(prepZeroWord(bits + cm, regBase, accBase, addBase, z), regBase,
+  pieceCount(bits, gSep)*(gSep + cm),
+  rwEnc(bits, gSep, cm, k + (t%2^cm)*N, t >> cm))⟩_q[0, dim)) }}
+  outcomes  none
+  resource   { meas: 218·bits+636·(bits·cm)+212·bits^(2)+224·cm+236·(cm·((bits+gSep-1)/gSep-1))+424·cm^(2)+218·((gSep·(bits+gSep-2))·((bits+gSep-1)/gSep-1)), frame: 226·bits+648·(bits·cm)+216·bits^(2)+232·cm+248·(cm·((bits+gSep-1)/gSep-1))+432·cm^(2)+226·((gSep·(bits+gSep-2))·((bits+gSep-1)/gSep-1)), magicT: 28·bits+84·(bits·cm)+28·bits^(2)+28·cm+28·(cm·((bits+gSep-1)/gSep-1))+56·cm^(2)+28·((gSep·(bits+gSep-2))·((bits+gSep-1)/gSep-1)), synthEps: 0 }
+

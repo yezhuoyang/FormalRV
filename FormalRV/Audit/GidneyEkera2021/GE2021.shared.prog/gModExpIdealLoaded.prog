@@ -1,0 +1,12 @@
+gadget gModExpIdealLoaded[q: dim, c: dim](wExp, wMul, W, bits, gSep, pieceLen, pBase, wBase,
+                                          outBase, addrZone, expWire, numMults, numWin,
+                                          numWinMul, tSize, ctrl, cb, nA):
+  for 0 ≤ m < numMults:
+    gMultiplicationRwLoaded(wExp, wMul, W, bits, gSep, pieceLen, pBase, wBase,
+                            outBase, addrZone, expWire, m, m, numWin, numWinMul,
+                            tSize, ctrl,
+                            cb + m*(2*numWinMul*((2^(wExp + wMul) - 1) + W
+                                     + (2^((wExp + wMul)//2) - (wExp + wMul)//2 - 1)
+                                     + (2^((wExp + wMul) - (wExp + wMul)//2)
+                                        - ((wExp + wMul) - (wExp + wMul)//2) - 1)))) @ id()
+

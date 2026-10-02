@@ -1,0 +1,52 @@
+spec gMultiplyAddRwLoaded:
+  ∀α .
+  requires  0 < numWinMul  ∧  0 < wMul  ∧  0 < wExp  ∧  pass < 2 ∧  numWinMul = ceilDiv(vwWidth(bits, gSep, pieceLen), wMul) ∧  pBase + regWidth(bits, gSep, pieceLen) ≤ wBase ∧  wBase + regWidth(bits, gSep, pieceLen) ≤ outBase ∧  outBase + outWidth(bits, gSep, pieceLen) ≤ addrZone ∧  addrZone + zoneStride(wExp, wMul) ≤ eBase ∧  eBase + (eWin + 1)*wExp ≤ ctrl  ∧  ctrl < dim ∧  ctrl < cb ∧  cb + numWinMul*measLookupAdd(wExp + wMul, W) ≤ dim ∧  0 < bits  ∧  0 < gSep  ∧  gSep < pieceLen  ∧  pieceLen < 2*gSep ∧  0 < W  ∧  W ≤ gSep*pieceCount(bits, gSep)
+            ∧ (∀ k < numWinMul . ∀ a < 2^(wExp + wMul) .
+                 0 ≤ T[((2*m + pass)*numWinMul + k)*tSize + a]
+                 ∧ T[((2*m + pass)*numWinMul + k)*tSize + a] < 2^W)
+            ∧ (∀ k < numWinMul . ∀ i < W . ∀ lo < 2^halfLo(wExp + wMul) .
+                 Tbar[((2*m + pass)*numWinMul + k)*tSize*(W*2^halfLo(wExp + wMul))
+                        + i*2^halfLo(wExp + wMul) + lo]
+                   = gePhaseWord(wExp + wMul, ((2*m + pass)*numWinMul + k)*tSize, i, lo))
+  assumes   {{ Σ z < 2^dim . α(z)
+                 * |setReg(setReg(setReg(setReg(setReg(setReg(z, pBase + pieceCount(bits, gSep)*pieceLen, pieceCount(bits, gSep), 0),
+                                   wBase + pieceCount(bits, gSep)*pieceLen, pieceCount(bits, gSep), 0),
+                                   outBase, outWidth(bits, gSep, pieceLen), 0),
+                            addrZone, zoneStride(wExp, wMul), 0),
+                     ctrl, 1, 1),
+              cb, numWinMul*measLookupAdd(wExp + wMul, W), 0)⟩_q[0, dim) }}
+  ensures   {{ Σ z < 2^dim . α(z)
+                 * (|setReg(setReg(setReg(setReg(setReg(setReg(z, pBase + pieceCount(bits, gSep)*pieceLen, pieceCount(bits, gSep), 0),
+                                   wBase + pieceCount(bits, gSep)*pieceLen, pieceCount(bits, gSep), 0),
+                                   outBase, outWidth(bits, gSep, pieceLen), 0),
+                            addrZone, zoneStride(wExp, wMul), 0),
+                     ctrl, 1, 1),
+              pBase + ((m + pass + 1)%2)*(wBase - pBase), pieceCount(bits, gSep)*pieceLen,
+              rwPassSum(bits, gSep, pieceLen, wExp, wMul,
+                        getReg(z, pBase + ((m + pass + 1)%2)*(wBase - pBase), pieceCount(bits, gSep)*pieceLen),
+                        getReg(z, pBase + ((m + pass)%2)*(wBase - pBase), pieceCount(bits, gSep)*pieceLen),
+                        getReg(z, eBase + eWin*wExp, wExp), m, pass, numWinMul, tSize))⟩_q[0, cb)
+                    ⊗ |setReg(setReg(setReg(setReg(setReg(setReg(z, pBase + pieceCount(bits, gSep)*pieceLen, pieceCount(bits, gSep), 0),
+                                   wBase + pieceCount(bits, gSep)*pieceLen, pieceCount(bits, gSep), 0),
+                                   outBase, outWidth(bits, gSep, pieceLen), 0),
+                            addrZone, zoneStride(wExp, wMul), 0),
+                     ctrl, 1, 1),
+              pBase + ((m + pass + 1)%2)*(wBase - pBase), pieceCount(bits, gSep)*pieceLen,
+              rwPassSum(bits, gSep, pieceLen, wExp, wMul,
+                        getReg(z, pBase + ((m + pass + 1)%2)*(wBase - pBase), pieceCount(bits, gSep)*pieceLen),
+                        getReg(z, pBase + ((m + pass)%2)*(wBase - pBase), pieceCount(bits, gSep)*pieceLen),
+                        getReg(z, eBase + eWin*wExp, wExp), m, pass, numWinMul, tSize))
+                         >> (cb + numWinMul*measLookupAdd(wExp + wMul, W))⟩_q[cb + numWinMul*measLookupAdd(wExp + wMul, W), dim)) }}
+  outcomes  none
+  resource  { toffoli: numWinMul*toffLookupAdd(wExp + wMul, bits, gSep, pieceLen)
+                       + toffFoldPair(bits, gSep, pieceLen),
+              t: 7*(numWinMul*toffLookupAdd(wExp + wMul, bits, gSep, pieceLen)
+                    + toffFoldPair(bits, gSep, pieceLen)),
+              clifford: cliffFoldPair(bits, gSep, pieceLen)
+                        + (Σ k < numWinMul .
+                          (2*wExp + 2*min(wMul, vwWidth(bits, gSep, pieceLen) - k*wMul)
+                           + cliffLookupAdd(wExp + wMul, W, bits, gSep, pieceLen,
+                                            ((2*m + pass)*numWinMul + k)*tSize))),
+              rot: 0,
+              meas: numWinMul*measLookupAdd(wExp + wMul, W) }
+

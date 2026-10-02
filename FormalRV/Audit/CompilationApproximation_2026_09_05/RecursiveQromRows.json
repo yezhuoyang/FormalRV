@@ -1,0 +1,28 @@
+[{"unit": "unaryQROMSegCoh",
+  "row":
+  "resource { meas: (((6 * W) * (2 ^ d)) + (79 * ((2 ^ d) - 1))), frame: (((8 * W) * (2 ^ d)) + (82 * ((2 ^ d) - 1))), magicT: (((0 * W) * (2 ^ d)) + (7 * ((2 ^ d) - 1))), synthEps: 0, bound: upper }",
+  "path": "Examples/Lookup/Lookup.qppm"},
+ {"unit": "unaryQROMCoh",
+  "row":
+  "resource { meas: (((6 * W) * (2 ^ d)) + (79 * ((2 ^ d) - 1))), frame: (((8 * W) * (2 ^ d)) + (82 * ((2 ^ d) - 1))), magicT: (((0 * W) * (2 ^ d)) + (7 * ((2 ^ d) - 1))), synthEps: 0, bound: upper }",
+  "path": "Examples/Lookup/Lookup.qppm"},
+ {"unit": "program",
+  "row":
+  "resource { meas: (((6 * W) * (2 ^ d)) + (79 * ((2 ^ d) - 1))), frame: (1 + (((8 * W) * (2 ^ d)) + (82 * ((2 ^ d) - 1)))), magicT: (((0 * W) * (2 ^ d)) + (7 * ((2 ^ d) - 1))), synthEps: 0, bound: upper }",
+  "path": "Examples/Lookup/Lookup.qppm"},
+ {"unit": "unaryQROMSegCoh",
+  "row":
+  "resource { meas: (((6 * W) * (2 ^ d)) + (79 * ((2 ^ d) - 1))), frame: (((8 * W) * (2 ^ d)) + (82 * ((2 ^ d) - 1))), magicT: (((0 * W) * (2 ^ d)) + (7 * ((2 ^ d) - 1))), synthEps: 0, bound: upper }",
+  "path": "Examples/Lookup/LookupLegacy.qppm"},
+ {"unit": "unaryQROMCoh",
+  "row":
+  "resource { meas: (((6 * W) * (2 ^ d)) + (79 * ((2 ^ d) - 1))), frame: (((8 * W) * (2 ^ d)) + (82 * ((2 ^ d) - 1))), magicT: (((0 * W) * (2 ^ d)) + (7 * ((2 ^ d) - 1))), synthEps: 0, bound: upper }",
+  "path": "Examples/Lookup/LookupLegacy.qppm"},
+ {"unit": "program",
+  "row":
+  "resource { meas: (((6 * W) * (2 ^ d)) + (79 * ((2 ^ d) - 1))), frame: (1 + (((8 * W) * (2 ^ d)) + (82 * ((2 ^ d) - 1)))), magicT: (((0 * W) * (2 ^ d)) + (7 * ((2 ^ d) - 1))), synthEps: 0, bound: upper }",
+  "path": "Examples/Lookup/LookupLegacy.qppm"},
+ {"unit": "unaryQROMSegCoh",
+  "row":
+  "resource { meas: (((6 * W) * (2 ^ d)) + (79 * ((2 ^ d) - 1))), frame: (((8 * W) * (2 ^ d)) + (82 * ((2 ^ d) - 1))), magicT: (((0 * W) * (2 ^ d)) + (7 * ((2 ^ d) - 1))), synthEps: 0, bound: upper }",
+  "path": "Audit/CainXu2026/CainXu2026.qppm"}]

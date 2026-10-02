@@ -1,0 +1,294 @@
+{
+  "generated_at": "2026-09-24T20:26:14.832738+00:00",
+  "status": "STAGED_EXECUTABLE_WORKSPACE_REPAIR",
+  "installed_in_canonical_source": false,
+  "full_paper_validation": false,
+  "formal_proof": false,
+  "source_contract_admitted": false,
+  "canonical_shared_sha256": "9fd396af9c5ca85ac97cc3bb017abbfebfeebbe6e664349749c5f5f7ed703577",
+  "staged_shared_sha256": "0f65aaa4d0a60a8f117f57c2a7ff5995987cbdd293ff48604c5ee97c03b832cd",
+  "reproduction_input_hashes": {
+    "FormalRV\\Audit\\Resource\\PaperInputs\\GE2021\\WorkspaceReuse\\input.machine": "15383e4ad2c9993bdfad74cd316119a82beedb5afb24e178ce2ca8438d4d65aa",
+    "FormalRV\\Audit\\Resource\\PaperInputs\\GE2021\\WorkspaceReuse\\input.sysspec": "82bf24d3f3674da479ed4cd928ba0d42c26ba5e20b99ee1d99bcf083b0f0a048"
+  },
+  "audit_tool_sha256": "5acd0887313d66ce103e426d660416bc80620846f8d98b37be24fcf418a56614",
+  "staged_source": "compiler\\_scratch\\three_paper_pipeline\\workspace_reuse\\GE2021.prog",
+  "scope": "Share the returned-zero lookup workspace between sequential windows. Keep table addresses, source-window indices, measurement records and all arithmetic/width/exponent clauses unchanged.",
+  "source_changes": {
+    "body_addresses": 8,
+    "zone_definition": 1,
+    "layout_and_contract_occurrences": 24
+  },
+  "paper_basis": {
+    "path": "Library/1905.09749/source/main.tex",
+    "interpretation": "Lookup output is uncomputed before the next lookup-addition."
+  },
+  "source_derived_layout": {
+    "old": {
+      "pBase": 0,
+      "wBase": 4250,
+      "addrZone": 8500,
+      "accBase": 44200,
+      "addBase": 46248,
+      "expWire": 48297,
+      "recBase": 51327,
+      "ctrl": 54357
+    },
+    "staged": {
+      "pBase": 0,
+      "wBase": 4250,
+      "addrZone": 8500,
+      "accBase": 8584,
+      "addBase": 10632,
+      "expWire": 12681,
+      "recBase": 15711,
+      "ctrl": 18741
+    },
+    "logical_slots_removed": 35616,
+    "old_initial_physical_data": 39626982,
+    "staged_initial_physical_data": 13662918,
+    "machine_qubits": 20000000
+  },
+  "remaining_entry_contract_failures": [
+    {
+      "source": {
+        "path": "FormalRV/Audit/GidneyEkera2021/GE2021.shared.prog",
+        "line": 231,
+        "clause": "gSep = bits"
+      },
+      "left": 1024,
+      "right": 2048,
+      "satisfied": false
+    },
+    {
+      "source": {
+        "path": "FormalRV/Audit/GidneyEkera2021/GE2021.shared.prog",
+        "line": 231,
+        "clause": "pieceLen = bits"
+      },
+      "left": 1062,
+      "right": 2048,
+      "satisfied": false
+    },
+    {
+      "source": {
+        "path": "FormalRV/Audit/GidneyEkera2021/GE2021.shared.prog",
+        "line": 196,
+        "clause": "nA%wExp = 0"
+      },
+      "left": 1,
+      "right": 0,
+      "satisfied": false
+    },
+    {
+      "source": {
+        "path": "FormalRV/Audit/GidneyEkera2021/GE2021.shared.prog",
+        "line": 215,
+        "clause": "numMults*wExp - nA = ehL"
+      },
+      "left": 1004,
+      "right": 1003,
+      "satisfied": false
+    },
+    {
+      "source": {
+        "path": "FormalRV/Audit/GidneyEkera2021/GE2021.shared.prog",
+        "line": 197,
+        "clause": "N*2^cm \u2264 2^bits"
+      },
+      "satisfied": false,
+      "derivation": "Every 2048-bit modulus has N >= 2^2047. With cm=38, N*2^cm >= 2^2085 > 2^2048.",
+      "smallest_modulus_exponent": 2047,
+      "minimum_product_exponent": 2085,
+      "allowed_exponent": 2048
+    }
+  ],
+  "generation": [
+    {
+      "stage": "qppm",
+      "repeat": 0,
+      "command": [
+        "C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_build_three_paper_preflight\\default\\bin\\prepare_qppm.exe",
+        "--source",
+        "C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\three_paper_pipeline\\workspace_reuse\\GE2021.prog",
+        "-o",
+        "C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\three_paper_pipeline\\workspace_reuse\\GE2021.qppm"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 0.4406692999182269,
+      "bytes": 151442,
+      "sha256": "2785bb7dea84527e4f791002094d5dcdbc55e9e2d9045a99e7344c7c25fdda6b"
+    },
+    {
+      "stage": "qppm",
+      "repeat": 1,
+      "command": [
+        "C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_build_three_paper_preflight\\default\\bin\\prepare_qppm.exe",
+        "--source",
+        "C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\three_paper_pipeline\\workspace_reuse\\GE2021.prog",
+        "-o",
+        "C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\three_paper_pipeline\\workspace_reuse\\GE2021.repeat.qppm"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 0.0995468000182882,
+      "bytes": 151442,
+      "sha256": "2785bb7dea84527e4f791002094d5dcdbc55e9e2d9045a99e7344c7c25fdda6b"
+    },
+    {
+      "stage": "qec",
+      "repeat": 0,
+      "command": [
+        "C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_build_three_paper_preflight\\default\\bin\\prepare_qec.exe",
+        "C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\three_paper_pipeline\\workspace_reuse\\GE2021.qppm",
+        "--code",
+        "surface",
+        "--distance",
+        "27",
+        "-o",
+        "C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\three_paper_pipeline\\workspace_reuse\\GE2021.qec"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 2.7764026999939233,
+      "bytes": 576252,
+      "sha256": "53f747534198780dae9fc2849ea8e683a8f9a5b9178f964835fe7930c3cbd6e2"
+    },
+    {
+      "stage": "qec",
+      "repeat": 1,
+      "command": [
+        "C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_build_three_paper_preflight\\default\\bin\\prepare_qec.exe",
+        "C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\three_paper_pipeline\\workspace_reuse\\GE2021.qppm",
+        "--code",
+        "surface",
+        "--distance",
+        "27",
+        "-o",
+        "C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\three_paper_pipeline\\workspace_reuse\\GE2021.repeat.qec"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 2.147864499944262,
+      "bytes": 576252,
+      "sha256": "53f747534198780dae9fc2849ea8e683a8f9a5b9178f964835fe7930c3cbd6e2"
+    }
+  ],
+  "system_compilation": {
+    "status": "PASS",
+    "command": [
+      "C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_build_three_paper_preflight\\default\\bin\\qec_sys.exe",
+      "C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\three_paper_pipeline\\workspace_reuse\\GE2021.qec",
+      "--machine",
+      "C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\full_resource_run\\ge2021.machine",
+      "--system-spec",
+      "C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\three_paper_pipeline\\GE2021.sysspec",
+      "-o",
+      "C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\three_paper_pipeline\\workspace_reuse\\GE2021.sysprog",
+      "--outline-preparations",
+      "--resource-audit",
+      "--compact-expressions"
+    ],
+    "compiler_sha256": "e929664d68e1df5f2ddf7908a29fbcdefe53fc1751a71f966e226404f302cc53",
+    "qec_sha256": "53f747534198780dae9fc2849ea8e683a8f9a5b9178f964835fe7930c3cbd6e2",
+    "exit_code": 0,
+    "wall_seconds": 757.5988849999849,
+    "sysprog_bytes": 80982786,
+    "sysprog_sha256": "71b8ce9b9e1ed743ea5a8d4f992f6d03d8a6729d13dd040204bc66ce114469c0"
+  },
+  "vm": {
+    "status": "WITNESS_REFUSED_AFTER_INITIAL_DATA_GATE",
+    "run": {
+      "status": "ERROR",
+      "mode": "resource-only-upper-bound",
+      "source": "C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\three_paper_pipeline\\workspace_reuse\\GE2021.sysprog",
+      "code": "WITNESS",
+      "message": "witness must bind exactly the parameters; missing: N, Ninv, W, w, numWin, tSize, cb, nA, ehM, ehL, ehD, g, gInv, recSlots; unexpected: ",
+      "line": 0,
+      "cpu_seconds": 0.5,
+      "source_sha256": "71b8ce9b9e1ed743ea5a8d4f992f6d03d8a6729d13dd040204bc66ce114469c0",
+      "evaluator_sha256": "ea703ee6fa5513209f4e9cdcfde0b438e79674c890fc1121f9b70e4ab606e1ac",
+      "evaluator_wall_seconds": 0.56124,
+      "execution_inputs": "C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\three_paper_pipeline\\workspace_reuse\\minimum_layout.inputs",
+      "execution_inputs_sha256": "b58ed3082a7c1a85c6e0b2272d152a47ae2c1678c5044acbec73255c6e15a654"
+    },
+    "exit_code": 2,
+    "over_capacity_control": {
+      "status": "ERROR",
+      "mode": "resource-only-upper-bound",
+      "source": "C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\three_paper_pipeline\\workspace_reuse\\GE2021.sysprog",
+      "code": "QUBIT_CAPACITY",
+      "message": "initial data qubits 20000115 exceed machine capacity 20000000; this necessary rejection uses only supplied inputs, not a complete execution witness",
+      "line": 0,
+      "cpu_seconds": 0.5,
+      "source_sha256": "71b8ce9b9e1ed743ea5a8d4f992f6d03d8a6729d13dd040204bc66ce114469c0",
+      "evaluator_sha256": "ea703ee6fa5513209f4e9cdcfde0b438e79674c890fc1121f9b70e4ab606e1ac",
+      "evaluator_wall_seconds": 0.566663,
+      "execution_inputs": "C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\three_paper_pipeline\\workspace_reuse\\over_capacity.inputs",
+      "execution_inputs_sha256": "a8951598566e449ad5d8319d33ac0bac529b28acc67924015198f2c89c05c953"
+    },
+    "over_capacity_exit_code": 2,
+    "source_derived_initial_data": 13662918,
+    "body_executed": false,
+    "resource_admitted": false
+  },
+  "channel_regression": {
+    "command": "Set GE_WORKSPACE_SOURCE to the staged .prog; python -m unittest scripts.tests.test_ge2021_workspace -v",
+    "log": "compiler\\_scratch\\three_paper_pipeline\\workspace_reuse\\channel.log",
+    "scope": "Bounded coherent component execution of the OCaml-parsed authored circuit; every outcome in a two-window 1024-branch case and two nonlinear 1024-branch cell cases; correlated complex spectator amplitudes; reset, phase and record negative controls."
+  },
+  "formal_limitations": "The existing source-bound Lean statements encode separate zones. They are preserved against the unchanged canonical source. The staged repair requires fresh source bindings and a sequential clean-workspace composition proof before installation.",
+  "whole_program_peak_upper_bound": null,
+  "whole_program_runtime_ns": null,
+  "missing": [
+    "source-bound proof update and coordinated installation",
+    "padded coset/runway width and exponent-boundary source repairs",
+    "complete justified table and rotation inputs",
+    "positive full-body VM resource validation"
+  ],
+  "regression_tests": {
+    "status": "PASS",
+    "runs": [
+      {
+        "name": "channel",
+        "command": [
+          "C:\\Python314\\python.exe",
+          "-m",
+          "unittest",
+          "scripts.tests.test_ge2021_workspace",
+          "-v"
+        ],
+        "environment": {
+          "GE_WORKSPACE_SOURCE": "C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\three_paper_pipeline\\workspace_reuse\\GE2021.prog"
+        },
+        "exit_code": 0,
+        "wall_seconds": 2.391884700045921,
+        "log": "compiler\\_scratch\\three_paper_pipeline\\workspace_reuse\\channel.log",
+        "log_sha256": "c7a57524d405b53120aa0375a74f9fd44969f1014429a20c026c9490072674d2"
+      },
+      {
+        "name": "generation_cli",
+        "command": [
+          "C:\\Python314\\python.exe",
+          "C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\test\\test_generation_cli.py",
+          "-v"
+        ],
+        "environment": {
+          "PROGC_BIN": "C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_build_three_paper_preflight\\default\\bin\\main.exe"
+        },
+        "exit_code": 0,
+        "wall_seconds": 1.1894457000307739,
+        "log": "compiler\\_scratch\\three_paper_pipeline\\workspace_reuse\\generation_cli.log",
+        "log_sha256": "116f84da1116c57f0eb8136a6b381b0192356d4a6cee5167f553f437f67d20ff"
+      }
+    ],
+    "source_hashes": {
+      "FormalRV\\Audit\\GidneyEkera2021\\GE2021.shared.prog": "9fd396af9c5ca85ac97cc3bb017abbfebfeebbe6e664349749c5f5f7ed703577",
+      "FormalRV\\Audit\\GidneyEkera2021\\GE2021.prog": "7dbc436a4f92bbc7ed02f36da0d3ea078a9cd1309fe52511f4cc8733f06d9a8b",
+      "compiler\\_scratch\\three_paper_pipeline\\workspace_reuse\\GE2021.shared.prog": "0f65aaa4d0a60a8f117f57c2a7ff5995987cbdd293ff48604c5ee97c03b832cd",
+      "compiler\\_scratch\\three_paper_pipeline\\workspace_reuse\\GE2021.prog": "7dbc436a4f92bbc7ed02f36da0d3ea078a9cd1309fe52511f4cc8733f06d9a8b",
+      "scripts\\tests\\test_ge2021_workspace.py": "d321500f8356de1a66dc2534bf59dd70553de989798c7ef5dddc30dabd92c5fb",
+      "compiler\\test\\test_generation_cli.py": "af5109513e5d2503e2cac922c1647b6b3a948fc0c05398e44daa136c90a54cfa",
+      "compiler\\_build_three_paper_preflight\\default\\test\\prog_channel_export.exe": "066df249abec699599c3f0427125bb7266c98f75e105f1e30d1d24bfeeb87e58",
+      "compiler\\_build_three_paper_preflight\\default\\bin\\prepare_qppm.exe": "2b7387dc5e532f39e9f287dffc82a72c410d86127e76c273d07edcbeeba6e132",
+      "compiler\\_build_three_paper_preflight\\default\\bin\\main.exe": "1b526be32bb7b8acdc21a61cba85af531a435cc2edc0895468915dbc5334043f"
+    }
+  }
+}

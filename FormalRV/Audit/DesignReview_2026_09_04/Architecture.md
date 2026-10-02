@@ -1,5 +1,10 @@
 # FormalRV: architecture critique and proposed direction
 
+Current policy update, 2026-09-19: mandatory caller use of every callee assertion
+was removed by the user. Recommendations below to forbid proofs from lowered
+bodies, enforce citation lists, or require interface-only consumers are superseded.
+Retain existing mathematics and use the current Hoare README and paper status.
+
 Review date: 2026-09-04. Scope: the current Lean working tree and sibling OCaml compiler.
 This is a substantial first architectural review, not a line-by-line audit of every proof.
 The working tree is undergoing a large migration; findings describe files present during this
@@ -321,22 +326,15 @@ claims in root prose, paper prose, YAML, and independent script tables.
 Archive obsolete planning/audit prose as historical with a date. There should be one short current
 onboarding path and one current status report, with historical investigations linked from them.
 
-### A11 — P2: `#chain_gate` is useful syntactic evidence, not proof of essential dependence
+### A11 — retired proof-citation requirement (2026-09-19)
 
-**Evidence.** `Verifier/DepGate.lean:19–36` traverses constants in both declaration types and values.
-Its header frames the check as answering whether changing a gadget spec would break the headline.
-The executed snippet in `LeanProbes.txt` proves `True` by applying a constant function to an
-unrelated theorem. `#chain_gate` accepts the unrelated theorem as cited, although beta reduction
-discards the argument entirely.
-
-**Impact.** A dependency gate can confirm that a name occurs without establishing the claimed
-logical connection. A type-only mention also counts. This is not a failure of its implemented
-closure computation; it is a limitation of interpreting that computation as semantic necessity.
-
-**Recommendation.** Document or rename the command around constant occurrence. Keep it as a
-regression aid, and inspect the actual contract and conclusion for semantic adequacy. Use typed
-composition certificates and targeted negative-control examples to establish the intended route.
-Do not try to replace the current gate with a supposed general algorithm for “necessary lemmas.”
+The user removed mandatory caller use of every callee assertion. The dedicated
+citation and hypothesis-use checkers and their enforcement-only modules are removed.
+Correctness is checked through the actual parsed assertion and command, its full
+input scope and outcomes, and discharge of extra semantic assumptions. Existing
+sound proofs from lowered bodies and standard Hoare composition are both accepted.
+`#verify_clean` remains the check for prohibited axioms. The earlier constant-
+occurrence experiment remains historical evidence, not a current proof requirement.
 
 ### A12 — P2: naming and documentation preserve the history more clearly than the API
 

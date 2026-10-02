@@ -1,0 +1,3 @@
+define ppm0_Meas_unaryQROMSegCoh(d, W, addrBase, ancBase, posBase, posStride, segLen, segStride, ctrl, base, tOff, cb) = (((6 * W) * (2 ^ d)) + (79 * ((2 ^ d) - 1)))
+define ppm0_Frame_unaryQROMSegCoh(d, W, addrBase, ancBase, posBase, posStride, segLen, segStride, ctrl, base, tOff, cb) = (((8 * W) * (2 ^ d)) + (82 * ((2 ^ d) - 1)))
+define ppm0_MagicT_unaryQROMSegCoh(d, W, addrBase, ancBase, posBase, posStride, segLen, segStride, ctrl, base, tOff, cb) = (((0 * W) * (2 ^ d)) + (7 * ((2 ^ d) - 1)))

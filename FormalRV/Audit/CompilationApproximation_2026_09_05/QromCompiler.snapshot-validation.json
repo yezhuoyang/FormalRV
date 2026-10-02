@@ -1,0 +1,89 @@
+{
+  "timestamp_utc": "2026-09-10T04:51:01.847018+00:00",
+  "scope": "completed build of preserved private source snapshot; not certification of the concurrently edited checkout",
+  "snapshot_success": true,
+  "current_checkout_success": false,
+  "current_milestone_inputs_match": false,
+  "aggregate_jobs": 9250,
+  "aggregate_exit_code": "0",
+  "build_after_snapshot": true,
+  "checked_guarded_exports": 49,
+  "missing_exports": [],
+  "rejected_exports": [],
+  "build_errors": [],
+  "unrecorded_target_inputs": [],
+  "unresolved_literal_paths": [],
+  "snapshot_inputs": 2624,
+  "aggregate_dependency_inputs": 1049,
+  "milestone_dependency_inputs": 739,
+  "private_hash_mismatches": [],
+  "checkout_differences_at_strict_validation": [
+    {
+      "side": "main",
+      "path": "FormalRV.lean",
+      "target_dependency": false
+    },
+    {
+      "side": "main",
+      "path": "FormalRV/Audit/Gidney2025/Gidney2025.prog",
+      "target_dependency": true
+    },
+    {
+      "side": "main",
+      "path": "FormalRV/Audit/Gidney2025/Semantic/Cleanup/HoareVent.lean",
+      "target_dependency": false
+    },
+    {
+      "side": "main",
+      "path": "FormalRV/Audit/Semantic/Shared/Composition/Hoare.lean",
+      "target_dependency": false
+    },
+    {
+      "side": "main",
+      "path": "FormalRV/Compile/CallReturn.lean",
+      "target_dependency": false
+    },
+    {
+      "side": "main",
+      "path": "FormalRV/Compile/EffectLoopEntry.lean",
+      "target_dependency": false
+    },
+    {
+      "side": "main",
+      "path": "FormalRV/Compile/RecordComposition.lean",
+      "target_dependency": false
+    },
+    {
+      "side": "main",
+      "path": "FormalRV/QParamSpec/Parser.lean",
+      "target_dependency": true
+    },
+    {
+      "side": "main",
+      "path": "FormalRV/QParamSpec/ParserCheck.lean",
+      "target_dependency": false
+    }
+  ],
+  "milestone_current_differences": [
+    {
+      "path": "FormalRV/QParamSpec/Parser.lean",
+      "side": "main",
+      "expected": "efc5b6008eaab8712ee51467f7560b936e81c819ba2528be2047963b6523653e",
+      "actual": "c63bbe4b21569a5e0a9e503a2e10a3af84077d3956b3673f4fc2522f18841260"
+    }
+  ],
+  "strict_report": "QromCompiler.validation.json",
+  "strict_report_sha256": "fee5124e406bca1b12439dfe83a6f9de7c04834eed9a1406772037af37ab2953",
+  "manifest_sha256": "7dddc19c6880937d0c5c1c98025b5c23f7b853b7ad8b76c0974381a103eca373",
+  "build_log_sha256": "728a66085cca73762f7c572625729a45f12a7f4444fc618332135ec2b6eecd35",
+  "focused_build_logs": [
+    {
+      "path": "QromCompiler.focused-success.build.log",
+      "sha256": "0f50dce22f3e7458f8f9f5a09c6c29cdcfc29371ff64a14fd6f2034e46243fc0"
+    },
+    {
+      "path": "QromRecords.focused-success.build.log",
+      "sha256": "a108d501d3f4a6a60a391a114dce88f7c7d12c7e28753620352a4acc050dfbb9"
+    }
+  ]
+}

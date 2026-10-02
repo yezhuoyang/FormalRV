@@ -1,0 +1,5 @@
+gadget cuccaroUMA[q: max(a, max(b, cin)) + 1](a, b, cin):
+  CCX(a, b, cin)
+  CX(cin, a)
+  CX(a, b)
+

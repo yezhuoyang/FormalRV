@@ -1,0 +1,18 @@
+{
+  "timestamp_utc": "2026-09-08T02:54:04.944346+00:00",
+  "checked_inputs": 1901,
+  "mismatches": [
+    {
+      "side": "main",
+      "path": "FormalRV/Audit/Gidney2025/Gidney2025.prog"
+    },
+    {
+      "side": "main",
+      "path": "FormalRV/Compile/CanonicalLogicalAction.lean"
+    },
+    {
+      "side": "main",
+      "path": "FormalRV/Examples/Shor/Shor.sysprog"
+    }
+  ]
+}

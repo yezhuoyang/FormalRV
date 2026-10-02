@@ -1,0 +1,5 @@
+gadget geInsertRunways[q: max(regBase + ((bits + gSep - 1)//gSep)*(gSep + cm), addBase + bits + cm + 1)]
+                      (bits, cm, gSep, regBase, addBase):
+  for 0 ≤ p < ((bits + gSep - 1)//gSep) - 1:
+    geInsertRunway(bits, cm, gSep, p, regBase, addBase) @ id()
+

@@ -1,0 +1,26 @@
+{
+  "timestamp_utc": "2026-09-09T06:33:43.785923+00:00",
+  "checked_inputs": 2398,
+  "mismatches": [
+    {
+      "side": "main",
+      "path": "FormalRV.lean"
+    },
+    {
+      "side": "main",
+      "path": "FormalRV/Audit/CainXu2026/Semantic/ModExp/HoareModExpDischarge.lean"
+    },
+    {
+      "side": "main",
+      "path": "FormalRV/Audit/CainXu2026/Semantic/Composition/HoareSemanticChain.lean"
+    },
+    {
+      "side": "main",
+      "path": "FormalRV/Audit/CainXu2026/Semantic/Composition/HoareSemanticDischarge.lean"
+    },
+    {
+      "side": "main",
+      "path": "FormalRV/Audit/Semantic/Shared/Composition/Hoare.lean"
+    }
+  ]
+}

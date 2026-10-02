@@ -1,0 +1,9 @@
+gadget ge2021UnlookPhaseup[q: cb, c: cb + W](W, posBase, posStride, segLen, segStride,
+                                              kL, kH, ppLow, ppHigh, tOff, cb):
+  for 0 ≤ i < W:
+    H((posBase + segStride*(i//segLen) + posStride*(i%segLen)))
+    measure (posBase + segStride*(i//segLen) + posStride*(i%segLen)) ↦ c[cb + i]
+    when c[cb + i]:
+      X((posBase + segStride*(i//segLen) + posStride*(i%segLen)))
+  maskedPhaseParity(W, kL, kH, ppLow, ppHigh, tOff, cb) @ id()
+

@@ -1,0 +1,106 @@
+{
+  "recorded_at": "2026-09-08T01:41:08.5447075Z",
+  "scope": "Canonical Audit .prog semantic contracts; no .qppm work.",
+  "toolchain": "leanprover/lean4:v4.29.1",
+  "build": {
+    "command": "lake build FormalRV.Audit.Hoare",
+    "status": "pass",
+    "exit_code": 0,
+    "jobs": 4184,
+    "lean_num_threads": 2,
+    "log": "paper-contract-aggregate-build.log"
+  },
+  "integration": {
+    "status": "pass",
+    "jobs": 3900,
+    "log": "paper-contract-integration-build.log"
+  },
+  "closed_state_rows": [
+    "CainXu2026.cxIQFT",
+    "Gidney2025.powerProduct",
+    "Gidney2025.maskedPhaseFlips"
+  ],
+  "cainxu_pair": {
+    "theorem": "FormalRV.Audit.CainXu2026.HoareModExpIQFT.parsed_modexp_iqft",
+    "statements": [
+      5,
+      6
+    ],
+    "input": "Actual modexp prepared assumes, at the parsed call context",
+    "output": "Actual coherent IQFT ensures, up to old modexp records",
+    "remaining_semantic_hypothesis": "Actual cxModExp PreparedAt on the parsed statement-5 command",
+    "discharged": [
+      "IQFT row via existing circuit proof",
+      "six IQFT arithmetic conditions from top requires",
+      "IQFT input amplitude table from actual modexp post vector",
+      "discarded-wire frame from actual modexp post wire coverage",
+      "parsed statement-6 lowering and renamed caller contexts"
+    ],
+    "consumer_gate": "modexp_iqft_from_rows forbids gIdealIQFT_correct and requires both parsed rows and canonical Triple.seq"
+  },
+  "full_program_chain_complete": {
+    "cainxu2026": false,
+    "gidney2025": false
+  },
+  "remaining": [
+    "CainXu coherent preparation-to-modexp and complete modexp caller guard",
+    "CainXu QCLA modexp implementation and arithmetic reference identification",
+    "CainXu terminal probability/cleanup composition",
+    "Gidney2025 canonical coherent accumulator and prime-loop contracts",
+    "Gidney2025 usable coherent QFT measurement contract"
+  ],
+  "source_change": false,
+  "source_files": [
+    {
+      "path": "FormalRV/Audit/CainXu2026/CainXu2026.prog",
+      "sha256": "338e01082d8c6660410cd9e8aeb54d042404af07f69358912e1b9cbe19b6b3f7",
+      "matches_previous_source_checkpoint": true
+    },
+    {
+      "path": "FormalRV/Audit/Gidney2025/Gidney2025.prog",
+      "sha256": "7da2fe86a10e97af129d316732b42332b548889f23a5276f912eb0207cc6d6b5",
+      "matches_previous_source_checkpoint": true
+    },
+    {
+      "path": "FormalRV/Audit/GidneyEkera2021/GE2021.prog",
+      "sha256": "7dbc436a4f92bbc7ed02f36da0d3ea078a9cd1309fe52511f4cc8733f06d9a8b",
+      "matches_previous_source_checkpoint": true
+    },
+    {
+      "path": "FormalRV/Audit/GidneyEkera2021/GE2021.shared.prog",
+      "sha256": "eb3bf664be0436800891d88eed467358c8ab1e05fd1799349cf140bc345dd73c",
+      "matches_previous_source_checkpoint": true
+    }
+  ],
+  "lean_files": [
+    {
+      "path": "FormalRV/Audit/CainXu2026/Semantic/Readout/Fourier/HoareIQFTContract.lean",
+      "sha256": "327aef907c1df75874ef50dea81e56a6ca6921ec135872253aecfefc152fa499"
+    },
+    {
+      "path": "FormalRV/Audit/CainXu2026/Semantic/Readout/Fourier/HoareIQFTRequires.lean",
+      "sha256": "44f987055400c9eec18128a5b8f5c5eb0dba638d7e89f35971e9330c20ab5bf5"
+    },
+    {
+      "path": "FormalRV/Audit/CainXu2026/Semantic/Readout/Fourier/HoareModExpIQFT.lean",
+      "sha256": "b9c8a309371a0e61b1b17b33365368d719a7bb405fdb35007a79935ecee9d781"
+    },
+    {
+      "path": "FormalRV/Audit/Gidney2025/Semantic/Contracts/HoareLeafContracts.lean",
+      "sha256": "810c09ce3c91b9d3208c616da6ec75830a11a0d918d6e2b9f4bd7f5100b30230"
+    },
+    {
+      "path": "FormalRV/Audit/Gidney2025/Semantic/Contracts/TransplantedLeafSpecs.lean",
+      "sha256": "2da5f81a051a8def42747ccf689c1d99cdbc3faa38eef9ed6a65182a650f10a0"
+    },
+    {
+      "path": "FormalRV/Audit/CainXu2026/Semantic/Readout/Fourier/HoareIQFT.lean",
+      "sha256": "11b51eafbb336bf24f190b0f7a9b6cef789193afa85a2b0f24f2d2ea1332c439"
+    },
+    {
+      "path": "FormalRV/Audit/Semantic/Shared/Composition/Hoare.lean",
+      "sha256": "fc7cefae55d5ae785641481a7189df7a4d6270b93753b8226239a6b005bac81d"
+    }
+  ],
+  "notes": "PaperContracts_2026_09_07.md"
+}

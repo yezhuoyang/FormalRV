@@ -1,0 +1,285 @@
+{
+  "schema_version": 1,
+  "scope": "Source-backed architecture requirements for QEC-to-SysProg compilation; not resource certificates",
+  "profiles": [
+    {
+      "id": "cainxu2026_rsa_space",
+      "paper": "CainXu2026",
+      "source": "Library/2603.28627/source/main.tex",
+      "anchors": [
+        "\\newcommand{\\nspacelarge}{11,033}",
+        "\\newcommand{\\nbalancedlarge}{13,255}",
+        "\\newcommand{\\trsatime}{97 days}",
+        "n_\\text{batch}=2"
+      ],
+      "architecture": "RSA-2048 space-efficient; Gidney2025 arithmetic",
+      "physical_qubit_target": {
+        "value": 11033,
+        "unit": "total",
+        "status": "paper_estimate"
+      },
+      "reference_stabilizer_period": {
+        "value": 1000000,
+        "unit": "ns",
+        "status": "derived_schedule_target_not_machine_parameter"
+      },
+      "codes": [
+        {
+          "role": "memory",
+          "name": "LP24",
+          "n": 5278,
+          "k": 1480,
+          "distance_upper_bound": 24
+        },
+        {
+          "role": "processor",
+          "name": "BB18",
+          "n": 248,
+          "k": 10,
+          "distance_upper_bound": 18
+        },
+        {
+          "role": "factory",
+          "name": "BB18",
+          "n": 248,
+          "k": 10,
+          "blocks": 5,
+          "distance_upper_bound": 18
+        },
+        {
+          "role": "cultivation",
+          "name": "Surface",
+          "n": 49,
+          "k": 1,
+          "distance": 7
+        }
+      ],
+      "factory_batch": {
+        "state": "CCZ",
+        "outputs": 10,
+        "code_blocks": 5,
+        "footprint": {
+          "value": 2565,
+          "unit": "total"
+        },
+        "nominal_duration": {
+          "value": 120000000,
+          "unit": "ns"
+        },
+        "duration_status": "paper_estimate_based_on_reference_stabilizer_period"
+      },
+      "qec_candidates": [
+        "FormalRV/Audit/Resource/PaperInputs/components/CainXu2026Codes/LP24/extraction.qec",
+        "FormalRV/Audit/Resource/PaperInputs/components/CainXu2026Codes/BB18/extraction.qec",
+        "FormalRV/Audit/Resource/PaperInputs/components/CainXu2026Surface7/one.qec"
+      ],
+      "legacy_qec": "FormalRV/Audit/CainXu2026/CainXu2026.qec",
+      "legacy_sysprog": "FormalRV/Audit/CainXu2026/CainXu2026.sysprog",
+      "blockers": [
+        "Heterogeneous code families and their surgery implementations must be lowered without substitution by a single surface code",
+        "Five factory blocks are not five independent factory jobs",
+        "Ten CCZ outputs share three encoded output blocks; private per-output block allocation does not reproduce this layout",
+        "Distance upper bounds must not be treated as proved protection distances"
+      ],
+      "legacy_artifact_status": "REMOVED_NONFAITHFUL_SURROGATE"
+    },
+    {
+      "id": "cainxu2026_rsa_p1160",
+      "paper": "CainXu2026",
+      "source": "Library/2603.28627/source/main.tex",
+      "anchors": [
+        "P=1{,}160",
+        "n_\\text{batch}=2",
+        "we do not specify the concrete block size"
+      ],
+      "architecture": "RSA-2048 time-efficient; GidneyEkera2021 arithmetic with carry-lookahead addition",
+      "physical_qubit_target": {
+        "value": 102000,
+        "unit": "total",
+        "status": "paper_estimate_with_surgery_size_uncertainty"
+      },
+      "reference_stabilizer_period": {
+        "value": 1000000,
+        "unit": "ns",
+        "status": "derived_schedule_target_not_machine_parameter"
+      },
+      "logical_ccz_parallelism": 1160,
+      "assumed_code_rate": "3/10",
+      "assumed_distance": 20,
+      "codes": [],
+      "factory_batch": {
+        "state": "CCZ",
+        "outputs": 1160,
+        "code_blocks": 5,
+        "cultivation_batches": 2,
+        "nominal_duration": {
+          "value": 240000000,
+          "unit": "ns"
+        },
+        "duration_status": "8 * 15 * 2 reference stabilizer periods"
+      },
+      "qec_candidates": [],
+      "legacy_qec": "FormalRV/Audit/CainXu2026/CainXu2026.qec",
+      "legacy_sysprog": "FormalRV/Audit/CainXu2026/CainXu2026.sysprog",
+      "blockers": [
+        "Paper does not specify concrete blocks for this rate-based architecture; select and check an explicit realization",
+        "P=1160 is logical CCZ parallelism, not max_parallel_gates or decoders",
+        "High-rate surgery footprint and batch factory release/reuse must be implemented and checked"
+      ],
+      "legacy_artifact_status": "REMOVED_NONFAITHFUL_SURROGATE"
+    },
+    {
+      "id": "gidney2025_rsa2048",
+      "paper": "Gidney2025",
+      "source": "Library/2505.15917/source/main.tex",
+      "anchors": [
+        "a distance of 25",
+        "six magic state factories",
+        "total number of physical qubits is $897864$",
+        "round up to 150 rounds",
+        "$f=33$"
+      ],
+      "architecture": "RSA-2048; hot compute, hot storage and yoked cold storage",
+      "physical_qubit_target": {
+        "value": 1000000,
+        "unit": "total",
+        "status": "paper_rounded_budget_including_slack"
+      },
+      "reference_stabilizer_period": {
+        "value": 1000,
+        "unit": "ns",
+        "status": "derived_schedule_target_not_machine_parameter"
+      },
+      "reference_control_reaction": {
+        "value": 10000,
+        "unit": "ns",
+        "status": "end_to_end_control_target_not_decoder_latency_measurement"
+      },
+      "codes": [
+        {
+          "role": "hot",
+          "name": "Surface",
+          "n": 625,
+          "k": 1,
+          "distance": 25
+        },
+        {
+          "role": "cold",
+          "name": "YokedSurface",
+          "physical_qubits_per_logical": 430,
+          "status": "paper_density_estimate_needs_explicit_yoke_construction"
+        }
+      ],
+      "factories": 6,
+      "factory_batch": {
+        "state": "CCZ",
+        "outputs": 1,
+        "footprint": {
+          "value": 16224,
+          "unit": "total"
+        },
+        "nominal_duration": {
+          "value": 150000,
+          "unit": "ns"
+        },
+        "duration_status": "paper_budget_based_on_reference_stabilizer_period"
+      },
+      "algorithm_parameters": {
+        "m": 1280,
+        "f": 33,
+        "ell": 21,
+        "w1": 6,
+        "w3": 3,
+        "w4": 5,
+        "s": 8
+      },
+      "qec_candidates": [
+        "FormalRV/Audit/Resource/PaperInputs/components/Gidney2025Surface25/one.qec"
+      ],
+      "legacy_qec": "FormalRV/Audit/Gidney2025/Gidney2025.qec",
+      "legacy_sysprog": "FormalRV/Audit/Gidney2025/Gidney2025.sysprog",
+      "blockers": [
+        "Cold-storage extraction, streaming and shared yoke workspace require explicit protocols",
+        "One million / one week is an estimated factoring cost with retries, not a deterministic single-shot runtime theorem"
+      ],
+      "legacy_artifact_status": "REMOVED_NONFAITHFUL_SURROGATE"
+    },
+    {
+      "id": "gidneyekera2021_rsa2048",
+      "paper": "GidneyEkera2021",
+      "source": "Library/1905.09749/source/main.tex",
+      "anchors": [
+        "a surface code cycle time of 1 microsecond",
+        "a reaction time of 10 microseconds",
+        "$2048$    &   &$15$      &$27$",
+        "estimate\\_costs.py"
+      ],
+      "estimator": "Library/1905.09749/source/anc/estimate_costs.py",
+      "architecture": "RSA-2048 optimized estimator point; nearest-neighbor surface-code layout",
+      "physical_qubit_target": {
+        "value": 20000000,
+        "unit": "total",
+        "status": "paper_rounded_estimate_check_exact_estimator_before_admission"
+      },
+      "reference_stabilizer_period": {
+        "value": 1000,
+        "unit": "ns",
+        "status": "derived_schedule_target_not_machine_parameter"
+      },
+      "reference_control_reaction": {
+        "value": 10000,
+        "unit": "ns",
+        "status": "end_to_end_control_target_not_decoder_latency_measurement"
+      },
+      "codes": [
+        {
+          "role": "data_and_second_factory_level",
+          "name": "Surface",
+          "n": 729,
+          "k": 1,
+          "distance": 27
+        },
+        {
+          "role": "first_factory_level",
+          "name": "Surface",
+          "n": 225,
+          "k": 1,
+          "distance": 15
+        }
+      ],
+      "algorithm_parameters": {
+        "bits": 2048,
+        "wExp": 5,
+        "wMul": 5,
+        "gSep": 1024,
+        "deviation_offset": 4
+      },
+      "qec_candidates": [
+        "FormalRV/Audit/Resource/PaperInputs/GE2021/program.qec"
+      ],
+      "legacy_qec": "FormalRV/Audit/GidneyEkera2021/GE2021.qec",
+      "legacy_sysprog": "FormalRV/Audit/GidneyEkera2021/GE2021.sysprog",
+      "blockers": [
+        "Factory count, layout and physical footprint must come from the estimator at the selected parameters",
+        "The illustrative distance-17 factory differs from the optimized distance-15 factory",
+        "Rounded per-run and expected factoring costs must remain separate"
+      ],
+      "legacy_artifact_status": "REMOVED_NONFAITHFUL_SURROGATE"
+    }
+  ],
+  "unresolved_machine_inputs": [
+    "max_parallel_gates",
+    "decoders",
+    "classical_data_bandwidth",
+    "qubit_routing_bandwidth",
+    "ancilla_bandwidth",
+    "gate1q_ns",
+    "gate2q_ns",
+    "measure_ns",
+    "reset_ns",
+    "route_latency_ns",
+    "decoder_latency_ns",
+    "pauli_frame_update_ns"
+  ],
+  "policy": "Choose and record explicit engineering assumptions for unresolved inputs. Do not infer them by equating logical parallelism with physical service slots. Reference stabilizer periods are constraints to derive from scheduled protocols, never primitive cycle_ns fields. No factory_tiles field. Resource proofs must distinguish a deterministic attempt from stochastic retries."
+}

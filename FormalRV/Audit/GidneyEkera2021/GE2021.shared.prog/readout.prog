@@ -1,0 +1,5 @@
+gadget readout[q: wBase + ((((bits + gSep - 1)//gSep))*(pieceLen + 1)),
+               c: cb + ((((bits + gSep - 1)//gSep))*(pieceLen + 1))](bits, gSep, pieceLen, pBase, wBase, numMults, cb):
+  for 0 ≤ i < ((((bits + gSep - 1)//gSep))*(pieceLen + 1)):
+    measure pBase + (numMults%2)*(wBase - pBase) + i ↦ c[cb + i]
+

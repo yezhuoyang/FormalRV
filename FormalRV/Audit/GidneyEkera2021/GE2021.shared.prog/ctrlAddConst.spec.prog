@@ -1,0 +1,11 @@
+spec ctrlAddConst:
+  ∀α .
+    requires 0 < bits ∧ accBase+bits ≤ addBase ∧ addBase+bits+1 ≤ dim ∧ ctrlIdx < dim
+             ∧ (ctrlIdx < accBase ∨ accBase+bits ≤ ctrlIdx)
+             ∧ (ctrlIdx < addBase ∨ addBase+bits+1 ≤ ctrlIdx)
+    assumes {{ Σ z < 2^dim . α(z) * |setReg(z, addBase, bits + 1, 0)⟩_q[0, dim) }}
+    ensures {{ Σ z < 2^dim . α(z)
+                 * |addConstWord(bits, bit(z, ctrlIdx)*cst, accBase,
+                                 setReg(z, addBase, bits + 1, 0))⟩_q[0, dim) }}
+    outcomes none
+

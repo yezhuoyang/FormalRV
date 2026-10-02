@@ -1,0 +1,3 @@
+gadget holdCtrl[q: ctrl + 1](ctrl):
+  X(ctrl)
+

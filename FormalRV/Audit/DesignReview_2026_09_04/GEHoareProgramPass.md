@@ -2,7 +2,7 @@
 
 ## Result and precise scope
 
-The requested file remains `Audit/GidneyEkera2021/60_GE2021.draft_critiqr.prog`. Its program and common specs are read through its shared include by checked parser bindings. The new `HoareProgram` binds that exact path, pins the positions and names of its final two calls, and pins the physical record rebase to `ctrl + 1`. The suffix is lowered with one arbitrary array environment throughout; it does not silently replace caller tables with `[]`.
+The requested file remains `Audit/GidneyEkera2021/GE2021.draft_critiqr.prog`. Its program and common specs are read through its shared include by checked parser bindings. The new `HoareProgram` binds that exact path, pins the positions and names of its final two calls, and pins the physical record rebase to `ctrl + 1`. The suffix is lowered with one arbitrary array environment throughout; it does not silently replace caller tables with `[]`.
 
 `HoareProgram.suffix_cleanup_and_frame` consumes the actual exponent-measurement loop and actual readout loop using `Triple.seq`. It proves that every input matrix with a clean terminal measurement-record band and named scratch cells produces a zero exponent band and preserves those scratch cells. Coherence, entanglement, initial target contents, and readout-record contents are not restricted. The named scratch cells must lie outside writes. All bounds and band separations are explicit.
 
@@ -10,7 +10,7 @@ This is an actual suffix contract. It is **not** a complete `ge2021Ideal` contra
 
 ## Source defects corrected
 
-1. **Uninherited runway geometry.** `60_GE2021.shared.prog` top at lines 204–225 and intermediate specs at 448, 485, 525, 564 now carry the existing callee restrictions: positive bits/gSep/pieceLen/W, `gSep ≤ pieceLen`, and `W ≤ gSep*pieceCount(bits,gSep)`. These constraints were already required by `gLaRunwayAt`. Before propagation, a top layout could allocate a runway narrower than the initial coset register, or admit QROM writes beyond that runway. Example arithmetic: bits=100,gSep=100,pieceLen=1 gives regWidth=3. Bodies and gate counts were not edited.
+1. **Uninherited runway geometry.** `GE2021.shared.prog` top at lines 204–225 and intermediate specs at 448, 485, 525, 564 now carry the existing callee restrictions: positive bits/gSep/pieceLen/W, `gSep ≤ pieceLen`, and `W ≤ gSep*pieceCount(bits,gSep)`. These constraints were already required by `gLaRunwayAt`. Before propagation, a top layout could allocate a runway narrower than the initial coset register, or admit QROM writes beyond that runway. Example arithmetic: bits=100,gSep=100,pieceLen=1 gives regWidth=3. Bodies and gate counts were not edited.
 
 2. **Contradictory QROM ordering.** The former QROM spec required `ancBase+d ≤ posBase`. Its actual caller places its runway before the address workspace and passes `posBase=runBase+pieces*pieceLen`. `HoareGeometry.previous_order_rejects_caller` proves the contradiction from positive address width and the caller's register bound. The corrected QROM precondition permits its complete target region before the address workspace or after the ancillas, with independent control and record separation.
 

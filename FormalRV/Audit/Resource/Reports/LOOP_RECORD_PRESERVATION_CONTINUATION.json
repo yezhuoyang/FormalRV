@@ -1,0 +1,619 @@
+{
+  "generated_at": "2026-09-24T19:20:21.764821+00:00",
+  "full_paper_validations_complete": 0,
+  "formal_proof": false,
+  "new_qparamqec_primitive": false,
+  "canonical_paper_stages_modified": false,
+  "implementation": "Optional conservative loop record preservation; exact sharing of canonical service reply subtrees.",
+  "record_analysis": {
+    "enabled_by": "--select-record-writers",
+    "purpose": "Preserve imported bindings only when their complete source index ranges are disjoint from every possible write in the loop.",
+    "coverage": [
+      "all writes, including overwritten producers",
+      "both scalar branches and runtime-guarded write overapproximations",
+      "nested loop bounds and retained calls",
+      "separate C and M namespaces"
+    ],
+    "assumptions": "No witness specialization or source-precondition assumptions. Existing explicit specialization and zero-on-skip contracts retain their separate scope.",
+    "limits": {
+      "intervals_per_namespace": 256,
+      "visited_source_nodes": 20000
+    },
+    "refusals": [
+      "unknown or recursive call effects",
+      "unsupported bounds",
+      "unproved separation or actual overlap",
+      "previous-iteration state selection",
+      "native plan export for optional record selection"
+    ]
+  },
+  "canonical_rendering": {
+    "default_verified_normalizer_preserved": true,
+    "service_protocol_changed": false,
+    "arithmetic_rules_changed": false,
+    "change": "Intern only exactly identical decoded constructors and child nodes; skip restoration when no bounded sums were abstracted.",
+    "retained_cache_entries": 65536,
+    "before": {
+      "status": "TIMEOUT",
+      "seconds": 180,
+      "command": [
+        "C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_build_three_paper_preflight\\default\\bin\\qec_sys.exe",
+        "C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\three_paper_pipeline\\sharing_slowdown.qec",
+        "--machine",
+        "C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\three_paper_pipeline\\sharing_slowdown.machine",
+        "--system-spec",
+        "C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\three_paper_pipeline\\sharing_slowdown.sysspec",
+        "-o",
+        "C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\three_paper_pipeline\\sharing_slowdown.sysprog"
+      ],
+      "wall_seconds": 180.038
+    },
+    "after": {
+      "exit_code": 0,
+      "seconds": 17.48086070001591,
+      "bytes": 1005787,
+      "sha256": "4f23d0c501785d8c51bcbc3752258a9ba0ec40bc63b35daa7a59553296c1748d"
+    },
+    "fresh_process_repeat": {
+      "exit_code": 0,
+      "seconds": 14.36384150001686,
+      "bytes": 1005787,
+      "sha256": "4f23d0c501785d8c51bcbc3752258a9ba0ec40bc63b35daa7a59553296c1748d"
+    },
+    "byte_identical_repeat": true,
+    "limitation": "No completed output from the 180-second baseline; repeat equality is between the two fixed compiler runs, not a baseline-output comparison."
+  },
+  "checks": {
+    "source_target_record_traces": 35744,
+    "independent_write_set_cases": 648,
+    "final_focused_ocaml": [
+      {
+        "name": "record_footprint",
+        "exit_code": 0,
+        "seconds": 0.916
+      },
+      {
+        "name": "record_selection",
+        "exit_code": 0,
+        "seconds": 2.008
+      },
+      {
+        "name": "source_effects",
+        "exit_code": 0,
+        "seconds": 1.128
+      },
+      {
+        "name": "lowering_plan",
+        "exit_code": 0,
+        "seconds": 0.34
+      },
+      {
+        "name": "qppm_inline",
+        "exit_code": 0,
+        "seconds": 0.735
+      },
+      {
+        "name": "recursive_stub",
+        "exit_code": 0,
+        "seconds": 2.298
+      },
+      {
+        "name": "presence_scope",
+        "exit_code": 0,
+        "seconds": 0.691
+      },
+      {
+        "name": "record_alias",
+        "exit_code": 0,
+        "seconds": 0.267
+      },
+      {
+        "name": "call_export_capture",
+        "exit_code": 0,
+        "seconds": 0.457
+      }
+    ],
+    "canonical_and_rendering": [
+      {
+        "name": "canon_service_test",
+        "exit_code": 0,
+        "seconds": 0.338
+      },
+      {
+        "name": "canon_sharing",
+        "exit_code": 0,
+        "seconds": 1.887
+      },
+      {
+        "name": "normalization_sharing",
+        "exit_code": 0,
+        "seconds": 1.391
+      },
+      {
+        "name": "sys_expression_sharing",
+        "exit_code": 0,
+        "seconds": 7.719
+      }
+    ],
+    "public_pipeline_and_vm": {
+      "methods": 10,
+      "seconds": 92.401,
+      "status": "PASS"
+    },
+    "audit_layout": {
+      "status": "PASS",
+      "paper_folders": 8,
+      "errors": []
+    },
+    "full_compiler_suite_rerun": false,
+    "full_root_vm_suite_rerun": false,
+    "prior_suite_scope": "Earlier complete suites remain historical evidence in NESTED_RECORD_CONTINUATION.json and THREE_PAPER_PIPELINE_CHECKPOINT.json."
+  },
+  "fresh_generation": {
+    "status": "FAIL",
+    "mode": "read-only reproduction check",
+    "generated_at": "2026-09-24T19:12:39.050906+00:00",
+    "compiler": "C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_build_three_paper_preflight\\default\\bin\\main.exe",
+    "compiler_sha256": "e15b63cab887b3d1672baa905823dc975731d47e18e5c49297422dcbcaa2b802",
+    "compiler_exit_code": 1,
+    "papers": [
+      {
+        "paper": "GidneyEkera2021",
+        "unit": "GE2021",
+        "status": "DIFFERS",
+        "source": "FormalRV/Audit/GidneyEkera2021/GE2021.prog",
+        "source_sha256": "7dbc436a4f92bbc7ed02f36da0d3ea078a9cd1309fe52511f4cc8733f06d9a8b",
+        "qppm_sha256": "d6adbd56989c6845e3f3a031319d66949fa2488fb8fded4655041a26b0557190"
+      },
+      {
+        "paper": "Gidney2025",
+        "unit": "Gidney2025",
+        "status": "DIFFERS",
+        "source": "FormalRV/Audit/Gidney2025/Gidney2025.prog",
+        "source_sha256": "b303a03704cfe45a5933e61819683a4e12a9bb17db5265ddaf1dd9dea8c87ac3",
+        "qppm_sha256": "c2a15b09e4fe03f67d9c488caddc5793e98596948847b401e12192dd0a396fe7"
+      },
+      {
+        "paper": "CainXu2026",
+        "unit": "CainXu2026",
+        "status": "DIFFERS",
+        "source": "FormalRV/Audit/CainXu2026/CainXu2026.prog",
+        "source_sha256": "b6e67f8cc20122fd21a8da25edb9f3cdacfd07b29063f93612f55a70a2f9170b",
+        "qppm_sha256": "a50f418d69f569952c1fccad554b2c74834cb5879bd65a2d3a1a1dc8c35842f3"
+      }
+    ],
+    "diagnostics": "  GE2021      DIFFERS  2356 lines vs 2083\n        line 1\n          generated: params  bits, cm, N, Ninv, pBase, wBase, accBase, addBase, wExp, wMul, W, w, gSep, pieceLen, addrZone, expWire, recBase, numMults, numWin, numWinMul, tSize, ctrl, cb, nA, ehM, ehL, ehD, g, gInv, recSlots\n          stored: params  bits, cm, N, Ninv, pBase, wBase, accBase, addBase, wExp, wMul, W, w, gSep, pieceLen, addrZone, expWire, recBase, numMults, numWin, numWinMul, tSize, ctrl, cb, nA, ehM, ehL, ehD, g, gInv, recSlots, ppm0_SynthesisMeas, ppm0_SynthesisFrame, ppm0_SynthesisError, ppm0_DataEnd_cosetPrepFromZero, ppm0_AncillaReservation_cosetPrepFromZero, ppm0_RecordReservation_cosetPrepFromZero, ppm0_DataEnd_mulAccConst, ppm0_AncillaReservation_mulAccConst, ppm0_RecordReservation_mulAccConst, ppm0_DataEnd_mulAccConstLow, ppm0_AncillaReservation_mulAccConstLow, ppm0_RecordReservation_mulAccConstLow, ppm0_DataEnd_mulFromLowConst, ppm0_AncillaReservation_mulFromLowConst, ppm0_RecordReservation_mulFromLowConst, ppm0_DataEnd_ctrlAddConst, ppm0_AncillaReservation_ctrlAddConst, ppm0_RecordReservation_ctrlAddConst, ppm0_DataEnd_addConstInto, ppm0_AncillaReservation_addConstInto, ppm0_RecordReservation_addConstInto, ppm0_DataEnd_cPrepMasked, ppm0_AncillaReservation_cPrepMasked, ppm0_RecordReservation_cPrepMasked, ppm0_DataEnd_cPrepConst, ppm0_AncillaReservation_cPrepConst, ppm0_RecordReservation_cPrepConst, ppm0_DataEnd_cxCascade, ppm0_AncillaReservation_cxCascade, ppm0_RecordReservation_cxCascade, ppm0_DataEnd_accYSwapG, ppm0_AncillaReservation_accYSwapG, ppm0_RecordReservation_accYSwapG, ppm0_DataEnd_relocAdder, ppm0_AncillaReservation_relocAdder, ppm0_RecordReservation_relocAdder, ppm0_DataEnd_relocMajChain, ppm0_AncillaReservation_relocMajChain, ppm0_RecordReservation_relocMajChain, ppm0_DataEnd_relocUmaChainRev, ppm0_AncillaReservation_relocUmaChainRev, ppm0_RecordReservation_relocUmaChainRev, ppm0_DataEnd_cuccaroMAJ, ppm0_AncillaReservation_cuccaroMAJ, ppm0_RecordReservation_cuccaroMAJ,",
+    "diagnostics_truncated": true,
+    "qppm_comparison": "line equality (compiler normalizes CRLF); QEC uses byte equality",
+    "interpretation": "Reproduction is not compiler correctness. A differing artifact must be reconciled before calling it current OCaml output.",
+    "ge2021_qec_check": {
+      "status": "DIFFERS",
+      "source": "FormalRV/Audit/GidneyEkera2021/GE2021.qppm",
+      "stored": "FormalRV/Audit/Resource/PaperInputs/GE2021/program.qec",
+      "stored_sha256": "77e7ecf8d2622b45eaaa794e04c4bb9f33fa235d2b540c2d7473d63a7aac749b",
+      "distance": 27,
+      "compiler_sha256": "a0aee7cf71d4bbebc1c190a14ec6870fd68e08da6cbb43ee361f4346b1b993d3",
+      "regenerated_sha256": "1fc18d6fde1de5f0a5465c2cda1c063e58629e1314b718a82d7c761579048037",
+      "stored_bytes": 548360,
+      "regenerated_bytes": 575886,
+      "first_differing_line": 740,
+      "stored_line": "gadget cPrepMasked[LogicData: 5, c: n*196884, ancilla: n*196890](ctrlIdx, addBase, cst, n, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, Surface[ctrl + 1] LogicData, Surface[cm*3 + (cm*(bits*3 + (bits*50 + bits*50) + bits*3) + (bits*3 + bits*3 + bits*3) + bits*(bits*3 + (bits*50 + bits*50) + bits*3)) + (bits*50 + bits*",
+      "regenerated_line": "gadget cPrepMasked[LogicData: ctrl + 1, c: n*196884, ancilla: n*196890](ctrlIdx, qecParam12, cst, n, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, Surface[ctrl + 1] LogicData, Surface[cm*3 + (cm*(bits*3 + (bits*50 + bits*50) + bits*3) + (bits*3 + bits*3 + bits*3) + bits*(bits*3 + (bits*50 + bits*50) + bits*3)) + (bits*",
+      "layout_obligations_in_diagnostics": 94
+    },
+    "fresh_generation": {
+      "status": "PASS",
+      "compiler_sha256": "47bfd79f4ceb0da9f2ace7b7b23de03e9440c1bc545b28a9a6fbb9e7d80d9d2d",
+      "papers": [
+        {
+          "paper": "GidneyEkera2021",
+          "source_closure": [
+            {
+              "path": "FormalRV/Audit/GidneyEkera2021/GE2021.prog",
+              "sha256": "7dbc436a4f92bbc7ed02f36da0d3ea078a9cd1309fe52511f4cc8733f06d9a8b"
+            },
+            {
+              "path": "FormalRV/Audit/GidneyEkera2021/GE2021.shared.prog",
+              "sha256": "9fd396af9c5ca85ac97cc3bb017abbfebfeebbe6e664349749c5f5f7ed703577"
+            }
+          ],
+          "status": "PASS",
+          "comparison_with_stored": {
+            "byte_identical": false,
+            "line_identical": false,
+            "generated_sha256": "c6cc47e034ae63e560b65d3063f32174ee3ccc147c55cf33c1cdbcd127c1d7d6",
+            "stored_sha256": "d6adbd56989c6845e3f3a031319d66949fa2488fb8fded4655041a26b0557190",
+            "stored_bytes": 167387,
+            "generated_bytes": 152227,
+            "first_differing_line": 1,
+            "stored_line": "params  bits, cm, N, Ninv, pBase, wBase, accBase, addBase, wExp, wMul, W, w, gSep, pieceLen, addrZone, expWire, recBase, numMults, numWin, numWinMul, tSize, ctrl, cb, nA, ehM, ehL, ehD, g, gInv, recSlots, ppm0_SynthesisMeas, ppm0_SynthesisFrame, ppm0_SynthesisError, ppm0_DataEnd_cosetPrepFromZero, ppm0_AncillaReservation_cosetPrepFromZero, ppm0_Rec",
+            "generated_line": "params  bits, cm, N, Ninv, pBase, wBase, accBase, addBase, wExp, wMul, W, w, gSep, pieceLen, addrZone, expWire, recBase, numMults, numWin, numWinMul, tSize, ctrl, cb, nA, ehM, ehL, ehD, g, gInv, recSlots"
+          },
+          "generated_gadgets": 35,
+          "fresh_qec": {
+            "status": "PASS",
+            "code": [
+              729,
+              1,
+              27
+            ],
+            "sha256": "34f0513f07ffd7e425611386ed7e3b15831bc68871dbba714e32ae4c44720e5a",
+            "bytes": 576892,
+            "source_qppm_sha256": "c6cc47e034ae63e560b65d3063f32174ee3ccc147c55cf33c1cdbcd127c1d7d6"
+          }
+        },
+        {
+          "paper": "Gidney2025",
+          "source_closure": [
+            {
+              "path": "FormalRV/Audit/Gidney2025/Gidney2025.prog",
+              "sha256": "b303a03704cfe45a5933e61819683a4e12a9bb17db5265ddaf1dd9dea8c87ac3"
+            }
+          ],
+          "status": "PASS",
+          "comparison_with_stored": {
+            "byte_identical": false,
+            "line_identical": false,
+            "generated_sha256": "0563981b50fe8654f4040c1099079c94f05da65eead5443bed19d5657a2d6202",
+            "stored_sha256": "c2a15b09e4fe03f67d9c488caddc5793e98596948847b401e12192dd0a396fe7",
+            "stored_bytes": 197880,
+            "generated_bytes": 231854,
+            "first_differing_line": 167,
+            "stored_line": "    gOnePrime(i, (W1\u00b7i)\u00b7(2\u00b7D+(2^(w1)-w1)-2)+13\u00b7(((W3b\u00b7ell)\u00b7i)\u00b7(W3a-2))+10\u00b7((W3b\u00b7i)\u00b7(W3a-2))+4\u00b7(((W3b\u00b7i)\u00b7(W3a-2))\u00b7(2^(w3)-(w3+1)))+4\u00b7(((W3b\u00b7i)\u00b7(W3a-2))\u00b7(2^(2\u00b7w3)-(2\u00b7w3+1)))+((W3b\u00b7i)\u00b7(W3a-2))\u00b7(2^(2\u00b7w3)-2\u00b7w3)+(W4\u00b7i)\u00b7(5\u00b7f+2\u00b7(2^(w4)-w4)+2^(w4-w4/2)+2^(w4/2)-w4)+cb+3\u00b7(ell\u00b7i)+(ell\u00b7i)\u00b7(W3a-2)+3\u00b7i+2\u00b7((i\u00b7(D-cl))\u00b7(D+cl-2))+i\u00b7(W3a-2)+2\u00b7(i\u00b7(2^(w3)-(w3+1)))+i\u00b7(2",
+            "generated_line": "    gOnePrime(i, cb+i\u00b7(W1\u00b7(2^(w1)-w1+2\u00b7D-2)+(D-cl)\u00b7(D+cl-2)+(2^(2\u00b7w3)-2\u00b7w3-1+(W3a-2)\u00b7(W3b\u00b7(2^(2\u00b7w3)-2\u00b7w3+3\u00b7ell)+ell+1)+ell+1)+W4\u00b7(2\u00b7(2^(w4)-w4)+5\u00b7f+2^(w4/2)+2^(w4-w4/2)-w4)+((W3a-2)\u00b7((2\u00b7W3b)\u00b7(2\u00b7(2^(2\u00b7w3)-2\u00b7w3-1)+5\u00b7ell+5+2\u00b7(2^(w3)-w3-1)))+2\u00b7ell+2+2\u00b7(2^(w3)-w3-1))+(D-cl)\u00b7(D+cl-2))) @ id()"
+          },
+          "generated_gadgets": 53
+        },
+        {
+          "paper": "CainXu2026",
+          "source_closure": [
+            {
+              "path": "FormalRV/Audit/CainXu2026/CainXu2026.prog",
+              "sha256": "b6e67f8cc20122fd21a8da25edb9f3cdacfd07b29063f93612f55a70a2f9170b"
+            }
+          ],
+          "status": "PASS",
+          "comparison_with_stored": {
+            "byte_identical": false,
+            "line_identical": false,
+            "generated_sha256": "d1f92fdd2ceb501256f8cbeeaa331eefa94bf2bf843081965eb5280f3831fde0",
+            "stored_sha256": "a50f418d69f569952c1fccad554b2c74834cb5879bd65a2d3a1a1dc8c35842f3",
+            "stored_bytes": 230295,
+            "generated_bytes": 324606,
+            "first_differing_line": 125,
+            "stored_line": "    prepare |Y+> -> anc[25\u00b7k]",
+            "generated_line": "    prepare |Y+> -> anc[0+0+k\u00b725+0]"
+          },
+          "generated_gadgets": 63
+        }
+      ],
+      "scope": "Repeatable candidate generation from current authored sources; stored artifacts are not reconciled; no semantic or resource certificate"
+    }
+  },
+  "full_gidney_attempt": {
+    "generated_at": "2026-09-24T19:12:46.898153+00:00",
+    "command": [
+      "C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_build_three_paper_preflight\\default\\bin\\prepare_qec.exe",
+      "C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\three_paper_pipeline\\Gidney2025.separation_refreshed.qppm",
+      "--code",
+      "surface",
+      "--distance",
+      "25",
+      "--select-record-writers",
+      "--specialize",
+      "w1=6",
+      "--specialize",
+      "w3=3",
+      "--specialize",
+      "w4=5",
+      "--specialize",
+      "f=33",
+      "--specialize",
+      "ell=21",
+      "--specialize",
+      "m=1280",
+      "--zero-on-skip",
+      "gLoop4Step:mxDescending",
+      "-o",
+      "C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\three_paper_pipeline\\Gidney2025.separation_refreshed_paper_point.qec",
+      "--inline-gadget",
+      "gUnloop3Step",
+      "--inline-gadget",
+      "gUnloop3HalfA",
+      "--inline-gadget",
+      "gUnloop3HalfB",
+      "--inline-gadget",
+      "gUnloop3Round",
+      "--inline-gadget",
+      "gUnloop3Rounds",
+      "--inline-gadget",
+      "gUnloop3",
+      "--inline-gadget",
+      "gOnePrime",
+      "--inline-gadget",
+      "gPrimes",
+      "--inline-gadget",
+      "gApproxModexp"
+    ],
+    "compiler_sha256": "a0aee7cf71d4bbebc1c190a14ec6870fd68e08da6cbb43ee361f4346b1b993d3",
+    "qppm_sha256": "0563981b50fe8654f4040c1099079c94f05da65eead5443bed19d5657a2d6202",
+    "authored_source_sha256": "b303a03704cfe45a5933e61819683a4e12a9bb17db5265ddaf1dd9dea8c87ac3",
+    "full_paper_validation": false,
+    "formal_proof": false,
+    "status": "REFUSED",
+    "exit_code": 1,
+    "wall_seconds": 0.897,
+    "inputs_unchanged": true,
+    "diagnostic_tail": "ed scalar m=1280; output represents this parameter slice, not all source inputs.\r\nSpecialized declared scalar ell=21; output represents this parameter slice, not all source inputs.\r\nSpecialized declared scalar f=33; output represents this parameter slice, not all source inputs.\r\nSpecialized declared scalar w4=5; output represents this parameter slice, not all source inputs.\r\nSpecialized declared scalar w3=3; output represents this parameter slice, not all source inputs.\r\nSpecialized declared scalar w1=6; output represents this parameter slice, not all source inputs.\r\nPropagated constants through 13 retained gadget interfaces using all in-file call sites.\r\nExpanded 10 calls to [gApproxModexp, gOnePrime, gPrimes, gUnloop3, gUnloop3HalfA, gUnloop3HalfB, gUnloop3Round, gUnloop3Rounds, gUnloop3Step] across 3925 source nodes; loops remain symbolic. No new syntax or refinement certificate.\r\nPreparing QEC using Surface [[625,1,25]], 44 source gadgets\r\nSource semantic contract required: in gLoop4Step, C outputs of guarded mxDescending calls are zero when their guard is skipped. This is a compilation assumption, not a discharged proof.\r\nQEC input preparation refused: Formalrv_compile.Rules1.Refuse1(\"program body: source outcome c[top + qecInline45*(W1*(58 + 2*D - 2) + (D - cl)*(D + cl - 2) + (57 + (W3a - 2)*(W3b*121 + 22) + 22) + W4*226 + ((W3a - 2)*(2*W3b*232) + 52) + (D - cl)*(D + cl - 2)) + W1*(58 + 2*D - 2) + (D - cl)*(D + cl - 2) + (57 + (W3a - 2)*(W3b*121 + 22) + 22) + W4*226 + qecInline48*(2*W3b*232) + qecInline52*232 + (recBase + qecInline45*((W3a - 2)*W3b + 2) + (W3a - 2)*W3b - (top + qecInline45*(W1*(58 + 2*D - 2) + (D - cl)*(D + cl - 2) + (57 + (W3a - 2)*(W3b*121 + 22) + 22) + W4*226 + ((W3a - 2)*(2*W3b*232) + 52) + (D - cl)*(D + cl - 2)) + W1*(58 + 2*D - 2) + (D - cl)*(D + cl - 2) + (57 + (W3a - 2)*(W3b*121 + 22) + 22) + W4*226 + qecInline48*(2*W3b*232) + qecInline52*232))] may alias a newer write (loop-carried overwrite requires previous-iteration state selection; writer top + qecInline45*(W1*(58 + 2*D - 2) + (D - cl)*(D + cl - 2) + (57 + (W3a - 2)*(W3b*121 + 22) + 22) + W4*226 + ((W3a - 2)*(2*W3b*232) + 52) + (D - cl)*(D + cl - 2)) + W1*(58 + 2*D - 2) + (D - cl)*(D + cl - 2) + (57 + (W3a - 2)*(W3b*121 + 22) + 22) + qecInline63*226 + 222 + (2^qecInline43 - 1)*2^(3 - qecInline43) - qecInline43 + (qecInline44 - 1) with 1 <= qecInline44 < 2^(2 - qecInline43)); selecting its latest value requires proven index separation or last-writer/SSA phi resolution\")\r\n"
+  },
+  "cain_all_lp24_comparison": {
+    "generated_at": "2026-09-24T19:15:26.474923+00:00",
+    "scope": "Actual LP24 code, all-LP24 comparison only; not the selected heterogeneous paper architecture.",
+    "full_paper_validation": false,
+    "formal_proof": false,
+    "source_qppm_sha256": "d1f92fdd2ceb501256f8cbeeaa331eefa94bf2bf843081965eb5280f3831fde0",
+    "compiler_sha256": "a0aee7cf71d4bbebc1c190a14ec6870fd68e08da6cbb43ee361f4346b1b993d3",
+    "system_compiler_sha256": "81c7fc3f8acfa36f87e666d1a6d852207e1e32394e4ea26bdcc66c4c062d5064",
+    "qppm_to_qec": [
+      {
+        "command": [
+          "C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_build_three_paper_preflight\\default\\bin\\prepare_qec.exe",
+          "C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\three_paper_pipeline\\CainXu2026.qppm",
+          "--code",
+          "LP24",
+          "--distance",
+          "24",
+          "--codes-from",
+          "C:\\Users\\yezhu\\Documents\\FormalRV\\FormalRV\\Audit\\Resource\\PaperInputs\\components\\CainXu2026Codes\\LP24\\extraction.qec",
+          "-o",
+          "C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\three_paper_pipeline\\CainXu2026.separation.qec"
+        ],
+        "exit_code": 0,
+        "seconds": 19.194,
+        "bytes": 12947999,
+        "sha256": "96c1793992b61d97fbcdc604f56ab65c3e321793e72ca1c84671bfaf9c4bde6e"
+      },
+      {
+        "command": [
+          "C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_build_three_paper_preflight\\default\\bin\\prepare_qec.exe",
+          "C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\three_paper_pipeline\\CainXu2026.qppm",
+          "--code",
+          "LP24",
+          "--distance",
+          "24",
+          "--codes-from",
+          "C:\\Users\\yezhu\\Documents\\FormalRV\\FormalRV\\Audit\\Resource\\PaperInputs\\components\\CainXu2026Codes\\LP24\\extraction.qec",
+          "-o",
+          "C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\three_paper_pipeline\\CainXu2026.separation_repeat.qec"
+        ],
+        "exit_code": 0,
+        "seconds": 19.777,
+        "bytes": 12947999,
+        "sha256": "96c1793992b61d97fbcdc604f56ab65c3e321793e72ca1c84671bfaf9c4bde6e"
+      }
+    ],
+    "repeatable": true,
+    "system_attempt": {
+      "command": [
+        "C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_build_three_paper_preflight\\default\\bin\\qec_sys.exe",
+        "C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\three_paper_pipeline\\CainXu2026.separation.qec",
+        "--machine",
+        "FormalRV/Audit/Resource/PaperInputs/components/CainXu2026Codes/LP24/input.machine",
+        "--system-spec",
+        "compiler/_scratch/three_paper_pipeline/CainXu2026.sysspec",
+        "-o",
+        "C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\three_paper_pipeline\\CainXu2026.separation.sysprog",
+        "--resource-audit"
+      ],
+      "status": "REFUSED",
+      "exit_code": 1,
+      "seconds": 1.39,
+      "diagnostic": "QEC compilation refused: Failure(\"request_magic requires an explicit spec factory workspace contract (input preflight)\")\r\n"
+    }
+  },
+  "ge2021": {
+    "default_qec": {
+      "status": "PASS",
+      "code": [
+        729,
+        1,
+        27
+      ],
+      "sha256": "34f0513f07ffd7e425611386ed7e3b15831bc68871dbba714e32ae4c44720e5a",
+      "bytes": 576892,
+      "source_qppm_sha256": "c6cc47e034ae63e560b65d3063f32174ee3ccc147c55cf33c1cdbcd127c1d7d6"
+    },
+    "byte_identical_to_previous_candidate": true,
+    "current_full_system_compilation_rerun": false,
+    "current_full_vm_admission_rerun": false,
+    "historical_result": "681075103-byte SysProg compiled previously; actual VM refused missing witness. This is not a full-paper resource result under the current compiler.",
+    "remaining": "A complete justified execution witness and finite input tables remain missing."
+  },
+  "remaining": [
+    "Gidney2025 scratch/recBase separation is not transported as a checked fact; general previous-iteration selection is unimplemented.",
+    "Gidney2025 cold-storage/yoke composition and a justified complete execution witness remain missing.",
+    "CainXu2026 selected heterogeneous LP24/BB18 arithmetic, bridge/cold-storage/factory composition and workspace contracts remain incomplete.",
+    "Stored proof-bound program snapshots still differ from current repeatable emission."
+  ],
+  "initial_failures": {
+    "public_suite": "8/10 passed; two qec_sys invocations timed out at 60 seconds before the canonical sharing fix.",
+    "diagnostic_replay": "Same captured QEC/machine/spec inputs timed out at 180 seconds.",
+    "test_harness": "Two early focused-test runners used the wrong working directory or omitted a fixture argument; corrected runners passed."
+  },
+  "untouched_translation_fixture": {
+    "path": "compiler/test/fixtures/translation/RecordSelection.qppm",
+    "bytes": 308,
+    "sha256": "087e8ef493121bfbdf51ea2ec49678499165c6f7a75b4499ef029f145b6627e8"
+  },
+  "implementation_files": [
+    {
+      "path": "compiler/lib/qppm_record_footprint.ml",
+      "bytes": 3459,
+      "sha256": "0017aed9093fe05e75b69a09ad6e977fd743c48ab299e97182b5dd3396acd048"
+    },
+    {
+      "path": "compiler/lib/rules1.ml",
+      "bytes": 102991,
+      "sha256": "9f463ad0d7ac19234b081409884d51f3110de1930d98f7f1f85011a33de43219"
+    },
+    {
+      "path": "compiler/lib/canon_service.ml",
+      "bytes": 12808,
+      "sha256": "82185d90da63e22108d410cf281689f60e51bf82d0ebe814dcffaa19e55ff6a8"
+    },
+    {
+      "path": "compiler/lib/qppm_inline.ml",
+      "bytes": 9913,
+      "sha256": "a02e31a6e7189041bc2602b3984a8e11894de34c2d9d55ffa55428b1637bb21f"
+    },
+    {
+      "path": "compiler/test/record_footprint.ml",
+      "bytes": 4395,
+      "sha256": "45ef5d1c2be0dc14248e174173a2e482c22a175ec001d0b43e1d4b335e2ea972"
+    },
+    {
+      "path": "compiler/test/record_selection.ml",
+      "bytes": 13006,
+      "sha256": "42618dd3fb86cde286a25d6ae97ddb5dc145ac11daa171d31add88d7a516aaf9"
+    },
+    {
+      "path": "compiler/test/canon_sharing.ml",
+      "bytes": 2668,
+      "sha256": "67e98a7f26f5bb03508addaaa40793351a2c3c95d005dfd02b41c29b0e821c24"
+    },
+    {
+      "path": "compiler/test/dune",
+      "bytes": 26290,
+      "sha256": "019aaa1b5af371424cc04d45e6078097d63a2eba3d3351555e1ea86044d0e3a1"
+    },
+    {
+      "path": "compiler/test/fixtures/translation/LoopStableRecord.qppm",
+      "bytes": 272,
+      "sha256": "eed665c3a72adbf3446dcb57e7eb95a809e837c8467f8b6a1e975d0c9768b81c"
+    },
+    {
+      "path": "ftq_vm/test_borrowed_maintenance.py",
+      "bytes": 20596,
+      "sha256": "271d01f690eb9731094f64d57bade9c8782cc212b06ab0ab68f6e11aa6f0af28"
+    },
+    {
+      "path": "compiler/README.md",
+      "bytes": 23442,
+      "sha256": "b986a8e5a5a771db070d5bf6624447e3b1959213ac85c8bcab7d402905ab1669"
+    },
+    {
+      "path": "docs/design/PAPER_PIPELINE_CONTINUATION.md",
+      "bytes": 27756,
+      "sha256": "f86099148ad651e96bcb5235aa50391765b571b544668050e3598db097a7ed3b"
+    }
+  ],
+  "executables": [
+    {
+      "path": "compiler/_build_three_paper_preflight/default/bin/main.exe",
+      "bytes": 11038928,
+      "sha256": "e15b63cab887b3d1672baa905823dc975731d47e18e5c49297422dcbcaa2b802"
+    },
+    {
+      "path": "compiler/_build_three_paper_preflight/default/bin/prepare_qec.exe",
+      "bytes": 9660751,
+      "sha256": "a0aee7cf71d4bbebc1c190a14ec6870fd68e08da6cbb43ee361f4346b1b993d3"
+    },
+    {
+      "path": "compiler/_build_three_paper_preflight/default/bin/qec_sys.exe",
+      "bytes": 10520266,
+      "sha256": "81c7fc3f8acfa36f87e666d1a6d852207e1e32394e4ea26bdcc66c4c062d5064"
+    },
+    {
+      "path": "ftq_vm/ocaml/_build/default/resource_vm.exe",
+      "bytes": 4583070,
+      "sha256": "5dc91f54de74097468ae57ba5f19f36eb45a7d50b402e15e4bb630bf0e19c8fb"
+    },
+    {
+      "path": ".lake/build/bin/nexpr_canon.exe",
+      "bytes": 3779072,
+      "sha256": "04ac9e446e1a807da36ba76f475dee49ef7dd247e8f3da66ace0c83218aaff99"
+    }
+  ],
+  "evidence": [
+    {
+      "path": "compiler/_scratch/three_paper_pipeline/separation_final_focused_build.log",
+      "bytes": 129,
+      "sha256": "0f1a30e773cb07c8ede4be86b33b126fbcfe1781f14961ecc55da590245da98d"
+    },
+    {
+      "path": "compiler/_scratch/three_paper_pipeline/separation_final_focused_checks.log",
+      "bytes": 1527,
+      "sha256": "fefb31fc4522a0f848c822f0ffce98a04e0f6e3637d9afb786503bc4b64c6966"
+    },
+    {
+      "path": "compiler/_scratch/three_paper_pipeline/SEPARATION_FINAL_FOCUSED_CHECKS.json",
+      "bytes": 772,
+      "sha256": "6bb4de98004ccfa140d500ae2214f155513c7d794d7bdb6870ecbfeee56b5642"
+    },
+    {
+      "path": "compiler/_scratch/three_paper_pipeline/sharing_regressions.log",
+      "bytes": 452,
+      "sha256": "aec69e75b954753f6792bdc83963fcfe1eb8eebca99880270747d49a774c04e3"
+    },
+    {
+      "path": "compiler/_scratch/three_paper_pipeline/SHARING_REGRESSIONS.json",
+      "bytes": 363,
+      "sha256": "baaea94b4a0d977f5cdb0e93ee40b8f07dfafb881fb6c6e742ca387e493af2bc"
+    },
+    {
+      "path": "compiler/_scratch/three_paper_pipeline/separation_public_suite.log",
+      "bytes": 5619,
+      "sha256": "e81e6b4871bc314fa088b7f7da4f3dc2ce2dc378f87a1ff5f869b89291fb96bf"
+    },
+    {
+      "path": "compiler/_scratch/three_paper_pipeline/separation_public_final.log",
+      "bytes": 1847,
+      "sha256": "d568ea4f37a36e886b01b1e2dd46294e278fd4bc3c5f36ee8f18344d4c905b66"
+    },
+    {
+      "path": "compiler/_scratch/three_paper_pipeline/SHARING_SLOWDOWN_RUN.json",
+      "bytes": 713,
+      "sha256": "739a30c63707b5be5592cd52148ebc2c1b807c6ed4dbb6f32948271bc5c4dc9c"
+    },
+    {
+      "path": "compiler/_scratch/three_paper_pipeline/sharing_slowdown_profile.log",
+      "bytes": 13888,
+      "sha256": "6c13f8e61ebaf43bd6e6cfe91922f3fee19bb60bd3b25e05b41667ab079a1577"
+    },
+    {
+      "path": "compiler/_scratch/three_paper_pipeline/sharing_detailed_profile2.log",
+      "bytes": 442210,
+      "sha256": "1c6d3a67ab46b4d3b8d8571b49d2ec0d1928c4286fd34eb8683d84532179da50"
+    },
+    {
+      "path": "compiler/_scratch/three_paper_pipeline/SHARING_INTERN_RUN.json",
+      "bytes": 159,
+      "sha256": "1f0aac46037366b055621466d7939876ade354899b781d2378c58c6455877344"
+    },
+    {
+      "path": "compiler/_scratch/three_paper_pipeline/SHARING_INTERN_REPEAT_RUN.json",
+      "bytes": 159,
+      "sha256": "e254067b35f474491485a8a71fe75f03e3168f471a50874ea2a9883656f0f763"
+    },
+    {
+      "path": "compiler/_scratch/three_paper_pipeline/SEPARATION_FINAL_GENERATION_STATUS.json",
+      "bytes": 9812,
+      "sha256": "24de1b5f5af2a1ea2a32a70df02f2f8ee707840de821157cf870a6ac50e50df6"
+    },
+    {
+      "path": "compiler/_scratch/three_paper_pipeline/GIDNEY_SEPARATION_REFRESHED_PAPER_POINT_RUN.json",
+      "bytes": 4215,
+      "sha256": "cef066624124c277655c02459cb55dcdfc9d7f93f9141111d976fc91cc7e2c8e"
+    },
+    {
+      "path": "compiler/_scratch/three_paper_pipeline/CAIN_SEPARATION_RECHECK.json",
+      "bytes": 3069,
+      "sha256": "0d475f6b3bb58712dccb03664db2dc5ba4d8b83711f2e6ff7d7d7ffb23c42fe4"
+    },
+    {
+      "path": "compiler/_scratch/three_paper_pipeline/loop_preservation_layout.json",
+      "bytes": 66,
+      "sha256": "5288b4a4546851da259377005339d50383b903337d71a7d133537680d8d83fd6"
+    }
+  ]
+}

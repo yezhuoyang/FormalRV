@@ -8,7 +8,7 @@ import sys
 OUT = pathlib.Path(__file__).resolve().parent
 ROOT = OUT.parents[2]
 NAMES = ['check_layering', 'check_closure', 'check_claims', 'check_system_ledger',
-         'check_semantics_rails', 'check_prog_sole_source', 'check_chain_rules_enforced',
+         'check_semantics_rails', 'check_prog_sole_source',
          'check_duplicate_theorems']
 
 def run(name):

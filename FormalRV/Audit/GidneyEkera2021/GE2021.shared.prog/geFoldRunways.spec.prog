@@ -1,0 +1,18 @@
+spec geFoldRunways:
+  ∀α .
+    requires  0 < bits  ∧  0 < gSep  ∧  gSep < pieceLen  ∧  pieceLen < 2*gSep
+              ∧  R + regWidth(bits, gSep, pieceLen) ≤ outBase
+              ∧  outBase + pieceLen - gSep + 2 ≤ dim
+    assumes   {{ Σ z < 2^dim . α(z)
+                 * |setReg(setReg(z, R + pieceCount(bits, gSep)*pieceLen, pieceCount(bits, gSep), 0),
+                           outBase, pieceLen - gSep + 2, 0)⟩_q[0, dim) }}
+    ensures   {{ Σ z < 2^dim . α(z)
+                 * |rwFolded(bits, gSep, pieceLen, R,
+                             setReg(setReg(z, R + pieceCount(bits, gSep)*pieceLen, pieceCount(bits, gSep), 0),
+                                    outBase, pieceLen - gSep + 2, 0))⟩_q[0, dim) }}
+    outcomes  none
+    resource  { toffoli: (pieceCount(bits, gSep) - 1)*toffRelocAdder(pieceLen - gSep + 1),
+                t: 7*(pieceCount(bits, gSep) - 1)*toffRelocAdder(pieceLen - gSep + 1),
+                clifford: (pieceCount(bits, gSep) - 1)*(6*(pieceLen - gSep) + 10),
+                rot: 0, meas: 0 }
+

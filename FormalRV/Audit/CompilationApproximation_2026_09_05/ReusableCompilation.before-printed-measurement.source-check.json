@@ -1,0 +1,10 @@
+{
+  "timestamp_utc": "2026-09-08T06:10:01.007617+00:00",
+  "checked_inputs": 1965,
+  "mismatches": [
+    {
+      "side": "main",
+      "path": "FormalRV/Audit/CainXu2026/Semantic/Preparation/HoarePreparationModExp.lean"
+    }
+  ]
+}

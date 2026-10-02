@@ -1,0 +1,59 @@
+import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Readout.IdealIQFTRead
+
+set_option autoImplicit false
+set_option maxHeartbeats 1000000
+
+/-! ## GE2021's `gIdealIQFTRead` row, an instance of the generic read row
+
+Written for GE2021 at its request (2026-09-25). The spec is the approved full-state text in
+GE2021's proposed source. Everything about the circuit and the columns comes from `CxIQFT`. -/
+
+namespace GEFullStatePilot
+
+open FormalRV.Framework FormalRV.Framework.BaseCom
+open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec.Hoare
+open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam (elabAt)
+open FormalRV.Audit.GidneyEkera2021.SemanticProof (geGadgets iqrCom iqrFloor iqrDepth
+  IQRParamsAt)
+open CxIQFT (IQRLk iqrQk iqrReq iqrOut geIQRDef ge_iqr_find)
+open GEWordContract
+
+qparmspec_def newIQR from
+  "FormalRV/Audit/GidneyEkera2021/GE2021.prog"
+  for "gIdealIQFTRead"
+
+theorem ge_iqr_lk : IQRLk newDefs := ⟨rfl, rfl, rfl, rfl, rfl⟩
+
+theorem newIQR_binders : newIQR.binders = [("α", none)] := rfl
+theorem newIQR_assumes : newIQR.assumes = some { ket := fullKet (.var "z") } := rfl
+theorem newIQR_ensures : newIQR.ensures = some { ket := iqrQk } := rfl
+theorem newIQR_requires : newIQR.requires = iqrReq := rfl
+
+/-- ★★ **`gIdealIQFTRead` UNDER ITS FULL-STATE ROW.** -/
+theorem iqr_parsedCall (F G dim w E m nA : Nat) (c : Ctx) (h : IQRParamsAt c w E m nA)
+    (hd : c.lookupVar "dim" = (dim : ℂ)) (aenv : ArrEnv) (env venv : List (String × Nat)) :
+    ∃ C : BaseCom dim,
+      (elabAt geGadgets aenv (G + 6) env
+        (Circ.call "gIdealIQFTRead" [GExpr.lit w, GExpr.lit E, GExpr.lit m, GExpr.lit nA]
+          MapExpr.idM)).toBaseCom aenv dim venv 0 = some C
+      ∧ Block newIQR newDefs (F + 4) c dim C :=
+  ⟨_, CxIQFT.iqr_lower_gen geGadgets "gIdealIQFTRead" geIQRDef ge_iqr_find rfl rfl rfl dim w E
+      m nA G venv env,
+    CxIQFT.iqr_block ge_iqr_lk newIQR newIQR_binders newIQR_assumes newIQR_ensures
+      newIQR_requires F dim w E m nA c h hd⟩
+
+/-- the `gIdealIQFTRead` row's action, read from the row alone -/
+theorem iqr_rowAction (F dim w E m nA : Nat) (c : Ctx) (h : IQRParamsAt c w E m nA)
+    (hd : c.lookupVar "dim" = (dim : ℂ)) (hnA : 0 < nA) (hw : 0 < w)
+    (hdim : E + (m + 1) * w ≤ dim) (C : BaseCom dim)
+    (hrow : Block newIQR newDefs (F + 4) c dim C) :
+    PairAction C id (iqrOut dim E m w nA) :=
+  CxIQFT.iqr_rowAction ge_iqr_lk newIQR newIQR_binders newIQR_assumes newIQR_ensures
+    newIQR_requires F dim w E m nA c h hd hnA hw hdim C hrow
+
+#verify_clean iqr_parsedCall
+#verify_clean iqr_rowAction
+
+end GEFullStatePilot

@@ -1,0 +1,47 @@
+import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Top.Measure
+
+set_option autoImplicit false
+set_option maxHeartbeats 1000000
+
+/-! ## The inverse QFT row's output is a band superposition
+
+`gIdealIQFT`'s per-word output superposes the exponent band `[expWire, expWire + numMults·wExp)`
+with coefficients read from that band only, so its row commutes with forgetting wires off the
+band (`forget_comm_bandSup`). -/
+
+namespace GEFullStatePilot
+
+open FormalRV.Framework FormalRV.Framework.BaseCom
+open FormalRV.QParamSpec.CorpusShor FormalRV.QParamSpec.CorpusShor.QftInv
+open CxIQFT (iqftState)
+open GEWordContract
+
+/-- the inverse QFT's coefficient, read from the exponent band's word `x` -/
+noncomputable def iqftK (w nA M x v : Nat) : ℂ :=
+  (Real.sqrt 2 / 2 : ℂ) ^ (M * w) * (ph (v % 2 ^ nA * revN nA (x % 2 ^ nA)) nA *
+    ph (v / 2 ^ nA * revN (M * w - nA) (x / 2 ^ nA)) (M * w - nA))
+
+theorem getRegN_mod_pow (z b n m : Nat) (h : m ≤ n) : getRegN z b n % 2 ^ m = getRegN z b m := by
+  unfold getRegN
+  exact Nat.mod_mod_of_dvd _ (Nat.pow_dvd_pow 2 h)
+
+theorem getRegN_div_pow (z b n m : Nat) (h : m ≤ n) :
+    getRegN z b n / 2 ^ m = getRegN z (b + m) (n - m) := by
+  apply Nat.eq_of_testBit_eq
+  intro i
+  rw [← Nat.shiftRight_eq_div_pow, Nat.testBit_shiftRight, testBit_getRegN, testBit_getRegN]
+  by_cases hi : i < n - m
+  · simp [hi, show m + i < n by omega, Nat.add_assoc]
+  · simp [hi, show ¬ m + i < n by omega]
+
+/-- ★ `iqftState` is a band superposition over the exponent band -/
+theorem iqftState_bandSup (dim E w nA M : Nat) (hle : nA ≤ M * w) :
+    iqftState dim E w nA M = BandSup dim E (M * w) (iqftK w nA M) := by
+  funext z
+  unfold iqftState BandSup iqftK
+  refine Finset.sum_congr rfl (fun v _ ↦ ?_)
+  rw [getRegN_mod_pow z E (M * w) nA hle, getRegN_div_pow z E (M * w) nA hle]
+
+#verify_clean iqftState_bandSup
+
+end GEFullStatePilot

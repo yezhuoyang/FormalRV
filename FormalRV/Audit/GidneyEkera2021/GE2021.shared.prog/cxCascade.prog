@@ -1,0 +1,4 @@
+gadget cxCascade[q: max(cBase + cStride*n, tBase + tStride*n)](n, cStride, cBase, tStride, tBase):
+  for 0 ≤ i < n:
+    CX(cBase + cStride*i, tBase + tStride*i)
+

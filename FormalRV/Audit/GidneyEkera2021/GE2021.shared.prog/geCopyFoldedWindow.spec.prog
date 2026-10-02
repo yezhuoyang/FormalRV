@@ -1,0 +1,11 @@
+spec geCopyFoldedWindow:
+  ∀α .
+    requires  0 < bits  ∧  0 < gSep  ∧  gSep ≤ pieceLen  ∧  0 < wMul
+              ∧  R + regWidth(bits, gSep, pieceLen) ≤ addrBase  ∧  addrBase + wMul ≤ dim
+    assumes   {{ Σ z < 2^dim . α(z) * |z⟩_q[0, dim) }}
+    ensures   {{ Σ z < 2^dim . α(z)
+                 * |xorReg(z, addrBase, wMul, vwWindow(bits, gSep, pieceLen, R, wMul, k, z))⟩_q[0, dim) }}
+    outcomes  none
+    resource  { toffoli: 0, t: 0, rot: 0, meas: 0,
+                clifford: min(wMul, vwWidth(bits, gSep, pieceLen) - k*wMul) }
+

@@ -1,0 +1,15 @@
+spec geUnfoldRunways:
+  ∀α .
+  requires  0 < bits  ∧  0 < gSep  ∧  gSep < pieceLen  ∧  pieceLen < 2*gSep
+  ∧  R + regWidth(bits, gSep, pieceLen) ≤ outBase
+  ∧  outBase + pieceLen - gSep + 2 ≤ dim
+  assumes   {{ Σ z < 2^dim . α(z)
+  * |rwFolded(bits, gSep, pieceLen, R,
+  setReg(setReg(z, R + pieceCount(bits, gSep)*pieceLen, pieceCount(bits, gSep), 0),
+  outBase, pieceLen - gSep + 2, 0))⟩_q[0, dim) }}
+  ensures   {{ Σ z < 2^dim . α(z)
+  * |setReg(setReg(z, R + pieceCount(bits, gSep)*pieceLen, pieceCount(bits, gSep), 0),
+  outBase, pieceLen - gSep + 2, 0)⟩_q[0, dim) }}
+  outcomes  none
+  resource   { meas: 212·((pieceLen-gSep)·((bits+gSep-1)/gSep-1))+236·((bits+gSep-1)/gSep-1), frame: 218·((pieceLen-gSep)·((bits+gSep-1)/gSep-1))+250·((bits+gSep-1)/gSep-1), magicT: 28·((pieceLen-gSep)·((bits+gSep-1)/gSep-1))+28·((bits+gSep-1)/gSep-1), synthEps: 0 }
+

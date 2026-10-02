@@ -1,0 +1,12 @@
+{
+  "status": "PASS",
+  "checks": {
+    "moved_files": 990,
+    "lean_files_checked": 6019,
+    "import_lists_checked": 5838,
+    "programs_checked": 1127,
+    "program_include_path_adjustments": 1
+  },
+  "errors": [],
+  "scope": "Relocation integrity, not a new proof or full Lean rebuild."
+}

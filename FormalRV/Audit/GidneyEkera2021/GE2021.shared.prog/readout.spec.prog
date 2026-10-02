@@ -1,0 +1,28 @@
+spec readout:
+  ∀ z < 2^dim .
+    requires  1 ≤ bits + gSep
+              ∧  0 < regWidth(bits, gSep, pieceLen)
+              ∧  pBase + regWidth(bits, gSep, pieceLen) ≤ wBase
+              ∧  wBase + regWidth(bits, gSep, pieceLen) ≤ dim
+              ∧  cb + regWidth(bits, gSep, pieceLen) ≤ dim
+              ∧  (∀ i < regWidth(bits, gSep, pieceLen) . ∀ j < regWidth(bits, gSep, pieceLen) .
+                    pBase + (numMults%2)*(wBase - pBase) + i ≠ cb + j)
+              ∧  wBase + regWidth(bits, gSep, pieceLen) ≤ cb
+    assumes   {{ |setReg(z, cb, regWidth(bits, gSep, pieceLen), 0)⟩_q[0, dim) }}
+    ensures   {{ |setReg(z, cb, regWidth(bits, gSep, pieceLen),
+                        getReg(z, pBase + (numMults%2)*(wBase - pBase), regWidth(bits, gSep, pieceLen)))⟩_q[0, dim)
+                 ∧ c[cb - (wBase + regWidth(bits, gSep, pieceLen)),
+                     cb + regWidth(bits, gSep, pieceLen)
+                       - (wBase + regWidth(bits, gSep, pieceLen)))
+                     = getReg(z, pBase + (numMults%2)*(wBase - pBase), regWidth(bits, gSep, pieceLen)) }}
+    outcomes  Pr[ c[cb - (wBase + regWidth(bits, gSep, pieceLen)),
+                    cb + regWidth(bits, gSep, pieceLen)
+                      - (wBase + regWidth(bits, gSep, pieceLen)))
+                    = getReg(z, pBase + (numMults%2)*(wBase - pBase), regWidth(bits, gSep, pieceLen)) ]  =  1
+    resource  { toffoli: 0, t: 0, clifford: 0, rot: 0,
+                meas: regWidth(bits, gSep, pieceLen),
+                depth: 1,
+                width: regWidth(bits, gSep, pieceLen),
+                ops: regWidth(bits, gSep, pieceLen),
+                qubits: regWidth(bits, gSep, pieceLen) }
+

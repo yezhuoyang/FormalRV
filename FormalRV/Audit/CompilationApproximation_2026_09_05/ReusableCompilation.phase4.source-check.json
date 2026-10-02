@@ -1,0 +1,10 @@
+{
+  "timestamp_utc": "2026-09-07T02:33:57.977486+00:00",
+  "checked_inputs": 1732,
+  "mismatches": [
+    {
+      "side": "main",
+      "path": "FormalRV/Audit/Semantic/Shared/Composition/Hoare.lean"
+    }
+  ]
+}

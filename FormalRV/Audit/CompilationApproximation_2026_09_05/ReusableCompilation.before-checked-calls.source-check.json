@@ -1,0 +1,10 @@
+{
+  "timestamp_utc": "2026-09-07T18:28:40.361628+00:00",
+  "checked_inputs": 1771,
+  "mismatches": [
+    {
+      "side": "main",
+      "path": "FormalRV/Compile/SignedPauliMatrix.lean"
+    }
+  ]
+}

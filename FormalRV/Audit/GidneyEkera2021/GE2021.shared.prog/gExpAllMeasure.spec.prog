@@ -1,0 +1,19 @@
+spec gExpAllMeasure:
+  ∀ z < 2^dim .
+    requires  0 < numMults*wExp
+              ∧  expWire + numMults*wExp ≤ dim
+              ∧  cb + numMults*wExp ≤ dim
+              ∧  (∀ i < numMults*wExp . ∀ j < numMults*wExp . expWire + i ≠ cb + j)
+              ∧  expWire + numMults*wExp ≤ cb
+    assumes   {{ |setReg(z, cb, numMults*wExp, 0)⟩_q[0, dim) }}
+    ensures   {{ |setReg(setReg(z, expWire, numMults*wExp, 0),
+                     cb, numMults*wExp, getReg(z, expWire, numMults*wExp))⟩_q[0, dim) }}
+    outcomes  Pr[ c[cb - (expWire + numMults*wExp),
+                    cb + numMults*wExp - (expWire + numMults*wExp))
+                    = getReg(z, expWire, numMults*wExp) ]  =  1
+    resource  { toffoli: 0, t: 0,
+                clifford: numMults*wExp,
+                rot: 0,
+                meas: numMults*wExp,
+                ops: 2*numMults*wExp }
+

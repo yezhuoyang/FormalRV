@@ -95,7 +95,7 @@ obligations; this migration does not establish them.
 ## Artifact check at review completion
 
 The current compiler command
-`progc --check 60_GE2021 70_Gidney2025 80_CainXu2026` reported **3 byte-identical, 0 differ,
+`progc --check GE2021 Gidney2025 CainXu2026` reported **3 byte-identical, 0 differ,
 0 refused**, after both table-driven sources acquired the accessed-entry width requirement.
 This checks source-to-PPM freshness, not compiler correctness. Cain–Xu QEC/system propagation
 remains blocked by reader failures and unrelated regeneration drift documented in

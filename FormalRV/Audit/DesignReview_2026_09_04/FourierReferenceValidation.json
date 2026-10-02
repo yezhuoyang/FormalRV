@@ -1,0 +1,39 @@
+{
+  "date": "2026-09-07",
+  "scope": "Canonical parsed .prog contracts; coherent CainXu prefix/reference handoff",
+  "aggregate": {
+    "command": "lake build FormalRV.Audit.Hoare",
+    "exitCode": 0,
+    "jobs": 4208,
+    "log": "fourier-reference-aggregate-build.log",
+    "includesGuardedMeasurementTransport": true
+  },
+  "cainXu": {
+    "source": "FormalRV/Audit/CainXu2026/CainXu2026.prog",
+    "sha256": "B856A95CA17E2C9251447EB33C519BF22A2A02F03FD39794873E8D08E967C744",
+    "endpoint": "FormalRV.Audit.CainXu2026.HoareFourierReference.parsed_prefix_reference_from_contracts",
+    "consumedRowGroups": ["hprep", "hmod", "hiqft"],
+    "coherentArithmeticOutputIdentity": true,
+    "arithmeticAndFourierAdmissionFromTop": true,
+    "guardedMeasurementRowTransport": true,
+    "terminalMeasurementRowConsumedByFullProgram": false,
+    "finalBornBound": false,
+    "fullOutcomeChain": false,
+    "reachableGadgets": 50,
+    "missingSourceSpecs": 29
+  },
+  "gidney2025": {
+    "source": "FormalRV/Audit/Gidney2025/Gidney2025.prog",
+    "sha256": "FAB3746673AD43521704D4153936B66B62505343006CE0B45E7565A864346EA6",
+    "changedThisPass": false,
+    "fullOutcomeChain": false,
+    "reachableGadgets": 50,
+    "missingSourceSpecs": 24
+  },
+  "coverageMeaning": "Source presence only, not proved gadget counts",
+  "halfOfActualGadgetSpecsProved": false,
+  "newGadgetImplementationProofsThisPass": 0,
+  "newCustomAxioms": 0,
+  "newSorries": 0,
+  "goalComplete": false
+}

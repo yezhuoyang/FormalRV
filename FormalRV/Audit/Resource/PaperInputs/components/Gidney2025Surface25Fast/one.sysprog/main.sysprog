@@ -1,0 +1,3 @@
+program[data: 625, ancilla: 624, c: 624, syndrome: 624]:
+  @0 ns  call surfaceRound(0, 0, 0)
+  @202175 ns  syndrome[0:623] -> decode_syndrome  rounds=1

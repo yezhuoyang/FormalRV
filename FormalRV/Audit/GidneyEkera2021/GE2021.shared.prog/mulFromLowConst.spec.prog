@@ -1,0 +1,18 @@
+spec mulFromLowConst:
+  ∀α .
+    requires  0 < bits  ∧  0 < low  ∧  low ≤ bits
+              ∧  cst*cstInv%2^bits = 1  ∧  cstInv < 2^bits  ∧  cst < 2^bits
+              ∧  regBase + bits ≤ accBase  ∧  accBase + bits ≤ addBase
+              ∧  addBase + bits + 1 ≤ dim
+    assumes   {{ Σ z < 2^dim . α(z)
+                   * |mulPrepWord(bits, low, regBase, accBase, addBase, z)⟩_q[0, dim) }}
+    ensures   {{ Σ z < 2^dim . α(z)
+                   * |setReg(mulPrepWord(bits, low, regBase, accBase, addBase, z), regBase, bits,
+                             cst*getReg(z, regBase, low))⟩_q[0, dim) }}
+    outcomes  none
+    resource  { toffoli: toffMulFromLow(bits, low),
+                t: 7*toffMulFromLow(bits, low),
+                clifford: cliffMulFromLow(bits, cst, cstInv, low),
+                rot: 0, meas: 0,
+                qubits: 3*bits + 1 }
+

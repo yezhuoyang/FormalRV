@@ -1,0 +1,28 @@
+program ge2021Ideal[q: ctrl + 1, c: recSlots]:
+
+  gePrepareRunways(bits, cm, N, Ninv, 1, gSep, pBase, outBase, addBase) @ id()
+  gePrepareRunways(bits, cm, N, Ninv, 0, gSep, wBase, outBase, addBase) @ id()
+
+  hadamards(expWire, nA + ehL) @ id()
+
+  X(ctrl)
+
+  gModExpIdealLoaded(wExp, wMul, W, bits, gSep, pieceLen, pBase, wBase, outBase, addrZone,
+                     expWire, numMults, numWin, numWinMul,
+                     tSize, ctrl, 0, nA) @ id()
+
+  gIdealIQFT(expWire, nA + ehL, nA) @ id()
+
+  gExpAllMeasure(1, expWire, nA + ehL,
+                 2*numMults*numWinMul*((2^(wExp + wMul) - 1) + W
+                   + (2^((wExp + wMul)//2) - (wExp + wMul)//2 - 1)
+                   + (2^((wExp + wMul) - (wExp + wMul)//2)
+                      - ((wExp + wMul) - (wExp + wMul)//2) - 1))) @ id()
+
+  readout(bits, gSep, pieceLen, pBase, wBase, numMults,
+          2*numMults*numWinMul*((2^(wExp + wMul) - 1) + W
+            + (2^((wExp + wMul)//2) - (wExp + wMul)//2 - 1)
+            + (2^((wExp + wMul) - (wExp + wMul)//2)
+               - ((wExp + wMul) - (wExp + wMul)//2) - 1))
+          + nA + ehL) @ id()
+

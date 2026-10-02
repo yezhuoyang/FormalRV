@@ -1,0 +1,129 @@
+{
+  "timestamp_utc": "2026-09-08T02:45:32.455681+00:00",
+  "milestone": "generated-obligations",
+  "target": "FormalRV.Audit.CompilationApproximation_2026_09_05.ReusableCompilation",
+  "success": false,
+  "aggregate_jobs": 9108,
+  "build_after_snapshot": true,
+  "manifest_inputs": 1890,
+  "target_inputs": 892,
+  "new_exports": [
+    "FormalRV.QParamSpecPPM.ProductionDraft.skip",
+    "FormalRV.QParamSpecPPM.ProductionDraft.run",
+    "FormalRV.QParamSpecPPM.ProductionDraft.rz",
+    "FormalRV.QParamSpecPPM.ProductionDraft.normalize",
+    "FormalRV.QParamSpecPPM.ProductionDraft.seq",
+    "FormalRV.QParamSpecPPM.ProductionDraft.adapt",
+    "FormalRV.QParamSpecPPM.ProductionDraft.adapt_out",
+    "FormalRV.QParamSpecPPM.ProductionDraft.produced",
+    "FormalRV.QParamSpecPPM.ProductionDraft.forRange",
+    "FormalRV.QParamSpecPPM.ProductionDraft.call",
+    "FormalRV.QParamSpecPPM.ProductionCompile.compileAt",
+    "FormalRV.QParamSpecPPM.ProductionCompile.At.compilation",
+    "FormalRV.QParamSpecPPM.ProductionCompile.At.pins",
+    "FormalRV.QParamSpecPPM.ProductionFrontend.finish",
+    "FormalRV.QParamSpecPPM.ProductionFrontend.finishDraft",
+    "FormalRV.QParamSpecPPM.ProductionFrontend.buildDraft",
+    "FormalRV.QParamSpecPPM.ProductionFrontend.finishDraft_out",
+    "FormalRV.QParamSpecPPM.ProductionFrontend.build",
+    "FormalRV.QParamSpecPPM.ProductionFrontend.Generated.checked",
+    "FormalRV.QParamSpecPPM.ProductionFrontend.Generated.correct",
+    "FormalRV.QParamSpecPPM.ProductionFrontend.Generated.exact_source",
+    "FormalRV.QParamSpecPPM.ProductionFrontend.Generated.approximate_source",
+    "FormalRV.Audit.CompilationApproximation_2026_09_05.GeneratedNparHAdmission.generated",
+    "FormalRV.Audit.CompilationApproximation_2026_09_05.GeneratedNparHAdmission.conditions",
+    "FormalRV.Audit.CompilationApproximation_2026_09_05.GeneratedNparHAdmission.error_zero",
+    "FormalRV.Audit.CompilationApproximation_2026_09_05.GeneratedNparHAdmission.parsed_spec",
+    "FormalRV.Audit.CompilationApproximation_2026_09_05.GeneratedNparHAdmission.nonvacuous",
+    "FormalRV.Audit.CompilationApproximation_2026_09_05.GeneratedRzAdmission.generated",
+    "FormalRV.Audit.CompilationApproximation_2026_09_05.GeneratedRzAdmission.conditions",
+    "FormalRV.Audit.CompilationApproximation_2026_09_05.GeneratedRzAdmission.budget",
+    "FormalRV.Audit.CompilationApproximation_2026_09_05.GeneratedRzAdmission.intervals",
+    "FormalRV.Audit.CompilationApproximation_2026_09_05.GeneratedRzAdmission.correct",
+    "FormalRV.Audit.CompilationApproximation_2026_09_05.GeneratedRzAdmission.missing_argument_rejected",
+    "FormalRV.Audit.CompilationApproximation_2026_09_05.GeneratedRzAdmission.zero_trip_missing_call_rejected",
+    "FormalRV.Audit.CompilationApproximation_2026_09_05.GeneratedRzAdmission.nonzero_below_one",
+    "FormalRV.Audit.CompilationApproximation_2026_09_05.GeneratedMergedRun.generated",
+    "FormalRV.Audit.CompilationApproximation_2026_09_05.GeneratedMergedRun.conditions",
+    "FormalRV.Audit.CompilationApproximation_2026_09_05.GeneratedMergedRun.retained_pending_run",
+    "FormalRV.Audit.CompilationApproximation_2026_09_05.GeneratedMergedRun.compact_resources",
+    "FormalRV.Audit.CompilationApproximation_2026_09_05.GeneratedMergedRun.exact_error",
+    "FormalRV.Audit.CompilationApproximation_2026_09_05.GeneratedMergedRun.correct"
+  ],
+  "new_export_count": 41,
+  "missing_exports": [],
+  "unrecorded_target_inputs": [],
+  "rejected_exports": [],
+  "unresolved_literal_paths": [],
+  "all_mismatches": [
+    {
+      "side": "main",
+      "path": "FormalRV.lean",
+      "target_dependency": false
+    },
+    {
+      "side": "main",
+      "path": "FormalRV/Audit/CainXu2026/CainXu2026.prog",
+      "target_dependency": true
+    },
+    {
+      "side": "main",
+      "path": "FormalRV/Audit/CainXu2026/Semantic/Composition/ProgramProof.lean",
+      "target_dependency": false
+    },
+    {
+      "side": "main",
+      "path": "FormalRV/Audit/CainXu2026/Semantic/Preparation/CosetPrep.lean",
+      "target_dependency": false
+    },
+    {
+      "side": "main",
+      "path": "FormalRV/Audit/CainXu2026/Semantic/Arithmetic/Contracts/SmallRows.lean",
+      "target_dependency": false
+    },
+    {
+      "side": "main",
+      "path": "FormalRV/Examples/DJ/DJ.sysprog",
+      "target_dependency": false
+    },
+    {
+      "side": "main",
+      "path": "FormalRV/Examples/DJ/DJLegacy.sysprog",
+      "target_dependency": false
+    },
+    {
+      "side": "main",
+      "path": "FormalRV/Examples/Grover/Grover.sysprog",
+      "target_dependency": false
+    },
+    {
+      "side": "main",
+      "path": "FormalRV/Examples/MeasAdder/MeasAdder.sysprog",
+      "target_dependency": false
+    },
+    {
+      "side": "main",
+      "path": "FormalRV/Examples/MeasAdder/MeasAdderLegacy.sysprog",
+      "target_dependency": false
+    },
+    {
+      "side": "main",
+      "path": "FormalRV/Examples/Primer/primer.sysprog",
+      "target_dependency": false
+    },
+    {
+      "side": "main",
+      "path": "FormalRV/Examples/SystemDemos/PhysExtraction_d3.sysprog",
+      "target_dependency": false
+    },
+    {
+      "side": "main",
+      "path": "FormalRV/Examples/SystemDemos/ParallelExtraction_d3.sysprog",
+      "target_dependency": false
+    }
+  ],
+  "manifest_sha256": "6974461d5d9bd47a763998d4a6a5e7698d8566b6978438a7f5238fe96cc30131",
+  "build_log_sha256": "762eb43280e3848a62fbb334e165bd1721267edb5cfd5c24046ac700701a1690",
+  "validator_sha256": "af1ca1d462f98fcdd2cd30a84a12efc9ab681ce4347b922b5b3fb145303c7911",
+  "snapshot_helper_sha256": "ab4a66621ff2cbd291cf0d33a21bcfb467462da3c8949ec21c20207ba1009c72"
+}

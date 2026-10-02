@@ -14,16 +14,19 @@ import collections
 import json
 import math
 import re
+import sys
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT.parent))
+from scripts.program_sources import read_program
 
 
 def read(path):
-    return (ROOT / path).read_text(encoding="utf-8")
+    return read_program(ROOT / path).replace('\r\n', '\n')
 
 
-# WARNING: THE SOURCE IS A ROOT PLUS ITS `use`d BODY.  `60_GE2021.prog` was split into
-# a root file and `60_GE2021.shared.prog` on 2026-09-04; reading only the root finds no
+# WARNING: THE SOURCE IS A ROOT PLUS ITS `use`d BODY.  `GE2021.prog` was split into
+# a root file and `GE2021.shared.prog` on 2026-09-04; reading only the root finds no
 # `spec` at all and every check below it would pass vacuously.  Read what the compiler
 # reads.
 def read_prog(rel):
@@ -100,8 +103,8 @@ results = {}
 # The seam ladder now applies the CONTROLLED version of each factor's own Pauli on that
 # factor's own representative: CZ for a Z factor, CNOT for an X one.  The syndrome
 # ancilla stays |+>-prepared and X-read, which is what makes the pair a measurement of P.
-cx_sys = read("Audit/CainXu2026/80_CainXu2026.sysprog")
-cx_qec = read("Audit/CainXu2026/80_CainXu2026.qec")
+cx_sys = read("Audit/CainXu2026/CainXu2026.sysprog")
+cx_qec = read("Audit/CainXu2026/CainXu2026.qec")
 assert "stab    Z[0]Z[3]" in cx_qec
 # ⚠ INDEX-AGNOSTIC ON PURPOSE.  The ancilla bases moved when the round-2 fix stopped
 # multiplying a PHYSICAL corridor by the code width; pinning `k*8685` here would make
@@ -127,7 +130,7 @@ results["merge_measures_requested_pauli"] = dict(
     bare_check="CNOT onto the surgery ancilla")
 
 # ── 2. An enclosing placement shift survives a gadget call ───────────────────
-g25_qec = read("Audit/Gidney2025/70_Gidney2025.qec")
+g25_qec = read("Audit/Gidney2025/Gidney2025.qec")
 shifted = [l.strip() for l in g25_qec.split("\n") if "gidneyAddNoCarry(" in l]
 assert any("rv_database + dlogBase" in l for l in shifted), shifted[:3]
 first = gadget(g25_qec, "gidneyFirst")
@@ -138,7 +141,7 @@ results["placement_survives_a_call"] = dict(
     callee_leaf="LogicData[rv_database + ...]")
 
 # ── 3. Compound measurement-controlled corrections stay conditional ──────────
-ge_qec = read("Audit/GidneyEkera2021/60_GE2021.qec")
+ge_qec = read("Audit/GidneyEkera2021/GE2021.qec")
 exp_all = gadget(ge_qec, "gExpAllMeasure")
 guard = re.search(r"^(\s*)when c\[g\*12,g\*12 \+ 3\):$", exp_all, re.M)
 assert guard, "the outer guard is gone"
@@ -151,7 +154,7 @@ for line in exp_all[guard.end():].split("\n")[1:]:
 assert any("frame X[LogicData[rv_database + expWire + g][0]]" in l for l in body), \
     "the final X correction escaped its guard"
 # and nothing anywhere in the corpus is flattened any more
-cain_when = read("Audit/CainXu2026/80_CainXu2026.qec")
+cain_when = read("Audit/CainXu2026/CainXu2026.qec")
 assert re.search(r"^\s*when c\[", cain_when, re.M), "CainXu's T-injection S correction"
 results["guarded_blocks_survive"] = dict(
     guarded_statements=len([l for l in body if l.strip()]),
@@ -171,14 +174,14 @@ results["y_plus_is_prepared"] = dict(seed="H then S on one physical qubit",
                                      factory_used=False)
 
 # ── 5. PPM measurement records are single-assignment inside a gadget ─────────
-primer_ppm = gadget(read("Examples/Primer/01_primer.qppm"), "probe")
+primer_ppm = gadget(read("Examples/Primer/primer.qppm"), "probe")
 writes = re.findall(r"measure[^\n]*-> m\[([^\]]+)\]", primer_ppm)
 counts = collections.Counter(writes)
 assert len(writes) == 6 and len(counts) == 6 and set(counts.values()) == {1}, counts
 results["ppm_records_are_ssa"] = dict(writes=len(writes), distinct=len(counts))
 
 # ── 6. Nested PPM loops give every trip its own ancilla, based at zero ───────
-release = gadget(read("Audit/Gidney2025/70_Gidney2025.qppm"), "powerProductRelease")
+release = gadget(read("Audit/Gidney2025/Gidney2025.qppm"), "powerProductRelease")
 expr = re.search(r"prepare \|Y\+> -> anc\[([^\]]+)\]", release).group(1)
 uses = [(i, s, nat(expr, {"k": 3, "i": i, "S": s}))
         for i in range(3) for s in range(1, 2 ** (3 - 1 - i))]
@@ -188,7 +191,7 @@ results["nested_loop_ancillas_disjoint"] = dict(expression=expr, k=3,
                                                 first_preparation_per_trip=uses)
 
 # ── 7. The declared T count bounds what the loop body actually spends ────────
-g25 = read("Audit/Gidney2025/70_Gidney2025.qppm")
+g25 = read("Audit/Gidney2025/Gidney2025.qppm")
 gloop_spec = g25.split("spec gLoop1:", 1)[1].split("\nspec ", 1)[0]
 magic_expr = field(gloop_spec, "magicT")
 assert "i" not in re.findall(r"[A-Za-z_][A-Za-z_0-9]*", magic_expr), magic_expr
@@ -200,7 +203,7 @@ results["magic_count_is_a_bound"] = dict(expression=magic_expr, declared=claimed
 
 # A resource column that no endpoint bounds is a SUM now, with its binder bound by the
 # node — never a product with the binder loose inside it.
-shor_qftinv = read("Examples/Shor/50_Shor.qppm").split("spec qftInv:", 1)[1] \
+shor_qftinv = read("Examples/Shor/Shor.qppm").split("spec qftInv:", 1)[1] \
                                                 .split("\nspec ", 1)[0]
 shor_magic = field(shor_qftinv, "magicT")
 assert shor_magic.startswith("(Σ rv_i < n . (Σ rv_s < rv_i ."), shor_magic
@@ -216,7 +219,7 @@ assert "k" in port and "k" in work, (port, work)
 results["factory_workspace_rebased"] = dict(port=port, workspace=work)
 
 # ── 9. A decoder starts no earlier than its last input is produced ───────────
-probe = gadget(read("Examples/Primer/01_primer.sysprog"), "probe")
+probe = gadget(read("Examples/Primer/primer.sysprog"), "probe")
 loop = re.search(r"for 0 <= rv_s < (\d+) every (\d+) ns:", probe)
 rounds, period = map(int, loop.groups())
 last_measure = re.search(
@@ -231,7 +234,7 @@ results["decode_after_production"] = dict(decoder_start_ns=start,
                                           slack_ns=start - finish)
 
 # ── 10. A loop period is evaluated outside the scope of its own binder ───────
-pc = read("Examples/PauliCond/93_PauliCond.sysprog")
+pc = read("Examples/PauliCond/PauliCond.sysprog")
 period_expr = re.search(r"for 0 <= i < n every (.*?) ns:", pc).group(1)
 names = set(re.findall(r"[A-Za-z_][A-Za-z_0-9]*", period_expr))
 assert "i" not in names, period_expr
@@ -241,7 +244,7 @@ results["loop_period_is_binder_free"] = dict(expression=period_expr,
                                              active_iteration_duration_ns=25)
 
 # ── 11. CainXu's lookup width must fit the runway's output layout ────────────
-cain_prog = read_prog("Audit/CainXu2026/80_CainXu2026.prog")
+cain_prog = read_prog("Audit/CainXu2026/CainXu2026.prog")
 assert "W <= pieceCount(bits, gSep)*gSep" in cain_prog.replace("≤", "<=")
 p = dict(bits=5, cm=1, N=15, Ninv=15, pBase=0, wBase=14, ancZone=28,
          addrZone=42, accBase=90, addBase=95, expWire=101, recBase=107,
@@ -260,7 +263,7 @@ results["lookup_width_must_fit"] = dict(condition="W <= pieceCount(bits, gSep)*g
                                         out_of_band_target=target)
 
 # ── 12. No caller of powerProduct admits a zero half-width ───────────────────
-ge = read_prog("Audit/GidneyEkera2021/60_GE2021.prog")
+ge = read_prog("Audit/GidneyEkera2021/GE2021.prog")
 for name in ("gLaRunwayAt", "ge2021Unlookup"):
     block = ge.split("spec " + name + ":", 1)[1].split("\n    assumes", 1)[0]
     # WARNING COMMENT LINES ARE STRIPPED FIRST: the rationale above each conjunct quotes

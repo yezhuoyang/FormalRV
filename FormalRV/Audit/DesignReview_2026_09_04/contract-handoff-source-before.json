@@ -1,0 +1,22 @@
+[
+  {
+    "path": "FormalRV/Audit/GidneyEkera2021/GE2021.prog",
+    "sha256": "7dbc436a4f92bbc7ed02f36da0d3ea078a9cd1309fe52511f4cc8733f06d9a8b"
+  },
+  {
+    "path": "FormalRV/Audit/GidneyEkera2021/GE2021.shared.prog",
+    "sha256": "01672180da4d9eadc589215abd15b69bece9541b0080fc2dedd3798c3a66b8ba"
+  },
+  {
+    "path": "FormalRV/Audit/GidneyEkera2021/GE2021.draft_critiqr.prog",
+    "sha256": "c42e03c63c4a2f0db8607b21903b061f68a7362a78f4d26a3860dc6976fc17ea"
+  },
+  {
+    "path": "FormalRV/Audit/Gidney2025/Gidney2025.prog",
+    "sha256": "7da2fe86a10e97af129d316732b42332b548889f23a5276f912eb0207cc6d6b5"
+  },
+  {
+    "path": "FormalRV/Audit/CainXu2026/CainXu2026.prog",
+    "sha256": "1f727530d6bfa43f85b5bd82e8d60bf0ec493f674547ea5050141564de18cbc1"
+  }
+]

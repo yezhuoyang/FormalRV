@@ -1,0 +1,58 @@
+{
+  "timestamp_utc": "2026-09-09T00:08:10.599692+00:00",
+  "checked_inputs": 2241,
+  "mismatches": [
+    {
+      "side": "main",
+      "path": "FormalRV.lean"
+    },
+    {
+      "side": "main",
+      "path": "FormalRV/Audit/CainXu2026/Semantic/Contracts/HoareTerminalValidity.lean"
+    },
+    {
+      "side": "main",
+      "path": "FormalRV/Audit/GidneyEkera2021/GE2021.shared.prog"
+    },
+    {
+      "side": "main",
+      "path": "FormalRV/Audit/GidneyEkera2021/Semantic/Contracts/HoareContractChainMeasured.lean"
+    },
+    {
+      "side": "main",
+      "path": "FormalRV/Audit/GidneyEkera2021/Semantic/ModExp/HoareLoadedModExpWriters.lean"
+    },
+    {
+      "side": "main",
+      "path": "FormalRV/Audit/GidneyEkera2021/Semantic/Contracts/HoareTerminalValidity.lean"
+    },
+    {
+      "side": "main",
+      "path": "FormalRV/Audit/GidneyEkera2021/Semantic/Readout/Outcomes/Readout.lean"
+    },
+    {
+      "side": "main",
+      "path": "FormalRV/Audit/GidneyEkera2021/Semantic/Readout/Outcomes/ReadoutOutcomes.lean"
+    },
+    {
+      "side": "main",
+      "path": "FormalRV/Audit/Semantic/Shared/Composition/Hoare.lean"
+    },
+    {
+      "side": "main",
+      "path": "FormalRV/Examples/QParamPPM/LoopMerge.sysprog"
+    },
+    {
+      "side": "main",
+      "path": "FormalRV/Examples/QParamPPM/GadgetLoop.sysprog"
+    },
+    {
+      "side": "main",
+      "path": "FormalRV/QParamSpec/Hoare/ExpMeasureContract.lean"
+    },
+    {
+      "side": "main",
+      "path": "FormalRV/QParamSpecSys/SourceServices.lean"
+    }
+  ]
+}

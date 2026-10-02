@@ -10,12 +10,15 @@ import collections
 import json
 import math
 import re
+import sys
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT.parent))
+from scripts.program_sources import read_program
 
 
 def read(path):
-    return (ROOT / path).read_text(encoding="utf-8")
+    return read_program(ROOT / path).replace('\r\n', '\n')
 
 
 def gadget(text, name):
@@ -59,14 +62,14 @@ def nat(expr, env):
 results = {}
 
 # Two different rotations write the same classical SSA names within one gadget.
-primer_ppm = gadget(read("Examples/Primer/01_primer.qppm"), "probe")
+primer_ppm = gadget(read("Examples/Primer/primer.qppm"), "probe")
 writes = re.findall(r"measure[^\n]*-> m\[(\d+)\]", primer_ppm)
 counts = collections.Counter(writes)
 assert counts == {"0": 3, "1": 3}
 results["ppm_record_reassignment"] = dict(writes=len(writes), distinct=len(counts), multiplicity=dict(counts))
 
 # A dependent inner loop is priced at i=0, so the outer ancilla pitch becomes 0.
-release = gadget(read("Audit/Gidney2025/70_Gidney2025.qppm"), "powerProductRelease")
+release = gadget(read("Audit/Gidney2025/Gidney2025.qppm"), "powerProductRelease")
 expr = re.search(r"prepare \|Y\+> -> anc\[([^\]]+)\]", release).group(1)
 uses = [(i, s, nat(expr, {"k": 3, "i": i, "S": s}))
         for i in range(3) for s in range(1, 2 ** (3 - 1 - i))]
@@ -74,7 +77,7 @@ assert (0, 1, 6) in uses and (1, 1, 6) in uses
 results["ppm_ancilla_collision"] = dict(expression=expr, k=3, first_preparation_per_trip=uses)
 
 # The primitive seam decoder starts before the final round produces its inputs.
-probe = gadget(read("Examples/Primer/01_primer.sysprog"), "probe")
+probe = gadget(read("Examples/Primer/primer.sysprog"), "probe")
 loop = re.search(r"for 0 <= rv_s < (\d+) every (\d+) ns:", probe)
 rounds, period = map(int, loop.groups())
 last_measure = re.search(r"@(\d+) ns  measure  basis=X[^\n]*-> syndrome\[rv_s\*2 \+ 169\]", probe)
@@ -86,7 +89,7 @@ assert start == 4950 and finish == 13350 and start < finish
 results["decode_before_production"] = dict(decoder_start_ns=start, last_input_ready_ns=finish, early_by_ns=finish-start)
 
 # A loop period must be evaluated outside the scope of its own induction variable.
-pc = read("Examples/PauliCond/93_PauliCond.sysprog")
+pc = read("Examples/PauliCond/PauliCond.sysprog")
 period_expr = re.search(r"for 0 <= i < n every (.*?) ns:", pc).group(1)
 assert "i" in period_expr
 try:
@@ -100,7 +103,7 @@ results["loop_period_scope"] = dict(expression=period_expr, missing=missing,
     actual_active_iteration_duration_ns=25)
 
 # The magic port is rebased by the loop, but its newly allocated factory work is not.
-cx = gadget(read("Audit/CainXu2026/80_CainXu2026.sysprog"), "qclaInitG")
+cx = gadget(read("Audit/CainXu2026/CainXu2026.sysprog"), "qclaInitG")
 magic = re.search(r"ancilla\[([^\]]+)\] request_magic[^\n]*with ancilla\[([^\]]+)\]", cx)
 port, work = magic.groups()
 assert "k" in port and "k" not in work
@@ -110,7 +113,7 @@ results["factory_workspace_reuse"] = dict(port=port, workspace=work,
     repeated_indices_at_k0_and_k1=work_hi-work_lo+1)
 
 # The emitted Z seam instead measures physical X on the Z representative's support.
-qec = read("Audit/CainXu2026/80_CainXu2026.qec")
+qec = read("Audit/CainXu2026/CainXu2026.qec")
 assert "stab    Z[0]Z[3]" in qec
 assert "merge Z[LogicData[qz + k + 1][0]] Z[LogicalAncilla[k*21][0]]" in qec
 assert "CNOT  ancilla[k*8685 + rv_s*2 + 55], data[(qz + k + 1)*9]" in cx
@@ -122,7 +125,7 @@ results["merge_wrong_pauli"] = dict(requested="Z0 Z1 Z2", emitted="X0 X1 X2",
     anticommutes_with_declared_stabilizer="Z0 Z3")
 
 # The printed magic count captures powerProduct's loop binder as the prime index.
-g25 = read("Audit/Gidney2025/70_Gidney2025.qppm")
+g25 = read("Audit/Gidney2025/Gidney2025.qppm")
 gloop_spec = g25.split("spec gLoop1:", 1)[1].split("\nspec ", 1)[0]
 magic_expr = re.search(r"magicT:\s*([^,}\n]+)", gloop_spec).group(1)
 claimed = nat(magic_expr, {"W1": 1, "w1": 3, "i": 0, "D": 2})
@@ -132,7 +135,7 @@ results["magic_count_undercount"] = dict(expression=magic_expr, declared=claimed
     powerProduct_T_states_alone=lower_bound)
 
 # Source-only w=1 witness. T=Tbar=0 removes all table-controlled phase corrections.
-ge = read("Audit/GidneyEkera2021/60_GE2021.prog")
+ge = read("Audit/GidneyEkera2021/GE2021.prog")
 assert "powerProduct((w//2), addrBase," in ge
 assert "CX(addrBase, ppBase + 1)" in gadget(ge, "powerProduct")
 assert "0 < W  ∧  0 < w" in ge.split("spec ge2021Unlookup:", 1)[1]
@@ -174,7 +177,7 @@ results["ge2021_w1_dirty_workspace"] = dict(dirty_q2_probability=round(dirty, 12
 
 # CainXu: evaluate all numerical top-level requires clauses, including cxLayout.
 # These are explicit arithmetic witnesses, not a replacement for the source parser.
-cain_prog = read("Audit/CainXu2026/80_CainXu2026.prog")
+cain_prog = read("Audit/CainXu2026/CainXu2026.prog")
 assert "tSize = 2^W  ∧  0 < W" in cain_prog
 assert "runBase + ((bits + gSep - 1)//gSep)*pieceLen, 1, gSep, pieceLen + 1" in cain_prog
 p = dict(bits=5, cm=1, N=15, Ninv=15, pBase=0, wBase=14, ancZone=28,

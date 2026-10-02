@@ -59,7 +59,7 @@ does retain those superpositions. Neither is advertised as the complete Shor out
 1. **GE duplicate draft specification.** The draft included the canonical file and then
    redeclared `gIdealIQFTRead`. The checked parser rejected the expanded program, while the
    old spec extractor could select the first block and silently ignore the draft change.
-   The approved split moves common declarations to `60_GE2021.shared.prog`; the canonical
+   The approved split moves common declarations to `GE2021.shared.prog`; the canonical
    wrapper and requested draft each supply one explicit IQFT-read spec. Checked parsing and
    declaration comparisons establish identical canonical program/gadgets/definitions/specs
    modulo spec declaration order. The exact requested draft is now a valid checked target.

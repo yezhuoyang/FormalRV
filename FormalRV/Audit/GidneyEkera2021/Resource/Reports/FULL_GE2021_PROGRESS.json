@@ -1,0 +1,1334 @@
+{
+ "recorded_at": "2026-09-25T19:01:23.646336+00:00",
+ "status": "FULL_BODY_WALKED_REFUSED_RUNTIME",
+ "full_body_admitted": false,
+ "formal_proof": false,
+ "canonical_source_modified": false,
+ "source_variant": "GE2021 RSA2048 with explicit approximate Clifford+T rotations and charged encoded outcome memory",
+ "files": {
+  "compiler\\_scratch\\three_paper_pipeline\\physical_ge2021\\GE2021.prog": {
+   "sha256": "bc6db9e0ca1d5db7c68dfc3fa96c1a5828af4fda78575eaf2a3ecf0c1d74bde9",
+   "bytes": 1171
+  },
+  "compiler\\_scratch\\three_paper_pipeline\\physical_ge2021\\GE2021.shared.prog": {
+   "sha256": "0ea3ab2aad41ba4eb3c2870c848c2c54bf7ee3a1f13de552b38d769049d07609",
+   "bytes": 134795
+  },
+  "compiler\\_scratch\\three_paper_pipeline\\physical_ge2021\\GE2021.qppm": {
+   "sha256": "feae0a0c3ae9d5a70fd3f646138e07ca0fe86d9ca920d9427b8aa073f6f68936",
+   "bytes": 322391
+  },
+  "compiler\\_scratch\\three_paper_pipeline\\physical_ge2021\\GE2021.qec": {
+   "sha256": "652e8b45aa2361ad8bd599c703b9fee4abcde50fae977d6a32478290f24bebd0",
+   "bytes": 2477914
+  },
+  "compiler\\_scratch\\three_paper_pipeline\\physical_ge2021\\input.machine": {
+   "sha256": "15383e4ad2c9993bdfad74cd316119a82beedb5afb24e178ce2ca8438d4d65aa",
+   "bytes": 1078
+  },
+  "compiler\\_scratch\\three_paper_pipeline\\physical_ge2021\\input.sysspec": {
+   "sha256": "3524e6dea6c9787104947c79ad330c3cc269401c8537efdbb532c528788acb2d",
+   "bytes": 60228
+  },
+  "compiler\\_scratch\\three_paper_pipeline\\physical_ge2021\\execution.inputs": {
+   "sha256": "624fd1fe2fb9c321d42d9ea765a708125acf4d2ce38e03ffff09f302f6cdbaa9",
+   "bytes": 2831
+  },
+  "compiler\\_scratch\\three_paper_pipeline\\physical_ge2021\\execution_provenance.json": {
+   "sha256": "06aaf0ff3de5ad5c6ba95e6d06bee96a064833acf0093e3ff9d41b1571508cf5",
+   "bytes": 3871
+  },
+  "compiler\\_scratch\\three_paper_pipeline\\physical_ge2021\\rotation_budget.json": {
+   "sha256": "30ab3b1e6b5d2bf28fda9544eb9fe9ed6a8503aa6612fcbc4deddca9ddcc6883",
+   "bytes": 575
+  }
+ },
+ "component_methods_passed": 37,
+ "focused_vm_methods_passed": 72,
+ "full_vm_discovery": {
+  "methods": 942,
+  "failure_entries": 19,
+  "error_entries": 14,
+  "status": "FAIL"
+ },
+ "audit_layout": {
+  "status": "FAIL",
+  "unrelated_missing_binding": "FormalRV/Examples/Shor/Shor_LP2.qppm"
+ },
+ "compiler_runtest": "PASS",
+ "inverse_contract_test": "PASS",
+ "old_ge_qec_compaction_comparison": {
+  "status": "PASS",
+  "old_sha256": "506b2ded3516ed38276fb72abb9366a89b70b722f980a4fabd5d8809e07e9b85",
+  "new_sha256": "506b2ded3516ed38276fb72abb9366a89b70b722f980a4fabd5d8809e07e9b85",
+  "bytes": 585392
+ },
+ "fresh_owner_continuation": {
+  "recorded_at": "2026-09-25T00:33:07.183764+00:00",
+  "status": "FULL_COMPACTED_AST_RENDERING",
+  "full_body_admitted": false,
+  "formal_proof": false,
+  "canonical_source_modified": false,
+  "active_system_receipt": "compiler/_scratch/three_paper_pipeline/physical_ge2021/full_render_cache/system.json",
+  "active_exec_session": 9800,
+  "observed_pid": 48912,
+  "scoped_cache_complete_compiler_regression": "PASS",
+  "scoped_cache_compiler_log": "compiler/_scratch/three_paper_pipeline/occurrence_compiler_regression.log",
+  "scoped_cache_integration": {
+   "methods": 72,
+   "passes": 71,
+   "errors": 1,
+   "reason": "One 60-second compiler timeout; no assertion failure",
+   "log": "compiler/_scratch/three_paper_pipeline/occurrence_focused_vm_regression.log"
+  },
+  "routing_dag_structural_controls": 13689,
+  "routing_dag_depth": 32,
+  "routing_artifact_controls": "compiler/_scratch/three_paper_pipeline/physical_ge2021/routing_artifacts/receipt.json",
+  "rotation_component_timeout": "compiler/_scratch/three_paper_pipeline/physical_ge2021/rotation_component_control/scoped_only_timeout.json",
+  "provisional_scratch_changes": "Performance fixes promoted to normal compiler. Checkpoint resume drivers remain diagnostic tools; full renderer/native VM outcome pending.",
+  "missing": [
+   "Complete SysProg compilation",
+   "Full native VM body outcome"
+  ],
+  "compiler_sha256": "1915b0ce628a270d8bcfdd831a0f0a7eda89a25428020699d2c041655750d945",
+  "exact_equality_and_structural_scope_cache": {
+   "focused_compiler_suites": 6,
+   "status": "PASS",
+   "rotation_control_before_seconds": 471.0016705,
+   "rotation_control_after_seconds": 270.5514309,
+   "rotation_control_byte_identical": true,
+   "rotation_sysprog_sha256": "30e39eac940cdbe2350cdb934cb50d6ead42ace0ebf397146ab22d2b14d47b05",
+   "prior_timeout_integration_rerun": "PASS under original 60-second compile limits",
+   "log": "compiler/_scratch/three_paper_pipeline/quick_span_regression.log",
+   "timing_context": "Observed wall times during concurrent host work; not an isolated benchmark."
+  },
+  "preparation_export_fix": {
+   "cause": "prepareYReturn call arguments omitted caller rv_pabase and rv_synbase frames",
+   "vm_storage_checks_modified": false,
+   "focused_frame_controls": {
+    "native_validated": 16,
+    "literal_all_taken_bounded": 16,
+    "codes": 2,
+    "machines": 4,
+    "variants": [
+     "inline",
+     "outlined"
+    ]
+   },
+   "receipt": "compiler\\_scratch\\three_paper_pipeline\\physical_ge2021\\frame_controls\\receipt.json",
+   "physical_rotation_changed_call_lines": 16,
+   "physical_rotation_other_lines_changed": false,
+   "component_vm_result": {
+    "scope": "Native compiler re-render of complete physical rotation component AST; not full GE2021.",
+    "actual": {
+     "status": "ERROR",
+     "mode": "resource-only-upper-bound",
+     "source": "C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\three_paper_pipeline\\physical_ge2021\\rotation_component_control\\frame.sysprog",
+     "code": "GADGET_PROFILE_NOT_ADMITTED",
+     "message": "geSynthT ancilla_bandwidth conservative upper bound: reservation 1057 exceeds limit 20",
+     "line": 16712,
+     "cpu_seconds": 60.156,
+     "source_sha256": "2d89a85faf793b0d8f1963d0f1f89ebc5d71dc89d9d640df973592d460b2f482",
+     "evaluator_sha256": "b57bf8cd0069b3dc7e04dbc185db3d91f2d33252c5adedd6bfbe5e5415619749",
+     "evaluator_wall_seconds": 80.457024,
+     "execution_inputs": "C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\three_paper_pipeline\\physical_ge2021\\execution.inputs",
+     "execution_inputs_sha256": "624fd1fe2fb9c321d42d9ea765a708125acf4d2ce38e03ffff09f302f6cdbaa9"
+    },
+    "exit_code": 2
+   }
+  },
+  "final_focused_compiler_suites": {
+   "count": 8,
+   "status": "PASS",
+   "log_prefix": "compiler/_scratch/three_paper_pipeline/final_"
+  },
+  "factory_capacity_diagnostic": {
+   "scope": "Single factory-contract diagnostic; not GE2021 body admission.",
+   "machine_sha256": "15383e4ad2c9993bdfad74cd316119a82beedb5afb24e178ce2ca8438d4d65aa",
+   "program_sha256": "e85c2419523884d9eed12087360bb3deeb8ac4abc9f599ce1e7bdadaaed3c1a3",
+   "native": {
+    "status": "ERROR",
+    "mode": "resource-only-upper-bound",
+    "source": "C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\three_paper_pipeline\\physical_ge2021\\factory_contract_control\\factory.sysprog",
+    "code": "CAPACITY_NOT_ADMITTED",
+    "message": "ancilla_bandwidth: reservation 1057 exceeds limit 20",
+    "line": 0,
+    "cpu_seconds": 0.0,
+    "source_sha256": "e85c2419523884d9eed12087360bb3deeb8ac4abc9f599ce1e7bdadaaed3c1a3",
+    "evaluator_sha256": "b57bf8cd0069b3dc7e04dbc185db3d91f2d33252c5adedd6bfbe5e5415619749",
+    "evaluator_wall_seconds": 0.112346
+   },
+   "native_exit_code": 2,
+   "literal": {
+    "status": "REFUSED",
+    "actual": {
+     "code": "SERVICE_CAPACITY",
+     "message": "ancilla_bandwidth: demand 1057 exceeds 20 qubits/us",
+     "line": 10,
+     "time_ns": 36800,
+     "call_stack": [],
+     "resource": "ancilla_bandwidth",
+     "required": 1057,
+     "capacity": 20,
+     "contributors": [
+      10
+     ]
+    }
+   },
+   "workspace_qubits": 142688,
+   "duration_ns": 135000,
+   "required_ancilla_bandwidth_ceiling": 1057,
+   "machine_ancilla_bandwidth": 20
+  },
+  "corrected_compiler_vm_integration": {
+   "methods": 72,
+   "status": "PASS",
+   "wall_seconds": 115.096,
+   "log": "compiler/_scratch/three_paper_pipeline/corrected_focused_vm_regression.log"
+  },
+  "preparation_frame_integration": {
+   "methods": 2,
+   "status": "PASS",
+   "wall_seconds": 3.401,
+   "log": "compiler/_scratch/three_paper_pipeline/preparation_frame_integration.log",
+   "negative_control": "Removing the caller ancilla frame is still refused with GUARD_RETURNS_STORAGE"
+  },
+  "corrected_complete_compiler_regression": {
+   "status": "PASS",
+   "log": "compiler/_scratch/three_paper_pipeline/corrected_compiler_regression.log",
+   "sha256": "9778274743dd12ca203e1355a5a2fae1bb2125882947c05364d84ce97ded7860"
+  },
+  "corrected_unchanged_artifact_controls": {
+   "count": 3,
+   "byte_identical": true,
+   "receipt": "compiler/_scratch/three_paper_pipeline/physical_ge2021/corrected_artifacts/receipt.json"
+  },
+  "hash_only_replay": {
+   "before_cpu_seconds": 0.485,
+   "after_cpu_seconds": 0.563,
+   "artifact_equal": true,
+   "speedup_claimed": false,
+   "receipt": "compiler/_scratch/three_paper_pipeline/physical_ge2021/hash_replay/receipt.json"
+  },
+  "scoped_occurrence_replay": {
+   "queries": 30,
+   "before_cpu_seconds": 20.687,
+   "after_cpu_seconds": 0.688,
+   "artifact_equal": true,
+   "receipt": "compiler/_scratch/three_paper_pipeline/physical_ge2021/occurrence_replay/receipt.json"
+  },
+  "substitution_diagnosis": {
+   "original_run_retained": false,
+   "phase": "geSemiclassicalWindow lowering",
+   "stack": "compiler/_scratch/three_paper_pipeline/physical_ge2021/corrected_frame_run/semiclassical_stack.log",
+   "isolated_literal_comparisons": 108900,
+   "identity_preserving_component_seconds": 125.1291473,
+   "identity_preserving_component_sha256": "2d89a85faf793b0d8f1963d0f1f89ebc5d71dc89d9d640df973592d460b2f482",
+   "component_byte_equal_to_fixed_export": true,
+   "comparison_receipt": "compiler/_scratch/three_paper_pipeline/physical_ge2021/structural_substitution_full/system.json",
+   "comparison_exec_session": 53515,
+   "comparison_pid": 53596,
+   "structural_substitution_component": {
+    "wall_seconds": 124.7782142,
+    "byte_equal_to_fixed_export": true,
+    "sysprog_sha256": "2d89a85faf793b0d8f1963d0f1f89ebc5d71dc89d9d640df973592d460b2f482",
+    "vm_result": "GADGET_PROFILE_NOT_ADMITTED: geSynthT ancilla_bandwidth 1057 exceeds 20",
+    "receipt": "compiler/_scratch/three_paper_pipeline/physical_ge2021/rotation_component_control/structural_substitution.json"
+   },
+   "superseded_receipt": "compiler\\_scratch\\three_paper_pipeline\\physical_ge2021\\corrected_frame_run\\system.json",
+   "full_readout_lowering_cpu_seconds": 64.094,
+   "checkpoint": "compiler\\_scratch\\three_paper_pipeline\\physical_ge2021\\structural_substitution_full\\semiclassical_checkpoint.json",
+   "integration": {
+    "methods": 72,
+    "status": "PASS",
+    "seconds": 90.154,
+    "log": "compiler/_scratch/three_paper_pipeline/structural_substitution_focused_vm_regression.log"
+   },
+   "complete_compiler_regression": {
+    "status": "PASS",
+    "log": "compiler/_scratch/three_paper_pipeline/structural_substitution_compiler_regression.log",
+    "sha256": "7e7ed9b8d720854f7d4454d8f3cb59ee827a6739b4a194c441b6336d9a2aa1e6"
+   },
+   "full_preoutline_checkpoint": "compiler/_scratch/three_paper_pipeline/physical_ge2021/structural_substitution_full/full_system_checkpoint.json",
+   "promoted": true,
+   "production_oracle_log": "compiler/_scratch/three_paper_pipeline/promoted_substitution_regression.log"
+  },
+  "backend_diagnosis": {
+   "scope_probe_cpu_seconds": {
+    "ordinary": 151.172,
+    "pass_owned_syntax_cache": 35.359
+   },
+   "probe_scope": "Same cuccaroMAJ from complete pre-outline checkpoint; diagnostic only.",
+   "checkpoint_resume_receipt": "compiler/_scratch/three_paper_pipeline/physical_ge2021/full_render_cache/system.json",
+   "resume_exec_session": 9800,
+   "resume_pid": 48912,
+   "exact_component_control": "compiler/_scratch/three_paper_pipeline/physical_ge2021/render_cache_control/receipt.json",
+   "status": "RUNNING",
+   "full_body_result": false,
+   "exact_component_byte_equal": true,
+   "exact_component_sha256": "2d89a85faf793b0d8f1963d0f1f89ebc5d71dc89d9d640df973592d460b2f482",
+   "checkpoint_helper_state": "Restored extraction and maintenance helper spans/formals from pre-outline AST; first deficient replay explicitly failed and was superseded.",
+   "scope_identity_memo": {
+    "status": "PASS",
+    "unaryQROMSegCoh_cpu_seconds": 2.156,
+    "controls": "Shared depth-32, 20000 offsets, changed scopes, empty bodies, file isolation, negative literals, 23 negative structural/printing controls, 200 expression-sharing literal comparisons.",
+    "log": "compiler/_scratch/three_paper_pipeline/physical_scope_cache_tests.log",
+    "promoted": true
+   },
+   "bounded_scope_memo": {
+    "status": "PASS",
+    "readout_probe_cpu_seconds": 3.313,
+    "complete_initial_scope_cpu_seconds": 18.875,
+    "readout_in_complete_scope_cpu_seconds": 2.172,
+    "retention_per_hash_bucket": 32,
+    "independent_collision_controls": 96,
+    "escaped_scope_refusals": 96,
+    "existing_scope_and_expression_controls": "PASS",
+    "promoted": true,
+    "log": "compiler/_scratch/three_paper_pipeline/bounded_scope_cache_tests.log",
+    "collision_log": "compiler/_scratch/three_paper_pipeline/bounded_scope_collision_tests.log"
+   },
+   "outlined_checkpoint_receipt": "compiler/_scratch/three_paper_pipeline/physical_ge2021/resumed_full_v4/checkpoints.json",
+   "pure_export_memos": {
+    "status": "EXACT_COMPONENT_PASS_FULL_RUN_PENDING",
+    "scalar_names_cpu_seconds": 8.735,
+    "uses": [
+     "scope free names",
+     "exact canonical-body memo",
+     "scalar names",
+     "header-span size/free names"
+    ],
+    "counts_and_binding_selection_changed": false,
+    "promoted": true
+   },
+   "full_compaction": {
+    "status": "PASS",
+    "cpu_seconds": 64.516,
+    "singleton_bindings": 30961,
+    "checkpoint": "compiler/_scratch/three_paper_pipeline/physical_ge2021/full_export_region/compacted_checkpoint.json"
+   },
+   "region_interning": {
+    "literal_comparisons": 200,
+    "scope_collision_refusals": 96,
+    "component_byte_equal": true,
+    "log": "compiler/_scratch/three_paper_pipeline/region_sharing_tests.log",
+    "promoted": true
+   },
+   "render_name_memo": {
+    "status": "PASS",
+    "printer_byte_comparisons": 484,
+    "scope_negative_controls": 23,
+    "component_byte_equal": true,
+    "promoted": true,
+    "log": "compiler/_scratch/three_paper_pipeline/render_name_cache_tests.log"
+   }
+  },
+  "identity_scope_complete_compiler_regression": {
+   "status": "PASS",
+   "log": "compiler/_scratch/three_paper_pipeline/final_scope_compiler_regression_retry.log",
+   "sha256": "ea19d1bd4dbc3675716b16fe22f196bf4dbf6a2c2a623517c7b2bbf0bd5a1e8b"
+  },
+  "ordinary_final_export_component": {
+   "status": "PASS",
+   "wall_seconds": 61.9043038,
+   "sha256": "2d89a85faf793b0d8f1963d0f1f89ebc5d71dc89d9d640df973592d460b2f482",
+   "byte_identical": true,
+   "receipt": "compiler/_scratch/three_paper_pipeline/physical_ge2021/rotation_component_control/final_export.json",
+   "native_vm": "GADGET_PROFILE_NOT_ADMITTED: geSynthT ancilla_bandwidth 1057 exceeds 20; component only"
+  },
+  "pure_export_candidate_complete_regression": {
+   "status": "INCOMPLETE_FIXTURE_COPY",
+   "reason": "Scratch project did not include bin/main.exe and bin/export_lean.exe build rules. Completed tests are retained in log, but this is not a complete-suite pass.",
+   "log": "compiler/_scratch/three_paper_pipeline/export_cache_compiler_regression.log"
+  },
+  "final_backend_complete_regression": {
+   "status": "PASS",
+   "log": "compiler/_scratch/three_paper_pipeline/final_backend_compiler_regression.log",
+   "exec_session": 18128,
+   "sha256": "f5c5bbca81d5eb062c9dfd2656d09d1820398abf1fc6b0a502302eb2f813c87e"
+  },
+  "lowering_compiler_sha256": "1915b0ce628a270d8bcfdd831a0f0a7eda89a25428020699d2c041655750d945",
+  "active_backend_sha256": "55496b6d25eccb6aa1a6d7392f93e3f9f999c86bd0dd9774eebf6ef2b96b56ba",
+  "freeze_verification": "compiler/_scratch/three_paper_pipeline/physical_ge2021/final_freeze_verification.json",
+  "audit_layout": {
+   "status": "FAIL_PREEXISTING_UNRELATED",
+   "error": "Missing bound program: FormalRV.Audit.CompilationApproximation_2026_09_05.StructuralNparHCorpus -> FormalRV/Examples/Shor/Shor_LP2.qppm",
+   "log": "compiler/_scratch/three_paper_pipeline/final_audit_layout.log"
+  },
+  "final_production_compiler": {
+   "path": "compiler/_build_three_paper_preflight/default/bin/qec_sys.exe",
+   "sha256": "00810bb81001db8d86886e166e2f336776916abbfa9b612692d43394f10418f6"
+  },
+  "final_backend_focused_vm_regression": {
+   "status": "PASS",
+   "methods": 72,
+   "wall_seconds": 370.985,
+   "log": "compiler/_scratch/three_paper_pipeline/final_backend_focused_vm_regression.log",
+   "sha256": "929c7e55f5568abfe0114f5fa321053d1ec8a588a1a595c200f3b6c74fb6879a",
+   "cli_source_equals_production": true,
+   "compiler_exe_sha256": "c56c1c0c3c9e8c9b858d4b771f87312902394d633ab6585e5e3942d7d50726fb",
+   "link_note": "Production CLI source linked against frozen ge_render_trial library; only R2 diagnostic snapshot hook differs from production."
+  }
+ },
+ "claude_continuation": {
+  "recorded_at": "2026-09-25T19:01:23.646336+00:00",
+  "status": "FULL_BODY_WALKED_REFUSED_RUNTIME",
+  "full_body_walked": true,
+  "full_body_admitted": false,
+  "formal_proof": false,
+  "canonical_source_modified": false,
+  "scratch_only": true,
+  "refusal": {
+   "code": "PROGRAM_BUDGET",
+   "quantity": "runtime",
+   "runtime_upper_bound_ns": "1951929983771975562804",
+   "largest_representable_limit_ns": "4000000000000000000"
+  },
+  "measured_totals": {
+   "peak_qubits": 23186782,
+   "initial_data_qubits": 11512368,
+   "max_parallel_gates": 5759572,
+   "factories": 1,
+   "decoders": 15823,
+   "classical_data_bandwidth_bits_per_us": 78624000,
+   "qubit_routing_bandwidth_qubits_per_us": 1677238,
+   "ancilla_bandwidth_qubits_per_us": 34557432
+  },
+  "tight_admission": {
+   "gadget_contracts_tightened": 230,
+   "admitted_except_runtime": true,
+   "compile_wall_s": 734,
+   "vm_wall_s": 555
+  },
+  "loose_measurement_vm_wall_s": 648,
+  "source_variant": "staged candidate with exact paired main-loop restructuring (pair_rewrite.py)",
+  "hashes": {
+   "shared_prog": "30b46b1834e66e345e9ca29ff2d65fef6e5c854ea90c30e05f4bb6263277b118",
+   "staged_shared_prog": "0ea3ab2aad41ba4eb3c2870c848c2c54bf7ee3a1f13de552b38d769049d07609",
+   "qppm": "a0fc2dba3bd0eaa694f93c70fc11ce45784959a37c6d18ec8bdfc463ea88111c",
+   "loose_sysprog": "edb3ef72d4a0caff51bbc85546c7d381f469b7560c7ae97fd720198708937ec0",
+   "tight_sysprog": "897cee16f1b698aed954fdc11d2835035bd5f0605ea6290dacb7b9c992cc515a",
+   "execution_inputs": "624fd1fe2fb9c321d42d9ea765a708125acf4d2ce38e03ffff09f302f6cdbaa9",
+   "vm_source_v30": "d12cccf3e17f2dd03d2050d9ddaf1c0d87d93b60db27753ffeba7bf764675595"
+  },
+  "compiler": {
+   "tree": "compiler/_scratch/ge_perf_tree2",
+   "flags": [
+    "FORMALRV_COLLECT_SUMMARY=1",
+    "FORMALRV_CONSERVATIVE_IDLE_CLOCK=1",
+    "FORMALRV_PARALLEL_IDLE=1"
+   ],
+   "outline_preparations": false,
+   "known_test_failures_with_parallel_idle": [
+    "system_surgery (pins serial idle formula)",
+    "transfer_protocol (fixture gate contract 8 < 16)"
+   ]
+  },
+  "vm": {
+   "binary": "compiler/_scratch/vm_bigint/frozen/resource_vm_bigint_v30.exe",
+   "differential_vs_v20": {
+    "v21": "1312/1312",
+    "v24": "1314/1314",
+    "v25": "1314/1314",
+    "v26": "1314/1314",
+    "v27": "1314/1314",
+    "v28": "1314/1314",
+    "v29": "1314/1314",
+    "v30": "1314/1314"
+   },
+   "unit_modules": "same 25 pinned failures as v19 (v24, v25, v28, v29, v30)",
+   "lookup_repro_depth10": {
+    "v20_wall_s": 2631,
+    "v24_wall_s": 23,
+    "identical": true
+   }
+  },
+  "runtime_diagnosis": [
+   "surfaceRound: about 30 sequential stabilizer waves, 53,760 ns per round",
+   "lookup writes 2048 bits serially per leaf, 34,273,361 ns per bit",
+   "one factory in use at a time"
+  ],
+  "evidence": [
+   "compiler/_scratch/ge_cp_repro/pairs_loose3/vm_v30.json",
+   "compiler/_scratch/ge_cp_repro/pairs_loose3/measured_v30.txt",
+   "compiler/_scratch/ge_cp_repro/pairs_tight_v30/vm_admit.json",
+   "compiler/_scratch/ge_cp_repro/pairs_tight_v30/measured_admit.txt",
+   "compiler/_scratch/ge_cp_repro/tight_v30",
+   "compiler/_scratch/vm_bigint/differential_v30.log"
+  ]
+ },
+ "claude_continuation_stage1": {
+  "recorded_at": "2026-09-26T00:07:46.674515+00:00",
+  "status": "FULL_BODY_ADMITTED_SCRATCH_CONTRACT_MODE",
+  "full_body_admitted": true,
+  "admission_scope": "scratch candidate, scratch compiler flags, contracts derived bottom-up from the program's own measured demand; program runtime budget and extension capacities are loose placeholders; not a paper-level claim",
+  "formal_proof": false,
+  "canonical_source_modified": false,
+  "scratch_only": true,
+  "runtime_upper_bound_ns": "1593572582212171917",
+  "peak_qubits": 23160094,
+  "service_reservations": {
+   "max_parallel_gates": 5961878,
+   "factories": 1,
+   "decoders": 15814,
+   "classical_data_bandwidth_bits_per_us": 78624000,
+   "qubit_routing_bandwidth_qubits_per_us": 74,
+   "ancilla_bandwidth_qubits_per_us": 46050368
+  },
+  "gadget_contracts_tightened": 230,
+  "runtime_progression_ns": {
+   "fix4_before": "15300000000000000000",
+   "cx_fusion_plus_rounds_d": "8511814648643553009",
+   "cx_fusion_plus_no_rounds_sensitivity": "8455733828099665809",
+   "cx_cz_fusion": "1915323451259387217",
+   "cx_cz_fusion_local_layered_y_encoder": "1593572582212171917"
+  },
+  "compiler": {
+   "tree": "compiler/_scratch/ge_perf_tree2",
+   "build_dir": "_build_enc",
+   "r1_flags": [
+    "FORMALRV_FUSE_CX=1",
+    "FORMALRV_FUSE_CZ=1"
+   ],
+   "r2_flags": [
+    "FORMALRV_LOCAL_CHECKS=1",
+    "FORMALRV_TIGHT_DIVISION=1",
+    "FORMALRV_COLORED_ROUNDS=1",
+    "FORMALRV_CONCURRENT_EXTRACT=1",
+    "FORMALRV_COLLECT_SUMMARY=1",
+    "FORMALRV_CONSERVATIVE_IDLE_CLOCK=1",
+    "FORMALRV_PARALLEL_IDLE=1",
+    "FORMALRV_TRANSVERSAL_READ=1",
+    "FORMALRV_LOCAL_ENCODER=1"
+   ],
+   "new_qec_statement": "prepare |+> -> LogicalAncilla[k,k+1) (transversal H, then d rounds; approved)",
+   "fused_sites": {
+    "cx": 80,
+    "cz": 2,
+    "symbolic_separation_obligations": 82
+   },
+   "tests": "test/fused_cx.ml: fused and unfused CNOT/CZ Choi channels exact (5.6e-17); |+> d-round and layered |Y+> states on surface d3 and Steane"
+  },
+  "vm": {
+   "binary": "compiler/_scratch/vm_bigint/frozen/resource_vm_bigint_v31.exe",
+   "change": "Split_loop on an abstracted call argument routed to the documented exact per-trip fallback",
+   "differential_vs_v20": "1314/1314",
+   "unit_modules": "same 25 pinned failures as v19..v30"
+  },
+  "hashes": {
+   "qppm": "a0fc2dba3bd0eaa694f93c70fc11ce45784959a37c6d18ec8bdfc463ea88111c",
+   "fused_qec": "f4e8396ff4751fc1756fd87285463cf58effbee6f53ce54e04c8a6db59ea8d22",
+   "tight_sysprog": "67118217b7fa64584dc94f731477a0dfa7a4c0252dd8e653ba426e99b2c4991e",
+   "tight_sysspec": "e7688924950af81cace070be0fe94bc1520979c178e8f69c11522536e191faa2",
+   "machine": "b66c9980ae65205f46eed56f614a7d1a66d7f6c9ec25e4d433a365c3820a0cf5",
+   "execution_inputs": "624fd1fe2fb9c321d42d9ea765a708125acf4d2ce38e03ffff09f302f6cdbaa9",
+   "vm_source_v31": "24b49e9b41885ebf79ca9f441504e72edb93320a5f0129de19be860e2e237f3e"
+  },
+  "evidence": [
+   "compiler/_scratch/ge_cp_repro/pairs_fuse_enc/tight/vm_admit.json",
+   "compiler/_scratch/ge_cp_repro/pairs_fuse_enc/measured.txt",
+   "compiler/_scratch/ge_cp_repro/pairs_fuse_enc/spans.txt",
+   "compiler/_scratch/ge_cp_repro/pairs_fuse_cz/vm.json",
+   "compiler/_scratch/ge_cp_repro/pairs_fuse_d/vm.json",
+   "compiler/_scratch/vm_bigint/differential_v31.log",
+   "compiler/_scratch/vm_bigint/vmtests_v31.log"
+  ],
+  "remaining_dominant_terms": [
+   "lookup: 2^w leaves x W fused CX writes (1.42e12 ns per lookup); needs the approved fan-out",
+   "unlookup: W calls of maskedPhaseFlips (1.40e12 ns per unlookup); needs the approved record parity",
+   "runway addition 1.36e11 ns per window: T/S corrections, one factory"
+  ],
+  "next": [
+   "record parity (approved language addition; scratch only per formalrv-9b agreement)",
+   "fan-out with the approved symbolic-arity product",
+   "merge-round and decode-hold artifacts; factory concurrency"
+  ]
+ },
+ "claude_continuation_stage1b_record_parity": {
+  "recorded_at": "2026-09-26T00:42:30.167622+00:00",
+  "status": "FULL_BODY_ADMITTED_SCRATCH_CONTRACT_MODE",
+  "scope": "scratch candidate cand_parity (inline parity grid: scratch-only deviation from the agreed separate maskedPhaseParity gadget, not proof-covered); same flags as stage 1 plus the record-parity construct; contracts derived from measured demand; loose program runtime budget and extension capacities",
+  "runtime_upper_bound_ns": "888163023965730957",
+  "peak_qubits": 23160094,
+  "gadget_contracts_tightened": 229,
+  "per_window_ns": {
+   "lookup": "1.416e12",
+   "unlookup": "7.555e9 (was 1.400e12)",
+   "runway_addition": "1.361e11"
+  },
+  "construct": "when XOR i < n . (c[e] AND P): body  ->  .qppm parity m[d] <- ...; .qec parity c[d,d+1) <- ...; SysProg parity bits=N ... (VM v32)",
+  "evidence_checks": [
+   "parity_rewrite_check.py: 394240 phase evaluations exact",
+   "test/fused_cx.ml check_parity: 64 table/input cases, 512 branches, R1->R2 simulated",
+   "ppmc byte-identical on the unmodified candidate",
+   "VM v32 differential vs v20 1314/1314; unit tests same 25 failures"
+  ],
+  "hashes": {
+   "shared_prog": "720ac6ad80214bf7aff00dc5952e0c5ad6719e06ef7493669cca5177c5a56a89",
+   "qppm": "e253dec6d191a01ac0ce15784e6a01c03ca8c2f98244f017fa9670bf860be825",
+   "qec": "467f2f3849f884bc1effab9e5dc3ca4797418d8a8a9bec298ff9247786e34fd1",
+   "tight_sysprog": "2687a533490382901c48495dc0054b176500e903487d1ad4956c9e330e858350",
+   "tight_sysspec": "56189a5f83f048494bc72a7a093648f3dc2e4119f0b34701887ad2a7565bdf31",
+   "vm_source_v32": "c007cd68eb4f10cd9981dea77c99d2a4a28e84b8755dc77a0c5ab1b9226180e9"
+  },
+  "evidence": [
+   "compiler/_scratch/ge_cp_repro/pairs_parity/tight/vm_admit.json",
+   "compiler/_scratch/ge_cp_repro/pairs_parity/measured.txt",
+   "compiler/_scratch/ge_cp_repro/pairs_parity/spans.txt",
+   "compiler/_scratch/ge_cp_repro/parity_rewrite.py",
+   "compiler/_scratch/vm_bigint/differential_v32.log"
+  ],
+  "canonical_conditions_from_formalrv_9b": [
+   "separate maskedPhaseParity gadget",
+   "R1 caller-record import",
+   "ppmc/Lean when-XOR guard and .qppm parity step",
+   "after step B lands"
+  ],
+  "next": [
+   "lookup fan-out (approved symbolic-arity product)",
+   "log-depth cat-state joint check for surgery merges (owner's parallelize-generic-rule decision)"
+  ]
+ },
+ "claude_continuation_stage2_ccz_toffoli": {
+  "recorded_at": "2026-09-26T03:46:06.056317+00:00",
+  "status": "FULL_BODY_ADMITTED_SCRATCH_CONTRACT_MODE",
+  "scope": "scratch candidate cand_parity (inline parity grid: scratch-only deviation, not proof-covered); scratch compiler flags; contracts derived from measured demand on the paper-shared machine with a CCZ factory contract; loose program runtime budget and extension capacities; not a paper-level claim",
+  "runtime_upper_bound_ns": "80416473306232250",
+  "peak_qubits": 23049643,
+  "gadget_contracts_tightened": 229,
+  "runtime_progression_ns": {
+   "record_parity": "888163023965730957",
+   "cat_check": "756000000000000000 (approx.)",
+   "fan_out_fusion": "198659791741094517",
+   "ccz_state_toffolis": "162261192744008885",
+   "dead_port_readout": "123966275059499610",
+   "family_cat_tree": "85278518991909210",
+   "toffoli_without_hadamards": "80416473306232250"
+  },
+  "compiler": {
+   "tree": "compiler/_scratch/ge_perf_tree2",
+   "build_dir": "_build_tof",
+   "r1_flags": [
+    "FORMALRV_FUSE_CX=1",
+    "FORMALRV_FUSE_CZ=1",
+    "FORMALRV_FUSE_FANOUT=1",
+    "FORMALRV_FUSE_CCZ=1",
+    "FORMALRV_FUSE_TOFFOLI=1",
+    "FORMALRV_DEAD_PORT_READ=1"
+   ],
+   "r2_flags": [
+    "FORMALRV_LOCAL_CHECKS=1",
+    "FORMALRV_TIGHT_DIVISION=1",
+    "FORMALRV_COLORED_ROUNDS=1",
+    "FORMALRV_CONCURRENT_EXTRACT=1",
+    "FORMALRV_COLLECT_SUMMARY=1",
+    "FORMALRV_CONSERVATIVE_IDLE_CLOCK=1",
+    "FORMALRV_PARALLEL_IDLE=1",
+    "FORMALRV_TRANSVERSAL_READ=1",
+    "FORMALRV_LOCAL_ENCODER=1",
+    "FORMALRV_CAT_CHECK=1"
+   ],
+   "fused_sites": {
+    "toffoli": 7,
+    "fan_out_loops": 3,
+    "cx": 77,
+    "cz": 3,
+    "symbolic_separation_obligations": 90
+   },
+   "tests": "test/fused_cx.ml: CCZ (400 trajectories), Toffoli on ppmc output of CCX, MAJ, UMA, CX.CCX, CX.CCX.CX (200 each), dead-port T/Tdagger, fan-out with and without the cat tree, record parity, fused/unfused CNOT and CZ, |+> and layered |Y+> preparations"
+  },
+  "machine": "compiler/_scratch/ge_cp_repro/full_paper/paper_shared_ccz.machine (spec factory_ccz: output 2187 qubits, workspace 142688, latency 135000 ns)",
+  "vm": {
+   "binary": "compiler/_scratch/vm_bigint/frozen/resource_vm_bigint_v33.exe",
+   "change": "request_magic state=|CCZ> checked against spec factory_ccz when declared",
+   "differential_vs_v20": "1314/1314",
+   "unit_modules": "same 25 pinned failures"
+  },
+  "hashes": {
+   "qppm": "e253dec6d191a01ac0ce15784e6a01c03ca8c2f98244f017fa9670bf860be825",
+   "qec": "9d4efeb79308e70c9c31b176691f012189e5186ede55413f5aa7fd1583fea37e",
+   "tight_sysprog": "04a246b3f412379248859ab2e8f461848b38ed8b0430049d7276cfbcff59c6d0",
+   "tight_sysspec": "b6ef7167e25aa4b71fc235abae9dfe3a915ea3c474ee196ff4c23d71c2d877e5",
+   "vm_binary_v33": "c82b860fa24c63004957d0cee95d12a9373924816c84dd4363c23948f5d59e42"
+  },
+  "evidence": [
+   "compiler/_scratch/ge_cp_repro/pairs_tof/tight/vm_admit.json",
+   "compiler/_scratch/ge_cp_repro/pairs_tof/measured.txt",
+   "compiler/_scratch/ge_cp_repro/pairs_tof/spans.txt",
+   "FormalRV/Audit/GidneyEkera2021/Resource/Reports/FAITHFULNESS_LEDGER.md"
+  ],
+  "known_artifacts_remaining": [
+   "loop pitch: guard-loop branches charged together (main window loop 2.0x, multiply-add window loop 1.7x, Cuccaro chains 2x); scratch rule FORMALRV_EXCLUSIVE_BRANCHES under test",
+   "merge unit about 250 us: joint-check rounds 5.05-5.15 us with two routes each, parent extraction and idle maintenance after the merge rather than during it, two sequential decodes",
+   "Toffoli corrections charged unconditionally (6 of a MAJ's 13 merges)",
+   "merges strictly serial; one factory in use"
+  ]
+ },
+ "claude_continuation_stage2b_loop_pitch": {
+  "recorded_at": "2026-09-26T04:27:23.553224+00:00",
+  "status": "FULL_BODY_ADMITTED_SCRATCH_CONTRACT_MODE",
+  "scope": "scratch candidate cand_parity (inline parity grid: scratch-only deviation, not proof-covered); scratch compiler flags; contracts derived from measured demand on the paper-shared machine with a CCZ factory contract; loose program runtime budget and extension capacities; not a paper-level claim",
+  "runtime_upper_bound_ns": "31442891095198770",
+  "peak_qubits": 23049643,
+  "gadget_contracts_tightened": 229,
+  "runtime_progression_ns": {
+   "toffoli_without_hadamards": "80416473306232250",
+   "exclusive_branches": "71753023795842970",
+   "peel_last_program_trip": "31442891095198770"
+  },
+  "compiler": {
+   "tree": "compiler/_scratch/ge_perf_tree2",
+   "build_dir": "_build_pl",
+   "r1_flags": [
+    "FORMALRV_FUSE_CX=1",
+    "FORMALRV_FUSE_CZ=1",
+    "FORMALRV_FUSE_FANOUT=1",
+    "FORMALRV_FUSE_CCZ=1",
+    "FORMALRV_FUSE_TOFFOLI=1",
+    "FORMALRV_DEAD_PORT_READ=1"
+   ],
+   "r2_flags": [
+    "FORMALRV_LOCAL_CHECKS=1",
+    "FORMALRV_TIGHT_DIVISION=1",
+    "FORMALRV_COLORED_ROUNDS=1",
+    "FORMALRV_CONCURRENT_EXTRACT=1",
+    "FORMALRV_COLLECT_SUMMARY=1",
+    "FORMALRV_CONSERVATIVE_IDLE_CLOCK=1",
+    "FORMALRV_PARALLEL_IDLE=1",
+    "FORMALRV_TRANSVERSAL_READ=1",
+    "FORMALRV_LOCAL_ENCODER=1",
+    "FORMALRV_CAT_CHECK=1",
+    "FORMALRV_EXCLUSIVE_BRANCHES=1",
+    "FORMALRV_PEEL_LAST=1"
+   ],
+   "rules": {
+    "exclusive_branches": "R1.6 if/else guard loops with syntactically complementary brackets (hi_g = 1 - hi_e, hi_e = 1 - (...)): placement unchanged, clock advances by max(P_g, P_e); skipped inside a recursive gadget's own branches",
+    "peel_last": "program unit's outermost calling loops lowered as [lo, lo') and [lo', hi), lo' = lo + ((hi - 1) - lo)"
+   },
+   "abandoned": "FORMALRV_CONCURRENT_IDLE with idle ranges split between parents: binder-dependent ranges in cxCascade defeat the VM's trip summarization (35 GB, stopped)"
+  },
+  "machine": "compiler/_scratch/ge_cp_repro/full_paper/paper_shared_ccz.machine (spec factory_ccz: output 2187 qubits, workspace 142688, latency 135000 ns)",
+  "vm": {
+   "binary": "compiler/_scratch/vm_bigint/frozen/resource_vm_bigint_v33.exe",
+   "change": "request_magic state=|CCZ> checked against spec factory_ccz when declared",
+   "differential_vs_v20": "1314/1314",
+   "unit_modules": "same 25 pinned failures"
+  },
+  "hashes": {
+   "qppm": "e253dec6d191a01ac0ce15784e6a01c03ca8c2f98244f017fa9670bf860be825",
+   "qec": "9d4efeb79308e70c9c31b176691f012189e5186ede55413f5aa7fd1583fea37e",
+   "tight_sysprog": "de1be39feb3a4e3aca5ceb0b88d249976a21c10b951675d072379e693aeafb49",
+   "tight_sysspec": "b6ef7167e25aa4b71fc235abae9dfe3a915ea3c474ee196ff4c23d71c2d877e5",
+   "vm_binary_v33": "c82b860fa24c63004957d0cee95d12a9373924816c84dd4363c23948f5d59e42"
+  },
+  "evidence": [
+   "compiler/_scratch/ge_cp_repro/pairs_pl/tight/vm_admit.json",
+   "compiler/_scratch/ge_cp_repro/pairs_pl/measured.txt",
+   "compiler/_scratch/ge_cp_repro/pairs_pl/spans.txt",
+   "compiler/_scratch/ge_cp_repro/pairs_ex/measured.txt",
+   "FormalRV/Audit/GidneyEkera2021/Resource/Reports/FAITHFULNESS_LEDGER.md"
+  ],
+  "known_artifacts_remaining": [
+   "multiply-add window loop pitch 6.18e10 vs width 2.90e10: window-copy piece clamps bounded term by term (needs breakpoint maximization in Gexpr.extremes)",
+   "merge unit about 250 us against the paper's d cycles: two routed joint checks per round, parents' rounds and idle maintenance after the merge, sequential decodes",
+   "Toffoli corrections charged unconditionally (6 of a MAJ's 13 merges)",
+   "merges strictly serial; one factory in use; per-rotation synthesis about 22 s per exponent qubit (candidate genuine gap, to be examined)"
+  ]
+ },
+ "claude_continuation_stage2c_case_bound": {
+  "recorded_at": "2026-09-26T06:50:29.600572+00:00",
+  "status": "FULL_BODY_ADMITTED_SCRATCH_CONTRACT_MODE",
+  "scope": "scratch candidate cand_parity (inline parity grid: scratch-only deviation, not proof-covered); scratch compiler flags; contracts derived from measured demand on the paper-shared machine with a CCZ factory contract; loose program runtime budget and extension capacities; not a paper-level claim",
+  "runtime_upper_bound_ns": "14850173182533810",
+  "peak_qubits": 23049643,
+  "gadget_contracts_tightened": 229,
+  "runtime_progression_ns": {
+   "peel_last_program_trip": "31442891095198770",
+   "case_split_loop_bound": "14850173182533810"
+  },
+  "compiler": {
+   "tree": "compiler/_scratch/ge_perf_tree2",
+   "build_dir": "_build_cb",
+   "r1_flags": [
+    "FORMALRV_FUSE_CX=1",
+    "FORMALRV_FUSE_CZ=1",
+    "FORMALRV_FUSE_FANOUT=1",
+    "FORMALRV_FUSE_CCZ=1",
+    "FORMALRV_FUSE_TOFFOLI=1",
+    "FORMALRV_DEAD_PORT_READ=1"
+   ],
+   "r2_flags": [
+    "FORMALRV_LOCAL_CHECKS=1",
+    "FORMALRV_TIGHT_DIVISION=1",
+    "FORMALRV_COLORED_ROUNDS=1",
+    "FORMALRV_CONCURRENT_EXTRACT=1",
+    "FORMALRV_COLLECT_SUMMARY=1",
+    "FORMALRV_CONSERVATIVE_IDLE_CLOCK=1",
+    "FORMALRV_PARALLEL_IDLE=1",
+    "FORMALRV_TRANSVERSAL_READ=1",
+    "FORMALRV_LOCAL_ENCODER=1",
+    "FORMALRV_CAT_CHECK=1",
+    "FORMALRV_EXCLUSIVE_BRANCHES=1",
+    "FORMALRV_PEEL_LAST=1",
+    "FORMALRV_CASE_BOUND=1"
+   ],
+   "rules": {
+    "exclusive_branches": "R1.6 if/else guard loops with syntactically complementary brackets (hi_g = 1 - hi_e, hi_e = 1 - (...)): placement unchanged, clock advances by max(P_g, P_e); skipped inside a recursive gadget's own branches",
+    "peel_last": "program unit's outermost calling loops lowered as [lo, lo') and [lo', hi), lo' = lo + ((hi - 1) - lo)",
+    "case_bound": "Gexpr.case_bound for loop periods: summands, primitive threshold atoms, assignments closed under implications, exact cut ranges, bracket substitution and polynomial monus cancellation, extremes per case, balanced maximum; size-capped with fallback to the interval bound"
+   },
+   "abandoned": "FORMALRV_CONCURRENT_IDLE with idle ranges split between parents: binder-dependent ranges in cxCascade defeat the VM's trip summarization (35 GB, stopped)",
+   "tests": "; test/case_bound_check.ml: 32,569 random soundness checks"
+  },
+  "machine": "compiler/_scratch/ge_cp_repro/full_paper/paper_shared_ccz.machine (spec factory_ccz: output 2187 qubits, workspace 142688, latency 135000 ns)",
+  "vm": {
+   "binary": "compiler/_scratch/vm_bigint/frozen/resource_vm_bigint_v33.exe",
+   "change": "request_magic state=|CCZ> checked against spec factory_ccz when declared",
+   "differential_vs_v20": "1314/1314",
+   "unit_modules": "same 25 pinned failures"
+  },
+  "hashes": {
+   "qppm": "e253dec6d191a01ac0ce15784e6a01c03ca8c2f98244f017fa9670bf860be825",
+   "qec": "9d4efeb79308e70c9c31b176691f012189e5186ede55413f5aa7fd1583fea37e",
+   "tight_sysprog": "77a6ae57ea2b8a2a86349a745a178d89bad6baacd43b7541248f5ca932db2e70",
+   "tight_sysspec": "b6ef7167e25aa4b71fc235abae9dfe3a915ea3c474ee196ff4c23d71c2d877e5",
+   "vm_binary_v33": "c82b860fa24c63004957d0cee95d12a9373924816c84dd4363c23948f5d59e42"
+  },
+  "evidence": [
+   "compiler/_scratch/ge_cp_repro/pairs_cb/tight/vm_admit.json",
+   "compiler/_scratch/ge_cp_repro/pairs_cb/measured.txt",
+   "compiler/_scratch/ge_cp_repro/pairs_cb/spans.txt",
+   "FormalRV/Audit/GidneyEkera2021/Resource/Reports/FAITHFULNESS_LEDGER.md"
+  ],
+  "known_artifacts_remaining": [
+   "merge unit about 250 us against the paper's d cycles: two routed joint checks per round, parents' rounds and idle maintenance after the merge, sequential decodes",
+   "Toffoli corrections charged unconditionally (6 of a MAJ's 13 merges)",
+   "merges strictly serial; one factory in use; per-rotation synthesis about 22 s per exponent qubit (candidate genuine gap, to be examined)"
+  ],
+  "loop_pitch_status": "every loop with a measured width above 1e7 ns has a declared pitch within 5% of it"
+ },
+ "claude_continuation_stage3_merge_model": {
+  "recorded_at": "2026-09-26T10:37:23.863363+00:00",
+  "status": "FULL_BODY_ADMITTED_SCRATCH_CONTRACT_MODE",
+  "scope": "scratch candidate cand_parity (inline parity grid: scratch-only deviation, not proof-covered); scratch compiler flags; contracts derived from measured demand on the paper-shared machine with a CCZ factory contract; loose program runtime budget and extension capacities; not a paper-level claim",
+  "runtime_upper_bound_ns": "6537130779544010",
+  "peak_qubits": 23049643,
+  "gadget_contracts_tightened": 229,
+  "runtime_progression_ns": {
+   "case_split_loop_bound": "14850173182533810",
+   "merged_rounds_route_once_decodes_together": "8171432215262810",
+   "standard_four_layer_round": "6917729756256260",
+   "overlapped_joint_readout": "6537130779544010"
+  },
+  "one_fused_cx_ns": {
+   "before": 561670,
+   "merged_rounds": 479320,
+   "route_once": 328420,
+   "decodes_together": 288420,
+   "standard_round": 239820,
+   "overlapped_checks": 220920
+  },
+  "lookup_add_step_ns": {
+   "before": 29033964161,
+   "after": 12779525136
+  },
+  "compiler": {
+   "tree": "compiler/_scratch/ge_perf_tree2",
+   "build_dirs": {
+    "merged_rounds_and_standard_round": "_build_mm",
+    "overlapped_checks": "_build_mm3"
+   },
+   "new_r2_flags": [
+    "FORMALRV_MERGED_ROUND=1",
+    "FORMALRV_MERGE_ROUTE_ONCE=1",
+    "FORMALRV_MERGE_DECODE=1",
+    "FORMALRV_STANDARD_ROUND=1"
+   ],
+   "rules": {
+    "merged_round": "a merge is held until the next statement; with its own extraction both lower as one loop whose trip is one merged-region round: joint checks, then every parent's round once the ladder has left its data; the ancilla check starts once the ladder releases the ancilla; round-major parent workspace",
+    "route_once": "one route per declared merge licenses operands, surgery ancilla and all check qubits; fan families keep per-round routes",
+    "decodes_together": "decodes after a merged-round group start when its rounds end, beside idle maintenance; window span kept relative to the rounds' end",
+    "standard_round": "rotated surface code four-layer N/Z schedule (X: NW NE SW SE; Z: NW SW NE SE), used only when conflict-free and order-consistent; round 1025 ns"
+   },
+   "tests": "test/fused_cx.ml: check_standard_round (d3 repeat and 18 single-error flips; d27 checks), check_merged_round (repetition code ZZ and XX with cat path, encoded Choi input, Lueders instrument error <= 8e-17, off and on)",
+   "remaining": "idle maintenance still after each merge (VM loop footprints are single affine hulls; guarded-out parents count as busy)"
+  },
+  "machine": "compiler/_scratch/ge_cp_repro/full_paper/paper_shared_ccz.machine",
+  "vm": {
+   "binary": "compiler/_scratch/vm_bigint/frozen/resource_vm_bigint_v33.exe",
+   "change": "none"
+  },
+  "extension_demand_change": {
+   "max_parallel_gates": "5954338 -> 11292710 with the standard round (every patch's four layers at once, the paper's own model)"
+  },
+  "hashes": {
+   "qec": "9d4efeb79308e70c9c31b176691f012189e5186ede55413f5aa7fd1583fea37e",
+   "tight_sysprog": "e5348881367ffc09f315575e2af849dd538fc515b3d7c47ab0a15c76e288ec7e",
+   "tight_sysspec": "159b5dafd40e9ad82eac9e532d43f55cf4b06090c2d56118238c454a26ece23e"
+  },
+  "evidence": [
+   "compiler/_scratch/ge_cp_repro/pairs_mm/tight/vm_admit.json",
+   "compiler/_scratch/ge_cp_repro/pairs_mm2/tight/vm_admit.json",
+   "compiler/_scratch/ge_cp_repro/pairs_mm3/tight/vm_admit.json",
+   "compiler/_scratch/merge_model (one-CX repro)"
+  ]
+ },
+ "claude_continuation_stage3b_idle_in_merge": {
+  "recorded_at": "2026-09-26T23:12:53.660589+00:00",
+  "status": "FULL_BODY_ADMITTED_SCRATCH_CONTRACT_MODE",
+  "scope": "scratch candidate cand_parity (inline parity grid: scratch-only deviation, not proof-covered); scratch compiler flags; contracts derived from measured demand on the paper-shared machine with a CCZ factory contract; loose program runtime budget and extension capacities; not a paper-level claim",
+  "runtime_upper_bound_ns": "5106427261591220",
+  "peak_qubits": 23050384,
+  "gadget_contracts_tightened": 229,
+  "runtime_progression_ns": {
+   "merge_model_overlapped_checks": "6537130779544010",
+   "every_patch_maintained_inside_each_merged_round": "5106427261591220"
+  },
+  "one_fused_cx_ns": {
+   "before": 220920,
+   "after": 165570
+  },
+  "lookup_add_step_ns": {
+   "before": 12779525136,
+   "after": 9981468939
+  },
+  "compiler": {
+   "tree": "compiler/_scratch/ge_perf_tree2",
+   "build_dir": "_build_mi",
+   "new_r2_flag": "FORMALRV_MERGE_IDLE=1",
+   "rule": "inside each merged round, after the joint check leaves the parents' data, every live block (all data patches, maintained logical-ancilla blocks and ranges, parents included) runs one round as one concurrent loop; round-major workspace; per-block contiguous records decoded when the rounds end, replacing the merge's own syndrome decode",
+   "tests": "test/fused_cx.ml: merged-round Lueders cases ZZ and XX (cat) with FORMALRV_MERGE_IDLE, idle third patch, instrument error <= 8e-17"
+  },
+  "machine": "compiler/_scratch/ge_cp_repro/full_paper/paper_shared_ccz.machine",
+  "vm": {
+   "binary": "compiler/_scratch/vm_bigint/frozen/resource_vm_bigint_v36.exe",
+   "changes": {
+    "v34": "REGISTER_BOUNDS under an abstracted (nonaffine) call argument takes the exact per-trip fallback",
+    "v35": "memo of (call line, reason) needing the exact fallback (no measurable effect)",
+    "v36": "cover(): a borrowed view that partially overlaps a target keeps the target as a further required input; partial overlap with an owned allocation is still refused"
+   },
+   "differentials": "v33->v34, v34->v35, v35->v36: 1290 of 1290 corpus reports identical each",
+   "walk": "about 35M nodes and 17 CPU-minutes; without v36 the walk passed 1e9 nodes because parametric summaries were disabled"
+  },
+  "hashes": {
+   "qec": "9d4efeb79308e70c9c31b176691f012189e5186ede55413f5aa7fd1583fea37e",
+   "tight_sysprog": "b3b0817a7e8bd3f6bdd4387195299b22a3574af649b4717bdbc9b91ce6968eb4",
+   "tight_sysspec": "85c2a43da930f9b8aeb2c2b3c4a61dacadd1f48deef2b7927940b16efbc41ac2"
+  },
+  "evidence": [
+   "compiler/_scratch/ge_cp_repro/pairs_mi/vm8.json",
+   "compiler/_scratch/ge_cp_repro/pairs_mi/tight/vm_admit.json",
+   "compiler/_scratch/merge_model/vm_differential*.out"
+  ]
+ },
+ "claude_continuation_stage3c_autoccz": {
+  "recorded_at": "2026-09-27T00:41:00.967519+00:00",
+  "status": "FULL_BODY_ADMITTED_SCRATCH_CONTRACT_MODE",
+  "scope": "scratch candidate cand_parity; scratch compiler flags; contracts derived from measured demand on the paper-shared machine with CCZ and AutoCCZ factory contracts; loose extension capacities (superseded by paper_system.machine); not a paper-level claim",
+  "runtime_upper_bound_ns": "3532442922495105",
+  "peak_qubits": 23215633,
+  "service_reservations": {
+   "max_parallel_gates": 11297722,
+   "factories": 1,
+   "decoders": 15802,
+   "classical_data_bandwidth": 41022072000,
+   "qubit_routing_bandwidth": 37568,
+   "ancilla_bandwidth": 46015460
+  },
+  "gadget_contracts_tightened": 229,
+  "runtime_progression_ns": {
+   "idle_in_merge": "5106427261591220",
+   "autoccz_prefetch_read_group": "3532442922495105"
+  },
+  "gadget_spans_ns": {
+   "cuccaroMAJ": 635720,
+   "cuccaroUMA": 824015,
+   "unaryQROMSegCoh": 2691945284,
+   "gRunwayAdd": 3100477140,
+   "ge2021Unlookup": 1103641960,
+   "gLaRunwayAt": 6896064384
+  },
+  "compiler": {
+   "tree": "compiler/_scratch/ge_perf_tree2",
+   "build_dir": "_build_ac",
+   "new_r1_flag": "FORMALRV_AUTOCCZ=1",
+   "new_r2_flags": [
+    "FORMALRV_MAGIC_PREFETCH=1",
+    "FORMALRV_READ_GROUP=1"
+   ],
+   "tests": "test/fused_cx.ml: check_ccz ~auto, check_toffoli ~auto (CCX/MAJ/UMA) all basis inputs and branches"
+  },
+  "machine": "compiler/_scratch/ge_cp_repro/full_paper/paper_shared_autoccz.machine",
+  "vm": {
+   "binary": "compiler/_scratch/vm_bigint/frozen/resource_vm_bigint_v37.exe",
+   "change": "v37: request_magic state=|AutoCCZ> admitted against spec factory_autoccz",
+   "admission_seconds": 1605
+  },
+  "hashes": {
+   "qec": "de6e762d640a2054d2597d0cbb8e6319d0a7e844315f0eb6e8e148ec949725c3",
+   "tight_sysprog": "f0eccb7fe22e0e4f1e33f242a1f5f6485d2a698f3babaa2eacadf06912945410",
+   "tight_sysspec": "b46f5744447bbd7e3fc7be8622053194ab5b30df23e47adc3e027c073189bd85"
+  },
+  "evidence": [
+   "compiler/_scratch/ge_cp_repro/pairs_ac/vm.json",
+   "compiler/_scratch/ge_cp_repro/pairs_ac/tight/vm_admit.json",
+   "compiler/_scratch/ge_cp_repro/pairs_ac/spans.txt"
+  ]
+ },
+ "claude_continuation_stage4_system_spec": {
+  "recorded_at": "2026-09-27T01:53:57.058850+00:00",
+  "status": "SYSTEM_SPEC_REFUSED_ON_SPACE_ARTIFACT",
+  "scope": "scratch candidate cand_parity; scratch compiler flags; realistic system machine (no placeholders); measured services on a loose-capacity copy of the same listing; not a paper-level claim",
+  "machine": "compiler/_scratch/ge_cp_repro/full_paper/paper_system.machine",
+  "machine_rule": "every extension capacity is the steady-state demand of the paper's own 226 x 63 board (14,238 tiles) as the VM charges it; derivations in full_paper/README.md",
+  "system_run": {
+   "vm": "compiler/_scratch/vm_bigint/frozen/resource_vm_bigint_v38.exe (measuring twin spans10_vm.exe)",
+   "status": "ERROR",
+   "code": "CAPACITY_NOT_ADMITTED",
+   "message": "peak qubits upper bound: reservation 23207597 exceeds limit 22325184"
+  },
+  "streamed_decode": {
+   "compiler_flag": "FORMALRV_STREAM_DECODE=1",
+   "vm": "v38: decode_syndrome ... streamed charges no classical traffic",
+   "differential_v37_v38": "1290 of 1290 identical",
+   "classical_peak_bits_per_us": {
+    "before_streaming_placeholder_sized": 41022072000,
+    "streamed": 23169372
+   }
+  },
+  "measured_streamed": {
+   "runtime_ns": "3495058820121325",
+   "peak_qubits": 23207597,
+   "services": {
+    "max_parallel_gates": 11379364,
+    "factories": 1,
+    "decoders": 15914,
+    "classical_data_bandwidth": 23169372,
+    "qubit_routing_bandwidth": 56351,
+    "ancilla_bandwidth": 46015460
+   }
+  },
+  "cx_pair_fusion": {
+   "r1_flag": "FORMALRV_FUSE_CX_PAIR=1",
+   "runtime_ns": "3009197672491805",
+   "peak_qubits": 23207597,
+   "gadget_spans_ns": {
+    "cuccaroMAJ": [
+     632220,
+     353020
+    ],
+    "cuccaroUMA": [
+     820015,
+     651410
+    ],
+    "gRunwayAdd": [
+     3084547140,
+     2133409320
+    ],
+    "gLaRunwayAt": [
+     6822618860,
+     5871481040
+    ]
+   },
+   "tests": "test/fused_cx.ml: MAJ pair, MAJ pair ccz, UMA pair, UMA pair ccz: 200 sampled trajectories each equal the gates, 0 |Y+> ports"
+  },
+  "hashes": {
+   "system_machine": "de207248263de78ee6f55643309d5b17436f6b1cea7beddc2a49897b24352f40",
+   "sd_sysprog": "b69dabe7d2f72e71ac91a3828dc64c2e633f69293767e2db4013ee643b3d00bd",
+   "cp_qec": "caa516cd506a4dec5c0274d2449f59026bec76667b894fd853402c79cbd0b1c4",
+   "hz_qec": "4348660c9dbb3d6bb6c5814a9de6ec73400082cf237ee41df7c32b59ab3d3ae8"
+  },
+  "evidence": [
+   "compiler/_scratch/ge_cp_repro/pairs_sd/system/vm.json",
+   "compiler/_scratch/ge_cp_repro/pairs_sd/loose/vm.json",
+   "compiler/_scratch/ge_cp_repro/pairs_cp/loose/vm.json",
+   "compiler/_scratch/ge_cp_repro/pairs_rr/loose/vm.json",
+   "compiler/_scratch/ge_cp_repro/pairs_hz/loose/vm.json"
+  ],
+  "machine_note": "pairs_sd and pairs_cp were compiled when factory_autoccz declared 188,160 workspace qubits (the CCZ factory alone); the machine now declares 258,720 (with the fixup boxes, 165 tiles); later runs use it",
+  "reset_read": {
+   "primitive": "owner-approved `reset P[block]` (Qec_ast.Reset), 2026-09-26",
+   "r1_flag": "FORMALRV_RESET_READ=1 (R2 honours it by skipping the read's own re-encode)",
+   "runtime_ns": "2474698493123805",
+   "peak_qubits": 23278157,
+   "r1_counts": "5 Hadamard readouts, 8 guard bodies naming a wire not proved distinct kept as obligations",
+   "gadget_spans_ns": {
+    "ge2021Unlookup": [
+     1097829960,
+     351575990
+    ],
+    "unaryQROMSegCoh": [
+     2640241760,
+     2331459440
+    ],
+    "gLaRunwayAt": [
+     5871481040,
+     4816444750
+    ]
+   },
+   "tests": "test/fused_cx.ml: reset read unlookup and MBU fixup, 100 sampled trajectories each equal the ideal branch, both outcomes; full suite PASS"
+  },
+  "hcxh_cz": {
+   "r1_flag": "FORMALRV_FUSE_HCXH=1",
+   "runtime_ns": "2130915669244365",
+   "peak_qubits": 23278157,
+   "r1_counts": "2 H.CX.H fused as one CZ",
+   "gadget_spans_ns": {
+    "unaryQROMSegCoh": [
+     2331459440,
+     1652872850
+    ],
+    "gLaRunwayAt": [
+     4816444750,
+     4137858160
+    ]
+   },
+   "tests": "test/fused_cx.ml: MBU CZ, 100 sampled trajectories equal the ideal branch"
+  }
+ },
+ "claude_continuation_stage5_background_maintenance": {
+  "recorded_at": "2026-09-27T03:26:46.855150+00:00",
+  "status": "MEASURED_SCRATCH; SYSTEM_SPEC_REFUSED_ON_SPACE_ARTIFACT",
+  "owner_decisions": "2026-09-26: background maintenance; add decoder_bandwidth; layout changes to formalrv-9b (declined for their switch, recorded as follow-ups)",
+  "machine": "compiler/_scratch/ge_cp_repro/full_paper/paper_system.machine (now with decoder_bandwidth: 728 bits/us)",
+  "vm": {
+   "v39": "spec maintenance (per-block service), patch allocations, data-register constant load, MAINTENANCE_RETAINED; window_ns and decoder_bandwidth",
+   "v40": "maintenance round as a streamed decode's window",
+   "differentials": "v38->v39 and v39->v40: 1290 of 1290 identical each",
+   "binaries": [
+    "compiler/_scratch/vm_bigint/frozen/resource_vm_bigint_v39.exe",
+    "compiler/_scratch/vm_bigint/frozen/resource_vm_bigint_v40.exe"
+   ]
+  },
+  "compiler_flags": [
+   "FORMALRV_BACKGROUND=1",
+   "FORMALRV_PARALLEL_TRIPS=gRunwayAdd",
+   "FORMALRV_MERGE_GROUP=1 (literal clocks, not inside self-recursive gadgets)"
+  ],
+  "compiler_fixes": [
+   "release pass: in background mode a return waits for the latest comparable end among its uses, not the last-listed use (found by VM QUBIT_BUSY)"
+  ],
+  "runtime_ns": {
+   "background": "2009279286184205",
+   "background_parallel_pieces": "1485010423913645",
+   "background_parallel_pieces_merge_groups": "1348896434065445"
+  },
+  "gadget_spans_ns": {
+   "gRunwayAdd": [
+    2069689320,
+    1034844660
+   ],
+   "gLaRunwayAt": [
+    3901669760,
+    2866825100
+   ],
+   "unaryQROMSegCoh": 1514324450,
+   "ge2021Unlookup": 317655990
+  },
+  "system_run": {
+   "status": "ERROR",
+   "code": "CAPACITY_NOT_ADMITTED",
+   "message": "peak qubits upper bound: reservation 23555784 exceeds limit 22325184"
+  },
+  "services_parallel_pieces": {
+   "max_parallel_gates": 11751418,
+   "factories": 2,
+   "decoders": 16144,
+   "classical_data_bandwidth": 24375577,
+   "qubit_routing_bandwidth": 56351,
+   "ancilla_bandwidth": 46300836
+  },
+  "peak_qubits_parallel_pieces": 23555784,
+  "evidence": [
+   "compiler/_scratch/ge_cp_repro/pairs_bg/loose/vm.json",
+   "compiler/_scratch/ge_cp_repro/pairs_pt/loose/vm.json",
+   "compiler/_scratch/ge_cp_repro/pairs_pt/system/vm.json",
+   "compiler/_scratch/ge_cp_repro/pairs_mg/loose/vm.json"
+  ],
+  "hashes": {
+   "pt_sysprog": "d1e3e9c427e7587b8accc0fb954be11cbe689fe85f97144c8072a8780c32e3ef",
+   "mg_sysprog": "11a53bd47778294221f083c1880219177347777d42af8c2f4a104c27411858a9"
+  },
+  "merge_groups": {
+   "gadget_spans_ns": {
+    "cuccaroMAJ": [
+     343020,
+     227070
+    ],
+    "cuccaroUMA": [
+     631410,
+     514935
+    ],
+    "gRunwayAdd": [
+     1034844660,
+     788009310
+    ],
+    "gLaRunwayAt": [
+     2866825100,
+     2602280000
+    ]
+   },
+   "vm_walk_seconds": 1077,
+   "note": "summary reuse falls to zero; literal clocks only, not inside self-recursive gadgets"
+  }
+ },
+ "claude_continuation_stage6_port_timing": {
+  "recorded_at": "2026-09-27T09:47:02.218716+00:00",
+  "status": "MEASURED_SCRATCH; SYSTEM_SPEC_REFUSED_ON_SPACE_ARTIFACT",
+  "vm": {
+   "v41": "time-resolved borrowing: use windows per borrowed piece; overlapping loop trips share a piece only in source order; different-shape pieces need hulls disjoint over the bounds",
+   "patch": "compiler/_scratch/background/vm_v41.py",
+   "binary": "compiler/_scratch/vm_bigint/frozen/resource_vm_bigint_v41.exe",
+   "measuring_twin": "compiler/_scratch/ge_cp_repro/pairs_col/spans13_vm.exe",
+   "differential": "v40->v41 over vm_bigint/corpus.txt: 1288 of 1290 identical; 2 = IdleMaintenance/controls/shared_data.sysprog, same QUBIT_BUSY, narrower window",
+   "unit_listings": "compiler/_scratch/background/vmtests/"
+  },
+  "compiler_flags": {
+   "FORMALRV_PORT_PITCH": "pitch of a loop whose trip is one call or one if/else call pair, from per-gadget block first/last use",
+   "FORMALRV_CALL_PREFIX": "a call starts earlier by its callee's prefix (first caller-visible event); 1 = every call, or a list of callee names",
+   "FORMALRV_MERGE_GROUP_RECURSIVE": "merge groups also inside self-recursive gadgets (literal clocks)",
+   "build": "compiler/_scratch/ge_perf_tree2/_build_db6"
+  },
+  "pitches_ns": {
+   "relocMajChain": [
+    227070,
+    140985
+   ],
+   "relocUmaChainRev": [
+    514935,
+    378555
+   ],
+   "!rev!relocMajChain": [
+    514935,
+    224590
+   ],
+   "!rev!relocUmaChainRev": [
+    528815,
+    500180
+   ]
+  },
+  "space_note": "data register alone 15,792 patches x 1,457 qubits (data + maintenance) ~ 23.0M > 22.33M; the system refusal on qubits is the source layout's",
+  "runs": {
+   "pairs_pp": {
+    "configuration": "merge-group listing re-run under VM v41 (identical listing to pairs_mg)",
+    "loose": {
+     "status": "RESOURCE_VALIDATED",
+     "runtime_upper_bound_ns": 1348896434065445,
+     "peak_qubits_upper_bound": 23555784,
+     "cpu_seconds": 1496.125
+    },
+    "system": {
+     "status": "ERROR",
+     "code": "CAPACITY_NOT_ADMITTED",
+     "message": "peak qubits upper bound: reservation 23555784 exceeds limit 22325184",
+     "cpu_seconds": 1505.172
+    },
+    "gadget_spans_ns": {
+     "ge2021Unlookup": 299946240,
+     "relocUmaChainRev": 1074154410,
+     "gRunwayAdd": 788009310,
+     "gLaRunwayAt": 2602280000,
+     "unaryQROMSegCoh": 1514324450,
+     "relocMajChain": 473668020
+    },
+    "sysprog_sha256": "11a53bd47778294221f083c1880219177347777d42af8c2f4a104c27411858a9"
+   },
+   "pairs_pp2": {
+    "configuration": "FORMALRV_PORT_PITCH",
+    "loose": {
+     "status": "RESOURCE_VALIDATED",
+     "runtime_upper_bound_ns": 1227345146733795,
+     "peak_qubits_upper_bound": 24649464,
+     "cpu_seconds": 1615.609
+    },
+    "system": {
+     "status": "ERROR",
+     "code": "CAPACITY_NOT_ADMITTED",
+     "message": "peak qubits upper bound: reservation 24649464 exceeds limit 22325184",
+     "cpu_seconds": 1607.437
+    },
+    "gadget_spans_ns": {
+     "ge2021Unlookup": 299946240,
+     "relocUmaChainRev": 789802110,
+     "gRunwayAdd": 551973945,
+     "gLaRunwayAt": 2366244635,
+     "unaryQROMSegCoh": 1514324450,
+     "relocMajChain": 294180795
+    },
+    "sysprog_sha256": "62437ed6beeca2cfb171798f1de5935e93c3685118f307e8a9efb0d539c320dc"
+   },
+   "pairs_cx": {
+    "configuration": "FORMALRV_PORT_PITCH + FORMALRV_CALL_PREFIX=1 (every call)",
+    "loose": {
+     "status": "RESOURCE_VALIDATED",
+     "runtime_upper_bound_ns": 1194564844084995,
+     "peak_qubits_upper_bound": 27861804,
+     "cpu_seconds": 1584.875
+    },
+    "system": {
+     "status": "ERROR",
+     "code": "CAPACITY_NOT_ADMITTED",
+     "message": "peak qubits upper bound: reservation 27861804 exceeds limit 22325184",
+     "cpu_seconds": 1575.656
+    },
+    "gadget_spans_ns": {
+     "ge2021Unlookup": 299946240,
+     "relocUmaChainRev": 789802110,
+     "gRunwayAdd": 551838170,
+     "gLaRunwayAt": 2307820535,
+     "unaryQROMSegCoh": 1456064600,
+     "relocMajChain": 294180795
+    },
+    "sysprog_sha256": "b48e4fc4a7b61e5b73bc0e9799565ccaf980ca28bd23640336fd4d568efa90d6"
+   },
+   "pairs_cl": {
+    "configuration": "FORMALRV_PORT_PITCH + FORMALRV_CALL_PREFIX=unaryQROMSegCoh",
+    "loose": {
+     "status": "RESOURCE_VALIDATED",
+     "runtime_upper_bound_ns": 1197829774566195,
+     "peak_qubits_upper_bound": 24649464,
+     "cpu_seconds": 1542.25
+    },
+    "system": {
+     "status": "ERROR",
+     "code": "CAPACITY_NOT_ADMITTED",
+     "message": "peak qubits upper bound: reservation 24649464 exceeds limit 22325184",
+     "cpu_seconds": 1547.796
+    },
+    "gadget_spans_ns": {
+     "ge2021Unlookup": 299946240,
+     "relocUmaChainRev": 789802110,
+     "gRunwayAdd": 551973945,
+     "gLaRunwayAt": 2307984785,
+     "unaryQROMSegCoh": 1456064600,
+     "relocMajChain": 294180795
+    },
+    "sysprog_sha256": "2269d790bf9273562ebcb44987c080b90da0660bc439d1f2c333e9d79c80a1f6"
+   },
+   "pairs_mr": {
+    "configuration": "pairs_cl + FORMALRV_MERGE_GROUP_RECURSIVE=1",
+    "loose": {
+     "status": "RESOURCE_VALIDATED",
+     "runtime_upper_bound_ns": 1137736314513195,
+     "peak_qubits_upper_bound": 24649464,
+     "cpu_seconds": 12410.031
+    },
+    "system": {
+     "status": "ERROR",
+     "code": "CAPACITY_NOT_ADMITTED",
+     "message": "peak qubits upper bound: reservation 24649464 exceeds limit 22325184",
+     "cpu_seconds": 12262.61
+    },
+    "gadget_spans_ns": {
+     "ge2021Unlookup": 299946240,
+     "relocUmaChainRev": 789802110,
+     "gRunwayAdd": 551973945,
+     "gLaRunwayAt": 2189367410,
+     "unaryQROMSegCoh": 1337447225,
+     "relocMajChain": 294180795
+    },
+    "sysprog_sha256": "36ee99ccec3e457a1013622d41c924ad9be4ccbe11b3792a52f1ca628c5d1693"
+   }
+  }
+ }
+}

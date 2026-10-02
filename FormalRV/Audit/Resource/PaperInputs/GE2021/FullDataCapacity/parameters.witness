@@ -1,0 +1,8 @@
+bits=2048
+cm=38
+wExp=5
+wMul=5
+gSep=1024
+pieceLen=1062
+numMults=606
+numWinMul=425

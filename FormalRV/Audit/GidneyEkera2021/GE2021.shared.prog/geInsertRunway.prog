@@ -1,0 +1,8 @@
+gadget geInsertRunway[q: max(regBase + ((bits + gSep - 1)//gSep)*(gSep + cm), addBase + bits + cm + 1)]
+                     (bits, cm, gSep, p, regBase, addBase):
+  geShiftUp((((bits + gSep - 1)//gSep) - p - 1)*gSep + cm, cm,
+            regBase + p*(gSep + cm) + gSep) @ id()
+  hadamards(regBase + p*(gSep + cm) + gSep, cm) @ id()
+  geSubRunway((((bits + gSep - 1)//gSep) - p - 1)*gSep + cm, cm,
+              regBase + p*(gSep + cm) + gSep, regBase + (p + 1)*(gSep + cm), addBase) @ id()
+

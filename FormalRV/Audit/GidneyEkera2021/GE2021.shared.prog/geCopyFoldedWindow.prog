@@ -1,0 +1,9 @@
+gadget geCopyFoldedWindow[q: max(R + ((bits + gSep - 1)//gSep)*(pieceLen + 1), addrBase + wMul)]
+                         (bits, gSep, pieceLen, R, wMul, k, addrBase):
+  for k*wMul ≤ v < min((k + 1)*wMul, (((bits + gSep - 1)//gSep) - 1)*gSep):
+    CX(R + (v//gSep)*pieceLen + v%gSep, addrBase + v - k*wMul)
+  for max(k*wMul, (((bits + gSep - 1)//gSep) - 1)*gSep) ≤ v < min((k + 1)*wMul, (((bits + gSep - 1)//gSep) - 1)*gSep + pieceLen):
+    CX(R + (((bits + gSep - 1)//gSep) - 1)*pieceLen + v - (((bits + gSep - 1)//gSep) - 1)*gSep, addrBase + v - k*wMul)
+  for max(k*wMul, (((bits + gSep - 1)//gSep) - 1)*gSep + pieceLen) ≤ v < min((k + 1)*wMul, (((bits + gSep - 1)//gSep) - 1)*(gSep + 1) + pieceLen):
+    CX(R + ((bits + gSep - 1)//gSep)*pieceLen + (v - (((bits + gSep - 1)//gSep) - 1)*gSep - pieceLen), addrBase + v - k*wMul)
+

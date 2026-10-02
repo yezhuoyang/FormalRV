@@ -1,0 +1,4 @@
+gadget hadamards[q: base + n](base, n):
+  for 0 ≤ i < n:
+    H(base + i)
+

@@ -1,0 +1,33 @@
+spec gLaRwAtLoaded:
+  ∀α .
+  requires  0 < wExp  ∧  0 < wMul ∧  (srcBase + regWidth(bits, gSep, pieceLen) ≤ tgtBase ∨ tgtBase + regWidth(bits, gSep, pieceLen) ≤ srcBase) ∧  addrZone + zoneStride(wExp, wMul) ≤ eBase + eWin*wExp ∧  eBase + (eWin + 1)*wExp ≤ ctrl ∧  tgtBase + regWidth(bits, gSep, pieceLen) ≤ outBase ∧  srcBase + regWidth(bits, gSep, pieceLen) ≤ outBase ∧  outBase + outWidth(bits, gSep, pieceLen) ≤ addrZone ∧  addrZone + zoneStride(wExp, wMul) ≤ ctrl ∧  ctrl < dim ∧  ctrl < cb ∧  cb + measLookupAdd(wExp + wMul, W) ≤ dim ∧  0 < bits  ∧  0 < gSep  ∧  0 < pieceLen  ∧  gSep ≤ pieceLen ∧  0 < W  ∧  W ≤ gSep*pieceCount(bits, gSep)
+  ∧ (∀ a < 2^(wExp + wMul) . 0 ≤ T[tOff + a] ∧ T[tOff + a] < 2^W)
+  ∧ (∀ i < W . ∀ lo < 2^halfLo(wExp + wMul) .
+  Tbar[tOff*(W*2^halfLo(wExp + wMul)) + i*2^halfLo(wExp + wMul) + lo]
+  = gePhaseWord(wExp + wMul, tOff, i, lo))
+  assumes   {{ Σ z < 2^dim . α(z)
+  * |setReg(setReg(setReg(setReg(z, outBase, outWidth(bits, gSep, pieceLen), 0),
+  addrZone, zoneStride(wExp, wMul), 0),
+  ctrl, 1, 1),
+  cb, measLookupAdd(wExp + wMul, W), 0)⟩_q[0, dim) }}
+  ensures   {{ Σ z < 2^dim . α(z)
+  * (|setReg(setReg(setReg(setReg(z, outBase, outWidth(bits, gSep, pieceLen), 0),
+  addrZone, zoneStride(wExp, wMul), 0),
+  ctrl, 1, 1),
+  tgtBase, pieceCount(bits, gSep)*pieceLen,
+  runwayLookupAdd(bits, gSep, pieceLen,
+  getReg(z, tgtBase, pieceCount(bits, gSep)*pieceLen),
+  T[tOff + getReg(z, eBase + eWin*wExp, wExp)
+  + 2^wExp*vwWindow(bits, gSep, pieceLen, srcBase, wMul, k, z)]))⟩_q[0, cb)
+  ⊗ |setReg(setReg(setReg(setReg(z, outBase, outWidth(bits, gSep, pieceLen), 0),
+  addrZone, zoneStride(wExp, wMul), 0),
+  ctrl, 1, 1),
+  tgtBase, pieceCount(bits, gSep)*pieceLen,
+  runwayLookupAdd(bits, gSep, pieceLen,
+  getReg(z, tgtBase, pieceCount(bits, gSep)*pieceLen),
+  T[tOff + getReg(z, eBase + eWin*wExp, wExp)
+  + 2^wExp*vwWindow(bits, gSep, pieceLen, srcBase, wMul, k, z)]))
+  >> (cb + measLookupAdd(wExp + wMul, W))⟩_q[cb + measLookupAdd(wExp + wMul, W), dim)) }}
+  outcomes  none
+  resource   { meas: 769·W+200·(pieceLen·((bits+gSep-1)/gSep))+12·wExp+6·(wExp+wMul-((wExp+wMul)/2+1))+42·((wExp+wMul-((wExp+wMul)/2+1))·(2^(wExp+wMul-((wExp+wMul)/2+1))-1))+6·(wExp+wMul-(wExp+wMul)/2)+13·((wExp+wMul-(wExp+wMul)/2)·(2^(wExp+wMul-((wExp+wMul)/2+1))-1))+6·((wExp+wMul)/2-1)+42·(((wExp+wMul)/2-1)·(2^((wExp+wMul)/2-1)-1))+13·((2^((wExp+wMul)/2-1)-1)·((wExp+wMul)/2))+12·((if k·wMul+wMul < gSep·((bits+gSep-1)/gSep-1)+pieceLen+((bits+gSep-1)/gSep-1) then k·wMul+wMul else gSep·((bits+gSep-1)/gSep-1)+pieceLen+((bits+gSep-1)/gSep-1))-(if k·wMul < gSep·((bits+gSep-1)/gSep-1)+pieceLen then gSep·((bits+gSep-1)/gSep-1)+pieceLen else k·wMul))+12·((if k·wMul+wMul < gSep·((bits+gSep-1)/gSep-1)+pieceLen then k·wMul+wMul else gSep·((bits+gSep-1)/gSep-1)+pieceLen)-(if k·wMul < gSep·((bits+gSep-1)/gSep-1) then gSep·((bits+gSep-1)/gSep-1) else k·wMul))+12·((if k·wMul+wMul < gSep·((bits+gSep-1)/gSep-1) then k·wMul+wMul else gSep·((bits+gSep-1)/gSep-1))-k·wMul)+6·((wExp+wMul)/2)+6·(2^(wExp+wMul-(wExp+wMul)/2)·2^((wExp+wMul)/2))+10045, frame: 1023·W+200·(pieceLen·((bits+gSep-1)/gSep))+16·wExp+8·(wExp+wMul-((wExp+wMul)/2+1))+39·((wExp+wMul-((wExp+wMul)/2+1))·(2^(wExp+wMul-((wExp+wMul)/2+1))-1))+8·(wExp+wMul-(wExp+wMul)/2)+15·((wExp+wMul-(wExp+wMul)/2)·(2^(wExp+wMul-((wExp+wMul)/2+1))-1))+8·((wExp+wMul)/2-1)+39·(((wExp+wMul)/2-1)·(2^((wExp+wMul)/2-1)-1))+15·((2^((wExp+wMul)/2-1)-1)·((wExp+wMul)/2))+16·((if k·wMul+wMul < gSep·((bits+gSep-1)/gSep-1)+pieceLen+((bits+gSep-1)/gSep-1) then k·wMul+wMul else gSep·((bits+gSep-1)/gSep-1)+pieceLen+((bits+gSep-1)/gSep-1))-(if k·wMul < gSep·((bits+gSep-1)/gSep-1)+pieceLen then gSep·((bits+gSep-1)/gSep-1)+pieceLen else k·wMul))+16·((if k·wMul+wMul < gSep·((bits+gSep-1)/gSep-1)+pieceLen then k·wMul+wMul else gSep·((bits+gSep-1)/gSep-1)+pieceLen)-(if k·wMul < gSep·((bits+gSep-1)/gSep-1) then gSep·((bits+gSep-1)/gSep-1) else k·wMul))+16·((if k·wMul+wMul < gSep·((bits+gSep-1)/gSep-1) then k·wMul+wMul else gSep·((bits+gSep-1)/gSep-1))-k·wMul)+8·((wExp+wMul)/2)+8·(2^(wExp+wMul-(wExp+wMul)/2)·2^((wExp+wMul)/2))+10434, magicT: 28·(pieceLen·((bits+gSep-1)/gSep))+7·((wExp+wMul-((wExp+wMul)/2+1))·(2^(wExp+wMul-((wExp+wMul)/2+1))-1))+7·(((wExp+wMul)/2-1)·(2^((wExp+wMul)/2-1)-1))+889, synthEps: 0 }
+

@@ -1,0 +1,16 @@
+gadget gMultiplyAddRwLoaded[q: dim, c: dim](wExp, wMul, W, bits, gSep, pieceLen, pBase,
+                                            wBase, outBase, addrZone, eBase, eWin, m, pass, numWin,
+                                            numWinMul, tSize, ctrl, cb):
+  geFoldRunways(bits, gSep, pieceLen, pBase + ((m + pass)%2)*(wBase - pBase), outBase) @ id()
+  for 0 ≤ k < numWinMul:
+    gLaRwAtLoaded(wExp, wMul, W, bits, gSep, pieceLen,
+                  pBase + ((m + pass)%2)*(wBase - pBase),
+                  pBase + ((m + pass + 1)%2)*(wBase - pBase),
+                  outBase, addrZone, eBase, eWin, m, k, ctrl,
+                  ((2*m + pass)*numWinMul + k)*tSize,
+                  cb + k*((2^(wExp + wMul) - 1) + W
+                          + (2^((wExp + wMul)//2) - (wExp + wMul)//2 - 1)
+                          + (2^((wExp + wMul) - (wExp + wMul)//2)
+                             - ((wExp + wMul) - (wExp + wMul)//2) - 1))) @ id()
+  geUnfoldRunways(bits, gSep, pieceLen, pBase + ((m + pass)%2)*(wBase - pBase), outBase) @ id()
+

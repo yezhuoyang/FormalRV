@@ -1,0 +1,8 @@
+gadget powerProduct[q: ppBase + 2^k](k, addrBase, ppBase):
+  X(ppBase)
+  CX(addrBase, ppBase + 1)
+  for 1 ≤ i < k:
+    CX(addrBase + i, ppBase + 2^i)
+    for 1 ≤ S < 2^i:
+      CCX(ppBase + S, addrBase + i, ppBase + S + 2^i)
+

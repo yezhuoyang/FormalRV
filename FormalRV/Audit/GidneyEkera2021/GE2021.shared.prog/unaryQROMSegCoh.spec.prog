@@ -1,0 +1,29 @@
+spec unaryQROMSegCoh:
+  ∀α .
+    requires  0 < W  ∧  0 < segLen  ∧  0 < posStride
+              ∧  addrBase + d ≤ ancBase  ∧  ancBase + d ≤ ctrl  ∧  ctrl < cb
+              ∧  (∀ m < W . ∀ n < W . m ≠ n →
+                    posWire(posBase, posStride, segLen, segStride, m)
+                      ≠ posWire(posBase, posStride, segLen, segStride, n))
+              ∧  (∀ m < W . ∀ j < d .
+                    posWire(posBase, posStride, segLen, segStride, m) ≠ addrBase + j)
+              ∧  (∀ m < W . ∀ j < d .
+                    posWire(posBase, posStride, segLen, segStride, m) ≠ ancBase + j)
+              ∧  (∀ m < W . posWire(posBase, posStride, segLen, segStride, m) ≠ ctrl)
+              ∧  (∀ m < W . posWire(posBase, posStride, segLen, segStride, m) < cb)
+              ∧  cb + 2^d - 1 ≤ dim
+    assumes   {{ Σ z < 2^dim . α(z)
+                   * |setReg(setReg(z, ancBase, d, 0), cb, 2^d - 1, 0)⟩_q[0, dim) }}
+    ensures   {{ Σ z < 2^dim . α(z)
+                   * (|posXor(W, setReg(z, ancBase, d, 0), posBase, posStride, segLen, segStride,
+                              bit(z, ctrl)*T[tOff + base + getReg(z, addrBase, d)])⟩_q[0, cb)
+                      ⊗ |posXor(W, setReg(z, ancBase, d, 0), posBase, posStride, segLen, segStride,
+                                bit(z, ctrl)*T[tOff + base + getReg(z, addrBase, d)])
+                           >> (cb + 2^d - 1)⟩_q[cb + 2^d - 1, dim)) }}
+    outcomes  none
+    resource  { toffoli: toffQROM(d),
+                t: 7*toffQROM(d),
+                clifford: cliffQROM(d, W, base, tOff),
+                rot: 0,
+                meas: measQROM(d) }
+

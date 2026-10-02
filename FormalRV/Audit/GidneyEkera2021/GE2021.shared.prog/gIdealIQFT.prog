@@ -1,0 +1,4 @@
+gadget gIdealIQFT[q: expWire + nE](expWire, nE, nA):
+  for 0 ≤ p < nE:
+    gIdealIQFTRead(1, expWire, p, nA) @ id()
+

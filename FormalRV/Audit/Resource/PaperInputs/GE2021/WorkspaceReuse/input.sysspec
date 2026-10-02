@@ -1,0 +1,82 @@
+# Candidate upper budgets, to be independently checked; not resource certificates.
+spec cPrepMasked:
+  resource { qubits: 20000000 total, runtime: 4000000000000000000 ns, gates: 96 total, factories: 28 total, decoders: 12 total, classical_data_bandwidth: 192 bits/us, qubit_routing_bandwidth: 12 qubits/us, ancilla_bandwidth: 20 qubits/us }
+spec cPrepConst:
+  resource { qubits: 20000000 total, runtime: 4000000000000000000 ns, gates: 96 total, factories: 28 total, decoders: 12 total, classical_data_bandwidth: 192 bits/us, qubit_routing_bandwidth: 12 qubits/us, ancilla_bandwidth: 20 qubits/us }
+spec cxCascade:
+  resource { qubits: 20000000 total, runtime: 4000000000000000000 ns, gates: 96 total, factories: 28 total, decoders: 12 total, classical_data_bandwidth: 192 bits/us, qubit_routing_bandwidth: 12 qubits/us, ancilla_bandwidth: 20 qubits/us }
+spec accYSwapG:
+  resource { qubits: 20000000 total, runtime: 4000000000000000000 ns, gates: 96 total, factories: 28 total, decoders: 12 total, classical_data_bandwidth: 192 bits/us, qubit_routing_bandwidth: 12 qubits/us, ancilla_bandwidth: 20 qubits/us }
+spec cuccaroMAJ:
+  resource { qubits: 20000000 total, runtime: 4000000000000000000 ns, gates: 96 total, factories: 28 total, decoders: 12 total, classical_data_bandwidth: 192 bits/us, qubit_routing_bandwidth: 12 qubits/us, ancilla_bandwidth: 20 qubits/us }
+spec cuccaroUMA:
+  resource { qubits: 20000000 total, runtime: 4000000000000000000 ns, gates: 96 total, factories: 28 total, decoders: 12 total, classical_data_bandwidth: 192 bits/us, qubit_routing_bandwidth: 12 qubits/us, ancilla_bandwidth: 20 qubits/us }
+spec hadamards:
+  resource { qubits: 20000000 total, runtime: 4000000000000000000 ns, gates: 96 total, factories: 28 total, decoders: 12 total, classical_data_bandwidth: 192 bits/us, qubit_routing_bandwidth: 12 qubits/us, ancilla_bandwidth: 20 qubits/us }
+spec copyWindowTo:
+  resource { qubits: 20000000 total, runtime: 4000000000000000000 ns, gates: 96 total, factories: 28 total, decoders: 12 total, classical_data_bandwidth: 192 bits/us, qubit_routing_bandwidth: 12 qubits/us, ancilla_bandwidth: 20 qubits/us }
+spec unaryQROMSegCoh:
+  resource { qubits: 20000000 total, runtime: 4000000000000000000 ns, gates: 96 total, factories: 28 total, decoders: 12 total, classical_data_bandwidth: 192 bits/us, qubit_routing_bandwidth: 12 qubits/us, ancilla_bandwidth: 20 qubits/us }
+spec powerProduct:
+  resource { qubits: 20000000 total, runtime: 4000000000000000000 ns, gates: 96 total, factories: 28 total, decoders: 12 total, classical_data_bandwidth: 192 bits/us, qubit_routing_bandwidth: 12 qubits/us, ancilla_bandwidth: 20 qubits/us }
+spec powerProductRelease:
+  resource { qubits: 20000000 total, runtime: 4000000000000000000 ns, gates: 96 total, factories: 28 total, decoders: 12 total, classical_data_bandwidth: 192 bits/us, qubit_routing_bandwidth: 12 qubits/us, ancilla_bandwidth: 20 qubits/us }
+spec maskedPhaseFlips:
+  resource { qubits: 20000000 total, runtime: 4000000000000000000 ns, gates: 96 total, factories: 28 total, decoders: 12 total, classical_data_bandwidth: 192 bits/us, qubit_routing_bandwidth: 12 qubits/us, ancilla_bandwidth: 20 qubits/us }
+spec gIdealIQFTRead:
+  resource { qubits: 20000000 total, runtime: 4000000000000000000 ns, gates: 96 total, factories: 28 total, decoders: 12 total, classical_data_bandwidth: 192 bits/us, qubit_routing_bandwidth: 12 qubits/us, ancilla_bandwidth: 20 qubits/us }
+spec gExpAllMeasure:
+  resource { qubits: 20000000 total, runtime: 4000000000000000000 ns, gates: 96 total, factories: 28 total, decoders: 12 total, classical_data_bandwidth: 192 bits/us, qubit_routing_bandwidth: 12 qubits/us, ancilla_bandwidth: 20 qubits/us }
+spec readout:
+  resource { qubits: 20000000 total, runtime: 4000000000000000000 ns, gates: 96 total, factories: 28 total, decoders: 12 total, classical_data_bandwidth: 192 bits/us, qubit_routing_bandwidth: 12 qubits/us, ancilla_bandwidth: 20 qubits/us }
+spec relocMajChain:
+  resource { qubits: 20000000 total, runtime: 4000000000000000000 ns, gates: 96 total, factories: 28 total, decoders: 12 total, classical_data_bandwidth: 192 bits/us, qubit_routing_bandwidth: 12 qubits/us, ancilla_bandwidth: 20 qubits/us }
+spec relocUmaChainRev:
+  resource { qubits: 20000000 total, runtime: 4000000000000000000 ns, gates: 96 total, factories: 28 total, decoders: 12 total, classical_data_bandwidth: 192 bits/us, qubit_routing_bandwidth: 12 qubits/us, ancilla_bandwidth: 20 qubits/us }
+spec ge2021UnlookPhaseup:
+  resource { qubits: 20000000 total, runtime: 4000000000000000000 ns, gates: 96 total, factories: 28 total, decoders: 12 total, classical_data_bandwidth: 192 bits/us, qubit_routing_bandwidth: 12 qubits/us, ancilla_bandwidth: 20 qubits/us }
+spec ge2021Unlookup:
+  resource { qubits: 20000000 total, runtime: 4000000000000000000 ns, gates: 96 total, factories: 28 total, decoders: 12 total, classical_data_bandwidth: 192 bits/us, qubit_routing_bandwidth: 12 qubits/us, ancilla_bandwidth: 20 qubits/us }
+spec gIdealIQFT:
+  resource { qubits: 20000000 total, runtime: 4000000000000000000 ns, gates: 96 total, factories: 28 total, decoders: 12 total, classical_data_bandwidth: 192 bits/us, qubit_routing_bandwidth: 12 qubits/us, ancilla_bandwidth: 20 qubits/us }
+spec relocAdder:
+  resource { qubits: 20000000 total, runtime: 4000000000000000000 ns, gates: 96 total, factories: 28 total, decoders: 12 total, classical_data_bandwidth: 192 bits/us, qubit_routing_bandwidth: 12 qubits/us, ancilla_bandwidth: 20 qubits/us }
+spec gRunwayAdd:
+  resource { qubits: 20000000 total, runtime: 4000000000000000000 ns, gates: 96 total, factories: 28 total, decoders: 12 total, classical_data_bandwidth: 192 bits/us, qubit_routing_bandwidth: 12 qubits/us, ancilla_bandwidth: 20 qubits/us }
+spec ctrlAddConst:
+  resource { qubits: 20000000 total, runtime: 4000000000000000000 ns, gates: 96 total, factories: 28 total, decoders: 12 total, classical_data_bandwidth: 192 bits/us, qubit_routing_bandwidth: 12 qubits/us, ancilla_bandwidth: 20 qubits/us }
+spec addConstInto:
+  resource { qubits: 20000000 total, runtime: 4000000000000000000 ns, gates: 96 total, factories: 28 total, decoders: 12 total, classical_data_bandwidth: 192 bits/us, qubit_routing_bandwidth: 12 qubits/us, ancilla_bandwidth: 20 qubits/us }
+spec gLaRunwayAt:
+  resource { qubits: 20000000 total, runtime: 4000000000000000000 ns, gates: 96 total, factories: 28 total, decoders: 12 total, classical_data_bandwidth: 192 bits/us, qubit_routing_bandwidth: 12 qubits/us, ancilla_bandwidth: 20 qubits/us }
+spec mulAccConst:
+  resource { qubits: 20000000 total, runtime: 4000000000000000000 ns, gates: 96 total, factories: 28 total, decoders: 12 total, classical_data_bandwidth: 192 bits/us, qubit_routing_bandwidth: 12 qubits/us, ancilla_bandwidth: 20 qubits/us }
+spec mulAccConstLow:
+  resource { qubits: 20000000 total, runtime: 4000000000000000000 ns, gates: 96 total, factories: 28 total, decoders: 12 total, classical_data_bandwidth: 192 bits/us, qubit_routing_bandwidth: 12 qubits/us, ancilla_bandwidth: 20 qubits/us }
+spec mulFromLowConst:
+  resource { qubits: 20000000 total, runtime: 4000000000000000000 ns, gates: 96 total, factories: 28 total, decoders: 12 total, classical_data_bandwidth: 192 bits/us, qubit_routing_bandwidth: 12 qubits/us, ancilla_bandwidth: 20 qubits/us }
+spec gLaRwAtLoaded:
+  resource { qubits: 20000000 total, runtime: 4000000000000000000 ns, gates: 96 total, factories: 28 total, decoders: 12 total, classical_data_bandwidth: 192 bits/us, qubit_routing_bandwidth: 12 qubits/us, ancilla_bandwidth: 20 qubits/us }
+spec cosetPrepFromZero:
+  resource { qubits: 20000000 total, runtime: 4000000000000000000 ns, gates: 96 total, factories: 28 total, decoders: 12 total, classical_data_bandwidth: 192 bits/us, qubit_routing_bandwidth: 12 qubits/us, ancilla_bandwidth: 20 qubits/us }
+spec gMultiplyAddRwLoaded:
+  resource { qubits: 20000000 total, runtime: 4000000000000000000 ns, gates: 96 total, factories: 28 total, decoders: 12 total, classical_data_bandwidth: 192 bits/us, qubit_routing_bandwidth: 12 qubits/us, ancilla_bandwidth: 20 qubits/us }
+spec gMultiplicationRwLoaded:
+  resource { qubits: 20000000 total, runtime: 4000000000000000000 ns, gates: 96 total, factories: 28 total, decoders: 12 total, classical_data_bandwidth: 192 bits/us, qubit_routing_bandwidth: 12 qubits/us, ancilla_bandwidth: 20 qubits/us }
+spec gModExpIdealLoaded:
+  resource { qubits: 20000000 total, runtime: 4000000000000000000 ns, gates: 96 total, factories: 28 total, decoders: 12 total, classical_data_bandwidth: 192 bits/us, qubit_routing_bandwidth: 12 qubits/us, ancilla_bandwidth: 20 qubits/us }
+spec prepareYReturn:
+  resource { qubits: 20000000 total, runtime: 4000000000000000000 ns, gates: 96 total, factories: 28 total, decoders: 12 total, classical_data_bandwidth: 192 bits/us, qubit_routing_bandwidth: 12 qubits/us, ancilla_bandwidth: 20 qubits/us }
+spec program:
+  resource { qubits_min: 0 total, qubits: 20000000 total, runtime_min: 0 ns, runtime: 4000000000000000000 ns }
+
+spec surfaceRound:
+  resource { qubits: 20000000 total, runtime: 4000000000000000000 ns, gates: 96 total, factories: 0 total, decoders: 12 total, classical_data_bandwidth: 192 bits/us, qubit_routing_bandwidth: 12 qubits/us, ancilla_bandwidth: 20 qubits/us }
+spec surfaceRoundLogicalAncilla:
+  resource { qubits: 20000000 total, runtime: 4000000000000000000 ns, gates: 96 total, factories: 0 total, decoders: 12 total, classical_data_bandwidth: 192 bits/us, qubit_routing_bandwidth: 12 qubits/us, ancilla_bandwidth: 20 qubits/us }
+
+spec holdCtrl:
+  resource { qubits: 20000000 total, runtime: 4000000000000000000 ns, gates: 96 total, factories: 28 total, decoders: 12 total, classical_data_bandwidth: 192 bits/us, qubit_routing_bandwidth: 12 qubits/us, ancilla_bandwidth: 20 qubits/us }
+spec mulInPlaceConst:
+  resource { qubits: 20000000 total, runtime: 4000000000000000000 ns, gates: 96 total, factories: 28 total, decoders: 12 total, classical_data_bandwidth: 192 bits/us, qubit_routing_bandwidth: 12 qubits/us, ancilla_bandwidth: 20 qubits/us }
+

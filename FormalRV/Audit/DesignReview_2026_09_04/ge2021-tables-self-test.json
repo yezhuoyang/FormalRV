@@ -1,0 +1,62 @@
+{
+  "fixtures": [
+    {
+      "order": "little",
+      "truth_words": 240,
+      "used_phase_words": 600,
+      "phase_array_extent": 2370,
+      "phase_checks": 1200,
+      "inverse_pair_checks": 180,
+      "exponent_assignment_checks": 64,
+      "two_bit_window_assignment_checks": 64,
+      "corrupted_arithmetic_and_phase_tables": "rejected"
+    },
+    {
+      "order": "reversed-within-register",
+      "truth_words": 240,
+      "used_phase_words": 600,
+      "phase_array_extent": 2370,
+      "phase_checks": 1200,
+      "inverse_pair_checks": 180,
+      "exponent_assignment_checks": 64,
+      "two_bit_window_assignment_checks": 64,
+      "corrupted_arithmetic_and_phase_tables": "rejected"
+    }
+  ],
+  "runway_and_partial_window_checks": "passed",
+  "budget_fixture": {
+    "truth_words": 1104,
+    "used_phase_words": 2208,
+    "phase_array_extent": 8808,
+    "phase_checks": 4416,
+    "cm": 19,
+    "lookup_additions": 276,
+    "truth_template_words": 96,
+    "phase_template_words": 192,
+    "source_status": "Historical arithmetic fixture; noncollision guard fails"
+  },
+  "current_source_fixture": {
+    "truth_words": 1792,
+    "used_phase_words": 8064,
+    "phase_array_extent": 32202,
+    "phase_checks": 16128,
+    "factor_count": 16,
+    "source_guards": {
+      "cm": 19,
+      "ehM": 6,
+      "ehL": 1,
+      "ehD": 42,
+      "factorization_witness": [
+        19,
+        23
+      ],
+      "noncollision_span": 170,
+      "nonidentity_powers_checked": 169,
+      "multiplicative_order": 198,
+      "K": 448,
+      "scaled_additions": 458752,
+      "padding_space": 524288,
+      "status": "Scalar computations passed; the parsed Lean precondition must certify them"
+    }
+  }
+}

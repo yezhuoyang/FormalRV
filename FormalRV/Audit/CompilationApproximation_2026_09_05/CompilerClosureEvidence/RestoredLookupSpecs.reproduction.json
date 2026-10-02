@@ -1,0 +1,18 @@
+{
+  "rows": [
+    {
+      "unit": "unaryQROMSegCoh",
+      "exact_saved_row": true
+    },
+    {
+      "unit": "unaryQROMCoh",
+      "exact_saved_row": true
+    },
+    {
+      "unit": "program",
+      "exact_saved_row": true
+    }
+  ],
+  "reproduced_plan_equal": true,
+  "reproduced_sha256": "f450594647e5df40ea28d71ee4d08846d3e0bc45040987a7d400f7cee91863f8"
+}

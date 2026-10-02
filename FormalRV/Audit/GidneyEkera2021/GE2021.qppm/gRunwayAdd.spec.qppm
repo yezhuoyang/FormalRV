@@ -1,0 +1,13 @@
+spec gRunwayAdd:
+  ∀α .
+  requires  0 < gSep  ∧  0 < bits  ∧  0 < pieceLen
+  ∧  runBase + pieceCount(bits, gSep)*pieceLen ≤ outBase
+  ∧  outBase + outWidth(bits, gSep, pieceLen) ≤ dim
+  assumes   {{ Σ z < 2^dim . α(z)
+  * |runwayClearWord(bits, gSep, pieceLen, outBase, z)⟩_q[0, dim) }}
+  ensures   {{ Σ z < 2^dim . α(z)
+  * |runwaySumWord(bits, gSep, pieceLen, runBase, outBase,
+  runwayClearWord(bits, gSep, pieceLen, outBase, z))⟩_q[0, dim) }}
+  outcomes  none
+  resource   { meas: 200·(pieceLen·((bits+gSep-1)/gSep)), frame: 200·(pieceLen·((bits+gSep-1)/gSep)), magicT: 28·(pieceLen·((bits+gSep-1)/gSep)), synthEps: 0 }
+

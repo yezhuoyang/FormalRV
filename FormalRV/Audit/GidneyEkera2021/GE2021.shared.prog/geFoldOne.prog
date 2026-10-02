@@ -1,0 +1,7 @@
+gadget geFoldOne[q: addBase + cm + 2](cm, rBase, accBase, zPos, addBase):
+  accYSwapG(1, accBase + cm, 1, zPos, 1) @ id()
+  cxCascade(cm, 1, rBase, 1, addBase) @ id()
+  relocAdder(cm + 1, accBase, addBase) @ id()
+  cxCascade(cm, 1, rBase, 1, addBase) @ id()
+  accYSwapG(1, accBase + cm, 1, zPos, 1) @ id()
+
