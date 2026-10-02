@@ -70,6 +70,10 @@ type merge_cert =
   ; mc_commuting : bool                               (* R1 proved the factors commute *)
   ; mc_dispatched : bool    (* a symbolic factor: checked at one representative; its ladder per
                                representative is checked on the helper (C2) *)
+  ; mc_emitted : prog       (* the statements P2 emits for the merge: its rounds and their tail *)
+  ; mc_fan : Qec_ast.fan option   (* its family of members *)
+  ; mc_fixed : int          (* how many of mc_factors are the fixed factors (the rest: the member
+                               the certificate was built at) *)
   ; mc_parametric : bool }  (* a symbolic factor may share a block with another: only the
                                instance with distinct blocks is simulated; the others follow by
                                the template lemma (design 4.2a) *)
@@ -864,6 +868,7 @@ let expand_merge (e : env) (tgt : Qec_ast.ltarget) (m : Qec_ast.merged_blk) : pr
                    ; mc_factors = List.map (fun (f, j) -> (f.Qec_ast.patch, f, j)) all
                    ; mc_sites = List.map (fun (f, j) -> factor_sites e f j) all
                    ; mc_parity = (s, m.mout.lo); mc_commuting = m.mcommuting
+                   ; mc_emitted = seq loop tail; mc_fan = m.Qec_ast.mfan; mc_fixed = List.length reps
                    ; mc_dispatched = dispatched || rep_member <> []
                    ; mc_parametric = (dispatched && not separable) || rep_member <> [] } :: !merge_certs
   end;

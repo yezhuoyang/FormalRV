@@ -12,8 +12,10 @@
    Faults in a compiler helper (round, representative, encoder): every kind of operation.
    Faults in an authored unit: the work the .qec demands (a call, the last trip of a loop, a
    decode, the last bit of a decode, a magic request).
-   `--gaps` also plants faults no listing checker claims yet (gates, measurements, routes
-   and requests of an authored unit) and prints how many are accepted; they do not fail. *)
+   `--gaps` also plants, in authored units, dropped gates, measurements, routes, requests and
+   frame updates.  The listing checkers L1-L3 do not read those; K6 (Sysc_keep), which
+   compares the listing with the allocated program, does, except for requests.  Their
+   verdicts are printed and do not fail the control. *)
 
 open Formalrv_compile
 open Gexpr
@@ -158,6 +160,7 @@ let () =
   (* `--dump path`: a listing dumped by SYSC_DUMP_LISTING, instead of compiling one *)
   let checked, file = match get "--dump" with
     | Some path ->
+        Canon_emit.enable ();
         let ic = open_in_bin path in
         let (checked, file, tables, explicit) :
           Sysc.listing_inputs * S.sys_file * (string * int array) list * bool = Marshal.from_channel ic in

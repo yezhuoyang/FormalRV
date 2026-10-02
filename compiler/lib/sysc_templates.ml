@@ -385,6 +385,152 @@ and check_merge_uncached (code : Code.block) (c : Sysc_expand.merge_cert) : int 
       undefined := List.map (List.map pos) part :: !undefined) partitions;
   (List.length partitions, List.rev !undefined)
 
+(* ---- family merges and cat checks, as emitted ----
+
+   The certificate of a family merge (above) is built at one member.  Here the statements P2
+   emits for the merge itself (the rounds with their family loops, the cat preparation and
+   reads, the decode and parities of the tail) are simulated at small instances: family sizes
+   1, 2 and 3 with every mask pattern the parameters can produce, the blocks distinct.  At
+   each instance the emitted circuit must measure the product of the fixed factors and of
+   the members whose mask is 1, with the declared outcome.  Larger families follow by the
+   uniformity of the template (the doubling layers of the cat and the per-member ladders),
+   which is the part this check does not cover. *)
+let family_instances (code : Code.block) (c : Sysc_expand.merge_cert) : int =
+  match c.Sysc_expand.mc_fan with
+  | None -> 0
+  | Some fn when Sysc_expand.is_port fn.Qec_ast.ffactor -> 0
+  | Some fn ->
+      let n = code.Code.n in
+      let fixed = List.filteri (fun i _ -> i < c.mc_fixed) c.mc_factors
+      and fixed_sites = List.filteri (fun i _ -> i < c.mc_fixed) c.mc_sites in
+      let member = fn.Qec_ast.ffactor in
+      (* the variables the shape of the family depends on, and every other free variable *)
+      let binders = fold_prog (fun acc -> function
+        | For (v, _, _, _) -> v :: acc | Op (Parity (v, _, _, _, _, _)) -> v :: acc | _ -> acc) [] c.mc_emitted in
+      let seen = Hashtbl.create 32 in
+      ignore (Sysc_opt.map_idx_prog (fun e -> List.iter (fun v -> Hashtbl.replace seen v ()) (expr_vars e); e) c.mc_emitted);
+      let shape = List.sort_uniq compare (List.filter (fun v -> v <> fn.Qec_ast.fbinder && not (List.mem v binders))
+        (List.concat_map expr_vars ([ fn.Qec_ast.flo; fn.Qec_ast.fhi; fn.Qec_ast.fmask; member.Qec_ast.patch; member.Qec_ast.logical ]
+                                    @ List.map (fun (p, _, _) -> p) fixed))) in
+      let others = List.filter (fun v -> not (List.mem v shape) && not (List.mem v binders))
+          (Hashtbl.fold (fun v () acc -> v :: acc) seen []) in
+      let table name k = match Hashtbl.find_opt Sys_ast.listing_tables name with
+        | Some t when k >= 0 && k < Array.length t -> t.(k)
+        | Some _ -> mismatch "%s: a table read outside `%s`" c.mc_unit name
+        | None -> Hashtbl.hash (name, k) land 7 in      (* a source table: any value *)
+      let env_of assign v = match List.assoc_opt v assign with
+        | Some x -> x
+        | None ->
+            match String.index_opt v '[' with
+            | Some i -> table (String.sub v 0 i) (int_of_string (String.sub v (i + 1) (String.length v - i - 2)))
+            | None -> 0 in
+      let values = if List.length shape <= 4 then [ 0; 1; 2; 3; 5; 6; 7; 11 ] else [ 1; 2; 3 ] in
+      let rec assignments = function
+        | [] -> [ [] ]
+        | v :: rest -> List.concat_map (fun a -> List.map (fun x -> (v, x) :: a) values) (assignments rest) in
+      let chosen : (int * int list, (string * int) list) Hashtbl.t = Hashtbl.create 16 in
+      if List.length shape <= 6 then
+        List.iter (fun assign ->
+          try
+            let env = env_of assign in
+            let lo = idx_eval env fn.Qec_ast.flo and hi = idx_eval env fn.Qec_ast.fhi in
+            let size = hi - lo in
+            if size >= 1 && size <= 3 then begin
+              let at v e = idx_eval (fun x -> if x = fn.Qec_ast.fbinder then v else env x) e in
+              let masks = List.init size (fun i -> at (lo + i) fn.Qec_ast.fmask) in
+              let blocks = List.init size (fun i -> at (lo + i) member.Qec_ast.patch)
+                           @ List.filter_map (fun (p, f, _) ->
+                               if Sysc_expand.is_port f then None else Some (idx_eval env p)) fixed in
+              if List.for_all (fun m -> m = 0 || m = 1) masks
+                 && List.length (List.sort_uniq compare blocks) = List.length blocks
+                 && not (Hashtbl.mem chosen (size, masks)) then
+                Hashtbl.replace chosen (size, masks) assign
+            end
+          with _ -> ()) (assignments shape);
+      let checked = ref 0 in
+      Hashtbl.iter (fun (size, masks) assign ->
+        (* every other variable at a value of its own, so that unrelated addresses differ *)
+        let assign = assign @ List.mapi (fun i v -> (v, 1000 * (i + 1))) others in
+        let env = env_of assign in
+        let rec resolve (e : idx) : idx = match e with
+          | Arr (t, i) -> (match fold (resolve i) with Lit k -> Lit (table t k) | j -> Arr (t, j))
+          | TableMax (t, b) -> (match fold (resolve b) with
+              | Lit k -> Lit (List.fold_left (fun a i -> max a (table t i)) 0 (List.init (max k 0) Fun.id))
+              | j -> TableMax (t, j))
+          | Add (a, b) -> Add (resolve a, resolve b) | Sub (a, b) -> Sub (resolve a, resolve b)
+          | Mul (a, b) -> Mul (resolve a, resolve b) | Div (a, b) -> Div (resolve a, resolve b)
+          | Mod (a, b) -> Mod (resolve a, resolve b) | Pow (a, b) -> Pow (resolve a, resolve b)
+          | e -> e in
+        let base = List.map (fun (v, x) -> (v, Lit x)) assign in
+        let close sub e = fold (resolve (fold (subst_idx sub e))) in
+        let literal sub e = match close sub e with
+          | Lit k -> k | e -> mismatch "%s: `%s` is not a literal at a family instance" c.mc_unit (pp e) in
+        let rec inst sub (p : prog) : (op * (string * int) list) list = match p with
+          | Skip | Def _ | IDef _ -> []
+          | Op o -> (match Sysc_opt.map_idx_prog (close sub) (Op o) with Op x -> [ (x, []) ] | _ -> [])
+          | Seq _ -> List.concat_map (inst sub) (Sysc_ir.items p)
+          | For (v, lo, hi, b) ->
+              let lo = literal sub lo and hi = literal sub hi in
+              let defs = fold_prog (fun acc -> function Def (g, _, _) | IDef (g, _, _) -> g :: acc | _ -> acc) [] b in
+              List.concat_map (fun i ->
+                let b = if defs = [] then b else
+                  Sysc_opt.rename_groups (fun g -> if List.mem g defs then Printf.sprintf "%s#%s%d" g v i else g) b in
+                inst ((v, Lit i) :: List.remove_assoc v sub) b) (List.init (max 0 (hi - lo)) (fun k -> lo + k))
+          | Guard _ | Call _ | Cases _ -> mismatch "%s: the rounds of a family merge contain a guard, a call or a case" c.mc_unit in
+        let q_close = function
+          | QD e -> QD (close base e) | QG (g, e) -> QG (g, close base e)
+          | QA e -> QA (close base e) | QP e -> QP (close base e) in
+        let helper = q_close c.mc_helper in
+        let ops = inst base c.mc_emitted @ [ (Meas (Sys_ast.BZ, helper, BI ("split", Lit 0, Lit 1)), []) ] in
+        let key env q = raw_key env q in
+        let port_keys = List.concat_map (List.filter_map (fun (q, _) -> match q with
+          | QG _ -> Some (raw_key [] (q_close q)) | _ -> None)) fixed_sites in
+        let is_data k = (String.length k > 2 && String.sub k 0 2 = "d:") || List.mem k port_keys in
+        (* the declared product at this instance: the fixed factors, then the present members *)
+        let lo = idx_eval env fn.Qec_ast.flo in
+        let rows =
+          List.map2 (fun (_, f, j) sites ->
+            (Sysc_expand.factor_row code f.Qec_ast.lkind j, List.map (fun (q, p) -> (raw_key [] (q_close q), p)) sites))
+            fixed fixed_sites
+          @ List.concat (List.mapi (fun i mask ->
+              if mask = 0 then [] else begin
+                let sub = (fn.Qec_ast.fbinder, Lit (lo + i)) :: base in
+                let patch = literal sub member.Qec_ast.patch and j = literal sub member.Qec_ast.logical in
+                let row = Sysc_expand.factor_row code member.Qec_ast.lkind j in
+                [ (row, List.map (fun (q, p) -> ("d:" ^ Sysc_lin.canon_key (Lit (patch * n + q)), p)) row.Code.sites) ]
+              end) masks) in
+        let mul p q = match p, q with
+          | Code.PX, Code.PZ -> Some Code.PY, 3 | Code.PZ, Code.PX -> Some Code.PY, 1
+          | Code.PX, Code.PY -> Some Code.PZ, 1 | Code.PY, Code.PX -> Some Code.PZ, 3
+          | Code.PY, Code.PZ -> Some Code.PX, 1 | Code.PZ, Code.PY -> Some Code.PX, 3
+          | _ -> None, 0 in
+        let obs, phase = List.fold_left (fun (acc, ph) ((row : Code.oper), sites) ->
+          List.fold_left (fun (acc, ph) (k, p) ->
+            match List.assoc_opt k acc with
+            | None -> (acc @ [ (k, p) ], ph)
+            | Some p0 ->
+                let r, dph = mul p0 p in
+                let acc = List.remove_assoc k acc in
+                ((match r with Some r -> acc @ [ (k, r) ] | None -> acc), ph + dph))
+            (acc, ph + (if row.Code.negative then 2 else 0)) sites) ([], 0) rows in
+        if phase mod 2 = 0 then begin
+          let what = Printf.sprintf "%s family merge as emitted (%d members, mask %s)" c.mc_unit size
+              (String.concat "" (List.map string_of_int masks)) in
+          let sim = simulate ~key ~is_data ~plus:[ helper ] ops in
+          let s, plo = c.mc_parity in
+          let r = c.mc_rounds in
+          let last j = match Hashtbl.find_opt sim.outs
+              ("c:" ^ Sysc_lin.canon_key (close ((s, Lit (r - 1)) :: base) (Add (plo, Lit (2 * (r - 1) + j))))) with
+            | Some o -> o | None -> mismatch "%s: the last check pair is not written" what in
+          let outcome = T.axor (last 0) (last 1) in
+          let negative = phase mod 4 = 2 in
+          (if obs = [] then begin
+             if outcome <> T.aconst negative then mismatch "%s: the product is the identity but the outcome is not constant" what
+           end else against ~what sim obs negative outcome);
+          incr checked
+        end) chosen;
+      !checked
+
 (* ---- representative helpers ----
 
    Alternative j of a ladder helper must be, exactly, the controlled Pauli of the
@@ -489,7 +635,7 @@ let check_dispatch (code : Code.block) (u : unit_) : int =
 
 (* ---- the pass ---- *)
 
-type report = { helper_checks : int; merges : int; merge_cases : int; unverified : string list
+type report = { helper_checks : int; merges : int; merge_cases : int; family_cases : int; unverified : string list
               ; side_conditions : string list
               ; dispatch_alternatives : int; dispatched_merges : int; parametric_merges : int }
 
@@ -501,6 +647,8 @@ let check ~(code : Code.block) (units : unit_ list) : report =
   Hashtbl.reset shape_memo;
   let merge_cases = Sysc_ir.timed_hook "C2 merges" (fun () ->
     List.fold_left (fun a c -> a + check_merge code c) 0 certs) in
+  let family_cases = Sysc_ir.timed_hook "C2 families as emitted" (fun () ->
+    List.fold_left (fun a c -> a + family_instances code c) 0 certs) in
   let dispatch_alternatives = Sysc_ir.timed_hook "C2 representatives" (fun () -> List.fold_left (fun a u ->
     if Sysc_expand.is_dispatch_helper u.uname then a + check_dispatch code u else a) 0 units) in
   (* A parametric merge's product must be Hermitian at every instance: proved when the
@@ -508,7 +656,7 @@ let check ~(code : Code.block) (units : unit_ list) : report =
   List.iter (fun c ->
     if c.Sysc_expand.mc_parametric && not c.Sysc_expand.mc_commuting then
       obligations := Printf.sprintf "%s: a merge with a symbolic logical index is defined only where its                                      factors commute; the .qec defers this (commuting=required) to its                                      source preconditions" c.Sysc_expand.mc_unit :: !obligations) certs;
-  { helper_checks; merges = List.length certs; merge_cases; unverified = !Sysc_expand.unverified
+  { helper_checks; merges = List.length certs; merge_cases; family_cases; unverified = !Sysc_expand.unverified
   ; side_conditions = List.sort_uniq compare !obligations
   ; dispatch_alternatives
   ; dispatched_merges = List.length (List.filter (fun c -> c.Sysc_expand.mc_dispatched) certs)

@@ -44,7 +44,7 @@
  {
   "session": "formalrv-45",
   "lane": "staged .qec -> .sysprog compiler and formalization",
-  "rule": "in flight, UNTRACKED ONLY COPY: do not move, rename or delete",
+  "rule": "in flight (committed locally at checkpoints since e5f5d31b): do not move, rename or delete",
   "paths": "compiler/lib/sysc*.ml, compiler/lib/{requires,qec_requires}.ml, compiler/bin/qec_sys_staged.ml",
   "since": "2026-10-02"
  },
@@ -87,7 +87,7 @@
   "session": "formalrv-46",
   "lane": ".prog -> .qppm compiler formalization",
   "rule": "scratch in use: keep",
-  "paths": "compiler/_scratch/{passes-switch-20261002,gidney-regen-20260928,mixed-runs-20261002,spec-text-20261002,located-noise-20261002,p2b-20261002}/**",
+  "paths": "compiler/_scratch/{passes-switch-20261002,gidney-regen-20260928,mixed-runs-20261002,spec-text-20261002,located-noise-20261002,located-printed-20261002,p2b-20261002}/**",
   "since": "2026-10-02"
  },
  {

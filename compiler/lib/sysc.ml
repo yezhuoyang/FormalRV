@@ -49,12 +49,24 @@ and listing_inputs =
   ; lcode : Code.block
   ; lqec : Qec_ast.qec_file          (* the admitted .qec *)
   ; lfamily : string                 (* its data family *)
-  ; lextent : Gexpr.idx * Gexpr.idx } (* the program's .qec record extents: syndrome, c *)
+  ; lextent : Gexpr.idx * Gexpr.idx  (* the program's .qec record extents: syndrome, c *)
+  ; lasc : unit_ list                (* the allocated units, when kept (a dump, the mutation controls) *)
+  ; lrecursive : string list }       (* units that take their span as a last argument *)
 
 (* The listing checkers, on any listing: the report lines, or a refusal.
    L1: the helpers' gate content, read back from the listing as printed.
    L2: the listing against the work the .qec demands. *)
 let listing_report (i : listing_inputs) (file : Sys_ast.sys_file) : string list =
+  (* K6 again, on this listing, when the allocated units were kept *)
+  List.iter (fun (u : unit_) ->
+    let body = if u.uprogram then Some file.Sys_ast.body
+      else Option.map (fun (g : Sys_ast.gadget) -> g.Sys_ast.gbody)
+          (List.find_opt (fun (g : Sys_ast.gadget) -> g.Sys_ast.gname = u.uname) file.Sys_ast.gadgets) in
+    match body with
+    | None -> refuse "K6 refused: the listing has no unit `%s`" u.uname
+    | Some b ->
+        try Sysc_keep.k6 ~recursive:(fun n -> List.mem n i.lrecursive) u.uname u.ubody b
+        with Sysc_keep.Changed m -> refuse "K6 (the listing keeps the operations) refused: %s" m) i.lasc;
   let l = try Sysc_listing.templates ~machine:i.lmachine ~code:i.lcode file
     with Sysc_listing.Refusal m -> refuse "L1 (listing templates) refused: %s" m in
   let d = try Sysc_listing.demand ~code:i.lcode ~data_family:i.lfamily ~extent:i.lextent i.lqec file
@@ -184,6 +196,7 @@ and compile_shared ~maintain ~keep_ir ~opts ~listing_checks ~(machine : Sysc_mac
     c2.Sysc_templates.helper_checks c2.Sysc_templates.merges c2.Sysc_templates.dispatch_alternatives
     c2.Sysc_templates.dispatched_merges c2.Sysc_templates.parametric_merges
     (List.length c2.Sysc_templates.unverified) (List.length c2.Sysc_templates.side_conditions);
+  Printf.eprintf "[sysc] C2 families: %d instances of emitted family merges\n%!" c2.Sysc_templates.family_cases;
   (* presences the carried preconditions decide (always on; Sysc_opt.decide_presences): the
      body is the same program at every call, where the precondition holds *)
   let units = List.map (fun (u : unit_) ->
@@ -212,6 +225,15 @@ and compile_shared ~maintain ~keep_ir ~opts ~listing_checks ~(machine : Sysc_mac
   timed "C4 syscalls" (fun () -> List.iter (fun u ->
     try Sysc_check.syscalls u
     with Sysc_check.Violation m -> refuse "C4 (system calls) refused: %s" m) vsc);
+  (* K4, K5, K6: the passes after C2 keep each unit's operations (Sysc_keep) *)
+  let kept = ref 0 in
+  let keep stage f =
+    try f (); incr kept
+    with Sysc_keep.Changed m ->
+      if Sys.getenv_opt "SYSC_KEEP_REPORT" = Some "1" then Printf.eprintf "[keep] %s: %s\n%!" stage m
+      else refuse "%s refused: %s" stage m in
+  timed "K4 syscalls keep" (fun () -> List.iter2 (fun (a : unit_) (b : unit_) ->
+    keep "K4 (P4 keeps the operations)" (fun () -> Sysc_keep.k4 a.uname a.ubody b.ubody)) units vsc);
   let d4 = if keep_ir then [ dump_units "P4 syscalls (VSC)" vsc ] else [] in
   let n_vsc = List.length vsc in
   (* P2's helper table is not needed past C2 *)
@@ -228,6 +250,22 @@ and compile_shared ~maintain ~keep_ir ~opts ~listing_checks ~(machine : Sysc_mac
       ; (Sysc_alloc.frame_ic, Sysc_expand.qec_rec_frame, rc) ]) extents;
   let qec_syn, qec_rec = List.assoc "program" extents in
   let al = timed "P5 allocate" (fun () -> Sysc_alloc.file ~maintain ~qec_syn ~qec_rec vsc) in
+  timed "K5 allocation keeps" (fun () -> List.iter (fun (b : unit_) ->
+    match List.find_opt (fun (a : unit_) -> a.uname = b.uname) vsc with
+    | Some a -> keep "K5 (P5 keeps the operations)" (fun () -> Sysc_keep.k5 a b)
+    | None -> refuse "K5 refused: P5 produced a unit `%s` that P4 did not" b.uname) al.Sysc_alloc.aunits);
+  (* C5: the ancilla allocations of every placed unit never overlap *)
+  let c5 = { Sysc_keep.separations = 0; c5_open = [] } in
+  timed "C5 allocation" (fun () -> List.iter (fun (u : unit_) ->
+    ignore (Sysc_keep.c5 ~helper_width:(Code.check_count code)
+      ~width_of:(fun n -> Option.map (fun w -> w.Sysc_alloc.w_anc) (List.assoc_opt n al.Sysc_alloc.unit_widths))
+      ~formals_of:(fun n -> match List.find_opt (fun (x : unit_) -> x.uname = n) al.Sysc_alloc.aunits with
+        | Some x -> x.uformals | None -> [])
+      ~framed:(fun n -> n <> "program" && not (Sysc_expand.is_local_helper n)
+                        && List.exists (fun (x : unit_) -> x.uname = n && not x.uprogram) al.Sysc_alloc.aunits)
+      ?requires:(Hashtbl.find_opt Sysc_expand.unit_requires u.uname) c5 u)) al.Sysc_alloc.aunits);
+  if Sys.getenv_opt "SYSC_KEEP_REPORT" = Some "1" then
+    List.iter (fun m -> Printf.eprintf "[c5] %s\n%!" m) (List.rev c5.Sysc_keep.c5_open);
   let d5 = if keep_ir then [ dump_units "P5 allocate (ASC)" al.Sysc_alloc.aunits ] else [] in
   (* only the widths outlive P6; the placed programs are consumed by it *)
   let unit_widths = al.Sysc_alloc.unit_widths and aunits = al.Sysc_alloc.aunits in
@@ -305,9 +343,13 @@ and compile_shared ~maintain ~keep_ir ~opts ~listing_checks ~(machine : Sysc_mac
   let helper_port : (string, bool) Hashtbl.t = Hashtbl.create 8 in
   let helper_reads : (string, band list) Hashtbl.t = Hashtbl.create 8 in
   let units = Array.of_list aunits in
+  (* the allocated units are kept only for a dump or the mutation controls *)
+  let keep_asc = keep_ir || not listing_checks || Sys.getenv_opt "SYSC_DUMP_LISTING" <> None in
+  let asc_kept = ref [] in
   let scheduled = timed "P6 schedule" (fun () ->
     Array.to_list (Array.mapi (fun i u ->
      units.(i) <- { u with ubody = Skip };
+     if keep_asc then asc_kept := u :: !asc_kept;
      if Sysc_expand.is_derived_helper u.uname then begin
        let ops = ops_of u.ubody in
        Hashtbl.replace helper_port u.uname (List.exists (function
@@ -324,7 +366,11 @@ and compile_shared ~maintain ~keep_ir ~opts ~listing_checks ~(machine : Sysc_mac
         Sysc_lin.Phys.reset Sysc_lin.exact_memo;
         Sysc_lin.Phys.reset Sysc_lin.poly_memo;
         Sysc_lin.Phys.reset Sysc_lin.simp_memo;
-        Gexpr.with_physical_fold_cache (fun () -> Sysc_schedule.unit_ ctx ~budget:(budget u) u)))) units)) in
+        Gexpr.with_physical_fold_cache (fun () ->
+          let r = Sysc_schedule.unit_ ctx ~budget:(budget u) u in
+          keep "K6 (P6 keeps the operations)" (fun () ->
+            Sysc_keep.k6 ~recursive:(Hashtbl.mem Sysc_alloc.recursions) u.uname u.ubody (fst r));
+          r)))) units)) in
   (* C6: a literal span within the authored literal runtime.  The scheduler does not search
      for a schedule under that bound; an overrun is refused here, not left to the VM. *)
   List.iter (fun ((u : unit_), (_, sp)) ->
@@ -459,7 +505,8 @@ and compile_shared ~maintain ~keep_ir ~opts ~listing_checks ~(machine : Sysc_mac
     ; gadgets; body = prog_body; ftotals = totals prog_u } in
   timed "P7 scope" (fun () -> try Sys_scope.validate file with Sys_scope.Invalid m -> refuse "scope: %s" m);
   let checked = { lmachine = machine; lcode = code; lqec = f; lfamily = adm.Sysc_admit.data_family
-                ; lextent = (qec_syn, qec_rec) } in
+                ; lextent = (qec_syn, qec_rec); lasc = List.rev !asc_kept
+                ; lrecursive = Hashtbl.fold (fun n _ acc -> n :: acc) Sysc_alloc.recursions [] } in
   (* SYSC_DUMP_LISTING=path: the listing and what its checkers read, for
      `test/sysc_listing_replay` (a paper listing takes minutes to compile and seconds to check) *)
   (match Sys.getenv_opt "SYSC_DUMP_LISTING" with
@@ -474,6 +521,8 @@ and compile_shared ~maintain ~keep_ir ~opts ~listing_checks ~(machine : Sysc_mac
   let report =
     [ Printf.sprintf "C2 templates: %d helper checks and %d merges (%d aliasing cases) match the declared code `%s`"
         c2.Sysc_templates.helper_checks c2.Sysc_templates.merges c2.Sysc_templates.merge_cases code.Code.name
+    ; Printf.sprintf "C2 families: %d instances of the emitted family merges (sizes 1-3, every mask pattern) measure the declared product"
+        c2.Sysc_templates.family_cases
     ; Printf.sprintf "C2 representatives: %d helper alternatives match the declared rows; %d merges with a \
                       symbolic index checked at one representative (%d of them for every block \
                       identification, by the template lemma)"
@@ -481,7 +530,12 @@ and compile_shared ~maintain ~keep_ir ~opts ~listing_checks ~(machine : Sysc_mac
         c2.Sysc_templates.parametric_merges
     ; Printf.sprintf "C4 system calls: %d units satisfy the route/request/release judgement" n_vsc
     ; Printf.sprintf "C6 capacity: %d scheduled segments within every machine service and the live-ancilla budget"
-        !Sysc_schedule.c6_checked ]
+        !Sysc_schedule.c6_checked
+    ; Printf.sprintf "K4, K5, K6: P4, P5 and P6 keep the operations of every unit (%d unit comparisons)" !kept
+    ; Printf.sprintf "C5 allocation: %d separations of ancilla allocations proved, %d not proved"
+        c5.Sysc_keep.separations (List.length c5.Sysc_keep.c5_open) ]
+    @ List.filteri (fun k _ -> k < 12) (List.rev_map (fun m ->
+        "C5 not proved: " ^ (if String.length m > 400 then String.sub m 0 400 ^ " ..." else m)) c5.Sysc_keep.c5_open)
     @ listing
     @ List.map (fun m -> "unverified: " ^ m) c2.Sysc_templates.unverified
     @ List.map (fun m -> "side condition: " ^ m) c2.Sysc_templates.side_conditions

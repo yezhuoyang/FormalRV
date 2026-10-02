@@ -534,7 +534,26 @@ let demand ~(code : Code.block) ~(data_family : string) ~(extent : idx * idx)
       and h = Option.value ~default:(Lit 0) (List.assoc_opt k have) in
       if Sysc_prove.equal h w then incr exact
       else if Sysc_prove.geq h w then more := (name, k, pp h, pp w) :: !more
-      else unproved := (name, k, pp h, pp w) :: !unproved) keys in
+      else begin
+        (* not proved: sample valuations, to tell a listing that is short from a goal the
+           prover cannot close; SYSC_L2_DUMP=FILE appends every such pair in full *)
+        let verdict = match Sysc_prove.sample_violation h w with
+          | Some m -> "SHORT OF THE DEMAND: " ^ m
+          | None -> "no valuation found where the listing is short" in
+        (match Sys.getenv_opt "SYSC_L2_DUMP" with
+         | Some file ->
+             let oc = open_out_gen [ Open_append; Open_creat ] 0o644 file in
+             Printf.fprintf oc "unit %s
+entry %s
+verdict %s
+listing %s
+demand %s
+
+" name k verdict (pp h) (pp w);
+             close_out oc
+         | None -> ());
+        unproved := (name, k ^ " [" ^ verdict ^ "]", pp h, pp w) :: !unproved
+      end) keys in
   let unchecked = ref [] in
   List.iter (fun (g : S.gadget) ->
     match List.find_opt (fun (x : Qec_ast.gadget) -> x.Qec_ast.gname = g.S.gname) q.Qec_ast.gadgets with

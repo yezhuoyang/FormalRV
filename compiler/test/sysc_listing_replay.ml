@@ -12,6 +12,8 @@ open Formalrv_compile
 let () =
   let path = match Array.to_list Sys.argv with
     | [ _; p ] -> p | _ -> prerr_endline "usage: sysc_listing_replay dump"; exit 2 in
+  (* the same normal form of printed operands as at compile time *)
+  Canon_emit.enable ();
   let ic = open_in_bin path in
   let (checked, file, tables, explicit) :
     Sysc.listing_inputs * Sys_ast.sys_file * (string * int array) list * bool = Marshal.from_channel ic in
