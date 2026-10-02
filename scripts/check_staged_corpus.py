@@ -3,11 +3,15 @@ compiler, run both VMs, and compare with the R2 listing beside it.
 
 usage: python scripts/check_staged_corpus.py [filter]
   env SYSC_EXE (default compiler/_build/default/bin/qec_sys_staged.exe), SYSC_OPT (an --opt list),
-  SYSC_MAINTENANCE (default none), SYSC_OUT (default compiler/_scratch/staged_corpus)
+  SYSC_MAINTENANCE (default none), SYSC_OUT (default compiler/_scratch/staged_corpus),
+  SYSC_PY_MAX_OPS (default 100000000: the Python VM's expansion limit is a checker resource bound,
+  so it is raised past the largest example instead of counting as a refusal)
 """
 import json, os, subprocess, sys, pathlib, re
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+from program_sources import iter_programs, read_program
 STAGED = ROOT / os.environ.get("SYSC_EXE", "compiler/_build/default/bin/qec_sys_staged.exe")
 OVM = ROOT / "ftq_vm/ocaml/_build/default/resource_vm.exe"
 OUT = ROOT / os.environ.get("SYSC_OUT", "compiler/_scratch/staged_corpus")
@@ -24,7 +28,7 @@ def loose_spec(qec, machine):
               f"decoders: {cap('decoders')} total, classical_data_bandwidth: {cap('classical_data_bandwidth')} bits/us, "
               f"qubit_routing_bandwidth: {cap('qubit_routing_bandwidth')} qubits/us, "
               f"ancilla_bandwidth: {cap('ancilla_bandwidth')} qubits/us")
-    names = re.findall(r"^gadget (\w+)\[", qec.read_text(), re.M)
+    names = re.findall(r"^gadget (\w+)\[", read_program(qec), re.M)
     lines = []
     for n in names:
         lines += [f"spec {n}:", f"  resource {{ qubits: {cap('qubits')} total, runtime: 1000000000 ns, {fields} }}"]
@@ -34,7 +38,7 @@ def loose_spec(qec, machine):
     return out
 
 def cases(filter_):
-    for qec in sorted((ROOT / "FormalRV/Examples").rglob("*.qec")):
+    for qec in iter_programs(ROOT / "FormalRV/Examples", "*.qec"):
         m, s = qec.with_suffix(".machine"), qec.with_suffix(".sysspec")
         if not s.exists() and m.exists() and "QParamPPM" in str(qec):
             s = loose_spec(qec, m)
@@ -49,7 +53,8 @@ def run(cmd, timeout=600):
         return -1, "", "TIMEOUT"
 
 def pyvm(path):
-    code, out, err = run([sys.executable, "-m", "ftq_vm", "run-sysprog", str(path), "--json"])
+    code, out, err = run([sys.executable, "-m", "ftq_vm", "run-sysprog", str(path), "--json",
+                          "--max-ops", os.environ.get("SYSC_PY_MAX_OPS", "100000000")], timeout=3600)
     try:
         j = json.loads(out)
         return j.get("status"), j.get("code"), j.get("message"), j.get("final_time_ns"), j.get("peak_qubits")

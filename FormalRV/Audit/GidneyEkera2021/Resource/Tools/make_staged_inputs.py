@@ -5,7 +5,9 @@ writes OUT_STEM.machine (BASE's machine line + factory contracts sized to the co
 and OUT_STEM.sysspec (one contract per gadget and round helper, services at the machine's
 capacities, qubits and runtime effectively unbounded).
 """
-import re, sys
+import pathlib, re, sys
+sys.path.insert(0, str(next(q for q in pathlib.Path(__file__).resolve().parents if (q / 'lakefile.toml').is_file())))
+from scripts.program_sources import read_program
 
 qec, base, n, stem = sys.argv[1], sys.argv[2], int(sys.argv[3]), sys.argv[4]
 text = open(base, encoding="utf-8").read()
@@ -26,7 +28,7 @@ caps = ("gates: {g} total, factories: {f} total, decoders: {d} total, classical_
         "qubit_routing_bandwidth: {r} qubits/us, ancilla_bandwidth: {a} qubits/us").format(
     g=num("max_parallel_gates"), f=num("factories"), d=num("decoders"), c=num("classical_data_bandwidth"),
     r=num("qubit_routing_bandwidth"), a=num("ancilla_bandwidth"))
-names = re.findall(r"^gadget ([A-Za-z0-9_!]+)\[", open(qec, encoding="utf-8").read(), re.M)
+names = re.findall(r"^gadget ([A-Za-z0-9_!]+)\[", read_program(qec), re.M)
 # round helpers are compiler-introduced: their contracts are derived from their compiled bodies
 names = [g for g in names if not g.startswith("surfaceRound")]
 with open(stem + ".sysspec", "w", encoding="utf-8", newline="\n") as f:

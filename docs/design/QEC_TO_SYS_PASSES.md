@@ -35,7 +35,7 @@ Defects and gaps found while surveying R2 (2026-09-28; `file:line` refers to tha
 | R2-6 | Machine fields `routes`, `bandwidth` and `decoder_bandwidth` are copied to the output and never read. `max_parallel_gates`, `decoders` and `qubits` are enforced only by the scheduler, and only on concrete programs. Otherwise admission is deferred to the VM. | `rules2.ml:138`, `resource_schedule.ml:1137` |
 | R2-7 | `FORMALRV_REPRESENTATIVE_LOGICAL` maps every symbolic logical index of a k>1 code to representative 0. This is a different operator unless the index is 0. | `rules2.ml:1660,1696` |
 | R2-8 | `factory_autoccz` is never set, so every AutoCCZ request is refused. | `rules2.ml` |
-| R2-9 | Idle maintenance inside a gadget maintains every data block of the program's header width. The callee reads caller state (`base + 2*n` in `40_GadgetLoop`), which breaks the encapsulation rule. | `40_GadgetLoop.sysprog` |
+| R2-9 | Idle maintenance inside a gadget maintains every data block of the program's header width. The callee reads caller state (`base + 2*n` in `GadgetLoop`), which breaks the encapsulation rule. | `GadgetLoop.sysprog` |
 
 ## 2. Inputs
 
@@ -778,6 +778,81 @@ Routes, two-qubit gates and magic-state requests stay.
 - *The VM refusals and the VM-bound costs* (cat layers at the widest layer's period, 16%; member
   extraction at the routing bound, 14%). They need the VM fallback of §4.6c. The VM is frozen.
 
+### 4.6e Corpus closure (2026-10-01)
+
+The owner's rule: every corpus case must pass, or the verification is unsound. Each failure was traced
+to its cause. Our own defects were fixed. Every failure that remains is outside the compiler and is
+listed in §7.
+
+**Explicit idle maintenance (P2, `--maintenance explicit`, owner decision).** This uses R2's rule.
+During each extraction, every idle data block gets `r` rounds of the round helper and their decodes.
+That is the same work as the block's own extraction. A block whose slot is present for certain is
+covered by the extraction itself. With one such block, a loop of `count − 1` trips maintains block
+`q + [q ≥ x]`, so the loop's length does not depend on `x`. Otherwise the loop runs over the segments
+between the covered blocks. Under a symbolic presence a block is maintained as well, which over-counts
+and never omits.
+
+**Decode jobs (P2, owner decision: R2's rule).** A compiler-introduced decode reads at most
+`classical_bw × decoder_latency` bits (`Decode_batch.rounds_per_job`):
+- For literal rounds, the jobs are `Decode_batch.size`.
+- For symbolic rounds, `r / limit` uniform jobs run in a loop. The remainder is a decode under the
+  presence of `r % limit`.
+
+Re-encoding interleaves jobs and rounds, so a job can be decoded while the next job's rounds run.
+Authored decodes stay atomic, as in R2.
+
+**`yield-decodes` (P6, optional).** A decode may transfer its syndrome at any rate up to the
+decoder's. A longer input phase (`input_ns`) is charged its bits over that phase, on both VMs. If a
+plain decode's rate plus the largest classical demand of any later item in its segment exceeds the
+capacity, the decode takes an input phase sized to what that item leaves. A later plain decode does
+not count, since it yields in turn. The last decode of a segment keeps its plain form.
+- *Why.* In `GE2021Preparation` a 3-round job (2,184 bits) needs 182 bits/µs over the 12 µs latency.
+  The next round's contract reserves 12 bits/µs, so the two together exceed 192, and every job held
+  the next round back by 12 µs. With a 12,134 ns input phase the job runs beside the round. The
+  program falls from 9,842,040 ns to 9,746,040 ns. The budget is 9,813,580 ns, R2's own figure.
+
+**`late-items` keeps a derived contract.** A compiler helper's contract is its measured peaks, and
+every caller reserves that contract. A move that raises a peak therefore costs every caller. In the
+d = 27 round, the pass moved 96 measurements to the round's end. That raised the helper's classical
+contract from 12 to 192 bits/µs, and no decode could overlap a round. In a unit without an authored
+contract, moves are now bounded by the unit's peaks before the move.
+
+**Authored `private_qubits` (P6/C6).** The `resource_interface` of a gadget bounds the private qubits a
+call holds at once. The VM checks that bound against the call's peak less its borrows. P6 used only
+`qubits − n` (728 for the d = 27 round helper), so `cPrepMasked`'s rounds held 728 private ancillas
+against an authored 629. This was found once the Python VM's expansion limit was raised. The authored
+bound now caps both the unit's live budget and `route-rounds`' room. A round that cannot open every
+check ancilla at once therefore falls back to the ordinary template.
+
+**C6 runtime.** A unit whose literal span exceeds its authored literal `runtime` is refused at compile
+time. Previously only the VM caught such an overrun.
+
+**The checker's own limit.** The Python VM stops at `--max-ops` (default 1 M expanded nodes). That is a
+resource limit of the checker, not a refusal. `scripts/check_staged_corpus.py` passes 1e8
+(`SYSC_PY_MAX_OPS`).
+
+**Smaller fixes.**
+- A re-encoding that needs more than one decode job writes up to 64 jobs out instead of looping
+  over them. They then share one segment, and `yield-decodes` lets a job's decode run beside the
+  next job's rounds.
+- *Withdrawn the same day:* widening `unroll-small` to any loop whose copies total at most 64
+  statements. It unrolled GE2021's 27-trip loops of rounds, parities and measurements. The phase-up
+  trip then exceeded the pipeliner's item limit (366 items against 256), so its trips stopped
+  overlapping: GE2021 rose to 26.54 d and the compile took 43 minutes instead of 11. A binary from
+  before the change reproduced the 2026-09-30 figure exactly on the same `.qec`, which located it.
+- The remainder decode of a symbolic job count takes its width bound from `upper` when the presence
+  bound is not a literal. Without that, it was charged the wide (input-phase) form.
+
+**Fixture corrections (other lanes, owner-approved).** `runtime_min` in the shared-preparation
+fixtures was R2's encoder work: ten two-qubit routes. The `.qec` says only `prepare |Y+>`, and the
+staged C2-certified encoder needs fewer routed sites (3 routes on Surface d = 3), so a correct listing did less work than the claimed
+floor (Python VM: `LOWER_BOUND_UNSUPPORTED`). formalrv-19 replaced the claims with a property of the
+program: the extraction rounds' corridors plus one routed site per block qubit. Every qubit lies in a
+stabilizer of weight at least 2, so any encoder routes a two-qubit gate on it.
+- `SharedPreparation`: Steane 19,400 ns, Surface 21,000 ns.
+- `GE2021PreparationShared`: 9,568,125 ns.
+- `GE2021Preparation` gets the same rule (approved 2026-10-01; applied by the folder's converter).
+
 ## 5. Obligations → stages
 
 | User obligation | Discharged in | Checker | Lean module |
@@ -806,12 +881,12 @@ readers.
 | P1 admit | `Sysc_admit` | done: A1 (`Code.check_wf`; its part 3 checks every declared representative against every check, which is A3, since a program names representatives only through the declared rows), shared `.qec` validators |
 | P2 expand | `Sysc_expand` | done for the core fragment: alloc, `\|+>`, merge, extract, split, decode, magic (T, CCZ, AutoCCZ), `\|0>`/`\|+>`/`\|Y+>` on fresh blocks and resets, frames, destructive readout, parity, source-register store, opaque rotation, loops, guards (a negated selector as frames or a complementary readout pair), calls |
 | C2 templates | `Sysc_stab`, `Sysc_templates` | done: every emitted check and merge, by stabilizer simulation with affine signs, all block aliasings; merges memoized by shape |
-| P3 maintain | — | **open** (see §9) |
+| P3 maintain | `Sysc_expand.idle_maintenance` | done (2026-10-01): `--maintenance explicit`, R2's rule with R2's decode-job sizes (§4.6e); `background` uses the VM's maintenance service |
 | P4 syscalls | `Sysc_syscall` | done: requests at definitions, releases after the last use, one route per ladder bundle (one per round under `route-rounds`) |
 | C4 syscalls | `Sysc_check.syscalls` | done; exported to Lean and re-checked by the kernel (`--lean-syscalls`) |
 | P5 allocate | `Sysc_alloc` | done, including self-recursion (stationary per-level recurrence, as R1).  `.qec` record extents keep only the ends no other end provably dominates (`Sysc_lin.geq`); a self-recursive gadget of rank r is bounded by (r+1)·M′(r), M′ its per-level extent with every 0/1 presence bounded by 1, checked nondecreasing in r and independent of every argument a self call changes |
 | P6 schedule | `Sysc_schedule` | done: list scheduling under all seven services and a live-ancilla budget; calls, loops, guards are barriers by default (`pack-calls` and `pipeline-loops` relax the first two, §4.6a); cross-signature dependences checked, long accesses as intervals, the live count restored after symbolic requests are released; call port windows, trip clocks (§4.6a) |
-| C6 capacity | `Sysc_schedule.c6_segment` | done: every segment's per-service load and live-ancilla count recomputed at every start time from the placed operations alone (the finite check of `Capacity.capOK_sound`) |
+| C6 capacity | `Sysc_schedule.c6_segment` | done: every segment's per-service load and live-ancilla count recomputed at every start time from the placed operations alone (the finite check of `Capacity.capOK_sound`); a literal span over the authored literal runtime is refused (2026-10-01) |
 | C5, C6 dependences | — | **open** (the VMs check qubit exclusivity, route validity and causality at the witness) |
 | P7 assemble | `Sysc` | done |
 
@@ -838,6 +913,7 @@ optimization stopped. Every configuration: C2 0 unverified; C4 and C6 pass.
 | 2026-09-30 morning: the same plus `pack-loops` and the carried preconditions (§4.6b) | 1,175 ns | 341 µs | 2.337 × 10¹⁵ ns (27.05 d) |
 | 2026-09-30: plus the VM-conformance rules, quotients and trip-count bounds (§4.6c) | 1,175 ns | 341 µs | 2.137 × 10¹⁵ ns (24.74 d) |
 | 2026-09-30: plus `late-items` (§4.6d) | 1,175 ns | 341 µs | **2.068 × 10¹⁵ ns (23.94 d)** |
+| 2026-10-01: with the §4.6e changes, also with `yield-decodes` | 1,175 ns | 341 µs | **2.068 × 10¹⁵ ns (23.94 d)**, unchanged to the nanosecond |
 
 The gap attribution is in `FormalRV/Audit/GidneyEkera2021/Resource/Reports/RUNTIME_GAP_ATTRIBUTION_2026_09_29.md`.
 
@@ -858,17 +934,21 @@ Corpus (`scripts/check_staged_corpus.py`, both VMs, the canonical OCaml VM of 20
 | every pass of §4.6a (2026-09-29) | 52 | 64 | |
 | every pass of §4.6a–§4.6c with `pack-loops` (2026-09-30) | 52 | 64 | |
 | the same plus `late-items` | 52 | 64 | |
+| 2026-10-01: `--maintenance explicit` (§4.6e) | 57 | 64 | |
+| 2026-10-01: plus `yield-decodes`, the interface bound and the Python VM's limit raised (§4.6e) | 63 (65 with the corrected fixtures) | 65 | |
+| 2026-10-01, final: the same after the stage-folder conversion and the corrected fixtures | **65 of 66** | 65 | |
 
-No pass introduced a refusal.  The 14 entries the last configuration does not pass on both VMs:
-
-* two fail exactly as R2's listings do (`GE2021Const/cPrepConst`: `GADGET_BUDGET`; `GE2021Masked/cPrepMasked`:
-  the Python VM's execution limit);
-* `GE2021Preparation` is 0.3 % over a budget equal to R2's figure: its 27 re-encoding rounds are one
-  decode job with an input phase, where R2 decodes in windows of 3 rounds (below d; see "Reaction time is
-  derived" in §4.6a);
-* eleven fail only the Python VM's lower-bound audit: their `runtime_min` claims are fitted to R2's
-  explicit maintenance of idle blocks, which `--maintenance none` omits (§9), so the staged listings are
-  faster and the schedule-independent evidence smaller.  The OCaml VM validates all eleven.
+No pass introduced a refusal. On 2026-10-01, every failure was traced to its cause (§4.6e).
+- Ours, fixed: idle maintenance (6), the interface's `private_qubits` (`cPrepMasked`), and decodes that
+  could not overlap rounds (`GE2021Preparation`).
+- The checker's limit, raised: `GE2021Readout`.
+- Fixture claims specific to R2's encoder, corrected by their lane: 5 preparation cases.
+  `GE2021PreparationShared` and `GE2021Preparation` pass both VMs once compiled against the corrected
+  specs.
+- **One left, not the compiler's:** `GE2021Const/cPrepConst`. The OCaml VM bounds the strided frame
+  sites of `X̄` on blocks `addBase + i` (stride 729) by their hull, 2,161 qubits against the authored
+  27·n = 81. R2's listing is refused identically, and the Python VM, which counts sites, passes both.
+  The OCaml VM is frozen (owner formalrv-d5).
 
 The QParamPPM examples have no contracts; the harness writes one per machine (authored gadgets at the
 machine's capacity, round helpers derived).  A contract whose profile exceeds the machine is refused at
@@ -886,7 +966,7 @@ compile time, since the VM reserves the whole profile for every call.
 | `Ladder` | `ctrl_list_prod`, `ctrl_neg`, `ctrl_conj`: controlled ladders compose to the control of the product, a negative row is a control `Z`, and controlling a conjugate conjugates on both branches (C2's template lemma).  `round_measures`, `proj_idem`, `proj_orth`, `proj_sum`, `proj_herm`: a check round (`H`, `ctrl P`, `X` readout) applies `(1 ± P)/2` on outcome 0/1, and for a Hermitian involution these are complementary orthogonal projectors, so the round is the projective measurement of the row C2 matched |
 
 All six use only `propext`, `Classical.choice`, `Quot.sound`.  Translation validation: the exported
-VSC of `SplitBinding/split1000`, `QParamPPM/20_ZZmerge` and `GE2021Masked/cPrepMasked` (d=27; 1,456
+VSC of `SplitBinding/split1000`, `QParamPPM/ZZmerge` and `GE2021Masked/cPrepMasked` (d=27; 1,456
 checks, 6 merges) is accepted by `check` in the kernel (`decide +kernel`).
 
 ### Findings (in addition to R2-1..R2-9)
@@ -912,12 +992,12 @@ checks, 6 merges) is accepted by `check` in the kernel (`decide +kernel`).
 
 - **M1** (done): IRs; P1, P2, P4–P7 for the core fragment; `qec_sys_staged`.
 - **M2** (partly done): C2 (0 unverified on all three papers), C4 and C6 capacity done; C5 and C6 dependences open.
-- **M3** (in progress): the corpus through both VMs (52/66 both, 64/66 OCaml); the three papers compile; paper-point VM checks wait for inputs (G25: none; CainXu: A.2 parameters) and VM memory (GE).
+- **M3** (in progress): the corpus through both VMs (2026-10-01: 65/66 both with the corrected fixtures, 65/66 OCaml; the one left is the OCaml VM's hull, §7); the three papers compile; paper-point VM checks wait for inputs (G25: none; CainXu: A.2 parameters) and VM memory (GE).
 - **M4** (partly done): Lean `Syscall`, `Reorder`, `SyscallOrder`, `Layout`, `Capacity`, `Ladder` (including the check-round measurement theorem) done; an exported per-template certificate (as `--lean-syscalls` does for C4) open.
 - **M5** (done for this round of work, stopped on the owner's call 2026-09-30): `pack-calls`, `unroll-small`,
   `pipeline-loops`, `shallow-prep`, `colour-rounds`, `parallel-decode`, `cat-checks`, `route-rounds`, `trip-clocks`,
   `round-major`, `peel-first`, `actual-services`, `layered-rounds`, `pack-loops`, `recursion-share` and
-  `late-items`, plus the always-on P6 rules and precision fixes (§4.6a–§4.6d). Streamed decoding was withdrawn (a uniform
+  `late-items` (and on 2026-10-01 `yield-decodes`, §4.6e), plus the always-on P6 rules and precision fixes (§4.6a–§4.6d). Streamed decoding was withdrawn (a uniform
   reaction time). Call overlap on the runway chain is done (MAJ pitch 102.5 µs with `late-items`).
   Admitted and left open (§4.6d):
   - merged product-and-parent rounds;
@@ -925,10 +1005,9 @@ checks, 6 merges) is accepted by `check` in the kernel (`decide +kernel`).
   - overlapping a recursion step with its children;
   - VM admission of the GE2021 listing, which needs a trip-by-trip fallback in the VM (§4.6c).
 
-## 9. Open: idle maintenance (P3)
+## 9. Idle maintenance (P3)
 
-R2 maintains every idle block during each extraction.  In the staged core idle blocks are not
-maintained, so its resource numbers omit that work.  The planned pass uses the VM's background
-maintenance service: every data block, and every logical-ancilla block while live, carries
-`spec maintenance`.  That load is derived from the round helper's own schedule (peak services, span,
-`|S|` measure qubits), not authored.
+Closed on 2026-10-01 (§4.6e). `--maintenance explicit` emits R2's rule: each extraction gives every
+idle data block r rounds and their decodes. `background` keeps the VM's maintenance service: every
+data block, and every logical-ancilla block while live, carries `spec maintenance`, derived from the
+round helper's own schedule. `none` omits the work, and the report says so.

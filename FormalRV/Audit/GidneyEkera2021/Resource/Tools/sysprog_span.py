@@ -8,6 +8,9 @@ the listing's: naturals, truncated `-`, floor `/`, `%`, `^`, `tablemax(t, n)` = 
 t[0..n), `Σ v < n . body`.
 """
 import re, sys
+import pathlib as _pathlib, sys as _sys
+_sys.path.insert(0, str(next(q for q in _pathlib.Path(__file__).resolve().parents if (q / 'lakefile.toml').is_file())))
+from scripts.program_sources import read_program
 
 sys.setrecursionlimit(100000)
 
@@ -227,7 +230,7 @@ def read_listing(path, tables, every_line=False):
     """Gadget formals and declared spans, the listing's tables (added to `tables`) and the
     program's lines: its timed operations, or every line with `every_line`."""
     gadgets, prog, in_prog = {}, [], False
-    for line in open(path, encoding='utf-8'):
+    for line in read_program(path).splitlines(keepends=True):
         if line.startswith('table '):
             m = re.match(r'table (\w+) = \[(.*)\]', line.strip())
             tables[m.group(1)] = [int(x) for x in m.group(2).split(',') if x.strip()]
