@@ -57,7 +57,7 @@ def defenvOf (src : String) : Except String DefEnv := do
   let f ← parseSpecFile src
   return f.defenv
 
-/-- `qparmspec_def name from "FormalRV/QParamSpec/QParam/50_Shor.prog" for "shor"` — declare `name : SpecBlock` as the
+/-- `qparmspec_def name from "FormalRV/QParamSpec/QParam/Shor.prog" for "shor"` — declare `name : SpecBlock` as the
     PARSE of that file's `spec shor:` block.
 
     ★ The whole block, not just `requires`: `assumes`, `ensures`, `outcomes` and `resource` are
@@ -104,7 +104,7 @@ Nothing here can prevent that. `FormalRV/QParamSpec/QParamBinding.lean` §0b car
 lane pinning each `DefEnv` to a distinguishing member of its own file, which is what makes a
 mismatch go red rather than go unnoticed. -/
 
-/-- `qparmspec_defs groverDefs from "FormalRV/Examples/Grover/Grover.prog"` — declare `groverDefs : DefEnv`
+/-- `qparmspec_defs groverDefs from "FormalRV/Examples/Grover/GroverLegacy.prog"` — declare `groverDefs : DefEnv`
     as the folded `define` table of that file.  Same reader, same file, same trust boundary as
     `qparmspec_def`; what is trusted is the PARSER and the `ToExpr` reflection, and nothing else. -/
 syntax (name := specTemDefs) "qparmspec_defs " ident " from " str : command

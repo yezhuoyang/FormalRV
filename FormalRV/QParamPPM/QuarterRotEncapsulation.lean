@@ -4,7 +4,7 @@
   **★★★★★★ THE `quarterRot` LEAF — the compiled Z-axis quarter rotation IS the gate `S`, up to
   junk, at DENSITY level and at EVERY `dim`.**
 
-  This is the leaf `LoweringComposition` §9 was built for.  `10_DJ.qppm`'s `quarterRotZSym`
+  This is the leaf `LoweringComposition` §9 was built for.  `DJ.qppm`'s `quarterRotZSym`
   compiles (`PPMSyntaxPins.quarterRotZSym_alloc`, `rfl`; lowered to `BaseCom` by
   `QuarterRotPin.quarterRotZ_lowers`) to ONE reset, ONE `|Y+⟩` preparation, TWO measurements and
   TWO record-conditioned frame corrections — `2^2 = 4` outcome branches.  ★ THIS FILE IS STATED

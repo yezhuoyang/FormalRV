@@ -74,7 +74,7 @@ def stmtExtracts : QECStmt → Nat
 /-- **SYNDROME EXTRACTIONS**, exactly summed — the twin of `progDecodes`.
 
 ⚠⚠ **THIS COLUMN WAS MISSING, AND THAT IS WHY THE CORPUS'S ONE NEGATIVE CONTROL COULD NOT FIRE.**
-`19_wrong_resource_control.qec` exists to be REFUSED: it declares `extracts: 5` against a loop that
+`wrong_resource_control.qec` exists to be REFUSED: it declares `extracts: 5` against a loop that
 extracts `r` times.  Every other key it writes — `merges`, `decodes` — had a column, `extracts` did
 not, and so the one number the file was built around was the one number nothing could count.  A
 gate green on everything is not a gate; a gate whose single red case is unreachable is the same

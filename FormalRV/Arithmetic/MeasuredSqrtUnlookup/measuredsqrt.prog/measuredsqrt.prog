@@ -1,0 +1,8 @@
+use ../Phaseup/phaseup.prog
+
+params  W, posStride
+
+define skTof(w1, w2)      = (4 * (2^w1 - 1)) + (2 * (2^w2 - 1))
+define skCliff(w1, w2, tOff) = (6 * (2^w1 - 1)) + (3 * (2^w2 - 1))
+                               + (2 * (Σ k < 2^w1 . popc(2^w1, T[tOff + (k * 2^w2)])))
+

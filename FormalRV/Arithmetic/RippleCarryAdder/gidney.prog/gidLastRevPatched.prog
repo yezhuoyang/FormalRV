@@ -1,0 +1,3 @@
+gadget gidLastRevPatched[q: 3*i + 3](i):
+  gidLastRev(i) @ id()
+  CX(3*i, 3*i + 2)

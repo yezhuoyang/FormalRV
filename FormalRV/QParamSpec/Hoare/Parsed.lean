@@ -78,6 +78,17 @@ theorem preparedAt_of_specTriple (b : SpecBlock) (de : DefEnv) (fuel : Nat) (c :
   underBinders_mp1 de fuel b.binders c _ _
     (fun cc hh ↦ (preparedAt_iff_runPost b de fuel cc dim C hpre).mpr hh) h
 
+/-- Apply each prepared row only after its own instantiated `requires` has been
+established. In particular, numeric binders are not moved outside their guards. -/
+theorem specTriple_of_guarded_prepared (b : SpecBlock) (de : DefEnv) (fuel : Nat)
+    (c : Ctx) (dim : Nat) (C : BaseCom dim) (hpre : b.assumes.isSome = true)
+    (hreq : b.pre de fuel c)
+    (hrows : underBinders de fuel b.binders c (fun cc ↦
+      SProp'.holds de fuel cc b.requires → PreparedAt b de fuel cc dim C)) :
+    specTriple b de fuel c dim C :=
+  underBinders_mp2 de fuel b.binders c _ _ _
+    (fun cc hr hs ↦ (preparedAt_iff_runPost b de fuel cc dim C hpre).mp (hs hr)) hreq hrows
+
 /-- A local contract applies to prepared inputs only after the preparation is proved admissible. -/
 theorem preparedAt_of_blockAt (b : SpecBlock) (de : DefEnv) (fuel : Nat) (c : Ctx)
     (dim : Nat) (C : BaseCom dim)

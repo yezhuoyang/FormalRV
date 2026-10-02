@@ -24,7 +24,7 @@ namespace FormalRV.QParamQEC
 open FormalRV.QEC.Parametric FormalRV.QEC.Kernel FormalRV.PPM.Prog
 
 -- **THE BINDING.**  `cnotQec : QecBody` IS the parse of the file.
-qec_def cnotQec from "FormalRV/Examples/QECLanguage/09_cnot_surface_d3.qec"
+qec_def cnotQec from "FormalRV/Examples/QECLanguage/cnot_surface_d3.qec"
 
 /-! ## §1. The parse has exactly the shape the file spells.
 
@@ -209,7 +209,7 @@ program[q: 1, c: 24, anc: 0] (Surface[1] P):
 
 `QECStmt.magic` was a node no `.qec` file could contain: the kernel had the constructor, `QECCost`
 had the column, and the GRAMMAR had nothing, so `magic:` could only ever read 0 while the generated
-files' own headers recorded the injections their sources needed (`60_GE2021.qec`: 378, written 0).
+files' own headers recorded the injections their sources needed (`GE2021.qec`: 378, written 0).
 Spelled as `QECStmt.pretty` prints it, so the printed form reads back. -/
 
 /-! **A magic draw PARSES.** -/
@@ -387,6 +387,6 @@ program[q: 2, c: 48, anc: 5] (Surface[2] P):
 
 end FormalRV.QParamQEC
 
--- source-binding controls run 2026-08-22: perturbing 09_cnot_surface_d3.qec (c[0]->c[7]; deleting
+-- source-binding controls run 2026-08-22: perturbing cnot_surface_d3.qec (c[0]->c[7]; deleting
 -- one `extract`; widening a syndrome range) each BREAKS cnotQec_shape with exit 1, and restoring
 -- makes it green. The binding is LIVE, not a cache replay.

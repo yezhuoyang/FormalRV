@@ -1,0 +1,5 @@
+gadget gidInteriorRev[q: 3*i + 5](i):
+  CX(3*i + 2, 3*i + 4)
+  CX(3*i + 2, 3*i + 3)
+  CX(3*i - 1, 3*i + 2)
+  CCX(3*i, 3*i + 1, 3*i + 2)

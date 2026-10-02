@@ -9,7 +9,7 @@
   file next to two theorems that used it; both of those are now per-example, and the fold is here
   because `QParamPPM` is where things true of every PPM program belong.
 
-  Its consumers pin a call's LAST argument, which by the `00_GRAMMAR.md` §9.6 convention is the
+  Its consumers pin a call's LAST argument, which by the `GRAMMAR.md` §9.6 convention is the
   callee's record base — the argument that must carry the PHYSICAL base and not the surface `0`.
 -/
 

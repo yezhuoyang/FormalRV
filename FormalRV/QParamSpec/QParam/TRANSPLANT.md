@@ -230,8 +230,8 @@ separate lemmas where this has been the case.
 ### Still open, and the shape of the remaining work  (as of 2026-08-23, PROVING 30/75)
 
 **Closed since this file was written:** `condAdd`, `condSub`, `compareConst`, `ctrlCompare`,
-`revRegSwap`, `encodeAdapter`, `swapAccMult`, `andChain`, `andChainRev`.  `01_primer` (4/4),
-`20_Grover` (2/2) and `30_MeasAdder` (6/6) have their whole basis columns closed; `50_Shor` is
+`revRegSwap`, `encodeAdapter`, `swapAccMult`, `andChain`, `andChainRev`.  `primer` (4/4),
+`Grover` (2/2) and `MeasAdder` (6/6) have their whole basis columns closed; `Shor` is
 18/22.  **Every one of them reused a prior theorem or an existing rule; none needed new
 mathematics about arithmetic.**
 
@@ -245,8 +245,8 @@ mathematics about arithmetic.**
    opens the four band-endpoint expressions.
 3. **STATE FOLD LEMMAS OVER ARBITRARY WIRE MAPS.**  §S's `swapFold_at` takes `wa`/`wb` abstractly
    with injectivity + disjointness — exactly what a `requires` supplies — and three rows share it.
-4. **GENERALISE A `define` LEMMA OVER THE `DefEnv`.**  `bit_value_gen` serves both `50_Shor` and
-   `20_Grover`, which declare the same `define bit(e,k)`.
+4. **GENERALISE A `define` LEMMA OVER THE `DefEnv`.**  `bit_value_gen` serves both `Shor` and
+   `Grover`, which declare the same `define bit(e,k)`.
 
 **What is left is `cAddModN` and the three `modMul*` downstream of it — four rows, one chunk.**
 

@@ -27,7 +27,7 @@ python scripts/check_orphan_docstring.py                                        
 `python scripts/census_resource_columns.py` returns **ZERO** rows under `FormalRV/Arithmetic/`.
 Every `.prog` in the tree is complete: `cuccaro` (23/23), `gidney_modadd`, `unarylookup` (10/10),
 `phaseup` (5/5), `babbushqrom` (7/7), `windowed` (9/9), `measuredsqrt` (3/3), `modmult`, `modexp`,
-`30_MeasAdder`, `runway`, and **`transport` (`adGidneyAt`)**.
+`MeasAdder`, `runway`, and **`transport` (`adGidneyAt`)**.
 
 #### ⚠ WHAT `adGidneyAt` DOES AND DOES NOT SAY — read before "improving" it
 
@@ -108,7 +108,7 @@ wdGrayWindowStep_cost_G`, plus `wdCopyWindow_cost_G` and the Phaseup chain) cost
   `tOff + 0 + k·2^0` and the block writes `tOff + v`; EQUAL but not definitionally (`k * 2^0` is
   `k * 1`; `0 + k` is stuck at symbolic `k`). One `Finset.sum_congr`.
 * **`phaseup.prog` 5/5**, **`windowed.prog` 9/9**, **`babbushqrom.prog` 7/7**,
-  **`measuredsqrt.prog` 3/3**, **`30_MeasAdder.prog`** (the `program` row).
+  **`measuredsqrt.prog` 3/3**, **`MeasAdder.prog`** (the `program` row).
 * ⚠⚠ `bqTree`'s `i` is NOT a free index — the declared Σ is a CONTIGUOUS block only when
   `i = d − 1`, which is the row's own `requires d = i + 1`. The family carries `i = d − 1` in its
   ARGUMENTS so there is no `i` left to get wrong; indexed by `d` and `i` independently, `hS` is
@@ -463,13 +463,13 @@ is wrong. Collapsing them loses exactly what you need.
   (`ctrlCliff_fold_eval` takes the multiplier as an arbitrary `SExpr`), so
   `maModMultInPlace`'s `(N − ainv) % N` fold is the same lemma at a different argument.
 
-* ⚠⚠⚠ **`20_Grover.prog` COUNTED ITS `CZ` AS ONE GATE AND SIX ROWS CARRIED IT** —
+* ⚠⚠⚠ **`Grover.prog` COUNTED ITS `CZ` AS ONE GATE AND SIX ROWS CARRIED IT** —
   `Corpus/CorpusResGroverCZ.lean`. `mcz` `1 → 3`; `groverDiffusion` `4n+1 → 4n+3`; `groverOracle`
   `+1 → +3`; `groverStep`/`groverIterate`/`groverProgram` `+2 → +6` (TWO `mcz`s — **a `+2 → +4`
   repair is wrong at every measured point too**, and that is stated as a theorem). Forced three
   ways: measured at four points per row; `Grover.mcz_cost` (`Grover.lean:2181`) is a **shipped
   parametric proof of `cliff := 3`** that the `.prog` had been contradicting; and
-  `Exercise/programs/Grover.spec` lines 39–41 **record these exact corrections and already prove
+  `Exercise/programs/GroverLegacy.spec` lines 39–41 **record these exact corrections and already prove
   them** — the corpus file never got the edit. ⚠ What the row still owes: `Grover.mcz_cost` is over
   the HAND-BUILT `groverGenv` and was MEASURED not to transport to the parse `grGadgets` by `rfl`,
   so the circuit link is pinned at four widths, not parametrically.
@@ -521,7 +521,7 @@ is wrong. Collapsing them loses exactly what you need.
   two halves use different constants, so one shared popcount term cannot serve both.
   ★ `mmStep` and `mmConstGate` agree at four points each and are provable today.
 
-* **`gidneyMeasReverse`** (`30_MeasAdder.prog`) — declares `clifford: 8*n − 3`, priced `10*n − 3`.
+* **`gidneyMeasReverse`** (`MeasAdder.prog`) — declares `clifford: 8*n − 3`, priced `10*n − 3`.
   Short by exactly `2n`. A **parametric** refutation proof is already written in
   `CorpusArithResourceMeas.lean`. **`gidneyAddMeasured`** inherits it (`12*n−6` vs `14*n−6`);
   **`measAdder`** carries it and is currently unstatable.

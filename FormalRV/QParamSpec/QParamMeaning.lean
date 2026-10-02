@@ -637,7 +637,7 @@ theorem satisfiesWriter_ketConst_of_support (de : DefEnv) (fuel : Nat) (c : Ctx)
 ⚠⚠ **`satisfiesWriter_ketConst_of_support` CANNOT SERVE HERE AND THE DIFFERENCE IS NOT COSMETIC.**
 Its per-wire obligation is at ONE bit `b`, the same for every wire of the band.  A `ketE` band asks
 for `Nat.testBit V i` at wire `i` — a bit that VARIES along the band and, at a symbolic `V`, is
-never known to be either.  That is why `60_GE2021.prog`'s `readout` (`assumes |u⟩`, `ensures |u⟩`)
+never known to be either.  That is why `GE2021.prog`'s `readout` (`assumes |u⟩`, `ensures |u⟩`)
 had no route to `satisfiesWriter` at all.
 
 ★ THE ARGUMENT IS UNCHANGED — `padBand_stabilises_of_support` is already stated at an ARBITRARY
@@ -669,7 +669,7 @@ so a block that measures — leaving a MIXTURE on its record band — cannot sat
 intent: *"A KET NAMES A BAND, AND A KET ASSERTION CONSTRAINS ONLY THAT BAND."*  ⚠ The fix it points
 at, `specTripleStabilises`, was never written.
 
-★ **CONFIRMED NUMERICALLY, NOT ARGUED** (2026-08-24).  `01_primer`'s `gadgetPaper`, simulated as a
+★ **CONFIRMED NUMERICALLY, NOT ARGUED** (2026-08-24).  `primer`'s `gadgetPaper`, simulated as a
 density matrix exactly as `toBaseCom` lowers it: at `n = 1,2,3` with real and complex `α` the DATA
 marginal matches the target EXACTLY, while the record wire comes back maximally mixed
 (`diag = [0.5, 0.5]`).  A control reading `Rz(d+i,0)` as the identity instead of `Z` breaks the
@@ -987,7 +987,7 @@ other half of the same statement — the window's wire at position `lo + j` is e
 (`eventProb_window_contains_the_prCmp_wires`).  The two arms of `outcomes` now read one register.
 
 ⚠ IT IS A NO-OP AT `lo = 0`: see `eventProb_is_unchanged_when_every_band_starts_at_zero`, which is
-why `50_Shor.prog`'s proved row (`c[0, m)`) is untouched. -/
+why `Shor.prog`'s proved row (`c[0, m)`) is untouched. -/
 noncomputable def eventWidth (de : DefEnv) (fuel : Nat) (c : Ctx) (pr : SProp') : Nat :=
   (pr.cBands.map (fun b => toN (SExpr.evalF de fuel c b.2))).foldl Nat.max 0
 
@@ -1245,7 +1245,7 @@ theorem eventWidthByMaxBandWidth_eq_eventWidth_of_zero_bases (de : DefEnv) (fuel
 
 /-- ★★★★★★ **THE NO-OP, AT THE PROBABILITY.**  The repaired `eventProb` IS the old `eventProb` —
 term for term, at every state and every predicate — whenever every band of the predicate starts at
-`0`.  `50_Shor.prog:161` writes `c[0, m)`, so `Audit/Vanilla/ChainOutcomes.lean`'s proved
+`0`.  `Shor.prog:161` writes `c[0, m)`, so `Audit/Vanilla/ChainOutcomes.lean`'s proved
 `outcomes` row reads exactly the number it read before. -/
 theorem eventProb_is_unchanged_when_every_band_starts_at_zero (de : DefEnv) (fuel : Nat) (c : Ctx)
     (dim : Nat) (ρ : DensityMat dim) (pr : SProp')

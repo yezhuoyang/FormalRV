@@ -1,0 +1,11 @@
+spec orwLowAdd:
+  ∀ u < 2^(gSep + 1) . ∀ v < 2^(gSep + 1) .
+    requires   0 < gSep  ∧  (2 * (gSep + 1)) + 1 ≤ dim
+    assumes    {{ |0⟩_q[0] ⊗ |v⟩_q[1, 2 * (gSep + 1) : 2)
+                    ⊗ |u⟩_q[2, (2 * (gSep + 1)) + 1 : 2) }}
+    ensures    {{ |0⟩_q[0] ⊗ |(u + v) % 2^(gSep + 1)⟩_q[1, 2 * (gSep + 1) : 2)
+                    ⊗ |u⟩_q[2, (2 * (gSep + 1)) + 1 : 2) }}
+    outcomes   none
+    resource   { toffoli: 2 * (gSep + 1), t: 14 * (gSep + 1), clifford: 4 * (gSep + 1),
+                 rot: 0, meas: 0, ops: 6 * (gSep + 1), qubits: (2 * (gSep + 1)) + 1 }
+

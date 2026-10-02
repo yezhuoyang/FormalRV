@@ -5,8 +5,8 @@
   other half of what sharing a gadget between papers needs: **same expression, same context,
   different `DefEnv`s**.
 
-  ★ THE POINT.  When two artifacts declare the same gadget — `40_Lookup.prog` and
-  `60_GE2021.prog`'s `unaryQROMSegCoh`, `70_Gidney2025.prog` and `60_GE2021.prog`'s shared
+  ★ THE POINT.  When two artifacts declare the same gadget — `Lookup.prog` and
+  `GE2021.prog`'s `unaryQROMSegCoh`, `Gidney2025.prog` and `GE2021.prog`'s shared
   arithmetic — their `qparmspec_defs` tables are DIFFERENT CONSTANTS.  A row proved against one
   cannot be quoted against the other, however identical the circuits, because `SExpr.evalF` takes
   the table as an argument.  What actually matters is far weaker: the two tables need only agree
@@ -326,6 +326,7 @@ def Band.appsOf : Band → List String
   | .range _ lo hi     => SExpr.appsOf lo ++ SExpr.appsOf hi
   | .strided _ lo hi s => SExpr.appsOf lo ++ (SExpr.appsOf hi ++ SExpr.appsOf s)
   | .one _ e           => SExpr.appsOf e
+  | .mapped _ _ n p    => SExpr.appsOf n ++ SExpr.appsOf p
 
 def Writer.appsOf : Writer → List String
   | .ketE e b     => SExpr.appsOf e ++ Band.appsOf b
@@ -372,6 +373,9 @@ theorem band_wires_defEnv_congr (de1 de2 : DefEnv) (S : List String)
   | one sp e =>
       simp only [Band.appsOf] at hb
       simp only [Band.wires, E e hb c]
+  | mapped sp v n p =>
+      simp only [Band.appsOf] at hb
+      simp only [Band.wires, E n (memL hb) c, E p (memR hb)]
 
 /-- ★★★★ **AND SO DOES A WRITER.** -/
 theorem writer_wires_defEnv_congr (de1 de2 : DefEnv) (S : List String)

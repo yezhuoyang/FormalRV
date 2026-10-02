@@ -394,7 +394,7 @@ theorem uniformBand_zero (dim base : Nat) : uniformBand dim base 0 = zeroKet dim
 
 ★★ **THE INDUCTIONS BELOW USED TO LIVE HERE, ONCE PER SHAPE.**  `Ex1_HBandWires` proves them for an
 arbitrary DISTINCT-wire family; the three bridges identify this file's contiguous objects with that
-family's, and the two headline theorems become quotations.  `70_Gidney2025.prog` lays its registers
+family's, and the two headline theorems become quotations.  `Gidney2025.prog` lays its registers
 out at STRIDE THREE, so a `base + i` rail could never have reached its `scatterBand`. -/
 
 theorem bandAssign_eq_bandAssignW (base : Nat) :
@@ -460,7 +460,7 @@ theorem bandMat_on_zeros_norm (dim base n : Nat) (hfit : base + n ≤ dim) :
 
 /-! ### ★★★★★★ THE BAND ON AN ARBITRARY BACKGROUND
 
-⚠ A real program's Hadamard layer does not act on `|0…0⟩`: `50_Shor.prog`'s `nparH(m, 0)` runs on
+⚠ A real program's Hadamard layer does not act on `|0…0⟩`: `Shor.prog`'s `nparH(m, 0)` runs on
 a register whose DATA band already holds `rev(bits,1)`.  These two are `Ex1W`'s
 `bandMatW_on_band_zero` at the contiguous family — the layer only needs the wires IT opens to be
 `false`, and carries the rest of the register through. -/
@@ -499,7 +499,7 @@ theorem hBandCom_makes_uniform (dim base n : Nat) (hfit : base + n ≤ dim) :
   rw [c_eval_hBandCom dim base n, conj_pure, bandMat_on_zeros_norm dim base n hfit]
 
 /-- ★★★★★★★ **THE LOWERED LAYER, ON AN ARBITRARY BACKGROUND.**  This is the `nparH` prefix of a
-    program whose other bands are already loaded — the shape `50_Shor.prog` actually presents. -/
+    program whose other bands are already loaded — the shape `Shor.prog` actually presents. -/
 theorem hBandCom_makes_uniform_over (dim base : Nat) (bg : Nat → Bool) (n : Nat)
     (hfit : base + n ≤ dim) (hbg : ∀ i, i < n → bg (base + i) = false) :
     c_eval (hBandCom dim base n) (f_to_vec dim bg * (f_to_vec dim bg).conjTranspose)

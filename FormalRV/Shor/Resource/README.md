@@ -45,7 +45,7 @@ there is no separate gap-map for this folder — **defer to the per-file headers
 ## Naming
 
 Load-bearing vocabulary (`Real`, `Faithful`, `Measured`, `Phys`, `Weld`, …) is defined in the
-repo-root [GLOSSARY.md](../../../GLOSSARY.md). **Collision warning:** this folder is
+repo-root [GLOSSARY.md](../../../docs/reference/GLOSSARY.md). **Collision warning:** this folder is
 `FormalRV/Shor/Resource/` (namespaces `FormalRV.Shor.*` / `FormalRV.Shor.Resource.*`), a *client*;
 the shared counter framework it consumes is the distinct top-level `FormalRV/Resource/`
 (`FormalRV.Resource.*`, home of `comTGateCount` / `comRVec`). Do not conflate the two.

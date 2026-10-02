@@ -1,0 +1,19 @@
+spec msuMeasWordUncompute:
+  ∀ mOut < 2^W . ∀ a < 2^w1 . ∀ y < 2^(2^w1) . ∀ wv < 2^W .
+    requires   0 < W  ∧  0 < w1  ∧  1 ≤ posStride
+               ∧  (∀ k < 2^w1 . T[tOff + (k * 2^w2)] < 2^(2^w1))
+               ∧  (2 * (w1 + w2)) + 1 ≤ base  ∧  base + 2^w1 ≤ posBase
+               ∧  posBase + (posStride * W) ≤ dim
+               ∧  posBase + (posStride * W) ≤ cb  ∧  cb + W ≤ dim
+    assumes    {{ |wv⟩_q[posBase, posBase + (posStride * W) : posStride) ⊗ |1⟩_q[0]
+                    ⊗ |a⟩_q[1 + (2 * w2), 1 + (2 * (w1 + w2)) : 2)
+                    ⊗ |0⟩_q[(2 * w2) + 2, (2 * (w1 + w2)) + 1 : 2)
+                    ⊗ |y⟩_q[base, base + 2^w1) }}
+    ensures    {{ |0⟩_q[posBase, posBase + (posStride * W) : posStride) ⊗ |1⟩_q[0]
+                    ⊗ |a⟩_q[1 + (2 * w2), 1 + (2 * (w1 + w2)) : 2)
+                    ⊗ |0⟩_q[(2 * w2) + 2, (2 * (w1 + w2)) + 1 : 2)
+                    ⊗ |y⟩_q[base, base + 2^w1) }}
+    outcomes   Pr[ c[cb, cb + W) = mOut ] = 1 / 2^W
+    resource   { toffoli: W * skTof(w1, w2), t: 7 * W * skTof(w1, w2),
+                 clifford: W * (skCliff(w1, w2, tOff) + 2), rot: 0, meas: W }
+

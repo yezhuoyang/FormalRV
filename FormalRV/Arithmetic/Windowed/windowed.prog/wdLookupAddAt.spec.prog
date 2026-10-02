@@ -1,0 +1,17 @@
+spec wdLookupAddAt:
+  ∀ acc < 2^bits . ∀ a < 2^w .
+    requires   0 < w  ∧  0 < bits  ∧  W = bits
+               ∧  (∀ k < 2^w . T[tOff + k] < 2^W)
+               ∧  (2 * w) + 1 ≤ qStart
+               ∧  qStart + (2 * bits) + 1 ≤ dim
+    assumes    {{ |1⟩_q[0] ⊗ |a⟩_q[1, 2 * w : 2) ⊗ |0⟩_q[2, (2 * w) + 1 : 2)
+                    ⊗ |0⟩_q[qStart] ⊗ |acc⟩_q[qStart + 1, qStart + (2 * bits) : 2)
+                    ⊗ |0⟩_q[qStart + 2, qStart + (2 * bits) + 1 : 2) }}
+    ensures    {{ |1⟩_q[0] ⊗ |a⟩_q[1, 2 * w : 2) ⊗ |0⟩_q[2, (2 * w) + 1 : 2)
+                    ⊗ |0⟩_q[qStart]
+                    ⊗ |(acc + T[tOff + a]) % 2^bits⟩_q[qStart + 1, qStart + (2 * bits) : 2)
+                    ⊗ |0⟩_q[qStart + 2, qStart + (2 * bits) + 1 : 2) }}
+    outcomes   none
+    resource   { toffoli: (4 * w * 2^w) + (2 * bits), t: (28 * w * 2^w) + (14 * bits),
+                 clifford: (2 * readCliff(w, W, tOff)) + (4 * bits), rot: 0, meas: 0 }
+

@@ -6,7 +6,7 @@ generalise better than the successes.
 
 Companion to [`COMPILATION_RULES.md`](COMPILATION_RULES.md) (the rules) and
 [`SHOR_PPM_PROGRAM.md`](SHOR_PPM_PROGRAM.md) (the output). The reusable Lean vocabulary lives in
-[`FormalRV/Contract/`](../Contract/).
+[`FormalRV/Contract/`](../Contract).
 
 ---
 

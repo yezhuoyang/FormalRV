@@ -746,7 +746,7 @@ theorem translatesBy_mapsBy {aenv : ArrEnv} {m : MapExpr} {d : VarEnv → Nat}
 
     ★★ **THIS IS THE MEASURING-CALLEE TRANSPORT.**  It never mentions a `Gate`, so unlike
     `EmbedOuterRelabel`'s `straightLine` route it applies to a body that measures and reads
-    `when c[…]` — which is what `70_Gidney2025.prog:732` actually places. -/
+    `when c[…]` — which is what `Gidney2025.prog:732` actually places. -/
 theorem place_toBaseCom (aenv : ArrEnv) (dim : Nat) :
     ∀ (b : Circ) (m : MapExpr) (d : VarEnv → Nat) (c : Circ),
       MapTranslatesBy aenv m d →
@@ -1122,7 +1122,7 @@ The history is the point, so all three readings are recorded:
   is what forced §4's `RecordFree` side condition;
 * 2026-08-31 ACCEPTS again, because **`Circ.place` stopped shifting it too**.  A placement
   addresses QUBITS; the record namespace is global.  See `Audit/PlacementFixesRecords.lean` for the
-  enforcement, and `70_Gidney2025.prog:732` for the live site the old behaviour corrupted.
+  enforcement, and `Gidney2025.prog:732` for the live site the old behaviour corrupted.
 
 ★ `embRd_lowering` / `plcRd_lowering` pin the two terms: `X 6` on both (they always agreed on
 qubits) and now `meas 0` on both.  ⚠ §4's `RecordFree b` side condition is therefore no longer

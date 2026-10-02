@@ -51,11 +51,11 @@ the out-of-place coset layer.
 ## Naming
 
 Load-bearing vocabulary (Real / Faithful / Ideal / Weld / Phys, `eh*`) is in the repo-root
-[GLOSSARY.md](../../../GLOSSARY.md). Folder conventions: files are organized on a **Def / Spec / Proof**
+[GLOSSARY.md](../../../docs/reference/GLOSSARY.md). Folder conventions: files are organized on a **Def / Spec / Proof**
 axis; the `E2*` prefix marks the E₂ runway/coset machine and `physRunwayOracle` its concrete physical
 realization.
 
 ## Related
 
-- [../CFS/](../CFS/) and [../EkeraHastad/](../EkeraHastad/) — sibling Ekerå–Håstad / residue-arithmetic layers.
-- [../../Audit/GidneyEkera2021/](../../Audit/GidneyEkera2021/) — the paper-specific GE2021 resource audit.
+- [../CFS/](../CFS) and [../EkeraHastad/](../EkeraHastad) — sibling Ekerå–Håstad / residue-arithmetic layers.
+- [../../Audit/GidneyEkera2021/](../../Audit/GidneyEkera2021) — the paper-specific GE2021 resource audit.

@@ -8,7 +8,7 @@
   `forRange`, and `Kernel/Resource.lean` carries fifteen cost columns over it — `progCycles`,
   `progMerges`, `progMagic`, `progPeakTiles`, `progChecks`, … — each with an EXACT `sumOver`/
   `maxOver` loop arm, each proved.  A flat list cannot reach any of them, which is why
-  `60_GE2021.qec` is 11,082 unrolled lines.
+  `GE2021.qec` is 11,082 unrolled lines.
 
   This module is the reader that reaches them.
 
@@ -46,6 +46,7 @@
 -/
 import FormalRV.QParamQEC.ParserProgram
 import FormalRV.QParamQEC.IdxRead
+import FormalRV.QParamQEC.DelimitedText
 -- ★ The COUNTED columns the `resource` obligation (§14b) compares against.  Imported explicitly:
 --   the check must use the canonical columns, never a private re-count.
 import FormalRV.QEC.Kernel.Resource
@@ -73,7 +74,7 @@ has a space after the comma, inside the range, so a plain space-split yields THR
 `rounds=3`, `c[48*i,`, `48*i+48)` — and the `decode` production, which expects two, refuses.
 
 **That refused NINE of the ten hand-written `FormalRV/QEC/Examples`.**  And it refused the tenth,
-`19_wrong_resource_control`, for the SAME reason — so the corpus's one NEGATIVE CONTROL was passing
+`wrong_resource_control`, for the SAME reason — so the corpus's one NEGATIVE CONTROL was passing
 while testing nothing: it is supposed to be refused because `extracts: 5` contradicts a loop that
 extracts `r` times, and it was actually being refused for a space.  A control refused for the wrong
 reason is indistinguishable from a control that works, and it stays that way until something else
@@ -88,17 +89,7 @@ whitespace sites call it.  A run of spaces yields empty pieces, which every call
 opening with `[` and closing with `)`, and a splitter that insisted the kinds match would count it
 as forever-open and never cut again. -/
 def splitTop (sep : Char) (s : String) : List String :=
-  let st := s.toList.foldl
-    (fun (acc : List String × String × Nat) c =>
-      let out := acc.1
-      let cur := acc.2.1
-      let d   := acc.2.2
-      if c == '[' || c == '(' then (out, cur.push c, d + 1)
-      else if c == ']' || c == ')' then (out, cur.push c, d - 1)
-      else if c == sep && d == 0 then (out ++ [cur], "", d)
-      else (out, cur.push c, d))
-    ([], "", 0)
-  (st.1 ++ [st.2.1]).map String.trim
+  DelimitedText.splitTop sep s
 
 /-- Top-level whitespace tokens: `splitTop ' '` with the empty pieces a run of spaces leaves
 dropped.  This is what every `splitOn " "` in this file used to be. -/
@@ -738,7 +729,8 @@ def parseRangeE (tag : String) (s : String) : Option RangeE :=
   match (regAliases tag).find? (fun a => t.startsWith (a ++ "[")) with
   | none => none
   | some a =>
-    match ((t.drop (a.length + 1)).dropRight 1).toString.splitOn "," with
+    -- The historical no-comma premise above no longer applies to tablemax bounds.
+    match splitTop ',' ((t.drop (a.length + 1)).dropRight 1).toString with
     | [lo', hi'] => do
         let lo ← parseIdx lo'
         let hi ← parseIdx hi'
@@ -1563,7 +1555,7 @@ must ship together.**  This edit alone merely changes which wrong number a fabri
 collapses to `0` there and a declared `k = 0` would pass a seam claiming more independent commuting
 logicals than its operands contain.
 
-⚠ `groundPatches` DEDUPES, and that is load-bearing: `05_merge_two_logicals_one_block.qec` merges
+⚠ `groundPatches` DEDUPES, and that is load-bearing: `merge_two_logicals_one_block.qec` merges
 two logicals of ONE block, so the operand set is a single patch and the sum is that block's `k`.
 
 ⚠ `Σ k = 0` returns `none`, unchanged and VACUOUS — a merge on operands holding no logicals says
@@ -1692,7 +1684,7 @@ def splitProgHeader (l : String) : Option (String × String) :=
   if !(l.startsWith "program[" && l.endsWith ":") then none else
   let t := (l.dropRight 1).trim          -- drop the trailing `:`
   let cs := t.toList
-  -- ⚠⚠ THE HEADER'S `]` IS FOUND BY DEPTH.  `17_ppmrot.qec` writes
+  -- ⚠⚠ THE HEADER'S `]` IS FOUND BY DEPTH.  `ppmrot.qec` writes
   --   `program[q: 1, c: synthBits[j+1], anc: synthAnc[j+1]]:` — the fields THEMSELVES contain
   --   brackets, so `splitOn "]"` truncates them after the first table read and `anc:` disappears
   --   without an error.  Same hazard as `parseRegDecl`; same fix.
@@ -2329,12 +2321,12 @@ def readStmt (C : ReadCtx) (st : RState) (ln : Nat) (l : String) :
 
 ⚠⚠ **THE UNCONSUMED REMAINDER IS RETURNED.**  At PPM a reader that returned `[]` TRUNCATED its own
 block: every line after a gadget call vanished, all fourteen artifacts silently lost lines
-(`70_Gidney2025` 1158 → 1000), and the emitter's gate could not see it because the dropped
+(`Gidney2025` 1158 → 1000), and the emitter's gate could not see it because the dropped
 statements were INSIDE gadget bodies and the gadget TALLY was still exactly right
 (`QParamPPM/File.lean:277-304`).  This is the single most expensive defect class on this rail.
 
 ⚠⚠ **THE SIBLING RECURSION IS AN ACCUMULATOR.**  Written the obvious way — recurse for the rest of
-the block, then cons — the descent is once per LINE, and `60_GE2021` is 11,082.  `QParamSys` records
+the block, then cons — the descent is once per LINE, and `GE2021` is 11,082.  `QParamSys` records
 that overflowing the elaborator's stack this way took down the largest listing in the corpus.  With
 `acc` the sibling call is a tail call and the only genuine recursion left is into a BODY, whose
 depth is the nesting depth.
@@ -2628,7 +2620,7 @@ EXAMPLES.**  `toNat?` was the reader here, so `merges: n` — which is what a fi
 must write — was rejected as "not a numeral", and the message named the resource key, so it read
 like a malformed file rather than a language that could not say what the corpus says.
 
-★ AND IT MADE THE NEGATIVE CONTROL VACUOUS.  `19_wrong_resource_control.qec` is supposed to be
+★ AND IT MADE THE NEGATIVE CONTROL VACUOUS.  `wrong_resource_control.qec` is supposed to be
 refused because `extracts: 5` contradicts a loop that extracts `r` times.  It WAS refused — for
 writing `decodes: r`.  A control refused for the wrong reason looks exactly like a control that
 works, and it goes on looking that way until something else starts passing.
@@ -2974,7 +2966,7 @@ def countedColumn (k : String) : Option ((String → Nat) → QECProg → Nat) :
 
 `Resource.progMagic` and friends take `env : String → Nat` and evaluate every `IdxExpr` with
 `e.eval env` — no ARRAY environment.  `IdxExpr.eval` reads an unbound table as **0**, silently, so
-a program whose trip count is `tSynth[j+1]` was counted as a loop of ZERO trips: `17_ppmrot.qec`
+a program whose trip count is `tSynth[j+1]` was counted as a loop of ZERO trips: `ppmrot.qec`
 claims `magic: tSynth[j+1] = 1` and the columns reported **0**.
 
 ★ The witness point supplies the tables; grounding them into the term before counting is what a
@@ -3097,7 +3089,7 @@ def parseQecSource (src : String) : Except String QecSource :=
       .error "no `codes:` section — a .qec file must declare its code types"
     -- ★★ A FILE WITH NO `program` BLOCK IS A **LIBRARY**, legal exactly when it defines gadgets.
     -- This is `QParamPPM/File.lean:404`'s rule, and it is the same rule because it is about the
-    -- same four files: `01_primer`, `cuccaro`, `gidney` and `modmult` have no top-level program in
+    -- same four files: `primer`, `cuccaro`, `gidney` and `modmult` have no top-level program in
     -- either language — they exist to be CALLED.  A `.qppm` library that could not compile to a
     -- `.qec` library would make the two languages disagree about what a file IS.
     -- ⚠ The emptiness check is KEPT, not dropped: a file with neither a program NOR a gadget is

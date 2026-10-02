@@ -1,0 +1,29 @@
+spec bqLookupAdd:
+  ∀ a < 2^nAddr . ∀ acc < 2^addWidth .
+    requires   0 < nAddr  ∧  0 < nWord  ∧  nWord = addWidth
+               ∧  1 ≤ addrStride  ∧  wordBase = qStart + 2  ∧  wordStride = 2  ∧  1 ≤ ancStride
+               ∧  (∀ k < 2^nAddr . T[tOff + k] < 2^nWord)
+               ∧  addrBase + (addrStride * nAddr) ≤ dim
+               ∧  ancBase + (ancStride * ((2^(nAddr + 1)) - 2)) ≤ dim
+               ∧  qStart + (2 * addWidth) + 1 ≤ dim
+               ∧  root < dim
+    assumes    {{ |1⟩_q[root]
+                    ⊗ |a⟩_q[addrBase, addrBase + (addrStride * nAddr) : addrStride)
+                    ⊗ |0⟩_q[ancBase, ancBase + (ancStride * ((2^(nAddr + 1)) - 2)) : ancStride)
+                    ⊗ |0⟩_q[qStart]
+                    ⊗ |acc⟩_q[qStart + 1, qStart + (2 * addWidth) : 2)
+                    ⊗ |0⟩_q[qStart + 2, qStart + (2 * addWidth) + 1 : 2) }}
+    ensures    {{ |1⟩_q[root]
+                    ⊗ |a⟩_q[addrBase, addrBase + (addrStride * nAddr) : addrStride)
+                    ⊗ |0⟩_q[ancBase, ancBase + (ancStride * ((2^(nAddr + 1)) - 2)) : ancStride)
+                    ⊗ |0⟩_q[qStart]
+                    ⊗ |(acc + T[tOff + a]) % 2^addWidth⟩_q[qStart + 1, qStart + (2 * addWidth) : 2)
+                    ⊗ |0⟩_q[qStart + 2, qStart + (2 * addWidth) + 1 : 2) }}
+    outcomes   none
+    resource   { toffoli: (2 * (2^nAddr - 1)) + (2 * addWidth),
+                 t: (14 * (2^nAddr - 1)) + (14 * addWidth),
+                 clifford: (4 * (2^nAddr - 1))
+                           + (2 * (Σ v < 2^nAddr . popc(nWord, T[tOff + v])))
+                           + (4 * addWidth),
+                 rot: 0, meas: 0 }
+

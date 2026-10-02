@@ -1,0 +1,4 @@
+gadget msuMeasWordUncompute[q: dim, c: cb + W](W, posBase, posStride, w1, w2, base, tOff, cb):
+  for 0 ≤ j < W:
+    msuMeasBitUncompute(posBase + (posStride * j), w1, w2, base, tOff, cb + j) @ id()
+

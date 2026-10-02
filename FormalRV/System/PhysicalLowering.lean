@@ -26,7 +26,7 @@
   ## ⚠⚠ THE LOOP IS THE POINT, AND ITS BOUND IS A PARAMETER
 
   One logical measurement at `d = 27` is `27 rounds × 728 checks × ~4 CNOTs ≈ 78 000` two-qubit
-  gates; `60_GE2021`'s 4 675 of them are of order `5 × 10⁸`.  **A flat physical listing cannot be
+  gates; `GE2021`'s 4 675 of them are of order `5 × 10⁸`.  **A flat physical listing cannot be
   written down.**  So the rounds are emitted as `for r in 0 ..< R every P`, with `R` a *variable* —
   the listing is the same size at `R = 3` and `R = 4096`, which is exactly `nodes_independent_of_bounds`.
 
@@ -128,7 +128,7 @@ def roundOps (d : Nat) (c : CSSCode) (t0 : IdxExpr) : List SysOp × IdxExpr :=
 
 /-- The round's extent in cycles — the loop's period.  Computed at `t0 = 0`, where the running time
 is a literal. -/
-def roundPeriodOf (d : Nat) (c : CSSCode) : Nat := ((roundOps d c (.lit 0)).2).eval (fun _ => 0)
+def roundPeriodOf (d : Nat) (c : CSSCode) : Nat := ((roundOps d c (.lit 0)).2).eval (fun (_ : String) => 0)
 
 
 /-- **★★ THE PARAMETRIC EXTRACTION LOOP.**  `R` rounds of the code's full syndrome extraction, as
@@ -171,10 +171,10 @@ def surf3 : CSSCode := Codes.Surface.rotatedSurface 3
 /-! ⚠⚠ THE ROUTE COVERS THE ANCILLA AND ITS WHOLE SUPPORT, and it starts BEFORE the first CNOT.
 Without this the CNOTs would act on qubits nothing had brought together. -/
 #guard (((checkOps 3 true (.lit 0) [0, 1, 3, 4] (.lit 0)).1.filter (fun o => o.kind matches .route)).map
-          (fun o => o.qubits.map (fun q => (q.reg, q.idx.eval (fun _ => 0))))) == [[(Reg.anc, 0), (Reg.data, 0), (Reg.data, 1), (Reg.data, 3), (Reg.data, 4)]]
+          (fun o => o.qubits.map (fun q => (q.reg, q.idx.eval (fun (_ : String) => 0))))) == [[(Reg.anc, 0), (Reg.data, 0), (Reg.data, 1), (Reg.data, 3), (Reg.data, 4)]]
 
 private def firstStart (ops : List SysOp) (p : SysOpKind → Bool) : Nat :=
-  ((ops.filter (fun o => p o.kind)).map (fun o => o.startAt.value.eval (fun _ => 0))).foldl max 0
+  ((ops.filter (fun o => p o.kind)).map (fun o => o.startAt.value.eval (fun (_ : String) => 0))).foldl max 0
 
 #guard firstStart (checkOps 3 true (.lit 0) [0, 1, 3, 4] (.lit 0)).1 (fun k => k matches .route)
          < firstStart (checkOps 3 true (.lit 0) [0, 1, 3, 4] (.lit 0)).1 (fun k => k matches .gate2q _)

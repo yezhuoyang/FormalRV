@@ -2,7 +2,7 @@
 
 Every `.prog` here is the **readable form** of the `Gate` definitions in the Lean file it names —
 QParam for the circuit, QParamSpec for the specification, in the syntax of
-[`../QParamSpec/QParam/00_GRAMMAR.md`](../QParamSpec/QParam/00_GRAMMAR.md).
+[`../QParamSpec/QParam/GRAMMAR.md`](../QParamSpec/QParam/GRAMMAR.md).
 
 **These files are checked, not decorative.** Run:
 
@@ -32,7 +32,7 @@ so a new `.prog` is covered the moment it lands.
 ## ★ WHERE THE PROOFS LIVE — **under `FormalRV/Arithmetic/`, with the `.prog` files** (2026-08-24)
 
 The four binding modules moved from `FormalRV/QParamSpec/` to
-[`Corpus/`](Corpus/), by owner's instruction: the Arithmetic port's proofs belong beside the
+[`Corpus/`](Corpus), by owner's instruction: the Arithmetic port's proofs belong beside the
 `.prog` files they are about, not in the spec tree.
 
     FormalRV/Arithmetic/Corpus/CorpusArithCuccaro.lean       (was FormalRV/QParamSpec/…)
@@ -469,7 +469,7 @@ map is expressible as an `@ map` **iff** it is unconditional arithmetic over `+ 
 by inspection `BabbushQROM`'s `addr`/`word`/`anc` — is blocked on this one parser detail.
 
 ⚠ **THE FIX IS A PARSER REPAIR, NOT A GRAMMAR EXTENSION, AND IT WAS NOT MADE HERE.** `GExpr.ifLt`
-already exists and nested conditionals already denote; `00_GRAMMAR.md` §1 already documents
+already exists and nested conditionals already denote; `GRAMMAR.md` §1 already documents
 `if … then … else` (`define lt(x, c) = if x < c then 1 else 0`). Only the two `splitOn`s need to
 become depth-aware, exactly as `splitCommas` already is. That touches every reader, so it is a
 separate judgement and is **recorded, not taken** — per the standing rule that a wrong lemma (or a
@@ -563,7 +563,7 @@ reverses the circuit silently.
 | `mmQubitSwap` | `qubit_swap` (`ModularAdder/Gidney/Def.lean:470`) — three-CNOT SWAP | ✅ `mmSwapG_eq`, `rfl` |
 | `mmSwapAccMult` | `modmult_swap_acc_mult` (`ModMultDef.lean:65`) — strided band against a contiguous one | — (same fold shape; not yet stated) |
 | `mmStep` | `modmult_step_gate` (`:40`) — delegates to `cuccaro.prog`'s `ccCtrlModAddConst` via `use` | ❌ `mmStepG_ne_legacy` |
-| `mmConstGate` | `modmult_const_gate` (`:50`) — ascending fold; **this is `50_Shor.prog`'s `modMulConst`**, whose circuit obligation is proved (`CorpusShor` `modMulConst_lower_G`) | ❌ `mmConstGateG_ne_legacy` |
+| `mmConstGate` | `modmult_const_gate` (`:50`) — ascending fold; **this is `Shor.prog`'s `modMulConst`**, whose circuit obligation is proved (`CorpusShor` `modMulConst_lower_G`) | ❌ `mmConstGateG_ne_legacy` |
 | `mmInPlace` | `modmult_inplace_candidate` (`:72`) — `modmult_inplace_candidate_state_eq` | ❌ `mmInPlaceG_ne_legacy` |
 
 ⚠⚠⚠ **THIS TABLE USED TO ASSERT THOSE CORRESPONDENCES FLAT, AND THREE OF THEM ARE FALSE AS TERM
@@ -810,11 +810,11 @@ transcribed, still less proved. The refusals are named below, each with a measur
 | `Phaseup/` | ✅ `phaseup.prog` | 4 own — ★ `oneHotRead` IS `grayWalk`, so no new lookup rail |
 | `ControlledModAdd/` | ✅ `ctrlmodadd.prog` | its one row is an INTERFACE; the file names the BACKEND |
 | `ModAddReg/` | ✅ `modaddreg.prog` | ⚠ ZERO ledger rows — records and readings only, no circuit |
-| `MeasuredAdder/` | ✅ `30_MeasAdder.prog` | **MOVED** from `QParamSpec/Corpus/MeasAdder/` |
+| `MeasuredAdder/` | ✅ `MeasAdder.prog` | **MOVED** from `QParamSpec/Corpus/MeasAdder/` |
 | `MeasuredSqrtUnlookup/` | ✅ `measuredsqrt.prog` | 3 own — the measured word-uncompute, in full |
 | `PowerProductLookup/` | ✅ `powerproduct.prog` | 2 own — the rest refused, `T` and `Finset` (below) |
 
-### ⚠⚠ THE MOVE — `30_MeasAdder.prog`, AND THE TWO HARDCODED LISTS THAT WOULD HAVE BROKEN
+### ⚠⚠ THE MOVE — `MeasAdder.prog`, AND THE TWO HARDCODED LISTS THAT WOULD HAVE BROKEN
 
 `git mv` to `MeasuredAdder/`, then **four** referrers updated, not one: `Corpus/MeasAdder/Proof.lean`
 (3 `from "…"` sites) **and two scripts carrying HARDCODED path lists** —
@@ -845,7 +845,7 @@ survived, and ★ **THE LEDGER DID NOT MOVE** (the acceptance test for any reloc
    `reverse (seq a b) = seq (rev b) (rev a)`, and every gate in the tree is self-inverse.
 2. **`arrays` IS MISSING FROM THE SPEC READER'S LOGICAL-LINE KEYWORDS** (`QParamParser.lean:941`
    lists define/params/amps/map/gadget/program/spec/use). An `arrays` line is absorbed into the line
-   before it — harmless after `params`, which is why `40_Lookup` never noticed, but after a `use` it
+   before it — harmless after `params`, which is why `Lookup` never noticed, but after a `use` it
    corrupts the include and the file is refused with an error **from the included file**
    (`` `if` without `then`: if y `` — that is `cuccaro.prog:13`'s `cmpGE`).
    CONTROL: `use`+`arrays` refused; `use`+`params`+`arrays` passes. **Always put `params` first.**
@@ -861,7 +861,7 @@ survived, and ★ **THE LEDGER DID NOT MOVE** (the acceptance test for any reloc
 argument is not a wall when the family is affine: carry it as `posBase + posStride * j` (and, for
 BabbushQROM, three of them). That covers every consumer in this repo — `ulookup_word_idx` at
 stride 1, `addendIdx` at stride 2, `oneHotRead`'s `base + h` — and it is the same device
-`40_Lookup`'s `posSeg` already used. It does NOT cover a non-affine family; `deinterleave` is the
+`Lookup`'s `posSeg` already used. It does NOT cover a non-affine family; `deinterleave` is the
 counterexample, and it is refused above.
 
 ★ **THE TWO RULES THIS SWEEP KEEPS HITTING**, both learned the hard way above:
@@ -907,7 +907,7 @@ absent from `RippleCarryAdder/gidney.prog`.
 
 **1. The descending loop's lower bound must be the literal `0`.** `Parser.lean:1198` matches
 `d.endsWith ">= 0"` and has no other descending arm, so `for n > i ≥ 1:` is a **parse error**
-although `00_GRAMMAR.md` §9.2 reads as though any `lo` were allowed. The repo rule is to fix the
+although `GRAMMAR.md` §9.2 reads as though any `lo` were allowed. The repo rule is to fix the
 spec, never to add syntax, and the fix costs one token — run `j` from `n-2` down to `0` and index
 the callee at `j + 1`. `RippleCarryAdder/gidney.prog`'s `gidPropRevPatched` does exactly that.
 
@@ -927,7 +927,7 @@ invariant**, a statement about the whole adder and not about a prefix of it. Wri
   goes wrong, and it is why both are written out.
 * **`resource` lines are derived, not measured.** Only `toffoli:`/`t:` are corroborated by a
   shipped Lean theorem. The `clifford:`/`ops:` derivations are written beside each block so they
-  can be checked rather than trusted. ⚠ `50_Shor.prog`'s own resource line is **refuted** upstream
+  can be checked rather than trusted. ⚠ `Shor.prog`'s own resource line is **refuted** upstream
   — treat every count here as a claim under review.
 * **`ensures` must constrain every wire the body touches** (§8.9). The carry band in
   `gidAdder`'s `ensures` is not decoration: it is the fourth conjunct of `gidney_adder_correct_full`

@@ -1,0 +1,5 @@
+gadget maFlagUncompute[q: max(3*bits + 5, flag + 1)](bits, cst, flag):
+  maSubConst(bits + 1, cst) @ id()
+  CX(3*bits + 1, flag)
+  X(flag)
+  maAddConst(bits + 1, cst) @ id()

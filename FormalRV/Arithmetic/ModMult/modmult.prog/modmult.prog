@@ -1,0 +1,8 @@
+use ../Cuccaro/cuccaro.prog
+
+code surface d=3
+
+params  bits, N, a, ainv
+
+define nz(x) = if x = 0 then 0 else 1
+

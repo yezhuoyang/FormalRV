@@ -1,0 +1,3 @@
+gadget bqReadRev[q: dim](nAddr, nWord, addrBase, addrStride, wordBase, wordStride, ancBase, ancStride, root, tOff):
+  bqTreeRev(nAddr, nAddr - 1, 0, root, 0, addrBase, addrStride, wordBase, wordStride, ancBase, ancStride, nWord, tOff) @ id()
+

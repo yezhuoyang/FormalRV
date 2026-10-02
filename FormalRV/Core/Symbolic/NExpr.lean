@@ -65,7 +65,7 @@ inductive NExpr where
   | ifLt (x y a b : NExpr)
   /-- the exact maximum of a table's entries strictly below `bound`; empty means zero -/
   | tableMax (name : String) (bound : NExpr)
-  /-- ★★★ **A RECORD BAND, READ AS A VALUE** — `00_GRAMMAR.md` §7's `c[band]` in a `requires`.
+  /-- ★★★ **A RECORD BAND, READ AS A VALUE** — `GRAMMAR.md` §7's `c[band]` in a `requires`.
       It denotes the LSB-first decoding of the record band (§6): bit `j` is the register content
       at slot `lo + stride*j`, for `j < ceil((hi - lo)/stride)`.  `c[lo,hi)` is `stride = lit 1`;
       `c[e]` is `lo = e`, `hi = e+1`, `stride = lit 1`.  The contents come from the RESERVED

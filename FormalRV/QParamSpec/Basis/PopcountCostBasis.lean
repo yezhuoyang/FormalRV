@@ -7,7 +7,7 @@
   509-line file that held five different programs' resource proofs.
 
   ⚠ THE `93` NAMED WHERE THEY FIRST APPEARED, NOT WHAT THEY SAY.  Neither mentions
-    `93_PauliCond`'s definition environment, or any program at all: one is an
+    `PauliCond`'s definition environment, or any program at all: one is an
     induction on `popcN`, the other a `toN`/cast round-trip.  A name that ties a
     general fact to one example invites the next reader to prove it again.
 

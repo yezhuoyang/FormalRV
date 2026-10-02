@@ -1,0 +1,4 @@
+gadget maCondAdd[q: max(3*bits + 2, flag + 1)](bits, N, flag):
+  maPrepMasked(bits, N, flag) @ id()
+  gidAdder(bits) @ id()
+  maPrepMasked(bits, N, flag) @ id()

@@ -130,8 +130,61 @@ theorem emLoop_frame (dim EW CB RB N : Nat)
     rw [emFold_off EW CB RB N f p.1 (hoff p hp) N le_rfl]
     exact hf p (List.mem_append_right _ hp)
 
+/-- When both the source and its record slots are zero, the existing basis action is
+identity. The copy target and all other cells may be arbitrary. -/
+theorem emFold_zero_input (EW CB RB N : Nat) (f : Nat → Bool)
+    (hE : ∀ k, k < N → f (EW + k) = false)
+    (hC : ∀ k, k < N → f (CB + k) = false) : emFold EW CB RB N f = f := by
+  have h : ∀ m, m ≤ N → emFold EW CB RB m f = f := by
+    intro m
+    induction m with
+    | zero => intro _; rfl
+    | succ m ih =>
+        intro hm
+        rw [emFold_succ, ih (by omega)]
+        simp [emAct, hE m (by omega), hC m (by omega)]
+  exact h N le_rfl
+
+/-- Zero exponent input produces zero records, on arbitrary supported density matrices.
+The exact identity is stronger than record support and preserves the entire background. -/
+theorem emLoop_zero_input (dim EW CB RB N : Nat)
+    (hE : ∀ k, k < N → EW + k < dim)
+    (hC : ∀ k, k < N → CB + k < dim)
+    (hR : ∀ k, k < N → RB + k < dim)
+    (hEC : ∀ a b, a < N → b < N → EW + a ≠ CB + b)
+    (hRC : ∀ a b, a < N → b < N → RB + a ≠ CB + b)
+    (hER : ∀ a b, a < N → b < N → EW + a ≠ RB + b)
+    (ρ : DensityMat dim)
+    (hρ : satCells dim (zeroBandCells EW N ++ zeroBandCells CB N) ρ) :
+    c_eval ((List.range N).foldl
+      (fun acc k ↦ Com.useq acc (emCellCom dim (EW + k) (CB + k) (RB + k))) Com.cskip) ρ =
+      ρ := by
+  apply eval_eq_of_pair_on_cells _ (LinearMap.id)
+    (zeroBandCells EW N ++ zeroBandCells CB N) ?_ ?_ ρ hρ
+  · intro p hp
+    rcases List.mem_append.mp hp with hp | hp
+    · obtain ⟨k, hk, rfl⟩ := (mem_zeroBandCells EW N p).mp hp
+      exact hE k hk
+    · obtain ⟨k, hk, rfl⟩ := (mem_zeroBandCells CB N p).mp hp
+      exact hC k hk
+  · intro f g hf hg
+    have hsrc (v : Nat → Bool)
+        (hv : ∀ p ∈ zeroBandCells EW N ++ zeroBandCells CB N, v p.1 = p.2)
+        (k : Nat) (hk : k < N) : v (EW + k) = false :=
+      hv _ (List.mem_append_left _ ((mem_zeroBandCells EW N _).mpr ⟨k, hk, rfl⟩))
+    have hrec (v : Nat → Bool)
+        (hv : ∀ p ∈ zeroBandCells EW N ++ zeroBandCells CB N, v p.1 = p.2)
+        (k : Nat) (hk : k < N) : v (CB + k) = false :=
+      hv _ (List.mem_append_right _ ((mem_zeroBandCells CB N _).mpr ⟨k, hk, rfl⟩))
+    rw [emLoop_pair dim EW CB RB N hE hC hR hEC hRC hER f g (hrec f hf) (hrec g hg),
+      emFold_zero_input EW CB RB N f (hsrc f hf) (hrec f hf),
+      emFold_zero_input EW CB RB N g (hsrc g hg) (hrec g hg),
+      if_pos (fun k hk ↦ (hsrc f hf k hk).trans (hsrc g hg k hk).symm), one_smul]
+    rfl
+
 #verify_clean emFold_source_zero
 #verify_clean emLoop_zero_source
 #verify_clean emLoop_frame
+#verify_clean emLoop_zero_input
 
 end FormalRV.QParamSpec.Hoare

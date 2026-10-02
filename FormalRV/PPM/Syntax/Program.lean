@@ -68,7 +68,7 @@ DIFFERENT register, written `c0, c1, …` and also 0-based; `PPMStmt.record` bel
 that writes it.
 
 Before the split there was one flat register and no way to tell the two apart: in
-`PPM/Examples/10_DJ.ppm` the 57 slots `c0 … c56` held DJ's three answer bits interleaved with 54
+`PPM/Examples/DJ.ppm` the 57 slots `c0 … c56` held DJ's three answer bits interleaved with 54
 gate-teleportation outcomes, at indices determined by how many rotations happened to precede them.
 The algorithm's result was unnameable. -/
 abbrev CVar := Nat
@@ -118,7 +118,7 @@ inductive PPMStmt where
   The one writer of the `c` register (see `CVar`).  It performs NO physical operation, binds no
   PPM slot, and touches no qubit: it says that the source program's record `dst` is held by PPM
   outcome `src`.  `dst` is 0-based in the order the source program measures, which by
-  `00_GRAMMAR.md` §9.6 (surface slots are 0-based, private, and handed out in TIME order) is the
+  `GRAMMAR.md` §9.6 (surface slots are 0-based, private, and handed out in TIME order) is the
   same as the surface index the program wrote.
 
   ⚠ WHY A STATEMENT AND NOT A SIDE TABLE.  The allocator already computed this correspondence —

@@ -233,7 +233,7 @@ the sizing hypothesis of every downstream residue/adapter theorem (e.g.
 
 ### C7. The repo's own gap maps already say these objects are not faithful — and no note cites them
 
-`FormalRV/Audit/Gidney2025/GIDNEY25_FAITHFULNESS_GAP_MAP.md` is tracked, canonical, and produced by a
+`FormalRV/Audit/Gidney2025/Semantic/Reports/GIDNEY25_FAITHFULNESS_GAP_MAP.md` is tracked, canonical, and produced by a
 prior 17-agent adversarial audit. Its header states the criterion this artifact violates:
 
 > `:9-11` — "A 'faithful' claim requires **one syntactic object** that is *both* value-correct *and*

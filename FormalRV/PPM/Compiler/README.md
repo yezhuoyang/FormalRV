@@ -35,13 +35,13 @@ backend-alignment caveats).
 ## Naming
 
 Load-bearing vocabulary (PPM, frame, Real/Faithful/Measured/Weld) is in the
-repo-root [../../../GLOSSARY.md](../../../GLOSSARY.md). Two namespaces coexist here:
+repo-root [../../../GLOSSARY.md](../../../docs/reference/GLOSSARY.md). Two namespaces coexist here:
 the concrete lowering + backend files live in `FormalRV.Framework.CircuitToPPMInterface`;
 the abstract correctness lives in `FormalRV.PPM.Compiler.PPMCompilerCorrectness`.
 The one-level-up aggregator is [../Compiler.lean](../Compiler.lean).
 
 ## Related
 
-- [../](../) — the parent PPM layer (IR, frame algebra, executor, resource counters).
-- [../Semantics/](../Semantics/) — the Gottesman / state-vector semantics this compiler targets.
+- [../](..) — the parent PPM layer (IR, frame algebra, executor, resource counters).
+- [../Semantics/](../Semantics) — the Gottesman / state-vector semantics this compiler targets.
 - [../QECBridge/](../QECBridge/) — the PPM ↔ QEC interfaces the backend certification lowers into.

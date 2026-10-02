@@ -1,0 +1,3 @@
+gadget gidForwardFull[q: 3*n + 2](n):
+  gidForwardProp(n - 1) @ id()
+  gidLast(n - 1) @ id()

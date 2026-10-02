@@ -1,0 +1,4 @@
+gadget mxModMultShor[q: max((3 * bits) + 6 + multBits, 3 * multBits)](bits, N, a, ainv, multBits):
+  maRevRegSwap(multBits, 0, (3 * bits) + 5) @ id()
+  maModMultInPlace(bits, N, a, ainv, multBits) @ id()
+  maRevRegSwap(multBits, 0, (3 * bits) + 5) @ id()

@@ -68,6 +68,7 @@ import FormalRV.QParamSpec.GadgetLibrary
 -- ⚠ ADDED 2026-08-21.  §15 now pins the HANDOFF between the two readers: what this one skips,
 -- that one must read.  A control that only checked the skip would be a control for a hole.
 import FormalRV.QParamSpec.QParamParser
+import FormalRV.QParamSpec.Core.ProgramStr
 
 namespace Exercise.ParserCheck
 
@@ -79,11 +80,11 @@ set_option relaxedAutoImplicit false
 
 /-! ## The five sources, as COMPILE-TIME DEPENDENCIES -/
 
-def djSrc        : String := include_str "../../FormalRV/Examples/DJ/DJ.prog"
-def groverSrc    : String := include_str "../../FormalRV/Examples/Grover/Grover.prog"
-def measAdderSrc : String := include_str "../../FormalRV/Examples/MeasAdder/MeasAdder.prog"
-def lookupSrc    : String := include_str "../../FormalRV/Examples/Lookup/Lookup.prog"
-def shorSrc      : String := include_str "../../FormalRV/Examples/Shor/Shor.prog"
+def djSrc        : String := program_str "../../FormalRV/Examples/DJ/DJLegacy.prog"
+def groverSrc    : String := program_str "../../FormalRV/Examples/Grover/GroverLegacy.prog"
+def measAdderSrc : String := program_str "../../FormalRV/Examples/MeasAdder/MeasAdderLegacy.prog"
+def lookupSrc    : String := program_str "../../FormalRV/Examples/Lookup/LookupLegacy.prog"
+def shorSrc      : String := program_str "../../FormalRV/Examples/Shor/ShorLegacy.prog"
 
 /-! ## §4's census — the constructs the grammar deleted -/
 
@@ -179,15 +180,15 @@ the build red.  ★ `prim` is zero EVERYWHERE and has no production at all. -/
   IO.println "═══ .prog acceptance — one grammar, and the deletions hold ═══"
   -- (file, source, expected legacy census, calls-by-map, at-identity, blocks-by-map)
   let cases : List (String × String × LegacyCensus × Nat × Nat × Nat) :=
-    [ ("DJ.prog",        djSrc,        {}, 0, 1, 0)
-    , ("Grover.prog",    groverSrc,    {}, 0, 5, 0)
-    , ("MeasAdder.prog", measAdderSrc, {}, 0, 11, 0)
-    , ("Lookup.prog",    lookupSrc,    {}, 0, 4, 0)
+    [ ("DJLegacy.prog",        djSrc,        {}, 0, 1, 0)
+    , ("GroverLegacy.prog",    groverSrc,    {}, 0, 5, 0)
+    , ("MeasAdderLegacy.prog", measAdderSrc, {}, 0, 11, 0)
+    , ("LookupLegacy.prog",    lookupSrc,    {}, 0, 4, 0)
       -- ⚠ Shor's legacy sites, all in gadget bodies shared with the FROZEN Cuccaro/Shor column:
       --   `embed` from `@ shift(bits)` in modMulMCP and `@ shift(m)` in the modexp loop;
       --   `forRangeH` in majChain; `forRangeDown` in umaChainRev and majChainInv.
-      --   See Shor.prog's header and DEMOLITION.md M1/M2/M3.
-    , ("Shor.prog",      shorSrc,      { embed := 2, forRangeH := 1, forRangeDown := 2 }, 0, 36, 2) ]
+      --   See ShorLegacy.prog's header and DEMOLITION.md M1/M2/M3.
+    , ("ShorLegacy.prog",      shorSrc,      { embed := 2, forRangeH := 1, forRangeDown := 2 }, 0, 36, 2) ]
   let mut errs : List String := []
   for (fl, s, cen, ep, ei, eb) in cases do
     match checkSrc fl s cen ep ei eb with
@@ -337,7 +338,7 @@ program[q: n + 4, c: 4]:
 
 /-! ## §8 ★★★ THE SLOT MUST BE INSIDE THE DECLARED CLASSICAL WIDTH
 
-⚠ THIS IS THE HOLE THE OWNER FOUND ON 2026-08-18, AND IT WAS REAL.  `Shor.prog` declared
+⚠ THIS IS THE HOLE THE OWNER FOUND ON 2026-08-18, AND IT WAS REAL.  `ShorLegacy.prog` declared
 `gadget measurePhase[q: rec + n, c: 1]` and wrote `c[rec+i]` for `i < n` — `n` slots, at indices
 nowhere near `1` — and it PASSED.  The only classical check was `Err.tooManyRecords`, which counts
 measurement SITES, and a loop is ONE site however many trips it runs.  So a wrong width could not
@@ -415,7 +416,7 @@ elaborated programs before the repair: Shor wrote `[8, 9, 10]` at `rec = 8`, DJ 
 
 §9 checks the first slot a unit writes DIRECTLY.  It is structurally blind to a program that
 measures NOTHING and delegates everything -- `slotsInOrder` has no `.call` arm -- and that is the
-exact shape in which `MeasAdder.prog` and `Lookup.prog` shipped a FREE record base, leaving
+exact shape in which `MeasAdderLegacy.prog` and `LookupLegacy.prog` shipped a FREE record base, leaving
 slots `[0, cb)` dead at the top level.  Clause (1d) treats a CALL as a record origin.
 
 ★ Each pair below differs by ONE token, and the expected value names the CLAUSE, so a refusal
@@ -489,7 +490,7 @@ the controls for them.  All four are closed here, each with the fixture that use
   (iv)  **A delegating unit that declares no `c:` at all** (`undeclaredRecords`).  `c:` DEFAULTS
         to `0` and `Err.undeclaredRecords` was reachable only through `measSites`, which has no
         `.call` arm — so `gidneyMeasReverse[q: 3·n](n, cb)`, responsible for all `n` slots,
-        declared nothing and passed.  MeasAdder.prog and Lookup.prog now declare `c:` on the three
+        declared nothing and passed.  MeasAdderLegacy.prog and LookupLegacy.prog now declare `c:` on the three
         gadgets that were silent.
 
 ★ Each refusal is paired with an ACCEPT that differs by one token, and every expected value names
@@ -799,7 +800,7 @@ declare a width (§11 (iv)).  Stating the claim "every unit declares both widths
 
 /-! ## §14 ★★★ NEGATIVE CONTROLS FOR THE `spec` COLUMN — PHASE 1 (`requires` only)
 
-`DJ.prog` is the only file with a `spec` block, it is well-formed, and so every clause of §7's
+`DJLegacy.prog` is the only file with a `spec` block, it is well-formed, and so every clause of §7's
 spec check would otherwise be seen ONLY where it passes — the `checker-clause-never-instantiated`
 shape.  Each control below puts one clause at an input where it must REFUSE, and every expected
 value is a CONSTRUCTOR NAME through `errTag`, never the bare string "REFUSED".
@@ -838,7 +839,7 @@ private def specSrcArr (block : String) : String :=
     "spec program:\n  requires  0 < T[0]\n" "specArrayRead"
   -- (ii-b) ★★ THE ACCEPT THAT KEEPS (ii) ATTRIBUTABLE.  Identical text, identical read, ONE extra
   --        header line `arrays  T` — and it parses.  So (ii) refuses the missing DECLARATION, not
-  --        "array reads" as a class.  `FormalRV/Examples/Lookup/Lookup.prog` is the live instance:
+  --        "array reads" as a class.  `FormalRV/Examples/Lookup/LookupLegacy.prog` is the live instance:
   --        it declares `arrays T` and `FormalRV/QParamSpec/Lookup.lean` supplies `lookupAenv tbl`,
   --        whose one key is the string `"T"`.
   expectArr "a `requires` reading a DECLARED array"
@@ -855,7 +856,7 @@ private def specSrcArr (block : String) : String :=
   -- (iv) A spec attached to a unit the file does not declare is dead text.
   expect "a spec for a unit the file does not declare"
     "spec nosuch:\n  requires  0 < n\n" "specUnknownUnit"
-  -- (v) Two specs for one unit: `00_GRAMMAR.md` §4 says unit names are unique.
+  -- (v) Two specs for one unit: `GRAMMAR.md` §4 says unit names are unique.
   expect "two `spec program:` blocks"
     "spec program:\n  requires  0 < n\n\nspec program:\n  requires  n < 9\n" "specDuplicateUnit"
   -- (vi) GRAMMAR refusals, kept distinct from the checker clauses above.
@@ -921,7 +922,7 @@ TRUE.  The file therefore parsed CLEAN with `specs = []` — the whole block gon
 
 ⚠ **THE FIVE SHIPPED FILES ESCAPED BY ACCIDENT OF ORDERING, NOT BY DESIGN.**  Each happens to end
 its header with a `map` line, which resets the flag.  The design corpus is already in the vulnerable
-shape: `10_DJ`, `20_Grover`, `30_MeasAdder` and `40_Lookup` all end their headers with a `define`.
+shape: `DJ`, `Grover`, `MeasAdder` and `Lookup` all end their headers with a `define`.
 
 ★ THE CONTROL DISCRIMINATES.  §A is the vulnerable shape (a `define`, THEN the header spec) and must
 be REFUSED; §B is the same file with the block where it belongs and must still be ACCEPTED **with
@@ -978,7 +979,7 @@ files from carrying a column `FormalRV/QParamSpec/QParamParser.lean` reads in fu
        DECLARED-but-unread case and not to "any unknown call".
   (S5) §9.3 is untouched: a spec function in a PROGRAM body is still refused.
   (S6) a WRAPPED `resource` line is accepted — the continuation bug that stopped
-       `FormalRV/Examples/DJ/10_DJ.prog:24-26` from being portable at all.
+       `FormalRV/Examples/DJ/DJ.prog:24-26` from being portable at all.
 
 ⚠ RECORDED FOR THE NEXT SESSION, NOT DONE HERE: `parseDefineDecl`, `expandCallE`/`expandCallP`,
 `checkFile` (0a) and `Show.renderDefine` are now unreachable from `parseFile`, and with them the
@@ -991,7 +992,7 @@ private def defSrc (hdr block : String) : String :=
   "params  n, m\n" ++ hdr ++ "\nprogram[q: n + 4, c: 1]:\n  measure 0 -> c[0]\n\n" ++ block
 
 /-- ★ THE CORPUS'S OWN SHAPES — every construction this reader cannot express, including a
-    `define` WRAPPED over two physical lines, which is what `FormalRV/Examples/MeasAdder/30_MeasAdder.prog:11-13`
+    `define` WRAPPED over two physical lines, which is what `FormalRV/Examples/MeasAdder/MeasAdder.prog:11-13`
     does. -/
 private def corpusDefines : String :=
   "define bit(e, k)              = (e >> k) % 2\n" ++
@@ -1026,7 +1027,7 @@ private def corpusDefines : String :=
   -- (S4) …and a name nothing declares is still the OTHER refusal, so (S3) is attributable
   expect "a `requires` calling a name NOTHING declares"
     corpusDefines "spec program:\n  requires  nosuch(n) = 1\n" "specDefineUnknown"
-  -- (S6) a WRAPPED `resource` line, exactly `FormalRV/Examples/DJ/10_DJ.prog:24-26`'s shape
+  -- (S6) a WRAPPED `resource` line, exactly `FormalRV/Examples/DJ/DJ.prog:24-26`'s shape
   expect "a `resource` line WRAPPED over three physical lines"
     ""
     ("spec program:\n  requires  0 < n\n" ++

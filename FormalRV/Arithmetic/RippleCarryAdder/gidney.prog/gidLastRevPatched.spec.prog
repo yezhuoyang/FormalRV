@@ -1,0 +1,10 @@
+spec gidLastRevPatched:
+  ∀ p < 2 . ∀ r < 2 . ∀ s < 2 . ∀ cy < 2 .
+    requires   1 ≤ i  ∧  (3 * i) + 3 ≤ dim
+    assumes    {{ |p⟩_q[3*i - 1] ⊗ |r⟩_q[3*i] ⊗ |s⟩_q[3*i + 1] ⊗ |cy⟩_q[3*i + 2] }}
+    ensures    {{ |p⟩_q[3*i - 1] ⊗ |r⟩_q[3*i] ⊗ |s⟩_q[3*i + 1]
+                    ⊗ |((cy ⊕ p) ⊕ (r * s)) ⊕ r⟩_q[3*i + 2] }}
+    outcomes   none
+    resource   { toffoli: 1, t: 7, clifford: 2, rot: 0, meas: 0, ops: 3, qubits: 4 }
+
+

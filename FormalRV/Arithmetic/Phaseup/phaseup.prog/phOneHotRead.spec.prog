@@ -1,0 +1,17 @@
+spec phOneHotRead:
+  ∀ a < 2^w1 . ∀ y < 2^(2^w1) .
+    requires   0 < w1  ∧  (∀ k < 2^w1 . T[tOff + (k * 2^w2)] < 2^(2^w1))
+               ∧  (2 * (w1 + w2)) + 1 ≤ base  ∧  base + 2^w1 ≤ dim
+    assumes    {{ |1⟩_q[0]
+                    ⊗ |a⟩_q[1 + (2 * w2), 1 + (2 * (w1 + w2)) : 2)
+                    ⊗ |0⟩_q[(2 * w2) + 2, (2 * (w1 + w2)) + 1 : 2)
+                    ⊗ |y⟩_q[base, base + 2^w1) }}
+    ensures    {{ |1⟩_q[0]
+                    ⊗ |a⟩_q[1 + (2 * w2), 1 + (2 * (w1 + w2)) : 2)
+                    ⊗ |0⟩_q[(2 * w2) + 2, (2 * (w1 + w2)) + 1 : 2)
+                    ⊗ |xorN(2^w1, y, T[tOff + (a * 2^w2)])⟩_q[base, base + 2^w1) }}
+    outcomes   none
+    resource   { toffoli: 2 * (2^w1 - 1), t: 14 * (2^w1 - 1),
+                 clifford: (3 * (2^w1 - 1)) + (Σ k < 2^w1 . popc(2^w1, T[tOff + (k * 2^w2)])),
+                 rot: 0, meas: 0 }
+

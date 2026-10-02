@@ -30,6 +30,7 @@ compilation, or QEC. Aggregator: [../Semantics.lean](../Semantics.lean).
 ## Map
 
 - [ProgramSemantics.lean](ProgramSemantics.lean) — the program executor `run` (by reuse) + resource reconciliation.
+- [SelectedMeasurement.lean](SelectedMeasurement.lean) — the record-selected Pauli product (`Z q[b]^m[k]`) as the ground `measure` of the selected factors; proved equal to `measureSel` (one selector) and `measureSel2` (two, the twisted CCZ readouts); `mergebatch` slice disjointness and R2's ladder ordering. Leaf module, not in the aggregator.
 - [PPMOperational.lean](PPMOperational.lean) — Gottesman stabilizer update, decidable, no Mathlib.
 - [PPMSemanticsGeneral.lean](PPMSemanticsGeneral.lean) — parametric measurement laws (not just `by decide`).
 - [PPMDenote.lean](PPMDenote.lean) — ℂ-matrix denotation + PVM projector algebra + T-gadget denotation.
@@ -42,7 +43,7 @@ compilation, or QEC. Aggregator: [../Semantics.lean](../Semantics.lean).
 ## Naming
 
 Load-bearing tokens (Measured/Rev/Coherent/Weld/Clean, PPM) are defined once in the repo-root
-[GLOSSARY.md](../../../GLOSSARY.md); don't re-explain them. Namespaces here are historically mixed
+[GLOSSARY.md](../../../docs/reference/GLOSSARY.md); don't re-explain them. Namespaces here are historically mixed
 (`FormalRV.PPM.Prog`, `FormalRV.PPM.Semantics.*`, and legacy `FormalRV.Framework.*` /
 `FormalRV.BQCode`) — grep the file header for the exact one before `open`ing.
 

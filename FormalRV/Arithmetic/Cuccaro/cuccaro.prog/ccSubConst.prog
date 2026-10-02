@@ -1,0 +1,2 @@
+gadget ccSubConst[q: base + 2*bits + 1](bits, base, N):
+  ccAddConst(bits, base, (2^bits) - N) @ id()

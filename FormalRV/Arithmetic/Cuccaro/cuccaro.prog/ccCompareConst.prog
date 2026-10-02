@@ -1,0 +1,5 @@
+gadget ccCompareConst[q: max(base + 2*bits + 1, flag + 1)](bits, base, N, flag):
+  ccCompareConstForward(bits, base, N) @ id()
+  CX(base + 2*bits, flag)
+  ccMajChainInv(bits, base) @ id()
+  ccPrepareConstRead(bits, base, (2^bits) - N) @ id()

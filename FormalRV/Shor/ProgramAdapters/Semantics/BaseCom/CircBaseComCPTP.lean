@@ -73,7 +73,8 @@ def wireOK (dim : Nat) : Nat → Circ → VarEnv → ArrEnv → Prop
         ∧ b.eval env aenv ≠ c.eval env aenv
   | off, .H q,       env, aenv => off + q.eval env aenv < dim
   | off, .Rz q _,    env, aenv => off + q.eval env aenv < dim
-  | off, .measure q _, env, aenv => off + q.eval env aenv < dim
+  -- ★ the outcome is written onto the (unshifted) record wire, as `toBaseCom` writes it
+  | off, .measure q c, env, aenv => off + q.eval env aenv < dim ∧ c.eval env aenv < dim
   | off, .cif c b,   env, aenv => off + c.eval env aenv < dim ∧ wireOK dim off b env aenv
   | off, .ctrl q (.Rz t _), env, aenv =>
       off + q.eval env aenv < dim ∧ off + t.eval env aenv < dim
@@ -130,19 +131,21 @@ theorem toBaseCom_comOK (dim : Nat) (aenv : ArrEnv) :
       cases hC; exact .embedU (UCom.WellTyped.app1 hw)
   | measure q c =>
       intro _ env off hw C hC
-      cases hC; exact .meas hw .cskip .cskip
+      cases hC; exact .meas hw.1 (.embedU (BaseUCom.X_well_typed _ hw.2)) .cskip
   | cif cq b ih =>
       intro hlr env off hw C hC
       obtain ⟨b', hb'⟩ := Option.isSome_iff_exists.mp (lowerReady_sound dim aenv b hlr env off)
+      -- the guard reads its record at the absolute index, as the lowering writes and tests it;
+      -- `wireOK`'s shifted bound implies the unshifted one
       have : ((Circ.cif cq b).toBaseCom aenv dim env off)
-          = some (Com.meas (off + cq.eval env aenv) b' Com.cskip) := by
+          = some (Com.meas (cq.eval env aenv) b' Com.cskip) := by
         show (match b.toBaseCom aenv dim env off with
-              | some x => some (Com.meas (off + cq.eval env aenv) x Com.cskip)
+              | some x => some (Com.meas (cq.eval env aenv) x Com.cskip)
               | none => none) = _
         rw [hb']
       rw [this] at hC
       cases hC
-      exact .meas hw.1 (ih hlr env off hw.2 b' hb') .cskip
+      exact .meas (by have := hw.1; omega) (ih hlr env off hw.2 b' hb') .cskip
   | ctrl cq b _ =>
       intro hlr env off hw C hC
       obtain ⟨t, k, rfl⟩ := ctrlRz_inv b hlr

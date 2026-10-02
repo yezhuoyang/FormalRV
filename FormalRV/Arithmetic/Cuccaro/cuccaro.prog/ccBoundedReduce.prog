@@ -1,0 +1,4 @@
+gadget ccBoundedReduce[q: max(base + 2*bits + 1, flag + 1)](bits, base, M, flag):
+  ccCompareConst(bits, base, M, flag) @ id()
+  ccCondSub(bits, base, M, flag) @ id()
+  ccCompareConst(bits, base, M, flag) @ id()

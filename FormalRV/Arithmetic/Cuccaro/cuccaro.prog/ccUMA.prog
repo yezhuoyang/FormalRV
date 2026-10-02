@@ -1,0 +1,4 @@
+gadget ccUMA[q: a + b + cw + 1](a, b, cw):
+  CCX(a, b, cw)
+  CX(cw, a)
+  CX(a, b)

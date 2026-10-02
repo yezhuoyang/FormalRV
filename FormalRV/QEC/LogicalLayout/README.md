@@ -58,7 +58,7 @@ as "axiom-clean, no native_decide"; most concrete block/gadget checks discharge 
 ## Naming
 
 Vocabulary (Faithful / Measured / Weld / PPM = Pauli-product measurement, etc.) is in the
-repo-root [GLOSSARY.md](../../../GLOSSARY.md). This folder is NOT a single namespace: the
+repo-root [GLOSSARY.md](../../../docs/reference/GLOSSARY.md). This folder is NOT a single namespace: the
 compiler/scheduler/frame files use `FormalRV.QEC.Threader`, geometry uses
 `FormalRV.QEC.Geometry`, and the physical/Stim drivers use `FormalRV.QEC.LogicalLayout`.
 There is no in-folder aggregator (`FormalRV/QEC/LogicalLayout.lean` does not exist).

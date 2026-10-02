@@ -52,7 +52,7 @@ variable {dim : Nat}
 
 /-- The sequential product of blocks `f k` for `k` along `l`, LEFT-nested from `cskip` — exactly the
 term `LeafBridge.toBaseCom_forRange_foldl` produces for a `Circ.forRange`. -/
-def blockProd (f : Nat → BaseCom dim) (l : List Nat) : BaseCom dim :=
+def blockProd {α : Type*} (f : α → BaseCom dim) (l : List α) : BaseCom dim :=
   l.foldl (fun a k => Com.useq a (f k)) Com.cskip
 
 /-- Pointwise form of a `c_equiv`, used throughout. -/
@@ -61,7 +61,7 @@ theorem at_state {a b : BaseCom dim} (h : c_equiv a b) (ρ : DensityMat dim) :
 
 /-- **The fold's accumulator factors out.**  This is the lemma that makes `foldl` — which has no
 useful recursion equation on the RIGHT — behave like a product. -/
-theorem foldl_acc (f : Nat → BaseCom dim) (l : List Nat) :
+theorem foldl_acc {α : Type*} (f : α → BaseCom dim) (l : List α) :
     ∀ (acc : BaseCom dim) (ρ : DensityMat dim),
       c_eval (l.foldl (fun a k => Com.useq a (f k)) acc) ρ = c_eval (blockProd f l) (c_eval acc ρ) := by
   induction l with
@@ -78,7 +78,7 @@ theorem foldl_acc (f : Nat → BaseCom dim) (l : List Nat) :
 /-- **★★★ THE PRODUCT PEELS FROM THE LEFT** — `∏ (k :: l) ⩮ f k ⨾ ∏ l`.
 
 `List.foldl` gives no such equation for free; `foldl_acc` is what buys it. -/
-theorem blockProd_cons (f : Nat → BaseCom dim) (k : Nat) (l : List Nat) :
+theorem blockProd_cons {α : Type*} (f : α → BaseCom dim) (k : α) (l : List α) :
     c_equiv (blockProd f (k :: l)) (Com.useq (f k) (blockProd f l)) := by
   funext ρ
   show c_eval (l.foldl (fun a k => Com.useq a (f k)) (Com.useq Com.cskip (f k))) ρ = _
@@ -426,7 +426,7 @@ are `Circ.ite (table bit) (Circ.CZ …) Circ.skip`, so its density image is a ne
 `PhaseLayerSemantics` §14's mask-tolerant algebra consumes. -/
 
 /-- **★★★★ THE PRODUCT SPLITS ALONG `++`.**  `blockProd_snoc` is the `l₂ = [x]` case. -/
-theorem blockProd_append (f : Nat → BaseCom dim) (l₁ l₂ : List Nat) :
+theorem blockProd_append {α : Type*} (f : α → BaseCom dim) (l₁ l₂ : List α) :
     c_equiv (blockProd f (l₁ ++ l₂)) (Com.useq (blockProd f l₁) (blockProd f l₂)) := by
   funext ρ
   show c_eval ((l₁ ++ l₂).foldl (fun a k => Com.useq a (f k)) Com.cskip) ρ = _
@@ -435,9 +435,30 @@ theorem blockProd_append (f : Nat → BaseCom dim) (l₁ l₂ : List Nat) :
 
 /-- **★★★ REINDEXING IS SYNTACTIC.**  Not merely `c_equiv` — the two terms are equal, so this
 rewrites under any context. -/
-theorem blockProd_map (f : Nat → BaseCom dim) (g : Nat → Nat) (l : List Nat) :
+theorem blockProd_map {α β : Type*} (f : β → BaseCom dim) (g : α → β) (l : List α) :
     blockProd f (l.map g) = blockProd (fun k => f (g k)) l := by
   simp [blockProd, List.foldl_map]
+
+/-- A nested product with varying inner lengths is the product over its flattened
+index list. This is sequence algebra for the existing channel evaluator. -/
+theorem blockProd_flatMap {α β : Type*} (F : α → β → BaseCom dim) (L : List α)
+    (Lf : α → List β) :
+    c_equiv (blockProd (fun a => blockProd (F a) (Lf a)) L)
+      (blockProd (fun p : α × β => F p.1 p.2)
+        (L.flatMap (fun a => (Lf a).map (fun b => (a, b))))) := by
+  induction L with
+  | nil => rfl
+  | cons a L ih =>
+      funext ρ
+      rw [at_state (blockProd_cons _ a L) ρ]
+      show _ = c_eval (blockProd (fun p : α × β => F p.1 p.2)
+        ((Lf a).map (fun b => (a, b)) ++ L.flatMap (fun a => (Lf a).map (fun b => (a, b))))) ρ
+      rw [at_state (blockProd_append (fun p : α × β => F p.1 p.2) _ _) ρ]
+      show _ = c_eval (blockProd (fun p : α × β => F p.1 p.2)
+        (L.flatMap (fun a => (Lf a).map (fun b => (a, b)))))
+        (c_eval (blockProd (fun p : α × β => F p.1 p.2) ((Lf a).map (fun b => (a, b)))) ρ)
+      rw [blockProd_map (fun p : α × β => F p.1 p.2) (fun b => (a, b)) (Lf a)]
+      exact at_state ih _
 
 /-- **★★★ A `cskip` CELL IS AN `embedU` CELL.**  This is all §5 needs to tolerate the `skip` branch
 of a table-gated cell: rewrite the cells with `blockProd_congr`, then apply
@@ -527,6 +548,7 @@ theorem blockProd_masked_embedU_npar (hd : 0 < dim) (msk : Nat → Bool)
 #verify_clean FormalRV.Shor.ProgramAdapters.GE2021UnlookupFoldAlgebra.toBaseCom_forRangeDown_blockProd
 #verify_clean FormalRV.Shor.ProgramAdapters.GE2021UnlookupFoldAlgebra.foldl_acc
 #verify_clean FormalRV.Shor.ProgramAdapters.GE2021UnlookupFoldAlgebra.blockProd_cons
+#verify_clean FormalRV.Shor.ProgramAdapters.GE2021UnlookupFoldAlgebra.blockProd_flatMap
 #verify_clean FormalRV.Shor.ProgramAdapters.GE2021UnlookupFoldAlgebra.blockProd_congr
 #verify_clean FormalRV.Shor.ProgramAdapters.GE2021UnlookupFoldAlgebra.blockProd_comm
 #verify_clean FormalRV.Shor.ProgramAdapters.GE2021UnlookupFoldAlgebra.three_sweeps_fuse

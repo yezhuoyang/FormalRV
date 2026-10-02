@@ -1,7 +1,7 @@
 # `FormalRV/Contract/` — the proof-obligation layer
 
 The **abstraction boundary** between *what must be proved* and *the proof of it*
-(`REFACTOR_PLAN_SPEC_DRIVEN.md` §B2; `ARCHITECTURE.md` §3, principle 2).
+(`docs/history/refactoring/REFACTOR_PLAN_SPEC_DRIVEN.md` §B2; `docs/reference/ARCHITECTURE.md` §3, principle 2).
 
 Everything here is parameterised over the gadget, the IR, the state space, the
 call site and the cost profile, because the repo audits several papers and will

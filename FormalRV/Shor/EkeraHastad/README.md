@@ -1,64 +1,51 @@
-# FormalRV/Shor/EkeraHastad — general Ekerå–Håstad two-register period finding / short-DLP
+# Ekerå–Håstad good-pair probability analysis
 
-## Purpose
+This directory contains the reusable mathematical part of the EH analysis. Its probability
+formula groups pairs by the integer label `a - b*d`. Connecting that formula to a modular
+oracle requires a separate proof about coinciding group labels; the parsed programs and
+approximate arithmetic are not identified with this formula by the results here.
 
-The **paper-independent** Ekerå–Håstad (EH) layer: the two-register short-discrete-log
-factoring math shared by *both* the Gidney2025 (CFS) and Gidney–Ekerå-2021 audits. It holds the
-classical reduction (recover `p,q` from the short DL `d`), the good-pair combinatorics, the
-per-run and multi-run success bounds on the paper's Born-probability formula `ehProb`, the
-genuine (non-idealized) `(j,k)→d` recovery, and the expected-shots law. This is the **algorithm /
-library layer** (under `Shor/`), not a paper-claim document — it was split out during the
-Gidney2025 consolidation to be reused, distinct from `Shor/CFS/` (the Gidney2025-specific EH weld).
+## Current proof owners
 
-## Canonical entry points
+- `EkeraHastad.lean`: the original `cresid` and `EHGoodPair` definitions.
+- `EkeraCombinatorics.lean`: the good-pair count for every `0 < d < 2^m`.
+- `../CFS/EkeraLemma7.lean`: constructive interference and exact fibre counting.
+- `EkeraEndToEnd.lean`: the existing `ehProb`, `goodOutcomes`, `kPair`, and analytic `1/8` bound.
+  The historical filename is retained to preserve definition ownership; no factoring capstone
+  is present in this recovered module.
+- `NonzeroSuccess.lean`: the full event `EHGoodPair m ell d j k ∧ j ≠ 0` has probability at least
+  `1/8` when `1 ≤ ell`, `2 ≤ m`, and `0 < d < 2^m`. Excluding zero is handled in the proof;
+  it is not an extra distribution hypothesis.
 
-Read these headline capstones first (all marked `#verify_clean` in their files):
+The mathematical dependencies were recovered from `d76de297^` after consolidation removed
+this subtree's Lean modules. Only the required mathematical core was recovered. Earlier
+README links to circuit adapters, recovery modules, and oracle capstones described historical
+files that are not present in the current tree.
 
-- `FormalRV.Shor.EkeraHastad.EkeraEndToEnd.ehShor_endToEnd` — [EkeraEndToEnd.lean](EkeraEndToEnd.lean):
-  per-run `≥ 1/8` success on the paper's probability formula, conjoined with deterministic factor
-  recovery `ekera_recover_actual`. Its circuit-Born (gate-built) form is
-  `EkeraHastadCircuit.ehCircuit_per_run_ge_eighth` — [EkeraHastadCircuitMeasurement.lean](EkeraHastadCircuitMeasurement.lean).
-- `FormalRV.Shor.EkeraHastad.EHMultiRunSeparating.ehMultiRecover_eq_d` +
-  `eh_multirun_recovery_unique` — [EHMultiRunSeparating.lean](EHMultiRunSeparating.lean): the
-  **multi-run** recovery function that provably equals `d` (the non-vacuous fix for the single-run
-  case, which is vacuous at GE2021's `ℓ = m − 20`; see the scope caveats in that file).
-- `FormalRV.Shor.EkeraHastad.EHRecoveryComputable.ehMultiRecoverComp_eq_d` +
-  `sepGoodMass_ge` — [EHRecoveryComputable.lean](EHRecoveryComputable.lean): a genuinely
-  *computable* `(j,k)→d` procedure and its measured-mass connection.
-- `FormalRV.Shor.EkeraHastad.EHExpectedShots.expectedShots_law` — [EHExpectedShots.lean](EHExpectedShots.lean):
-  the paper's `E(shots) = (s+1)/((1−P_deviant)·0.99)` run-count law.
+## Recovery by Ekerå's lattice step
 
-**Status:** each file carries its own honest scope note in its header; the single-run separating
-predicate is intentionally vacuous in-regime (documented in `EHRecovery.lean` /
-`EHSeparatingFraction.lean`). For the wider EH obligations research log see
-[`../CFS/EKERA_OBLIGATIONS_NARROWING.md`](../CFS/EKERA_OBLIGATIONS_NARROWING.md); do not restate status here.
+The per-run success of the post-processing (Ekerå, ePrint 2017/1122; the papers' "99%" is its
+Table 4 simulation) is proved here, for the event the lattice step recovers `d` from.
 
-## Map
+- `TailBound.lean`: `ehProb ≤ 2^m/(2^{ℓ+1} α²)` (Jordan) and `≤ (41/100)·2^m/(2^{ℓ+1} α²)` for
+  `|α| < 2^{ℓ+m-5}` (small angle); the tail beyond `A` is at most `(41/100)(2^{2m}/A² + 2^m/A)`
+  plus the Jordan tail beyond `2^{ℓ+m-5}`.
+- `Lattice2D.lean`: a shortest vector of `L_j = {(a, y) : y ≡ a·j (mod M)}` has
+  `|b|² ≤ 2M + 6√M + 9`, and a disk of radius `R` holds at most
+  `πR²/M + 6R/|b| + 2R|b|/M + 1` points of a coset of `L_j`.
+- `Recover.lean`: `Recoverable ℓ m d A r₀ j k` (`|α| < A` and no vector of `L_j` shorter than
+  `r₀`) fails with probability at most `ehTail ℓ m A r₀`
+  (`eh_unrecoverable_le`); a recoverable outcome puts `(d, α)` in the disk of radius `R`,
+  `R² ≥ A² + 2^{2m}`, which holds at most `enumBound` candidates (`eh_recoverable_listed`).
+- `RecoverEvent.lean`: the sources' `ehRecoverable(…)` and `ehTail(…)`, as parsed, denote
+  `Recoverable` and `ehTail`.
+- `OffsetReduction.lean`: Ekerå's RSA reduction (App. A.2): `g^{(N−1)/2 − s} ≡ g^d` with the short
+  `d = (p − 1)/2 + (q − 1)/2 − s`, and `p + q = 2(d + s + 1)`.
 
-- **Classical reduction** — `EkeraHastad.lean` (`ekera_congruence`, `ekera_recover_actual`, `ekera_factor`).
-- **Combinatorics** — `EkeraCombinatorics.lean` (good-pair count, `count_good_pairs_lower_bound_general`).
-- **Success formula** — `EkeraEndToEnd.lean` (`ehProb`, per-run `≥ 1/8`).
-- **Circuit / measurement** — `EkeraHastadCircuit.lean`, `EkeraHastadCircuitMeasurement.lean`
-  (instantiates the reusable two-register QFT model; connects Born prob to `ehProb`).
-- **Recovery** — `EHRecovery.lean` (single-run, vacuous in-regime), `EHMultiRunSeparating.lean`
-  (multi-run, correct), `EHRecoveryComputable.lean` (computable), `EHSeparatingFraction.lean`.
-- **Shots** — `EHExpectedShots.lean`.
-- **Oracle gate** ⚠ — `EkeraHastadOracleGate.lean`, `EkeraHastadOracleCorrect.lean`: a concrete
-  Cuccaro-built gate (`ehOracleGate_tcount`) that is a **non-faithful stand-in** (integer `x − y·d`,
-  not modular exponentiation; development stopped 2026-06-27 — see the faithfulness caveats in-file).
+## Remaining program boundary
 
-## Naming
-
-Load-bearing tokens (`Real`/`Faithful`/`Measured`/`Rev`/`Coherent`/`Ideal`/`Weld`, `eh*` = EH-side)
-are defined once in the repo-root [`GLOSSARY.md`](../../../GLOSSARY.md). Folder convention: **no
-aggregator `.lean`**; every file uses a per-file namespace `FormalRV.Shor.EkeraHastad.<Module>`
-(the circuit-measurement file reuses the `EkeraHastadCircuit` namespace). Note the header comment in
-`EkeraCombinatorics.lean` still reads `FormalRV.Shor.CFS.EkeraCombinatorics` from before the move —
-the actual namespace is `FormalRV.Shor.EkeraHastad.EkeraCombinatorics`.
-
-## Related
-
-- **`../CFS/`** — the Gidney2025-specific EH weld and semantic core (holds a *different*
-  `EkeraHastad.lean` with its own `d`/`y` conventions).
-- **`../../Audit/GidneyEkera2021/`** and **`../../Audit/Gidney2025/`** — the paper-claim / resource
-  audits that consume this general layer.
+`NonzeroSuccess.eh_nonzero_good_event_ge_eighth` is an exact theorem about the existing
+integer-label formula. It is not a proof of the `.prog` outcome, modular table correctness,
+finite-coset arithmetic error, approximate Fourier transforms, or factor recovery from samples.
+See `Audit/DesignReview_2026_09_04/SuccessEventAnalysis.md` for the concrete hypotheses and
+an order-three example showing why the group-label boundary matters.

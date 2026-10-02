@@ -38,7 +38,7 @@
   not grow when this layer was added.  But the grammar was not total over it: `.gate` and `.rot` had
   NO production, so a program `Circ.toQParamPPMAST` produced could be built and not written down.  That
   is what forced the corpus through `eventsIn` (the INLINER) instead, which flattened every gadget
-  and every loop — `20_Grover.prog`'s 7 gadgets and 11 loops became 0 and 0.
+  and every loop — `Grover.prog`'s 7 gadgets and 11 loops became 0 and 0.
 
   ⚠ A grammar that cannot express its own AST's leaves is not a smaller language, it is a language
   with a hole that something else has to route around.

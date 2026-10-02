@@ -8,7 +8,7 @@
   Hadamard sign is `+1` only because the wire being opened was untouched by the earlier trips.
 
   ★ SO THE FAMILY IS A PARAMETER HERE and the contiguous band is derived from it
-  (`Ex1_ParallelH` §4a).  `70_Gidney2025.prog` lays its registers out at STRIDE THREE
+  (`Ex1_ParallelH` §4a).  `Gidney2025.prog` lays its registers out at STRIDE THREE
   (`q[accBase+1, accBase + 3*maskBits + 1 : 3)`), so its `scatterBand` is a band of Hadamards on
   `wire b = accBase + 3*b + 1` — reachable from here, and unreachable from a `base + i` rail.
 
@@ -167,7 +167,7 @@ theorem bandMatW_on_zeros (dim : Nat) (wire : Nat → Nat) :
 /-! ## §3b ★★★★★★ THE SAME BAND OVER AN ARBITRARY BACKGROUND
 
 ⚠⚠ **WHY THIS EXISTS.**  `bandMatW_on_zeros` starts from `|0…0⟩` — every wire `false`.  A real
-program's Hadamard layer does NOT: `50_Shor.prog`'s `nparH(m, 0)` runs on
+program's Hadamard layer does NOT: `Shor.prog`'s `nparH(m, 0)` runs on
 `|0⟩_q[0,m) ⊗ |rev(bits,1)⟩_q[m,m+bits) ⊗ |0⟩`, whose DATA band is non-zero.  All the layer needs is
 that the wires IT opens are `false`; the rest of the register is carried through untouched.
 

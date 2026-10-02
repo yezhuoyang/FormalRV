@@ -1,0 +1,10 @@
+spec wdCopyWindow:
+  ∀ yw < 2^w . ∀ a < 2^w .
+    requires   0 < w  ∧  2 * w ≤ yBase + (j * w)
+               ∧  yBase + (j * w) + w ≤ dim
+    assumes    {{ |yw⟩_q[yBase + (j * w), yBase + (j * w) + w) ⊗ |a⟩_q[1, 2 * w : 2) }}
+    ensures    {{ |yw⟩_q[yBase + (j * w), yBase + (j * w) + w)
+                    ⊗ |xorN(w, a, yw)⟩_q[1, 2 * w : 2) }}
+    outcomes   none
+    resource   { toffoli: 0, t: 0, clifford: w, rot: 0, meas: 0, ops: w, qubits: 2 * w }
+

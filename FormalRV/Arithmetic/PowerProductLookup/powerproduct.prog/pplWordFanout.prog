@@ -1,0 +1,4 @@
+gadget pplWordFanout[q: dim](ctrl, wordBase, wordStride, W, tOff, m):
+  for 0 ≤ j < W:
+    if (T[tOff + m] >> ((W - 1) - j)) % 2 = 1:
+      CX(ctrl, wordBase + (wordStride * ((W - 1) - j)))

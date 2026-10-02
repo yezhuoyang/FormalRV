@@ -7,7 +7,7 @@
   and `if`/`call` are DERIVED — a `forRange` over a 0/1 Iverson bound, and nested one-trip
   `forRange`s binding a gadget's formals.  Nothing wrote that shape back out.  The `.qppm` layer
   measured what a missing printer costs (`QParamPPM/Render.lean:12-15`): with no way OUT, the
-  emitters went through `QParamPPMAST.eventsIn` — the INLINER — and `20_Grover`'s seven gadgets and
+  emitters went through `QParamPPMAST.eventsIn` — the INLINER — and `Grover`'s seven gadgets and
   eleven loops became ZERO of each in the emitted `.ppm`, `.qec` and `.sysprog`.
 
   ## ★★ THE DESUGARED BINDER IS PRINTED BACK AS ITS SOURCE FORM
@@ -145,7 +145,7 @@ def addrOf (D : QecDecl) (patch logical : IdxExpr) : String :=
   let bad := "?patch(" ++ patch.pretty ++ ")" ++ sfx
   -- ⚠⚠ THE FAMILY-OFFSET READING MUST FALL THROUGH, NOT COMMIT.  `j + 1` is `.add (.var j)
   --   (.lit 1)`, which matched the offset arm, looked for a family BASED at 1, found none, and
-  --   printed the poison marker — so `20_Grover` emitted `Z[?patch(j + 1)[0]]` for an ordinary
+  --   printed the poison marker — so `Grover` emitted `Z[?patch(j + 1)[0]]` for an ordinary
   --   loop-indexed patch.  A `+ k` is only a family offset if `k` really is a declared family's
   --   base; otherwise it is arithmetic, and the one-family rule applies.
   let offAt? (off : Nat) (b : IdxExpr) : Option String :=
@@ -271,7 +271,7 @@ def findClose (k : Scope) : Nat → List Item → Option Nat
       -- `for` and every `if` in every emitted `.qec` was a header with no block under it, and the
       -- file read as a flat statement list that merely mentioned loops.
       --
-      -- ⚠⚠⚠ **AND NO SIZE CHECK COULD HAVE SEEN IT.**  `10_DJ.qec` is 123 lines before this fix
+      -- ⚠⚠⚠ **AND NO SIZE CHECK COULD HAVE SEEN IT.**  `DJ.qec` is 123 lines before this fix
       -- and 123 lines after; the whole diff is six colons and the leading spaces (2738 → 3024
       -- bytes).  A defect that moves every statement out of the loop that should run it, while
       -- leaving the line count EXACTLY equal, is invisible to every gate that counts lines, nodes
@@ -430,7 +430,7 @@ def relOf : IdxExpr → Option (IdxExpr × RelOp × IdxExpr)
           | .sub y x => some (x, .lt, y)
           -- ⚠⚠ THE FOLDED FORM.  `ltI 0 y` is `1 - (1 - (y - 0))`, and NORMALISING the index
           --   collapses `y - 0` to `y` — so the bracket became `1 - (1 - y)` and this match, which
-          --   only knew the `.sub` shape, stopped recognising it.  `30_MeasAdder` then printed the
+          --   only knew the `.sub` shape, stopped recognising it.  `MeasAdder` then printed the
           --   desugared loop LITERALLY: `for 0 <= #g0 < 1 - (1 - i):`, and `clean` strips from `#`,
           --   truncating the line to `for 0 <=` — a refusal whose message named the wrong thing.
           -- ★ A bare `y` here IS `y - 0`, so the relation is `0 < y`.  Reading it back that way is
@@ -705,7 +705,7 @@ def resourceLine (kvs : List (String × IdxExpr)) : String :=
 
 /-! ## §9. ★ GADGET BLOCKS — what a LIBRARY is made of.
 
-Four of the fourteen `.qppm` artifacts have no `program` block at all: `01_primer`, `cuccaro`,
+Four of the fourteen `.qppm` artifacts have no `program` block at all: `primer`, `cuccaro`,
 `gidney`, `modmult`.  They are libraries, they exist to be called, and `QParamPPM/File.lean:404`
 admits them for exactly that reason.  A `.qppm` library that could not compile to a `.qec` library
 would leave four of the fourteen with nothing to compile TO — which is how they came to be reported

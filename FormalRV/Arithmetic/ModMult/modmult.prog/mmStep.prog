@@ -1,0 +1,2 @@
+gadget mmStep[q: 4*bits + 3](bits, N, a, j):
+  ccCtrlModAddConst(bits, 2, N, (a * 2^j) % N, 2*bits + 3 + j, 1) @ id()

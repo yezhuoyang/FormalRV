@@ -479,7 +479,7 @@ theorem foldl_setAt_eq :
 
 /-! ## §7 ★★★★★★ THE INTEGER MODEL IS THE BIT MODEL — `flip` IS XOR
 
-⚠⚠ `30_MeasAdder.prog` specifies its gadgets by an INTEGER-level model of what the gates do:
+⚠⚠ `MeasAdder.prog` specifies its gadgets by an INTEGER-level model of what the gates do:
 
 ```
 define flip(x, k)       = if bit(x, k) = 1 then x - 2^k else x + 2^k
@@ -588,7 +588,7 @@ own shape — needs the argument's ℂ VALUE, not its `toN`.  So the composable 
 ℂ-level one, `evalF … = (n : ℂ)`, and `toN` is read off at the very end (`valN_toN`).
 
 ★ THE PAYOFF: every arithmetic arm of `SExpr` gets ONE lemma here, and every `define` in every
-corpus file is then a chain of them.  `30_MeasAdder`'s six `define`s cost six applications; nothing
+corpus file is then a chain of them.  `MeasAdder`'s six `define`s cost six applications; nothing
 about ℂ, `Int.fdiv` or `⌊·⌋` reaches a lane again.
 
 ⚠ `.sub` is the ONE arm with a SIDE CONDITION: ℂ subtraction is honest and ℕ subtraction is monus,
@@ -759,7 +759,7 @@ theorem valN_iteCmp_eq (de : DefEnv) (fuel : Nat) (c : Ctx) (l r a b : SExpr) (x
 
 /-- ★★★ `//` AS A VALUE — floor division.
 
-⚠ HAD NO CONSUMER UNTIL NOW.  `50_Shor.prog`'s `cfDen` is the first `define` in the corpus to use
+⚠ HAD NO CONSUMER UNTIL NOW.  `Shor.prog`'s `cfDen` is the first `define` in the corpus to use
 `//` (`cfDen(k+1,o,d,qp,qc) = … cfDen(k, d, o % d, qc, ((o // d) * qc) + qp)`), so the `.fdiv` arm
 of `SExpr.evalF` had no `valN_` eliminator.  Same shape as `valN_mod`: the arm guards on `y = 0`,
 so `0 < y` is required, and the `Int.fdiv` bridge goes INTO the rewrite the way `valN_shr` does. -/
@@ -774,7 +774,7 @@ theorem valN_fdiv (de : DefEnv) (fuel : Nat) (c : Ctx) (a b : SExpr) (x y : Nat)
 
 /-- ★★★ THE `≠`-TESTED CONDITIONAL AS A VALUE.
 
-⚠ ALSO HAD NO CONSUMER: `.iteCmp CmpOp.ne` appears in no Lean file today.  `50_Shor.prog`'s
+⚠ ALSO HAD NO CONSUMER: `.iteCmp CmpOp.ne` appears in no Lean file today.  `Shor.prog`'s
 `ofIter` is its first — it tests `ofIter(k,…) ≠ 0` where SQIR's `OF_post'` tests `= 0` with the
 branches swapped, so this eliminator is what lets the two be reconciled without restating either. -/
 theorem valN_iteCmp_ne (de : DefEnv) (fuel : Nat) (c : Ctx) (l r a b : SExpr) (x y n : Nat)
@@ -797,14 +797,14 @@ theorem valN_iteCmp_ne (de : DefEnv) (fuel : Nat) (c : Ctx) (l r a b : SExpr) (x
 
 ⚠ MOVED HERE FROM `Audit/Vanilla/Proof.lean` on 2026-08-23. It was already written generically ("over
 ANY `DefEnv` that declares it — one derivation, two files") and it uses NOTHING but §7's
-`div_mod_two_eq_bit` and §8's `valN_*`, all of which live here. `01_primer`, `20_Grover`,
-`30_MeasAdder` and `50_Shor` all declare the same `define bit(e, k) = (e >> k) % 2`, so Rail is its
+`div_mod_two_eq_bit` and §8's `valN_*`, all of which live here. `primer`, `Grover`,
+`MeasAdder` and `Shor` all declare the same `define bit(e, k) = (e >> k) % 2`, so Rail is its
 home; leaving it in `Shor` made it unreachable from `Primer`, which imports Rail and not Shor. -/
 
 def bitN (e k : Nat) : Nat := if Nat.testBit e k then 1 else 0
 
 /-- ★ `bit` IS 0 OR 1.  ⚠ Lives HERE, with the `bitN` it is about, not in whichever lane needed
-it first: `60_GE2021.prog`'s `xorBitAt` chain and its `ppSpec` product both spend it, and a
+it first: `GE2021.prog`'s `xorBitAt` chain and its `ppSpec` product both spend it, and a
 ℕ-subtraction side condition somewhere else will want it next. -/
 theorem bitN_lt_two (x k : Nat) : bitN x k < 2 := by
   unfold bitN; cases Nat.testBit x k <;> decide
@@ -838,7 +838,7 @@ theorem bit_value_gen (de : DefEnv)
 
 ★ MOVED HERE FROM `Audit/Vanilla/Proof.lean` on 2026-08-23, for the reason §8a records for
 `bit_value_gen`: a `DefEnv`-GENERAL value chain kept in ONE corpus's proof file is unreachable from
-the others.  `01_primer` / `20_Grover` / `30_MeasAdder` / `50_Shor` and
+the others.  `primer` / `Grover` / `MeasAdder` / `Shor` and
 `FormalRV/Arithmetic/Adder/{cuccaro,gidney}.prog` all declare the same
 `define xorN(k+1,x,y) = xorN(k,x,y) + ((bit(x,k) ⊕ bit(y,k)) * 2^k)`, and `Corpus/Primer/Proof.lean`
 imports Rail and NOT Shor — so the chain had to live on the shared rail or be copied per file.
@@ -862,7 +862,7 @@ abbrev xorNBody : SExpr :=
 /-! ### ★★ THE VALUE CHAIN, OVER **ANY** `DefEnv` THAT DECLARES THESE TWO `define`s
 
 ⚠⚠ **THIS WAS `shDefs`-SPECIFIC, AND THAT BLOCKED THE `FormalRV/Arithmetic/` PORT.**  Every `.prog`
-declaring the same `define bit` / `define xorN` — `50_Shor.prog`, `20_Grover.prog`, and now
+declaring the same `define bit` / `define xorN` — `Shor.prog`, `Grover.prog`, and now
 `FormalRV/Arithmetic/Adder/cuccaro.prog` — needs this chain, and a per-file copy would be a second
 rail for one lemma.  Generalising costs TWO HYPOTHESES AND NO PROOF CHANGE; the `shDefs` versions
 below are instances, exactly as `sh_bit_value` is of `bit_value_gen`.
@@ -1039,7 +1039,7 @@ theorem testBit_xorNN (x y : Nat) :
 
 /-! ### §8a‴ ★★★★★★ A WORD BUILT FROM AN ARBITRARY BIT FAMILY
 
-⚠⚠ **`xorNN` ABOVE IS THIS, AT ONE FAMILY.**  So is `andNN` below, and so is `80_CainXu2026.prog`'s
+⚠⚠ **`xorNN` ABOVE IS THIS, AT ONE FAMILY.**  So is `andNN` below, and so is `CainXu2026.prog`'s
 `cWordPG(n, p, g) = Σ j < n+1 . cFromPG(j, p, g) * 2^j`.  Each was about to grow its own
 `_lt` / `testBit_` pair by copy — three copies of one induction.  ★ THE GENERAL ONE IS HERE; when
 `xorNN` or `andNN` is next touched, DERIVE it from `bitWord` rather than editing its copy.
@@ -1102,7 +1102,7 @@ theorem bitWord_is_satisfiable :
 ★ ADDED 2026-08-25, and it belongs HERE for exactly the reason §8a′ records for `xorN`: **two
 `.prog` files already declare `andN` and NOTHING in the tree could read it** —
 `FormalRV/Arithmetic/RippleCarryAdder/gidney.prog:8-9` and
-`FormalRV/Audit/CainXu2026/80_CainXu2026.prog:48-49`.  Their bodies are the SAME term: the second
+`FormalRV/Audit/CainXu2026/CainXu2026.prog:48-49`.  Their bodies are the SAME term: the second
 writes `bit(x,k) * bit(y,k) * 2^k` and the first `(bit(x,k) * bit(y,k)) * 2^k`, and `*` is
 left-associative, so both parse to `mul (mul bit bit) (pow 2 k)`.  A per-file copy would have been
 a second rail for one lemma.
@@ -1290,8 +1290,8 @@ COERCES `List.range n` to `List ℂ` — the binder `k` is a complex number, and
 neither does one stated over `.map`: the bridge is `simp [List.map_eq_flatMap]`.  Paid for once;
 this is why §8 had no Σ arm.
 
-★ Needed by every Σ-`define` in the corpus — `20_Grover`'s `andChainOut`, `50_Shor`'s `majWord` /
-`popc` / `nzCnt`, `01_primer`'s `popCountBelow`. -/
+★ Needed by every Σ-`define` in the corpus — `Grover`'s `andChainOut`, `Shor`'s `majWord` /
+`popc` / `nzCnt`, `primer`'s `popCountBelow`. -/
 
 /-- the ℂ fold of a ℕ-valued body IS the ℕ fold, cast — the induction the Σ arm needs.
     ⚠ BOUNDED: `hg` is required only ON THE LIST.  See `valN_sum`. -/
@@ -1311,7 +1311,7 @@ theorem foldl_add_castC (bo : ℂ → ℂ) (g : Nat → Nat) :
 /-- ★★★★★ **THE Σ ARM.**  A `Σ v < bd . bo` whose body means a natural number means the ℕ fold.
 
 ⚠⚠ **`hbo` IS BOUNDED BY `k < n`, AND THE FIRST REAL CONSUMER PROVED WHY.**  As first shipped this
-asked for `∀ k`, exactly the over-strength §5's loop rule had.  `50_Shor.prog`'s `majWord` is
+asked for `∀ k`, exactly the over-strength §5's loop rule had.  `Shor.prog`'s `majWord` is
 `Σ i < n . (carryAt(i,…) ⊕ bit(u,i)) * 2^i`, and `carryAt i` needs fuel `2*i+1`: at the body's fuel
 the equation holds for `i < n` and is FALSE beyond it.  An unbounded `hbo` is unmeetable by any
 fuel-bounded body — i.e. by every recursive `define` in the corpus. -/
@@ -1345,7 +1345,7 @@ theorem valN_sum_is_satisfiable (de : DefEnv) (fuel : Nat) (c : Ctx) :
 ⚠⚠ **`SExpr.prod` HAS EXISTED SINCE THE GRAMMAR WAS WRITTEN AND HAD NO VALUE LEMMA.**
 `QParamExpr.lean:202` declares it, `evalF` folds it at `:412` — and §8b shipped `valN_sum` alone,
 so every `Π`-`define` in the corpus was unreadable.  There are two, one per paper, and they are the
-SAME formula: `60_GE2021.prog:ppSpec` and `70_Gidney2025.prog`'s power-product spec
+SAME formula: `GE2021.prog:ppSpec` and `Gidney2025.prog`'s power-product spec
 
     define ppSpec(k, a, S) = Π j < k . (1 - bit(S, j) + bit(S, j)*bit(a, j))
 
@@ -1606,7 +1606,7 @@ read through `toI` into ℤ, and the additive form is the one that `push_cast` c
 boundary without a side condition.  ⚠ That choice is load-bearing, not cosmetic.
 
 ⚠ THE HYPOTHESIS IS ALWAYS `2^lg ≤ n < 2·2^lg`, which is exactly the `requires` every QCLA gadget
-in `80_CainXu2026.prog` carries, and it PINS `lg = ⌊log₂ n⌋` (`log_eq_of_pow_le` below).  Nothing
+in `CainXu2026.prog` carries, and it PINS `lg = ⌊log₂ n⌋` (`log_eq_of_pow_le` below).  Nothing
 here needs a caller-supplied log to be honest. -/
 
 /-- `Σ_{k<b} [bit k of s] = w(s)` once `b` is past the top set bit.  ⚠ The induction peels at the
@@ -2094,13 +2094,13 @@ BAND boilerplate on top of it, for the shape
 
       ∀ x < bd .  assumes |x⟩_q[0, E)   ensures |V⟩_q[0, E)
 
-which is every contiguous-band basis row in `30_MeasAdder` and the shape `60_GE2021` /
-`70_Gidney2025` use throughout.  A row is then THREE facts and nothing else:
+which is every contiguous-band basis row in `MeasAdder` and the shape `GE2021` /
+`Gidney2025` use throughout.  A row is then THREE facts and nothing else:
 `E` means `W`, `V` means `vNat j`, and the channel carries the band write of `j` to that of
 `vNat j`.
 
 ⚠ SCOPE, stated so it cannot become the next green-and-dead claim: ONE binder, assumes writer
-exactly `|x⟩_q[0, E)`.  `50_Shor` and `20_Grover` do NOT fit — their writers are TENSORS of
+exactly `|x⟩_q[0, E)`.  `Shor` and `Grover` do NOT fit — their writers are TENSORS of
 `.one`/STRIDED bands at a non-zero base, and they need the tensor + stride counterparts of §9.
 That is the next mechanisation step, not a defect of this one. -/
 
@@ -2142,7 +2142,7 @@ theorem specTriple_of_range_row
     exact hrun j
 
 /-- ⚠⚠ ANTI-VACUITY for §9d.  A driver with five hypotheses could be met by nothing and still be
-    green; here every one is discharged at a REAL parse — `30_MeasAdder`'s `finalCxCascade` —
+    green; here every one is discharged at a REAL parse — `MeasAdder`'s `finalCxCascade` —
     in `CorpusMeasAdder` §9.  This local witness only shows the shape is inhabited at all: the
     IDENTITY channel on a one-wire band, with `vNat = id`. -/
 theorem specTriple_of_range_row_is_satisfiable
@@ -2158,8 +2158,8 @@ theorem specTriple_of_range_row_is_satisfiable
 
 /-! ### §9e ★★★★★★ THE **STRIDED** BAND — `q[lo, hi : s)`, which §9 could not read
 
-⚠ §9's `writeBits_range` reads a CONTIGUOUS band at base 0.  That is `30_MeasAdder`'s shape and
-essentially nothing else's: `50_Shor`'s adder writes `|v⟩_q[base+1, base + 2*n : 2)` — a band at a
+⚠ §9's `writeBits_range` reads a CONTIGUOUS band at base 0.  That is `MeasAdder`'s shape and
+essentially nothing else's: `Shor`'s adder writes `|v⟩_q[base+1, base + 2*n : 2)` — a band at a
 non-zero base with stride 2 — and 17 of the corpus's 19 remaining basis rows are in that file.
 Without this section none of them can even state its `assumes`.
 
@@ -2523,7 +2523,7 @@ theorem sum_flatMap {α β : Type*} [AddMonoid β] (l : List α) (g : α → Lis
 /-- ★★ **A MATRIX DISTRIBUTES OVER A `List.sum` OF VECTORS.**  `toVec_sum` below hands a Σ row a
 `List.map … |>.sum`, and a conjugation row then has to push its matrix inside — this is that step.
 
-★ Moved here from `Corpus/Grover/Proof.lean` (2026-08-26) when `70_Gidney2025.prog`'s `cxCascade`
+★ Moved here from `Corpus/Grover/Proof.lean` (2026-08-26) when `Gidney2025.prog`'s `cxCascade`
 needed it: a two-line matrix fact is a RAIL lemma, not one corpus file's. -/
 theorem mul_list_sum {dim : Nat} {ι : Type*} (M : Matrix (Fin (2 ^ dim)) (Fin (2 ^ dim)) ℂ)
     (v : ι → Matrix (Fin (2 ^ dim)) (Fin 1) ℂ) (l : List ι) :
@@ -2584,7 +2584,7 @@ theorem toVec_sum_is_satisfiable (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat
 ARITHMETIC** — the previous design's `Gate` IR, with `Cuccaro/`, `RippleCarryAdder/`,
 `ModularAdder/`, `ModMult/`, `ModExp/` and their headline theorems (`cuccaro_adder_correct`,
 `cuccaro_adder_correct_full`, `gidney_adder_forward_with_propagation_applyNat`, …).  Those are the
-SAME circuits `50_Shor.prog` and `30_MeasAdder.prog` describe: `cuccaro_MAJ a b c` is
+SAME circuits `Shor.prog` and `MeasAdder.prog` describe: `cuccaro_MAJ a b c` is
 `CX c b ; CX c a ; CCX a b c`, which is the corpus's `MAJ` gadget verbatim, and
 `cuccaro_n_bit_adder_full` is `majChain ⨾ umaChainRev`, which is the corpus's `adder`.
 Re-deriving any of it here would be the largest second rail in the tree
@@ -2871,8 +2871,8 @@ where five factors in the same order but a different nesting broke a whole chain
 
 ★ WHO NEEDS IT.  A `.prog` loop written `for lo ≤ k < hi` elaborates to `unrollAsc`, i.e. `ascGate`
 (LEFT-nested).  Several legacy chains are RIGHT-nested — `cuccaro_maj_chain (n+1) q = MAJ q ⨾
-cuccaro_maj_chain n (q+2)` is `headGate`'s shape.  `50_Shor.prog` dodged this by writing its
-`majChain` with `forRangeH`; `80_CainXu2026.prog`'s `relocMajChain` and `60_GE2021.prog`'s do NOT —
+cuccaro_maj_chain n (q+2)` is `headGate`'s shape.  `Shor.prog` dodged this by writing its
+`majChain` with `forRangeH`; `CainXu2026.prog`'s `relocMajChain` and `GE2021.prog`'s do NOT —
 they are plain ascending `for` loops over the SAME legacy chain.  Without this bridge every such
 transplant is blocked on a re-association that cannot be `rfl`.
 
@@ -3064,7 +3064,7 @@ theorem downGate_off (L : Nat → Gate) (w : Nat)
 
 ⚠⚠ IT IS A SEPARATE INDUCTION, not a corollary.  `downGate`'s recursion absorbs a cell into the
 SEED and `ascGate`'s appends one to the TAIL, so the two orders peel at opposite ends and neither
-statement follows from the other by symmetry.  ★ `80_CainXu2026.prog`'s `qclaCarryInv` needs
+statement follows from the other by symmetry.  ★ `CainXu2026.prog`'s `qclaCarryInv` needs
 exactly this arm: it runs `P ; C⁻¹ ; G⁻¹ ; P⁻¹` after `qclaCarry`'s `P ; G ; C ; P⁻¹`, so the
 middle join is a DESCENDING pass followed by the matching ASCENDING one. -/
 theorem ascGate_downGate_cancel (L : Nat → Gate)
@@ -3526,7 +3526,7 @@ theorem setAt_eq_update_is_satisfiable :
 
 /-! ### ★★★★ two more arms of the calculus
 
-⚠ `valN_iteCmp_eq` was the only comparison arm, and `50_Shor`'s `cmpGE` tests with `≤`.
+⚠ `valN_iteCmp_eq` was the only comparison arm, and `Shor`'s `cmpGE` tests with `≤`.
 `cmpHolds .le` compares the REAL PARTS in ℂ, and `Nat.cast_le` is what makes that the same test as
 the ℕ one — the same bridge `_eq` needs from `Nat.cast_inj`.  Adding the arm is EXTENDING THE
 CALCULUS, not adding spec syntax: `≤` was already in the grammar and already parsed. -/
@@ -4066,7 +4066,7 @@ theorem toVec_uniform_band (de : DefEnv) (F : Nat) (c : Ctx) (dim : Nat)
         map_flatMap_singleton, Function.comp_def]
 
 /-- ★★★★★★ **THE H-BAND ROW, ONCE.**  `|0⟩_q[b,b+n)` ↦ `Σ x < 2ⁿ . (1/√2ⁿ)·|x⟩_q[b,b+n)` is
-    declared by BOTH `01_primer.prog` and `50_Shor.prog`, with different binder names and different
+    declared by BOTH `primer.prog` and `Shor.prog`, with different binder names and different
     `DefEnv`s.  Proving it per file would be the `composed-columns-were-about-hand-built-circuits`
     mistake in miniature, so it is proved here over an arbitrary block and instantiated twice
     (`prove-parametrically-never-instantiate`).
@@ -4113,7 +4113,7 @@ theorem specTriple_of_hband
 
 /-! ### §14d′ THE H-BAND ROW AT A **STRIDED** BAND
 
-⚠⚠ **`specTriple_of_hband` IS THE CONTIGUOUS CASE AND `70_Gidney2025.prog` HAS NONE OF THOSE.**
+⚠⚠ **`specTriple_of_hband` IS THE CONTIGUOUS CASE AND `Gidney2025.prog` HAS NONE OF THOSE.**
 That lane lays every register out at stride three (`q[accBase+1, accBase + 3*maskBits + 1 : 3)`),
 so its `scatterBand` is a band of Hadamards on `accBase + 3*b + 1` — a family the `base + i` rail
 cannot name.  `QParam.Ex1_HBandWires` generalises the band's linear algebra to an arbitrary
@@ -4242,7 +4242,7 @@ theorem toBaseCom_unrollAsc_HW {dim : Nat} (venv : List (String × Nat))
 
 /-! ### §14e ★★★★★★ AN INVOLUTION REPEATED — `H^n` IS `I` OR `H`
 
-`01_primer`'s `hLayerCollapsed` applies `H` to ONE wire `n` times, and its `ensures` is a Σ whose
+`primer`'s `hLayerCollapsed` applies `H` to ONE wire `n` times, and its `ensures` is a Σ whose
 coefficients (`hIter`) are exactly that parity case split. The content is `H² = I` and nothing
 else, so it is stated over an arbitrary involution and the `H` instance is two lines. -/
 

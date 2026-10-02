@@ -1,0 +1,3 @@
+gadget ulPrefixUncompute[q: (2 * n) + 1](n):
+  for 0 ≤ k < n:
+    ulPrefixStep((n - 1) - k) @ id()

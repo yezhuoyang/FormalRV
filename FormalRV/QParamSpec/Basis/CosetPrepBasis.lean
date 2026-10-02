@@ -1,7 +1,7 @@
 /-
   FormalRV.QParamSpec.Basis.CosetPrepBasis — ★★★★★★ **COSET PREPARATION, SHARED.**
 
-  ⚠⚠ `cosetPrepFromZero` is declared by BOTH `80_CainXu2026.prog` and `60_GE2021.prog`, with
+  ⚠⚠ `cosetPrepFromZero` is declared by BOTH `CainXu2026.prog` and `GE2021.prog`, with
   IDENTICAL bodies (the one difference is that CainXu names the offset `kOff` and GE2021 names it
   `k`) and identical specs.  So this is one proof serving two rows.
 
@@ -208,8 +208,8 @@ theorem cosetGate_term (bits cm N Ninv kOff regBase accBase addBase x : Nat)
 
 /-! ## §4 THE ROW, ONCE, FOR BOTH PAPERS
 
-⚠ The two blocks differ ONLY in the offset's NAME (`kOff` in `80_CainXu2026.prog`, `k` in
-`60_GE2021.prog`), so the value expression is a PARAMETER here and each lane pins it. -/
+⚠ The two blocks differ ONLY in the offset's NAME (`kOff` in `CainXu2026.prog`, `k` in
+`GE2021.prog`), so the value expression is a PARAMETER here and each lane pins it. -/
 
 /-- the whole gadget's `Com`: the Hadamard layer, then the `Gate`. -/
 noncomputable def cosetCom (dim bits cm N Ninv kOff regBase accBase addBase : Nat) : BaseCom dim :=

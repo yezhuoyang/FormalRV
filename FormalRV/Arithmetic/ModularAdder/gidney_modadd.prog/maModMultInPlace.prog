@@ -1,0 +1,4 @@
+gadget maModMultInPlace[q: max(3*bits + 6 + multBits, 3*multBits)](bits, N, a, ainv, multBits):
+  maModMultConst(bits, N, a, multBits) @ id()
+  maMultTargetSwap(bits, multBits) @ id()
+  maModMultConst(bits, N, (N - ainv) % N, multBits) @ id()

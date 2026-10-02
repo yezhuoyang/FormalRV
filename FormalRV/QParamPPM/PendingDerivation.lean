@@ -51,29 +51,35 @@ inductive PendingDerivation : PendingRun → Circ → QParamPPMAST → PendingRu
       PendingDerivation p (.embed off body) (p.flush.appS (.embed off (t.appS p'.flush)))
         (.emptyAt p'.flushAt.2)
   | forRange {p p₀ p' : PendingRun} {v : String} {lo hi : GExpr} {body : Circ}
-      {t₀ t : QParamPPMAST}
+      {t₀ t : QParamPPMAST} {pitch : GExpr}
       (countPass : PendingDerivation (.emptyAt (.lit 0)) body t₀ p₀)
+      (footprint : loopFootprint v hi p₀.flushAt.2 = some pitch)
+      (layout : loopLayoutOK v lo p.flushAt.2 pitch = true)
       (bodyPass : PendingDerivation
-        (.emptyAt (.add p.flushAt.2 (.mul (.var v) (.lit (p₀.flushAt.2.eval [] []))))) body t p') :
+        (.emptyAt (.add p.flushAt.2 (.mul (loopOrdinal v lo) pitch))) body t p') :
       PendingDerivation p (.forRange v lo hi body)
         (p.flush.appS (.forRange v lo hi (t.appS p'.flush)))
-        (.emptyAt (.add p.flushAt.2 (.mul (.sub hi lo) (.lit (p₀.flushAt.2.eval [] [])))))
+        (.emptyAt (.add p.flushAt.2 (.mul (.sub hi lo) pitch)))
   | forRangeH {p p₀ p' : PendingRun} {v : String} {lo hi : GExpr} {body : Circ}
-      {t₀ t : QParamPPMAST}
+      {t₀ t : QParamPPMAST} {pitch : GExpr}
       (countPass : PendingDerivation (.emptyAt (.lit 0)) body t₀ p₀)
+      (footprint : loopFootprint v hi p₀.flushAt.2 = some pitch)
+      (layout : loopLayoutOK v lo p.flushAt.2 pitch = true)
       (bodyPass : PendingDerivation
-        (.emptyAt (.add p.flushAt.2 (.mul (.var v) (.lit (p₀.flushAt.2.eval [] []))))) body t p') :
+        (.emptyAt (.add p.flushAt.2 (.mul (loopOrdinal v lo) pitch))) body t p') :
       PendingDerivation p (.forRangeH v lo hi body)
         (p.flush.appS (.forRangeH v lo hi (t.appS p'.flush)))
-        (.emptyAt (.add p.flushAt.2 (.mul (.sub hi lo) (.lit (p₀.flushAt.2.eval [] [])))))
+        (.emptyAt (.add p.flushAt.2 (.mul (.sub hi lo) pitch)))
   | forRangeDown {p p₀ p' : PendingRun} {v : String} {hi : GExpr} {body : Circ}
-      {t₀ t : QParamPPMAST}
+      {t₀ t : QParamPPMAST} {pitch : GExpr}
       (countPass : PendingDerivation (.emptyAt (.lit 0)) body t₀ p₀)
+      (footprint : loopFootprint v hi p₀.flushAt.2 = some pitch)
+      (layout : loopLayoutOK v (.lit 0) p.flushAt.2 pitch = true)
       (bodyPass : PendingDerivation
-        (.emptyAt (.add p.flushAt.2 (.mul (.var v) (.lit (p₀.flushAt.2.eval [] []))))) body t p') :
+        (.emptyAt (.add p.flushAt.2 (.mul (.var v) pitch))) body t p') :
       PendingDerivation p (.forRangeDown v hi body)
         (p.flush.appS (.forRangeDown v hi (t.appS p'.flush)))
-        (.emptyAt (.add p.flushAt.2 (.mul hi (.lit (p₀.flushAt.2.eval [] [])))))
+        (.emptyAt (.add p.flushAt.2 (.mul hi pitch)))
   | ite {p px py : PendingRun} {guard : GPred} {a b : Circ} {ta tb : QParamPPMAST}
       (left : PendingDerivation (.emptyAt p.flushAt.2) a ta px)
       (right : PendingDerivation (.emptyAt p.flushAt.2) b tb py) :
@@ -84,7 +90,7 @@ inductive PendingDerivation : PendingRun → Circ → QParamPPMAST → PendingRu
 /-- Every derivation agrees with the actual compiler's returned syntax and pending state. -/
 theorem PendingDerivation.sound {p p' : PendingRun} {c : Circ} {t : QParamPPMAST}
     (h : PendingDerivation p c t p') : Circ.toPPMPending p c = some (t, p') := by
-  induction h <;> simp_all only [Circ.toPPMPending, PendingRun.flush, Option.map_some]
+  induction h <;> simp_all only [Circ.toPPMPending, PendingRun.flush, Option.map_some, if_true]
 
 /-- Every successful compilation has a derivation with its exact structural children. In loop
 cases the first pass is retained even though only its resource count enters the second pass. -/
@@ -134,28 +140,40 @@ theorem PendingDerivation.complete : ∀ (c : Circ) (p : PendingRun) (t : QParam
       simp only [Circ.toPPMPending] at hc
       rcases h₀ : Circ.toPPMPending (.emptyAt (.lit 0)) body with _ | ⟨t₀, p₀⟩
       · simp only [h₀, reduceCtorEq] at hc
-      · simp only [h₀, Option.map_eq_some_iff] at hc
-        obtain ⟨⟨tb, pb⟩, hb, heq⟩ := hc
-        cases heq
-        exact .forRange (ih _ _ _ h₀) (ih _ _ _ hb)
+      · rcases hf : loopFootprint v hi p₀.flushAt.2 with _ | pitch
+        · simp only [h₀, hf, reduceCtorEq] at hc
+        · by_cases layout : loopLayoutOK v lo p.flushAt.2 pitch = true
+          · simp only [h₀, hf, layout, if_pos, Option.map_eq_some_iff] at hc
+            obtain ⟨⟨tb, pb⟩, hb, heq⟩ := hc
+            cases heq
+            exact .forRange (ih _ _ _ h₀) hf layout (ih _ _ _ hb)
+          · simp only [h₀, hf, layout, if_false, reduceCtorEq] at hc
   | forRangeH v lo hi body ih =>
       intro p t p' hc
       simp only [Circ.toPPMPending] at hc
       rcases h₀ : Circ.toPPMPending (.emptyAt (.lit 0)) body with _ | ⟨t₀, p₀⟩
       · simp only [h₀, reduceCtorEq] at hc
-      · simp only [h₀, Option.map_eq_some_iff] at hc
-        obtain ⟨⟨tb, pb⟩, hb, heq⟩ := hc
-        cases heq
-        exact .forRangeH (ih _ _ _ h₀) (ih _ _ _ hb)
+      · rcases hf : loopFootprint v hi p₀.flushAt.2 with _ | pitch
+        · simp only [h₀, hf, reduceCtorEq] at hc
+        · by_cases layout : loopLayoutOK v lo p.flushAt.2 pitch = true
+          · simp only [h₀, hf, layout, if_pos, Option.map_eq_some_iff] at hc
+            obtain ⟨⟨tb, pb⟩, hb, heq⟩ := hc
+            cases heq
+            exact .forRangeH (ih _ _ _ h₀) hf layout (ih _ _ _ hb)
+          · simp only [h₀, hf, layout, if_false, reduceCtorEq] at hc
   | forRangeDown v hi body ih =>
       intro p t p' hc
       simp only [Circ.toPPMPending] at hc
       rcases h₀ : Circ.toPPMPending (.emptyAt (.lit 0)) body with _ | ⟨t₀, p₀⟩
       · simp only [h₀, reduceCtorEq] at hc
-      · simp only [h₀, Option.map_eq_some_iff] at hc
-        obtain ⟨⟨tb, pb⟩, hb, heq⟩ := hc
-        cases heq
-        exact .forRangeDown (ih _ _ _ h₀) (ih _ _ _ hb)
+      · rcases hf : loopFootprint v hi p₀.flushAt.2 with _ | pitch
+        · simp only [h₀, hf, reduceCtorEq] at hc
+        · by_cases layout : loopLayoutOK v (.lit 0) p.flushAt.2 pitch = true
+          · simp only [h₀, hf, layout, if_pos, Option.map_eq_some_iff] at hc
+            obtain ⟨⟨tb, pb⟩, hb, heq⟩ := hc
+            cases heq
+            exact .forRangeDown (ih _ _ _ h₀) hf layout (ih _ _ _ hb)
+          · simp only [h₀, hf, layout, if_false, reduceCtorEq] at hc
   | ite guard a b iha ihb =>
       intro p t p' hc
       simp only [Circ.toPPMPending] at hc

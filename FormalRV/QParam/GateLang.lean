@@ -321,7 +321,7 @@ only on the SPEC side, as `SpecBlock.qWidth`, and `blockCtx` turns it into `Ctx.
 lowering had no way to know where `c[j]` lives and wrote it at the RAW index `j` — while
 `eventProb` reads it at `rbase + j`.  Two conventions for the same band.
 
-★ `50_Shor.prog` is where that became a live defect: `measurePhase(m, 0, rec, 0)` passes `cb = 0`,
+★ `Shor.prog` is where that became a live defect: `measurePhase(m, 0, rec, 0)` passes `cb = 0`,
 so the lowered cell was `Com.meas 0 (X 0) cskip ⨾ Com.meas 0 (X 0) cskip` — it measured wire `0`,
 reset it, then measured the now-zero wire.  **The outcome was written onto the wire being reset and
 then erased.**  `specTriple` could not see it (the `ensures` is `|0⟩`, which the broken circuit DOES
@@ -683,6 +683,15 @@ def Circ.parBody : Circ → Bool
   | .ctrl _ (.Rz _ _) => true
   | _ => false
 
+/-- ★ **THE GROUND SELECTOR OF A RECORD PARITY** — the literal table `v ↦ rs[v - i]` (`0` past the
+    end), read at the binder `v` only.  An elaborated parity carries its selected records and its
+    0/1 selection as two such tables, so the node stays one node (charged once) while every
+    per-record value is a literal. -/
+def GExpr.parTable (v : String) : Nat → List Nat → GExpr
+  | _, [] => .lit 0
+  | i, r :: rs => .ifLt (.var v) (.lit (i + 1)) (.lit r) (GExpr.parTable v (i + 1) rs)
+
+
 /-- Update a basis state at one qubit (core-only; keeps this module Mathlib-free). -/
 def setBit (f : Nat → Bool) (q : Nat) (b : Bool) : Nat → Bool := fun i => if i = q then b else f i
 
@@ -895,10 +904,10 @@ def Circ.place : MapExpr → Circ → Option Circ
   -- ARM ABOVE REFUSES.  FIXED 2026-08-31; BOTH ARMS USED TO CARRY `m.apply c`.**
   --
   -- A placement addresses QUBITS.  The record namespace is GLOBAL, and a gadget's record base is
-  -- SUPPLIED BY THE CALLER as an ordinary parameter (`70_Gidney2025.prog` §9.6), so it already
+  -- SUPPLIED BY THE CALLER as an ordinary parameter (`Gidney2025.prog` §9.6), so it already
   -- arrives in the caller's absolute frame and must not be shifted again.
   --
-  -- ★ THE CONSEQUENCE WAS LIVE, NOT HYPOTHETICAL.  `70_Gidney2025.prog:732` places
+  -- ★ THE CONSEQUENCE WAS LIVE, NOT HYPOTHETICAL.  `Gidney2025.prog:732` places
   --   `gidneyModAddBackRec(ell, modulus, …)` — which measures and reads `when c[…]` — under
   --   `@ shift(helpBase)`.  Its records landed at `helpBase + cb + …` while the unit's own `c:`
   --   band declares `cb + …`.
@@ -1368,7 +1377,7 @@ def Circ.arrSyms : Circ → List String
 
 ⚠⚠⚠ **`Circ.hasCall = false` IS AN INSUFFICIENT GROUNDNESS GUARD, AND THE TREE RELIED ON IT.**
 Measured 2026-08-25 on `elabAt cxGadgets [] f [] (Circ.call "qclaCtrlInPlace" [4,2,0,1,5,1,9,14,18,22])`
-(`80_CainXu2026.prog`), sweeping the fuel:
+(`CainXu2026.prog`), sweeping the fuel:
 
     fuel 21   hasCall = true    freeVars = ["r", "s"]
     fuel 22   hasCall = FALSE   freeVars = ["r"]      ← the window
@@ -1562,10 +1571,13 @@ def Circ.wires (env : VarEnv) (aenv : ArrEnv) : Circ → List Nat
   | .forRangeDown v hi b =>
       ((List.range (hi.eval env aenv)).reverse).foldl
         (fun acc k => acc ++ b.wires ((v, k) :: env) aenv) []
+  -- ★ the body counts once at the binder value `costN?` and `opSupports` charge it at (`v = 0`),
+  --   selected record or not, and again at every selected record with that record's slot.
   | .cifPar v n c q b =>
       (List.range (n.eval env aenv)).foldl
         (fun acc k => acc ++ (if q.eval ((v, k) :: env) aenv
-            then c.eval ((v, k) :: env) aenv :: b.wires ((v, k) :: env) aenv else [])) []
+            then c.eval ((v, k) :: env) aenv :: b.wires ((v, k) :: env) aenv else []))
+        (b.wires ((v, 0) :: env) aenv)
   | _ => []
 
 /-- The wires a circuit WRITES to (CX/CCX targets, X, and measured wires) — the subset that must
@@ -2651,9 +2663,19 @@ def Circ.instantiate (genv : GadgetEnv) (aenv : ArrEnv) : Nat → VarEnv → Cir
     | .seq a b   => .seq (Circ.instantiate genv aenv fuel env a)
                          (Circ.instantiate genv aenv fuel env b)
     | .cif c b   => .cif (.lit (c.eval env aenv)) (Circ.instantiate genv aenv fuel env b)
-    -- ★ ELABORATES TO THE PER-RECORD `cif` CHAIN — the image of `forRange v 0 n (ite q (cif c b) skip)`
-    --   at one fuel level — so an elaborated parity is a term every `cif` lemma already covers.
+    -- ★★ AN ADMITTED PARITY STAYS ONE NODE.  Its count is literalised and its per-record record
+    --   index and selection become literal tables over the binder, so `costN?` still charges the
+    --   body once and the lowering is the per-record chain it always was.  A body that is not a
+    --   parity leaf, or reads the binder, keeps the per-record `cif` chain (the image of
+    --   `forRange v 0 n (ite q (cif c b) skip)`): the only form whose meaning survives there.
     | .cifPar v n c q b =>
+        if Circ.parBody b && !((Circ.freeVars [] b).contains v) then
+          .cifPar v (.lit (n.eval env aenv))
+            (GExpr.parTable v 0 ((List.range (n.eval env aenv)).map fun k => c.eval ((v, k) :: env) aenv))
+            (.nonzero (GExpr.parTable v 0 ((List.range (n.eval env aenv)).map fun k =>
+              if q.eval ((v, k) :: env) aenv then 1 else 0)))
+            (Circ.instantiate genv aenv fuel env b)
+        else
         (List.range (n.eval env aenv)).foldl
           (fun acc k => .seq acc
             (if q.eval ((v, k) :: env) aenv

@@ -305,7 +305,7 @@ equality by construction and would refuse nothing.  So this is a DECLARED TARGET
 the listings are held to it — not the other way round.
 
 ★ It is chosen round and generous, so that a listing failing to fit is a real finding rather than an
-artefact of a tight preset.  `20_Grover` at `n=4` holds 1 297 qubits live against 4 096, and needs
+artefact of a tight preset.  `Grover` at `n=4` holds 1 297 qubits live against 4 096, and needs
 1 206 888 µs against 2 000 000 — both pass with room, and `Pins` carries the boundary at which each
 flips, so "passes" and "cannot fail" are distinguishable.
 
@@ -331,7 +331,7 @@ def surface_d3 : Machine :=
     decoderService := 8
     routingBandwidth := 4
     -- ⚠ FOUR, SMALL ON PURPOSE.  A limit no listing can reach refuses nothing;
-    --   `95_ParallelExtraction_d3` fires four CNOTs at once and sits exactly on it.
+    --   `ParallelExtraction_d3` fires four CNOTs at once and sits exactly on it.
     maxParallelGates := 4 }
 
 theorem surface_d3_ok : MachineOK surface_d3 :=

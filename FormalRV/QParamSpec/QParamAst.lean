@@ -1,5 +1,5 @@
 /-
-  FormalRV.QParamSpec.QParamAst — **`FormalRV/QParamSpec/QParam/00_GRAMMAR.md` §6 (STATE ASSERTIONS) AND §7 (THE SURFACE),
+  FormalRV.QParamSpec.QParamAst — **`FormalRV/QParamSpec/QParam/GRAMMAR.md` §6 (STATE ASSERTIONS) AND §7 (THE SURFACE),
   AS DATA, WITH ONE INTERPRETER EACH.**
 
   Layer 2 of the spec language.  Layer 1 is `FormalRV/QParamSpec/QParamExpr.lean` (§1's numeric tower
@@ -28,7 +28,7 @@
 
   ⚠ **BIT ORDER IS LSB-FIRST, FOR EVERY BAND FORM** (§6): `|x⟩_q[a,b)` gives bit 0 to wire `a`,
   and `|x⟩_q[lo,hi : s)` gives bit `j` to wire `lo + s*j`.  The strided case was previously
-  undefined, which left every strided ket in `30_MeasAdder` and `70_Gidney2025` ambiguous.
+  undefined, which left every strided ket in `MeasAdder` and `Gidney2025` ambiguous.
 -/
 import FormalRV.QParamSpec.QParamExpr
 
@@ -52,7 +52,7 @@ abbrev Superposition := List (ℂ × BasisFn)
 def setAt (f : BasisFn) (w : Nat) (b : Bool) : BasisFn :=
   fun k => if k == w then b else f k
 
-/-! ## §1 BANDS — `00_GRAMMAR.md` §6, three forms, on `q` and on `c` -/
+/-! ## §1 BANDS — `GRAMMAR.md` §6, three forms, on `q` and on `c` -/
 
 -- ⚠ `Space` is LAYER 1's (`QParamExpr.lean`): a band is read as a VALUE there
 -- (`SExpr.bandRead`) and written as a WRITER target here, and one notion must serve both.
@@ -67,6 +67,8 @@ inductive Band where
   | strided (sp : Space) (lo hi s : SExpr)
   /-- `q[e]` — a single wire -/
   | one    (sp : Space) (e : SExpr)
+  /-- `c[map k < n . e]`: ordered wires, with `k` locally bound in `e`. -/
+  | mapped (sp : Space) (index : String) (count position : SExpr)
   deriving Repr, Inhabited, Lean.ToExpr
 
 /-- The record base: `q[j]` is wire `j`; `c[j]` is wire `rbase + j`.  See `Ctx.rbase` for why this
@@ -88,8 +90,12 @@ noncomputable def Band.wires (de : DefEnv) (fuel : Nat) (c : Ctx) : Band → Lis
       if st == 0 then [] else
         (List.range ((b - a + st - 1) / st)).map (fun j => o + a + st * j)
   | .one sp e => [(if sp == .c then c.recBase else 0) + toN (SExpr.evalF de fuel c e)]
+  | .mapped sp index count position =>
+      let origin := if sp == .c then c.recBase else 0
+      (List.range (toN (SExpr.evalF de fuel c count))).map (fun k : Nat ↦
+        origin + toN (SExpr.evalF de fuel (c.withVar index (k : ℂ)) position))
 
-/-! ## §2 WRITERS — `00_GRAMMAR.md` §6.  `⊗` LIVES HERE AND NOWHERE ELSE. -/
+/-! ## §2 WRITERS — `GRAMMAR.md` §6.  `⊗` LIVES HERE AND NOWHERE ELSE. -/
 
 inductive Writer where
   /-- `|e⟩_band` — the LSB-first binary expansion of `e` across the band's wires -/
@@ -232,7 +238,7 @@ structure Assertion where
   creg : List (Band × SExpr) := []
   deriving Repr, Inhabited, Lean.ToExpr
 
-/-! ## §4 THE SURFACE — `00_GRAMMAR.md` §7, EXACTLY FIVE LINES -/
+/-! ## §4 THE SURFACE — `GRAMMAR.md` §7, EXACTLY FIVE LINES -/
 
 /-- The ten `resource` keys.  ⚠ ONE KEY, ONE METRIC (§7): `depth:` is total-operation ASAP depth,
     `toffdepth:` is Toffoli-layer depth, `width:` is max layer width, `qubits:` is a COUNT of
@@ -255,7 +261,7 @@ inductive Outcomes where
   /-- `Pr[ P ] ⋈ bound` for a general parsed predicate, e.g. `rFound(c[0,m), m, r, a, N)`. -/
   | prPred (pred : SProp') (op : CmpOp) (bound : SExpr)
   /-- ★★ `Pr[…] ⋈ e ∧ Pr[…] ⋈ e` — outcomes may be a CONJUNCTION of probability claims.
-      `01_primer.prog` writes `Pr[ c[0] = 0 ] = (cos(theta))^2 ∧ Pr[ c[0] = 1 ] = (sin(theta))^2`.
+      `primer.prog` writes `Pr[ c[0] = 0 ] = (cos(theta))^2 ∧ Pr[ c[0] = 1 ] = (sin(theta))^2`.
       ⚠ FOUND BY RUNNING THE PARSER OVER THE CORPUS, not by reading §7: the single-claim type
       silently could not state a two-outcome distribution, which is the most ordinary thing a
       measurement has. -/
@@ -277,6 +283,8 @@ structure SpecBlock where
       `some (rec + n)`.  THIS is the record base: `c[j]` is wire `qWidth + j`.  Parsed from the
       file, so a lane never supplies it. -/
   qWidth   : Option SExpr := none
+  /-- Select the authored subnormalized record branch of an exact ensures assertion. -/
+  given    : Option (Band × SExpr) := none
   deriving Inhabited, Lean.ToExpr
 
 /-! ## §5 ★★★ THE ONE INTERPRETER FOR A SPEC BLOCK
@@ -304,7 +312,7 @@ noncomputable def SpecBlock.pre (b : SpecBlock) (de : DefEnv) (fuel : Nat) (c : 
 ⚠⚠ **WHY THIS EXISTS.**  `specTriple`'s `| none =>` arm is a FULL `dim`-wide density equality, and
 `Assertion.toVec` pads every UNNAMED wire with `|0⟩`.  A MEASURING block leaves a MIXTURE on its
 record band, so that equality is FALSE of it — not hard, false.  Confirmed numerically on
-`01_primer`'s `gadgetPaper` (2026-08-24): the DATA marginal matches the target exactly at
+`primer`'s `gadgetPaper` (2026-08-24): the DATA marginal matches the target exactly at
 `n = 1,2,3` for real and complex `α`, while the record wire comes back maximally mixed
 (`diag = [0.5, 0.5]`); a control reading `Rz(d+i,0)` as the identity instead of `Z` breaks the
 data marginal too, so the block's kickback cancellation is sound and it is the OBLIGATION that is
@@ -329,7 +337,7 @@ noncomputable def Writer.wires (de : DefEnv) (fuel : Nat) (c : Ctx) : Writer →
 /-- the wires a KET names.
 
 ⚠ THE BINDERS ARE WHY THIS IS NOT A ONE-LINER.  A `Σ v < e . k` (and an indexed `⊗`) may have
-BAND EXPRESSIONS THAT MENTION `v` — `40_Lookup`'s segment bands do — so the named set is the union
+BAND EXPRESSIONS THAT MENTION `v` — `Lookup`'s segment bands do — so the named set is the union
 over the binder's whole range, taken in the same `c.withVar` the denotation uses.  Reading the body
 at the outer `c` would name the wrong wires at every `v ≠ 0`, silently.
 

@@ -483,7 +483,7 @@ theorem denote_frame : ∀ (c : Circ), embedFree c = true →
       have hkr : k < n.eval env aenv := by simpa using List.mem_range.mp hk
       by_cases hq : q.eval ((v, k) :: env) aenv = true
       · have hpb : p ∉ b.wires ((v, k) :: env) aenv := fun h =>
-          hp ((mem_wires_cifPar env aenv v n c q b p).mpr ⟨k, hkr, hq, Or.inr h⟩)
+          hp ((mem_wires_cifPar env aenv v n c q b p).mpr (Or.inr ⟨k, hkr, hq, Or.inr h⟩))
         rw [if_pos hq]
         split
         · obtain ⟨h1, h2⟩ := ih he ((v, k) :: env) aenv t p hpb

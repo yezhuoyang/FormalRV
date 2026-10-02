@@ -1,0 +1,2 @@
+gadget ccCondSub[q: max(base + 2*bits + 1, ctl + 1)](bits, base, N, ctl):
+  ccCondAdd(bits, base, (2^bits) - N, ctl) @ id()

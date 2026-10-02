@@ -34,7 +34,7 @@ folder and its proven/remaining split. Then the headline capstone:
 ## Naming
 This folder's declarations sit in namespace `FormalRV.NumberTheory` (capstone under
 `FormalRV.NumberTheory.ShorFactoring`) and follow the repo-wide vocabulary in
-[GLOSSARY.md](../../GLOSSARY.md) — note "good/bad element" is the Shor `a^(r/2) ≢ −1` condition, and
+[GLOSSARY.md](../../docs/reference/GLOSSARY.md) — note "good/bad element" is the Shor `a^(r/2) ≢ −1` condition, and
 the counting is the textbook Shor/Miller argument (Nielsen–Chuang A4.13). Two files
 (`NontrivialSqrt.lean`, `GoodElements.lean`) use whole-library `import Mathlib` (flagged for import
 narrowing).

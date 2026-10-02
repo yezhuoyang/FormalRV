@@ -3,7 +3,7 @@
 
   ⚠ THIS MODULE USED TO ALSO CARRY THE PROGRAMS AND FIVE `*_is_the_parsed_file` THEOREMS.  Those
   are GONE, and their disappearance is the point: `FormalRV/QParamSpec/Programs.lean` now DEFINES the five
-  programs by `prog_def`, so `Programs.dj` and "the parse of `DJ.prog`" are ONE constant.  An
+  programs by `prog_def`, so `Programs.dj` and "the parse of `DJLegacy.prog`" are ONE constant.  An
   equation between them would be `rfl` by identity and would certify nothing.
   ⇒ A theorem that becomes trivial because the two things it related were merged is a theorem to
   DELETE, not to keep as reassurance.
@@ -11,7 +11,7 @@
   WHAT IS STILL REAL, and why it is here rather than in `Programs.lean`:
   `prog_def` consumes only a file's `program` section and DISCARDS its `gadget` blocks.  So the
   gadget definitions are NOT automatically sourced from the files — a hole a negative control
-  caught (editing `djOracle`'s body inside `DJ.prog` moved nothing).  `prog_env` reads those
+  caught (editing `djOracle`'s body inside `DJLegacy.prog` moved nothing).  `prog_env` reads those
   blocks, and §2 checks each against the canonical library entry.
 
   ⚠ THE GADGET LIBRARIES THEMSELVES CANNOT MOVE INTO THE `.prog` FILES.  `measAdder`'s eleven
@@ -31,11 +31,11 @@ open Exercise.Parser (nSeq)
 
 /-! ## §1. THE GADGET BLOCKS, AS PARSED -/
 
-prog_env djGadgets        from "FormalRV/Examples/DJ/DJ.prog"
-prog_env groverGadgets    from "FormalRV/Examples/Grover/Grover.prog"
-prog_env measAdderGadgets from "FormalRV/Examples/MeasAdder/MeasAdder.prog"
-prog_env lookupGadgets    from "FormalRV/Examples/Lookup/Lookup.prog"
-prog_env shorGadgets      from "FormalRV/Examples/Shor/Shor.prog"
+prog_env djGadgets        from "FormalRV/Examples/DJ/DJLegacy.prog"
+prog_env groverGadgets    from "FormalRV/Examples/Grover/GroverLegacy.prog"
+prog_env measAdderGadgets from "FormalRV/Examples/MeasAdder/MeasAdderLegacy.prog"
+prog_env lookupGadgets    from "FormalRV/Examples/Lookup/LookupLegacy.prog"
+prog_env shorGadgets      from "FormalRV/Examples/Shor/ShorLegacy.prog"
 
 /-! ## §2. ★★★ EACH FILE'S GADGETS EQUAL THE CANONICAL LIBRARY ENTRY
 

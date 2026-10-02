@@ -1,0 +1,5 @@
+gadget bqLeafCopyRev[q: dim](sel, wordBase, wordStride, nWord, v, tOff):
+  for 0 ≤ j < nWord:
+    if (T[tOff + v] >> ((nWord - 1) - j)) % 2 = 1:
+      CX(sel, wordBase + (wordStride * ((nWord - 1) - j)))
+

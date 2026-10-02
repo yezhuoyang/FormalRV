@@ -1,0 +1,2 @@
+gadget orwLowAdd[q: (2 * gSep) + 3](gSep):
+  ccAdder(gSep + 1, 0) @ id()

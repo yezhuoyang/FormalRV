@@ -1,0 +1,17 @@
+spec msuMeasBitUncompute:
+  ∀ b < 2 . ∀ a < 2^w1 . ∀ y < 2^(2^w1) .
+    requires   0 < w1  ∧  (∀ k < 2^w1 . T[tOff + (k * 2^w2)] < 2^(2^w1))
+               ∧  (2 * (w1 + w2)) + 1 ≤ base  ∧  base + 2^w1 ≤ pos  ∧  pos < dim
+               ∧  pos < cb  ∧  cb < dim
+    assumes    {{ |b⟩_q[pos] ⊗ |1⟩_q[0]
+                    ⊗ |a⟩_q[1 + (2 * w2), 1 + (2 * (w1 + w2)) : 2)
+                    ⊗ |0⟩_q[(2 * w2) + 2, (2 * (w1 + w2)) + 1 : 2)
+                    ⊗ |y⟩_q[base, base + 2^w1) }}
+    ensures    {{ |0⟩_q[pos] ⊗ |1⟩_q[0]
+                    ⊗ |a⟩_q[1 + (2 * w2), 1 + (2 * (w1 + w2)) : 2)
+                    ⊗ |0⟩_q[(2 * w2) + 2, (2 * (w1 + w2)) + 1 : 2)
+                    ⊗ |y⟩_q[base, base + 2^w1) }}
+    outcomes   Pr[ c[cb] = 1 ] = 1 / 2
+    resource   { toffoli: skTof(w1, w2), t: 7 * skTof(w1, w2),
+                 clifford: skCliff(w1, w2, tOff) + 2, rot: 0, meas: 1 }
+

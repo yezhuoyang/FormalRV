@@ -505,7 +505,7 @@ theorem eval_congr {e₁ e₂ : VarEnv} (h : EnvEq e₁ e₂) (aenv : ArrEnv) :
   -- ★ `ifLt` transfers like every other node: `eval` branches on the two comparands, and the IHs
   --   already equate all four subexpressions.
   | ifLt x y a b ihx ihy iha ihb => simp only [nexpr_eval, ihx, ihy, iha, ihb]
-  -- ★ and so does a record band (`GExpr.recBand`, `00_GRAMMAR.md` §7): `eval` decodes from the
+  -- ★ and so does a record band (`GExpr.recBand`, `GRAMMAR.md` §7): `eval` decodes from the
   --   three index expressions and the `ArrEnv`, which this lemma holds fixed.
   | recBand lo hi st ihlo ihhi ihst => simp only [nexpr_eval, ihlo, ihhi, ihst]
 

@@ -44,7 +44,7 @@ open Matrix FormalRV.BQAlgo
 
 /-- the level's `r`-th gate: one `CCX` whose three wires are AFFINE in `r`.
 
-★ Every `CCX` loop in `80_CainXu2026.prog`'s carry tree has this shape, including the ones whose
+★ Every `CCX` loop in `CainXu2026.prog`'s carry tree has this shape, including the ones whose
 controls are themselves ancilla written by an earlier level — the affine map is on the WIRE INDEX,
 and says nothing about what the wire holds. -/
 def ccxCell (ca cs da ds ta ts : Nat) (k : Nat) : Gate :=
@@ -224,7 +224,7 @@ theorem ccxLevel_off_is_satisfiable :
 
       for lo ≤ r < hi:  CX(ca + cs*r, ta + ts*r)
 
-★ `80_CainXu2026.prog`'s `qclaInitP` and `qclaNotB`, `50_Shor.prog`'s cascades, and every
+★ `CainXu2026.prog`'s `qclaInitP` and `qclaNotB`, `Shor.prog`'s cascades, and every
 `B[i] ⊕= A[i]` loop in the corpus have this shape.  ⚠ It is NOT `ccxLevel` with a control tied to
 `true`: a `Gate.CX` is a different constructor with a different `WellTyped` (three conditions, not
 six), and `Gate.applyNat` matches on it separately. -/
@@ -328,7 +328,7 @@ theorem cxLevel_at_is_satisfiable :
 
       for lo ≤ r < hi:  X(ta + ts*r)
 
-★ `80_CainXu2026.prog`'s `qclaNotB`, and every unconditional complement loop in the corpus.
+★ `CainXu2026.prog`'s `qclaNotB`, and every unconditional complement loop in the corpus.
 ⚠ IT IS NOT `cxLevel` WITH A CONTROL TIED TO `true` — `Gate.X` is its own constructor with its own
 `WellTyped` (one condition) and its own `applyNat` arm.  ★ AND IT IS THE ONLY LEVEL WITH NO
 CROSS-INDEX HYPOTHESIS: with no control there is nothing for a target to collide WITH, so

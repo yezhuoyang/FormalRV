@@ -230,7 +230,7 @@ Shor bound, to obtain a language you can get by merging instead.
   `renderG`, `GadgetEnv.pretty` are near-identical). Two copies of one design is pure drift risk.
 - Every gadget written twice; every future defect fixed twice (C11 is already an instance of D3
   recurring — a *second* capture bug, found by a *second* team, in a *second* language).
-- The stated goal (ARCHITECTURE.md §3 / the plan's Phase 1A `AlgorithmManifest`) is **one** frozen
+- The stated goal (docs/reference/ARCHITECTURE.md §3 / the plan's Phase 1A `AlgorithmManifest`) is **one** frozen
   program family. Two languages ⇒ two manifests ⇒ the vanilla-Shor weld and the Gidney weld can
   never be composed into one audit object. That is the deliverable, so this option fails the goal by
   construction.

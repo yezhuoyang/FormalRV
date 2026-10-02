@@ -64,7 +64,7 @@ theorem mzInto_pair_channel (dim q r : Nat) (hq : q < dim) (hr : r < dim)
   · funext k; simp only [update]; split <;> simp_all
   · funext k; simp only [update]; split <;> simp_all
 
-private theorem embedU_CNOT_pair (dim q t : Nat) (hq : q < dim) (ht : t < dim)
+theorem embedU_CNOT_pair (dim q t : Nat) (hq : q < dim) (ht : t < dim)
     (hqt : q ≠ t) (f g : Nat → Bool) :
     c_eval (Com.embedU (BaseUCom.CNOT q t)) (outerOf dim f g) =
       (1 : ℂ) • outerOf dim (update f t (xor (f t) (f q)))
@@ -197,3 +197,30 @@ theorem emLoop_superposition (dim EW CB RB N : Nat)
 #verify_clean emLoop_superposition
 
 end FormalRV.QParamSpec.Hoare
+
+-- Retain the declaration name while placing the shared primitive below its callers.
+namespace FormalRV.Audit.Gidney2025.HoareLoop4StepChannel
+
+open FormalRV.Framework FormalRV.Framework.BaseCom
+open FormalRV.Shor.ProgramAdapters.CircPairRail
+
+/-- A deterministic record selects its arm even when that arm has further measurements. -/
+theorem cif_deterministic {ι : Type} (dim : Nat) (S : Finset ι) (α : ι → ℂ)
+    (F : ι → Nat → Bool) (q : Nat) (hq : q < dim) (T E : BaseCom dim) (b : Bool)
+    (hF : ∀ x ∈ S, F x q = b) :
+    c_eval (.meas q T E) (superOf dim S α F) =
+      c_eval (if b then T else E) (superOf dim S α F) := by
+  unfold superOf
+  rw [c_eval_finset_sum, c_eval_finset_sum]
+  refine Finset.sum_congr rfl (fun x hx ↦ ?_)
+  rw [c_eval_finset_sum, c_eval_finset_sum]
+  refine Finset.sum_congr rfl (fun y hy ↦ ?_)
+  rw [c_eval_smul, c_eval_smul, c_eval_meas,
+    FormalRV.Shor.ProgramAdapters.CircPairRail.proj_outerOf dim q hq true,
+    FormalRV.Shor.ProgramAdapters.CircPairRail.proj_outerOf dim q hq false,
+    hF x hx, hF y hy]
+  cases b <;> simp [c_eval_zero]
+
+#verify_clean cif_deterministic
+
+end FormalRV.Audit.Gidney2025.HoareLoop4StepChannel

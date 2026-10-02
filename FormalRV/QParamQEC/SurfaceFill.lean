@@ -111,7 +111,7 @@ rebuilding the program.
 
 ⚠⚠ **`fill` CALLING ITSELF FOR THE PER-TRIP WIDTH WAS EXPONENTIAL.**  Its loop arm filled the body
 ONCE at base 0 to measure it and again at the real base to emit it — so nesting depth `d` cost
-`2^d` walks, and `30_MeasAdder` (2,143 gadget nodes, nested loops) stopped finishing at all.
+`2^d` walks, and `MeasAdder` (2,143 gadget nodes, nested loops) stopped finishing at all.
 ★ This twin threads the identical state and returns only the count, so a loop costs ONE extra
 linear pass instead of doubling.  It is not a second formula: every arm mirrors `fill`'s. -/
 def usedOf (D : QecDecl) (A : Appetite) : St → QECProg → IdxExpr × St
@@ -123,7 +123,7 @@ def usedOf (D : QecDecl) (A : Appetite) : St → QECProg → IdxExpr × St
       -- ⚠⚠ **ONE PASS.**  This arm walked the body TWICE — once at base 0 to measure it, once at
       --   the real base to thread the state out — so `usedOf` was exponential in nesting depth,
       --   exactly the defect it was written to remove from `fill`.  Moving a doubling is not
-      --   removing it, and `30_MeasAdder` stopped finishing a second time before I measured again.
+      --   removing it, and `MeasAdder` stopped finishing a second time before I measured again.
       -- ★ The second pass was never needed: the walk at base 0 already yields BOTH the per-trip
       --   width and the seam/ancilla state the body ends in, and the total is `(hi-lo)*u` — the
       --   bases inside do not change which seam is open when the loop exits.
@@ -170,7 +170,7 @@ def fill (D : QecDecl) (A : Appetite) : St → QECProg → QECProg × St
       --   ⚠⚠ `cUsed` takes an `openChecks` argument that EVERY caller passed as `0`, because the
       --   check count of an `extract` depends on the seam OPEN at that point — which is state, and
       --   a pure function over the subtree cannot see it.  So `cUsed` returned 0 for every extract,
-      --   loops advanced by 0, and `10_DJ` declared `c: 216` while its own bands reached 456.
+      --   loops advanced by 0, and `DJ` declared `c: 216` while its own bands reached 456.
       --   ★ Filling the body at base 0 gives the exact per-trip width from the walk that DOES
       --     track the seam — one definition, not a second formula that could disagree.
       let u := (usedOf D A { st with cbase := .lit 0 } b).1
@@ -179,7 +179,7 @@ def fill (D : QecDecl) (A : Appetite) : St → QECProg → QECProg × St
       let (b', st') := fill D A { st with cbase := base } b
       -- ⚠⚠ **ADVANCE PAST THE LOOP, DO NOT RESTORE.**  This arm used to hand back `st.cbase` —
       --   the base from BEFORE the loop — so every statement after a loop re-used the bits the
-      --   loop had just written, and the running total finished far short of the body: `10_DJ`
+      --   loop had just written, and the running total finished far short of the body: `DJ`
       --   declared `c: 216` while its own emitted bands reached **432**.
       --   ★ `AncBand.rebase` never had this bug because it is not stateful: it recomputes each
       --     base from `ancUsed`, so a `seq` after a loop is automatically past it.  Threading a
@@ -272,7 +272,7 @@ def prune : QECProg → QECProg
   | .call nm args => .call nm args
 
 /-- The synthesised syndrome-base formal — the twin of `AncBand.abaseName`, and the `cbase` that
-`13_gadget_call.qec` writes by hand. -/
+`gadget_call.qec` writes by hand. -/
 def cbaseName : String := "cbase"
 
 /-- Append the syndrome base to every call, mirroring `AncBand`'s ancilla base. -/
@@ -286,7 +286,7 @@ def addCArg (base : IdxExpr) : QECProg → QECProg
 /-- **THE GADGET TABLE, FILLED AND REBASED IN DECLARATION ORDER.**
 
 ⚠⚠ WITHOUT THIS THE PROGRAM'S `c:` TOTAL IS SHORT BY EVERYTHING ITS GADGETS WRITE.  `cUsed`'s
-`.call` arm reads an APPETITE table; handed an empty one it charges every call ZERO, so `10_DJ`
+`.call` arm reads an APPETITE table; handed an empty one it charges every call ZERO, so `DJ`
 declared `c: 216` against a body the reader measured at 432 — exactly the gadget half, missing.
 ★ Declaration order is what makes one pass enough, the same C8 argument `AncBand.rebaseGadgets` and
 `File.resolveEnv` both run on. -/

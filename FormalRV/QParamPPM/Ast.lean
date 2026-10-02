@@ -320,9 +320,54 @@ inductive QParamPPMAST where
   | parityC (v : String) (n : GExpr) (src : CSite) (cond : GPred) (dst : CSite)
   deriving Repr, DecidableEq
 
-/-- **SUBSTITUTE A GADGET'S PARAMETERS.**  ⚠ Phase L0: inlining a `call` means replacing the
-callee's parameter names by the caller's argument expressions, everywhere an index appears. -/
-def QParamPPMAST.substE (σ : List (String × GExpr)) : QParamPPMAST → QParamPPMAST
+/-- Every scalar name, including nested binders, which an alpha-renaming must avoid. -/
+def QParamPPMAST.scalarNames : QParamPPMAST → List String
+  | .nop => []
+  | .gate .I => []
+  | .gate (.X q) => q.freeVars []
+  | .gate (.CX a b) => a.freeVars [] ++ b.freeVars []
+  | .gate (.CCX a b c) => a.freeVars [] ++ b.freeVars [] ++ c.freeVars []
+  | .rot r | .frameC r =>
+      r.exp.freeVars [] ++ r.axis.flatMap (fun f ↦ f.qubit.freeVars [])
+  | .meas q c => q.freeVars [] ++ c.freeVars []
+  | .measP ps dst => ps.flatMap (fun f ↦ f.qubit.freeVars []) ++ dst.idx.freeVars []
+  | .frameP ps => ps.flatMap (fun f ↦ f.qubit.freeVars [])
+  | .cond c b => c.idx.freeVars [] ++ b.scalarNames
+  | .app a b => a.scalarNames ++ b.scalarNames
+  | .embed o b => o.freeVars [] ++ b.scalarNames
+  | .ite p a b => p.freeVars [] ++ a.scalarNames ++ b.scalarNames
+  | .forRange v lo hi b | .forRangeH v lo hi b =>
+      v :: (lo.freeVars [] ++ hi.freeVars [] ++ b.scalarNames)
+  | .forRangeDown v hi b => v :: (hi.freeVars [] ++ b.scalarNames)
+  | .call _ args m => args.flatMap (fun e ↦ e.freeVars []) ++ m.freeVars []
+  | .prepMagic _ dst => dst.freeVars []
+  | .ppmRot _ ps e m al ah cl ch =>
+      ps.flatMap (fun f ↦ f.qubit.freeVars []) ++
+        [e, m, al, ah, cl, ch].flatMap (fun x ↦ x.freeVars [])
+  | .parityC v n s q d =>
+      v :: (n.freeVars [] ++ s.idx.freeVars [] ++ q.freeVars [] ++ d.idx.freeVars [])
+
+/-- An identifier strictly longer than every forbidden name. -/
+def QParamPPMAST.freshScalar (avoid : List String) : String :=
+  String.ofList (List.replicate
+    (avoid.foldr (fun s n ↦ max s.toList.length n) 0 + 1) '_')
+
+/-- Entering a loop shadows its formal parameter and protects free caller arguments.
+The extra substitution entry renames precisely the occurrences bound by this loop;
+an inner loop with the same original name shadows that entry in turn. -/
+def QParamPPMAST.underBinder (σ : List (String × GExpr)) (v : String)
+    (body : QParamPPMAST) (avoid : List String := []) : String × List (String × GExpr) :=
+  let active := σ.filter (fun p ↦ p.1 != v)
+  let rhs := avoid ++ active.flatMap (fun p ↦ p.2.freeVars [])
+  if rhs.contains v then
+    let fresh := freshScalar (v :: (body.scalarNames ++ active.map Prod.fst ++ rhs))
+    (fresh, (v, .var fresh) :: active)
+  else (v, active)
+
+/-- Symbolic substitution with additional names that enclosing placement expressions use.
+Those names remain free when the allocator distributes placement through a loop. -/
+def QParamPPMAST.substEWithAvoid (avoid : List String) (σ : List (String × GExpr)) :
+    QParamPPMAST → QParamPPMAST
   | .nop            => .nop
   | .gate g         => .gate (match g with
                               | .I => .I
@@ -335,22 +380,30 @@ def QParamPPMAST.substE (σ : List (String × GExpr)) : QParamPPMAST → QParamP
   | .frameP P       => .frameP (P.map (fun f => ⟨f.qubit.subst σ, f.kind, f.reg⟩))
   | .frameC r       => .frameC ⟨r.neg, r.exp.subst σ,
                                 r.axis.map (fun f => ⟨f.qubit.subst σ, f.kind, f.reg⟩)⟩
-  | .cond c b       => .cond (c.subst σ) (QParamPPMAST.substE σ b)
-  | .app a b        => .app (QParamPPMAST.substE σ a) (QParamPPMAST.substE σ b)
-  | .embed o b      => .embed (o.subst σ) (QParamPPMAST.substE σ b)
+  | .cond c b       => .cond (c.subst σ) (QParamPPMAST.substEWithAvoid avoid σ b)
+  | .app a b        => .app (QParamPPMAST.substEWithAvoid avoid σ a)
+                            (QParamPPMAST.substEWithAvoid avoid σ b)
+  | .embed o b      => .embed (o.subst σ) (QParamPPMAST.substEWithAvoid avoid σ b)
   -- ⚠⚠ **THE PREDICATE IS SUBSTITUTED TOO, AND IT WAS NOT.**  This arm read `.ite p …`, leaving
   -- the guard in terms of the CALLEE'S FORMALS while the body around it had been rewritten to the
   -- caller's arguments.  `eventsIn` then evaluated that guard in the CALLER's environment, so a
   -- compile-time `if` inside a gadget branched on whatever the caller happened to bind to a name
   -- the callee owns — wrong whenever it terminates, and NON-TERMINATING when it does not:
-  -- `40_Lookup.prog`'s `unaryQROMSegCoh` is self-recursive under `if d != 0`, and with `d` never
+  -- `Lookup.prog`'s `unaryQROMSegCoh` is self-recursive under `if d != 0`, and with `d` never
   -- decreasing the expansion ran forever (measured: no result at a 2,000,000-frame stack).
   -- `Circ.substE` has always done this correctly (`.ite (p.subst σ) …`); the PPM copy dropped it.
-  | .ite p x y      => .ite (p.subst σ) (QParamPPMAST.substE σ x) (QParamPPMAST.substE σ y)
-  | .forRange v l h b     => .forRange v (l.subst σ) (h.subst σ) (QParamPPMAST.substE σ b)
-  | .forRangeH v l h b    => .forRangeH v (l.subst σ) (h.subst σ) (QParamPPMAST.substE σ b)
-  | .forRangeDown v h b   => .forRangeDown v (h.subst σ) (QParamPPMAST.substE σ b)
-  | .call nm as m   => .call nm (as.map (fun a => a.subst σ)) m
+  | .ite p x y      => .ite (p.subst σ) (QParamPPMAST.substEWithAvoid avoid σ x)
+                            (QParamPPMAST.substEWithAvoid avoid σ y)
+  | .forRange v l h b =>
+      let (v', σ') := QParamPPMAST.underBinder σ v b avoid
+      .forRange v' (l.subst σ) (h.subst σ) (QParamPPMAST.substEWithAvoid avoid σ' b)
+  | .forRangeH v l h b =>
+      let (v', σ') := QParamPPMAST.underBinder σ v b avoid
+      .forRangeH v' (l.subst σ) (h.subst σ) (QParamPPMAST.substEWithAvoid avoid σ' b)
+  | .forRangeDown v h b =>
+      let (v', σ') := QParamPPMAST.underBinder σ v b avoid
+      .forRangeDown v' (h.subst σ) (QParamPPMAST.substEWithAvoid avoid σ' b)
+  | .call nm as m   => .call nm (as.map (fun a => a.subst σ)) (m.subst σ)
   | .prepMagic sp d => .prepMagic sp (d.subst σ)
   -- ⚠ `ng` IS RE-EMITTED VERBATIM.  A sign carries no index, so substituting it is meaningless
   --   — but DROPPING it here would re-run R1 inside the compiler, which inlines gadget calls
@@ -358,6 +411,21 @@ def QParamPPMAST.substE (σ : List (String × GExpr)) : QParamPPMAST → QParamP
   | .ppmRot ng ax e m al ah cl ch =>
       .ppmRot ng (ax.map (fun f => ⟨f.qubit.subst σ, f.kind, f.reg⟩)) (e.subst σ) (m.subst σ)
         (al.subst σ) (ah.subst σ) (cl.subst σ) (ch.subst σ)
+  -- ★ the parity's binder scopes the source site and the predicate, exactly as a loop binder
+  --   scopes its body — renamed through `underBinder` on capture.  The count and the destination
+  --   are outside it.
+  | .parityC v n s q d =>
+      let (v', σ') := QParamPPMAST.underBinder σ v (.ite q (.cond s .nop) .nop) avoid
+      .parityC v' (n.subst σ) (s.subst σ') (q.subst σ') (d.subst σ)
+
+/-- **SUBSTITUTE A GADGET'S PARAMETERS.**  ⚠ Phase L0: inlining a `call` means replacing the
+callee's parameter names by the caller's argument expressions, everywhere an index appears. -/
+def QParamPPMAST.substE (σ : List (String × GExpr)) (p : QParamPPMAST) : QParamPPMAST :=
+  p.substEWithAvoid [] σ
+
+/-- Keep an enclosing placement's scalar names free when allocation enters nested loops. -/
+def QParamPPMAST.embedHygienic (off : GExpr) (body : QParamPPMAST) : QParamPPMAST :=
+  .embed off (body.substEWithAvoid (off.freeVars []) [])
 
 /-- A PPM gadget definition — the parametric analogue of `GadgetDef`. -/
 structure PPMGadget where
@@ -392,13 +460,13 @@ structure QppmFile where
   `SExpr.evalF`'s `.app` arm is `| none => 0`, so `ensures {{ Σ x . α(x) * … }}` over an artifact
   that cannot resolve `α` denotes the **ZERO VECTOR** — no error, no warning, and every TEXT gate
   still byte-green.  Measured before the table was carried: 65 of 126 transferred triples had an
-  unresolved name, including all 8 of `20_Grover`'s. -/
+  unresolved name, including all 8 of `Grover`'s. -/
   amps    : List String := []
   /-- ★★★★ **THE `define` TABLE, AS THE RAW LINES ON DISK** — the other half of what a spec MEANS.
   Kept as TEXT for the same reason `specs` is: folding it and re-printing would need a `Defn`
   printer agreeing with the reader exactly, a round-trip this corpus has been bitten by nine times.
   `QParamSpecPPM.SpecParse.envOf` folds them; this only carries.
-  ⚠ CONTINUATIONS INCLUDED — a `define` body may wrap onto an indented next line (`20_Grover`'s
+  ⚠ CONTINUATIONS INCLUDED — a `define` body may wrap onto an indented next line (`Grover`'s
   `grvAmp` does), and taking only the `define` line would truncate the body into a DIFFERENT,
   well-formed expression. -/
   defines : List String := []
@@ -416,7 +484,7 @@ structure QppmFile where
   resource? : Option (List (String × String)) := none
   /-- ★★ **ONE SPEC PER UNIT -- the gadgets AND the program, exactly as `.prog` has.**
 
-  `20_Grover.prog` carries EIGHT `spec` blocks, one per gadget; the `.qppm` carried one, about the
+  `Grover.prog` carries EIGHT `spec` blocks, one per gadget; the `.qppm` carried one, about the
   program, and it stated resource only.  A gadget with no spec is a gadget nothing can be held to.
 
   ★ STORED AS THE BLOCK'S LINES, not as parsed structure -- the same split this reader already

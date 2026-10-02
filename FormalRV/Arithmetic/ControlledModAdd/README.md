@@ -1,6 +1,6 @@
 # `Arithmetic/ControlledModAdd/` — the micro-contract pilot (Phase 1B)
 
-The subject of `REFACTOR_PLAN_SPEC_DRIVEN.md` §B2 / §B2.4: **can one gadget's
+The subject of `docs/history/refactoring/REFACTOR_PLAN_SPEC_DRIVEN.md` §B2 / §B2.4: **can one gadget's
 obligations be split into separately-provable certificates, so different agents
 discharge different obligations independently?**
 

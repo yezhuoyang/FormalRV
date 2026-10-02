@@ -60,7 +60,7 @@ theorem c_eval_meas_pure (dim n : Nat) (hn : n < dim) (A B : BaseCom dim) (f : B
 
 /-! ## §2 THE MEASURE-AND-COPY CELL — `measure q ↦ c[s]; when c[s]: CX(q,t); X(q)`
 
-This is the cell of `80_CainXu2026.prog`'s `cxExpMeasure` and `60_GE2021.prog`'s
+This is the cell of `CainXu2026.prog`'s `cxExpMeasure` and `GE2021.prog`'s
 `gExpAllMeasure`, which are BYTE-IDENTICAL gadget AND spec.  It measures `q`, records the outcome
 on wire `s`, and on outcome `1` copies `q` into `t` and clears `q`.
 
@@ -271,8 +271,8 @@ theorem emLoop_basis (dim EW CB RB N : Nat)
 
 /-! ## §5 ★★★★★★ THE `cxExpMeasure` / `gExpAllMeasure` ROW, PROVED ONCE
 
-★★ THE TWO BLOCKS ARE BYTE-IDENTICAL — gadget body AND spec — in `80_CainXu2026.prog` and
-`60_GE2021.prog`.  So the row is proved HERE over an ARBITRARY `SpecBlock` and an ARBITRARY
+★★ THE TWO BLOCKS ARE BYTE-IDENTICAL — gadget body AND spec — in `CainXu2026.prog` and
+`GE2021.prog`.  So the row is proved HERE over an ARBITRARY `SpecBlock` and an ARBITRARY
 `GadgetEnv`, and each paper pays three `rfl` pins.  Proving it twice would be the
 `composed-columns-were-about-hand-built-circuits` mistake, in its cheapest form.
 
@@ -284,6 +284,8 @@ the repaired conjuncts, and the row is not provable without them. -/
 def emNE : SExpr := (SExpr.var "numMults").mul (.var "wExp")
 def emExpBand : Band := .range .q (.var "expWire") ((SExpr.var "expWire").add emNE)
 def emRecBand : Band := .range .q (.var "recBase") ((SExpr.var "recBase").add emNE)
+/-- Physical measurement slots, explicitly fresh in the source assumes. -/
+def emRecordBand : Band := .range .q (.var "cb") ((SExpr.var "cb").add emNE)
 
 def emNEg : GExpr := (GExpr.var "numMults").mul (.var "wExp")
 
@@ -355,13 +357,14 @@ theorem emLower (genv : GadgetEnv) (dim EW CB RB N gf : Nat) (env : VarEnv)
 
 /-! ### §5b THE ROW -/
 
-/-- ★★★★★★ **`80_CainXu2026`'s `cxExpMeasure` MEETS ITS SPEC** — the exponent band is released to
+/-- ★★★★★★ **`CainXu2026`'s `cxExpMeasure` MEETS ITS SPEC** — the exponent band is released to
 `|0⟩` and the record band ends holding `e`, at every `e` the `assumes` can carry. -/
 theorem specTriple_of_expMeasure (b : SpecBlock) (genv : GadgetEnv)
     (de : DefEnv) (F : Nat) (c : Ctx) (dim EW CB RB N gf : Nat) (env : VarEnv)
     (hbind : b.binders = [("e", some ((SExpr.lit 2).pow emNE))])
     (hA : b.assumes
-      = some { ket := .w (.tensor (.ketE (.var "e") emExpBand) (.ketConst false emRecBand)) })
+      = some { ket := .w (.tensor (.ketConst false emRecordBand)
+        (.tensor (.ketE (.var "e") emExpBand) (.ketConst false emRecBand))) })
     (hE : b.ensures
       = some { ket := .w (.tensor (.ketConst false emExpBand) (.ketE (.var "e") emRecBand)) })
     (hEW : ∀ z : ℂ, SExpr.evalF de F (c.withVar "e" z) (SExpr.var "expWire") = (EW : ℂ))
@@ -389,7 +392,8 @@ theorem specTriple_of_expMeasure (b : SpecBlock) (genv : GadgetEnv)
     Option.some.inj (hC.symm.trans (emLower genv dim EW CB RB N gf env hNg hEWg hCBg hRBg))
   refine specTriple_of_basis_relabel b de F c dim C _ _
     (fun c' => emFold EW CB RB N
-      (basisOf de F c' (.tensor (.ketE (.var "e") emExpBand) (.ketConst false emRecBand))
+      (basisOf de F c' (.tensor (.ketConst false emRecordBand)
+        (.tensor (.ketE (.var "e") emExpBand) (.ketConst false emRecBand)))
         (fun _ => false)))
     hA hE rfl rfl ?_
   rw [hbind]
@@ -404,9 +408,14 @@ theorem specTriple_of_expMeasure (b : SpecBlock) (genv : GadgetEnv)
     congr 1; omega
   -- ★ the `assumes` assignment, unfolded ONCE
   have henc : basisOf de F cx
-        (.tensor (.ketE (.var "e") emExpBand) (.ketConst false emRecBand)) (fun _ => false)
+        (.tensor (.ketConst false emRecordBand)
+        (.tensor (.ketE (.var "e") emExpBand) (.ketConst false emRecBand))) (fun _ => false)
       = (strideWires RB 1 N).foldl (fun g w => setAt g w false)
           (writeBits (strideWires EW 1 N) j (fun _ => false)) := by
+    change basisOf de F cx
+      (.tensor (.ketE (.var "e") emExpBand) (.ketConst false emRecBand))
+      (basisOf de F cx (.ketConst false emRecordBand) (fun _ => false)) = _
+    rw [basisOf_ketConst_of_agrees de F cx false emRecordBand _ (fun _ _ => rfl)]
     simp only [basisOf, hEwires, hRwires, hXc]
   set enc : BasisFn := (strideWires RB 1 N).foldl (fun g w => setAt g w false)
       (writeBits (strideWires EW 1 N) j (fun _ => false)) with hencdef

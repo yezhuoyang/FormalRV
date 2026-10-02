@@ -1,8 +1,8 @@
 /-
   FormalRV.QParamSpec.Basis.MulConstBasis — ★★★★★★ **MULTIPLY-BY-A-CONSTANT, IN PLACE, SHARED.**
 
-  ⚠⚠ `mulInPlaceConst` and `mulFromLowConst` are declared by BOTH `80_CainXu2026.prog` and
-  `60_GE2021.prog`, and their ENTIRE dependency closure — 13 gadgets: `mulAccConst`,
+  ⚠⚠ `mulInPlaceConst` and `mulFromLowConst` are declared by BOTH `CainXu2026.prog` and
+  `GE2021.prog`, and their ENTIRE dependency closure — 13 gadgets: `mulAccConst`,
   `mulAccConstLow`, `ctrlAddConst`, `cPrepMasked`, `accYSwapG`, `cxCascade`, `relocAdder`,
   `relocMajChain`, `relocUmaChainRev`, `cuccaroMAJ`, `cuccaroUMA` and the two roots — is
   IDENTICAL in the two files (measured; the one textual difference is a line break in
@@ -415,16 +415,16 @@ theorem macAct_spec (bits cst srcBase accBase addBase x : Nat)
       cxCascade(bits, aStride, aBase, yStride, yBase) @ id()
 
 ★ `mulInPlaceConst` calls it as `accYSwapG(bits, regBase, 1, accBase, 1)`, so only STRIDE ONE is
-developed here — the general-stride cascade is a different row (`70_Gidney2025.prog`'s `cxCascade`)
+developed here — the general-stride cascade is a different row (`Gidney2025.prog`'s `cxCascade`)
 and belongs with it. -/
 
 /-- one cascade at stride one: `tB + i ^= cB + i`, for `m` wires.
 
 ⚠ **THIS IS `Corpus.CascadeBasis`'s CASCADE AT `cS = tS = 1`, AND IT SAYS SO IN THE DEFINITION.**
-`70_Gidney2025.prog`'s `cxCascade` needs the general-stride version; `accYSwapG` (both papers)
+`Gidney2025.prog`'s `cxCascade` needs the general-stride version; `accYSwapG` (both papers)
 needs only this one.  Defining it as the INSTANCE rather than re-running the induction is what
 stops the two from drifting — and the CROSS-INDEX separation the general lemma demands is exactly
-what `70_Gidney2025.prog`'s `requires` was missing. -/
+what `Gidney2025.prog`'s `requires` was missing. -/
 def cascFold (cB tB : Nat) (m : Nat) (f : BasisFn) : BasisFn := cascActS cB 1 tB 1 m f
 
 theorem cascFold_succ (cB tB m : Nat) (f : BasisFn) :
@@ -714,65 +714,65 @@ lane writes one `rfl` per gadget and then quotes these.
 no call in it, so its `toBaseCom` is the same at every table. -/
 
 /-- the cascade cell — a bare `CX` at stride one. -/
-theorem cascCell_lower (genv : GadgetEnv) (dim cB tB i F : Nat) (env venv : List (String × Nat)) :
-    (FormalRV.QParam.elabAt genv [] (F + 1) (("i", 0 + i) :: env)
+theorem cascCell_lower {aenv : ArrEnv} (genv : GadgetEnv) (dim cB tB i F : Nat) (env venv : List (String × Nat)) :
+    (FormalRV.QParam.elabAt genv aenv (F + 1) (("i", 0 + i) :: env)
       (Circ.CX (GExpr.add (GExpr.lit cB) (GExpr.mul (GExpr.lit 1) (GExpr.var "i")))
         (GExpr.add (GExpr.lit tB) (GExpr.mul (GExpr.lit 1) (GExpr.var "i"))))).toBaseCom
-        [] dim venv 0
+        aenv dim venv 0
       = some (Com.embedU (BaseUCom.CNOT (cB + i) (tB + i))) := by
   show some (Com.embedU (BaseUCom.CNOT (0 + (cB + 1 * (0 + i))) (0 + (tB + 1 * (0 + i))))) = _
   simp only [Nat.zero_add, Nat.one_mul]
 
 /-- ★ an `unrollAsc` of cascade cells IS `cascCom`. -/
-theorem toBaseCom_cascCom (genv : GadgetEnv) (dim cB tB m F : Nat)
+theorem toBaseCom_cascCom {aenv : ArrEnv} (genv : GadgetEnv) (dim cB tB m F : Nat)
     (env venv : List (String × Nat)) :
     (FormalRV.QParam.unrollAsc
-        (fun i => FormalRV.QParam.elabAt genv [] (F + 1) (("i", 0 + i) :: env)
+        (fun i => FormalRV.QParam.elabAt genv aenv (F + 1) (("i", 0 + i) :: env)
           (Circ.CX (GExpr.add (GExpr.lit cB) (GExpr.mul (GExpr.lit 1) (GExpr.var "i")))
             (GExpr.add (GExpr.lit tB) (GExpr.mul (GExpr.lit 1) (GExpr.var "i")))))
-        m).toBaseCom [] dim venv 0
+        m).toBaseCom aenv dim venv 0
       = some (cascCom dim cB tB m) :=
-  toBaseCom_unrollAsc [] dim venv 0 _ _
+  toBaseCom_unrollAsc aenv dim venv 0 _ _
     (fun i => cascCell_lower genv dim cB tB i F env venv) m
 
 /-- ★ three cascades in a RIGHT-nested `seq` ARE `swapCom`. -/
-theorem toBaseCom_swapCom (dim aB yB m : Nat) (venv : List (String × Nat))
+theorem toBaseCom_swapCom {aenv : ArrEnv} (dim aB yB m : Nat) (venv : List (String × Nat))
     (C1 C2 C3 : Circ)
-    (h1 : C1.toBaseCom [] dim venv 0 = some (cascCom dim aB yB m))
-    (h2 : C2.toBaseCom [] dim venv 0 = some (cascCom dim yB aB m))
-    (h3 : C3.toBaseCom [] dim venv 0 = some (cascCom dim aB yB m)) :
-    (Circ.seq C1 (Circ.seq C2 C3)).toBaseCom [] dim venv 0 = some (swapCom dim aB yB m) :=
-  toBaseCom_seq [] venv 0 _ _ _ _ h1 (toBaseCom_seq [] venv 0 _ _ _ _ h2 h3)
+    (h1 : C1.toBaseCom aenv dim venv 0 = some (cascCom dim aB yB m))
+    (h2 : C2.toBaseCom aenv dim venv 0 = some (cascCom dim yB aB m))
+    (h3 : C3.toBaseCom aenv dim venv 0 = some (cascCom dim aB yB m)) :
+    (Circ.seq C1 (Circ.seq C2 C3)).toBaseCom aenv dim venv 0 = some (swapCom dim aB yB m) :=
+  toBaseCom_seq aenv venv 0 _ _ _ _ h1 (toBaseCom_seq aenv venv 0 _ _ _ _ h2 h3)
 
 /-- ★ prep, add, unprep IS `cacCom`. -/
-theorem toBaseCom_cacCom (dim bits cst ctl accBase addBase : Nat) (venv : List (String × Nat))
+theorem toBaseCom_cacCom {aenv : ArrEnv} (dim bits cst ctl accBase addBase : Nat) (venv : List (String × Nat))
     (P A P' : Circ)
-    (hP : P.toBaseCom [] dim venv 0 = some (cmCom dim addBase ctl cst bits))
-    (hA : A.toBaseCom [] dim venv 0 = some (gateCom dim (cacGate bits accBase addBase)))
-    (hP' : P'.toBaseCom [] dim venv 0 = some (cmCom dim addBase ctl cst bits)) :
-    (Circ.seq P (Circ.seq A P')).toBaseCom [] dim venv 0
+    (hP : P.toBaseCom aenv dim venv 0 = some (cmCom dim addBase ctl cst bits))
+    (hA : A.toBaseCom aenv dim venv 0 = some (gateCom dim (cacGate bits accBase addBase)))
+    (hP' : P'.toBaseCom aenv dim venv 0 = some (cmCom dim addBase ctl cst bits)) :
+    (Circ.seq P (Circ.seq A P')).toBaseCom aenv dim venv 0
       = some (cacCom dim bits cst ctl accBase addBase) :=
-  toBaseCom_seq [] venv 0 _ _ _ _ hP (toBaseCom_seq [] venv 0 _ _ _ _ hA hP')
+  toBaseCom_seq aenv venv 0 _ _ _ _ hP (toBaseCom_seq aenv venv 0 _ _ _ _ hA hP')
 
 /-- ★ an `unrollAsc` of controlled constant adds IS `macCom`. -/
-theorem toBaseCom_macCom (dim bits cst srcBase accBase addBase T : Nat)
+theorem toBaseCom_macCom {aenv : ArrEnv} (dim bits cst srcBase accBase addBase T : Nat)
     (venv : List (String × Nat)) (cell : Nat → Circ)
-    (hcell : ∀ i, (cell i).toBaseCom [] dim venv 0
+    (hcell : ∀ i, (cell i).toBaseCom aenv dim venv 0
       = some (cacCom dim bits ((cst * 2 ^ i) % 2 ^ bits) (srcBase + i) accBase addBase)) :
-    (FormalRV.QParam.unrollAsc cell T).toBaseCom [] dim venv 0
+    (FormalRV.QParam.unrollAsc cell T).toBaseCom aenv dim venv 0
       = some (macCom dim bits cst srcBase accBase addBase T) :=
-  toBaseCom_unrollAsc [] dim venv 0 cell _ hcell T
+  toBaseCom_unrollAsc aenv dim venv 0 cell _ hcell T
 
 /-- ★ the three stages IS `mipCom`. -/
-theorem toBaseCom_mipCom (dim bits cst cstInv regBase accBase addBase T : Nat)
+theorem toBaseCom_mipCom {aenv : ArrEnv} (dim bits cst cstInv regBase accBase addBase T : Nat)
     (venv : List (String × Nat)) (S1 SW S3 : Circ)
-    (h1 : S1.toBaseCom [] dim venv 0 = some (macCom dim bits cst regBase accBase addBase T))
-    (hw : SW.toBaseCom [] dim venv 0 = some (swapCom dim regBase accBase bits))
-    (h3 : S3.toBaseCom [] dim venv 0
+    (h1 : S1.toBaseCom aenv dim venv 0 = some (macCom dim bits cst regBase accBase addBase T))
+    (hw : SW.toBaseCom aenv dim venv 0 = some (swapCom dim regBase accBase bits))
+    (h3 : S3.toBaseCom aenv dim venv 0
       = some (macCom dim bits ((2 ^ bits - cstInv) % 2 ^ bits) regBase accBase addBase bits)) :
-    (Circ.seq S1 (Circ.seq SW S3)).toBaseCom [] dim venv 0
+    (Circ.seq S1 (Circ.seq SW S3)).toBaseCom aenv dim venv 0
       = some (mipCom dim bits cst cstInv regBase accBase addBase T) :=
-  toBaseCom_seq [] venv 0 _ _ _ _ h1 (toBaseCom_seq [] venv 0 _ _ _ _ hw h3)
+  toBaseCom_seq aenv venv 0 _ _ _ _ h1 (toBaseCom_seq aenv venv 0 _ _ _ _ hw h3)
 
 
 /-! ## §7 THE ROW, ONCE, FOR ALL FOUR OF THEM

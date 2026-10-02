@@ -1,0 +1,23 @@
+spec mmStep:
+  ∀ v < N . ∀ d < 2 .
+    requires   0 < bits  ∧  0 < N  ∧  (2 * N) ≤ 2^bits
+               ∧  j < bits  ∧  0 < (a * 2^j) % N
+               ∧  (4 * bits) + 3 ≤ dim
+    assumes    {{ |0⟩_q[1] ⊗ |0⟩_q[2] ⊗ |v⟩_q[3, (2 * bits) + 2 : 2)
+                    ⊗ |0⟩_q[4, (2 * bits) + 3 : 2)
+                    ⊗ |d⟩_q[(2 * bits) + 3 + j] }}
+    ensures    {{ |0⟩_q[1] ⊗ |0⟩_q[2]
+                    ⊗ |(v + (d * ((a * 2^j) % N))) % N⟩_q[3, (2 * bits) + 2 : 2)
+                    ⊗ |0⟩_q[4, (2 * bits) + 3 : 2)
+                    ⊗ |d⟩_q[(2 * bits) + 3 + j] }}
+    outcomes   none
+    resource   { toffoli: 8 * bits, t: 56 * bits,
+                 clifford: (16 * bits) + 3 + (2 * popc(bits, (a * 2^j) % N))
+                           + (4 * popc(bits, (2^bits) - N))
+                           + (2 * popc(bits, (2^bits) - ((a * 2^j) % N))),
+                 rot: 0, meas: 0,
+                 ops: (24 * bits) + 3 + (2 * popc(bits, (a * 2^j) % N))
+                      + (4 * popc(bits, (2^bits) - N))
+                      + (2 * popc(bits, (2^bits) - ((a * 2^j) % N))),
+                 qubits: (2 * bits) + 3 }
+

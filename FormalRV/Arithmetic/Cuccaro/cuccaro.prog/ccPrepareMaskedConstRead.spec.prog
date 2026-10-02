@@ -1,0 +1,10 @@
+spec ccPrepareMaskedConstRead:
+  ∀ u < 2^bits . ∀ d < 2 .
+    requires   0 < bits  ∧  base + (2 * bits) + 1 ≤ dim  ∧  ctl < dim
+               ∧  (∀ i < bits . ctl ≠ base + (2 * i) + 2)
+    assumes    {{ |u⟩_q[base+2, base + (2 * bits) + 1 : 2) ⊗ |d⟩_q[ctl] }}
+    ensures    {{ |xorN(bits, u, d * cst)⟩_q[base+2, base + (2 * bits) + 1 : 2) ⊗ |d⟩_q[ctl] }}
+    outcomes   none
+    resource   { toffoli: 0, t: 0, clifford: popc(bits, cst), rot: 0, meas: 0,
+                 ops: popc(bits, cst), qubits: popc(bits, cst) + 1 }
+

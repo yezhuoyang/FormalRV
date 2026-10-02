@@ -1,0 +1,10 @@
+gadget bqTree[q: dim](d, i, base, sel, v, addrBase, addrStride, wordBase, wordStride, ancBase, ancStride, nWord, tOff):
+  if d != 0:
+    CCX(sel, addrBase + (addrStride * i), ancBase + (ancStride * base))
+    CX(sel, ancBase + (ancStride * (base + 1)))
+    CX(ancBase + (ancStride * base), ancBase + (ancStride * (base + 1)))
+    bqTree(d - 1, i - 1, base + 2, ancBase + (ancStride * base), v + (2^i), addrBase, addrStride, wordBase, wordStride, ancBase, ancStride, nWord, tOff) @ id()
+    bqTree(d - 1, i - 1, base + (2^d), ancBase + (ancStride * (base + 1)), v, addrBase, addrStride, wordBase, wordStride, ancBase, ancStride, nWord, tOff) @ id()
+  else:
+    bqLeafCopy(sel, wordBase, wordStride, nWord, v, tOff) @ id()
+

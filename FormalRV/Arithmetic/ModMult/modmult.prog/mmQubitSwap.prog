@@ -1,0 +1,4 @@
+gadget mmQubitSwap[q: max(x, y) + 1](x, y):
+  CX(x, y)
+  CX(y, x)
+  CX(x, y)

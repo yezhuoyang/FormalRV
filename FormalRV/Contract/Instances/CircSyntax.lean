@@ -356,23 +356,28 @@ theorem wires_cifPar (env : VarEnv) (aenv : ArrEnv) (v : String) (n c : GExpr) (
     (Circ.cifPar v n c q b).wires env aenv
       = (List.range (n.eval env aenv)).foldl
           (fun acc k => acc ++ (if q.eval ((v, k) :: env) aenv
-              then c.eval ((v, k) :: env) aenv :: b.wires ((v, k) :: env) aenv else [])) [] := rfl
+              then c.eval ((v, k) :: env) aenv :: b.wires ((v, k) :: env) aenv else []))
+          (b.wires ((v, 0) :: env) aenv) := rfl
 
-/-- **A record parity's footprint** — every selected trip's record slot and body wires. -/
+/-- **A record parity's footprint** — the body once at `v = 0` (where the cost and supports walks
+charge it), and every selected trip's record slot and body wires. -/
 theorem mem_wires_cifPar (env : VarEnv) (aenv : ArrEnv) (v : String) (n c : GExpr) (q : GPred)
     (b : Circ) (w : Nat) :
     w ∈ (Circ.cifPar v n c q b).wires env aenv ↔
+      w ∈ b.wires ((v, 0) :: env) aenv ∨
       ∃ k < n.eval env aenv, q.eval ((v, k) :: env) aenv = true ∧
         (w = c.eval ((v, k) :: env) aenv ∨ w ∈ b.wires ((v, k) :: env) aenv) := by
   rw [wires_cifPar, mem_foldl_append]
-  simp only [List.not_mem_nil, false_or, List.mem_range]
+  simp only [List.mem_range]
   constructor
-  · rintro ⟨k, hk, hw⟩
-    by_cases hq : q.eval ((v, k) :: env) aenv = true
-    · rw [if_pos hq, List.mem_cons] at hw; exact ⟨k, hk, hq, hw⟩
-    · rw [if_neg hq] at hw; simp at hw
-  · rintro ⟨k, hk, hq, hw⟩
-    exact ⟨k, hk, by rw [if_pos hq, List.mem_cons]; exact hw⟩
+  · rintro (hw | ⟨k, hk, hw⟩)
+    · exact Or.inl hw
+    · by_cases hq : q.eval ((v, k) :: env) aenv = true
+      · rw [if_pos hq, List.mem_cons] at hw; exact Or.inr ⟨k, hk, hq, hw⟩
+      · rw [if_neg hq] at hw; simp at hw
+  · rintro (hw | ⟨k, hk, hq, hw⟩)
+    · exact Or.inl hw
+    · exact Or.inr ⟨k, hk, by rw [if_pos hq, List.mem_cons]; exact hw⟩
 
 /-! ### `writeWires` — the same inversions, for the TARGET-only footprint
 
@@ -745,7 +750,7 @@ theorem eval_subst (σ : List (String × GExpr)) (env : VarEnv) (aenv : ArrEnv) 
   --   branches on the two SUBSTITUTED comparands, which the IHs already equate.
   | ifLt x y a b ihx ihy iha ihb =>
       simp only [FormalRV.Symbolic.NExpr.subst, nexpr_eval, ihx, ihy, iha, ihb]
-  -- ★ And so does a record band (`GExpr.recBand`, `00_GRAMMAR.md` §7): `subst` rewrites its three
+  -- ★ And so does a record band (`GExpr.recBand`, `GRAMMAR.md` §7): `subst` rewrites its three
   --   index expressions and `eval` decodes from the SUBSTITUTED ones, which the IHs equate.
   | recBand lo hi st ihlo ihhi ihst =>
       simp only [FormalRV.Symbolic.NExpr.subst, nexpr_eval, ihlo, ihhi, ihst]
@@ -819,11 +824,19 @@ theorem instantiate_ctrl (genv : GadgetEnv) (aenv : ArrEnv) (fuel : Nat) (env : 
     Circ.instantiate genv aenv (fuel + 1) env (.ctrl q b)
       = .ctrl (.lit (q.eval env aenv)) (Circ.instantiate genv aenv fuel env b) := rfl
 
-/-- A record parity instantiates to its per-record `cif` chain (`Circ.instantiate`'s `.cifPar` arm). -/
+/-- A record parity over a parity leaf that does not read the binder instantiates to ONE node
+(literal count, literal record and selection tables, body instantiated once); any other record
+parity instantiates to its per-record `cif` chain (`Circ.instantiate`'s `.cifPar` arm). -/
 theorem instantiate_cifPar (genv : GadgetEnv) (aenv : ArrEnv) (fuel : Nat) (env : VarEnv)
     (v : String) (n c : GExpr) (q : GPred) (b : Circ) :
     Circ.instantiate genv aenv (fuel + 1) env (.cifPar v n c q b)
-      = (List.range (n.eval env aenv)).foldl
+      = if Circ.parBody b && !((Circ.freeVars [] b).contains v) then
+          .cifPar v (.lit (n.eval env aenv))
+            (GExpr.parTable v 0 ((List.range (n.eval env aenv)).map fun k => c.eval ((v, k) :: env) aenv))
+            (.nonzero (GExpr.parTable v 0 ((List.range (n.eval env aenv)).map fun k =>
+              if q.eval ((v, k) :: env) aenv then 1 else 0)))
+            (Circ.instantiate genv aenv fuel env b)
+        else (List.range (n.eval env aenv)).foldl
           (fun acc k => .seq acc
             (if q.eval ((v, k) :: env) aenv
              then .cif (.lit (c.eval ((v, k) :: env) aenv))

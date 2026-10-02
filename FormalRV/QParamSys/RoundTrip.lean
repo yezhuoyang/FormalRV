@@ -135,7 +135,7 @@ def pFramePauli : SysProg :=
 private def e1 : IdxExpr := .mul (.add (.var "a") (.var "b")) (.var "c")      -- (a + b)*c
 private def e2 : IdxExpr := .sub (.var "a") (.add (.var "b") (.lit 1))        -- a - (b + 1)
 private def e3 : IdxExpr := .add (.sub (.var "a") (.var "b")) (.lit 1)        -- a - b + 1
-private def e4 : IdxExpr := .pow (.var "a") (.pow (.var "b") (.var "c"))      -- a^b^c
+private def e4 : IdxExpr := .pow (.var "a") (.pow (.var "b") (.var "c"))      -- a^(b^c)
 private def e5 : IdxExpr := .pow (.pow (.var "a") (.var "b")) (.var "c")      -- (a^b)^c
 private def e6 : IdxExpr := .add (.mul (.var "a") (.var "b")) (.var "c")      -- a*b + c
 
@@ -144,7 +144,7 @@ still pass (both sides would change together) while the listing became ambiguous
 #guard e1.pretty == "(a + b)*c"
 #guard e2.pretty == "a - (b + 1)"
 #guard e3.pretty == "a - b + 1"
-#guard e4.pretty == "a^b^c"
+#guard e4.pretty == "a^(b^c)"
 #guard e5.pretty == "(a^b)^c"
 #guard e6.pretty == "a*b + c"
 

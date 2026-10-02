@@ -145,7 +145,7 @@ def decodeStmt (r : Nat) : QECStmt := QECStmt.decode (.lit r)
 
 ⚠ `QECStmt.magic` and `QECCost.magic` both existed and the `.qec` GRAMMAR had no production for
 them, so every generated `.qec` declared `magic: 0` while its own header recorded the injections
-its source needed — `60_GE2021.qec` said 378 and wrote none.  A cost model that counts a node no
+its source needed — `GE2021.qec` said 378 and wrote none.  A cost model that counts a node no
 surface syntax can produce charges nothing, which is exactly what `QECStmt.magic`'s own docstring
 says this node exists to prevent. -/
 def magicStmt (k : MagicKind) (n : Nat) : QECStmt := QECStmt.magic k (.lit n)

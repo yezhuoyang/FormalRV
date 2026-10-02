@@ -40,7 +40,7 @@ leg, and the fenced 4096-leaf `CCZBlockBranch.lean`).
 - [`Optimizer.lean`](Optimizer.lean) — certificate checker: replay untrusted `RuleApp` traces, prove exact preservation.
 - [`Rules.lean`](Rules.lean) / [`PushRules.lean`](PushRules.lean) — adjacent rewrite + verified Clifford pushing.
 - [`CircuitCompile.lean`](CircuitCompile.lean) / [`QFTLadder.lean`](QFTLadder.lean) — circuit-level compile; banded IQFT/QPE rotation programs.
-- [`ToPPM/`](ToPPM/) — the lowering to PPM: block identities
+- [`ToPPM/`](ToPPM) — the lowering to PPM: block identities
   ([`TBlock.lean`](ToPPM/TBlock.lean), [`TBlockNeg.lean`](ToPPM/TBlockNeg.lean),
   [`SBlock.lean`](ToPPM/SBlock.lean)), the ancilla-split calculus
   ([`TensorHigh.lean`](ToPPM/TensorHigh.lean), [`Embed.lean`](ToPPM/Embed.lean),
@@ -52,7 +52,7 @@ leg, and the fenced 4096-leaf `CCZBlockBranch.lean`).
 
 All declarations live in namespace `FormalRV.PauliRotation`. Load-bearing tokens
 (`Ideal`/`Weld`/`Rev`/`PPM`, etc.) are defined in the repo-root
-[`GLOSSARY.md`](../../../GLOSSARY.md). Folder-local reading of the parent
+[`GLOSSARY.md`](../../../docs/reference/GLOSSARY.md). Folder-local reading of the parent
 [`../README.md`](../README.md) gives the full `Gate-IR → rotations → schedule →
 PPM` pipeline; there is no `Compiler.lean` aggregator — importers pull individual
 modules (e.g. `Optimizer.lean` re-exports the scheduler chain).

@@ -1,0 +1,8 @@
+spec ulPrefixStep:
+  ∀ p < 2 . ∀ a < 2 . ∀ c < 2 .
+    requires   (2 * i) + 3 ≤ dim
+    assumes    {{ |p⟩_q[2 * i] ⊗ |a⟩_q[(2 * i) + 1] ⊗ |c⟩_q[(2 * i) + 2] }}
+    ensures    {{ |p⟩_q[2 * i] ⊗ |a⟩_q[(2 * i) + 1] ⊗ |c ⊕ (p * a)⟩_q[(2 * i) + 2] }}
+    outcomes   none
+    resource   { toffoli: 1, t: 7, clifford: 0, rot: 0, meas: 0, ops: 1, qubits: 3 }
+

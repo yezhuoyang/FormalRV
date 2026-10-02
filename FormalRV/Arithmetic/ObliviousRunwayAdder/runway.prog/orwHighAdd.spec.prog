@@ -1,0 +1,14 @@
+spec orwHighAdd:
+  ∀ u < 2^gSep . ∀ v < 2^gSep .
+    requires   0 < gSep  ∧  ((2 * gSep) + 3) + (2 * gSep) + 1 ≤ dim
+    assumes    {{ |0⟩_q[(2 * gSep) + 3]
+                    ⊗ |v⟩_q[((2 * gSep) + 3) + 1, ((2 * gSep) + 3) + (2 * gSep) : 2)
+                    ⊗ |u⟩_q[((2 * gSep) + 3) + 2, ((2 * gSep) + 3) + (2 * gSep) + 1 : 2) }}
+    ensures    {{ |0⟩_q[(2 * gSep) + 3]
+                    ⊗ |(u + v) % 2^gSep⟩_q[((2 * gSep) + 3) + 1,
+                            ((2 * gSep) + 3) + (2 * gSep) : 2)
+                    ⊗ |u⟩_q[((2 * gSep) + 3) + 2, ((2 * gSep) + 3) + (2 * gSep) + 1 : 2) }}
+    outcomes   none
+    resource   { toffoli: 2 * gSep, t: 14 * gSep, clifford: 4 * gSep,
+                 rot: 0, meas: 0, ops: 6 * gSep, qubits: (2 * gSep) + 1 }
+

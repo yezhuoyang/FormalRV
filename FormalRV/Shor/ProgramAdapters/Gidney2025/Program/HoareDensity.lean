@@ -148,22 +148,25 @@ theorem htriple_embed (dim off : Nat) (env : VarEnv) (aenv : ArrEnv)
     breaks purity, surfacing here as a side condition rather than being hidden.
 
     ⇒ This is the rule `ventPhaseup` needs: its masked-flip layers sit under
-    `Circ.cif (mBase + mStride·b)` (`FrozenGadgetAnchors`). -/
+    `Circ.cif (mBase + mStride·b)` (`FrozenGadgetAnchors`).
+
+    2026-09-30: the guard reads the record at its absolute index `c.eval env aenv`, as the
+    lowering now writes and tests it (`GateLangLower`, record-parity install). -/
 theorem htriple_cif (dim off : Nat) (env : VarEnv) (aenv : ArrEnv)
     (Inv : DensityMat dim → Prop) (c : GExpr) (b : Circ)
     (hb : HTriple dim off env aenv Inv b Inv)
     (hproj1 : ∀ ρ, Inv ρ →
-      Inv (proj (off + c.eval env aenv) dim true * ρ
-            * (proj (off + c.eval env aenv) dim true).conjTranspose))
+      Inv (proj (c.eval env aenv) dim true * ρ
+            * (proj (c.eval env aenv) dim true).conjTranspose))
     (hproj0 : ∀ ρ, Inv ρ →
-      Inv (proj (off + c.eval env aenv) dim false * ρ
-            * (proj (off + c.eval env aenv) dim false).conjTranspose))
+      Inv (proj (c.eval env aenv) dim false * ρ
+            * (proj (c.eval env aenv) dim false).conjTranspose))
     (hadd : ∀ ρ σ, Inv ρ → Inv σ → Inv (ρ + σ)) :
     HTriple dim off env aenv Inv (Circ.cif c b) Inv := by
   obtain ⟨B, hB, hInvB⟩ := hb
-  refine ⟨Com.meas (off + c.eval env aenv) B Com.cskip, ?_, fun ρ hp => ?_⟩
+  refine ⟨Com.meas (c.eval env aenv) B Com.cskip, ?_, fun ρ hp => ?_⟩
   · show (match b.toBaseCom aenv dim env off with
-            | some b' => some (Com.meas (off + c.eval env aenv) b' Com.cskip)
+            | some b' => some (Com.meas (c.eval env aenv) b' Com.cskip)
             | none => none) = _
     rw [hB]
   · rw [c_eval_meas]

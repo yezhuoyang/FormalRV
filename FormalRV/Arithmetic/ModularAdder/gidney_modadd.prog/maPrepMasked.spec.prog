@@ -1,0 +1,10 @@
+spec maPrepMasked:
+  ∀ u < 2^bits . ∀ d < 2 .
+    requires   0 < bits  ∧  3*bits ≤ dim  ∧  flag < dim
+               ∧  (∀ i < bits . flag ≠ 3*i)
+    assumes    {{ |u⟩_q[0, 3*bits : 3) ⊗ |d⟩_q[flag] }}
+    ensures    {{ |xorN(bits, u, d * N)⟩_q[0, 3*bits : 3) ⊗ |d⟩_q[flag] }}
+    outcomes   none
+    resource   { toffoli: 0, t: 0, clifford: popc(bits, N), rot: 0, meas: 0,
+                 ops: popc(bits, N), qubits: popc(bits, N) + 1 }
+

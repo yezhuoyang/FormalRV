@@ -107,7 +107,12 @@ theorem loopsRun_of_isGround :
   | forRange _ _ _ _ _ => intro h; exact absurd h (by simp [FormalRV.QParam.isGround])
   | forRangeH _ _ _ _ _ => intro h; exact absurd h (by simp [FormalRV.QParam.isGround])
   | forRangeDown _ _ _ _ => intro h; exact absurd h (by simp [FormalRV.QParam.isGround])
-  | cifPar _ _ _ _ _ _ => intro h; exact absurd h (by simp [FormalRV.QParam.isGround])
+  -- a ground record parity's body is ground, and its per-record walk runs no loop
+  | cifPar _ _ _ _ b ih =>
+      intro h aenv env
+      have hb := (FormalRV.QParam.isGround_cifPar_parts h).2.2.2.2
+      simp only [loopsRun, List.all_eq_true]
+      exact fun _ _ ↦ ih hb aenv _
   | cif _ b ih =>
       intro h aenv env
       exact ih ((by simpa [FormalRV.QParam.isGround] using h : _ ∧ _).2) aenv env
@@ -591,7 +596,7 @@ theorem control?_isSome_of_fresh :
   | forRange _ _ _ _ _ => intro h; exact absurd h (by simp [FormalRV.QParam.isGround])
   | forRangeH _ _ _ _ _ => intro h; exact absurd h (by simp [FormalRV.QParam.isGround])
   | forRangeDown _ _ _ _ => intro h; exact absurd h (by simp [FormalRV.QParam.isGround])
-  | cifPar _ _ _ _ _ _ => intro h; exact absurd h (by simp [FormalRV.QParam.isGround])
+  | cifPar _ _ _ _ _ _ => intro _ h; exact absurd h (by simp [FormalRV.QParam.unitaryFrag])
   | embed o b ih =>
       intro hg hu hcf env off C hC w hw
       refine ih (by simpa [FormalRV.QParam.isGround] using

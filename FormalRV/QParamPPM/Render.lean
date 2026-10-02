@@ -9,7 +9,7 @@
   a structure-preserving artifact even though `Circ.toQParamPPMAST` produces a structure-preserving TERM,
   and they went through `QParamPPMAST.eventsIn` — the INLINER — instead.
 
-  ⚠⚠ WHAT THAT COST, MEASURED.  `20_Grover.prog` declares SEVEN gadgets and ELEVEN loops.  In the
+  ⚠⚠ WHAT THAT COST, MEASURED.  `Grover.prog` declares SEVEN gadgets and ELEVEN loops.  In the
   emitted `.ppm`, `.qec` and `.sysprog` there were ZERO of each: `groverIterate`, `groverDiffusion`,
   `groverOracle`, `mcz`, `andChain`, `andChainRev`, `groverStep` did not survive the arrow.  Every
   `gadget`/`for` string a grep found in those files was inside a COMMENT.
@@ -140,7 +140,8 @@ def renderBody : Nat → QParamPPMAST → List String
         ++ " anc[" ++ al.pretty ++ "," ++ ah.pretty ++ ")"
         ++ " c[" ++ cl.pretty ++ "," ++ ch.pretty ++ ")"]
   | i, .call nm as m   =>
-      [ind i ++ nm ++ "(" ++ String.intercalate ", " (as.map GExpr.pretty) ++ ") " ++ mapOf m]
+      let name := if isRev nm then "uncompute " ++ dropRev nm else nm
+      [ind i ++ name ++ "(" ++ String.intercalate ", " (as.map GExpr.pretty) ++ ") " ++ mapOf m]
   | i, .app a b        => renderBody i a ++ renderBody i b
   | i, .cond c b       =>
       (ind i ++ "when " ++ c.pretty ++ ":") :: renderBody (i + 2) b
@@ -177,7 +178,7 @@ def renderGadget (g : PPMGadget) : List String :=
 /-- **THE ARTIFACT.**  ⚠ No comments: the owner's directive is that these are read as PROGRAMS.
 
 ★★ A FILE WITH NO TOP-LEVEL PROGRAM IS A **LIBRARY**, AND IT MUST NOT GROW AN EMPTY ONE.
-`cuccaro.prog`, `gidney.prog`, `modmult.prog` and `01_primer.prog` define gadgets and nothing else —
+`cuccaro.prog`, `gidney.prog`, `modmult.prog` and `primer.prog` define gadgets and nothing else —
 they have no `program` line at all.  Emitting `program[q: …, c: …]:` with nothing under it produced
 a file the reader refused in as many words (*"`program` has an empty body"*), so four of the
 sixteen programs in the tree could not be written down.  The reader has always tolerated a missing
@@ -190,8 +191,8 @@ def renderFile (f : QppmFile) : String :=
   --   THE ARTIFACT UNABLE TO RESOLVE ITS OWN SPECS — and the round-trip gate catches it only
   --   because the READER keeps them, so the two must be restored together.
   -- ★ Layout is the corpus's: `params`, then `amps` on the next line, then a blank, then the
-  --   `define` block, then a blank.  `40_Lookup.qppm` has both; `92_PauliLoop.qppm` has defines
-  --   and no amps; `90_Pauli.qppm` has neither.
+  --   `define` block, then a blank.  `Lookup.qppm` has both; `PauliLoop.qppm` has defines
+  --   and no amps; `Pauli.qppm` has neither.
   let hdrParams := if f.params.isEmpty then [] else
     ["params  " ++ String.intercalate ", " f.params]
   let hdrAmps := if f.amps.isEmpty then [] else

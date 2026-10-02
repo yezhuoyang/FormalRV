@@ -1,0 +1,3 @@
+gadget phOneHotRead[q: dim](w1, w2, base, tOff):
+  ulGrayWalk(w1, w2, 0, 0, 2^w1, base, 1, tOff) @ id()
+

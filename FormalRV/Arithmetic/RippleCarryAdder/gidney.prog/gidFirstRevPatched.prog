@@ -1,0 +1,3 @@
+gadget gidFirstRevPatched[q: 5]():
+  gidFirstRev() @ id()
+  CX(0, 2)

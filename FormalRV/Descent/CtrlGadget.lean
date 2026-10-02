@@ -5,7 +5,7 @@
 
   `Circ.ctrlOne` (CtrlElim.lean:253) eliminates one control layer for the permutation leaves and
   the structural formers, and REFUSES `call` and `embed`.  That refusal is exactly the shape
-  `50_Shor.prog:67-69` is written in:
+  `Shor.prog:67-69` is written in:
 
       for 0 ≤ j < m:
         ctrl j:
@@ -13,7 +13,7 @@
             modMulMCP(bits, N, …) @ id()
 
   i.e. `ctrl` over an `embed` over a `call`.  It is the ONE node `Circ.toQParamPPMAST` refuses in
-  the whole of `50_Shor` — every other node, including `qftInv`'s `ctrl base+s: Rz(...)`, already
+  the whole of `Shor` — every other node, including `qftInv`'s `ctrl base+s: Rz(...)`, already
   descends (that one natively, as `cpRungSym`).
 
   ⚠⚠ **THE SHIPPED ROUTE SOLVES IT BY INLINING, AND THAT IS WHAT WE MAY NOT DO.**
@@ -99,7 +99,7 @@ def ctlAncParam : String := "__anc"
 /-! ## §2. THE SLOT TABLE.
 
 ⚠⚠ **IT CANNOT BE A FORMULA OFF THE DECLARED WIDTHS.**  A `.prog`'s `[q: …]` is a conservative
-bound, and the bounds do not nest: `modMulInPlace[q: 4*bits + 3]` (`50_Shor.prog:124`) is placed
+bound, and the bounds do not nest: `modMulInPlace[q: 4*bits + 3]` (`Shor.prog:124`) is placed
 at `@ shift(bits)` INSIDE `modMulMCP[q: 4*bits + 3]` (`:105, :107`), and
 `bits + (4*bits+3) > 4*bits+3`.  So a slot must be chosen per gadget against the band that gadget's
 own `assumes`/`ensures` actually names, and checked by measurement. -/
@@ -187,7 +187,7 @@ def ctrlOneG (slots : SlotTable) (anc cw : GExpr) : Circ → Option Circ
       if m.isId then some (.call (ctlName n) (args ++ [cw, anc]) m)
       else
         -- ★★ A CALL PLACED BY `@ shift(o)` IS ARM 2's SITUATION WITH THE WINDOW WRITTEN POSTFIX.
-        --   `00_GRAMMAR.md:645` makes `@` a postfix on the call — `f(a) @ shift(o)` — so the
+        --   `GRAMMAR.md:645` makes `@` a postfix on the call — `f(a) @ shift(o)` — so the
         --   placement arrives as the call's own map rather than as an enclosing `.embed`, and the
         --   `isId` refusal above rejected the entire corpus form.  The treatment is identical:
         --   `s.cw`/`s.anc` are LOCAL to the window, the control is CNOT-copied to the OUTER
@@ -332,7 +332,7 @@ def outCall : Circ :=
 def outCallMut : Circ := .call (ctlName "toff") [.lit 0, .lit 1, .lit 2, .lit 4, .lit 3] MapExpr.idM
 #guard sweepG tenv tenv' 8 [] 4 5 srcCall outCallMut = false
 
-/-! ### §4c. A CONTROLLED CALL ACROSS A WINDOW — arm 2.  **This is the `50_Shor` shape.**
+/-! ### §4c. A CONTROLLED CALL ACROSS A WINDOW — arm 2.  **This is the `Shor` shape.**
 
 Window at 1, so the callee's local wires 0,1,2 are absolute 1,2,3.  Its local `cw = 3`/`anc = 4`
 are absolute 4,5.  The OUTER control is wire 0 — BELOW the window, exactly as Shor's `j < m`. -/
@@ -431,7 +431,7 @@ promises `ctrlFree` (`CtrlElim.lean:1001`), and `ShorCapstone.lean:199` depends 
 It is added here instead, under the weaker invariant that is exactly `toQParamPPMAST`'s domain
 with respect to controls: a controlled PHASE is compiled natively as `cpRungSym`
 (`CoherentPPM.lean`), so removing it would be work done to no purpose — and `qftInv`'s body
-(`50_Shor.prog:361-365`) is precisely that shape. -/
+(`Shor.prog:361-365`) is precisely that shape. -/
 
 /-- The controls `Circ.toQParamPPMAST` can still take: a controlled `Rz`, and nothing else. -/
 def ctrlPPMReady : Circ → Bool
@@ -483,7 +483,7 @@ def elimCtrlG (slots : SlotTable) (anc : GExpr) : Circ → Option Circ
   | .cifPar v n c q b => if ctrlPPMReady b then some (.cifPar v n c q b) else none
   | c => some c
 
-/-! ### §5a. THE `50_Shor` SHAPE, in miniature.
+/-! ### §5a. THE `Shor` SHAPE, in miniature.
 
 `shorProgram` (`Shor/Program/ShorFull.lean:33`) and the parsed `shProgC`
 (`Audit/Vanilla/ProgramRow.lean:59`) both put the controlled multiplier as
@@ -658,14 +658,14 @@ private def uDepth3 : M2 :=
 assumed: there are exactly SEVEN `ctrl` statements in every `.prog` in the tree, and every one is
 single-level —
 
-  * `Audit/Gidney2025/70_Gidney2025.prog` — **zero** `ctrl` statements
-  * `Audit/CainXu2026/80_CainXu2026.prog`, `Audit/GidneyEkera2021/60_GE2021.prog` — one each, the
+  * `Audit/Gidney2025/Gidney2025.prog` — **zero** `ctrl` statements
+  * `Audit/CainXu2026/CainXu2026.prog`, `Audit/GidneyEkera2021/GE2021.prog` — one each, the
     QFT rung `ctrl w: Rz(...)`, a controlled PHASE
-  * `Audit/Vanilla/50_Shor.prog` — two: the same rung, and `ctrl j: @ shift(m): call`
-  * `Corpus/Primer/01_primer.prog`, `FormalRV/Examples/Shor/Shor.prog` — the same two shapes
+  * `Audit/Vanilla/Shor.prog` — two: the same rung, and `ctrl j: @ shift(m): call`
+  * `Corpus/Primer/primer.prog`, `FormalRV/Examples/Shor/ShorLegacy.prog` — the same two shapes
   * the whole `Arithmetic/` lane — **zero**
 
-⚠ GREP FOR `^\s*ctrl\s+[^:]+:`.  A plain `grep ctrl` returns 43 hits in `80_CainXu2026.prog` and
+⚠ GREP FOR `^\s*ctrl\s+[^:]+:`.  A plain `grep ctrl` returns 43 hits in `CainXu2026.prog` and
 one real one: the rest are `ctrlCliff`/`ctrlOps`, RESOURCE-FORMULA NAMES.
 
 ★ WHAT WAS REMOVED, AND WHAT IT COST.  The pass did handle `ctrl (ctrl (X …))` → `CCX` and

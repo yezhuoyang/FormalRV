@@ -1,0 +1,9 @@
+gadget maCtrlModAddConst[q: max(3*bits + 5, max(ctl + 1, flag + 1))](bits, N, cst, ctl, flag):
+  maCondAdd(bits + 1, cst, ctl) @ id()
+  maCondAdd(bits + 1, (2^(bits + 1)) - N, ctl) @ id()
+  CCX(ctl, 3*bits + 1, flag)
+  maCondAdd(bits + 1, N, flag) @ id()
+  maCondAdd(bits + 1, (2^(bits + 1)) - cst, ctl) @ id()
+  CCX(ctl, 3*bits + 1, flag)
+  CX(ctl, flag)
+  maCondAdd(bits + 1, cst, ctl) @ id()

@@ -8,7 +8,7 @@ verified (`LoweredOK`) through the physical compiler `compileToPhysical` (= `com
 circuit is invented; the whole pipeline stays one consistent object.
 
 > **Placement / token note.** This is the *same paper* as [`../../Audit/GidneyEkera2021/`](../../Audit/GidneyEkera2021)
-> (see the `GE2021 / GidneyEkera2021` row of the repo-root [`GLOSSARY.md`](../../../GLOSSARY.md)); the folder is
+> (see the `GE2021 / GidneyEkera2021` row of the repo-root [`GLOSSARY.md`](../../../docs/reference/GLOSSARY.md)); the folder is
 > named `Gidney21` and lives under `QEC/`, **not** under `Audit/`, deliberately: the QEC layer's import
 > discipline (enforced by `scripts/check_layering.py`, see [`../README.md`](../README.md)) forbids any
 > `FormalRV/QEC/` file from importing `FormalRV.Audit.*` / `FormalRV.Shor.*` / `FormalRV.System.*`. QEC
@@ -45,7 +45,7 @@ than restating open/closed here.
 ## Naming
 
 Load-bearing tokens (`Real`, `Faithful`, `Measured`, `Weld`, `Ideal`, `LoweredOK`, `eh*`, `g25`) are defined
-in the repo-root [`GLOSSARY.md`](../../../GLOSSARY.md). Folder-specific: everything is in the flat namespace
+in the repo-root [`GLOSSARY.md`](../../../docs/reference/GLOSSARY.md). Folder-specific: everything is in the flat namespace
 `FormalRV.QEC.Gidney21`; `*_compiled : GadgetCompiledOK` = a gadget's semantic-correctness headline,
 `*_measCount` / `*_qubits` = its resource counts walked from the monolithic physical circuit.
 

@@ -4,7 +4,7 @@
 
   `WellTypedBackbone` proves every step and cascade at `adder_n_qubits bits = 3 * bits + 2`.  That
   is TWO WIRES WIDER THAN THE GATE, and the slack is not free: it is exactly what blocks
-  `70_Gidney2025.prog`'s `gLoop2Step`, which calls
+  `Gidney2025.prog`'s `gLoop2Step`, which calls
 
       conditionalAddPNC(n, 3*n+1, …)
 

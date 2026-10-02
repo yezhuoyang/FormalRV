@@ -1,0 +1,11 @@
+spec mmSwapAccMult:
+  ∀ acc < 2^bits . ∀ x < 2^bits .
+    requires   1 ≤ bits  ∧  (3 * bits) + 3 ≤ dim
+    assumes    {{ |acc⟩_q[3, (2 * bits) + 2 : 2)
+                    ⊗ |x⟩_q[(2 * bits) + 3, (3 * bits) + 3) }}
+    ensures    {{ |x⟩_q[3, (2 * bits) + 2 : 2)
+                    ⊗ |acc⟩_q[(2 * bits) + 3, (3 * bits) + 3) }}
+    outcomes   none
+    resource   { toffoli: 0, t: 0, clifford: 3 * bits, rot: 0, meas: 0,
+                 ops: 3 * bits, qubits: 2 * bits }
+

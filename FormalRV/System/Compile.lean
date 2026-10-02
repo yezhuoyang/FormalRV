@@ -171,9 +171,7 @@ def vFree (v : String) : IdxExpr → Prop
   --   IS `(c / 2^n) % 2`, so *"without these the entire DJ family is unlowerable"*).  Plain
   --   congruence here — occurrence is a syntactic question and every subterm is a position.
   | .div a b | .mod a b => vFree v a ∧ vFree v b
-  | .arr _ i => vFree v i
-
-  | .tableMax _ i => vFree v i
+  | .arr _ i | .tableMax _ i => vFree v i
   | .ifLt x y a b => vFree v x ∧ vFree v y ∧ vFree v a ∧ vFree v b
   | .recBand lo hi st => vFree v lo ∧ vFree v hi ∧ vFree v st
 
@@ -203,9 +201,7 @@ def powOK (v : String) : IdxExpr → Prop
   --   that it is *"a free array parameter … It is DATA, not a formula"* — so nothing syntactic
   --   bounds it as `e` grows.  `spanCapCore` leaves the whole node alone, which is sound only if its
   --   subscript cannot move with `v`.
-  | .arr _ i => vFree v i
-
-  | .tableMax _ i => vFree v i
+  | .arr _ i | .tableMax _ i => vFree v i
   -- ⚠ NEITHER CONSTRUCTOR IS CAPPED: a comparison can flip a branch and a register decode is not
   --   monotone in its indices, so both are left whole and every sub-expression must be free of `v`
   --   — the same regime as a table read (never written by the `.sysprog` grammar; here for the carrier).
@@ -476,6 +472,7 @@ def shift (t : IdxExpr) : SysProg → SysProg
   | .skip => .skip
   | .op o => .op { o with startAt := ⟨.add t o.startAt.value, o.startAt.unit⟩ }
   | .seq a b => .seq (shift t a) (shift t b)
+  | .guard records body => .guard records (shift t body)
   | .forRange v lo hi p body => .forRange v lo hi p (shift t body)
   -- ★ A CALL SHIFTS BY ITS START TIME AND ITS BODY IS UNTOUCHED, which is the whole point of a
   --   gadget: the callee is compiled ONCE at trip-relative offsets, and every call site places it
@@ -580,6 +577,7 @@ def opHold (d : Nat) : SysOpKind → Nat
   --   resource back - a bookkeeping write, one cycle.  A `seam` is a surgery and holds for
   --   a route's time; `inject_state` and `ppm_rotate` for a factory draw's.
   | .ppmRotate _ _ _ _ => holdCycles d
+  | .ppmRotateNeg _ _ _ _ => holdCycles d
   | .requestMagic _ => holdCycles d
   | .measure _ => d
   | .gate2q _ => d
@@ -591,6 +589,10 @@ def opHold (d : Nat) : SysOpKind → Nat
   --   every listing - and the reset is the most frequent operation in the machine, paid once
   --   per check per round.  Caught by `criticalPathFast P3 srTasks`, which moved off 6525.
   | .requestAncilla _ => allocHold d 1
+  -- This older compiler's positive-interval model charges bookkeeping one cycle. Actual R2
+  -- release events cost zero nanoseconds (`QParamSpecSys.opHoldNs`); no timing equality between
+  -- these models is asserted. `opHold_pos` below is only about this compiler model.
+  | .releaseAncilla _ => 1
   -- ⚠ SEAM 2, WIDENED — AND SAID PLAINLY RATHER THAN PAPERED OVER.  The VM's cost for these two is
   -- AFFINE IN THE OPERAND COUNT (`Machine.dur_of`: `base + per_qubit x n`), because bringing `n`
   -- qubits together, or resetting `n` of them, is not the job of doing it for two.  `opHold` is
@@ -612,9 +614,9 @@ def opHold (d : Nat) : SysOpKind → Nat
   --   and the span arithmetic are stated against it at the arities `schedStmt` emits; a physical
   --   lowering, which routes an ancilla together with up to four data qubits, must use `opHoldA`.
   | .decodeSyndrome _ => d
+  | .decodeSyndromeInput _ input => d + input.eval (fun (_ : String) ↦ 0)
   -- ⚠ ONE, NOT ZERO.  This read `0` — classical bookkeeping, no physical operation — and that is a
   -- ZERO-DURATION OCCUPANCY, the exact cheat `VM.Occ.OK` requires `0 < dur` to forbid and
-  | .decodeSyndromeInput _ input => d + input.eval (fun (_ : String) ↦ 0)
   -- `VM.zero_duration_hides_conflicts` exhibits: an interval of length 0 overlaps nothing, so a
   -- prover could hide every conflict by declaring it.  `opHold` fed `toTrace`, so the violation was
   -- one step from a `Trace` the ownership check would wave through.  Found by comparing this table
@@ -668,6 +670,7 @@ def lastEndAt (d : Nat) (env : String → Nat) : SysProg → Nat
   | .skip => 0
   | .op o => o.startAt.value.eval env + opHold d o.kind
   | .seq a b => max (lastEndAt d env a) (lastEndAt d env b)
+  | .guard _ body => lastEndAt d env body
   | .forRange _ _ _ _ _ => 0    -- loops are handled by `sched_forRange_ops_fit` below
   -- ⚠ ZERO, AND FOR A DIFFERENT REASON THAN THE LOOP ABOVE.  A loop's extent is recoverable here
   --   and is deliberately deferred; a CALL's is not recoverable at all, because this function has
@@ -784,6 +787,8 @@ def toTrace (d : Nat) : SysProg → (String → Nat) → VM.Trace
                      start := o.startAt.value.eval env,
                      dur := opHold d o.kind }]
   | .seq a b, env => toTrace d a env ++ toTrace d b env
+  -- Reserve every guarded operation; this is an occupancy over-approximation, not execution.
+  | .guard _ body, env => toTrace d body env
   | .forRange v lo hi per body, env =>
       -- ⚠ THE OFFSET USES THE ABSOLUTE LOOP INDEX, matching the VM's own expansion
       -- (`summary.collect_sites`: `base + Affine.of(0, {var: per})`, i.e. `per · v`).  Trip `v = i`
@@ -877,6 +882,7 @@ def noCapture (t : IdxExpr) : SysProg → Prop
   | .skip => True
   | .op _ => True
   | .seq a b => noCapture t a ∧ noCapture t b
+  | .guard _ body => noCapture t body
   | .forRange v _ _ _ body => vFree v t ∧ noCapture t body
   -- ★ A CALL BINDS NOTHING AT THE CALL SITE — its formals are bound INSIDE the gadget, which this
   --   node does not carry — so there is no variable here for `t` to be captured by.
@@ -894,6 +900,7 @@ theorem toTrace_shift (d : Nat) (t : IdxExpr) :
   --   unresolved call contributes no intervals, so shifting it commutes with `toTrace` for the
   --   uninteresting reason.  `sched` emits no calls; a caller must `resolve` first.
   | call nm args at' => intro env _; simp [shift, toTrace, VM.shift]
+  | guard records body ih => intro env hc; exact ih env hc
   | seq a b iha ihb =>
       intro env hc
       simp only [shift, toTrace, iha env hc.1, ihb env hc.2]
@@ -1061,6 +1068,7 @@ theorem progSyscalls_shift (t : IdxExpr) :
   | skip => intro _; rfl
   | op o => intro _; rfl
   | seq a b iha ihb => intro env; simp only [shift, SysProg.progSyscalls, iha, ihb]
+  | guard records body ih => intro env; exact ih env
   -- ⚠ Both sides are `0` — an unresolved call draws nothing, so shifting one preserves a figure
   --   that was never about the callee.  `SysProg.hasCall` is what makes that visible.
   | call nm args at' => intro _; rfl

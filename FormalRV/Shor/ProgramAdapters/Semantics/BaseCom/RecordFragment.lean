@@ -830,6 +830,7 @@ theorem dFragR_channel_dSemR (dim recBase : Nat) (hd : 0 < dim) :
               c_eval C (pureOf dim f) = rMass dim (dSemR aenv recBase off c env f) := by
   intro c
   induction c with
+  | cifPar _ _ _ _ _ _ => intro h; exact absurd h (by simp [dFragR])
   | skip =>
       intro _ aenv env off hs
       refine ⟨Com.cskip, rfl, fun f => ?_⟩
@@ -1077,6 +1078,7 @@ theorem dSemR_point_of_dDet (aenv : ArrEnv) (recBase : Nat) :
       dSemR aenv recBase off c env f = [((1 : ℝ), dSem aenv off c env f)] := by
   intro c
   induction c with
+  | cifPar _ _ _ _ _ _ => intro h; exact absurd h (by simp [dDet])
   | skip => intro _ off env f; rfl
   | X q => intro _ off env f; rfl
   | CX a b => intro _ off env f; rfl
@@ -1361,6 +1363,7 @@ is NARROWER than `dFrag` is unreachable from `dFrag c = true`. -/
 theorem dFrag_le_dFragR : ∀ c : Circ, dFrag c = true → dFragR c = true := by
   intro c
   induction c with
+  | cifPar _ _ _ _ _ _ => intro h; exact absurd h (by simp [dFrag])
   | skip => intro _; rfl
   | X q => intro _; rfl
   | CX a b => intro _; rfl
@@ -1482,6 +1485,7 @@ theorem dSafe_le_dSafeR (dim recBase : Nat) :
       dSafe dim off c env aenv → dSafeR dim recBase off c env aenv := by
   intro c
   induction c with
+  | cifPar _ _ _ _ _ _ => intro hr; exact absurd hr (by simp [recFree])
   | skip => intro _ off env aenv h; exact h
   | X q => intro _ off env aenv h; exact h
   | CX a b => intro _ off env aenv h; exact h
@@ -1525,13 +1529,13 @@ theorem dSafe_le_dSafeR (dim recBase : Nat) :
       have hr2 := (Bool.and_eq_true _ _).mp hr
       have hsplit : dSafe dim off aa env aenv ∧ dSafe dim off bb env aenv := by
         have h0 : (match isMz (Circ.seq aa bb) with
-                   | some q => off + q.eval env aenv < dim
+                   | some q => off = 0 ∧ off + q.eval env aenv < dim
                    | none =>
                      match isMx (Circ.seq aa bb) with
-                     | some q => off + q.eval env aenv < dim
+                     | some q => off = 0 ∧ off + q.eval env aenv < dim
                      | none =>
                        match isMxRz (Circ.seq aa bb) with
-                       | some (q, P) => off + q.eval env aenv < dim ∧ pSafe dim off P env aenv
+                       | some (q, P) => off = 0 ∧ off + q.eval env aenv < dim ∧ pSafe dim off P env aenv
                        | none => dSafe dim off aa env aenv ∧ dSafe dim off bb env aenv) := h
         rw [hmz, hmx, hmxrz] at h0
         exact h0
@@ -1590,6 +1594,7 @@ theorem dSafeRB_iff (dim recBase : Nat) :
       dSafeRB dim recBase off c env aenv = true ↔ dSafeR dim recBase off c env aenv := by
   intro c
   induction c with
+  | cifPar _ _ _ _ _ _ => intro off env aenv; simp [dSafeRB, dSafeR]
   | skip => intro off env aenv; simp [dSafeRB, dSafeR]
   | X _ => intro off env aenv; simp [dSafeRB, dSafeR]
   | CX _ _ => intro off env aenv; simp [dSafeRB, dSafeR, and_assoc]

@@ -267,7 +267,7 @@ segments (`orwRunwayAddK`: `k` adders at bases `sg*(2*gSep+3)`) was not expressi
 * ⚠ **`FormalRV/QParamSpecPPM/SpecParse.lean` IS UNTRACKED** — another lane's file. It has an
   exhaustive `namesK` match, so the `⊗` change required an arm there; it was added and verified
   (`lake env lean`, exit 0) but **left uncommitted** because the file is not mine to adopt.
-* ⚠ **A RENAME BREAKS HARDCODED SCRIPT LISTS.** Moving `30_MeasAdder.prog` needed FOUR referrers
+* ⚠ **A RENAME BREAKS HARDCODED SCRIPT LISTS.** Moving `MeasAdder.prog` needed FOUR referrers
   updated, two of them hardcoded path lists (`scripts/CompileAllProgs.lean:41`,
   `scripts/ProbeRecRegress.lean:27`). A glob would have needed none.
 

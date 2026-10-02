@@ -1,0 +1,18 @@
+spec ccModAddCleanGate:
+  ∀ x < N .
+    requires   0 < bits  ∧  0 < N  ∧  (2 * N) ≤ 2^bits  ∧  0 < cst  ∧  cst < N
+               ∧  (2 * bits) + 3 ≤ dim
+    assumes    {{ |0⟩_q[2] ⊗ |x⟩_q[3, (2 * bits) + 2 : 2)
+                    ⊗ |0⟩_q[4, (2 * bits) + 3 : 2) ⊗ |0⟩_q[1] }}
+    ensures    {{ |0⟩_q[2] ⊗ |(x + cst) % N⟩_q[3, (2 * bits) + 2 : 2)
+                    ⊗ |0⟩_q[4, (2 * bits) + 3 : 2) ⊗ |0⟩_q[1] }}
+    outcomes   none
+    resource   { toffoli: 8 * bits, t: 56 * bits,
+                 clifford: (16 * bits) + 3 + (2 * popc(bits, cst))
+                           + (4 * popc(bits, 2^bits - N))
+                           + (2 * popc(bits, 2^bits - cst)),
+                 rot: 0, meas: 0,
+                 ops: (24 * bits) + 3 + (2 * popc(bits, cst))
+                      + (4 * popc(bits, 2^bits - N))
+                      + (2 * popc(bits, 2^bits - cst)),
+                 qubits: (2 * bits) + 2 }

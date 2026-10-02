@@ -1,0 +1,4 @@
+gadget orwRunwayAddK[q: k * ((2 * gSep) + 3)](gSep, k):
+  for 0 ≤ j < k:
+    orwSegAdd(gSep, j) @ id()
+

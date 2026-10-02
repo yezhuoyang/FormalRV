@@ -28,12 +28,12 @@ Read the fully-conditional headline first, then its axiom-instantiated form:
 ## Naming
 
 Load-bearing audit vocabulary (Real/Faithful/Measured/Weld/…) is defined once in the repo-root
-[GLOSSARY.md](../../../GLOSSARY.md). Folder-specific convention: everything is in the flat
+[GLOSSARY.md](../../../docs/reference/GLOSSARY.md). Folder-specific convention: everything is in the flat
 `namespace FormalRV.SQIRPort` (the SQIR/Coq port), and the on-disk path was formerly the
 non-descriptive `Shor/Shor/Part1..4.lean`.
 
 ## Related
 
-- [../PostQFT/](../PostQFT/) — ideal inverse-QFT matrix and the discharged `QPE_MMI_correct` / `Shor_correct_var`.
-- [../OrderFinding/](../OrderFinding/) — the modular-multiplier eigenstates / orbit decomposition and the elementary totient bound this chain consumes.
+- [../PostQFT/](../PostQFT) — ideal inverse-QFT matrix and the discharged `QPE_MMI_correct` / `Shor_correct_var`.
+- [../OrderFinding/](../OrderFinding) — the modular-multiplier eigenstates / orbit decomposition and the elementary totient bound this chain consumes.
 - [../README.md](../README.md) — the `FormalRV.Shor` layer overview (headline theorems, worked `7ˣ mod 15` example, status).

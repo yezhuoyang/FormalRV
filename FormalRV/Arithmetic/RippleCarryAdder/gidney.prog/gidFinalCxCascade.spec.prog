@@ -1,0 +1,9 @@
+spec gidFinalCxCascade:
+  ∀ a < 2^n . ∀ b < 2^n .
+    requires   0 < n  ∧  (3 * n) + 2 ≤ dim
+    assumes    {{ |a⟩_q[0, 3*n : 3) ⊗ |b⟩_q[1, 3*n + 1 : 3) }}
+    ensures    {{ |a⟩_q[0, 3*n : 3) ⊗ |xorN(n, a, b)⟩_q[1, 3*n + 1 : 3) }}
+    outcomes   none
+    resource   { toffoli: 0, t: 0, clifford: n, rot: 0, meas: 0, ops: n,
+                 qubits: 2 * n }
+

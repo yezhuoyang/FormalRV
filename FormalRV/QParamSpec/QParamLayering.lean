@@ -11,7 +11,7 @@
   ⚠⚠ **THAT IS NOT A GAP IN COVERAGE, IT IS A VACUITY FACTORY.**  A `.prog` file could write
   `toffdepth: 0` for a program with a thousand Toffoli layers and every gate in the tree would stay
   green, because the obligation for that key IS `True`.  Five of the ten keys were unfalsifiable,
-  which is why `FormalRV/Examples/Grover/Grover.prog`'s first `resource` line deliberately carried only
+  which is why `FormalRV/Examples/Grover/GroverLegacy.prog`'s first `resource` line deliberately carried only
   the five `Cost` ones.
 
   ## WHAT IS ADDED, AND WHAT IS STILL HONESTLY MISSING
@@ -28,7 +28,7 @@
 
   * `width:` — §7 means MAX LAYER WIDTH over all operations.  `Layering.maxLayerWidth` is
     documented as *"the widest batch of simultaneously-executable **Toffolis**"* — a DIFFERENT
-    metric with the same name.  `FormalRV/QParamSpec/QParam/10_DJ.prog` writes `width: n + 1` (all-gate) while Grover
+    metric with the same name.  `FormalRV/QParamSpec/QParam/DJ.prog` writes `width: n + 1` (all-gate) while Grover
     proves `maxLayerWidth ≤ 1` (Toffoli-only); binding one to the other would be a silent
     reinterpretation, so neither is wired here.
   * `ops:` — no shipped function counts total operations.

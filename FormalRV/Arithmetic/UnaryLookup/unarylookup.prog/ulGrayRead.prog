@@ -1,0 +1,2 @@
+gadget ulGrayRead[q: max((2 * w) + 1, posBase + (posStride * W))](w, W, posBase, posStride, tOff):
+  ulGrayWalk(w, 0, 0, 0, W, posBase, posStride, tOff) @ id()

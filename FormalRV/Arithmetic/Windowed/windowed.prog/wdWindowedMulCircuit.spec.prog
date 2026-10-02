@@ -1,0 +1,21 @@
+spec wdWindowedMulCircuit:
+  ∀ acc < 2^bits . ∀ y < 2^(numWin * w) .
+    requires   0 < w  ∧  0 < bits
+               ∧  (∀ m < numWin * 2^w . T[tOff + m] < 2^bits)
+               ∧  (2 * w) + (2 * bits) + 2 + (numWin * w) ≤ dim
+    assumes    {{ |1⟩_q[0] ⊗ |0⟩_q[1, 2 * w : 2) ⊗ |0⟩_q[2, (2 * w) + 1 : 2)
+                    ⊗ |0⟩_q[1 + (2 * w)]
+                    ⊗ |acc⟩_q[2 + (2 * w), 1 + (2 * w) + (2 * bits) : 2)
+                    ⊗ |0⟩_q[3 + (2 * w), (2 * w) + (2 * bits) + 2 : 2)
+                    ⊗ |y⟩_q[(2 * w) + (2 * bits) + 2, (2 * w) + (2 * bits) + 2 + (numWin * w)) }}
+    ensures    {{ |1⟩_q[0] ⊗ |0⟩_q[1, 2 * w : 2) ⊗ |0⟩_q[2, (2 * w) + 1 : 2)
+                    ⊗ |0⟩_q[1 + (2 * w)]
+                    ⊗ |(acc + winSum(numWin, w, y, tOff)) % 2^bits⟩_q[2 + (2 * w), 1 + (2 * w) + (2 * bits) : 2)
+                    ⊗ |0⟩_q[3 + (2 * w), (2 * w) + (2 * bits) + 2 : 2)
+                    ⊗ |y⟩_q[(2 * w) + (2 * bits) + 2, (2 * w) + (2 * bits) + 2 + (numWin * w)) }}
+    outcomes   none
+    resource   { toffoli: numWin * ((4 * w * 2^w) + (2 * bits)),
+                 t: numWin * ((28 * w * 2^w) + (14 * bits)),
+                 clifford: Σ j < numWin . ((2 * readCliff(w, bits, tOff + (j * 2^w))) + (4 * bits) + (2 * w)),
+                 rot: 0, meas: 0 }
+

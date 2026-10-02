@@ -1,0 +1,4 @@
+gadget ccMAJ[q: a + b + cw + 1](a, b, cw):
+  CX(cw, b)
+  CX(cw, a)
+  CCX(a, b, cw)

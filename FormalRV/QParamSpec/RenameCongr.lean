@@ -3,8 +3,8 @@
 
   ★★★★★★ WHY THIS EXISTS.  `DefEnvCongr` closed "two artifacts, two `DefEnv`s, one proof".  It does
   NOT close "two artifacts, one gadget, two SPELLINGS of a parameter", and that is the shape the
-  GE2021 ⇄ Lookup transport actually has: `40_Lookup.prog` calls the control wire `ctlW`, and
-  `60_GE2021.prog` calls it `ctrl`.  The two `assumes`/`ensures` are otherwise IDENTICAL —
+  GE2021 ⇄ Lookup transport actually has: `Lookup.prog` calls the control wire `ctlW`, and
+  `GE2021.prog` calls it `ctrl`.  The two `assumes`/`ensures` are otherwise IDENTICAL —
   character for character — but they are different `SExpr` ASTs, so no CONTEXT congruence can
   relate them.
 
@@ -273,6 +273,8 @@ def Band.rename (a b : String) : Band → Band
   | .strided sp lo hi s =>
       .strided sp (SExpr.rename a b lo) (SExpr.rename a b hi) (SExpr.rename a b s)
   | .one sp e           => .one sp (SExpr.rename a b e)
+  | .mapped sp v n p    => .mapped sp (if v = a then b else v)
+      (SExpr.rename a b n) (SExpr.rename a b p)
 
 def Writer.rename (a b : String) : Writer → Writer
   | .ketE e bd       => .ketE (SExpr.rename a b e) (Band.rename a b bd)
@@ -312,6 +314,14 @@ theorem band_wires_rename (de : DefEnv) (a b : String) (hde : DefEnvFresh de [a,
   | one sp e =>
       simp only [Band.varsOf] at hbd
       simp only [Band.rename, Band.wires, Ctx.recBase, h.off.rbase, E e hbd fuel c1 c2 h]
+  | mapped sp v n p =>
+      simp only [Band.varsOf, List.mem_cons, List.mem_append, not_or] at hbd
+      have hp : ∀ z : ℂ,
+          SExpr.evalF de fuel (c1.withVar (if v = a then b else v) z) (SExpr.rename a b p) =
+            SExpr.evalF de fuel (c2.withVar v z) p :=
+        fun z ↦ E p hbd.2.2 fuel _ _ (h.bind v (fun hc ↦ hbd.1 hc.symm) z)
+      simp only [Band.rename, Band.wires, Ctx.recBase, h.off.rbase,
+        E n hbd.2.1 fuel c1 c2 h, hp]
 
 /-- ★★★★ **AND SO DOES A RENAMED WRITER.** -/
 theorem writer_wires_rename (de : DefEnv) (a b : String) (hde : DefEnvFresh de [a, b]) :
@@ -437,8 +447,8 @@ theorem assertion_toVec_rename (de : DefEnv) (a b : String) (hde : DefEnvFresh d
 name reads `0`, silently — every arm of §2 and §3 would hold and none of them would mean anything.
 So the witnesses below pin the VALUE, and pin it at the two names this file exists for.
 
-★ The two contexts are the real situation: `40_Lookup.prog` binds the control wire as `ctlW`,
-`60_GE2021.prog` binds the same wire as `ctrl`. -/
+★ The two contexts are the real situation: `Lookup.prog` binds the control wire as `ctlW`,
+`GE2021.prog` binds the same wire as `ctrl`. -/
 
 /-- Lookup's spelling. -/
 def cLK : Ctx := { (default : Ctx) with vars := [("ctlW", (7 : ℂ))] }

@@ -769,24 +769,27 @@ theorem toPPMPending_isPauli :
   | forRange v lo hi b _ =>
       intro _ pend hp t p' h
       simp only [Circ.toPPMPending] at h
-      split at h
-      · simp at h
-      · simp only [Option.map_eq_some_iff] at h
-        obtain ⟨_, _, hr⟩ := h; cases hr; exact PendingRun.emptyAt_isPauli _
+      split at h <;> try contradiction
+      split at h <;> try contradiction
+      split at h <;> try contradiction
+      simp only [Option.map_eq_some_iff] at h
+      obtain ⟨_, _, hr⟩ := h; cases hr; exact PendingRun.emptyAt_isPauli _
   | forRangeH v lo hi b _ =>
       intro _ pend hp t p' h
       simp only [Circ.toPPMPending] at h
-      split at h
-      · simp at h
-      · simp only [Option.map_eq_some_iff] at h
-        obtain ⟨_, _, hr⟩ := h; cases hr; exact PendingRun.emptyAt_isPauli _
+      split at h <;> try contradiction
+      split at h <;> try contradiction
+      split at h <;> try contradiction
+      simp only [Option.map_eq_some_iff] at h
+      obtain ⟨_, _, hr⟩ := h; cases hr; exact PendingRun.emptyAt_isPauli _
   | forRangeDown v hi b _ =>
       intro _ pend hp t p' h
       simp only [Circ.toPPMPending] at h
-      split at h
-      · simp at h
-      · simp only [Option.map_eq_some_iff] at h
-        obtain ⟨_, _, hr⟩ := h; cases hr; exact PendingRun.emptyAt_isPauli _
+      split at h <;> try contradiction
+      split at h <;> try contradiction
+      split at h <;> try contradiction
+      simp only [Option.map_eq_some_iff] at h
+      obtain ⟨_, _, hr⟩ := h; cases hr; exact PendingRun.emptyAt_isPauli _
   | ite p' x y _ _ =>
       intro _ pend hp t pp h
       simp only [Circ.toPPMPending] at h
@@ -933,6 +936,8 @@ theorem toPPMPending_denote {aenv : ArrEnv} :
       simp only [Circ.toPPMPending] at h
       split at h
       · simp at h
+      split at h <;> try contradiction
+      split at h <;> try contradiction
       simp only [Option.map_eq_some_iff] at h
       obtain ⟨rb, hrb, hr⟩ := h; cases hr
       refine barrier env pend _ _ s (fun u => ?_)
@@ -949,6 +954,8 @@ theorem toPPMPending_denote {aenv : ArrEnv} :
       simp only [Circ.toPPMPending] at h
       split at h
       · simp at h
+      split at h <;> try contradiction
+      split at h <;> try contradiction
       simp only [Option.map_eq_some_iff] at h
       obtain ⟨rb, hrb, hr⟩ := h; cases hr
       refine barrier env pend _ _ s (fun u => ?_)
@@ -965,6 +972,8 @@ theorem toPPMPending_denote {aenv : ArrEnv} :
       simp only [Circ.toPPMPending] at h
       split at h
       · simp at h
+      split at h <;> try contradiction
+      split at h <;> try contradiction
       simp only [Option.map_eq_some_iff] at h
       obtain ⟨rb, hrb, hr⟩ := h; cases hr
       refine barrier env pend _ _ s (fun u => ?_)

@@ -1,0 +1,15 @@
+use ../RippleCarryAdder/gidney.prog
+
+params  bits, N, cst, ctl, flag
+
+define revN(n, x) = Σ i < n . bit(x, i) * 2^((n - 1) - i)
+
+define ltI(a, b)      = if a < b then 1 else 0
+define addCliff(n, c) = ((8 * n) - 6) + (2 * popc(n, c))
+define addOps(n, c)   = ((10 * n) - 6) + (2 * popc(n, c))
+
+define ctrlCliff(n, N, c) = addCliff(n, c) + addCliff(n, (2^n) - N) + addCliff(n, N) + addCliff(n, (2^n) - c) + addCliff(n, c) + 1
+define ctrlOps(n, N, c)   = addOps(n, c) + addOps(n, (2^n) - N) + addOps(n, N) + addOps(n, (2^n) - c) + addOps(n, c) + 3
+
+define popc(n, x) = Σ b < n . bit(x, b)
+

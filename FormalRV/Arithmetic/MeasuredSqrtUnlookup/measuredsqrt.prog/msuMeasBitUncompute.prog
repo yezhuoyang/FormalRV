@@ -1,0 +1,7 @@
+gadget msuMeasBitUncompute[q: dim, c: cb + 1](pos, w1, w2, base, tOff, cb):
+  H(pos)
+  measure pos ↦ c[cb]
+  when c[cb]:
+    phPhaseupSkeleton(w1, w2, base, tOff) @ id()
+    X(pos)
+

@@ -4,7 +4,7 @@
 
   ## WHY THIS FILE EXISTS
 
-  `70_Gidney2025.prog` ships TWO measured adders:
+  `Gidney2025.prog` ships TWO measured adders:
 
       gidneyAddMeasured(n, cb) = gidneyForward(n)      ; finalCxCascade(n) ; gidneyMeasReverse(n, cb)
       gidneyAddNoCarry (n, cb) = gidneyForwardProp(n-1); finalCxCascade(n) ; <propagation reverse>
@@ -98,7 +98,7 @@ theorem cascade_post_update_carry (n k : Nat) (v : Bool) (f : Nat → Bool) :
 /-! ## §2 ★★★★★★★ THE CANCELLATION, ON POST-STATES
 
 The carry-free composition and the carry-computing one agree at every non-carry position.  This is
-the statement `70_Gidney2025.prog` validates numerically. -/
+the statement `Gidney2025.prog` validates numerically. -/
 
 theorem noCarry_post_eq_full_post (n : Nat) (f : Nat → Bool) (q : Nat)
     (hq : ∀ m, q ≠ carry_idx m) :
@@ -153,7 +153,7 @@ theorem noCarry_post_eq_full_post (n : Nat) (f : Nat → Bool) (q : Nat)
 with its unitary counterpart off the carry band, so §2 transfers with two rewrites. -/
 
 /-- ★★★★★★★ **THE CARRY-FREE MEASURED ADDER AGREES WITH THE CARRY-COMPUTING ONE** at every
-    read/target wire — `70_Gidney2025.prog:1658`'s numerically-checked claim, at every width. -/
+    read/target wire — `Gidney2025.prog:1658`'s numerically-checked claim, at every width. -/
 theorem measNoCarry_eq_measFull (n : Nat) (f : Nat → Bool) (q : Nat)
     (hq : ∀ m, q ≠ carry_idx m) :
     EGate.applyNat (gidneyMeasPropReverse (n + 1))

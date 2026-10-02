@@ -1,0 +1,2 @@
+gadget ulPrefixStep[q: (2 * i) + 3](i):
+  CCX((2 * i), (2 * i) + 1, (2 * i) + 2)

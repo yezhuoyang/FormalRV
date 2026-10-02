@@ -1,0 +1,9 @@
+spec ulPrefixComputeUncompute:
+  ∀ a < 2^n .
+    requires   0 < n  ∧  (2 * n) + 1 ≤ dim
+    assumes    {{ |1⟩_q[0] ⊗ |a⟩_q[1, 2 * n : 2) ⊗ |0⟩_q[2, (2 * n) + 1 : 2) }}
+    ensures    {{ |1⟩_q[0] ⊗ |a⟩_q[1, 2 * n : 2) ⊗ |0⟩_q[2, (2 * n) + 1 : 2) }}
+    outcomes   none
+    resource   { toffoli: 2 * n, t: 14 * n, clifford: 0, rot: 0, meas: 0,
+                 ops: 2 * n, qubits: (2 * n) + 1 }
+

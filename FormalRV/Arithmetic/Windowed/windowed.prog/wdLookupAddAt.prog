@@ -1,0 +1,4 @@
+gadget wdLookupAddAt[q: dim](w, W, bits, qStart, tOff):
+  ulMultiIteration(w, W, qStart + 2, 2, tOff) @ id()
+  ccAdder(bits, qStart) @ id()
+  ulMultiIteration(w, W, qStart + 2, 2, tOff) @ id()

@@ -1,0 +1,2 @@
+gadget mrGidneyBackend[q: max((3 * bits) + 5, max(ctl + 1, flag + 1))](bits, N, cst, ctl, flag):
+  maCtrlModAddConst(bits, N, cst, ctl, flag) @ id()

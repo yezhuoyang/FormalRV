@@ -1,7 +1,7 @@
 /-
   # `measAdder` — THE PROGRAM ROW, AND THE TEXT IS NOT THE PARSE
 
-  `30_MeasAdder.prog`'s last unbound row is a `program` block, and `CorpusArithResourceMeasParam`
+  `MeasAdder.prog`'s last unbound row is a `program` block, and `CorpusArithResourceMeasParam`
   §0c deferred it with:
 
   > `measAdder` … is NOT statable as a row: it is a `program` block, and `prog_env` binds GADGETS
@@ -52,9 +52,9 @@ open FormalRV.QParamSpec.CorpusArithResourceMeasParam (mmG mmGD gam_cost)
 
 /-! ## §1 THE PROGRAM'S CIRCUIT AND ITS SPEC BLOCK -/
 
-prog_def maProgC from "FormalRV/Examples/MeasAdder/30_MeasAdder.prog"
+prog_def maProgC from "FormalRV/Examples/MeasAdder/MeasAdder.prog"
 
-qparmspec_def maR from "FormalRV/Examples/MeasAdder/30_MeasAdder.prog" for "measAdder"
+qparmspec_def maR from "FormalRV/Examples/MeasAdder/MeasAdder.prog" for "measAdder"
 
 /-- ⚠⚠⚠ **THE PARSE, PINNED.**  The text writes `gidneyAddMeasured(n, 0)`; the CIRCUIT carries
     `3*n`.  Read the header for why that matters. -/

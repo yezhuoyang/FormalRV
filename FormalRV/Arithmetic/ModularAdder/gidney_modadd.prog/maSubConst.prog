@@ -1,0 +1,2 @@
+gadget maSubConst[q: 3*bits + 2](bits, N):
+  maAddConst(bits, (2^bits) - N) @ id()

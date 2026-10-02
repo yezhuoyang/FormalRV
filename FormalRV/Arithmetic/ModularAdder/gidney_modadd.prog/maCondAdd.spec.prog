@@ -1,0 +1,11 @@
+spec maCondAdd:
+  ∀ x < 2^bits . ∀ d < 2 .
+    requires   2 ≤ bits  ∧  (3 * bits) + 2 ≤ flag  ∧  flag < dim
+    assumes    {{ |0⟩_q[0, 3*bits : 3) ⊗ |x⟩_q[1, 3*bits + 1 : 3)
+                    ⊗ |0⟩_q[2, 3*bits + 2 : 3) ⊗ |d⟩_q[flag] }}
+    ensures    {{ |0⟩_q[0, 3*bits : 3) ⊗ |(x + (d * N)) % 2^bits⟩_q[1, 3*bits + 1 : 3)
+                    ⊗ |0⟩_q[2, 3*bits + 2 : 3) ⊗ |d⟩_q[flag] }}
+    outcomes   none
+    resource   { toffoli: 2 * bits, t: 14 * bits, clifford: addCliff(bits, N),
+                 rot: 0, meas: 0, ops: addOps(bits, N) }
+

@@ -1,0 +1,11 @@
+spec gidInteriorRevPatched:
+  ∀ p < 2 . ∀ r < 2 . ∀ s < 2 . ∀ cy < 2 . ∀ u < 2 . ∀ v < 2 .
+    requires   1 ≤ i  ∧  (3 * i) + 5 ≤ dim
+    assumes    {{ |p⟩_q[3*i - 1] ⊗ |r⟩_q[3*i] ⊗ |s⟩_q[3*i + 1] ⊗ |cy⟩_q[3*i + 2]
+                    ⊗ |u⟩_q[3*i + 3] ⊗ |v⟩_q[3*i + 4] }}
+    ensures    {{ |p⟩_q[3*i - 1] ⊗ |r⟩_q[3*i] ⊗ |s⟩_q[3*i + 1]
+                    ⊗ |((cy ⊕ p) ⊕ (r * s)) ⊕ r⟩_q[3*i + 2]
+                    ⊗ |u ⊕ cy⟩_q[3*i + 3] ⊗ |v ⊕ cy⟩_q[3*i + 4] }}
+    outcomes   none
+    resource   { toffoli: 1, t: 7, clifford: 4, rot: 0, meas: 0, ops: 5, qubits: 6 }
+

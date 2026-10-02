@@ -1,0 +1,5 @@
+powerproduct.prog
+pplConstantWrite.prog
+pplWordFanout.prog
+pplConstantWrite.spec.prog
+pplWordFanout.spec.prog

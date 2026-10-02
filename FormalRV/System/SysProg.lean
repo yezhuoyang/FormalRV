@@ -196,7 +196,7 @@ inductive SysOpKind where
   no service axis and moves no data; it exists so the VM and the prover learn WHEN an ancilla stops
   being live.  Without it `peakLive` can only ever go up: `consumes` left the grammar by the owner's
   ruling, so the only closing event this layer could infer was a `measure`, and MEASURED on
-  `60_GE2021` that retires 27,422 of 95,756 allocated qubits — **71% of allocations were never
+  `GE2021` that retires 27,422 of 95,756 allocated qubits — **71% of allocations were never
   closed**, so `peak_qubits` was the TOTAL EVER ALLOCATED wearing the name of a peak.
 
   ★ A DECLARATION IS NEEDED BECAUSE THIS IR IS SSA BY DECISION: `compiler/lib/rules2.ml` —
@@ -227,6 +227,8 @@ inductive SysOpKind where
   its factory demand, its time and its decoder load stated SEPARATELY because a schedule
   needs all three. -/
   | ppmRotate (exp magic rounds bits : IdxExpr)
+  /-- Negative rotation, retaining the emitted `-pi/2^e` angle. -/
+  | ppmRotateNeg (exp magic rounds bits : IdxExpr)
   /-- `request_magic  state=|T>` — the factory delivers one distilled state onto the logical
   patch this instruction names.
 
@@ -247,6 +249,9 @@ inductive SysOpKind where
   ★ `state` IS A CODE HERE AND A NAME IN THE ARTIFACT (`|T>`, `|CCZ>`), exactly as `basis` is. -/
   | requestMagic (state : Nat)
   | decodeSyndrome (rounds : IdxExpr)
+  /-- One atomic decoder job with an explicit positive input-transfer interval, in ns.
+  Compute follows transfer and takes the machine's decoder latency. -/
+  | decodeSyndromeInput (rounds inputNs : IdxExpr)
   | pauliFrameUpdate
   /-- **★★★ IDLE SYNDROME EXTRACTION — `patches` LOGICAL QUBITS, `rounds` ROUNDS, ONE LINE.**
 
@@ -254,7 +259,7 @@ inductive SysOpKind where
   SAYS `extract`.**  A patch holding data between operations is still measured every round and still
   occupies a decoder lane — that is what keeping it alive MEANS.  Without this constructor a
   listing's decoder demand is the count of its EXPLICIT decodes, which under-reports the real figure
-  by the live-patch count: `20_Grover` holds ~76 patches live and reported `peak_decoders: 1`.
+  by the live-patch count: `Grover` holds ~76 patches live and reported `peak_decoders: 1`.
 
   ★ **IT EXISTS ONLY AT THIS LAYER, AND THAT IS THE DESIGN.**  At the QEC layer an `extract` is
   inserted deliberately, for a lattice-surgery seam, because that layer cannot express parallelism —
@@ -465,7 +470,7 @@ structure SysOp where
 
   ⚠⚠ UNTIL NOW A `request_magic` NAMED ONLY ITS OUTPUT PATCH, so a distillery cost a listing ZERO
   space.  At `Machine.factoryTilesEach = 91` tiles of `code.n = 9` qubits that is **819 qubits per
-  concurrent draw**, against a whole-program `peak_qubits` of 108 on `60_GE2021`: the factory does
+  concurrent draw**, against a whole-program `peak_qubits` of 108 on `GE2021`: the factory does
   not adjust the qubit count, it dominates it.
 
   ★ SEPARATE FROM `qubits`, NOT FOLDED INTO IT, because the two have different LIFETIMES — the
@@ -485,6 +490,8 @@ inductive SysProg where
   | seq (a b : SysProg)
   /-- `for v in lo ..< hi every period do body` — the body is ONE block at any trip count. -/
   | forRange (v : String) (lo hi : IdxExpr) (period : Time) (body : SysProg)
+  /-- Execute the body when every named runtime record band has true XOR parity. -/
+  | guard (records : List RecordBand) (body : SysProg)
   /-- **`@t  call g(e₁, …, e_k)` — A CALL, BY NAME, AT A TIME.**
 
   ⚠⚠⚠ **THE BODY IS NOT IN THIS NODE, AND THAT IS THE WHOLE POINT.**
@@ -498,7 +505,7 @@ inductive SysProg where
 
   That failure is not hypothetical at THIS layer — it is the corpus this constructor exists to
   retire.  `QParamSys/ExampleCorpus.lean` recorded it: *"THE LISTINGS ARE FULLY UNROLLED.
-  `60_GE2021.sysprog` is 9,361 lines"*, which is exactly what `SysProg.pretty` was built to prevent,
+  `GE2021.sysprog` is 9,361 lines"*, which is exactly what `SysProg.pretty` was built to prevent,
   and `sys_def` could not bind the two largest listings at all because an 18,699-node `seq` spine
   overflows the elaborator's stack.  A listing that keeps its calls is a few hundred nodes at every
   scale.
@@ -574,18 +581,20 @@ def gate1qName : Nat → String
   | 1 => "S"
   | 2 => "X"
   | 3 => "Z"
+  | 4 => "Sdg"
   | n => "g1q" ++ toString n
 
 def gate2qName : Nat → String
   | 0 => "CNOT"
   | 1 => "CZ"
+  | 2 => "CY"
   | n => "g2q" ++ toString n
 
 /-- The inverse tables, so the printed name reads back.  ⚠ Kept beside the forward ones: a name
 table and its inverse in different files is how a printer and a reader come to disagree. -/
 def gate1qId (g : String) : Option Nat :=
   match g with
-  | "H" => some 0 | "S" => some 1 | "X" => some 2 | "Z" => some 3
+  | "H" => some 0 | "S" => some 1 | "X" => some 2 | "Z" => some 3 | "Sdg" => some 4
   -- ⚠ THE FALLBACK NAME MUST READ BACK TOO.  `gate1qName` prints `g1q7` for an id with no name, and
   --   a printer whose fallback the reader rejects makes the round-trip fail on exactly the gates
   --   nobody thought about — which is where it matters.
@@ -593,7 +602,7 @@ def gate1qId (g : String) : Option Nat :=
 
 def gate2qId (g : String) : Option Nat :=
   match g with
-  | "CNOT" => some 0 | "CZ" => some 1
+  | "CNOT" => some 0 | "CZ" => some 1 | "CY" => some 2
   | _ => if g.startsWith "g2q" then ((g.drop 3).toString).toNat? else none
 
 /-- The BASIS IS NAMED, NOT NUMBERED.  `basis=1` required a reader to know a convention
@@ -634,8 +643,13 @@ def SysOpKind.pretty : SysOpKind → String
   | .ppmRotate e m r b =>
       "ppm_rotate  angle=pi/2^" ++ e.pretty ++ "  magic=" ++ m.pretty
         ++ "  rounds=" ++ r.pretty ++ "  bits=" ++ b.pretty
+  | .ppmRotateNeg e m r b =>
+      "ppm_rotate  angle=-pi/2^" ++ e.pretty
+        ++ "  magic=" ++ m.pretty ++ "  rounds=" ++ r.pretty ++ "  bits=" ++ b.pretty
   | .requestMagic s => "request_magic  state=" ++ magicStateName s
   | .decodeSyndrome r => "decode_syndrome  rounds=" ++ r.pretty
+  | .decodeSyndromeInput r input => "decode_syndrome  rounds=" ++ r.pretty ++
+      "  input_ns=" ++ input.pretty ++ " ns"
   | .pauliFrameUpdate => "pauli_frame_update"
   | .idleExtract p r => "idle_extract  patches=" ++ p.pretty ++ "  rounds=" ++ r.pretty
 
@@ -708,6 +722,8 @@ def SysProg.prettyAt (ind : Nat) : SysProg → String
   | .skip => indent ind ++ "skip"
   | .op o => indent ind ++ o.pretty
   | .seq a b => prettyAt ind a ++ "\n" ++ prettyAt ind b
+  | .guard records body =>
+      indent ind ++ "when " ++ fmtBands records ++ ":\n" ++ prettyAt (ind + 2) body
   | .forRange v lo hi period body =>
       -- ★ THE `.prog` FORM, not `..<`.  `QParamSpec/Parser.lean`'s grammar table records the
       --   decision -- "`..<` is gone; BOTH bounds are always written" -- and the corpus writes
@@ -758,6 +774,7 @@ def SysProg.nodes : SysProg → Nat
   | .op _ => 1
   | .seq a b => 1 + a.nodes + b.nodes
   | .forRange _ _ _ _ b => 1 + b.nodes
+  | .guard _ b => 1 + b.nodes
   | .call _ _ _ => 1
 
 /-- **★★ THE ANTI-VACUITY COMPANION FOR EVERY COST COLUMN OVER A `SysProg`.**
@@ -778,6 +795,7 @@ def SysProg.hasCall : SysProg → Bool
   | .op _ => false
   | .seq a b => hasCall a || hasCall b
   | .forRange _ _ _ _ b => hasCall b
+  | .guard _ b => hasCall b
   | .call _ _ _ => true
 
 /-- The names a program calls, in order — what a listing must declare a `gadget` block for. -/
@@ -786,6 +804,7 @@ def SysProg.callNames : SysProg → List String
   | .op _ => []
   | .seq a b => callNames a ++ callNames b
   | .forRange _ _ _ _ b => callNames b
+  | .guard _ b => callNames b
   | .call nm _ _ => [nm]
 
 /-- **★★ THE LISTING DOES NOT GROW WITH THE PARAMETERS.**  A loop prints its body once, so the same
@@ -806,7 +825,7 @@ theorem nodes_independent_of_bounds (v : String) (lo hi lo' hi' : IdxExpr) (peri
 /-- **★★ A CALL IS ONE NODE, WHATEVER THE CALLEE IS.**
 
 This is the parametricity claim for gadgets stated arithmetically, and it is the property the shipped
-corpus did not have: `60_GE2021.sysprog` was 9,361 fully-unrolled lines because a call site carried
+corpus did not have: `GE2021.sysprog` was 9,361 fully-unrolled lines because a call site carried
 its callee's body.  The two sides here name DIFFERENT gadgets with DIFFERENT arities and the count is
 the same, so the size of a listing cannot depend on what its gadgets contain. -/
 theorem call_is_one_node (nm nm' : String) (args args' : List IdxExpr) (t t' : Time) :
@@ -835,7 +854,7 @@ theorem hasCall_forRange (v : String) (lo hi : IdxExpr) (p : Time) (b : SysProg)
 `prettyAt` descends once per `seq` node, and a listing is one `seq` node per instruction.  At 9,350
 instructions it exhausts the stack — `libc++abi: deep recursion was detected at 'interpreter'`, with
 a 9,000-frame trace and no hint which of the walks over a listing was at fault.  That is not an
-edge case: `60_GE2021.sysprog` is the largest artifact in the corpus and the one whose numbers
+edge case: `GE2021.sysprog` is the largest artifact in the corpus and the one whose numbers
 matter most, so the printer failed exactly where it was needed.
 
 ⚠ **`prettyAt` IS NOT REWRITTEN, AND THAT IS DELIBERATE.**
@@ -859,6 +878,8 @@ where
     | (ind, .skip) :: rest => go rest ((indent ind ++ "skip") :: acc)
     | (ind, .op o) :: rest => go rest ((indent ind ++ o.pretty) :: acc)
     | (ind, .seq a b) :: rest => go ((ind, a) :: (ind, b) :: rest) acc
+    | (ind, .guard records body) :: rest =>
+        go ((ind + 2, body) :: rest) ((indent ind ++ "when " ++ fmtBands records ++ ":") :: acc)
     | (ind, .forRange v lo hi period body) :: rest =>
         go ((ind + 2, body) :: rest)
            ((indent ind ++ "for " ++ lo.pretty ++ " <= " ++ v ++ " < " ++ hi.pretty
@@ -885,7 +906,7 @@ def opSyscalls : SysOpKind → Nat
   -- figure.  The VM's `SYSCALLS` set excludes them for the same reason.
   | .route => 0
   | .requestMagic _ => 1
-  | .decodeSyndrome _ => 1
+  | .decodeSyndrome _ | .decodeSyndromeInput _ _ => 1
   | .gate1q _ => 0
   | .gate2q _ => 0
   | .measure _ => 0
@@ -903,6 +924,7 @@ def opSyscalls : SysOpKind → Nat
   --   instruction for the same reason `idle_extract` is: the figure is an `IdxExpr` and this
   --   column is a `Nat`.  The per-state number is the resource walk's, at a parameter point.
   | .ppmRotate _ _ _ _ => 1
+  | .ppmRotateNeg _ _ _ _ => 1
 
 /-- Logical patches an operation brings ONLINE.
 
@@ -920,6 +942,7 @@ def opLogicalQubits : SysOpKind → Nat
 /-- Syndrome rounds one call runs, at code `C`.  ⚠ THE CODE ENTERS HERE and nowhere else. -/
 def opRounds (C : CodeSpec) (env : String → Nat) : SysOpKind → Nat
   | .decodeSyndrome r => r.eval env
+  | .decodeSyndromeInput r _ => r.eval env
   | .gate2q _ => C.roundsPerLogicalOp
   | _ => 0
 
@@ -935,6 +958,8 @@ def progSyscalls (env : String → Nat) : SysProg → Nat
   | .skip => 0
   | .op o => opSyscalls o.kind
   | .seq a b => progSyscalls env a + progSyscalls env b
+  -- Static demand reserves the enabled branch; no runtime record is assumed false.
+  | .guard _ body => progSyscalls env body
   | .forRange v lo hi _ body =>
       Resource.sumOver (lo.eval env) (hi.eval env - lo.eval env)
         (fun i => progSyscalls (upd env v i) body)
@@ -944,6 +969,7 @@ def progRounds (C : CodeSpec) (env : String → Nat) : SysProg → Nat
   | .skip => 0
   | .op o => opRounds C env o.kind
   | .seq a b => progRounds C env a + progRounds C env b
+  | .guard _ body => progRounds C env body
   | .forRange v lo hi _ body =>
       Resource.sumOver (lo.eval env) (hi.eval env - lo.eval env)
         (fun i => progRounds C (upd env v i) body)
@@ -953,6 +979,7 @@ def progLogicalQubits (env : String → Nat) : SysProg → Nat
   | .skip => 0
   | .op o => opLogicalQubits o.kind
   | .seq a b => progLogicalQubits env a + progLogicalQubits env b
+  | .guard _ body => progLogicalQubits env body
   | .forRange v lo hi _ body =>
       Resource.sumOver (lo.eval env) (hi.eval env - lo.eval env)
         (fun i => progLogicalQubits (upd env v i) body)

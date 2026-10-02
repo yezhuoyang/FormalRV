@@ -27,9 +27,9 @@ This is the *contract layer*: set the spec first, build the construction second,
 
 ## Naming
 
-Namespace is `FormalRV.Verifier`. The `#verify_clean` gate *is* the mechanical definition of **kernel-clean** used throughout the repo — see the load-bearing audit vocabulary (Real / Faithful / Measured / Weld / Phys / …) in the repo-root [GLOSSARY.md](../../GLOSSARY.md) (§3 defines kernel-clean and points here).
+Namespace is `FormalRV.Verifier`. The `#verify_clean` gate *is* the mechanical definition of **kernel-clean** used throughout the repo — see the load-bearing audit vocabulary (Real / Faithful / Measured / Weld / Phys / …) in the repo-root [GLOSSARY.md](../../docs/reference/GLOSSARY.md) (§3 defines kernel-clean and points here).
 
 ## Related
 
 - **[../QEC/Logical.lean](../QEC/Logical.lean)**, **[../Shor/VerifiedShor.lean](../Shor/VerifiedShor.lean)** — the `CSSCode` / `LogicalBasis` / `ModMulImpl` / `probability_of_success` definitions the spec consumes.
-- **[../Audit/](../Audit/)** — the paper audits (Gidney2025, GidneyEkera2021, …) whose capstones are stamped with `#verify_clean`.
+- **[../Audit/](../Audit)** — the paper audits (Gidney2025, GidneyEkera2021, …) whose capstones are stamped with `#verify_clean`.

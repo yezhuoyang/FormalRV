@@ -1,0 +1,4 @@
+gadget gidFirstRev[q: 5]():
+  CX(2, 4)
+  CX(2, 3)
+  CCX(0, 1, 2)

@@ -1,0 +1,9 @@
+spec mmQubitSwap:
+  ∀ u < 2 . ∀ v < 2 .
+    requires   x ≠ y  ∧  x < dim  ∧  y < dim
+    assumes    {{ |u⟩_q[x] ⊗ |v⟩_q[y] }}
+    ensures    {{ |v⟩_q[x] ⊗ |u⟩_q[y] }}
+    outcomes   none
+    resource   { toffoli: 0, t: 0, clifford: 3, rot: 0, meas: 0, ops: 3,
+                 depth: 3, width: 2, qubits: 2 }
+

@@ -25,7 +25,7 @@
   ## §1 THE TWO BINDER SHAPES
 
   Program blocks in this corpus come with either no `∀` prefix (`Gidney2025`'s `gidney2025`) or a
-  single one (`50_Shor.prog`'s `spec shor: ∀ r < N .`), so both are supplied:
+  single one (`Shor.prog`'s `spec shor: ∀ r < N .`), so both are supplied:
 
     * `specOutcomesOf_born_bound_nil` — `b.binders = []`;
     * `specOutcomesOf_born_bound_one` — `b.binders = [(v, some bd)]`, giving the bound at every
@@ -74,7 +74,7 @@ theorem specOutcomesOf_born_bound_nil (b : SpecBlock)
 
 /-- ★★★★★★ **A ONE-BINDER `outcomes` ROW IS A BORN BOUND AT EVERY ADMISSIBLE INSTANTIATION.**
 
-`50_Shor.prog`'s `spec shor: ∀ r < N .` is this shape.  The conclusion is the same Born inequality,
+`Shor.prog`'s `spec shor: ∀ r < N .` is this shape.  The conclusion is the same Born inequality,
 now at the ctx the binder extends — so the artifact's own quantifier is respected rather than
 dropped. -/
 theorem specOutcomesOf_born_bound_one (b : SpecBlock)
@@ -82,7 +82,7 @@ theorem specOutcomesOf_born_bound_one (b : SpecBlock)
     (pre : Assertion) (pr : SProp') (bound : SExpr) (v : String) (bd : SExpr)
     (hbind : b.binders = [(v, some bd)]) (hass : b.assumes = some pre)
     (hout : b.outcomes = Outcomes.prPred pr CmpOp.ge bound)
-    -- ★★ AT EACH INSTANTIATION.  For `50_Shor.prog` this is `BasicSetting(a, j, N, m, bits)` —
+    -- ★★ AT EACH INSTANTIATION.  For `Shor.prog` this is `BasicSetting(a, j, N, m, bits)` —
     --    i.e. the bound is claimed only at a `j` that really is the order, which is the whole
     --    content of the 2026-08-31 guard.  The unguarded reading was FALSE; see `specOutcomesOf`.
     (hg : ∀ j : Nat, j < toN (SExpr.evalF de fuel c bd) →

@@ -1,0 +1,9 @@
+spec ulAddrFlips:
+  ∀ a < 2^w .
+    requires   0 < w  ∧  v < 2^w  ∧  2 * w ≤ dim
+    assumes    {{ |a⟩_q[1, 2 * w : 2) }}
+    ensures    {{ |xorN(w, a, (2^w - 1) - v)⟩_q[1, 2 * w : 2) }}
+    outcomes   none
+    resource   { toffoli: 0, t: 0, clifford: w - popc(w, v), rot: 0, meas: 0,
+                 ops: w - popc(w, v), qubits: w - popc(w, v) }
+

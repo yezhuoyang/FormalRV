@@ -90,7 +90,7 @@ import FormalRV.QParamSpec.PathResolveCheck
 import FormalRV.QParamSpec.LoweringDomain
 import FormalRV.QParamSpec.Norm
 import FormalRV.QParamSpec.CostEnvCongr
--- ⚠⚠⚠ ADDED 2026-08-25.  `20_Grover.prog` COUNTED ITS `CZ` AS ONE GATE AND SIX ROWS CARRIED IT.
+-- ⚠⚠⚠ ADDED 2026-08-25.  `Grover.prog` COUNTED ITS `CZ` AS ONE GATE AND SIX ROWS CARRIED IT.
 -- The parse pins in here are the anti-drift guard: if anyone puts `clifford: 1` back, they go RED.
 import FormalRV.QParamSpec.Placement
 -- ★★★★★ `grover_A` DISCHARGED — Grover is 5 of 6.  Separate module because it is a full
@@ -109,7 +109,7 @@ import FormalRV.QParamSpec.Placement
 -- ★★★★★★ `measAdder_classical_S` DISCHARGED — and with it `hS`, `hNmoves` and `A`'s per-branch
 -- half `A1`.  MeasAdder is 9 of 10; only `measAdder_A`'s SECOND conjunct `A2` (the
 -- outcome-averaged channel clause, ∀ ρ) is still an open hypothesis.
--- ★★★ 2026-08-29 — the DATA MAPS at a base.  `70_Gidney2025.prog` writes five step gadgets under
+-- ★★★ 2026-08-29 — the DATA MAPS at a base.  `Gidney2025.prog` writes five step gadgets under
 --   `@ shift(off)`, and `toBaseCom` moves every QUANTUM wire while deliberately leaving the RECORD
 --   index alone.  The circuit side is already offset-ready (`fpCell dim off k`, `ncCell dim off …`,
 --   `MxLC_revLoop` generic over the cell); the maps were not, because `vFwd`/`vCas`/`vRevSeg` are
@@ -143,13 +143,13 @@ import FormalRV.QParamSpec.QParamBridge
 -- second lane does not grow a second evaluator.
 import FormalRV.QParamSpec.QParamEval
 -- ⚠ ADDED 2026-08-21.  The SECOND parsed obligation column, and the FIRST on the resource rail:
--- until `FormalRV/Examples/Grover/Grover.prog` carried a `resource` line, `Meaning.specCostOK` had no
+-- until `FormalRV/Examples/Grover/GroverLegacy.prog` carried a `resource` line, `Meaning.specCostOK` had no
 -- consumer anywhere in the tree, and Grover's R column was VACUOUSLY TRUE (`∀ (k,v) ∈ []`).
 -- ⚠ ADDED 2026-08-21.  `specLayeringOK` — the `R_depth` half of the `resource` column, and the
 -- `resourceIsFullyMeant` gate that keeps the three unbacked keys out of shipped files.
 import FormalRV.QParamSpec.QParamLayering
 -- ⚠ ADDED 2026-08-21.  THE GADGETS' OWN SPECS, and the program's `resource` column PROVED FROM
--- THEM.  Until this file `Grover.prog` carried ONE spec block, so the three gadgets it DEFINES had
+-- THEM.  Until this file `GroverLegacy.prog` carried ONE spec block, so the three gadgets it DEFINES had
 -- no obligation at all and the program's cost was an unexplained closed form.
 -- ⚠ ADDED 2026-08-21.  MeasAdder's `R_count` + `R_depth` as parses.  Its declaration line used
 -- `3·n` (U+00B7), which the SPEC grammar cannot read — so `qWidth` was `none` and `Ctx.rbase`
@@ -191,7 +191,7 @@ import FormalRV.QParamSpec.SpecTripleMeasFrame
 import FormalRV.QParamSpec.Hoare
 import FormalRV.QParamSpec.Hoare.PreparedComposition
 -- ★★★ 2026-08-28 — the writer rail for `q[lo, hi : s)`.  `Rail` §9b is contiguous-only, and
---   ELEVEN of the corpus's 27 open rows state their bands at STRIDE THREE (`70_Gidney2025.prog`
+--   ELEVEN of the corpus's 27 open rows state their bands at STRIDE THREE (`Gidney2025.prog`
 --   lays out read/target/carry per bit, so a value lives on `target_idx k = 3k+1`).  Nothing
 --   below `Band.wires` was band-specific, so this is an instantiation, not a second rail.
 import FormalRV.QParamSpec.Basis.StridedBand
@@ -226,18 +226,18 @@ import FormalRV.QParamSpec.Basis.MeasChainBasis
 --   ⚠ NOT a duplicate of `Lookup/ListDriver.forgetRest_branchSum`: that one takes UNIT-weight
 --   branches and returns `bs.length • marginal`; `bandMix` carries its own `1/2`s.
 import FormalRV.QParamSpec.Basis.ForgetMix
--- ★★★★★ ADDED 2026-08-23.  `10_DJ`, bound at last — and its §2 is a MEASUREMENT, not a proof:
--- the corpus program and the shipped `programs/DJ.prog` have CHARACTER-IDENTICAL bodies and are
+-- ★★★★★ ADDED 2026-08-23.  `DJ`, bound at last — and its §2 is a MEASUREMENT, not a proof:
+-- the corpus program and the shipped `programs/DJLegacy.prog` have CHARACTER-IDENTICAL bodies and are
 -- still not the same term, because the header puts the record base at `n + 1` where the shipped
 -- one has `rec + n`.  Imported so the module cannot go green-and-dead.
--- ⚠ ADDED 2026-08-22.  30_MeasAdder's 13 spec blocks, bound and pinned.  SPEC half only — its
+-- ⚠ ADDED 2026-08-22.  MeasAdder's 13 spec blocks, bound and pinned.  SPEC half only — its
 -- `prog_env` is blocked by a REAL disagreement about where records are based (see the file).
 -- ★★★ 2026-08-29 — the reverse sweep's two cells AT A BASE.  Tracing `MxLC_ncTail` down shows the
 --   base-zero assumption bottoms out in exactly TWO per-cell lemmas; everything else was already
 --   offset-ready.  So the `@ shift(off)` step gadgets need NO permutation-conjugation transport.
--- ★★★★★ ADDED 2026-08-22.  50_Shor: 25 gadgets + all 26 spec blocks, program half INCLUDED.
+-- ★★★★★ ADDED 2026-08-22.  Shor: 25 gadgets + all 26 spec blocks, program half INCLUDED.
 -- Unblocked by the `Parser.lean` requires/define fix in the same session.
-import FormalRV.Audit.Vanilla.Proof
+import FormalRV.Audit.Vanilla.Semantic.Composition.Proof
 -- ★★★★★★ ADDED 2026-08-23.  THE FIRST `FormalRV/Arithmetic/` `.prog` BOUND TO LEAN.
 -- `Adder/cuccaro.prog`'s `ccAdder` row, discharged through `BasisRail` §12c — the parse IS
 -- `cuccaro_n_bit_adder_full` and the row quotes `cuccaro_adder_correct_full`, proving no
@@ -289,7 +289,7 @@ import FormalRV.Arithmetic.Corpus.CorpusArithResourceModMultFold
 -- priced a row of it through `Circ.cost?`.
 import FormalRV.Arithmetic.Corpus.CorpusArithResourceUnaryLookup
 import FormalRV.Arithmetic.Corpus.CorpusArithResourceUnaryLookupIter
--- ★★★★★ ADDED 2026-08-25.  THE `40_Lookup.prog` LANE BINDER.  Until this file existed the three
+-- ★★★★★ ADDED 2026-08-25.  THE `Lookup.prog` LANE BINDER.  Until this file existed the three
 -- blocks of that corpus file (`lookup`, `unaryQROMCoh`, `unaryQROMSegCoh`) could not even be
 -- STATED — `specTriple <Req> …` needs a `Req` and no `qparmspec_def` named one.  §3–§5 of it then
 -- MEASURE what stands between the parse and a proof, which is NOT effort: see the file.
@@ -349,16 +349,16 @@ import FormalRV.QParamSpec.RenameCongr
 -- ★★★★★★ THE SEMANTIC **LOOP** RULE.  `QParamCompose` §S/§F gave the semantic column a SEQUENCE
 -- rule and a FRAME lemma; the loop form was missing on that column while the RESOURCE column has
 -- had `SpecCost.unrollAsc`/`unrollAscSum` all along.  That asymmetry is what left every `Loop`
--- gadget of `70_Gidney2025.prog` unstatable.  Indexed invariant, symbolic trip count, no unrolling.
+-- gadget of `Gidney2025.prog` unstatable.  Indexed invariant, symbolic trip count, no unrolling.
 import FormalRV.QParamSpec.SpecTripleLoop
 
 -- ★★★★★★ THE FOURTH CONGRUENCE — two artifacts whose blocks differ only in COLUMNS `specTriple`
 -- DOES NOT READ (`requires`, `resource`, `outcomes`, `unit`).  The other three transport a WHOLE
--- `SpecBlock`, so none of them composes across `40_Lookup`/`60_GE2021`'s `unaryQROMSegCoh`, whose
+-- `SpecBlock`, so none of them composes across `Lookup`/`GE2021`'s `unaryQROMSegCoh`, whose
 -- `assumes`/`ensures` agree byte for byte while their `requires` do not.
 import FormalRV.QParamSpec.BlockFieldCongr
 
--- ★★★★★★ THE THREE `40_Lookup.prog` ROWS, at an arbitrary `c : Ctx`, generic in `d`, `W`, all four
+-- ★★★★★★ THE THREE `Lookup.prog` ROWS, at an arbitrary `c : Ctx`, generic in `d`, `W`, all four
 -- band bases, `posStride`, both slack parameters, the record base, `dim` and the table.
 -- …and the Lookup lane's terminal control/finding files, which nothing else imports.
 -- ⚠⚠ THE ONLY MODULE IN `QParamSpec/` OR `PPM/` THAT **NOTHING BUILT** (measured 2026-08-26: the
@@ -367,17 +367,17 @@ import FormalRV.QParamSpec.BlockFieldCongr
 -- negative control proving `0 < posStride` load-bearing — in a COMMENT, without importing it.
 -- A control that CI never runs is not a control.
 
--- ★★★★★★ THE `50_Shor.prog` PROGRAM ROW.  `RowClose` pulls in `ProgramRow`, `ModexpInduction`,
+-- ★★★★★★ THE `Shor.prog` PROGRAM ROW.  `RowClose` pulls in `ProgramRow`, `ModexpInduction`,
 -- `SlEmbedClosure`, `ControlLift` and `WorkBandLinearity`; `ControlMatrixLift` is terminal.
-import FormalRV.Audit.Vanilla.RowClose
-import FormalRV.Audit.Vanilla.CtrlDescend
-import FormalRV.Audit.Vanilla.ControlMatrixLift
+import FormalRV.Audit.Vanilla.Semantic.Composition.RowClose
+import FormalRV.Audit.Vanilla.Semantic.Composition.CtrlDescend
+import FormalRV.Audit.Vanilla.Semantic.Composition.ControlMatrixLift
 
 -- ★ THE 41 EXAMPLE MODULES MOVED OUT to FormalRV/Examples/<Example>/ and are
 --   registered by `FormalRV/Examples.lean`.  A LANE ROOT MUST NOT IMPORT ITS OWN
 --   EXAMPLES: the general rail they were tangled with now lives in
 --   `FormalRV/QParamSpec/Basis/` and is imported by name where it is used.
 
--- ⚠⚠ `20_Grover.prog`'s readiness pin is three fuel short of what it reads as (`comReady` at 12,
+-- ⚠⚠ `Grover.prog`'s readiness pin is three fuel short of what it reads as (`comReady` at 12,
 -- `isGround` only at 15).  Grover itself is SAFE — `groverFuel = 32` — and the file proves it.
 open FormalRV.QParamSpec.BasisAncillaFreshness

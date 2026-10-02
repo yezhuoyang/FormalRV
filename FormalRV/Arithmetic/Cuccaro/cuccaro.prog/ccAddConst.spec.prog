@@ -1,0 +1,13 @@
+spec ccAddConst:
+  ∀ x < 2^bits .
+    requires   0 < bits  ∧  cst < 2^bits  ∧  base + (2 * bits) + 1 ≤ dim
+    assumes    {{ |0⟩_q[base] ⊗ |x⟩_q[base+1, base + (2 * bits) : 2)
+                    ⊗ |0⟩_q[base+2, base + (2 * bits) + 1 : 2) }}
+    ensures    {{ |0⟩_q[base] ⊗ |(x + cst) % 2^bits⟩_q[base+1, base + (2 * bits) : 2)
+                    ⊗ |0⟩_q[base+2, base + (2 * bits) + 1 : 2) }}
+    outcomes   none
+    resource   { toffoli: 2 * bits, t: 14 * bits,
+                 clifford: (4 * bits) + (2 * popc(bits, cst)), rot: 0, meas: 0,
+                 ops: (6 * bits) + (2 * popc(bits, cst)),
+                 qubits: (2 * bits) + 1 }
+

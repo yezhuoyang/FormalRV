@@ -22,7 +22,7 @@
    `ascending-family-meta-rule-replaces-ten-inductions`, `elabat-fuel-must-be-a-numeral`,
    `arith-port-ledger-exists-237-partitioned`, `corpus-gates-are-not-term-equal-to-arithmetic-legacy`,
    `arith-port-list-contains-duplicate-circuits`.
-3. [`QParam/00_GRAMMAR.md`](../QParamSpec/QParam/00_GRAMMAR.md) — **read the surface syntax before
+3. [`QParam/GRAMMAR.md`](../QParamSpec/QParam/GRAMMAR.md) — **read the surface syntax before
    writing a block.** I lost a cycle writing `measure(q, c)` when the syntax is `measure q ↦ c[slot]`.
 4. `FormalRV/QParamSpec/QParam/ARITH_PORT_LEDGER.tsv` — regenerate, never hand-edit, never quote a
    remembered number: `python scripts/build_arith_ledger.py`.
@@ -46,7 +46,7 @@ counts with `check_arith_progs`, never quote a remembered number):
                     Windowed/windowed.prog · ModExp/modexp.prog · Phaseup/phaseup.prog
                     ControlledModAdd/ctrlmodadd.prog · ModAddReg/modaddreg.prog
                     MeasuredSqrtUnlookup/measuredsqrt.prog · PowerProductLookup/powerproduct.prog
-    MOVED 2026-08-24: MeasuredAdder/30_MeasAdder.prog  (from QParamSpec/Corpus/MeasAdder/)
+    MOVED 2026-08-24: MeasuredAdder/MeasAdder.prog  (from QParamSpec/Corpus/MeasAdder/)
 
 **Proof modules — all four now live under `FormalRV/Arithmetic/Corpus/`**
 (`CorpusArith{Cuccaro,Gidney,ModularAdder,ModMult}.lean`). ⚠ File names and namespaces were kept
@@ -219,7 +219,7 @@ handoff, and the tree moved under it:
   `QParamSpecPPM/Targets.lean:106` orphan is gone.
 * `check_prog_no_dup_gadget.py` → **3 cross-file duplicates, rc=0**, against the recorded baseline of
   21 (the handoff reported 35). ⚠ It still prints *"Not a pass"* — the target is 0, and the 3
-  remaining are `qubitSwap` in `01_primer`/`50_Shor` and two siblings.
+  remaining are `qubitSwap` in `primer`/`Shor` and two siblings.
 
 ⚠ **THIS IS THE STANDING RULE PAYING OUT, AND IT CUTS BOTH WAYS:** a handoff's RED is as perishable
 as its GREEN. Re-run the gates; do not inherit either verdict.

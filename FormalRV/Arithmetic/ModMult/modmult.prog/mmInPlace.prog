@@ -1,0 +1,4 @@
+gadget mmInPlace[q: 4*bits + 3](bits, N, a, ainv):
+  mmConstGate(bits, N, a) @ id()
+  mmSwapAccMult(bits) @ id()
+  mmConstGate(bits, N, (N - ainv) % N) @ id()

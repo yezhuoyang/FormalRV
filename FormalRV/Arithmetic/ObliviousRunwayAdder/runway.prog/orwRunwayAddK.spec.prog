@@ -1,0 +1,20 @@
+spec orwRunwayAddK:
+    requires   0 < gSep
+             ∧  (∀ m < k . U[m] < 2^(gSep + 1))
+             ∧  (∀ m < k . V[m] < 2^(gSep + 1))
+             ∧  k * ((2 * gSep) + 3) ≤ dim
+    assumes  {{ ⊗ sg < k . ( |0⟩_q[sg * ((2 * gSep) + 3)]
+                  ⊗ |V[sg]⟩_q[(sg * ((2 * gSep) + 3)) + 1,
+                              (sg * ((2 * gSep) + 3)) + (2 * (gSep + 1)) : 2)
+                  ⊗ |U[sg]⟩_q[(sg * ((2 * gSep) + 3)) + 2,
+                              (sg * ((2 * gSep) + 3)) + (2 * (gSep + 1)) + 1 : 2) ) }}
+    ensures  {{ ⊗ sg < k . ( |0⟩_q[sg * ((2 * gSep) + 3)]
+                  ⊗ |(U[sg] + V[sg]) % 2^(gSep + 1)⟩_q[(sg * ((2 * gSep) + 3)) + 1,
+                              (sg * ((2 * gSep) + 3)) + (2 * (gSep + 1)) : 2)
+                  ⊗ |U[sg]⟩_q[(sg * ((2 * gSep) + 3)) + 2,
+                              (sg * ((2 * gSep) + 3)) + (2 * (gSep + 1)) + 1 : 2) ) }}
+    outcomes none
+    resource { toffoli: k * (2 * (gSep + 1)), t: k * (14 * (gSep + 1)),
+               clifford: k * (4 * (gSep + 1)), rot: 0, meas: 0,
+               ops: k * (6 * (gSep + 1)) }
+

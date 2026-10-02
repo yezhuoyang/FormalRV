@@ -1,0 +1,3 @@
+gadget ccModAddSkeleton[q: max(base + 2*bits + 1, flag + 1)](bits, base, N, cst, flag):
+  ccAddConst(bits, base, cst) @ id()
+  ccCompareConst(bits, base, N, flag) @ id()

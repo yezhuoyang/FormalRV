@@ -13,7 +13,7 @@
   in a COLUMN `specTriple` DOES NOT READ.
 
   ⚠⚠ **THIS IS NOT A TECHNICALITY, AND THE MEASURED CASE IS `unaryQROMSegCoh`.**
-  `40_Lookup.prog` and `60_GE2021.prog` declare that gadget with `assumes`, `ensures` and `binders`
+  `Lookup.prog` and `GE2021.prog` declare that gadget with `assumes`, `ensures` and `binders`
   byte-identical modulo one parameter name — but with DIFFERENT `requires` (GE2021 lists fifteen
   separation conjuncts and names `posWire`; Lookup names `posSeg`/`posAt`) and a DIFFERENT
   `resource` line.  So the two `SpecBlock`s are NOT equal and the three congruences above, each of

@@ -2,7 +2,7 @@
   FormalRV.QParamSpec.SpecTripleSeqBasisWriter —
   ★★★★★★★★ **THE SEQUENCE RULE FOR A BASIS-WRITER MIDDLE — the rule the corpus actually needs.**
 
-  ── ⚠⚠⚠ WHY `weakenPost` + `seqBlind` CHAINS NOTHING IN `50_Shor.prog` ────────
+  ── ⚠⚠⚠ WHY `weakenPost` + `seqBlind` CHAINS NOTHING IN `Shor.prog` ────────
   `SpecTriple.seqBlind` (`QParamCompose.lean`) requires the MIDDLE assertion to be a non-writer
   (`hket : Assertion.asWriter m = none`), because only then is `h1` a `forgetRest` EQUATION that can
   be fed to `h2`.  Every arithmetic gadget's `ensures` in the corpus is a BASIS WRITER

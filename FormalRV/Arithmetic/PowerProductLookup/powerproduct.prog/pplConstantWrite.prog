@@ -1,0 +1,5 @@
+gadget pplConstantWrite[q: dim](wordBase, wordStride, W, tOff):
+  for 0 ≤ j < W:
+    if (T[tOff] >> ((W - 1) - j)) % 2 = 1:
+      X(wordBase + (wordStride * ((W - 1) - j)))
+

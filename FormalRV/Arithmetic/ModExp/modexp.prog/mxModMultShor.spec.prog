@@ -1,0 +1,25 @@
+spec mxModMultShor:
+  ∀ x < N .
+    requires   1 ≤ bits  ∧  0 < N  ∧  N ≤ 2^bits
+               ∧  multBits ≤ bits + 1  ∧  0 < multBits  ∧  N ≤ 2^multBits
+               ∧  0 < a  ∧  a < N  ∧  0 < ainv  ∧  ainv < N
+               ∧  (a * ainv) % N = 1
+               ∧  (∀ j < multBits . 0 < ((a * 2^j) % N))
+               ∧  (∀ j < multBits . 0 < (((((N - ainv) % N)) * 2^j) % N))
+               ∧  multBits + (3 * bits) + 6 ≤ dim
+    assumes    {{ |revN(multBits, x)⟩_q[0, multBits)
+                    ⊗ |0⟩_q[multBits, multBits + (3 * bits) + 6) }}
+    ensures    {{ |revN(multBits, (a * x) % N)⟩_q[0, multBits)
+                    ⊗ |0⟩_q[multBits, multBits + (3 * bits) + 6) }}
+    outcomes   none
+    resource   { toffoli: 2 * multBits * ((10 * (bits + 1)) + 2),
+                 t: 2 * multBits * ((70 * (bits + 1)) + 14),
+                 clifford: (Σ k < multBits . ctrlCliff(bits + 1, N, (a * 2^k) % N))
+                           + (9 * multBits)
+                           + (Σ k < multBits . ctrlCliff(bits + 1, N,
+                                (((N - ainv) % N) * 2^k) % N)),
+                 rot: 0, meas: 0,
+                 ops: (Σ k < multBits . ctrlOps(bits + 1, N, (a * 2^k) % N))
+                      + (9 * multBits)
+                      + (Σ k < multBits . ctrlOps(bits + 1, N, (((N - ainv) % N) * 2^k) % N)) }
+

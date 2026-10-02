@@ -69,6 +69,8 @@
   (a condition on the CIRCUIT) and then allows arbitrary environments.  Neither implies the other.
 -/
 import FormalRV.QParam.GateLang
+import FormalRV.QParam.Elab
+import FormalRV.QParam.EmbedIsAMap
 import FormalRV.Shor.ProgramAdapters.ArrEnvIrrelevance
 import FormalRV.Verifier.ProofGate
 
@@ -108,9 +110,15 @@ def ground : Circ → Bool
   | .forRange _ _ _ _            => false
   | .forRangeH _ _ _ _           => false
   | .forRangeDown _ _ _          => false
-  -- ★ `instantiate` elaborates a record parity to its per-record `cif` chain, so the node itself
-  --   is never in `instantiate`'s image.
-  | .cifPar _ _ _ _ _            => false
+  -- ★ the ground record parity is the node `instantiate` keeps for an admitted parity (the arm of
+  --   `FormalRV.QParam.isGround`): a literal count, the record index and the selection as literal
+  --   tables over the binder, and a ground parity-leaf body that does not read the binder.
+  | .cifPar v n c q b            =>
+      isLitE n &&
+      c == GExpr.parTable v 0 ((List.range (n.eval [] [])).map fun k => c.eval [(v, k)] []) &&
+      q == .nonzero (GExpr.parTable v 0 ((List.range (n.eval [] [])).map fun k =>
+        if q.eval [(v, k)] [] then 1 else 0)) &&
+      FormalRV.QParam.parKeeps v b && ground b
 
 /-- Structural depth — the fuel `instantiate` needs.  `call` and `prim` are leaves here because
     `instantiate` does not descend through a `prim`, and a `call` is excluded by hypothesis. -/
@@ -212,6 +220,55 @@ private theorem flatten_freeVars_nil : ∀ (args : List GExpr), args.all isLitE 
       rw [isLitE_freeVars x h.1 bound, ih h.2 bound]
       rfl
 
+/-! ### The ground record parity -/
+
+/-- A table names only its binder. -/
+theorem parTable_freeVars (v : String) (bound : List String) :
+    ∀ (i : Nat) (rs : List Nat), (GExpr.parTable v i rs).freeVars (v :: bound) = []
+  | _, [] => rfl
+  | i, _ :: rs => by
+      simp only [GExpr.parTable, FormalRV.Symbolic.NExpr.freeVars,
+        parTable_freeVars v bound (i + 1) rs]
+      simp
+
+/-- A table reads no array. -/
+theorem parTable_arrSyms (v : String) :
+    ∀ (i : Nat) (rs : List Nat), (GExpr.parTable v i rs).arrSyms = []
+  | _, [] => rfl
+  | i, _ :: rs => by
+      simp only [GExpr.parTable, FormalRV.Symbolic.NExpr.arrSyms, parTable_arrSyms v (i + 1) rs]
+      rfl
+
+/-- What a ground record parity is made of. -/
+theorem ground_cifPar_parts {v : String} {n c : GExpr} {q : GPred} {b : Circ}
+    (h : ground (.cifPar v n c q b) = true) :
+    isLitE n = true ∧
+    c = GExpr.parTable v 0 ((List.range (n.eval [] [])).map fun k => c.eval [(v, k)] []) ∧
+    q = .nonzero (GExpr.parTable v 0 ((List.range (n.eval [] [])).map fun k =>
+      if q.eval [(v, k)] [] then 1 else 0)) ∧
+    FormalRV.QParam.parKeeps v b = true ∧ ground b = true := by
+  simp only [ground, Bool.and_eq_true, beq_iff_eq] at h
+  obtain ⟨⟨⟨⟨hn, hc⟩, hq⟩, hk⟩, hb⟩ := h
+  exact ⟨hn, hc, hq, by simpa [FormalRV.QParam.parKeeps, Bool.and_eq_true] using hk, hb⟩
+
+/-- The node `instantiate` keeps is ground whenever its body is. -/
+theorem ground_parNode (v : String) (N : Nat) (fc : Nat → Nat) (fq : Nat → Bool) (B : Circ)
+    (hk : FormalRV.QParam.parKeeps v B = true) (hB : ground B = true) :
+    ground (.cifPar v (.lit N) (GExpr.parTable v 0 ((List.range N).map fc))
+      (.nonzero (GExpr.parTable v 0 ((List.range N).map fun k => if fq k then 1 else 0))) B)
+      = true := by
+  have hc := FormalRV.QParam.parTable_map_self v N ((List.range N).map fc) (by simp)
+  have hq := FormalRV.QParam.parTable_map_sel v N fq
+  simp only [ground, Bool.and_eq_true, beq_iff_eq]
+  refine ⟨⟨⟨⟨rfl, ?_⟩, ?_⟩, by simpa [FormalRV.QParam.parKeeps, Bool.and_eq_true] using hk⟩, hB⟩
+  · show _ = GExpr.parTable v 0 ((List.range N).map fun k =>
+        (GExpr.parTable v 0 ((List.range N).map fc)).eval [(v, k)] [])
+    rw [hc]
+  · show _ = GPred.nonzero (GExpr.parTable v 0 ((List.range N).map fun k =>
+        if (GPred.nonzero (GExpr.parTable v 0 ((List.range N).map fun j => if fq j then 1 else 0))).eval
+          [(v, k)] [] then 1 else 0))
+    rw [hq]
+
 /-- **A ground circuit names no array** — so `applyNatDefined`'s `arrSyms.isEmpty` conjunct is
     automatic on the image of `instantiate`. -/
 theorem ground_arrSyms : ∀ (c : Circ), ground c = true → c.arrSyms = [] := by
@@ -269,7 +326,12 @@ theorem ground_arrSyms : ∀ (c : Circ), ground c = true → c.arrSyms = [] := b
   | forRange v lo hi b _ => intro h; simp [ground] at h
   | forRangeH v lo hi b _ => intro h; simp [ground] at h
   | forRangeDown v hi b _ => intro h; simp [ground] at h
-  | cifPar _ _ _ _ _ _ => intro h; simp [ground] at h
+  | cifPar v n c q b ih =>
+      intro h
+      obtain ⟨hn, hc, hq, -, hb⟩ := ground_cifPar_parts h
+      show n.arrSyms ++ c.arrSyms ++ q.arrSyms ++ b.arrSyms = []
+      rw [isLitE_arrSyms n hn, ih hb, hc, hq]
+      simp [GPred.arrSyms, parTable_arrSyms]
 
 /-- **A ground circuit has no free variables** — the link into the language's OWN scoping
     vocabulary, so `ground` is not an orphan predicate.
@@ -335,7 +397,13 @@ theorem ground_freeVars : ∀ (c : Circ), ground c = true →
   | forRange v lo hi b _ => intro h; simp [ground] at h
   | forRangeH v lo hi b _ => intro h; simp [ground] at h
   | forRangeDown v hi b _ => intro h; simp [ground] at h
-  | cifPar _ _ _ _ _ _ => intro h; simp [ground] at h
+  | cifPar v n c q b ih =>
+      intro h bound
+      obtain ⟨hn, hc, hq, -, hb⟩ := ground_cifPar_parts h
+      show n.freeVars bound ++ c.freeVars (v :: bound) ++ q.freeVars (v :: bound)
+          ++ b.freeVars (v :: bound) = []
+      rw [isLitE_freeVars n hn bound, ih hb (v :: bound), hc, hq]
+      simp [GPred.freeVars, parTable_freeVars]
 
 /-- `ground` refines the language's own scoping predicate. -/
 theorem ground_wellScoped (c : Circ) (h : ground c = true) : c.wellScoped [] [] = true := by
@@ -399,7 +467,7 @@ theorem applyNat_env_congr : ∀ (c : Circ), ground c = true →
   | forRange v lo hi b _ => intro h; simp [ground] at h
   | forRangeH v lo hi b _ => intro h; simp [ground] at h
   | forRangeDown v hi b _ => intro h; simp [ground] at h
-  | cifPar _ _ _ _ _ _ => intro h; simp [ground] at h
+  | cifPar _ _ _ _ _ _ => intro _ _ _ _; rfl
 
 /-! ## §3. `instantiate` lands in the ground fragment -/
 
@@ -446,7 +514,14 @@ theorem ground_reverse : ∀ (c : Circ), ground c = true → ground (Circ.revers
   | forRange v lo hi b _ => intro h; simp [ground] at h
   | forRangeH v lo hi b _ => intro h; simp [ground] at h
   | forRangeDown v hi b _ => intro h; simp [ground] at h
-  | cifPar _ _ _ _ _ _ => intro h; simp [ground] at h
+  | cifPar v n c q b ih =>
+      intro h
+      have hk := (ground_cifPar_parts h).2.2.2.1
+      have hpb : Circ.parBody b = true := by
+        simp only [FormalRV.QParam.parKeeps, Bool.and_eq_true] at hk; exact hk.1
+      show ground (Circ.cifPar v n c q (Circ.reverse b)) = true
+      rw [FormalRV.QParam.parLeaf_reverse b hpb]
+      exact h
 
 /-- The accumulate-shaped loop unrolling stays ground. -/
 private theorem ground_foldl_seq (g : Nat → Circ) (hg : ∀ k, ground (g k) = true) :
@@ -565,6 +640,12 @@ theorem ground_instantiate (genv : GadgetEnv) (aenv : ArrEnv) :
           exact ground_foldl_seq _ (fun k => ih b hcall hd' _) _ Circ.skip rfl
       | cifPar v n0 c q b =>
           have hd' : depth b < n := Nat.lt_of_succ_lt_succ hd
+          show ground (if Circ.parBody b && !((Circ.freeVars [] b).contains v) then _ else _) = true
+          split
+          · rename_i hkp
+            exact ground_parNode v _ (fun k => c.eval ((v, k) :: env) aenv)
+              (fun k => q.eval ((v, k) :: env) aenv) _
+              (FormalRV.QParam.parKeeps_elab genv aenv v n env b hkp) (ih b hcall hd' env)
           refine ground_foldl_seq (fun k => if q.eval ((v, k) :: env) aenv
               then Circ.cif (.lit (c.eval ((v, k) :: env) aenv))
                      (Circ.instantiate genv aenv n ((v, k) :: env) b)
@@ -883,6 +964,10 @@ theorem applyNat_instantiate_eq (genv : GadgetEnv) (aenv : ArrEnv) :
       | measure a b => rfl
       | cif c b => rfl
       | cifPar v n0 c q b =>
+          show Circ.applyNat env
+            (if Circ.parBody b && !((Circ.freeVars [] b).contains v) then _ else _) f = f
+          split
+          · rfl
           show Circ.applyNat env ((List.range (n0.eval env aenv)).foldl
               (fun acc k => Circ.seq acc (if q.eval ((v, k) :: env) aenv
                  then Circ.cif (.lit (c.eval ((v, k) :: env) aenv))
@@ -1148,6 +1233,9 @@ theorem inert_instantiate (genv : GadgetEnv) (aenv : ArrEnv) :
       | forRangeH v lo hi b => exact inert_foldr_seq _ (fun k => ih b h _) _ Circ.skip rfl
       | forRangeDown v hi b => exact inert_foldl_seq _ (fun k => ih b h _) _ Circ.skip rfl
       | cifPar v n0 c q b =>
+          show inert (if Circ.parBody b && !((Circ.freeVars [] b).contains v) then _ else _) = true
+          split
+          · rfl
           refine inert_foldl_seq (fun k => if q.eval ((v, k) :: env) aenv
               then Circ.cif (.lit (c.eval ((v, k) :: env) aenv))
                      (Circ.instantiate genv aenv n ((v, k) :: env) b)
@@ -1281,7 +1369,51 @@ theorem denote_env_congr : ∀ (c : Circ), ground c = true →
   | forRange v lo hi b _ => intro h; simp [ground] at h
   | forRangeH v lo hi b _ => intro h; simp [ground] at h
   | forRangeDown v hi b _ => intro h; simp [ground] at h
-  | cifPar _ _ _ _ _ _ => intro h; simp [ground] at h
+  | cifPar v n c q b ih =>
+      intro h env env' aenv s
+      obtain ⟨hn, hc, hq, -, hb⟩ := ground_cifPar_parts h
+      have hck : ∀ k : Nat, c.eval ((v, k) :: env) aenv = c.eval ((v, k) :: env') aenv := fun k ↦ by
+        rw [hc, FormalRV.QParam.parTable_eval_env v _ 0 k env aenv,
+          FormalRV.QParam.parTable_eval_env v _ 0 k env' aenv]
+      have hqk : ∀ k : Nat, q.eval ((v, k) :: env) aenv = q.eval ((v, k) :: env') aenv := fun k ↦ by
+        rw [hq]
+        simp only [GPred.eval]
+        rw [FormalRV.QParam.parTable_eval_env v _ 0 k env aenv,
+          FormalRV.QParam.parTable_eval_env v _ 0 k env' aenv]
+      have hbk : ∀ (k : Nat) (st : (Nat → Bool) × (Nat → Bool)),
+          Circ.denote ((v, k) :: env) aenv b st = Circ.denote ((v, k) :: env') aenv b st :=
+        fun _ st ↦ ih hb _ _ aenv st
+      simp only [Circ.denote, isLitE_eval n hn env env' aenv aenv, hck, hqk, hbk]
+
+private theorem foldl_congr_mem {α β : Type _} (f g : α → β → α) :
+    ∀ (l : List β) (a : α), (∀ a, ∀ b ∈ l, f a b = g a b) → l.foldl f a = l.foldl g a
+  | [], _, _ => rfl
+  | b :: l, a, h => by
+      rw [List.foldl_cons, List.foldl_cons, h a b (by simp)]
+      exact foldl_congr_mem f g l _ (fun a' b' hb' ↦ h a' b' (by simp [hb']))
+
+/-- A parity leaf that does not read the binder denotes the same with the binder bound. -/
+theorem parLeaf_denote_cons (v : String) (k : Nat) (env : VarEnv) (aenv : ArrEnv) (b : Circ)
+    (h : FormalRV.QParam.parKeeps v b = true) (s : (Nat → Bool) × (Nat → Bool)) :
+    Circ.denote ((v, k) :: env) aenv b s = Circ.denote env aenv b s := by
+  have hpb : Circ.parBody b = true := by
+    simp only [FormalRV.QParam.parKeeps, Bool.and_eq_true] at h; exact h.1
+  have hv : v ∉ Circ.freeVars [] b := by
+    simp only [FormalRV.QParam.parKeeps, Bool.and_eq_true, Bool.not_eq_true', List.contains_eq_mem,
+      decide_eq_false_iff_not] at h
+    exact h.2
+  match b, hpb with
+  | .X q, _ =>
+      simp only [Circ.freeVars] at hv
+      simp only [Circ.denote, FormalRV.QParam.EmbedMap.eval_cons_notFree q v k env aenv hv]
+  | .CX a c, _ =>
+      simp only [Circ.freeVars, List.mem_append, not_or] at hv
+      simp only [Circ.denote, FormalRV.QParam.EmbedMap.eval_cons_notFree a v k env aenv hv.1,
+        FormalRV.QParam.EmbedMap.eval_cons_notFree c v k env aenv hv.2]
+  | .Rz _ _, _ => rfl
+  | .ctrl a (.Rz _ _), _ =>
+      simp only [Circ.freeVars, List.mem_append, not_or] at hv
+      simp only [Circ.denote, FormalRV.QParam.EmbedMap.eval_cons_notFree a v k env aenv hv.1]
 
 /-- **★★★★★★ `instantiate` PRESERVES `denote`.**  The gateway to the 27 measurement-bearing gadgets:
 a `denote`-rail value theorem about a gadget BODY transports to the instantiated program.
@@ -1388,6 +1520,17 @@ theorem denote_instantiate_eq (genv : GadgetEnv) (aenv : ArrEnv) :
       | cifPar v n0 c q b =>
           have hdb : depth b < n := Nat.lt_of_succ_lt_succ hd
           have hcall := hasCall_false_of_noCall b hnc
+          show Circ.denote env aenv
+            (if Circ.parBody b && !((Circ.freeVars [] b).contains v) then _ else _) s = _
+          split
+          · rename_i hkp
+            have hB := ground_instantiate genv aenv n b hcall hdb env
+            simp only [Circ.denote]
+            refine foldl_congr_mem _ _ _ _ (fun acc k hk' ↦ ?_)
+            have hkN : k < n0.eval env aenv := List.mem_range.mp hk'
+            rw [FormalRV.QParam.parSel_read v _ hkN, FormalRV.QParam.parTable_read v _ hkN,
+              denote_env_congr _ hB ((v, k) :: env) env aenv acc, ih b hnc hdb env acc,
+              parLeaf_denote_cons v k env aenv b hkp acc]
           show Circ.denote env aenv ((List.range (n0.eval env aenv)).foldl
               (fun acc k => Circ.seq acc (if q.eval ((v, k) :: env) aenv
                  then Circ.cif (.lit (c.eval ((v, k) :: env) aenv))

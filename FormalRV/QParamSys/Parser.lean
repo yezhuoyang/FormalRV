@@ -45,6 +45,7 @@
 -/
 import FormalRV.System.SysProg
 import FormalRV.QParamQEC.IdxRead
+import FormalRV.QParamQEC.DelimitedText
 
 namespace FormalRV.QParamSys.Parser
 
@@ -157,10 +158,10 @@ def parseSite (t0 : String) : Option Site := do
         some (⟨r, lo, some hi, pa⟩ : Site)
     | _ => none
 
-/-- `data[0], ancilla[3:7]` — ⚠ `IdxExpr` contains no comma, so splitting on `,` is exact. -/
+/-- Site separators are outside the brackets, including nested table expressions. -/
 def parseSites (s : String) : Option (List Site) :=
   let inner := tr s
-  if inner.isEmpty then some [] else (inner.splitOn ",").mapM parseSite
+  if inner.isEmpty then some [] else (DelimitedText.splitTop ',' inner).mapM parseSite
 
 /-- **ONE RECORD BAND** — `syndrome[lo:hi]`, `c[lo:hi]`, or the one-bit `syndrome[i]`.
 
@@ -171,7 +172,7 @@ algorithm outcome shared one index space and only a cursor kept them apart.
 which is why the note on `parseSite` above warned that reading either as the other was a silent
 off-by-a-whole-band; there is now nothing to confuse, because `[a:b]` means `a .. b` on both.
 ⚠ A BAND WITH NO COLON IS ONE BIT, not a parse error.  `syndrome[7]` is `⟨7, 7⟩` — the compiler
-  collapses a one-bit band to that spelling, and refusing it would reject 375 lines of `10_DJ`
+  collapses a one-bit band to that spelling, and refusing it would reject 375 lines of `DJ`
   alone. -/
 def parseBand (t0 : String) : Option RecordBand := do
   let t := tr t0
@@ -194,7 +195,7 @@ def parseBand (t0 : String) : Option RecordBand := do
 /-- ⚠ `IdxExpr` contains no colon, so splitting on `:` inside one band is exact. -/
 def parseBands (s : String) : Option (List RecordBand) :=
   let inner := tr s
-  if inner.isEmpty then some [] else (inner.splitOn ",").mapM parseBand
+  if inner.isEmpty then some [] else (DelimitedText.splitTop ',' inner).mapM parseBand
 
 /-- `key=value`, value taken verbatim.  ⚠ REFUSES a key that is not there, rather than
 returning the whole field — a silent mis-read is what a `kv` helper exists to prevent. -/
@@ -232,7 +233,17 @@ def parseKind : List String → Option (SysOpKind × List String)
       match kvStr "state" a with
       | some sn => (magicStateCode sn).map (fun s => (.requestMagic s, rest))
       | none => none
-  | "decode_syndrome" :: a :: rest    => (kvIdx "rounds" a).map (fun r => (.decodeSyndrome r, rest))
+  | "decode_syndrome" :: a :: rest => do
+      let rounds ← kvIdx "rounds" a
+      match rest with
+      | field :: tail =>
+          if field.startsWith "input_ns=" then do
+            let quantity ← kvStr "input_ns" field
+            let input ← parseTime quantity
+            if input.unit == .ns then some (.decodeSyndromeInput rounds input.value, tail)
+            else none
+          else some (.decodeSyndrome rounds, rest)
+      | [] => some (.decodeSyndrome rounds, [])
   | "idle_extract" :: a :: b :: rest  => do
       let p ← kvIdx "patches" a
       let r ← kvIdx "rounds" b
@@ -243,11 +254,13 @@ def parseKind : List String → Option (SysOpKind × List String)
   -- ★ THE ONLY WAY LIVENESS ENTERS THIS LAYER.  See `SysOpKind.releaseAncilla`.
   | "release_ancilla" :: a :: rest    => (kvIdx "count" a).map (fun n => (.releaseAncilla n, rest))
   | "ppm_rotate" :: a :: b :: c :: d :: rest => do
-      let e ← if a.startsWith "angle=pi/2^" then parseIdx (drp 11 a) else none
+      let negative := a.startsWith "angle=-pi/2^"
+      let e ← if negative then parseIdx (drp 12 a)
+        else if a.startsWith "angle=pi/2^" then parseIdx (drp 11 a) else none
       let m ← kvIdx "magic" b
       let r ← kvIdx "rounds" c
       let bt ← kvIdx "bits" d
-      some (.ppmRotate e m r bt, rest)
+      some ((if negative then .ppmRotateNeg e m r bt else .ppmRotate e m r bt), rest)
   | "route" :: rest                   => some (.route, rest)
   -- ★ THE THREE THAT GIVE A RESOURCE BACK.  Without them `peak_routes` and `peak_qubits`
   --   never come down, which is exactly the defect the compiler records at its own `R2.2`.
@@ -335,8 +348,11 @@ def parseOp (line : String) : Except String SysOp := do
         let isWrite : String → Bool := fun f => f.startsWith "-> "
         let writesF := tail.filter isWrite
         let sitesF  := tail.filter (fun f => !isWrite f)
+        if workF.length > 1 then .error s!"two workspace clauses in `{line}`" else
         if writesF.length > 1 then .error s!"two `->` clauses in `{line}`" else
         if sitesF.length > 1 then .error s!"two site lists in `{line}`" else
+        if !preSites.isEmpty && !sitesF.isEmpty then
+          .error s!"both prefixed and trailing site lists in `{line}`" else
         match (sitesF.head?.map parseSites).getD (some []) with
         | none => .error s!"bad site list `{sitesF.headD ""}`"
         | some qs =>
@@ -418,15 +434,16 @@ declaration to the body rather than trusting it. -/
 
 /-- **THE DECLARED WIDTHS** — `[data: E, ancilla: E, c: E, syndrome: E]`.
 
-⚠ `IdxExpr` contains no comma and no colon, so both splits are exact.  A missing key is a
+Index expressions can contain nested commas, but no colon. A missing key is a
 REFUSAL rather than a zero: a header that under-declares is exactly what the bounds check
 exists to catch, and defaulting it to `0` would make that check vacuous instead of failing. -/
 def parseTotals (inner : String) : Option Totals := do
-  let fs := (((tr inner).splitOn ",").map tr).filter (fun x => !x.isEmpty)
+  let fs := DelimitedText.splitTop ',' (tr inner)
   let kv ← fs.mapM (fun f =>
     match f.splitOn ":" with
     | [k, v] => (parseIdx (tr v)).map (fun e => (tr k, e))
     | _ => none)
+  if kv.length != 4 then none else
   let get : String → Option IdxExpr := fun k => (kv.find? (fun q => q.1 == k)).map Prod.snd
   let d ← get "data"
   let a ← get "ancilla"
@@ -457,16 +474,16 @@ def parseGadgetHeader (l : String) : Option (String × List String × Time × Op
     --   declares no widths gets `none`, so the bounds check reports that there is NO
     --   declaration to check against rather than passing every access as inside a
     --   zero-width register.
-    let (nm, tt?, argsPart) : String × Option Totals × String :=
+    let (nm, tt?, argsPart) ←
       match s.splitOn "[" with
-      | [n0, restB] =>
-        match restB.splitOn "]" with
-        | [inner, ap] => (tr n0, parseTotals inner, tr ap)
-        | _ => (tr n0, none, "")
-      | _ =>
+      | n0 :: rest@(_ :: _) => do
+        let (inner, ap) ← DelimitedText.bracketPrefix ("[" ++ String.intercalate "[" rest)
+        let totals ← parseTotals inner
+        some (tr n0, some totals, tr ap)
+      | _ => do
         match s.splitOn "(" with
-        | n0 :: tl@(_ :: _) => (tr n0, none, "(" ++ String.intercalate "(" tl)
-        | _ => ("", none, "")
+        | n0 :: tl@(_ :: _) => some (tr n0, none, "(" ++ String.intercalate "(" tl)
+        | _ => none
     if nm.isEmpty then none else
     if !(argsPart.startsWith "(" && argsPart.endsWith ")") then none else
     let formals := (((tr (dpe 1 (drp 1 argsPart))).splitOn ",").map tr).filter (fun x => !x.isEmpty)
@@ -504,9 +521,8 @@ def parseCall (l : String) : Option (String × List IdxExpr × Time) := do
     match s.splitOn "(" with
     | nm :: tl@(_ :: _) => do
       let argsS := String.intercalate "(" tl
-      -- ⚠ `IdxExpr` CONTAINS NO COMMA, so splitting on `,` is exact — the same argument
-      --   `parseSites` and `parseBands` make for their separators.
-      let args0 := (((dpe 1 argsS).splitOn ",").map tr).filter (fun x => !x.isEmpty)
+      let argsText := tr (dpe 1 argsS)
+      let args0 := if argsText.isEmpty then [] else DelimitedText.splitTop ',' argsText
       let args ← args0.mapM parseIdx
       if (tr nm).isEmpty then none else
       some (tr nm, args, t)
@@ -516,12 +532,20 @@ def parseCall (l : String) : Option (String × List IdxExpr × Time) := do
 /-- Right-nest a list of statements into a `seq` spine.
 
 ⚠ BUILT FROM THE END WITH A `foldl`, NOT BY RECURSING ON THE HEAD.  The obvious
-`spine (x :: xs) = .seq x (spine xs)` recurses once per instruction, and `60_GE2021` is 9,728
+`spine (x :: xs) = .seq x (spine xs)` recurses once per instruction, and `GE2021` is 9,728
 instructions — deep enough to overflow the elaborator's stack. -/
 def spine (l : List SysProg) : SysProg :=
   match l.reverse with
   | []           => .skip
   | last :: rest => rest.foldl (fun acc p => .seq p acc) last
+
+/-- A runtime guard retains its record bands and complete indented body. The selector is
+not an arithmetic loop bound; the conjunction of the bands' parities controls execution. -/
+def parseGuard (line : String) : Option (List RecordBand) := do
+  let text := tr line
+  if !(text.startsWith "when " && text.endsWith ":") then none else
+  let records ← parseBands (dpe 1 (drp 5 text))
+  if records.isEmpty then none else some records
 
 /-- Parse every line at indentation `ind`, stopping at the first line indented LESS.
 
@@ -529,7 +553,7 @@ def spine (l : List SysProg) : SysProg :=
 
 ⚠⚠ **THE SIBLING RECURSION IS AN ACCUMULATOR, AND THAT IS LOAD-BEARING AT CORPUS SCALE.**  Written
 the obvious way — recurse for the rest of the block, then cons onto the result — this descends once
-per LINE, and `60_GE2021` is 9,728 lines.  It overflowed the elaborator's stack the moment that
+per LINE, and `GE2021` is 9,728 lines.  It overflowed the elaborator's stack the moment that
 listing grew by its 378 `request_magic` calls, taking the whole obligation down on the largest
 listing in the corpus.  With `acc` the sibling call is a tail call, and the only genuine recursion
 left is into a LOOP BODY — whose depth is the nesting depth, not the line count. -/
@@ -548,6 +572,15 @@ private def parseBlockAcc (G : List SysGadget) : Nat → Nat → List (Nat × St
       else if (tr l).startsWith "gadget " then
         .error s!"`{tr l}` — every `gadget` block must be declared BEFORE the program body, and a \
                   call may name only a gadget declared earlier"
+      else if (tr l).startsWith "when " then
+        match parseGuard l with
+        | none => .error s!"expected nonempty record selector `when bands:`: `{tr l}`"
+        | some records =>
+          match parseBlockAcc G f (ind + 2) rest [] with
+          | .error e => .error e
+          | .ok (body, rest') =>
+            if body.isEmpty then .error s!"guard body is empty: `{tr l}`" else
+            parseBlockAcc G f ind rest' (.guard records (spine body) :: acc)
       else
         match parseFor l with
         | some (v, lo, hi, per) =>
@@ -624,7 +657,7 @@ express their parameter point at all.  The listing now states it the way every l
 it, and the command clause survives only as an OVERRIDE.
 
 ⚠ THE TWO ARE CHECKED AGAINST EACH OTHER: a `witness` binding a name no `params` line declares is
-refused, which is the control that stopped `rec=1` being read as a parameter of `10_DJ` when it is
+refused, which is the control that stopped `rec=1` being read as a parameter of `DJ` when it is
 not one. -/
 structure SysFile where
   header : SysHeader
@@ -790,8 +823,8 @@ private def readSections : Nat → List (Nat × String) → TopState →
         --   gadget cannot call itself and expansion terminates structurally".  The termination
         --   argument was real; the CONCLUSION was that two of the three papers in this repo could
         --   not be read at all.  `unaryQROMSegCoh` — the address-decode tree of a unary QROM — calls
-        --   itself twice per level, in `60_GE2021.sysprog` (declared :2580, self-calls :3414 and
-        --   :3530) and in `80_CainXu2026.sysprog`.  Both files were REFUSED outright, which means
+        --   itself twice per level, in `GE2021.sysprog` (declared :2580, self-calls :3414 and
+        --   :3530) and in `CainXu2026.sysprog`.  Both files were REFUSED outright, which means
         --   every obligation anyone believed they had discharged against those artifacts was
         --   discharged against something this reader cannot parse.
         --
@@ -821,14 +854,12 @@ private def readSections : Nat → List (Nat × String) → TopState →
       | some tt => .ok ({ st with totals := some tt, progIndent := 2 }, rest)
     else .ok (st, ls)
 
-/-- **THE READER.**  Comments, blanks and the `resource` block are dropped; the two header comments
-are harvested first, so a listing keeps its machine parameters even though they are written as
-comments. -/
-def parseFile (src : String) : Except String SysFile :=
-  let raw := src.splitOn "\n"
-  let header := raw.foldl parseHeaderLine {}
-  let ls : List (Nat × String) := raw.filterMap (fun l =>
-    if !isBodyLine l then none else some (indentOf l, noComment l))
+/-- Canonical line endings and exactly the lines owned by the program reader. -/
+def significantLines (src : String) : List String :=
+  (splitLines src).filter isBodyLine
+
+private def parseBodyLines (lines : List String) : Except String SysFile :=
+  let ls := lines.map (fun l ↦ (indentOf l, noComment l))
   match readSections (ls.length + 1) ls {} with
   | .error e => .error e
   | .ok (st, rest) =>
@@ -839,8 +870,73 @@ def parseFile (src : String) : Except String SysFile :=
     match parseBlock st.gadgets (rest.length + 1) st.progIndent rest with
     | .error e => .error e
     | .ok (stmts, []) =>
-        .ok ⟨header, st.params, st.witness, st.gadgets, spine stmts, st.totals⟩
+        .ok ⟨{}, st.params, st.witness, st.gadgets, spine stmts, st.totals⟩
     | .ok (_, (_, l) :: _) => .error s!"trailing text at `{tr l}`"
+
+/-- The fields of a listing's `machine { … }` declaration, as `(name, value, unit)`. -/
+def machineEntries (src : String) : List (String × Nat × String) :=
+  match (splitLines src).find? (fun l => (tr l).startsWith "machine {") with
+  | none => []
+  | some line =>
+    let inner := (((tr line).splitOn "{").getD 1 "" |>.splitOn "}").headD ""
+    (inner.splitOn ",").filterMap fun entry =>
+      match ((tr entry).splitOn " ").filter (fun w => !w.isEmpty) with
+      | [key, value, unit] =>
+        if key.endsWith ":" then
+          (value.toNat?).map fun n => ((key.splitOn ":").headD "", n, unit)
+        else none
+      | _ => none
+
+/-- One `machine` field written in the given unit. -/
+def machineField (src : String) (name unit : String) : Option Nat :=
+  ((machineEntries src).find? (fun e => e.1 == name && e.2.2 == unit)).map (·.2.1)
+
+/-- The eight primitive durations of a listing written WITHOUT the `# holds` comment, read from its
+`machine { … }` declaration (owner decision 2026-10-02: program files carry no `#` comments by
+default, and a reader must accept both forms).  Each hold is the declaration's nanosecond field of
+the same primitive: `gate1q_ns`, `gate2q_ns`, `measure_ns`, `reset_ns` (`request_ancilla`),
+`route_latency_ns` (`transit`), `decoder_latency_ns` (`decode_syndrome`), `magic_state_latency_ns`
+(`request_magic`) and `pauli_frame_update_ns`; a field written in any other unit is not read.  A
+listing that has the `# holds` line keeps it: `parseFile` uses this only when that line is absent. -/
+def machineHolds (src : String) : List (String × Nat) :=
+  let names : List (String × String) :=
+    [("gate1q", "gate1q_ns"), ("gate2q", "gate2q_ns"), ("measure", "measure_ns"),
+     ("request_ancilla", "reset_ns"), ("transit", "route_latency_ns"),
+     ("decode_syndrome", "decoder_latency_ns"), ("request_magic", "magic_state_latency_ns"),
+     ("pauli_frame_update", "pauli_frame_update_ns")]
+  names.filterMap fun (hold, field) => (machineField src field "ns").map fun n => (hold, n)
+
+/-- The header of a listing: the `#` header comments when they are written, and otherwise the same
+facts from the `machine { … }` declaration: the holds (`machineHolds`), the factory count
+(`factories: N total`) and the reaction time (`decoder_latency_ns`, the quantity `# schedule
+react=` states).  The code distance `d` has no declaration in a listing and stays `none` without
+its comment. -/
+def headerOf (src : String) : SysHeader :=
+  let header := (splitLines src).foldl parseHeaderLine {}
+  { header with
+    holds := if header.holds.isEmpty then machineHolds src else header.holds
+    factories := header.factories <|> machineField src "factories" "total"
+    react := header.react <|> machineField src "decoder_latency_ns" "ns" }
+
+/-- **THE READER.**  Comments, blanks and the `resource` block are dropped; the two header comments
+are harvested first, so a listing keeps its machine parameters even though they are written as
+comments. -/
+def parseFile (src : String) : Except String SysFile :=
+  (parseBodyLines (significantLines src)).map fun file ↦
+    { file with header := headerOf src }
+
+/-- The printer retains all executable fields and declarations. Machine header comments
+are checked separately by the resource rail and are not part of its textual round-trip. -/
+def programPart (file : SysFile) : SysFile := { file with header := {} }
+
+/-- Equal significant lines give exactly equal parsed programs, including every gadget body,
+scope, argument, timestamp and capacity. A second parse is unnecessary after text equality. -/
+theorem parseFile_same_lines (source target : String)
+    (same : significantLines source = significantLines target) :
+    (parseFile source).map programPart = (parseFile target).map programPart := by
+  unfold parseFile
+  rw [same]
+  cases parseBodyLines (significantLines target) <;> rfl
 
 /-- The program only. -/
 def parseProg (src : String) : Except String SysProg := (parseFile src).map SysFile.body
@@ -865,6 +961,7 @@ where
     | .op o :: rest => go rest (o :: acc)
     | .seq a b :: rest => go (a :: b :: rest) acc
     | .forRange _ _ _ _ b :: rest => go (b :: rest) acc
+    | .guard _ b :: rest => go (b :: rest) acc
     -- ⚠⚠ A CALL YIELDS NO INSTRUCTIONS, AND THIS IS THE SHARPEST PLACE THAT MATTERS.  `opsOf` is
     --   what `costOf`, `volumeOf`, `logicalOps`, `physicalOps` and `#sys_roundtrip`'s tree
     --   comparison are all built on, so an unresolved call is invisible to every one of them at
@@ -886,6 +983,7 @@ where
     | .op _ :: rest => go rest n
     | .seq a b :: rest => go (a :: b :: rest) n
     | .forRange _ _ _ _ b :: rest => go (b :: rest) (n + 1)
+    | .guard _ b :: rest => go (b :: rest) n
     | .call _ _ _ :: rest => go rest n
   termination_by (stack.map SysProg.nodes).sum
   decreasing_by all_goals (simp [SysProg.nodes]; try omega)
@@ -906,6 +1004,7 @@ where
     | .op _ :: rest => go rest acc
     | .seq a b :: rest => go (a :: b :: rest) acc
     | .forRange _ _ _ _ b :: rest => go (b :: rest) acc
+    | .guard _ b :: rest => go (b :: rest) acc
     | .call nm args t :: rest => go rest ((nm, args, t) :: acc)
   termination_by (stack.map SysProg.nodes).sum
   decreasing_by all_goals (simp [SysProg.nodes]; try omega)
@@ -913,9 +1012,41 @@ where
 /-- Call sites, counted.  ⚠ Quote it beside any figure taken from `opsOf`. -/
 def countCallsOf (p : SysProg) : Nat := (callsOf p).length
 
+/-- Scope delimiters make guard and loop placement observable independently of sequential
+parenthesization. Operations, selectors, scalar arguments, and timing fields are all retained. -/
+inductive StructureEvent where
+  | skip
+  | operation (op : SysOp)
+  | call (name : String) (arguments : List IdxExpr) (atTime : Time)
+  | loopBegin (var : String) (lo hi : IdxExpr) (period : Time)
+  | guardBegin (records : List RecordBand)
+  | endScope
+
+private def eventWorkSize : Option SysProg → Nat
+  | none => 1
+  | some p => 2 * p.nodes
+
+/-- A stack-safe, complete structural comparison view for parsed system programs. -/
+def structureEvents (p : SysProg) : List StructureEvent := go [some p] []
+where
+  go (stack : List (Option SysProg)) (acc : List StructureEvent) : List StructureEvent :=
+    match stack with
+    | [] => acc.reverse
+    | none :: rest => go rest (.endScope :: acc)
+    | some .skip :: rest => go rest (.skip :: acc)
+    | some (.op op) :: rest => go rest (.operation op :: acc)
+    | some (.call name args atTime) :: rest => go rest (.call name args atTime :: acc)
+    | some (.seq a b) :: rest => go (some a :: some b :: rest) acc
+    | some (.forRange var lo hi period body) :: rest =>
+        go (some body :: none :: rest) (.loopBegin var lo hi period :: acc)
+    | some (.guard records body) :: rest =>
+        go (some body :: none :: rest) (.guardBegin records :: acc)
+  termination_by (stack.map eventWorkSize).sum
+  decreasing_by all_goals (simp [eventWorkSize, SysProg.nodes]; try omega)
+
 /-! ## §5b. THE STACK-SAFE PRINTER — NOW SHARED, NOT A SECOND COPY.
 
-`SysProg.prettyAt` descends once per `seq` node and dies on `60_GE2021` (9,728 instructions).  This
+`SysProg.prettyAt` descends once per `seq` node and dies on `GE2021` (9,728 instructions).  This
 module briefly carried its own worklist printer, which made TWO printers for one listing format —
 exactly the shape that drifts.  The stack-safe one now lives beside the original in
 `System/SysProg.lean`, and this is an alias so there is one definition and one place to fix.
@@ -983,6 +1114,7 @@ next constructor is a compile error. -/
 def flatten : SysProg → List SysProg
   | .seq a b => flatten a ++ flatten b
   | .forRange v lo hi p b => [.forRange v lo hi p (seqNorm b)]
+  | .guard records body => [.guard records (seqNorm body)]
   | .skip => [.skip]
   | .op o => [.op o]
   | .call nm args t => [.call nm args t]

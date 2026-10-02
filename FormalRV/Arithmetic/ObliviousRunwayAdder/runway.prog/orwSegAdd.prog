@@ -1,0 +1,2 @@
+gadget orwSegAdd[q: (j * ((2 * gSep) + 3)) + (2 * gSep) + 3](gSep, j):
+  ccAdder(gSep + 1, j * ((2 * gSep) + 3)) @ id()

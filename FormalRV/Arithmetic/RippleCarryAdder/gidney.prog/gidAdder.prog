@@ -1,0 +1,4 @@
+gadget gidAdder[q: 3*n + 2](n):
+  gidForwardFull(n) @ id()
+  gidFinalCxCascade(n) @ id()
+  gidForwardFullRevPatched(n) @ id()

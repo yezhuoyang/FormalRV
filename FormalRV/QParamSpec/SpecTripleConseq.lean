@@ -26,7 +26,7 @@
   for a reason that had nothing to do with the artifacts.
 
   ★ THE COST OF NOT HAVING IT, MEASURED.  `example : cxCoset.ensures = cxHad.assumes := rfl` is
-  REFUSED by Lean on `80_CainXu2026.prog`.  That was read — by me — as "the gadget specs do not
+  REFUSED by Lean on `CainXu2026.prog`.  That was read — by me — as "the gadget specs do not
   compose".  **That inference was wrong.**  Definitional equality was never the criterion; the
   blocks may chain perfectly well up to implication, and nothing in the tree could express it.
   Consequence of the missing rule: every paper's factoring arrow assumes `specSat` of the TOP-LEVEL

@@ -140,7 +140,7 @@ theorem evalF_mod' (de : DefEnv) (c : Ctx) (a b : SExpr) :
                   (toI (SExpr.evalF de 64 c b)) : ℤ) : ℂ)) := by
   simp [SExpr.evalF]
 
-/-- ⚠ The `if … then … else` of `00_GRAMMAR.md` §1, which DJ's `depth:` key is written in. -/
+/-- ⚠ The `if … then … else` of `GRAMMAR.md` §1, which DJ's `depth:` key is written in. -/
 theorem evalF_iteCmp' (de : DefEnv) (c : Ctx) (op : CmpOp) (l r a b : SExpr) :
     SExpr.evalF de 64 c (.iteCmp op l r a b)
       = (if cmpHolds op (SExpr.evalF de 64 c l) (SExpr.evalF de 64 c r)
@@ -202,9 +202,9 @@ theorem toI_of_natCast_eq {z : ℂ} {m : ℕ} (h : z = ((m : ℕ) : ℂ)) : (m :
 /-! ## §3 THE POPCOUNT — the one spec function every lane inlines
 
 ⚠ BOTH DJ AND GROVER NEED IT, AND BOTH DESIGN-CORPUS FILES DECLARE IT AS A `define`
-(`popCountBelow` in `FormalRV/QParamSpec/QParam/01_primer.prog`, `zeroBits` in `FormalRV/QParamSpec/QParam/20_Grover.prog`).  Neither can
+(`popCountBelow` in `FormalRV/QParamSpec/QParam/primer.prog`, `zeroBits` in `FormalRV/QParamSpec/QParam/Grover.prog`).  Neither can
 be used as declared: `zeroBits` is RECURSIVE, hence fuel-bounded, and `popCountBelow` reaches DJ
-only through `use 01_primer.prog`, which is NOT file inclusion — the reader has no such mechanism,
+only through `use primer.prog`, which is NOT file inclusion — the reader has no such mechanism,
 so the name would resolve to nothing and evaluate to `0`.  Both lanes therefore inline
 `Σ i < n . (x >> i) % 2`, and this section is the proof that the inlining is the same function. -/
 

@@ -12,7 +12,7 @@
       pSpan p a (m + k)   = pSpan p a m        &&  pSpan p (a+m) k
       gSpan p g a (m + k) = gSpan p g (a+m) k  ⊕  (pSpan p (a+m) k  &&  gSpan p g a m)
 
-  ⭐⭐ **`gSpan_split` IS THE WHOLE BRENT–KUNG TREE.**  In `80_CainXu2026.prog`'s `qclaCarry` the
+  ⭐⭐ **`gSpan_split` IS THE WHOLE BRENT–KUNG TREE.**  In `CainXu2026.prog`'s `qclaCarry` the
   G-round step and the C-round step look like different circuits at different indices, and they are
   the SAME instance of this one lemma:
 
@@ -110,7 +110,7 @@ theorem gSpan_split (p g a m : Nat) :
 
 /-! ## §3 THE THREE STEPS THE CIRCUIT TAKES — each is §2, and the POINT is that each is
 
-★ Stated at `80_CainXu2026.prog`'s own indices.  `t` is the CHILD level (the artifact's `s − 1` in
+★ Stated at `CainXu2026.prog`'s own indices.  `t` is the CHILD level (the artifact's `s − 1` in
 the G rounds), written as `t` so that no `Nat` subtraction appears in an exponent. -/
 
 /-- ★★★★★ **A P LEVEL** merges two adjacent child blocks of width `2^t` into a parent of width
@@ -152,7 +152,7 @@ def cPG (p g j : Nat) : Bool := gSpan p g 0 j
 
 theorem cPG_zero (p g : Nat) : cPG p g 0 = false := rfl
 
-/-- ⚠ THE PIN AGAINST THE ARTIFACT.  `80_CainXu2026.prog:61-62` declares
+/-- ⚠ THE PIN AGAINST THE ARTIFACT.  `CainXu2026.prog:61-62` declares
 
     define cFromPG(0, p, g)   = 0
     define cFromPG(k+1, p, g) = bit(g, k) ⊕ (bit(p, k) * cFromPG(k, p, g))
@@ -180,7 +180,7 @@ theorem gSpan_split_is_satisfiable :
 
 /-! ## §6 ★★★★★★ THE (p,g) CARRY **IS** THE RIPPLE CARRY
 
-⭐ `80_CainXu2026.prog`'s `qclaCompute` builds `g = u AND v` and `p = u XOR v` and then runs the
+⭐ `CainXu2026.prog`'s `qclaCompute` builds `g = u AND v` and `p = u XOR v` and then runs the
 tree, but its `ensures` is written with `carryWord` — the MAJ3 ripple carry — not with `cWordPG`.
 This section is the identity that joins them, and it is the whole mathematical content of that
 composite.

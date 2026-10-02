@@ -1,7 +1,7 @@
 name	file:line	IR	list	evidence
-relabelGate	FormalRV/Arithmetic/Adder/ContiguousTransport.lean:40	Gate	EXCLUDED-BY-RULE	index relabeller — in QParam this is `@ map` (00_GRAMMAR.md:615-627), a placement, not a gadget | WALL: non-ℕ formal `Nat → Nat`, `Gate`
+relabelGate	FormalRV/Arithmetic/Adder/ContiguousTransport.lean:40	Gate	EXCLUDED-BY-RULE	index relabeller — in QParam this is `@ map` (GRAMMAR.md:615-627), a placement, not a gadget | WALL: non-ℕ formal `Nat → Nat`, `Gate`
 contiguousAdderCircuit	FormalRV/Arithmetic/Adder/ContiguousTransport.lean:234	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
-Gate.shiftBy	FormalRV/Arithmetic/Adder/Gidney.lean:37	Gate	EXCLUDED-BY-RULE	index relabeller — in QParam this is `@ map` (00_GRAMMAR.md:615-627), a placement, not a gadget | WALL: non-ℕ formal `Gate`
+Gate.shiftBy	FormalRV/Arithmetic/Adder/Gidney.lean:37	Gate	EXCLUDED-BY-RULE	index relabeller — in QParam this is `@ map` (GRAMMAR.md:615-627), a placement, not a gadget | WALL: non-ℕ formal `Gate`
 gidneyCircuit	FormalRV/Arithmetic/Adder/Gidney.lean:541	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
 relocatedAdderCircuit	FormalRV/Arithmetic/Adder/RelocatedTransport.lean:106	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
 impl	FormalRV/Arithmetic/AdderContract.lean:86	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
@@ -10,19 +10,19 @@ leafCopy	FormalRV/Arithmetic/BabbushQROM/BabbushQROMDef.lean:119	Gate	PORT	no oc
 qromTree	FormalRV/Arithmetic/BabbushQROM/BabbushQROMDef.lean:144	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean | WALL: non-ℕ formal `Nat → Nat`
 babbushQROMRead	FormalRV/Arithmetic/BabbushQROM/BabbushQROMDef.lean:167	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean | WALL: non-ℕ formal `Nat → Nat`
 babbushLookupAdd	FormalRV/Arithmetic/BabbushQROM/BabbushQROMLookupAdd.lean:68	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean | WALL: non-ℕ formal `Nat → Nat`
-prepStep	FormalRV/Arithmetic/BasisPrepGate.lean:32	Gate	EXCLUDED-BY-RULE	takes a `Gate`/`EGate` argument — a circuit rewrite; no `.prog` production expresses one (00_GRAMMAR.md §9.2) | WALL: non-ℕ formal `Nat → Bool`, `Gate`
+prepStep	FormalRV/Arithmetic/BasisPrepGate.lean:32	Gate	EXCLUDED-BY-RULE	takes a `Gate`/`EGate` argument — a circuit rewrite; no `.prog` production expresses one (GRAMMAR.md §9.2) | WALL: non-ℕ formal `Nat → Bool`, `Gate`
 prepBasisGate	FormalRV/Arithmetic/BasisPrepGate.lean:39	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean | WALL: non-ℕ formal `Nat → Bool`
 impl	FormalRV/Arithmetic/ControlledModAdd/Generic.lean:93	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
-optimize_ccx_pair_top	FormalRV/Arithmetic/Cuccaro/Cuccaro.lean:110	Gate	EXCLUDED-BY-RULE	takes a `Gate`/`EGate` argument — a circuit rewrite; no `.prog` production expresses one (00_GRAMMAR.md §9.2) | WALL: non-ℕ formal `Gate`
-optimize_ccx_pairs_deep	FormalRV/Arithmetic/Cuccaro/Cuccaro.lean:183	Gate	EXCLUDED-BY-RULE	takes a `Gate`/`EGate` argument — a circuit rewrite; no `.prog` production expresses one (00_GRAMMAR.md §9.2) | WALL: non-ℕ formal `Gate`
-optimize_ccx_iter	FormalRV/Arithmetic/Cuccaro/Cuccaro.lean:230	Gate	EXCLUDED-BY-RULE	takes a `Gate`/`EGate` argument — a circuit rewrite; no `.prog` production expresses one (00_GRAMMAR.md §9.2) | WALL: non-ℕ formal `Gate`
-optimize_I_top	FormalRV/Arithmetic/Cuccaro/Cuccaro.lean:263	Gate	EXCLUDED-BY-RULE	takes a `Gate`/`EGate` argument — a circuit rewrite; no `.prog` production expresses one (00_GRAMMAR.md §9.2) | WALL: non-ℕ formal `Gate`
-optimize_I_pairs_deep	FormalRV/Arithmetic/Cuccaro/Cuccaro.lean:322	Gate	EXCLUDED-BY-RULE	takes a `Gate`/`EGate` argument — a circuit rewrite; no `.prog` production expresses one (00_GRAMMAR.md §9.2) | WALL: non-ℕ formal `Gate`
-optimize_full	FormalRV/Arithmetic/Cuccaro/Cuccaro.lean:349	Gate	EXCLUDED-BY-RULE	takes a `Gate`/`EGate` argument — a circuit rewrite; no `.prog` production expresses one (00_GRAMMAR.md §9.2) | WALL: non-ℕ formal `Gate`
-optimize_full_iter	FormalRV/Arithmetic/Cuccaro/Cuccaro.lean:378	Gate	EXCLUDED-BY-RULE	takes a `Gate`/`EGate` argument — a circuit rewrite; no `.prog` production expresses one (00_GRAMMAR.md §9.2) | WALL: non-ℕ formal `Gate`
-optimize_to_fixpoint	FormalRV/Arithmetic/Cuccaro/Cuccaro.lean:721	Gate	EXCLUDED-BY-RULE	takes a `Gate`/`EGate` argument — a circuit rewrite; no `.prog` production expresses one (00_GRAMMAR.md §9.2) | WALL: non-ℕ formal `Gate`
-assoc_right_step	FormalRV/Arithmetic/Cuccaro/Cuccaro.lean:807	Gate	EXCLUDED-BY-RULE	takes a `Gate`/`EGate` argument — a circuit rewrite; no `.prog` production expresses one (00_GRAMMAR.md §9.2) | WALL: non-ℕ formal `Gate`
-assoc_right_iter	FormalRV/Arithmetic/Cuccaro/Cuccaro.lean:848	Gate	EXCLUDED-BY-RULE	takes a `Gate`/`EGate` argument — a circuit rewrite; no `.prog` production expresses one (00_GRAMMAR.md §9.2) | WALL: non-ℕ formal `Gate`
+optimize_ccx_pair_top	FormalRV/Arithmetic/Cuccaro/Cuccaro.lean:110	Gate	EXCLUDED-BY-RULE	takes a `Gate`/`EGate` argument — a circuit rewrite; no `.prog` production expresses one (GRAMMAR.md §9.2) | WALL: non-ℕ formal `Gate`
+optimize_ccx_pairs_deep	FormalRV/Arithmetic/Cuccaro/Cuccaro.lean:183	Gate	EXCLUDED-BY-RULE	takes a `Gate`/`EGate` argument — a circuit rewrite; no `.prog` production expresses one (GRAMMAR.md §9.2) | WALL: non-ℕ formal `Gate`
+optimize_ccx_iter	FormalRV/Arithmetic/Cuccaro/Cuccaro.lean:230	Gate	EXCLUDED-BY-RULE	takes a `Gate`/`EGate` argument — a circuit rewrite; no `.prog` production expresses one (GRAMMAR.md §9.2) | WALL: non-ℕ formal `Gate`
+optimize_I_top	FormalRV/Arithmetic/Cuccaro/Cuccaro.lean:263	Gate	EXCLUDED-BY-RULE	takes a `Gate`/`EGate` argument — a circuit rewrite; no `.prog` production expresses one (GRAMMAR.md §9.2) | WALL: non-ℕ formal `Gate`
+optimize_I_pairs_deep	FormalRV/Arithmetic/Cuccaro/Cuccaro.lean:322	Gate	EXCLUDED-BY-RULE	takes a `Gate`/`EGate` argument — a circuit rewrite; no `.prog` production expresses one (GRAMMAR.md §9.2) | WALL: non-ℕ formal `Gate`
+optimize_full	FormalRV/Arithmetic/Cuccaro/Cuccaro.lean:349	Gate	EXCLUDED-BY-RULE	takes a `Gate`/`EGate` argument — a circuit rewrite; no `.prog` production expresses one (GRAMMAR.md §9.2) | WALL: non-ℕ formal `Gate`
+optimize_full_iter	FormalRV/Arithmetic/Cuccaro/Cuccaro.lean:378	Gate	EXCLUDED-BY-RULE	takes a `Gate`/`EGate` argument — a circuit rewrite; no `.prog` production expresses one (GRAMMAR.md §9.2) | WALL: non-ℕ formal `Gate`
+optimize_to_fixpoint	FormalRV/Arithmetic/Cuccaro/Cuccaro.lean:721	Gate	EXCLUDED-BY-RULE	takes a `Gate`/`EGate` argument — a circuit rewrite; no `.prog` production expresses one (GRAMMAR.md §9.2) | WALL: non-ℕ formal `Gate`
+assoc_right_step	FormalRV/Arithmetic/Cuccaro/Cuccaro.lean:807	Gate	EXCLUDED-BY-RULE	takes a `Gate`/`EGate` argument — a circuit rewrite; no `.prog` production expresses one (GRAMMAR.md §9.2) | WALL: non-ℕ formal `Gate`
+assoc_right_iter	FormalRV/Arithmetic/Cuccaro/Cuccaro.lean:848	Gate	EXCLUDED-BY-RULE	takes a `Gate`/`EGate` argument — a circuit rewrite; no `.prog` production expresses one (GRAMMAR.md §9.2) | WALL: non-ℕ formal `Gate`
 cuccaro_prepareConstRead	FormalRV/Arithmetic/Cuccaro/CuccaroAddConst.lean:38	Gate	ALREADY-CARRIED	PINNED: FormalRV/Audit/Vanilla/Proof.lean:2397; FormalRV/Audit/Vanilla/Proof.lean:2565; FormalRV/Audit/Vanilla/Proof.lean:2626
 cuccaro_addConstGate	FormalRV/Arithmetic/Cuccaro/CuccaroAddConst.lean:173	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
 cuccaro_MAJ	FormalRV/Arithmetic/Cuccaro/CuccaroAdderDef.lean:33	Gate	ALREADY-CARRIED	PINNED: FormalRV/Audit/Vanilla/Proof.lean:799; FormalRV/Audit/Vanilla/Proof.lean:859; FormalRV/Audit/Vanilla/Proof.lean:946
@@ -48,7 +48,7 @@ cuccaro_MAJ_inv	FormalRV/Arithmetic/Cuccaro/CuccaroSQIRStyle.lean:54	Gate	ALREAD
 cuccaro_maj_chain_inv	FormalRV/Arithmetic/Cuccaro/CuccaroSQIRStyle.lean:65	Gate	ALREADY-CARRIED	PINNED: FormalRV/Audit/Vanilla/Proof.lean:2160; FormalRV/Audit/Vanilla/Proof.lean:2195; FormalRV/Audit/Vanilla/Proof.lean:2205
 sqir_style_compareConst_candidate	FormalRV/Arithmetic/Cuccaro/CuccaroSQIRStyle.lean:257	Gate	ALREADY-CARRIED	PINNED: FormalRV/Audit/Vanilla/Proof.lean:5974; FormalRV/Audit/Vanilla/Proof.lean:7335
 cuccaro_subConstGate	FormalRV/Arithmetic/Cuccaro/CuccaroSubConst.lean:38	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
-shiftGate	FormalRV/Arithmetic/GateShift.lean:28	Gate	EXCLUDED-BY-RULE	index relabeller — in QParam this is `@ map` (00_GRAMMAR.md:615-627), a placement, not a gadget | WALL: non-ℕ formal `Gate`
+shiftGate	FormalRV/Arithmetic/GateShift.lean:28	Gate	EXCLUDED-BY-RULE	index relabeller — in QParam this is `@ map` (GRAMMAR.md:615-627), a placement, not a gadget | WALL: non-ℕ formal `Gate`
 gidneyMeasFirstReverse	FormalRV/Arithmetic/MeasuredAdder/MeasuredAdderDef.lean:80	EGate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
 gidneyMeasInteriorReverse	FormalRV/Arithmetic/MeasuredAdder/MeasuredAdderDef.lean:88	EGate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
 gidneyMeasLastReverse	FormalRV/Arithmetic/MeasuredAdder/MeasuredAdderDef.lean:97	EGate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
@@ -87,7 +87,7 @@ modmult_const_gate	FormalRV/Arithmetic/ModMult/ModMultDef.lean:50	Gate	ALREADY-C
 modmult_swap_acc_mult_aux	FormalRV/Arithmetic/ModMult/ModMultDef.lean:59	Gate	ALREADY-CARRIED	PINNED: FormalRV/Audit/Vanilla/Proof.lean:6546; FormalRV/Audit/Vanilla/Proof.lean:6890
 modmult_swap_acc_mult	FormalRV/Arithmetic/ModMult/ModMultDef.lean:65	Gate	ALREADY-CARRIED	PINNED: FormalRV/Audit/Vanilla/Proof.lean:6902
 modmult_inplace_candidate	FormalRV/Arithmetic/ModMult/ModMultDef.lean:72	Gate	ALREADY-CARRIED	PINNED: FormalRV/Audit/Vanilla/Proof.lean:6580; FormalRV/Audit/Vanilla/Proof.lean:6726; FormalRV/Audit/Vanilla/Proof.lean:6778
-Gate.shift	FormalRV/Arithmetic/ModMult/ModMultDef.lean:84	Gate	EXCLUDED-BY-RULE	index relabeller — in QParam this is `@ map` (00_GRAMMAR.md:615-627), a placement, not a gadget | WALL: non-ℕ formal `Gate`
+Gate.shift	FormalRV/Arithmetic/ModMult/ModMultDef.lean:84	Gate	EXCLUDED-BY-RULE	index relabeller — in QParam this is `@ map` (GRAMMAR.md:615-627), a placement, not a gadget | WALL: non-ℕ formal `Gate`
 encode_to_mult_adapter	FormalRV/Arithmetic/ModMult/ModMultDef.lean:94	Gate	ALREADY-CARRIED	PINNED: FormalRV/Audit/Vanilla/Proof.lean:7605; FormalRV/Audit/Vanilla/Proof.lean:7688
 modmult_inplace_shifted	FormalRV/Arithmetic/ModMult/ModMultDef.lean:98	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
 modmult_MCP_gate	FormalRV/Arithmetic/ModMult/ModMultDef.lean:105	Gate	ALREADY-CARRIED	PINNED: FormalRV/Audit/Vanilla/Proof.lean:7638
@@ -120,13 +120,13 @@ addConstMeasured	FormalRV/Arithmetic/ModularAdder/GidneySubtractFixup/Def.lean:7
 prepareMaskedP	FormalRV/Arithmetic/ModularAdder/GidneySubtractFixup/Def.lean:99	Gate	ALREADY-CARRIED	PINNED: FormalRV/Arithmetic/Corpus/CorpusArithModularAdder.lean:1641; FormalRV/Arithmetic/Corpus/CorpusArithModularAdder.lean:1659; FormalRV/Arithmetic/Corpus/CorpusArithModularAdder.lean:1668
 conditionalAddP	FormalRV/Arithmetic/ModularAdder/GidneySubtractFixup/Def.lean:109	EGate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
 gidneyModAddFixup	FormalRV/Arithmetic/ModularAdder/GidneySubtractFixup/Def.lean:135	EGate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
-shiftGate	FormalRV/Arithmetic/ObliviousRunwayAdder/ParallelDepth/Shift.lean:28	Gate	EXCLUDED-BY-RULE	index relabeller — in QParam this is `@ map` (00_GRAMMAR.md:615-627), a placement, not a gadget | WALL: non-ℕ formal `Gate`
+shiftGate	FormalRV/Arithmetic/ObliviousRunwayAdder/ParallelDepth/Shift.lean:28	Gate	EXCLUDED-BY-RULE	index relabeller — in QParam this is `@ map` (GRAMMAR.md:615-627), a placement, not a gadget | WALL: non-ℕ formal `Gate`
 segAdd	FormalRV/Arithmetic/ObliviousRunwayAdder/RunwayAdderFunctional/KSegment.lean:40	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
 runwayAddK	FormalRV/Arithmetic/ObliviousRunwayAdder/RunwayAdderFunctional/KSegment.lean:44	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
 lowAdd	FormalRV/Arithmetic/ObliviousRunwayAdder/RunwayAdderFunctional/TwoSegment.lean:38	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
 highAdd	FormalRV/Arithmetic/ObliviousRunwayAdder/RunwayAdderFunctional/TwoSegment.lean:41	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
 runwayAdd2	FormalRV/Arithmetic/ObliviousRunwayAdder/RunwayAdderFunctional/TwoSegment.lean:45	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
-iterGate	FormalRV/Arithmetic/ObliviousRunwayAdder/RunwayAdderMultiAdd/Preserve.lean:26	Gate	EXCLUDED-BY-RULE	takes a `Gate`/`EGate` argument — a circuit rewrite; no `.prog` production expresses one (00_GRAMMAR.md §9.2) | WALL: non-ℕ formal `Gate`
+iterGate	FormalRV/Arithmetic/ObliviousRunwayAdder/RunwayAdderMultiAdd/Preserve.lean:26	Gate	EXCLUDED-BY-RULE	takes a `Gate`/`EGate` argument — a circuit rewrite; no `.prog` production expresses one (GRAMMAR.md §9.2) | WALL: non-ℕ formal `Gate`
 phaseup	FormalRV/Arithmetic/Phaseup/PhaseupDef.lean:53	BaseUCom	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean | WALL: non-ℕ formal `Nat → Bool`
 phaseupFull	FormalRV/Arithmetic/Phaseup/PhaseupDef.lean:59	BaseUCom	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean | WALL: non-ℕ formal `Nat → Bool`
 phaseupSkeleton	FormalRV/Arithmetic/Phaseup/PhaseupDef.lean:66	Gate	RESOURCE-ONLY	PhaseupDef.lean:63-66 cost skeleton — the Gate-level twin of the BaseUCom `phaseup`
@@ -234,5 +234,5 @@ windowedModNMulCircuit	FormalRV/Arithmetic/Windowed/WindowedModN/Step.lean:48	Ga
 windowedModNMulInPlace	FormalRV/Arithmetic/Windowed/WindowedModNInPlace.lean:209	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
 windowedModNMulInPlaceSeq	FormalRV/Arithmetic/Windowed/WindowedModNInPlace.lean:379	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean | WALL: non-ℕ formal `Nat → Nat`
 windowedModNMulGate	FormalRV/Arithmetic/Windowed/WindowedModNInPlace.lean:436	Gate	PORT	no occurrence in any FormalRV/QParamSpec/Corpus*.lean
-modGrayWindowStepTOf	FormalRV/Arithmetic/Windowed/WindowedModularGrayFold.lean:122	Gate	EXCLUDED-BY-RULE	takes a `Gate`/`EGate` argument — a circuit rewrite; no `.prog` production expresses one (00_GRAMMAR.md §9.2) | WALL: non-ℕ formal `Adder` record, `Nat → Nat`, `Gate`
-modGrayWindowedFoldTOf	FormalRV/Arithmetic/Windowed/WindowedModularGrayFold.lean:131	Gate	EXCLUDED-BY-RULE	takes a `Gate`/`EGate` argument — a circuit rewrite; no `.prog` production expresses one (00_GRAMMAR.md §9.2) | WALL: non-ℕ formal `Adder` record, `Nat → Nat`, `Gate`
+modGrayWindowStepTOf	FormalRV/Arithmetic/Windowed/WindowedModularGrayFold.lean:122	Gate	EXCLUDED-BY-RULE	takes a `Gate`/`EGate` argument — a circuit rewrite; no `.prog` production expresses one (GRAMMAR.md §9.2) | WALL: non-ℕ formal `Adder` record, `Nat → Nat`, `Gate`
+modGrayWindowedFoldTOf	FormalRV/Arithmetic/Windowed/WindowedModularGrayFold.lean:131	Gate	EXCLUDED-BY-RULE	takes a `Gate`/`EGate` argument — a circuit rewrite; no `.prog` production expresses one (GRAMMAR.md §9.2) | WALL: non-ℕ formal `Adder` record, `Nat → Nat`, `Gate`

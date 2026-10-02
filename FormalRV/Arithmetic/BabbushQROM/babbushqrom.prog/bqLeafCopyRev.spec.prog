@@ -1,0 +1,11 @@
+spec bqLeafCopyRev:
+  ∀ y < 2^nWord . ∀ s < 2 .
+    requires   0 < nWord  ∧  1 ≤ wordStride  ∧  T[tOff + v] < 2^nWord
+               ∧  sel < wordBase  ∧  wordBase + (wordStride * nWord) ≤ dim
+    assumes    {{ |s⟩_q[sel] ⊗ |y⟩_q[wordBase, wordBase + (wordStride * nWord) : wordStride) }}
+    ensures    {{ |s⟩_q[sel]
+                    ⊗ |xorN(nWord, y, s * T[tOff + v])⟩_q[wordBase, wordBase + (wordStride * nWord) : wordStride) }}
+    outcomes   none
+    resource   { toffoli: 0, t: 0, clifford: popc(nWord, T[tOff + v]), rot: 0, meas: 0,
+                 ops: popc(nWord, T[tOff + v]) }
+

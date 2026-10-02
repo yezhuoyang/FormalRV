@@ -22,12 +22,12 @@ command; where a figure is a name-match rather than a proof it says so.
 ```
 python scripts/survey_basis_rows.py
 file             blocks  basis proved   OPEN basis rows
-01_primer.prog       12      4      4   -
-10_DJ.prog            1      0      0   -
-20_Grover.prog        8      2      2   -
-30_MeasAdder.prog    13      6      6   -
-40_Lookup.prog        3      0      0   -
-50_Shor.prog         26     22     19   modMulMCP, modMulInPlace, modMulConst
+primer.prog       12      4      4   -
+DJ.prog            1      0      0   -
+Grover.prog        8      2      2   -
+MeasAdder.prog    13      6      6   -
+Lookup.prog        3      0      0   -
+Shor.prog         26     22     19   modMulMCP, modMulInPlace, modMulConst
 TOTAL                63     34     31   3 basis rows OPEN; 29 blocked on PHASE/SUM/MEASUREMENT
 ```
 
@@ -58,7 +58,7 @@ anywhere under `Arithmetic/`; the dependency runs the other way (`CorpusShor.lea
 | deliberately-wrong / count-only twins | 16 | e.g. `RippleCarryAdderCostSkeleton` — right T-count, **wrong logical action**, its own header says "Do NOT build on anything in this file". A state spec over one is false or vacuous. → **`resource:` line only** |
 | `Gate → Gate` transformers / optimisers | ~10 | `Cuccaro.lean:230,263,322,349,378,721,807,848` + 2. These are circuit **rewrites**, not circuits. No `.prog` production expresses one, and none needs a spec. |
 | index relabellers | 5 | `GateShift.lean:28`, `ObliviousRunwayAdder/ParallelDepth/Shift.lean:28`, `Adder/Gidney.lean:37`, `ModMult/ModMultDef.lean:84`, `Adder/ContiguousTransport.lean:40`. In QParam these **are** `@ map` — a placement, not a gadget. |
-| already carried by the corpus | ~49 | ⚠ only **7** verified body-for-body (`MAJ`,`UMA`,`majChain`,`umaChainRev`,`adder` vs `50_Shor.prog:216-292`; `cxCascade`,`accYSwap` vs `60_GE2021.prog:312,316` — and those two are affine **monomorphisations**, not copies). The other ~42 are name-and-shape only. |
+| already carried by the corpus | ~49 | ⚠ only **7** verified body-for-body (`MAJ`,`UMA`,`majChain`,`umaChainRev`,`adder` vs `Shor.prog:216-292`; `cxCascade`,`accYSwap` vs `GE2021.prog:312,316` — and those two are affine **monomorphisations**, not copies). The other ~42 are name-and-shape only. |
 
 ⇒ **~130–140 genuinely new `.prog` gadgets.  Of those, ~52–60 are provable on today's rail.**
 
@@ -102,7 +102,7 @@ Zero proved rows exercise a non-identity placement — no `MapExpr` other than `
 `off`, in any `Corpus*.lean`.  ⚠ And `Circ.place` can **refuse**, after which `elabAt` returns
 `none` and a row can be satisfied by a circuit that was never built.  Blocks: `Windowed/` transport,
 `Adder/` `contiguousAdderCircuit`/`relocatedAdderCircuit`, and `modMulMCP` (one of only two
-`@ shift(` sites in `50_Shor.prog`).
+`@ shift(` sites in `Shor.prog`).
 
 ### H3 NO MEASUREMENT RULE — **and the two channels differ**
 
@@ -110,7 +110,7 @@ Zero proved rows exercise a non-identity placement — no `MapExpr` other than `
 (`EGateToUnitaryBridge.lean:106`) while `Circ.measure` lowers to measure-and-XOR-into-a-record-wire
 (`GateLangLower.lean:108-110`).  **So `eGate_toCom_basis` cannot be quoted by any `.prog` row** —
 the Arithmetic measured proofs are about a different channel.  Blocks: `MeasuredAdder/` (7 EGate),
-`ModularAdder/GidneySubtractFixup/` (4 EGate), and `30_MeasAdder`'s 7 open blocks.
+`ModularAdder/GidneySubtractFixup/` (4 EGate), and `MeasAdder`'s 7 open blocks.
 ⚠ And `MeasUncompute.lean:52` defines `EGate.applyNat (.mz q) f = Function.update f q false`, so
 "register released = `false`" conjuncts hold **partly by definition**, not by an uncompute argument.
 
@@ -119,7 +119,7 @@ the Arithmetic measured proofs are about a different channel.  Blocks: `Measured
 `c_eval_pure_of_basis_action` demands an exact basis relabelling, so `H`, `CZ`, `Rz` can never have
 a `gate_*_acts_on_basis`.  §11 ships `toVec_smul`/`toVec_sum` but **no driver is built on them**.
 §4's own scope note (`CorpusRail.lean:142`) excludes `|±⟩`, `.smul`, `.sum`.  Blocks 29 of the 63
-existing blocks plus `Phaseup/`, `MeasuredSqrtUnlookup/`, `BabbushQROM/`, `40_Lookup`.
+existing blocks plus `Phaseup/`, `MeasuredSqrtUnlookup/`, `BabbushQROM/`, `Lookup`.
 
 ### H5 NO `SExpr.idx` ARM IN THE ℕ-VALUE CALCULUS
 
@@ -131,9 +131,9 @@ that reads `T[k]` cannot be evaluated.  Blocks every table-driven family: `Unary
 
 **68 of 237 defs take a non-`Nat` parameter**: 24 take the `Adder` record (`Adder.lean:38`, 5 index
 fields + 4 *proof* fields), 48 take a bare `Nat → Nat`, 9 take a `Gate`.  QParam gadget formals are
-`Nat`-valued only (`00_GRAMMAR.md` §4; `arrays T` is *file*-level, not a formal).  **NEVER ADD SPEC
+`Nat`-valued only (`GRAMMAR.md` §4; `arrays T` is *file*-level, not a formal).  **NEVER ADD SPEC
 SYNTAX** forbids the obvious fix.  So each such def is either
-(a) **monomorphised** to affine `base`/`stride` arithmetic — which `60_GE2021.prog:312` already did
+(a) **monomorphised** to affine `base`/`stride` arithmetic — which `GE2021.prog:312` already did
 for `cxCascade` — or (b) **refused**, with the reason recorded.
 ⚠ Monomorphising fights **PROVE PARAMETRICALLY**: one parametric Lean theorem becomes two rows
 (`cuccaroAdder`, `gidneyAdder`).  `Windowed/` is 31-of-48 affected and is therefore *last*, not
@@ -143,9 +143,9 @@ first, despite being the biggest directory.
 
 * ✅ **`use` IS real file inclusion.** `Core/SourceLoad.lean:79 expandUses`, called at `:129`:
   recursive, cycle-refusing, fuel 8, sibling-relative path first then repo-root, and it **hoists
-  headers above bodies** (a flat concatenation was tried and broke `10_DJ`).  The file layout below
+  headers above bodies** (a flat concatenation was tried and broke `DJ`).  The file layout below
   depends on this and it works today.
-  ⚠ What it does *not* do is enforce `00_GRAMMAR.md` §9.6's "a name declared in two files in scope
+  ⚠ What it does *not* do is enforce `GRAMMAR.md` §9.6's "a name declared in two files in scope
   is an error".  **21 gadget names are declared twice** across the corpus right now — see S2.
 * ✅ **Adding a `.prog` needs no manifest, no lakefile entry, no `include_str`.** The path is a
   plain string resolved at elaboration time. The only Lean edits are the new binding module and one
@@ -181,7 +181,7 @@ Partition all 237 circuit-valued defs into four disjoint lists, one row per def,
 **Blocked by** nothing.  This stage starts immediately.
 
 > ⚠ The ~42 `CLAIMED-UNPINNED` correspondences are the highest-risk item in the whole plan.
-> `CorpusShor.lean:17-26` records that **six** `50_Shor` gadgets carried a *silently wrong* circuit
+> `CorpusShor.lean:17-26` records that **six** `Shor` gadgets carried a *silently wrong* circuit
 > until 2026-08-23 — they passed bare `q`/`c` where formals were expected, and a free name in a
 > gadget body elaborates to `0`.  Every claimed correspondence is diffed body-for-body or demoted.
 
@@ -196,7 +196,7 @@ Then close the **3 OPEN basis rows**: `modMulConst`, `modMulInPlace` (both today
 `modMulMCP` (deferred to S6 — it needs H2).
 
 **Acceptance** — `grep -c specTriple_of_gate_transplant` over `Corpus*.lean` ≥ 1;
-`survey_basis_rows.py` reports `50_Shor 26 / 22 / 21`.
+`survey_basis_rows.py` reports `Shor 26 / 22 / 21`.
 **Decision gate** — if the transplant does *not* reduce the row, **stop and re-plan.** The entire
 economy of this refactor is "the row quotes and proves no arithmetic". If that is false, 130
 gadgets is the wrong shape and we find out here, at the cost of one row, not fifty.
@@ -239,7 +239,7 @@ or stride-2 bands + identity placement + no measure/phase.
 | new `.prog` | covers | new gadgets | proof module |
 |---|---|---:|---|
 | `80_Cuccaro.prog` | `Cuccaro/` remainder (const-add, mod-reduce, bounded-reduce, compare) | ~11 | `CorpusCuccaro.lean` |
-| `81_RippleCarry.prog` | `RippleCarryAdder/` faithful defs not in `30_MeasAdder` | ~14 | `CorpusRipple.lean` |
+| `81_RippleCarry.prog` | `RippleCarryAdder/` faithful defs not in `MeasAdder` | ~14 | `CorpusRipple.lean` |
 | `82_ModularAdder.prog` | `ModularAdder/Gidney/Def.lean` (17 unitary; 4 EGate → S7) | ~21 | `CorpusModularAdder.lean` |
 | `83_ModMult.prog` | `ModMult/` spine, `_qstart` clone family collapsed via a `base` formal | ~8 | `CorpusModMult.lean` |
 
@@ -275,7 +275,7 @@ rejected placement lowers to `none` — otherwise a refused placement satisfies 
 After this stage `survey_basis_rows.py` should report **0 OPEN basis rows across 01–50** for the
 first time.
 
-### S7 — H3: the measurement rule → `MeasuredAdder/`, `GidneySubtractFixup/`, `30_MeasAdder` 13/13
+### S7 — H3: the measurement rule → `MeasuredAdder/`, `GidneySubtractFixup/`, `MeasAdder` 13/13
 
 Must first reconcile the two channels (`measReset` vs measure-and-XOR). Each measured row states
 explicitly which conjuncts are definitional (`mz` = `Function.update … false`) and which are proved.
@@ -283,7 +283,7 @@ explicitly which conjuncts are definitional (`mz` = `Function.update … false`)
 requires one, so that stock is **built**, not transplanted.
 
 ### S8 — H4: the phase / superposition driver → `Phaseup/`, `MeasuredSqrtUnlookup/`,
-`BabbushQROM/`, `40_Lookup` (which no `Corpus*.lean` binds today), `20_Grover`'s `mcz`
+`BabbushQROM/`, `Lookup` (which no `Corpus*.lean` binds today), `Grover`'s `mcz`
 
 ⚠ Gated on a **satisfiability audit**: `babbushQROMRead_word_action`
 (`BabbushQROMCorrect.lean:446`) and `babbushLookupAdd_value_roundtrip`

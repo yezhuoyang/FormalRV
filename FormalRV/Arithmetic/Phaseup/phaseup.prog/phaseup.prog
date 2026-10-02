@@ -1,0 +1,4 @@
+use ../UnaryLookup/unarylookup.prog
+
+params  w1, w2
+

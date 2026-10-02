@@ -1,0 +1,3 @@
+gadget gidFinalCxCascade[q: 3*n + 2](n):
+  for 0 ≤ i < n:
+    CX(3*i, 3*i + 1)

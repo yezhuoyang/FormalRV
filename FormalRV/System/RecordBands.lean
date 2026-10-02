@@ -27,18 +27,19 @@
   where program and answer moved together and an 8× swing changed nothing.
 
   ★ It also makes the system layer agree with the `.qec` layer on a number both already commit to:
-  `10_DJ.qec` writes `extract T0[0][0] rounds=27 -> c[0,39312)` for the same event this module
+  `DJ.qec` writes `extract T0[0][0] rounds=27 -> c[0,39312)` for the same event this module
   annotates `s[0:39312]`.  `39312 = 27 · 728 · 2`.
 
-  ## ⚠ LOOP-FREE INPUT ONLY, AND SAID OUT LOUD
+  ## Flat unconditional input only
 
   `annotate` threads a record cursor along the instruction order, which is well defined exactly
   when the instruction order is.  Inside a `forRange` the bands of trip `i` must stride by the
   body's own width — a per-trip stride, the same problem the `.prog` layer meets in
   `measLookupAdd` — and inventing one here would be a guess.  So a program containing a loop is
   returned UNCHANGED and `annotatable` answers `false`, rather than being silently mis-banded.
-  Every shipped listing is loop-free (`QParamSpecSys/Pins.lean` pins `countLoops = 0`), so this
-  costs nothing today and refuses to lie tomorrow.
+  Runtime guards are also returned unchanged: flattening a guarded body would discard its
+  condition. The `annotatable` predicate requires both zero loops and no guards; callers must
+  check that precondition instead of assuming it from an example corpus.
 -/
 import FormalRV.System.PPMListing
 
@@ -50,7 +51,7 @@ open FormalRV.System.SysProg FormalRV.QEC.Parametric
 
 ⚠ `d` rounds of extraction over `k` patches, each patch contributing `d² − 1` checks per round.
 For the rotated surface code at `d = 27` that is `27 · 728 = 19,656` bits per patch — and a
-two-patch merge is `39,312`, which is the number `10_DJ.qec` already writes. -/
+two-patch merge is `39,312`, which is the number `DJ.qec` already writes. -/
 
 /-- Checks on one rotated-surface patch at distance `d`. -/
 def patchChecks (d : Nat) : Nat := d * d - 1
@@ -67,7 +68,7 @@ that is the layering the closure checks exist to keep.  Kept to five lines for t
 /-- Loops anywhere in the program.
 
 ⚠ A WORKLIST, NOT `annotatable (seq a b) = annotatable a && annotatable b`.  That structural
-version recurses once per instruction and overflowed the emitter's stack on `60_GE2021` — with a
+version recurses once per instruction and overflowed the emitter's stack on `GE2021` — with a
 9,000-frame trace and no indication which of the two dozen walks over a listing was at fault.  On
 this rail EVERY walk is worklist-based; there is no exception worth making. -/
 def loopCount (p : SysProg) : Nat := go [p] 0
@@ -79,6 +80,7 @@ where
     | .op _ :: rest => go rest n
     | .seq a b :: rest => go (a :: b :: rest) n
     | .forRange _ _ _ _ b :: rest => go (b :: rest) (n + 1)
+    | .guard _ b :: rest => go (b :: rest) n
     -- ⚠ A CALL IS NOT A LOOP, so it does not bump the count — but it CAN HIDE ONE, because a
     --   gadget body this node does not carry may loop.  `annotatable` therefore answers `true`
     --   for a listing whose loops all sit inside gadgets, and `annotate` would then guess a band
@@ -87,8 +89,21 @@ where
   termination_by (stack.map SysProg.nodes).sum
   decreasing_by all_goals (simp [SysProg.nodes]; try omega)
 
+/-- Detect runtime guards before an annotation pass that only handles flat instructions. -/
+def hasGuard (p : SysProg) : Bool := go [p]
+where
+  go (stack : List SysProg) : Bool :=
+    match stack with
+    | [] => false
+    | .guard _ _ :: _ => true
+    | .skip :: rest | .op _ :: rest | .call _ _ _ :: rest => go rest
+    | .seq a b :: rest => go (a :: b :: rest)
+    | .forRange _ _ _ _ b :: rest => go (b :: rest)
+  termination_by (stack.map SysProg.nodes).sum
+  decreasing_by all_goals (simp [SysProg.nodes]; try omega)
+
 /-- Does this program contain a loop?  ⚠ The precondition of `annotate`. -/
-def annotatable (p : SysProg) : Bool := loopCount p == 0
+def annotatable (p : SysProg) : Bool := loopCount p == 0 && !hasGuard p
 
 /-! ## §3. ★★ THE ANNOTATION.
 
@@ -105,7 +120,7 @@ def annotateOps (d : Nat) (ops : List SysOp) : List SysOp :=
       | .measure _ =>
         let w := bandWidth d o.qubits.length
         ({ o with writes := [⟨.lit cur, .lit (cur + w - 1), .syndrome⟩] } :: acc, cur + w, pending ++ [(cur, w)])
-      | .decodeSyndrome _ =>
+      | .decodeSyndrome _ | .decodeSyndromeInput _ _ =>
         match pending with
         -- ⚠ A decode with no merge to consume is left UNANNOTATED rather than given a fabricated
         --   band.  It would mean the listing decodes syndrome nothing produced.
@@ -116,7 +131,7 @@ def annotateOps (d : Nat) (ops : List SysOp) : List SysOp :=
   out.reverse
 
 /-- Rebuild a right-nested spine.  ⚠ `foldl` from the end, not head recursion: a listing is one
-`seq` node per instruction and `60_GE2021` has 9,728 of them. -/
+`seq` node per instruction and `GE2021` has 9,728 of them. -/
 def spineOf (l : List SysProg) : SysProg :=
   match l.reverse with
   | []           => .skip
@@ -132,6 +147,7 @@ where
     | .op o :: rest => go rest (o :: acc)
     | .seq a b :: rest => go (a :: b :: rest) acc
     | .forRange _ _ _ _ b :: rest => go (b :: rest) acc
+    | .guard _ b :: rest => go (b :: rest) acc
     | .call _ _ _ :: rest => go rest acc
   termination_by (stack.map SysProg.nodes).sum
   decreasing_by all_goals (simp [SysProg.nodes]; try omega)
@@ -154,7 +170,7 @@ private def dec (n : Nat) (qs : List Nat) : SysOp :=
   { kind := .decodeSyndrome (.lit 27), qubits := qs.map (fun q => Site.patchAt (.lit q)),
     startAt := ⟨.lit n, .us⟩ }
 
-/-! ★ THE NUMBER THE `.qec` LAYER ALREADY COMMITS TO.  `10_DJ.qec` writes
+/-! ★ THE NUMBER THE `.qec` LAYER ALREADY COMMITS TO.  `DJ.qec` writes
 `extract T0[0][0] rounds=27 -> c[0,39312)` for a two-patch merge at `d = 27`. -/
 #guard patchChecks 27 == 728
 #guard bandWidth 27 2 == 39312
@@ -162,7 +178,7 @@ private def dec (n : Nat) (qs : List Nat) : SysOp :=
 
 /-- Bands as plain numbers, so the pins below need no `BEq RecordBand`. -/
 private def bands (bs : List RecordBand) : List (Nat × Nat) :=
-  bs.map (fun b => (b.base.eval (fun _ => 0), b.lenOf (fun _ => 0)))
+  bs.map (fun b => (b.base.eval (fun (_ : String) => 0), b.lenOf (fun _ => 0)))
 
 private def nth (l : List SysOp) (n : Nat) : Option SysOp := (l.drop n).head?
 

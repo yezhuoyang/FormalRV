@@ -1,0 +1,5 @@
+gadget maRegSwap[q: max(offA + n, offB + n)](n, offA, offB):
+  for 0 ≤ k < n:
+    CX(offA + k, offB + k)
+    CX(offB + k, offA + k)
+    CX(offA + k, offB + k)

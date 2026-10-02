@@ -1,5 +1,6 @@
 import FormalRV.QParamSpec.Hoare.Cells
 import FormalRV.QPE.ControlledGates
+import FormalRV.QParam.Ex1_ParallelH
 
 /-!
 # Unitary frames from existing matrix freshness
@@ -51,5 +52,17 @@ theorem frame_embedU {dim : Nat} (u : BaseUCom dim) (L : List (Nat × Bool))
     _ = uc_eval u * (cellsProj dim L * ρ * (cellsProj dim L)ᴴ) * (uc_eval u)ᴴ := by
       simp only [Matrix.mul_assoc]
     _ = _ := by rw [hρ]; rfl
+
+/-- The existing Hadamard loop preserves assertions on every wire outside its band. -/
+theorem hBand_frame (dim base n : Nat) (L : List (Nat × Bool))
+    (hoff : ∀ p ∈ L, ∀ k, k < n → p.1 ≠ base + k) :
+    Triple (satCells dim L) (FormalRV.QParam.Ex1.hBandCom dim base n)
+      (satCells dim L) := by
+  induction n with
+  | zero => exact Triple.skip _
+  | succ n ih =>
+      rw [FormalRV.QParam.Ex1.hBandCom]
+      exact Triple.seq (ih (fun p hp k hk ↦ hoff p hp k (by omega)))
+        (frame_embedU (BaseUCom.H (base + n)) L (fun p hp ↦ hoff p hp n (by omega)))
 
 end FormalRV.QParamSpec.Hoare

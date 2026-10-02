@@ -11,7 +11,7 @@
   ⚠⚠ **THIS IS A DIFFERENT ARM FROM `specTriple_of_phase_eigen`.**  That one is for a GLOBAL
   phase, where every basis state picks up the same factor.  Here the factor DEPENDS ON THE BASIS
   STATE, so the row cannot be an eigenvalue statement — it has to go term by term through the Σ.
-  `70_Gidney2025.prog`'s `gGradientPrep` is the first row in the three paper lanes that needs it.
+  `Gidney2025.prog`'s `gGradientPrep` is the first row in the three paper lanes that needs it.
 
   No `sorry`, no `axiom`, no `native_decide`.
 -/

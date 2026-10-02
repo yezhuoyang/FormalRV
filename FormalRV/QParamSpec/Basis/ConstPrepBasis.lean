@@ -1,8 +1,8 @@
 /-
   FormalRV.QParamSpec.Basis.ConstPrepBasis — ★★★★★ **THE CONSTANT-MASK PREP, SHARED.**
 
-  ⚠⚠ `cPrepConst` and `cPrepMasked` are BYTE-IDENTICAL in `80_CainXu2026.prog` and
-  `60_GE2021.prog`, and BOTH papers' `mulInPlaceConst` / `mulFromLowConst` reach `cPrepMasked`
+  ⚠⚠ `cPrepConst` and `cPrepMasked` are BYTE-IDENTICAL in `CainXu2026.prog` and
+  `GE2021.prog`, and BOTH papers' `mulInPlaceConst` / `mulFromLowConst` reach `cPrepMasked`
   through `ctrlAddConst`.  A paper lane must never import another paper lane, so the part that does
   not mention a gadget table lives here.
 
@@ -162,88 +162,88 @@ theorem ctrlFlip_fold_eq (a n cst ctl : Nat) (hctl : ∀ i, i < n → ctl ≠ a 
 stated once, unconditionally.  The LOOP lowering does need one `rfl` about a particular table (that
 `genv` really defines this gadget with this body), and that is its `hcall` hypothesis. -/
 
-theorem cPrepConst_cell_lower_gen (genv : GadgetEnv) (dim addBase cst k F : Nat)
+theorem cPrepConst_cell_lower_gen {aenv : ArrEnv} (genv : GadgetEnv) (dim addBase cst k F : Nat)
     (env venv : List (String × Nat)) :
-    (elabAt genv [] (F+2) (("i", 0+k) :: env)
+    (elabAt genv aenv (F+2) (("i", 0+k) :: env)
         (Circ.ite (GPred.testBit (GExpr.lit cst) (GExpr.var "i"))
           (Circ.X (GExpr.add (GExpr.lit addBase) (GExpr.var "i"))) Circ.skip)).toBaseCom
-        [] dim venv 0
+        aenv dim venv 0
       = some (if Nat.testBit cst k then Com.embedU (BaseUCom.X (addBase + k)) else Com.cskip) := by
   rw [Nat.zero_add]
   by_cases hbit : Nat.testBit cst k
-  · have hp : (GPred.testBit (GExpr.lit cst) (GExpr.var "i")).eval (("i", k) :: env) [] = true :=
+  · have hp : (GPred.testBit (GExpr.lit cst) (GExpr.var "i")).eval (("i", k) :: env) aenv = true :=
       hbit
     rw [if_pos hbit, FormalRV.QParam.elab_ite, hp]
     show some (Com.embedU (BaseUCom.X (0 + (addBase + k)))) = _
     simp only [Nat.zero_add]
-  · have hp : (GPred.testBit (GExpr.lit cst) (GExpr.var "i")).eval (("i", k) :: env) [] = false := by
+  · have hp : (GPred.testBit (GExpr.lit cst) (GExpr.var "i")).eval (("i", k) :: env) aenv = false := by
       simpa using hbit
     rw [if_neg hbit, FormalRV.QParam.elab_ite, hp]
     rfl
 
-theorem cPrepMasked_cell_lower_gen (genv : GadgetEnv) (dim ctrlIdx addBase cst k F : Nat)
+theorem cPrepMasked_cell_lower_gen {aenv : ArrEnv} (genv : GadgetEnv) (dim ctrlIdx addBase cst k F : Nat)
     (env venv : List (String × Nat)) :
-    (elabAt genv [] (F+2) (("i", 0+k) :: env)
+    (elabAt genv aenv (F+2) (("i", 0+k) :: env)
         (Circ.ite (GPred.testBit (GExpr.lit cst) (GExpr.var "i"))
           (Circ.CX (GExpr.lit ctrlIdx) (GExpr.add (GExpr.lit addBase) (GExpr.var "i")))
-          Circ.skip)).toBaseCom [] dim venv 0
+          Circ.skip)).toBaseCom aenv dim venv 0
       = some (if Nat.testBit cst k
               then Com.embedU (BaseUCom.CNOT ctrlIdx (addBase + k)) else Com.cskip) := by
   rw [Nat.zero_add]
   by_cases hbit : Nat.testBit cst k
-  · have hp : (GPred.testBit (GExpr.lit cst) (GExpr.var "i")).eval (("i", k) :: env) [] = true :=
+  · have hp : (GPred.testBit (GExpr.lit cst) (GExpr.var "i")).eval (("i", k) :: env) aenv = true :=
       hbit
     rw [if_pos hbit, FormalRV.QParam.elab_ite, hp]
     show some (Com.embedU (BaseUCom.CNOT (0 + ctrlIdx) (0 + (addBase + k)))) = _
     simp only [Nat.zero_add]
-  · have hp : (GPred.testBit (GExpr.lit cst) (GExpr.var "i")).eval (("i", k) :: env) [] = false := by
+  · have hp : (GPred.testBit (GExpr.lit cst) (GExpr.var "i")).eval (("i", k) :: env) aenv = false := by
       simpa using hbit
     rw [if_neg hbit, FormalRV.QParam.elab_ite, hp]
     rfl
 
 /-- ★ the constant-mask prep, lowered.  ⚠ FUEL `F+4`: `.call` (1) + `elab_forRange` (1) + the
 `ite` (1) + the leaf (1).  The conditional is a term the elaborator must step through. -/
-theorem cPrepConst_lower_gen (genv : GadgetEnv) (dim addBase cst n F : Nat)
+theorem cPrepConst_lower_gen {aenv : ArrEnv} (genv : GadgetEnv) (dim addBase cst n F : Nat)
     (env venv : List (String × Nat))
-    (hcall : elabAt genv [] (F+4) env
+    (hcall : elabAt genv aenv (F+4) env
         (Circ.call "cPrepConst" [GExpr.lit addBase, GExpr.lit cst, GExpr.lit n] MapExpr.idM)
       = FormalRV.QParam.unrollAsc
-          (fun k => elabAt genv [] (F+2) (("i", 0+k) :: env)
+          (fun k => elabAt genv aenv (F+2) (("i", 0+k) :: env)
             (Circ.ite (GPred.testBit (GExpr.lit cst) (GExpr.var "i"))
               (Circ.X (GExpr.add (GExpr.lit addBase) (GExpr.var "i"))) Circ.skip))
           (n - 0)) :
-    (elabAt genv [] (F+4) env
+    (elabAt genv aenv (F+4) env
         (Circ.call "cPrepConst" [GExpr.lit addBase, GExpr.lit cst, GExpr.lit n]
-          MapExpr.idM)).toBaseCom [] dim venv 0
+          MapExpr.idM)).toBaseCom aenv dim venv 0
       = some ((List.range n).foldl
                 (fun acc k => Com.useq acc
                   (if Nat.testBit cst k then Com.embedU (BaseUCom.X (addBase + k))
                    else Com.cskip)) Com.cskip) := by
   rw [hcall, Nat.sub_zero]
-  exact toBaseCom_unrollAsc [] dim venv 0 _ _
+  exact toBaseCom_unrollAsc aenv dim venv 0 _ _
     (fun k => cPrepConst_cell_lower_gen genv dim addBase cst k F env venv) n
 
 /-- ★ the control-gated mask prep, lowered. -/
-theorem cPrepMasked_lower_gen (genv : GadgetEnv) (dim ctrlIdx addBase cst n F : Nat)
+theorem cPrepMasked_lower_gen {aenv : ArrEnv} (genv : GadgetEnv) (dim ctrlIdx addBase cst n F : Nat)
     (env venv : List (String × Nat))
-    (hcall : elabAt genv [] (F+4) env
+    (hcall : elabAt genv aenv (F+4) env
         (Circ.call "cPrepMasked"
           [GExpr.lit ctrlIdx, GExpr.lit addBase, GExpr.lit cst, GExpr.lit n] MapExpr.idM)
       = FormalRV.QParam.unrollAsc
-          (fun k => elabAt genv [] (F+2) (("i", 0+k) :: env)
+          (fun k => elabAt genv aenv (F+2) (("i", 0+k) :: env)
             (Circ.ite (GPred.testBit (GExpr.lit cst) (GExpr.var "i"))
               (Circ.CX (GExpr.lit ctrlIdx) (GExpr.add (GExpr.lit addBase) (GExpr.var "i")))
               Circ.skip))
           (n - 0)) :
-    (elabAt genv [] (F+4) env
+    (elabAt genv aenv (F+4) env
         (Circ.call "cPrepMasked" [GExpr.lit ctrlIdx, GExpr.lit addBase, GExpr.lit cst,
-          GExpr.lit n] MapExpr.idM)).toBaseCom [] dim venv 0
+          GExpr.lit n] MapExpr.idM)).toBaseCom aenv dim venv 0
       = some ((List.range n).foldl
                 (fun acc k => Com.useq acc
                   (if Nat.testBit cst k then Com.embedU (BaseUCom.CNOT ctrlIdx (addBase + k))
                    else Com.cskip)) Com.cskip) := by
   rw [hcall, Nat.sub_zero]
-  exact toBaseCom_unrollAsc [] dim venv 0 _ _
+  exact toBaseCom_unrollAsc aenv dim venv 0 _ _
     (fun k => cPrepMasked_cell_lower_gen genv dim ctrlIdx addBase cst k F env venv) n
 
 end FormalRV.QParamSpec.BasisConstPrep

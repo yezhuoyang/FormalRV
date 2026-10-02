@@ -1,0 +1,4 @@
+gadget ulWordCnots[q: max((2 * w) + 1, posBase + (posStride * W))](w, W, posBase, posStride, tOff, v):
+  for 0 ≤ k < W:
+    if (T[tOff + v] >> ((W - 1) - k)) % 2 = 1:
+      CX((2 * w), posBase + (posStride * ((W - 1) - k)))

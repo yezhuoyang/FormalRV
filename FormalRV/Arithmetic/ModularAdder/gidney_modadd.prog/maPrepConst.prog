@@ -1,0 +1,4 @@
+gadget maPrepConst[q: 3*bits](bits, cst):
+  for 0 ≤ k < bits:
+    if (cst >> k) % 2 = 1:
+      X(3*k)

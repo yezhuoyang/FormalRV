@@ -160,7 +160,7 @@ private def spLevel : SProp → Nat
   | .iff ..             => 5
   | .allLt .. | .exLt .. => 6
 
-/-- Print a proposition in the CANONICAL Unicode spelling of `FormalRV/QParamSpec/QParam/00_GRAMMAR.md`.
+/-- Print a proposition in the CANONICAL Unicode spelling of `FormalRV/QParamSpec/QParam/GRAMMAR.md`.
     ★ `∧`/`∨`/`→` are printed RIGHT-associated (left operand at the tighter context), matching what
     the parser reads and what Lean's connectives denote. -/
 partial def renderSProp (ctx : Nat) (p : SProp) : String :=

@@ -1,0 +1,6 @@
+gadget ulIteration[q: max((2 * w) + 1, posBase + (posStride * W))](w, W, posBase, posStride, tOff, v):
+  ulAddrFlips(w, v) @ id()
+  ulPrefixCascade(w) @ id()
+  ulWordCnots(w, W, posBase, posStride, tOff, v) @ id()
+  ulPrefixUncompute(w) @ id()
+  ulAddrFlips(w, v) @ id()

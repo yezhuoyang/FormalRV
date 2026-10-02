@@ -1,0 +1,18 @@
+spec orwSegAdd:
+  ∀ u < 2^(gSep + 1) . ∀ v < 2^(gSep + 1) .
+    requires   0 < gSep
+               ∧  (j * ((2 * gSep) + 3)) + (2 * (gSep + 1)) + 1 ≤ dim
+    assumes    {{ |0⟩_q[j * ((2 * gSep) + 3)]
+                    ⊗ |v⟩_q[(j * ((2 * gSep) + 3)) + 1,
+                            (j * ((2 * gSep) + 3)) + (2 * (gSep + 1)) : 2)
+                    ⊗ |u⟩_q[(j * ((2 * gSep) + 3)) + 2,
+                            (j * ((2 * gSep) + 3)) + (2 * (gSep + 1)) + 1 : 2) }}
+    ensures    {{ |0⟩_q[j * ((2 * gSep) + 3)]
+                    ⊗ |(u + v) % 2^(gSep + 1)⟩_q[(j * ((2 * gSep) + 3)) + 1,
+                            (j * ((2 * gSep) + 3)) + (2 * (gSep + 1)) : 2)
+                    ⊗ |u⟩_q[(j * ((2 * gSep) + 3)) + 2,
+                            (j * ((2 * gSep) + 3)) + (2 * (gSep + 1)) + 1 : 2) }}
+    outcomes   none
+    resource   { toffoli: 2 * (gSep + 1), t: 14 * (gSep + 1), clifford: 4 * (gSep + 1),
+                 rot: 0, meas: 0, ops: 6 * (gSep + 1), qubits: (2 * (gSep + 1)) + 1 }
+

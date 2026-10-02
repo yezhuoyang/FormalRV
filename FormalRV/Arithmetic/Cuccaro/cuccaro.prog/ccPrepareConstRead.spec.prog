@@ -1,0 +1,9 @@
+spec ccPrepareConstRead:
+  ∀ u < 2^bits .
+    requires   0 < bits  ∧  base + (2 * bits) + 1 ≤ dim
+    assumes    {{ |u⟩_q[base+2, base + (2 * bits) + 1 : 2) }}
+    ensures    {{ |xorN(bits, u, cst)⟩_q[base+2, base + (2 * bits) + 1 : 2) }}
+    outcomes   none
+    resource   { toffoli: 0, t: 0, clifford: popc(bits, cst), rot: 0, meas: 0,
+                 ops: popc(bits, cst), qubits: popc(bits, cst) }
+

@@ -1,0 +1,4 @@
+gadget ccCondAdd[q: max(base + 2*bits + 1, ctl + 1)](bits, base, cst, ctl):
+  ccPrepareMaskedConstRead(bits, base, cst, ctl) @ id()
+  ccAdder(bits, base) @ id()
+  ccPrepareMaskedConstRead(bits, base, cst, ctl) @ id()

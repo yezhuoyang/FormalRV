@@ -1,0 +1,5 @@
+gadget phPhaseupSkeleton[q: dim](w1, w2, base, tOff):
+  phOneHotRead(w1, w2, base, tOff) @ id()
+  phPhaseWalkSkeleton(w2, 0, 0) @ id()
+  phOneHotRead(w1, w2, base, tOff) @ id()
+

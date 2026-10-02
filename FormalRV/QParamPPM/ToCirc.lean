@@ -76,7 +76,7 @@
 
   * `.call` is STRUCTURAL.  `Circ.toBaseCom` refuses an un-inlined call too, so this arrow is no
     narrower than the rail it feeds, and `inlineCalls` (§4b) removes it wherever the gadget
-    resolves.  What remains is `40_Lookup`/`ex_Lookup`, whose `unaryQROMSegCoh` calls ITSELF —
+    resolves.  What remains is `Lookup`/`LookupLegacy`, whose `unaryQROMSegCoh` calls ITSELF —
     a recurrence, bounded by fuel, and reported rather than hidden.
   * `.ppmRot` is PHYSICAL and must stay refused.  A rotation at SYMBOLIC depth has no exact
     Clifford+T form (`ExactSynthesisImpossible.QFTinv_not_exactly_cliffordT`), so any circuit
@@ -89,6 +89,7 @@
   evidence rather than a tautology.
 -/
 import FormalRV.Descent.CoherentPPM
+import FormalRV.QParam.ExprBounds
 import FormalRV.Shor.Program.GateLangLower
 
 namespace FormalRV.QParamPPM.ToCirc
@@ -327,7 +328,7 @@ applies it to `.q` factors only, leaving `anc` sites where they are.  Mapping `.
 `Circ.call` instead would be UNSOUND: `Circ`'s own inliner shifts everything inside a placement,
 including the `anc` wires that must not move.
 
-⚠⚠ FUEL, AND IT IS REPORTED RATHER THAN HIDDEN.  `40_Lookup`'s `unaryQROMSegCoh` calls ITSELF, so
+⚠⚠ FUEL, AND IT IS REPORTED RATHER THAN HIDDEN.  `Lookup`'s `unaryQROMSegCoh` calls ITSELF, so
 this is a recurrence and not a lookup; at fuel 0 an unexpanded call remains and `toCirc` then
 refuses it, exactly as it refuses any other call.  ★ That is the honest failure mode: running out
 of fuel makes the arrow REFUSE, never silently drop the callee — which is the defect
@@ -355,15 +356,15 @@ def inlineCalls (genv : PPMGadgetEnv) : Nat → QParamPPMAST → QParamPPMAST
               match m with
               | .gen (.var v)          =>
                   if v == idxVar then inlineCalls genv fuel body else .call nm as m
-              | .gen (.add (.var v) e) =>
-                  if v == idxVar then .embed e (inlineCalls genv fuel body) else .call nm as m
-              | .gen (.add e (.var v)) =>
-                  if v == idxVar then .embed e (inlineCalls genv fuel body) else .call nm as m
+              | .gen (.add a b) =>
+                  if a == .var idxVar then .embedHygienic b (inlineCalls genv fuel body)
+                  else if b == .var idxVar then .embedHygienic a (inlineCalls genv fuel body)
+                  else .call nm as m
               | _ => .call nm as m
       | .app a b            => .app (inlineCalls genv fuel a) (inlineCalls genv fuel b)
       | .ite p' x y         => .ite p' (inlineCalls genv fuel x) (inlineCalls genv fuel y)
       | .cond c b           => .cond c (inlineCalls genv fuel b)
-      | .embed o b          => .embed o (inlineCalls genv fuel b)
+      | .embed o b          => .embedHygienic o (inlineCalls genv fuel b)
       | .forRange v lo hi b => .forRange v lo hi (inlineCalls genv fuel b)
       | .forRangeH v lo hi b => .forRangeH v lo hi (inlineCalls genv fuel b)
       | .forRangeDown v hi b => .forRangeDown v hi (inlineCalls genv fuel b)
@@ -412,9 +413,9 @@ introduced with this file, not present in the corpus or the ground lowering.
 **MEASURED** (`scripts/CheckMSlotSingleAssignment.lean`, at `n = 3`, `mBase` bound high so `m` and
 `c` cannot alias):
 
-    10_DJ         54 m-writes into  2 slots   worst ×27      c: 3 writes, 3 slots, worst ×1
-    20_Grover    482 m-writes into  6 slots   worst ×161     c: 3 writes, 3 slots, worst ×1
-    30_MeasAdder 264 m-writes into  6 slots   worst ×102     c: 3 writes, 3 slots, worst ×1
+    DJ         54 m-writes into  2 slots   worst ×27      c: 3 writes, 3 slots, worst ×1
+    Grover    482 m-writes into  6 slots   worst ×161     c: 3 writes, 3 slots, worst ×1
+    MeasAdder 264 m-writes into  6 slots   worst ×102     c: 3 writes, 3 slots, worst ×1
     TOTAL       1428 m-writes into 30 slots
 
 ★ THE `c` COLUMN IS THE CONTROL: the source program's own records ARE single-assignment, exactly as
@@ -492,7 +493,16 @@ program's `c` records are its own namespace and are single-assigned by construct
 enforces it — so rewriting them here would break the correspondence that makes an algorithm's
 answer findable.  See [[ppm-has-two-classical-registers]] in spirit: two registers, two rules. -/
 
-/-- How many fresh `m` slots a term needs.  ⚠ Symbolic: a loop contributes `(hi - lo)·w`. -/
+/-- A loop's record pitch. Unsupported indexed bounds retain the raw expression here;
+`allocCircAt` separately requires the bound to succeed before using this expression.
+Keeping a total size expression preserves the resource-column API, without turning
+an unsupported bound into a zero-sized allocation. -/
+def recordPitch (v : String) (hi width : GExpr) : GExpr :=
+  (FormalRV.QParam.ExprBounds.upperBound v hi width).getD width
+
+/-- Reserved fresh `m` slots. Each loop uses a binder-independent upper bound on its
+body, so nested varying-length loops cannot leak their binder into an outer pitch.
+This is an allocation ceiling only when `allocCircAt` succeeds. -/
 def mWidth : QParamPPMAST → GExpr
   | .measP _ dst          => match dst.reg with | .m => .lit 1 | .c => .lit 0
   -- ⚠⚠ **A `prepMagic` CONSUMES A SLOT NOW** — its ancilla RESET is a measurement (§5c).  Forgetting
@@ -503,14 +513,35 @@ def mWidth : QParamPPMAST → GExpr
   | .parityC _ _ _ _ dst  => match dst.reg with | .m => .lit 1 | .c => .lit 0
   | .app a b | .ite _ a b => .add (mWidth a) (mWidth b)
   | .cond _ b | .embed _ b => mWidth b
-  | .forRange _ lo hi b   => .mul (.sub hi lo) (mWidth b)
-  | .forRangeH _ lo hi b  => .mul (.sub hi lo) (mWidth b)
-  | .forRangeDown _ hi b  => .mul hi (mWidth b)
+  | .forRange v lo hi b   => .mul (.sub hi lo) (recordPitch v hi (mWidth b))
+  | .forRangeH v lo hi b  => .mul (.sub hi lo) (recordPitch v hi (mWidth b))
+  | .forRangeDown v hi b  => .mul hi (recordPitch v hi (mWidth b))
   | _                     => .lit 0
 
 /-- Which wire an `m` site is currently bound to.  ⚠ Keyed on the site's index EXPRESSION, compared
 syntactically — `quarterRot` writes literal `m[0]`/`m[1]`, so that is exactly the right key. -/
 abbrev CMap := List (GExpr × GExpr)
+
+/-- Refuse a loop whose body has no proved binder-independent record bound.
+Placement hygiene and register separation remain requirements of the enclosing
+allocation certificate; this check concerns the loop's reserved width. -/
+def recordLayoutOK (v : String) (hi : GExpr) (p : QParamPPMAST) : Bool :=
+  (FormalRV.QParam.ExprBounds.upperBound v hi (mWidth p)).isSome
+
+theorem recordPitch_bound {v : String} {hi : GExpr} {p : QParamPPMAST}
+    (h : recordLayoutOK v hi p = true) (env : VarEnv) (ae : ArrEnv) (k : Nat)
+    (hk : k < hi.eval env ae) :
+    (mWidth p).eval ((v, k) :: env) ae ≤ (recordPitch v hi (mWidth p)).eval env ae := by
+  obtain ⟨pitch, hp⟩ := Option.isSome_iff_exists.mp h
+  simpa only [recordPitch, hp, Option.getD_some] using
+    FormalRV.QParam.ExprBounds.upperBound_eval_le hp env ae k hk
+
+theorem recordPitch_not_free {v : String} {hi : GExpr} {p : QParamPPMAST}
+    (h : recordLayoutOK v hi p = true) :
+    v ∉ (recordPitch v hi (mWidth p)).freeVars [] := by
+  obtain ⟨pitch, hp⟩ := Option.isSome_iff_exists.mp h
+  simpa only [recordPitch, hp, Option.getD_some] using
+    FormalRV.QParam.ExprBounds.upperBound_not_free hp
 
 /-- **THE ALLOCATING TRANSLATION.**  Returns the circuit, the next free slot offset, and the
 updated binding map.  `base` is the slot offset WITHIN the `m` region; the emitted wire is
@@ -592,17 +623,20 @@ def allocCircAt (ancBase mBase measAnc : GExpr) :
           (allocCircAt ancBase mBase measAnc off b1 cm y).map
             (fun r => (Circ.ite p x' r.1, r.2.1, cm))
   | off, base, cm, .forRange v lo hi b  =>
-      let w := mWidth b
+      if !recordLayoutOK v hi b then none else
+      let w := recordPitch v hi (mWidth b)
       let inner := GExpr.add base (.mul (.sub (.var v) lo) w)
       (allocCircAt ancBase mBase measAnc off inner cm b).map
         (fun r => (Circ.forRange v lo hi r.1, .add base (.mul (.sub hi lo) w), cm))
   | off, base, cm, .forRangeH v lo hi b =>
-      let w := mWidth b
+      if !recordLayoutOK v hi b then none else
+      let w := recordPitch v hi (mWidth b)
       let inner := GExpr.add base (.mul (.sub (.var v) lo) w)
       (allocCircAt ancBase mBase measAnc off inner cm b).map
         (fun r => (Circ.forRangeH v lo hi r.1, .add base (.mul (.sub hi lo) w), cm))
   | off, base, cm, .forRangeDown v hi b =>
-      let w := mWidth b
+      if !recordLayoutOK v hi b then none else
+      let w := recordPitch v hi (mWidth b)
       let inner := GExpr.add base (.mul (.var v) w)
       (allocCircAt ancBase mBase measAnc off inner cm b).map
         (fun r => (Circ.forRangeDown v hi r.1, .add base (.mul hi w), cm))

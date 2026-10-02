@@ -15,7 +15,7 @@
   ★ ARITHMETIC IS `GExpr`, REUSED, NOT RE-INVENTED.  `GExpr` already has `+ - · / ^ mod`, array
   reads and a bounded conditional, and `FormalRV/QParamSpec/Parser.lean`'s `parseExpr` already reads it.  A
   second expression language would be exactly the duplication this project forbids.
-  ⚠ TWO CONSEQUENCES, RECORDED RATHER THAN DISCOVERED (see `FormalRV/QParamSpec/QParam/00_GRAMMAR.md` §1, which
+  ⚠ TWO CONSEQUENCES, RECORDED RATHER THAN DISCOVERED (see `FormalRV/QParamSpec/QParam/GRAMMAR.md` §1, which
   mandates EXACT `-` and `/` with `//` for floor):
     * `GExpr.sub` is ℕ-MONUS   — `a - b` is `0` when `b > a`, not a negative number;
     * `GExpr.div` is FLOOR div — `a / b` is `⌊a/b⌋`, i.e. the grammar's `//`.
@@ -44,14 +44,14 @@
     | PRINTING (data → text)   | `FormalRV/QParamSpec/Show.lean`             | `renderSProp`,`renderSpec`|
     | REFLECTION + the command | `FormalRV/QParamSpec/FromProg.lean`         | `ToExpr SProp`, `spec_def`|
 
-  ★ `define` IS A MACRO, NOT A CONSTRUCTOR.  `FormalRV/QParamSpec/QParam/00_GRAMMAR.md` §5's non-recursive `define`
+  ★ `define` IS A MACRO, NOT A CONSTRUCTOR.  `FormalRV/QParamSpec/QParam/GRAMMAR.md` §5's non-recursive `define`
   is EXPANDED BY THE PARSER at each call site (`FormalRV/QParamSpec/Parser.lean` §2c), so `SProp` gains no
   constructor for it, `holdsIn` is untouched, `ToExpr` needs no new arm, and the reflected datum is
   the fully-expanded proposition — which is what keeps every consumer's `Iff.rfl` pin working.
   ⚠ RECURSIVE `define` (§5's `f(0,…)` / `f(k+1,…)` shape) CANNOT be expanded this way and is
   REFUSED, by name, with `Err.specDefineRecursive`.  It is not half-implemented and not ignored.
 
-  The surface grammar these implement is `FormalRV/QParamSpec/QParam/00_GRAMMAR.md` — §1 numerics, §2 logic,
+  The surface grammar these implement is `FormalRV/QParamSpec/QParam/GRAMMAR.md` — §1 numerics, §2 logic,
   §3 precedence, §4 names/binders, §5 `define`, §6 state, §7 the five-line surface.
 
   ## §0.1 ⚠⚠ ACCUMULATE, DO NOT DUPLICATE — the rules that keep it one language
@@ -107,7 +107,7 @@ set_option relaxedAutoImplicit false
 
 /-! ## §1 The six comparisons -/
 
-/-- The comparison relations of `FormalRV/QParamSpec/QParam/00_GRAMMAR.md` §2.  Non-associative, level 9. -/
+/-- The comparison relations of `FormalRV/QParamSpec/QParam/GRAMMAR.md` §2.  Non-associative, level 9. -/
 inductive CmpOp where
   | eq | ne | lt | le | gt | ge
   deriving Repr, DecidableEq, Inhabited
@@ -132,7 +132,7 @@ def CmpOp.spelling : CmpOp → String
 
 /-- ★★★ **A SPECIFICATION PROPOSITION, AS DATA.**
 
-    One constructor per production of `FormalRV/QParamSpec/QParam/00_GRAMMAR.md` §2.  ⚠ `allLt`/`exLt` are the
+    One constructor per production of `FormalRV/QParamSpec/QParam/GRAMMAR.md` §2.  ⚠ `allLt`/`exLt` are the
     **bounded** quantifiers — the grammar has no unbounded one, and an unbounded `∀` over ℕ is
     exactly the shape whose bound a reader cannot check. -/
 inductive SProp where
@@ -150,7 +150,7 @@ inductive SProp where
   | exLt  (v : String) (bound : GExpr) (body : SProp)
   deriving Repr, DecidableEq, Inhabited
 
-/-- ★ **THE RESERVED AMBIENT WIDTH.**  `FormalRV/QParamSpec/QParam/00_GRAMMAR.md` §4: `dim` is "a RESERVED name,
+/-- ★ **THE RESERVED AMBIENT WIDTH.**  `FormalRV/QParamSpec/QParam/GRAMMAR.md` §4: `dim` is "a RESERVED name,
     always in scope … not a `params` entry and must not be declared as one".
 
     ⚠ It is an `abbrev` deliberately: `SProp.holds` conses `(dimVar, dim)` onto the environment,
@@ -170,7 +170,7 @@ nothing would reduce.
 parsing (`FormalRV/QParamSpec/Parser.lean` §8) this makes `a ∧ b ∧ c ∧ d ∧ e` denote a RIGHT-NESTED `And`,
 which is what an `obtain ⟨h₁, h₂, h₃, h₄, h₅⟩` destructuring needs.  A left-associative parse
 would denote `(((a ∧ b) ∧ c) ∧ d) ∧ e`, and every five-way destructuring in the tree would break.
-⚠ This is a deliberate DIVERGENCE from `00_GRAMMAR.md` §3, which lists `∧`/`∨` as left-associative.
+⚠ This is a deliberate DIVERGENCE from `GRAMMAR.md` §3, which lists `∧`/`∨` as left-associative.
 The reasoning is written out at `FormalRV/QParamSpec/Parser.lean` §2b, at the parser that makes the choice. -/
 
 /-- The meaning of an `SProp` in an environment that ALREADY BINDS `dim`.  Use `SProp.holds`. -/
@@ -238,7 +238,7 @@ constructor.
 ⚠ THE CAPTURE IS REAL AND IT IS SILENT.  `define Order(a, r, N) = … ∀ s < r . …` called as
 `Order(2, s, 15)` from inside a `∀ s < n .` at the call site would, under a naive substitution,
 put the CALLER's `s` under the BODY's `∀ s` and make the clause say something else — a spec that
-is readable, self-consistent and wrong, which is precisely the failure mode `00_GRAMMAR.md` §5
+is readable, self-consistent and wrong, which is precisely the failure mode `GRAMMAR.md` §5
 warns about.  The binder is α-RENAMED instead (`freshName`), so no input is refused for it. -/
 
 /-- A name not in `avoid`, obtained by priming.  ⚠ FUELLED, not `partial`: a `partial def` is
@@ -275,7 +275,7 @@ def SProp.substE (σ : List (String × GExpr)) : SProp → SProp
 
 /-! ## §5 A whole `spec` block -/
 
-/-- ★ **A `spec <unit>:` BLOCK.**  `FormalRV/QParamSpec/QParam/00_GRAMMAR.md` §7 mandates five lines; PHASE 1 reads
+/-- ★ **A `spec <unit>:` BLOCK.**  `FormalRV/QParamSpec/QParam/GRAMMAR.md` §7 mandates five lines; PHASE 1 reads
     exactly one of them, `requires`, and `FormalRV/QParamSpec/Parser.lean` REFUSES the other four rather than
     ignoring them — a line silently dropped is a spec that says less than it appears to.
 
@@ -294,18 +294,18 @@ structure SpecDecl where
       logical line (the folder splits on `∀`), so `requires … ∧ tOff = i*primeStride + offL1`
       met `i` as a FREE name — and `GExpr.eval` reads an unbound name as `0`, i.e. the clause
       silently became `tOff = offL1`.  `checkFile` caught it as `specFreeName` only in
-      `70_Gidney2025`; `30_MeasAdder`, `40_Lookup` and `50_Shor` have the same prefix and escaped
+      `Gidney2025`; `MeasAdder`, `Lookup` and `Shor` have the same prefix and escaped
       solely because their `requires` happens not to mention the bound names.
 
       ★ RECORDED, NOT FOLDED INTO `requires`.  Universally closing the precondition would change
       what every one of those files' reflected `requires` MEANS — and it is not even expressible
-      here: `40_Lookup`'s prefix is `∀ y < 2^W . ∀α .`, and `∀α` is an AMPLITUDE binder that this
+      here: `Lookup`'s prefix is `∀ y < 2^W . ∀α .`, and `∀α` is an AMPLITUDE binder that this
       `SProp` has no form for.  The names are what the scope check needs, so the names are what is
       kept. -/
   binders  : List String := []
   deriving Repr, DecidableEq, Inhabited
 
-/-! ## §5b A `define` DECLARATION — `FormalRV/QParamSpec/QParam/00_GRAMMAR.md` §5
+/-! ## §5b A `define` DECLARATION — `FormalRV/QParamSpec/QParam/GRAMMAR.md` §5
 
 ★★★ **A `define` IS A MACRO AND ITS BODY IS ALREADY-PARSED DATA.**  `define f(x, …) = e` is stored
 here as its formals and its body; a CALL is expanded by `SProp.substE` / `GExpr.subst` (§4b) at
@@ -315,7 +315,7 @@ gains no constructor (§0.1 rule 1) and the reflected proposition is the expande
 consumer's `Iff.rfl` against hand-written conjuncts keeps working.
 
 ⚠ **A BODY IS ARITHMETIC *OR* A PROPOSITION, AND WHICH ONE IS PART OF THE DECLARATION.**
-`00_GRAMMAR.md` §5 gives both in one list — `carryIdx(i) = 3·i + 2` next to
+`GRAMMAR.md` §5 gives both in one list — `carryIdx(i) = 3·i + 2` next to
 `Order(a, r, N) = 0 < r ∧ …` — and they are not interchangeable: an arithmetic body may only be
 called where a number is admissible and a propositional one only where a proposition is.  The
 parser refuses the cross (`Err.specDefineKind`) instead of coercing, because there is no coercion

@@ -15,10 +15,10 @@ What follows is what a note cannot fix.
 ## Still missing from the notes (2 items)
 
 **N1. Cite the repo's own gap map.** Neither note references
-`FormalRV/Audit/Gidney2025/GIDNEY25_FAITHFULNESS_GAP_MAP.md`, which already recorded the criterion this
+`FormalRV/Audit/Gidney2025/Semantic/Reports/GIDNEY25_FAITHFULNESS_GAP_MAP.md`, which already recorded the criterion this
 work does not meet and tabulated the object it builds on as value-FALSE. Add to both headers:
 
-> **Prior status:** `FormalRV/Audit/Gidney2025/GIDNEY25_FAITHFULNESS_GAP_MAP.md` is the canonical honest
+> **Prior status:** `FormalRV/Audit/Gidney2025/Semantic/Reports/GIDNEY25_FAITHFULNESS_GAP_MAP.md` is the canonical honest
 > status for the objects transcribed here. It classifies `gidney2025RealModexp` as **value-FALSE
 > (self-declared)** and states the criterion this artifact does not meet: *"Splitting value onto object A
 > and the paper-matching count onto object B is not faithful — the gap lives in the bridge."*

@@ -1,0 +1,10 @@
+spec pplConstantWrite:
+  ∀ y < 2^W .
+    requires   0 < W  ∧  1 ≤ wordStride  ∧  T[tOff] < 2^W
+               ∧  wordBase + (wordStride * W) ≤ dim
+    assumes    {{ |y⟩_q[wordBase, wordBase + (wordStride * W) : wordStride) }}
+    ensures    {{ |xorN(W, y, T[tOff])⟩_q[wordBase, wordBase + (wordStride * W) : wordStride) }}
+    outcomes   none
+    resource   { toffoli: 0, t: 0, clifford: popc(W, T[tOff]), rot: 0, meas: 0,
+                 ops: popc(W, T[tOff]) }
+

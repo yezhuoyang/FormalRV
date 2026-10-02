@@ -1,0 +1,7 @@
+measuredsqrt.prog
+msuMeasBitUncompute.prog
+msuMeasWordUncompute.prog
+msuAddThenUnlookup.prog
+msuMeasBitUncompute.spec.prog
+msuMeasWordUncompute.spec.prog
+msuAddThenUnlookup.spec.prog

@@ -219,7 +219,7 @@ theorem elab_call {n : String} {d : GadgetDef}
     elabAt genv aenv (f + 1) env (.call n args m)
       = elabAt genv aenv f env
           (if m.isId then d.body.substE (d.params.zip (args.map (fun e => GExpr.lit (e.eval env aenv))))
-           else (Circ.place m (d.body.substE (d.params.zip (args.map (fun e => GExpr.lit (e.eval env aenv)))))).getD (.call n args m)) := by
+           else (Circ.place (m.freeze env aenv) (d.body.substE (d.params.zip (args.map (fun e => GExpr.lit (e.eval env aenv)))))).getD (.call n args m)) := by
   simp only [elabAt, Circ.instantiate, hr, Bool.false_eq_true, if_false, h]
 
 /-- ★★★ **THE REVERSED-CALL STEP** — the replacement for the deleted `elab_inv`, and a strictly
@@ -296,7 +296,7 @@ theorem elab_call_idM {n : String} {d : GadgetDef}
 theorem elab_call_placed {n : String} {d : GadgetDef}
     (h : genv.find n = some d)
     (args : List GExpr) {m : MapExpr} (hm : m.isId = false) {b : Circ}
-    (hp : Circ.place m (d.body.substE (d.params.zip (args.map (fun e => GExpr.lit (e.eval env aenv))))) = some b)
+    (hp : Circ.place (m.freeze env aenv) (d.body.substE (d.params.zip (args.map (fun e => GExpr.lit (e.eval env aenv))))) = some b)
     (hr : isRev n = false := by rfl) :
     elabAt genv aenv (f + 1) env (.call n args m) = elabAt genv aenv f env b := by
   simp only [elabAt, Circ.instantiate, hr, Bool.false_eq_true, if_false, h, hm] at hp ⊢
@@ -315,7 +315,7 @@ theorem elab_call_placed {n : String} {d : GadgetDef}
     companion `elab_call_place_refuses_is_not_ground` says the failure IS detectable. -/
 theorem elab_call_place_refuses_is_the_identity {n : String} {d : GadgetDef}
     (h : genv.find n = some d) (args : List GExpr) {m : MapExpr} (hm : m.isId = false)
-    (hp : Circ.place m (d.body.substE (d.params.zip (args.map (fun e => GExpr.lit (e.eval env aenv))))) = none)
+    (hp : Circ.place (m.freeze env aenv) (d.body.substE (d.params.zip (args.map (fun e => GExpr.lit (e.eval env aenv))))) = none)
     (hr : isRev n = false := by rfl) :
     ∀ (f : Nat), elabAt genv aenv f env (.call n args m) = .call n args m := by
   intro f
@@ -380,14 +380,45 @@ theorem elab_forRangeDown (v : String) (hi : GExpr) (b : Circ) :
     elabAt genv aenv (f + 1) env (.forRangeDown v hi b)
       = unrollDown (fun k => elabAt genv aenv f ((v, k) :: env) b) (hi.eval env aenv) := rfl
 
-/-- **A RECORD PARITY ELABORATES TO ITS PER-RECORD `cif` CHAIN** — the ascending unrolling (§5) of
-    one cell per `k < n`: `cif c[rec(k)] body` when `cond(k)` holds, `skip` otherwise.  The body is
-    elaborated with the binder bound to `k`, exactly as a `forRange` cell. -/
+/-- When an elaborated record parity stays ONE node: its body is a parity leaf (`Circ.parBody`)
+    that does not read the binder — exactly the bodies the surface admits. -/
+abbrev parKeeps (v : String) (b : Circ) : Bool :=
+  Circ.parBody b && !((Circ.freeVars [] b).contains v)
+
+/-- **A RECORD PARITY ELABORATES TO ONE GROUND NODE** when `parKeeps` holds: the count becomes a
+    literal, the per-record record index and the 0/1 selection become literal tables over the
+    binder (`GExpr.parTable`), and the body is elaborated once — so `costN?` charges it once.
+    Otherwise it elaborates to its per-record `cif` chain, the ascending unrolling (§5) of one cell
+    per `k < n` with the body elaborated at the binder's value. -/
 theorem elab_cifPar (v : String) (n c : GExpr) (q : GPred) (b : Circ) :
+    elabAt genv aenv (f + 1) env (.cifPar v n c q b)
+      = if parKeeps v b then
+          .cifPar v (.lit (n.eval env aenv))
+            (GExpr.parTable v 0 ((List.range (n.eval env aenv)).map fun k => c.eval ((v, k) :: env) aenv))
+            (.nonzero (GExpr.parTable v 0 ((List.range (n.eval env aenv)).map fun k =>
+              if q.eval ((v, k) :: env) aenv then 1 else 0)))
+            (elabAt genv aenv f env b)
+        else unrollAsc (fun k => if q.eval ((v, k) :: env) aenv
+             then .cif (.lit (c.eval ((v, k) :: env) aenv)) (elabAt genv aenv f ((v, k) :: env) b)
+             else .skip) (n.eval env aenv) := rfl
+
+theorem elab_cifPar_keep {v : String} {n c : GExpr} {q : GPred} {b : Circ}
+    (h : parKeeps v b = true) :
+    elabAt genv aenv (f + 1) env (.cifPar v n c q b)
+      = .cifPar v (.lit (n.eval env aenv))
+          (GExpr.parTable v 0 ((List.range (n.eval env aenv)).map fun k => c.eval ((v, k) :: env) aenv))
+          (.nonzero (GExpr.parTable v 0 ((List.range (n.eval env aenv)).map fun k =>
+            if q.eval ((v, k) :: env) aenv then 1 else 0)))
+          (elabAt genv aenv f env b) := by
+  rw [elab_cifPar, if_pos h]
+
+theorem elab_cifPar_unroll {v : String} {n c : GExpr} {q : GPred} {b : Circ}
+    (h : parKeeps v b = false) :
     elabAt genv aenv (f + 1) env (.cifPar v n c q b)
       = unrollAsc (fun k => if q.eval ((v, k) :: env) aenv
              then .cif (.lit (c.eval ((v, k) :: env) aenv)) (elabAt genv aenv f ((v, k) :: env) b)
-             else .skip) (n.eval env aenv) := rfl
+             else .skip) (n.eval env aenv) := by
+  rw [elab_cifPar, if_neg (by simp [h])]
 
 /-! ### The peel rules — what induction on a loop bound uses -/
 
@@ -478,8 +509,15 @@ def isGround : Circ → Bool
   -- refusal (`elab_call_place_refuses_is_the_identity`).
   | .call _ _ _          => false
   | .cif c b             => isLitE c && isGround b
-  -- ★ an elaborated parity is its `cif` chain, so the node itself never survives elaboration.
-  | .cifPar _ _ _ _ _    => false
+  -- ★ the ground record parity is the node `elab_cifPar` builds: a literal count, the record
+  --   index and the 0/1 selection as literal tables over the binder, a ground parity-leaf body.
+  --   The tables are checked by rebuilding them from their own values, so exactly that form passes.
+  | .cifPar v n c q b    =>
+      isLitE n &&
+      c == GExpr.parTable v 0 ((List.range (n.eval [] [])).map fun k => c.eval [(v, k)] []) &&
+      q == .nonzero (GExpr.parTable v 0 ((List.range (n.eval [] [])).map fun k =>
+        if q.eval [(v, k)] [] then 1 else 0)) &&
+      parKeeps v b && isGround b
   | .ctrl q b            => isLitE q && isGround b
   | .embed o b           => isLitE o && isGround b
   | .ite _ _ _           => false
@@ -488,6 +526,269 @@ def isGround : Circ → Bool
   | .forRangeH _ _ _ _   => false
   | .forRangeDown _ _ _  => false
 
+/-! ### The ground record parity
+
+`elab_cifPar` keeps an admitted parity as one node whose record index and selection are literal
+tables over the binder (`GExpr.parTable`).  These lemmas read the tables back and show the node is
+ground, stable under elaboration, reversal and substitution. -/
+
+theorem isLitE_eq_lit {e : GExpr} (h : isLitE e = true) : ∃ N, e = .lit N := by
+  cases e <;> simp_all [isLitE]
+
+theorem subst_of_isLitE {e : GExpr} (h : isLitE e = true) (σ : List (String × GExpr)) :
+    e.subst σ = e := by
+  obtain ⟨N, rfl⟩ := isLitE_eq_lit h
+  rfl
+
+/-- A table reads only its binder. -/
+theorem parTable_eval_env (v : String) :
+    ∀ (rs : List Nat) (i k : Nat) (e : VarEnv) (a : ArrEnv),
+      (GExpr.parTable v i rs).eval ((v, k) :: e) a = (GExpr.parTable v i rs).eval [(v, k)] []
+  | [], _, _, _, _ => rfl
+  | r :: rs, i, k, e, a => by
+      have ih := parTable_eval_env v rs (i + 1) k e a
+      simp only [GExpr.parTable, nexpr_eval] at ih ⊢
+      simp [ih]
+
+/-- A table reads back its entries. -/
+theorem parTable_eval_at (v : String) (ae : ArrEnv) (env : VarEnv) :
+    ∀ (rs : List Nat) (i k : Nat), k < rs.length →
+      (GExpr.parTable v i rs).eval ((v, i + k) :: env) ae = rs.getD k 0
+  | [], _, _, h => absurd h (by simp)
+  | r :: rs, i, k, h => by
+      cases k with
+      | zero => simp [GExpr.parTable, nexpr_eval]
+      | succ k =>
+          have ih := parTable_eval_at v ae env rs (i + 1) k (by simpa using h)
+          rw [show i + 1 + k = i + (k + 1) by omega] at ih
+          have hlt : ¬ (i + (k + 1) < i + 1) := by omega
+          simp only [GExpr.parTable, nexpr_eval] at ih ⊢
+          simp [hlt, ih]
+
+/-- Rebuilding a table from its own values gives the same list. -/
+theorem parTable_map_self (v : String) :
+    ∀ (N : Nat) (L : List Nat), L.length = N →
+      (List.range N).map (fun k => (GExpr.parTable v 0 L).eval [(v, k)] []) = L := by
+  intro N L hL
+  subst hL
+  apply List.ext_getElem (by simp)
+  intro k h1 h2
+  have := parTable_eval_at v [] [] L 0 k (by simpa using h1)
+  simp only [Nat.zero_add] at this
+  simp [this, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem h2]
+
+/-- Rebuilding a 0/1 selection table through `nonzero` gives the same list. -/
+theorem parTable_map_sel (v : String) (N : Nat) (fq : Nat → Bool) :
+    (List.range N).map (fun k =>
+        if (GPred.nonzero (GExpr.parTable v 0 ((List.range N).map fun j => if fq j then 1 else 0))).eval
+            [(v, k)] [] then 1 else 0)
+      = (List.range N).map fun j => if fq j then 1 else 0 := by
+  apply List.map_congr_left
+  intro k hk
+  have hk' : k < ((List.range N).map fun j => if fq j then 1 else 0).length := by
+    simpa using List.mem_range.mp hk
+  have := parTable_eval_at v [] [] ((List.range N).map fun j => if fq j then 1 else 0) 0 k hk'
+  simp only [Nat.zero_add] at this
+  have hval : ((List.range N).map fun j => if fq j then 1 else 0).getD k 0
+      = if fq k then 1 else 0 := by
+    rw [List.getD_eq_getElem?_getD, List.getElem?_map,
+      List.getElem?_range (List.mem_range.mp hk)]
+    rfl
+  simp only [GPred.eval, this, hval]
+  cases fq k <;> rfl
+
+/-- A table over `range N` reads back its `j`-th entry at any environment binding the binder
+    to `j`. -/
+theorem parTable_read (v : String) {N j : Nat} (fc : Nat → Nat) (hj : j < N) (r : VarEnv)
+    (a : ArrEnv) :
+    (GExpr.parTable v 0 ((List.range N).map fc)).eval ((v, j) :: r) a = fc j := by
+  rw [parTable_eval_env]
+  have := parTable_eval_at v [] [] ((List.range N).map fc) 0 j (by simpa using hj)
+  rw [Nat.zero_add] at this
+  rw [this, List.getD_eq_getElem?_getD, List.getElem?_map, List.getElem?_range hj]
+  rfl
+
+/-- A 0/1 selection table read through `nonzero` gives back the selection. -/
+theorem parSel_read (v : String) {N j : Nat} (fq : Nat → Bool) (hj : j < N) (r : VarEnv)
+    (a : ArrEnv) :
+    (GPred.nonzero (GExpr.parTable v 0 ((List.range N).map fun k => if fq k then 1 else 0))).eval
+      ((v, j) :: r) a = fq j := by
+  simp only [GPred.eval]
+  rw [parTable_read v _ hj]
+  cases fq j <;> rfl
+
+/-- Substitution that does not bind the binder leaves a table alone. -/
+theorem parTable_subst_filter (v : String) (σ : List (String × GExpr)) :
+    ∀ (i : Nat) (rs : List Nat),
+      (GExpr.parTable v i rs).subst (σ.filter (fun p => p.1 != v)) = GExpr.parTable v i rs
+  | _, [] => rfl
+  | i, r :: rs => by
+      have ih := parTable_subst_filter v σ (i + 1) rs
+      simp only [GExpr.parTable, FormalRV.Symbolic.NExpr.subst] at ih ⊢
+      rw [show (σ.filter (fun p => p.1 != v)).find? (fun p => p.1 == v) = none from by simp, ih]
+
+/-- The node `elab_cifPar` builds is ground whenever its body is. -/
+theorem isGround_parNode (v : String) (N : Nat) (fc : Nat → Nat) (fq : Nat → Bool) (B : Circ)
+    (hk : parKeeps v B = true) (hB : isGround B = true) :
+    isGround (.cifPar v (.lit N) (GExpr.parTable v 0 ((List.range N).map fc))
+      (.nonzero (GExpr.parTable v 0 ((List.range N).map fun k => if fq k then 1 else 0))) B) = true := by
+  have hc := parTable_map_self v N ((List.range N).map fc) (by simp)
+  have hq := parTable_map_sel v N fq
+  simp only [isGround, Bool.and_eq_true, beq_iff_eq]
+  refine ⟨⟨⟨⟨rfl, ?_⟩, ?_⟩, by simpa [parKeeps, Bool.and_eq_true] using hk⟩, hB⟩
+  · show _ = GExpr.parTable v 0 ((List.range N).map fun k =>
+        (GExpr.parTable v 0 ((List.range N).map fc)).eval [(v, k)] [])
+    rw [hc]
+  · show _ = GPred.nonzero (GExpr.parTable v 0 ((List.range N).map fun k =>
+        if (GPred.nonzero (GExpr.parTable v 0 ((List.range N).map fun j => if fq j then 1 else 0))).eval
+          [(v, k)] [] then 1 else 0))
+    rw [hq]
+
+/-- A parity leaf is its own reversal. -/
+theorem parLeaf_reverse : ∀ (b : Circ), Circ.parBody b = true → b.reverse = b
+  | .X _, _ | .CX _ _, _ | .Rz _ _, _ => rfl
+  | .ctrl _ (.Rz _ _), _ => rfl
+
+/-- Reversal neither creates nor destroys a parity leaf. -/
+theorem parBody_reverse (b : Circ) : (Circ.reverse b).parBody = b.parBody := by
+  cases b <;> try rfl
+  case ctrl q b' => cases b' <;> rfl
+
+/-- A ground parity leaf touches the same wires at every environment. -/
+theorem parLeaf_wires_env (aenv : ArrEnv) (e1 e2 : VarEnv) :
+    ∀ (b : Circ), Circ.parBody b = true → isGround b = true → b.wires e1 aenv = b.wires e2 aenv
+  | .X q, _, h => by
+      simp only [isGround] at h
+      obtain ⟨N, rfl⟩ := isLitE_eq_lit h
+      rfl
+  | .CX a c, _, h => by
+      simp only [isGround, Bool.and_eq_true] at h
+      obtain ⟨A, rfl⟩ := isLitE_eq_lit h.1
+      obtain ⟨C, rfl⟩ := isLitE_eq_lit h.2
+      rfl
+  | .Rz a c, _, h => by
+      simp only [isGround, Bool.and_eq_true] at h
+      obtain ⟨A, rfl⟩ := isLitE_eq_lit h.1
+      rfl
+  | .ctrl a (.Rz t c), _, h => by
+      simp only [isGround, Bool.and_eq_true] at h
+      obtain ⟨A, rfl⟩ := isLitE_eq_lit h.1
+      obtain ⟨T, rfl⟩ := isLitE_eq_lit h.2.1
+      rfl
+
+/-- A ground parity leaf is fixed by substitution. -/
+theorem parLeaf_substE_ground (σ : List (String × GExpr)) :
+    ∀ (b : Circ), Circ.parBody b = true → isGround b = true → b.substE σ = b
+  | .X q, _, h => by
+      simp only [isGround] at h; simp only [Circ.substE, subst_of_isLitE h]
+  | .CX a b, _, h => by
+      simp only [isGround, Bool.and_eq_true] at h
+      simp only [Circ.substE, subst_of_isLitE h.1, subst_of_isLitE h.2]
+  | .Rz q k, _, h => by
+      simp only [isGround, Bool.and_eq_true] at h
+      simp only [Circ.substE, subst_of_isLitE h.1, subst_of_isLitE h.2]
+  | .ctrl q (.Rz t k), _, h => by
+      simp only [isGround, Bool.and_eq_true] at h
+      simp only [Circ.substE, subst_of_isLitE h.1, subst_of_isLitE h.2.1, subst_of_isLitE h.2.2]
+
+/-- Elaboration keeps a parity leaf a parity leaf that does not read the binder. -/
+theorem parKeeps_elab (genv : GadgetEnv) (aenv : ArrEnv) (v : String) :
+    ∀ (m : Nat) (env : VarEnv) (b : Circ), parKeeps v b = true →
+      parKeeps v (elabAt genv aenv m env b) = true := by
+  intro m env b h
+  cases m with
+  | zero => exact h
+  | succ m =>
+      have hpb : Circ.parBody b = true := by simp only [parKeeps, Bool.and_eq_true] at h; exact h.1
+      match b, hpb with
+      | .X _, _ => rfl
+      | .CX _ _, _ => rfl
+      | .Rz _ _, _ => rfl
+      | .ctrl q (.Rz t k), _ =>
+          cases m with
+          | zero =>
+              simp only [parKeeps, Circ.parBody, Bool.true_and, Bool.not_eq_true',
+                List.contains_eq_mem, decide_eq_false_iff_not] at h ⊢
+              simp only [elabAt, Circ.instantiate, Circ.freeVars] at h ⊢
+              simp_all [FormalRV.Symbolic.NExpr.freeVars]
+          | succ m => rfl
+
+/-- **What a ground record parity is made of**: a literal count, a record index and a selection
+    that read only the binder (whatever the rest of the environment), and a ground parity-leaf body
+    that does not read the binder. -/
+theorem isGround_cifPar_parts {v : String} {n c : GExpr} {q : GPred} {b : Circ}
+    (h : isGround (.cifPar v n c q b) = true) :
+    isLitE n = true ∧
+    (∀ (k : Nat) (e : VarEnv) (a : ArrEnv), c.eval ((v, k) :: e) a = c.eval [(v, k)] []) ∧
+    (∀ (k : Nat) (e : VarEnv) (a : ArrEnv), q.eval ((v, k) :: e) a = q.eval [(v, k)] []) ∧
+    parKeeps v b = true ∧ isGround b = true := by
+  simp only [isGround, Bool.and_eq_true, beq_iff_eq] at h
+  obtain ⟨⟨⟨⟨hn, hc⟩, hq⟩, hk⟩, hb⟩ := h
+  refine ⟨hn, fun k e a ↦ ?_, fun k e a ↦ ?_, by simpa [parKeeps, Bool.and_eq_true] using hk, hb⟩
+  · rw [hc]; exact parTable_eval_env v _ 0 k e a
+  · rw [hq]; simp only [GPred.eval]; rw [parTable_eval_env]
+
+/-- A name that a substitution neither binds nor introduces is free after it exactly when it was
+    free before. -/
+theorem mem_freeVars_subst_iff (v : String) (σ : List (String × GExpr))
+    (hk : ∀ p ∈ σ, p.1 ≠ v) (hv : ∀ p ∈ σ, v ∉ p.2.freeVars []) :
+    ∀ e : GExpr, v ∈ (e.subst σ).freeVars [] ↔ v ∈ e.freeVars [] := by
+  intro e
+  induction e with
+  | var s =>
+      simp only [FormalRV.Symbolic.NExpr.subst]
+      cases hf : σ.find? (fun p => p.1 == s) with
+      | none => rfl
+      | some p =>
+          have hp := List.mem_of_find?_eq_some hf
+          have hps : p.1 = s := by simpa using List.find?_some hf
+          simp only [FormalRV.Symbolic.NExpr.freeVars, List.contains_nil, Bool.false_eq_true,
+            if_false, List.mem_singleton]
+          exact ⟨fun h ↦ absurd h (hv p hp), fun h ↦ absurd (hps.trans h.symm) (hk p hp)⟩
+  | lit _ => rfl
+  | add a b iha ihb | sub a b iha ihb | mul a b iha ihb | div a b iha ihb | pow a b iha ihb
+  | mod a b iha ihb =>
+      simp only [FormalRV.Symbolic.NExpr.subst, FormalRV.Symbolic.NExpr.freeVars, List.mem_append,
+        iha, ihb]
+  | idx _ i ih => simp only [FormalRV.Symbolic.NExpr.subst, FormalRV.Symbolic.NExpr.freeVars, ih]
+  | tableMax _ b ih =>
+      simp only [FormalRV.Symbolic.NExpr.subst, FormalRV.Symbolic.NExpr.freeVars, ih]
+  | ifLt x y a b ihx ihy iha ihb =>
+      simp only [FormalRV.Symbolic.NExpr.subst, FormalRV.Symbolic.NExpr.freeVars, List.mem_append,
+        ihx, ihy, iha, ihb]
+  | recBand lo hi st ihlo ihhi ihst =>
+      simp only [FormalRV.Symbolic.NExpr.subst, FormalRV.Symbolic.NExpr.freeVars, List.mem_append,
+        ihlo, ihhi, ihst]
+
+/-- A substitution that neither binds the binder nor introduces it keeps `parKeeps`: whether a
+    record parity stays one node does not depend on which parameters were substituted first. -/
+theorem parKeeps_substE (v : String) (σ : List (String × GExpr))
+    (hk : ∀ p ∈ σ, p.1 ≠ v) (hv : ∀ p ∈ σ, v ∉ p.2.freeVars []) (b : Circ) :
+    parKeeps v (b.substE σ) = parKeeps v b := by
+  have hi := mem_freeVars_subst_iff v σ hk hv
+  cases hpb : Circ.parBody b with
+  | false => simp [parKeeps, Circ.parBody_substE, hpb]
+  | true =>
+      match b, hpb with
+      | .X _, _ => simp [parKeeps, Circ.parBody, Circ.substE, Circ.freeVars, hi]
+      | .CX _ _, _ => simp [parKeeps, Circ.parBody, Circ.substE, Circ.freeVars, hi]
+      | .Rz _ _, _ => simp [parKeeps, Circ.parBody, Circ.substE, Circ.freeVars, hi]
+      | .ctrl _ (.Rz _ _), _ => simp [parKeeps, Circ.parBody, Circ.substE, Circ.freeVars, hi]
+
+/-- A ground record parity is fixed by substitution: its count is a literal, its tables read only
+    the binder (which `substE` filters out), and its body is a ground parity leaf. -/
+theorem substE_of_isGround_cifPar {v : String} {n c : GExpr} {q : GPred} {b : Circ}
+    (σ : List (String × GExpr)) (h : isGround (.cifPar v n c q b) = true) :
+    (Circ.cifPar v n c q b).substE σ = .cifPar v n c q b := by
+  have h' := h
+  simp only [isGround, parKeeps, Bool.and_eq_true, beq_iff_eq] at h'
+  obtain ⟨⟨⟨⟨hn, hc⟩, hq⟩, ⟨hpb, _⟩⟩, hb⟩ := h'
+  have hcs : c.subst (σ.filter (fun p => p.1 != v)) = c := by
+    rw [hc]; exact parTable_subst_filter v σ 0 _
+  have hqs : q.subst (σ.filter (fun p => p.1 != v)) = q := by
+    rw [hq]; simp only [GPred.subst]; rw [parTable_subst_filter v σ 0 _]
+  simp only [Circ.substE, subst_of_isLitE hn, hcs, hqs, parLeaf_substE_ground _ b hpb hb]
+
 /-- **THE PLACEMENT REFUSAL IS DETECTABLE.** The un-inlined call that
     `elab_call_place_refuses_is_the_identity` (§4) produces fails `isGround`, so the ground
     guarantee (`ground_of_elab`, below) is not weakened by `GateLang.lean:1528`'s `.getD` — a
@@ -495,7 +796,7 @@ def isGround : Circ → Bool
     ignores the placement field precisely so that this holds at EVERY map, identity included. -/
 theorem elab_call_place_refuses_is_not_ground {n : String} {d : GadgetDef}
     (h : genv.find n = some d) (args : List GExpr) {m : MapExpr} (hm : m.isId = false)
-    (hp : Circ.place m (d.body.substE (d.params.zip (args.map (fun e => GExpr.lit (e.eval env aenv))))) = none) (f : Nat)
+    (hp : Circ.place (m.freeze env aenv) (d.body.substE (d.params.zip (args.map (fun e => GExpr.lit (e.eval env aenv))))) = none) (f : Nat)
     (hr : isRev n = false := by rfl) :
     isGround (elabAt genv aenv f env (.call n args m)) = false := by
   rw [elab_call_place_refuses_is_the_identity genv aenv env h args hm hp hr f]
@@ -614,7 +915,22 @@ theorem elab_id_of_ground :
   | forRange v lo hi b _ => intro h; simp [isGround] at h
   | forRangeH v lo hi b _ => intro h; simp [isGround] at h
   | forRangeDown v hi b _ => intro h; simp [isGround] at h
-  | cifPar _ _ _ _ _ _ => intro h; simp [isGround] at h
+  | cifPar v n0 c q b ih => intro h m env; cases m with
+    | zero => rfl
+    | succ m =>
+        simp only [isGround, Bool.and_eq_true, beq_iff_eq] at h
+        obtain ⟨⟨⟨⟨hn, hc⟩, hq⟩, hk⟩, hb⟩ := h
+        have hk' : parKeeps v b = true := by simpa [parKeeps, Bool.and_eq_true] using hk
+        obtain ⟨N, rfl⟩ := isLitE_eq_lit hn
+        rw [elab_cifPar_keep _ _ _ _ hk', ih hb m env]
+        have hN : ∀ (e : VarEnv) (a : ArrEnv), (GExpr.lit N).eval e a = N := fun _ _ => rfl
+        simp only [hN] at hc hq ⊢
+        have hce : ∀ k, c.eval ((v, k) :: env) aenv = c.eval [(v, k)] [] := by
+          intro k; rw [hc]; exact parTable_eval_env v _ 0 k env aenv
+        have hqe : ∀ k, q.eval ((v, k) :: env) aenv = q.eval [(v, k)] [] := by
+          intro k; rw [hq]; simp only [GPred.eval]; rw [parTable_eval_env v _ 0 k env aenv]
+        simp only [hce, hqe]
+        rw [← hc, ← hq]
 
 /-! ### Elaboration REACHES the ground form -/
 
@@ -669,7 +985,10 @@ theorem isGround_reverse : ∀ (c : Circ), isGround c = true → isGround c.reve
   | forRange _ _ _ _ _ => intro h; simp [isGround] at h
   | forRangeH _ _ _ _ _ => intro h; simp [isGround] at h
   | forRangeDown _ _ _ _ => intro h; simp [isGround] at h
-  | cifPar _ _ _ _ _ _ => intro h; simp [isGround] at h
+  | cifPar v n c q b _ => intro h
+                          have hb : Circ.parBody b = true := by
+                            simp only [isGround, parKeeps, Bool.and_eq_true] at h; exact h.1.2.1
+                          simp only [Circ.reverse, parLeaf_reverse b hb]; exact h
 
 theorem isLitE_lit (n : Nat) : isLitE (.lit n) = true := rfl
 
@@ -758,15 +1077,19 @@ theorem ground_of_elab :
       intro h n hn env
       obtain ⟨m, rfl⟩ := succ_of_depth_le hn
       simp only [depth, Nat.add_le_add_iff_right] at hn
-      rw [elab_cifPar]
-      refine isGround_unrollAsc (g := fun k => if q.eval ((v, k) :: env) aenv
-          then .cif (.lit (c.eval ((v, k) :: env) aenv)) (elabAt genv aenv m ((v, k) :: env) b)
-          else .skip) (fun k => ?_) _
-      dsimp only
-      cases hq : q.eval ((v, k) :: env) aenv
-      · simp [isGround]
-      · simp only [if_true, isGround, Bool.and_eq_true]
-        exact ⟨isLitE_lit _, ih h m hn _⟩
+      cases hk : parKeeps v b
+      · rw [elab_cifPar_unroll _ _ _ _ hk]
+        refine isGround_unrollAsc (g := fun k => if q.eval ((v, k) :: env) aenv
+            then .cif (.lit (c.eval ((v, k) :: env) aenv)) (elabAt genv aenv m ((v, k) :: env) b)
+            else .skip) (fun k => ?_) _
+        dsimp only
+        cases hq : q.eval ((v, k) :: env) aenv
+        · simp [isGround]
+        · simp only [if_true, isGround, Bool.and_eq_true]
+          exact ⟨isLitE_lit _, ih h m hn _⟩
+      · rw [elab_cifPar_keep _ _ _ _ hk]
+        exact isGround_parNode v _ _ (fun k => q.eval ((v, k) :: env) aenv) _
+          (parKeeps_elab genv aenv v m env b hk) (ih h m hn env)
 
 /-! ## §7. FUEL SATURATION
 
@@ -923,7 +1246,12 @@ theorem isGround_reverse_eq : ∀ (c : Circ), isGround c.reverse = isGround c :=
   | forRange _ _ _ _ _ => rfl
   | forRangeH _ _ _ _ _ => rfl
   | forRangeDown _ _ _ _ => rfl
-  | cifPar _ _ _ _ _ _ => rfl
+  | cifPar v n c q b ih =>
+      simp only [Circ.reverse, isGround, ih]
+      cases hpb : Circ.parBody b
+      · have : Circ.parBody b.reverse = false := by rw [parBody_reverse]; exact hpb
+        simp [parKeeps, hpb, this]
+      · rw [parLeaf_reverse b hpb]
 
 /-! ### The loop arms need cell congruence, and the CONVERSE of §6's `isGround_unroll*`
 
@@ -1107,13 +1435,17 @@ theorem elab_ge_of_ground (genv : GadgetEnv) (aenv : ArrEnv) :
           exact downFrom_congr _ _ (fun k hk =>
             ih b _ (isGround_downFrom_cell _ _ h k hk) g' hfg)
       | cifPar v n0 c q b =>
-          rw [elab_cifPar, elab_cifPar] at *
-          refine unrollAsc_congr _ (fun k hk => ?_)
-          have hc := isGround_unrollAsc_cell _ h k hk
-          cases hq : q.eval ((v, k) :: env) aenv
-          · simp only [Bool.false_eq_true, if_false]
-          · simp only [hq, if_true, isGround, Bool.and_eq_true] at hc ⊢
-            rw [ih b _ hc.2 g' hfg]
+          cases hkp : parKeeps v b
+          · rw [elab_cifPar_unroll _ _ _ _ hkp, elab_cifPar_unroll _ _ _ _ hkp] at *
+            refine unrollAsc_congr _ (fun k hk => ?_)
+            have hc := isGround_unrollAsc_cell _ h k hk
+            cases hq : q.eval ((v, k) :: env) aenv
+            · simp only [Bool.false_eq_true, if_false]
+            · simp only [hq, if_true, isGround, Bool.and_eq_true] at hc ⊢
+              rw [ih b _ hc.2 g' hfg]
+          · rw [elab_cifPar_keep _ _ _ _ hkp, elab_cifPar_keep _ _ _ _ hkp] at *
+            simp only [isGround, Bool.and_eq_true] at h
+            rw [ih b env h.2 g' hfg]
 
 theorem elab_add_of_ground (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat) (env : VarEnv) (c : Circ)
     (h : isGround (elabAt genv aenv f env c) = true) (k : Nat) :
@@ -1204,7 +1536,7 @@ theorem isGround_substE : ∀ (c : Circ) (σ : List (String × GExpr)),
   | forRange _ _ _ _ _ => intro _ h; simp [isGround] at h
   | forRangeH _ _ _ _ _ => intro _ h; simp [isGround] at h
   | forRangeDown _ _ _ _ => intro _ h; simp [isGround] at h
-  | cifPar _ _ _ _ _ _ => intro _ h; simp [isGround] at h
+  | cifPar _ _ _ _ _ _ => intro σ h; rw [substE_of_isGround_cifPar σ h]; exact h
 
 private theorem subst_idxVar_filter (σ : List (String × GExpr)) :
     (GExpr.var idxVar).subst (σ.filter (fun p => p.1 != idxVar)) = GExpr.var idxVar := by
@@ -1342,15 +1674,19 @@ theorem isGround_of_groundAfter (genv : GadgetEnv) (aenv : ArrEnv) :
           rw [elab_forRangeDown]
           exact isGround_unrollDown (fun k => ih b h _) _
       | cifPar v n0 c q b =>
-          rw [elab_cifPar]
-          refine isGround_unrollAsc (g := fun k => if q.eval ((v, k) :: env) aenv
-              then .cif (.lit (c.eval ((v, k) :: env) aenv)) (elabAt genv aenv f ((v, k) :: env) b)
-              else .skip) (fun k => ?_) _
-          dsimp only
-          cases hq : q.eval ((v, k) :: env) aenv
-          · simp [isGround]
-          · simp only [if_true, isGround, Bool.and_eq_true]
-            exact ⟨isLitE_lit _, ih b h _⟩
+          cases hkp : parKeeps v b
+          · rw [elab_cifPar_unroll _ _ _ _ hkp]
+            refine isGround_unrollAsc (g := fun k => if q.eval ((v, k) :: env) aenv
+                then .cif (.lit (c.eval ((v, k) :: env) aenv)) (elabAt genv aenv f ((v, k) :: env) b)
+                else .skip) (fun k => ?_) _
+            dsimp only
+            cases hq : q.eval ((v, k) :: env) aenv
+            · simp [isGround]
+            · simp only [if_true, isGround, Bool.and_eq_true]
+              exact ⟨isLitE_lit _, ih b h _⟩
+          · rw [elab_cifPar_keep _ _ _ _ hkp]
+            exact isGround_parNode v _ _ (fun k => q.eval ((v, k) :: env) aenv) _
+              (parKeeps_elab genv aenv v f env b hkp) (ih b h env)
       | call n args m =>
           simp only [groundAfter] at h
           simp only [elabAt, Circ.instantiate]

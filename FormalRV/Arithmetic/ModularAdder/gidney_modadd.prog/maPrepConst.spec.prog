@@ -1,0 +1,9 @@
+spec maPrepConst:
+  ∀ u < 2^bits .
+    requires   0 < bits  ∧  3*bits ≤ dim
+    assumes    {{ |u⟩_q[0, 3*bits : 3) }}
+    ensures    {{ |xorN(bits, u, cst)⟩_q[0, 3*bits : 3) }}
+    outcomes   none
+    resource   { toffoli: 0, t: 0, clifford: popc(bits, cst), rot: 0, meas: 0,
+                 ops: popc(bits, cst), qubits: popc(bits, cst) }
+

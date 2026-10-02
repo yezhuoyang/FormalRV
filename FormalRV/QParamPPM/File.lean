@@ -294,12 +294,13 @@ partial def parseStmt (ln ind : Nat) (l : String) (rest : Lines) :
     match l.splitOn "@" with
     | [callPart, mapPart] =>
         let m := mapPart.trim
-        let mp : MapExpr :=
-          if m.startsWith "shift(" then
-            match parseExpr ((m.drop 6).toString.dropRight 1) with
-            | .ok e => .gen (.add e (.var idxVar))
-            | .error _ => MapExpr.idM
-          else MapExpr.idM
+        let mp : MapExpr ←
+          if m == "id()" then pure MapExpr.idM
+          else if m.startsWith "shift(" then do
+            let e ← parseExpr ((m.drop 6).toString.dropRight 1)
+            pure (.gen (.add e (.var idxVar)))
+          else throw (s!"line {ln}: unsupported call placement `{m}`; " ++
+            "expected id() or shift(expression)")
         parseCall ln callPart mp rest
     | [callPart] => parseCall ln callPart MapExpr.idM rest
     | _ => .error s!"line {ln}: expected `name(args)` or `name(args) @ map`"
@@ -310,7 +311,7 @@ partial def parseStmt (ln ind : Nat) (l : String) (rest : Lines) :
 ⚠⚠ **THE REMAINING LINES MUST COME BACK OUT.**  This returned `[]` — discarding every line after
 the call in the same block — so a gadget call TRUNCATED its own block.  `parseBlock` then saw no
 more input and stopped, and the statements that followed the call simply did not exist in the
-parse.  All fourteen artifacts lost lines to this (`70_Gidney2025` 1158 → 1000), and the emitter's
+parse.  All fourteen artifacts lost lines to this (`Gidney2025` 1158 → 1000), and the emitter's
 gate could not see it: the dropped statements were INSIDE gadget bodies, so `gadgets.length` was
 still exactly right.  The round-trip check is what makes this class visible. -/
 partial def parseCall (ln : Nat) (s : String) (m : MapExpr) (follow : Lines) :
@@ -323,7 +324,10 @@ partial def parseCall (ln : Nat) (s : String) (m : MapExpr) (follow : Lines) :
       let argsS := String.intercalate "(" rest
       let args := ((argsS.dropRight 1).splitOn ",").map String.trim
       let es ← (args.filter (fun a => !a.isEmpty)).mapM parseExpr
-      return (.call nm.trim es m, follow)
+      let name := nm.trim
+      let name := if name.startsWith "uncompute " then
+        revPrefix ++ (name.drop 10).toString.trim else name
+      return (.call name es m, follow)
   | _ => .error s!"line {ln}: expected `name(args)`"
 
 /-- Every line strictly deeper than `ind`, as a list of statements. -/
@@ -399,6 +403,8 @@ def parseFile (src : String) : Except String QppmFile := do
       let hdr := ((l.drop 7).toString.trim).dropRight 1
       match hdr.splitOn "(" with
       | [nm, ps] =>
+          if out.gadgets.any (fun g ↦ g.name == nm.trim) then
+            throw s!"line {ln}: duplicate gadget declaration `{nm.trim}`"
           let params := (((ps.dropRight 1).splitOn ",").map String.trim).filter (fun x => !x.isEmpty)
           let after := (ls.drop (i + 1)).dropWhile (fun (_, j, _) => j > ind)
           let (body, _) ← parseBlock ind (ls.drop (i + 1))
@@ -432,7 +438,7 @@ def parseFile (src : String) : Except String QppmFile := do
       i := i + 1 + body.length
     else i := i + 1
   -- ★★ A FILE WITH NO `program` BLOCK IS A **LIBRARY** — legal exactly when it defines gadgets.
-  -- `cuccaro.prog`, `gidney.prog`, `modmult.prog` and `01_primer.prog` are four of the sixteen
+  -- `cuccaro.prog`, `gidney.prog`, `modmult.prog` and `primer.prog` are four of the sixteen
   -- programs in the tree and NONE of them has a top-level program; they exist to be called.
   -- ⚠ The emptiness check is kept, not dropped: a file with neither a program NOR a gadget is
   -- still nothing at all, and that is the case this refusal was really guarding.

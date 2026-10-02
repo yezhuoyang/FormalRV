@@ -110,7 +110,7 @@ noncomputable def Circ.toBaseCom (aenv : ArrEnv) (dim : Nat) :
   -- ★★★ THE RECORD INDEX IS RESOLVED AGAINST THE UNIT'S RECORD BASE (2026-08-31).  `c[j]` is
   -- 0-BASED PER UNIT, so its absolute wire is `recBaseOf env + j` — the same place `blockCtx.rbase`
   -- makes `eventProb` read.  Before this the arm wrote the RAW `j`, and the two disagreed; see
-  -- `recBaseVar`'s docstring for the `50_Shor.prog` defect that exposed it.
+  -- `recBaseVar`'s docstring for the `Shor.prog` defect that exposed it.
   | .measure q c, env, off =>
       some (Com.meas (off + q.eval env aenv)
               (Com.embedU (BaseUCom.X (c.eval env aenv))) Com.cskip)

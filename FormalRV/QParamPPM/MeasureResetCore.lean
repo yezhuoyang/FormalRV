@@ -3,7 +3,7 @@
   ───────────────────────────────────
   **★★★★★★ THE `mz` GADGET'S CHANNEL — measure-and-reset, at general `dim` and general wires.**
 
-  `10_DJ.qppm` (and `01_primer.qppm`) ship
+  `DJ.qppm` (and `primer.qppm`) ship
 
       gadget mz(q0, cb):
         measure Z q[q0] -> c[cb]
@@ -564,7 +564,7 @@ the folds seed is KEPT, because the theorem is about the artifact's lowering, no
 `q` = the data wire, `a` = `measAnc`, `c` = the record wire.
 ★ PINNED to the compiler: `Examples/Primer/MzPPMSpecSat.mz_lowers` proves
 `ppmDenote genv 8 aenv dim ab mb ma env mzBodyP = some (mzComC dim q0 (ma.eval …) cb)` for the
-PARSED gadget body of `01_primer.qppm`/`10_DJ.qppm`, so this is the artifact's lowering and not a
+PARSED gadget body of `primer.qppm`/`DJ.qppm`, so this is the artifact's lowering and not a
 twin.
 ⚠ Distinct from `Ex3_MeasUncompute.mzCom`, which is the `.prog` rail's `measure; reset` and has no
 ancilla or record. -/

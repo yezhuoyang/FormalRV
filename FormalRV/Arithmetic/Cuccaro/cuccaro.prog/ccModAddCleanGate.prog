@@ -1,0 +1,3 @@
+gadget ccModAddCleanGate[q: 2*bits + 3](bits, N, cst):
+  if not cst = 0:
+    ccModAddClean(bits, 2, N, cst, 1) @ id()

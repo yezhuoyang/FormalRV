@@ -69,9 +69,37 @@ theorem triple_of_pair_support {dim : Nat} (C : BaseCom dim)
         exact he
     simp only [hz, zero_smul, satCells, Matrix.mul_zero, Matrix.zero_mul]
 
+/-- Exact pair actions extend to every density matrix supported on the input cells.
+The target is a linear map, so this preserves all off-diagonal entries and coefficients. -/
+theorem eval_eq_of_pair_on_cells {dim : Nat} (C : BaseCom dim)
+    (F : DensityMat dim →ₗ[ℂ] DensityMat dim)
+    (L : List (Nat × Bool)) (hL : ∀ p ∈ L, p.1 < dim)
+    (hpair : ∀ f g : Nat → Bool,
+      (∀ p ∈ L, f p.1 = p.2) → (∀ p ∈ L, g p.1 = p.2) →
+        c_eval C (outerOf dim f g) = F (outerOf dim f g))
+    (ρ : DensityMat dim) (hρ : satCells dim L ρ) : c_eval C ρ = F ρ := by
+  classical
+  conv_lhs => rw [expand_outerOf dim ρ]
+  conv_rhs => rw [expand_outerOf dim ρ]
+  simp only [c_eval_finset_sum, map_sum, c_eval_smul, map_smul]
+  refine Finset.sum_congr rfl (fun i _ => Finset.sum_congr rfl (fun j _ => ?_))
+  by_cases hij : cellsInd L (labelOf dim i) = 1 ∧ cellsInd L (labelOf dim j) = 1
+  · rw [hpair _ _ ((cellsInd_eq_one_iff _ _).mp hij.1)
+      ((cellsInd_eq_one_iff _ _).mp hij.2)]
+  · have he := entries_of_stab dim _ _ (cellsProj_mul_f_to_vec dim L hL) ρ hρ i j
+    rw [star_cellsInd] at he
+    have hz : ρ i j = 0 := by
+      rcases not_and_or.mp hij with hi | hj
+      · rw [cellsInd_eq_zero_of_ne_one _ _ hi, zero_mul, zero_mul] at he
+        exact he
+      · rw [cellsInd_eq_zero_of_ne_one _ _ hj, mul_zero, zero_mul] at he
+        exact he
+    simp only [hz, zero_smul]
+
 #verify_clean satCells_smul
 #verify_clean satCells_sum
 #verify_clean satCells_outerOf
 #verify_clean triple_of_pair_support
+#verify_clean eval_eq_of_pair_on_cells
 
 end FormalRV.QParamSpec.Hoare

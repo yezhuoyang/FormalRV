@@ -19,13 +19,13 @@
 
   ## ★★ THE CORPUS DECIDES THE CONVENTION — it is not invented here
 
-  `FormalRV/Examples/QECLanguage/12_loop_seam.qec`, hand-written:
+  `FormalRV/Examples/QECLanguage/loop_seam.qec`, hand-written:
 
       program[q: 2*n, c: 48*n, anc: 5*n]:
         for 0 <= i < n:
           alloc anc[5*i, 5*i+5):
 
-  and `13_gadget_call.qec` passes a base INTO a gadget as an explicit formal:
+  and `gadget_call.qec` passes a base INTO a gadget as an explicit formal:
 
       gadget seam(a, b, abase, cbase):
         alloc anc[abase, abase+5):
@@ -34,7 +34,7 @@
 
   Read off that: an ancilla address is **never reused** — trip `i` gets its own band at `5*i` even
   though the band is FREED each trip — and the `anc:` header is the CUMULATIVE total, `5*n`.  Peak
-  and cumulative therefore differ, which is exactly what `12_loop_seam`'s own header comment says
+  and cumulative therefore differ, which is exactly what `loop_seam`'s own header comment says
   (`progPeakTiles` uses `maxOver`, the header does not).  A gadget receives its base as an argument
   because a gadget body is lowered ONCE and called from several places.
 
@@ -69,7 +69,7 @@ def addLeaves : IdxExpr → List IdxExpr
 
 ⚠⚠ **PAIRWISE FOLDING FOLDS ALMOST NOTHING, AND TWO ATTEMPTS AT IT FAILED HERE.**  Bases are built
 by repeated `addN`, and the resulting tree is neither reliably left- nor right-nested — `abase + (1
-+ (5 + (1 + …)))` in `20_Grover` — so cases keyed on `.add x (.lit m)` never fire.  The artifact
++ (5 + (1 + …)))` in `Grover` — so cases keyed on `.add x (.lit m)` never fire.  The artifact
 came out with a band whose endpoint read
 
     abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + … + (j - 1)*170 + … + 9 + 1
@@ -84,7 +84,7 @@ def addN (a b : IdxExpr) : IdxExpr :=
   match a, b with
   -- ⚠⚠ O(1) FAST PATHS, AND THEY ARE NOT AN OPTIMISATION DETAIL.  The general path FLATTENS both
   --   sides, so adding to a running base re-walks the whole accumulated sum every time — quadratic
-  --   in TERM SIZE, and the bases in `30_MeasAdder`'s gadgets grow to hundreds of terms.  The
+  --   in TERM SIZE, and the bases in `MeasAdder`'s gadgets grow to hundreds of terms.  The
   --   emitter stopped finishing on it.
   -- ★ These three cases preserve the SAME normal form (`symbolic… + lit`) the flatten path
   --   produces, so nothing downstream can tell which path built a term.
@@ -214,7 +214,7 @@ def widthOf : RegionE → IdxExpr
 
 /-- The name a gadget's synthesised ancilla-base formal gets.
 
-★ A PLAIN, READABLE NAME, matching `13_gadget_call.qec`'s hand-written `abase` — not a `#`-prefixed
+★ A PLAIN, READABLE NAME, matching `gadget_call.qec`'s hand-written `abase` — not a `#`-prefixed
 one.  `#` binders are unwritable by construction (`clean` strips them), which is right for the
 `iteProg`/`callProg` desugarings that must never be read back, and wrong here: this formal IS part
 of the gadget's published signature and a person has to be able to write the call. -/
@@ -236,7 +236,7 @@ def ancUsed (A : Appetite) : QECProg → IdxExpr
   | .seq a b => addN (ancUsed A a) (ancUsed A b)
   -- ⚠⚠ A `#`-PREFIXED BINDER IS NOT A LOOP.  `iteProg` encodes `if g:` as `forRange "#g<ln>" 0 g`
   --   and `callProg` encodes an argument snapshot the same way; both run AT MOST ONCE.  Multiplying
-  --   by the GUARD put the guard expression into the total — and `10_DJ`'s guard is `a/2^i%2`, so
+  --   by the GUARD put the guard expression into the total — and `DJ`'s guard is `a/2^i%2`, so
   --   the file's `anc:` header came out mentioning `i`, a loop variable that is UNBOUND at top
   --   level and therefore reads as **0**.  A header that silently evaluates to zero is exactly the
   --   plausible-number defect.  One trip is also the honest UPPER bound for addressing: a branch
@@ -257,9 +257,9 @@ The three structural cases are the whole allocator:
 * `seq a b` — `b` starts where `a` finished, so its base is `base + ancUsed a`;
 * `forRange v lo hi b` — trip `v` starts `(v - lo)` bodies in, so its base is
   `base + (v - lo) * ancUsed b`.  At `lo = 0` and a 5-tile body this prints `5*i`, which is
-  `12_loop_seam.qec` exactly;
+  `loop_seam.qec` exactly;
 * `call nm args` — the base is PASSED, as one more argument, because the callee was lowered once
-  and cannot know its caller.  `13_gadget_call.qec` writes that argument by hand.
+  and cannot know its caller.  `gadget_call.qec` writes that argument by hand.
 
 ⚠ The ROW becomes `.lit 1` and the column becomes the base.  That is not a relabelling: row 1 is
 what `File.ancRegionE` means by `anc[lo,hi)`, so this is the step that makes the region SPELLABLE.

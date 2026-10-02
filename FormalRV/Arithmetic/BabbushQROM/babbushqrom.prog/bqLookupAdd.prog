@@ -1,0 +1,5 @@
+gadget bqLookupAdd[q: dim](nAddr, nWord, addrBase, addrStride, wordBase, wordStride, ancBase, ancStride, root, tOff, addWidth, qStart):
+  bqRead(nAddr, nWord, addrBase, addrStride, wordBase, wordStride, ancBase, ancStride, root, tOff) @ id()
+  ccAdder(addWidth, qStart) @ id()
+  bqReadRev(nAddr, nWord, addrBase, addrStride, wordBase, wordStride, ancBase, ancStride, root, tOff) @ id()
+

@@ -5,7 +5,7 @@
 
   The system layer's analogue of `qec_def` (`QParamQEC/FromSys.lean`'s sibling), `qppm_file_def` and
   `qparmspec_def`, and it exists for the same reason all of those do: **the obligation must BE the
-  parse.**  Until this command existed, a Lean statement about `10_DJ.sysprog` could only be a
+  parse.**  Until this command existed, a Lean statement about `DJ.sysprog` could only be a
   statement about the `SysProg` term that PRINTED it — the file itself was never read back, so text
   and term could drift with nothing to detect it.
 
@@ -59,8 +59,9 @@ deriving instance DecidableEq for SysOp
 deriving instance DecidableEq for SysProg
 deriving instance DecidableEq for Totals
 deriving instance DecidableEq for SysGadget
+deriving instance DecidableEq for StructureEvent
 
-/-- `sys_def name from "FormalRV/Examples/DJ/10_DJ.sysprog"` — declare `name : SysFile` AS THE
+/-- `sys_def name from "FormalRV/Examples/DJ/DJ.sysprog"` — declare `name : SysFile` AS THE
 PARSE of that listing.  A parse error, or a missing file, is an elaboration error. -/
 syntax (name := sysDef) "sys_def " ident " from " str : command
 
@@ -93,7 +94,7 @@ every clause it did not recognise would still bind a term.  This command closes 
 what it read and demands the ORIGINAL CHARACTERS back, line for line.
 
 ⚠ Nothing is stored.  The alternative — carrying the source text in the `olean` so a `#guard` could
-compare it — would put half a megabyte of `60_GE2021.sysprog` into the build for a check that only
+compare it — would put half a megabyte of `GE2021.sysprog` into the build for a check that only
 ever needs to run once, at the moment the file is read. -/
 
 /-- The lines a listing's program occupies.  ⚠ Uses `Parser.isBodyLine` rather than repeating the
@@ -104,8 +105,96 @@ private def bodyLines (src : String) : List String :=
   --   listing on Windows converted every line ending, and `#sys_roundtrip` then reported that the
   --   text differed while printing two lines that looked IDENTICAL".  This function bypassed it, so
   --   the check that exists to catch invisible differences was itself failing on one —
-  --   `90_PhysExtraction_d3.sysprog` carries `\r` in its body and re-printed identically.
-  (Parser.splitLines src).filter Parser.isBodyLine
+  --   `PhysExtraction_d3.sysprog` carries `\r` in its body and re-printed identically.
+  Parser.significantLines src
+
+namespace RoundTrip
+
+structure Stats where
+  lines : Nat := 0
+  programOps : Nat := 0
+  gadgetOps : Nat := 0
+  gadgets : Nat := 0
+  calls : Nat := 0
+  loops : Nat := 0
+  deriving BEq, Repr
+
+/-- Acceptance binds the original parse to exact significant-line equality. -/
+structure TextCertificate (src : String) where
+  file : SysFile
+  parsed : Parser.parseFile src = .ok file
+  lines : Parser.significantLines src = Parser.significantLines (Parser.prettyFile file)
+
+/-- The actual parser's factorization proves the full structural reparse result; it need
+not be computed again, and no executable field is replaced by a count comparison. -/
+theorem TextCertificate.reparse (certificate : TextCertificate src) :
+    (Parser.parseFile (Parser.prettyFile certificate.file)).map Parser.programPart =
+      .ok (Parser.programPart certificate.file) := by
+  rw [← Parser.parseFile_same_lines src _ certificate.lines, certificate.parsed]
+  rfl
+
+def certifyText (src : String) : Except String (TextCertificate src) := do
+  let f ← match parsed : Parser.parseFile src with
+    | .error message => throw message
+    | .ok file => pure (⟨file, parsed⟩ : {file // Parser.parseFile src = .ok file})
+  let printed := Parser.prettyFile f.val
+  let orig := bodyLines src
+  let back := bodyLines printed
+  if same : orig = back then
+    return ⟨f.val, f.property, same⟩
+  if orig.length != back.length then
+    throw s!"re-printed {back.length} lines, source has {orig.length}"
+  match (orig.zip back).find? (fun q ↦ q.1 != q.2) with
+  | some (a, b) => throw s!"text differs\n  source: `{a}`\n  reprint: `{b}`"
+  | none => throw "significant text differs"
+
+/-- Check exact text once; `TextCertificate.reparse` supplies full structural fidelity. -/
+def checkText (src : String) : Except String Stats := do
+  let certificate ← certifyText src
+  let f := certificate.file
+  let gadgetOps := f.gadgets.flatMap (fun x ↦ Parser.opsOf x.body)
+  return ⟨(bodyLines src).length, (Parser.opsOf f.body).length, gadgetOps.length,
+    f.gadgets.length, Parser.countCallsOf f.body, Parser.countLoopsOf f.body⟩
+
+/-- Only gadget bodies are discarded between checks. Their original header lines remain in
+declaration order, so the ordinary parser still checks duplicates, self-calls, earlier-callee
+lookup, argument counts, spans and declared capacities. This is a text regression check, not
+a substitute for `sys_def` or a resource certificate. -/
+def checkChunks (src : String) : Except String Stats := do
+  let ls := bodyLines src
+  let (preamble, rest) := ls.span fun l ↦
+    Parser.indentOf l == 0 &&
+      ((Parser.tr l).startsWith "params" || (Parser.tr l).startsWith "witness")
+  let rec go (fuel : Nat) (remaining : List String) (headers : List String) (stats : Stats) :
+      Except String Stats := do
+    match fuel with
+    | 0 => throw "chunk reader exhausted its line budget"
+    | fuel + 1 =>
+      match remaining with
+      | [] =>
+        -- An absent body must fail the same textual check as the whole-file path.
+        let _ ← checkText (String.intercalate "\n" (preamble ++ headers))
+        return stats
+      | first :: tail =>
+        if Parser.indentOf first == 0 && (Parser.tr first).startsWith "gadget " then
+          let (body, later) := tail.span fun l ↦ Parser.indentOf l != 0
+          let checked ← checkText (String.intercalate "\n"
+            (preamble ++ headers ++ first :: body ++ ["skip"]))
+          go fuel later (headers ++ [first, "  skip"])
+            { stats with
+              gadgetOps := stats.gadgetOps + checked.gadgetOps
+              gadgets := stats.gadgets + 1 }
+        else
+          -- The entire remainder is one program. A late gadget/params/header cannot be
+          -- hoisted into a fresh chunk and escape the ordinary top-level ordering check.
+          let checked ← checkText (String.intercalate "\n" (preamble ++ headers ++ remaining))
+          return { stats with
+            programOps := checked.programOps
+            calls := checked.calls
+            loops := checked.loops }
+  go (rest.length + 1) rest [] { lines := ls.length }
+
+end RoundTrip
 
 /-- `#sys_roundtrip "…/f.sysprog"` — parse it, re-print it, and REFUSE unless the text comes back
 character-identical and the re-parse yields the same tree. -/
@@ -118,62 +207,14 @@ def elabSysRoundTrip : CommandElab := fun stx => do
   | `(#sys_roundtrip $path:str) => do
       let p := path.getString
       let src ← liftM (m := IO) (FormalRV.QParamSpec.Core.SourceLoad.loadProg p)
-      match Parser.parseFile src with
-      | .error e => throwError s!"#sys_roundtrip: {p} REFUSED — {e}"
-      | .ok f =>
-        -- ⚠⚠ `prettyFile`, NOT `prettySafe f.body`.  The body-only form left the `params`,
-        --   `witness` and `gadget` lines out of BOTH sides of the comparison, so a reader that
-        --   dropped a whole gadget block would still have passed this check — the lines were simply
-        --   not being compared.  ★ `prettySafe` is still what prints each PROGRAM, inside it.
-        let printed := Parser.prettyFile f
-        let orig := bodyLines src
-        let back := bodyLines printed
-        -- (1) THE TEXT.  Line counts first, so a mismatch names a line rather than dumping a file.
-        if orig.length != back.length then
-          throwError s!"#sys_roundtrip: {p} re-printed {back.length} lines, source has {orig.length}"
-        match (orig.zip back).find? (fun q => q.1 != q.2) with
-        | some (a, b) => throwError s!"#sys_roundtrip: {p} text differs\n  source: `{a}`\n  reprint: `{b}`"
-        | none =>
-          -- (2) THE TREE.  Re-parsing the reprint must give the same program back.
-          match Parser.parseFile printed with
-          | .error e => throwError s!"#sys_roundtrip: {p} reprint does NOT parse — {e}"
-          | .ok f' =>
-            let q := f'.body
-            -- ★ COMPARED AGAINST `f.body` DIRECTLY, NOT `seqNorm f.body`, AND THAT IS STRICTER.
-            --   `seqNorm` is needed when the program came from somewhere else, because the listing
-            --   cannot carry `seq` association.  Here `f.body` IS parser output, and `spine` builds
-            --   a right-nested spine (loop bodies included), so it is already in normal form.
-            -- ⚠ AND IT IS COMPARED AS A FLATTENED INSTRUCTION LIST PLUS A LOOP COUNT, not with
-            --   `==` on the trees: the DERIVED `DecidableEq SysProg` recurses once per `seq` node
-            --   and overflows the stack at 9,728 instructions.  `opsOf` is the shared worklist
-            --   flattener; together the two comparisons fix every instruction, in order, and the
-            --   loop structure around them.
-            -- ⚠⚠ THE GADGET BODIES ARE COMPARED TOO, NOT JUST THE PROGRAM.  Comparing only `q`
-            --   against `f.body` would leave every gadget body out of the tree check — and since
-            --   `opsOf` yields nothing for a `.call`, a listing whose work is all inside gadgets
-            --   would compare EMPTY LIST against EMPTY LIST and pass. The gadget table is flattened
-            --   the same way, so every instruction in the file is fixed, in order.
-            let gadgetOps : SysFile → List SysOp := fun g =>
-              g.gadgets.flatMap (fun x => Parser.opsOf x.body)
-            let gadgetSig : SysFile → List (String × List String × Time) := fun g =>
-              g.gadgets.map (fun x => (x.name, x.formals, x.span))
-            if Parser.opsOf q != Parser.opsOf f.body
-                 || Parser.countLoopsOf q != Parser.countLoopsOf f.body
-                 || Parser.callsOf q != Parser.callsOf f.body
-                 || gadgetOps f' != gadgetOps f
-                 || gadgetSig f' != gadgetSig f
-                 || f'.params != f.params || f'.witness != f.witness then
-              throwError s!"#sys_roundtrip: {p} reprint parses to a DIFFERENT program"
-            else
-              -- ⚠ `opsOf`, not `SysProg.nodes`: `nodes` is itself a per-node recursion and would
-              --   overflow on exactly the listing this check exists to cover.
-              -- ⚠⚠ THE INSTRUCTION COUNT IS QUOTED WITH THE CALL AND GADGET COUNTS.  A bare
-              --   "N instructions" over a gadget-structured listing counts only the PROGRAM's, and
-              --   reads as though the gadgets were empty.
-              logInfo s!"✓ {p} round-trips: {orig.length} lines, \n                \
-                {(Parser.opsOf f.body).length} program instructions, \
-                {(gadgetOps f).length} in {f.gadgets.length} gadgets, \
-                {Parser.countCallsOf f.body} call sites, {Parser.countLoopsOf f.body} loops"
+      let checked := if src.utf8ByteSize > 1000000 then
+          RoundTrip.checkChunks src else RoundTrip.checkText src
+      match checked with
+      | .error message => throwError s!"#sys_roundtrip: {p} REFUSED — {message}"
+      | .ok stats =>
+        logInfo s!"✓ {p} round-trips: {stats.lines} lines, \
+          {stats.programOps} program instructions, {stats.gadgetOps} in {stats.gadgets} gadgets, \
+          {stats.calls} call sites, {stats.loops} loops"
   | _ => throwUnsupportedSyntax
 
 end FormalRV.QParamSys

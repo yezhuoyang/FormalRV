@@ -1,0 +1,5 @@
+gadget wdGrayLookupAddAt[q: dim](w, W, bits, qStart, tOff):
+  ulGrayRead(w, W, qStart + 2, 2, tOff) @ id()
+  ccAdder(bits, qStart) @ id()
+  ulGrayRead(w, W, qStart + 2, 2, tOff) @ id()
+

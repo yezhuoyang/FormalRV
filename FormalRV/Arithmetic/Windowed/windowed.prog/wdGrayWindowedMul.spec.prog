@@ -1,0 +1,21 @@
+spec wdGrayWindowedMul:
+  ∀ acc < 2^bits . ∀ y < 2^(numWin * w) .
+    requires   0 < w  ∧  0 < bits  ∧  W = bits
+               ∧  (∀ m < numWin * 2^w . T[tOff + m] < 2^W)
+               ∧  (2 * w) + 1 ≤ qStart  ∧  qStart + (2 * bits) + 1 ≤ yBase
+               ∧  yBase + (numWin * w) ≤ dim
+    assumes    {{ |1⟩_q[0] ⊗ |0⟩_q[1, 2 * w : 2) ⊗ |0⟩_q[2, (2 * w) + 1 : 2)
+                    ⊗ |0⟩_q[qStart] ⊗ |acc⟩_q[qStart + 1, qStart + (2 * bits) : 2)
+                    ⊗ |0⟩_q[qStart + 2, qStart + (2 * bits) + 1 : 2)
+                    ⊗ |y⟩_q[yBase, yBase + (numWin * w)) }}
+    ensures    {{ |1⟩_q[0] ⊗ |0⟩_q[1, 2 * w : 2) ⊗ |0⟩_q[2, (2 * w) + 1 : 2)
+                    ⊗ |0⟩_q[qStart]
+                    ⊗ |(acc + winSum(numWin, w, y, tOff)) % 2^bits⟩_q[qStart + 1, qStart + (2 * bits) : 2)
+                    ⊗ |0⟩_q[qStart + 2, qStart + (2 * bits) + 1 : 2)
+                    ⊗ |y⟩_q[yBase, yBase + (numWin * w)) }}
+    outcomes   none
+    resource   { toffoli: numWin * ((4 * (2^w - 1)) + (2 * bits)),
+                 t: numWin * ((28 * (2^w - 1)) + (14 * bits)),
+                 clifford: Σ j < numWin . ((2 * grayCliff(w, W, tOff + (j * 2^w))) + (4 * bits) + (2 * w)),
+                 rot: 0, meas: 0 }
+

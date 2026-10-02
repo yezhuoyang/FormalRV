@@ -1,0 +1,12 @@
+spec ccAdder:
+  ∀ u < 2^n . ∀ v < 2^n .
+    requires   0 < n  ∧  base + (2 * n) + 1 ≤ dim
+    assumes    {{ |0⟩_q[base] ⊗ |v⟩_q[base+1, base + (2 * n) : 2)
+                    ⊗ |u⟩_q[base+2, base + (2 * n) + 1 : 2) }}
+    ensures    {{ |0⟩_q[base] ⊗ |(u + v) % 2^n⟩_q[base+1, base + (2 * n) : 2)
+                    ⊗ |u⟩_q[base+2, base + (2 * n) + 1 : 2) }}
+    outcomes   none
+    resource   { toffoli: 2 * n, t: 14 * n, clifford: 4 * n, rot: 0, meas: 0,
+                 depth: (5 * n) + 1, toffdepth: 2 * n, ops: 6 * n,
+                 qubits: (2 * n) + 1 }
+

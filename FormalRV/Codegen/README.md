@@ -51,7 +51,7 @@ External re-checkers (Python, run on demand):
 ## Naming
 
 Load-bearing tokens (`Real`/`Faithful`/`Measured`/`Weld`/…) are defined in the repo-root
-[`GLOSSARY.md`](../../GLOSSARY.md). Folder convention: library declarations live in the flat
+[`GLOSSARY.md`](../../docs/reference/GLOSSARY.md). Folder convention: library declarations live in the flat
 namespace `FormalRV.Codegen`; the device-program serializer/parser use
 `FormalRV.Codegen.SysCallEmit` / `FormalRV.Codegen.DeviceProgramParse`.
 

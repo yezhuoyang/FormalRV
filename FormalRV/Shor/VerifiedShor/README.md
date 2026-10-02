@@ -44,7 +44,7 @@ be cited as the verified result.
 ## Naming
 
 Load-bearing audit vocabulary (`Real`/`Faithful`/`Measured`/`Weld`/…) is in the repo-root
-[GLOSSARY.md](../../../GLOSSARY.md). Folder-specific: **`MCP` = `MultiplyCircuitProperty`** (the
+[GLOSSARY.md](../../../docs/reference/GLOSSARY.md). Folder-specific: **`MCP` = `MultiplyCircuitProperty`** (the
 SQIR-Shor multiplier interface, `Arithmetic/MCPBridge.lean`) — *not* Model Context Protocol. Two
 namespaces coexist here: the top-level pipeline is `FormalRV.BQAlgo`; the worked-example / windowed
 material is `VerifiedShor.Windowed` (with `VerifiedShor.MultiplierStep`, `VerifiedShor.MCPAdapter`,
@@ -54,5 +54,5 @@ into role subfolders under the same namespace — importers see one flat surface
 ## Related
 
 - `../../Arithmetic/ModMult`, `../../Arithmetic/MCPBridge`, `../../Arithmetic/Cuccaro` — the verified modular-arithmetic gates this pipeline consumes.
-- **`FormalRV.SQIRPort`** namespace — the ported Coq SQIR `Shor.lean` results (`probability_of_success`, `κ`) and the placeholder `f_modmult_circuit` axioms this folder retires. There is no `SQIRPort/` directory (the namespace persists from the original port); the files live under [../MainAlgorithm/](../MainAlgorithm/).
+- **`FormalRV.SQIRPort`** namespace — the ported Coq SQIR `Shor.lean` results (`probability_of_success`, `κ`) and the placeholder `f_modmult_circuit` axioms this folder retires. There is no `SQIRPort/` directory (the namespace persists from the original port); the files live under [../MainAlgorithm/](../MainAlgorithm).
 - `../CFS/` — the residue-arithmetic (Gidney2025/CFS) semantic core; a sibling algorithm layer with its own gap map.

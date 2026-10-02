@@ -1,0 +1,4 @@
+gadget ccAddConst[q: base + 2*bits + 1](bits, base, cst):
+  ccPrepareConstRead(bits, base, cst) @ id()
+  ccAdder(bits, base) @ id()
+  ccPrepareConstRead(bits, base, cst) @ id()

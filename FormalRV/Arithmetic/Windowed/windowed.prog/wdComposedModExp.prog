@@ -1,0 +1,4 @@
+gadget wdComposedModExp[q: dim](numMults, w, bits, numWin, tOff):
+  for 0 ≤ k < numMults:
+    wdWindowedMulCircuit(w, bits, numWin, tOff) @ id()
+

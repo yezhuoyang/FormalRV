@@ -39,7 +39,7 @@
   ⚠⚠⚠ **AND `lexAux` CARRIES AN ACCUMULATOR, WHICH IS NOT STYLE — IT IS THE DIFFERENCE BETWEEN
   READING THE PAPER LISTINGS AND CRASHING ON THEM.**  Written the obvious way —
   `(lexAux f rest).map (Tok.plus :: ·)` — the cons happens AFTER the recursive call returns, so the
-  native stack depth is the TOKEN COUNT of the line.  `70_Gidney2025.sysprog`'s widest line is
+  native stack depth is the TOKEN COUNT of the line.  `Gidney2025.sysprog`'s widest line is
   68,044 characters (≈ 20,000 tokens) of `rv_ancillabase` offset arithmetic and Lean died with
   *"deep recursion was detected at 'interpreter'"* — not a parse error with a line number, a
   CRASH, on the largest of the three artifacts whose numbers this whole layer exists to state.
@@ -67,6 +67,7 @@ inductive Tok where
   /-- `[` and `]` -- the delimiters of a TABLE READ `name[e]`.  They are their own tokens rather
   than part of the identifier, so the index may be an arbitrary expression. -/
   | lbrack | rbrack
+  | comma
   deriving DecidableEq, Repr
 
 private def isIdentStart (c : Char) : Bool := c.isAlpha || c == '_'
@@ -91,21 +92,23 @@ private def lexAux : Nat → List Char → List Tok → Option (List Tok)
     else if c == '^' then lexAux f rest (Tok.caret :: acc)
     else if c == '(' then lexAux f rest (Tok.lpar :: acc)
     else if c == ')' then lexAux f rest (Tok.rpar :: acc)
+    else if c == ',' then lexAux f rest (Tok.comma :: acc)
     else if c == '[' then lexAux f rest (Tok.lbrack :: acc)
     else if c == ']' then lexAux f rest (Tok.rbrack :: acc)
     else if c.isDigit then
       let ds := (c :: rest).takeWhile Char.isDigit
       let tl := (c :: rest).dropWhile Char.isDigit
-      match (String.ofList ds).toNat? with
-      | none => none
-      | some n => lexAux f tl (Tok.num n :: acc)
+      -- Every character was checked by `isDigit`. A character fold also reduces
+      -- in kernel proofs, whereas String.toNat? uses opaque string iteration.
+      let n := ds.foldl (fun value digit => 10 * value + (digit.toNat - '0'.toNat)) 0
+      lexAux f tl (Tok.num n :: acc)
     else if isIdentStart c then
       let ds := (c :: rest).takeWhile isIdentCont
       let tl := (c :: rest).dropWhile isIdentCont
       lexAux f tl (Tok.name (String.ofList ds) :: acc)
     else none
 
-def lex (s : String) : Option (List Tok) := lexAux (s.length + 1) s.toList []
+def lex (s : String) : Option (List Tok) := lexAux (s.toList.length + 1) s.toList []
 
 /-- Binding power and associativity of an infix operator, matching `IdxExpr.fmt`: `+`/`-` at 10 and
 `*` at 20 print their right operand one level tighter (LEFT associative); `^` prints its right
@@ -121,6 +124,9 @@ private def opInfo : Tok → Option (Nat × Bool × (IdxExpr → IdxExpr → Idx
 
 mutual
 
+-- Structural fuel recursion keeps the same equations while making nested parsing practical
+-- in kernel checks; a well-founded fuel measure expands accessibility proofs unnecessarily.
+
 /-- Parse an expression whose operators must bind at least as tight as `minPrec`. -/
 private def pExpr (fuel : Nat) (minPrec : Nat) (ts : List Tok) : Option (IdxExpr × List Tok) :=
   match fuel with
@@ -128,6 +134,10 @@ private def pExpr (fuel : Nat) (minPrec : Nat) (ts : List Tok) : Option (IdxExpr
   | f + 1 =>
     match ts with
     | .num n :: rest  => pClimb f minPrec (.lit n) rest
+    | .name "tablemax" :: .lpar :: .name table :: .comma :: rest =>
+      match pExpr f 0 rest with
+      | some (bound, .rpar :: rest') => pClimb f minPrec (.tableMax table bound) rest'
+      | _ => none
     -- ★ A NAME FOLLOWED BY `[` IS A TABLE READ, not a variable.  Tested here rather than in the
     --   lexer so the index can be any expression: `tSynth[j+1]` needs the full reader inside the
     --   brackets.  A `[` with no matching `]` is a REFUSAL, never a silent variable.
@@ -141,7 +151,7 @@ private def pExpr (fuel : Nat) (minPrec : Nat) (ts : List Tok) : Option (IdxExpr
       | some (e, .rpar :: rest') => pClimb f minPrec e rest'
       | _ => none
     | _ => none
-termination_by fuel
+termination_by structural fuel
 
 /-- Absorb trailing infix operators into `lhs` while they bind tightly enough. -/
 private def pClimb (fuel : Nat) (minPrec : Nat) (lhs : IdxExpr) (ts : List Tok)
@@ -160,17 +170,20 @@ private def pClimb (fuel : Nat) (minPrec : Nat) (lhs : IdxExpr) (ts : List Tok)
           | some (rhs, rest') => pClimb f minPrec (mk lhs rhs) rest'
           | none => none
     | [] => some (lhs, ts)
-termination_by fuel
+termination_by structural fuel
 
 end
 
-/-- **AN INDEX EXPRESSION.**  Every token must be consumed — a trailing `)` is a refusal, not a
-silent truncation. -/
-def parseIdx (s : String) : Option IdxExpr := do
-  let ts ← lex s
+/-- Character entry point for enclosing total readers; no substring UTF8 roundtrip is needed. -/
+def parseIdxChars (cs : List Char) : Option IdxExpr := do
+  let ts ← lexAux (cs.length + 1) cs []
   match pExpr (4 * ts.length + 8) 0 ts with
   | some (e, []) => some e
   | _ => none
+
+/-- **AN INDEX EXPRESSION.**  Every token must be consumed — a trailing `)` is a refusal, not a
+silent truncation. -/
+def parseIdx (s : String) : Option IdxExpr := parseIdxChars s.toList
 
 
 end FormalRV.QParamQEC

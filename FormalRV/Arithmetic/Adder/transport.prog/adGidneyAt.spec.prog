@@ -1,0 +1,16 @@
+spec adGidneyAt:
+  ∀ a < 2^bits . ∀ b < 2^bits .
+    requires   base + (3 * bits) + 2 ≤ dim
+    assumes    {{ |a⟩_q[base, base + (3 * bits) : 3)
+                    ⊗ |b⟩_q[base + 1, base + (3 * bits) + 1 : 3)
+                    ⊗ |0⟩_q[base + 2, base + (3 * bits) + 2 : 3) }}
+    ensures    {{ |a⟩_q[base, base + (3 * bits) : 3)
+                    ⊗ |(a + b) % 2^bits⟩_q[base + 1, base + (3 * bits) + 1 : 3)
+                    ⊗ |0⟩_q[base + 2, base + (3 * bits) + 2 : 3) }}
+    outcomes   none
+    resource   { toffoli: ge(bits, 2) * (2 * bits),
+                 t: ge(bits, 2) * (14 * bits),
+                 clifford: isOne(bits) + (ge(bits, 2) * ((8 * bits) - 6)),
+                 rot: 0, meas: 0,
+                 ops: isOne(bits) + (ge(bits, 2) * ((10 * bits) - 6)),
+                 qubits: isOne(bits) * 2 + (ge(bits, 2) * ((3 * bits) + 2)) }

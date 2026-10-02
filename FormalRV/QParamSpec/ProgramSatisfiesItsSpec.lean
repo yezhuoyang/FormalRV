@@ -28,6 +28,7 @@
   No `sorry`, no `axiom`, no `native_decide`.
 -/
 import FormalRV.QParamSpec.QParamLayering
+import FormalRV.QParamSpec.Hoare.SourceRows
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -35,6 +36,7 @@ set_option relaxedAutoImplicit false
 namespace FormalRV.QParamSpec.QParamSpec.Meaning
 
 open FormalRV.Framework
+open FormalRV.QParamSpec.Hoare (sourceStateColumn sourceClassicalColumn)
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParam (elabAt)
 
@@ -56,13 +58,14 @@ a reviewer reads `depth:`/`qubits:` lines in the artifact that no obligation tou
 ⚠ `blockCtx` derives the context from the block AND the elaboration environment: its `vars` from
 `env`, its record base from the unit's declared `q:` width.  Both halves were absent and both were
 defects — see `blockCtx`'s docstring. -/
+-- A source `given` clause selects both postcondition columns; outcomes stay unconditional.
 noncomputable def specSat (b : SpecBlock) (de : DefEnv) (fuel : Nat)
     (genv : GadgetEnv) (aenv : ArrEnv) (prog : Circ) (efuel : Nat) : Prop :=
   ∀ (dim : Nat) (env : VarEnv),
     b.pre de fuel (blockCtx b de fuel dim env) →
       ∃ C : BaseCom dim,
         (elabAt genv aenv efuel env prog).toBaseCom aenv dim env 0 = some C
-        ∧ specTriple b de fuel (blockCtx b de fuel dim env) dim C
+        ∧ sourceStateColumn b de fuel (blockCtx b de fuel dim env) dim C
         ∧ (∀ cost, Circ.cost? env aenv (elabAt genv aenv efuel env prog) = some cost →
             specCostOK b de fuel (blockCtx b de fuel dim env) cost)
         ∧ specLayeringOK b de fuel (blockCtx b de fuel dim env) env aenv
@@ -72,7 +75,7 @@ noncomputable def specSat (b : SpecBlock) (de : DefEnv) (fuel : Nat)
         -- ★★★ 2026-08-31 — THE CLASSICAL COLUMN.  `ensures` may now say what the RECORD holds,
         -- as an EQUATION (`c[lo,hi) = e`), not as a ket.  ⚠ A block naming no record has
         -- `creg = []`, so this conjunct is vacuous for it and nothing already proved is disturbed.
-        ∧ specCregOf b de fuel (blockCtx b de fuel dim env) dim C
+        ∧ sourceClassicalColumn b de fuel (blockCtx b de fuel dim env) dim C
 
 /-! ## §2 ★★★★★★ THE `resource` COLUMN IS CLOSED IN BOTH DIRECTIONS
 

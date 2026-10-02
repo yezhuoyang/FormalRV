@@ -1,0 +1,11 @@
+modmult.prog
+mmQubitSwap.prog
+mmQubitSwap.spec.prog
+mmSwapAccMult.prog
+mmSwapAccMult.spec.prog
+mmStep.prog
+mmStep.spec.prog
+mmConstGate.prog
+mmConstGate.spec.prog
+mmInPlace.prog
+mmInPlace.spec.prog

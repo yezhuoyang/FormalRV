@@ -1,0 +1,4 @@
+gadget ccModAddClean[q: max(base + 2*bits + 1, flag + 1)](bits, base, N, cst, flag):
+  ccModAddDirty(bits, base, N, cst, flag) @ id()
+  ccCompareConst(bits, base, cst, flag) @ id()
+  X(flag)

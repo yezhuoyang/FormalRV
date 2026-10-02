@@ -1,0 +1,6 @@
+use ../Cuccaro/cuccaro.prog
+
+params  gSep, j, k
+
+arrays  U, V
+

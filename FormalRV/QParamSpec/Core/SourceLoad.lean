@@ -1,3 +1,4 @@
+import FormalRV.QParamSpec.Core.ProgramSource
 /-
   FormalRV.QParamSpec.Core.SourceLoad — ★★★★★ **PATH → SOURCE TEXT. ONE HOME, BOTH RAILS.**
 
@@ -29,7 +30,7 @@ in this tree sat under `Exercise/programs/`: a `.prog` beside the algorithm it d
 `FormalRV/Shor/Program/…` or `FormalRV/Audit/…`, was **unnameable by construction**.
 
 Order is REPO-ROOT-FIRST so a new caller writes the honest path it can see in the file tree; the
-`Exercise/` fallback keeps the five shipped call sites (`prog_def dj from "FormalRV/Examples/DJ/DJ.prog"`)
+`Exercise/` fallback keeps the five shipped call sites (`prog_def dj from "FormalRV/Examples/DJ/DJLegacy.prog"`)
 working with no edit.
 
 ⚠ **A MISS NAMES BOTH CANDIDATES.**  Falling back silently would report "file not found" against
@@ -45,7 +46,7 @@ def resolveProgPath (p : String) : IO System.FilePath := do
   throw <| IO.userError s!"no such `.prog` file: tried `{p}` and `FormalRV/Examples/{p}`, both relative to \
     the repo root (the CWD `lake` runs in).  Give a repo-root-relative path."
 
-/-- ★★★★★ **`use <file>` — `00_GRAMMAR.md`'s CROSS-FILE PRODUCTION, IMPLEMENTED.**
+/-- ★★★★★ **`use <file>` — `GRAMMAR.md`'s CROSS-FILE PRODUCTION, IMPLEMENTED.**
 
 The grammar has ruled on this since 2026-08-19:
 
@@ -58,12 +59,12 @@ The grammar has ruled on this since 2026-08-19:
 so a `use` line correctly ENDED a wrapped `define` — and nothing anywhere ever opened the file it
 names.  A `use` line was read as a NO-OP, silently.
 
-★★ **AND IT WAS ALREADY COSTING THE CORPUS A SILENT FALSE NUMBER.**  `FormalRV/Examples/DJ/DJ.prog`
-records the damage in its own margin: `FormalRV/QParamSpec/QParam/10_DJ.prog` opens with
-`use 01_primer.prog` and takes `popCountBelow` from there, so with `use` inert that block MEANT
+★★ **AND IT WAS ALREADY COSTING THE CORPUS A SILENT FALSE NUMBER.**  `FormalRV/Examples/DJ/DJLegacy.prog`
+records the damage in its own margin: `FormalRV/QParamSpec/QParam/DJ.prog` opens with
+`use primer.prog` and takes `popCountBelow` from there, so with `use` inert that block MEANT
 `clifford: 3*n + 2 + 0` and `depth: 4` — an undeclared name parses as `.app`, and `SExpr.evalF`'s
 `.app` arm returns `0` for a name it cannot find.  DJ's shipped file had to INLINE the two functions
-to avoid importing that vacuity.  Measured after implementing it: `10_DJ.prog` goes from **1** define
+to avoid importing that vacuity.  Measured after implementing it: `DJ.prog` goes from **1** define
 in scope to **7**, and `popCountBelow` resolves.
 
 ★★★ **AND IT IS WHAT LETS A SPEC LIVE IN ITS OWN FILE.**  `parseSpecFile` needs exactly three things
@@ -74,7 +75,7 @@ SILENT (`Option` ⇒ `qWidth = none` ⇒ record base 0, i.e. the DATA band).  Te
 all three at once, which is why the split needs no change to either parser.
 
 ⚠ **PATHS RESOLVE RELATIVE TO THE USING FILE'S DIRECTORY FIRST**, then the repo root.  The corpus
-writes the bare `use 01_primer.prog` from inside `FormalRV/QParamSpec/QParam/`, which is the
+writes the bare `use primer.prog` from inside `FormalRV/QParamSpec/QParam/`, which is the
 convention every include system uses and the only one under which the corpus means what it says.
 ⚠ A cycle or a runaway chain is REFUSED, never silently truncated — a truncated include is exactly
 the silent under-read this function exists to end. -/
@@ -84,7 +85,7 @@ partial def expandUses (fuel : Nat) (seen : List String) (p : String) : IO Strin
   if seen.contains p then
     throw <| IO.userError
       s!"`use` cycle: `{p}` is already in scope via {String.intercalate " → " seen.reverse}"
-  let src ← IO.FS.readFile p
+  let src ← FormalRV.ProgramSource.readText p
   -- the using file's directory, WITH its trailing separator, or "" when `p` has no directory part
   let cs := p.toList
   let dir : String :=
@@ -105,11 +106,11 @@ partial def expandUses (fuel : Nat) (seen : List String) (p : String) : IO Strin
   -- ⚠⚠ **HEADERS MERGE; BODIES CONCATENATE.  A FLAT `acc ++ body` IS WRONG.**
   -- `parseFile` pass 1 reads the header (`params`/`arrays`/`define`/`amps`/`map`) and STOPS at
   -- the first `gadget`/`program` line.  Splicing the used file WHOLE put its gadgets ahead of the
-  -- using file's own `params`, so `10_DJ.prog` reported `got: params  n, a` — its header had
+  -- using file's own `params`, so `DJ.prog` reported `got: params  n, a` — its header had
   -- landed in the body.  ⇒ every file's header is hoisted above every file's body.
   let mine := lines.filter (fun l => !isUse l)
   let isBodyHead (l : String) : Bool :=
-    -- ⚠ `spec ` IS A BODY START TOO.  A pure SPECIFICATION file (`DJ.spec`) has no `gadget`
+    -- ⚠ `spec ` IS A BODY START TOO.  A pure SPECIFICATION file (`DJLegacy.spec`) has no `gadget`
     --   and no `program`; without this its blocks were classed as HEADER and hoisted ABOVE the
     --   used file's gadgets, where `parseFile` pass 1 meets them and refuses them as
     --   header-position specs.  Splitting the suite into `.prog` + `.spec` is precisely the

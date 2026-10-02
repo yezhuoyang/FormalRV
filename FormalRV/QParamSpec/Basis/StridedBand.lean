@@ -100,7 +100,7 @@ theorem basisOf_strided_q (de : DefEnv) (F : Nat) (c : Ctx) (LO HI ST e : SExpr)
 
 /-! ## §4 ★★★★ THE STRIDE-3 TARGET REGISTER, NAMED
 
-`70_Gidney2025.prog` writes `q[base+1, base+3*W+1 : 3)` wherever it means "the target register".
+`Gidney2025.prog` writes `q[base+1, base+3*W+1 : 3)` wherever it means "the target register".
 This is that band's wire list, with the ceiling discharged once so no row repeats the `omega`. -/
 
 theorem strideThree_count (W : Nat) : (3 * W + 1 - 1 + 3 - 1) / 3 = W := by

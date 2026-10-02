@@ -1,0 +1,14 @@
+gadget ulGrayWalk[q: max((2 * (i + d)) + 1, posBase + (posStride * W))](d, i, parent, vPrefix, W, posBase, posStride, tOff):
+  if d != 0:
+    X(1 + (2 * i))
+    CCX(parent, 1 + (2 * i), (2 * i) + 2)
+    X(1 + (2 * i))
+    ulGrayWalk(d - 1, i + 1, (2 * i) + 2, vPrefix, W, posBase, posStride, tOff) @ id()
+    CX(parent, (2 * i) + 2)
+    ulGrayWalk(d - 1, i + 1, (2 * i) + 2, vPrefix + (2^i), W, posBase, posStride, tOff) @ id()
+    CCX(parent, 1 + (2 * i), (2 * i) + 2)
+  else:
+    for 0 ≤ k < W:
+      if (T[tOff + vPrefix] >> ((W - 1) - k)) % 2 = 1:
+        CX(parent, posBase + (posStride * ((W - 1) - k)))
+

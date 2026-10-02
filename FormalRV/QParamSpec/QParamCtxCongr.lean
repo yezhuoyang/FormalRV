@@ -351,6 +351,7 @@ def Band.varsOf : Band → List String
   | .range _ lo hi      => lo.varsOf ++ hi.varsOf
   | .strided _ lo hi s  => lo.varsOf ++ hi.varsOf ++ s.varsOf
   | .one _ e            => e.varsOf
+  | .mapped _ v n p     => v :: (n.varsOf ++ p.varsOf)
 
 def Writer.varsOf : Writer → List String
   | .ketE e b     => e.varsOf ++ b.varsOf
@@ -422,6 +423,13 @@ theorem band_wires_congr (de : DefEnv) (S : List String) (hde : DefEnvFresh de S
       simp only [Band.varsOf] at hb
       simp only [Band.wires, Ctx.recBase, h.rbase,
         evalF_congr_off de S hde fuel e hb c1 c2 h]
+  | mapped sp v n p =>
+      simp only [Band.varsOf] at hb
+      have hp : ∀ z : ℂ, SExpr.evalF de fuel (c1.withVar v z) p =
+          SExpr.evalF de fuel (c2.withVar v z) p :=
+        fun z ↦ evalF_congr_off de S hde fuel p hb.consR.appR _ _ (h.withVar v z)
+      simp only [Band.wires, Ctx.recBase, h.rbase,
+        evalF_congr_off de S hde fuel n hb.consR.appL c1 c2 h, hp]
 
 theorem writer_wires_congr (de : DefEnv) (S : List String) (hde : DefEnvFresh de S) (fuel : Nat) : ∀ (w : Writer), FreshOff S w.varsOf → ∀ c1 c2 : Ctx,
     CtxAgreeOff S c1 c2 → Writer.wires de fuel c1 w = Writer.wires de fuel c2 w := by

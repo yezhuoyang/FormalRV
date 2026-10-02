@@ -1,0 +1,4 @@
+gadget maPrepMasked[q: max(3*bits, flag + 1)](bits, N, flag):
+  for 0 ≤ k < bits:
+    if (N >> k) % 2 = 1:
+      CX(flag, 3*k)

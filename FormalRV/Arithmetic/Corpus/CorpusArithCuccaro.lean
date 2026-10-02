@@ -33,7 +33,7 @@
 
   No `sorry`, no `axiom`, no `native_decide`.
 -/
-import FormalRV.Audit.Vanilla.Proof
+import FormalRV.Audit.Vanilla.Semantic.Composition.Proof
 
 namespace FormalRV.QParamSpec.CorpusArithCuccaro
 
@@ -329,7 +329,7 @@ theorem ccAdder_two_bit_meets_its_spec (F : Nat) (c : Ctx)
 
 /-! ## §5 ★★★★★★ THE SECOND ROW — `ccPrepareConstRead`, and what it cost
 
-★ The body is `50_Shor.prog`'s `prepConst` verbatim (a loop whose CELL is a compile-time branch on
+★ The body is `Shor.prog`'s `prepConst` verbatim (a loop whose CELL is a compile-time branch on
 a PARAMETER), so `pcCell` and `pcFold_eq_gateCom` are quoted from `CorpusShor` unchanged — both are
 statements about `BaseCom`/`Gate` with no env in them.  Only the CELL LOWERING is restated, because
 its statement names the gadget env; its proof is the same three lines.
@@ -337,7 +337,7 @@ its statement names the gadget env; its proof is the same three lines.
 ★★ WHAT THIS ROW COST, and it is the point of the section: **one generalisation, no new proof.**
 `sh_xorN_value` was pinned to `shDefs` and would otherwise have had to be COPIED here.  Instead
 `xorN_value_gen` now takes the `DefEnv` and the two `define` lookups as HYPOTHESES — two extra
-arguments, ZERO proof changes — and serves `50_Shor.prog`, `20_Grover.prog` and this file at once.
+arguments, ZERO proof changes — and serves `Shor.prog`, `Grover.prog` and this file at once.
 That is the treatment `bit_value_gen` already had, applied to the corpus's most-reused `define`.
 
 ⚠ THE LOOP-INVARIANT PROBLEM DOES NOT ARISE HERE, and that is §12c doing its job.  A hand-rolled

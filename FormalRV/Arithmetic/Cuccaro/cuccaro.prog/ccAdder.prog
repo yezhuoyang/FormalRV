@@ -1,0 +1,3 @@
+gadget ccAdder[q: base + 2*n + 1](n, base):
+  ccMajChain(n, base) @ id()
+  ccUmaChainRev(n, base) @ id()

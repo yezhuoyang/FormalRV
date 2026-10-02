@@ -1,0 +1,4 @@
+gadget ccPrepareConstRead[q: base + 2*bits + 1](bits, base, cst):
+  for 0 ≤ b < bits:
+    if (cst >> b) % 2 = 1:
+      X(base+2*b+2)

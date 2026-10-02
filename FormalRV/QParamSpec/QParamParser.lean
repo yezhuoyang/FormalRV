@@ -1,12 +1,12 @@
 /-
-  FormalRV.QParamSpec.QParamParser — **THE PARSER FOR `FormalRV/QParamSpec/QParam/00_GRAMMAR.md`, LAYER 3.**
+  FormalRV.QParamSpec.QParamParser — **THE PARSER FOR `FormalRV/QParamSpec/QParam/GRAMMAR.md`, LAYER 3.**
 
   Layer 1 is `QParamExpr.lean` (§1 tower, §2 logic), layer 2 is `QParamAst.lean` (§6 state, §7
   surface).  This file turns the concrete syntax into those types.
 
   ## ★ PRECEDENCE IS PARSED LOOSEST-FIRST, AND THE TABLE IS SORT-STRATIFIED
 
-  `00_GRAMMAR.md` §3, tightest first: `1` atoms · `2` `^` (right) · `3` unary `-` ·
+  `GRAMMAR.md` §3, tightest first: `1` atoms · `2` `^` (right) · `3` unary `-` ·
   `4` `* / // %` (left) · `5` `+ -` (left) · `6` `>>` (left) · `7` `⊕` (left) · `8` `⊗` (writer) ·
   `9` comparisons (NON-assoc) · `10` `¬` · `11` `∧` (right) · `12` `∨` (right) · `13` `→` (right) ·
   `14` `↔` (non-assoc) · `15` binders and `if`, bodies extending maximally right.
@@ -152,13 +152,13 @@ special-cased.
 `isIdent` admits `c.val > 127` so that `α` can be a variable.  That admission is also how
 `posStride·W` — a MULTIPLICATION written with U+00B7 — passed as a single identifier: the parser
 built `SExpr.var "posStride·W"`, `Ctx.lookupVar` returns `0` for an unknown name WITHOUT FAILING,
-and `FormalRV/Examples/Lookup/Lookup.prog`'s clause `posBase + posStride·W ≤ ctrl` silently became
+and `FormalRV/Examples/Lookup/LookupLegacy.prog`'s clause `posBase + posStride·W ≤ ctrl` silently became
 `posBase + 0 ≤ ctrl` — a strictly WEAKER precondition, with a green build and no error anywhere.
 
 ★ THE FIX MAKES IT LOUD, IT DOES NOT ADD SYNTAX.  These characters are rejected from identifiers,
 so a spec line using one where the grammar spells `*` now FAILS TO PARSE instead of quietly reading
-a zero.  `00_GRAMMAR.md` §1 spells multiplication `*`, and the shipped file was corrected to match
-— exactly as `MeasAdder.prog` and `Shor.prog` already were. -/
+a zero.  `GRAMMAR.md` §1 spells multiplication `*`, and the shipped file was corrected to match
+— exactly as `MeasAdderLegacy.prog` and `ShorLegacy.prog` already were. -/
 private def opOnlyChars : List Char :=
   ['·', '×', '⊗', '≤', '≥', '≠', '∧', '∨', '¬', '→', '↔', '∀', '∃',
    '⌊', '⌋', '⟨', '⟩', '∑', '∏', '√', '⊕', '∈', '≡', '≈', '∘']
@@ -468,7 +468,7 @@ end
 file then means something the author did not write.  `check_qparmspec.py`'s BANNED list is the
 authority; these are the ones this layer can see. -/
 
-/-- `00_GRAMMAR.md` bans the ASCII spellings outright. -/
+/-- `GRAMMAR.md` bans the ASCII spellings outright. -/
 def bannedTokens : List (String × String) :=
   [ ("<=", "ASCII <= (use ≤)"), (">=", "ASCII >= (use ≥)"), ("!=", "ASCII != (use ≠)")
   , ("->", "ASCII -> (use ↦ in measure, → in logic)"), ("•", "`•` is deleted — scalar-times-ket is `*`") ]
@@ -479,7 +479,7 @@ def checkBanned (s : String) : Except String Unit := do
   return ()
 
 
-/-! ## §4 KETS, BANDS AND WRITERS — `00_GRAMMAR.md` §6
+/-! ## §4 KETS, BANDS AND WRITERS — `GRAMMAR.md` §6
 
 ⚠ A band closes with `)` when it is an interval (`q[0, n)`) and with `]` when it is a single wire
 (`q[ctl]`).  That asymmetry is the grammar's half-open-interval notation, not a typo, so the reader
@@ -496,7 +496,13 @@ def parseBand (pc : PCtx) (s : String) : Except String Band := do
   let closing := rest.toList.getLast?
   let inner := (rest.toList.dropLast).asString
   match closing with
-  | some ']' => return .one sp (← parseExpr pc inner)
+  | some ']' =>
+      if inner.trim.startsWith "map " then
+        let body := (inner.trim.toList.drop 4).asString
+        let (index, count, position) ← parseBinderHead pc body
+        if !isIdent index then throw s!"invalid mapped-band index: {index}"
+        return .mapped sp index count (← parseExpr pc position)
+      return .one sp (← parseExpr pc inner)
   | some ')' =>
       -- `lo, hi` or `lo, hi : s`
       match splitTopCommas inner with
@@ -523,15 +529,15 @@ def parseWriterAtom (pc : PCtx) (s : String) : Except String Writer := do
       let bandS := "⟩".intercalate rest
       let _ := bandS
       let b ← parseBand pc bandS
-      -- ⚠⚠ **A KET OVER A CLASSICAL BAND IS BANNED — §6:245 AND §7:281.**  `00_GRAMMAR.md`:
+      -- ⚠⚠ **A KET OVER A CLASSICAL BAND IS BANNED — §6:245 AND §7:281.**  `GRAMMAR.md`:
       --   *"KETS RANGE OVER QUBIT BANDS ONLY.  `|ψ⟩_c[…]` is illegal — it treats classical bits
       --   as qubits."*  23 sites once did this and were repaired; the ban was never ENFORCED, and
-      --   `70_Gidney2025`'s `ventCorrectAt` was still built on it with a green build, because
+      --   `Gidney2025`'s `ventCorrectAt` was still built on it with a green build, because
       --   `Parser.lean` skipped `assumes` entirely and THIS reader accepted it.
       --   ⇒ the check belongs HERE, at the one place every writer is built, so it covers
       --   `assumes`, `ensures` and any future writer position at once.
       match b with
-      | .range .c _ _ | .strided .c _ _ _ | .one .c _ =>
+      | .range .c _ _ | .strided .c _ _ _ | .one .c _ | .mapped .c _ _ _ =>
           throw s!"ket over a CLASSICAL band is illegal (§6/§7 — kets range over qubit bands \
 only): {s}.  A record is not a quantum state.  A record ALREADY WRITTEN belongs in `requires` as \
 a value (`c[lo, hi) = e`); a MEASUREMENT OUTCOME belongs on `outcomes` (`Pr[ c[lo, hi) = e ] = 1`); \
@@ -579,7 +585,7 @@ partial def parseKet (pc : PCtx) (s : String) : Except String Ket := do
   | none => pure ()
   return .w (← parseWriter pc s)
 
-/-! ## §5 THE FIVE SURFACE LINES — `00_GRAMMAR.md` §7 -/
+/-! ## §5 THE FIVE SURFACE LINES — `GRAMMAR.md` §7 -/
 
 def resKeyOf : String → Except String ResKey
   | "toffoli"   => .ok .toffoli
@@ -627,14 +633,29 @@ private partial def peelCreg (pc : PCtx) :
         else pure (t, acc)
     | none => pure (t, acc)
 
+/-- Shared source/PPM quantum suffix reader. It retains the expression and its original text,
+and refuses duplicate, malformed or empty annotations before any assertion is interpreted. -/
+def splitQuantumError (pc : PCtx) (s : String) :
+    Except String (String × Option SExpr × Option String) := do
+  if (s.splitOn "within ||.||").length == 1 then return (s, none, none)
+  match s.splitOn "within ||.|| <=" with
+  | [before, after] =>
+      let text := after.trimAscii.toString
+      if text.isEmpty then throw "empty quantum budget"
+      let error ← parseExpr pc (text.replace "·" "*")
+      return (before.trimAsciiEnd.toString, some error, some text)
+  | _ => throw "expected one `within ||.|| <= E` suffix"
+
 /-- `{{ ket }}` · `{{ ket ∧ c[lo, hi) = e ∧ … }}` -/
 def parseAssertion (pc : PCtx) (s : String) : Except String Assertion := do
+  -- The existing AST already carries `err`; retain the suffix on the source rail too.
+  let (s, error, _) ← splitQuantumError pc s
   let s := s.trim
   if !(s.startsWith "{{" && s.endsWith "}}") then
     throw s!"assertion must be doubly braced (§6 `assert ::= .. ket ..`): {s}"
   let body := (s.toList.drop 2 |>.dropLast |>.dropLast).asString
   let (ketStr, cs) ← peelCreg pc body []
-  return { ket := ← parseKet pc ketStr, creg := cs }
+  return { ket := ← parseKet pc ketStr, err := error, creg := cs }
 
 /-- `outcomes none` · `outcomes Pr[ … ] ⋈ e` -/
 partial def parseOutcomes (pc : PCtx) (s : String) : Except String Outcomes := do
@@ -683,7 +704,7 @@ partial def parseOutcomes (pc : PCtx) (s : String) : Except String Outcomes := d
 /-! ## §6 LOGICAL LINES — the multi-line reader
 
 ⚠ **EVERY SURFACE LINE IN THE CORPUS CAN CONTINUE ONTO THE NEXT PHYSICAL LINE**, and the five
-keywords are the only things that start a new one.  `50_Shor.prog:80-81` writes
+keywords are the only things that start a new one.  `Shor.prog:80-81` writes
 
 ```
     outcomes   Pr[ rFound(c[0, m), m, r, a, N) ]
@@ -703,7 +724,8 @@ def stripComment (s : String) : String :=
 def indentOf (s : String) : Nat := (s.toList.takeWhile (· == ' ')).length
 
 /-- The keywords that BEGIN a logical line inside a `spec` block. -/
-def specKeywords : List String := ["requires", "assumes", "ensures", "outcomes", "resource"]
+def specKeywords : List String :=
+  ["requires", "assumes", "ensures", "given", "outcomes", "resource"]
 
 /-- Join continuation lines: a line starts a new logical line iff it opens with one of `heads`
     (at any indent) — everything else is glued to the previous one. -/
@@ -721,7 +743,7 @@ def logicalLines (heads : List String) (ls : List String) : List String := Id.ru
   if !cur.trim.isEmpty then out := out ++ [cur]
   return out
 
-/-! ## §7 DECLARATIONS — `00_GRAMMAR.md` §4, §5 and §9.1 -/
+/-! ## §7 DECLARATIONS — `GRAMMAR.md` §4, §5 and §9.1 -/
 
 /-- `params a, b, c` / `amps α` — a comma- or space-separated name list. -/
 def parseNameList (s : String) : List String :=
@@ -755,7 +777,7 @@ def parseDefineHead (s : String) : Except String (RawDefine) := do
         | some (nm, args) => return { name := nm, args := args, second := [], body := body.trim }
         | none => throw s!"define head is not a call: {lhs}"
 
-/-! ## §8 SPEC BLOCKS — `00_GRAMMAR.md` §7 -/
+/-! ## §8 SPEC BLOCKS — `GRAMMAR.md` §7 -/
 
 /-- Read the `∀ v < e .` / `∀α .` prefix binders a spec block may open with, returning them and
     the remainder of the text. -/
@@ -776,6 +798,17 @@ partial def peelBinders (pc : PCtx) (s : String)
         let (bs, tail) ← peelBinders pc rest'
         return ((nm, some bd) :: bs, tail)
 
+/-- Read the record equation following an exact ensures assertion. -/
+def parseGiven (pc : PCtx) (s : String) : Except String (Band × SExpr) := do
+  match splitFirst s ["="] with
+  | none => throw "given needs a classical band equality"
+  | some (lhs, _, rhs) =>
+      let band ← parseBand pc lhs
+      match band with
+      | .one .c _ | .range .c _ _ | .strided .c _ _ _ | .mapped .c _ _ _ => pure ()
+      | _ => throw "given must select a classical band"
+      return (band, ← parseExpr pc rhs)
+
 /-- ★★★ **A WHOLE `spec` BLOCK.**  `unit` plus the five lines, with the prefix binders peeled. -/
 def parseSpecBlock (pc : PCtx) (unit : String) (bodyLines : List String)
     : Except String SpecBlock := do
@@ -785,6 +818,8 @@ def parseSpecBlock (pc : PCtx) (unit : String) (bodyLines : List String)
   let mut req : Option SProp' := none
   let mut asm : Option Assertion := none
   let mut ens : Option Assertion := none
+  let mut given : Option (Band × SExpr) := none
+  let mut canGive := false
   let mut outc : Outcomes := .none
   let mut res : Resource := []
   for l in ls do
@@ -792,12 +827,27 @@ def parseSpecBlock (pc : PCtx) (unit : String) (bodyLines : List String)
     binders := binders ++ bs
     let t := rest.trim
     if t.isEmpty then continue
+    if !t.startsWith "given" && !t.startsWith "ensures" then canGive := false
     if t.startsWith "requires" then
       req := some (← parseProp pc ((t.toList.drop 8).asString))
     else if t.startsWith "assumes" then
-      asm := some (← parseAssertion pc ((t.toList.drop 7).asString))
+      let pre ← parseAssertion pc ((t.toList.drop 7).asString)
+      if pre.err.isSome then
+        throw "approximation belongs to `ensures`; approximate `assumes` has no input semantics"
+      asm := some pre
     else if t.startsWith "ensures" then
+      if ens.isSome then throw s!"spec `{unit}`: duplicate ensures"
       ens := some (← parseAssertion pc ((t.toList.drop 7).asString))
+      canGive := true
+    else if t.startsWith "given" then
+      if given.isSome then throw s!"spec `{unit}`: duplicate given"
+      if !canGive then throw s!"spec `{unit}`: given must follow ensures"
+      match ens with
+      | some post =>
+          if post.err.isSome then throw "conditional ensures must be exact"
+      | none => throw "given has no ensures assertion"
+      given := some (← parseGiven pc ((t.toList.drop 5).asString))
+      canGive := false
     else if t.startsWith "outcomes" then
       outc := ← parseOutcomes pc ((t.toList.drop 8).asString)
     else if t.startsWith "resource" then
@@ -808,7 +858,7 @@ def parseSpecBlock (pc : PCtx) (unit : String) (bodyLines : List String)
   | none => throw s!"spec `{unit}`: no `requires` line"
   | some r =>
       return { unit := unit, binders := binders, requires := r
-             , assumes := asm, ensures := ens, outcomes := outc, resource := res }
+             , assumes := asm, ensures := ens, outcomes := outc, resource := res, given := given }
 
 
 /-! ## §8b ★★★ FOLDING A RECURSIVE `define` PAIR INTO ONE FUNCTION
@@ -836,8 +886,8 @@ private def succArg (a : String) : Option String :=
   | none => none
 
 /-- ★★★ Fold a file's `define` lines into the two environments the interpreter takes.
-    ⚠ PER FILE, never global: `rev` is `rev(w, x) = revBits(w,w,x)` in `50_Shor.prog` and
-    `rev(x, n) = Σ i < n . bit(x,i)*2^(n-1-i)` in `60_GE2021.prog` — the SAME name with its two
+    ⚠ PER FILE, never global: `rev` is `rev(w, x) = revBits(w,w,x)` in `Shor.prog` and
+    `rev(x, n) = Σ i < n . bit(x,i)*2^(n-1-i)` in `GE2021.prog` — the SAME name with its two
     arguments SWAPPED.  A global environment would silently read one file's calls with the other
     file's convention. -/
 def collectDefines (pc0 : PCtx) (raws : List RawDefine) : Except String (DefEnv × PDefEnv) := do
@@ -893,7 +943,7 @@ def collectDefines (pc0 : PCtx) (raws : List RawDefine) : Except String (DefEnv 
     | _ => throw s!"`define {nm}` has {group.length} declarations; expected 1 (plain) or 2 (recursive)"
   return (de, pde)
 
-/-! ## §9 THE FILE HARNESS — `00_GRAMMAR.md`'s "THE FILES"
+/-! ## §9 THE FILE HARNESS — `GRAMMAR.md`'s "THE FILES"
 
 ⚠ This reads the SPEC half of a `.prog` file: `params`, `amps`, `define`, and every `spec` block.
 The PROGRAM half (§9's gate/statement sublanguage) is `FormalRV/QParamSpec/Parser.lean`'s and is not
@@ -948,11 +998,11 @@ whose width is not literally a variable called `rec`.
 `FormalRV/QParamSpec/Parser.lean` has always read it. This reader only makes the SPEC side see it too. -/
 def parseQWidth (pc : PCtx) (unit : String) (raw : List String) : Option SExpr := do
   -- ⚠⚠ **THE THIRD SPELLING IS THE GRAMMAR'S NAMED PROGRAM, AND OMITTING IT FAILED SILENTLY.**
-  -- `00_GRAMMAR.md` §9.1 writes a program as `program <name>[q: …, c: …]:`, and the corpus uses it
-  -- (`FormalRV/Examples/DJ/10_DJ.prog:7` is `program dj[q: n + 1, c: n]:`).  Matching only
+  -- `GRAMMAR.md` §9.1 writes a program as `program <name>[q: …, c: …]:`, and the corpus uses it
+  -- (`FormalRV/Examples/DJ/DJ.prog:7` is `program dj[q: n + 1, c: n]:`).  Matching only
   -- `<unit>[` and `gadget <unit>[` missed it, and the miss is an `Option` — so the `dj` unit came
   -- back `qWidth = none`, which `Ctx.recBase` reads as 0, putting the record band ON TOP OF THE
-  -- DATA BAND.  No error, a wrong number.  Measured: with `use` followed, 12 of `10_DJ.prog`'s 13
+  -- DATA BAND.  No error, a wrong number.  Measured: with `use` followed, 12 of `DJ.prog`'s 13
   -- units resolved their width and `dj` — the headline unit — was the one that did not.
   let hit ← raw.find? (fun l =>
     let t := (stripComment l).trim
@@ -1001,7 +1051,7 @@ def parseSpecFile (txt : String) : Except String SpecFile := do
           let l := arr[j]
           -- ⚠ A COMMENT DOES NOT END A BLOCK.  `stripComment` is applied here and not only in
           -- `logicalLines`, because a `#` at column 0 between two spec lines would otherwise
-          -- TRUNCATE the block silently — `FormalRV/Examples/DJ/DJ.prog` has exactly that shape,
+          -- TRUNCATE the block silently — `FormalRV/Examples/DJ/DJLegacy.prog` has exactly that shape,
           -- and the columns after the comment were being dropped without any error.
           if (stripComment l).trim.isEmpty then j := j + 1; continue
           if indentOf l == 0 then break

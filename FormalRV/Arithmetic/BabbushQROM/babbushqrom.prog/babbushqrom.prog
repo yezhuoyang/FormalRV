@@ -1,0 +1,14 @@
+use ../Cuccaro/cuccaro.prog
+
+params  nAddr, nWord
+
+arrays  T
+
+define subMul(0)          = 4
+define subMul(k+1)        = subMul(k) * subMul(k)
+define ancW(0, i, a, s)   = 0
+define ancW(k+1, i, a, s) = (s * bit(a, i))
+                            + (2 * (s * (1 - bit(a, i))))
+                            + (4 * ancW(k, i - 1, a, s * bit(a, i)))
+                            + (subMul(k) * ancW(k, i - 1, a, s * (1 - bit(a, i))))
+

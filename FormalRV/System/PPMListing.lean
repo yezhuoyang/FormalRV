@@ -102,7 +102,7 @@ this constructor on its own rail, in as many words:
 `mergeOp` did NOT set it, so every listing this module emits declared zero adaptive operations —
 and `QParamSpecSys.reactionOK`, the check that separates GE2021's reaction-limited regime from its
 distillation-limited one, had nothing to check on any of them.  The corpus is not the reason: the
-PPM programs carry 39 (`30_MeasAdder`) and 75 (`40_Lookup`) `measureSel` statements. -/
+PPM programs carry 39 (`MeasAdder`) and 75 (`Lookup`) `measureSel` statements. -/
 def stmtAdaptive : PPMStmt → Bool
   | .measureSel _ _ _ _ => true
   | .measureSel2 _ _ _ _ _ _ _ => true
@@ -162,7 +162,7 @@ Measured: `d=27` or `gate2q=27` (the shipped GE2021 values) both fault on this m
 machine the surgery gadget's length is `rounds_per_logical_op`, and conflating it with the distance
 is the exact defect `MergeTooShort` had before A10. -/
 def lpHolds (τ : Nat) : String :=
-  s!"# holds gate1q=1 gate2q={τ} measure={τ} transit={τ} request_ancilla=1 " ++
+  s!"holds gate1q=1 gate2q={τ} measure={τ} transit={τ} request_ancilla=1 " ++
   s!"request_magic={τ} decode_syndrome={τ} pauli_frame_update=1\n"
 
 /-- ⚠ `react` is PARSED AND COMPARED TO NOTHING anywhere in `ftq_vm/` — it is documentation, not a
@@ -170,7 +170,7 @@ check.  `factories` is inert on this machine specifically, because `_qldpc` neve
 `factory_count`, so the one-directional `want_f > have_f` guard cannot fire.  Both are printed for
 format compatibility; neither is evidence. -/
 def lpProvenance (d τ : Nat) : String :=
-  s!"# schedule d={d} react=10 factories=1\n" ++ lpHolds τ
+  s!"schedule d={d} react=10 factories=1\n" ++ lpHolds τ
 
 /-- **THE ARTIFACT.**  What `scripts/DumpListings.lean` writes. -/
 def listing (d : Nat) (B : LayeredPPM) : String :=
@@ -306,8 +306,8 @@ lines, including the two `@0cy` merges that make it parallel and the `d=20`/`τ=
 the LP machine accept it. -/
 theorem demoParallel_listing :
     listing 20 demoParallel =
-"# schedule d=20 react=10 factories=1
-# holds gate1q=1 gate2q=14 measure=14 transit=14 request_ancilla=1 request_magic=14 decode_syndrome=14 pauli_frame_update=1
+"schedule d=20 react=10 factories=1
+holds gate1q=1 gate2q=14 measure=14 transit=14 request_ancilla=1 request_magic=14 decode_syndrome=14 pauli_frame_update=1
 @0 µs  measure  basis=X  data[0], data[1]
 @0 µs  measure  basis=X  data[2], data[3]
 @14 µs  decode_syndrome  rounds=14  data[0], data[1]

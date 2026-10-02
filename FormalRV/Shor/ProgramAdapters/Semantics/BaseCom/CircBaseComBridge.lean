@@ -1181,17 +1181,18 @@ theorem lowerReadyUC_instantiate (genv : GadgetEnv) (aenv : ArrEnv)
                      d.body.substE (d.params.zip (args.map (fun e => GExpr.lit (e.eval env aenv))))
                    -- ★ the place-REFUSAL fallback names the FORWARD gadget: `GateLang.lean` §9
                    -- strips the `!rev!` marker there so the outer flip cannot be applied twice.
-                   else (Circ.place m (d.body.substE (d.params.zip
+                   else (Circ.place (m.freeze env aenv) (d.body.substE (d.params.zip
                      (args.map (fun e => GExpr.lit (e.eval env aenv)))))).getD
                        (Circ.call (if isRev nm then dropRev nm else nm) args m))) = true := by
                 refine ih env _ ?_
                 by_cases hm : m.isId = true
                 · simpa [hm] using hbody
                 · simp only [hm, Bool.false_eq_true, if_false]
-                  cases hpl : Circ.place m (d.body.substE (d.params.zip
+                  cases hpl : Circ.place (m.freeze env aenv) (d.body.substE (d.params.zip
                       (args.map (fun e => GExpr.lit (e.eval env aenv))))) with
                   | none => rfl
-                  | some b' => simpa using lowerReadyUC_place _ m b' hpl hbody
+                  | some b' =>
+                      simpa using lowerReadyUC_place _ (m.freeze env aenv) b' hpl hbody
               simp only [hf]
               -- ⚠ the direction guard now appears TWICE in the unfolded term — once choosing
               -- whether to reverse, once inside the place-refusal fallback's NAME — so `hrv` has
@@ -1224,8 +1225,9 @@ theorem lowerReadyUC_instantiate (genv : GadgetEnv) (aenv : ArrEnv)
           exact lowerReadyUC_foldr_seq _ (fun k => ih _ b h) _ Circ.skip rfl
       | forRangeDown v hi b =>
           exact lowerReadyUC_foldl_seq _ (fun k => ih _ b h) _ Circ.skip rfl
-      -- ★ a record parity instantiates to its per-record `cif` chain; every cell is a `cif` of the
-      --   instantiated admitted body, or a `skip`.
+      -- ★ a record parity whose body does not read the binder instantiates to ONE node over the
+      --   instantiated body, which is still a parity leaf; any other instantiates to its per-record
+      --   `cif` chain, every cell a `cif` of the instantiated admitted body or a `skip`.
       | cifPar v n0 c q b =>
           have hb : lowerReadyUC b = true := by
             match b, h with
@@ -1233,6 +1235,17 @@ theorem lowerReadyUC_instantiate (genv : GadgetEnv) (aenv : ArrEnv)
             | .CX _ _, _ => rfl
             | .Rz _ _, _ => rfl
             | .ctrl _ (.Rz _ _), _ => rfl
+          have hpar : ∀ m, Circ.parBody (Circ.instantiate genv aenv m env b) = true := by
+            intro m
+            match b, h with
+            | .X _, _ => rcases m with _ | _ <;> rfl
+            | .CX _ _, _ => rcases m with _ | _ <;> rfl
+            | .Rz _ _, _ => rcases m with _ | _ <;> rfl
+            | .ctrl _ (.Rz _ _), _ => rcases m with _ | _ | _ <;> rfl
+          show lowerReadyUC (if Circ.parBody b && !((Circ.freeVars [] b).contains v) then _
+            else _) = true
+          split
+          · exact hpar n
           refine lowerReadyUC_foldl_seq (fun k => if q.eval ((v, k) :: env) aenv
               then Circ.cif (.lit (c.eval ((v, k) :: env) aenv))
                      (Circ.instantiate genv aenv n ((v, k) :: env) b)

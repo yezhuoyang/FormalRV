@@ -13,7 +13,7 @@
   | loop        | `SpecCost.unrollAsc`, `.unrollAscSum` | **was MISSING — this file** |
   | frame       | —                                   | `frame_of_commuting_replacement` |
 
-  That gap is what blocks `70_Gidney2025.prog`: its open rows come in `Step`/`Loop` pairs, and each
+  That gap is what blocks `Gidney2025.prog`: its open rows come in `Step`/`Loop` pairs, and each
   `Loop` gadget is literally one `for` over one call —
 
       gadget gLoop2[q: dlogBase + 3*(D+2), c: cb + (D-cl)*(D+cl-2)](D, cl, modulus, dlogBase, cb):
@@ -25,7 +25,7 @@
   Owner: *"There is definitely no need to completely destroy the syntactic structure (Such as
   inlining, Loop unrolling) to prove the specs."*  So the trip count `m` is **symbolic throughout**;
   nothing below ever instantiates it at a numeral, and the cell is an arbitrary `g : Nat → BaseCom`.
-  `70_Gidney2025` has 50 gadgets and 44 loops — an unrolling proof is exponential in that where a
+  `Gidney2025` has 50 gadgets and 44 loops — an unrolling proof is exponential in that where a
   citing proof is linear.
 
   ## THE SHAPE, AND WHY IT IS THE HONEST ONE
@@ -271,7 +271,7 @@ theorem c_eval_foldl_useq_chain_blind {dim : Nat} (g : Nat → BaseCom dim)
 
 /-! ## §5 ★★★★★★ THE BLIND BLOCK RULE — a loop over CALLS
 
-This is the form `70_Gidney2025`'s `gLoop*`/`gUnloop*` rows need: the cell is a CALL whose callee
+This is the form `Gidney2025`'s `gLoop*`/`gUnloop*` rows need: the cell is a CALL whose callee
 has its own proved row, and that row constrains only the band it names.
 
 ⚠ `hlast` is what ties the chain's last forgotten set to the LOOP's own `ensures`: the final

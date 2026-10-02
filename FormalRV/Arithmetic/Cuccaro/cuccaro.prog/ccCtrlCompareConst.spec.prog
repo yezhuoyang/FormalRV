@@ -1,0 +1,19 @@
+spec ccCtrlCompareConst:
+  ∀ x < 2^bits . ∀ d < 2 . ∀ f < 2 .
+    requires   0 < bits  ∧  0 < cst  ∧  cst ≤ 2^bits
+               ∧  base + (2 * bits) + 1 ≤ dim  ∧  ctl < dim  ∧  flag < dim
+               ∧  ctl ≠ flag  ∧  flag ≠ base + (2 * bits)
+               ∧  (∀ i < bits . ctl ≠ base + (2 * i) + 2)
+               ∧  (∀ i < bits . flag ≠ base + (2 * i) + 2)
+    assumes    {{ |0⟩_q[base] ⊗ |x⟩_q[base+1, base + (2 * bits) : 2)
+                    ⊗ |0⟩_q[base+2, base + (2 * bits) + 1 : 2)
+                    ⊗ |d⟩_q[ctl] ⊗ |f⟩_q[flag] }}
+    ensures    {{ |0⟩_q[base] ⊗ |x⟩_q[base+1, base + (2 * bits) : 2)
+                    ⊗ |0⟩_q[base+2, base + (2 * bits) + 1 : 2)
+                    ⊗ |d⟩_q[ctl] ⊗ |f ⊕ (d * cmpGE(x, cst))⟩_q[flag] }}
+    outcomes   none
+    resource   { toffoli: 2 * bits, t: 14 * bits,
+                 clifford: (4 * bits) + 1 + (2 * popc(bits, 2^bits - cst)), rot: 0, meas: 0,
+                 ops: (6 * bits) + 1 + (2 * popc(bits, 2^bits - cst)),
+                 qubits: (2 * bits) + 3 }
+

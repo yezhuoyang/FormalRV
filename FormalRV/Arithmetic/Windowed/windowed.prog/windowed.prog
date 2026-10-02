@@ -1,0 +1,10 @@
+use ../UnaryLookup/unarylookup.prog
+
+params  numWin, numMults
+
+define win(w, y, j)      = (y >> (j * w)) % 2^w
+define winSum(0, w, y, tOff)   = 0
+define winSum(k+1, w, y, tOff) = winSum(k, w, y, tOff) + T[tOff + (k * 2^w) + win(w, y, k)]
+define readCliff(w, W, tOff) = Σ v < 2^w . ((2 * (w - popc(w, v))) + popc(W, T[tOff + v]))
+define grayCliff(w, W, tOff)  = (3 * (2^w - 1)) + (Σ v < 2^w . popc(W, T[tOff + v]))
+

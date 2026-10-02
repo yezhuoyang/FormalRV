@@ -12,7 +12,7 @@ branch `refactor/vanilla-shor-program-layer`).
 1. `FormalRV/QParamSpec/QParam/PLAN_ARITHMETIC_PORT.md` — **the plan you are executing.** Its §1
    (the five holes) and §5 (standing traps) are the two sections that decide whether your work
    counts.
-2. `FormalRV/QParamSpec/QParam/00_GRAMMAR.md` — the QParam/QParamSpec surface syntax.
+2. `FormalRV/QParamSpec/QParam/GRAMMAR.md` — the QParam/QParamSpec surface syntax.
 3. `FormalRV/QParamSpec/QParam/TRANSPLANT.md` — the two obligations §12c reduces a row to.
 4. `FormalRV/QParamSpec/CorpusRail.lean` §12, §12b, §12c, §12d — the `Gate`-IR bridge you will ride.
 5. `FormalRV/QParamSpec/CorpusShor.lean:1279 adder_meets_its_spec` and everything it depends on —
@@ -51,7 +51,7 @@ Deliverables:
   expansion is wrong — fix the script, not the number.
 
 ⚠⚠ **The ~42 `CLAIMED-UNPINNED` correspondences are the highest-risk item in the refactor.**
-`CorpusShor.lean:17-26` records that **six** `50_Shor` gadgets carried a *silently wrong* circuit
+`CorpusShor.lean:17-26` records that **six** `Shor` gadgets carried a *silently wrong* circuit
 until 2026-08-23 — they passed bare `q`/`c` where formals were expected, and **a free name in a
 gadget body elaborates to `0`**. Diff each claimed correspondence body-for-body against its Lean
 def, or demote it to `CLAIMED-UNPINNED` and say so. Never upgrade a name match to a pin by
@@ -83,7 +83,7 @@ is stage S6. Do not attempt it.)
 **Acceptance:**
 ```
 grep -c specTriple_of_gate_transplant FormalRV/QParamSpec/Corpus*.lean     # ≥ 1
-python scripts/survey_basis_rows.py                                        # 50_Shor → 26 / 22 / 21
+python scripts/survey_basis_rows.py                                        # Shor → 26 / 22 / 21
 ```
 
 **⚠⚠ THE REVERSAL CONDITION — this is why S1 exists.** If the §12c transplant does **not** reduce

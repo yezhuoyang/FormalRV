@@ -1,0 +1,3 @@
+gadget gidInteriorRevPatched[q: 3*i + 5](i):
+  gidInteriorRev(i) @ id()
+  CX(3*i, 3*i + 2)

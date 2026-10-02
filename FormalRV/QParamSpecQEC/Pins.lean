@@ -15,7 +15,7 @@
 
   ## ⚠⚠ THE SUBJECT CHANGED, AND THE REASON MATTERS
 
-  This file used to bind `FormalRV/QEC/Exercises/{10_DJ,20_Grover,30_MeasAdder}.qec`.  Those six
+  This file used to bind `FormalRV/QEC/Exercises/{DJ,Grover,MeasAdder}.qec`.  Those six
   GENERATED artifacts — 18,956 unrolled lines — are **deleted**, and with them
   `Exercises/Corpus.lean`, which existed only to bind them.  Three measured reasons:
 
@@ -30,7 +30,7 @@
     a Lean term.  A flat 11,082-line file at one toy parameter point is precisely what the
     parametric surface exists to replace.
 
-  ⇒ The obligation is re-homed onto `FormalRV/Examples/QECLanguage/09_cnot_surface_d3.qec`, which is
+  ⇒ The obligation is re-homed onto `FormalRV/Examples/QECLanguage/cnot_surface_d3.qec`, which is
   HAND-WRITTEN.  A `resource` line was added to it for exactly this purpose.
 -/
 import FormalRV.QParamSpecQEC.Spec
@@ -40,7 +40,7 @@ namespace FormalRV.QParamSpecQEC
 
 open FormalRV.QEC.Kernel FormalRV.QParamQEC
 
-qec_def cnotBody from "FormalRV/Examples/QECLanguage/09_cnot_surface_d3.qec"
+qec_def cnotBody from "FormalRV/Examples/QECLanguage/cnot_surface_d3.qec"
 
 /-! ## §1. ★★ THE FILE'S OWN `resource` LINE IS READ, NOT TYPED.
 
@@ -48,12 +48,12 @@ qec_def cnotBody from "FormalRV/Examples/QECLanguage/09_cnot_surface_d3.qec"
 
     def djRes : List (String × Nat) := [("merges", 16), ("extracts", 46), …]
 
-under a comment saying these were "the ones written in `10_DJ.qec`" — and nothing checked that they
+under a comment saying these were "the ones written in `DJ.qec`" — and nothing checked that they
 were.  `Spec.parseResource` existed and had **zero callers**, so the file's own `resource { … }`
 line was read by nothing in the tree and a file declaring `merges: 999` would have stayed green.
 `qec_resource_def` binds the claim AS the parse, so both operands come from the same bytes. -/
 
-qec_resource_def cnotRes from "FormalRV/Examples/QECLanguage/09_cnot_surface_d3.qec"
+qec_resource_def cnotRes from "FormalRV/Examples/QECLanguage/cnot_surface_d3.qec"
 
 /-! ★ THE READ IS NOT EMPTY.  A `qec_resource_def` that silently produced `[]` would satisfy
 `specQECCostOK` vacuously — the exact failure `resourceKeysPresent` exists to expose — so the keys
@@ -108,7 +108,7 @@ in `allocd`/`ancTotal` to check the `anc:` header and emits NO `QECStmt` for the
 `QECStmt.alloc` never appears in a parsed `.qec` program.
 
 ★ THIS IS THE DEFECT THE SCOPED `alloc anc[lo,hi):` PRODUCTION EXISTS TO CLOSE — see
-`FormalRV/Examples/QECLanguage/12_loop_seam.qec`.  Until the parametric reader lands the column stays dead,
+`FormalRV/Examples/QECLanguage/loop_seam.qec`.  Until the parametric reader lands the column stays dead,
 and no file may quote `allocs` as evidence. -/
 
 #guard (costOf cnotBody).allocs == 0
@@ -125,7 +125,7 @@ which is why the `resource` line was added there rather than anywhere else. -/
 
 end FormalRV.QParamSpecQEC
 
--- resource-binding control run 2026-08-24: perturbing 09_cnot_surface_d3.qec `merges: 2`->`3`
+-- resource-binding control run 2026-08-24: perturbing cnot_surface_d3.qec `merges: 2`->`3`
 -- (with a content change here, per the staleness trap) breaks §1's identity guard AND §2's
 -- obligation, exit 1; restoring makes it green.  Before `qec_resource_def` the same perturbation
 -- changed NOTHING, because the numbers were transcribed into this file by hand.

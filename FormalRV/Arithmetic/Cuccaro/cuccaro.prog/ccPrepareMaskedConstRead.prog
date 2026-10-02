@@ -1,0 +1,4 @@
+gadget ccPrepareMaskedConstRead[q: max(base + 2*bits + 1, ctl + 1)](bits, base, cst, ctl):
+  for 0 ≤ b < bits:
+    if (cst >> b) % 2 = 1:
+      CX(ctl, base+2*b+2)

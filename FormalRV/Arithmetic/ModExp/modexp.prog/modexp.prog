@@ -1,0 +1,6 @@
+use ../ModularAdder/gidney_modadd.prog
+
+params  multBits, i
+
+define revN(n, x) = Σ i < n . bit(x, i) * 2^((n - 1) - i)
+

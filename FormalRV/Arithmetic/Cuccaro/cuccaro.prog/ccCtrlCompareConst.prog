@@ -1,0 +1,6 @@
+gadget ccCtrlCompareConst[q: max(base + 2*bits + 1, max(ctl + 1, flag + 1))](bits, base, cst, ctl, flag):
+  ccPrepareMaskedConstRead(bits, base, (2^bits) - cst, ctl) @ id()
+  ccMajChain(bits, base) @ id()
+  CX(base + 2*bits, flag)
+  ccMajChainInv(bits, base) @ id()
+  ccPrepareMaskedConstRead(bits, base, (2^bits) - cst, ctl) @ id()

@@ -155,9 +155,9 @@ def resourceKeysPresent (rs : List (String × Nat)) : List String :=
 
     def djRes : List (String × Nat) := [("merges", 16), ("extracts", 46), …]
 
-under a comment saying *"the declared numbers below are the ones written in `10_DJ.qec`"* — and
+under a comment saying *"the declared numbers below are the ones written in `DJ.qec`"* — and
 nothing checked that they were.  So the obligation compared a cost COUNTED off the file against a
-list TYPED BY A HUMAN, and `10_DJ.qec:192`'s own `resource { … }` was read by nothing in the tree.
+list TYPED BY A HUMAN, and `DJ.qec:192`'s own `resource { … }` was read by nothing in the tree.
 A file declaring `merges: 999` would have left every gate green.
 
 That is the standing rule violated in the one place it is most expensive: this module's own header

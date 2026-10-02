@@ -1,4 +1,7 @@
 import FormalRV.QParamSpec.Hoare.ExpMeasure
+import FormalRV.QParamSpec.Hoare.UnitaryFrame
+import FormalRV.QParamSpec.Basis.BasisAct
+import FormalRV.Examples.Lookup.SegCohGeneric
 
 /-!
 # Coherent release with a distinct measurement record
@@ -14,9 +17,102 @@ namespace FormalRV.QParamSpec.Hoare
 
 open FormalRV.Framework
 open FormalRV.Framework.BaseCom
+open FormalRV.QParamSpec.CallFrame
 open FormalRV.Shor.ProgramAdapters.CircPairRail
 open FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge (writeCell)
 open FormalRV.Shor.Program.GateLang
+open FormalRV.Examples.Lookup.SegCohGeneric
+open FormalRV.Examples.Lookup.ListDriver
+open FormalRV.QParamSpec.BasisTransport
+
+private theorem xConj_eval (dim w : Nat) (ρ : DensityMat dim) :
+    xConj dim w ρ = c_eval (Com.embedU (BaseUCom.X w)) ρ := by
+  simp only [xConj, c_eval, uc_eval_X_eq, pad_u_conjTranspose, σx_conjTranspose]
+
+private theorem supported_add (dim : Nat) (cells : List (Nat × Bool))
+    (ρ σ : DensityMat dim) (hρ : satCells dim cells ρ) (hσ : satCells dim cells σ) :
+    satCells dim cells (ρ + σ) := by
+  unfold satCells at hρ hσ ⊢
+  rw [Matrix.mul_add, Matrix.add_mul, hρ, hσ]
+
+/-- Independent records preserve every supported cell outside their wire list. -/
+theorem mix_preserves_cells (dim : Nat) (cells : List (Nat × Bool)) (ws : List Nat)
+    (hfresh : ∀ w ∈ ws, ∀ p ∈ cells, w ≠ p.1)
+    (ρ : DensityMat dim) (hρ : satCells dim cells ρ) :
+    satCells dim cells (mix dim ws ρ) := by
+  induction ws with
+  | nil => simpa only [mix_nil] using hρ
+  | cons w ws ih =>
+      have ht := ih (fun v hv p hp => hfresh v (List.mem_cons_of_mem w hv) p hp)
+      rw [mix_cons]
+      apply supported_add dim cells _ _ ht
+      rw [xConj_eval]
+      apply frame_embedU (BaseUCom.X w) cells ?_ _ ht
+      intro p hp
+      change p.1 ≠ w
+      exact Ne.symm (hfresh w (List.mem_cons_self ..) p hp)
+
+/-- The existing record-flip conjugation transports both labels of a coherent pair. -/
+theorem xConj_outerOf (dim w : Nat) (hw : w < dim) (f g : Nat → Bool) :
+    xConj dim w (outerOf dim f g) =
+      outerOf dim (update f w (!f w)) (update g w (!g w)) := by
+  have h := embedU_X_pair dim w hw f g
+  simpa only [c_eval, uc_eval_X_eq, pad_u_conjTranspose, σx_conjTranspose, one_smul,
+    xConj] using h
+
+/-- Two fair branches at a fresh record are exactly the existing single-record
+mixture. This identity retains all off-diagonal entries of the data state. -/
+theorem fresh_record_pair_mix (dim r : Nat) (hr : r < dim)
+    (f g : Nat → Bool) (hfr : f r = false) (hgr : g r = false) :
+    (1 / 2 : ℂ) • outerOf dim (update f r false) (update g r false) +
+      (1 / 2 : ℂ) • outerOf dim (update f r true) (update g r true) =
+      (1 / 2 : ℂ) • mix dim [r] (outerOf dim f g) := by
+  rw [mix_cons, mix_nil, smul_add, xConj_outerOf dim r hr]
+  have hf0 : update f r false = f := by simpa only [hfr] using update_self f r
+  have hg0 : update g r false = g := by simpa only [hgr] using update_self g r
+  rw [hf0, hg0, hfr, hgr, Bool.not_false]
+
+/-- Record-flip conjugation transports an arbitrary coherent finite family. -/
+theorem xConj_superOf {ι : Type} (dim q : Nat) (hq : q < dim)
+    (S : Finset ι) (α : ι → ℂ) (F : ι → Nat → Bool) :
+    xConj dim q (superOf dim S α F) =
+      superOf dim S α (fun x => update (F x) q (!(F x q))) := by
+  have h := superOf_transport (BasisAct.X dim q hq) S α F
+  simpa only [xConj, uc_eval_X_eq, pad_u_conjTranspose, σx_conjTranspose, one_mul] using h
+
+/-- Purely linear record transport: a proved family channel extends through old
+record flips when its actual input predicate and data action commute with those flips. -/
+theorem family_channel_mix {ι : Type} (dim : Nat) (C : BaseCom dim)
+    (P : ι → (Nat → Bool) → Prop) (π : (Nat → Bool) → Nat → Bool)
+    (z : ℂ) (fresh old : List Nat) (S : Finset ι) (α : ι → ℂ)
+    (hstep : ∀ F : ι → Nat → Bool, (∀ x ∈ S, P x (F x)) →
+      c_eval C (superOf dim S α F) = z • mix dim fresh (superOf dim S α (fun x => π (F x))))
+    (hold : ∀ q ∈ old, q < dim ∧
+      (∀ x ∈ S, ∀ f, P x f → P x (update f q (!(f q)))) ∧
+      (∀ f, π (update f q (!(f q))) = update (π f) q (!(π f q))))
+    (F : ι → Nat → Bool) (hF : ∀ x ∈ S, P x (F x)) :
+    c_eval C (mix dim old (superOf dim S α F)) =
+      z • mix dim (old ++ fresh) (superOf dim S α (fun x => π (F x))) := by
+  induction old generalizing F with
+  | nil => simpa only [mix_nil, List.nil_append] using hstep F hF
+  | cons q old ih =>
+      have hq := hold q List.mem_cons_self
+      have ht := fun r hr => hold r (List.mem_cons_of_mem _ hr)
+      rw [mix_cons, ← mix_xConj, xConj_superOf dim q hq.1, c_eval_add,
+        ih ht F hF, ih ht (fun x => update (F x) q (!(F x q)))
+          (fun x hx => hq.2.1 x hx (F x) (hF x hx))]
+      have he : superOf dim S α (fun x => π (update (F x) q (!(F x q)))) =
+          superOf dim S α (fun x => update (π (F x)) q (!(π (F x) q))) := by
+        classical
+        unfold superOf
+        apply Finset.sum_congr rfl
+        intro x hx
+        apply Finset.sum_congr rfl
+        intro y hy
+        dsimp only
+        rw [hq.2.2 (F x), hq.2.2 (F y)]
+      rw [he, ← xConj_superOf dim q hq.1]
+      simp only [List.cons_append, mix_cons, mix_xConj, smul_add]
 
 /-- The proved command is the lowering of the source's record-distinct release idiom. -/
 theorem phaseRelease_lower (dim off : Nat) (aenv : ArrEnv) (env : VarEnv)
@@ -105,8 +201,13 @@ theorem phaseRelease_pair_cancel (dim q r : Nat) (hq : q < dim) (hr : r < dim)
         (update (update g q false) r true) := by
   rw [phaseRelease_pair dim q r hq hr hqr P ω hP f g hf hg, hphase, one_mul]
 
+#verify_clean mix_preserves_cells
 #verify_clean phaseRelease_lower
 #verify_clean phaseRelease_pair
 #verify_clean phaseRelease_pair_cancel
+#verify_clean xConj_outerOf
+#verify_clean fresh_record_pair_mix
+#verify_clean xConj_superOf
+#verify_clean family_channel_mix
 
 end FormalRV.QParamSpec.Hoare

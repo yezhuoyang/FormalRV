@@ -1,0 +1,3 @@
+gadget ulMultiIteration[q: max((2 * w) + 1, posBase + (posStride * W))](w, W, posBase, posStride, tOff):
+  for 0 ≤ k < 2^w:
+    ulIteration(w, W, posBase, posStride, tOff, ((2^w) - 1) - k) @ id()

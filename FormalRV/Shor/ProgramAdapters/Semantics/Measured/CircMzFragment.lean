@@ -1380,7 +1380,7 @@ theorem eval_cons_of_avoids {x : String} :
       show FormalRV.Symbolic.tableMaximum (FormalRV.Symbolic.tableOf aenv n) (i.eval ((x, v) :: env) aenv)
           = FormalRV.Symbolic.tableMaximum (FormalRV.Symbolic.tableOf aenv n) (i.eval env aenv)
       rw [ih hi env aenv v]
-  -- ★ A RECORD BAND (`GExpr.recBand`, `00_GRAMMAR.md` §7) transfers like every other node: its
+  -- ★ A RECORD BAND (`GExpr.recBand`, `GRAMMAR.md` §7) transfers like every other node: its
   --   three index expressions are the only things it reads from `env`, and the register contents
   --   come from `aenv`, which this lemma does not move.
   | recBand lo hi st ihlo ihhi ihst =>

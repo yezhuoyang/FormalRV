@@ -94,7 +94,7 @@ theorem gid_defs_carry_the_carry_chain :
     (gidDefs.map Prod.fst) = ["bit", "xorN", "andN", "maj3", "gCarry",
                               "gAWord", "gBWord", "gCWord", "gRevC"] := rfl
 
-/-- the file declares the SAME `define bit` / `define xorN` as `50_Shor.prog`, so the generalised
+/-- the file declares the SAME `define bit` / `define xorN` as `Shor.prog`, so the generalised
     value chain serves it unchanged — no `gidDefs` copy is written.
     ⚠ MOVED ABOVE §1c on 2026-08-24: `gCarry_value_is_satisfiable` instantiates the `bit` lookup,
     so it has to be in scope before the carry chain, not after it. -/

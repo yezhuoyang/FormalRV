@@ -43,7 +43,7 @@ surface-code lowering stack.
 ## Naming & status
 
 Load-bearing vocabulary (Real / Faithful / Measured / Gray-code / QROM, etc.) is in
-the repo-root [GLOSSARY.md](../../../GLOSSARY.md). All defs/theorems live in namespace
+the repo-root [GLOSSARY.md](../../../docs/reference/GLOSSARY.md). All defs/theorems live in namespace
 `FormalRV.PauliRotation`. Per-file headers carry their own HONESTY notes
 (e.g. `ModExp.lean`: the mod-exp chains have exact per-term T-counts but the
 `a^x mod N` chain-correctness is count-only/scaffolded; `GidneyAdder.lean`: the

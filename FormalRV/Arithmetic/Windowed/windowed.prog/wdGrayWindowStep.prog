@@ -1,0 +1,5 @@
+gadget wdGrayWindowStep[q: dim](w, W, bits, qStart, yBase, j, tOff):
+  wdCopyWindow(w, yBase, j) @ id()
+  wdGrayLookupAddAt(w, W, bits, qStart, tOff) @ id()
+  wdCopyWindow(w, yBase, j) @ id()
+

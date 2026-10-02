@@ -158,7 +158,7 @@ theorem kz_unrollAsc {dim q : Nat} {aenv : ArrEnv} {envL : VarEnv} {off : Nat} {
 vocabulary is about ZERO-ness, and `OneAt` (`MeasAdderAncilla`) is already a hand-written parallel
 copy of half of it.  A row whose `ensures` is `|u⟩_band` for a SYMBOLIC `u` needs the per-wire fact
 at bit `Nat.testBit u i` — sometimes `0`, sometimes `1`, and never known which — so neither family
-can state it.  `60_GE2021.prog`'s `readout` is exactly that row.
+can state it.  `GE2021.prog`'s `readout` is exactly that row.
 
 ★ **AND THE BIT WAS NEVER LOAD-BEARING IN THE PROOFS.**  Every `zeroAt_*` fact routes through
 `zeroAt_conj` and the `pad_u` commutation lemmas, and those are stated at an ARBITRARY matrix — the
@@ -352,7 +352,7 @@ def EZ (dim q sl : Nat) (aenv : ArrEnv) (envL : VarEnv) (off : Nat) (c : Circ) :
 PRESERVES cleanliness at `sl` (`KZ`), then `a ⨾ b` releases exactly when `b` does — `a` cannot
 spoil the only thing `b` depends on.
 
-★ WHY IT IS NEEDED: `70_Gidney2025.prog`'s `mxDescending` is `mzDescending` with an `H` in front of
+★ WHY IT IS NEEDED: `Gidney2025.prog`'s `mxDescending` is `mzDescending` with an `H` in front of
 every measurement (an X-basis release).  The `H` acts on the wire being released, NOT on its record
 slot, so it is exactly a `KZ`-at-`sl` prefix and the release argument is untouched. -/
 theorem ez_seq_left {dim q sl : Nat} {aenv : ArrEnv} {envL : VarEnv} {off : Nat} {a b : Circ}

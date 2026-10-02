@@ -1,0 +1,17 @@
+spec orwRunwayAdd2:
+  ∀ uL < 2^(gSep + 1) . ∀ vL < 2^(gSep + 1) . ∀ uH < 2^gSep . ∀ vH < 2^gSep .
+    requires   0 < gSep  ∧  (4 * gSep) + 4 ≤ dim
+    assumes    {{ |0⟩_q[0] ⊗ |vL⟩_q[1, 2 * (gSep + 1) : 2)
+                    ⊗ |uL⟩_q[2, (2 * (gSep + 1)) + 1 : 2)
+                    ⊗ |0⟩_q[(2 * gSep) + 3]
+                    ⊗ |vH⟩_q[((2 * gSep) + 3) + 1, ((2 * gSep) + 3) + (2 * gSep) : 2)
+                    ⊗ |uH⟩_q[((2 * gSep) + 3) + 2, ((2 * gSep) + 3) + (2 * gSep) + 1 : 2) }}
+    ensures    {{ |0⟩_q[0] ⊗ |(uL + vL) % 2^(gSep + 1)⟩_q[1, 2 * (gSep + 1) : 2)
+                    ⊗ |uL⟩_q[2, (2 * (gSep + 1)) + 1 : 2)
+                    ⊗ |0⟩_q[(2 * gSep) + 3]
+                    ⊗ |(uH + vH) % 2^gSep⟩_q[((2 * gSep) + 3) + 1, ((2 * gSep) + 3) + (2 * gSep) : 2)
+                    ⊗ |uH⟩_q[((2 * gSep) + 3) + 2, ((2 * gSep) + 3) + (2 * gSep) + 1 : 2) }}
+    outcomes   none
+    resource   { toffoli: (2 * (gSep + 1)) + (2 * gSep), t: (14 * (gSep + 1)) + (14 * gSep),
+                 clifford: (4 * (gSep + 1)) + (4 * gSep), rot: 0, meas: 0,
+                 ops: (6 * (gSep + 1)) + (6 * gSep) }

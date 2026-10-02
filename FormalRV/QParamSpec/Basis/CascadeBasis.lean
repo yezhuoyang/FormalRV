@@ -3,7 +3,7 @@
 
       for 0 ≤ i < n:  CX(cBase + cStride*i, tBase + tStride*i)
 
-  ★ `70_Gidney2025.prog`'s `cxCascade` is this at general strides; `accYSwapG` (both papers) is it
+  ★ `Gidney2025.prog`'s `cxCascade` is this at general strides; `accYSwapG` (both papers) is it
   three times at stride ONE.  `Corpus.MulConstBasis` takes its stride-one cascade from here rather
   than repeating the induction.
 
@@ -11,7 +11,7 @@
   `∀ i k, i < n → k < n → cBase + cStride*i ≠ tBase + tStride*k` — NOT the same-index form
   `cBase + cStride*i ≠ tBase + tStride*i`.  The same-index form permits the two bands to
   INTERLEAVE, and then trip `i` writes a wire trip `i+1` reads as its control, so the cascade is
-  not a per-wire XOR at all.  `70_Gidney2025.prog` shipped the same-index form and the block was
+  not a per-wire XOR at all.  `Gidney2025.prog` shipped the same-index form and the block was
   FALSE at 148 of the 482 settings it admitted (repaired 2026-08-26).
 
   No `sorry`, no `axiom`, no `native_decide`.
@@ -98,11 +98,11 @@ theorem cascGateS_ascGate_wellTyped (dim cB cS tB tS n : Nat) (h0 : 0 < dim)
 
 /-- ★ the cell, lowered — no gadget table involved. -/
 theorem cascCellS_lower (genv : GadgetEnv) (dim cB cS tB tS i F : Nat)
-    (env venv : List (String × Nat)) :
-    (FormalRV.QParam.elabAt genv [] (F + 1) (("i", 0 + i) :: env)
+    (env venv : List (String × Nat)) (aenv : ArrEnv := []) :
+    (FormalRV.QParam.elabAt genv aenv (F + 1) (("i", 0 + i) :: env)
       (Circ.CX (GExpr.add (GExpr.lit cB) (GExpr.mul (GExpr.lit cS) (GExpr.var "i")))
         (GExpr.add (GExpr.lit tB) (GExpr.mul (GExpr.lit tS) (GExpr.var "i"))))).toBaseCom
-        [] dim venv 0
+        aenv dim venv 0
       = some (gateCom dim (cascGateS cB cS tB tS i)) := by
   show some (Com.embedU (BaseUCom.CNOT (0 + (cB + cS * (0 + i))) (0 + (tB + tS * (0 + i))))) = _
   simp only [Nat.zero_add, cascGateS]
@@ -110,14 +110,14 @@ theorem cascCellS_lower (genv : GadgetEnv) (dim cB cS tB tS i F : Nat)
 
 /-- ★★★★★ **THE LOOP LOWERS TO THE `Gate` TREE.** -/
 theorem toBaseCom_cascS (genv : GadgetEnv) (dim cB cS tB tS n F : Nat)
-    (env venv : List (String × Nat)) :
+    (env venv : List (String × Nat)) (aenv : ArrEnv := []) :
     (FormalRV.QParam.unrollAsc
-        (fun i => FormalRV.QParam.elabAt genv [] (F + 1) (("i", 0 + i) :: env)
+        (fun i => FormalRV.QParam.elabAt genv aenv (F + 1) (("i", 0 + i) :: env)
           (Circ.CX (GExpr.add (GExpr.lit cB) (GExpr.mul (GExpr.lit cS) (GExpr.var "i")))
             (GExpr.add (GExpr.lit tB) (GExpr.mul (GExpr.lit tS) (GExpr.var "i")))))
-        n).toBaseCom [] dim venv 0
+        n).toBaseCom aenv dim venv 0
       = some (gateCom dim (ascGate (cascGateS cB cS tB tS) n)) :=
-  toBaseCom_unrollAsc_gate [] venv 0 _ (cascGateS cB cS tB tS)
-    (fun i => cascCellS_lower genv dim cB cS tB tS i F env venv) n
+  toBaseCom_unrollAsc_gate aenv venv 0 _ (cascGateS cB cS tB tS)
+    (fun i => cascCellS_lower genv dim cB cS tB tS i F env venv aenv) n
 
 end FormalRV.QParamSpec.BasisCascade

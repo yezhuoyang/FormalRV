@@ -2,7 +2,7 @@
   FormalRV.QParamSpec.Basis.RelocAdderBasis — ★★★★★★ **THE SEPARATED-BAND ADDER, SHARED.**
 
   ⚠⚠ `relocAdder`, `relocMajChain`, `relocUmaChainRev`, `cuccaroMAJ` and `cuccaroUMA` are
-  **BYTE-IDENTICAL** in `80_CainXu2026.prog` and `60_GE2021.prog`.  This module holds everything
+  **BYTE-IDENTICAL** in `CainXu2026.prog` and `GE2021.prog`.  This module holds everything
   about them that does not mention a gadget table, so the second paper costs seven `rfl`s rather
   than a second copy of 530 lines.  A paper lane must never import another paper lane; a SHARED
   rail module is how two papers reuse one proof.
@@ -64,7 +64,7 @@ is DONE; what `relocAdder` still owes is the SHAPE bridge** — that the `.prog`
 
 so the relabelled MAJ of trip `k` lands on `(addBase+n, accBase, addBase)` at `k = 0` and on
 `(addBase+k-1, accBase+k, addBase+k)` after — which is CHARACTER FOR CHARACTER what
-`80_CainXu2026.prog` writes:
+`CainXu2026.prog` writes:
 
     if k = 0: cuccaroMAJ(addBase + n, accBase, addBase)
     else:     cuccaroMAJ(addBase + k - 1, accBase + k, addBase + k)
@@ -131,7 +131,7 @@ theorem relocUmaCell_eq (accBase addBase n k : Nat) (hk : k < n) (hv : accBase +
 
 /-- ⚠⚠ **AND THE `.prog`'s CELL IS THAT, VERBATIM — CHECKED AT A CONCRETE TRIP, NOT ASSERTED.**
 
-`80_CainXu2026.prog` writes
+`CainXu2026.prog` writes
 
     if k = 0: cuccaroMAJ(addBase + n, accBase, addBase)
     else:     cuccaroMAJ(addBase + k - 1, accBase + k, addBase + k)
@@ -338,7 +338,7 @@ theorem relocAdder_gate_ne_legacy_as_terms :
 /-! ### §12e THE ROW — §12c's transplant, with the arithmetic quoted and none re-proved
 
 ★ The `assumes` assignment: two contiguous bands and a clean carry.  ⚠ `RelocatedTransport`'s
-theorems take an ARBITRARY `f` with `f (addBase+n) = false`, so — unlike `50_Shor.prog`'s adder row,
+theorems take an ARBITRARY `f` with `f (addBase+n) = false`, so — unlike `Shor.prog`'s adder row,
 which had to match `cuccaro_input_F` wire for wire — there is NO legacy encoding to hit.  The
 corpus's own assignment IS the `f` those theorems are about. -/
 
@@ -434,13 +434,14 @@ arithmetic.  So the table facts are hypotheses and the reasoning is here.
 
 ★ A lane supplies them with `rfl`, `rfl`, `fun _ => rfl`, … — see either paper's `RelocAdder.lean`. -/
 
-theorem relocMajChain_lower_gen (genv : GadgetEnv) (dim n accBase addBase F : Nat)
+theorem relocMajChain_lower_gen {aenv : ArrEnv}
+    (genv : GadgetEnv) (dim n accBase addBase F : Nat)
     (env venv : List (String × Nat))
-    (hcall : elabAt genv [] (F+7) env
+    (hcall : elabAt genv aenv (F+7) env
         (Circ.call "relocMajChain" [GExpr.lit n, GExpr.lit accBase, GExpr.lit addBase]
           MapExpr.idM)
       = FormalRV.QParam.unrollAsc
-          (fun k => elabAt genv [] (F+5) (("k", 0 + k) :: env)
+          (fun k => elabAt genv aenv (F+5) (("k", 0 + k) :: env)
             (Circ.ite (GPred.isZero (GExpr.var "k"))
               (Circ.call "cuccaroMAJ"
                 [GExpr.add (GExpr.lit addBase) (GExpr.lit n), GExpr.lit accBase,
@@ -450,43 +451,43 @@ theorem relocMajChain_lower_gen (genv : GadgetEnv) (dim n accBase addBase F : Na
                  GExpr.add (GExpr.lit accBase) (GExpr.var "k"),
                  GExpr.add (GExpr.lit addBase) (GExpr.var "k")] MapExpr.idM)))
           (n - 0))
-    (hcell0 : (elabAt genv [] (F+4) (("k", 0 + 0) :: env)
+    (hcell0 : (elabAt genv aenv (F+4) (("k", 0 + 0) :: env)
         (Circ.call "cuccaroMAJ"
           [GExpr.add (GExpr.lit addBase) (GExpr.lit n), GExpr.lit accBase, GExpr.lit addBase]
-          MapExpr.idM)).toBaseCom [] dim venv 0
+          MapExpr.idM)).toBaseCom aenv dim venv 0
         = some (Com.useq (Com.embedU (BaseUCom.CNOT (0 + addBase) (0 + accBase)))
             (Com.useq (Com.embedU (BaseUCom.CNOT (0 + addBase) (0 + (addBase + n))))
               (Com.embedU (BaseUCom.CCX (0 + (addBase + n)) (0 + accBase) (0 + addBase))))))
-    (hcellK : ∀ k : Nat, (elabAt genv [] (F+4) (("k", 0 + k) :: env)
+    (hcellK : ∀ k : Nat, (elabAt genv aenv (F+4) (("k", 0 + k) :: env)
         (Circ.call "cuccaroMAJ"
           [GExpr.sub (GExpr.add (GExpr.lit addBase) (GExpr.var "k")) (GExpr.lit 1),
            GExpr.add (GExpr.lit accBase) (GExpr.var "k"),
-           GExpr.add (GExpr.lit addBase) (GExpr.var "k")] MapExpr.idM)).toBaseCom [] dim venv 0
+           GExpr.add (GExpr.lit addBase) (GExpr.var "k")] MapExpr.idM)).toBaseCom aenv dim venv 0
         = some (Com.useq
             (Com.embedU (BaseUCom.CNOT (0 + (addBase + (0 + k))) (0 + (accBase + (0 + k)))))
             (Com.useq
               (Com.embedU (BaseUCom.CNOT (0 + (addBase + (0 + k))) (0 + (addBase + (0 + k) - 1))))
               (Com.embedU (BaseUCom.CCX (0 + (addBase + (0 + k) - 1)) (0 + (accBase + (0 + k)))
                 (0 + (addBase + (0 + k)))))))) :
-    (elabAt genv [] (F+7) env
+    (elabAt genv aenv (F+7) env
         (Circ.call "relocMajChain" [GExpr.lit n, GExpr.lit accBase, GExpr.lit addBase]
-          MapExpr.idM)).toBaseCom [] dim venv 0
+          MapExpr.idM)).toBaseCom aenv dim venv 0
       = some (gateCom dim (ascGate (relocMajGt n accBase addBase) n)) := by
   rw [hcall, Nat.sub_zero]
-  refine toBaseCom_unrollAsc_gate [] venv 0 _ (relocMajGt n accBase addBase) ?_ n
+  refine toBaseCom_unrollAsc_gate aenv venv 0 _ (relocMajGt n accBase addBase) ?_ n
   intro k
   unfold relocMajGt
   by_cases hk : k = 0
   · subst hk
     rw [if_pos rfl]
-    have hp : (GPred.isZero (GExpr.var "k")).eval (("k", 0 + 0) :: env) [] = true := by
-      simp [GPred.eval, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand]
+    have hp : (GPred.isZero (GExpr.var "k")).eval (("k", 0 + 0) :: env) aenv = true := by
+      simp [GPred.eval, nexpr_eval]
     rw [FormalRV.QParam.elab_ite, hp, if_pos rfl, hcell0]
     simp only [Nat.zero_add]
     rfl
   · rw [if_neg hk]
-    have hp : (GPred.isZero (GExpr.var "k")).eval (("k", 0 + k) :: env) [] = false := by
-      simp [GPred.eval, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, hk]
+    have hp : (GPred.isZero (GExpr.var "k")).eval (("k", 0 + k) :: env) aenv = false := by
+      simp [GPred.eval, nexpr_eval, hk]
     rw [FormalRV.QParam.elab_ite, hp, if_neg (by decide), hcellK k]
     simp only [Nat.zero_add]
     rfl
@@ -495,13 +496,14 @@ theorem relocMajChain_lower_gen (genv : GadgetEnv) (dim n accBase addBase F : Na
 /-- ★ the UMA half, over an arbitrary table.  ⚠ Its predicate is `n - 1 - k = 0`, not `k = 0` —
 the `.prog` fires the BOUNDARY cell on the LAST trip, because the reversed chain's index is
 `n-1-k`.  That asymmetry is the `.prog`'s, and it survives the generalisation unchanged. -/
-theorem relocUmaChainRev_lower_gen (genv : GadgetEnv) (dim n accBase addBase F : Nat)
+theorem relocUmaChainRev_lower_gen {aenv : ArrEnv}
+    (genv : GadgetEnv) (dim n accBase addBase F : Nat)
     (env venv : List (String × Nat))
-    (hcall : elabAt genv [] (F+7) env
+    (hcall : elabAt genv aenv (F+7) env
         (Circ.call "relocUmaChainRev" [GExpr.lit n, GExpr.lit accBase, GExpr.lit addBase]
           MapExpr.idM)
       = FormalRV.QParam.unrollAsc
-          (fun k => elabAt genv [] (F+5) (("k", 0 + k) :: env)
+          (fun k => elabAt genv aenv (F+5) (("k", 0 + k) :: env)
             (Circ.ite (GPred.isZero
                 (GExpr.sub (GExpr.sub (GExpr.lit n) (GExpr.lit 1)) (GExpr.var "k")))
               (Circ.call "cuccaroUMA"
@@ -515,22 +517,22 @@ theorem relocUmaChainRev_lower_gen (genv : GadgetEnv) (dim n accBase addBase F :
                  GExpr.sub (GExpr.sub (GExpr.add (GExpr.lit addBase) (GExpr.lit n)) (GExpr.lit 1))
                    (GExpr.var "k")] MapExpr.idM)))
           (n - 0))
-    (hcellB : ∀ k : Nat, (elabAt genv [] (F+4) (("k", 0 + k) :: env)
+    (hcellB : ∀ k : Nat, (elabAt genv aenv (F+4) (("k", 0 + k) :: env)
         (Circ.call "cuccaroUMA"
           [GExpr.add (GExpr.lit addBase) (GExpr.lit n), GExpr.lit accBase, GExpr.lit addBase]
-          MapExpr.idM)).toBaseCom [] dim venv 0
+          MapExpr.idM)).toBaseCom aenv dim venv 0
         = some (Com.useq
             (Com.embedU (BaseUCom.CCX (0 + (addBase + n)) (0 + accBase) (0 + addBase)))
             (Com.useq (Com.embedU (BaseUCom.CNOT (0 + addBase) (0 + (addBase + n))))
               (Com.embedU (BaseUCom.CNOT (0 + (addBase + n)) (0 + accBase))))))
-    (hcellK : ∀ k : Nat, (elabAt genv [] (F+4) (("k", 0 + k) :: env)
+    (hcellK : ∀ k : Nat, (elabAt genv aenv (F+4) (("k", 0 + k) :: env)
         (Circ.call "cuccaroUMA"
           [GExpr.sub (GExpr.sub (GExpr.add (GExpr.lit addBase) (GExpr.lit n)) (GExpr.lit 2))
              (GExpr.var "k"),
            GExpr.sub (GExpr.sub (GExpr.add (GExpr.lit accBase) (GExpr.lit n)) (GExpr.lit 1))
              (GExpr.var "k"),
            GExpr.sub (GExpr.sub (GExpr.add (GExpr.lit addBase) (GExpr.lit n)) (GExpr.lit 1))
-             (GExpr.var "k")] MapExpr.idM)).toBaseCom [] dim venv 0
+             (GExpr.var "k")] MapExpr.idM)).toBaseCom aenv dim venv 0
         = some (Com.useq
             (Com.embedU (BaseUCom.CCX (0 + (addBase + n - 2 - (0 + k)))
               (0 + (accBase + n - 1 - (0 + k))) (0 + (addBase + n - 1 - (0 + k)))))
@@ -539,28 +541,28 @@ theorem relocUmaChainRev_lower_gen (genv : GadgetEnv) (dim n accBase addBase F :
                 (0 + (addBase + n - 2 - (0 + k)))))
               (Com.embedU (BaseUCom.CNOT (0 + (addBase + n - 2 - (0 + k)))
                 (0 + (accBase + n - 1 - (0 + k)))))))) :
-    (elabAt genv [] (F+7) env
+    (elabAt genv aenv (F+7) env
         (Circ.call "relocUmaChainRev" [GExpr.lit n, GExpr.lit accBase, GExpr.lit addBase]
-          MapExpr.idM)).toBaseCom [] dim venv 0
+          MapExpr.idM)).toBaseCom aenv dim venv 0
       = some (gateCom dim (ascGate (relocUmaGt n accBase addBase) n)) := by
   rw [hcall, Nat.sub_zero]
-  refine toBaseCom_unrollAsc_gate [] venv 0 _ (relocUmaGt n accBase addBase) ?_ n
+  refine toBaseCom_unrollAsc_gate aenv venv 0 _ (relocUmaGt n accBase addBase) ?_ n
   intro k
   unfold relocUmaGt
   by_cases hk : n - 1 - k = 0
   · rw [if_pos hk]
     have hp : (GPred.isZero
         (GExpr.sub (GExpr.sub (GExpr.lit n) (GExpr.lit 1)) (GExpr.var "k"))).eval
-        (("k", 0 + k) :: env) [] = true := by
-      simp [GPred.eval, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, hk]
+        (("k", 0 + k) :: env) aenv = true := by
+      simp [GPred.eval, nexpr_eval, hk]
     rw [FormalRV.QParam.elab_ite, hp, if_pos rfl, hcellB k]
     simp only [Nat.zero_add]
     rfl
   · rw [if_neg hk]
     have hp : (GPred.isZero
         (GExpr.sub (GExpr.sub (GExpr.lit n) (GExpr.lit 1)) (GExpr.var "k"))).eval
-        (("k", 0 + k) :: env) [] = false := by
-      simp [GPred.eval, GExpr.eval_var, GExpr.eval_lit, GExpr.eval_add, GExpr.eval_sub, GExpr.eval_mul, GExpr.eval_div, GExpr.eval_pow, GExpr.eval_mod, GExpr.eval_idx, GExpr.eval_ifLt, GExpr.eval_tableMax, GExpr.eval_recBand, hk]
+        (("k", 0 + k) :: env) aenv = false := by
+      simp [GPred.eval, nexpr_eval, hk]
     rw [FormalRV.QParam.elab_ite, hp, if_neg (by decide), hcellK k]
     simp only [Nat.zero_add]
     rfl
@@ -570,33 +572,34 @@ theorem relocUmaChainRev_lower_gen (genv : GadgetEnv) (dim n accBase addBase F :
 
 ★ This one takes the two CHAIN lowerings as hypotheses rather than their seven table facts, so a
 lane discharges it with the two theorems it just proved plus one `rfl` for the `seq`. -/
-theorem relocAdder_lower_gen (genv : GadgetEnv) (dim n accBase addBase F : Nat)
+theorem relocAdder_lower_gen {aenv : ArrEnv}
+    (genv : GadgetEnv) (dim n accBase addBase F : Nat)
     (env venv : List (String × Nat))
-    (hseq : elabAt genv [] (F+9) env
+    (hseq : elabAt genv aenv (F+9) env
         (Circ.call "relocAdder" [GExpr.lit n, GExpr.lit accBase, GExpr.lit addBase] MapExpr.idM)
       = Circ.seq
-          (elabAt genv [] (F+7) env
+          (elabAt genv aenv (F+7) env
             (Circ.call "relocMajChain" [GExpr.lit n, GExpr.lit accBase, GExpr.lit addBase]
               MapExpr.idM))
-          (elabAt genv [] (F+7) env
+          (elabAt genv aenv (F+7) env
             (Circ.call "relocUmaChainRev" [GExpr.lit n, GExpr.lit accBase, GExpr.lit addBase]
               MapExpr.idM)))
-    (hmaj : (elabAt genv [] (F+7) env
+    (hmaj : (elabAt genv aenv (F+7) env
         (Circ.call "relocMajChain" [GExpr.lit n, GExpr.lit accBase, GExpr.lit addBase]
-          MapExpr.idM)).toBaseCom [] dim venv 0
+          MapExpr.idM)).toBaseCom aenv dim venv 0
       = some (gateCom dim (ascGate (relocMajGt n accBase addBase) n)))
-    (huma : (elabAt genv [] (F+7) env
+    (huma : (elabAt genv aenv (F+7) env
         (Circ.call "relocUmaChainRev" [GExpr.lit n, GExpr.lit accBase, GExpr.lit addBase]
-          MapExpr.idM)).toBaseCom [] dim venv 0
+          MapExpr.idM)).toBaseCom aenv dim venv 0
       = some (gateCom dim (ascGate (relocUmaGt n accBase addBase) n))) :
-    (elabAt genv [] (F+9) env
+    (elabAt genv aenv (F+9) env
         (Circ.call "relocAdder" [GExpr.lit n, GExpr.lit accBase, GExpr.lit addBase]
-          MapExpr.idM)).toBaseCom [] dim venv 0
+          MapExpr.idM)).toBaseCom aenv dim venv 0
       = some (gateCom dim (FormalRV.Framework.Gate.seq
                 (ascGate (relocMajGt n accBase addBase) n)
                 (ascGate (relocUmaGt n accBase addBase) n))) := by
   rw [hseq]
-  exact toBaseCom_seq [] venv 0 _ _ _ _ hmaj huma
+  exact toBaseCom_seq aenv venv 0 _ _ _ _ hmaj huma
 
 
 end FormalRV.QParamSpec.BasisRelocAdder

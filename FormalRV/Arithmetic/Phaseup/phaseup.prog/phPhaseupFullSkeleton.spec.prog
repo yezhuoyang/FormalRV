@@ -1,0 +1,9 @@
+spec phPhaseupFullSkeleton:
+  ∀ f < 2^dim .
+    requires   (2 * w) + 1 ≤ dim
+    assumes    {{ |f⟩_q[0, dim) }}
+    ensures    {{ |f⟩_q[0, dim) }}
+    outcomes   none
+    resource   { toffoli: 2 * (2^w - 1), t: 14 * (2^w - 1), clifford: 3 * (2^w - 1),
+                 rot: 0, meas: 0, ops: 5 * (2^w - 1) }
+

@@ -796,10 +796,10 @@ theorem unitaryFrag_elabAt (genv : GadgetEnv) (aenv : ArrEnv)
                 by_cases hm : m.isId = true
                 · simpa [hm] using hbody
                 · simp only [hm, Bool.false_eq_true, if_false]
-                  cases hpl : Circ.place m (d.body.substE (d.params.zip
+                  cases hpl : Circ.place (m.freeze env aenv) (d.body.substE (d.params.zip
                       (args.map (fun e => GExpr.lit (e.eval env aenv))))) with
                   | none => rfl
-                  | some b' => simpa using unitaryFrag_place _ m b' hpl hbody
+                  | some b' => simpa using unitaryFrag_place _ (m.freeze env aenv) b' hpl hbody
           cases hfind : genv.find n with
           | none =>
               rw [elab_call_unknown genv aenv f env (by simpa [hrv] using hfind) args m]; rfl
@@ -818,11 +818,11 @@ theorem unitaryFrag_elabAt (genv : GadgetEnv) (aenv : ArrEnv)
               by_cases hm : m.isId = true
               · simpa [hm] using hbody
               · simp only [hm, Bool.false_eq_true, if_false]
-                cases hpl : Circ.place m
+                cases hpl : Circ.place (m.freeze env aenv)
                     (d.body.substE (d.params.zip
                       (args.map (fun e => GExpr.lit (e.eval env aenv))))) with
                 | none => rfl
-                | some b' => simpa using unitaryFrag_place _ m b' hpl hbody
+                | some b' => simpa using unitaryFrag_place _ (m.freeze env aenv) b' hpl hbody
       | ctrl q b => rw [elab_ctrl]; exact ihf env b h
       | embed o b => rw [elab_embed]; exact ihf env b h
       | ite p a b =>

@@ -1,0 +1,2 @@
+gadget maCopyFlag[q: max(3*bits + 2, flag + 1)](bits, flag):
+  CX(3*bits + 1, flag)

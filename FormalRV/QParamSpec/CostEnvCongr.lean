@@ -97,12 +97,44 @@ theorem costN?_env_congr : ∀ (c : Circ), isGround c = true →
   | forRange v lo hi b ih => intro h _ _ _ _; simp [isGround] at h
   | forRangeH v lo hi b ih => intro h _ _ _ _; simp [isGround] at h
   | forRangeDown v hi b ih => intro h _ _ _ _; simp [isGround] at h
-  | cifPar v n c q b ih => intro h _ _ _ _; simp [isGround] at h
+  | cifPar v n c q b ih =>
+      intro h m e1 e2 aenv
+      have hb : isGround b = true := by simp only [isGround, Bool.and_eq_true] at h; exact h.2
+      have hk : ∀ k : Nat, b.costN? m ((v, (GExpr.lit 0).eval e1 aenv + k) :: e1) aenv
+          = b.costN? m ((v, (GExpr.lit 0).eval e2 aenv + k) :: e2) aenv :=
+        fun _ ↦ ih hb m _ _ aenv
+      simp only [Circ.costN?, hk]
+
+private theorem cost_zero_add (a : Cost) : ({} : Cost) + a = a := by
+  cases a
+  show Cost.add {} _ = _
+  simp [Cost.add]
+
+/-- **A record parity costs its body once**, under the binder at `v = 0`, whatever its count,
+records and selection (`costN?`'s one-trip arm). -/
+theorem costN?_cifPar (m : Nat) (env : VarEnv) (aenv : ArrEnv) (v : String) (n c : GExpr)
+    (q : GPred) (b : Circ) :
+    (Circ.cifPar v n c q b).costN? m env aenv = b.costN? m ((v, 0) :: env) aenv := by
+  change (match some ({} : Cost), b.costN? m ((v, 0) :: env) aenv with
+    | some x, some y => some (x + y) | _, _ => none) = _
+  cases b.costN? m ((v, 0) :: env) aenv with
+  | none => rfl
+  | some y => simp [cost_zero_add]
+
+/-- ★ **The kept parity node costs its ground body once**, read at any environment — the column a
+resource row needs, with no table to unfold. -/
+theorem costN?_keptParity (m : Nat) (env : VarEnv) (aenv : ArrEnv) (v : String) (n c : GExpr)
+    (q : GPred) (b : Circ) (h : isGround (.cifPar v n c q b) = true) :
+    (Circ.cifPar v n c q b).costN? m env aenv = b.costN? m env aenv := by
+  rw [costN?_cifPar]
+  exact costN?_env_congr b (isGround_cifPar_parts h).2.2.2.2 m _ env aenv
 
 
 /-! ## THE GATE -/
 
 #print axioms litE_eval_congr
 #print axioms costN?_env_congr
+#print axioms costN?_cifPar
+#print axioms costN?_keptParity
 
 end FormalRV.QParamSpec.CostEnvCongr

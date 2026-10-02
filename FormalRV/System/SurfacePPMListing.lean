@@ -53,7 +53,7 @@ set_option maxRecDepth 20000
 /-- The compiler's duration table at surface distance `d`, in the printed form the VM parses.
 Every entry is `Compile.opHold d` at the corresponding opcode; see `surfaceHolds_is_opHold`. -/
 def surfaceHolds (d : Nat) : String :=
-  s!"# holds gate1q={Compile.opHold d (.gate1q 0)} gate2q={Compile.opHold d (.gate2q 0)} " ++
+  s!"holds gate1q={Compile.opHold d (.gate1q 0)} gate2q={Compile.opHold d (.gate2q 0)} " ++
   s!"measure={Compile.opHold d (.measure 0)} transit={Compile.opHold d (.transit 0)} " ++
   s!"request_ancilla={Compile.opHold d .requestAncilla} " ++
   s!"request_magic={Compile.opHold d (.requestMagic 0)} " ++
@@ -66,7 +66,7 @@ fails the build here rather than being discovered as a `ScheduleMismatch` months
 `request_magic=29` is the entry that is NOT `d`. -/
 theorem surfaceHolds_27 :
     surfaceHolds 27 =
-"# holds gate1q=1 gate2q=27 measure=27 transit=27 request_ancilla=1 request_magic=29 decode_syndrome=27 pauli_frame_update=1\n" := by
+"holds gate1q=1 gate2q=27 measure=27 transit=27 request_ancilla=1 request_magic=29 decode_syndrome=27 pauli_frame_update=1\n" := by
   rfl
 
 /-- ...and it really is `opHold`'s value at every opcode the header names, for EVERY `d` — so the
@@ -84,7 +84,7 @@ theorem surfaceHolds_is_opHold (d : Nat) :
 `react` is parsed and compared to nothing, and the factory count faults only in the unsafe direction
 (`check_provenance`'s asymmetry). -/
 def surfaceProvenance (d react F : Nat) : String :=
-  s!"# schedule d={d} react={react} factories={F}\n" ++ surfaceHolds d
+  s!"schedule d={d} react={react} factories={F}\n" ++ surfaceHolds d
 
 /-! ## §2. The artifact. -/
 
@@ -123,8 +123,8 @@ theorem surfaceListing_demoParallel :
       (fun q hq => by simp at hq; subst hq; exact dPair_compatible.1)
       (fun q hq => by simp at hq; subst hq; exact dPair_compatible.2.1)
       (fun q hq => by simp at hq; subst hq; exact dPair_compatible.2.2)) =
-"# schedule d=27 react=10 factories=1
-# holds gate1q=1 gate2q=27 measure=27 transit=27 request_ancilla=1 request_magic=29 decode_syndrome=27 pauli_frame_update=1
+"schedule d=27 react=10 factories=1
+holds gate1q=1 gate2q=27 measure=27 transit=27 request_ancilla=1 request_magic=29 decode_syndrome=27 pauli_frame_update=1
 @0 µs  measure  basis=0  [q[0], q[1]]
 @0 µs  measure  basis=0  [q[2], q[3]]
 @27 µs  decode_syndrome  rounds=27  [q[0], q[1]]

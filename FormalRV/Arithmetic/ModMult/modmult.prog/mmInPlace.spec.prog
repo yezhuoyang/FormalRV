@@ -1,0 +1,37 @@
+spec mmInPlace:
+  ∀ x < N .
+    requires   1 ≤ bits  ∧  0 < N  ∧  2 * N ≤ 2^bits
+               ∧  0 < ainv  ∧  ainv ≤ N  ∧  (a * ainv) % N = 1
+               ∧  (4 * bits) + 3 ≤ dim
+    assumes    {{ |0⟩_q[0] ⊗ |0⟩_q[1] ⊗ |0⟩_q[2]
+                    ⊗ |0⟩_q[3, (2 * bits) + 2 : 2) ⊗ |0⟩_q[4, (2 * bits) + 3 : 2)
+                    ⊗ |x⟩_q[(2 * bits) + 3, (3 * bits) + 3) }}
+    ensures    {{ |0⟩_q[0] ⊗ |0⟩_q[1] ⊗ |0⟩_q[2]
+                    ⊗ |0⟩_q[3, (2 * bits) + 2 : 2) ⊗ |0⟩_q[4, (2 * bits) + 3 : 2)
+                    ⊗ |(a * x) % N⟩_q[(2 * bits) + 3, (3 * bits) + 3) }}
+    outcomes   none
+    resource   { toffoli: Σ j < bits . ((nz((a * 2^j) % N) + nz((((N - ainv) % N) * 2^j) % N))
+                                          * (8 * bits)),
+                 t:        Σ j < bits . ((nz((a * 2^j) % N) + nz((((N - ainv) % N) * 2^j) % N))
+                                          * (56 * bits)),
+                 clifford: (3 * bits)
+                             + (Σ j < bits . (nz((a * 2^j) % N) * ((16 * bits) + 3
+                                  + (2 * popc(bits, (a * 2^j) % N))
+                                  + (4 * popc(bits, (2^bits) - N))
+                                  + (2 * popc(bits, (2^bits) - ((a * 2^j) % N))))))
+                             + (Σ j < bits . (nz((((N - ainv) % N) * 2^j) % N)
+                                  * ((16 * bits) + 3
+                                  + (2 * popc(bits, (((N - ainv) % N) * 2^j) % N))
+                                  + (4 * popc(bits, (2^bits) - N))
+                                  + (2 * popc(bits, (2^bits) - ((((N - ainv) % N) * 2^j) % N)))))),
+                 rot: 0, meas: 0,
+                 ops:      (3 * bits)
+                             + (Σ j < bits . (nz((a * 2^j) % N) * ((24 * bits) + 3
+                                  + (2 * popc(bits, (a * 2^j) % N))
+                                  + (4 * popc(bits, (2^bits) - N))
+                                  + (2 * popc(bits, (2^bits) - ((a * 2^j) % N))))))
+                             + (Σ j < bits . (nz((((N - ainv) % N) * 2^j) % N)
+                                  * ((24 * bits) + 3
+                                  + (2 * popc(bits, (((N - ainv) % N) * 2^j) % N))
+                                  + (4 * popc(bits, (2^bits) - N))
+                                  + (2 * popc(bits, (2^bits) - ((((N - ainv) % N) * 2^j) % N)))))) }

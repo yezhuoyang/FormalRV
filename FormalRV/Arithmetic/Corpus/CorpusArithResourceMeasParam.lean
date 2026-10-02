@@ -1,6 +1,6 @@
 /-
   FormalRV.Arithmetic.Corpus.CorpusArithResourceMeasParam — ★★★★★
-  **THE PARAMETRIC RESOURCE COLUMNS FOR `MeasuredAdder/30_MeasAdder.prog` — SEVEN ROWS
+  **THE PARAMETRIC RESOURCE COLUMNS FOR `MeasuredAdder/MeasAdder.prog` — SEVEN ROWS
   DISCHARGED, AND THE TWO AGGREGATE ROWS THAT `c9448205` LEFT BEHIND.**
 
   ## §0a ⚠⚠ WHY THIS FILE IS **NOT** `CorpusArithResourceMeas.lean`
@@ -21,7 +21,7 @@
   ## §0b ⚠ THE `CZ` DIAGNOSIS IS **NOT** NEW HERE — IT IS ALREADY IN THE `.prog`
 
   `c9448205` (2026-08-24 19:46) repaired the four leaf rows 7→9, 6→8, 8→10, 5→7 and wrote the
-  diagnosis into `30_MeasAdder.prog` itself as a comment block: that the blocks counted `CZ` as ONE
+  diagnosis into `MeasAdder.prog` itself as a comment block: that the blocks counted `CZ` as ONE
   gate, that the pricer charges THREE via `crzCost 0`, and that `crzCost` has its own filed defect
   `crzCost-undercounts-by-one-rotation`.  §4 below does not DISCOVER that; it MACHINE-CHECKS what
   that comment only asserts in prose, and it does so in a form that rules the alternatives OUT:
@@ -117,8 +117,8 @@ open FormalRV.QParam
 
 /-! ## §1 THE SOURCE — its own `prog_env`, a re-read of the same text, not a second source. -/
 
-prog_env mmG from "FormalRV/Examples/MeasAdder/30_MeasAdder.prog"
-qparmspec_defs mmGD from "FormalRV/Examples/MeasAdder/30_MeasAdder.prog"
+prog_env mmG from "FormalRV/Examples/MeasAdder/MeasAdder.prog"
+qparmspec_defs mmGD from "FormalRV/Examples/MeasAdder/MeasAdder.prog"
 
 /-! ## §2 THE LOOP CELLS -/
 
@@ -166,7 +166,7 @@ theorem gfp_rest_cell17 (k : Nat) (env : List (String × Nat)) :
 
 /-! ### §3a `finalCxCascade` — PARAMETRIC, `clifford = n`, one `cost_unrollAsc_const` -/
 
-qparmspec_def fccR from "FormalRV/Examples/MeasAdder/30_MeasAdder.prog" for "finalCxCascade"
+qparmspec_def fccR from "FormalRV/Examples/MeasAdder/MeasAdder.prog" for "finalCxCascade"
 
 /-- §3a.1 the parsed block, pinned.  ⚠ ANTI-DRIFT: edit the `.prog` and this `rfl` breaks. -/
 theorem fcc_resource_is_the_parse :
@@ -235,7 +235,7 @@ theorem fcc_refutes_eight_at_three (F : Nat) (c : Ctx)
 /-! ### §3b `gidneyForwardProp` — PARAMETRIC, the HEAD/REST loop, stated at `m = M+1`
      (the row's own `requires 1 ≤ m`, in the only form `elabAt` can act on). -/
 
-qparmspec_def gfpR from "FormalRV/Examples/MeasAdder/30_MeasAdder.prog" for "gidneyForwardProp"
+qparmspec_def gfpR from "FormalRV/Examples/MeasAdder/MeasAdder.prog" for "gidneyForwardProp"
 
 theorem gfp_resource_is_the_parse :
     gfpR.resource
@@ -316,7 +316,7 @@ theorem gfp_refutes_nine_at_three (F : Nat) (c : Ctx)
 /-! ### §3c `gidneyForward` — PARAMETRIC, `cost_seq` over §3b and one leaf, stated at `n = M+2`
      (the row's own `requires 2 ≤ n`). -/
 
-qparmspec_def gfwdR from "FormalRV/Examples/MeasAdder/30_MeasAdder.prog" for "gidneyForward"
+qparmspec_def gfwdR from "FormalRV/Examples/MeasAdder/MeasAdder.prog" for "gidneyForward"
 
 theorem gfwd_resource_is_the_parse :
     gfwdR.resource
@@ -444,7 +444,7 @@ theorem measure_charges_no_clifford (q s : GExpr) (env : List (String × Nat)) :
 
 /-! ### §5a `measANDNRelease` — `clifford 7`, and the 7 is itemised -/
 
-qparmspec_def manrR from "FormalRV/Examples/MeasAdder/30_MeasAdder.prog" for "measANDNRelease"
+qparmspec_def manrR from "FormalRV/Examples/MeasAdder/MeasAdder.prog" for "measANDNRelease"
 
 theorem manr_resource_is_the_parse :
     manrR.resource
@@ -506,7 +506,7 @@ theorem manr_refutes_the_pre_repair_five (F : Nat) (c : Ctx) :
 
 /-! ### §5b `gidneyMeasFirstRev` — `clifford 9` -/
 
-qparmspec_def gmfR from "FormalRV/Examples/MeasAdder/30_MeasAdder.prog" for "gidneyMeasFirstRev"
+qparmspec_def gmfR from "FormalRV/Examples/MeasAdder/MeasAdder.prog" for "gidneyMeasFirstRev"
 
 theorem gmf_resource_is_the_parse :
     gmfR.resource
@@ -556,7 +556,7 @@ theorem gmf_refutes_the_pre_repair_seven (F : Nat) (c : Ctx) :
 
 /-! ### §5c `gidneyMeasInteriorRev` — `clifford 10` -/
 
-qparmspec_def gmiR from "FormalRV/Examples/MeasAdder/30_MeasAdder.prog" for "gidneyMeasInteriorRev"
+qparmspec_def gmiR from "FormalRV/Examples/MeasAdder/MeasAdder.prog" for "gidneyMeasInteriorRev"
 
 theorem gmi_resource_is_the_parse :
     gmiR.resource
@@ -610,7 +610,7 @@ theorem gmi_refutes_the_pre_repair_eight (F : Nat) (c : Ctx) :
 definitionally at symbolic `i`; stating the row at `j+1` — which is what `requires 1 ≤ i` MEANS —
 makes it decide, and `gml_cost_at_zero_drops_a_CX` measures why the guard is load-bearing. -/
 
-qparmspec_def gmlR from "FormalRV/Examples/MeasAdder/30_MeasAdder.prog" for "gidneyMeasLastRev"
+qparmspec_def gmlR from "FormalRV/Examples/MeasAdder/MeasAdder.prog" for "gidneyMeasLastRev"
 
 theorem gml_resource_is_the_parse :
     gmlR.resource
@@ -670,7 +670,7 @@ theorem gml_refutes_the_pre_repair_six (F : Nat) (c : Ctx) :
 
 /-! ### §6a `gidneyMeasReverse` — declared `8*n − 3`, priced `10*n − 3` -/
 
-qparmspec_def gmrR from "FormalRV/Examples/MeasAdder/30_MeasAdder.prog" for "gidneyMeasReverse"
+qparmspec_def gmrR from "FormalRV/Examples/MeasAdder/MeasAdder.prog" for "gidneyMeasReverse"
 
 theorem gmr_resource_is_the_parse :
     gmrR.resource
@@ -813,7 +813,7 @@ theorem gmr_priced_is_the_sum_of_the_REPAIRED_leaves (n : Nat) (hn : 2 ≤ n) :
     ⚠ This is `measAdder`'s ENTIRE BODY, so the same `2n` shortfall stands on the program row too —
     which cannot be stated here, because a `program` block is not bound by `prog_env`. -/
 
-qparmspec_def gamR from "FormalRV/Examples/MeasAdder/30_MeasAdder.prog" for "gidneyAddMeasured"
+qparmspec_def gamR from "FormalRV/Examples/MeasAdder/MeasAdder.prog" for "gidneyAddMeasured"
 
 theorem gam_resource_is_the_parse :
     gamR.resource

@@ -1,0 +1,4 @@
+gadget ulAddrFlips[q: (2 * w) + 1](w, v):
+  for 0 ≤ k < w:
+    if (v >> ((w - 1) - k)) % 2 = 0:
+      X(1 + (2 * ((w - 1) - k)))

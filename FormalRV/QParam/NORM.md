@@ -4,7 +4,7 @@
 interpretations**. None arrived by a bad decision: each was a locally reasonable shortcut by
 someone who needed a property the existing path could not reach (`dSem` exists because
 `Circ.denote` erases `H`; `toEGate` exists because `dSem` did not fit; …). Two of them are now
-**proved to disagree** — `dSem_denote_diverge_at_cif`, `FormalRV/Audit/Gidney2025/TwoSemanticsBridge.lean`.
+**proved to disagree** — `dSem_denote_diverge_at_cif`, `FormalRV/Audit/Gidney2025/Semantic/Composition/TwoSemanticsBridge.lean`.
 The consequence is that *"the program is correct"* stopped being falsifiable: there is always some
 rail on which it is.
 

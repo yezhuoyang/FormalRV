@@ -1,0 +1,3 @@
+gadget wdCopyWindow[q: dim](w, yBase, j):
+  for 0 ≤ i < w:
+    CX(yBase + (j * w) + i, 1 + (2 * i))

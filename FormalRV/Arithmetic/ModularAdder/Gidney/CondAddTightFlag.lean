@@ -6,7 +6,7 @@
 
       hflagIdx : adder_n_qubits bits ≤ flagIdx      i.e.  3*bits + 2 ≤ flagIdx
 
-  and `70_Gidney2025.prog`'s `gLoop2Step` calls `conditionalAddPNC(n, 3*n+1, …)` — a width-`n`
+  and `Gidney2025.prog`'s `gLoop2Step` calls `conditionalAddPNC(n, 3*n+1, …)` — a width-`n`
   adder with its flag at `3*n+1`, ONE BELOW THE BOUND.  That is not an accident of the port: the
   flag IS `target_idx n`, the bit `l2fix` tests, so it necessarily sits inside the adder's
   DECLARED width even though the adder never touches it (`WellTypedTight`: the span is `3*n`).

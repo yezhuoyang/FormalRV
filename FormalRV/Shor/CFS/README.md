@@ -37,4 +37,4 @@ This README is an **index only**; the authoritative documents are:
 - **`../../Audit/Gidney2025/`** — the Gidney2025 *resource* audit (tallies, gap map, capstones).
 
 > Naming note: `Real`, `Faithful`, `Measured`, `Coherent`, `Ideal`, `Weld` in this folder are
-> load-bearing audit vocabulary — see the repo-root [`GLOSSARY.md`](../../../GLOSSARY.md).
+> load-bearing audit vocabulary — see the repo-root [`GLOSSARY.md`](../../../docs/reference/GLOSSARY.md).

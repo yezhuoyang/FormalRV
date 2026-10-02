@@ -1,0 +1,22 @@
+spec msuAddThenUnlookup:
+  ∀ mOut < 2^W . ∀ acc < 2^bits . ∀ wv < 2^bits . ∀ a < 2^w1 . ∀ y < 2^(2^w1) .
+    requires   0 < W  ∧  0 < bits  ∧  W = bits  ∧  0 < w1
+               ∧  (∀ k < 2^w1 . T[tOff + (k * 2^w2)] < 2^(2^w1))
+               ∧  (2 * (w1 + w2)) + 1 ≤ base  ∧  base + 2^w1 ≤ qStart
+               ∧  qStart + (2 * bits) + 1 ≤ dim
+               ∧  qStart + (2 * bits) + 1 ≤ cb  ∧  cb + W ≤ dim
+    assumes    {{ |0⟩_q[qStart] ⊗ |acc⟩_q[qStart + 1, qStart + (2 * bits) : 2)
+                    ⊗ |wv⟩_q[qStart + 2, qStart + (2 * bits) + 1 : 2) ⊗ |1⟩_q[0]
+                    ⊗ |a⟩_q[1 + (2 * w2), 1 + (2 * (w1 + w2)) : 2)
+                    ⊗ |0⟩_q[(2 * w2) + 2, (2 * (w1 + w2)) + 1 : 2)
+                    ⊗ |y⟩_q[base, base + 2^w1) }}
+    ensures    {{ |0⟩_q[qStart] ⊗ |(acc + wv) % 2^bits⟩_q[qStart + 1, qStart + (2 * bits) : 2)
+                    ⊗ |0⟩_q[qStart + 2, qStart + (2 * bits) + 1 : 2) ⊗ |1⟩_q[0]
+                    ⊗ |a⟩_q[1 + (2 * w2), 1 + (2 * (w1 + w2)) : 2)
+                    ⊗ |0⟩_q[(2 * w2) + 2, (2 * (w1 + w2)) + 1 : 2)
+                    ⊗ |y⟩_q[base, base + 2^w1) }}
+    outcomes   Pr[ c[cb, cb + W) = mOut ] = 1 / 2^W
+    resource   { toffoli: (2 * bits) + (W * skTof(w1, w2)),
+                 t: (14 * bits) + (7 * W * skTof(w1, w2)),
+                 clifford: (4 * bits) + (W * (skCliff(w1, w2, tOff) + 2)), rot: 0, meas: W }
+

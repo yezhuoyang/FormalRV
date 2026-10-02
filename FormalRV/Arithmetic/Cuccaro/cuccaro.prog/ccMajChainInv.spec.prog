@@ -1,0 +1,13 @@
+spec ccMajChainInv:
+  ∀ u < 2^n . ∀ v < 2^n .
+    requires   0 < n  ∧  base + (2 * n) + 1 ≤ dim
+    assumes    {{ |majWord(n, u, v, 0)⟩_q[base, base + (2 * n) : 2)
+                    ⊗ |xorN(n, u, v)⟩_q[base+1, base + (2 * n) : 2)
+                    ⊗ |carryAt(n, u, v, 0)⟩_q[base + (2 * n)] }}
+    ensures    {{ |0⟩_q[base] ⊗ |v⟩_q[base+1, base + (2 * n) : 2)
+                    ⊗ |u⟩_q[base+2, base + (2 * n) + 1 : 2) }}
+    outcomes   none
+    resource   { toffoli: n, t: 7 * n, clifford: 2 * n, rot: 0, meas: 0,
+                 depth: (2 * n) + 1, toffdepth: n, ops: 3 * n,
+                 qubits: (2 * n) + 1 }
+

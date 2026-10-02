@@ -18,9 +18,20 @@ open FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.CallFrame
 open FormalRV.QParamSpec.SeqBasisWriter
 open FormalRV.QParamSpec.BasisRail
+open Matrix
 
 theorem cellStep_iff_triple {dim : Nat} (C : BaseCom dim) (L M : List (Nat × Bool)) :
     CellStep dim C L M ↔ Triple (satCells dim L) C (satCells dim M) := Iff.rfl
+
+/-- Combine two fixed-cell assertions on the same matrix using their existing projectors. -/
+theorem satCells_append {dim : Nat} {L M : List (Nat × Bool)} {ρ : DensityMat dim}
+    (hL : satCells dim L ρ) (hM : satCells dim M ρ) : satCells dim (L ++ M) ρ := by
+  unfold satCells at *
+  rw [cellsProj_append, Matrix.conjTranspose_mul]
+  calc
+    _ = cellsProj dim L * (cellsProj dim M * ρ * (cellsProj dim M)ᴴ) *
+        (cellsProj dim L)ᴴ := by simp only [Matrix.mul_assoc]
+    _ = ρ := by rw [hM, hL]
 
 /-- A range writer only names wires strictly below its interpreted upper endpoint. -/
 theorem zeroRange_cell_bound (de : DefEnv) (fuel : Nat) (c : Ctx) (lo hi : SExpr)
@@ -48,6 +59,21 @@ theorem blockAt_of_cellStep {b : SpecBlock} {de : DefEnv} {fuel : Nat} {c : Ctx}
   have hout := h ρ ((satisfiesWriter_iff_satCells de fuel c dim wp hwp ρ).mp hin)
   have hp := (satisfiesWriter_iff_satCells de fuel c dim wq hwq _).mpr hout
   simpa only [AssertionHolds, postHolds, hE, Assertion.asWriter, hpost] using hp
+
+/-- Consume a proved parsed basis contract at the cell interface used by caller handoffs. -/
+theorem cellStep_of_blockAt {b : SpecBlock} {de : DefEnv} {fuel : Nat} {c : Ctx}
+    {dim : Nat} {C : BaseCom dim} {pre post : Assertion} {wp wq : Writer}
+    (hA : b.assumes = some pre) (hE : b.ensures = some post)
+    (hpre : pre.ket = .w wp) (hpost : post.ket = .w wq)
+    (hwp : isBasisWriter wp = true) (hwq : isBasisWriter wq = true)
+    (h : BlockAt b de fuel c dim C) :
+    CellStep dim C (writerCells de fuel c wp) (writerCells de fuel c wq) := by
+  intro ρ hρ
+  have hp := (satisfiesWriter_iff_satCells de fuel c dim wp hwp ρ).mpr hρ
+  have hq := h ρ (by
+    simpa only [AssertionHolds, postHolds, hA, Assertion.asWriter, hpre] using hp)
+  apply (satisfiesWriter_iff_satCells de fuel c dim wq hwq _).mp
+  simpa only [AssertionHolds, postHolds, hE, Assertion.asWriter, hpost] using hq
 
 /-- A canonical basis input determines the local contract when the pair action is local.
 The canonical-output fact is supplied by existing row or action proofs. -/
@@ -101,5 +127,8 @@ theorem block_of_basis_specTriple {b : SpecBlock} {de : DefEnv} {fuel : Nat} {c 
   obtain ⟨hL, hM, hcons, hloc, hcovered⟩ := hs hreq
   exact blockAt_of_basis_meets hA hE hpre hpost hwp hwq hpair
     hL hM hcons hloc hcovered (hm hM)
+
+#verify_clean satCells_append
+#verify_clean cellStep_of_blockAt
 
 end FormalRV.QParamSpec.Hoare

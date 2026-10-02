@@ -12,7 +12,7 @@
 
   Two facts here were found the hard way and are independent of any proof strategy:
 
-  * **THE PARSER EMITS ONE FLAT `.app` CHAIN.**  `10_DJ.qppm`'s H-loop body is fifteen statements
+  * **THE PARSER EMITS ONE FLAT `.app` CHAIN.**  `DJ.qppm`'s H-loop body is fifteen statements
     in a single right-nested chain — it does NOT group by rotation, however the source text is
     indented.  `dj_loop_body_is_hCellSymFlat` is `decide` against the parse and is what caught a
     transcription that four downstream sections had already been built on.
@@ -50,7 +50,7 @@ open FormalRV.PPM.Prog (PKind)
 a `QParamPPMAST` leaf and the `Circ` the compiler emits for it, pinned by `rfl` -- so they belong here
 and the semantics they sat next to does not. -/
 
-qppm_file_def djQppm from "FormalRV/Examples/DJ/10_DJ.qppm"
+qppm_file_def djQppm from "FormalRV/Examples/DJ/DJ.qppm"
 
 /-- The joint-axis `measP` leaf, with the data wire left as a parameter. -/
 def measP2Leaf (q : GExpr) : QParamPPMAST :=
@@ -175,7 +175,7 @@ emitter's; binding it could SHADOW a real `m[k]`).  So `m[0]` resolves to the me
 off by one would compile, and would condition each frame on the wrong outcome.
 
 ⚠ WHAT THIS IS NOT.  `quarterRotZSym` is the rotation as the SOURCE writes it, defined here.
-Connecting it to `10_DJ.qppm`'s actual parse is a separate `decide` pin, in the shape of
+Connecting it to `DJ.qppm`'s actual parse is a separate `decide` pin, in the shape of
 `PrimerMz.mzBody_is_mzP`. -/
 
 /-- One `Z`-axis quarter rotation, as the source program writes it. -/
@@ -286,7 +286,7 @@ def rotXCont (q : GExpr) (k : QParamPPMAST) : QParamPPMAST :=
           (.app (.cond ⟨.lit 1, CReg.m⟩ (.frameP [{ qubit := q, kind := PKind.x, reg := PReg.q }]))
                 k))))
 
-/-- ★★★★★★ **`10_DJ.qppm`'s LOOP BODY, AS THE PARSER BUILDS IT** — one flat chain, `Z ; X ; Z`.
+/-- ★★★★★★ **`DJ.qppm`'s LOOP BODY, AS THE PARSER BUILDS IT** — one flat chain, `Z ; X ; Z`.
 ★ The last rotation needs no continuation, so it IS `quarterRotZSym`. -/
 def hCellSymFlat (q : GExpr) : QParamPPMAST := rotZCont q (rotXCont q (quarterRotZSym q))
 
@@ -342,7 +342,7 @@ theorem hCellSymFlat_alloc (ab mb an off base : GExpr) (cm : CMap) (q : GExpr) :
 /-! ## §11 ★★★★★★ **THE FLAT CELL LOWERS, AND FOLDS INTO `hGadgetComEmitted`** -/
 
 set_option maxHeartbeats 1000000 in
-/-- ★★★★★ **`10_DJ.qppm`'s `nparH` GADGET IS A `for` OVER THE CELL, ON `q[base+i]`.**
+/-- ★★★★★ **`DJ.qppm`'s `nparH` GADGET IS A `for` OVER THE CELL, ON `q[base+i]`.**
 ⚠ THE FIFTEEN-STATEMENT BODY IS TOO BIG FOR THE DEFAULT BUDGET — `decide` and `rfl` both time out
 at 200k heartbeats walking `find?` over twelve gadgets.  The pin is real; only the budget was
 wrong. -/

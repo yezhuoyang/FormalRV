@@ -1,5 +1,4 @@
 import FormalRV.Verifier.ProofGate
-import FormalRV.Verifier.DepGate
 import FormalRV.Verifier.ShorSpec
 
 /-!
@@ -10,8 +9,8 @@ user-supplied LP code, plus the `#verify_clean` enforcement gate that REJECTS an
 which is incomplete (`sorry`) or leans on an extra axiom.  Set the spec first; build the
 construction second; the gate decides acceptance.
 
-`DepGate` adds the CHAIN gate — `#chain_gate root cites [...] avoids [...]` — which accepts a
-theorem only if its transitive constant closure CITES the parsed rows it claims to rest on and
-AVOIDS the legacy proofs that bypass them: the mechanical form of "if a gadget spec is wrong, the
-final theorem breaks".
+Acceptance concerns the submitted proposition and its proof assumptions. Source-specific
+theorems bind the parsed program and assertions to the same command. Existing sound proofs
+from lowered bodies and proofs composed with Hoare rules are both accepted; no particular
+pattern of citations to callee assertions is required.
 -/

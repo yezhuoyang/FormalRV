@@ -1,0 +1,10 @@
+gadget phPhaseWalkSkeleton[q: dim](d, i, parent):
+  if d != 0:
+    X(1 + (2 * i))
+    CCX(parent, 1 + (2 * i), (2 * i) + 2)
+    X(1 + (2 * i))
+    phPhaseWalkSkeleton(d - 1, i + 1, (2 * i) + 2) @ id()
+    CX(parent, (2 * i) + 2)
+    phPhaseWalkSkeleton(d - 1, i + 1, (2 * i) + 2) @ id()
+    CCX(parent, 1 + (2 * i), (2 * i) + 2)
+

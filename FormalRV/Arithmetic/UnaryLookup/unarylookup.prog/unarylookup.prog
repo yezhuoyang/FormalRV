@@ -1,0 +1,12 @@
+use ../Cuccaro/cuccaro.prog
+
+params  w, W
+
+arrays  T
+
+define andPrefix(0, a)   = bit(a, 0)
+define andPrefix(k+1, a) = andPrefix(k, a) * bit(a, k + 1)
+define andWord(n, a)     = Σ k < n . andPrefix(k, a) * 2^k
+
+define eqAt(a, v)        = cmpGE(a, v) * cmpGE(v, a)
+

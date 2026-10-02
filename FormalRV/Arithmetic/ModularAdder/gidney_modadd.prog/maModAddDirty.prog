@@ -1,0 +1,5 @@
+gadget maModAddDirty[q: max(3*bits + 5, flag + 1)](bits, N, cst, flag):
+  maAddConst(bits + 1, cst) @ id()
+  maSubConst(bits + 1, N) @ id()
+  maCopyFlag(bits, flag) @ id()
+  maCondAdd(bits + 1, N, flag) @ id()

@@ -13,7 +13,7 @@
   disjointness, and the fold invariant — all of it arithmetic about `runBase/P/pieceLen`, none of it
   about a gadget table or a paper.
 
-  ★ WHY SHARED: `60_GE2021.prog`'s `gRunwayAdd` and `80_CainXu2026.prog`'s `qclaRunwayAddC` use the
+  ★ WHY SHARED: `GE2021.prog`'s `gRunwayAdd` and `CainXu2026.prog`'s `qclaRunwayAddC` use the
   SAME layout — only the per-piece adder differs (Cuccaro vs carry-lookahead).  §1–§2 below are
   stated about an ARBITRARY per-piece `Gate` family with a frame hypothesis, so the QCLA row can
   reuse them the day `qclaCarry` closes.  §3 instantiates at the relocated Cuccaro adder.

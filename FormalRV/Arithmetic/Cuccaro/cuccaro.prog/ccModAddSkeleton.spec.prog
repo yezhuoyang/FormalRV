@@ -1,0 +1,21 @@
+spec ccModAddSkeleton:
+  ∀ x < N .
+    requires   0 < bits  ∧  0 < N  ∧  (2 * N) ≤ 2^bits  ∧  cst < N
+               ∧  base + (2 * bits) + 1 ≤ dim  ∧  flag < dim
+               ∧  flag ≠ base  ∧  flag ≠ base + (2 * bits)
+               ∧  (∀ i < bits . flag ≠ base + (2 * i) + 1)
+               ∧  (∀ i < bits . flag ≠ base + (2 * i) + 2)
+    assumes    {{ |0⟩_q[base] ⊗ |x⟩_q[base+1, base + (2 * bits) : 2)
+                    ⊗ |0⟩_q[base+2, base + (2 * bits) + 1 : 2) ⊗ |0⟩_q[flag] }}
+    ensures    {{ |0⟩_q[base] ⊗ |x + cst⟩_q[base+1, base + (2 * bits) : 2)
+                    ⊗ |0⟩_q[base+2, base + (2 * bits) + 1 : 2)
+                    ⊗ |cmpGE(x + cst, N)⟩_q[flag] }}
+    outcomes   none
+    resource   { toffoli: 4 * bits, t: 28 * bits,
+                 clifford: (8 * bits) + 1 + (2 * popc(bits, cst))
+                           + (2 * popc(bits, 2^bits - N)),
+                 rot: 0, meas: 0,
+                 ops: (12 * bits) + 1 + (2 * popc(bits, cst))
+                      + (2 * popc(bits, 2^bits - N)),
+                 qubits: (2 * bits) + 2 }
+

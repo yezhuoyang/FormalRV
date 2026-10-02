@@ -1,5 +1,5 @@
 /-
-  FormalRV.QParamSpec.QParamExpr — **`FormalRV/QParamSpec/QParam/00_GRAMMAR.md` §1's NUMERIC TOWER AND §2's LOGIC, AS DATA.**
+  FormalRV.QParamSpec.QParamExpr — **`FormalRV/QParamSpec/QParam/GRAMMAR.md` §1's NUMERIC TOWER AND §2's LOGIC, AS DATA.**
 
   ## WHY THIS TYPE EXISTS, AND WHY IT IS NOT A SECOND RAIL
 
@@ -76,7 +76,7 @@ structure Ctx where
 
   ⚠⚠ AN EARLIER REVISION COMPUTED THIS AS `toN (lookupVar "rec")`, i.e. it GUESSED that the record
   base is whatever variable is called `rec`.  That is FALSE of the very first lane that has one:
-  `FormalRV/Examples/DJ/DJ.prog` declares `program[q: rec + n, c: n]`, so DJ's records start at
+  `FormalRV/Examples/DJ/DJLegacy.prog` declares `program[q: rec + n, c: n]`, so DJ's records start at
   `rec + n` and `FormalRV/QParamSpec/DJ.lean:170` says so outright (`djRecBase := djRec + djN`, with a
   standing warning to "use `djRecBase`, never `djRec`, wherever a WIRE is meant").  Under the guess,
   DJ's `c[0,n)` named wires `[rec, rec+n)` — the PADDING band, not the records.
@@ -118,7 +118,7 @@ noncomputable def toN (z : ℂ) : ℕ := (toI z).toNat
 @[simp] theorem toI_natCast (n : ℕ) : toI ((n : ℂ)) = (n : ℤ) := by
   simp [toI]
 
-/-! ## §1 COMPARISONS — `00_GRAMMAR.md` §2, non-associative -/
+/-! ## §1 COMPARISONS — `GRAMMAR.md` §2, non-associative -/
 
 inductive CmpOp where
   | eq | ne | lt | le | gt | ge
@@ -146,7 +146,7 @@ comparisons are on integer-valued expressions — the grammar says so, and the c
   | .gt, a, b => b < a
   | .ge, a, b => b ≤ a
 
-/-- ★★★ **THE SAME OPERATORS, AT THE REAL SORT.**  `00_GRAMMAR.md` §3 is SORT-STRATIFIED: a
+/-- ★★★ **THE SAME OPERATORS, AT THE REAL SORT.**  `GRAMMAR.md` §3 is SORT-STRATIFIED: a
 comparison means the same thing at ℕ, ℤ and ℝ.  `CmpOp.rel` floors to ℤ, which is right for an
 index or a width and CATASTROPHIC for a PROBABILITY.
 
@@ -167,7 +167,7 @@ below `1` floors to `0`, so Grover's `outcomes Pr[c[0,n) = s] = groverProb(n,k)`
 inductive Space where | q | c
   deriving Repr, DecidableEq, Inhabited, Lean.ToExpr
 
-/-! ## §2 THE EXPRESSION TOWER — `00_GRAMMAR.md` §1, one constructor per row -/
+/-! ## §2 THE EXPRESSION TOWER — `GRAMMAR.md` §1, one constructor per row -/
 
 /-- `QParamSpec` expressions.  ⚠ Every operator is EXACT; the only rounding in the language is at the
     three integer leaves and at `//`, `%`, `>>`, each of which is a SEPARATE constructor from its
@@ -227,13 +227,13 @@ inductive SExpr where
   /-- a `define` call, `f(e₁, …, eₙ)`. -/
   | app   (f : String) (args : List SExpr)
   /-- ★★ a FUNCTION-VALUED `define`, applied: `f(e₁, …, eₙ)(x)`.
-      `20_Grover.prog:19` writes `define grvMark(s, α)(x) = α(x) - 2 * grvDelta(x, s) * α(s)`,
+      `Grover.prog:19` writes `define grvMark(s, α)(x) = α(x) - 2 * grvDelta(x, s) * α(s)`,
       and `{{ Σ x < 2^n . grvMark(s, α)(x) * (…) }}` applies it.  ⚠ The second parameter list is
       NOT sugar for a longer first one: the corpus passes an AMPLITUDE FAMILY in the first list and
       an INDEX in the second, so flattening them would put an amplitude where an index is read. -/
   | appFun (f : String) (args : List SExpr) (x : SExpr)
   /-- ★★ **A BAND, READ AS A VALUE** — `c[lo, hi)` / `c[lo, hi : s)` / `c[e]` in an EXPRESSION
-      position, LSB-first (§6).  `70_Gidney2025` writes
+      position, LSB-first (§6).  `Gidney2025` writes
       `c[mBase, mBase + stride*width : stride) = mr` inside a `requires`, so a band is not only a
       writer target; it is also a number.
 
@@ -300,7 +300,7 @@ where
       .iteCmp op (go fuel v r l) (go fuel v r rr) (go fuel v r a) (go fuel v r b)
 
 
-/-! ## §3 LOGIC — `00_GRAMMAR.md` §2 -/
+/-! ## §3 LOGIC — `GRAMMAR.md` §2 -/
 
 /-- `QParamSpec` propositions.  ⚠ Supersedes `FormalRV/QParamSpec/Core/SpecAst.lean`'s `SProp`, which is the same
     shape over the wrong-sorted `GExpr` and has no `∀α`. -/
@@ -506,7 +506,7 @@ noncomputable def SProp'.holds (de : DefEnv) (fuel : ℕ) : Ctx → SProp' → P
 
 /-! ## §4a ★★★★★★ THE GUARD A `requires` PUTS ON THE BLOCK'S OTHER COLUMNS
 
-⚠⚠ **WHY THE ANTECEDENT AND NOT THE WHOLE `requires`.**  `50_Shor.prog`'s `spec shor` opens
+⚠⚠ **WHY THE ANTECEDENT AND NOT THE WHOLE `requires`.**  `Shor.prog`'s `spec shor` opens
 `∀ r < N .` and its `requires` is `BasicSetting(a,r,N,m,bits) → …` — an IMPLICATION, because the
 2026-08-25 repair (`ProgramRow` §11) moved `BasicSetting` into the antecedent to stop `pre` being
 unsatisfiable.  That repair is correct for `pre`, and it makes `requires` USELESS as a guard: at a

@@ -1,0 +1,4 @@
+gadget msuAddThenUnlookup[q: dim, c: cb + W](W, bits, qStart, w1, w2, base, tOff, cb):
+  ccAdder(bits, qStart) @ id()
+  msuMeasWordUncompute(W, qStart + 2, 2, w1, w2, base, tOff, cb) @ id()
+

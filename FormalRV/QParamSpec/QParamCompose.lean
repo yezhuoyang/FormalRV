@@ -136,7 +136,7 @@ THEIR RULES.**  This one did not.  `Gidney2025/ResourceProof.lean` §7 BLOCKER C
 `cliffU3`, `cxTable`, `czVent`) and says to start from `ResourceSumOver` / `resourceSumOver_of_scale`
 / `SpecCost.unrollAscSum`.  Those DO exist and ARE the right frame — but the ONE side-condition
 producer this tree had for them, `Corpus/Rail.lean`'s `resourceSumOver_of_sum_line`, **cannot reach
-a single one of the ten.**  Two independent reasons, both measured against `70_Gidney2025.prog`:
+a single one of the ten.**  Two independent reasons, both measured against `Gidney2025.prog`:
 
 1. **THE COMPOSITE'S LINE IS AN `.app`, NOT A `.sum`.**  `resourceSumOver_of_sum_line`'s `hmem`
    demands `e = SExpr.sum v bd bo` *syntactically*.  `gLoop2`'s line is
@@ -658,7 +658,7 @@ theorem unrollAscSum_fires_at_a_varying_cell (de : DefEnv) (c : Ctx)
 side; the `decide`s are on the ℕ side only, where they cross-check the closed form.
 
 ⚠ **AND THE SUBJECT IS NOT A FICTION.**  `toffL2Defn` below is the MEASURED parse: it was `#eval`'d
-out of `qparmspec_defs … "FormalRV/Audit/Gidney2025/70_Gidney2025.prog"` on 2026-08-24 and is
+out of `qparmspec_defs … "FormalRV/Audit/Gidney2025/Gidney2025.prog"` on 2026-08-24 and is
 constructor-for-constructor what the parser produces for line 129,
 
     define toffL2(DW, clW) = Σ u < DW - clW . (2*(DW - 1 - u) - 1)
@@ -666,9 +666,9 @@ constructor-for-constructor what the parser produces for line 129,
 (`a-tally-is-not-a-text-and-a-selftest-can-test-a-fiction`).  It is duplicated here rather than
 imported because `Audit/Gidney2025/ResourceProof.lean` is DOWNSTREAM of this file — the pin that
 makes the duplication honest is `toffL2_matches_paper_closed_form`, which checks the Σ against the
-closed form `(D-cl)*(D+cl-2)` that `70_Gidney2025.prog:378` declares for `gLoop2`. -/
+closed form `(D-cl)*(D+cl-2)` that `Gidney2025.prog:378` declares for `gLoop2`. -/
 
-/-- ⚠ THE MEASURED PARSE of `70_Gidney2025.prog:129`; see §Vb's header. -/
+/-- ⚠ THE MEASURED PARSE of `Gidney2025.prog:129`; see §Vb's header. -/
 def toffL2Defn : Defn :=
   { params := ["DW", "clW"]
   , body := .sum "u" (.sub (.var "DW") (.var "clW"))
@@ -728,7 +728,7 @@ private theorem sum_odd_shifted (q : Nat) : ∀ m : Nat,
   | succ p ih => rw [Finset.sum_range_succ, ih]; ring
 
 /-- ★★★ **THE POSITIVE FAITHFULNESS TEST — A MATCHING CLOSED FORM AT EVERY WIDTH.**
-    `70_Gidney2025.prog:378` declares `gLoop2`'s total as `(D-cl)*(D+cl-2)`; that IS the Σ.
+    `Gidney2025.prog:378` declares `gLoop2`'s total as `(D-cl)*(D+cl-2)`; that IS the Σ.
     ★ The attribution ladder's positive test: not a ratio at one width but an EQUALITY at all. -/
 theorem toffL2_matches_paper_closed_form (D cl : Nat) (hcl : 1 ≤ cl) (hD : cl ≤ D) :
     (∑ i ∈ Finset.range (D - cl), (2*(D - 1 - i) - 1)) = (D - cl) * (D + cl - 2) := by

@@ -1,0 +1,3 @@
+gadget wdWindowedMulCircuit[q: dim](w, bits, numWin, tOff):
+  wdWindowedMul(w, bits, bits, 1 + (2 * w), 1 + (2 * w) + (2 * bits) + 1, numWin, tOff) @ id()
+

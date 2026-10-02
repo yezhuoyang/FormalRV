@@ -89,7 +89,7 @@ def _root_.FormalRV.Symbolic.NExpr.avoidsVar (v : String) : FormalRV.Symbolic.NE
   --   known statically, so a `v` occurring anywhere can be read.
   | .ifLt x y a b =>
       FormalRV.Symbolic.NExpr.avoidsVar v x && FormalRV.Symbolic.NExpr.avoidsVar v y && FormalRV.Symbolic.NExpr.avoidsVar v a && FormalRV.Symbolic.NExpr.avoidsVar v b
-  -- ⚠ A RECORD BAND (`GExpr.recBand`, `00_GRAMMAR.md` §7) reads all three of its index
+  -- ⚠ A RECORD BAND (`GExpr.recBand`, `GRAMMAR.md` §7) reads all three of its index
   --   expressions — `lo` and `stride` place every bit and `hi` fixes how many there are — so
   --   "avoids" is again forced to mean avoiding all of them.
   | .recBand lo hi st =>

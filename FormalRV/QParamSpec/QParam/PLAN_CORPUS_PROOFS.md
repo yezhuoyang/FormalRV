@@ -1,8 +1,8 @@
 # CORPUS PROOF PLAN — every gadget spec in `FormalRV/QParamSpec/QParam/`, bound and proved
 
-**Scope, as set by the owner 2026-08-22:** the five exercise corpora — `01_primer`, `10_DJ`,
-`20_Grover`, `30_MeasAdder`, `40_Lookup`, `50_Shor`. The two Gidney corpora (`60_GE2021`,
-`70_Gidney2025`) are **out of scope for this pass**.
+**Scope, as set by the owner 2026-08-22:** the five exercise corpora — `primer`, `DJ`,
+`Grover`, `MeasAdder`, `Lookup`, `Shor`. The two Gidney corpora (`GE2021`,
+`Gidney2025`) are **out of scope for this pass**.
 
 **The law for every row below.** A row is DONE only when the Lean obligation *is* the parse of the
 block named here — a `qparmspec_def` constant read out of this file — and the theorem discharging it
@@ -11,7 +11,7 @@ beside the block does **not** close the row.
 
 ## Starting state, measured 2026-08-22
 
-* All six files **parse**: 75 blocks (63 unique; `10_DJ` inherits `01_primer`'s 12 through `use`).
+* All six files **parse**: 75 blocks (63 unique; `DJ` inherits `primer`'s 12 through `use`).
 * Every block has `assumes`, `ensures`, a `resource` line and a resolved `qWidth`.
 * **Zero blocks are bound to Lean.** `grep qparmspec_def … QParam/` returns one docstring and no
   call site. The corpus has never been read by a proof.
@@ -21,11 +21,11 @@ which is a *different* corpus with different (weaker) spec text.
 
 ## Order of work, and why
 
-1. **`01_primer` (12)** — the shared vocabulary. `10_DJ` `use`s it, and `MAJ`/`qubitSwap`/`nparH`
-   recur verbatim in `50_Shor`. Proving these first is the largest reuse in the file set.
-2. **`10_DJ` (1 new)** — `dj` only; its other 12 are `01_primer`'s.
-3. **`20_Grover` (8)**, **`30_MeasAdder` (13)**, **`40_Lookup` (3)**.
-4. **`50_Shor` (26)** — last, and the one with a known defect (§Defects).
+1. **`primer` (12)** — the shared vocabulary. `DJ` `use`s it, and `MAJ`/`qubitSwap`/`nparH`
+   recur verbatim in `Shor`. Proving these first is the largest reuse in the file set.
+2. **`DJ` (1 new)** — `dj` only; its other 12 are `primer`'s.
+3. **`Grover` (8)**, **`MeasAdder` (13)**, **`Lookup` (3)**.
+4. **`Shor` (26)** — last, and the one with a known defect (§Defects).
 
 Within a file: leaf cells before composites, so each composite's `ensures` can be chained by
 `SpecTriple.seq` / `.seqWriter` rather than re-proved.
@@ -33,7 +33,7 @@ Within a file: leaf cells before composites, so each composite's `ensures` can b
 ## §Defects — found while planning, fix before proving the affected rows
 
 **D1. `modMulMCP` / `modMulInPlace` width is 3 qubits short of the proved instance.**
-`50_Shor.prog:101,120` both declare `q: 4*bits + 3`. The in-tree proof
+`Shor.prog:101,120` both declare `q: 4*bits + 3`. The in-tree proof
 `modMultInPlaceShor_MultiplyCircuitProperty`
 (`FormalRV/Arithmetic/ModMult/ShorOracle/Correctness.lean:89`) concludes at
 `multBits + adder_n_qubits (bits+1) + 1`, and `adder_n_qubits n = 3n+2`, giving
@@ -56,7 +56,7 @@ its top band exactly at the declared width with no room for D1's `+3`.
 
 Legend — `∀…` binders the block opens with; `A`/`E` assumes/ensures; `Rn` resource keys.
 
-### `01_primer` — 12
+### `primer` — 12
 | # | unit | binders | cols | status |
 |---|---|---|---|---|
 | 1 | `probe` | u, v | A E R9 | OPEN |
@@ -72,10 +72,10 @@ Legend — `∀…` binders the block opens with; `A`/`E` assumes/ensures; `Rn` 
 | 11 | `gadgetPaper` | α | A E R6 | OPEN |
 | 12 | `djOracle` | x | A E R8 | OPEN |
 
-### `10_DJ` — 1 new
+### `DJ` — 1 new
 | 13 | `dj` | — | A E R9 | OPEN |
 
-### `20_Grover` — 8
+### `Grover` — 8
 | 14 | `groverProgram` | — | A E R10 | OPEN |
 | 15 | `groverIterate` | α | A E R9 | OPEN |
 | 16 | `groverDiffusion` | α | A E R10 | OPEN |
@@ -85,7 +85,7 @@ Legend — `∀…` binders the block opens with; `A`/`E` assumes/ensures; `Rn` 
 | 20 | `andChainRev` | x, y | A E R10 | OPEN |
 | 21 | `groverStep` | α | A E R9 | OPEN |
 
-### `30_MeasAdder` — 13
+### `MeasAdder` — 13
 | 22 | `measAdder` | a, b | A E R10 | OPEN |
 | 23 | `gidneyAddMeasured` | x | A E R10 | OPEN |
 | 24 | `gidneyForward` | x | A E R10 | OPEN |
@@ -100,12 +100,12 @@ Legend — `∀…` binders the block opens with; `A`/`E` assumes/ensures; `Rn` 
 | 33 | `gidneyMeasFirstRev` | x | A E R10 | OPEN |
 | 34 | `measANDNRelease` | x | A E R10 | OPEN |
 
-### `40_Lookup` — 3
+### `Lookup` — 3
 | 35 | `lookup` | y, α | A E R8 | OPEN |
 | 36 | `unaryQROMCoh` | y, α | A E R8 | OPEN |
 | 37 | `unaryQROMSegCoh` | y, u, α | A E R8 | OPEN |
 
-### `50_Shor` — 26
+### `Shor` — 26
 | 38 | `shor` | r | A E R6 | OPEN |
 | 39 | `nparH` | — | A E R9 | OPEN |
 | 40 | `modMulMCP` | u | A E R6 | **BLOCKED on D1/D2** |

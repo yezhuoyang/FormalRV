@@ -405,7 +405,7 @@ def parseProgram (src : String) :
       -- ★ FLAT, AND THAT IS FORCED.  `logicalLines` TRIMS every line, so this reader cannot see
       --   indentation and `File.lean`'s BLOCK form (`… with anc[lo,hi):` + indented body) is
       --   unreadable here.  The flat form is what both readers can agree on — the same choice
-      --   `merge` already made, and `12_loop_seam.qec:38` writes one.
+      --   `merge` already made, and `loop_seam.qec:38` writes one.
       -- ⚠ PER-FACTOR AXIS, no `commonAxis`: matches `File.targetAt` exactly.  Two readers that
       --   disagree about one text is a defect in itself.
       -- ⚠ `k` IS DELIBERATELY NOT CHECKED HERE — this reader's own header states that a merged

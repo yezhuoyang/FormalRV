@@ -1,0 +1,10 @@
+spec maSubConst:
+  ∀ x < 2^bits .
+    requires   2 ≤ bits  ∧  N ≤ 2^bits  ∧  (3 * bits) + 2 ≤ dim
+    assumes    {{ |0⟩_q[0, 3*bits : 3) ⊗ |x⟩_q[1, 3*bits + 1 : 3) ⊗ |0⟩_q[2, 3*bits + 2 : 3) }}
+    ensures    {{ |0⟩_q[0, 3*bits : 3) ⊗ |(x + ((2^bits) - N)) % 2^bits⟩_q[1, 3*bits + 1 : 3)
+                    ⊗ |0⟩_q[2, 3*bits + 2 : 3) }}
+    outcomes   none
+    resource   { toffoli: 2 * bits, t: 14 * bits, clifford: addCliff(bits, (2^bits) - N),
+                 rot: 0, meas: 0, ops: addOps(bits, (2^bits) - N) }
+
