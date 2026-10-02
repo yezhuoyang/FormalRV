@@ -28,7 +28,7 @@ audit.  It is not.
      factory.py gates.py stats.py certificate.py check_certificate.py report.py tui.py cli.py
      It has its OWN error type (`VMErrorKind`, a typed enum) and its own program format
      (`DEVICE-PROGRAM 1.0`, eight opcodes, no loops).  ~4,300 lines.  Nothing in the parametric VM
-     imports it, and no figure in `SYSTEM_MODEL_ASSUMPTIONS.md` comes from it.
+     imports it, and no figure in `docs/design/SYSTEM_MODEL_ASSUMPTIONS.md` comes from it.
 
 ⚠ WHY THIS IS DECLARED RATHER THAN FIXED BY MOVING FILES.  Relocating the legacy engine to
 `ftq_vm/legacy/` is the right end state and is NOT done here: most of the 188 legacy tests import it

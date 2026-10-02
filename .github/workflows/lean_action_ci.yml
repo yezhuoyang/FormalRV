@@ -11,6 +11,10 @@ jobs:
 
     steps:
       - uses: actions/checkout@v5
+      - name: System example machine inputs and specification coverage
+        run: |
+          python3 -m unittest discover -s scripts/tests -p test_sysprog_specs.py
+          python3 scripts/check_sysprog_specs.py
       # R1-R3: QEC demand layer never imports System/Shor/Audit.
       # R10-R11: the Contract L0-L6 hierarchy -- no upward import, L0-L2 outward
       # purity. Self-tests its own rules first, so a pass means teeth, not silence.
@@ -63,8 +67,8 @@ jobs:
       # before printing a verdict (8 must REFUSE, or the suite has no teeth), then re-asserts a
       # 4-block CALIBRATION set of hand-found defects, then policies the `QDIM_CORNER` baseline --
       # a stale entry there is a REFUSAL, not a silent pass. Measured teeth: restored to
-      # `3d31d47c^` it refuses 5 of `70_Gidney2025.prog`; to `ddd85dbc^` it refuses
-      # `60_GE2021.prog`'s `unaryQROMSegCoh` AND reports the baseline stale.
+      # `3d31d47c^` it refuses 5 of `Gidney2025.prog`; to `ddd85dbc^` it refuses
+      # `GE2021.prog`'s `unaryQROMSegCoh` AND reports the baseline stale.
       - name: record slot vs data band (a slot is a WIRE; `checkFile` cannot see this)
         run: python3 scripts/check_record_slot_disjoint.py
       # ★★ THE ANTI-VACUITY WITNESS FOR `spec gidney2025` IS A POINT THE BLOCK MUST PERMIT.
@@ -88,6 +92,13 @@ jobs:
           # at 2 workers (2 x 8 GB) — default (~4 on a 4-vCPU runner) can exceed RAM
           # when several monolith modules build simultaneously.
           LEAN_NUM_THREADS: 2
+      - name: Machine unit parser and all example specification readback
+        env:
+          LEAN_NUM_THREADS: 2
+        run: |
+          lake build FormalRV.QParamSpecSys.MachineUnitsTests FormalRV.QParamSpecSys.AuthoredResourceSpec
+          lake build FormalRV.QParamSpecSys.NamedResourceSpecTests
+          lake env lean --run scripts/CheckExampleSysSpecs.lean
       # THE `.prog` FILES ARE THE AUTHORITATIVE TEXT OF THE FIVE PARAMETRIC PROGRAMS, and this
       # is the step that makes that true rather than aspirational: it re-checks that each file
       # still parses to its canonical Lean term AND that every gadget block in it still equals
@@ -96,7 +107,7 @@ jobs:
       # ⚠⚠ IT MUST BE `lake env lean`, NOT `lake build`, AND THAT IS MEASURED, NOT STYLISTIC.
       # Lake's dependency tracking follows IMPORTS; a `.prog` edit does NOT invalidate
       # `FormalRV.QParamSpec.ParserCheck`'s olean, so `lake build` REPLAYS a stale green. Tested: edit
-      # DJ.prog so its oracle gadget genuinely differs, `lake build FormalRV.QParamSpec.ParserCheck` stays
+      # DJLegacy.prog so its oracle gadget genuinely differs, `lake build FormalRV.QParamSpec.ParserCheck` stays
       # green at 11 jobs. `include_str` does NOT fix this. Direct elaboration has no olean to
       # replay, so it cannot go stale — verified red (exit 1, "GADGET definitions differ") on the
       # drifted file and green on the restored one.
@@ -118,7 +129,7 @@ jobs:
       # The prober above carries its OWN hand transcription of the 44 conjuncts, so a `.prog` edit
       # leaves it reporting the old answer. `ResourceWitnessAdmissible.lean` states
       # `SProp'.holds gAdmDefs 64 gAdmCtx gAdmTopReq.requires` -- the subject is the SProp' the
-      # module reads off `70_Gidney2025.prog` through its own `qparmspec_def`, so a conjunct that
+      # module reads off `Gidney2025.prog` through its own `qparmspec_def`, so a conjunct that
       # changes value at the witness makes the theorem fail to elaborate.
       #
       # !! `lake env lean`, NOT `lake build`, FOR THE SAME MEASURED REASON AS THE TWO STEPS ABOVE:
@@ -127,7 +138,7 @@ jobs:
       # no olean to replay. `FormalRV/Audit.lean` imports the module as well, so `lake build`
       # still reaches it -- that import is for coverage, this step is for freshness.
       - name: gidney2025 `requires` holds at its witness (the PARSE, not a transcription)
-        run: lake env lean FormalRV/Audit/Gidney2025/ResourceWitnessAdmissible.lean
+        run: lake env lean FormalRV/Audit/Gidney2025/Resource/Logical/Witnesses/ResourceWitnessAdmissible.lean
       # ★★ ONE GRAMMAR.  `FormalRV/QParamSpec/Parser.lean` is the only concrete syntax for `Circ`, and the
       # legacy dialect it replaced (`..<`, `at offset`, `forH`, `for k = n-1 down to 0`,
       # `if c[q]:`, `measure(q) -> c[k]`, `prims`) has no production left. This step refuses a
@@ -140,7 +151,7 @@ jobs:
       # above exist: their real inputs are `FormalRV/System/Exercises/*.sysprog`, and a listing is
       # neither a source hash Lake tracks nor an import, so an edited artifact REPLAYS a stale green
       # olean. Both files carry the warning in their own headers ("THE STALENESS TRAP"), and it has
-      # already bitten once in this tree: `#sys_roundtrip` on `90_PhysExtraction_d3.sysprog` was red
+      # already bitten once in this tree: `#sys_roundtrip` on `PhysExtraction_d3.sysprog` was red
       # against the working text while `lake build` reported the module green from cache.
       # ⇒ These run AFTER lean-action on purpose: the build populates the deps, this re-elaborates
       #   the two modules whose input lake cannot see.
@@ -166,3 +177,22 @@ jobs:
       # a coincidence between two computations.  41 `#verify_clean` acceptances, 0 rejections.
       - name: .sysprog lower-bound meta-theorems (cache-proof)
         run: lake env lean FormalRV/QParamSpecSys/BoundsProofs.lean
+      - name: Compiled ZZ program upper and lower resource bounds (cache-proof)
+        env:
+          LEAN_NUM_THREADS: 2
+        run: |
+          lake build FormalRV.QParamSpecSys.ResourceReflection FormalRV.QParamSpecSys.PoolRealization
+          mkdir -p .lake/build/lib/lean/FormalRV/Examples/QParamPPM
+          lake env lean -o .lake/build/lib/lean/FormalRV/Examples/QParamPPM/ZZResourceCertificate.olean FormalRV/Examples/QParamPPM/ZZResourceCertificate.lean
+          lake env lean FormalRV/Examples/QParamPPM/ZZPoolCertificate.lean
+      - name: Compiled system resource corpus (cache-proof)
+        env:
+          LEAN_NUM_THREADS: 2
+        run: |
+          lake build FormalRV.QParamSpecSys.ResourceCertificateCommand FormalRV.Compile.SystemConsumer FormalRV.Compile.ArtifactRead FormalRV.Compile.ArtifactText FormalRV.QParamSpecPPM.FromQppm
+          mkdir -p .lake/build/lib/lean/FormalRV/Examples/SystemResources
+          for example in Pauli PauliSeq PauliLoop PauliCond PauliCall Readout LoopMerge GadgetLoop; do
+            lake env lean -o .lake/build/lib/lean/FormalRV/Examples/SystemResources/$example.olean FormalRV/Examples/SystemResources/$example.lean
+          done
+          lake env lean -o .lake/build/lib/lean/FormalRV/Examples/SystemResources/AdmissionControls.olean FormalRV/Examples/SystemResources/AdmissionControls.lean
+          lake env lean -o .lake/build/lib/lean/FormalRV/Examples/SystemResources/ReadoutSemanticBoundary.olean FormalRV/Examples/SystemResources/ReadoutSemanticBoundary.lean

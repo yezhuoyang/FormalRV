@@ -21,6 +21,7 @@ import FormalRV.QParamPPM.ToCirc
 import FormalRV.QParamPPM.File
 import FormalRV.Descent.CoherentPPM
 import FormalRV.QParamSpecPPM.SourceSpecs
+import FormalRV.QParamSpec.Core.ProgramSource
 
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParamPPM
@@ -41,7 +42,7 @@ def Refused.add (a b : Refused) : Refused :=
 
 def Refused.total (r : Refused) : Nat := r.rot + r.pRot + r.frmC + r.cczP + r.call
 
-/-- ⚠ A WORKLIST, for the reason `eventsIn` cannot lower `40_Lookup`: per-node recursion over a
+/-- ⚠ A WORKLIST, for the reason `eventsIn` cannot lower `Lookup`: per-node recursion over a
 corpus-sized AST blows the interpreter stack.  Children are pushed onto the list instead. -/
 partial def refusedIn (acc : Refused) : List QParamPPMAST → Refused
   | []      => acc
@@ -74,7 +75,7 @@ def probe (nm : String) : IO (Nat × Nat × Refused) := do
   -- ⚠⚠ HARDCODED `PPM/Examples/` + `catch _ => pure ""` = A UNIT THAT SILENTLY SCORES NOTHING.
   --   The papers live under `Audit/<Paper>/` (`dstOf`); this addressed the old directory, so every
   --   paper row in this report was either an abandoned orphan or an empty string.
-  let txt ← try IO.FS.readFile (← resolveQppm nm) catch _ => pure ""
+  let txt ← try FormalRV.ProgramSource.readText (← resolveQppm nm) catch _ => pure ""
   if txt.isEmpty then
     IO.println s!"  {pad nm 16} ⚠ UNREADABLE"; return (0, 0, {})
   match Parser.parseFile txt with

@@ -1,4 +1,4 @@
-import FormalRV.Audit.Gidney2025.ResourceWitnessAdmissible
+import FormalRV.Audit.Gidney2025.Resource.Logical.Witnesses.ResourceWitnessAdmissible
 open FormalRV.Audit.Gidney2025.ResourceWitnessAdmissible
 #print axioms gidney2025_admissible_point_satisfies_its_parsed_requires
 #print axioms gidney2025_parsed_requires_is_false_at_the_cost_context

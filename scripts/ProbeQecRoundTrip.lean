@@ -20,16 +20,16 @@ import FormalRV.QParamSpec.Core.SourceLoad
 
 open FormalRV.QParamQEC
 
-/-- ⚠ `21_merge_batch.qec` IS DELIBERATELY ABSENT, and the omission is not an oversight to fix by
+/-- ⚠ `merge_batch.qec` IS DELIBERATELY ABSENT, and the omission is not an oversight to fix by
 adding it.  `QECStmt.mergeBatch` carries no `MergedBlk` — no type, no name, no `with anc[lo,hi)` —
 so those three are simply not in the term and `Render` cannot emit a line either reader accepts.
 It prints the short form, which is REFUSED, exactly as `mergeOp t none` does.  Adding the file here
 would report a failure that no printer fix can close; the fix is the constructor's arity (24 match
 sites in 16 files), recorded at `Render.lean`'s `.mergeBatch` arm. -/
 def examples : List String :=
-  [ "10_memory_parametric", "11_memory_loop", "12_loop_seam", "13_gadget_call"
-  , "14_mixed_axis_merge", "15_if_guard", "16_magic", "17_ppmrot"
-  , "18_multi_code_ldpc", "19_wrong_resource_control" ]
+  [ "memory_parametric", "memory_loop", "loop_seam", "gadget_call"
+  , "mixed_axis_merge", "if_guard", "magic", "ppmrot"
+  , "multi_code_ldpc", "wrong_resource_control" ]
 
 def main : IO Unit := do
   let mut parsed := 0
@@ -41,17 +41,17 @@ def main : IO Unit := do
     let t ← FormalRV.QParamSpec.Core.SourceLoad.loadProg p
     match File.parseQecFile t with
     | .error e =>
-        -- ★ `19_wrong_resource_control` is the NEGATIVE CONTROL: it declares `extracts: 5`
+        -- ★ `wrong_resource_control` is the NEGATIVE CONTROL: it declares `extracts: 5`
         --   against a loop that extracts `r` times and MUST be refused.  A refusal here is the
         --   file doing its job, so it is counted separately and never as a failure.
-        if nm == "19_wrong_resource_control" then
+        if nm == "wrong_resource_control" then
           IO.println s!"{nm}: ✔ REFUSED AS DESIGNED — {e.take 120}"
           refusedByDesign := refusedByDesign + 1
         else
           IO.println s!"{nm}: ✗ PARSE FAILED — {e.take 200}"
     | .ok f1 =>
       parsed := parsed + 1
-      if nm == "19_wrong_resource_control" then
+      if nm == "wrong_resource_control" then
         IO.println s!"{nm}: ⚠⚠ ACCEPTED, AND IT MUST NOT BE — the negative control is not refusing"
       let t2 := renderFile f1
       match File.parseQecFile t2 with

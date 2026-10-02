@@ -31,24 +31,31 @@
   usage:  python scripts/survey_basis_rows.py
 """
 import io, re, os, sys
+from program_sources import is_stage_folder, read_program_bytes
+
+
+def _stage_text(path):
+    """`io.open(path, encoding='utf-8').read()` of a `.prog` that may be a stage folder (program_sources.py)."""
+    return read_program_bytes(path).decode('utf-8').replace('\r\n', '\n').replace('\r', '\n')
+
 
 ROOT  = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PROGS = os.path.join(ROOT, "FormalRV", "QParamSpec", "QParam")
 LEAN  = os.path.join(ROOT, "FormalRV", "QParamSpec")
 
-# the six DESIGN-corpus files.  60_GE2021 / 70_Gidney2025 are out of scope for the proof pass.
+# the six DESIGN-corpus files.  GE2021 / Gidney2025 are out of scope for the proof pass.
 # ★★ BOTH LISTS ARE NOW GLOBS.  They were hardcoded filenames in one directory, and the
 # 2026-08-23 restructure to `Corpus/<Name>/{<file>.prog,Proof.lean}` made every one of them
 # resolve to nothing: the survey reported 0 blocks and 0 proved rows while printing four
 # "does not exist" warnings.  The warnings were the only thing that stopped it reading as a pass.
 # ⚠⚠ **`SKIP` IS NOW EMPTY, AND THAT IS THE POINT (2026-08-25).**  It used to hold
-# `("60_GE2021", "70_Gidney2025")` with the comment *"stay OUT of the proof pass"* — true when the
+# `("GE2021", "Gidney2025")` with the comment *"stay OUT of the proof pass"* — true when the
 # three paper `.prog`s had no `specTriple` at all.  On 2026-08-25 the SEMANTIC column opened
 # (`FormalRV/Audit/{GidneyEkera2021,CainXu2026}/SemanticProof.lean`) and those rows became real
 # work with real proofs — and this survey, THE ONLY LEDGER IN THE TREE, could not see any of them.
 #
 # ★ A name-based filter is a hardcoded path with extra steps, exactly as the four glob defects
-# above record.  A lane is WHATEVER BINDS IT.  `80_CainXu2026.prog` was never even listed here, so
+# above record.  A lane is WHATEVER BINDS IT.  `CainXu2026.prog` was never even listed here, so
 # it was excluded by an accident of spelling rather than by a decision.
 #
 # ⚠ The consequence, stated so nobody reads a regression into it: the TOTAL grows by the three
@@ -60,7 +67,8 @@ SKIP = ()
 def _glob(root, pred):
     out = []
     for dp, dirs, fs in os.walk(root):
-        dirs[:] = [d for d in dirs if d != '.lake']
+        out += [os.path.join(dp, d) for d in dirs if pred(d) and is_stage_folder(os.path.join(dp, d))]
+        dirs[:] = [d for d in dirs if d != '.lake' and not is_stage_folder(os.path.join(dp, d))]
         for f in sorted(fs):
             if pred(f):
                 out.append(os.path.join(dp, f))
@@ -183,7 +191,7 @@ _MOVED_OUT = sorted(set(_lean_binding_a_corpus_prog()) - set(_CORPUS_LEAN_BYDIR)
 # ★★★ THE CORPUS IS **WHAT THE LEAN FILES BIND**, NOT WHAT LIVES IN ONE DIRECTORY.
 #
 #   ⚠⚠ THIS LIST USED TO BE `glob(FormalRV/QParamSpec/**/*.prog)`, AND IT SILENTLY LOST A WHOLE
-#   LANE ON 2026-08-24.  Another session moved `30_MeasAdder.prog` to
+#   LANE ON 2026-08-24.  Another session moved `MeasAdder.prog` to
 #   `FormalRV/Arithmetic/MeasuredAdder/` (its Lean binder was updated and still builds green).  The
 #   survey's root did not move, so the file simply stopped being seen:
 #       TOTAL 63 -> 50 blocks,  proved 50 -> 40.
@@ -204,7 +212,7 @@ _MOVED_OUT = sorted(set(_lean_binding_a_corpus_prog()) - set(_CORPUS_LEAN_BYDIR)
 #
 #   ⚠ UNION, not replacement.  A `.prog` sitting in `Corpus/` with NO binding at all must still be
 #   counted, or it vanishes from the denominator and its rows stop being reported as open —
-#   `40_Lookup.prog` is exactly that file (no `qparmspec_defs` table anywhere; see the UNSTATABLE
+#   `Lookup.prog` is exactly that file (no `qparmspec_defs` table anywhere; see the UNSTATABLE
 #   warning below).  Dropping it would hide three open rows instead of naming them.
 # ═══════════════════════════════════════════════════════════════════════════════════════════════
 _BOUND_PROG = re.compile(r'from\s+"([^"]*\.prog)"')
@@ -245,7 +253,7 @@ NONBASIS_KET  = re.compile(r'\|[+−\-]⟩|Σ|ω\(|sqrt|cos\(|sin\(|\(-1\)\^|α'
 def parse(path):
     """gadget/program name -> body lines, and spec name -> spec lines."""
     gadgets, specs, cur, mode = {}, {}, None, None
-    for ln in io.open(path, encoding='utf-8').read().split('\n'):
+    for ln in _stage_text(path).split('\n'):
         m = re.match(r'^(gadget|program)\s+([A-Za-z_][A-Za-z0-9_]*)\s*\[', ln)
         if m:
             cur, mode = m.group(2), 'body'; gadgets[cur] = []; continue
@@ -273,7 +281,7 @@ OUTCOMES = re.compile(r'^\s*outcomes\s+(.*)$')
 def outcomes_blocks(path):
     """spec names in `path` whose `outcomes` line is not `none`."""
     out, cur = [], None
-    for ln in io.open(path, encoding='utf-8').read().splitlines():
+    for ln in _stage_text(path).splitlines():
         m = re.match(r'^spec\s+([A-Za-z_][A-Za-z0-9_]*)\s*:', ln)
         if m:
             cur = m.group(1); continue
@@ -321,7 +329,7 @@ def _nonunitary(path):
     `Com.meas` (`GateLangLower.lean`).  So a gadget that reaches either has NO extracted
     unitary, and `specTriple_of_phase_eigen` -- the one driver that actually checks a parsed
     scalar -- cannot be pointed at it."""
-    gad = {n: b for n, b in _kw_blocks(io.open(path, encoding='utf-8').read(), 'gadget')}
+    gad = {n: b for n, b in _kw_blocks(_stage_text(path), 'gadget')}
     nu = {n: any(NONUNITARY_STMT.match(l) for l in b.split("\n")) for n, b in gad.items()}
     calls = {n: {m.group(1) for m in map(CALL.match, b.split("\n"))
                  if m and m.group(1) in gad and m.group(1) != n}
@@ -369,7 +377,7 @@ def unpinned_scalar_blocks(path):
     reports.  A scalar INSIDE a \u03a3 is a RELATIVE phase, is observable, and is not in this class."""
     nu = _nonunitary(path)
     out = []
-    for nm, body in _kw_blocks(io.open(path, encoding='utf-8').read(), 'spec'):
+    for nm, body in _kw_blocks(_stage_text(path), 'spec'):
         m = re.search(r'^\s*ensures\s+(.*?)(?=^\s*(outcomes|resource)\b)', body, re.S | re.M)
         if not m: continue
         ens = " ".join(m.group(1).split())
@@ -426,15 +434,15 @@ def ensureless_blocks(path):
     IN ITS OWN BLIND DIRECTION.  `specTriple` reads a MISSING `ensures` as **False**
     (`QParamMeaning.lean`), so a block without one is not an unproved obligation — it is an
     UNSTATABLE one, and nobody can ever move it out of the open column by proving anything.
-    Both blocks in this class tree-wide (2026-08-26: `Exercise/programs/Lookup.prog`'s `program`,
-    and `70_Gidney2025.prog`'s `gQftMeasure`, the only one this survey scans) carry a NON-`none`
+    Both blocks in this class tree-wide (2026-08-26: `Exercise/programs/LookupLegacy.prog`'s `program`,
+    and `Gidney2025.prog`'s `gQftMeasure`, the only one this survey scans) carry a NON-`none`
     `outcomes` line, which is the whole of what they claim: they are Born-rule rows, and
     `outcomes` is a separate obligation this survey already tracks on its own line.
 
     ★ So they are reported by NAME instead of padding "OPEN rows".  A reader who wants them
     stated in the state column has to add an `ensures` to the `.prog` — a decision about the
     ARTIFACT, not something a ledger should paper over."""
-    return [n for n, b in _spec_bodies(io.open(path, encoding='utf-8').read())
+    return [n for n, b in _spec_bodies(_stage_text(path))
             if not re.search(r'^\s*ensures\b', b, re.M)]
 
 
@@ -496,17 +504,17 @@ def classify(fname):
 # ★ SINCE 2026-08-24 THIS TABLE IS A FALLBACK, NOT THE LEDGER.  Rows are keyed on the
 # `qparmspec_def` a theorem is stated about (see `claimed_rows`); this table only catches rows the
 # def rail cannot see, and every row it alone catches is NAMED in the ALIAS-ONLY warning.  It is
-# kept — not deleted — because it is the only thing that keeps `01_primer`'s `MAJ` and `50_Shor`'s
+# kept — not deleted — because it is the only thing that keeps `primer`'s `MAJ` and `Shor`'s
 # `MAJ` apart if either proof is ever restated without naming its `Req`.  Right now it catches
 # nothing: all 8 entries are also resolved by the def rail, which is why the survey prints
 # "0 by ALIAS/stem fallback only".
 ALIAS = {
-    ("01_primer.prog", "MAJ"):        "maj",
-    ("50_Shor.prog",   "MAJ"):        "shMaj",
-    ("50_Shor.prog",   "UMA"):        "uma",
-    ("50_Shor.prog",   "MAJinv"):     "majinv",
-    ("50_Shor.prog",   "qubitSwap"):  "qubitSwapW",
-    # ⚠⚠ ADDED 2026-08-23 AFTER IT INFLATED THE TOTAL BY ONE.  `01_primer` and `50_Shor` BOTH
+    ("primer.prog", "MAJ"):        "maj",
+    ("Shor.prog",   "MAJ"):        "shMaj",
+    ("Shor.prog",   "UMA"):        "uma",
+    ("Shor.prog",   "MAJinv"):     "majinv",
+    ("Shor.prog",   "qubitSwap"):  "qubitSwapW",
+    # ⚠⚠ ADDED 2026-08-23 AFTER IT INFLATED THE TOTAL BY ONE.  `primer` and `Shor` BOTH
     # declare `nparH`, and `proved()` collects `_correct` stems GLOBALLY — so the moment
     # `CorpusPrimer.nparH_correct` landed, this table's absence made the survey report Shor's
     # `nparH` as proved too, though nothing had proved it.  The two blocks are not even the same
@@ -514,13 +522,13 @@ ALIAS = {
     # ★ Both are proved now — `CorpusRail.specTriple_of_hband` is parametric in the binder name and
     # is instantiated once per file — so this entry RESOLVES rather than merely suppressing.  Keep
     # it: it is what keeps the two blocks distinct if either proof is ever removed.
-    ("50_Shor.prog",   "nparH"):      "shNparH",
-    # `10_DJ.prog`'s block is `dj`; its Lean stem is `djC` (`dj` alone would collide with the
+    ("Shor.prog",   "nparH"):      "shNparH",
+    # `DJ.prog`'s block is `dj`; its Lean stem is `djC` (`dj` alone would collide with the
     # dozens of `dj*` names `FormalRV/QParamSpec/DJ.lean` already owns).
-    ("10_DJ.prog",     "dj"):         "djC",
+    ("DJ.prog",     "dj"):         "djC",
     # `hLayerCollapsed`'s Lean stem is `hLayer` — the block name is long and the file's other
     # `hLayer_*` pins share the shorter prefix.
-    ("01_primer.prog", "hLayerCollapsed"): "hLayer",
+    ("primer.prog", "hLayerCollapsed"): "hLayer",
 }
 
 
@@ -630,7 +638,7 @@ def _stems_by_file(suffix):
 
     ⚠⚠ THE FILE IS THE POINT.  A bare stem set cannot tell `CorpusLookup`'s
     `unaryQROMSegCoh_correct` (about `lkSegReq`) from a GE2021 row of the same NAME — and on
-    2026-08-26 it did not: `60_GE2021.prog`'s `unaryQROMSegCoh` was counted PROVED by matching
+    2026-08-26 it did not: `GE2021.prog`'s `unaryQROMSegCoh` was counted PROVED by matching
     Lookup's theorem, which is about a different block in a different lane.  See `_binds`."""
     out = {}
     for f in CORPUS_LEAN:
@@ -709,7 +717,7 @@ def main():
 
         ⚠⚠ **AND THE MATCHING FILE MUST BIND THIS BLOCK'S `.prog`** (2026-08-26).  Without that
         clause the stem `unaryQROMSegCoh_correct` — `CorpusLookup`'s row about `lkSegReq` — was
-        counted as a proof of `60_GE2021.prog`'s block of the same name, which has NO `specTriple`
+        counted as a proof of `GE2021.prog`'s block of the same name, which has NO `specTriple`
         anywhere.  A name is not an identity."""
         stem = ALIAS.get((base, n), n).lower()
         if stem not in done:
@@ -852,7 +860,7 @@ def main():
     # needs a `Req`, and a lane with no binder file has none — so no theorem about that block can
     # be written at all, and any `¬ specTriple` "refutation" of it is necessarily stated over a
     # HAND-BUILT sibling env and is therefore not about the corpus.  This distinction was invisible
-    # here: `40_Lookup.prog`'s three rows counted as ordinary open rows for a whole session, and a
+    # here: `Lookup.prog`'s three rows counted as ordinary open rows for a whole session, and a
     # handoff costed them as "one `specTriple` arm unblocks four rows" when three of the four also
     # need a `Corpus/Lookup/Proof.lean` that does not exist.
     bound      = set(qspec_rows().values())

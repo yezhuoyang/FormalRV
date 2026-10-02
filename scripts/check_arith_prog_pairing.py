@@ -16,7 +16,7 @@
        apply to it.
 
   ⚠⚠ THE DESIGN CORPUS IS EXEMPT FROM DIRECTION B, AND THAT EXEMPTION IS THE WHOLE RISK HERE.
-  `01_primer` … `70_Gidney2025` predate the port and describe published designs, not
+  `primer` … `Gidney2025` predate the port and describe published designs, not
   `FormalRV/Arithmetic/` defs; checking them in direction B would report ~110 false errors and the
   check would be turned off.  ⚠ So `PORT_PROGS` below is a HARDCODED LIST, and
   `renames-silently-disable-check-scripts` applies to it verbatim: **a new port `.prog` that is not
@@ -30,6 +30,7 @@
   usage:  python scripts/check_arith_prog_pairing.py
 """
 import io, os, re, sys, collections
+from program_sources import read_program
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PROGS = os.path.join(ROOT, "FormalRV", "QParamSpec", "QParam")
@@ -68,7 +69,7 @@ def main():
 
     gadgets = {}
     for f in present:
-        for i, ln in enumerate(io.open(os.path.join(PROGS, f), encoding='utf-8').read().split('\n')):
+        for i, ln in enumerate(read_program(os.path.join(PROGS, f)).split('\n')):
             m = DECL.match(ln)
             if m and m.group(1) == 'gadget':
                 gadgets[m.group(2)] = "%s:%d" % (f, i + 1)

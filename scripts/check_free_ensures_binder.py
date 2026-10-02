@@ -21,7 +21,7 @@
 
   ⚠⚠ **THE BINDER MUST BE FREE IN THE KET'S *VALUE* WHILE ITS *BAND* IGNORES IT — AND THAT
   DISTINCTION IS THE WHOLE CHECK.**  The first version of this script compared the binder against
-  the `ensures` as one blob and reported TWO hits; one was `60_GE2021.prog`'s `powerProduct`:
+  the `ensures` as one blob and reported TWO hits; one was `GE2021.prog`'s `powerProduct`:
 
         ∀ a < 2^k . ∀ S < 2^k .
           ensures {{ |ppSpec(k, a, S)⟩_q[ppBase + S] }}
@@ -43,14 +43,22 @@
   usage:  python scripts/check_free_ensures_binder.py
 """
 import io, os, re, sys
+from program_sources import is_stage_folder, read_program_bytes
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def _stage_text(path):
+    """`io.open(path, encoding='utf-8').read()` of a `.prog` that may be a stage folder (program_sources.py)."""
+    return read_program_bytes(path).decode('utf-8').replace('\r\n', '\n').replace('\r', '\n')
 
 # every `.prog` in the tree — a lane is whatever ships a `spec`, not whatever sits in one directory
 def progs():
     out = []
     for dp, dirs, fs in os.walk(os.path.join(ROOT, "FormalRV")):
-        dirs[:] = [d for d in dirs if d != '.lake']
+        out += [os.path.join(dp, d) for d in dirs
+                if d.endswith('.prog') and is_stage_folder(os.path.join(dp, d))]
+        dirs[:] = [d for d in dirs if d != '.lake' and not is_stage_folder(os.path.join(dp, d))]
         for f in sorted(fs):
             if f.endswith('.prog'):
                 out.append(os.path.join(dp, f))
@@ -65,7 +73,7 @@ KETBAND = re.compile(r'\|([^⟩]*)⟩_[qc]\[([^\)\]]*)[\)\]]')
 
 
 def specs(path):
-    txt = io.open(path, encoding='utf-8').read().split('\n')
+    txt = _stage_text(path).split('\n')
     out, i = [], 0
     while i < len(txt):
         m = re.match(r'^spec\s+([A-Za-z_]\w*)\s*:', txt[i])

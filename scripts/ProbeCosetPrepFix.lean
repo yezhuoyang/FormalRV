@@ -1,7 +1,7 @@
 /-
   scripts/ProbeCosetPrepFix.lean — ★★★ THE COSET-PREP FIX, MEASURED ON THE CIRCUIT.
 
-  `60_GE2021.prog`'s `cosetPrepFromZero` prepared Zalka's coset state (`main.tex:541`) by running an
+  `GE2021.prog`'s `cosetPrepFromZero` prepared Zalka's coset state (`main.tex:541`) by running an
   in-place multiply-by-`N` whose FIRST multiply-accumulate looped `for 0 ≤ i < bits` — while the
   register it reads holds `j < 2^cm` (it has just come off `|0⟩` + `hadamards(regBase, cm)`), so
   every trip `cm ≤ i < bits` is a controlled adder on a |0⟩ control: the IDENTITY.
@@ -25,13 +25,13 @@ open FormalRV.QParamSpec.QParamSpec
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParam (elabAt)
 
-prog_env gG from "FormalRV/Audit/GidneyEkera2021/60_GE2021.prog"
-qparmspec_defs gD from "FormalRV/Audit/GidneyEkera2021/60_GE2021.prog"
+prog_env gG from "FormalRV/Audit/GidneyEkera2021/GE2021.prog"
+qparmspec_defs gD from "FormalRV/Audit/GidneyEkera2021/GE2021.prog"
 
--- ★ THE SIBLING LANE.  `80_CainXu2026.prog` carries the SAME construction under the same names
+-- ★ THE SIBLING LANE.  `CainXu2026.prog` carries the SAME construction under the same names
 --   (its `define`s spell the width `b`/`cmm`), so the same narrowing applies and is checked here
 --   rather than assumed to transfer.
-prog_env cG from "FormalRV/Audit/CainXu2026/80_CainXu2026.prog"
+prog_env cG from "FormalRV/Audit/CainXu2026/CainXu2026.prog"
 
 def dumpDef (nm : String) : IO Unit :=
   match gD.find? (fun p => p.1 == nm) with
@@ -100,7 +100,7 @@ def main : IO Unit := do
   row 4 2 3 11 1 26       -- 3*11 = 33 = 1 mod 16
   row 5 2 3 11 1 28       -- 3*11 = 33 = 1 mod 32
   row 6 3 5 13 1 32       -- 5*13 = 65 = 1 mod 64
-  IO.println "\n════ THE SIBLING LANE: 80_CainXu2026.prog, same four widths ════"
+  IO.println "\n════ THE SIBLING LANE: CainXu2026.prog, same four widths ════"
   for (bits, cm, nn, ninv, f) in
       [(3,2,3,3,24), (4,2,3,11,26), (5,2,3,11,28), (6,3,5,13,32)] do
     let predicted := 2 * bits * (cm + bits + 1)

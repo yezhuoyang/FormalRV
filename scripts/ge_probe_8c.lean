@@ -18,7 +18,7 @@ namespace GeProbe8c
 open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.CorpusRail
 
-qparmspec_defs geDefs from "FormalRV/Audit/GidneyEkera2021/60_GE2021.prog"
+qparmspec_defs geDefs from "FormalRV/Audit/GidneyEkera2021/GE2021.prog"
 
 /-- ⚠ MEASURED, NOT RETYPED: this is `define bit(e, k) = (e >> k) % 2` as GE2021 parses it. -/
 theorem ge_bit_lookup :

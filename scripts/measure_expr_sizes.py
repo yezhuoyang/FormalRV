@@ -20,10 +20,13 @@ from __future__ import annotations
 
 import argparse
 import datetime as _dt
+import io
 import json
 import os
 import sys
 from pathlib import Path
+
+from program_sources import is_stage_folder, read_program_bytes
 
 REPO = Path(__file__).resolve().parent.parent
 DEFAULT_ROOTS = ["FormalRV/Audit", "FormalRV/Examples", "compiler/examples"]
@@ -32,14 +35,15 @@ LONG_LINE = 1000
 
 
 def measure(path: Path) -> dict:
-    size = path.stat().st_size
+    data = read_program_bytes(path) if is_stage_folder(path) else None
+    size = len(data) if data is not None else path.stat().st_size
     lines = 0
     longest = 0
     longest_no = 0
     longest_head = ""
     longest_plus = 0
     over = 0
-    with path.open("rb") as fh:
+    with (io.BytesIO(data) if data is not None else path.open("rb")) as fh:
         for no, raw in enumerate(fh, 1):
             line = raw.rstrip(b"\r\n")
             n = len(line)
@@ -79,7 +83,9 @@ def main() -> int:
             continue
         for dirpath, dirnames, filenames in os.walk(base):
             dirnames[:] = [d for d in dirnames if not d.startswith("_build") and d != "_scratch"]
-            for fn in filenames:
+            stages = [d for d in dirnames if is_stage_folder(Path(dirpath) / d)]
+            dirnames[:] = [d for d in dirnames if d not in stages]
+            for fn in filenames + stages:
                 p = Path(dirpath) / fn
                 if p.suffix in EXTENSIONS:
                     rows.append(measure(p))

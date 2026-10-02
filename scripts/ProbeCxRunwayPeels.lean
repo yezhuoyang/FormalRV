@@ -4,7 +4,7 @@
   Measures where `qclaRunwayAdd` / `qclaRunwayAddC` actually START pricing, and what they price to,
   so §18g's numeric controls are TRANSCRIBED rather than guessed.
 -/
-import FormalRV.Audit.CainXu2026.ProgramProof
+import FormalRV.Audit.CainXu2026.Semantic.Composition.ProgramProof
 
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParam (elabAt)

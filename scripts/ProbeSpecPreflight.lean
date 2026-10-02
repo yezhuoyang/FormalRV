@@ -57,7 +57,7 @@
   ## HOW TO RUN
 
       lake env lean --run scripts/ProbeSpecPreflight.lean --controls
-      lake env lean --run scripts/ProbeSpecPreflight.lean FormalRV/Audit/Gidney2025/70_Gidney2025.prog
+      lake env lean --run scripts/ProbeSpecPreflight.lean FormalRV/Audit/Gidney2025/Gidney2025.prog
       lake env lean --run scripts/ProbeSpecPreflight.lean <file.prog> --only gGradientPrep,gLoop2Step
       lake env lean --run scripts/ProbeSpecPreflight.lean <file.prog> --points 5
 
@@ -1023,7 +1023,7 @@ def bumpAll (h : List (Nat × Nat)) (is : List Nat) : List (Nat × Nat) :=
 /-! ### ★★★ SOLVE, DO NOT GUESS
 
 ⚠⚠ A WHOLE-PROGRAM `requires` IS A SYSTEM OF EQUATIONS, NOT A BOX OF INDEPENDENT RANGES.
-`80_CainXu2026`'s program block writes
+`CainXu2026`'s program block writes
 
     tSize = 2^W  ∧  numWinMul = ceilDiv(pieceCount(bits,gSep)*pieceLen, wMul)
     ∧ recSlots = measLaChain(wExp,wMul,W,numMults,numWinMul) + numMults*wExp + regWidth(…)
@@ -1697,12 +1697,12 @@ def resolveControls (proofPath : String) (floor : List String) : IO (List String
   return (((derived ++ floor).eraseDups), missed)
 
 def paperFiles : List (String × String × String × List String) :=
-  [ ("Gidney2025",      "FormalRV/Audit/Gidney2025/70_Gidney2025.prog",
-     "FormalRV/Audit/Gidney2025/ResourceProof.lean",       controlsG25)
-  , ("GidneyEkera2021", "FormalRV/Audit/GidneyEkera2021/60_GE2021.prog",
-     "FormalRV/Audit/GidneyEkera2021/ResourceProof.lean",  controlsGE)
-  , ("CainXu2026",      "FormalRV/Audit/CainXu2026/80_CainXu2026.prog",
-     "FormalRV/Audit/CainXu2026/ResourceProof.lean",       controlsCX) ]
+  [ ("Gidney2025",      "FormalRV/Audit/Gidney2025/Gidney2025.prog",
+     "FormalRV/Audit/Gidney2025/Resource/Logical/Summary/ResourceProof.lean",       controlsG25)
+  , ("GidneyEkera2021", "FormalRV/Audit/GidneyEkera2021/GE2021.prog",
+     "FormalRV/Audit/GidneyEkera2021/Resource/Logical/Summary/ResourceProof.lean",  controlsGE)
+  , ("CainXu2026",      "FormalRV/Audit/CainXu2026/CainXu2026.prog",
+     "FormalRV/Audit/CainXu2026/Resource/Logical/Summary/ResourceProof.lean",       controlsCX) ]
 
 /-! ## §11 THE DRIVER -/
 

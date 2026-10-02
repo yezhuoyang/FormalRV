@@ -17,8 +17,8 @@ open FormalRV.QParamSys FormalRV.QParamSys.Parser FormalRV.QParamSpecSys
 open FormalRV.System.SysProg
 
 def files : List String :=
-  ["01_primer", "10_DJ", "20_Grover", "30_MeasAdder", "ex_DJ", "ex_MeasAdder",
-   "90_PhysExtraction_d3", "95_ParallelExtraction_d3", "96_ParallelMagic_d3"]
+  ["primer", "DJ", "Grover", "MeasAdder", "DJLegacy", "MeasAdderLegacy",
+   "PhysExtraction_d3", "ParallelExtraction_d3", "ParallelMagic_d3"]
 
 /-- **THE ATOMIC PARAMETERS, READ OFF THE FILE'S OWN `# holds` LINE.**
 

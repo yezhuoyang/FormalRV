@@ -1,4 +1,4 @@
-import FormalRV.Audit.CainXu2026.ProgramProof
+import FormalRV.Audit.CainXu2026.Semantic.Composition.ProgramProof
 
 open FormalRV.QParam
 open FormalRV.Shor.Program.GateLang

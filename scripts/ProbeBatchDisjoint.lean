@@ -8,7 +8,7 @@
 
     ## ⚠⚠ WHY THIS PROBE EXISTS AND A `#guard` LIST WOULD NOT DO
 
-    A refusal is not evidence.  My first two negative controls on `21_merge_batch.qec` were
+    A refusal is not evidence.  My first two negative controls on `merge_batch.qec` were
     perturbations that DUPLICATED a target — and both died on
 
         merged block declared n = 36 but its operands hold 18 data qubits
@@ -29,6 +29,7 @@
     `P̄·S`, and no search over stabilizer multiples is done, so a refusal here is necessary-and-
     conservative and is nowhere proved sufficient. -/
 import FormalRV.QParamQEC.File
+import FormalRV.QParamSpec.Core.ProgramSource
 
 open FormalRV.QParamQEC
 
@@ -127,9 +128,9 @@ def main : IO Unit := do
   out.flush
 
   IO.println "── THE CORPUS FILE, and its resource columns"
-  let src ← IO.FS.readFile "FormalRV/QEC/Examples/21_merge_batch.qec"
+  let src ← FormalRV.ProgramSource.readText "FormalRV/QEC/Examples/merge_batch.qec"
   total := total + 1
-  if ← wantOK "21_merge_batch.qec as it ships" src then pass := pass + 1
+  if ← wantOK "merge_batch.qec as it ships" src then pass := pass + 1
   -- ★ ONE SEAM, TWO PRODUCTS: the two columns must DISAGREE here, or the width is invisible again.
   let sub : String → String → String → String :=
     fun a b s => String.intercalate b (s.splitOn a)

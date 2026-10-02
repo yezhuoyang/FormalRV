@@ -33,8 +33,11 @@
 import FormalRV.QParamPPM.Render
 import FormalRV.QParamPPM.File
 import FormalRV.QParamSpecPPM.SourceSpecs
+import FormalRV.QParamSpecPPM.CompilationChecks
+import FormalRV.QParamSpecPPM.SpecParse
 import FormalRV.QParamSpec.Core.SourceLoad
 import FormalRV.Descent.CoherentPPM
+import FormalRV.QParamSpec.Core.ProgramSource
 
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParamPPM
@@ -63,13 +66,21 @@ def stripEmitted (lines : List String) : Option (List String) :=
   | last :: restRev =>
       if !last.trim.startsWith "resource" then none
       else
-        let body := restRev.reverse
+        let body := FormalRV.QParamSpecPPM.CompilationChecks.semanticPart restRev.reverse
         let cut := body.map (fun l =>
           match l.splitOn withinSuffix with
           | [before, _] => before
           | _           => l)
         some (cut.filter (fun l => l != unspecifiedEnsures))
 
+/-- The production inverse validates a probability annotation before stripping it. The legacy
+resource/state-only helper remains available with its original signature. -/
+def stripEmittedChecked (pc : FormalRV.QParamSpec.QParamSpec.Parser.PCtx)
+    (lines : List String) : Except String (List String) := do
+  let (cleaned, _) ← FormalRV.QParamSpecPPM.OutcomeErrorSurface.read pc lines
+  match stripEmitted cleaned with
+  | some result => return result
+  | none => throw "block does not end in a `resource` line"
 structure Fail where
   file : String
   unit : String
@@ -95,10 +106,10 @@ def hasTriple (want : List String) : Bool :=
 /-- Returns (units checked, units with a full triple, failures). -/
 def checkFile (nm : String) : IO (Nat × Nat × List Fail) := do
   -- ⚠⚠⚠ **THE HARDCODED `PPM/Examples/` PATH — the papers do not live there.**  `dstOf` routes
-  --   `60_GE2021`, `70_Gidney2025` and `80_CainXu2026` to `Audit/<Paper>/`, so this read two
+  --   `GE2021`, `Gidney2025` and `CainXu2026` to `Audit/<Paper>/`, so this read two
   --   abandoned 2026-08-29 orphans and never saw a shipping paper artifact.  `resolveQppm` consults
   --   the same table the emitter writes through.
-  let txt ← IO.FS.readFile (← resolveQppm nm)
+  let txt ← FormalRV.ProgramSource.readText (← resolveQppm nm)
   let src ← try SourceLoad.loadProg (srcOf nm) catch e => pure s!"\x00{e}"
   if src.startsWith "\x00" || src.isEmpty then
     return (0, 0, [⟨nm, "<source>", s!"SOURCE UNREADABLE — {srcOf nm}"⟩])
@@ -110,17 +121,22 @@ def checkFile (nm : String) : IO (Nat × Nat × List Fail) := do
   match Parser.parseFile txt with
   | .error e => return (0, 0, [⟨nm, "<file>", "REFUSED BY ITS OWN READER: " ++ (e.take 60).toString⟩])
   | .ok f =>
+    let .ok pc := FormalRV.QParamSpecPPM.SpecParse.pctxOf f
+      | return (0, 0, [⟨nm, "<definitions>", "invalid same-file definition context"⟩])
     let mut fails : List Fail := []
     let mut checked := 0
     let mut withClauses := 0
     for (unit, lines) in f.specs do
       checked := checked + 1
+      match FormalRV.QParamSpecPPM.CompilationChecks.readComplete lines with
+      | .error e => fails := fails ++ [⟨nm, unit, e⟩]
+      | .ok _ => pure ()
       let want := inheritedFor srcSpecs progName unit
       if hasTriple want then withClauses := withClauses + 1
-      match stripEmitted lines with
-      | none =>
-          fails := fails ++ [⟨nm, unit, "block does not end in a `resource` line"⟩]
-      | some got =>
+      match stripEmittedChecked pc lines with
+      | .error e =>
+          fails := fails ++ [⟨nm, unit, e⟩]
+      | .ok got =>
           if got != want then
             -- report the FIRST line that differs, which is the only form that says what to fix
             let d := (got.zip want).findSome? (fun (a, b) => if a == b then none else some (a, b))
@@ -142,8 +158,19 @@ def main : IO Unit := do
     , "  resource   { meas: 1 }"]
   let emittedInvented :=
     ["  requires    0 < n", unspecifiedEnsures ++ withinSuffix ++ "(3)", "  resource   { meas: 1 }"]
+  let outcomeText := ["  outcomes Pr[ c[0] = 0 ] = 1", "  ∧ Pr[ c[1] = 1 ] ≥ 0"]
   let checks : List (String × Bool) :=
-    [ ("resource line removed",       stripEmitted emittedExact == some inherited)
+    [ ("validated probability suffix removed",
+        (stripEmittedChecked {} [outcomeText[0]!, outcomeText[1]! ++
+          "  within probability <= (2^(2*dim) * eps)", "  resource { }"]).toOption ==
+          some outcomeText)
+    , ("malformed probability suffix refused",
+        (stripEmittedChecked {} ["outcomes Pr[ c[0] = 0 ] = 1 within probability <= (",
+          "resource { }"]).toOption.isNone)
+    , ("misplaced probability suffix refused",
+        (stripEmittedChecked {} ["ensures {{ |0⟩_q[0] }} within probability <= eps",
+          "resource { }"]).toOption.isNone)
+    , ("resource line removed",       stripEmitted emittedExact == some inherited)
     , ("within suffix removed",       stripEmitted emittedApprox == some inherited)
     , ("invented ensures removed",    stripEmitted emittedInvented == some ["  requires    0 < n"])
     , ("no resource line refused",    (stripEmitted ["  requires 0 < n"]).isNone)

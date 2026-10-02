@@ -1,11 +1,11 @@
 #!/usr/bin/env python
 """scripts/ledger_run_arbiters.py -- RUN THE PAPERS THAT SHIP THEIR OWN COST MODEL.
 
-The ledger (`FormalRV/Audit/RESOURCE_LEDGER.md`) compares our PROVED `resource` lines against
+The ledger (`FormalRV/Audit/Resource/Reports/RESOURCE_LEDGER.md`) compares our PROVED `resource` lines against
 each paper's own arbiter.  Two of the three papers ship executable arbiters:
 
   * Gidney-Ekera 2021 -- `Library/1905.09749/source/anc/estimate_costs.py`  (`ec.eh_rsa(n, 1e-3)`)
-  * Gidney 2025       -- the vendored repo `tmp/literature/gidney2025-code`
+  * Gidney 2025       -- the vendored repo `Library/2505.15917/software/gidney2025-code`
                          (`facto.algorithm.estimates._cost_config.CostConfig.from_params`)
 
 CainXu 2026 ships no Toffoli model of its own; its arbiter is Draper (quant-ph/0406142), whose
@@ -29,13 +29,13 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 # OURS: `lake env lean --run scripts/LedgerEvalAtPaper.lean
-#          FormalRV/Audit/GidneyEkera2021/60_GE2021.prog ge2021Ideal <point> --keys toffoli`
+#          FormalRV/Audit/GidneyEkera2021/GE2021.prog ge2021Ideal <point> --keys toffoli`
 OURS_GE = {1024: 409395176, 1536: 1380558480, 2048: 2758974004, 3072: 10182072320,
            4096: 23866536432, 6144: 78723600624, 8192: 184779999424}
-# OURS: same tool on 80_CainXu2026.prog / cainxu2026, at the SAME points (plus lgPiece).
+# OURS: same tool on CainXu2026.prog / cainxu2026, at the SAME points (plus lgPiece).
 OURS_CX = {1024: 1472285160, 1536: 5995852944, 2048: 11412654004, 3072: 47134469120,
            4096: 112267522512, 6144: 376523930304, 8192: 891350276032}
-# OURS: same tool on 70_Gidney2025.prog / gidney2025 at P=1 and P=2.  The line is EXACTLY linear
+# OURS: same tool on Gidney2025.prog / gidney2025 at P=1 and P=2.  The line is EXACTLY linear
 # in P (checked at P = 1, 2, 10, 1000, 4000), so (P=2)-(P=1) is the per-prime slope.
 OURS_G25_P1P2 = {1024: (47076, 68358), 1536: (71375, 103600), 2048: (89783, 127072),
                  3072: (125317, 171964), 4096: (171981, 237312), 6144: (244922, 329894),
@@ -116,7 +116,7 @@ def ge2021(ns):
 
 def gidney2025(ns):
     import collections
-    sys.path.insert(0, os.path.join(ROOT, "tmp", "literature", "gidney2025-code", "src"))
+    sys.path.insert(0, os.path.join(ROOT, "Library", "2505.15917", "software", "gidney2025-code", "src"))
     from facto.algorithm.prep import simplified_costs
     from scatter_script import CostKey
     from facto.algorithm.estimates._cost_config import CostConfig
@@ -221,7 +221,7 @@ def draper():
         return x.bit_length() - 1
 
     # OURS: `lake env lean --run scripts/LedgerEvalAtPaper.lean
-    #          FormalRV/Audit/CainXu2026/80_CainXu2026.prog <unit> n=<n> lg=<floor lg n>
+    #          FormalRV/Audit/CainXu2026/CainXu2026.prog <unit> n=<n> lg=<floor lg n>
     #          --keys toffoli,clifford,meas`
     ns = [5, 8, 15, 16, 17, 31, 32, 33, 63, 64, 100, 127, 128, 1024, 1062]
     ip = [20, 38, 102, 106, 128, 250, 254, 282, 558, 562, 928, 1186, 1190, 10114, 10524]

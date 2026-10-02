@@ -40,7 +40,7 @@ A control window that is shorter than the property's own modulus proves nothing.
     python scripts/ProbeG25OnePrimeAdmissible.py --controls # the four negative controls
     python scripts/ProbeG25OnePrimeAdmissible.py --i 1      # a second prime
 
-⚠ THE TRANSCRIPTION IS BY HAND, off `70_Gidney2025.prog` lines 20-86, and that is this
+⚠ THE TRANSCRIPTION IS BY HAND, off `Gidney2025.prog` lines 20-86, and that is this
 script's ONE weakness — it is not the parse.  Two things bound it: (1) `pyLoop2` is checked
 against the CLOSED FORM it is supposed to implement (`x0 % (pAt(i)-1)`), which a mis-transcribed
 `loop2Step` would not satisfy; (2) `pyLoop3` is checked against Python's own `pow(g, x0, p)`,
@@ -83,7 +83,7 @@ def gpAt(i):
 
 
 # ─────────────────────────────────────────────────────────────────────────────
-# §2  `pyLoop2` — the `gLoop2` stage (70_Gidney2025.prog:63-71)
+# §2  `pyLoop2` — the `gLoop2` stage (Gidney2025.prog:63-71)
 # ─────────────────────────────────────────────────────────────────────────────
 
 def l2thr(cl, md, n):
@@ -114,7 +114,7 @@ def pyLoop2(D, cl, md, x0):
 
 
 # ─────────────────────────────────────────────────────────────────────────────
-# §3  `pyLoop3` — the `gLoop3` windowed-exponent ladder (70_Gidney2025.prog:80-86)
+# §3  `pyLoop3` — the `gLoop3` windowed-exponent ladder (Gidney2025.prog:80-86)
 # ─────────────────────────────────────────────────────────────────────────────
 
 def lookup3cVal(i, addr):

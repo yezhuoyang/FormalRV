@@ -9,7 +9,7 @@
   makes two multiplication trips write the same classical bits — which, since a record write is an
   XOR into a slot that starts at `0`, CANCELS them.
 
-  `60_GE2021.prog` threads `cb` through five levels of multiplicity, and the strides are hand-written
+  `GE2021.prog` threads `cb` through five levels of multiplicity, and the strides are hand-written
   ℕ expressions spelled INLINE (a `define` may not appear in a program body, §9.3).  Nothing in the
   Lean tree checks that arithmetic.  This does, the only way it can be checked: ELABORATE the whole
   program at concrete parameters and look at the ground slot indices.
@@ -132,8 +132,8 @@ def large : Point :=
 end ProbeGE2021Slots
 
 def main : IO Unit := do
-  IO.println "══ 60_GE2021.prog — the record band, ELABORATED and counted ══"
-  let src ← SourceLoad.loadProg "FormalRV/Audit/GidneyEkera2021/60_GE2021.prog"
+  IO.println "══ GE2021.prog — the record band, ELABORATED and counted ══"
+  let src ← SourceLoad.loadProg "FormalRV/Audit/GidneyEkera2021/GE2021.prog"
   match parseChecked src with
   | .error e => IO.println s!"  parseChecked REFUSED — {e}"
   | .ok f =>

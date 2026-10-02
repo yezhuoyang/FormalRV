@@ -5,7 +5,7 @@
   Writing `= 0` first and proving it second is how a number gets asserted rather than found; this
   tree has a memory entry for exactly that.
 
-  ★ `10_DJ` is the control: its numbers are already pinned in `DJTransport.lean`
+  ★ `DJ` is the control: its numbers are already pinned in `DJTransport.lean`
   (frameCs 0, prepMagics 0, prepAll 9, hasBareMeas false), so a disagreement here means the PROBE
   is wrong, not the corpus.
 -/
@@ -14,9 +14,9 @@ import FormalRV.QParamSpecPPM.Census
 open FormalRV.QParamPPM
 open FormalRV.QParamSpecPPM.Census
 
-qppm_file_def djF  from "FormalRV/PPM/Examples/10_DJ.qppm"
-qppm_file_def geF  from "FormalRV/Audit/GidneyEkera2021/60_GE2021.qppm"
-qppm_file_def g25F from "FormalRV/Audit/Gidney2025/70_Gidney2025.qppm"
+qppm_file_def djF  from "FormalRV/PPM/Examples/DJ.qppm"
+qppm_file_def geF  from "FormalRV/Audit/GidneyEkera2021/GE2021.qppm"
+qppm_file_def g25F from "FormalRV/Audit/Gidney2025/Gidney2025.qppm"
 
 def show1 (nm : String) (f : QppmFile) : IO Unit := do
   IO.println s!"── {nm}   ({f.gadgets.length} gadgets)"
@@ -42,6 +42,6 @@ def show1 (nm : String) (f : QppmFile) : IO Unit := do
   IO.println s!"     frameC-bearing gadgets     : {fc}"
 
 def main : IO Unit := do
-  show1 "10_DJ (CONTROL)" djF
-  show1 "60_GE2021" geF
-  show1 "70_Gidney2025" g25F
+  show1 "DJ (CONTROL)" djF
+  show1 "GE2021" geF
+  show1 "Gidney2025" g25F

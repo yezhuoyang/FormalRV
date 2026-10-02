@@ -13,7 +13,7 @@ namespace GeProbeTopRes
 
 open FormalRV.QParamSpec.QParamSpec
 
-qparmspec_def R from "FormalRV/Audit/GidneyEkera2021/60_GE2021.prog" for "ge2021Ideal"
+qparmspec_def R from "FormalRV/Audit/GidneyEkera2021/GE2021.prog" for "ge2021Ideal"
 
 #eval R.resource.map (fun p => (reprStr p.1, reprStr p.2))
 

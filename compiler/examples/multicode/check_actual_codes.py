@@ -15,10 +15,11 @@ import sys
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT))
 from ftq_vm.symbolic import build, run
+from scripts.program_sources import read_program_bytes
 
 
 def digest(path):
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+    return hashlib.sha256(read_program_bytes(path)).hexdigest()
 
 
 def main():
@@ -51,7 +52,7 @@ def main():
             raise ValueError('code declaration no longer matches the extraction audit: ' + str(path))
     declarations = []
     for path, header in zip(sources, ('  LP24 [[5278,1480,24]]:', '  BB18 [[248,10,18]]:')):
-        text = path.read_text(encoding='utf-8')
+        text = read_program_bytes(path).decode('utf-8').replace('\r\n', '\n').replace('\r', '\n')
         declaration = text.split('codes:\n', 1)[1].split('\nprogram[', 1)[0].rstrip()
         if declaration.splitlines()[0] != header:
             raise ValueError('actual code dimensions changed: ' + str(path))

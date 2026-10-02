@@ -1,5 +1,5 @@
 /- scratch: print the PARSED requires of the two out-of-place blocks. -/
-import FormalRV.Audit.CainXu2026.ProgramProof
+import FormalRV.Audit.CainXu2026.Semantic.Composition.ProgramProof
 
 open FormalRV.Audit.CainXu2026.ProgramProof
 

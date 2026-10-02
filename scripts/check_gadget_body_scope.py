@@ -6,20 +6,27 @@
   does not fail to elaborate — it elaborates `majChain(bits, 0)`, i.e. the WRONG CIRCUIT, silently.
   `checkFile` scopes `define` bodies and `spec requires`; it does NOT scope gadget BODIES.
 
-  ★ Scope, per `00_GRAMMAR.md` §4: a body may name the file's `params`, its OWN gadget params, and
+  ★ Scope, per `GRAMMAR.md` §4: a body may name the file's `params`, its OWN gadget params, and
   any enclosing `for` binder.  Nothing else.
 
   usage:  python scripts/check_gadget_body_scope.py [--all]
-          (default: the six design-corpus files; --all adds 60_GE2021 and 70_Gidney2025)
+          (default: the six design-corpus files; --all adds GE2021 and Gidney2025)
   exit 1 if any free name is found.
 """
 import io, re, os, sys
+from program_sources import is_stage_folder, read_program_bytes
+
+
+def _stage_text(path):
+    """`io.open(path, encoding='utf-8').read()` of a `.prog` that may be a stage folder (program_sources.py)."""
+    return read_program_bytes(path).decode('utf-8').replace('\r\n', '\n').replace('\r', '\n')
+
 
 ROOT  = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PROGS = os.path.join(ROOT, "FormalRV", "QParamSpec", "QParam")
-DESIGN = ["01_primer.prog", "10_DJ.prog", "20_Grover.prog",
-          "30_MeasAdder.prog", "40_Lookup.prog", "50_Shor.prog"]
-EXTRA  = ["60_GE2021.prog", "70_Gidney2025.prog"]
+DESIGN = ["primer.prog", "DJ.prog", "Grover.prog",
+          "MeasAdder.prog", "Lookup.prog", "Shor.prog"]
+EXTRA  = ["GE2021.prog", "Gidney2025.prog"]
 
 IDENT   = re.compile(r'[A-Za-z_][A-Za-z0-9_]*')
 # ⚠⚠ `q` and `c` are NOT in this set.  They are keywords only in BAND POSITION (`q[…]`, `c[…]`),
@@ -41,7 +48,7 @@ def strip_bands(ln: str) -> str:
 
 
 def scan(path, extra_scope=()):
-    src   = io.open(path, encoding='utf-8').read().split('\n')
+    src   = _stage_text(path).split('\n')
     fparams, gadgets, maps = list(extra_scope), {}, set()
     for ln in src:
         m = re.match(r'^params\s+(.*)$', ln)
@@ -65,8 +72,8 @@ def scan(path, extra_scope=()):
     # ★★ EVERY DECLARED NAME IS CALLABLE — INCLUDING ONE WHOSE HEADER SPANS LINES.
     # ⚠⚠ `gadgets` is keyed by the STRICT header regex, which needs `[…]:` on one line.  A gadget
     #    declared across two lines is therefore absent from it, and every CALL to that gadget then
-    #    reads as a FREE NAME.  Measured 2026-08-23: 12 such phantoms across `60_GE2021.prog` and
-    #    `70_Gidney2025.prog` (`cosetPrepFromZero`, `gModExpIdealLoaded`, `ventPhaseup`, …) — all
+    #    reads as a FREE NAME.  Measured 2026-08-23: 12 such phantoms across `GE2021.prog` and
+    #    `Gidney2025.prog` (`cosetPrepFromZero`, `gModExpIdealLoaded`, `ventPhaseup`, …) — all
     #    false positives, and all hidden until those two files entered the default scan.
     #    The NAME is collected with a loose regex; the BODY association still uses the strict one.
     declared = set()
@@ -78,7 +85,7 @@ def scan(path, extra_scope=()):
     for name, (ps, body) in gadgets.items():
         # ⚠⚠ REFUSE RATHER THAN GUESS.  A gadget header whose `[…]` spans several source lines does
         #    not match the header regex, so its continuation lands in the PREVIOUS gadget's body and
-        #    every name in it reads as free — 26 such phantoms in `70_Gidney2025` on the first run.
+        #    every name in it reads as free — 26 such phantoms in `Gidney2025` on the first run.
         #    A checker that invents findings is as bad as one that misses them.
         if any(re.match(r'\s*(gadget|program)\s', l) for l in body):
             skipped.append(name); continue
@@ -105,7 +112,7 @@ def scan(path, extra_scope=()):
 
 
 def used_names(path):
-    """★ `10_DJ.prog` opens with `use 01_primer.prog`; its gadgets and params are in scope.
+    """★ `DJ.prog` opens with `use primer.prog`; its gadgets and params are in scope.
 
     ⚠⚠ PATHS RESOLVE **SIBLING-RELATIVE FIRST, THEN REPO-ROOT** — that is what
     `QParamSpec/Core/SourceLoad.lean:95-99 expandUses` does, and this function must match it or it
@@ -114,7 +121,7 @@ def used_names(path):
     and every name it imports was reported FREE — six false positives on a file the real parser
     accepts.  A checker that invents findings is as bad as one that misses them."""
     out = []
-    for ln in io.open(path, encoding='utf-8').read().split('\n'):
+    for ln in _stage_text(path).split('\n'):
         m = re.match(r'^use\s+(\S+)', ln)
         if not m: continue
         t = m.group(1).strip()
@@ -125,7 +132,7 @@ def used_names(path):
             q = os.path.join(PROGS, t)                                 # then the design dir
         if not os.path.exists(q): continue
         out += used_names(q)          # `use` is TRANSITIVE (expandUses recurses, fuel 8)
-        for l2 in io.open(q, encoding='utf-8').read().split('\n'):
+        for l2 in _stage_text(q).split('\n'):
             m2 = re.match(r'^(?:gadget|program)\s+([A-Za-z_][A-Za-z0-9_]*)', l2)
             if m2: out.append(m2.group(1))
             m2 = re.match(r'^(?:params|arrays|amps)\s+(.*)$', l2)
@@ -144,7 +151,10 @@ def arith_progs():
     and a new gadget file is covered the moment it lands."""
     base = os.path.join(ROOT, "FormalRV", "Arithmetic")
     out = []
-    for dp, _, fs in os.walk(base):
+    for dp, dirs, fs in os.walk(base):
+        out += [os.path.join(dp, d) for d in dirs
+                if d.endswith('.prog') and is_stage_folder(os.path.join(dp, d))]
+        dirs[:] = [d for d in dirs if not is_stage_folder(os.path.join(dp, d))]
         for f in sorted(fs):
             if f.endswith('.prog'):
                 out.append(os.path.join(dp, f))
@@ -158,7 +168,9 @@ def design_progs():
     base = os.path.join(ROOT, 'FormalRV', 'QParamSpec')
     out = []
     for dp, dirs, fs in os.walk(base):
-        dirs[:] = [d for d in dirs if d != '.lake']
+        out += [os.path.join(dp, d) for d in dirs
+                if d.endswith('.prog') and is_stage_folder(os.path.join(dp, d))]
+        dirs[:] = [d for d in dirs if d != '.lake' and not is_stage_folder(os.path.join(dp, d))]
         for f in sorted(fs):
             if f.endswith('.prog'):
                 out.append(os.path.join(dp, f))

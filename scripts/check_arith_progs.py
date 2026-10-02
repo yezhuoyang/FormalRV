@@ -27,6 +27,7 @@
   exit 1 if any file is refused by either reader.
 """
 import io, os, re, subprocess, sys, tempfile
+from program_sources import is_stage_folder
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ARITH = os.path.join(ROOT, "FormalRV", "Arithmetic")
@@ -46,7 +47,9 @@ def progs():
     already in the list, so nothing it contains goes unchecked."""
     out = []
     for dp, dirs, fs in os.walk(ARITH):
-        dirs[:] = [d for d in dirs if not d.startswith("_scratch")]
+        out += [os.path.relpath(os.path.join(dp, d), ROOT).replace(os.sep, "/") for d in dirs
+                if d.endswith(".prog") and is_stage_folder(os.path.join(dp, d))]
+        dirs[:] = [d for d in dirs if not d.startswith("_scratch") and not is_stage_folder(os.path.join(dp, d))]
         for f in sorted(fs):
             if f.endswith(".prog"):
                 out.append(os.path.relpath(os.path.join(dp, f), ROOT).replace(os.sep, "/"))

@@ -298,11 +298,19 @@ class Program(tuple):
         return self
 
 
-#: `# schedule d=27 react=10 factories=1` — emitted by `scripts/DumpListings.lean`.
-_PROVENANCE = re.compile(r"^#\s*schedule\s+(.*)$")
+#: `schedule d=27 react=10 factories=1` — emitted by `scripts/DumpListings.lean`.  Owner decision
+#: 2026-10-02: program files carry no `#` comments by default, so the header is a DECLARATION; the
+#: older comment spelling `# schedule …` is still read.
+_PROVENANCE = re.compile(r"^(?:#\s*)?schedule\s+(.*)$")
 #: ⚠ SEAM 2 — the COMPILER's duration model, emitted so the VM can check it rather
-#: than assume it agrees with `Machine.durations`.
-_HOLDS = re.compile(r"^#\s*holds\s+(.*)$")
+#: than assume it agrees with `Machine.durations`.  `holds k=v …`, or the older `# holds k=v …`.
+_HOLDS = re.compile(r"^(?:#\s*)?holds\s+(.*)$")
+
+
+def _is_declaration(text: str) -> bool:
+    """A `schedule …`/`holds …` declaration line (not a statement of the program body)."""
+    m = _PROVENANCE.match(text) or _HOLDS.match(text)
+    return bool(m) and not text.startswith("#") and _is_header_body(m.group(1))
 
 
 def _is_header_body(body: str) -> bool:
@@ -311,7 +319,7 @@ def _is_header_body(body: str) -> bool:
     ⚠ A COMMENT THAT BEGINS WITH THE HEADER'S KEYWORD WAS READ AS THE HEADER.  `_PROVENANCE` matches
     `# schedule <rest>` anywhere in the file and `_provenance_of` took the FIRST match, so a prose
     line — `#   schedule shape, and on a serial listing that property was implied by ...`, which is
-    a real line of `95_ParallelExtraction_d3.sysprog` — hijacked the header and raised
+    a real line of `ParallelExtraction_d3.sysprog` — hijacked the header and raised
     `provenance field 'shape,' is not name=<integer>` while the genuine `# schedule d=3 react=10000
     factories=1` sat four lines below, unread.
 
@@ -359,15 +367,16 @@ def parse(listing: str, units: str = "cy"):
     ``units`` is the unit the caller expects; a line in a different unit is an error rather than
     a silent conversion — the mistake that produced two contradictory magic-bank definitions.
 
-    A leading ``# schedule d=… react=… factories=…`` line is read as PROVENANCE and checked by the
-    engines against the machine (A7).  Other ``#`` lines are comments.
+    A ``schedule d=… react=… factories=…`` declaration (or the older ``# schedule …`` comment) is
+    read as PROVENANCE and checked by the engines against the machine (A7); ``holds …`` likewise.
+    Other ``#`` lines are comments.
     """
     prov = _provenance_of(listing.splitlines())
     holds = _holds_of(listing.splitlines())
     lines = [
         _Line(len(ln) - len(ln.lstrip(" ")), ln.strip())
         for ln in listing.splitlines()
-        if ln.strip() and not ln.lstrip().startswith("#")
+        if ln.strip() and not ln.lstrip().startswith("#") and not _is_declaration(ln.strip())
     ]
 
     def block(i: int, ind: int):

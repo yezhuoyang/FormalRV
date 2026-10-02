@@ -23,7 +23,7 @@ def test_provenance_gate_discriminates_in_both_directions() -> None:
 def test_decode_faults_fire_on_a_shipped_artifact() -> None:
     """⚠ `DecodeOverdue` and `RoundsMismatch` were held by directed unit tests and by NO shipped
     listing, because every other listing is `request_magic`-only and `request_magic` is
-    self-decoding (`SYSTEM_MODEL_ASSUMPTIONS.md` A7).  The LP listings are `measure` +
+    self-decoding (`docs/design/SYSTEM_MODEL_ASSUMPTIONS.md` A7).  The LP listings are `measure` +
     `decode_syndrome`, so these now guard a real artifact."""
     assert X.check_faults_that_never_fired() == 0
 

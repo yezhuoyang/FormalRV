@@ -1,0 +1,315 @@
+# OCaml symbolic resource audit
+
+From the repository root:
+
+```powershell
+python -m ftq_vm run-symbolic PATH.sysprog --json
+python -m unittest ftq_vm.test_ocaml_symbolic
+python -m unittest ftq_vm.test_ocaml_resource_mutations ftq_vm.test_resource_paper_scale
+python -m ftq_vm.audit_symbolic
+python scripts/audit_resource_paper_scale.py
+```
+
+The launcher incrementally builds `ocaml/resource_vm.ml` with Dune in its own
+project. It uses the active OCaml installation (or a local Windows opam switch).
+The build requires the OCaml `zarith` library for exact RSA-size algorithm
+parameters. The native executable is also directly usable:
+
+```powershell
+ftq_vm/ocaml/_build/default/resource_vm.exe PATH.sysprog --json
+```
+
+**Engine VM (2026-09-29).** `ocaml/resource_vm.ml` and `ocaml/symsum.ml` are the engine VM
+developed in `compiler/_scratch/vm_bigint/v44` (history and rules in
+`docs/design/DECLARED_TRIP_CLOCKS.md`, steps A–Y5). It keeps this VM's command line and reports
+and adds exact big-integer arithmetic throughout; listing tables, declared `step` loops, `case`
+and `Σ` sums; parametric call summaries with deferred disjointness obligations; residue-class
+and region partitions of loops; and triangular-loop cuts. The replaced file is backed up in
+`compiler/_scratch/vm_bigint/canonical_backup_20260929/`. Against it, the OCaml-VM tests show no
+regression; five tests whose expectations encoded the old VM's limits (32-region split limit,
+partition limit, native-integer overflow) now check against the literal VM instead.
+
+**No Lean or compiler library is loaded.** OCaml reads the current `.sysprog`
+text directly. Python only locates/builds the executable, records SHA-256 input
+provenance, and formats its result. `run-sysprog` still selects the separate,
+detailed Python VM; that implementation is the small-instance comparison oracle.
+
+## Separate execution inputs
+
+Generated programs can receive their missing scalar and table values without
+editing a compiled stage:
+
+```powershell
+python -m ftq_vm run-symbolic PATH.sysprog --inputs execution.witness --json
+```
+
+The input file has one binding per line. Scalar bindings use `n=3`; finite
+tables use `T=[2,7,3]`. Blank lines and `#` comments are permitted in this input
+file. Values are explicit decimal natural numbers, not formulas. Duplicate bindings,
+empty scalar values, negative entries and entries outside supplied table bounds
+refuse. External scalars and in-file witness scalars together must bind exactly
+the declared parameters; an external binding cannot override an in-file witness.
+The launcher hashes the program, executable and execution-input file before and
+after evaluation, using streamed reads even for large generated programs.
+
+The native evaluator implements existing `T[index]` and `tablemax(T, bound)`
+expressions. The maximum covers indices `0 <= index < bound` and is zero for
+an empty prefix. It checks every supplied entry needed by a nonempty prefix;
+tables need not be monotone. Concrete reads and affine table segments evaluate
+exactly. Nonuniform reads depending on one loop index split the interval into
+exact regions under the existing 256-region limit. Unsupported multiple-index
+cases and exhausted limits refuse. Conservative table intervals may bound an
+optional zero/one loop; they never supply approximate physical addresses.
+Empty loop bodies do not acquire eager table reads.
+
+For a universal guard bound, `T=bound[1000000000000,0,1]` declares an extent
+and inclusive value bounds instead of a concrete table. This input represents
+**every** table within that domain. It is usable only to bound optional zero/one
+loops with identity-closed storage boundaries. Exact addresses, timestamps,
+allocation quantities and ordinary repetition counts cannot be obtained from
+such a table. Every potentially accessed index must fit its declared extent.
+The result lists these assumptions in `universally_bounded_tables`; it does not
+claim to have executed a particular table or verified a table-generation formula.
+The native and concrete-array/literal oracles agree on bounded regression cases;
+the detailed Python VM does not parse this additional native input format.
+
+This adds a VM input interface, not a QParamQEC primitive. The detailed Python
+VM does not read these table inputs; regression comparisons use separately
+authored concrete programs as its oracle. Tables contain classical execution
+data, not unchecked resource costs. Ordinary capacity, allocation, lifetime and
+gadget-span checks still apply.
+
+## Meaning of the result
+
+The default result `RESOURCE_VALIDATED` means the resource upper bounds for the
+**printed schedule** fit its machine capacities and program upper budgets, with
+allocation/release identities and exclusive qubit use checked compositionally.
+The report includes the machine with explicit
+units, the peak physical-qubit bound, the reservation horizon in ns, all six
+service reservations, and summary/operation counts.
+
+This deliberately narrower audit does **not** establish quantum correctness,
+route-before-gate causality, classical record SSA, declarative protocol
+interfaces, or a lower bound. Record timing is checked (below); it is not a
+proof of record SSA or of complete classical causality. Operand
+grammar, register kinds and bounds, measurement outputs, magic-state names and
+decoder round counts are checked. Straight-line root programs additionally get
+an interval lifetime check: wrong releases, missing/duplicate allocations,
+retired SSA identities, premature releases and overlapping wire use are rejected
+without enumerating qubits.
+
+Calls and supported loops export checked interval contracts: required live
+inputs, exact returned/consumed allocations and private identity footprints.
+Call inputs are exclusively borrowed over their use windows: each piece of an
+input is reserved from its first to its last use inside the callee, and a piece
+without a resolvable window is reserved for the whole call. Overlapping loop
+trips may share an input only when they use it at disjoint times; pieces of
+different affine shapes need disjoint whole-loop hulls (`LOOP_BORROW_OVERLAP`).
+Repetitions must have disjoint private identities; transferred loop allocations
+must form exact contiguous ranges.
+
+Record timing: a record read (frame update, guard, parity, decode input) must
+start no earlier than the completion of every other action writing an
+overlapping bit (`RECORD_NOT_READY`), and a value read (anything but a decode's
+own input) no earlier than the completion of every decode of that bit
+(`RECORD_UNDECODED`). A parity family `⊕ v < n . (bands ∧ mask)` reads exactly
+the bits its mask selects (at most 4096 terms; otherwise its read hull).
+Summaries export their external reads and their last writes/decodes with
+times, so the check composes through calls and guards. For overlapping loop
+trips, trip `k+j` must read after trip `k` completes the same bits
+(`LOOP_RECORD_NOT_READY`).
+
+Maintenance and decoding: `spec maintenance` with `block_qubits`,
+`measure_qubits`, an optional `round` and the service fields declares one
+maintained block. `request_ancilla ... patch` / `release_ancilla ... patch`
+allocate whole blocks and charge their measure qubits and service load while
+live; a patch may not outlive the frame that allocated it
+(`MAINTENANCE_RETAINED`). With the spec present the data register is
+maintained for the whole program. `decode_syndrome ... streamed` decodes
+records as they arrive (no `input_ns=`, no classical-bandwidth charge at the
+decode); `window_ns=` gives its arrival window. The optional machine field
+`decoder_bandwidth` (bits/us) bounds decoder throughput: a non-streamed decode
+must read its bits within its span (`DECODER_THROUGHPUT`), and a streamed
+decode's latency grows by the backlog beyond its window (or rounds × `round`).
+
+Magic states: `request_magic` accepts `state=|T>`, `state=|CCZ>` and `state=|AutoCCZ>`. The
+factory contract follows the state: `spec factory_autoccz` for `|AutoCCZ>` (required, no
+fallback), `spec factory_ccz` for `|CCZ>` when the listing declares one, and `spec factory`
+otherwise. Guards must have closed ownership boundaries, even when a
+storage exchange would have zero net qubit count. Unsupported cases fail;
+they are not silently accepted. Factory internal resource costs remain the
+explicitly authored factory contract, as in the detailed Python VM.
+
+Retained self recursion is supported when one fixed scalar position strictly
+decreases along the whole active call chain. The native evaluator requires a
+concrete native-range natural value at every edge; changing the decreasing
+coordinate between edges is insufficient. Mutual recursion and more than 256
+active calls refuse. Every child still undergoes the ordinary span, ownership,
+capacity and budget checks. This is executable resource admission, not a
+termination proof in Lean. Constant scalar loop selectors are evaluated exactly
+before an optional-region bound is considered.
+
+For nonlinear multiplication of loop-dependent indices, an interval of 2–32
+iterations may be bisected into exact regions. Each region undergoes the same
+ownership, SSA-identity, capacity and budget checks. Failed attempts roll back
+temporary actions and inferred declarations, but count toward the structural
+work limit. Larger unsupported intervals still return `NONUNIFORM_LOOP`;
+sampling is never used to admit an interval.
+
+`--bounds-only` is an explicitly conditional mode. Its `RESOURCE_BOUND` result
+does not establish general allocation admission and reports
+`full_resource_validation: false`. The Python library helper `symbolic.run`
+retains its historical conditional default; use `validate_resources=True` in
+audit scripts. Both command-line entry points default to validated resources.
+
+Gadget service contracts are checked against body-derived envelopes, then
+reserved over the whole call. Missing service contracts are inferred from the
+body. Runtime budgets are checked. The gadget's `qubits` field includes borrowed
+wire footprints and is checked in the default resource validation mode.
+Physical program memory is instead calculated from initial data plus explicit
+private allocation/release counts and full-call private peaks. This prevents
+adding a callee's borrowed data on top of the same caller data.
+
+`runtime_upper_bound_ns` includes declared call spans. It is not necessarily the
+last primitive's finish time. It is not an optimal schedule or evidence that a
+paper's claimed runtime is impossible. Guarded regions use their all-taken upper
+bound; corresponding dynamic instruction/call counts are upper bounds too.
+Lower-bound fields in a spec are not checked by this mode.
+
+Use `--paper-profile PROFILE --qec FILE.qec --compilation-receipt RECEIPT.json`
+when requesting a paper result. This checks Library-backed code roles, workload
+parameters and compilation provenance first. Missing/mismatched inputs return
+`PAPER_INPUT_MISMATCH`. Even matching inputs cannot promote an incompletely
+validated resource bound: that returns `RESOURCE_VALIDATION_INCOMPLETE`.
+The gate validates necessary input conditions; it is not a semantic verifier for
+the QEC implementation or a proof of the compilation receipt's claims.
+
+## Resource rules
+
+* Initial physical data is resident. Declared ancilla/record sizes are SSA address
+  spaces, never simultaneous storage counts. Preparation allocates its count at
+  entry. Factory workspace is allocated at request and retained until explicit
+  release. Factory **slots** are released when the production interval ends.
+* Every timing comes from the machine. No independent QEC cycle or factory tile
+  count is introduced.
+* Services use half-open intervals; adjacent finish/start events do not overlap.
+  Explicit allocation/release actions at the same timestamp preserve source
+  order. Allocating a new batch before releasing the old batch charges their
+  temporary simultaneous residency; this differs from service-slot endpoints.
+  Preparation of `N` qubits in `D` ns reserves `ceil(1000*N/D)` qubits/us.
+  Routing and explicit classical traffic use the same dimensional rule.
+* A sized decoder has `input_ns + decoder_latency_ns` duration. Its classical
+  rate uses `input_ns`; the rate and one decoder slot remain reserved over the
+  whole job, matching the current strict VM's convention.
+* Simultaneous service demands add, including factory internal gates, decoders,
+  classical bandwidth and routing bandwidth. Bandwidth is never averaged over
+  the whole program to hide an overloaded interval.
+* A call reserves its private peak and six service bounds throughout its span.
+  Returned private storage stays charged after return. Call summaries are cached
+  for the same complete abstract parameter environment, independently of call
+  start time. Translation-dependent environments may currently require separate
+  summaries; the cache does not speculatively erase address arguments.
+* A resource-uniform loop is evaluated once. An iteration interval of width `D`
+  repeated `N` times with period `P` has at most `min(N,ceil(D/P))` overlapping
+  copies (`N` if `P=0`). Each service peak is multiplied by that bound. Retained
+  storage accumulates, and releases may be conservatively delayed to region end.
+  The first event's offset is excluded from `D`, so a late loop does not invent
+  concurrency. Nested loops use the same rule.
+* Loop-dependent natural subtraction can partition a loop at an affine boundary.
+  Batched preparation is therefore one full-batch region plus its short final
+  batch. This is algebraic partitioning, not a sample of iterations. Optional
+  loops with a trip count bounded by zero and one use an all-taken envelope when
+  the body's storage boundary is closed. This covers two-index maintenance
+  exclusion masks without splitting their iteration space. Limits on
+  partition count, source-summary work, and checked integer arithmetic produce
+  explicit errors rather than wraparound or silent fallback.
+
+## Errors and limits
+
+Algorithm scalar constants use exact arbitrary-precision naturals: RSA moduli,
+large intermediate powers and bit masks can cross gadget boundaries without a
+small substitute witness. Optional RSA bit-selection loops use conservative
+interval bounds and remain compressed. The arithmetic limit is one million
+bits per constant. Physical quantities, timestamps and affine address
+coefficients still require checked native integers; an oversized result is an
+explicit refusal. Finite table inputs use the interface above; absent tables
+and out-of-range reads return `TABLE_INPUT` and `TABLE_BOUNDS` respectively.
+
+`QUBIT_CAPACITY` for initial data is a direct capacity violation.
+`CAPACITY_NOT_ADMITTED` or `GADGET_PROFILE_NOT_ADMITTED` means a **conservative
+reservation** does not fit. It can reflect actual overload or loose envelopes;
+it must not be described as proof that every schedule fails. `PROGRAM_BUDGET`
+similarly rejects a bound that cannot establish the written upper spec.
+
+`IMPLEMENTATION_REQUIRED` rejects opaque `idle_extract` and `ppm_rotate` rather
+than assigning zero cost. Other explicit errors cover absent quantities,
+unbound parameters, missing tables, nonlinear or otherwise nonuniform loop
+costs, unsupported conditional storage transfers, recursive calls, arithmetic
+overflow, allocation-count imbalance, and private-storage leaks. The current
+engine is not a universal symbolic solver for arbitrary loop bodies.
+
+Changing machine parameters rechecks the same printed schedule. The evaluator
+does not retime it; rescheduling still belongs to the compiler. Rejected spans
+or budgets after a latency change require a revised schedule/specification.
+
+## Measurements on existing inputs
+
+`FormalRV/Examples/SystemSymbolic/OCAML_AUDIT.json` is generated by
+`python -m ftq_vm.audit_symbolic`. It records exact source and evaluator hashes.
+Validated resource measurements on this workstation are:
+
+| Input | Upper qubits | Reservation horizon | Evaluation wall time |
+| --- | ---: | ---: | ---: |
+| Synthetic nested trillion-iteration test | 2 | 3,300,000,000,000,000 ns | 0.03–0.22 s |
+| Actual distance-27 GE2021 readout component | 2,871 | 116,787,945 ns | about 3–6 s |
+| Actual one-active-bit GE2021 masked component | 4,604 | 268,775,085 ns | about 19 s after borrowed-interval compaction |
+
+The stress test represents 9 trillion instructions and 4 trillion calls through
+15 visited syntax nodes. The masked component reproduces the existing independent
+VM audit's qubit peak, reservation horizon, 4,452,382 instructions and 733 calls,
+on the **same SHA-256 source**. This is a regression comparison to that saved
+audit; it reruns native allocation/resource checks, not the earlier literal VM.
+The masked component still costs substantially more to validate than the readout:
+154,060 summary nodes and 28 address-dependent gadget instances are visited.
+The same input previously took about 51–55 seconds; its resource bounds and
+checked ownership conditions are unchanged by exact interval compaction.
+These measurements do not establish paper-scale performance for arbitrary inputs.
+
+The three old paper snapshots were deleted because they used provisional
+distance-3 architectures and unlike workload witnesses. The paper-input gate
+now reports the absent full implementations explicitly. It does not substitute
+a different code or infer admission from a matching header.
+No full-paper runtime or comparison factor is justified yet. The
+successful GE2021 entries above are explicitly **components**, not the complete
+RSA-2048 program.
+
+`FormalRV/Audit/Resource/PaperInputs/GE2021/ResourceScale` adds a **distance-27,
+RSA-2048-width readout**: 4,250 layout slots, 3,098,250 resident data qubits, and
+approximately 2.97 trillion instructions represented by a symbolic bound. The
+workload is derived from the original Library estimator, with 38 padding bits
+and 1,062-bit runway pieces. The validated bound is 3,098,934 qubits and
+174,536,864,438,750 ns. Compositional resource validation takes approximately
+4–8 seconds without expansion. Six capacity mutations on this same input are
+rejected. It remains a standalone component, not the full paper.
+
+`ftq_vm.test_ocaml_composition` compares the validated path with the independent
+literal VM on all 14 hand-calculated cases and 30 deterministic randomized
+nested-call cases. Negative controls cover borrowed-wire overlap, private SSA
+reuse, wrong returns/releases, understated gadget budgets, premature use and
+conditional allocation exchanges. The existing capacity/latency mutation suites
+remain applicable. These are engineering validation tests, not a formal proof
+of the OCaml checker.
+
+`python scripts/audit_ge2021_data_capacity.py` additionally follows a selected
+unconditional path through the **full regenerated distance-27 QEC source**.
+This separate compiler-based preflight gives a necessary dense resident-data
+capacity, without compiling or running the remaining circuit. It is explicitly
+not a positive SysProg admission result or a full-program runtime estimate.
+
+The actual Cain–Xu LP24/BB18 code extraction audit is in
+`FormalRV/Audit/Resource/PaperInputs/components/CainXu2026Codes/README.md`, generated
+by `python scripts/audit_cainxu_code_blocks.py`. It includes complete physical
+check matrices and logical bases, direct native compilation, repeated-loop
+admission, fourteen invalid-input controls and a separate literal-VM comparison
+for BB18. Full three-paper status and the broader test-suite failures are
+recorded in `FormalRV/Audit/Resource/PaperInputs/OCAML_RESOURCE_STATUS.md`.

@@ -1,6 +1,6 @@
 /-  **THE PERTURB → RED → RESTORE → GREEN CONTROL for the `.qec` `resource` obligation.**
 
-    A refusal is not evidence that a checker works.  `19_wrong_resource_control.qec` was refused
+    A refusal is not evidence that a checker works.  `wrong_resource_control.qec` was refused
     for MONTHS by a reader that could not read `decodes: r` at all — the file went red, the gate
     looked alive, and the number it was built around (`extracts: 5` against a loop that extracts
     `r` times) was never compared to anything.
@@ -38,9 +38,9 @@ def main : IO Unit := do
   let mut pass := 0
   let mut total := 0
 
-  IO.println "── 19_wrong_resource_control.qec — the shipped negative control"
+  IO.println "── wrong_resource_control.qec — the shipped negative control"
   let t19 ← FormalRV.QParamSpec.Core.SourceLoad.loadProg
-              "FormalRV/QEC/Examples/19_wrong_resource_control.qec"
+              "FormalRV/QEC/Examples/wrong_resource_control.qec"
   total := total + 1
   let r1 := File.parseQecFile t19
   if ← verdict "as it ships (extracts: 5 vs a loop of r)" false r1 then pass := pass + 1
@@ -62,9 +62,9 @@ else: {e.take 150}"
   if ← verdict "corrected to `extracts: r`" true (File.parseQecFile fixed) then pass := pass + 1
 
   IO.println ""
-  IO.println "── 11_memory_loop.qec — a file that ships GREEN, perturbed"
+  IO.println "── memory_loop.qec — a file that ships GREEN, perturbed"
   let t11 ← FormalRV.QParamSpec.Core.SourceLoad.loadProg
-              "FormalRV/QEC/Examples/11_memory_loop.qec"
+              "FormalRV/QEC/Examples/memory_loop.qec"
   total := total + 1
   if ← verdict "as it ships" true (File.parseQecFile t11) then pass := pass + 1
   total := total + 1
@@ -74,7 +74,7 @@ else: {e.take 150}"
   else if ← verdict "with `extracts: 999`" false (File.parseQecFile bad) then pass := pass + 1
 
   IO.println ""
-  IO.println "── 13_gadget_call.qec — ★★ DOES A CALL COST ITS BODY, OR ZERO?"
+  IO.println "── gadget_call.qec — ★★ DOES A CALL COST ITS BODY, OR ZERO?"
   -- ⚠⚠ THIS IS THE CONTROL FOR `QECProg.call`.  13's program is `for 0 <= i < n: seam(…)` and
   --    EVERY merge, extract, decode and alloc it performs is inside the gadget.  So:
   --      · it ships claiming `merges: n` — if a call cost ZERO the claim would have to be 0,
@@ -84,7 +84,7 @@ else: {e.take 150}"
   --    A single direction proves nothing here: `merges: n` passing is also what a checker that
   --    is not running would do if `n` happened to be what it counted.
   let t13 ← FormalRV.QParamSpec.Core.SourceLoad.loadProg
-              "FormalRV/QEC/Examples/13_gadget_call.qec"
+              "FormalRV/QEC/Examples/gadget_call.qec"
   total := total + 1
   if ← verdict "as it ships (all work is INSIDE `seam`)" true (File.parseQecFile t13) then
     pass := pass + 1

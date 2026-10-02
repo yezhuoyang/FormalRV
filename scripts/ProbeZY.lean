@@ -1,5 +1,6 @@
 /- scripts/ProbeZY.lean — SCRATCH (delete when done). Per-unit record-clause replay of a fixture. -/
 import FormalRV.QParamSpec.Parser
+import FormalRV.QParamSpec.Core.ProgramSource
 
 open FormalRV.Shor.Program.GateLang
 open Exercise.Parser
@@ -66,7 +67,7 @@ def unitReport (gs : CalleeTable) (rb : String → Option Nat) (isCons : List (S
   return out
 
 def report (path : String) : IO Unit := do
-  let src ← IO.FS.readFile path
+  let src ← FormalRV.ProgramSource.readText path
   IO.println s!"\n════════ {path}"
   match parseFile src with
   | .error e => IO.println s!"  parseFile REFUSED: {e}"

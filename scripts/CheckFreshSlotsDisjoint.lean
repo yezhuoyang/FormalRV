@@ -20,6 +20,7 @@
 import FormalRV.QParamPPM.ToCirc
 import FormalRV.QParamPPM.File
 import FormalRV.QParamSpecPPM.SourceSpecs
+import FormalRV.QParamSpec.Core.ProgramSource
 
 open FormalRV.QParamPPM
 open FormalRV.Shor.Program.GateLang
@@ -72,7 +73,7 @@ def probe (nm : String) : IO (Nat × Nat × Nat) := do
   -- ⚠⚠ HARDCODED `PPM/Examples/` + `catch _ => pure ""` = A UNIT THAT SILENTLY SCORES NOTHING.
   --   The papers live under `Audit/<Paper>/` (`dstOf`); this addressed the old directory, so every
   --   paper row in this report was either an abandoned orphan or an empty string.
-  let txt ← try IO.FS.readFile (← resolveQppm nm) catch _ => pure ""
+  let txt ← try FormalRV.ProgramSource.readText (← resolveQppm nm) catch _ => pure ""
   if txt.isEmpty then IO.println s!"  {pad nm 16} ⚠ UNREADABLE"; return (0, 0, 0)
   match Parser.parseFile txt with
   | .error _ => IO.println s!"  {pad nm 16} ⚠ REFUSED BY ITS READER"; return (0, 0, 0)

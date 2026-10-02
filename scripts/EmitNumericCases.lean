@@ -94,7 +94,7 @@ def cases : List Case :=
   , ⟨"hloop2", 2, Circ.forRange "i" (.lit 0) (.lit 2) (Circ.H (.var "i"))⟩
   , ⟨"hloop3", 3, Circ.forRange "i" (.lit 0) (.lit 3) (Circ.H (.var "i"))⟩
   -- ★★★★ **DEUTSCH-JOZSA's UNITARY CORE, AT `n = 1`, BOTH SECRETS.**  This is the case the
-  --   `.qppm` transport gap is about: `10_DJ`'s program compiles every `H` and every `CX` to a
+  --   `.qppm` transport gap is about: `DJ`'s program compiles every `H` and every `CX` to a
   --   `quarterRot` gadget, and the open question is whether the DATA register still carries the
   --   source circuit's unitary once those gadgets are executed and their branches summed.
   -- ⚠ THE READOUT IS EXCLUDED ON PURPOSE.  `measure`/`cif` are not in `srcLines`' vocabulary —

@@ -37,6 +37,7 @@
     `Semantics/BatchSurgery.lean:48-51`). -/
 import FormalRV.QParamQEC.File
 import FormalRV.Descent.CoherentPPM
+import FormalRV.QParamSpec.Core.ProgramSource
 
 open FormalRV.QParamQEC
 
@@ -178,13 +179,13 @@ def main : IO Unit := do
   out.flush
 
   IO.println "── THE REAL CORPUS: a cross-block PROGRAM batch, and the one shipped register call"
-  let batch ← IO.FS.readFile "FormalRV/QEC/Examples/21_merge_batch.qec"
+  let batch ← FormalRV.ProgramSource.readText "FormalRV/QEC/Examples/merge_batch.qec"
   total := total + 1
-  if ← wantOK "21_merge_batch.qec — a legitimate cross-block batch in a PROGRAM" batch then
+  if ← wantOK "merge_batch.qec — a legitimate cross-block batch in a PROGRAM" batch then
     pass := pass + 1
-  let gcall ← IO.FS.readFile "FormalRV/QEC/Examples/13_gadget_call.qec"
+  let gcall ← FormalRV.ProgramSource.readText "FormalRV/QEC/Examples/gadget_call.qec"
   total := total + 1
-  if ← wantOK "13_gadget_call.qec — the corpus's only register argument" gcall then pass := pass + 1
+  if ← wantOK "gadget_call.qec — the corpus's only register argument" gcall then pass := pass + 1
   out.flush
 
   IO.println s!"--- {pass}/{total} ---"

@@ -12,6 +12,7 @@
 -/
 import FormalRV.QParamSpec.Parser
 import FormalRV.QParam.Elab
+import FormalRV.QParamSpec.Core.ProgramSource
 
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParam (elabAt)
@@ -24,7 +25,7 @@ def tbarSyn : Nat → Nat := fun z => (z * z * 31 + z * 17 + 5) % 65521
 def tbarSat : Nat → Nat := fun _ => 65535
 def tbarSparse : Nat → Nat := fun z => if z % 5 == 0 then 1 else 0
 
-/-! ### the `define` chain, transcribed from `70_Gidney2025.prog` lines 108-179 -/
+/-! ### the `define` chain, transcribed from `Gidney2025.prog` lines 108-179 -/
 def pcBelow (W a : Nat) : Nat := (List.range W).foldl (fun s i => s + (a >>> i) % 2) 0
 def toffLk (a : Nat) : Nat := 2 ^ a - a - 1
 def cliffPPTotal (k : Nat) : Nat := 5 * (2 ^ k - k - 1) + 2 * k + 2
@@ -85,7 +86,7 @@ def tOf     : Option Cost → Nat | none => 0 | some x => x.t
 def measOf  : Option Cost → Nat | none => 0 | some x => x.meas
 
 def loadEnv (p : String) : IO (Option GadgetEnv) := do
-  let txt ← IO.FS.readFile p
+  let txt ← FormalRV.ProgramSource.readText p
   match Exercise.Parser.parseChecked txt with
   | .error e => IO.println s!"  ✗ parseChecked REFUSED {p}: {e}"; pure none
   | .ok fl =>
@@ -93,7 +94,7 @@ def loadEnv (p : String) : IO (Option GadgetEnv) := do
       pure (some fl.env)
 
 def OLD := "C:/Users/yezhu/AppData/Local/Temp/claude/c--Users-yezhu-Documents-FormalRV/448b6f16-d487-4408-bbe2-3725f53b97f9/scratchpad/g25_old.prog"
-def NEW := "FormalRV/Audit/Gidney2025/70_Gidney2025.prog"
+def NEW := "FormalRV/Audit/Gidney2025/Gidney2025.prog"
 
 def main : IO Unit := do
   IO.println "══ parse both texts ══"

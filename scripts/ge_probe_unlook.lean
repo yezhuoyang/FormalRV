@@ -20,7 +20,7 @@ namespace GeProbeUnlook
 open FormalRV.QParamSpec.QParamSpec
 open FormalRV.Shor.Program.GateLang
 
-prog_env pGadgets from "FormalRV/Audit/GidneyEkera2021/60_GE2021.prog"
+prog_env pGadgets from "FormalRV/Audit/GidneyEkera2021/GE2021.prog"
 
 def show1 (nm : String) : IO Unit := do
   match GadgetEnv.find pGadgets nm with

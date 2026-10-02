@@ -2,7 +2,7 @@
   scripts/ProbeCxInPlace.lean — SCRATCH PROBE (delete when done).
   Dumps the parse of `qclaInPlace` / `qclaInPlaceStd` and the `ipToff` / `ipCliffD` defines.
 -/
-import FormalRV.Audit.CainXu2026.ProgramProof
+import FormalRV.Audit.CainXu2026.Semantic.Composition.ProgramProof
 
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParamSpec.QParamSpec

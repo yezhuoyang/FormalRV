@@ -76,7 +76,7 @@ def tinyWith (codeLine : String) : String :=
 /-- A one-product `merge` on `LPTiny`, for the ROUND TRIP.  ⚠ NOT a `mergeBatch`: `QECStmt.mergeBatch`
 carries no `MergedBlk`, so `Render` cannot print a line either reader accepts — a KNOWN, documented,
 pre-existing gap (`Render.lean:362-368`, and `ProbeQecRoundTrip.lean`'s header, which omits
-`21_merge_batch.qec` for the same reason).  Using it here would report a failure this lane cannot
+`merge_batch.qec` for the same reason).  Using it here would report a failure this lane cannot
 close.  `t = 1` ⇒ merged `k = 3 − 1 = 2`. -/
 def tinyMerge : String :=
   "codes:\n  LPTiny [[15,3,?]]\n  mTiny [[15,2,?]]\n\n" ++

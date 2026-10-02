@@ -11,12 +11,12 @@
   ⚠⚠ THIS IS NOT HYPOTHETICAL.  Measured 2026-08-25, the SIX top-of-stack blocks across the three
   papers are all CLEAN-ANCILLA ONLY:
 
-      70_Gidney2025.prog   gidney2025          the whole program
-      70_Gidney2025.prog   gApproxModexp       the modular exponentiation
-      70_Gidney2025.prog   gOnePrime           one prime's pass
-      60_GE2021.prog       ge2021Ideal         the whole program
-      60_GE2021.prog       gModExpIdealLoaded  the modular exponentiation
-      80_CainXu2026.prog   cainxu2026          the whole program
+      Gidney2025.prog   gidney2025          the whole program
+      Gidney2025.prog   gApproxModexp       the modular exponentiation
+      Gidney2025.prog   gOnePrime           one prime's pass
+      GE2021.prog       ge2021Ideal         the whole program
+      GE2021.prog       gModExpIdealLoaded  the modular exponentiation
+      CainXu2026.prog   cainxu2026          the whole program
 
   So "does the spec account for the gadget being APPROXIMATE?" has, for those blocks, an answer
   that is sharper than yes-or-no: **the spec never states what the gadget computes at all**, so the
@@ -52,11 +52,18 @@
   usage:  python scripts/check_spec_claims.py
 """
 import io, os, re, sys
+from program_sources import read_program_bytes
+
+
+def _stage_text(path):
+    """`io.open(path, encoding='utf-8').read()` of a `.prog` that may be a stage folder (program_sources.py)."""
+    return read_program_bytes(path).decode('utf-8').replace('\r\n', '\n').replace('\r', '\n')
+
 
 ROOT  = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-FILES = [("Gidney2025",      "FormalRV/Audit/Gidney2025/70_Gidney2025.prog"),
-         ("GidneyEkera2021", "FormalRV/Audit/GidneyEkera2021/60_GE2021.prog"),
-         ("CainXu2026",      "FormalRV/Audit/CainXu2026/80_CainXu2026.prog")]
+FILES = [("Gidney2025",      "FormalRV/Audit/Gidney2025/Gidney2025.prog"),
+         ("GidneyEkera2021", "FormalRV/Audit/GidneyEkera2021/GE2021.prog"),
+         ("CainXu2026",      "FormalRV/Audit/CainXu2026/CainXu2026.prog")]
 
 COLS = ('requires', 'assumes', 'ensures', 'outcomes', 'resource')
 
@@ -67,7 +74,7 @@ HEADLINE = {"gidney2025", "gApproxModexp", "gOnePrime",
 
 
 def specs(path):
-    txt = io.open(os.path.join(ROOT, path), encoding='utf-8').read().split('\n')
+    txt = _stage_text(os.path.join(ROOT, path)).split('\n')
     out, i = [], 0
     while i < len(txt):
         m = re.match(r'^spec\s+([A-Za-z_]\w*)\s*:', txt[i])

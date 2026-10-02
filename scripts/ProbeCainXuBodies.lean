@@ -4,7 +4,7 @@
   Prints the PARSED gadget bodies of `qclaInitG`, `qclaInitP`, `hadamards` so that the
   `*_defines` pins in `ResourceProof.lean` §6 are transcribed from the parse, not guessed.
 -/
-import FormalRV.Audit.CainXu2026.ProgramProof
+import FormalRV.Audit.CainXu2026.Semantic.Composition.ProgramProof
 
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Audit.CainXu2026.ProgramProof

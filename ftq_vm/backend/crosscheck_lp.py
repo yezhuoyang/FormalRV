@@ -21,7 +21,7 @@ WHAT IT ESTABLISHES
 3. ⚠ FOUR FAULTS THAT HAD NEVER FIRED ON A SHIPPED ARTIFACT NOW CAN.  Every previously shipped
    listing is `request_magic`-only, and `request_magic` is self-decoding, so `DecodeOverdue`,
    `DecodeOfNothing` and `RoundsMismatch` were held by directed unit tests alone
-   (`SYSTEM_MODEL_ASSUMPTIONS.md` A7).  The LP listings are `measure` + `decode_syndrome`, so those
+   (`docs/design/SYSTEM_MODEL_ASSUMPTIONS.md` A7).  The LP listings are `measure` + `decode_syndrome`, so those
    checks run on a real artifact.  Each is exercised here by MUTATING the shipped listing, which is
    the only way to show a check fires on the thing it is supposed to guard.
 4. ⚠ THE AUDIT BOUNDARY, ON THE REAL PIPELINE.  A sound width-2 layer and an unsound one are the

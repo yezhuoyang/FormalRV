@@ -23,8 +23,8 @@ are the enforceable boundary; the transitive cleanup is tracked in
 FormalRV/QEC/README.md.
 
 WARN-ONLY rules (2026-07 spec-driven migration; printed, do NOT fail the build
-until burned down and hardened by category — see REFACTOR_PLAN_SPEC_DRIVEN.md C1
-and ARCHITECTURE.md §2):
+until burned down and hardened by category — see docs/history/refactoring/REFACTOR_PLAN_SPEC_DRIVEN.md C1
+and docs/reference/ARCHITECTURE.md §2):
   R4. No paper imports a DIFFERENT paper (Audit/<A> !-> Audit/<B>). Aggregators
       Gidney2025Core / Gidney2025Extensions normalize to the Gidney2025 paper.
   R5. No upward imports: FormalRV.Arithmetic.* !-> FormalRV.Shor.*/Audit.*;
@@ -34,7 +34,7 @@ and ARCHITECTURE.md §2):
       imports no backend / proof / resource / paper / Public module. (No-op until
       those greenfield paths exist.)
   R9 is NOT an import rule: "do not edit a high-fan-in module" is enforced in CI
-      as (changed-files ∩ allowlist), not here. See ARCHITECTURE.md §4.
+      as (changed-files ∩ allowlist), not here. See docs/reference/ARCHITECTURE.md §4.
 
 HARD rules for the CONTRACT HIERARCHY (R10-R11; see FormalRV/Contract/README.md
 "The layering", which is authoritative for the prose).
@@ -132,7 +132,7 @@ FROZEN_LAYER_PREFIXES = (
     "FormalRV.Shor.Specification.",
 )
 # R8 forbids the frozen layer from importing "backends, proofs, resource, papers, or Public/"
-# (REFACTOR_PLAN_SPEC_DRIVEN.md:412, ARCHITECTURE.md §2).  Listing only Audit/Public/Resource
+# (docs/history/refactoring/REFACTOR_PLAN_SPEC_DRIVEN.md:412, docs/reference/ARCHITECTURE.md §2).  Listing only Audit/Public/Resource
 # implemented the "papers" clause and none of the others, so ~21 of ~30 real breaches were
 # invisible -- e.g. Program/Equiv.lean -> 7x Arithmetic.Cuccaro.*, Program/SpecTransplant.lean ->
 # Shor.VerifiedShor.*, Program/SemiClassicalWeld.lean -> QFT.SemiClassical.*.

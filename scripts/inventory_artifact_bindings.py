@@ -27,6 +27,8 @@ import re
 import sys
 from pathlib import Path
 
+from program_sources import is_stage_folder
+
 REPO = Path(__file__).resolve().parent.parent
 LEAN_ROOTS = ["FormalRV", "scripts"]
 ARTIFACT_ROOTS = ["FormalRV/Audit", "FormalRV/Examples"]
@@ -76,7 +78,9 @@ def main() -> int:
         base = REPO / root
         for dirpath, dirnames, filenames in os.walk(base):
             dirnames[:] = [d for d in dirnames if not d.startswith("_")]
-            for fn in filenames:
+            stages = [d for d in dirnames if is_stage_folder(Path(dirpath) / d)]
+            dirnames[:] = [d for d in dirnames if d not in stages]
+            for fn in filenames + stages:
                 p = Path(dirpath) / fn
                 if p.suffix in EXTENSIONS:
                     artifacts.append(p.relative_to(REPO).as_posix())

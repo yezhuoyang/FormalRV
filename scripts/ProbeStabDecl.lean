@@ -13,6 +13,7 @@
     ★ Merge results (`mergedSurface`, `bridged`) are exempt by design — nothing constructs their
     group, so a declaration would be invention.  See `.refactor/PPM_TO_SURGERY.md` §2. -/
 import FormalRV.QParamQEC.File
+import FormalRV.QParamSpec.Core.ProgramSource
 
 open FormalRV.QParamQEC
 
@@ -25,7 +26,7 @@ def main : IO Unit := do
     for e in ents.qsort (fun a b => a.fileName < b.fileName) do
       if e.fileName.endsWith ".qec" then
         tot := tot + 1
-        let t ← IO.FS.readFile s!"{dir}/{e.fileName}"
+        let t ← FormalRV.ProgramSource.readText s!"{dir}/{e.fileName}"
         match File.parseQecFile t with
         | .ok f =>
             ok := ok + 1

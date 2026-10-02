@@ -17,14 +17,14 @@ namespace GeProbeUnlook2
 
 open FormalRV.QParamSpec.QParamSpec
 
-qparmspec_defs qDefs from "FormalRV/Audit/GidneyEkera2021/60_GE2021.prog"
+qparmspec_defs qDefs from "FormalRV/Audit/GidneyEkera2021/GE2021.prog"
 
-qparmspec_def rUnlook from "FormalRV/Audit/GidneyEkera2021/60_GE2021.prog" for "ge2021Unlookup"
-qparmspec_def rLaRunway from "FormalRV/Audit/GidneyEkera2021/60_GE2021.prog" for "gLaRunwayAt"
-qparmspec_def rLaRwAt from "FormalRV/Audit/GidneyEkera2021/60_GE2021.prog" for "gLaRwAtLoaded"
-qparmspec_def rMulAdd from "FormalRV/Audit/GidneyEkera2021/60_GE2021.prog" for "gMultiplyAddRwLoaded"
-qparmspec_def rModExp from "FormalRV/Audit/GidneyEkera2021/60_GE2021.prog" for "gModExpIdealLoaded"
-qparmspec_def rTop from "FormalRV/Audit/GidneyEkera2021/60_GE2021.prog" for "ge2021Ideal"
+qparmspec_def rUnlook from "FormalRV/Audit/GidneyEkera2021/GE2021.prog" for "ge2021Unlookup"
+qparmspec_def rLaRunway from "FormalRV/Audit/GidneyEkera2021/GE2021.prog" for "gLaRunwayAt"
+qparmspec_def rLaRwAt from "FormalRV/Audit/GidneyEkera2021/GE2021.prog" for "gLaRwAtLoaded"
+qparmspec_def rMulAdd from "FormalRV/Audit/GidneyEkera2021/GE2021.prog" for "gMultiplyAddRwLoaded"
+qparmspec_def rModExp from "FormalRV/Audit/GidneyEkera2021/GE2021.prog" for "gModExpIdealLoaded"
+qparmspec_def rTop from "FormalRV/Audit/GidneyEkera2021/GE2021.prog" for "ge2021Ideal"
 
 #eval IO.println s!"== ge2021Unlookup ==\n{repr rUnlook.resource}"
 #eval IO.println s!"== gLaRunwayAt ==\n{repr rLaRunway.resource}"

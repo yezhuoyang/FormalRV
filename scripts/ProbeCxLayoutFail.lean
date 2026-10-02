@@ -1,4 +1,4 @@
-import FormalRV.Audit.CainXu2026.ProgramProof
+import FormalRV.Audit.CainXu2026.Semantic.Composition.ProgramProof
 
 def ceilDivN (a b : Nat) : Nat := (a + b - 1) / b
 def pieceCountN' (b sep : Nat) : Nat := ceilDivN b sep

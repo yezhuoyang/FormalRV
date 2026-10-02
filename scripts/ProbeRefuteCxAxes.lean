@@ -6,7 +6,7 @@
   that compares against them measures the mirror, not the line.  Every "line" number this probe is
   checked against is computed OUTSIDE Lean from the `.prog` text.
 -/
-import FormalRV.Audit.CainXu2026.ProgramProof
+import FormalRV.Audit.CainXu2026.Semantic.Composition.ProgramProof
 
 open FormalRV.QParam
 open FormalRV.Shor.Program.GateLang

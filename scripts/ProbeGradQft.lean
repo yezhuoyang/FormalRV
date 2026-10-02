@@ -1,5 +1,5 @@
 /- scripts/ProbeGradQft.lean — SCRATCH PROBE for the g25_grad packet. -/
-import FormalRV.Audit.Gidney2025.ResourceProof
+import FormalRV.Audit.Gidney2025.Resource.Logical.Summary.ResourceProof
 
 open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.QParamSpec.Binding
@@ -7,8 +7,8 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.QParam
 open FormalRV.Audit.Gidney2025.ResourceProof
 
-qparmspec_def pGrad from "FormalRV/Audit/Gidney2025/70_Gidney2025.prog" for "gGradientPrep"
-qparmspec_def pQft from "FormalRV/Audit/Gidney2025/70_Gidney2025.prog" for "gQftMeasure"
+qparmspec_def pGrad from "FormalRV/Audit/Gidney2025/Gidney2025.prog" for "gGradientPrep"
+qparmspec_def pQft from "FormalRV/Audit/Gidney2025/Gidney2025.prog" for "gQftMeasure"
 
 def dump (nm : String) (b : SpecBlock) : IO Unit := do
   IO.println s!"── {nm}   ({b.resource.length} resource keys)  binders={repr b.binders}"

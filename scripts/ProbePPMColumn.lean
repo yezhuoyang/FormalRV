@@ -12,7 +12,7 @@
     `mergeBatch`.  So the batch-file controls in `ProbeBatchDisjoint.lean` are what discriminate,
     and these are the no-regression half: the new columns must not disturb any existing file.
 
-    ⚠ `13_gadget_call.qec` is the `.call` control.  Every merge in it is inside a gadget, and every
+    ⚠ `gadget_call.qec` is the `.call` control.  Every merge in it is inside a gadget, and every
     cost column charges an unresolved `.call` ZERO — so `ppms: 0` is exactly what a column with a
     broken `.call` arm would satisfy.  It must be REFUSED. -/
 import FormalRV.QParamQEC.File
@@ -43,10 +43,10 @@ def main : IO Unit := do
   let mut total := 0
   let out ← IO.getStdout
 
-  -- 12_loop_seam: `merges: n` under a loop, so `ppms` must also be `n` — a NONZERO file, which is
+  -- loop_seam: `merges: n` under a loop, so `ppms` must also be `n` — a NONZERO file, which is
   -- what carries the weight.  Two counters agreeing on zero is not agreement.
-  let f12 ← load "12_loop_seam"
-  IO.println "── 12_loop_seam.qec — merges: n, so ppms: n and ppmrank: n"
+  let f12 ← load "loop_seam"
+  IO.println "── loop_seam.qec — merges: n, so ppms: n and ppmrank: n"
   total := total + 1
   if ← wantOK "spliced ppms: n" (sub "merges: n" "merges: n, ppms: n" f12) then pass := pass + 1
   total := total + 1
@@ -65,9 +65,9 @@ def main : IO Unit := do
        (sub "merges: n" "merges: n, widgets: 3" f12) then pass := pass + 1
   out.flush
 
-  -- 11_memory_loop: no seam at all.  ⚠ DELIBERATELY THE WEAK PIN.
-  let f11 ← load "11_memory_loop"
-  IO.println "── 11_memory_loop.qec — no seam.  ⚠ the WEAK pin: agreeing on zero is not agreement"
+  -- memory_loop: no seam at all.  ⚠ DELIBERATELY THE WEAK PIN.
+  let f11 ← load "memory_loop"
+  IO.println "── memory_loop.qec — no seam.  ⚠ the WEAK pin: agreeing on zero is not agreement"
   total := total + 1
   if ← wantOK "ppms: 0" (sub "extracts:" "ppms: 0, extracts:" f11) then pass := pass + 1
   total := total + 1
@@ -75,9 +75,9 @@ def main : IO Unit := do
        (sub "extracts:" "ppms: 1, extracts:" f11) then pass := pass + 1
   out.flush
 
-  -- 13_gadget_call: THE `.call` CONTROL.
-  let f13 ← load "13_gadget_call"
-  IO.println "── 13_gadget_call.qec — every seam is inside a gadget.  THE `.call` CONTROL."
+  -- gadget_call: THE `.call` CONTROL.
+  let f13 ← load "gadget_call"
+  IO.println "── gadget_call.qec — every seam is inside a gadget.  THE `.call` CONTROL."
   total := total + 1
   if ← wantOK "ppms: n (the resolved count)" (sub "merges: n" "merges: n, ppms: n" f13) then
     pass := pass + 1
@@ -87,8 +87,8 @@ def main : IO Unit := do
   out.flush
 
   -- 21: the file where the two columns DISAGREE.  This is the whole point.
-  let f21 ← load "21_merge_batch"
-  IO.println "── 21_merge_batch.qec — ONE seam, TWO products: the columns MUST disagree here"
+  let f21 ← load "merge_batch"
+  IO.println "── merge_batch.qec — ONE seam, TWO products: the columns MUST disagree here"
   total := total + 1
   if ← wantOK "merges: 1, ppms: 2, ppmrank: 2 as shipped" f21 then pass := pass + 1
   total := total + 1

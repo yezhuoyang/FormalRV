@@ -14,6 +14,7 @@
   BEFORE any edit, and the table is what the partition is computed from.
 -/
 import FormalRV.QParamSpec.Parser
+import FormalRV.QParamSpec.Core.ProgramSource
 
 open FormalRV.Shor.Program.GateLang
 open Exercise.Parser
@@ -35,7 +36,7 @@ partial def callsWithBase (rb : String → Option Nat) (loops : List String)
   | _ => []
 
 def report (path : String) : IO Unit := do
-  let src ← IO.FS.readFile path
+  let src ← FormalRV.ProgramSource.readText path
   IO.println s!"\n════════════════════════════════ {path}"
   match parseFile src with
   | .error e => IO.println s!"  parseFile REFUSED: {e}"
@@ -63,5 +64,5 @@ def report (path : String) : IO Unit := do
 end ProbeRecordLayout
 
 def main : IO Unit := do
-  ProbeRecordLayout.report "FormalRV/Audit/Gidney2025/70_Gidney2025.prog"
-  ProbeRecordLayout.report "FormalRV/Audit/GidneyEkera2021/60_GE2021.prog"
+  ProbeRecordLayout.report "FormalRV/Audit/Gidney2025/Gidney2025.prog"
+  ProbeRecordLayout.report "FormalRV/Audit/GidneyEkera2021/GE2021.prog"

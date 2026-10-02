@@ -119,4 +119,4 @@ def check_kind(kind: str) -> str:
         hint = f"  It was RETIRED: {RETIRED[kind]}."
     raise ValueError(
         f"{kind!r} is not a registered fault kind. Add it to `FaultKind` in ftq_vm/backend/faults.py "
-        f"and to the fault table in SYSTEM_LAYER_DESIGN.md §2.3, or fix the spelling.{hint}")
+        f"and to the fault table in docs/design/SYSTEM_LAYER_DESIGN.md §2.3, or fix the spelling.{hint}")

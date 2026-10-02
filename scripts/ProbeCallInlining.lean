@@ -10,7 +10,7 @@
       .qppm : `ToCirc.toCircFreshInlined genv fuel …`   (what `ppmDenote` actually calls)
 
   ★ Rungs 90–93 cannot see a disagreement between those two, because none of them has a call.  This
-  probe prints both terms for `94_PauliCall` so the shape pins are transcribed, not guessed — and so
+  probe prints both terms for `PauliCall` so the shape pins are transcribed, not guessed — and so
   that a fuel or substitution difference shows up HERE rather than as a failed `decide` with no
   location.
 -/
@@ -19,6 +19,7 @@ import FormalRV.QParamPPM.File
 import FormalRV.QParamPPM.ToCirc
 import FormalRV.QParamSpec.Core.SourceLoad
 import FormalRV.QParam.Elab
+import FormalRV.QParamSpec.Core.ProgramSource
 
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParamPPM
@@ -27,9 +28,9 @@ open FormalRV.QParamPPM.ToCirc
 open FormalRV.QParamSpecPPM.SourceSpecs
 
 def main : IO Unit := do
-  let nm := "94_PauliCall"
+  let nm := "PauliCall"
   let src ← FormalRV.QParamSpec.Core.SourceLoad.loadProg (← resolveProg nm)
-  let txt ← IO.FS.readFile (← resolveQppm nm)
+  let txt ← FormalRV.ProgramSource.readText (← resolveQppm nm)
   match Exercise.Parser.parseChecked src, Parser.parseFile txt with
   | .error e, _ => IO.println s!"  .prog REFUSED: {e}"
   | _, .error e => IO.println s!"  .qppm REFUSED: {e}"

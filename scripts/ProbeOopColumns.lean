@@ -6,7 +6,7 @@
   `oopToff(n,lg) = 5n − 3w(n) − 3⌊log n⌋ − 1` and `oopCliffD(n) = 3n − 1` at EVERY width,
   and does the STD wrapper price identically to the general gadget?
 -/
-import FormalRV.Audit.CainXu2026.ProgramProof
+import FormalRV.Audit.CainXu2026.Semantic.Composition.ProgramProof
 
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Audit.CainXu2026.ProgramProof

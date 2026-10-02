@@ -6,7 +6,7 @@
   Writes `FormalRV/PPM/Examples/*.qppm`: each `.prog` compiled to PPM by lowering ONLY THE LEAVES.
 
   ⚠⚠ THIS REPLACES AN EMITTER THAT INLINED.  The previous `.ppm` corpus went through
-  `QParamPPMAST.eventsIn`, which substitutes every gadget call and unrolls every loop: `20_Grover.prog`'s
+  `QParamPPMAST.eventsIn`, which substitutes every gadget call and unrolls every loop: `Grover.prog`'s
   SEVEN gadgets and ELEVEN loops came out as ZERO and ZERO.  The artifact was a flattened trace of
   one parameter point, not a compilation of the program.
 
@@ -23,9 +23,18 @@ import FormalRV.QParamPPM.Render
 import FormalRV.QParamPPM.CanonExprs
 import FormalRV.QParamPPM.File
 import FormalRV.QParamSpecPPM.SourceSpecs
+import FormalRV.QParamSpecPPM.CompilationChecks
+import FormalRV.QParamSpecPPM.SpecParse
+import FormalRV.QParamSpecPPM.OutcomeErrorEmission
+import FormalRV.QParamSpecPPM.SpecErrorSurface
+import FormalRV.QParamSpecPPM.BoundContract
+import FormalRV.QParamSpecPPM.ResourceExpressions
+import FormalRV.QParamSpecPPM.RecursiveResourceExpressions
+import FormalRV.QParamSpecPPM.ReverseGadgets
 import FormalRV.Descent.CoherentPPM
 import FormalRV.Descent.CtrlGadget
-import FormalRV.Audit.Vanilla.CtrlDescend
+import FormalRV.Audit.Vanilla.Semantic.Composition.CtrlDescend
+import FormalRV.QParamSpec.Core.ProgramSource
 
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParamSpec.Core
@@ -49,15 +58,254 @@ partial def shape : QParamPPMAST → Nat × Nat
   | .ite _ x y         => let (c1, l1) := shape x; let (c2, l2) := shape y; (c1 + c2, l1 + l2)
   | _                  => (0, 0)
 
+/-- Put a quantum error bound at the end of a whole logical assertion. -/
+def annotateQuantum (error : String) (inherited : List String) : List String :=
+  let lines := FormalRV.QParamSpec.QParamSpec.Parser.logicalLines
+    (FormalRV.QParamSpec.QParamSpec.Parser.specKeywords ++ ["∀", "∃", "verify"]) inherited
+  let lines := lines.map (fun line => "  " ++ line.trimAscii.toString)
+  if error == "0" then lines
+  else
+    let suffix := "  within ||.|| <= (" ++ error ++ ")"
+    lines.map (fun line ↦
+      if line.trimAscii.toString.startsWith "ensures" then line ++ suffix else line)
+
+-- This legacy exact-source helper retains its public API. Production below uses the checked
+-- SpecErrorSurface transformation to compose existing source bounds and preserve their clauses.
+
+#guard match FormalRV.QParamSpecPPM.SpecParse.semanticLines
+    (annotateQuantum "eps"
+      ["  requires 0 = 0", "  ensures {{ |0⟩_q[0]", "    ⊗ |0⟩_q[1] }}"]) with
+  | (lines, [budget]) =>
+      budget == "(eps)" &&
+      (FormalRV.QParamSpec.QParamSpec.Parser.parseSpecBlock {} "control" lines).isOk
+  | _ => false
+
+open FormalRV.QParamSpecPPM
+open FormalRV.QParamSpec.QParamSpec
+
+/-- The finite call graph decides which error functions can be identically zero.
+This does not evaluate recursive count equations or choose a synthesis implementation. -/
+def synthesisUnits (gs : List PPMGadget) : List String := Id.run do
+  let mut reached := gs.filterMap fun g => if requests g.body then some g.name else none
+  for _ in List.range gs.length do
+    reached := reached ++ gs.filterMap fun g =>
+      if !reached.contains g.name && g.body.calleesOf.any reached.contains
+      then some g.name else none
+  return reached
+where
+  requests : QParamPPMAST → Bool
+    | .ppmRot .. => true
+    | .app a b | .ite _ a b => requests a || requests b
+    | .cond _ b | .embed _ b | .forRange _ _ _ b | .forRangeH _ _ _ b
+    | .forRangeDown _ _ b => requests b
+    | _ => false
+
+def resourceLine (fields : List (String × String)) : String :=
+  "  resource { " ++ String.intercalate ", "
+    (fields.map fun (key, value) => key ++ ": " ++ value) ++ " }"
+
+def inheritedSpec (specs : List (String × List String)) (unit : String) :
+    Except String (List String) :=
+  match specs.filter (fun s => s.1 == unit) with
+  | [(_, lines)] =>
+      if lines.any (fun l => l.trimAscii.toString.startsWith "ensures") then pure lines
+      else throw s!"source spec `{unit}` has no postcondition"
+  | [] => throw s!"missing source spec `{unit}`"
+  | _ => throw s!"duplicate source spec `{unit}`"
+
+def overwriteAllowed (replaceContracts : Bool) (existing generated : String) : Bool :=
+  replaceContracts || existing == generated
+
+#guard overwriteAllowed false "same contract" "same contract"
+#guard !overwriteAllowed false "stronger authored contract" "source-derived contract"
+#guard overwriteAllowed true "authored contract" "reviewed replacement"
+
+def reachableUnits (gs : List PPMGadget) (prog : QParamPPMAST) : List String := Id.run do
+  let mut reached := prog.calleesOf.eraseDups
+  for _ in List.range gs.length do
+    reached := (reached ++ gs.flatMap (fun g =>
+      if reached.contains g.name then g.body.calleesOf else [])).eraseDups
+  return reached
+
+/-- All resource expressions and pending reservations are declared in the existing language.
+The pending mode exports proof demands, not successful allocation or synthesis certificates. -/
+def resourceFile (pending : Bool) (pf : Exercise.Parser.ProgFile)
+    (gs : List PPMGadget) (prog : QParamPPMAST)
+    (specs : List (String × List String)) (amps defs : List String) :
+    Except String QppmFile := do
+  let missing := gs.filter (fun g => !specs.any (fun s => s.1 == g.name))
+  if !missing.isEmpty then
+    let reached := reachableUnits gs prog
+    throw s!"missing source specs (name, reachable): \
+{missing.map (fun g => (g.name, reached.contains g.name))}"
+  let defineNames := defs.filterMap fun line =>
+    if line.startsWith "define " then
+      some (((line.drop 7).toString.splitOn "(").headD "").trimAscii.toString
+    else none
+  let (_, pdefs) ← SpecParse.envOf { amps := amps, defines := defs }
+  let pc : FormalRV.QParamSpec.QParamSpec.Parser.PCtx := { amps := amps, pdefs := pdefs }
+  let binderNames ← (specs.flatMap fun row =>
+      FormalRV.QParamSpec.QParamSpec.Parser.logicalLines
+        (FormalRV.QParamSpec.QParamSpec.Parser.specKeywords ++ ["∀", "∃", "verify"]) row.2).mapM
+    fun line => do
+      let (binders, _) ← FormalRV.QParamSpec.QParamSpec.Parser.peelBinders pc line
+      return binders.map Prod.fst
+  let avoid := pf.params ++ amps ++ defineNames ++
+    gs.flatMap (fun g => g.name :: (g.params ++ g.body.scalarNames)) ++ prog.scalarNames ++
+    binderNames.flatten
+  let unitNames := gs.map (·.name) ++ ["program"]
+  let suffixes := ["SynthesisMeas", "SynthesisFrame", "SynthesisError"] ++
+    unitNames.flatMap (fun unit =>
+      ["Meas_", "Frame_", "MagicT_", "Error_", "DataEnd_", "AncillaReservation_",
+        "RecordReservation_", "ResourceContinuity_", "ReadoutContinuity_"].map (· ++ unit))
+  let candidates := (List.range (avoid.length+1)).map (fun i => "ppm" ++ toString i ++ "_")
+  let some stemPrefix := candidates.find? (fun stem =>
+      suffixes.all (fun suffix => !avoid.contains (stem ++ suffix)))
+    | throw "cannot choose fresh resource names"
+  let synth := synthesisUnits gs
+  let functions : List ResourceExpressions.Functions := gs.map fun g =>
+    { unit := g.name, params := g.params, meas := stemPrefix ++ "Meas_" ++ g.name,
+      frame := stemPrefix ++ "Frame_" ++ g.name, magicT := stemPrefix ++ "MagicT_" ++ g.name,
+      synthEps := stemPrefix ++ "Error_" ++ g.name,
+      synthesis := synth.contains g.name }
+  let profiles : ResourceExpressions.SynthesisNames :=
+    ⟨stemPrefix ++ "SynthesisMeas", stemPrefix ++ "SynthesisFrame", stemPrefix ++ "SynthesisError"⟩
+  let requests := if pending then some profiles else none
+  let cycles := ResourceExpressions.recursiveUnits gs
+  let mut declared := if pending then [profiles.meas, profiles.frame, profiles.error] else []
+  let mut equations : List String := []
+  let mut rows : List (String × List String) := []
+  let mut units := gs.map fun g => (g.name, g.params, g.body)
+  let hasProgram := !(Render.renderBody 2 prog).isEmpty
+  if hasProgram then units := units ++ [("program", pf.params, prog)]
+  for (unit, params, body) in units do
+    let counts ← ResourceExpressions.deriveRecursive cycles functions requests body
+    let names : ResourceExpressions.Functions ← if unit == "program" then
+        pure {
+          unit, params
+          meas := stemPrefix ++ "Meas_program"
+          frame := stemPrefix ++ "Frame_program"
+          magicT := stemPrefix ++ "MagicT_program"
+          synthEps := stemPrefix ++ "Error_program"
+          synthesis := synthesisUnits.requests prog || prog.calleesOf.any synth.contains }
+      else match functions.find? (fun f => f.unit == unit) with
+        | some f => pure f
+        | none => throw s!"missing resource function names for `{unit}`"
+    -- A retained guard around two zero error branches is still an exact compilation.
+    -- Use the existing transitive synthesis analysis to keep that zero explicit.
+    let synthesisError := if names.synthesis then counts.synthEps else SExpr.lit 0
+    let fields := [(names.meas, counts.meas), (names.frame, counts.frame),
+      (names.magicT, counts.magicT), (names.synthEps, synthesisError)]
+    for (name, value) in fields do
+      equations := equations ++ ["define " ++ name ++ "(" ++
+        String.intercalate ", " params ++ ") = " ++ (← ResourceExpressions.render value)]
+    let call (name : String) : SExpr := .app name (params.map SExpr.var)
+    let error := match synthesisError with
+      | .lit 0 => SExpr.lit 0
+      | _ => call names.synthEps
+    let ancName := stemPrefix ++ "AncillaReservation_" ++ unit
+    let recordName := stemPrefix ++ "RecordReservation_" ++ unit
+    let dataName := stemPrefix ++ "DataEnd_" ++ unit
+    let dataEnd : SExpr ← if unit == "program" then
+        ResourceExpressions.index (.add pf.qubits pf.records)
+      else do
+        declared := declared ++ [dataName]
+        pure (.var dataName)
+    let (ancilla, record) ← if pending then do
+        declared := declared ++ [ancName, recordName]
+        pure (SExpr.var ancName, SExpr.var recordName)
+      else do
+        let some (expanded, width) := ScopedCalls.inlineCallsScoped gs 256 body
+          | throw s!"`{unit}`: scoped allocation needs specialization or a proved reservation"
+        pure (← ResourceExpressions.index width,
+          ← ResourceExpressions.index (ToCirc.mWidth expanded))
+    let sourceUnit := if unit == "program" then
+        if specs.any (fun s => s.1 == pf.progName) then pf.progName else "program"
+      else unit
+    let inherited ← inheritedSpec specs sourceUnit
+    let sourceRow ← SpecErrorSurface.read pc unit inherited
+    let continuity ← if sourceRow.quantumText.isSome then do
+        let name := stemPrefix ++ "ResourceContinuity_" ++ unit
+        declared := declared ++ [name]
+        pure name
+      else pure "1"
+    let readoutContinuity ← if (SpecErrorSurface.optional error).isSome then
+        match sourceRow.block.outcomes with
+        | .none => pure none
+        | _ => do
+          let basis := match sourceRow.block.assumes with
+            | some { ket := .w w, .. } =>
+                FormalRV.QParamSpec.QParamSpec.Meaning.isBasisWriter w
+            | _ => false
+          if basis then pure none else do
+            let name := stemPrefix ++ "ReadoutContinuity_" ++ unit
+            declared := declared ++ [name]
+            pure (some name)
+      else pure none
+    let compilerError ← ResourceExpressions.render error
+    let emitted ← SpecErrorSurface.annotate pc unit compilerError continuity inherited
+      readoutContinuity
+    let resource ← [("meas", call names.meas), ("frame", call names.frame),
+      ("magicT", call names.magicT), ("synthEps", error), ("ancilla", ancilla),
+      ("record", record), ("parity", .lit 1),
+      ("embedding", .add (.add (.add dataEnd ancilla) record) (.lit 1))].mapM
+        fun (key, value) => return (key, ← ResourceExpressions.render value)
+    -- `counts.synthEps` is a candidate expression. `verify error-budget` must prove the actual
+    -- local-certificate recurrence is bounded by it; summing requests is not that proof.
+    -- `synthEps` continues to describe compilation resources. The `ensures` suffix separately
+    -- includes inherited source approximation; the generated proof must establish their link.
+    rows := rows ++ [(unit, emitted.lines ++ [resourceLine (resource ++ [("bound", "upper")])])]
+  return {
+    params := pf.params ++ declared
+    qubits := pf.qubits
+    cwidth := pf.records
+    amps := amps
+    defines := defs ++ equations
+    gadgets := gs
+    prog := prog
+    specs := rows }
+
+private def errorEmissionTestFile : Exercise.Parser.ProgFile :=
+  { params := ["dim", "sourceE", "sourceP"], qubits := .lit 1, records := .lit 1 }
+
+private def errorEmissionTestBody : QParamPPMAST :=
+  rotToPPM (.lit 0) ⟨false, .lit 4, [⟨.lit 0, .z, .q⟩]⟩
+
+-- These exercise the production resource/row emitter without writing any example artifact.
+#guard (resourceFile true errorEmissionTestFile [] errorEmissionTestBody
+  [("program", ["requires 0 = 0", "assumes {{ |0⟩_q[0] }}",
+    "ensures {{ |0⟩_q[0] }}", "outcomes none"])] [] []).isOk
+
+#guard match resourceFile true errorEmissionTestFile [] errorEmissionTestBody
+    [("program", ["requires 0 = 0", "assumes {{ |0⟩_q[0] }}",
+      "ensures {{ |0⟩_q[0] }} within ||.|| <= sourceE",
+      "outcomes Pr[ c[0] = 0 ] = 1 within probability <= sourceP"])] [] [] with
+  | .error _ => false
+  | .ok f =>
+      f.params.contains "ppm0_ResourceContinuity_program" &&
+      (BoundContract.parseAllAuthored "generated-error-test.qppm" (Render.renderFile f)).isOk
+
+#guard match resourceFile true errorEmissionTestFile [] errorEmissionTestBody
+    [("program", ["∀ ppm0_ResourceContinuity_program < 2 .", "requires 0 = 0",
+      "assumes {{ |0⟩_q[0] }}", "ensures {{ |0⟩_q[0] }} within ||.|| <= sourceE",
+      "outcomes none"])] [] [] with
+  | .error _ => false
+  | .ok f => f.params.contains "ppm1_ResourceContinuity_program" &&
+      !f.params.contains "ppm0_ResourceContinuity_program"
+
+#guard !(resourceFile true errorEmissionTestFile [] errorEmissionTestBody
+  [("program", ["requires 0 = 0", "ensures {{ |0⟩_q[0] }} within ||.|| <= first",
+    "  within ||.|| <= second", "outcomes none"])] [] []).isOk
+
 /-- **THE CONTROL PRE-PASS, PER PROGRAM.**
 
 `Circ.toQParamPPMAST` accepts exactly one controlled form, `ctrl _ (Rz _ _)`.  A control over a
-gadget CALL -- `50_Shor.prog`'s controlled modular multiplication -- is refused, and the escape is
+gadget CALL -- `Shor.prog`'s controlled modular multiplication -- is refused, and the escape is
 `elimCtrlG`: it rewrites the call to a controlled TWIN and CNOT-copies the control into the window,
 with the gadget calls and the loop still standing.
 
 WARNING: **THE SLOT TABLE IS AN INPUT, NOT A DERIVATION, AND THAT IS WHY THIS IS A TABLE.**  A slot
-is NOT `declared width + 1`: `50_Shor.prog`'s `[q: ...]` bounds are conservative and do not nest, and
+is NOT `declared width + 1`: `Shor.prog`'s `[q: ...]` bounds are conservative and do not nest, and
 at the naive value the inner copy address collides with the outer -- the emitted instruction becomes
 `CX q q`, which CLEARS the wire, so the control is silently zeroed and the multiplier never fires
 (`Audit/Vanilla/CtrlDescend.lean` §1, guard `N3c`).  Each slot is chosen against the band that
@@ -67,7 +315,7 @@ A program with no entry here is NOT silently passed through: `none` means "no pr
 caller then reports the refusal exactly as before. -/
 def ctrlPrePass (nm : String) (pf : Exercise.Parser.ProgFile) :
     Option (Circ × List Exercise.Parser.GadgetDecl) :=
-  if nm == "50_Shor" || nm == "ex_Shor" then
+  if nm == "Shor" || nm == "ShorLegacy" then
     let slots := FormalRV.Audit.Vanilla.CtrlDescend.shSlots
     let anc   := FormalRV.Audit.Vanilla.CtrlDescend.shAnc
     let genv0 : GadgetEnv := pf.gadgets.map (fun g => ⟨g.name, g.params, g.body, ""⟩)
@@ -78,29 +326,27 @@ def ctrlPrePass (nm : String) (pf : Exercise.Parser.ProgFile) :
     | _, _ => none
   else none
 
-def emit (nm : String) : IO Unit := do
+def emit (pending replaceContracts : Bool) (nm : String) : IO Unit := do
   -- ⚠⚠ A MISSING OR UNREADABLE SOURCE MUST REFUSE **THIS FILE**, NOT KILL THE RUN.
   --   Two failures hid here at once.  When the corpus moved to `Corpus/<Subject>/`, `srcOf` still
   --   pointed at the old directory and the emitter wrote NOTHING while reporting nothing — a
-  --   missing source read as empty text.  Then `10_DJ.prog`'s `use 01_primer.prog`, which the move
+  --   missing source read as empty text.  Then `DJ.prog`'s `use primer.prog`, which the move
   --   also broke, threw an UNCAUGHT exception that ended the whole run after the first file, so
   --   thirteen files silently kept their stale contents.
   --   Now: caught, named, and the remaining files still emit.
   let src ← try SourceLoad.loadProg (srcOf nm) catch e => pure s!"\x00{e}"
   if src.isEmpty then
-    IO.println s!"{nm}: ⚠ SOURCE UNREADABLE — {srcOf nm} is empty or absent"
-    return
+    throw <| IO.userError s!"{nm}: SOURCE UNREADABLE — {srcOf nm} is empty or absent"
   if src.startsWith "\x00" then
-    IO.println s!"{nm}: ⚠ SOURCE REFUSED — {(src.drop 1).take 110}"
-    return
+    throw <| IO.userError s!"{nm}: SOURCE REFUSED — {(src.drop 1).take 110}"
   match Exercise.Parser.parseFile src with
-  | .error e => IO.println s!"{nm}: .prog REFUSED — {e.take 90}"
+  | .error e => throw <| IO.userError s!"{nm}: .prog REFUSED — {e}"
   | .ok pf0 =>
     -- ★★★★ **§9.6 SURFACE → PHYSICAL.**  `parseChecked` — the ONLY documented door into this tree —
     --   is `parseFile` PLUS `resolveRecArgs`.  Skipping it compiles a DIFFERENT circuit than
     --   `prog_def` binds for every program whose top-level call passes a RECORD BASE:
-    --     30_MeasAdder  `gidneyAddMeasured` arg `cb`:  0  should be  3*n
-    --     40_Lookup     `unaryQROMCoh`      arg `cb`:  0  should be  ctlW + 1
+    --     MeasAdder  `gidneyAddMeasured` arg `cb`:  0  should be  3*n
+    --     Lookup     `unaryQROMCoh`      arg `cb`:  0  should be  ctlW + 1
     --   ⚠ NOT `parseChecked` itself: that also runs `checkFile`, whose refusals would newly gate
     --     emission for unrelated reasons.  ⚠ `resolveRecArgs` is NOT idempotent — exactly one
     --     application per pipeline, and this is it.
@@ -119,132 +365,45 @@ def emit (nm : String) : IO Unit := do
       | none   => match ctrlPrePass nm pf with
                   | some (p', xs) => (p', xs)
                   | none          => (pf.prog, [])
-    let allG := pf.gadgets ++ extraG
+    let forwardG := pf.gadgets ++ extraG
+    let reversed := FormalRV.QParamSpecPPM.ReverseGadgets.materialize forwardG progC
+    let .ok reverseG := reversed
+      | throw <| IO.userError s!"{nm}: reverse gadget generation refused — {reprStr reversed}"
+    let allG := forwardG ++ reverseG
     -- ⚠⚠ **A REFUSED GADGET BODY IS REPORTED, NOT DROPPED.**  This was `pf.gadgets.filterMap`,
     --   which discards a `none` with no message — while a `.call` to the dropped gadget SURVIVES
     --   in the program, so the file still writes, still round-trips, and the cost simply vanishes
     --   from the `resource` line.  `CompileAllProgs.lean:70` has had this check all along.
     let refusedG := allG.filter (fun g => (Circ.toQParamPPMAST g.body).isNone)
     if !refusedG.isEmpty then
-      IO.println s!"{nm}: ⚠ {refusedG.length} GADGET BODIES REFUSED — {refusedG.map (·.name)}"
-    let gs : List PPMGadget := allG.filterMap (fun g =>
-      (Circ.toQParamPPMAST g.body).map (fun b => ⟨g.name, g.params, b⟩))
+      throw <| IO.userError s!"{nm}: {refusedG.length} GADGET BODIES REFUSED — {refusedG.map (·.name)}"
+    let some gs := allG.mapM (fun g =>
+      (Circ.toQParamPPMAST g.body).map (fun b => (⟨g.name, g.params, b⟩ : PPMGadget)))
+      | throw <| IO.userError s!"{nm}: gadget compilation refused"
     match Circ.toQParamPPMAST progC with
-    | none => IO.println s!"{nm}: toQParamPPMAST refused the top-level program"
+    | none => throw <| IO.userError s!"{nm}: toQParamPPMAST refused the top-level program"
     | some prog =>
       if !extraG.isEmpty then
         IO.println s!"{nm}: control pre-pass supplied {extraG.length} controlled twins"
-      -- ★★ THE QParamSpecPPM SPEC, DERIVED FROM THE PROGRAM -- never hand-written.
-      --   Every key is COUNTED off the parametric program with calls resolved through the gadget
-      --   memo, so the file states what it actually costs rather than what someone believed.
-      let memo := buildMemo gs
-      let c := (prog.countsWith memo).fold
-      let rec_ := recursiveGadgets gs
-      -- ⚠ A RECURSIVE GADGET MAKES THE FIGURE A LOWER BOUND, and the file must say so rather
-      --   than print a number that looks exact.  `unaryQROMSegCoh` calls itself.
-      -- ⚠⚠ A LIBRARY HAS NO ENTRY POINT, SO ITS TOP-LEVEL COUNT IS ZERO — AND `meas: 0, frame: 0,
-      --   magicT: 0` IS TRIVIALLY TRUE.  `cuccaro`, `gidney` and `modmult` define gadgets and no
-      --   program; their cost lives in the gadgets, which nothing calls from inside the file.
-      --   Shipping the zeros unlabelled would put a vacuous claim next to thirteen real ones and
-      --   make the corpus look uniformly specified.  The label says which it is.
-      let isLib := (Render.renderBody 2 prog).isEmpty
-      let bound := if isLib then "library-no-entry-point"
-                   else if rec_.isEmpty then "exact" else "lower-bound"
-      let resource : List (String × String) :=
-        [ ("meas",   c.meas.pretty)
-        , ("frame",  c.frame.pretty)
-        , ("magicT", c.magicT.pretty)
-        , ("synthEps", (foldE c.synthEps).pretty)
-        , ("bound",  bound) ]
-      -- ★★ ONE SPEC PER UNIT, WITH ITS SEMANTICS — not resource alone.
-      --
-      -- ★ THE SEMANTIC CLAUSES ARE INHERITED VERBATIM, and that is correctness, not laziness:
-      --   `toQParamPPMAST` compiles the SAME circuit, so the states a gadget assumes and ensures are
-      --   unchanged by lowering it.  Re-deriving them here would be inventing a second statement
-      --   of the same thing — the duplication this project forbids.
-      --
-      -- ★★ TWO CLAUSES ARE ADDED, AND THEY ARE WHAT MAKES A PPM SPEC DIFFERENT FROM A CIRCUIT ONE:
-      --
-      --   `within` — AT PPM EVERY STATE IS APPROXIMATE.  A π/8 rotation is performed by consuming
-      --     a DISTILLED state, and distillation leaves an infidelity `epsT`.  So `ensures` cannot
-      --     be claimed exactly; it holds to within the accumulated error, and by subadditivity of
-      --     trace distance that is at most one `epsT` per state consumed — a figure this file
-      --     already counts rather than assumes.
-      --
-      --   `paths`  — A PPM PROGRAM IS MEASUREMENT-DRIVEN, so it has no single execution.  Every
-      --     `measure` splits it, and the `when m[k]:` frame corrections exist precisely to make
-      --     the branches agree.  `ensures` must therefore hold on EVERY outcome assignment, not
-      --     on some path: `all` is a universal quantifier over `2^meas` branches, and it is what
-      --     makes those corrections load-bearing instead of decorative.
-      -- ⚠⚠ PARENTHESISE BOTH.  `·` binds tighter than `+`, so `7+(n-2-1)·7·epsT` reads as
-      --   `7 + ((n-3)·7·epsT)` — NOT the budget — and `2^14+(n-2-1)·14` reads as `(2^14) + …`
-      --   rather than `2^(…)`. The same silent-precedence defect the `.prog` `if` production
-      --   already had: a well-formed expression that means something else.
-      let paren (e : GExpr) : String :=
-        let s := (foldE e).pretty
-        match foldE e with
-        | .lit _ => s
-        | .var _ => s
-        | _      => "(" ++ s ++ ")"
-      -- ★★ **THE ERROR RIDES ON `ensures`, AND IT COMES FROM DECOMPOSITION.**
-      --
-      -- ⚠⚠ IT IS NOT magicT·epsT.  A distilled |T> is PERFECT, so injecting one is EXACT and
-      --   π/2, π/4, π/8 all compile with zero error -- a gadget full of Toffolis approximates
-      --   NOTHING.  Charging error per magic state was the wrong model and made almost every
-      --   gadget look approximate when almost every gadget is exact.
-      --
-      -- ★ THE ERROR ENTERS WHERE A ROTATION HAS NO EXACT Clifford+T FORM and must be synthesised
-      --   into a finite sequence -- `ExactSynthesisImpossible.QFTinv_not_exactly_cliffordT` is the
-      --   theorem that no such form exists.  That is `ppmRot`, and only `ppmRot`.
-      --
-      -- ★ THE MEASURE IS THE REPO'S OWN: `||.||` is the L2 operator norm
-      --   (`Matrix.Norms.L2Operator`), which is what `Core/ApproxQFT.lean` and
-      --   `Descent/ApproxError.lean` state every approximation result in --
-      --     dropRotationError_le  : ||e^{i0} - 1|| <= |0|     the per-rotation term
-      --     prod_dist_le          : errors inside a product ADD
-      --     aqft_circuit_error_le : the assembled circuit bound
-      --   which is exactly why the budget here is a SUM of per-instance `synthEps[e]`.
-      --
-      -- ★ AN EXACT POSTCONDITION CARRIES NO SUFFIX, and now that is the COMMON case.
-      let specLines (unitCounts : PPMCounts) (inherited : List String) : List String :=
-        let e := foldE unitCounts.synthEps
-        if e.pretty == "0" then inherited
-        else
-          let bnd := "  within ||.|| <= " ++ paren e
-          if inherited.any (fun l => l.trim.startsWith "ensures") then
-            inherited.map (fun l => if l.trim.startsWith "ensures" then l ++ bnd else l)
-          else inherited ++ ["  ensures    unspecified" ++ bnd]
-      -- the source `.prog`'s own spec blocks, by unit, kept as text
+      let reached := reachableUnits gs prog
+      let kept := if (Render.renderBody 2 prog).isEmpty then gs
+        else gs.filter (fun g => reached.contains g.name)
+      let omitted := gs.filter (fun g => !kept.any (fun k => k.name == g.name))
+      let rootsClosed := prog.calleesOf.all (fun name => kept.any (fun g => g.name == name))
+      let callsClosed := kept.all (fun g =>
+        g.body.calleesOf.all (fun name => kept.any (fun target => target.name == name)))
+      if !rootsClosed || !callsClosed then
+        throw <| IO.userError s!"{nm}: retained gadget graph is not closed under actual calls"
+      if !omitted.isEmpty then
+        IO.println s!"{nm}: omitted unreachable imported gadgets: {omitted.map (·.name)}"
+      let gs := kept
       let srcSpecs := specBlocksOf src
-      -- ★★★★ THE `amps` LINE AND THE `define` TABLE, CARRIED INTO THE ARTIFACT.
-      -- ⚠⚠ WITHOUT THEM EVERY SPEC CITING A DECLARED NAME DENOTES THE ZERO VECTOR, silently:
-      --   `SExpr.evalF`'s `.app` arm is `| none => 0`.  `SpecParse.blockOf` now REFUSES such a
-      --   block, so the omission is a hard error rather than a vacuous "proof".
       let (ampsL, defsL) := headerTablesOf src
-      let file : QppmFile :=
-        { params := pf.params, qubits := pf.qubits, cwidth := pf.records,
-          amps := ampsL, defines := defsL,
-          gadgets := gs, prog := prog, resource? := some resource,
-          specs :=
-            -- ★ one block per GADGET, then the program's
-            (gs.map (fun g =>
-              let gc := (g.body.countsWith memo).fold
-              let inh := (srcSpecs.find? (fun s => s.1 == g.name)).map Prod.snd |>.getD []
-              (g.name,
-                 specLines gc inh
-                 ++ ["  resource   { meas: " ++ gc.meas.pretty
-                       ++ ", frame: " ++ gc.frame.pretty
-                       ++ ", magicT: " ++ gc.magicT.pretty
-                       ++ ", synthEps: " ++ (foldE gc.synthEps).pretty ++ " }"])))
-            ++ [("program",
-                 specLines c ((srcSpecs.find? (fun s => s.1 == pf.progName)).map Prod.snd
-                                |>.getD ((srcSpecs.find? (fun s => s.1 == "program")).map Prod.snd
-                                |>.getD []))
-                 ++ ["  resource   { meas: " ++ c.meas.pretty
-                       ++ ", frame: " ++ c.frame.pretty
-                       ++ ", magicT: " ++ c.magicT.pretty
-                       ++ ", synthEps: " ++ (foldE c.synthEps).pretty
-                       ++ ", bound: " ++ bound ++ " }"])] }
+      let file ← match resourceFile pending pf gs prog srcSpecs ampsL defsL with
+        | .ok file => pure file
+        | .error e => throw <| IO.userError s!"{nm}: resource emission refused: {e}"
+      -- Both independent error columns were already composed and parsed by SpecErrorSurface.
+      -- A second suffix pass would lose its source/target transformation guarantee.
       -- ★★ THE Clifford+T GATE, AT THE POINT OF PRODUCTION.  Not a separate `check_*.py`: a
       --   rename silently disables one of those, and this invariant is the owner's central rule.
       --   Nothing is written if any rotation is neither π/2, π/4 nor π/8.
@@ -254,7 +413,7 @@ def emit (nm : String) : IO Unit := do
       --   lines were being emitted.  Nothing is written if a single one survives.
       let stray := prog.strayRots ++ gs.flatMap (fun g => g.body.strayRots)
       if !stray.isEmpty then
-        IO.println s!"{nm}: ⚠ ROTATIONS SURVIVE — {stray.length}, exps = {(stray.map (fun r => r.exp.pretty)).eraseDups.take 5}"
+        throw <| IO.userError s!"{nm}: ROTATIONS SURVIVE — {stray.length}, exps = {(stray.map (fun r => r.exp.pretty)).eraseDups.take 5}"
       else
       -- ★ THE SIMPLIFICATION PASS (plan §3.7): every index expression is re-spelled in the shared
       --   canonical form before printing — `QppmFile.canonExprs`, value-preserving by
@@ -265,7 +424,7 @@ def emit (nm : String) : IO Unit := do
       let (calls, loops) := shape prog
       let gloops := (gs.map (fun g => (shape g.body).2)).foldl (· + ·) 0
       match Parser.parseFile txt with
-      | .error e => IO.println s!"{nm}: ⚠ EMITTED BUT REFUSED BY ITS OWN READER — {e.take 110}"
+      | .error e => throw <| IO.userError s!"{nm}: REFUSED BY ITS OWN READER — {e}"
       | .ok back =>
         -- ★★ **THE GATE IS THE FIXPOINT `render (parse t) = t`, NOT A TALLY.**
         --
@@ -273,7 +432,7 @@ def emit (nm : String) : IO Unit := do
         --   blind to everything that goes wrong INSIDE a gadget, and something did: `parseCall`
         --   returned an empty remainder, so a gadget call TRUNCATED its block and every statement
         --   after it was dropped.  The gadget count stayed exactly right while all FOURTEEN
-        --   artifacts lost lines — `70_Gidney2025` 1158 → 1000, `40_Lookup` 138 → 110.  The spec
+        --   artifacts lost lines — `Gidney2025` 1158 → 1000, `Lookup` 138 → 110.  The spec
         --   column is derived from the PARSED program, so those numbers described a program that
         --   was not the one on disk.
         --
@@ -284,10 +443,20 @@ def emit (nm : String) : IO Unit := do
           let ls := txt.splitOn "\n"
           let bs := round.splitOn "\n"
           let d := (ls.zip bs).findSome? (fun (x, y) => if x == y then none else some (x, y))
-          IO.println s!"{nm}: ⚠ DOES NOT ROUND-TRIP — {ls.length} lines -> {bs.length}; \
+          throw <| IO.userError s!"{nm}: DOES NOT ROUND-TRIP — {ls.length} lines -> {bs.length}; \
 first divergence {d}"
         else
-          IO.FS.writeFile (dstOf nm) txt
+          match FormalRV.QParamSpecPPM.BoundContract.parseAllAuthored (dstOf nm) txt with
+          | .ok _ => pure ()
+          | .error e => throw <| IO.userError s!"{nm}: strict binding refused: {e}"
+          if (← System.FilePath.pathExists (dstOf nm)) && !replaceContracts then
+            let existing ← FormalRV.ProgramSource.readText (dstOf nm)
+            if !overwriteAllowed replaceContracts existing txt then
+              throw <| IO.userError s!"{nm}: existing .qppm contracts differ; preserving them. \
+Use --replace-contracts only to deliberately replace authored rows with source-derived rows."
+          FormalRV.ProgramSource.writeText (dstOf nm) txt
+          if pending then
+            IO.println s!"{nm}: PENDING synthesis/layout obligations; no physical certificate emitted"
           IO.println s!"{nm}: {gs.length} gadgets, {calls} calls, {loops + gloops} loops, \
 {(txt.splitOn "\n").length} lines"
 
@@ -327,27 +496,39 @@ def selfTest : IO Bool := do
 and the pass clears all four: {v2}"
   pure (ok && sees && clears)
 
-/-- ★ TARGETED RE-EMISSION.  `… --run scripts/EmitQppmExamples.lean 92_PauliLoop` emits ONE
-artifact; with no argument it emits all of them.
+/-- Targeted emission accepts `--pending` for explicit unresolved obligations. Existing files
+are protected unless unchanged or `--replace-contracts` explicitly requests source-derived rows.
 
 ⚠⚠ NOT A CONVENIENCE.  A whole-corpus run compiles from whatever every `.prog` happens to contain
 AT THAT MOMENT, so on a tree where other sessions edit `.prog` files it silently bakes somebody
 else's half-finished state into an artifact — and no gate can see it, because the checker compares
 the artifact to the CURRENT source, which by then agrees.  Target the file you actually changed. -/
-def main (args : List String) : IO Unit := do
+def main (args : List String) : IO UInt32 := do
   unless ← selfTest do
     IO.println "⚠ detector self-test FAILED — refusing to emit"
-    return
+    return 1
   -- ★★ EVERY `.prog` IN THE TREE, not the six this script was originally handed.  A hand-written
   --   list cannot answer "do all the Examples compile?" -- the ones it omits are the ones that fail.
   -- ★★ ONE LIST, IN `SourceSpecs` BESIDE `srcOf`/`dstOf`.  It used to be written out here AND
   --   retyped in seven `scripts/Check*.lean`, and every one of those copies had drifted to 14 —
-  --   so `50_Shor`, `ex_Shor`, `80_CainXu2026` and the `9x` ladder were emitted here and checked
+  --   so `Shor`, `ShorLegacy`, `CainXu2026` and the `9x` ladder were emitted here and checked
   --   by no gate at all.  Adding a program to `srcOf`/`dstOf` now adds it everywhere.
   let allUnits : List String := corpusUnits
-  let targets := if args.isEmpty then allUnits else args
+  let pending := args.contains "--pending"
+  let replaceContracts := args.contains "--replace-contracts"
+  let selected := args.filter (fun a => a != "--pending" && a != "--replace-contracts")
+  let targets := if selected.isEmpty then allUnits else selected
   -- ⚠ an unknown name is REFUSED rather than silently emitting nothing — a no-op run that prints
   --   success is how this corpus went stale twice before.
   match targets.find? (fun a => !allUnits.contains a) with
-  | some bad => IO.println s!"⚠ UNKNOWN UNIT `{bad}` — refusing to emit.  Known: {allUnits}"
-  | none => for nm in targets do emit nm
+  | some bad =>
+      IO.eprintln s!"UNKNOWN UNIT `{bad}` — refusing to emit. Known: {allUnits}"
+      return 1
+  | none =>
+      let mut failed := false
+      for nm in targets do
+        try emit pending replaceContracts nm
+        catch e =>
+          failed := true
+          IO.eprintln s!"{nm}: export failed: {e}"
+      return if failed then 1 else 0

@@ -4,7 +4,7 @@
   ⚠ AN OBLIGATION'S SHAPE IS THE PARSE.  Measure the `resource` lists and the gadget bodies before
   writing a `rfl` pin against them.
 -/
-import FormalRV.Audit.Gidney2025.ResourceProof
+import FormalRV.Audit.Gidney2025.Resource.Logical.Summary.ResourceProof
 
 open FormalRV.QParamSpec.QParamSpec
 open FormalRV.Shor.Program.GateLang

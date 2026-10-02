@@ -3,7 +3,7 @@
 
       LEAN_NUM_THREADS=4 lake env lean --run scripts/BisectMeasCounters.lean
 
-  After the π/4 repair, `10_DJ` declares `meas = 63` at n = 3 and the ground lowering counts 57.
+  After the π/4 repair, `DJ` declares `meas = 63` at n = 3 and the ground lowering counts 57.
   ⚠ BEFORE the repair both read 3 — they agreed because a Clifford contributed NOTHING to either
   side (`frameC` scored as `frame` parametrically and produced no event at all at ground), so any
   pre-existing disagreement between the two walks was invisible in the `meas` column.
@@ -22,12 +22,12 @@
 
   So the emitter's `resource` line is an UPPER BOUND whenever the unit contains an `if`, and
   `specPPMCostOK` tests `declared == actual`.  ⚠ **The right relation for a ceiling is `actual ≤
-  declared`.**  `10_DJ` has exactly one `if`, its branch holds three π/4 rotations, and 3 × 2 = 6
+  declared`.**  `DJ` has exactly one `if`, its branch holds three π/4 rotations, and 3 × 2 = 6
   is exactly the observed gap (63 vs 57).
 
   ⚠⚠ THIS IS NOT CAUSED BY THE π/4 REPAIR, BUT IT WAS HIDDEN BY THE DEFECT THE REPAIR FIXED.
   While a Clifford lowered to nothing it contributed 0 to BOTH counters, so the `meas` column
-  agreed no matter how the `if` was scored — `10_DJ` declared `meas: n` and the ground lowering
+  agreed no matter how the `if` was scored — `DJ` declared `meas: n` and the ground lowering
   counted `n`.  Now that a Clifford costs two measurements the disagreement is visible in every
   program that branches at compile time.  ★ A gate can only be as sharp as the numbers it compares.
 -/

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """check_claims.py -- cross-validate claims.yaml against the Lean sources (plan C5).
 
-`REFACTOR_PLAN_SPEC_DRIVEN.md` C5 requires that `claims.yaml` (the canonical paper
-metadata), `Audit/HEADLINES.lean` (the build-gated ledger) and `API_INDEX.md` be
+`docs/history/refactoring/REFACTOR_PLAN_SPEC_DRIVEN.md` C5 requires that `claims.yaml` (the canonical paper
+metadata), `Audit/HEADLINES.lean` (the build-gated ledger) and `docs/reference/API_INDEX.md` be
 ONE truth source cross-checked by CI, "not three independent truth sources".  No
 such check existed, and the ledger had drifted: the vanilla row named
 `FormalRV.SQIRPort.Shor_correct_verified_no_modmult_axioms`, but that theorem

@@ -1,5 +1,16 @@
 # FTQ-VM — a Fault-Tolerant Quantum Virtual Machine
 
+**Current `.sysprog` text execution:** see [TEXT_SYSPROG.md](TEXT_SYSPROG.md).
+For the independent **OCaml symbolic resource-only path**, see
+[SYMBOLIC_OCAML.md](SYMBOLIC_OCAML.md) and run
+`python -m ftq_vm run-symbolic PATH.sysprog --json`.
+This path summarizes loops and calls without Lean or instruction expansion.
+
+Run `python -m ftq_vm run-sysprog PATH.sysprog --json` from the repository root.
+This independent, standard-library interpreter reads the machine and named resource specs directly
+from the file. The rest of this README describes the separate legacy YAML/backend simulator;
+its cycle model and certificate format are not used by the current text interpreter.
+
 A **discrete-event simulator / checker for finite-service resource contracts**
 in fault-tolerant quantum computation.
 

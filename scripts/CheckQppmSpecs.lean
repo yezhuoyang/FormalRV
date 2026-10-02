@@ -49,13 +49,14 @@ import FormalRV.QParamPPM.Render
 import FormalRV.QParamPPM.File
 import FormalRV.Descent.CoherentPPM
 import FormalRV.QParamSpecPPM.SourceSpecs
+import FormalRV.QParamSpec.Core.ProgramSource
 
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParamPPM
 open FormalRV.QParamSpecPPM.SourceSpecs
 
 /-- The `.qppm` corpus.  ⚠⚠ IT WAS WRITTEN OUT HERE — a hand-written 14 against an emitter that
-writes 22, so `50_Shor`, `ex_Shor`, `80_CainXu2026` and the `9x` ladder had no spec check at all.
+writes 22, so `Shor`, `ShorLegacy`, `CainXu2026` and the `9x` ladder had no spec check at all.
 The reasoning "written out, so a file DISAPPEARING is visible" is right about deletion and blind to
 ADDITION, which is the direction this corpus actually moves.  `corpusUnits` sits beside
 `srcOf`/`dstOf`, so a program lands in the emitter and in every gate at once. -/
@@ -64,6 +65,11 @@ def corpus : List String := corpusUnits
 /-- ★ THE ONE SPELLING OF THE BOUND, shared by the printer and this reader.  The two drifting
 apart is exactly what made this checker blind. -/
 def withinMark : String := "within ||.|| <= "
+
+/-- The trace-norm spelling, printed for units compiled through the verified pass chain
+(`QParamSpecPPM/TraceNormSurface.lean`).  Its budget is written in the spec surface, where
+floor division is `//`. -/
+def traceNormMark : String := "within ||Tr_anc(.)||_1 <= "
 
 /-! ## §1. ⚠ AC NORMALISATION — the counts are equal as NUMBERS, not as TREES. -/
 
@@ -142,9 +148,10 @@ def resourceKey (lines : List String) (k : String) : Option String :=
 /-- The `within ||.|| <= <e>` suffix on whichever clause carries it, if any. -/
 def withinOf (lines : List String) : Option String :=
   lines.findSome? (fun l =>
-    match l.splitOn withinMark with
-    | [_, rhs] => some rhs.trim
-    | _        => none)
+    [withinMark, traceNormMark].findSome? (fun m =>
+      match l.splitOn m with
+      | [_, rhs] => some rhs.trim
+      | _        => none))
 
 /-- ⚠ COMPARE COUNTS, NOT TEXT — and say which side failed.  A value the expression reader cannot
 read is a DIFFERENT defect from a value that disagrees, and reporting them as one sent the last
@@ -164,10 +171,10 @@ structure Fail where
 
 def checkFile (nm : String) : IO (Nat × List Fail) := do
   -- ⚠⚠⚠ **THE HARDCODED `PPM/Examples/` PATH — the papers do not live there.**  `dstOf` routes
-  --   `60_GE2021`, `70_Gidney2025` and `80_CainXu2026` to `Audit/<Paper>/`, so this read two
+  --   `GE2021`, `Gidney2025` and `CainXu2026` to `Audit/<Paper>/`, so this read two
   --   abandoned 2026-08-29 orphans and never saw a shipping paper artifact.  `resolveQppm` consults
   --   the same table the emitter writes through.
-  let txt ← IO.FS.readFile (← resolveQppm nm)
+  let txt ← FormalRV.ProgramSource.readText (← resolveQppm nm)
   match Parser.parseFile txt with
   | .error e => return (0, [⟨nm, "<file>", "REFUSED BY ITS OWN READER: " ++ (e.take 60).toString⟩])
   | .ok f =>
@@ -209,7 +216,13 @@ def checkFile (nm : String) : IO (Nat × List Fail) := do
             [⟨nm, unit, s!"synthesises nothing yet states a bound `{w}`"⟩]
         | none,   true  => pure ()      -- exact, correctly silent
         | some w, false =>
-            match cmpCount w c.synthEps with
+            -- ⚠ A BOUND IS SPEC TEXT: `//` is floor division there and `/` is EXACT, so a bare
+            --   `/` does not denote the count's floor division.  Translate `//` to the body
+            --   surface's `/` and refuse the bare one.
+            if (w.replace "//" "").contains '/' then
+              fails := fails ++ [⟨nm, unit, s!"within `{w}` divides exactly with `/`; a spec budget spells floor division `//`"⟩]
+            else
+            match cmpCount (w.replace "//" "/") c.synthEps with
             | .agree => pure ()
             | .unreadable =>
                 fails := fails ++ [⟨nm, unit, s!"within `{w}` — UNREADABLE by parseExpr"⟩]
@@ -239,6 +252,8 @@ def main : IO Unit := do
         == .differs)
     , -- the bound reader, against the spelling that is actually on disk
       ("bound read off a real line", withinOf [realLine] == some "(n·synthEps[k+1])")
+    , ("trace-norm bound read", withinOf ["  ensures {{ |y⟩_q[b] }}  " ++ traceNormMark ++
+        "(synthEps[n//2])"] == some "(synthEps[n//2])")
     , ("no bound reads as none", withinOf ["  ensures      {{ |y⟩_q[b] }}"] == none)
     , ("bound value compares", cmpCount "(n·synthEps[k+1])"
         (.mul (.var "n") (.idx "synthEps" (.add (.var "k") (.lit 1)))) == .agree)

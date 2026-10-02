@@ -27,6 +27,8 @@ import re
 import sys
 from pathlib import Path
 
+from program_sources import read_program
+
 ROOT = Path(__file__).resolve().parent.parent
 PROGRAMS = ROOT / "Exercise" / "programs"
 EXERCISE = ROOT / "FormalRV" / "QParamSpec"
@@ -99,7 +101,7 @@ def main():
         print(f"FAIL: no .prog files under {PROGRAMS}")
         sys.exit(1)
     for p in progs:
-        hits = scan_text(p.read_text(encoding="utf-8"), p)
+        hits = scan_text(read_program(p), p)
         for lineno, line, what, instead in hits:
             print(f"FAIL {p.relative_to(ROOT)}:{lineno}: {what} — write {instead}")
             print(f"     {line}")

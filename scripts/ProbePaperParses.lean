@@ -4,12 +4,13 @@
   ⚠ `checkFile` throws on the FIRST refusal, so a plain `prog_def` names one gadget and hides the
   rest.  This probe gets the WHOLE census in one run: run `checkFile`, and on a refusal DROP the
   gadget it names and run again, accumulating.  The residual list is every unit that has to be
-  repaired before `60_GE2021.prog` / `70_Gidney2025.prog` can come through `prog_def` at all.
+  repaired before `GE2021.prog` / `Gidney2025.prog` can come through `prog_def` at all.
 
   ⚠ Dropping a gadget can MASK a downstream error (a caller of the dropped unit loses its record
   origin), so the census is a FLOOR, not a total.  Re-run after each real repair.
 -/
 import FormalRV.QParamSpec.Parser
+import FormalRV.QParamSpec.Core.ProgramSource
 
 open FormalRV.Shor.Program.GateLang
 open Exercise.Parser
@@ -65,7 +66,7 @@ partial def census (f : ProgFile) (fuel : Nat) (done : List String) (acc : List 
       | none => acc ++ [msg ++ "   [unattributable — sweep stops]"]
 
 def report (path : String) : IO Unit := do
-  let src ← IO.FS.readFile path
+  let src ← FormalRV.ProgramSource.readText path
   IO.println s!"\n════════ {path}"
   match parseFile src with
   | .error e => IO.println s!"  parseFile REFUSED: {e}"
@@ -83,9 +84,9 @@ def report (path : String) : IO Unit := do
 end ProbePaperParses
 
 def main : IO Unit := do
-  ProbePaperParses.report "FormalRV/Audit/GidneyEkera2021/60_GE2021.prog"
-  ProbePaperParses.report "FormalRV/Audit/Gidney2025/70_Gidney2025.prog"
+  ProbePaperParses.report "FormalRV/Audit/GidneyEkera2021/GE2021.prog"
+  ProbePaperParses.report "FormalRV/Audit/Gidney2025/Gidney2025.prog"
   -- ★ CONTROL: a file that IS in the survey must come back clean, or the probe is measuring
   --   its own bug rather than the two papers'.
-  ProbePaperParses.report "FormalRV/QParamSpec/Corpus/DJ/10_DJ.prog"
-  ProbePaperParses.report "FormalRV/Audit/Vanilla/50_Shor.prog"
+  ProbePaperParses.report "FormalRV/QParamSpec/Corpus/DJ/DJ.prog"
+  ProbePaperParses.report "FormalRV/Examples/Shor/Shor.prog"

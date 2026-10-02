@@ -4,12 +4,13 @@
 import FormalRV.QParamSpec.Parser
 import FormalRV.QParam.GateLang
 import FormalRV.QParam.Elab
+import FormalRV.QParamSpec.Core.ProgramSource
 open Exercise.Parser
 open FormalRV.QParam
 open FormalRV.Shor.Program.GateLang
 
 def main : IO Unit := do
-  let txt ← IO.FS.readFile "FormalRV/Audit/Gidney2025/70_Gidney2025.prog"
+  let txt ← FormalRV.ProgramSource.readText "FormalRV/Audit/Gidney2025/Gidney2025.prog"
   match parseChecked txt with
   | .error e => IO.println s!"REFUSED: {e}"
   | .ok f =>

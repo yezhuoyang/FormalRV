@@ -23,7 +23,7 @@
   bounds and BOTH rails use it, so §20's `//`-valued flag was a red herring.  The disagreement is
   entirely the PER-TRIP PRICE, which is why `rot` moved 4.5x while `t` moved by 2.
 
-    (a) `3*` where `crzCost` charges `2` — `00_GRAMMAR.md` §9.4's three-rotation ruling
+    (a) `3*` where `crzCost` charges `2` — `GRAMMAR.md` §9.4's three-rotation ruling
         transcribed into a line that is compared against `Circ.cost?`.  The shortfall is the
         FROZEN, FILED `crzCost-undercounts-by-one-rotation` (`QParam/GateLang.lean` §9a).
     (b) `rot: 3*(Σ L)` billed the `d = 1` site as a rotation when `rzCost 2 = { t := 1 }` files it
@@ -35,7 +35,7 @@
   admissible point:
 
       lake env lean --run scripts/ProbeSpecPreflight.lean \
-        FormalRV/Audit/CainXu2026/80_CainXu2026.prog --only cainxu2026 --points 1 [--zerotables] \
+        FormalRV/Audit/CainXu2026/CainXu2026.prog --only cainxu2026 --points 1 [--zerotables] \
         --pin bits=4,cm=2,N=9,Ninv=9,gSep=4,pieceLen=4,lgPiece=2,wExp=1,wMul=2,W=1,numMults=3,\
               numWinMul=2,tSize=2,nA=3,pBase=0,wBase=22,accBase=300,addBase=310,ancZone=44,\
               addrZone=200,expWire=320,recBase=330,ctrlWire=340,dim=4096,recSlots=120,\
@@ -61,7 +61,7 @@ open FormalRV.Shor.Program.GateLang
 
 namespace CxLadder
 
-prog_env cxg from "FormalRV/Audit/CainXu2026/80_CainXu2026.prog"
+prog_env cxg from "FormalRV/Audit/CainXu2026/CainXu2026.prog"
 
 def ae : ArrEnv := []
 
@@ -100,7 +100,7 @@ def sumMonus1 (we na m : Nat) : Nat := ((List.range we).map (fun i => lad we na 
 def lineOld (we na m : Nat) : Cost :=
   { t := 3 * sumMin1 we na m, rot := 3 * sumL we na m, cliff := we + 2 * sumL we na m }
 
-/-- the line AFTER (= GE2021's `60_GE2021.prog`, whose column is PROVED at every width by
+/-- the line AFTER (= GE2021's `GE2021.prog`, whose column is PROVED at every width by
     `gIdealIQFT_R_count_parsed`):  `t = 2·Σ min(L,1)`, `rot = 2·Σ max(L−1,0)`. -/
 def lineNew (we na m : Nat) : Cost :=
   { t := 2 * sumMin1 we na m, rot := 2 * sumMonus1 we na m, cliff := we + 2 * sumL we na m }

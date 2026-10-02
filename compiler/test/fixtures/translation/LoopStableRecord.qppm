@@ -1,0 +1,14 @@
+params i, count
+witness i=2, count=3
+code surface d=3
+
+gadget scratch(start):
+  for 0 <= inner < 2:
+    measure Z data[0] -> c[start+inner+1]
+
+program[q: 1, c: i+8]:
+  measure Z data[0] -> c[i]
+  for 0 <= outer < count:
+    when c[i]:
+      frame X data[0]
+    scratch(i)

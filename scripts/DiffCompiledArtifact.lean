@@ -8,7 +8,7 @@
       (compilePPM measAddProgC).map railNorm = some measAddQppm.prog     -- FALSE
       (compilePPM lookupProgC).map railNorm  = some lookupQppm.prog      -- FALSE
 
-  while the SAME statement is TRUE for `10_DJ` and `20_Grover`.  A refutation with no location is
+  while the SAME statement is TRUE for `DJ` and `Grover`.  A refutation with no location is
   not a diagnosis: the two readings — a MISSING NORMALISATION (bookkeeping) and a REAL DISCREPANCY
   (the shipped artifact is not the compiler's output) — have completely different consequences, and
   nothing in a `decide` failure distinguishes them.
@@ -21,6 +21,7 @@ import FormalRV.QParamSpecPPM.PPMCompileNorm
 import FormalRV.QParamSpecPPM.SourceSpecs
 import FormalRV.QParamPPM.File
 import FormalRV.Descent.CoherentPPM
+import FormalRV.QParamSpec.Core.ProgramSource
 
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParamPPM
@@ -142,8 +143,8 @@ def tagHistogram (p : QParamPPMAST) : List (String × Nat) := Id.run do
     out := out ++ [(t, tags.countP (· == t))]
   return out
 
-/-- ⚠ `SourceLoad.loadProg`, NOT `IO.FS.readFile`.  `10_DJ.prog` opens with
-`use ../Primer/01_primer.prog`, which the raw parser refuses — so a plain read makes the POSITIVE
+/-- ⚠ `SourceLoad.loadProg`, NOT `IO.FS.readFile`.  `DJ.prog` opens with
+`use ../Primer/primer.prog`, which the raw parser refuses — so a plain read makes the POSITIVE
 CONTROL fail to load, and a differ whose control never ran proves nothing.  This is the loader
 `prog_def` itself uses, so the circuit here is the one the theorem is about.
 
@@ -161,7 +162,7 @@ def loadProgCircs (nm : String) : IO (Circ × Circ) := do
 
 def loadQppmProg (nm : String) : IO QParamPPMAST := do
   let p ← resolveQppm nm
-  let txt ← IO.FS.readFile p
+  let txt ← FormalRV.ProgramSource.readText p
   match Parser.parseFile txt with
   | .error e => throw <| IO.userError s!"{nm}: `.qppm` REFUSED — {e}"
   | .ok f    => return f.prog
@@ -203,13 +204,13 @@ def report (nm : String) : IO Unit := do
 
 def main : IO Unit := do
   IO.println "── §2 DIAGNOSIS: compiler output vs shipped artifact ──"
-  IO.println "   (10_DJ and 20_Grover are POSITIVE CONTROLS — both are `decide`-proved equal)"
-  -- ★ THE WHOLE CORPUS, not the four with theorems.  `decide` does not scale to `70_Gidney2025`,
+  IO.println "   (DJ and Grover are POSITIVE CONTROLS — both are `decide`-proved equal)"
+  -- ★ THE WHOLE CORPUS, not the four with theorems.  `decide` does not scale to `Gidney2025`,
   --   but this walk does — and "is the artifact the compilation?" is a question about every file,
   --   so the ones no theorem covers are exactly the ones a hand-written list would omit.
-  for nm in [ "01_primer", "10_DJ", "20_Grover", "30_MeasAdder", "40_Lookup"
-            , "60_GE2021", "70_Gidney2025", "80_CainXu2026"
+  for nm in [ "primer", "DJ", "Grover", "MeasAdder", "Lookup"
+            , "GE2021", "Gidney2025", "CainXu2026"
             , "cuccaro", "gidney", "modmult"
-            , "ex_DJ", "ex_Grover", "ex_Lookup", "ex_MeasAdder" ] do
+            , "DJLegacy", "GroverLegacy", "LookupLegacy", "MeasAdderLegacy" ] do
     try report nm
     catch e => IO.println s!"  ⚠ {nm}: {e}"

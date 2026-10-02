@@ -6,7 +6,7 @@ closure does not contain a module of kind K".  Those claims are the whole
 content of the obligation/proof abstraction boundary, and until now every one
 of them was prose in a docstring:
 
-  * REFACTOR_PLAN_SPEC_DRIVEN.md B2.4 — "`Cost.lean` imports no semantic
+  * docs/history/refactoring/REFACTOR_PLAN_SPEC_DRIVEN.md B2.4 — "`Cost.lean` imports no semantic
     correctness module"; "`Functional.lean` imports no resource/system module".
   * FormalRV/Contract/README.md — "`Obligation.lean` and `Transfer.lean` import
     nothing from FormalRV"; "only Instances/ names an IR".
@@ -64,10 +64,10 @@ POLICIES: list[tuple[str, str, int, str]] = [
     # DEFINITION module it certifies: CuccaroModularAddDefinitions already has
     # closure 114 with the same 5 correctness modules, before any contract file
     # is involved.  So B2.4's criterion cannot be met by restructuring the
-    # pilot; it is blocked upstream by TECHNICAL_DEBT.md §D ("generic Gate
+    # pilot; it is blocked upstream by docs/maintenance/TECHNICAL_DEBT.md §D ("generic Gate
     # lemmas buried in specialized files").  Recorded, not hidden.
     ("FormalRV.Arithmetic.ControlledModAdd.Cuccaro.Cost", r"Correctness", 5,
-     "B2.4 cost/correctness split — blocked upstream, see TECHNICAL_DEBT.md D"),
+     "B2.4 cost/correctness split — blocked upstream, see docs/maintenance/TECHNICAL_DEBT.md D"),
 
     # ── B2.4: the functional path must not reach resource/system. ────────────
     ("FormalRV.Arithmetic.ControlledModAdd.Cuccaro.Functional",

@@ -749,7 +749,7 @@ def test_a_range_that_can_change_sign_is_refused() -> None:
 # ─────────────────────────────────────────────────────────────────────────────
 # ⚠★★★★★★ THE PARALLEL-PPM AUDIT BOUNDARY, PINNED ON BOTH ENGINES.
 #
-# `SYSTEM_MODEL_ASSUMPTIONS.md` §4: the VM is "deliberately blind to what a gate does".  These
+# `docs/design/SYSTEM_MODEL_ASSUMPTIONS.md` §4: the VM is "deliberately blind to what a gate does".  These
 # four tests turn that sentence into a regression, on the one question a parallel-PPM claim rests
 # on: may two surgery merges share a time window?
 #
@@ -771,7 +771,7 @@ _LAYER_FULL_SUPPORT = ("@0cy  measure  basis=0  [q[0], q[4]]\n"
                        "@0cy  measure  basis=0  [q[2], q[4]]\n")
 
 #: A one-site PROXY for `Compile.cczOps`-style under-naming (`cczOps` names `[q, m]` — one data
-#: wire per block, not the full support; `SYSTEM_MODEL_ASSUMPTIONS.md` §1, seam 5).  A PROXY, not
+#: wire per block, not the full support; `docs/design/SYSTEM_MODEL_ASSUMPTIONS.md` §1, seam 5).  A PROXY, not
 #: `cczOps` itself — nothing here claims to have run `cczOps`.
 _LAYER_UNDER_NAMED = ("@0cy  measure  basis=0  [q[0]]\n"
                       "@0cy  measure  basis=0  [q[2]]\n")

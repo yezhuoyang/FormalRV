@@ -86,6 +86,13 @@
   fails to constrain its record base.
 """
 import io, os, re, sys, glob
+from program_sources import is_stage_folder, read_program_bytes
+
+
+def _stage_text(path):
+    """`io.open(path, encoding='utf-8').read()` of a `.prog` that may be a stage folder (program_sources.py)."""
+    return read_program_bytes(path).decode('utf-8').replace('\r\n', '\n').replace('\r', '\n')
+
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -98,7 +105,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 #     glob(ROOT/FormalRV/QParamSpec/Corpus/*/*.prog)
 #   which was right on 2026-08-23, when the paper lanes lived under `Corpus/`.  They were moved to
 #   `FormalRV/Audit/<Paper>/` on 2026-08-24, and from that commit this guard silently STOPPED
-#   SEEING THEM: the handoff records "10 real refusals, all in 60_GE2021 / 70_Gidney2025", and the
+#   SEEING THEM: the handoff records "10 real refusals, all in GE2021 / Gidney2025", and the
 #   run after the move reported ONE refusal in total.  Ten live false specs vanished from the
 #   output and the exit code went the RIGHT way, which is the worst possible combination.
 #   ⇒ WALK THE WHOLE TREE.  A `.prog` anywhere is a `.prog` this rule applies to, and the run
@@ -107,7 +114,9 @@ def _all_progs():
     out = []
     for top in ("FormalRV", "Exercise"):
         for dp, dirs, fs in os.walk(os.path.join(ROOT, top)):
-            dirs[:] = [d for d in dirs if d != '.lake']
+            out += [os.path.join(dp, d) for d in dirs
+                    if d.endswith('.prog') and is_stage_folder(os.path.join(dp, d))]
+            dirs[:] = [d for d in dirs if d != '.lake' and not is_stage_folder(os.path.join(dp, d))]
             out += [os.path.join(dp, f) for f in fs if f.endswith('.prog')]
     return sorted(out)
 
@@ -206,7 +215,7 @@ def parse_units(text):
 
 
 def read_units(path):
-    return parse_units(io.open(path, encoding='utf-8').read())
+    return parse_units(_stage_text(path))
 
 
 def parse_requires(text):
@@ -231,7 +240,7 @@ def parse_requires(text):
 
 
 def read_requires(path):
-    return parse_requires(io.open(path, encoding='utf-8').read())
+    return parse_requires(_stage_text(path))
 
 
 # ── the rule ────────────────────────────────────────────────────────────────────────────────
@@ -279,7 +288,7 @@ def measuring_names(units, text):
     ⚠⚠ **A GADGET THAT MEASURES ONLY THROUGH A CALL WAS INVISIBLE TO THIS CHECK.**  `is_measuring`
     reads the unit's own body, so a wrapper whose body is nothing but calls has no `c[...]` of its
     own and was SKIPPED — even though it declares a `c:` band, really does own record wires, and is
-    subject to the identical rule.  On 2026-08-24 that hid THREE blocks in `30_MeasAdder.prog`
+    subject to the identical rule.  On 2026-08-24 that hid THREE blocks in `MeasAdder.prog`
     alone (`gidneyMeasReverse`, `gidneyAddMeasured`, `measAdder`), each a pure-call wrapper over
     measuring cells; the guard printed their sub-gadgets and said nothing about them.
 
@@ -353,7 +362,7 @@ def relates_bands(qw, roots, req):
         #   not that it is above the data band" -- but the IMPLEMENTATION only rejected it when
         #   the conjunct mentioned no band symbol at all.  `cb + W ≤ dim` mentions `W`, which is a
         #   `q:` symbol *because it is the band WIDTH*, so it passed `cs & qsyms` and came CLEAN.
-        #   That is exactly how `mzDescending`/`mxDescending` (70_Gidney2025) escaped this tool
+        #   That is exactly how `mzDescending`/`mxDescending` (Gidney2025) escaped this tool
         #   while being FALSE at `W=3, base=0, stride=2, cb=0, dim=8`.
         #   ⇒ A comparison whose RIGHT side is bare `dim` is an "inside the machine" bound and
         #     relates nothing, however many band symbols its LEFT side happens to name.
@@ -380,7 +389,7 @@ def classify(kind, qw, params, slots, req):
     roots = record_roots(slots, params)
     base = ', '.join(sorted(roots)) if roots else '<literal>'
     # ⚠⚠ "NO SPEC" IS NOT "A FALSE SPEC", AND CONFLATING THEM INFLATED THIS COUNT 17 -> 10.
-    #   `70_Gidney2025.prog` re-declares `gidneyMeas{First,Interior,Last}Rev` as GADGET BODIES with
+    #   `Gidney2025.prog` re-declares `gidneyMeas{First,Interior,Last}Rev` as GADGET BODIES with
     #   no `spec` block of their own (they are among the cross-file duplicates
     #   `check_prog_no_dup_gadget.py` baselines).  With no `requires` there is nothing to omit a
     #   conjunct FROM, so refusing them said "this spec is false" about a spec that does not exist.
@@ -408,7 +417,7 @@ def classify(kind, qw, params, slots, req):
 #   `cb`), NOT from `record_roots`, and that is the whole point.  `record_roots` returns EVERY
 #   formal a slot expression names, so under `q: dim` a conjunct like `addrBase + d ≤ ancBase`
 #   names a "root" (`d`) and a non-`dim` wire expression and would be admitted by any rule built
-#   on roots — which is EXACTLY the conjunct `60_GE2021.prog`'s `unaryQROMSegCoh` carried while
+#   on roots — which is EXACTLY the conjunct `GE2021.prog`'s `unaryQROMSegCoh` carried while
 #   it was FALSE (`ddd85dbc`).  Reading the base from the `c:` width refuses it: `cb` appears on
 #   neither side.  ★ Both shapes are fixtures below (`fxQdimPlaced` / `fxQdimUnplaced`).
 
@@ -416,8 +425,8 @@ def classify(kind, qw, params, slots, req):
 def cwidth_base(cw, params, slots):
     """The record BASE, as the DECLARATION names it — the leading formal of the `c:` width.
 
-    `c: cb + 2^d - 1` ⟶ `cb`.  ⚠ THE `c:` WIDTH CAN NAME NO FORMAL AT ALL: `60_GE2021.prog`'s
-    `unaryQROMSegCoh` declares `c: dim`, the whole machine, where its `40_Lookup.prog` twin
+    `c: cb + 2^d - 1` ⟶ `cb`.  ⚠ THE `c:` WIDTH CAN NAME NO FORMAL AT ALL: `GE2021.prog`'s
+    `unaryQROMSegCoh` declares `c: dim`, the whole machine, where its `Lookup.prog` twin
     declares `c: cb + 2^d - 1`.  (That is a defect of its own — a record band as wide as the
     machine says nothing — but it is not this script's to fix.)  There the base is taken from the
     LEADING formal of the first slot expression instead, which for `c[cb + 2^d - 2]` is `cb`.
@@ -467,7 +476,7 @@ def qdim_base_is_placed(qw, cw, params, slots, req):
 #   flagging, stops existing, or stops passing `qdim_base_is_placed` is a HARD REFUSAL, so this
 #   cannot rot into a blanket pardon the way a bare skip-list would.
 QDIM_CORNER = [
-    ("60_GE2021.prog", "unaryQROMSegCoh",
+    ("GE2021.prog", "unaryQROMSegCoh",
      "repaired ddd85dbc: `ctrl < cb` + `posWire(...) < cb` put the band above every data wire"),
     ("measuredsqrt.prog", "msuMeasBitUncompute",
      "repaired d947cbd4: the record base became a FORMAL (`c: cb + 1`) and `pos < cb` places it"),
@@ -702,10 +711,10 @@ def selftest():
 #   silently disabled by a rename or a move, which is worse (`renames-silently-disable-check-
 #   scripts`) -- both are loud, and both set exit 1.
 CALIBRATION = [
-    ("01_primer.prog", "mz", "was missing `0 < q0`"),
-    ("30_MeasAdder.prog", "measANDNRelease", "was missing `anc < s` (false at s=0,r=0,tgt=1,anc=2,dim=3)"),
-    ("30_MeasAdder.prog", "gidneyMeasFirstRev", "was missing `5 <= cb`"),
-    ("30_MeasAdder.prog", "gidneyMeasLastRev", "was missing `3*i+3 <= cb`"),
+    ("primer.prog", "mz", "was missing `0 < q0`"),
+    ("MeasAdder.prog", "measANDNRelease", "was missing `anc < s` (false at s=0,r=0,tgt=1,anc=2,dim=3)"),
+    ("MeasAdder.prog", "gidneyMeasFirstRev", "was missing `5 <= cb`"),
+    ("MeasAdder.prog", "gidneyMeasLastRev", "was missing `3*i+3 <= cb`"),
 ]
 
 
@@ -771,7 +780,7 @@ def main():
         rel = os.path.relpath(p, ROOT).replace('\\', '/')
         base_fn = os.path.basename(p)
         reqs = read_requires(p)
-        _text = io.open(p, encoding='utf-8').read()
+        _text = _stage_text(p)
         _units = parse_units(_text)
         _meas = measuring_names(_units, _text)    # ★ TRANSITIVE — see `measuring_names`
         rows = []

@@ -6,7 +6,7 @@ name: FTQ-VM CI
 # only when someone ran them by hand.  That is not a hypothetical gap: a review found TWO
 # `MagicNotReady` mismatches sitting in the tree while the documentation said zero — and the reason
 # they survived is that the run which finds them (`--shapes late --cases 25000`) is not the run
-# anyone happens to type.  Every figure in `SYSTEM_MODEL_ASSUMPTIONS.md` §2 is produced by these
+# anyone happens to type.  Every figure in `docs/design/SYSTEM_MODEL_ASSUMPTIONS.md` §2 is produced by these
 # commands; until they run automatically, each one is a claim about a state of the tree that nobody
 # is holding fixed.
 #

@@ -18,8 +18,8 @@ open FormalRV.QParamSpec.QParamSpec
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParam (elabAt)
 
-prog_env pG from "FormalRV/Audit/GidneyEkera2021/60_GE2021.prog"
-qparmspec_defs pD from "FormalRV/Audit/GidneyEkera2021/60_GE2021.prog"
+prog_env pG from "FormalRV/Audit/GidneyEkera2021/GE2021.prog"
+qparmspec_defs pD from "FormalRV/Audit/GidneyEkera2021/GE2021.prog"
 
 #eval (GadgetEnv.find pG "gMultiplicationRwLoaded").map (fun d => (d.params, reprStr d.body))
 #eval (GadgetEnv.find pG "gModExpIdealLoaded").map (fun d => (d.params, reprStr d.body))

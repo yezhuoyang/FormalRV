@@ -16,7 +16,7 @@ open FormalRV.QParamSpec.QParamSpec
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParam (elabAt)
 
-prog_env pG from "FormalRV/Audit/GidneyEkera2021/60_GE2021.prog"
+prog_env pG from "FormalRV/Audit/GidneyEkera2021/GE2021.prog"
 
 def aZero : ArrEnv := [("T", fun _ => 0), ("Tbar", fun _ => 0)]
 def aReal : ArrEnv := [("T", fun j => (7 * j + 3) % 8), ("Tbar", fun j => (5 * j + 1) % 8)]

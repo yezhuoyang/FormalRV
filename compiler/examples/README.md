@@ -28,7 +28,7 @@ dune exec bin/main.exe -- qec examples/jointZZ.qppm -o /tmp/jointZZ.qec
 That command writes both `/tmp/jointZZ.qec` and `/tmp/jointZZ.sysprog`. Use a
 suitable temporary path on Windows. It does not update this directory.
 
-`14_checked_general_code.qppm` declares its own code — the [[5,1,3]] code, every
+`checked_general_code.qppm` declares its own code — the [[5,1,3]] code, every
 generator a mixed row — in a `codes:` block using the `.qec` grammar, and selects
 it with `code FiveQubit d=3`. Rows are signed Pauli words (`-X[0]Z[1]Y[2]`); a CSS
 row is the uniform special case. Extraction of a mixed row uses an ancilla-controlled
@@ -75,14 +75,14 @@ geometry. Non-CSS codes need a separate general stabilizer-code adapter.
 
 ## Validation and proof boundary
 
-`04_checked_measurement.qppm` and `05_checked_loop.qppm` exercise executable Lean translation
+`checked_measurement.qppm` and `checked_loop.qppm` exercise executable Lean translation
 validation. The latter keeps a symbolic loop and supplies `witness n=3` for a pointwise check.
 The export command writes the actual source/target ASTs, the associated `.qec` text, and an
 optional kernel proof obligation:
 
 ```sh
 mkdir -p _scratch
-dune exec bin/export_lean.exe -- examples/04_checked_measurement.qppm \
+dune exec bin/export_lean.exe -- examples/checked_measurement.qppm \
   _scratch/CheckedMeasurement.lean --certificate
 ```
 
@@ -105,13 +105,13 @@ constitute an end-to-end Lean proof of the OCaml compiler, general decoding, or
 fault tolerance. Repository `.sysprog` snapshots have not all been regenerated
 as part of the QPPM to QEC review.
 
-`31_checked_descending_return.qppm` exercises a descending loop that repeatedly overwrites a
+`checked_descending_return.qppm` exercises a descending loop that repeatedly overwrites a
 fixed classical slot. Its caller reads the final trip's final measurement round and measures
 an imported magic port. `descending_return.ml` also checks nested writers, multiple writes,
 and refusals for uncertain or varying footprints. Lean artifact checks are in
 `FormalRV/Examples/CompilerExport/CheckedDescendingReturn.lean`.
 
-`32_checked_descending_nested.qppm` nests an ascending loop of length `i + 1` inside a
+`checked_descending_nested.qppm` nests an ascending loop of length `i + 1` inside a
 source descending loop, then allocates and measures a fresh caller ancilla. The emitted
 counter retains unused allocation slots between unequal iterations. `GeneratedDescendingDispatch`
 certifies the common compiler result for every `n`; `CheckedDescendingNested` checks saved

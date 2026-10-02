@@ -1,17 +1,18 @@
 /-  scripts/ProbeBandRegression.lean — REGRESSION + NEGATIVE CONTROL for the BAND ALGEBRA.
     ⚠ "A detector that stops firing is worse than no detector."  §B is the part that matters. -/
 import FormalRV.QParamSpec.Parser
+import FormalRV.QParamSpec.Core.ProgramSource
 open Exercise.Parser
 
 def files : List String :=
-  [ "Exercise/programs/DJ.prog", "Exercise/programs/Grover.prog",
-    "Exercise/programs/Lookup.prog", "Exercise/programs/MeasAdder.prog",
-    "Exercise/programs/Shor.prog",
+  [ "Exercise/programs/DJLegacy.prog", "Exercise/programs/GroverLegacy.prog",
+    "Exercise/programs/LookupLegacy.prog", "Exercise/programs/MeasAdderLegacy.prog",
+    "Exercise/programs/ShorLegacy.prog",
     "FormalRV/Arithmetic/Adder/transport.prog",
     "FormalRV/Arithmetic/BabbushQROM/babbushqrom.prog",
     "FormalRV/Arithmetic/ControlledModAdd/ctrlmodadd.prog",
     "FormalRV/Arithmetic/Cuccaro/cuccaro.prog",
-    "FormalRV/Arithmetic/MeasuredAdder/30_MeasAdder.prog",
+    "FormalRV/Arithmetic/MeasuredAdder/MeasAdder.prog",
     "FormalRV/Arithmetic/MeasuredSqrtUnlookup/measuredsqrt.prog",
     "FormalRV/Arithmetic/ModAddReg/modaddreg.prog",
     "FormalRV/Arithmetic/ModExp/modexp.prog",
@@ -23,19 +24,19 @@ def files : List String :=
     "FormalRV/Arithmetic/RippleCarryAdder/gidney.prog",
     "FormalRV/Arithmetic/UnaryLookup/unarylookup.prog",
     "FormalRV/Arithmetic/Windowed/windowed.prog",
-    "FormalRV/Audit/CainXu2026/80_CainXu2026.prog",
-    "FormalRV/Audit/Gidney2025/70_Gidney2025.prog",
-    "FormalRV/Audit/GidneyEkera2021/60_GE2021.prog",
-    "FormalRV/QParamSpec/Corpus/DJ/10_DJ.prog",
-    "FormalRV/QParamSpec/Corpus/Grover/20_Grover.prog",
-    "FormalRV/QParamSpec/Corpus/Lookup/40_Lookup.prog",
-    "FormalRV/QParamSpec/Corpus/Primer/01_primer.prog",
-    "FormalRV/Audit/Vanilla/50_Shor.prog",
-    "FormalRV/QParamSpec/Corpus/Small/90_Pauli.prog",
-    "FormalRV/QParamSpec/Corpus/Small/91_PauliSeq.prog",
-    "FormalRV/QParamSpec/Corpus/Small/92_PauliLoop.prog",
-    "FormalRV/QParamSpec/Corpus/Small/93_PauliCond.prog",
-    "FormalRV/QParamSpec/Corpus/Small/94_PauliCall.prog" ]
+    "FormalRV/Audit/CainXu2026/CainXu2026.prog",
+    "FormalRV/Audit/Gidney2025/Gidney2025.prog",
+    "FormalRV/Audit/GidneyEkera2021/GE2021.prog",
+    "FormalRV/QParamSpec/Corpus/DJ/DJ.prog",
+    "FormalRV/QParamSpec/Corpus/Grover/Grover.prog",
+    "FormalRV/QParamSpec/Corpus/Lookup/Lookup.prog",
+    "FormalRV/QParamSpec/Corpus/Primer/primer.prog",
+    "FormalRV/Examples/Shor/Shor.prog",
+    "FormalRV/QParamSpec/Corpus/Small/Pauli.prog",
+    "FormalRV/QParamSpec/Corpus/Small/PauliSeq.prog",
+    "FormalRV/QParamSpec/Corpus/Small/PauliLoop.prog",
+    "FormalRV/QParamSpec/Corpus/Small/PauliCond.prog",
+    "FormalRV/QParamSpec/Corpus/Small/PauliCall.prog" ]
 
 /-- §B THE NEGATIVE CONTROL — a genuinely dead read.  `c[0]` is read by a `when` and NOTHING,
     in this unit or any callee, ever writes it.  Clause (1b) MUST still refuse this. -/
@@ -58,7 +59,7 @@ def main : IO Unit := do
   IO.println "══ §A REGRESSION — every .prog in the tree ══"
   let mut ok := 0; let mut bad := 0
   for p in files do
-    let txt ← IO.FS.readFile p
+    let txt ← FormalRV.ProgramSource.readText p
     match parseChecked txt with
     | .ok f => ok := ok + 1
                IO.println s!"  ACCEPTED  {p}  ({f.gadgets.length}g/{f.specs.length}s)"

@@ -7,6 +7,7 @@
    that no longer exists, so the script did not COMPILE — i.e. it ran NO clauses at all while
    looking like a tool.  The clause list below mirrors `checkFile` (1b)…(2b) one for one. -/
 import FormalRV.QParamSpec.Parser
+import FormalRV.QParamSpec.Core.ProgramSource
 
 open FormalRV.Shor.Program.GateLang
 open Exercise.Parser
@@ -108,7 +109,7 @@ def unitReport (rb : String → Option Nat)
   return out
 
 def report (path : String) : IO Unit := do
-  let src ← IO.FS.readFile path
+  let src ← FormalRV.ProgramSource.readText path
   IO.println s!"\n════════ {path}"
   match parseFile src with
   | .error e => IO.println s!"  parseFile REFUSED: {e}"
@@ -136,4 +137,4 @@ def report (path : String) : IO Unit := do
 end CensusZY
 
 def main : IO Unit := do
-  CensusZY.report "FormalRV/Audit/Gidney2025/70_Gidney2025.prog"
+  CensusZY.report "FormalRV/Audit/Gidney2025/Gidney2025.prog"

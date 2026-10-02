@@ -26,14 +26,14 @@ open FormalRV.QParamSpec.Core
 open FormalRV.QParamPPM
 
 def allProgs : List String :=
-  [ "FormalRV/QParamSpec/Corpus/Primer/01_primer.prog"
-  , "FormalRV/QParamSpec/Corpus/DJ/10_DJ.prog"
-  , "FormalRV/QParamSpec/Corpus/Grover/20_Grover.prog"
-  , "FormalRV/Arithmetic/MeasuredAdder/30_MeasAdder.prog"
-  , "FormalRV/QParamSpec/Corpus/Lookup/40_Lookup.prog"
-  , "FormalRV/Audit/Vanilla/50_Shor.prog"
-  , "FormalRV/Audit/GidneyEkera2021/60_GE2021.prog"
-  , "FormalRV/Audit/Gidney2025/70_Gidney2025.prog"
+  [ "FormalRV/QParamSpec/Corpus/Primer/primer.prog"
+  , "FormalRV/QParamSpec/Corpus/DJ/DJ.prog"
+  , "FormalRV/QParamSpec/Corpus/Grover/Grover.prog"
+  , "FormalRV/Arithmetic/MeasuredAdder/MeasAdder.prog"
+  , "FormalRV/QParamSpec/Corpus/Lookup/Lookup.prog"
+  , "FormalRV/Examples/Shor/Shor.prog"
+  , "FormalRV/Audit/GidneyEkera2021/GE2021.prog"
+  , "FormalRV/Audit/Gidney2025/Gidney2025.prog"
   , "FormalRV/Arithmetic/ModMult/modmult.prog" ]
 
 /-- Does this body contain any leaf the VALUE column can actually see?

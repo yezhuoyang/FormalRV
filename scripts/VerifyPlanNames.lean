@@ -1,4 +1,4 @@
-import FormalRV.Audit.GidneyEkera2021.ResourceProof
+import FormalRV.Audit.GidneyEkera2021.Resource.Logical.Summary.ResourceProof
 open FormalRV.Audit.GidneyEkera2021.ResourceProof
 #print axioms mulFromLowConst_R_count_parsed_holds
 #print axioms cosetPrepFromZero_R_count_parsed_holds

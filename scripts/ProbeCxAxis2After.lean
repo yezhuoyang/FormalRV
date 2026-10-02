@@ -9,7 +9,7 @@
   ⚠ The circuit half is unaffected by the edit — only `define`s moved, no gadget body — so the
   stale `cxGadgets`/`cxProgC` oleans still carry the right circuit.
 -/
-import FormalRV.Audit.CainXu2026.ResourceProof
+import FormalRV.Audit.CainXu2026.Resource.Logical.Summary.ResourceProof
 
 open FormalRV.QParam
 open FormalRV.Shor.Program.GateLang

@@ -37,7 +37,7 @@ open FormalRV.QParamPPM
 
 ⚠⚠ IT WAS WRITTEN OUT HERE, sixteen paths, "so that a file DISAPPEARING is a visible change to this
 list, not a silently shorter report".  That reasoning is right about deletion and blind to
-ADDITION — and addition is the direction this corpus moves: `80_CainXu2026` and the whole `9x`
+ADDITION — and addition is the direction this corpus moves: `CainXu2026` and the whole `9x`
 Pauli ladder were in the tree, in the emitter, and absent from this census.  `corpusUnits` sits
 beside `srcOf`/`dstOf`, so a program reaches the emitter and every gate at once. -/
 def allProgs : List String :=
@@ -83,7 +83,7 @@ def compileOne (path : String) : IO Row := do
       --   against itself, one pass apart.  Applying the rule at the leaf leaves no intermediate
       --   to compare with, so I tried the honest version: measure the SOURCE with `circCensus`
       --   and compare to the compiled `magicCount`.  It reported MAGIC LOST on six programs,
-      --   `20_Grover` at exactly 2×, and the factor is the tell — `circCensus` ADDS both arms of
+      --   `Grover` at exactly 2×, and the factor is the tell — `circCensus` ADDS both arms of
       --   a compile-time `ite` where `magicCount` takes the one that runs, and counts a loop body
       --   ONCE where `magicCount` multiplies by the trip count.  The two are not like for like,
       --   and tuning the census until the corpus went green would have been fitting the test to
@@ -103,7 +103,7 @@ def compileOne (path : String) : IO Row := do
           return ⟨name, "ROUND-TRIP", s!"gadgets {gs.length} -> {back.gadgets.length}"⟩
         -- ⚠ computed OUTSIDE the interpolation: a `\"` inside `s!"…{…}…"` does not parse
         let lines := (txt.splitOn "\n").length
-        -- ⚠ THE GADGETS TOO.  Asking only the top-level said "unused" for `10_DJ`, whose every
+        -- ⚠ THE GADGETS TOO.  Asking only the top-level said "unused" for `DJ`, whose every
         --   injection is inside a gadget body — an under-report of exactly the binding a consumer
         --   must supply before grounding.
         let mb := if prog.needsMBase || gs.any (fun g => g.body.needsMBase)
@@ -126,7 +126,7 @@ def main : IO Unit := do
   --   (46 gadgets, 4 calls, 22 loops -- not inlined).  Do not read BLOCKED here as a missing
   --   artifact: this is a census of the RAW compiler, not of what ships.
   IO.println "  (raw compiler.  The emitter runs the control pre-pass and compiles 22/22 --"
-  IO.println "   see scripts/EmitQppmExamples.lean and FormalRV/Audit/Vanilla/CtrlDescend.lean.)"
+  IO.println "   see scripts/EmitQppmExamples.lean and FormalRV/Audit/Vanilla/Semantic/Composition/CtrlDescend.lean.)"
   -- ★ the failures, grouped by the stage that refused — a list of names is not a diagnosis
   let bad := rows.filter (fun r => r.verdict != "OK")
   if !bad.isEmpty then

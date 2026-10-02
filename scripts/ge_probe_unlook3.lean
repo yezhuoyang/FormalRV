@@ -16,7 +16,7 @@ open FormalRV.QParamSpec.QParamSpec
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParam (elabAt)
 
-prog_env pG from "FormalRV/Audit/GidneyEkera2021/60_GE2021.prog"
+prog_env pG from "FormalRV/Audit/GidneyEkera2021/GE2021.prog"
 
 def tbl : Nat → Nat := fun j => (7 * j + 3) % 8
 def aE : ArrEnv := [("Tbar", tbl), ("T", tbl)]

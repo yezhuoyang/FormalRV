@@ -25,6 +25,7 @@ work list.  Turn on `--strict` when the count reaches zero so it can never regre
 """
 from __future__ import annotations
 import re, sys, pathlib
+from program_sources import read_program_bytes
 
 # Windows consoles default to cp1252; this gate prints the tree's own Unicode.
 try:
@@ -37,7 +38,7 @@ SPEC = ROOT / "FormalRV" / "QParamSpec"
 # the example lane moved to FormalRV/Examples/; a gate that scans only the old root is vacuous
 SPEC_EXTRA = ROOT / "FormalRV" / "Examples"
 PROGRAMS = ROOT / "Exercise" / "programs"
-# The QParam DESIGN CORPUS (`00_GRAMMAR.md`, `01_primer.prog` … `70_Gidney2025.prog`).
+# The QParam DESIGN CORPUS (`GRAMMAR.md`, `primer.prog` … `Gidney2025.prog`).
 # ⚠ The old name `SPECTERM` was carried through four renames and ended up pointing at
 #   `FormalRV/QParamSpec/QParamSpec`, which does not exist — a path built by string rewriting
 #   rather than by looking. Renamed to say what it is.
@@ -48,7 +49,7 @@ OBLIGATION_FIELDS = ["W", "S", "A", "R_count", "R_depth", "N_moves", "N_false_at
 PROOF_FIELDS = ["lowers", "loopsLive", "S_holds", "A_holds", "R_holds",
                 "R_depth_holds", "N_moves_holds", "N_refuted"]
 
-# The five surface lines of `FormalRV/QParamSpec/QParam/00_GRAMMAR.md` §7, and which obligation each one carries.
+# The five surface lines of `FormalRV/QParamSpec/QParam/GRAMMAR.md` §7, and which obligation each one carries.
 SURFACE = {
     "requires": ["W"],
     "assumes":  ["S", "A"],
@@ -121,20 +122,20 @@ def surface_lines_present(progdir: pathlib.Path) -> dict[str, set[str]]:
     """Which of the five surface lines each lane actually WRITES.
 
     ⚠⚠ **A LANE IS NOW TWO FILES, AND SCANNING ONLY `*.prog` MADE THIS LEDGER LIE.**
-    2026-08-22 split the suite into a PROGRAM file (`DJ.prog`, QParam) and a SPECIFICATION file
-    (`DJ.spec`, QParamSpec) joined by the grammar's `use` production.  The spec lines moved to the
+    2026-08-22 split the suite into a PROGRAM file (`DJLegacy.prog`, QParam) and a SPECIFICATION file
+    (`DJLegacy.spec`, QParamSpec) joined by the grammar's `use` production.  The spec lines moved to the
     `.spec`; this function still globbed `*.prog`, so it reported all five lanes as missing ALL
     FIVE columns while every one of them was still written and still proved.  A ledger that
     under-reports is worse than none — it invites someone to "fix" a column that is already closed.
 
-    ⇒ A lane is keyed by its STEM (`DJ`), and its surface is the UNION over `DJ.prog` and
-    `DJ.spec`.  A lane that was never split is unaffected: it simply has no `.spec` half."""
+    ⇒ A lane is keyed by its STEM (`DJ`), and its surface is the UNION over `DJLegacy.prog` and
+    `DJLegacy.spec`.  A lane that was never split is unaffected: it simply has no `.spec` half."""
     out: dict[str, set[str]] = {}
     if not progdir.is_dir():
         return out
     for p in sorted(list(progdir.glob("*.prog")) + list(progdir.glob("*.spec"))):
-        present = {k for k in SURFACE if re.search(rf"^\s*{k}\s", p.read_text(encoding="utf-8",
-                                                                             errors="replace"), re.M)}
+        present = {k for k in SURFACE if re.search(rf"^\s*{k}\s", read_program_bytes(p).decode("utf-8",
+                                                                             "replace"), re.M)}
         out.setdefault(p.stem, set()).update(present)
     return out
 

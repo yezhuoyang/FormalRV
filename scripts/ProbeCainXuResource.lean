@@ -6,10 +6,10 @@
   afternoon goes into a `rfl` that will never close.  Measure it first.
 
   ⚠ CainXu's `resource` lines carry NINE keys (`toffoli t clifford rot meas depth width ops
-  qubits`), where `30_MeasAdder`'s carry FIVE — so the `rcases` chain in a column proof is nine
+  qubits`), where `MeasAdder`'s carry FIVE — so the `rcases` chain in a column proof is nine
   long here, not five, and `specCostOK` constrains only the first five.
 -/
-import FormalRV.Audit.CainXu2026.ProgramProof
+import FormalRV.Audit.CainXu2026.Semantic.Composition.ProgramProof
 
 open FormalRV.QParamSpec.QParamSpec
 open FormalRV.Audit.CainXu2026.ProgramProof

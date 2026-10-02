@@ -10,6 +10,7 @@
 -/
 import FormalRV.QParamSpec.Parser
 import FormalRV.QParam.Elab
+import FormalRV.QParamSpec.Core.ProgramSource
 
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParam (elabAt)
@@ -88,13 +89,13 @@ def fmt : Option Cost → String
 def cliffOf : Option Cost → Nat | none => 0 | some x => x.cliff
 
 def loadEnv (p : String) : IO (Option GadgetEnv) := do
-  let txt ← IO.FS.readFile p
+  let txt ← FormalRV.ProgramSource.readText p
   match Exercise.Parser.parseChecked txt with
   | .error e => IO.println s!"  ✗ REFUSED {p}: {e}"; pure none
   | .ok fl => IO.println s!"  ✓ {p}: {fl.env.length}g/{fl.specs.length}s"; pure (some fl.env)
 
 def OLD := "C:/Users/yezhu/AppData/Local/Temp/claude/c--Users-yezhu-Documents-FormalRV/448b6f16-d487-4408-bbe2-3725f53b97f9/scratchpad/g25_old.prog"
-def NEW := "FormalRV/Audit/Gidney2025/70_Gidney2025.prog"
+def NEW := "FormalRV/Audit/Gidney2025/Gidney2025.prog"
 
 def verdict (a b : Nat) : String := if a == b then "MATCH" else "*** MISMATCH ***"
 

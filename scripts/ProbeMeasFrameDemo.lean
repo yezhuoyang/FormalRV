@@ -18,7 +18,7 @@
   §5  and the same with ALL THREE side conditions discharged from the block's own `requires`
 -/
 import FormalRV.QParamSpec.SpecTripleMeasFrame
-import FormalRV.Audit.GidneyEkera2021.Semantic.UnlookPhaseup
+import FormalRV.Audit.GidneyEkera2021.Semantic.Lookup.UnlookPhaseup
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

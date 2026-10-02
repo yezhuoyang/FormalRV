@@ -3,7 +3,7 @@
 
 WHY THIS EXISTS
 ---------------
-`SYSTEM_MODEL_ASSUMPTIONS.md` and `SYSTEM_LAYER_DESIGN.md` describe an artifact built from six
+`docs/design/SYSTEM_MODEL_ASSUMPTIONS.md` and `docs/design/SYSTEM_LAYER_DESIGN.md` describe an artifact built from six
 modules.  The directory holds 67, and `lake build` builds nearly all of them.  The other 61 are not
 merely unused — many re-model the SAME quantities the shipped VM computes, and at least three
 CONTRADICT it:

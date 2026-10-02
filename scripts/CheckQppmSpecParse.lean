@@ -32,148 +32,25 @@
 import FormalRV.QParamPPM.File
 import FormalRV.QParamSpec.QParamParser
 import FormalRV.QParamSpecPPM.SourceSpecs
+import FormalRV.QParamSpecPPM.SpecParse
 import FormalRV.QParamSpec.Core.SourceLoad
 import FormalRV.Descent.CoherentPPM
+import FormalRV.QParamSpec.Core.ProgramSource
 
 open FormalRV.QParamPPM
 open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.QParamSpec.Parser
 open FormalRV.QParamSpec.Core
 open FormalRV.QParamSpecPPM.SourceSpecs
+open FormalRV.QParamSpecPPM.SpecParse
 
-/-- ⚠⚠ WAS A HAND-WRITTEN 14 AGAINST AN EMITTER THAT WRITES 22 — so `50_Shor`, `ex_Shor`,
-`80_CainXu2026` and the `9x` ladder were measured by no gate.  `corpusUnits` is the one list. -/
+/-- ⚠⚠ WAS A HAND-WRITTEN 14 AGAINST AN EMITTER THAT WRITES 22 — so `Shor`, `ShorLegacy`,
+`CainXu2026` and the `9x` ladder were measured by no gate.  `corpusUnits` is the one list. -/
 def corpus : List String := corpusUnits
 
-/-! ## §1 THE WALK — every name a parsed block would look up at evaluation time
-
-⚠ THREE CLASSES, AND THEY FAIL DIFFERENTLY.  `.app`/`.appFun` miss to `0` through `DefEnv`;
-`.amp` misses to whatever `Ctx.lookupAmp` defaults to; `.idx` misses through `ArrEnv`.  They are
-collected separately because a report that merged them would name the wrong fix. -/
-
-structure Names where
-  /-- applied `define` names — `f(…)` and `f(…)(x)` -/
-  apps : List String := []
-  /-- amplitude families — `α(e)` -/
-  amps : List String := []
-  /-- array-valued parameters — `P[k]` -/
-  idxs : List String := []
-  deriving Inhabited
-
-def Names.merge (a b : Names) : Names :=
-  { apps := a.apps ++ b.apps, amps := a.amps ++ b.amps, idxs := a.idxs ++ b.idxs }
-
-instance : Append Names := ⟨Names.merge⟩
-
-def Names.dedup (n : Names) : Names :=
-  { apps := n.apps.eraseDups, amps := n.amps.eraseDups, idxs := n.idxs.eraseDups }
-
-def Names.isEmpty (n : Names) : Bool :=
-  n.apps.isEmpty && n.amps.isEmpty && n.idxs.isEmpty
-
-/-- ⚠ EXHAUSTIVE BY CONSTRUCTION — every `SExpr` constructor is listed. A wildcard arm here would
-make the walk silently blind to whichever node the corpus actually uses, which is the same failure
-this script exists to catch one layer down. -/
-partial def namesE : SExpr → Names
-  | .var _ | .lit _ | .pi | .iota => {}
-  | .neg a | .sqrt a | .log2 a | .exp a | .sin a | .cos a
-  | .isqrt a | .ilog2 a | .floorE a => namesE a
-  | .add a b | .sub a b | .mul a b | .div a b | .fdiv a b | .mod a b
-  | .pow a b | .shr a b | .max a b | .min a b | .xor a b | .omega a b => namesE a ++ namesE b
-  | .sum _ bd bo | .prod _ bd bo => namesE bd ++ namesE bo
-  | .idx nm i => ({ idxs := [nm] } : Names) ++ namesE i
-  | .amp nm i => ({ amps := [nm] } : Names) ++ namesE i
-  | .app f as => ({ apps := [f] } : Names) ++ (as.foldl (fun acc a => acc ++ namesE a) {})
-  | .appFun f as x =>
-      ({ apps := [f] } : Names) ++ (as.foldl (fun acc a => acc ++ namesE a) {}) ++ namesE x
-  | .bandRead _ lo hi st => namesE lo ++ namesE hi ++ namesE st
-  | .iteCmp _ l r a b => namesE l ++ namesE r ++ namesE a ++ namesE b
-
-def namesBand : Band → Names
-  | .range _ lo hi   => namesE lo ++ namesE hi
-  | .strided _ lo hi s => namesE lo ++ namesE hi ++ namesE s
-  | .one _ e         => namesE e
-
-partial def namesW : Writer → Names
-  | .ketE e b      => namesE e ++ namesBand b
-  | .ketConst _ b  => namesBand b
-  | .ketPlus b     => namesBand b
-  | .ketMinus b    => namesBand b
-  | .tensor l r    => namesW l ++ namesW r
-
-partial def namesK : Ket → Names
-  | .w x          => namesW x
-  | .smul e k     => namesE e ++ namesK k
-  | .sum _ bd k   => namesE bd ++ namesK k
-  -- ⚠⚠ WITHOUT THIS ARM THIS WHOLE SCRIPT DOES NOT COMPILE, AND A CONTROL FILE THAT DOES NOT
-  --   COMPILE RUNS NO CONTROLS.  `Ket.tensorIx` (the `⊗ v < e . ket` indexed tensor) was added to
-  --   `QParamAst.lean` in `897a0a37`; adding a constructor makes every `match` over the inductive
-  --   non-exhaustive, and the ones in `scripts/` fail silently in the sense that matters — the
-  --   gate reports EXIT=1 for a compile error, which reads exactly like a corpus failure.
-  -- ★ The arm is `.sum`'s, arm for arm: a binder name (contributes no free name), a BOUND that is
-  --   an `SExpr`, and a BODY that is a `Ket`.  An indexed tensor binds and recurses identically.
-  | .tensorIx _ bd k => namesE bd ++ namesK k
-  | .add l r      => namesK l ++ namesK r
-  | .ampAt nm i   => ({ amps := [nm] } : Names) ++ namesE i
-
-partial def namesP : SProp' → Names
-  | .tt | .ff        => {}
-  | .cmp _ l r       => namesE l ++ namesE r
-  | .not p           => namesP p
-  | .and l r | .or l r | .imp l r | .iff l r => namesP l ++ namesP r
-  | .allLt _ bd b | .exLt _ bd b => namesE bd ++ namesP b
-  | .allAmp _ b      => namesP b
-
-partial def namesO : Outcomes → Names
-  | .none              => {}
-  | .prCmp b v _ bd    => namesBand b ++ namesE v ++ namesE bd
-  | .prPred p _ bd     => namesP p ++ namesE bd
-  | .and l r           => namesO l ++ namesO r
-
-/-- ★ EVERY COLUMN OF THE BLOCK, including `resource` and the binder bounds. A name that only
-appears in a binder bound is still a name the evaluator looks up. -/
-def namesOfBlock (b : SpecBlock) : Names :=
-  Names.dedup (
-    (b.binders.foldl (fun acc p => acc ++ (match p.2 with | some e => namesE e | none => {})) {})
-    ++ namesP b.requires
-    ++ (match b.assumes with | some a => namesK a.ket | none => {})
-    ++ (match b.ensures with | some a => namesK a.ket | none => {})
-    ++ namesO b.outcomes
-    ++ (b.resource.foldl (fun acc p => acc ++ namesE p.2) {}))
-
-/-! ## §2 THE THREE THINGS THE PPM SURFACE DOES THAT `QParamParser` REFUSES
-
-Measured, not guessed — §3 runs the reader RAW first and classifies all 227 refusals.
-
-1. **The `resource` line is a DIFFERENT VOCABULARY.**  A `.qppm` prices `meas`, `frame`, `magicT`,
-   `synthEps`, `bound`; `ResKey` fixes ten names and none of those four are among them.  That is not
-   a defect to repair — the PPM resource column already HAS its checker, `specPPMCostOK`
-   (`QParamSpecPPM/Spec.lean`), which reads `QppmFile.resource?`.  So the semantic obligation must
-   be built from the SEMANTIC lines and must leave `resource` to the checker that understands it.
-   ⚠ Consequence to state out loud: `SpecBlock.resource` comes back EMPTY, so `specCostOK` over
-   such a block is vacuously true and MUST NOT be quoted as a resource result.
-2. **`·` is the multiplication sign.**  The emitter copies `.prog` text, and the shipped corpus's
-   surface is `·`/` mod `/`<=`; `QParamParser` reads `*`/`%`/`≤`.  `QParamFromProg`'s own docstring
-   records the two surfaces as a migration in progress.
-3. **`within ||.|| <= e` is an appended SUFFIX**, not part of the ket.  `parseAssertion` requires
-   the line to close on `}}`, so the suffix has to be cut and carried separately — it is the error
-   term, and `SynthError.lean` owns it. -/
-
-/-- Cut the emitter's `within ||.|| <= …` suffix off a line, returning the line and the bound. -/
-def cutWithin (l : String) : String × Option String :=
-  match l.splitOn "within ||.|| <=" with
-  | [before, after] => (before.trimAsciiEnd.toString, some after.trimAscii.toString)
-  | _               => (l, none)
-
-/-- `·` → `*`. The one surface difference that appears in these artifacts' semantic lines. -/
-def normOps (l : String) : String := l.replace "·" "*"
-
-/-- **THE SEMANTIC LINES OF A `.qppm` SPEC BLOCK**, in the surface `QParamParser` reads.
-Drops the `resource` line (§2.1), cuts the `within` suffix (§2.3), normalises `·` (§2.2). -/
-def semanticLines (lines : List String) : List String × List String :=
-  let keep := lines.filter (fun l => !l.trimAscii.toString.startsWith "resource")
-  let cut  := keep.map (fun l => (cutWithin l).1)
-  (cut.map normOps, keep.filterMap (fun l => (cutWithin l).2))
+/-! The audit uses the maintained name walker and semantic-column reader from
+`SpecParse`. Keeping another copy here previously hid multiline resources and new
+compilation clauses from this audit. -/
 
 /-! ## §3 THE REPORT -/
 
@@ -212,7 +89,7 @@ negative control for §3's headline number.  ⚠ WITHOUT IT, "0 unbound" is indi
 filter that never fires, which is this corpus's most-repeated defect (two counters agreeing on
 zero is not agreement). -/
 def checkFile (nm : String) (useTable : Bool := true) : IO (List Row) := do
-  let txt ← IO.FS.readFile (← resolveQppm nm)
+  let txt ← FormalRV.ProgramSource.readText (← resolveQppm nm)
   match Parser.parseFile txt with
   | .error e => return [⟨nm, "<file>", some (.other ((e.take 60).toString)), some "file", false, [], []⟩]
   | .ok f =>
@@ -233,8 +110,11 @@ def checkFile (nm : String) (useTable : Bool := true) : IO (List Row) := do
       let rawErr := match parseSpecBlock pc unit lines with
                     | .error e => some (classify e)
                     | .ok _    => none
-      let (sem, _) := semanticLines lines
-      match parseSpecBlock pc unit sem with
+      let parsed := do
+        let (outcomeLines, _) ← FormalRV.QParamSpecPPM.OutcomeErrorSurface.read pc lines
+        let (sem, _) := semanticLines outcomeLines
+        parseSpecBlock pc unit sem
+      match parsed with
       | .error e => rows := rows ++ [⟨nm, unit, rawErr, some ((e.take 70).toString), false, [], []⟩]
       | .ok b =>
           let ns := namesOfBlock b
@@ -293,15 +173,15 @@ def main : IO Unit := do
   if !selfOK then IO.println "⚠ self-test FAILED — not reporting"; return
 
   -- ═══ THE NEGATIVE CONTROL, ON THE REAL CORPUS ═══
-  -- ⚠ `20_Grover` with its table SUPPRESSED must report a gap.  If this comes back clean, the
+  -- ⚠ `Grover` with its table SUPPRESSED must report a gap.  If this comes back clean, the
   --   headline "0 unbound" below measures a filter that never fires, not a corpus that resolves.
-  let ctlOff ← checkFile "20_Grover" (useTable := false)
-  let ctlOn  ← checkFile "20_Grover" (useTable := true)
+  let ctlOff ← checkFile "Grover" (useTable := false)
+  let ctlOn  ← checkFile "Grover" (useTable := true)
   let gapOff := (ctlOff.filter (fun r => !(r.unboundApps ++ r.unboundAmps).isEmpty)).length
   let gapOn  := (ctlOn.filter  (fun r => !(r.unboundApps ++ r.unboundAmps).isEmpty)).length
-  IO.println s!"[control] 20_Grover with its `define`/`amps` table SUPPRESSED: \
+  IO.println s!"[control] Grover with its `define`/`amps` table SUPPRESSED: \
 {gapOff} blocks unresolved (must be > 0)"
-  IO.println s!"[control] 20_Grover with its table CARRIED:                   \
+  IO.println s!"[control] Grover with its table CARRIED:                   \
 {gapOn} blocks unresolved"
   if gapOff == 0 then
     IO.println "⚠⚠ CONTROL DID NOT FIRE — the unresolved-name filter is dead. Not reporting."

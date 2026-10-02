@@ -22,7 +22,7 @@
   hangs on a neighbour says NOTHING about the file under test, and reporting it as "still running"
   is indistinguishable from reporting nothing.  Scope it to what it is a gate for.
 
-  ★ The two paper artifacts are the reason this exists: `60_GE2021` is `d = 27` and `70_Gidney2025`
+  ★ The two paper artifacts are the reason this exists: `GE2021` is `d = 27` and `Gidney2025`
   is `d = 25`, which means a 728- and a 624-generator stabilizer block (`stabOK`: GF(2) rank,
   pairwise commutation, the basis condition — and `declMatchesCode` against `rotatedSurface d`
   generator by generator), a syndrome band of `rounds × Σ(d² − 1)` per extract, and merged blocks of
@@ -34,7 +34,7 @@ import FormalRV.QParamSpec.Core.SourceLoad
 
 open FormalRV.QParamSpec.Core
 
-def papers : List String := ["60_GE2021", "70_Gidney2025"]
+def papers : List String := ["GE2021", "Gidney2025"]
 
 def main : IO Unit := do
   let mut bad := 0

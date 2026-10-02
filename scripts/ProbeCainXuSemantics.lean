@@ -6,13 +6,13 @@
   Every gate in the QCLA family is `X` / `CX` / `CCX`, so the circuit is a classical reversible
   permutation of the computational basis and can be checked EXACTLY by enumeration.  The subject is
   `elabAt cxGadgets [] 200 [] (Circ.call "<gadget>" [...] idM)` — the elaboration of the real parse
-  of `80_CainXu2026.prog`, not a re-implementation.
+  of `CainXu2026.prog`, not a re-implementation.
 
   ⚠ The walk below REFUSES anything it does not understand (`none`), so a circuit that fails to
   elaborate, or that contains an `H`/`Rz`/`measure`/surviving `.call`, is reported rather than
   silently simulated as an identity.
 -/
-import FormalRV.Audit.CainXu2026.ProgramProof
+import FormalRV.Audit.CainXu2026.Semantic.Composition.ProgramProof
 
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Audit.CainXu2026.ProgramProof

@@ -18,7 +18,7 @@ open FormalRV.Shor.Program.GateLang
 
 namespace GECell
 
-prog_env gg from "FormalRV/Audit/GidneyEkera2021/60_GE2021.prog"
+prog_env gg from "FormalRV/Audit/GidneyEkera2021/GE2021.prog"
 
 def tT  : Nat → Nat := fun j => (7 * j + 3) % 8
 def tTb : Nat → Nat := fun j => (5 * j + 2) % 4

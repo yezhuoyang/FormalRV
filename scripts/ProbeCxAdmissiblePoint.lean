@@ -1,11 +1,11 @@
-import FormalRV.Audit.CainXu2026.ProgramProof
+import FormalRV.Audit.CainXu2026.Semantic.Composition.ProgramProof
 
 open FormalRV.QParam
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Audit.CainXu2026.ProgramProof
 
 /-! ℕ models of the `define`s the program's `requires` mentions, transcribed from
-    `80_CainXu2026.prog:138-253`.  MEASUREMENT ONLY — the obligation is the parse. -/
+    `CainXu2026.prog:138-253`.  MEASUREMENT ONLY — the obligation is the parse. -/
 
 def ceilDivN (a b : Nat) : Nat := (a + b - 1) / b
 def pieceCountN' (b sep : Nat) : Nat := ceilDivN b sep

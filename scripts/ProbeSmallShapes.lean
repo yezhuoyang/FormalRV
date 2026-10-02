@@ -2,12 +2,13 @@
   scripts/ProbeSmallShapes.lean — print the two `Circ` terms for a small unit, so the shape pins in
   `PPM/Proofs/SmallPauli.lean` are TRANSCRIBED rather than guessed.
 
-      LEAN_NUM_THREADS=4 lake env lean --run scripts/ProbeSmallShapes.lean 92_PauliLoop
+      LEAN_NUM_THREADS=4 lake env lean --run scripts/ProbeSmallShapes.lean PauliLoop
 -/
 import FormalRV.QParamSpecPPM.SourceSpecs
 import FormalRV.QParamPPM.File
 import FormalRV.QParamPPM.ToCirc
 import FormalRV.QParamSpec.Core.SourceLoad
+import FormalRV.QParamSpec.Core.ProgramSource
 
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParamPPM
@@ -17,7 +18,7 @@ open FormalRV.QParamSpecPPM.SourceSpecs
 
 def show1 (nm : String) : IO Unit := do
   let src ← FormalRV.QParamSpec.Core.SourceLoad.loadProg (← resolveProg nm)
-  let txt ← IO.FS.readFile (← resolveQppm nm)
+  let txt ← FormalRV.ProgramSource.readText (← resolveQppm nm)
   match Exercise.Parser.parseChecked src, Parser.parseFile txt with
   | .error e, _ => IO.println s!"  .prog REFUSED: {e}"
   | _, .error e => IO.println s!"  .qppm REFUSED: {e}"
@@ -30,6 +31,6 @@ def show1 (nm : String) : IO Unit := do
     | some c => IO.println s!"  .qppm→C: {strip (toString (repr c))}"
 
 def main (args : List String) : IO Unit := do
-  for nm in (if args.isEmpty then ["90_Pauli", "91_PauliSeq", "92_PauliLoop", "93_PauliCond"]
+  for nm in (if args.isEmpty then ["Pauli", "PauliSeq", "PauliLoop", "PauliCond"]
              else args) do
     try show1 nm catch e => IO.println s!"  ⚠ {nm}: {e}"

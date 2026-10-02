@@ -19,8 +19,8 @@ open FormalRV.QParamSys FormalRV.QParamSys.Parser FormalRV.QParamSpecSys
 open FormalRV.System.SysProg
 
 def files : List String :=
-  ["01_primer", "10_DJ", "ex_DJ", "30_MeasAdder", "90_PhysExtraction_d3",
-   "95_ParallelExtraction_d3", "96_ParallelMagic_d3"]
+  ["primer", "DJ", "DJLegacy", "MeasAdder", "PhysExtraction_d3",
+   "ParallelExtraction_d3", "ParallelMagic_d3"]
 
 /-- The atomic parameters, read off the file's own `# holds` line.  ⚠ NO DEFAULT: a listing that
 under-declares is REFUSED here rather than silently filled in. -/

@@ -4,7 +4,7 @@
   Prints the PARSED gadget bodies AND the parsed `resource` lines of the QCLA carry-tree family so
   that §15's `*_defines` pins and parse pins are transcribed from the parse, not guessed.
 -/
-import FormalRV.Audit.CainXu2026.ProgramProof
+import FormalRV.Audit.CainXu2026.Semantic.Composition.ProgramProof
 
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParamSpec.QParamSpec

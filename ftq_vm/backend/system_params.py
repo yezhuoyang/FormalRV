@@ -40,7 +40,7 @@ derive_reaction
 
 ⚠ `None` MEANS NOT DECLARED, AND THAT IS NOT THE SAME AS INFINITE.  An undeclared CAPACITY skips
 its check; an undeclared DEMAND term is charged as zero.  The rule is one-sided and is stated in
-`SYSTEM_MODEL_ASSUMPTIONS.md` A8 rather than hidden here.
+`docs/design/SYSTEM_MODEL_ASSUMPTIONS.md` A8 rather than hidden here.
 
 ⚠ EVERY FIELD BELOW MUST BIND.  `tests/test_parameter_sensitivity.py` perturbs each one alone and
 requires some reported figure to move or some fault to appear or disappear.  A field that survives
@@ -82,7 +82,7 @@ class SystemParams:
     # ── TIMING ───────────────────────────────────────────────────────────────
     #: Nanoseconds in one surface-code (or code-surgery) cycle.  Every duration below is in CYCLES;
     #: this is the only place cycles become seconds.  ⚠ The unit belongs with the magnitude — see
-    #: `SYSTEM_LAYER_DESIGN.md` §1.2 on the `12000 us` / `135 cycles` confusion the `Time` type exists
+    #: `docs/design/SYSTEM_LAYER_DESIGN.md` §1.2 on the `12000 us` / `135 cycles` confusion the `Time` type exists
     #: to prevent.
     cycle_ns: int
     #: `((opcode, cycles), ...)` — how long each opcode HOLDS its wires.  Ordered pairs rather than a

@@ -2,7 +2,7 @@
   scripts/ProbeVentAim.lean — SCRATCH PROBE for the vent-aim audit.
 
   MEASURES, at several widths, the ELABORATED cost of `gLoop4Step` and `gUnloop3Step`, and the
-  per-cube CZ census `czVent` that `70_Gidney2025.prog:113` defines.
+  per-cube CZ census `czVent` that `Gidney2025.prog:113` defines.
 
   ⚠ Reads the `.prog` OFF DISK through `parseChecked` at RUN time, so it is never stale w.r.t. the
   artifact the way an `import` of `ResourceProof` would be.
@@ -29,7 +29,7 @@ def tanfSyn : Nat → Nat := fun z => (z * z * 11 + z * 7 + 3) % 65521
 def tbarSyn : Nat → Nat := fun z => (z * z * 31 + z * 17 + 5) % 65521
 def tbarSat : Nat → Nat := fun _ => 65535
 
-/-- `czVent(n, W, tOff)` transcribed from `70_Gidney2025.prog:113`. -/
+/-- `czVent(n, W, tOff)` transcribed from `Gidney2025.prog:113`. -/
 def czVentAt (tbar : Nat → Nat) (n W tOff : Nat) : Nat :=
   let kL := n / 2
   let kH := n - n / 2
@@ -62,7 +62,7 @@ def show1 (tag : String) (c : Option Cost) : IO Unit :=
   | some x => IO.println s!"    {tag}: toff={x.toff} t={x.t} cliff={x.cliff} rot={x.rot} meas={x.meas}"
 
 def main : IO Unit := do
-  let src ← SourceLoad.loadProg "FormalRV/Audit/Gidney2025/70_Gidney2025.prog"
+  let src ← SourceLoad.loadProg "FormalRV/Audit/Gidney2025/Gidney2025.prog"
   match Exercise.Parser.parseChecked src with
   | .error e => IO.println s!"✗ parseChecked REFUSED: {e}"
   | .ok fl =>

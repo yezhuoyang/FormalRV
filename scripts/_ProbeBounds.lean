@@ -21,9 +21,9 @@ open FormalRV.System.SysProg
 --   SERIAL (their idle-extraction background exceeds surface_d3 decoders), so they are the
 --   control for "the bound is not just measuring the scheduler agreeing with itself".
 def files : List String :=
-  ["01_primer", "ex_DJ", "10_DJ", "96_ParallelMagic_d3", "95_ParallelExtraction_d3",
-   "90_PhysExtraction_d3", "30_MeasAdder", "ex_MeasAdder", "20_Grover",
-   "60_GE2021", "70_Gidney2025"]
+  ["primer", "DJLegacy", "DJ", "ParallelMagic_d3", "ParallelExtraction_d3",
+   "PhysExtraction_d3", "MeasAdder", "MeasAdderLegacy", "Grover",
+   "GE2021", "Gidney2025"]
 
 def paramsOfHolds (h : List (String × Nat)) : Option SysParams := do
   let k : String → Option Nat := fun s => (h.find? (fun q => q.1 == s)).map Prod.snd
@@ -44,7 +44,7 @@ def main : IO Unit := do
       | some P =>
         let fl := { fl with witness := ("R", 3) :: fl.witness }
         -- ⚠⚠⚠ THE LISTING'S OWN `machine` BLOCK, NOT A PRESET.  Hardcoding `surface_d3` priced
-        --   `96_ParallelMagic_d3` — which targets the FOUR-factory bank — against ONE factory,
+        --   `ParallelMagic_d3` — which targets the FOUR-factory bank — against ONE factory,
         --   and reported a lower bound of 580 000 against an achieved 145 000.  A bound
         --   ABOVE the achieved makespan is only possible for an INFEASIBLE schedule, which
         --   is exactly what measuring against the wrong machine manufactures.

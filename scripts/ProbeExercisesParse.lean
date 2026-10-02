@@ -11,7 +11,7 @@ import FormalRV.QParamSpec.Core.SourceLoad
 open FormalRV.QParamQEC
 
 def emitted : List String :=
-  [ "01_primer", "10_DJ", "20_Grover", "30_MeasAdder", "ex_DJ", "ex_MeasAdder"
+  [ "primer", "DJ", "Grover", "MeasAdder", "DJLegacy", "MeasAdderLegacy"
   , "cuccaro", "gidney", "modmult" ]
 
 def main : IO Unit := do

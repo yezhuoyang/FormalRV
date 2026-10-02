@@ -19,6 +19,7 @@ number moves for the wrong reason is worse than no check.  Fixed; the honest fig
 writing are 643 blocks, 68 discharged, 575 open (179 `.prog` + 396 `.qppm`).
 """
 import os, re, sys, json, collections
+from program_sources import is_stage_folder, read_program
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PROG_EXT = (".prog", ".qppm")
@@ -29,7 +30,7 @@ def prog_rows(path):
     cur = None
     body = []
     try:
-        lines = open(path, encoding="utf-8").read().splitlines()
+        lines = read_program(path).splitlines()
     except Exception:
         return rows
     for ln in lines:
@@ -55,7 +56,9 @@ def prog_rows(path):
 def main():
     progs = []
     for dirpath, dirnames, filenames in os.walk(os.path.join(ROOT, "FormalRV")):
-        dirnames[:] = [d for d in dirnames if d != ".lake"]
+        progs += [os.path.join(dirpath, d) for d in dirnames
+                  if d.endswith(PROG_EXT) and is_stage_folder(os.path.join(dirpath, d))]
+        dirnames[:] = [d for d in dirnames if d != ".lake" and not is_stage_folder(os.path.join(dirpath, d))]
         for fn in filenames:
             if fn.endswith(PROG_EXT):
                 progs.append(os.path.join(dirpath, fn))

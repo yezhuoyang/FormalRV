@@ -21,10 +21,13 @@
 from __future__ import annotations
 
 import argparse
+import io
 import os
 import re
 import sys
 from pathlib import Path
+
+from program_sources import is_stage_folder, read_program_bytes
 
 REPO = Path(__file__).resolve().parent.parent
 ROOTS = ["FormalRV/Audit", "FormalRV/Examples"]
@@ -79,7 +82,8 @@ def resource_values(line: str) -> list[str]:
 def collect(path: Path, out: dict[str, set[str]]) -> None:
     suffix = path.suffix
     dialect = "g" if suffix in (".prog", ".qppm") else "i"
-    with path.open("r", encoding="utf-8", errors="replace") as fh:
+    with (io.StringIO(read_program_bytes(path).decode("utf-8", "replace").replace("\r\n", "\n").replace("\r", "\n"))
+          if is_stage_folder(path) else path.open("r", encoding="utf-8", errors="replace")) as fh:
         for line in fh:
             s = line.rstrip("\n")
             if "resource" in s:
@@ -123,11 +127,13 @@ def main() -> int:
     for root in ROOTS:
         for dirpath, dirnames, filenames in os.walk(REPO / root):
             dirnames[:] = [d for d in dirnames if not d.startswith("_")]
-            for fn in sorted(filenames):
+            stages = [d for d in dirnames if is_stage_folder(Path(dirpath) / d)]
+            dirnames[:] = [d for d in dirnames if d not in stages]
+            for fn in sorted(filenames + stages):
                 p = Path(dirpath) / fn
                 if p.suffix not in (".prog", ".qppm", ".qec", ".sysprog"):
                     continue
-                if p.stat().st_size > args.max_bytes:
+                if (len(read_program_bytes(p)) if fn in stages else p.stat().st_size) > args.max_bytes:
                     skipped.append(p.relative_to(REPO).as_posix())
                     continue
                 collect(p, out)

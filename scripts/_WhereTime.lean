@@ -20,7 +20,7 @@ def paramsOfHolds (h : List (String × Nat)) : Option SysParams := do
          routeLatencyNs := rt, decoderLatencyNs := dc, magicLatencyNs := mg, frameUpdateNs := fu }
 
 def main (args : List String) : IO Unit := do
-  let f := args.headD "30_MeasAdder"
+  let f := args.headD "MeasAdder"
   let src ← IO.FS.readFile ("FormalRV/System/Exercises/" ++ f ++ ".sysprog")
   match Parser.parseFile src with
   | .error e => IO.println s!"REFUSED: {e}"

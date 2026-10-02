@@ -127,7 +127,7 @@ def test_the_factory_geometry_follows_the_distance() -> None:
 
 def test_the_derived_reaction_times() -> None:
     """4,724.3 / 29,572.0 / 227,044.0 ns — quoted in the module docstring, both design documents
-    and `SYSTEM_MODEL_ASSUMPTIONS.md` C5."""
+    and `docs/design/SYSTEM_MODEL_ASSUMPTIONS.md` C5."""
     for d, cpr, want in ((27, 728, 4_724.3), (51, 2_600, 29_572.0), (101, 10_200, 227_044.0)):
         assert abs(R.derive(R.GENEROUS, d, cpr).total_ns - want) < 1.0
 

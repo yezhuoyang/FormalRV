@@ -4,13 +4,13 @@
   ★★★ **OURS − DRAPER, AT EVERY WIDTH, ON THE CIRCUIT RAIL.**
 
   Rail: `Circ.cost? [] [] (elabAt cxGadgets [] 400 [] <the CALL>)` — the elaboration of the real
-  parse of `80_CainXu2026.prog`, priced by the frozen leaf costs (`xCtrlCost 2 = {t:=7, toff:=1}`).
+  parse of `CainXu2026.prog`, priced by the frozen leaf costs (`xCtrlCost 2 = {t:=7, toff:=1}`).
 
   ⚠ THE POSITIVE TEST IS A MATCHING CLOSED FORM AT EVERY WIDTH.  A flat ratio at one width is not
   evidence; the table below prints the SET of gaps over the whole sweep, so a growing gap (wrong
   variant) and a flat gap (transcription) are distinguishable at a glance.
 -/
-import FormalRV.Audit.CainXu2026.ProgramProof
+import FormalRV.Audit.CainXu2026.Semantic.Composition.ProgramProof
 
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Audit.CainXu2026.ProgramProof

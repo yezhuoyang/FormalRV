@@ -4,7 +4,7 @@
       LEAN_NUM_THREADS=4 lake build FormalRV.QParamSpecSys.Schedule && \
         lake env lean --run scripts/_SweepCaps.lean <dir>
 
-  THE EXPERIMENT.  One circuit (`10_DJ`), its PROGRAM STRUCTURE FIXED — same 666 instructions, same
+  THE EXPERIMENT.  One circuit (`DJ`), its PROGRAM STRUCTURE FIXED — same 666 instructions, same
   17 gadgets, same calls, same loops — re-scheduled at a range of gate caps.  Only the `@t` prefixes
   move.  Then measure, in Lean, from the emitted TEXT:
 

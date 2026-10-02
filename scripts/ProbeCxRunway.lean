@@ -4,7 +4,7 @@
   Prints the PARSED gadget bodies, the parsed `resource` lines and the `define` records the
   `cx_runway` packet needs, so every pin below is TRANSCRIBED FROM THE PARSE.
 -/
-import FormalRV.Audit.CainXu2026.ProgramProof
+import FormalRV.Audit.CainXu2026.Semantic.Composition.ProgramProof
 
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParamSpec.QParamSpec

@@ -50,7 +50,7 @@ def scan(text):
 def self_test():
     """The detector must FIRE on a hand-written definition and NOT on a `prog_def`."""
     bad = "namespace X\ndef dj : Circ :=\n  Circ.skip\nend X\n"
-    good = "namespace X\nprog_def dj        from \"programs/DJ.prog\"\nend X\n"
+    good = "namespace X\nprog_def dj        from \"programs/DJLegacy.prog\"\nend X\n"
     if "dj" not in scan(bad):
         print("SELF-TEST FAILED: the detector did not fire on a hand-written `def dj`.")
         return False

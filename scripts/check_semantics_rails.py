@@ -7,7 +7,7 @@ WHY THIS EXISTS
 decision: each was a locally reasonable shortcut by someone who needed a property the
 existing path could not reach (`dSem` exists because `Circ.denote` erases `H`; `toEGate`
 exists because `dSem` did not fit; ...).  Two of them are now PROVED to disagree
-(`FormalRV/Audit/Gidney2025/TwoSemanticsBridge.lean`, `dSem_denote_diverge_at_cif`).  The
+(`FormalRV/Audit/Gidney2025/Semantic/Composition/TwoSemanticsBridge.lean`, `dSem_denote_diverge_at_cif`).  The
 consequence is that "the program is correct" became unfalsifiable: there is always some
 rail on which it is.  ("Sixteen" is a family-level count; this script finds 42 declarations
 in 19 families, all of them seeded into the allowlist as LEGACY.)

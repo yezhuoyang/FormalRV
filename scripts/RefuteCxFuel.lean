@@ -1,4 +1,4 @@
-import FormalRV.Audit.CainXu2026.ResourceProof
+import FormalRV.Audit.CainXu2026.Resource.Logical.Summary.ResourceProof
 
 open FormalRV.QParamSpec.QParamSpec
 open FormalRV.Audit.CainXu2026.ProgramProof

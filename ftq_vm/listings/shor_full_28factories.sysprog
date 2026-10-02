@@ -1,5 +1,5 @@
-# schedule d=27 react=10 factories=28
-# holds gate1q=1 gate2q=27 measure=27 transit=27 request_ancilla=1 request_magic=29 decode_syndrome=27 pauli_frame_update=1
+schedule d=27 react=10 factories=28
+holds gate1q=1 gate2q=27 measure=27 transit=27 request_ancilla=1 request_magic=29 decode_syndrome=27 pauli_frame_update=1
 for j in 0 ..< R every A*(T*312)cy:
   for a in 0 ..< A every T*312cy:
     for t in 0 ..< T every 312cy:

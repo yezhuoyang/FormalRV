@@ -58,6 +58,7 @@ rules, machine-sensitive regressions, independent VM audit, and remaining synthe
 qppmc progc [--check] [--write] [names...]   .prog  -> .qppm      (new, 2026-09-01)
 qppmc progc --out DIR [names...]              .prog  -> .qppm      simplified via `lake build nexpr_canon`, written under DIR only; `--no-canon` opts out
 prepare_qppm UNIT -o candidate.qppm         generate without replacing the canonical input
+prepare_qppm --source input.prog -o candidate.qppm  compile an explicit authored source path
 qppmc qec    <in.qppm> [--machine FILE] [-d N] [-o out.qec]
 qppmc sys    <in.qppm> [--machine FILE] [-d N] [-o out.qec]
 qppmc lower  <dir> [--machine FILE] [--check | --write [--force]]
@@ -259,53 +260,86 @@ Allocations remain charged to physical qubit capacity until explicitly released.
 An emitted schedule still needs its Lean admission proof; emission alone is not admission.
 
 
-### Selective source call expansion
+### No call is inlined; the source record register
 
-`prepare_qec` accepts repeatable `--inline-gadget NAME` options. This optional
-source pass expands the selected calls before ordinary QPPM-to-QEC lowering;
-loops remain symbolic and other calls remain retained. It can resolve an
-incoming measurement record when a consumer needs the caller's producer map:
+A call is always one node, at every layer. The compiler never expands a gadget at
+its call sites, and a caller never supplies a callee's state. A record read whose
+latest write R1 cannot name statically reads the *source record register*: one
+mutable cell per source record index, in source coordinates, which every write of
+that source register stores. That covers a record no writer in the read's unit
+accounts for (a record a caller measured, or the program's input), a newer write
+that may alias the read (an unproved index separation, a loop that may rewrite the
+slot, a recursive call's writes), and a latest write that a runtime guard may have
+skipped.
 
-```powershell
-prepare_qec input.qppm --code surface --distance 3 --inline-gadget consume --inline-gadget wrap -o output.qec
-```
+| Layer | Store, after each write of the register | Read |
+|---|---|---|
+| `.qec` | `source c[i] <- c[lo,hi)` | `when source c[i]:`, `frame on source c[i] ...` |
+| `.sysprog` | `c[band] -> parity bits=N ⊕ v < 1 . (c[band] ∧ 1) -> source c[i]` | `source c[i] -> pauli_frame_update ...`, `when source c[i]:` |
 
-Scalar arguments are substituted simultaneously and loop/sum binders receive
-fresh names. Call placement shifts are preserved. Selected recursion, unknown
-names, argument-count errors, runtime record-valued actuals and expansion beyond
-200,000 source nodes refuse. An owner or producer named by `--zero-on-skip`
-cannot also be selected for expansion. The default path is unchanged.
+A gadget names a cell by the source index its own formals give, so nothing is
+passed implicitly and the source language is unchanged. R1 turns the register on
+per source register (`c`, `m`) only when some read needs it; every other artifact
+is byte-identical. Once a register is kept, every conditional frame and runtime
+guard that reads it reads the cell (`Rules1.read_record`), even where the static
+lookup would name the writer's bits; a record-parity family keeps its per-trip
+bands. The choice then depends only on which registers are kept, and the Lean
+layout (`LayoutDerive`) makes the same one. A cell has no declared width, no loop or call relocates it, and
+it is exempt from record SSA (a store overwrites it). Both VMs accept it; the
+literal VM (`ftq_vm/sysprog.py`) reads a cell only after a store has completed.
+The Lean pass chain reads it too (`FormalRV/Compile/Passes/README.md`): every
+program that keeps a register validates against R1's output.
 
-This does not supply missing input records or assume source-index separation.
-Unresolved aliases still refuse. The source-trace tests and public compiler/VM
-regression are executable evidence, not a proof relating expanded source to the
-authored source. Existing source-bound certificates are not reassigned.
+`prepare_qec --specialize NAME=NAT` substitutes a declared scalar parameter and
+propagates a constant argument that every call site in the file supplies into the
+callee's formals (`Qppm_specialize`); gadget bodies and calls are kept.
 
-### Selecting the latest source record
+### Retired: `--select-record-writers` and `--zero-on-skip`
 
-`prepare_qec --select-record-writers` optionally lowers ambiguous record reads
-in single Pauli-frame corrections using existing zero-or-one-trip QEC loops.
-Each branch tests source-index equality and selects the newest matching writer's
-actual parity band. It preserves each band's allocation depth. It can also test
-scalar-conditional writer presence and membership in one injective affine loop;
-the affine check uses the loop's actual lower bound, so `trip-1` over `[1,n)` is
-supported. This setting composes with `--inline-gadget NAME`.
+Both options were retired on 2026-09-28 (`docs/design/QPPM_TO_QEC_PASSES.md`
+§8.8). `--select-record-writers` lowered an ambiguous record read to a cascade of
+equality-guarded frames over at most 32 candidate writers; `--zero-on-skip` let a
+command line assert that a skipped guarded call leaves its records zero, an
+assumption nothing checked. The source record register (above) reads every such
+record soundly, with no candidate bound and no assumed contract, and every default
+output is byte-identical to what it was. `prepare_qec` now refuses either option
+with this explanation. The independent trace oracle that tested the selection
+(`test/record_traces.ml`) now checks the default path.
 
-Every path needs an established producer. Missing fallback values, runtime-guarded
-writes without the existing explicit zero-on-skip contract,
-ambiguous ordering between loop writes, and corrections with non-frame bodies
-still refuse. At most 32 uncertain candidates are considered per read. No source
-precondition is assumed and no record is initialized implicitly. The default
-lowering remains unchanged. Native-plan certificate export refuses this optional
-path; its executable tests are not a new compiler refinement proof.
+### Optional passes: `--opt NAME`
 
-Nested producer loops are supported when the loop footprint has one export for
-the source register and each outer producer range is a concrete natural range
-of at most 32 iterations. Only record metadata is expanded, newest iteration
-first; quantum loops remain symbolic. There are at most 32 resulting exports
-and 256 metadata expansion nodes. Symbolic outer ranges and ambiguous ordering
-among multiple exports still refuse. The inner producer must satisfy the same
-injectivity and membership checks as a single-loop writer.
+Every optimization of `.qppm → .qec` is an optional pass, off by default, and
+selected by name: `prepare_qec --opt NAME`, repeatable (`r1_corpus_oracle` takes
+the same option). `Optional_passes` is the one registry of names; R1, the rotation
+synthesis and the carry pipelining read its cells, not the environment.
+`prepare_qec` with no valid arguments lists every pass with its IR and rewrite.
+
+| Option | Former variable | Rewrite |
+|---|---|---|
+| `synth-rotations` | `FORMALRV_SYNTH_ROTATIONS` | `ppmrot` at a literal depth → certified Clifford+T block gadget |
+| `fuse-toffoli` | `FORMALRV_FUSE_TOFFOLI` | Toffoli through one CCZ state, target coupled in `X` |
+| `fuse-ccz` | `FORMALRV_FUSE_CCZ` | seven `π/8` injections → CCZ-state teleportation |
+| `ccz-twist` | `FORMALRV_CCZ_TWIST` | with a CCZ fusion: fixups absorbed into record-selected readouts |
+| `batch` | `FORMALRV_QEC_BATCH` | with `ccz-twist`: the three twisted readouts as one `mergebatch` |
+| `parallel-toffoli` | `FORMALRV_PARALLEL_TOFFOLI` | independent fused Toffolis in one-trip loops |
+| `fuse-hcxh` | `FORMALRV_FUSE_HCXH` | `H·CX·H` → one surgery CZ |
+| `reset-read` | `FORMALRV_RESET_READ` | `H`, `Z` readout, flip → transversal `X` read and reset |
+| `fuse-cx-pair` | `FORMALRV_FUSE_CX_PAIR` | two CNOTs sharing a control → one with target `X_t X_u` |
+| `fuse-cx`, `fuse-cz` | `FORMALRV_FUSE_CX`, `FORMALRV_FUSE_CZ` | rotation patterns → surgery CNOT, CZ |
+| `fuse-h` | `FORMALRV_FUSE_H` | `R(Z) R(X) R(Z)` → `H` through one `\|+⟩` block |
+| `fuse-fanout` | `FORMALRV_FUSE_FANOUT` | a guarded-CX loop with one control → one fan-out CNOT |
+| `dead-port-read` | `FORMALRV_DEAD_PORT_READ` | last measurement of a port → transversal readout |
+| `port-read-any-k` | `FORMALRV_PORT_READ_ANY_K` | the port readouts also at `k > 1` |
+| `pipeline-carry` | `FORMALRV_PIPELINE_CARRY` | a loop carrying one block → teleported trips |
+
+`autoccz` (`FORMALRV_AUTOCCZ`) is registered but refused: R1 defines its lowering
+and never calls it, so it would change nothing.
+
+The former environment variables still select their passes, so existing scripts
+keep working; `prepare_qec` reports each one set as deprecated. Selecting by
+option and by variable gives byte-identical output. The R2 binary `qec_sys` and
+`Rules2` still read `FORMALRV_PIPELINE_CARRY`, `FORMALRV_RESET_READ` and
+`FORMALRV_PORT_READ_ANY_K` themselves.
 
 ### Compiling an explicit parameter slice
 

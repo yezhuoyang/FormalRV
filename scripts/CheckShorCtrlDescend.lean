@@ -1,5 +1,5 @@
 /-
-  ⚠⚠⚠ **THE `50_Shor` CONTROL-DESCENT ROUTE DOES NOT REACH A COMPILABLE PROGRAM — AND THE SHIPPED
+  ⚠⚠⚠ **THE `Shor` CONTROL-DESCENT ROUTE DOES NOT REACH A COMPILABLE PROGRAM — AND THE SHIPPED
   `#guard` CANNOT SEE IT.**
 
       LEAN_NUM_THREADS=2 lake env lean --run scripts/CheckShorCtrlDescend.lean
@@ -22,13 +22,13 @@
 
   ⚠ AND `CtrlDescend.lean` NEVER CALLS `ctlClose` AT ALL, so nothing in the tree even attempts the
   closure.  Neither `scripts/CompileAllProgs.lean` nor `scripts/EmitQppmExamples.lean` wires the
-  pre-pass in; there is no `50_Shor.qppm` on disk.
+  pre-pass in; there is no `Shor.qppm` on disk.
 
   ★ THIS FILE IS THE MISSING CONTROL.  The guard that should sit beside the `isSome` one is
   "every gadget the result CALLS is DEFINED".  Until `ctlClose`'s prefix bug is fixed, this script
   must report `CALLED BUT NOT DEFINED : [!ctl!modMulMCP]`; when it reports `[]`, the route works.
 -/
-import FormalRV.Audit.Vanilla.CtrlDescend
+import FormalRV.Audit.Vanilla.Semantic.Composition.CtrlDescend
 import FormalRV.QParamSpec.Parser
 import FormalRV.QParamSpec.Core.SourceLoad
 
@@ -48,13 +48,13 @@ def main : IO Unit := do
   -- (1) what does the control-free program CALL?
   let cs := (callsOf shProgCtrlFree).eraseDups
   IO.println s!"calls of shProgCtrlFree : {cs}"
-  -- (2) which of those gadgets EXIST in the parsed 50_Shor environment?
-  let src ← SourceLoad.loadProg "FormalRV/Audit/Vanilla/50_Shor.prog"
+  -- (2) which of those gadgets EXIST in the parsed Shor environment?
+  let src ← SourceLoad.loadProg "FormalRV/Examples/Shor/Shor.prog"
   match Exercise.Parser.parseFile src with
   | .error e => IO.println s!"PARSE FAILED {e}"
   | .ok pf =>
     let names := pf.gadgets.map (·.name)
-    IO.println s!"gadgets defined in 50_Shor : {names.length}"
+    IO.println s!"gadgets defined in Shor : {names.length}"
     -- ★ THE CLOSURE IS PART OF THE ANSWER.  A twin is not IN the `.prog` and never will be; the
     --   question is whether `ctlClose` can SUPPLY it.  Checking `cs` against the source names
     --   alone asks whether the compiler already wrote the twin into the user's file.

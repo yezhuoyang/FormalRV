@@ -42,7 +42,7 @@ the decoder's real input.  None of that is re-checked here.
 Still unmodelled anywhere: the CX ORDERING within a block (hence no hook-error analysis), no
 measurement-error repetition argument, and no proof that the schedule achieves distance `d`.  A
 reader asking "are the right parities measured?" is answered; "is this extraction fault-tolerant?"
-is not.  Recorded in `SYSTEM_MODEL_ASSUMPTIONS.md` A1.
+is not.  Recorded in `docs/design/SYSTEM_MODEL_ASSUMPTIONS.md` A1.
 """
 
 from __future__ import annotations

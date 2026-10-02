@@ -1,5 +1,5 @@
-# schedule d=27 react=10 factories=1
-# holds gate1q=1 gate2q=27 measure=27 transit=27 request_ancilla=1 request_magic=29 decode_syndrome=27 pauli_frame_update=1
+schedule d=27 react=10 factories=1
+holds gate1q=1 gate2q=27 measure=27 transit=27 request_ancilla=1 request_magic=29 decode_syndrome=27 pauli_frame_update=1
 @29cy  measure  basis=0  [q[0], q[10], q[40]]
 @56cy  decode_syndrome  rounds=27  [q[0], q[10], q[40]]
 @112cy  measure  basis=0  [q[40]]

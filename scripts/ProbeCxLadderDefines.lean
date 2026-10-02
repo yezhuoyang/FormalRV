@@ -1,6 +1,6 @@
 /-
   scripts/ProbeCxLadderDefines.lean — the PARSED shape of the three readout `define`s, dumped from
-  `80_CainXu2026.prog` itself, so the `*_lookup` pins in `Audit/CainXu2026/ResourceProof.lean` are
+  `CainXu2026.prog` itself, so the `*_lookup` pins in `Audit/CainXu2026/ResourceProof.lean` are
   TRANSCRIBED FROM THE PARSE rather than guessed.  ⚠ I do not own that file; this is what its
   owner needs in order to move `tIdealRead_lookup` and `rotIdealRead_lookup`.
 
@@ -13,8 +13,8 @@ import FormalRV.QParamSpec.QParamFromProg
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
-qparmspec_defs cxD from "FormalRV/Audit/CainXu2026/80_CainXu2026.prog"
-qparmspec_defs geD from "FormalRV/Audit/GidneyEkera2021/60_GE2021.prog"
+qparmspec_defs cxD from "FormalRV/Audit/CainXu2026/CainXu2026.prog"
+qparmspec_defs geD from "FormalRV/Audit/GidneyEkera2021/GE2021.prog"
 
 open FormalRV.QParamSpec.QParamSpec in
 def dumpD (tag : String) (ds : DefEnv) (nm : String) : IO Unit :=

@@ -21,7 +21,7 @@ open FormalRV.Shor.Program.GateLang
 
 namespace GEFuel
 
-prog_env gg from "FormalRV/Audit/GidneyEkera2021/60_GE2021.prog"
+prog_env gg from "FormalRV/Audit/GidneyEkera2021/GE2021.prog"
 
 def ae : ArrEnv := [("T", fun j => (7 * j + 3) % 8), ("Tbar", fun j => (5 * j + 2) % 4)]
 

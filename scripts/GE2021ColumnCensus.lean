@@ -1,7 +1,7 @@
 /-
   scripts/GE2021ColumnCensus.lean — ⚠ PROBE, NOT A SHIPPED COLUMN.
 
-  MEASURES every `resource` block of `60_GE2021.prog` against the CIRCUIT the same file parses to,
+  MEASURES every `resource` block of `GE2021.prog` against the CIRCUIT the same file parses to,
   on all five `specCostOK`-constrained keys, at a point that the block's OWN `requires` admits.
 
   ⚠⚠ THE INSTRUMENT IS A SECOND IMPLEMENTATION AND IS THEREFORE CALIBRATED FIRST.  `SExpr.evalF` is
@@ -33,25 +33,25 @@ open FormalRV.Shor.Program.GateLang
 
 namespace GECensus
 
-prog_env geG   from "FormalRV/Audit/GidneyEkera2021/60_GE2021.prog"
-prog_def geTop from "FormalRV/Audit/GidneyEkera2021/60_GE2021.prog"
-qparmspec_defs geD from "FormalRV/Audit/GidneyEkera2021/60_GE2021.prog"
+prog_env geG   from "FormalRV/Audit/GidneyEkera2021/GE2021.prog"
+prog_def geTop from "FormalRV/Audit/GidneyEkera2021/GE2021.prog"
+qparmspec_defs geD from "FormalRV/Audit/GidneyEkera2021/GE2021.prog"
 
-qparmspec_def rTop     from "FormalRV/Audit/GidneyEkera2021/60_GE2021.prog" for "ge2021Ideal"
-qparmspec_def rQROM    from "FormalRV/Audit/GidneyEkera2021/60_GE2021.prog" for "unaryQROMSegCoh"
-qparmspec_def rUnlook  from "FormalRV/Audit/GidneyEkera2021/60_GE2021.prog" for "ge2021Unlookup"
-qparmspec_def rLaRun   from "FormalRV/Audit/GidneyEkera2021/60_GE2021.prog" for "gLaRunwayAt"
-qparmspec_def rLaRwAt  from "FormalRV/Audit/GidneyEkera2021/60_GE2021.prog" for "gLaRwAtLoaded"
-qparmspec_def rMulAdd  from "FormalRV/Audit/GidneyEkera2021/60_GE2021.prog" for "gMultiplyAddRwLoaded"
-qparmspec_def rModExp  from "FormalRV/Audit/GidneyEkera2021/60_GE2021.prog" for "gModExpIdealLoaded"
-qparmspec_def rIQFT    from "FormalRV/Audit/GidneyEkera2021/60_GE2021.prog" for "gIdealIQFT"
-qparmspec_def rCoset   from "FormalRV/Audit/GidneyEkera2021/60_GE2021.prog" for "cosetPrepFromZero"
+qparmspec_def rTop     from "FormalRV/Audit/GidneyEkera2021/GE2021.prog" for "ge2021Ideal"
+qparmspec_def rQROM    from "FormalRV/Audit/GidneyEkera2021/GE2021.prog" for "unaryQROMSegCoh"
+qparmspec_def rUnlook  from "FormalRV/Audit/GidneyEkera2021/GE2021.prog" for "ge2021Unlookup"
+qparmspec_def rLaRun   from "FormalRV/Audit/GidneyEkera2021/GE2021.prog" for "gLaRunwayAt"
+qparmspec_def rLaRwAt  from "FormalRV/Audit/GidneyEkera2021/GE2021.prog" for "gLaRwAtLoaded"
+qparmspec_def rMulAdd  from "FormalRV/Audit/GidneyEkera2021/GE2021.prog" for "gMultiplyAddRwLoaded"
+qparmspec_def rModExp  from "FormalRV/Audit/GidneyEkera2021/GE2021.prog" for "gModExpIdealLoaded"
+qparmspec_def rIQFT    from "FormalRV/Audit/GidneyEkera2021/GE2021.prog" for "gIdealIQFT"
+qparmspec_def rCoset   from "FormalRV/Audit/GidneyEkera2021/GE2021.prog" for "cosetPrepFromZero"
 -- the five ALREADY-PROVED columns, used to calibrate the instrument
-qparmspec_def rRunAdd  from "FormalRV/Audit/GidneyEkera2021/60_GE2021.prog" for "gRunwayAdd"
-qparmspec_def rPP      from "FormalRV/Audit/GidneyEkera2021/60_GE2021.prog" for "powerProduct"
-qparmspec_def rMPF     from "FormalRV/Audit/GidneyEkera2021/60_GE2021.prog" for "maskedPhaseFlips"
-qparmspec_def rMul     from "FormalRV/Audit/GidneyEkera2021/60_GE2021.prog" for "mulInPlaceConst"
-qparmspec_def rMulLow  from "FormalRV/Audit/GidneyEkera2021/60_GE2021.prog" for "mulFromLowConst"
+qparmspec_def rRunAdd  from "FormalRV/Audit/GidneyEkera2021/GE2021.prog" for "gRunwayAdd"
+qparmspec_def rPP      from "FormalRV/Audit/GidneyEkera2021/GE2021.prog" for "powerProduct"
+qparmspec_def rMPF     from "FormalRV/Audit/GidneyEkera2021/GE2021.prog" for "maskedPhaseFlips"
+qparmspec_def rMul     from "FormalRV/Audit/GidneyEkera2021/GE2021.prog" for "mulInPlaceConst"
+qparmspec_def rMulLow  from "FormalRV/Audit/GidneyEkera2021/GE2021.prog" for "mulFromLowConst"
 
 /-! ## THE ℤ SHADOW OF `SExpr.evalF` — arm for arm against `QParamExpr.lean:380`. -/
 

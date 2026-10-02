@@ -7,7 +7,7 @@
       CainXu : cliffPPRelease(k) = 3*toffPP(k) + k + 1 ;  cliffUnlookup … +   czUnlookup
   `CZ(a,b)` parses to `Circ.ctrl a (Circ.Rz b 0)` = `crzCost 0 = { cliff := 3 }` (FROZEN).
 -/
-import FormalRV.Audit.CainXu2026.ResourceProof
+import FormalRV.Audit.CainXu2026.Resource.Logical.Summary.ResourceProof
 
 open FormalRV.QParam
 open FormalRV.Shor.Program.GateLang

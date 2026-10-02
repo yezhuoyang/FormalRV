@@ -2,7 +2,7 @@
   scripts/ProbeCxCompute.lean — SCRATCH PROBE for the `qclaCompute` / `qclaComputeInv` packet.
   Delete when the columns are closed.  Measures, never asserts.
 -/
-import FormalRV.Audit.CainXu2026.ResourceProof
+import FormalRV.Audit.CainXu2026.Resource.Logical.Summary.ResourceProof
 
 open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParam

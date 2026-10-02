@@ -3,7 +3,7 @@
 
   ★★★ **THE CIRCUIT RAIL, MEASURED — NOT TRANSCRIBED.**
 
-  `80_CainXu2026.prog`'s QCLA `resource` lines are now DRAPER's closed forms, quoted from
+  `CainXu2026.prog`'s QCLA `resource` lines are now DRAPER's closed forms, quoted from
   `Library/quant-ph.0406142/source/log-adder.tex`.  The question is whether our CIRCUIT costs that.
 
   ⚠ RAIL 1 (the spec rail, `SExpr.evalF cxDefs`) CANNOT BE `#eval`'d: `evalF` lands in ℂ and `toN`
@@ -17,7 +17,7 @@
   `scratchpad/draper_vs_ours.py`.  ⚠ A circuit that fails to fully elaborate prices as `none`, and
   that is REPORTED rather than skipped — `refusals-cannot-see-a-dropped-gadget-call`.
 -/
-import FormalRV.Audit.CainXu2026.ProgramProof
+import FormalRV.Audit.CainXu2026.Semantic.Composition.ProgramProof
 import FormalRV.Descent.CoherentPPM
 
 open FormalRV.Shor.Program.GateLang

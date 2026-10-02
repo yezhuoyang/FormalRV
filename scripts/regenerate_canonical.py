@@ -27,6 +27,8 @@ import sys
 import tempfile
 from pathlib import Path
 
+from program_sources import is_stage_folder, iter_programs, read_program_bytes, write_program
+
 REPO = Path(__file__).resolve().parent.parent
 QPPMC = REPO / "compiler" / "_build" / "default" / "bin" / "main.exe"
 ROOT = REPO / "FormalRV" / "Examples"
@@ -65,7 +67,10 @@ def write_with_retry(p: Path, data: bytes, tries: int = 6) -> bool:
     import time
     for i in range(tries):
         try:
-            p.write_bytes(data)
+            if is_stage_folder(p):  # keep the folder form: re-split and swap in (program_sources.py)
+                write_program(p, data.decode('utf-8'), newline='')
+            else:
+                p.write_bytes(data)
             return True
         except OSError:
             time.sleep(5 * (i + 1))
@@ -74,10 +79,14 @@ def write_with_retry(p: Path, data: bytes, tries: int = 6) -> bool:
 
 def longest_line(p: Path) -> int:
     best = 0
-    with p.open("rb") as fh:
-        for line in fh:
-            best = max(best, len(line.rstrip(b"\r\n")))
+    for line in read_program_bytes(p).split(b"\n"):
+        best = max(best, len(line.rstrip(b"\r\n")))
     return best
+
+
+def stage_size(p: Path) -> int:
+    """Bytes of a program stage: a stage folder's joined text, or the file's size."""
+    return len(read_program_bytes(p)) if is_stage_folder(p) else p.stat().st_size
 
 
 def main() -> int:
@@ -100,14 +109,14 @@ def main() -> int:
     bound = {r["artifact"]: r["bindings"] for r in inv["artifacts"]}
 
     rows = []
-    for qppm in sorted(ROOT.rglob("*.qppm")):
+    for qppm in iter_programs(ROOT, "*.qppm"):
         if args.only and qppm.name not in args.only:
             continue
         if "Bad" in qppm.name:
             continue
         sib = qppm.with_suffix(".sysprog")
-        if sib.exists() and sib.stat().st_size > args.skip_sys_over:
-            _row(rows, qppm.relative_to(REPO).as_posix(), "skipped", f"sibling .sysprog {sib.stat().st_size:,} bytes: lowering too slow")
+        if sib.exists() and stage_size(sib) > args.skip_sys_over:
+            _row(rows, qppm.relative_to(REPO).as_posix(), "skipped", f"sibling .sysprog {stage_size(sib):,} bytes: lowering too slow")
             continue
         for kind, ext in (("qec", ".qec"), ("sys", ".sysprog")):
             if kind not in args.kinds:
@@ -120,15 +129,15 @@ def main() -> int:
             if nb and not args.include_bound:
                 _row(rows, rel, "bound", f"{nb} binding lines; rebuild the lane and pass --include-bound")
                 continue
-            if shipped.stat().st_size > args.max_bytes:
-                _row(rows, rel, "skipped", f"{shipped.stat().st_size:,} bytes over --max-bytes")
+            if stage_size(shipped) > args.max_bytes:
+                _row(rows, rel, "skipped", f"{stage_size(shipped):,} bytes over --max-bytes")
                 continue
             with tempfile.TemporaryDirectory() as td:
                 tmp = Path(td) / shipped.name
                 if not lower(kind, qppm, tmp, canon=False):
                     _row(rows, rel, "refused", "the compiler refused the unit")
                     continue
-                if tmp.read_bytes() != shipped.read_bytes():
+                if tmp.read_bytes() != read_program_bytes(shipped):
                     _row(rows, rel, "not reproducible", "flag-off output differs from the shipped bytes")
                     continue
                 before = longest_line(shipped)
@@ -140,7 +149,7 @@ def main() -> int:
                     _row(rows, rel, "refused", "the compiler refused the unit under --canon")
                     continue
                 new_bytes = tmpc.read_bytes()
-                if new_bytes == shipped.read_bytes():
+                if new_bytes == read_program_bytes(shipped):
                     _row(rows, rel, "already canonical", f"longest line {before:,}")
                     continue
                 if not write_with_retry(shipped, new_bytes):

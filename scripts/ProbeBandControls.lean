@@ -56,7 +56,7 @@ program ffp[q: n, c: 1]:
 "
 
 /-- P2 — THE GIDNEY SHAPE: the band is written INSIDE a `when` and read OUTSIDE it.
-    This is the shape `70_Gidney2025.prog` was refused for, and it is CORRECT: records start at 0,
+    This is the shape `Gidney2025.prog` was refused for, and it is CORRECT: records start at 0,
     so on the untaken branch the band is unwritten and the consumer `when` is simply false. -/
 def condWriteUncondRead : String :=
 "params n

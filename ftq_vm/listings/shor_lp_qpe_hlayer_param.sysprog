@@ -1,5 +1,5 @@
-# schedule d=20 react=10 factories=1
-# holds gate1q=1 gate2q=14 measure=14 transit=14 request_ancilla=1 request_magic=14 decode_syndrome=14 pauli_frame_update=1
+schedule d=20 react=10 factories=1
+holds gate1q=1 gate2q=14 measure=14 transit=14 request_ancilla=1 request_magic=14 decode_syndrome=14 pauli_frame_update=1
 for k in 0 ..< 8 every 252cy:
   @0cy  measure  basis=0  [q[0 + k*1], q[40 + k*3]]
   @14cy  decode_syndrome  rounds=14  [q[0 + k*1], q[40 + k*3]]

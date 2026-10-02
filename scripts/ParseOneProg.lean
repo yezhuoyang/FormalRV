@@ -5,7 +5,7 @@
 
   ⚠ REPORTS BOTH DOORS.  `parseFile` is the raw grammar; `parseChecked` additionally runs
   `checkFile` and `resolveRecArgs`.  A file can pass the first and be REFUSED by the second — that
-  is how `60_GE2021` ships an artifact nothing can bind (`prog_def` goes through `parseChecked`).
+  is how `GE2021` ships an artifact nothing can bind (`prog_def` goes through `parseChecked`).
 -/
 import FormalRV.QParamSpec.Parser
 import FormalRV.QParamSpec.Core.SourceLoad

@@ -24,6 +24,7 @@ import FormalRV.QParamSpecPPM.Spec
 import FormalRV.QParamPPM.File
 import FormalRV.Descent.CoherentPPM
 import FormalRV.QParamSpecPPM.SourceSpecs
+import FormalRV.QParamSpec.Core.ProgramSource
 
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParamPPM
@@ -54,9 +55,9 @@ per-node recursive, so a program whose expansion is deep enough kills the interp
 rest of the corpus still reports; the fix is a worklist rewrite of `eventsIn`, exactly like the one
 `tally` above already needed.
 
-★ MEASURED, NOT ASSUMED — `… --run scripts/CheckCliffordsSurviveLowering.lean 40_Lookup` re-runs any
+★ MEASURED, NOT ASSUMED — `… --run scripts/CheckCliffordsSurviveLowering.lean Lookup` re-runs any
 name on this list against the current artifact. -/
-def groundOverflows : List String := ["40_Lookup", "ex_Lookup", "60_GE2021", "80_CainXu2026"]
+def groundOverflows : List String := ["Lookup", "LookupLegacy", "GE2021", "CainXu2026"]
 
 def envFor : VarEnv := [("n", 3), ("a", 5), ("dim", 8), ("k", 2), ("w", 2), ("m", 2)]
 
@@ -66,7 +67,7 @@ def probe (nm : String) : IO Unit := do
   -- ⚠⚠ HARDCODED `PPM/Examples/` + `catch _ => pure ""` = A UNIT THAT SILENTLY SCORES NOTHING.
   --   The papers live under `Audit/<Paper>/` (`dstOf`); this addressed the old directory, so every
   --   paper row in this report was either an abandoned orphan or an empty string.
-  let txt ← try IO.FS.readFile (← resolveQppm nm) catch _ => pure ""
+  let txt ← try FormalRV.ProgramSource.readText (← resolveQppm nm) catch _ => pure ""
   if txt.isEmpty then IO.println s!"  {pad nm 16} ⚠ UNREADABLE"; return
   match Parser.parseFile txt with
   | .error e => IO.println s!"  {pad nm 16} ⚠ REFUSED — {e.take 70}"
@@ -105,7 +106,7 @@ def main (args : List String) : IO Unit := do
     return
   IO.println "[self-test] tally counts through `cond` bodies: OK (1 meas, 2 frameP, 0 rot)"
   IO.println ""
-  IO.println "⚠ BEFORE THE π/4 REPAIR `10_DJ` LOWERED TO 7 EVENTS — one frameP and three measP,"
+  IO.println "⚠ BEFORE THE π/4 REPAIR `DJ` LOWERED TO 7 EVENTS — one frameP and three measP,"
   IO.println "  i.e. the read-off skeleton.  All 12 of its Cliffords were deleted on the way down,"
   IO.println "  and `refusals + callRefusals` read 0 the whole time."
   IO.println ""
@@ -121,19 +122,19 @@ def main (args : List String) : IO Unit := do
   IO.println "  NOTHING.  `rot` must be 0 everywhere — a surviving rotation means `injectT` did not run."
   IO.println ""
   IO.println "⚠⚠ FOUR FILES ARE OFF THIS LIST, AND THAT IS A REFUSAL, NOT A PASS:"
-  IO.println "   `40_Lookup`, `ex_Lookup`, `60_GE2021`, `80_CainXu2026` — `eventsIn` dies with"
+  IO.println "   `Lookup`, `LookupLegacy`, `GE2021`, `CainXu2026` — `eventsIn` dies with"
   IO.println "   `deep recursion detected at 'interpreter'` (`--tstack` does not lift it)."
   IO.println "     ★ PRE-EXISTING and STRUCTURAL: `eventsIn` is per-node recursive, so the limit is"
-  IO.println "       expansion DEPTH, not size — `50_Shor` at 4636 lines grounds fine while"
-  IO.println "       `40_Lookup` at 374 does not, because `unaryQROMSegCoh` recurses on itself."
+  IO.println "       expansion DEPTH, not size — `Shor` at 4636 lines grounds fine while"
+  IO.println "       `Lookup` at 374 does not, because `unaryQROMSegCoh` recurses on itself."
   IO.println "       The fix is the worklist rewrite `tally` above already needed."
-  IO.println "     ⚠⚠ `60_GE2021` IS NEW TO THIS LIST AND THAT IS THE PATH FIX SHOWING ITS WORK."
-  IO.println "       It used to pass — against `PPM/Examples/60_GE2021.qppm`, an ABANDONED copy from"
+  IO.println "     ⚠⚠ `GE2021` IS NEW TO THIS LIST AND THAT IS THE PATH FIX SHOWING ITS WORK."
+  IO.println "       It used to pass — against `PPM/Examples/GE2021.qppm`, an ABANDONED copy from"
   IO.println "       2026-08-29 that this script addressed by a hardcoded path while `dstOf` had"
   IO.println "       long since routed the emitter to `Audit/GidneyEkera2021/`.  The green row was"
   IO.println "       about a file nothing produces any more."
-  IO.println "   ★ `50_Shor`/`ex_Shor` NOW GROUND — the note here said they had no `.qppm` at all."
-  IO.println "   `01_primer` appears with 0 events because it is a LIBRARY: no top-level program."
+  IO.println "   ★ `Shor`/`ShorLegacy` NOW GROUND — the note here said they had no `.qppm` at all."
+  IO.println "   `primer` appears with 0 events because it is a LIBRARY: no top-level program."
   IO.println ""
   IO.println "⚠⚠ `cost ⚠ NO` ABOVE IS **NOT** A FAILURE OF THE π/4 GADGET — two separate causes,"
   IO.println "   both diagnosed in scripts/BisectMeasCounters.lean and neither introduced here:"
@@ -144,7 +145,7 @@ def main (args : List String) : IO Unit := do
   IO.println "       3 x 2 = 6 = the whole 63-vs-57 gap."
   IO.println "   (2) `magicT` — `events`/`eventsIn` map `.prepMagic _ _ => []` (documented: the"
   IO.println "       ground layer records CONSUMPTION via `useT`, never supply), so ground `magicT`"
-  IO.println "       is structurally 0 and any file declaring nonzero magic fails.  `01_primer`"
+  IO.println "       is structurally 0 and any file declaring nonzero magic fails.  `primer`"
   IO.println "       passes only because it declares 0."
   IO.println "   ★ BEFORE the repair both were INVISIBLE in the `meas` column: a Clifford scored 0"
   IO.println "     on BOTH sides, so DJ declared `meas: n` and the ground counted `n`.  Fixing the"

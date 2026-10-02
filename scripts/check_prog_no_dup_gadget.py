@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """check_prog_no_dup_gadget.py — NO GADGET NAME MAY BE DECLARED IN TWO `.prog` FILES.
 
-  ★ WHY THIS EXISTS.  `00_GRAMMAR.md` §9.6 rules: *"A name declared in two files in scope is an
+  ★ WHY THIS EXISTS.  `GRAMMAR.md` §9.6 rules: *"A name declared in two files in scope is an
   error, not a shadowing."*  `Core/SourceLoad.lean:79 expandUses` implements `use` as real textual
   inclusion — but it does NOT enforce that rule, so the corpus can and does declare the same gadget
   twice with DIVERGENT bodies and nothing complains.  §9.6 records the same failure for `define`s:
-  `cliffPP` is `k + 1` in `60_GE2021` and `5*(2^k - k - 1) + 2*k + 2` in `70_Gidney2025`, both
+  `cliffPP` is `k + 1` in `GE2021` and `5*(2^k - k - 1) + 2*k + 2` in `Gidney2025`, both
   feeding shipped `clifford:` keys.
 
   ★ WHAT IT CHECKS, and it is the SCOPE that matters, not the file.  Two things are errors:
@@ -24,6 +24,13 @@
   usage:  python scripts/check_prog_no_dup_gadget.py
 """
 import io, os, re, sys, collections
+from program_sources import is_stage_folder, read_program_bytes
+
+
+def _stage_text(path):
+    """`io.open(path, encoding='utf-8').read()` of a `.prog` that may be a stage folder (program_sources.py)."""
+    return read_program_bytes(path).decode('utf-8').replace('\r\n', '\n').replace('\r', '\n')
+
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PROGS = os.path.join(ROOT, "FormalRV", "QParamSpec", "QParam")
@@ -52,7 +59,7 @@ def scope_of(path, fuel=8, seen=()):
     if path in seen:
         raise SystemExit("`use` cycle: %s already in scope via %s" % (path, " -> ".join(seen)))
     out = []
-    lines = io.open(path, encoding='utf-8').read().split('\n')
+    lines = _stage_text(path).split('\n')
     for ln in lines:
         m = USE.match(ln)
         if m:
@@ -70,7 +77,7 @@ def scope_of(path, fuel=8, seen=()):
 
 def arith_progs():
     """★ the ARITHMETIC-PORT corpus, by GLOB.  It is a SEPARATE SCOPE GROUP from the design corpus:
-    no design file `use`s an Arithmetic one or the other way round, and 00_GRAMMAR.md §9.6 forbids
+    no design file `use`s an Arithmetic one or the other way round, and GRAMMAR.md §9.6 forbids
     a name declared twice **IN SCOPE**, not a name that happens to appear in two unrelated trees.
     Collapsing the two groups would report `ccMAJ` against `MAJ`-style design names and make the
     check unusable — so each group is counted on its own, and clause (2) below, which IS scope-
@@ -87,7 +94,10 @@ def arith_progs():
     base = os.path.join(ROOT, "FormalRV", "Arithmetic")
     out = []
     for dp, dirs, fs in os.walk(base):
-        dirs[:] = [d for d in dirs if d != '.lake' and not d.startswith('_scratch')]
+        out += [os.path.join(dp, d) for d in dirs
+                if d.endswith('.prog') and is_stage_folder(os.path.join(dp, d))]
+        dirs[:] = [d for d in dirs if d != '.lake' and not d.startswith('_scratch')
+                   and not is_stage_folder(os.path.join(dp, d))]
         for f in sorted(fs):
             if f.endswith('.prog'):
                 out.append(os.path.join(dp, f))
@@ -107,7 +117,9 @@ def design_progs():
     base = os.path.join(ROOT, 'FormalRV', 'QParamSpec')
     out = []
     for dp, dirs, fs in os.walk(base):
-        dirs[:] = [d for d in dirs if d != '.lake']
+        out += [os.path.join(dp, d) for d in dirs
+                if d.endswith('.prog') and is_stage_folder(os.path.join(dp, d))]
+        dirs[:] = [d for d in dirs if d != '.lake' and not is_stage_folder(os.path.join(dp, d))]
         for f in sorted(fs):
             if f.endswith('.prog'):
                 out.append(os.path.join(dp, f))

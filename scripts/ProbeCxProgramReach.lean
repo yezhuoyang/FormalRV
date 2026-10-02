@@ -5,7 +5,7 @@
   and the already-priced leaves still refuse to price, and is `cainxu2026` itself even a `cxGadgets`
   entry (i.e. is `Circ.call "cainxu2026" …` a subject at all)?
 -/
-import FormalRV.Audit.CainXu2026.ProgramProof
+import FormalRV.Audit.CainXu2026.Semantic.Composition.ProgramProof
 
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParam (elabAt)

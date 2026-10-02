@@ -6,7 +6,7 @@ Settles ONE question by measurement: when `elabAt` is given LESS fuel than the
 or a WRONG `some` (a silent miscount a downstream column could pin)?
 
 ⚠ Read-only probe.  Does NOT import `ResourceProof` (another agent is editing it) and does not
-edit `ResourceProof.lean` or `60_GE2021.prog`.  It re-parses the artifact itself, which also
+edit `ResourceProof.lean` or `GE2021.prog`.  It re-parses the artifact itself, which also
 independently re-establishes that the gadget body is genuinely self-recursive.
 -/
 import FormalRV.QParam.Elab
@@ -22,7 +22,7 @@ open FormalRV.Shor.Program.GateLang
 
 namespace QROMFuelBoundary
 
-prog_env qbGadgets from "FormalRV/Audit/GidneyEkera2021/60_GE2021.prog"
+prog_env qbGadgets from "FormalRV/Audit/GidneyEkera2021/GE2021.prog"
 
 /-- the non-bit-symmetric witness table §15c uses. -/
 def tb : Nat → Nat := fun j => (7 * j + 3) % 8

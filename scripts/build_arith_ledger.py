@@ -90,7 +90,7 @@ RESOURCE_ONLY_DEFS = {
         "UnaryLookupDefinitions.lean:63 STUB — named a stub by its own definition",
 }
 
-# EXCLUDED-BY-RULE / relabeller: in QParam these ARE `@ map` (00_GRAMMAR.md §9.5), a placement and
+# EXCLUDED-BY-RULE / relabeller: in QParam these ARE `@ map` (GRAMMAR.md §9.5), a placement and
 # not a gadget.  The five named in `PLAN_ARITHMETIC_PORT.md` §0, verified at these lines.
 RELABELLERS = {
     ("FormalRV/Arithmetic/GateShift.lean", "shiftGate"),
@@ -220,7 +220,7 @@ def scan(path, rel):
         takes_circuit = bool(re.search(r':\s*(FormalRV\.\S*\.)?(Gate|EGate)\b', binders)) or \
             any(head_of(a) in ("Gate", "EGate") for a in arrow_args)
         # ★ THE LANGUAGE WALL (PLAN_ARITHMETIC_PORT.md §1).  A QParam gadget formal is ℕ-valued
-        #   ONLY (00_GRAMMAR.md §4), so a def taking anything else is monomorphise-or-refuse.
+        #   ONLY (GRAMMAR.md §4), so a def taking anything else is monomorphise-or-refuse.
         wall = []
         if re.search(r':\s*Adder\b', binders):
             wall.append("`Adder` record")
@@ -259,7 +259,7 @@ def corpus_mentions():
     #    under `FormalRV/Arithmetic/`).  Scanning only `QSPEC` would have silently dropped EVERY
     #    pin they carry — the exact failure the comment above records.  The acceptance test for
     #    the move was that these COUNTS DO NOT CHANGE.
-    # ⚠⚠ THREE ROOTS SINCE 2026-08-31.  `Corpus/Shor/` (the vanilla `50_Shor.prog` lane, whose
+    # ⚠⚠ THREE ROOTS SINCE 2026-08-31.  `Corpus/Shor/` (the vanilla `Shor.prog` lane, whose
     #    `Proof.lean` carries 26 of this ledger's pins) moved to `FormalRV/Audit/Vanilla/`, i.e. OUT
     #    of both roots above.  Without `VANILLA` here every one of those rows would silently DEMOTE
     #    from ALREADY-CARRIED to PORT — the same clean-looking wrong answer the two notes above
@@ -436,14 +436,14 @@ def main():
         if r["ir"].startswith("List "):
             lst, ev = "EXCLUDED-BY-RULE", "result type is `%s` — a stage list, folded by " \
                 "SplitLookup6Def.lean:44 `seqOf`; not a circuit" % r["resty"]
-        # 2 — a relabeller IS an `@ map` (00_GRAMMAR.md §9.5)
+        # 2 — a relabeller IS an `@ map` (GRAMMAR.md §9.5)
         elif key in RELABELLERS:
             lst, ev = "EXCLUDED-BY-RULE", "index relabeller — in QParam this is `@ map` " \
-                "(00_GRAMMAR.md:615-627), a placement, not a gadget"
+                "(GRAMMAR.md:615-627), a placement, not a gadget"
         # 3 — a Gate -> Gate transformer is a circuit REWRITE
         elif r["takes_circuit"]:
             lst, ev = "EXCLUDED-BY-RULE", "takes a `Gate`/`EGate` argument — a circuit rewrite; " \
-                "no `.prog` production expresses one (00_GRAMMAR.md §9.2)"
+                "no `.prog` production expresses one (GRAMMAR.md §9.2)"
         # 4 — deliberately-wrong / count-only twins
         elif r["file"] in RESOURCE_ONLY_FILES:
             lst, ev = "RESOURCE-ONLY", RESOURCE_ONLY_FILES[r["file"]]

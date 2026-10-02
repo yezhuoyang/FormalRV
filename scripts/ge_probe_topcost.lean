@@ -3,7 +3,7 @@
   line reduces to, key by key, at the admissible point, so §24's bridge to the five measured
   numerals is checked BEFORE it is written down.  ⚠ A mismatch here is a FINDING, not a typo.
 -/
-import FormalRV.Audit.GidneyEkera2021.ResourceProof
+import FormalRV.Audit.GidneyEkera2021.Resource.Logical.Summary.ResourceProof
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

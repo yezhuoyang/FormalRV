@@ -1,4 +1,4 @@
-import FormalRV.Audit.CainXu2026.ProgramProof
+import FormalRV.Audit.CainXu2026.Semantic.Composition.ProgramProof
 
 open FormalRV.QParamSpec.QParamSpec
 open FormalRV.Audit.CainXu2026.ProgramProof
