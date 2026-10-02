@@ -1,6 +1,6 @@
 # Repository cleanup and restructuring plan (2026-10-02)
 
-Status: **proposal, nothing moved or deleted yet.** Coordinator: session formalrv-83.
+Status: **approved by the user on 2026-10-02; in execution (see section 5).** Coordinator: session formalrv-83.
 Evidence: a read-only inventory of 12 areas, each re-checked by a second agent that tried to refute it (24 agents, no build run). A third pass reviewed this plan against the inventory and corrected it (3 agents). Every finding is queryable through the code map (`docs/codemap/README.md`); this document is the plan built on it.
 
 ## 1. What the inventory found
@@ -149,3 +149,21 @@ A move tool does each directory in one transaction: snapshot, move, rewrite impo
 4. Phase 4: `archive/` directory in the repo (recommended) or a git branch, and is `CompilationApproximation_2026_09_05` retired? No live session claims it, but 49 of its modules were modified on 10-01 or 10-02.
 
 Phases 5 and 6 are scheduled after those answers and after the in-flight lanes install.
+
+## 5. Status (2026-10-02)
+
+The user approved decisions 1 to 4.
+
+Done:
+
+- Phase 1, unclaimed tree: seven local commits (`338ffac3` to `d9e441e3`) record every changed or untracked path that no live session claimed: 13,200 files. `OUTLINE_AUDIT.json` (183 MB, over GitHub's file limit) is left untracked. Nothing is pushed.
+- Phase 1, claimed lanes: formalrv-46 committed its lane (`e6b93867`, `632abacf`). formalrv-0e commits after its build verdict. formalrv-45, formalrv-71 and formalrv-8e commit on their own user's instruction; their paths are still uncommitted. The modified files under `compiler/{lib,bin,test}` (about 130) are left to the compiler sessions.
+- Phase 2: eight unused `compiler/_build_*` directories and `ma_tmp.*` deleted (7.3 GB); 132 old unreferenced scratch directories deleted; 34 old scratch directories that only Markdown or memory names stripped of build products (sources, tools, logs and notes kept); 3,694 old loose scratch files deleted (cited files and `.lean` files kept). 34 GB freed on disk by the scratch pass. 21 dead scripts removed (`4caa1845`); `tmp/` and 15 LaTeX intermediates untracked; Python caches and the generated `site/` removed.
+
+Not done, and why:
+
+- 11 scripts with missing imports stay: a test, a ledger or a Lean docstring still names each of them.
+- Old scratch directories named by code or JSON reports (31 directories, 59 GB: `ge_cp_repro`, `ge_perf_tree2`, `canon`, `three_paper_pipeline`, ...), the old `gidney-*` drafts, and everything written since 09-29 (52 directories, 203 GB, `stage-design` alone 90 GB) need their owner.
+- The 20 orphan `.olean` files wait until no lake build runs.
+- Phase 3 (target split) is generated in scratch as an exact partition of today's root imports (same 3,701-module closure, checked from the import graph) and is installed after formalrv-0e's build exits.
+- Phase 4 (`archive/` move of `Audit/CompilationApproximation_2026_09_05`) waits for the same build to exit.
