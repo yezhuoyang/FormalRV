@@ -154,4 +154,18 @@ theorem end_le_last (env : Env) (aenv : ArrEnv) (v : String) (e : NExpr)
     e.eval (Env.update env v k) aenv ≤ e.eval (Env.update env v (hi - 1)) aenv :=
   nondecreasing_sound env aenv v (by omega) e h
 
+/-- The template rule: the end is a template `t` at the index's subterm `J`, the step the same
+template at `K`, the template never decreases in its argument `x`, and `J ≤ K`; then the end is
+at most the step.  (The two evaluation equalities are what the OCaml's structural replacement of
+`J` by `x`, and its match of the step against `t`, establish.) -/
+theorem template_le (env : Env) (aenv : ArrEnv) (x : String) (t e step : NExpr) (j k : ℕ)
+    (ht : nondecreasing x t = true)
+    (he : e.eval env aenv = t.eval (Env.update env x j) aenv)
+    (hs : step.eval env aenv = t.eval (Env.update env x k) aenv) (hjk : j ≤ k) :
+    e.eval env aenv ≤ step.eval env aenv := by
+  rw [he, hs]; exact nondecreasing_sound env aenv x hjk t ht
+
+/-- `0 / x` and `0 % x` are zero for every natural `x` (the OCaml `zero_quotients`). -/
+theorem zero_quotients (x : ℕ) : 0 / x = 0 ∧ 0 % x = 0 := ⟨Nat.zero_div x, Nat.zero_mod x⟩
+
 end FormalRV.Compile.SysPasses.Monotone

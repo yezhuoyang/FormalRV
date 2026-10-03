@@ -1242,6 +1242,70 @@ let rec nondecreasing (v : string) (e : Gexpr.expr) : bool =
   | Sum (w, n, b) -> nondecreasing v n && (w = v || nondecreasing v b)
   | Mod _ | Arr _ | IfLt _ | RecBand _ -> false
 
+(* The end and the step as one template T at two arguments: the end reads the loop index only
+   through one subterm J (end = T(J)), the step is T(K) for the K found where the step differs
+   from T's argument, T never decreases in its argument (`nondecreasing`), and J <= K is proved;
+   then end = T(J) <= T(K) = step (Lean `Monotone.nondecreasing_sound`, T's argument as the
+   variable).  J is tried among the subterms of the end that read the index, largest first. *)
+(* 0 / x and 0 mod x are 0 for every natural x (`NExpr.eval`: a / 0 = 0, a % 0 = a) *)
+let rec zero_quotients (a : idx) : idx = match a with
+  | Div (Lit 0, _) | Mod (Lit 0, _) -> Lit 0
+  | Add (a1, a2) -> fold (Add (zero_quotients a1, zero_quotients a2))
+  | Sub (a1, a2) -> fold (Sub (zero_quotients a1, zero_quotients a2))
+  | Mul (a1, a2) -> fold (Mul (zero_quotients a1, zero_quotients a2))
+  | Div (a1, a2) -> fold (Div (zero_quotients a1, zero_quotients a2))
+  | Mod (a1, a2) -> fold (Mod (zero_quotients a1, zero_quotients a2))
+  | _ -> a
+
+let template_fit (v : string) (e : idx) (per : idx) (le_ : idx -> idx -> bool) : bool =
+  let x = "rv_tmpl" in
+  let rec subterms acc a =
+    let acc = if Gexpr.mentions v a then a :: acc else acc in
+    match a with
+    | Add (a1, a2) | Sub (a1, a2) | Mul (a1, a2) | Div (a1, a2) | Mod (a1, a2) | Pow (a1, a2) ->
+        subterms (subterms acc a1) a2
+    | TableMax (_, a1) -> subterms acc a1
+    | Sum (_, n1, b1) -> subterms (subterms acc n1) b1
+    | _ -> acc in
+  let rec size a = match a with
+    | Add (a1, a2) | Sub (a1, a2) | Mul (a1, a2) | Div (a1, a2) | Mod (a1, a2) | Pow (a1, a2) -> 1 + size a1 + size a2
+    | TableMax (_, a1) -> 1 + size a1
+    | Sum (_, n1, b1) -> 1 + size n1 + size b1
+    | _ -> 1 in
+  let cands = List.sort_uniq (fun a b -> compare (size b, ck a) (size a, ck b))
+      (List.filter (fun a -> not (a == e) && (match a with Var _ -> false | _ -> true)) (subterms [] e)) in
+  List.exists (fun j ->
+    let rec put a = if Gexpr.equal_shared a j then Var x else match a with
+      | Add (a1, a2) -> Add (put a1, put a2) | Sub (a1, a2) -> Sub (put a1, put a2)
+      | Mul (a1, a2) -> Mul (put a1, put a2) | Div (a1, a2) -> Div (put a1, put a2)
+      | Mod (a1, a2) -> Mod (put a1, put a2) | Pow (a1, a2) -> Pow (put a1, put a2)
+      | TableMax (n, a1) -> TableMax (n, put a1)
+      | Sum (w, n1, b1) -> Sum (w, put n1, put b1)
+      | _ -> a in
+    let t = put e in
+    let tr = Sys.getenv_opt "SYSC_TEMPLATE_TRACE" = Some "1" in
+    if tr then Printf.eprintf "[tmpl] J=%s: T reads v %b, nondecreasing %b\n%!" (pp j) (Gexpr.mentions v t) (nondecreasing x t);
+    not (Gexpr.mentions v t) && nondecreasing x t &&
+    (* K: what the step has where T has its argument, the same at every place *)
+    (let k = ref None and ok = ref true in
+     let rec walk a b =
+       if !ok then match a, b with
+         | Var y, _ when y = x ->
+             (match !k with
+              | None -> k := Some b
+              | Some k0 -> if not (Gexpr.equal_shared k0 b) then ok := false)
+         | Add (a1, a2), Add (b1, b2) | Sub (a1, a2), Sub (b1, b2) | Mul (a1, a2), Mul (b1, b2)
+         | Div (a1, a2), Div (b1, b2) | Mod (a1, a2), Mod (b1, b2) | Pow (a1, a2), Pow (b1, b2) ->
+             walk a1 b1; walk a2 b2
+         | TableMax (n, a1), TableMax (m, b1) when n = m -> walk a1 b1
+         | Sum (w, n1, b1), Sum (w', n2, b2) when w = w' -> walk n1 n2; walk b1 b2
+         | _ -> if not (Gexpr.equal_shared a b) then ok := false in
+     walk t per;
+     if tr then Printf.eprintf "[tmpl]   step matches %b, K=%s\n%!" !ok (match !k with Some k -> pp k | None -> "-");
+     !ok && (match !k with
+             | Some k -> not (Gexpr.mentions v k) && (let r = le_ j (zero_quotients k) in if tr then Printf.eprintf "[tmpl]   J <= K %b\n%!" r; r)
+             | None -> false))) (List.filteri (fun i _ -> i < 24) cands)
+
 let span_formal = "rv_span"
 
 (* SYSC_SPAN_TRACE=<unit> (or `*`): each obligation of that unit and why a scope is not compared *)
@@ -1438,7 +1502,8 @@ let c6_span ~(dur : S.op -> int) ~(span_of : string -> idx list -> idx option)
                            the last trip, `hi - 1` (the context holds `lo <= v < hi`) *)
                         || (nondecreasing v e && not (Gexpr.mentions v hi)
                             && holds (fun () -> Sysc_prove.geq ~ctx:!ctx per
-                                         (fold (Gexpr.subst_idx [ (v, Sub (hi, Lit 1)) ] e)))) in
+                                         (fold (Gexpr.subst_idx [ (v, Sub (hi, Lit 1)) ] e))))
+                        || template_fit v (fold e) per (fun j k -> holds (fun () -> Sysc_prove.geq ~ctx:!ctx k j)) in
                       if span_tracing name then
                         Printf.eprintf "[span] %s: trip of %s: %s <= step %s: %b\n%!" name v (pp (fold e)) (pp (fold per)) ok;
                       if ok then rep.span_proved <- rep.span_proved + 1
