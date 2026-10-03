@@ -991,6 +991,21 @@ let c5 ~(helper_width : int) ~(width_of : string -> idx option) ~(formals_of : s
       let k = (ck x, ck p) in
       if Hashtbl.mem seen k then false else (Hashtbl.replace seen k (); true)) l in
   let join (a : extent) (b : extent) = { starts = dedup (a.starts @ b.starts); ends = dedup (a.ends @ b.ends) } in
+  (* Of the ends that differ by a literal at every valuation and have the same presence, only the
+     largest bounds the others (both are present together, the others never later); of such
+     starts only the smallest.  A trip comparison of every end with every next start then
+     compares the bounding ones only (a loop body of a lookup has hundreds of each). *)
+  let prune (x : extent) : extent =
+    let pick better l =
+      let best = Hashtbl.create 16 and order = ref [] in
+      List.iter (fun (e, p) ->
+        let terms, c = Sysc_lin.exact (fold e) in
+        let k = (ck p, List.sort compare terms) in
+        match Hashtbl.find_opt best k with
+        | None -> Hashtbl.replace best k (c, (e, p)); order := k :: !order
+        | Some (c0, _) -> if better c c0 then Hashtbl.replace best k (c, (e, p))) l;
+      List.rev_map (fun k -> snd (Hashtbl.find best k)) !order in
+    { starts = pick (fun c c0 -> c < c0) x.starts; ends = pick (fun c c0 -> c > c0) x.ends } in
   let join_all (xs : extent list) =
     { starts = dedup (List.concat_map (fun x -> x.starts) xs); ends = dedup (List.concat_map (fun x -> x.ends) xs) } in
   let band (b : idx) (n : idx) = { starts = [ (fold b, Lit 1) ]; ends = [ (fold (Add (b, n)), Lit 1) ] } in
@@ -1030,7 +1045,7 @@ let c5 ~(helper_width : int) ~(width_of : string -> idx option) ~(formals_of : s
           let weigh l = List.map (fun (e, p) -> (e, fold (Mul (w, p)))) l in
           { starts = weigh x.starts; ends = weigh x.ends }) alts)
     | For (v, lo, hi, b) ->
-        let x = inside v lo hi (fun () -> go b) in
+        let x = prune (inside v lo hi (fun () -> go b)) in
         if x.starts = [] then nothing
         else begin
           let at k e = fold (subst_idx [ (v, k) ] e) in
