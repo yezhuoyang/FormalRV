@@ -2900,5 +2900,16 @@
   "references": "Counts confirmed (133 non-root, 15,311 lines, 5 leaves). Leaves: SystemArenaIndependence, SystemCheckAddressingControls, SystemCheckResetControls are named in scripts/CheckSystemResources.ps1; RelocatedParentCount (09-18) and SystemTraceRetirement (09-10) have no reference in compiler/, scripts/, ftq_vm/, .github or docs. 25 of the 128 non-leaf non-root modules are named in scripts/compiler/ftq_vm. Importers are Examples fixture folders (EncoderPhase 27 edges, CompilerExport 13, ExtractionSequence, SplitBinding, GuardedInstrument, EncoderWords, StreamingMaintenance, DirectFrames, FamilyExtent, OperandFamilies) and QParamSpecSys. Only the two unreferenced leaves are a deletion shortlist; they are old enough (09-10, 09-18) not to be in flight. The inventory's '133 of 838 flat' is right; 705 flat Compile files are in the root build and are the real organization problem for this folder.",
   "inventory": "build-cost",
   "date": "2026-10-02"
+ },
+ {
+  "paths": "FormalRV/Audit/Gidney2025/Resource/System/Surface25/**",
+  "action": "archive",
+  "kind": "legacy",
+  "evidence": "Old Surface25 system-resource folder, untracked since 09-19 and never built. Three modules are broken (LocalSource uses the removed QEC.Parametric.IdxExpr.eval; PhysicalChecks and BorrowedData crash). Nothing outside the folder imports it. Its root Surface25CanonicalEpoch is NOT in the Gidney2025 build target.",
+  "confidence": "medium",
+  "verdict": "needs-owner",
+  "references": "Reported by the lane owner formalrv-0e on 2026-10-03, who does not need it and proposes archiving after the lane commit. 37 non-root QParamSpecSys modules are consumed by it.",
+  "inventory": "owner-report",
+  "date": "2026-10-03"
  }
 ]
