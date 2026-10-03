@@ -357,6 +357,12 @@ Readings:
 - **Decoder bandwidth** × 10 saves 9.6%. By the decode rule it should saturate in steps: 1,966 bits/µs for
   one block's rounds, 3,932 for two blocks, about 5,533 for a leaf's cat record.
 - **Factories.** 14 instead of 28 changes nothing, to the nanosecond. The schedule never uses them.
+- **The +21.5% step is one magic state in flight.** One factory, 125,000 or 207,305 parallel gates, and
+  285 decoders all give 29.09 d (decoders: 30.72 d, with slower decodes on top). Each machine leaves room
+  for only one AutoCCZ request at a time: a request holds 120,120 gates and 165 decoders for 135 µs. The
+  adder's MAJ and UMA trips can then no longer overlap: their pitch becomes the whole trip, 340.8 µs and
+  429.5 µs instead of 102.5 µs and 256.9 µs. That is 0.872 s per lookup addition (measured: 0.871 s).
+  At 500,000 gates (four requests) the step is gone. The schedule needs exactly two requests in flight.
 - **Scaling every time by 2** (`joint_x2`) gives 1.72, not 2. The model is not homogeneous in time: the
   scheduler's pitches are integer nanoseconds, and capacities stated per microsecond do not scale.
 - **Paper-literal machine** (measure 375 ns, so a 1,000 ns round; every block decoded within 10 µs):
