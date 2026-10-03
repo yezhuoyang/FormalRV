@@ -110,6 +110,24 @@ Item 0 is done. Design doc §4.7 describes the three checkers; §7 has findings 
 - **Tools.** `SYSC_DUMP_LISTING=path`, `compiler/test/sysc_listing_replay`, `sysc_listing_mutants
   --dump`: a paper listing is re-checked in seconds.
 
+Later the same day (design doc §4.8, findings F24-F26; local commits e5f5d31b, 23fe3052, 40f5ceb9):
+
+- **K4, K5, K6** (`compiler/lib/sysc_keep.ml`): P4, P5 and P6 keep each unit's operations, for
+  every parameter point. With C2 on the VPC this carries gate content to the listing: F20 and F21
+  are closed, and the mutation controls refuse every planted fault, including the former `--gaps`
+  probes. GE2021: all 67 units pass.
+- **C2 on emitted family merges**: the family and cat loops P2 emits are simulated at sizes 1-3 and
+  every mask pattern (GE2021: 13 instances).
+- **C5** (`Sysc_keep.c5`): ancilla allocations never overlap; fully proved on the corpus; open:
+  GE2021 25, Gidney2025 15, one CainXu gadget 1 (F25). Reported, not refused yet.
+- **A compiler fault found and fixed (F26)**: group renaming in `peel-first` left call arguments on
+  the old group; C4 refused Gidney2025. Also fixed: a stack overflow on CainXu's encoder.
+- **Lean**: `SysPasses/Keep.lean` (`keeps_ops`), `Records.batches_chained`.
+- Shared work: formalrv-8e runs CainXu2026 through these checks and extended `Sysc_prove` (linear
+  sums); formalrv-71 is installing an optional `classical_memory` machine limit into `sysc.ml`
+  (the listing-side check of its rule is to be added on L3); formalrv-0e's cold storage will need
+  phase-aware L1/L2.
+
 What this changes in the list below:
 
 - Item 1: the mutation controls now exist per checker. Prover controls are still to do, and now

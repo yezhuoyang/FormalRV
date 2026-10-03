@@ -190,8 +190,20 @@ let () =
           with Sysc_ir.Refused m -> Printf.eprintf "compilation refused: %s
 " m; exit 2 in
         (out.Sysc.checked, out.Sysc.file) in
+  (* the durations the dependence check of K6 needs (C6, first part) *)
+  let m = checked.Sysc.lmachine in
+  Sysc_keep.c6_durations := Some (fun (o : S.op) -> match o.S.kind with
+    | S.Gate1q _ -> m.Sysc_machine.gate1q_ns | S.Gate2q _ -> m.Sysc_machine.gate2q_ns
+    | S.Measure _ -> m.Sysc_machine.measure_ns | S.Route -> m.Sysc_machine.route_ns
+    | S.RequestAncilla _ -> m.Sysc_machine.reset_ns | S.ReleaseAncilla _ -> 0
+    | S.PauliFrameUpdate | S.ParityRecord _ -> m.Sysc_machine.frame_ns
+    | S.RequestMagic _ -> m.Sysc_machine.magic_ns
+    | S.DecodeSyndrome _ -> m.Sysc_machine.decoder_ns
+    | S.DecodeSyndromeInput (_, i) -> m.Sysc_machine.decoder_ns + (match fold i with Lit n -> n | _ -> 0)
+    | _ -> 0);
   let run (f : S.sys_file) : string option =
-    try ignore (Gexpr.with_physical_fold_cache (fun () -> Sysc.listing_report checked f)); None
+    try Sysc_keep.c6_report.Sysc_keep.c6_open <- [];
+        ignore (Gexpr.with_physical_fold_cache (fun () -> Sysc.listing_report checked f)); None
     with Sysc_ir.Refused m -> Some m in
   (match run file with
    | Some m -> Printf.printf "the clean listing is refused: %s\n" m; exit 1
@@ -219,6 +231,9 @@ let () =
       else begin
         List.iter (note false k) (demand_faults node);
         List.iter (note false k) (record_faults node);
+        (* an operation started with the previous operation on one of its qubits *)
+        List.iter (fun (name, repl) -> if name = "starts with the previous operation on one of its qubits" then
+          note false k ("(authored unit) " ^ name, repl)) (helper_faults nodes k);
         if gaps then List.iter (note true k) (gap_faults node)
       end) nodes;
     Hashtbl.iter (fun (key, gap) l ->

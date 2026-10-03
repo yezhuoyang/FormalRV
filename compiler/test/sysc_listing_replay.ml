@@ -21,10 +21,26 @@ let () =
   List.iter (fun (k, v) -> Sys_ast.register_table k v) tables;
   Sysc_expand.explicit_maintenance := explicit;
   Gexpr.tight_division := true;
+  (* the operations' durations, for the dependence check of K6 (C6, first part) *)
+  let m = checked.Sysc.lmachine in
+  Sysc_keep.c6_durations := Some (fun (o : Sys_ast.op) -> match o.Sys_ast.kind with
+    | Sys_ast.Gate1q _ -> m.Sysc_machine.gate1q_ns | Sys_ast.Gate2q _ -> m.Sysc_machine.gate2q_ns
+    | Sys_ast.Measure _ -> m.Sysc_machine.measure_ns | Sys_ast.Route -> m.Sysc_machine.route_ns
+    | Sys_ast.RequestAncilla _ -> m.Sysc_machine.reset_ns | Sys_ast.ReleaseAncilla _ -> 0
+    | Sys_ast.PauliFrameUpdate | Sys_ast.ParityRecord _ -> m.Sysc_machine.frame_ns
+    | Sys_ast.RequestMagic _ -> m.Sysc_machine.magic_ns
+    | Sys_ast.DecodeSyndrome _ -> m.Sysc_machine.decoder_ns
+    | Sys_ast.DecodeSyndromeInput (_, i) ->
+        m.Sysc_machine.decoder_ns + (match Gexpr.fold i with Gexpr.Lit n -> n | _ -> 0)
+    | _ -> 0);
   let t0 = Unix.gettimeofday () in
   match Gexpr.with_physical_fold_cache (fun () -> Sysc.listing_report checked file) with
   | lines ->
       List.iter print_endline lines;
+      let r = Sysc_keep.c6_report in
+      Printf.printf "C6 dependences (within scopes): %d orderings proved, %d not compared, %d violated\n"
+        r.Sysc_keep.ordered r.Sysc_keep.not_compared (List.length r.Sysc_keep.c6_open);
+      List.iteri (fun i m -> if i < 20 then print_endline ("C6 VIOLATED: " ^ m)) (List.rev r.Sysc_keep.c6_open);
       Printf.printf "accepted in %.1f s (%d case splits, %d prover control evaluations)\n"
         (Unix.gettimeofday () -. t0) !Sysc_prove.splits !Sysc_prove.controls
   | exception Sysc_ir.Refused m ->

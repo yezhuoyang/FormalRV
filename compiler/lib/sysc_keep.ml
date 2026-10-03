@@ -268,7 +268,197 @@ let presence (e : idx) : idx option = match fold e with Sub (Lit 1, Sub (Lit 1, 
 
 let call_key (n : string) (args : idx list) : string = "call:" ^ n ^ ":" ^ String.concat "," (List.map ck args)
 
+(* ---- C6, dependences within a scope (first part) ----
+
+   P6 places the operations of a segment by a list scheduler; rule 1 of C6 asks that two
+   operations that touch a common qubit, or a common record with one of them writing, keep
+   program order in time: the later starts no earlier than the earlier ends.  Read from the
+   allocated program (program order) and the listing (times), scope by scope; the i-th
+   occurrence of an operation in one is the i-th occurrence in the other (K6 matched them).
+
+   Addresses are compared through their exact linear forms: two qubits are the same when the
+   forms are equal, two record bands overlap when their forms differ by a constant smaller
+   than the lengths.  Accesses whose forms differ in their variable part are not compared
+   (P6 separates them by facts this check does not repeat), nor are operations against loops
+   and calls of the same scope (barriers, or packed by their footprints); both are counted.
+   Times are compared where their difference is a literal (the same segment base). *)
+
+type c6_report = { mutable ordered : int; mutable not_compared : int; mutable c6_open : string list }
+
+let c6_durations : (S.op -> int) option ref = ref None
+
+let c6_order (rep : c6_report) (where : string) (asc : prog) (listing : S.prog) : unit =
+  match !c6_durations with
+  | None -> ()
+  | Some dur ->
+      let rec scope (asc : prog) (listing : S.prog) =
+        (* the listing's operations by key, in occurrence order *)
+        let by_key : (string, S.op Queue.t) Hashtbl.t = Hashtbl.create 64 in
+        let lcontrols = ref [] in
+        List.iter (fun it -> match it with
+          | S.Op ({ S.kind = S.RequestAncilla n; S.sites = [ site ]; _ } as o) ->
+              let k = "request:ancilla:" ^ ck site.S.sidx ^ ":"
+                      ^ (match site.S.shi with Some h -> ck h | None -> "") ^ "+" ^ ck n in
+              let q = match Hashtbl.find_opt by_key k with
+                | Some q -> q | None -> let q = Queue.create () in Hashtbl.replace by_key k q; q in
+              Queue.add o q
+          | S.Op o -> (match (try listing_key o with Changed _ -> None) with
+              | Some k ->
+                  let q = match Hashtbl.find_opt by_key k with
+                    | Some q -> q | None -> let q = Queue.create () in Hashtbl.replace by_key k q; q in
+                  Queue.add o q
+              | None -> ())
+          | (S.ForRange _ | S.Guard _ | S.Case _) as c -> lcontrols := c :: !lcontrols
+          | _ -> ()) (s_items listing);
+        (* per cell (signature, offset): the latest ends of earlier writes and of earlier reads,
+           kept as the ends no other end provably follows *)
+        let cells : (string * int, idx list * idx list) Hashtbl.t = Hashtbl.create 256 in
+        let add_end (l : idx list) (e : idx) : idx list =
+          if List.exists (fun x -> match Sysc_listing.lit_diff x e with Some d -> d >= 0 | None -> false) l then l
+          else e :: List.filter (fun x -> match Sysc_listing.lit_diff e x with Some d -> d < 0 | None -> true) l in
+        let access (o : S.op) : (string * int * int * bool) list =
+          let form e = Sysc_lin.exact (fold e) in
+          let key sp (t, c) = sp ^ ":" ^ String.concat "+" (List.map (fun (v, k) -> string_of_int k ^ "*" ^ v) t), c in
+          let site (s : S.site) =
+            let sp = match s.S.sreg with S.RData -> "data" | _ -> "ancilla" in
+            let k, c = key sp (form s.S.sidx) in
+            let n = match s.S.shi with
+              | Some h -> (match Sysc_listing.lit_diff h s.S.sidx with Some d -> d + 1 | None -> 1)
+              | None -> 1 in
+            (k, c, c + n, true) in
+          let band write (b : S.rec_band) =
+            let sp = match b.S.rreg with S.CSyn | S.CSeam -> "syndrome" | S.CRec | S.CScratch -> "c"
+                                     | S.CSrc r -> "source " ^ Qppm_ast.creg_pretty r in
+            let k, c = key sp (form b.S.rbase) in
+            match fold b.S.rlen with
+            | Lit n -> Some (k, c, c + n, write)
+            | _ -> None in
+          (* a record parity reads its family's bands, member by member (its `reads` is a hull,
+             kept for bounds only) *)
+          let reads = match o.S.kind with
+            | S.ParityRecord (v, n, _, bd, _) ->
+                (match fold n with
+                 | Lit k when k <= 64 ->
+                     List.concat_map (fun i -> List.map (fun (b : S.rec_band) ->
+                       let at e = fold (subst_idx [ (v, Lit i) ] e) in
+                       { b with S.rbase = at b.S.rbase; rlen = at b.S.rlen }) bd) (List.init k Fun.id)
+                 | _ -> rep.not_compared <- rep.not_compared + 1; [])
+            | _ -> o.S.reads in
+          List.map site (o.S.sites @ o.S.work)
+          @ List.filter_map (band true) o.S.writes
+          @ List.filter_map (band (match o.S.kind with S.DecodeSyndrome _ | S.DecodeSyndromeInput _ -> true | _ -> false)) reads in
+        (* a time no earlier than another: by their literal difference, else by the prover *)
+        let after (start : idx) (e : idx) : bool option =
+          match Sysc_listing.lit_diff start e with
+          | Some d -> Some (d >= 0)
+          | None -> if Sysc_prove.geq start e then Some true else None in
+        let check (what : string) (starts : idx list) (sig_, lo, hi, write) =
+          if hi - lo > 65536 then rep.not_compared <- rep.not_compared + 1 else
+          for c = lo to hi - 1 do
+            let w, r = Option.value ~default:([], []) (Hashtbl.find_opt cells (sig_, c)) in
+            List.iter (fun e -> List.iter (fun start ->
+              match after start e with
+              | Some true -> rep.ordered <- rep.ordered + 1
+              | Some false ->
+                  rep.c6_open <- Printf.sprintf "%s: `%s` starts before an earlier operation on %s[%d] ends (at %s, end %s)"
+                      where what sig_ c (pp (fold start)) (pp (fold e)) :: rep.c6_open
+              | None -> rep.not_compared <- rep.not_compared + 1) starts) (if write then w @ r else w)
+          done in
+        let record (ends : idx list) (sig_, lo, hi, write) =
+          if hi - lo <= 65536 then
+            for c = lo to hi - 1 do
+              let w, r = Option.value ~default:([], []) (Hashtbl.find_opt cells (sig_, c)) in
+              Hashtbl.replace cells (sig_, c)
+                (if write then (List.fold_left add_end w ends, r) else (w, List.fold_left add_end r ends))
+            done in
+        (* A control statement of the listing as one item: the qubits and records its body
+           names without a binder of its own, from its first start to its last end; None when
+           a time inside depends on a binder or a call hides its footprint. *)
+        let rec extent (binders : string list) (x : S.prog)
+            : (((string * int * int * bool) * idx * idx) list) option =
+          let free e = not (List.exists (fun b -> List.mem b binders) (Sysc_ir.expr_vars e)) in
+          let join a b = match a, b with
+            | Some x, Some y -> Some (x @ y)
+            | _ -> None in
+          match x with
+          | S.Skip -> Some []
+          | S.Op o ->
+              if not (free o.S.at) then None
+              else
+                let o' = { o with S.sites = List.filter (fun (s : S.site) -> free s.S.sidx) o.S.sites
+                                ; work = List.filter (fun (s : S.site) -> free s.S.sidx) o.S.work
+                                ; writes = List.filter (fun (b : S.rec_band) -> free b.S.rbase && free b.S.rlen) o.S.writes
+                                ; reads = List.filter (fun (b : S.rec_band) -> free b.S.rbase && free b.S.rlen) o.S.reads } in
+                let accs = match o.S.kind with
+                  | S.ParityRecord _ -> List.filter (fun (_, _, _, w) -> w) (access o')
+                  | _ -> access o' in
+                let e = fold (Add (o.S.at, Lit (dur o))) in
+                Some (List.map (fun a -> (a, o.S.at, e)) accs)
+          | S.Seq _ -> List.fold_left (fun acc it -> join acc (extent binders it)) (Some []) (s_items x)
+          | S.ForRange (v, lo, hi, per, b) ->
+              if S.declared_step v per || not (free per) then None else
+              (match extent (v :: binders) b with
+               | Some l ->
+                   (* an access of trip 0 at its time; of the last trip, a tail of periods later *)
+                   let tail = fold (Mul (Sub (Sub (hi, lo), Lit 1), per)) in
+                   Some (List.map (fun (a, st, e) -> (a, st, fold (Add (e, tail)))) l)
+               | None -> None)
+          | S.Guard (_, b) -> extent binders b
+          | S.Case (_, arms) -> List.fold_left (fun acc (_, b) -> join acc (extent binders b)) (Some []) arms
+          | S.Call _ -> None in
+        let lctl = ref (List.rev !lcontrols) in
+        List.iter (fun it -> match it with
+          | Op x ->
+              (match (match x with
+                      | ReqA (b, n, _) -> Some (request_key b n)
+                      | _ -> (try asc_key x with Changed _ -> None)) with
+               | None -> ()
+               | Some k ->
+                   match Hashtbl.find_opt by_key k with
+                   | Some q when not (Queue.is_empty q) ->
+                       let o = Queue.pop q in
+                       let start = o.S.at and finish = fold (Add (o.S.at, Lit (dur o))) in
+                       List.iter (fun acc -> check k [ start ] acc; record [ finish ] acc) (access o)
+                   | _ -> ())
+          | For _ | Guard _ | Cases _ ->
+              (* the next control statement of the listing with its shape (P6's own loops, the
+                 batches of a request and the 0/1-trip wrappers, are passed over) *)
+              let fits (x : S.prog) = match it, x with
+                | For (v, lo, hi, _), S.ForRange (v', lo', hi', _, _) -> v = v' && same lo lo' && same hi hi'
+                | Guard _, S.Guard _ -> true
+                | Cases (_, alts), S.Case (_, arms) -> List.length alts = List.length arms
+                | _ -> false in
+              let rec find = function
+                | [] -> None
+                | x :: rest -> if fits x then Some (x, rest) else find rest in
+              (match find !lctl with
+               | Some (x, rest) ->
+                   lctl := rest;
+                   (match extent [] x with
+                    | Some l ->
+                        (* every access first against what came before, then recorded *)
+                        List.iter (fun (acc, st, _) -> check "an operation of a loop or guard" [ st ] acc) l;
+                        List.iter (fun (acc, _, e) -> record [ e ] acc) l
+                    | None -> rep.not_compared <- rep.not_compared + 1);
+                   (match it, x with
+                    | For (_, _, _, b), S.ForRange (_, _, _, _, lb) | Guard (_, b), S.Guard (_, lb) -> scope b lb
+                    | Cases (_, alts), S.Case (_, arms) -> List.iter2 (fun (_, b) (_, lb) -> scope b lb) alts arms
+                    | _ -> ())
+               | None -> rep.not_compared <- rep.not_compared + 1)
+          | _ -> ()) (items asc) in
+      scope asc listing
+
+let c6_report = { ordered = 0; not_compared = 0; c6_open = [] }
+
 let rec k6 ~(recursive : string -> bool) (where : string) (asc : prog) (listing : S.prog) : unit =
+  k6_scope ~recursive where asc listing;
+  let before = List.length c6_report.c6_open in
+  c6_order c6_report where asc listing;
+  match c6_report.c6_open with
+  | m :: _ when List.length c6_report.c6_open > before -> changed "%s" m
+  | _ -> ()
+
+and k6_scope ~(recursive : string -> bool) (where : string) (asc : prog) (listing : S.prog) : unit =
   let need : (string, int) Hashtbl.t = Hashtbl.create 64 in
   let bump t k d = Hashtbl.replace t k (d + Option.value ~default:0 (Hashtbl.find_opt t k)) in
   (* the ASC's operations and calls, and its control statements in order *)
@@ -305,7 +495,7 @@ let rec k6 ~(recursive : string -> bool) (where : string) (asc : prog) (listing 
     | S.ForRange (v, lo, hi, _, body) ->
         (match !controls with
          | For (v', lo', hi', b) :: rest when v = v' && same lo lo' && same hi hi' ->
-             controls := rest; k6 ~recursive where b body
+             controls := rest; k6_scope ~recursive where b body
          | _ when batch it <> None -> batches := Option.get (batch it) :: !batches
          | _ -> match wrapped_op it with
            | Some k -> Hashtbl.replace wrapped k ()
@@ -313,13 +503,13 @@ let rec k6 ~(recursive : string -> bool) (where : string) (asc : prog) (listing 
     | S.Guard (bs, body) ->
         (match !controls with
          | Guard (bs', b) :: rest when List.map band_key bs = List.map bkey bs' ->
-             controls := rest; k6 ~recursive where b body
+             controls := rest; k6_scope ~recursive where b body
          | _ -> changed "%s: the listing has a guard the allocated program does not have there" where)
     | S.Case (sel, arms) ->
         (match !controls with
          | Cases (sel', alts) :: rest when same sel sel' && List.map fst arms = List.map fst alts ->
              controls := rest;
-             List.iter2 (fun (_, body) (_, b) -> k6 ~recursive where b body) arms alts
+             List.iter2 (fun (_, body) (_, b) -> k6_scope ~recursive where b body) arms alts
          | For (v1, l1, p1, b1) :: For (v2, l2, p2, b2) :: rest when fold l1 = Lit 0 && fold l2 = Lit 0 ->
              (* two exclusive presences `[x >= 1]` and `[x = 0]`, as a dispatch on `[x >= 1]` *)
              let pos, zero = match presence p1, presence p2 with
@@ -330,8 +520,8 @@ let rec k6 ~(recursive : string -> bool) (where : string) (asc : prog) (listing 
              if not (same sel pp_) then changed "%s: a dispatch does not select on the presence its loops had" where;
              controls := rest;
              List.iter (fun (j, body) ->
-               if j = 1 then k6 ~recursive where (Sysc_opt.subst_prog [ (vp, Lit 0) ] bp) body
-               else if j = 0 then k6 ~recursive where (Sysc_opt.subst_prog [ (vz, Lit 0) ] bz) body
+               if j = 1 then k6_scope ~recursive where (Sysc_opt.subst_prog [ (vp, Lit 0) ] bp) body
+               else if j = 0 then k6_scope ~recursive where (Sysc_opt.subst_prog [ (vz, Lit 0) ] bz) body
                else changed "%s: a presence dispatch has an arm %d" where j) arms
          | _ -> changed "%s: the listing has a dispatch the allocated program does not have there" where) in
   List.iter take (s_items listing);
@@ -415,7 +605,10 @@ let c5 ~(helper_width : int) ~(width_of : string -> idx option) ~(formals_of : s
   (* e <= s, or one of the two candidates is absent *)
   let attempt () =
     fun (e, pe) (s, ps) ->
-      Sysc_prove.geq ~ctx:!ctx s e
+      (* every truncated subtraction kept as a natural atom first: positivity is then often
+         visible monomial by monomial, before exact differences hide it *)
+      Sysc_lin.geq s e
+      || Sysc_prove.geq ~ctx:!ctx s e
       || (not (fold pe = Lit 1 && fold ps = Lit 1)
           && Sysc_prove.equal ~ctx:!ctx (Mul (Mul (pe, ps), Sub (e, s))) (Lit 0)) in
   (* plainly, then with the costly facts (powers of two, products of facts) *)
