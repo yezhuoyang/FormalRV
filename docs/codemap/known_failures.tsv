@@ -1,0 +1,84 @@
+module	failing_since	first_error
+FormalRV.Arithmetic.Corpus.CorpusArithModMult	2026-10-02	FormalRV/Arithmetic/Corpus/CorpusArithModMult.lean:36: qparmspec_defs: FormalRV/Arithmetic/ModMult/modmult.prog REFUSED — `if` without `then`: if y
+FormalRV.Arithmetic.Corpus.CorpusArithResourceModExp	2026-10-02	FormalRV/Arithmetic/Corpus/CorpusArithResourceModExp.lean:341: Ambiguous term
+FormalRV.Arithmetic.Corpus.CorpusArithResourceSmall	2026-10-02	FormalRV/Arithmetic/Corpus/CorpusArithResourceSmall.lean:118: qparmspec_defs: FormalRV/Arithmetic/ModMult/modmult.prog REFUSED — `if` without `then`: if y
+FormalRV.Audit.Semantic.Shared.Composition.SpecSatWeld	2026-10-02	FormalRV/Audit/Semantic/Shared/Composition/SpecSatWeld.lean:59: Type mismatch
+FormalRV.Audit.Vanilla.Resource.Logical.SystemBounds.PPMCountSym	2026-10-02	FormalRV/Audit/Vanilla/Resource/Logical/SystemBounds/PPMCountSym.lean:679: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+FormalRV.Audit.Vanilla.Resource.System.ShorSysObligations	2026-10-02	FormalRV/Audit/Vanilla/Resource/System/ShorSysObligations.lean:34: sys_def: FormalRV/Examples/Shor/Shor.sysprog REFUSED — instruction must begin with `@`: `codes:`
+FormalRV.Compile.RecursiveChoiceBounds	2026-10-02	FormalRV/Compile/RecursiveChoiceBounds.lean:12: `FormalRV.Compile.ReservationTraversal.Window.widen` has already been declared
+FormalRV.Compile.SelectorSyntaxComparison	2026-10-02	FormalRV/Compile/SelectorSyntaxComparison.lean:22: Alternative `src` has not been provided
+FormalRV.Descent.CallInv	2026-10-02	FormalRV/Descent/CallInv.lean:335: 'show' tactic failed, pattern
+FormalRV.Examples.CallSummaries.Audit	2026-10-02	FormalRV/Examples/CallSummaries/Audit.lean:11: no such `.prog` file: tried `FormalRV/Examples/CallSummaries/Before/data_family.qppm` and `FormalRV/Examples/FormalRV/Examples/CallSummaries/Before/data_family.
+FormalRV.Examples.CodeSelection.Audit	2026-10-02	FormalRV/Examples/CodeSelection/Audit.lean:8: no such file or directory (error code: 4294963238)
+FormalRV.Examples.CompilerExport.CheckedDescendingNested	2026-10-02	FormalRV/Examples/CompilerExport/CheckedDescendingNested.lean:27: Type mismatch
+FormalRV.Examples.CompilerExport.CheckedDescendingReturn	2026-10-02	FormalRV/Examples/CompilerExport/CheckedDescendingReturn.lean:28: Type mismatch
+FormalRV.Examples.CompilerExport.GeneratedChoiceRecordContext	2026-10-02	FormalRV/Examples/CompilerExport/GeneratedChoiceRecordContext.lean:27: Type mismatch
+FormalRV.Examples.CompilerExport.GeneratedDescendingResources	2026-10-02	FormalRV/Examples/CompilerExport/GeneratedDescendingResources.lean:28: Type mismatch
+FormalRV.Examples.CompilerExport.GeneratedEmbeddedRecordContext	2026-10-02	FormalRV/Examples/CompilerExport/GeneratedEmbeddedRecordContext.lean:27: Type mismatch
+FormalRV.Examples.CompilerExport.GeneratedGuardedRecordContext	2026-10-02	FormalRV/Examples/CompilerExport/GeneratedGuardedRecordContext.lean:27: Type mismatch
+FormalRV.Examples.CompilerExport.GeneratedRecordContext	2026-10-02	FormalRV/Examples/CompilerExport/GeneratedRecordContext.lean:27: Type mismatch
+FormalRV.Examples.CompilerExport.GeneratedRecursiveDispatch	2026-10-02	FormalRV/Examples/CompilerExport/GeneratedRecursiveDispatch.lean:27: Type mismatch
+FormalRV.Examples.CompilerExport.GeneratedRecursiveJoins	2026-10-02	FormalRV/Examples/CompilerExport/GeneratedRecursiveJoins.lean:27: Type mismatch
+FormalRV.Examples.CompilerExport.GeneratedRecursiveLoopBody	2026-10-02	FormalRV/Examples/CompilerExport/GeneratedRecursiveLoopBody.lean:27: Type mismatch
+FormalRV.Examples.CompilerExport.GeneratedRecursiveLoopReturn	2026-10-02	FormalRV/Examples/CompilerExport/GeneratedRecursiveLoopReturn.lean:27: Type mismatch
+FormalRV.Examples.CompilerExport.LoopChoiceContinuationChecks	2026-10-02	FormalRV/Examples/CompilerExport/LoopChoiceContinuationChecks.lean:28: Type mismatch
+FormalRV.Examples.CompilerExport.LoopContinuationChecks	2026-10-02	FormalRV/Examples/CompilerExport/LoopContinuationChecks.lean:28: Type mismatch
+FormalRV.Examples.CompilerExport.NativeLoweringPlanChecks	2026-10-02	FormalRV/Examples/CompilerExport/NativeLoweringPlanChecks.lean:31: unsolved goals
+FormalRV.Examples.CompilerExport.NativePlanRecordControls	2026-10-02	FormalRV/Examples/CompilerExport/NativePlanRecordControls.lean:28: Missing cases:
+FormalRV.Examples.CompilerExport.NestedIndexedRecordSelectors	2026-10-02	FormalRV/Examples/CompilerExport/NestedIndexedRecordSelectors.lean:27: Type mismatch
+FormalRV.Examples.CompilerExport.NestedRecordSummaries	2026-10-02	FormalRV/Examples/CompilerExport/NestedRecordSummaries.lean:27: Type mismatch
+FormalRV.Examples.CompilerExport.RankedLookupCalls	2026-10-02	FormalRV/Examples/CompilerExport/RankedLookupCalls.lean:20: Type mismatch
+FormalRV.Examples.CompilerExport.RecursiveResourceExamples	2026-10-02	FormalRV/Examples/CompilerExport/RecursiveResourceExamples.lean:16: Not a definitional equality: the left-hand side
+FormalRV.Examples.CompilerExport.SurgeryResourceCertificate	2026-10-02	FormalRV/Examples/CompilerExport/SurgeryResourceCertificate.lean:44: Tactic `decide` proved that the proposition
+FormalRV.Examples.ContractedExtraction.Audit	2026-10-02	FormalRV/Examples/ContractedExtraction/Audit.lean:38: Tactic `decide` proved that the proposition
+FormalRV.Examples.ControlScope.Rotation	2026-10-02	(no error line found)
+FormalRV.Examples.DJ.ArtifactIsTheCompilation	2026-10-02	FormalRV/Examples/DJ/ArtifactIsTheCompilation.lean:46: Tactic `decide` proved that the proposition
+FormalRV.Examples.DeliveryPorts.FactoryAudit	2026-10-02	FormalRV/Examples/DeliveryPorts/FactoryAudit.lean:17: Tactic `decide` proved that the proposition
+FormalRV.Examples.DeliveryPorts.ServicePortsAudit	2026-10-02	FormalRV/Examples/DeliveryPorts/ServicePortsAudit.lean:18: Tactic `decide` proved that the proposition
+FormalRV.Examples.GlobalCapacity.LookupSource	2026-10-02	(no error line found)
+FormalRV.Examples.GlobalCapacity.LookupText	2026-10-02	FormalRV/Examples/GlobalCapacity/LookupText.lean:10: no such file or directory (error code: 4294963238)
+FormalRV.Examples.GlobalCapacity.OriginalLookupExampleScope	2026-10-02	(no error line found)
+FormalRV.Examples.GlobalCapacity.OriginalLookupScope	2026-10-02	(no error line found)
+FormalRV.Examples.GlobalCapacity.Renamed	2026-10-02	(no error line found)
+FormalRV.Examples.Grover.ArtifactIsTheCompilation	2026-10-02	FormalRV/Examples/Grover/ArtifactIsTheCompilation.lean:46: Tactic `decide` proved that the proposition
+FormalRV.Examples.PauliCond.Resource	2026-10-02	FormalRV/Examples/PauliCond/Resource.lean:46: Unknown constant `FormalRV.QParamSpec.Basis.PopcountCostBasis.toN_natCast`
+FormalRV.Examples.Primer.NparHPin	2026-10-02	FormalRV/Examples/Primer/NparHPin.lean:125: Not a definitional equality: the left-hand side
+FormalRV.Examples.QParamPPM.ZZResourceCertificate	2026-10-02	FormalRV/Examples/QParamPPM/ZZResourceCertificate.lean:25: Tactic `decide` proved that the proposition
+FormalRV.Examples.RecursionAdmission.Helper	2026-10-02	(no error line found)
+FormalRV.Examples.ResourceComposition.MultiLogical	2026-10-02	(no error line found)
+FormalRV.Examples.ResourceComposition.Recursive	2026-10-02	(no error line found)
+FormalRV.Examples.ResourceComposition.Table	2026-10-02	(no error line found)
+FormalRV.Examples.Shor.OutcomeCompilationBudget	2026-10-02	FormalRV/Examples/Shor/OutcomeCompilationBudget.lean:32: Not a definitional equality: the left-hand side
+FormalRV.Examples.SourceNormalization.Nested	2026-10-02	FormalRV/Examples/SourceNormalization/Nested.lean:288: Tactic `rfl` failed: The left-hand side
+FormalRV.Examples.SourceNormalization.Shadowed	2026-10-02	FormalRV/Examples/SourceNormalization/Shadowed.lean:224: Tactic `rfl` failed: The left-hand side
+FormalRV.Examples.SourcePasses.ArtifactAudit	2026-10-02	FormalRV/Examples/SourcePasses/ArtifactAudit.lean:12: no such file or directory (error code: 4294963238)
+FormalRV.Examples.SourcePasses.Audit	2026-10-02	FormalRV/Examples/SourcePasses/Audit.lean:12: no such `.prog` file: tried `FormalRV/Examples/SourcePasses/Before/duplicate_formals.qppm` and `FormalRV/Examples/FormalRV/Examples/SourcePasses/Before/duplicat
+FormalRV.Examples.SystemDemos.Proof	2026-10-02	FormalRV/Examples/SystemResources/GadgetLoop.lean:15: Tactic `decide` proved that the proposition
+FormalRV.Examples.SystemDemos.ResourceControls	2026-10-02	FormalRV/Examples/SystemDemos/ResourceControls.lean:81: Application type mismatch: The argument
+FormalRV.Examples.SystemResources.GadgetLoop	2026-10-02	FormalRV/Examples/SystemResources/GadgetLoop.lean:15: Tactic `decide` proved that the proposition
+FormalRV.Examples.SystemResources.LoopMerge	2026-10-02	FormalRV/Examples/SystemResources/LoopMerge.lean:15: Tactic `decide` proved that the proposition
+FormalRV.Examples.SystemResources.Pauli	2026-10-02	FormalRV/Examples/SystemResources/PauliCall.lean:15: Tactic `decide` proved that the proposition
+FormalRV.Examples.SystemResources.PauliCall	2026-10-02	FormalRV/Examples/SystemResources/PauliCall.lean:15: Tactic `decide` proved that the proposition
+FormalRV.Examples.SystemResources.PauliCond	2026-10-02	FormalRV/Examples/SystemResources/PauliCond.lean:15: Tactic `decide` proved that the proposition
+FormalRV.Examples.SystemResources.PauliLoop	2026-10-02	FormalRV/Examples/SystemResources/PauliLoop.lean:15: Tactic `decide` proved that the proposition
+FormalRV.Examples.SystemResources.PauliSeq	2026-10-02	FormalRV/Examples/SystemResources/PauliSeq.lean:15: Tactic `decide` proved that the proposition
+FormalRV.Examples.SystemResources.Readout	2026-10-02	FormalRV/Examples/SystemResources/Readout.lean:15: Tactic `decide` proved that the proposition
+FormalRV.PPM.Proofs.PPMSyntaxPins	2026-10-02	FormalRV/PPM/Proofs/PPMSyntaxPins.lean:295: Tactic `decide` proved that the proposition
+FormalRV.QEC.Kernel.Bridge	2026-10-02	FormalRV/QEC/Kernel/Bridge.lean:67: Alternative `frame` has not been provided
+FormalRV.QEC.Kernel.MagicWeld	2026-10-02	FormalRV/QEC/Kernel/MagicWeld.lean:128: Missing cases:
+FormalRV.QEC.Kernel.Refinement	2026-10-02	FormalRV/QEC/Kernel/Refinement.lean:56: Missing cases:
+FormalRV.QEC.Parametric.RenderCheck	2026-10-02	FormalRV/QEC/Parametric/RenderCheck.lean:74: Not a definitional equality: the left-hand side
+FormalRV.QParam.Ex2_Adder	2026-10-02	FormalRV/QParam/Ex2_Adder.lean:211: could not synthesize default value for parameter 'hr' using tactics
+FormalRV.QParam.Ex3_MeasUncompute	2026-10-02	FormalRV/QParam/Ex3_MeasUncompute.lean:461: unsolved goals
+FormalRV.QParam.Ex4_CtrlInvEmbed	2026-10-02	FormalRV/QParam/Ex4_CtrlInvEmbed.lean:430: Unknown identifier `invFreeBody`
+FormalRV.QParam.Ex5_CallCapture	2026-10-02	FormalRV/QParam/Ex5_CallCapture.lean:104: could not synthesize default value for parameter 'hr' using tactics
+FormalRV.QParam.ExD_CtrlEmbedIte	2026-10-02	FormalRV/QParam/ExD_CtrlEmbedIte.lean:641: Application type mismatch: The argument
+FormalRV.QParamSpec.ParserCheck	2026-10-02	FormalRV/QParamSpec/ParserCheck.lean:179: ⚠⚠ .prog ACCEPTANCE FAILED:
+FormalRV.Shor.Program.CostSymFast	2026-10-02	FormalRV/Shor/Program/CostSymFast.lean:75: Alternative `ifLt` has not been provided
+FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.ReadCellLowering	2026-10-02	FormalRV/Shor/ProgramAdapters/GE2021/IdealQFT/ReadCellLowering.lean:130: Not a definitional equality: the left-hand side
+FormalRV.Shor.ProgramAdapters.GE2021.LoopLeafSemantics	2026-10-02	FormalRV/Shor/ProgramAdapters/GE2021/LoopLeafSemantics.lean:54: Unknown constant `FormalRV.Shor.ProgramAdapters.GE2021UnlookupMeasuredRelease.measStep_c_equiv_measBitUncompute_of_equiv`
+FormalRV.Shor.ProgramAdapters.GE2021.StraightLineLeafSemantics	2026-10-02	FormalRV/Shor/ProgramAdapters/GE2021/StraightLineLeafSemantics.lean:243: Unknown identifier `FormalRV.Shor.ProgramAdapters.GE2021QROMLeafBridge.gateShift_zero`
+FormalRV.Shor.ProgramAdapters.GE2021.Unlookup.SweepDeferral	2026-10-02	FormalRV/Shor/ProgramAdapters/GE2021/Unlookup/SweepDeferral.lean:170: Type mismatch
+FormalRV.Shor.ProgramAdapters.Semantics.Pair.CircPairFragment	2026-10-02	FormalRV/Shor/ProgramAdapters/Semantics/Pair/CircPairFragment.lean:149: Type mismatch
+FormalRV.System.ShorSchedule	2026-10-02	FormalRV/System/ShorSchedule.lean:329: Function expected at
+FormalRV.System.SurfacePPMListing	2026-10-02	FormalRV/System/SurfacePPMListing.lean:57: Unknown constant `FormalRV.System.SysProg.SysOpKind.transit`

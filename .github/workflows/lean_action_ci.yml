@@ -92,6 +92,14 @@ jobs:
           # at 2 workers (2 x 8 GB) — default (~4 on a 4-vCPU runner) can exceed RAM
           # when several monolith modules build simultaneously.
           LEAN_NUM_THREADS: 2
+      # The default target is the core only (target split of 2026-10-03): the language stack, the
+      # compiler proofs, Shor, Arithmetic and QEC. Examples and the paper audits are the aggregators
+      # under FormalRV/Targets/; `FormalRV.Targets.All` is what `lake build` built before the split.
+      # The steps below re-elaborate example and audit modules, so they need this full build first.
+      - name: Examples and paper audits (FormalRV.Targets.All)
+        env:
+          LEAN_NUM_THREADS: 2
+        run: lake build FormalRV.Targets.All
       - name: Machine unit parser and all example specification readback
         env:
           LEAN_NUM_THREADS: 2
@@ -146,25 +154,11 @@ jobs:
       # state that some other file does not exist.
       - name: one grammar (no legacy dialect in Exercise/programs)
         run: python3 scripts/check_one_grammar.py
-      # ★★ THE `.sysprog` RAIL.  `FormalRV.lean` imports both modules now, so `lake build` reaches
-      # them — but `lake build` CANNOT RE-CHECK them, for exactly the reason the two `.prog` steps
-      # above exist: their real inputs are `FormalRV/System/Exercises/*.sysprog`, and a listing is
-      # neither a source hash Lake tracks nor an import, so an edited artifact REPLAYS a stale green
-      # olean. Both files carry the warning in their own headers ("THE STALENESS TRAP"), and it has
-      # already bitten once in this tree: `#sys_roundtrip` on `PhysExtraction_d3.sysprog` was red
-      # against the working text while `lake build` reported the module green from cache.
-      # ⇒ These run AFTER lean-action on purpose: the build populates the deps, this re-elaborates
-      #   the two modules whose input lake cannot see.
-      #
-      # ExampleCorpus: every listing PARSES and re-prints CHARACTER-FOR-CHARACTER (`#sys_roundtrip`,
-      # nine listings), and all nine bind as terms.
-      - name: .sysprog round-trips (listings re-print character-for-character; cache-proof)
-        run: lake env lean FormalRV/QParamSys/ExampleCorpus.lean
-      # Pins: `#sys_resource` on all nine — resolves every call, counts, and REFUSES a `resource`,
-      # `spec` or `machine` key that disagrees with the walk, a gadget span that under-declares its
-      # body, a demand that exceeds the supply, or a live logical qubit left without idle extraction.
-      - name: .sysprog resource/spec/machine obligation (cache-proof)
-        run: lake env lean FormalRV/QParamSpecSys/Pins.lean
+      # Two `.sysprog` steps were removed here on 2026-10-03: they ran
+      # FormalRV/QParamSys/ExampleCorpus.lean and FormalRV/QParamSpecSys/Pins.lean, which no longer
+      # exist. The `.sysprog` corpus is re-checked by the steps below and by the VM checkers; a
+      # cache-proof round-trip and resource-pin step for the current corpus is an open item
+      # (docs/maintenance/REPO_CLEANUP_PLAN_2026-10-02.md, phase 6).
       # ⚠⚠ Laws: the ONLY place `tightAt` is ever evaluated — the parallelism obligation, its
       # satisfiability control, and the `delayBy` negative control.  It was outside the build graph
       # AND outside CI while its own header claimed both spellings were here.  A `.sysprog` edit

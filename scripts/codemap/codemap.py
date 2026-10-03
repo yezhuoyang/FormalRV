@@ -197,6 +197,19 @@ class PatternSet:
         return out
 
 
+def known_failures():
+    """docs/codemap/known_failures.tsv, written by record_build.py from the last full lake build."""
+    path = os.path.join(CURATED, "known_failures.tsv")
+    if not os.path.exists(path):
+        return {}
+    out = {}
+    for line in open(path, encoding="utf-8").read().splitlines()[1:]:
+        parts = line.split("	")
+        if len(parts) >= 3:
+            out[parts[0]] = (parts[1], parts[2])
+    return out
+
+
 def load_curated(name):
     path = os.path.join(CURATED, name)
     if not os.path.exists(path):
@@ -277,13 +290,24 @@ def build(verbose=True):
     if os.path.exists(root_file):
         with open(root_file, encoding="utf-8") as handle:
             root_imports = IMPORT.findall(handle.read())
-    in_root, stack = set(), [m for m in root_imports if m in modules]
-    while stack:
-        current = stack.pop()
-        if current in in_root:
-            continue
-        in_root.add(current)
-        stack.extend(i for i in modules[current]["imports"] if i in modules and i not in in_root)
+    def closure(starts):
+        seen, stack = set(), [m for m in starts if m in modules]
+        while stack:
+            current = stack.pop()
+            if current in seen:
+                continue
+            seen.add(current)
+            stack.extend(i for i in modules[current]["imports"] if i in modules and i not in seen)
+        return seen
+
+    in_root = closure(root_imports)
+    # Build targets: the default (core) root, and the aggregators FormalRV/Targets/*.lean.
+    targets = {}
+    for name in sorted(modules):
+        if name.startswith("FormalRV.Targets.") and name != "FormalRV.Targets.All":
+            for member in closure([name]) - in_root:
+                targets.setdefault(member, []).append(name.rsplit(".", 1)[1])
+    in_full = closure(["FormalRV.Targets.All"]) | in_root
 
     edges = [(src, dst) for src, info in modules.items() for dst in info["imports"] if dst in modules]
     importers = {}
@@ -331,7 +355,7 @@ def build(verbose=True):
     db = sqlite3.connect(temporary)
     db.executescript("""
         create table modules(module text primary key, path text, component text, status text, tracked int, git text,
-            in_root_build int, root_import int, importers int, imports int, external_refs int, lines int, decls int,
+            in_root_build int, in_full_build int, targets text, root_import int, importers int, imports int, external_refs int, lines int, decls int,
             sorry int, axioms int, mtime text, namespace text, doc text);
         create table edges(src text, dst text);
         create table decls(name text, kind text, module text, line int);
@@ -351,10 +375,10 @@ def build(verbose=True):
         index = areas.best(info["path"])
         entry = areas.entries[index] if index is not None else {}
         rows.append((name, info["path"], entry.get("name", ""), entry.get("status", ""), info["tracked"], info["git"],
-                     int(name in in_root), int(name in root_imports), importers.get(name, 0), len(info["imports"]),
+                     int(name in in_root), int(name in in_full), " ".join(targets.get(name, [])), int(name in root_imports), importers.get(name, 0), len(info["imports"]),
                      ref_count.get(name, 0), info["lines"], info["decls"], info["sorry"], info["axioms"], info["mtime"],
                      info["namespace"], info["doc"]))
-    db.executemany("insert into modules values(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", rows)
+    db.executemany("insert into modules values(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", rows)
     db.executemany("insert into edges values(?,?)", edges)
     db.executemany("insert into decls values(?,?,?,?)", decls)
     db.executemany("insert into refs values(?,?,?)", sorted(refs))
@@ -384,7 +408,7 @@ def build(verbose=True):
     head = git_lines("rev-parse", "--short", "HEAD")
     db.executemany("insert into meta values(?,?)", [
         ("built", time.strftime("%Y-%m-%d %H:%M:%S")), ("head", head[0] if head else ""),
-        ("modules", str(len(modules))), ("in_root_build", str(len(in_root))),
+        ("modules", str(len(modules))), ("in_root_build", str(len(in_root))), ("in_full_build", str(len(in_full))),
         ("lines", str(sum(i["lines"] for i in modules.values())))])
     db.commit()
     db.close()
@@ -498,10 +522,16 @@ def q_module(target):
     else:
         alive = []
         if row["in_root_build"]:
-            alive.append("in the default `lake build` target" + (" (imported directly by FormalRV.lean)" if row["root_import"] else ""))
+            alive.append("in the default (core) `lake build` target" + (" (imported directly by FormalRV.lean)" if row["root_import"] else ""))
+        elif row["in_full_build"]:
+            alive.append("built by `lake build FormalRV.Targets.All` (targets: " + (row["targets"] or "?") + "), not by the default core target")
         else:
-            alive.append("NOT in the default build")
-        out = [f"{row['module']}  ({row['path']})",
+            alive.append("NOT in any build target: `lake build` does not check it")
+        broken = known_failures().get(row["module"])
+        out = [f"{row['module']}  ({row['path']})"]
+        if broken:
+            out.append(f"  BROKEN: failed in the last full build (failing since {broken[0]}): {broken[1]}")
+        out += [
                f"  component: {row['component'] or '(none)'}  [{row['status'] or 'unclassified'}]",
                f"  state: {'; '.join(alive)}; git {row['git']}{' tracked' if row['tracked'] else ' UNTRACKED (only copy)'}; modified {row['mtime']}",
                f"  size: {row['lines']} lines, {row['decls']} declarations, sorry outside comments {row['sorry']}, axioms {row['axioms']}; namespace {row['namespace'] or '(none)'}",
@@ -603,8 +633,10 @@ def q_search(text, kind=None, limit=20):
             break
     for row in rows:
         if row["kind"] == "module":
-            info = db.execute("select in_root_build, component, status, lines from modules where path=?", (row["ref"],)).fetchone()
-            tag = f"{'build' if info['in_root_build'] else 'off-build'}; {info['status'] or 'unclassified'}; {info['lines']} lines"
+            info = db.execute("select in_root_build, in_full_build, component, status, lines from modules where path=?", (row["ref"],)).fetchone()
+            tag = f"{'core' if info['in_root_build'] else 'full-build' if info['in_full_build'] else 'off-build'}; {info['status'] or 'unclassified'}; {info['lines']} lines"
+            if row["ref"][:-5].replace("/", ".") in known_failures():
+                tag += "; BROKEN"
             out.append(f"[module] {row['ref']}  ({tag})  {info['component']}\n    {row['hit']}")
         else:
             out.append(f"[{row['kind']}] {row['ref']}\n    {row['hit']}")
@@ -654,7 +686,7 @@ def q_stats():
     db = connect()
     meta = dict(db.execute("select key, value from meta").fetchall())
     out = [f"index built {meta.get('built')} at {meta.get('head')}: {meta.get('modules')} Lean modules, {meta.get('lines')} lines, "
-           f"{meta.get('in_root_build')} in the default build"]
+           f"{meta.get('in_root_build')} in the default (core) build, {meta.get('in_full_build')} in FormalRV.Targets.All"]
     for row in db.execute("select substr(path, 1, instr(substr(path, 10), '/') + 8) as top, count(*), sum(lines), sum(in_root_build), "
                           "sum(tracked) from modules group by top order by 2 desc"):
         out.append(f"  {row[0]:28s} {row[1]:5d} modules {row[2]:8d} lines {row[3]:5d} in build {row[4]:5d} tracked")
@@ -681,7 +713,8 @@ def q_dependents(target, limit=40):
         refs.update(r[0] for r in db.execute("select file from refs where module=?", (module,)))
         listed += db.execute("select root_import from modules where module=?", (module,)).fetchone()[0]
     db.close()
-    out = [f"{target}: {len(inside)} modules; {len(importers)} Lean modules outside import them; {listed} are listed in FormalRV.lean; "
+    broken = sorted(set(inside) & set(known_failures()))
+    out = [f"{target}: {len(inside)} modules ({len(broken)} broken in the last full build); {len(importers)} Lean modules outside import them; {listed} are listed in FormalRV.lean; "
            f"{len(refs)} non-import files name them. References built from path pieces at run time are not detected."]
     for title, items in (("importers", sorted(importers)), ("named by", sorted(refs))):
         if full:

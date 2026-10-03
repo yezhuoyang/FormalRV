@@ -117,5 +117,19 @@
   "rule": "gidney-* dirs written since 09-29 and _build_g25: kept until the lane commit, then deleted by the owner",
   "paths": "compiler/_scratch/gidney-*/**, compiler/_build_g25/**",
   "since": "2026-10-02"
+ },
+ {
+  "session": "formalrv-0e",
+  "lane": "yoked cold storage (not installed)",
+  "rule": "scratch in use: keep",
+  "paths": "compiler/_scratch/{coldstore-merged-20261003,vm-phases-20261003,p1-lean-20261003,l5-multifamily-20261003}/**",
+  "since": "2026-10-03"
+ },
+ {
+  "session": "formalrv-0e",
+  "lane": "Gidney2025 .qec validation against the verified .qppm -> .qec chain",
+  "rule": "scratch in use: keep",
+  "paths": "compiler/_scratch/g25-qec-validate-20261003/**",
+  "since": "2026-10-03"
  }
 ]

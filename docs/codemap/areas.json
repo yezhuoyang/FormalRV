@@ -1,5 +1,14 @@
 [
  {
+  "name": "Build targets",
+  "paths": "FormalRV.lean, FormalRV/Targets/**",
+  "status": "core",
+  "level": "component",
+  "purpose": "The default `lake build` target is the core only: FormalRV.lean imports the language stack, the compiler proofs, Shor, Arithmetic and QEC. FormalRV/Targets/{Examples,Gidney2025,GidneyEkera2021,CainXu2026,Vanilla,AuditShared}.lean are the aggregators of the examples and the paper audits; FormalRV/Targets/All.lean imports everything and is the full build (`lake build FormalRV.Targets.All`), used by CI and by the shared full build.",
+  "add_here": "Import a new general module from FormalRV.lean; a new example module from Targets/Examples.lean; a new audit module from its paper aggregator. A module that no target imports is not checked by any build.",
+  "entry_points": "lake build FormalRV (core); lake build FormalRV.Targets.<Paper>; lake build FormalRV.Targets.All"
+ },
+ {
   "name": "QParam: the .prog language",
   "paths": "FormalRV/QParam/**",
   "status": "core",
@@ -2027,104 +2036,5 @@
   "entry_points": "Its 'Standing rules' section and the USER DECISION entries should seed the shared knowledge base's rules and decisions tables.",
   "level": "component",
   "inventory": "docs-knowledge"
- },
- {
-  "name": "Target 1: FormalRV (default) = language stack + compiler proofs + Shor",
-  "paths": "FormalRV.lean -> imports only FormalRV/{Core,Verifier,Framework,Arithmetic,QFT,QPE,PauliRotation,PPM,QEC,QParam,QParamSpec,QParamPPM,QParamSpecPPM,QParamQEC,QParamSpecQEC,QParamSys,QParamSpecSys,Descent,Compile,Shor,System,Contract,Resource}",
-  "status": "core",
-  "purpose": "The default `lake build`. Should contain no Examples and no Audit module. Today the closure of the 440 non-Examples/Audit root imports is 1,718 modules / 516,261 lines / 23,648 s; with the 30 layering edges cut it is 1,680 / 471,996 / 21,742 s. New general theory, parsers, passes and meta-theorems go here.",
-  "add_here": "",
-  "entry_points": "Proposed per-layer aggregator modules so FormalRV.lean becomes ~25 imports instead of 745: FormalRV/Core.lean, Arithmetic.lean, QEC.lean, Descent.lean, Compile.lean, Shor.lean (none exist today; FormalRV/QParam.lean and FormalRV/QParamSpec.lean do).",
-  "level": "component",
-  "inventory": "build-cost",
-  "classify": false
- },
- {
-  "name": "Target 2: FormalRV.Examples",
-  "paths": "FormalRV/Examples.lean (exists, 103 imports) + the 271 Examples modules now listed directly in FormalRV.lean",
-  "status": "example",
-  "purpose": "Regression examples and compiler fixtures. 557 root-build modules / 148,847 lines / 17,813 s. Built on demand with `lake build FormalRV.Examples` and in a separate CI job. Should be split further so the fixture corpus is its own sub-target.",
-  "add_here": "",
-  "entry_points": "FormalRV.Examples (aggregator). Suggested sub-aggregators: FormalRV.Examples.CompilerExport (327 modules / 7,483 s, self-contained), FormalRV.Examples.GlobalCapacity (17 / 2,099 s, holds the two 6 MB NativeData modules).",
-  "level": "component",
-  "inventory": "build-cost",
-  "classify": false
- },
- {
-  "name": "Target 3: FormalRV.Audit.Gidney2025",
-  "paths": "FormalRV/Audit/Gidney2025/** (717 root-build modules)",
-  "status": "active",
-  "purpose": "Gidney 2025 paper audit: 179,194 lines / 16,213 s own; closure 1,574 modules / 27,154 s because it imports GidneyEkera2021 (57,089 lines) and Examples (44,456 lines). Owned by formalrv-0e, in flight.",
-  "add_here": "",
-  "entry_points": "No aggregator exists. Current tops reached from the root: Audit.Gidney2025.Semantic.Composition.TopNonvacuous (closure 1,311 modules).",
-  "level": "component",
-  "inventory": "build-cost",
-  "classify": false
- },
- {
-  "name": "Target 4: FormalRV.Audit.GidneyEkera2021",
-  "paths": "FormalRV/Audit/GidneyEkera2021/** (228 root-build modules)",
-  "status": "active",
-  "purpose": "Gidney-Ekera 2021 audit: 58,421 lines / 3,976 s own; closure 834 modules / 304,357 lines / 10,988 s. Depended on by both Gidney2025 and CainXu2026, so it is the shared base of the audits.",
-  "add_here": "",
-  "entry_points": "Audit.GidneyEkera2021.Semantic.Bindings.Bindings (838 dependents), Audit.GidneyEkera2021.Resource.Logical.Gadgets.{Bindings,Leaves,Composites,Loops} (~800 dependents each).",
-  "level": "component",
-  "inventory": "build-cost",
-  "classify": false
- },
- {
-  "name": "Target 5: FormalRV.Audit.CainXu2026",
-  "paths": "FormalRV/Audit/CainXu2026/** (88 root-build modules)",
-  "status": "active",
-  "purpose": "Cain-Xu 2026 audit: 31,581 lines / 2,309 s own; closure 862 modules / 11,540 s (56,935 lines of it are GidneyEkera2021).",
-  "add_here": "",
-  "entry_points": "Audit.CainXu2026.Semantic.FullState.Top.Semantic (root import, closure 860 modules).",
-  "level": "component",
-  "inventory": "build-cost",
-  "classify": false
- },
- {
-  "name": "Target 6: FormalRV.Audit.Vanilla",
-  "paths": "FormalRV/Audit/Vanilla/** (31 root-build modules)",
-  "status": "active",
-  "purpose": "Vanilla Shor audit: 29,219 lines / 2,248 s; closure 665 modules / 6,673 s. 10 of its modules (15,529 lines, incl. the 9,294-line Semantic.Composition.Proof) are imported by QParamSpec and Arithmetic.Corpus, so part of it is de facto core.",
-  "add_here": "",
-  "entry_points": "Audit.Vanilla.Semantic.Composition.{Proof,RowClose,CtrlDescend,ControlMatrixLift}.",
-  "level": "component",
-  "inventory": "build-cost",
-  "classify": false
- },
- {
-  "name": "Target 7: FormalRV.Audit.Shared (Audit/Semantic)",
-  "paths": "FormalRV/Audit/Semantic/** (24 root-build modules)",
-  "status": "active",
-  "purpose": "Cross-paper statements (shared Hoare composition, readout outcomes). Only 5,131 lines / 457 s itself, but imports all three papers (248 edges), so its closure is 1,515 modules / 25,614 s. It is the natural 'all audits' top, not a base.",
-  "add_here": "",
-  "entry_points": "Audit.Semantic.Shared.Composition.Hoare (largest closure in the repo: 1,506 modules / 477,245 lines).",
-  "level": "component",
-  "inventory": "build-cost",
-  "classify": false
- },
- {
-  "name": "Target 8: FormalRV.All",
-  "paths": "new aggregator importing targets 1-7",
-  "status": "core",
-  "purpose": "The current full build (3,702 modules / 70,401 s), for a nightly or pre-merge CI job and for the 'one lake build' shared runs.",
-  "add_here": "",
-  "entry_points": "",
-  "level": "component",
-  "inventory": "build-cost",
-  "classify": false
- },
- {
-  "name": "Kernel-check / data modules to isolate inside whichever target they stay in",
-  "paths": "FormalRV/Descent/Passes/CliffordTChecks{1,2,3}.lean; FormalRV/Examples/GlobalCapacity/*NativeData.lean, *Target.lean, LookupText.lean; FormalRV/Examples/CompilerExport/{LookupTargetFixture,AllFixtures}.lean; FormalRV/QEC/Codes/LiftedProduct/LP*BasisImport.lean",
-  "status": "generated",
-  "purpose": "Generated tables and `decide +kernel` certificate checks. Cheap in lines, expensive in time (CliffordTChecks 1,948 s / 155 lines) or bytes (NativeData 12.3 MB). They should be leaves with as few dependents as possible; the LP basis tables currently sit under QParamQEC.CodeRegistry and so under 1,000+ modules.",
-  "add_here": "",
-  "entry_points": "",
-  "level": "component",
-  "inventory": "build-cost",
-  "classify": false
  }
 ]

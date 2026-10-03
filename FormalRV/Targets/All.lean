@@ -1,0 +1,15 @@
+import FormalRV
+import FormalRV.Targets.Examples
+import FormalRV.Targets.Gidney2025
+import FormalRV.Targets.GidneyEkera2021
+import FormalRV.Targets.CainXu2026
+import FormalRV.Targets.Vanilla
+import FormalRV.Targets.AuditShared
+
+/-!
+# Build target `FormalRV.Targets.All`
+
+Everything: the default target (language stack, compiler proofs, Shor, Arithmetic, QEC), the examples and every paper audit.
+This is what `lake build` built before the target split of 2026-10-02. Use it for the shared full build and for CI:
+`lake build FormalRV.Targets.All`.
+-/

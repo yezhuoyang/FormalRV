@@ -1,0 +1,50 @@
+import FormalRV.Audit.Gidney2025.Resource.Logical.Witnesses.ResourceWitness
+import FormalRV.Audit.Gidney2025.Resource.Logical.Witnesses.ResourceWitnessAdmissible
+import FormalRV.Audit.Gidney2025.Resource.Logical.Witnesses.ResourceWitnessApproxSum
+import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.CxCascade
+import FormalRV.Audit.Gidney2025.Semantic.Preparation.GradientPrep
+import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.ModAddBackRow
+import FormalRV.Audit.Gidney2025.Semantic.Readout.Outcomes.MzOutcomes
+import FormalRV.Audit.Gidney2025.Semantic.Composition.ScatterBand
+import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop2.Composition.Unloop2RowCorrect
+import FormalRV.Audit.Gidney2025.Semantic.Cleanup.VentCorrect
+import FormalRV.Audit.Gidney2025.Semantic.Contracts.TransplantedLeafSpecs
+import FormalRV.Audit.Gidney2025.Semantic.Composition.TwoSemanticsBridge
+import FormalRV.Audit.Gidney2025.Semantic.Composition.TopNonvacuous
+import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.HoareComparePlacement
+import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Composition.HoareLoop3AddBackHandoff
+import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Composition.HoareLoop3Contract
+import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Composition.HoareLoop3CopyContract
+import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Composition.HoareLoop3CopySequence
+import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Composition.HoareLoop3InnerHandoff
+import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Composition.HoareLoop3InnerInvariant
+import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Composition.HoareLoop3LookupContract
+import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Composition.HoareLoop3Middle
+import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Composition.HoareLoop3OperandCall
+import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Composition.HoareLoop3OuterInvariant
+import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Composition.HoareLoop3Step
+import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Composition.HoareLoop3StepCall
+import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Composition.HoareLoop3StepContract
+import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Composition.HoareLoop3StepUse
+import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Composition.HoareLoop3StepWriters
+import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Locality.HoareLoop3ArithmeticFrame
+import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Locality.HoareLoop3StepFrame
+import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Readout.HoareLoop3AdderReadout
+import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.State.HoareLoop3Arithmetic
+import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.State.HoareLoop3CopyState
+import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.State.HoareLoop3LookupArithmetic
+import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.State.HoareLoop3State
+import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.State.HoareLoop3TableAgreement
+import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.HoareLoop4CompareCoherent
+import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.HoareLoop4FiveCalleeRows
+import FormalRV.Audit.Gidney2025.Semantic.Readout.Outcomes.HoareXReadoutGraphRetain
+import FormalRV.Audit.Gidney2025.Semantic.Validation.PaperPointEndToEnd
+
+/-!
+# Build target `FormalRV.Targets.Gidney2025`
+
+The Gidney 2025 paper audit: the modules of `FormalRV/Audit/Gidney2025` that `FormalRV.lean` listed before the target split of 2026-10-02,
+plus the lane's compilation and validation tops, which no aggregator imported before.
+
+Build it with `lake build FormalRV.Targets.Gidney2025`. It is part of `FormalRV.Targets.All`, not of the default target.
+-/
