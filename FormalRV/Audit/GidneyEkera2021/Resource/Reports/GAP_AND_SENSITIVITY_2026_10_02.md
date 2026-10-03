@@ -33,13 +33,20 @@ charge every operation; an omission is the paper's gap, a modelling choice of ou
 
    So the paper's 36 ms is unsubstantiated, and it is also not refuted: about two thirds of the compiled
    time has a cause on our side.
-5. **The gap moves strongly with the machine** (section 6; the sweep is still running). The
-   paper's runtime responds only to cycle time and reaction time. The compiled runtime responds weakly to
-   reaction time and noticeably to five numbers the paper never states.
+5. **The gap moves strongly with the machine** (section 6; 46 machine points, each a full recompile).
+   The paper's runtime responds only to cycle time and reaction time. The compiled runtime responds weakly
+   to reaction time and strongly to numbers the paper never states.
    - Reaction time 1 → 10 → 100 µs: the paper goes 2.7 → 5.4 → 32.3 h, the compiled program 22.9 → 23.9
      → 34.9 d. The gap is 202, 106 and 26.
    - Route latency 10 → 100 → 1,000 ns: compiled 41.0 → 23.9 → 34.7 d (non-monotone).
    - Magic-state latency 13.5 → 135 → 270 µs: compiled 21.8 → 23.9 → 28.3 d; the paper does not move.
+   - Routing bandwidth × 10 → × 1 → × 0.1: compiled 21.9 → 23.9 → 43.6 d; the paper does not move.
+   - Frame-update time 10 → 40 → 400 ns: compiled 23.2 → 23.9 → 32.9 d; the paper has no such term.
+   - Cycle time (all primitive times × 2) moves both sides alike: the gap stays at 105.
+   - 18 of the 46 points cannot keep the program's idle data alive at the listing's round (section 6.2).
+     Every machine below the idle board's demand (about 6.7 M gates in flight, 9,500 decoders,
+     0.74 TB/s of syndrome data for our 9,493 data blocks) is one of them; its compiled figure is not a
+     run time.
    - The paper-literal machine (1 µs round, every block decoded in 10 µs) gives 20.5 d, a gap of 98.
    - Our most optimistic machine gives 16.1 d. No machine tried brings the compiled figure within a
      factor of 75 of the paper's 5.05 h.
@@ -363,12 +370,13 @@ Readings:
 |---|---|---|---|
 | Reaction time (decoder latency) | linear, 59% share | −4% at × 0.1, +46% at × 10 | 202 → 106 → 26 |
 | Route latency | none beyond the round | +71% at 10 ns, +45% at 1,000 ns | 103 to 188 |
-| Routing bandwidth | none | +8.6% at × 0.5 | 106 → 115 |
+| Routing bandwidth | none | −8.5% at × 10, +8.6% at × 0.5, +26% at × 0.25, +82% at × 0.1 | 97 → 106 → 194 |
 | Magic-state latency | none in time (it sets the factory count) | −9% at × 0.1, +18% at × 2 | 97 to 125 |
-| Decoder bandwidth | none | −9.6% at × 10 | 106 → 96 |
-| Factory count | none in time | 0 at × 0.5 | unchanged |
-| Cycle time (primitive times) | linear, 41% share | pending | pending |
-| Frame-update time, decoder count | none | pending | pending |
+| Decoder bandwidth | none | −9.1% at 2,000 bits/µs, −9.6% at × 10; × 0.5 cannot keep the idle data alive | 106 → 96 |
+| Factory count | none in time | 0 at × 0.5, +21.5% at 1 factory | 106 → 129 |
+| Cycle time (all primitive times) | linear, 41% share | +39% at × 2; × 0.5 outruns the decoders | 105 (flat) |
+| Frame-update time | none | −3.1% at 10 ns, +38% at 400 ns | 103 → 146 |
+| Decoder count, parallel gates, classical and ancilla bandwidth | none | none above the idle board's demand; below it the machine cannot run (section 6.2) | not a run time |
 | Gate error rate / distance | sets d, then the cycle-bound terms | not a machine field: needs a recompile from `.qppm` at another distance | not swept |
 
 ### 6.4 What the paper's own design demands from the system
@@ -400,9 +408,10 @@ What the sweep can and cannot say about these limits today:
   of the compiled schedule (section 7, U4), and the VM does not admit this listing (U1). A compile on a
   machine with a tenth of the classical bandwidth can therefore succeed although the machine could not
   run.
-- Capacity-tightening points (decoders, classical bandwidth, parallel gates, ancilla bandwidth and routing
-  bandwidth at × 0.1 and × 0.02) are being compiled to measure where the active schedule alone starts to
-  bind.
+- The capacity-tightening points (decoders, classical bandwidth, parallel gates, ancilla bandwidth and
+  routing bandwidth at × 0.1 and × 0.02) are in section 6.2. Above the idle demand the active schedule is
+  insensitive to parallel gates, classical and ancilla bandwidth; below it the machine cannot run. The
+  active schedule alone binds at about 200,000 to 500,000 gates in flight and at a few hundred decoders.
 
 ### 6.5 A sound floor: what a finite syndrome link does to the paper's own estimate
 
