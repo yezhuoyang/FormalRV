@@ -53,7 +53,10 @@ let starts_with p s =
     clock never reads them, so they are carried verbatim and not folded into [machine]. *)
 let supply_keys : string list =
   [ "qubits"; "decoders"; "bandwidth"; "routes"; "max_parallel_gates"
-  ; "classical_data_bandwidth"; "qubit_routing_bandwidth"; "ancilla_bandwidth" ]
+  ; "classical_data_bandwidth"; "qubit_routing_bandwidth"; "ancilla_bandwidth"
+  (* Optional (owner decision 2026-10-02): the capacity on live classical bits, and the
+     rounds of syndrome history a decoder keeps per maintained block. *)
+  ; "classical_memory"; "decoder_window_rounds" ]
 
 let keys : string list =
   [ "react"; "factories"
@@ -74,7 +77,8 @@ let unit_for key =
   | "classical_data_bandwidth" | "decoder_bandwidth" | "bandwidth" -> "bits/us"
   | "qubit_routing_bandwidth" | "ancilla_bandwidth" -> "qubits/us"
   | "qubits" | "factories" | "decoders" | "routes" | "max_parallel_gates"
-  | "decoder_count" -> "total"
+  | "decoder_count" | "decoder_window_rounds" -> "total"
+  | "classical_memory" -> "bits"
   | "gate1q_ns" | "gate2q_ns" | "measure_ns" | "reset_ns"
   | "route_latency_ns" | "decoder_latency_ns" | "magic_state_latency_ns"
   | "pauli_frame_update_ns" | "transport_ns" | "ancilla_prep_ns" -> "ns"
@@ -89,13 +93,17 @@ let quantity key text =
   match words text with
   | [_] -> bad "machine: missing unit (field `%s`)" key
   | [value; unit] ->
-      if not (List.mem unit ["total"; "ns"; "us"; "bits/us"; "qubits/us"]) then
+      if not (List.mem unit ["total"; "ns"; "us"; "bits"; "bits/us"; "qubits/us"]) then
         bad "machine: unknown unit `%s` (field `%s`)" unit key;
       if unit <> expected && not (expected = "ns" && unit = "us") then
         bad "machine: wrong dimension `%s`; expected %s (field `%s`)" unit expected key;
       let n = match int_of_string_opt value with
         | Some n when n >= 0 && String.for_all (fun c -> c >= '0' && c <= '9') value -> n
         | _ -> bad "machine: expected a nonnegative decimal integer (field `%s`)" key in
+      (* A decoder works on at least one round of syndrome history; a zero window would
+         size every maintained block's buffer to nothing. *)
+      if key = "decoder_window_rounds" && n = 0 then
+        bad "machine: `decoder_window_rounds` must be positive (a decoder keeps at least one round of syndrome history)";
       if unit = "us" then begin
         if n > max_int / 1000 then bad "machine: conversion overflow (field `%s`)" key;
         n * 1000

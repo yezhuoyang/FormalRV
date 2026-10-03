@@ -1,0 +1,7 @@
+machine { qubits: 1000 total, factories: 2 total, max_parallel_gates: 40 total, decoders: 10 total, decoder_bandwidth: 20 bits/us, classical_data_bandwidth: 100 bits/us, qubit_routing_bandwidth: 50 qubits/us, ancilla_bandwidth: 200 qubits/us, gate1q_ns: 10 ns, gate2q_ns: 20 ns, measure_ns: 400 ns, reset_ns: 100 ns, route_latency_ns: 50 ns, decoder_latency_ns: 1000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 40 ns }
+
+spec factory:
+  resource { output_qubits: 9 total, workspace_qubits: 100 total, latency: 5000 ns, gates: 4 total, decoders: 2 total, classical_data_bandwidth: 10 bits/us, qubit_routing_bandwidth: 9 qubits/us }
+
+spec factory_ccz:
+  resource { output_qubits: 27 total, workspace_qubits: 150 total, latency: 5000 ns, gates: 8 total, decoders: 3 total, classical_data_bandwidth: 20 bits/us, qubit_routing_bandwidth: 27 qubits/us }

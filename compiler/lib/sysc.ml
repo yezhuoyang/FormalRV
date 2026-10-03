@@ -30,7 +30,8 @@ let machine_block (m : Sysc_machine.t) : string list =
     ; "max_parallel_gates", "max_parallel_gates"; "decoder_bandwidth", "decoder_bandwidth"
     ; "gate1q", "gate1q_ns"; "gate2q", "gate2q_ns"; "measure", "measure_ns"
     ; "request_ancilla", "reset_ns"; "transit", "route_latency_ns"; "react", "decoder_latency_ns"
-    ; "request_magic", "magic_state_latency_ns"; "pauli_frame_update", "pauli_frame_update_ns" ] in
+    ; "request_magic", "magic_state_latency_ns"; "pauli_frame_update", "pauli_frame_update_ns"
+    ; "classical_memory", "classical_memory"; "decoder_window_rounds", "decoder_window_rounds" ] in
   let fields = List.filter_map (fun (k, out) ->
     Option.map (fun v -> Printf.sprintf "%s: %d %s" out v (Machine_decl.unit_for out))
       (List.assoc_opt k m.Sysc_machine.kvs)) order in
@@ -515,10 +516,18 @@ and compile_shared ~maintain ~keep_ir ~opts ~listing_checks ~(machine : Sysc_mac
     let peaks = match Hashtbl.find_opt Sysc_schedule.last_peaks Sysc_expand.round_data with
       | Some p -> p | None -> Sysc_machine.zero_services () in
     let round = match fold span with Lit v -> v | e -> refuse "maintenance round `%s` is not a literal" (pp e) in
+    (* The syndrome history a decoder keeps for one maintained block, when the machine
+       declares its window: |S| bits per round. *)
+    let buffer = match machine.Sysc_machine.decoder_window_rounds with
+      | Some w ->
+          if per > 0 && w > max_int / per then
+            refuse "spec maintenance: buffer_bits = measure_qubits %d x decoder_window_rounds %d overflows" per w;
+          Printf.sprintf ", buffer_bits: %d bits" (per * w)
+      | None -> "" in
     [ Printf.sprintf "spec maintenance:\n  resource { block_qubits: %d total, measure_qubits: %d total, \
                      gates: %d total, decoders: 1 total, classical_data_bandwidth: %d bits/us, \
-                     ancilla_bandwidth: %d qubits/us, round: %d ns }"
-        n per (max 1 peaks.(0)) (max (Sysc_machine.rate per round) peaks.(3)) (max 1 peaks.(5)) round ] in
+                     ancilla_bandwidth: %d qubits/us, round: %d ns%s }"
+        n per (max 1 peaks.(0)) (max (Sysc_machine.rate per round) peaks.(3)) (max 1 peaks.(5)) round buffer ] in
   let sblock = List.map (fun (g : Sys_ast.gadget) -> contract g.Sys_ast.gname) gadgets
     @ [ contract "program" ] @ maintenance
     @ (match machine.Sysc_machine.factory with Some x -> [ Factory_decl.declaration x ] | None -> [])

@@ -1093,3 +1093,8 @@
  (name sysc_listing_replay)
  (modules sysc_listing_replay)
  (libraries formalrv_compile unix))
+
+(test
+ (name classical_memory_fields)
+ (modules classical_memory_fields)
+ (libraries formalrv_compile))

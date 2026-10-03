@@ -33,11 +33,12 @@ FACTORY = ("factory_output_qubits", "factory_workspace_qubits", "factory_latency
 
 MACHINE_UNITS = {
     **{key: "total" for key in ("qubits", "factories", "decoders", "routes",
-                               "max_parallel_gates", "decoder_count")},
+                               "max_parallel_gates", "decoder_count", "decoder_window_rounds")},
     **{key: "ns" for key in (*TIMINGS, "transport_ns", "ancilla_prep_ns")},
     **{key: "bits/us" for key in ("classical_data_bandwidth", "decoder_bandwidth", "bandwidth")},
     "qubit_routing_bandwidth": "qubits/us",
     "ancilla_bandwidth": "qubits/us",
+    "classical_memory": "bits",
 }
 
 
@@ -50,7 +51,7 @@ def machine_quantity(key: str, text: str) -> int:
     if len(tokens) != 2:
         raise ValueError(f"expected value and explicit unit for {key}")
     number, unit = tokens
-    if unit not in ("total", "ns", "us", "bits/us", "qubits/us"):
+    if unit not in ("total", "ns", "us", "bits", "bits/us", "qubits/us"):
         raise ValueError(f"unknown unit {unit} for {key}")
     expected = MACHINE_UNITS[key]
     if unit != expected and not (expected == "ns" and unit == "us"):
@@ -66,7 +67,8 @@ def resource_field(scope: str, key: str) -> tuple[str, str]:
                "latency": ("factory_latency_ns", "gate1q_ns"),
                "gates": ("factory_gates", "qubits"), "decoders": ("factory_decoders", "qubits"),
                "classical_data_bandwidth": ("factory_classical_bits_us", "classical_data_bandwidth"),
-               "qubit_routing_bandwidth": ("factory_routing_qubits_us", "qubit_routing_bandwidth")}
+               "qubit_routing_bandwidth": ("factory_routing_qubits_us", "qubit_routing_bandwidth"),
+               "classical_memory": ("factory_classical_memory_bits", "classical_memory")}
     if scope == "factory":
         if key not in factory:
             raise ValueError(f"unknown factory resource {key}")
@@ -78,6 +80,8 @@ def resource_field(scope: str, key: str) -> tuple[str, str]:
         return prefix + "runtime_ns_max", "gate1q_ns"
     if key in ("pending_syndrome_bits", "returned_ancilla_qubits"):
         return prefix + key, "qubits"
+    if key == "classical_memory":
+        return prefix + "classical_memory_bits_max", "classical_memory"
     if scope != "program" and key in ("gates", "factories", "decoders",
             "classical_data_bandwidth", "qubit_routing_bandwidth", "ancilla_bandwidth"):
         return prefix + "reserved_" + key, (

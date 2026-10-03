@@ -136,7 +136,8 @@ let machine_of_kvs (kvs : (string * int) list) : machine =
          verbatim (see [machine_block]); nothing in the R2 clock reads them, so they are
          skipped here rather than refused. *)
       | "qubits" | "decoders" | "bandwidth" | "routes" | "max_parallel_gates"
-      | "classical_data_bandwidth" | "qubit_routing_bandwidth" | "ancilla_bandwidth" -> m
+      | "classical_data_bandwidth" | "qubit_routing_bandwidth" | "ancilla_bandwidth"
+      | "classical_memory" | "decoder_window_rounds" -> m
       | _ -> refuse "`machine`: unknown field `%s`" k)
     default_machine kvs
 
@@ -3620,7 +3621,9 @@ let machine_block (kvs : (string * int) list) : string list =
       ; ("gate1q", "gate1q_ns"); ("gate2q", "gate2q_ns"); ("measure", "measure_ns")
       ; ("request_ancilla", "reset_ns"); ("transit", "route_latency_ns")
       ; ("react", "decoder_latency_ns"); ("request_magic", "magic_state_latency_ns")
-      ; ("pauli_frame_update", "pauli_frame_update_ns") ]
+      ; ("pauli_frame_update", "pauli_frame_update_ns")
+      ; ("classical_memory", "classical_memory")
+      ; ("decoder_window_rounds", "decoder_window_rounds") ]
     in
     let fields =
       List.filter_map

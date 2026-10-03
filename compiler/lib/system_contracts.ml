@@ -48,9 +48,10 @@ let parse_block name lines =
     match String.split_on_char ':' entry with
     | [key; value] ->
         let key = String.trim key in
-        if not (List.mem key ("qubits_min" :: "runtime_min" :: "qubits" :: "runtime" :: "returned_ancilla_qubits" :: services))
+        if not (List.mem key ("qubits_min" :: "runtime_min" :: "qubits" :: "runtime" :: "returned_ancilla_qubits"
+                              :: "classical_memory" :: services))
           then bad "%s: unknown resource %s" name key;
-        if name = "program" && not (List.mem key ["qubits"; "runtime"; "qubits_min"; "runtime_min"])
+        if name = "program" && not (List.mem key ["qubits"; "runtime"; "qubits_min"; "runtime_min"; "classical_memory"])
           then bad "program: unexpected resource %s" key;
         let dimension = match key with
           | "runtime" | "runtime_min" -> "gate1q_ns"

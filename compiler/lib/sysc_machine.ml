@@ -4,7 +4,12 @@
    service model is the resource VM's (ftq_vm/ocaml/resource_vm.ml, `demand`),
    so a schedule admitted here is admitted by the same arithmetic there.  One
    capacity is stricter than the VM: `routes`, when declared, bounds the number
-   of route operations in flight, so no authored field is ignored. *)
+   of route operations in flight.  Two optional fields are carried but not
+   scheduled on: `classical_memory` is an admission capacity that only the
+   resource VM checks (owner decision 2026-10-02), so a schedule admitted here
+   can still be refused there on classical memory; `decoder_window_rounds` only
+   sizes the printed `buffer_bits` of `spec maintenance`.  Every other authored
+   field is used by the schedule. *)
 
 type t =
   { gate1q_ns : int
@@ -24,6 +29,8 @@ type t =
   ; ancilla_bw : int             (* qubits/us *)
   ; decoder_bw : int option      (* bits/us, one decoding job's input rate *)
   ; routes : int option          (* route operations in flight *)
+  ; classical_memory : int option       (* bits of live classical state; an admission capacity *)
+  ; decoder_window_rounds : int option  (* rounds of syndrome history per maintained block *)
   ; kvs : (string * int) list    (* the authored declaration, for the output block *)
   ; factory : Factory_decl.t option
   ; factory_ccz : Factory_decl.t option
@@ -54,6 +61,8 @@ let of_text (text : string) : t =
   ; ancilla_bw = pos "ancilla_bandwidth"
   ; decoder_bw = List.assoc_opt "decoder_bandwidth" kvs
   ; routes = List.assoc_opt "routes" kvs
+  ; classical_memory = List.assoc_opt "classical_memory" kvs
+  ; decoder_window_rounds = List.assoc_opt "decoder_window_rounds" kvs
   ; kvs
   ; factory = Factory_decl.of_text text
   ; factory_ccz = Factory_decl.of_text_named "factory_ccz" text

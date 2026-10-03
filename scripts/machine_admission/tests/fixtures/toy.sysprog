@@ -1,0 +1,68 @@
+resource { gate1q: 2, gate2q: 3, measures: 8 }
+machine { qubits: 1000 total, decoders: 10 total, factories: 2 total, classical_data_bandwidth: 100 bits/us, qubit_routing_bandwidth: 50 qubits/us, ancilla_bandwidth: 200 qubits/us, max_parallel_gates: 40 total, decoder_bandwidth: 20 bits/us, gate1q_ns: 10 ns, gate2q_ns: 20 ns, measure_ns: 400 ns, reset_ns: 100 ns, route_latency_ns: 50 ns, decoder_latency_ns: 1000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 40 ns }
+spec round:
+  resource { qubits: 17 total, runtime: 500 ns, gates: 6 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 24 bits/us, qubit_routing_bandwidth: 340 qubits/us, ancilla_bandwidth: 80 qubits/us }
+spec roundAncilla:
+  resource { qubits: 17 total, runtime: 500 ns, gates: 6 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 24 bits/us, qubit_routing_bandwidth: 340 qubits/us, ancilla_bandwidth: 80 qubits/us }
+spec maintenance:
+  resource { block_qubits: 9 total, measure_qubits: 8 total, gates: 6 total, decoders: 1 total, classical_data_bandwidth: 24 bits/us, ancilla_bandwidth: 80 qubits/us, round: 500 ns }
+params  n, k
+table steps = [2, 0, 3, 1]
+
+gadget roundAncilla[data: 0, ancilla: abase + dbase + 17, c: 0, syndrome: cbase + 8](dbase, abase, cbase) spans 500 ns:
+  @0 ns  H  ancilla[abase]
+
+gadget round[data: dbase + 9, ancilla: abase + 8, c: 0, syndrome: cbase + 8](dbase, abase, cbase) spans 500 ns:
+  @0 ns  request_ancilla  count=8  ancilla[abase:abase + 7]
+  @100 ns  route  ancilla[abase], data[dbase]
+  @150 ns  H  ancilla[abase]
+  @150 ns  H  ancilla[abase + 1]
+  @160 ns  CNOT  ancilla[abase], data[dbase]
+  @180 ns  CNOT  ancilla[abase], data[dbase + 1]
+  @200 ns  CNOT  ancilla[abase + 1], data[dbase + 2]
+  @220 ns  measure  basis=X  ancilla[abase]  -> syndrome[cbase]
+  @220 ns  measure  basis=X  ancilla[abase + 1]  -> syndrome[cbase + 1]
+  @220 ns  measure  basis=Z  ancilla[abase + 2]  -> syndrome[cbase + 2]
+  @220 ns  measure  basis=Z  ancilla[abase + 3]  -> syndrome[cbase + 3]
+  @220 ns  measure  basis=Z  ancilla[abase + 4]  -> syndrome[cbase + 4]
+  @220 ns  measure  basis=Z  ancilla[abase + 5]  -> syndrome[cbase + 5]
+  @220 ns  measure  basis=Z  ancilla[abase + 6]  -> syndrome[cbase + 6]
+  @220 ns  measure  basis=Z  ancilla[abase + 7]  -> syndrome[cbase + 7]
+  @500 ns  release_ancilla  count=8  ancilla[abase:abase + 7]
+
+gadget leaf[data: 0, ancilla: a + 6, c: 0, syndrome: 0](a) spans 5000 ns:
+  @0 ns  ancilla[a] request_magic  state=|T>  with ancilla[a + 1:a + 5]
+
+gadget tree[data: 0, ancilla: a + 20, c: 0, syndrome: 0](d, a) spans 5000 ns:
+  case 1 - (1 - d):
+    1:
+      @0 ns  ancilla[a] request_magic  state=|CCZ>  with ancilla[a + 1:a + 5]
+      @5 ns  call tree(d - 1, a + 7)
+      @9 ns  call tree(d - 1, a + 9)
+    0:
+      @0 ns  H  ancilla[a]
+
+gadget rot[data: 0, ancilla: a + 20, c: 0, syndrome: 0](e, a) spans 5000 ns:
+  for 0 <= w < steps[e] step 5 ns:
+    @0 ns  call leaf(a + w)
+
+gadget guarded[data: 0, ancilla: a + 20, c: 4, syndrome: 0](a, r) spans 5000 ns:
+  when c[r]:
+    @0 ns  call leaf(a)
+    @0 ns  call leaf(a + 1)
+  for 0 <= g < T[a]/2^r%2 every 5 ns:
+    @0 ns  call tree(2, a)
+  when c[r + 1]:
+    @0 ns  call tree(1, a)
+  else:
+    @0 ns  call tree(3, a)
+
+program[data: 9*n + 9, ancilla: 100, c: 10, syndrome: 10]:
+  @0 ns  call tree(k, 0)
+  for 0 <= i < n every 100 ns:
+    for i <= u < n every 10 ns:
+      @0 ns  call rot(n - u - 1, 5*u + (Σ j < u . steps[j]))
+  @900 ns  call guarded(0, 1)
+  for 0 <= u < n every 10 ns:
+    @0 ns  call rot(2 - u, 0)
+  @990 ns  call round(0, 0, 0)

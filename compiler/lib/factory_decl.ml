@@ -3,9 +3,17 @@
    resource contract against requests, allocation/release and service reservations. *)
 type t = Contract_fields.t
 
-let schema = Contract_fields.(schema ["output_qubits",Count;"workspace_qubits",Count;
+let base_fields = Contract_fields.(["output_qubits",Count;"workspace_qubits",Count;
   "latency",Time;"gates",Count;"decoders",Count;"classical_data_bandwidth",Bits_per_us;
   "qubit_routing_bandwidth",Qubits_per_us])
+let schema = Contract_fields.schema base_fields
+(* A contract may also promise an upper bound on its own classical memory. The field is
+   optional: a contract that declares it has this schema, with the bound last. *)
+let memory_schema = Contract_fields.(schema (base_fields @ ["classical_memory",Bits]))
+let declares_memory contents =
+  List.exists (fun entry -> match String.split_on_char ':' entry with
+    | key :: _ -> String.trim key = "classical_memory" | [] -> false)
+    (String.split_on_char ',' contents)
 let of_fields = Contract_fields.of_bindings schema
 let fields = Contract_fields.bindings
 let workspace_qubits contract = Contract_fields.get contract "workspace_qubits"
@@ -63,6 +71,7 @@ let of_text text =
             not (String.ends_with ~suffix:"}" body) then
           Machine_decl.bad "factory: expected resource { field: value unit, ... }";
         let contents = String.sub body 10 (String.length body - 11) in
+        let schema = if declares_memory contents then memory_schema else schema in
         find (Some (Contract_fields.parse schema contents)) rest
     | _ :: rest -> find found rest in
   find None lines

@@ -30,11 +30,13 @@ CAPACITIES = ('qubits', 'factories', 'max_parallel_gates', 'decoders',
 UNITS = {**{k: 'ns' for k in TIMINGS.values()},
          **{k: 'total' for k in CAPACITIES[:4]}, 'classical_data_bandwidth': 'bits/us',
          'qubit_routing_bandwidth': 'qubits/us', 'ancilla_bandwidth': 'qubits/us'}
+# Optional machine fields (owner decision 2026-10-02): parsed and carried; this VM has no rule for them.
+OPTIONAL_UNITS = {'classical_memory': 'bits', 'decoder_window_rounds': 'total'}
 FACTORY_UNITS = {'output_qubits': 'total', 'workspace_qubits': 'total', 'latency': 'ns',
                  'gates': 'total', 'decoders': 'total', 'classical_data_bandwidth': 'bits/us',
                  'qubit_routing_bandwidth': 'qubits/us'}
 SPEC_UNITS = {'qubits': 'total', 'runtime': 'ns', 'qubits_min': 'total', 'runtime_min': 'ns', 'pending_syndrome_bits': 'total',
-              'returned_ancilla_qubits': 'total'}
+              'returned_ancilla_qubits': 'total', 'classical_memory': 'bits'}
 GADGET_SERVICES = {'gates': 'max_parallel_gates', 'factories': 'factories', 'decoders': 'decoders',
                   'classical_data_bandwidth': 'classical_data_bandwidth',
                   'qubit_routing_bandwidth': 'qubit_routing_bandwidth',
@@ -271,7 +273,7 @@ def parse_source(path):
             match = re.fullmatch(r'machine\s*\{(.*)\}', text)
             if machine or not match:
                 fail('MACHINE', 'expected exactly one closed machine block', line)
-            machine = fields(match[1], UNITS, UNITS, line)
+            machine = fields(match[1], {**UNITS, **OPTIONAL_UNITS}, UNITS, line)
         elif text.startswith('spec '):
             match = re.fullmatch(r'spec\s+([^\s:\[\](),]+):', text)
             if not match or match[1] in specs or i == len(lines) or lines[i][0] == 0:
@@ -285,9 +287,9 @@ def parse_source(path):
             match = re.fullmatch(r'resource\s*\{(.*)\}', resource)
             if not match:
                 fail('SPEC', 'expected closed resource clause', line)
-            units = (FACTORY_UNITS if name == 'factory' else
+            units = ({**FACTORY_UNITS, 'classical_memory': 'bits'} if name == 'factory' else
                      SPEC_UNITS if name == 'program' else GADGET_SPEC_UNITS)
-            specs[name] = fields(match[1], units, units if name == 'factory' else ('qubits', 'runtime'),
+            specs[name] = fields(match[1], units, FACTORY_UNITS if name == 'factory' else ('qubits', 'runtime'),
                                  line, symbolic=name != 'factory')
             if i < len(lines) and lines[i][0] > 0 and lines[i][1].startswith('resource_interface'):
                 if name in ('program', 'factory'):

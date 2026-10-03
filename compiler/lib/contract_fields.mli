@@ -1,6 +1,6 @@
 (** A closed scalar contract schema. All fields are mandatory, unique and nonnegative.
     Parsing, named access and printing use the same schema and canonical quantities. *)
-type dimension = Count | Time | Bits_per_us | Qubits_per_us
+type dimension = Count | Time | Bits_per_us | Qubits_per_us | Bits
 type schema
 type t
 val schema : (string * dimension) list -> schema
