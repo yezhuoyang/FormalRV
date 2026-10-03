@@ -1087,11 +1087,15 @@
 (executable
  (name sysc_listing_mutants)
  (modules sysc_listing_mutants)
+ ; the stack reserve of bin/qec_sys_staged: the listing checks of a large listing recurse deeply
+ (link_flags (-ccopt -stack -ccopt 2147483647))
  (libraries formalrv_compile unix))
 
 (executable
  (name sysc_listing_replay)
  (modules sysc_listing_replay)
+ ; the stack reserve of bin/qec_sys_staged: the listing checks of a large listing recurse deeply
+ (link_flags (-ccopt -stack -ccopt 2147483647))
  (libraries formalrv_compile unix))
 
 (test

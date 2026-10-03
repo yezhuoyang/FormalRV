@@ -369,13 +369,28 @@ let check_encoder (m : M.t) (code : Code.block) (g : S.gadget) (body : S.prog) :
    | Error msg -> refusal "%s: the emitted circuit does not prepare |Y+>: %s" what msg);
   List.length !gates
 
+(* A check limited to the named units (`only`), for a replay of one unit; and its time per
+   unit under SYSC_PROFILE=1 (units over 1 s), on stderr. *)
+let selected (only : string list option) (name : string) : bool =
+  match only with None -> true | Some l -> List.mem name l
+let prof (what : string) (name : string) (f : unit -> 'a) : 'a =
+  if Sys.getenv_opt "SYSC_PROFILE" <> Some "1" then f () else begin
+    let t0 = Unix.gettimeofday () in
+    let r = f () in
+    let dt = Unix.gettimeofday () -. t0 in
+    if dt >= 1.0 then Printf.eprintf "[sysc]   %s %-22s %8.2f s\n%!" what name dt;
+    r
+  end
+
 (* ---- L1 ---- *)
 
 type templates = { round_checks : int; alternatives : int; encoder_gates : int }
 
-let templates ~(machine : M.t) ~(code : Code.block) (f : S.sys_file) : templates =
+let templates ?only ~(machine : M.t) ~(code : Code.block) (f : S.sys_file) : templates =
   List.fold_left (fun acc (g : S.gadget) ->
     let body () = S.gadget_body_for_export ~gadgets:f.S.gadgets g in
+    if not (selected only g.S.gname) then acc else
+    prof "L1" g.S.gname @@ fun () ->
     if Sysc_expand.is_round_helper g.S.gname then
       { acc with round_checks = acc.round_checks + check_round machine code g (body ()) }
     else if Sysc_expand.is_dispatch_helper g.S.gname then
@@ -520,7 +535,7 @@ type demand_report =
   ; unproved : (string * string * string * string) list
   ; unchecked : string list }           (* compiler-introduced units with no .qec demand *)
 
-let demand ~(code : Code.block) ~(data_family : string) ~(extent : idx * idx)
+let demand ?only ~(code : Code.block) ~(data_family : string) ~(extent : idx * idx)
     (q : Qec_ast.qec_file) (f : S.sys_file) : demand_report =
   let synth = List.exists (fun (g : Qec_ast.gadget) -> Sysc_expand.has_prefix "synthItem" g.Qec_ast.gname) q.Qec_ast.gadgets in
   let count formals = List.find_map (function
@@ -574,12 +589,15 @@ demand %s
   let unchecked = ref [] in
   List.iter (fun (g : S.gadget) ->
     match List.find_opt (fun (x : Qec_ast.gadget) -> x.Qec_ast.gname = g.S.gname) q.Qec_ast.gadgets with
-    | Some x -> unit_ g.S.gname x.Qec_ast.gformals x.Qec_ast.gbody g.S.gbody
+    | Some x ->
+        if selected only g.S.gname then
+          prof "L2" g.S.gname (fun () -> unit_ g.S.gname x.Qec_ast.gformals x.Qec_ast.gbody g.S.gbody)
     | None -> if not (Sysc_expand.is_local_helper g.S.gname) then unchecked := g.S.gname :: !unchecked) f.S.gadgets;
   List.iter (fun (x : Qec_ast.gadget) ->
     if not (List.exists (fun (g : S.gadget) -> g.S.gname = x.Qec_ast.gname) f.S.gadgets) then
       refusal "the .qec gadget `%s` has no unit in the listing" x.Qec_ast.gname) q.Qec_ast.gadgets;
-  unit_ "program" q.Qec_ast.prog_formals q.Qec_ast.body f.S.body;
+  if selected only "program" then
+    prof "L2" "program" (fun () -> unit_ "program" q.Qec_ast.prog_formals q.Qec_ast.body f.S.body);
   { units = List.length q.Qec_ast.gadgets + 1; exact = !exact; more = List.rev !more
   ; unproved = List.rev !unproved; unchecked = List.rev !unchecked }
 
@@ -913,7 +931,7 @@ let fuse_families (ws : ritem list) : ritem list =
 
 type unit_records = { uw : ritem list; ur : ritem list }
 
-let records ~(machine : M.t) (f : S.sys_file) : records =
+let records ?only ~(machine : M.t) (f : S.sys_file) : records =
   let fresh () = { tiled = 0; order_proved = 0; order_open = []; untiled = []; undecoded = []
                  ; open_units = []; masked_units = [] } in
   let st = fresh () in
@@ -934,7 +952,7 @@ let records ~(machine : M.t) (f : S.sys_file) : records =
     | None ->
         Hashtbl.replace active g.S.gname ();
         let body = S.gadget_body_for_export ~gadgets:f.S.gadgets g in
-        let w, r = attempt g.S.gname body in
+        let w, r = prof "L3" g.S.gname (fun () -> attempt g.S.gname body) in
         let w = merge_adjacent w in
         if Sys.getenv_opt "SYSC_L3_TRACE" = Some g.S.gname then
           Printf.eprintf "[l3] %s
@@ -1030,9 +1048,11 @@ let records ~(machine : M.t) (f : S.sys_file) : records =
       Printf.eprintf "[l3 scope] %s\n  writes: %s\n  reads: %s\n%!" name
         (String.concat " | " (List.map item_text (List.rev !ws))) (String.concat " | " (List.map item_text (List.rev !rs)));
     cancel !cur name (fuse_families (List.rev !ws)) (List.rev !rs) in
-  List.iter (fun g -> ignore (unit_ g)) f.S.gadgets;
-  let w, r = attempt "program" f.S.body in
-  List.iter (fun i -> st.untiled <- ("program: " ^ item_text i) :: st.untiled) r;
-  List.iter (fun i -> if has_syndrome i then st.undecoded <- ("program: " ^ item_text i) :: st.undecoded)
-    (merge_adjacent w);
+  List.iter (fun (g : S.gadget) -> if selected only g.S.gname then ignore (unit_ g)) f.S.gadgets;
+  if selected only "program" then begin
+    let w, r = prof "L3" "program" (fun () -> attempt "program" f.S.body) in
+    List.iter (fun i -> st.untiled <- ("program: " ^ item_text i) :: st.untiled) r;
+    List.iter (fun i -> if has_syndrome i then st.undecoded <- ("program: " ^ item_text i) :: st.undecoded)
+      (merge_adjacent w)
+  end;
   st

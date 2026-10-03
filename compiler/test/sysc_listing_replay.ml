@@ -27,6 +27,85 @@ let () =
   (match Sys.getenv_opt "SYSC_RENDER" with
    | Some out -> let oc = open_out_bin out in output_string oc (Sys_ast.render file); close_out oc
    | None -> ());
+  (* SYSC_REPLAY_SPANS=a,b: only the span check on these units (a paper listing's full checks
+     take hours) *)
+  (match Sys.getenv_opt "SYSC_REPLAY_SPANS" with
+   | Some l ->
+       let only = if l = "*" then List.map (fun (g : Sys_ast.gadget) -> g.Sys_ast.gname) file.Sys_ast.gadgets
+         else String.split_on_char ',' l in
+       let sr = { Sysc_keep.span_proved = 0; span_not_compared = 0; span_open = [] } in
+       let t0 = Unix.gettimeofday () in
+       Sysc_keep.c6_spans ~dur:(Sysc_keep.durations_of checked.Sysc.lmachine) ~only sr file.Sys_ast.gadgets;
+       Printf.printf "C6 spans (%s): %d proved, %d not compared, %d not proved, %.1f s\n" l
+         sr.Sysc_keep.span_proved sr.Sysc_keep.span_not_compared (List.length sr.Sysc_keep.span_open)
+         (Unix.gettimeofday () -. t0);
+       List.iteri (fun i m -> if i < 40 then print_endline ("C6 SPAN DETAIL: " ^ m)) (List.rev sr.Sysc_keep.span_open);
+       exit 3
+   | None -> ());
+  (* SYSC_REPLAY_K6=a,b: only K6 with the C6 dependences on these units (`program` for the
+     program); a partial run, so it exits 3 *)
+  (match Sys.getenv_opt "SYSC_REPLAY_K6" with
+   | Some l ->
+       let only = String.split_on_char ',' l in
+       Sysc_keep.c6_gadgets := file.Sys_ast.gadgets;
+       Hashtbl.reset Sysc_keep.c6_footprints;
+       let rep = Sysc_keep.c6_report in
+       rep.Sysc_keep.ordered <- 0; rep.Sysc_keep.not_compared <- 0; rep.Sysc_keep.c6_open <- [];
+       List.iter (fun (u : Sysc_ir.unit_) ->
+         if List.mem u.Sysc_ir.uname only then begin
+           let body = if u.Sysc_ir.uprogram then Some file.Sys_ast.body
+             else Option.map (fun (g : Sys_ast.gadget) -> g.Sys_ast.gbody)
+                 (List.find_opt (fun (g : Sys_ast.gadget) -> g.Sys_ast.gname = u.Sysc_ir.uname) file.Sys_ast.gadgets) in
+           let t0 = Unix.gettimeofday () in
+           let verdict = match body with
+             | None -> "the listing has no such unit"
+             | Some b ->
+                 (try Gexpr.with_physical_fold_cache (fun () ->
+                        Sysc_keep.k6 ~recursive:(fun n -> List.mem n checked.Sysc.lrecursive) u.Sysc_ir.uname u.Sysc_ir.ubody b); "kept"
+                  with Sysc_keep.Changed m -> "REFUSED: " ^ m) in
+           Printf.printf "K6+C6 %s: %s, %.1f s\n%!" u.Sysc_ir.uname verdict (Unix.gettimeofday () -. t0)
+         end) checked.Sysc.lasc;
+       Printf.printf "C6 dependences (partial: %s): %d orderings proved, %d not compared, %d violated\n" l
+         rep.Sysc_keep.ordered rep.Sysc_keep.not_compared (List.length rep.Sysc_keep.c6_open);
+       exit 3
+   | None -> ());
+  (* SYSC_REPLAY_L1 / _L2 / _L3 = a,b: that listing check on these units only (partial: exit 3) *)
+  let units v = Option.map (String.split_on_char ',') (Sys.getenv_opt v) in
+  let partial = ref false in
+  let part name only (run : unit -> string list) =
+    partial := true;
+    let t0 = Unix.gettimeofday () in
+    let lines = try Gexpr.with_physical_fold_cache run with Sysc_listing.Refusal m -> [ "REFUSED: " ^ m ] in
+    List.iter (fun l -> Printf.printf "%s: %s\n" name l) lines;
+    Printf.printf "%s (partial: %s): %.1f s\n%!" name (String.concat "," only) (Unix.gettimeofday () -. t0) in
+  (match units "SYSC_REPLAY_L1" with
+   | Some only -> part "L1" only (fun () ->
+       let l = Sysc_listing.templates ~only ~machine:checked.Sysc.lmachine ~code:checked.Sysc.lcode file in
+       [ Printf.sprintf "%d round-helper checks, %d representative alternatives, %d encoder gates"
+           l.Sysc_listing.round_checks l.Sysc_listing.alternatives l.Sysc_listing.encoder_gates ])
+   | None -> ());
+  (match units "SYSC_REPLAY_L2" with
+   | Some only -> part "L2" only (fun () ->
+       let d = Sysc_listing.demand ~only ~code:checked.Sysc.lcode ~data_family:checked.Sysc.lfamily
+           ~extent:checked.Sysc.lextent checked.Sysc.lqec file in
+       let line (u, k, h, w) = Printf.sprintf "`%s` %s: the listing has %s, the .qec demands %s" u k h w in
+       Printf.sprintf "%d units; %d entries equal the demand, %d exceed it, %d not proved, %d units without a demand"
+         d.Sysc_listing.units d.Sysc_listing.exact (List.length d.Sysc_listing.more)
+         (List.length d.Sysc_listing.unproved) (List.length d.Sysc_listing.unchecked)
+       :: List.map (fun x -> "NOT PROVED: " ^ line x) d.Sysc_listing.unproved)
+   | None -> ());
+  (match units "SYSC_REPLAY_L3" with
+   | Some only -> part "L3" only (fun () ->
+       let r = Sysc_listing.records ~only ~machine:checked.Sysc.lmachine file in
+       Printf.sprintf "%d decode bands tiled; order: %d proved, %d open; %d not tiled, %d not decoded, %d open units"
+         r.Sysc_listing.tiled r.Sysc_listing.order_proved (List.length r.Sysc_listing.order_open)
+         (List.length r.Sysc_listing.untiled) (List.length r.Sysc_listing.undecoded)
+         (List.length r.Sysc_listing.open_units)
+       :: List.map (fun x -> "order open: " ^ x) r.Sysc_listing.order_open
+       @ List.map (fun x -> "NOT TILED: " ^ x) r.Sysc_listing.untiled
+       @ List.map (fun x -> "NOT DECODED: " ^ x) r.Sysc_listing.undecoded)
+   | None -> ());
+  if !partial then exit 3;
   let t0 = Unix.gettimeofday () in
   match Gexpr.with_physical_fold_cache (fun () -> Sysc.listing_report checked file) with
   | lines ->

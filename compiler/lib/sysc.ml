@@ -59,6 +59,7 @@ and listing_inputs =
    L2: the listing against the work the .qec demands. *)
 let listing_report (i : listing_inputs) (file : Sys_ast.sys_file) : string list =
   let report_only = Sys.getenv_opt "SYSC_LISTING_REPORT_ONLY" = Some "1" in
+  let profiling = Sys.getenv_opt "SYSC_PROFILE" = Some "1" in
   (* the operations' durations: C6's dependence check runs inside K6 *)
   let dur = Sysc_keep.durations_of i.lmachine in
   Sysc_keep.c6_durations := Some dur;
@@ -75,8 +76,11 @@ let listing_report (i : listing_inputs) (file : Sys_ast.sys_file) : string list 
     match body with
     | None -> refuse "K6 refused: the listing has no unit `%s`" u.uname
     | Some b ->
-        try Sysc_keep.k6 ~recursive:(fun n -> List.mem n i.lrecursive) u.uname u.ubody b
-        with Sysc_keep.Changed m -> refuse "K6 (the listing keeps the operations) refused: %s" m) i.lasc;
+        let t0 = Unix.gettimeofday () in
+        (try Sysc_keep.k6 ~recursive:(fun n -> List.mem n i.lrecursive) u.uname u.ubody b
+         with Sysc_keep.Changed m -> refuse "K6 (the listing keeps the operations) refused: %s" m);
+        let dt = Unix.gettimeofday () -. t0 in
+        if profiling && dt >= 1.0 then Printf.eprintf "[sysc]   K6+C6 %-22s %8.2f s\n%!" u.uname dt) i.lasc;
   (* C6, spans: every unit ends within its declared span (design 4.8) *)
   let sr = { Sysc_keep.span_proved = 0; span_not_compared = 0; span_open = [] } in
   Sysc_keep.c6_spans ~dur ~program:file.Sys_ast.body sr file.Sys_ast.gadgets;
@@ -553,7 +557,11 @@ and compile_shared ~maintain ~keep_ir ~opts ~listing_checks ~(machine : Sysc_mac
        close_out oc
    | None -> ());
   let listing = if not listing_checks then [ "listing checks: not run" ]
-    else timed "L1, L2 listing" (fun () -> listing_report checked file) in
+    (* a dump keeps the allocated units for the replay tools; this run checks what a plain
+       compile checks (K6 and C6 ran per unit after P6) *)
+    else timed "L1, L2 listing" (fun () ->
+      listing_report (if keep_ir || Sys.getenv_opt "SYSC_DUMP_LISTING" = None then checked
+                      else { checked with lasc = [] }) file) in
   let report =
     [ Printf.sprintf "C2 templates: %d helper checks and %d merges (%d aliasing cases) match the declared code `%s`"
         c2.Sysc_templates.helper_checks c2.Sysc_templates.merges c2.Sysc_templates.merge_cases code.Code.name
