@@ -744,6 +744,21 @@ let rec bound_presences ~(upper : bool) (e : idx) : idx =
   | Sub (a, b) -> Sub (bound_presences ~upper a, bound_presences ~upper:(not upper) b)
   | e -> e
 
+(* the point of SYSC_C5_SEARCH: a listing's `witness` line, or a file of `name=value` lines (an
+   execution-inputs file); values that do not fit a machine integer are left out *)
+let c5_witness_cache : (string * int) list option Lazy.t = lazy (
+  match Sys.getenv_opt "SYSC_C5_SEARCH" with
+  | None -> None
+  | Some path ->
+      let lines = String.split_on_char (Char.chr 10) (Artifact_io.read_file path) in
+      let items = match List.find_opt (fun l -> String.length l > 8 && String.sub l 0 8 = "witness ") lines with
+        | Some l -> String.split_on_char ',' (String.sub l 8 (String.length l - 8))
+        | None -> lines in
+      Some (List.filter_map (fun it -> match String.split_on_char '=' (String.trim it) with
+        | [ k; v ] -> Option.map (fun n -> (String.trim k, n)) (int_of_string_opt (String.trim v))
+        | _ -> None) items))
+let c5_witness () = Lazy.force c5_witness_cache
+
 let c5 ~(helper_width : int) ~(width_of : string -> idx option) ~(formals_of : string -> string list)
     ~(framed : string -> bool) ?(requires : Requires.t = []) (rep : c5_report) (u : unit_) : extent =
   let where = u.uname in
@@ -849,6 +864,79 @@ let c5 ~(helper_width : int) ~(width_of : string -> idx option) ~(formals_of : s
                 && Sysc_prove.equal ~ctx:!ctx (Mul (Mul (pe, ps), Sub (ex', sx'))) (Lit 0)))) in
   let before (a : extent) (b : extent) : bool =
     List.for_all (fun e -> List.for_all (fun s -> le e s) b.starts) a.ends in
+  (* SYSC_C5_SEARCH=listing.sysprog: for a separation not proved, a search for a valuation that
+     breaks it, at the listing's witness: every loop index drawn inside its range (outer loops
+     first), the unit's other variables drawn small, and only valuations meeting the carried
+     requires and the loop ranges kept; tables read with their listed entries.  A hit is a
+     valuation where the two extents (hulls) overlap: a real overlap, or a hull too coarse;
+     no hit shows nothing. *)
+  let search (holds_at : (string -> int) -> bool option) : string =
+    match c5_witness () with
+    | None -> ""
+    | Some w ->
+        let loops = List.rev (List.filter_map (function (Var v, lo) -> Some (v, lo) | _ -> None) !src) in
+        let his = List.filter_map (function (hi, Add (Var v, Lit 1)) -> Some (v, hi) | _ -> None) !src in
+        let rng = Random.State.make [| Hashtbl.hash where; List.length !src |] in
+        let admitted = ref 0 and hit = ref None in
+        (* at most 400 valuations and about two seconds per separation *)
+        let t0 = Unix.gettimeofday () in
+        for trial = 1 to 400 do
+          if !hit = None && Unix.gettimeofday () -. t0 < 2.0 then begin
+            let memo = Hashtbl.create 16 and visiting = Hashtbl.create 8 in
+            let rec env x =
+              match Hashtbl.find_opt memo x with
+              | Some v -> v
+              | None when Hashtbl.mem visiting x -> raise Exit     (* a bound that reads itself *)
+              | None ->
+                  Hashtbl.replace visiting x ();
+                  let v = match List.assoc_opt x w with
+                    | Some v -> v
+                    | None ->
+                        (match String.index_opt x '[' with
+                         | Some i when Hashtbl.mem S.listing_tables (String.sub x 0 i) ->
+                             let t = Hashtbl.find S.listing_tables (String.sub x 0 i) in
+                             let k = int_of_string (String.sub x (i + 1) (String.length x - i - 2)) in
+                             if k < Array.length t then t.(k) else 0
+                         | _ ->
+                             (match List.assoc_opt x loops, List.assoc_opt x his with
+                              | Some lo, Some hi ->
+                                  let l = Sysc_prove.eval_bounded env lo and h = Sysc_prove.eval_bounded env hi in
+                                  if h <= l then raise Exit
+                                  else (match trial mod 4 with
+                                        | 0 -> l | 1 -> max l (h - 2) | _ -> l + Random.State.int rng (h - l))
+                              | _ ->
+                                  (* at least every lower bound a fact gives it, plus a little *)
+                                  let lbs = List.filter_map (fun (a, b) -> match a with
+                                    | Var y when y = x -> (try Some (Sysc_prove.eval_bounded env b) with _ -> None)
+                                    | _ -> None) !src in
+                                  List.fold_left max 0 lbs + Random.State.int rng (if trial <= 100 then 4 else 200))) in
+                  Hashtbl.replace memo x v; v in
+            let debug = Sys.getenv_opt "SYSC_C5_SEARCH_DEBUG" = Some "1" && trial <= 3 in
+            match (try
+                     match List.find_opt (fun (a, b) -> Sysc_prove.eval_bounded env a < Sysc_prove.eval_bounded env b) !src with
+                     | None -> Some (holds_at env)
+                     | Some (a, b) ->
+                         if debug then Printf.eprintf "[c5 search] %s: %s >= %s fails\n%!" where (pp a) (pp b);
+                         None
+                   with e -> (if debug then Printf.eprintf "[c5 search] %s: %s\n%!" where (Printexc.to_string e)); None) with
+            | Some (Some false) ->
+                incr admitted;
+                hit := Some (String.concat ", " (Hashtbl.fold (fun k v acc ->
+                  if List.mem_assoc k w || String.contains k '[' then acc else Printf.sprintf "%s=%d" k v :: acc) memo []))
+            | Some (Some true) -> incr admitted
+            | _ -> ()
+          end
+        done;
+        (match !hit with
+         | Some at -> Printf.sprintf " [SEARCH: the extents overlap at the witness with %s]" at
+         | None -> Printf.sprintf " [search: no overlap in %d admitted valuations at the witness]" !admitted) in
+  (* the concrete check of `before`: every present end at most every present start *)
+  let before_at (env : string -> int) (a : extent) (b : extent) : bool option =
+    let ev = Sysc_prove.eval_bounded env in
+    let present l = List.filter_map (fun (x, p) -> if ev p >= 1 then Some (ev x) else None) l in
+    let ends = present a.ends and starts = present b.starts in
+    if ends = [] || starts = [] then None
+    else Some (List.for_all (fun e -> List.for_all (fun s -> e <= s) starts) ends) in
   let sure (x : extent) = List.for_all (fun (_, p) -> fold p = Lit 1) (x.starts @ x.ends) in
   let dedup l = List.fold_left (fun acc (x, p) ->
     if List.exists (fun (y, q) -> ck y = ck x && ck p = ck q) acc then acc else acc @ [ (x, p) ]) [] l in
@@ -911,8 +999,13 @@ let c5 ~(helper_width : int) ~(width_of : string -> idx option) ~(formals_of : s
                     le (e, pe) (at next s, at next ps)) x.starts) x.ends));
                 Sysc_prove.tracing := false
               end;
-              rep.c5_open <- Printf.sprintf "%s: the trips of the loop over `%s` are not proved separated (ends %s; next starts %s)"
-                  where v (show x.ends) (show (List.map (fun (s, p) -> (at next s, p)) x.starts)) :: rep.c5_open
+              let found = inside v lo hi (fun () ->
+                search (fun env ->
+                  if Sysc_prove.eval_bounded env (Var v) + 1 >= Sysc_prove.eval_bounded env hi then None
+                  else before_at env { x with starts = [] ; ends = x.ends }
+                      { starts = List.map (fun (s, p) -> (at next s, at next p)) x.starts; ends = [] })) in
+              rep.c5_open <- Printf.sprintf "%s: the trips of the loop over `%s` are not proved separated (ends %s; next starts %s)%s"
+                  where v (show x.ends) (show (List.map (fun (s, p) -> (at next s, p)) x.starts)) found :: rep.c5_open
             end;
             (* present where the loop has a trip *)
             let some = fold (Sub (Lit 1, Sub (Lit 1, count))) in
@@ -947,8 +1040,14 @@ let c5 ~(helper_width : int) ~(width_of : string -> idx option) ~(formals_of : s
                        ignore (before arr.(i) arr.(j));
                        Sysc_prove.tracing := false
                      end;
-                     rep.c5_open <- Printf.sprintf "%s: two allocations are not proved separated: [%s, %s) and [%s, %s)" where
-                         (show arr.(i).starts) (show arr.(i).ends) (show arr.(j).starts) (show arr.(j).ends) :: rep.c5_open
+                     let a = arr.(i) and b = arr.(j) in
+                     let found = search (fun env ->
+                       match before_at env a b, before_at env b a with
+                       | Some true, _ | _, Some true -> Some true
+                       | None, _ | _, None -> None
+                       | _ -> Some false) in
+                     rep.c5_open <- Printf.sprintf "%s: two allocations are not proved separated: [%s, %s) and [%s, %s)%s" where
+                         (show a.starts) (show a.ends) (show b.starts) (show b.ends) found :: rep.c5_open
                    end
                  done done;
                List.fold_left join nothing xs
