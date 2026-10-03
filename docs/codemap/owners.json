@@ -66,7 +66,7 @@
   "session": "formalrv-45",
   "lane": "staged .qec -> .sysprog compiler and formalization",
   "rule": "in flight: do not move, rename or delete",
-  "paths": "scripts/{check_staged_corpus,sweep_staged_witness,census_staged_vs_r2}.py, docs/design/QEC_TO_SYS_PASSES.md, docs/maintenance/QEC_TO_SYS_FORMALIZATION_HANDOFF_2026-10-02.md, FormalRV/Audit/GidneyEkera2021/Resource/Reports/RUNTIME_GAP_ATTRIBUTION_2026_09_29.md, FormalRV/Audit/GidneyEkera2021/Resource/Inputs/RuntimeGap/**, FormalRV/Audit/GidneyEkera2021/Resource/Tools/{sysprog_span,sysprog_span_terms,r2_span_terms,make_staged_inputs}.py",
+  "paths": "scripts/{check_staged_corpus,sweep_staged_witness,census_staged_vs_r2,regenerate_paper_listings}.py, docs/design/QEC_TO_SYS_PASSES.md, docs/maintenance/QEC_TO_SYS_FORMALIZATION_HANDOFF_2026-10-02.md, FormalRV/Audit/GidneyEkera2021/Resource/Reports/RUNTIME_GAP_ATTRIBUTION_2026_09_29.md, FormalRV/Audit/GidneyEkera2021/Resource/Inputs/RuntimeGap/**, FormalRV/Audit/GidneyEkera2021/Resource/Tools/{sysprog_span,sysprog_span_terms,r2_span_terms,make_staged_inputs}.py",
   "since": "2026-10-02"
  },
  {

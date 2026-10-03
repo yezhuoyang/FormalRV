@@ -540,9 +540,10 @@ let prof_count (cat : string) =
   end
 (* `clean` depends on the expression, the facts in force (`Sysc_lin.facts_gen` changes whenever
    they do) and the unit's quantified requires (the memo is cleared per unit), so equal
-   expressions under one generation clean alike.  SYSC_CLEAN_MEMO=1 (P6 performance). *)
+   expressions under one generation clean alike (P6 performance; SYSC_CLEAN_MEMO=0 turns it off;
+   byte-identical listings on the corpus and GE2021). *)
 let clean_memo : (int * idx, idx) Hashtbl.t = Hashtbl.create 1024
-let clean_memo_on = Sys.getenv_opt "SYSC_CLEAN_MEMO" = Some "1"
+let clean_memo_on = Sys.getenv_opt "SYSC_CLEAN_MEMO" <> Some "0"
 let clean (e : idx) : idx = prof "clean" (fun () ->
   prof_count "clean calls";
   let raw () = Sysc_lin.normalize ~limit:128 (Sysc_lin.simplify_exact (fold e)) in

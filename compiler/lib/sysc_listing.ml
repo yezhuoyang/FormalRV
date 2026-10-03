@@ -683,18 +683,29 @@ let rec cancel (st : records) (unit_name : string) (ws : ritem list) (rs : ritem
        longer group than needed is still an exact tiling of its decodes by its writes. *)
     let reads = Array.of_list rs in
     let read_used = Array.make (Array.length reads) false in
+    (* a base equal to `at` in another form (canonical keys of large expressions differ with
+       their nesting): proved equal, tried only when the canonical lookup finds nothing *)
+    let proved_at (b : rband) (at : idx) = Sysc_prove.equal b.lo at in
     let next_read (reg : string) (at : idx) : int option =
       let found = ref None in
       Array.iteri (fun i r -> if !found = None && not read_used.(i) then match r with
         | RB b when b.reg = reg && (canon b.lo = canon at || starts_at b at) -> found := Some i
         | _ -> ()) reads;
+      if !found = None then
+        Array.iteri (fun i r -> if !found = None && not read_used.(i) then match r with
+          | RB b when b.reg = reg && proved_at b at -> found := Some i
+          | _ -> ()) reads;
       !found in
     let next_write (reg : string) (at : idx) : int option =
       match List.find_opt (fun i -> not used.(i))
               (Option.value ~default:[] (Hashtbl.find_opt index (reg, canon at))) with
       | Some i -> Some i
-      | None -> List.find_opt (fun i -> not used.(i) && (match pool.(i) with
-          | RB b -> b.reg = reg && starts_at b at | RF _ -> false)) symbolic in
+      | None ->
+          match List.find_opt (fun i -> not used.(i) && (match pool.(i) with
+              | RB b -> b.reg = reg && starts_at b at | RF _ -> false)) symbolic with
+          | Some i -> Some i
+          | None -> List.find_opt (fun i -> not used.(i) && (match pool.(i) with
+              | RB b -> b.reg = reg && proved_at b at | RF _ -> false)) (List.init (Array.length pool) Fun.id) in
     let tile (self : int) (d : rband) : bool =
       let taken = ref [] and joined = ref [ self ] in
       read_used.(self) <- true;
@@ -1013,6 +1024,11 @@ let records ~(machine : M.t) (f : S.sys_file) : records =
                   rs := List.rev_append (List.map inst s.ur) !rs
                 end) in
     go p;
+    (* SYSC_L3_TRACE=<unit> (the program too): each scope's writes and decode reads before they
+       are matched *)
+    if Sys.getenv_opt "SYSC_L3_TRACE" = Some name then
+      Printf.eprintf "[l3 scope] %s\n  writes: %s\n  reads: %s\n%!" name
+        (String.concat " | " (List.map item_text (List.rev !ws))) (String.concat " | " (List.map item_text (List.rev !rs)));
     cancel !cur name (fuse_families (List.rev !ws)) (List.rev !rs) in
   List.iter (fun g -> ignore (unit_ g)) f.S.gadgets;
   let w, r = attempt "program" f.S.body in

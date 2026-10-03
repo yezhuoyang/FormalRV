@@ -518,10 +518,10 @@ let equal (a : idx) (b : idx) : bool =
 
 (* `split` depends on the expression, the facts in force (`facts_gen`) and the unit's quantified
    clauses (set once per scheduled unit, when the scheduler calls `reset_memos`); inside
-   `lemmas` it is not kept, as `exact` does.  SYSC_CLEAN_MEMO=1 (P6 performance: the footprint
+   `lemmas` it is not kept, as `exact` does.  On unless SYSC_CLEAN_MEMO=0 (P6 performance: the footprint
    of a call is split entry by entry, and its signatures print every nonlinear atom). *)
 let split_memo : (int * idx, string * int) Hashtbl.t = Hashtbl.create 1024
-let memo_on = Sys.getenv_opt "SYSC_CLEAN_MEMO" = Some "1"
+let memo_on = Sys.getenv_opt "SYSC_CLEAN_MEMO" <> Some "0"
 let reset_memos () = Hashtbl.reset split_memo
 
 let () = split_ref := (fun e ->

@@ -23,6 +23,10 @@ let () =
   Gexpr.tight_division := true;
   (* the operations' durations (listing_report sets them too: C6 runs inside K6) *)
   Sysc_keep.c6_durations := Some (Sysc_keep.durations_of checked.Sysc.lmachine);
+  (* SYSC_RENDER=path: the dumped listing as text (a refused compile writes none) *)
+  (match Sys.getenv_opt "SYSC_RENDER" with
+   | Some out -> let oc = open_out_bin out in output_string oc (Sys_ast.render file); close_out oc
+   | None -> ());
   let t0 = Unix.gettimeofday () in
   match Gexpr.with_physical_fold_cache (fun () -> Sysc.listing_report checked file) with
   | lines ->

@@ -766,6 +766,30 @@ let c5 ~(helper_width : int) ~(width_of : string -> idx option) ~(formals_of : s
 
 type span_report = { mutable span_proved : int; mutable span_not_compared : int; mutable span_open : string list }
 
+(* A bound written as a choice: summands weighted by the presence [X >= 1] (sum A) or by its
+   complement [1 - X >= 1] (sum B), with X = B - A, is A when B > A and B otherwise: min(A, B).
+   (How the .qec writes `min`; Sysc_lin.choice reads two summands, this any number.) *)
+let min_arms (e : idx) : (idx * idx) option =
+  let rec summands e = match e with Add (a, b) -> summands a @ summands b | e -> [ e ] in
+  let classify t =
+    let pres = function
+      | Sub (Lit 1, Sub (Lit 1, Sub (Lit 1, x))) -> Some (x, false)
+      | Sub (Lit 1, Sub (Lit 1, x)) -> Some (x, true)
+      | _ -> None in
+    match t with
+    | Mul (c, p) when pres p <> None -> Option.map (fun (x, s) -> (x, s, c)) (pres p)
+    | Mul (p, c) when pres p <> None -> Option.map (fun (x, s) -> (x, s, c)) (pres p)
+    | p -> Option.map (fun (x, s) -> (x, s, Lit 1)) (pres p) in
+  let ts = List.map classify (summands (fold e)) in
+  if List.exists Option.is_none ts then None else
+  match List.map Option.get ts with
+  | [] -> None
+  | ((x0, _, _) :: _) as ts ->
+      if not (List.for_all (fun (x, _, _) -> ck x = ck x0) ts) then None else
+      let sum s = List.fold_left (fun acc (_, s', c) -> if s' = s then fold (Add (acc, c)) else acc) (Lit 0) ts in
+      let a = sum true and b = sum false in
+      if Sysc_prove.equal x0 (Sub (b, a)) then Some (a, b) else None
+
 let span_formal = "rv_span"
 
 (* SYSC_SPAN_TRACE=<unit> (or `*`): each obligation of that unit and why a scope is not compared *)
@@ -804,34 +828,58 @@ let c6_span ~(dur : S.op -> int) ~(span_of : string -> idx list -> idx option)
     Fun.protect ~finally:(fun () -> ctx := saved; shifted := saved_shift) k in
   let trace m = if span_tracing name then Printf.eprintf "[span] %s: %s\n%!" name m in
   (* the trip clocks met while the ends of a scope are taken: each trip must fit its step *)
-  let fits : (string * idx * idx * idx * S.prog * idx list * string list) list ref = ref [] in
+  let fits : (string * idx * idx * idx * idx * S.prog * idx list * string list) list ref = ref [] in
   let rec ends (binders : string list) (p : S.prog) : idx list option =
     let free e = not (List.exists (fun b -> List.mem b binders) (Sysc_ir.expr_vars e)) in
     let join a b = match a, b with Some x, Some y -> Some (x @ y) | _ -> None in
     match p with
     | S.Skip -> Some []
-    | S.Op o -> if free o.S.at then Some [ fold (Add (o.S.at, Lit (dur o))) ] else (trace ("an operation at " ^ pp o.S.at); None)
+    (* a time that reads an enclosing loop's index (a trip whose statements follow a variable
+       length one) is bounded by that loop, over its range, with every other end *)
+    | S.Op o -> Some [ fold (Add (o.S.at, Lit (dur o))) ]
     | S.Seq _ -> List.fold_left (fun acc it -> join acc (ends binders it)) (Some []) (s_items p)
     | S.ForRange (v, lo, hi, per, b) ->
         (* one trip at most: the period plays no part *)
         let per = if Sysc_ir.at_most_one lo hi then Lit 0 else per in
         if S.declared_step v per && free lo && free hi then
-          (* a declared trip clock: trip v starts at the sum of the steps before it, so with
-             every trip within its step the loop ends by the sum of all its steps.  A trip's
-             times may depend on v (they follow the trip's own variable-length statements):
-             only the fit, which holds lo <= v <= hi - 1, reads them *)
+          (* a declared trip clock: trip v's times are offset by the sum C(v) of the steps before
+             it.  With every trip ending by B + its step, for a base B free of v, trip v ends by
+             B + C(v + 1), so the loop ends by B + the sum of all its steps; B is the time its
+             body starts at (a loop after other work starts there), any B being sound.  A trip's
+             times may depend on v (they follow the trip's own variable-length statements): only
+             the fit, which holds lo <= v <= hi - 1, reads them *)
           (match ends binders b with
            | Some l ->
-               fits := (v, lo, hi, per, b, l, binders) :: !fits;
+               let rec first_start (p : S.prog) : idx option = match p with
+                 | S.Op o -> Some o.S.at
+                 | S.Call (_, _, at) -> Some at
+                 | S.Seq _ -> (match List.filter (fun x -> x <> S.Skip) (s_items p) with
+                     | x :: _ -> first_start x | [] -> None)
+                 | S.ForRange (_, _, _, _, x) | S.Guard (_, x) -> first_start x
+                 | _ -> None in
+               let base = match first_start b with
+                 | Some t when free t && not (List.mem v (Sysc_ir.expr_vars t)) -> fold t
+                 | _ -> Lit 0 in
+               fits := (v, lo, hi, per, base, b, l, binders) :: !fits;
                let u = Printf.sprintf "rv_spanstep%d" (List.length binders) in
-               Some [ fold (Sum (u, Sub (hi, lo), Gexpr.subst_idx [ (v, Add (lo, Var u)) ] per)) ]
+               Some [ fold (Add (base, Sum (u, Sub (hi, lo), Gexpr.subst_idx [ (v, Add (lo, Var u)) ] per))) ]
            | None -> None)
         else
         if S.declared_step v per || not (free per) then (trace ("a loop over " ^ v ^ " with a moving period"); None) else
         (match ends (v :: binders) b with
          | Some l ->
-             let some = Sub (Lit 1, Sub (Lit 1, Sub (hi, lo))) in
-             let tail = Mul (Sub (Sub (hi, lo), Lit 1), per) in
+             (* the trip count, or an upper bound of it: a minimum in the bound is at most its
+                shorter arm (as P6 bounds a period), so a count like min(g, u + 1) stays
+                bounded by g when an enclosing loop over u is bounded *)
+             let count = match min_arms hi with
+               | Some (a, b) ->
+                   (* an arm free of the enclosing indices, so that their loops bound it *)
+                   let free_of e = not (List.exists (fun x -> List.mem x binders) (Sysc_ir.expr_vars e)) in
+                   if free_of a then fold (Sub (a, lo)) else if free_of b then fold (Sub (b, lo))
+                   else Sysc_schedule.count_bound lo hi
+               | None -> Sysc_schedule.count_bound lo hi in
+             let some = Sub (Lit 1, Sub (Lit 1, count)) in
+             let tail = Mul (Sub (count, Lit 1), per) in
              (* an end that still depends on the index (an inner loop's trip count) is bounded
                 over the range, as P5 bounds a trip's width; an empty loop ends nothing *)
              let bounded e =
@@ -840,8 +888,21 @@ let c6_span ~(dur : S.op -> int) ~(span_of : string -> idx list -> idx option)
                (* a presence `1 - (1 - x)` or a remainder `x % k` of the index, where a larger
                   value only makes the end later (not under the subtracted side of a truncated
                   subtraction), is at most 1 or k - 1; on the subtracted side, at least 0 *)
+               let mentions_v e = List.mem v (Sysc_ir.expr_vars e) in
                let rec up pos e = match e with
-                 | Sub (Lit 1, Sub (Lit 1, x)) when List.mem v (Sysc_ir.expr_vars x) -> Lit (if pos then 1 else 0)
+                 (* a minimum written with presences is at most an arm free of the index *)
+                 | Add _ when pos && mentions_v e
+                              && (match min_arms e with Some (a, b) -> not (mentions_v a) || not (mentions_v b) | None -> false) ->
+                     (match min_arms e with
+                      | Some (a, b) -> if not (mentions_v a) then a else b
+                      | None -> e)
+                 | Sub (Lit 1, Sub (Lit 1, x)) when List.mem v (Sysc_ir.expr_vars x) ->
+                     (* at most the presence of x's largest value over the range (an inner loop
+                        empty at every trip stays empty), else 1 *)
+                     if not pos then Lit 0
+                     else (match Gexpr.bound_over ~v ~lo ~hi x with
+                       | Some b when not (List.mem v (Sysc_ir.expr_vars b)) -> Sub (Lit 1, Sub (Lit 1, b))
+                       | _ -> Lit 1)
                  | Mod (x, Lit k) when k > 0 && List.mem v (Sysc_ir.expr_vars x) -> Lit (if pos then k - 1 else 0)
                  | Add (a, b) -> Add (up pos a, up pos b)
                  | Mul (a, b) -> Mul (up pos a, up pos b)
@@ -862,7 +923,6 @@ let c6_span ~(dur : S.op -> int) ~(span_of : string -> idx list -> idx option)
     | S.Guard (_, b) -> ends binders b
     | S.Case (_, arms) -> List.fold_left (fun acc (_, b) -> join acc (ends binders b)) (Some []) arms
     | S.Call (n, args, at) ->
-        if not (free at) then None else
         (match span_of n args with Some s -> Some [ fold (Add (at, s)) ] | None -> trace ("a call of " ^ n ^ " without a span"); None) in
   let rec calls (p : S.prog) = match p with
     | S.Call (n, args, _) -> at_call n args !ctx
@@ -885,9 +945,9 @@ let c6_span ~(dur : S.op -> int) ~(span_of : string -> idx list -> idx option)
             (* every trip of a clocked loop within its step: by the listing tables when the
                body dispatches on a table read at the step's own position (each arm's end
                literal), else by the prover with lo <= v <= hi - 1 *)
-            List.iter (fun (v, lo, hi, per, b, l, bs) ->
-              let table_rule = match fold per, List.filter (fun x -> x <> S.Skip) (s_items b) with
-                | Arr (t, pos), [ S.Case (Arr (c, pos'), arms) ]
+            List.iter (fun (v, lo, hi, per, base, b, l, bs) ->
+              let table_rule = match fold per, List.filter (fun x -> x <> S.Skip) (s_items b), fold base with
+                | Arr (t, pos), [ S.Case (Arr (c, pos'), arms) ], Lit b0
                   when fold pos = fold pos' && Hashtbl.mem S.listing_tables t && Hashtbl.mem S.listing_tables c ->
                     let arm_end (_, ab) = match ends (v :: bs) ab with
                       | Some es -> List.fold_left (fun acc e -> match acc, fold e with
@@ -900,7 +960,7 @@ let c6_span ~(dur : S.op -> int) ~(span_of : string -> idx list -> idx option)
                       let bad = ref None in
                       Array.iteri (fun i code ->
                         let need = match List.assoc_opt code ae with Some (Some k) -> k | _ -> 0 in
-                        if !bad = None && (i >= Array.length steps || steps.(i) < need) then bad := Some i) codes;
+                        if !bad = None && (i >= Array.length steps || b0 + steps.(i) < need) then bad := Some i) codes;
                       Some !bad
                     end
                 | _ -> None in
@@ -919,6 +979,7 @@ let c6_span ~(dur : S.op -> int) ~(span_of : string -> idx list -> idx option)
                   ctx := Sysc_prove.extend (Sysc_prove.extend saved (Sysc_prove.psub pv (Sysc_prove.poly c0 lo)))
                       (Sysc_prove.psub (Sysc_prove.psub (Sysc_prove.poly c0 hi) pv) (Sysc_prove.pconst 1));
                   Fun.protect ~finally:(fun () -> ctx := saved) (fun () ->
+                    let per = fold (Add (base, per)) in
                     List.iter (fun e ->
                       let ok = holds (fun () -> Sysc_prove.geq ~ctx:!ctx per e) in
                       if span_tracing name then
@@ -931,8 +992,45 @@ let c6_span ~(dur : S.op -> int) ~(span_of : string -> idx list -> idx option)
             List.iter (fun e ->
               let e = read e in
               let c = if !shifted = [] then !ctx else c0 in
-              let ok = (c == c0 && Sysc_lin.geq span e)
+              let attempt c e = (c == c0 && Sysc_lin.geq span e)
                        || holds (fun () -> if c == c0 then Sysc_prove.geq span e else Sysc_prove.geq ~ctx:c span e) in
+              (* p * x with p = [y >= 1] is 0 where y = 0 and x elsewhere: x within the span under
+                 the fact y >= 1, when the prover splits too deep with the presence inside *)
+              let rec strip facts e = match e with
+                | Mul (Sub (Lit 1, Sub (Lit 1, y)), x) | Mul (x, Sub (Lit 1, Sub (Lit 1, y))) -> strip (y :: facts) x
+                | e -> (facts, e) in
+              let ok = attempt c e
+                       || (match strip [] (fold e) with
+                           | [], _ -> false
+                           | ys, x ->
+                               attempt c x
+                               || (let vars = List.filter_map (function Var y -> Some y | _ -> None) ys in
+                                   (* y >= 1 for a variable y: y read as y + 1 (the same valuations) *)
+                                   let sh = List.map (fun y -> (y, Add (Var y, Lit 1))) vars in
+                                   let x' = Sysc_prove.simp_presence (fold (Gexpr.subst_idx sh x))
+                                   and span' = Sysc_prove.simp_presence (fold (Gexpr.subst_idx sh span)) in
+                                   let c' = List.fold_left (fun c y -> match y with
+                                     | Var _ -> c
+                                     | y -> Sysc_prove.extend c (Sysc_prove.psub (Sysc_prove.poly c0 y) (Sysc_prove.pconst 1))) c ys in
+                                   (c' == c0 && Sysc_lin.geq span' x')
+                                   || holds (fun () -> Sysc_prove.geq ~ctx:c' span' x')))
+                       || (* a case split on the variables under presences, y = 0 or y >= 1 (read as
+                             y + 1): exhaustive over the naturals, and each `y - 1` exact in its case *)
+                          (let rec pvars acc e = match e with
+                             | Sub (Lit 1, Sub (Lit 1, Var y)) -> if List.mem y acc then acc else y :: acc
+                             | Add (a, b) | Mul (a, b) | Sub (a, b) -> pvars (pvars acc a) b
+                             | _ -> acc in
+                           let ys = List.filteri (fun i _ -> i < 3) (List.rev (pvars [] (fold e))) in
+                           ys <> [] &&
+                           let rec cases sub = function
+                             | [] ->
+                                 let e' = Sysc_prove.simp_presence (fold (Gexpr.subst_idx sub e))
+                                 and span' = Sysc_prove.simp_presence (fold (Gexpr.subst_idx sub span)) in
+                                 (c == c0 && Sysc_lin.geq span' e')
+                                 || holds (fun () -> if c == c0 then Sysc_prove.geq span' e' else Sysc_prove.geq ~ctx:c span' e')
+                             | y :: rest ->
+                                 cases ((y, Lit 0) :: sub) rest && cases ((y, Add (Var y, Lit 1)) :: sub) rest in
+                           cases [] ys) in
               if span_tracing name then
                 Printf.eprintf "[span] %s: %s <= %s: %b\n%!" name (pp (fold e)) (pp (fold span)) ok;
               if ok then rep.span_proved <- rep.span_proved + 1

@@ -121,6 +121,14 @@ let tmax_atoms : (string, string * poly) Hashtbl.t = Hashtbl.create 64
    sets it for a second attempt). *)
 let strong = ref false
 
+(* A nested proof inside the strong facts (a table fact's side condition, a sum's term by term
+   domination): `geq` with extra facts `a >= b`, set once `geq` exists; at most two levels deep. *)
+let aux_ge : (ctx -> (idx * idx) list -> idx -> idx -> bool) ref = ref (fun _ _ _ _ -> false)
+let aux_depth = ref 0
+let aux (c : ctx) (facts : (idx * idx) list) (a : idx) (b : idx) : bool =
+  !aux_depth < 2 &&
+  (incr aux_depth; Fun.protect ~finally:(fun () -> decr aux_depth) (fun () -> !aux_ge c facts a b))
+
 let ge0 (c : ctx) (p : poly) : bool =
   nonneg p ||
   (let certified facts q = facts <> [] && (try Sysc_lin.farkas (List.map form_of facts) (form_of q) with _ -> false) in
@@ -147,8 +155,27 @@ let ge0 (c : ctx) (p : poly) : bool =
      | Some x -> (k, x) :: acc | None -> acc) seen [] in
    let tmaxs = Hashtbl.fold (fun k () acc -> match Hashtbl.find_opt tmax_atoms k with
      | Some x -> (k, x) :: acc | None -> acc) seen [] in
+   (* the side condition j + 1 <= b by the base facts, else by a nested proof on the index
+      expressions (an index that is itself a table read) *)
+   let index_of k = match Hashtbl.find_opt atom_expr k with
+     | Some (Arr (_, x)) | Some (TableMax (_, x)) -> Some x | _ -> None in
    let table_facts = List.concat_map (fun (ka, (t, j)) -> List.filter_map (fun (km, (t', b)) ->
-     if t = t' && holds (psub (psub b j) (pconst 1)) then Some (psub (patom km) (patom ka)) else None) tmaxs) arrs in
+     if t = t' && (holds (psub (psub b j) (pconst 1))
+                   || (match index_of km, index_of ka with
+                       | Some bx, Some jx -> aux c [] bx (Add (jx, Lit 1))
+                       | _ -> false))
+     then Some (psub (patom km) (patom ka)) else None) tmaxs) arrs in
+   (* a sum over at least as many terms, each at least the other's, is at least the other sum *)
+   let sums = Hashtbl.fold (fun k () acc -> match Hashtbl.find_opt atom_expr k with
+     | Some (Sum (w, n, b)) -> (k, w, n, b) :: acc | _ -> acc) seen [] in
+   let sum_facts = if List.length sums > 6 then [] else
+     List.concat_map (fun (k1, w1, n1, b1) -> List.filter_map (fun (k2, w2, n2, b2) ->
+       if k1 = k2 then None else
+       let r = "rv_dom" ^ string_of_int !aux_depth in
+       let b1' = subst_idx [ (w1, Var r) ] b1 and b2' = subst_idx [ (w2, Var r) ] b2 in
+       if aux c [] n2 n1 && aux c [ (Sub (n1, Lit 1), Var r); (n1, Lit 1) ] b2' b1'
+       then Some (psub (patom k2) (patom k1)) else None) sums) sums in
+   let table_facts = table_facts @ sum_facts in
    let pow_facts = pow_facts @ table_facts in
    let facts = base @ pow_facts in
    (pow_facts <> [] && certified facts p) ||
@@ -455,6 +482,11 @@ let equal ?depth ?ctx (a : idx) (b : idx) : bool =
 
 let () = sum_bodies_equal := (fun a b -> equal ~depth:6 a b)
 
+let () = aux_ge := (fun c facts a b ->
+  let c0 = empty () in
+  let c = List.fold_left (fun c (x, y) -> extend c (psub (poly c0 x) (poly c0 y))) c facts in
+  prove ~depth:4 c (fun c -> let d = psub (poly c a) (poly c b) in (ge0 c d, [ d ])))
+
 (* ---- sums ---- *)
 
 let rec mentions_var (w : string) (e : idx) : bool = List.mem w (Sysc_ir.expr_vars e)
@@ -487,6 +519,35 @@ let threshold (w : string) (n : idx) (body : idx) : idx option =
     Some (fold (List.fold_left (fun acc x -> Add (acc, x)) (Mul (Sub (n, Lit k), idx_of_poly p)) head)))
     [ 1; 2; 3 ]
 
+(* Nested presences, exactly over the naturals: a presence (`1 - x`, or `1 - (1 - x)`) is 0 or
+   1, so a presence minus 1 is 0, `1 - (1 - (1 - x))` is `1 - x`, a presence of a presence is
+   itself, and 1 minus something at least 1 is 0.  (How a peeled loop's guards nest.) *)
+let rec simp_presence (e : idx) : idx =
+  let e = match e with
+    | Add (a, b) -> Add (simp_presence a, simp_presence b)
+    | Mul (a, b) -> Mul (simp_presence a, simp_presence b)
+    | Sub (a, b) -> Sub (simp_presence a, simp_presence b)
+    | e -> e in
+  let presence = function Sub (Lit 1, _) -> true | _ -> false in
+  match fold e with
+  | Sub (p, Lit 1) when presence p -> Lit 0
+  | Sub (Lit 1, Add (_, Lit k)) | Sub (Lit 1, Add (Lit k, _)) when k >= 1 -> Lit 0
+  | Sub (Lit 1, Sub (Lit 1, Sub (Lit 1, x))) -> Sub (Lit 1, x)
+  | Sub (Lit 1, Sub (Lit 1, p)) when presence p -> p
+  | e -> e
+
+(* The number of w in [0, n) with X - (w + c) >= 1, X and c free of w: the w below X - c,
+   min(n, X - c) = n - (n - (X - c)) over the naturals. *)
+let presence_count (w : string) (n : idx) (body : idx) : idx option =
+  match simp_presence body with
+  | Sub (Lit 1, Sub (Lit 1, Sub (x, b))) when not (mentions_var w x) && mentions_var w b ->
+      let c = fold (subst_idx [ (w, Lit 0) ] b) in
+      (* b is w + c exactly: its linear form has w with coefficient 1 and the rest is c's *)
+      let (tb, kb) = Sysc_lin.exact b and (tc, kc) = Sysc_lin.exact c in
+      if kb = kc && List.sort compare tb = List.sort compare ((w, 1) :: tc) && not (mentions_var w c)
+      then Some (fold (Sub (n, Sub (n, Sub (x, c))))) else None
+  | _ -> None
+
 (* The sum over w in [0, n) of `body`, with what does not depend on w taken out. *)
 let rec sum (w : string) (n : idx) (body : idx) : idx =
   let body = fold body in
@@ -502,7 +563,10 @@ let rec sum (w : string) (n : idx) (body : idx) : idx =
         | Add (a, b) -> fold (Add (sum w n a, sum w n b))
         | Mul (a, b) when not (mentions_var w a) -> fold (Mul (a, sum w n b))
         | Mul (a, b) when not (mentions_var w b) -> fold (Mul (sum w n a, b))
-        | _ -> match threshold w n body with Some e -> e | None -> Sum (w, n, body)
+        | _ ->
+            match presence_count w n body with
+            | Some e -> e
+            | None -> match threshold w n body with Some e -> e | None -> Sum (w, n, body)
 
 (* The sum over v in [lo, hi) of `body`. *)
 let sum_range (v : string) (lo : idx) (hi : idx) (body : idx) : idx =
