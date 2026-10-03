@@ -18,7 +18,7 @@ partial def callNames : QParamPPMAST → List String
 
 def main : IO Unit := do
   let before ← readArtifact
-    "FormalRV/Audit/CompilationApproximation_2026_09_05/ex-grover-before-reverse.txt"
+    "archive/CompilationApproximation_2026_09_05/ex-grover-before-reverse.txt"
   let after ← readArtifact "FormalRV/Examples/Grover/GroverLegacy.qppm"
   unless decide (before.prog = after.prog ∧ before.qubits = after.qubits ∧
       before.cwidth = after.cwidth) && before.params == after.params do
