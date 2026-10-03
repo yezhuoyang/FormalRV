@@ -155,6 +155,24 @@ Evening of the same day (design doc §4.8; local commit 157a7df4 and the one bef
   A memo of `clean` keyed by the fact generation (`SYSC_CLEAN_MEMO=1`) cuts the heavy units about
   4x (gLoop3 454 to 115 s). It is byte-identical on the corpus; the GE2021 comparison is running.
 
+Late evening (local commits f6c1ec56, 220bc309, dc302bb7, 57345d80; design doc F27-F29):
+
+- **C6 dependences and C6 spans run in every compile.** A violation or an unproved span refuses it.
+- **F27, a gap in L2.** Work moved under a guard was invisible. The census is now kept by guard
+  depth; Lean `SysPasses/Census.lean`.
+- **F28, a soundness fault in the span check itself.** A clocked loop's base was missing. Fixed;
+  GE2021 re-proved.
+- **Gidney2025 compiles end to end with every checker for the first time** (1,533 s).
+  - The P6 memo of `clean` and `split` is byte-identical on GE2021 and the corpus.
+  - The false alarms it exposed were checker limits, fixed generally (F29). No listing fault.
+- **CainXu2026.**
+  - The `qclaInitG` repro passes every listing check: 2,286,881 span ends.
+  - `qec_sys_staged` links with a 2 GiB stack (the LP24 encoder overflowed 32 MB).
+- **One command:** `python scripts/regenerate_paper_listings.py` regenerates the three listings
+  into an output directory (it installs nothing).
+- **Lean:** `Order.lean` (dependence walk ⇒ `Reorder.run_time_order`'s hypothesis), `Census.lean`
+  and `Spans.lean`, all with standard axioms.
+
 What this changes in the list below:
 
 - Item 1: the mutation controls now exist per checker. Prover controls are still to do, and now

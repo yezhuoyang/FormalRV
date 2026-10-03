@@ -132,7 +132,10 @@ let aux (c : ctx) (facts : (idx * idx) list) (a : idx) (b : idx) : bool =
 let ge0 (c : ctx) (p : poly) : bool =
   nonneg p ||
   (let certified facts q = facts <> [] && (try Sysc_lin.farkas (List.map form_of facts) (form_of q) with _ -> false) in
-   let base = c.ge @ floor_facts (p :: c.ge) in
+   (* a truncated subtraction a -. b is at most a (a presence 1 -. y at most 1) *)
+   let monus_facts = Hashtbl.fold (fun k () acc -> match Hashtbl.find_opt monus_atoms k with
+     | Some (pa, _) -> psub pa (patom k) :: acc | None -> acc) (atoms_of (p :: c.ge)) [] in
+   let base = c.ge @ floor_facts (p :: c.ge) @ monus_facts in
    certified base p ||
    !strong &&
    (* Facts about the powers of two the goal reads: 2^e >= 1, 2^e >= e + 1, and 2^e2 >= 2^e1
@@ -331,7 +334,7 @@ and quotient (c : ctx) (a : idx) (g : int) (e : idx) : poly =
 
 (* An undecided truncated subtraction among the atoms of the polynomials: the one with the
    shortest key, so an inner subtraction is decided before one that contains it. *)
-let pick (ps : poly list) : (poly * poly) option =
+let pick_key (ps : poly list) : (string * (poly * poly)) option =
   let best = ref None in
   let seen = Hashtbl.create 32 in
   (* every atom of the polynomials, and of the operands of the subtractions and quotients
@@ -349,7 +352,9 @@ let pick (ps : poly list) : (poly * poly) option =
       (match Hashtbl.find_opt div_atoms k with Some (pa, _) -> visit pa | None -> ())
     end) m) p in
   List.iter visit ps;
-  Option.map snd !best
+  !best
+
+let pick (ps : poly list) : (poly * poly) option = Option.map snd (pick_key ps)
 
 let splits = ref 0
 let tracing = ref false
@@ -367,7 +372,19 @@ let rec prove ?(depth = 8) (c : ctx) (goal : ctx -> (bool * poly list)) : bool =
          (String.concat " ; " (List.map pkey ps)) (String.concat " ; " (List.map pkey c.ge));
      false in
    if depth = 0 then trace "depth" else
-   match pick ps with
+   (* the two cases of a subtraction k = a -. b, each with k's value, so that a context fact
+      that reads k is decided with it: a >= b + 1 and k = a - b, or b >= a and k = 0 *)
+   let split (k, (pa, pb)) =
+     incr splits;
+     let d = psub pa pb and pk = patom k in
+     prove ~depth:(depth - 1) (extend (extend (extend c (psub d (pconst 1))) (psub pk d)) (psub d pk)) goal
+     && prove ~depth:(depth - 1) (extend (extend c (pneg d)) (pneg pk)) goal in
+   (* nothing left to split in the goal: a subtraction of the context (a contradiction among
+      the facts can hang on it), after the small values below *)
+   let context_split () = match pick_key c.ge with
+     | Some kab -> split kab
+     | None -> trace "nothing to split" in
+   match pick_key ps with
    | None ->
        (* no subtraction left: an atom of the goal the context bounds by a small literal
           takes each of its values in turn *)
@@ -378,15 +395,12 @@ let rec prove ?(depth = 8) (c : ctx) (goal : ctx -> (bool * poly list)) : bool =
          else List.find_opt (fun k -> ge0 c (psub (pconst k) (patom a))) [ 1; 2; 3 ]
               |> Option.map (fun k -> (a, k))) atoms in
        (match bounded with
-        | None -> trace "nothing to split"
+        | None -> context_split ()
         | Some (a, k) ->
             incr splits;
-            List.for_all (fun v -> prove ~depth:(depth - 1) (fix c a v) goal) (List.init (k + 1) Fun.id))
-   | Some (pa, pb) ->
-       incr splits;
-       let d = psub pa pb in
-       prove ~depth:(depth - 1) (extend c (psub d (pconst 1))) goal
-       && prove ~depth:(depth - 1) (extend c (pneg d)) goal)
+            List.for_all (fun v -> prove ~depth:(depth - 1) (fix c a v) goal) (List.init (k + 1) Fun.id)
+            || context_split ())
+   | Some kab -> split kab)
 
 (* Prover control (SYSC_PROVE_CHECK=1): every context-free verdict "proved" is evaluated at
    random small valuations; a counterexample is a bug of this module and stops the run. *)
