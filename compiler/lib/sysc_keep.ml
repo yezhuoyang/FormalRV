@@ -29,7 +29,27 @@ exception Changed of string
 let changed fmt = Printf.ksprintf (fun s -> raise (Changed s)) fmt
 
 let ck (e : idx) : string = Sysc_lin.canon_key (fold e)
-let same (a : idx) (b : idx) : bool = a == b || ck a = ck b || Sysc_prove.equal a b
+(* SYSC_C6_STATS=1 also times K6 (below): `same` by how it decides *)
+let k6_stats = Sys.getenv_opt "SYSC_C6_STATS" = Some "1"
+let k6_st = Array.make 8 0.0 and k6_cnt = Array.make 8 0
+let k6_last = ref 0.0
+let k6_note k t0 =
+  let now = Unix.gettimeofday () in
+  k6_st.(k) <- k6_st.(k) +. (now -. t0); k6_cnt.(k) <- k6_cnt.(k) + 1;
+  if now -. !k6_last > 60.0 then begin
+    k6_last := now;
+    Printf.eprintf "[k6 stats] same: physical %d, keys %d (%.1f s), prover %d (%.1f s); k6_scope %d (%.1f s); requests %d (%.1f s); c6_order %d (%.1f s)\n%!"
+      k6_cnt.(0) k6_cnt.(1) k6_st.(1) k6_cnt.(2) k6_st.(2) k6_cnt.(3) k6_st.(3) k6_cnt.(4) k6_st.(4) k6_cnt.(5) k6_st.(5)
+  end
+let same (a : idx) (b : idx) : bool =
+  if not k6_stats then a == b || ck a = ck b || Sysc_prove.equal a b
+  else if a == b then (k6_note 0 (Unix.gettimeofday ()); true)
+  else begin
+    let t0 = Unix.gettimeofday () in
+    let r = ck a = ck b in
+    k6_note 1 t0;
+    r || (let t1 = Unix.gettimeofday () in let r = Sysc_prove.equal a b in k6_note 2 t1; r)
+  end
 
 (* ---- K4 ---- *)
 
@@ -624,9 +644,16 @@ let c6_order (rep : c6_report) (where : string) (asc : prog) (listing : S.prog) 
 let c6_report = { ordered = 0; not_compared = 0; c6_open = [] }
 
 let rec k6 ~(recursive : string -> bool) (where : string) (asc : prog) (listing : S.prog) : unit =
+  let t0 = Unix.gettimeofday () in
   k6_scope ~recursive where asc listing;
+  if k6_stats then k6_note 3 t0;
   let before = List.length c6_report.c6_open in
+  let t1 = Unix.gettimeofday () in
   c6_order c6_report where asc listing;
+  if k6_stats then begin
+    k6_note 5 t1;
+    Printf.eprintf "[k6 stats] %s: k6_scope %.1f s, c6_order %.1f s\n%!" where (t1 -. t0) (Unix.gettimeofday () -. t1)
+  end;
   match c6_report.c6_open with
   | m :: _ when List.length c6_report.c6_open > before -> changed "%s" m
   | _ -> ()
@@ -702,6 +729,8 @@ and k6_scope ~(recursive : string -> bool) (where : string) (asc : prog) (listin
     changed "%s: %d loops, guards or dispatches of the allocated program are missing from the listing" where
       (List.length !controls);
   (* every request of the allocated program: as one operation, or as its batches *)
+  let t_req = Unix.gettimeofday () in
+  Fun.protect ~finally:(fun () -> if k6_stats then k6_note 4 t_req) @@ fun () ->
   List.iter (fun (b, n) ->
     let k = request_key b n in
     match Hashtbl.find_opt plain_requests k with
