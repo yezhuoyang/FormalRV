@@ -1028,10 +1028,15 @@ guard or dispatch of the scope is one item: each qubit or record its body names 
 of its own, from the start of its first use (trip 0) to the end of its last use (the last trip).
 Addresses are compared through their exact linear forms (equal forms: the same qubit; forms that
 differ by a constant: overlapping bands by the constants); accesses whose forms differ in their
-variable part are not compared (P6 separates them by facts this check does not repeat), nor are
-calls (their footprints are their contracts). Times are compared by their literal difference, else
-by `Sysc_prove`. Results, 2026-10-02: GE2021 213,982 orderings proved, 225 not compared, none
-violated; the corpus none violated in three configurations. The controls plant "starts with the
+variable part are not compared (P6 separates them by facts this check does not repeat). A call
+whose callee names every qubit and record as `formal + literal` (round helpers, the encoder,
+synthesized items) contributes the hull of its footprint, per space and argument, over the call's
+whole interval; that is approximate (the callee may be done with a cell sooner), so a comparison
+involving it that fails is counted as not compared, never as a violation. Other calls are not
+compared. Times are compared by their literal difference, else by `Sysc_prove`. Results,
+2026-10-02: GE2021 480,454 orderings proved, 48 not compared, none violated (213,982 and 225 before
+call footprints); Gidney2025 613,941 proved, 39 not compared, none violated (220,250 and 533 before);
+the corpus none violated in three configurations. The controls plant "starts with the
 previous operation on one of its qubits" in authored units: all refused. It runs in every compile:
 in K6 after P6, and again in the listing checks; a violation refuses the compile.
 

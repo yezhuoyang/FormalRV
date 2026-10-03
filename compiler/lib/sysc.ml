@@ -61,6 +61,9 @@ let listing_report (i : listing_inputs) (file : Sys_ast.sys_file) : string list 
   (* the operations' durations: C6's dependence check runs inside K6 *)
   let dur = Sysc_keep.durations_of i.lmachine in
   Sysc_keep.c6_durations := Some dur;
+  (* the callees' footprints, for a loop of calls as one item *)
+  Sysc_keep.c6_gadgets := file.Sys_ast.gadgets;
+  Hashtbl.reset Sysc_keep.c6_footprints;
   let rep = Sysc_keep.c6_report in
   rep.Sysc_keep.ordered <- 0; rep.Sysc_keep.not_compared <- 0; rep.Sysc_keep.c6_open <- [];
   (* K6 again, on this listing, when the allocated units were kept *)

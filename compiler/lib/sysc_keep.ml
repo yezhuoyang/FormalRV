@@ -299,6 +299,43 @@ let durations_of (m : Sysc_machine.t) (o : S.op) : int =
   | S.DecodeSyndromeInput (_, i) -> m.Sysc_machine.decoder_ns + (match fold i with Lit n -> n | _ -> 0)
   | _ -> 0
 
+(* The listing's gadgets, for the footprint of a call (set by the listing checks). *)
+let c6_gadgets : S.gadget list ref = ref []
+let c6_footprints : (string, (string * string * int * int) list option) Hashtbl.t = Hashtbl.create 32
+
+(* A callee whose body (as printed) names every qubit and record as `formal + literal`, with no
+   loop or call: per (space, formal), the hull of the offsets it touches.  None otherwise. *)
+let footprint_of (g : S.gadget) : (string * string * int * int) list option =
+  match Hashtbl.find_opt c6_footprints g.S.gname with
+  | Some r -> r
+  | None ->
+      let body = S.gadget_body_for_export ~gadgets:!c6_gadgets g in
+      let hulls : (string * string, int * int) Hashtbl.t = Hashtbl.create 8 in
+      let ok = ref true in
+      let note sp e len =
+        match Sysc_lin.exact (fold e), len with
+        | ([ (f, 1) ], c), Some n when List.mem f g.S.gformals && c >= 0 ->
+            let lo, hi = Option.value ~default:(max_int, min_int) (Hashtbl.find_opt hulls (sp, f)) in
+            Hashtbl.replace hulls (sp, f) (min lo c, max hi (c + n))
+        | _ -> ok := false in
+      let rec walk (p : S.prog) = match p with
+        | S.Skip -> ()
+        | S.Seq (a, b) -> walk a; walk b
+        | S.Op o ->
+            List.iter (fun (st : S.site) ->
+              let n = match st.S.shi with
+                | Some h -> Option.map (fun d -> d + 1) (Sysc_listing.lit_diff h st.S.sidx)
+                | None -> Some 1 in
+              note (match st.S.sreg with S.RData -> "data" | _ -> "ancilla") st.S.sidx n) (o.S.sites @ o.S.work);
+            List.iter (fun (b : S.rec_band) ->
+              let sp = match b.S.rreg with S.CSyn | S.CSeam -> "syndrome" | S.CRec | S.CScratch -> "c"
+                                       | S.CSrc r -> "source " ^ Qppm_ast.creg_pretty r in
+              note sp b.S.rbase (match fold b.S.rlen with Lit n -> Some n | _ -> None)) (o.S.writes @ o.S.reads)
+        | _ -> ok := false in
+      walk body;
+      let r = if !ok then Some (Hashtbl.fold (fun (sp, f) (lo, hi) acc -> (sp, f, lo, hi) :: acc) hulls []) else None in
+      Hashtbl.replace c6_footprints g.S.gname r; r
+
 let c6_order (rep : c6_report) (where : string) (asc : prog) (listing : S.prog) : unit =
   match !c6_durations with
   | None -> ()
@@ -364,30 +401,41 @@ let c6_order (rep : c6_report) (where : string) (asc : prog) (listing : S.prog) 
           match Sysc_listing.lit_diff start e with
           | Some d -> Some (d >= 0)
           | None -> if Sysc_prove.geq start e then Some true else None in
-        let check (what : string) (starts : idx list) (sig_, lo, hi, write) =
-          if hi - lo > 65536 then rep.not_compared <- rep.not_compared + 1 else
+        let skip why =
+          rep.not_compared <- rep.not_compared + 1;
+          if Sys.getenv_opt "SYSC_C6_TRACE" = Some "1" then Printf.eprintf "[c6] %s: not compared: %s\n%!" where why in
+        (* the ends of a call's footprint are approximate (the callee may be done with a cell
+           earlier than the call ends), kept apart: a comparison that involves one and fails is
+           not a violation *)
+        let approx_cells : (string * int, idx list * idx list) Hashtbl.t = Hashtbl.create 64 in
+        let check ?(approx = false) (what : string) (starts : idx list) (sig_, lo, hi, write) =
+          if hi - lo > 65536 then skip (Printf.sprintf "`%s` on a band of %d cells" what (hi - lo)) else
           for c = lo to hi - 1 do
-            let w, r = Option.value ~default:([], []) (Hashtbl.find_opt cells (sig_, c)) in
-            List.iter (fun e -> List.iter (fun start ->
-              match after start e with
-              | Some true -> rep.ordered <- rep.ordered + 1
-              | Some false ->
-                  rep.c6_open <- Printf.sprintf "%s: `%s` starts before an earlier operation on %s[%d] ends (at %s, end %s)"
-                      where what sig_ c (pp (fold start)) (pp (fold e)) :: rep.c6_open
-              | None -> rep.not_compared <- rep.not_compared + 1) starts) (if write then w @ r else w)
+            let compare_with exact_end (w, r) =
+              List.iter (fun e -> List.iter (fun start ->
+                match after start e with
+                | Some true -> rep.ordered <- rep.ordered + 1
+                | Some false when exact_end && not approx ->
+                    rep.c6_open <- Printf.sprintf "%s: `%s` starts before an earlier operation on %s[%d] ends (at %s, end %s)"
+                        where what sig_ c (pp (fold start)) (pp (fold e)) :: rep.c6_open
+                | Some false -> skip (Printf.sprintf "`%s` at %s before an approximate end %s on %s[%d]" what (pp (fold start)) (pp (fold e)) sig_ c)
+                | None -> skip (Printf.sprintf "`%s` at %s against an end %s on %s[%d]" what (pp (fold start)) (pp (fold e)) sig_ c)) starts) (if write then w @ r else w) in
+            compare_with true (Option.value ~default:([], []) (Hashtbl.find_opt cells (sig_, c)));
+            compare_with false (Option.value ~default:([], []) (Hashtbl.find_opt approx_cells (sig_, c)))
           done in
-        let record (ends : idx list) (sig_, lo, hi, write) =
+        let record ?(approx = false) (ends : idx list) (sig_, lo, hi, write) =
+          let tbl = if approx then approx_cells else cells in
           if hi - lo <= 65536 then
             for c = lo to hi - 1 do
-              let w, r = Option.value ~default:([], []) (Hashtbl.find_opt cells (sig_, c)) in
-              Hashtbl.replace cells (sig_, c)
+              let w, r = Option.value ~default:([], []) (Hashtbl.find_opt tbl (sig_, c)) in
+              Hashtbl.replace tbl (sig_, c)
                 (if write then (List.fold_left add_end w ends, r) else (w, List.fold_left add_end r ends))
             done in
         (* A control statement of the listing as one item: the qubits and records its body
            names without a binder of its own, from its first start to its last end; None when
            a time inside depends on a binder or a call hides its footprint. *)
         let rec extent (binders : string list) (x : S.prog)
-            : (((string * int * int * bool) * idx * idx) list) option =
+            : (((string * int * int * bool) * idx * idx * bool) list) option =
           let free e = not (List.exists (fun b -> List.mem b binders) (Sysc_ir.expr_vars e)) in
           let join a b = match a, b with
             | Some x, Some y -> Some (x @ y)
@@ -405,7 +453,7 @@ let c6_order (rep : c6_report) (where : string) (asc : prog) (listing : S.prog) 
                   | S.ParityRecord _ -> List.filter (fun (_, _, _, w) -> w) (access o')
                   | _ -> access o' in
                 let e = fold (Add (o.S.at, Lit (dur o))) in
-                Some (List.map (fun a -> (a, o.S.at, e)) accs)
+                Some (List.map (fun a -> (a, o.S.at, e, false)) accs)
           | S.Seq _ -> List.fold_left (fun acc it -> join acc (extent binders it)) (Some []) (s_items x)
           | S.ForRange (v, lo, hi, per, b) ->
               if S.declared_step v per || not (free per) then None else
@@ -413,10 +461,29 @@ let c6_order (rep : c6_report) (where : string) (asc : prog) (listing : S.prog) 
                | Some l ->
                    (* an access of trip 0 at its time; of the last trip, a tail of periods later *)
                    let tail = fold (Mul (Sub (Sub (hi, lo), Lit 1), per)) in
-                   Some (List.map (fun (a, st, e) -> (a, st, fold (Add (e, tail)))) l)
+                   Some (List.map (fun (a, st, e, ap) -> (a, st, fold (Add (e, tail)), ap)) l)
                | None -> None)
           | S.Guard (_, b) -> extent binders b
           | S.Case (_, arms) -> List.fold_left (fun acc (_, b) -> join acc (extent binders b)) (Some []) arms
+          | S.Call (n, args, at) when free at ->
+              (* the callee's footprint (a hull) over the call's whole interval: approximate, so a
+                 failed comparison against it is not a violation (counted as not compared) *)
+              (match List.find_opt (fun (g : S.gadget) -> g.S.gname = n) !c6_gadgets with
+               | Some g when List.length g.S.gformals = List.length args ->
+                   (match footprint_of g with
+                    | Some fps when List.for_all (fun (_, f, _, _) -> List.mem_assoc f (List.combine g.S.gformals args)) fps ->
+                        let bind = List.combine g.S.gformals args in
+                        let span = fold (subst_idx bind g.S.gspan) in
+                        let e = fold (Add (at, span)) in
+                        let accs = List.filter_map (fun (sp, f, lo, hi) ->
+                          let base = fold (Add (List.assoc f bind, Lit lo)) in
+                          if not (free base) then None else
+                          let t, c = Sysc_lin.exact base in
+                          let k = sp ^ ":" ^ String.concat "+" (List.map (fun (v, k) -> string_of_int k ^ "*" ^ v) t) in
+                          Some ((k, c, c + (hi - lo), true), at, e, true)) fps in
+                        Some accs
+                    | _ -> None)
+               | _ -> None)
           | S.Call _ -> None in
         let lctl = ref (List.rev !lcontrols) in
         List.iter (fun it -> match it with
@@ -449,14 +516,23 @@ let c6_order (rep : c6_report) (where : string) (asc : prog) (listing : S.prog) 
                    (match extent [] x with
                     | Some l ->
                         (* every access first against what came before, then recorded *)
-                        List.iter (fun (acc, st, _) -> check "an operation of a loop or guard" [ st ] acc) l;
-                        List.iter (fun (acc, _, e) -> record [ e ] acc) l
-                    | None -> rep.not_compared <- rep.not_compared + 1);
+                        List.iter (fun (acc, st, _, approx) -> check ~approx "an operation of a loop or guard" [ st ] acc) l;
+                        List.iter (fun (acc, _, e, approx) -> record ~approx [ e ] acc) l
+                    | None ->
+                        let rec why (x : S.prog) = match x with
+                          | S.Call (n, _, _) -> Some ("a call of " ^ n)
+                          | S.Op o when List.exists (fun v -> List.mem v (Sysc_ir.expr_vars o.S.at)) (match x with _ -> []) -> None
+                          | S.Seq _ -> List.find_map why (s_items x)
+                          | S.ForRange (_, _, _, _, b) | S.Guard (_, b) -> why b
+                          | S.Case (_, arms) -> List.find_map (fun (_, b) -> why b) arms
+                          | _ -> None in
+                        skip (Printf.sprintf "a loop or guard whose extent is not read (%s)"
+                                (match why x with Some w -> w | None -> "a time reads a binder")));
                    (match it, x with
                     | For (_, _, _, b), S.ForRange (_, _, _, _, lb) | Guard (_, b), S.Guard (_, lb) -> scope b lb
                     | Cases (_, alts), S.Case (_, arms) -> List.iter2 (fun (_, b) (_, lb) -> scope b lb) alts arms
                     | _ -> ())
-               | None -> rep.not_compared <- rep.not_compared + 1)
+               | None -> skip "a control statement of the program that the listing does not have in this scope")
           | _ -> ()) (items asc) in
       scope asc listing
 
