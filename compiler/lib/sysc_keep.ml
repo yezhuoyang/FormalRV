@@ -287,6 +287,18 @@ type c6_report = { mutable ordered : int; mutable not_compared : int; mutable c6
 
 let c6_durations : (S.op -> int) option ref = ref None
 
+(* An operation's duration on the machine, as P6 charges it (the resource VM's model). *)
+let durations_of (m : Sysc_machine.t) (o : S.op) : int =
+  match o.S.kind with
+  | S.Gate1q _ -> m.Sysc_machine.gate1q_ns | S.Gate2q _ -> m.Sysc_machine.gate2q_ns
+  | S.Measure _ -> m.Sysc_machine.measure_ns | S.Route -> m.Sysc_machine.route_ns
+  | S.RequestAncilla _ -> m.Sysc_machine.reset_ns | S.ReleaseAncilla _ -> 0
+  | S.PauliFrameUpdate | S.ParityRecord _ -> m.Sysc_machine.frame_ns
+  | S.RequestMagic _ -> m.Sysc_machine.magic_ns
+  | S.DecodeSyndrome _ -> m.Sysc_machine.decoder_ns
+  | S.DecodeSyndromeInput (_, i) -> m.Sysc_machine.decoder_ns + (match fold i with Lit n -> n | _ -> 0)
+  | _ -> 0
+
 let c6_order (rep : c6_report) (where : string) (asc : prog) (listing : S.prog) : unit =
   match !c6_durations with
   | None -> ()
@@ -663,9 +675,17 @@ let c5 ~(helper_width : int) ~(width_of : string -> idx option) ~(formals_of : s
               List.for_all (fun (e, pe) -> List.for_all (fun (s, ps) ->
                 le (e, pe) (at next s, at next ps)) x.starts) x.ends) in
             if ok then rep.separations <- rep.separations + 1
-            else
+            else begin
+              if Sys.getenv_opt "SYSC_C5_TRACE" = Some "1" then begin
+                Sysc_prove.tracing := true;
+                ignore (inside v lo hi (fun () ->
+                  List.for_all (fun (e, pe) -> List.for_all (fun (s, ps) ->
+                    le (e, pe) (at next s, at next ps)) x.starts) x.ends));
+                Sysc_prove.tracing := false
+              end;
               rep.c5_open <- Printf.sprintf "%s: the trips of the loop over `%s` are not proved separated (ends %s; next starts %s)"
-                  where v (show x.ends) (show (List.map (fun (s, p) -> (at next s, p)) x.starts)) :: rep.c5_open;
+                  where v (show x.ends) (show (List.map (fun (s, p) -> (at next s, p)) x.starts)) :: rep.c5_open
+            end;
             (* present where the loop has a trip *)
             let some = fold (Sub (Lit 1, Sub (Lit 1, count))) in
             let last = fold (Sub (hi, Lit 1)) in

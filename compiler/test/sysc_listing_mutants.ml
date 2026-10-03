@@ -197,16 +197,7 @@ let () =
   (* `--no-k6`: the listing checks alone, so that a fault K6 would catch shows what L1-L3 see *)
   let checked = if List.mem "--no-k6" args then { checked with Sysc.lasc = [] } else checked in
   (* the durations the dependence check of K6 needs (C6, first part) *)
-  let m = checked.Sysc.lmachine in
-  Sysc_keep.c6_durations := Some (fun (o : S.op) -> match o.S.kind with
-    | S.Gate1q _ -> m.Sysc_machine.gate1q_ns | S.Gate2q _ -> m.Sysc_machine.gate2q_ns
-    | S.Measure _ -> m.Sysc_machine.measure_ns | S.Route -> m.Sysc_machine.route_ns
-    | S.RequestAncilla _ -> m.Sysc_machine.reset_ns | S.ReleaseAncilla _ -> 0
-    | S.PauliFrameUpdate | S.ParityRecord _ -> m.Sysc_machine.frame_ns
-    | S.RequestMagic _ -> m.Sysc_machine.magic_ns
-    | S.DecodeSyndrome _ -> m.Sysc_machine.decoder_ns
-    | S.DecodeSyndromeInput (_, i) -> m.Sysc_machine.decoder_ns + (match fold i with Lit n -> n | _ -> 0)
-    | _ -> 0);
+  Sysc_keep.c6_durations := Some (Sysc_keep.durations_of checked.Sysc.lmachine);
   let run (f : S.sys_file) : string option =
     try Sysc_keep.c6_report.Sysc_keep.c6_open <- [];
         ignore (Gexpr.with_physical_fold_cache (fun () -> Sysc.listing_report checked f)); None

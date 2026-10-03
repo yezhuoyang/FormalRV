@@ -5,7 +5,7 @@
      P3 maintain   -               idle maintenance policy                  (not yet a pass)
      P4 syscalls   Sysc_syscall    requests, releases, routes               C4 Sysc_check.syscalls
      P5 allocate   Sysc_alloc      ancilla indices, invented records        (C5: pending)
-     P6 schedule   Sysc_schedule   times, periods, machine services         (C6: pending)
+     P6 schedule   Sysc_schedule   times, periods, machine services         (C6: capacity, dependences, spans)
      P7 assemble   this module     headers, spans, machine and spec blocks
 
    Every stage is a separate function over an explicit IR; a checker failure
@@ -58,6 +58,12 @@ and listing_inputs =
    L2: the listing against the work the .qec demands. *)
 let listing_report (i : listing_inputs) (file : Sys_ast.sys_file) : string list =
   (* K6 again, on this listing, when the allocated units were kept *)
+  let report_only = Sys.getenv_opt "SYSC_LISTING_REPORT_ONLY" = Some "1" in
+  (* the operations' durations: C6's dependence check runs inside K6 *)
+  let dur = Sysc_keep.durations_of i.lmachine in
+  Sysc_keep.c6_durations := Some dur;
+  let rep = Sysc_keep.c6_report in
+  rep.Sysc_keep.ordered <- 0; rep.Sysc_keep.not_compared <- 0; rep.Sysc_keep.c6_open <- [];
   List.iter (fun (u : unit_) ->
     let body = if u.uprogram then Some file.Sys_ast.body
       else Option.map (fun (g : Sys_ast.gadget) -> g.Sys_ast.gbody)
@@ -68,6 +74,21 @@ let listing_report (i : listing_inputs) (file : Sys_ast.sys_file) : string list 
         try Sysc_keep.k6 ~recursive:(fun n -> List.mem n i.lrecursive) u.uname u.ubody b
         with Sysc_keep.Changed m -> refuse "K6 (the listing keeps the operations) refused: %s" m) i.lasc;
   let l = try Sysc_listing.templates ~machine:i.lmachine ~code:i.lcode file
+  (* C6, spans: every unit ends within its declared span (design 4.8) *)
+  let sr = { Sysc_keep.span_proved = 0; span_not_compared = 0; span_open = [] } in
+  Sysc_keep.c6_spans ~dur ~program:file.Sys_ast.body sr file.Sys_ast.gadgets;
+  (match List.rev sr.Sysc_keep.span_open with
+   | x :: rest when not report_only ->
+       refuse "C6 (declared spans) refused: %s%s" x
+         (if rest = [] then "" else Printf.sprintf " (and %d more)" (List.length rest))
+   | _ -> ());
+  let c6_lines =
+    (if i.lasc = [] then [] else
+       [ Printf.sprintf "C6 dependences (within scopes): %d orderings proved, %d not compared, %d violated"
+           rep.Sysc_keep.ordered rep.Sysc_keep.not_compared (List.length rep.Sysc_keep.c6_open) ])
+    @ [ Printf.sprintf "C6 spans: %d ends proved within their unit's declared span, %d scopes not compared, %d not proved"
+          sr.Sysc_keep.span_proved sr.Sysc_keep.span_not_compared (List.length sr.Sysc_keep.span_open) ]
+    @ List.filteri (fun k _ -> k < 12) (List.map (fun m -> "C6 span not proved: " ^ m) (List.rev sr.Sysc_keep.span_open)) in
     with Sysc_listing.Refusal m -> refuse "L1 (listing templates) refused: %s" m in
   let d = try Sysc_listing.demand ~code:i.lcode ~data_family:i.lfamily ~extent:i.lextent i.lqec file
     with Sysc_listing.Refusal m -> refuse "L2 (listing demand) refused: %s" m in
@@ -107,6 +128,7 @@ let listing_report (i : listing_inputs) (file : Sys_ast.sys_file) : string list 
         | l -> [ Printf.sprintf "L3 masked slots: %d units decode slots their extraction never writes (the excluded members of a family merge): %s"
                    (List.length l) (String.concat ", " (List.rev l)) ]))
 
+  @ c6_lines
 (* SYSC_PROFILE=1 prints each stage's wall time. *)
 let timed (name : string) (f : unit -> 'a) : 'a =
   if Sys.getenv_opt "SYSC_PROFILE" <> Some "1" then f () else begin
@@ -347,6 +369,8 @@ and compile_shared ~maintain ~keep_ir ~opts ~listing_checks ~(machine : Sysc_mac
   let keep_asc = keep_ir || not listing_checks || Sys.getenv_opt "SYSC_DUMP_LISTING" <> None in
   let asc_kept = ref [] in
   let scheduled = timed "P6 schedule" (fun () ->
+  (* K6 below checks C6's dependences too, with the operations' durations on this machine *)
+  Sysc_keep.c6_durations := Some (Sysc_keep.durations_of machine);
     Array.to_list (Array.mapi (fun i u ->
      units.(i) <- { u with ubody = Skip };
      if keep_asc then asc_kept := u :: !asc_kept;

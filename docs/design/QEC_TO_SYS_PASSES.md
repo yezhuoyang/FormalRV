@@ -1030,8 +1030,8 @@ variable part are not compared (P6 separates them by facts this check does not r
 calls (their footprints are their contracts). Times are compared by their literal difference, else
 by `Sysc_prove`. Results, 2026-10-02: GE2021 213,982 orderings proved, 225 not compared, none
 violated; the corpus none violated in three configurations. The controls plant "starts with the
-previous operation on one of its qubits" in authored units: all refused. Today it runs from the
-replay and mutation tools; the compile sets the durations when `sysc.ml` is next edited.
+previous operation on one of its qubits" in authored units: all refused. It runs in every compile:
+in K6 after P6, and again in the listing checks; a violation refuses the compile.
 
 **C6, spans: a unit's declared span bounds its execution** (`Sysc_keep.c6_spans`, item 3 of the
 plan for time). Every operation of a unit ends by the unit's declared span, proved for every
@@ -1077,8 +1077,10 @@ Results, 2026-10-02:
   A scope the check does not compare counts as an escape. Results: corpus, 336 mutants over the three configurations, all refused.
   The first run let four through in `cPrepMasked`: the faults sat in a loop the check did not compare, and that is why such scopes now count as escapes. The loop was a one-trip loop whose period moves with an outer index; its period now plays no part.
 
-The check needed two facts in the prover, `2^e >= e + 1` and the case facts above. Today it runs
-from the replay and mutation tools; the compile will run it when `sysc.ml` is next edited.
+The check needed two facts in the prover, `2^e >= e + 1` and the case facts above. It runs in every
+compile with the listing checks, and an obligation it does not prove refuses the compile
+(`SYSC_LISTING_REPORT_ONLY=1` reports instead). In the corpus, the in-compile checks add no refusal
+in any of three configurations.
 
 **C2 on family merges as emitted.** The certificate of a family merge is built at one member, so
 C2 also simulates the statements P2 emits for the merge (family loops, cat preparation and reads,
@@ -1122,8 +1124,8 @@ readers.
 | P6 schedule | `Sysc_schedule` | done: list scheduling under all seven services and a live-ancilla budget; calls, loops, guards are barriers by default (`pack-calls` and `pipeline-loops` relax the first two, §4.6a); cross-signature dependences checked, long accesses as intervals, the live count restored after symbolic requests are released; call port windows, trip clocks (§4.6a) |
 | C6 capacity | `Sysc_schedule.c6_segment` | done: every segment's per-service load and live-ancilla count recomputed at every start time from the placed operations alone (the finite check of `Capacity.capOK_sound`); a literal span over the authored literal runtime is refused (2026-10-01) |
 | C5 ancilla allocation | `Sysc_keep.c5` | done for the corpus (2026-10-02, §4.8); not proved: GE2021 25, Gidney2025 15, CainXu `qclaInitG` 1 (F25); record bands not covered |
-| C6 dependences | `Sysc_keep.c6_order` | done in the replay and mutation tools (2026-10-02, §4.8): GE2021 213,982 orderings proved, none violated; corpus none violated; not yet run by the compile |
-| C6 spans | `Sysc_keep.c6_spans` | done in the replay and mutation tools (2026-10-02, §4.8): every declared span bounds its unit's execution, including the self-recursive `unaryQROMSegCoh` (by induction) and trip clocks; GE2021 34,014 ends proved, every scope compared; not yet run by the compile |
+| C6 dependences | `Sysc_keep.c6_order` | done in the replay and mutation tools (2026-10-02, §4.8): GE2021 213,982 orderings proved, none violated; corpus none violated; run by every compile |
+| C6 spans | `Sysc_keep.c6_spans` | done in the replay and mutation tools (2026-10-02, §4.8): every declared span bounds its unit's execution, including the self-recursive `unaryQROMSegCoh` (by induction) and trip clocks; GE2021 34,014 ends proved, every scope compared; run by every compile |
 | K4, K5, K6 | `Sysc_keep` | done (2026-10-02, §4.8): P4, P5 and P6 keep every unit's operations, for every parameter point; corpus 66 of 66 |
 | L1 listing templates | `Sysc_listing.templates` | done (2026-10-02, §4.7): helpers of the final listing, for every parameter point (helper bodies are literal) |
 | L2 listing demand | `Sysc_listing.demand`, `Sysc_prove` | done (2026-10-02, §4.7): symbolic census against the `.qec`, by guard depth (F27); corpus 66 of 66 proved, in four configurations |
