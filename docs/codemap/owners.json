@@ -16,13 +16,6 @@
  {
   "session": "formalrv-71",
   "lane": "GE2021 gap report",
-  "rule": "new stage folder and draft report, uncommitted (commits on its own user instruction): do not move, rename or commit",
-  "paths": "FormalRV/Audit/GidneyEkera2021/GE2021.sysprog/**, FormalRV/Audit/GidneyEkera2021/Resource/Reports/GAP_AND_SENSITIVITY_2026_10_02.md, FormalRV/Audit/GidneyEkera2021/Resource/Reports/GAP_AND_SENSITIVITY_SWEEP_2026_10_02.json, FormalRV/Audit/GidneyEkera2021/Resource/README.md",
-  "since": "2026-10-02"
- },
- {
-  "session": "formalrv-71",
-  "lane": "GE2021 gap report",
   "rule": "scratch in use: keep",
   "paths": "compiler/_scratch/{ge2021-gaps-20261002,sysc,onezone_parity}/**, compiler/_build/**",
   "since": "2026-10-02"
