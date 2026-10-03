@@ -173,6 +173,22 @@ Late evening (local commits f6c1ec56, 220bc309, dc302bb7, 57345d80; design doc F
 - **Lean:** `Order.lean` (dependence walk ⇒ `Reorder.run_time_order`'s hypothesis), `Census.lean`
   and `Spans.lean`, all with standard axioms.
 
+Night (local commits 6ff7a83e, e69456c5, 96220e35, e1922925, 7ef09df7, 73382dd2):
+
+- **Prover.** It splits a context subtraction (with the subtraction's value) when the goal has
+  nothing left to split. Value facts are added only for context splits; adding them on every
+  split had cost a C5 item through the capped product pool. Monus bounds `a -. b <= a`.
+- **C5.** A presence-bounded attempt closes CainXu `qclaInitG` (0 open). GE2021 25, Gidney2025 17.
+- **C6 dependences.** Loops of calls are now compared through the callees' footprints: GE2021
+  480,454 orderings (was 213,982), 48 not compared (was 225); Gidney2025 613,941, 39 (was 533).
+- **Lean.**
+  - `Allocation.lean` (`bands_disjoint`, C5's judgement).
+  - `Certificate.lean` (`checkTree_sound`: case splits plus Farkas leaves, re-checked by `decide`).
+  - The exporter from `Sysc_prove` is the open half of item 5.
+- **Incident.** The sysc.ml committed in dc302bb7 did not parse: a zero-context partial stage
+  misplaced lines. Fixed in e69456c5. Partial stages are now built from the working file and
+  checked to parse before committing.
+
 What this changes in the list below:
 
 - Item 1: the mutation controls now exist per checker. Prover controls are still to do, and now
