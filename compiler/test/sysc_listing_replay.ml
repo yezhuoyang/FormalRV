@@ -31,7 +31,7 @@ let () =
      take hours) *)
   (match Sys.getenv_opt "SYSC_REPLAY_SPANS" with
    | Some l ->
-       let only = if l = "*" then List.map (fun (g : Sys_ast.gadget) -> g.Sys_ast.gname) file.Sys_ast.gadgets
+       let only = if l = "*" then "program" :: List.map (fun (g : Sys_ast.gadget) -> g.Sys_ast.gname) file.Sys_ast.gadgets
          else String.split_on_char ',' l in
        let sr = { Sysc_keep.span_proved = 0; span_not_compared = 0; span_open = [] } in
        let t0 = Unix.gettimeofday () in
@@ -46,7 +46,10 @@ let () =
      program); a partial run, so it exits 3 *)
   (match Sys.getenv_opt "SYSC_REPLAY_K6" with
    | Some l ->
-       let only = String.split_on_char ',' l in
+       let only = if l = "*" then "program" :: List.map (fun (g : Sys_ast.gadget) -> g.Sys_ast.gname) file.Sys_ast.gadgets
+         else String.split_on_char ',' l in
+       if not (List.exists (fun (u : Sysc_ir.unit_) -> List.mem u.Sysc_ir.uname only) checked.Sysc.lasc) then
+         (Printf.printf "K6: NO UNIT SELECTED (none of %s is a kept unit of the dump)\n%!" l; exit 2);
        Sysc_keep.c6_gadgets := file.Sys_ast.gadgets;
        Hashtbl.reset Sysc_keep.c6_footprints;
        let rep = Sysc_keep.c6_report in
@@ -70,14 +73,20 @@ let () =
        exit 3
    | None -> ());
   (* SYSC_REPLAY_L1 / _L2 / _L3 = a,b: that listing check on these units only (partial: exit 3) *)
-  let units v = Option.map (String.split_on_char ',') (Sys.getenv_opt v) in
+  (* `*`: every unit of the listing, the program included *)
+  let all_units = "program" :: List.map (fun (g : Sys_ast.gadget) -> g.Sys_ast.gname) file.Sys_ast.gadgets in
+  let units v = Option.map (fun l -> if l = "*" then all_units else String.split_on_char ',' l) (Sys.getenv_opt v) in
   let partial = ref false in
   let part name only (run : unit -> string list) =
     partial := true;
     let t0 = Unix.gettimeofday () in
     let lines = try Gexpr.with_physical_fold_cache run with Sysc_listing.Refusal m -> [ "REFUSED: " ^ m ] in
     List.iter (fun l -> Printf.printf "%s: %s\n" name l) lines;
-    Printf.printf "%s (partial: %s): %.1f s\n%!" name (String.concat "," only) (Unix.gettimeofday () -. t0) in
+    (* the units of the selection the listing has: an empty selection must not read as a pass *)
+    let found = List.filter (fun u -> List.mem u all_units) only in
+    if found = [] then (Printf.printf "%s: NO UNIT SELECTED (none of %s is in the listing)\n%!" name (String.concat "," only); exit 2);
+    Printf.printf "%s (partial: %d units of %d: %s): %.1f s\n%!" name (List.length found) (List.length all_units)
+      (if List.length found > 8 then "..." else String.concat "," found) (Unix.gettimeofday () -. t0) in
   (match units "SYSC_REPLAY_L1" with
    | Some only -> part "L1" only (fun () ->
        let l = Sysc_listing.templates ~only ~machine:checked.Sysc.lmachine ~code:checked.Sysc.lcode file in
