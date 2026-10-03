@@ -517,6 +517,26 @@ let c6_order (rep : c6_report) (where : string) (asc : prog) (listing : S.prog) 
                | _ -> None)
           | S.Call _ -> None in
         let lctl = ref (List.rev !lcontrols) in
+        (* two exclusive presences `[x >= 1]` and `[x = 0]` of the allocated program that the
+           listing merged into one dispatch on `[x >= 1]` (as K6 recognises them): one dispatch
+           here too, each arm its loop's body at trip 0 *)
+        let merge_pairs (its : prog list) : prog list =
+          let listing_dispatch sel = List.exists (function
+            | S.Case (sel', arms) -> same sel sel' && List.sort compare (List.map fst arms) = [ 0; 1 ]
+            | _ -> false) !lctl in
+          let rec go = function
+            | (For (v1, l1, p1, b1) as a) :: (For (v2, l2, p2, b2) as b) :: rest
+              when fold l1 = Lit 0 && fold l2 = Lit 0 ->
+                let at0 v body = Sysc_opt.subst_prog [ (v, Lit 0) ] body in
+                (match presence p1, presence p2 with
+                 | Some x1, Some x2 when fold x1 = fold (Sub (Lit 1, x2)) && listing_dispatch p2 ->
+                     Cases (p2, [ (1, at0 v2 b2); (0, at0 v1 b1) ]) :: go rest
+                 | Some x1, Some x2 when fold x2 = fold (Sub (Lit 1, x1)) && listing_dispatch p1 ->
+                     Cases (p1, [ (1, at0 v1 b1); (0, at0 v2 b2) ]) :: go rest
+                 | _ -> a :: go (b :: rest))
+            | x :: rest -> x :: go rest
+            | [] -> [] in
+          go its in
         List.iter (fun it -> match it with
           | Op x ->
               (match (match x with
@@ -561,10 +581,17 @@ let c6_order (rep : c6_report) (where : string) (asc : prog) (listing : S.prog) 
                                 (match why x with Some w -> w | None -> "a time reads a binder")));
                    (match it, x with
                     | For (_, _, _, b), S.ForRange (_, _, _, _, lb) | Guard (_, b), S.Guard (_, lb) -> scope b lb
-                    | Cases (_, alts), S.Case (_, arms) -> List.iter2 (fun (_, b) (_, lb) -> scope b lb) alts arms
+                    | Cases (_, alts), S.Case (_, arms) ->
+                        (* arms by their label (a merged presence pair lists arm 1 first) *)
+                        List.iter (fun (j, b) -> match List.assoc_opt j arms with
+                          | Some lb -> scope b lb
+                          | None -> skip "a dispatch arm the listing does not have") alts
                     | _ -> ())
-               | None -> skip "a control statement of the program that the listing does not have in this scope")
-          | _ -> ()) (items asc) in
+               | None -> skip (Printf.sprintf "a control statement of the program that the listing does not have in this scope (%s)"
+                                 (match it with
+                                  | For (v, lo, hi, _) -> Printf.sprintf "for %s <= %s < %s" (pp lo) v (pp hi)
+                                  | Guard _ -> "a guard" | Cases _ -> "a dispatch" | _ -> "?")))
+          | _ -> ()) (merge_pairs (items asc)) in
       scope asc listing
 
 let c6_report = { ordered = 0; not_compared = 0; c6_open = [] }

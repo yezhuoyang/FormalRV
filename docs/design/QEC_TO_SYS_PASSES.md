@@ -1034,9 +1034,11 @@ synthesized items) contributes the hull of its footprint, per space and argument
 whole interval; that is approximate (the callee may be done with a cell sooner), so a comparison
 involving it that fails is counted as not compared, never as a violation. Other calls are not
 compared. Times are compared by their literal difference, else by `Sysc_prove`. Results,
-2026-10-02: GE2021 480,454 orderings proved, 48 not compared, none violated (213,982 and 225 before
-call footprints); Gidney2025 613,941 proved, 39 not compared, none violated (220,250 and 533 before);
-the corpus none violated in three configurations. The controls plant "starts with the
+2026-10-02: GE2021 553,645 orderings proved, 68 not compared, none violated (213,982 and 225 before
+call footprints and merged presences); Gidney2025 620,882 proved, 34 not compared, none violated
+(220,250 and 533 before); the corpus none violated in three configurations. An if/else that P6 merged
+into one dispatch (two exclusive presence loops in the allocated program) is paired with the
+dispatch arm by arm, as K6 pairs it; before, the bodies of those branches were not compared at all. The controls plant "starts with the
 previous operation on one of its qubits" in authored units: all refused. It runs in every compile:
 in K6 after P6, and again in the listing checks; a violation refuses the compile.
 
