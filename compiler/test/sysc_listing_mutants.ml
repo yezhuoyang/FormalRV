@@ -15,7 +15,10 @@
    `--gaps` also plants, in authored units, dropped gates, measurements, routes, requests and
    frame updates.  The listing checkers L1-L3 do not read those; K6 (Sysc_keep), which
    compares the listing with the allocated program, does, except for requests.  Their
-   verdicts are printed and do not fail the control. *)
+   verdicts are printed and do not fail the control.
+   `--spans` instead plants faults for the span check (C6, `Sysc_keep.c6_spans`): an operation
+   or a call delayed by its unit's declared span, and a call of a self-recursive unit that
+   passes its span plus one.  Each must be refused. *)
 
 open Formalrv_compile
 open Gexpr
@@ -187,8 +190,7 @@ let () =
         let opts = match get "--opt" with
           | None -> [] | Some s -> List.filter (( <> ) "") (String.split_on_char ',' s) in
         let out = try Sysc.compile ~maintain ~opts ~listing_checks:false ~machine ~spec_text input
-          with Sysc_ir.Refused m -> Printf.eprintf "compilation refused: %s
-" m; exit 2 in
+          with Sysc_ir.Refused m -> Printf.eprintf "compilation refused: %s\n" m; exit 2 in
         (out.Sysc.checked, out.Sysc.file) in
   (* the durations the dependence check of K6 needs (C6, first part) *)
   let m = checked.Sysc.lmachine in
@@ -275,6 +277,58 @@ let () =
   (* `--units a,b`: only these units (a paper listing has dozens) *)
   let only = Option.map (String.split_on_char ',') (get "--units") in
   let wanted name = match only with None -> true | Some l -> List.mem name l in
+  if List.mem "--spans" args then begin
+    let dur = Option.get !Sysc_keep.c6_durations in
+    (* the open obligations, and the scopes not compared (a fault there escapes the check) *)
+    let spans_run gs names =
+      let r = { Sysc_keep.span_proved = 0; span_not_compared = 0; span_open = [] } in
+      Sysc_keep.c6_spans ~dur ~only:names ~program:file.S.body r gs; r in
+    let base_nc = Hashtbl.create 16 in
+    let spans_open gs names =
+      let r = spans_run gs names in
+      let key = String.concat "," names in
+      let nc = match Hashtbl.find_opt base_nc key with
+        | Some n -> n
+        | None -> let n = (spans_run file.S.gadgets names).Sysc_keep.span_not_compared in Hashtbl.replace base_nc key n; n in
+      if r.Sysc_keep.span_not_compared > nc then "a scope not compared" :: r.Sysc_keep.span_open
+      else r.Sysc_keep.span_open in
+    let names = List.filter wanted (List.map (fun (g : S.gadget) -> g.S.gname) file.S.gadgets) in
+    (match spans_open file.S.gadgets names with
+     | [] -> Printf.printf "clean listing: every span proved\n"
+     | m :: _ -> Printf.printf "the clean listing has open spans (%s); controls skipped\n" m; exit 1);
+    let total = ref 0 and accepted = ref 0 in
+    List.iter (fun (g : S.gadget) -> if wanted g.S.gname then begin
+      let nodes = Array.of_list (nodes_of g.S.gbody) in
+      let recursive n = match List.find_opt (fun (h : S.gadget) -> h.S.gname = n) file.S.gadgets with
+        | Some h -> h.S.gformals <> [] && List.nth h.S.gformals (List.length h.S.gformals - 1) = Sysc_keep.span_formal
+        | None -> false in
+      let faults = List.concat (List.mapi (fun k node -> match node with
+        | S.Op o -> [ ("operation delayed by the span", k, S.Op { o with S.at = fold (Add (o.S.at, g.S.gspan)) }) ]
+        | S.Call (n, args, at) ->
+            [ ("call delayed by the span", k, S.Call (n, args, fold (Add (at, g.S.gspan)))) ]
+            @ (if recursive n then
+                 let last = List.length args - 1 in
+                 [ ("recursive call passes its span + 1", k,
+                    S.Call (n, List.mapi (fun i a -> if i = last then fold (Add (a, Lit 1)) else a) args, at)) ]
+               else [])
+        | _ -> []) (Array.to_list nodes)) in
+      let kinds = List.sort_uniq compare (List.map (fun (w, _, _) -> w) faults) in
+      List.iter (fun kind ->
+        let l = Array.of_list (List.filter (fun (w, _, _) -> w = kind) faults) in
+        let n = Array.length l in
+        let count = min limit n in
+        List.iter (fun i ->
+          let _, k, repl = l.(i) in
+          let gs = List.map (fun (h : S.gadget) ->
+            if h.S.gname = g.S.gname then { h with S.gbody = at_node k repl h.S.gbody } else h) file.S.gadgets in
+          incr total;
+          if spans_open gs [ g.S.gname ] = [] then begin
+            incr accepted; Printf.printf "ACCEPTED: %s, node %d: %s\n%!" g.S.gname k kind end)
+          (List.sort_uniq compare (List.init count (fun i -> if count = 1 then 0 else i * (n - 1) / (count - 1))))) kinds
+    end) file.S.gadgets;
+    Printf.printf "span controls: %d mutants, %d refused, %d accepted\n" !total (!total - !accepted) !accepted;
+    exit (if !accepted = 0 then 0 else 1)
+  end;
   List.iter (fun (g : S.gadget) -> if wanted g.S.gname then begin
     unit_ g.S.gname g.S.gbody;
     Printf.printf "%s: %d mutants so far, %d accepted\n%!" g.S.gname !total !accepted end) file.S.gadgets;

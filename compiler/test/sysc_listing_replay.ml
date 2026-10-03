@@ -37,6 +37,18 @@ let () =
   match Gexpr.with_physical_fold_cache (fun () -> Sysc.listing_report checked file) with
   | lines ->
       List.iter print_endline lines;
+      (* spans: every unit ends within its declared span *)
+      let sr = { Sysc_keep.span_proved = 0; span_not_compared = 0; span_open = [] } in
+      let dur = Option.get !Sysc_keep.c6_durations in
+      Sysc_keep.c6_spans ~dur ~program:file.Sys_ast.body sr file.Sys_ast.gadgets;
+      Printf.printf "C6 spans: %d ends proved within their unit's declared span, %d not compared, %d not proved\n"
+        sr.Sysc_keep.span_proved sr.Sysc_keep.span_not_compared (List.length sr.Sysc_keep.span_open);
+      let per_unit = Hashtbl.create 16 in
+      List.iter (fun m -> let u = List.hd (String.split_on_char ':' m) in
+        Hashtbl.replace per_unit u (1 + Option.value ~default:0 (Hashtbl.find_opt per_unit u))) sr.Sysc_keep.span_open;
+      Hashtbl.iter (fun u n -> Printf.printf "C6 SPAN NOT PROVED: %s: %d\n" u n) per_unit;
+      if Sys.getenv_opt "SYSC_SPAN_DETAIL" = Some "1" then
+        List.iter (fun m -> print_endline ("C6 SPAN DETAIL: " ^ m)) (List.rev sr.Sysc_keep.span_open);
       let r = Sysc_keep.c6_report in
       Printf.printf "C6 dependences (within scopes): %d orderings proved, %d not compared, %d violated\n"
         r.Sysc_keep.ordered r.Sysc_keep.not_compared (List.length r.Sysc_keep.c6_open);

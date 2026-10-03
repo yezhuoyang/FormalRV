@@ -1033,6 +1033,49 @@ violated; the corpus none violated in three configurations. The controls plant "
 previous operation on one of its qubits" in authored units: all refused. Today it runs from the
 replay and mutation tools; the compile sets the durations when `sysc.ml` is next edited.
 
+**C6, spans: a unit's declared span bounds its execution** (`Sysc_keep.c6_spans`, item 3 of the
+plan for time). Every operation of a unit ends by the unit's declared span, proved for every
+valuation (`Sysc_prove`, the strong attempt second):
+
+- an operation ends at its time plus its duration; a call at its time plus the callee's declared
+  span at the arguments;
+- a loop's operations end in its last trip: the trip-0 end plus (trips - 1) periods, times a
+  presence that is 0 for an empty loop. An end that still depends on the index (an inner loop whose
+  trip count moves with it) is bounded over the range: a presence or a remainder of the index is
+  replaced by its largest value where a larger value only makes the end later (by its smallest on
+  the subtracted side of a truncated subtraction), then `Gexpr.bound_over`. A loop of at most one
+  trip has no period;
+- a loop with a declared trip clock (`step S(v)`) ends by the sum of its steps, once every trip is
+  shown to end within its step: by the listing tables when the body dispatches on a table read at
+  the step's own position (each arm's end literal, every table position checked), else by the
+  prover with `lo <= v <= hi - 1`;
+- inside an arm `n:` of a dispatch `case e:` the fact `e = n` holds. For a presence of a variable,
+  `1 - (1 - x)`, arm 1 reads x as x + 1 and arm 0 as 0 (the same valuations over the naturals).
+
+A self-recursive unit declares its span as an argument its callers pass (`spans rv_span ns`, §4.6).
+It is checked by induction on a formal its self calls decrease. A closed form S of the formals is
+read off a self call (its span argument, the decreasing formals shifted back), and then three
+things are proved: every call of the unit, its self calls included, passes S at its arguments;
+every self call passes a smaller value of the decreasing formal; every end of the body, with each
+self call ending at its time plus S at its arguments, is at most S at the formals. So at every rank
+the execution lasts at most S, which is what each caller passes. S is only a candidate; the three
+checks decide. The program's own calls are checked the same way, though it declares no span.
+
+Results, 2026-10-02:
+
+- GE2021: 33,595 ends proved, 0 open, 1 scope not compared.
+  - `unaryQROMSegCoh` is the recursive case: its closed form is `956173*(2^d - 1) + 388783*2^d + ...`,
+    and every caller passes it.
+  - `synthRotpZZ` and `synthRotnZ` are the trip clocks: every table position is checked.
+- Corpus: every span proved, nothing left uncompared. With no maintenance, 60 examples and 36,287 ends; with background maintenance and `pack-calls,unroll-small,pipeline-loops,peel-first`, 31 examples and 13,345 ends; with explicit maintenance, 60 examples and 36,359 ends.
+- Mutation controls (`sysc_listing_mutants --spans`) plant three kinds of fault: an operation
+  delayed by its unit's span, a call delayed by it, and a recursive call that passes its span + 1.
+  A scope the check does not compare counts as an escape. Results: corpus, 336 mutants over the three configurations, all refused.
+  The first run let four through in `cPrepMasked`: the faults sat in a loop the check did not compare, and that is why such scopes now count as escapes. The loop was a one-trip loop whose period moves with an outer index; its period now plays no part.
+
+The check needed two facts in the prover, `2^e >= e + 1` and the case facts above. Today it runs
+from the replay and mutation tools; the compile will run it when `sysc.ml` is next edited.
+
 **C2 on family merges as emitted.** The certificate of a family merge is built at one member, so
 C2 also simulates the statements P2 emits for the merge (family loops, cat preparation and reads,
 decode and parities) at family sizes 1, 2 and 3 with every mask pattern the parameters produce,
@@ -1075,7 +1118,8 @@ readers.
 | P6 schedule | `Sysc_schedule` | done: list scheduling under all seven services and a live-ancilla budget; calls, loops, guards are barriers by default (`pack-calls` and `pipeline-loops` relax the first two, §4.6a); cross-signature dependences checked, long accesses as intervals, the live count restored after symbolic requests are released; call port windows, trip clocks (§4.6a) |
 | C6 capacity | `Sysc_schedule.c6_segment` | done: every segment's per-service load and live-ancilla count recomputed at every start time from the placed operations alone (the finite check of `Capacity.capOK_sound`); a literal span over the authored literal runtime is refused (2026-10-01) |
 | C5 ancilla allocation | `Sysc_keep.c5` | done for the corpus (2026-10-02, §4.8); not proved: GE2021 25, Gidney2025 15, CainXu `qclaInitG` 1 (F25); record bands not covered |
-| C6 dependences | — | **open** (the VMs check causality at the witness) |
+| C6 dependences | `Sysc_keep.c6_order` | done in the replay and mutation tools (2026-10-02, §4.8): GE2021 213,982 orderings proved, none violated; corpus none violated; not yet run by the compile |
+| C6 spans | `Sysc_keep.c6_spans` | done in the replay and mutation tools (2026-10-02, §4.8): every declared span bounds its unit's execution, including the self-recursive `unaryQROMSegCoh` (by induction) and trip clocks; GE2021 33,595 ends proved, 1 scope not compared; not yet run by the compile |
 | K4, K5, K6 | `Sysc_keep` | done (2026-10-02, §4.8): P4, P5 and P6 keep every unit's operations, for every parameter point; corpus 66 of 66 |
 | L1 listing templates | `Sysc_listing.templates` | done (2026-10-02, §4.7): helpers of the final listing, for every parameter point (helper bodies are literal) |
 | L2 listing demand | `Sysc_listing.demand`, `Sysc_prove` | done (2026-10-02, §4.7): symbolic census against the `.qec`; corpus 66 of 66 proved, in four configurations |
@@ -1156,6 +1200,7 @@ compile time, since the VM reserves the whole profile for every call.
 | `Layout` | `place_disjoint`, `place_within`: P5's cursor layout gives pairwise disjoint bands when every loop's pitch bounds its trips |
 | `Capacity` | `capOK_sound`: the load checked at the operations' start times bounds the load at every instant |
 | `Records` | `group_exact`, `read_bit_written_once`, `written_bit_read_once`, `check_sound`: two chains of bands from one base to one end cover the same bits, each once (L3's judgement at one parameter point); `batches_chained`: a request P6 splits into batches tiles the requested range (K6) |
+| `Spans` | `ends_le_bound`, `within_span`: a unit at one parameter point (operations, loops, trip clocks, calls); under the checker's side conditions (each trip within its step, each callee within the span its call charges) every operation ends by the checker's bound. A self-recursive unit is the finite tree of its calls at one point |
 | `Keep` | `keeps_ops`: two units related by K6's judgement (each scope: the same operations as a multiset, the same loops and guards in order) run the same operation instances, up to order |
 | `Ladder` | `ctrl_list_prod`, `ctrl_neg`, `ctrl_conj`: controlled ladders compose to the control of the product, a negative row is a control `Z`, and controlling a conjugate conjugates on both branches (C2's template lemma).  `round_measures`, `proj_idem`, `proj_orth`, `proj_sum`, `proj_herm`: a check round (`H`, `ctrl P`, `X` readout) applies `(1 ± P)/2` on outcome 0/1, and for a Hermitian involution these are complementary orthogonal projectors, so the round is the projective measurement of the row C2 matched |
 

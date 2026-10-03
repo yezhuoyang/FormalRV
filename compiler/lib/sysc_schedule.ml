@@ -506,8 +506,31 @@ let c6_segment (cap : int array) ~(budget : (int * int) option)
 
 let items = Sysc_ir.items
 
+(* Time by category within P6 (SYSC_PROFILE=1), printed per unit: where a slow unit spends it.
+   Categories nest (a span bound calls `clean`), so the times are inclusive. *)
+let profiling = Sys.getenv_opt "SYSC_PROFILE" = Some "1"
+let prof_times : (string, float ref) Hashtbl.t = Hashtbl.create 16
+let prof (cat : string) (f : unit -> 'a) : 'a =
+  if not profiling then f () else begin
+    let t0 = Unix.gettimeofday () in
+    let r = Fun.protect f ~finally:(fun () ->
+      let c = match Hashtbl.find_opt prof_times cat with
+        | Some c -> c | None -> let c = ref 0. in Hashtbl.replace prof_times cat c; c in
+      c := !c +. (Unix.gettimeofday () -. t0)) in
+    r
+  end
+let prof_report (name : string) =
+  if profiling then begin
+    let l = List.sort (fun (_, a) (_, b) -> compare b a)
+        (Hashtbl.fold (fun k v acc -> if !v >= 0.5 then (k, !v) :: acc else acc) prof_times []) in
+    if l <> [] then
+      Printf.eprintf "[sysc]     %s: %s\n%!" name
+        (String.concat ", " (List.map (fun (k, v) -> Printf.sprintf "%s %.1f s" k v) l));
+    Hashtbl.reset prof_times
+  end
+
 (* A clock or span, exactly simplified and kept as a polynomial when small. *)
-let clean (e : idx) : idx = Sysc_lin.normalize ~limit:128 (Sysc_lin.simplify_exact (fold e))
+let clean (e : idx) : idx = prof "clean" (fun () -> Sysc_lin.normalize ~limit:128 (Sysc_lin.simplify_exact (fold e)))
 
 (* A span as the caller's clock advances by it: every 0/1 presence left after exact
    simplification (a block-aliasing indicator over address parameters) bounded by 1.
@@ -581,14 +604,14 @@ let rec remainder_test (x : idx) : bool = match x with
   | Mul (Lit _, y) | Mul (y, Lit _) -> remainder_test y
   | _ -> false
 
-let span_bound (e : idx) : idx =
+let span_bound (e : idx) : idx = prof "span_bound" @@ fun () ->
   clean (presence_rewrite (function
     | Sub (_, Sub (_, x)) ->
         not (remainder_test x)
         && not (List.exists (fun v -> List.mem v (expr_vars x)) !exact_ranks)
     | _ -> true) (clean (exclusive_max (fold e))))
 
-let callee_span ctx name args =
+let callee_span ctx name args = prof "callee_span" @@ fun () ->
   match Hashtbl.find_opt ctx.spans name with
   | None -> refuse "call to `%s` before its span is known" name
   | Some sp ->
@@ -834,7 +857,7 @@ let private_bound ctx (name : string) (args : idx list) : int option =
   | None, None -> None
 
 (* The call as a segment item, when every fact above is known. *)
-let pack ctx ~(room : int option) (name : string) (args : idx list) : packed option =
+let pack ctx ~(room : int option) (name : string) (args : idx list) : packed option = prof "pack" @@ fun () ->
   if not !pack_calls || ctx.helper then None else
   match Hashtbl.find_opt footprints name, Hashtbl.find_opt contract_services name with
   | Some (Some fps), Some d when Array.for_all2 ( <= ) d (capacity_of ctx.m) ->
@@ -876,7 +899,7 @@ let batched_request ctx (base : idx) (n : idx) (at : idx) : S.prog * idx =
    syntactically) and the literal parts subtracted.  When every term of base
    occurs in finish and the literals do not underflow, the result is exactly the
    difference; otherwise the truncated subtraction is kept. *)
-let relative_span (finish : idx) (base : idx) : idx =
+let relative_span (finish : idx) (base : idx) : idx = prof "relative_span" @@ fun () ->
   let rec spine e acc = match e with
     | Add (a, b) -> spine a (spine b acc)
     | e -> e :: acc in
@@ -1251,7 +1274,7 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
     if !sym_open > 0 then (decr sym_open; if !sym_open = 0 then restore := true)
     else (live := None; shadow := None) in
   let barriers = ref 0 and segments = ref [] in
-  let flush () =
+  let flush () = prof "segment placement" @@ fun () ->
     let ops = List.rev !seg in
     let ops = if !yield_decodes then yield ctx ops else ops in
     seg := [];
@@ -1533,8 +1556,8 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
       let placed = Array.to_list (Array.mapi (fun i (_, emit_at) -> emit_at start.(i)) placed) in
       Array.iteri (fun i v -> unit_peaks.(i) <- max unit_peaks.(i) v) (segment_peaks ());
       note_peak (Option.map (fun l -> l + IM.fold (fun _ v acc -> max acc v) !live_profile 0) l0);
-      c6_segment (capacity_of ctx.m)
-        ~budget:(match budget, l0 with Some b, Some l -> Some (b, l) | _ -> None) !timed;
+      prof "c6_segment" (fun () -> c6_segment (capacity_of ctx.m)
+        ~budget:(match budget, l0 with Some b, Some l -> Some (b, l) | _ -> None) !timed);
       live := Option.map (fun l -> List.fold_left (fun a (_, d) -> a + d) l !live_events) !live;
       shadow := Option.map (fun l -> List.fold_left (fun a (_, d) -> a + d) l !live_events) !shadow;
       if !restore && !sym_open = 0 then (live := !shadow; restore := false);
@@ -1596,14 +1619,14 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
                   && clockable v (span_bound span)
                   && not (List.mem v (expr_vars lo @ expr_vars hi))
                   && not (List.mem v body_pipelined) in
-    let period_l = lazy (Sysc_alloc.bound_over ~v ~lo ~hi (span_bound span)) in
+    let period_l = lazy (prof "period bound" (fun () -> Sysc_alloc.bound_over ~v ~lo ~hi (span_bound span))) in
     let inner_presence = !last_presence in
     let single = Sysc_ir.at_most_one lo hi in
     let piped = if not !pipeline_loops then None else begin
       match !last_body, (if clocked then None else lit (Lazy.force period_l)), inner_presence with
       | (0, [ seg ]), Some s, _ | (1, []), Some s, Some seg
         when not (List.mem v (expr_vars lo @ expr_vars hi)) && not single ->
-          Option.map (fun p -> (p, s, seg)) (pipeline ctx ~budget:(inner_budget ()) v lo hi seg s)
+          Option.map (fun p -> (p, s, seg)) (prof "pipeline" (fun () -> pipeline ctx ~budget:(inner_budget ()) v lo hi seg s))
       | _ -> None end in
     last_presence := (match !last_body with
       | (0, [ seg ]) when single -> Some seg
@@ -1898,7 +1921,7 @@ let unit_ ctx ~(budget : int option) (u : unit_) : S.prog * idx =
   Hashtbl.replace last_symbolic u.uname (Array.copy unit_symbolic);
   if !pack_calls then begin
     let fr = if Sysc_expand.is_round_helper u.uname then round_frame else no_frame in
-    Hashtbl.replace footprints u.uname (Option.bind (summarize ~fr ctx.formals u.ubody) compress);
+    Hashtbl.replace footprints u.uname (prof "footprint" (fun () -> Option.bind (summarize ~fr ctx.formals u.ubody) compress));
     (* port windows: every logged time literal, the frame-local helpers excepted *)
     Hashtbl.remove windows u.uname;
     (match Hashtbl.find_opt footprints u.uname, lit finish with
@@ -1930,4 +1953,5 @@ let unit_ ctx ~(budget : int option) (u : unit_) : S.prog * idx =
     | None -> finish in
   Hashtbl.replace ctx.spans u.uname finish;
   Hashtbl.replace ctx.formals u.uname u.uformals;
+  prof_report u.uname;
   (body, finish)

@@ -127,14 +127,15 @@ let ge0 (c : ctx) (p : poly) : bool =
    let base = c.ge @ floor_facts (p :: c.ge) in
    certified base p ||
    !strong &&
-   (* Facts about the powers of two the goal reads: 2^e >= 1, and 2^e2 >= 2^e1 (or twice
-      it) where the base facts give e2 >= e1 (or e1 + 1). *)
+   (* Facts about the powers of two the goal reads: 2^e >= 1, 2^e >= e + 1, and 2^e2 >= 2^e1
+      (or twice it) where the base facts give e2 >= e1 (or e1 + 1). *)
    let seen = atoms_of (p :: c.ge) in
    let pows = Hashtbl.fold (fun k () acc -> match Hashtbl.find_opt pow_atoms k with
      | Some e -> (k, e) :: acc | None -> acc) seen [] in
    let holds q = nonneg q || certified base q in
    let pow_facts =
      List.map (fun (k, _) -> psub (patom k) (pconst 1)) pows
+     @ List.map (fun (k, e) -> psub (patom k) (padd e (pconst 1))) pows
      @ List.concat_map (fun (k1, e1) -> List.filter_map (fun (k2, e2) ->
          if k1 = k2 then None else
          let d = psub e2 e1 in

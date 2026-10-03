@@ -578,6 +578,8 @@ let nothing = { starts = []; ends = [] }
 
 type c5_report = { mutable separations : int; mutable c5_open : string list }
 
+let c5_skipped = "C5 was not run (SYSC_C5=off)"
+
 let c5 ~(helper_width : int) ~(width_of : string -> idx option) ~(formals_of : string -> string list)
     ~(framed : string -> bool) ?(requires : Requires.t = []) (rep : c5_report) (u : unit_) : extent =
   let where = u.uname in
@@ -614,8 +616,8 @@ let c5 ~(helper_width : int) ~(width_of : string -> idx option) ~(formals_of : s
   (* plainly, then with the costly facts (powers of two, products of facts) *)
   let le (e : idx * idx) (s : idx * idx) : bool =
     attempt () e s
-    || (Sysc_prove.strong := true;
-        Fun.protect ~finally:(fun () -> Sysc_prove.strong := false) (fun () -> attempt () e s)) in
+    || (Sys.getenv_opt "SYSC_C5_STRONG" <> Some "off" && (Sysc_prove.strong := true;
+        Fun.protect ~finally:(fun () -> Sysc_prove.strong := false) (fun () -> attempt () e s))) in
   let before (a : extent) (b : extent) : bool =
     List.for_all (fun e -> List.for_all (fun s -> le e s) b.starts) a.ends in
   let sure (x : extent) = List.for_all (fun (_, p) -> fold p = Lit 1) (x.starts @ x.ends) in
@@ -703,6 +705,11 @@ let c5 ~(helper_width : int) ~(width_of : string -> idx option) ~(formals_of : s
                  done done;
                List.fold_left join nothing xs
              end) in
+  (* `SYSC_C5=off` (a long paper compile): not run, and said so once *)
+  if Sys.getenv_opt "SYSC_C5" = Some "off" then begin
+    if not (List.mem c5_skipped rep.c5_open) then rep.c5_open <- c5_skipped :: rep.c5_open;
+    nothing
+  end else
   let x = go u.ubody in
   (* inside the frame the unit declares *)
   (match width_of u.uname with
@@ -716,3 +723,269 @@ let c5 ~(helper_width : int) ~(width_of : string -> idx option) ~(formals_of : s
              (pp (fold (fst e))) (pp (fold w)) :: rep.c5_open) x.ends
    | _ -> ());
   x
+
+(* ---- C6, spans (item 3 of the plan): a unit's declared span bounds its execution ----
+
+   Every operation of a unit ends by the unit's declared span: an operation at its time plus
+   its duration; a loop's operations in its last trip, the trip-0 end plus (trips - 1) periods;
+   a call at its time plus the callee's declared span at the arguments.  Inside an arm `n:` of
+   a dispatch `case e:` the fact e = n holds (exactly that arm runs).  Proved for every
+   valuation (`Sysc_prove`, the strong attempt second); a loop with a declared step (a trip
+   clock) is not compared.
+
+   A self-recursive unit declares its span as a formal its callers pass (`spans rv_span ns`,
+   design 4.6).  It is checked by induction on a formal its self calls decrease: a closed form
+   S of the formals is read off a self call (its span argument, the decreasing formals shifted
+   back), and then
+   - every call of the unit, its self calls included, passes S at its arguments;
+   - every self call passes a value of the decreasing formal below the unit's own;
+   - every end of the body, a self call ending at its time plus S at its arguments, is at most
+     S at the formals.
+   So at every rank the execution lasts at most S, which is what each caller passes.  S is a
+   candidate only: the three checks decide. *)
+
+type span_report = { mutable span_proved : int; mutable span_not_compared : int; mutable span_open : string list }
+
+let span_formal = "rv_span"
+
+let c6_span ~(dur : S.op -> int) ~(span_of : string -> idx list -> idx option)
+    ?(at_call : string -> idx list -> Sysc_prove.ctx -> unit = fun _ _ _ -> ())
+    ?(check_ends = true) (rep : span_report) (name : string) (span : idx) (body : S.prog) : unit =
+  let c0 = Sysc_prove.empty () in
+  let ctx = ref c0 in
+  (* inside an arm where a variable x >= 1, x is read as x + 1 over the naturals (the same
+     valuations), so that `x - 1` is exact and `2^(x - 1)` a power the prover relates to 2^x;
+     where x <= 0, x is 0 *)
+  let shifted : (string * idx) list ref = ref [] in
+  let holds (k : unit -> bool) =
+    k () || (Sysc_prove.strong := true; Fun.protect ~finally:(fun () -> Sysc_prove.strong := false) k) in
+  let with_arm (sel : idx) (n : int) (k : unit -> 'a) : 'a =
+    let saved = !ctx in
+    let p = Sysc_prove.psub (Sysc_prove.poly c0 sel) (Sysc_prove.pconst n) in
+    let c = Sysc_prove.extend (Sysc_prove.extend saved p) (Sysc_prove.pneg p) in
+    (* a presence `1 - (1 - x)` (how the `.qec` writes x >= 1): arm 1 gives x >= 1, arm 0 x <= 0 *)
+    let c = match fold sel, n with
+      | Sub (Lit 1, Sub (Lit 1, x)), 1 ->
+          Sysc_prove.extend c (Sysc_prove.psub (Sysc_prove.poly c0 x) (Sysc_prove.pconst 1))
+      | Sub (Lit 1, Sub (Lit 1, x)), 0 -> Sysc_prove.extend c (Sysc_prove.pneg (Sysc_prove.poly c0 x))
+      | _ -> c in
+    let saved_shift = !shifted in
+    (match fold sel, n with
+     | Sub (Lit 1, Sub (Lit 1, Var x)), 1 when not (List.mem_assoc x !shifted) ->
+         shifted := (x, Add (Var x, Lit 1)) :: !shifted
+     | Sub (Lit 1, Sub (Lit 1, Var x)), 0 when not (List.mem_assoc x !shifted) ->
+         shifted := (x, Lit 0) :: !shifted
+     | _ -> ());
+    ctx := c;
+    Fun.protect ~finally:(fun () -> ctx := saved; shifted := saved_shift) k in
+  let trace m = if Sys.getenv_opt "SYSC_SPAN_TRACE" = Some name then Printf.eprintf "[span] %s: %s\n%!" name m in
+  (* the trip clocks met while the ends of a scope are taken: each trip must fit its step *)
+  let fits : (string * idx * idx * idx * S.prog * idx list * string list) list ref = ref [] in
+  let rec ends (binders : string list) (p : S.prog) : idx list option =
+    let free e = not (List.exists (fun b -> List.mem b binders) (Sysc_ir.expr_vars e)) in
+    let join a b = match a, b with Some x, Some y -> Some (x @ y) | _ -> None in
+    match p with
+    | S.Skip -> Some []
+    | S.Op o -> if free o.S.at then Some [ fold (Add (o.S.at, Lit (dur o))) ] else (trace ("an operation at " ^ pp o.S.at); None)
+    | S.Seq _ -> List.fold_left (fun acc it -> join acc (ends binders it)) (Some []) (s_items p)
+    | S.ForRange (v, lo, hi, per, b) ->
+        (* one trip at most: the period plays no part *)
+        let per = if Sysc_ir.at_most_one lo hi then Lit 0 else per in
+        if S.declared_step v per && free lo && free hi then
+          (* a declared trip clock: trip v starts at the sum of the steps before it, so with
+             every trip within its step the loop ends by the sum of all its steps *)
+          (match ends (v :: binders) b with
+           | Some l ->
+               fits := (v, lo, hi, per, b, l, binders) :: !fits;
+               let u = Printf.sprintf "rv_spanstep%d" (List.length binders) in
+               Some [ fold (Sum (u, Sub (hi, lo), Gexpr.subst_idx [ (v, Add (lo, Var u)) ] per)) ]
+           | None -> None)
+        else
+        if S.declared_step v per || not (free per) then (trace ("a loop over " ^ v ^ " with a moving period"); None) else
+        (match ends (v :: binders) b with
+         | Some l ->
+             let some = Sub (Lit 1, Sub (Lit 1, Sub (hi, lo))) in
+             let tail = Mul (Sub (Sub (hi, lo), Lit 1), per) in
+             (* an end that still depends on the index (an inner loop's trip count) is bounded
+                over the range, as P5 bounds a trip's width; an empty loop ends nothing *)
+             let bounded e =
+               if not (List.mem v (Sysc_ir.expr_vars e)) then Some e
+               else
+               (* a presence `1 - (1 - x)` or a remainder `x % k` of the index, where a larger
+                  value only makes the end later (not under the subtracted side of a truncated
+                  subtraction), is at most 1 or k - 1; on the subtracted side, at least 0 *)
+               let rec up pos e = match e with
+                 | Sub (Lit 1, Sub (Lit 1, x)) when List.mem v (Sysc_ir.expr_vars x) -> Lit (if pos then 1 else 0)
+                 | Mod (x, Lit k) when k > 0 && List.mem v (Sysc_ir.expr_vars x) -> Lit (if pos then k - 1 else 0)
+                 | Add (a, b) -> Add (up pos a, up pos b)
+                 | Mul (a, b) -> Mul (up pos a, up pos b)
+                 | Sub (a, b) -> Sub (up pos a, up (not pos) b)
+                 | e -> e in
+               let e = fold (up true e) in
+               if not (List.mem v (Sysc_ir.expr_vars e)) then Some e
+               else match Gexpr.bound_over ~v ~lo ~hi e with
+                 | Some b when not (List.mem v (Sysc_ir.expr_vars b)) -> Some (fold b)
+                 | _ ->
+                     if Sys.getenv_opt "SYSC_SPAN_TRACE" = Some name then
+                       Printf.eprintf "[span] %s: an end not bounded over %s: %s\n%!" name v (pp e);
+                     None in
+             let l = List.map bounded l in
+             if List.exists (fun x -> x = None) l then None
+             else Some (List.map (fun e -> fold (Mul (some, Add (Option.get e, tail)))) l)
+         | None -> None)
+    | S.Guard (_, b) -> ends binders b
+    | S.Case (_, arms) -> List.fold_left (fun acc (_, b) -> join acc (ends binders b)) (Some []) arms
+    | S.Call (n, args, at) ->
+        if not (free at) then None else
+        (match span_of n args with Some s -> Some [ fold (Add (at, s)) ] | None -> trace ("a call of " ^ n ^ " without a span"); None) in
+  let rec calls (p : S.prog) = match p with
+    | S.Call (n, args, _) -> at_call n args !ctx
+    | S.Seq _ -> List.iter calls (s_items p)
+    | S.ForRange (_, _, _, _, b) | S.Guard (_, b) -> calls b
+    | S.Case (sel, arms) -> List.iter (fun (n, b) -> with_arm sel n (fun () -> calls b)) arms
+    | _ -> () in
+  calls body;
+  if check_ends then begin
+  (* scope by scope, so that one loop that is not compared leaves the rest compared; a
+     dispatch arm by arm, under its fact *)
+  let rec go (binders : string list) (p : S.prog) =
+    match p with
+    | S.Seq _ -> List.iter (go binders) (s_items p)
+    | S.Case (sel, arms) -> List.iter (fun (n, b) -> with_arm sel n (fun () -> go binders b)) arms
+    | _ ->
+        fits := [];
+        match ends binders p with
+        | Some l ->
+            (* every trip of a clocked loop within its step: by the listing tables when the
+               body dispatches on a table read at the step's own position (each arm's end
+               literal), else by the prover with lo <= v <= hi - 1 *)
+            List.iter (fun (v, lo, hi, per, b, l, bs) ->
+              let table_rule = match fold per, List.filter (fun x -> x <> S.Skip) (s_items b) with
+                | Arr (t, pos), [ S.Case (Arr (c, pos'), arms) ]
+                  when fold pos = fold pos' && Hashtbl.mem S.listing_tables t && Hashtbl.mem S.listing_tables c ->
+                    let arm_end (_, ab) = match ends (v :: bs) ab with
+                      | Some es -> List.fold_left (fun acc e -> match acc, fold e with
+                          | Some m, Lit k -> Some (max m k) | _ -> None) (Some 0) es
+                      | None -> None in
+                    let ae = List.map (fun (n, ab) -> (n, arm_end (n, ab))) arms in
+                    if List.exists (fun (_, x) -> x = None) ae then None
+                    else begin
+                      let steps = Hashtbl.find S.listing_tables t and codes = Hashtbl.find S.listing_tables c in
+                      let bad = ref None in
+                      Array.iteri (fun i code ->
+                        let need = match List.assoc_opt code ae with Some (Some k) -> k | _ -> 0 in
+                        if !bad = None && (i >= Array.length steps || steps.(i) < need) then bad := Some i) codes;
+                      Some !bad
+                    end
+                | _ -> None in
+              match table_rule with
+              | Some None -> rep.span_proved <- rep.span_proved + 1
+              | Some (Some i) ->
+                  rep.span_open <- Printf.sprintf "%s: the trip clock of the loop over `%s` is below a trip's end at table position %d"
+                      name v i :: rep.span_open
+              | None ->
+                  let saved = !ctx in
+                  let pv = Sysc_prove.poly c0 (Var v) in
+                  ctx := Sysc_prove.extend (Sysc_prove.extend saved (Sysc_prove.psub pv (Sysc_prove.poly c0 lo)))
+                      (Sysc_prove.psub (Sysc_prove.psub (Sysc_prove.poly c0 hi) pv) (Sysc_prove.pconst 1));
+                  Fun.protect ~finally:(fun () -> ctx := saved) (fun () ->
+                    List.iter (fun e ->
+                      if holds (fun () -> Sysc_prove.geq ~ctx:!ctx per e) then rep.span_proved <- rep.span_proved + 1
+                      else rep.span_open <- Printf.sprintf "%s: a trip of the loop over `%s` ends at %s, not proved within its step %s"
+                          name v (pp (fold e)) (pp (fold per)) :: rep.span_open) l)) !fits;
+            let read e = if !shifted = [] then e else fold (Gexpr.subst_idx !shifted e) in
+            let span = read span in
+            List.iter (fun e ->
+              let e = read e in
+              let c = if !shifted = [] then !ctx else c0 in
+              let ok = (c == c0 && Sysc_lin.geq span e)
+                       || holds (fun () -> if c == c0 then Sysc_prove.geq span e else Sysc_prove.geq ~ctx:c span e) in
+              if Sys.getenv_opt "SYSC_SPAN_TRACE" = Some name then
+                Printf.eprintf "[span] %s: %s <= %s: %b\n%!" name (pp (fold e)) (pp (fold span)) ok;
+              if ok then rep.span_proved <- rep.span_proved + 1
+              else rep.span_open <- Printf.sprintf "%s: an operation ending at %s is not proved within the declared span %s"
+                  name (pp (fold e)) (pp (fold span)) :: rep.span_open) l
+        | None ->
+            if Sys.getenv_opt "SYSC_SPAN_TRACE" = Some name then
+              Printf.eprintf "[span] %s: not compared: %s\n%!" name (match p with
+                | S.ForRange (v, lo, hi, per, _) -> Printf.sprintf "for %s <= %s < %s every %s" (pp lo) v (pp hi) (pp per)
+                | S.Op o -> "operation at " ^ pp o.S.at
+                | S.Call (n, _, at) -> Printf.sprintf "call %s at %s" n (pp at)
+                | _ -> "a guard or dispatch");
+            rep.span_not_compared <- rep.span_not_compared + 1 in
+  go [] body
+  end
+
+(* Every unit of a listing.  For a self-recursive unit (its last formal its span), the
+   closed form of the comment above. *)
+let c6_spans ~(dur : S.op -> int) ?(only : string list option) ?(program : S.prog option)
+    (rep : span_report) (gadgets : S.gadget list) : unit =
+  let by_name = Hashtbl.create 64 in
+  List.iter (fun (g : S.gadget) -> Hashtbl.replace by_name g.S.gname g) gadgets;
+  let rec self_calls name (p : S.prog) = match p with
+    | S.Call (n, args, _) when n = name -> [ args ]
+    | S.Seq _ -> List.concat_map (self_calls name) (s_items p)
+    | S.ForRange (_, _, _, _, b) | S.Guard (_, b) -> self_calls name b
+    | S.Case (_, arms) -> List.concat_map (fun (_, b) -> self_calls name b) arms
+    | _ -> [] in
+  let last l = List.nth l (List.length l - 1) in
+  (* the closed form and the decreasing formals of a recursive unit; None when no self call
+     reads as `f - k` for a formal f, or when the unit declares its span otherwise *)
+  let closed : (string, (idx * string list) option) Hashtbl.t = Hashtbl.create 8 in
+  List.iter (fun (g : S.gadget) ->
+    let fs = g.S.gformals in
+    if fs <> [] && last fs = span_formal && g.S.gspan = Var span_formal then
+      Hashtbl.replace closed g.S.gname
+        (match self_calls g.S.gname g.S.gbody with
+         | args :: _ when List.length args = List.length fs ->
+             let shifts = List.filter_map (fun (f, a) -> match fold a with
+               | Sub (Var f', Lit k) when f' = f && k > 0 -> Some (f, k)
+               | _ -> None) (List.combine fs args) in
+             if shifts = [] then None
+             else
+               let back = List.map (fun (f, k) -> (f, Add (Var f, Lit k))) shifts in
+               Some (fold (Gexpr.subst_idx back (last args)), List.map fst shifts)
+         | _ -> None)) gadgets;
+  let s_at name args = match Hashtbl.find_opt closed name, Hashtbl.find_opt by_name name with
+    | Some (Some (s, _)), Some g when List.length g.S.gformals = List.length args ->
+        Some (fold (Gexpr.subst_idx (List.combine g.S.gformals args) s))
+    | _ -> None in
+  let holds (k : unit -> bool) =
+    k () || (Sysc_prove.strong := true; Fun.protect ~finally:(fun () -> Sysc_prove.strong := false) k) in
+  (* the program has no declared span: only the span arguments of its calls are checked *)
+  let program_unit = match program with
+    | Some body when (match only with None -> true | Some l -> List.mem "program" l) -> [ ("program", body) ]
+    | _ -> [] in
+  List.iter (fun (gname, gspan, gbody) ->
+    let span_of n args = match Hashtbl.find_opt by_name n with
+      | Some c when List.length c.S.gformals = List.length args ->
+          Some (fold (Gexpr.subst_idx (List.combine c.S.gformals args) c.S.gspan))
+      | _ -> None in
+    let at_call n args ctx =
+      match Hashtbl.find_opt closed n with
+      | None -> ()
+      | Some None ->
+          rep.span_open <- Printf.sprintf "%s: call `%s`: no closed form of its span is read off its self calls" gname n
+                           :: rep.span_open
+      | Some (Some (_, dec)) ->
+          let callee = Hashtbl.find by_name n in
+          (match s_at n args with
+           | Some s when holds (fun () -> Sysc_prove.equal ~ctx s (last args)) ->
+               rep.span_proved <- rep.span_proved + 1
+           | _ -> rep.span_open <- Printf.sprintf "%s: call `%s` passes the span %s, not proved equal to the unit's closed form"
+                      gname n (pp (fold (last args))) :: rep.span_open);
+          if n = gname then
+            List.iter (fun (f, a) ->
+              if List.mem f dec then
+                if holds (fun () -> Sysc_prove.geq ~ctx (Var f) (Add (a, Lit 1))) then rep.span_proved <- rep.span_proved + 1
+                else rep.span_open <- Printf.sprintf "%s: a self call does not provably decrease `%s` (passes %s)"
+                         gname f (pp (fold a)) :: rep.span_open)
+              (List.combine callee.S.gformals args) in
+    let span = match Hashtbl.find_opt closed gname with
+      | Some (Some (s, _)) -> s
+      | _ -> gspan in
+    if gname = "program" then
+      c6_span ~dur ~span_of ~at_call ~check_ends:false rep gname span gbody
+    else if match only with None -> true | Some l -> List.mem gname l then
+      c6_span ~dur ~span_of ~at_call rep gname span gbody) (List.map (fun (g : S.gadget) -> (g.S.gname, g.S.gspan, g.S.gbody)) gadgets
+     @ List.map (fun (n, b) -> (n, Lit 0, b)) program_unit)
