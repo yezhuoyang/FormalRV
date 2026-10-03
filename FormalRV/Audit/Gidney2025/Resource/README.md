@@ -17,11 +17,6 @@ Machine inputs and independent OCaml VM reports are in the [shared paper-input c
 | [Logical/Loop3A2](Logical/Loop3A2/README.md) | 6 |
 | [Logical/Summary](Logical/Summary/README.md) | 1 |
 | [Logical/Witnesses](Logical/Witnesses/README.md) | 4 |
-| [System/Surface25/Admission](System/Surface25/Admission/README.md) | 10 |
-| [System/Surface25/Certificates](System/Surface25/Certificates/README.md) | 5 |
-| [System/Surface25/Ownership](System/Surface25/Ownership/README.md) | 10 |
-| [System/Surface25/RepeatedCalls](System/Surface25/RepeatedCalls/README.md) | 16 |
-| [System/Surface25/Source](System/Surface25/Source/README.md) | 11 |
 
 ## Paper machine and reports
 
@@ -34,3 +29,5 @@ Machine inputs and independent OCaml VM reports are in the [shared paper-input c
 - [gidney2025_cost.py](Tools/GridSearch/gidney2025_cost.py)
 - [prime_set.py](Tools/GridSearch/prime_set.py)
 - [make_paper_machine.py](Tools/Staged/make_paper_machine.py), [make_paper_inputs.py](Tools/Staged/make_paper_inputs.py): the paper machine and the VM's execution inputs at the RSA-2048 point
+
+The old Surface25 system-resource proofs (52 modules, never built, three broken) were retired to `archive/Gidney2025_Surface25` on 2026-10-03.

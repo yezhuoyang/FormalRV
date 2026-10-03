@@ -8,6 +8,6 @@
 
 Paper-specific logical and physical proof modules live in the corresponding
 paper's `Resource` directory. In particular, the Surface-25 Lean component proofs
-are in [Gidney2025/Resource/System/Surface25](../Gidney2025/Resource/System/Surface25).
+were in `Gidney2025/Resource/System/Surface25`, retired to `archive/Gidney2025_Surface25` on 2026-10-03.
 Shared physical inputs stay together so audit scripts can reuse their machines
 and components without duplicating them across papers.
