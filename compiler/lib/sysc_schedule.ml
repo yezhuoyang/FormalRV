@@ -525,12 +525,36 @@ let prof_report (name : string) =
         (Hashtbl.fold (fun k v acc -> if !v >= 0.5 then (k, !v) :: acc else acc) prof_times []) in
     if l <> [] then
       Printf.eprintf "[sysc]     %s: %s\n%!" name
-        (String.concat ", " (List.map (fun (k, v) -> Printf.sprintf "%s %.1f s" k v) l));
+        (String.concat ", " (List.map (fun (k, v) ->
+           if String.ends_with ~suffix:"calls" k || String.ends_with ~suffix:"hits" k
+           then Printf.sprintf "%s %.0f" k v else Printf.sprintf "%s %.1f s" k v) l));
     Hashtbl.reset prof_times
   end
 
 (* A clock or span, exactly simplified and kept as a polynomial when small. *)
-let clean (e : idx) : idx = prof "clean" (fun () -> Sysc_lin.normalize ~limit:128 (Sysc_lin.simplify_exact (fold e)))
+let prof_count (cat : string) =
+  if profiling then begin
+    let c = match Hashtbl.find_opt prof_times cat with
+      | Some c -> c | None -> let c = ref 0. in Hashtbl.replace prof_times cat c; c in
+    c := !c +. 1.
+  end
+(* `clean` depends on the expression, the facts in force (`Sysc_lin.facts_gen` changes whenever
+   they do) and the unit's quantified requires (the memo is cleared per unit), so equal
+   expressions under one generation clean alike.  SYSC_CLEAN_MEMO=1 (P6 performance). *)
+let clean_memo : (int * idx, idx) Hashtbl.t = Hashtbl.create 1024
+let clean_memo_on = Sys.getenv_opt "SYSC_CLEAN_MEMO" = Some "1"
+let clean (e : idx) : idx = prof "clean" (fun () ->
+  prof_count "clean calls";
+  let raw () = Sysc_lin.normalize ~limit:128 (Sysc_lin.simplify_exact (fold e)) in
+  if not clean_memo_on then raw () else begin
+    let key = (!Sysc_lin.facts_gen, e) in
+    match Hashtbl.find_opt clean_memo key with
+    | Some r -> prof_count "clean memo hits"; r
+    | None ->
+        let r = raw () in
+        if Hashtbl.length clean_memo > 200_000 then Hashtbl.reset clean_memo;
+        Hashtbl.replace clean_memo key r; r
+  end)
 
 (* A span as the caller's clock advances by it: every 0/1 presence left after exact
    simplification (a block-aliasing indicator over address parameters) bounded by 1.
@@ -684,7 +708,8 @@ let fine_limit = 256
 let hull_over (v : string) (lo : idx) (hi : idx) (f : fp) : fp option =
   let mentions e = List.mem v (expr_vars e) in
   if not (mentions f.fbase || mentions f.flen) then Some f
-  else match Gexpr.extremes ~v ~lo ~hi f.fbase, Gexpr.extremes ~v ~lo ~hi (Add (f.fbase, f.flen)) with
+  else match prof "footprint extremes" (fun () -> Gexpr.extremes ~v ~lo ~hi f.fbase),
+             prof "footprint extremes" (fun () -> Gexpr.extremes ~v ~lo ~hi (Add (f.fbase, f.flen))) with
     | Some (l, _), Some (_, h) ->
         (* the length exactly simplified: `(14s + 393) - (14s + 379)` is 14.  Left as a monus,
            an enclosing loop's hull bounds its two sides apart (interval arithmetic), and a
@@ -729,10 +754,11 @@ let op_footprint ?(fr = no_frame) (o : op) : fp list option =
 (* Literal-length accesses of one (space, mode, signature) merged into maximal runs,
    each run based at the group's least address, so the offsets added are nonnegative
    and the signature is kept. *)
-let compress (fps : fp list) : fp list option =
+let compress (fps : fp list) : fp list option = prof "footprint compress" @@ fun () ->
+  if profiling then List.iter (fun _ -> prof_count "footprint entries calls") fps;
   let groups = Hashtbl.create 16 and keys = ref [] and rest = ref [] in
   List.iter (fun f ->
-    let sp = Sysc_lin.span_of f.fbase f.flen in
+    let sp = prof "footprint span_of" (fun () -> Sysc_lin.span_of f.fbase f.flen) in
     match sp.Sysc_lin.len with
     | Some 0 -> ()
     | Some n ->
@@ -784,7 +810,8 @@ let rec summarize ?(fr = no_frame) (formals : (string, string list) Hashtbl.t) (
       (match Hashtbl.find_opt footprints name, Hashtbl.find_opt formals name with
        | Some (Some fps), Some fs when List.length fs = List.length args ->
            let sub = List.combine fs args in
-           Some (List.map (fun f -> { f with fbase = fold (subst_idx sub f.fbase); flen = fold (subst_idx sub f.flen) }) fps)
+           prof "footprint call subst" (fun () ->
+             Some (List.map (fun f -> { f with fbase = fold (subst_idx sub f.fbase); flen = fold (subst_idx sub f.flen) }) fps))
        | _ -> None)
   | Def _ | IDef _ -> None
 
@@ -1858,6 +1885,7 @@ let self_span = "rv_selfspan"
 let requires_facts = Sysc_lin.facts_of_requires
 
 let unit_ ctx ~(budget : int option) (u : unit_) : S.prog * idx =
+  Hashtbl.reset clean_memo;
   let ctx = { ctx with helper = Sysc_expand.is_round_helper u.uname } in
   Hashtbl.replace ctx.formals u.uname u.uformals;
   let ge, ne = match Hashtbl.find_opt Sysc_expand.unit_requires u.uname with

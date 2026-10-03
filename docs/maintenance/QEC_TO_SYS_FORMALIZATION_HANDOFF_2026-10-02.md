@@ -128,6 +128,33 @@ Later the same day (design doc §4.8, findings F24-F26; local commits e5f5d31b, 
   (the listing-side check of its rule is to be added on L3); formalrv-0e's cold storage will need
   phase-aware L1/L2.
 
+Evening of the same day (design doc §4.8; local commit 157a7df4 and the one before it):
+
+- **C6 dependences** (`Sysc_keep.c6_order`): operations on a common qubit or record keep program
+  order in time. GE2021: 213,982 orderings proved, none violated.
+- **C6 spans** (`Sysc_keep.c6_spans`, item 3 for time): every declared span bounds its unit's
+  execution, for every valuation.
+  - Covered: loops, loops whose trip count moves with an outer index, trip clocks (by the listing
+    tables) and dispatch arms.
+  - A self-recursive unit is checked by induction from a closed form read off its self call. Every
+    caller passes that form, the rank decreases, and the body fits.
+  - GE2021: 34,014 ends proved, 0 open, every scope compared (the IQFT's nested trip clocks
+    included). Corpus in three configurations: all proved.
+  - Mutation controls refuse all 336 span faults planted. A scope left uncompared counts as an
+    escape.
+- Both run from the replay and mutation tools. The compile runs them once `sysc.ml` is free
+  (formalrv-71 holds it).
+- **Lean**: `SysPasses/Spans.lean` (`ends_le_bound`, `within_span`) and `SysPasses/Order.lean`
+  (`check_sound`, `start_le_of_check`: the dependence walk gives `Reorder.run_time_order`'s
+  hypothesis).
+- **No compiler fault** found by either check. The one hole was in the check itself: a one-trip
+  loop with a moving period was left uncompared. Found by the controls and fixed.
+- **Gidney2025** does not finish a compile within two hours. P6 is the bottleneck: `clean` in the
+  call footprints takes minutes per loop unit, and one unit (`gUnloop3Rounds`) takes over an hour.
+  `SYSC_PROFILE=1` now prints P6 time per category for each unit.
+  A memo of `clean` keyed by the fact generation (`SYSC_CLEAN_MEMO=1`) cuts the heavy units about
+  4x (gLoop3 454 to 115 s). It is byte-identical on the corpus; the GE2021 comparison is running.
+
 What this changes in the list below:
 
 - Item 1: the mutation controls now exist per checker. Prover controls are still to do, and now

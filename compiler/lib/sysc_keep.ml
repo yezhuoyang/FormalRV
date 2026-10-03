@@ -748,6 +748,10 @@ type span_report = { mutable span_proved : int; mutable span_not_compared : int;
 
 let span_formal = "rv_span"
 
+(* SYSC_SPAN_TRACE=<unit> (or `*`): each obligation of that unit and why a scope is not compared *)
+let span_tracing (name : string) =
+  match Sys.getenv_opt "SYSC_SPAN_TRACE" with Some u -> u = name || u = "*" | None -> false
+
 let c6_span ~(dur : S.op -> int) ~(span_of : string -> idx list -> idx option)
     ?(at_call : string -> idx list -> Sysc_prove.ctx -> unit = fun _ _ _ -> ())
     ?(check_ends = true) (rep : span_report) (name : string) (span : idx) (body : S.prog) : unit =
@@ -778,7 +782,7 @@ let c6_span ~(dur : S.op -> int) ~(span_of : string -> idx list -> idx option)
      | _ -> ());
     ctx := c;
     Fun.protect ~finally:(fun () -> ctx := saved; shifted := saved_shift) k in
-  let trace m = if Sys.getenv_opt "SYSC_SPAN_TRACE" = Some name then Printf.eprintf "[span] %s: %s\n%!" name m in
+  let trace m = if span_tracing name then Printf.eprintf "[span] %s: %s\n%!" name m in
   (* the trip clocks met while the ends of a scope are taken: each trip must fit its step *)
   let fits : (string * idx * idx * idx * S.prog * idx list * string list) list ref = ref [] in
   let rec ends (binders : string list) (p : S.prog) : idx list option =
@@ -793,8 +797,10 @@ let c6_span ~(dur : S.op -> int) ~(span_of : string -> idx list -> idx option)
         let per = if Sysc_ir.at_most_one lo hi then Lit 0 else per in
         if S.declared_step v per && free lo && free hi then
           (* a declared trip clock: trip v starts at the sum of the steps before it, so with
-             every trip within its step the loop ends by the sum of all its steps *)
-          (match ends (v :: binders) b with
+             every trip within its step the loop ends by the sum of all its steps.  A trip's
+             times may depend on v (they follow the trip's own variable-length statements):
+             only the fit, which holds lo <= v <= hi - 1, reads them *)
+          (match ends binders b with
            | Some l ->
                fits := (v, lo, hi, per, b, l, binders) :: !fits;
                let u = Printf.sprintf "rv_spanstep%d" (List.length binders) in
@@ -826,7 +832,7 @@ let c6_span ~(dur : S.op -> int) ~(span_of : string -> idx list -> idx option)
                else match Gexpr.bound_over ~v ~lo ~hi e with
                  | Some b when not (List.mem v (Sysc_ir.expr_vars b)) -> Some (fold b)
                  | _ ->
-                     if Sys.getenv_opt "SYSC_SPAN_TRACE" = Some name then
+                     if span_tracing name then
                        Printf.eprintf "[span] %s: an end not bounded over %s: %s\n%!" name v (pp e);
                      None in
              let l = List.map bounded l in
@@ -878,6 +884,10 @@ let c6_span ~(dur : S.op -> int) ~(span_of : string -> idx list -> idx option)
                       Some !bad
                     end
                 | _ -> None in
+              if span_tracing name then
+                Printf.eprintf "[span] %s: trip clock over %s: %s\n%!" name v
+                  (match table_rule with Some None -> "fits by the tables" | Some (Some i) -> Printf.sprintf "table position %d too short" i
+                                       | None -> Printf.sprintf "%d trip ends against the step" (List.length l));
               match table_rule with
               | Some None -> rep.span_proved <- rep.span_proved + 1
               | Some (Some i) ->
@@ -890,7 +900,10 @@ let c6_span ~(dur : S.op -> int) ~(span_of : string -> idx list -> idx option)
                       (Sysc_prove.psub (Sysc_prove.psub (Sysc_prove.poly c0 hi) pv) (Sysc_prove.pconst 1));
                   Fun.protect ~finally:(fun () -> ctx := saved) (fun () ->
                     List.iter (fun e ->
-                      if holds (fun () -> Sysc_prove.geq ~ctx:!ctx per e) then rep.span_proved <- rep.span_proved + 1
+                      let ok = holds (fun () -> Sysc_prove.geq ~ctx:!ctx per e) in
+                      if span_tracing name then
+                        Printf.eprintf "[span] %s: trip of %s: %s <= step %s: %b\n%!" name v (pp (fold e)) (pp (fold per)) ok;
+                      if ok then rep.span_proved <- rep.span_proved + 1
                       else rep.span_open <- Printf.sprintf "%s: a trip of the loop over `%s` ends at %s, not proved within its step %s"
                           name v (pp (fold e)) (pp (fold per)) :: rep.span_open) l)) !fits;
             let read e = if !shifted = [] then e else fold (Gexpr.subst_idx !shifted e) in
@@ -900,13 +913,13 @@ let c6_span ~(dur : S.op -> int) ~(span_of : string -> idx list -> idx option)
               let c = if !shifted = [] then !ctx else c0 in
               let ok = (c == c0 && Sysc_lin.geq span e)
                        || holds (fun () -> if c == c0 then Sysc_prove.geq span e else Sysc_prove.geq ~ctx:c span e) in
-              if Sys.getenv_opt "SYSC_SPAN_TRACE" = Some name then
+              if span_tracing name then
                 Printf.eprintf "[span] %s: %s <= %s: %b\n%!" name (pp (fold e)) (pp (fold span)) ok;
               if ok then rep.span_proved <- rep.span_proved + 1
               else rep.span_open <- Printf.sprintf "%s: an operation ending at %s is not proved within the declared span %s"
                   name (pp (fold e)) (pp (fold span)) :: rep.span_open) l
         | None ->
-            if Sys.getenv_opt "SYSC_SPAN_TRACE" = Some name then
+            if span_tracing name then
               Printf.eprintf "[span] %s: not compared: %s\n%!" name (match p with
                 | S.ForRange (v, lo, hi, per, _) -> Printf.sprintf "for %s <= %s < %s every %s" (pp lo) v (pp hi) (pp per)
                 | S.Op o -> "operation at " ^ pp o.S.at

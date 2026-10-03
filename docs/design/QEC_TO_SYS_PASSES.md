@@ -1063,10 +1063,14 @@ checks decide. The program's own calls are checked the same way, though it decla
 
 Results, 2026-10-02:
 
-- GE2021: 33,595 ends proved, 0 open, 1 scope not compared.
+- GE2021: 34,014 ends proved, 0 open, every scope compared.
   - `unaryQROMSegCoh` is the recursive case: its closed form is `956173*(2^d - 1) + 388783*2^d + ...`,
     and every caller passes it.
   - `synthRotpZZ` and `synthRotnZ` are the trip clocks: every table position is checked.
+  - `gIdealIQFTRead` nests a trip clock inside a trip clock, and each outer trip's times follow
+    its inner loop. A trip's times may depend on the clocked index, since only the fit reads them,
+    under `lo <= v <= hi - 1`. That is 415 trip ends of the outer clock and 3 of the inner, all
+    proved.
 - Corpus: every span proved, nothing left uncompared. With no maintenance, 60 examples and 36,287 ends; with background maintenance and `pack-calls,unroll-small,pipeline-loops,peel-first`, 31 examples and 13,345 ends; with explicit maintenance, 60 examples and 36,359 ends.
 - Mutation controls (`sysc_listing_mutants --spans`) plant three kinds of fault: an operation
   delayed by its unit's span, a call delayed by it, and a recursive call that passes its span + 1.
@@ -1119,7 +1123,7 @@ readers.
 | C6 capacity | `Sysc_schedule.c6_segment` | done: every segment's per-service load and live-ancilla count recomputed at every start time from the placed operations alone (the finite check of `Capacity.capOK_sound`); a literal span over the authored literal runtime is refused (2026-10-01) |
 | C5 ancilla allocation | `Sysc_keep.c5` | done for the corpus (2026-10-02, §4.8); not proved: GE2021 25, Gidney2025 15, CainXu `qclaInitG` 1 (F25); record bands not covered |
 | C6 dependences | `Sysc_keep.c6_order` | done in the replay and mutation tools (2026-10-02, §4.8): GE2021 213,982 orderings proved, none violated; corpus none violated; not yet run by the compile |
-| C6 spans | `Sysc_keep.c6_spans` | done in the replay and mutation tools (2026-10-02, §4.8): every declared span bounds its unit's execution, including the self-recursive `unaryQROMSegCoh` (by induction) and trip clocks; GE2021 33,595 ends proved, 1 scope not compared; not yet run by the compile |
+| C6 spans | `Sysc_keep.c6_spans` | done in the replay and mutation tools (2026-10-02, §4.8): every declared span bounds its unit's execution, including the self-recursive `unaryQROMSegCoh` (by induction) and trip clocks; GE2021 34,014 ends proved, every scope compared; not yet run by the compile |
 | K4, K5, K6 | `Sysc_keep` | done (2026-10-02, §4.8): P4, P5 and P6 keep every unit's operations, for every parameter point; corpus 66 of 66 |
 | L1 listing templates | `Sysc_listing.templates` | done (2026-10-02, §4.7): helpers of the final listing, for every parameter point (helper bodies are literal) |
 | L2 listing demand | `Sysc_listing.demand`, `Sysc_prove` | done (2026-10-02, §4.7): symbolic census against the `.qec`; corpus 66 of 66 proved, in four configurations |
@@ -1200,6 +1204,7 @@ compile time, since the VM reserves the whole profile for every call.
 | `Layout` | `place_disjoint`, `place_within`: P5's cursor layout gives pairwise disjoint bands when every loop's pitch bounds its trips |
 | `Capacity` | `capOK_sound`: the load checked at the operations' start times bounds the load at every instant |
 | `Records` | `group_exact`, `read_bit_written_once`, `written_bit_read_once`, `check_sound`: two chains of bands from one base to one end cover the same bits, each once (L3's judgement at one parameter point); `batches_chained`: a request P6 splits into batches tiles the requested range (K6) |
+| `Order` | `check_sound`, `start_le_of_check`: C6's dependence walk at one parameter point (per cell, the latest write end and the latest read end) accepts only sequences whose dependent pairs keep program order in time, the earlier ending before the later starts; that is the hypothesis of `Reorder.run_time_order` |
 | `Spans` | `ends_le_bound`, `within_span`: a unit at one parameter point (operations, loops, trip clocks, calls); under the checker's side conditions (each trip within its step, each callee within the span its call charges) every operation ends by the checker's bound. A self-recursive unit is the finite tree of its calls at one point |
 | `Keep` | `keeps_ops`: two units related by K6's judgement (each scope: the same operations as a multiset, the same loops and guards in order) run the same operation instances, up to order |
 | `Ladder` | `ctrl_list_prod`, `ctrl_neg`, `ctrl_conj`: controlled ladders compose to the control of the product, a negative row is a control `Z`, and controlling a conjugate conjugates on both branches (C2's template lemma).  `round_measures`, `proj_idem`, `proj_orth`, `proj_sum`, `proj_herm`: a check round (`H`, `ctrl P`, `X` readout) applies `(1 ± P)/2` on outcome 0/1, and for a Hermitian involution these are complementary orthogonal projectors, so the round is the projective measurement of the row C2 matched |
