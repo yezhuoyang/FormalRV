@@ -367,6 +367,21 @@ let rec footprint_of (g : S.gadget) : (string * string * int * int) list option 
       let r = if !ok then Some (Hashtbl.fold (fun (sp, f) (lo, hi) acc -> (sp, f, lo, hi) :: acc) hulls []) else None in
       Hashtbl.replace c6_footprints g.S.gname r; r
 
+(* SYSC_C6_STATS=1: where c6_order's time goes (accumulated over a run, printed every minute
+   and at each unit's end): literal differences, prover comparisons (proved / not), cell updates *)
+let c6_stats = Sys.getenv_opt "SYSC_C6_STATS" = Some "1"
+let c6_st = Array.make 6 0.0 and c6_cnt = Array.make 6 0
+let c6_last_print = ref 0.0
+let c6_note k t0 =
+  if c6_stats then begin
+    let now = Unix.gettimeofday () in
+    c6_st.(k) <- c6_st.(k) +. (now -. t0); c6_cnt.(k) <- c6_cnt.(k) + 1;
+    if now -. !c6_last_print > 60.0 then begin
+      c6_last_print := now;
+      Printf.eprintf "[c6 stats] lit_diff %d (%.1f s); prover proved %d (%.1f s); prover not %d (%.1f s); record cells %d (%.1f s); add_end %d (%.1f s); check cells %d (%.1f s)\n%!"
+        c6_cnt.(0) c6_st.(0) c6_cnt.(1) c6_st.(1) c6_cnt.(2) c6_st.(2) c6_cnt.(3) c6_st.(3) c6_cnt.(4) c6_st.(4) c6_cnt.(5) c6_st.(5)
+    end
+  end
 let c6_order (rep : c6_report) (where : string) (asc : prog) (listing : S.prog) : unit =
   match !c6_durations with
   | None -> ()
@@ -429,9 +444,12 @@ let c6_order (rep : c6_report) (where : string) (asc : prog) (listing : S.prog) 
           @ List.filter_map (band (match o.S.kind with S.DecodeSyndrome _ | S.DecodeSyndromeInput _ -> true | _ -> false)) reads in
         (* a time no earlier than another: by their literal difference, else by the prover *)
         let after (start : idx) (e : idx) : bool option =
+          let t0 = if c6_stats then Unix.gettimeofday () else 0.0 in
           match Sysc_listing.lit_diff start e with
-          | Some d -> Some (d >= 0)
-          | None -> if Sysc_prove.geq start e then Some true else None in
+          | Some d -> c6_note 0 t0; Some (d >= 0)
+          | None ->
+              let t1 = if c6_stats then Unix.gettimeofday () else 0.0 in
+              if Sysc_prove.geq start e then (c6_note 1 t1; Some true) else (c6_note 2 t1; None) in
         let skip (why : unit -> string) =
           rep.not_compared <- rep.not_compared + 1;
           if Sys.getenv_opt "SYSC_C6_TRACE" = Some "1" then Printf.eprintf "[c6] %s: not compared: %s\n%!" where (why ()) in
@@ -464,6 +482,8 @@ let c6_order (rep : c6_report) (where : string) (asc : prog) (listing : S.prog) 
           let tbl = if approx then approx_cells else cells in
           if hi - lo <= 65536 then
             for c = lo to hi - 1 do
+              let t0 = if c6_stats then Unix.gettimeofday () else 0.0 in
+              Fun.protect ~finally:(fun () -> c6_note 3 t0) @@ fun () ->
               let w, r = Option.value ~default:([], []) (Hashtbl.find_opt tbl (sig_, c)) in
               Hashtbl.replace tbl (sig_, c)
                 (if write then (List.fold_left add_end w ends, r) else (w, List.fold_left add_end r ends))
