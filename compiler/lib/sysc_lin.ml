@@ -516,9 +516,28 @@ let equal (a : idx) (b : idx) : bool =
   a = b || exact a = exact b
   || Index_equivalence.equal (norm (fold (Add (a, Lit 0)))) (norm (fold (Add (b, Lit 0))))
 
+(* `split` depends on the expression, the facts in force (`facts_gen`) and the unit's quantified
+   clauses (set once per scheduled unit, when the scheduler calls `reset_memos`); inside
+   `lemmas` it is not kept, as `exact` does.  SYSC_CLEAN_MEMO=1 (P6 performance: the footprint
+   of a call is split entry by entry, and its signatures print every nonlinear atom). *)
+let split_memo : (int * idx, string * int) Hashtbl.t = Hashtbl.create 1024
+let memo_on = Sys.getenv_opt "SYSC_CLEAN_MEMO" = Some "1"
+let reset_memos () = Hashtbl.reset split_memo
+
 let () = split_ref := (fun e ->
-  let t, c = exact (fold e) in
-  (String.concat "+" (List.map (fun (v, k) -> string_of_int k ^ "*" ^ v) t), c))
+  let compute () =
+    let t, c = exact (fold e) in
+    (String.concat "+" (List.map (fun (v, k) -> string_of_int k ^ "*" ^ v) t), c) in
+  if not memo_on || !in_lemmas then compute ()
+  else begin
+    let key = (!facts_gen, e) in
+    match Hashtbl.find_opt split_memo key with
+    | Some r -> r
+    | None ->
+        let r = compute () in
+        if Hashtbl.length split_memo > 200_000 then Hashtbl.reset split_memo;
+        Hashtbl.replace split_memo key r; r
+  end)
 
 (* ---- a polynomial normal form with monus atoms ----
 

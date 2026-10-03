@@ -415,6 +415,12 @@ let call_key n = "call:" ^ n
 let magic_key k = "magic:" ^ S.magic_state_pretty k
 
 (* `invented base`: the band at `base` lies in the unit's invented frame. *)
+(* Work under a guard runs only when the guard is taken: its census is kept apart, one key per
+   enclosing guard, so the listing must do under as many guards what the .qec does under its
+   own.  (Counting a guarded body as if taken on both sides would not see work moved under a
+   guard.) *)
+let under_guard (c : census) : census = List.map (fun (k, x) -> (k ^ "@guard", x)) c
+
 let listing_census ~(invented : S.creg -> idx -> bool) (p : S.prog) : census =
   let rec go (p : S.prog) : census = match p with
     | S.Skip -> []
@@ -431,7 +437,7 @@ let listing_census ~(invented : S.creg -> idx -> bool) (p : S.prog) : census =
          | S.RequestMagic k -> [ (magic_key k, Lit 1) ]
          | _ -> [])
     | S.ForRange (v, lo, hi, _, b) -> cmap (Sysc_prove.sum_range v lo hi) (go b)
-    | S.Guard (_, b) -> go b
+    | S.Guard (_, b) -> under_guard (go b)
     | S.Case (sel, arms) ->
         List.fold_left (fun acc (j, b) ->
           cadd acc (cmap (fun x -> fold (Mul (Qec_ast.idx_equal sel (Lit j), x))) (go b))) [] arms
@@ -503,7 +509,7 @@ let qec_census (e : demand_env) (p : Qec_ast.prog) : census =
         let seam = e.dseam in
         let c = go b in
         if e.dseam != seam then e.dseam <- None;
-        c
+        under_guard c
     | Qec_ast.Call (n, _) -> [ (call_key n, Lit 1) ] in
   go p
 
@@ -528,10 +534,21 @@ let demand ~(code : Code.block) ~(data_family : string) ~(extent : idx * idx)
       if name = "program" then Sysc_prove.geq base (if syn then fst extent else snd extent)
       else List.mem (if syn then Sysc_alloc.frame_is else Sysc_alloc.frame_ic) (Sysc_ir.expr_vars base) in
     let want = qec_census e qbody and have = listing_census ~invented lbody in
-    let keys = List.sort_uniq compare (List.map fst want @ List.map fst have) in
-    List.iter (fun k ->
-      let w = Option.value ~default:(Lit 0) (List.assoc_opt k want)
-      and h = Option.value ~default:(Lit 0) (List.assoc_opt k have) in
+    (* per kind of work and guard depth d: the listing's work under at most d guards covers the
+       demand under at most d guards (work the listing does unconditionally covers guarded
+       demand; work it moves under a guard does not cover unguarded demand) *)
+    let split k =
+      let rec go k d = if Filename.check_suffix k "@guard" then go (Filename.chop_suffix k "@guard") (d + 1) else (k, d) in
+      go k 0 in
+    let depth_of l = List.map (fun (k, x) -> let b, d = split k in (b, d, x)) l in
+    let want = depth_of want and have = depth_of have in
+    let bases = List.sort_uniq compare (List.map (fun (b, _, _) -> b) (want @ have)) in
+    let upto l b d = List.fold_left (fun acc (b', d', x) -> if b' = b && d' <= d then fold (Add (acc, x)) else acc) (Lit 0) l in
+    let rows = List.concat_map (fun b ->
+      let deepest = List.fold_left (fun m (b', d', _) -> if b' = b then max m d' else m) 0 (want @ have) in
+      List.init (deepest + 1) (fun d ->
+        ((if d = 0 then b else Printf.sprintf "%s@guard<=%d" b d), upto have b d, upto want b d))) bases in
+    List.iter (fun (k, h, w) ->
       if Sysc_prove.equal h w then incr exact
       else if Sysc_prove.geq h w then more := (name, k, pp h, pp w) :: !more
       else begin
@@ -553,7 +570,7 @@ demand %s
              close_out oc
          | None -> ());
         unproved := (name, k ^ " [" ^ verdict ^ "]", pp h, pp w) :: !unproved
-      end) keys in
+      end) rows in
   let unchecked = ref [] in
   List.iter (fun (g : S.gadget) ->
     match List.find_opt (fun (x : Qec_ast.gadget) -> x.Qec_ast.gname = g.S.gname) q.Qec_ast.gadgets with

@@ -1886,6 +1886,7 @@ let requires_facts = Sysc_lin.facts_of_requires
 
 let unit_ ctx ~(budget : int option) (u : unit_) : S.prog * idx =
   Hashtbl.reset clean_memo;
+  Sysc_lin.reset_memos ();
   let ctx = { ctx with helper = Sysc_expand.is_round_helper u.uname } in
   Hashtbl.replace ctx.formals u.uname u.uformals;
   let ge, ne = match Hashtbl.find_opt Sysc_expand.unit_requires u.uname with

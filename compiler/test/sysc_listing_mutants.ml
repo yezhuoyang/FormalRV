@@ -114,16 +114,18 @@ let rec demanded (p : S.prog) : bool = match p with
 
 (* The faults of a node of an authored unit against the demand: (name, replacement). *)
 let demand_faults (node : S.prog) : (string * S.prog) list =
+  (* the node run only when a record bit is set: demanded work moved under a guard *)
+  let guarded = ("moved under a guard", S.Guard ([ { S.rreg = S.CRec; rbase = Lit 0; rlen = Lit 1 } ], node)) in
   match node with
-  | S.Call (n, _, _) when not (Sysc_expand.is_derived_helper n) -> [ ("call dropped", S.Skip) ]
+  | S.Call (n, _, _) when not (Sysc_expand.is_derived_helper n) -> [ ("call dropped", S.Skip); guarded ]
   | S.ForRange (v, lo, hi, per, b) when demanded b && fold (Sub (hi, lo)) <> Lit 0 ->
       [ ("loop one trip short", S.ForRange (v, lo, fold (Sub (hi, Lit 1)), per, b)) ]
   | S.Op o when is_decode o ->
-      [ ("decode dropped", S.Skip)
+      [ ("decode dropped", S.Skip); guarded
       ; ("decode one bit short", S.Op { o with S.reads =
            List.mapi (fun i (r : S.rec_band) ->
              if i = 0 then { r with S.rlen = fold (Sub (r.S.rlen, Lit 1)) } else r) o.S.reads }) ]
-  | S.Op ({ S.kind = S.RequestMagic _; _ }) -> [ ("magic request dropped", S.Skip) ]
+  | S.Op ({ S.kind = S.RequestMagic _; _ }) -> [ ("magic request dropped", S.Skip); guarded ]
   | _ -> []
 
 (* The faults of a node of an authored unit against the record discipline. *)
@@ -192,6 +194,8 @@ let () =
         let out = try Sysc.compile ~maintain ~opts ~listing_checks:false ~machine ~spec_text input
           with Sysc_ir.Refused m -> Printf.eprintf "compilation refused: %s\n" m; exit 2 in
         (out.Sysc.checked, out.Sysc.file) in
+  (* `--no-k6`: the listing checks alone, so that a fault K6 would catch shows what L1-L3 see *)
+  let checked = if List.mem "--no-k6" args then { checked with Sysc.lasc = [] } else checked in
   (* the durations the dependence check of K6 needs (C6, first part) *)
   let m = checked.Sysc.lmachine in
   Sysc_keep.c6_durations := Some (fun (o : S.op) -> match o.S.kind with
