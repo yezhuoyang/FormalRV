@@ -189,6 +189,20 @@ Night (local commits 6ff7a83e, e69456c5, 96220e35, e1922925, 7ef09df7, 73382dd2)
   misplaced lines. Fixed in e69456c5. Partial stages are now built from the working file and
   checked to parse before committing.
 
+Late night (32d3def4, 7ef09df7, 73382dd2, 5483d6a4):
+
+- **C6 dependences, wider coverage.**
+  - Loops of calls are compared through the callees' footprints.
+  - An if/else that P6 merged into one dispatch is now paired arm by arm. Before, the bodies of
+    those branches (8 units on the two papers) were not checked at all.
+  - GE2021: 553,645 orderings proved, 68 not compared, 0 violated. Gidney2025: 620,882, 34, 0.
+  - `SYSC_C6_TRACE=1` says why each pair is not compared.
+- **Item 5 next step.** The exporter for `Certificate.lean`. Suggested design:
+  - a Lean mirror of `Gexpr` with a verified translation to polynomials;
+  - Lean derives the atoms' value facts at each split itself;
+  - leaves carry polynomial multipliers for those equalities;
+  - the OCaml side then exports only goals, split choices and multipliers.
+
 What this changes in the list below:
 
 - Item 1: the mutation controls now exist per checker. Prover controls are still to do, and now
