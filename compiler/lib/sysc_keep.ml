@@ -748,6 +748,24 @@ let c5 ~(helper_width : int) ~(width_of : string -> idx option) ~(formals_of : s
     attempt () e s
     || (Sys.getenv_opt "SYSC_C5_STRONG" <> Some "off" && (Sysc_prove.strong := true;
         Fun.protect ~finally:(fun () -> Sysc_prove.strong := false) (fun () -> attempt () e s)))
+    || (* only where both allocations are present: the arguments of their presences at least 1
+          (a presence `1 - (1 - x)` is x >= 1), as facts *)
+       (let (ex, pe) = e and (sx, ps) = s in
+        let rec args acc p = match fold p with
+          | Mul (a, b) -> args (args acc a) b
+          | Sub (Lit 1, Sub (Lit 1, x)) -> x :: acc
+          | _ -> acc in
+        match args (args [] pe) ps with
+        | [] -> false
+        | xs ->
+            let saved = !ctx in
+            let c0 = Sysc_prove.empty () in
+            ctx := List.fold_left (fun c x ->
+              Sysc_prove.extend c (Sysc_prove.psub (Sysc_prove.poly c0 x) (Sysc_prove.pconst 1))) saved xs;
+            Fun.protect ~finally:(fun () -> ctx := saved) (fun () ->
+              Sysc_lin.geq sx ex || Sysc_prove.geq ~ctx:!ctx sx ex
+              || (Sys.getenv_opt "SYSC_C5_STRONG" <> Some "off" && (Sysc_prove.strong := true;
+                  Fun.protect ~finally:(fun () -> Sysc_prove.strong := false) (fun () -> Sysc_prove.geq ~ctx:!ctx sx ex)))))
     || (* the end with its presences at 1 and the start with its presences at 0: a stronger,
           often linear goal when the presences only make the prover split too deep *)
        (let (ex, pe) = e and (sx, ps) = s in
