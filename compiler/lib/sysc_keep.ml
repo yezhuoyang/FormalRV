@@ -1130,7 +1130,11 @@ let c5 ~(helper_width : int) ~(width_of : string -> idx option) ~(formals_of : s
          rep.c5_open <- Printf.sprintf "%s: an allocation at %s is not proved at or above the frame of the unit" where
              (pp (fold (fst s))) :: rep.c5_open) x.starts;
        site := 4;
-       List.iter (fun e -> if le e (fold (Add (origin, w)), Lit 1) then rep.separations <- rep.separations + 1 else
+       (* the width's factors (a power of two times a sum of parameters) need a product of a
+          fact and an atom: the strong facts, whatever SYSC_C5_STRONG says (few comparisons) *)
+       let le_width e s = le e s || (Sysc_prove.strong := true;
+         Fun.protect ~finally:(fun () -> Sysc_prove.strong := false) (fun () -> attempt () e s)) in
+       List.iter (fun e -> if le_width e (fold (Add (origin, w)), Lit 1) then rep.separations <- rep.separations + 1 else
          rep.c5_open <- Printf.sprintf "%s: an allocation ending at %s is not proved inside the declared width %s" where
              (pp (fold (fst e))) (pp (fold w)) :: rep.c5_open) x.ends
    | _ -> ());
