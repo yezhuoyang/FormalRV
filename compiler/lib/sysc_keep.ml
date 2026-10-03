@@ -303,24 +303,56 @@ let durations_of (m : Sysc_machine.t) (o : S.op) : int =
 let c6_gadgets : S.gadget list ref = ref []
 let c6_footprints : (string, (string * string * int * int) list option) Hashtbl.t = Hashtbl.create 32
 
-(* A callee whose body (as printed) names every qubit and record as `formal + literal`, with no
-   loop or call: per (space, formal), the hull of the offsets it touches.  None otherwise. *)
-let footprint_of (g : S.gadget) : (string * string * int * int) list option =
+(* A callee whose body (as printed) names every qubit and record as `formal + literal`, where a
+   loop of literal bounds may add a multiple of its index and a call may pass `formal + literal`
+   arguments to a callee of the same kind: per (space, formal), the hull of the offsets it
+   touches.  None otherwise. *)
+let rec footprint_of (g : S.gadget) : (string * string * int * int) list option =
   match Hashtbl.find_opt c6_footprints g.S.gname with
   | Some r -> r
   | None ->
+      Hashtbl.replace c6_footprints g.S.gname None;   (* a recursive callee stays None *)
       let body = S.gadget_body_for_export ~gadgets:!c6_gadgets g in
       let hulls : (string * string, int * int) Hashtbl.t = Hashtbl.create 8 in
       let ok = ref true in
+      (* the loops around: index -> (lo, hi) literal *)
+      let ranges : (string * (int * int)) list ref = ref [] in
       let note sp e len =
         match Sysc_lin.exact (fold e), len with
-        | ([ (f, 1) ], c), Some n when List.mem f g.S.gformals && c >= 0 ->
-            let lo, hi = Option.value ~default:(max_int, min_int) (Hashtbl.find_opt hulls (sp, f)) in
-            Hashtbl.replace hulls (sp, f) (min lo c, max hi (c + n))
+        | (terms, c), Some n ->
+            (match List.partition (fun (v, _) -> List.mem_assoc v !ranges) terms with
+             | loops, [ (f, 1) ] when List.mem f g.S.gformals ->
+                 (* the offset's least and greatest value over the loops' ranges *)
+                 let lo = List.fold_left (fun a (v, k) -> let (l, h) = List.assoc v !ranges in a + (if k >= 0 then k * l else k * (h - 1))) c loops
+                 and hi = List.fold_left (fun a (v, k) -> let (l, h) = List.assoc v !ranges in a + (if k >= 0 then k * (h - 1) else k * l)) c loops in
+                 if lo < 0 then ok := false else begin
+                   let lo0, hi0 = Option.value ~default:(max_int, min_int) (Hashtbl.find_opt hulls (sp, f)) in
+                   Hashtbl.replace hulls (sp, f) (min lo0 lo, max hi0 (hi + n))
+                 end
+             | _ -> ok := false)
         | _ -> ok := false in
       let rec walk (p : S.prog) = match p with
         | S.Skip -> ()
         | S.Seq (a, b) -> walk a; walk b
+        | S.ForRange (v, lo, hi, _, b) ->
+            (match fold lo, fold hi with
+             | Lit l, Lit h when h > l ->
+                 let saved = !ranges in
+                 ranges := (v, (l, h)) :: saved; walk b; ranges := saved
+             | Lit l, Lit h when h <= l -> ()
+             | _ -> ok := false)
+        | S.Guard (_, b) -> walk b
+        | S.Case (_, arms) -> List.iter (fun (_, b) -> walk b) arms
+        | S.Call (n, args, _) ->
+            (match List.find_opt (fun (c : S.gadget) -> c.S.gname = n) !c6_gadgets with
+             | Some c when List.length c.S.gformals = List.length args ->
+                 (match footprint_of c with
+                  | Some fps ->
+                      let bind = List.combine c.S.gformals args in
+                      List.iter (fun (sp, f, lo, hi) ->
+                        note sp (Add (List.assoc f bind, Lit lo)) (Some (hi - lo))) fps
+                  | None -> ok := false)
+             | _ -> ok := false)
         | S.Op o ->
             List.iter (fun (st : S.site) ->
               let n = match st.S.shi with
@@ -330,8 +362,7 @@ let footprint_of (g : S.gadget) : (string * string * int * int) list option =
             List.iter (fun (b : S.rec_band) ->
               let sp = match b.S.rreg with S.CSyn | S.CSeam -> "syndrome" | S.CRec | S.CScratch -> "c"
                                        | S.CSrc r -> "source " ^ Qppm_ast.creg_pretty r in
-              note sp b.S.rbase (match fold b.S.rlen with Lit n -> Some n | _ -> None)) (o.S.writes @ o.S.reads)
-        | _ -> ok := false in
+              note sp b.S.rbase (match fold b.S.rlen with Lit n -> Some n | _ -> None)) (o.S.writes @ o.S.reads) in
       walk body;
       let r = if !ok then Some (Hashtbl.fold (fun (sp, f) (lo, hi) acc -> (sp, f, lo, hi) :: acc) hulls []) else None in
       Hashtbl.replace c6_footprints g.S.gname r; r
