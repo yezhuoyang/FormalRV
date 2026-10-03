@@ -1,0 +1,30 @@
+spec gQftMeasure:
+  ∀ r < 2^w . ∀α .
+    requires     0 < w ∧ 2 ≤ g ∧ gradBase = 0 ∧ gradBase + 3*g ≤ base
+                 ∧ base + w ≤ top ∧ top ≤ dim
+                 ∧ cb + w + (w-1)*(g-1) ≤ dim ∧ top ≤ cb
+    assumes      {{ Σ z < 2^dim . (Σ s < 2^w . (Σ x < 2^w . (Σ k < 2^g .
+                      (α(z + 2^dim*s) * ω(-qftReadPhase(w, g, s, x) - k, 2^g)
+                        /(sqrt(2^w)*sqrt(2^g))) * (
+                        |z⟩_q[0, dim)
+                        ⊗ |0⟩_q[gradBase, gradBase+3*g : 3)
+                        ⊗ |k⟩_q[gradBase+1, gradBase+3*g+1 : 3)
+                        ⊗ |0⟩_q[gradBase+2, gradBase+3*g+2 : 3)
+                        ⊗ |x⟩_q[base, base+w)
+                        ⊗ |0⟩_q[cb, cb+w+(w-1)*(g-1)) )))) }}
+    ensures      {{ Σ z < 2^dim . (Σ k < 2^g . (α(z + 2^dim*r) * ω(-k, 2^g)/sqrt(2^g)) * (
+                      |z⟩_q[0, cb)
+                      ⊗ |z >> (cb+w+(w-1)*(g-1))⟩_q[cb+w+(w-1)*(g-1), dim)
+                      ⊗ |0⟩_q[gradBase, gradBase+3*g : 3)
+                      ⊗ |k⟩_q[gradBase+1, gradBase+3*g+1 : 3)
+                      ⊗ |0⟩_q[gradBase+2, gradBase+3*g+2 : 3)
+                      ⊗ |wordRev(w, r)⟩_q[base, base+w)
+                      ⊗ |r⟩_q[cb, cb+w) )) }}
+    given c[cb-top, cb+w-top) = r
+    outcomes     none
+    resource     { toffoli:  toffQft(w, g),
+                   t:        7*toffQft(w, g),
+                   rot:      0,
+                   meas:     measQft(w, g),
+                   clifford: cliffQft(w, g) }
+

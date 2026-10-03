@@ -1,0 +1,6 @@
+gadget maskedPhaseFlips[q: max(ppLow + 2^kL, ppHigh + 2^kH)](kL, kH, ppLow, ppHigh, tOff):
+  for 0 ≤ mL < 2^kL:
+    for 0 ≤ mH < 2^kH:
+      if (Tbar[tOff + mL] >> mH) % 2 = 1:
+        CZ(ppLow+mL, ppHigh+mH)
+

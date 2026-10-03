@@ -1,0 +1,17 @@
+gadget tailAfterPrimes(cb):
+  gLoop1(W1, w1, m, D, expBase, dlogBase, addrBase, ppBase, P·primeStride, cb) @ id()
+  for 0 <= b < D:
+    measure Z q[3·b+dlogBase+1] -> c[W1·(2·D+(2^(w1)-w1)-2)+b+cb]
+    when c[W1·(2·D+(2^(w1)-w1)-2)+b+cb]:
+      frame X q[3·b+dlogBase+1]
+  for 0 <= j < W1:
+    cxCascade((if w1 < m-j·w1 then w1 else m-j·w1), 1, expBase+j·w1, 1, addrBase) @ id()
+    powerProduct(w1/2, addrBase, ppBase) @ id()
+    powerProduct(w1-w1/2, addrBase+w1/2, ppBase+2^(w1/2)) @ id()
+    for 0 <= b < D:
+      when c[W1·(2·D+(2^(w1)-w1)-2)+b+cb]:
+        maskedPhaseFlips(w1/2, w1-w1/2, ppBase, ppBase+2^(w1/2), b·2^(w1/2)+4096·(j·2^(w1))) @ id()
+    powerProductRelease(w1/2, addrBase, ppBase, D+W1·(2·D+(2^(w1)-w1)-2)+cb+j·(2^(w1-w1/2)+2^(w1/2)-(w1+2))) @ id()
+    powerProductRelease(w1-w1/2, addrBase+w1/2, ppBase+2^(w1/2), D+W1·(2·D+(2^(w1)-w1)-2)+cb+j·(2^(w1-w1/2)+2^(w1/2)-(w1+2))+2^(w1/2)-(w1/2+1)) @ id()
+    cxCascade((if w1 < m-j·w1 then w1 else m-j·w1), 1, expBase+j·w1, 1, addrBase) @ id()
+

@@ -1,0 +1,20 @@
+spec gidneyAddNoCarry:
+  ∀ base < dim . ∀α .
+    requires     2 ≤ n ∧ base + 3*n ≤ cb ∧ cb + (n-1) ≤ dim
+    assumes      {{ Σ z < 2^dim . (Σ a < 2^n . (Σ b < 2^n . α(z + 2^dim*(a + 2^n*b)) * (
+                      |z⟩_q[0, base)
+                      ⊗ |a⟩_q[base+0, base+3*n+0 : 3) ⊗ |b⟩_q[base+1, base+3*n+1 : 3)
+                      ⊗ |0⟩_q[base+2, base+3*n+2 : 3)
+                      ⊗ |z >> (base+3*n)⟩_q[base+3*n, cb)
+                      ⊗ |0⟩_q[cb, cb+(n-1))
+                      ⊗ |z >> (cb+(n-1))⟩_q[cb+(n-1), dim) ))) }}
+    ensures      {{ Σ z < 2^dim . (Σ a < 2^n . (Σ b < 2^n . α(z + 2^dim*(a + 2^n*b)) * (
+                      |z⟩_q[0, base)
+                      ⊗ |a⟩_q[base+0, base+3*n+0 : 3) ⊗ |(a+b) % 2^n⟩_q[base+1, base+3*n+1 : 3)
+                      ⊗ |0⟩_q[base+2, base+3*n+2 : 3)
+                      ⊗ |z >> (base+3*n)⟩_q[base+3*n, cb)
+                      ⊗ |z >> (cb+(n-1))⟩_q[cb+(n-1), dim) ))) }}
+    outcomes     none
+    resource     { toffoli: n-1, t: 7*(n-1), rot: 0,
+                   meas: n-1, clifford: cliffAdd(n) }
+

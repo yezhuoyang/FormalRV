@@ -1,0 +1,18 @@
+spec ventCorrectAt:
+  ∀ mr < 2^width . ∀α .
+    requires     0 < stride ∧ 0 < tgtStride
+                 ∧ (∀ k < width . mBase + stride*k < dim ∧ tgtBase + tgtStride*k < dim)
+                 ∧ (∀ i < width . ∀ j < width . tgtBase + tgtStride*i ≠ mBase + stride*j)
+    assumes      {{ Σ z < 2^dim . α(z) * (|z⟩_q[0, dim)
+                    ⊗ |mr⟩_q[mBase, mBase + stride*width : stride)) }}
+    ensures      {{ Σ z < 2^dim . (α(z) * ventSignM(width, mr, tgtBase, tgtStride, z))
+                    * (|z⟩_q[0, dim) ⊗ |mr⟩_q[mBase, mBase + stride*width : stride)) }}
+    outcomes     none
+    resource     { toffoli:  0,
+                   t:        0,
+                   rot:      0,
+                   meas:     0,
+                   clifford: width,
+                   ops:      width,
+                   qubits:   width }
+

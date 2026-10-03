@@ -1,0 +1,12 @@
+gadget gidneyMeasInteriorRev[q: 3*i+5, c: cb+1](i, cb):
+  CX(3*i+2, 3*(i+1)+1)
+  CX(3*i+2, 3*(i+1))
+  CX(3*(i-1)+2, 3*i+2)
+  H(3*i+2)
+  measure (3*i+2) ↦ c[cb]
+  when c[cb]:
+    X(3*i+1)
+    CZ(3*i, 3*i+1)
+    X(3*i+1)
+    X(3*i+2)
+

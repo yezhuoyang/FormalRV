@@ -1,0 +1,48 @@
+gadget gGradientPrep[LogicData: top, c: g*93825 + g*tablemax(synthBits, g - 1 + 2), ancilla: g*93753 + g*tablemax(synthAnc, g - 1 + 2)](g, gradBase, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, Surface[top] LogicData, Surface[m*3 + (maskBits*3 + P*(W1*((1 - (1 - (m - w1)))*w1 + (1 - (1 - (1 - (m - (W1 - 1)*w1 - w1))))*m + (1 + (w1 - 1)*(1 + (2^(w1 - 1) - 1)*6)) + 2^w1*D + ((D - 1)*18 + D + (D - 1)*11) + D*3 + (w1*((2^(w1 - 1) - 1)*4) + w1) + ((1 - (1 - (m - w1)))*w1 + (1 - (1 - (1 - (m - (W1 - 1)*w1 - w1))))*m)) + (D - cl)*((D - 1)*18 + (D - 1 + 1) + (D - 1)*11 + (D - 1 + ((D - 1 - 1)*18 + (D - 1) + (D - 1 - 1)*11) + (D - 1))) + (2*w3 + (1 + (2*w3 - 1)*(1 + (2^(2*w3 - 1) - 1)*6) + 2^(2*w3)*(ell + 1) + (2*w3*((2^(2*w3 - 1) - 1)*4) + 2*w3)) + 2*w3 + (W3a - 2)*(W3b*(w3 + w3 + (1 + (2*w3 - 1)*(1 + (2^(2*w3 - 1) - 1)*6)) + 2^(2*w3)*(ell + 1) + (ell*18 + (ell + 1) + ell*11) + (ell + 1)*3 + (2*w3*((2^(2*w3 - 1) - 1)*4) + 2*w3) + (1 + (ell + 1 + (ell*18 + (ell + 1) + ell*11) + (ell + 1)) + 3) + w3 + w3) + (ell + 1 + (ell + 1) + (ell + 1)) + (ell + 1)*3)) + W4*(w4 + (1 + (w4 - 1)*(1 + (2^(w4 - 1) - 1)*6) + 2^w4*(f + 1) + (w4*((2^(w4 - 1) - 1)*4) + w4)) + (f*18 + (f + 1) + f*11) + (f + 1)*3 + 1 + (f + 1 + (f*18 + (f + 1) + f*11) + (f + 1)) + 3 + (1 + (w4 - 1)*(1 + (2^(w4 - 1) - 1)*6) + 2^w4*(f + 1) + (w4*((2^(w4 - 1) - 1)*4) + w4)) + (f*18 + 11 + (f + 1)*6) + (f + 1)*3 + (1 + (w4/2 - 1)*(1 + (2^(w4/2 - 1) - 1)*6)) + (1 + (w4 - w4/2 - 1)*(1 + (2^(w4 - w4/2 - 1) - 1)*6)) + (f + 1)*(2^(w4/2)*2^(w4 - w4/2)) + (f + 1)*(2^(w4/2)*2^(w4 - w4/2)) + (w4/2*((2^(w4/2 - 1) - 1)*4) + w4/2) + ((w4 - w4/2)*((2^(w4 - w4/2 - 1) - 1)*4) + (w4 - w4/2)) + w4) + ((W3a - 2)*(W3b*(w3 + w3 + (1 + (2*w3 - 1)*(1 + (2^(2*w3 - 1) - 1)*6) + 2^(2*w3)*(ell + 1) + (2*w3*((2^(2*w3 - 1) - 1)*4) + 2*w3)) + (ell*18 + (ell + 1) + ell*11) + (ell + 1)*3 + 1 + (ell + 1 + (ell*18 + (ell + 1) + ell*11) + (ell + 1)) + 3 + (1 + (2*w3 - 1)*(1 + (2^(2*w3 - 1) - 1)*6) + 2^(2*w3)*(ell + 1) + (2*w3*((2^(2*w3 - 1) - 1)*4) + 2*w3)) + (ell*18 + 11 + (ell + 1)*6) + (ell + 1)*3 + (1 + (w3 - 1)*(1 + (2^(w3 - 1) - 1)*6)) + (1 + (w3 - 1)*(1 + (2^(w3 - 1) - 1)*6)) + (ell + 1)*(2^w3*2^w3) + (ell + 1)*(2^w3*2^w3) + (w3*((2^(w3 - 1) - 1)*4) + w3) + (w3*((2^(w3 - 1) - 1)*4) + w3) + w3 + w3) + (ell + 1 + (ell + 1) + (ell + 1)) + W3b*(w3 + w3 + (1 + (2*w3 - 1)*(1 + (2^(2*w3 - 1) - 1)*6) + 2^(2*w3)*(ell + 1) + (2*w3*((2^(2*w3 - 1) - 1)*4) + 2*w3)) + (ell*18 + (ell + 1) + ell*11) + (ell + 1)*3 + 1 + (ell + 1 + (ell*18 + (ell + 1) + ell*11) + (ell + 1)) + 3 + (1 + (2*w3 - 1)*(1 + (2^(2*w3 - 1) - 1)*6) + 2^(2*w3)*(ell + 1) + (2*w3*((2^(2*w3 - 1) - 1)*4) + 2*w3)) + (ell*18 + 11 + (ell + 1)*6) + (ell + 1)*3 + (1 + (w3 - 1)*(1 + (2^(w3 - 1) - 1)*6)) + (1 + (w3 - 1)*(1 + (2^(w3 - 1) - 1)*6)) + (ell + 1)*(2^w3*2^w3) + (ell + 1)*(2^w3*2^w3) + (w3*((2^(w3 - 1) - 1)*4) + w3) + (w3*((2^(w3 - 1) - 1)*4) + w3) + w3 + w3)) + (ell + 1)*3 + 2*w3 + (1 + (w3 - 1)*(1 + (2^(w3 - 1) - 1)*6)) + (1 + (w3 - 1)*(1 + (2^(w3 - 1) - 1)*6)) + (ell + 1)*(2^w3*2^w3) + (w3*((2^(w3 - 1) - 1)*4) + w3) + (w3*((2^(w3 - 1) - 1)*4) + w3) + 2*w3) + (D - cl)*(cl + (D - cl - 1) + ((cl + (D - cl - 1) - 1)*18 + (cl + (D - cl - 1)) + (cl + (D - cl - 1) - 1)*11) + (cl + (D - cl - 1)) + ((cl + (D - cl - 1))*18 + (cl + (D - cl - 1) + 1) + (cl + (D - cl - 1))*11))) + (W1*((1 - (1 - (m - w1)))*w1 + (1 - (1 - (1 - (m - (W1 - 1)*w1 - w1))))*m + (1 + (w1 - 1)*(1 + (2^(w1 - 1) - 1)*6)) + 2^w1*D + ((D - 1)*18 + D + (D - 1)*11) + D*3 + (w1*((2^(w1 - 1) - 1)*4) + w1) + ((1 - (1 - (m - w1)))*w1 + (1 - (1 - (1 - (m - (W1 - 1)*w1 - w1))))*m)) + W1*((1 - (1 - (m - w1)))*w1 + (1 - (1 - (1 - (m - (W1 - 1)*w1 - w1))))*m + (1 + (w1/2 - 1)*(1 + (2^(w1/2 - 1) - 1)*6)) + (1 + (w1 - 1)*(1 + (2^(w1 - w1/2 - 1) - 1)*6)) + D*(2^(w1/2)*2^(w1 - w1/2)) + (w1/2*((2^(w1/2 - 1) - 1)*4) + w1/2) + (w1*((2^(w1 - w1/2 - 1) - 1)*4) + w1) + ((1 - (1 - (m - w1)))*w1 + (1 - (1 - (1 - (m - (W1 - 1)*w1 - w1))))*m)))) + gradBits*3 + (3 + (mx - 1)*((1 - (1 - (mx - 1 + 1 - gradBits)))*gradBits + (1 - (1 - (1 - (2 - gradBits))))*(mx - 1 + 1) - 1 + ((gradBits - 1)*18 + gradBits + (gradBits - 1)*11) + ((1 - (1 - (mx - 1 + 1 - gradBits)))*gradBits + (1 - (1 - (1 - (2 - gradBits))))*(mx - 1 + 1) - 1) + 3)) + (3 + (my - 1)*((1 - (1 - (my - 1 + 1 - gradBits)))*gradBits + (1 - (1 - (1 - (2 - gradBits))))*(my - 1 + 1) - 1 + ((gradBits - 1)*18 + gradBits + (gradBits - 1)*11) + ((1 - (1 - (my - 1 + 1 - gradBits)))*gradBits + (1 - (1 - (1 - (2 - gradBits))))*(my - 1 + 1) - 1) + 3))] LogicalAncilla):
+  requires 0 < g ∧ gradBase = 0 ∧ (∀ k < g . gradBase + 3*k + 1 < dim)
+  for 0 <= i < g:
+    alloc LogicalAncilla[i*3,i*3 + 1)
+    prepare |Y+> -> LogicalAncilla[i*3,i*3 + 1)
+    alloc ancilla[i*93753,i*93753 + 1)
+    prepare |+> -> ancilla[i*93753,i*93753 + 1)
+    alloc ancilla[i*93753 + 1,i*93753 + 51)
+    merged2 LogicDataMerged0 = merge Z[LogicData[rv_database + gradBase + i*3 + 1][0]] Z[LogicalAncilla[i*3][0]] with ancilla[i*93753,i*93753 + 1) checks ancilla[i*93753 + 1,i*93753 + 51) -> c[i*225,i*225 + 50) commuting=proved
+    extract LogicDataMerged0[0][0] rounds=25 using ancilla[i*93753 + 51,i*93753 + 31251) -> syndrome[i*93600,i*93600 + 31200)
+    decode rounds=25 syndrome[i*93600,i*93600 + 31200)
+    decode rounds=25 c[i*225,i*225 + 50)
+    Z[LogicData[rv_database + gradBase + i*3 + 1][0]] Z[LogicalAncilla[i*3][0]] = split LogicDataMerged0
+    measure X[LogicalAncilla[i*3][0]] -> c[i*225 + 50,i*225 + 75)
+    decode rounds=1 c[i*225 + 50,i*225 + 75)
+    frame on c[i*225 + 48,i*225 + 50) Z[LogicData[rv_database + gradBase + i*3 + 1][0]]
+    frame on c[i*225 + 50,i*225 + 75) Z[LogicData[rv_database + gradBase + i*3 + 1][0]]
+    alloc LogicalAncilla[i*3 + 1,i*3 + 2)
+    prepare |Y+> -> LogicalAncilla[i*3 + 1,i*3 + 2)
+    alloc ancilla[i*93753 + 31251,i*93753 + 31252)
+    prepare |+> -> ancilla[i*93753 + 31251,i*93753 + 31252)
+    alloc ancilla[i*93753 + 31252,i*93753 + 31302)
+    merged2 LogicDataMerged1 = merge X[LogicData[rv_database + gradBase + i*3 + 1][0]] Z[LogicalAncilla[i*3 + 1][0]] with ancilla[i*93753 + 31251,i*93753 + 31252) checks ancilla[i*93753 + 31252,i*93753 + 31302) -> c[i*225 + 75,i*225 + 125) commuting=proved
+    extract LogicDataMerged1[0][0] rounds=25 using ancilla[i*93753 + 31302,i*93753 + 62502) -> syndrome[i*93600 + 31200,i*93600 + 62400)
+    decode rounds=25 syndrome[i*93600 + 31200,i*93600 + 62400)
+    decode rounds=25 c[i*225 + 75,i*225 + 125)
+    X[LogicData[rv_database + gradBase + i*3 + 1][0]] Z[LogicalAncilla[i*3 + 1][0]] = split LogicDataMerged1
+    measure X[LogicalAncilla[i*3 + 1][0]] -> c[i*225 + 125,i*225 + 150)
+    decode rounds=1 c[i*225 + 125,i*225 + 150)
+    frame on c[i*225 + 123,i*225 + 125) X[LogicData[rv_database + gradBase + i*3 + 1][0]]
+    frame on c[i*225 + 125,i*225 + 150) X[LogicData[rv_database + gradBase + i*3 + 1][0]]
+    alloc LogicalAncilla[i*3 + 2,i*3 + 3)
+    prepare |Y+> -> LogicalAncilla[i*3 + 2,i*3 + 3)
+    alloc ancilla[i*93753 + 62502,i*93753 + 62503)
+    prepare |+> -> ancilla[i*93753 + 62502,i*93753 + 62503)
+    alloc ancilla[i*93753 + 62503,i*93753 + 62553)
+    merged2 LogicDataMerged2 = merge Z[LogicData[rv_database + gradBase + i*3 + 1][0]] Z[LogicalAncilla[i*3 + 2][0]] with ancilla[i*93753 + 62502,i*93753 + 62503) checks ancilla[i*93753 + 62503,i*93753 + 62553) -> c[i*225 + 150,i*225 + 200) commuting=proved
+    extract LogicDataMerged2[0][0] rounds=25 using ancilla[i*93753 + 62553,i*93753 + 93753) -> syndrome[i*93600 + 62400,i*93600 + 93600)
+    decode rounds=25 syndrome[i*93600 + 62400,i*93600 + 93600)
+    decode rounds=25 c[i*225 + 150,i*225 + 200)
+    Z[LogicData[rv_database + gradBase + i*3 + 1][0]] Z[LogicalAncilla[i*3 + 2][0]] = split LogicDataMerged2
+    measure X[LogicalAncilla[i*3 + 2][0]] -> c[i*225 + 200,i*225 + 225)
+    decode rounds=1 c[i*225 + 200,i*225 + 225)
+    frame on c[i*225 + 198,i*225 + 200) Z[LogicData[rv_database + gradBase + i*3 + 1][0]]
+    frame on c[i*225 + 200,i*225 + 225) Z[LogicData[rv_database + gradBase + i*3 + 1][0]]
+  for 0 <= i < g:
+    ppmrot(-pi/2^g - (i + 1) + 1) Z[LogicData[rv_database + gradBase + i*3 + 1][0]] with tSynth[g - (i + 1) + 1] magic states rounds=25 ancilla[g*93753 + i*tablemax(synthAnc, g - 1 + 2),g*93753 + i*tablemax(synthAnc, g - 1 + 2) + synthAnc[g - (i + 1) + 1]) c[g*225 + i*tablemax(synthBits, g - 1 + 2),g*225 + i*tablemax(synthBits, g - 1 + 2) + synthBits[g - (i + 1) + 1]) requires=commuting_factors(P) commuting=proved
+

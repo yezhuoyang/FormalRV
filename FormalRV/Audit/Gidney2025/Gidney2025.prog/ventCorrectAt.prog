@@ -1,0 +1,6 @@
+gadget ventCorrectAt[q: tgtBase + tgtStride*width, c: mBase + stride*width]
+                    (mBase, stride, width, tgtBase, tgtStride):
+  for 0 ≤ b < width:
+    when c[mBase + stride*b]:
+      Z(tgtBase + tgtStride*b)
+

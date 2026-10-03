@@ -1,0 +1,117 @@
+import FormalRV.Audit.Gidney2025.Semantic.Composition.TopRow4
+import FormalRV.Descent.Passes.GroundChannel
+
+/-!
+# The `gidney2025` row as a semantic contract
+
+`TopRow4` proves the framed top row (`top_row`: both rails read zero) and its `outcomes` column
+under the paper's Assumption 2 (`top_outcomes_of_gap`), at the lowered program `topCmd`.  The
+pass chain's specification transport reads a source row as `SemanticAt`: every valid input meeting
+`assumes` runs to a valid state meeting `ensures` and `outcomes`.  This module states the row that
+way.
+
+* The top `assumes` is `|0⟩` on every wire, so a valid input is the all-zero state
+  (`TopRow2.clean_input`, trace `1`).
+* Validity of the output needs the source channel to preserve trace.  That is a hypothesis here;
+  at a point where the source is admitted it is `GroundChannel.source_tracePres`.
+* `Assumption2Gap` stays an explicit hypothesis (owner decision, 2026-09-30).
+-/
+
+set_option autoImplicit false
+set_option maxRecDepth 16000
+set_option maxHeartbeats 4000000
+
+namespace FormalRV.Audit.Gidney2025.Compilation
+
+open HoareDlogTables (Tables)
+open scoped BigOperators ComplexOrder
+open Matrix FormalRV.Framework FormalRV.Framework.BaseCom
+open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
+open FormalRV.Shor.Program.GateLang
+open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf)
+open FormalRV.Shor.ProgramAdapters.BaseComCPTP (c_eval_psd_preserving)
+open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
+open FormalRV.Descent.Passes (TracePres)
+open ResourceProof (gDefs)
+open ApproxFramed (aCmd)
+open FormalRV.Audit.Gidney2025.TopFramed
+
+section top
+variable (F : Nat) (c : Ctx) (T : Tables) (u : String → Nat) (aenv : ArrEnv) (env : VarEnv)
+  (tb : Nat → Nat)
+  (hu : ∀ s, c.lookupVar s = (u s : ℂ)) (hrb : c.recBase = u "top")
+  (ht : ∀ n, c.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ))
+  (hb : ∀ n, c.lookupArr "Tbar" n = (tb n : ℂ)) (hTab : T.At c)
+  (hPmA : ∀ n, c.lookupArr "Pmod" n = (arrAt aenv "Pmod" n : ℂ))
+  (hPm1A : ∀ n, c.lookupArr "Pm1" n = (arrAt aenv "Pm1" n : ℂ))
+  (hT : aenv.find? (fun p ↦ p.1 == "Tbar") = some ("Tbar", tb))
+  (hv : ∀ s, (GExpr.var s).eval env aenv = u s)
+include hu hrb ht hb hTab hPmA hPm1A hT hv
+
+/-- ★★★ **The `gidney2025` row as a semantic contract** at the lowered program, under the paper's
+Assumption 2 (`Assumption2Gap`, `δ ≤ 1/4`) and trace preservation of the lowered program. -/
+theorem top_semantic (hr : SProp'.holds gDefs (topFuel F u) c trow.requires) (δ : ℝ)
+    (hA2 : Assumption2Gap T u δ) (hδ : δ ≤ 1 / 4)
+    (htp : TracePres (topCmd u (aCmd T (uA u) aenv tb))) :
+    SemanticAt trow gDefs (topFuel F u) c (u "dim") (topCmd u (aCmd T (uA u) aenv tb)) := by
+  refine ⟨⟨_, trow_assumes, rfl⟩, ⟨_, TopFramed.trow_ensures, rfl⟩, fun ρ hp ↦ ?_⟩
+  obtain ⟨hvalid, hpre⟩ := hp
+  set C := topCmd u (aCmd T (uA u) aenv tb) with hC
+  -- the input is the all-zero state
+  have hrange : Band.wires gDefs (topFuel F u) c (.range .q (.lit 0) (.var "dim")) =
+      List.range (u "dim") := by
+    rw [wires_range_q _ _ _ _ _ 0 (u "dim") (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (hu "dim")),
+      Nat.sub_zero, strideWires_zero_one]
+  have hAs : AssertionHolds gDefs (topFuel F u) c (u "dim") trow.assumes ρ := hpre.1
+  have hρ' : bandProj (u "dim") (List.range (u "dim")) (fun _ ↦ false) * ρ *
+      (bandProj (u "dim") (List.range (u "dim")) (fun _ ↦ false))ᴴ = ρ := by
+    have h := hAs
+    unfold AssertionHolds at h
+    rw [trow_assumes] at h
+    change satisfiesWriter gDefs (topFuel F u) c (u "dim")
+      (.ketConst false (.range .q (.lit 0) (.var "dim"))) ρ at h
+    unfold satisfiesWriter at h
+    simp only [Writer.proj, hrange] at h
+    exact h
+  have hin := clean_input (u "dim") ρ hρ'
+  set a := ρ ⟨0, Nat.two_pow_pos _⟩ ⟨0, Nat.two_pow_pos _⟩ with ha
+  have hout1 : Matrix.trace (outerOf (u "dim") (fun _ ↦ false) (fun _ ↦ false)) = 1 :=
+    FormalRV.Shor.ProgramAdapters.CircBornRail.trace_pureOf _ _
+  have ha1 : a = 1 := by
+    have h1 := hvalid.2
+    rw [hin, Matrix.trace_smul, hout1, smul_eq_mul, mul_one] at h1
+    exact h1
+  have hρ0 : ρ = outerOf (u "dim") (fun _ ↦ false) (fun _ ↦ false) := by
+    rw [hin, ha1, one_smul]
+  subst hρ0
+  -- the output
+  refine ⟨⟨c_eval_psd_preserving C _ hvalid.1, (htp _).trans hvalid.2⟩, ⟨?_, ?_⟩, ?_⟩
+  · -- the quantum `ensures`: both rails read zero
+    have hrow := top_row F c T u aenv env tb hu hrb ht hb hTab hPmA hPm1A hT hv
+    rw [sourceRow_none _ _ _ _ _ _ trow_given] at hrow
+    unfold Block at hrow
+    rw [trow_binders] at hrow
+    exact hrow hr _ hAs
+  · -- the classical `ensures` names no record
+    rw [TopFramed.trow_ensures]
+    intro p hp
+    simp at hp
+  · -- the `outcomes` column, under Assumption 2
+    have N := top_num _ c u hu hr
+    obtain ⟨hm, hd, hdb⟩ := analytic_top _ c u hu hr
+    have hideal : (1 / 6 : ℝ) ≤ idealMass u := by
+      have hw : u "my" + (u "mx" - u "my") = u "mx" := by omega
+      have := FormalRV.Shor.EkeraHastad.NonzeroSuccess.eh_nonzero_good_event_ge_sixth
+        (u "my") (u "mx" - u "my") (u "ehLogD") N.my1 hm hd hdb
+      simpa only [hw] using this
+    have hmass : (1 / 8 : ℝ) ≤ progMass T u := by
+      unfold Assumption2Gap at hA2
+      nlinarith
+    exact (top_outcomes_iff F c T u aenv env tb hu hrb ht hb hTab hPmA hPm1A hT hv hr).mpr hmass
+
+end top
+
+#verify_clean top_semantic
+
+end FormalRV.Audit.Gidney2025.Compilation

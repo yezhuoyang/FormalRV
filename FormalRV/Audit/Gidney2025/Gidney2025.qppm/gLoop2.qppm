@@ -1,0 +1,4 @@
+gadget gLoop2(D, cl, modulus, dlogBase, cb):
+  for 0 <= u < D-cl:
+    gLoop2Step(D-(u+1), cl, modulus, dlogBase, cb+u·(2·D-(u+2))) @ id()
+

@@ -1,0 +1,18 @@
+gadget gLoop1[q: top, c: cb + W1*(2^w1 - w1 + 2*D - 2)](W1, w1, m, D, expBase, dlogBase, addrBase, ppBase, tOff, cb):
+  for 0 ≤ j < W1:
+    cxCascade(min(w1, m - j*w1), 1, expBase+j*w1, 1, addrBase) @ id()
+    powerProduct(w1, addrBase, ppBase) @ id()
+    for 0 ≤ S < 2^w1:
+      for 0 ≤ jOut < D:
+        if (Tanf[tOff + j*2^w1 + S] >> jOut) % 2 = 1:
+          CX(ppBase+S, dlogBase + 3*jOut)
+    gidneyAddNoCarry(D, cb + j*(2^w1 - w1 + 2*D - 2)) @ shift(dlogBase)
+    mxDescending(D, dlogBase, 3, cb + j*(2^w1 - w1 + 2*D - 2) + D - 1) @ id()
+    for 0 ≤ b < D:
+      when c[cb + j*(2^w1 - w1 + 2*D - 2) + D - 1 + b]:
+        for 0 ≤ S < 2^w1:
+          if (Tanf[tOff + j*2^w1 + S] >> b) % 2 = 1:
+            Z(ppBase+S)
+    powerProductRelease(w1, addrBase, ppBase, cb + j*(2^w1 - w1 + 2*D - 2) + 2*D - 1) @ id()
+    cxCascade(min(w1, m - j*w1), 1, expBase+j*w1, 1, addrBase) @ id()
+

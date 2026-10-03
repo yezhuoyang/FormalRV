@@ -1,0 +1,42 @@
+spec gLoop4:
+  ∀ i < P . ∀α .
+  requires     ((∀ j < W4 . ∀ addr < 2^w4 .
+  lookupVal(w4, f+1, tOff + j*2*2^w4, addr)
+  = (2^(f+1) - ((trunc - lookup4Val(w4, i, j, addr)) % trunc)) % 2^(f+1))
+  ∧ (∀ j < W4 . ∀ cube < 2 . ∀ b < f+1 . ∀ mL < 2^(w4 // 2) . ∀ mH < 2^(w4 - w4 // 2) .
+  bit(Tbar[(tOff + j*2*2^w4 + cube*2^w4)*4096 + b*2^(w4 // 2) + mL], mH)
+  = bit(Tanf[(tOff + j*2*2^w4 + cube*2^w4) + mL + 2^(w4 // 2)*mH], b))
+  ∧ (∀ j < W4 . ∀ addr < 2^w4 .
+  lookupVal(w4, f+1, tOff + j*2*2^w4 + 2^w4, addr)
+  = 2^(f+1) - (trunc -
+  (trunc - lookup4Val(w4, i, j, addr)) % trunc)))
+  ∧ 2 ≤ w4 ∧ 1 ≤ f ∧ ell + 1 ≤ W4*w4 ∧ trunc ≤ 2^f
+  ∧ tOff = i*primeStride + offL4
+  ∧ Mtrunc(modN, shT) ≤ trunc
+  ∧ accBase + 3*(f+2) ≤ resBase ∧ resBase + 3*(ell+2) ≤ addrBase
+  ∧ addrBase + w4 ≤ ppBase ∧ ppBase + 2^w4 ≤ dim
+  ∧ cb + W4*(2*(2^w4 - w4) + 5*f + 2^(w4 // 2) + 2^(w4 - w4 // 2) - w4) ≤ recTop
+  ∧ ppBase + 2^w4 ≤ top ∧ top ≤ cb
+  ∧ recTop ≤ dim
+  ∧ resBase + 3*(W4*w4) ≤ addrBase
+  assumes      {{ Σ z < 2^dim . Σ res < 2^(ell+1) . Σ acc0 < trunc .
+  α(z + 2^dim*(res + 2^(ell+1)*acc0)) * (
+  |z⟩_q[0, dim) ⊗ |0⟩_q[addrBase, addrBase+w4) ⊗ |0⟩_q[ppBase, ppBase+2^w4)
+  ⊗ |acc0⟩_q[accBase+1, accBase+3*(f+1)+1 : 3)
+  ⊗ |res⟩_q[resBase+1, resBase+3*(W4*w4)+1 : 3)
+  ⊗ |0⟩_q[accBase, accBase+3*(f+1) : 3)
+  ⊗ |0⟩_q[accBase+2, accBase+3*(f+2)+2 : 3)
+  ⊗ |0⟩_q[cb, cb + W4*(2*(2^w4 - w4) + 5*f + 2^(w4 // 2) + 2^(w4 - w4 // 2) - w4))) }}
+  ensures      {{ Σ z < 2^dim . Σ res < 2^(ell+1) . Σ acc0 < trunc .
+  α(z + 2^dim*(res + 2^(ell+1)*acc0)) * (
+  |z⟩_q[0, cb)
+  ⊗ |z >> (cb + W4*(2*(2^w4 - w4) + 5*f + 2^(w4 // 2) + 2^(w4 - w4 // 2) - w4))⟩_q[cb + W4*(2*(2^w4 - w4) + 5*f + 2^(w4 // 2) + 2^(w4 - w4 // 2) - w4), dim)
+  ⊗ |(acc0 + (Σ j < W4 . lookup4Val(w4, i, j, (res >> j*w4) % 2^w4))) % trunc⟩_q[accBase+1, accBase+3*(f+1)+1 : 3)
+  ⊗ |res⟩_q[resBase+1, resBase+3*(W4*w4)+1 : 3)
+  ⊗ |0⟩_q[addrBase, addrBase+w4)
+  ⊗ |0⟩_q[ppBase, ppBase+2^w4)
+  ⊗ |0⟩_q[accBase, accBase+3*(f+1) : 3)
+  ⊗ |0⟩_q[accBase+2, accBase+3*(f+2)+2 : 3)) }}
+  outcomes     none
+  resource   { meas: 158·W4+479·(W4·f)+12·((W4·f)·2^(w4))+12·(((W4·f)·2^(w4-w4/2))·2^(w4/2))+24·(W4·w4)+26·((W4·w4)·(2^(w4-1)-1))+12·(W4·(w4-1))+84·((W4·(w4-1))·(2^(w4-1)-1))+6·(W4·(w4-(w4/2+1)))+42·((W4·(w4-(w4/2+1)))·(2^(w4-(w4/2+1))-1))+6·(W4·(w4-w4/2))+13·((W4·(w4-w4/2))·(2^(w4-(w4/2+1))-1))+6·(W4·(w4/2-1))+42·((W4·(w4/2-1))·(2^(w4/2-1)-1))+13·((W4·(2^(w4/2-1)-1))·(w4/2))+6·(W4·(w4/2))+12·(W4·2^(w4))+12·((W4·2^(w4-w4/2))·2^(w4/2)), frame: 194·W4+532·(W4·f)+16·((W4·f)·2^(w4))+16·(((W4·f)·2^(w4-w4/2))·2^(w4/2))+32·(W4·w4)+30·((W4·w4)·(2^(w4-1)-1))+16·(W4·(w4-1))+78·((W4·(w4-1))·(2^(w4-1)-1))+8·(W4·(w4-(w4/2+1)))+39·((W4·(w4-(w4/2+1)))·(2^(w4-(w4/2+1))-1))+8·(W4·(w4-w4/2))+15·((W4·(w4-w4/2))·(2^(w4-(w4/2+1))-1))+8·(W4·(w4/2-1))+39·((W4·(w4/2-1))·(2^(w4/2-1)-1))+15·((W4·(2^(w4/2-1)-1))·(w4/2))+8·(W4·(w4/2))+16·(W4·2^(w4))+16·((W4·2^(w4-w4/2))·2^(w4/2)), magicT: 7·W4+42·(W4·f)+14·((W4·(w4-1))·(2^(w4-1)-1))+7·((W4·(w4-(w4/2+1)))·(2^(w4-(w4/2+1))-1))+7·((W4·(w4/2-1))·(2^(w4/2-1)-1)), synthEps: 0 }
+

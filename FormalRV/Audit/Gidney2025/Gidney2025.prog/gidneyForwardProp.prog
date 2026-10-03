@@ -1,0 +1,7 @@
+gadget gidneyForwardProp[q: 3*nSeg+2](nSeg):
+  for 0 ≤ i < nSeg:
+    if i ≠ 0:
+      gidneyInterior(i) @ id()
+    else:
+      gidneyFirst() @ id()
+

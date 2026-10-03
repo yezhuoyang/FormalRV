@@ -1,0 +1,215 @@
+params  P, m, mx, my, D, cl, ell, f, w1, W1, w3, W3a, W3b, w4, W4
+params  trunc, maskBits, gradBits, top, recTop, ehLogD
+params  expBase, dlogBase, accBase, resBase, helpBase, addrBase, ppBase, recBase, gradBase, cb
+params  primeStride, offL1, offL3a, offL3b, offL3c, offL4
+params  modN, shT, baseG, baseH
+
+arrays  Tanf, Tbar, Pmod, Pm1, Gpr, DLG, DLH
+
+amps    α, β
+
+map id()(i) = i
+
+define bit(e, k)           = (e >> k) % 2
+define mxPut(W, base, stride, y) = Σ k < W . bit(y, k)*2^(base+stride*k)
+define mxClean(W, base, stride, cb, z) = Π k < W . (1-bit(z, base+stride*k))*(1-bit(z, cb+k))
+define mxSign(W, mr, y) = (-1)^(Σ k < W . bit(mr, k)*bit(y, k))
+define wordRev(n, x)       = Σ i < n . bit(x, i) * 2^(n - 1 - i)
+define popCountBelow(n, a)                 = Σ i < n . bit(a, i)
+define powMod(b, ex, md)                   = if md ≤ 1 then 0 else b^ex % md
+define modInv(a, p)                        = powMod(a, p - 2, p)
+define Mtrunc(nMod, tSh)                   = nMod // 2^tSh
+define contribOf(LL, p)                    = (LL // p) * modInv(LL // p, p)
+
+define bitXor(0, x, y)                     = 0
+define bitXor(n+1, x, y)                   = bitXor(n, x, y) + (bit(x, n) ⊕ bit(y, n)) * 2^n
+define bitAnd(0, x, y)                     = 0
+define bitAnd(n+1, x, y)                   = bitAnd(n, x, y) + bit(x, n) * bit(y, n) * 2^n
+define isSubmask(0, s, a)                  = 1
+define isSubmask(n+1, s, a)                = isSubmask(n, s, a) * (1 - bit(s, n) * (1 - bit(a, n)))
+
+define pAt(i)  = Pmod[i]
+define gpAt(i) = Gpr[i]
+define resProd(nP) = Π i < nP . pAt(i)
+
+
+
+define dgAt(i, k) = DLG[i*mx + k]
+define dhAt(i, k) = DLH[i*my + k]
+
+define dAtD(nP, i, k)                      = if nP ≤ i then 0 else dgAt(i, k)
+define dAtH(nP, i, k)                      = if nP ≤ i then 0 else dhAt(i, k)
+define dAtEH(nP, mxW, i, k)                = if k < mxW then dAtD(nP, i, k) else dAtH(nP, i, k - mxW)
+define dPrevEH(nP, mxW, i, k)              = if i = 0 then 0 else dAtEH(nP, mxW, i - 1, k)
+
+define lk1(0, nP, mxW, DW, wW, i, j, addr)   = 0
+define lk1(b+1, nP, mxW, DW, wW, i, j, addr) = if bit(addr, b) = 1 then (lk1(b, nP, mxW, DW, wW, i, j, addr) + (dAtEH(nP, mxW, i, j*wW + b) + 2^DW - dPrevEH(nP, mxW, i, j*wW + b) % 2^DW)) % 2^DW else lk1(b, nP, mxW, DW, wW, i, j, addr)
+define lookup1(nP, mxW, DW, wW, i, j, addr)  = lk1(wW, nP, mxW, DW, wW, i, j, addr)
+
+define pyLoop1At(0, nP, mxW, DW, wW, i, x0, y)   = x0
+define pyLoop1At(j+1, nP, mxW, DW, wW, i, x0, y) = (pyLoop1At(j, nP, mxW, DW, wW, i, x0, y) + lookup1(nP, mxW, DW, wW, i, j, (y >> j*wW) % 2^wW)) % 2^DW
+define pyLoop1(nP, mxW, DW, wW, WW, i, x0, y)    = pyLoop1At(WW, nP, mxW, DW, wW, i, x0, y)
+
+define l2thr(clW, md, n)                   = md * 2^(n - clW)
+define l2sub(clW, md, x, n)                = (x - x % 2^(n+1)) + (x % 2^(n+1) + 2^(n+1) - l2thr(clW, md, n) % 2^(n+1)) % 2^(n+1)
+define l2fix(clW, md, y, n)                = if bit(y, n) = 1 then (y - y % 2^n) + (y % 2^n + l2thr(clW, md, n)) % 2^n else y
+define loop2Step(clW, md, x, n)            = l2fix(clW, md, l2sub(clW, md, x, n), n)
+define pyLoop2At(0, DW, clW, md, x0)       = x0
+define pyLoop2At(k+1, DW, clW, md, x0)     = loop2Step(clW, md, pyLoop2At(k, DW, clW, md, x0), DW - 1 - k)
+define pyLoop2(DW, clW, md, x0)            = pyLoop2At(DW - clW, DW, clW, md, x0)
+
+define u2borrow(clW, md, x, n)             = if bit(x, n) = 1 then (x - x % 2^n) + (x % 2^n + 2^n - l2thr(clW, md, n) % 2^n) % 2^n else x
+define u2add(clW, md, y, n)                = (y - y % 2^(n+1)) + (y % 2^(n+1) + l2thr(clW, md, n)) % 2^(n+1)
+define unloop2Step(clW, md, x, n)          = u2add(clW, md, u2borrow(clW, md, x, n), n)
+define pyUnloop2At(0, DW, clW, md, x0)     = x0
+define pyUnloop2At(k+1, DW, clW, md, x0)   = unloop2Step(clW, md, pyUnloop2At(k, DW, clW, md, x0), clW + k)
+define pyUnloop2(DW, clW, md, x0)          = pyUnloop2At(DW - clW, DW, clW, md, x0)
+
+define lookup3cVal(i, addr)                = powMod(gpAt(i), addr, pAt(i))
+define lookup3aVal(wW, i, j, k, addr)      = ((addr % 2^wW * 2^(k*wW)) % pAt(i) * powMod(gpAt(i), (addr >> wW) * 2^(j*wW), pAt(i))) % pAt(i)
+define l3Round(0, wW, i, j, lHi, res)      = 0
+define l3Round(k+1, wW, i, j, lHi, res)    = (l3Round(k, wW, i, j, lHi, res) + lookup3aVal(wW, i, j, k, lHi * 2^wW + (res >> k*wW) % 2^wW)) % pAt(i)
+define l3Outer(0, wW, WB, i, dlog, res)    = res
+define l3Outer(u+1, wW, WB, i, dlog, res)  = l3Round(WB, wW, i, u + 2, (dlog >> (u+2)*wW) % 2^wW, l3Outer(u, wW, WB, i, dlog, res))
+define pyLoop3(wW, WA, WB, i, dlog)        = l3Outer(WA - 2, wW, WB, i, dlog, lookup3cVal(i, dlog % 2^(2*wW)))
+define lookup3aInvVal(wW, i, j, k, addr)   = ((addr % 2^wW * 2^(k*wW)) % pAt(i) * powMod(modInv(gpAt(i), pAt(i)), (addr >> wW) * 2^(j*wW), pAt(i))) % pAt(i)
+define l3Old(u, wW, WB, i, dlog)              = l3Outer(u, wW, WB, i, dlog, lookup3cVal(i, dlog % 2^(2*wW)))
+define l3Wrap(k, wW, i, j, lHi, res)          = if l3Round(k, wW, i, j, lHi, res) < (pAt(i) - lookup3aVal(wW, i, j, k, lHi * 2^wW + (res >> k*wW) % 2^wW)) % pAt(i) then 1 else 0
+define l3PhaseRound(u, rec, wW, WA, WB, lW, i, dlog) = (Σ k < WB . bit(rec, u*WB + k) * l3Wrap(k, wW, i, u+2, (dlog >> (u+2)*wW) % 2^wW, l3Old(u, wW, WB, i, dlog))) + (Σ b < lW+1 . bit(rec, (WA-2)*WB + u*(lW+1) + b) * bit(l3Old(u, wW, WB, i, dlog), b))
+define l3Phase(rec, wW, WA, WB, lW, i, dlog)  = Σ u < WA - 2 . l3PhaseRound(u, rec, wW, WA, WB, lW, i, dlog)
+define l3RecPos(t, wW, WA, WB, lW, recB, cbF) = if t < (WA-2)*WB then recB + t else cbF + 2^(2*wW) - 2*wW - 1 + ((t - (WA-2)*WB) // (lW+1))*(WB*(2^(2*wW) - 2*wW + 3*lW) + lW + 1) + WB*(2^(2*wW) - 2*wW + 3*lW) + (t - (WA-2)*WB) % (lW+1)
+define l3RecOf(z, wW, WA, WB, lW, recB, cbF)  = Σ t < (WA-2)*(WB+lW+1) . bit(z, l3RecPos(t, wW, WA, WB, lW, recB, cbF)) * 2^t
+define u3Acc(0, wW, lW, md, WB, tB, a0, x, r)   = a0
+define u3Acc(n+1, wW, lW, md, WB, tB, a0, x, r) = modAddBackVal(lW, md, (u3Acc(n, wW, lW, md, WB, tB, a0, x, r) + lookupVal(2*wW, lW+1, tB + 2*(WB-1-n)*2^(2*wW), (r >> (WB-1-n)*wW) % 2^wW + 2^wW*x)) % 2^(lW+1))
+define u3Wrap(n, wW, lW, md, WB, tB, a0, x, r)  = bit((u3Acc(n, wW, lW, md, WB, tB, a0, x, r) + lookupVal(2*wW, lW+1, tB + 2*(WB-1-n)*2^(2*wW), (r >> (WB-1-n)*wW) % 2^wW + 2^wW*x)) % 2^(lW+1), lW)
+define ventSignM(W, mr, tB, ts, z)             = (-1)^(Σ b < W . bit(mr, b) * bit(z, tB + ts*b))
+define l3ResW(WB, wW, lW)                      = if WB*wW < lW + 1 then lW + 1 else WB*wW
+
+define lookup4Val(wW, i, j, addr)          = ((contribOf(resProd(P), pAt(i)) * 2^(j*wW) * addr % resProd(P) % modN) >> shT) % Mtrunc(modN, shT)
+
+define anfFold(0, a, W, tOff, addr)        = 0
+define anfFold(s+1, a, W, tOff, addr)      = bitXor(W, anfFold(s, a, W, tOff, addr), isSubmask(a, s, addr) * Tanf[tOff + s])
+define lookupVal(a, W, tOff, addr)         = anfFold(2^a, a, W, tOff, addr)
+
+define modAddBackVal(bits, p, b)           = (b + bit(b, bits) * p) % 2^(bits+1)
+define cmpCarry(n, a, b)                   = if 2^n ≤ a + b then 1 else 0
+define rzIndex(g, i)                       = g - i - 1
+define gnConst(g, w, j, mrec)              = Σ d < min(g, w - j) . (if d = 0 then 0 else bit(mrec, j + d) * 2^(g - d - 1))
+
+define ehSum(d)                            = d + 2
+define ehDisc(d, nMod)                     = ehSum(d) * ehSum(d) - 4*nMod
+define ehFactor(d, nMod)                   = (ehSum(d) - sqrt(ehDisc(d, nMod))) / 2
+define ekeraBalancedFactor(Delta, tB, tau) = if 2^(Delta+2) < 2^(2*tB) * 2^tau then 1 - 2^(Delta+2) / (2^(2*tB) * 2^tau) else 0
+define bmodAbs(u, nMod)                    = if u % nMod < (nMod + 1) // 2 then u % nMod else nMod - u % nMod
+define ehGoodPair(mW, lW, d, j, k)         = bmodAbs(d*j + 2^mW*k, 2^(lW + mW)) ≤ 2^(mW - 2)
+
+define toffLk(a)                           = 2^a - a - 1
+define cliffPPTotal(k)                     = 5*(2^k - k - 1) + 2*k + 2
+define cxTable(a, W, tOff)                 = Σ s < 2^a . popCountBelow(W, Tanf[tOff + s])
+define cliffLk(a, W, tOff)                 = cliffPPTotal(a) + cxTable(a, W, tOff)
+define toffVent(n)                         = toffLk(n // 2) + toffLk(n - n // 2)
+define czVent(n, W, tOff)                  = Σ b < W . Σ mL < 2^(n // 2) . popCountBelow(2^(n - n // 2), Tbar[tOff + b*2^(n // 2) + mL])
+define cliffVent(n, W, tOff)               = cliffPPTotal(n // 2) + cliffPPTotal(n - n // 2) + 3*czVent(n, W, tOff)
+define cliffAdd(n)                         = 14*n - 15
+define cliffAddConst(W, d)                 = 2*popCountBelow(W, d) + 14*W - 6
+define cliffAddConstNC(W, d)               = 2*popCountBelow(W, d) + 14*W - 15
+define cliffCondAdd(W, p)                  = 2*popCountBelow(W, p) + 14*W - 15
+define cliffCmp(n)                         = 11*n - 3
+define cliffBack(bits, p)                  = 2*popCountBelow(bits+1, p) + 14*bits + 2
+define cliffGrad(g, w, j)                  = 2*max(0, min(g, w - j) - 1) + cliffAdd(g)
+
+define toffL1(WW, wW, DW)                  = WW*(toffLk(wW) + DW - 1)
+define measL1(WW, wW, DW)                  = WW*(toffLk(wW) + 2*DW - 1)
+define cliffL1(WW, wW, mW, DW, tOff)       = Σ j < WW . (2*min(wW, mW - j*wW) + cliffLk(wW, DW, tOff + j*2^wW) + cliffAdd(DW) + 2*DW + cxTable(wW, DW, tOff + j*2^wW))
+
+define cliffL2Step(n, clW, md)             = cliffAddConstNC(n+1, 2^(n+1) - md*2^(n - clW)) + cliffCondAdd(n, md*2^(n - clW))
+define cliffU2Step(n, clW, md)             = cliffCondAdd(n, 2^n - md*2^(n - clW)) + cliffAddConstNC(n+1, md*2^(n - clW))
+define toffL2(DW, clW)                     = Σ u < DW - clW . (2*(DW - 1 - u) - 1)
+define cliffL2(DW, clW, md)                = Σ u < DW - clW . cliffL2Step(DW - 1 - u, clW, md)
+define toffU2(DW, clW)                     = Σ u < DW - clW . (2*(clW + u) - 1)
+define cliffU2(DW, clW, md)                = Σ u < DW - clW . cliffU2Step(clW + u, clW, md)
+
+define toffL3Step(wW, ellW)                = toffLk(2*wW) + 2*ellW
+define measL3Step(wW, ellW)                = toffLk(2*wW) + 3*ellW + 2
+define cliffL3Step(wW, ellW, md, tOff)     = 4*wW + cliffLk(2*wW, ellW+1, tOff) + cliffAdd(ellW+1) + 2*(ellW+1) + cliffBack(ellW, md) + cxTable(2*wW, ellW+1, tOff)
+define toffL3(wW, WA, WB, ellW)            = toffLk(2*wW) + (WA - 2)*WB*toffL3Step(wW, ellW)
+define measL3(wW, WA, WB, ellW)            = toffLk(2*wW) + (WA - 2)*(WB*measL3Step(wW, ellW) + ellW + 1) + ellW + 1
+define cliffL3(wW, WA, WB, ellW, md, tOff) = 4*wW + cliffLk(2*wW, ellW+1, tOff) + (Σ j < WA - 2 . Σ k < WB . cliffL3Step(wW, ellW, md, tOff + 2^(2*wW) + ((j+2)*WB + k)*2^(2*wW))) + (WA - 2)*5*(ellW+1) + ellW + 1
+
+define toffL4Step(wW, fW)                  = 2*toffLk(wW) + 3*fW + 1 + toffVent(wW)
+define measL4Step(wW, fW)                  = 2*toffLk(wW) + 5*fW + 4 + toffVent(wW)
+define cliffL4Step(wW, fW, tr, tOff)       = 2*wW + cliffLk(wW, fW+1, tOff) + cliffAdd(fW+1) + 2*(fW+1) + cliffBack(fW, tr) + cliffLk(wW, fW+1, tOff + 2^wW) + cliffCmp(fW+1) + 2*(fW+1) + cliffVent(wW, fW+1, tOff*4096) + 3*czVent(wW, fW+1, (tOff + 2^wW)*4096)
+define toffL4(wW, WF, fW)                  = WF*toffL4Step(wW, fW)
+define measL4(wW, WF, fW)                  = WF*measL4Step(wW, fW)
+define cliffL4(wW, WF, fW, tr, tOff)       = Σ j < WF . cliffL4Step(wW, fW, tr, tOff + j*2*2^wW)
+
+define toffU3Step(wW, ellW)                = 2*toffLk(2*wW) + 3*ellW + 1 + toffVent(2*wW)
+define measU3Step(wW, ellW)                = 2*toffLk(2*wW) + 5*ellW + 5 + toffVent(2*wW)
+define cliffU3Step(wW, ellW, md, tOff)     = 4*wW + cliffLk(2*wW, ellW+1, tOff) + cliffAdd(ellW+1) + 2*(ellW+1) + cliffBack(ellW, md) + 3 + cliffLk(2*wW, ellW+1, tOff + 2^(2*wW)) + cliffCmp(ellW+1) + 2*(ellW+1) + cliffVent(2*wW, ellW+1, tOff*4096) + 3*czVent(2*wW, ellW+1, (tOff + 2^(2*wW))*4096) + 2*(ellW+1)
+define toffU3(wW, WA, WB, ellW)            = (WA - 2)*2*WB*toffU3Step(wW, ellW) + toffVent(2*wW)
+define measU3(wW, WA, WB, ellW)            = (WA - 2)*2*WB*measU3Step(wW, ellW) + 2*(ellW+1) + toffVent(2*wW)
+define cliffU3(wW, WA, WB, ellW, md, tOff, vA, vC) = (Σ u < WA - 2 . Σ k < WB . cliffU3Step(wW, ellW, md, tOff + 2*((u+2)*(2*WB) + k)*2^(2*wW))) + (Σ u < WA - 2 . Σ k < WB . cliffU3Step(wW, ellW, md, tOff + 2*((u+2)*(2*WB) + WB + k)*2^(2*wW))) + (WA - 2)*4*(ellW+1) + 3*(ellW+1) + 4*wW + cliffVent(2*wW, ellW+1, vC*4096)
+
+define toffOnePrime(i)                     = toffL1(W1, w1, D) + toffL2(D, cl) + toffL3(w3, W3a, W3b, ell) + toffL4(w4, W4, f) + toffU3(w3, W3a, W3b, ell) + toffU2(D, cl)
+define measOnePrime(i)                     = measL1(W1, w1, D) + toffL2(D, cl) + measL3(w3, W3a, W3b, ell) + measL4(w4, W4, f) + measU3(w3, W3a, W3b, ell) + toffU2(D, cl)
+define cliffOnePrime(i)                    = cliffL1(W1, w1, m, D, i*primeStride + offL1) + cliffL2(D, cl, pAt(i) - 1) + cliffL3(w3, W3a, W3b, ell, pAt(i), i*primeStride + offL3c) + cliffL4(w4, W4, f, trunc, i*primeStride + offL4) + cliffU3(w3, W3a, W3b, ell, pAt(i), i*primeStride + offL3b, i*primeStride + offL3a, i*primeStride + offL3c) + cliffU2(D, cl, pAt(i) - 1)
+
+define toffTail(tOff)                      = toffL1(W1, w1, D) + W1*toffVent(w1)
+define measTail(tOff)                      = measL1(W1, w1, D) + D + W1*toffVent(w1)
+define cliffTail(tOff)                     = cliffL1(W1, w1, m, D, tOff) + D + (Σ j < W1 . (2*min(w1, m - j*w1) + cliffVent(w1, D, j*2^w1*4096)))
+
+define toffApprox(nP)                      = (Σ i < nP . toffOnePrime(i)) + toffTail(nP*primeStride)
+define measApprox(nP)                      = (Σ i < nP . measOnePrime(i)) + measTail(nP*primeStride)
+define cliffApprox(nP)                     = maskBits + (Σ i < nP . cliffOnePrime(i)) + cliffTail(nP*primeStride)
+
+define toffQft(w, g)                       = (w - 1)*(g - 1)
+define measQft(w, g)                       = w + (w - 1)*(g - 1)
+define cliffQft(w, g)                      = w + (Σ k < w - 1 . cliffGrad(g, w, k))
+
+define ppSpec(k, a, S) = Π j < k . (1 - bit(S, j) + bit(S, j)*bit(a, j))
+define toffPP(k) = 2^k - k - 1
+define cliffPP(k) = k + 1
+define czMasked(kL, kH, tOff) = Σ mL < 2^kL . (Σ mH < 2^kH . bit(Tbar[tOff + mL], mH))
+
+map shift(b)(i) = b + i
+
+define dlogAfter(0, y)   = 0
+define dlogAfter(i+1, y) = pyLoop1(P, mx, D, w1, W1, i, dlogAfter(i, y), y)
+define resAt(i, y)       = powMod(gpAt(i), dlogAfter(i+1, y), pAt(i))
+define accContrib(i, r)  = Σ j < W4 . lookup4Val(w4, i, j, (r >> j*w4) % 2^w4)
+define approxResidue(nP, y) = Σ i < nP . accContrib(i, resAt(i, y))
+define cWidthPrimes(nP) = nP*(W1*(2^w1 - w1 + 2*D - 2) + (D-cl)*(D+cl-2) + (2^(2*w3) - 2*w3 - 1 + (W3a-2)*(W3b*(2^(2*w3) - 2*w3 + 3*ell) + ell + 1) + ell + 1) + W4*(2*(2^w4 - w4) + 5*f + 2^(w4 // 2) + 2^(w4 - w4 // 2) - w4) + ((W3a-2)*(2*W3b*(2*(2^(2*w3) - 2*w3 - 1) + 5*ell + 5 + 2*(2^w3 - w3 - 1))) + 2*ell + 2 + 2*(2^w3 - w3 - 1)) + (D-cl)*(D+cl-2))
+define cWidthApprox(nP) = cWidthPrimes(nP) + W1*(2^w1 - w1 + 2*D - 2) + D + W1*(2^(w1 // 2) + 2^(w1 - w1 // 2) - w1 - 2)
+
+define qftReadPhase(w, g, r, x) = Σ u < w . bit(x, w-1-u)*(bit(r, u)*2^(g-1) + (Σ d < min(g, u+1) . (if d = 0 then 0 else bit(r, u-d)*2^(g-d-1))))
+
+define flip(x, k)         = if bit(x, k) = 1 then x - 2^k else x + 2^k
+define xorInto(x, k, v)   = if v = 1 then flip(x, k) else x
+define cxV(u, w, x)       = xorInto(x, w, bit(x, u))
+define ccxV(u, v, w, x)   = xorInto(x, w, bit(x, u) * bit(x, v))
+
+define vFirst(x)          = cxV(2, 4, cxV(2, 3, ccxV(0, 1, 2, x)))
+define vInt(i, x)         = cxV(3*i+2, 3*(i+1)+1,
+                              cxV(3*i+2, 3*(i+1),
+                                cxV(3*(i-1)+2, 3*i+2, ccxV(3*i, 3*i+1, 3*i+2, x))))
+define vLast(i, x)        = cxV(3*(i-1)+2, 3*i+2, ccxV(3*i, 3*i+1, 3*i+2, x))
+
+define vFwd(0, x)         = vFirst(x)
+define vFwd(m+1, x)       = vInt(m+1, vFwd(m, x))
+
+define vCas(0, x)         = x
+define vCas(m+1, x)       = cxV(3*m, 3*m+1, vCas(m, x))
+
+
+
+define relV(w, x) = if bit(x, w) = 1 then x - 2^w else x
+define vMLast(i, x) = relV(3*i+2, cxV(3*(i-1)+2, 3*i+2, x))
+define vMInt(i, x) = relV(3*i+2, cxV(3*(i-1)+2, 3*i+2, cxV(3*i+2, 3*(i+1), cxV(3*i+2, 3*(i+1)+1, x))))
+define vMFirst(x) = relV(2, cxV(2, 3, cxV(2, 4, x)))
+define vRevSeg(0, j, x) = x
+define vRevSeg(m+1, j, x) = vMInt(j-m, vRevSeg(m, j, x))
+define getRegS(z, base, stride, n) = Σ i < n . bit(z, base + stride*i)*2^i
+define xorRegS(z, base, stride, n, v) = z ⊕ Σ i < n . bit(v, i)*2^(base + stride*i)
+define swapRegS(z, aBase, aStride, yBase, yStride, n) = xorRegS(xorRegS(z, aBase, aStride, n, getRegS(z, aBase, aStride, n) ⊕ getRegS(z, yBase, yStride, n)), yBase, yStride, n, getRegS(z, aBase, aStride, n) ⊕ getRegS(z, yBase, yStride, n))
+define relCls(a, q0, q1, x) = bit(x, a) ⊕ (bit(x, q0)*(1 - bit(x, q1)))
+

@@ -1,0 +1,38 @@
+gadget gUnloop3[q: top,
+                c: cb + (W3a-2)*(2*W3b*(2*(2^(2*w3) - 2*w3 - 1) + 5*ell + 5 + 2*(2^w3 - w3 - 1)))
+                      + 2*ell + 2 + 2*(2^w3 - w3 - 1)]
+               (w3, W3a, W3b, ell, modulus, dlogBase, resBase,
+                addrBase, ppBase, helpBase, tOff, ventC, ventA,
+                recBase, cb):
+
+  gUnloop3Rounds(w3, W3a, W3b, ell, modulus, dlogBase, resBase,
+                 addrBase, ppBase, helpBase, tOff, ventA, recBase, cb) @ id()
+
+  mzDescending(ell+1, helpBase+1, 3,
+               cb + (W3a-2)*(2*W3b*(2*(2^(2*w3) - 2*w3 - 1) + 5*ell + 5
+                                    + 2*(2^w3 - w3 - 1)))) @ id()
+
+  for 0 ≤ b < ell+1:
+    H(resBase + 1 + 3*b)
+    measure (resBase + 1 + 3*b) ↦ c[cb + (W3a-2)*(2*W3b*(2*(2^(2*w3) - 2*w3 - 1) + 5*ell + 5
+                                                        + 2*(2^w3 - w3 - 1))) + ell + 1 + b]
+    when c[cb + (W3a-2)*(2*W3b*(2*(2^(2*w3) - 2*w3 - 1) + 5*ell + 5
+                                + 2*(2^w3 - w3 - 1))) + ell + 1 + b]:
+      X(resBase + 1 + 3*b)
+
+  cxCascade(2*w3, 3, dlogBase+1, 1, addrBase) @ id()
+  powerProduct(w3, addrBase, ppBase) @ id()
+  powerProduct(w3, addrBase + w3, ppBase + 2^w3) @ id()
+  for 0 ≤ b < ell+1:
+    when c[cb + (W3a-2)*(2*W3b*(2*(2^(2*w3) - 2*w3 - 1) + 5*ell + 5
+                                + 2*(2^w3 - w3 - 1))) + ell + 1 + b]:
+      maskedPhaseFlips(w3, w3, ppBase, ppBase + 2^w3, ventC*4096 + b*2^w3) @ id()
+  powerProductRelease(w3, addrBase, ppBase,
+                      cb + (W3a-2)*(2*W3b*(2*(2^(2*w3) - 2*w3 - 1) + 5*ell + 5
+                                           + 2*(2^w3 - w3 - 1))) + 2*ell + 2) @ id()
+  powerProductRelease(w3, addrBase + w3, ppBase + 2^w3,
+                      cb + (W3a-2)*(2*W3b*(2*(2^(2*w3) - 2*w3 - 1) + 5*ell + 5
+                                           + 2*(2^w3 - w3 - 1))) + 2*ell + 2
+                         + 2^w3 - w3 - 1) @ id()
+  cxCascade(2*w3, 3, dlogBase+1, 1, addrBase) @ id()
+

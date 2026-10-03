@@ -1,0 +1,5 @@
+gadget conditionalAddPNC[q: max(flag + 1, 3*W), c: cb + (W-1)](W, flag, p, cb):
+  prepMaskedP(W, p, flag) @ id()
+  gidneyAddNoCarry(W, cb) @ id()
+  prepMaskedP(W, p, flag) @ id()
+

@@ -1,0 +1,7 @@
+# Gidney2025: Loops/Loop1/State
+
+[Back to semantic index](../../../README.md)
+
+File placement identifies the subject; it does not assert that every obligation is closed.
+
+- [HoareLoop1Value](HoareLoop1Value.lean)

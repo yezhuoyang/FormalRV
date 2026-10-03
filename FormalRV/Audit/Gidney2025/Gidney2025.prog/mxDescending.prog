@@ -1,0 +1,8 @@
+gadget mxDescending[q: base + stride*W, c: cb + W](W, base, stride, cb):
+  for 0 ≤ k < W:
+    H(base + stride*k)
+
+    measure (base + stride*k) ↦ c[cb + k]
+    when c[cb + k]:
+      X(base + stride*k)
+

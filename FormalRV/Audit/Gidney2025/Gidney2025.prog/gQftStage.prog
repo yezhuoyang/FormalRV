@@ -1,0 +1,5 @@
+gadget gQftStage[q: top, c: mb + 1](base, k, mb):
+  H(base+k)
+
+  measure (base+k) ↦ c[mb]
+

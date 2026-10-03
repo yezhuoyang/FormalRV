@@ -1,0 +1,10 @@
+spec gidneyForwardProp:
+  ∀ base < dim . ∀α .
+    requires   1 ≤ nSeg  ∧  base + 3*nSeg + 2 ≤ dim
+
+    assumes    {{ Σ z < 2^dim . α(z) * |z⟩_q[0, dim) }}
+
+    ensures    {{ Σ z < 2^dim . α(z) * |z % 2^base + 2^base * vFwd(nSeg-1, z >> base)⟩_q[0, dim) }}
+
+    outcomes   none
+

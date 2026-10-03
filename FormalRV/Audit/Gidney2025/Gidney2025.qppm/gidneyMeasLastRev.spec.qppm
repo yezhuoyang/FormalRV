@@ -1,0 +1,10 @@
+spec gidneyMeasLastRev:
+  ∀ s < 2 . ∀α .
+  requires 1 ≤ i ∧ 3*i+3 ≤ cb ∧ cb < dim
+  assumes {{ Σ z < 2^dim . (α(z)*(1 - (relCls(3*i+2, 3*i, 3*i+1, cxV(3*(i-1)+2, 3*i+2, z)) ⊕ s)))
+  * (|z⟩_q[0, dim) ⊗ |0⟩_q[cb]) }}
+  ensures {{ Σ z < 2^dim . (α(z)*(1 - (relCls(3*i+2, 3*i, 3*i+1, cxV(3*(i-1)+2, 3*i+2, z)) ⊕ s)))
+  * (|vMLast(i, z)⟩_q[0, cb) ⊗ |z >> (cb+1)⟩_q[cb+1, dim)) }}
+  outcomes none
+  resource   { meas: 19, frame: 25, magicT: 0, synthEps: 0 }
+

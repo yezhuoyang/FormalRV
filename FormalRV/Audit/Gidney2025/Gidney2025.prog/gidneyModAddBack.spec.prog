@@ -1,0 +1,16 @@
+spec gidneyModAddBack:
+  ∀ b < 2^(bits+1) .
+    requires     1 ≤ bits ∧ 0 < p ∧ p < 2^(bits+1)
+                 ∧ 3*(bits+2) ≤ cb ∧ cb + bits + 1 ≤ dim
+    assumes      {{ |0⟩_q[0, 3*(bits+1) : 3) ⊗ |0⟩_q[2, 3*(bits+1)+2 : 3)
+                    ⊗ |0⟩_q[cb, cb+bits) ⊗ |0⟩_q[cb+bits]
+                    ⊗ |b⟩_q[1, 3*(bits+1)+1 : 3) ⊗ |0⟩_q[3*(bits+1)+2] }}
+    ensures      {{ |modAddBackVal(bits, p, b)⟩_q[1, 3*(bits+1)+1 : 3)
+                    ⊗ |0⟩_q[3*(bits+1)+2] }}
+    outcomes     none
+    resource     { toffoli:  bits,
+                   t:        7*bits,
+                   rot:      0,
+                   meas:     bits + 1,
+                   clifford: cliffBack(bits, p) }
+

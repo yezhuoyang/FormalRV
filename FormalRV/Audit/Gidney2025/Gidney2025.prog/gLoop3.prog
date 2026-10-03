@@ -1,0 +1,30 @@
+gadget gLoop3[q: top,
+              c: max(cb + 2^(2*w3) - 2*w3 - 1
+                        + (W3a-2)*(W3b*(2^(2*w3) - 2*w3 + 3*ell) + ell + 1) + ell + 1,
+                     recBase + (W3a-2)*W3b)]
+             (w3, W3a, W3b, ell, modulus, dlogBase, resBase,
+              addrBase, ppBase, helpBase, tOff, recBase, cb):
+
+  cxCascade(2*w3, 3, dlogBase+1, 1, addrBase) @ id()
+  lookupPP(2*w3, ell+1, addrBase, ppBase, resBase+1, 3, tOff, cb) @ id()
+  cxCascade(2*w3, 3, dlogBase+1, 1, addrBase) @ id()
+  for 2 ≤ j < W3a:
+    for 0 ≤ k < W3b:
+      gLoop3Step(w3, ell, modulus, dlogBase, resBase, addrBase, ppBase, helpBase, j, k,
+                 tOff + 2^(2*w3) + (j*W3b+k)*2^(2*w3),
+                 recBase + (j-2)*W3b + k,
+                 cb + 2^(2*w3) - 2*w3 - 1
+                    + (j-2)*(W3b*(2^(2*w3) - 2*w3 + 3*ell) + ell + 1)
+                    + k*(2^(2*w3) - 2*w3 + 3*ell)) @ id()
+
+    accYSwapG(ell+1, resBase+1, 3, helpBase+1, 3) @ id()
+
+    mxDescending(ell+1, helpBase+1, 3,
+                 cb + 2^(2*w3) - 2*w3 - 1
+                    + (j-2)*(W3b*(2^(2*w3) - 2*w3 + 3*ell) + ell + 1)
+                    + W3b*(2^(2*w3) - 2*w3 + 3*ell)) @ id()
+
+  mzDescending(ell+1, helpBase+1, 3,
+               cb + 2^(2*w3) - 2*w3 - 1
+                  + (W3a-2)*(W3b*(2^(2*w3) - 2*w3 + 3*ell) + ell + 1)) @ id()
+

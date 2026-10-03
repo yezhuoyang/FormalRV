@@ -1,0 +1,50 @@
+spec tailAfterPrimes:
+  ∀α .
+    requires     0 < w1 // 2 ∧ 0 < w1 - w1 // 2 ∧ 2 ≤ D ∧ 0 < W1
+                 ∧ m ≤ W1*w1 ∧ W1*w1 < m + w1
+                 ∧ expBase + m ≤ dlogBase ∧ dlogBase + 3*D ≤ addrBase
+                 ∧ addrBase + w1 ≤ ppBase ∧ ppBase + 2^w1 ≤ dim
+                 ∧ cb + W1*(2^w1 - w1 + 2*D - 2) + D
+                      + W1*(2^(w1 // 2) + 2^(w1 - w1 // 2) - w1 - 2) ≤ recTop
+                 ∧ ppBase + 2^w1 ≤ top ∧ top ≤ cb
+                 ∧ recTop ≤ dim
+                 ∧ offL1 = 0
+                 ∧ (∀ j < W1 . ∀ addr < 2^w1 .
+                      lookupVal(w1, D, P*primeStride + j*2^w1, addr)
+                        = lookup1(P, mx, D, w1, P, j, addr))
+                 ∧ (∀ y < 2^m . dlogAfter(P, y) < 2^D)
+                 ∧ (∀ y < 2^m . dlogAfter(P+1, y) = 0)
+    assumes      {{ Σ z < 2^dim . (Σ y < 2^m . α(z + 2^dim*y) * (
+                      |z⟩_q[0, expBase)
+                      ⊗ |y⟩_q[expBase, expBase+m)
+                      ⊗ |z >> (expBase+m)⟩_q[expBase+m, dlogBase)
+                      ⊗ |0⟩_q[dlogBase, dlogBase+3*D : 3)
+                      ⊗ |dlogAfter(P, y)⟩_q[dlogBase+1, dlogBase+3*D+1 : 3)
+                      ⊗ |0⟩_q[dlogBase+2, dlogBase+3*D+2 : 3)
+                      ⊗ |z >> (dlogBase+3*D)⟩_q[dlogBase+3*D, addrBase)
+                      ⊗ |0⟩_q[addrBase, addrBase+w1)
+                      ⊗ |z >> (addrBase+w1)⟩_q[addrBase+w1, ppBase)
+                      ⊗ |0⟩_q[ppBase, ppBase+2^w1)
+                      ⊗ |z >> (ppBase+2^w1)⟩_q[ppBase+2^w1, cb)
+                      ⊗ |0⟩_q[cb, cb + W1*(2^w1 - w1 + 2*D - 2) + D + W1*(2^(w1 // 2) + 2^(w1 - w1 // 2) - w1 - 2))
+                      ⊗ |z >> (cb + W1*(2^w1 - w1 + 2*D - 2) + D + W1*(2^(w1 // 2) + 2^(w1 - w1 // 2) - w1 - 2))⟩_q[cb + W1*(2^w1 - w1 + 2*D - 2) + D + W1*(2^(w1 // 2) + 2^(w1 - w1 // 2) - w1 - 2), dim) )) }}
+    ensures      {{ Σ z < 2^dim . (Σ y < 2^m . α(z + 2^dim*y) * (
+                      |z⟩_q[0, expBase)
+                      ⊗ |y⟩_q[expBase, expBase+m)
+                      ⊗ |z >> (expBase+m)⟩_q[expBase+m, dlogBase)
+                      ⊗ |0⟩_q[dlogBase, dlogBase+3*D : 3)
+                      ⊗ |0⟩_q[dlogBase+1, dlogBase+3*D+1 : 3)
+                      ⊗ |0⟩_q[dlogBase+2, dlogBase+3*D+2 : 3)
+                      ⊗ |z >> (dlogBase+3*D)⟩_q[dlogBase+3*D, addrBase)
+                      ⊗ |0⟩_q[addrBase, addrBase+w1)
+                      ⊗ |z >> (addrBase+w1)⟩_q[addrBase+w1, ppBase)
+                      ⊗ |0⟩_q[ppBase, ppBase+2^w1)
+                      ⊗ |z >> (ppBase+2^w1)⟩_q[ppBase+2^w1, cb)
+                      ⊗ |z >> (cb + W1*(2^w1 - w1 + 2*D - 2) + D + W1*(2^(w1 // 2) + 2^(w1 - w1 // 2) - w1 - 2))⟩_q[cb + W1*(2^w1 - w1 + 2*D - 2) + D + W1*(2^(w1 // 2) + 2^(w1 - w1 // 2) - w1 - 2), dim) )) }}
+    outcomes     none
+    resource     { toffoli:  toffTail(P*primeStride),
+                   t:        7*toffTail(P*primeStride),
+                   rot:      0,
+                   meas:     measTail(P*primeStride),
+                   clifford: cliffTail(P*primeStride) }
+
