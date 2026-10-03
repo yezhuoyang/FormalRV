@@ -14,6 +14,22 @@ let () =
     | [ _; p ] -> p | _ -> prerr_endline "usage: sysc_listing_replay dump"; exit 2 in
   (* the same normal form of printed operands as at compile time *)
   Canon_emit.enable ();
+  (* SYSC_REPLAY_C5=1: the path is a C5 dump (SYSC_C5_DUMP); C5 on its units (SYSC_C5_UNITS
+     selects), every open separation printed *)
+  if Sys.getenv_opt "SYSC_REPLAY_C5" = Some "1" then begin
+    let ic = open_in_bin path in
+    let (i, tables, explicit) : Sysc.c5_inputs * (string * int array) list * bool = Marshal.from_channel ic in
+    close_in ic;
+    List.iter (fun (k, v) -> Sys_ast.register_table k v) tables;
+    Sysc_expand.explicit_maintenance := explicit;
+    Gexpr.tight_division := true;
+    let t0 = Unix.gettimeofday () in
+    let r = Gexpr.with_physical_fold_cache (fun () -> Sysc.c5_run i) in
+    Printf.printf "C5 allocation: %d separations proved, %d not proved, %.1f s\n" r.Sysc_keep.separations
+      (List.length r.Sysc_keep.c5_open) (Unix.gettimeofday () -. t0);
+    List.iter (fun m -> print_endline ("C5 not proved: " ^ m)) (List.rev r.Sysc_keep.c5_open);
+    exit 0
+  end;
   let ic = open_in_bin path in
   let (checked, file, tables, explicit) :
     Sysc.listing_inputs * Sys_ast.sys_file * (string * int array) list * bool = Marshal.from_channel ic in

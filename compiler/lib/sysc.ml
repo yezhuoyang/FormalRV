@@ -137,6 +137,30 @@ let listing_report (i : listing_inputs) (file : Sys_ast.sys_file) : string list 
                    (List.length l) (String.concat ", " (List.rev l)) ]))
   @ c6_lines
 
+(* What C5 reads of P5's output (dumped by SYSC_C5_DUMP for a replay). *)
+type c5_inputs =
+  { c5_helper_width : int
+  ; c5_widths : (string * idx) list
+  ; c5_framed : string list
+  ; c5_requires : (string * Requires.t) list
+  ; c5_units : unit_ list }
+
+(* C5 on every unit (or those of SYSC_C5_UNITS); per-unit times under SYSC_PROFILE *)
+let c5_run (i : c5_inputs) : Sysc_keep.c5_report =
+  let c5 = { Sysc_keep.separations = 0; c5_open = [] } in
+  let profiling = Sys.getenv_opt "SYSC_PROFILE" = Some "1" in
+  List.iter (fun (u : unit_) ->
+    let t0 = Unix.gettimeofday () in
+    ignore (Sysc_keep.c5 ~helper_width:i.c5_helper_width
+      ~width_of:(fun n -> List.assoc_opt n i.c5_widths)
+      ~formals_of:(fun n -> match List.find_opt (fun (x : unit_) -> x.uname = n) i.c5_units with
+        | Some x -> x.uformals | None -> [])
+      ~framed:(fun n -> List.mem n i.c5_framed)
+      ?requires:(List.assoc_opt u.uname i.c5_requires) c5 u);
+    let dt = Unix.gettimeofday () -. t0 in
+    if profiling && dt >= 1.0 then Printf.eprintf "[sysc]   C5 %-22s %8.2f s\n%!" u.uname dt) i.c5_units;
+  c5
+
 (* SYSC_PROFILE=1 prints each stage's wall time. *)
 let timed (name : string) (f : unit -> 'a) : 'a =
   if Sys.getenv_opt "SYSC_PROFILE" <> Some "1" then f () else begin
@@ -285,15 +309,22 @@ and compile_shared ~maintain ~keep_ir ~opts ~listing_checks ~(machine : Sysc_mac
     | Some a -> keep "K5 (P5 keeps the operations)" (fun () -> Sysc_keep.k5 a b)
     | None -> refuse "K5 refused: P5 produced a unit `%s` that P4 did not" b.uname) al.Sysc_alloc.aunits);
   (* C5: the ancilla allocations of every placed unit never overlap *)
-  let c5 = { Sysc_keep.separations = 0; c5_open = [] } in
-  timed "C5 allocation" (fun () -> List.iter (fun (u : unit_) ->
-    ignore (Sysc_keep.c5 ~helper_width:(Code.check_count code)
-      ~width_of:(fun n -> Option.map (fun w -> w.Sysc_alloc.w_anc) (List.assoc_opt n al.Sysc_alloc.unit_widths))
-      ~formals_of:(fun n -> match List.find_opt (fun (x : unit_) -> x.uname = n) al.Sysc_alloc.aunits with
-        | Some x -> x.uformals | None -> [])
-      ~framed:(fun n -> n <> "program" && not (Sysc_expand.is_local_helper n)
-                        && List.exists (fun (x : unit_) -> x.uname = n && not x.uprogram) al.Sysc_alloc.aunits)
-      ?requires:(Hashtbl.find_opt Sysc_expand.unit_requires u.uname) c5 u)) al.Sysc_alloc.aunits);
+  let c5_in = { c5_helper_width = Code.check_count code
+              ; c5_widths = List.map (fun (n, w) -> (n, w.Sysc_alloc.w_anc)) al.Sysc_alloc.unit_widths
+              ; c5_framed = List.filter_map (fun (x : unit_) ->
+                  if x.uname <> "program" && not (Sysc_expand.is_local_helper x.uname) && not x.uprogram
+                  then Some x.uname else None) al.Sysc_alloc.aunits
+              ; c5_requires = Hashtbl.fold (fun k v acc -> (k, v) :: acc) Sysc_expand.unit_requires []
+              ; c5_units = al.Sysc_alloc.aunits } in
+  (* SYSC_C5_DUMP=path: what C5 reads, for `sysc_listing_replay` with SYSC_REPLAY_C5 *)
+  (match Sys.getenv_opt "SYSC_C5_DUMP" with
+   | Some path ->
+       let oc = open_out_bin path in
+       let tables = Hashtbl.fold (fun k v acc -> (k, v) :: acc) Sys_ast.listing_tables [] in
+       Marshal.to_channel oc (c5_in, tables, !Sysc_expand.explicit_maintenance) [];
+       close_out oc
+   | None -> ());
+  let c5 = timed "C5 allocation" (fun () -> c5_run c5_in) in
   if Sys.getenv_opt "SYSC_KEEP_REPORT" = Some "1" then
     List.iter (fun m -> Printf.eprintf "[c5] %s\n%!" m) (List.rev c5.Sysc_keep.c5_open);
   let d5 = if keep_ir then [ dump_units "P5 allocate (ASC)" al.Sysc_alloc.aunits ] else [] in
