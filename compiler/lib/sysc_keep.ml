@@ -1043,7 +1043,14 @@ let c5 ~(helper_width : int) ~(width_of : string -> idx option) ~(formals_of : s
             site := 0;
             let ok = inside v lo hi (fun () ->
               List.for_all (fun (e, pe) -> List.for_all (fun (s, ps) ->
-                le (e, pe) (at next s, at next ps)) x.starts) x.ends) in
+                le (e, pe) (at next s, at next ps)) x.starts) x.ends)
+              (* counted from zero: v = v' + lo with 0 <= v' < hi - lo (a change of variable
+                 over the naturals), so that `v - lo` and its kin are exact *)
+              || (fold lo <> Lit 0 && not (Gexpr.mentions v lo) &&
+                  (let sh e = fold (subst_idx [ (v, Add (Var v, lo)) ] e) in
+                   inside v (Lit 0) (fold (Sub (hi, lo))) (fun () ->
+                     List.for_all (fun (e, pe) -> List.for_all (fun (s, ps) ->
+                       le (sh e, sh pe) (sh (at next s), sh (at next ps))) x.starts) x.ends))) in
             if ok then rep.separations <- rep.separations + 1
             else begin
               if Sys.getenv_opt "SYSC_C5_TRACE" = Some "1" then begin
