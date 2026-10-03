@@ -167,3 +167,11 @@ Not done, and why:
 - The 20 orphan `.olean` files wait until no lake build runs.
 - Phase 3 (target split) is generated in scratch as an exact partition of today's root imports (same 3,701-module closure, checked from the import graph) and is installed after formalrv-0e's build exits.
 - Phase 4 (`archive/` move of `Audit/CompilationApproximation_2026_09_05`) waits for the same build to exit.
+
+## 6. Status (2026-10-03)
+
+- Phase 3 done (`c7f059b9`): `lake build` is the core only (448 imports, 1,727 modules); `lake build FormalRV.Targets.All` is the full build (now 3,782 modules, including the Gidney2025 compilation and validation tops). CI builds `FormalRV.Targets.All`.
+- Verification build: the Gidney2025, GidneyEkera2021 and CainXu2026 aggregators build green. 83 modules fail, all of them also failing in the full-tree builds of 10-02 and 10-03: they are long-standing breakage, not caused by the cleanup. They are listed in `docs/codemap/known_failures.tsv` with their first error, and the code map marks them BROKEN. Fixing or retiring them is the next item: a failing module in a build target is legacy by the owner's rule.
+- Phase 4 done: `Audit/CompilationApproximation_2026_09_05` (`c8c3cdb5`) and `Audit/Gidney2025/Resource/System/Surface25` (`d7bd5202`) are in `archive/`. `scripts/check_audit_layout.py` passes.
+- Phase 2: the 20 orphan `.olean` files (160 build files) are deleted; 23 old `gidney-*` scratch drafts deleted on the owner's word.
+- Phase 5: the `FormalRV/Compile` layout is designed (`docs/codemap/moves/COMPILE.md`, 25 dependency-layer folders, no two folders import each other); applying it needs a build slot after formalrv-0e's full rebuild.
