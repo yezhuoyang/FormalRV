@@ -28,7 +28,16 @@ module S = Sys_ast
 exception Changed of string
 let changed fmt = Printf.ksprintf (fun s -> raise (Changed s)) fmt
 
-let ck (e : idx) : string = Sysc_lin.canon_key (fold e)
+(* SYSC_C6_STATS=1: canonical keys counted and timed (K6 keys every operation by them) *)
+let ck_stats = Sys.getenv_opt "SYSC_C6_STATS" = Some "1"
+let ck_n = ref 0 and ck_t = ref 0.0
+let ck (e : idx) : string =
+  if not ck_stats then Sysc_lin.canon_key (fold e)
+  else begin
+    let t0 = Unix.gettimeofday () in
+    let r = Sysc_lin.canon_key (fold e) in
+    incr ck_n; ck_t := !ck_t +. (Unix.gettimeofday () -. t0); r
+  end
 (* SYSC_C6_STATS=1 also times K6 (below): `same` by how it decides *)
 let k6_stats = Sys.getenv_opt "SYSC_C6_STATS" = Some "1"
 let k6_st = Array.make 8 0.0 and k6_cnt = Array.make 8 0
@@ -38,8 +47,8 @@ let k6_note k t0 =
   k6_st.(k) <- k6_st.(k) +. (now -. t0); k6_cnt.(k) <- k6_cnt.(k) + 1;
   if now -. !k6_last > 60.0 then begin
     k6_last := now;
-    Printf.eprintf "[k6 stats] same: physical %d, keys %d (%.1f s), prover %d (%.1f s); k6_scope %d (%.1f s); requests %d (%.1f s); c6_order %d (%.1f s)\n%!"
-      k6_cnt.(0) k6_cnt.(1) k6_st.(1) k6_cnt.(2) k6_st.(2) k6_cnt.(3) k6_st.(3) k6_cnt.(4) k6_st.(4) k6_cnt.(5) k6_st.(5)
+    Printf.eprintf "[k6 stats] same: physical %d, keys %d (%.1f s), prover %d (%.1f s); k6_scope %d (%.1f s); requests %d (%.1f s); c6_order %d (%.1f s); canonical keys %d (%.1f s)\n%!"
+      k6_cnt.(0) k6_cnt.(1) k6_st.(1) k6_cnt.(2) k6_st.(2) k6_cnt.(3) k6_st.(3) k6_cnt.(4) k6_st.(4) k6_cnt.(5) k6_st.(5) !ck_n !ck_t
   end
 let same (a : idx) (b : idx) : bool =
   if not k6_stats then a == b || ck a = ck b || Sysc_prove.equal a b
