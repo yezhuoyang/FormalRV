@@ -62,7 +62,7 @@ PAPERS = {
         "machine": "FormalRV/Audit/CainXu2026/Resource/System/Full/CainXu2026.machine",
         "spec": "FormalRV/Audit/CainXu2026/Resource/System/Full/CainXu2026.sysspec",
         "maintenance": "background",
-        "opts": "",
+        "opts": GE_OPTS,      # owner decision 2026-10-03: GE2021's optional pass set
     },
 }
 
