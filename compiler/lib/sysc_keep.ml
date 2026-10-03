@@ -807,11 +807,31 @@ let c5 ~(helper_width : int) ~(width_of : string -> idx option) ~(formals_of : s
       || (not (fold pe = Lit 1 && fold ps = Lit 1)
           && Sysc_prove.equal ~ctx:!ctx (Mul (Mul (pe, ps), Sub (e, s))) (Lit 0)) in
   (* plainly, then with the costly facts (powers of two, products of facts) *)
+  (* SYSC_C5_STATS=1: per unit, the comparisons and the time of each attempt *)
+  let stats = Sys.getenv_opt "SYSC_C5_STATS" = Some "1" in
+  let st_n = Array.make 5 0 and st_t = Array.make 5 0.0 and st_ok = Array.make 5 0 in
+  (* the comparisons by where they are asked: loop trips, a block in order, a block pairwise,
+     the frame's start, the frame's end *)
+  let site = ref 0 and site_n = Array.make 5 0 and site_t = Array.make 5 0.0 in
+  let slow = ref [] in
+  let timed_try ?(what = fun () -> "") k f =
+    if not stats then f () else begin
+      let t0 = Unix.gettimeofday () in
+      let r = f () in
+      let dt = Unix.gettimeofday () -. t0 in
+      if dt >= 0.5 then slow := (dt, k, r, what ()) :: !slow;
+      st_n.(k) <- st_n.(k) + 1; st_t.(k) <- st_t.(k) +. (Unix.gettimeofday () -. t0);
+      site_n.(!site) <- site_n.(!site) + 1; site_t.(!site) <- site_t.(!site) +. (Unix.gettimeofday () -. t0);
+      if r then st_ok.(k) <- st_ok.(k) + 1;
+      r
+    end in
   let le (e : idx * idx) (s : idx * idx) : bool =
-    attempt () e s
-    || (Sys.getenv_opt "SYSC_C5_STRONG" <> Some "off" && (Sysc_prove.strong := true;
+    let what () = String.sub (pp (fold (fst e)) ^ "  <=  " ^ pp (fold (fst s))) 0
+        (min 600 (String.length (pp (fold (fst e)) ^ "  <=  " ^ pp (fold (fst s))))) in
+    timed_try ~what 0 (fun () -> attempt () e s)
+    || timed_try 1 (fun () -> Sys.getenv_opt "SYSC_C5_STRONG" <> Some "off" && (Sysc_prove.strong := true;
         Fun.protect ~finally:(fun () -> Sysc_prove.strong := false) (fun () -> attempt () e s)))
-    || (* only where both allocations are present: the arguments of their presences at least 1
+    || timed_try 2 (fun () -> (* only where both allocations are present: the arguments of their presences at least 1
           (a presence `1 - (1 - x)` is x >= 1), as facts *)
        (let (ex, pe) = e and (sx, ps) = s in
         let rec args acc p = match fold p with
@@ -837,14 +857,20 @@ let c5 ~(helper_width : int) ~(width_of : string -> idx option) ~(formals_of : s
               List.fold_left (fun c (a, b) ->
                 Sysc_prove.extend c (Sysc_prove.psub (Sysc_prove.poly c0 (sub a)) (Sysc_prove.poly c0 (sub b))))
                 c0 !src in
-            (* every power of two of the goal is at least 1 (a fact the strong section also has,
-               needed here when it is off) *)
+            (* every power of two of the goal is at least 1 and at least its exponent plus 1
+               (facts the strong section also has, needed here when it is off;
+               Lean `ProverFacts.pow_pos'`, `pow_ge_succ`) *)
             let rec pows acc e = match e with
               | Pow (Lit 2, _) -> e :: acc
               | Add (a, b) | Sub (a, b) | Mul (a, b) | Div (a, b) | Mod (a, b) -> pows (pows acc a) b
               | _ -> acc in
             let base = List.fold_left (fun c pw ->
-              Sysc_prove.extend c (Sysc_prove.psub (Sysc_prove.poly c0 pw) (Sysc_prove.pconst 1)))
+              let c = Sysc_prove.extend c (Sysc_prove.psub (Sysc_prove.poly c0 pw) (Sysc_prove.pconst 1)) in
+              match pw with
+              | Pow (_, x) ->
+                  Sysc_prove.extend c (Sysc_prove.psub (Sysc_prove.poly c0 pw)
+                                         (Sysc_prove.padd (Sysc_prove.poly c0 x) (Sysc_prove.pconst 1)))
+              | _ -> c)
               base (List.sort_uniq compare (pows (pows [] ex) sx)) in
             ctx := List.fold_left (fun c x -> match fold x with
               | Var y when List.mem y shift -> c
@@ -853,15 +879,15 @@ let c5 ~(helper_width : int) ~(width_of : string -> idx option) ~(formals_of : s
             Fun.protect ~finally:(fun () -> ctx := saved) (fun () ->
               Sysc_lin.geq sx ex || Sysc_prove.geq ~ctx:!ctx sx ex
               || (Sys.getenv_opt "SYSC_C5_STRONG" <> Some "off" && (Sysc_prove.strong := true;
-                  Fun.protect ~finally:(fun () -> Sysc_prove.strong := false) (fun () -> Sysc_prove.geq ~ctx:!ctx sx ex)))))
-    || (* the end with its presences at 1 and the start with its presences at 0: a stronger,
+                  Fun.protect ~finally:(fun () -> Sysc_prove.strong := false) (fun () -> Sysc_prove.geq ~ctx:!ctx sx ex))))))
+    || timed_try 3 (fun () -> (* the end with its presences at 1 and the start with its presences at 0: a stronger,
           often linear goal when the presences only make the prover split too deep *)
        (let (ex, pe) = e and (sx, ps) = s in
         let ex' = fold (bound_presences ~upper:true ex) and sx' = fold (bound_presences ~upper:false sx) in
         (ex' <> fold ex || sx' <> fold sx)
         && (Sysc_lin.geq sx' ex' || Sysc_prove.geq ~ctx:!ctx sx' ex'
             || (not (fold pe = Lit 1 && fold ps = Lit 1)
-                && Sysc_prove.equal ~ctx:!ctx (Mul (Mul (pe, ps), Sub (ex', sx'))) (Lit 0)))) in
+                && Sysc_prove.equal ~ctx:!ctx (Mul (Mul (pe, ps), Sub (ex', sx'))) (Lit 0))))) in
   let before (a : extent) (b : extent) : bool =
     List.for_all (fun e -> List.for_all (fun s -> le e s) b.starts) a.ends in
   (* SYSC_C5_SEARCH=listing.sysprog: for a separation not proved, a search for a valuation that
@@ -938,9 +964,15 @@ let c5 ~(helper_width : int) ~(width_of : string -> idx option) ~(formals_of : s
     if ends = [] || starts = [] then None
     else Some (List.for_all (fun e -> List.for_all (fun s -> e <= s) starts) ends) in
   let sure (x : extent) = List.for_all (fun (_, p) -> fold p = Lit 1) (x.starts @ x.ends) in
-  let dedup l = List.fold_left (fun acc (x, p) ->
-    if List.exists (fun (y, q) -> ck y = ck x && ck p = ck q) acc then acc else acc @ [ (x, p) ]) [] l in
+  (* the first of each (end, presence) by canonical keys, in order (keys computed once each) *)
+  let dedup l =
+    let seen = Hashtbl.create 16 in
+    List.filter (fun (x, p) ->
+      let k = (ck x, ck p) in
+      if Hashtbl.mem seen k then false else (Hashtbl.replace seen k (); true)) l in
   let join (a : extent) (b : extent) = { starts = dedup (a.starts @ b.starts); ends = dedup (a.ends @ b.ends) } in
+  let join_all (xs : extent list) =
+    { starts = dedup (List.concat_map (fun x -> x.starts) xs); ends = dedup (List.concat_map (fun x -> x.ends) xs) } in
   let band (b : idx) (n : idx) = { starts = [ (fold b, Lit 1) ]; ends = [ (fold (Add (b, n)), Lit 1) ] } in
   let show l = String.concat " | " (List.map (fun (e, _) -> pp (fold e)) l) in
   let rec go (p : prog) : extent = match p with
@@ -971,11 +1003,12 @@ let c5 ~(helper_width : int) ~(width_of : string -> idx option) ~(formals_of : s
           | Sub (Lit 1, Sub (Lit 1, x)), 1 -> Sub (Lit 1, Sub (Lit 1, x))
           | Sub (Lit 1, Sub (Lit 1, x)), 0 -> Sub (Lit 1, Sub (Lit 1, Sub (Lit 1, x)))
           | _ -> Qec_ast.idx_equal sel (Lit j) in
-        List.fold_left (fun acc (j, b) ->
+        (* one join of all arms (the same first occurrences, in order, as joining them one by one) *)
+        join_all (List.map (fun (j, b) ->
           let x = go b in
           let w = arm_presence j in
           let weigh l = List.map (fun (e, p) -> (e, fold (Mul (w, p)))) l in
-          join acc { starts = weigh x.starts; ends = weigh x.ends }) nothing alts
+          { starts = weigh x.starts; ends = weigh x.ends }) alts)
     | For (v, lo, hi, b) ->
         let x = inside v lo hi (fun () -> go b) in
         if x.starts = [] then nothing
@@ -987,6 +1020,7 @@ let c5 ~(helper_width : int) ~(width_of : string -> idx option) ~(formals_of : s
             ; ends = List.map (fun (e, p) -> (at lo e, fold (Mul (count, at lo p)))) x.ends }
           else begin
             let next = Add (Var v, Lit 1) in
+            site := 0;
             let ok = inside v lo hi (fun () ->
               List.for_all (fun (e, pe) -> List.for_all (fun (s, ps) ->
                 le (e, pe) (at next s, at next ps)) x.starts) x.ends) in
@@ -1023,17 +1057,39 @@ let c5 ~(helper_width : int) ~(width_of : string -> idx option) ~(formals_of : s
              let rec chain = function
                | a :: (b :: _ as rest) -> before a b && chain rest
                | _ -> true in
-             if List.for_all sure xs && chain xs then begin
+             if (site := 1; List.for_all sure xs && chain xs) then begin
                rep.separations <- rep.separations + List.length xs - 1;
                { starts = first.starts; ends = (List.nth xs (List.length xs - 1)).ends }
              end else begin
                let arr = Array.of_list xs in
                let n = Array.length arr in
+               if stats then
+                 Printf.eprintf "[c5 block] %s: %d items, %d sure, presences: %s\n%!" where n
+                   (List.length (List.filter sure xs))
+                   (String.concat " ; " (List.map (fun x -> String.concat "," (List.sort_uniq compare
+                      (List.map (fun (_, p) -> pp (fold p)) (x.starts @ x.ends)))) xs));
                if n > 600 then
                  rep.c5_open <- Printf.sprintf "%s: a block of %d allocations is not in increasing order" where n :: rep.c5_open
                else
+               begin
+                 (* through a hub: an item surely present whose every start is at most its every
+                    end.  Item i before hub k and hub k before item j put i before j wherever both
+                    are present (E_i <= S_k <= E_k <= S_j); one comparison per neighbour instead of
+                    one per pair.  A pair not ordered so is compared directly, both ways, as before. *)
+                 let hub = Array.map (fun x -> sure x && List.for_all (fun (s, _) ->
+                     List.for_all (fun (e, _) -> le (s, Lit 1) (e, Lit 1)) x.ends) x.starts) arr in
+                 let memo = Hashtbl.create 64 in
+                 let rec ordered i j =
+                   match Hashtbl.find_opt memo (i, j) with
+                   | Some r -> r
+                   | None ->
+                       let rec first_hub k = if k >= j then None else if hub.(k) then Some k else first_hub (k + 1) in
+                       let r = match first_hub (i + 1) with
+                         | Some k -> (ordered i k && ordered k j) || before arr.(i) arr.(j)
+                         | None -> before arr.(i) arr.(j) in
+                       Hashtbl.replace memo (i, j) r; r in
                  for i = 0 to n - 1 do for j = i + 1 to n - 1 do
-                   if before arr.(i) arr.(j) || before arr.(j) arr.(i) then rep.separations <- rep.separations + 1
+                   if (site := 2; ordered i j || before arr.(j) arr.(i)) then rep.separations <- rep.separations + 1
                    else begin
                      if Sys.getenv_opt "SYSC_C5_TRACE" = Some "1" then begin
                        Sysc_prove.tracing := true;
@@ -1049,8 +1105,9 @@ let c5 ~(helper_width : int) ~(width_of : string -> idx option) ~(formals_of : s
                      rep.c5_open <- Printf.sprintf "%s: two allocations are not proved separated: [%s, %s) and [%s, %s)%s" where
                          (show a.starts) (show a.ends) (show b.starts) (show b.ends) found :: rep.c5_open
                    end
-                 done done;
-               List.fold_left join nothing xs
+                 done done
+               end;
+               join_all xs
              end) in
   (* `SYSC_C5=off` (a long paper compile): not run, and said so once *)
   (* SYSC_C5_UNITS=a,b (development): only these units are checked *)
@@ -1061,17 +1118,33 @@ let c5 ~(helper_width : int) ~(width_of : string -> idx option) ~(formals_of : s
     nothing
   end else
   let x = go u.ubody in
+  if stats then
+    Printf.eprintf "[c5 stats] %s: plain %d (%d ok, %.1f s); strong %d (%d, %.1f s); presences %d (%d, %.1f s); bounded %d (%d, %.1f s)\n%!" where
+      st_n.(0) st_ok.(0) st_t.(0) st_n.(1) st_ok.(1) st_t.(1) st_n.(2) st_ok.(2) st_t.(2) st_n.(3) st_ok.(3) st_t.(3);
   (* inside the frame the unit declares *)
   (match width_of u.uname with
    | Some w when framed u.uname || u.uprogram ->
        let origin = if u.uprogram then Lit 0 else Var Sysc_alloc.frame_anc in
+       site := 3;
        List.iter (fun s -> if le (origin, Lit 1) s then rep.separations <- rep.separations + 1 else
          rep.c5_open <- Printf.sprintf "%s: an allocation at %s is not proved at or above the frame of the unit" where
              (pp (fold (fst s))) :: rep.c5_open) x.starts;
+       site := 4;
        List.iter (fun e -> if le e (fold (Add (origin, w)), Lit 1) then rep.separations <- rep.separations + 1 else
          rep.c5_open <- Printf.sprintf "%s: an allocation ending at %s is not proved inside the declared width %s" where
              (pp (fold (fst e))) (pp (fold w)) :: rep.c5_open) x.ends
    | _ -> ());
+  if stats then begin
+    let l = List.sort (fun (a, _, _, _) (b, _, _, _) -> compare b a) !slow in
+    Printf.eprintf "[c5 slow] %s: %d comparisons over 0.5 s, %.1f s in all\n%!" where (List.length l)
+      (List.fold_left (fun a (t, _, _, _) -> a +. t) 0.0 l);
+    List.iteri (fun i (t, k, r, w) -> if i < 8 then
+      Printf.eprintf "[c5 slow]   %.1f s attempt %d %s: %s\n%!" t k (if r then "proved" else "failed") w) l
+  end;
+  if stats then
+    Printf.eprintf "[c5 sites] %s: loop trips %d (%.1f s); block in order %d (%.1f s); block pairwise %d (%.1f s); frame start %d (%.1f s); frame end %d (%.1f s); unit extent %d starts, %d ends\n%!" where
+      site_n.(0) site_t.(0) site_n.(1) site_t.(1) site_n.(2) site_t.(2) site_n.(3) site_t.(3) site_n.(4) site_t.(4)
+      (List.length x.starts) (List.length x.ends);
   x
 
 (* ---- C6, spans (item 3 of the plan): a unit's declared span bounds its execution ----
