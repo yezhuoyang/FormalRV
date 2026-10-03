@@ -107,7 +107,63 @@ let reads_quotient ((t, _) : form) : bool =
 let lemmas_ref : (form -> form list) ref = ref (fun _ -> [])
 let in_lemmas = ref false
 
-let farkas (gs : form list) (f : form) : bool =
+(* ---- certificates ----
+   A simplex answer is not trusted: its multipliers are read off the final basis, scaled to
+   integers (c > 0, l_j >= 0), and `c*f - sum l_j*g_j` is recomputed here with integers; the
+   answer is yes only if every coefficient and the constant are nonnegative.  So a yes of
+   `farkas` rests on `leaf_holds` (and on the facts), not on the pivoting above it.
+   SYSC_CERT_OUT=path: each distinct certificate is also written as a Lean term for
+   `FormalRV.Compile.SysPasses.Certificate.checkLeaf` (at most SYSC_CERT_MAX, default 2000). *)
+let leaves_checked = ref 0
+let leaves_rejected = ref 0
+let leaf_holds (gs : form array) (f : form) (c : Z.t) (lams : Z.t array) : bool =
+  Z.sign c > 0 && Array.for_all (fun l -> Z.sign l >= 0) lams &&
+  begin
+    let acc : (string option, Z.t) Hashtbl.t = Hashtbl.create 16 in
+    let add k v = Hashtbl.replace acc k (Z.add v (Option.value ~default:Z.zero (Hashtbl.find_opt acc k))) in
+    let add_form scale ((t, k) : form) =
+      add None (Z.mul scale (Z.of_int k));
+      List.iter (fun (a, x) -> add (Some a) (Z.mul scale (Z.of_int x))) t in
+    add_form c f;
+    Array.iteri (fun j g -> if Z.sign lams.(j) <> 0 then add_form (Z.neg lams.(j)) g) gs;
+    Hashtbl.fold (fun _ v ok -> ok && Z.sign v >= 0) acc true
+  end
+let cert_out : out_channel option Lazy.t = lazy (Option.map open_out_bin (Sys.getenv_opt "SYSC_CERT_OUT"))
+let cert_max = lazy (match Sys.getenv_opt "SYSC_CERT_MAX" with Some n -> int_of_string n | None -> 2000)
+let cert_seen : (string, unit) Hashtbl.t = Hashtbl.create 1024
+let export_leaf (gs : form array) (f : form) (c : Z.t) (lams : Z.t array) : unit =
+  match Lazy.force cert_out with
+  | None -> ()
+  | Some oc when Hashtbl.length cert_seen < Lazy.force cert_max ->
+      (* only the facts with a nonzero multiplier; atoms numbered in order of appearance *)
+      let used = List.filter (fun j -> Z.sign lams.(j) <> 0) (List.init (Array.length gs) Fun.id) in
+      let ids = Hashtbl.create 16 in
+      let id a = match Hashtbl.find_opt ids a with
+        | Some i -> i | None -> let i = Hashtbl.length ids in Hashtbl.replace ids a i; i in
+      let poly ((t, k) : form) =
+        "[" ^ String.concat ", " ((if k = 0 then [] else [ Printf.sprintf "([], %d)" k ])
+          @ List.filter_map (fun (a, x) -> if x = 0 then None else Some (Printf.sprintf "([%d], %d)" (id a) x)) t) ^ "]" in
+      let goal = poly f in
+      let facts = String.concat ", " (List.map (fun j -> poly gs.(j)) used) in
+      let lam = String.concat ", " (List.map (fun j -> Z.to_string lams.(j)) used) in
+      let text = Printf.sprintf "example : checkLeaf [%s] %s ⟨%s, [%s]⟩ = true := by decide" facts goal (Z.to_string c) lam in
+      if not (Hashtbl.mem cert_seen text) then begin
+        Hashtbl.replace cert_seen text ();
+        output_string oc text; output_char oc (Char.chr 10); flush oc
+      end
+  | Some _ -> ()
+
+let rec farkas (gs : form list) (f : form) : bool =
+  match farkas_cert gs f with
+  | None -> false
+  | Some (gs, c, lams) ->
+      if leaf_holds gs f c lams then (incr leaves_checked; export_leaf gs f c lams; true)
+      else begin
+        incr leaves_rejected;
+        Printf.eprintf "[prove] a simplex certificate did not re-check: answer withdrawn\n%!";
+        false
+      end
+and farkas_cert (gs : form list) (f : form) : (form array * Z.t * Z.t array) option =
   let gs = Array.of_list gs in
   let n = Array.length gs in
   let atoms = List.sort_uniq compare
@@ -132,14 +188,19 @@ let farkas (gs : form list) (f : form) : bool =
      problem (a bound fixed at 400 cut off certificates once facts were added) *)
   let limit = max 400 (4 * (n + m)) in
   let rec iterate k =
-    k <= limit &&
+    if k > limit then None else
     let arows = List.filter (fun i -> basis.(i) >= n + m) (List.init m Fun.id) in
-    if List.for_all (fun i -> Q.sign t.(i).(cols) = 0) arows then true else begin
+    if List.for_all (fun i -> Q.sign t.(i).(cols) = 0) arows then begin
+      let lam = Array.make n Q.zero in
+      Array.iteri (fun i j -> if j < n then lam.(j) <- t.(i).(cols)) basis;
+      let c = Array.fold_left (fun a q -> Z.lcm a (Q.den q)) Z.one lam in
+      Some (gs, c, Array.map (fun q -> Z.div (Z.mul (Q.num q) c) (Q.den q)) lam)
+    end else begin
       let reduced j = List.fold_left (fun a i -> Q.add a t.(i).(j)) Q.zero arows in
       (* Bland's rule: the least entering column, then the least leaving basic column *)
       match List.find_opt (fun j -> not (Array.mem j basis) && Q.sign (reduced j) > 0)
               (List.init (n + m) Fun.id) with
-      | None -> false
+      | None -> None
       | Some j ->
           let best = ref None in
           for i = 0 to m - 1 do
@@ -151,7 +212,7 @@ let farkas (gs : form list) (f : form) : bool =
             end
           done;
           (match !best with
-           | None -> false
+           | None -> None
            | Some (r, _) ->
                let pv = t.(r).(j) in
                for c = 0 to cols do t.(r).(c) <- Q.div t.(r).(c) pv done;

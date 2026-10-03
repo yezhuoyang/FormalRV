@@ -111,6 +111,17 @@ let floor_facts (ps : poly list) : poly list =
         psub pa gq :: padd (psub gq pa) (pconst (g - 1)) :: acc
     | None -> acc) seen []
 
+(* Sums split monomial by monomial whose body has a negative monomial: the split form is the
+   sum of a natural body, so it is >= 0.  One fact per split, filed under each sum atom it
+   names; context-free (recorded only for a body normalized in the empty context). *)
+let sum_split_facts : (string, poly) Hashtbl.t = Hashtbl.create 64
+let sum_facts (ps : poly list) : poly list =
+  let seen = atoms_of ps in
+  let out = Hashtbl.create 8 in
+  Hashtbl.iter (fun k () ->
+    List.iter (fun f -> Hashtbl.replace out (pkey f) f) (Hashtbl.find_all sum_split_facts k)) seen;
+  Hashtbl.fold (fun _ f acc -> f :: acc) out []
+
 (* Powers of two kept as atoms: key -> the exponent's polynomial. *)
 let pow_atoms : (string, poly) Hashtbl.t = Hashtbl.create 64
 (* Table reads kept as atoms: `t[j]` -> (t, j), `tablemax(t, b)` -> (t, b), the largest of t[0..b). *)
@@ -129,13 +140,20 @@ let aux (c : ctx) (facts : (idx * idx) list) (a : idx) (b : idx) : bool =
   !aux_depth < 2 &&
   (incr aux_depth; Fun.protect ~finally:(fun () -> decr aux_depth) (fun () -> !aux_ge c facts a b))
 
+(* When false, `a -. b <= a` is not a base fact: a 0/1 presence `1 -. (1 -. y)` then stays an
+   atom instead of the polynomial `1 - m`, and a product of presences keeps a nonnegative
+   coefficient (as the polynomial it would need a product of facts).  `geq` tries the goal
+   both ways. *)
+let use_monus_facts = ref true
+
 let ge0 (c : ctx) (p : poly) : bool =
   nonneg p ||
   (let certified facts q = facts <> [] && (try Sysc_lin.farkas (List.map form_of facts) (form_of q) with _ -> false) in
    (* a truncated subtraction a -. b is at most a (a presence 1 -. y at most 1) *)
-   let monus_facts = Hashtbl.fold (fun k () acc -> match Hashtbl.find_opt monus_atoms k with
+   let monus_facts = if not !use_monus_facts then [] else
+     Hashtbl.fold (fun k () acc -> match Hashtbl.find_opt monus_atoms k with
      | Some (pa, _) -> psub pa (patom k) :: acc | None -> acc) (atoms_of (p :: c.ge)) [] in
-   let base = c.ge @ floor_facts (p :: c.ge) @ monus_facts in
+   let base = c.ge @ floor_facts (p :: c.ge) @ monus_facts @ sum_facts (p :: c.ge) in
    certified base p ||
    !strong &&
    (* Facts about the powers of two the goal reads: 2^e >= 1, 2^e >= e + 1, and 2^e2 >= 2^e1
@@ -293,6 +311,14 @@ and poly_uncached (c : ctx) (e : idx) : poly =
       let nk = pkey pn in
       (* the atom of the sum of `body` (an expression over w), by its class *)
       let sum_atom (bk : string) (body : idx) : poly =
+        (* the binder by the body's own depth: a part of a deeper sum's body (one monomial of
+           its split) is the same sum as the one written with that body directly *)
+        let wc = "\xcf\x83" ^ string_of_int (1 + sum_depth body) in
+        let w, body, bk =
+          if wc = w then w, body, bk
+          else
+            let body' = subst_idx [ (w, Var wc) ] body in
+            wc, body', pkey (poly c body') in
         let key = "{sum " ^ w ^ " < " ^ nk ^ " . " ^ bk ^ "}" in
         let known = Option.value ~default:[] (Hashtbl.find_opt sum_classes nk) in
         match List.find_opt (fun (k, b0, w') -> k = key || (w' = w && !sum_bodies_equal b0 body)) known with
@@ -304,12 +330,17 @@ and poly_uncached (c : ctx) (e : idx) : poly =
          A monomial with no atom reading the index is taken `n` times. *)
       let reads a = a = w || (match Hashtbl.find_opt atom_expr a with
         | Some x -> List.mem w (Sysc_ir.expr_vars x) | None -> true) in
-      (* A body with a negative monomial (`x % 2` is `x - 2*(x/2)`) is not a sum of naturals
-         monomial by monomial: its parts would be unrelated atoms and the sum's own
-         nonnegativity would be lost.  It stays one atom. *)
-      if Mono.cardinal pb > 64 || Mono.exists (fun _ k -> k < 0) pb then sum_atom (pkey pb) b'
+      (* A body with a negative monomial (`x % 2` is `x - 2*(x/2)`; a presence `1 - (1 -. y)`
+         is `1 - m`) is not a sum of naturals monomial by monomial: its parts are unrelated
+         atoms and the sum's own nonnegativity would be lost.  In the empty context the split
+         is kept and that nonnegativity is recorded as a fact (`sum_split_facts`); in a
+         context the sum stays one atom. *)
+      let negative = Mono.exists (fun _ k -> k < 0) pb in
+      let free_ctx = c.ge = [] && c.zeros = [] && c.values = [] in
+      if Mono.cardinal pb > 64 || (negative && not free_ctx) then sum_atom (pkey pb) b'
       else
-        (try Mono.fold (fun m k acc ->
+        (try
+          let split = Mono.fold (fun m k acc ->
            let dep, free = List.partition reads m in
            let outer = List.fold_left (fun p a -> pmul p (patom a)) (pconst k) free in
            let inner = match dep with
@@ -319,7 +350,14 @@ and poly_uncached (c : ctx) (e : idx) : poly =
                  sum_atom (String.concat "*" dep)
                    (List.fold_left (fun acc a -> Mul (acc, ex a)) (ex a) rest) in
            if Mono.cardinal outer * Mono.cardinal inner > poly_cap then raise Exit;
-           padd acc (pmul outer inner)) pb Mono.empty
+           padd acc (pmul outer inner)) pb Mono.empty in
+          if negative then begin
+            let fk = pkey split in
+            Hashtbl.iter (fun a () ->
+              if not (List.exists (fun f -> pkey f = fk) (Hashtbl.find_all sum_split_facts a)) then
+                Hashtbl.add sum_split_facts a split) (atoms_of [ split ])
+          end;
+          split
          with Exit -> sum_atom (pkey pb) b')
   | IfLt _ | RecBand _ -> opaque ()
 
@@ -489,8 +527,13 @@ let sample_violation ?(trials = 200) (a : idx) (b : idx) : string option =
 
 (* a >= b at every valuation the context allows. *)
 let geq ?depth ?ctx (a : idx) (b : idx) : bool =
-  let r = prove ?depth (match ctx with Some c -> c | None -> empty ())
+  let attempt () = prove ?depth (match ctx with Some c -> c | None -> empty ())
       (fun c -> let d = psub (poly c a) (poly c b) in (ge0 c d, [ d ])) in
+  let r = attempt ()
+    (* a context-free goal not proved: once more with the presences kept as atoms *)
+    || (ctx = None && !use_monus_facts
+        && (use_monus_facts := false;
+            Fun.protect ~finally:(fun () -> use_monus_facts := true) attempt)) in
   if r && ctx = None then control ">=" ( >= ) a b;
   r
 

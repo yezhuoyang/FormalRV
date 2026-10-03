@@ -119,6 +119,8 @@ let () =
       let r = Sysc_keep.c6_report in
       List.iteri (fun i m -> if i < 20 then print_endline ("C6 VIOLATED: " ^ m)) (List.rev r.Sysc_keep.c6_open);
       Printf.printf "accepted in %.1f s (%d case splits, %d prover control evaluations)\n"
-        (Unix.gettimeofday () -. t0) !Sysc_prove.splits !Sysc_prove.controls
+        (Unix.gettimeofday () -. t0) !Sysc_prove.splits !Sysc_prove.controls;
+      Printf.printf "simplex certificates: %d re-checked with integers, %d withdrawn\n"
+        !Sysc_lin.leaves_checked !Sysc_lin.leaves_rejected
   | exception Sysc_ir.Refused m ->
       Printf.printf "refused in %.1f s: %s\n" (Unix.gettimeofday () -. t0) m; exit 1
