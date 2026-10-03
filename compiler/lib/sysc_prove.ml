@@ -162,12 +162,17 @@ let ge0 (c : ctx) (p : poly) : bool =
       expressions (an index that is itself a table read) *)
    let index_of k = match Hashtbl.find_opt atom_expr k with
      | Some (Arr (_, x)) | Some (TableMax (_, x)) -> Some x | _ -> None in
-   let table_facts = List.concat_map (fun (ka, (t, j)) -> List.filter_map (fun (km, (t', b)) ->
-     if t = t' && (holds (psub (psub b j) (pconst 1))
-                   || (match index_of km, index_of ka with
-                       | Some bx, Some jx -> aux c [] bx (Add (jx, Lit 1))
-                       | _ -> false))
-     then Some (psub (patom km) (patom ka)) else None) tmaxs) arrs in
+   (* (the ones by the base facts, and the ones by a nested proof: the latter are kept out of the
+      pool that products are formed from, which is capped) *)
+   let table_pairs = List.concat_map (fun (ka, (t, j)) -> List.filter_map (fun (km, (t', b)) ->
+     if t <> t' then None
+     else if holds (psub (psub b j) (pconst 1)) then Some (true, psub (patom km) (patom ka))
+     else if (match index_of km, index_of ka with
+              | Some bx, Some jx -> aux c [] bx (Add (jx, Lit 1))
+              | _ -> false) then Some (false, psub (patom km) (patom ka))
+     else None) tmaxs) arrs in
+   let table_facts = List.filter_map (fun (direct, f) -> if direct then Some f else None) table_pairs in
+   let nested_facts = List.filter_map (fun (direct, f) -> if direct then None else Some f) table_pairs in
    (* a sum over at least as many terms, each at least the other's, is at least the other sum *)
    let sums = Hashtbl.fold (fun k () acc -> match Hashtbl.find_opt atom_expr k with
      | Some (Sum (w, n, b)) -> (k, w, n, b) :: acc | _ -> acc) seen [] in
@@ -178,10 +183,9 @@ let ge0 (c : ctx) (p : poly) : bool =
        let b1' = subst_idx [ (w1, Var r) ] b1 and b2' = subst_idx [ (w2, Var r) ] b2 in
        if aux c [] n2 n1 && aux c [ (Sub (n1, Lit 1), Var r); (n1, Lit 1) ] b2' b1'
        then Some (psub (patom k2) (patom k1)) else None) sums) sums in
-   let table_facts = table_facts @ sum_facts in
    let pow_facts = pow_facts @ table_facts in
-   let facts = base @ pow_facts in
-   (pow_facts <> [] && certified facts p) ||
+   let facts = base @ pow_facts @ nested_facts @ sum_facts in
+   ((pow_facts <> [] || nested_facts <> [] || sum_facts <> []) && certified facts p) ||
    (* Products: a fact times an atom of the goal is a fact (atoms are naturals). *)
    let atoms = Hashtbl.fold (fun k () acc -> k :: acc) (atoms_of [ p ]) [] in
    let linear = List.filter (fun g -> Mono.for_all (fun m _ -> List.length m <= 1) g) (c.ge @ pow_facts) in
@@ -374,15 +378,19 @@ let rec prove ?(depth = 8) (c : ctx) (goal : ctx -> (bool * poly list)) : bool =
    if depth = 0 then trace "depth" else
    (* the two cases of a subtraction k = a -. b, each with k's value, so that a context fact
       that reads k is decided with it: a >= b + 1 and k = a - b, or b >= a and k = 0 *)
-   let split (k, (pa, pb)) =
+   (* (k's value only for a context atom: the goal is evaluated again in each case anyway, and
+      every fact more in the context counts against the capped pool of products) *)
+   let split ?(value = false) (k, (pa, pb)) =
      incr splits;
      let d = psub pa pb and pk = patom k in
-     prove ~depth:(depth - 1) (extend (extend (extend c (psub d (pconst 1))) (psub pk d)) (psub d pk)) goal
-     && prove ~depth:(depth - 1) (extend (extend c (pneg d)) (pneg pk)) goal in
+     let c1 = extend c (psub d (pconst 1)) and c2 = extend c (pneg d) in
+     let c1 = if value then extend (extend c1 (psub pk d)) (psub d pk) else c1
+     and c2 = if value then extend c2 (pneg pk) else c2 in
+     prove ~depth:(depth - 1) c1 goal && prove ~depth:(depth - 1) c2 goal in
    (* nothing left to split in the goal: a subtraction of the context (a contradiction among
       the facts can hang on it), after the small values below *)
    let context_split () = match pick_key c.ge with
-     | Some kab -> split kab
+     | Some kab -> split ~value:true kab
      | None -> trace "nothing to split" in
    match pick_key ps with
    | None ->

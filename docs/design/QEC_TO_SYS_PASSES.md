@@ -1014,7 +1014,9 @@ the ranges of the enclosing loops:
 
 With K5 (one base per group) and C4b (every element below its group's width), two distinct live
 ancillas have distinct addresses. C5 reports what it cannot prove and does not refuse yet: the
-corpus is fully proved; GE2021 has 25 obligations open in four units, Gidney2025 15 in four, a one-gadget CainXu2026 program 1 (F25). Invented record bands
+corpus is fully proved; GE2021 has 25 obligations open in four units, Gidney2025 17 (F25). Each separation is tried plainly, then
+with the strong facts, then (a stronger goal) with the end's presences at 1 and the start's at 0, which closed the
+last one of CainXu2026's `qclaInitG` (a stride exactly met: the worst end is the next trip's start). Invented record bands
 are not covered by C5.
 
 **C6, dependences (first part)** (`Sysc_keep.c6_order`, run inside K6 when the operations'
@@ -1123,7 +1125,7 @@ readers.
 | P5 allocate | `Sysc_alloc` | done, including self-recursion (stationary per-level recurrence, as R1).  `.qec` record extents keep only the ends no other end provably dominates (`Sysc_lin.geq`); a self-recursive gadget of rank r is bounded by (r+1)·M′(r), M′ its per-level extent with every 0/1 presence bounded by 1, checked nondecreasing in r and independent of every argument a self call changes |
 | P6 schedule | `Sysc_schedule` | done: list scheduling under all seven services and a live-ancilla budget; calls, loops, guards are barriers by default (`pack-calls` and `pipeline-loops` relax the first two, §4.6a); cross-signature dependences checked, long accesses as intervals, the live count restored after symbolic requests are released; call port windows, trip clocks (§4.6a) |
 | C6 capacity | `Sysc_schedule.c6_segment` | done: every segment's per-service load and live-ancilla count recomputed at every start time from the placed operations alone (the finite check of `Capacity.capOK_sound`); a literal span over the authored literal runtime is refused (2026-10-01) |
-| C5 ancilla allocation | `Sysc_keep.c5` | done for the corpus (2026-10-02, §4.8); not proved: GE2021 25, Gidney2025 15, CainXu `qclaInitG` 1 (F25); record bands not covered |
+| C5 ancilla allocation | `Sysc_keep.c5` | done for the corpus (2026-10-02, §4.8); not proved: GE2021 25, Gidney2025 17 (F25); CainXu `qclaInitG` 0 since the presence-bounded attempt; record bands not covered |
 | C6 dependences | `Sysc_keep.c6_order` | done in the replay and mutation tools (2026-10-02, §4.8): GE2021 213,982 orderings proved, none violated; corpus none violated; run by every compile |
 | C6 spans | `Sysc_keep.c6_spans` | done in the replay and mutation tools (2026-10-02, §4.8): every declared span bounds its unit's execution, including the self-recursive `unaryQROMSegCoh` (by induction) and trip clocks; GE2021 34,014 ends proved, every scope compared; run by every compile |
 | K4, K5, K6 | `Sysc_keep` | done (2026-10-02, §4.8): P4, P5 and P6 keep every unit's operations, for every parameter point; corpus 66 of 66 |
@@ -1206,6 +1208,7 @@ compile time, since the VM reserves the whole profile for every call.
 | `Layout` | `place_disjoint`, `place_within`: P5's cursor layout gives pairwise disjoint bands when every loop's pitch bounds its trips |
 | `Capacity` | `capOK_sound`: the load checked at the operations' start times bounds the load at every instant |
 | `Records` | `group_exact`, `read_bit_written_once`, `written_bit_read_once`, `check_sound`: two chains of bands from one base to one end cover the same bits, each once (L3's judgement at one parameter point); `batches_chained`: a request P6 splits into batches tiles the requested range (K6) |
+| `Allocation` | `bands_disjoint`: a unit at one parameter point (allocations, sequences, loops with trip-dependent addresses) whose extents meet C5's checks (a block's items separated in order, a loop's trips separated in order) allocates pairwise disjoint bands |
 | `Census` | `census_eq`, `census_keeps`: L2's structural census (an operation once, a sequence adds, a loop multiplies, a guard counts its body when taken) is the number of executed operations of the kind; K6's judgement keeps every census |
 | `Order` | `check_sound`, `start_le_of_check`: C6's dependence walk at one parameter point (per cell, the latest write end and the latest read end) accepts only sequences whose dependent pairs keep program order in time, the earlier ending before the later starts; that is the hypothesis of `Reorder.run_time_order` |
 | `Spans` | `ends_le_bound`, `within_span`: a unit at one parameter point (operations, loops, trip clocks, calls); under the checker's side conditions (each trip within its step, each callee within the span its call charges) every operation ends by the checker's bound. A self-recursive unit is the finite tree of its calls at one point |

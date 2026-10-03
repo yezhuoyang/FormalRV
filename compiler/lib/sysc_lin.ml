@@ -128,8 +128,11 @@ let farkas (gs : form list) (f : form) : bool =
     t.(i).(n + i) <- Q.of_int sg;
     if sg < 0 then (t.(i).(n + m + i) <- Q.one; basis.(i) <- n + m + i) else basis.(i) <- n + i;
     t.(i).(cols) <- Q.of_int (abs b)) rows;
+  (* Bland's rule terminates; the bound only stops a pathological run, and grows with the
+     problem (a bound fixed at 400 cut off certificates once facts were added) *)
+  let limit = max 400 (4 * (n + m)) in
   let rec iterate k =
-    k <= 400 &&
+    k <= limit &&
     let arows = List.filter (fun i -> basis.(i) >= n + m) (List.init m Fun.id) in
     if List.for_all (fun i -> Q.sign t.(i).(cols) = 0) arows then true else begin
       let reduced j = List.fold_left (fun a i -> Q.add a t.(i).(j)) Q.zero arows in

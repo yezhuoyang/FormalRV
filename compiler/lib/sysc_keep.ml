@@ -592,6 +592,17 @@ type c5_report = { mutable separations : int; mutable c5_open : string list }
 
 let c5_skipped = "C5 was not run (SYSC_C5=off)"
 
+(* Every presence `1 - (1 - x)` of an expression replaced by its bound: 1 where a larger value
+   makes the expression larger (`upper`), 0 for the lower bound, the sides swapped under the
+   subtracted operand of a truncated subtraction.  An upper (lower) bound of the expression. *)
+let rec bound_presences ~(upper : bool) (e : idx) : idx =
+  match e with
+  | Sub (Lit 1, Sub (Lit 1, _)) -> Lit (if upper then 1 else 0)
+  | Add (a, b) -> Add (bound_presences ~upper a, bound_presences ~upper b)
+  | Mul (a, b) -> Mul (bound_presences ~upper a, bound_presences ~upper b)
+  | Sub (a, b) -> Sub (bound_presences ~upper a, bound_presences ~upper:(not upper) b)
+  | e -> e
+
 let c5 ~(helper_width : int) ~(width_of : string -> idx option) ~(formals_of : string -> string list)
     ~(framed : string -> bool) ?(requires : Requires.t = []) (rep : c5_report) (u : unit_) : extent =
   let where = u.uname in
@@ -629,7 +640,15 @@ let c5 ~(helper_width : int) ~(width_of : string -> idx option) ~(formals_of : s
   let le (e : idx * idx) (s : idx * idx) : bool =
     attempt () e s
     || (Sys.getenv_opt "SYSC_C5_STRONG" <> Some "off" && (Sysc_prove.strong := true;
-        Fun.protect ~finally:(fun () -> Sysc_prove.strong := false) (fun () -> attempt () e s))) in
+        Fun.protect ~finally:(fun () -> Sysc_prove.strong := false) (fun () -> attempt () e s)))
+    || (* the end with its presences at 1 and the start with its presences at 0: a stronger,
+          often linear goal when the presences only make the prover split too deep *)
+       (let (ex, pe) = e and (sx, ps) = s in
+        let ex' = fold (bound_presences ~upper:true ex) and sx' = fold (bound_presences ~upper:false sx) in
+        (ex' <> fold ex || sx' <> fold sx)
+        && (Sysc_lin.geq sx' ex' || Sysc_prove.geq ~ctx:!ctx sx' ex'
+            || (not (fold pe = Lit 1 && fold ps = Lit 1)
+                && Sysc_prove.equal ~ctx:!ctx (Mul (Mul (pe, ps), Sub (ex', sx'))) (Lit 0)))) in
   let before (a : extent) (b : extent) : bool =
     List.for_all (fun e -> List.for_all (fun s -> le e s) b.starts) a.ends in
   let sure (x : extent) = List.for_all (fun (_, p) -> fold p = Lit 1) (x.starts @ x.ends) in
