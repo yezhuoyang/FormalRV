@@ -1,0 +1,7 @@
+gadget prepConst[data: 625*top, ancilla: rv_anc, c: rv_ic + rv_qrec, syndrome: rv_is + rv_qsyn](W, d, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 40*W ns:
+  for 0 <= j < W every 40 ns:
+    for 0 <= rv_g0 < d/2^j%2 every 40 ns:
+      @0 ns  pauli_frame_update  X data[1875*j + 625*rv_database], X data[1875*j + 625*rv_database + 25], X data[1875*j + 625*rv_database + 50], X data[1875*j + 625*rv_database + 75], X data[1875*j + 625*rv_database + 100], X data[1875*j + 625*rv_database + 125], X data[1875*j + 625*rv_database + 150], X data[1875*j + 625*rv_database + 175], X data[1875*j + 625*rv_database + 200], X data[1875*j + 625*rv_database + 225], X data[1875*j + 625*rv_database + 250], X data[1875*j + 625*rv_database + 275], X data[1875*j + 625*rv_database + 300], X data[1875*j + 625*rv_database + 325], X data[1875*j + 625*rv_database + 350], X data[1875*j + 625*rv_database + 375], X data[1875*j + 625*rv_database + 400], X data[1875*j + 625*rv_database + 425], X data[1875*j + 625*rv_database + 450], X data[1875*j + 625*rv_database + 475], X data[1875*j + 625*rv_database + 500], X data[1875*j + 625*rv_database + 525], X data[1875*j + 625*rv_database + 550], X data[1875*j + 625*rv_database + 575], X data[1875*j + 625*rv_database + 600]
+    for 0 <= rv_e0 < 1 - d/2^j%2 every 0 ns:
+      skip
+

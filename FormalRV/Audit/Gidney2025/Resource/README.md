@@ -23,6 +23,7 @@ Machine inputs and independent OCaml VM reports are in the [shared paper-input c
 - [Paper system machine](Inputs/Paper/README.md): `paper.machine`, `gadgets.sysspec` and their derivation from the paper.
 - [Faithfulness ledger](Reports/FAITHFULNESS_LEDGER.md): each paper assumption against the audit's program, machine and compilation; gaps and artifacts.
 - [Runtime attribution](Reports/RUNTIME_ATTRIBUTION.md): what the VM runs have established; no runtime figure yet.
+- `Gidney2025.sysprog/`: the staged listing on the paper machine (`Inputs/Paper`), background maintenance, opts `pack-calls,unroll-small,pipeline-loops,peel-first`; C2/C4/C5/C6 accept it (C5 reports 2 open items: gLoop1, tailAfterPrimes). Every logical qubit is hot: the VM refuses this machine on qubit capacity (1,119,375 data qubits > 1,000,000) until yoked cold storage is installed. See [Reports/FAITHFULNESS_LEDGER.md](Reports/FAITHFULNESS_LEDGER.md).
 
 ## Tools
 

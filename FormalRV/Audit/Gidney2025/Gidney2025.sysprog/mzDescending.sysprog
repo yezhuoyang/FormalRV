@@ -1,0 +1,48 @@
+gadget mzDescending[data: 625*top, ancilla: 15651*W + rv_anc, c: W + rv_ic + rv_qrec + 50*(W - 1) + 50, syndrome: rv_is + rv_qsyn + 15600*(W - 1) + 15600](W, base, stride, qecParam47, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 292725*W ns:
+  for 0 <= k < W every 292725 ns:
+    @0 ns  request_ancilla  count=1  ancilla[15651*k + rv_anc]
+    @250 ns  H  ancilla[15651*k + rv_anc]
+    @0 ns  request_ancilla  count=50  ancilla[15651*k + rv_anc + 1:15651*k + rv_anc + 50]
+    for 0 <= rv_s4 < 25 every 1450 ns:
+      @275 ns  H  ancilla[15651*k + rv_anc + 2*rv_s4 + 1]
+      @300 ns  route  ancilla[15651*k + rv_anc + 2*rv_s4 + 1], data[625*base + 625*(k*stride) + 625*rv_database:625*base + 625*(k*stride) + 625*rv_database + 24], ancilla[15651*k + rv_anc], ancilla[15651*k + rv_anc + 2*rv_s4 + 2]
+      @400 ns  CZ  ancilla[15651*k + rv_anc + 2*rv_s4 + 1], data[625*base + 625*(k*stride) + 625*rv_database]
+      @450 ns  CZ  ancilla[15651*k + rv_anc + 2*rv_s4 + 1], data[625*base + 625*(k*stride) + 625*rv_database + 1]
+      @500 ns  CZ  ancilla[15651*k + rv_anc + 2*rv_s4 + 1], data[625*base + 625*(k*stride) + 625*rv_database + 2]
+      @550 ns  CZ  ancilla[15651*k + rv_anc + 2*rv_s4 + 1], data[625*base + 625*(k*stride) + 625*rv_database + 3]
+      @600 ns  CZ  ancilla[15651*k + rv_anc + 2*rv_s4 + 1], data[625*base + 625*(k*stride) + 625*rv_database + 4]
+      @650 ns  CZ  ancilla[15651*k + rv_anc + 2*rv_s4 + 1], data[625*base + 625*(k*stride) + 625*rv_database + 5]
+      @700 ns  CZ  ancilla[15651*k + rv_anc + 2*rv_s4 + 1], data[625*base + 625*(k*stride) + 625*rv_database + 6]
+      @750 ns  CZ  ancilla[15651*k + rv_anc + 2*rv_s4 + 1], data[625*base + 625*(k*stride) + 625*rv_database + 7]
+      @800 ns  CZ  ancilla[15651*k + rv_anc + 2*rv_s4 + 1], data[625*base + 625*(k*stride) + 625*rv_database + 8]
+      @850 ns  CZ  ancilla[15651*k + rv_anc + 2*rv_s4 + 1], data[625*base + 625*(k*stride) + 625*rv_database + 9]
+      @900 ns  CZ  ancilla[15651*k + rv_anc + 2*rv_s4 + 1], data[625*base + 625*(k*stride) + 625*rv_database + 10]
+      @950 ns  CZ  ancilla[15651*k + rv_anc + 2*rv_s4 + 1], data[625*base + 625*(k*stride) + 625*rv_database + 11]
+      @1000 ns  CZ  ancilla[15651*k + rv_anc + 2*rv_s4 + 1], data[625*base + 625*(k*stride) + 625*rv_database + 12]
+      @1050 ns  CZ  ancilla[15651*k + rv_anc + 2*rv_s4 + 1], data[625*base + 625*(k*stride) + 625*rv_database + 13]
+      @1100 ns  CZ  ancilla[15651*k + rv_anc + 2*rv_s4 + 1], data[625*base + 625*(k*stride) + 625*rv_database + 14]
+      @1150 ns  CZ  ancilla[15651*k + rv_anc + 2*rv_s4 + 1], data[625*base + 625*(k*stride) + 625*rv_database + 15]
+      @1200 ns  CZ  ancilla[15651*k + rv_anc + 2*rv_s4 + 1], data[625*base + 625*(k*stride) + 625*rv_database + 16]
+      @1250 ns  CZ  ancilla[15651*k + rv_anc + 2*rv_s4 + 1], data[625*base + 625*(k*stride) + 625*rv_database + 17]
+      @1300 ns  CZ  ancilla[15651*k + rv_anc + 2*rv_s4 + 1], data[625*base + 625*(k*stride) + 625*rv_database + 18]
+      @1350 ns  CZ  ancilla[15651*k + rv_anc + 2*rv_s4 + 1], data[625*base + 625*(k*stride) + 625*rv_database + 19]
+      @1400 ns  CZ  ancilla[15651*k + rv_anc + 2*rv_s4 + 1], data[625*base + 625*(k*stride) + 625*rv_database + 20]
+      @1450 ns  CZ  ancilla[15651*k + rv_anc + 2*rv_s4 + 1], data[625*base + 625*(k*stride) + 625*rv_database + 21]
+      @1500 ns  CZ  ancilla[15651*k + rv_anc + 2*rv_s4 + 1], data[625*base + 625*(k*stride) + 625*rv_database + 22]
+      @1550 ns  CZ  ancilla[15651*k + rv_anc + 2*rv_s4 + 1], data[625*base + 625*(k*stride) + 625*rv_database + 23]
+      @1600 ns  CZ  ancilla[15651*k + rv_anc + 2*rv_s4 + 1], data[625*base + 625*(k*stride) + 625*rv_database + 24]
+      @1650 ns  CNOT  ancilla[15651*k + rv_anc + 2*rv_s4 + 1], ancilla[15651*k + rv_anc]
+      @1700 ns  measure  basis=X  ancilla[15651*k + rv_anc + 2*rv_s4 + 1]  -> c[50*k + rv_qrec + 2*rv_s4]
+      @400 ns  H  ancilla[15651*k + rv_anc + 2*rv_s4 + 2]
+      @1700 ns  CNOT  ancilla[15651*k + rv_anc + 2*rv_s4 + 2], ancilla[15651*k + rv_anc]
+      @1750 ns  measure  basis=X  ancilla[15651*k + rv_anc + 2*rv_s4 + 2]  -> c[50*k + rv_qrec + 2*rv_s4 + 1]
+    @37100 ns  release_ancilla  count=50  ancilla[15651*k + rv_anc + 1:15651*k + rv_anc + 50]
+    for 0 <= rv_r6 < 25 every 8825 ns:
+      @37100 ns  call surfaceRound(625*base + 625*(k*stride) + 625*rv_database, 15651*k + rv_anc + 624*rv_r6 + 51, 15600*k + rv_qsyn + 624*rv_r6)
+    @257725 ns  syndrome[15600*k + rv_qsyn:15600*k + rv_qsyn + 15599] -> decode_syndrome  rounds=25  input_ns=25000 ns
+    @257725 ns  c[50*k + rv_qrec:50*k + rv_qrec + 49] -> decode_syndrome  rounds=25
+    @267725 ns  measure  basis=Z  ancilla[15651*k + rv_anc]  -> c[k + rv_ic]
+    @268275 ns  release_ancilla  count=1  ancilla[15651*k + rv_anc]
+    @268275 ns  c[50*k + rv_qrec + 48:50*k + rv_qrec + 49] -> parity  bits=2  ⊕ rv_parity8 < 1 . (c[50*k + rv_qrec + 48:50*k + rv_qrec + 49] ∧ 1)  -> source c[k + qecParam47]
+    @268315 ns  source c[k + qecParam47] -> pauli_frame_update  X data[625*base + 625*(k*stride) + 625*rv_database], X data[625*base + 625*(k*stride) + 625*rv_database + 25], X data[625*base + 625*(k*stride) + 625*rv_database + 50], X data[625*base + 625*(k*stride) + 625*rv_database + 75], X data[625*base + 625*(k*stride) + 625*rv_database + 100], X data[625*base + 625*(k*stride) + 625*rv_database + 125], X data[625*base + 625*(k*stride) + 625*rv_database + 150], X data[625*base + 625*(k*stride) + 625*rv_database + 175], X data[625*base + 625*(k*stride) + 625*rv_database + 200], X data[625*base + 625*(k*stride) + 625*rv_database + 225], X data[625*base + 625*(k*stride) + 625*rv_database + 250], X data[625*base + 625*(k*stride) + 625*rv_database + 275], X data[625*base + 625*(k*stride) + 625*rv_database + 300], X data[625*base + 625*(k*stride) + 625*rv_database + 325], X data[625*base + 625*(k*stride) + 625*rv_database + 350], X data[625*base + 625*(k*stride) + 625*rv_database + 375], X data[625*base + 625*(k*stride) + 625*rv_database + 400], X data[625*base + 625*(k*stride) + 625*rv_database + 425], X data[625*base + 625*(k*stride) + 625*rv_database + 450], X data[625*base + 625*(k*stride) + 625*rv_database + 475], X data[625*base + 625*(k*stride) + 625*rv_database + 500], X data[625*base + 625*(k*stride) + 625*rv_database + 525], X data[625*base + 625*(k*stride) + 625*rv_database + 550], X data[625*base + 625*(k*stride) + 625*rv_database + 575], X data[625*base + 625*(k*stride) + 625*rv_database + 600]
+
