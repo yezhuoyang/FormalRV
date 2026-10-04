@@ -64,6 +64,8 @@ let exact_of (e : idx) : (string * int) list * int =
   let f = fold e in
   (* under a unit's facts a subtraction can be exact: Sysc_lin keeps those forms per fact
      context, so they never reach this context-free memo *)
+  (* under Sysc_lin's product rules (`with_fact_atoms`) products multiply out: never memoized *)
+  if !Sysc_lin.fact_atoms then Sysc_lin.exact f else
   if Sysc_lin.has_facts () then begin
     let k = (!Sysc_lin.facts_gen, f) in
     match Hashtbl.find_opt exact_fact_memo k with

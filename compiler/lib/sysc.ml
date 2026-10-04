@@ -201,13 +201,24 @@ let timed (name : string) (f : unit -> 'a) : 'a =
    default: on a large code (LP24's representative helpers) each stage's program is
    millions of operations, and keeping all of them alive exhausts memory. *)
 (* The optional passes (docs/design/QEC_TO_SYS_PASSES.md §4.6a), each off by default. *)
-let optimizations = [ "pack-calls"; "shallow-prep"; "unroll-small"; "pipeline-loops"; "colour-rounds"; "parallel-decode"; "cat-checks"; "route-rounds"; "trip-clocks"; "round-major"; "peel-first"; "actual-services"; "layered-rounds"; "pack-loops"; "recursion-share"; "late-items"; "yield-decodes" ]
+let optimizations = [ "pack-calls"; "shallow-prep"; "unroll-small"; "pipeline-loops"; "colour-rounds"; "parallel-decode"; "cat-checks"; "route-rounds"; "trip-clocks"; "round-major"; "peel-first"; "actual-services"; "layered-rounds"; "pack-loops"; "recursion-share"; "late-items"; "yield-decodes"; "adaptive-pitch"; "independent-trips" ]
+
+(* `NAME=K`: the option NAME with at most K trips at once *)
+let cap_of (name : string) (o : string) : int option =
+  let pre = name ^ "=" in
+  if String.length o > String.length pre && String.sub o 0 (String.length pre) = pre then
+    Option.map (max 1) (int_of_string_opt (String.sub o (String.length pre) (String.length o - String.length pre)))
+  else None
+(* `adaptive-pitch=K` (Sysc_schedule.adaptive_pitch) *)
+let adaptive_cap_of = cap_of "adaptive-pitch"
+(* `independent-trips=K` (Sysc_schedule.independent_trips) *)
+let trips_cap_of = cap_of "independent-trips"
 
 (* `listing_checks`: the checkers of the final listing (Sysc_listing); off only for the
    mutation controls, which plant a fault in the listing and run them themselves. *)
 let rec compile ?(maintain = true) ?(keep_ir = false) ?(opts = []) ?(listing_checks = true)
     ~(machine : Sysc_machine.t) ~(spec_text : string) (input : Qec_ast.qec_file) : output =
-  List.iter (fun o -> if not (List.mem o optimizations) then
+  List.iter (fun o -> if not (List.mem o optimizations) && adaptive_cap_of o = None && trips_cap_of o = None then
     refuse "unknown optimization `%s` (known: %s)" o (String.concat ", " optimizations)) opts;
   Gexpr.with_physical_fold_cache (fun () ->
     compile_shared ~maintain ~keep_ir ~opts ~listing_checks ~machine ~spec_text input)
@@ -281,6 +292,15 @@ and compile_shared ~maintain ~keep_ir ~opts ~listing_checks ~(machine : Sysc_mac
     Sysc_schedule.recursion_share := List.mem "recursion-share" opts;
     Sysc_schedule.late_items := List.mem "late-items" opts;
     Sysc_schedule.yield_decodes := List.mem "yield-decodes" opts;
+    Sysc_schedule.adaptive_cap := List.fold_left (fun acc o -> match adaptive_cap_of o with
+      | Some k -> min acc k | None -> acc) max_int opts;
+    Sysc_schedule.adaptive_pitch := List.mem "adaptive-pitch" opts || !Sysc_schedule.adaptive_cap < max_int;
+    Sysc_schedule.enclosing_loops := [];
+    Sysc_schedule.trips_cap := List.fold_left (fun acc o -> match trips_cap_of o with
+      | Some k -> min acc k | None -> acc) max_int opts;
+    Sysc_schedule.independent_trips := List.mem "independent-trips" opts || !Sysc_schedule.trips_cap < max_int;
+    Sysc_schedule.trip_conditions := [];
+    Sysc_schedule.fp_guards := !Sysc_schedule.independent_trips;
     Sysc_schedule.decoder_bw_bound := machine.Sysc_machine.decoder_bw in
   (* MULTI-CODE EXPLICIT MAINTENANCE BY WALL TIME (Sysc_expand.maintain_register's [wall]): an
      idle block gets the rounds of its own helper that cover the extraction's wall time, so P2
@@ -928,6 +948,7 @@ and compile_shared ~maintain ~keep_ir ~opts ~listing_checks ~(machine : Sysc_mac
     @ List.map (fun m -> "unverified: " ^ m) c2.Sysc_templates.unverified
     @ List.map (fun m -> "side condition: " ^ m) c2.Sysc_templates.side_conditions
     @ List.map (fun m -> "side condition: " ^ m) (List.sort_uniq compare !Sysc_expand.family_conditions)
+    @ List.map (fun m -> "side condition: " ^ m) (List.sort_uniq compare !Sysc_schedule.trip_conditions)
     (* multi-code: the layout obligations the family admission left to the program's `requires` *)
     @ List.map (fun m -> "side condition: layout: " ^ m) adm.Sysc_admit.layout_obligations
     @ [ Printf.sprintf "C4 group bounds: %s" (if bounds = [] then "every group element is provably in bounds"

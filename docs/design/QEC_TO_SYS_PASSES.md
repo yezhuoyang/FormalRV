@@ -801,6 +801,22 @@ and never omits.
 Re-encoding interleaves jobs and rounds, so a job can be decoded while the next job's rounds run.
 Authored decodes stay atomic, as in R2.
 
+**`adaptive-pitch[=K]` and `independent-trips[=K]` (P6, optional; formalrv-71, applied 2026-10-04).**
+- *`adaptive-pitch`.* A pipelined loop whose trips conflict at no distance (the pipeliner's `all_free`)
+  runs up to B trips at once, B the most trips whose peaks fit every service and the live budget
+  (capped by K): period 0 for a literal trip-count bound k <= B, `min(N - B, 1) * P` for a symbolic
+  bound N (written `x - (x - 1)` so that span bounds stay exact). C6 checks k (or B) times one trip's
+  profile, and the trips at P copy by copy or by the closed form ceil(S/P) * peak.
+- *`independent-trips`.* A loop whose body is only barrier calls, with trips proved to touch disjoint
+  cells at every distance (callee footprints with their loop guards, `Sysc_lin.with_fact_atoms`:
+  linear forms multiplied out, facts times atoms, a truncated subtraction between its bounds),
+  starts up to k trips at once, k from the callees' contracts (true bounds since F33) and the private
+  ancillas; period `min(N - k, 1) * ceil(S/k)`. Each such loop is reported as a side condition.
+- *Checked by.* The cross-trip check (F32, F34–F36) compares the listing's trips independently: GE2021
+  with both options (16.304 d against 23.939 d), 0 conflicts and 2,492 pairs not proved apart (2,489
+  without). Off by default; the corpus is byte-identical with them off in 3 configurations. Unit test
+  `test/sysc_lin_fact_atoms.ml` (the gRunwayAdd pieces, with controls).
+
 **`yield-decodes` (P6, optional).** A decode may transfer its syndrome at any rate up to the
 decoder's. A longer input phase (`input_ns`) is charged its bits over that phase, on both VMs. If a
 plain decode's rate plus the largest classical demand of any later item in its segment exceeds the

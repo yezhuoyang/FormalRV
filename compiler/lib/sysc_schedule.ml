@@ -682,7 +682,11 @@ let actual_services = ref false
 let yield_decodes = ref false
 
 
-type fp = { fspace : string; fbase : idx; flen : idx; fwrite : bool; fopen : bool }
+(* `fguard`: (hi, lo) pairs, each a loop around the entry's accesses that must run (hi > lo)
+   for any of them to happen; filled only under `independent-trips` (empty otherwise), and read
+   only by its independence proof *)
+type fp = { fspace : string; fbase : idx; flen : idx; fwrite : bool; fopen : bool; fguard : (idx * idx) list }
+let fp_guards = ref false
 
 let footprints : (string, fp list option) Hashtbl.t = Hashtbl.create 16
 
@@ -710,6 +714,11 @@ let fine_limit = 256
 
 let hull_over (v : string) (lo : idx) (hi : idx) (f : fp) : fp option =
   let mentions e = List.mem v (expr_vars e) in
+  (* the loop must run for the entry's accesses to happen; a guard of an inner loop that reads
+     v is dropped (it held for some trip, not for every one) *)
+  let f = if not !fp_guards then f else
+      let g = List.filter (fun (h, l) -> not (mentions h || mentions l)) f.fguard in
+      { f with fguard = (if mentions lo || mentions hi then g else (hi, lo) :: g) } in
   if not (mentions f.fbase || mentions f.flen) then Some f
   else match prof "footprint extremes" (fun () -> Gexpr.extremes ~v ~lo ~hi f.fbase),
              prof "footprint extremes" (fun () -> Gexpr.extremes ~v ~lo ~hi (Add (f.fbase, f.flen))) with
@@ -729,18 +738,18 @@ let round_frame = { qa = (fun e -> fold (Add (Var "abase", e))); syn = (fun e ->
 
 let op_footprint ?(fr = no_frame) (o : op) : fp list option =
   let q opn = function
-    | QD e -> { fspace = "data"; fbase = e; flen = Lit 1; fwrite = true; fopen = opn }
-    | QA e -> { fspace = "ancilla"; fbase = fr.qa e; flen = Lit 1; fwrite = true; fopen = opn }
-    | QP e -> { fspace = "ancilla"; fbase = e; flen = Lit 1; fwrite = true; fopen = opn }
+    | QD e -> { fspace = "data"; fbase = e; flen = Lit 1; fwrite = true; fopen = opn; fguard = [] }
+    | QA e -> { fspace = "ancilla"; fbase = fr.qa e; flen = Lit 1; fwrite = true; fopen = opn; fguard = [] }
+    | QP e -> { fspace = "ancilla"; fbase = e; flen = Lit 1; fwrite = true; fopen = opn; fguard = [] }
     | QG (g, _) -> refuse "an unallocated group `%s` reached scheduling" g in
   let b write = function
-    | BA (Syn, base, n) -> { fspace = ckind_pretty Syn; fbase = fr.syn base; flen = n; fwrite = write; fopen = false }
-    | BA (k, base, n) -> { fspace = ckind_pretty k; fbase = base; flen = n; fwrite = write; fopen = false }
-    | BS (r, i) -> { fspace = "source " ^ Qppm_ast.creg_pretty r; fbase = i; flen = Lit 1; fwrite = write; fopen = false }
+    | BA (Syn, base, n) -> { fspace = ckind_pretty Syn; fbase = fr.syn base; flen = n; fwrite = write; fopen = false; fguard = [] }
+    | BA (k, base, n) -> { fspace = ckind_pretty k; fbase = base; flen = n; fwrite = write; fopen = false; fguard = [] }
+    | BS (r, i) -> { fspace = "source " ^ Qppm_ast.creg_pretty r; fbase = i; flen = Lit 1; fwrite = write; fopen = false; fguard = [] }
     | bd -> refuse "unallocated band %s" (band_pretty bd) in
   match o with
-  | ReqA (base, n, _) -> Some [ { fspace = "ancilla"; fbase = fr.qa base; flen = n; fwrite = true; fopen = true } ]
-  | RelA (base, n, _) -> Some [ { fspace = "ancilla"; fbase = fr.qa base; flen = n; fwrite = true; fopen = false } ]
+  | ReqA (base, n, _) -> Some [ { fspace = "ancilla"; fbase = fr.qa base; flen = n; fwrite = true; fopen = true; fguard = [] } ]
+  | RelA (base, n, _) -> Some [ { fspace = "ancilla"; fbase = fr.qa base; flen = n; fwrite = true; fopen = false; fguard = [] } ]
   | Magic (_, out, work) -> Some (List.map (q false) out @ List.map (q true) work)
   | Decode (_, bs) -> Some (List.map (b true) bs)
   | Frame (bs, sites) -> Some (List.map (b false) bs @ List.map (fun (x, _) -> q false x) sites)
@@ -760,12 +769,18 @@ let op_footprint ?(fr = no_frame) (o : op) : fp list option =
 let compress (fps : fp list) : fp list option = prof "footprint compress" @@ fun () ->
   if profiling then List.iter (fun _ -> prof_count "footprint entries calls") fps;
   let groups = Hashtbl.create 16 and keys = ref [] and rest = ref [] in
+  (* under `independent-trips`: a run keeps its members' loop guards only when they all agree *)
+  let guards = Hashtbl.create 16 in
+  let note_guard key (f : fp) = if !fp_guards then
+      Hashtbl.replace guards key (match Hashtbl.find_opt guards key with
+        | None -> f.fguard | Some g when g = f.fguard -> g | Some _ -> []) in
   List.iter (fun f ->
     let sp = prof "footprint span_of" (fun () -> Sysc_lin.span_of f.fbase f.flen) in
     match sp.Sysc_lin.len with
     | Some 0 -> ()
     | Some n ->
         let key = (f.fspace, f.fwrite, f.fopen, sp.Sysc_lin.sig_) in
+        note_guard key f;
         (match Hashtbl.find_opt groups key with
          | None -> keys := key :: !keys; Hashtbl.replace groups key (f, sp.Sysc_lin.lo, [ (sp.Sysc_lin.lo, sp.Sysc_lin.lo + n) ])
          | Some (f0, lo0, ivs) ->
@@ -780,9 +795,19 @@ let compress (fps : fp list) : fp list option = prof "footprint compress" @@ fun
     let runs = List.fold_left (fun acc (a, e) -> match acc with
       | (a', e') :: tl when a < e' || (adjacent && a = e') -> (a', max e e') :: tl
       | _ -> (a, e) :: acc) [] (List.sort compare ivs) in
+    let f0 = if !fp_guards then { f0 with fguard = Option.value ~default:[] (Hashtbl.find_opt guards key) } else f0 in
     List.map (fun (a, e) ->
       { f0 with fbase = fold (Add (f0.fbase, Lit (a - lo0))); flen = Lit (e - a) }) runs) (List.rev !keys) in
-  let rest = List.sort_uniq compare !rest in
+  let rest = if not !fp_guards then List.sort_uniq compare !rest else begin
+      (* the same entries as without guards (an entry met under two guard sets is one entry,
+         kept with its guards only when they agree) *)
+      let g = Hashtbl.create 16 in
+      List.iter (fun f -> let k = { f with fguard = [] } in
+        Hashtbl.replace g k (match Hashtbl.find_opt g k with
+          | None -> f.fguard | Some x when x = f.fguard -> x | Some _ -> [])) !rest;
+      List.map (fun k -> { k with fguard = Hashtbl.find g k })
+        (List.sort_uniq compare (List.map (fun f -> { f with fguard = [] }) !rest))
+    end in
   let fine = merged false in
   let all = if List.length fine + List.length rest <= fine_limit then List.rev_append (List.rev fine) rest
             else List.rev_append (List.rev (merged true)) rest in
@@ -804,9 +829,9 @@ let rec summarize ?(fr = no_frame) (formals : (string, string list) Hashtbl.t) (
   | Guard (bs, body) ->
       let* fps = summarize formals body in
       Some (List.map (fun b -> match b with
-        | BA (Syn, base, n) -> { fspace = ckind_pretty Syn; fbase = fr.syn base; flen = n; fwrite = false; fopen = false }
-        | BA (k, base, n) -> { fspace = ckind_pretty k; fbase = base; flen = n; fwrite = false; fopen = false }
-        | BS (r, i) -> { fspace = "source " ^ Qppm_ast.creg_pretty r; fbase = i; flen = Lit 1; fwrite = false; fopen = false }
+        | BA (Syn, base, n) -> { fspace = ckind_pretty Syn; fbase = fr.syn base; flen = n; fwrite = false; fopen = false; fguard = [] }
+        | BA (k, base, n) -> { fspace = ckind_pretty k; fbase = base; flen = n; fwrite = false; fopen = false; fguard = [] }
+        | BS (r, i) -> { fspace = "source " ^ Qppm_ast.creg_pretty r; fbase = i; flen = Lit 1; fwrite = false; fopen = false; fguard = [] }
         | bd -> refuse "unallocated band %s" (band_pretty bd)) bs @ fps)
   | Cases (_, arms) -> let* fps = all (List.map snd arms) in compress fps
   | Call (name, args) ->
@@ -814,7 +839,8 @@ let rec summarize ?(fr = no_frame) (formals : (string, string list) Hashtbl.t) (
        | Some (Some fps), Some fs when List.length fs = List.length args ->
            let sub = List.combine fs args in
            prof "footprint call subst" (fun () ->
-             Some (List.map (fun f -> { f with fbase = fold (subst_idx sub f.fbase); flen = fold (subst_idx sub f.flen) }) fps))
+             Some (List.map (fun f -> { f with fbase = fold (subst_idx sub f.fbase); flen = fold (subst_idx sub f.flen)
+                                             ; fguard = List.map (fun (h, l) -> (fold (subst_idx sub h), fold (subst_idx sub l))) f.fguard }) fps))
        | _ -> None)
   | Def _ | IDef _ -> None
 
@@ -1028,6 +1054,65 @@ let pipeline_loops = ref false
    a count reads is not trip-clocked. *)
 let pipelined_inside : string list ref = ref []
 
+(* Optimization `adaptive-pitch` (leaf_artifacts.md Fix A, with its check's corrections).  Off by
+   default.  A pipelined loop whose trips conflict at no distance (`all_free`) runs every trip at
+   once (`every 0 ns`) when its trip count n is at most B, the most trips whose peaks fit every
+   service and the live budget together (`most`, optionally capped by `adaptive-pitch=K`):
+
+   * a literal bound k <= B of n, free of the enclosing loop indices: the period is 0, the
+     unit's peaks k times a trip's, and C6 checks k times the trip's profile;
+   * a symbolic bound N of n, free of the enclosing indices: the period is
+     min(N - B, 1) * P (P the pitch the pipeliner found), 0 where N <= B and P elsewhere; the
+     peaks are B times a trip's (the VM charges an `every 0` loop count times its peak, at most
+     B of them), and C6 checks B times the trip's profile and the trips at P;
+   * otherwise, the loop keeps P.
+
+   With all trips at once the load at every instant is n times one trip's, at most B times its
+   peak, which fits every service and the budget by B's definition; trips touch disjoint cells
+   by the `all_free` proof (the same proof today's overlapping trips rest on).  The minimum is
+   written `x - (x - 1)` (x = N - B), not as a presence `1 - (1 - x)`, so that a span bound
+   keeps it exact instead of bounding it by 1.
+
+   With the option, the copy cap of an `all_free` loop is also lifted: its pitch is the least
+   with ceil(S/P) * peak within every service and the budget (the VM's charge), which bounds
+   the superposed load at every instant, so no copy-by-copy superposition is needed; C6 then
+   re-checks that closed form when the copies would be many. *)
+let adaptive_pitch = ref false
+let adaptive_cap = ref max_int
+(* the loops enclosing the body being scheduled, innermost first: index, bounds *)
+let enclosing_loops : (string * idx * idx) list ref = ref []
+let with_enclosing (v : string) (lo : idx) (hi : idx) (k : unit -> 'a) : 'a =
+  let saved = !enclosing_loops in
+  enclosing_loops := (v, lo, hi) :: saved;
+  Fun.protect ~finally:(fun () -> enclosing_loops := saved) k
+
+(* Optimization `independent-trips` (parallel_pieces.md section 6, with the corrections of its
+   check).  Off by default.  A loop whose body is only calls left barriers (a call of symbolic
+   span cannot be packed, so `pipeline-loops` never sees it), whose trips are proved to touch
+   disjoint cells at every distance, starts up to k trips at once.  Its capacity bound reads
+   the callees' contracts, which F33 makes true bounds (a barrier call raises its caller's
+   peaks to the callee's contract):
+
+   * independence: every footprint entry of every call of trip lo + w against every entry of
+     trip lo + w + 1 + e (e a fresh natural), under the unit's facts, the frame facts and both
+     trips' existence, with `Sysc_lin.with_fact_atoms`: disjoint when one interval provably ends
+     at or below the other's start (symbolic lengths included).  Every qubit is a write;
+   * k = the least of cap_i / d_i over the services (d the largest contract of the body's
+     calls, each reserved by the VM over its call's whole window) and (budget - live) / private,
+     at least 2, optionally capped by `independent-trips=K`;
+   * the period P = min(N - k, 1) * ceil(S / k) (N the trip count, S the body's span), written
+     `x - (x - 1)` as `adaptive-pitch` does: 0 when N <= k, else at most ceil(S/P) <= k trips
+     overlap.  With a literal bound c <= k of N, P = 0;
+   * the unit's peaks k * d (c * d), its live count k * private; C6 re-checks k * d_i <= cap_i
+     and the live budget (closed form: every call's contract is reserved over its whole window).
+
+   The span is free of the index, of sums and of the enclosing indices; the body releases what
+   it requests.  No listing checker compares two trips of one loop (CHECK_T15 F3), so each such
+   loop is reported as a `side condition:` line naming the proof. *)
+let independent_trips = ref false
+let trips_cap = ref max_int
+let trip_conditions : string list ref = ref []
+
 (* ---- loops inside segments (optimization `pack-loops`, design 4.6a) ----
 
    Off by default.  A loop is a barrier unless it can be placed as one segment item, as a
@@ -1173,7 +1258,11 @@ let with_more_facts ?(frames = true) ?(terms = []) (ge : Sysc_lin.form list) (k 
     let qg, qn = if !Sysc_lin.quantified = [] then ([], []) else Sysc_lin.instances !binders_in_scope in
     Sysc_lin.with_facts ~ge:qg ~ne:qn k))
 
-let pipeline ctx ~(budget : int option) (v : string) (lo : idx) (hi : idx) (seg : placed list) (span : int) : int option =
+(* What the pipeliner found: the pitch, whether no two trips conflict at any distance, and the
+   most trips whose peaks fit every service and the budget together (max_int: no bound). *)
+type piped = { pitch : int; free : bool; most : int }
+
+let pipeline ctx ~(budget : int option) (v : string) (lo : idx) (hi : idx) (seg : placed list) (span : int) : piped option =
   let arr = Array.of_list seg in
   let n = Array.length arr in
   if n = 0 || n > 256 || span <= 1
@@ -1261,7 +1350,11 @@ let pipeline ctx ~(budget : int option) (v : string) (lo : idx) (hi : idx) (seg 
     (* at most 512 trips superposed, or up to 8192 / body-size for a tiny body (the
        superposition is checked copy by copy, so its cost is copies times operations) *)
     let cap = max 512 (min 8192 (8192 / max 1 n)) in
-    let floor_p = if all_free then max 1 (ceil_div span cap) else max 1 (ceil_div span reach) in
+    (* `adaptive-pitch`: an `all_free` loop's copies are not superposed one by one (below), so
+       its pitch has no copy cap *)
+    let uncapped = !adaptive_pitch && all_free in
+    let floor_p = if uncapped then 1
+      else if all_free then max 1 (ceil_div span cap) else max 1 (ceil_div span reach) in
     let rec settle p =
       if all_free then p else
       let reach = ceil_div span p in
@@ -1284,7 +1377,9 @@ let pipeline ctx ~(budget : int option) (v : string) (lo : idx) (hi : idx) (seg 
              if pk > 0 && cap.(i) < max_int then Some (cap.(i) / pk) else None) (List.init M.n_services Fun.id)) in
     (* `actual-services` changes only what a call is charged (its callee's use, not its
        contract); overlapping trips are charged ceil(S/P) peaks in either mode *)
-    let p = if most = max_int then p else max p (ceil_div span (max 1 most)) in
+    (* `adaptive-pitch=K` bounds the trips in flight too: P >= ceil(S/K) (max_int without K) *)
+    let most_k = min most !adaptive_cap in
+    let p = if most_k = max_int then p else max p (ceil_div span (max 1 most_k)) in
     let step = max 1 (span / 64) in
     let fits_at p = prof "pipeline fits" (fun () -> loads_fit cap ~budget (superposed seg p span)) in
     (* the least fitting period: coarse steps, then a bisection between the last period that
@@ -1295,7 +1390,14 @@ let pipeline ctx ~(budget : int option) (v : string) (lo : idx) (hi : idx) (seg 
     let rec fit prev p = if p >= span then None
       else if fits_at p then Some (match prev with Some q -> bisect q p | None -> p)
       else fit (Some p) (settle (p + step)) in
-    fit None p
+    let found =
+      if uncapped then
+        (* trips with no conflicts at period P overlap at most ceil(S/P) at any instant, each
+           within its peak, and P >= ceil(S/most) keeps that product within every service and
+           the budget: the superposed load fits without a copy-by-copy walk *)
+        (if p >= span then None else Some p)
+      else fit None p in
+    Option.map (fun p -> { pitch = p; free = all_free; most }) found
   end
 
 
@@ -1628,6 +1730,145 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
     (match !live with Some l -> live_offset := saved + l | None -> unit_live_peak := None);
     let r = schedule ctx ~budget ~live0 base body in
     live_offset := saved; r in
+  (* `independent-trips` (see `independent_trips`): the period and the total of a loop whose body
+     is only barrier calls with trips proved disjoint, or None (the loop stays serial).  Called
+     after the body was scheduled (`last_body` is the body's). *)
+  let independent_loop v lo hi (body : prog) (trip : idx) (live_after : int option) : (idx * idx) option =
+    let trace m = if Sys.getenv_opt "SYSC_TRIPS_TRACE" <> None then
+        Printf.eprintf "[independent] %s: loop %s < %s: %s\n%!" !current_unit v (pp (count_bound lo hi)) m in
+    let no m = trace m; None in
+    let calls = List.filter (fun p -> p <> Skip) (items body) in
+    let calls = List.filter_map (function Call (name, args) -> Some (name, args) | _ -> None) calls
+                |> fun cs -> if List.length cs = List.length (List.filter (fun p -> p <> Skip) (items body)) then cs else [] in
+    let binders = List.map (fun (w, _, _) -> w) !enclosing_loops in
+    let count = count_bound lo hi in
+    let rec has_sum (e : idx) = match e with
+      | Sum _ -> true
+      | Lit _ | Var _ -> false
+      | Add (a, b) | Sub (a, b) | Mul (a, b) | Div (a, b) | Mod (a, b) | Pow (a, b) -> has_sum a || has_sum b
+      | Arr (_, a) | TableMax (_, a) -> has_sum a
+      | _ -> true in
+    if calls = [] then None
+    else if fst !last_body <> List.length calls || snd !last_body <> [] then no "the body is not only barrier calls"
+    else if List.mem v (expr_vars lo @ expr_vars hi) then no "the bounds read the index"
+    else if live_after <> Some 0 then no "the body changes the live count"
+    else if List.mem v (expr_vars trip) || has_sum trip then no "the trip span reads the index or a sum"
+    else if List.exists (fun w -> List.mem w (expr_vars trip @ expr_vars count)) binders then
+      no "the trip span or count reads an enclosing index"
+    else
+    let cap = capacity_of ctx.m in
+    let facts = List.map (fun (name, args) ->
+        match Hashtbl.find_opt footprints name, Hashtbl.find_opt ctx.formals name,
+              Hashtbl.find_opt contract_services name, private_bound ctx name args with
+        | Some (Some fps), Some fs, Some d, Some s
+          when List.length fs = List.length args && Array.for_all2 ( <= ) d cap ->
+            Some (fps, List.combine fs args, d, s)
+        | _ -> None) calls in
+    if List.mem None facts then no "a call has no footprint, contract within the machine or private bound" else
+    let facts = List.filter_map Fun.id facts in
+    let d = Array.init M.n_services (fun i -> List.fold_left (fun m (_, _, d, _) -> max m d.(i)) 0 facts) in
+    let priv = List.fold_left (fun m (_, _, _, s) -> max m s) 0 facts in
+    let room = inner_budget () in
+    let k = List.fold_left min !trips_cap
+        (List.filter_map (fun i -> if d.(i) > 0 && cap.(i) < max_int then Some (cap.(i) / d.(i)) else None)
+           (List.init M.n_services Fun.id)
+         @ (if priv = 0 then [] else [ (match room with Some r -> r / priv | None -> 0) ])) in
+    if k < 2 then no (Printf.sprintf "at most %d trip at once" k) else
+    let n_entries = List.fold_left (fun a (fps, _, _, _) -> a + List.length fps) 0 facts in
+    if n_entries > 512 then no (Printf.sprintf "%d footprint entries" n_entries) else
+    (* the two trips, at the index advanced by 1 + e (e a fresh natural), both existing *)
+    let w = Var "rv_pipetrip" and e = Var "rv_pipedist" in
+    let dist = Add (e, Lit 1) in
+    let at dd = [ (v, fold (Add (Add (lo, w), dd))) ] in
+    let exists = [ Sysc_lin.fsub (Sysc_lin.below_form hi)
+                     (Sysc_lin.fadd (Sysc_lin.form_of (fold (Add (Add (lo, w), dist)))) ([], 1)) ]
+                 @ Sysc_lin.choice_facts lo @ Sysc_lin.choice_facts hi in
+    let entries dd = List.concat_map (fun (fps, sub, _, _) ->
+        let sub = List.map (fun (f, a) -> (f, fold (subst_idx dd a))) sub in
+        let inst e = fold (subst_idx sub e) in
+        List.map (fun f -> (f.fspace, f.fwrite, inst f.fbase, inst f.flen,
+                            List.map (fun (h, l) -> (inst h, inst l)) f.fguard)) fps) facts in
+    let t0 = Unix.gettimeofday () in
+    let free = with_more_facts ~terms:[ fold (Add (lo, w)); fold (Add (Add (lo, w), dist)) ] exists @@ fun () ->
+      Sysc_lin.with_fact_atoms @@ fun () ->
+      let a = entries (at (Lit 0)) and b = entries (at dist) in
+      let ge x y = Sysc_lin.provable_ge (Sysc_lin.fsub (Sysc_lin.form_of x) (Sysc_lin.form_of y)) in
+      let apart_now (_, _, ba, la, _) (_, _, bb, lb, _) =
+        lit la = Some 0 || lit lb = Some 0
+        || (match lit la, lit lb with
+            | Some x, Some y -> not (Sysc_lin.may_overlap (Sysc_lin.span_of ba (Lit x)) (Sysc_lin.span_of bb (Lit y)))
+            | _ -> false)
+        || ge bb (fold (Add (ba, la))) || ge ba (fold (Add (bb, lb))) in
+      (* an entry's accesses happen only where its loops run: hi > lo for each of its guards, read
+         as `loop_at` reads a loop's range (a presence `1 - (1 - x)` runs only when x >= 1, and
+         `1 - (1 - (1 - y))` only when y = 0; otherwise hi does not truncate there) *)
+      let guard_facts (h, l) =
+        let below = Sysc_lin.fadd (Sysc_lin.fsub (Sysc_lin.below_form h) (Sysc_lin.form_of l)) ([], -1) in
+        below :: (match fold l, fold h with
+          | Lit 0, Sub (Lit 1, Sub (Lit 1, Sub (Lit 1, y))) -> [ Sysc_lin.fneg (Sysc_lin.form_of y) ]
+          | Lit 0, Sub (Lit 1, Sub (Lit 1, x)) -> [ Sysc_lin.fadd (Sysc_lin.form_of x) ([], -1) ]
+          | _ -> []) in
+      let apart ((_, _, _, _, gx) as x) ((_, _, _, _, gy) as y) =
+        apart_now x y
+        || ((gx <> [] || gy <> [])
+            && Sysc_lin.with_facts ~ge:(List.concat_map guard_facts (gx @ gy))
+                 (fun () -> apart_now x y)) in
+      let conflicting ((sa, wa, _, _, _) as x) ((sb, wb, _, _, _) as y) =
+        not (sa <> sb || not (wa || wb) || apart x y) in
+      let report x y =
+        trace (Printf.sprintf "not proved apart: %s [%s, +%s) and [%s, +%s)" (let (s, _, _, _, _) = x in s)
+                 (pp (let (_, _, b, _, _) = x in b)) (pp (let (_, _, _, l, _) = x in l))
+                 (pp (let (_, _, b, _, _) = y in b)) (pp (let (_, _, _, l, _) = y in l)));
+        let pg g = String.concat ", " (List.map (fun (h, l) -> pp l ^ " < " ^ pp h) g) in
+        trace (Printf.sprintf "  guards [%s] and [%s]" (pg (let (_, _, _, _, g) = x in g)) (pg (let (_, _, _, _, g) = y in g)));
+        if Sys.getenv_opt "SYSC_TRIPS_TRACE" = Some "2" then begin
+          let pf ((t, c) : Sysc_lin.form) =
+            String.concat " + " (List.map (fun (a, k) -> Printf.sprintf "%d*%s" k a) t) ^ Printf.sprintf " + %d" c in
+          let (_, _, ba, la, _) = x and (_, _, bb, lb, _) = y in
+          Printf.eprintf "  goal1: %s >= 0\n  goal2: %s >= 0\n%!"
+            (pf (Sysc_lin.fsub (Sysc_lin.form_of bb) (Sysc_lin.form_of (fold (Add (ba, la))))))
+            (pf (Sysc_lin.fsub (Sysc_lin.form_of ba) (Sysc_lin.form_of (fold (Add (bb, lb))))));
+          List.iter (fun f -> Printf.eprintf "  fact: %s >= 0\n" (pf f)) !Sysc_lin.facts_ge
+        end in
+      (* the same entry of the two trips first (a shared operand fails there at once), then
+         every pair *)
+      let diagonal = List.length a = List.length b
+                     && List.for_all2 (fun x y -> not (conflicting x y) || (report x y; false)) a b in
+      diagonal && List.for_all (fun x -> List.for_all (fun y ->
+        not (conflicting x y) || (report x y; false)) b) a in
+    trace (Printf.sprintf "independence %s (%d footprint entries, %.1f s)"
+             (if free then "proved" else "not proved") n_entries (Unix.gettimeofday () -. t0));
+    if not free then None else
+    (* a literal bound of the count, when one exists *)
+    let c = match lit count with Some c -> Some c | None -> Sysc_ir.upper count in
+    let k, period = match c with
+      | Some c when c <= k -> (c, Lit 0)
+      | _ ->
+          let x = fold (Sub (count, Lit k)) in
+          (k, fold (Mul (Sub (x, Sub (x, Lit 1)), Div (Add (trip, Lit (k - 1)), Lit k)))) in
+    if S.declared_step v period then no "the period would read as a declared step" else begin
+      (* C6, closed form: k calls' contracts at once within every service, and k calls' private
+         ancillas within the room the enclosing scopes leave *)
+      Array.iteri (fun i x ->
+        if x > 0 && cap.(i) < max_int && k * x > cap.(i) then
+          refuse "C6: %s load %d of %d independent trips exceeds the machine's %d"
+            M.service_names.(i) (k * x) k cap.(i)) d;
+      (match room with
+       | Some r when k * priv > r ->
+           refuse "C6: %d private ancillas of %d independent trips exceed the room %d" (k * priv) k r
+       | _ -> ());
+      incr c6_checked;
+      Array.iteri (fun i x -> unit_peaks.(i) <- max unit_peaks.(i) (k * x)) d;
+      if priv > 0 then note_peak (Option.map (fun l -> l + k * priv) !live);
+      trace (Printf.sprintf "every %s, up to %d trips at once (contract %s, private %d, room %s)" (pp period) k
+               (String.concat " " (Array.to_list (Array.mapi (fun i x -> Printf.sprintf "%s=%d/%d" M.service_names.(i) x cap.(i)) d)))
+               priv (match room with Some r -> string_of_int r | None -> "none"));
+      trip_conditions := Printf.sprintf "%s: the trips of the loop over `%s` (calls %s) touch disjoint cells at every distance, \
+                                         proved by P6 (independent-trips); up to %d at once"
+          !current_unit v (String.concat ", " (List.sort_uniq compare (List.map fst calls))) k :: !trip_conditions;
+      let total = fold (Add (Mul (Sub (count, Lit 1), period), Mul (Sub (Lit 1, Sub (Lit 1, count)), trip))) in
+      Some (period, total)
+    end in
   (* A loop scheduled from `at`: its listing, its total span, and the live count its body
      leaves (relative to its entry). *)
   let loop_at (at : idx) v lo hi body : string * S.prog * idx * int option =
@@ -1645,7 +1886,7 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
       @ Sysc_lin.choice_facts lo @ Sysc_lin.choice_facts hi in
     let saved_pipelined = !pipelined_inside in
     pipelined_inside := [];
-    let b, finish, live_after =
+    let b, finish, live_after = with_enclosing v lo hi @@ fun () ->
       if range = [] then nested ctx ~budget:(inner_budget ()) ~live0:(Some 0) at body
       else with_more_facts ~frames:false ~terms:[ Var v ] range (fun () ->
         nested ctx ~budget:(inner_budget ()) ~live0:(Some 0) at body) in
@@ -1669,8 +1910,13 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
       | (0, [ seg ]) when single -> Some seg
       | _ -> None);
     if piped <> None then pipelined_inside := expr_vars lo @ expr_vars hi @ !pipelined_inside;
+    let indep = if !independent_trips && piped = None && not clocked && not single
+      then independent_loop v lo hi body (span_bound span) live_after else None in
     match piped with
-    | Some (p, s, seg) ->
+    | Some (pd, s, seg) when not (!adaptive_pitch && pd.free) ->
+        if !adaptive_pitch && Sys.getenv_opt "SYSC_ADAPTIVE_TRACE" = Some "1" then
+          Printf.eprintf "[adaptive] loop %s: trips conflict, P=%d kept\n%!" v pd.pitch;
+        let p = pd.pitch in
         (* the superposed trips, re-checked; their peaks are the unit's *)
         let sup = superposed seg p s in
         c6_segment (capacity_of ctx.m)
@@ -1686,6 +1932,97 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
         let n = count_bound lo hi in
         let total = fold (Add (Mul (Sub (n, Lit 1), Lit p), Mul (Sub (Lit 1, Sub (Lit 1, n)), Lit s))) in
         ("pipelined loop " ^ v, S.ForRange (v, lo, hi, Lit p, b), total, live_after)
+    | Some (pd, s, seg) ->
+        (* `adaptive-pitch` on a loop whose trips conflict at no distance (see `adaptive_pitch`) *)
+        let p = pd.pitch in
+        let cap = capacity_of ctx.m and budget = inner_budget () in
+        let one = superposed seg s s in
+        let peaks = trip_peaks one in
+        let live_peak = List.fold_left (fun (l, m) (_, x) -> let l = l + x in (l, max m l)) (0, 0)
+            (List.sort compare (List.filter_map (fun (t, _, _, dl) -> if dl <> 0 then Some (t, dl) else None) one)) |> snd in
+        let n = count_bound lo hi in
+        (* k trips at once: C6 on k times one trip's profile (O(operations), no copies), and
+           the unit's peaks and live count as the VM charges them *)
+        let together k =
+          c6_segment cap ~budget:(Option.map (fun b -> (b, 0)) budget)
+            (List.map (fun (t, dur, d, dl) -> (t, dur, Array.map (fun x -> k * x) d, k * dl)) one);
+          Array.iteri (fun i x -> unit_peaks.(i) <- max unit_peaks.(i) (k * x)) peaks;
+          if live_peak > 0 then note_peak (Option.map (fun l -> l + k * live_peak) !live) in
+        (* trips at pitch p, as the pipeliner placed them: copy by copy while that is cheap,
+           else the closed form ceil(S/p) * peak (an upper bound of the superposed load) *)
+        let at_pitch () =
+          let overlap = (s + p - 1) / p in
+          if (overlap + 1) * List.length seg <= 65536 then begin
+            let sup = superposed seg p s in
+            c6_segment cap ~budget:(Option.map (fun b -> (b, 0)) budget) sup;
+            reset_segment ();
+            List.iter (fun (t, dur, d, _) -> if dur > 0 then commit d t dur) sup;
+            Array.iteri (fun i x -> unit_peaks.(i) <- max unit_peaks.(i) x) (segment_peaks ());
+            reset_segment ()
+          end else begin
+            Array.iteri (fun i x ->
+              if overlap * x > cap.(i) then
+                refuse "C6: %s load %d of %d overlapping trips exceeds the machine's %d"
+                  M.service_names.(i) (overlap * x) overlap cap.(i)) peaks;
+            (match budget with
+             | Some bd when overlap * live_peak > bd ->
+                 refuse "C6: %d live ancillas of %d overlapping trips exceed the budget %d" (overlap * live_peak) overlap bd
+             | _ -> ());
+            incr c6_checked
+          end;
+          Array.iteri (fun i x -> unit_peaks.(i) <- max unit_peaks.(i) (overlap * x)) peaks;
+          (* the overlapping trips' private ancillas, all held at once (CHECK_T15 F2) *)
+          if live_peak > 0 then note_peak (Option.map (fun l -> l + overlap * live_peak) !live) in
+        let today () =
+          at_pitch ();
+          let total = fold (Add (Mul (Sub (n, Lit 1), Lit p), Mul (Sub (Lit 1, Sub (Lit 1, n)), Lit s))) in
+          ("pipelined loop " ^ v, S.ForRange (v, lo, hi, Lit p, b), total, live_after) in
+        let most = min pd.most !adaptive_cap in
+        let trace m = if Sys.getenv_opt "SYSC_ADAPTIVE_TRACE" = Some "1" then
+            Printf.eprintf "[adaptive] loop %s < %s: S=%d P=%d B=%d: %s\n%!" v (pp n) s p most m in
+        let today () = trace "keeps P"; today () in
+        if live_peak > 0 && budget = None then today ()
+        else if most = max_int then begin
+          (* no trip holds a capacity-limited service or a budgeted ancilla: every trip at
+             once, at no load of a limited service *)
+          trace "no limited service: every trip at once";
+          let total = fold (Mul (Sub (Lit 1, Sub (Lit 1, n)), Lit s)) in
+          ("pipelined loop " ^ v, S.ForRange (v, lo, hi, Lit 0, b), total, live_after)
+        end else begin
+          (* a bound of the count free of the enclosing indices (innermost first) *)
+          let bound = List.fold_left (fun acc (w, l, h) -> match acc with
+              | Some e -> Gexpr.bound_over ~v:w ~lo:l ~hi:h e
+              | None -> None) (Some n) !enclosing_loops in
+          let bound = Option.map fold bound in
+          let binders = v :: List.map (fun (w, _, _) -> w) !enclosing_loops in
+          (* a literal bound: presences at most 1, `x % m` at most m - 1, `a - b` at most a *)
+          let literal nb = match lit nb with Some k -> Some k | None -> Sysc_ir.upper nb in
+          match bound with
+          | Some nb when (match literal nb with Some k -> k <= most | None -> false) ->
+              let k = Option.get (literal nb) in
+              trace (Printf.sprintf "every trip at once (at most %d)" k);
+              together k;
+              let total = fold (Mul (Sub (Lit 1, Sub (Lit 1, n)), Lit s)) in
+              ("pipelined loop " ^ v, S.ForRange (v, lo, hi, Lit 0, b), total, live_after)
+          | Some nb when literal nb = None
+                         && not (List.exists (fun w -> List.mem w binders) (expr_vars nb)) ->
+              (* min(N - B, 1) * p: 0 where N <= B, p elsewhere *)
+              let x = fold (Sub (nb, Lit most)) in
+              let period = fold (Mul (Sub (x, Sub (x, Lit 1)), Lit p)) in
+              if S.declared_step v period then today ()
+              else begin
+                trace ("period " ^ pp period);
+                together most;
+                at_pitch ();
+                let total = fold (Add (Mul (Sub (n, Lit 1), period), Mul (Sub (Lit 1, Sub (Lit 1, n)), Lit s))) in
+                ("pipelined loop " ^ v, S.ForRange (v, lo, hi, period, b), total, live_after)
+              end
+          | _ -> today ()
+        end
+    | None when indep <> None ->
+        let period, total = Option.get indep in
+        pipelined_inside := expr_vars lo @ expr_vars hi @ !pipelined_inside;
+        ("independent loop " ^ v, S.ForRange (v, lo, hi, period, b), total, live_after)
     | None ->
         let trip = span_bound span in
         if clocked && not single then begin
@@ -1826,7 +2163,8 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
            as the arm its position selects, read from a derived table of arm spans; the
            loop lasts their sum. *)
         flush ();
-        let b, _, _ = nested ctx ~budget:(inner_budget ()) ~live0:(Some 0) !base body in
+        let b, _, _ = with_enclosing v lo hi (fun () ->
+            nested ctx ~budget:(inner_budget ()) ~live0:(Some 0) !base body) in
         let step = Option.get (declared_step ctx v body) in
         let w = fresh_sum "rv_step" in
         let total = Sum (w, count_bound lo hi, fold (subst_idx [ v, Add (lo, Var w) ] step)) in

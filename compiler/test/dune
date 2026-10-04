@@ -1155,3 +1155,8 @@
  (name requires_defines)
  (modules requires_defines)
  (libraries formalrv_compile))
+
+(test
+ (name sysc_lin_fact_atoms)
+ (modules sysc_lin_fact_atoms)
+ (libraries formalrv_compile))

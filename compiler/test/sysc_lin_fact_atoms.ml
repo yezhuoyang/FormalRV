@@ -1,0 +1,56 @@
+(* Sysc_lin's product rules (`with_fact_atoms`: two exact linear forms multiplied out, a fact
+   times an atom, a truncated subtraction between its bounds), on the addresses of GE2021's
+   `gRunwayAdd` pieces (parallel_pieces.check.md finding B).
+
+   Trip p adds piece p: it reads A_p = [p*L + runBase, +L) and writes B_p = [outBase + p + p*L,
+   +L+1), L = pieceLen, for p < Q = (q62 + gSep - 1)/gSep.  Two trips w and w + 1 + e (e a fresh
+   natural) are compared under the unit's requires and both trips' existence, w + e + 2 <= Q, as
+   `Sysc_schedule`'s `independent-trips` compares them.  The cross pair A_{w+1+e} against B_w
+   needs the existence fact times the atom L (Q*L >= (w + e + 2)*L), which no other rule
+   supplies.  Controls: without the rule the cross pair is not proved; pieces of stride L - 1
+   (one block shared) are not separated; without the clause runBase + Q*L <= outBase the cross
+   pair is not proved. *)
+open Formalrv_compile
+
+let requires =
+  "0 < gSep \xe2\x88\xa7 0 < q62 \xe2\x88\xa7 0 < pieceLen \xe2\x88\xa7 \
+   runBase + (q62 + gSep - 1)/gSep*pieceLen \xe2\x89\xa4 outBase \xe2\x88\xa7 \
+   outBase + (q62 + gSep - 1)/gSep*(pieceLen + 1) \xe2\x89\xa4 dim"
+let without_clause =
+  "0 < gSep \xe2\x88\xa7 0 < q62 \xe2\x88\xa7 0 < pieceLen \xe2\x88\xa7 \
+   outBase + (q62 + gSep - 1)/gSep*(pieceLen + 1) \xe2\x89\xa4 dim"
+let exists = "w + (e + 1) + 1 \xe2\x89\xa4 (q62 + gSep - 1)/gSep"
+
+let atom s = match Requires.parse_atom s with Some a -> a | None -> failwith ("unparsed: " ^ s)
+
+(* under the requires and the existence fact; with or without the product rules *)
+let holds ?(rule = true) ?(req = requires) (goal : string) : bool =
+  let ge, ne = Sysc_lin.facts_of_requires (Requires.parse (req ^ " \xe2\x88\xa7 " ^ exists)) in
+  Sysc_lin.with_facts ~ge ~ne (fun () ->
+    if rule then Sysc_lin.with_fact_atoms (fun () -> Sysc_lin.known_atom (atom goal))
+    else Sysc_lin.known_atom (atom goal))
+
+(* trip w's piece ends at or below trip q's (q = w + (e + 1)) *)
+let a_a = "w*pieceLen + runBase + pieceLen \xe2\x89\xa4 (w + (e + 1))*pieceLen + runBase"
+let b_b = "outBase + w + w*pieceLen + pieceLen + 1 \xe2\x89\xa4 outBase + (w + (e + 1)) + (w + (e + 1))*pieceLen"
+let aq_bw = "(w + (e + 1))*pieceLen + runBase + pieceLen \xe2\x89\xa4 outBase + w + w*pieceLen"
+let aw_bq = "w*pieceLen + runBase + pieceLen \xe2\x89\xa4 outBase + (w + (e + 1)) + (w + (e + 1))*pieceLen"
+(* the mutant: pieces of stride L - 1 share a block *)
+let overlap = "w*(pieceLen - 1) + runBase + pieceLen \xe2\x89\xa4 (w + (e + 1))*(pieceLen - 1) + runBase"
+
+let check name want got =
+  Printf.printf "%-62s %s\n" name (if got then "proved" else "not proved");
+  if got <> want then (Printf.printf "FAIL: %s\n" name; exit 1)
+
+let () =
+  check "A_w before A_{w+1+e}" true (holds a_a);
+  check "B_w before B_{w+1+e}" true (holds b_b);
+  check "A_{w+1+e} before B_w (existence fact times pieceLen)" true (holds aq_bw);
+  check "A_w before B_{w+1+e}" true (holds aw_bq);
+  check "control: A_{w+1+e} before B_w without the product rules" false (holds ~rule:false aq_bw);
+  check "control: pieces of stride pieceLen - 1 apart" false (holds overlap);
+  check "control: A_{w+1+e} before B_w without runBase + Q*L <= outBase" false
+    (holds ~req:without_clause aq_bw);
+  (* the rule is scoped: off again after `with_fact_atoms` *)
+  check "control: the rule is off after its scope" false (holds ~rule:false aq_bw);
+  print_endline "sysc_lin_fact_atoms: all checks passed"

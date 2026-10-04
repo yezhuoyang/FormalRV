@@ -254,6 +254,38 @@ let two_facts (fs : form list) (f : form) : bool =
   let once = step f in
   List.exists nonneg once || List.exists (fun f' -> List.exists nonneg (step f')) once
 
+(* ---- a fact times an atom (off unless a caller asks, `with_fact_atoms`) ----
+   Atoms denote naturals, so a nonnegative fact g times an atom x is nonnegative:
+   x*g = sum k*(x*a) + c*x, over the product atoms `exact` names x*a.  When the rules above do
+   not certify f, every linear fact (no product atom) times every factor of a product atom of f
+   joins the facts, and two facts or a Farkas certificate are sought (a certificate is
+   re-checked by `leaf_holds`).  `p*pieceLen + runBase` against `outBase + w + w*pieceLen` needs
+   the trip-existence fact times `pieceLen`, which no other rule supplies (the quotient lemmas
+   multiply only facts that read a quotient's own lemma).  `Sysc_prove` has the same rule for
+   the listing's spans. *)
+let fact_atoms = ref false
+(* the truncated subtractions kept as atoms while the rule is on: `(a - b)` -> (a, b) *)
+let monus_atoms : (string, idx * idx) Hashtbl.t = Hashtbl.create 64
+let monus_forms : (string -> form list) ref = ref (fun _ -> [])
+let times_atom (x : string) ((t, c) : form) : form =
+  let tx = List.fold_left (fun acc (a, k) -> merge acc [ (prod_atom x a, k) ]) [] t in
+  ((if c = 0 then tx else merge tx [ (x, c) ]), 0)
+let product_rule (fs : form list) (f : form) : bool =
+  let factors = List.sort_uniq compare (List.concat_map (fun (a, _) ->
+      match Hashtbl.find_opt prod_atoms a with Some (x, y) -> [ x; y ] | None -> []) (fst f)) in
+  let linear = List.filter (fun ((t, _) : form) ->
+      t <> [] && List.for_all (fun (a, _) -> not (Hashtbl.mem prod_atoms a)) t) fs in
+  factors <> [] && List.length factors <= 16 && linear <> [] &&
+  (* a monus atom m = (a - b) lies between a - b and a: m <= a, m >= a - b (naturals) *)
+  let monus = List.sort_uniq compare (List.filter (Hashtbl.mem monus_atoms)
+      (List.concat_map (fun ((t, _) : form) -> List.concat_map (fun (a, _) ->
+         a :: (match Hashtbl.find_opt prod_atoms a with Some (x, y) -> [ x; y ] | None -> [])) t) (f :: fs))) in
+  let monus = if List.length monus > 64 then [] else List.concat_map !monus_forms monus in
+  let linear = linear @ List.filter (fun ((t, _) : form) ->
+      List.for_all (fun (a, _) -> not (Hashtbl.mem prod_atoms a)) t) monus in
+  (let pool = fs @ monus @ List.concat_map (fun x -> List.map (times_atom x) linear) factors in
+   two_facts pool f || farkas (relevant pool f) f)
+
 (* the certificates over lemmas, per fact context (a form with no extra facts) *)
 let farkas_memo : (int * form, bool) Hashtbl.t = Hashtbl.create 4096
 let provable_ge ?(extra = []) (f : form) : bool =
@@ -270,6 +302,14 @@ let provable_ge ?(extra = []) (f : form) : bool =
         let x = decide () in
         if Hashtbl.length farkas_memo > 1_000_000 then Hashtbl.reset farkas_memo;
         Hashtbl.replace farkas_memo key x; x))
+  || (!fact_atoms && not !in_lemmas && product_rule fs f)
+
+(* `k` with the fact-times-atom rule on.  The fact generation moves on entry and on exit, so no
+   memo keyed by it (splits, separations, exact forms) carries an answer across the switch. *)
+let with_fact_atoms (k : unit -> 'a) : 'a =
+  let saved = !fact_atoms in
+  fact_atoms := true; incr facts_gen;
+  Fun.protect ~finally:(fun () -> fact_atoms := saved; incr facts_gen) k
 
 let with_facts ?(ge = []) ?(ne = []) (k : unit -> 'a) : 'a =
   if ge = [] && ne = [] then k () else begin
@@ -459,6 +499,7 @@ let rec exact (e : idx) : ((string * int) list * int) =
              Phys.replace fact_memo e (!facts_gen, r)
            end;
            r)
+  | _ when !fact_atoms -> exact_uncached e   (* products multiply out: not kept in the memo *)
   | _ ->
       match Phys.find_opt exact_memo e with
       | Some r -> r
@@ -486,13 +527,25 @@ and exact_uncached (e : idx) : ((string * int) list * int) =
       (match ta, ca, tb, cb with
        | [ xa ], 0, _, _ -> distribute xa (tb, cb)
        | _, _, [ yb ], 0 -> distribute yb (ta, ca)
+       | _ when !fact_atoms && ta <> [] && tb <> [] && List.length ta * List.length tb <= 64 ->
+           (* with the product rules on (`with_fact_atoms`): two exact linear forms multiply
+              out, (sum kx x + ca)(sum ky y + cb) = sum kx ky (x*y) + cb sum kx x + ca sum ky y
+              + ca cb, exact on the naturals since each factor is (`(L - 1)*(w + e + 1)` against
+              `(L - 1)*w`, two trips of one loop) *)
+           let pairs = List.concat_map (fun (x, kx) -> List.map (fun (y, ky) -> (prod x y, kx * ky)) tb) ta in
+           merge (merge pairs (List.map (fun (x, kx) -> (x, kx * cb)) ta))
+             (List.map (fun (y, ky) -> (y, ky * ca)) tb), ca * cb
        | _ -> [ ("(" ^ pp e ^ ")", 1) ], 0)
   | Sub (a, b) ->
       let ta, ca = exact a and tb, cb = exact b in
       let d = merge ta (List.map (fun (v, x) -> (v, - x)) tb) in
       if ca - cb >= 0 && List.for_all (fun (_, x) -> x >= 0) d then d, ca - cb
       else if has_facts () && provable_ge (d, ca - cb) then (incr fact_uses; (d, ca - cb))
-      else [ ("(" ^ pp e ^ ")", 1) ], 0
+      else begin
+        let k = "(" ^ pp e ^ ")" in
+        if !fact_atoms && not (Hashtbl.mem monus_atoms k) then Hashtbl.replace monus_atoms k (a, b);
+        [ (k, 1) ], 0
+      end
   | Div (a, b) ->
       let q = "(" ^ pp e ^ ")" in
       if not (Hashtbl.mem div_atoms q) then Hashtbl.replace div_atoms q (a, b);
@@ -566,6 +619,13 @@ let () = lemmas_ref := (fun (f : form) ->
           !facts_ge in
       by_atoms @ by_facts) linear in
   floors @ List.map snd linear @ products)
+
+let () = monus_forms := (fun k ->
+  match Hashtbl.find_opt monus_atoms k with
+  | None -> []
+  | Some (a, b) ->
+      let fa = exact a and fb = exact b and m = ([ (k, 1) ], 0) in
+      [ fsub fa m; fadd (fsub m fa) fb ])
 
 (* `a - b` never truncates, by the rule `exact` uses for a subtraction. *)
 let sub_is_exact (a : idx) (b : idx) : bool =
