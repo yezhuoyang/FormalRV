@@ -96,8 +96,11 @@ the OCaml once the listing is read as a `Unit`. -/
 /-- A listing unit at one point. -/
 inductive Unit (α : Type) where
   | op (a : α) (t d : ℕ)
+  /-- an ancilla band `[base, base + len)` the unit allocates at this point -/
+  | alloc (base len : ℕ)
   | seq (a b : Unit α)
-  | loop (n per : ℕ) (body : Unit α)
+  /-- `n` trips every `per`; trip `k`'s ancilla addresses are `k * stride` above trip 0's -/
+  | loop (n per stride : ℕ) (body : Unit α)
   | guard (taken : Bool) (body : Unit α)
   /-- a loop with a declared trip clock: trip `k` starts at the sum of the steps before it -/
   | clocked (n : ℕ) (step : ℕ → ℕ) (body : Unit α)
@@ -109,8 +112,9 @@ inductive Unit (α : Type) where
 duration; a call is one instance, of its span. -/
 def trace : Unit α → List (α × ℕ × ℕ)
   | .op a t d => [(a, t, d)]
+  | .alloc _ _ => []
   | .seq a b => trace a ++ trace b
-  | .loop n per b => (List.range n).flatMap (fun k => (trace b).map (fun x => (x.1, x.2.1 + k * per, x.2.2)))
+  | .loop n per _ b => (List.range n).flatMap (fun k => (trace b).map (fun x => (x.1, x.2.1 + k * per, x.2.2)))
   | .guard t b => if t then trace b else []
   | .clocked n step b =>
       (List.range n).flatMap (fun k => (trace b).map (fun x => (x.1, x.2.1 + ∑ j ∈ Finset.range k, step j, x.2.2)))
@@ -119,8 +123,9 @@ def trace : Unit α → List (α × ℕ × ℕ)
 /-- When every operation of the full execution ends (the callees' operations included). -/
 def ends : Unit α → List ℕ
   | .op _ t d => [t + d]
+  | .alloc _ _ => []
   | .seq a b => ends a ++ ends b
-  | .loop n per b => (List.range n).flatMap (fun k => (ends b).map (· + k * per))
+  | .loop n per _ b => (List.range n).flatMap (fun k => (ends b).map (· + k * per))
   | .guard t b => if t then ends b else []
   | .clocked n step b => (List.range n).flatMap (fun k => (ends b).map (· + ∑ j ∈ Finset.range k, step j))
   | .call _ t _ q => (ends q).map (t + ·)
@@ -128,8 +133,9 @@ def ends : Unit α → List ℕ
 /-- What K6 and L2 read: the operations, sequences, loops and guards. -/
 def toKeep : Unit α → Keep.Prog α
   | .op a _ _ => .op a
+  | .alloc _ _ => .seq []
   | .seq a b => .seq [toKeep a, toKeep b]
-  | .loop n _ b => .loop n (toKeep b)
+  | .loop n _ _ b => .loop n (toKeep b)
   | .guard t b => .guard t (toKeep b)
   | .clocked n _ b => .loop n (toKeep b)
   | .call a _ _ _ => .op a
@@ -137,17 +143,19 @@ def toKeep : Unit α → Keep.Prog α
 /-- What C6 spans reads: the times. -/
 def toSpans : Unit α → Spans.Prog
   | .op _ t d => .op t d
+  | .alloc _ _ => .skip
   | .seq a b => .seq (toSpans a) (toSpans b)
-  | .loop n per b => .loop n per (toSpans b)
+  | .loop n per _ b => .loop n per (toSpans b)
   | .guard t b => if t then toSpans b else .skip
   | .clocked n step b => .clocked n step (fun _ => toSpans b)
   | .call _ t s q => .call t s (toSpans q)
 
 theorem kinds_eq : (u : Unit α) → (trace u).map (·.1) = Keep.run (toKeep u)
   | .op a t d => by simp [trace, toKeep, Keep.run]
+  | .alloc _ _ => by simp [trace, toKeep, Keep.run, Keep.runs]
   | .seq a b => by
       simp only [trace, toKeep, List.map_append, kinds_eq a, kinds_eq b, Keep.run, Keep.runs, List.append_nil]
-  | .loop n per b => by
+  | .loop n per _ b => by
       simp only [trace, toKeep, Keep.run, List.map_flatMap, List.map_map]
       have h : (fun k => List.map ((·.1) ∘ fun (x : α × ℕ × ℕ) => (x.1, x.2.1 + k * per, x.2.2)) (trace b))
           = fun _ => Keep.run (toKeep b) := by
@@ -170,25 +178,27 @@ theorem kinds_eq : (u : Unit α) → (trace u).map (·.1) = Keep.run (toKeep u)
 
 theorem ends_eq : (u : Unit α) → ends u = Spans.ends (toSpans u)
   | .op a t d => by simp [ends, toSpans, Spans.ends]
+  | .alloc _ _ => by simp [ends, toSpans, Spans.ends]
   | .seq a b => by simp only [ends, toSpans, Spans.ends, ends_eq a, ends_eq b]
-  | .loop n per b => by simp only [ends, toSpans, Spans.ends, ends_eq b]
+  | .loop n per _ b => by simp only [ends, toSpans, Spans.ends, ends_eq b]
   | .guard t b => by cases t <;> simp [ends, toSpans, Spans.ends, ends_eq b]
   | .clocked n step b => by simp only [ends, toSpans, Spans.ends, ends_eq b]
   | .call a t s q => by simp only [ends, toSpans, Spans.ends, ends_eq q]
 
 /-- Without calls, the full ends are the own trace's ends. -/
 def noCalls : Unit α → Bool
-  | .op _ _ _ => true
+  | .op _ _ _ | .alloc _ _ => true
   | .seq a b => noCalls a && noCalls b
-  | .loop _ _ b | .guard _ b | .clocked _ _ b => noCalls b
+  | .loop _ _ _ b | .guard _ b | .clocked _ _ b => noCalls b
   | .call _ _ _ _ => false
 
 theorem trace_ends : (u : Unit α) → noCalls u = true → (trace u).map (fun x => x.2.1 + x.2.2) = ends u
   | .op a t d, _ => by simp [trace, ends]
+  | .alloc _ _, _ => by simp [trace, ends]
   | .seq a b, h => by
       simp only [noCalls, Bool.and_eq_true] at h
       simp only [trace, ends, List.map_append, trace_ends a h.1, trace_ends b h.2]
-  | .loop n per b, h => by
+  | .loop n per _ b, h => by
       simp only [noCalls] at h
       simp only [trace, ends, List.map_flatMap, List.map_map]
       congr 1; funext k
@@ -204,19 +214,69 @@ theorem trace_ends : (u : Unit α) → noCalls u = true → (trace u).map (fun x
       rw [← trace_ends b h, List.map_map]
       congr 1; funext x; simp only [Function.comp]; omega
 
+/-- The ancilla bands the unit allocates at this point (its own; a callee's are in its frame). -/
+def bandsU : Unit α → List (ℕ × ℕ)
+  | .op _ _ _ => []
+  | .alloc b l => [(b, l)]
+  | .seq a b => bandsU a ++ bandsU b
+  | .loop n _ st b => (List.range n).flatMap (fun k => (bandsU b).map (fun x => (x.1 + k * st, x.2)))
+  | .guard t b => if t then bandsU b else []
+  | .clocked n _ b => (List.range n).flatMap (fun _ => bandsU b)
+  | .call _ _ _ _ => []
+
+/-- An allocation program moved up by `s` addresses. -/
+def shiftA : Allocation.Prog → ℕ → Allocation.Prog
+  | .alloc b l, s => .alloc (b + s) l
+  | .seq a b, s => .seq (shiftA a s) (shiftA b s)
+  | .loop n body, s => .loop n (fun k => shiftA (body k) s)
+
+theorem bands_shiftA : (p : Allocation.Prog) → (s : ℕ) →
+    Allocation.bands (shiftA p s) = (Allocation.bands p).map (fun x => (x.1 + s, x.2))
+  | .alloc b l, s => by simp [shiftA, Allocation.bands]
+  | .seq a b, s => by simp [shiftA, Allocation.bands, bands_shiftA a s, bands_shiftA b s]
+  | .loop n body, s => by
+      simp only [shiftA, Allocation.bands, List.map_flatMap]
+      congr 1; funext k; exact bands_shiftA (body k) s
+
+/-- No allocation. -/
+def emptyA : Allocation.Prog := .loop 0 (fun _ => .alloc 0 0)
+
+/-- What C5 reads: the bands, a loop's trips moved by their stride. -/
+def toAlloc : Unit α → Allocation.Prog
+  | .op _ _ _ => emptyA
+  | .alloc b l => .alloc b l
+  | .seq a b => .seq (toAlloc a) (toAlloc b)
+  | .loop n _ st b => .loop n (fun k => shiftA (toAlloc b) (k * st))
+  | .guard t b => if t then toAlloc b else emptyA
+  | .clocked n _ b => .loop n (fun _ => toAlloc b)
+  | .call _ _ _ _ => emptyA
+
+theorem bands_eq : (u : Unit α) → bandsU u = Allocation.bands (toAlloc u)
+  | .op _ _ _ => by simp [bandsU, toAlloc, emptyA, Allocation.bands]
+  | .alloc b l => by simp [bandsU, toAlloc, Allocation.bands]
+  | .seq a b => by simp [bandsU, toAlloc, Allocation.bands, bands_eq a, bands_eq b]
+  | .loop n _ st b => by
+      simp only [bandsU, toAlloc, Allocation.bands]
+      congr 1; funext k; rw [bands_shiftA, bands_eq b]
+  | .guard t b => by cases t <;> simp [bandsU, toAlloc, emptyA, Allocation.bands, bands_eq b]
+  | .clocked n _ b => by simp only [bandsU, toAlloc, Allocation.bands, bands_eq b]
+  | .call _ _ _ _ => by simp [bandsU, toAlloc, emptyA, Allocation.bands]
+
 /-- `resource_sound` for a unit read as a `Unit`: the kinds link and the span link are
-theorems; what remains a hypothesis is the timing and cells of each instance for C6
-dependences (`evOf`) and the ancilla bands for C5. -/
+theorems, and so is the band link (`bands_eq`, addresses affine in the trip index); what remains
+a hypothesis is the timing and cells of each instance for C6 dependences (`evOf`). -/
 theorem unit_resource_sound (A : Keep.Prog α) (u : Unit α) (demand : (α → Bool) → ℕ)
     (keys : List (α → Bool)) (span : ℕ) (evOf : α × ℕ × ℕ → Order.Ev C)
     (hkeep : Keep.Keeps A (toKeep u))
     (hdemand : ∀ key ∈ keys, demand key ≤ Census.census key (toKeep u))
     (hspans : Spans.Ok (toSpans u)) (hbound : Spans.bound (toSpans u) ≤ span)
-    (horder : Order.Check (fun _ => (0, 0)) ((trace u).map evOf)) :
+    (horder : Order.Check (fun _ => (0, 0)) ((trace u).map evOf))
+    {lo hi : ℕ} (hc5 : Allocation.Checked (toAlloc u) lo hi) :
     (∀ key ∈ keys, demand key ≤ (Keep.run A).countP key ∧ demand key ≤ ((trace u).map (·.1)).countP key)
     ∧ ((trace u).map evOf).Pairwise (fun a b => Order.Dep a b → a.fin ≤ b.start)
-    ∧ (∀ e ∈ ends u, e ≤ span) := by
-  refine ⟨fun key hk => ?_, Order.check_sound _ horder, fun x hx => ?_⟩
+    ∧ (∀ e ∈ ends u, e ≤ span)
+    ∧ (bandsU u).Pairwise Allocation.Disjoint := by
+  refine ⟨fun key hk => ?_, Order.check_sound _ horder, fun x hx => ?_, ?_⟩
   · have h1 := hdemand key hk
     have hA : Census.census key (toKeep u) = (Keep.run A).countP key := by
       rw [← Census.census_keeps key hkeep, Census.census_eq]
@@ -225,5 +285,6 @@ theorem unit_resource_sound (A : Keep.Prog α) (u : Unit α) (demand : (α → B
     exact ⟨hA ▸ h1, hL ▸ h1⟩
   · rw [ends_eq] at hx
     exact Spans.within_span _ span hspans hbound _ hx
+  · rw [bands_eq]; exact Allocation.bands_disjoint hc5
 
 end FormalRV.Compile.SysPasses.Chain
