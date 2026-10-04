@@ -92,6 +92,32 @@ let () =
          rep.Sysc_keep.ordered rep.Sysc_keep.not_compared (List.length rep.Sysc_keep.c6_open);
        exit 3
    | None -> ());
+  (* SYSC_REPLAY_TRIPS=1: the cross-trip dependence check (F32) on every unit, open items in full *)
+  if Sys.getenv_opt "SYSC_REPLAY_TRIPS" = Some "1" then begin
+    let dur = Sysc_keep.durations_of checked.Sysc.lmachine in
+    let tr = { Sysc_keep.trip_pairs = 0; trip_not_compared = 0; trip_open = [] } in
+    (* SYSC_TRIPS_MUTATE=1: a control, every literal loop period of 2 or more halved (trips
+       overlap that did not): the check must refuse wherever a conflict is then early *)
+    let rec halve (p : Sys_ast.prog) : Sys_ast.prog = match p with
+      | Sys_ast.ForRange (v, lo, hi, per, b) ->
+          let per = match Gexpr.fold per with Gexpr.Lit k when k >= 2 -> Gexpr.Lit (k / 2) | e -> e in
+          Sys_ast.ForRange (v, lo, hi, per, halve b)
+      | Sys_ast.Seq (a, b) -> Sys_ast.Seq (halve a, halve b)
+      | Sys_ast.Guard (g, b) -> Sys_ast.Guard (g, halve b)
+      | Sys_ast.Case (s, arms) -> Sys_ast.Case (s, List.map (fun (j, b) -> (j, halve b)) arms)
+      | p -> p in
+    let mutate = Sys.getenv_opt "SYSC_TRIPS_MUTATE" = Some "1" in
+    let file = if not mutate then file else
+      { file with Sys_ast.body = halve file.Sys_ast.body;
+                  gadgets = List.map (fun (g : Sys_ast.gadget) -> { g with Sys_ast.gbody = halve g.Sys_ast.gbody }) file.Sys_ast.gadgets } in
+    let t0 = Unix.gettimeofday () in
+    List.iter (fun (g : Sys_ast.gadget) -> Sysc_keep.c6_trips ~dur tr g.Sys_ast.gname g.Sys_ast.gbody) file.Sys_ast.gadgets;
+    Sysc_keep.c6_trips ~dur tr "program" file.Sys_ast.body;
+    Printf.printf "C6 trips: %d conflicting trip pairs compared, %d loops not compared, %d not proved, %.1f s\n" tr.Sysc_keep.trip_pairs
+      tr.Sysc_keep.trip_not_compared (List.length tr.Sysc_keep.trip_open) (Unix.gettimeofday () -. t0);
+    List.iteri (fun i m -> if i < 40 then print_endline ("C6 TRIP OPEN: " ^ m)) (List.rev tr.Sysc_keep.trip_open);
+    exit 3
+  end;
   (* SYSC_REPLAY_L1 / _L2 / _L3 = a,b: that listing check on these units only (partial: exit 3) *)
   (* `*`: every unit of the listing, the program included *)
   let all_units = "program" :: List.map (fun (g : Sys_ast.gadget) -> g.Sys_ast.gname) file.Sys_ast.gadgets in
