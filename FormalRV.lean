@@ -238,6 +238,7 @@ import FormalRV.Contract.Instances.CompilerIR
 import FormalRV.Compile.CanonicalProduct
 import FormalRV.Compile.CanonicalStabilizer
 import FormalRV.Compile.CodeInterpretation
+import FormalRV.Compile.SysPasses.All
 import FormalRV.Compile.ValidationAudit
 import FormalRV.Compile.ValidatedAdaptive
 import FormalRV.Compile.ValidatedSequence
