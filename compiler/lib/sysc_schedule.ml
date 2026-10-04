@@ -1612,8 +1612,18 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
           let at = fold (Add (!base, Lit t)) in
           S.map_indices (fun e ->
             if List.mem lp.lvar (expr_vars e) then clean (subst_idx [ (lp.lvar, at) ] e) else e) lp.lprog) in
-      let placed = Array.of_list (List.rev (List.rev_map (function
-        | SOp (o, f) -> place_op (o, f) | SCall pk -> place_call pk | SLoop lp -> place_loop lp) ops)) in
+      let n_timed = ref 0 and n_infos = ref 0 in
+      let tpos = ref [] and ipos = ref [] in
+      let added before now = let rec go l k = if l == before then k else match l with
+        | _ :: r -> go r (k + 1) | [] -> k in go now 0 in
+      let placed = prof "placement items" (fun () -> Array.of_list (List.rev (List.rev_map (fun it ->
+        let t0 = !timed and i0 = !infos in
+        let r = match it with
+          | SOp (o, f) -> place_op (o, f) | SCall pk -> place_call pk | SLoop lp -> place_loop lp in
+        n_timed := !n_timed + added t0 !timed; n_infos := !n_infos + added i0 !infos;
+        tpos := (!n_timed - 1) :: !tpos; ipos := (!n_infos - 1) :: !ipos;
+        r) ops))) in
+      let tpos = Array.of_list (List.rev !tpos) and ipos = Array.of_list (List.rev !ipos) in
       (* As late as possible (always on): a classical record operation (a parity or a decode)
          moves to the latest start that delays no later operation it depends with and keeps the
          segment's end and every service within the machine.  A read of records another unit
@@ -1652,14 +1662,17 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
         | SOp (RelA (_, n, _), _) -> - (Option.value ~default:0 (lit n))
         | _ -> 0 in
       let moved = ref false in
+      let tarr = Array.of_list (List.rev !timed) and iarr = Array.of_list (List.rev !infos) in
+      prof "placement late" (fun () ->
       for i = n_items - 1 downto 0 do
         if movable items.(i) then begin
           let dur = dur_of.(i) and t = start.(i) in
           let latest = ref (!finish - dur) in
+          prof "placement late scan" (fun () ->
           for j = i + 1 to n_items - 1 do
             if start.(j) - dur < !latest && conflict (Lazy.force acc_of.(i)) (Lazy.force acc_of.(j)) then
               latest := start.(j) - dur
-          done;
+          done);
           if !latest > t then begin
             let d = demand_of items.(i) and dl = live_delta items.(i) in
             (* a release held later keeps its ancillas live meanwhile, within the budget *)
@@ -1679,18 +1692,23 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
                 live_profile := add_range (add_range !live_profile t max_int (- dl)) t' max_int dl;
                 live_events := shift_first !live_events (fun (u, x) -> u = t && x = dl) (fun (_, x) -> (t', x))
               end;
-              timed := List.map (fun ((u, du, dd, dl) as e) -> if u = t && dd == d then (t', du, dd, dl) else e) !timed;
+              prof "placement late lists" @@ fun () ->
+              (* the item's own entries (one each for a movable item), by position *)
+              (let (u, du, dd, dl) = tarr.(tpos.(i)) in
+               if u = t && dd == d then tarr.(tpos.(i)) <- (t', du, dd, dl));
               let same it = match it, items.(i) with
                 | SOp (_, f1), SOp (_, f2) -> f1 == f2
                 | SLoop a, SLoop b -> a == b
                 | SCall a, SCall b -> a == b
                 | _ -> false in
-              infos := List.map (fun ((it, u, du, r, dd, dl) as e) ->
-                if same it && u = t && du = dur then (it, t', du, r, dd, dl) else e) !infos
+              let (it, u, du, r, dd, dl) = iarr.(ipos.(i)) in
+              if same it && u = t && du = dur then iarr.(ipos.(i)) <- (it, t', du, r, dd, dl)
             end
           end
         end
-      done;
+      done);
+      timed := List.rev (Array.to_list tarr);
+      infos := List.rev (Array.to_list iarr);
       ignore !moved;
       let placed = Array.to_list (Array.mapi (fun i (_, emit_at) -> emit_at start.(i)) placed) in
       Array.iteri (fun i v -> unit_peaks.(i) <- max unit_peaks.(i) v) (segment_peaks ());
