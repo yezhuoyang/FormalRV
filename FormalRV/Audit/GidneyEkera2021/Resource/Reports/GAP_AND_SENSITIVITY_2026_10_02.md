@@ -71,11 +71,10 @@ charge every operation; an omission is the paper's gap, a modelling choice of ou
 | `#` comments in the listing | none |
 | `scripts/check_audit_layout.py` | one failure, unrelated to this folder: `FormalRV/Examples/Shor/Shor_LP2.qppm` is missing for `FormalRV.Audit.CompilationApproximation_2026_09_05.StructuralNparHCorpus` |
 
-**The `.qec` in the audit folder is not the `.qec` behind this listing.** The installed `GE2021.qec`
-(1,042,200 bytes) is the plain lowering: T magic states, no AutoCCZ, no synthesized-rotation gadgets, no
-carried `requires`. The listing is compiled from the same `.qppm` with the optional passes of section 9,
-which give a 915,930-byte `.qec` with AutoCCZ states. The owner may want that `.qec` installed, so that the
-folder's stages chain.
+**The stages chain.** The installed `GE2021.qec` was until 2026-10-04 an older, plain lowering (T magic
+states, no AutoCCZ, no carried `requires`). formalrv-45 regenerated it with the recipe of section 9
+(f5e28e89, approved by the owner). It is now line-identical to the `.qec` this listing was compiled
+from, so `GE2021.qppm` → `GE2021.qec` → `GE2021.sysprog` reproduces from the audit folder.
 
 ## 3. Which paper number to compare against
 
