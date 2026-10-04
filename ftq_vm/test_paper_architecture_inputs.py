@@ -4,6 +4,7 @@ import unittest
 
 from scripts.audit_paper_architectures import PROFILES, ROOT, code_inventory, source_references
 from scripts.paper_factory_reference import ge2021_factory
+from scripts.program_sources import read_program
 
 
 class PaperArchitectureInputsTests(unittest.TestCase):
@@ -12,7 +13,7 @@ class PaperArchitectureInputsTests(unittest.TestCase):
             for key in ['legacy_qec', 'legacy_sysprog']:
                 self.assertFalse((ROOT / profile[key]).exists())
             for name in profile['qec_candidates']:
-                source = (ROOT / name).read_text(encoding='utf-8-sig')
+                source = read_program(ROOT / name).lstrip('\ufeff')
                 self.assertNotIn('#', source)
                 self.assertFalse(any(c['parameters'].replace(' ', '') == '9,1,3'
                                      for c in code_inventory(source)))

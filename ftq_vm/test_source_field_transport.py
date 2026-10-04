@@ -4,6 +4,7 @@ import unittest
 
 from ftq_vm.sysprog import VMError
 from ftq_vm import test_source_clock_transport as clock_audit
+from scripts.program_sources import read_program
 
 
 def caller_runtime(source, runtime):
@@ -19,7 +20,7 @@ class SourceFieldTransportTests(unittest.TestCase):
 
     def setUp(self):
         path = clock_audit.EXAMPLES / 'CallStorage/nested_return.sysprog'
-        self.source = path.read_text(encoding='utf-8')
+        self.source = read_program(path).replace('\r\n', '\n')
 
     def test_arbitrary_caller_allowance_preserves_implementation(self):
         original = self.execute(self.source)

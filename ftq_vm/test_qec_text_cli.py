@@ -1,6 +1,7 @@
 """Public direct-QEC command controls; never invoke the QPPM/R1 pipeline."""
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import tempfile
 import unittest
@@ -9,12 +10,39 @@ from ftq_vm.sysprog import execute, parse_source
 from scripts.program_sources import read_program
 
 ROOT = Path(__file__).resolve().parents[1]
-EXE = Path(os.environ.get('QEC_SYS', ROOT / 'compiler/_build_resource_review/default/bin/qec_sys.exe'))
 FIXTURE = ROOT / 'FormalRV/Examples/PaperExtraction'
+# A private dune build dir (never compiler/_build, which other sessions use); dune skips `_`-prefixed dirs.
+BUILD_DIR = Path(os.environ.get('QEC_SYS_BUILD_DIR', ROOT / 'compiler/_scratch/vmtest-qec_sys'))
+_EXE = []
 
 
-@unittest.skipUnless(EXE.exists(), 'build compiler/bin/qec_sys.exe and set QEC_SYS')
+def qec_sys():
+    """The qec_sys.exe of the current compiler sources: $QEC_SYS when set, otherwise built once per
+    session from compiler/ into BUILD_DIR (incremental across runs)."""
+    if not _EXE:
+        if os.environ.get('QEC_SYS'):
+            _EXE.append(Path(os.environ['QEC_SYS']))
+        else:
+            env = os.environ.copy()
+            if os.name == 'nt':
+                env['PATH'] = str(Path(os.environ.get('LOCALAPPDATA', '')) / 'opam/4.14.1/bin') + os.pathsep + env['PATH']
+            dune = shutil.which('dune', path=env['PATH'])
+            if not dune:
+                raise unittest.SkipTest('dune is required to build compiler/bin/qec_sys.exe (or set QEC_SYS)')
+            result = subprocess.run([dune, 'build', '--build-dir', str(BUILD_DIR), '-j', '2', 'bin/qec_sys.exe'],
+                                    cwd=ROOT / 'compiler', env=env, capture_output=True, text=True,
+                                    encoding='utf-8', timeout=900)
+            if result.returncode:
+                raise RuntimeError('qec_sys build failed:\n' + result.stderr[-2500:])
+            _EXE.append(BUILD_DIR / 'default/bin/qec_sys.exe')
+    return _EXE[0]
+
+
 class QecTextCliTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.exe = qec_sys()
+
     def invoke(self, source, machine=None, spec=None):
         with tempfile.TemporaryDirectory() as directory:
             base = Path(directory) / 'input'
@@ -26,7 +54,7 @@ class QecTextCliTests(unittest.TestCase):
             base.with_suffix('.sysspec').write_text(spec if spec is not None else default_spec, encoding='utf-8')
             target = base.with_suffix('.sysprog')
             target.write_text('EXISTING OUTPUT\n', encoding='utf-8')
-            result = subprocess.run([str(EXE), str(base.with_suffix('.qec')), '--machine',
+            result = subprocess.run([str(self.exe), str(base.with_suffix('.qec')), '--machine',
                                      str(base.with_suffix('.machine')), '--system-spec',
                                      str(base.with_suffix('.sysspec')), '-o', str(target)],
                                     capture_output=True, text=True, encoding='utf-8', timeout=90)

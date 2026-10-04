@@ -21,16 +21,39 @@ def caller_local(text):
                   text, flags=re.M)
 
 ROOT = Path(__file__).resolve().parents[1]
-BIN = ROOT / 'compiler/_build_three_paper_pipeline/default/bin'
-PREPARE = Path(os.environ.get('PREPARE_QEC_BIN', BIN / 'prepare_qec.exe'))
-SYSTEM = Path(os.environ.get('QEC_SYS', BIN / 'qec_sys.exe'))
 SOURCE = ROOT / 'compiler/test/fixtures/translation/LoopBorrowedMaintenance.qppm'
+# The public commands under test.  PREPARE_QEC_BIN / QEC_SYS name prebuilt binaries; otherwise
+# setUpClass builds the current compiler sources into a private temporary dune build directory
+# (the mechanism of test_multicode_layout), never into a shared or stale build directory.
+PREPARE = Path(os.environ['PREPARE_QEC_BIN']) if os.environ.get('PREPARE_QEC_BIN') else None
+SYSTEM = Path(os.environ['QEC_SYS']) if os.environ.get('QEC_SYS') else None
 
 
-@unittest.skipUnless(PREPARE.is_file() and SYSTEM.is_file(), 'build both public OCaml commands')
+def build_compiler_commands(build_dir):
+    """Build prepare_qec.exe and qec_sys.exe from the current compiler sources into `build_dir`."""
+    env = os.environ.copy()
+    if os.name == 'nt':
+        env['PATH'] = str(Path(os.environ['LOCALAPPDATA']) / 'opam/4.14.1/bin') + os.pathsep + env['PATH']
+    result = subprocess.run(['dune', 'build', '--build-dir', str(build_dir), '-j', '2',
+                             'bin/prepare_qec.exe', 'bin/qec_sys.exe'], cwd=ROOT / 'compiler', env=env,
+                            capture_output=True, text=True, encoding='utf-8', timeout=600)
+    if result.returncode:
+        raise RuntimeError(result.stderr[-2500:])
+    return build_dir / 'default/bin/prepare_qec.exe', build_dir / 'default/bin/qec_sys.exe'
+
+
 class BorrowedMaintenanceTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
+        global PREPARE, SYSTEM
+        if PREPARE is None or SYSTEM is None:
+            cls.tmp = tempfile.TemporaryDirectory(prefix='formalrv_borrowed_build_')
+            cls.addClassCleanup(cls.tmp.cleanup)
+            built = build_compiler_commands(Path(cls.tmp.name) / 'ocaml-build')
+            PREPARE, SYSTEM = PREPARE or built[0], SYSTEM or built[1]
+        for binary in (PREPARE, SYSTEM):
+            if not binary.is_file():
+                raise RuntimeError(f'missing compiler command {binary}')
         cls.native_executable = build()
 
     def test_exact_small_nonlinear_address_partitions(self):

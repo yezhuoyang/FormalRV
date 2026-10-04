@@ -93,9 +93,8 @@ class ScalableResourcesTests(unittest.TestCase):
         self.assertEqual(result['lower_bound_evidence']['service_time_ns']['max_parallel_gates'], 8704)
 
     def test_small_parallel_routing_bundle_regression(self):
-        from ftq_vm.test_qec_text_cli import EXE
-        if not EXE.exists():
-            self.skipTest('build qec_sys.exe first')
+        from ftq_vm.test_qec_text_cli import qec_sys
+        EXE = qec_sys()
         base = ROOT / 'FormalRV/Examples/ScalableResourceBounds/parallel'
         with tempfile.TemporaryDirectory() as directory:
             target = Path(directory) / 'parallel.sysprog'

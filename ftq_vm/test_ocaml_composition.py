@@ -8,6 +8,7 @@ from ftq_vm.symbolic import build, run
 from ftq_vm.sysprog import execute, parse_source
 from ftq_vm.test_ocaml_symbolic import program
 from ftq_vm.small_cases import DEST
+from scripts.program_sources import iter_programs, read_program
 
 
 def services(gates=1, ancillas=0):
@@ -37,9 +38,9 @@ class CompositionalResourceTests(unittest.TestCase):
             return result
 
     def test_hand_calculated_examples_are_admitted(self):
-        for path in sorted(DEST.glob('*.sysprog')):
+        for path in iter_programs(DEST, '*.sysprog'):
             with self.subTest(path=path.name):
-                self.audit(path.read_text(encoding='utf-8'), oracle=True)
+                self.audit(read_program(path).replace('\r\n', '\n'), oracle=True)
 
     def test_overlapping_borrowed_inputs_are_rejected(self):
         gadget = ('spec pulse:\n  resource { qubits: 1 total, runtime: 100 ns, '+services()+' }\n'
