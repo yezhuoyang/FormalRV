@@ -27,13 +27,20 @@ let move_and_reset ~qubits ~source ~destination ~record_base =
     frame 2 X destination;
     frame 2 X source]
 
+(* The same two compositions on wire and record expressions, for the streaming pass
+   (`Stream_z`): the source, the destination and the first record are `Gexpr`s, so a loop
+   binder may index them.  `record` is the first of the fresh records; record k is
+   `record + k`.  A literal base gives exactly the literal slot the integer forms always used. *)
+let record_at record offset = match record with
+  | Lit base -> {creg=C;cidx=Lit(checked_add base offset)}
+  | _ -> {creg=C;cidx=if offset=0 then record else fold(Add(record,Lit offset))}
+
 (* Prepare an encoded logical |+> destination, then project/correct ZZ to +1.
    The source is retained: this is the isometry |b> -> |b,b>, not two independent
    copies of an unknown quantum state. *)
-let split_z ~qubits ~source ~destination ~record_base =
-  validate ~records:2 ~qubits ~source ~destination ~record_base;
-  let factor kind wire = {reg=Q;kind;qubit=Lit wire} in
-  let record offset = {creg=C;cidx=Lit(checked_add record_base offset)} in
+let split_z_at ~source ~destination ~record =
+  let factor kind wire = {reg=Q;kind;qubit=wire} in
+  let record offset = record_at record offset in
   seq_all [
     MeasP([factor X destination],record 0);
     Cond(record 0,FrameP[factor Z destination]);
@@ -43,11 +50,18 @@ let split_z ~qubits ~source ~destination ~record_base =
 (* On the correlated ZZ=+1 subspace this reverses split_z, including phase
    kickback from operations diagonal on the destination. The destination is
    retained in the encoded |+> state, not physically released. *)
-let erase_z_branch ~qubits ~source ~destination ~record_base =
-  validate ~records:1 ~qubits ~source ~destination ~record_base;
-  let factor kind wire = {reg=Q;kind;qubit=Lit wire} in
-  let record = {creg=C;cidx=Lit record_base} in
+let erase_z_branch_at ~source ~destination ~record =
+  let factor kind wire = {reg=Q;kind;qubit=wire} in
+  let record = record_at record 0 in
   seq_all [
     MeasP([factor X destination],record);
     Cond(record,FrameP[factor Z source]);
     Cond(record,FrameP[factor Z destination])]
+
+let split_z ~qubits ~source ~destination ~record_base =
+  validate ~records:2 ~qubits ~source ~destination ~record_base;
+  split_z_at ~source:(Lit source) ~destination:(Lit destination) ~record:(Lit record_base)
+
+let erase_z_branch ~qubits ~source ~destination ~record_base =
+  validate ~records:1 ~qubits ~source ~destination ~record_base;
+  erase_z_branch_at ~source:(Lit source) ~destination:(Lit destination) ~record:(Lit record_base)

@@ -1143,3 +1143,15 @@
  (deps fixtures/yoked/YokedSurface2D_d3_w4.qec %{exe:../bin/check_qec_requires.exe})
  (action (run %{test} %{exe:../bin/check_qec_requires.exe} fixtures/yoked/YokedSurface2D_d3_w4.qec))
  (libraries formalrv_compile unix))
+
+(test
+ (name stream_z)
+ (modules stream_z)
+ (deps fixtures/yoked/YokedSurface2D_d3_w4.qec)
+ (action (run %{test} fixtures/yoked/YokedSurface2D_d3_w4.qec))
+ (libraries formalrv_compile))
+
+(test
+ (name requires_defines)
+ (modules requires_defines)
+ (libraries formalrv_compile))

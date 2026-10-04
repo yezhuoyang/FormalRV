@@ -1,0 +1,143 @@
+(* Facts a gadget's formals have at EVERY call site.
+
+   A gadget's wires are expressions over its formals (`q[base + w - (u + 1)]`); which family such a
+   wire lies in is known only from what the callers pass.  The gadget's own `requires` need not say
+   (`gQftMeasure` states `base + w <= top`, not that `base` starts in the cold register).  Here a
+   small set of CANDIDATE facts about the formals that act as wire bases is tested at each call site
+   of the gadget, and a candidate holding at every reachable site is a fact of the gadget:
+
+     F.lo <= p        p <= F.hi        p + q <= F.hi        (F a family; p, q formals added together
+                                                           in one wire of the gadget)
+
+   SOUNDNESS.  A candidate is kept only if it is proved at every reachable call site, under the
+   caller's own facts and the trip facts of the loops around the site; the gadget body runs only
+   through those sites.  The facts steer the compiler's untrusted decisions (family membership), as
+   the `requires` facts do; the verified side re-checks membership.  A gadget with no reachable call
+   site gets none. *)
+open Gexpr
+open Qppm_ast
+module D = Data_footprint
+
+let table : (string, (idx * idx) list) Hashtbl.t = Hashtbl.create 16
+
+let facts_of (g : string) = Option.value ~default:[] (Hashtbl.find_opt table g)
+
+(* [p] occurs in [e] only through additions, and as the minuend of a subtraction (a wire base):
+   `base + w - (u + 1)`.  A formal under a product, a quotient, a power or a table read is no base. *)
+let additive p e =
+  let rec occurs = function
+    | Var v -> v = p
+    | Lit _ -> false
+    | Add (a, b) | Sub (a, b) | Mul (a, b) | Div (a, b) | Mod (a, b) | Pow (a, b) -> occurs a || occurs b
+    | Arr (_, x) | TableMax (_, x) -> occurs x
+    | IfLt (a, b, x, y) -> occurs a || occurs b || occurs x || occurs y
+    | RecBand _ | Sum _ -> true in
+  let rec linear = function
+    | Var _ | Lit _ -> true
+    | Add (a, b) -> linear a && linear b
+    | Sub (a, b) -> linear a && not (occurs b)
+    | e -> not (occurs e) in
+  occurs e && linear e
+
+let round (fs : Code_layout.t) (file : qppm_file) : unit =
+  let previous = Hashtbl.copy table in
+  Hashtbl.reset table;
+  Code_layout.site_facts := (fun g -> Option.value ~default:[] (Hashtbl.find_opt previous g));
+  match file.prog_body with
+  | None -> ()
+  | Some _ ->
+  try
+    let tb = D.table file.gadgets in
+    let contexts =
+      (match file.prog_body with Some b -> [ (None, D.events (Lower_desugar.desugar b)) ] | None -> []) @
+      List.map (fun g -> (Some g.gname, D.events (Lower_desugar.desugar g.gbody))) file.gadgets in
+    let contexts = D.reachable_contexts tb file.prog_body contexts in
+    let sites = Hashtbl.create 16 in
+    List.iter (fun (ctx, evs) -> List.iter (function
+      | D.Site (h, actuals, _, binders) when Hashtbl.mem tb.D.gadgets h ->
+          Hashtbl.replace sites h ((ctx, actuals, binders) :: Option.value ~default:[] (Hashtbl.find_opt sites h))
+      | _ -> ()) evs) contexts;
+    List.iter (fun (g : gadget) ->
+      let t0 = Sys.time () in
+      (match Hashtbl.find_opt sites g.gname with
+      | None | Some [] -> ()
+      | Some ss ->
+          (* the wires of the gadget itself: the formals that are additive bases, and the pairs added *)
+          let wires = List.filter_map (function D.Access (w, _) -> Some w | _ -> None)
+              (D.events (Lower_desugar.desugar g.gbody)) in
+          let bases e = List.filter (fun p -> additive p e) g.gparams in
+          let singles = List.sort_uniq compare (List.concat_map bases wires) in
+          if singles = [] then () else begin
+            let pairs = List.sort_uniq compare (List.concat_map (fun e ->
+              let b = bases e in
+              List.concat_map (fun p -> List.filter_map (fun q -> if p < q then Some (p, q) else None) b) b) wires) in
+            let candidates =
+              List.concat_map (fun (f : Code_layout.family) ->
+                (if fold f.lo = Lit 0 then [] else List.map (fun p -> `Lo (f, p)) singles)
+                @ List.map (fun p -> `Hi1 (f, p)) singles
+                @ List.map (fun p -> `Hi1s (f, p)) singles
+                @ List.map (fun (p, q) -> `Hi2 (f, p, q)) pairs
+                @ List.map (fun (p, q) -> `Hi2s (f, p, q)) pairs) fs in
+            let value p actuals = List.assoc p (List.combine g.gparams actuals) in
+            let holds cand =
+              List.for_all (fun (ctx, actuals, binders) ->
+                if List.length actuals <> List.length g.gparams then false else
+                Code_layout.with_facts (Code_layout.facts_of_unit ctx) (fun () ->
+                  match cand with
+                  | `Lo ((f : Code_layout.family), p) ->
+                      Code_layout.by_trip_facts ~binders (value p actuals)
+                        (fun ~hyps w -> Nat_inequality.le ~hyps ~monus:true f.lo w)
+                  | `Hi1 ((f : Code_layout.family), p) ->
+                      Code_layout.by_trip_facts ~binders (value p actuals)
+                        (fun ~hyps w -> Nat_inequality.le ~hyps ~monus:true w f.hi)
+                  | `Hi1s ((f : Code_layout.family), p) ->
+                      Code_layout.by_trip_facts ~binders (Add (value p actuals, Lit 1))
+                        (fun ~hyps w -> Nat_inequality.le ~hyps ~monus:true w f.hi)
+                  | `Hi2s ((f : Code_layout.family), p, q) ->
+                      Code_layout.by_trip_facts ~binders (Add (Add (value p actuals, value q actuals), Lit 1))
+                        (fun ~hyps w -> Nat_inequality.le ~hyps ~monus:true w f.hi)
+                  | `Hi2 ((f : Code_layout.family), p, q) ->
+                      Code_layout.by_trip_facts ~binders (Add (value p actuals, value q actuals))
+                        (fun ~hyps w -> Nat_inequality.le ~hyps ~monus:true w f.hi))) ss in
+            let kept = List.filter_map (fun cand ->
+              if not (holds cand) then None else
+              Some (match cand with
+                | `Lo (f, p) -> (f.Code_layout.lo, Var p)
+                | `Hi1 (f, p) -> (Var p, f.Code_layout.hi)
+                | `Hi1s (f, p) -> (Add (Var p, Lit 1), f.Code_layout.hi)
+                | `Hi2s (f, p, q) -> (Add (Add (Var p, Var q), Lit 1), f.Code_layout.hi)
+                | `Hi2 (f, p, q) -> (Add (Var p, Var q), f.Code_layout.hi))) candidates in
+            if kept <> [] then Hashtbl.replace table g.gname kept
+          end);
+      if Sys.getenv_opt "FORMALRV_SITE_FACTS_LOG" = Some "1" then
+        Printf.eprintf "site-facts: %s %.2f s, %d facts
+%!" g.gname (Sys.time () -. t0) (List.length (facts_of g.gname))) file.gadgets;
+    Code_layout.site_facts := facts_of
+  with _ -> Hashtbl.reset table; Code_layout.site_facts := (fun _ -> [])
+
+(** Rounds, so that a gadget's sites can use the facts of their callers (proved at the callers' own
+    sites, hence valid wherever the caller runs). *)
+let compute (fs : Code_layout.t) (file : qppm_file) : unit =
+  Hashtbl.reset table;
+  for _ = 1 to 3 do round fs file done
+
+(** The largest literal value a formal takes over all reachable call sites of its gadget, when every
+    site passes a closed literal; used to bound a count (a record count) that mentions a formal. *)
+let formal_max (file : qppm_file) (g : string) (p : string) : int option =
+  match file.prog_body with
+  | None -> None
+  | Some _ ->
+      try
+        let tb = D.table file.gadgets in
+        let contexts =
+          (match file.prog_body with Some b -> [ (None, D.events (Lower_desugar.desugar b)) ] | None -> []) @
+          List.map (fun (h : gadget) -> (Some h.gname, D.events (Lower_desugar.desugar h.gbody))) file.gadgets in
+        let contexts = D.reachable_contexts tb file.prog_body contexts in
+        let gd = Hashtbl.find tb.D.gadgets g in
+        let values = List.concat_map (fun (_, evs) -> List.filter_map (function
+          | D.Site (h, actuals, _, _) when h = g && List.length actuals = List.length gd.gparams ->
+              Some (match fold (List.assoc p (List.combine gd.gparams actuals)) with Lit n -> Some n | _ -> None)
+          | _ -> None) evs) contexts in
+        if values = [] || List.exists (fun v -> v = None) values then None
+        else Some (List.fold_left (fun m v -> max m (Option.get v)) 0 values)
+      with _ -> None

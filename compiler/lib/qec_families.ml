@@ -90,6 +90,7 @@ let rec admit ?(allow_default=true) (file:qec_file) =
           if f.lfam<>"LogicalAncilla" then
             match Code_layout.interval binders f.patch,fold family.count with
             | Some(a,b),Lit n when a>=0 && b<n -> ()
+            | _,count when (try Code_layout.below_by_facts ~binders:(List.map(fun(v,(lo,hi))->v,lo,hi) binders) f.patch count with _ -> false) -> ()
             | _ when allow_default && Sys.getenv_opt "FORMALRV_LAYOUT_DEFAULT_FAMILY" = Some f.lfam ->
                 incr Code_layout.defaulted_wires
             | Some _,Lit _ -> bad "QEC layout: block index %s is not within family %s" (pp f.patch) f.lfam
@@ -112,8 +113,13 @@ let rec admit ?(allow_default=true) (file:qec_file) =
                          (pp f.patch) (pp count) f.lfam;
                        Code_layout.carry home (index_clause binders f.patch count)))
           factors in
-    walk [] body in
-  inspect None file.body;List.iter(fun g->inspect (Some g.gname) g.gbody) file.gadgets;
+    (* the unit's own facts (its `requires` and the facts of its formals at its call sites) decide a
+       block index over its formals *)
+    let carried = match home with
+      | None -> []
+      | Some g -> (match List.find_opt (fun (x : gadget) -> x.gname = g) file.gadgets with
+          | Some x -> Code_layout.facts_of_requires x.grequires | None -> []) in
+    Code_layout.with_facts (Code_layout.facts_of_unit home @ carried) (fun () -> walk [] body) in  inspect None file.body;List.iter(fun g->inspect (Some g.gname) g.gbody) file.gadgets;
   fs
 
 (* The unit's `requires` conjunct for an unproved block-index bound under loop binders

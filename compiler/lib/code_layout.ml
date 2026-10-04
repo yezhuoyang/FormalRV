@@ -48,6 +48,68 @@ let carry (home : string option) (c : Requires.clause) =
   | _ -> if not (List.mem text !unreadable) then unreadable := !unreadable @ [ text ]
 let reset_obligations () = obligations := []; carried := []; unreadable := []
 
+(* ── Facts the family decision may use: the `requires` conjuncts ───────────────────────────
+   A symbolic wire's family can follow only from what the program states (`expBase + m <=
+   dlogBase`, ...).  The layout analysis therefore reads the unconditional single-comparison
+   conjuncts of the relevant `requires` as hypotheses `a <= b` of `Nat_inequality.le`:
+     - the program body is decided under the program's own `requires`;
+     - a gadget's wires, under that gadget's own `requires` (its spec's precondition, as
+       `--requires` carries it into the `.qec`);
+     - a call's footprint, under the caller's facts and the callee's `requires` with the
+       actuals substituted for the formals (a call is admitted only where the callee's
+       precondition holds).
+   SOUNDNESS.  A family chosen with a fact is valid exactly where that fact holds.  The fact
+   is a conjunct of a `requires` that is already part of the program (or of the gadget it
+   belongs to), so no new conjunct is introduced, and the verified side (L4 `famsB`) re-checks
+   family membership at each parameter point: the compiler's choice stays untrusted.  A
+   conjunct that is quantified, conditional, a disjunction or a `<>` is not read (a weaker
+   fact is always sound).  Nothing here is specific to a program. *)
+let requires_source : (string option -> Requires.t) ref = ref (fun _ -> [])
+
+(** `a <= b` pairs of a precondition: `x < y` is `x + 1 <= y`, `x = y` both ways. *)
+let facts_of_requires (r : Requires.t) : (idx * idx) list =
+  List.concat_map (fun (c : Requires.clause) -> match c with
+    | { Requires.qvars = []; premise = []; disj = [ a ] } ->
+        (match a.Requires.rel with
+         | Requires.Lt -> [ Add (a.Requires.lhs, Lit 1), a.Requires.rhs ]
+         | Requires.Le -> [ a.Requires.lhs, a.Requires.rhs ]
+         | Requires.Eq -> [ a.Requires.lhs, a.Requires.rhs; a.Requires.rhs, a.Requires.lhs ]
+         | Requires.Ne -> [])
+    | _ -> []) r
+
+let facts : (idx * idx) list ref = ref []
+let with_facts (fs : (idx * idx) list) f =
+  let saved = !facts in
+  facts := fs @ saved;
+  Fun.protect ~finally:(fun () -> facts := saved) f
+
+(** The facts of a unit: [None] the program, [Some g] gadget g. *)
+(** Gadgets the clone pass (`Clone_by_family`) made: (clone, source).  A clone has its source's `requires`. *)
+let clone_origin : (string * string) list ref = ref []
+let origin_of (g : string) = Option.value ~default:g (List.assoc_opt g !clone_origin)
+
+(** Facts of a gadget's formals that hold at every reachable call site (`Site_facts`). *)
+let site_facts : (string -> (idx * idx) list) ref = ref (fun _ -> [])
+
+(** The unit's own `requires` facts only: what the `.qec` carries. *)
+let facts_of_unit_requires (u : string option) =
+  facts_of_requires (!requires_source (Option.map origin_of u))
+
+let facts_of_unit (u : string option) =
+  facts_of_requires (!requires_source (Option.map origin_of u))
+  @ (match u with Some g -> !site_facts g | None -> [])
+
+(** A call of [callee] with [formals := actuals]: the callee's precondition at the call. *)
+let callee_facts ~callee ~formals ~actuals =
+  if List.length formals <> List.length actuals then [] else
+  let env = List.combine formals actuals in
+  facts_of_requires (Requires.subst env (!requires_source (Some (origin_of callee))))
+
+let le_facts a b = Nat_inequality.le ~hyps:!facts a b
+
+(** [le_facts] with every monus of the goal cased (b <= a, or a < b), for a bound that subtracts. *)
+let le_facts_monus a b = Nat_inequality.le ~hyps:!facts ~monus:true a b
+
 (** Normal-form equality: syntactic after `norm`, else both inequalities. *)
 let same a b =
   let a = fold a and b = fold b in
@@ -62,6 +124,46 @@ let rec free_vars acc = function
   | Sum (w, n, b) -> free_vars acc n @ List.filter (fun v -> v <> w && not (List.mem v acc))
       (free_vars [] b)
   | IfLt _ | RecBand _ -> acc
+
+(** The `requires` source of a program: [specs] are the `spec NAME` preconditions by name
+    ("program" for the body), [params] the program's declared parameters, [formals_of g] gadget
+    g's source formals.  A gadget's facts are its own `requires` and those conjuncts of the
+    PROGRAM's `requires` whose free names are all program parameters: no gadget formal (a formal
+    that shadows a parameter's name counts as a formal) and no local.  OWNER DECISION 2026-10-03.
+    SOUNDNESS.  Such a conjunct is an invariant of the globals under the program's `requires`,
+    which every gadget runs under; a conjunct that mentions a formal or a local is a fact about
+    one call's values and is NOT exported.  The facts only steer the compiler's untrusted choice
+    of family: Lean L4 (`famsB`) re-checks membership at each parameter point, where the
+    program's `requires` is a hypothesis.  [bind] fixes `--specialize` scalars. *)
+let requires_hook ?(gadget_bind = fun (_ : string) -> ([] : (string * idx) list)) ~(params : string list) ~(formals_of : string -> string list)
+    ~(bind : (string * idx) list) (specs : (string * Requires.t) list) : string option -> Requires.t =
+  let spec name = Option.value ~default:[] (List.assoc_opt name specs) in
+  let atom_vars (a : Requires.atom) = free_vars (free_vars [] a.Requires.lhs) a.Requires.rhs in
+  let clause_vars (c : Requires.clause) =
+    List.concat_map (fun (_, b) -> free_vars [] b) c.Requires.qvars
+    @ List.concat_map atom_vars c.Requires.premise @ List.concat_map atom_vars c.Requires.disj in
+  (* Binding the scalars folds each conjunct's constants, and a conjunct over a huge literal (a
+     2048-bit modulus, a power of it) leaves the native integers: `Gexpr` refuses it by name
+     (`natural index multiplication overflow`).  Such a conjunct is DROPPED, one at a time: a
+     weaker precondition is always sound, and one conjunct's overflow must not cost the others. *)
+  let subst_each env (r : Requires.t) : Requires.t =
+    List.concat_map (fun c -> try Requires.subst env [ c ] with Refused _ -> []) r in
+  fun unit ->
+    let name, own = match unit with None -> "program", [] | Some g -> g, formals_of g in
+    (* a formal the specializer fixed to a constant in the gadget (every in-file call site passes
+       it) is that constant in the gadget's own `requires` too *)
+    let fixed = match unit with None -> [] | Some g -> gadget_bind g in
+    let own = List.filter (fun v -> not (List.mem_assoc v fixed)) own in
+    let env = fixed @ List.filter (fun (n, _) -> not (List.mem n own) && not (List.mem_assoc n fixed)) bind in
+    let mine = subst_each env (spec name) in
+    match unit with
+    | None -> mine
+    | Some _ ->
+        let globals = List.filter (fun (c : Requires.clause) ->
+          c.Requires.qvars = [] &&
+          List.for_all (fun v -> List.mem v params && not (List.mem v own)) (clause_vars c))
+          (subst_each bind (spec "program")) in
+        mine @ globals
 
 let valid_name s = s<>"" && not(s.[0]>='0' && s.[0]<='9') &&
   String.for_all (function 'a'..'z'|'A'..'Z'|'0'..'9'|'_' -> true|_->false) s
@@ -115,8 +217,28 @@ let endpoint text =
       (try fold (Resource_expr.parse text) with _ ->
          bad "layout: invalid wire endpoint `%s`; expected an integer or an expression over program parameters" text)
 
+(* A layout line may end with the attribute `stream-to=T` (`Stream_z`, `--opt stream-z`): the
+   family is cold storage and T is a family, or `FAM[LO, HI)` a range of one family's wires, the
+   scratch range of its streamed reads.  Compilation ignores it; only the streaming pass reads it. *)
+let stream_attribute = "stream-to="
+let split_attribute words =
+  (* words before the first `stream-to=`, then one target per attribute: the words from its
+     `stream-to=` up to the next one, joined *)
+  let rec targets cur acc = function
+    | [] -> List.rev (match cur with None -> acc | Some c -> String.concat " " (List.rev c) :: acc)
+    | w :: rest when Qppm_parse.starts_with stream_attribute w ->
+        let acc = match cur with None -> acc | Some c -> String.concat " " (List.rev c) :: acc in
+        targets (Some [ Qppm_parse.drop (String.length stream_attribute) w ]) acc rest
+    | w :: rest ->
+        (match cur with Some c -> targets (Some (w :: c)) acc rest | None -> targets None acc rest) in
+  let rec before acc = function
+    | w :: _ as l when Qppm_parse.starts_with stream_attribute w -> List.rev acc, targets None [] l
+    | w :: rest -> before (w :: acc) rest
+    | [] -> List.rev acc, [] in
+  before [] words
+
 let parse ~declared text =
-  let family line = match Machine_decl.words (String.trim line) with
+  let family line = match fst (split_attribute (Machine_decl.words (String.trim line))) with
     | name::code::distance::(_::_ as range) ->
         let range = String.concat " " range in
         let value prefix s =
@@ -225,23 +347,23 @@ let term_of ~binders wire = eliminate_all binders { tlo = fold wire; thi = fold 
 
 (** Prove lhs <= rhs from the equations: t + 1 = h with h a variable n substitutes
     n := t + 1 everywhere (n ≥ 1 is what the equation says); any other h gives t := h − 1. *)
-let discharge eqs lhs rhs =
-  let rec go eqs lhs rhs = match eqs with
-    | [] -> Nat_inequality.le lhs rhs
+let discharge ?(extra=[]) ?(monus=false) eqs lhs rhs =
+  (* the substitution of each equation applies to the facts too: they speak of the same names *)
+  let rec go eqs lhs rhs hyps = match eqs with
+    | [] -> Nat_inequality.le ~hyps ~monus lhs rhs
     | (t, h) :: rest ->
         let sub x e = fold (subst_idx [x] e) in
+        let step s =
+          go (List.map (fun (t', h') -> t', sub s h') rest) (sub s lhs) (sub s rhs)
+            (List.map (fun (a, b) -> sub s a, sub s b) hyps) in
         match fold h with
-        | Var n when not (is_fresh n) ->
-            let s = (n, Add (Var t, Lit 1)) in
-            go (List.map (fun (t', h') -> t', sub s h') rest) (sub s lhs) (sub s rhs)
-        | h ->
-            let s = (t, fold (Sub (h, Lit 1))) in
-            go (List.map (fun (t', h') -> t', sub s h') rest) (sub s lhs) (sub s rhs) in
-  try go eqs lhs rhs with Refused _ -> false
+        | Var n when not (is_fresh n) -> step (n, Add (Var t, Lit 1))
+        | h -> step (t, fold (Sub (h, Lit 1))) in
+  try go eqs lhs rhs (extra @ !facts) with Refused _ -> false
 
 (** Does family [f] provably contain every value of [term]? *)
 let inside f term =
-  Nat_inequality.le f.lo term.tlo && discharge term.eqs (Add (term.thi, Lit 1)) f.hi
+  le_facts f.lo term.tlo && discharge term.eqs (Add (term.thi, Lit 1)) f.hi
 
 let family_of fs term = List.find_opt (fun f -> inside f term) fs
 
@@ -251,6 +373,89 @@ let pp_term term = Printf.sprintf "[%s, %s]" (pp term.tlo) (pp (plain term))
 let place f wire =
   let local=fold(Sub(wire,f.lo)) in
   f.name,fold(Div(local,Lit f.code.k)),fold(Mod(local,Lit f.code.k))
+
+(* -- Path-sensitive family membership ------------------------------------------------------
+   `term_of` bounds a wire binder by binder, each binder's extreme taken on its own, so it loses
+   the correlation between loop variables (`96 + 6*j + z` with `z < min(6, m - 6*j)` reaches 6*j at
+   its largest j and z at its largest trip) and refuses a bound with a conditional.  Here the
+   binders stay variables, renamed fresh, and each trip's own range is a FACT about them:
+   `lo <= v` and `v + 1 <= hi`.  A conditional in a bound or in the wire is split by
+   `Nat_inequality.le` into its branches, each branch carrying its condition as a fact.  A family
+   contains the wire when `f.lo <= wire` and `wire + 1 <= f.hi` follow from these facts, the
+   program's `requires` facts (`facts`) and the naturals.  The facts hold at every trip that runs,
+   and an empty loop has no trip to bound, so this is the same statement `inside` makes.
+   It is tried only after `term_of` has failed. *)
+let pf = ref 0
+let inside_by_facts fs ~binders wire =
+  let env = ref [] and bound = ref [] in
+  List.iter (fun (v, lo, hi) ->
+    let lo = fold (subst_idx !env lo) and hi = fold (subst_idx !env hi) in
+    incr pf;
+    let v' = Printf.sprintf "rv_pf%d" !pf in
+    env := (v, Var v') :: !env;
+    bound := !bound @ [ lo, Var v'; Add (Var v', Lit 1), hi ]) (List.rev binders);
+  let w = fold (subst_idx !env wire) in
+  let hyps = !bound @ !facts in
+  List.find_opt (fun f ->
+    try Nat_inequality.le ~hyps ~monus:true f.lo w && Nat_inequality.le ~hyps ~monus:true (Add (w, Lit 1)) f.hi
+    with Refused _ -> false) fs
+
+(** The same decision for a term whose binders are not eliminated yet: [term] speaks of the loop
+    variables [binders] (innermost first); they are kept as variables with their trip facts. *)
+let inside_term_by_facts fs ~binders (t : term) =
+  let env = ref [] and bound = ref [] in
+  List.iter (fun (v, lo, hi) ->
+    let lo = fold (subst_idx !env lo) and hi = fold (subst_idx !env hi) in
+    incr pf;
+    let v' = Printf.sprintf "rv_pf%d" !pf in
+    env := (v, Var v') :: !env;
+    bound := !bound @ [ lo, Var v'; Add (Var v', Lit 1), hi ]) (List.rev binders);
+  let sub e = fold (subst_idx !env e) in
+  let tlo = sub t.tlo and thi = sub t.thi and eqs = List.map (fun (v, h) -> v, sub h) t.eqs in
+  let hyps = !bound @ !facts in
+  List.find_opt (fun f ->
+    try Nat_inequality.le ~hyps ~monus:true f.lo tlo && discharge ~extra:!bound ~monus:true eqs (Add (thi, Lit 1)) f.hi
+    with Refused _ -> false) fs
+
+(** A decision about [wire] under the trip facts of [binders] (innermost first, as
+    `inside_by_facts`): [decide ~hyps w] receives the renamed wire and the hypotheses (the trip facts
+    and the program's `requires` facts). *)
+(* substitution that also goes through a conditional (`subst_idx` refuses `IfLt`) *)
+let rec subst_cond (env : (string * idx) list) (e : idx) : idx =
+  let go = subst_cond env in
+  match e with
+  | Var v -> (match List.assoc_opt v env with Some r -> r | None -> e)
+  | Lit _ -> e
+  | Add (a, b) -> Add (go a, go b) | Sub (a, b) -> Sub (go a, go b) | Mul (a, b) -> Mul (go a, go b)
+  | Pow (a, b) -> Pow (go a, go b) | Div (a, b) -> Div (go a, go b) | Mod (a, b) -> Mod (go a, go b)
+  | Arr (n, x) -> Arr (n, go x) | TableMax (n, x) -> TableMax (n, go x)
+  | IfLt (a, b, x, y) -> IfLt (go a, go b, go x, go y)
+  | RecBand _ | Sum _ -> e
+
+let by_trip_facts_rn ~binders (decide : hyps:(idx * idx) list -> rn:(idx -> idx) -> bool) =
+  (* a bound with a conditional (IfLt) stays as it is: `Nat_inequality` splits it *)
+  let fold e = try fold e with Refused _ -> e in
+  let env = ref [] and bound = ref [] in
+  List.iter (fun (v, lo, hi) ->
+    let lo = fold (subst_cond !env lo) and hi = fold (subst_cond !env hi) in
+    incr pf;
+    let v' = Printf.sprintf "rv_pf%d" !pf in
+    env := (v, Var v') :: !env;
+    bound := !bound @ [ lo, Var v'; Add (Var v', Lit 1), hi ]) (List.rev binders);
+  let rn e = fold (subst_cond !env e) in
+  try decide ~hyps:(!bound @ !facts) ~rn with Refused _ -> false
+
+let by_trip_facts ~binders wire (decide : hyps:(idx * idx) list -> idx -> bool) =
+  by_trip_facts_rn ~binders (fun ~hyps ~rn -> decide ~hyps (rn wire))
+
+(** [wire + 1 <= count] under the trip facts of [binders]. *)
+let below_by_facts ~binders wire count =
+  by_trip_facts ~binders wire (fun ~hyps w -> Nat_inequality.le ~hyps ~monus:true (Add (w, Lit 1)) count)
+
+(** The wire lies outside [lo, hi): below it or at or above it, at every trip. *)
+let outside_by_facts ~binders wire ~lo ~hi =
+  by_trip_facts ~binders wire (fun ~hyps w ->
+    Nat_inequality.le ~hyps ~monus:true (Add (w, Lit 1)) lo || Nat_inequality.le ~hyps ~monus:true hi w)
 
 let defaulted_wires = ref 0
 let resolve ?(allow_default=false) fs ~binders wire =
@@ -263,9 +468,15 @@ let resolve ?(allow_default=false) fs ~binders wire =
   match literal_hit with
   | Some f -> place f wire
   | None when range<>None && is_literal fs ->
-      bad "layout: wire expression %s crosses a family boundary or is out of range" (pp wire)
+      (* the integer interval is too wide (a loop bound with a conditional, correlated binders):
+         the symbolic decision may still place the wire *)
+      (match inside_by_facts fs ~binders wire with
+       | Some f -> place f wire
+       | None -> bad "layout: wire expression %s crosses a family boundary or is out of range" (pp wire))
   | None ->
-      match Option.bind (term_of ~binders wire) (family_of fs) with
+      match (match Option.bind (term_of ~binders wire) (family_of fs) with
+          | Some f -> Some f
+          | None -> inside_by_facts fs ~binders wire) with
       | Some f -> place f wire
       | None when range<>None ->
           bad "layout: wire expression %s crosses a family boundary or is out of range" (pp wire)
@@ -284,3 +495,11 @@ let code_for fs ~ancilla family =
   if family="LogicalAncilla" then ancilla else
   match List.find_opt (fun f->f.name=family) fs with
   | Some f -> f.code | None -> bad "layout: unknown family %s" family
+
+(** The `stream-to=T` attributes of a layout text: (cold family, T as written), in line order.
+    T is checked against the parsed layout by `Stream_z`, not here. *)
+let streams text =
+  String.split_on_char '\n' text |> List.map String.trim |> List.filter ((<>) "")
+  |> List.concat_map (fun line -> match split_attribute (Machine_decl.words line) with
+       | name :: _, targets -> List.map (fun t -> (name, t)) targets
+       | _ -> [])

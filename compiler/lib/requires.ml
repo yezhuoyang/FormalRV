@@ -105,7 +105,7 @@ let rec expand (defs : (string * define) list) (s : string) : string =
         expand defs (String.sub s 0 i ^ "(" ^ body ^ ")" ^ String.sub s (close + 1) (String.length s - close - 1))
 
 let defines_of_text (text : string) : (string * define) list =
-  List.filter_map (fun l ->
+  let clauses = List.filter_map (fun l ->
     let t = String.trim l in
     if starts_with "define " t then
       match String.index_opt t '(', String.index_opt t '=' with
@@ -114,12 +114,20 @@ let defines_of_text (text : string) : (string * define) list =
           let close = String.index_from t i ')' in
           let ps = String.sub t (i + 1) (close - i - 1) |> String.split_on_char ',' |> List.map String.trim in
           let body = String.trim (String.sub t (e + 1) (String.length t - e - 1)) in
-          (* only simple definitions: plain parameters, a body that does not recurse *)
-          let plain = List.for_all (fun p -> p <> "" && String.for_all is_ident_char p) ps in
+          (* only simple definitions: plain parameters (identifiers: a numeral or `n+1` is a
+             pattern of a clause-by-clause definition), a body that does not recurse *)
+          let plain = List.for_all (fun p -> p <> "" && not (p.[0] >= '0' && p.[0] <= '9')
+                                            && String.for_all is_ident_char p) ps in
           let recursive = replace_idents [ (name, "") ] body <> body in
-          if plain && not recursive && close < e then Some (name, { dparams = ps; dbody = body }) else None
+          let ok = plain && not recursive && close < e in
+          Some (name, ok, { dparams = ps; dbody = body })
       | _ -> None
-    else None) (String.split_on_char '\n' text)
+    else None) (String.split_on_char '\n' text) in
+  (* a name defined by several clauses (`f(0, x) = …` / `f(n+1, x) = …`) is one definition
+     by cases: expanding one clause alone would carry a different function, so none is *)
+  List.filter_map (fun (name, ok, d) ->
+    if ok && List.length (List.filter (fun (n, _, _) -> n = name) clauses) = 1 then Some (name, d)
+    else None) clauses
 
 (* ---- clauses ---- *)
 
@@ -187,8 +195,11 @@ let rec parse_clause (qvars : (string * idx) list) (s : string) : clause list op
              Some (List.concat (List.filter_map (parse_clause qvars) parts)))
     | _ -> None
 
-let parse_with (defs : (string * define) list) (text : string) : t =
-  List.concat (List.filter_map (fun c -> parse_clause [] (expand defs c)) (split_top conj text))
+let parse_with ?(on_drop = fun (_ : string) -> ()) (defs : (string * define) list) (text : string) : t =
+  List.concat (List.filter_map (fun c ->
+    match parse_clause [] (expand defs c) with
+    | Some r -> Some r
+    | None -> on_drop (String.trim c); None) (split_top conj text))
 
 let parse (text : string) : t = parse_with [] text
 
@@ -221,7 +232,7 @@ let subst (env : (string * idx) list) (r : t) : t =
 (* The `requires` of every `spec NAME:` block of a `.qppm` text, by NAME: the `requires` line
    and its continuation lines, up to the spec's next field.  Only these are read; the rest of
    a spec is the verifier's. *)
-let of_qppm_text (text : string) : (string * t) list =
+let of_qppm_text ?(on_drop = fun (_ : string) (_ : string) -> ()) (text : string) : (string * t) list =
   let defs = defines_of_text text in
   let lines = String.split_on_char '\n' text in
   let indented l = String.length l > 0 && (l.[0] = ' ' || l.[0] = '\t') in
@@ -248,7 +259,7 @@ let of_qppm_text (text : string) : (string * t) list =
                 else if inside then List.rev acc
                 else collect acc false more in
           let text = String.concat " " (collect [] false blines) in
-          let reqs = if String.trim text = "" then [] else parse_with defs text in
+          let reqs = if String.trim text = "" then [] else parse_with ~on_drop:(on_drop name) defs text in
           go (if reqs = [] then acc else (name, reqs) :: acc) rest
         end else go acc rest in
   go [] lines

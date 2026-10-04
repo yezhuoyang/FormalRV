@@ -210,9 +210,14 @@ let () =
     "Hot surface d=3 wires=[0, 4)\nCold YokedSurface2D_d3_w4 d=12 wires=[4, top + 8)\n" in
   refused_with "a call whose footprint straddles two families" "straddles two code families"
     (fun () -> ignore (Lower_passes.compile ~layout:two surface (program "  pair() @ shift(3)\n" "top + 8")));
-  refused_with "a gadget placed in two families" "would be compiled for two code families"
-    (fun () -> ignore (Lower_passes.compile ~layout:two surface
-       (program "  single() @ shift(1)\n  single() @ shift(5)\n" "top + 8")));
+  (* 2026-10-04: a gadget two families need used to be refused ("would be compiled for two code
+     families"); it is now cloned, one copy per family (Clone_by_family), and lowers *)
+  (let r = Lower_passes.compile ~layout:two surface
+       (program "  single() @ shift(1)\n  single() @ shift(5)\n" "top + 8") in
+   check "a gadget placed in two families is cloned and lowers"
+     (r.Rules1.refusals = [] && r.unresolved = []
+      && List.exists (fun (g : Qec_ast.gadget) -> g.gname = "single__Hot") r.Rules1.file.gadgets
+      && List.exists (fun (g : Qec_ast.gadget) -> g.gname = "single__Cold") r.Rules1.file.gadgets));
   refused_with "a call outside every family" "not provably inside one code family"
     (fun () -> ignore (Lower_passes.compile ~layout:two surface (program "  single() @ shift(top + 8)\n" "top + 8")));
   refused_with "a symbolic width that is not the last HI" "program logical width must equal"
@@ -226,6 +231,180 @@ let () =
        "Hot surface d=3 wires=[0, top)\nCold YokedSurface2D_d3_w4 d=12 wires=[top + 1, top + 8)\n"));
   refused_with "R1 still refuses shifted calls under a layout" "shifted calls need specialization"
     (fun () -> ignore (Rules1.compile ~layout:two surface (program "  single() @ shift(5)\n" "top + 8")));
+  (* ── 2026-10-03: the layout analysis reads `requires` conjuncts as facts ──
+     Hot = [0, n), Cold = [n, top).  Wire n + 1 is in Cold only if n + 2 <= top. *)
+  let facts_layout = Code_layout.parse ~declared:yoked
+    "Hot surface d=3 wires=[0, n)\nCold YokedSurface2D_d3_w4 d=12 wires=[n, top)\n" in
+  let facts_src body = { (Qppm_parse.parse_file
+    ("params n, top, m\ncode surface d=3\n" ^ (if String.sub body 2 1 = "g" then "gadget g():\n  measure Z data[n + 1] -> c[0]\n" else "") ^ (if String.length body > 4 && String.sub body 2 2 = "lp" then "gadget lp():\n  for 0 <= b < m:\n    measure Z data[n + b + 1] -> c[0]\n" else "") ^ (if String.sub body 2 2 = "h(" then "gadget h(a):\n  measure Z data[n + a + 1] -> c[0]\n" else "") ^ (if String.sub body 2 2 = "k(" then "gadget k(m):\n  measure Z data[n + m + 1] -> c[0]\n" else "") ^ (if String.length body > 5 && String.sub body 2 3 = "one" then "gadget one():\n  measure Z data[0] -> c[0]\n" else "") ^ "program[q: top, c: 1]:\n" ^ body))
+    with Qppm_ast.codes_decl = yoked } in
+  let formals_of = function "h" -> [ "a" ] | "k" -> [ "m" ] | _ -> [] in
+  let with_requires specs f =
+    Code_layout.requires_source := Code_layout.requires_hook ~params:[ "n"; "top"; "m" ] ~formals_of
+      ~bind:[] (Requires.of_qppm_text specs);
+    Fun.protect ~finally:(fun () -> Code_layout.requires_source := (fun _ -> [])) f in
+  let compile_facts body = Lower_passes.compile ~layout:facts_layout surface (facts_src body) in
+  let and_ = " \xe2\x88\xa7 " in
+  refused_with "a symbolic wire's family needs a fact: none stated" "cannot establish a single code family"
+    (fun () -> ignore (compile_facts "  g()\n"));
+  with_requires "spec g:\n  requires n + 2 <= top\n" (fun () ->
+    let r = compile_facts "  g()\n" in
+    check "a gadget's own requires decides its wire's family"
+      (r.Rules1.refusals = [] && r.unresolved = [] &&
+       List.exists (fun (g : Qec_ast.gadget) -> g.gname = "g" && List.exists (fun (f : lfactor) -> f.lfam = "Cold")
+         (List.concat_map Qec_operand_families.factors (statements g.gbody))) r.Rules1.file.gadgets));
+  with_requires "spec g:\n  requires n + 1 <= top\n" (fun () ->
+    refused_with "a requires that does not imply membership still refuses" "cannot establish a single code family"
+      (fun () -> ignore (compile_facts "  g()\n")));
+  (* facts combine, with multiplicity: n + 2 <= a and 2a + 1 <= top give n + 2 <= top *)
+  with_requires ("spec g:\n  requires n + 2 <= a" ^ and_ ^ "2 * a + 1 <= top\n") (fun () ->
+    check "facts combine with multiplicity" ((compile_facts "  g()\n").Rules1.refusals = []));
+  (* one fact short of a chain still refuses: nothing links b to top *)
+  with_requires ("spec g:\n  requires n + 2 <= a" ^ and_ ^ "a <= b\n") (fun () ->
+    refused_with "an incomplete chain still refuses" "cannot establish a single code family"
+      (fun () -> ignore (compile_facts "  g()\n")));
+  with_requires ("spec g:\n  requires n + 2 <= a" ^ and_ ^ "a <= b" ^ and_ ^ "b + 0 <= top\n") (fun () ->
+    check "chained facts decide the family" ((compile_facts "  g()\n").Rules1.refusals = []));
+  (* a fact of the PROGRAM decides a shifted call's family *)
+  refused_with "a shifted call's family needs a fact: none stated" "not provably inside one code family"
+    (fun () -> ignore (compile_facts "  one() @ shift(n + 1)\n"));
+  with_requires "spec program:\n  requires n + 2 <= top\n" (fun () ->
+    let src = facts_src "  one() @ shift(n + 1)\n" in
+    let placed = Data_footprint.assign facts_layout src.gadgets src.prog_body in
+    check "the program's requires places a shifted call's callee in Cold"
+      (match placed "one" with Data_footprint.Placed f -> f.Code_layout.name = "Cold" | _ -> false));
+  with_requires "spec program:\n  requires n + 1 <= top\n" (fun () ->
+    refused_with "a program requires that does not imply membership still refuses" "not provably inside one code family"
+      (fun () -> ignore (compile_facts "  one() @ shift(n + 1)\n")));
+  (* the loop bound's name in the fact: the binder b < m is eliminated as b = t, t + 1 = m *)
+  with_requires "spec lp:\n  requires n + m + 1 <= top\n" (fun () ->
+    check "a loop-bounded wire is decided under a fact over the bound" ((compile_facts "  lp()\n").Rules1.refusals = []));
+  with_requires "spec lp:\n  requires n + m <= top\n" (fun () ->
+    refused_with "a fact one short of the loop's last wire still refuses" "cannot establish a single code family"
+      (fun () -> ignore (compile_facts "  lp()\n")));
+  (* OWNER DECISION 2026-10-03: global-only conjuncts of the program's requires reach every gadget *)
+  with_requires "spec program:\n  requires n + 2 <= top\n" (fun () ->
+    let r = compile_facts "  g()\n" in
+    check "a global-only program fact decides a gadget's wire (the gadget has no requires)"
+      (r.Rules1.refusals = [] && List.exists (fun (g : Qec_ast.gadget) -> g.gname = "g" && List.exists (fun (f : lfactor) -> f.lfam = "Cold")
+         (List.concat_map Qec_operand_families.factors (statements g.gbody))) r.Rules1.file.gadgets));
+  with_requires "spec program:\n  requires n + m + 1 <= top\n" (fun () ->
+    check "a global-only program fact decides a loop-bounded gadget wire"
+      ((compile_facts "  lp()\n").Rules1.refusals = []);
+    refused_with "a program fact naming a gadget formal (shadowing the global m) is not exported" "cannot establish a single code family"
+      (fun () -> ignore (compile_facts "  k(0)\n")));
+  with_requires "spec program:\n  requires n + a + 1 <= top\n" (fun () ->
+    refused_with "a program fact naming a local (not a parameter) is not exported" "cannot establish a single code family"
+      (fun () -> ignore (compile_facts "  h(0)\n")));
+  (* ── 2026-10-04: path-sensitive bounds.  A loop bound with a conditional (`min`) is proved by
+     cases on its condition, each case adding the branch condition as a fact. ── *)
+  let path_layout = Code_layout.parse ~declared:yoked
+    "Hot surface d=3 wires=[0, 8)\nCold YokedSurface2D_d3_w4 d=12 wires=[8, 20)\nHot2 surface d=3 wires=[20, 43)\n" in
+  let path_src body = { (Qppm_parse.parse_file ("code surface d=3\ngadget gl():\n" ^ body ^ "program[q: 43, c: 1]:\n  gl()\n"))
+    with Qppm_ast.codes_decl = yoked } in
+  let path_factors body =
+    let r = Lower_passes.compile ~layout:path_layout surface (path_src body) in
+    check "a path-sensitive loop lowers without drops" (r.Rules1.refusals = [] && r.unresolved = [] && drops_lost r.drops = 0);
+    List.concat_map (fun (g : Qec_ast.gadget) -> List.map (fun (f : lfactor) -> f.lfam)
+      (List.concat_map Qec_operand_families.factors (statements g.gbody))) r.Rules1.file.gadgets in
+  (* wire 40 + i, i < min(3, 12 - 3j), j < 4: the largest i is 2 (j <= 3), so 42 < 43 *)
+  let min_loop wire = "  for 0 <= j < 4:\n    for 0 <= i < (if 3 < 12-j*3 then 3 else 12-j*3):\n      measure Z data[" ^ wire ^ "] -> c[0]\n" in
+  check "a min-bounded loop's wire is placed in Hot2 by cases on the min"
+    (List.mem "Hot2" (path_factors (min_loop "40+i")));
+  refused_with "one wire further the min-bounded loop leaves Hot2" "crosses a family boundary"
+    (fun () -> ignore (Lower_passes.compile ~layout:path_layout surface (path_src (min_loop "41+i"))));
+  (* correlated binders: 8 + 3j + i < 8 + 12 only because i < min(3, 12 - 3j) *)
+  check "correlated binders: the cold wires 8 + 3j + i stay in Cold"
+    (List.mem "Cold" (path_factors (min_loop "8+3*j+i")));
+  refused_with "the same correlated wires one higher leave Cold" "crosses a family boundary"
+    (fun () -> ignore (Lower_passes.compile ~layout:path_layout surface (path_src (min_loop "9+3*j+i"))));
+  (* ── 2026-10-04: a bound the program's requires states, not the naturals *)
+  with_requires "spec program:\n  requires n + 2 <= top\n" (fun () ->
+    check "a program fact still decides a wire (control)" ((compile_facts "  g()\n").Rules1.refusals = []));
+  (* ── 2026-10-04: requires_hook survives a conjunct that overflows the naturals once bound ── *)
+  let hook_specs = Requires.of_qppm_text
+    "spec g:\n  requires n + 2 <= top \xe2\x88\xa7 1 < 2^e \xe2\x88\xa7 n + w <= top\n" in
+  let hooked = Code_layout.requires_hook ~gadget_bind:(function "g" -> [ "w", Lit 3 ] | _ -> [])
+    ~params:[ "n"; "top"; "e"; "w" ] ~formals_of:(function "g" -> [ "w" ] | _ -> [])
+    ~bind:[ "e", Lit 1100 ] hook_specs (Some "g") in
+  check "an overflowing conjunct (2^1100) is dropped, the others kept"
+    (List.map Requires.clause_text hooked = [ "n + 2 \xe2\x89\xa4 top"; "n + 3 \xe2\x89\xa4 top" ]);
+  (* ── 2026-10-04: a gadget over its own formals is placed by its unshifted call sites ── *)
+  let site_src text = { (Qppm_parse.parse_file ("params n, top, m\ncode surface d=3\n" ^ text)) with Qppm_ast.codes_decl = yoked } in
+  let site_assign text =
+    let src = site_src text in
+    Data_footprint.assign facts_layout src.gadgets src.prog_body in
+  with_requires "spec program:\n  requires n + 2 <= top\n" (fun () ->
+    let placed_cold name p = (match p name with Data_footprint.Placed f -> f.Code_layout.name = "Cold" | _ -> false) in
+    let by_site = site_assign "gadget h(a):\n  measure Z data[a] -> c[0]\nprogram[q: top, c: 1]:\n  h(n + 1) @ id()\n" in
+    check "a gadget whose wire is its formal is placed by its one unshifted call site" (placed_cold "h" by_site);
+    let two_sites = site_assign "gadget h(a):\n  measure Z data[a] -> c[0]\nprogram[q: top, c: 1]:\n  h(n + 1) @ id()\n  h(0) @ id()\n" in
+    check "two unshifted sites in two families leave it Global (the operand refusal stays)"
+      (two_sites "h" = Data_footprint.Global);
+    let absolute = site_assign "gadget h():\n  measure Z data[n + 1] -> c[0]\nprogram[q: top, c: 1]:\n  h() @ id()\n" in
+    check "a gadget that places its own wires stays Global" (absolute "h" = Data_footprint.Global);
+    let dead = site_assign "gadget h(a):\n  measure Z data[a] -> c[0]\ngadget dead():\n  h(0) @ id()\nprogram[q: top, c: 1]:\n  h(n + 1) @ id()\n" in
+    check "a call in a gadget nothing reaches does not constrain the placement" (placed_cold "h" dead));
+  (* -- 2026-10-04: a gadget two families need is cloned, one copy per family (Clone_by_family) -- *)
+  let clone_layout = Code_layout.parse ~declared:yoked
+    "Hot surface d=3 wires=[0, 4)\nCold YokedSurface2D_d3_w4 d=12 wires=[4, 8)\n" in
+  let g_h = "gadget h(a):
+  measure Z data[a] -> c[0]
+" and g_outer = "gadget outer(a):
+  h(a) @ id()
+"
+  and g_pair = "gadget span(a):
+  for 0 <= i < 3:
+    measure Z data[a+i] -> c[0]
+" in
+  let clone_src ?(gadgets = g_h) body = { (Qppm_parse.parse_file ("code surface d=3
+" ^ gadgets ^
+    "program[q: 8, c: 1]:
+" ^ body)) with Qppm_ast.codes_decl = yoked } in
+  let cloned_of ?gadgets body = Clone_by_family.apply clone_layout (clone_src ?gadgets body) in
+  let names (f : Qppm_ast.qppm_file) = List.map (fun (g : Qppm_ast.gadget) -> g.gname) f.gadgets in
+  let one_family = clone_src "  h(1) @ id()\n  h(2) @ id()\n" in
+  check "one family per gadget: the source comes back physically unchanged (byte-identical output)"
+    (fst (Clone_by_family.apply clone_layout one_family) == one_family && snd (Clone_by_family.apply clone_layout one_family) = []);
+  let two, log2 = cloned_of "  h(1) @ id()\n  h(5) @ id()\n" in
+  check "a gadget called from two families is cloned once per family"
+    (List.mem "h__Hot" (names two) && List.mem "h__Cold" (names two) && log2 <> []);
+  check "the clones are renamed legally (letters, digits, underscore)"
+    (List.for_all (fun n -> String.for_all (function 'a'..'z' | 'A'..'Z' | '0'..'9' | '_' -> true | _ -> false) n) (names two));
+  check "a copy has its source's requires facts" (Code_layout.origin_of "h__Cold" = "h");
+  let r = Lower_passes.compile ~layout:clone_layout surface (clone_src "  h(1) @ id()\n  h(5) @ id()\n") in
+  check "the cloned program lowers without drops" (r.Rules1.refusals = [] && r.unresolved = [] && drops_lost r.drops = 0);
+  let fam_of name = List.concat_map (fun (g : Qec_ast.gadget) -> if g.gname = name then
+      List.map (fun (f : lfactor) -> f.lfam) (List.concat_map Qec_operand_families.factors (statements g.gbody)) else [])
+      r.Rules1.file.gadgets in
+  check "each copy is placed in its own family"
+    (List.sort_uniq compare (fam_of "h__Hot") = [ "Hot" ] && List.sort_uniq compare (fam_of "h__Cold") = [ "Cold" ]);
+  let text = Qec_print.render r.Rules1.file in
+  check "the cloned program's .qec round trips" (Qec_print.render (Qec_text_input.parse text) = text);
+  (* callees follow: outer calls h, each copy of outer calls its own copy of h *)
+  let chain, _ = cloned_of ~gadgets:(g_h ^ g_outer) "  outer(1) @ id()\n  outer(5) @ id()\n" in
+  check "the callee of a cloned gadget is cloned in turn"
+    (List.for_all (fun n -> List.mem n (names chain)) [ "outer__Hot"; "outer__Cold"; "h__Hot"; "h__Cold" ]);
+  (match List.find_opt (fun (g : Qppm_ast.gadget) -> g.gname = "outer__Cold") chain.gadgets with
+   | Some g -> check "outer__Cold calls h__Cold" (match Lower_desugar.desugar g.gbody with
+       | Qppm_ast.Call ("h__Cold", _, _) -> true | _ -> false)
+   | None -> check "outer__Cold exists" false);
+  let rc = Lower_passes.compile ~layout:clone_layout surface (clone_src ~gadgets:(g_h ^ g_outer) "  outer(1) @ id()\n  outer(5) @ id()\n") in
+  check "the chain lowers without drops" (rc.Rules1.refusals = [] && rc.unresolved = [] && drops_lost rc.drops = 0);
+  (* a loop whose wires straddle two families inside ONE call is not cloned and is still refused *)
+  let straddle, slog = cloned_of ~gadgets:g_pair "  span(2) @ id()\n" in
+  check "a straddling call gets no clone (and a gadget whose operands each place themselves needs none)" (not (List.exists (fun n -> String.length n > 4 && String.sub n 0 4 = "pair" && n <> "pair") (names straddle)) && slog = []);
+  (* facts of a gadget's formals at its call sites: pair(1, 5) puts a in Hot and b in Cold at its only site, so
+     each operand of the gadget places itself *)
+  (let pair_src = clone_src ~gadgets:("gadget pair(a, b):\n  measure Z data[a] Z data[b] -> c[0]\n") "  pair(1, 5) @ id()\n" in
+   let rp = Lower_passes.compile ~layout:clone_layout surface pair_src in
+   check "site facts place each operand of a gadget over its formals (a in Hot, b in Cold)"
+     (rp.Rules1.refusals = [] && (let fams = List.concat_map (fun (g : Qec_ast.gadget) -> if g.gname = "pair" then
+        List.map (fun (f : lfactor) -> f.lfam) (List.concat_map Qec_operand_families.factors (statements g.gbody)) else [])
+        rp.Rules1.file.gadgets in List.mem "Hot" fams && List.mem "Cold" fams)));
+  refused_with "a call whose wires straddle two families is still refused" "cannot establish a single code family"
+    (fun () -> ignore (Lower_passes.compile ~layout:clone_layout surface (clone_src ~gadgets:g_pair "  span(2) @ id()\n")));
+  check "no stale facts after the tests" (!Code_layout.facts = [] && !Code_layout.requires_source None = []);
   (* ── 2026-10-02: unproved layout obligations as executable `requires` conjuncts ── *)
   let has_clause (g : gadget) text = List.exists (fun c -> Requires.clause_text c = text) g.grequires in
   check "the nonempty obligations are carried as `requires` conjuncts of every gadget"

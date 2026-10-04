@@ -28,6 +28,8 @@ let synth_rotations = make "synth-rotations" "FORMALRV_SYNTH_ROTATIONS" "QPPM"
   "item gadgets of the certified Clifford+T words; R2 lowers every ppmrot to the word walk for its depth"
 let grid_layers = make "grid-layers" "FORMALRV_GRID_LAYERS" "QPPM"
   "a grid of trips diagonal on the data register, each data index naming one of its two binders, runs as layers of parallel trips"
+let stream_z = make "stream-z" "FORMALRV_STREAM_Z" "QPPM"
+  "a run of leaves reading a cold logical only as Z, beside hot operands, runs on a hot scratch copy: split_z, the run with Z_cold as Z_scratch, erase_z_branch"
 let fuse_toffoli = make "fuse-toffoli" "FORMALRV_FUSE_TOFFOLI" "VQEC"
   "Q(X_t) Z_t CCZ Q(X_t) becomes a Toffoli through one CCZ state, the target coupled in X"
 let fuse_ccz = make "fuse-ccz" "FORMALRV_FUSE_CCZ" "VQEC"
@@ -63,7 +65,7 @@ let pipeline_carry = make "pipeline-carry" "FORMALRV_PIPELINE_CARRY" "QEC"
 
 (* In R1's priority order (docs/design/QPPM_TO_QEC_PASSES.md §8.5), the QPPM pass first and the
    QEC pass last. *)
-let all = [ synth_rotations; grid_layers; fuse_toffoli; fuse_ccz; ccz_twist; autoccz; batch; parallel_toffoli;
+let all = [ synth_rotations; grid_layers; stream_z; fuse_toffoli; fuse_ccz; ccz_twist; autoccz; batch; parallel_toffoli;
             fuse_hcxh; reset_read; fuse_cx_pair; fuse_cx; fuse_cz; fuse_h; fuse_fanout;
             dead_port_read; port_read_any_k; pipeline_carry ]
 

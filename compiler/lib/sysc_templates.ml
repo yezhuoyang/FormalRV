@@ -672,6 +672,15 @@ type report = { helper_checks : int; merges : int; merge_cases : int; family_cas
               ; side_conditions : string list
               ; dispatch_alternatives : int; dispatched_merges : int; parametric_merges : int }
 
+(* A unit's merges are judged under the facts of its carried `requires`, as its later passes are
+   (Sysc.compile, `decide_presences`): a placed gadget's blocks `Hot2[rv_database + 2 - 1376]` and
+   `Hot2[rv_database + 3 - 1376]` are two blocks, not one clamped to zero, once the carried
+   `1376 <= rv_database + 2` is known. *)
+let under_unit_facts (unit_name : string) (k : unit -> 'a) : 'a =
+  match Hashtbl.find_opt Sysc_expand.unit_requires unit_name with
+  | None -> k ()
+  | Some r -> let ge, ne = Sysc_lin.facts_of_requires r in Sysc_lin.with_facts ~ge ~ne k
+
 let check ~(code : Code.block) (units : unit_ list) : report =
   let helper_checks = Sysc_ir.timed_hook "C2 round helpers" (fun () -> List.fold_left (fun a u ->
     if Sysc_expand.is_round_helper u.uname then a + check_helper code u else a) 0 units) in
@@ -679,9 +688,9 @@ let check ~(code : Code.block) (units : unit_ list) : report =
   obligations := [];
   Hashtbl.reset shape_memo;
   let merge_cases = Sysc_ir.timed_hook "C2 merges" (fun () ->
-    List.fold_left (fun a c -> a + check_merge code c) 0 certs) in
+    List.fold_left (fun a c -> a + under_unit_facts c.Sysc_expand.mc_unit (fun () -> check_merge code c)) 0 certs) in
   let family_cases = Sysc_ir.timed_hook "C2 families as emitted" (fun () ->
-    List.fold_left (fun a c -> a + family_instances code c) 0 certs) in
+    List.fold_left (fun a c -> a + under_unit_facts c.Sysc_expand.mc_unit (fun () -> family_instances code c)) 0 certs) in
   let dispatch_alternatives = Sysc_ir.timed_hook "C2 representatives" (fun () -> List.fold_left (fun a u ->
     if Sysc_expand.is_dispatch_helper u.uname then a + check_dispatch code u else a) 0 units) in
   (* A parametric merge's product must be Hermitian at every instance: proved when the

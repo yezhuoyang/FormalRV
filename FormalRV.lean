@@ -553,3 +553,6 @@ import FormalRV.Compile.Passes.ToffoliSoundM
 import FormalRV.Compile.Passes.ValidateLedgerM
 import FormalRV.Compile.Passes.ValidateM
 import FormalRV.Compile.Passes.ValidateRenamedM
+import FormalRV.Compile.Passes.ClonePass
+import FormalRV.Compile.Passes.MoveSound
+import FormalRV.Compile.Passes.StreamZ

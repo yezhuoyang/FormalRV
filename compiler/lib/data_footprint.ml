@@ -148,6 +148,13 @@ let rec footprint ?(stack = []) (tb : table) (name : string) : footprint =
    | _ -> Hashtbl.replace tb.memo name result);
   result
 
+(* The callee's term at the site with the site's binders NOT eliminated. *)
+let instantiate_raw ~formals ~actuals ~off (t : Code_layout.term) =
+  let env = List.combine formals actuals in
+  let sub e = fold (subst_idx env e) in
+  { Code_layout.tlo = fold (Add (off, sub t.tlo)); thi = fold (Add (off, sub t.thi))
+  ; eqs = List.map (fun (v, h) -> v, sub h) t.eqs }
+
 (** The family that contains every term of a callee's footprint at a call site. *)
 let site_family (fs : Code_layout.t) ~callee ~formals (ts : Code_layout.term list) ~actuals ~off
     ~binders : (Code_layout.family, string) result =
@@ -156,10 +163,23 @@ let site_family (fs : Code_layout.t) ~callee ~formals (ts : Code_layout.term lis
     | [] -> (match chosen with Some (f, _) -> Ok f
              | None -> Error (where ^ ": empty footprint"))
     | t :: rest ->
-        match instantiate ~formals ~actuals ~off ~binders t with
-        | None -> Error (Printf.sprintf "%s: the data footprint of `%s` has no bound over the call's loop binders" where callee)
-        | Some t ->
-            match Code_layout.family_of fs t, chosen with
+        (* the binders eliminated one by one lose the correlation between them and every
+           conditional bound; when that bound is too loose, the same question is put with the
+           binders kept as variables under their trip facts (path-sensitive) *)
+        let eliminated = instantiate ~formals ~actuals ~off ~binders t in
+        let by_elimination = Option.bind eliminated (fun t ->
+          Option.map (fun f -> f, t) (Code_layout.family_of fs t)) in
+        let raw = instantiate_raw ~formals ~actuals ~off t in
+        let located = match by_elimination with
+          | Some r -> Some r
+          | None -> Option.map (fun f -> f, raw) (Code_layout.inside_term_by_facts fs ~binders raw) in
+        match located, eliminated with
+        | None, None -> Error (Printf.sprintf "%s: the data footprint of `%s` has no bound over the call's loop binders" where callee)
+        | _, _ ->
+            let t = match eliminated with Some t -> t | None -> raw in
+            let found = Option.map fst located in
+            let t = match located with Some (_, u) -> u | None -> t in
+            match found, chosen with
             | None, _ ->
                 Error (Printf.sprintf
                   "layout: %s: the data wires %s of `%s` are not provably inside one code family; a shifted call must stay inside one family"
@@ -174,7 +194,7 @@ let site_family (fs : Code_layout.t) ~callee ~formals (ts : Code_layout.term lis
 
 type requirement =
   | Need of Code_layout.family * string      (* a family, and where it was required *)
-  | Zero of string * idx list * (string * idx * idx) list
+  | Zero of string * idx list * (string * idx * idx) list * string option
   | Empty
   | Fail of string
 
@@ -184,7 +204,45 @@ let same_placement a b = match a, b with
   | Refused m, Refused n -> m = n
   | _ -> false
 
+(* The facts a call's family decision may use (`Code_layout`, "Facts the family decision may
+   use"): the caller's `requires` and the callee's at its actuals. *)
+let site_facts ctx ~callee ~formals ~actuals =
+  Code_layout.facts_of_unit ctx @ Code_layout.callee_facts ~callee ~formals ~actuals
+
 let describe_context = function None -> "the program body" | Some g -> "`" ^ g ^ "`"
+
+(* A gadget no call chain from the program body reaches never runs: the calls in its body do not
+   constrain the placement of the gadgets it names.  (It is still lowered, and refused there if
+   its own wires cannot be placed.)  Without a program body every gadget is a root. *)
+let reachable_contexts (tb : table) (body : ast option) contexts =
+  match body with
+  | None -> contexts
+  | Some _ ->
+      let reached = Hashtbl.create 16 in
+      let rec visit name =
+        if not (Hashtbl.mem reached name) then begin
+          Hashtbl.replace reached name ();
+          match List.assoc_opt (Some name) contexts with
+          | Some evs -> List.iter (function Site (h, _, _, _) when Hashtbl.mem tb.gadgets h -> visit h | _ -> ()) evs
+          | None -> ()
+        end in
+      (match List.assoc_opt None contexts with
+       | Some evs -> List.iter (function Site (h, _, _, _) when Hashtbl.mem tb.gadgets h -> visit h | _ -> ()) evs
+       | None -> ());
+      List.filter (fun (c, _) -> match c with None -> true | Some g -> Hashtbl.mem reached g) contexts
+
+(* Whether each operand of gadget [name] places itself in a family under the gadget's own facts
+   (so the gadget can keep the global layout).  An unbounded footprint is not judged here. *)
+let resolves_by_itself fs tb name =
+  match footprint tb name with
+  | Known ts ->
+      (* the gadget's own `requires` only: the `.qec` carries them; a wire that needs the facts of its
+         call sites is addressed through the placed data base instead (`Placed`) *)
+      Code_layout.with_facts (Code_layout.facts_of_unit_requires (Some name)) (fun () ->
+        List.for_all (fun t ->
+          Code_layout.family_of fs t <> None
+          || Code_layout.inside_term_by_facts fs ~binders:[] t <> None) ts)
+  | Unknown _ -> true
 
 (** Placement of every gadget of an admitted source under layout [fs]. *)
 let assign (fs : Code_layout.t) (gs : gadget list) (body : ast option) : string -> placement =
@@ -196,6 +254,7 @@ let assign (fs : Code_layout.t) (gs : gadget list) (body : ast option) : string 
     (match body with Some b -> [ (None, Lower_desugar.desugar b) ] | None -> []) @
     List.map (fun g -> (Some g.gname, Lower_desugar.desugar g.gbody)) gs in
   let contexts = List.map (fun (c, b) -> (c, events b)) contexts in
+  let contexts = reachable_contexts tb body contexts in
   let step () =
     let reqs = Hashtbl.create 16 in
     let require h r = Hashtbl.replace reqs h (r :: Option.value ~default:[] (Hashtbl.find_opt reqs h)) in
@@ -210,14 +269,16 @@ let assign (fs : Code_layout.t) (gs : gadget list) (body : ast option) : string 
                  require h (Need (fc, Printf.sprintf "its call in %s, which is placed in %s"
                    (describe_context ctx) fc.Code_layout.name))
              | Global | Free | Refused _ ->
-                 if fold off = Lit 0 then require h (Zero (describe_context ctx, actuals, binders))
+                 if fold off = Lit 0 then require h (Zero (describe_context ctx, actuals, binders, ctx))
                  else match footprint tb h with
                    | Unknown m -> require h (Fail (Printf.sprintf
                        "layout: call `%s` at offset %s in %s: the data footprint of `%s` cannot be bounded: %s"
                        h (pp off) (describe_context ctx) h m))
                    | Known [] -> require h Empty
                    | Known ts ->
-                       (match site_family fs ~callee:h ~formals:callee.gparams ts ~actuals ~off ~binders with
+                       (match Code_layout.with_facts
+                                (site_facts ctx ~callee:h ~formals:callee.gparams ~actuals)
+                                (fun () -> site_family fs ~callee:h ~formals:callee.gparams ts ~actuals ~off ~binders) with
                         | Ok f -> require h (Need (f, Printf.sprintf "its call at offset %s in %s"
                             (pp off) (describe_context ctx)))
                         | Error m -> require h (Fail (m ^ " (in " ^ describe_context ctx ^ ")"))))
@@ -230,17 +291,42 @@ let assign (fs : Code_layout.t) (gs : gadget list) (body : ast option) : string 
       let next =
         match fails, needs with
         | m :: _, _ -> Refused m
-        | [], [] -> if List.mem Empty rs then Free else Global
+        | [], [] ->
+            if List.mem Empty rs then Free else
+            (* PLACEMENT BY THE UNSHIFTED CALL SITES.  A gadget with no shifted call keeps the
+               global layout when each of its operands can choose its family on its own.  When
+               some operand cannot (a wire `ppBase + 1` over the gadget's own formal, bounded only
+               by what its callers pass), the gadget is placed in the one family F that every one
+               of its unshifted call sites provably lies in: each site's instantiated footprint
+               is inside F under the caller's and the callee's `requires` (the admission of a
+               call of a placed gadget, `Zero`), so every operand of every call maps by F. *)
+            let zeros = List.filter_map (function Zero (c, a, b, u) -> Some (c, a, b, u) | _ -> None) rs in
+            if zeros = [] || resolves_by_itself fs tb g.gname then Global else
+            (match footprint tb g.gname with
+             | Unknown _ -> Global
+             | Known ts ->
+                 let site (_, actuals, binders, unit) =
+                   Code_layout.with_facts
+                     (site_facts unit ~callee:g.gname ~formals:g.gparams ~actuals)
+                     (fun () -> site_family fs ~callee:g.gname ~formals:g.gparams ts ~actuals
+                                  ~off:(Lit 0) ~binders) in
+                 let results = List.map site zeros in
+                 match results with
+                 | Ok f :: rest when List.for_all (function
+                     | Ok f' -> f'.Code_layout.name = f.Code_layout.name | Error _ -> false) rest -> Placed f
+                 | _ -> Global)
         | [], (f, w) :: rest ->
             match List.find_opt (fun (f', _) -> f'.Code_layout.name <> f.Code_layout.name) rest with
             | Some (f', w') -> Refused (Printf.sprintf
                 "layout: gadget `%s` would be compiled for two code families: %s by %s and %s by %s; a placed gadget is family-monomorphic"
                 g.gname f.name w f'.name w')
             | None ->
-                let zero_ok (ctx, actuals, binders) =
+                let zero_ok (ctx, actuals, binders, unit) =
                   match footprint tb g.gname with
                   | Known ts ->
-                      (match site_family fs ~callee:g.gname ~formals:g.gparams ts ~actuals ~off:(Lit 0) ~binders with
+                      (match Code_layout.with_facts
+                               (site_facts unit ~callee:g.gname ~formals:g.gparams ~actuals)
+                               (fun () -> site_family fs ~callee:g.gname ~formals:g.gparams ts ~actuals ~off:(Lit 0) ~binders) with
                        | Ok f' when f'.Code_layout.name = f.name -> None
                        | Ok f' -> Some (Printf.sprintf
                            "layout: gadget `%s` is placed in %s by %s, but its unshifted call in %s lies in %s"
@@ -252,7 +338,7 @@ let assign (fs : Code_layout.t) (gs : gadget list) (body : ast option) : string 
                   | Unknown m -> Some (Printf.sprintf
                       "layout: gadget `%s` is placed in %s by %s; its data footprint cannot be bounded: %s"
                       g.gname f.name w m) in
-                match List.find_map (function Zero (c, a, b) -> zero_ok (c, a, b) | _ -> None) rs with
+                match List.find_map (function Zero (c, a, b, u) -> zero_ok (c, a, b, u) | _ -> None) rs with
                 | Some m -> Refused m
                 | None -> Placed f in
       if not (same_placement next (mode g.gname)) then

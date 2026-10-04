@@ -48,9 +48,10 @@ let selection_env ?(placements = fun _ -> Data_footprint.Global)
 let select_gadget ?(placements = fun _ -> Data_footprint.Global) (c : R.ctx)
     (g : Qppm_ast.gadget) : V.gadget =
   { name = g.gname; source = g
-  ; body = Lower_select.select
+  ; body = Code_layout.with_facts (Code_layout.facts_of_unit (Some g.gname)) (fun () ->
+      Lower_select.select
              (selection_env ~placements ~placement:(placements g.gname) c ~gadget:true)
-             (Lower_desugar.desugar g.gbody) }
+             (Lower_desugar.desugar g.gbody)) }
 
 (* ── The lowered gadgets ─────────────────────────────────────────────────────────────── *)
 
@@ -198,6 +199,8 @@ let rec compile_analyzed ?(fam = "LogicData") ?layout (code : Code.block)
   let code = Qppm_admission.selected_code selected in
   let analysis = Qppm_admission.selected_source selected in
   let f = Qppm_admission.source analysis in
+  (* facts of each gadget's formals at its call sites, over the admitted source's names *)
+  Option.iter (fun fs -> Site_facts.compute fs f) layout;
   Code_layout.reset_obligations ();
   Option.iter (fun fs ->
     (try Code_layout.validate fs;
@@ -230,9 +233,31 @@ let rec compile_analyzed ?(fam = "LogicData") ?layout (code : Code.block)
   let placements = match layout with
     | None -> (fun _ -> Data_footprint.Global)
     | Some fs -> Data_footprint.assign fs f.gadgets f.prog_body in
+  (* A GADGET PLACED IN A FAMILY states where its data base is: every wire of its footprint, at its data
+     base, lies in the family, so `family.lo <= rv_database + (the footprint's lowest wire)`.  Carried
+     as a `requires` conjunct of the gadget, it lets a reader of the `.qec` (the staged compiler's
+     commute check) tell two blocks of the gadget apart without the natural subtraction clamping them
+     to one.  Only for a family that starts at a literal wire above 0 (a specialized program); a
+     symbolic start keeps the layout obligations the `.qec` already carries. *)
+  (match layout with
+   | Some _ ->
+       let tb = Data_footprint.table f.gadgets in
+       List.iter (fun (g : Qppm_ast.gadget) ->
+         match placements g.gname, Data_footprint.footprint tb g.gname with
+         | Data_footprint.Placed fam, Data_footprint.Known ts
+           when (match Gexpr.fold fam.Code_layout.lo with Gexpr.Lit n -> n > 0 | _ -> false) ->
+             List.iter (fun (t : Code_layout.term) ->
+               Code_layout.carry (Some g.gname)
+                 { Requires.qvars = []; premise = []
+                 ; disj = [ { Requires.rel = Requires.Le; lhs = fam.Code_layout.lo
+                            ; rhs = Gexpr.fold (Gexpr.Add (Gexpr.Var Qec_ast.data_base_formal, t.Code_layout.tlo)) } ] })
+               ts
+         | _ -> ()) f.gadgets
+   | None -> ());
   let vgadgets = List.map (select_gadget ~placements c) f.gadgets in
   let vbody = Option.map (fun b ->
-      Lower_select.select (selection_env ~placements c ~gadget:false) (Lower_desugar.desugar b))
+      Code_layout.with_facts (Code_layout.facts_of_unit None) (fun () ->
+        Lower_select.select (selection_env ~placements c ~gadget:false) (Lower_desugar.desugar b)))
       f.prog_body in
   (* The optional VQEC passes (Optional_passes). *)
   let readout p =
@@ -277,7 +302,39 @@ let rec compile_analyzed ?(fam = "LogicData") ?layout (code : Code.block)
         | exception R.Refuse1 e -> refuse "program body: %s" e
         | exception Gexpr.Refused e -> refuse "program body: %s" e)
   in
-  assemble ~layout ~fam ~code ~f ~finish ~lg ~body ~dr ~refusals
+  let result = assemble ~layout ~fam ~code ~f ~finish ~lg ~body ~dr ~refusals in
+  (* UNREACHABLE GADGETS UNDER A LAYOUT.  A gadget no call chain from the program body reaches never
+     runs.  Under a multi-family layout one whose operands cannot be placed (its wires are over its
+     own formals, bounded by no caller) is dropped from the output, with its reason on stderr,
+     instead of failing the program; it is not part of what the program executes.  Without a
+     layout, or when the gadget is reachable, nothing changes. *)
+  match layout, f.prog_body with
+  | Some _, Some pb ->
+      let reached = Hashtbl.create 16 in
+      let rec calls p = match p with
+        | Qppm_ast.App (a, b) | Qppm_ast.Ite (_, a, b) -> calls a; calls b
+        | Qppm_ast.ForRange (_, _, _, b) | Qppm_ast.ForRangeH (_, _, _, b) | Qppm_ast.ForRangeDown (_, _, b)
+        | Qppm_ast.Cond (_, b) | Qppm_ast.Embed (_, b) -> calls b
+        | Qppm_ast.Call (g, _, _) -> visit g
+        | _ -> ()
+      and visit g =
+        if not (Hashtbl.mem reached g) then begin
+          Hashtbl.replace reached g ();
+          match List.find_opt (fun (h : Qppm_ast.gadget) -> h.gname = g) f.gadgets with
+          | Some h -> calls h.gbody
+          | None -> ()
+        end in
+      calls pb;
+      let dead = List.filter (fun (n, _) -> not (Hashtbl.mem reached n)) result.R.refusals in
+      if dead = [] then result else begin
+        List.iter (fun (n, why) ->
+          Printf.eprintf "Unreachable gadget %s is not lowered and is dropped: %s\n%!" n why) dead;
+        let names = List.map fst dead in
+        { result with R.refusals = List.filter (fun (n, _) -> not (List.mem n names)) result.R.refusals
+        ; file = { result.R.file with Qec_ast.gadgets =
+            List.filter (fun (g : Qec_ast.gadget) -> not (List.mem g.Qec_ast.gname names)) result.R.file.Qec_ast.gadgets } }
+      end
+  | _ -> result
 
 (** L6: every declaration is derived from the lowered units and the final cursors. *)
 and assemble ~layout ~fam ~code ~(f : Qppm_ast.qppm_file) ~(finish : Resource_frame.t)
@@ -395,6 +452,13 @@ and assemble ~layout ~fam ~code ~(f : Qppm_ast.qppm_file) ~(finish : Resource_fr
 
 (** Public entry, same contract as `Rules1.compile`. *)
 let compile ?fam ?layout code source =
+  (* a gadget two families need is cloned, one copy per family (Clone_by_family); unchanged otherwise *)
+  let source = match layout with
+    | Some fs ->
+        let cloned, log = Clone_by_family.apply fs source in
+        List.iter (Printf.eprintf "Clone by family: %s\n%!") log;
+        cloned
+    | None -> source in
   let analysis = try Qppm_admission.prepare source with
     | Qppm_admission.Refused why -> refuse "%s" why in
   R.with_source_register (fun () ->

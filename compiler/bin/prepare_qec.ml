@@ -77,6 +77,28 @@ let () = try
   let layout=Option.map(fun(_,text)->Code_layout.parse ~declared:input.Qppm_ast.codes_decl text) layout_before in
   (* A layout's symbolic endpoints follow the specialized parameter slice. *)
   let layout=Option.map (Code_layout.specialize report.specialized) layout in
+  (* The layout analysis decides a symbolic wire's family under the `requires` of the unit it is in
+     plus, in a gadget, the program's global-only conjuncts (Code_layout.requires_hook);
+     `--specialize` binds them like the layout. *)
+  if layout<>None then begin
+    let specs=Requires.of_qppm_text source_before and formals=Qec_requires.source_formals source_before in
+    Code_layout.requires_source := Code_layout.requires_hook ~gadget_bind:(fun g -> List.map (fun (n, v) -> n, Gexpr.Lit v) (Option.value ~default:[] (List.assoc_opt g report.specialized_calls))) ~params:input.Qppm_ast.params
+      ~formals_of:(fun g -> Option.value ~default:[] (List.assoc_opt g formals))
+      ~bind:(List.map (fun (n,v) -> n,Gexpr.Lit v) report.specialized) specs
+  end;
+  (* Streaming (--opt stream-z): a cold logical (a layout line ending in `stream-to=T`, T a family
+     or `FAM[LO, HI)`: the scratch range) that a run of leaves or a gadget call reads only as Z,
+     beside hot operands, is read through a hot scratch wire between split_z and erase_z_branch.
+     Every candidate is reported, never written into the artifact. *)
+  let input=if not (Stream_z.enabled ()) then input else (
+    let streams=match layout_before with Some (_,text) -> Code_layout.streams text | None -> [] in
+    let input,r=Stream_z.apply ~bindings:report.specialized ~layout ~streams input in
+    List.iter (Printf.eprintf "Stream z: %s\n%!") r.log;
+    List.iter (Printf.eprintf "Stream z: fact carried as a requires conjunct: %s\n%!") r.obligations;
+    Printf.eprintf "Stream z: %d reads rewritten (%d of them calls), %d candidates kept; fresh records: %s\n%!"
+      r.rewritten r.calls r.kept
+      (if r.records=[] then "none" else String.concat " + " (List.map Gexpr.pp r.records));
+    input) in
   let code=Code.resolve ~declared:input.Qppm_ast.codes_decl code_name distance in
   if code.Code.d <> distance then
     failwith "declared code distance differs from the explicitly requested distance";

@@ -25,3 +25,13 @@ val split_z :
     storage remains allocated. No physical fault-tolerance guarantee is made. *)
 val erase_z_branch :
   qubits:int -> source:int -> destination:int -> record_base:int -> Qppm_ast.ast
+
+(** [split_z] on wire and record expressions (the streaming pass, `Stream_z`).  `record` is the
+    first of two fresh records, `record + 1` the second; a literal base gives the literal slot.
+    Nothing is validated: the caller proves the wires distinct and the records fresh. *)
+val split_z_at :
+  source:Gexpr.gexpr -> destination:Gexpr.gexpr -> record:Gexpr.gexpr -> Qppm_ast.ast
+
+(** [erase_z_branch] on wire and record expressions; one fresh record. *)
+val erase_z_branch_at :
+  source:Gexpr.gexpr -> destination:Gexpr.gexpr -> record:Gexpr.gexpr -> Qppm_ast.ast
