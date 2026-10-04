@@ -34,6 +34,33 @@ records what the runs have established so far, so the attribution starts from me
 | The symbolic walk cannot prove that disjointness when the groups are offset from different free parameters | `cxCascade` (targets vs controls), `powerProduct` (`qecParam66` vs `qecParam67`) | the VM walks `gLoop1`'s 214 trips one by one, each with an exact `powerProduct` walk, and repeats this inside `gOnePrime`. The cost is VM time, not program runtime. |
 | At the concrete arguments the groups are disjoint | controls at blocks 96–1379, targets at 1721–1726 | the overlap is not real, and no schedule change is needed |
 
+## First VM verdict (2026-10-04, hot-storage counterfactual machine)
+
+- **Run:** the merged VM (bounded-table trips, constant-stack lists, deferred borrow disjointness)
+  completes the symbolic walks of `cxCascade`, `powerProduct`, `gLoop1` and `gOnePrime`. It then
+  refuses at listing line 35792 after 1,975 CPU s, with a peak of 6.1 GB:
+  `GADGET_PROFILE_NOT_ADMITTED`, "gidneyCompare qubit_routing_bandwidth conservative upper bound:
+  reservation 1311450 exceeds limit 121680".
+- **What it means:** the routing demand the VM charges to one call of the comparison gadget, as a
+  conservative upper bound, is 10.8 times the machine's routing bandwidth. That bandwidth is an
+  extension parameter, derived from the paper's board: 90 routing patches × 1352 qubits, reconnected
+  once per µs.
+- **Classified (2026-10-04): the VM's bound, not the program and not the paper.**
+  - formalrv-45 counted the listing line by line: 22 route ops, each alone in its own loop, give a true
+    peak of about 12k qubits/µs.
+  - The VM held a call's routing reservation over the call's whole span. A loop of 33 trips, each
+    29.2 ms wide but routing only in its last 739 µs, was therefore charged 33 times.
+  - With the owner-approved service-busy windows (`docs/design/VM_BOUNDED_TABLE_TRIPS_PROPOSAL.md`,
+    2026-10-04 addendum), `gidneyCompare` alone charges 74,940 qubits/µs, which is admitted, and the
+    full hot run passes line 35792.
+  - The change is installed with the merged VM after the CainXu regression run.
+- **GE2021's refusal of the same class is real demand under our schedule.** `pipeline-loops` starts a
+  trip every 7 ns, and each trip runs 1,175 ns surface rounds, so about 168 run at once. That is our
+  scheduling choice, not the paper's.
+- **Expected next refusal on the hot counterfactual: gate capacity.** Maintenance alone is
+  1,791 blocks × 602 gates = 1,078,182, against 461,136. This is the cost that cold storage removes
+  (G-cold).
+
 ## Not yet known
 
 - Total runtime, and its split between lookups, additions, the phase-gradient preparation and the

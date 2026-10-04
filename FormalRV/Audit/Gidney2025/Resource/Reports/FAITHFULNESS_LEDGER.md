@@ -99,10 +99,16 @@ proves it.
 - **Synthesis.** `E = Σ rv_i < gradBits . synthEps[gradBits − rv_i]`, the certified Clifford+T
   budget of the phase-gradient preparation. That is the only gadget that requests rotation
   synthesis (`PrintedSpec.program_budget`).
-- **Logical error.** The printed term `(1+pL)^(N_L)·(1+pT)^(N_T) − 1` is sound but vacuous at
-  realistic rates. The non-vacuous bound is `LocationNoise.success_close`, with location counts
-  from the VM schedule and rates as hypotheses with break-even values. It is **not instantiated
-  yet**, because it needs the VM's counts.
+- **Logical error.** Since 2026-10-04 (Phase B, formalrv-46; lake build green, 12,113 jobs), the
+  printed program spec uses the located noise term.
+  - The printed row is `||Tr_anc(.)||_1 <= E + 2·(pL·N_L + pT·N_T + pI·N_I)`, with `N_I = V`, the
+    declared idle locations, and every gadget carries its own `within` clause of the same form.
+  - It replaces the term `(1+pL)^(N_L)·(1+pT)^(N_T) − 1`, which is sound but vacuous at realistic
+    rates.
+  - E and the located term stay separate summands. The noise is a hypothesis per location kind:
+    `Φ~ = N∘Φ` with `||(N − id)(ρ)||_1 <= 2·p·tr(ρ)`.
+  - The counts `N_L`, `N_T` and `V` at the paper point come from the VM schedule, so the numeric
+    bound and its break-even rates are **not instantiated yet**: they need the VM's counts.
 
 ### A-vm: the VM cannot yet evaluate the listing at paper scale
 
@@ -135,7 +141,33 @@ location counts for the noise bound.
 
 ### Compiler findings (ours)
 
-- `peel-first` (staged `.qec` → `.sysprog` option) makes C4 refuse `gidneyCompare` ("call
-  `surfaceRoundLogicalAncilla` reads group `p108` outside its lifetime"). It is excluded from
-  the Gidney2025 compile. This is a compiler defect to fix, not a property of the program.
+- `peel-first` (staged `.qec` → `.sysprog` option) made C4 refuse `gidneyCompare` on 2026-10-02
+  ("call `surfaceRoundLogicalAncilla` reads group `p108` outside its lifetime"). That run was
+  scratch `g25-sys-20261002`, which used GE2021's option list without `peel-first`.
+  The refusal no longer reproduces. The installed `Gidney2025.sysprog` uses
+  `pack-calls,unroll-small,pipeline-loops,peel-first`. Recompiled from the corrected `.qec`
+  (2026-10-04, formalrv-45), it is byte-identical, and C4, C5 and C6 accept it (C6: 15,948 trip
+  pairs, 0 conflicts, 0 unverified).
+- **Carried `requires` were mangled (fixed 2026-10-04, e976e7ad).** Expanding only the base case
+  of a case-defined name turned `lookupVal(...) = X` into false facts such as `2^w1 = w1` in
+  11 gadgets of `Gidney2025.qec`.
+  - The checkers that read unit facts (C2, C5, the trip check) therefore had a false hypothesis
+    available.
+  - With the facts corrected, the listing is byte-identical and every checker accepts it, so no
+    schedule depended on them.
+  - Conjuncts outside the `.qec` precondition language are now dropped and reported, not rewritten.
 - The staged compile of the full program takes about 98 minutes.
+
+### Findings added 2026-10-03
+
+- **F31 (formalrv-45): the staged compiler did not compare a symbolic data register with the machine.**
+  - **What happened.** The staged compiler compared the data register with the machine's qubits only
+    when the register's width was a number. For Gidney2025 the width is `625*top`, so nothing was
+    compared, and C2/C4/C6 accepted a listing that the VM refuses at 1,119,375 > 1,000,000.
+  - **Now.** The report states the check as not done.
+  - **Proposed fix.** Emit the inequality as an obligation and decide it at a supplied parameter point.
+- **No spec for two gadgets (formalrv-46's spec-text check).** `gidneyAddMeasured` and
+  `addConstMeasured` have no `spec` in `Gidney2025.prog`, so nothing states their contracts. This is a
+  gap in the authored program, recorded here and not filled with a guessed spec.
+- **The VM's multi-code idle check (`QEC_TO_SYS_PASSES.md` §7).** A dropped idle round of a cold
+  family is now refused by the listing checker L2. The control is `scripts/sysc_idle_fault_control.sh`.
