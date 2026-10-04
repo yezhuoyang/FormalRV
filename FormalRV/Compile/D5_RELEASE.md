@@ -5,6 +5,17 @@ The fixed inventory is `Examples/CORPUS_MANIFEST.tsv`: 36 required positives, ni
 historical controls and six required source refusals. No positive is downgraded to a sample
 or relabeled unsupported. The scope and trust boundary are in [VERIFIED_WORKFLOW.md](VERIFIED_WORKFLOW.md).
 
+This is a dated record of the September 2026 release work. The reproduction below no longer
+runs as written:
+
+- 17 of the 51 sources listed in `FormalRV/Examples/CORPUS_MANIFEST.tsv` are not in the tree
+  (for example `ContractedExtraction/Addressed.qppm`, `GlobalCapacity/LookupInputs.qppm` and
+  the `SourcePasses/Current/*.qppm` pair).
+- The Lean modules `FormalRV.Examples.GlobalCapacity.Audit`, `CallSummaries.Audit` and
+  `CodeSelection.Audit`, and the script `ReviewQecExamples.ps1`, are retired to
+  `archive/broken_2026_10_03/` (see [archive/README.md](../../archive/README.md)).
+- The `_build_m5_return` build directory has been deleted.
+
 ## Reproduction
 
 From the repository root, with the pinned Lean/OCaml tools available:
@@ -178,7 +189,7 @@ artifacts of their original source; compiling them successfully to QEC is not a 
   The stopped process identity is saved in `superseded-system-process.json`.
 - Pruning removed five unconsumed wrappers (417 lines), in addition to the first 71-module
   cleanup. No project import targets are missing and no retained module imports a removed
-  wrapper. See [the pruning record](PROOF_PRUNING_2026_09_19.md).
+  wrapper. See [the pruning record](../../docs/history/compile/PROOF_PRUNING_2026_09_19.md).
 
 An attempted simultaneous native test run encountered Dune's `RPC server not running` error;
 that invocation is not a pass. The coordinated native suite subsequently passed

@@ -222,7 +222,7 @@ The [measurement planning boundary](MEASUREMENT_MANIFEST_CHECKPOINT.md) is now e
 reuses the existing surgery certificate. That refactor itself did not change the estimate;
 general structured summary composition remains open.
 These are engineering estimates against the four exit criteria, not theorem/test counts.
-The estimate was held at 87% during the initial [pass architecture refactor](PASS_ARCHITECTURE.md).
+The estimate was held at 87% during the initial [pass architecture refactor](../../../FormalRV/Compile/PASS_ARCHITECTURE.md).
 Source admission, scope normalization and effect analysis now have ordered opaque OCaml
 outputs, consumed by `Rules1.compile_analyzed`. This exposed/fixed duplicate gadget formals
 and global parameter names reaching lowering. Lean checks interface uniqueness and reuses
@@ -262,7 +262,7 @@ protects R1/R3; it does not close the remaining general source-to-resource compo
 The current single factory contract cannot describe both encoded widths in a mixed T/CCZ
 program; such requests are refused instead of assigning them an incompatible contract.
 See [the factory checkpoint](NATIVE_FACTORY_ADMISSION_CHECKPOINT.md).
-The shared [service-port interface](SERVICE_PORT_DESIGN.md) now binds physical output and
+The shared [service-port interface](../../../FormalRV/Compile/SERVICE_PORT_DESIGN.md) now binds physical output and
 record-input addresses to their sizes in one typed payload. Factory admission and coupled
 decoder emission consume that same payload. Generic Lean constructor theorems connect widths
 to actual emitted footprints and cover appended flag records. This review fixed reversed
@@ -270,7 +270,7 @@ decoder inputs silently disappearing and missing inputs reaching system code. Sh
 checks now also protect allocation, preparation, extraction, surgery and rotation boundaries.
 Unknown symbolic ordering and the general source-to-resource composition remain open;
 these constructor proofs do not certify arbitrary OCaml normalization or execution.
-The [canonical contract checkpoint](CANONICAL_CONTRACT_CHECKPOINT.md) removes a second real
+The [canonical contract checkpoint](../../../FormalRV/Compile/CANONICAL_CONTRACT_CHECKPOINT.md) removes a second real
 OCaml inconsistency: factory admission and scheduling could use different resource quantities
 from the printed declaration, or print no declaration. An abstract schema-backed factory value
 now drives all four consumers. Thirteen native suites pass; generic Lean field-recovery proofs
@@ -486,7 +486,7 @@ any number of subsequent ideal rounds. This historical finding limits what may b
 noise suppression; resolving it is outside the clarified compiler-correctness scope. The native
 legacy batch fallback that emitted routing without measurements is now refused at both OCaml
 entry points. Scope, regression and validation evidence are in
-[the resource protocol audit](../../compiler/RESOURCE_PROTOCOL_AUDIT.md).
+[the resource protocol audit](../../../compiler/RESOURCE_PROTOCOL_AUDIT.md).
 
 The following R1/R3 contract audit found that native magic lowering could schedule a 100 ns
 delivery against a 500 ns minimum factory latency. Native lowering now refuses the mismatch

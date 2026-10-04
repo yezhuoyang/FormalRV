@@ -9,7 +9,7 @@
 axis/sign/exponent, logical indices, magic count, bands, positive code-distance rounds and
 recomputed commutation. Source records are unchanged. Generic laws cover all evaluated angles,
 code certificates and selected data/spectators; actual exported XYZ and cancelling YY cases
-are certified for every natural exponent. See [ROTATION_CONTRACT.md](ROTATION_CONTRACT.md).
+are certified for every natural exponent. See [ROTATION_CONTRACT.md](../../../FormalRV/Compile/ROTATION_CONTRACT.md).
 
 Validation evidence (paths relative to `compiler/_scratch`):
 

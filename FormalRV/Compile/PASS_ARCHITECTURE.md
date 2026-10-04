@@ -1,5 +1,10 @@
 # Resource-first QPPM → QEC passes
 
+This document covers the R1 back end (`compiler/lib/rules1.ml`) and the flat Lean validators in
+this directory. The verified `.qppm` -> `.qec` pass chain (`compiler/lib/lower_*.ml`) is
+described in [Passes/README.md](Passes/README.md) and
+[QPPM_TO_QEC_PASSES.md](../../docs/design/QPPM_TO_QEC_PASSES.md).
+
 The [finite M5 roadmap](COMPLETION_PLAN.md) controls scope and acceptance as of 2026-09-19.
 This document describes existing boundaries and their history, not a mandate to refactor
 every stage before finishing. Extract a production boundary only when it removes duplicated
@@ -37,7 +42,7 @@ No pass proves an arbitrary symbolic inequality merely by failing to disprove it
 index order, synthesis-table bounds and other parameter requirements remain explicit obligations
 until independently checked or stated as theorem premises. Unsupported cases are refused.
 
-## What has changed now
+## Admission types in R1
 
 `compiler/lib/qppm_admission.ml/.mli` exposes distinct opaque `named`, `scoped` and `analyzed`
 types. The only way to obtain analysis is through the ordered constructors. The analyzed value
@@ -73,9 +78,10 @@ the recursive proof. Its preservation theorem still assumes the existing source 
 as the reference semantics requires. Neither this theorem nor the new OCaml opaque types prove
 arbitrary OCaml execution, scope-normalization equivalence, or whole-compiler correctness.
 
-`Examples/SourcePasses/Audit.lean` independently reads actual source files, rejects the frozen
-duplicate, admits the two regenerated parametric Examples, and checks the actual OCaml tables
-exported in `Current/Effects.lean` against those parsed sources. The accepted table becomes a
+The source-pass audit (`archive/broken_2026_10_03/Examples/SourcePasses/Audit.lean`, retired
+because it no longer builds) independently read actual source files, rejected the frozen
+duplicate, admitted the two regenerated parametric Examples, and checked the actual OCaml tables
+exported in `FormalRV/Examples/SourcePasses/Current/Effects.lean` against those parsed sources. The accepted table becomes a
 source-indexed analysis certificate; it is not replaced by Lean's independently inferred table.
 Native regressions exercise the public and staged pipelines and check that their
 complete results agree, that analysis is reusable, and that different sources get different
@@ -102,7 +108,7 @@ transformations; if a transformation changes an invariant, prove preservation or
 affected invariant before consumption. A record of unchecked booleans is not a pass certificate.
 
 The measurement leaf now has an allocation-independent resource manifest; see the
-[measurement checkpoint](MEASUREMENT_MANIFEST_CHECKPOINT.md). Extend that boundary to structured
+[measurement checkpoint](../../docs/history/compile/MEASUREMENT_MANIFEST_CHECKPOINT.md). Extend that boundary to structured
 plans, then separate summary composition from allocation. Reuse the existing local certificates and
 stop adding history lemmas that do not discharge one of these actual production boundaries.
 
@@ -110,7 +116,7 @@ Before any protocol sizing, `Qppm_admission.select` now binds the full signed co
 admitted source in an opaque `selected` value. Both R1 entry points consume this pass. Code
 names/dimensions alone are insufficient: replacing a logical sign changes the operation.
 The independent selected-file certificate checks the same association; see the
-[code-selection checkpoint](CODE_SELECTION_CHECKPOINT.md). Headerless library callers retain
+[code-selection checkpoint](../../docs/history/compile/CODE_SELECTION_CHECKPOINT.md). Headerless library callers retain
 their explicit code choice; standalone export resolves its documented default.
 
 The final R1 artifact and the public R2 input now share `Qec_global_capacity.validate`.
@@ -119,18 +125,18 @@ and maintenance loops introduce implicit reads of global register dimensions. Th
 those actual dimensions against every scalar call/loop binding before R1 returns the file or R2
 inserts maintenance. Its Lean counterpart derives preservation for arbitrary parameter values,
 and `capacity_files_checked` makes it part of the saved-artifact gate. See the
-[global-capacity checkpoint](GLOBAL_CAPACITY_CHECKPOINT.md) for the missing-36-measurements
+[global-capacity checkpoint](../../docs/history/compile/GLOBAL_CAPACITY_CHECKPOINT.md) for the missing-36-measurements
 counterexample, supported identity bindings and conservative refusal boundary.
 
 `Qec_data_capacity.admit` now resolves an opaque data-register interface from the completed
 declarations. It checks redundant header agreement and supplies the same block count to R2's
 maintenance and physical totals. A typed declaration supplies an omitted duplicate header;
 unknown untyped library widths remain explicit and are excluded by `data_files_checked`.
-See the [data-capacity checkpoint](DATA_CAPACITY_CHECKPOINT.md). This separates declaration
+See the [data-capacity checkpoint](../../docs/history/compile/DATA_CAPACITY_CHECKPOINT.md). This separates declaration
 consistency from the preceding call-binding preservation check, so neither pass has to guess
 which of two inconsistent dimensions the following compiler stage will use.
 
-The [call-summary checkpoint](CALL_SUMMARY_CHECKPOINT.md) isolates the retained-call consumer
+The [call-summary checkpoint](../../docs/history/compile/CALL_SUMMARY_CHECKPOINT.md) isolates the retained-call consumer
 first. It removes mixed user/generated formals and separately editable resource-width fields,
 fixes three actual interface collisions, and preserves the established exported plan format.
 Recursive sizing probes are not yet eliminated; this checkpoint must not be reported as that
@@ -140,7 +146,7 @@ R2's preallocation record scan now includes retained calls through the opaque
 `Qec_call_records` interface. Scalar/family argument admission is reused before substituting
 the declaration's record window; the loop-bound pass closes the resulting endpoint before
 scratch allocation. Calls are preserved. This fixes an actual cross-call record collision;
-see [the call-window checkpoint](CALL_RECORD_WINDOW_CHECKPOINT.md) for the separate
+see [the call-window checkpoint](../../docs/history/compile/CALL_RECORD_WINDOW_CHECKPOINT.md) for the separate
 declaration/body proof obligation and the checked native-header connection.
 
 The whole-file resource admission boundary now consumes the completed emitted artifact and an
@@ -150,7 +156,7 @@ opaque evidence is the existing typed reservation derivation, not unchecked summ
 The combined artifact certificate keeps source/code/plan admission and global allocation on
 identical file objects. This closes automatic instance certification; deriving universal
 acceptance from the symbolic native plan is still separate. See the
-[allocation checkpoint](WHOLE_PROGRAM_ALLOCATION_CHECKPOINT.md).
+[allocation checkpoint](../../docs/history/compile/WHOLE_PROGRAM_ALLOCATION_CHECKPOINT.md).
 
 `NativePlanWindows` now turns the existing accepted leaf checks into four-space windows for
 arbitrary environments and call frames. `NativePlanLoopWindows` composes them using the
@@ -164,7 +170,7 @@ depend on source parameters and tables, but not hidden scalar bases installed on
 mandatory Lean call check independently verifies the condition, then proves that caller-side
 substitution and callee-side width evaluation coincide. The ordinary-call window rule and
 actual emitted helper-call Example use that theorem. See the
-[updated call-summary checkpoint](CALL_SUMMARY_CHECKPOINT.md); full native-plan induction
+[updated call-summary checkpoint](../../docs/history/compile/CALL_SUMMARY_CHECKPOINT.md); full native-plan induction
 and recursive reachability composition are still separate obligations.
 
 The final R1 artifact now crosses the existing `Qec_scalar_scope` boundary before it is
@@ -173,4 +179,4 @@ checks the same whole-file scope, parameter-list identity and reserved source na
 This closes an undeclared-service-input defect and an accepted mutation that captured a branch
 parameter and changed five requested magic states to zero. The existing scope invariant supplies
 loop-entry preservation of resource expressions; no second scope pass or resource model was
-added. See [the control-scope checkpoint](CONTROL_SCOPE_CHECKPOINT.md).
+added. See [the control-scope checkpoint](../../docs/history/compile/CONTROL_SCOPE_CHECKPOINT.md).

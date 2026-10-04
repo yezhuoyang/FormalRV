@@ -20,9 +20,9 @@ round count are rejected by their respective resource/source checks. This is a c
 resource claim, with no added fault-tolerance assumption.
 
 The 2026-09-19 regeneration retains extraction loops in the four earlier system artifacts;
-their QEC sources and code exports are unchanged. `ReviewQecExamples.ps1` now checks fresh
-QEC/system/code exports for all five fixtures. See the [decoder checkpoint](../../Compile/EXTRACTION_DECODER_CHECKPOINT.md)
-for current build evidence; historical byte-freshness claims below describe their dated runs.
+their QEC sources and code exports are unchanged. `ReviewQecExamples.ps1` (retired to
+`archive/broken_2026_10_03/scripts/`) checked fresh QEC/system/code exports for all five fixtures. See the [decoder checkpoint](../../../docs/history/compile/EXTRACTION_DECODER_CHECKPOINT.md)
+for the build evidence of that regeneration; byte-freshness claims below describe their dated runs.
 
 Gate durations are 90 ns and 130 ns, routing takes 600 ns, and measurement takes 700 ns.
 The first three fixtures use 800 ns preparation and 1500 ns decode; the last uses 1100 ns

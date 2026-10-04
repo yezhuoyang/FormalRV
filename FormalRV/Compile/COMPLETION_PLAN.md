@@ -2,7 +2,7 @@
 
 Rebaselined 2026-09-19 after the request to stop open-ended proof work. This supersedes the
 previous R1-R4 task order and older semantic milestones. The previous plan is preserved in
-[the pre-roadmap archive](COMPLETION_HISTORY_2026_09_19_BEFORE_FINITE_ROADMAP.md).
+[the pre-roadmap archive](../../docs/history/compile/COMPLETION_HISTORY_2026_09_19_BEFORE_FINITE_ROADMAP.md).
 
 ## Exact finish line
 
@@ -262,7 +262,7 @@ Validation: `lake build FormalRV.Examples.ResourceComposition.GeneratedGraph` pa
 OCaml exports match the saved QEC for NestedCalls, DescendingCalls, Recursive, LookupInputs and
 original Lookup; the two new native artifacts and original Lookup native data also match.
 The OCaml recursive multiplicity/guard/frame tests and guard-reservation regressions pass.
-The two new examples and this regression module are registered in `ReviewQecExamples.ps1`
+The two new examples and this regression module were registered in `ReviewQecExamples.ps1` (now in `archive/broken_2026_10_03/scripts/`)
 and the Lean entry point. No new OCaml implementation bug was found in this closure session.
 The D3 regression imports native data directly; it does not redundantly replay the separate
 Lookup text-certificate tests. The combined public source/code/text/resource gate remains D4.
@@ -322,7 +322,7 @@ Do not relabel a required positive as unsupported to pass.
 Inspect import reachability from the endpoint and retained tests. Delete superseded proof
 implementations and their proof-only demonstrations as authorized by the user; update their
 registrations and the README. Preserve useful compiler-bug counterexamples and retained APIs.
-The [first pruning pass](PROOF_PRUNING_2026_09_19.md) deleted 71 modules and 7,291 lines from
+The [first pruning pass](../../docs/history/compile/PROOF_PRUNING_2026_09_19.md) deleted 71 modules and 7,291 lines from
 the alternate retained-call compiler branch. This cleanup does not close the release gate.
 
 **Stop:** mark resource-scoped M5 closed. New semantic research, language features, optimal
@@ -346,7 +346,7 @@ solely because they once had a public name or a blanket build registration.
 
 The **96% estimate is withdrawn**. Historical evidence includes 36/36 QEC freshness, native
 regression passes and clean local/selected composition proofs. These do not measure remaining
-endpoint work. See [the evidence audit](PROGRESS_AUDIT_2026_09_19.md).
+endpoint work. See [the evidence audit](../../docs/history/compile/PROGRESS_AUDIT_2026_09_19.md).
 
 `Closure gates: [####-] 4/5 closed (80% of gates; not an estimate of remaining effort)`
 

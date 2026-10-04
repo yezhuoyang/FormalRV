@@ -59,7 +59,7 @@ not this full split artifact certificate.
 These are scope-pass, artifact-admission and numeric-resource proofs, not recursive instrument
 equivalence. At this checkpoint the conservative scope checker did not certify additional loop
 alpha-renaming. The subsequent D1 gate now checks it through `SourceNormalization`; see
-[the current source coverage ledger](SOURCE_COVERAGE.md).
+[the current source coverage ledger](../../../FormalRV/Compile/SOURCE_COVERAGE.md).
 The original Lookup artifact certificate does not itself derive general resource composition.
 
 ## Corpus and regression evidence
@@ -99,8 +99,8 @@ by this completed split build; they are not passing validation evidence.
 
 The original Lookup acceptance and QEC-corpus blockers are closed. The former 96% estimate
 and the mixed QEC/system completion list are superseded by the
-[finite resource roadmap](COMPLETION_PLAN.md). D1 original-source coverage, including loop
+[finite resource roadmap](../../../FormalRV/Compile/COMPLETION_PLAN.md). D1 original-source coverage, including loop
 normalization, is now closed. D2 local contracts is also closed; see
-[the local protocol record](LOCAL_PROTOCOL_CONTRACTS.md). D3 symbolic resource composition,
+[the local protocol record](../../../FormalRV/Compile/LOCAL_PROTOCOL_CONTRACTS.md). D3 symbolic resource composition,
 D4 public integration and D5 release remain open. Historical QEC positive-source freshness was 36/36;
 this is regression evidence, not a measure of completion of the resource theorem.

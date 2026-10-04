@@ -291,7 +291,7 @@ Compiler-first checkpoint: actual recursion reports and final lowering cursors n
 small Lean numerical checker for every environment. Lookup and the recursive regression
 programs pass; the checker rejects the previous skipped-self-call reservation rule. Failed
 probes cannot silently select zero-width frames. See
-[the code-derived target](../../compiler/RECURSION_CORRECTNESS_TARGET.md) for the precise proof
+[the code-derived target](../../../compiler/RECURSION_CORRECTNESS_TARGET.md) for the precise proof
 boundary: final cursor agreement is closed, while individual operation placement and recursive
 source-history correspondence remain M5 work. M5 and whole-file correctness remain open.
 
@@ -327,7 +327,7 @@ part of the open M5 work.
 
 The user has requested faster compiler-first work instead of expanding the parallel Lean proof
 infrastructure. Broad M5 proof expansion is paused. See
-[the implementation refactor plan](../../compiler/FORMALIZATION_REFACTOR.md) for the concrete
+[the implementation refactor plan](../../../compiler/FORMALIZATION_REFACTOR.md) for the concrete
 allocation counterexample, completed OCaml extraction, and three implementation-focused steps.
 Existing milestone statuses and semantic boundaries remain unchanged.
 
@@ -347,7 +347,7 @@ M3's final endpoint is `CertifiedInjectionInstrument.correct`: actual certified 
 and its complete selected-data ideal T/Tdag instrument, including all weights and records.
 The M3 completion entry records the supported-axis and service boundaries.
 M4 adds `CertifiedRotationInstrument.correct` and `SelectedRotationInstrument.correct` to
-the same common producer. See [ROTATION_CONTRACT.md](ROTATION_CONTRACT.md) and the final
+the same common producer. See [ROTATION_CONTRACT.md](../../../FormalRV/Compile/ROTATION_CONTRACT.md) and the final
 completion entry for exact symbolic-angle semantics and the implementation boundary.
 
 The latest call-admission checkpoint additionally derives declaration resolution, independent
@@ -1518,7 +1518,7 @@ regenerated: DJ/DJ.qec and Primer/primer.qec.
 This closes M4 under its original exact abstract operation criterion. The service must realize
 UρU† with its internal workspace correctly initialized and returned/discarded. The checked magic
 count is resource metadata, not a finite synthesis proof for arbitrary exact angles. See
-[ROTATION_CONTRACT.md](ROTATION_CONTRACT.md). Uniform loops/calls remain M5; production raw-file
+[ROTATION_CONTRACT.md](../../../FormalRV/Compile/ROTATION_CONTRACT.md). Uniform loops/calls remain M5; production raw-file
 certification and unconditional OCaml implementation refinement remain M6/M8; final acceptance
 and cleanup remain M7. No full-compiler correctness claim is made by this milestone.
 

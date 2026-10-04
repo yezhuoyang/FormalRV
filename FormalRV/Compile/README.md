@@ -1,84 +1,97 @@
-# QParamPPM to QParamQEC resource verification
+# FormalRV/Compile: Lean proofs about the compilers
 
-The [finite M5 roadmap](COMPLETION_PLAN.md) is authoritative. The goal is to independently
-verify actual OCaml output and its symbolic QEC resource bounds, assuming QPPM algorithm
-correctness. M5 is open; the former 96% estimate is withdrawn.
+This folder holds the Lean side of compiler verification for two steps of the language stack:
+`.qppm` (QParamPPM) to `.qec` (QParamQEC), and `.qec` to `.sysprog` (QParamSys). It contains two
+generations of proofs. Counts, components and import graphs come from the code map:
 
-`Closure gates: [####-] 4/5 closed`. D1 [source association/coverage](SOURCE_COVERAGE.md),
-D2 [local protocol contracts](LOCAL_PROTOCOL_CONTRACTS.md), D3 symbolic composition and
-D4 [the public workflow](VERIFIED_WORKFLOW.md) are complete. D5 fixed-corpus release remains.
-This counts acceptance gates, not engineering effort.
-
-## Active compiler and proof boundaries
-
-| Responsibility | OCaml implementation | Lean evidence |
-| --- | --- | --- |
-| Source admission and scope | `Qppm_admission`, `Qppm_hygiene` | `SourcePasses`, `SourceNormalization`, `NativeScopedArtifact` |
-| Selected code and local protocols | `Local_plan`, selected code and extraction interfaces | `NativeLocalContracts`, `CodeSelection`, `NativePlanMeasurements`, `EmittedExtraction` |
-| Symbolic summaries and placement | `Call_summary`, `Recursive_contract`, `Resource_frame` | `NativePlanReservations`, `NativePlanCalls`, `NativePlanRecursion`, bound/relocation proofs |
-| Actual source/output association | `export_plan`, `lowering_plan_export` | `NativePlanArtifact`, `NativeScopedArtifact` |
-| Resource verification | Completed QEC output and its headers | `NativeResourceGraph`, `NativeFamilyArtifact`, `QecPhysicalCapacity`; explicit instances use `NativeResourceAudit` |
-
-The [pass architecture](PASS_ARCHITECTURE.md) explains the implemented interfaces and their
-remaining boundaries. Later stages must consume the same checked code, port shapes and widths;
-separately recomputing dimensions is a source of compiler bugs.
-
-## Check an actual compilation
-
-From the repository root, with OCaml/Dune and Lean available:
-
-```powershell
-./scripts/CheckQecPlan.ps1 -Source compiler/examples/checked_empty_guard.qppm
+```sh
+python scripts/codemap/codemap.py area FormalRV/Compile
+python scripts/codemap/codemap.py module FormalRV/Compile/<File>.lean
 ```
 
-The default family mode quantifies over scalar/table environments and certified executions.
-For an explicit instance, use `-ResourceMode Instance -Parameters @{n=3}` and required
-tables with `-Tables`. Select a native Dune build directory with `-BuildDirectory` when needed.
-The script emits associated QEC and Lean files in scratch by default and runs Lean on the proof.
-An export alone is not certification.
+At the time of writing, `area` reports 948 Lean modules: 826 flat files in this directory,
+106 in `Passes/` and 16 in `SysPasses/`. 54 of the `Passes/` modules are in the default build
+(`FormalRV.lean`); no `SysPasses/` module is imported by `FormalRV.lean` or by any
+`FormalRV/Targets/*.lean` aggregator. Re-run `area` rather than trusting these numbers.
+[docs/codemap/README.md](../../docs/codemap/README.md) explains the code map.
 
-Every successful run also derives `local_contracts_checked` from the same source/code/output
-artifact. It checks local merge/split, preparation, rotation, frame and extraction contracts.
-The family endpoint also constructs its call graph and symbolic allocation certificate.
+## Current generation: verified pass chains
 
-The current `-CheckResources` path certifies one explicit environment. It derives four-space
-allocation bounds and a QEC physical reservation including packed data and full encoded ancilla
-blocks. It does not include extra private-service workspace or timing. A family theorem must
-establish the claim for every admissible parameter/table environment; samples cannot replace it.
+| Folder | Step | OCaml twin | Design |
+| --- | --- | --- | --- |
+| [Passes/](Passes/README.md) | `.qppm` -> `.qec` | `compiler/lib/lower_*.ml` | [QPPM_TO_QEC_PASSES.md](../../docs/design/QPPM_TO_QEC_PASSES.md) |
+| `SysPasses/` | `.qec` -> `.sysprog` (staged) | `compiler/lib/sysc_*.ml` | [QEC_TO_SYS_PASSES.md](../../docs/design/QEC_TO_SYS_PASSES.md) |
 
-## Required evidence and tests
+- `Passes/` is the rulebook and soundness proof for the staged lowering (hygiene, desugar,
+  select, the optional readout and fuse passes, layout as resolve plus allocate, translation
+  validation and the allocation ledger). The headline theorem is `EndToEnd.compile_sound`;
+  [Passes/README.md](Passes/README.md) describes it and its certified form.
+- `SysPasses/` proves the checkers of the staged `.qec` -> `.sysprog` compiler sound
+  (syscalls, scheduling order, capacity, layout, records, spans, the certificate tree).
+  `compiler/lib/sysc_lean.ml` emits Lean terms that import it. It has no README yet; the
+  module headers name the OCaml file each module mirrors.
 
-Keep the actual source/code/output association, local protocol contracts, source instruction
-coverage, parameter bindings and resource bounds on the same artifacts. The completion gates
-are D1 coverage, D2 protocols, D3 symbolic composition, D4 the public workflow and D5 release.
+New pass proofs go to `Passes/` or `SysPasses/`. Do not add new flat files to this directory.
 
-`Examples/CORPUS_MANIFEST.tsv` fixes 36 positive QEC sources and 15 historical/refusal controls.
-`scripts/ReviewQecExamples.ps1` runs the broader native/example review. Fresh output matching
-saved files is useful regression evidence, not a resource correctness theorem.
+## Older generation: flat files
 
-Useful current boundaries:
+The flat `*.lean` files validate individual artifacts produced by the older back ends:
+R1 (`compiler/lib/rules1.ml`, `.qppm` -> `.qec`) and R2 (`compiler/lib/rules2.ml`,
+`.qec` -> `.sysprog`). They check one emitted file, or the plan exported by
+`compiler/lib/lowering_plan_export.ml`, against its source; they do not prove the compiler
+correct for all inputs. Several families are still core and are imported by `Passes/`,
+other library code or OCaml emitters:
 
-- [Code selection](CODE_SELECTION_CHECKPOINT.md) and [source scope](FORMAL_SCOPE_CHECKPOINT.md).
-- [Measurement manifests](MEASUREMENT_MANIFEST_CHECKPOINT.md) and
-  [emitted extraction](EMITTED_EXTRACTION_CHECKPOINT.md).
-- [Decoder dimensions](EXTRACTION_DECODER_CHECKPOINT.md) and
-  [magic resources](MAGIC_RESOURCE_CONNECTION_CHECKPOINT.md).
-- [Call summaries](CALL_SUMMARY_CHECKPOINT.md) and
-  [instance allocation](WHOLE_PROGRAM_ALLOCATION_CHECKPOINT.md).
-- [Current D5 release evidence](D5_RELEASE.md); older [corpus checkpoint](CORPUS_RELEASE_CHECKPOINT.md).
+- `Artifact*`: the total reader and renderer for emitted `.qppm`/`.qec` text, and the
+  commands that embed artifact text as Lean data. New code that parses emitted artifacts
+  belongs with them.
+- `Native*`: validation of the plan exported by the R1 lowering walk and its call-graph
+  resource composition. `scripts/CheckQecPlan.ps1` runs this endpoint.
+- `Code*`: the QEC `code` declaration as signed Paulis, GF(2) rank certificates and exact
+  encoders.
+- `Pauli*` (with `Addressed*`): matrix semantics of addressed multi-block Pauli products.
 
-## Scope and pruning
+The code map also marks the stabilizer-code, magic and observation foundations (`Signed*`,
+`Selected*`, `Rotation*`, `Surgery*`) as core. It marks the other flat components as active,
+legacy or unknown. Many are active
+(for example calls and relocation, resource windows, loop records, recursion admission and
+syndrome extraction). The legacy ones include the scoped lowering mirror (`Scoped*`), the record
+compiler (`Record*`), the whole-file certificate endpoints and the R2 system certificates
+(`System*`). Check the component status before reusing or deleting a file. Do not delete by
+filename alone.
 
-Fault-tolerance, noise suppression, decoder accuracy, magic fidelity, geometry and QPPM
-algorithm semantics are outside M5. QEC-to-system workspace/work/time claims require the
-separate [system resource contract](RESOURCE_CONTRACT.md); existing downstream tests remain.
+## Planned subfolder layout
 
-The superseded alternate retained-call compiler and its unused helpers/demonstrations were
-**deleted**, not moved into another source directory. The [pruning record](PROOF_PRUNING_2026_09_19.md)
-records the removed modules and dependency checks. Actual program fixtures and native
-resource regression tests remain. Old checkpoint documents may describe retired APIs.
+[docs/codemap/moves/COMPILE.md](../../docs/codemap/moves/COMPILE.md) assigns the flat files to
+subject folders that form dependency layers; `docs/codemap/moves/compile.tsv` is the exact
+old-to-new path list. The move is designed but not applied. It needs a build slot; see
+phase 5 of [REPO_CLEANUP_PLAN_2026-10-02.md](../../docs/maintenance/REPO_CLEANUP_PLAN_2026-10-02.md).
+`Passes/` and `SysPasses/` keep their places.
 
-Some retained proofs still share dependencies with older semantic work. Retain those until
-an actual consumer can be simplified; do not delete by filename alone. New proof work must
-serve a named D1-D5 acceptance condition. Universal acceptance of another Lean compiler or
-certificate generator is not a completion requirement.
+## Documents in this folder
+
+These describe the older R1/R2 validation work (the M5 resource-verification milestone).
+
+- [COMPLETION_PLAN.md](COMPLETION_PLAN.md): the M5 roadmap with acceptance gates D1-D5.
+- [PASS_ARCHITECTURE.md](PASS_ARCHITECTURE.md): the R1 pass interfaces and the OCaml/Lean
+  boundaries between them.
+- [VERIFIED_WORKFLOW.md](VERIFIED_WORKFLOW.md): the public `scripts/CheckQecPlan.ps1` workflow
+  and its trust boundary.
+- [D5_RELEASE.md](D5_RELEASE.md): the D5 release record over
+  `FormalRV/Examples/CORPUS_MANIFEST.tsv`.
+- [SOURCE_COVERAGE.md](SOURCE_COVERAGE.md): D1 ledger of the `.qppm` constructors and the checks
+  each needs.
+- [LOCAL_PROTOCOL_CONTRACTS.md](LOCAL_PROTOCOL_CONTRACTS.md): D2 local QEC protocol contracts.
+- [ROTATION_CONTRACT.md](ROTATION_CONTRACT.md): the exact symbolic rotation contract shared by
+  QPPM and QEC.
+- [RESOURCE_CONTRACT.md](RESOURCE_CONTRACT.md): the R2 lowering and virtual-machine resource
+  contract.
+- [SERVICE_PORT_DESIGN.md](SERVICE_PORT_DESIGN.md): shared factory and decoder service ports.
+- [CANONICAL_CONTRACT_CHECKPOINT.md](CANONICAL_CONTRACT_CHECKPOINT.md): canonical service
+  contracts for factories, linked from the service-port design.
+- [ARTIFACT_CERTIFICATES.md](ARTIFACT_CERTIFICATES.md): checked association of raw artifact
+  files with their certificates.
+
+Per-step checkpoints, superseded plan archives, the review handoff, the 2026-09-19 progress
+audit and the proof-pruning record are in [docs/history/compile/](../../docs/history/compile/).
+They may describe retired APIs.
