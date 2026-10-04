@@ -30,14 +30,45 @@ let changed fmt = Printf.ksprintf (fun s -> raise (Changed s)) fmt
 
 (* SYSC_C6_STATS=1: canonical keys counted and timed (K6 keys every operation by them) *)
 let ck_stats = Sys.getenv_opt "SYSC_C6_STATS" = Some "1"
-let ck_n = ref 0 and ck_t = ref 0.0
+let ck_n = ref 0 and ck_t = ref 0.0 and ck_len = ref 0 and ck_max = ref 0 and ck_last = ref 0.0
+(* The checkers' canonical keys, memoised by the folded expression's structure: a lookup's
+   dispatch keys the same operands in every arm, and a key costs a normal form (`Sysc_lin.poly`).
+   Two structurally equal expressions are equal values, so they may share a key (an expression
+   too large for a normal form is otherwise keyed by its physical identity). *)
+let ck_memo : (idx, string) Hashtbl.t = Hashtbl.create 4096
 let ck (e : idx) : string =
-  if not ck_stats then Sysc_lin.canon_key (fold e)
-  else begin
-    let t0 = Unix.gettimeofday () in
-    let r = Sysc_lin.canon_key (fold e) in
-    incr ck_n; ck_t := !ck_t +. (Unix.gettimeofday () -. t0); r
-  end
+  let t0 = if ck_stats then Unix.gettimeofday () else 0.0 in
+  let f = fold e in
+  let r = match Hashtbl.find_opt ck_memo f with
+    | Some k -> k
+    | None ->
+        let k = Sysc_lin.canon_key f in
+        if Hashtbl.length ck_memo > 200_000 then Hashtbl.reset ck_memo;
+        Hashtbl.replace ck_memo f k; k in
+  if ck_stats then begin
+    let now = Unix.gettimeofday () in
+    incr ck_n; ck_t := !ck_t +. (now -. t0);
+    ck_len := !ck_len + String.length r; ck_max := max !ck_max (String.length r);
+    if now -. !ck_last > 60.0 then begin
+      ck_last := now;
+      Printf.eprintf "[ck stats] %d keys (%.1f s), memo %d entries, %d chars, longest %d\n%!"
+        !ck_n !ck_t (Hashtbl.length ck_memo) !ck_len !ck_max
+    end
+  end;
+  r
+(* `Sysc_lin.exact` of a folded expression, memoised by structure like `ck` (C6 reads the cells
+   of every operation of a lookup's dispatch arms, the same operands arm after arm) *)
+let exact_memo : (idx, (string * int) list * int) Hashtbl.t = Hashtbl.create 4096
+let exact_of (e : idx) : (string * int) list * int =
+  let f = fold e in
+  match Hashtbl.find_opt exact_memo f with
+  | Some r -> r
+  | None ->
+      let r = Sysc_lin.exact f in
+      if Hashtbl.length exact_memo > 200_000 then Hashtbl.reset exact_memo;
+      Hashtbl.replace exact_memo f r; r
+(* where K6 and C6 are (a tool's heartbeat thread prints it) *)
+let k6_where = ref "start"
 (* SYSC_C6_STATS=1 also times K6 (below): `same` by how it decides *)
 let k6_stats = Sys.getenv_opt "SYSC_C6_STATS" = Some "1"
 let k6_st = Array.make 8 0.0 and k6_cnt = Array.make 8 0
@@ -47,8 +78,8 @@ let k6_note k t0 =
   k6_st.(k) <- k6_st.(k) +. (now -. t0); k6_cnt.(k) <- k6_cnt.(k) + 1;
   if now -. !k6_last > 60.0 then begin
     k6_last := now;
-    Printf.eprintf "[k6 stats] same: physical %d, keys %d (%.1f s), prover %d (%.1f s); k6_scope %d (%.1f s); requests %d (%.1f s); c6_order %d (%.1f s); canonical keys %d (%.1f s)\n%!"
-      k6_cnt.(0) k6_cnt.(1) k6_st.(1) k6_cnt.(2) k6_st.(2) k6_cnt.(3) k6_st.(3) k6_cnt.(4) k6_st.(4) k6_cnt.(5) k6_st.(5) !ck_n !ck_t
+    Printf.eprintf "[k6 stats] same: physical %d, keys %d (%.1f s), prover %d (%.1f s); k6_scope %d (%.1f s); requests %d (%.1f s); c6_order %d (%.1f s); canonical keys %d (%.1f s, %d chars, longest %d)\n%!"
+      k6_cnt.(0) k6_cnt.(1) k6_st.(1) k6_cnt.(2) k6_st.(2) k6_cnt.(3) k6_st.(3) k6_cnt.(4) k6_st.(4) k6_cnt.(5) k6_st.(5) !ck_n !ck_t !ck_len !ck_max
   end
 let same (a : idx) (b : idx) : bool =
   if not k6_stats then a == b || ck a = ck b || Sysc_prove.equal a b
@@ -341,13 +372,15 @@ let rec footprint_of (g : S.gadget) : (string * string * int * int) list option 
   | Some r -> r
   | None ->
       Hashtbl.replace c6_footprints g.S.gname None;   (* a recursive callee stays None *)
+      let t0 = Unix.gettimeofday () in
       let body = S.gadget_body_for_export ~gadgets:!c6_gadgets g in
+      if k6_stats then Printf.eprintf "[c6 footprint] %s: body for export %.1f s\n%!" g.S.gname (Unix.gettimeofday () -. t0);
       let hulls : (string * string, int * int) Hashtbl.t = Hashtbl.create 8 in
       let ok = ref true in
       (* the loops around: index -> (lo, hi) literal *)
       let ranges : (string * (int * int)) list ref = ref [] in
       let note sp e len =
-        match Sysc_lin.exact (fold e), len with
+        match exact_of e, len with
         | (terms, c), Some n ->
             (match List.partition (fun (v, _) -> List.mem_assoc v !ranges) terms with
              | loops, [ (f, 1) ] when List.mem f g.S.gformals ->
@@ -392,7 +425,10 @@ let rec footprint_of (g : S.gadget) : (string * string * int * int) list option 
               let sp = match b.S.rreg with S.CSyn | S.CSeam -> "syndrome" | S.CRec | S.CScratch -> "c"
                                        | S.CSrc r -> "source " ^ Qppm_ast.creg_pretty r in
               note sp b.S.rbase (match fold b.S.rlen with Lit n -> Some n | _ -> None)) (o.S.writes @ o.S.reads) in
+      let t1 = Unix.gettimeofday () in
       walk body;
+      if k6_stats then Printf.eprintf "[c6 footprint] %s: walk %.1f s, %s\n%!" g.S.gname (Unix.gettimeofday () -. t1)
+          (if !ok then "a footprint" else "none");
       let r = if !ok then Some (Hashtbl.fold (fun (sp, f) (lo, hi) acc -> (sp, f, lo, hi) :: acc) hulls []) else None in
       Hashtbl.replace c6_footprints g.S.gname r; r
 
@@ -441,7 +477,7 @@ let c6_order (rep : c6_report) (where : string) (asc : prog) (listing : S.prog) 
           if List.exists (fun x -> match Sysc_listing.lit_diff x e with Some d -> d >= 0 | None -> false) l then l
           else e :: List.filter (fun x -> match Sysc_listing.lit_diff e x with Some d -> d < 0 | None -> true) l in
         let access (o : S.op) : (string * int * int * bool) list =
-          let form e = Sysc_lin.exact (fold e) in
+          let form e = exact_of e in
           let key sp (t, c) = sp ^ ":" ^ String.concat "+" (List.map (fun (v, k) -> string_of_int k ^ "*" ^ v) t), c in
           let site (s : S.site) =
             let sp = match s.S.sreg with S.RData -> "data" | _ -> "ancilla" in
@@ -527,6 +563,9 @@ let c6_order (rep : c6_report) (where : string) (asc : prog) (listing : S.prog) 
           let all (parts : 'a list option list) : 'a list option =
             if List.exists (fun p -> p = None) parts then None
             else Some (List.concat_map (function Some l -> l | None -> []) parts) in
+          k6_where := (match x with S.Op _ -> "c6 extent op" | S.ForRange _ -> "c6 extent loop"
+                                    | S.Case (_, a) -> Printf.sprintf "c6 extent dispatch (%d arms)" (List.length a)
+                                    | S.Call (n, _, _) -> "c6 extent call " ^ n | S.Seq _ -> "c6 extent seq" | _ -> "c6 extent");
           match x with
           | S.Skip -> Some []
           | S.Op o ->
@@ -565,13 +604,14 @@ let c6_order (rep : c6_report) (where : string) (asc : prog) (listing : S.prog) 
                         let accs = List.filter_map (fun (sp, f, lo, hi) ->
                           let base = fold (Add (List.assoc f bind, Lit lo)) in
                           if not (free base) then None else
-                          let t, c = Sysc_lin.exact base in
+                          let t, c = exact_of base in
                           let k = sp ^ ":" ^ String.concat "+" (List.map (fun (v, k) -> string_of_int k ^ "*" ^ v) t) in
                           Some ((k, c, c + (hi - lo), true), at, e, true)) fps in
                         Some accs
                     | _ -> None)
                | _ -> None)
           | S.Call _ -> None in
+        k6_where := "c6 scope setup";
         let lctl = ref (List.rev !lcontrols) in
         (* two exclusive presences `[x >= 1]` and `[x = 0]` of the allocated program that the
            listing merged into one dispatch on `[x >= 1]` (as K6 recognises them): one dispatch
@@ -620,6 +660,7 @@ let c6_order (rep : c6_report) (where : string) (asc : prog) (listing : S.prog) 
               (match find !lctl with
                | Some (x, rest) ->
                    lctl := rest;
+                   k6_where := "c6 extent";
                    (match extent [] x with
                     | Some l ->
                         (* every access first against what came before, then recorded *)
@@ -690,7 +731,10 @@ and k6_scope ~(recursive : string -> bool) (where : string) (asc : prog) (listin
                                            && not (List.mem v (expr_vars o.S.at)) -> listing_key o
     | _ -> None in
   let plain_requests : (string, int) Hashtbl.t = Hashtbl.create 8 and batches = ref [] in
-  let rec take (it : S.prog) = match it with
+  let rec take (it : S.prog) =
+    k6_where := (match it with S.Op _ -> "k6 take op" | S.ForRange _ -> "k6 take loop" | S.Case _ -> "k6 take dispatch"
+                              | S.Guard _ -> "k6 take guard" | S.Call _ -> "k6 take call" | _ -> "k6 take");
+    match it with
     | S.Skip -> ()
     | S.Op { S.kind = S.RequestAncilla n; S.sites = [ site ]; _ } ->
         bump plain_requests ("request:ancilla:" ^ ck site.S.sidx ^ ":"
@@ -734,11 +778,13 @@ and k6_scope ~(recursive : string -> bool) (where : string) (asc : prog) (listin
                else changed "%s: a presence dispatch has an arm %d" where j) arms
          | _ -> changed "%s: the listing has a dispatch the allocated program does not have there" where) in
   List.iter take (s_items listing);
+  k6_where := "k6 after take";
   if !controls <> [] then
     changed "%s: %d loops, guards or dispatches of the allocated program are missing from the listing" where
       (List.length !controls);
   (* every request of the allocated program: as one operation, or as its batches *)
   let t_req = Unix.gettimeofday () in
+  k6_where := "k6 requests";
   Fun.protect ~finally:(fun () -> if k6_stats then k6_note 4 t_req) @@ fun () ->
   List.iter (fun (b, n) ->
     let k = request_key b n in

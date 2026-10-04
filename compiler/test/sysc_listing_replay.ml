@@ -14,6 +14,10 @@ let () =
     | [ _; p ] -> p | _ -> prerr_endline "usage: sysc_listing_replay dump"; exit 2 in
   (* the same normal form of printed operands as at compile time *)
   Canon_emit.enable ();
+  (* SYSC_C6_STATS=1: a heartbeat of where K6 and C6 are, every 30 s *)
+  if Sys.getenv_opt "SYSC_C6_STATS" = Some "1" then
+    ignore (Thread.create (fun () -> while true do
+      Thread.delay 30.0; Printf.eprintf "[where] %s\n%!" !Sysc_keep.k6_where done) ());
   (* SYSC_REPLAY_C5=1: the path is a C5 dump (SYSC_C5_DUMP); C5 on its units (SYSC_C5_UNITS
      selects), every open separation printed *)
   if Sys.getenv_opt "SYSC_REPLAY_C5" = Some "1" then begin
