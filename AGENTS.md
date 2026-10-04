@@ -3,6 +3,7 @@
 No legacy code, no leftover temporary files and no duplicated code. Every agent uses the code map (`docs/codemap/README.md`) so that it knows what exists before it writes.
 
 - Before creating a file, run `python scripts/codemap/codemap.py where "<what you are about to write>"` (MCP tool `codemap_where`). If a component already covers the subject, extend it or reuse its entry points; do not write a second copy.
+- Before proving a lemma about shared definitions, search for it (`codemap.py search "<name or words>"`, `python scripts/check_duplicate_theorems.py --name <name>`). A general lemma lives in the module that defines its constants, not in the file that first needed it; import it from there. `docs/maintenance/DUPLICATES_2026-10-04.md` lists the copies still to consolidate.
 - Before moving, renaming or deleting anything, run `codemap.py status <path>` and `codemap.py dependents <path>`. Do not touch a path that another session claims in `docs/codemap/owners.json`. A file can be alive with no Lean importer: scripts, OCaml emitters, CI and audit runners name modules and paths as strings.
 - When you start work on a path, add your claim to `docs/codemap/owners.json`; remove it when the work is installed and committed.
 - When you add a component, retire code or change what a directory is for, update `docs/codemap/areas.json` (purpose, status, entry points, where new code goes) in the same change. A superseded implementation is deleted or archived in the change that supersedes it, not left beside the new one.
