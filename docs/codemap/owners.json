@@ -72,16 +72,16 @@
  {
   "session": "formalrv-46",
   "lane": ".prog -> .qppm compiler formalization",
-  "rule": "in flight (pending installs: located-noise row, CCZ selection, mixed runs, spec-text check, P2b pin): do not move, rename or delete",
+  "rule": "in flight (pending installs: CCZ selection pass, P2b contract; Phase B committed 7f621e65): do not move, rename or delete",
   "paths": "compiler/lib/{progc,ppmc,pass_select,pass_alloc,ppm_ssa,prog_check,noise_count}.ml, compiler/bin/prog_passes.ml, compiler/test/{pass_pipeline,noise_emission}.ml, FormalRV/Descent/Passes/**, FormalRV/Audit/{GidneyEkera2021,CainXu2026}/Semantic/Compilation/**, docs/design/{PROG_TO_QPPM_PASSES,LOGICAL_NOISE_LOCATIONS,CCZ_SELECTION_PASS}.md",
-  "since": "2026-10-02"
+  "since": "2026-10-04"
  },
  {
   "session": "formalrv-46",
   "lane": ".prog -> .qppm compiler formalization",
   "rule": "scratch in use: keep",
-  "paths": "compiler/_scratch/{passes-switch-20261002,gidney-regen-20260928,mixed-runs-20261002,spec-text-20261002,located-noise-20261002,located-printed-20261002,p2b-20261002}/**",
-  "since": "2026-10-02"
+  "paths": "compiler/_scratch/{passes-switch-20261002,p2b-contract-20261004}/**",
+  "since": "2026-10-04"
  },
  {
   "session": "formalrv-d5 (no live session)",
@@ -107,9 +107,9 @@
  {
   "session": "formalrv-46",
   "lane": ".prog -> .qppm compiler formalization",
-  "rule": "pending installs (noise-block reader; ground meaning of prepare |CCZ>): do not move or rename",
-  "paths": "FormalRV/QParamSpecPPM/NoiseSurface.lean, FormalRV/Compile/ArtifactRead.lean, FormalRV/QParamPPM/{ToCirc,ScopedCalls}.lean",
-  "since": "2026-10-02"
+  "rule": "pending install (ground meaning of prepare |CCZ>, CCZ pass stage 3): do not move or rename",
+  "paths": "FormalRV/QParamPPM/{ToCirc,ScopedCalls}.lean",
+  "since": "2026-10-04"
  },
  {
   "session": "formalrv-0e",
@@ -123,13 +123,6 @@
   "lane": "Gidney2025 .qec validation against the verified .qppm -> .qec chain",
   "rule": "scratch in use: keep",
   "paths": "compiler/_scratch/g25-qec-validate-20261003/**",
-  "since": "2026-10-03"
- },
- {
-  "session": "formalrv-46",
-  "lane": ".prog -> .qppm compiler formalization",
-  "rule": "fixing broken module (2026-10-03)",
-  "paths": "FormalRV/Examples/DJ/ArtifactIsTheCompilation.lean, FormalRV/Examples/Grover/ArtifactIsTheCompilation.lean, FormalRV/QParamSpec/ParserCheck.lean, FormalRV/Descent/CallInv.lean, FormalRV/QParamSpec/Show.lean, FormalRV/QParamSpec/QParamParser.lean, FormalRV/Arithmetic/Corpus/CorpusArithModMult.lean, FormalRV/Arithmetic/Corpus/CorpusArithResourceSmall.lean, FormalRV/Shor/ProgramAdapters/Semantics/Core/CircSubst.lean, FormalRV/Shor/ProgramAdapters/Semantics/BaseCom/CircBaseComCongr.lean",
   "since": "2026-10-03"
  }
 ]
