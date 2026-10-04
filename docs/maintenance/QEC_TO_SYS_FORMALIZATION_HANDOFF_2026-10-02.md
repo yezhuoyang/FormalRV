@@ -228,6 +228,25 @@ Completion about 71%; about 4 working days left (weights in the session report).
 - **Tools.** Replay selectors (`SYSC_REPLAY_K6/_SPANS/_L1/_L2/_L3/_C5`), C5 dump (`SYSC_C5_DUMP`), paper-point search (`SYSC_C5_SEARCH`), statistics and heartbeat (`SYSC_C5_STATS`, `SYSC_C6_STATS`).
 - **Open C5 items, searched at the paper points with no violation.** GE2021 23, Gidney2025 2, CainXu2026 61.
 
+## Progress on 2026-10-04 (formalrv-45; commits 15ed717f .. a8c23b13, local)
+
+Completion about 84%; about 2 working days left.
+
+- **Cross-trip dependences (C6 trips).** F32 added the check. F34–F36 then found and fixed three holes in it: a later trip was read at the wrong index; an index was hidden in opaque truncated-subtraction atoms; pairs on different symbolic bases were never compared. Every pair in a space is now compared under the unit's `requires`, P6 frame facts and quantified-clause instances. A definite conflict refuses; a pair not proved apart is listed as `C6 trips unverified`.
+  - GE2021: 0 conflicts, 2,489 unverified (geCopyFoldedWindow 1,390, unaryQROMSegCoh 782, gIdealIQFTRead 258, others 59). These need min-selector and quotient reasoning, and no checker or VM decides them at a point (the OCaml VM is resource-only).
+  - Gidney2025: 0 conflicts, 0 unverified.
+  - Control: GE2021 with every period halved is refused at 4,356 conflicts.
+- **GE2021.** Its `.qec` stage was stale (an older preparation without `requires`). It was regenerated with the documented `--requires` recipe (owner approval, f5e28e89), and the stage now matches the listing.
+  - formalrv-71's `adaptive-pitch`, `independent-trips` were reviewed and applied (e3dda447, off by default; corpus identical).
+  - With the owner's approval, 71 installed the GE2021 listing at 16.304 d (was 23.939 d): 0 conflicts, 2,488 unverified.
+- **Gidney2025.** 0e found false conjuncts (`2^w1 = w1`) in its `.qec` requires and fixed them (e976e7ad). The listing recompiled from the corrected `.qec` is byte-identical: no decision rested on the false facts.
+- **VM routing refusal.** The refusal of gidneyCompare is the VM's parametric bound summing route reservations without their time separation; the true peak is about 12k of 121,680 qubits/µs. Reported to 0e.
+- **Lean.**
+  - `Trips.trips_ordered_indexed` and `sequential_ordered`: index-dependent times.
+  - `Chain.loop_ordered` and `loop_trips_ordered`: the dependence link for loops.
+  - All standard axioms.
+- **CainXu2026.** formalrv-8e's final compile has been in P6 since 03:30; the lookup's P6 alone is more than 3 h, and qclaInitG takes 4,072 s. Next: profile the P6 pipeline pass (sub-timers under `SYSC_PROFILE`).
+
 ## Open items, in the order I would take them
 
 0. **Listing-level checkers for F16–F18** (before items 2–5; each runs on the final `Sys_ast`,
