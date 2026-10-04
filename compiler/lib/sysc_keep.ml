@@ -1016,7 +1016,10 @@ let c5 ~(helper_width : int) ~(width_of : string -> idx option) ~(formals_of : s
             let rec env x =
               match Hashtbl.find_opt memo x with
               | Some v -> v
-              | None when Hashtbl.mem visiting x -> raise Exit     (* a bound that reads itself *)
+              | None when Hashtbl.mem visiting x ->
+                  if Sys.getenv_opt "SYSC_C5_SEARCH_DEBUG" = Some "1" && trial <= 3 then
+                    Printf.eprintf "[c5 search] %s: %s's bound reads itself\n%!" where x;
+                  raise Exit     (* a bound that reads itself *)
               | None ->
                   Hashtbl.replace visiting x ();
                   let v = match List.assoc_opt x w with
@@ -1031,7 +1034,10 @@ let c5 ~(helper_width : int) ~(width_of : string -> idx option) ~(formals_of : s
                              (match List.assoc_opt x loops, List.assoc_opt x his with
                               | Some lo, Some hi ->
                                   let l = Sysc_prove.eval_bounded env lo and h = Sysc_prove.eval_bounded env hi in
-                                  if h <= l then raise Exit
+                                  if h <= l then begin
+                                    if Sys.getenv_opt "SYSC_C5_SEARCH_DEBUG" = Some "1" && trial <= 3 then
+                                      Printf.eprintf "[c5 search] %s: loop %s empty: %s = %d, %s = %d\n%!" where x (pp lo) l (pp hi) h;
+                                    raise Exit end
                                   else (match trial mod 4 with
                                         | 0 -> l | 1 -> max l (h - 2) | _ -> l + Random.State.int rng (h - l))
                               | _ ->
@@ -1039,7 +1045,13 @@ let c5 ~(helper_width : int) ~(width_of : string -> idx option) ~(formals_of : s
                                   let lbs = List.filter_map (fun (a, b) -> match a with
                                     | Var y when y = x -> (try Some (Sysc_prove.eval_bounded env b) with _ -> None)
                                     | _ -> None) !src in
-                                  List.fold_left max 0 lbs + Random.State.int rng (if trial <= 100 then 4 else 200))) in
+                                  List.fold_left max 0 lbs
+                                  (* each variable small or large independently: a loop bound
+                                     n / 2^s needs n large and s small at once *)
+                                  + (match Random.State.int rng 3 with
+                                     | 0 -> Random.State.int rng 4
+                                     | 1 -> Random.State.int rng 64
+                                     | _ -> Random.State.int rng 4096))) in
                   Hashtbl.replace memo x v; v in
             let debug = Sys.getenv_opt "SYSC_C5_SEARCH_DEBUG" = Some "1" && trial <= 3 in
             match (try
