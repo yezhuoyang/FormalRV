@@ -527,6 +527,38 @@ With the paper's optimizer re-run at reaction times of 49 to 71 µs (a published
 published decoder timings; one model, an unfabricated ASIC design), its own estimate becomes 9.8 to 12.8 h
 per run instead of 5.05 h.
 
+### 6.8 Closing part of the compilation gap (prototype, not yet installed)
+
+Two of the compiler causes in section 5 now have general, opt-in fixes, prototyped in scratch
+(`compiler/_scratch/ge2021-gaps-20261002/tighten/proto`, with two skeptic checks) and handed to the
+owner of the staged scheduler (formalrv-45) for review:
+
+| Options added to the GE2021 list | GE2021 per run | One lookup addition | Gap vs 5.05 h |
+|---|---|---|---|
+| none (the installed listing) | 23.94 d | 4.044 s | 114 |
+| `independent-trips` (with `barrier-contracts`) | 21.70 d | 3.661 s | 103 |
+| `adaptive-pitch` | 18.56 d | 3.126 s | 88 |
+| both | **16.30 d** | **2.742 s** | **77** |
+
+- `adaptive-pitch` (T15): a pipelined loop whose trips provably never conflict runs them all at once
+  when the machine has capacity for all of them (`every 0 ns`), else at the pitch it had. It removes the
+  leaf's widest-layer charge and the search-cap staggers: 0.918 s per lookup addition.
+- `independent-trips` (T19): a loop whose body is one call runs its trips concurrently when the
+  compiler proves the trips' operands disjoint and both fit the machine. The two runway pieces now
+  add in parallel, as the paper describes: 0.383 s per lookup addition. It needs `barrier-contracts`,
+  which makes a unit's derived contract include the services of the callees it waits for; without it
+  the adder's contract was zero and any capacity check on it vacuous.
+- Every compiler checker accepts the GE2021 compiles; deliberately broken listings on all changed units
+  are refused; 696 of 696 corpus compiles succeed, and with the options off every output is
+  byte-identical.
+- Open, and the reason the owner has not installed them yet: no listing checker compares two trips of
+  one loop. Running trips together rests on the scheduler's own proof and on the VM. The owner is
+  adding that check (its finding F32) before applying the patch. The existing `pipeline-loops`
+  option has the same exposure.
+
+The remaining compiler-side items of section 5 are the magic state requested inside its step (about
+0.36 s, needs new explicit syntax) and the serial frame updates (0.17 s).
+
 ## 7. What is not established about our own figure
 
 | # | Item | Why it matters |
