@@ -10,7 +10,8 @@ What changes:
   * each file is moved with `git mv` (namespaces inside the files are NOT touched: AGENTS.md keeps them);
   * `import <old module>` lines in every Lean file under FormalRV/, in FormalRV.lean and in scripts/**/*.lean,
     tracked or not (archive/ is skipped);
-  * exact module names and `FormalRV/.../X.lean` paths in OCaml, PowerShell, Python, CI and dune files, where the
+  * exact module names and `FormalRV/.../X.lean` paths in OCaml, PowerShell, Python, CI and dune files, and in the
+    Python/PowerShell audits and proofs.json manifests under FormalRV/, where the
     name ends at a quote, whitespace, comma, bracket or backslash; a name used as a namespace (after `open`,
     `namespace`, `end` or `namespace:`) or as the prefix of a qualified name (`X.foo`) is left alone and reported.
 
@@ -28,7 +29,9 @@ import codemap  # noqa: E402
 
 IMPORT = re.compile(r"^(\s*(?:public\s+)?import\s+(?:all\s+)?)([A-Za-z0-9_.']+)(\s*(?:--.*)?)$")
 TEXT_SUFFIXES = (".ml", ".mli", ".ps1", ".py", ".yml", ".yaml", ".sh", ".tsv", "dune")
-NAMESPACE_CONTEXT = re.compile(r"(?:\bopen|\bnamespace|\bend|namespace:\s*\"?)\s*$")
+# A name used as a namespace keeps its old name: anywhere on an `open`/`namespace`/`end` line (also inside a
+# generated string, where the line starts after a quote or an escaped newline), or as a `namespace:` argument.
+NAMESPACE_CONTEXT = re.compile(r"(?:(?:^|\\n|\")[ \t]*(?:open|namespace|end)\b[^\"\n]*|namespace:\s*\"?)$", re.M)
 
 
 def git(*args, data=None):
@@ -68,7 +71,7 @@ class Rewriter:
 
         def replace(m):
             nonlocal count
-            if NAMESPACE_CONTEXT.search(text[max(0, m.start() - 16):m.start()]):
+            if NAMESPACE_CONTEXT.search(text[text.rfind("\n", 0, m.start()) + 1:m.start()]):
                 review.append(text.count("\n", 0, m.start()) + 1)
                 return m.group(1)
             count += 1
@@ -116,8 +119,13 @@ def main(argv):
         new, count = rw.lean(text)
         if count:
             edits[path] = ("lean", count, new)
-    text_files = [p for p in tracked if p.startswith(("compiler/", "scripts/", "ftq_vm/", ".github/"))
-                  and p.endswith(TEXT_SUFFIXES) and not p.startswith("scripts/codemap/") and os.path.exists(p)]
+    def is_text(p):
+        if p.startswith(("compiler/", "scripts/", "ftq_vm/", ".github/")) and p.endswith(TEXT_SUFFIXES):
+            return not p.startswith("scripts/codemap/")
+        # audit drivers and proof manifests that live beside the Lean code (recorded reports are regenerated, not rewritten)
+        base = p.rsplit("/", 1)[-1]
+        return p.startswith("FormalRV/") and (p.endswith((".py", ".ps1")) or base == "proofs.json" or base.endswith("_proofs.json"))
+    text_files = [p for p in tracked if is_text(p) and os.path.exists(p)]
     for path in text_files:
         text = open(path, encoding="utf-8", errors="surrogateescape").read()
         if not rw.text_pattern.search(text):
