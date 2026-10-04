@@ -715,20 +715,27 @@ let c6_trips ~(dur : S.op -> int) (rep : c6_trips_report) (name : string) (body 
   and one v lo hi per b =
     let items = s_items b in
     k6_where := Printf.sprintf "trips %s: loop over %s, %d items: reading" name v (List.length items);
+    let simple = function S.Op _ | S.Call _ | S.Skip -> true | _ -> false in
     if S.declared_step v per then rep.trip_not_compared <- rep.trip_not_compared + 1
-    else if List.exists (function S.Op _ | S.Skip -> false | _ -> true) items then
-      (if List.exists (function S.Op _ -> true | _ -> false) items then rep.trip_not_compared <- rep.trip_not_compared + 1)
+    else if not (List.for_all simple items) then
+      (if List.exists (function S.Op _ | S.Call _ -> true | _ -> false) items then rep.trip_not_compared <- rep.trip_not_compared + 1)
     else begin
-      let ops = List.filter_map (function S.Op o -> Some o | _ -> None) items in
       (* each access: space and v-free terms, v's coefficient, constant range, write *)
       let ok = ref true in
-      let access (o : S.op) =
-        let lin sp e len write =
-          let terms, c = exact_of e in
-          let kv = Option.value ~default:0 (List.assoc_opt v terms) in
-          let rest = List.filter (fun (x, _) -> x <> v) terms in
-          if List.exists (fun (x, _) -> String.length x > 1 && String.contains x '*' && Gexpr.mentions v (Var x)) rest then ok := false;
-          (sp ^ ":" ^ String.concat "+" (List.map (fun (x, k) -> string_of_int k ^ "*" ^ x) (List.sort compare rest)), kv, c, c + len, write) in
+      let rec reads_v (x : string) =
+        x = v
+        || (match Hashtbl.find_opt Sysc_lin.prod_atoms x with Some (a, b) -> reads_v a || reads_v b | None -> false)
+        || (match Hashtbl.find_opt Sysc_lin.div_atoms x with Some (a, b) -> Gexpr.mentions v a || Gexpr.mentions v b | None -> false)
+        || (match Hashtbl.find_opt Sysc_lin.atom_expr x with Some e -> Gexpr.mentions v e | None -> false) in
+      let lin sp e len write =
+        let terms, c = exact_of e in
+        let kv = Option.value ~default:0 (List.assoc_opt v terms) in
+        let rest = List.filter (fun (x, _) -> x <> v) terms in
+        (* an address that reads the index other than linearly (a product, a quotient) *)
+        if List.exists (fun (x, _) -> reads_v x) rest then ok := false;
+        (sp ^ ":" ^ String.concat "+" (List.map (fun (x, k) -> string_of_int k ^ "*" ^ x) (List.sort compare rest)), kv, c, c + len, write) in
+      (* an item: a label, its start and end, its accesses *)
+      let of_op (o : S.op) =
         let site (st : S.site) =
           let sp = match st.S.sreg with S.RData -> "data" | _ -> "ancilla" in
           let n = match st.S.shi with
@@ -741,44 +748,51 @@ let c6_trips ~(dur : S.op -> int) (rep : c6_trips_report) (name : string) (body 
           match fold bd.S.rlen with
           | Lit n -> lin sp bd.S.rbase n write
           | _ -> ok := false; lin sp bd.S.rbase 0 write in
-        List.map site (o.S.sites @ o.S.work) @ List.map (band true) o.S.writes
-        @ List.map (band (match o.S.kind with S.DecodeSyndrome _ | S.DecodeSyndromeInput _ -> true | _ -> false)) o.S.reads in
-      let t_read = Unix.gettimeofday () in
-      let accs = List.map (fun o -> (o, access o)) ops in
-      k6_where := Printf.sprintf "trips %s: loop over %s, %d operations: comparing" name v (List.length ops);
-      (* an address that reads the index other than linearly (a product, a quotient) *)
-      (* an atom of an address that reads the index (a product, a quotient, any other) *)
-      let rec reads_v (x : string) =
-        x = v
-        || (match Hashtbl.find_opt Sysc_lin.prod_atoms x with Some (a, b) -> reads_v a || reads_v b | None -> false)
-        || (match Hashtbl.find_opt Sysc_lin.div_atoms x with Some (a, b) -> Gexpr.mentions v a || Gexpr.mentions v b | None -> false)
-        || (match Hashtbl.find_opt Sysc_lin.atom_expr x with Some e -> Gexpr.mentions v e | None -> false) in
-      let nonlinear = List.exists (fun ((o : S.op), _) ->
-        let addrs = List.map (fun (st : S.site) -> st.S.sidx) (o.S.sites @ o.S.work)
-                    @ List.map (fun (b : S.rec_band) -> b.S.rbase) (o.S.writes @ o.S.reads) in
-        List.exists (fun e -> List.exists (fun (x, _) -> x <> v && reads_v x) (fst (exact_of e))) addrs) accs in
-      if not !ok || nonlinear then rep.trip_not_compared <- rep.trip_not_compared + 1
+        (S.op_line o, fold o.S.at, fold (Add (o.S.at, Lit (dur o))),
+         List.map site (o.S.sites @ o.S.work) @ List.map (band true) o.S.writes
+         @ List.map (band (match o.S.kind with S.DecodeSyndrome _ | S.DecodeSyndromeInput _ -> true | _ -> false)) o.S.reads) in
+      (* a call: from its time over the span it charges, on its callee's footprint (every entry
+         written: the footprint does not tell reads apart) *)
+      let of_call n args at =
+        match List.find_opt (fun (g : S.gadget) -> g.S.gname = n) !c6_gadgets with
+        | Some g when List.length g.S.gformals = List.length args ->
+            (match footprint_of g with
+             | Some fps ->
+                 let bind = List.combine g.S.gformals args in
+                 let span = fold (subst_idx bind g.S.gspan) in
+                 Some ("call " ^ n, fold at, fold (Add (at, span)),
+                       List.filter_map (fun (sp, f, l, h) -> match List.assoc_opt f bind with
+                         | Some base -> Some (lin sp (fold (Add (base, Lit l))) (h - l) true)
+                         | None -> ok := false; None) fps)
+             | None -> None)
+        | _ -> None in
+      let parts = List.filter_map (function
+        | S.Op o -> Some (Some (of_op o))
+        | S.Call (n, args, at) -> Some (of_call n args at)
+        | _ -> None) items in
+      if List.exists (fun x -> x = None) parts || not !ok then rep.trip_not_compared <- rep.trip_not_compared + 1
       else begin
-        (* times relative to a common symbolic base: every operation's time as the same linear
-           terms plus its own constant (None when they differ) *)
-        let rel : (S.op -> int) option =
-          match ops with
-          | [] -> None
-          | o0 :: _ ->
-              let t0 = List.sort compare (fst (exact_of o0.S.at)) in
-              if List.for_all (fun (o : S.op) -> List.sort compare (fst (exact_of o.S.at)) = t0) ops
-              then Some (fun (o : S.op) -> snd (exact_of o.S.at)) else None in
-        (* a trip's extent: from its earliest start to its latest end *)
-        let span_end = Option.map (fun r -> List.fold_left (fun m (o : S.op) -> max m (r o + dur o)) min_int ops) rel
-        and span_start = Option.map (fun r -> List.fold_left (fun m (o : S.op) -> min m (r o)) max_int ops) rel in
-        let dists = match fold per, span_end, span_start with
-          | Lit p, Some e, Some t0 when p > 0 ->
+        let arr = Array.of_list (List.map Option.get parts) in
+        k6_where := Printf.sprintf "trips %s: loop over %s, %d items: comparing" name v (Array.length arr);
+        let t_cmp = Unix.gettimeofday () in
+        let lbl i = let (l, _, _, _) = arr.(i) in l and st i = let (_, t, _, _) = arr.(i) in t
+        and fin i = let (_, _, e, _) = arr.(i) in e and accs i = let (_, _, _, a) = arr.(i) in a in
+        let n = Array.length arr in
+        (* times relative to a common symbolic base (None when the starts and ends differ in
+           their symbolic terms) *)
+        let base_terms e = List.sort compare (fst (exact_of e)) in
+        let rel =
+          if n = 0 then None else
+          let t0 = base_terms (st 0) in
+          if List.for_all (fun i -> base_terms (st i) = t0 && base_terms (fin i) = t0) (List.init n Fun.id)
+          then Some (fun e -> snd (exact_of e)) else None in
+        let dists = match fold per, rel with
+          | Lit p, Some r when p > 0 ->
+              let e = List.fold_left (fun m i -> max m (r (fin i))) min_int (List.init n Fun.id)
+              and t0 = List.fold_left (fun m i -> min m (r (st i))) max_int (List.init n Fun.id) in
               let sp = max 0 (e - t0) in
-              `Lit (List.init (max 0 ((sp + p - 1) / p - 1)) (fun i -> i + 1)), p
-          | _ -> `Any, 0 in
-        (* cells of x (trip v) and y (trip v + d) meet *)
-        (* x's cells c_x * v + [a_x, b_x), y's at trip v + d: c_y * (v + d) + [a_y, b_y); two
-           different coefficients may meet at some v (counted as meeting) *)
+              `Lit (List.init (max 0 ((sp + p - 1) / p - 1)) (fun i -> i + 1))
+          | _ -> `Any in
         let fdiv a b = if a >= 0 then a / b else - ((- a + b - 1) / b) in
         let lo_lit = match fold lo with Lit l -> Some l | _ -> None in
         (* some trip index w >= lo with A < D w < B (no upper bound: a superset of the trips) *)
@@ -788,69 +802,50 @@ let c6_trips ~(dur : S.op -> int) (rep : c6_trips_report) (name : string) (body 
             | None -> true
             | Some l ->
                 if dd > 0 then let w = max l (fdiv a dd + 1) in dd * w < b
-                else
-                  let c = - dd in
-                  (* D w = - c w, decreasing in w: the least w >= l with - c w < b *)
-                  let w = max l (fdiv (- b) c + 1) in - c * w > a in
+                else let c = - dd in let w = max l (fdiv (- b) c + 1) in - c * w > a in
+        (* x's cells c_x * v + [a_x, b_x), y's at trip v + d: c_y * (v + d) + [a_y, b_y) *)
         let meet d ((kx, cx, ax, bx, wx) : string * int * int * int * bool) ((ky, cy, ay, by, wy) : string * int * int * int * bool) =
           kx = ky && (wx || wy)
           && (let at d = some_index (cx - cy) (ay + cy * d - bx) (by + cy * d - ax) in
               match d with
               | Some d -> at d
               | None ->
-                  (* some d >= 1 as well: for equal coefficients in closed form, otherwise the
-                     distances 1 .. 64 and, beyond them, counted as meeting *)
                   if cx = cy then
                     (if cy = 0 then ax < by && ay < bx
                      else if cy > 0 then let d = max 1 (fdiv (ax - by) cy + 1) in cy * d < bx - ay
                      else let c = - cy in let d = max 1 (fdiv (ay - bx) c + 1) in c * d < by - ax)
                   else true) in
-        (* the pairs of operations with an access on a common signature, found by signature *)
         let by_sig = Hashtbl.create 64 in
-        let arr = Array.of_list accs in
-        Array.iteri (fun i (_, al) -> List.iter (fun ((k, _, _, _, _) as a) ->
-          Hashtbl.replace by_sig k ((i, a) :: Option.value ~default:[] (Hashtbl.find_opt by_sig k))) al) arr;
-        (* the time an operation ends, and starts in a later trip, as numbers when literal *)
-        (* the time an operation ends, relative to the common base when there is one *)
-        let rel_end i = Option.map (fun r -> r (fst arr.(i)) + dur (fst arr.(i))) rel in
+        Array.iteri (fun i _ -> List.iter (fun ((k, _, _, _, _) as a) ->
+          Hashtbl.replace by_sig k ((i, a) :: Option.value ~default:[] (Hashtbl.find_opt by_sig k))) (accs i)) arr;
         let check d =
           let shift = match d with Some d -> fold (Mul (Lit d, per)) | None -> per in
           let violated i j =
-            let x = fst arr.(i) and y = fst arr.(j) in
-            let ex = fold (Add (x.S.at, Lit (dur x))) and sy = fold (Add (shift, y.S.at)) in
+            let ex = fin i and sy = fold (Add (shift, st j)) in
             let ok = match Sysc_listing.lit_diff sy ex with
               | Some k -> k >= 0
               | None -> (try Sysc_prove.geq sy ex with _ -> false) in
             if not ok then
               rep.trip_open <- Printf.sprintf "%s: in the loop over `%s`, trip %s+%s starts %s before trip %s's `%s` ends (at %s), on a common cell"
-                  name v v (match d with Some d -> string_of_int d | None -> "d") (pp sy) v (S.op_line x) (pp ex) :: rep.trip_open;
-            not ok in
+                  name v v (match d with Some d -> string_of_int d | None -> "d") (pp sy) v (lbl i) (pp ex) :: rep.trip_open in
+          let sh = match fold shift with Lit k -> Some k | _ -> None in
           Hashtbl.iter (fun _ l ->
             rep.trip_pairs <- rep.trip_pairs + 1;
-            (* where every time is a number: only an x that ends after the earliest shifted start,
-               and a y that starts before the latest end, can be a violation; the others are
-               ordered whatever their cells *)
-            let sh = match fold shift with Lit k -> Some k | _ -> None in
-            let rel_start j = match rel, sh with Some r, Some k -> Some (k + r (fst arr.(j))) | _ -> None in
-            let l_x, l_y =
-              match rel, sh with
-              | Some _, Some _ ->
-                  let mn = List.fold_left (fun m (j, _) -> min m (Option.get (rel_start j))) max_int l
-                  and mx = List.fold_left (fun m (i, _) -> max m (Option.get (rel_end i))) min_int l in
-                  (List.filter (fun (i, _) -> Option.get (rel_end i) > mn) l,
-                   List.filter (fun (j, _) -> Option.get (rel_start j) < mx) l)
+            (* where the times are numbers over the base: only an x that ends after the earliest
+               shifted start, and a y that starts before the latest end, can be a violation *)
+            let l_x, l_y = match rel, sh with
+              | Some r, Some k ->
+                  let mn = List.fold_left (fun m (j, _) -> min m (k + r (st j))) max_int l
+                  and mx = List.fold_left (fun m (i, _) -> max m (r (fin i))) min_int l in
+                  (List.filter (fun (i, _) -> r (fin i) > mn) l, List.filter (fun (j, _) -> k + r (st j) < mx) l)
               | _ -> (l, l) in
             let seen = Hashtbl.create 16 in
             List.iter (fun (i, a) -> List.iter (fun (j, b) ->
               if not (Hashtbl.mem seen (i, j)) && meet d a b then begin
-                Hashtbl.replace seen (i, j) ();
-                ignore (violated i j)
-              end) l_y) l_x) by_sig in
-        let t_cmp = Unix.gettimeofday () in
-        (* trips that run one after another (the period at least every end in the trip) never
-           overlap: one comparison per end, the largest of literal-equivalent ends first *)
+                Hashtbl.replace seen (i, j) (); violated i j end) l_y) l_x) by_sig in
+        (* trips that run one after another (the period at least every end over every start in
+           the trip, the largest end and smallest start of each literal-equivalent class) *)
         let sequential () =
-          (* the largest of each class of literal-equivalent ends, the smallest of the starts *)
           let pick better l =
             let groups = Hashtbl.create 16 in
             List.iter (fun e ->
@@ -860,22 +855,18 @@ let c6_trips ~(dur : S.op -> int) (rep : c6_trips_report) (name : string) (body 
               | Some (c0, _) when not (better c c0) -> ()
               | _ -> Hashtbl.replace groups k (c, e)) l;
             Hashtbl.fold (fun _ (_, e) acc -> e :: acc) groups [] in
-          let ends = pick ( > ) (List.map (fun (o : S.op) -> fold (Add (o.S.at, Lit (dur o)))) ops)
-          and starts = pick ( < ) (List.map (fun (o : S.op) -> fold o.S.at) ops) in
+          let ends = pick ( > ) (List.init n fin) and starts = pick ( < ) (List.init n st) in
           List.for_all (fun e -> List.for_all (fun t ->
             let nt = fold (Add (per, t)) in
             match Sysc_listing.lit_diff nt e with
             | Some k -> k >= 0
             | None -> (try Sysc_prove.geq nt e with _ -> false)) starts) ends in
         (match dists with
-         | `Lit ds, _ -> List.iter (fun d -> check (Some d)) ds
-         | `Any, _ -> if sequential () then rep.trip_pairs <- rep.trip_pairs + 1 else check None);
+         | `Lit ds -> List.iter (fun d -> check (Some d)) ds
+         | `Any -> if sequential () then rep.trip_pairs <- rep.trip_pairs + 1 else check None);
         if k6_stats then
-          Printf.eprintf "[trips] %s %s: %d ops, read %.1f s, compare %.1f s over %s\n%!" name v (List.length ops)
-            (t_cmp -. t_read) (Unix.gettimeofday () -. t_cmp)
-            ((match dists with `Lit ds, _ -> Printf.sprintf "%d distances" (List.length ds) | `Any, _ -> "any distance")
-             ^ Printf.sprintf " (per %s, first at %s; %d time bases, rel %b)" (pp (fold per)) (match ops with o :: _ -> pp (fold o.S.at) | [] -> "-")
-                 (List.length (List.sort_uniq compare (List.map (fun (o : S.op) -> List.sort compare (fst (exact_of o.S.at))) ops))) (rel <> None))
+          Printf.eprintf "[trips] %s %s: %d items, compare %.1f s over %s\n%!" name v n (Unix.gettimeofday () -. t_cmp)
+            (match dists with `Lit ds -> Printf.sprintf "%d distances" (List.length ds) | `Any -> "any distance")
       end
     end in
   loops body
