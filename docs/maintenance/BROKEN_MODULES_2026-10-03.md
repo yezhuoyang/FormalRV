@@ -1,5 +1,7 @@
 # Broken modules: fix or retire (2026-10-03)
 
+**Outcome (2026-10-03 22:30):** formalrv-46 claimed and fixed 14 modules (DJ and Grover `ArtifactIsTheCompilation`, `QParamSpec/ParserCheck`, `Descent/CallInv`, `CircSubst`, `CircBaseComCongr`, nine `Arithmetic/Corpus` modules). No other session claimed any. The other 77 and the 71 modules that import them were retired to `archive/broken_2026_10_03` (`f70e6f67`). The verification build has every aggregator target green.
+
 User decision (2026-10-03): a module that fails in a build target is legacy. Each one is either **fixed by a session that claims it** or **retired to `archive/`** together with the modules blocked behind it. Unclaimed modules are retired after the deadline.
 
 **How to claim:** add an entry to `docs/codemap/owners.json` with `"rule": "fixing broken module (2026-10-03)"` and the module paths, and message formalrv-83. A claim means you fix it within a day or retire it yourself. **Deadline for claims: 2026-10-03 16:00.**

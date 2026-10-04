@@ -175,3 +175,8 @@ Not done, and why:
 - Phase 4 done: `Audit/CompilationApproximation_2026_09_05` (`c8c3cdb5`) and `Audit/Gidney2025/Resource/System/Surface25` (`d7bd5202`) are in `archive/`. `scripts/check_audit_layout.py` passes.
 - Phase 2: the 20 orphan `.olean` files (160 build files) are deleted; 23 old `gidney-*` scratch drafts deleted on the owner's word.
 - Phase 5: the `FormalRV/Compile` layout is designed (`docs/codemap/moves/COMPILE.md`, 25 dependency-layer folders, no two folders import each other); applying it needs a build slot after formalrv-0e's full rebuild.
+
+## 7. Status (2026-10-03, 22:30)
+
+- Broken modules: 14 fixed by formalrv-46, 148 retired to `archive/broken_2026_10_03` (`f70e6f67`). Verification build `lake build FormalRV FormalRV.Targets.All`: every aggregator target is green (Examples, GidneyEkera2021, Gidney2025, CainXu2026, Vanilla, AuditShared). The one failing module, `CircBaseComCongr`, was fixed in the tree during the build; the next full build confirms it and the core target with it.
+- Phase 5: `scripts/codemap/move.py` moves files and rewrites imports; its dry run for `FormalRV/Compile` moves 825 files and rewrites 2,337 import lines. Blockers: `Compile/ArtifactRead.lean` is claimed by formalrv-46, and the OCaml exporters (`lowering_plan_export.ml`, `export_lean.ml`) build module names by string concatenation, so they need a hand edit coordinated with the compiler sessions.
