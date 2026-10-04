@@ -1,6 +1,6 @@
 # Planned move: subject folders for `FormalRV/Compile`
 
-Status: **designed, not applied.** The move needs one build slot and the release of `FormalRV/Compile/ArtifactRead.lean` (claimed in `owners.json`). Plan: `docs/maintenance/REPO_CLEANUP_PLAN_2026-10-02.md`, phase 5.
+Status: **applied on 2026-10-04 in `ef3b6dd0`** (with the other two directories, verified by one full build). The text below is the design as approved.
 
 The 838 flat files go to 25 folders. `Passes/` and `SysPasses/` stay as they are. Namespaces do not change; only module names (import lines and the strings in OCaml emitters, scripts and CI) do. `compile.tsv` is the exact old path to new path list.
 

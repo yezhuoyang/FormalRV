@@ -198,206 +198,6 @@
   "level": "layer"
  },
  {
-  "name": "Artifact text readers and reflection",
-  "paths": "FormalRV/Compile/Artifact{Data,IndexChars,IndexParse,Lines,Metadata,Read,Reflection,RenderChunks,SourceText,Surface,Text,TextChunks}.lean",
-  "status": "core",
-  "purpose": "Total reader/renderer for the .qppm/.qec surface, embedding artifact text as data, chunked kernel checks. The most widely imported family (ArtifactText 94 importers, ArtifactRead 40, ArtifactReflection 40, ArtifactSurface 22). New code that parses or embeds emitted artifacts goes here.",
-  "add_here": "",
-  "entry_points": "ArtifactRead (reader), ArtifactSurface (renderer), ArtifactText (embed_text commands via ProgramSource.readBytes), ArtifactReflection, ArtifactRenderChunks, ArtifactSourceText, ArtifactData",
-  "level": "component",
-  "inventory": "compile-flat-A-P"
- },
- {
-  "name": "Native plan resource validation (M5 endpoint)",
-  "paths": "FormalRV/Compile/Native*.lean",
-  "status": "core",
-  "purpose": "Independent Lean validation of the actual OCaml lowering plan: NativePlan* (leaf admission, allocation, headers, calls, records, recursion, windows) and NativeResource* (call-graph resource composition), with public endpoints. README.md names this the authoritative D1-D5 path; names are emitted verbatim by compiler/lib/lowering_plan_export.ml and scripts/CheckQecPlan.ps1.",
-  "add_here": "",
-  "entry_points": "NativeFamilyArtifact (family endpoint), NativeResourceAudit.certify (instance), NativeScopedArtifact, NativePlanArtifact.Certificate, NativeLocalContracts, NativeLoweringPlan (data schema)",
-  "level": "component",
-  "inventory": "compile-flat-A-P"
- },
- {
-  "name": "Symbolic index and bound arithmetic",
-  "paths": "FormalRV/Compile/{Index*,BoundInterval,BoundNormalization,Bounded*,ParentCount,PredicateLowering,ProductionPredicate,MachineResourceProduct,DeclarationCeiling}.lean",
-  "status": "active",
-  "purpose": "Natural-index normalization, scope invariance, interval and sum bounds, predicate shapes matching OCaml gexpr.ml. Shared with the Q..Z half (SymbolicBoundWalk, TableMax, ResourcePitch).",
-  "add_here": "",
-  "entry_points": "IndexNormalization, IndexScope (8 importers), IndexSumBounds, BoundInterval, ParentCount",
-  "level": "component",
-  "inventory": "compile-flat-A-P"
- },
- {
-  "name": "Signed Pauli matrix interpretation",
-  "paths": "FormalRV/Compile/{Addressed*,AmbientCommutation,Pauli*,ExactPauliAction}.lean",
-  "status": "core",
-  "purpose": "Concrete matrix semantics of virtual-addressed multi-block Pauli products; used by Compile/Passes.",
-  "add_here": "",
-  "entry_points": "AddressedPauliMatrix, PauliWordMatrix, AddressedExecution, AmbientCommutation",
-  "level": "component",
-  "inventory": "compile-flat-A-P"
- },
- {
-  "name": "Code declarations, rank and encoders",
-  "paths": "FormalRV/Compile/{Code*,CertifiedCodeBlock,Fast*,Exact{CodeEncoder,Matrix*},Encoding{Completeness*,Isometry},EncoderCompletenessFromRank,LogicalEncoder*,LogicalProjectorExistence,LogicalCommutation,DeclaredLogicalMatrices,Merged*,CheckedMergedDeclaration,CanonicalProduct,CanonicalStabilizer}.lean",
-  "status": "core",
-  "purpose": "Interpretation of the QEC `code` declaration as signed Paulis, GF(2) rank certificates, exact encoder isometries and completeness, merged-surgery code. 21 of 36 are reached by non-Examples consumers.",
-  "add_here": "",
-  "entry_points": "CodeInterpretation (13 importers), CodeRankCertificate, CertifiedCodeBlock / FastCertifiedCodeBlock, ExactCodeEncoder, CodeSelection (source-to-code association, emitted by OCaml), LogicalEncoderSearch",
-  "level": "component",
-  "inventory": "compile-flat-A-P"
- },
- {
-  "name": "Quantum register layouts",
-  "paths": "FormalRV/Compile/{Block*,Inventory*,LogicalSubsystem*,PartialLogical*,Disjoint*,InitialLogicalLayout,FlatAncillaLayout,LayoutSearch,PlacedBlockEncoding}.lean",
-  "status": "legacy",
-  "purpose": "Block tensor encoders, whole-inventory physical/logical charts, active/hidden logical subsystem splits, partial source-to-storage layouts. 36 of 50 are reached only through Examples.",
-  "add_here": "",
-  "entry_points": "BlockEncoding, BlockRegister, InventoryPhysicalLayout, LogicalSubsystem, PartialLogicalLayout, PartialLogicalShadow",
-  "level": "component",
-  "inventory": "compile-flat-A-P"
- },
- {
-  "name": "Cursor family (generated branch-local observation)",
-  "paths": "FormalRV/Compile/Cursor*.lean",
-  "status": "legacy",
-  "purpose": "Sept 7-8 generation that derives quantum registers, observations and replay laws from the lowering cursor. All 23 files are reached only through Examples/CompilerExport and the blanket registries.",
-  "add_here": "",
-  "entry_points": "CursorLogicalLayout, CursorRegister, CursorReachability",
-  "level": "component",
-  "inventory": "compile-flat-A-P"
- },
- {
-  "name": "Ideal preparation and delivery channels",
-  "paths": "FormalRV/Compile/{Preparation*(in root),PreparedHelperTrace,PhysicalPreparation,ObservedPreparationExecution,KrausDiagram,MagicStatePermutation,EmittedSignedDelivery,Encoded*Reset,CanonicalDelivery,CanonicalPreparation*}.lean",
-  "status": "active",
-  "purpose": "Kraus models for T/Y/CCZ preparation, delivery layout, trace/positivity, active-register observation. 11 of 29 are used by Compile/Passes.",
-  "add_here": "",
-  "entry_points": "PreparationExecution, PreparationStates, PreparationTrace (8 importers), CanonicalPreparation (10 importers), PreparationMatch",
-  "level": "component",
-  "inventory": "compile-flat-A-P"
- },
- {
-  "name": "Canonical T/Y injection and quarter rotation",
-  "paths": "FormalRV/Compile/{CanonicalCompatibleAxes,CanonicalDataDiscard,CanonicalHelperDiscard,CanonicalInjection*,CanonicalPaddedOperator,CanonicalQuarter*,CanonicalRotation,CanonicalTComposition,CanonicalTResetChannel,Certified{Injection,Rotation}Instrument,External*,InjectionRecordInstrument,NamedInjectionPreparation}.lean",
-  "status": "legacy",
-  "purpose": "Exact channel equations for the quarterRot / T-prefix source capsules with external records. All 20 are reached only through Examples.",
-  "add_here": "",
-  "entry_points": "CanonicalQuarterCorrect, CanonicalTComposition, CertifiedRotationInstrument",
-  "level": "component",
-  "inventory": "compile-flat-A-P"
- },
- {
-  "name": "Execution matching and replay semantics",
-  "paths": "FormalRV/Compile/{Execution{Encoding,Laws,Match,Observation,Simulation},EncodingSimulation,Dynamic{AtomCoverage,Preparation*,Replay*},Guarded*,Parametric{ControlFlow,Expansion,Replay},NestedReplayEquivalence,Canonical{Input,SourceExecution,LogicalAction}}.lean",
-  "status": "active",
-  "purpose": "Relational source/target execution over independently expanded trees, guarded/dynamic replay, loop expansion laws. Belongs with TranslationValidation/Validation* in the Q..Z half.",
-  "add_here": "",
-  "entry_points": "ExecutionMatch, ExecutionSimulation, CanonicalSourceExecution (7 importers), ParametricExpansion, GuardedTargetExecution",
-  "level": "component",
-  "inventory": "compile-flat-A-P"
- },
- {
-  "name": "Whole-file semantic certificate endpoints",
-  "paths": "FormalRV/Compile/{Artifact{Certification,FileQuantum,Quantum,Traversal},Checked{Artifact,Execution,PreparationExecution},Decoded*,CanonicalDecodedArtifact,CertifiedFuel,Encoded{Artifact,Execution},ExecutionCertification,DynamicFile*,File{Execution,Fuel,Quantum,Structure},ParametricFileCoverage,Physical{ActionRequirements,FileCoverage},Constructed{QuantumCoverage,Traversal}}.lean",
-  "status": "legacy",
-  "purpose": "Proof-producing file-level quantum certificates (several successive generations: Checked* -> DynamicFile* -> File* -> Artifact*Quantum). 23 of 28 reached only via Examples/CompilerExport.",
-  "add_here": "",
-  "entry_points": "CheckedExecution (12 importers), DynamicFileStructure (12), CertifiedFuel (16), ConstructedTraversal (8)",
-  "level": "component",
-  "inventory": "compile-flat-A-P"
- },
- {
-  "name": "Lean reference lowering walk",
-  "paths": "FormalRV/Compile/{Local*,Hierarchical*,Choice*,Guard{Exports,Lowering},LoweringHistory,CompilerContext,ContextHistory,Family*Context,EmbeddedContext,EnvironmentTransport,FactorCompilation,PortPreparation,DirectFrame}.lean",
-  "status": "active",
-  "purpose": "Executable Lean reference of R1 lowering with threaded allocation/binding context, through sequences, guards and parameter choices. 34 of 38 are in the closure of the Native endpoints (reached via NativeResource*).",
-  "add_here": "",
-  "entry_points": "LocalLowering (namespace shared by 14 files), HierarchicalLowering (namespace shared by 10 files), CompilerContext, ChoiceLowering",
-  "level": "component",
-  "inventory": "compile-flat-A-P"
- },
- {
-  "name": "Loop records, ports and reservations",
-  "paths": "FormalRV/Compile/{Loop*,CompiledLoop*,AffineLoop*,Descending*,Counter*,PortBarrier*,PortHistory}.lean",
-  "status": "active",
-  "purpose": "Loop-entry/exit contexts, record-family histories, port barriers, affine loop summaries, descending counters, the shared native loop reservation.",
-  "add_here": "",
-  "entry_points": "LoopBinderContext (7 importers), LoopBodySlots (6), LoopReservation (used by QParamSpecSys), LoopRecordSummary, LoopRenaming",
-  "level": "component",
-  "inventory": "compile-flat-A-P"
- },
- {
-  "name": "Calls, frames and relocation",
-  "paths": "FormalRV/Compile/{Call*,DeclarationCall,Declared{CallSignature,RecordCompilerCertificate},Linked*,Framed*,Frame{Composition,Traversal,TraversalBounds},ConstructedCallHistory,OpaqueRecords,Public*,{Band,Logical,Program}Relocation}.lean",
-  "status": "active",
-  "purpose": "QEC calling convention, simultaneous substitution, call entry/return contexts, resource-frame relocation in four namespaces. 27 of 43 reached only via Examples; the survivors of the Sept 19 pruning of the alternate retained-call compiler.",
-  "add_here": "",
-  "entry_points": "CallSubstitution (12 importers), CallReturn (7), CallFrame, CallConvention, ProgramRelocation, LogicalRelocation, CallSummary",
-  "level": "component",
-  "inventory": "compile-flat-A-P"
- },
- {
-  "name": "Placement and allocation ledgers",
-  "paths": "FormalRV/Compile/{Placed*(except PlacedBlockEncoding),AllocationExtent,OriginAllocationLedger,AffinePlacement}.lean",
-  "status": "active",
-  "purpose": "Allocation readiness at the actual placement, sparse replay, origin ledgers.",
-  "add_here": "",
-  "entry_points": "PlacedAllocation, PlacedSequenceReplay, PlacedRecursiveHistory, AllocationExtent",
-  "level": "component",
-  "inventory": "compile-flat-A-P"
- },
- {
-  "name": "Syntax comparison",
-  "paths": "FormalRV/Compile/{*SyntaxComparison,FlatBodyComparison,ComparedProgramSyntax,CanonicalProtocolNormalization}.lean",
-  "status": "active",
-  "purpose": "Finite structural matchers between scoped lowering and emitted body syntax.",
-  "add_here": "",
-  "entry_points": "FlatBodyComparison, EmittedSyntaxComparison, PrimitiveSyntaxComparison",
-  "level": "component",
-  "inventory": "compile-flat-A-P"
- },
- {
-  "name": "Source effects",
-  "paths": "FormalRV/Compile/Effect*.lean",
-  "status": "active",
-  "purpose": "Source gadget write-effect inference and its use at loop entry / port return; belongs with Source* in the Q..Z half. EffectInference is named by compiler/test/source_passes.ml.",
-  "add_here": "",
-  "entry_points": "EffectInference.checked_sound / infer_checked",
-  "level": "component",
-  "inventory": "compile-flat-A-P"
- },
- {
-  "name": "Syndrome extraction",
-  "paths": "FormalRV/Compile/{Extraction*,DirectExtraction,ContractedExtraction,EmittedExtraction}.lean",
-  "status": "active",
-  "purpose": "Extraction circuit validation, storage bands, decoder resources, contracted-extraction opt-in. 6 of 12 are outside the root build (ExtractionCertificateCommand, CursorSSA, Loops, Sequence, SequenceSSA, Targets).",
-  "add_here": "",
-  "entry_points": "ExtractionStorage (12 importers), DirectExtraction, EmittedExtraction (emitted by OCaml), ContractedExtraction (used by QParamSpecSys)",
-  "level": "component",
-  "inventory": "compile-flat-A-P"
- },
- {
-  "name": "Physical protocol lane (encoder words, maintenance, preparation regions)",
-  "paths": "FormalRV/Compile/{Encoder{Backwards,Channels,CodeContract,Conjugation,Execution,Maintenance,PrimitiveRefinement,SingleRefinement,WirePlacement,ZeroState},Maintenance*,Preparation{Region,RolePermutation,SourceRegion}}.lean",
-  "status": "unknown",
-  "purpose": "Sept 10-12 lane: backwards tableau validation of encoder Clifford words, maintenance instrument, complete preparation regions. None of the 15 is in the root build; consumers are non-root Examples dirs (EncoderPhase, EncoderWords, CompiledMaintenance, StreamingMaintenance, IdleMaintenance, SignedExtraction) and compiler/test/css_prep_validation.ml.",
-  "add_here": "",
-  "entry_points": "EncoderCodeContract, MaintenanceQuantum, MaintenancePrimitives, PreparationRegion",
-  "level": "component",
-  "inventory": "compile-flat-A-P"
- },
- {
-  "name": "Current documentation",
-  "paths": "FormalRV/Compile/{README,COMPLETION_PLAN,PASS_ARCHITECTURE,VERIFIED_WORKFLOW,D5_RELEASE,SOURCE_COVERAGE,LOCAL_PROTOCOL_CONTRACTS,RESOURCE_CONTRACT,ROTATION_CONTRACT,SERVICE_PORT_DESIGN,ARTIFACT_CERTIFICATES}.md",
-  "status": "active",
-  "purpose": "README is the entry point; COMPLETION_PLAN is the authoritative M5 roadmap; VERIFIED_WORKFLOW documents the public command; RESOURCE_CONTRACT (234 KB) is the system resource contract.",
-  "add_here": "",
-  "entry_points": "",
-  "level": "component",
-  "inventory": "compile-flat-A-P"
- },
- {
   "name": "Checkpoint and history documents",
   "paths": "docs/history/compile/*.md",
   "status": "legacy",
@@ -424,106 +224,6 @@
   "purpose": "Soundness of the staged compiler's checkers (docs/design/QEC_TO_SYS_PASSES.md). Mapping from the module headers: Syscall <-> sysc_syscall.ml (P4) + sysc_check.ml (C4), and sysc_lean.ml emits Lean terms that import it; Reorder and SyscallOrder <-> sysc_schedule.ml (P6); Capacity <-> sysc_schedule.ml fits/commit (C6); Layout <-> sysc_alloc.ml (P5); Ladder <-> sysc_templates.ml check_dispatch/check_merge (C2); Records <-> sysc_listing.ml cancel/starts_at (L3: two chains of bands from one base to one end cover the same bits, each once). Keep <-> sysc_keep.ml k6 (K6: a unit related by the keep judgement runs the same operation instances). Spans <-> sysc_keep.ml c6_spans (a unit ends within its declared span); Order <-> c6_order (dependent operations keep their order); Allocation <-> c5 (ancilla bands never overlap); Census <-> sysc_listing.ml L2 (a structural census counts executed operations); Certificate <-> sysc_prove.ml (a Farkas proof tree re-checked by the kernel; no exporter yet). Trips <-> sysc_keep.ml c6_trips (F32, dependences between overlapping trips). Chain: the checker verdicts composed at one parameter point (resource_sound), with the OCaml links as hypotheses. ProverFacts <-> sysc_prove.ml / sysc_lin.ml facts about atoms (monus, floor, powers, tablemax, sums). Monotone <-> sysc_keep.ml nondecreasing (C6 spans: a trip end that never decreases in the loop index is compared at the last trip). No Lean twin yet for sysc_prove, sysc_listing L1 and L2, sysc_admit, sysc_expand, sysc_stab, sysc_lin, sysc_opt, sysc_machine, sysc_prep. SysPasses/All.lean imports every module; FormalRV.lean imports it (in the root build since 2026-10-04). New .qec->.sysprog proof code belongs here, not in flat System*.",
   "add_here": "",
   "entry_points": "SysPasses.All (imported by FormalRV.lean, default target); Syscall.check, check_runs, check_unit_no_leak; SyscallOrder; Reorder; Layout; Capacity; Ladder; Records.group_exact, Records.check_sound, Records.batches_chained; Keep.keeps_ops; Spans.within_span; Order; Allocation.bands_disjoint; Census.census_eq; Certificate.checkTree_sound; Monotone.nondecreasing_sound; ProverFacts; Chain.resource_sound; Trips.trips_ordered_bounded",
-  "level": "component",
-  "inventory": "compile-flat-Q-Z+passes"
- },
- {
-  "name": "R2 system certificates (flat System*, legacy generation)",
-  "paths": "FormalRV/Compile/System*.lean",
-  "status": "legacy",
-  "purpose": "Translation validation and ideal quantum semantics of rules2.ml (R2) .sysprog output: surgery/extraction blocks, check primitives and addressing, tensor/permutation embedding, frame execution, guard assembly, native-address execution, physical readers and channels, preparation/encoder plans, magic delivery, decode-batch scope. 14 are in the root build (SystemConsumer, SystemSurgery, SystemSurgeryQuantum, SystemSurgeryTensor, SystemExtraction, SystemPrimitive, SystemPhasePrimitive, SystemControlled, SystemTensorEmbedding, SystemTensorPermutation, SystemSites, SystemDeliveryPorts, SystemMagicPreparation, SystemMagicResources); 90 are not. Related OCaml by subject (not verified line by line): rules2.ml, system_contracts.ml, decode_batch.ml, css_prep.ml, ancilla_prepare.ml, preparation_outline.ml, factory_decl.ml, service_ports.ml.",
-  "add_here": "",
-  "entry_points": "SystemSurgery, SystemExtraction, SystemConsumer (built by CI workflow line 192); SystemTensorEmbedding / SystemTensorPermutation (Pauli tensor transport); SystemPhysicalSuccess (8 importers)",
-  "level": "component",
-  "inventory": "compile-flat-Q-Z+passes"
- },
- {
-  "name": "QEC-file admission checks (flat Qec*)",
-  "paths": "FormalRV/Compile/Qec*.lean",
-  "status": "active",
-  "purpose": "Lean counterparts of the per-concern .qec admission modules shared by the R1 output gate and R2 input. By name and doc string: QecScalarScope <-> qec_scalar_scope.ml; QecGlobalCapacity <-> qec_global_capacity.ml; QecDataCapacity <-> qec_data_capacity.ml; QecCallRecords <-> qec_call_records.ml; QecCallProjection <-> qec_call_arguments.ml; QecFamilyScope/QecFamilyExtent <-> qec_families.ml; QecOperandFamilies <-> qec_operand_families.ml; QecSplitBinding <-> qec_split_binding.ml; QecRecursiveScope <-> recursive_contract.ml; QecPhysicalCapacity (physical totals). The four Qec*Control files (ControlEffects, FrameControl, ReadoutControl, SystemControl) are QEC->System control composition and belong with R2. Outside the root build: QecControlEffects, QecFrameControl, QecReadoutControl, QecSystemControl, QecFamilyExtent, QecOperandFamilies, QecSplitBinding.",
-  "add_here": "",
-  "entry_points": "QecGlobalCapacity.checkFile, QecDataCapacity.checkFile, QecScalarScope, QecPhysicalCapacity (all named in emitted certificates from lowering_plan_export.ml)",
-  "level": "component",
-  "inventory": "compile-flat-Q-Z+passes"
- },
- {
-  "name": "Scoped lowering mirror (flat Scoped*)",
-  "paths": "FormalRV/Compile/Scoped*.lean",
-  "status": "legacy",
-  "purpose": "Scope-aware Lean re-implementation of R1's lowering walk with origin-tagged records and ports: leaves, sequences/programs, control/choice, loops (25 files), recursion, record/port histories, contexts and budgets. 36 are needed transitively by an OCaml-emitted certificate, Passes or CI; 59 are alive only through Examples and root registration; the Loop family has none in the first group.",
-  "add_here": "",
-  "entry_points": "ScopedSparseReplay (10 importers), ScopedLoopLowering, ScopedProgramLowering, ScopedRecursiveCorrect",
-  "level": "component",
-  "inventory": "compile-flat-Q-Z+passes"
- },
- {
-  "name": "Record histories and symbolic lookup (flat Record*, Symbolic*)",
-  "paths": "FormalRV/Compile/{Record*,ReturnedRecordBinder,SelectorSyntaxComparison,SymbolicFamily*,SymbolicLoop*,SymbolicRecordLookup,SymbolicSelectorRange,SymbolicPorts}.lean",
-  "status": "legacy",
-  "purpose": "Newest-writer record ledger and families (RecordLedger, RecordFamilies), the compositional record compiler receipts (RecordCompiler* 13, RecordContext* 7) and proof-producing symbolic last-writer lookup mirroring R1's export and selector logic. The same subject is covered again by Passes/LayoutRules lookup and Passes/Resolved.",
-  "add_here": "",
-  "entry_points": "RecordFamilies (8 importers), RecordLedger, SymbolicFamilySelector, SymbolicLoopAffine, SymbolicRecordLookup",
-  "level": "component",
-  "inventory": "compile-flat-Q-Z+passes"
- },
- {
-  "name": "Recursion admission and recurrences (flat Recursive*, Ranked*, Reported*, SelfCallMultiplicity)",
-  "paths": "FormalRV/Compile/{Recursive*,Ranked*,Reported*,SelfCallMultiplicity}.lean",
-  "status": "active",
-  "purpose": "Checks of R1's recursive contract: rank-decreasing self calls, the recursion report emitted by compiler/bin/export_recursion.ml, resource envelopes, recursive choice arms and recursive record summaries. OCaml counterpart: recursive_contract.ml and Rules1.recursive_stub. Passes/Validate (recOK, recursiveSummary) covers the same contract in the new chain.",
-  "add_here": "",
-  "entry_points": "RecursiveResourceCheck and ReportedSourceMultiplicity (named in emitted certificates); RecursiveRecordCompiler (9 importers); RecursiveRecordSelector",
-  "level": "component",
-  "inventory": "compile-flat-Q-Z+passes"
- },
- {
-  "name": "Source-side (.qppm) semantics and normalization (flat Source*)",
-  "paths": "FormalRV/Compile/Source*.lean",
-  "status": "active",
-  "purpose": "Independent source execution/expansion, scope, effects, call fuel, and the source admission and renaming checks. Lean twins of qppm_admission.ml (SourcePasses), qppm_hygiene.ml and qppm_scope.ml (SourceFormalRenaming, SourceLoopNormalization, SourceNormalization, SourceScope) and qppm_effects.ml (SourceEffects). Overlaps Passes/Hygiene.",
-  "add_here": "",
-  "entry_points": "SourceExecution, SourceScope, SourceComposition, SourceFormalRenaming.checkFile, SourceFileEquality.source_eq_of_beq (used by emitted certificates), SourceIndex",
-  "level": "component",
-  "inventory": "compile-flat-Q-Z+passes"
- },
- {
-  "name": "Target-side (.qec) decoding and replay (flat Target*, Sparse*Replay*, Validat*)",
-  "paths": "FormalRV/Compile/{Target*,Sparse*,SingleTripLoop,Validat*,TranslationValidation,TraversalCoverage}.lean",
-  "status": "active",
-  "purpose": "Independent execution view of the emitted QEC tree (TargetExecution recognises R1's eight-statement block as a unit), compositional decoding receipts, sparse replay with reservation gaps, and the top-level translation validation of R1 measurement blocks (TranslationValidation, ValidatedSurgery/Adaptive/Sequence, ValidationTraversal). Emitted by lean_export.ml and compiler/bin/export_lean.ml. Passes/QecSemantics gives per-statement semantics that replaces the block-recognising TargetExecution.",
-  "add_here": "",
-  "entry_points": "TranslationValidation, ValidationTraversal, ValidatedSequence, ValidatedAdaptive (all named in OCaml emitters); TargetComposition (13 importers); TargetExecution; SparseReplayCoverage",
-  "level": "component",
-  "inventory": "compile-flat-Q-Z+passes"
- },
- {
-  "name": "Resource windows, reservations and bounds",
-  "paths": "FormalRV/Compile/{Resource*,Reservation*,SymbolicBound*,SymbolicCall*,ScalarEnvironmentAgreement,ServicePorts,VirtualLayout,ZeroFrame,TableMaxReadControls,RelocatedParentCount,ReplayAllocationTransport}.lean",
-  "status": "active",
-  "purpose": "Four-namespace allocation windows, loop pitch, relocation frames and interval analysis of R1's symbolic bound walk. By name: ResourceFrame <-> resource_frame.ml; ServicePorts <-> service_ports.ml; SymbolicBoundWalk <-> R1 bound walk (compiler/test/bound_walk_export.ml); ResourcePitch <-> resource_schedule.ml / loop_reservation.ml.",
-  "add_here": "",
-  "entry_points": "ReservationTraversal (9 importers), ResourcePitch, SymbolicBoundWalk, ReservationProducer, ResourceContract",
-  "level": "component",
-  "inventory": "compile-flat-Q-Z+passes"
- },
- {
-  "name": "Stabilizer-code, magic and observation foundations",
-  "paths": "FormalRV/Compile/{Signed*,Selected*,Rotation*,Surgery*,RelocatedSurgery*,ScheduledExtraction,ReachableMergeSigns,SpectatorReset,ResetComposition,WireObservation*,SparseEncodingCompleteness}.lean",
-  "status": "core",
-  "purpose": "Quantum-semantic lemmas independent of any one compiler generation: signed Pauli matrices and codespace existence, signed extraction, the R1 surgery template (SurgeryEmission, the same subject as Passes/SurgeryTemplate), magic delivery and T/CCZ resource observation, selected-data instruments, exact rotations, wire-chart partial traces. Passes/ imports RotationPrimitive from here and A..P foundations (AddressedPauliMatrix, CanonicalPreparation, CertifiedCodeBlock, BlockRegisterChecks, CanonicalSourceExecution, CanonicalPreparationChart, AddressedActionComplete).",
-  "add_here": "",
-  "entry_points": "SignedPauliMatrix, SignedExtraction (12 importers), RotationPrimitive, WireObservationChart, WireObservationOperators, SelectedTChannel, SurgeryEmission",
-  "level": "component",
-  "inventory": "compile-flat-Q-Z+passes"
- },
- {
-  "name": "Compile documentation (47 Markdown files in the flat directory)",
-  "paths": "FormalRV/Compile/*.md",
-  "status": "legacy",
-  "purpose": "README, PASS_ARCHITECTURE, COMPLETION_PLAN, VERIFIED_WORKFLOW, RESOURCE_CONTRACT and about 35 *_CHECKPOINT / COMPLETION_HISTORY records of the Sept 5-22 M5 effort. README and PASS_ARCHITECTURE describe only generation 1 and mention neither Passes/ nor SysPasses/.",
-  "add_here": "",
-  "entry_points": "",
   "level": "component",
   "inventory": "compile-flat-Q-Z+passes"
  },
@@ -564,86 +264,6 @@
   "purpose": "Parser (1,128 lines), FromSys reflection (14 importers), round-trip checks (RoundTrip, ChunkedRoundTrip, TableMaxRoundTrip). EmittedRoundTrip is a non-root leaf control named in the archived review driver (archive/broken_2026_10_03/scripts/ReviewQecExamples.ps1).",
   "add_here": "",
   "entry_points": "QParamSys.Parser, QParamSys.FromSys",
-  "level": "component",
-  "inventory": "qparamspec-sys-ppm"
- },
- {
-  "name": "QParamSpecSys core (root build)",
-  "paths": "FormalRV/QParamSpecSys/{Spec,Check,Laws,Bounds,BoundsProofs,OccupancyProofs,Schedule,ScheduledResources,StructuredResources,VerifiedResources,IndexedSchedule,Lifetimes,Materialize*,Machine*,HeaderTiming,ParameterScope,RangeEncoding,StableSort}.lean",
-  "status": "core",
-  "purpose": ".sysprog resource specification: Spec (2,254 lines), checker, laws, bounds, schedule, lifetimes, machine contract and units. The 7 tracked files are here (Pins.lean is tracked but deleted in the working tree).",
-  "add_here": "",
-  "entry_points": "QParamSpecSys.Spec, Check, Laws, Bounds, Schedule, Lifetimes, Materialize (18 importers), ParameterScope (29 importers), MachineContract, MachineUnits",
-  "level": "component",
-  "inventory": "qparamspec-sys-ppm"
- },
- {
-  "name": "QParamSpecSys certificate commands",
-  "paths": "FormalRV/QParamSpecSys/{ResourceCertificateCommand,ResourceReflection,TextResourceAudit,AuthoredResourceSpec,NamedResourceSpec,ParametricResourceSpec,ProgramResourceBounds,Pool*,VMResources,NormalizedResourceCertificate,StaticResourceContract,SpecificationInput,NamedOperandTemplate}.lean",
-  "status": "core",
-  "purpose": "The `sys_certify_*` / vm_certificate elaboration commands and the text audit they read; described in FormalRV/QParamSpecSys/VM_CERTIFICATES.md. ResourceCertificateCommand has 146 importers and is the hub every example suite goes through.",
-  "add_here": "",
-  "entry_points": "QParamSpecSys.ResourceCertificateCommand, TextResourceAudit (25 importers), ResourceReflection, ProgramResourceBounds, SpecificationInput",
-  "level": "component",
-  "inventory": "qparamspec-sys-ppm"
- },
- {
-  "name": "QParamSpecSys call/lifetime/service/source contracts",
-  "paths": "FormalRV/QParamSpecSys/{*Call*,Lifetime*,*Ownership*,Owned*,Borrowed*,*Service*,Factory*,Source*,PrimitiveSource*,*Clock*,Protocol*,*Decode*,RecordChannel*}.lean",
-  "status": "active",
-  "purpose": "Compositional admission proofs for gadget calls: call memory, leases and lifetimes, service reservations (decoder/factory/routing), source completion, clocks, decode protocol. 78 of ~240 are in the root build; the rest are built on demand by ftq_vm/audit.py suites (CallMemory, CallReadiness, LeaseTransfer, CallReturn, LifetimeFraming, LifetimeInterleaving, GadgetServices, SystemScheduling, CallCompletion).",
-  "add_here": "",
-  "entry_points": "CallMemory, CallServiceContract, CallLifetimeContract, LifetimeFrame, LifetimeFraming, SourceServices (21 importers), SourceCompletion, ClockServices (19 importers), DeclaredLowerBounds (29 importers), GadgetServices, GadgetServiceSpec, Protocol",
-  "level": "component",
-  "inventory": "qparamspec-sys-ppm"
- },
- {
-  "name": "QParamSpecSys guarded instrument and public interface",
-  "paths": "FormalRV/QParamSpecSys/{Guarded*,SystemGuard*,SystemInstrument*,SystemPath*,System*,Public*,ScopedInstrumentSchedule}.lean",
-  "status": "active",
-  "purpose": "Branch-sensitive (guarded) system semantics and the `resource_interface` public gadget contract. 89 modules, none in the root build. Consumers: Examples/GuardedInstrument, GuardedNamedPorts, CompactGuardedFrames, CompiledTextGuards, PublicGadgetInterface, and Compile/System{Frame,Guard}* (also non-root).",
-  "add_here": "",
-  "entry_points": "SystemInstrument, SystemGuardProgram, PublicGadgetContract, PublicProtocolContract, PublicRoutingContract",
-  "level": "component",
-  "inventory": "qparamspec-sys-ppm"
- },
- {
-  "name": "QParamSpecSys tests and controls",
-  "paths": "FormalRV/QParamSpecSys/{*Tests,*Controls,ControlTests,WitnessProofs}.lean",
-  "status": "example",
-  "purpose": "Leaf regression and negative-control modules. Only ControlTests is in the root build; 12 are named in scripts/CheckSystemResources.ps1, CI, or ftq_vm; 13 are named by no driver.",
-  "add_here": "",
-  "entry_points": "",
-  "level": "component",
-  "inventory": "qparamspec-sys-ppm"
- },
- {
-  "name": "QParamSpecPPM root-build library",
-  "paths": "FormalRV/QParamSpecPPM/{Spec,SpecParse,FromQppm,Pins,Census,SourceSpecs,CleanLowering,LoweringComposition,Approximation,Obligation,*Obligation,Pending*,GateDictionary*,*Capsule*,Generic*,Primitive*,Outcome*,Approximate*,Allocated*,*Surface,...}.lean",
-  "status": "core",
-  "purpose": ".qppm spec language, parsed-spec reader, lowering/approximation relation (LowersUpToJunkOn), per-gate capsules and gate dictionary, outcome/error emission. This is what Descent/Passes (23 import edges) and Examples/Primer, DJ, Pauli* consume. New .qppm spec syntax and per-gate certificates go here.",
-  "add_here": "",
-  "entry_points": "QParamSpecPPM.Spec, SpecParse (16 importers), FromQppm, CleanLowering, LoweringComposition, Approximation, ApproximateSpec (10 importers), GateDictionary, PendingCertificate, CheckedCompilation, ScopedProductionCore",
-  "level": "component",
-  "inventory": "qparamspec-sys-ppm"
- },
- {
-  "name": "QParamSpecPPM production-certificate framework (non-root)",
-  "paths": "FormalRV/QParamSpecPPM/{Certified*,Cited*,Production*,ClosedProduction*,Closed*,Guarded*,Backward*,Scoped* (33 non-root),Access*,Selected*,Binary*,...}.lean",
-  "status": "legacy",
-  "purpose": "Sept 5-22 Lean-side compiler-correctness framework (certified packets, retained 'cited' calls, guarded/backward production, SSA access and record allocation, resource-column derivation). 283 of 307 are used only by Audit/CompilationApproximation_2026_09_05. Predates the staged OCaml pass chain plus FormalRV/Compile and Descent/Passes proofs that are now the production .prog->.qppm route. 74 are downstream of four modules recorded as failing.",
-  "add_here": "",
-  "entry_points": "CertifiedPacket (16 importers), ProductionConditions (27), ClosedProductionConditions (24), CertifiedFuel (12), ProductionSavedFrontend (12), InputLocality (11), ScopedExactSpecTransport (11) - reusable only if the dated audit is kept",
-  "level": "component",
-  "inventory": "qparamspec-sys-ppm"
- },
- {
-  "name": "In-directory design notes",
-  "paths": "FormalRV/QParamSpecSys/{CALLER_SCOPE_AUDIT,QUANTIFIED_FAMILIES,VM_CERTIFICATES}.md, FormalRV/QParamSpecPPM/{COMPILATION_APPROXIMATION,CitedCompilation}.md",
-  "status": "active",
-  "purpose": "The only prose index of the two big directories. They describe proof paths, not a file map; a code-map entry per subfolder should be generated from or replace them.",
-  "add_here": "",
-  "entry_points": "",
   "level": "component",
   "inventory": "qparamspec-sys-ppm"
  },
@@ -761,7 +381,7 @@
   "name": "Descent/Passes (.prog -> .qppm pass chain P3-P6 and its semantics)",
   "paths": "FormalRV/Descent/Passes/*.lean",
   "status": "core",
-  "purpose": "The verified .prog -> .qppm front end: inference rules (Rules, Allocation, AllocFunction, Interval, Kernel, Printed), per-parameter ground semantics and soundness (17 Ground* files), observable/trace-norm error capsules (Obs*, TraceNorm*, SpecTransport), certified Clifford+T synthesis (9 CliffordT* files, ExactQuat, PauliQuat, RotBlock, SynthWitness), synthesis budgets (*Budget*, RequestCount), logical noise (LogicalNoise, LocationNoise, Nois*), frame rules. 61 of 64 files are untracked; all September. GroundChannel and AdmitContractPlaced are owned by formalrv-0e. New pass-chain proofs go here.",
+  "purpose": "The verified .prog -> .qppm front end: inference rules (Rules, Allocation, AllocFunction, Interval, Kernel, Printed), per-parameter ground semantics and soundness (17 Ground* files), observable/trace-norm error capsules (Obs*, TraceNorm*, SpecTransport), certified Clifford+T synthesis (9 CliffordT* files, ExactQuat, PauliQuat, RotBlock, SynthWitness), synthesis budgets (*Budget*, RequestCount), logical noise (LogicalNoise, LocationNoise, Nois*), frame rules. 61 of 64 files are untracked; all September. GroundChannel and AdmitContractPlaced are owned by formalrv-0e. New pass-chain proofs go here. Since 2026-10-04: located logical noise on every spec row (LocatedNoise, LocatedIdeal, LocatedAdmit), gadget-row theorems (GadgetRow, GadgetRowGiven, LibRows, LibRowsRead, DefCongrExt), the spec-text check (SpecText), mixed exact/synthesized runs (GroundMixed), control elimination P2b (P2b, P2bSlots, P2bEndpoint).",
   "add_here": "",
   "entry_points": "Passes/CliffordTEndpoint.lean (8 importers), GroundAdmit.lean (5), GroundSpec.lean (endpoint_spec), GroundEndpoint.lean, GroundSound.lean, ObsCapsule.lean (OCapsule), TraceNormSpec.lean, Printed.lean, CliffordTCerts.lean (generated by scripts/gen_clifford_t_words.py)",
   "level": "component",
@@ -2006,5 +1626,635 @@
   "entry_points": "Its 'Standing rules' section and the USER DECISION entries should seed the shared knowledge base's rules and decisions tables.",
   "level": "component",
   "inventory": "docs-knowledge"
+ },
+ {
+  "name": "Compile/Validation",
+  "paths": "FormalRV/Compile/Validation/**",
+  "status": "active",
+  "level": "component",
+  "purpose": "Translation validation of one emitted R1 measurement (lattice-surgery) block, plus the four-namespace call-frame algebra that validation is stated over.",
+  "add_here": "Checks on a single emitted measurement block, merge signs, distinct-parent counting, or the call-frame/band-relocation definitions that ValidationTraversal needs.",
+  "entry_points": "TranslationValidation (8 importers; named by compiler tests and CheckQecPlan.ps1), ValidationTraversal (7; named by export_lean.ml), ValidatedSurgery, ValidatedAdaptive, ValidatedSequence, CallFrame, FrameComposition, ParentCount"
+ },
+ {
+  "name": "Compile/Index",
+  "paths": "FormalRV/Compile/Index/**",
+  "status": "active",
+  "level": "component",
+  "purpose": "Natural-number index normal forms, lexical scope invariance, sum bounds and scalar-environment agreement.",
+  "add_here": "Pure index arithmetic that mentions no artifact, code or execution.",
+  "entry_points": "IndexScope (8 importers), IndexNormalization, IndexSumBounds, ScalarEnvironmentAgreement, MachineResourceProduct"
+ },
+ {
+  "name": "Compile/Code",
+  "paths": "FormalRV/Compile/Code/**",
+  "status": "active",
+  "level": "component",
+  "purpose": "Signed and addressed Pauli matrices and the stabilizer code declaration: interpretation, GF(2) rank certificates, exact encoder isometry and completeness.",
+  "add_here": "Matrix semantics of Pauli words and facts about one code declaration that need neither execution nor block layout.",
+  "entry_points": "CodeInterpretation (13), AddressedPauliMatrix (7, used by Passes/), CodeRankCertificate (7), ExactCodeEncoder, PauliWordMatrix, SignedPauliMatrix, EncodingIsometry, RotationPrimitive (Passes/), CodeSelection (emitted by OCaml), CanonicalProduct (cited by surgery.ml, rules1.ml)"
+ },
+ {
+  "name": "Compile/Execution",
+  "paths": "FormalRV/Compile/Execution/**",
+  "status": "active",
+  "level": "component",
+  "purpose": "Source and target execution semantics and their matching: every *Execution file, simulation laws, encoded/checked execution, guarded, dynamic and parametric replay.",
+  "add_here": "Relational source/target execution rules or replay laws that do not depend on register layouts.",
+  "entry_points": "CheckedExecution (12), SourceExecution, TargetExecution (7), CanonicalSourceExecution (7, Passes/), ObservedPreparationExecution (7), ExecutionMatch, ExecutionEncoding, DynamicFileScope (6; CheckQecPlan.ps1), ParametricExpansion"
+ },
+ {
+  "name": "Compile/Artifact",
+  "paths": "FormalRV/Compile/Artifact/**",
+  "status": "active",
+  "level": "component",
+  "purpose": "Total reader and renderer for emitted .qppm/.qec text and the commands that embed artifact text as Lean data.",
+  "add_here": "Anything that parses, renders, embeds or structurally compares emitted artifact text.",
+  "entry_points": "ArtifactText (94 importers), ArtifactRead (40), ArtifactReflection (40), ArtifactSurface (22), ArtifactSourceText, ArtifactRenderChunks, ArtifactData, SourceFileEquality.source_eq_of_beq"
+ },
+ {
+  "name": "Compile/System/Protocol",
+  "paths": "FormalRV/Compile/System/Protocol/**",
+  "status": "active",
+  "level": "component",
+  "purpose": "R2 (.sysprog) protocol-block certificates and the primitives they use: surgery and extraction blocks, check and controlled primitives, key addressing, tensor embedding/permutation, magic delivery ports, the merged-surgery declaration.",
+  "add_here": "Legacy R2 block validation only; new .qec->.sysprog proofs go to SysPasses/.",
+  "entry_points": "SystemSurgery (7), SystemSurgeryQuantum (7), SystemWrapperScope (6), SystemTensorEmbedding, SystemTensorPermutation, SystemConsumer (CI and CheckSystemCorpus.ps1), SystemExtraction, SystemSites, SystemPresence"
+ },
+ {
+  "name": "Compile/Preparation",
+  "paths": "FormalRV/Compile/Preparation/**",
+  "status": "active",
+  "level": "component",
+  "purpose": "Ideal Kraus models of T/Y/CCZ magic-state preparation and delivery: states, trace, positivity, delivery layout.",
+  "add_here": "Channel-level facts about preparing magic states, before any register chart.",
+  "entry_points": "CanonicalPreparation (10, Passes/), PreparationTrace (8), PreparationDeliveryLayout (6), PreparationPositivity (6), PreparationStates, PhysicalPreparation, CheckedPreparationExecution"
+ },
+ {
+  "name": "Compile/CodeBlock",
+  "paths": "FormalRV/Compile/CodeBlock/**",
+  "status": "active",
+  "level": "component",
+  "purpose": "Certified code blocks: block tensor encoders, matrix encoders, logical encoder search and completeness from rank.",
+  "add_here": "Producers of an encoder or a certified block for a declared code.",
+  "entry_points": "CertifiedCodeBlock (6, Passes/), FastCertifiedCodeBlock, BlockEncodingFamily (5), BlockEncoding, CodeBlockProducer, LogicalEncoderSearch, LogicalEncoderComplete, CanonicalLogicalAction"
+ },
+ {
+  "name": "Compile/Register",
+  "paths": "FormalRV/Compile/Register/**",
+  "status": "active",
+  "level": "component",
+  "purpose": "Quantum register layouts and observation charts: block registers, inventory layouts, logical subsystems, partial and disjoint layouts, cursor-derived registers, wire observation, signed resource charts and delivery, encoded resets.",
+  "add_here": "Layout, chart or partial-trace lemmas about where logical qubits and resource blocks sit.",
+  "entry_points": "WireObservationChart (7), LogicalSubsystem (6), PartialLogicalShadow (6), CanonicalPreparationChart (6), CursorLogicalLayout, CursorRegister, InventoryPhysicalLayout, BlockRegister, BlockRegisterChecks and AddressedActionComplete (Passes/), VirtualLayout"
+ },
+ {
+  "name": "Compile/Lowering/Resources",
+  "paths": "FormalRV/Compile/Lowering/Resources/**",
+  "status": "active",
+  "level": "component",
+  "purpose": "Resource windows and bounds: reservation traversal, loop pitch suprema, resource frames and relocation, the certified symbolic bound walk.",
+  "add_here": "Allocation-window, relocation or interval-bound arithmetic shared by lowering and the native plan.",
+  "entry_points": "ReservationTraversal (9), ResourcePitch (6), SymbolicBoundWalk (6; bound_walk_export.ml), ProgramRelocation, LogicalRelocation, ReservationProducer, ResourceFrame, BoundInterval"
+ },
+ {
+  "name": "Compile/Source",
+  "paths": "FormalRV/Compile/Source/**",
+  "status": "active",
+  "level": "component",
+  "purpose": "Source side (.qppm): scope, call fuel, index translation, renaming/normalization and compositional source derivations.",
+  "add_here": "Statements about the parsed .qppm program alone that need no compiler context: scope, hygiene, renaming, source composition.",
+  "entry_points": "SourceComposition (7), SourceScope (7), SourceFuel, SourceIndex, SourceFormalRenaming.checkFile (compiler test global_capacity.ml), SourceNormalization, LoopRenaming"
+ },
+ {
+  "name": "Compile/Lowering/Records",
+  "paths": "FormalRV/Compile/Lowering/Records/**",
+  "status": "active",
+  "level": "component",
+  "purpose": "Exported record ledger: newest-writer histories, record families, symbolic last-writer lookup, affine loop summaries, port history, call-argument substitution in exported indices.",
+  "add_here": "Facts about which write a record or port read sees, independent of the lowering walk.",
+  "entry_points": "CallSubstitution (12), RecordFamilies (8), SymbolicLoopAffine (7), SymbolicFamilySelector (5), RecordLedger, RecordComposition, SymbolicRecordLookup, SymbolicPorts"
+ },
+ {
+  "name": "Compile/Target",
+  "paths": "FormalRV/Compile/Target/**",
+  "status": "active",
+  "level": "component",
+  "purpose": "Target side (.qec) compositional decoding: target fuel, composition, continuation, derivation producers, sparse replay with reservation gaps.",
+  "add_here": "Decoding receipts for emitted QEC trees that do not compare against a lowering result.",
+  "entry_points": "TargetComposition (13), SparseReplayCoverage (8), TargetFuel (5), TargetContinuation, TargetDerivationProducer, SparseReplayProducer"
+ },
+ {
+  "name": "Compile/FileCertificate",
+  "paths": "FormalRV/Compile/FileCertificate/**",
+  "status": "active",
+  "level": "component",
+  "purpose": "Whole-file quantum certificates: file structure, coverage, probability, fuel independence, decoded-artifact endpoints, cursor replay over a file.",
+  "add_here": "A proof-producing endpoint that certifies one complete file; nothing reusable below it belongs here.",
+  "entry_points": "CertifiedFuel (16), DynamicFileStructure (12), DynamicFileQuantum (9), ConstructedTraversal (8), FileFuel (8), DynamicFileCoverage, ArtifactCertification, PhysicalFileCoverage"
+ },
+ {
+  "name": "Compile/Injection",
+  "paths": "FormalRV/Compile/Injection/**",
+  "status": "active",
+  "level": "component",
+  "purpose": "Consumption of magic states: exact channel equations for T/Y injection and quarter rotations with external records, and the selected-data instruments built on them.",
+  "add_here": "Exact channel equations for injection or rotation capsules.",
+  "entry_points": "CanonicalQuarterCorrect, CanonicalTComposition, CertifiedRotationInstrument, CanonicalInjectionAxes (5), CanonicalPaddedOperator, SelectedTChannel, SelectedDataAction"
+ },
+ {
+  "name": "Compile/Lowering/Walk",
+  "paths": "FormalRV/Compile/Lowering/Walk/**",
+  "status": "active",
+  "level": "component",
+  "purpose": "Lean reference of the R1 lowering walk with a threaded compiler context: factors, local sequences, guards, hierarchical bodies, parameter choices, source write effects, loop entry and binder contexts.",
+  "add_here": "Legacy reference-walk lemmas below the scope-aware mirror; new .qppm->.qec proofs go to Passes/.",
+  "entry_points": "CompilerContext, LocalLowering, LoopBinderContext (7), EffectInference.checked_sound (6; compiler test source_passes.ml), EnvironmentTransport (6), FactorCompilation (5), HierarchicalSparse (5), ChoiceLowering, RecursiveChoiceCorrect"
+ },
+ {
+  "name": "Compile/Lowering/Calls",
+  "paths": "FormalRV/Compile/Lowering/Calls/**",
+  "status": "active",
+  "level": "component",
+  "purpose": "QEC calling convention above the walk: call return and binder substitution, local operands, framed operand normalization, public and declaration calls.",
+  "add_here": "Call entry/return transport that needs the compiler context but not the scope-aware mirror.",
+  "entry_points": "CallReturn (7), FramedOperandNormalization (5), CallConvention, CallBinderSubstitution, CallLocalOperands, PublicCall, DeclarationCall"
+ },
+ {
+  "name": "Compile/Lowering/Loops",
+  "paths": "FormalRV/Compile/Lowering/Loops/**",
+  "status": "active",
+  "level": "component",
+  "purpose": "Loop body lowering: body slots and re-entry, compiled loop iterations and exits, loop record/port histories, port barriers, loop reservation and declaration ceilings.",
+  "add_here": "Loop iteration, slot or port-barrier lemmas for the unscoped walk.",
+  "entry_points": "LoopBodySlots (6), LoopBodyLowering (4), CompiledLoopContext, CompiledLoopSyntax, LoopRecordFamilyHistory, LoopReservation (QParamSpecSys, ReviewQecExamples.ps1), BoundedLoopSlot, DeclarationCeiling"
+ },
+ {
+  "name": "Compile/Lowering/Scoped",
+  "paths": "FormalRV/Compile/Lowering/Scoped/**",
+  "status": "active",
+  "level": "component",
+  "purpose": "Scope-aware mirror of the lowering walk with origin-tagged records and ports: every Scoped*/Placed* file plus the recursive record histories and relocated surgery they depend on.",
+  "add_here": "Nothing new (expansion paused 2026-09-16); a file belongs here if it is named Scoped*/Placed* or imports one.",
+  "entry_points": "ScopedSparseReplay (10), ScopedProgramLowering, ScopedLoopLowering, ScopedRecursiveCorrect, RecursiveRecordSelector (7), RecursiveRecordHistory (6), TargetReplayTransport (7), PlacedAllocation"
+ },
+ {
+  "name": "Compile/SyntaxComparison",
+  "paths": "FormalRV/Compile/SyntaxComparison/**",
+  "status": "active",
+  "level": "component",
+  "purpose": "Finite structural comparison of a lowering result against emitted .qec body syntax: per-construct matchers, replay equivalence, target body production and shape inversion.",
+  "add_here": "Matchers between a lowering result and emitted syntax.",
+  "entry_points": "FlatBodyComparison (4), EmittedSyntaxComparison, PrimitiveSyntaxComparison, ProtocolSyntaxComparison, TargetReplayEquivalence, ComparedProgramSyntax, ResourceContract"
+ },
+ {
+  "name": "Compile/Lowering/RecordCompiler",
+  "paths": "FormalRV/Compile/Lowering/RecordCompiler/**",
+  "status": "active",
+  "level": "component",
+  "purpose": "Compositional record-compiler receipts on top of the scoped mirror: record contexts, receipt composition for loops, choices, counter and descending loops, call entry and callee-body construction.",
+  "add_here": "Nothing new; top of the paused parallel Lean compiler.",
+  "entry_points": "RecursiveRecordCompiler (9), RecordCompilerCertificate (6), RecordContextLowering (6), RecordContextProgram, CallBodyConstruction, CallEntryAdmission, SymbolicCallEntry"
+ },
+ {
+  "name": "Compile/Admission",
+  "paths": "FormalRV/Compile/Admission/**",
+  "status": "active",
+  "level": "component",
+  "purpose": "Lean twins of the per-concern OCaml admission checks named in emitted certificates: .qec scope, families and capacities, the recursion contract (ranked calls, resource envelope, reported multiplicity), source passes.",
+  "add_here": "A Lean twin of an OCaml admission module (qec_*.ml, recursive_contract.ml, qppm_admission.ml).",
+  "entry_points": "QecGlobalCapacity.checkFile, QecDataCapacity.checkFile, QecScalarScope (7), QecFamilyScope (6), ReportedSourceMultiplicity (6) and RecursiveResourceCheck (export_recursion.ml), QecSplitBinding, SourcePasses"
+ },
+ {
+  "name": "Compile/Extraction",
+  "paths": "FormalRV/Compile/Extraction/**",
+  "status": "active",
+  "level": "component",
+  "purpose": "Syndrome extraction and maintenance: direct, scheduled, signed and contracted extraction, storage bands, measurement counts, decoder resources, explicit maintenance checks.",
+  "add_here": "Extraction-circuit, decode-resource or idle-maintenance checks for a code block.",
+  "entry_points": "ExtractionStorage (12), SignedExtraction (12), ExtractionCertificateCommand (7), DirectExtraction (5), ContractedExtraction (QParamSpecSys, compiler test), MaintenanceQuantum"
+ },
+ {
+  "name": "Compile/System/Physical",
+  "paths": "FormalRV/Compile/System/Physical/**",
+  "status": "active",
+  "level": "component",
+  "purpose": "R2 physical execution certificates: native-address frame execution, guard assembly, physical instruments and channels, preparation plans, encoder Clifford words, decode scope. All 97 files are outside the root build.",
+  "add_here": "Legacy R2 (rules2.ml) execution evidence only; new .qec->.sysprog proofs go to SysPasses/.",
+  "entry_points": "DirectFrame (13), SystemPhysicalSuccess (8), SystemPhysicalInstrument (7), SystemGuardAssembly, SystemChannelPermutation, SystemReadoutRetirement, SystemNativeAgreement (the last four imported by QParamSpecSys), EncoderCodeContract (css_prep_validation.ml), SystemDecode"
+ },
+ {
+  "name": "Compile/NativePlan",
+  "paths": "FormalRV/Compile/NativePlan/**",
+  "status": "active",
+  "level": "component",
+  "purpose": "Validation of the plan exported by the actual OCaml lowering walk and its call-graph resource composition; the authoritative R1 endpoint.",
+  "add_here": "Checks over the exported lowering-plan schema; a new module name must also be added to lowering_plan_export.ml or CheckQecPlan.ps1 if it is emitted.",
+  "entry_points": "NativeFamilyArtifact (endpoint of CheckQecPlan.ps1), NativePlanArtifact.Certificate (23), NativeResourceAudit.certify (9), NativePlanPortBounds (8), NativeScopedArtifact, NativeLocalContracts, NativeLoweringPlan (schema), QecPhysicalCapacity"
+ },
+ {
+  "name": "QParamSpecSys/Core",
+  "paths": "FormalRV/QParamSpecSys/Core/**",
+  "status": "active",
+  "level": "component",
+  "purpose": "Layer 1: counted resource of a parsed .sysprog listing (Spec, Check, Schedule, Laws, Bounds*), machine units, named resource clauses, stable sorting.",
+  "add_here": "New code: listing-level counts/laws, unit parsing, ordering lemmas without execution semantics.",
+  "entry_points": ""
+ },
+ {
+  "name": "QParamSpecSys/Execution",
+  "paths": "FormalRV/QParamSpecSys/Execution/**",
+  "status": "active",
+  "level": "component",
+  "purpose": "Layer 2: Lifetimes allocation ledger and Protocol routing/record interpreter with local frame, readiness and interleaving rules.",
+  "add_here": "New code: facts about one interpreter run.",
+  "entry_points": ""
+ },
+ {
+  "name": "QParamSpecSys/Machine",
+  "paths": "FormalRV/QParamSpecSys/Machine/**",
+  "status": "active",
+  "level": "component",
+  "purpose": "Layer 3: machine contract and rates, decoder/streaming/preparation batching, routing groups.",
+  "add_here": "New code: machine declarations, rate arithmetic, batch timing.",
+  "entry_points": ""
+ },
+ {
+  "name": "QParamSpecSys/Materialize",
+  "paths": "FormalRV/QParamSpecSys/Materialize/**",
+  "status": "active",
+  "level": "component",
+  "purpose": "Layer 4: finite source expansion at one scalar witness, scopes/bindings, primitive source lists, indexed schedules, family witnesses.",
+  "add_here": "New code: source-to-operation-list expansion and lexical scope facts.",
+  "entry_points": ""
+ },
+ {
+  "name": "QParamSpecSys/Certificate",
+  "paths": "FormalRV/QParamSpecSys/Certificate/**",
+  "status": "active",
+  "level": "component",
+  "purpose": "Layer 5: strict resource certificate (VerifiedResources, ScheduledResources, StructuredResources, HeaderTiming), budgets, ProgramResourceBounds, TextResourceAudit, reflection.",
+  "add_here": "New code: what the whole-file certificate checks.",
+  "entry_points": ""
+ },
+ {
+  "name": "QParamSpecSys/Composition",
+  "paths": "FormalRV/QParamSpecSys/Composition/**",
+  "status": "active",
+  "level": "component",
+  "purpose": "Layer 6: sequential composition, iteration and transport (clock shift, renaming) of one certified execution.",
+  "add_here": "New code: generic composition/transport before calls or services.",
+  "entry_points": ""
+ },
+ {
+  "name": "QParamSpecSys/SSA",
+  "paths": "FormalRV/QParamSpecSys/SSA/**",
+  "status": "active",
+  "level": "component",
+  "purpose": "Layer 7: historical SSA write uniqueness and lifetime retirement.",
+  "add_here": "New code: identity-uniqueness proofs over emitted traces.",
+  "entry_points": ""
+ },
+ {
+  "name": "QParamSpecSys/Services",
+  "paths": "FormalRV/QParamSpecSys/Services/**",
+  "status": "active",
+  "level": "component",
+  "purpose": "Layer 8: service profiles, reservations, sweeps/chunks, bandwidth/volume and their transport.",
+  "add_here": "New code: six-axis service accounting except lower bounds.",
+  "entry_points": ""
+ },
+ {
+  "name": "QParamSpecSys/SourceChecks",
+  "paths": "FormalRV/QParamSpecSys/SourceChecks/**",
+  "status": "active",
+  "level": "component",
+  "purpose": "Layer 9: whole-source completion and ownership checks with basic assembly.",
+  "add_here": "New code: base completion/ownership checkers (SourceServices-based rules go to SourceAssembly).",
+  "entry_points": ""
+ },
+ {
+  "name": "QParamSpecSys/CallMemory",
+  "paths": "FormalRV/QParamSpecSys/CallMemory/**",
+  "status": "active",
+  "level": "component",
+  "purpose": "Layer 10: opaque call frames and private memory, borrowed ports/inputs, call-ID and frame transport.",
+  "add_here": "New code: opaque call-memory ledger rules without physical leases.",
+  "entry_points": ""
+ },
+ {
+  "name": "QParamSpecSys/Relocation",
+  "paths": "FormalRV/QParamSpecSys/Relocation/**",
+  "status": "active",
+  "level": "component",
+  "purpose": "Layer 11: moving gadgets into caller register frames (offsets, images, allocation history, borrowed ancilla placement).",
+  "add_here": "New code: register-frame relocation and its admission.",
+  "entry_points": ""
+ },
+ {
+  "name": "QParamSpecSys/LowerBounds",
+  "paths": "FormalRV/QParamSpecSys/LowerBounds/**",
+  "status": "active",
+  "level": "component",
+  "purpose": "Layer 12: schedule-independent lower bounds (service work, causal, footprint, qubit floors, separation, machine sensitivity).",
+  "add_here": "New code: bounds valid for every admitted schedule.",
+  "entry_points": ""
+ },
+ {
+  "name": "QParamSpecSys/Decode",
+  "paths": "FormalRV/QParamSpecSys/Decode/**",
+  "status": "active",
+  "level": "component",
+  "purpose": "Layer 13: decoder jobs and syndrome records, record boundary/closure, decode-response bounds and ports.",
+  "add_here": "New code: decoder input/response timing and record-set closure.",
+  "entry_points": ""
+ },
+ {
+  "name": "QParamSpecSys/Normalization",
+  "paths": "FormalRV/QParamSpecSys/Normalization/**",
+  "status": "active",
+  "level": "component",
+  "purpose": "Layer 14: closed operand/payload arithmetic and its execution bridges.",
+  "add_here": "New code: syntax-only rewrites that keep semantics.",
+  "entry_points": ""
+ },
+ {
+  "name": "QParamSpecSys/SourceAssembly",
+  "paths": "FormalRV/QParamSpecSys/SourceAssembly/**",
+  "status": "active",
+  "level": "component",
+  "purpose": "Layer 15: source admission assembled from local contracts (SourceServices, primitive/mixed plans, loops, families, projections).",
+  "add_here": "New code: default home for new Source*/Primitive* assembly rules.",
+  "entry_points": ""
+ },
+ {
+  "name": "QParamSpecSys/Instrument",
+  "paths": "FormalRV/QParamSpecSys/Instrument/**",
+  "status": "active",
+  "level": "component",
+  "purpose": "Layer 16: branch-sensitive SysProg execution (SystemInstrument*, guards, scoped paths, potential SSA, record channels, schedule floor).",
+  "add_here": "New code: instrument semantics and guard/scoped-path facts.",
+  "entry_points": ""
+ },
+ {
+  "name": "QParamSpecSys/CallLeases",
+  "paths": "FormalRV/QParamSpecSys/CallLeases/**",
+  "status": "active",
+  "level": "component",
+  "purpose": "Layer 17: connects the opaque call-memory ledger to physical leases and reuses call-memory certificates at later epochs/families.",
+  "add_here": "New code: call-memory rules needing real leases or SourceServices.",
+  "entry_points": ""
+ },
+ {
+  "name": "QParamSpecSys/CallContracts",
+  "paths": "FormalRV/QParamSpecSys/CallContracts/**",
+  "status": "active",
+  "level": "component",
+  "purpose": "Layer 18: local call contracts as reusable objects (registries, families, composite/resolved/prepared/symbolic/quantified calls, reindexing).",
+  "add_here": "New code: registering, specializing or reindexing a proved call contract.",
+  "entry_points": ""
+ },
+ {
+  "name": "QParamSpecSys/Closed",
+  "paths": "FormalRV/QParamSpecSys/Closed/**",
+  "status": "active",
+  "level": "component",
+  "purpose": "Layer 19: saved closed executions reused at later epochs, other environments and any repetition count; canonical clock reuse.",
+  "add_here": "New code: epoch/environment/repetition reuse.",
+  "entry_points": ""
+ },
+ {
+  "name": "QParamSpecSys/CallExecution",
+  "paths": "FormalRV/QParamSpecSys/CallExecution/**",
+  "status": "active",
+  "level": "component",
+  "purpose": "Layer 20: physical execution of mixed caller/callee instructions (ready-port rules, lifetime selection, snapshots, CallPlanAssembly).",
+  "add_here": "New code: canonical physical execution of a caller with opaque calls.",
+  "entry_points": ""
+ },
+ {
+  "name": "QParamSpecSys/Parametric",
+  "paths": "FormalRV/QParamSpecSys/Parametric/**",
+  "status": "active",
+  "level": "component",
+  "purpose": "Layer 21: per-invocation resource clauses at opaque call boundaries and uniform call specifications.",
+  "add_here": "New code: per-call symbolic specification assembly.",
+  "entry_points": ""
+ },
+ {
+  "name": "QParamSpecSys/Commands",
+  "paths": "FormalRV/QParamSpecSys/Commands/**",
+  "status": "active",
+  "level": "component",
+  "purpose": "Layer 22: elaboration commands and their tops (ResourceCertificateCommand, VMResources, declared lower-bound commands, SharedSource, gadget readers/reuse).",
+  "add_here": "New code: new sys_certify-style commands or authored-text readers.",
+  "entry_points": ""
+ },
+ {
+  "name": "QParamSpecSys/Guarded",
+  "paths": "FormalRV/QParamSpecSys/Guarded/**",
+  "status": "active",
+  "level": "component",
+  "purpose": "Layer 23: guarded opaque boundaries, guarded contracts, hierarchy and recursive registries, epoch reuse.",
+  "add_here": "New code: guarded-call and recursive-registry rules.",
+  "entry_points": ""
+ },
+ {
+  "name": "QParamSpecSys/Public",
+  "paths": "FormalRV/QParamSpecSys/Public/**",
+  "status": "active",
+  "level": "component",
+  "purpose": "Layer 24: human-visible gadget interface (public protocol, routing, offset, decoder, gadget contracts).",
+  "add_here": "New code: public-interface coverage rules that add to the certificate.",
+  "entry_points": ""
+ },
+ {
+  "name": "QParamSpecSys/Tests",
+  "paths": "FormalRV/QParamSpecSys/Tests/**",
+  "status": "active",
+  "level": "component",
+  "purpose": "Layer 25: every *Tests and *Controls module.",
+  "add_here": "New code: regressions and controls. Note: 4 outside files already import Tests modules (see notes).",
+  "entry_points": ""
+ },
+ {
+  "name": "QParamSpecPPM/Surface",
+  "paths": "FormalRV/QParamSpecPPM/Surface/**",
+  "status": "active",
+  "level": "component",
+  "purpose": "Spec-language text and artifact readers: the .qppm spec parser, reflection, trace-norm/outcome surfaces, source spec text, census, emitter pipeline name, ReverseGadgets.",
+  "add_here": "New code: parsers, readers and syntactic walks. NoiseSurface joins later.",
+  "entry_points": ""
+ },
+ {
+  "name": "QParamSpecPPM/Semantics",
+  "paths": "FormalRV/QParamSpecPPM/Semantics/**",
+  "status": "active",
+  "level": "component",
+  "purpose": "What a spec row means: ppmDenote, resource-local lowering, clean lowering, approximation, approximate spec, outcome and source meaning.",
+  "add_here": "New code: definitions of meaning and their algebra.",
+  "entry_points": ""
+ },
+ {
+  "name": "QParamSpecPPM/Allocator",
+  "paths": "FormalRV/QParamSpecPPM/Allocator/**",
+  "status": "active",
+  "level": "component",
+  "purpose": "The stateful allocator (allocCircAt) and its own state transitions: structure, contextual channels, loops, branches, scoped interpretation.",
+  "add_here": "",
+  "entry_points": ""
+ },
+ {
+  "name": "QParamSpecPPM/Certificates",
+  "paths": "FormalRV/QParamSpecPPM/Certificates/**",
+  "status": "active",
+  "level": "component",
+  "purpose": "Structural and pending-compiler certificate trees plus COMPILATION_APPROXIMATION.md.",
+  "add_here": "New code: certificate constructors needing no per-gate capsule. FlushCertificate joins later.",
+  "entry_points": ""
+ },
+ {
+  "name": "QParamSpecPPM/GateDictionary",
+  "paths": "FormalRV/QParamSpecPPM/GateDictionary/**",
+  "status": "active",
+  "level": "component",
+  "purpose": "Source gate to PPM rotation dictionaries (matrices, Pauli, frame, Rz rule, Pauli exchange).",
+  "add_here": "New code: a dictionary entry or exchange lemma.",
+  "entry_points": ""
+ },
+ {
+  "name": "QParamSpecPPM/Source",
+  "paths": "FormalRV/QParamSpecPPM/Source/**",
+  "status": "active",
+  "level": "component",
+  "purpose": "Source execution certificates and call substitution.",
+  "add_here": "New code: statements about source execution/elaboration alone.",
+  "entry_points": ""
+ },
+ {
+  "name": "QParamSpecPPM/CompilationClauses",
+  "paths": "FormalRV/QParamSpecPPM/CompilationClauses/**",
+  "status": "active",
+  "level": "component",
+  "purpose": "Meaning of the compilation demands and transfer of outcome/classical clauses through a certificate.",
+  "add_here": "",
+  "entry_points": ""
+ },
+ {
+  "name": "QParamSpecPPM/ErrorRows",
+  "paths": "FormalRV/QParamSpecPPM/ErrorRows/**",
+  "status": "active",
+  "level": "component",
+  "purpose": "The emitted error column: emission, definitions, resolution, reflection, probability, input congruence.",
+  "add_here": "",
+  "entry_points": ""
+ },
+ {
+  "name": "QParamSpecPPM/Resources",
+  "paths": "FormalRV/QParamSpecPPM/Resources/**",
+  "status": "active",
+  "level": "component",
+  "purpose": "The resource column: usage, expressions and soundness, authored/generated columns, BoundContract, retained-call resource execution.",
+  "add_here": "",
+  "entry_points": ""
+ },
+ {
+  "name": "QParamSpecPPM/Capsules",
+  "paths": "FormalRV/QParamSpecPPM/Capsules/**",
+  "status": "active",
+  "level": "component",
+  "purpose": "Per-gate physical capsules at the allocator boundary.",
+  "add_here": "New code: one capsule per gate kind. 8 Generic* join later.",
+  "entry_points": ""
+ },
+ {
+  "name": "QParamSpecPPM/AllocatorTransport",
+  "paths": "FormalRV/QParamSpecPPM/AllocatorTransport/**",
+  "status": "active",
+  "level": "component",
+  "purpose": "Carries allocator results through printed/renamed/reassociated forms (association, normalization, named SSA records, bounded loops, relocation).",
+  "add_here": "",
+  "entry_points": ""
+ },
+ {
+  "name": "QParamSpecPPM/Amplification",
+  "paths": "FormalRV/QParamSpecPPM/Amplification/**",
+  "status": "active",
+  "level": "component",
+  "purpose": "Operator-norm continuity and contraction bounds of concrete resource maps.",
+  "add_here": "",
+  "entry_points": ""
+ },
+ {
+  "name": "QParamSpecPPM/Regions",
+  "paths": "FormalRV/QParamSpecPPM/Regions/**",
+  "status": "active",
+  "level": "component",
+  "purpose": "Interval capsules over fresh VM records and their composition rules, region loops, H regions, conditional approximation, error budgets.",
+  "add_here": "",
+  "entry_points": ""
+ },
+ {
+  "name": "QParamSpecPPM/PrimitiveRuns",
+  "paths": "FormalRV/QParamSpecPPM/PrimitiveRuns/**",
+  "status": "active",
+  "level": "component",
+  "purpose": "Merged primitive rotation runs before resource scoping; CCX/CZ certificates from a run. 7 PrimitiveRun* join later.",
+  "add_here": "",
+  "entry_points": ""
+ },
+ {
+  "name": "QParamSpecPPM/ScopedPackets",
+  "paths": "FormalRV/QParamSpecPPM/ScopedPackets/**",
+  "status": "active",
+  "level": "component",
+  "purpose": "Compilation packets after the resource scoper (runs, calls, branches, loops, measurement, readout, Rz) and the structural packet producer.",
+  "add_here": "",
+  "entry_points": ""
+ },
+ {
+  "name": "QParamSpecPPM/SpecTransport",
+  "paths": "FormalRV/QParamSpecPPM/SpecTransport/**",
+  "status": "active",
+  "level": "component",
+  "purpose": "Transport of a proved source spec to the emitted target row through a packet (exact, approximate, guarded, outcome, produced-spec endpoint).",
+  "add_here": "",
+  "entry_points": ""
+ },
+ {
+  "name": "QParamSpecPPM/Production",
+  "paths": "FormalRV/QParamSpecPPM/Production/**",
+  "status": "active",
+  "level": "component",
+  "purpose": "Legacy generated-draft frontend producer (Production*, Guarded*, Closed*, Backward*, Selected*); 6 live modules serve the Lean emitter's resource route; no new code.",
+  "add_here": "",
+  "entry_points": ""
+ },
+ {
+  "name": "QParamSpecPPM/CitedCalls",
+  "paths": "FormalRV/QParamSpecPPM/CitedCalls/**",
+  "status": "active",
+  "level": "component",
+  "purpose": "Legacy retained-call certificates (Cited*, Certified*) plus CitedCompilation.md; second-wave dead, no new code.",
+  "add_here": "",
+  "entry_points": ""
+ },
+ {
+  "name": "QParamSpecPPM/RecursiveResources",
+  "paths": "FormalRV/QParamSpecPPM/RecursiveResources/**",
+  "status": "active",
+  "level": "component",
+  "purpose": "Resource functions and recursive/binary-recursive resource summaries (RecursiveResourceExpressions is imported by scripts/EmitQppmExamples.lean).",
+  "add_here": "",
+  "entry_points": ""
+ },
+ {
+  "name": "QParamSpecPPM/Pins",
+  "paths": "FormalRV/QParamSpecPPM/Pins/**",
+  "status": "active",
+  "level": "component",
+  "purpose": "#guard pins of reader and lowering shapes (Pins.lean); new pin, control and regression modules go here.",
+  "add_here": "",
+  "entry_points": ""
  }
 ]

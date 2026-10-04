@@ -1,8 +1,8 @@
 # Planned move: subject folders for `FormalRV/QParamSpecPPM`
 
-Status: **designed, not applied.** 244 of the dead modules this design listed as retirement candidates were archived on 2026-10-04 (archive/dead_qparamspecppm_2026_10_04); move.py skips mapping rows whose source no longer exists. Files claimed by formalrv-46 stay flat until released.
+Status: **applied on 2026-10-04 in `ef3b6dd0`** (with the other two directories, verified by one full build). The text below is the design as approved.
 
-Status: **designed, not applied.** The repository was not modified. Measured on the working tree and on the
+Design notes: The repository was not modified. Measured on the working tree and on the
 code-map index built 2026-10-04 09:02 (head `3830e413`). Re-run `design.py`, `validate_mapping.py`,
 `pairs_from_index.py` and `refs_report.py` before applying, because files may have been added since.
 
