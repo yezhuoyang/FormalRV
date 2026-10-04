@@ -47,11 +47,16 @@ let selection_env ?(placements = fun _ -> Data_footprint.Global)
 
 let select_gadget ?(placements = fun _ -> Data_footprint.Global) (c : R.ctx)
     (g : Qppm_ast.gadget) : V.gadget =
+  (* A synthesis item's copy for family F (Clone_by_family.synth_items) is addressed family-locally:
+     no data base, and wire w is F's block w / k, logical w mod k (F's map with its start at 0). *)
+  let env = match List.assoc_opt g.gname !Clone_by_family.family_local with
+    | Some fam when c.layout <> None ->
+        { (selection_env ~placements ~placement:(Data_footprint.Placed { fam with Code_layout.lo = Lit 0 })
+             c ~gadget:false) with Lower_select.zero_off = true }
+    | _ -> selection_env ~placements ~placement:(placements g.gname) c ~gadget:true in
   { name = g.gname; source = g
   ; body = Code_layout.with_facts (Code_layout.facts_of_unit (Some g.gname)) (fun () ->
-      Lower_select.select
-             (selection_env ~placements ~placement:(placements g.gname) c ~gadget:true)
-             (Lower_desugar.desugar g.gbody)) }
+      Lower_select.select env (Lower_desugar.desugar g.gbody)) }
 
 (* ── The lowered gadgets ─────────────────────────────────────────────────────────────── *)
 
@@ -202,6 +207,30 @@ let rec compile_analyzed ?(fam = "LogicData") ?layout (code : Code.block)
   (* facts of each gadget's formals at its call sites, over the admitted source's names *)
   Option.iter (fun fs -> Site_facts.compute fs f) layout;
   Code_layout.reset_obligations ();
+  (* A family-local synthesis item copy (Clone_by_family.synth_items) of family F: each wire formal
+     w is a wire of F, w + 1 <= k * (F's block count), so its block w / k is one of F's.  It is the copy's
+     precondition (its callers, the staged compiler's word walks, pass the flat wire of an axis
+     factor of F), carried as a `requires` conjunct of the copy and in force as a fact of its formals
+     for its block checks (stated on the wire, not on w / k: `Nat_inequality` bounds a quotient by
+     its numerator; in the site-fact form `a <= b`, so `--requires` does not print it twice). *)
+  (match layout with
+   | Some _ when !Clone_by_family.family_local <> [] ->
+       let own = List.filter_map (fun (g : Qppm_ast.gadget) ->
+           match List.assoc_opt g.gname !Clone_by_family.family_local with
+           | Some fam ->
+               let k = fam.Code_layout.code.Code.k in
+               Some (g.gname, List.map (fun w ->
+                 { Requires.qvars = []; premise = []
+                 ; disj = [ { Requires.rel = Requires.Le
+                            ; lhs = Gexpr.Add (Gexpr.Var w, Gexpr.Lit 1)
+                            ; rhs = Gexpr.fold (Gexpr.Mul (Gexpr.Lit k, Code_layout.blocks fam)) } ] }) g.gparams)
+           | None -> None) f.gadgets in
+       List.iter (fun (g, cs) -> List.iter (Code_layout.carry (Some g)) cs) own;
+       let site = !Code_layout.site_facts in
+       Code_layout.site_facts := (fun g -> match List.assoc_opt g own with
+         | Some cs -> Code_layout.facts_of_requires cs @ site g
+         | None -> site g)
+   | _ -> ());
   Option.iter (fun fs ->
     (try Code_layout.validate fs;
        Code_layout.validate_width ~params:f.Qppm_ast.params fs f.prog_qubits
@@ -455,7 +484,8 @@ let compile ?fam ?layout code source =
   (* a gadget two families need is cloned, one copy per family (Clone_by_family); unchanged otherwise *)
   let source = match layout with
     | Some fs ->
-        let cloned, log = Clone_by_family.apply fs source in
+        let cloned, log = try Clone_by_family.apply fs source with
+          | Clone_by_family.Refused why -> refuse "%s" why in
         List.iter (Printf.eprintf "Clone by family: %s\n%!") log;
         cloned
     | None -> source in

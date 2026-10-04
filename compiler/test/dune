@@ -1160,3 +1160,10 @@
  (name sysc_lin_fact_atoms)
  (modules sysc_lin_fact_atoms)
  (libraries formalrv_compile))
+
+(test
+ (name synth_multicode)
+ (modules synth_multicode)
+ (deps fixtures/yoked/YokedSurface2D_d3_w4.qec)
+ (action (run %{test} fixtures/yoked/YokedSurface2D_d3_w4.qec))
+ (libraries formalrv_compile))

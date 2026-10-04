@@ -667,7 +667,12 @@ let qec_census (e : demand_env) (p : Qec_ast.prog) : census =
         [ (magic_key (match k with Qec_ast.MTState -> 0 | Qec_ast.MCczState -> 1 | Qec_ast.MAutoCczState -> 2), count) ]
     | Qec_ast.PpmRot { rneg; raxis; _ } when e.dsynth && raxis <> [] ->
         let kinds = List.map (fun (f : Qec_ast.lfactor) -> f.Qec_ast.lkind) raxis in
-        [ (call_key (Rotation_synthesis.rotation_name rneg (Rotation_synthesis.shape kinds)), Lit 1) ]
+        let shape = Rotation_synthesis.shape kinds in
+        (* a multi-code file: the walk of the axis' family (one family; P2 refuses an axis over two) *)
+        let name = if Sysc_expand.is_multi ()
+          then Rotation_synthesis.family_rotation_name rneg shape (List.hd raxis).Qec_ast.lfam
+          else Rotation_synthesis.rotation_name rneg shape in
+        [ (call_key name, Lit 1) ]
     | _ -> [] in
   let rec go (p : Qec_ast.prog) : census = match p with
     | Qec_ast.Skip -> []
@@ -1137,7 +1142,7 @@ let records ?only ~(machine : M.t) (f : S.sys_file) : records =
         Hashtbl.replace active g.S.gname ();
         let body = S.gadget_body_for_export ~gadgets:f.S.gadgets g in
         let w, r = prof "L3" g.S.gname (fun () -> attempt g.S.gname body) in
-        let w = merge_adjacent w in
+        let w = l3t "merge_adjacent" (fun () -> merge_adjacent w) in
         if Sys.getenv_opt "SYSC_L3_TRACE" = Some g.S.gname then
           Printf.eprintf "[l3] %s
   writes: %s
@@ -1194,8 +1199,9 @@ let records ?only ~(machine : M.t) (f : S.sys_file) : records =
       | S.ForRange (v, lo, hi, per, b) ->
           let w, r = scope name b in
           let per = if S.declared_step v per || List.mem v (Sysc_ir.expr_vars per) then None else Some per in
+          l3t "lift_loop" (fun () ->
           ws := List.rev_append (lift_loop ~write:true v lo hi per w) !ws;
-          rs := List.rev_append (lift_loop ~write:false v lo hi per r) !rs
+          rs := List.rev_append (lift_loop ~write:false v lo hi per r) !rs)
       | S.Guard (_, b) ->
           let w, r = scope name b in
           ws := List.rev_append w !ws; rs := List.rev_append r !rs
@@ -1222,8 +1228,9 @@ let records ?only ~(machine : M.t) (f : S.sys_file) : records =
                   let inst (it : ritem) = match map_item ~time:(fun t -> fold (Add (at, sub t))) sub it with
                     | RB b -> RB { b with origin = "a call of " ^ n }
                     | RF _ as x -> x in
+                  l3t "call inst" (fun () ->
                   ws := List.rev_append (List.map inst s.uw) !ws;
-                  rs := List.rev_append (List.map inst s.ur) !rs
+                  rs := List.rev_append (List.map inst s.ur) !rs)
                 end) in
     go p;
     (* SYSC_L3_TRACE=<unit> (the program too): each scope's writes and decode reads before they
@@ -1231,7 +1238,8 @@ let records ?only ~(machine : M.t) (f : S.sys_file) : records =
     if Sys.getenv_opt "SYSC_L3_TRACE" = Some name then
       Printf.eprintf "[l3 scope] %s\n  writes: %s\n  reads: %s\n%!" name
         (String.concat " | " (List.map item_text (List.rev !ws))) (String.concat " | " (List.map item_text (List.rev !rs)));
-    cancel !cur name (fuse_families (List.rev !ws)) (List.rev !rs) in
+    let fused = l3t "fuse_families" (fun () -> fuse_families (List.rev !ws)) in
+    l3t "cancel" (fun () -> cancel !cur name fused (List.rev !rs)) in
   List.iter (fun (g : S.gadget) -> if selected only g.S.gname then ignore (unit_ g)) f.S.gadgets;
   if selected only "program" then begin
     let w, r = prof "L3" "program" (fun () -> attempt "program" f.S.body) in

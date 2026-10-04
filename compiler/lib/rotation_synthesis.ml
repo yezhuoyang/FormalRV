@@ -103,6 +103,15 @@ let item_name (shape : string) (code : int) : string = Printf.sprintf "synthItem
 let rotation_name (neg : bool) (shape : string) : string =
   Printf.sprintf "synthRot%s%s" (if neg then "n" else "p") shape
 
+(** Under a multi-code layout (`Clone_by_family.synth_items`): the copy of an item for family
+    [fam], whose wire formals are family-local (wire w of [fam] is its block w / k, logical
+    w mod k), and the word walk that calls those copies. *)
+let family_item_name (shape : string) (code : int) (fam : string) : string =
+  item_name shape code ^ "__" ^ fam
+
+let family_rotation_name (neg : bool) (shape : string) (fam : string) : string =
+  rotation_name neg shape ^ "__" ^ fam
+
 let item_gadget (kinds : pkind list) (code : int) : gadget =
   let formals = List.mapi (fun j _ -> Printf.sprintf "w%d" j) kinds in
   let axis = List.map2 (fun kind w -> { qubit = Var w; kind; reg = Q; sel = None }) kinds formals in

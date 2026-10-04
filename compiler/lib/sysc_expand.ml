@@ -1571,8 +1571,14 @@ let frame_ops (e : env) (reads : band list) (tgt : Qec_ast.ltarget) : prog =
    positions whose body runs the item of that position's code (`Cases` on a listing table),
    each item ordinary surgery on the rotation's wires.  A wire is the factor's flat qubit
    index W: the factor reads `LogicData[(db + W)/k][(db + W)%k]` (`[db + W][0]` when k = 1),
-   which is how an item addresses its formal `w_i`, with `db` the caller's data base. *)
-let walk_requests : (string * bool * Qppm_ast.pkind list) list ref = ref []
+   which is how an item addresses its formal `w_i`, with `db` the caller's data base.
+
+   A MULTI-CODE FILE carries, per family F of a rotation axis, copies of the items addressed
+   family-locally (`Clone_by_family.synth_items`: wire w of F is F's block w / k, logical w mod k).
+   A rotation calls the word walk of its axis' family, `synthRot<sign><shape>__F`, with each
+   factor's family-local flat wire (`F[b][l]` is wire b * k + l of F) and data base 0; the walk
+   runs F's items.  An axis over two families is refused. *)
+let walk_requests : (string * bool * Qppm_ast.pkind list * string option) list ref = ref []
 let synth_available (e : env) =
   List.exists (fun (n, _) -> has_prefix "synthItem" n) e.qec_gadgets
 
@@ -1593,20 +1599,48 @@ let flat_wire (e : env) (f : Qec_ast.lfactor) : idx =
     | [ _ ], rest -> fold (List.fold_left (fun a t -> Add (a, t)) (Lit 0) rest)
     | _ -> refuse "`%s`: rotation factor `%s` does not add the data base once" e.unit_name (pp flat)
 
+(* Multi-code (`is_multi`, the predicate the L2 census uses too): the one family of a synthesized
+   rotation's axis; [None] in a one-code file.  An axis over two families is refused. *)
+let synth_family (axis : Qec_ast.ltarget) : string option =
+  if not (is_multi ()) || axis = [] then None else
+  match List.sort_uniq compare (List.map (fun (f : Qec_ast.lfactor) -> f.Qec_ast.lfam) axis) with
+  | [ fam ] -> Some fam
+  | fams ->
+      refuse "a synthesized rotation's axis spans the families %s; the items of its word address the \
+              wires of one family" (String.concat ", " fams)
+
+(* Multi-code: a factor's flat wire within its family, b * k + l for `F[b][l]` (the item copy's
+   formal; `Clone_by_family.synth_items`). *)
+let family_flat_wire (e : env) (f : Qec_ast.lfactor) : idx =
+  if is_port f then refuse "`%s`: a synthesized rotation about a logical-ancilla factor" e.unit_name;
+  check_family e f;
+  let k = (factor_code e f).Code.k in
+  match fold f.Qec_ast.patch, fold f.Qec_ast.logical with
+  | p, Lit 0 when k = 1 -> p
+  | Div (x, Lit k1), Mod (x', Lit k2) when k1 = k && k2 = k && Gexpr.equal_shared x x' -> x
+  | p, l -> fold (Add (Mul (p, Lit k), l))
+
 let expand_synth_rotation (e : env) ~neg ~(axis : Qec_ast.ltarget) ~exp : prog =
   if axis = [] then Skip else begin
     let kinds = List.map (fun (f : Qec_ast.lfactor) -> f.Qec_ast.lkind) axis in
-    let name = Rotation_synthesis.rotation_name neg (Rotation_synthesis.shape kinds) in
-    if not (List.exists (fun (n, _, _) -> n = name) !walk_requests) then
-      walk_requests := (name, neg, kinds) :: !walk_requests;
-    let db = Qec_ast.data_base_formal in
-    let db_arg = if List.mem db e.formals then Var db else Lit 0 in
-    Call (name, [ fold exp ] @ List.map (flat_wire e) axis @ [ db_arg ])
+    let shape = Rotation_synthesis.shape kinds in
+    let fam = synth_family axis in
+    let name = match fam with
+      | None -> Rotation_synthesis.rotation_name neg shape
+      | Some fam -> Rotation_synthesis.family_rotation_name neg shape fam in
+    if not (List.exists (fun (n, _, _, _) -> n = name) !walk_requests) then
+      walk_requests := (name, neg, kinds, fam) :: !walk_requests;
+    match fam with
+    | None ->
+        let db = Qec_ast.data_base_formal in
+        let db_arg = if List.mem db e.formals then Var db else Lit 0 in
+        Call (name, [ fold exp ] @ List.map (flat_wire e) axis @ [ db_arg ])
+    | Some _ ->
+        (* the family's items address its wires from 0: no data base *)
+        Call (name, [ fold exp ] @ List.map (family_flat_wire e) axis @ [ Lit 0 ])
   end
 
 let expand_rotation (e : env) ~neg ~(axis : Qec_ast.ltarget) ~exp ~magic ~rounds : prog =
-  if synth_available e && e.families <> None then
-    refuse "`%s`: a synthesized rotation's word walk addresses one code's flat wires; a multi-code file has no such wire numbering in the staged compiler" e.unit_name;
   if synth_available e then expand_synth_rotation e ~neg ~axis ~exp else begin
   List.iter (fun (f : Qec_ast.lfactor) -> match fold f.Qec_ast.logical with
     | Lit _ -> ()
@@ -2008,11 +2042,13 @@ let synth_depths = 65536
 let walk_units (f : Qec_ast.qec_file) : unit_ list =
   if !walk_requests = [] then [] else
   let extents = qec_extents f in
-  List.map (fun (name, neg, kinds) ->
+  List.map (fun (name, neg, kinds, fam) ->
     let shape = Rotation_synthesis.shape kinds in
     let codes = Rotation_synthesis.codes neg in
     let item code =
-      let n = Rotation_synthesis.item_name shape code in
+      let n = match fam with
+        | None -> Rotation_synthesis.item_name shape code
+        | Some fam -> Rotation_synthesis.family_item_name shape code fam in
       match List.find_opt (fun (g : Qec_ast.gadget) -> g.Qec_ast.gname = n) f.Qec_ast.gadgets with
       | Some g -> g | None -> refuse "synthesized rotation `%s`: the .qec has no item gadget `%s`" name n in
     let items = List.map (fun c -> (c, item c)) codes in

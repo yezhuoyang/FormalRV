@@ -77,8 +77,150 @@ let rewrite_body pick (body : ast) : ast =
     | _ -> p in
   walk (Lit 0) [] body
 
+(* -- Synthesized rotations under a layout (2026-10-04) ----------------------------------------
+
+   `--opt synth-rotations` adds one ITEM gadget per (axis shape, item code) (`Rotation_synthesis`),
+   whose wire formals w0.. are the axis' wires.  Nothing in the program calls an item: the staged
+   compiler calls them from the word walk it builds for each rotation (`Sysc_expand`).  Under a
+   layout an item has no call site to place it, so its wire `w0` belongs to no family and the item
+   cannot be lowered.  The items are implicit callees of every unit that holds a synthesized `ppmrot`,
+   so they are cloned here per family of the rotation axes that use them:
+
+     synthItemS<c>(w0..)  ==>  synthItemS<c>__F(w0..)   for each family F of an axis of shape S
+
+   The copy has its source's parameters and body (a renaming of the library: ClonePass.eval_rename),
+   and is LOWERED FAMILY-LOCALLY (`family_local`, read by `Lower_passes.select_gadget`): its wire w
+   is block w / k, logical w mod k, of F, with no data base.  The staged compiler calls the copy of
+   the axis' family with each factor's family-local flat wire (`Sysc_expand.expand_synth_rotation`).
+   The source items are never called and are dropped.  A rotation whose axis lies in two families
+   is refused (`Refused`): its word's items address one family's wires, and no family is defaulted.
+   A file without item gadgets comes back physically unchanged. *)
+exception Refused of string
+
+(** The item copies to lower family-locally: (copy, family). *)
+let family_local : (string * Code_layout.family) list ref = ref []
+
+(* Every synthesized rotation of a (desugared) body with its wire offset and loop binders, as
+   `Data_footprint.events` walks it. *)
+let rotations (body : ast) : (bool * pfactor list * idx * (string * idx * idx) list) list =
+  let out = ref [] in
+  let rec walk off binders p = match p with
+    | App (a, b) -> walk off binders a; walk off binders b
+    | ForRange (v, lo, hi, b) | ForRangeH (v, lo, hi, b) ->
+        (match of_gexpr lo, of_gexpr hi with
+         | lo, hi -> walk off ((v, lo, hi) :: binders) b
+         | exception Gexpr.Refused _ -> ())
+    | ForRangeDown (v, hi, b) ->
+        (match of_gexpr hi with
+         | hi -> walk off ((v, Lit 0, hi) :: binders) b
+         | exception Gexpr.Refused _ -> ())
+    | Ite (pred, x, y) ->
+        (match fold (of_gpred pred) with
+         | Lit 0 -> walk off binders y
+         | Lit 1 -> walk off binders x
+         | _ -> walk off binders x; walk off binders y
+         | exception Gexpr.Refused _ -> ())
+    | Cond (_, b) -> walk off binders b
+    | Embed (e, b) ->
+        (match of_gexpr e with
+         | e -> walk (fold (Add (off, e))) binders b
+         | exception Gexpr.Refused _ -> ())
+    | PpmRot r when r.paxis <> [] -> out := (r.pneg, r.paxis, off, binders) :: !out
+    | _ -> () in
+  walk (Lit 0) [] body;
+  List.rev !out
+
+(* The family of one axis factor, as `Lower_select.operand` maps it: a placed unit's family, else
+   the family its wire resolves to; [None] when it does not resolve (the unit's lowering refuses). *)
+let factor_family (fs : Code_layout.t) (placement : D.placement) ~off ~binders (f : pfactor) =
+  match f.reg with
+  | Anc -> None
+  | Q ->
+      match placement with
+      | D.Placed fam -> Some fam
+      | _ ->
+          (match of_gexpr f.qubit with
+           | e ->
+               (try let name, _, _ = Code_layout.resolve fs ~binders (fold (Add (off, e))) in
+                  List.find_opt (fun (x : Code_layout.family) -> x.Code_layout.name = name) fs
+                with Code_layout.Invalid _ | Gexpr.Refused _ -> None)
+           | exception Gexpr.Refused _ -> None)
+
+let synth_items (fs : Code_layout.t) (file : qppm_file) : qppm_file * string list =
+  let gs = file.gadgets in
+  let declared = List.map (fun g -> g.gname) gs in
+  let found = List.concat_map (fun g -> Rotation_synthesis.requests [] g.gbody) gs
+    @ Option.fold ~none:[] ~some:(Rotation_synthesis.requests []) file.prog_body in
+  (* the item gadgets the file carries: the items of the requests' shapes and signs *)
+  let items = List.sort_uniq compare (List.concat_map (fun (neg, kinds) ->
+      if kinds = [] then [] else
+      let shape = Rotation_synthesis.shape kinds in
+      List.filter_map (fun code ->
+        let n = Rotation_synthesis.item_name shape code in
+        if List.mem n declared then Some n else None) (Rotation_synthesis.codes neg)) found) in
+  if items = [] then (file, []) else begin
+    let placements = D.assign fs gs file.prog_body in
+    let tb = D.table gs in
+    let bodies =
+      (match file.prog_body with Some b -> [ (None, Lower_desugar.desugar b) ] | None -> []) @
+      List.map (fun g -> (Some g.gname, Lower_desugar.desugar g.gbody)) gs in
+    let reached = D.reachable_contexts tb file.prog_body
+        (List.map (fun (ctx, b) -> (ctx, D.events b)) bodies) in
+    let bodies = List.filter (fun (ctx, _) -> List.mem_assoc ctx reached) bodies in
+    (* (shape, family) -> the family and the item codes its rotations' signs use, in order of first need *)
+    let need : ((string * string) * (Code_layout.family * int list)) list ref = ref [] in
+    List.iter (fun (ctx, body) ->
+      let placement = match ctx with None -> D.Global | Some g -> placements g in
+      Code_layout.with_facts (Code_layout.facts_of_unit ctx) (fun () ->
+        List.iter (fun (neg, axis, off, binders) ->
+          let fams = List.map (factor_family fs placement ~off ~binders) axis in
+          if List.for_all Option.is_some fams then begin
+            let fams = List.map Option.get fams in
+            let names = List.sort_uniq compare (List.map (fun (f : Code_layout.family) -> f.Code_layout.name) fams) in
+            match names with
+            | [ _ ] ->
+                let fam = List.hd fams in
+                let shape = Rotation_synthesis.shape (List.map (fun (f : pfactor) -> f.kind) axis) in
+                let codes = Rotation_synthesis.codes neg in
+                let k = (shape, fam.Code_layout.name) in
+                (match List.assoc_opt k !need with
+                 | Some (_, old) ->
+                     need := List.map (fun (k', v) ->
+                       if k' = k then (k', (fam, List.sort_uniq compare (old @ codes))) else (k', v)) !need
+                 | None -> need := !need @ [ (k, (fam, codes)) ])
+            | _ ->
+                raise (Refused (Printf.sprintf
+                  "rotation synthesis under a layout: a synthesized rotation in %s has its axis over the families %s; %s"
+                  (D.describe_context ctx) (String.concat ", " names)
+                  "the items of its word address the wires of one family, so the axis must lie in one family"))
+          end) (rotations body))) bodies;
+    let log = ref [] in
+    let say fmt = Printf.ksprintf (fun s -> log := s :: !log) fmt in
+    let copies_of (g : gadget) =
+      List.concat_map (fun ((shape, fname), ((fam : Code_layout.family), codes)) ->
+        List.filter_map (fun code ->
+          if Rotation_synthesis.item_name shape code <> g.gname then None else begin
+            let name = Rotation_synthesis.family_item_name shape code fname in
+            if List.mem name declared then
+              raise (Refused (Printf.sprintf
+                "rotation synthesis under a layout: the source already declares a gadget named `%s`" name));
+            family_local := (name, fam) :: !family_local;
+            Code_layout.clone_origin := (name, Code_layout.origin_of g.gname) :: !Code_layout.clone_origin;
+            say "synthesis item %s is needed in %s: copy %s (its wires local to %s)" g.gname fname name fname;
+            Some { g with gname = name }
+          end) codes) !need in
+    let gadgets = List.concat_map (fun g ->
+      if List.mem g.gname items then begin
+        let copies = copies_of g in
+        say "synthesis item %s is called only through its copies and is dropped" g.gname;
+        copies
+      end else [ g ]) gs in
+    ({ file with gadgets }, List.rev !log)
+  end
+
 let apply (fs : Code_layout.t) (file : qppm_file) : qppm_file * string list =
   Code_layout.clone_origin := [];
+  family_local := [];
   last_log := [];
   let log = ref [] in
   let say fmt = Printf.ksprintf (fun s -> log := s :: !log) fmt in
@@ -161,5 +303,7 @@ let apply (fs : Code_layout.t) (file : qppm_file) : qppm_file * string list =
       let file' = { file' with gadgets = List.filter (fun g -> not (List.mem g.gname dropped)) file'.gadgets } in
       round (n - 1) file' end in
   let file' = try round max_rounds file with _ -> Code_layout.clone_origin := []; log := []; file in
-  last_log := List.rev !log;
+  (* the synthesis items, after the call sites have their copies (a `Refused` propagates) *)
+  let file', synth_log = synth_items fs file' in
+  last_log := List.rev !log @ synth_log;
   (file', !last_log)
