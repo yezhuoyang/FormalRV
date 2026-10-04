@@ -1254,6 +1254,7 @@ checks, 6 merges) is accepted by `check` in the kernel (`decide +kernel`).
 | F19 | 2026-10-02. L1 and L2 (§4.7) close F16 for the compiler helpers and F17 for counts. They found **no compiler fault**: every corpus listing passes under every optional pass, with explicit, background and no maintenance. GE2021 at the A.2 paper machine (the 23.94 d listing): **accepted by L1, L2 and L3.** L1: 1,456 round checks and the 1,432-gate encoder. L2: 62 units, 195 entries equal the demand and 29 exceed it (cat-check decodes), all proved for every valuation; the two walk units have no `.qec` demand. L3: 706 decode bands matched, 5,474 order obligations proved, none open, 2 units with masked slots (F23). The first two GE2021 runs were refused by L2 and L3 for prover and matcher limits (sums over 0/1 masks written as `case` arms, a peeled loop, a write chain extended past its decode), none a compiler fault. |
 | F23 | Found by L3 on GE2021 (2026-10-02). **A family extraction decodes slots it never writes.** `cPrepMasked` and `unaryQROMSegCoh` extract a family merge's members under a mask (a bit of a classical constant); the `.qec` declares one syndrome slot per member, the listing writes the slots of the members present, and the decode reads the whole declared band (with `parallel-decode`, one decode job per slot, absent members included). The bits of an absent member are decoded and never written. This charges decoder jobs and classical traffic for syndromes that do not exist: an over-count, so no audit figure is too small, and its size in the 23.94 d figure is not measured yet. L3 accepts it only in the named masked-slot mode and lists the units. |
 | F28 | 2026-10-02, **a soundness fault in the span check itself**, found on Gidney2025 (`gGradientPrep`). A loop with a trip clock was charged as ending at the sum of its steps. But a clocked loop that follows other work has its trip times offset by its base B (here 2,480,050·g), so its end was understated by B. Now each trip must end by B + its step and the loop ends by B + the sum of the steps (sound for any B free of the index; B is the start of the body's first item). GE2021's clocked loops start at 0 or prove with the base, so its results stand (34,014 proved, re-run). |
+| F31 | 2026-10-03, **a gap in validity**. The program's data register is compared with the machine's qubits only where its width is a number (it is the base of the program's live-ancilla budget). A width that reads parameters (`625*top` for Gidney2025) is not compared, so the staged compiler accepts Gidney2025 on the paper machine although at the paper point the data register alone is 1,119,375 qubits against 1,000,000; the VM refuses it (every logical qubit is hot until yoked cold storage). No reported figure was wrong (no Gidney2025 runtime had been reported from this listing), but "the checkers accept" did not mean "fits the machine". The report now says so: `C6 qubits: NOT CHECKED: the data register ... reads parameters`. Closing it needs either the requires to bound the width symbolically or a check at the paper point. |
 | F30 | 2026-10-03. CainXu2026 was refused by C6 spans in `cxIQFTRead`: 1,216 trip ends not proved within the loop's step. A false alarm, no audit number changes. The rotation loop's trip ends at `J*(Σ r < tablemax(len, J+3) . tablemax(code, tablemax(start, J+3) + r + 1))` with `J = i + (m*P mod nA)`, and its step is the same expression at the last trip; the prover has no rule that orders two nested prefix maxima under a product. Adding prefix-maximum monotonicity and more products to the prover did not prove them and made the unit 14 times slower, so it was withdrawn. The span check now has its own rule: an end that never decreases in the loop index (a syntactic test; Lean `SysPasses/Monotone`) is compared at the last trip. On that listing: 1,220 ends proved, 0 open, 74 s. GE2021 (34,014) and Gidney2025 (27,168) are unchanged; corpus 62,129 ends proved in 3 configurations, 235 span mutants refused. Later the same day the last CainXu span item, `cxIQFT`'s loop over `p`, needed one more rule: its end reads `p` only through `J = p mod nA`, and the step is the same template at `K = nE - 1`; the span check now tries each subterm J of the end as a template argument, matches the step against the template, and proves `J <= K` (`Monotone.template_le`). CainXu spans: 0 open (8e's full replay had 3,981,940 proved, 1 open). GE2021 and Gidney2025 unchanged; corpus spans 0 open, 235 span mutants refused |
 | F29 | 2026-10-02. Gidney2025 compiles through P6 for the first time (with the `clean`/`split` memo), and every listing check passes on its dump. The false alarms on the way were checker limits, each fixed generally. L2: a peeled loop's nested presences and threshold sums; the prover now simplifies nested presences and counts `Σ k<N [X-(k+c) >= 1]` as min(N, X-c). L3: one band base in two forms; `cancel` now falls back to a proved equality when the canonical keys differ. Spans: phantom inner trips (presences bounded by 1), minima written with presences, deep monus splits, sums dominated term by term, table maxima indexed by table reads; now presences are bounded by their range maximum, minima are recognised with any number of summands, presence variables are split by case, and the prover's strong facts add sum domination and nested table conditions. No listing fault found. Replay results: L1 1,248 checks; L2 306 equal, 24 more; L3 577 bands, 3,554 orders; C6 220,250 orderings, 0 violated; spans 27,168 proved, every scope compared; prover controls 418,409 evaluations, all consistent. |
 | F27 | 2026-10-02, **a gap in L2**. Both censuses counted a guard's body as if the guard were taken, so demanded work moved under a guard (by P2; K6 covers P4-P6) passed L2. The census now keys work by its guard depth, and per kind of work and depth d the listing's work under at most d guards must cover the demand under at most d guards (work done unconditionally covers guarded demand). Mutation control "moved under a guard" (calls, decodes, magic requests), run without K6 (`--no-k6`): every fault refused by L2. No false alarm on GE2021 (220 entries equal, 41 more) or on the corpus in three configurations. No compiler fault behind it: nothing in the corpus or GE2021 was moved. |
@@ -1264,6 +1265,44 @@ checks, 6 merges) is accepted by `check` in the kernel (`decide +kernel`).
 | F21 | Found by the mutation controls on L2. A count hides a fault when another term over-counts: with `cat-checks`, the cat band's decode (not named by the `.qec`) masked a dropped decode of a declared band. Declared and invented bands are now counted apart, and the declared entry must be met on its own. The cat band's own decode has no `.qec` demand; dropping it is accepted until L3 checks that a record parity reads decoded bits. |
 | F22 | L2 counts work; it does not check where the work lands. Right count on the wrong block or band passes L2. That is L3 (bands) and C5 (addresses). Walk units of synthesized rotations have no `.qec` demand and are listed as unchecked. |
 | F8 | CainXu2026 (LP24, k = 1480) names logical qubits by symbolic index `(…)%1480` in 316 merges, 638 frames and 3 rotations; two rotations have two symbolic factors.  An inline dispatch spells out every representative (1.7 M sites per axis in all), and a two-factor axis needs 1480² products.  The `.sysprog` has no form that names a representative by its index, so P2 refuses (it used to exhaust memory).  R2 maps every such index to representative 0 (R2-7). |
+
+### Phased and multi-code listings (2026-10-03)
+
+The owner-approved yoked cold storage (`docs/design/YOKED_COLD_STORAGE_PROPOSAL.md` §5) adds two
+things to the staged compiler.
+
+- **Code phases.** Each phase of a code gets its own round helper (`surfaceRound__<phase>`) and its own
+  `spec maintenance.<phase>` contract.
+- **Multi-code files.** Each code gets its own helpers and contracts (`surfaceRound__<Code>[__<phase>]`,
+  `spec maintenance@<Code>[.<phase>]` with `blocks`). The data width is Σ blocks_F · n_F.
+
+The listing checkers follow:
+
+- **L1:** a phase helper writes exactly its phase's checks (`Code.phase_checks`), once.
+- **L2:**
+  - **Rounds:** rounds are keyed per (code, phase), and decoded bits use the phase's check count.
+  - **Explicit maintenance:** a period-P phase runs ceil(rounds/P) times.
+  - **Multi-code idle demand:** an idle family's demand is ceil(rounds · wall / span). `wall` is the
+    scheduled span (`gspan`) of the listing's own round helpers for the extraction's slots, and `span`
+    is the idle family's base-phase helper span. It is computed from the `.qec`, the code and the
+    schedule, never from P2's emitted counts.
+
+**Finding (formalrv-45's review, 2026-10-03).** A first version checked multi-code idle demand only as
+"listing ≥ the `.qec`-only demand".
+
+- **The fault it hid.** A P2 fault that drops one idle round compiled with no refusal.
+- **Why.** The C6 idle-cadence check refuses in every compile and reads P6's scheduled extents. But it
+  only bounds the scheduled span by P2's wall, and K4–K6 keep loop bounds from P4's input onwards. So
+  nothing compared P2's emitted idle count with the schedule.
+- **Fix.** L2 now derives the demand from the schedule as above. The same fault is refused, for
+  example `coldpair decoded:syndrome+: listing 7470 < demand 7614`.
+- **Control.** `scripts/sysc_idle_fault_control.sh OUTDIR` builds a throwaway copy of `compiler/` with
+  the fault (`FAULT_IDLE=1`). It checks the two-family fixtures in `compiler/test/fixtures/idle_cadence/`:
+  the clean copy compiles, the faulty one is refused, and the script returns 0 only then.
+
+**Residual (open).** If a family's base-phase helper is absent from the listing, L2 has no span to
+divide by. It then falls back to the `.qec`-only demand, so a dropped idle round of that family is not
+caught there.
 
 ## 8. Milestones
 

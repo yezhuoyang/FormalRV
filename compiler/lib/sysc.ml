@@ -606,6 +606,15 @@ and compile_shared ~maintain ~keep_ir ~opts ~listing_checks ~(machine : Sysc_mac
     ; Printf.sprintf "C4 system calls: %d units satisfy the route/request/release judgement" n_vsc
     ; Printf.sprintf "C6 capacity: %d scheduled segments within every machine service and the live-ancilla budget"
         !Sysc_schedule.c6_checked
+    (* the program's data register against the machine's qubits: checked (as the live-ancilla
+       budget's base) only where the width is a number; a width that reads parameters is not
+       compared (F31): the listing is valid on this machine only where it fits, which a VM run
+       at the point checks *)
+    ; (match eval data_width with
+       | Some dw -> Printf.sprintf "C6 qubits: data register %d plus the live ancillas within the machine's %d qubits"
+                      dw machine.Sysc_machine.qubits
+       | None -> Printf.sprintf "C6 qubits: NOT CHECKED: the data register %s reads parameters; it is not compared with the machine's %d qubits (a VM run at a point checks it)"
+                   (pp (fold data_width)) machine.Sysc_machine.qubits)
     ; Printf.sprintf "K4, K5, K6: P4, P5 and P6 keep the operations of every unit (%d unit comparisons)" !kept
     ; Printf.sprintf "C5 allocation: %d separations of ancilla allocations proved, %d not proved"
         c5.Sysc_keep.separations (List.length c5.Sysc_keep.c5_open) ]
