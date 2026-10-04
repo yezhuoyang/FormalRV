@@ -1058,8 +1058,8 @@ let c5 ~(helper_width : int) ~(width_of : string -> idx option) ~(formals_of : s
           end
         done;
         (match !hit with
-         | Some at -> Printf.sprintf " [SEARCH: the extents overlap at the witness with %s]" at
-         | None -> Printf.sprintf " [search: no overlap in %d admitted valuations at the witness]" !admitted) in
+         | Some at -> Printf.sprintf " [SEARCH: violated at the witness with %s]" at
+         | None -> Printf.sprintf " [search: not violated in %d admitted valuations at the witness]" !admitted) in
   (* the concrete check of `before`: every present end at most every present start *)
   let before_at (env : string -> int) (a : extent) (b : extent) : bool option =
     let ev = Sysc_prove.eval_bounded env in
@@ -1260,9 +1260,12 @@ let c5 ~(helper_width : int) ~(width_of : string -> idx option) ~(formals_of : s
           fact and an atom: the strong facts, whatever SYSC_C5_STRONG says (few comparisons) *)
        let le_width e s = le e s || (Sysc_prove.strong := true;
          Fun.protect ~finally:(fun () -> Sysc_prove.strong := false) (fun () -> attempt () e s)) in
-       List.iter (fun e -> if le_width e (fold (Add (origin, w)), Lit 1) then rep.separations <- rep.separations + 1 else
-         rep.c5_open <- Printf.sprintf "%s: an allocation ending at %s is not proved inside the declared width %s" where
-             (pp (fold (fst e))) (pp (fold w)) :: rep.c5_open) x.ends
+       List.iter (fun e -> if le_width e (fold (Add (origin, w)), Lit 1) then rep.separations <- rep.separations + 1 else begin
+         let found = search (fun env ->
+           let ev = Sysc_prove.eval_bounded env in
+           if ev (snd e) >= 1 then Some (ev (fst e) <= ev (fold (Add (origin, w)))) else None) in
+         rep.c5_open <- Printf.sprintf "%s: an allocation ending at %s is not proved inside the declared width %s%s" where
+             (pp (fold (fst e))) (pp (fold w)) found :: rep.c5_open end) x.ends
    | _ -> ());
   if stats then begin
     let l = List.sort (fun (a, _, _, _) (b, _, _, _) -> compare b a) !slow in
