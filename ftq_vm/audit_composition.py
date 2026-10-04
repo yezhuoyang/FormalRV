@@ -9,6 +9,7 @@ import sys
 
 from ftq_vm.audit import ROOT, audit, digest
 from ftq_vm.audit_boundary import local_imports
+from ftq_vm.lean_modules import module_file, module_name
 from ftq_vm.sysprog import VMError, execute, parse_source
 from scripts.program_sources import iter_programs
 
@@ -30,7 +31,7 @@ COMPOSED = ('left', 'right', 'complete_source', 'source_weave', 'composed_execut
 
 
 def run_audit(lean):
-    cores = [ROOT / 'FormalRV/QParamSpecSys' / (name + '.lean') for name in RULES]
+    cores = [module_file('FormalRV.QParamSpecSys.' + name) for name in RULES]
     watched = local_imports(cores + list(EXAMPLES.glob('*.lean')))
     watched.update(iter_programs(EXAMPLES, '*.sysprog'))
     watched.update(EXAMPLES.rglob('expected.json'))
@@ -51,7 +52,7 @@ def run_audit(lean):
         return completed.stdout + completed.stderr
 
     if lean:
-        run(['lake', 'build'] + ['FormalRV.QParamSpecSys.' + name for name in RULES])
+        run(['lake', 'build'] + [module_name('FormalRV.QParamSpecSys', name) for name in RULES])
         for name, path in zip(RULES, cores):
             output = run(['lake', 'env', 'lean', '-M8000', str(path.relative_to(ROOT))])
             for rule in RULES[name]:

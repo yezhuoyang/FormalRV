@@ -12,6 +12,7 @@ import re
 import subprocess
 import sys
 
+from ftq_vm.lean_modules import module_file
 from ftq_vm.sysprog import VMError, execute, parse_source
 from scripts.program_sources import read_program_bytes
 
@@ -34,7 +35,7 @@ def audit(lean=False, suite='SystemAudit'):
     sources = [examples / (row['name'] + '.sysprog') for row in rows]
     watched = sources + [manifest, proofs, Path(__file__), ROOT / 'ftq_vm/sysprog.py',
                          ROOT / 'FormalRV/QParamSpecSys/TextResourceAudit.lean']
-    watched += [ROOT / 'FormalRV/QParamSpecSys' / (name + '.lean') for name in (
+    watched += [module_file('FormalRV.QParamSpecSys.' + name) for name in (
         'ResourceCertificateCommand', 'ResourceReflection', 'ProgramResourceBounds',
         'Materialize', 'Lifetimes', 'Protocol', 'VerifiedResources', 'MachineContract',
         'AuthoredResourceSpec', 'StructuredResources', 'ScheduledResources', 'IndexedSchedule',
@@ -66,14 +67,14 @@ def audit(lean=False, suite='SystemAudit'):
             'FormalRV/Examples/GadgetServices/ServiceAdmissionControls.lean',
             'compiler/lib/resource_schedule.ml', 'compiler/test/resource_schedule.ml')]
     if suite == 'LifetimeFraming':
-        watched += [ROOT / 'FormalRV/QParamSpecSys' / (name + '.lean') for name in (
+        watched += [module_file('FormalRV.QParamSpecSys.' + name) for name in (
             'LifetimeFrame', 'LifetimeFraming', 'CallServiceContract', 'GadgetServices',
             'GadgetServiceSpec')]
         watched += [ROOT / 'ftq_vm' / name for name in (
             'lifetime_frame_cases.py', 'test_lifetime_framing.py', 'gadget_service_cases.py')]
     if suite == 'LifetimeInterleaving':
         watched += [examples / 'Controls.lean']
-        watched += [ROOT / 'FormalRV/QParamSpecSys' / (name + '.lean') for name in (
+        watched += [module_file('FormalRV.QParamSpecSys.' + name) for name in (
             'LifetimeFraming', 'LifetimeInterleaving', 'CallServiceContract',
             'GadgetServices', 'GadgetServiceSpec')]
         watched += [ROOT / 'ftq_vm' / name for name in (
@@ -84,18 +85,18 @@ def audit(lean=False, suite='SystemAudit'):
         watched += [ROOT / 'ftq_vm' / name for name in (
             'call_storage_cases.py', 'test_call_storage.py', 'gadget_service_cases.py')]
     if suite == 'LeaseTransfer':
-        watched += [ROOT / 'FormalRV/QParamSpecSys' / (name + '.lean') for name in (
+        watched += [module_file('FormalRV.QParamSpecSys.' + name) for name in (
             'LifetimeReadiness', 'CallEntryReadiness', 'LifetimeLeaseRefinement',
             'CallLeaseRefinement')]
         watched += [ROOT / 'ftq_vm/lease_transfer_cases.py',
                     ROOT / 'ftq_vm/test_lease_transfer.py', ROOT / 'ftq_vm/gadget_service_cases.py']
     if suite in ('CallReadiness', 'LeaseTransfer', 'CallReturn'):
-        watched += [ROOT / 'FormalRV/QParamSpecSys' / (name + '.lean') for name in (
+        watched += [module_file('FormalRV.QParamSpecSys.' + name) for name in (
             'LifetimeReadiness', 'CallEntryReadiness', 'LifetimeLeaseRefinement',
             'CallLeaseRefinement', 'CallMemorySeparation', 'CallBorrowedView',
             'CallBorrowedLocks', 'CallInternalSnapshot')]
     if suite == 'CallReadiness':
-        watched += [ROOT / 'FormalRV/QParamSpecSys' / (name + '.lean') for name in (
+        watched += [module_file('FormalRV.QParamSpecSys.' + name) for name in (
             'LifetimeReadiness', 'CallEntryReadiness')]
         watched += [ROOT / 'ftq_vm/call_readiness_cases.py',
                     ROOT / 'ftq_vm/test_call_readiness.py', ROOT / 'ftq_vm/gadget_service_cases.py']

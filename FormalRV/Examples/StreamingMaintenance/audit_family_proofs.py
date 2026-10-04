@@ -10,17 +10,18 @@ import sys
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT))
 from scripts.program_sources import read_program_bytes
+from ftq_vm.lean_modules import module_path
 DEST = Path(__file__).resolve().parent
 SCRATCH = ROOT / 'compiler/_scratch/resource-review'
 MODULES = [
-    ('FormalRV/QParamSpecSys/ClosedFamilyResources', 'closed-family-resources', 2),
-    ('FormalRV/QParamSpecSys/StreamingBatchTotals', 'streaming-batch-totals', 4),
+    (module_path('FormalRV.QParamSpecSys', 'ClosedFamilyResources'), 'closed-family-resources', 2),
+    (module_path('FormalRV.QParamSpecSys', 'StreamingBatchTotals'), 'streaming-batch-totals', 4),
     ('FormalRV/Examples/StreamingMaintenance/LocalBatches', 'streaming-local-batches', 7),
     ('FormalRV/Examples/StreamingMaintenance/FamilyResources', 'streaming-family-resources', 10),
     ('FormalRV/Examples/StreamingMaintenance/FamilyBounds', 'streaming-family-bounds', 10),
     ('FormalRV/Examples/StreamingMaintenance/FamilySSA', 'streaming-family-ssa', 5),
-    ('FormalRV/QParamSpecSys/PayloadNormalization', 'payload-normalization', 21),
-    ('FormalRV/QParamSpecSys/EvaluatedTrace', 'evaluated-trace', 12),
+    (module_path('FormalRV.QParamSpecSys', 'PayloadNormalization'), 'payload-normalization', 21),
+    (module_path('FormalRV.QParamSpecSys', 'EvaluatedTrace'), 'evaluated-trace', 12),
     ('FormalRV/Examples/StreamingMaintenance/SourceExpansion', 'streaming-source-expansion', 7),
     ('FormalRV/Examples/StreamingMaintenance/SourceAgreement', 'streaming-source-agreement', 3),
     ('FormalRV/Examples/StreamingMaintenance/SourceResources', 'streaming-source-resources', 8)]

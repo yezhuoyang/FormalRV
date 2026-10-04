@@ -13,6 +13,7 @@ ROOT = HERE.parents[2]
 SCRATCH = ROOT / 'compiler/_scratch/resource-review'
 sys.path.insert(0, str(ROOT))
 from scripts.program_sources import read_program_bytes
+from ftq_vm.lean_modules import module_path
 CLEAN = re.compile(r'verifier ACCEPTS `([^`]+)`')
 SHARED = re.compile(r'sharing ACCEPTS `([^`]+)` via `([^`]+)`: (\d+) nodes')
 BAD = re.compile(r'error:|error\(|PANIC|verifier REJECTS|sorryAx|failed to write')
@@ -77,10 +78,10 @@ def main():
         sharing.extend(SHARED.findall(text))
         watched.update([source, artifact, logfile])
         modules[module] = dict(bytes=artifact.stat().st_size, declarations=found)
-    command = 'FormalRV/QParamSpecSys/ResourceCertificateCommand'
+    command = module_path('FormalRV.QParamSpecSys', 'ResourceCertificateCommand')
     watched.update([ROOT / (command + '.lean'),
                     ROOT / ('.lake/build/lib/lean/' + command + '.olean')])
-    watched.update((ROOT / 'FormalRV/QParamSpecSys').glob('*.lean'))
+    watched.update((ROOT / 'FormalRV/QParamSpecSys').rglob('*.lean'))
     for directory in ['CallMemory', 'ScheduledExtraction', 'AncillaPreparation',
                       'MachineSensitivity', 'SystemResources']:
         watched.update((ROOT / 'FormalRV/Examples' / directory).glob('*.sysprog'))

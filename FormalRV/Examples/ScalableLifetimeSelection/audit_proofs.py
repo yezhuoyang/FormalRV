@@ -13,12 +13,13 @@ HERE = Path(__file__).resolve().parent
 SCRATCH = ROOT / 'compiler/_scratch/resource-review'
 sys.path.insert(0, str(ROOT))
 from scripts.program_sources import read_program_bytes
+from ftq_vm.lean_modules import module_name
 
 EXAMPLE = 'FormalRV.Examples.ScalableLifetimeSelection.'
-FRAMEWORK = 'FormalRV.QParamSpecSys.'
+FRAMEWORK = 'FormalRV.QParamSpecSys'
 MODULES = [
-    (FRAMEWORK + 'LifetimeSelection', 'LifetimeSelection-build.log', 16),
-    (FRAMEWORK + 'LifetimeSelectionAssembly', 'LifetimeSelectionAssembly-build.log', 1),
+    (module_name(FRAMEWORK, 'LifetimeSelection'), 'LifetimeSelection-build.log', 16),
+    (module_name(FRAMEWORK, 'LifetimeSelectionAssembly'), 'LifetimeSelectionAssembly-build.log', 1),
     (EXAMPLE + 'Inputs', 'LifetimeSelectionInputs-build.log', 27),
     (EXAMPLE + 'Selections', 'LifetimeSelections-build.log', 8),
     (EXAMPLE + 'Controls', 'LifetimeSelectionControls-build.log', 6),
@@ -27,6 +28,8 @@ MODULES = [
     (EXAMPLE + 'Bounds', 'LifetimeSelectionBounds-build.log', 5),
     (EXAMPLE + 'Factory', 'LifetimeSelectionFactory-build.log', 13),
 ]
+NAMESPACES = {module_name(FRAMEWORK, name): f'{FRAMEWORK}.{name}'
+              for name in ('LifetimeSelection', 'LifetimeSelectionAssembly')}
 BAD = re.compile(r'error:|error\(|PANIC|verifier REJECTS|sorryAx')
 CLEAN = re.compile(r'verifier ACCEPTS `([^`]+)`')
 
@@ -59,7 +62,8 @@ def main():
         assert 'ExitCode=0' in output and not BAD.search(output), log_path
         names = CLEAN.findall(output)
         assert len(names) == expected and len(set(names)) == expected, (module, names)
-        assert all(name.startswith(module + '.') for name in names), module
+        namespace = NAMESPACES.get(module, module)
+        assert all(name.startswith(namespace + '.') for name in names), module
         assert artifact.is_file() and artifact.stat().st_mtime_ns >= source.stat().st_mtime_ns
         assert all(len(line) <= 100 for line in source.read_text(encoding='utf-8').splitlines())
         declarations.extend(names)

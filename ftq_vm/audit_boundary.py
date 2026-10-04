@@ -12,6 +12,7 @@ import subprocess
 import sys
 
 from ftq_vm.audit import ROOT, audit, digest
+from ftq_vm.lean_modules import module_file, module_name
 from ftq_vm.sysprog import VMError
 from scripts.program_sources import iter_programs
 
@@ -57,7 +58,7 @@ def run_audit(lean, suite='CallBoundary'):
                   'entry_constructs_every_body_prefix', 'snapshot', 'snapshot_coherent',
                   'active_separated', 'active_locked', 'caller_segment_constructed',
                   'source_decomposition', 'composed_physical_execution')
-    cores = [ROOT / 'FormalRV/QParamSpecSys' / (name + '.lean') for name in modules]
+    cores = [module_file('FormalRV.QParamSpecSys.' + name) for name in modules]
     watched = local_imports(cores + [examples / 'Proofs.lean'])
     watched.update(examples.glob('*.sysprog'))
     watched.update((examples / 'expected.json', Path(__file__), ROOT / 'lean-toolchain',
@@ -80,7 +81,7 @@ def run_audit(lean, suite='CallBoundary'):
 
     if lean:
         run(['lake', 'build', 'FormalRV.QParamSpecSys.CallServiceContract'] +
-            ['FormalRV.QParamSpecSys.' + name for name in modules])
+            [module_name('FormalRV.QParamSpecSys', name) for name in modules])
         for module, core in zip(modules, cores):
             core_output = run(['lake', 'env', 'lean', '-M8000', str(core.relative_to(ROOT))])
             for name in modules[module]:

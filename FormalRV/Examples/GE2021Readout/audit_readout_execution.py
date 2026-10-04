@@ -13,6 +13,7 @@ import time
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 sys.path.insert(0, str(ROOT))
+from ftq_vm.lean_modules import module_name
 from ftq_vm.sysprog import execute, parse_source
 from scripts.system_resource_audit import ProofInputs, digest
 
@@ -56,7 +57,7 @@ def main():
     manifest, data_manifest = HERE/'proofs.json', HERE/'inputs.json'
     logs = json.loads(manifest.read_text(encoding='utf-8'))
     inputs = ProofInputs(ROOT, json.loads(data_manifest.read_text(encoding='utf-8')))
-    modules = ['FormalRV.QParamSpecSys.'+name for name in [
+    modules = [module_name('FormalRV.QParamSpecSys', name) for name in [
         'ReadyReleaseExecution', 'ExecutionLoopInvariant', 'ProtocolRecordClosure',
         'StaticResourceContract']] + ['FormalRV.Examples.GE2021Readout.'+name for name in [
         'CallerFinalizationLifetime', 'CallerRecordBounds', 'CallerFinalizationProtocol',

@@ -12,14 +12,15 @@ import sys
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT))
 from scripts.program_sources import read_program_bytes
+from ftq_vm.lean_modules import module_path
 DEST = Path(__file__).resolve().parent
 SCRATCH = ROOT / 'compiler/_scratch/resource-review'
-MODULES = [('FormalRV/QParamSpecSys/AncillaPreparation', 6),
-           ('FormalRV/QParamSpecSys/ReleaseQubitFloor', 4),
-           ('FormalRV/QParamSpecSys/WholeAllocationRelease', 3),
-           ('FormalRV/QParamSpecSys/CallMemoryAssembly', 3),
-           ('FormalRV/QParamSpecSys/PrimitiveFileAdmission', 4),
-           ('FormalRV/QParamSpecSys/ResourceCertificateCommand', 0)]
+MODULES = [(module_path('FormalRV.QParamSpecSys', 'AncillaPreparation'), 6),
+           (module_path('FormalRV.QParamSpecSys', 'ReleaseQubitFloor'), 4),
+           (module_path('FormalRV.QParamSpecSys', 'WholeAllocationRelease'), 3),
+           (module_path('FormalRV.QParamSpecSys', 'CallMemoryAssembly'), 3),
+           (module_path('FormalRV.QParamSpecSys', 'PrimitiveFileAdmission'), 4),
+           (module_path('FormalRV.QParamSpecSys', 'ResourceCertificateCommand'), 0)]
 MODULES += [(f'FormalRV/Examples/AncillaPreparation/{name}', count) for name, count in
             [('Bandwidth5', 10), ('Bandwidth20', 10), ('Bandwidth40', 10),
              ('GE2021Block', 9), ('Artifacts', 0), ('Bounds', 8)]]

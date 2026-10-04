@@ -12,6 +12,7 @@ DEST = Path(__file__).resolve().parent
 SCRATCH = ROOT / 'compiler/_scratch/resource-review'
 sys.path.insert(0, str(ROOT))
 from FormalRV.Examples.AncillaPreparation.audit_proofs import checked
+from ftq_vm.lean_modules import module_path
 from FormalRV.Examples.GE2021Preparation.audit_consistency import digest, snapshot, require_unchanged
 
 
@@ -29,8 +30,10 @@ def main():
                'chunk_overlap.sysprog', 'chunk_linear.profiles.json', 'chunk_overlap.profiles.json',
                'audit_consistency.py']]
     stable = snapshot(watched + candidate_files + [Path(__file__)])
-    entries = [('FormalRV/QParamSpecSys/OperationListFold', 'OperationListFold-build.log', 5),
-               ('FormalRV/QParamSpecSys/ServiceSweepChunks', 'ServiceSweepChunks-build.log', 7)]
+    entries = [(module_path('FormalRV.QParamSpecSys', 'OperationListFold'),
+                'OperationListFold-build.log', 5),
+               (module_path('FormalRV.QParamSpecSys', 'ServiceSweepChunks'),
+                'ServiceSweepChunks-build.log', 7)]
     entries += [(f'FormalRV/Examples/GE2021Preparation/{module}', log, count) for module, log, count in [
         ('FoldControls', 'ge2021-fold-controls.log', 6),
         ('ChunkInputs', 'ge2021-chunk-inputs.log', 18),

@@ -11,6 +11,7 @@ DEST = Path(__file__).resolve().parent
 SCRATCH = ROOT / 'compiler/_scratch/resource-review'
 sys.path.insert(0, str(ROOT))
 from FormalRV.Examples.AncillaPreparation.audit_proofs import checked
+from ftq_vm.lean_modules import module_path
 from FormalRV.Examples.GE2021Preparation.audit_consistency import digest, snapshot, require_unchanged
 
 
@@ -27,8 +28,10 @@ def main():
                ROOT / 'scripts/lean_worker_frontend.lean']
     stable = snapshot(watched)
     for module, log_name, count in [
-        ('FormalRV/QParamSpecSys/PrimitiveSourceList', 'PrimitiveSourceList-build.log', 4),
-        ('FormalRV/QParamSpecSys/OperationListChecks', 'OperationListChecks-build.log', 3),
+        (module_path('FormalRV.QParamSpecSys', 'PrimitiveSourceList'),
+         'PrimitiveSourceList-build.log', 4),
+        (module_path('FormalRV.QParamSpecSys', 'OperationListChecks'),
+         'OperationListChecks-build.log', 3),
         ('FormalRV/Examples/GE2021Preparation/Input', 'ge2021-input-restore.log', 2),
         ('FormalRV/Examples/GE2021Preparation/ImportControls', 'ge2021-import-controls-final.log', 4),
         ('FormalRV/Examples/GE2021Preparation/PrimitiveImportControls',

@@ -16,10 +16,11 @@ sys.path.insert(0, str(ROOT))
 from scripts.program_sources import read_program_bytes
 from ftq_vm.decode_response import compare
 from ftq_vm.sysprog import VMError, execute, parse_source
+from ftq_vm.lean_modules import module_path
 
 MODULES = [
-    ('FormalRV/QParamSpecSys/DecodeResponseBounds', 'decode-response-bounds'),
-    ('FormalRV/QParamSpecSys/ServiceSeparation', 'service-separation'),
+    (module_path('FormalRV.QParamSpecSys', 'DecodeResponseBounds'), 'decode-response-bounds'),
+    (module_path('FormalRV.QParamSpecSys', 'ServiceSeparation'), 'service-separation'),
     ('FormalRV/Examples/DecodeResponse/Artifacts', 'decode-response-artifacts'),
     ('FormalRV/Examples/DecodeResponse/Admission', 'decode-response-admission'),
     ('FormalRV/Examples/DecodeResponse/Bounds', 'decode-response-example-bounds'),
