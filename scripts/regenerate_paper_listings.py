@@ -49,6 +49,7 @@ PAPERS = {
         "spec": "FormalRV/Audit/GidneyEkera2021/Resource/Inputs/RuntimeGap/gadgets.sysspec",
         "maintenance": "background",
         "opts": GE_OPTS,
+        "point": "FormalRV/Audit/GidneyEkera2021/Resource/Inputs/RuntimeGap/execution.inputs",
     },
     "Gidney2025": {
         "qec": "FormalRV/Audit/Gidney2025/Gidney2025.qec",
@@ -63,6 +64,7 @@ PAPERS = {
         "spec": "FormalRV/Audit/CainXu2026/Resource/System/Full/CainXu2026.sysspec",
         "maintenance": "background",
         "opts": GE_OPTS,      # owner decision 2026-10-03: GE2021's optional pass set
+        "point": "FormalRV/Audit/CainXu2026/Resource/System/Full/CainXu2026.paper_point.inputs",
     },
 }
 
@@ -111,6 +113,10 @@ def main() -> int:
                "-o", str(d / f"{name}.sysprog"), "--maintenance", cfg["maintenance"]]
         if cfg["opts"]:
             cmd += ["--opt", cfg["opts"]]
+        # the paper point: decides what a symbolic check leaves open (the data register
+        # against the machine's qubits, F31); Gidney2025 has no inputs file yet
+        if cfg.get("point"):
+            cmd += ["--point", cfg["point"]]
         env = {**os.environ, "SYSC_CLEAN_MEMO": "1", "SYSC_PROFILE": "1"}
         if args.dump:
             env["SYSC_DUMP_LISTING"] = str(d / f"{name}.dump")

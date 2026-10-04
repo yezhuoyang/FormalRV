@@ -43,6 +43,15 @@ let () =
     (* --opt a,b: optional passes, each off by default *)
     let opts = match get "--opt" with
       | None -> [] | Some s -> List.filter (( <> ) "") (String.split_on_char ',' s) in
+    (* --point FILE: a parameter point (`name=value` lines, the VM's execution inputs); the
+       checks that only a point decides (the data register against the machine's qubits) are
+       decided there *)
+    (match get "--point" with
+     | Some path ->
+         Sysc.point := Some (List.filter_map (fun l -> match String.split_on_char '=' (String.trim l) with
+           | [ k; v ] -> Option.map (fun n -> (String.trim k, n)) (int_of_string_opt (String.trim v))
+           | _ -> None) (String.split_on_char (Char.chr 10) (Artifact_io.read_file path)))
+     | None -> ());
     let out = Sysc.compile ~maintain ~keep_ir ~opts ~machine ~spec_text input in
     (match get "--dump" with
      | Some dir ->

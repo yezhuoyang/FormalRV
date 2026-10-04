@@ -137,6 +137,9 @@ let listing_report (i : listing_inputs) (file : Sys_ast.sys_file) : string list 
                    (List.length l) (String.concat ", " (List.rev l)) ]))
   @ c6_lines
 
+(* A parameter point (`--point`): the obligations a symbolic check leaves open are decided there. *)
+let point : (string * int) list option ref = ref None
+
 (* What C5 reads of P5's output (dumped by SYSC_C5_DUMP for a replay). *)
 type c5_inputs =
   { c5_helper_width : int
@@ -613,8 +616,22 @@ and compile_shared ~maintain ~keep_ir ~opts ~listing_checks ~(machine : Sysc_mac
     ; (match eval data_width with
        | Some dw -> Printf.sprintf "C6 qubits: data register %d plus the live ancillas within the machine's %d qubits"
                       dw machine.Sysc_machine.qubits
-       | None -> Printf.sprintf "C6 qubits: NOT CHECKED: the data register %s reads parameters; it is not compared with the machine's %d qubits (a VM run at a point checks it)"
-                   (pp (fold data_width)) machine.Sysc_machine.qubits)
+       | None ->
+           let q = machine.Sysc_machine.qubits in
+           match !point with
+           | None -> Printf.sprintf "C6 qubits: NOT DECIDED (needs a parameter point, --point): the data register %s against the machine's %d qubits"
+                       (pp (fold data_width)) q
+           | Some pt ->
+               match (try Some (Gexpr.idx_eval (fun x -> match List.assoc_opt x pt with
+                                  | Some v -> v | None -> raise Not_found) (fold data_width))
+                      with _ -> None) with
+               | Some dw when dw > q ->
+                   refuse "C6 (machine qubits) refused: at the parameter point the data register %s is %d qubits, above the machine's %d"
+                     (pp (fold data_width)) dw q
+               | Some dw -> Printf.sprintf "C6 qubits: at the parameter point the data register %s is %d of the machine's %d qubits (the live ancillas on top are the VM's peak)"
+                              (pp (fold data_width)) dw q
+               | None -> Printf.sprintf "C6 qubits: NOT DECIDED: the data register %s does not evaluate at the given point (a name without a value)"
+                           (pp (fold data_width)))
     ; Printf.sprintf "K4, K5, K6: P4, P5 and P6 keep the operations of every unit (%d unit comparisons)" !kept
     ; Printf.sprintf "C5 allocation: %d separations of ancilla allocations proved, %d not proved"
         c5.Sysc_keep.separations (List.length c5.Sysc_keep.c5_open) ]
