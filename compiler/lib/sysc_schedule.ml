@@ -1213,7 +1213,13 @@ let pipeline ctx ~(budget : int option) (v : string) (lo : idx) (hi : idx) (seg 
           let win x = match x.p_item with
             | SCall pk -> Hashtbl.find_opt windows pk.pname
             | SOp _ | SLoop _ -> None in
-          Array.iteri (fun i x -> Array.iteri (fun j y ->
+          (* pairs in decreasing order of the most they can need, x's end minus y's start (a
+             windowed access ends no later and starts no earlier), so that the first pairs
+             that conflict settle m and the rest are skipped by the test below: the same m *)
+          let pairs = List.concat (List.init (Array.length arr) (fun i ->
+            List.init (Array.length arr) (fun j -> (arr.(i).p_end - arr.(j).p_t, i, j)))) in
+          let pairs = List.stable_sort (fun (a, _, _) (b, _, _) -> compare b a) pairs in
+          List.iter (fun (_, i, j) -> let x = arr.(i) and y = arr.(j) in
             if not (book x) && not (book y) && x.p_end - y.p_t > !m then begin
               let wx = win x and wy = win y in
               if wx = None && wy = None then begin
@@ -1229,7 +1235,7 @@ let pipeline ctx ~(budget : int option) (v : string) (lo : idx) (hi : idx) (seg 
                       | Some w when q < Array.length w -> y.p_t + fst w.(q) | _ -> y.p_t in
                     if xe - ys > !m then m := xe - ys
                   end) sh.(j)) base_acc.(i)
-            end) arr) arr;
+            end) pairs;
           Hashtbl.replace memo d !m; !m in
     let ceil_div a b = (a + b - 1) / b in
     (* Trips at every distance at once: the index advanced by 1 + e, e a fresh natural.  When
