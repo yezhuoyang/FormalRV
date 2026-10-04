@@ -301,41 +301,135 @@ theorem find_spec {genv : GadgetEnv} {n : String} {d : GadgetDef} (h : genv.find
   have := List.find?_some h
   simpa using this
 
+/-! ### §1c-0.  The two guards the DESCENT needs since `expand1` gained placement and direction.
+
+`Circ.expand1`'s call arm (`GateLang.lean` `Circ.expand1`) is no longer "find `n`, substitute":
+  * it looks up `dropRev n` when `n` carries the reversal marker (`isRev n`), and reverses the body;
+  * at a NON-identity placement it returns `(Circ.place m body).getD (.call …)` — and when `place`
+    REFUSES (e.g. a body containing a `prim`) the call comes back UNCHANGED, so `callNames` is still
+    `[n]` and the rank ceiling does NOT drop.
+Both make the descent step FALSE without a hypothesis (a gadget literally named `!rev!g` with no
+`g`; a `shift`-placed call to a `prim` body).  The repair is therefore two STATED guards:
+`callsIdM` (every call carries the identity placement — on the program and on every gadget body)
+and "no gadget NAME carries the reversal marker" (`!` is not a surface identifier character, so
+every parsed library satisfies it).  Every real use discharges both by `decide`. -/
+
+/-- Every call carries the IDENTITY placement `MapExpr.idM` (syntactically, `MapExpr.isId`). -/
+def callsIdM : Circ → Bool
+  | .call _ _ m         => m.isId
+  | .cif _ b | .ctrl _ b | .embed _ b | .cifPar _ _ _ _ b => callsIdM b
+  | .ite _ a b | .seq a b => callsIdM a && callsIdM b
+  | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => callsIdM b
+  | _                 => true
+
+/-- Substituting parameters keeps an identity placement the identity (`#i` is a binder of the map,
+so `MapExpr.subst` filters it out of `σ`). -/
+theorem isId_subst (σ : List (String × GExpr)) (m : MapExpr) (hm : m.isId = true) :
+    (m.subst σ).isId = true := by
+  cases m with
+  | table es => simp [MapExpr.isId] at hm
+  | gen e =>
+      cases e
+      case var s =>
+        have hs : s = idxVar := by simpa [MapExpr.isId] using hm
+        subst hs
+        have hnone : (σ.filter (fun p => p.1 != idxVar)).find? (fun p => p.1 == idxVar) = none := by
+          rw [List.find?_eq_none]
+          intro x hx
+          have := (List.mem_filter.mp hx).2
+          simpa using this
+        simp only [MapExpr.subst, FormalRV.Symbolic.NExpr.subst, hnone]
+        simp [MapExpr.isId]
+      all_goals simp [MapExpr.isId] at hm
+
+theorem callsIdM_substE : ∀ (c : Circ) (σ : List (String × GExpr)),
+    callsIdM c = true → callsIdM (c.substE σ) = true := by
+  intro c
+  induction c with
+  | skip | X _ | CX _ _ | CCX _ _ _ | H _ | Rz _ _ | measure _ _ | prim _ _ => intro _ _; rfl
+  | call n args m => intro σ h; exact isId_subst σ m h
+  | cif _ b ih | ctrl _ b ih | embed _ b ih => intro σ h; exact ih σ h
+  | cifPar _ _ _ _ b ih => intro σ h; exact ih _ h
+  | ite _ a b iha ihb | seq a b iha ihb =>
+      intro σ h
+      simp only [callsIdM, Bool.and_eq_true] at h
+      show (callsIdM (a.substE σ) && callsIdM (b.substE σ)) = true
+      rw [iha σ h.1, ihb σ h.2]; rfl
+  | forRange _ _ _ b ih | forRangeH _ _ _ b ih | forRangeDown _ _ b ih => intro σ h; exact ih _ h
+
+theorem callsIdM_reverse : ∀ (c : Circ), callsIdM c = true → callsIdM c.reverse = true := by
+  intro c
+  induction c with
+  | skip | X _ | CX _ _ | CCX _ _ _ | H _ | Rz _ _ | measure _ _ | prim _ _ => intro _; rfl
+  | call n args m => intro h; exact h
+  | cif _ b ih | ctrl _ b ih | embed _ b ih | cifPar _ _ _ _ b ih => intro h; exact ih h
+  | ite _ a b iha ihb =>
+      intro h
+      simp only [callsIdM, Bool.and_eq_true] at h
+      show (callsIdM a.reverse && callsIdM b.reverse) = true
+      rw [iha h.1, ihb h.2]; rfl
+  | seq a b iha ihb =>
+      intro h
+      simp only [callsIdM, Bool.and_eq_true] at h
+      show (callsIdM b.reverse && callsIdM a.reverse) = true
+      rw [iha h.1, ihb h.2]; rfl
+  | forRange _ _ _ b ih | forRangeH _ _ _ b ih =>
+      intro h; exact callsIdM_substE _ _ (ih h)
+  | forRangeDown _ _ b ih => intro h; exact ih h
+
+/-- One `expand1` pass keeps every placement the identity, provided the gadget bodies do. -/
+theorem callsIdM_expand1 {genv : GadgetEnv} (hid : ∀ d ∈ genv, callsIdM d.body = true) :
+    ∀ (c : Circ), callsIdM c = true → callsIdM (c.expand1 genv) = true := by
+  intro c
+  induction c with
+  | skip | X _ | CX _ _ | CCX _ _ _ | H _ | Rz _ _ | measure _ _ | prim _ _ => intro _; rfl
+  | call n args m =>
+      intro h
+      have hm : m.isId = true := h
+      cases hfd : genv.find (if isRev n then dropRev n else n) with
+      | none => simp only [Circ.expand1, hfd]; exact h
+      | some d =>
+          have hb0 : callsIdM (d.body.substE (d.params.zip args)) = true :=
+            callsIdM_substE _ _ (hid d (find_spec hfd).1)
+          simp only [Circ.expand1, hfd, hm, ↓reduceIte]
+          split
+          · exact callsIdM_reverse _ hb0
+          · exact hb0
+  | cif _ b ih | ctrl _ b ih | embed _ b ih | cifPar _ _ _ _ b ih => intro h; exact ih h
+  | ite _ a b iha ihb | seq a b iha ihb =>
+      intro h
+      simp only [callsIdM, Bool.and_eq_true] at h
+      show (callsIdM (a.expand1 genv) && callsIdM (b.expand1 genv)) = true
+      rw [iha h.1, ihb h.2]; rfl
+  | forRange _ _ _ b ih | forRangeH _ _ _ b ih | forRangeDown _ _ b ih => intro h; exact ih h
+
 /-- **★ THE DESCENT STEP.**  One `expand1` pass strictly lowers the rank ceiling of the calls that
-remain — and preserves definedness, so the argument can be iterated. -/
+remain — and preserves definedness, so the argument can be iterated.
+
+⚠ RESTATED 2026-10-03: two hypotheses added, `callsIdM c` (identity placements) and `hnr`
+(no reversed gadget NAMES), because `Circ.expand1` gained placement and direction and the step is
+FALSE without them (§1c-0).  The conclusion is unchanged.  (The gadget-body guard `hid` is needed
+only to ITERATE the step, so it appears in `expand_hasCall_false_of_rank`, not here.) -/
 theorem expand1_rank {genv : GadgetEnv} {rank : String → Nat}
-    (hs : Stratified genv rank) (hcl : GenvClosed genv) :
-    ∀ (c : Circ) (m : Nat), CallsDefined genv c → (∀ n ∈ callNames c, rank n < m + 1) →
+    (hs : Stratified genv rank) (hcl : GenvClosed genv)
+    (hnr : ∀ d ∈ genv, isRev d.name = false) :
+    ∀ (c : Circ) (m : Nat), CallsDefined genv c → callsIdM c = true →
+      (∀ n ∈ callNames c, rank n < m + 1) →
       CallsDefined genv (c.expand1 genv) ∧ (∀ p ∈ callNames (c.expand1 genv), rank p < m) := by
   intro c
   induction c with
   | skip | X _ | CX _ _ | CCX _ _ _ | H _ | Rz _ _ | measure _ _ | prim _ _ =>
-      intro m _ _
+      intro m _ _ _
       exact ⟨fun n hn => absurd hn List.not_mem_nil, fun p hp => absurd hp List.not_mem_nil⟩
   | call n args pm =>
-  -- ⚠⚠ OPEN — THE PLACEMENT BREAKS THIS ARM, AND NOT COSMETICALLY.
-  -- `expand1` on a call is now a THREE-way split (`GateLang.lean:702-710`).  At the identity
-  -- placement it inlines the body, as before.  But when the map is non-trivial and `Circ.place`
-  -- REFUSES, `.getD` hands back `.call n args pm` UNCHANGED — so `callNames` is still `[n]`, the
-  -- rank ceiling does NOT drop, and this theorem is FALSE at that call.  Concretely: gadget
-  -- inlining does not terminate for a placed call whose body contains a `prim` (the arm
-  -- `Circ.place`'s `prim` case refuses, `GateLang.lean:666`).
-  --
-  -- ⇒ The repair is a hypothesis, not a proof tactic: the language needs a `Circ.callsIdM`
-  -- guard (`| .call _ _ m => m.isId`, in-kind with `hasCall` / `noCall` / `classicalOK`), this
-  -- theorem needs it on `c` AND on every `d.body ∈ genv`, and `expand1` needs a preservation
-  -- lemma for it.  Every program in this tree carries `MapExpr.idM` at every call, so every real
-  -- use discharges the hypothesis by `rfl` — but the hypothesis must be STATED, because without
-  -- it the descent argument is not sound.  NOT DONE.
-      intro m hd hr
+      intro m hd hc hr
       have hn : n ∈ callNames (Circ.call n args pm) := by simp [callNames]
       obtain ⟨d, hfd⟩ := Option.isSome_iff_exists.mp (hd n hn)
       obtain ⟨hmem, hname⟩ := find_spec hfd
+      have hrev : isRev n = false := by rw [← hname]; exact hnr d hmem
+      have hpm : pm.isId = true := hc
       have hE : (Circ.call n args pm).expand1 genv = d.body.substE (d.params.zip args) := by
-        show (match genv.find n with
-              | some d => d.body.substE (d.params.zip args)
-              | none => Circ.call n args pm) = _
-        rw [hfd]
+        simp only [Circ.expand1, hrev, Bool.false_eq_true, ↓reduceIte, hfd, hpm]
       have hCN : callNames ((Circ.call n args pm).expand1 genv) = callNames d.body := by
         rw [hE, callNames_substE]
       refine ⟨fun p hp => ?_, fun p hp => ?_⟩
@@ -346,15 +440,16 @@ theorem expand1_rank {genv : GadgetEnv} {rank : String → Nat}
         have h2 : rank n < m + 1 := hr n hn
         omega
   | cif e b ih | ctrl e b ih | embed e b ih | cifPar _ _ e _ b ih =>
-      intro m hd hr; exact ih m hd hr
+      intro m hd hc hr; exact ih m hd hc hr
   | ite p a b iha ihb =>
-      intro m hd hr
+      intro m hd hc hr
+      simp only [callsIdM, Bool.and_eq_true] at hc
       have hda : CallsDefined genv a := fun n hn => hd n (by simp [callNames, hn])
       have hdb : CallsDefined genv b := fun n hn => hd n (by simp [callNames, hn])
       have hra : ∀ n ∈ callNames a, rank n < m + 1 := fun n hn => hr n (by simp [callNames, hn])
       have hrb : ∀ n ∈ callNames b, rank n < m + 1 := fun n hn => hr n (by simp [callNames, hn])
-      obtain ⟨da, ra⟩ := iha m hda hra
-      obtain ⟨db, rb⟩ := ihb m hdb hrb
+      obtain ⟨da, ra⟩ := iha m hda hc.1 hra
+      obtain ⟨db, rb⟩ := ihb m hdb hc.2 hrb
       refine ⟨fun q hq => ?_, fun q hq => ?_⟩
       · rcases List.mem_append.mp hq with h | h
         · exact da q h
@@ -363,13 +458,14 @@ theorem expand1_rank {genv : GadgetEnv} {rank : String → Nat}
         · exact ra q h
         · exact rb q h
   | seq a b iha ihb =>
-      intro m hd hr
+      intro m hd hc hr
+      simp only [callsIdM, Bool.and_eq_true] at hc
       have hda : CallsDefined genv a := fun n hn => hd n (by simp [callNames, hn])
       have hdb : CallsDefined genv b := fun n hn => hd n (by simp [callNames, hn])
       have hra : ∀ n ∈ callNames a, rank n < m + 1 := fun n hn => hr n (by simp [callNames, hn])
       have hrb : ∀ n ∈ callNames b, rank n < m + 1 := fun n hn => hr n (by simp [callNames, hn])
-      obtain ⟨da, ra⟩ := iha m hda hra
-      obtain ⟨db, rb⟩ := ihb m hdb hrb
+      obtain ⟨da, ra⟩ := iha m hda hc.1 hra
+      obtain ⟨db, rb⟩ := ihb m hdb hc.2 hrb
       refine ⟨fun q hq => ?_, fun q hq => ?_⟩
       · rcases List.mem_append.mp hq with h | h
         · exact da q h
@@ -378,29 +474,33 @@ theorem expand1_rank {genv : GadgetEnv} {rank : String → Nat}
         · exact ra q h
         · exact rb q h
   | forRange _ _ _ b ih | forRangeH _ _ _ b ih | forRangeDown _ _ b ih =>
-      intro m hd hr; exact ih m hd hr
+      intro m hd hc hr; exact ih m hd hc hr
 
 /-- **★★ THE FUEL BOUND.**  In a stratified, closed environment, fuel `m` inlines every call whose
 rank is below `m`.  In particular: `m = 1 + max rank` always suffices, and the bound is a
-statement about the ENVIRONMENT's shape, not about any particular program's size. -/
+statement about the ENVIRONMENT's shape, not about any particular program's size.
+
+⚠ RESTATED 2026-10-03 with the same two guards as `expand1_rank` (§1c-0); conclusion unchanged. -/
 theorem expand_hasCall_false_of_rank {genv : GadgetEnv} {rank : String → Nat}
-    (hs : Stratified genv rank) (hcl : GenvClosed genv) :
-    ∀ (m : Nat) (c : Circ), CallsDefined genv c → (∀ n ∈ callNames c, rank n < m) →
+    (hs : Stratified genv rank) (hcl : GenvClosed genv)
+    (hid : ∀ d ∈ genv, callsIdM d.body = true) (hnr : ∀ d ∈ genv, isRev d.name = false) :
+    ∀ (m : Nat) (c : Circ), CallsDefined genv c → callsIdM c = true →
+      (∀ n ∈ callNames c, rank n < m) →
       (Circ.expand genv m c).hasCall = false := by
   intro m
   induction m with
   | zero =>
-      intro c _ hr
+      intro c _ _ hr
       have : callNames c = [] := by
         cases hcn : callNames c with
         | nil => rfl
         | cons n t => exact absurd (hr n (by rw [hcn]; simp)) (by omega)
       exact hasCall_false_of_callNames_nil c this
   | succ m ih =>
-      intro c hd hr
-      obtain ⟨hd', hr'⟩ := expand1_rank hs hcl c m hd hr
+      intro c hd hc hr
+      obtain ⟨hd', hr'⟩ := expand1_rank hs hcl hnr c m hd hc hr
       show (Circ.expand genv m (c.expand1 genv)).hasCall = false
-      exact ih (c.expand1 genv) hd' hr'
+      exact ih (c.expand1 genv) hd' (callsIdM_expand1 hid c hc) hr'
 
 /-! ### §1c-ter.  `shorGadgets` IS stratified — and the general bound is LOOSE.
 
@@ -430,13 +530,25 @@ theorem shorProgram_callsDefined : CallsDefined shorGadgets shorProgram := by
   show ∀ n ∈ callNames shorProgram, (shorGadgets.find n).isSome = true
   decide
 
+-- numeric validation of §1c-0's two guards on the real library, before the kernel checks them
+#guard shorGadgets.all (fun d => callsIdM d.body)
+#guard shorGadgets.all (fun d => !isRev d.name)
+#guard callsIdM shorProgram
+
+theorem shorGadgets_callsIdM : ∀ d ∈ shorGadgets, callsIdM d.body = true := by decide
+
+theorem shorGadgets_notRev : ∀ d ∈ shorGadgets, isRev d.name = false := by decide
+
+theorem shorProgram_callsIdM : callsIdM shorProgram = true := by decide
+
 /-- The ENVIRONMENT-level bound, from §1c alone.  It is correct and it is LOOSE: `modMulMCP` sits
 at library rank `21`, so the structural argument demands fuel `22`, where §1b measures the true
 threshold at `9`.  Both are stated; neither is dressed up as the other. -/
 theorem shorProgram_expand22 : (Circ.expand shorGadgets 22 shorProgram).hasCall = false :=
-  expand_hasCall_false_of_rank shorGadgets_stratified shorGadgets_closed 22 shorProgram
-    shorProgram_callsDefined (by show ∀ n ∈ callNames shorProgram, libRank shorGadgets n < 22
-                                 decide)
+  expand_hasCall_false_of_rank shorGadgets_stratified shorGadgets_closed shorGadgets_callsIdM
+    shorGadgets_notRev 22 shorProgram shorProgram_callsDefined shorProgram_callsIdM
+    (by show ∀ n ∈ callNames shorProgram, libRank shorGadgets n < 22
+        decide)
 
 /-! ### §1c-bis.  Why this is a SUFFICIENT criterion only.
 
@@ -658,21 +770,20 @@ theorem eval_ground : ∀ (e : GExpr), GroundE e = true → ∀ (e₁ e₂ : Var
       intro h e₁ e₂ aenv
       have hi : GroundE i = true := (groundE_iff i).mpr ((groundE_iff _).mp h)
       simp only [nexpr_eval, ih hi e₁ e₂ aenv]
-  -- ★ `split` is stated for a BINARY node, so it does not reach a 4-ary one; the append is peeled
-  --   directly.  `freeVars` of `ifLt` is `x ++ (y ++ (a ++ b))` — `++` is right-associative.
   | tableMax n i ih =>
       intro h e₁ e₂ aenv
       have hi : GroundE i = true := (groundE_iff i).mpr ((groundE_iff _).mp h)
       simp only [nexpr_eval, ih hi e₁ e₂ aenv]
   -- ★ `split` is stated for a BINARY node, so it does not reach a 4-ary one; the append is peeled
-  --   directly.  `freeVars` of `ifLt` is `x ++ (y ++ (a ++ b))` — `++` is right-associative.
+  --   directly.  `freeVars` of `ifLt` is `x ++ y ++ a ++ b`, and `++` is LEFT-associative, so the
+  --   conjunction `List.append_eq_nil_iff` produces is left-nested: `((x ∧ y) ∧ a) ∧ b`.
   | ifLt x y a b ihx ihy iha ihb =>
       intro h e₁ e₂ aenv
       -- ⚠ `GExpr.freeVars` does NOT reduce by `rfl` here (it threads a `bound` argument), so the
       --   append form has to be produced by `simp`, not by a type ascription.
       have h0 := (groundE_iff _).mp h
       simp only [FormalRV.Symbolic.NExpr.freeVars, List.append_eq_nil_iff] at h0
-      obtain ⟨hx, hy, ha, hb⟩ := h0
+      obtain ⟨⟨⟨hx, hy⟩, ha⟩, hb⟩ := h0
       simp only [nexpr_eval,
         ihx ((groundE_iff x).mpr hx) e₁ e₂ aenv,
         ihy ((groundE_iff y).mpr hy) e₁ e₂ aenv,
@@ -949,16 +1060,20 @@ the gadget's BODY in the environment that binds its formal parameters to the arg
 
 This is the compositional statement `applyNat` alone cannot make (an un-inlined `call` denotes the
 identity by design), and it is what lets a gadget be verified ONCE, at its own parameters, and
-then used. -/
+then used.
+
+⚠ RESTATED 2026-10-03: `hn : isRev n = false` added.  `Circ.expand1` now looks up `dropRev n`
+(and reverses the body) when `n` carries the reversal marker, so for a gadget literally NAMED
+`!rev!g` the old statement is false.  `!` is not a surface identifier character, so every parsed
+call discharges `hn` by `decide`.  A reversed call (`Circ.callRev`) is not covered here. -/
 theorem beta_call {genv : GadgetEnv} {n : String} {args : List GExpr} {d : GadgetDef}
+    (hn : isRev n = false)
     (hd : genv.find n = some d) (hg : GroundSub (d.params.zip args) = true) (env : VarEnv) :
     Circ.applyNat env (Circ.expand1 genv (.call n args MapExpr.idM))
       = Circ.applyNat (sigmaEval (d.params.zip args) env ++ env) d.body := by
+  have hid : MapExpr.idM.isId = true := by decide
   have hE : Circ.expand1 genv (.call n args MapExpr.idM) = d.body.substE (d.params.zip args) := by
-    show (match genv.find n with
-          | some d => d.body.substE (d.params.zip args)
-          | none => Circ.call n args pm) = _
-    rw [hd]
+    simp only [Circ.expand1, hn, Bool.false_eq_true, ↓reduceIte, hd, hid]
   rw [hE]
   exact substAt d.body _ env hg
 
@@ -990,11 +1105,8 @@ impossible exactly then, and `q + 2·k` is fine as long as the callee does not i
 -- ⚠ 2026-08-23: the de-duplication deleted the `def` but LEFT ITS `/-- … -/` BEHIND, which is a
 --   PARSE ERROR ("unexpected token '/--'; expected 'lemma'").  Demoted to a line comment;
 --   `scripts/check_orphan_docstring.py` now catches this class repo-wide.
--- ⚠⚠ THIS FIX DOES **NOT** MAKE THE MODULE BUILD, and measuring said so: the count of
---   `verifier REJECTS … sorryAx` is 20 BEFORE the fix and 20 AFTER.  Those 20 come from the OTHER
---   breakage in the same 2707ddde commit — three missing `ifLt` match alternatives (:489, :617,
---   :968), `pm` unbound (:913, :1078), and `Rot_denote_inv_mul` / `demoInvC` referenced after
---   deletion.  `lake build FormalRV.Descent.CallInv` still exits 1 with 37 errors.
+-- ✓ 2026-10-03: the remaining API-drift breakage (the `expand1` call arm, `ifLt`'s left-nested
+--   `freeVars`, the unbound `pm`, the deleted `Rot_denote_inv_mul` / `demoInvC`) is repaired.
 
 /-- **CAPTURE-FREEDOM**: no argument mentions any of `vs`. -/
 def AvoidsB (σ : List (String × GExpr)) (vs : List String) : Prop :=
@@ -1050,16 +1162,16 @@ theorem eval_cons_notFree : ∀ (e : GExpr) (s : String), s ∉ e.freeVars [] �
   | idx n i ih =>
       intro s h k env aenv
       simp only [nexpr_eval, ih s h k env aenv]
-  -- ★ three peels of the same binary `split`, since `ifLt`'s `freeVars` is a right-nested append.
   | tableMax n i ih =>
       intro s h k env aenv
       simp only [nexpr_eval, ih s h k env aenv]
-  -- ★ three peels of the same binary `split`, since `ifLt`'s `freeVars` is a right-nested append.
+  -- ★ three peels of the same binary `split`, and they come off the LEFT: `ifLt`'s `freeVars` is
+  --   `x ++ y ++ a ++ b`, a left-nested append (`++` is left-associative).
   | ifLt x y a b ihx ihy iha ihb =>
       intro s h k env aenv
-      obtain ⟨hx, h1⟩ := split _ _ s h
-      obtain ⟨hy, h2⟩ := split _ _ s h1
-      obtain ⟨ha, hb⟩ := split _ _ s h2
+      obtain ⟨h1, hb⟩ := split _ _ s h
+      obtain ⟨h2, ha⟩ := split _ _ s h1
+      obtain ⟨hx, hy⟩ := split _ _ s h2
       simp only [nexpr_eval, ihx s hx k env aenv, ihy s hy k env aenv,
         iha s ha k env aenv, ihb s hb k env aenv]
   -- ★ TWO peels for a record band, and they come off the LEFT: `++` is left-associative, so
@@ -1138,17 +1250,18 @@ theorem substAtA : ∀ (c : Circ) (σ : List (String × GExpr)) (env : VarEnv),
       exact (ha.filter _).mono (fun x hx => List.mem_cons_of_mem _ hx)
 
 /-- **★★ THE β-RULE, COMPOSABLE FORM.**  The side condition is now decidable, hereditary, and
-satisfied by real gadget inlining: no argument may mention a loop binder of the CALLEE. -/
+satisfied by real gadget inlining: no argument may mention a loop binder of the CALLEE.
+
+⚠ RESTATED 2026-10-03 with `hn : isRev n = false`, for the reason given at `beta_call`. -/
 theorem beta_call_avoids {genv : GadgetEnv} {n : String} {args : List GExpr} {d : GadgetDef}
+    (hn : isRev n = false)
     (hd : genv.find n = some d)
     (ha : AvoidsB (d.params.zip args) (Circ.loopBinders d.body)) (env : VarEnv) :
     Circ.applyNat env (Circ.expand1 genv (.call n args MapExpr.idM))
       = Circ.applyNat (sigmaEval (d.params.zip args) env ++ env) d.body := by
+  have hid : MapExpr.idM.isId = true := by decide
   have hE : Circ.expand1 genv (.call n args MapExpr.idM) = d.body.substE (d.params.zip args) := by
-    show (match genv.find n with
-          | some d => d.body.substE (d.params.zip args)
-          | none => Circ.call n args pm) = _
-    rw [hd]
+    simp only [Circ.expand1, hn, Bool.false_eq_true, ↓reduceIte, hd, hid]
   rw [hE]
   exact substAtA d.body _ env ha
 
@@ -1283,6 +1396,13 @@ def demoRs : List Rot :=
 
 @[simp] theorem Rot_inv_angle (r : Rot) : r.inv.angle = r.angle := rfl
 
+/-- One rotation, the other way round: `r⁻¹ · r = 1`.  (`Rot.denote_mul_inv` gives `r · r⁻¹ = 1`;
+this is the same fact at `r.inv`, using the involution.)  Restored 2026-10-03: the `Circ.inv`
+deletion removed it although nothing about it mentions `Circ.inv`, and `revRots_denote` uses it. -/
+theorem Rot_denote_inv_mul (n : Nat) (r : Rot) : Rot.denote n r.inv * Rot.denote n r = 1 := by
+  have h := Rot.denote_mul_inv n r.inv
+  rwa [Rot_inv_inv] at h
+
 /-- Reversing twice is the identity: `inv` is an involution on sequences too. -/
 @[simp] theorem revRots_revRots (rs : List Rot) : revRots (revRots rs) = rs := by
   simp [revRots, List.map_reverse, List.map_map, Function.comp_def]
@@ -1386,22 +1506,23 @@ def Circ.toPPMI? (env : VarEnv) (aenv : ArrEnv) (off a s : Nat) (c : Circ) : Opt
 
 /-! ### §5a. NUMERIC VALIDATION of the extended compiler, before any proof. -/
 
--- `rots?` REFUSES it; `rotsI?` compiles it.  That is exactly the gap being closed.
-#guard (Circ.rots? [] [] 0 demoInvC).isNone = true
-#guard (Circ.rotsI? [] [] 0 demoInvC).isSome = true
--- the compiled block is the forward sequence followed by its reversal …
-#guard (Circ.rotsI? [] [] 0 demoInvC)
-        = ((Circ.rots? [] [] 0 (.CCX (.lit 0) (.lit 1) (.lit 2))).map
-             (fun rs => rs ++ revRots rs))
--- … which doubles the magic-state budget (an uncompute is NOT free) …
-#guard ((Circ.rotsI? [] [] 0 demoInvC).map countPi8L) = some 14
+-- ⚠ 2026-10-03: `Circ.inv` was DELETED on 2026-08-17 (reversal now rides on the callee's NAME,
+--   `Circ.callRev`), and with it `rotsI?`'s `inv` arm and the `demoInvC` witness these guards used.
+--   A reversed call is a CALL, so BOTH compilers refuse it — the gap §5 closed is open again for
+--   reversed calls.  The rotation-level content of an uncompute (`revRots`, §4) is validated
+--   directly instead.
+#guard (Circ.rots? [] [] 0 (Circ.callRev "g" [] MapExpr.idM)).isNone = true
+#guard (Circ.rotsI? [] [] 0 (Circ.callRev "g" [] MapExpr.idM)).isNone = true
+-- a compute-uncompute block (forward sequence followed by its reversal) doubles the magic-state
+-- budget (an uncompute is NOT free) …
+#guard ((Circ.rots? [] [] 0 (.CCX (.lit 0) (.lit 1) (.lit 2))).map
+          (fun rs => countPi8L (rs ++ revRots rs))) = some 14
 #guard ((Circ.rots? [] [] 0 (.CCX (.lit 0) (.lit 1) (.lit 2))).map countPi8L) = some 7
 -- … and on inv-FREE programs the two compilers agree, arm for arm.
 #guard Circ.rotsI? [] [] 0 (.CCX (.lit 0) (.lit 1) (.lit 2))
         = Circ.rots? [] [] 0 (.CCX (.lit 0) (.lit 1) (.lit 2))
 #guard Circ.rotsI? [] [] 0 (shorArith 2 3 2 2) = Circ.rots? [] [] 0 (shorArith 2 3 2 2)
-#guard (Circ.toPPMI? [] [] 0 40 0 demoInvC).isSome = true
--- `inv` is handled WHEREVER it occurs, not just at the top: under a loop, and nested.
+#guard (Circ.toPPMI? [] [] 0 40 0 (.CCX (.lit 0) (.lit 1) (.lit 2))).isSome = true
 /-! ### §5b. `rotsI?` is a CONSERVATIVE extension. -/
 
 /-- **`rotsI?` changes nothing where `rots?` already worked.**  `Circ.noCall` is the repo's own
@@ -1504,6 +1625,13 @@ result deserves the same scrutiny as a positive one. -/
 #verify_clean FormalRV.Descent.CallInv.hasCall_false_of_callNames_nil
 #verify_clean FormalRV.Descent.CallInv.callNames_substE
 #verify_clean FormalRV.Descent.CallInv.find_spec
+#verify_clean FormalRV.Descent.CallInv.isId_subst
+#verify_clean FormalRV.Descent.CallInv.callsIdM_substE
+#verify_clean FormalRV.Descent.CallInv.callsIdM_reverse
+#verify_clean FormalRV.Descent.CallInv.callsIdM_expand1
+#verify_clean FormalRV.Descent.CallInv.shorGadgets_callsIdM
+#verify_clean FormalRV.Descent.CallInv.shorGadgets_notRev
+#verify_clean FormalRV.Descent.CallInv.shorProgram_callsIdM
 #verify_clean FormalRV.Descent.CallInv.expand1_rank
 #verify_clean FormalRV.Descent.CallInv.expand_hasCall_false_of_rank
 #verify_clean FormalRV.Descent.CallInv.shorGadgets_stratified
@@ -1567,6 +1695,7 @@ result deserves the same scrutiny as a positive one. -/
 #verify_clean FormalRV.Descent.CallInv.revRots_append
 #verify_clean FormalRV.Descent.CallInv.countPi8L_revRots
 #verify_clean FormalRV.Descent.CallInv.lowerFlat_magicT_revRots
+#verify_clean FormalRV.Descent.CallInv.Rot_denote_inv_mul
 #verify_clean FormalRV.Descent.CallInv.revRots_denote
 #verify_clean FormalRV.Descent.CallInv.revRots_denote'
 #verify_clean FormalRV.Descent.CallInv.rotsI?_eq_rots?

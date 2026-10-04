@@ -92,7 +92,15 @@ partial def render (base : GExpr) (k : Nat) : Circ → List String
       if e == .lit 0 then [ind k ++ "CZ(" ++ a.pretty ++ ", " ++ b.pretty ++ ")"]
       else (ind k ++ "ctrl " ++ a.pretty ++ ":") :: render base (k + 1) (.Rz b e)
   | .ctrl c b          => (ind k ++ "ctrl " ++ c.pretty ++ ":") :: render base (k + 1) b
-  | .embed o b         => (ind k ++ "@ shift(" ++ o.pretty ++ "):") :: render base (k + 1) b
+  -- A placed call `g(args) @ shift(o)` is parsed to `embed o (g(args) @ id())`, so that is the
+  -- one `embed` with a spelling.  The placed BLOCK `@ shift(o):` is not syntax (owner ruling
+  -- 2026-08-31, `Parser.lean`); any other `embed` gets the loud marker.
+  | .embed o (.call n args m) =>
+      if m.isId && !isRev n then
+        [ind k ++ n ++ "(" ++ String.intercalate ", " (args.map GExpr.pretty) ++ ") @ shift("
+          ++ o.pretty ++ ")"]
+      else [ind k ++ "<<UNPRINTABLE embed over a call with a map>>"]
+  | .embed o b         => (ind k ++ "<<UNPRINTABLE placed block @ shift(" ++ o.pretty ++ ")>>") :: render base (k + 1) b
   -- `ite p a skip` ⟹ `if p:`;  `ite p skip b` ⟹ `if not p:`;  otherwise `if p:` / `else:`.
   | .ite p a b         =>
       if b == .skip then (ind k ++ "if " ++ predStr p ++ ":") :: render base (k + 1) a

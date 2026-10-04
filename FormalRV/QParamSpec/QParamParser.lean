@@ -1029,8 +1029,13 @@ def parseSpecFile (txt : String) : Except String SpecFile := do
   -- ⚠ placeholder; the real `PCtx` is built AFTER the defines are folded, because a `requires`
   -- may apply a proposition-valued `define` and the parser expands it on the spot.
   let pcHead : PCtx := { amps := amps }
-  -- pass 2: `define`s (joined, since a define body may continue onto the next line)
-  let defLines := logicalLines ["define", "params", "amps", "map", "gadget", "program", "spec", "use"] raw
+  -- pass 2: `define`s (joined, since a define body may continue onto the next line).
+  -- ⚠ Every header keyword ends a define.  `use` hoists the used file's header above the using
+  --   file's, so a used file's last `define` is followed directly by the using file's first
+  --   header line; without `code` here, `cuccaro.prog`'s `cmpGE` swallowed `modmult.prog`'s
+  --   `code surface d=3` and the whole file was refused.
+  let defLines := logicalLines ["define", "params", "amps", "map", "gadget", "program", "spec", "use",
+    "code", "codes", "witness", "arrays", "noise", "machine"] raw
   let mut defs : List RawDefine := []
   for l in defLines do
     if l.trim.startsWith "define" then defs := defs ++ [← parseDefineHead l]

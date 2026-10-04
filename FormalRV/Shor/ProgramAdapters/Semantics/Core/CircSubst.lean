@@ -55,7 +55,7 @@ namespace FormalRV.Shor.ProgramAdapters.CircSubst
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Contract.CircIR
 open FormalRV.Descent.CallInv
-  (EnvEq eval_congr sigmaEval envEq_bind loopBinders AvoidsB stable_of_avoids)
+  (EnvEq eval_congr sigmaEval envEq_bind AvoidsB stable_of_avoids)
 open FormalRV.Shor.ProgramAdapters.ArrEnvIrrelevance (gexpr_eval_congr)
 
 set_option autoImplicit false
@@ -157,7 +157,7 @@ theorem wires_congr : ∀ (c : Circ) {e₁ e₂ : VarEnv}, EnvEq e₁ e₂ → �
 
 The `wires` analogue of `CallInv.substAt`.  Two hypotheses, and §3 shows neither is decoration:
 
-* `AvoidsB σ (loopBinders c)` — no substituted argument mentions a loop binder of the body.  This is
+* `AvoidsB σ (Circ.loopBinders c)` — no substituted argument mentions a loop binder of the body.  This is
   `CallInv`'s §2h condition verbatim, the one that COMPOSES (its `GroundSub` predecessor does not),
   and `stable_of_avoids` is what discharges the loop rules' obligation from it.
 * array-freeness of the arguments — the `sigmaEval`/`aenv` mismatch described in the header. -/
@@ -193,7 +193,7 @@ This is what makes a leaf footprint certificate transfer to a call site: `ppBody
 `(ppBody bare).substE σ` by `rfl`, so its wires at `env` are the bare body's wires at
 `sigmaEval σ env ++ env` — where `ppBody_confinedIn`'s hypotheses hold by `eval_var_here`. -/
 theorem wires_substE : ∀ (c : Circ) (σ : List (String × GExpr)) (env : VarEnv) (aenv : ArrEnv),
-    AvoidsB σ (loopBinders c) → (∀ p ∈ σ, p.2.arrSyms = []) →
+    AvoidsB σ (Circ.loopBinders c) → (∀ p ∈ σ, p.2.arrSyms = []) →
     (c.substE σ).wires env aenv = c.wires (sigmaEval σ env ++ env) aenv := by
   intro c
   induction c with
@@ -215,7 +215,7 @@ theorem wires_substE : ∀ (c : Circ) (σ : List (String × GExpr)) (env : VarEn
       intro σ env aenv hA ha
       have hv : ∀ p ∈ σ, v ∉ p.2.freeVars [] :=
         fun p hp hmem => hA p hp v hmem (List.mem_cons_self ..)
-      have hAb : AvoidsB (σ.filter (fun p => p.1 != v)) (loopBinders b) :=
+      have hAb : AvoidsB (σ.filter (fun p => p.1 != v)) (Circ.loopBinders b) :=
         AvoidsB.mono (AvoidsB.filter hA _) (fun x hx => List.mem_cons_of_mem v hx)
       have haf := arrFree_filter (fun p : String × GExpr => p.1 != v) ha
       have hb : ∀ k, (b.substE (σ.filter (fun p => p.1 != v))).wires ((v, k) :: env) aenv
@@ -242,16 +242,16 @@ theorem wires_substE : ∀ (c : Circ) (σ : List (String × GExpr)) (env : VarEn
       simp only [Circ.substE, Circ.wires, eval_subst_sigma σ env aenv ha, ih σ env aenv hA ha]
   | seq a b iha ihb =>
       intro σ env aenv hA ha
-      have hAa : AvoidsB σ (loopBinders a) :=
+      have hAa : AvoidsB σ (Circ.loopBinders a) :=
         AvoidsB.mono hA (fun x hx => List.mem_append_left _ hx)
-      have hAb : AvoidsB σ (loopBinders b) :=
+      have hAb : AvoidsB σ (Circ.loopBinders b) :=
         AvoidsB.mono hA (fun x hx => List.mem_append_right _ hx)
       simp only [Circ.substE, Circ.wires, iha σ env aenv hAa ha, ihb σ env aenv hAb ha]
   | ite p a b iha ihb =>
       intro σ env aenv hA ha
-      have hAa : AvoidsB σ (loopBinders a) :=
+      have hAa : AvoidsB σ (Circ.loopBinders a) :=
         AvoidsB.mono hA (fun x hx => List.mem_append_left _ hx)
-      have hAb : AvoidsB σ (loopBinders b) :=
+      have hAb : AvoidsB σ (Circ.loopBinders b) :=
         AvoidsB.mono hA (fun x hx => List.mem_append_right _ hx)
       show (if (p.subst σ).eval env aenv then (a.substE σ).wires env aenv
             else (b.substE σ).wires env aenv) = _
@@ -261,7 +261,7 @@ theorem wires_substE : ∀ (c : Circ) (σ : List (String × GExpr)) (env : VarEn
       intro σ env aenv hA ha
       have hv : ∀ p ∈ σ, v ∉ p.2.freeVars [] :=
         fun p hp hmem => hA p hp v hmem (List.mem_cons_self ..)
-      have hAb : AvoidsB (σ.filter (fun p => p.1 != v)) (loopBinders b) :=
+      have hAb : AvoidsB (σ.filter (fun p => p.1 != v)) (Circ.loopBinders b) :=
         AvoidsB.mono (AvoidsB.filter hA _) (fun x hx => List.mem_cons_of_mem v hx)
       show (List.range ((hi.subst σ).eval env aenv - (lo.subst σ).eval env aenv)).foldl
           (fun acc k => acc ++ (b.substE (σ.filter (fun p => p.1 != v))).wires
@@ -283,7 +283,7 @@ theorem wires_substE : ∀ (c : Circ) (σ : List (String × GExpr)) (env : VarEn
       intro σ env aenv hA ha
       have hv : ∀ p ∈ σ, v ∉ p.2.freeVars [] :=
         fun p hp hmem => hA p hp v hmem (List.mem_cons_self ..)
-      have hAb : AvoidsB (σ.filter (fun p => p.1 != v)) (loopBinders b) :=
+      have hAb : AvoidsB (σ.filter (fun p => p.1 != v)) (Circ.loopBinders b) :=
         AvoidsB.mono (AvoidsB.filter hA _) (fun x hx => List.mem_cons_of_mem v hx)
       show (List.range ((hi.subst σ).eval env aenv - (lo.subst σ).eval env aenv)).foldl
           (fun acc k => acc ++ (b.substE (σ.filter (fun p => p.1 != v))).wires
@@ -305,7 +305,7 @@ theorem wires_substE : ∀ (c : Circ) (σ : List (String × GExpr)) (env : VarEn
       intro σ env aenv hA ha
       have hv : ∀ p ∈ σ, v ∉ p.2.freeVars [] :=
         fun p hp hmem => hA p hp v hmem (List.mem_cons_self ..)
-      have hAb : AvoidsB (σ.filter (fun p => p.1 != v)) (loopBinders b) :=
+      have hAb : AvoidsB (σ.filter (fun p => p.1 != v)) (Circ.loopBinders b) :=
         AvoidsB.mono (AvoidsB.filter hA _) (fun x hx => List.mem_cons_of_mem v hx)
       show ((List.range ((hi.subst σ).eval env aenv)).reverse).foldl
           (fun acc k => acc ++ (b.substE (σ.filter (fun p => p.1 != v))).wires
@@ -335,7 +335,7 @@ values.  That environment is `sigmaEval σ env ++ env`, where the three `eval_va
 leaf certificate asks for hold definitionally. -/
 theorem confinedIn_substE {Cfg : Type} (env : VarEnv) (aenv : ArrEnv) (S : Cfg → Nat → Prop)
     (c : Cfg) (prog : Circ) (σ : List (String × GExpr))
-    (hA : AvoidsB σ (loopBinders prog)) (harr : ∀ p ∈ σ, p.2.arrSyms = [])
+    (hA : AvoidsB σ (Circ.loopBinders prog)) (harr : ∀ p ∈ σ, p.2.arrSyms = [])
     (h : confinedIn (sigmaEval σ env ++ env) aenv S c prog) :
     confinedIn env aenv S c (prog.substE σ) := by
   intro w hw

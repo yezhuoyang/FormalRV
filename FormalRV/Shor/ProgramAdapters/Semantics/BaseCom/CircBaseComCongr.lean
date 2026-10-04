@@ -170,7 +170,10 @@ theorem toBaseCom_congr {dim : Nat} (aenv : ArrEnv) :
       simp only [Circ.toBaseCom, eval_congr h aenv a, eval_congr h aenv b, eval_congr h aenv c]
   | H q => intro _ _ h off; simp only [Circ.toBaseCom, eval_congr h aenv q]
   | Rz q k => intro _ _ h off; simp only [Circ.toBaseCom, eval_congr h aenv q, eval_congr h aenv k]
-  | measure q c => intro _ _ h off; simp only [Circ.toBaseCom, eval_congr h aenv q]
+  -- ★ since 09-29 the lowering reads the RECORD wire `c` too (record-indexed `measure`), so both
+  --   index expressions transfer.
+  | measure q c =>
+      intro _ _ h off; simp only [Circ.toBaseCom, eval_congr h aenv q, eval_congr h aenv c]
   | call _ _ => intro _ _ _ _; rfl
   | prim _ _ => intro _ _ _ _; rfl
   | cif c b ih =>
@@ -304,7 +307,7 @@ matches any of them.
 ★ §3b is the same induction at an arbitrary `σ`, with the two side conditions `CircSubst.wires_substE`
 already identified as exactly the right ones — and §4 of that file proves neither is decoration:
 
-* `AvoidsB σ (loopBinders c)` — no substituted argument mentions a loop binder of the body, so
+* `AvoidsB σ (Circ.loopBinders c)` — no substituted argument mentions a loop binder of the body, so
   substitution cannot capture.  `stable_of_avoids` is what cashes it out.
 * array-freeness of the arguments — the `sigmaEval` / `aenv` mismatch.
 
@@ -327,7 +330,7 @@ open FormalRV.Shor.ProgramAdapters.CircSubst (eval_subst_sigma eval_subst_sigma_
 `toGate?`.  Since the rewiring (§1b) `toBaseCom_substE` no longer calls it — it recurses on its own
 induction hypothesis instead. -/
 theorem toGate?_substE : ∀ (c : Circ) (σ : List (String × GExpr)) (env : VarEnv) (aenv : ArrEnv),
-    AvoidsB σ (loopBinders c) → (∀ p ∈ σ, p.2.arrSyms = []) →
+    AvoidsB σ (Circ.loopBinders c) → (∀ p ∈ σ, p.2.arrSyms = []) →
     (c.substE σ).toGate? env aenv = c.toGate? (sigmaEval σ env ++ env) aenv := by
   intro c
   induction c with
@@ -359,16 +362,16 @@ theorem toGate?_substE : ∀ (c : Circ) (σ : List (String × GExpr)) (env : Var
         eval_subst_sigma σ env aenv ha]
   | seq a b iha ihb =>
       intro σ env aenv hA ha
-      have hAa : AvoidsB σ (loopBinders a) :=
+      have hAa : AvoidsB σ (Circ.loopBinders a) :=
         AvoidsB.mono hA (fun x hx => List.mem_append_left _ hx)
-      have hAb : AvoidsB σ (loopBinders b) :=
+      have hAb : AvoidsB σ (Circ.loopBinders b) :=
         AvoidsB.mono hA (fun x hx => List.mem_append_right _ hx)
       simp only [Circ.substE, Circ.toGate?, iha σ env aenv hAa ha, ihb σ env aenv hAb ha]
   | ite p a b iha ihb =>
       intro σ env aenv hA ha
-      have hAa : AvoidsB σ (loopBinders a) :=
+      have hAa : AvoidsB σ (Circ.loopBinders a) :=
         AvoidsB.mono hA (fun x hx => List.mem_append_left _ hx)
-      have hAb : AvoidsB σ (loopBinders b) :=
+      have hAb : AvoidsB σ (Circ.loopBinders b) :=
         AvoidsB.mono hA (fun x hx => List.mem_append_right _ hx)
       simp only [Circ.substE, Circ.toGate?, eval_subst_sigma_pred σ env aenv ha,
         iha σ env aenv hAa ha, ihb σ env aenv hAb ha]
@@ -376,7 +379,7 @@ theorem toGate?_substE : ∀ (c : Circ) (σ : List (String × GExpr)) (env : Var
       intro σ env aenv hA ha
       have hv : ∀ p ∈ σ, v ∉ p.2.freeVars [] :=
         fun p hp hmem => hA p hp v hmem (List.mem_cons_self ..)
-      have hAb : AvoidsB (σ.filter (fun p => p.1 != v)) (loopBinders b) :=
+      have hAb : AvoidsB (σ.filter (fun p => p.1 != v)) (Circ.loopBinders b) :=
         AvoidsB.mono (AvoidsB.filter hA _) (fun x hx => List.mem_cons_of_mem v hx)
       have haf : ∀ p ∈ σ.filter (fun p => p.1 != v), p.2.arrSyms = [] :=
         fun p hp => ha p (List.mem_of_mem_filter hp)
@@ -393,7 +396,7 @@ theorem toGate?_substE : ∀ (c : Circ) (σ : List (String × GExpr)) (env : Var
       intro σ env aenv hA ha
       have hv : ∀ p ∈ σ, v ∉ p.2.freeVars [] :=
         fun p hp hmem => hA p hp v hmem (List.mem_cons_self ..)
-      have hAb : AvoidsB (σ.filter (fun p => p.1 != v)) (loopBinders b) :=
+      have hAb : AvoidsB (σ.filter (fun p => p.1 != v)) (Circ.loopBinders b) :=
         AvoidsB.mono (AvoidsB.filter hA _) (fun x hx => List.mem_cons_of_mem v hx)
       have haf : ∀ p ∈ σ.filter (fun p => p.1 != v), p.2.arrSyms = [] :=
         fun p hp => ha p (List.mem_of_mem_filter hp)
@@ -410,7 +413,7 @@ theorem toGate?_substE : ∀ (c : Circ) (σ : List (String × GExpr)) (env : Var
       intro σ env aenv hA ha
       have hv : ∀ p ∈ σ, v ∉ p.2.freeVars [] :=
         fun p hp hmem => hA p hp v hmem (List.mem_cons_self ..)
-      have hAb : AvoidsB (σ.filter (fun p => p.1 != v)) (loopBinders b) :=
+      have hAb : AvoidsB (σ.filter (fun p => p.1 != v)) (Circ.loopBinders b) :=
         AvoidsB.mono (AvoidsB.filter hA _) (fun x hx => List.mem_cons_of_mem v hx)
       have haf : ∀ p ∈ σ.filter (fun p => p.1 != v), p.2.arrSyms = [] :=
         fun p hp => ha p (List.mem_of_mem_filter hp)
@@ -439,7 +442,7 @@ equation serve all seventeen remaining bodies — including the three loop ones,
 `toGate?` route needed hoisted bridges. -/
 theorem toBaseCom_substE {dim : Nat} (aenv : ArrEnv) :
     ∀ (c : Circ) (σ : List (String × GExpr)) (env : VarEnv) (off : Nat),
-      AvoidsB σ (loopBinders c) → (∀ p ∈ σ, p.2.arrSyms = []) →
+      AvoidsB σ (Circ.loopBinders c) → (∀ p ∈ σ, p.2.arrSyms = []) →
       (c.substE σ).toBaseCom aenv dim env off
         = c.toBaseCom aenv dim (sigmaEval σ env ++ env) off := by
   intro c
@@ -473,7 +476,7 @@ theorem toBaseCom_substE {dim : Nat} (aenv : ArrEnv) :
       intro σ env off hA ha
       have hv : ∀ p ∈ σ, v ∉ p.2.freeVars [] :=
         fun p hp hmem => hA p hp v hmem (List.mem_cons_self ..)
-      have hAb : AvoidsB (σ.filter (fun p => p.1 != v)) (loopBinders b) :=
+      have hAb : AvoidsB (σ.filter (fun p => p.1 != v)) (Circ.loopBinders b) :=
         AvoidsB.mono (AvoidsB.filter hA _) (fun x hx => List.mem_cons_of_mem v hx)
       have haf : ∀ p ∈ σ.filter (fun p => p.1 != v), p.2.arrSyms = [] :=
         fun p hp => ha p (List.mem_of_mem_filter hp)
@@ -520,24 +523,24 @@ theorem toBaseCom_substE {dim : Nat} (aenv : ArrEnv) :
         ih σ env _ hA ha]
   | ite p a b iha ihb =>
       intro σ env off hA ha
-      have hAa : AvoidsB σ (loopBinders a) :=
+      have hAa : AvoidsB σ (Circ.loopBinders a) :=
         AvoidsB.mono hA (fun x hx => List.mem_append_left _ hx)
-      have hAb : AvoidsB σ (loopBinders b) :=
+      have hAb : AvoidsB σ (Circ.loopBinders b) :=
         AvoidsB.mono hA (fun x hx => List.mem_append_right _ hx)
       simp only [Circ.substE, Circ.toBaseCom, eval_subst_sigma_pred σ env aenv ha,
         iha σ env off hAa ha, ihb σ env off hAb ha]
   | seq a b iha ihb =>
       intro σ env off hA ha
-      have hAa : AvoidsB σ (loopBinders a) :=
+      have hAa : AvoidsB σ (Circ.loopBinders a) :=
         AvoidsB.mono hA (fun x hx => List.mem_append_left _ hx)
-      have hAb : AvoidsB σ (loopBinders b) :=
+      have hAb : AvoidsB σ (Circ.loopBinders b) :=
         AvoidsB.mono hA (fun x hx => List.mem_append_right _ hx)
       simp only [Circ.substE, Circ.toBaseCom, iha σ env off hAa ha, ihb σ env off hAb ha]
   | forRange v lo hi b ih =>
       intro σ env off hA ha
       have hv : ∀ p ∈ σ, v ∉ p.2.freeVars [] :=
         fun p hp hmem => hA p hp v hmem (List.mem_cons_self ..)
-      have hAb : AvoidsB (σ.filter (fun p => p.1 != v)) (loopBinders b) :=
+      have hAb : AvoidsB (σ.filter (fun p => p.1 != v)) (Circ.loopBinders b) :=
         AvoidsB.mono (AvoidsB.filter hA _) (fun x hx => List.mem_cons_of_mem v hx)
       have haf : ∀ p ∈ σ.filter (fun p => p.1 != v), p.2.arrSyms = [] :=
         fun p hp => ha p (List.mem_of_mem_filter hp)
@@ -555,7 +558,7 @@ theorem toBaseCom_substE {dim : Nat} (aenv : ArrEnv) :
       intro σ env off hA ha
       have hv : ∀ p ∈ σ, v ∉ p.2.freeVars [] :=
         fun p hp hmem => hA p hp v hmem (List.mem_cons_self ..)
-      have hAb : AvoidsB (σ.filter (fun p => p.1 != v)) (loopBinders b) :=
+      have hAb : AvoidsB (σ.filter (fun p => p.1 != v)) (Circ.loopBinders b) :=
         AvoidsB.mono (AvoidsB.filter hA _) (fun x hx => List.mem_cons_of_mem v hx)
       have haf : ∀ p ∈ σ.filter (fun p => p.1 != v), p.2.arrSyms = [] :=
         fun p hp => ha p (List.mem_of_mem_filter hp)
@@ -573,7 +576,7 @@ theorem toBaseCom_substE {dim : Nat} (aenv : ArrEnv) :
       intro σ env off hA ha
       have hv : ∀ p ∈ σ, v ∉ p.2.freeVars [] :=
         fun p hp hmem => hA p hp v hmem (List.mem_cons_self ..)
-      have hAb : AvoidsB (σ.filter (fun p => p.1 != v)) (loopBinders b) :=
+      have hAb : AvoidsB (σ.filter (fun p => p.1 != v)) (Circ.loopBinders b) :=
         AvoidsB.mono (AvoidsB.filter hA _) (fun x hx => List.mem_cons_of_mem v hx)
       have haf : ∀ p ∈ σ.filter (fun p => p.1 != v), p.2.arrSyms = [] :=
         fun p hp => ha p (List.mem_of_mem_filter hp)
@@ -709,14 +712,27 @@ density-rail route: step the call, then reason about the body.
 
 No side conditions.  `Circ.instantiate` evaluates the arguments to LITERALS before substituting
 (`GateLang.lean:1163-1176`), which is exactly what makes it capture-safe, and §5 checks that
-numerically rather than assuming it. -/
+numerically rather than assuming it.
+
+⚠ RESTATED 2026-10-03: one hypothesis added, `hnr : ∀ d ∈ genv, isRev d.name = false` (no gadget
+NAME carries the reversal marker), as a trailing auto-parameter discharged by `decide` on a concrete
+library.  `Circ.instantiate` now looks up `dropRev n` and reverses the body when `isRev n`, so for a
+gadget literally NAMED `!rev!g` the old statement is false; `CircSyntax.instantiate_call` carries the
+matching `isRev n = false`, which is derived here from `hd` and `hnr`.  `!` is not a surface
+identifier character, so every parsed library satisfies `hnr`.  Stated at the ENVIRONMENT, not at
+`n`, so a caller quantifying over `n` (e.g. `CallFactorsLower.frozen_call_lowers`) still needs no
+per-name argument. -/
 theorem beta_call_instantiate_toBaseCom {dim : Nat} {genv : GadgetEnv} {n : String}
     {args : List GExpr} {d : GadgetDef} (hd : genv.find n = some d)
-    (aenv : ArrEnv) (env : VarEnv) (off : Nat) :
+    (aenv : ArrEnv) (env : VarEnv) (off : Nat)
+    (hnr : ∀ d ∈ genv, isRev d.name = false := by set_option maxRecDepth 100000 in decide) :
     (Circ.instantiate genv aenv 1 env (Circ.call n args MapExpr.idM)).toBaseCom aenv dim env off
       = d.body.toBaseCom aenv dim
           ((d.params.zip (args.map (fun e => e.eval env aenv))) ++ env) off := by
-  rw [FormalRV.Contract.CircIR.instantiate_call genv aenv 0 env n args d hd,
+  have hn : isRev n = false := by
+    obtain ⟨hmem, hname⟩ := FormalRV.Descent.CallInv.find_spec hd
+    rw [← hname]; exact hnr d hmem
+  rw [FormalRV.Contract.CircIR.instantiate_call genv aenv 0 env n args d hd hn,
     FormalRV.Contract.CircIR.instantiate_zero, zip_map_litSub env aenv,
     toBaseCom_substE_litSub]
 
