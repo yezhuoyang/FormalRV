@@ -26,6 +26,10 @@ let rec map_statements f = function
   | Stmt s -> Stmt(f s) | Seq(a,b)->Seq(map_statements f a,map_statements f b)
   | ForRange(v,l,h,b)->ForRange(v,l,h,map_statements f b)
   | Guard(g,b)->Guard(g,map_statements f b) | p->p
+(* The .qec stage is printed as prepare_qec prints it; R2 and the .sysprog printer run under
+   the canonical spelling, as qec_sys enables it. *)
+let canon f = Canon_emit.enable (); Fun.protect ~finally:Canon_emit.disable f
+
 let () =
   let result=Rules1.compile ~layout Code.steane source in
   check "no dropped operations" (result.refusals=[] && drops_lost result.drops=0 && result.unresolved=[]);
@@ -42,8 +46,8 @@ let () =
   check "weighted parent checks: (6+24)*5" (List.exists(function
     | Extract(Lit 5,Some s)->fold(Sub(s.edst.hi,s.edst.lo))=Lit 150 | _->false) (statements parsed.body));
   let fields=Machine_decl.required_of_text machine_text in
-  let sys=Rules2.compile ~m:(Rules2.machine_of_kvs fields) ~mkvs:fields
-    ~contracts:(System_contracts.of_text spec_text) Code.steane parsed in
+  let sys=canon(fun()->Rules2.compile ~m:(Rules2.machine_of_kvs fields) ~mkvs:fields
+    ~contracts:(System_contracts.of_text spec_text) Code.steane parsed) in
   check "system data bound retains both widths" (sys.Sys_ast.ftotals.t_data=Lit 39);
   check "both extraction circuits are emitted" (List.for_all(fun name ->
     List.exists(fun g->g.Sys_ast.gname=name) sys.gadgets) ["surfaceRound__Steane";"surfaceRound__Surface"]);
@@ -80,14 +84,14 @@ let () =
   check "retained fixed-layout gadget compiles" (calls.refusals=[] && calls.unresolved=[]);
   let calls_qec=Qec_text_input.parse(Qec_print.render calls.file) in
   let calls_spec=spec_text ^ "spec joint:\n  resource { qubits: 2000 total, runtime: 1000000000 ns, gates: 8 total, factories: 1 total, decoders: 4 total, classical_data_bandwidth: 10000 bits/us, qubit_routing_bandwidth: 10000 qubits/us, ancilla_bandwidth: 10000 qubits/us }\n" in
-  let calls_sys=Rules2.compile ~m:(Rules2.machine_of_kvs fields) ~mkvs:fields
-    ~contracts:(System_contracts.of_text calls_spec) Code.steane calls_qec in
+  let calls_sys=canon(fun()->Rules2.compile ~m:(Rules2.machine_of_kvs fields) ~mkvs:fields
+    ~contracts:(System_contracts.of_text calls_spec) Code.steane calls_qec) in
   check "retained calls keep the full physical width" (calls_sys.ftotals.t_data=Lit 39);
   let y_text="code steane d=3\nprogram[q: 3, c: 1]:\n  prepare |Y+> -> anc[0]\n  measure Z data[2] Y anc[0] -> c[0]\n" in
   let y=Rules1.compile ~layout Code.steane (Qppm_parse.parse_file y_text) in
   let y_qec=Qec_text_input.parse(Qec_print.render y.file) in
-  let y_sys=Rules2.compile ~m:(Rules2.machine_of_kvs fields) ~mkvs:fields
-    ~contracts:(System_contracts.of_text spec_text) Code.steane y_qec in
+  let y_sys=canon(fun()->Rules2.compile ~m:(Rules2.machine_of_kvs fields) ~mkvs:fields
+    ~contracts:(System_contracts.of_text spec_text) Code.steane y_qec) in
   rejected "generated helper names cannot be shadowed" (fun()->
     let g={gname="surfaceRound__Steane";gformals=parsed.prog_formals;
       gbody=Skip;gtotals=parsed.ftotals} in
@@ -103,8 +107,8 @@ let () =
       | _->false) (statements packed_qec.body));
   let packed_spec=spec_for
     ["surfaceRound__LP2";"surfaceRound__FiveQubit";"surfaceRoundLogicalAncilla__Steane"] in
-  let packed_sys=Rules2.compile ~m:(Rules2.machine_of_kvs fields) ~mkvs:fields
-    ~contracts:(System_contracts.of_text packed_spec) Code.steane packed_qec in
+  let packed_sys=canon(fun()->Rules2.compile ~m:(Rules2.machine_of_kvs fields) ~mkvs:fields
+    ~contracts:(System_contracts.of_text packed_spec) Code.steane packed_qec) in
   check "packed and non-CSS families keep their actual physical widths"
     (packed_sys.ftotals.t_data=Lit 11);
   let same=Rules1.compile ~layout:(Code_layout.parse ~declared:[]
@@ -307,16 +311,16 @@ let () =
     let path suffix=Filename.concat Sys.argv.(1) ("mixed" ^ suffix) in
     List.iter(fun(suffix,contents)->Artifact_io.write_file (path suffix) contents)
       [".qppm",source_text;".layout",layout_text;".qec",text;
-       ".machine",machine_text;".sysspec",spec_text;".sysprog",Sys_ast.render sys];
+       ".machine",machine_text;".sysspec",spec_text;".sysprog",canon(fun()->Sys_ast.render sys)];
     List.iter(fun(name,qppm,qec,spec,sys)->
       List.iter(fun(ext,contents)->Artifact_io.write_file
         (Filename.concat Sys.argv.(1) (name ^ ext)) contents)
         [".qppm",qppm;".qec",Qec_print.render qec;".layout",layout_text;
-         ".machine",machine_text;".sysspec",spec;".sysprog",Sys_ast.render sys])
+         ".machine",machine_text;".sysspec",spec;".sysprog",canon(fun()->Sys_ast.render sys)])
       ["calls",calls_text,calls_qec,calls_spec,calls_sys;"prepared",y_text,y_qec,spec_text,y_sys]
     ; List.iter(fun(ext,contents)->Artifact_io.write_file
         (Filename.concat Sys.argv.(1) ("packed" ^ ext)) contents)
         [".qppm",packed_text;".qec",Qec_print.render packed_qec;".layout",packed_layout_text;
-         ".machine",machine_text;".sysspec",packed_spec;".sysprog",Sys_ast.render packed_sys]
+         ".machine",machine_text;".sysspec",packed_spec;".sysprog",canon(fun()->Sys_ast.render packed_sys)]
   end;
   Printf.printf "Multi-code layout: PPM -> typed QEC -> SysProg; mixed widths/checks/distances, packed/non-CSS and same-code families, loops, conditional frames, retained calls, encoded preparation, chain = R1 on literal layouts, symbolic ranges with placed calls and %d refusal controls passed\n" !rejection_count

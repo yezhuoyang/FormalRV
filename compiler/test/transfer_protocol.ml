@@ -19,6 +19,10 @@ let spec_for ~qubits ~runtime names =
     "spec %s:\n  resource { qubits: %d total, runtime: %d ns, gates: 8 total, factories: 1 total, decoders: 4 total, classical_data_bandwidth: 10000 bits/us, qubit_routing_bandwidth: 10000 qubits/us, ancilla_bandwidth: 10000 qubits/us }\n"
     name qubits runtime) names)
 
+(* The .qec stage is printed as prepare_qec prints it; R2 and the .sysprog printer run under
+   the canonical spelling, as qec_sys enables it. *)
+let canon f = Canon_emit.enable (); Fun.protect ~finally:Canon_emit.disable f
+
 let compile_case ?output name source_text layout_text =
   let source=Qppm_parse.parse_file source_text in
   let layout=Code_layout.parse ~declared:source.codes_decl layout_text in
@@ -34,14 +38,14 @@ let compile_case ?output name source_text layout_text =
     ["surfaceRoundLogicalAncilla__" ^ aux.name] @ List.map(fun g->g.gname) source.gadgets in
   let spec=spec_for ~qubits:2000 ~runtime:1000000000 names in
   let fields=Machine_decl.required_of_text machine_text in
-  let sys=Rules2.compile ~m:(Rules2.machine_of_kvs fields) ~mkvs:fields
-    ~contracts:(System_contracts.of_text spec) aux qec in
+  let sys=canon(fun()->Rules2.compile ~m:(Rules2.machine_of_kvs fields) ~mkvs:fields
+    ~contracts:(System_contracts.of_text spec) aux qec) in
   check "both data families retain physical storage"
     (sys.Sys_ast.ftotals.t_data=Qec_families.physical_width(Qec_families.admit qec));
   Option.iter(fun directory->List.iter(fun(extension,text)->Artifact_io.write_file
     (Filename.concat directory (name ^ extension)) text)
     [".qppm",source_text;".layout",layout_text;".qec",qec_text;
-     ".machine",machine_text;".sysspec",spec;".sysprog",Sys_ast.render sys]) output
+     ".machine",machine_text;".sysspec",spec;".sysprog",canon(fun()->Sys_ast.render sys)]) output
 
 let () =
   let authored_path,output=match Array.to_list Sys.argv with
