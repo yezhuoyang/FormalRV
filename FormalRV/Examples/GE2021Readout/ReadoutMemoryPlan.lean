@@ -1,6 +1,6 @@
 import FormalRV.Examples.GE2021Readout.ReadoutSourceLayout
-import FormalRV.QParamSpecSys.SourceActionProjection
-import FormalRV.QParamSpecSys.CompositeScope
+import FormalRV.QParamSpecSys.SourceAssembly.SourceActionProjection
+import FormalRV.QParamSpecSys.CallContracts.CompositeScope
 
 /-! Compact caller actions, with every summary bound to its saved implementation. This is
 the exact input for the remaining readout memory composition, not a successful execution

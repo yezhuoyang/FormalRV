@@ -1,5 +1,5 @@
-import FormalRV.Compile.SymbolicFamilySelector
-import FormalRV.Compile.ScopedSequenceRecords
+import FormalRV.Compile.Lowering.Records.SymbolicFamilySelector
+import FormalRV.Compile.Lowering.Scoped.ScopedSequenceRecords
 import FormalRV.Examples.CompilerExport.AffineLoopRecords
 
 /-! Generated symbolic selection for the actual strided producer/consumer example. The proof

@@ -1,7 +1,7 @@
 import FormalRV.Descent.Passes.ObsCapsule
-import FormalRV.QParamSpecPPM.ScopedCheckedRun
-import FormalRV.QParamSpecPPM.RunCertificateProducer
-import FormalRV.QParamSpecPPM.SingleZMeasurement
+import FormalRV.QParamSpecPPM.ScopedPackets.ScopedCheckedRun
+import FormalRV.QParamSpecPPM.PrimitiveRuns.RunCertificateProducer
+import FormalRV.QParamSpecPPM.ScopedPackets.SingleZMeasurement
 
 /-!
 # The exact leaves are observable capsules

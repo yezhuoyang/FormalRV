@@ -1,5 +1,5 @@
 import FormalRV.Examples.Grover.CZOccurrences
-import FormalRV.QParamSpecPPM.PrimitiveRunRegion
+import FormalRV.QParamSpecPPM.PrimitiveRuns.PrimitiveRunRegion
 
 set_option autoImplicit false
 

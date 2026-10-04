@@ -1,9 +1,9 @@
-import FormalRV.Compile.SystemGuardTransfers
-import FormalRV.Compile.SystemWrapperScope
-import FormalRV.Compile.SystemPhysicalSuccess
-import FormalRV.Compile.SystemDecode
+import FormalRV.Compile.System.Physical.SystemGuardTransfers
+import FormalRV.Compile.System.Protocol.SystemWrapperScope
+import FormalRV.Compile.System.Physical.SystemPhysicalSuccess
+import FormalRV.Compile.System.Physical.SystemDecode
 import FormalRV.Examples.GuardOverlap.symbolic_slow_source
-import FormalRV.QParamSpecSys.ResourceCertificateCommand
+import FormalRV.QParamSpecSys.Commands.ResourceCertificateCommand
 
 /-! Overlapping selector groups with a caller-dependent base and two machine profiles.
 The source predicate theorem is symbolic; the printed resource bounds use witness b = 1. -/

@@ -1,5 +1,5 @@
 import FormalRV.Examples.GE2021Round.LeafProtocol
-import FormalRV.QParamSpecSys.PublicRoutingFromProtocol
+import FormalRV.QParamSpecSys.Public.PublicRoutingFromProtocol
 
 /-! The distance-27 leaf establishes all routes inside its own call. Reuse the saved
 protocol derivation and order theorem without replaying or sorting its 6,084 instructions. -/

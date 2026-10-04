@@ -1,6 +1,6 @@
 import FormalRV.Descent.Passes.Allocation
-import FormalRV.QParamSpecPPM.NamedTAllocation
-import FormalRV.QParamSpecPPM.PrimitiveRunCertificate
+import FormalRV.QParamSpecPPM.AllocatorTransport.NamedTAllocation
+import FormalRV.QParamSpecPPM.PrimitiveRuns.PrimitiveRunCertificate
 
 /-!
 # Channel semantics of the pass chain — the template leaves

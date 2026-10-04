@@ -1,4 +1,4 @@
-import FormalRV.Compile.ExtractionCursorSSA
+import FormalRV.Compile.Extraction.ExtractionCursorSSA
 import FormalRV.Examples.ExtractionSequence.Three
 import FormalRV.Examples.ExtractionSequence.Traffic
 import FormalRV.Examples.ExtractionSequence.NestedSteane

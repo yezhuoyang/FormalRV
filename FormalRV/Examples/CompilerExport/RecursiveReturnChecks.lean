@@ -1,8 +1,8 @@
-import FormalRV.Compile.RecursiveReturnHistory
-import FormalRV.Compile.RecursiveRecordSelector
-import FormalRV.Compile.RecursiveCallReturn
-import FormalRV.Compile.ArtifactRead
-import FormalRV.Compile.ArtifactText
+import FormalRV.Compile.Lowering.Scoped.RecursiveReturnHistory
+import FormalRV.Compile.Lowering.Scoped.RecursiveRecordSelector
+import FormalRV.Compile.Lowering.Scoped.RecursiveCallReturn
+import FormalRV.Compile.Artifact.ArtifactRead
+import FormalRV.Compile.Artifact.ArtifactText
 import FormalRV.Examples.CompilerExport.RecursivePortPreservationChecks
 
 /-! Native recursive-return barriers use the effects of the actual parsed example.

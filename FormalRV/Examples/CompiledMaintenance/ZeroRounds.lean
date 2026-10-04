@@ -1,5 +1,5 @@
-import FormalRV.QParamSpecSys.ResourceCertificateCommand
-import FormalRV.QParamSpecSys.ParameterScope
+import FormalRV.QParamSpecSys.Commands.ResourceCertificateCommand
+import FormalRV.QParamSpecSys.Materialize.ParameterScope
 
 namespace FormalRV.Examples.CompiledMaintenance.ZeroRounds
 open QParamSpecSys

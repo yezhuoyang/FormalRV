@@ -1,6 +1,6 @@
 import FormalRV.Examples.MixedSystemCalls.IdentityProofs
 import FormalRV.Examples.MixedSystemCalls.BoundaryPlan
-import FormalRV.QParamSpecSys.NestedOrderingTransport
+import FormalRV.QParamSpecSys.SourceAssembly.NestedOrderingTransport
 
 /-! Source actions, rather than pre-sorted events, drive certificate transport. The second
 example isolates the release/return/caller tie; complete text admission remains an

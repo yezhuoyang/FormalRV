@@ -1,6 +1,6 @@
 import FormalRV.Examples.CallStorage.Proofs
-import FormalRV.QParamSpecSys.SourceServicesClock
-import FormalRV.QParamSpecSys.SourceCompletionTransport
+import FormalRV.QParamSpecSys.CallContracts.SourceServicesClock
+import FormalRV.QParamSpecSys.SourceAssembly.SourceCompletionTransport
 
 /-! Saved nested-source and private-return examples exercise the same clock rule used by loops.
 The returned ancilla and magic-state leases retain their exact readiness times after any shift.

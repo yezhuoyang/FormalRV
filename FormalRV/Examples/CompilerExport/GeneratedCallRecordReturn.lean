@@ -1,5 +1,5 @@
-import FormalRV.Compile.LinkedCallRecordReturn
-import FormalRV.Compile.RecursiveRecordCompiler
+import FormalRV.Compile.Lowering.RecordCompiler.LinkedCallRecordReturn
+import FormalRV.Compile.Lowering.RecordCompiler.RecursiveRecordCompiler
 import FormalRV.Examples.CompilerExport.ScopedLoopExit
 import FormalRV.Examples.CompilerExport.DescendingNestedFixture
 

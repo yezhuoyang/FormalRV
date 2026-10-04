@@ -1,4 +1,4 @@
-import FormalRV.QParamSpecSys.CompletionAssembly
+import FormalRV.QParamSpecSys.SourceChecks.CompletionAssembly
 import FormalRV.Examples.ScalableResourceBounds.Parallel
 
 /-! The assembler closes the original completion certificate, including nested

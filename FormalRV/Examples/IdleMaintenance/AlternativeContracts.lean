@@ -1,5 +1,5 @@
-import FormalRV.QParamSpecSys.AlternativeServices
-import FormalRV.QParamSpecSys.CallMemory
+import FormalRV.QParamSpecSys.Services.AlternativeServices
+import FormalRV.QParamSpecSys.CallMemory.CallMemory
 import FormalRV.Examples.IdleMaintenance.AtomicDecodeOptimal
 
 /-! Two actual compiler schedules implement one opaque service interface. The alternative

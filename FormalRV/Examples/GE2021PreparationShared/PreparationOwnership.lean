@@ -1,5 +1,5 @@
 import FormalRV.Examples.GE2021PreparationShared.PreparationProtocolSource
-import FormalRV.QParamSpecSys.PrimitiveOwnershipPrefix
+import FormalRV.QParamSpecSys.SourceAssembly.PrimitiveOwnershipPrefix
 
 /-! Whole-call exclusion for the actual nested maintenance source. Each call owns
 its complete interval. The two loops use arithmetic on indices, not enumerated

@@ -1,4 +1,4 @@
-import FormalRV.Compile.NativeLocalContracts
+import FormalRV.Compile.NativePlan.NativeLocalContracts
 import FormalRV.Examples.LocalProtocols.Collision
 import FormalRV.Examples.LocalProtocols.LP2
 import FormalRV.Examples.EmittedExtraction.Nested

@@ -1,5 +1,5 @@
 import FormalRV.Examples.GE2021Readout.CallerRecordBounds
-import FormalRV.QParamSpecSys.ProtocolRecordClosure
+import FormalRV.QParamSpecSys.Decode.ProtocolRecordClosure
 
 /-! Finish the actual caller protocol from compact record postconditions. Both decoders,
 the fresh final measurement and the two releases use the canonical protocol interpreter. -/

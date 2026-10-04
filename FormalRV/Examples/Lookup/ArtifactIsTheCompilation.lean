@@ -24,7 +24,7 @@
   defect that refuted two of these equations — is in `FormalRV/Examples/README.md`.
 -/
 
-import FormalRV.QParamSpecPPM.PPMCompileNorm
+import FormalRV.QParamSpecPPM.Surface.PPMCompileNorm
 import FormalRV.QParamPPM.CallArgs
 open FormalRV.QParamSpec
 

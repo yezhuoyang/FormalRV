@@ -1,6 +1,6 @@
-import FormalRV.QParamSpecSys.GuardedNamedInterface
-import FormalRV.QParamSpecSys.DeclaredOperationLowerBounds
-import FormalRV.Compile.SystemGuardRead
+import FormalRV.QParamSpecSys.Guarded.GuardedNamedInterface
+import FormalRV.QParamSpecSys.Commands.DeclaredOperationLowerBounds
+import FormalRV.Compile.System.Physical.SystemGuardRead
 
 /-! Read both authored machines and infer fixed guarded interfaces from the actual gadget
 table and lexical scopes. Potential inventory supplies identities and historical SSA only;

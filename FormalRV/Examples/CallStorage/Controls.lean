@@ -1,4 +1,4 @@
-import FormalRV.QParamSpecSys.ResourceCertificateCommand
+import FormalRV.QParamSpecSys.Commands.ResourceCertificateCommand
 
 namespace FormalRV.Examples.CallStorage.Controls
 open QParamSpecSys FormalRV.System.SysProg FormalRV.QParamSys.Parser

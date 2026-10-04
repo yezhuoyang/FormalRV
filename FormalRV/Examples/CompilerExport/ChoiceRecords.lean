@@ -1,5 +1,5 @@
-import FormalRV.Compile.ChoiceLowering
-import FormalRV.Compile.FileFuel
+import FormalRV.Compile.Lowering.Walk.ChoiceLowering
+import FormalRV.Compile.FileCertificate.FileFuel
 import FormalRV.Examples.CompilerExport.ChoiceRecordsFixture
 
 /-! An actual exported choice with old bindings, guarded overwrites in both arms, and a

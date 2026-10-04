@@ -1,5 +1,5 @@
-import FormalRV.QParamSpecPPM.CXCompilerResources
-import FormalRV.QParamSpecPPM.ExactLoop
+import FormalRV.QParamSpecPPM.Capsules.CXCompilerResources
+import FormalRV.QParamSpecPPM.Certificates.ExactLoop
 import FormalRV.Examples.Primer.Proof
 
 /-! A parametric certificate for the source DJ oracle, assembled from the checked conditional

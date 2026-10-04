@@ -1,9 +1,9 @@
 import FormalRV.Audit.Gidney2025.Semantic.Compilation.ArtifactMeetsSpecCT
 import FormalRV.Audit.Gidney2025.Semantic.Compilation.EndToEnd
-import FormalRV.QParamSpecPPM.TraceNormSurface
+import FormalRV.QParamSpecPPM.Surface.TraceNormSurface
 import FormalRV.Descent.Passes.BitReadoutBudget
 import FormalRV.Descent.Passes.CliffordTDepth
-import FormalRV.QParamSpecPPM.NoiseSurface
+import FormalRV.QParamSpecPPM.Surface.NoiseSurface
 import FormalRV.Descent.Passes.LocatedAdmit
 
 /-!

@@ -1,4 +1,4 @@
-import FormalRV.Compile.LocalLoweringScope
+import FormalRV.Compile.Lowering.Walk.LocalLoweringScope
 import FormalRV.Examples.CompilerExport.LocalSequence
 
 /-! Construct complete structural checks for the local reference output of a real parsed

@@ -1,6 +1,6 @@
 import FormalRV.Examples.GuardedNamedPorts.RegistryResources
-import FormalRV.QParamSpecSys.GuardedNamedClock
-import FormalRV.QParamSpecSys.ClockInstructionInvariants
+import FormalRV.QParamSpecSys.Guarded.GuardedNamedClock
+import FormalRV.QParamSpecSys.Closed.ClockInstructionInvariants
 
 /-! Reuse saved local proofs for every later epoch on the two authored machines. Two actual
 delayed files also bind the shifted call to the ordinary source planner. This module proves

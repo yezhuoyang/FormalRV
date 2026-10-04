@@ -1,5 +1,5 @@
 import FormalRV.Examples.GE2021Round.RepetitionServices
-import FormalRV.QParamSpecSys.ServiceWorkTransport
+import FormalRV.QParamSpecSys.LowerBounds.ServiceWorkTransport
 
 /-! A complete physical resource certificate for every positive number of real extraction
 rounds followed by one sized decoder. The construction composes saved local proofs. Source

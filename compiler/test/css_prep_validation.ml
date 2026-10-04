@@ -12,7 +12,7 @@ let proof_exports directory =
   List.iter (fun (name,code) ->
     let buf=Buffer.create 4096 in
     let line s=Buffer.add_string buf (s ^ "\n") in
-    line "import FormalRV.Compile.EncoderCodeContract";
+    line "import FormalRV.Compile.System.Physical.EncoderCodeContract";
     line ("namespace FormalRV.Examples.EncoderWords." ^ name);
     line "open FormalRV.Compile FormalRV.QParamQEC.Syntax SignedEncoderTableau";
     line "set_option maxRecDepth 100000";

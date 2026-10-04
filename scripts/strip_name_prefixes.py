@@ -140,7 +140,7 @@ PRE_PATCHES = {
          `DJ` pipeline of the same subject. *)
       "FormalRV/Examples/" ^ subject_of nm ^ "/" ^ nm ^ ".prog"'''),
     ],
-    'FormalRV/QParamSpecPPM/SourceSpecs.lean': [
+    'FormalRV/QParamSpecPPM/Surface/SourceSpecs.lean': [
         ('  if nm.startsWith "ex_" then (nm.drop 3).toString\n',
          '  if nm.endsWith "Legacy" then (nm.dropEnd 6).toString\n'),
         ('  else if nm.startsWith "ex_" then s!"FormalRV/Examples/{nm.drop 3}/{nm.drop 3}.prog"\n',

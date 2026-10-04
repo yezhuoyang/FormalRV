@@ -1,4 +1,4 @@
-import FormalRV.Compile.CodeRankCertificate
+import FormalRV.Compile.Code.CodeRankCertificate
 
 /-! Rank certificates are checked against actual code supports, including redundant and Y rows. -/
 

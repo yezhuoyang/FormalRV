@@ -1,7 +1,7 @@
 import FormalRV.Examples.Grover.ProgramNumeric
 import FormalRV.Examples.Grover.ProgramSource
 import FormalRV.Examples.Grover.MCZRegion
-import FormalRV.QParamSpecPPM.HRegionCapsules
+import FormalRV.QParamSpecPPM.Regions.HRegionCapsules
 
 /-! The complete Grover compiler proof: local exact gate capsules compose through
 both multi-control arms, both iteration loops, and the final recorded readout. -/

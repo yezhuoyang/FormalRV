@@ -1,4 +1,4 @@
-import FormalRV.QParamSpecSys.LifetimeSelectionAssembly
+import FormalRV.QParamSpecSys.CallExecution.LifetimeSelectionAssembly
 import FormalRV.Examples.ScalableLifetimeSelection.ResidentInput
 
 /-! Each bounded local proof keeps the 100 resident qubits charged without replaying their leases.

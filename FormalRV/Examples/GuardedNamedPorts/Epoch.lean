@@ -1,5 +1,5 @@
 import FormalRV.Examples.GuardedNamedPorts.Clock
-import FormalRV.QParamSpecSys.GuardedEpochRegistry
+import FormalRV.QParamSpecSys.Guarded.GuardedEpochRegistry
 
 /-! Reuse the complete saved recursive family on the actual delayed source files.
 Caller memory and service admission also transport to every later uniform epoch. This

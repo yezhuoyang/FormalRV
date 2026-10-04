@@ -1,5 +1,5 @@
-import FormalRV.QParamSpecSys.ResourceCertificateCommand
-import FormalRV.QParamSpecSys.ProgramCompletion
+import FormalRV.QParamSpecSys.Commands.ResourceCertificateCommand
+import FormalRV.QParamSpecSys.SourceChecks.ProgramCompletion
 
 namespace FormalRV.Examples.CallCompletion
 open QParamSpecSys SourceCompletion FormalRV.System.SysProg

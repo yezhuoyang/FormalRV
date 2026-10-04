@@ -1,4 +1,4 @@
-import FormalRV.QParamSpecSys.PreparedCallAssembly
+import FormalRV.QParamSpecSys.CallContracts.PreparedCallAssembly
 import FormalRV.Examples.GadgetServices.ResolvedBatch
 import FormalRV.Examples.GadgetServices.ResolvedBatchFile
 import FormalRV.Examples.GadgetServices.BatchSummary

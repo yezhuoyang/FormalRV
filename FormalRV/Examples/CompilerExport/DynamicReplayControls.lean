@@ -1,5 +1,5 @@
-import FormalRV.Compile.DynamicReplaySimulation
-import FormalRV.Compile.SignedDelivery
+import FormalRV.Compile.Execution.DynamicReplaySimulation
+import FormalRV.Compile.Register.SignedDelivery
 import FormalRV.Examples.CompilerExport.DynamicPreparationControls
 import FormalRV.Examples.CompilerExport.LogicalEncoderCoverageControls
 

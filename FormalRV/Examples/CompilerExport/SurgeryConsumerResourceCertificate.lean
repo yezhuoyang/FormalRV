@@ -1,4 +1,4 @@
-import FormalRV.QParamSpecSys.StructuredResources
+import FormalRV.QParamSpecSys.Certificate.StructuredResources
 
 /-!
 The complete actual R2 Steane surgery and conditional-frame trace, checked by the existing

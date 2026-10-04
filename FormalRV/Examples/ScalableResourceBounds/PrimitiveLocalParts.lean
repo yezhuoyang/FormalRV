@@ -1,5 +1,5 @@
-import FormalRV.QParamSpecSys.PrimitiveLocalAssembly
-import FormalRV.QParamSpecSys.DeclaredOperationLowerBounds
+import FormalRV.QParamSpecSys.SourceAssembly.PrimitiveLocalAssembly
+import FormalRV.QParamSpecSys.Commands.DeclaredOperationLowerBounds
 
 /-! One local execution supplies storage and memory, including release of both private ancillas.
 The original whole-program checker also admits this source with its authored upper and lower

@@ -1,7 +1,7 @@
-import FormalRV.QParamSpecSys.ParametricCallResources
-import FormalRV.QParamSpecSys.ParametricCallCompletion
-import FormalRV.QParamSpecSys.DeclaredOperationLowerBounds
-import FormalRV.QParamSpecSys.WholeTraceSSA
+import FormalRV.QParamSpecSys.Parametric.ParametricCallResources
+import FormalRV.QParamSpecSys.Parametric.ParametricCallCompletion
+import FormalRV.QParamSpecSys.Commands.DeclaredOperationLowerBounds
+import FormalRV.QParamSpecSys.SSA.WholeTraceSSA
 
 /-! Actual files with n=0 globally, n=1 and n=3 at the two outer calls, and n=i+1
 inside each outer loop. Per-call times and gate reservations vary. Mixed caller readout and

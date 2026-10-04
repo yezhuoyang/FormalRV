@@ -1,4 +1,4 @@
-import FormalRV.Compile.NativePlanPortBounds
+import FormalRV.Compile.NativePlan.NativePlanPortBounds
 import FormalRV.QParamQEC.Syntax
 
 /- Generated from the actual OCaml source and target ASTs.

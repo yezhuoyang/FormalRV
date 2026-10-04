@@ -1,5 +1,5 @@
 import FormalRV.Examples.EncoderPhase.SplitAllocation
-import FormalRV.Compile.SystemInterleavedPlan
+import FormalRV.Compile.System.Physical.SystemInterleavedPlan
 
 /-! The check allocation occurs after carrier gates in the original parsed listing. A checked
 mixed plan reconstructs its live state without moving any service window. -/

@@ -1,4 +1,4 @@
-import FormalRV.Compile.ExactCodeEncoder
+import FormalRV.Compile.Code.ExactCodeEncoder
 import FormalRV.Examples.SignedExtraction.Maintenance
 import Mathlib.LinearAlgebra.Matrix.PosDef
 

@@ -1,5 +1,5 @@
 import FormalRV.Examples.AllocationExtents.Resources
-import FormalRV.QParamSpecSys.ProgramResourceBounds
+import FormalRV.QParamSpecSys.Certificate.ProgramResourceBounds
 
 namespace FormalRV.Examples.AllocationExtents
 open FormalRV.QParamSpecSys FormalRV.System.SysProg

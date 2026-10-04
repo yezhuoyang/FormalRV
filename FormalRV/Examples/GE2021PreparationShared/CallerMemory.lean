@@ -1,7 +1,7 @@
 import FormalRV.Examples.GE2021PreparationShared.RelocatedCall
-import FormalRV.QParamSpecSys.ReturningCallBoundary
-import FormalRV.QParamSpecSys.OwnedUseRule
-import FormalRV.QParamSpecSys.OwnedReleaseRule
+import FormalRV.QParamSpecSys.CallExecution.ReturningCallBoundary
+import FormalRV.QParamSpecSys.CallExecution.OwnedUseRule
+import FormalRV.QParamSpecSys.CallExecution.OwnedReleaseRule
 
 /-! Caller ownership is proved from the public preparation contract. Each invocation
 contributes one opaque action, independently of its implementation size. -/

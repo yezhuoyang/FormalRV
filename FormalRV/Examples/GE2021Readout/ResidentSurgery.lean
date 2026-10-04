@@ -1,6 +1,6 @@
 import FormalRV.Examples.GE2021Readout.PreparationSurgeryResources
-import FormalRV.QParamSpecSys.ReadyPortExecution
-import FormalRV.QParamSpecSys.ExecutionFootprints
+import FormalRV.QParamSpecSys.CallExecution.ReadyPortExecution
+import FormalRV.QParamSpecSys.CallExecution.ExecutionFootprints
 
 /-! The readout prefix with every resident data qubit counted. The 27-qubit local proof is
 framed once for any number of untouched data qubits; no surgery round is replayed. -/

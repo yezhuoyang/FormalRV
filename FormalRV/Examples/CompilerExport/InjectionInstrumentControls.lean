@@ -1,4 +1,4 @@
-import FormalRV.Compile.CertifiedInjectionInstrument
+import FormalRV.Compile.Injection.CertifiedInjectionInstrument
 import FormalRV.Examples.CompilerExport.DataDiscardControls
 import FormalRV.Examples.CompilerExport.InjectionAxisCertificate
 

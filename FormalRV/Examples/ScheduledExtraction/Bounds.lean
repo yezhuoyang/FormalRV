@@ -1,6 +1,6 @@
 import FormalRV.Examples.ScheduledExtraction.lp2_parallel
 import FormalRV.Examples.ScheduledExtraction.lp2_serial
-import FormalRV.QParamSpecSys.PersistentFootprint
+import FormalRV.QParamSpecSys.LowerBounds.PersistentFootprint
 
 /-! Lower bounds use compulsory primitive work and the candidate machine, never gadget spans
 or the chosen schedule's timestamps. They are intentionally not claims of optimality.

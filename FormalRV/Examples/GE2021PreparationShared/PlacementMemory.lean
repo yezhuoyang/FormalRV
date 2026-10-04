@@ -1,7 +1,7 @@
 import FormalRV.Examples.GE2021PreparationShared.PlacementContract
 import FormalRV.Examples.GE2021PreparationShared.AncillaBoundary
-import FormalRV.QParamSpecSys.CallSummaryCoordinates
-import FormalRV.QParamSpecSys.WholeAllocationRelease
+import FormalRV.QParamSpecSys.CallContracts.CallSummaryCoordinates
+import FormalRV.QParamSpecSys.CallMemory.WholeAllocationRelease
 
 /-! A compact ownership boundary for every placement of the actual preparation extraction.
 The private names and borrowed names may share the ancilla register, but never overlap.

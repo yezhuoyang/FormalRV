@@ -1,6 +1,6 @@
 import FormalRV.Examples.GE2021Preparation.Work
 import FormalRV.Examples.GE2021Preparation.ReleaseFloor
-import FormalRV.QParamSpecSys.DeclaredLowerBounds
+import FormalRV.QParamSpecSys.Commands.DeclaredLowerBounds
 
 /-! Authored lower bounds for every independently admitted retiming of the entire preparation.
 All six capacity parameters remain explicit; the strongest service floor on the fixed machine

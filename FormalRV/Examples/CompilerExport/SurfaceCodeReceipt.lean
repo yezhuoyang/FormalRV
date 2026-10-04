@@ -1,7 +1,7 @@
-import FormalRV.Compile.FastCertifiedCodeBlock
-import FormalRV.Compile.CodeSelection
-import FormalRV.Compile.ArtifactRead
-import FormalRV.Compile.ArtifactText
+import FormalRV.Compile.CodeBlock.FastCertifiedCodeBlock
+import FormalRV.Compile.Code.CodeSelection
+import FormalRV.Compile.Artifact.ArtifactRead
+import FormalRV.Compile.Artifact.ArtifactText
 import FormalRV.Compile.Passes.EncodingInstance
 
 /-!

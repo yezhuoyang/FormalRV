@@ -1,5 +1,5 @@
 import FormalRV.Examples.CompilerExport.ExtractionFaultFixture
-import FormalRV.Compile.CodeInterpretation
+import FormalRV.Compile.Code.CodeInterpretation
 import FormalRV.PPM.Rules.CliffordConj
 
 /-! Resource-relevant fault witness for the actual native Steane extraction order.

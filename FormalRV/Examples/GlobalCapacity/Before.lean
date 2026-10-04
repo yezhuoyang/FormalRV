@@ -1,4 +1,4 @@
-import FormalRV.Compile.QecGlobalCapacity
+import FormalRV.Compile.Admission.QecGlobalCapacity
 
 namespace FormalRV.Examples.GlobalCapacity.Before
 

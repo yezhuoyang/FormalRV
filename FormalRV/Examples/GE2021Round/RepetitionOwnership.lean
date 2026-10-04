@@ -1,6 +1,6 @@
 import FormalRV.Examples.GE2021Round.RepetitionSource
-import FormalRV.QParamSpecSys.PrimitiveSourceOwnership
-import FormalRV.QParamSpecSys.OwnershipLoopAssembly
+import FormalRV.QParamSpecSys.SourceAssembly.PrimitiveSourceOwnership
+import FormalRV.QParamSpecSys.SourceChecks.OwnershipLoopAssembly
 
 /-! Opaque whole-call ownership for the actual parsed loop. The caller compares only
 call intervals; it does not inspect overlapping internal uses to relax encapsulation. -/

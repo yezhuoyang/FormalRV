@@ -1,6 +1,6 @@
 import FormalRV.Examples.ExtractionSequence.Three
 import FormalRV.Examples.ExtractionSequence.Traffic
-import FormalRV.Compile.ExtractionSequenceSSA
+import FormalRV.Compile.Extraction.ExtractionSequenceSSA
 
 namespace FormalRV.Examples.ExtractionSequence.Controls
 open FormalRV.Compile FormalRV.System.SysProg

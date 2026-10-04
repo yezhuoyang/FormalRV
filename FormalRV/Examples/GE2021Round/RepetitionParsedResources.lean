@@ -1,8 +1,8 @@
 import FormalRV.Examples.GE2021Round.RepetitionSource
 import FormalRV.Examples.GE2021Round.RepetitionSSA
 import FormalRV.Examples.GE2021Round.RepetitionBounds
-import FormalRV.QParamSpecSys.NormalizedResourceCertificate
-import FormalRV.QParamSpecSys.ClosedEnvironmentResources
+import FormalRV.QParamSpecSys.Normalization.NormalizedResourceCertificate
+import FormalRV.QParamSpecSys.Closed.ClosedEnvironmentResources
 
 /-! Resource and SSA theorems for the exact arithmetic-retaining expansion of the
 authored parametric source, in its actual caller environment. Both bounds concern this

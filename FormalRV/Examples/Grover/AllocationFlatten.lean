@@ -1,4 +1,4 @@
-import FormalRV.QParamSpecPPM.AllocatedSequences
+import FormalRV.QParamSpecPPM.AllocatorTransport.AllocatedSequences
 
 /-! Association of printed sequences changes neither the threaded SSA allocation nor
 its interpreted command. This adapter keeps every non-sequence node intact. -/

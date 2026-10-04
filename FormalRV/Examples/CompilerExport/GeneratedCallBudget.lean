@@ -1,4 +1,4 @@
-import FormalRV.Compile.SourceCallBudget
+import FormalRV.Compile.Source.SourceCallBudget
 import FormalRV.Examples.CompilerExport.CallReturnFixture
 import FormalRV.Examples.CompilerExport.ParametricFixtures
 import FormalRV.Examples.CompilerExport.DescendingNestedFixture

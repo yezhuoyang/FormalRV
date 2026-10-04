@@ -1,5 +1,5 @@
 import FormalRV.Examples.ScalableResourceBounds.LoopedPrivatePorts
-import FormalRV.QParamSpecSys.ClosedCallerAssembly
+import FormalRV.QParamSpecSys.CallMemory.ClosedCallerAssembly
 
 /-! Compare the general closed-frame execution with the complete parsed loop example. The
 resource result must match canonical caller execution; a private/data alias is refused. -/

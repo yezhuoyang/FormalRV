@@ -1,5 +1,5 @@
 {
-  "FormalRV.QParamSpecSys.PublicRecordIterations": "compiler/_scratch/resource-review/public-record-iterations.log",
+  "FormalRV.QParamSpecSys.Public.PublicRecordIterations": "compiler/_scratch/resource-review/public-record-iterations.log",
   "FormalRV.Examples.GE2021PreparationShared.PreparationProtocol": "compiler/_scratch/resource-review/ge2021-preparation-protocol.log",
   "FormalRV.Examples.GE2021PreparationShared.PreparationProtocolSource": "compiler/_scratch/resource-review/ge2021-preparation-protocol-source.log",
   "FormalRV.Examples.GE2021PreparationShared.PreparationServices": "compiler/_scratch/resource-review/ge2021-preparation-services.log",

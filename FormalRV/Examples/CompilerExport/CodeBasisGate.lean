@@ -1,5 +1,5 @@
-import FormalRV.Compile.ArtifactReflection
-import FormalRV.Compile.ArtifactText
+import FormalRV.Compile.Artifact.ArtifactReflection
+import FormalRV.Compile.Artifact.ArtifactText
 import FormalRV.Examples.CompilerExport.CodeRankControls
 
 /-! Actual pre-fix native outputs accepted invalid declared codes. Reuse the existing

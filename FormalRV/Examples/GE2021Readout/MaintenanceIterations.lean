@@ -1,6 +1,6 @@
 import FormalRV.Examples.GE2021Readout.MaintenanceBatch
 import FormalRV.Examples.GE2021Readout.ExtractionFrame
-import FormalRV.QParamSpecSys.ClosedRecordIterations
+import FormalRV.QParamSpecSys.Closed.ClosedRecordIterations
 
 /-! Compose any number of three-round maintenance batches. One saved batch is transported
 to fresh ancilla and syndrome frames. The proof remains the same size for nine or any number

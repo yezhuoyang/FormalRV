@@ -1,10 +1,10 @@
 import FormalRV.Audit.CainXu2026.Semantic.Compilation.EndToEnd
 import FormalRV.Audit.CainXu2026.Semantic.Readout.Outcomes.HoareReadoutEvent
 import FormalRV.Audit.CainXu2026.Semantic.Readout.Outcomes.HoareSuccessConditions
-import FormalRV.QParamSpecPPM.TraceNormSurface
+import FormalRV.QParamSpecPPM.Surface.TraceNormSurface
 import FormalRV.Descent.Passes.BitReadoutBudget
 import FormalRV.Descent.Passes.CliffordTDepth
-import FormalRV.QParamSpecPPM.NoiseSurface
+import FormalRV.QParamSpecPPM.Surface.NoiseSurface
 import FormalRV.Descent.Passes.LocatedAdmit
 
 /-!

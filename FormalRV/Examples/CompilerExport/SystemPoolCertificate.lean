@@ -1,5 +1,5 @@
-import FormalRV.QParamSpecSys.PoolRealization
-import FormalRV.QParamSpecSys.Composition
+import FormalRV.QParamSpecSys.Certificate.PoolRealization
+import FormalRV.QParamSpecSys.Composition.Composition
 import FormalRV.Examples.CompilerExport.SystemResourceCertificate
 import FormalRV.Examples.CompilerExport.StructuredSystemCertificate
 import FormalRV.Examples.CompilerExport.SurgeryConsumerResourceCertificate

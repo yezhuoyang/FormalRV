@@ -1,6 +1,6 @@
 import FormalRV.Examples.GE2021Round.RepetitionSource
-import FormalRV.QParamSpecSys.CallContractCoordinates
-import FormalRV.QParamSpecSys.PrimitiveCallAssembly
+import FormalRV.QParamSpecSys.CallContracts.CallContractCoordinates
+import FormalRV.QParamSpecSys.SourceAssembly.PrimitiveCallAssembly
 
 /-! The actual parametric source call reuses the saved extraction storage and service
 proofs. Its caller sees one opaque reservation and one memory summary at every index. -/

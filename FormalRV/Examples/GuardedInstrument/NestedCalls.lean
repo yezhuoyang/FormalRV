@@ -1,8 +1,8 @@
 import FormalRV.Examples.GuardedInstrument.NestedResources
-import FormalRV.QParamSpecSys.GuardedCallContracts
-import FormalRV.QParamSpecSys.CallMemoryClosedCalls
-import FormalRV.QParamSpecSys.GuardedClosedCallAssembly
-import FormalRV.QParamSpecSys.SystemPathChoices
+import FormalRV.QParamSpecSys.Guarded.GuardedCallContracts
+import FormalRV.QParamSpecSys.CallMemory.CallMemoryClosedCalls
+import FormalRV.QParamSpecSys.Guarded.GuardedClosedCallAssembly
+import FormalRV.QParamSpecSys.Instrument.SystemPathChoices
 
 /-! Opaque interfaces for the actual nested guarded sense/batch source. The physical state and
 service proofs are reused, not rerun. Every occurrence locks data[0] for its declared full span,

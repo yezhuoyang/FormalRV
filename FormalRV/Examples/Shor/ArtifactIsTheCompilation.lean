@@ -2,8 +2,8 @@ import FormalRV.Descent.Passes.P2b
 import FormalRV.Descent.Passes.P2bSlots
 import FormalRV.Audit.Vanilla.Semantic.Composition.CtrlDescend
 import FormalRV.QParamSpec.FromProg
-import FormalRV.QParamSpecPPM.FromQppm
-import FormalRV.QParamSpecPPM.KernelSyntax
+import FormalRV.QParamSpecPPM.Surface.FromQppm
+import FormalRV.QParamSpecPPM.Surface.KernelSyntax
 
 /-!
 # `Shor.qppm` and `ShorLegacy.qppm` are `(P6 ∘ P5 ∘ P4 ∘ P3) ∘ P2b` of their `.prog`

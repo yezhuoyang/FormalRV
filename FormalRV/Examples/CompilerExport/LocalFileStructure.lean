@@ -1,4 +1,4 @@
-import FormalRV.Compile.LocalLoweringStructure
+import FormalRV.Compile.Lowering.Walk.LocalLoweringStructure
 import FormalRV.Examples.CompilerExport.LocalFile
 
 /-! The existing structural certifier accepts the generated file for every source parameter

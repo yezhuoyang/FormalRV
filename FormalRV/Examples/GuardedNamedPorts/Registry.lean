@@ -1,5 +1,5 @@
 import FormalRV.Examples.GuardedNamedPorts.HierarchyResources
-import FormalRV.QParamSpecSys.GuardedRecursiveRegistry
+import FormalRV.QParamSpecSys.Guarded.GuardedRecursiveRegistry
 
 /-! Reuse the saved recursive batch proof from a new caller loop scope on two machines.
 The source planner and canonical audit resolve the actual arguments (i-2, 0, i-1) at i=3.

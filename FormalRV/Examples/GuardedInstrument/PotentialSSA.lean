@@ -1,6 +1,6 @@
-import FormalRV.QParamSpecSys.SystemPotentialSSA
+import FormalRV.QParamSpecSys.Instrument.SystemPotentialSSA
 import FormalRV.Examples.GuardedInstrument.GuardRead
-import FormalRV.Compile.SystemPhysicalSuccess
+import FormalRV.Compile.System.Physical.SystemPhysicalSuccess
 
 /-! Arbitrarily many nested batch/sense calls with independent runtime guards. The potential
 history has 8*n operations and 2*n writes; it covers 2^(2*n) syntactic guard choices. SSA is

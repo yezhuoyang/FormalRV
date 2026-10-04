@@ -1,8 +1,8 @@
-import FormalRV.QParamSpecSys.CallInternalSnapshot
-import FormalRV.QParamSpecSys.CallBorrowedView
-import FormalRV.QParamSpecSys.ResourceCertificateCommand
-import FormalRV.QParamSpecSys.CallMemoryReturn
-import FormalRV.QParamSpecSys.CallServiceContract
+import FormalRV.QParamSpecSys.CallExecution.CallInternalSnapshot
+import FormalRV.QParamSpecSys.CallExecution.CallBorrowedView
+import FormalRV.QParamSpecSys.Commands.ResourceCertificateCommand
+import FormalRV.QParamSpecSys.CallLeases.CallMemoryReturn
+import FormalRV.QParamSpecSys.Services.CallServiceContract
 
 namespace FormalRV.Examples.CallReturn
 open QParamSpecSys FormalRV.System.SysProg

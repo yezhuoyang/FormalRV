@@ -1,5 +1,5 @@
-import FormalRV.Compile.EffectLoopEntry
-import FormalRV.Compile.OpaqueRecords
+import FormalRV.Compile.Lowering.Walk.EffectLoopEntry
+import FormalRV.Compile.Lowering.Calls.OpaqueRecords
 import FormalRV.Examples.CompilerExport.EffectLoopFixture
 import FormalRV.Examples.CompilerExport.RecursiveEffectSnapshot
 import FormalRV.Examples.CompilerExport.RecursiveReturnEffectSnapshot

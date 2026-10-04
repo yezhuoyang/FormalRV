@@ -31,7 +31,7 @@
   counted `n`.  Now that a Clifford costs two measurements the disagreement is visible in every
   program that branches at compile time.  ★ A gate can only be as sharp as the numbers it compares.
 -/
-import FormalRV.QParamSpecPPM.Spec
+import FormalRV.QParamSpecPPM.Surface.Spec
 import FormalRV.Descent.CoherentPPM
 
 open FormalRV.QParamPPM

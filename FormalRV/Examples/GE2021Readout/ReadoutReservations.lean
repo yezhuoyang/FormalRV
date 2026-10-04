@@ -1,7 +1,7 @@
 import FormalRV.Examples.GE2021Readout.ReadoutSourceLayout
 import FormalRV.Examples.GE2021Readout.ReadoutCallNames
-import FormalRV.QParamSpecSys.SourceReservationProjection
-import FormalRV.QParamSpecSys.SymbolicCallContract
+import FormalRV.QParamSpecSys.SourceAssembly.SourceReservationProjection
+import FormalRV.QParamSpecSys.CallContracts.SymbolicCallContract
 
 /-! Admission of the complete caller's opaque service envelopes. Each extraction contributes
 one reservation; its physical implementation is never evaluated by the caller capacity check.

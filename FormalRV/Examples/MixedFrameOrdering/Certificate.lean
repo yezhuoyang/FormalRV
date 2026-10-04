@@ -1,5 +1,5 @@
-import FormalRV.Compile.SystemMixedOrdering
-import FormalRV.QParamSpecSys.ResourceCertificateCommand
+import FormalRV.Compile.System.Physical.SystemMixedOrdering
+import FormalRV.QParamSpecSys.Commands.ResourceCertificateCommand
 
 /-! Complete chronological equivalence for mixed measurement, decoder, conditional Y,
 routing, repeated H, CNOT and Z instructions. Two explicit machines give distinct budgets. -/

@@ -1,5 +1,5 @@
-import FormalRV.QParamSpecSys.SharedSource
-import FormalRV.QParamSpecSys.ResourceReflection
+import FormalRV.QParamSpecSys.Commands.SharedSource
+import FormalRV.QParamSpecSys.Certificate.ResourceReflection
 
 /-! Structural controls for the large-file importer. These establish source and trace
 fidelity, including factory workspace and nested guards; they do not admit resources. -/

@@ -1,8 +1,8 @@
 import FormalRV.Examples.CompilerExport.GuardCompositionFixtures
-import FormalRV.Compile.GuardedCycle
-import FormalRV.Compile.ParametricExpansion
-import FormalRV.Compile.CheckedExecution
-import FormalRV.Compile.DynamicFileStructure
+import FormalRV.Compile.Execution.GuardedCycle
+import FormalRV.Compile.Execution.ParametricExpansion
+import FormalRV.Compile.Execution.CheckedExecution
+import FormalRV.Compile.FileCertificate.DynamicFileStructure
 
 /-! Uniform replay of the actual parsed guarded preparation/measurement loop. The branch
 cursor invariant is inductive in the trip count and allows different active ports at entry. -/

@@ -1,7 +1,7 @@
 import FormalRV.Examples.Grover.ProgramLayout
 import FormalRV.Examples.Grover.CCXLayoutParameters
 import FormalRV.Examples.Grover.CZOccurrences
-import FormalRV.QParamSpecPPM.UniformAllocation
+import FormalRV.QParamSpecPPM.Allocator.UniformAllocation
 
 /-! Evaluated fresh-resource sites in the actual scoped Grover artifact. Loop positions
 are iteration ordinals, and the statically reserved MCZ arms have explicit separate ranges. -/

@@ -1,6 +1,6 @@
 import FormalRV.Examples.GE2021Readout.CallerOwnership
 import FormalRV.Examples.GE2021Readout.ReadoutReturns
-import FormalRV.QParamSpecSys.OwnershipCall
+import FormalRV.QParamSpecSys.SourceChecks.OwnershipCall
 
 /-! Whole-call quantum exclusion of the complete readout. Primitive phases reuse saved
 service intervals; nested extraction loops use the bounded ownership composition rules. -/

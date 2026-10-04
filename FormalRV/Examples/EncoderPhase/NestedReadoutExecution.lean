@@ -1,6 +1,6 @@
-import FormalRV.Compile.SystemNativeExpansion
-import FormalRV.QParamSpecSys.ResourceCertificateCommand
-import FormalRV.QParamSpecSys.ProtocolCausalBounds
+import FormalRV.Compile.System.Physical.SystemNativeExpansion
+import FormalRV.QParamSpecSys.Commands.ResourceCertificateCommand
+import FormalRV.QParamSpecSys.LowerBounds.ProtocolCausalBounds
 
 /-! Two caller loops invoke two nested gadget loops on fresh identities. Both scopes use
 the binder `lane`; simultaneous argument evaluation and callee scope are checked by the

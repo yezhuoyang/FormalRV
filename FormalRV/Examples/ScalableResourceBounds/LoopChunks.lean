@@ -1,4 +1,4 @@
-import FormalRV.QParamSpecSys.DeclaredLowerBounds
+import FormalRV.QParamSpecSys.Commands.DeclaredLowerBounds
 
 /-! Sixty-four opaque calls exercise more than one loop proof piece. At this
 machine's 137 ns gate duration and one gate slot, mandatory gate work gives the

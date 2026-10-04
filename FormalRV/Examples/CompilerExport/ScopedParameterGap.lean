@@ -1,4 +1,4 @@
-import FormalRV.Compile.ScopedChoiceSyntax
+import FormalRV.Compile.Lowering.Scoped.ScopedChoiceSyntax
 import FormalRV.Examples.CompilerExport.ScopedOverwriteCorrect
 import FormalRV.Examples.CompilerExport.ParameterGapFixture
 

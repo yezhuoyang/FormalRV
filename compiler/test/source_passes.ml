@@ -83,7 +83,7 @@ let () =
            String.concat ",\n   " entries ^ "]\n")
          ["30_LoopMerge","loopMerge";"40_GadgetLoop","gadgetLoop"] in
        Artifact_io.write_file (Filename.concat output "Effects.lean")
-         ("import FormalRV.Compile.EffectInference\n\n" ^
+         ("import FormalRV.Compile.Lowering.Walk.EffectInference\n\n" ^
           "-- Actual OCaml pass outputs; independently checked in SourcePasses/Audit.lean.\n" ^
           "namespace FormalRV.Examples.SourcePasses.Current.Effects\n\n" ^
           String.concat "\n" effect_exports ^

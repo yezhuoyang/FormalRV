@@ -1,6 +1,6 @@
-import FormalRV.QParamSpecSys.ResourceCertificateCommand
-import FormalRV.QParamSpecSys.TextResourceAudit
-import FormalRV.QParamSpecSys.BandwidthVolume
+import FormalRV.QParamSpecSys.Commands.ResourceCertificateCommand
+import FormalRV.QParamSpecSys.Certificate.TextResourceAudit
+import FormalRV.QParamSpecSys.Services.BandwidthVolume
 
 namespace FormalRV.Examples.MachineParameters.Controls
 open QParamSpecSys FormalRV.System.SysProg

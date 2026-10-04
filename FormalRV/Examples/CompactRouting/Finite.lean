@@ -1,4 +1,4 @@
-import FormalRV.QParamSpecSys.DeclaredLowerBounds
+import FormalRV.QParamSpecSys.Commands.DeclaredLowerBounds
 
 /-! Finite checks read both actual compiler outputs at their printed witness n=3.
 The symbolic proofs are separate; these checks supply an independent small-program audit.

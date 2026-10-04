@@ -1,8 +1,8 @@
 import FormalRV.Examples.GuardedInstrument.SymbolicStateLoop
-import FormalRV.QParamSpecSys.GuardedServiceAssembly
-import FormalRV.QParamSpecSys.GuardedServiceContracts
-import FormalRV.QParamSpecSys.ClockServices
-import FormalRV.QParamSpecSys.BandwidthVolume
+import FormalRV.QParamSpecSys.Guarded.GuardedServiceAssembly
+import FormalRV.QParamSpecSys.Guarded.GuardedServiceContracts
+import FormalRV.QParamSpecSys.Services.ClockServices
+import FormalRV.QParamSpecSys.Services.BandwidthVolume
 
 /-! Service and runtime bounds for every count and every branch of the parsed guarded loop.
 One local service proof is translated and composed; no whole-loop branch enumeration is used. -/

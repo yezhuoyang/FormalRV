@@ -1,7 +1,7 @@
-import FormalRV.Compile.FamilyCompilerContext
-import FormalRV.Compile.LoopBodyLowering
-import FormalRV.Compile.LoopRecordHistory
-import FormalRV.Compile.DynamicFileStructure
+import FormalRV.Compile.Lowering.Walk.FamilyCompilerContext
+import FormalRV.Compile.Lowering.Loops.LoopBodyLowering
+import FormalRV.Compile.Lowering.Loops.LoopRecordHistory
+import FormalRV.Compile.FileCertificate.DynamicFileStructure
 import FormalRV.Examples.CompilerExport.MixedLoopRecordsFixture
 
 /-! Reusable compiler-context and allocation proofs for the actual mixed-record loop. The

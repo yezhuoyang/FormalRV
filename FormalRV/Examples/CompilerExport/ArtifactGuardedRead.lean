@@ -1,5 +1,5 @@
-import FormalRV.Compile.ArtifactRead
-import FormalRV.Compile.ArtifactText
+import FormalRV.Compile.Artifact.ArtifactRead
+import FormalRV.Compile.Artifact.ArtifactText
 import FormalRV.Examples.CompilerExport.ArtifactParsedFixtures
 
 namespace FormalRV.CompilerArtifactTests.GuardedRead

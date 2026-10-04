@@ -1,5 +1,5 @@
 import FormalRV.Examples.GadgetServices.ResolvedBatch
-import FormalRV.QParamSpecSys.ParameterScope
+import FormalRV.QParamSpecSys.Materialize.ParameterScope
 
 /-! The actual nested-loop source uses resolved composite contracts instead of parent rechecking. -/
 namespace FormalRV.Examples.GadgetServices.ResolvedBatchFile

@@ -1,8 +1,8 @@
-import FormalRV.Compile.ArtifactRead
-import FormalRV.Compile.ArtifactText
-import FormalRV.Compile.ArtifactSurface
-import FormalRV.Compile.ValidationTraversal
-import FormalRV.Compile.CodeRankCertificate
+import FormalRV.Compile.Artifact.ArtifactRead
+import FormalRV.Compile.Artifact.ArtifactText
+import FormalRV.Compile.Artifact.ArtifactSurface
+import FormalRV.Compile.Validation.ValidationTraversal
+import FormalRV.Compile.Code.CodeRankCertificate
 import FormalRV.Examples.CompilerExport.ArtifactFixtures
 import FormalRV.Examples.CompilerExport.ArtifactParsedFixtures
 

@@ -1,7 +1,7 @@
 import FormalRV.Examples.EncoderPhase.Correctness
-import FormalRV.Compile.ArtifactText
-import FormalRV.Compile.ArtifactSurface
-import FormalRV.QParamSpecSys.ResourceCertificateCommand
+import FormalRV.Compile.Artifact.ArtifactText
+import FormalRV.Compile.Artifact.ArtifactSurface
+import FormalRV.QParamSpecSys.Commands.ResourceCertificateCommand
 
 namespace FormalRV.Examples.EncoderPhase
 open Matrix FormalRV.Compile FormalRV.System.SysProg FormalRV.QParamSpecSys

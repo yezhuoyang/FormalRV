@@ -1,5 +1,5 @@
 import FormalRV.Compile.Passes.Certify
-import FormalRV.Compile.AddressedActionComplete
+import FormalRV.Compile.Register.AddressedActionComplete
 
 /-!
 # The declared code represents every compatible target

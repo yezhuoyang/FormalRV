@@ -28,7 +28,7 @@ let export_arguments directory =
       | Call(_,values,_) -> values | _ -> failwith "unexpected public call export" in
     "  (" ^ Printf.sprintf "%S" name ^ ", " ^ list (Printf.sprintf "%S") formals ^
       ",\n   " ^ indices args ^ ",\n   " ^ indices actual ^ ")") samples in
-  let text="import FormalRV.Compile.PublicCall\n\nnamespace FormalRV.Examples.PublicCalls\n\n" ^
+  let text="import FormalRV.Compile.Lowering.Calls.PublicCall\n\nnamespace FormalRV.Examples.PublicCalls\n\n" ^
     "open FormalRV.QEC.Parametric (IdxExpr)\n\n" ^
     "-- Actual compiler input/output arguments before installing callee formals.\n" ^
     "def arguments : List (String × List String × List IdxExpr × List IdxExpr) := [\n" ^

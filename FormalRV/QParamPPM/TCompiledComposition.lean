@@ -1,5 +1,5 @@
 import FormalRV.QParamPPM.GenericTPhysical
-import FormalRV.QParamSpecPPM.ConditionalCapsule
+import FormalRV.QParamSpecPPM.Capsules.ConditionalCapsule
 
 /-!
 # Composing the physical quarter capsule inside T injection

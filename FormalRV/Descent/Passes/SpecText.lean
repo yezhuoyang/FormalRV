@@ -1,7 +1,7 @@
-import FormalRV.QParamSpecPPM.TraceNormSurface
+import FormalRV.QParamSpecPPM.Surface.TraceNormSurface
 import FormalRV.QParamSpec.Core.SourceLoad
 import FormalRV.Descent.Passes.TraceNormSpec
-import FormalRV.QParamSpecPPM.KernelSyntax
+import FormalRV.QParamSpecPPM.Surface.KernelSyntax
 import FormalRV.Verifier.ProofGate
 
 /-!

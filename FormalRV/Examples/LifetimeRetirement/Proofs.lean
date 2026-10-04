@@ -1,4 +1,4 @@
-import FormalRV.QParamSpecSys.LifetimeRetirement
+import FormalRV.QParamSpecSys.SSA.LifetimeRetirement
 import FormalRV.Examples.SystemAudit.Proofs
 import FormalRV.Examples.SplitBinding.split1000
 import FormalRV.Examples.SplitBinding.split2000

@@ -1,4 +1,4 @@
-import FormalRV.QParamSpecSys.ResourceCertificateCommand
+import FormalRV.QParamSpecSys.Commands.ResourceCertificateCommand
 
 /-! Two calls maintain one borrowed physical block. This system harness claims resources,
 ownership and SSA; it makes no claim that its initial physical reset encodes a logical state.

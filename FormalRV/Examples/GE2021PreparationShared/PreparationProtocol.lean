@@ -1,8 +1,8 @@
 import FormalRV.Examples.GE2021PreparationShared.PreparationLoop
-import FormalRV.QParamSpecSys.PublicRecordIterations
-import FormalRV.QParamSpecSys.ProtocolDecoderAssembly
-import FormalRV.QParamSpecSys.ProtocolBandValidity
-import FormalRV.QParamSpecSys.SourceLoopFamily
+import FormalRV.QParamSpecSys.Public.PublicRecordIterations
+import FormalRV.QParamSpecSys.Decode.ProtocolDecoderAssembly
+import FormalRV.QParamSpecSys.Execution.ProtocolBandValidity
+import FormalRV.QParamSpecSys.Materialize.SourceLoopFamily
 
 /-! Syndrome and decoder composition for the actual preparation maintenance loop. Each
 extraction is used only through its public certificate. Index arithmetic proves all repetitions;

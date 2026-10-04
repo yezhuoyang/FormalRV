@@ -1,6 +1,6 @@
 import FormalRV.Examples.CompactGuardedFrames.CellResources
-import FormalRV.QParamSpecSys.GuardedClosedEnvironment
-import FormalRV.QParamSpecSys.GuardedNamedInterface
+import FormalRV.QParamSpecSys.Guarded.GuardedClosedEnvironment
+import FormalRV.QParamSpecSys.Guarded.GuardedNamedInterface
 
 /-! Bind the saved local guarded proof to the actual named source and resource clauses.
 All identities and absolute epochs remain parametric. Only the six-instruction potential

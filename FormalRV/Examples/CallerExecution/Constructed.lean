@@ -1,6 +1,6 @@
-import FormalRV.QParamSpecSys.CallMixedExecution
-import FormalRV.QParamSpecSys.CallServiceContract
-import FormalRV.QParamSpecSys.ResourceCertificateCommand
+import FormalRV.QParamSpecSys.CallExecution.CallMixedExecution
+import FormalRV.QParamSpecSys.Services.CallServiceContract
+import FormalRV.QParamSpecSys.Commands.ResourceCertificateCommand
 
 namespace FormalRV.Examples.CallerExecution.Constructed
 open FormalRV.System.SysProg QParamSpecSys CallMixedExecution

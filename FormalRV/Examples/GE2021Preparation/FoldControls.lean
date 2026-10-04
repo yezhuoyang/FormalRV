@@ -1,4 +1,4 @@
-import FormalRV.QParamSpecSys.OperationListFold
+import FormalRV.QParamSpecSys.LowerBounds.OperationListFold
 import FormalRV.Examples.GE2021Preparation.PrimitiveImportControls
 
 /-! Hand-calculable checks of the bounded fold rules. Repeated lists test resource arithmetic

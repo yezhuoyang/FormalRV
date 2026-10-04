@@ -1,5 +1,5 @@
 import FormalRV.Examples.GE2021PreparationShared.EncoderInput
-import FormalRV.QParamSpecSys.ServiceSweepAssembly
+import FormalRV.QParamSpecSys.Services.ServiceSweepAssembly
 
 /-! All service axes of the actual encoder, checked once by the canonical sweep.
 Changing machine capacities reuses this demand profile; latency changes must be rechecked. -/

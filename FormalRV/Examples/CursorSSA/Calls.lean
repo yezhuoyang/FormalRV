@@ -1,4 +1,4 @@
-import FormalRV.QParamSpecSys.CursorSSA
+import FormalRV.QParamSpecSys.SSA.CursorSSA
 import FormalRV.Examples.CallProjection.SourceLink
 
 namespace FormalRV.Examples.CursorSSA.Calls

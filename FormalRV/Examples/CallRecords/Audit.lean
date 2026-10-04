@@ -1,5 +1,5 @@
 import FormalRV.Examples.CallRecords.Generated
-import FormalRV.Compile.ArtifactRead
+import FormalRV.Compile.Artifact.ArtifactRead
 import FormalRV.QParamSys.FromSys
 
 namespace FormalRV.Examples.CallRecords

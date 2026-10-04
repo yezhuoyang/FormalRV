@@ -1,5 +1,5 @@
 import FormalRV.Examples.ScalableResourceBounds.PermutedPorts
-import FormalRV.QParamSpecSys.BorrowedInputParts
+import FormalRV.QParamSpecSys.CallMemory.BorrowedInputParts
 
 /-! Exact source ports and segment-boundary controls for the borrowed-input proof builder.
 Synthetic footprints test inference only; they do not assert execution or resource admission. -/

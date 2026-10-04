@@ -1,5 +1,5 @@
 import FormalRV.Examples.GE2021PreparationShared.CallerTrace
-import FormalRV.QParamSpecSys.SavedStorageRule
+import FormalRV.QParamSpecSys.CallExecution.SavedStorageRule
 
 /-! Physical lifetime composition reuses the same ready-port rule as opaque ownership.
 Each preparation contributes its saved execution theorem, not a second circuit proof. -/

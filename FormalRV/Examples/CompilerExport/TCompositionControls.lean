@@ -1,5 +1,5 @@
-import FormalRV.Compile.CanonicalTComposition
-import FormalRV.Compile.CanonicalTResetChannel
+import FormalRV.Compile.Injection.CanonicalTComposition
+import FormalRV.Compile.Injection.CanonicalTResetChannel
 import FormalRV.Examples.CompilerExport.FullInjectionCertificate
 
 /-! Complete exported T/Tdag syntax at its actual five/six-wire capacities. Positive T

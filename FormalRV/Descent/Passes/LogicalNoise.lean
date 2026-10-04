@@ -1,5 +1,5 @@
 import FormalRV.Descent.Passes.GroundEndpoint
-import FormalRV.QParamSpecPPM.AllocatedNormalization
+import FormalRV.QParamSpecPPM.AllocatorTransport.AllocatedNormalization
 
 /-!
 # Logical errors of the PPM machine

@@ -1,6 +1,6 @@
 import FormalRV.Examples.GE2021Round.Trace
-import FormalRV.QParamSpecSys.MaterializeInversion
-import FormalRV.QParamSpecSys.BorrowedInputParts
+import FormalRV.QParamSpecSys.Materialize.MaterializeInversion
+import FormalRV.QParamSpecSys.CallMemory.BorrowedInputParts
 
 /-! Recover the exact extraction leaf from the saved enclosing source expansion. No second
 materialization or ownership proof of its 6,084 primitives is needed. -/

@@ -1,6 +1,6 @@
-import FormalRV.Compile.FramedTargetDerivation
-import FormalRV.Compile.SourceResourceFrame
-import FormalRV.Compile.TargetFuel
+import FormalRV.Compile.Lowering.Calls.FramedTargetDerivation
+import FormalRV.Compile.Source.SourceResourceFrame
+import FormalRV.Compile.Target.TargetFuel
 import FormalRV.Examples.CompilerExport.GeneratedCallFrames
 import FormalRV.Examples.CompilerExport.CallReturnCorrect
 

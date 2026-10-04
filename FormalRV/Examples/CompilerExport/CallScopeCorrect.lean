@@ -1,6 +1,6 @@
 import FormalRV.Examples.CompilerExport.AllFixtures
-import FormalRV.Compile.ScopedFactors
-import FormalRV.Compile.CheckedExecution
+import FormalRV.Compile.Lowering.Scoped.ScopedFactors
+import FormalRV.Compile.Execution.CheckedExecution
 
 /-! Source-name agreement for an actual R1 call inside a parametric loop. The generated
 resource-base bindings differ from the source environment, while source operands stay exact. -/

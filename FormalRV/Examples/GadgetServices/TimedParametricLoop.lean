@@ -1,5 +1,5 @@
-import FormalRV.QParamSpecSys.ResourceCertificateCommand
-import FormalRV.QParamSpecSys.SingleGateCall
+import FormalRV.QParamSpecSys.Commands.ResourceCertificateCommand
+import FormalRV.QParamSpecSys.CallContracts.SingleGateCall
 
 /-! A positive-period text loop reuses a symbolic gadget proof at each offset, mixed with
 explicit ancilla preparation and release. The physical trace is independently certified.

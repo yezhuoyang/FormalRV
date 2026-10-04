@@ -1,6 +1,6 @@
-import FormalRV.Compile.InventoryLogicalLayout
-import FormalRV.Compile.InventoryPhysicalLayout
-import FormalRV.Compile.InventoryRegister
+import FormalRV.Compile.Register.InventoryLogicalLayout
+import FormalRV.Compile.Register.InventoryPhysicalLayout
+import FormalRV.Compile.Register.InventoryRegister
 import FormalRV.Examples.CompilerExport.GeneratedObservationControls
 
 /-! Address-level regressions for generated whole-register evidence. These controls include

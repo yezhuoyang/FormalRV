@@ -1,4 +1,4 @@
-import FormalRV.QParamSpecSys.DeclaredLowerBounds
+import FormalRV.QParamSpecSys.Commands.DeclaredLowerBounds
 
 /-! Zero-, one- and two-sample opaque calls interleave with variable-length decoder loops.
 The concrete resource proof includes the empty call, retained caller data, private release,

@@ -1,5 +1,5 @@
 import FormalRV.Examples.CompiledTextGuards.ParametricCertificate
-import FormalRV.QParamSpecSys.ParametricResourceSpec
+import FormalRV.QParamSpecSys.Certificate.ParametricResourceSpec
 
 /-! These are fresh direct-compiler outputs with symbolic named resource clauses. Their
 machine and instruction bodies agree with the previously verified source family. The actual

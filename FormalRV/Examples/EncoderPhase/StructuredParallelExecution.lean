@@ -1,5 +1,5 @@
 import FormalRV.Examples.EncoderPhase.ParallelGadgetOrdering
-import FormalRV.Compile.SystemNativeExpansion
+import FormalRV.Compile.System.Physical.SystemNativeExpansion
 
 /-! The simultaneous-call example now connects its actual structured executor to its
 chronological quantum trace as well as the existing machine/resource certificate. -/

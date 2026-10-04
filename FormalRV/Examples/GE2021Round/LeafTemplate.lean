@@ -1,6 +1,6 @@
 import FormalRV.Examples.GE2021Round.LeafInput
-import FormalRV.QParamSpecSys.PrimitiveInstantiation
-import FormalRV.QParamSpecSys.NamedOperandTemplate
+import FormalRV.QParamSpecSys.Materialize.PrimitiveInstantiation
+import FormalRV.QParamSpecSys.Normalization.NamedOperandTemplate
 
 /-! One checked source template for every relocated extraction call. The parsed primitive
 body is inspected once; arbitrary caller parameters do not replay its execution proof. -/

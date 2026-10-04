@@ -1,4 +1,4 @@
-import FormalRV.QParamSpecSys.DeclaredLowerBounds
+import FormalRV.QParamSpecSys.Commands.DeclaredLowerBounds
 
 /-! Independent work/capacity lower-bound synthesis on a fully admitted small program,
 using the same upper reservation envelope as Causal and Parallel. -/

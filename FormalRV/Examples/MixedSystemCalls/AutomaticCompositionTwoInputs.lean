@@ -1,4 +1,4 @@
-import FormalRV.QParamSpecSys.ResourceCertificateCommand
+import FormalRV.QParamSpecSys.Commands.ResourceCertificateCommand
 
 /-! Save the original two-iteration text certificate separately from caller proof construction. -/
 namespace FormalRV.Examples.MixedSystemCalls.AutomaticComposition.Two

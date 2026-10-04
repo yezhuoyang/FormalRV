@@ -1,4 +1,4 @@
-import FormalRV.QParamSpecSys.ResourceCertificateCommand
+import FormalRV.QParamSpecSys.Commands.ResourceCertificateCommand
 
 /-!
 Scope control: a lower bound for fixed macro tasks is not automatically a lower bound for every

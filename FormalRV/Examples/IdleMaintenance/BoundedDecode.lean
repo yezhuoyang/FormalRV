@@ -1,6 +1,6 @@
-import FormalRV.QParamSpecSys.ResourceCertificateCommand
-import FormalRV.QParamSpecSys.TextResourceAudit
-import FormalRV.QParamSpecSys.DecodeBatching
+import FormalRV.QParamSpecSys.Commands.ResourceCertificateCommand
+import FormalRV.QParamSpecSys.Certificate.TextResourceAudit
+import FormalRV.QParamSpecSys.Machine.DecodeBatching
 
 /-! The actual compiler helper output, including the compiler's retirement pass.
 This is a finite resource/SSA certificate; it does not assert universal QEC correctness. -/

@@ -1,6 +1,6 @@
-import FormalRV.QParamSpecSys.ResourceCertificateCommand
-import FormalRV.QParamSpecSys.TextResourceAudit
-import FormalRV.Compile.CallScopeBoundary
+import FormalRV.QParamSpecSys.Commands.ResourceCertificateCommand
+import FormalRV.QParamSpecSys.Certificate.TextResourceAudit
+import FormalRV.Compile.Source.CallScopeBoundary
 
 namespace FormalRV.Examples.CallScopeIntegrity
 open QParamSpecSys

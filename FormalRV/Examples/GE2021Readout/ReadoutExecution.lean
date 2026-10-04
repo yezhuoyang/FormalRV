@@ -1,5 +1,5 @@
 import FormalRV.Examples.GE2021Readout.CallerLoopRecords
-import FormalRV.QParamSpecSys.ExecutionLoopInvariant
+import FormalRV.QParamSpecSys.Composition.ExecutionLoopInvariant
 
 /-! Execute the complete actual readout loop by its indexed call contract. Intermediate
 states are constructed by induction; histories and historical peaks are never reset. -/

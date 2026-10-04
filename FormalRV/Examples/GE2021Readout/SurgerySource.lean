@@ -1,6 +1,6 @@
 import FormalRV.Examples.GE2021Readout.MaintenanceSource
-import FormalRV.QParamSpecSys.PrimitiveInstantiation
-import FormalRV.QParamSpecSys.ScopeBindings
+import FormalRV.QParamSpecSys.Materialize.PrimitiveInstantiation
+import FormalRV.QParamSpecSys.Materialize.ScopeBindings
 
 /-! The surgery primitive block is taken directly from the compiled paper readout.
 The enclosing 27-trip loop remains syntax. Only its fixed primitive body is cached. -/

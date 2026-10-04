@@ -1,6 +1,6 @@
 import FormalRV.Examples.GE2021PreparationShared.RetainedStorage
 import FormalRV.Examples.GE2021PreparationShared.RetainedServices
-import FormalRV.QParamSpecSys.GadgetTableExtension
+import FormalRV.QParamSpecSys.Commands.GadgetTableExtension
 
 /-! Link the public returning contract to its actual library definitions.
 The wrapper changes neither child definitions nor the saved implementation.

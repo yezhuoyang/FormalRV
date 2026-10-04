@@ -85,10 +85,10 @@ def main():
     manifest, data_manifest = HERE / 'proofs.json', HERE / 'inputs.json'
     logs = json.loads(manifest.read_text(encoding='utf-8'))
     inputs = ProofInputs(ROOT, json.loads(data_manifest.read_text(encoding='utf-8')))
-    modules = ['FormalRV.QParamSpecSys.SourceLoopFamily',
-               'FormalRV.QParamSpecSys.SourceSequenceAssembly',
-               'FormalRV.QParamSpecSys.InstantiationNormalization',
-               'FormalRV.QParamSpecSys.InstantiationTiming'] + [
+    modules = ['FormalRV.QParamSpecSys.Materialize.SourceLoopFamily',
+               'FormalRV.QParamSpecSys.Materialize.SourceSequenceAssembly',
+               'FormalRV.QParamSpecSys.Normalization.InstantiationNormalization',
+               'FormalRV.QParamSpecSys.Normalization.InstantiationTiming'] + [
         'FormalRV.Examples.GE2021Readout.' + name for name in ['CallerSource',
             'CallerFinalization', 'ReadoutAssembly', 'CallerMaintenanceSchedule',
             'CallerPreparation', 'ReadoutLower', 'ReadoutCompletion']]

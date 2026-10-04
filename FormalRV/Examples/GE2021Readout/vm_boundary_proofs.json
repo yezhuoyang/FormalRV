@@ -1,17 +1,17 @@
 {
-  "FormalRV.QParamSpecSys.BorrowedPortCoverage": "compiler/_scratch/resource-review/borrowed-port-coverage.log",
-  "FormalRV.QParamSpecSys.PhysicalDataPreservation": "compiler/_scratch/resource-review/physical-data-preservation.log",
-  "FormalRV.QParamSpecSys.CallMemoryPermutedInputs": "compiler/_scratch/resource-review/call-memory-permuted-inputs.log",
-  "FormalRV.QParamSpecSys.ClosedCallSummaryValidity": "compiler/_scratch/resource-review/closed-call-summary-validity.log",
-  "FormalRV.QParamSpecSys.BoundaryInputControls": "compiler/_scratch/resource-review/boundary-input-controls.log",
+  "FormalRV.QParamSpecSys.CallMemory.BorrowedPortCoverage": "compiler/_scratch/resource-review/borrowed-port-coverage.log",
+  "FormalRV.QParamSpecSys.CallExecution.PhysicalDataPreservation": "compiler/_scratch/resource-review/physical-data-preservation.log",
+  "FormalRV.QParamSpecSys.CallLeases.CallMemoryPermutedInputs": "compiler/_scratch/resource-review/call-memory-permuted-inputs.log",
+  "FormalRV.QParamSpecSys.SourceAssembly.ClosedCallSummaryValidity": "compiler/_scratch/resource-review/closed-call-summary-validity.log",
+  "FormalRV.QParamSpecSys.Tests.BoundaryInputControls": "compiler/_scratch/resource-review/boundary-input-controls.log",
   "FormalRV.Examples.GE2021Readout.ReadoutPorts": "compiler/_scratch/resource-review/readout-ports.log",
   "FormalRV.Examples.GE2021Readout.ReadoutStorage": "compiler/_scratch/resource-review/readout-storage.log",
   "FormalRV.Examples.GE2021Readout.ReadoutCall": "compiler/_scratch/resource-review/readout-call.log",
   "FormalRV.Examples.GE2021Readout.ReadoutVM": "compiler/_scratch/resource-review/readout-vm.log",
   "FormalRV.Examples.GE2021Readout.ReadoutReservations": "compiler/_scratch/resource-review/readout-reservations.log",
   "FormalRV.Examples.GE2021Readout.ReadoutReservedPeak": "compiler/_scratch/resource-review/readout-reserved-peak.log",
-  "FormalRV.QParamSpecSys.LifetimeSelectionResult": "compiler/_scratch/resource-review/lifetime-selection-result.log",
-  "FormalRV.QParamSpecSys.LifetimeSelectionResultTests": "compiler/_scratch/resource-review/lifetime-selection-result-tests.log",
-  "FormalRV.QParamSpecSys.LinearMaterialize": "compiler/_scratch/resource-review/linear-materialize.log",
-  "FormalRV.QParamSpecSys.LinearMaterializeTests": "compiler/_scratch/resource-review/linear-materialize-tests.log"
+  "FormalRV.QParamSpecSys.CallExecution.LifetimeSelectionResult": "compiler/_scratch/resource-review/lifetime-selection-result.log",
+  "FormalRV.QParamSpecSys.Tests.LifetimeSelectionResultTests": "compiler/_scratch/resource-review/lifetime-selection-result-tests.log",
+  "FormalRV.QParamSpecSys.Materialize.LinearMaterialize": "compiler/_scratch/resource-review/linear-materialize.log",
+  "FormalRV.QParamSpecSys.Tests.LinearMaterializeTests": "compiler/_scratch/resource-review/linear-materialize-tests.log"
 }

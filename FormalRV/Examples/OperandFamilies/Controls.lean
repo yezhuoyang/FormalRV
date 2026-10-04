@@ -1,6 +1,6 @@
 import FormalRV.Examples.OperandFamilies.Frame70
 import FormalRV.Examples.OperandFamilies.Frame190
-import FormalRV.Compile.QecScalarScope
+import FormalRV.Compile.Admission.QecScalarScope
 
 namespace FormalRV.Examples.OperandFamilies.Controls
 open FormalRV.Compile FormalRV.QParamQEC.Syntax

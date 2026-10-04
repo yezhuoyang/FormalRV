@@ -1,6 +1,6 @@
 import FormalRV.Examples.GE2021PreparationShared.AncillaBoundary
 import FormalRV.Examples.GE2021PreparationShared.AncillaAdmission
-import FormalRV.QParamSpecSys.CompactServiceWork
+import FormalRV.QParamSpecSys.LowerBounds.CompactServiceWork
 
 /-! Admission of the saved ancilla extraction on the actual printed machine, on all service
 axes. The lower time quantifies over every admitted retiming of the same instruction multiset.

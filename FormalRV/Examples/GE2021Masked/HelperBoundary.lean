@@ -1,6 +1,6 @@
 import FormalRV.Examples.GE2021Masked.HelperInput
 import FormalRV.Examples.GE2021PreparationShared.PlacementBoundary
-import FormalRV.QParamSpecSys.PublicGadgetReuse
+import FormalRV.QParamSpecSys.Public.PublicGadgetReuse
 
 /-! The real masked caller inherits the complete ancilla extraction boundary at arbitrary
 addresses and times. Its readable interface, budgets and fixed machine are checked against

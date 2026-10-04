@@ -3,7 +3,7 @@ import FormalRV.Examples.DJ.ProgramAllocated
 import FormalRV.Examples.DJ.SourceSemantic
 import FormalRV.Examples.DJ.SpecTargets
 import FormalRV.Examples.DJ.CompiledResources
-import FormalRV.QParamSpecPPM.UniformAllocation
+import FormalRV.QParamSpecPPM.Allocator.UniformAllocation
 
 /-! Actual-file declarations, execution inputs, and a missing-frame negative control.
 The strict row macro reads all eight obligations from the same canonical DJ artifact. -/

@@ -1,5 +1,5 @@
 import FormalRV.Examples.GuardedInstrument.FixedInterfaces
-import FormalRV.QParamSpecSys.GuardedStateAssembly
+import FormalRV.QParamSpecSys.Guarded.GuardedStateAssembly
 
 /-! A local readiness invariant for arbitrarily many guarded iterations. The caller supplies
 one explicitly measured and decoded record; each selector reads it and each selected pulse uses

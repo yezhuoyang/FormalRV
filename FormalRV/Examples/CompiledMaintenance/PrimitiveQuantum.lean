@@ -1,4 +1,4 @@
-import FormalRV.Compile.MaintenancePrimitives
+import FormalRV.Compile.Extraction.MaintenancePrimitives
 import FormalRV.Examples.CompiledMaintenance.Quantum
 
 /-! Independent primitive-word semantics for actual compiler-inserted maintenance on block 1.

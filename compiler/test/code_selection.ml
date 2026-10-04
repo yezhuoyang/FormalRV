@@ -20,7 +20,7 @@ let () =
           label (Lean_export.render (Lean_export.code_block (Code.of_name name d)))
           label name d label label) cases in
       Artifact_io.write_file output
-        ("import FormalRV.Compile.CodeSelection\n\nset_option maxRecDepth 100000\nset_option maxHeartbeats 8000000\nnamespace FormalRV.CodeRegistryAudit\n\n" ^
+        ("import FormalRV.Compile.Code.CodeSelection\n\nset_option maxRecDepth 100000\nset_option maxHeartbeats 8000000\nnamespace FormalRV.CodeRegistryAudit\n\n" ^
          String.concat "\n" declarations ^ "\nend FormalRV.CodeRegistryAudit\n")
   | [_; "--capture-before"; output] ->
       let result = Rules1.compile (Code.rotated_surface 1) source in

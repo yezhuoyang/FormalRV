@@ -1,5 +1,5 @@
-import FormalRV.Compile.GuardLowering
-import FormalRV.Compile.TargetContinuation
+import FormalRV.Compile.Lowering.Walk.GuardLowering
+import FormalRV.Compile.Target.TargetContinuation
 import FormalRV.Examples.CompilerExport.ArtifactFixtures
 
 /-! Real OCaml guarded-preparation source, with a post-guard preparation and measurement.

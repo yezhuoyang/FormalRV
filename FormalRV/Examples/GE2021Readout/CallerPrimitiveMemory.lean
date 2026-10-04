@@ -1,6 +1,6 @@
 import FormalRV.Examples.GE2021Readout.CallerFinalizationLifetime
-import FormalRV.QParamSpecSys.PrimitiveCallMemoryPorts
-import FormalRV.QParamSpecSys.ClosedOperationEnvironment
+import FormalRV.QParamSpecSys.CallLeases.PrimitiveCallMemoryPorts
+import FormalRV.QParamSpecSys.SourceAssembly.ClosedOperationEnvironment
 
 /-! The actual caller preparation/surgery and cleanup phases, joined to the canonical
 opaque-memory interpreter. Existing physical proofs supply their execution; the actual heap

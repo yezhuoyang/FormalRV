@@ -1,4 +1,4 @@
-import FormalRV.Compile.NativePlanAllocation
+import FormalRV.Compile.NativePlan.NativePlanAllocation
 import FormalRV.Examples.CompilerExport.AllocationBoundsPlanFixture
 import FormalRV.Examples.CompilerExport.RotationSymbolicReversedBefore
 

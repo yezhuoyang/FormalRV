@@ -1,8 +1,8 @@
 import FormalRV.Examples.CompilerExport.AllFixtures
-import FormalRV.Compile.SourceExecution
-import FormalRV.Compile.TargetExecution
-import FormalRV.Compile.ValidationTraversal
-import FormalRV.Compile.ExecutionMatch
+import FormalRV.Compile.Execution.SourceExecution
+import FormalRV.Compile.Execution.TargetExecution
+import FormalRV.Compile.Validation.ValidationTraversal
+import FormalRV.Compile.Execution.ExecutionMatch
 
 /-!
 Independent finite execution controls for the actual exported source and target trees.

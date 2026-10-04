@@ -1,7 +1,7 @@
-import FormalRV.QParamSpecSys.CallPlanAssembly
-import FormalRV.QParamSpecSys.MixedProtocolExecution
-import FormalRV.QParamSpecSys.ExecutionComposition
-import FormalRV.QParamSpecSys.ResourceCertificateCommand
+import FormalRV.QParamSpecSys.CallExecution.CallPlanAssembly
+import FormalRV.QParamSpecSys.Execution.MixedProtocolExecution
+import FormalRV.QParamSpecSys.Composition.ExecutionComposition
+import FormalRV.QParamSpecSys.Commands.ResourceCertificateCommand
 import FormalRV.Examples.MixedSystemCalls.AutomaticCompositionTwoOrder
 import FormalRV.Examples.MixedSystemCalls.AutomaticCompositionThreeOrder
 

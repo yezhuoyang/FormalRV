@@ -1,4 +1,4 @@
-import FormalRV.Compile.ConstructedQuantumCoverage
+import FormalRV.Compile.FileCertificate.ConstructedQuantumCoverage
 import FormalRV.Examples.CompilerExport.GuardedLoopQuantum
 
 /-! A real guarded preparation/surgery loop reaches the whole-file quantum checker through

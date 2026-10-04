@@ -1,5 +1,5 @@
-import FormalRV.Compile.DynamicFileStructure
-import FormalRV.Compile.RotationMatching
+import FormalRV.Compile.FileCertificate.DynamicFileStructure
+import FormalRV.Compile.Injection.RotationMatching
 import FormalRV.Examples.CompilerExport.RotationFixtures
 
 /-! Actual compiler exports distinguish logical indices within a high-rate code block.

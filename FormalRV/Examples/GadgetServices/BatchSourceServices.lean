@@ -1,5 +1,5 @@
 import FormalRV.Examples.GadgetServices.BatchSourceFamily
-import FormalRV.QParamSpecSys.ReservationComposition
+import FormalRV.QParamSpecSys.CallContracts.ReservationComposition
 
 /-! Admit the actual mixed source groups using whole-call pulse reservations, for every batch
 length. All six service axes use the canonical machine capacities and authored gadget profile.

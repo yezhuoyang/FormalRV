@@ -1,5 +1,5 @@
 import FormalRV.Examples.GuardedInstrument.Quantum
-import FormalRV.QParamSpecSys.SystemInstrumentTrace
+import FormalRV.QParamSpecSys.Instrument.SystemInstrumentTrace
 
 namespace FormalRV.Examples.GuardedInstrument.Traces
 open FormalRV.System.SysProg FormalRV.QParamSpecSys FormalRV.QParamPPM.Instrument

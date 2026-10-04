@@ -1,4 +1,4 @@
-import FormalRV.Compile.SystemMagicProvenance
+import FormalRV.Compile.System.Protocol.SystemMagicProvenance
 import FormalRV.Examples.CompilerExport.SystemMagicPreparationCertificate
 
 /-!

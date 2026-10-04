@@ -1,5 +1,5 @@
 import FormalRV.Examples.GE2021PreparationShared.CallerTrace
-import FormalRV.QParamSpecSys.PublicClosedProtocol
+import FormalRV.QParamSpecSys.Public.PublicClosedProtocol
 
 /-! Compose the actual two calls using their public record effects. Previous decoded
 records survive gates, releases and the next call; fresh syndrome bands stay explicit. -/

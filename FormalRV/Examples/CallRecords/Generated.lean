@@ -1,5 +1,5 @@
-import FormalRV.Compile.QecCallRecords
-import FormalRV.Compile.ArtifactText
+import FormalRV.Compile.NativePlan.QecCallRecords
+import FormalRV.Compile.Artifact.ArtifactText
 
 namespace FormalRV.Examples.CallRecords
 

@@ -1,4 +1,4 @@
-import FormalRV.Compile.ScopedAllocationSurgery
+import FormalRV.Compile.Lowering.Scoped.ScopedAllocationSurgery
 import FormalRV.Examples.CompilerExport.ScopedLoweringParents
 
 /-! Allocation contexts derived from the actual saved T/Y preparations, and controls for

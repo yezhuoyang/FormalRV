@@ -1,5 +1,5 @@
 import FormalRV.Examples.CompactGuardedFrames.CellResources
-import FormalRV.QParamSpecSys.GuardedScheduledResources
+import FormalRV.QParamSpecSys.Guarded.GuardedScheduledResources
 
 /-! Compose the saved cell service contract through the two-call batch and the symbolic loop.
 All six canonical service axes are checked. Parallel calls add their complete reservations;

@@ -1,4 +1,4 @@
-import FormalRV.Compile.PreparationTrace
+import FormalRV.Compile.Preparation.PreparationTrace
 
 /-! A scaled delivery can be hidden by a scaled observation unless physical weights are checked. -/
 

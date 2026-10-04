@@ -1,5 +1,5 @@
 import FormalRV.Examples.EncoderPhase.NativeCaller
-import FormalRV.Compile.SystemNativeAgreement
+import FormalRV.Compile.System.Physical.SystemNativeAgreement
 
 /-! The three-wire local gadget theorem is reused by a shared five-wire ancilla interpreter.
 The caller retains the original program, parameters, times, records and machine certificate. -/

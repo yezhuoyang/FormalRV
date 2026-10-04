@@ -1,4 +1,4 @@
-import FormalRV.Compile.NativePlanRecords
+import FormalRV.Compile.NativePlan.NativePlanRecords
 import FormalRV.QParamQEC.Syntax
 
 /- Generated from the actual OCaml source and target ASTs.

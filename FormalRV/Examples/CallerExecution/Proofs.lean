@@ -1,7 +1,7 @@
-import FormalRV.QParamSpecSys.CallCallerSnapshot
-import FormalRV.QParamSpecSys.CallEntryExecution
-import FormalRV.QParamSpecSys.ResourceCertificateCommand
-import FormalRV.QParamSpecSys.CallServiceContract
+import FormalRV.QParamSpecSys.CallExecution.CallCallerSnapshot
+import FormalRV.QParamSpecSys.CallExecution.CallEntryExecution
+import FormalRV.QParamSpecSys.Commands.ResourceCertificateCommand
+import FormalRV.QParamSpecSys.Services.CallServiceContract
 
 namespace FormalRV.Examples.CallerExecution
 open QParamSpecSys FormalRV.System.SysProg

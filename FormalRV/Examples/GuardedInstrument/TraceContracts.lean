@@ -1,5 +1,5 @@
 import FormalRV.Examples.GuardedInstrument.Traces
-import FormalRV.QParamSpecSys.SystemGadgetRegistry
+import FormalRV.QParamSpecSys.Instrument.SystemGadgetRegistry
 
 /-! The parsed pulse exports its physical action and exact local trace. Its wrapper uses only
 that contract. Contracts quantify over the input matrix, records, call start and caller history. -/

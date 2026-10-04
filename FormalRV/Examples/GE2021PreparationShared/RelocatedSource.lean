@@ -1,5 +1,5 @@
 import FormalRV.Examples.GE2021PreparationShared.RelocationInput
-import FormalRV.QParamSpecSys.OperandSuffix
+import FormalRV.QParamSpecSys.Normalization.OperandSuffix
 
 /-! Exact source expansion of the readable returning preparation at arbitrary
 quantum and syndrome bases. Allocation and maintenance use quantified loop rules;

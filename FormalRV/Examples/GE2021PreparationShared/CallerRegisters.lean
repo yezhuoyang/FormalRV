@@ -1,5 +1,5 @@
 import FormalRV.Examples.GE2021PreparationShared.CallerTrace
-import FormalRV.QParamSpecSys.RegisterBoundsTransport
+import FormalRV.QParamSpecSys.Normalization.RegisterBoundsTransport
 
 /-! The source's virtual register widths cover every relocated operand. These widths
 count SSA identities, independently of the much smaller simultaneous physical peak. -/

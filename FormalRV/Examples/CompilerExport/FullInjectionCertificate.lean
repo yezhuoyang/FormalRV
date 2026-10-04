@@ -1,5 +1,5 @@
-import FormalRV.Compile.DynamicFileCoverage
-import FormalRV.Compile.DynamicFileProbability
+import FormalRV.Compile.FileCertificate.DynamicFileCoverage
+import FormalRV.Compile.FileCertificate.DynamicFileProbability
 import FormalRV.Examples.CompilerExport.GuardedTargetControls
 import FormalRV.Examples.CompilerExport.CodeRankControls
 import FormalRV.Descent.CoherentPPM

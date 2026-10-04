@@ -1,4 +1,4 @@
-import FormalRV.QParamSpecSys.GadgetContextReuse
+import FormalRV.QParamSpecSys.Commands.GadgetContextReuse
 import FormalRV.Examples.GE2021PreparationShared.RelocationInput
 
 /-! Bind the compiler-emitted returning preparation to the saved implementation.

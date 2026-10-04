@@ -1,4 +1,4 @@
-import FormalRV.Compile.NativePlanCalls
+import FormalRV.Compile.NativePlan.NativePlanCalls
 import FormalRV.Examples.CompilerExport.RecursivePortPlanFixture
 
 /-! Corrupt actual native calls while retaining all earlier resource checks. -/

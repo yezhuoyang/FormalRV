@@ -1,5 +1,5 @@
 import FormalRV.Examples.DJ.ScopedArtifact
-import FormalRV.QParamSpecPPM.NamedQuarterAllocation
+import FormalRV.QParamSpecPPM.AllocatorTransport.NamedQuarterAllocation
 
 set_option autoImplicit false
 set_option maxRecDepth 100000

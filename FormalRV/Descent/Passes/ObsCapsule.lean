@@ -1,6 +1,6 @@
 import FormalRV.Descent.Passes.ObsError
-import FormalRV.QParamSpecPPM.ApproximateRegionComposition
-import FormalRV.QParamSpecPPM.SourceSequenceAssociation
+import FormalRV.QParamSpecPPM.Regions.ApproximateRegionComposition
+import FormalRV.QParamSpecPPM.ScopedPackets.SourceSequenceAssociation
 
 /-!
 # Observable capsules

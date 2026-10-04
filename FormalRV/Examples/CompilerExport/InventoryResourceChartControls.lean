@@ -1,4 +1,4 @@
-import FormalRV.Compile.InventorySignedDelivery
+import FormalRV.Compile.Register.InventorySignedDelivery
 import FormalRV.Examples.CompilerExport.PreparationIsolationControls
 
 /-! A two-logical-qubit code, reordered inventory, noncontiguous CCZ wires and an ambient

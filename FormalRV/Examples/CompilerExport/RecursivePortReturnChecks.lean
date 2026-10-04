@@ -1,8 +1,8 @@
-import FormalRV.Compile.RecursivePortReturnHistory
-import FormalRV.Compile.RecursiveStubReturn
-import FormalRV.Compile.DynamicFileStructure
-import FormalRV.Compile.ArtifactReflection
-import FormalRV.Compile.ArtifactText
+import FormalRV.Compile.Lowering.Scoped.RecursivePortReturnHistory
+import FormalRV.Compile.Lowering.Scoped.RecursiveStubReturn
+import FormalRV.Compile.FileCertificate.DynamicFileStructure
+import FormalRV.Compile.Artifact.ArtifactReflection
+import FormalRV.Compile.Artifact.ArtifactText
 import FormalRV.Examples.CompilerExport.RecursivePortRewriteFixture
 
 /-! Check actual recursive CCZ delivery, guarded partial overwrite and definite restoration.

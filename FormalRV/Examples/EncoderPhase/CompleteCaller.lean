@@ -1,5 +1,5 @@
 import FormalRV.Examples.EncoderPhase.BorrowedCaller
-import FormalRV.Compile.SystemFramedInstrument
+import FormalRV.Compile.System.Physical.SystemFramedInstrument
 
 /-! Complete framed execution of the actual resource-admitted gadget call. The original
 dispatcher runs all thirteen operations, retaining both measurement branches, including the

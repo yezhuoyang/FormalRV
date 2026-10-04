@@ -195,19 +195,19 @@ end FormalRV.CheckedNativeArtifact
 Push-Location $projectRoot
 try {
     # Always run the proof directly: Lake cannot track arbitrary external file reads.
-    $checkerModule = if ($scopedSource) { 'FormalRV.Compile.NativeScopedArtifact' }
-        elseif ($CheckResources) { 'FormalRV.Compile.QecPhysicalCapacity' }
-        else { 'FormalRV.Compile.NativePlanArtifact' }
-    $checkerModules = @($checkerModule, 'FormalRV.Compile.NativeLocalContracts')
+    $checkerModule = if ($scopedSource) { 'FormalRV.Compile.NativePlan.NativeScopedArtifact' }
+        elseif ($CheckResources) { 'FormalRV.Compile.NativePlan.QecPhysicalCapacity' }
+        else { 'FormalRV.Compile.NativePlan.NativePlanArtifact' }
+    $checkerModules = @($checkerModule, 'FormalRV.Compile.NativePlan.NativeLocalContracts')
     if ($scopedSource) {
-        $checkerModules += 'FormalRV.Compile.ArtifactSourceText', 'FormalRV.Compile.ArtifactRenderChunks',
-            'FormalRV.Compile.ArtifactData'
+        $checkerModules += 'FormalRV.Compile.Artifact.ArtifactSourceText', 'FormalRV.Compile.Artifact.ArtifactRenderChunks',
+            'FormalRV.Compile.Artifact.ArtifactData'
     }
     if ($CheckResources -and $scopedSource) {
-        $checkerModules += 'FormalRV.Compile.QecPhysicalCapacity'
+        $checkerModules += 'FormalRV.Compile.NativePlan.QecPhysicalCapacity'
     }
     if ($ResourceMode -eq 'Family') {
-        $checkerModules = @('FormalRV.Compile.NativeFamilyArtifact')
+        $checkerModules = @('FormalRV.Compile.NativePlan.NativeFamilyArtifact')
     }
     & lake --quiet build @checkerModules
     if ($LASTEXITCODE -ne 0) { throw 'Artifact checker build failed' }

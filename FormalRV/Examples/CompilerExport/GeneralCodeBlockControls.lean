@@ -1,5 +1,5 @@
 import FormalRV.Examples.CompilerExport.GeneralCodeBlockReceipt
-import FormalRV.Compile.BlockEncodingDimension
+import FormalRV.Compile.CodeBlock.BlockEncodingDimension
 
 /-! Uniform code-family, addressed-layout and entangled-branch controls. -/
 namespace FormalRV.CompilerArtifactTests.GeneralCodeBlockControls

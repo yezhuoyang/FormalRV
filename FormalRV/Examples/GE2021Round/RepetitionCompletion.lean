@@ -1,6 +1,6 @@
 import FormalRV.Examples.GE2021Round.RepetitionCall
 import FormalRV.Examples.GE2021Round.RepetitionParsedResources
-import FormalRV.QParamSpecSys.PrimitiveSourceCompletion
+import FormalRV.QParamSpecSys.SourceAssembly.PrimitiveSourceCompletion
 
 /-! Every source call returns within its declared span. The final sized decoder also
 finishes within the written program bound, for every positive number of rounds. -/

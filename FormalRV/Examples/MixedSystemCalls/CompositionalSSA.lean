@@ -1,5 +1,5 @@
 import FormalRV.Examples.MixedSystemCalls.IdentityProofs
-import FormalRV.QParamSpecSys.CompositionalSSA
+import FormalRV.QParamSpecSys.SSA.CompositionalSSA
 
 /-! Reuse local SSA evidence on an actual nested-call/factory example, and prove freshness
 for every repetition count of its complete probe gadget. No leaf allocation/write is sampled.

@@ -1,4 +1,4 @@
-import FormalRV.Compile.ArtifactRead
+import FormalRV.Compile.Artifact.ArtifactRead
 import FormalRV.Compile.Passes.CodeModel
 import FormalRV.Verifier.ProofGate
 

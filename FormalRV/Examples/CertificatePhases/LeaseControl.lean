@@ -1,5 +1,5 @@
-import FormalRV.QParamSpecSys.ResourceCertificateCommand
-import FormalRV.QParamSpecSys.LifetimeReuseTests
+import FormalRV.QParamSpecSys.Commands.ResourceCertificateCommand
+import FormalRV.QParamSpecSys.Tests.LifetimeReuseTests
 
 namespace FormalRV.Examples.CertificatePhases.LeaseControl
 open FormalRV.System.SysProg QParamSpecSys

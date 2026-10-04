@@ -1,6 +1,6 @@
-import FormalRV.Compile.DynamicFileCoverage
-import FormalRV.Compile.DynamicFileProbability
-import FormalRV.Compile.CertifiedRotationInstrument
+import FormalRV.Compile.FileCertificate.DynamicFileCoverage
+import FormalRV.Compile.FileCertificate.DynamicFileProbability
+import FormalRV.Compile.Injection.CertifiedRotationInstrument
 import FormalRV.Examples.CompilerExport.RotationExpansion
 
 namespace FormalRV.CompilerExportTests.RotationCertificate

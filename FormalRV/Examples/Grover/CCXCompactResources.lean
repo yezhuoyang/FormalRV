@@ -1,6 +1,6 @@
 import FormalRV.Examples.Grover.CCXCompact
-import FormalRV.QParamSpecPPM.PrimitiveInterval
-import FormalRV.QParamSpecPPM.PrimitiveItemsCertificate
+import FormalRV.QParamSpecPPM.PrimitiveRuns.PrimitiveInterval
+import FormalRV.QParamSpecPPM.PrimitiveRuns.PrimitiveItemsCertificate
 
 /-! Compact CCX placement is discharged from scalar intervals. The two positive-T
 preparations are counted exactly, so the whole cell fits its declared 21 sites. -/

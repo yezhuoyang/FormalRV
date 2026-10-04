@@ -1,5 +1,5 @@
 import FormalRV.Examples.EncoderPhase.Automatic
-import FormalRV.Compile.SystemChannelPermutation
+import FormalRV.Compile.System.Physical.SystemChannelPermutation
 
 /-! The actual carrier-first physical registry becomes the check-low-bit canonical tensor
 registry. This is a nonidentity coordinate change, not a physical routing instruction. -/

@@ -1,6 +1,6 @@
-import FormalRV.Compile.ParametricExpansion
-import FormalRV.Compile.CheckedExecution
-import FormalRV.Compile.ResourcePitch
+import FormalRV.Compile.Execution.ParametricExpansion
+import FormalRV.Compile.Execution.CheckedExecution
+import FormalRV.Compile.Lowering.Resources.ResourcePitch
 import FormalRV.Examples.CompilerExport.ParametricFixtures
 
 /-! Uniform replay of an actual OCaml-exported rotation loop. The trip count and rotation

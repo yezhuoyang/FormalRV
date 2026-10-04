@@ -1,4 +1,4 @@
-import FormalRV.QParamSpecPPM.ScopedFromQppm
+import FormalRV.QParamSpecPPM.Surface.ScopedFromQppm
 
 set_option autoImplicit false
 set_option maxRecDepth 100000

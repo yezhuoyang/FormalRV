@@ -1,5 +1,5 @@
-import FormalRV.QParamSpecSys.OwnershipAssembly
-import FormalRV.QParamSpecSys.SharedSource
+import FormalRV.QParamSpecSys.SourceChecks.OwnershipAssembly
+import FormalRV.QParamSpecSys.Commands.SharedSource
 
 /-! The automatic local ownership builder accepts unused caller parameters and still refuses
 two opaque calls that share data during their spans, even when their physical gates do not overlap.

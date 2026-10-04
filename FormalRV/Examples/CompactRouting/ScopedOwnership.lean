@@ -1,6 +1,6 @@
 import FormalRV.Examples.CompactRouting.ScopedSourceAdmission
-import FormalRV.QParamSpecSys.SourceOwnershipClock
-import FormalRV.QParamSpecSys.VMResources
+import FormalRV.QParamSpecSys.SourceAssembly.SourceOwnershipClock
+import FormalRV.QParamSpecSys.Commands.VMResources
 
 /-! Whole-call ownership of every compact routing iteration, composed with the saved source
 service and completion proofs. Each helper retains both borrowed qubits for its entire span.

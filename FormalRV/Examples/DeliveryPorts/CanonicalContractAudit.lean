@@ -1,4 +1,4 @@
-import FormalRV.QParamSpecSys.CanonicalFactoryContract
+import FormalRV.QParamSpecSys.Certificate.CanonicalFactoryContract
 
 /-! Read the actual authored and emitted contracts, including frozen pre-fix discrepancies.
 The ordinary specification parser is the input boundary; all field equalities are kernel checked. -/

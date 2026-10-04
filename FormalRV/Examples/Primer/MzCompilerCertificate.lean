@@ -1,9 +1,9 @@
 import FormalRV.Examples.Primer.Proof
 import FormalRV.Examples.Primer.ArtifactIsTheCompilation
-import FormalRV.QParamSpecPPM.MeasurementCapsule
-import FormalRV.QParamSpecPPM.GateDictionary
-import FormalRV.QParamSpecPPM.RzDictionary
-import FormalRV.QParamSpecPPM.ExactChannelBounds
+import FormalRV.QParamSpecPPM.Capsules.MeasurementCapsule
+import FormalRV.QParamSpecPPM.GateDictionary.GateDictionary
+import FormalRV.QParamSpecPPM.GateDictionary.RzDictionary
+import FormalRV.QParamSpecPPM.Certificates.ExactChannelBounds
 
 /-! Local certificates for the actual parsed `mz` body: an explicit source measurement,
 followed by the outcome-controlled, locally applied X frame. The source quantum proof is reused.

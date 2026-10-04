@@ -1,7 +1,7 @@
 import FormalRV.Examples.CompactGuardedFrames.SourceSSA
-import FormalRV.QParamSpecSys.SystemMandatoryWork
-import FormalRV.QParamSpecSys.GuardedNamedBoundary
-import FormalRV.QParamSpecSys.ServiceWork
+import FormalRV.QParamSpecSys.Instrument.SystemMandatoryWork
+import FormalRV.QParamSpecSys.Guarded.GuardedNamedBoundary
+import FormalRV.QParamSpecSys.LowerBounds.ServiceWork
 
 /-! One proved mandatory decoder per gadget yields a source-linked lower bound for every
 count, every guard outcome, and every independently admitted schedule. Decoder latency and

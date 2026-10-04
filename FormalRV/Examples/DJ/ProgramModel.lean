@@ -1,5 +1,5 @@
 import FormalRV.Examples.DJ.ProgramAllocated
-import FormalRV.QParamSpecPPM.HLoopRegion
+import FormalRV.QParamSpecPPM.Regions.HLoopRegion
 
 /-! Numeric region model of the actual complete DJ command. Equalities are established
 at the BaseCom model boundary from physical address arithmetic, before channel evaluation. -/

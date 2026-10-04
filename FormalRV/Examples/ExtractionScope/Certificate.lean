@@ -1,5 +1,5 @@
-import FormalRV.Compile.ExtractionCertificateCommand
-import FormalRV.QParamSpecSys.SystemInstrument
+import FormalRV.Compile.Extraction.ExtractionCertificateCommand
+import FormalRV.QParamSpecSys.Instrument.SystemInstrument
 
 /-! Source-linked certificates for actual compiler output. The loop theorem is symbolic
 in the original round parameter and keeps the extraction gadget as an opaque call. -/

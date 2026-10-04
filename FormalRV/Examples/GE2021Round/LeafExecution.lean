@@ -1,6 +1,6 @@
 import FormalRV.Examples.GE2021Round.LeafStorage
 import FormalRV.Examples.GE2021Round.LeafProtocol
-import FormalRV.QParamSpecSys.ClosedExecutionEpoch
+import FormalRV.QParamSpecSys.Closed.ClosedExecutionEpoch
 
 /-! Ready execution interface of the real distance-27 extraction leaf. The saved lifetime and
 protocol proofs are reused directly. Its 728 pending syndrome records remain caller obligations;

@@ -1,5 +1,5 @@
-import FormalRV.Compile.SystemExtraction
-import FormalRV.Compile.CodeInterpretation
+import FormalRV.Compile.System.Protocol.SystemExtraction
+import FormalRV.Compile.Code.CodeInterpretation
 import FormalRV.Examples.CompilerExport.SystemCode
 import FormalRV.Examples.CompilerExport.SystemResourceCertificate
 

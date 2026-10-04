@@ -1,4 +1,4 @@
-import FormalRV.Compile.KrausDiagram
+import FormalRV.Compile.Preparation.KrausDiagram
 
 /-! A physical reset discards four basis values; the encoded logical reset discards two.
 The extra physical outcomes vanish only after restricting the input to its code space. -/

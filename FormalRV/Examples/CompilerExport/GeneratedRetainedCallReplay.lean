@@ -1,4 +1,4 @@
-import FormalRV.Compile.SparseReplayFuel
+import FormalRV.Compile.Target.SparseReplayFuel
 import FormalRV.Examples.CompilerExport.GeneratedRetainedCallLink
 import FormalRV.Examples.CompilerExport.GeneratedRetainedSourceLink
 

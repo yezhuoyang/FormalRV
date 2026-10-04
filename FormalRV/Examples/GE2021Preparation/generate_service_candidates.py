@@ -18,12 +18,12 @@ def main():
     axes = dict(gates='max_parallel_gates', factories='factories', decoders='decoders',
                 classical='classical_data_bandwidth', routing='qubit_routing_bandwidth',
                 ancilla='ancilla_bandwidth')
-    lines = ['import FormalRV.QParamSpecSys.ServiceSweepChunks', '',
+    lines = ['import FormalRV.QParamSpecSys.Services.ServiceSweepChunks', '',
              '/-! Generated candidate states only. Services.lean checks every transition',
              'and capacity against the canonical sweep on exact source-linked instructions. -/',
              f'-- input.sysprog SHA256: {digest(path)}',
              'namespace FormalRV.Examples.GE2021Preparation.ServiceCandidates',
-             'open FormalRV.QParamSpecSys.ServiceSweepChunks',
+             'open FormalRV.QParamSpecSys.Services.ServiceSweepChunks',
              'set_option maxRecDepth 100000', '']
     for name, key in axes.items():
         cursor = 0

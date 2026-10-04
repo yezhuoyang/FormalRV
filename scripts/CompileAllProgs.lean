@@ -27,7 +27,7 @@ import FormalRV.QParamSpec.Core.SourceLoad
 import FormalRV.QParamPPM.Render
 import FormalRV.QParamPPM.File
 import FormalRV.Descent.CoherentPPM
-import FormalRV.QParamSpecPPM.SourceSpecs
+import FormalRV.QParamSpecPPM.Surface.SourceSpecs
 
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParamSpec.Core

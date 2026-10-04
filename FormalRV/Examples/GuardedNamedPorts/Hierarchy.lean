@@ -1,5 +1,5 @@
 import FormalRV.Examples.GuardedNamedPorts.HierarchyChildren
-import FormalRV.QParamSpecSys.GuardedBoundaryHierarchy
+import FormalRV.QParamSpecSys.Guarded.GuardedBoundaryHierarchy
 
 /-! Retain both optional-call receipts inside the batch proof on both authored machines.
 The source-linked hierarchy supplements the existing root caller and physical resource proofs.

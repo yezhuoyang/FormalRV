@@ -1,5 +1,5 @@
 import FormalRV.Examples.MachineParameters.Sweep
-import FormalRV.QParamSpecSys.LifetimePassiveSuffix
+import FormalRV.QParamSpecSys.Execution.LifetimePassiveSuffix
 
 /-! Recover the two-measurement prefix of a parsed example without replaying its execution.
 The prefix clock differs from the full trace's clock; lease readiness and the historical peak

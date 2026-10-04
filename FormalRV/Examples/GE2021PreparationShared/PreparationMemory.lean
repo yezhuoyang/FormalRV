@@ -1,9 +1,9 @@
 import FormalRV.Examples.GE2021PreparationShared.PreparationServices
 import FormalRV.Examples.GE2021PreparationShared.PreparationLoopMemory
-import FormalRV.QParamSpecSys.ClosedCallMemoryDecoded
-import FormalRV.QParamSpecSys.CallMemoryRuleAssembly
-import FormalRV.QParamSpecSys.SourceLoopAssembly
-import FormalRV.QParamSpecSys.SourceFamilyAssembly
+import FormalRV.QParamSpecSys.CallLeases.ClosedCallMemoryDecoded
+import FormalRV.QParamSpecSys.CallLeases.CallMemoryRuleAssembly
+import FormalRV.QParamSpecSys.SourceAssembly.SourceLoopAssembly
+import FormalRV.QParamSpecSys.SourceAssembly.SourceFamilyAssembly
 
 /-! The actual mixed maintenance loop has a canonical source layout and memory execution.
 Three opaque calls and one passive decoder compose as a batch. Caller lease order, readiness,

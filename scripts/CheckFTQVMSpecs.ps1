@@ -16,7 +16,7 @@ function Invoke-FTQVMLean {
 Push-Location $ftqvmRoot
 try {
     $env:LEAN_NUM_THREADS = '2'
-    Invoke-FTQVMLean -LeanArguments @('build', 'FormalRV.QParamSpecSys.AuthoredResourceSpec')
+    Invoke-FTQVMLean -LeanArguments @('build', 'FormalRV.QParamSpecSys.Certificate.AuthoredResourceSpec')
     $ftqvmOutput = '.lake/build/lib/lean/FormalRV/Examples/FTQVM'
     New-Item -ItemType Directory -Force $ftqvmOutput | Out-Null
     # Fresh elaboration is required: lake's ordinary module cache does not track sysprog inputs.

@@ -1,5 +1,5 @@
 import FormalRV.Examples.CompactGuardedFrames.LaneState
-import FormalRV.QParamSpecSys.ExecutionOrder
+import FormalRV.QParamSpecSys.Composition.ExecutionOrder
 
 /-! Two independently proved lanes are merged using the existing stable interleaving rule.
 The complete quantum and classical footprints are disjoint. The caller never reruns either

@@ -1,5 +1,5 @@
-import FormalRV.Compile.LoopBodyReentry
-import FormalRV.Compile.SourceScope
+import FormalRV.Compile.Lowering.Loops.LoopBodyReentry
+import FormalRV.Compile.Source.SourceScope
 import FormalRV.Examples.CompilerExport.MixedLoopRecordsCore
 
 /-! The actual MixedLoopRecords prefix writes m[0] and then c[3]. The second write must not

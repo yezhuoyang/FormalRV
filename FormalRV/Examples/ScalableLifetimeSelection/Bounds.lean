@@ -1,7 +1,7 @@
 import FormalRV.Examples.ScalableLifetimeSelection.Inputs
 import FormalRV.Examples.ScalableLifetimeSelection.ResidentInput
-import FormalRV.QParamSpecSys.ReleaseQubitFloor
-import FormalRV.QParamSpecSys.DeclaredLowerBounds
+import FormalRV.QParamSpecSys.LowerBounds.ReleaseQubitFloor
+import FormalRV.QParamSpecSys.Commands.DeclaredLowerBounds
 
 /-! The authored lower bounds apply to every independently admitted retiming/reordering.
 The complete certificates in Inputs and ResidentInput supply feasible upper witnesses.

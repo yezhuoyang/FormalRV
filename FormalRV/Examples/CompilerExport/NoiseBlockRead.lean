@@ -1,4 +1,4 @@
-import FormalRV.Compile.ArtifactRead
+import FormalRV.Compile.Artifact.ArtifactRead
 
 /-!
 # The source reader parses a `noise` block

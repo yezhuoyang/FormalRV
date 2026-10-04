@@ -21,7 +21,7 @@ from ftq_vm.sysprog import execute, parse_source
 CLEAN = re.compile(r'verifier ACCEPTS `([^`]+)`')
 SHARED = re.compile(r'sharing ACCEPTS `([^`]+)` via `([^`]+)`: (\d+) nodes')
 BAD = re.compile(r'error:|error\(|PANIC|verifier REJECTS|sorryAx')
-MODULES = [('FormalRV.QParamSpecSys.DecodeResponsePorts', 'decoder-ports-lean.log', 9),
+MODULES = [('FormalRV.QParamSpecSys.Decode.DecodeResponsePorts', 'decoder-ports-lean.log', 9),
            ('FormalRV.Examples.DecoderPorts.Local', 'decoder-ports-local.log', 13)]
 FIXTURES = ['lp2_one', 'lp2_two', 'lp2_slow', 'lp2_parallel', 'lp2_serial',
             'steane_one', 'steane_two', 'steane_slow']

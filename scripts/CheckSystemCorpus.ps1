@@ -16,9 +16,9 @@ try {
             $corpusInputHashes[$corpusInput] = (Get-FileHash -LiteralPath $corpusInput).Hash
         }
     }
-    & lake build FormalRV.QParamSpecSys.ResourceCertificateCommand `
-        FormalRV.Compile.SystemConsumer FormalRV.Compile.ArtifactRead `
-        FormalRV.Compile.ArtifactText FormalRV.QParamSpecPPM.FromQppm
+    & lake build FormalRV.QParamSpecSys.Commands.ResourceCertificateCommand `
+        FormalRV.Compile.System.Protocol.SystemConsumer FormalRV.Compile.Artifact.ArtifactRead `
+        FormalRV.Compile.Artifact.ArtifactText FormalRV.QParamSpecPPM.Surface.FromQppm
     if ($LASTEXITCODE -ne 0) { throw 'Resource certificate framework build failed.' }
     $corpusModules = @('Pauli', 'PauliSeq', 'PauliLoop', 'PauliCond', 'PauliCall',
         'Readout', 'LoopMerge', 'GadgetLoop')

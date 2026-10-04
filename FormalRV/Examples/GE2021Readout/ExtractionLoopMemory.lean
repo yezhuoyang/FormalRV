@@ -1,5 +1,5 @@
 import FormalRV.Examples.GE2021Readout.ExtractionMemory
-import FormalRV.QParamSpecSys.PrimitiveCallMemoryHistory
+import FormalRV.QParamSpecSys.CallMemory.PrimitiveCallMemoryHistory
 
 /-! Arbitrarily many opaque extraction calls over a resident data register and retained
 caller ancillas. Only the compact frame is repeated. Coordinates may change at every call;

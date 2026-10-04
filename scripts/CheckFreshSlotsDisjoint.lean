@@ -19,7 +19,7 @@
 -/
 import FormalRV.QParamPPM.ToCirc
 import FormalRV.QParamPPM.File
-import FormalRV.QParamSpecPPM.SourceSpecs
+import FormalRV.QParamSpecPPM.Surface.SourceSpecs
 import FormalRV.QParamSpec.Core.ProgramSource
 
 open FormalRV.QParamPPM

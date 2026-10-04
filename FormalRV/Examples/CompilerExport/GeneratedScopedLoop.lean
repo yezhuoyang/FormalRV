@@ -1,6 +1,6 @@
-import FormalRV.Compile.ScopedLoopLowering
-import FormalRV.Compile.ScopedLoopRecursiveRecords
-import FormalRV.Compile.ScopedConditionAdmission
+import FormalRV.Compile.Lowering.Scoped.ScopedLoopLowering
+import FormalRV.Compile.Lowering.Scoped.ScopedLoopRecursiveRecords
+import FormalRV.Compile.Lowering.Scoped.ScopedConditionAdmission
 import FormalRV.Examples.CompilerExport.ScopedLoopExit
 
 /-! The actual guarded-preparation example enters the executable retained-loop lowering.

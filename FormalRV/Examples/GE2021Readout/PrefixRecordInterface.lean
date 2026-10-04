@@ -1,6 +1,6 @@
 import FormalRV.Examples.GE2021Readout.ActivePrefixHistory
-import FormalRV.QParamSpecSys.ProtocolRecordBoundary
-import FormalRV.QParamSpecSys.ProtocolDecoderAssembly
+import FormalRV.QParamSpecSys.Decode.ProtocolRecordBoundary
+import FormalRV.QParamSpecSys.Decode.ProtocolDecoderAssembly
 
 /-! Exact record ports of the saved preparation, surgery and extraction prefix. Uniqueness,
 count and bounded identities determine the complete interface without enumerating a trace. -/

@@ -1,5 +1,5 @@
 import FormalRV.Examples.GE2021PreparationShared.RelocatedOperations
-import FormalRV.QParamSpecSys.PublicProtocolNormalization
+import FormalRV.QParamSpecSys.Public.PublicProtocolNormalization
 
 /-! Source-linked resource bounds for the actual readable parametric preparation.
 All machine axes, lifetimes, SSA and public record effects come from saved local

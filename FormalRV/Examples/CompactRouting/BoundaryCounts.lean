@@ -1,6 +1,6 @@
 import FormalRV.Examples.CompactRouting.SourceLink
-import FormalRV.QParamSpecSys.ClosedCallMemoryIterations
-import FormalRV.QParamSpecSys.ClosedReservationIterations
+import FormalRV.QParamSpecSys.CallLeases.ClosedCallMemoryIterations
+import FormalRV.QParamSpecSys.Guarded.ClosedReservationIterations
 
 /-! Every repetition retains complete opaque call frames, even when caller gates overlap
 the helper. The one-iteration memory certificates come from the already admitted source blocks.

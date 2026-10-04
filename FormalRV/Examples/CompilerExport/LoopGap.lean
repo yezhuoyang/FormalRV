@@ -1,6 +1,6 @@
-import FormalRV.Compile.FileFuel
-import FormalRV.Compile.FlatAncillaLayout
-import FormalRV.Compile.SparsePreparationLoop
+import FormalRV.Compile.FileCertificate.FileFuel
+import FormalRV.Compile.Register.FlatAncillaLayout
+import FormalRV.Compile.Lowering.Loops.SparsePreparationLoop
 import FormalRV.Examples.CompilerExport.LoopGapFixture
 
 /-! Actual OCaml loop pitch gaps, including the empty loop and its continuation. The finite

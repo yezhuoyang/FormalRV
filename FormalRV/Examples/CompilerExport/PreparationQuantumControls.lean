@@ -1,6 +1,6 @@
 import FormalRV.Examples.CompilerExport.EncodingControls
-import FormalRV.Compile.PreparationTensor
-import FormalRV.Compile.PreparationObservation
+import FormalRV.Compile.Preparation.PreparationTensor
+import FormalRV.Compile.Execution.PreparationObservation
 
 /-!
 Concrete ideal preparation laws from accepted Steane/LP2 encoder receipts. No normalization,

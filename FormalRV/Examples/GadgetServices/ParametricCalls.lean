@@ -1,6 +1,6 @@
-import FormalRV.QParamSpecSys.ResourceCertificateCommand
-import FormalRV.QParamSpecSys.SingleGateCall
-import FormalRV.QParamSpecSys.PrimitiveCallMemory
+import FormalRV.QParamSpecSys.Commands.ResourceCertificateCommand
+import FormalRV.QParamSpecSys.CallContracts.SingleGateCall
+import FormalRV.QParamSpecSys.CallMemory.PrimitiveCallMemory
 import Mathlib.Util.CountHeartbeats
 
 namespace FormalRV.Examples.GadgetServices.ParametricCalls

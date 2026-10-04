@@ -1,4 +1,4 @@
-import FormalRV.QParamSpecPPM.Obligation
+import FormalRV.QParamSpecPPM.Semantics.Obligation
 
 /-!
 # Supplying a realization for an opaque synthesis request

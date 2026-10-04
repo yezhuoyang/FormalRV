@@ -1,4 +1,4 @@
-import FormalRV.Compile.SystemConsumer
+import FormalRV.Compile.System.Protocol.SystemConsumer
 import FormalRV.Examples.CompilerExport.SurgeryConsumerSource
 import FormalRV.Examples.CompilerExport.SurgeryConsumerResourceCertificate
 

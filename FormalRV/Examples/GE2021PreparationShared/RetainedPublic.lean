@@ -1,10 +1,10 @@
 import FormalRV.Examples.GE2021PreparationShared.RetainedBoundary
 import FormalRV.Examples.GE2021PreparationShared.RetainedRecords
 import FormalRV.Examples.GE2021PreparationShared.RetainedRouting
-import FormalRV.QParamSpecSys.SourceFieldExtension
-import FormalRV.QParamSpecSys.SourceStackExtension
-import FormalRV.QParamSpecSys.PublicGadgetContract
-import FormalRV.QParamSpecSys.CallProofOperations
+import FormalRV.QParamSpecSys.CallContracts.SourceFieldExtension
+import FormalRV.QParamSpecSys.SourceAssembly.SourceStackExtension
+import FormalRV.QParamSpecSys.Public.PublicGadgetContract
+import FormalRV.QParamSpecSys.CallContracts.CallProofOperations
 
 /-! The complete public boundary of the returning preparation control.
 Every component refers to the parsed wrapper library and its explicit declarations.

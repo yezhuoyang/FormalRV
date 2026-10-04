@@ -53,7 +53,7 @@ let () =
     write (base ^ ".qec") (Qec_print.render source);
     write (base ^ ".sysprog") (Sys_ast.render output);
     write (base ^ "Source.lean")
-      ("import FormalRV.Compile.ContractedExtraction\n" ^
+      ("import FormalRV.Compile.Extraction.ContractedExtraction\n" ^
        "namespace FormalRV.Examples.ContractedExtraction\n" ^
        "def source : FormalRV.QParamQEC.Syntax.File :=\n" ^
        Lean_export.serialize_target source ^ "\n" ^

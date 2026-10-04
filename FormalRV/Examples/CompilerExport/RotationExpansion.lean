@@ -1,4 +1,4 @@
-import FormalRV.Compile.DynamicFileStructure
+import FormalRV.Compile.FileCertificate.DynamicFileStructure
 import FormalRV.Examples.CompilerExport.RotationFixtures
 import FormalRV.Examples.CompilerExport.CodeRankControls
 

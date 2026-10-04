@@ -1,4 +1,4 @@
-import FormalRV.QParamSpecSys.SourceCompletion
+import FormalRV.QParamSpecSys.SourceChecks.SourceCompletion
 
 /-! A symbolic loop: one source AST, with a return bound at every natural witness. -/
 namespace FormalRV.Examples.CallCompletion.ParametricCalls

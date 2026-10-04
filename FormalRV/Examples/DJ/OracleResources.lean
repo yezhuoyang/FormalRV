@@ -1,5 +1,5 @@
 import FormalRV.Examples.DJ.OracleLoopCertificate
-import FormalRV.QParamSpecPPM.JunkFoldSupport
+import FormalRV.QParamSpecPPM.Capsules.JunkFoldSupport
 
 /-! The oracle's composed resource map preserves retained data and all subsequent fresh
 resource pools. These properties follow from its local CX resource maps. -/

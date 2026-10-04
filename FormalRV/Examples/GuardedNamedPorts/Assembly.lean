@@ -1,5 +1,5 @@
 import FormalRV.Examples.GuardedNamedPorts.Opaque
-import FormalRV.QParamSpecSys.GuardedNamedBoundary
+import FormalRV.QParamSpecSys.Guarded.GuardedNamedBoundary
 
 /-! Register the proved batch family under its actual named source contract. The source
 planner builds the caller directly from the parsed file, keeping the callee as one call leaf.

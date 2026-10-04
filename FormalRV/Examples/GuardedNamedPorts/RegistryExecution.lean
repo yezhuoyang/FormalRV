@@ -1,5 +1,5 @@
 import FormalRV.Examples.GuardedNamedPorts.RegistryResources
-import FormalRV.QParamSpecSys.SystemCallRebinding
+import FormalRV.QParamSpecSys.Instrument.SystemCallRebinding
 
 /-! The scoped caller rewrite preserves the actual branch-sensitive executor for arbitrary
 quantum/control leaf algebras and call fuel. This is stronger than event-language equality;

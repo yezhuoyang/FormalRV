@@ -1,6 +1,6 @@
-import FormalRV.Compile.ArtifactRead
-import FormalRV.Compile.ArtifactText
-import FormalRV.Compile.ArtifactReflection
+import FormalRV.Compile.Artifact.ArtifactRead
+import FormalRV.Compile.Artifact.ArtifactText
+import FormalRV.Compile.Artifact.ArtifactReflection
 import FormalRV.Examples.CompilerExport.PowerAssociativityFixture
 
 /-! The native parser formerly compiled the right-associated power 2^3^2 as a 64-trip loop.

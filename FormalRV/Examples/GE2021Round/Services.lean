@@ -1,8 +1,8 @@
 import FormalRV.Examples.GE2021Round.LeafStorage
 import FormalRV.Examples.GE2021Round.LeafServices
-import FormalRV.QParamSpecSys.KnownCallAssembly
-import FormalRV.QParamSpecSys.LocalContractOperations
-import FormalRV.QParamSpecSys.ClosedCallerSuffix
+import FormalRV.QParamSpecSys.CallContracts.KnownCallAssembly
+import FormalRV.QParamSpecSys.CallContracts.LocalContractOperations
+import FormalRV.QParamSpecSys.CallMemory.ClosedCallerSuffix
 
 /-! Saved phase of the canonical certificate for the fixed distance-27 extraction leaf.
 The source call remains intact. This local unit is not the complete paper program. -/

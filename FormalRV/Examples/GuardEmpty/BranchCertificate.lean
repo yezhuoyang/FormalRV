@@ -1,8 +1,8 @@
 import FormalRV.Examples.GuardEmpty.Certificate
-import FormalRV.Compile.SystemPhysicalSuccess
-import FormalRV.Compile.SystemWrapperScope
-import FormalRV.QParamSpecSys.SystemInstrumentPaths
-import FormalRV.QParamSpecSys.SystemScheduleFloor
+import FormalRV.Compile.System.Physical.SystemPhysicalSuccess
+import FormalRV.Compile.System.Protocol.SystemWrapperScope
+import FormalRV.QParamSpecSys.Instrument.SystemInstrumentPaths
+import FormalRV.QParamSpecSys.Instrument.SystemScheduleFloor
 
 /-! The original retained guarded program, including its symbolic optional read, is linked
 to the canonical path certificates. Actual successful execution is proved for every input

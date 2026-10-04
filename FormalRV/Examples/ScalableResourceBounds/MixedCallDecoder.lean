@@ -1,4 +1,4 @@
-import FormalRV.QParamSpecSys.DeclaredLowerBounds
+import FormalRV.QParamSpecSys.Commands.DeclaredLowerBounds
 
 /-! A hand-calculated mixed call/decoder loop. Its independent whole-source certificate
 checks the opaque reservations as well as the 12 physical operations. The decoder service

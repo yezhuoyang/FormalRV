@@ -1,5 +1,5 @@
-import FormalRV.Compile.ExactMatrixEncoder
-import FormalRV.Compile.CanonicalSourceExecution
+import FormalRV.Compile.CodeBlock.ExactMatrixEncoder
+import FormalRV.Compile.Execution.CanonicalSourceExecution
 import FormalRV.Examples.CompilerExport.GeneralCodeControls
 
 /-! Exact signed amplitudes for the actual source-declared five-qubit code. -/

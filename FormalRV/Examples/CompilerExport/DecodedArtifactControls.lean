@@ -1,5 +1,5 @@
 import FormalRV.Examples.CompilerExport.ArtifactEncodedReceipt
-import FormalRV.Compile.ArtifactCertification
+import FormalRV.Compile.FileCertificate.ArtifactCertification
 
 namespace FormalRV.CompilerArtifactTests.DecodedControls
 

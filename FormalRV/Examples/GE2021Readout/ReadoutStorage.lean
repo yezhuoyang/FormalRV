@@ -1,6 +1,6 @@
 import FormalRV.Examples.GE2021Readout.ReadoutPorts
 import FormalRV.Examples.GE2021Readout.ReadoutReservedPeak
-import FormalRV.QParamSpecSys.CallMemoryPermutedInputs
+import FormalRV.QParamSpecSys.CallLeases.CallMemoryPermutedInputs
 
 /-! Seal the readout storage boundary using its saved physical execution and opaque child
 reservations. No interpreter is evaluated here. The caller receives exact ports and readiness,

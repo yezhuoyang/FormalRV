@@ -1,5 +1,5 @@
 import FormalRV.QParamPPM.QuarterRotEncapsulation
-import FormalRV.QParamSpecPPM.CleanLowering
+import FormalRV.QParamSpecPPM.Semantics.CleanLowering
 
 /-!
 # ★★★★★ THE H LOOP — `for 0 ≤ i < n:` OF THE PPM `H` CELL ENCAPSULATES `n` HADAMARDS

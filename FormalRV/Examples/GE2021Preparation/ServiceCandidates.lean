@@ -1,4 +1,4 @@
-import FormalRV.QParamSpecSys.ServiceSweepChunks
+import FormalRV.QParamSpecSys.Services.ServiceSweepChunks
 
 /-! Generated candidate states only. Services.lean checks every transition
 and capacity against the canonical sweep on exact source-linked instructions. -/

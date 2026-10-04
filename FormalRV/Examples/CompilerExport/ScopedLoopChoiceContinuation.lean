@@ -1,4 +1,4 @@
-import FormalRV.Compile.PlacedRecursiveHistory
+import FormalRV.Compile.Lowering.Scoped.PlacedRecursiveHistory
 import FormalRV.Examples.CompilerExport.ScopedLoopContinuation
 import FormalRV.Examples.CompilerExport.ScopedLoopExit
 import FormalRV.Examples.CompilerExport.LoopChoiceContinuationFixture

@@ -1,7 +1,7 @@
 import FormalRV.Examples.GuardedInstrument.BranchResources
-import FormalRV.QParamSpecSys.SystemPathChoices
-import FormalRV.QParamSpecSys.SystemInstrumentExpansion
-import FormalRV.Compile.SystemPhysicalSuccess
+import FormalRV.QParamSpecSys.Instrument.SystemPathChoices
+import FormalRV.QParamSpecSys.Instrument.SystemInstrumentExpansion
+import FormalRV.Compile.System.Physical.SystemPhysicalSuccess
 
 /-! Two distinct loop occurrences have independently chosen paths. Each path is checked at
 the changed machine point (150 ns gates, 500 ns measurements, 1500 ns decoding, 250 ns selection).

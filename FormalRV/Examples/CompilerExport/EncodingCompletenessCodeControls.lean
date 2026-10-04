@@ -1,4 +1,4 @@
-import FormalRV.Compile.SparseEncodingCompleteness
+import FormalRV.Compile.Code.SparseEncodingCompleteness
 import FormalRV.Examples.CompilerExport.EncodingControls
 
 /-! Complete code-space receipts for the actual Steane and LP2 declarations. -/

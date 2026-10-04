@@ -1,5 +1,5 @@
 import FormalRV.Examples.GE2021Readout.SurgeryExpansion
-import FormalRV.QParamSpecSys.AncillaPreparation
+import FormalRV.QParamSpecSys.Machine.AncillaPreparation
 
 /-! The actual allocation preparation of one readout iteration. Its two loops stay source
 syntax; their expansion is constructed by induction on trips, independently of the caller. -/

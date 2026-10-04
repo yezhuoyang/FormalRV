@@ -1,5 +1,5 @@
 import FormalRV.Examples.CompiledTextGuards.Source
-import FormalRV.QParamSpecSys.HeaderTiming
+import FormalRV.QParamSpecSys.Certificate.HeaderTiming
 
 /-! Universal control refinement for the complete guarded frame suffix of the actual direct
 compiler output, on both authored machines. The two preceding logical measurements and decoder

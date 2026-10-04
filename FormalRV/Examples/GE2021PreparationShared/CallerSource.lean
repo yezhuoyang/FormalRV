@@ -1,6 +1,6 @@
 import FormalRV.Examples.GE2021PreparationShared.CallerMemory
-import FormalRV.QParamSpecSys.PrimitiveSourceAssembly
-import FormalRV.QParamSpecSys.SourceFamilyAssembly
+import FormalRV.QParamSpecSys.SourceAssembly.PrimitiveSourceAssembly
+import FormalRV.QParamSpecSys.SourceAssembly.SourceFamilyAssembly
 
 /-! The six actual caller statements. Call sites retain the public contracts and the
 source layout retains the parsed gadget body; no preparation instructions are copied. -/

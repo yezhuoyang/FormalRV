@@ -1,4 +1,4 @@
-import FormalRV.QParamSpecSys.ResourceCertificateCommand
+import FormalRV.QParamSpecSys.Commands.ResourceCertificateCommand
 
 /-! The scheduler analyzes the same nonzero record base that the renderer exposes. The full
 VM certificate refuses read-before-write and preserves the producer/decoder source stream.

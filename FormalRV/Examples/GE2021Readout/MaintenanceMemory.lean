@@ -1,7 +1,7 @@
 import FormalRV.Examples.GE2021Readout.ReadoutMemoryPlan
 import FormalRV.Examples.GE2021Readout.ExtractionLoopMemory
 import FormalRV.Examples.GE2021Readout.MaintenanceNormalization
-import FormalRV.QParamSpecSys.ClosedCallMemoryDecoded
+import FormalRV.QParamSpecSys.CallLeases.ClosedCallMemoryDecoded
 
 /-! The actual maintenance source batch uses three opaque extraction calls followed by
 the emitted decoder. Its memory proof retains the incoming allocation and earlier peaks;

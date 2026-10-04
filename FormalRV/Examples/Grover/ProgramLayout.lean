@@ -1,6 +1,6 @@
 import FormalRV.Examples.Grover.CCXLayout
 import FormalRV.Examples.DJ.HLayout
-import FormalRV.QParamSpecPPM.RecordedReadout
+import FormalRV.QParamSpecPPM.ScopedPackets.RecordedReadout
 
 /-! Structural views of the actual scoped Grover file. The first H layer, both diffuser
 H layers, parameter-controlled frames and final measured-and-corrected readout remain

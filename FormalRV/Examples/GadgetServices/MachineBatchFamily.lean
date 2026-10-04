@@ -1,6 +1,6 @@
 import FormalRV.Examples.GadgetServices.BatchMemoryFamily
-import FormalRV.QParamSpecSys.IterationResources
-import FormalRV.QParamSpecSys.MachineRates
+import FormalRV.QParamSpecSys.Services.IterationResources
+import FormalRV.QParamSpecSys.Machine.MachineRates
 
 /-! A batch proof quantified over machine timing and capacity, not a fixed nanosecond period.
 Preparation and the data gate run concurrently. The chosen period is their maximum latency;

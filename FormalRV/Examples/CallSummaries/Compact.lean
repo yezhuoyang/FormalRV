@@ -1,6 +1,6 @@
-import FormalRV.Compile.NativeLoweringPlan
-import FormalRV.Compile.ArtifactText
-import FormalRV.Compile.ArtifactSourceText
+import FormalRV.Compile.NativePlan.NativeLoweringPlan
+import FormalRV.Compile.Artifact.ArtifactText
+import FormalRV.Compile.Artifact.ArtifactSourceText
 
 set_option maxRecDepth 100000
 set_option maxHeartbeats 8000000

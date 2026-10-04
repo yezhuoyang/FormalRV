@@ -1,5 +1,5 @@
 import FormalRV.Examples.GuardedNamedPorts.Resources
-import FormalRV.QParamSpecSys.GuardedBoundaryResources
+import FormalRV.QParamSpecSys.Guarded.GuardedBoundaryResources
 
 /-! Full-call ownership accompanies each actual path's physical certificate. The parent has
 the same two borrowed ports on all four branches, while the caller executes independent work.

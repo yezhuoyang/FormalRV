@@ -243,7 +243,7 @@ let () =
        Artifact_io.write_file (Filename.concat dir "Incoming.qec") (Qec_print.render input);
        Artifact_io.write_file (Filename.concat dir "Incoming.sysprog") (Sys_ast.render output);
        Artifact_io.write_file (Filename.concat dir "Generated.lean")
-         ("import FormalRV.Compile.QecCallRecords\nimport FormalRV.Compile.ArtifactText\n\n" ^
+         ("import FormalRV.Compile.NativePlan.QecCallRecords\nimport FormalRV.Compile.Artifact.ArtifactText\n\n" ^
           "namespace FormalRV.Examples.CallRecords\n\n" ^
           "def target : FormalRV.QParamQEC.Syntax.File :=\n  " ^
           Lean_export.serialize_target input ^

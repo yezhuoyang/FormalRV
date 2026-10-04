@@ -1,4 +1,4 @@
-import FormalRV.Compile.EffectInference
+import FormalRV.Compile.Lowering.Walk.EffectInference
 
 -- Actual OCaml pass outputs; independently checked in SourcePasses/Audit.lean.
 namespace FormalRV.Examples.SourcePasses.Current.Effects

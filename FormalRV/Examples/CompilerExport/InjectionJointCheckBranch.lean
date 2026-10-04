@@ -1,5 +1,5 @@
 import FormalRV.Examples.CompilerExport.InjectionJointArenaMatrix
-import FormalRV.Compile.SystemCheckReset
+import FormalRV.Compile.System.Protocol.SystemCheckReset
 
 /-!
 The actual joint checks' independently resolved ambient primitive products, now with their

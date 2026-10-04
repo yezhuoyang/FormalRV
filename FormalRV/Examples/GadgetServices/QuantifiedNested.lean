@@ -1,6 +1,6 @@
-import FormalRV.QParamSpecSys.SingleGateContractFamily
-import FormalRV.QParamSpecSys.ResourceCertificateCommand
-import FormalRV.QParamSpecSys.PersistentFootprint
+import FormalRV.QParamSpecSys.CallContracts.SingleGateContractFamily
+import FormalRV.QParamSpecSys.Commands.ResourceCertificateCommand
+import FormalRV.QParamSpecSys.LowerBounds.PersistentFootprint
 
 /-! A concrete full VM certificate for variable-length mixed batches inside a wrapper.
 Leaf contracts use quantified synthesis. Finite parent construction uses the existing

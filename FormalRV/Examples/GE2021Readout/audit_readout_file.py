@@ -24,11 +24,11 @@ def main():
     for name, expected in physical['watched_sha256'].items():
         assert digest(ROOT/name) == expected, ('stale physical audit', name)
     inputs = ProofInputs(ROOT, json.loads(data_manifest.read_text(encoding='utf-8')))
-    for module in ['FormalRV.QParamSpecSys.RegisterBoundsComposition',
-                   'FormalRV.QParamSpecSys.LocalCallCompletion',
-                   'FormalRV.QParamSpecSys.PrimitiveOwnershipBounds',
-                   'FormalRV.QParamSpecSys.BoundedOwnership',
-                   'FormalRV.QParamSpecSys.OwnershipCall',
+    for module in ['FormalRV.QParamSpecSys.Normalization.RegisterBoundsComposition',
+                   'FormalRV.QParamSpecSys.SourceAssembly.LocalCallCompletion',
+                   'FormalRV.QParamSpecSys.SourceAssembly.PrimitiveOwnershipBounds',
+                   'FormalRV.QParamSpecSys.SourceAssembly.BoundedOwnership',
+                   'FormalRV.QParamSpecSys.SourceChecks.OwnershipCall',
                    'FormalRV.Examples.GE2021Readout.ReadoutDeclarations',
                    'FormalRV.Examples.GE2021Readout.ReadoutFile',
                    'FormalRV.Examples.GE2021Readout.ExtractionCompletion',

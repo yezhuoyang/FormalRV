@@ -109,8 +109,8 @@ def main():
     manifest, data_manifest = HERE/'proofs.json', HERE/'inputs.json'
     logs = json.loads(manifest.read_text(encoding='utf-8'))
     inputs = ProofInputs(ROOT, json.loads(data_manifest.read_text(encoding='utf-8')))
-    modules = ['FormalRV.QParamSpecSys.SequentialServiceContract',
-               'FormalRV.QParamSpecSys.NormalizedServiceContract'] + [
+    modules = ['FormalRV.QParamSpecSys.Services.SequentialServiceContract',
+               'FormalRV.QParamSpecSys.Normalization.NormalizedServiceContract'] + [
         'FormalRV.Examples.GE2021Readout.'+name for name in
         ['CallerSurgery', 'CallerServicePhases', 'CallerMaintenanceServices', 'ReadoutServices',
          'ReadoutServiceCapacity']]

@@ -1,5 +1,5 @@
-import FormalRV.QParamSpecSys.GadgetInterfaceSpec
-import FormalRV.QParamSpecSys.SharedSource
+import FormalRV.QParamSpecSys.Commands.GadgetInterfaceSpec
+import FormalRV.QParamSpecSys.Commands.SharedSource
 import FormalRV.QParamSpec.Core.ProgramSource
 
 namespace FormalRV.Examples.PublicGadgetInterface

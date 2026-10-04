@@ -1,6 +1,6 @@
 import FormalRV.Examples.EncoderPhase.Strict
-import FormalRV.Compile.EncoderMaintenance
-import FormalRV.Compile.EncoderChannels
+import FormalRV.Compile.System.Physical.EncoderMaintenance
+import FormalRV.Compile.System.Physical.EncoderChannels
 
 /-! The encoder output supplies the maintenance input invariant, rather than assuming it.
 The maintenance view uses canonical data/check roles; its explicit reconstruction below is

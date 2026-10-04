@@ -1,7 +1,7 @@
-import FormalRV.Compile.SystemGuardOptional
-import FormalRV.Compile.SystemDecode
+import FormalRV.Compile.System.Physical.SystemGuardOptional
+import FormalRV.Compile.System.Physical.SystemDecode
 import FormalRV.Examples.GuardEmpty.n_source
-import FormalRV.QParamSpecSys.ResourceCertificateCommand
+import FormalRV.QParamSpecSys.Commands.ResourceCertificateCommand
 
 /-! Real R2 helper output with a symbolic empty selector, a retained guard, overlapping
 read groups and two machine latencies. The quantum boundary theorem is universal in n;

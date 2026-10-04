@@ -1,6 +1,6 @@
-import FormalRV.QParamSpecSys.ResourceCertificateCommand
-import FormalRV.QParamSpecSys.ReleaseQubitFloor
-import FormalRV.QParamSpecSys.DeclaredLowerBounds
+import FormalRV.QParamSpecSys.Commands.ResourceCertificateCommand
+import FormalRV.QParamSpecSys.LowerBounds.ReleaseQubitFloor
+import FormalRV.QParamSpecSys.Commands.DeclaredLowerBounds
 
 /-! The actual compiler output respects a one-qubit program budget on the unchanged GE2021
 machine. Three private preparation/use/return intervals must therefore be serialized. -/

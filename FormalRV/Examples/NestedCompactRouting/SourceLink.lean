@@ -1,6 +1,6 @@
 import FormalRV.Examples.CompactRouting.FullAdmission
-import FormalRV.QParamSpecSys.RectangularIterations
-import FormalRV.QParamSpecSys.SharedSource
+import FormalRV.QParamSpecSys.SourceAssembly.RectangularIterations
+import FormalRV.QParamSpecSys.Commands.SharedSource
 
 /-! Link both nested compiler outputs to their exact rectangular trace for every pair of
 natural counts. The printed machine and symbolic upper/lower specifications are read here.

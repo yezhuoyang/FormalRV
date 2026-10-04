@@ -1,4 +1,4 @@
-import FormalRV.Compile.CodeRankQuantum
+import FormalRV.Compile.Code.CodeRankQuantum
 import FormalRV.Examples.CompilerExport.CodeRankControls
 import FormalRV.Examples.CompilerExport.EncodingControls
 

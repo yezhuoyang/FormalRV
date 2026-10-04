@@ -1,4 +1,4 @@
-import FormalRV.Compile.FileFuel
+import FormalRV.Compile.FileCertificate.FileFuel
 import FormalRV.Examples.CompilerExport.ParameterGap
 import FormalRV.Examples.CompilerExport.HierarchicalQuantum
 import FormalRV.Examples.CompilerExport.EmbeddedScopeQuantum

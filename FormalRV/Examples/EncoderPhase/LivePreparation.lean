@@ -1,6 +1,6 @@
 import FormalRV.Examples.EncoderPhase.PhysicalInitialization
 import FormalRV.Examples.EncoderPhase.SourceAutomatic
-import FormalRV.Compile.SystemPhysicalWord
+import FormalRV.Compile.System.Physical.SystemPhysicalWord
 
 /-! Source-linked preparation at the actual live output boundary, after the scheduled
 maintenance CNOTs and before retirement. A strict reader supplies the complete physical gate

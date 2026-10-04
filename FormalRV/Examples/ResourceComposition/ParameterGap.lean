@@ -1,7 +1,7 @@
-import FormalRV.Compile.NativeResourceAudit
-import FormalRV.Compile.ArtifactText
-import FormalRV.Compile.ArtifactReflection
-import FormalRV.Compile.TargetComposition
+import FormalRV.Compile.NativePlan.NativeResourceAudit
+import FormalRV.Compile.Artifact.ArtifactText
+import FormalRV.Compile.Artifact.ArtifactReflection
+import FormalRV.Compile.Target.TargetComposition
 import FormalRV.Examples.CompilerExport.ParameterGapFixture
 
 /-! Uniform resource admission for the actual parameter-choice file. Both branch slots are

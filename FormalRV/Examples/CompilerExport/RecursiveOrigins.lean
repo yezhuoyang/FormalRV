@@ -1,4 +1,4 @@
-import FormalRV.Compile.ScopedRecursiveContext
+import FormalRV.Compile.Lowering.Scoped.ScopedRecursiveContext
 import FormalRV.Examples.CompilerExport.GuardNestedChoice
 import FormalRV.Examples.CompilerExport.OriginLoopReturn
 import FormalRV.Examples.CompilerExport.SingleTripParents

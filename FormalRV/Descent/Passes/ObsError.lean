@@ -1,7 +1,7 @@
 import FormalRV.Shor.ProgramAdapters.BaseComCPTP
-import FormalRV.QParamSpecPPM.ConditionalCapsule
-import FormalRV.QParamSpecPPM.ResourceLocal
-import FormalRV.QParamSpecPPM.LoweringComposition
+import FormalRV.QParamSpecPPM.Capsules.ConditionalCapsule
+import FormalRV.QParamSpecPPM.Semantics.ResourceLocal
+import FormalRV.QParamSpecPPM.Semantics.LoweringComposition
 import FormalRV.QParamPPM.GenericQuarterChannel
 
 /-!

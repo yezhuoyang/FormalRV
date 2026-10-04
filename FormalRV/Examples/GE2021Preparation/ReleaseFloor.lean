@@ -1,5 +1,5 @@
 import FormalRV.Examples.GE2021Preparation.Trace
-import FormalRV.QParamSpecSys.ReleaseQubitFloor
+import FormalRV.QParamSpecSys.LowerBounds.ReleaseQubitFloor
 
 /-! The emitted collective return requires all 729 named qubits to be live together.
 This lower bound survives all independently admitted retimings and reorderings. -/

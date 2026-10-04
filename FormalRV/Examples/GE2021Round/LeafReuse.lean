@@ -1,9 +1,9 @@
 import FormalRV.Examples.GE2021Round.LeafStorage
 import FormalRV.Examples.GE2021Round.LeafServices
-import FormalRV.QParamSpecSys.RegisterOffsetAdmission
-import FormalRV.QParamSpecSys.IdentitySourceSummary
-import FormalRV.QParamSpecSys.ClockLifetimeContract
-import FormalRV.QParamSpecSys.ClockServices
+import FormalRV.QParamSpecSys.Relocation.RegisterOffsetAdmission
+import FormalRV.QParamSpecSys.SourceAssembly.IdentitySourceSummary
+import FormalRV.QParamSpecSys.SourceAssembly.ClockLifetimeContract
+import FormalRV.QParamSpecSys.Services.ClockServices
 
 /-! The real extraction leaf's proved resource interface at arbitrary register bases and
 entry times. These constructors transport saved proofs; they do not run a resource checker

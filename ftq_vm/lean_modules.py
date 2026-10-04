@@ -5,7 +5,7 @@ Scripts that build a module path at run time from a bare name (for example
 subfolder, because scripts/codemap/move.py only rewrites exact module names and paths in text.
 These two lookups accept the old flat spelling and still find the file after it moved:
 
-* ``module_file('FormalRV.QParamSpecSys.Spec')`` is the ``.lean`` file of a dotted module name;
+* ``module_file('FormalRV.QParamSpecSys.Core.Spec')`` is the ``.lean`` file of a dotted module name;
 * ``module_name('FormalRV.QParamSpecSys', 'Spec')`` is the dotted name of the file ``Spec.lean``
   somewhere under ``FormalRV/QParamSpecSys`` (``module_path`` gives it as a slash path).
 
@@ -47,7 +47,7 @@ def _search(top, basename, module):
 
 
 def module_file(module):
-    """The .lean file of a dotted module name, e.g. 'FormalRV.QParamSpecSys.Spec'.
+    """The .lean file of a dotted module name, e.g. 'FormalRV.QParamSpecSys.Core.Spec'.
 
     When the direct path is missing, the module's directory (the dotted name without its last
     component) is searched recursively for a unique file with the same basename.

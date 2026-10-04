@@ -1,6 +1,6 @@
-import FormalRV.QParamSpecSys.ResourceCertificateCommand
-import FormalRV.QParamSpecSys.CallServiceContract
-import FormalRV.QParamSpecSys.GadgetServiceComposition
+import FormalRV.QParamSpecSys.Commands.ResourceCertificateCommand
+import FormalRV.QParamSpecSys.Services.CallServiceContract
+import FormalRV.QParamSpecSys.Services.GadgetServiceComposition
 
 namespace FormalRV.Examples.GadgetServices
 open QParamSpecSys FormalRV.System.SysProg

@@ -1,5 +1,5 @@
-import FormalRV.QParamSpecSys.ResourceCertificateCommand
-import FormalRV.QParamSpecSys.SpecificationInput
+import FormalRV.QParamSpecSys.Commands.ResourceCertificateCommand
+import FormalRV.QParamSpecSys.Certificate.SpecificationInput
 
 namespace FormalRV.Examples.CallProjection.Nested
 set_option maxRecDepth 100000

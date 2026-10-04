@@ -1,7 +1,7 @@
 import FormalRV.Examples.GE2021Readout.SurgerySource
-import FormalRV.QParamSpecSys.NormalizedExecution
-import FormalRV.QParamSpecSys.ProtocolAssembly
-import FormalRV.QParamSpecSys.ReadyPermutedExecution
+import FormalRV.QParamSpecSys.Normalization.NormalizedExecution
+import FormalRV.QParamSpecSys.Decode.ProtocolAssembly
+import FormalRV.QParamSpecSys.CallExecution.ReadyPermutedExecution
 
 /-! One local surgery round. All 55 surgery ancillas stay allocated, including those
 untouched by this round. The two measurement records remain pending decoder obligations. -/

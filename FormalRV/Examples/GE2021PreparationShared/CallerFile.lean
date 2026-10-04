@@ -1,7 +1,7 @@
 import FormalRV.Examples.GE2021PreparationShared.CallerExecution
 import FormalRV.Examples.GE2021PreparationShared.CallerRegisters
-import FormalRV.QParamSpecSys.MaterializeCompleteness
-import FormalRV.QParamSpecSys.DeclaredLowerBounds
+import FormalRV.QParamSpecSys.Materialize.MaterializeCompleteness
+import FormalRV.QParamSpecSys.Commands.DeclaredLowerBounds
 
 /-! Bind the composed execution to the exact parsed file, its virtual register
 widths, machine and written upper/lower budgets. Source-service and completion

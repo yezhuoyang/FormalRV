@@ -1,9 +1,9 @@
-import FormalRV.QParamSpecSys.SingleGateCall
-import FormalRV.QParamSpecSys.SourceLoopAssembly
-import FormalRV.QParamSpecSys.IterationResources
-import FormalRV.QParamSpecSys.MaterializeLoopComposition
-import FormalRV.QParamSpecSys.MaterializeDeterminism
-import FormalRV.QParamSpecSys.ResourceCertificateCommand
+import FormalRV.QParamSpecSys.CallContracts.SingleGateCall
+import FormalRV.QParamSpecSys.SourceAssembly.SourceLoopAssembly
+import FormalRV.QParamSpecSys.Services.IterationResources
+import FormalRV.QParamSpecSys.Materialize.MaterializeLoopComposition
+import FormalRV.QParamSpecSys.Materialize.MaterializeDeterminism
+import FormalRV.QParamSpecSys.Commands.ResourceCertificateCommand
 
 /-! An unbounded work/time family over the actual text: n opaque pulse calls beginning at
 epoch. Local source, storage and service proofs are reused uniformly; physical execution uses

@@ -1,6 +1,6 @@
 import FormalRV.Examples.StreamingMaintenance.SourceTiming
-import FormalRV.QParamSpecSys.ClosedFamilyResources
-import FormalRV.QParamSpecSys.RegisterOffsetAdmission
+import FormalRV.QParamSpecSys.Closed.ClosedFamilyResources
+import FormalRV.QParamSpecSys.Relocation.RegisterOffsetAdmission
 
 /-! Six local contracts cover all positive batch sizes of the three emitted maintenance files.
 Each base is materialized from the actual file at a single-batch witness. Caller relocation

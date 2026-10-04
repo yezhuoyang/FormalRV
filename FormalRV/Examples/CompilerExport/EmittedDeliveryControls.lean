@@ -1,5 +1,5 @@
-import FormalRV.Compile.EmittedSignedDelivery
-import FormalRV.Compile.InventoryResourceSelection
+import FormalRV.Compile.Register.EmittedSignedDelivery
+import FormalRV.Compile.Register.InventoryResourceSelection
 import FormalRV.Examples.CompilerExport.InventoryLayoutControls
 
 /-! Emitted bands determine service wires, including noncontiguous joint CCZ resources.

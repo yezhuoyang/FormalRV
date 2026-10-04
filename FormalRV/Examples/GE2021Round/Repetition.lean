@@ -1,7 +1,7 @@
 import FormalRV.Examples.GE2021Round.LeafExecution
-import FormalRV.QParamSpecSys.OpenExecutionIterations
-import FormalRV.QParamSpecSys.ReadyExecutionTransport
-import FormalRV.QParamSpecSys.RegisterOffset
+import FormalRV.QParamSpecSys.Closed.OpenExecutionIterations
+import FormalRV.QParamSpecSys.CallExecution.ReadyExecutionTransport
+import FormalRV.QParamSpecSys.Relocation.RegisterOffset
 
 /-! All-count memory and protocol execution for the actual extraction leaf. Each round owns
 a fresh ancilla/record frame and borrows the same data at a disjoint time. Its local proof is

@@ -1,4 +1,4 @@
-import FormalRV.Compile.PreparationPositivity
+import FormalRV.Compile.Preparation.PreparationPositivity
 import FormalRV.Examples.CompilerExport.PreparationPhysicalControls
 
 /-! Positive physical branches and ordinary event probabilities for the real T/Y overwrite. -/

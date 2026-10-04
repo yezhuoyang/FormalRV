@@ -1,5 +1,5 @@
 import FormalRV.Examples.ScalableResourceBounds.PrimitiveLocalParts
-import FormalRV.QParamSpecSys.CallTemplateSynthesis
+import FormalRV.QParamSpecSys.CallContracts.CallTemplateSynthesis
 
 /-! A segmented local proof becomes a reusable template without another admission run.
 The existing source assembler reconstructs caller bindings and returns a complete admitted

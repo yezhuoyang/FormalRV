@@ -1,9 +1,9 @@
 import FormalRV.Examples.CompilerExport.SharedParentFixture
 import FormalRV.Examples.CompilerExport.CallReturnQuantum
-import FormalRV.Compile.InitialLogicalLayout
-import FormalRV.Compile.VirtualLayout
-import FormalRV.Compile.PreparationLayoutComplete
-import FormalRV.Compile.FlatAncillaLayout
+import FormalRV.Compile.Register.InitialLogicalLayout
+import FormalRV.Compile.Register.VirtualLayout
+import FormalRV.Compile.Register.PreparationLayoutComplete
+import FormalRV.Compile.Register.FlatAncillaLayout
 
 /-! Actual code declarations exercise generic initial-coordinate and physical-layout proofs.
 In the [[4,2,2]] fixture, two logical wires in one parent block remain distinct coordinates. -/

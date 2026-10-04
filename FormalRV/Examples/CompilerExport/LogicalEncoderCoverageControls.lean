@@ -1,4 +1,4 @@
-import FormalRV.Compile.LogicalEncoderComplete
+import FormalRV.Compile.CodeBlock.LogicalEncoderComplete
 import FormalRV.Examples.CompilerExport.CodeRankControls
 import FormalRV.Examples.CompilerExport.GeneralCodeControls
 

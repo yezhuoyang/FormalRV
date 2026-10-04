@@ -1,7 +1,7 @@
 import FormalRV.Examples.GE2021PreparationShared.EncoderInput
 import FormalRV.Examples.GE2021PreparationShared.PreparationMemory
-import FormalRV.QParamSpecSys.OwnedReleaseRule
-import FormalRV.QParamSpecSys.PrimitiveSourceAssembly
+import FormalRV.QParamSpecSys.CallExecution.OwnedReleaseRule
+import FormalRV.QParamSpecSys.SourceAssembly.PrimitiveSourceAssembly
 
 /-! Close the actual final release through the caller's ownership boundary. It
 returns all 729 resident ancillas and keeps the maintenance workspace peak. -/

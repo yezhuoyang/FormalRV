@@ -1,8 +1,8 @@
-import FormalRV.QParamSpecSys.MixedPlanClock
-import FormalRV.QParamSpecSys.ClockServices
-import FormalRV.QParamSpecSys.ClockCompletion
-import FormalRV.QParamSpecSys.SourceClockCompletion
-import FormalRV.QParamSpecSys.ResourceCertificateCommand
+import FormalRV.QParamSpecSys.SourceAssembly.MixedPlanClock
+import FormalRV.QParamSpecSys.Services.ClockServices
+import FormalRV.QParamSpecSys.Composition.ClockCompletion
+import FormalRV.QParamSpecSys.SourceAssembly.SourceClockCompletion
+import FormalRV.QParamSpecSys.Commands.ResourceCertificateCommand
 
 /-! Nonzero loop origins and concurrent nested call scopes at an arbitrary later epoch.
 The source-layout and execution proofs are transported from one admitted text fixture.

@@ -24,7 +24,7 @@
   defect that refuted two of these equations — is in `FormalRV/Examples/README.md`.
 -/
 
-import FormalRV.QParamSpecPPM.PPMCompileNorm
+import FormalRV.QParamSpecPPM.Surface.PPMCompileNorm
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

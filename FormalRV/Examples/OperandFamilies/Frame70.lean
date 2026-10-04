@@ -1,9 +1,9 @@
-import FormalRV.Compile.QecOperandFamilies
-import FormalRV.Compile.DirectFrame
-import FormalRV.Compile.ArtifactText
-import FormalRV.Compile.ArtifactReflection
-import FormalRV.QParamSpecSys.ResourceCertificateCommand
-import FormalRV.QParamSpecSys.SpecificationInput
+import FormalRV.Compile.Admission.QecOperandFamilies
+import FormalRV.Compile.System.Physical.DirectFrame
+import FormalRV.Compile.Artifact.ArtifactText
+import FormalRV.Compile.Artifact.ArtifactReflection
+import FormalRV.QParamSpecSys.Commands.ResourceCertificateCommand
+import FormalRV.QParamSpecSys.Certificate.SpecificationInput
 
 namespace FormalRV.Examples.OperandFamilies.Frame70
 open FormalRV.Compile

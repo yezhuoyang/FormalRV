@@ -1,9 +1,9 @@
-import FormalRV.Compile.ExtractionTargets
-import FormalRV.Compile.ArtifactText
-import FormalRV.Compile.ArtifactSurface
-import FormalRV.QParamSpecSys.ResourceCertificateCommand
-import FormalRV.QParamSpecSys.SpecificationInput
-import FormalRV.QParamSpecSys.ParameterScope
+import FormalRV.Compile.Extraction.ExtractionTargets
+import FormalRV.Compile.Artifact.ArtifactText
+import FormalRV.Compile.Artifact.ArtifactSurface
+import FormalRV.QParamSpecSys.Commands.ResourceCertificateCommand
+import FormalRV.QParamSpecSys.Certificate.SpecificationInput
+import FormalRV.QParamSpecSys.Materialize.ParameterScope
 import FormalRV.Examples.ExtractionTargets.Source
 
 namespace FormalRV.Examples.ExtractionTargets.ancilla1000

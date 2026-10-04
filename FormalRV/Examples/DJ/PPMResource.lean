@@ -68,8 +68,8 @@
   branch parameter fixed.  **A ceiling over a compile-time branch cannot be fitted by varying only
   the loop bound.**
 -/
-import FormalRV.QParamSpecPPM.Spec
-import FormalRV.QParamSpecPPM.FromQppm
+import FormalRV.QParamSpecPPM.Surface.Spec
+import FormalRV.QParamSpecPPM.Surface.FromQppm
 open FormalRV.QParamSpec
 
 set_option autoImplicit false

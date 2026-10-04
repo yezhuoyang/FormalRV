@@ -1,5 +1,5 @@
-import FormalRV.Compile.CanonicalSourceExecution
-import FormalRV.Compile.NamedInjectionPreparation
+import FormalRV.Compile.Execution.CanonicalSourceExecution
+import FormalRV.Compile.Injection.NamedInjectionPreparation
 
 /-! The two quantum presentations number tensor factors in opposite orders. Reusing a
 Framework wire number as a canonical source wire number is not a valid semantic bridge. -/

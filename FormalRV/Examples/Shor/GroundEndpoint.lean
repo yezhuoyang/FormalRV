@@ -3,8 +3,8 @@ import FormalRV.Descent.Passes.P2bEndpoint
 import FormalRV.Audit.Vanilla.Semantic.Composition.CtrlDescend
 import FormalRV.Descent.Passes.GroundAdmit
 import FormalRV.QParamSpec.FromProg
-import FormalRV.QParamSpecPPM.FromQppm
-import FormalRV.QParamSpecPPM.KernelSyntax
+import FormalRV.QParamSpecPPM.Surface.FromQppm
+import FormalRV.QParamSpecPPM.Surface.KernelSyntax
 
 /-!
 # The endpoint's checkable hypotheses on `Shor.prog` after P2b, at the witness point

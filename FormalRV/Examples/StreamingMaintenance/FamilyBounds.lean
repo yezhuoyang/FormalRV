@@ -1,6 +1,6 @@
 import FormalRV.Examples.StreamingMaintenance.FamilyResources
-import FormalRV.QParamSpecSys.StreamingBatchTotals
-import FormalRV.QParamSpecSys.DeclaredLowerBounds
+import FormalRV.QParamSpecSys.Machine.StreamingBatchTotals
+import FormalRV.QParamSpecSys.Commands.DeclaredLowerBounds
 
 /-! A schedule-independent work lower bound and the constructed upper bound for arbitrary
 streamed maintenance counts. The proof reuses local work and execution certificates; it never

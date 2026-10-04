@@ -1,8 +1,8 @@
 import FormalRV.Examples.GE2021Readout.ReadoutFile
 import FormalRV.Examples.GE2021Readout.ReadoutCallNames
 import FormalRV.Examples.GE2021Readout.ExtractionCompletion
-import FormalRV.QParamSpecSys.SourceCompletionTransport
-import FormalRV.QParamSpecSys.ProgramCompletion
+import FormalRV.QParamSpecSys.SourceAssembly.SourceCompletionTransport
+import FormalRV.QParamSpecSys.SourceChecks.ProgramCompletion
 
 /-! The readout's complete source-return certificate uses the saved extraction contract.
 No loop is enumerated and no callee execution or completion checker is rerun. -/

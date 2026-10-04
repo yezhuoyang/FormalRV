@@ -1,5 +1,5 @@
 import FormalRV.Examples.GE2021PreparationShared.CallerTrace
-import FormalRV.QParamSpecSys.ReleaseQubitFloor
+import FormalRV.QParamSpecSys.LowerBounds.ReleaseQubitFloor
 
 /-! Bounds on every independently admitted retiming/reordering of the actual caller.
 Routing work is additive across saved gadgets; an explicit release forces 729 live

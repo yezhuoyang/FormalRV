@@ -1,6 +1,6 @@
 import FormalRV.Examples.CompiledTextGuards.ParametricServices
-import FormalRV.QParamSpecSys.SystemPathChoices
-import FormalRV.QParamSpecSys.CompositionalSSA
+import FormalRV.QParamSpecSys.Instrument.SystemPathChoices
+import FormalRV.QParamSpecSys.SSA.CompositionalSSA
 
 /-! A canonical resource certificate for every loop count and every source path. Local state
 and service contracts are joined by exact reification. No exponential path enumeration or

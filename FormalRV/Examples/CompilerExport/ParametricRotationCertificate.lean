@@ -1,6 +1,6 @@
 import FormalRV.Examples.CompilerExport.ParametricRotationScope
 import FormalRV.Examples.CompilerExport.CodeRankControls
-import FormalRV.Compile.DynamicFileCoverage
+import FormalRV.Compile.FileCertificate.DynamicFileCoverage
 
 /-! The common quantum certificate producer accepts the actual exported rotation loop for
 every natural trip count and symbolic exponent, using local replay and uniform scope proofs. -/

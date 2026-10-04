@@ -27,14 +27,14 @@
   unsatisfiable `requires` makes the obligation TRUE and empty.
 -/
 
-import FormalRV.QParamSpecPPM.Obligation
-import FormalRV.QParamSpecPPM.SpecParse
-import FormalRV.QParamSpecPPM.SourceRowSurface
-import FormalRV.QParamSpecPPM.FromQppm
-import FormalRV.QParamSpecPPM.PPMCompileNorm
+import FormalRV.QParamSpecPPM.Semantics.Obligation
+import FormalRV.QParamSpecPPM.Surface.SpecParse
+import FormalRV.QParamSpecPPM.Surface.SourceRowSurface
+import FormalRV.QParamSpecPPM.Surface.FromQppm
+import FormalRV.QParamSpecPPM.Surface.PPMCompileNorm
 import FormalRV.QParamSpec.FromProg
-import FormalRV.QParamSpecPPM.FoldInduction
-import FormalRV.QParamSpecPPM.FrameLeaf
+import FormalRV.QParamSpecPPM.Semantics.FoldInduction
+import FormalRV.QParamSpecPPM.Capsules.FrameLeaf
 import FormalRV.Examples.PauliCall.Proof
 
 set_option autoImplicit false

@@ -1,5 +1,5 @@
 import FormalRV.Examples.GE2021Round.RepetitionResource
-import FormalRV.QParamSpecSys.CompositionalSSA
+import FormalRV.QParamSpecSys.SSA.CompositionalSSA
 
 /-! Historical SSA for arbitrary round counts. Each round reserves 728 fresh ancilla
 names, even after physical release. Classical uniqueness comes from the actual protocol

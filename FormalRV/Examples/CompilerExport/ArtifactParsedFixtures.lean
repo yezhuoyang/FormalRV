@@ -1,4 +1,4 @@
-import FormalRV.Compile.ArtifactRead
+import FormalRV.Compile.Artifact.ArtifactRead
 
 /-! Explicit AST candidates from the independent Lean surface reader.
 The adjacent raw-reader certificates check these candidates in the kernel. -/

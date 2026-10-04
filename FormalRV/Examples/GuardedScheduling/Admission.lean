@@ -1,5 +1,5 @@
 import FormalRV.Examples.GuardedScheduling.Resources
-import FormalRV.QParamSpecSys.SystemGuardRegistry
+import FormalRV.QParamSpecSys.Instrument.SystemGuardRegistry
 
 /-! Whole-source selector dependency admission for the actual scheduler outputs. Guarded
 prefix assembly keeps the original scope/clock at every occurrence and uses saved call

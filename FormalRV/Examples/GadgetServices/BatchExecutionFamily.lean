@@ -1,5 +1,5 @@
 import FormalRV.Examples.GadgetServices.BatchMemoryFamily
-import FormalRV.QParamSpecSys.IterationResources
+import FormalRV.QParamSpecSys.Services.IterationResources
 
 /-! Physical/protocol and six-axis admission for the mixed batch, uniformly in its length.
 The opaque-memory theorem is in BatchMemoryFamily; neither theorem evaluates the full loop.

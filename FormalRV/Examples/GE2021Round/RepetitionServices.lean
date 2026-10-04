@@ -1,9 +1,9 @@
 import FormalRV.Examples.GE2021Round.LeafReuse
 import FormalRV.Examples.GE2021Round.RepetitionClosed
-import FormalRV.QParamSpecSys.IterationResources
-import FormalRV.QParamSpecSys.PrimitiveServiceGroups
-import FormalRV.QParamSpecSys.SizedDecode
-import FormalRV.QParamSpecSys.MachineRates
+import FormalRV.QParamSpecSys.Services.IterationResources
+import FormalRV.QParamSpecSys.SourceAssembly.PrimitiveServiceGroups
+import FormalRV.QParamSpecSys.Decode.SizedDecode
+import FormalRV.QParamSpecSys.Machine.MachineRates
 
 /-! All six service axes for any number of real extraction calls and one sized decoder.
 The local profile is reused for each nonoverlapping call. Decoder transfer time is derived

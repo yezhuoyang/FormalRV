@@ -1,4 +1,4 @@
-import FormalRV.QParamSpecSys.ServiceSweepChunks
+import FormalRV.QParamSpecSys.Services.ServiceSweepChunks
 import FormalRV.Examples.GE2021Preparation.ChunkInputs
 
 /-! Capacity checks span literal chunk boundaries on the same text inputs audited by ftq_vm.

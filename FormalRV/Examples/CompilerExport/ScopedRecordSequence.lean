@@ -1,4 +1,4 @@
-import FormalRV.Compile.ScopedSequenceSyntax
+import FormalRV.Compile.Lowering.Scoped.ScopedSequenceSyntax
 import FormalRV.Examples.CompilerExport.ScopedRecordSelectors
 
 /-! The actual saved final measurement and conditional are compiled together. Selector

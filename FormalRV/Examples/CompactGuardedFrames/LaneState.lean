@@ -1,5 +1,5 @@
 import FormalRV.Examples.CompactGuardedFrames.CellResources
-import FormalRV.QParamSpecSys.ClosedExecutionFamilies
+import FormalRV.QParamSpecSys.Closed.ClosedExecutionFamilies
 
 /-! Each data lane reuses the same local guarded-cell contract for every loop count.
 Fresh records retain their actual timestamps; released ancillas do not erase the peak history.

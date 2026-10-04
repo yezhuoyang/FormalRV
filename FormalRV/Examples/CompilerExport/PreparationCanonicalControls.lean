@@ -1,7 +1,7 @@
 import FormalRV.Examples.CompilerExport.PreparationPhysicalControls
 import FormalRV.Examples.CompilerExport.PreparationDeliveryControls
 import FormalRV.Examples.CompilerExport.PreparationOutputControls
-import FormalRV.Compile.CanonicalPreparationExecution
+import FormalRV.Compile.Preparation.CanonicalPreparationExecution
 
 /-! Canonical source registers and resets for the actual repeated-preparation artifact. -/
 

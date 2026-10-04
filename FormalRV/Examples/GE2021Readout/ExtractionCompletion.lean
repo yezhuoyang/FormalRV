@@ -1,5 +1,5 @@
 import FormalRV.Examples.GE2021Readout.ExtractionContract
-import FormalRV.QParamSpecSys.LocalCallCompletion
+import FormalRV.QParamSpecSys.SourceAssembly.LocalCallCompletion
 
 /-! The extraction return coincides with its final release. This local fact lets callers
 reuse physical timing bounds without reopening the extraction body or enumerating loops. -/

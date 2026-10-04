@@ -1,7 +1,7 @@
 import FormalRV.Descent.Passes.Printed
 import FormalRV.QParamSpec.FromProg
-import FormalRV.QParamSpecPPM.FromQppm
-import FormalRV.QParamSpecPPM.KernelSyntax
+import FormalRV.QParamSpecPPM.Surface.FromQppm
+import FormalRV.QParamSpecPPM.Surface.KernelSyntax
 
 /-!
 # `CainXu2026.qppm` is the pass chain's compilation of `CainXu2026.prog`

@@ -1,6 +1,6 @@
-import FormalRV.Compile.ArtifactText
-import FormalRV.Compile.ArtifactSurface
-import FormalRV.Compile.QecFrameControl
+import FormalRV.Compile.Artifact.ArtifactText
+import FormalRV.Compile.Artifact.ArtifactSurface
+import FormalRV.Compile.System.Physical.QecFrameControl
 import FormalRV.QParamSys.FromSys
 
 /-! Exact text association for the QEC input and direct-compiler outputs. The source syntax

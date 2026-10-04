@@ -1,6 +1,6 @@
-import FormalRV.Compile.SystemNativeCommutation
-import FormalRV.QParamSpecSys.ResourceCertificateCommand
-import FormalRV.QParamSpecSys.ProtocolCausalBounds
+import FormalRV.Compile.System.Physical.SystemNativeCommutation
+import FormalRV.QParamSpecSys.Commands.ResourceCertificateCommand
+import FormalRV.QParamSpecSys.LowerBounds.ProtocolCausalBounds
 
 /-! A complete four-operation text audit, with a deliberate permutation of public measurement
 branches. Two readouts and two decoder jobs run in parallel; all machine admission remains

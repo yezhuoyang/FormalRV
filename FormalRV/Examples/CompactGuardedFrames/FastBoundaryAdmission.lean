@@ -1,5 +1,5 @@
 import FormalRV.Examples.CompactGuardedFrames.FastBoundaryMemory
-import FormalRV.QParamSpecSys.ReservationComposition
+import FormalRV.QParamSpecSys.CallContracts.ReservationComposition
 
 /-! Admit the actual named parallel blocks at all six service axes and their opaque qubit
 boundaries. Each row reserves two full local profiles; rows reuse capacity only after both

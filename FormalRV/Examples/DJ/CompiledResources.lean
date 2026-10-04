@@ -1,5 +1,5 @@
 import FormalRV.Examples.DJ.ScopedArtifact
-import FormalRV.QParamSpecPPM.ResourceColumn
+import FormalRV.QParamSpecPPM.Resources.ResourceColumn
 
 set_option autoImplicit false
 set_option maxRecDepth 100000

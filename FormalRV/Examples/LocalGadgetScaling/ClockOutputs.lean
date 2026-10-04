@@ -1,4 +1,4 @@
-import FormalRV.QParamSpecSys.ClockResidual
+import FormalRV.QParamSpecSys.Core.ClockResidual
 
 -- Generated from actual native clock decomposition, including refusals.
 namespace FormalRV.Examples.LocalGadgetScaling.ClockOutputs

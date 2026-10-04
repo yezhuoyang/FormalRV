@@ -1,5 +1,5 @@
 import FormalRV.Examples.CompilerExport.GuardedLoopTraversal
-import FormalRV.Compile.TraversalCoverage
+import FormalRV.Compile.FileCertificate.TraversalCoverage
 
 /-! Reservation, record and canonical-port checks for every trip of the actual guarded loop.
 Both outcomes reserve the same two logical blocks, including when a port is inactive. -/

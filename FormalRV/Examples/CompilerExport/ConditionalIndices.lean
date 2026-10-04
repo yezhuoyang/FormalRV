@@ -1,7 +1,7 @@
-import FormalRV.Compile.ArtifactRead
-import FormalRV.Compile.ArtifactText
-import FormalRV.Compile.ArtifactReflection
-import FormalRV.Compile.SourceIndex
+import FormalRV.Compile.Artifact.ArtifactRead
+import FormalRV.Compile.Artifact.ArtifactText
+import FormalRV.Compile.Artifact.ArtifactReflection
+import FormalRV.Compile.Source.SourceIndex
 import FormalRV.Examples.CompilerExport.ConditionalIndicesFixture
 
 /-! A native factor-splitting regression, and an all-environment check of the loop bound and

@@ -1,5 +1,5 @@
 import FormalRV.Examples.GuardedInstrument.NestedCalls
-import FormalRV.QParamSpecSys.GuardedMixedCallAssembly
+import FormalRV.QParamSpecSys.Guarded.GuardedMixedCallAssembly
 
 /-! Actual nested guarded batch calls followed by variable-length frame-update suffixes.
 The same saved callee contracts work for every loop count and every local branch choice.

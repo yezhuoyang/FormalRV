@@ -1,6 +1,6 @@
 import FormalRV.Examples.GE2021PreparationShared.Input
 import FormalRV.Examples.GE2021Round.Input
-import FormalRV.QParamSpecSys.QuantumRegisterMap
+import FormalRV.QParamSpecSys.Materialize.QuantumRegisterMap
 
 /-! The two helper bodies agree as symbolic source trees, not only at one numeric witness.
 All base expressions, ranges, records, opcodes and times remain visible to this comparison. -/

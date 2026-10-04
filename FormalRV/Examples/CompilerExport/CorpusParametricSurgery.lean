@@ -1,6 +1,6 @@
 import FormalRV.Examples.CompilerExport.CorpusParametricBounds
-import FormalRV.Compile.ValidatedAdaptive
-import FormalRV.Compile.ResourceComposition
+import FormalRV.Compile.Validation.ValidatedAdaptive
+import FormalRV.Compile.Lowering.Resources.ResourceComposition
 
 /-! Local surgery obligations for the actual parametric loop in the example corpus. -/
 namespace FormalRV.CompilerExportTests.CorpusParametricSurgery

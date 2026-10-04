@@ -1,5 +1,5 @@
 import FormalRV.Examples.MixedSystemCalls.AutomaticInterfacesMixed
-import FormalRV.QParamSpecSys.MachineSensitivity
+import FormalRV.QParamSpecSys.LowerBounds.MachineSensitivity
 
 /-! Machine-sensitive certificates for the existing nested gadget/loop/syscall workload.
 Work lower bounds quantify over machine timing, supply, and every admitted retiming of the

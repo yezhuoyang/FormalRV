@@ -1,5 +1,5 @@
 import FormalRV.Examples.ScalableResourceBounds.RepeatedRouteHistory
-import FormalRV.QParamSpecSys.OperandNormalization
+import FormalRV.QParamSpecSys.Normalization.OperandNormalization
 
 /-! Complete source-file admission with retained arithmetic operands. The physical execution
 is imported from a distinct literal-operand source through the checked normalization bridge.

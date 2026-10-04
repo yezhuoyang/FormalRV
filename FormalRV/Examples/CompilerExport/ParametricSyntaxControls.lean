@@ -1,4 +1,4 @@
-import FormalRV.Compile.ParametricFileCoverage
+import FormalRV.Compile.FileCertificate.ParametricFileCoverage
 import FormalRV.Examples.CompilerExport.ParametricRotationCertificate
 
 /-! The actual OCaml loop fixture exercises the syntax-directed common-producer endpoint

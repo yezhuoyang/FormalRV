@@ -1,7 +1,7 @@
 import FormalRV.Examples.CompilerExport.ArtifactFixtures
-import FormalRV.Compile.CanonicalPreparation
-import FormalRV.Compile.GuardedExecutionSimulation
-import FormalRV.Compile.CheckedPreparationExecution
+import FormalRV.Compile.Preparation.CanonicalPreparation
+import FormalRV.Compile.Execution.GuardedExecutionSimulation
+import FormalRV.Compile.Preparation.CheckedPreparationExecution
 
 /-!
 Concrete virtual layout for an actual OCaml-produced guarded preparation example.

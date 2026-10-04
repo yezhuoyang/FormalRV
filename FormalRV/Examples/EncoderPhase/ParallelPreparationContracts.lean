@@ -1,7 +1,7 @@
 import FormalRV.Examples.EncoderPhase.StructuredParallelExecution
 import FormalRV.Examples.EncoderPhase.InterleavedAllocation
-import FormalRV.Compile.SystemPreparationReadout
-import FormalRV.Compile.SystemGadgetSummary
+import FormalRV.Compile.System.Physical.SystemPreparationReadout
+import FormalRV.Compile.System.Physical.SystemGadgetSummary
 
 /-! Local complete-output contracts for the two actual preparation call instances. Only the
 thirteen-instruction callee is inspected; the caller later composes its opaque branch summaries. -/

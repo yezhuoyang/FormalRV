@@ -1,8 +1,8 @@
 import FormalRV.Compile.Passes.EndToEnd
 import FormalRV.Compile.Passes.Certify
-import FormalRV.Compile.ArtifactRead
-import FormalRV.Compile.ArtifactText
-import FormalRV.Compile.ArtifactReflection
+import FormalRV.Compile.Artifact.ArtifactRead
+import FormalRV.Compile.Artifact.ArtifactText
+import FormalRV.Compile.Artifact.ArtifactReflection
 import FormalRV.Examples.CompilerExport.GeneralCodeBlockReceipt
 
 /-!

@@ -1,4 +1,4 @@
-import FormalRV.Compile.LinkedRecordCompilerCertificate
+import FormalRV.Compile.Lowering.RecordCompiler.LinkedRecordCompilerCertificate
 import FormalRV.Examples.CompilerExport.GeneratedCallFrames
 
 /-! A checked counterexample to the old receipt's unrestricted target environment domain.

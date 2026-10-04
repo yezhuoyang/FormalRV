@@ -1,5 +1,5 @@
-import FormalRV.Compile.SymbolicFamilySelector
-import FormalRV.Compile.ScopedSequenceRecords
+import FormalRV.Compile.Lowering.Records.SymbolicFamilySelector
+import FormalRV.Compile.Lowering.Scoped.ScopedSequenceRecords
 import FormalRV.Examples.CompilerExport.LoopRecordOrder
 import FormalRV.Examples.CompilerExport.AffineLoopRecords
 import FormalRV.Examples.CompilerExport.MultipleWriterRecordsFixture

@@ -1,6 +1,6 @@
-import FormalRV.QParamSpecPPM.SpecParse
-import FormalRV.QParamSpecPPM.OutcomeErrorEmission
-import FormalRV.QParamSpecPPM.SourceSpecs
+import FormalRV.QParamSpecPPM.Surface.SpecParse
+import FormalRV.QParamSpecPPM.Surface.OutcomeErrorEmission
+import FormalRV.QParamSpecPPM.Surface.SourceSpecs
 import FormalRV.QParamSpec.Core.ProgramSource
 
 /-! Check only the emitted outcome-budget surface against the shared Lean rule. This does not

@@ -17,8 +17,8 @@
   run too, as POSITIVE CONTROLS: a differ that reports "no difference" on a pair known to be equal
   is the only evidence that its silence means anything.
 -/
-import FormalRV.QParamSpecPPM.PPMCompileNorm
-import FormalRV.QParamSpecPPM.SourceSpecs
+import FormalRV.QParamSpecPPM.Surface.PPMCompileNorm
+import FormalRV.QParamSpecPPM.Surface.SourceSpecs
 import FormalRV.QParamPPM.File
 import FormalRV.Descent.CoherentPPM
 import FormalRV.QParamSpec.Core.ProgramSource

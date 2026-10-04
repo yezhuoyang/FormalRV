@@ -1,8 +1,8 @@
 {
-  "FormalRV.QParamSpecSys.PublicDecodedFromExecution": "compiler/_scratch/resource-review/public-decoded.log",
-  "FormalRV.QParamSpecSys.PublicRoutingComposition": "compiler/_scratch/resource-review/public-routing-composition.log",
-  "FormalRV.QParamSpecSys.SourceFieldExtension": "compiler/_scratch/resource-review/SourceFieldExtension.log",
-  "FormalRV.QParamSpecSys.SourceStackExtension": "compiler/_scratch/resource-review/SourceStackExtension.log",
+  "FormalRV.QParamSpecSys.Public.PublicDecodedFromExecution": "compiler/_scratch/resource-review/public-decoded.log",
+  "FormalRV.QParamSpecSys.Public.PublicRoutingComposition": "compiler/_scratch/resource-review/public-routing-composition.log",
+  "FormalRV.QParamSpecSys.CallContracts.SourceFieldExtension": "compiler/_scratch/resource-review/SourceFieldExtension.log",
+  "FormalRV.QParamSpecSys.SourceAssembly.SourceStackExtension": "compiler/_scratch/resource-review/SourceStackExtension.log",
   "FormalRV.Examples.GE2021PreparationShared.RetainedRecords": "compiler/_scratch/resource-review/retained-records.log",
   "FormalRV.Examples.GE2021PreparationShared.RetainedRouting": "compiler/_scratch/resource-review/retained-routing.log",
   "FormalRV.Examples.GE2021PreparationShared.RetainedPublic": "compiler/_scratch/resource-review/retained-public.log"

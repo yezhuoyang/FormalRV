@@ -1,8 +1,8 @@
 import FormalRV.QParamQEC.Syntax
-import FormalRV.Compile.TranslationValidation
-import FormalRV.Compile.ValidationTraversal
-import FormalRV.Compile.ValidatedAdaptive
-import FormalRV.Compile.ValidatedSequence
+import FormalRV.Compile.Validation.TranslationValidation
+import FormalRV.Compile.Validation.ValidationTraversal
+import FormalRV.Compile.Validation.ValidatedAdaptive
+import FormalRV.Compile.Validation.ValidatedSequence
 
 /- Generated from the actual OCaml source and target ASTs.
 No compilation rule is replayed here, and loops/calls are not expanded.

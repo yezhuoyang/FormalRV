@@ -1,5 +1,5 @@
-import FormalRV.Compile.DynamicFileScope
-import FormalRV.Compile.RankedCallCertificate
+import FormalRV.Compile.Execution.DynamicFileScope
+import FormalRV.Compile.Admission.RankedCallCertificate
 import FormalRV.Examples.CompilerExport.RecursiveLoopFixture
 import FormalRV.Examples.CompilerExport.RecursiveLoopOverlapFixture
 

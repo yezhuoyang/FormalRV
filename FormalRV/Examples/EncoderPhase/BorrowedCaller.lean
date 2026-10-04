@@ -1,8 +1,8 @@
 import FormalRV.Examples.EncoderPhase.ResetCoverageControls
-import FormalRV.Compile.SystemPreparationFrame
-import FormalRV.Compile.SystemChannelFrameLayout
-import FormalRV.Compile.PreparedHelperTrace
-import FormalRV.QParamSpecSys.CallServiceContract
+import FormalRV.Compile.System.Physical.SystemPreparationFrame
+import FormalRV.Compile.System.Physical.SystemChannelFrameLayout
+import FormalRV.Compile.Preparation.PreparedHelperTrace
+import FormalRV.QParamSpecSys.Services.CallServiceContract
 
 /-! A resource-admitted real call retains two caller data qubits. The preparation-prefix
 contract is proved on arbitrary entangled caller matrices and under arbitrary coordinate charts.

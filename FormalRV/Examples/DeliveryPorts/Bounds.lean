@@ -1,5 +1,5 @@
 import FormalRV.Examples.DeliveryPorts.Resources
-import FormalRV.QParamSpecSys.SourceScheduleBounds
+import FormalRV.QParamSpecSys.LowerBounds.SourceScheduleBounds
 
 namespace FormalRV.Examples.DeliveryPorts
 open FormalRV.QParamSpecSys FormalRV.System.SysProg

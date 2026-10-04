@@ -1,4 +1,4 @@
-import FormalRV.Compile.MaintenanceQuantum
+import FormalRV.Compile.Extraction.MaintenanceQuantum
 import FormalRV.Examples.SignedExtraction.five
 import FormalRV.Examples.SignedExtraction.five_negative
 import FormalRV.Examples.SignedExtraction.yy

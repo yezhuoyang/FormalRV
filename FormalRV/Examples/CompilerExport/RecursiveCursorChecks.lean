@@ -1,7 +1,7 @@
 import FormalRV.Examples.CompilerExport.RecursiveLoopResourceFixture
 import FormalRV.Examples.CompilerExport.LookupResourceFixture
 import FormalRV.Examples.CompilerExport.RecursiveTrailingResourceFixture
-import FormalRV.Compile.ArtifactText
+import FormalRV.Compile.Artifact.ArtifactText
 
 /-! Final cursors from the actual successful OCaml lowering match the solved resource
 frames for every environment. This includes the trailing-operation overlap regression.

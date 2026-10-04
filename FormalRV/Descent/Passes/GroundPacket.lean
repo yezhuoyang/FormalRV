@@ -1,7 +1,7 @@
 import FormalRV.Descent.Passes.GroundSource
 import FormalRV.Descent.Passes.GroundScope
-import FormalRV.QParamSpecPPM.ScopedProgramBranches
-import FormalRV.QParamSpecPPM.AllocatedAssociation
+import FormalRV.QParamSpecPPM.ScopedPackets.ScopedProgramBranches
+import FormalRV.QParamSpecPPM.AllocatorTransport.AllocatedAssociation
 import FormalRV.Descent.Passes.ObsCapsule
 
 /-!

@@ -1,6 +1,6 @@
 import FormalRV.Examples.GE2021Masked.PreparationInput
 import FormalRV.Examples.GE2021PreparationShared.RelocatedCall
-import FormalRV.QParamSpecSys.PublicGadgetReuse
+import FormalRV.QParamSpecSys.Public.PublicGadgetReuse
 
 /-! The emitted preparation inherits its complete saved contract for every pair
 of bases and every entry epoch. Callers receive one ownership action and one

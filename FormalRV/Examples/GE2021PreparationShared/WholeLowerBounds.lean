@@ -1,5 +1,5 @@
 import FormalRV.Examples.GE2021PreparationShared.WholeWitness
-import FormalRV.QParamSpecSys.ReleaseQubitFloor
+import FormalRV.QParamSpecSys.LowerBounds.ReleaseQubitFloor
 
 /-! The printed lower bounds hold for every independently admitted reordering and
 retiming of the complete preparation, not only for the compiler's concrete schedule. -/

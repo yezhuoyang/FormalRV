@@ -1,5 +1,5 @@
 import FormalRV.Examples.FrameExecution.QuantumControls
-import FormalRV.Compile.SystemFrameSpectators
+import FormalRV.Compile.System.Physical.SystemFrameSpectators
 
 /-! Reuse the conditional harness's one local quantum proof for arbitrary entangled callers.
 The result gives four complete matrices and records, not a reduced-state equality. Caller

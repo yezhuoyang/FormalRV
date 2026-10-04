@@ -1,5 +1,5 @@
 import FormalRV.Examples.Grover.CCXNamedRows
-import FormalRV.QParamSpecPPM.NamedCXAllocation
+import FormalRV.QParamSpecPPM.AllocatorTransport.NamedCXAllocation
 
 /-! Allocate a finite rotation schedule with its actual printed SSA names. Only
 local production allocators and scalar placement equalities enter this adapter. -/

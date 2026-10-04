@@ -1,6 +1,6 @@
-import FormalRV.Compile.ArtifactFileQuantum
-import FormalRV.Compile.ArtifactText
-import FormalRV.Compile.ArtifactReflection
+import FormalRV.Compile.FileCertificate.ArtifactFileQuantum
+import FormalRV.Compile.Artifact.ArtifactText
+import FormalRV.Compile.Artifact.ArtifactReflection
 import FormalRV.Examples.CompilerExport.ParameterGapUniform
 
 /-! Raw-file quantum correctness for an actual OCaml parameter branch with unused slots.

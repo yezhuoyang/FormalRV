@@ -1,7 +1,7 @@
 import FormalRV.Examples.GE2021Readout.MaintenanceSource
 import FormalRV.Examples.GE2021Readout.ExtractionContract
-import FormalRV.QParamSpecSys.ScopeBindings
-import FormalRV.QParamSpecSys.SourceEnvironmentLayout
+import FormalRV.QParamSpecSys.Materialize.ScopeBindings
+import FormalRV.QParamSpecSys.CallContracts.SourceEnvironmentLayout
 
 /-! Exact expansion of the maintenance loop in the compiled paper readout. Scalar addresses
 and the enclosing clock are arbitrary. Each extraction uses the already checked leaf template;

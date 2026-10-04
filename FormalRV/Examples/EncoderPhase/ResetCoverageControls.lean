@@ -1,6 +1,6 @@
 import FormalRV.Examples.EncoderPhase.InterleavedControls
 import FormalRV.Examples.EncoderPhase.PreparationPlanControls
-import FormalRV.Compile.SystemInitializedPlan
+import FormalRV.Compile.System.Physical.SystemInitializedPlan
 
 /-! Initialization controls vary arena width and reset inventory. Quantum coverage does not
 certify resource admission: repeated resets are a channel law, not duplicate allocations. -/

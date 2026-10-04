@@ -1,6 +1,6 @@
 import FormalRV.Examples.GE2021PreparationShared.RetainedInput
-import FormalRV.QParamSpecSys.ReadyPortStorage
-import FormalRV.QParamSpecSys.CallReservationFloor
+import FormalRV.QParamSpecSys.CallExecution.ReadyPortStorage
+import FormalRV.QParamSpecSys.LowerBounds.CallReservationFloor
 
 /-! Seal the returning preparation's canonical storage and opaque-memory contract.
 No local execution is recomputed: the named public budget, private identities and

@@ -20,14 +20,14 @@ from ftq_vm.sysprog import VMError, execute, parse_source
 CLEAN = re.compile(r'verifier ACCEPTS `([^`]+)`')
 BAD = re.compile(r'error:|error\(|PANIC|verifier REJECTS|sorryAx|failed to write')
 MODULES = [
-    'FormalRV.QParamSpecSys.SizedDecode',
+    'FormalRV.QParamSpecSys.Decode.SizedDecode',
     'FormalRV.Examples.SizedDecode.Resource',
-    'FormalRV.QParamSpecSys.BandwidthVolume',
-    'FormalRV.QParamSpecSys.DecodeResponsePorts',
-    'FormalRV.QParamSpecSys.ProtocolSSA',
-    'FormalRV.QParamSpecSys.ProtocolCausalBounds',
-    'FormalRV.QParamSpecSys.ProtocolInterleaving',
-    'FormalRV.QParamSpecSys.ServiceWork',
+    'FormalRV.QParamSpecSys.Services.BandwidthVolume',
+    'FormalRV.QParamSpecSys.Decode.DecodeResponsePorts',
+    'FormalRV.QParamSpecSys.SSA.ProtocolSSA',
+    'FormalRV.QParamSpecSys.LowerBounds.ProtocolCausalBounds',
+    'FormalRV.QParamSpecSys.Execution.ProtocolInterleaving',
+    'FormalRV.QParamSpecSys.LowerBounds.ServiceWork',
 ]
 TESTS = ['sized_decode', 'atomic_decode', 'decode_batch', 'decoder_ports', 'compact_frames']
 

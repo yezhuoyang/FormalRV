@@ -1,4 +1,4 @@
-import FormalRV.Compile.SystemPrimitiveChannels
+import FormalRV.Compile.System.Physical.SystemPrimitiveChannels
 
 /-!
 Adversarial controls for channel scheduling. Averaging a measurement's outcomes can hide

@@ -1,5 +1,5 @@
 import FormalRV.Examples.GE2021Round.RepetitionSummary
-import FormalRV.QParamSpecSys.ClosedCallerPrimitiveSuffix
+import FormalRV.QParamSpecSys.CallMemory.ClosedCallerPrimitiveSuffix
 
 /-! All-count opaque caller memory, followed by one sized decoder. No primitive extraction
 is replayed: the caller composes entry/return contracts and one passive quantum-memory step. -/

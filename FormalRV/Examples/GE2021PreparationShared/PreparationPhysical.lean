@@ -1,5 +1,5 @@
 import FormalRV.Examples.GE2021PreparationShared.PreparationMemory
-import FormalRV.QParamSpecSys.SavedStorageRule
+import FormalRV.QParamSpecSys.CallExecution.SavedStorageRule
 
 /-! Physical maintenance execution by the saved extraction contract. The two
 loop rules quantify over indices; no extraction or loop instance is evaluated.

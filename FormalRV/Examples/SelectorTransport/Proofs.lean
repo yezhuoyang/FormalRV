@@ -1,7 +1,7 @@
 import FormalRV.Examples.SelectorTransport.Source
 import FormalRV.Examples.SelectorTransport.Artifact
-import FormalRV.Compile.SystemSelectors
-import FormalRV.QParamSpecSys.VerifiedResources
+import FormalRV.Compile.System.Protocol.SystemSelectors
+import FormalRV.QParamSpecSys.Certificate.VerifiedResources
 
 /-! The actual OCaml QEC guard and parsed SysProg guard agree for every parameter environment,
 including zero lengths. Exported source data is tied to the compiler invocation by the exporter;

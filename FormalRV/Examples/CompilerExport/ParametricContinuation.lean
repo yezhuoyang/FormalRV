@@ -1,5 +1,5 @@
-import FormalRV.Compile.TargetContinuation
-import FormalRV.Compile.PhysicalActionRequirements
+import FormalRV.Compile.Target.TargetContinuation
+import FormalRV.Compile.FileCertificate.PhysicalActionRequirements
 import FormalRV.Examples.CompilerExport.ParametricCallQuantum
 
 /-! Actual OCaml output for a gadget-call loop followed by a frame instruction.

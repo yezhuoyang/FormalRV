@@ -1,8 +1,8 @@
 import FormalRV.Compile.Passes.Validate
-import FormalRV.Compile.ArtifactRead
-import FormalRV.Compile.ArtifactText
-import FormalRV.Compile.ArtifactReflection
-import FormalRV.QParamSpecPPM.FromQppm
+import FormalRV.Compile.Artifact.ArtifactRead
+import FormalRV.Compile.Artifact.ArtifactText
+import FormalRV.Compile.Artifact.ArtifactReflection
+import FormalRV.QParamSpecPPM.Surface.FromQppm
 
 /-!
 # R1's printed programs with gadgets, validated against the verified layout rules

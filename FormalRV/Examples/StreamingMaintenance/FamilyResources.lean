@@ -1,5 +1,5 @@
 import FormalRV.Examples.StreamingMaintenance.LocalBatches
-import FormalRV.QParamSpecSys.ServiceWorkTransport
+import FormalRV.QParamSpecSys.LowerBounds.ServiceWorkTransport
 
 /-! Arbitrarily many streamed batches reuse six saved local executions. The private ancilla
 and syndrome intervals are fresh, while the same four data qubits remain live. The last batch

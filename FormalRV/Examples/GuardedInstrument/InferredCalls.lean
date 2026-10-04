@@ -1,5 +1,5 @@
 import FormalRV.Examples.GuardedInstrument.NestedCalls
-import FormalRV.QParamSpecSys.GuardedNamedInterface
+import FormalRV.QParamSpecSys.Guarded.GuardedNamedInterface
 
 /-! Automatic argument, source-path and interface assembly for the existing nested guarded
 example. The established local state and service proofs are reused without rerunning the

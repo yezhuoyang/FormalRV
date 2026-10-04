@@ -1,5 +1,5 @@
 import FormalRV.Examples.CompilerExport.PortOverwriteFixture
-import FormalRV.Compile.FactorCompilation
+import FormalRV.Compile.Lowering.Walk.FactorCompilation
 
 /-! Actual parsed CCZ delivery, partial overwrite and a disjoint guarded delivery. The factor
 proof quantifies over the source index and both guard outcomes; no initial ancilla map is assumed. -/

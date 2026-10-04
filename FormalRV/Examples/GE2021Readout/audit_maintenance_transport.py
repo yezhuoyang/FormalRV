@@ -110,7 +110,7 @@ def main():
     manifest, data_manifest = HERE/'proofs.json', HERE/'inputs.json'
     logs = json.loads(manifest.read_text(encoding='utf-8'))
     inputs = ProofInputs(ROOT, json.loads(data_manifest.read_text(encoding='utf-8')))
-    modules = ['FormalRV.QParamSpecSys.ReadyPortTiming']+[
+    modules = ['FormalRV.QParamSpecSys.CallExecution.ReadyPortTiming']+[
         'FormalRV.Examples.GE2021Readout.'+name for name in [
             'CallerMaintenanceGeometry', 'ResidentMaintenanceAt',
             'CallerMaintenanceExecution', 'CallerMaintenanceChain']]

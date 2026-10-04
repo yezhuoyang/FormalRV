@@ -1,6 +1,6 @@
-import FormalRV.Compile.ArtifactTraversal
-import FormalRV.Compile.ArtifactText
-import FormalRV.Compile.ArtifactReflection
+import FormalRV.Compile.FileCertificate.ArtifactTraversal
+import FormalRV.Compile.Artifact.ArtifactText
+import FormalRV.Compile.Artifact.ArtifactReflection
 import FormalRV.Examples.CompilerExport.CallBinderCaptureFixture
 
 /-! Direct checks of actual source/QEC files, including the preserved wrong-record output.

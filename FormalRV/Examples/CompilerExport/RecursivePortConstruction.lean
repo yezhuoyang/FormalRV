@@ -1,5 +1,5 @@
 import FormalRV.Examples.CompilerExport.RecursivePortPreservationChecks
-import FormalRV.Compile.ConstructedTraversal
+import FormalRV.Compile.FileCertificate.ConstructedTraversal
 
 /-! Build both receipts, all allocation checks and returned bindings from the complete native
 export for depths 0–3. These finite checks are not universal compiler coverage. -/

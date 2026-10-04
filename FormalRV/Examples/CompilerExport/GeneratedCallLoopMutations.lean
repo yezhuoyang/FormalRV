@@ -1,4 +1,4 @@
-import FormalRV.Compile.ValidationTraversal
+import FormalRV.Compile.Validation.ValidationTraversal
 import FormalRV.Examples.CompilerExport.CallLoopFixture
 
 /-! The actual loop's physical, logical, and measurement-record offsets are checked separately. -/

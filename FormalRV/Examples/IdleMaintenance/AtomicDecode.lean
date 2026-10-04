@@ -1,6 +1,6 @@
-import FormalRV.Compile.SystemDecode
-import FormalRV.QParamSpecSys.ResourceCertificateCommand
-import FormalRV.QParamSpecSys.TextResourceAudit
+import FormalRV.Compile.System.Physical.SystemDecode
+import FormalRV.QParamSpecSys.Commands.ResourceCertificateCommand
+import FormalRV.QParamSpecSys.Certificate.TextResourceAudit
 
 namespace FormalRV.Examples.IdleMaintenance.AtomicDecode
 open FormalRV.Compile FormalRV.QParamSpecSys FormalRV.System.SysProg

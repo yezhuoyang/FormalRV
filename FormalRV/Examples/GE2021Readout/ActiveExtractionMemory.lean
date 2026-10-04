@@ -1,6 +1,6 @@
 import FormalRV.Examples.GE2021Readout.ReadoutMemoryPlan
 import FormalRV.Examples.GE2021Readout.ExtractionLoopMemory
-import FormalRV.QParamSpecSys.ClosedCallMemoryCaller
+import FormalRV.QParamSpecSys.CallMemory.ClosedCallMemoryCaller
 
 /-! Opaque memory execution of the actual active extraction source loop. Its caller supplies
 the resident allocation at entry; every call and return is constructed from the saved local

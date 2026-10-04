@@ -1,8 +1,8 @@
 import FormalRV.Examples.GuardedInstrument.NestedState
-import FormalRV.QParamSpecSys.GuardedServiceContracts
-import FormalRV.QParamSpecSys.IdentityServices
-import FormalRV.QParamSpecSys.ClockServices
-import FormalRV.QParamSpecSys.BandwidthVolume
+import FormalRV.QParamSpecSys.Guarded.GuardedServiceContracts
+import FormalRV.QParamSpecSys.Services.IdentityServices
+import FormalRV.QParamSpecSys.Services.ClockServices
+import FormalRV.QParamSpecSys.Services.BandwidthVolume
 
 /-! A local service proof is reused under record renaming and time translation, then composed
 twice through quantified range contracts. The exact trace carries decoder work and classical

@@ -1,5 +1,5 @@
-import FormalRV.QParamSpecSys.CallMemoryAssembly
-import FormalRV.QParamSpecSys.PrimitiveCallMemory
+import FormalRV.QParamSpecSys.CallMemory.CallMemoryAssembly
+import FormalRV.QParamSpecSys.CallMemory.PrimitiveCallMemory
 import FormalRV.Examples.ScalableResourceBounds.LoopChunks
 import FormalRV.Examples.ScalableResourceBounds.Parallel
 

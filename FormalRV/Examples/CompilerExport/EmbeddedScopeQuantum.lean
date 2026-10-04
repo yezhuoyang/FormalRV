@@ -1,5 +1,5 @@
 import FormalRV.Examples.CompilerExport.EmbeddedScope
-import FormalRV.Compile.CertifiedFuel
+import FormalRV.Compile.FileCertificate.CertifiedFuel
 
 /-! Independent quantum certificates for the actual and constructed nested embedding outputs. -/
 namespace FormalRV.CompilerExportTests.EmbeddedScopeQuantum

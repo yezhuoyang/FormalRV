@@ -1,5 +1,5 @@
 import FormalRV.Examples.DJ.ScopedArtifact
-import FormalRV.QParamSpecPPM.NamedHAllocation
+import FormalRV.QParamSpecPPM.AllocatorTransport.NamedHAllocation
 
 set_option autoImplicit false
 set_option maxRecDepth 100000

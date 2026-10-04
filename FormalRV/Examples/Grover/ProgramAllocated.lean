@@ -1,7 +1,7 @@
 import FormalRV.Examples.Grover.OuterAllocated
 import FormalRV.Examples.Grover.CCXAllocated
 import FormalRV.Examples.Grover.CZOccurrences
-import FormalRV.QParamSpecPPM.ScopedInterpretation
+import FormalRV.QParamSpecPPM.Allocator.ScopedInterpretation
 
 /-! Whole-program allocation of the actual scoped Grover artifact. Nested chain loops,
 both parameter branches, and every evolving record map are passed through the existing

@@ -1,5 +1,5 @@
 import FormalRV.Examples.FrameNativeChart.Certificate
-import FormalRV.Compile.SystemFrameLocalChart
+import FormalRV.Compile.System.Physical.SystemFrameLocalChart
 
 /-! The local caller check and full quantum transport are uniform in every namespace capacity.
 Only the local seven-qubit reader is evaluated, even with a billion unused SSA identities. -/

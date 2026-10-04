@@ -1,10 +1,10 @@
 {
-  "FormalRV.QParamSpecSys.GadgetInterfaceSpec": "compiler/_scratch/resource-review/gadget-interface-spec.log",
+  "FormalRV.QParamSpecSys.Commands.GadgetInterfaceSpec": "compiler/_scratch/resource-review/gadget-interface-spec.log",
   "FormalRV.Examples.PublicGadgetInterface.Checks": "compiler/_scratch/resource-review/public-interface-checks.log",
-  "FormalRV.QParamSpecSys.PublicProtocolContract": "compiler/_scratch/resource-review/public-protocol-contract.log",
-  "FormalRV.QParamSpecSys.PublicRoutingContract": "compiler/_scratch/resource-review/public-routing-contract.log",
-  "FormalRV.QParamSpecSys.PublicGadgetContract": "compiler/_scratch/resource-review/public-gadget-contract.log",
-  "FormalRV.QParamSpecSys.PublicDecoderContract": "compiler/_scratch/resource-review/public-decoder-contract.log",
-  "FormalRV.QParamSpecSys.PublicVMResources": "compiler/_scratch/resource-review/public-vm-resources.log",
+  "FormalRV.QParamSpecSys.Public.PublicProtocolContract": "compiler/_scratch/resource-review/public-protocol-contract.log",
+  "FormalRV.QParamSpecSys.Public.PublicRoutingContract": "compiler/_scratch/resource-review/public-routing-contract.log",
+  "FormalRV.QParamSpecSys.Public.PublicGadgetContract": "compiler/_scratch/resource-review/public-gadget-contract.log",
+  "FormalRV.QParamSpecSys.Public.PublicDecoderContract": "compiler/_scratch/resource-review/public-decoder-contract.log",
+  "FormalRV.QParamSpecSys.Public.PublicVMResources": "compiler/_scratch/resource-review/public-vm-resources.log",
   "FormalRV.Examples.PublicGadgetInterface.Boundary": "compiler/_scratch/resource-review/public-boundary-example.log"
 }

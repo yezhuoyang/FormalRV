@@ -1,7 +1,7 @@
 import FormalRV.Examples.GE2021Round.RepetitionAdmission
 import FormalRV.Examples.GE2021Round.RepetitionCompletion
 import FormalRV.Examples.GE2021Round.RepetitionOwnership
-import FormalRV.QParamSpecSys.VMResources
+import FormalRV.QParamSpecSys.Commands.VMResources
 
 /-! Full canonical VM resource admission for every positive count of the real distance-27
 extraction component and its sized decoder. Both bounds concern the same parsed source.

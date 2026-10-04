@@ -1,5 +1,5 @@
-import FormalRV.Compile.SparseReplayQuantum
-import FormalRV.Compile.CertifiedFuel
+import FormalRV.Compile.FileCertificate.SparseReplayQuantum
+import FormalRV.Compile.FileCertificate.CertifiedFuel
 import FormalRV.Examples.CompilerExport.ParameterGapFixture
 
 /-! Actual OCaml parameter-branch allocation gaps. Both branch outcomes are checked, including

@@ -1,9 +1,9 @@
 import FormalRV.Examples.DJ.SourceSemantic
 import FormalRV.Examples.DJ.SpecTargets
-import FormalRV.QParamSpecPPM.RegionComposition
-import FormalRV.QParamSpecPPM.OutcomeForget
-import FormalRV.QParamSpecPPM.OutcomeTransfer
-import FormalRV.QParamSpecPPM.ClassicalTransfer
+import FormalRV.QParamSpecPPM.Regions.RegionComposition
+import FormalRV.QParamSpecPPM.Semantics.OutcomeForget
+import FormalRV.QParamSpecPPM.CompilationClauses.OutcomeTransfer
+import FormalRV.QParamSpecPPM.CompilationClauses.ClassicalTransfer
 
 /-! The whole DJ target's parsed state and outcome clauses are obtained from the proved
 source clauses and the resource-region capsule. The transfer itself never assumes target

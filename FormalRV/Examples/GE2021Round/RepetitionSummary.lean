@@ -1,5 +1,5 @@
 import FormalRV.Examples.GE2021Round.RepetitionBlocks
-import FormalRV.QParamSpecSys.CallSummaryCoordinates
+import FormalRV.QParamSpecSys.CallContracts.CallSummaryCoordinates
 
 /-! Exact opaque memory summaries of the real calls. The private peak is 629 physical
 qubits; the 728 fresh SSA ancilla identities do not imply 728 simultaneously live qubits. -/

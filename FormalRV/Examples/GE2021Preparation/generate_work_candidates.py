@@ -22,7 +22,7 @@ def main():
     candidates['completion'] = [max((op.start + op.duration for op in chunk), default=0)
                                 for chunk in chunks]
     assert sum(candidates['routing']) == 116922000 and max(candidates['completion']) == 9813580
-    lines = ['import FormalRV.QParamSpecSys.ResourceReflection', '',
+    lines = ['import FormalRV.QParamSpecSys.Certificate.ResourceReflection', '',
              '/-! Generated candidate data, not a proof. Work.lean checks every local value',
              'against the exact source-linked operations using the canonical Lean resource model. -/',
              f'-- input.sysprog SHA256: {digest(path)}',

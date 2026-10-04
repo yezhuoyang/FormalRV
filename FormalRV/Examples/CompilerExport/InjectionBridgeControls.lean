@@ -1,6 +1,6 @@
-import FormalRV.Compile.CanonicalInjectionAxes
-import FormalRV.Compile.CanonicalInjectionReset
-import FormalRV.Compile.PreparationStates
+import FormalRV.Compile.Injection.CanonicalInjectionAxes
+import FormalRV.Compile.Injection.CanonicalInjectionReset
+import FormalRV.Compile.Preparation.PreparationStates
 
 /-! Controls for the two representation hazards in the injection bridge: ordered Pauli
 phases and the old-one Kraus term of a named-state reset. -/

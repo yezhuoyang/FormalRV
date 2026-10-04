@@ -1,5 +1,5 @@
 import FormalRV.Examples.CompiledMaintenance.Proofs
-import FormalRV.QParamSpecSys.SSAFrames
+import FormalRV.QParamSpecSys.SSA.SSAFrames
 
 /-! All-round-count address proofs for the parsed compiler output, rather than its one witness.
 The two check sites below are selected from actual gadget/program instructions. The shape pins

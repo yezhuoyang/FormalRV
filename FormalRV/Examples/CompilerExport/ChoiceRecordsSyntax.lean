@@ -1,4 +1,4 @@
-import FormalRV.Compile.ChoiceSyntax
+import FormalRV.Compile.Lowering.Walk.ChoiceSyntax
 import FormalRV.Examples.CompilerExport.ChoiceRecordsQuantum
 
 /-! Construct retained choice syntax from the actual exported source. Measurements inside the

@@ -21,9 +21,9 @@
   refuses on the `c` register as `Err.recOriginsCollide` and `Err.recOriginLoopInvariant` — but
   nothing checks the `m` register, which is why it has gone unnoticed.
 -/
-import FormalRV.QParamSpecPPM.Spec
+import FormalRV.QParamSpecPPM.Surface.Spec
 import FormalRV.QParamPPM.File
-import FormalRV.QParamSpecPPM.SourceSpecs
+import FormalRV.QParamSpecPPM.Surface.SourceSpecs
 import FormalRV.QParamSpec.Core.ProgramSource
 
 open FormalRV.QParamPPM

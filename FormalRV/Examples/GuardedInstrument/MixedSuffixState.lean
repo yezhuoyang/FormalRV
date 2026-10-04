@@ -1,5 +1,5 @@
 import FormalRV.Examples.GuardedInstrument.MixedSuffixWork
-import FormalRV.QParamSpecSys.GuardedStateBoundedRange
+import FormalRV.QParamSpecSys.Guarded.GuardedStateBoundedRange
 
 /-! Public decoded-record returns let caller frame updates use a gadget without reopening it.
 The callee proof establishes those returns once; caller composition uses only that contract. -/

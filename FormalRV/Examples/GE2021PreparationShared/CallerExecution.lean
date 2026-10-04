@@ -3,7 +3,7 @@ import FormalRV.Examples.GE2021PreparationShared.CallerProtocol
 import FormalRV.Examples.GE2021PreparationShared.CallerPrimitiveAdmission
 import FormalRV.Examples.GE2021PreparationShared.CallerLowerBounds
 import FormalRV.Examples.GE2021PreparationShared.CallerAdmission
-import FormalRV.QParamSpecSys.ClosedProgramEnvironment
+import FormalRV.QParamSpecSys.Closed.ClosedProgramEnvironment
 
 /-! The exact source trace has a real physical/protocol execution, with upper and
 independent scheduling lower bounds. No local gadget run is replayed by this assembly.

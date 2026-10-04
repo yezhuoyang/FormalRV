@@ -1,5 +1,5 @@
 import FormalRV.Examples.MixedSystemCalls.AutomaticComposition
-import FormalRV.QParamSpecSys.AutomaticSourceExecution
+import FormalRV.QParamSpecSys.CallExecution.AutomaticSourceExecution
 
 /-! Exercise inferred interfaces on existing mixed caller/gadget/loop traces with routes,
 decoders, magic factories, private ancillas and explicit releases. The previous global interpreter

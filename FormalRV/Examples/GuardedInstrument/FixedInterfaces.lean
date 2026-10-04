@@ -1,5 +1,5 @@
 import FormalRV.Examples.GuardedInstrument.DynamicPaths
-import FormalRV.QParamSpecSys.GuardedCallInterface
+import FormalRV.QParamSpecSys.Guarded.GuardedCallInterface
 
 /-! A skipped gadget keeps its borrowed ports or private reservation. These local contracts
 use the actual parsed wrapper branches, canonical scoped expansion, and declared service costs.

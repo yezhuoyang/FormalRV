@@ -1,5 +1,5 @@
-import FormalRV.Compile.SystemPresence
-import FormalRV.QParamSpecSys.ResourceCertificateCommand
+import FormalRV.Compile.System.Protocol.SystemPresence
+import FormalRV.QParamSpecSys.Commands.ResourceCertificateCommand
 
 /-! Actual allocation and deferred retirement wrappers from R2. Their generated names
 can change independently; the original payload and final-use lifetime remain the same. -/

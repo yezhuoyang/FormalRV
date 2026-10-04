@@ -1,4 +1,4 @@
-import FormalRV.Compile.FastCodeEncoder
+import FormalRV.Compile.Code.FastCodeEncoder
 
 /-! Concrete encoder receipts for the compiler's Steane and two-logical LP2 code declarations. -/
 

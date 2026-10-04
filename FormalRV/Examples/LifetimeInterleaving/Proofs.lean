@@ -1,6 +1,6 @@
-import FormalRV.QParamSpecSys.ResourceCertificateCommand
-import FormalRV.QParamSpecSys.CallServiceContract
-import FormalRV.QParamSpecSys.LifetimeInterleaving
+import FormalRV.QParamSpecSys.Commands.ResourceCertificateCommand
+import FormalRV.QParamSpecSys.Services.CallServiceContract
+import FormalRV.QParamSpecSys.Execution.LifetimeInterleaving
 
 namespace FormalRV.Examples.LifetimeInterleaving
 open QParamSpecSys FormalRV.System.SysProg

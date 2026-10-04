@@ -1,7 +1,7 @@
 import FormalRV.Examples.GE2021PreparationShared.RelocatedOperations
 import FormalRV.Examples.GE2021PreparationShared.WholeOwnership
 import FormalRV.Examples.GE2021PreparationShared.OwnershipSourceInputs
-import FormalRV.QParamSpecSys.BoundedOwnershipCall
+import FormalRV.QParamSpecSys.SourceAssembly.BoundedOwnershipCall
 
 /-! Whole-call exclusion for the parameterized returning preparation. Only interval
 arithmetic is repeated at an index; the extraction body uses its saved source proof.

@@ -1,5 +1,5 @@
-import FormalRV.QParamSpecSys.ResourceCertificateCommand
-import FormalRV.QParamSpecSys.ClosedExecutionEpoch
+import FormalRV.QParamSpecSys.Commands.ResourceCertificateCommand
+import FormalRV.QParamSpecSys.Closed.ClosedExecutionEpoch
 
 /-! A manually calculable control for open syndrome returns. The two calls share data only
 at nonoverlapping times. The general ready-boundary rule retains both pending records;

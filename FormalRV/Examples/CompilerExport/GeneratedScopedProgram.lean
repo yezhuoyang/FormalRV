@@ -1,5 +1,5 @@
-import FormalRV.Compile.ScopedProgramLowering
-import FormalRV.Compile.ScopedProgramRecords
+import FormalRV.Compile.Lowering.Scoped.ScopedProgramLowering
+import FormalRV.Compile.Lowering.Scoped.ScopedProgramRecords
 import FormalRV.Examples.CompilerExport.ScopedLoopExit
 import FormalRV.Examples.CompilerExport.LoopChoiceContinuationFixture
 import FormalRV.Examples.CompilerExport.LoopContinuationFixture

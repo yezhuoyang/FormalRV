@@ -1,5 +1,5 @@
 import FormalRV.Examples.GuardedNamedPorts.Assembly
-import FormalRV.QParamSpecSys.GuardedBoundaryHierarchy
+import FormalRV.QParamSpecSys.Guarded.GuardedBoundaryHierarchy
 
 /-! Prove each optional gadget locally on both authored machines and both guard outcomes.
 Its fixed borrowed port, physical execution and immediate primitive admission are exported

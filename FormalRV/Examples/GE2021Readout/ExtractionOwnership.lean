@@ -1,5 +1,5 @@
 import FormalRV.Examples.GE2021Readout.CallerMaintenanceServices
-import FormalRV.QParamSpecSys.BoundedOwnership
+import FormalRV.QParamSpecSys.SourceAssembly.BoundedOwnership
 
 /-! Whole-call exclusion of active and idle extraction loops. Every extraction owns its
 entire span; only local interval arithmetic is repeated at its caller. -/

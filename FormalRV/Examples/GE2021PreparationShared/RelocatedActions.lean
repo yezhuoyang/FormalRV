@@ -1,5 +1,5 @@
 import FormalRV.Examples.GE2021PreparationShared.RelocatedBlock
-import FormalRV.QParamSpecSys.LocalProofNormalization
+import FormalRV.QParamSpecSys.CallContracts.LocalProofNormalization
 
 /-! Match the parsed parametric caller's opaque actions to the saved preparation proof.
 The address transport preserves borrowed ownership and private workspace throughout each call. -/

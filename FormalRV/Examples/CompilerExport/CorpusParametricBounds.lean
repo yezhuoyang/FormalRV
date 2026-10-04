@@ -1,6 +1,6 @@
 import FormalRV.Examples.CompilerExport.CorpusParametricFixtures
-import FormalRV.Compile.DynamicFileScope
-import FormalRV.Compile.CheckedExecution
+import FormalRV.Compile.Execution.DynamicFileScope
+import FormalRV.Compile.Execution.CheckedExecution
 
 /-! Bounds of actual parsed Examples/QParamPPM programs for every parameter valuation.
 The old witness base=0 concealed a missing base term in the declared quantum width. -/

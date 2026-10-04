@@ -1,4 +1,4 @@
-import FormalRV.QParamSpecPPM.ContextualAllocation
+import FormalRV.QParamSpecPPM.Allocator.ContextualAllocation
 
 /-! Exact symbolic allocation of the production T injection. These pins expose the existing
 `Circ` tree, including the conditional quarter gadget, the negative sign's final quarter gadget,

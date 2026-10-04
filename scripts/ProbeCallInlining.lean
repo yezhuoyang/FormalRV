@@ -14,7 +14,7 @@
   that a fuel or substitution difference shows up HERE rather than as a failed `decide` with no
   location.
 -/
-import FormalRV.QParamSpecPPM.SourceSpecs
+import FormalRV.QParamSpecPPM.Surface.SourceSpecs
 import FormalRV.QParamPPM.File
 import FormalRV.QParamPPM.ToCirc
 import FormalRV.QParamSpec.Core.SourceLoad

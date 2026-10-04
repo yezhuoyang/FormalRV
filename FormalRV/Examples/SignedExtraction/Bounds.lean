@@ -2,7 +2,7 @@ import FormalRV.Examples.SignedExtraction.five
 import FormalRV.Examples.SignedExtraction.five_negative
 import FormalRV.Examples.SignedExtraction.yy
 import FormalRV.Examples.SignedExtraction.yy_negative
-import FormalRV.QParamSpecSys.ProgramResourceBounds
+import FormalRV.QParamSpecSys.Certificate.ProgramResourceBounds
 
 /-! Preparation-work lower bounds hold for every admitted retiming/permutation.
 They are coarse lower bounds, not claims that the emitted schedules are globally optimal.

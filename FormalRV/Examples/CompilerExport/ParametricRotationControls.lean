@@ -1,5 +1,5 @@
 import FormalRV.Examples.CompilerExport.ParametricRotationScope
-import FormalRV.Compile.ArtifactSurface
+import FormalRV.Compile.Artifact.ArtifactSurface
 import FormalRV.QParamQEC.StringPrefix
 
 /-! Text association and deliberate reservation-overlap mutations of actual compiler output. -/

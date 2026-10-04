@@ -1,6 +1,6 @@
 import FormalRV.Examples.GE2021PreparationShared.Input
-import FormalRV.QParamSpecSys.PrimitiveSourcePrefix
-import FormalRV.QParamSpecSys.PrimitiveSourceList
+import FormalRV.QParamSpecSys.Materialize.PrimitiveSourcePrefix
+import FormalRV.QParamSpecSys.Materialize.PrimitiveSourceList
 
 /-! The actual encoder prefix, extracted without expanding the preparation or
 maintenance loops. Each cached instruction is checked against the parsed source. -/

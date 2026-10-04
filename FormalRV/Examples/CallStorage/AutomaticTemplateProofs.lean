@@ -1,5 +1,5 @@
 import FormalRV.Examples.CallStorage.ReboundPairProofs
-import FormalRV.QParamSpecSys.CallTemplateSynthesis
+import FormalRV.QParamSpecSys.CallContracts.CallTemplateSynthesis
 
 /-! Actual loop callers and mixed protocol traces specialized without handwritten maps.
 The original local resource proof is the only supplied template; target identities and all

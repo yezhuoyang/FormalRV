@@ -1,6 +1,6 @@
 import FormalRV.Examples.GadgetServices.CompositeCalls
-import FormalRV.QParamSpecSys.ClockServices
-import FormalRV.QParamSpecSys.ClockFrames
+import FormalRV.QParamSpecSys.Services.ClockServices
+import FormalRV.QParamSpecSys.CallMemory.ClockFrames
 
 /-! Symbolic transport reuses the original nested execution and service proofs. A separately
 admitted delayed text file checks that its actual operations are exactly the translated trace.

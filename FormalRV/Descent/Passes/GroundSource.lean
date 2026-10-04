@@ -1,5 +1,5 @@
 import FormalRV.Descent.Passes.Regroup
-import FormalRV.QParamSpecPPM.SourceSequenceAssociation
+import FormalRV.QParamSpecPPM.ScopedPackets.SourceSequenceAssociation
 
 /-!
 # Source execution without fuel bookkeeping, and the regrouping is sound

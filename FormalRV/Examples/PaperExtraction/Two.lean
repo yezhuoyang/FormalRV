@@ -1,9 +1,9 @@
-import FormalRV.Compile.SignedExtraction
-import FormalRV.Compile.ExtractionStorage
-import FormalRV.Compile.ArtifactText
-import FormalRV.Compile.ArtifactReflection
-import FormalRV.QParamSpecSys.ResourceCertificateCommand
-import FormalRV.QParamSpecSys.CompositionalSSA
+import FormalRV.Compile.Extraction.SignedExtraction
+import FormalRV.Compile.Extraction.ExtractionStorage
+import FormalRV.Compile.Artifact.ArtifactText
+import FormalRV.Compile.Artifact.ArtifactReflection
+import FormalRV.QParamSpecSys.Commands.ResourceCertificateCommand
+import FormalRV.QParamSpecSys.SSA.CompositionalSSA
 
 /-! The paper extraction helper, re-emitted by the actual R2 compiler. The source declares
 the nine-qubit surface code. Quantum branch meaning, decoder linkage, historical SSA and

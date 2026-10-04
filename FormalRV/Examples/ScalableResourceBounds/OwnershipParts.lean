@@ -1,4 +1,4 @@
-import FormalRV.QParamSpecSys.OwnershipAssembly
+import FormalRV.QParamSpecSys.SourceChecks.OwnershipAssembly
 import FormalRV.Examples.ScalableResourceBounds.CompletionParts
 
 namespace FormalRV.Examples.ScalableResourceBounds.OwnershipParts

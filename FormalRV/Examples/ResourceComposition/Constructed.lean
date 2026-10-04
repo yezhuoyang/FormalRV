@@ -1,4 +1,4 @@
-import FormalRV.Compile.NativeResourceComposition
+import FormalRV.Compile.NativePlan.NativeResourceComposition
 import FormalRV.Examples.ResourceComposition.Uniform
 
 /-! Build both decoder and allocation evidence for the actual native loop body using only

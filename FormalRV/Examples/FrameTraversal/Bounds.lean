@@ -1,5 +1,5 @@
 import FormalRV.Examples.FrameTraversal.Resources
-import FormalRV.Compile.FrameTraversalBounds
+import FormalRV.Compile.System.Physical.FrameTraversalBounds
 
 namespace FormalRV.Examples.FrameTraversal
 open FormalRV.Compile FormalRV.QParamSpecSys FormalRV.System.SysProg

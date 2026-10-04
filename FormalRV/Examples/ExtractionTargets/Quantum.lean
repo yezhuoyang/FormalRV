@@ -1,6 +1,6 @@
-import FormalRV.Compile.SystemCheckAddressing
-import FormalRV.Compile.CodeInterpretation
-import FormalRV.Compile.DirectExtraction
+import FormalRV.Compile.System.Protocol.SystemCheckAddressing
+import FormalRV.Compile.Code.CodeInterpretation
+import FormalRV.Compile.Extraction.DirectExtraction
 import FormalRV.Examples.ExtractionTargets.ancilla1000
 import FormalRV.Examples.ExtractionTargets.ancilla2000
 

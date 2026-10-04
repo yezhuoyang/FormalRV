@@ -1,5 +1,5 @@
 import FormalRV.Examples.Grover.ScopedArtifact
-import FormalRV.QParamSpecPPM.NamedQuarterAllocation
+import FormalRV.QParamSpecPPM.AllocatorTransport.NamedQuarterAllocation
 
 /-! The CZ block in the actual scoped Grover n=2 branch, read from Grover.qppm.
 The branch remains inside the original parameter loop; no parameter is specialized here. -/

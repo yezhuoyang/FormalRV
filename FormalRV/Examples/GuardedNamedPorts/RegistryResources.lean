@@ -1,5 +1,5 @@
 import FormalRV.Examples.GuardedNamedPorts.Registry
-import FormalRV.QParamSpecSys.GuardedExactRebinding
+import FormalRV.QParamSpecSys.Guarded.GuardedExactRebinding
 
 /-! Reuse the existing caller resource proof after lexical call reconstruction. The rewrite
 preserves the exact opaque entries, so memory, services and physical execution are imported

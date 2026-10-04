@@ -20,9 +20,9 @@ def main():
     names = []
     watched = [DEST / 'input.sysprog', DEST / 'input.machine', DEST / 'RESOURCE_AUDIT.json',
                Path(__file__), DEST / 'audit_consistency.py',
-               ROOT / 'FormalRV/QParamSpecSys/SharedSource.lean',
-               ROOT / 'FormalRV/QParamSpecSys/ResourceReflection.lean',
-               ROOT / 'FormalRV/QParamSpecSys/PrimitiveSourceImport.lean',
+               ROOT / 'FormalRV/QParamSpecSys/Commands/SharedSource.lean',
+               ROOT / 'FormalRV/QParamSpecSys/Certificate/ResourceReflection.lean',
+               ROOT / 'FormalRV/QParamSpecSys/Materialize/PrimitiveSourceImport.lean',
                ROOT / 'FormalRV/Examples/GE2021Preparation/TraceData.lean',
                ROOT / '.lake/build/lib/lean/FormalRV/Examples/GE2021Preparation/TraceData.olean',
                ROOT / 'scripts/lean_worker_frontend.lean']
@@ -79,9 +79,9 @@ def main():
     assert vm['status'] == 'PASS' and vm['machine_baseline_unchanged']
     for path, expected in vm['source_sha256'].items():
         assert digest(ROOT / path) == expected, path
-    dependencies = [ROOT / 'FormalRV/QParamSpecSys/SharedSource.lean',
-                    ROOT / 'FormalRV/QParamSpecSys/ResourceReflection.lean',
-                    ROOT / 'FormalRV/QParamSpecSys/PrimitiveSourceImport.lean',
+    dependencies = [ROOT / 'FormalRV/QParamSpecSys/Commands/SharedSource.lean',
+                    ROOT / 'FormalRV/QParamSpecSys/Certificate/ResourceReflection.lean',
+                    ROOT / 'FormalRV/QParamSpecSys/Materialize/PrimitiveSourceImport.lean',
                     ROOT / 'FormalRV/Examples/GE2021Preparation/TraceData.lean',
                     ROOT / 'scripts/lean_worker_frontend.lean']
     rejected = SCRATCH / 'operation-checks-reject-false.log'

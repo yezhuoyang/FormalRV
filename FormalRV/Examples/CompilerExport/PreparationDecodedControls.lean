@@ -2,7 +2,7 @@ import FormalRV.Examples.CompilerExport.PreparationRebindControls
 import FormalRV.Examples.CompilerExport.PreparationPhysicalControls
 import FormalRV.Examples.CompilerExport.PreparationCanonicalControls
 import FormalRV.Examples.CompilerExport.ArtifactPreparationRead
-import FormalRV.Compile.DecodedPreparation
+import FormalRV.Compile.FileCertificate.DecodedPreparation
 
 /-! The repeated-preparation receipt is tied directly to the independently parsed raw files. -/
 

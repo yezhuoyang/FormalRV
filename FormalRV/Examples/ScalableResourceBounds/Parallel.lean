@@ -1,4 +1,4 @@
-import FormalRV.QParamSpecSys.DeclaredLowerBounds
+import FormalRV.QParamSpecSys.Commands.DeclaredLowerBounds
 
 /-! The same distance-three extraction circuit with local parallel scheduling.
 The route-bundle regression must pass independent VM admission before certification.

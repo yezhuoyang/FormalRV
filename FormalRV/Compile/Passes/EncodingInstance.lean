@@ -1,7 +1,7 @@
 import FormalRV.Compile.Passes.LayoutSim
 import FormalRV.Compile.Passes.CodeModel
-import FormalRV.Compile.CertifiedCodeBlock
-import FormalRV.Compile.BlockRegisterChecks
+import FormalRV.Compile.CodeBlock.CertifiedCodeBlock
+import FormalRV.Compile.Register.BlockRegisterChecks
 
 /-!
 # The encoding interface is satisfiable: certified code blocks

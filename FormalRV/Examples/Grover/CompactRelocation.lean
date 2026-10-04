@@ -1,5 +1,5 @@
 import FormalRV.Examples.Grover.CCXCompact
-import FormalRV.QParamSpecPPM.PrimitiveRelocation
+import FormalRV.QParamSpecPPM.PrimitiveRuns.PrimitiveRelocation
 
 /-! The compact CCX command depends only on physical addresses and evaluated data
 operands. This reuses primitive relocation and composes its exact channel conclusions. -/

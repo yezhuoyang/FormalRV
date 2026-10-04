@@ -1,5 +1,5 @@
 import FormalRV.Examples.GE2021PreparationShared.RetainedPreparation
-import FormalRV.QParamSpecSys.PublicRoutingComposition
+import FormalRV.QParamSpecSys.Public.PublicRoutingComposition
 
 /-! The returning preparation establishes every route in its own scope.
 Opaque maintenance calls forget routes and export none; only their declarations

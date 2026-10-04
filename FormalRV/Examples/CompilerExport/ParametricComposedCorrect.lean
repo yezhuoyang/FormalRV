@@ -1,6 +1,6 @@
 import FormalRV.Examples.CompilerExport.ParametricCallQuantum
 import FormalRV.Examples.CompilerExport.ParametricNestedQuantum
-import FormalRV.Compile.CertifiedFuel
+import FormalRV.Compile.FileCertificate.CertifiedFuel
 
 /-! Exact execution endpoints for the actual call-loop and nested-loop compiler artifacts.
 Each theorem retains arbitrary input operators, records, outcomes and sufficient budgets. -/

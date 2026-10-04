@@ -1,5 +1,5 @@
-import FormalRV.QParamSpecSys.LifetimeSelectionAssembly
-import FormalRV.QParamSpecSys.ResourceCertificateCommand
+import FormalRV.QParamSpecSys.CallExecution.LifetimeSelectionAssembly
+import FormalRV.QParamSpecSys.Commands.ResourceCertificateCommand
 
 /-! Reuse the existing two-factory text control. A factory's workspace remains live through
 production and is explicitly released together with its prepared output qubits.

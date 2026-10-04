@@ -1,4 +1,4 @@
-import FormalRV.Compile.ScopedControlFraming
+import FormalRV.Compile.Lowering.Scoped.ScopedControlFraming
 import FormalRV.Examples.CompilerExport.ScopedNestedGuards
 
 /-! The saved nested-runtime-guard example uses the generic framed-body construction.

@@ -1,4 +1,4 @@
-import FormalRV.QParamSpecSys.SingleGateContractFamily
+import FormalRV.QParamSpecSys.CallContracts.SingleGateContractFamily
 import FormalRV.Examples.GadgetServices.TimedParametricLoop
 import FormalRV.Examples.CallMemory.PulseFamily
 

@@ -1,4 +1,4 @@
-import FormalRV.Compile.CheckedMergedDeclaration
+import FormalRV.Compile.System.Protocol.CheckedMergedDeclaration
 import FormalRV.Examples.CompilerExport.GeneralCodeControls
 
 /-! The actual emitted five-qubit measurement prefix and both merged-rank cases. -/

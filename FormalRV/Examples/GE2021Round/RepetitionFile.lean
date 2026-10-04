@@ -1,5 +1,5 @@
 import FormalRV.Examples.GE2021Round.RepetitionParsedResources
-import FormalRV.QParamSpecSys.RegisterBoundsTransport
+import FormalRV.QParamSpecSys.Normalization.RegisterBoundsTransport
 
 /-! Declared address bounds and the canonical structured-file resource certificate for
 every positive round count. Virtual SSA widths grow; the physical peak remains bounded. -/

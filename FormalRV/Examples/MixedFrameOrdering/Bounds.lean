@@ -1,5 +1,5 @@
 import FormalRV.Examples.MixedFrameOrdering.Certificate
-import FormalRV.QParamSpecSys.ProtocolCausalBounds
+import FormalRV.QParamSpecSys.LowerBounds.ProtocolCausalBounds
 
 /-! A schedule-independent measurement/decoder lower bound. It uses the source record
 dependency and machine durations, not any printed timestamp or the chosen H-loop period. -/

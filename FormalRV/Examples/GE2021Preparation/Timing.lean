@@ -1,6 +1,6 @@
 import FormalRV.Examples.GE2021Preparation.Trace
 import FormalRV.Examples.GE2021Preparation.WorkCandidates
-import FormalRV.QParamSpecSys.OperationListFold
+import FormalRV.QParamSpecSys.LowerBounds.OperationListFold
 
 /-! Exact completion and legal primitive service durations of the emitted preparation.
 This is a schedule observation, not admission: simultaneous services, lifetimes and protocol

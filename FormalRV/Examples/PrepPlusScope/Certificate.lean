@@ -1,7 +1,7 @@
-import FormalRV.Compile.SystemPrepPlus
-import FormalRV.Compile.ArtifactText
-import FormalRV.Compile.ArtifactReflection
-import FormalRV.QParamSpecSys.ResourceCertificateCommand
+import FormalRV.Compile.System.Physical.SystemPrepPlus
+import FormalRV.Compile.Artifact.ArtifactText
+import FormalRV.Compile.Artifact.ArtifactReflection
+import FormalRV.QParamSpecSys.Commands.ResourceCertificateCommand
 
 /-! The actual compiler output with a source parameter named rv_plus. Its whole-program
 resource certificate uses the authored machine. The preparation boundary theorem is universal

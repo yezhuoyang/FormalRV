@@ -1,4 +1,4 @@
-import FormalRV.Compile.SignedEncoderWord
+import FormalRV.Compile.System.Physical.SignedEncoderWord
 
 /-! A nonzero, normalized two-qubit preparation and a wrong-phase control. This checks the
 quantum composition rules; machine resource admission is tested separately by the VM suite. -/

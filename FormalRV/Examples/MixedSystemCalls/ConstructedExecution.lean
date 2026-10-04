@@ -1,6 +1,6 @@
-import FormalRV.QParamSpecSys.CallMixedExecution
-import FormalRV.QParamSpecSys.CallServiceContract
-import FormalRV.QParamSpecSys.ResourceCertificateCommand
+import FormalRV.QParamSpecSys.CallExecution.CallMixedExecution
+import FormalRV.QParamSpecSys.Services.CallServiceContract
+import FormalRV.QParamSpecSys.Commands.ResourceCertificateCommand
 
 /-! The nested boundary regression now constructs physical execution from callee contracts.
 No intermediate physical ledger or successful whole-program lifetime run is supplied to the proof.

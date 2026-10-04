@@ -1,4 +1,4 @@
-import FormalRV.Compile.CompiledLoopExit
+import FormalRV.Compile.Lowering.Loops.CompiledLoopExit
 import FormalRV.Examples.CompilerExport.ConstructedPreparationLoop
 
 /-! The actual LoopGap body returns to its enclosing scalar scope with a generated allocation

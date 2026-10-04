@@ -1,7 +1,7 @@
 import FormalRV.Examples.GE2021PreparationShared.PreparationProtocolSource
-import FormalRV.QParamSpecSys.SequentialServiceContract
-import FormalRV.QParamSpecSys.PrimitiveServiceGroups
-import FormalRV.QParamSpecSys.IterationResources
+import FormalRV.QParamSpecSys.Services.SequentialServiceContract
+import FormalRV.QParamSpecSys.SourceAssembly.PrimitiveServiceGroups
+import FormalRV.QParamSpecSys.Services.IterationResources
 
 /-! All six service axes of the actual maintenance loop, composed from public extraction
 reservations and exact decoder demands. Machine capacity is a universally quantified input.

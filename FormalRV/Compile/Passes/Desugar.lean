@@ -1,6 +1,6 @@
 import FormalRV.QParamPPM.Instrument
 import FormalRV.QParam.EmbedIsAMap
-import FormalRV.Compile.CanonicalPreparation
+import FormalRV.Compile.Preparation.CanonicalPreparation
 
 /-!
 # L3 — desugaring `.qppm` to its core, as inference rules

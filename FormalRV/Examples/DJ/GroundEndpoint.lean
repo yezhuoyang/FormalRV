@@ -1,8 +1,8 @@
 import FormalRV.Descent.Passes.GroundAdmit
 import FormalRV.Descent.Passes.SynthWitness
 import FormalRV.QParamSpec.FromProg
-import FormalRV.QParamSpecPPM.FromQppm
-import FormalRV.QParamSpecPPM.KernelSyntax
+import FormalRV.QParamSpecPPM.Surface.FromQppm
+import FormalRV.QParamSpecPPM.Surface.KernelSyntax
 
 /-!
 # DJ at a parameter point: the artifact on disk means its source

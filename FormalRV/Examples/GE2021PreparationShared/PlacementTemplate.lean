@@ -1,7 +1,7 @@
 import FormalRV.Examples.GE2021PreparationShared.SourcePlacement
 import FormalRV.Examples.GE2021PreparationShared.PlacementBounds
 import FormalRV.Examples.GE2021Round.LeafTemplate
-import FormalRV.QParamSpecSys.QuantumRegisterSource
+import FormalRV.QParamSpecSys.Normalization.QuantumRegisterSource
 
 /-! Bind the actual preparation helper to the saved extraction template for every caller
 scope, borrowed/private/syndrome base and entry time. The equation retains all source operands. -/

@@ -1,5 +1,5 @@
 import FormalRV.Examples.EncoderWords.Certificates
-import FormalRV.Compile.EncoderExecution
+import FormalRV.Compile.System.Physical.EncoderExecution
 
 /-! Exact addressed execution semantics for the four independently exported compiler words. -/
 namespace FormalRV.Examples.EncoderWords.Physical

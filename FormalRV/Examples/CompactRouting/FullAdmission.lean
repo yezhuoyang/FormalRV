@@ -1,6 +1,6 @@
 import FormalRV.Examples.CompactRouting.ScopedOwnership
-import FormalRV.QParamSpecSys.ClosedEnvironmentResources
-import FormalRV.QParamSpecSys.MaterializeCompleteness
+import FormalRV.QParamSpecSys.Closed.ClosedEnvironmentResources
+import FormalRV.QParamSpecSys.Materialize.MaterializeCompleteness
 
 /-! Full canonical VM admission for every count of both actual compact compiler outputs.
 The constructed upper schedule and the schedule-independent lower bound are bound to the

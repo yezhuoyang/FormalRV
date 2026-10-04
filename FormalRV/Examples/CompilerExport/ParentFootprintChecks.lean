@@ -1,6 +1,6 @@
 import FormalRV.Examples.CompilerExport.SharedParentFixture
-import FormalRV.Compile.TargetReplayTransport
-import FormalRV.Compile.ArtifactText
+import FormalRV.Compile.Lowering.Scoped.TargetReplayTransport
+import FormalRV.Compile.Artifact.ArtifactText
 
 /-! The actual [[4,2,2]] example exposes a missing allocation observation in the former
 replay comparison. Moving only parent-check ancillas preserves local protocol validity but

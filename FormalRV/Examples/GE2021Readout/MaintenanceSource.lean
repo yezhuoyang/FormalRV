@@ -1,5 +1,5 @@
 import FormalRV.Examples.GE2021Readout.Input
-import FormalRV.QParamSpecSys.MachineRates
+import FormalRV.QParamSpecSys.Machine.MachineRates
 
 /-! Inspect the actual compiled maintenance syntax without expanding calls or loop trips.
 The decoder count and transferred width are proved for every legal batch index, independently

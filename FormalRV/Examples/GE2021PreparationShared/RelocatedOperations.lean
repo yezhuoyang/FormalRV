@@ -1,6 +1,6 @@
 import FormalRV.Examples.GE2021PreparationShared.RelocatedSource
 import FormalRV.Examples.GE2021PreparationShared.PlacementRelocation
-import FormalRV.QParamSpecSys.MaterializedClock
+import FormalRV.QParamSpecSys.SourceAssembly.MaterializedClock
 
 /-! Bridge the actual parametric preparation expansion to the saved implementation
 contract. Proofs distribute over syntax and loop families; no execution or large

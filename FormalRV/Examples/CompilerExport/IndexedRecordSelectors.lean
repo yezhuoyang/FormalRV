@@ -1,4 +1,4 @@
-import FormalRV.Compile.RecursiveRecordSelector
+import FormalRV.Compile.Lowering.Scoped.RecursiveRecordSelector
 import FormalRV.Examples.CompilerExport.GeneratedScopedProgram
 
 /-! Indexed selection from the actual affine producer in AffineLoopRecords.qppm. Its

@@ -1,4 +1,4 @@
-import FormalRV.Compile.DeclaredCallSignature
+import FormalRV.Compile.Lowering.RecordCompiler.DeclaredCallSignature
 import FormalRV.Examples.CompilerExport.CallLoopFixture
 
 /-! Admit actual exported refresh/wrapper signatures and reject malformed declarations.

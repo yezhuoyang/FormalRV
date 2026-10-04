@@ -1,5 +1,5 @@
 import FormalRV.Examples.GE2021PreparationShared.PlacementMemory
-import FormalRV.QParamSpecSys.ResourceAllocationHistory
+import FormalRV.QParamSpecSys.Relocation.ResourceAllocationHistory
 
 /-! The historical allocation interface is proved on the extraction once and
 transported to every caller. Released identities remain in this SSA history. -/

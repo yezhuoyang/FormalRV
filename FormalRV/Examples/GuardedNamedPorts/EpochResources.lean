@@ -1,5 +1,5 @@
 import FormalRV.Examples.GuardedNamedPorts.EpochSource
-import FormalRV.QParamSpecSys.RegisterBoundsTransport
+import FormalRV.QParamSpecSys.Normalization.RegisterBoundsTransport
 
 /-! Complete upper/lower resource results for both actual delayed source files and every
 conservative guarded path. The stored original physical/protocol execution and recursive

@@ -1,6 +1,6 @@
 import FormalRV.Examples.CompilerExport.SharedParentFixture
-import FormalRV.Compile.SurgeryComposition
-import FormalRV.Compile.CodeInterpretation
+import FormalRV.Compile.Lowering.Walk.SurgeryComposition
+import FormalRV.Compile.Code.CodeInterpretation
 
 /-! Actual OCaml output for a [[4,2,2]] declaration. The first two operands are different
 logical qubits of one parent. The third aliases that parent exactly when i=j. -/

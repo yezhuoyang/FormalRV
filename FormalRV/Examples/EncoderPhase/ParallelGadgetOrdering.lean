@@ -1,5 +1,5 @@
-import FormalRV.Compile.SystemNativeOrdering
-import FormalRV.QParamSpecSys.ResourceCertificateCommand
+import FormalRV.Compile.System.Physical.SystemNativeOrdering
+import FormalRV.QParamSpecSys.Commands.ResourceCertificateCommand
 
 /-! Automatic quantum ordering for all 26 actual operations expanded from two simultaneous
 gadget calls. This adds no pairwise matrix computations to the local gadget proof obligations. -/

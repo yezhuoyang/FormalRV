@@ -1,5 +1,5 @@
 import FormalRV.Examples.Grover.CZLocal
-import FormalRV.QParamSpecPPM.AllocatedSequences
+import FormalRV.QParamSpecPPM.AllocatorTransport.AllocatedSequences
 
 /-! The actual merged CZ run with its finite resource obligations discharged. Named printed
 quarters are represented by this same command; their source gate is certified locally. -/

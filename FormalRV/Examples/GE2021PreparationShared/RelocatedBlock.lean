@@ -1,5 +1,5 @@
 import FormalRV.Examples.GE2021PreparationShared.RelocatedResources
-import FormalRV.QParamSpecSys.PrimitiveSourceAssembly
+import FormalRV.QParamSpecSys.SourceAssembly.PrimitiveSourceAssembly
 
 /-! Source assembly for the parametric preparation. Each maintenance occurrence retains one
 saved opaque extraction contract. Neither source loop nor callee execution is replayed. -/

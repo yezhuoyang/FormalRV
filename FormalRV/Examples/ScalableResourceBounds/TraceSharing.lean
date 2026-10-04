@@ -1,4 +1,4 @@
-import FormalRV.QParamSpecSys.ResourceReflection
+import FormalRV.QParamSpecSys.Certificate.ResourceReflection
 
 /-! Trace sharing preserves every occurrence and field, including unsorted timestamps.
 These are data-exactness checks, not resource certificates for the generated instructions. -/

@@ -1,9 +1,9 @@
 import FormalRV.Examples.CompilerExport.GuardedLoopScope
-import FormalRV.Compile.FlatAncillaLayout
-import FormalRV.Compile.DynamicFileCoverage
-import FormalRV.Compile.CertifiedFuel
-import FormalRV.Compile.PreparationLayoutComplete
-import FormalRV.Compile.PhysicalActionRequirements
+import FormalRV.Compile.Register.FlatAncillaLayout
+import FormalRV.Compile.FileCertificate.DynamicFileCoverage
+import FormalRV.Compile.FileCertificate.CertifiedFuel
+import FormalRV.Compile.Register.PreparationLayoutComplete
+import FormalRV.Compile.FileCertificate.PhysicalActionRequirements
 
 /-! Uniform whole-file quantum certification of the actual mixed preparation/surgery loop.
 All dimensions, fresh allocations and branch-dependent active ports are checked symbolically. -/

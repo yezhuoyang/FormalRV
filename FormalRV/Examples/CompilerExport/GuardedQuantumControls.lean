@@ -1,6 +1,6 @@
 import FormalRV.Examples.CompilerExport.GuardedQuantumModel
 import FormalRV.Examples.CompilerExport.GuardedQuantumProducts
-import FormalRV.Compile.PreparationTrace
+import FormalRV.Compile.Preparation.PreparationTrace
 import FormalRV.Examples.CompilerExport.PreparationDeliveryControls
 
 namespace FormalRV.CompilerArtifactTests.GuardedQuantumControls

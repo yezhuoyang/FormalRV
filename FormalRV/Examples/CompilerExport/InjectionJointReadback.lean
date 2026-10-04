@@ -1,6 +1,6 @@
-import FormalRV.Compile.SystemBlockBinding
-import FormalRV.Compile.SystemKeyLayout
-import FormalRV.Compile.SystemSurgeryRun
+import FormalRV.Compile.System.Protocol.SystemBlockBinding
+import FormalRV.Compile.System.Protocol.SystemKeyLayout
+import FormalRV.Compile.System.Protocol.SystemSurgeryRun
 import FormalRV.Examples.CompilerExport.InjectionBoundaryCertificate
 
 /-!

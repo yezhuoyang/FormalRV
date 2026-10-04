@@ -1,4 +1,4 @@
-import FormalRV.Compile.SymbolicBoundWalk
+import FormalRV.Compile.Lowering.Resources.SymbolicBoundWalk
 
 namespace FormalRV.CompilerExportTests.CorpusBoundWalk
 open FormalRV.Compile FormalRV.QEC.Parametric

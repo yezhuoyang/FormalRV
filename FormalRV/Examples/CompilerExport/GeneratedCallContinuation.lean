@@ -1,4 +1,4 @@
-import FormalRV.Compile.CallBodyContinuation
+import FormalRV.Compile.Lowering.RecordCompiler.CallBodyContinuation
 import FormalRV.Examples.CompilerExport.GeneratedCallEntry
 
 /-! Resume compilation of the actual CallReturn continuation after constructing refresh's

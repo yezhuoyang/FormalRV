@@ -1,5 +1,5 @@
 import FormalRV.Examples.GE2021Readout.FinalizationSource
-import FormalRV.QParamSpecSys.SourceLoopFamily
+import FormalRV.QParamSpecSys.Materialize.SourceLoopFamily
 
 /-! The complete readout control structure at arbitrary caller bindings. Every phase uses
 its saved source rule. In particular, no surfaceRound body is traversed here, and the

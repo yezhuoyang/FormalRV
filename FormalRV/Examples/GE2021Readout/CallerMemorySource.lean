@@ -1,5 +1,5 @@
 import FormalRV.Examples.GE2021Readout.CallerMemoryExecution
-import FormalRV.QParamSpecSys.SourceOptionalProjection
+import FormalRV.QParamSpecSys.SourceAssembly.SourceOptionalProjection
 
 /-! Bind the composed phase rules to the original readout syntax. Optional maintenance slots
 retain their original clocks, including the unused middle slot of the second iteration. -/

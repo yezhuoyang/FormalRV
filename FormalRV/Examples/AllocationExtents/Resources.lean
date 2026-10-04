@@ -1,7 +1,7 @@
-import FormalRV.Compile.AllocationExtent
-import FormalRV.Compile.ArtifactText
+import FormalRV.Compile.System.Protocol.AllocationExtent
+import FormalRV.Compile.Artifact.ArtifactText
 import FormalRV.Examples.AllocationExtents.Source
-import FormalRV.QParamSpecSys.ResourceCertificateCommand
+import FormalRV.QParamSpecSys.Commands.ResourceCertificateCommand
 
 namespace FormalRV.Examples.AllocationExtents
 open FormalRV.Compile FormalRV.QParamSpecSys FormalRV.System.SysProg

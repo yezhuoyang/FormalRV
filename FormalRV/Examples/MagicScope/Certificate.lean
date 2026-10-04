@@ -1,5 +1,5 @@
-import FormalRV.Compile.SystemMagicScope
-import FormalRV.QParamSpecSys.ResourceCertificateCommand
+import FormalRV.Compile.System.Protocol.SystemMagicScope
+import FormalRV.QParamSpecSys.Commands.ResourceCertificateCommand
 
 /-! Actual compiler output, with symbolic address/clock checks and full finite-witness
 resource certificates. Factory-state correctness is not inferred from resource admission. -/

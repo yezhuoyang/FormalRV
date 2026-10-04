@@ -1,5 +1,5 @@
 import FormalRV.Examples.EncoderPhase.AutomaticControls
-import FormalRV.Compile.PreparationSourceRegion
+import FormalRV.Compile.System.Physical.PreparationSourceRegion
 
 namespace FormalRV.Examples.EncoderPhase.SourceAutomatic
 

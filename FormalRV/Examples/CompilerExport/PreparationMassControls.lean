@@ -1,4 +1,4 @@
-import FormalRV.Compile.PreparationMass
+import FormalRV.Compile.Preparation.PreparationMass
 import FormalRV.Examples.CompilerExport.PreparationPhysicalControls
 import FormalRV.Examples.CompilerExport.PreparationTraceControls
 

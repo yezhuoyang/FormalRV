@@ -44,7 +44,7 @@ let () =
     end;
     let qec_text = Qec_print.render target ^ "\n"
       ^ Qec_print.counts_pretty (Qec_print.count_file target) ^ "\n" in
-    let imports = if certificate then ["FormalRV.Compile.ValidationTraversal"] else [] in
+    let imports = if certificate then ["FormalRV.Compile.Validation.ValidationTraversal"] else [] in
     let artifact = Lean_export.artifact_with_text ~imports ~include_target:(not source_only) ~source_text ~namespace
       ~source ~target ~qec_text () in
     let artifact = if not certificate then artifact else artifact ^

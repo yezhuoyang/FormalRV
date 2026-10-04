@@ -1,5 +1,5 @@
-import FormalRV.QParamSpecSys.ResourceCertificateCommand
-import FormalRV.QParamSpecSys.TextResourceAudit
+import FormalRV.QParamSpecSys.Commands.ResourceCertificateCommand
+import FormalRV.QParamSpecSys.Certificate.TextResourceAudit
 
 /-! Hand-authored numeric observations of actual text; the external VM supplies no premise. -/
 namespace FormalRV.Examples.SystemAudit

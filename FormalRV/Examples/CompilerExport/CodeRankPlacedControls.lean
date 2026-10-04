@@ -1,4 +1,4 @@
-import FormalRV.Compile.CodeRankPlaced
+import FormalRV.Compile.Code.CodeRankPlaced
 import FormalRV.Examples.CompilerExport.CodeRankAddressedControls
 
 /-! Actual dense parent supports under a nonzero-offset virtual placement. -/

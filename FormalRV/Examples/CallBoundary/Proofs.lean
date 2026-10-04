@@ -1,6 +1,6 @@
-import FormalRV.QParamSpecSys.CallBoundaryCoherence
-import FormalRV.QParamSpecSys.ResourceCertificateCommand
-import FormalRV.QParamSpecSys.CallServiceContract
+import FormalRV.QParamSpecSys.CallExecution.CallBoundaryCoherence
+import FormalRV.QParamSpecSys.Commands.ResourceCertificateCommand
+import FormalRV.QParamSpecSys.Services.CallServiceContract
 
 namespace FormalRV.Examples.CallBoundary
 open QParamSpecSys FormalRV.System.SysProg

@@ -1,5 +1,5 @@
 import FormalRV.Examples.GE2021Round.Trace
-import FormalRV.QParamSpecSys.StableSSA
+import FormalRV.QParamSpecSys.SSA.StableSSA
 
 namespace FormalRV.Examples.GE2021Round.Resource
 open FormalRV.System.SysProg QParamSpecSys

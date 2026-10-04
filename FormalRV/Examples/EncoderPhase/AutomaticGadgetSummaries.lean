@@ -1,5 +1,5 @@
 import FormalRV.Examples.EncoderPhase.OpaqueParallelCaller
-import FormalRV.QParamSpecSys.SystemGadgetRegistry
+import FormalRV.QParamSpecSys.Instrument.SystemGadgetRegistry
 
 /-! Automatic opaque contract lookup for the real two-call source. Unknown instances are
 refused. The optional guarded control below tests quantum summary transport only; it does

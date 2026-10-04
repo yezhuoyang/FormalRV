@@ -1,5 +1,5 @@
-import FormalRV.QParamSpecSys.MixedSourcePlan
-import FormalRV.QParamSpecSys.ResourceCertificateCommand
+import FormalRV.QParamSpecSys.SourceAssembly.MixedSourcePlan
+import FormalRV.QParamSpecSys.Commands.ResourceCertificateCommand
 
 namespace FormalRV.Examples.MixedSystemCalls.BoundaryPlan
 open FormalRV.System.SysProg QParamSpecSys MixedSourcePlan

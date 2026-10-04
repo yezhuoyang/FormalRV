@@ -1,5 +1,5 @@
 import FormalRV.QParamPPM.Instrument
-import FormalRV.Compile.CanonicalPreparation
+import FormalRV.Compile.Preparation.CanonicalPreparation
 
 /-!
 # L2: binder hygiene

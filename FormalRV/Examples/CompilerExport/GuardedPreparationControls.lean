@@ -1,4 +1,4 @@
-import FormalRV.Compile.GuardedPreparationCursor
+import FormalRV.Compile.Execution.GuardedPreparationCursor
 import FormalRV.Examples.CompilerExport.AllFixtures
 
 /-! Static reservations and dynamic bindings at the actual Tdg correction guard. -/

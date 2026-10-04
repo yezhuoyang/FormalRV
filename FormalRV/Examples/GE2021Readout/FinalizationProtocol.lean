@@ -1,6 +1,6 @@
 import FormalRV.Examples.GE2021Readout.FinalizationSource
 import FormalRV.Examples.GE2021Readout.MaintenanceRecordInterface
-import FormalRV.QParamSpecSys.ProtocolBandValidity
+import FormalRV.QParamSpecSys.Execution.ProtocolBandValidity
 
 /-! Close the actual pending readout records, emit the final classical result, and preserve
 completion through both releases. The precondition comes from the saved canonical chain. -/

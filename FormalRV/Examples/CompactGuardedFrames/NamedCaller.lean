@@ -1,6 +1,6 @@
 import FormalRV.Examples.CompactGuardedFrames.NamedHierarchy
 import FormalRV.Examples.CompactGuardedFrames.SourceChoices
-import FormalRV.QParamSpecSys.GuardedHierarchyOccurrences
+import FormalRV.QParamSpecSys.Guarded.GuardedHierarchyOccurrences
 
 /-! Compose exact named gadget occurrences through the emitted symbolic loop. Each selected
 entry retains its local implementation and recursive receipt. The construction works for

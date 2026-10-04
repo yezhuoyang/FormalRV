@@ -1,7 +1,7 @@
 import FormalRV.Examples.GE2021Readout.ReadoutReservedMemory
 import FormalRV.Examples.GE2021Readout.ReadoutFile
-import FormalRV.QParamSpecSys.CallMemoryPeakAssembly
-import FormalRV.QParamSpecSys.ClosedCallMemoryPeak
+import FormalRV.QParamSpecSys.CallLeases.CallMemoryPeakAssembly
+import FormalRV.QParamSpecSys.CallMemory.ClosedCallMemoryPeak
 
 /-! The actual small-readout reservation execution reaches 2,871 qubits. One active-phase
 witness suffices; generic composition carries it through cleanup and the complete caller loop.

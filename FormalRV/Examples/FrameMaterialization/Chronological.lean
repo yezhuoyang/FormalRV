@@ -1,5 +1,5 @@
 import FormalRV.Examples.FrameMaterialization.Scheduling
-import FormalRV.Compile.SystemFrameWordCertificate
+import FormalRV.Compile.System.Physical.SystemFrameWordCertificate
 
 /-! The quantum result of the exact chronological lists used by all four resource certificates.
 Source-order execution alone does not establish this fact for a parallel candidate. -/

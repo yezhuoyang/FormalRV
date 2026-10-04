@@ -1,6 +1,6 @@
 import FormalRV.Examples.CallStorage.Proofs
-import FormalRV.QParamSpecSys.SourceServicesFields
-import FormalRV.QParamSpecSys.SourceCompletionTransport
+import FormalRV.QParamSpecSys.CallContracts.SourceServicesFields
+import FormalRV.QParamSpecSys.SourceAssembly.SourceCompletionTransport
 
 /-! Vary a caller's written runtime bound while reusing its saved nested gadget contracts.
 The parameter changes only the program allowance; the implementation still finishes at 1100 ns.

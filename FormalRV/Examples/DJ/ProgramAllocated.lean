@@ -1,7 +1,7 @@
 import FormalRV.Examples.DJ.HLayout
 import FormalRV.Examples.DJ.OracleAllocated
-import FormalRV.QParamSpecPPM.RecordedReadout
-import FormalRV.QParamSpecPPM.ScopedInterpretation
+import FormalRV.QParamSpecPPM.ScopedPackets.RecordedReadout
+import FormalRV.QParamSpecPPM.Allocator.ScopedInterpretation
 
 /-! Whole-program allocation of the actual scoped DJ artifact. The model is composed
 from the checked local H/CX blocks and the actual recorded Pauli measurement. No

@@ -1,6 +1,6 @@
 import FormalRV.Examples.CompiledTextGuards.ResourcePaths
-import FormalRV.QParamSpecSys.DeclaredOperationLowerBounds
-import FormalRV.QParamSpecSys.WholeTraceSSA
+import FormalRV.QParamSpecSys.Commands.DeclaredOperationLowerBounds
+import FormalRV.QParamSpecSys.SSA.WholeTraceSSA
 
 /-! Complete canonical admission for every path of the actual compiled program at its authored
 witness. Both upper and lower bounds are read from the SysProg resource clauses. The lower

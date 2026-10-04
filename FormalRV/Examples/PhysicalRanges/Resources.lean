@@ -1,5 +1,5 @@
-import FormalRV.QParamSpecSys.ResourceCertificateCommand
-import FormalRV.Compile.SystemSites
+import FormalRV.QParamSpecSys.Commands.ResourceCertificateCommand
+import FormalRV.Compile.System.Protocol.SystemSites
 
 /-! Certificates read the actual outputs of compiler/test/physical_ranges.ml. Each nonempty
 program opens a whole batch and explicitly returns it when preparation finishes. -/

@@ -1,5 +1,5 @@
 import FormalRV.Examples.CompiledTextGuards.ParametricState
-import FormalRV.QParamSpecSys.BandwidthVolume
+import FormalRV.QParamSpecSys.Services.BandwidthVolume
 
 /-! Quantified service contracts carry mandatory decoder work and actual classical traffic.
 The same local service proof is translated to every iteration. Whole-window reservations

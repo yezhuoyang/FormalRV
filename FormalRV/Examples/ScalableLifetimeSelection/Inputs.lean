@@ -1,4 +1,4 @@
-import FormalRV.QParamSpecSys.ResourceCertificateCommand
+import FormalRV.QParamSpecSys.Commands.ResourceCertificateCommand
 
 /-! Small complete resource certificates from text, independently executed by ftq_vm.
 The selection proofs reuse these exact parsed instructions and compare their canonical ledgers.

@@ -1,4 +1,4 @@
-import FormalRV.Compile.ExactMatrixCompleteness
+import FormalRV.Compile.CodeBlock.ExactMatrixCompleteness
 import FormalRV.Examples.CompilerExport.GeneralCodeEncoding
 
 /-! The signed encoder fills the whole declared non-CSS codespace. -/

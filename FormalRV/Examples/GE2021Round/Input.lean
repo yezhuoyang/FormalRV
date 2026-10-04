@@ -1,4 +1,4 @@
-import FormalRV.QParamSpecSys.ResourceCertificateCommand
+import FormalRV.QParamSpecSys.Commands.ResourceCertificateCommand
 
 /-! Saved phase of the canonical certificate for the fixed distance-27 extraction leaf.
 The source call remains intact. This local unit is not the complete paper program. -/

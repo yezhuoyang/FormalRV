@@ -1,5 +1,5 @@
 import FormalRV.Examples.GE2021Readout.ReadoutExecution
-import FormalRV.QParamSpecSys.StaticResourceContract
+import FormalRV.QParamSpecSys.Normalization.StaticResourceContract
 
 /-! Reuse each leaf's physical instruction/factory contract through loops and caller frames.
 No support checker traverses the expanded readout. -/

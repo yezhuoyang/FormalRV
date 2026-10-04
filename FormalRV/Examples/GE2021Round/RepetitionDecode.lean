@@ -1,6 +1,6 @@
 import FormalRV.Examples.GE2021Round.Repetition
-import FormalRV.QParamSpecSys.ProtocolDecoderInputAssembly
-import FormalRV.QParamSpecSys.ProtocolBandValidity
+import FormalRV.QParamSpecSys.Decode.ProtocolDecoderInputAssembly
+import FormalRV.QParamSpecSys.Execution.ProtocolBandValidity
 
 /-! Close all pending extraction records with one arbitrarily sized decoder. The proof works
 for every positive round count and positive input duration. It proves protocol execution, not

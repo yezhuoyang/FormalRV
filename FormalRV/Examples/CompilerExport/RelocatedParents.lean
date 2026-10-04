@@ -1,5 +1,5 @@
 import FormalRV.Examples.CompilerExport.ScopedLoopParents
-import FormalRV.Compile.LogicalRelocation
+import FormalRV.Compile.Lowering.Resources.LogicalRelocation
 
 /-! The saved compiler export instantiates whole-list relocation for every index valuation.
 Additional controls distinguish required region separation from an invalid blanket claim that

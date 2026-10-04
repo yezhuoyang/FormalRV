@@ -1,4 +1,4 @@
-import FormalRV.Compile.ArtifactTextChunks
+import FormalRV.Compile.Artifact.ArtifactTextChunks
 
 namespace FormalRV.Examples.GlobalCapacity.OriginalLookupText
 open FormalRV.Compile

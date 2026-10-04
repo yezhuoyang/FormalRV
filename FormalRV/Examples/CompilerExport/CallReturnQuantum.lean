@@ -1,5 +1,5 @@
 import FormalRV.Examples.CompilerExport.CallReturnFixture
-import FormalRV.Compile.CertifiedFuel
+import FormalRV.Compile.FileCertificate.CertifiedFuel
 
 /-! Whole-file quantum certification of the nested-call artifact at i=0. The universal
 symbolic return lemmas live in CallReturnCorrect; this finite instance also checks the

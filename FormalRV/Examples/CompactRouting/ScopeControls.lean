@@ -1,4 +1,4 @@
-import FormalRV.QParamSpecSys.SourceEnvironmentLayout
+import FormalRV.QParamSpecSys.CallContracts.SourceEnvironmentLayout
 
 /-! Scope controls distinguish preserved lookups from coincident default evaluations. -/
 namespace FormalRV.Examples.CompactRouting.ScopeControls

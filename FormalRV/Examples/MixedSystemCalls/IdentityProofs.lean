@@ -1,8 +1,8 @@
 import FormalRV.Examples.MixedSystemCalls.Proofs
-import FormalRV.QParamSpecSys.ClockTranslation
-import FormalRV.QParamSpecSys.IdentityServices
-import FormalRV.QParamSpecSys.IdentityFrames
-import FormalRV.QParamSpecSys.ActionTransport
+import FormalRV.QParamSpecSys.Composition.ClockTranslation
+import FormalRV.QParamSpecSys.Services.IdentityServices
+import FormalRV.QParamSpecSys.CallMemory.IdentityFrames
+import FormalRV.QParamSpecSys.CallMemory.ActionTransport
 
 /-! Relocate the actual mixed loop/call/factory workload. The old execution proof is reused;
 the target text also receives independent complete VM admission as an audit of the binding.

@@ -1,4 +1,4 @@
-import FormalRV.QParamSpecPPM.CCXCompilerCertificate
+import FormalRV.QParamSpecPPM.PrimitiveRuns.CCXCompilerCertificate
 
 /-! The compact preparation/record schedule of the actual scoped CCX implementation.
 Unlike the source emitter's reserved T slots, this schedule numbers preparations in

@@ -527,7 +527,7 @@ let validation name =
   | _ -> "-- Serialization coverage only: the current local measurement checker does not certify this change.\n"
 
 let whole_validation name =
-  let module_ = "FormalRV.Compile.ValidationTraversal" in
+  let module_ = "FormalRV.Compile.Validation.ValidationTraversal" in
   let check ?(env="{}") expected = Printf.sprintf
     "theorem complete_traversal_check :\n  %s.checkFile source target %s = %s := by decide\n#verify_clean complete_traversal_check\n"
     module_ env expected in
@@ -795,13 +795,13 @@ let () =
   let aggregate = Buffer.create 65536 in
   Buffer.add_string aggregate "import FormalRV.QParamQEC.Syntax\n";
   if include_checks then Buffer.add_string aggregate
-    "import FormalRV.Compile.TranslationValidation\nimport FormalRV.Compile.ValidationTraversal\nimport FormalRV.Compile.ValidatedAdaptive\nimport FormalRV.Compile.ValidatedSequence\n";
+    "import FormalRV.Compile.Validation.TranslationValidation\nimport FormalRV.Compile.Validation.ValidationTraversal\nimport FormalRV.Compile.Validation.ValidatedAdaptive\nimport FormalRV.Compile.Validation.ValidatedSequence\n";
   let emit ?source_text valid name source target =
     let namespace = "FormalRV.CompilerExportTests." ^ name in
     let artifact = Lean_export.artifact_with_text
-      ~imports:(if include_checks then ["FormalRV.Compile.TranslationValidation";
-        "FormalRV.Compile.ValidationTraversal";"FormalRV.Compile.ValidatedAdaptive";
-        "FormalRV.Compile.ValidatedSequence"] else []) ~namespace
+      ~imports:(if include_checks then ["FormalRV.Compile.Validation.TranslationValidation";
+        "FormalRV.Compile.Validation.ValidationTraversal";"FormalRV.Compile.Validation.ValidatedAdaptive";
+        "FormalRV.Compile.Validation.ValidatedSequence"] else []) ~namespace
       ?source_text ~source ~target ~qec_text:(qec_text target) () in
     let artifact = if parametric_audit || corpus_audit then
       let chars = qec_text target |> String.to_seq |> List.of_seq

@@ -1,4 +1,4 @@
-import FormalRV.Compile.SystemLocalMixedOrdering
+import FormalRV.Compile.System.Physical.SystemLocalMixedOrdering
 import FormalRV.Examples.MixedFrameOrdering.Certificate
 
 /-! The mixed scheduling example at arbitrary caller capacities. Quantum verification uses

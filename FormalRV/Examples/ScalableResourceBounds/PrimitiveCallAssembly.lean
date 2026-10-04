@@ -1,5 +1,5 @@
 import FormalRV.Examples.ScalableResourceBounds.PermutedPorts
-import FormalRV.QParamSpecSys.PrimitiveCallAssembly
+import FormalRV.QParamSpecSys.SourceAssembly.PrimitiveCallAssembly
 
 /-! Full VM admission through source reuse on the parsed permuted-port gadget. The new rule
 retains the same opaque interval, memory, source and services, and refuses to flatten a call. -/

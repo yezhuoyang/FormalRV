@@ -4,8 +4,8 @@ import FormalRV.Examples.GE2021Round.Lifetimes
 import FormalRV.Examples.GE2021Round.LowerBounds
 import FormalRV.Examples.GE2021Round.SSA
 import FormalRV.Examples.GE2021Round.Protocol
-import FormalRV.QParamSpecSys.MaterializeDeterminism
-import FormalRV.QParamSpecSys.VerifiedResourceReindex
+import FormalRV.QParamSpecSys.Materialize.MaterializeDeterminism
+import FormalRV.QParamSpecSys.Certificate.VerifiedResourceReindex
 
 /-! Saved phase of the canonical certificate for the fixed distance-27 extraction leaf.
 The source call remains intact. This local unit is not the complete paper program. -/

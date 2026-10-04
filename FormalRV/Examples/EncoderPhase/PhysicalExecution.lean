@@ -1,5 +1,5 @@
 import FormalRV.Examples.EncoderPhase.RoleTransport
-import FormalRV.Compile.SystemPhysicalChannels
+import FormalRV.Compile.System.Physical.SystemPhysicalChannels
 
 /-! Every instruction in the four compiled listings is executed by the strict physical leaf
 adapter. Successful branch conservation and coordinate transport concern the original parsed

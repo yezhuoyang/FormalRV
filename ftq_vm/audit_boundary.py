@@ -18,7 +18,7 @@ from scripts.program_sources import iter_programs
 
 
 EXAMPLES = ROOT / 'FormalRV/Examples/CallBoundary'
-CORE = ROOT / 'FormalRV/QParamSpecSys/CallBoundaryCoherence.lean'
+CORE = ROOT / 'FormalRV/QParamSpecSys/CallExecution/CallBoundaryCoherence.lean'
 RULES = ('enter_coherent', 'enter_preserves', 'returned_filter_empty', 'leave_coherent')
 CHECKS = ('hand_observation', 'initialSnapshot', 'constructed_entries', 'left_finished',
           'right_finished', 'actual_source_prefix', 'beforeSnapshot', 'before_coherent',
@@ -80,7 +80,7 @@ def run_audit(lean, suite='CallBoundary'):
         return completed.stdout + completed.stderr
 
     if lean:
-        run(['lake', 'build', 'FormalRV.QParamSpecSys.CallServiceContract'] +
+        run(['lake', 'build', 'FormalRV.QParamSpecSys.Services.CallServiceContract'] +
             [module_name('FormalRV.QParamSpecSys', name) for name in modules])
         for module, core in zip(modules, cores):
             core_output = run(['lake', 'env', 'lean', '-M8000', str(core.relative_to(ROOT))])

@@ -1,8 +1,8 @@
 import FormalRV.Examples.GE2021Readout.ReadoutCall
 import FormalRV.Examples.GE2021Readout.ReadoutOwnership
 import FormalRV.Examples.GE2021Readout.ReadoutReturns
-import FormalRV.QParamSpecSys.SourceAdmissionAssembly
-import FormalRV.QParamSpecSys.VMResources
+import FormalRV.QParamSpecSys.SourceAssembly.SourceAdmissionAssembly
+import FormalRV.QParamSpecSys.Commands.VMResources
 
 /-! Full canonical VM resource admission for the complete compiled small-readout program.
 The root uses one sealed readout contract. Bounds refer to the actual listing and machine;

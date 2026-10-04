@@ -1,5 +1,5 @@
-import FormalRV.Compile.PublicFrame
-import FormalRV.QParamSpecSys.ResourceCertificateCommand
+import FormalRV.Compile.System.Physical.PublicFrame
+import FormalRV.QParamSpecSys.Commands.ResourceCertificateCommand
 
 namespace FormalRV.Examples.PublicFrames
 open FormalRV.QParamSpecSys

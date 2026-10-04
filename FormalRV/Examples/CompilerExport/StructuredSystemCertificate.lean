@@ -1,4 +1,4 @@
-import FormalRV.QParamSpecSys.StructuredResources
+import FormalRV.QParamSpecSys.Certificate.StructuredResources
 
 /-!
 Resource certificate for full R2 output retaining a nonzero-based outer loop, an extraction loop,

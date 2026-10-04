@@ -1,4 +1,4 @@
-import FormalRV.Compile.NativePlanMeasurements
+import FormalRV.Compile.NativePlan.NativePlanMeasurements
 import FormalRV.Examples.CompilerExport.ReservationLoopPlanFixture
 
 /-! Corrupt real surface-d3 measurement emission while retaining its instruction structure. -/

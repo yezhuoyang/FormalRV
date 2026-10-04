@@ -27,7 +27,7 @@ let () =
       failwith ("bound export: incomplete lowering for required source " ^ path);
     List.map (fun bound -> path,bound) result.Rules1.bounds) selected in
   let buf = Buffer.create 65536 in
-  Buffer.add_string buf "import FormalRV.Compile.SymbolicBoundWalk\n\n";
+  Buffer.add_string buf "import FormalRV.Compile.Lowering.Resources.SymbolicBoundWalk\n\n";
   Buffer.add_string buf "namespace FormalRV.CompilerExportTests.CorpusBoundWalk\n";
   Buffer.add_string buf "open FormalRV.Compile FormalRV.QEC.Parametric\n";
   Buffer.add_string buf "def obligations : List (String × String × IdxExpr × IdxExpr × IdxExpr × IdxExpr) := [\n";

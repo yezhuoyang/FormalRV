@@ -1,6 +1,6 @@
 import FormalRV.Examples.CompilerExport.DuplicateGadgetBefore
-import FormalRV.Compile.ConstructedTraversal
-import FormalRV.Compile.ArtifactText
+import FormalRV.Compile.FileCertificate.ConstructedTraversal
+import FormalRV.Compile.Artifact.ArtifactText
 
 /-! Frozen output from the dependency-order bug: source lookup chooses the first declaration,
 but lowering selected the second because its body was ready earlier. Corrected OCaml rejects

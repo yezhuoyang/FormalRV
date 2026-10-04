@@ -1,6 +1,6 @@
 import FormalRV.Examples.EncoderPhase.LivePreparation
-import FormalRV.Compile.SystemReadoutRetirement
-import FormalRV.QParamSpecSys.SystemInstrumentFlatten
+import FormalRV.Compile.System.Physical.SystemReadoutRetirement
+import FormalRV.QParamSpecSys.Instrument.SystemInstrumentFlatten
 
 /-! Exact final branches of the actual thirteen-instruction preparation listings. The live
 source-correct state is measured and retired with its syndrome record and weight retained.

@@ -1,5 +1,5 @@
 import FormalRV.Examples.ScalableResourceBounds.PermutedPorts
-import FormalRV.QParamSpecSys.CallTemplateSynthesis
+import FormalRV.QParamSpecSys.CallContracts.CallTemplateSynthesis
 
 /-! Feed the contract assembled from register-order execution into the existing opaque caller
 assembler. Every source, memory, full-window service, protocol and SSA obligation is retained. -/

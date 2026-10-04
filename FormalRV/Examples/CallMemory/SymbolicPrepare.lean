@@ -1,8 +1,8 @@
-import FormalRV.QParamSpecSys.IterationResources
-import FormalRV.QParamSpecSys.ResourceCertificateCommand
-import FormalRV.QParamSpecSys.MaterializeLoopComposition
-import FormalRV.QParamSpecSys.GadgetServiceSpec
-import FormalRV.QParamSpecSys.SourceCompletion
+import FormalRV.QParamSpecSys.Services.IterationResources
+import FormalRV.QParamSpecSys.Commands.ResourceCertificateCommand
+import FormalRV.QParamSpecSys.Materialize.MaterializeLoopComposition
+import FormalRV.QParamSpecSys.Services.GadgetServiceSpec
+import FormalRV.QParamSpecSys.SourceChecks.SourceCompletion
 
 /-! One indexed preparation proof, reused for every natural loop size. The full machine check
 comes from nonoverlapping opaque service reservations, rather than expanded trace evaluation.

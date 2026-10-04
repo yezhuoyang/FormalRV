@@ -1,5 +1,5 @@
-import FormalRV.Compile.CursorLogicalLayout
-import FormalRV.Compile.PartialLogicalObservation
+import FormalRV.Compile.Register.CursorLogicalLayout
+import FormalRV.Compile.Register.PartialLogicalObservation
 import FormalRV.Examples.CompilerExport.InventoryLayoutControls
 
 /-! Sparse source ancillas and missing bindings have explicit generated semantics. Ten source

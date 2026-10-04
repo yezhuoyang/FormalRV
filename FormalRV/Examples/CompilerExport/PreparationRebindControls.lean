@@ -1,7 +1,7 @@
 import FormalRV.Examples.CompilerExport.ArtifactFixtures
-import FormalRV.Compile.CheckedPreparationExecution
-import FormalRV.Compile.PreparationLayout
-import FormalRV.Compile.ArtifactText
+import FormalRV.Compile.Preparation.CheckedPreparationExecution
+import FormalRV.Compile.Preparation.PreparationLayout
+import FormalRV.Compile.Artifact.ArtifactText
 
 /-! A real ancilla-only source overwrites the same logical port with T then Y, and measures
 the new port. Finite selector diagrams account for the discarded first physical block. -/

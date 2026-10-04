@@ -8,7 +8,7 @@ let fixture name =
 let () =
   let output=Buffer.create 4096 in
   Buffer.add_string output
-    "import FormalRV.Compile.NativeLoweringPlan\nimport FormalRV.Compile.ArtifactText\nimport FormalRV.Compile.ArtifactSourceText\n\nset_option maxRecDepth 100000\nset_option maxHeartbeats 8000000\nopen FormalRV.Compile.NativeLoweringPlan\n\n";
+    "import FormalRV.Compile.NativePlan.NativeLoweringPlan\nimport FormalRV.Compile.Artifact.ArtifactText\nimport FormalRV.Compile.Artifact.ArtifactSourceText\n\nset_option maxRecDepth 100000\nset_option maxHeartbeats 8000000\nopen FormalRV.Compile.NativeLoweringPlan\n\n";
   List.iter (fun count ->
     let sample=String.concat "" (List.init count (fun i ->
       if i mod 3=0 then "α" else if i mod 3=1 then "🧪" else "\n")) in

@@ -1,6 +1,6 @@
 import FormalRV.Examples.EncoderPhase.PhysicalExecution
-import FormalRV.Compile.ResetComposition
-import FormalRV.Compile.SystemResetCoverage
+import FormalRV.Compile.Register.ResetComposition
+import FormalRV.Compile.System.Physical.SystemResetCoverage
 
 /-! The actual two-qubit carrier allocation and single check allocation initialize the entire
 three-wire arena. Block reset composition proves this on every incoming matrix, including

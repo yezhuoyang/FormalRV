@@ -1,5 +1,5 @@
 import FormalRV.Examples.GadgetServices.BatchExecutionFamily
-import FormalRV.QParamSpecSys.SourceLoopAssembly
+import FormalRV.QParamSpecSys.SourceAssembly.SourceLoopAssembly
 
 /-! Source-bound batch assembly from one proved allocation / opaque pulse / release trip.
 Loop length and caller identities are parameters; no finite parent checker is invoked.

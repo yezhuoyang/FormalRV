@@ -1,4 +1,4 @@
-import FormalRV.QParamSpecSys.DeclaredOperationLowerBounds
+import FormalRV.QParamSpecSys.Commands.DeclaredOperationLowerBounds
 
 /-! Full admission of the compiler's actual mixed call/routing schedules. Lower bounds are
 read from the same files and quantify over independently admitted permutations and retimings.

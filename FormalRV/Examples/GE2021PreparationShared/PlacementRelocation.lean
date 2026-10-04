@@ -1,5 +1,5 @@
 import FormalRV.Examples.GE2021PreparationShared.RetainedRelocation
-import FormalRV.QParamSpecSys.RegisterOffsetEquations
+import FormalRV.QParamSpecSys.Normalization.RegisterOffsetEquations
 
 /-! Relocate the extraction's saved template as a whole. Its register support is
 checked once; every pair of borrowed/private bases reuses the same equation. -/

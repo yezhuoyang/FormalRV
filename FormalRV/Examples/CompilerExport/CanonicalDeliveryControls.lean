@@ -1,4 +1,4 @@
-import FormalRV.Compile.CanonicalDelivery
+import FormalRV.Compile.Preparation.CanonicalDelivery
 import FormalRV.Examples.CompilerExport.EncodingCompletenessControls
 import FormalRV.Examples.CompilerExport.EncodingControls
 

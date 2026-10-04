@@ -1,4 +1,4 @@
-import FormalRV.Compile.DynamicFileStructure
+import FormalRV.Compile.FileCertificate.DynamicFileStructure
 import FormalRV.Examples.CompilerExport.DynamicReplayControls
 
 /-! The common structural producer checks an actual compiler-exported complete guarded file.

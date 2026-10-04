@@ -1,5 +1,5 @@
 import FormalRV.Examples.GuardedNamedPorts.Epoch
-import FormalRV.QParamSpecSys.GuardedEpochResources
+import FormalRV.QParamSpecSys.Guarded.GuardedEpochResources
 
 /-! Connect the actual delayed source syntax to transported recursive boundary entries.
 Only the three caller primitives and call expression are reconstructed; the saved callee

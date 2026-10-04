@@ -1,6 +1,6 @@
 import FormalRV.Examples.CompilerExport.LoopGapUniform
-import FormalRV.Compile.ReservationTraversal
-import FormalRV.Compile.PhysicalActionRequirements
+import FormalRV.Compile.Lowering.Resources.ReservationTraversal
+import FormalRV.Compile.FileCertificate.PhysicalActionRequirements
 
 /-! Allocation and physical-layout obligations for every trip count of the real loop fixture. -/
 namespace FormalRV.CompilerExportTests.LoopGapUniform

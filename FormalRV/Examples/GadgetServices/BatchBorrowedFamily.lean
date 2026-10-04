@@ -1,5 +1,5 @@
 import FormalRV.Examples.GadgetServices.MachineBatchFamily
-import FormalRV.QParamSpecSys.BorrowedInference
+import FormalRV.QParamSpecSys.CallMemory.BorrowedInference
 
 /-! Borrowed identities and returned leases for arbitrary batch lengths and machine timings.
 The empty batch borrows nothing; every nonempty batch borrows only the caller's data qubit.

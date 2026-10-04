@@ -1,4 +1,4 @@
-import FormalRV.Compile.HierarchicalCoverage
+import FormalRV.Compile.Lowering.Walk.HierarchicalCoverage
 import FormalRV.Examples.CompilerExport.EmbeddedScopeFixture
 
 /-! Actual OCaml nested embeddings, with a guarded preparation and a caller continuation.

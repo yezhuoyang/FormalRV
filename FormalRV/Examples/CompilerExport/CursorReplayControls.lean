@@ -1,4 +1,4 @@
-import FormalRV.Compile.CursorOrdinaryReplay
+import FormalRV.Compile.Register.CursorOrdinaryReplay
 import FormalRV.Examples.CompilerExport.CursorRegisterControls
 
 /-! The replay law uses generated quantum observations for a two-factor sparse source frame.

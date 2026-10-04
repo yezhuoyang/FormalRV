@@ -1,5 +1,5 @@
-import FormalRV.QParamSpecSys.ProtocolAssembly
-import FormalRV.QParamSpecSys.SharedSource
+import FormalRV.QParamSpecSys.Decode.ProtocolAssembly
+import FormalRV.QParamSpecSys.Commands.SharedSource
 
 /-! The segmented protocol assembler on actual single-parameter text examples. These
 controls keep routing latency, measurement readiness and decoder latency distinct, and

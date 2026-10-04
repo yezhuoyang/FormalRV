@@ -1,5 +1,5 @@
-import FormalRV.Compile.HierarchicalCoverage
-import FormalRV.Compile.FileFuel
+import FormalRV.Compile.Lowering.Walk.HierarchicalCoverage
+import FormalRV.Compile.FileCertificate.FileFuel
 import FormalRV.Examples.CompilerExport.RotationContextFixture
 
 /-! Symbolic rotations inside the accepted compiler-context induction. The fixture comes

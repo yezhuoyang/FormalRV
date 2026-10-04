@@ -1,4 +1,4 @@
-import FormalRV.Compile.DynamicFileProbability
+import FormalRV.Compile.FileCertificate.DynamicFileProbability
 import FormalRV.Examples.CompilerExport.ArtifactGuardedRead
 
 /-! The independently read guarded-overwrite files use the common quantum producer.

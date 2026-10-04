@@ -1,5 +1,5 @@
-import FormalRV.QParamSpecSys.CallMemoryClosedCalls
-import FormalRV.QParamSpecSys.DeclaredOperationLowerBounds
+import FormalRV.QParamSpecSys.CallMemory.CallMemoryClosedCalls
+import FormalRV.QParamSpecSys.Commands.DeclaredOperationLowerBounds
 
 /-! A varied-machine control for closed private blocks. The parsed four-call witness receives
 the existing full VM resource certificate and an every-schedule latency lower bound. Its opaque

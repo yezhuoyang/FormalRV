@@ -1,6 +1,6 @@
 import FormalRV.Examples.CompilerExport.BinderCaptureSnapshot
 import FormalRV.Examples.CompilerExport.LoopCarrySnapshot
-import FormalRV.Compile.ScopedFactors
+import FormalRV.Compile.Lowering.Scoped.ScopedFactors
 
 /-! Frozen actual pre-fix compiler outputs. Both are negative fixtures: regenerating them with
 the repaired compiler must refuse. The source cursor and emitted factor disagree concretely. -/

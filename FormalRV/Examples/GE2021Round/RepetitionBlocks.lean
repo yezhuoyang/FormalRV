@@ -1,5 +1,5 @@
 import FormalRV.Examples.GE2021Round.RepetitionCall
-import FormalRV.QParamSpecSys.SourceBlockCoordinates
+import FormalRV.QParamSpecSys.SourceAssembly.SourceBlockCoordinates
 
 /-! Source assembly retains one opaque contract per extraction and a separate sized
 decoder after the loop. The body constructor is quantified, not unrolled. -/

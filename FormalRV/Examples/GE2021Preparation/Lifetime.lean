@@ -1,5 +1,5 @@
 import FormalRV.Examples.GE2021Preparation.Trace
-import FormalRV.QParamSpecSys.LifetimeSelectionAssembly
+import FormalRV.QParamSpecSys.CallExecution.LifetimeSelectionAssembly
 
 /-! Localized canonical ownership admission for the exact emitted preparation trace.
 This is the pending large proof construction target; no successful export is recorded yet.

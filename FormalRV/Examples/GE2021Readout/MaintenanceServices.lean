@@ -1,5 +1,5 @@
 import FormalRV.Examples.GE2021Readout.MaintenanceTiming
-import FormalRV.QParamSpecSys.ReservationAdmission
+import FormalRV.QParamSpecSys.Services.ReservationAdmission
 
 /-! A compact service contract for maintenance. The decoder contributes one slot and
 182 bits/us, including its complete 2,184-bit input. Every machine capacity is an input;

@@ -1,5 +1,5 @@
 import FormalRV.Examples.StreamingMaintenance.SourceTiming
-import FormalRV.QParamSpecSys.MaterializeLoopComposition
+import FormalRV.QParamSpecSys.Materialize.MaterializeLoopComposition
 
 /-! Exact expansion of the complete parsed nested maintenance source for every round count.
 The trace retains closed arithmetic in opcode payloads and addresses, as the materializer does.

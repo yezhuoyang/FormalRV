@@ -1,5 +1,5 @@
 import FormalRV.Examples.GE2021Preparation.TraceData
-import FormalRV.QParamSpecSys.PrimitiveSourceImport
+import FormalRV.QParamSpecSys.Materialize.PrimitiveSourceImport
 
 /-! The complete parsed file represented by the parser's canonical instruction spine.
 The importer compares every instruction field against the file before reusing cached data.

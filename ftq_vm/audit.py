@@ -34,7 +34,7 @@ def audit(lean=False, suite='SystemAudit'):
         rows = [dict(name=name, **values) for name, values in rows.items()]
     sources = [examples / (row['name'] + '.sysprog') for row in rows]
     watched = sources + [manifest, proofs, Path(__file__), ROOT / 'ftq_vm/sysprog.py',
-                         ROOT / 'FormalRV/QParamSpecSys/TextResourceAudit.lean']
+                         ROOT / 'FormalRV/QParamSpecSys/Certificate/TextResourceAudit.lean']
     watched += [module_file('FormalRV.QParamSpecSys.' + name) for name in (
         'ResourceCertificateCommand', 'ResourceReflection', 'ProgramResourceBounds',
         'Materialize', 'Lifetimes', 'Protocol', 'VerifiedResources', 'MachineContract',
@@ -48,9 +48,9 @@ def audit(lean=False, suite='SystemAudit'):
                 ROOT / 'lean-toolchain', ROOT / 'lakefile.toml']
     if suite == 'SystemScheduling':
         watched += [ROOT / path for path in (
-            'FormalRV/QParamSpecSys/CausalLowerBounds.lean',
-            'FormalRV/QParamSpecSys/SourceScheduleBounds.lean',
-            'FormalRV/QParamSpecSys/LifetimeFrame.lean',
+            'FormalRV/QParamSpecSys/LowerBounds/CausalLowerBounds.lean',
+            'FormalRV/QParamSpecSys/LowerBounds/SourceScheduleBounds.lean',
+            'FormalRV/QParamSpecSys/Execution/LifetimeFrame.lean',
             'compiler/lib/resource_schedule.ml', 'compiler/lib/rules2.ml',
             'compiler/test/resource_schedule.ml', 'ftq_vm/test_scheduling_audit.py',
             'FormalRV/Examples/SystemScheduling/ParametricLoop.lean')]
@@ -58,11 +58,11 @@ def audit(lean=False, suite='SystemAudit'):
         watched += list(examples.glob('*.machine'))
     if suite == 'GadgetServices':
         watched += [ROOT / path for path in (
-            'FormalRV/QParamSpecSys/GadgetServices.lean',
-            'FormalRV/QParamSpecSys/GadgetServiceSpec.lean',
-            'FormalRV/QParamSpecSys/CallServiceContract.lean',
-            'FormalRV/QParamSpecSys/GadgetServiceComposition.lean',
-            'FormalRV/QParamSpecSys/GadgetServiceControls.lean',
+            'FormalRV/QParamSpecSys/Services/GadgetServices.lean',
+            'FormalRV/QParamSpecSys/Services/GadgetServiceSpec.lean',
+            'FormalRV/QParamSpecSys/Services/CallServiceContract.lean',
+            'FormalRV/QParamSpecSys/Services/GadgetServiceComposition.lean',
+            'FormalRV/QParamSpecSys/Tests/GadgetServiceControls.lean',
             'ftq_vm/gadget_service_cases.py', 'ftq_vm/test_gadget_services.py',
             'FormalRV/Examples/GadgetServices/ServiceAdmissionControls.lean',
             'compiler/lib/resource_schedule.ml', 'compiler/test/resource_schedule.ml')]
@@ -109,7 +109,7 @@ def audit(lean=False, suite='SystemAudit'):
     if suite == 'CallCompletion':
         watched += [ROOT / 'ftq_vm/call_completion_cases.py', ROOT / 'ftq_vm/test_call_completion.py',
                     examples / 'ParametricCalls.lean',
-                    ROOT / 'FormalRV/QParamSpecSys/ProgramCompletion.lean']
+                    ROOT / 'FormalRV/QParamSpecSys/SourceChecks/ProgramCompletion.lean']
     before = {str(p.relative_to(ROOT)): digest(p) for p in watched}
     proof_text = proofs.read_text(encoding='utf-8')
     observed = []
@@ -194,18 +194,18 @@ def audit(lean=False, suite='SystemAudit'):
     if lean:
         env = {**os.environ, 'LEAN_NUM_THREADS': '2'}
         commands = [
-            ['lake', 'build', 'FormalRV.QParamSpecSys.TextResourceAudit',
-             'FormalRV.QParamSpecSys.ResourceCertificateCommand'] +
-                (['FormalRV.QParamSpecSys.SourceScheduleBounds'] if suite == 'SystemScheduling' else
-                 ['FormalRV.QParamSpecSys.CallServiceContract',
-                  'FormalRV.QParamSpecSys.GadgetServiceComposition']
+            ['lake', 'build', 'FormalRV.QParamSpecSys.Certificate.TextResourceAudit',
+             'FormalRV.QParamSpecSys.Commands.ResourceCertificateCommand'] +
+                (['FormalRV.QParamSpecSys.LowerBounds.SourceScheduleBounds'] if suite == 'SystemScheduling' else
+                 ['FormalRV.QParamSpecSys.Services.CallServiceContract',
+                  'FormalRV.QParamSpecSys.Services.GadgetServiceComposition']
                  if suite == 'GadgetServices' else
-                 ['FormalRV.QParamSpecSys.ProgramCompletion'] if suite == 'CallCompletion' else
-                 ['FormalRV.QParamSpecSys.LifetimeFraming',
-                  'FormalRV.QParamSpecSys.CallServiceContract'] if suite == 'LifetimeFraming' else
-                 ['FormalRV.QParamSpecSys.LifetimeInterleaving',
-                  'FormalRV.QParamSpecSys.CallServiceContract'] if suite == 'LifetimeInterleaving' else
-                 ['FormalRV.QParamSpecSys.CallInternalSnapshot']
+                 ['FormalRV.QParamSpecSys.SourceChecks.ProgramCompletion'] if suite == 'CallCompletion' else
+                 ['FormalRV.QParamSpecSys.Execution.LifetimeFraming',
+                  'FormalRV.QParamSpecSys.Services.CallServiceContract'] if suite == 'LifetimeFraming' else
+                 ['FormalRV.QParamSpecSys.Execution.LifetimeInterleaving',
+                  'FormalRV.QParamSpecSys.Services.CallServiceContract'] if suite == 'LifetimeInterleaving' else
+                 ['FormalRV.QParamSpecSys.CallExecution.CallInternalSnapshot']
                  if suite in ('CallReadiness', 'LeaseTransfer', 'CallReturn') else []),
             # Fresh elaboration is mandatory: Lake does not track external .sysprog inputs.
             ['lake', 'env', 'lean', '-M8000', str(proofs.relative_to(ROOT))],
@@ -215,7 +215,7 @@ def audit(lean=False, suite='SystemAudit'):
                              str((examples / 'ParametricLoop.lean').relative_to(ROOT))])
         if suite == 'GadgetServices':
             commands.append(['lake', 'env', 'lean', '-M8000',
-                             'FormalRV/QParamSpecSys/GadgetServiceControls.lean'])
+                             'FormalRV/QParamSpecSys/Tests/GadgetServiceControls.lean'])
             commands.append(['lake', 'env', 'lean', '-M8000',
                              str((examples / 'ServiceAdmissionControls.lean').relative_to(ROOT))])
         if suite == 'CallCompletion':

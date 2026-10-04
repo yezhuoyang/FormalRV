@@ -1,4 +1,4 @@
-import FormalRV.Compile.NativePlanHeaders
+import FormalRV.Compile.NativePlan.NativePlanHeaders
 import FormalRV.Examples.CompilerExport.ReservationLoopPlanFixture
 import FormalRV.Examples.CompilerExport.RecursivePortPlanFixture
 

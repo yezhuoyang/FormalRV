@@ -1,4 +1,4 @@
-import FormalRV.QParamSpecSys.LifetimeSelectionAssembly
+import FormalRV.QParamSpecSys.CallExecution.LifetimeSelectionAssembly
 import FormalRV.Examples.ScalableLifetimeSelection.Inputs
 
 /-! Exact canonical agreement across releases, distinct machine timings and a live borrowed return.

@@ -1,6 +1,6 @@
 import FormalRV.Examples.CompiledTextGuards.WholeQuantum
-import FormalRV.QParamSpecSys.SystemInstrumentPaths
-import FormalRV.QParamSpecSys.SystemInstrumentExpansion
+import FormalRV.QParamSpecSys.Instrument.SystemInstrumentPaths
+import FormalRV.QParamSpecSys.Instrument.SystemInstrumentExpansion
 
 /-! Exact path association at the authored witness n=2. This small audit fixture checks every
 syntactic guard alternative. It is not the large-program proof strategy: general callers use

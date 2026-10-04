@@ -1,7 +1,7 @@
 import FormalRV.Examples.CompiledTextGuards.Resources
-import FormalRV.QParamSpecSys.ClockServices
-import FormalRV.QParamSpecSys.GuardedServiceContracts
-import FormalRV.QParamSpecSys.SystemPathPrefix
+import FormalRV.QParamSpecSys.Services.ClockServices
+import FormalRV.QParamSpecSys.Guarded.GuardedServiceContracts
+import FormalRV.QParamSpecSys.Instrument.SystemPathPrefix
 
 /-! Source paths for arbitrary loop counts, represented by local languages rather than a list
 of Boolean assignments. Every iteration has its own lexical scope and schedule offset. The

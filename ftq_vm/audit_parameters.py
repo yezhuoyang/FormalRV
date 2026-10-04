@@ -16,7 +16,7 @@ from ftq_vm.sysprog import VMError, UNITS, execute, parse_source
 from scripts.program_sources import iter_programs
 
 EXAMPLES = ROOT / 'FormalRV/Examples/MachineParameters'
-CORE = ROOT / 'FormalRV/QParamSpecSys/BandwidthVolume.lean'
+CORE = ROOT / 'FormalRV/QParamSpecSys/Services/BandwidthVolume.lean'
 RULES = ('transfer_rate_le_weight', 'zero_duration_transfer', 'transfer_work_covered',
          'transfer_trace_work_covered', 'transfer_volume_bound', 'transfer_volume_invariant',
          'every_schedule_transfer_floor')
@@ -47,7 +47,7 @@ def run_audit(lean):
         return completed.stdout + completed.stderr
 
     if lean:
-        run(['lake', 'build', 'FormalRV.QParamSpecSys.BandwidthVolume'])
+        run(['lake', 'build', 'FormalRV.QParamSpecSys.Services.BandwidthVolume'])
         output = run(['lake', 'env', 'lean', '-M8000', str(CORE.relative_to(ROOT))])
         for name in RULES:
             if f'ACCEPTS `FormalRV.QParamSpecSys.MachineContract.{name}`' not in output:

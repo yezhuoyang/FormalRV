@@ -1,4 +1,4 @@
-import FormalRV.QParamSpecSys.VerifiedResources
+import FormalRV.QParamSpecSys.Certificate.VerifiedResources
 
 namespace FormalRV.Examples.SelectorTransport
 

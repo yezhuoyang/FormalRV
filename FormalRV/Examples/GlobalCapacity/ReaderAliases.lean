@@ -1,4 +1,4 @@
-import FormalRV.Compile.ArtifactRead
+import FormalRV.Compile.Artifact.ArtifactRead
 import FormalRV.Verifier.ProofGate
 
 /-! Reader coverage exposed by the actual Lookup source. Specification-only dictionary

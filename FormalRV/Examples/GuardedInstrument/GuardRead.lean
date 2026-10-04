@@ -1,6 +1,6 @@
-import FormalRV.Compile.SystemGuardRead
-import FormalRV.QParamSpecSys.ResourceCertificateCommand
-import FormalRV.QParamSpecSys.TextResourceAudit
+import FormalRV.Compile.System.Physical.SystemGuardRead
+import FormalRV.QParamSpecSys.Commands.ResourceCertificateCommand
+import FormalRV.QParamSpecSys.Certificate.TextResourceAudit
 
 /-! Compiler-helper output: the chosen path pays for the selector even if the body is skipped.
 Both explicit path artifacts have canonical resource certificates. Admission of arbitrary

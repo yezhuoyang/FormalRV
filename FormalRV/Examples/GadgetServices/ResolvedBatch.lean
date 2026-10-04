@@ -1,6 +1,6 @@
 import FormalRV.Examples.GadgetServices.BatchLocalContract
 import FormalRV.Examples.GadgetServices.BatchIdentityFamily
-import FormalRV.QParamSpecSys.ResolvedCallFamily
+import FormalRV.QParamSpecSys.CallContracts.ResolvedCallFamily
 
 /-! One symbolic batch implementation reused through computed arguments and caller scopes.
 The borrowed data index, private frame base and loop count are all resolved in the caller.

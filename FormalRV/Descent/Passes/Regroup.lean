@@ -1,5 +1,5 @@
 import FormalRV.Descent.Passes.Rules
-import FormalRV.QParamSpecPPM.RunCertificateProducer
+import FormalRV.QParamSpecPPM.PrimitiveRuns.RunCertificateProducer
 
 /-!
 # The source, regrouped by the runs P3 fused

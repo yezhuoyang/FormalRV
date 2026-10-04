@@ -1,7 +1,7 @@
-import FormalRV.QParamSpecSys.ResourceCertificateCommand
-import FormalRV.QParamSpecSys.TextResourceAudit
-import FormalRV.QParamSpecSys.ProtocolSSA
-import FormalRV.Compile.LoopRenaming
+import FormalRV.QParamSpecSys.Commands.ResourceCertificateCommand
+import FormalRV.QParamSpecSys.Certificate.TextResourceAudit
+import FormalRV.QParamSpecSys.SSA.ProtocolSSA
+import FormalRV.Compile.Source.LoopRenaming
 
 namespace FormalRV.Examples.AutomaticRenaming
 open QParamSpecSys

@@ -1,6 +1,6 @@
-import FormalRV.QParamSpecSys.ResourceCertificateCommand
-import FormalRV.QParamSpecSys.DeclaredLowerBounds
-import FormalRV.QParamSpecSys.DecodeResponseBounds
+import FormalRV.QParamSpecSys.Commands.ResourceCertificateCommand
+import FormalRV.QParamSpecSys.Commands.DeclaredLowerBounds
+import FormalRV.QParamSpecSys.Decode.DecodeResponseBounds
 
 /-! The actual source, accepted outputs, and deliberately unsafe comparison all receive
 ordinary machine/resource/SSA admission. The extra response check distinguishes the latter.

@@ -1,7 +1,7 @@
-import FormalRV.Compile.ArtifactRead
-import FormalRV.Compile.ArtifactText
-import FormalRV.Compile.ArtifactReflection
-import FormalRV.Compile.TargetExecution
+import FormalRV.Compile.Artifact.ArtifactRead
+import FormalRV.Compile.Artifact.ArtifactText
+import FormalRV.Compile.Artifact.ArtifactReflection
+import FormalRV.Compile.Execution.TargetExecution
 import FormalRV.Examples.CompilerExport.DescendingRecordReadFixture
 
 /-! The native descending-reader regression: the emitted selector names the measurement

@@ -2,7 +2,7 @@
    progc.ml — **THE FILE ASSEMBLY AND THE DRIVER.**
 
    Mirrors  scripts/EmitQppmExamples.lean       (what the artifact contains)
-            FormalRV/QParamSpecPPM/SourceSpecs.lean  (srcOf / dstOf / the slicers)
+            FormalRV/QParamSpecPPM/Surface/SourceSpecs.lean  (srcOf / dstOf / the slicers)
             FormalRV/QParamSpec/Core/SourceLoad.lean (`use` expansion)
 
    ★ THE `resource` LINE IS DERIVED, NEVER TRANSCRIBED.  Every key is COUNTED off

@@ -58,10 +58,10 @@
 import FormalRV.Examples.Primer.SpecTargets
 import FormalRV.Examples.DJ.SpecTargets
 import FormalRV.Examples.Grover.SpecTargets
-import FormalRV.QParamSpecPPM.FromQppm
-import FormalRV.QParamSpecPPM.WriterArmVacuity
-import FormalRV.QParamSpecPPM.ResourceLocal
-import FormalRV.QParamSpecPPM.LoweringComposition
+import FormalRV.QParamSpecPPM.Surface.FromQppm
+import FormalRV.QParamSpecPPM.Semantics.WriterArmVacuity
+import FormalRV.QParamSpecPPM.Semantics.ResourceLocal
+import FormalRV.QParamSpecPPM.Semantics.LoweringComposition
 import FormalRV.Examples.DJ.Proof
 open FormalRV.QParamSpec
 

@@ -88,7 +88,7 @@ def main():
     manifest, data_manifest = HERE/'proofs.json', HERE/'inputs.json'
     logs = json.loads(manifest.read_text(encoding='utf-8'))
     inputs = ProofInputs(ROOT, json.loads(data_manifest.read_text(encoding='utf-8')))
-    modules = ['FormalRV.QParamSpecSys.ReadyCallTransport'] + [
+    modules = ['FormalRV.QParamSpecSys.CallExecution.ReadyCallTransport'] + [
         'FormalRV.Examples.GE2021Readout.'+name for name in [
             'CallerPrefixNormalization', 'CallerPrefixExecution', 'CallerPrefixInstances']]
     for module in modules:

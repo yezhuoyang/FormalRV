@@ -1,4 +1,4 @@
-import FormalRV.QParamSpecSys.SourceOwnershipClock
+import FormalRV.QParamSpecSys.SourceAssembly.SourceOwnershipClock
 
 /-! Exact boundary controls for the canonical whole-call exclusion relation. -/
 namespace FormalRV.Examples.CompactRouting.OwnershipClockControls

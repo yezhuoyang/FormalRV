@@ -1,6 +1,6 @@
 import FormalRV.Examples.CompilerExport.ScopedLoopParentsFixture
-import FormalRV.Compile.FileFuel
-import FormalRV.Compile.FlatAncillaLayout
+import FormalRV.Compile.FileCertificate.FileFuel
+import FormalRV.Compile.Register.FlatAncillaLayout
 import FormalRV.Examples.CompilerExport.CodeRankControls
 
 /-! Uniform quantum regression for the saved OCaml target of the imported-T/fresh-Y example.

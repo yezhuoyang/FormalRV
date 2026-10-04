@@ -1,5 +1,5 @@
-import FormalRV.QParamSpecSys.PrimitiveCallAssembly
-import FormalRV.QParamSpecSys.DeclaredLowerBounds
+import FormalRV.QParamSpecSys.SourceAssembly.PrimitiveCallAssembly
+import FormalRV.QParamSpecSys.Commands.DeclaredLowerBounds
 
 /-! Three primitive loop iterations use fresh ancilla identities and release each one. The
 machine uses different preparation/gate latencies and a tight 2 qubits/us preparation capacity.

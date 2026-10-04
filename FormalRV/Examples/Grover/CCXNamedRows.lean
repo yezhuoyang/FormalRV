@@ -1,6 +1,6 @@
 import FormalRV.Examples.Grover.CCXCompact
 import FormalRV.Examples.Grover.CCXLayoutParameters
-import FormalRV.QParamSpecPPM.NamedTAllocation
+import FormalRV.QParamSpecPPM.AllocatorTransport.NamedTAllocation
 
 set_option autoImplicit false
 

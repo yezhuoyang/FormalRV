@@ -1,6 +1,6 @@
-import FormalRV.Compile.LocalLoweringTarget
+import FormalRV.Compile.Lowering.Walk.LocalLoweringTarget
 import FormalRV.Examples.CompilerExport.LocalSequenceFixture
-import FormalRV.Compile.CertifiedFuel
+import FormalRV.Compile.FileCertificate.CertifiedFuel
 
 /-! Actual OCaml source/output regression for the local lowering induction. It overwrites
 one CCZ port, writes both record namespaces, then overwrites c[0] before the final guard.

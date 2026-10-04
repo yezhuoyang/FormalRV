@@ -2,7 +2,7 @@ import FormalRV.Descent.Passes.NoiseRender
 import FormalRV.Descent.Passes.NoisyCongr
 import FormalRV.Descent.Passes.CliffordTNoise
 import FormalRV.Descent.Passes.CliffordTEndpoint
-import FormalRV.QParamSpecPPM.SpecSyntaxEquality
+import FormalRV.QParamSpecPPM.Surface.SpecSyntaxEquality
 
 /-!
 # The printed logical-error term

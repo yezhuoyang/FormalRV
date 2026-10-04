@@ -1,6 +1,6 @@
 import FormalRV.Examples.GE2021Readout.ReadoutDeclarations
-import FormalRV.QParamSpecSys.MaterializeCompleteness
-import FormalRV.QParamSpecSys.ClosedEnvironmentResources
+import FormalRV.QParamSpecSys.Materialize.MaterializeCompleteness
+import FormalRV.QParamSpecSys.Closed.ClosedEnvironmentResources
 
 /-! Bind the composed execution to the canonical file certificate and its printed budget.
 Materialization follows from source correspondence; no expanded program is evaluated here.

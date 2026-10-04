@@ -2,8 +2,8 @@ import FormalRV.Examples.Grover.CompilationScope
 import FormalRV.Examples.Grover.CompiledSpec
 import FormalRV.Examples.Grover.ScopedCompilation
 import FormalRV.Examples.Grover.CompiledResources
-import FormalRV.QParamSpecPPM.FromQppm
-import FormalRV.QParamSpecPPM.ApproximateObligation
+import FormalRV.QParamSpecPPM.Surface.FromQppm
+import FormalRV.QParamSpecPPM.Semantics.ApproximateObligation
 
 /-! The strict macro reads all eight verification clauses and the actual error annotations
 from the shipped Grover program. Input checks inspect the source and allocated target. -/

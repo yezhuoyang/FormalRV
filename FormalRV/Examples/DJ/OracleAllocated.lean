@@ -1,8 +1,8 @@
 import FormalRV.Examples.DJ.OracleLayout
 import FormalRV.Examples.DJ.OracleLoopCertificate
-import FormalRV.QParamSpecPPM.RotationPlacement
-import FormalRV.QParamSpecPPM.AllocatedBranches
-import FormalRV.QParamSpecPPM.AllocatedLoops
+import FormalRV.QParamSpecPPM.AllocatorTransport.RotationPlacement
+import FormalRV.QParamSpecPPM.Allocator.AllocatedBranches
+import FormalRV.QParamSpecPPM.Allocator.AllocatedLoops
 
 /-! The actual scoped oracle read from DJ.qppm denotes the locally certified oracle loop.
 Its printed record handles are resolved by the production allocator, including the branch and

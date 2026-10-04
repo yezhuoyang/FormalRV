@@ -1,4 +1,4 @@
-import FormalRV.Compile.RecursiveRecordCompiler
+import FormalRV.Compile.Lowering.RecordCompiler.RecursiveRecordCompiler
 import FormalRV.Examples.CompilerExport.ScopedLoopExit
 import FormalRV.Examples.CompilerExport.DescendingReturnFixture
 import FormalRV.Examples.CompilerExport.DescendingResourcesFixture

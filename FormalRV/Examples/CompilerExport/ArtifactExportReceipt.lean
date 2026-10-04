@@ -1,6 +1,6 @@
 import FormalRV.Examples.CompilerExport.ArtifactFixtures
 import FormalRV.Examples.CompilerExport.ArtifactEncodedReceipt
-import FormalRV.Compile.ArtifactText
+import FormalRV.Compile.Artifact.ArtifactText
 
 /-!
 A real parser -> Rules1 -> QEC artifact pair with a fully checked identity encoding, correct code

@@ -62,7 +62,7 @@ let export directory machine_path =
     "  ([" ^ String.concat ", " (List.map (Printf.sprintf "%S") g.gformals) ^ "],\n   [" ^
     String.concat ", " (List.map idx args) ^ "],\n   " ^ totals(gadget_totals_for_export g) ^
     ",\n   " ^ totals(call_totals g args) ^ ")") example_calls in
-  write "Bindings.lean" ("import FormalRV.Compile.DeclarationCall\n\n" ^
+  write "Bindings.lean" ("import FormalRV.Compile.Lowering.Calls.DeclarationCall\n\n" ^
     "namespace FormalRV.Examples.DeclarationCalls\n\n" ^
     "open FormalRV.QEC.Parametric (IdxExpr)\nopen FormalRV.System.SysProg (Totals)\n\n" ^
     "-- Exact formal lists, actual arguments, emitted callee extents and inferred caller extents.\n" ^

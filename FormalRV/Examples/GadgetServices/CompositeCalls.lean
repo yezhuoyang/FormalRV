@@ -1,6 +1,6 @@
-import FormalRV.QParamSpecSys.ResourceCertificateCommand
-import FormalRV.QParamSpecSys.SingleGateCall
-import FormalRV.QParamSpecSys.CompositeCall
+import FormalRV.QParamSpecSys.Commands.ResourceCertificateCommand
+import FormalRV.QParamSpecSys.CallContracts.SingleGateCall
+import FormalRV.QParamSpecSys.CallContracts.CompositeCall
 
 /-! Two concurrent envelopes each contain a shifted batch, a positive-period loop, and
 explicit preparation/release. Only the pulse family is supplied; both parents are assembled.

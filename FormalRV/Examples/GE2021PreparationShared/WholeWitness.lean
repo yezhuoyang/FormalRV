@@ -1,9 +1,9 @@
 import FormalRV.Examples.GE2021PreparationShared.WholeMemory
 import FormalRV.Examples.GE2021PreparationShared.WholeServices
 import FormalRV.Examples.GE2021PreparationShared.WholeProtocol
-import FormalRV.QParamSpecSys.SourceServiceCompletion
-import FormalRV.QParamSpecSys.ClosedSourceRegistry
-import FormalRV.QParamSpecSys.ClosedProgramEnvironment
+import FormalRV.QParamSpecSys.SourceAssembly.SourceServiceCompletion
+import FormalRV.QParamSpecSys.Closed.ClosedSourceRegistry
+import FormalRV.QParamSpecSys.Closed.ClosedProgramEnvironment
 
 /-! Bind the saved closed preparation to the file's actual `witness n=17`.
 The parameter is unused in this fragment, but its declared environment cannot

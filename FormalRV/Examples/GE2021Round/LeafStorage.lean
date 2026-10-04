@@ -1,10 +1,10 @@
 import FormalRV.Examples.GE2021Round.LeafInput
 import FormalRV.Examples.GE2021Round.Lifetimes
-import FormalRV.QParamSpecSys.LifetimePassiveSuffix
-import FormalRV.QParamSpecSys.ClosedLifetimeReordering
-import FormalRV.QParamSpecSys.CallSummaryAssembly
-import FormalRV.QParamSpecSys.LeaseKeyOrdering
-import FormalRV.QParamSpecSys.PermutedPrimitiveStorage
+import FormalRV.QParamSpecSys.Execution.LifetimePassiveSuffix
+import FormalRV.QParamSpecSys.CallExecution.ClosedLifetimeReordering
+import FormalRV.QParamSpecSys.CallContracts.CallSummaryAssembly
+import FormalRV.QParamSpecSys.CallLeases.LeaseKeyOrdering
+import FormalRV.QParamSpecSys.CallLeases.PermutedPrimitiveStorage
 
 /-! Reuse the physical execution once to seal the extraction gadget's local storage
 contract. The enclosing decoder is quantum-passive; service and protocol admission remain

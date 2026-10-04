@@ -1,7 +1,7 @@
-import FormalRV.QParamSpecSys.DeclaredLowerBounds
-import FormalRV.QParamSpecSys.ProtocolHistory
-import FormalRV.QParamSpecSys.MixedProtocolExecution
-import FormalRV.QParamSpecSys.ProtocolAssembly
+import FormalRV.QParamSpecSys.Commands.DeclaredLowerBounds
+import FormalRV.QParamSpecSys.Execution.ProtocolHistory
+import FormalRV.QParamSpecSys.Execution.MixedProtocolExecution
+import FormalRV.QParamSpecSys.Decode.ProtocolAssembly
 
 /-! Three source-level gadget calls share their borrowed data only at disjoint times. Their
 historical route tokens overlap, so unchanged route framing is insufficient. The actual text

@@ -1,8 +1,8 @@
 import FormalRV.Examples.CompilerExport.CallBinderCaptureBefore
 import FormalRV.Examples.CompilerExport.CallBinderCaptureFixture
-import FormalRV.Compile.ReturnedRecordBinder
-import FormalRV.Compile.ConstructedTraversal
-import FormalRV.Compile.ArtifactText
+import FormalRV.Compile.Lowering.Calls.ReturnedRecordBinder
+import FormalRV.Compile.FileCertificate.ConstructedTraversal
+import FormalRV.Compile.Artifact.ArtifactText
 
 /-! The actual before-fix output passes allocation checks but reads the wrong measurement.
 The corrected export constructs its source/emission receipts without supplied histories. -/

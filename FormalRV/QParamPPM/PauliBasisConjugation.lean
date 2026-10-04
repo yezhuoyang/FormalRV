@@ -1,6 +1,6 @@
 import FormalRV.QParamPPM.PauliLadderConjugation
 import FormalRV.QParamPPM.JunkForget
-import FormalRV.QParamSpecPPM.GateDictionaryPauli
+import FormalRV.QParamSpecPPM.GateDictionary.GateDictionaryPauli
 
 /-!
 # The actual local Pauli basis changes, for an arbitrary distinct factor list

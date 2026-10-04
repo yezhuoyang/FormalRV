@@ -1,6 +1,6 @@
 import FormalRV.Examples.CompilerExport.ParametricContinuation
-import FormalRV.Compile.ReservationTraversal
-import FormalRV.Compile.CertifiedFuel
+import FormalRV.Compile.Lowering.Resources.ReservationTraversal
+import FormalRV.Compile.FileCertificate.CertifiedFuel
 
 /-! Whole-file common-producer coverage of the actual loop/call/frame export, uniformly
 in its trip count and symbolic exponent. The suffix adds no allocation or record writes. -/

@@ -1,5 +1,5 @@
 import FormalRV.Examples.GE2021Round.RepetitionDecode
-import FormalRV.QParamSpecSys.PassiveExecution
+import FormalRV.QParamSpecSys.Execution.PassiveExecution
 
 /-! The batch decoder closes the saved loop execution while preserving its released workspace
 and qubit peak. The complete physical resource theorem additionally supplies service admission. -/

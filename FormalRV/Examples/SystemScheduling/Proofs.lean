@@ -1,5 +1,5 @@
-import FormalRV.QParamSpecSys.ResourceCertificateCommand
-import FormalRV.QParamSpecSys.SourceScheduleBounds
+import FormalRV.QParamSpecSys.Commands.ResourceCertificateCommand
+import FormalRV.QParamSpecSys.LowerBounds.SourceScheduleBounds
 
 /-! Actual compiler output, independently checked against hand-calculated observations.
 The VM is an external audit; no VM result is an assumption of any Lean theorem. -/

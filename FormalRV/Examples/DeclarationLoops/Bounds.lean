@@ -1,4 +1,4 @@
-import FormalRV.Compile.DeclarationCeiling
+import FormalRV.Compile.Lowering.Loops.DeclarationCeiling
 
 namespace FormalRV.Examples.DeclarationLoops
 

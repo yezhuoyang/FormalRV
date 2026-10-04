@@ -1,4 +1,4 @@
-import FormalRV.Compile.CanonicalSourceExecution
+import FormalRV.Compile.Execution.CanonicalSourceExecution
 
 /-! A valid virtual-layout encoder must not redefine the caller's canonical source registers. -/
 

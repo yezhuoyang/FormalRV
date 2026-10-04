@@ -1,5 +1,5 @@
 import FormalRV.Examples.CompilerExport.PreparationRebindControls
-import FormalRV.Compile.PhysicalPreparation
+import FormalRV.Compile.Preparation.PhysicalPreparation
 
 /-! The repeated-preparation example also preserves actual physical branch weights. -/
 

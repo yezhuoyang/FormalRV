@@ -1,4 +1,4 @@
-import FormalRV.Compile.CursorRegisterActions
+import FormalRV.Compile.Register.CursorRegisterActions
 import FormalRV.Examples.CompilerExport.SparseCursorControls
 
 /-! The sparse source cursor uses the actual noncontiguous physical register, including its

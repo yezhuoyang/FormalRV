@@ -1,6 +1,6 @@
-import FormalRV.QParamSpecSys.ResourceCertificateCommand
-import FormalRV.QParamSpecSys.ComposedSourceResources
-import FormalRV.QParamSpecSys.PersistentFootprint
+import FormalRV.QParamSpecSys.Commands.ResourceCertificateCommand
+import FormalRV.QParamSpecSys.SourceAssembly.ComposedSourceResources
+import FormalRV.QParamSpecSys.LowerBounds.PersistentFootprint
 
 namespace FormalRV.Examples.MixedSystemCalls
 open QParamSpecSys FormalRV.System.SysProg

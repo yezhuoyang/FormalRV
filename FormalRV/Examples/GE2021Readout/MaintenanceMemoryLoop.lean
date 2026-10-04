@@ -1,5 +1,5 @@
 import FormalRV.Examples.GE2021Readout.MaintenanceMemory
-import FormalRV.QParamSpecSys.ClosedCallMemoryLoop
+import FormalRV.QParamSpecSys.CallMemory.ClosedCallMemoryLoop
 
 /-! Compose the nine decoded maintenance batches from their local opaque-memory rule.
 Neither extraction instructions nor intermediate allocation ledgers are evaluated here. -/

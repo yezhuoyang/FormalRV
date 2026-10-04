@@ -1,5 +1,5 @@
 import FormalRV.QParamPPM.PauliLadderChannel
-import FormalRV.QParamSpecPPM.ContextualAllocation
+import FormalRV.QParamSpecPPM.Allocator.ContextualAllocation
 
 /-!
 # The production all-Z measurement is the proved arbitrary-length parity channel

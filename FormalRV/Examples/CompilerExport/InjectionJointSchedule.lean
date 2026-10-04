@@ -1,6 +1,6 @@
 import FormalRV.Examples.CompilerExport.InjectionBoundaryCertificate
-import FormalRV.QParamSpecSys.ScheduleIndependence
-import FormalRV.QParamSpecSys.IndexedScheduleValues
+import FormalRV.QParamSpecSys.Certificate.ScheduleIndependence
+import FormalRV.QParamSpecSys.Certificate.IndexedScheduleValues
 
 /-!
 An explicit chronological ordering of the actual initial preparation and complete joint surgery:

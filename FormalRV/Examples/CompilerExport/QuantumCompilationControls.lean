@@ -1,5 +1,5 @@
 import FormalRV.Examples.CompilerExport.AllFixtures
-import FormalRV.Compile.CheckedExecution
+import FormalRV.Compile.Execution.CheckedExecution
 
 /-!
 Concrete quantum compilation certificates for unchanged OCaml-exported files. The virtual-qubit

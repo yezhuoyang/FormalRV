@@ -1,9 +1,9 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.Compilation.EndToEnd
 import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Outcomes.HoareRecoverEvent
-import FormalRV.QParamSpecPPM.TraceNormSurface
+import FormalRV.QParamSpecPPM.Surface.TraceNormSurface
 import FormalRV.Descent.Passes.BitReadoutBudget
 import FormalRV.Descent.Passes.CliffordTDepth
-import FormalRV.QParamSpecPPM.NoiseSurface
+import FormalRV.QParamSpecPPM.Surface.NoiseSurface
 import FormalRV.Descent.Passes.LocatedAdmit
 
 /-!

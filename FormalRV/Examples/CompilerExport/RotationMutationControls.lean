@@ -1,4 +1,4 @@
-import FormalRV.Compile.DynamicFileQuantum
+import FormalRV.Compile.FileCertificate.DynamicFileQuantum
 import FormalRV.Examples.CompilerExport.RotationFixtures
 import FormalRV.Examples.CompilerExport.CodeRankControls
 

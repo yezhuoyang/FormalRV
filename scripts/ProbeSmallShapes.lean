@@ -4,7 +4,7 @@
 
       LEAN_NUM_THREADS=4 lake env lean --run scripts/ProbeSmallShapes.lean PauliLoop
 -/
-import FormalRV.QParamSpecPPM.SourceSpecs
+import FormalRV.QParamSpecPPM.Surface.SourceSpecs
 import FormalRV.QParamPPM.File
 import FormalRV.QParamPPM.ToCirc
 import FormalRV.QParamSpec.Core.SourceLoad

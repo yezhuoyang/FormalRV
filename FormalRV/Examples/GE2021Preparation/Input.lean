@@ -1,5 +1,5 @@
-import FormalRV.QParamSpecSys.SharedSource
-import FormalRV.QParamSpecSys.ResourceReflection
+import FormalRV.QParamSpecSys.Commands.SharedSource
+import FormalRV.QParamSpecSys.Certificate.ResourceReflection
 
 /-! The entire compiled preparation file, retained as shared source data. Resource
 admission and bounds are separate proofs over this exact imported program. -/

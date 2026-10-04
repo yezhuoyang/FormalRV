@@ -1,5 +1,5 @@
-import FormalRV.QParamSpecSys.ResourceCertificateCommand
-import FormalRV.QParamSpecSys.GadgetInterfaceSpec
+import FormalRV.QParamSpecSys.Commands.ResourceCertificateCommand
+import FormalRV.QParamSpecSys.Commands.GadgetInterfaceSpec
 
 /-! Read the shared distance-27 preparation with its public machine and gadget contracts.
 Only the primitive extraction body is cached. Preparation loops and call sites stay intact. -/

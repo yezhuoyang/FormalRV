@@ -1,4 +1,4 @@
-import FormalRV.Compile.ScopedControlCorrect
+import FormalRV.Compile.Lowering.Scoped.ScopedControlCorrect
 import FormalRV.Examples.CompilerExport.ScopedOverwriteCorrect
 import FormalRV.Examples.CompilerExport.NestedRuntimeGuardsFixture
 

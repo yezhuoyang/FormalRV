@@ -18,13 +18,13 @@ CLEAN = re.compile(r'verifier ACCEPTS `([^`]+)`')
 SHARED = re.compile(r'sharing ACCEPTS `([^`]+)` via `([^`]+)`: (\d+) nodes')
 BAD = re.compile(r'error:|error\(|PANIC|verifier REJECTS|sorryAx|failed to write')
 MODULES = [
-    ('FormalRV.QParamSpecSys.UniformCallSpecifications', 'uniform-specs.log', 2),
-    ('FormalRV.QParamSpecSys.UniformCallSpecificationsTests', 'uniform-specs-tests.log', 5),
-    ('FormalRV.QParamSpecSys.ClosedCallMemoryOne', 'closed-call-one.log', 4),
-    ('FormalRV.QParamSpecSys.ClosedCallMemoryOneTests', 'closed-call-one-tests.log', 5),
-    ('FormalRV.QParamSpecSys.CallMemoryAssembly', 'cached-memory.log', 4),
-    ('FormalRV.QParamSpecSys.DecoderInputTime', 'decoder-input-time.log', 9),
-    ('FormalRV.QParamSpecSys.LifetimeSelectionReturn', 'lifetime-selection-return.log', 4),
+    ('FormalRV.QParamSpecSys.Parametric.UniformCallSpecifications', 'uniform-specs.log', 2),
+    ('FormalRV.QParamSpecSys.Tests.UniformCallSpecificationsTests', 'uniform-specs-tests.log', 5),
+    ('FormalRV.QParamSpecSys.CallMemory.ClosedCallMemoryOne', 'closed-call-one.log', 4),
+    ('FormalRV.QParamSpecSys.Tests.ClosedCallMemoryOneTests', 'closed-call-one-tests.log', 5),
+    ('FormalRV.QParamSpecSys.CallMemory.CallMemoryAssembly', 'cached-memory.log', 4),
+    ('FormalRV.QParamSpecSys.Machine.DecoderInputTime', 'decoder-input-time.log', 9),
+    ('FormalRV.QParamSpecSys.CallExecution.LifetimeSelectionReturn', 'lifetime-selection-return.log', 4),
     ('FormalRV.Examples.GE2021Const.Resource', 'ge2021-const-selected.log', 20),
     ('FormalRV.Examples.GE2021Const.CertificateRegression', 'ge2021-const-regression.log', 34),
 ]

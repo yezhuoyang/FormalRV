@@ -1,5 +1,5 @@
 import FormalRV.Examples.CompilerExport.LoopGap
-import FormalRV.Compile.TargetComposition
+import FormalRV.Compile.Target.TargetComposition
 
 /-! Uniform decoding and constructed replay for the actual retained OCaml loop artifact.
 The cursor history is computed from the loop pitch, rather than supplied by a caller. -/

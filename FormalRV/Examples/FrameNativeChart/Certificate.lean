@@ -1,5 +1,5 @@
-import FormalRV.Compile.SystemFrameChart
-import FormalRV.Compile.SystemFrameLocalChart
+import FormalRV.Compile.System.Physical.SystemFrameChart
+import FormalRV.Compile.System.Physical.SystemFrameLocalChart
 import FormalRV.Examples.FrameExecution.Spectators
 
 /-! Full conditional-frame execution in two native caller layouts. Local quantum proofs are

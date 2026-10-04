@@ -1,6 +1,6 @@
-import FormalRV.Compile.LoopReservation
-import FormalRV.Compile.ArtifactRead
-import FormalRV.Compile.ArtifactText
+import FormalRV.Compile.Lowering.Loops.LoopReservation
+import FormalRV.Compile.Artifact.ArtifactRead
+import FormalRV.Compile.Artifact.ArtifactText
 
 /-! The actual public QEC input that previously reserved only one trip because of its name.
 Native regression tests compile this saved syntax through both public AST and text paths. -/

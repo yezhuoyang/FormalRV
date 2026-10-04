@@ -1,5 +1,5 @@
 import FormalRV.Examples.IdleMaintenance.AtomicDecode
-import FormalRV.QParamSpecSys.ProgramResourceBounds
+import FormalRV.QParamSpecSys.Certificate.ProgramResourceBounds
 
 namespace FormalRV.Examples.IdleMaintenance.AtomicDecodeOptimal
 open FormalRV.QParamSpecSys FormalRV.System.SysProg

@@ -1,6 +1,6 @@
 import FormalRV.Examples.RecordScheduling.Resources
-import FormalRV.QParamSpecSys.RecordChannelPrimitives
-import FormalRV.Compile.SystemConsumer
+import FormalRV.QParamSpecSys.Instrument.RecordChannelPrimitives
+import FormalRV.Compile.System.Protocol.SystemConsumer
 
 /-! A complete seven-operation fixture, retaining both measurement records and the conditional
 frame. The noiseless decoder service preserves the already recorded bit; its latency and

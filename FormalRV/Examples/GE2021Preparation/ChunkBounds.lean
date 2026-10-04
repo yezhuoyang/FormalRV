@@ -1,7 +1,7 @@
 import FormalRV.Examples.GE2021Preparation.ChunkInputs
-import FormalRV.QParamSpecSys.OperationListFold
-import FormalRV.QParamSpecSys.ReleaseQubitFloor
-import FormalRV.QParamSpecSys.DeclaredLowerBounds
+import FormalRV.QParamSpecSys.LowerBounds.OperationListFold
+import FormalRV.QParamSpecSys.LowerBounds.ReleaseQubitFloor
+import FormalRV.QParamSpecSys.Commands.DeclaredLowerBounds
 
 /-! Both authored bounds on the small text inputs, with explicit admitted witnesses.
 The 3-qubit/us input attains its schedule-independent time floor. Doubling preparation

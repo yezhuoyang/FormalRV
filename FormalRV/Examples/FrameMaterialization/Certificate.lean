@@ -1,7 +1,7 @@
-import FormalRV.Compile.SystemFrameNativeWord
-import FormalRV.Compile.ArtifactText
-import FormalRV.Compile.ArtifactReflection
-import FormalRV.QParamSpecSys.ResourceCertificateCommand
+import FormalRV.Compile.System.Physical.SystemFrameNativeWord
+import FormalRV.Compile.Artifact.ArtifactText
+import FormalRV.Compile.Artifact.ArtifactReflection
+import FormalRV.QParamSpecSys.Commands.ResourceCertificateCommand
 
 /-! Actual QEC exports with a caller loop and a parameterized callee loop. The caller's `k`
 is evaluated before binding the callee's `k`. Native expansion and complete primitive success

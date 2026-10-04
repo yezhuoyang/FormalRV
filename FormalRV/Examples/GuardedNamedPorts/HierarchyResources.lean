@@ -1,5 +1,5 @@
 import FormalRV.Examples.GuardedNamedPorts.Hierarchy
-import FormalRV.QParamSpecSys.GuardedHierarchyPlanning
+import FormalRV.QParamSpecSys.Guarded.GuardedHierarchyPlanning
 
 /-! Complete recursive source boundaries accompany the same physical upper/lower certificate.
 Local child proofs are imported; these joining rules do not replay their implementations.

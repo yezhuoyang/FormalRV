@@ -1,7 +1,7 @@
 import FormalRV.Examples.SplitBinding.split1000
-import FormalRV.Compile.SystemPrimitiveChannels
-import FormalRV.Compile.SystemArenaPrimitive
-import FormalRV.QParamSpecSys.ChannelSchedule
+import FormalRV.Compile.System.Physical.SystemPrimitiveChannels
+import FormalRV.Compile.System.Physical.SystemArenaPrimitive
+import FormalRV.QParamSpecSys.Instrument.ChannelSchedule
 
 /-!
 The two seam-check bodies in the actual optimized split example. The scheduler starts the

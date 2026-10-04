@@ -42,7 +42,7 @@
 import FormalRV.QParamPPM.MeasureResetCore
 import FormalRV.QParamPPM.LadderConjugation
 import FormalRV.QParamPPM.QuarterRotGeneral
-import FormalRV.QParamSpecPPM.CleanLowering
+import FormalRV.QParamSpecPPM.Semantics.CleanLowering
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

@@ -1,6 +1,6 @@
 import FormalRV.Examples.CompilerExport.PreparationRebindControls
-import FormalRV.Compile.PreparationDeliveryLayout
-import FormalRV.Compile.FastCodeEncoder
+import FormalRV.Compile.Preparation.PreparationDeliveryLayout
+import FormalRV.Compile.Code.FastCodeEncoder
 
 /-! The actual delivery services select the emitted virtual block and its checked encoder. -/
 

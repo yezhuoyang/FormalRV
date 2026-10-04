@@ -1,8 +1,8 @@
 {
-  "FormalRV.QParamSpecSys.OperandSuffix": "compiler/_scratch/resource-review/operand-suffix.log",
-  "FormalRV.QParamSpecSys.RegisterOffsetEquations": "compiler/_scratch/resource-review/register-offset-equations.log",
-  "FormalRV.QParamSpecSys.MaterializedClock": "compiler/_scratch/resource-review/materialized-clock.log",
-  "FormalRV.QParamSpecSys.PublicProtocolNormalization": "compiler/_scratch/resource-review/public-protocol-normalization.log",
+  "FormalRV.QParamSpecSys.Normalization.OperandSuffix": "compiler/_scratch/resource-review/operand-suffix.log",
+  "FormalRV.QParamSpecSys.Normalization.RegisterOffsetEquations": "compiler/_scratch/resource-review/register-offset-equations.log",
+  "FormalRV.QParamSpecSys.SourceAssembly.MaterializedClock": "compiler/_scratch/resource-review/materialized-clock.log",
+  "FormalRV.QParamSpecSys.Public.PublicProtocolNormalization": "compiler/_scratch/resource-review/public-protocol-normalization.log",
   "FormalRV.Examples.GE2021PreparationShared.RelocatedSource": "compiler/_scratch/resource-review/relocated-source.log",
   "FormalRV.Examples.GE2021PreparationShared.PlacementRelocation": "compiler/_scratch/resource-review/placement-relocation.log",
   "FormalRV.Examples.GE2021PreparationShared.RelocatedOperations": "compiler/_scratch/resource-review/relocated-operations.log",

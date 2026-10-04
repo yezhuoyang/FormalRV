@@ -1,5 +1,5 @@
 import FormalRV.Compile.Passes.SurgeryTemplate
-import FormalRV.Compile.AddressedPauliMatrix
+import FormalRV.Compile.Code.AddressedPauliMatrix
 
 /-!
 # The declared code, in the stabilizer formalism, as a `Model`

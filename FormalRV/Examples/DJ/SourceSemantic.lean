@@ -1,7 +1,7 @@
 import FormalRV.Examples.DJ.Proof
 import FormalRV.Examples.Primer.NparHClean
-import FormalRV.QParamSpecPPM.ApproximateObligation
-import FormalRV.QParamSpecPPM.ResourceCommutation
+import FormalRV.QParamSpecPPM.Semantics.ApproximateObligation
+import FormalRV.QParamSpecPPM.Capsules.ResourceCommutation
 
 /-!
 The source side of the complete DJ compilation proof. These are wrappers around the

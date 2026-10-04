@@ -1,5 +1,5 @@
-import FormalRV.Compile.CompiledLoopRecords
-import FormalRV.Compile.LoopBodySlots
+import FormalRV.Compile.Lowering.Loops.CompiledLoopRecords
+import FormalRV.Compile.Lowering.Loops.LoopBodySlots
 import FormalRV.Examples.CompilerExport.LoopRecordReentry
 
 /-! Construct all iterations of the actual MixedLoopRecords producer, including its imported

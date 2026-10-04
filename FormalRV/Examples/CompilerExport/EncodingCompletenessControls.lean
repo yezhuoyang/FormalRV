@@ -1,4 +1,4 @@
-import FormalRV.Compile.EncodingCompleteness
+import FormalRV.Compile.Code.EncodingCompleteness
 import FormalRV.Examples.CompilerExport.CodeRankControls
 
 /-! Small complete encoders and a strict invariant subspace that the completeness check refuses. -/

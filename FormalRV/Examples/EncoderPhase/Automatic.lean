@@ -1,5 +1,5 @@
 import FormalRV.Examples.EncoderPhase.Resources
-import FormalRV.Compile.PreparationRegion
+import FormalRV.Compile.System.Physical.PreparationRegion
 
 /-! Reconstruction consumes each complete actual listing; no gate or maintenance indices are
 supplied. Quantum conclusions concern the reconstructed local circuit. Full physical replay,

@@ -1,7 +1,7 @@
 import FormalRV.Examples.GE2021Readout.MaintenanceExpansion
 import FormalRV.Examples.GE2021Readout.MaintenanceIterations
 import FormalRV.Examples.GE2021Round.RepetitionSource
-import FormalRV.QParamSpecSys.FrameArithmetic
+import FormalRV.QParamSpecSys.Normalization.FrameArithmetic
 
 /-! Identify the actual compiled maintenance loop with the saved execution family. This
 connects source arithmetic, nested clocks and fresh register frames without expanding a loop. -/

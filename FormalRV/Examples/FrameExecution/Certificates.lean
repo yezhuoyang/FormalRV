@@ -1,7 +1,7 @@
-import FormalRV.Compile.SystemFrameExecution
-import FormalRV.Compile.ArtifactText
-import FormalRV.Compile.ArtifactReflection
-import FormalRV.QParamSpecSys.ResourceCertificateCommand
+import FormalRV.Compile.System.Physical.SystemFrameExecution
+import FormalRV.Compile.Artifact.ArtifactText
+import FormalRV.Compile.Artifact.ArtifactReflection
+import FormalRV.QParamSpecSys.Commands.ResourceCertificateCommand
 
 /-! Actual OCaml QEC-to-system exports, complete successful quantum executions, and separate
 machine resource certificates. The local frame proofs use the declared source code rows. -/

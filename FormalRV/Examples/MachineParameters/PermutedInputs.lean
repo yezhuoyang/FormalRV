@@ -1,5 +1,5 @@
 import FormalRV.Examples.MachineParameters.PassiveSuffix
-import FormalRV.QParamSpecSys.LifetimePermutedInputs
+import FormalRV.QParamSpecSys.CallLeases.LifetimePermutedInputs
 
 /-! Exact input-order transport on a parsed measurement prefix, plus private preparation with
 two retained caller leases. These are memory-region proofs, not permission to return before

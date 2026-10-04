@@ -1,5 +1,5 @@
 import FormalRV.Examples.GE2021PreparationShared.Images
-import FormalRV.QParamSpecSys.OperationListChecks
+import FormalRV.QParamSpecSys.Certificate.OperationListChecks
 
 /-! Static admission of the actual helper remains separate from execution transport.
 This checks physical registers, opcode arities and explicit release syntax; legacy implicit

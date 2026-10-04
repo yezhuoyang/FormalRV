@@ -1,7 +1,7 @@
 import FormalRV.Examples.CallStorage.IdentityContractProofs
-import FormalRV.QParamSpecSys.CallContractAssembly
-import FormalRV.QParamSpecSys.SourceScheduleBounds
-import FormalRV.QParamSpecSys.PersistentFootprint
+import FormalRV.QParamSpecSys.CallContracts.CallContractAssembly
+import FormalRV.QParamSpecSys.LowerBounds.SourceScheduleBounds
+import FormalRV.QParamSpecSys.LowerBounds.PersistentFootprint
 
 /-! Reconstruct a complete loop caller from two instances of one proved local implementation.
 The target callee lifetime and opaque-memory checkers are not run by this construction.

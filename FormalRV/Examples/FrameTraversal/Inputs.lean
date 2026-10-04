@@ -1,4 +1,4 @@
-import FormalRV.Compile.FrameTraversal
+import FormalRV.Compile.System.Physical.FrameTraversal
 import FormalRV.Examples.PublicCalls.Resources
 
 namespace FormalRV.Examples.FrameTraversal

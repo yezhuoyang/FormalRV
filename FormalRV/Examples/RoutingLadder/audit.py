@@ -19,7 +19,7 @@ from ftq_vm.sysprog import execute, parse_source, VMError
 def main():
     inputs = ProofInputs(ROOT)
     for module, logfile in [
-        ('FormalRV.QParamSpecSys.RoutingLadder', 'routing-lemma.log'),
+        ('FormalRV.QParamSpecSys.Machine.RoutingLadder', 'routing-lemma.log'),
         ('FormalRV.Examples.RoutingLadder.Resource', 'routing-resource.log'),
         ('FormalRV.Examples.SharedMaintenance.Resource', 'shared-maintenance-resource.log'),
     ]:

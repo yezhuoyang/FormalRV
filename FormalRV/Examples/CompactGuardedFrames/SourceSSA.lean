@@ -1,6 +1,6 @@
-import FormalRV.QParamSpecSys.PotentialInventoryAssembly
-import FormalRV.QParamSpecSys.ResourceCertificateCommand
-import FormalRV.Compile.SystemWrapperScope
+import FormalRV.QParamSpecSys.Instrument.PotentialInventoryAssembly
+import FormalRV.QParamSpecSys.Commands.ResourceCertificateCommand
+import FormalRV.Compile.System.Protocol.SystemWrapperScope
 
 /-! The actual compact compiler outputs retain symbolic call arguments and fresh per-trip
 ancilla/record frames. One local history proof supplies SSA for every count and guard path.

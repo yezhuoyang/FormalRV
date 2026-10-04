@@ -1,4 +1,4 @@
-import FormalRV.Compile.NativePlanAllocation
+import FormalRV.Compile.NativePlan.NativePlanAllocation
 
 /-! Regression for Lookup's repeated recursive resource summaries. `summary` is left
 arbitrary, so acceptance covers all parameter values and table interpretations. -/

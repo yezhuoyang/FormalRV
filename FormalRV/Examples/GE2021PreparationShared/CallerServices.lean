@@ -1,5 +1,5 @@
 import FormalRV.Examples.GE2021PreparationShared.CallerSource
-import FormalRV.QParamSpecSys.SourceReservationProjection
+import FormalRV.QParamSpecSys.SourceAssembly.SourceReservationProjection
 
 /-! All caller service axes are admitted from six compact reservations. The same
 proof binds the saved child service certificates to the actual parsed caller. -/

@@ -1,4 +1,4 @@
-import FormalRV.Compile.RelocatedSurgerySyntax
+import FormalRV.Compile.Lowering.Scoped.RelocatedSurgerySyntax
 import FormalRV.Examples.CompilerExport.ProgramRelocationFixture
 import FormalRV.Examples.CompilerExport.OriginAllocationContext
 

@@ -1,5 +1,5 @@
 import FormalRV.Examples.DJ.OracleLocality
-import FormalRV.QParamSpecPPM.RegionComposition
+import FormalRV.QParamSpecPPM.Regions.RegionComposition
 
 /-! The locally certified DJ oracle as a reusable interval-resource capsule. Its source
 register may include quantum data and embedded output records; every retained subset below

@@ -1,4 +1,4 @@
-import FormalRV.Compile.CodeRankAddressed
+import FormalRV.Compile.Code.CodeRankAddressed
 import FormalRV.Examples.CompilerExport.CodeRankControls
 
 /-! Distinct-block rank controls distinguish three logical factors from two parent blocks. -/

@@ -1,4 +1,4 @@
-import FormalRV.QParamSpecSys.DeclaredLowerBounds
+import FormalRV.QParamSpecSys.Commands.DeclaredLowerBounds
 
 /-! A complete concrete upper certificate and a schedule-independent causal lower
 certificate read the same named specification in the same SysProg file.

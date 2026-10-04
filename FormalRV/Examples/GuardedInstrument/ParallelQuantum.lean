@@ -1,5 +1,5 @@
 import FormalRV.Examples.GuardedInstrument.ParallelCalls
-import FormalRV.QParamSpecSys.SystemGuardLocality
+import FormalRV.QParamSpecSys.Instrument.SystemGuardLocality
 
 /-! Exact quantum/control equivalence of the parsed opaque-call source and its interleaved
 physical text. The only nontrivial swap moves a c[0]-guarded H on data[0] past measurement of

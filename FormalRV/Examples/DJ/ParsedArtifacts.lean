@@ -1,5 +1,5 @@
 import FormalRV.QParamSpec.FromProg
-import FormalRV.QParamSpecPPM.FromQppm
+import FormalRV.QParamSpecPPM.Surface.FromQppm
 
 /-!
 The parsed DJ source and target, independent of any compiler-correctness claim. Keeping their

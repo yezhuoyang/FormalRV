@@ -1,6 +1,6 @@
 import FormalRV.Examples.GE2021PreparationShared.PreparationOwnership
 import FormalRV.Examples.GE2021PreparationShared.WholeWitness
-import FormalRV.QParamSpecSys.MaterializeScopeExtension
+import FormalRV.QParamSpecSys.SourceAssembly.MaterializeScopeExtension
 
 /-! Canonical whole-call ownership admission for the parsed preparation, at its
 actual witness. Interval rules hide private footprints at every extraction call. -/

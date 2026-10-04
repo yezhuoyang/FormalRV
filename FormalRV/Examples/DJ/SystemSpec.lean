@@ -1,4 +1,4 @@
-import FormalRV.QParamSpecSys.AuthoredResourceSpec
+import FormalRV.QParamSpecSys.Certificate.AuthoredResourceSpec
 
 /-!
 Machine, gadget and program declarations in the existing DJ system artifact. All budgets are

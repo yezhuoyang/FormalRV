@@ -1,4 +1,4 @@
-import FormalRV.Compile.ConstructedTraversal
+import FormalRV.Compile.FileCertificate.ConstructedTraversal
 import FormalRV.Examples.CompilerExport.AllFixtures
 import FormalRV.Examples.CompilerExport.ParametricFixtures
 import FormalRV.Examples.CompilerExport.GuardCompositionFixtures

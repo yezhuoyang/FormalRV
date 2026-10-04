@@ -1,4 +1,4 @@
-import FormalRV.QParamSpecSys.ResourceCertificateCommand
+import FormalRV.QParamSpecSys.Commands.ResourceCertificateCommand
 
 /-! Complete resource certificates for the same small text inputs audited by ftq_vm.
 Each preparation lasts 400 ns and reserves ceil(1000/400) = 3 qubits/us. The final release

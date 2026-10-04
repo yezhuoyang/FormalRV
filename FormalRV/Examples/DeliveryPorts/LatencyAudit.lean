@@ -1,5 +1,5 @@
 import FormalRV.Examples.DeliveryPorts.Resources
-import FormalRV.QParamSpecSys.FactoryAdmission
+import FormalRV.QParamSpecSys.Certificate.FactoryAdmission
 
 /-! Reuse actual compiler-emitted Steane T and CCZ files and their authored contracts.
 Only the machine hold is corrupted; output ports, workspace and factory contracts stay fixed. -/

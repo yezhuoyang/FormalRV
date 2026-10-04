@@ -1,5 +1,5 @@
 import FormalRV.Examples.GE2021PreparationShared.EncoderInput
-import FormalRV.QParamSpecSys.ProtocolAssembly
+import FormalRV.QParamSpecSys.Decode.ProtocolAssembly
 
 /-! Save the canonical encoder routing proof independently of caller assembly. -/
 namespace FormalRV.Examples.GE2021PreparationShared.EncoderProtocol

@@ -1,6 +1,6 @@
 import FormalRV.Examples.PublicGadgetInterface.Checks
-import FormalRV.QParamSpecSys.PublicGadgetContract
-import FormalRV.QParamSpecSys.PrimitiveServiceGroups
+import FormalRV.QParamSpecSys.Public.PublicGadgetContract
+import FormalRV.QParamSpecSys.SourceAssembly.PrimitiveServiceGroups
 
 /-! A source-bound public call certificate. The public memory, complete six-axis service
 profile, and protocol theorem are all mandatory. Caller assembly invokes no local checker. -/

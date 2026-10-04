@@ -1,6 +1,6 @@
-import FormalRV.Compile.SymbolicLoopRecords
-import FormalRV.Compile.FileFuel
-import FormalRV.Compile.SourceIndex
+import FormalRV.Compile.Lowering.Records.SymbolicLoopRecords
+import FormalRV.Compile.FileCertificate.FileFuel
+import FormalRV.Compile.Source.SourceIndex
 import FormalRV.Examples.CompilerExport.AffineLoopRecordsFixture
 
 /-! Actual OCaml export of strided producer/consumer loops with a nonzero lower bound.

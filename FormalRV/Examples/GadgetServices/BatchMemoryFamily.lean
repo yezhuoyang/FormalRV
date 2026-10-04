@@ -1,4 +1,4 @@
-import FormalRV.QParamSpecSys.CallMemoryIterations
+import FormalRV.QParamSpecSys.CallMemory.CallMemoryIterations
 import FormalRV.Examples.GadgetServices.QuantifiedNested
 
 /-! Uniform opaque-memory execution for the allocation / pulse / release batch.

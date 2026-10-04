@@ -1,4 +1,4 @@
-import FormalRV.QParamSpecSys.ResourceCertificateCommand
+import FormalRV.QParamSpecSys.Commands.ResourceCertificateCommand
 
 /-! A canonical full resource certificate for the 194-instruction residency control. -/
 namespace FormalRV.Examples.ScalableLifetimeSelection.ResidentInput

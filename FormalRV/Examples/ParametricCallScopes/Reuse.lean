@@ -1,5 +1,5 @@
 import FormalRV.Examples.ParametricCallScopes.Certificate
-import FormalRV.QParamSpecSys.ParametricCallRegistry
+import FormalRV.QParamSpecSys.Parametric.ParametricCallRegistry
 
 /-! A complete nested call is stored once and reused without opening its loops or children.
 Changing actual parameters or the active caller stack does not match the saved key.

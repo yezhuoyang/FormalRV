@@ -1,6 +1,6 @@
 import FormalRV.Examples.ScalableResourceBounds.PermutedDecoderBand
-import FormalRV.QParamSpecSys.RegisterOffset
-import FormalRV.QParamSpecSys.IdentityServices
+import FormalRV.QParamSpecSys.Relocation.RegisterOffset
+import FormalRV.QParamSpecSys.Services.IdentityServices
 
 /-! Boundary controls for the universal register-frame rule, plus reuse of an admitted
 measurement/decoder program. Each shifted caller must still supply its actual input state. -/

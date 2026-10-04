@@ -1,4 +1,4 @@
-import FormalRV.QParamSpecSys.ResourceReflection
+import FormalRV.QParamSpecSys.Certificate.ResourceReflection
 
 /-! Generated candidate data, not a proof. Work.lean checks every local value
 against the exact source-linked operations using the canonical Lean resource model. -/

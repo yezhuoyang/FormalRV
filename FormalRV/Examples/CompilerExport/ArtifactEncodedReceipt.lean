@@ -1,7 +1,7 @@
 import FormalRV.Examples.CompilerExport.ArtifactEncodedRead
-import FormalRV.Compile.DecodedArtifact
-import FormalRV.Compile.ExecutionObservation
-import FormalRV.Compile.CanonicalDecodedArtifact
+import FormalRV.Compile.FileCertificate.DecodedArtifact
+import FormalRV.Compile.Execution.ExecutionObservation
+import FormalRV.Compile.FileCertificate.CanonicalDecodedArtifact
 
 /-!
 The accepted artifact pair is independently decoded inside Lean, retaining its parameter loop.

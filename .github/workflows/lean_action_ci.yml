@@ -104,8 +104,8 @@ jobs:
         env:
           LEAN_NUM_THREADS: 2
         run: |
-          lake build FormalRV.QParamSpecSys.MachineUnitsTests FormalRV.QParamSpecSys.AuthoredResourceSpec
-          lake build FormalRV.QParamSpecSys.NamedResourceSpecTests
+          lake build FormalRV.QParamSpecSys.Tests.MachineUnitsTests FormalRV.QParamSpecSys.Certificate.AuthoredResourceSpec
+          lake build FormalRV.QParamSpecSys.Tests.NamedResourceSpecTests
           lake env lean --run scripts/CheckExampleSysSpecs.lean
       # THE `.prog` FILES ARE THE AUTHORITATIVE TEXT OF THE FIVE PARAMETRIC PROGRAMS, and this
       # is the step that makes that true rather than aspirational: it re-checks that each file
@@ -165,17 +165,17 @@ jobs:
       # does not invalidate an olean, so `lake build` reported it green against a corpus its guards
       # had never been re-run on.
       - name: .sysprog schedule/tightness laws (cache-proof)
-        run: lake env lean FormalRV/QParamSpecSys/Laws.lean
+        run: lake env lean FormalRV/QParamSpecSys/Core/Laws.lean
       # ★ The LOWER-BOUND meta-theorems: EVERY feasible schedule satisfies the critical-path and
       # area bounds, so `isProvablyOptimal` is a claim about schedules that DO NOT EXIST rather than
       # a coincidence between two computations.  41 `#verify_clean` acceptances, 0 rejections.
       - name: .sysprog lower-bound meta-theorems (cache-proof)
-        run: lake env lean FormalRV/QParamSpecSys/BoundsProofs.lean
+        run: lake env lean FormalRV/QParamSpecSys/Core/BoundsProofs.lean
       - name: Compiled ZZ program upper and lower resource bounds (cache-proof)
         env:
           LEAN_NUM_THREADS: 2
         run: |
-          lake build FormalRV.QParamSpecSys.ResourceReflection FormalRV.QParamSpecSys.PoolRealization
+          lake build FormalRV.QParamSpecSys.Certificate.ResourceReflection FormalRV.QParamSpecSys.Certificate.PoolRealization
           mkdir -p .lake/build/lib/lean/FormalRV/Examples/QParamPPM
           lake env lean -o .lake/build/lib/lean/FormalRV/Examples/QParamPPM/ZZResourceCertificate.olean FormalRV/Examples/QParamPPM/ZZResourceCertificate.lean
           lake env lean FormalRV/Examples/QParamPPM/ZZPoolCertificate.lean
@@ -183,7 +183,7 @@ jobs:
         env:
           LEAN_NUM_THREADS: 2
         run: |
-          lake build FormalRV.QParamSpecSys.ResourceCertificateCommand FormalRV.Compile.SystemConsumer FormalRV.Compile.ArtifactRead FormalRV.Compile.ArtifactText FormalRV.QParamSpecPPM.FromQppm
+          lake build FormalRV.QParamSpecSys.Commands.ResourceCertificateCommand FormalRV.Compile.System.Protocol.SystemConsumer FormalRV.Compile.Artifact.ArtifactRead FormalRV.Compile.Artifact.ArtifactText FormalRV.QParamSpecPPM.Surface.FromQppm
           mkdir -p .lake/build/lib/lean/FormalRV/Examples/SystemResources
           for example in Pauli PauliSeq PauliLoop PauliCond PauliCall Readout LoopMerge GadgetLoop; do
             lake env lean -o .lake/build/lib/lean/FormalRV/Examples/SystemResources/$example.olean FormalRV/Examples/SystemResources/$example.lean

@@ -1,7 +1,7 @@
 import FormalRV.Examples.GE2021Readout.CallerSurgery
 import FormalRV.Examples.GE2021Readout.ClosedIterationResources
-import FormalRV.QParamSpecSys.SequentialServiceContract
-import FormalRV.QParamSpecSys.NormalizedServiceContract
+import FormalRV.QParamSpecSys.Services.SequentialServiceContract
+import FormalRV.QParamSpecSys.Normalization.NormalizedServiceContract
 
 /-! Service contracts for each actual caller phase. Saved extraction and maintenance contracts
 remain opaque. Register relocation and lexical normalization reuse their proofs unchanged. -/

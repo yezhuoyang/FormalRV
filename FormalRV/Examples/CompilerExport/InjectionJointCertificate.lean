@@ -1,5 +1,5 @@
-import FormalRV.Compile.SystemCheckAddressing
-import FormalRV.Compile.SystemAddressedSurgery
+import FormalRV.Compile.System.Protocol.SystemCheckAddressing
+import FormalRV.Compile.System.Protocol.SystemAddressedSurgery
 import FormalRV.Examples.CompilerExport.InjectionJointReadback
 
 /-!

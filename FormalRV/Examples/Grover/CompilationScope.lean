@@ -1,5 +1,5 @@
 import FormalRV.Examples.Grover.ScopedArtifact
-import FormalRV.QParamSpecPPM.UniformAllocation
+import FormalRV.QParamSpecPPM.Allocator.UniformAllocation
 
 /-! Pure parameter-scope checking for the actual allocated Grover target. Keeping
 this computation separate avoids importing algorithmic and channel proof modules. -/

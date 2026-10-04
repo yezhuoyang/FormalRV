@@ -1,9 +1,9 @@
-import FormalRV.QParamSpecSys.ResourceCertificateCommand
-import FormalRV.QParamSpecSys.PotentialInventoryAssembly
-import FormalRV.QParamSpecSys.DeclaredOperationLowerBounds
-import FormalRV.QParamSpecSys.WholeTraceSSA
-import FormalRV.Compile.SystemWrapperScope
-import FormalRV.Compile.SystemPhysicalSuccess
+import FormalRV.QParamSpecSys.Commands.ResourceCertificateCommand
+import FormalRV.QParamSpecSys.Instrument.PotentialInventoryAssembly
+import FormalRV.QParamSpecSys.Commands.DeclaredOperationLowerBounds
+import FormalRV.QParamSpecSys.SSA.WholeTraceSSA
+import FormalRV.Compile.System.Protocol.SystemWrapperScope
+import FormalRV.Compile.System.Physical.SystemPhysicalSuccess
 
 /-! Independent finite audits of four actual guarded compiler outputs. Every syntactic guard
 path has its own strict resource execution; the all-taken inventory supplies SSA only.

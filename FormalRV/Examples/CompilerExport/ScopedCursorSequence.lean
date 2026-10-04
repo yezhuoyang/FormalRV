@@ -1,5 +1,5 @@
-import FormalRV.Compile.ScopedPreparationReplay
-import FormalRV.Compile.SourceScope
+import FormalRV.Compile.Lowering.Scoped.ScopedPreparationReplay
+import FormalRV.Compile.Source.SourceScope
 import FormalRV.Examples.CompilerExport.AllFixtures
 
 /-! The saved CCZ-port example is compiled as one sequence. All three relocated prepared

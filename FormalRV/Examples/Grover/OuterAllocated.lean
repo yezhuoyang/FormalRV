@@ -1,7 +1,7 @@
 import FormalRV.Examples.Grover.ProgramLayout
 import FormalRV.Examples.DJ.ProgramAllocated
-import FormalRV.QParamSpecPPM.AllocatedBranches
-import FormalRV.QParamSpecPPM.AllocatedLoops
+import FormalRV.QParamSpecPPM.Allocator.AllocatedBranches
+import FormalRV.QParamSpecPPM.Allocator.AllocatedLoops
 
 /-! Allocation of Grover's surrounding H, frame and readout loops. All cursor expressions
 are the actual allocator's expressions; in particular even a zero-width loop retains its

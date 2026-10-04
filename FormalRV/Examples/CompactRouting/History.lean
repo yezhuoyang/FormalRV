@@ -1,4 +1,4 @@
-import FormalRV.QParamSpecSys.DeclaredLowerBounds
+import FormalRV.QParamSpecSys.Commands.DeclaredLowerBounds
 
 /-! The independent hand-calculated history example retains its earlier 29-qubit peak after
 releasing all 25 ancillas, then running the two mixed gadget iterations on four data qubits.

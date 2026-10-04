@@ -1,8 +1,8 @@
 import FormalRV.Examples.CompactGuardedFrames.Specifications
-import FormalRV.QParamSpecSys.GuardedCallContracts
-import FormalRV.QParamSpecSys.IdentityServices
-import FormalRV.QParamSpecSys.ClockServices
-import FormalRV.QParamSpecSys.ProtocolFrameExecution
+import FormalRV.QParamSpecSys.Guarded.GuardedCallContracts
+import FormalRV.QParamSpecSys.Services.IdentityServices
+import FormalRV.QParamSpecSys.Services.ClockServices
+import FormalRV.QParamSpecSys.Execution.ProtocolFrameExecution
 
 /-! The guarded gadget proves its own complete physical, protocol and service contract.
 The source is the actual compiler output. Identities and epochs remain arbitrary, and the

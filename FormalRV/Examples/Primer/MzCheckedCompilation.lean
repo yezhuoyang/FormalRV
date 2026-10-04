@@ -1,7 +1,7 @@
 import FormalRV.Examples.Primer.MzCompilerCertificate
-import FormalRV.QParamSpecPPM.CheckedCompilation
-import FormalRV.QParamSpecPPM.OutcomeTransfer
-import FormalRV.QParamSpecPPM.SourceRowSurface
+import FormalRV.QParamSpecPPM.CompilationClauses.CheckedCompilation
+import FormalRV.QParamSpecPPM.CompilationClauses.OutcomeTransfer
+import FormalRV.QParamSpecPPM.Surface.SourceRowSurface
 
 /-! The parsed Primer measurement/reset gadget through the full compilation checker.
 The exact source quantum proof is reused. Its optional source outcome proof names the actual

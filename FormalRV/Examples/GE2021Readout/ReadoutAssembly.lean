@@ -1,5 +1,5 @@
 import FormalRV.Examples.GE2021Readout.CallerFinalization
-import FormalRV.QParamSpecSys.SourceSequenceAssembly
+import FormalRV.QParamSpecSys.Materialize.SourceSequenceAssembly
 
 /-! Full source correspondence for the compiled readout. The theorem retains arbitrary
 caller values and arbitrarily many outer iterations. The root specialization uses exactly

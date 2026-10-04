@@ -1,6 +1,6 @@
 import FormalRV.Examples.ScalableResourceBounds.VariableCallDecoder
-import FormalRV.QParamSpecSys.ClosedMixedCallFamily
-import FormalRV.QParamSpecSys.SourceAdmissionAssembly
+import FormalRV.QParamSpecSys.CallMemory.ClosedMixedCallFamily
+import FormalRV.QParamSpecSys.SourceAssembly.SourceAdmissionAssembly
 
 /-! Reuse the general mixed-call memory rule on a family with zero, one and two decoder
 suffixes. The three-call instance is compared with the independently admitted parsed source;

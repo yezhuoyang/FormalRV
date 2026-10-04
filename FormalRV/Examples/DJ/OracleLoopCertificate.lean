@@ -1,5 +1,5 @@
 import FormalRV.Examples.DJ.OracleCompilerCertificate
-import FormalRV.QParamSpecPPM.ResourceCommutation
+import FormalRV.QParamSpecPPM.Capsules.ResourceCommutation
 
 /-! The parametric oracle loop is assembled from local conditional CX certificates.
 The only hypotheses are scalar region bounds; no oracle-channel equation is assumed. -/

@@ -1,6 +1,6 @@
 import FormalRV.Compile.Passes.CertifyM
 import FormalRV.Compile.Passes.CertifyDistinct
-import FormalRV.Compile.AddressedActionComplete
+import FormalRV.Compile.Register.AddressedActionComplete
 
 /-!
 # The declared codes represent every compatible target: a family table

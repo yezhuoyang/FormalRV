@@ -1,5 +1,5 @@
 import FormalRV.Examples.CompactGuardedFrames.CellResources
-import FormalRV.QParamSpecSys.SystemGuardRegistry
+import FormalRV.QParamSpecSys.Instrument.SystemGuardRegistry
 
 /-! The actual gadget's selector is transferred before its whole guarded body. A saved local
 guard plan is reused at every argument scope and epoch, then the original symbolic caller loop

@@ -1,7 +1,7 @@
 import FormalRV.Examples.GE2021Readout.CallerPrimitiveMemory
 import FormalRV.Examples.GE2021Readout.ActiveExtractionMemory
 import FormalRV.Examples.GE2021Readout.MaintenanceMemoryLoop
-import FormalRV.QParamSpecSys.SourcePrimitiveProjection
+import FormalRV.QParamSpecSys.SourceAssembly.SourcePrimitiveProjection
 
 /-! Source-linked memory rules for all phases at every real small-readout caller position.
 The actual heap is passed across each interface. Extraction bodies stay behind their proved

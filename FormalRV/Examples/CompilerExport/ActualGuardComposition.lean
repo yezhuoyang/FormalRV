@@ -1,6 +1,6 @@
 import FormalRV.Examples.CompilerExport.GuardCompositionFixtures
 import FormalRV.Examples.CompilerExport.DynamicGuardedArtifact
-import FormalRV.Compile.CertifiedFuel
+import FormalRV.Compile.FileCertificate.CertifiedFuel
 
 /-! Actual parsed nested guards, rather than a hand-constructed target mutation. -/
 namespace FormalRV.CompilerExportTests.GuardComposition.Nested

@@ -1,5 +1,5 @@
 import FormalRV.Examples.CompilerExport.LoopGapScope
-import FormalRV.Compile.InitialLogicalLayout
+import FormalRV.Compile.Register.InitialLogicalLayout
 
 /-! Whole-file encoded quantum correctness of the actual OCaml loop output for every natural
 trip count. Acceptance, intermediate histories, bounds and layouts are all derived. -/

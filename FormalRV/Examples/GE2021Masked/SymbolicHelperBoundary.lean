@@ -1,5 +1,5 @@
 import FormalRV.Examples.GE2021Masked.HelperBoundary
-import FormalRV.QParamSpecSys.PublicGadgetArguments
+import FormalRV.QParamSpecSys.Public.PublicGadgetArguments
 
 /-! Apply the real caller's extraction contract under arbitrary loop-local expressions.
 Only scalar scope, call-stack freshness and separation of borrowed/private qubits are required

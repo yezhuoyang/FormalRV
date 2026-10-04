@@ -1,4 +1,4 @@
-import FormalRV.Compile.NativePlanLoopWindows
+import FormalRV.Compile.NativePlan.NativePlanLoopWindows
 import FormalRV.Examples.ResourceComposition.Loop
 
 /-! Symbolic resource composition for the actual variable-workspace native loop. The body

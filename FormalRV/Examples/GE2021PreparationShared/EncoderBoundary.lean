@@ -1,6 +1,6 @@
 import FormalRV.Examples.GE2021PreparationShared.EncoderExecution
 import FormalRV.Examples.GE2021PreparationShared.EncoderServices
-import FormalRV.QParamSpecSys.SavedPrimitiveRule
+import FormalRV.QParamSpecSys.CallExecution.SavedPrimitiveRule
 
 /-! One public caller rule for the encoder's already-checked implementation. -/
 namespace FormalRV.Examples.GE2021PreparationShared.EncoderBoundary

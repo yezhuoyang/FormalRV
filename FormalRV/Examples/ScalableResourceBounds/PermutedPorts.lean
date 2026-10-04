@@ -1,5 +1,5 @@
-import FormalRV.QParamSpecSys.PermutedPrimitiveStorage
-import FormalRV.QParamSpecSys.DeclaredOperationLowerBounds
+import FormalRV.QParamSpecSys.CallLeases.PermutedPrimitiveStorage
+import FormalRV.QParamSpecSys.Commands.DeclaredOperationLowerBounds
 
 /-! A complete parsed source with reversed borrowed-port order and released private workspace.
 The new assembler reuses a register-order execution; the canonical checker and VM independently

@@ -1,6 +1,6 @@
 import FormalRV.Examples.CompilerExport.ParameterGap
-import FormalRV.Compile.FileFuel
-import FormalRV.Compile.TargetComposition
+import FormalRV.Compile.FileCertificate.FileFuel
+import FormalRV.Compile.Target.TargetComposition
 import FormalRV.Examples.CompilerExport.ParameterGapFixture
 
 /-! Uniform certification of the actual parameter-branch fixture for every natural parameter.

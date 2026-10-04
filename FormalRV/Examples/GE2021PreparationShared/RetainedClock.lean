@@ -1,7 +1,7 @@
 import FormalRV.Examples.GE2021PreparationShared.RetainedPublic
-import FormalRV.QParamSpecSys.PublicGadgetClock
-import FormalRV.QParamSpecSys.ServiceWorkInterval
-import FormalRV.QParamSpecSys.ClockCompletion
+import FormalRV.QParamSpecSys.Public.PublicGadgetClock
+import FormalRV.QParamSpecSys.LowerBounds.ServiceWorkInterval
+import FormalRV.QParamSpecSys.Composition.ClockCompletion
 
 /-! Reuse the complete returning preparation contract at every entry epoch.
 The implementation remains the exact parsed preparation body with opaque extraction calls.

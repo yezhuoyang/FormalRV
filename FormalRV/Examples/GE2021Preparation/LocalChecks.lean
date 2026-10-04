@@ -1,5 +1,5 @@
 import FormalRV.Examples.GE2021Preparation.LinkedInput
-import FormalRV.QParamSpecSys.OperationListChecks
+import FormalRV.QParamSpecSys.Certificate.OperationListChecks
 
 /-! Export the bounded local source checks independently of subsequent file-level proofs. -/
 namespace FormalRV.Examples.GE2021Preparation.LocalChecks

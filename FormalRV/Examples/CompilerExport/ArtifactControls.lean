@@ -1,8 +1,8 @@
 import FormalRV.Examples.CompilerExport.ArtifactFixtures
-import FormalRV.Compile.CheckedArtifact
-import FormalRV.Compile.ExecutionCertification
-import FormalRV.Compile.ArtifactCertification
-import FormalRV.Compile.ArtifactText
+import FormalRV.Compile.FileCertificate.CheckedArtifact
+import FormalRV.Compile.FileCertificate.ExecutionCertification
+import FormalRV.Compile.FileCertificate.ArtifactCertification
+import FormalRV.Compile.Artifact.ArtifactText
 
 /-!
 Fresh file readbacks for real OCaml parser -> Rules1 -> printer products. The surface association

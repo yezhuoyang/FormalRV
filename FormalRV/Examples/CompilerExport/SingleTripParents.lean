@@ -1,4 +1,4 @@
-import FormalRV.Compile.SingleTripLoop
+import FormalRV.Compile.Lowering.Loops.SingleTripLoop
 import FormalRV.Examples.CompilerExport.ScopedLoopParents
 
 /-! The actual imported-T/fresh-Y source now has a constructed whole-program replay and

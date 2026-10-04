@@ -1,4 +1,4 @@
-import FormalRV.Compile.PublicCall
+import FormalRV.Compile.Lowering.Calls.PublicCall
 
 namespace FormalRV.Examples.PublicCalls
 

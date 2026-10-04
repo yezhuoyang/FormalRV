@@ -1,4 +1,4 @@
-import FormalRV.Compile.LayoutSearch
+import FormalRV.Compile.Register.LayoutSearch
 
 namespace FormalRV.CompilerArtifactTests.LayoutSearchControls
 

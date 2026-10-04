@@ -1,5 +1,5 @@
-import FormalRV.Compile.ConstructedCallHistory
-import FormalRV.Compile.SparseLoweringHistory
+import FormalRV.Compile.Lowering.Calls.ConstructedCallHistory
+import FormalRV.Compile.Lowering.Walk.SparseLoweringHistory
 import FormalRV.Examples.CompilerExport.CallReturnCorrect
 import FormalRV.Examples.CompilerExport.RotationContext
 import FormalRV.Examples.CompilerExport.SparseHierarchy

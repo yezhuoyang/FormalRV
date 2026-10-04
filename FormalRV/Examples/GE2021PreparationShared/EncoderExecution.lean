@@ -1,8 +1,8 @@
 import FormalRV.Examples.GE2021PreparationShared.EncoderLifetime
 import FormalRV.Examples.GE2021PreparationShared.EncoderProtocol
 import FormalRV.Examples.GE2021PreparationShared.PreparationLoopMemory
-import FormalRV.QParamSpecSys.LifetimeSelectionReturn
-import FormalRV.QParamSpecSys.ProtocolAssembly
+import FormalRV.QParamSpecSys.CallExecution.LifetimeSelectionReturn
+import FormalRV.QParamSpecSys.Decode.ProtocolAssembly
 
 /-! Check the encoder implementation once using local lifetime selections. The
 caller composes its ready boundary; maintenance implementations are never opened. -/

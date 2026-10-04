@@ -1,4 +1,4 @@
-import FormalRV.Compile.ScopedSurgeryLowering
+import FormalRV.Compile.Lowering.Scoped.ScopedSurgeryLowering
 import FormalRV.Examples.CompilerExport.RelocatedParents
 
 /-! The actual saved imported-T/local-Y operands arise from depth-preserving source lookup.

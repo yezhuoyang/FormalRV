@@ -1,5 +1,5 @@
 import FormalRV.Examples.CompactGuardedFrames.NamedCaller
-import FormalRV.QParamSpecSys.ClosedCallMemoryFamilies
+import FormalRV.QParamSpecSys.CallLeases.ClosedCallMemoryFamilies
 
 /-! A local two-call parallel frame and its symbolic repetition. The full private slot of
 each call is reserved through return, independently of its guard choice. The four local

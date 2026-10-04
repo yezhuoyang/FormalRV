@@ -44,7 +44,7 @@ let export_scope input output namespace =
       String.sub input 3 (String.length input-3) else input in
   let original=Lowering_plan_export.source_certificate ~namespace ~source_text ~source ~path in
   Artifact_io.write_file output
-    ("import FormalRV.Compile.SourceFormalRenaming\n" ^ original ^
+    ("import FormalRV.Compile.Source.SourceFormalRenaming\n" ^ original ^
      "\nnamespace " ^ namespace ^ "\n\n" ^
      "noncomputable def normalizedSource : FormalRV.QParamQEC.Syntax.SourceFile := " ^
      Lean_export.serialize_source normalized ^ "\n\n" ^
@@ -161,7 +161,7 @@ let () =
    | [_; "--export"; dir] ->
        Artifact_io.write_file (Filename.concat dir "Renamed.sysprog") (Sys_ast.render good);
        Artifact_io.write_file (Filename.concat dir "Before.lean")
-         ("import FormalRV.Compile.QecGlobalCapacity\n\nnamespace FormalRV.Examples.GlobalCapacity.Before\n\n" ^
+         ("import FormalRV.Compile.Admission.QecGlobalCapacity\n\nnamespace FormalRV.Examples.GlobalCapacity.Before\n\n" ^
           "-- The actual R1 bug changes only the unused scalar formal; all other fields coincide.\n" ^
           "def captured : FormalRV.QParamQEC.Syntax.File :=\n  " ^
           Lean_export.serialize_target capture ^

@@ -1,5 +1,5 @@
 import FormalRV.Examples.GE2021Readout.CallerSource
-import FormalRV.QParamSpecSys.InstantiationNormalization
+import FormalRV.QParamSpecSys.Normalization.InstantiationNormalization
 
 /-! Transport the saved allocation/preparation block to any actual caller frame. Its
 quantum workspace is explicit; the caller need not re-run the preparation interpreter. -/

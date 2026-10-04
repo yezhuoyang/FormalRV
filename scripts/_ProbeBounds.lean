@@ -11,7 +11,7 @@
   capacity (no dependence structure beats it);  `LB = max` of the two;  `ach` is what the emitter's
   greedy schedule actually did.  `LB == ach` ⇒ **provably optimal**.
 -/
-import FormalRV.QParamSpecSys.Bounds
+import FormalRV.QParamSpecSys.Core.Bounds
 
 open FormalRV.QParamSys FormalRV.QParamSys.Parser FormalRV.QParamSpecSys
 open FormalRV.System.SysProg

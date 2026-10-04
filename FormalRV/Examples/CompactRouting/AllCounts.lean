@@ -1,8 +1,8 @@
 import FormalRV.Examples.CompactRouting.Finite
 import FormalRV.Examples.OpaqueRouting.Proofs
-import FormalRV.QParamSpecSys.ClosedIterationResources
-import FormalRV.QParamSpecSys.ServiceWorkTransport
-import FormalRV.QParamSpecSys.CompositionalSSA
+import FormalRV.QParamSpecSys.Closed.ClosedIterationResources
+import FormalRV.QParamSpecSys.LowerBounds.ServiceWorkTransport
+import FormalRV.QParamSpecSys.SSA.CompositionalSSA
 
 /-! Machine-sensitive physical upper and lower bounds for every natural loop count.
 One saved iteration supplies its execution proof; the universal construction carries actual

@@ -1,5 +1,5 @@
 import FormalRV.Examples.GE2021Round.LeafInput
-import FormalRV.QParamSpecSys.ProtocolAssembly
+import FormalRV.QParamSpecSys.Decode.ProtocolAssembly
 
 /-! Saved protocol proof of the exact local extraction body. Its pending output records
 are deliberately retained; the enclosing decoder is proved separately in Protocol. -/

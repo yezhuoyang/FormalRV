@@ -1,5 +1,5 @@
 import FormalRV.Examples.CompilerExport.ParametricRotationCertificate
-import FormalRV.Compile.CertifiedFuel
+import FormalRV.Compile.FileCertificate.CertifiedFuel
 
 /-! Exact whole-file execution for the actual exported loop, uniformly in its trip count,
 symbolic exponent, input operator, record store and every sufficient interpreter budget. -/

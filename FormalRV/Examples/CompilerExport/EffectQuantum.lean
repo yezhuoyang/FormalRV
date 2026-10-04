@@ -1,5 +1,5 @@
 import FormalRV.Examples.CompilerExport.EffectContexts
-import FormalRV.Compile.CertifiedFuel
+import FormalRV.Compile.FileCertificate.CertifiedFuel
 
 /-! Whole-file quantum validation for the real effect-analysis regression. The positive file
 prepares a logical Y state, measures c[0], then retains c[0] and that prepared port across a

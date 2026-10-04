@@ -1,6 +1,6 @@
 import FormalRV.Examples.GE2021PreparationShared.WholeOwnership
 import FormalRV.Examples.GE2021PreparationShared.WholeAdmission
-import FormalRV.QParamSpecSys.VMResources
+import FormalRV.QParamSpecSys.Commands.VMResources
 
 /-! All canonical source obligations are discharged together. This is the source
 half of VM admission, not the remaining physical opcode/declaration package. -/

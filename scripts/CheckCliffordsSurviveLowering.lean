@@ -20,10 +20,10 @@
   the checker reads `meas`/`correct`/`magicT`/`magicCCZ`/`stmts`, so the rest pass VACUOUSLY.  The
   overlap is printed per file so an `OK` is never read as covering five keys.
 -/
-import FormalRV.QParamSpecPPM.Spec
+import FormalRV.QParamSpecPPM.Surface.Spec
 import FormalRV.QParamPPM.File
 import FormalRV.Descent.CoherentPPM
-import FormalRV.QParamSpecPPM.SourceSpecs
+import FormalRV.QParamSpecPPM.Surface.SourceSpecs
 import FormalRV.QParamSpec.Core.ProgramSource
 
 open FormalRV.Shor.Program.GateLang

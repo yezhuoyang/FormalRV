@@ -1,8 +1,8 @@
 import FormalRV.Examples.GE2021PreparationShared.StaticSeed
 import FormalRV.Examples.GE2021PreparationShared.PlacementContract
-import FormalRV.QParamSpecSys.BorrowedAncillaAdmission
-import FormalRV.QParamSpecSys.RegisterBoundsTransport
-import FormalRV.QParamSpecSys.ClosedEnvironmentResources
+import FormalRV.QParamSpecSys.Relocation.BorrowedAncillaAdmission
+import FormalRV.QParamSpecSys.Normalization.RegisterBoundsTransport
+import FormalRV.QParamSpecSys.Closed.ClosedEnvironmentResources
 
 /-! Canonical static admission for every relocated extraction, with arbitrary caller
 bindings. Register limits are separate from the simultaneous physical memory bound. -/

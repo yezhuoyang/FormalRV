@@ -1,5 +1,5 @@
 import FormalRV.Examples.GE2021Readout.SurgeryTransport
-import FormalRV.QParamSpecSys.BoundedOpenIterations
+import FormalRV.QParamSpecSys.Closed.BoundedOpenIterations
 
 /-! Compose the 27 surgery rounds from one saved local proof. Ancillas remain borrowed
 throughout; each pair of output records is fresh and remains available to the final decoder. -/

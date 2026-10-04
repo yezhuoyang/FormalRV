@@ -1,5 +1,5 @@
-import FormalRV.Compile.CanonicalSourceExecution
-import FormalRV.Compile.CanonicalPreparationChart
+import FormalRV.Compile.Execution.CanonicalSourceExecution
+import FormalRV.Compile.Register.CanonicalPreparationChart
 
 /-!
 # Wirings: the source register as a view of an extended register

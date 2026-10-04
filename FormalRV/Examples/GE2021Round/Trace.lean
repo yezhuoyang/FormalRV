@@ -1,6 +1,6 @@
 import FormalRV.Examples.GE2021Round.TraceData
-import FormalRV.QParamSpecSys.ChronologicalIdentity
-import FormalRV.QParamSpecSys.LinearMaterialize
+import FormalRV.QParamSpecSys.Materialize.ChronologicalIdentity
+import FormalRV.QParamSpecSys.Materialize.LinearMaterialize
 
 /-! The compiler already emitted chronological starts, including concurrent equal-time
 instructions. Reuse their original occurrence IDs. Checking adjacent times proves the same

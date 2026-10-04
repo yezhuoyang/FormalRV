@@ -1,5 +1,5 @@
 import FormalRV.Examples.LoopFrames.Certificate
-import FormalRV.QParamSpecSys.SystemEventSSA
+import FormalRV.QParamSpecSys.Instrument.SystemEventSSA
 
 /-! Universal historical SSA for the actual OCaml-emitted nested loop, with its optional
 allocation and retirement wrappers. The local contract is on actual scoped runtime events,

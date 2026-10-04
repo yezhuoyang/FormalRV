@@ -1,6 +1,6 @@
-import FormalRV.Compile.SystemMagicPreparation
+import FormalRV.Compile.System.Protocol.SystemMagicPreparation
 import FormalRV.Examples.CompilerExport.InjectionSource
-import FormalRV.QParamSpecSys.HeaderTiming
+import FormalRV.QParamSpecSys.Certificate.HeaderTiming
 
 /-!
 Read back the complete current positive-T injection emitted by public rot_to_ppm, R1 and R2.

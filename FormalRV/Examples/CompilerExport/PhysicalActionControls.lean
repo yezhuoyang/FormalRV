@@ -1,4 +1,4 @@
-import FormalRV.Compile.PhysicalFileCoverage
+import FormalRV.Compile.FileCertificate.PhysicalFileCoverage
 import FormalRV.Examples.CompilerExport.TraversalControls
 import FormalRV.Examples.CompilerExport.GeneralCodeEncoding
 

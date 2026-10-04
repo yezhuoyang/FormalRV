@@ -1,6 +1,6 @@
-import FormalRV.Compile.MaintenanceQuantum
-import FormalRV.Compile.ArtifactReflection
-import FormalRV.Compile.ArtifactText
+import FormalRV.Compile.Extraction.MaintenanceQuantum
+import FormalRV.Compile.Artifact.ArtifactReflection
+import FormalRV.Compile.Artifact.ArtifactText
 import FormalRV.Examples.CompiledMaintenance.Proofs
 
 namespace FormalRV.Examples.CompiledMaintenance.Quantum

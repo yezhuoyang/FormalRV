@@ -1,5 +1,5 @@
 import FormalRV.Examples.GuardedInstrument.NestedServices
-import FormalRV.QParamSpecSys.DeclaredLowerBounds
+import FormalRV.QParamSpecSys.Commands.DeclaredLowerBounds
 
 /-! Quantified physical resource and SSA certificates for the parsed nested guarded program.
 The actual source executor supplies each path; local state/service contracts construct admission.

@@ -1,7 +1,7 @@
-import FormalRV.QParamSpecSys.ChronologicalMerge
-import FormalRV.QParamSpecSys.ComposedSourceResources
-import FormalRV.QParamSpecSys.ExecutionIterations
-import FormalRV.QParamSpecSys.ResourceCertificateCommand
+import FormalRV.QParamSpecSys.Execution.ChronologicalMerge
+import FormalRV.QParamSpecSys.SourceAssembly.ComposedSourceResources
+import FormalRV.QParamSpecSys.Composition.ExecutionIterations
+import FormalRV.QParamSpecSys.Commands.ResourceCertificateCommand
 
 namespace FormalRV.Examples.IdleMaintenance.Composition
 open QParamSpecSys FormalRV.System.SysProg FormalRV.QParamSys.Parser

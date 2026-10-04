@@ -1,6 +1,6 @@
 import FormalRV.Examples.GE2021PreparationShared.PlacementProtocol
-import FormalRV.QParamSpecSys.PublicGadgetContract
-import FormalRV.QParamSpecSys.CallProofOperations
+import FormalRV.QParamSpecSys.Public.PublicGadgetContract
+import FormalRV.QParamSpecSys.CallContracts.CallProofOperations
 
 /-! The complete public extraction boundary in the canonical call-contract type. The
 human-readable declaration, source body, ownership, routing, records and every service axis

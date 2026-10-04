@@ -1,5 +1,5 @@
 import FormalRV.Examples.GE2021PreparationShared.CallerTrace
-import FormalRV.QParamSpecSys.OperandNormalizationAdmission
+import FormalRV.QParamSpecSys.Normalization.OperandNormalizationAdmission
 
 /-! Reuse static instruction and factory admission across register relocation, time
 translation and source normalization. The same fixed machine supplies all durations. -/

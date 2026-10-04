@@ -1,6 +1,6 @@
-import FormalRV.QParamSpecPPM.CZCompilerCertificate
-import FormalRV.QParamSpecPPM.CXCompilerResources
-import FormalRV.QParamSpecPPM.NamedCXAllocation
+import FormalRV.QParamSpecPPM.PrimitiveRuns.CZCompilerCertificate
+import FormalRV.QParamSpecPPM.Capsules.CXCompilerResources
+import FormalRV.QParamSpecPPM.AllocatorTransport.NamedCXAllocation
 
 /-! Concrete finite resource obligations for the CZ run used by both branches of Grover's
 mcz gadget. This reuses the existing three-quarter allocator and region discipline. -/

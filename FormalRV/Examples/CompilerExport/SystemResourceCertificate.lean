@@ -1,4 +1,4 @@
-import FormalRV.QParamSpecSys.VerifiedResources
+import FormalRV.QParamSpecSys.Certificate.VerifiedResources
 
 /-!
 Resource certificate for a file emitted by the actual OCaml R2 instruction builders.

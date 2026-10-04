@@ -1,6 +1,6 @@
-import FormalRV.QParamSpecSys.ResourceCertificateCommand
-import FormalRV.QParamSpecSys.CallServiceContract
-import FormalRV.QParamSpecSys.LifetimeFraming
+import FormalRV.QParamSpecSys.Commands.ResourceCertificateCommand
+import FormalRV.QParamSpecSys.Services.CallServiceContract
+import FormalRV.QParamSpecSys.Execution.LifetimeFraming
 
 namespace FormalRV.Examples.LifetimeFraming
 open QParamSpecSys FormalRV.System.SysProg

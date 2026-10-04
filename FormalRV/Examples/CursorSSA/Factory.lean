@@ -1,4 +1,4 @@
-import FormalRV.QParamSpecSys.CursorSSA
+import FormalRV.QParamSpecSys.SSA.CursorSSA
 import FormalRV.Examples.MixedSystemCalls.Proofs
 
 namespace FormalRV.Examples.CursorSSA.Factory

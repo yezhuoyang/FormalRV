@@ -1,5 +1,5 @@
 import FormalRV.Examples.EncoderPhase.DeclaredOffset
-import FormalRV.Compile.SystemNativeInstrument
+import FormalRV.Compile.System.Physical.SystemNativeInstrument
 
 /-! Complete quantum execution at the declared native addresses of the relocated call.
 The result transports every matrix entry and record, rather than observing only a marginal. -/

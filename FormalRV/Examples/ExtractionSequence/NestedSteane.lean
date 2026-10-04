@@ -1,4 +1,4 @@
-import FormalRV.Compile.ExtractionCertificateCommand
+import FormalRV.Compile.Extraction.ExtractionCertificateCommand
 
 namespace FormalRV.Examples.ExtractionSequence.NestedSteane
 set_option maxRecDepth 100000

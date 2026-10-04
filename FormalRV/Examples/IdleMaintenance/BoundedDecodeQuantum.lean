@@ -1,4 +1,4 @@
-import FormalRV.Compile.MaintenanceQuantum
+import FormalRV.Compile.Extraction.MaintenanceQuantum
 import FormalRV.Examples.CompiledMaintenance.Source
 import FormalRV.Examples.IdleMaintenance.BoundedDecodeScheduled
 

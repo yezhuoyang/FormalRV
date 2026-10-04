@@ -1,8 +1,8 @@
 import FormalRV.Examples.DJ.ProgramModel
 import FormalRV.Examples.DJ.SourceSemantic
 import FormalRV.Examples.DJ.OracleRegion
-import FormalRV.QParamSpecPPM.HRegionCapsules
-import FormalRV.QParamSpecPPM.RegionTransport
+import FormalRV.QParamSpecPPM.Regions.HRegionCapsules
+import FormalRV.QParamSpecPPM.Regions.RegionTransport
 
 /-! The complete parametric DJ target is assembled from proved H, CX and recorded
 readout rules. Its only premises are physical region bounds; every software frame

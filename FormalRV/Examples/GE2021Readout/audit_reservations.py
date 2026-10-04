@@ -17,25 +17,25 @@ def main():
     data = json.loads((HERE / 'inputs.json').read_text(encoding='utf-8'))
     inputs = ProofInputs(ROOT, data)
     logs = {
-        'FormalRV.QParamSpecSys.SourceReservationProjection':
+        'FormalRV.QParamSpecSys.SourceAssembly.SourceReservationProjection':
             'compiler/_scratch/resource-review/source-reservation-projection.log',
         'FormalRV.Examples.GE2021Readout.ReadoutReservations':
             'compiler/_scratch/resource-review/readout-reservations.log',
-        'FormalRV.QParamSpecSys.CallMemoryPeakRules':
+        'FormalRV.QParamSpecSys.CallMemory.CallMemoryPeakRules':
             'compiler/_scratch/resource-review/call-memory-peak-rules.log',
-        'FormalRV.QParamSpecSys.CallMemoryPeakAssembly':
+        'FormalRV.QParamSpecSys.CallLeases.CallMemoryPeakAssembly':
             'compiler/_scratch/resource-review/call-memory-peak-assembly.log',
-        'FormalRV.QParamSpecSys.ClosedCallMemoryPeak':
+        'FormalRV.QParamSpecSys.CallMemory.ClosedCallMemoryPeak':
             'compiler/_scratch/resource-review/closed-call-memory-peak.log',
         'FormalRV.Examples.GE2021Readout.ReadoutReservedPeak':
             'compiler/_scratch/resource-review/readout-reserved-peak.log',
-        'FormalRV.QParamSpecSys.LinearMaterialize':
+        'FormalRV.QParamSpecSys.Materialize.LinearMaterialize':
             'compiler/_scratch/resource-review/linear-materialize.log',
-        'FormalRV.QParamSpecSys.LinearMaterializeTests':
+        'FormalRV.QParamSpecSys.Tests.LinearMaterializeTests':
             'compiler/_scratch/resource-review/linear-materialize-tests.log',
-        'FormalRV.QParamSpecSys.BorrowedExecution':
+        'FormalRV.QParamSpecSys.CallMemory.BorrowedExecution':
             'compiler/_scratch/resource-review/borrowed-execution.log',
-        'FormalRV.QParamSpecSys.BorrowedExecutionTests':
+        'FormalRV.QParamSpecSys.Tests.BorrowedExecutionTests':
             'compiler/_scratch/resource-review/borrowed-execution-tests.log',
     }
     for module, path in logs.items():

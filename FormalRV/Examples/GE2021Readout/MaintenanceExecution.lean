@@ -1,5 +1,5 @@
 import FormalRV.Examples.GE2021Readout.MaintenanceNormalization
-import FormalRV.QParamSpecSys.NormalizedExecution
+import FormalRV.QParamSpecSys.Normalization.NormalizedExecution
 
 /-! Exact source-linked memory/protocol execution for the compiled maintenance loop. This
 preserves the caller's live allocations, historical peak, and pending decoder records. Machine

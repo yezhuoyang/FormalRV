@@ -1,4 +1,4 @@
-import FormalRV.Compile.ArtifactSurface
+import FormalRV.Compile.Artifact.ArtifactSurface
 
 /-! A nonempty program must not bypass its code, parameter, or witness declarations. -/
 

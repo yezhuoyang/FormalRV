@@ -1,4 +1,4 @@
-import FormalRV.Compile.PreparationOutput
+import FormalRV.Compile.Preparation.PreparationOutput
 import FormalRV.Examples.CompilerExport.PreparationRebindControls
 
 /-!

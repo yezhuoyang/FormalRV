@@ -1,4 +1,4 @@
-import FormalRV.QParamSpecPPM.Approximation
+import FormalRV.QParamSpecPPM.Semantics.Approximation
 import FormalRV.QParam.ExB_HPhase
 import FormalRV.Descent.LadderProd
 

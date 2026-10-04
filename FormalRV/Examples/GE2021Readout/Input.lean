@@ -1,4 +1,4 @@
-import FormalRV.QParamSpecSys.ResourceCertificateCommand
+import FormalRV.QParamSpecSys.Commands.ResourceCertificateCommand
 
 /-! Load the complete compiled GE2021 readout without materializing its loops. Keep resource
 clauses as expressions: a future caller proof must evaluate each gadget clause in its actual

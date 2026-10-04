@@ -1,5 +1,5 @@
 import FormalRV.Descent.Passes.Kernel
-import FormalRV.QParamSpecPPM.PPMCompileNorm
+import FormalRV.QParamSpecPPM.Surface.PPMCompileNorm
 import FormalRV.QParamPPM.CanonExprs
 
 /-!

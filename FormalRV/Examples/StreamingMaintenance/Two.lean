@@ -1,6 +1,6 @@
-import FormalRV.QParamSpecSys.ResourceCertificateCommand
-import FormalRV.QParamSpecSys.DeclaredLowerBounds
-import FormalRV.Compile.MaintenancePrimitives
+import FormalRV.QParamSpecSys.Commands.ResourceCertificateCommand
+import FormalRV.QParamSpecSys.Commands.DeclaredLowerBounds
+import FormalRV.Compile.Extraction.MaintenancePrimitives
 import FormalRV.Examples.CompiledMaintenance.Source
 
 /-! Full admission of one fresh streamed maintenance file on its actual declared machine.

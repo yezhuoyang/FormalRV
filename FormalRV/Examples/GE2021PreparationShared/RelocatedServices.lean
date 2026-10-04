@@ -1,5 +1,5 @@
 import FormalRV.Examples.GE2021PreparationShared.RelocatedBlock
-import FormalRV.QParamSpecSys.PrimitiveReservationTransport
+import FormalRV.QParamSpecSys.SourceAssembly.PrimitiveReservationTransport
 
 /-! Address parameters preserve all six whole-call service reservations. This proof compares
 only the immediate caller reservations and reuses the saved admission of the preparation. -/

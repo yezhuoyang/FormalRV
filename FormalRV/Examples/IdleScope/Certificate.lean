@@ -1,5 +1,5 @@
-import FormalRV.Compile.SystemWrapperScope
-import FormalRV.QParamSpecSys.ResourceCertificateCommand
+import FormalRV.Compile.System.Protocol.SystemWrapperScope
+import FormalRV.QParamSpecSys.Commands.ResourceCertificateCommand
 
 /-! Actual nested positive-maintenance output. The opaque factory-free resource
 certificates and local wrapper scope facts share the same parsed SysProg. -/

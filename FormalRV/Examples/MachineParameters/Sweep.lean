@@ -1,5 +1,5 @@
-import FormalRV.QParamSpecSys.ResourceCertificateCommand
-import FormalRV.QParamSpecSys.ServiceSweepAdmission
+import FormalRV.QParamSpecSys.Commands.ResourceCertificateCommand
+import FormalRV.QParamSpecSys.Services.ServiceSweepAdmission
 
 /-! Recompute service admission on the existing hand-calculated machine-parameter examples.
 Every operation and every supply field comes from the printed source. The numerical peak

@@ -1,6 +1,6 @@
 import FormalRV.Examples.GE2021Readout.ExtractionContract
-import FormalRV.QParamSpecSys.CallSummaryCoordinates
-import FormalRV.QParamSpecSys.WholeAllocationRelease
+import FormalRV.QParamSpecSys.CallContracts.CallSummaryCoordinates
+import FormalRV.QParamSpecSys.CallMemory.WholeAllocationRelease
 
 /-! Canonical opaque extraction memory at arbitrary bases and times. The caller keeps every
 resident lease and its historical peak. The 629 private slots are reserved until the full

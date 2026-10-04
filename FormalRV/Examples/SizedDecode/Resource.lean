@@ -1,5 +1,5 @@
-import FormalRV.QParamSpecSys.ResourceCertificateCommand
-import FormalRV.QParamSpecSys.SizedDecode
+import FormalRV.QParamSpecSys.Commands.ResourceCertificateCommand
+import FormalRV.QParamSpecSys.Decode.SizedDecode
 
 /-! Full finite admission of the emitted decoder forms on two machines. Lower bounds are
 separate statements over all admitted candidates; the optimized upper uses the actual schedule.

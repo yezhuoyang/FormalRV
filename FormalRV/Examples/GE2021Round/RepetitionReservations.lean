@@ -1,6 +1,6 @@
 import FormalRV.Examples.GE2021Round.RepetitionBlocks
-import FormalRV.QParamSpecSys.PrimitiveReservationTransport
-import FormalRV.QParamSpecSys.SymbolicCallContract
+import FormalRV.QParamSpecSys.SourceAssembly.PrimitiveReservationTransport
+import FormalRV.QParamSpecSys.CallContracts.SymbolicCallContract
 
 /-! Source-bound reservations inherit the already proved six-axis physical service family.
 The entire extraction profile stays reserved through its call return. -/

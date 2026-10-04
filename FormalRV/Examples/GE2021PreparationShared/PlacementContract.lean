@@ -1,14 +1,14 @@
 import FormalRV.Examples.GE2021PreparationShared.PlacementTemplate
 import FormalRV.Examples.GE2021Round.LeafStorage
 import FormalRV.Examples.GE2021Round.LeafServices
-import FormalRV.QParamSpecSys.ResourceRelocationBoundary
-import FormalRV.QParamSpecSys.ClockLifetimeContract
-import FormalRV.QParamSpecSys.ClockServices
-import FormalRV.QParamSpecSys.CallContractCoordinates
-import FormalRV.QParamSpecSys.ClosedOperationEnvironment
-import FormalRV.QParamSpecSys.SourceEnvironmentLayout
-import FormalRV.QParamSpecSys.PrimitiveCallAssembly
-import FormalRV.QParamSpecSys.AlternativeServices
+import FormalRV.QParamSpecSys.Relocation.ResourceRelocationBoundary
+import FormalRV.QParamSpecSys.SourceAssembly.ClockLifetimeContract
+import FormalRV.QParamSpecSys.Services.ClockServices
+import FormalRV.QParamSpecSys.CallContracts.CallContractCoordinates
+import FormalRV.QParamSpecSys.SourceAssembly.ClosedOperationEnvironment
+import FormalRV.QParamSpecSys.CallContracts.SourceEnvironmentLayout
+import FormalRV.QParamSpecSys.SourceAssembly.PrimitiveCallAssembly
+import FormalRV.QParamSpecSys.Services.AlternativeServices
 
 /-! Source-linked storage and service contracts for every preparation extraction call.
 The caller supplies scope and disjoint placement; all internal obligations come from the saved

@@ -1,4 +1,4 @@
-import FormalRV.QParamSpecSys.ResourceCertificateCommand
+import FormalRV.QParamSpecSys.Commands.ResourceCertificateCommand
 
 /-! The complete distance-27 paper gadget, in a standalone three-block caller. The finite
 certificate checks its printed witness. Its source still contains the original nested loops;

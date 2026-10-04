@@ -1,5 +1,5 @@
 import FormalRV.Descent.Passes.GroundLeaf
-import FormalRV.QParamSpecPPM.SingleZMeasurement
+import FormalRV.QParamSpecPPM.ScopedPackets.SingleZMeasurement
 
 /-!
 # Ground packets for the items of the rotation IR

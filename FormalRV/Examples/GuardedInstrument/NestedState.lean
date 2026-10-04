@@ -1,6 +1,6 @@
 import FormalRV.Examples.GuardedInstrument.PotentialSSA
-import FormalRV.QParamSpecSys.GuardedStateAssembly
-import FormalRV.QParamSpecSys.ProtocolFrameExecution
+import FormalRV.QParamSpecSys.Guarded.GuardedStateAssembly
+import FormalRV.QParamSpecSys.Execution.ProtocolFrameExecution
 
 /-! Local state contracts for the actual nested sense/batch program. Every sense call adds one
 fresh decoded record; the unbounded preceding record history is framed without being executed.

@@ -1,5 +1,5 @@
-import FormalRV.Compile.NativePlanArtifact
-import FormalRV.Compile.ArtifactData
+import FormalRV.Compile.NativePlan.NativePlanArtifact
+import FormalRV.Compile.Artifact.ArtifactData
 
 -- Actual OCaml data only; not a whole-file correctness certificate.
 -- Omit editor indexes for generated terms; kernel checking is unchanged.

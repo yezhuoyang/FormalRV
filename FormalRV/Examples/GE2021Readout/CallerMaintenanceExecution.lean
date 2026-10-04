@@ -1,6 +1,6 @@
 import FormalRV.Examples.GE2021Readout.CallerMaintenanceGeometry
 import FormalRV.Examples.GE2021Readout.ResidentMaintenanceAt
-import FormalRV.QParamSpecSys.ReadyPortTiming
+import FormalRV.QParamSpecSys.CallExecution.ReadyPortTiming
 
 /-! Maintenance at actual readout caller frames. Each call reuses the saved batch proof,
 returns the same borrowed ports and preserves all pending caller records. -/

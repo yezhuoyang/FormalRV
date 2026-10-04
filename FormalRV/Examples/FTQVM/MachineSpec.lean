@@ -1,4 +1,4 @@
-import FormalRV.QParamSpecSys.AuthoredResourceSpec
+import FormalRV.QParamSpecSys.Certificate.AuthoredResourceSpec
 
 /-!
 Two explicit provisional machine profiles. The text owns all numbers. The requested capacities

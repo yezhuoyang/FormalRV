@@ -1,10 +1,10 @@
 import FormalRV.Examples.GE2021Readout.PreparationNormalization
-import FormalRV.QParamSpecSys.ClockServices
-import FormalRV.QParamSpecSys.ClockCompletion
-import FormalRV.QParamSpecSys.OperandNormalizationAdmission
-import FormalRV.QParamSpecSys.GadgetServiceComposition
-import FormalRV.QParamSpecSys.ServiceWorkReuse
-import FormalRV.QParamSpecSys.ServiceWorkTransport
+import FormalRV.QParamSpecSys.Services.ClockServices
+import FormalRV.QParamSpecSys.Composition.ClockCompletion
+import FormalRV.QParamSpecSys.Normalization.OperandNormalizationAdmission
+import FormalRV.QParamSpecSys.Services.GadgetServiceComposition
+import FormalRV.QParamSpecSys.LowerBounds.ServiceWorkReuse
+import FormalRV.QParamSpecSys.LowerBounds.ServiceWorkTransport
 
 /-! Machine-sensitive admission and independent work lower bounds for the actual allocation
 prefix. The timing table is fixed, while every service capacity and the caller's peak budget

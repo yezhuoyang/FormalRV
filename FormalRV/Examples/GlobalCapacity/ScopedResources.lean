@@ -1,5 +1,5 @@
 import FormalRV.Examples.GlobalCapacity.Repaired
-import FormalRV.Compile.QecPhysicalCapacity
+import FormalRV.Compile.NativePlan.QecPhysicalCapacity
 
 /-! Actual repaired source through scope admission, native-plan admission and allocation.
 This is the original `Captured.qppm` at its declared n=3 environment. It does not include

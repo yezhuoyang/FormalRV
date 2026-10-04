@@ -1,6 +1,6 @@
 import FormalRV.Examples.GE2021Round.LeafInput
-import FormalRV.QParamSpecSys.KernelCompletion
-import FormalRV.QParamSpecSys.PrimitiveSourceOwnership
+import FormalRV.QParamSpecSys.SourceChecks.KernelCompletion
+import FormalRV.QParamSpecSys.SourceAssembly.PrimitiveSourceOwnership
 
 /-! Saved phase of the canonical certificate for the fixed distance-27 extraction leaf.
 The source call remains intact. This local unit is not the complete paper program. -/

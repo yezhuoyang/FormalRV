@@ -1,6 +1,6 @@
 import FormalRV.Examples.CompactGuardedFrames.CellResources
-import FormalRV.QParamSpecSys.LifetimeInputOrder
-import FormalRV.QParamSpecSys.ClosedExecutionFamilies
+import FormalRV.QParamSpecSys.CallLeases.LifetimeInputOrder
+import FormalRV.QParamSpecSys.Closed.ClosedExecutionFamilies
 
 /-! A guarded cell runs with the caller's other data qubit retained. The local execution proof
 is framed, including its peak, then transported to the caller's original lease order. This

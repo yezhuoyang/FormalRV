@@ -1,6 +1,6 @@
 import FormalRV.Examples.Grover.MCZModel
-import FormalRV.QParamSpecPPM.HLoopRegion
-import FormalRV.QParamSpecPPM.RecordedReadout
+import FormalRV.QParamSpecPPM.Regions.HLoopRegion
+import FormalRV.QParamSpecPPM.ScopedPackets.RecordedReadout
 
 /-! Numerical physical layout of one complete Grover iteration and its enclosing
 program. All loop counts remain symbolic parameters. -/

@@ -1,7 +1,7 @@
 import FormalRV.Examples.GE2021PreparationShared.AllocationLoop
 import FormalRV.Examples.GE2021PreparationShared.FinalRelease
 import FormalRV.Examples.GE2021PreparationShared.PreparationBounds
-import FormalRV.QParamSpecSys.PrimitivePrefixAssembly
+import FormalRV.QParamSpecSys.SourceAssembly.PrimitivePrefixAssembly
 
 /-! Assemble the complete parsed preparation source. The encoder is literal;
 allocation and maintenance remain structured loops, and calls retain their contracts. -/

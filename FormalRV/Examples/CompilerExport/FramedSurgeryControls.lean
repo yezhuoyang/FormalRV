@@ -1,4 +1,4 @@
-import FormalRV.Compile.FramedProtocolPrefix
+import FormalRV.Compile.Lowering.Calls.FramedProtocolPrefix
 import FormalRV.Examples.CompilerExport.CallReturnFixture
 import FormalRV.Examples.CompilerExport.SharedParentCorrect
 

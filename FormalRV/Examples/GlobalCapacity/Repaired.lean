@@ -1,7 +1,7 @@
-import FormalRV.Compile.ArtifactData
-import FormalRV.Compile.ArtifactRenderChunks
-import FormalRV.Compile.ArtifactSourceText
-import FormalRV.Compile.NativeScopedArtifact
+import FormalRV.Compile.Artifact.ArtifactData
+import FormalRV.Compile.Artifact.ArtifactRenderChunks
+import FormalRV.Compile.Artifact.ArtifactSourceText
+import FormalRV.Compile.NativePlan.NativeScopedArtifact
 import FormalRV.QParamQEC.Syntax
 
 /- Generated from the actual OCaml source and target ASTs.

@@ -1,6 +1,6 @@
 import FormalRV.Examples.CallProjection.Controls
-import FormalRV.Compile.ArtifactText
-import FormalRV.Compile.ArtifactReflection
+import FormalRV.Compile.Artifact.ArtifactText
+import FormalRV.Compile.Artifact.ArtifactReflection
 
 namespace FormalRV.Examples.CallProjection.SourceLink
 open FormalRV.Compile FormalRV.QParamQEC.Syntax

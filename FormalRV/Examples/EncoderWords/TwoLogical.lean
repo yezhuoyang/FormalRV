@@ -1,4 +1,4 @@
-import FormalRV.Compile.EncoderCodeContract
+import FormalRV.Compile.System.Physical.EncoderCodeContract
 namespace FormalRV.Examples.EncoderWords.TwoLogical
 open FormalRV.Compile FormalRV.QParamQEC.Syntax SignedEncoderTableau
 set_option maxRecDepth 100000

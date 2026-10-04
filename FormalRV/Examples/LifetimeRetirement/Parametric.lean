@@ -1,5 +1,5 @@
-import FormalRV.QParamSpecSys.CallRetirement
-import FormalRV.QParamSpecSys.CompositionalSSA
+import FormalRV.QParamSpecSys.CallMemory.CallRetirement
+import FormalRV.QParamSpecSys.SSA.CompositionalSSA
 import FormalRV.Examples.GadgetServices.BatchStorageFamily
 
 /-! Retirement for arbitrary batch lengths, addresses, epochs, and admitted machine timings.

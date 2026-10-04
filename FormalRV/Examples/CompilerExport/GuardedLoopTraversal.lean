@@ -1,6 +1,6 @@
 import FormalRV.Examples.CompilerExport.GuardedLoopExpansion
-import FormalRV.Compile.SourceLeafBounds
-import FormalRV.Compile.ReservationTraversal
+import FormalRV.Compile.Source.SourceLeafBounds
+import FormalRV.Compile.Lowering.Resources.ReservationTraversal
 
 /-! The actual guarded-loop artifact instantiates both generic syntax inductions for every
 trip count. A skipped overwrite still owns its reserved band; it never changes the loop pitch. -/

@@ -1,4 +1,4 @@
-import FormalRV.QParamSpecSys.NamedOperandTemplate
+import FormalRV.QParamSpecSys.Normalization.NamedOperandTemplate
 
 /-! Boundary controls for named-base proof reuse. Relocation must preserve every field,
 including workspace and consumption, while unsupported affine shapes fail the shape check. -/

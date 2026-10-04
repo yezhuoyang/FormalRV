@@ -1,5 +1,5 @@
 import FormalRV.Descent.Passes.Semantics
-import FormalRV.QParamSpecPPM.ScopedProductionCore
+import FormalRV.QParamSpecPPM.ScopedPackets.ScopedProductionCore
 
 /-!
 # The VM's resource scoper on a P6 block, and the run leaf packet

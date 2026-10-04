@@ -1,5 +1,5 @@
 import FormalRV.Examples.CallMemory.SymbolicPrepare
-import FormalRV.QParamSpecSys.WitnessProofs
+import FormalRV.QParamSpecSys.Materialize.WitnessProofs
 import Mathlib.Util.CountHeartbeats
 
 /-! A single proof family supplies the actual preparation call's physical/protocol execution,

@@ -2,9 +2,9 @@ import FormalRV.Examples.GE2021PreparationShared.Images
 import FormalRV.Examples.GE2021Round.LeafStorage
 import FormalRV.Examples.GE2021Round.LeafProtocol
 import FormalRV.Examples.GE2021Round.LeafServices
-import FormalRV.QParamSpecSys.BorrowedAncillaPlacement
-import FormalRV.QParamSpecSys.ResourceTransportLifetime
-import FormalRV.QParamSpecSys.ResourceTransportServices
+import FormalRV.QParamSpecSys.Relocation.BorrowedAncillaPlacement
+import FormalRV.QParamSpecSys.CallMemory.ResourceTransportLifetime
+import FormalRV.QParamSpecSys.Services.ResourceTransportServices
 
 /-! The actual preparation extraction reuses the saved distance-27 data extraction proof.
 The single local image check binds the compiler's ancilla implementation; it does not execute

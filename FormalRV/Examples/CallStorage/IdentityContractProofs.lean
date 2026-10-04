@@ -1,6 +1,6 @@
 import FormalRV.Examples.CallStorage.Proofs
-import FormalRV.QParamSpecSys.IdentitySourceSummary
-import FormalRV.QParamSpecSys.IdentityServices
+import FormalRV.QParamSpecSys.SourceAssembly.IdentitySourceSummary
+import FormalRV.QParamSpecSys.Services.IdentityServices
 import FormalRV.Examples.MixedSystemCalls.IdentityProofs
 
 /-! Rebind the actual magic-producing call from base 0 to base 40. Its local storage and

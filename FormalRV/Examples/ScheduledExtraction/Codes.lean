@@ -1,7 +1,7 @@
-import FormalRV.Compile.ScheduledExtraction
-import FormalRV.Compile.CodeInterpretation
-import FormalRV.QParamSpecSys.ResourceCertificateCommand
-import FormalRV.QParamSpecSys.ParameterScope
+import FormalRV.Compile.Extraction.ScheduledExtraction
+import FormalRV.Compile.Code.CodeInterpretation
+import FormalRV.QParamSpecSys.Commands.ResourceCertificateCommand
+import FormalRV.QParamSpecSys.Materialize.ParameterScope
 import FormalRV.Examples.ScheduledExtraction.lp2Source
 import FormalRV.Examples.ScheduledExtraction.steaneSource
 

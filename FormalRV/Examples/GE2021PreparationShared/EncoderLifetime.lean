@@ -1,5 +1,5 @@
 import FormalRV.Examples.GE2021PreparationShared.EncoderInput
-import FormalRV.QParamSpecSys.LifetimeSelectionAssembly
+import FormalRV.QParamSpecSys.CallExecution.LifetimeSelectionAssembly
 
 /-! The encoder's one-time local lifetime check, saved independently of its caller. -/
 namespace FormalRV.Examples.GE2021PreparationShared.EncoderLifetime

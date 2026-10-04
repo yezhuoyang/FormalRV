@@ -1,6 +1,6 @@
-import FormalRV.Compile.SystemStreamingDecodeScope
-import FormalRV.Compile.SystemWrapperScope
-import FormalRV.QParamSpecSys.ResourceCertificateCommand
+import FormalRV.Compile.System.Physical.SystemStreamingDecodeScope
+import FormalRV.Compile.System.Protocol.SystemWrapperScope
+import FormalRV.QParamSpecSys.Commands.ResourceCertificateCommand
 
 /-! Universally quantified clock and record identities read from three fresh compiler outputs.
 The source round parameter deliberately collides with compiler binder prefixes in two files.

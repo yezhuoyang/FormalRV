@@ -1,5 +1,5 @@
-import FormalRV.Compile.CertifiedCodeBlock
-import FormalRV.Compile.PlacedBlockEncoding
+import FormalRV.Compile.CodeBlock.CertifiedCodeBlock
+import FormalRV.Compile.Register.PlacedBlockEncoding
 import FormalRV.Examples.CompilerExport.GeneralCodeCompleteness
 
 /-! The actual five-qubit declaration through the common producer, arbitrary block counts,

@@ -1,5 +1,5 @@
 import FormalRV.Examples.GuardedInstrument.Controls
-import FormalRV.QParamSpecSys.SystemInstrumentQuantum
+import FormalRV.QParamSpecSys.Instrument.SystemInstrumentQuantum
 import FormalRV.QParamPPM.MeasureResetCore
 import FormalRV.QParamPPM.QuarterRotEncapsulation
 

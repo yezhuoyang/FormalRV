@@ -1,7 +1,7 @@
 import FormalRV.Examples.GE2021PreparationShared.CallerServices
 import FormalRV.Examples.GE2021PreparationShared.CallerOwnership
-import FormalRV.QParamSpecSys.ClosedSourceRegistry
-import FormalRV.QParamSpecSys.SourceServiceCompletion
+import FormalRV.QParamSpecSys.Closed.ClosedSourceRegistry
+import FormalRV.QParamSpecSys.SourceAssembly.SourceServiceCompletion
 
 /-! Preserve the exact file witness when composing the saved caller. Completion is
 derived from its source layout and six reservations, without executing either callee. -/

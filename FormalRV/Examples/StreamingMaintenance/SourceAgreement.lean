@@ -1,6 +1,6 @@
 import FormalRV.Examples.StreamingMaintenance.SourceExpansion
 import FormalRV.Examples.StreamingMaintenance.FamilyResources
-import FormalRV.QParamSpecSys.EvaluatedTrace
+import FormalRV.QParamSpecSys.Normalization.EvaluatedTrace
 
 /-! Connect source-expanded instructions with the previously certified local batch family.
 The equality includes every SysOp field after evaluation, not only instruction counts. -/

@@ -1,4 +1,4 @@
-import FormalRV.Compile.ScopedLoopCorrect
+import FormalRV.Compile.Lowering.Scoped.ScopedLoopCorrect
 import FormalRV.Examples.CompilerExport.ConstructedLoopContext
 import FormalRV.Examples.CompilerExport.OriginAllocationContext
 

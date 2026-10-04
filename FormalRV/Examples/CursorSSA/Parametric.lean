@@ -1,4 +1,4 @@
-import FormalRV.QParamSpecSys.CursorSSA
+import FormalRV.QParamSpecSys.SSA.CursorSSA
 import FormalRV.Examples.MixedSystemCalls.CompositionalSSA
 
 /-! Arbitrarily changing nested batch sizes, using the complete parsed probe gadget.

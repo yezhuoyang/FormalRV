@@ -1,6 +1,6 @@
 import FormalRV.Examples.CompilerExport.ScopedLoopParentsFixture
-import FormalRV.Compile.ScopedParentCount
-import FormalRV.Compile.CodeInterpretation
+import FormalRV.Compile.Lowering.Resources.ScopedParentCount
+import FormalRV.Compile.Code.CodeInterpretation
 
 /-! Regression for an imported magic block and a fresh loop-local block that both had temporary
 index zero. The actual Steane export must allocate two parents' checks after relocation. -/

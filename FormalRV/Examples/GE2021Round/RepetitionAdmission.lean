@@ -1,7 +1,7 @@
 import FormalRV.Examples.GE2021Round.RepetitionCallerMemory
 import FormalRV.Examples.GE2021Round.RepetitionReservations
 import FormalRV.Examples.GE2021Round.RepetitionFile
-import FormalRV.QParamSpecSys.SourceAdmissionAssembly
+import FormalRV.QParamSpecSys.SourceAssembly.SourceAdmissionAssembly
 
 /-! Opaque caller admission for the exact parametric file, with all six service capacities,
 returned private storage, and the authored memory budget. -/

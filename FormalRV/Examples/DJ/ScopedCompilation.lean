@@ -1,4 +1,4 @@
-import FormalRV.QParamSpecPPM.ScopedCompilation
+import FormalRV.QParamSpecPPM.ScopedPackets.ScopedCompilation
 import FormalRV.Examples.DJ.ScopedArtifact
 
 set_option autoImplicit false

@@ -1,10 +1,10 @@
 import FormalRV.Examples.CompactRouting.BoundaryCounts
-import FormalRV.QParamSpecSys.SourceEnvironmentLayout
-import FormalRV.QParamSpecSys.SourceServicesFields
-import FormalRV.QParamSpecSys.SourceServicesClock
-import FormalRV.QParamSpecSys.SourceLoopAssembly
-import FormalRV.QParamSpecSys.SourceAdmissionAssembly
-import FormalRV.QParamSpecSys.ClosedEnvironmentClock
+import FormalRV.QParamSpecSys.CallContracts.SourceEnvironmentLayout
+import FormalRV.QParamSpecSys.CallContracts.SourceServicesFields
+import FormalRV.QParamSpecSys.CallContracts.SourceServicesClock
+import FormalRV.QParamSpecSys.SourceAssembly.SourceLoopAssembly
+import FormalRV.QParamSpecSys.SourceAssembly.SourceAdmissionAssembly
+import FormalRV.QParamSpecSys.Closed.ClosedEnvironmentClock
 
 /-! Construct the compact mixed source loop from one closed seed per machine. Caller scope,
 named specifications and clock offsets transport its saved local contracts before iteration.

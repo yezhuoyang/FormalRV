@@ -1,5 +1,5 @@
 import FormalRV.Examples.CompilerExport.CorpusParametricFixtures
-import FormalRV.Compile.ArtifactSurface
+import FormalRV.Compile.Artifact.ArtifactSurface
 import FormalRV.QParamQEC.StringPrefix
 
 /-! Printed QEC association for the real corpus loop and gadget fixtures. -/

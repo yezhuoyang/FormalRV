@@ -1,4 +1,4 @@
-import FormalRV.Compile.QecCallProjection
+import FormalRV.Compile.Admission.QecCallProjection
 import FormalRV.Examples.CallProjection.Parallel
 import FormalRV.Examples.CallProjection.Serial
 import FormalRV.Examples.CallProjection.Nested

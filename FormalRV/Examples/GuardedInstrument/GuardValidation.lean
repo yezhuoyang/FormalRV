@@ -1,8 +1,8 @@
-import FormalRV.Compile.SystemGuardValidation
+import FormalRV.Compile.System.Physical.SystemGuardValidation
 import FormalRV.Examples.GuardedInstrument.GuardRead
 import FormalRV.Examples.GuardedInstrument.BranchResources
-import FormalRV.Compile.SystemPhysicalSuccess
-import FormalRV.Compile.SystemDecode
+import FormalRV.Compile.System.Physical.SystemPhysicalSuccess
+import FormalRV.Compile.System.Physical.SystemDecode
 import FormalRV.Examples.GuardedInstrument.GuardValidationInput
 
 /-! Actual OCaml R2 helper output with an empty and a nonempty parity group. Source linking

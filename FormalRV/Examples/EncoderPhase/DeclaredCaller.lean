@@ -1,5 +1,5 @@
 import FormalRV.Examples.EncoderPhase.CompleteCaller
-import FormalRV.Compile.SystemPhysicalBinding
+import FormalRV.Compile.System.Physical.SystemPhysicalBinding
 
 /-! The real call's declared registers determine its chart. These checks distinguish identity
 capacity from live hardware capacity and exercise offsets, bounds and namespace separation. -/

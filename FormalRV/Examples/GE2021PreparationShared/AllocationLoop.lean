@@ -1,8 +1,8 @@
 import FormalRV.Examples.GE2021PreparationShared.EncoderInput
 import FormalRV.Examples.GE2021PreparationShared.PreparationLoopMemory
-import FormalRV.QParamSpecSys.OwnedAllocationRule
-import FormalRV.QParamSpecSys.SourceLoopFamily
-import FormalRV.QParamSpecSys.AncillaPreparation
+import FormalRV.QParamSpecSys.CallExecution.OwnedAllocationRule
+import FormalRV.QParamSpecSys.Materialize.SourceLoopFamily
+import FormalRV.QParamSpecSys.Machine.AncillaPreparation
 
 /-! Prove the compiled preparation loop by a quantified request rule. No finite
 table of 92 ledgers is generated: every batch appends its own fresh, ready band. -/

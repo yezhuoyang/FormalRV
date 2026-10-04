@@ -1,4 +1,4 @@
-import FormalRV.Compile.SignedPlacedDelivery
+import FormalRV.Compile.Register.SignedPlacedDelivery
 import FormalRV.Examples.CompilerExport.DynamicPreparationControls
 
 /-! Generated subsystem layouts and quantum certificates, with arbitrary input matrices.

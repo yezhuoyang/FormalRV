@@ -1,6 +1,6 @@
 import FormalRV.Examples.GE2021Round.LeafInput
-import FormalRV.QParamSpecSys.BorrowedAncillaOperations
-import FormalRV.QParamSpecSys.OperationListChecks
+import FormalRV.QParamSpecSys.Relocation.BorrowedAncillaOperations
+import FormalRV.QParamSpecSys.Certificate.OperationListChecks
 
 /-! Check the seed footprint once. All parameterized calls reuse this bound rather than
 enumerating their 6,084 physical instructions or replaying the stored extraction execution. -/

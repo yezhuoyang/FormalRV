@@ -1,7 +1,7 @@
 import FormalRV.Examples.GE2021PreparationShared.Input
 import FormalRV.Examples.GE2021Round.Trace
-import FormalRV.QParamSpecSys.BorrowedAncillaPlacement
-import FormalRV.QParamSpecSys.OperationImageChecks
+import FormalRV.QParamSpecSys.Relocation.BorrowedAncillaPlacement
+import FormalRV.QParamSpecSys.Certificate.OperationImageChecks
 
 /-! Check the compiler's two extraction implementations once, independently of either
 lifetime derivation. These are local instruction equations, not execution assumptions. -/

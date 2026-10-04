@@ -1,4 +1,4 @@
-import FormalRV.QParamSpecSys.OwnershipAssembly
+import FormalRV.QParamSpecSys.SourceChecks.OwnershipAssembly
 import FormalRV.Examples.ScalableResourceBounds.CompletionParts
 
 /-! Reflected traces retain a checked derivation from every actual source occurrence.

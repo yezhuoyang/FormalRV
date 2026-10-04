@@ -1,9 +1,9 @@
-import FormalRV.Compile.SystemLoopFrames
-import FormalRV.Compile.SystemPresence
-import FormalRV.Compile.SystemPrepPlus
-import FormalRV.Compile.ArtifactText
-import FormalRV.Compile.ArtifactReflection
-import FormalRV.QParamSpecSys.ResourceCertificateCommand
+import FormalRV.Compile.System.Physical.SystemLoopFrames
+import FormalRV.Compile.System.Protocol.SystemPresence
+import FormalRV.Compile.System.Physical.SystemPrepPlus
+import FormalRV.Compile.Artifact.ArtifactText
+import FormalRV.Compile.Artifact.ArtifactReflection
+import FormalRV.QParamSpecSys.Commands.ResourceCertificateCommand
 
 /-! Changing-width R2 loop output, with a universally quantified local SSA contract and
 symbolically inferred pitch. The concrete resource certificates use the authored n=3 witness.

@@ -1,6 +1,6 @@
-import FormalRV.Compile.ScopedSequenceReplay
+import FormalRV.Compile.Lowering.Scoped.ScopedSequenceReplay
 import FormalRV.Examples.CompilerExport.ScopedCursorSequence
-import FormalRV.Compile.DynamicReplayProducer
+import FormalRV.Compile.Execution.DynamicReplayProducer
 
 /-! The actual CCZ-port source supplies one accepted receipt for source replay, generated
 contexts and emitted decoding. The saved OCaml target has an independent replay certificate. -/

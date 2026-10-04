@@ -1,5 +1,5 @@
 import FormalRV.Examples.CompactGuardedFrames.LowerBounds
-import FormalRV.QParamSpecSys.DeclaredLowerBounds
+import FormalRV.QParamSpecSys.Commands.DeclaredLowerBounds
 
 /-! Read the machine and both program bounds from each compiler output. The lower theorem
 uses those exact machine values; universal upper admission remains a separate obligation.

@@ -1,10 +1,10 @@
 import FormalRV.Examples.Grover.ActualSource
 import FormalRV.Examples.Grover.SpecTargets
 import FormalRV.Examples.Primer.NparHClean
-import FormalRV.QParamSpecPPM.RegionComposition
-import FormalRV.QParamSpecPPM.OutcomeForget
-import FormalRV.QParamSpecPPM.OutcomeTransfer
-import FormalRV.QParamSpecPPM.ClassicalTransfer
+import FormalRV.QParamSpecPPM.Regions.RegionComposition
+import FormalRV.QParamSpecPPM.Semantics.OutcomeForget
+import FormalRV.QParamSpecPPM.CompilationClauses.OutcomeTransfer
+import FormalRV.QParamSpecPPM.CompilationClauses.ClassicalTransfer
 
 /-! Transfer the actual current20 Grover source specification to its parsed PPM program
 row. Only the local-capsule composition is used: the algorithmic probability proof is

@@ -1,4 +1,4 @@
-import FormalRV.Compile.CompiledLoopContext
+import FormalRV.Compile.Lowering.Loops.CompiledLoopContext
 import FormalRV.Examples.CompilerExport.ConstructedLoopExit
 import FormalRV.Examples.CompilerExport.ConstructedRecordLoop
 

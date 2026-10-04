@@ -1,12 +1,12 @@
 import FormalRV.Examples.GE2021Readout.ExtractionLink
 import FormalRV.Examples.GE2021Round.LeafTemplate
 import FormalRV.Examples.GE2021Round.LeafReuse
-import FormalRV.QParamSpecSys.CallContractCoordinates
-import FormalRV.QParamSpecSys.CallContractBudget
-import FormalRV.QParamSpecSys.ClosedOperationEnvironment
-import FormalRV.QParamSpecSys.SourceEnvironmentLayout
-import FormalRV.QParamSpecSys.PrimitiveCallAssembly
-import FormalRV.QParamSpecSys.AlternativeServices
+import FormalRV.QParamSpecSys.CallContracts.CallContractCoordinates
+import FormalRV.QParamSpecSys.CallMemory.CallContractBudget
+import FormalRV.QParamSpecSys.SourceAssembly.ClosedOperationEnvironment
+import FormalRV.QParamSpecSys.CallContracts.SourceEnvironmentLayout
+import FormalRV.QParamSpecSys.SourceAssembly.PrimitiveCallAssembly
+import FormalRV.QParamSpecSys.Services.AlternativeServices
 
 /-! Every extraction call in the compiled readout reuses the saved primitive proof at
 arbitrary data, ancilla and syndrome bases and entry times. Authored readout fields are

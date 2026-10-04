@@ -1,4 +1,4 @@
-import FormalRV.QParamSpecPPM.TFrameClosure
+import FormalRV.QParamSpecPPM.Capsules.TFrameClosure
 import FormalRV.QParamPPM.GenericQuarterPhysical
 
 /-!

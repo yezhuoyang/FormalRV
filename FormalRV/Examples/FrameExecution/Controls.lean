@@ -1,6 +1,6 @@
 import FormalRV.Examples.FrameExecution.Certificates
 import FormalRV.Examples.FrameExecution.conditional_slow_source
-import FormalRV.Compile.SystemGuardAssembly
+import FormalRV.Compile.System.Physical.SystemGuardAssembly
 
 /-! The compiler's conditional-frame fallback retains the original groups and reuses the
 existing guard-transfer admission. These are boundary/path resource certificates; the four

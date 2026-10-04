@@ -1,8 +1,8 @@
 import FormalRV.Examples.CompilerExport.CorpusParametricSurgery
 import FormalRV.Examples.CompilerExport.CorpusParametricSurface
 import FormalRV.Examples.CompilerExport.CodeRankControls
-import FormalRV.Compile.DynamicFileCoverage
-import FormalRV.Compile.CertifiedFuel
+import FormalRV.Compile.FileCertificate.DynamicFileCoverage
+import FormalRV.Compile.FileCertificate.CertifiedFuel
 
 /-! Complete quantum receipts for the actual loop and gadget Examples at n=2, base=1.
 The parameter point exercises two iterations, a nonzero offset, and five declared input wires.

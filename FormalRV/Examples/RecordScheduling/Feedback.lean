@@ -1,5 +1,5 @@
 import FormalRV.Examples.RecordScheduling.Channels
-import FormalRV.QParamSpecSys.RecordChannelComposition
+import FormalRV.QParamSpecSys.Instrument.RecordChannelComposition
 
 /-! The producer, decoder and feedback frame export one composed local branch contract.
 Its selected frame reads the newly produced bit, never the caller's previous value. -/

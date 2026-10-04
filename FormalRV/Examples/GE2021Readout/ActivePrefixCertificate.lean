@@ -1,6 +1,6 @@
 import FormalRV.Examples.GE2021Readout.ActiveExtractionResources
-import FormalRV.QParamSpecSys.MaterializeScopeExtension
-import FormalRV.QParamSpecSys.NormalizedExecutionComposition
+import FormalRV.QParamSpecSys.SourceAssembly.MaterializeScopeExtension
+import FormalRV.QParamSpecSys.Normalization.NormalizedExecutionComposition
 
 /-! One source-linked resource theorem for the actual prefix through active extraction.
 This is an open gadget fragment: its pending records and live surgery ancillas are explicit

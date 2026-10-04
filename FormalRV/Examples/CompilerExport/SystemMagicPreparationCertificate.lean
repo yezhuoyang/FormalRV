@@ -1,4 +1,4 @@
-import FormalRV.Compile.SystemMagicPreparation
+import FormalRV.Compile.System.Protocol.SystemMagicPreparation
 import FormalRV.Examples.CompilerExport.SystemMagicSource
 import FormalRV.Examples.CompilerExport.SystemResourceCertificate
 

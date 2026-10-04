@@ -1,8 +1,8 @@
 import FormalRV.Examples.GE2021Readout.ActiveExtractionExecution
 import FormalRV.Examples.GE2021Readout.MaintenanceExpansion
 import FormalRV.Examples.GE2021Round.RepetitionSource
-import FormalRV.QParamSpecSys.MaterializeLoopComposition
-import FormalRV.QParamSpecSys.FrameArithmetic
+import FormalRV.QParamSpecSys.Materialize.MaterializeLoopComposition
+import FormalRV.QParamSpecSys.Normalization.FrameArithmetic
 
 /-! Bind the actual active extraction loop to the saved all-count implementation. Source
 assembly uses the existing collection rule; only address and clock arithmetic is caller work. -/

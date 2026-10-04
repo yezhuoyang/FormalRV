@@ -1,6 +1,6 @@
 import FormalRV.Examples.CompiledTextGuards.Quantum
-import FormalRV.Compile.QecReadoutControl
-import FormalRV.Compile.QecControlEffects
+import FormalRV.Compile.System.Physical.QecReadoutControl
+import FormalRV.Compile.System.Physical.QecControlEffects
 
 /-! Complete source-to-system quantum execution for the text-linked example, on both machines
 and for every natural loop count. The prefix includes both measurements and the explicit

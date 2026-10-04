@@ -1,5 +1,5 @@
 import FormalRV.Examples.EncoderPhase.Resources
-import FormalRV.Compile.SystemEncoder
+import FormalRV.Compile.System.Physical.SystemEncoder
 
 /-! Every gate and route in the actual preparation segment is recognized. The two allocations
 precede this segment and the following syndrome circuit is outside it; their resource and

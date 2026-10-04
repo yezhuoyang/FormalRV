@@ -50,7 +50,7 @@ let export directory machine_path =
     let upper=loop_ceiling "i" lo hi expression in
     let terms=List.map (fun e -> Lean_export.render (Lean_export.idx e)) [lo;hi;expression;upper] in
     "  (" ^ String.concat ",\n   " terms ^ ")") cases in
-  write "Bounds.lean" ("import FormalRV.Compile.DeclarationCeiling\n\n" ^
+  write "Bounds.lean" ("import FormalRV.Compile.Lowering.Loops.DeclarationCeiling\n\n" ^
     "namespace FormalRV.Examples.DeclarationLoops\n\n" ^
     "open FormalRV.QEC.Parametric (IdxExpr)\n\n" ^
     "-- Exact loop endpoints, body ceilings and inferred outputs from the OCaml pass.\n" ^

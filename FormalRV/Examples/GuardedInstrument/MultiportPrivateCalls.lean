@@ -1,5 +1,5 @@
-import FormalRV.QParamSpecSys.CallMemoryClosedFamily
-import FormalRV.QParamSpecSys.DeclaredOperationLowerBounds
+import FormalRV.QParamSpecSys.CallMemory.CallMemoryClosedFamily
+import FormalRV.QParamSpecSys.Commands.DeclaredOperationLowerBounds
 
 /-! A parsed source with changing borrowed pairs, untouched caller ports and variable private
 blocks. The full four-call certificate is separate from the memory theorem for every loop count.

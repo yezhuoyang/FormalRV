@@ -1,4 +1,4 @@
-import FormalRV.Compile.CallBodyPorts
+import FormalRV.Compile.Lowering.RecordCompiler.CallBodyPorts
 import FormalRV.Examples.CompilerExport.CallReturnCorrect
 import FormalRV.Examples.CompilerExport.LookupRecursionFixture
 

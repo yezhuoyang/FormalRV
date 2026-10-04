@@ -32,9 +32,9 @@
 -/
 import FormalRV.QParamPPM.Render
 import FormalRV.QParamPPM.File
-import FormalRV.QParamSpecPPM.SourceSpecs
-import FormalRV.QParamSpecPPM.CompilationChecks
-import FormalRV.QParamSpecPPM.SpecParse
+import FormalRV.QParamSpecPPM.Surface.SourceSpecs
+import FormalRV.QParamSpecPPM.Surface.CompilationChecks
+import FormalRV.QParamSpecPPM.Surface.SpecParse
 import FormalRV.QParamSpec.Core.SourceLoad
 import FormalRV.Descent.CoherentPPM
 import FormalRV.QParamSpec.Core.ProgramSource

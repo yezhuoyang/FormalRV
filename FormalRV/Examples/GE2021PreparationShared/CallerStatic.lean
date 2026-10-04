@@ -1,5 +1,5 @@
 import FormalRV.Examples.GE2021PreparationShared.EncoderInput
-import FormalRV.QParamSpecSys.OperationListChecks
+import FormalRV.QParamSpecSys.Certificate.OperationListChecks
 
 /-! Cache the literal caller prefix separately from symbolic loop assembly. -/
 namespace FormalRV.Examples.GE2021PreparationShared.CallerStatic

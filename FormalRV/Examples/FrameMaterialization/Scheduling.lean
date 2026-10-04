@@ -1,5 +1,5 @@
 import FormalRV.Examples.FrameMaterialization.Certificate
-import FormalRV.QParamSpecSys.SourceScheduleBounds
+import FormalRV.QParamSpecSys.LowerBounds.SourceScheduleBounds
 
 /-! A separately authored parallel schedule closes the measured slack at n=3. Its upper
 certificate is concrete. Its matching lower bound comes from three mandatory uses of data 2

@@ -1,4 +1,4 @@
-import FormalRV.Compile.NativePlanOperands
+import FormalRV.Compile.NativePlan.NativePlanOperands
 import FormalRV.Examples.CompilerExport.ReservationLoopPlanFixture
 
 /-! Corrupt real emitted operands without changing the surgery resource budget. -/

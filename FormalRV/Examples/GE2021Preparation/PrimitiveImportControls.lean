@@ -1,5 +1,5 @@
-import FormalRV.QParamSpecSys.PrimitiveSourceImport
-import FormalRV.QParamSpecSys.OperationListChecks
+import FormalRV.QParamSpecSys.Materialize.PrimitiveSourceImport
+import FormalRV.QParamSpecSys.Certificate.OperationListChecks
 import FormalRV.Examples.GE2021Preparation.Budget
 
 /-! The list representation is the exact existing parser tree, and reuses the same complete

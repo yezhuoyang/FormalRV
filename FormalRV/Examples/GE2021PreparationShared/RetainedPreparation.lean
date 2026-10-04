@@ -1,5 +1,5 @@
 import FormalRV.Examples.GE2021PreparationShared.WholeCertificate
-import FormalRV.QParamSpecSys.BorrowedExecution
+import FormalRV.QParamSpecSys.CallMemory.BorrowedExecution
 
 /-! The preparation boundary before the standalone example's final release.
 The three saved phases return 729 ready qubits; their proofs are reused without

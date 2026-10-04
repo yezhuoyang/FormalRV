@@ -1,5 +1,5 @@
 import FormalRV.Examples.ScalableResourceBounds.PermutedPorts
-import FormalRV.QParamSpecSys.PrimitiveServiceGroups
+import FormalRV.QParamSpecSys.SourceAssembly.PrimitiveServiceGroups
 
 /-! Service packaging controls on the parsed mixed primitive body. Complete source/protocol/SSA
 admission remains in PermutedPorts; the altered demand/window cases below test services only. -/

@@ -50,7 +50,7 @@ def main():
         manifests.update([directory / 'inputs.json', directory / manifest])
     assert set(logs) == {'FormalRV.Examples.SharedPreparation.Surface',
         'FormalRV.Examples.SharedPreparation.Binding',
-        'FormalRV.QParamSpecSys.PublicRoutingFromProtocol',
+        'FormalRV.QParamSpecSys.Public.PublicRoutingFromProtocol',
         'FormalRV.Examples.GE2021Round.LeafPublicRouting'}
     proofs = ProofInputs(ROOT, inputs)
     for module, log in logs.items():

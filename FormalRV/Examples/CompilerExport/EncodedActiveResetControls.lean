@@ -1,4 +1,4 @@
-import FormalRV.Compile.EncodedActiveReset
+import FormalRV.Compile.Register.EncodedActiveReset
 
 /-! A proper two-dimensional code inside four physical basis states. The negative control
 shows why encoded rebinding must use reachable codespace evidence. -/

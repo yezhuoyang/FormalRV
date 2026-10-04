@@ -1,5 +1,5 @@
 import FormalRV.Examples.GE2021Readout.FinalizationSource
-import FormalRV.QParamSpecSys.LifetimeLeaseRefinement
+import FormalRV.QParamSpecSys.CallLeases.LifetimeLeaseRefinement
 
 /-! Check only the five-operation suffix over its 55 ancillas. All resident data are framed
 symbolically, and the actual caller's previous peak and allocation order are preserved. -/

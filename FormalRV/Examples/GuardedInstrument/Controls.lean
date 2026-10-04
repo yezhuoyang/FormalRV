@@ -1,5 +1,5 @@
-import FormalRV.QParamSpecSys.SystemInstrumentConservation
-import FormalRV.QParamSpecSys.VerifiedResources
+import FormalRV.QParamSpecSys.Instrument.SystemInstrumentConservation
+import FormalRV.QParamSpecSys.Certificate.VerifiedResources
 
 /-! Exact control observations of parsed artifacts. The leaf below logs control flow; it is not
 a physical quantum interpreter. Physical trace/positivity is proved in SystemInstrumentQuantum.

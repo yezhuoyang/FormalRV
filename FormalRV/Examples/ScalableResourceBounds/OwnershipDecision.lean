@@ -1,4 +1,4 @@
-import FormalRV.QParamSpecSys.SourceOwnership
+import FormalRV.QParamSpecSys.SourceChecks.SourceOwnership
 
 /-! The faster decision procedure preserves the existing ownership predicate.
 Only regions containing no calls take the primitive shortcut. Physical admission

@@ -1,4 +1,4 @@
-import FormalRV.Compile.LogicalEncoderSearch
+import FormalRV.Compile.CodeBlock.LogicalEncoderSearch
 import FormalRV.Examples.CompilerExport.GeneralCodeBlockReceipt
 
 /-! A valid signed logical basis that plain stabilizer-projected seeds cannot encode. The

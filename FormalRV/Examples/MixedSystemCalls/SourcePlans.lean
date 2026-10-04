@@ -1,5 +1,5 @@
-import FormalRV.QParamSpecSys.MixedSourcePlan
-import FormalRV.QParamSpecSys.ResourceCertificateCommand
+import FormalRV.QParamSpecSys.SourceAssembly.MixedSourcePlan
+import FormalRV.QParamSpecSys.Commands.ResourceCertificateCommand
 
 /-! Automatic nested plan regressions on actual parsed source files.
 The construction consumes syntax and scalar witnesses. Global physical/protocol evaluation below

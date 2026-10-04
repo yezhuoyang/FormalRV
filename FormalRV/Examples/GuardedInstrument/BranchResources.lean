@@ -1,5 +1,5 @@
 import FormalRV.Examples.GuardedInstrument.DependencyFloor
-import FormalRV.QParamSpecSys.SystemInstrumentPaths
+import FormalRV.QParamSpecSys.Instrument.SystemInstrumentPaths
 
 /-! Resource admission for every physical outcome of the retained compiler-helper guard.
 The source path theorem supplies the connection to the original guarded AST; each alternative

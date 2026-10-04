@@ -1,6 +1,6 @@
 import FormalRV.Examples.CompactGuardedFrames.NamedCaller
 import FormalRV.Examples.CompactGuardedFrames.SerialAdmission
-import FormalRV.QParamSpecSys.GuardedAdmissionReuse
+import FormalRV.QParamSpecSys.Guarded.GuardedAdmissionReuse
 
 /-! Join recursive named-source evidence to the already-proved serial resource certificate.
 Exact opaque actions and reservations reuse admission without replaying the caller. Exact

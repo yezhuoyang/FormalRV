@@ -1,6 +1,6 @@
 import FormalRV.QParamPPM.JunkForget
 import FormalRV.QParamPPM.QuarterRotPin
-import FormalRV.QParamSpecPPM.CleanLowering
+import FormalRV.QParamSpecPPM.Semantics.CleanLowering
 import FormalRV.QParam.Ex1_ParallelH
 
 /-!

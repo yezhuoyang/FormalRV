@@ -1,7 +1,7 @@
 import FormalRV.Examples.CompilerExport.HierarchicalFile
 import FormalRV.Examples.CompilerExport.ConstructedGuardQuantum
-import FormalRV.Compile.HierarchicalCoverage
-import FormalRV.Compile.CertifiedFuel
+import FormalRV.Compile.Lowering.Walk.HierarchicalCoverage
+import FormalRV.Compile.FileCertificate.CertifiedFuel
 
 /-! The actual nested-guard output and constructed complete file have quantum certificates.
 The structural acceptance theorem is uniform in fuel and uses the lowering construction. -/

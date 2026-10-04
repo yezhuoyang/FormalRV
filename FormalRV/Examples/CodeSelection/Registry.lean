@@ -1,4 +1,4 @@
-import FormalRV.Compile.CodeSelection
+import FormalRV.Compile.Code.CodeSelection
 
 set_option maxRecDepth 100000
 set_option maxHeartbeats 8000000

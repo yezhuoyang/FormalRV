@@ -1,5 +1,5 @@
-import FormalRV.QParamSpecPPM.CXCompilerCertificate
-import FormalRV.QParamSpecPPM.ResourceUsage
+import FormalRV.QParamSpecPPM.Capsules.CXCompilerCertificate
+import FormalRV.QParamSpecPPM.Resources.ResourceUsage
 import FormalRV.QParamPPM.Render
 
 open FormalRV.QParamPPM FormalRV.QParamPPM.ToCirc

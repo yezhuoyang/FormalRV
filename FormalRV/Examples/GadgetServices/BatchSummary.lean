@@ -1,5 +1,5 @@
 import FormalRV.Examples.GadgetServices.ResolvedBatch
-import FormalRV.Compile.ExtractionStorage
+import FormalRV.Compile.Extraction.ExtractionStorage
 
 /-! A linear-size canonical batch interface, proved without executing the growing ledger. -/
 namespace FormalRV.Examples.GadgetServices.BatchSummary

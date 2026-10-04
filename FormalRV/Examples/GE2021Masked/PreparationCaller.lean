@@ -1,5 +1,5 @@
 import FormalRV.Examples.GE2021Masked.PreparationBoundary
-import FormalRV.QParamSpecSys.PublicGadgetStack
+import FormalRV.QParamSpecSys.Public.PublicGadgetStack
 
 /-! Apply the emitted preparation contract beneath an enclosing caller. Its
 internal instructions and all resource/record proofs remain shared. Global

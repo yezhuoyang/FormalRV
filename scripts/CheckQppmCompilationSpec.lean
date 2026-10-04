@@ -1,5 +1,5 @@
-import FormalRV.QParamSpecPPM.SpecParse
-import FormalRV.QParamSpecPPM.SourceSpecs
+import FormalRV.QParamSpecPPM.Surface.SpecParse
+import FormalRV.QParamSpecPPM.Surface.SourceSpecs
 import FormalRV.QParamSpec.Core.ProgramSource
 
 /-! Strict same-file compilation-spec checks, including negative controls. This script checks

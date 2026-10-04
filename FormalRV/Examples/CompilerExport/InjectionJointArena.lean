@@ -1,4 +1,4 @@
-import FormalRV.Compile.SystemArenaPrimitive
+import FormalRV.Compile.System.Physical.SystemArenaPrimitive
 import FormalRV.Examples.CompilerExport.InjectionJointCertificate
 
 /-!

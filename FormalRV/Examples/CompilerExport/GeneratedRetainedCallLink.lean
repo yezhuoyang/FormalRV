@@ -1,5 +1,5 @@
-import FormalRV.Compile.TargetReplayTransport
-import FormalRV.Compile.SourceReplayTransport
+import FormalRV.Compile.Lowering.Scoped.TargetReplayTransport
+import FormalRV.Compile.Lowering.Scoped.SourceReplayTransport
 import FormalRV.Examples.CompilerExport.GeneratedCallContinuation
 import FormalRV.Examples.CompilerExport.GeneratedFramedCalls
 

@@ -1,8 +1,8 @@
 import FormalRV.Examples.GE2021Readout.ReadoutFile
 import FormalRV.Examples.GE2021Readout.ExtractionMemory
-import FormalRV.QParamSpecSys.BorrowedPortCoverage
-import FormalRV.QParamSpecSys.PhysicalDataPreservation
-import FormalRV.QParamSpecSys.PrimitiveCallMemoryPorts
+import FormalRV.QParamSpecSys.CallMemory.BorrowedPortCoverage
+import FormalRV.QParamSpecSys.CallExecution.PhysicalDataPreservation
+import FormalRV.QParamSpecSys.CallLeases.PrimitiveCallMemoryPorts
 
 /-! Exact borrowed inputs of the whole readout, obtained from one saved extraction per data
 block. This proof never evaluates the caller's first-use scanner or expands extraction bodies. -/

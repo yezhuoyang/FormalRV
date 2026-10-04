@@ -1,5 +1,5 @@
 import FormalRV.Examples.GuardedInstrument.MixedSuffixResources
-import FormalRV.QParamSpecSys.PhysicalSSAAssembly
+import FormalRV.QParamSpecSys.SSA.PhysicalSSAAssembly
 
 /-! Whole-trace SSA uses canonical protocol write freshness plus the source's allocation effect.
 The proof composes local source paths and never sorts a flattened caller as a proof premise. -/

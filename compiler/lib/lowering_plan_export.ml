@@ -124,7 +124,7 @@ let source_checks ~compact ~source_text =
    This is explicitly a source certificate, never a complete lowering certificate. *)
 let source_certificate ~namespace ~source_text ~source ~path =
   let namespace = checked_name "namespace" namespace in
-  "import FormalRV.Compile.ArtifactSourceText\nimport FormalRV.Compile.ArtifactText\n\n" ^
+  "import FormalRV.Compile.Artifact.ArtifactSourceText\nimport FormalRV.Compile.Artifact.ArtifactText\n\n" ^
   "set_option maxRecDepth 100000\nset_option maxHeartbeats 8000000\n" ^
   "set_option linter.unusedSimpArgs false\n\n" ^
   "namespace " ^ namespace ^ "\n\n" ^
@@ -149,7 +149,7 @@ let native_plan_data ~namespace ~source ~target ~roots =
   let definitions = String.split_on_char '\n' definitions |> List.map (fun line ->
     if String.starts_with ~prefix:"private noncomputable def " line then
       "artifact_data " ^ line else line) |> String.concat "\n" in
-  "import FormalRV.Compile.NativePlanArtifact\nimport FormalRV.Compile.ArtifactData\n\n" ^
+  "import FormalRV.Compile.NativePlan.NativePlanArtifact\nimport FormalRV.Compile.Artifact.ArtifactData\n\n" ^
   "-- Actual OCaml data only; not a whole-file correctness certificate.\n" ^
   "-- Omit editor indexes for generated terms; kernel checking is unchanged.\n" ^
   "set_option maxRecDepth 100000\nset_option maxHeartbeats 8000000\n\n" ^
@@ -245,11 +245,11 @@ let artifact ?files ?(compact=false) ~namespace ~source_text ~source ~target ~ro
   let share_metadata=compact in
   let compact=compact || scoped in
   let definitions,plans = plans_document ~share_metadata ~compact roots in
-  let document = artifact_with_text ~imports:([if scoped then "FormalRV.Compile.NativeScopedArtifact"
-    else "FormalRV.Compile.NativePlanArtifact"] @
-    (if scoped then ["FormalRV.Compile.ArtifactData"] else []) @
-    if compact then ["FormalRV.Compile.ArtifactSourceText";
-      "FormalRV.Compile.ArtifactRenderChunks"] else []) ~text_as_chars:true
+  let document = artifact_with_text ~imports:([if scoped then "FormalRV.Compile.NativePlan.NativeScopedArtifact"
+    else "FormalRV.Compile.NativePlan.NativePlanArtifact"] @
+    (if scoped then ["FormalRV.Compile.Artifact.ArtifactData"] else []) @
+    if compact then ["FormalRV.Compile.Artifact.ArtifactSourceText";
+      "FormalRV.Compile.Artifact.ArtifactRenderChunks"] else []) ~text_as_chars:true
     ~large_data:compact ~share_programs:share_metadata
     ~source_text ~namespace
     ~source ~target ~qec_text () ^

@@ -1,7 +1,7 @@
 import FormalRV.Examples.Primer.MzPPMSpecSat
 import FormalRV.QParamPPM.PauliMeasurementChannel
-import FormalRV.QParamSpecPPM.MeasurementCapsule
-import FormalRV.QParamSpecPPM.SingleZMeasurement
+import FormalRV.QParamSpecPPM.Capsules.MeasurementCapsule
+import FormalRV.QParamSpecPPM.ScopedPackets.SingleZMeasurement
 
 /-! The printed single-Z PPM measurement uses a clean syndrome wire. Its actual parity circuit
 has the same channel as the raw source measurement. Applying the local X frame then gives the

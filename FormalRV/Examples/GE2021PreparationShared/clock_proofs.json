@@ -1,8 +1,8 @@
 {
-  "FormalRV.QParamSpecSys.ReservationAdmissionClock": "compiler/_scratch/resource-review/reservation-admission-clock.log",
-  "FormalRV.QParamSpecSys.SourceServicesClock": "compiler/_scratch/resource-review/source-services-clock.log",
-  "FormalRV.QParamSpecSys.ServiceWorkInterval": "compiler/_scratch/resource-review/service-work-interval.log",
-  "FormalRV.QParamSpecSys.PublicBoundaryClock": "compiler/_scratch/resource-review/public-boundary-clock.log",
-  "FormalRV.QParamSpecSys.PublicGadgetClock": "compiler/_scratch/resource-review/public-gadget-clock.log",
+  "FormalRV.QParamSpecSys.Services.ReservationAdmissionClock": "compiler/_scratch/resource-review/reservation-admission-clock.log",
+  "FormalRV.QParamSpecSys.CallContracts.SourceServicesClock": "compiler/_scratch/resource-review/source-services-clock.log",
+  "FormalRV.QParamSpecSys.LowerBounds.ServiceWorkInterval": "compiler/_scratch/resource-review/service-work-interval.log",
+  "FormalRV.QParamSpecSys.Public.PublicBoundaryClock": "compiler/_scratch/resource-review/public-boundary-clock.log",
+  "FormalRV.QParamSpecSys.Public.PublicGadgetClock": "compiler/_scratch/resource-review/public-gadget-clock.log",
   "FormalRV.Examples.GE2021PreparationShared.RetainedClock": "compiler/_scratch/resource-review/retained-clock.log"
 }

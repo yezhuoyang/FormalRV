@@ -1,4 +1,4 @@
-import FormalRV.QParamSpecSys.SharedSource
+import FormalRV.QParamSpecSys.Commands.SharedSource
 
 /-! Sharing is definitional equality with the existing reader, including long
 primitive helpers and parametric nested calls/loops. No source transformation. -/

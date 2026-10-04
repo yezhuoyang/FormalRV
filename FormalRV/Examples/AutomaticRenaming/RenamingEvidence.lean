@@ -1,5 +1,5 @@
 import FormalRV.Examples.AutomaticRenaming.Source
-import FormalRV.Compile.LoopRenaming
+import FormalRV.Compile.Source.LoopRenaming
 
 namespace FormalRV.Examples.AutomaticRenaming
 open FormalRV.QParamPPM

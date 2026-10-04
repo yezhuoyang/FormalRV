@@ -1,8 +1,8 @@
-import FormalRV.Compile.LoopRecordSummary
-import FormalRV.Compile.AffineLoopSummary
-import FormalRV.Compile.AffineLoopLookup
-import FormalRV.Compile.AffineLoopReturn
-import FormalRV.Compile.ConstructedTraversal
+import FormalRV.Compile.Lowering.Records.LoopRecordSummary
+import FormalRV.Compile.Lowering.Records.AffineLoopSummary
+import FormalRV.Compile.Lowering.Records.AffineLoopLookup
+import FormalRV.Compile.Lowering.Records.AffineLoopReturn
+import FormalRV.Compile.FileCertificate.ConstructedTraversal
 import FormalRV.Examples.CompilerExport.LoopRecordOrderSnapshot
 import FormalRV.Examples.CompilerExport.LoopRecordOrderFixture
 

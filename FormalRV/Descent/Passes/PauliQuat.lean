@@ -1,5 +1,5 @@
 import FormalRV.Descent.Passes.ObsBasic
-import FormalRV.QParamSpecPPM.GateDictionaryPauli
+import FormalRV.QParamSpecPPM.GateDictionary.GateDictionaryPauli
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 
 /-!

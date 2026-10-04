@@ -20,7 +20,7 @@ CHECKS = ('complete_certificate', 'released_workspace_and_outputs',
 
 
 def run_audit(lean):
-    core = ROOT / 'FormalRV/QParamSpecSys/PersistentFootprint.lean'
+    core = ROOT / 'FormalRV/QParamSpecSys/LowerBounds/PersistentFootprint.lean'
     watched = local_imports([core] + list(DEST.glob('*.lean')))
     watched.update(iter_programs(DEST, '*.sysprog'))
     watched.update(DEST.rglob('expected.json'))
@@ -41,8 +41,8 @@ def run_audit(lean):
         return result.stdout + result.stderr
 
     if lean:
-        run(['lake', 'build', 'FormalRV.QParamSpecSys.PersistentFootprint',
-             'FormalRV.QParamSpecSys.ComposedSourceResources'])
+        run(['lake', 'build', 'FormalRV.QParamSpecSys.LowerBounds.PersistentFootprint',
+             'FormalRV.QParamSpecSys.SourceAssembly.ComposedSourceResources'])
         output = run(['lake', 'env', 'lean', '-M8000', str(core.relative_to(ROOT))])
         for name in RULES:
             if f'ACCEPTS `FormalRV.QParamSpecSys.PersistentFootprint.{name}`' not in output:

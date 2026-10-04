@@ -1,7 +1,7 @@
 import FormalRV.Examples.GE2021Readout.ResidentMaintenance
 import FormalRV.Examples.GE2021Readout.MaintenanceServices
 import FormalRV.Examples.GE2021Readout.MaintenanceLower
-import FormalRV.QParamSpecSys.OperationListFold
+import FormalRV.QParamSpecSys.LowerBounds.OperationListFold
 
 /-! Connect the preparation/surgery/active prefix to both other-patch maintenance calls.
 These are exact compiled source components in the saved zero syndrome frame. The theorem

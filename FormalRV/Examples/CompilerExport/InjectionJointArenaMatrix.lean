@@ -1,6 +1,6 @@
 import FormalRV.Examples.CompilerExport.InjectionJointArena
-import FormalRV.Compile.SystemTensorEmbedding
-import FormalRV.Compile.SystemPrimitiveIndependence
+import FormalRV.Compile.System.Protocol.SystemTensorEmbedding
+import FormalRV.Compile.System.Physical.SystemPrimitiveIndependence
 
 /-!
 Each actual joint check's local sixteen-wire primitive matrices embed into the same fifty-seven

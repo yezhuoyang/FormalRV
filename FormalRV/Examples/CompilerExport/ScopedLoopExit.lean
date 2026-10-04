@@ -1,4 +1,4 @@
-import FormalRV.Compile.ScopedEffectLoopExit
+import FormalRV.Compile.Lowering.Scoped.ScopedEffectLoopExit
 import FormalRV.Examples.CompilerExport.ScopedLoopContextExports
 
 /-! The parsed guarded preparation loop returns a complete scoped compiler state. Only the

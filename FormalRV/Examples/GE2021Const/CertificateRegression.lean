@@ -1,4 +1,4 @@
-import FormalRV.QParamSpecSys.ResourceCertificateCommand
+import FormalRV.QParamSpecSys.Commands.ResourceCertificateCommand
 
 /-! Recheck the existing repeated-call, concurrent-extraction and primitive admission paths
 after introducing scoped specification evaluation and cached caller memory.

@@ -1,4 +1,4 @@
-import FormalRV.QParamSpecSys.LeafOwnershipAssemblyTests
+import FormalRV.QParamSpecSys.Tests.LeafOwnershipAssemblyTests
 
 /-! Guard proof construction as well as truth: the explicit leaf strategy must actually
 use the existing primitive-call theorem. A silently selected legacy tactic fails this gate. -/

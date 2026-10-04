@@ -1,8 +1,8 @@
 import FormalRV.Descent.Passes.Printed
 import FormalRV.Descent.Passes.Kernel
 import FormalRV.QParamSpec.FromProg
-import FormalRV.QParamSpecPPM.FromQppm
-import FormalRV.QParamSpecPPM.KernelSyntax
+import FormalRV.QParamSpecPPM.Surface.FromQppm
+import FormalRV.QParamSpecPPM.Surface.KernelSyntax
 
 /-!
 # `Grover.qppm` is the compilation of `Grover.prog`

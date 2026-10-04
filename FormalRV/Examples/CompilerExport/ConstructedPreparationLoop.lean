@@ -1,4 +1,4 @@
-import FormalRV.Compile.CompiledLoopSyntax
+import FormalRV.Compile.Lowering.Loops.CompiledLoopSyntax
 import FormalRV.Examples.CompilerExport.LoopGapFixture
 
 /-! Uniform replay of the actual LoopGap preparation loop. The two parameter-choice arms

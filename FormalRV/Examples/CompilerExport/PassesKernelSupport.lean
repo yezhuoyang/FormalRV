@@ -1,6 +1,6 @@
 import FormalRV.Examples.CompilerExport.PassesCallValidation
-import FormalRV.Compile.ArtifactText
-import FormalRV.Compile.CodeInterpretation
+import FormalRV.Compile.Artifact.ArtifactText
+import FormalRV.Compile.Code.CodeInterpretation
 import FormalRV.Compile.Passes.ValidateRenamed
 import FormalRV.QParamSpec.Core.ProgramSource
 

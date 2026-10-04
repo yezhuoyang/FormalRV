@@ -1,6 +1,6 @@
 import FormalRV.Examples.CompactGuardedFrames.Services
 import FormalRV.Examples.CompactGuardedFrames.LaneState
-import FormalRV.QParamSpecSys.SystemPathChoice
+import FormalRV.QParamSpecSys.Instrument.SystemPathChoice
 
 /-! Every path of the actual source determines one pair of local guard choices per iteration.
 The same occurrences reify exactly and may be regrouped into the two independently proved lanes.

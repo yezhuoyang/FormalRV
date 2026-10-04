@@ -1,5 +1,5 @@
-import FormalRV.QParamSpecSys.ProtocolDecoderAssembly
-import FormalRV.QParamSpecSys.DeclaredLowerBounds
+import FormalRV.QParamSpecSys.Decode.ProtocolDecoderAssembly
+import FormalRV.QParamSpecSys.Commands.DeclaredLowerBounds
 
 /-! A fully admitted text example with a nonzero record base and reversed producer order.
 The 2600 ns causal lower bound equals the concrete upper bound under this varied machine. -/

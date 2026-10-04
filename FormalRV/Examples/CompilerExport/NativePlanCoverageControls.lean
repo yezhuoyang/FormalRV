@@ -1,4 +1,4 @@
-import FormalRV.Compile.NativePlanCoverage
+import FormalRV.Compile.NativePlan.NativePlanCoverage
 import FormalRV.Examples.CompilerExport.RecursivePortPlanFixture
 import FormalRV.Examples.CompilerExport.RotationFixtures
 

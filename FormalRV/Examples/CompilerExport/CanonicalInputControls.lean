@@ -1,4 +1,4 @@
-import FormalRV.Compile.CanonicalInput
+import FormalRV.Compile.Execution.CanonicalInput
 import FormalRV.Examples.CompilerExport.CanonicalSourceControls
 
 /-! The source header protects unused input qubits as well as wires reached by a source leaf. -/

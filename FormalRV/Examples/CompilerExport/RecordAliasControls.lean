@@ -1,6 +1,6 @@
 import FormalRV.Examples.CompilerExport.RecordAliasSnapshot
-import FormalRV.Compile.RecordComposition
-import FormalRV.Compile.DynamicFileQuantum
+import FormalRV.Compile.Lowering.Records.RecordComposition
+import FormalRV.Compile.FileCertificate.DynamicFileQuantum
 
 /-! A captured actual compiler output from before the latest-writer fix. It is a deliberate
 negative artifact: its guard selects the older result whenever the two source indices alias. -/

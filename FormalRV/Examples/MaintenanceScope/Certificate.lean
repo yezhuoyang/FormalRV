@@ -1,5 +1,5 @@
-import FormalRV.Compile.SystemDecodeBatchScope
-import FormalRV.QParamSpecSys.ResourceCertificateCommand
+import FormalRV.Compile.System.Physical.SystemDecodeBatchScope
+import FormalRV.QParamSpecSys.Commands.ResourceCertificateCommand
 
 /-! Actual R2 maintenance output with a caller parameter named rv_maint_decode. The original
 parameter controls every round, including decoder tails. Resource certificates use five rounds;

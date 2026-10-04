@@ -1,4 +1,4 @@
-import FormalRV.QParamSpecSys.SourceScheduleBounds
+import FormalRV.QParamSpecSys.LowerBounds.SourceScheduleBounds
 
 /-! The same source loop at every natural iteration count and every printed period. -/
 namespace FormalRV.Examples.SystemScheduling.ParametricLoop

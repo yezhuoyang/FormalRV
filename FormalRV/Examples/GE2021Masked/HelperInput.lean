@@ -1,4 +1,4 @@
-import FormalRV.QParamSpecSys.GadgetContextReuse
+import FormalRV.QParamSpecSys.Commands.GadgetContextReuse
 import FormalRV.Examples.GE2021PreparationShared.Input
 
 /-! Read the real masked caller and reuse its two exact extraction definitions. Only the

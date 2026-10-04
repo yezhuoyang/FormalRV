@@ -1,10 +1,10 @@
-import FormalRV.Compile.DirectFrame
-import FormalRV.Compile.ArtifactRead
-import FormalRV.Compile.ArtifactText
-import FormalRV.Compile.ArtifactReflection
-import FormalRV.QParamSpecSys.ResourceCertificateCommand
-import FormalRV.QParamSpecSys.ParameterScope
-import FormalRV.QParamSpecSys.WholeTraceSSA
+import FormalRV.Compile.System.Physical.DirectFrame
+import FormalRV.Compile.Artifact.ArtifactRead
+import FormalRV.Compile.Artifact.ArtifactText
+import FormalRV.Compile.Artifact.ArtifactReflection
+import FormalRV.QParamSpecSys.Commands.ResourceCertificateCommand
+import FormalRV.QParamSpecSys.Materialize.ParameterScope
+import FormalRV.QParamSpecSys.SSA.WholeTraceSSA
 
 open FormalRV.System.SysProg FormalRV.QParamSpecSys FormalRV.Compile
 set_option maxRecDepth 100000

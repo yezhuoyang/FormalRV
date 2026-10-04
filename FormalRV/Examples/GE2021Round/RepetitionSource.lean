@@ -1,9 +1,9 @@
 import FormalRV.Examples.GE2021Round.LeafTemplate
 import FormalRV.Examples.GE2021Round.RepetitionInput
 import FormalRV.Examples.GE2021Round.RepetitionServices
-import FormalRV.QParamSpecSys.MaterializeCompleteness
-import FormalRV.QParamSpecSys.PayloadNormalization
-import FormalRV.QParamSpecSys.SourceEnvironmentLayout
+import FormalRV.QParamSpecSys.Materialize.MaterializeCompleteness
+import FormalRV.QParamSpecSys.Normalization.PayloadNormalization
+import FormalRV.QParamSpecSys.CallContracts.SourceEnvironmentLayout
 
 /-! Exact source expansion of the compact parametric caller. Arithmetic remains in the
 source trace. Proved operand/payload normalization identifies it with the saved physical

@@ -1,8 +1,8 @@
 import FormalRV.QParamPPM.ScopedCalls
 import FormalRV.QParamPPM.Synthesis
 import FormalRV.QParamPPM.CanonExprs
-import FormalRV.QParamSpecPPM.PPMCompileNorm
-import FormalRV.QParamSpecPPM.ContextualAllocation
+import FormalRV.QParamSpecPPM.Surface.PPMCompileNorm
+import FormalRV.QParamSpecPPM.Allocator.ContextualAllocation
 
 /-!
 # The per-parameter semantics of a `.qppm` body

@@ -1,6 +1,6 @@
 import FormalRV.Examples.GE2021Readout.SurgeryExpansion
 import FormalRV.Examples.GE2021Readout.SurgeryIterations
-import FormalRV.QParamSpecSys.FrameArithmetic
+import FormalRV.QParamSpecSys.Normalization.FrameArithmetic
 
 /-! Bind the preserved 27-trip source loop to its composed physical execution. This
 first coordinate frame accepts an actual ready caller ledger and pending record history.

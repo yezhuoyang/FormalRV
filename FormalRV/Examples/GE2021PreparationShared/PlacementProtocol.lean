@@ -1,6 +1,6 @@
 import FormalRV.Examples.GE2021PreparationShared.PlacementMemory
 import FormalRV.Examples.GE2021PreparationShared.AncillaProtocol
-import FormalRV.QParamSpecSys.PublicProtocolCoordinates
+import FormalRV.QParamSpecSys.Public.PublicProtocolCoordinates
 
 /-! The actual extraction helper's record and routing contract at every address and epoch.
 All internal executions and effects are transported from the saved leaf. Only fresh public

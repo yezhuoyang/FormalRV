@@ -1,8 +1,8 @@
-import FormalRV.QParamSpecSys.ResourceCertificateCommand
-import FormalRV.QParamSpecSys.CallPlanAssembly
-import FormalRV.QParamSpecSys.MixedProtocolExecution
-import FormalRV.QParamSpecSys.ExecutionComposition
-import FormalRV.QParamSpecSys.CallProofRegistry
+import FormalRV.QParamSpecSys.Commands.ResourceCertificateCommand
+import FormalRV.QParamSpecSys.CallExecution.CallPlanAssembly
+import FormalRV.QParamSpecSys.Execution.MixedProtocolExecution
+import FormalRV.QParamSpecSys.Composition.ExecutionComposition
+import FormalRV.QParamSpecSys.CallContracts.CallProofRegistry
 
 /-! The compiler schedules two nested gadget trees concurrently on disjoint data qubits.
 Local source admission is established once per instantiated callee. Caller construction has

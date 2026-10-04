@@ -1,6 +1,6 @@
-import FormalRV.QParamSpecSys.AuthoredResourceSpec
-import FormalRV.QParamSpecSys.MachineUnitsTests
-import FormalRV.QParamSpecSys.NamedResourceSpecTests
+import FormalRV.QParamSpecSys.Certificate.AuthoredResourceSpec
+import FormalRV.QParamSpecSys.Tests.MachineUnitsTests
+import FormalRV.QParamSpecSys.Tests.NamedResourceSpecTests
 import FormalRV.QParamSpec.Core.ProgramSource
 
 /-! Executable declaration readback through the actual QParamSys/QParamSpecSys readers.

@@ -1,4 +1,4 @@
-import FormalRV.Compile.MaintenancePrimitives
+import FormalRV.Compile.Extraction.MaintenancePrimitives
 import FormalRV.Examples.SignedExtraction.MaintenanceWitness
 
 /-! Actual signed-code listings reuse the primitive-to-maintenance bridge. Their imported

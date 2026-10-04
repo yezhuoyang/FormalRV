@@ -1,6 +1,6 @@
 import FormalRV.Examples.GE2021PreparationShared.RelocatedActions
 import FormalRV.Examples.GE2021PreparationShared.RelocatedServices
-import FormalRV.QParamSpecSys.LocalProofInterval
+import FormalRV.QParamSpecSys.CallContracts.LocalProofInterval
 
 /-! The parsed preparation's public resource boundary at arbitrary register bases.
 One saved contract contains source, physical memory, opaque child memory, services,

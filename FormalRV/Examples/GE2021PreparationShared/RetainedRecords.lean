@@ -1,5 +1,5 @@
 import FormalRV.Examples.GE2021PreparationShared.RetainedStorage
-import FormalRV.QParamSpecSys.PublicDecodedFromExecution
+import FormalRV.QParamSpecSys.Public.PublicDecodedFromExecution
 
 /-! Seal every syndrome and decoding effect of the returning preparation.
 The encoder and maintenance execution proofs are reused through their boundaries. -/

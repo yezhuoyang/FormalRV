@@ -1,5 +1,5 @@
 import FormalRV.Examples.GE2021Masked.PreparationCaller
-import FormalRV.QParamSpecSys.PublicGadgetArguments
+import FormalRV.QParamSpecSys.Public.PublicGadgetArguments
 
 /-! Use the saved preparation at symbolic call sites. Only the two argument
 expressions and the entry time are evaluated in the caller's local scope. The

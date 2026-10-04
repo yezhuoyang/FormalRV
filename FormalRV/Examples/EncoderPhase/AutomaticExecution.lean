@@ -1,5 +1,5 @@
 import FormalRV.Examples.EncoderPhase.FinalExecution
-import FormalRV.Compile.SystemPreparationContract
+import FormalRV.Compile.System.Physical.SystemPreparationContract
 
 /-! Complete execution with a reader-inferred live boundary. Neither the allocation count nor
 the gate-prefix length is supplied by this proof. The entire parsed listing is retained, and

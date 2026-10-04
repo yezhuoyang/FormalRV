@@ -1,6 +1,6 @@
 import FormalRV.Examples.CompactGuardedFrames.NamedCell
-import FormalRV.QParamSpecSys.GuardedPrimitiveReceipt
-import FormalRV.QParamSpecSys.GuardedExactRebinding
+import FormalRV.QParamSpecSys.Guarded.GuardedPrimitiveReceipt
+import FormalRV.QParamSpecSys.Guarded.GuardedExactRebinding
 
 /-! Recursive named-source evidence for every local guarded path. The callee body is linked
 structurally to its actual six source instructions. Its immediate-child receipt reuses the

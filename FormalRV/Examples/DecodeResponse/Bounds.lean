@@ -1,5 +1,5 @@
 import FormalRV.Examples.DecodeResponse.Admission
-import FormalRV.QParamSpecSys.ServiceSeparation
+import FormalRV.QParamSpecSys.LowerBounds.ServiceSeparation
 
 /-! Causality plus decoder capacity prove the sharp 5000 ns lower bound on the one-decoder
 machine. With two decoders the 3000 ns causal bound is attained. Neither lower proof reads

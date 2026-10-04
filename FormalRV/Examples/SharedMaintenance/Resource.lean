@@ -1,4 +1,4 @@
-import FormalRV.QParamSpecSys.ResourceCertificateCommand
+import FormalRV.QParamSpecSys.Commands.ResourceCertificateCommand
 
 /-! Complete finite controls for extraction/maintenance sharing. Each source keeps its loops
 and named calls; these small controls check the automatic assembler, not a universal paper

@@ -1,4 +1,4 @@
-import FormalRV.Compile.DeclarationCall
+import FormalRV.Compile.Lowering.Calls.DeclarationCall
 
 namespace FormalRV.Examples.DeclarationCalls
 

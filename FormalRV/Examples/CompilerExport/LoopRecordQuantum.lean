@@ -1,5 +1,5 @@
 import FormalRV.Examples.CompilerExport.LoopRecordOrder
-import FormalRV.Compile.CertifiedFuel
+import FormalRV.Compile.FileCertificate.CertifiedFuel
 
 /-! Whole-file quantum checks for the loop-order counterexample and its one-selector repair.
 The rejected file decodes successfully; the failure is correspondence with the source record's

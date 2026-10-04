@@ -1,8 +1,8 @@
 import FormalRV.Examples.GE2021Readout.SurgeryIterations
-import FormalRV.QParamSpecSys.IterationResources
-import FormalRV.QParamSpecSys.IdentityServices
-import FormalRV.QParamSpecSys.ServiceWorkTransport
-import FormalRV.QParamSpecSys.ServiceWorkReuse
+import FormalRV.QParamSpecSys.Services.IterationResources
+import FormalRV.QParamSpecSys.Services.IdentityServices
+import FormalRV.QParamSpecSys.LowerBounds.ServiceWorkTransport
+import FormalRV.QParamSpecSys.LowerBounds.ServiceWorkReuse
 
 /-! Reuse one service reservation per surgery round. Every machine axis is checked;
 the lower bound quantifies over every admitted retiming and reordering. It is a capacity

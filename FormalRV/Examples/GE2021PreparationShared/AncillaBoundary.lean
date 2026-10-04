@@ -1,7 +1,7 @@
 import FormalRV.Examples.GE2021PreparationShared.AncillaLeaf
-import FormalRV.QParamSpecSys.ResourceRelocationBoundary
-import FormalRV.QParamSpecSys.AlternativeServices
-import FormalRV.QParamSpecSys.PublicRoutingFromProtocol
+import FormalRV.QParamSpecSys.Relocation.ResourceRelocationBoundary
+import FormalRV.QParamSpecSys.Services.AlternativeServices
+import FormalRV.QParamSpecSys.Public.PublicRoutingFromProtocol
 
 /-! Bind the actual preparation helper's named public resource and ownership clauses to the
 transported proof. The private identity range has 728 names but reserves 629 physical qubits.

@@ -39,9 +39,9 @@
   target below is paired with a `_is_satisfiable` theorem exhibiting a witness, and a unit without
   one must not be reported as proved even after `ppmSpecSat` is discharged.
 -/
-import FormalRV.QParamSpecPPM.Obligation
+import FormalRV.QParamSpecPPM.Semantics.Obligation
 import FormalRV.Examples.Primer.SpecTargets
-import FormalRV.QParamSpecPPM.SourceRowSurface
+import FormalRV.QParamSpecPPM.Surface.SourceRowSurface
 open FormalRV.QParamSpec
 
 set_option autoImplicit false

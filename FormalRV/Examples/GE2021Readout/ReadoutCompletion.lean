@@ -1,8 +1,8 @@
 import FormalRV.Examples.GE2021Readout.ReadoutLower
 import FormalRV.Examples.GE2021Readout.CallerPreparation
 import FormalRV.Examples.GE2021Readout.ActiveExtractionResources
-import FormalRV.QParamSpecSys.InstantiationTiming
-import FormalRV.QParamSpecSys.OperationListFold
+import FormalRV.QParamSpecSys.Normalization.InstantiationTiming
+import FormalRV.QParamSpecSys.LowerBounds.OperationListFold
 
 /-! Completion of the actual full readout's concrete emitted timestamps. This is a timing
 theorem, not yet its complete memory/protocol and opaque-call admission certificate. -/

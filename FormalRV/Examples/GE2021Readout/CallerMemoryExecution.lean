@@ -1,5 +1,5 @@
 import FormalRV.Examples.GE2021Readout.CallerMemoryPhases
-import FormalRV.QParamSpecSys.CallMemoryRuleAssembly
+import FormalRV.QParamSpecSys.CallLeases.CallMemoryRuleAssembly
 
 /-! Compose all caller phases through their resource interfaces. The common assembly rule
 derives stable ordering and rebases call IDs; no extraction body or execution state is expanded. -/

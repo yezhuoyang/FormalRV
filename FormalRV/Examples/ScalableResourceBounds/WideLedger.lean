@@ -1,6 +1,6 @@
-import FormalRV.QParamSpecSys.DeclaredLowerBounds
-import FormalRV.QParamSpecSys.CallMemoryAssembly
-import FormalRV.QParamSpecSys.PrimitiveCallMemory
+import FormalRV.QParamSpecSys.Commands.DeclaredLowerBounds
+import FormalRV.QParamSpecSys.CallMemory.CallMemoryAssembly
+import FormalRV.QParamSpecSys.CallMemory.PrimitiveCallMemory
 
 /-! Three gates touch opposite sides of cached lease boundaries. The complete data register
 remains owned: 65 qubits, with exactly 411 ns of mandatory work on one 137 ns gate slot. -/

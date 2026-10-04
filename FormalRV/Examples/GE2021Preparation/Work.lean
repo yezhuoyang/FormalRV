@@ -1,5 +1,5 @@
 import FormalRV.Examples.GE2021Preparation.Trace
-import FormalRV.QParamSpecSys.OperationListFold
+import FormalRV.QParamSpecSys.LowerBounds.OperationListFold
 import FormalRV.Examples.GE2021Preparation.WorkCandidates
 
 /-! Exact canonical service work of the entire emitted preparation, with bounded kernel

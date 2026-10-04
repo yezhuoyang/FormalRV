@@ -1,4 +1,4 @@
-import FormalRV.Compile.CanonicalPreparation
+import FormalRV.Compile.Preparation.CanonicalPreparation
 
 /-! Source reset coordinates remain canonical across data padding and multi-qubit resource ports. -/
 

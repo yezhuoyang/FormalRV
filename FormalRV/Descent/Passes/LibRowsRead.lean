@@ -1,5 +1,5 @@
 import FormalRV.Descent.Passes.SpecText
-import FormalRV.QParamSpecPPM.TraceNormSurface
+import FormalRV.QParamSpecPPM.Surface.TraceNormSurface
 
 /-!
 # Reading a whole library's rows: source, artifact, alignment, tables

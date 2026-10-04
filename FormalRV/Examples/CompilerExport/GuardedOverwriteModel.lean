@@ -1,6 +1,6 @@
 import FormalRV.Examples.CompilerExport.ArtifactFixtures
 import FormalRV.Examples.CompilerExport.PreparationCanonicalControls
-import FormalRV.Compile.GuardedExecutionSimulation
+import FormalRV.Compile.Execution.GuardedExecutionSimulation
 
 /-!
 The actual compiler allocates two different physical blocks for the conditional overwrite.

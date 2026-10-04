@@ -1,6 +1,6 @@
 import FormalRV.Examples.GE2021Preparation.Trace
-import FormalRV.QParamSpecSys.OperationListChecks
-import FormalRV.QParamSpecSys.StructuredResources
+import FormalRV.QParamSpecSys.Certificate.OperationListChecks
+import FormalRV.QParamSpecSys.Certificate.StructuredResources
 
 /-! Instruction support, factory contracts and declared identity bounds for the complete
 preparation trace. These local facts accompany the source, timing and service proofs; they

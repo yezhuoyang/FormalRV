@@ -1,5 +1,5 @@
 import FormalRV.Examples.GE2021Round.LeafInput
-import FormalRV.QParamSpecSys.ServiceSweepAssembly
+import FormalRV.QParamSpecSys.Services.ServiceSweepAssembly
 
 /-! Each local service proof uses the unchanged machine instruction weights. Compact
 nonzero claims are cached as data and equated to their source projection before admission. -/

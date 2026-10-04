@@ -1,6 +1,6 @@
 import FormalRV.QParamQEC.Syntax
 import FormalRV.QEC.Semantics.CanonicalSurgery
-import FormalRV.Compile.RotationPrimitive
+import FormalRV.Compile.Code.RotationPrimitive
 
 /-!
 # A per-statement ideal semantics for the executable `.qec` language

@@ -1,4 +1,4 @@
-import FormalRV.Compile.DirectExtraction
+import FormalRV.Compile.Extraction.DirectExtraction
 import FormalRV.Examples.ScheduledExtraction.InputPrograms
 import FormalRV.Examples.ScheduledExtraction.lp2_one
 import FormalRV.Examples.ScheduledExtraction.lp2_two

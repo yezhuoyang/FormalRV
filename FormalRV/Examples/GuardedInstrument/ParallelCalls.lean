@@ -1,8 +1,8 @@
 import FormalRV.Examples.GuardedInstrument.FixedInterfaces
-import FormalRV.QParamSpecSys.GuardedScheduledResources
-import FormalRV.QParamSpecSys.BandwidthVolume
-import FormalRV.QParamSpecSys.InterleavingMerge
-import FormalRV.QParamSpecSys.WholeTraceSSA
+import FormalRV.QParamSpecSys.Guarded.GuardedScheduledResources
+import FormalRV.QParamSpecSys.Services.BandwidthVolume
+import FormalRV.QParamSpecSys.Execution.InterleavingMerge
+import FormalRV.QParamSpecSys.SSA.WholeTraceSSA
 
 /-! Two opaque measured/decoded/guarded calls overlap. Each branch is proved locally; the global
 lifetime and protocol runs follow from disjoint interleaving, not whole-program evaluation.

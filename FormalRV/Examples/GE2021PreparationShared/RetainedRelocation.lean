@@ -1,8 +1,8 @@
 import FormalRV.Examples.GE2021PreparationShared.RetainedClock
-import FormalRV.QParamSpecSys.PublicOffsetProtocol
-import FormalRV.QParamSpecSys.PublicOffsetRouting
-import FormalRV.QParamSpecSys.RegisterOffsetResource
-import FormalRV.QParamSpecSys.ServiceWorkTransport
+import FormalRV.QParamSpecSys.Public.PublicOffsetProtocol
+import FormalRV.QParamSpecSys.Public.PublicOffsetRouting
+import FormalRV.QParamSpecSys.Relocation.RegisterOffsetResource
+import FormalRV.QParamSpecSys.LowerBounds.ServiceWorkTransport
 
 /-! Reuse preparation at arbitrary register bases and entry times. All local proofs
 are transported from the exact saved preparation implementation, including opaque children.

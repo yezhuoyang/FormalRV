@@ -1,4 +1,4 @@
-import FormalRV.Compile.ReachableMergeSigns
+import FormalRV.Compile.Validation.ReachableMergeSigns
 
 /-! Outcome-sign controls for redundant canonical merge checks, with arbitrary input matrices. -/
 namespace FormalRV.CompilerArtifactTests.ReachableMergeControls

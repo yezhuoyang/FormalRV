@@ -1,6 +1,6 @@
 import FormalRV.Examples.GE2021Readout.ReadoutResources
-import FormalRV.QParamSpecSys.RegisterBoundsComposition
-import FormalRV.QParamSpecSys.ClosedOperationEnvironment
+import FormalRV.QParamSpecSys.Normalization.RegisterBoundsComposition
+import FormalRV.QParamSpecSys.SourceAssembly.ClosedOperationEnvironment
 
 /-! All virtual register identities in the source-linked root fit the printed declarations.
 One leaf bound is reused structurally; virtual widths are not physical-qubit peaks. -/

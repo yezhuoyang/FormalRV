@@ -1,6 +1,6 @@
 import FormalRV.Examples.GuardedInstrument.GuardRead
 import FormalRV.Examples.GuardedInstrument.TraceContracts
-import FormalRV.QParamSpecSys.SystemScheduleFloor
+import FormalRV.QParamSpecSys.Instrument.SystemScheduleFloor
 
 namespace FormalRV.Examples.GuardedInstrument.DependencyFloor
 open FormalRV.System.SysProg FormalRV.QParamSpecSys FormalRV.Compile

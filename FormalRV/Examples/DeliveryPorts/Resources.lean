@@ -1,7 +1,7 @@
-import FormalRV.Compile.SystemDeliveryPorts
-import FormalRV.Compile.ArtifactText
+import FormalRV.Compile.System.Protocol.SystemDeliveryPorts
+import FormalRV.Compile.Artifact.ArtifactText
 import FormalRV.Examples.DeliveryPorts.Source
-import FormalRV.QParamSpecSys.ResourceCertificateCommand
+import FormalRV.QParamSpecSys.Commands.ResourceCertificateCommand
 
 namespace FormalRV.Examples.DeliveryPorts
 open FormalRV.Compile FormalRV.System.SysProg FormalRV.QParamSpecSys

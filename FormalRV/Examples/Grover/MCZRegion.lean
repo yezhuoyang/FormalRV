@@ -1,7 +1,7 @@
 import FormalRV.Examples.Grover.MCZModel
 import FormalRV.Examples.Grover.CZRegion
-import FormalRV.QParamSpecPPM.RegionLoop
-import FormalRV.QParamSpecPPM.RegionTransport
+import FormalRV.QParamSpecPPM.Regions.RegionLoop
+import FormalRV.QParamSpecPPM.Regions.RegionTransport
 
 /-! A whole multi-control cell composed from compact CCX and CZ capsules. Static
 space reserved by an unselected branch is explicit and its channel is the identity. -/

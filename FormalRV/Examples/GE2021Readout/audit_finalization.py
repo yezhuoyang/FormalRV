@@ -83,7 +83,7 @@ def main():
     data_manifest = HERE / 'inputs.json'
     logs = json.loads(manifest.read_text(encoding='utf-8'))
     inputs = ProofInputs(ROOT, json.loads(data_manifest.read_text(encoding='utf-8')))
-    modules = ['FormalRV.QParamSpecSys.ProtocolRecordBoundary'] + [
+    modules = ['FormalRV.QParamSpecSys.Decode.ProtocolRecordBoundary'] + [
         'FormalRV.Examples.GE2021Readout.' + name for name in [
             'PrefixRecordInterface', 'MaintenanceRecordInterface', 'FinalizationSource',
             'FinalizationLifetime', 'FinalizationProtocol', 'ClosedIterationExecution',

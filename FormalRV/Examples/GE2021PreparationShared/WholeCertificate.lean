@@ -3,9 +3,9 @@ import FormalRV.Examples.GE2021PreparationShared.WholePhysical
 import FormalRV.Examples.GE2021PreparationShared.WholeSourceCertificate
 import FormalRV.Examples.GE2021PreparationShared.WholeAllocations
 import FormalRV.Examples.GE2021PreparationShared.WholeLowerBounds
-import FormalRV.QParamSpecSys.MaterializeCompleteness
-import FormalRV.QParamSpecSys.SourceCompletionTransport
-import FormalRV.QParamSpecSys.DeclaredLowerBounds
+import FormalRV.QParamSpecSys.Materialize.MaterializeCompleteness
+import FormalRV.QParamSpecSys.SourceAssembly.SourceCompletionTransport
+import FormalRV.QParamSpecSys.Commands.DeclaredLowerBounds
 
 /-! Complete canonical VM admission for the standalone encoded-Y+ preparation
 fragment, bound to its parsed machine, program and public gadget specifications.

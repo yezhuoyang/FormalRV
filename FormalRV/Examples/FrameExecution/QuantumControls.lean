@@ -1,5 +1,5 @@
 import FormalRV.Examples.FrameExecution.Controls
-import FormalRV.Compile.SystemFrameGuard
+import FormalRV.Compile.System.Physical.SystemFrameGuard
 
 /-! Complete quantum execution of both conditional-frame harnesses, at all three audited
 payloads. The source-linked guard and frame receipts compose with the actual two physical

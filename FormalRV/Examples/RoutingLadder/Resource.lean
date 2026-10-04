@@ -1,5 +1,5 @@
-import FormalRV.QParamSpecSys.ResourceCertificateCommand
-import FormalRV.QParamSpecSys.RoutingLadder
+import FormalRV.QParamSpecSys.Commands.ResourceCertificateCommand
+import FormalRV.QParamSpecSys.Machine.RoutingLadder
 
 namespace FormalRV.Examples.RoutingLadder
 open FormalRV.System.SysProg QParamSpecSys

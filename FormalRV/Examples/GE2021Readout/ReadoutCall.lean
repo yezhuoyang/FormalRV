@@ -1,8 +1,8 @@
 import FormalRV.Examples.GE2021Readout.ReadoutStorage
 import FormalRV.Examples.GE2021Readout.ReadoutReservations
-import FormalRV.QParamSpecSys.ClosedCallSummaryValidity
-import FormalRV.QParamSpecSys.ClosedCallMemoryOne
-import FormalRV.QParamSpecSys.LocalContractOperations
+import FormalRV.QParamSpecSys.SourceAssembly.ClosedCallSummaryValidity
+import FormalRV.QParamSpecSys.CallMemory.ClosedCallMemoryOne
+import FormalRV.QParamSpecSys.CallContracts.LocalContractOperations
 
 /-! The whole readout is one source-bound call. Its caller checks one service reservation and
 one private-memory frame, while the saved body retains all 243 certified extraction calls. -/

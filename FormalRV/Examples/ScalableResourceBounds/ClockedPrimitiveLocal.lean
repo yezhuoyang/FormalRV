@@ -1,5 +1,5 @@
 import FormalRV.Examples.ScalableResourceBounds.PrimitiveLocalParts
-import FormalRV.QParamSpecSys.ClockLifetimeContract
+import FormalRV.QParamSpecSys.SourceAssembly.ClockLifetimeContract
 
 /-! A delayed, source-level opaque call with released ancillas. The new source is independently
 admitted, while its local storage proof is reused from the original call at arbitrary epochs.

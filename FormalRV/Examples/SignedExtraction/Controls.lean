@@ -1,7 +1,7 @@
 import FormalRV.Examples.SignedExtraction.five_negative
 import FormalRV.Examples.SignedExtraction.five
 import FormalRV.Examples.SignedExtraction.yy
-import FormalRV.Compile.ExtractionMeasurementCount
+import FormalRV.Compile.Extraction.ExtractionMeasurementCount
 
 namespace FormalRV.Examples.SignedExtraction.Controls
 open FormalRV.System.SysProg FormalRV.Compile

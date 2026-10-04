@@ -1,5 +1,5 @@
 import FormalRV.Examples.CompilerExport.ConstructedGuard
-import FormalRV.Compile.CertifiedFuel
+import FormalRV.Compile.FileCertificate.CertifiedFuel
 
 /-! Actual OCaml output and generated retained-guard syntax both receive independent quantum
 certificates. Missing or unconditionally executed guards are rejected against the same source. -/

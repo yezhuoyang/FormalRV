@@ -1,5 +1,5 @@
 import FormalRV.Examples.GuardedInstrument.MultiportPrivateCalls
-import FormalRV.QParamSpecSys.ServiceSweepAdmission
+import FormalRV.QParamSpecSys.Services.ServiceSweepAdmission
 
 /-! The sweep also checks real opaque call reservations. The source fixture already has its
 complete resource/protocol/SSA certificate and independent VM controls. Its four calls reserve

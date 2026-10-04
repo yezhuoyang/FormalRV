@@ -1,8 +1,8 @@
 import FormalRV.Examples.Primer.SpecTargets
 import FormalRV.Examples.DJ.ParsedArtifacts
 import FormalRV.QParamPPM.MeasureResetCore
-import FormalRV.QParamSpecPPM.WriterArmVacuity
-import FormalRV.QParamSpecPPM.FromQppm
+import FormalRV.QParamSpecPPM.Semantics.WriterArmVacuity
+import FormalRV.QParamSpecPPM.Surface.FromQppm
 
 /-!
 # `mz` ⊨ ITS `.qppm` SPEC — the first `ppmSpecSat` row closed by LOCAL PPM correctness

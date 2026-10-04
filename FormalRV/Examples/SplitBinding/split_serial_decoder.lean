@@ -1,9 +1,9 @@
-import FormalRV.Compile.QecSplitBinding
-import FormalRV.Compile.ArtifactText
-import FormalRV.Compile.ArtifactReflection
-import FormalRV.QParamSpecSys.ResourceCertificateCommand
-import FormalRV.QParamSpecSys.SpecificationInput
-import FormalRV.QParamSpecSys.ParameterScope
+import FormalRV.Compile.Admission.QecSplitBinding
+import FormalRV.Compile.Artifact.ArtifactText
+import FormalRV.Compile.Artifact.ArtifactReflection
+import FormalRV.QParamSpecSys.Commands.ResourceCertificateCommand
+import FormalRV.QParamSpecSys.Certificate.SpecificationInput
+import FormalRV.QParamSpecSys.Materialize.ParameterScope
 
 namespace FormalRV.Examples.SplitBinding.split_serial_decoder
 open FormalRV.Compile FormalRV.QParamSpecSys FormalRV.System.SysProg

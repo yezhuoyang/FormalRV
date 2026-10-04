@@ -1,5 +1,5 @@
-import FormalRV.QParamSpecSys.DecodeResponsePorts
-import FormalRV.QParamSpecSys.SharedSource
+import FormalRV.QParamSpecSys.Decode.DecodeResponsePorts
+import FormalRV.QParamSpecSys.Commands.SharedSource
 import FormalRV.Verifier.ProofSharing
 
 /-! One local measurement proof, parameterized by the machine and record identity. Nested

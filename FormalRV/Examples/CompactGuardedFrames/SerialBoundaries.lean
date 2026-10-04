@@ -1,6 +1,6 @@
 import FormalRV.Examples.CompactGuardedFrames.SerialResources
-import FormalRV.QParamSpecSys.GuardedClosedCallBlocks
-import FormalRV.QParamSpecSys.CountedCallPaths
+import FormalRV.QParamSpecSys.Guarded.GuardedClosedCallBlocks
+import FormalRV.QParamSpecSys.Instrument.CountedCallPaths
 
 /-! Admit all immediate opaque cell windows of the actual serial source. The call index is
 linked to the original pair of argument scopes by exact event equality. Each saved local

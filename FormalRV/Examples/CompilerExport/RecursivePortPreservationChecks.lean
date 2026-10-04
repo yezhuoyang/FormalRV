@@ -1,7 +1,7 @@
 import FormalRV.Examples.CompilerExport.RecursivePortPreservationFixture
-import FormalRV.Compile.EffectPortReturn
-import FormalRV.Compile.PortPreparation
-import FormalRV.Compile.ArtifactText
+import FormalRV.Compile.Lowering.Walk.EffectPortReturn
+import FormalRV.Compile.Lowering.Walk.PortPreparation
+import FormalRV.Compile.Artifact.ArtifactText
 
 /-! The production compiler formerly rejected this recursive measurement-only call because
 its stub invalidated a caller's T port. Check the inferred effect and actual emitted operand;

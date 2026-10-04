@@ -1,6 +1,6 @@
 import FormalRV.Examples.GE2021Round.LeafProtocol
-import FormalRV.QParamSpecSys.ProtocolDecoderAssembly
-import FormalRV.QParamSpecSys.ProtocolBandValidity
+import FormalRV.QParamSpecSys.Decode.ProtocolDecoderAssembly
+import FormalRV.QParamSpecSys.Execution.ProtocolBandValidity
 
 /-! Every routing authorization and syndrome record is checked by the existing protocol
 interpreter in local pieces. The final decoder must consume the completed syndrome. -/

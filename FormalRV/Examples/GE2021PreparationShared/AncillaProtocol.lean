@@ -1,7 +1,7 @@
 import FormalRV.Examples.GE2021PreparationShared.AncillaBoundary
-import FormalRV.QParamSpecSys.PublicProtocolFromExecution
-import FormalRV.QParamSpecSys.ProtocolDecoderAssembly
-import FormalRV.QParamSpecSys.OperationListChecks
+import FormalRV.QParamSpecSys.Public.PublicProtocolFromExecution
+import FormalRV.QParamSpecSys.Decode.ProtocolDecoderAssembly
+import FormalRV.QParamSpecSys.Certificate.OperationListChecks
 
 /-! The helper promises exactly 728 fresh pending syndrome records. Its public contract is
 uniform over caller history and incoming routes; the enclosing caller must decode the outputs.

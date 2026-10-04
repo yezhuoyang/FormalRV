@@ -1,8 +1,8 @@
 import FormalRV.Examples.GE2021Readout.ReadoutAssembly
 import FormalRV.Examples.GE2021Readout.ReadoutCallNames
 import FormalRV.Examples.GE2021Readout.ExtractionMemory
-import FormalRV.QParamSpecSys.SourceFamilyAssembly
-import FormalRV.QParamSpecSys.SourceActionCounts
+import FormalRV.QParamSpecSys.SourceAssembly.SourceFamilyAssembly
+import FormalRV.QParamSpecSys.SourceAssembly.SourceActionCounts
 
 /-! The complete mixed readout body reuses the extraction family at every call site.
 All caller scopes and loop instances are assembled by the generic source rule. This retains

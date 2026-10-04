@@ -1,4 +1,4 @@
-import FormalRV.Compile.ArtifactRenderChunks
+import FormalRV.Compile.Artifact.ArtifactRenderChunks
 
 /-! Exact-byte and significant-line controls for bounded artifact checks. -/
 namespace FormalRV.Examples.CompilerExport.TextChunks

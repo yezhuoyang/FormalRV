@@ -1,6 +1,6 @@
-import FormalRV.QParamSpecSys.ResourceCertificateCommand
-import FormalRV.QParamSpecSys.CallServiceContract
-import FormalRV.QParamSpecSys.CallMemoryReturn
+import FormalRV.QParamSpecSys.Commands.ResourceCertificateCommand
+import FormalRV.QParamSpecSys.Services.CallServiceContract
+import FormalRV.QParamSpecSys.CallLeases.CallMemoryReturn
 
 namespace FormalRV.Examples.CallStorage
 open QParamSpecSys FormalRV.System.SysProg

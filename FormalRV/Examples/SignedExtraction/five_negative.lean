@@ -1,9 +1,9 @@
-import FormalRV.Compile.SignedExtraction
-import FormalRV.Compile.ExtractionStorage
-import FormalRV.Compile.ArtifactRead
-import FormalRV.Compile.ArtifactText
-import FormalRV.QParamSpecSys.ResourceCertificateCommand
-import FormalRV.QParamSpecSys.ParameterScope
+import FormalRV.Compile.Extraction.SignedExtraction
+import FormalRV.Compile.Extraction.ExtractionStorage
+import FormalRV.Compile.Artifact.ArtifactRead
+import FormalRV.Compile.Artifact.ArtifactText
+import FormalRV.QParamSpecSys.Commands.ResourceCertificateCommand
+import FormalRV.QParamSpecSys.Materialize.ParameterScope
 import FormalRV.Examples.SignedExtraction.five_negativeSource
 
 namespace FormalRV.Examples.SignedExtraction.five_negative

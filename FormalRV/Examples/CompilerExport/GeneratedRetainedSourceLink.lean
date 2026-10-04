@@ -1,4 +1,4 @@
-import FormalRV.Compile.SourceReplayTransport
+import FormalRV.Compile.Lowering.Scoped.SourceReplayTransport
 import FormalRV.Examples.CompilerExport.GeneratedCallEntry
 
 /-! The actual forwarding wrapper and a direct refresh call expand to context-equivalent

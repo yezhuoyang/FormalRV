@@ -1,6 +1,6 @@
-import FormalRV.QParamSpecSys.AutomaticSourceExecution
-import FormalRV.QParamSpecSys.ResourceCertificateCommand
-import FormalRV.QParamSpecSys.ComposedSourceResources
+import FormalRV.QParamSpecSys.CallExecution.AutomaticSourceExecution
+import FormalRV.QParamSpecSys.Commands.ResourceCertificateCommand
+import FormalRV.QParamSpecSys.SourceAssembly.ComposedSourceResources
 
 /-! Actual text admission without invoking the whole-program lifetime/protocol checker.
 Every protocol input is inferred from preceding outputs, including cross-call decoded records.

@@ -1,5 +1,5 @@
-import FormalRV.QParamSpecSys.ResourceCertificateCommand
-import FormalRV.QParamSpecSys.ReleaseQubitFloor
+import FormalRV.QParamSpecSys.Commands.ResourceCertificateCommand
+import FormalRV.QParamSpecSys.LowerBounds.ReleaseQubitFloor
 
 /-! A complete small surface-code preparation control for the production compiler change.
 The source retains its allocation and extraction loops. This finite regression checks the
