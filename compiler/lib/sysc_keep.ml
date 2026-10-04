@@ -1610,8 +1610,7 @@ let c6_span ~(dur : S.op -> int) ~(span_of : string -> idx list -> idx option)
                           name v (pp (fold e)) (pp (fold per)) :: rep.span_open) l)) !fits;
             let read e = if !shifted = [] then e else fold (Gexpr.subst_idx !shifted e) in
             let span = read span in
-            List.iter (fun e ->
-              let e = read e in
+            let check_end e =
               let c = if !shifted = [] then !ctx else c0 in
               let attempt c e = (c == c0 && Sysc_lin.geq span e)
                        || holds (fun () -> if c == c0 then Sysc_prove.geq span e else Sysc_prove.geq ~ctx:c span e) in
@@ -1654,9 +1653,29 @@ let c6_span ~(dur : S.op -> int) ~(span_of : string -> idx list -> idx option)
                            cases [] ys) in
               if span_tracing name then
                 Printf.eprintf "[span] %s: %s <= %s: %b\n%!" name (pp (fold e)) (pp (fold span)) ok;
-              if ok then rep.span_proved <- rep.span_proved + 1
-              else rep.span_open <- Printf.sprintf "%s: an operation ending at %s is not proved within the declared span %s"
-                  name (pp (fold e)) (pp (fold span)) :: rep.span_open) l
+              ok in
+            (* ends that differ by a literal at every valuation: the largest within the span puts
+               every other within it; an end of a group whose largest is not proved is compared
+               on its own, as before *)
+            let ends = List.map read l in
+            let groups = Hashtbl.create 16 and order = ref [] in
+            List.iter (fun e ->
+              let terms, c = exact_of e in
+              let k = List.sort compare terms in
+              match Hashtbl.find_opt groups k with
+              | None -> Hashtbl.replace groups k (c, e, [ e ]); order := k :: !order
+              | Some (c0, e0, members) ->
+                  Hashtbl.replace groups k (if c > c0 then (c, e, e :: members) else (c0, e0, e :: members))) ends;
+            List.iter (fun k ->
+              let _, top, members = Hashtbl.find groups k in
+              let members = List.rev members in
+              if List.length members > 1 && check_end top then
+                rep.span_proved <- rep.span_proved + List.length members
+              else
+                List.iter (fun e ->
+                  if check_end e then rep.span_proved <- rep.span_proved + 1
+                  else rep.span_open <- Printf.sprintf "%s: an operation ending at %s is not proved within the declared span %s"
+                      name (pp (fold e)) (pp (fold span)) :: rep.span_open) members) (List.rev !order)
         | None ->
             if span_tracing name then
               Printf.eprintf "[span] %s: not compared: %s\n%!" name (match p with
