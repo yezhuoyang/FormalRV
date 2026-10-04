@@ -2,14 +2,19 @@
 
 The block (printed by compiler/lib/noise_count.ml, read by QParamSpecPPM/NoiseSurface.lean) is
 
-    noise   measure, prepare |Y+>      : ||(Phi~ - Phi)(rho)||_1 <= pL tr(rho)
-            prepare |T>, prepare |CCZ> : ||(Phi~ - Phi)(rho)||_1 <= pT tr(rho)
+    noise   measure, prepare |Y+>      : Phi~ = N.Phi, ||(N - id)(rho)||_1 <= 2 pL tr(rho)
+            prepare |T>, prepare |CCZ> : Phi~ = N.Phi, ||(N - id)(rho)||_1 <= 2 pT tr(rho)
+            idle                       : ||(N - id)(rho)||_1 <= 2 pI tr(rho)
             frame                      : Phi~ = Phi
             N_L = <expr>
             N_T = <expr>
+            N_I = V
             NL_g(params) = <expr>        (one per gadget and count)
 
-and the program row bounds its logical error by (1 + pL)^N_L * (1 + pT)^N_T - 1.
+and the program row bounds an outcome probability's logical error by L = pL N_L + pT N_T + pI N_I
+(the located sum, Descent/Passes/LocatedNoise.lean); the trace norm by 2 L.  N_I, the number of idle
+locations, is not a count of the file: pass it with --NI.  The rows are read by name, so a block
+in the older product form (no `idle`, no `N_I`) is read too.
 
 The count functions are recursive and are called ~10^6 times at paper scale, so this evaluator
 memoises every call on the arguments the count actually depends on (a fixpoint relevance analysis),
@@ -23,12 +28,16 @@ A synthesis request of depth d is charged synthBits[d] and tSynth[d]; the theore
 least the Clifford+T policy's steps ctDepthL d and magic states ctDepthT d
 (Descent/Passes/CliffordTNoise.lean), and this script uses exactly those tables.
 
-Usage: noise_counts.py ARTIFACT.qppm POINT.json [--tables ones|half] [--pL x] [--pT y]
+Usage: noise_counts.py ARTIFACT.qppm POINT.json [--tables ones|half] [--pL x] [--pT y] [--pI z --NI v]
 """
 import json
 import math
+import os
 import re
 import sys
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+from program_sources import read_program  # noqa: E402  (a program stage may be a folder)
 from functools import lru_cache
 
 sys.setrecursionlimit(100000)
@@ -161,7 +170,7 @@ def parse(s):
 
 
 def read_block(path):
-    lines = open(path, encoding='utf-8').read().splitlines()
+    lines = read_program(path).splitlines()
     i = next(k for k, l in enumerate(lines) if l.startswith('noise'))
     block = [lines[i][5:].strip()]
     for l in lines[i + 1:]:
@@ -169,15 +178,20 @@ def read_block(path):
             block.append(l.strip())
         else:
             break
-    nl = parse(block[3].split('=', 1)[1])
-    nt = parse(block[4].split('=', 1)[1])
+    # rate lines carry a `:`; the counts are named lines `N_L = …`, `N_T = …`, `N_I = …`
+    named = {}
     defs = {}
-    for l in block[5:]:
+    for l in block:
+        if ':' in l and not re.match(r'^\w+\(', l) and not l.startswith('N_'):
+            continue
+        if l.startswith(('N_L = ', 'N_T = ', 'N_I = ')):
+            named[l[:3]] = l.split('=', 1)[1]
+            continue
         head, body = l.split(' = ', 1)
         name, ps = head.split('(', 1)
         params = [x.strip() for x in ps.rstrip(')').split(',') if x.strip()]
         defs[name] = (params, parse(body))
-    return nl, nt, defs
+    return parse(named['N_L']), parse(named['N_T']), defs
 
 
 # ---- relevance: which parameters a count depends on ------------------------------------------
@@ -308,15 +322,17 @@ def main():
     mode = args[args.index('--tables') + 1] if '--tables' in args else 'ones'
     pL = float(args[args.index('--pL') + 1]) if '--pL' in args else None
     pT = float(args[args.index('--pT') + 1]) if '--pT' in args else None
+    pI = float(args[args.index('--pI') + 1]) if '--pI' in args else 0.0
+    NI = float(args[args.index('--NI') + 1]) if '--NI' in args else 0.0
     point = json.load(open(point_path))
     nl, nt, defs = read_block(path)
     NL = Ev(defs, 'L', mode, point).ev(nl, {})
     NT = Ev(defs, 'T', mode, point).ev(nt, {})
     print(f'N_L = {NL:.6g}   N_T = {NT:.6g}   (tables: {mode})')
     if pL is not None and pT is not None:
-        L = math.expm1(NL * math.log1p(pL) + NT * math.log1p(pT))
-        print(f'L = (1 + pL)^N_L (1 + pT)^N_T - 1 = {L:.4g}   (pL = {pL:g}, pT = {pT:g};'
-              f' pL N_L + pT N_T = {pL * NL + pT * NT:.4g})')
+        L = pL * NL + pT * NT + pI * NI
+        print(f'L = pL N_L + pT N_T + pI N_I = {L:.4g}   (pL = {pL:g}, pT = {pT:g}, pI = {pI:g},'
+              f' N_I = {NI:g}; outcome bound -L, trace-norm bound +2L)')
 
 
 if __name__ == '__main__':

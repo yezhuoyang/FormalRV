@@ -1,4 +1,6 @@
 import FormalRV.Audit.GidneyEkera2021.Resource.Logical.Summary.ResourceProof
+import FormalRV.Audit.GidneyEkera2021.Semantic.Compilation.GadgetRows.Theorem
+import FormalRV.Audit.GidneyEkera2021.Semantic.Compilation.GadgetRows.Inst
 
 /-!
 # Build target `FormalRV.Targets.GidneyEkera2021`

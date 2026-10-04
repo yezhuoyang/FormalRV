@@ -2,6 +2,22 @@ code surface d=3
 
 params  n, k, s, anc, rec
 
+noise   measure, prepare |Y+>      : Φ~ = N∘Φ, ||(N - id)(ρ)||_1 <= 2·pL·tr(ρ)
+        prepare |T>, prepare |CCZ> : Φ~ = N∘Φ, ||(N - id)(ρ)||_1 <= 2·pT·tr(ρ)
+        idle                       : ||(N - id)(ρ)||_1 <= 2·pI·tr(ρ)
+        frame                      : Φ~ = Φ
+        N_L = (Σ i < n . 9) + (Σ t < k . (NL_groverOracle(n, s, anc) + (Σ i < n . 9) + NL_mcz(n, anc) + (Σ i < n . 9))) + (Σ i < n . 1)
+        N_T = Σ t < k . (NT_groverOracle(n, s, anc) + NT_mcz(n, anc))
+        N_I = V
+        NL_groverOracle(n, s, anc) = (Σ i < n . (if (s // 2^i % 2) = 1 then 0 else 0)) + NL_mcz(n, anc) + (Σ i < n . (if (s // 2^i % 2) = 1 then 0 else 0))
+        NT_groverOracle(n, s, anc) = (Σ i < n . (if (s // 2^i % 2) = 1 then 0 else 0)) + NT_mcz(n, anc) + (Σ i < n . (if (s // 2^i % 2) = 1 then 0 else 0))
+        NL_mcz(n, anc) = if max(0, n - 2) ≠ 0 then (9 + NL_andChain(n, anc) + NL_rev_andChain(n, anc)) else 9
+        NT_mcz(n, anc) = if max(0, n - 2) ≠ 0 then (NT_andChain(n, anc) + NT_rev_andChain(n, anc)) else 0
+        NL_andChain(n, anc) = 56 + (Σ j < max(0, n - 2) . (if j < 1 then 0 else 56))
+        NT_andChain(n, anc) = 7 + (Σ j < max(0, n - 2) . (if j < 1 then 0 else 7))
+        NL_rev_andChain(n, anc) = 56 + (Σ j < max(0, n - 2) . (if j < 1 then 0 else 56))
+        NT_rev_andChain(n, anc) = 7 + (Σ j < max(0, n - 2) . (if j < 1 then 0 else 7))
+
 define binom(0, j)            = if j = 0 then 1 else 0
 define binom(m+1, j)          = if j = 0 then 1 else binom(m, j) + binom(m, j - 1)
 define grvSin(n)              = 1 / sqrt(2^n)

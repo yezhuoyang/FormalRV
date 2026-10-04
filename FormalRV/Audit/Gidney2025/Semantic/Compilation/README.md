@@ -71,9 +71,11 @@ that wrote the file. The structure follows GidneyEkera2021's Compilation folder.
 
 - [PrintedSpec](PrintedSpec.lean)
   - `artifact_meets_printed_spec`: the artifact meets its own `spec program:` row as parsed from
-    `Gidney2025.qppm` (`qppm_tracenorm_def`), on a machine with logical errors (`NoisyRow`).
-    The row reads `ensures … within ||Tr_anc(.)||_1 <= E + ((1+pL)^(N_L)*(1+pT)^(N_T) - 1)` and
-    `outcomes Pr[…] ≥ 1/8 - E - ((1+pL)^(N_L)*(1+pT)^(N_T) - 1)`.
+    `Gidney2025.qppm` (`qppm_tracenorm_def`), on a machine with located logical errors
+    (`LocatedRow`, `Descent/Passes/LocatedNoise.lean`), for every located realisation with at most
+    `V` idle locations.
+    The row reads `ensures … within ||Tr_anc(.)||_1 <= E + 2 * (pL * N_L + pT * N_T + pI * N_I)` and
+    `outcomes Pr[…] ≥ 1/8 - E - (pL * N_L + pT * N_T + pI * N_I)`.
   - The two errors are separate terms:
     - `E = Σ rv_i < gradBits . synthEps[gradBits - (rv_i+1) + 1]` is the synthesis error of the
       phase-gradient preparation, the only gadget that requests rotation synthesis
@@ -81,8 +83,18 @@ that wrote the file. The structure follows GidneyEkera2021's Compilation folder.
     - the logical-error term comes from the file's `noise` block. Its count functions are checked
       against the gadgets by the kernel (`noise_tables`, `noise_program`).
   - The success records lie in the data region (`outcomes_on_data`).
-  - The logical-error term is sound but vacuous at realistic rates. The non-vacuous bound is
-    `LocationNoise.success_close`, with counts from the VM schedule (`../../Resource/Reports`).
+  - The logical-error term is the located sum: one noise channel per charged step and per idle
+    location (`N_I = V`, which the schedule bounds); it replaced the per-instruction product term
+    on 2026-10-04.
+- [SpecText](SpecText.lean): every `spec` block of the artifact is its source block transported by
+  P8 with its own error terms (`specs_are_the_transport`, kernel, on parsed rows; and a text check).
+- [GadgetRows/](GadgetRows/Theorem.lean): `gidney2025_gadget_rows`: for every gadget row of the artifact, the compiled
+  gadget meets the row as printed (`E_g + 2 * (pL * NL_g(xs) + pT * NT_g(xs) + pI * N_I)`) wherever
+  its SOURCE row holds and its call is admitted and fits (`Descent/Passes/LibRows.lean`
+  `lib_row_located`; per-gadget tables and transport checked by the kernel over the whole library).
+  Rows covered: 51 of 53, the 6 record-conditioned (`given`) rows included through `LocatedRowGiven`; the 2 rows with no source spec (`gidneyAddMeasured`, `addConstMeasured`) print `ensures unspecified` and state nothing. The source-row premise is open for most rows: the source proofs of this
+  audit establish most gadget rows only in the `Block` form, without outcomes. Instantiated with
+  a full-strength source row: `ventCorrectAt` (`GadgetRows/Inst.lean`, `vent_row_lib`).
 
 General lemmas used here, outside this folder:
 - `Descent/Passes/GroundChannel.lean`: an admitted source executes to a trace-preserving command

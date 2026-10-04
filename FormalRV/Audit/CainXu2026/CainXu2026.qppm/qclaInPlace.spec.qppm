@@ -1,0 +1,16 @@
+spec qclaInPlace:
+  ∀α .
+  requires  2 < n  ∧  0 < st  ∧  2^lg ≤ n  ∧  n < 2*2^lg
+  ∧  (∀ i < n . ∀ j < n . qa + st*i ≠ qb + st*j)
+  ∧  (∀ i < n . ∀ j < n + 1 . qa + st*i ≠ qz + j)
+  ∧  (∀ i < n . ∀ j < n + 1 . qb + st*i ≠ qz + j)
+  ∧  (∀ i < n . ∀ j < n . qa + st*i ≠ qx + j)
+  ∧  (∀ i < n . ∀ j < n . qb + st*i ≠ qx + j)
+  ∧  (∀ i < n + 1 . ∀ j < n . qz + i ≠ qx + j)
+  ∧  qa + st*n ≤ dim  ∧  qb + st*n ≤ dim
+  ∧  qz + n + 1 ≤ dim  ∧  qx + n ≤ dim
+  assumes   {{ Σ z < 2^dim . α(z) * |setReg(setReg(z, qx, n, 0), qz, n + 1, 0)⟩_q[0, dim) }}
+  ensures {{ Σ z < 2^dim . α(z) * |setRegS(setReg(setReg(z, qx, n, 0), qz, n + 1, 0), qb, st, n, (getRegS(z, qa, st, n) + getRegS(z, qb, st, n))%2^n)⟩_q[0, dim) }}  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_qclaInPlace(n, lg, qa, qb, st, qz, qx) + pT * NT_qclaInPlace(n, lg, qa, qb, st, qz, qx) + pI * N_I)
+  outcomes  none
+  resource   { meas: 6·n+168·((lg-1)·(n-1))+168·((lg-1)·(n-2))+168·((lg-1)·((n-1+1)/2-1))+174·(n-1)+168·((n-1)·(n-(n-(2^(lg)+1)+2^(lg))))+12·(n-2)+168·((n-2)·(n-(n-(2^(lg)+1)+2^(lg))))+168·((n-2)·(lg-1+(n-(n-(2^(lg)+1)+2^(lg)))-1))+168·((n-(n-(2^(lg)+1)+2^(lg)))·((n-1+1)/2-1)), frame: 8·n+156·((lg-1)·(n-1))+156·((lg-1)·(n-2))+156·((lg-1)·((n-1+1)/2-1))+166·(n-1)+156·((n-1)·(n-(n-(2^(lg)+1)+2^(lg))))+16·(n-2)+156·((n-2)·(n-(n-(2^(lg)+1)+2^(lg))))+156·((n-2)·(lg-1+(n-(n-(2^(lg)+1)+2^(lg)))-1))+156·((n-(n-(2^(lg)+1)+2^(lg)))·((n-1+1)/2-1)), magicT: 28·((lg-1)·(n-1))+28·((lg-1)·(n-2))+28·((lg-1)·((n-1+1)/2-1))+28·(n-1)+28·((n-1)·(n-(n-(2^(lg)+1)+2^(lg))))+28·((n-2)·(n-(n-(2^(lg)+1)+2^(lg))))+28·((n-2)·(lg-1+(n-(n-(2^(lg)+1)+2^(lg)))-1))+28·((n-(n-(2^(lg)+1)+2^(lg)))·((n-1+1)/2-1)), synthEps: 0 }
+

@@ -27,15 +27,7 @@ spec ge2021Unlookup:
   + (2^halfHi(w) - halfHi(w) - 1), 0),
   posBase, posStride, segLen, segStride,
   T[tOff + getReg(z, addrBase, w)])⟩_q[0, dim) }}
-  ensures   {{ Σ z < 2^dim . α(z)
-  * (|posSet(W, setReg(setReg(z, ppLow, 2^halfLo(w), 0), ppHigh, 2^halfHi(w), 0),
-  posBase, posStride, segLen, segStride, 0)⟩_q[0, cb)
-  ⊗ |posSet(W, setReg(setReg(z, ppLow, 2^halfLo(w), 0), ppHigh, 2^halfHi(w), 0),
-  posBase, posStride, segLen, segStride, 0)
-  >> (cb + W + (2^halfLo(w) - halfLo(w) - 1)
-  + (2^halfHi(w) - halfHi(w) - 1))⟩_q[cb + W
-  + (2^halfLo(w) - halfLo(w) - 1)
-  + (2^halfHi(w) - halfHi(w) - 1), dim)) }}
-  outcomes  Pr[ c[i] = 1 ]  =  1/2
+  ensures {{ Σ z < 2^dim . α(z) * (|posSet(W, setReg(setReg(z, ppLow, 2^halfLo(w), 0), ppHigh, 2^halfHi(w), 0), posBase, posStride, segLen, segStride, 0)⟩_q[0, cb) ⊗ |posSet(W, setReg(setReg(z, ppLow, 2^halfLo(w), 0), ppHigh, 2^halfHi(w), 0), posBase, posStride, segLen, segStride, 0) >> (cb + W + (2^halfLo(w) - halfLo(w) - 1) + (2^halfHi(w) - halfHi(w) - 1))⟩_q[cb + W + (2^halfLo(w) - halfLo(w) - 1) + (2^halfHi(w) - halfHi(w) - 1), dim)) }}  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_ge2021Unlookup(W, posBase, posStride, segLen, segStride, w, addrBase, ppLow, ppHigh, tOff, cb) + pT * NT_ge2021Unlookup(W, posBase, posStride, segLen, segStride, w, addrBase, ppLow, ppHigh, tOff, cb) + pI * N_I)
+  outcomes Pr[ c[i] = 1 ]  ≥  1/2 - (pL * NL_ge2021Unlookup(W, posBase, posStride, segLen, segStride, w, addrBase, ppLow, ppHigh, tOff, cb) + pT * NT_ge2021Unlookup(W, posBase, posStride, segLen, segStride, w, addrBase, ppLow, ppHigh, tOff, cb) + pI * N_I) ∧ Pr[ c[i] = 1 ]  ≤  1/2 + (pL * NL_ge2021Unlookup(W, posBase, posStride, segLen, segStride, w, addrBase, ppLow, ppHigh, tOff, cb) + pT * NT_ge2021Unlookup(W, posBase, posStride, segLen, segStride, w, addrBase, ppLow, ppHigh, tOff, cb) + pI * N_I)
   resource   { meas: 7·W+6·(w-(w/2+1))+42·((w-(w/2+1))·(2^(w-(w/2+1))-1))+6·(w-w/2)+13·((w-w/2)·(2^(w-(w/2+1))-1))+6·(w/2-1)+42·((w/2-1)·(2^(w/2-1)-1))+13·((2^(w/2-1)-1)·(w/2))+6·(w/2)+6·(2^(w-w/2)·2^(w/2))+12, frame: 7·W+8·(w-(w/2+1))+39·((w-(w/2+1))·(2^(w-(w/2+1))-1))+8·(w-w/2)+15·((w-w/2)·(2^(w-(w/2+1))-1))+8·(w/2-1)+39·((w/2-1)·(2^(w/2-1)-1))+15·((2^(w/2-1)-1)·(w/2))+8·(w/2)+8·(2^(w-w/2)·2^(w/2))+20, magicT: 7·((w-(w/2+1))·(2^(w-(w/2+1))-1))+7·((w/2-1)·(2^(w/2-1)-1)), synthEps: 0 }
 

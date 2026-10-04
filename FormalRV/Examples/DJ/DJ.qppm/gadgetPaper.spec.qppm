@@ -7,7 +7,7 @@ spec gadgetPaper:
   ∧  (∀ i < n . d + i < cb)
   ∧  a < cb
   assumes    {{ Σ x < 2^n . α(x) * ( |x⟩_q[d,d+n) ⊗ |0⟩_q[a] ) }}
-  ensures    {{ Σ x < 2^n . α(x) * ( |x⟩_q[d,d+n) ⊗ |0⟩_q[a] ) }}
+  ensures {{ Σ x < 2^n . α(x) * ( |x⟩_q[d,d+n) ⊗ |0⟩_q[a] ) }}  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_gadgetPaper(d, a, n, cb) + pT * NT_gadgetPaper(d, a, n, cb) + pI * N_I)
   outcomes   none
   resource   { meas: 6·n+7, frame: 9·n+7, magicT: 0, synthEps: 0 }
 

@@ -1,3 +1,4 @@
 spec groverOracle:
+  ensures    unspecified  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_groverOracle(n, s, anc) + pT * NT_groverOracle(n, s, anc) + pI * N_I)
   resource   { meas: 84·(n-3)+96, frame: 2·n+78·(n-3)+94, magicT: 14·(n-3)+14, synthEps: 0 }
 

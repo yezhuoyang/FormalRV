@@ -874,7 +874,63 @@ chain prints the norm the chain bounds:
 - **Gidney2025** is not regenerated: its source spec has uncommitted edits by another session,
   and `progc --check` already differs.
 
-### Logical errors: the global noise specification (2026-09-27)
+### Logical errors on every row: the located noise specification (2026-10-04)
+
+Since 2026-10-04 every unit (the three papers and every `FormalRV/Examples` unit, libraries
+included) carries this block, and EVERY spec row states its own synthesis and logical error:
+
+    noise   measure, prepare |Y+>      : Φ~ = N∘Φ, ||(N - id)(ρ)||_1 <= 2·pL·tr(ρ)
+            prepare |T>, prepare |CCZ> : Φ~ = N∘Φ, ||(N - id)(ρ)||_1 <= 2·pT·tr(ρ)
+            idle                       : ||(N - id)(ρ)||_1 <= 2·pI·tr(ρ)
+            frame                      : Φ~ = Φ
+            N_L = …     N_T = …     N_I = V     NL_g(…) = …     NT_g(…) = …
+
+    spec g:      ensures A  within ||Tr_anc(.)||_1 <= E_g + 2 * (pL * NL_g(xs) + pT * NT_g(xs) + pI * N_I)
+                 outcomes Pr[ P ] ≥ q - E_g - (pL * NL_g(xs) + pT * NT_g(xs) + pI * N_I)
+    spec program: … E + 2 * (pL * N_L + pT * N_T + pI * N_I) … and the outcomes likewise
+
+`E_g` is left out when the gadget makes no synthesis request; an `=` outcome is printed as its two
+relaxed one-sided bounds; a record-conditioned row reads `ensures {{…}} given … within …`.
+
+- **Model** (`Descent/Passes/LocatedNoise.lean`). A *location* is one charged step (measurement,
+  `|Y+>`, magic state) or one idle carrier-round. The realised run is the ideal program with a
+  channel `N` after each charged step and at each idle location, each within `2p` of the identity
+  on every observable (a stochastic fault of probability `p` is). Nothing is assumed about
+  independence or about the noise being stochastic. The errors ADD (`LocatedAs.close`): a
+  realisation is within `2·(pL·N_L + pT·N_T + pI·N_I)` on every observable, and an outcome
+  probability moves by at most half that (`outcomes_transport_half`). This replaces the product
+  form below, which was sound but vacuous at realistic rates.
+- **No extra hypothesis** (`LocatedIdeal.lean`, `LocatedAdmit.lean`). The well-formedness check
+  that makes every located realisation trace-preserving, and the ideal run a located realisation,
+  follows from compilation, admission, the layout and the footprint fit
+  (`groundOKB_of_admitted`, `located_ideal_of_admitted`).
+- **`N_I` is free at this layer.** A `.qppm` has no time, so the number of idle locations is the
+  quantity `V`, which the schedule (`.sysprog`, VM location counts) must bound.
+- **Program rows proved**: `artifact_meets_printed_spec` in each paper's
+  `Semantic/Compilation/PrintedSpec.lean`, for every located realisation; Gidney2025 also at the
+  RSA-2048 paper point (`Semantic/Validation/PaperPointEndToEnd.lean`).
+- **Gadget rows** (`Descent/Passes/{GadgetRow,GadgetRowGiven,LibRows,LibRowsRead}.lean`,
+  `Audit/<paper>/Semantic/Compilation/GadgetRows/`). `gadget_row_located`: a compiled gadget meets
+  its printed row wherever its SOURCE row holds and its call is admitted and fits; the per-gadget
+  table, freshness and transport facts are kernel-checked over the whole library. Per paper:
+  `ge2021_gadget_rows` (45/45 rows), `cainxu2026_gadget_rows` (58/58), `gidney2025_gadget_rows`
+  (51/53, the 6 `given` rows included; the 2 rows with no source spec print `ensures unspecified`).
+  **Open:** the source-row premise. Most gadget rows of the papers are proved at the source only in
+  the weaker `Block` form (no outcomes); full-strength source rows exist for 2 GE2021, 0 CainXu2026
+  and 3 Gidney2025 gadgets, which are instantiated.
+- **Spec text** (`Descent/Passes/SpecText.lean`, `Audit/<paper>/Semantic/Compilation/SpecText.lean`):
+  every row of the artifact is the source row transported by P8 with its own terms (kernel theorem
+  on parsed rows, elaboration check on text); no mismatch in any unit.
+- **Readers**: `QParamSpecPPM/NoiseSurface.lean` (the four rate lines, `N_I`),
+  `QParamSpecPPM/TraceNormSurface.lean` (`given` and `unspecified` rows; `qppm_locrow_def` adds the
+  count functions to the row's table), `QParamSpecPPM/SourceRowSurface.lean` (the source's exact
+  row beside the artifact's), `Compile/ArtifactRead.lean` (`idle`, `N_I`).
+- **Emitter**: `compiler/lib/noise_count.ml` (`gadget_lterm`, the `rev_`/`ctl_` names of derived
+  gadgets' count functions), `compiler/lib/progc.ml` (every row, every unit; tests
+  `noise_emission`, `trace_norm_emission`).
+- `scripts/noise/noise_counts.py --pL --pT --pI --NI` prints the located sum.
+
+### Logical errors: the global noise specification (2026-09-27; superseded 2026-10-04)
 
 A paper artifact now declares, once for all its gadgets, the logical error of each kind of PPM
 instruction and the step counts its program is charged for:
@@ -1032,8 +1088,7 @@ P0 load → P1 `Prog_check.check_file` (any error refuses the unit) → P2 `Prog
    - ~~Mixed runs~~, where exact and synthesised rotations are in one merged run: proved
      2026-10-02 (`GroundMixed`: `mixed_sound`, `ground_endpoint_mixed`,
      `ground_endpoint_mixed_ct`). The admission of a run is the run check alone
-     (`MixedOK`), and the error is `Σ eps` over its synthesis requests. Not yet installed
-     in the shared build.
+     (`MixedOK`), and the error is `Σ eps` over its synthesis requests. Installed 2026-10-03.
 3. ~~Retained-record branches (`cond`)~~ — done (`OCapsule.cond`, `GP.cond`, `cond_sound`).
    Measuring error by data observables removed the junk from the capsule, so no record
    protection is needed.
@@ -1054,10 +1109,19 @@ P0 load → P1 `Prog_check.check_file` (any error refuses the unit) → P2 `Prog
    - ~~Print the proved bound in place of the vacuous `2^(2*dim)` one (finding 1)~~ — done for
      the paper units: `within ||Tr_anc(.)||_1 <= E` and `Pr[…] ≥ q - E`, proved for CainXu2026
      and GE2021 (`artifact_meets_printed_spec`).
-   - Check the spec text of an artifact against its source (finding 3).
+   - ~~Check the spec text of an artifact against its source (finding 3)~~ — done 2026-10-04
+     (`SpecText`, every row of every unit, per-paper kernel theorems).
    - ~~Relax `GadgetsOK` to "no capture" to cover Gidney2025 (finding 2)~~ — done (`NoCapture`).
-6. **P2b in Lean.** Control elimination (the `!ctl!` twins), for `Shor`/`ShorLegacy`. Replace
-   the hard-coded `Ctrl_elim.slots` with a declared or checked allocation.
+6. **P2b in Lean.** Control elimination (the `!ctl!` twins), for `Shor`/`ShorLegacy`.
+   - ~~Pins~~ — installed 2026-10-03 (`Descent/Passes/{P2b,P2bSlots,P2bEndpoint}`,
+     `Examples/Shor/{ArtifactIsTheCompilation,GroundEndpoint}`: both artifacts are the chain's
+     output after control elimination, 46 gadgets each).
+   - ~~Checked slots~~ — the OCaml P1 checks the slots (`Prog_check.slot_diags`,
+     `check_elaborated`) instead of trusting the table (owner decision 2026-10-02).
+   - The semantic contract `ctrlElim_sound` (exact channel equality on inputs clean on the added
+     wires) and `shor_artifact_means_source` (the Shor artifact against `Shor.prog` as written, at
+     the witness) are proved in scratch (`compiler/_scratch/p2b-contract-20261004`), not installed.
+     Open: twin existence is checked per point; `cifPar`/`prim` under control are refused.
 7. ~~**P2 hygiene in OCaml.**~~ Done 2026-10-02 (see Migration).
    - ~~Replace the record-base fixpoint with a P1 sort `rec`.~~
    - ~~Retire the fused `Ppmc.to_ppm_pending`.~~

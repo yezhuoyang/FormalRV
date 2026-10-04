@@ -1,10 +1,18 @@
 import FormalRV.Examples.Primer.MzCompilerCertificate
 import FormalRV.QParamSpecPPM.CheckedCompilation
 import FormalRV.QParamSpecPPM.OutcomeTransfer
+import FormalRV.QParamSpecPPM.SourceRowSurface
 
 /-! The parsed Primer measurement/reset gadget through the full compilation checker.
 The exact source quantum proof is reused. Its optional source outcome proof names the actual
 parsed source row and actual source command; target outcomes follow by compiler correctness.
+
+⚠ P8 v3 (2026-10-03): the artifact's `mz` row now prints `within ||Tr_anc(.)||_1 <= 2 * (L_mz)`
+and its two `=` outcomes as four relaxed one-sided bounds.  The checker below is the exact
+(noiseless) compilation checker, so its target is the exact row: `checkedTarget` is the source's
+`spec mz:` read in the artifact's definitions (`qppm_source_row_def`, the same four constants
+`qppm_compilation_def` declares), and `checkedTarget_transport` proves in the kernel that the row
+the artifact prints is that row transported with `mz`'s own logical-error term.
 -/
 
 set_option autoImplicit false
@@ -21,10 +29,17 @@ open FormalRV.QParamSpecPPM.CheckedCompilation FormalRV.QParamSpecPPM.SpecParse
 open FormalRV.QParamSpecPPM.ContextualAllocation
 open FormalRV.Examples.Primer.MzCompilerCertificate
 
-qppm_compilation_def checkedTarget from "FormalRV/Examples/Primer/primer.qppm" for "mz"
+qppm_source_row_def checkedTarget from "FormalRV/Examples/Primer/primer.qppm"
+  source_prog "FormalRV/Examples/Primer/primer.prog" for "mz"
 
 theorem declared_checks : checkedTarget_checks = CompilationChecks.all := rfl
 theorem preserved_clauses : SameClauses mzReq checkedTarget := by constructor <;> rfl
+
+open FormalRV.Descent.Passes in
+theorem checkedTarget_transport :
+    SpecText.transportRow (SpecText.Row.ofBlock checkedTarget none) "mz" none
+      (some (SpecText.gadgetLterm "mz" ["q0", "cb"])) = some checkedTarget_artifact := by
+  qppm_kernel_rfl
 
 def finalCursor : Cursor := ⟨.lit 0, []⟩
 def placement : Placement := ⟨.lit 0, .lit 0, .add r (.lit 1), .lit 0⟩
@@ -157,6 +172,7 @@ theorem raw_semantic_spec (dim Q CB theta phaseNum phaseDen fuel : Nat)
 
 #verify_clean FormalRV.Examples.Primer.MzCheckedCompilation.verified
 #verify_clean FormalRV.Examples.Primer.MzCheckedCompilation.raw_semantic_spec
+#verify_clean FormalRV.Examples.Primer.MzCheckedCompilation.checkedTarget_transport
 
 end FormalRV.Examples.Primer.MzCheckedCompilation
 

@@ -1,3 +1,4 @@
 spec MAJinv:
+  ensures    unspecified  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_MAJinv(a, b, c) + pT * NT_MAJinv(a, b, c) + pI * N_I)
   resource   { meas: 50, frame: 50, magicT: 7, synthEps: 0 }
 

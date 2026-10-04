@@ -13,9 +13,6 @@ spec program:
   ⊗ |y⟩_q[posBase, posBase + posStride * W : posStride)
   ⊗ |0⟩_q[ancBase, ancBase + d)
   ⊗ |0⟩_q[ctlW] ) }}
-  ensures   {{ Σ k < 2^d . α(k) * ( |k⟩_q[addrBase, addrBase + d)
-  ⊗ |xorLow(W, y, T[k])⟩_q[posBase, posBase + posStride * W : posStride)
-  ⊗ |0⟩_q[ancBase, ancBase + d)
-  ⊗ |1⟩_q[ctlW] ) }}
+  ensures {{ Σ k < 2^d . α(k) * ( |k⟩_q[addrBase, addrBase + d) ⊗ |xorLow(W, y, T[k])⟩_q[posBase, posBase + posStride * W : posStride) ⊗ |0⟩_q[ancBase, ancBase + d) ⊗ |1⟩_q[ctlW] ) }}  within ||Tr_anc(.)||_1 <= 2 * (pL * N_L + pT * N_T + pI * N_I)
   outcomes  none
   resource   { meas: 6·W+79, frame: 8·W+83, magicT: 7, synthEps: 0, bound: unknown }

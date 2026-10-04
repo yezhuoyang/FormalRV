@@ -1,0 +1,15 @@
+spec qclaRunwayAdd:
+  ∀ p < pieceCount(bits, gSep) . ∀ x < 2^pieceLen . ∀ y < 2^pieceLen .
+  requires  0 < bits  ∧  0 < gSep  ∧  2 < pieceLen  ∧  2^lg ≤ pieceLen  ∧  pieceLen < 2*2^lg
+  ∧  qbase + regWidth(bits, gSep, pieceLen) ≤ ancBase
+  ∧  ancBase + regWidth(bits, gSep, pieceLen) ≤ dim
+  assumes   {{ |x⟩_q[qbase + p*(2*pieceLen + 1) + 1,
+  qbase + p*(2*pieceLen + 1) + 2*pieceLen + 1 : 2)
+  ⊗ |y⟩_q[qbase + p*(2*pieceLen + 1) + 2,
+  qbase + p*(2*pieceLen + 1) + 2*pieceLen + 2 : 2)
+  ⊗ |0⟩_q[ancBase + p*(2*pieceLen + 1),
+  ancBase + p*(2*pieceLen + 1) + 2*pieceLen + 1) }}
+  ensures {{ |(x + y)%2^pieceLen⟩_q[qbase + p*(2*pieceLen + 1) + 1, qbase + p*(2*pieceLen + 1) + 2*pieceLen + 1 : 2) ⊗ |y⟩_q[qbase + p*(2*pieceLen + 1) + 2, qbase + p*(2*pieceLen + 1) + 2*pieceLen + 2 : 2) ⊗ |0⟩_q[ancBase + p*(2*pieceLen + 1), ancBase + p*(2*pieceLen + 1) + 2*pieceLen + 1) }}  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_qclaRunwayAdd(bits, gSep, pieceLen, lg, qbase, ancBase) + pT * NT_qclaRunwayAdd(bits, gSep, pieceLen, lg, qbase, ancBase) + pI * N_I)
+  outcomes  none
+  resource   { meas: 6·(pieceLen·((bits+gSep-1)/gSep))+168·(((lg-1)·(pieceLen-1))·((bits+gSep-1)/gSep))+168·(((lg-1)·(pieceLen-2))·((bits+gSep-1)/gSep))+168·(((lg-1)·((pieceLen-1+1)/2-1))·((bits+gSep-1)/gSep))+168·(((pieceLen-1)·(pieceLen-(pieceLen-(2^(lg)+1)+2^(lg))))·((bits+gSep-1)/gSep))+174·((pieceLen-1)·((bits+gSep-1)/gSep))+168·(((pieceLen-2)·(pieceLen-(pieceLen-(2^(lg)+1)+2^(lg))))·((bits+gSep-1)/gSep))+168·(((pieceLen-2)·(lg-1+(pieceLen-(pieceLen-(2^(lg)+1)+2^(lg)))-1))·((bits+gSep-1)/gSep))+12·((pieceLen-2)·((bits+gSep-1)/gSep))+168·(((pieceLen-(pieceLen-(2^(lg)+1)+2^(lg)))·((pieceLen-1+1)/2-1))·((bits+gSep-1)/gSep)), frame: 8·(pieceLen·((bits+gSep-1)/gSep))+156·(((lg-1)·(pieceLen-1))·((bits+gSep-1)/gSep))+156·(((lg-1)·(pieceLen-2))·((bits+gSep-1)/gSep))+156·(((lg-1)·((pieceLen-1+1)/2-1))·((bits+gSep-1)/gSep))+156·(((pieceLen-1)·(pieceLen-(pieceLen-(2^(lg)+1)+2^(lg))))·((bits+gSep-1)/gSep))+166·((pieceLen-1)·((bits+gSep-1)/gSep))+156·(((pieceLen-2)·(pieceLen-(pieceLen-(2^(lg)+1)+2^(lg))))·((bits+gSep-1)/gSep))+156·(((pieceLen-2)·(lg-1+(pieceLen-(pieceLen-(2^(lg)+1)+2^(lg)))-1))·((bits+gSep-1)/gSep))+16·((pieceLen-2)·((bits+gSep-1)/gSep))+156·(((pieceLen-(pieceLen-(2^(lg)+1)+2^(lg)))·((pieceLen-1+1)/2-1))·((bits+gSep-1)/gSep)), magicT: 28·(((lg-1)·(pieceLen-1))·((bits+gSep-1)/gSep))+28·(((lg-1)·(pieceLen-2))·((bits+gSep-1)/gSep))+28·(((lg-1)·((pieceLen-1+1)/2-1))·((bits+gSep-1)/gSep))+28·(((pieceLen-1)·(pieceLen-(pieceLen-(2^(lg)+1)+2^(lg))))·((bits+gSep-1)/gSep))+28·((pieceLen-1)·((bits+gSep-1)/gSep))+28·(((pieceLen-2)·(pieceLen-(pieceLen-(2^(lg)+1)+2^(lg))))·((bits+gSep-1)/gSep))+28·(((pieceLen-2)·(lg-1+(pieceLen-(pieceLen-(2^(lg)+1)+2^(lg)))-1))·((bits+gSep-1)/gSep))+28·(((pieceLen-(pieceLen-(2^(lg)+1)+2^(lg)))·((pieceLen-1+1)/2-1))·((bits+gSep-1)/gSep)), synthEps: 0 }
+

@@ -1,0 +1,42 @@
+spec program:
+  requires  0 < wExp  ∧  0 < wMul  ∧  0 < numMults  ∧  0 < numWinMul  ∧  0 < nA
+  ∧  0 < cm  ∧  cm ≤ bits  ∧  N*2^cm ≤ 2^bits
+  ∧  4^(ehB + 1)*(2*numMults*numWinMul) ≤ 2^cm
+  ∧  0 < gSep  ∧  2 < pieceLen  ∧  gSep ≤ pieceLen
+  ∧  2^lgPiece ≤ pieceLen  ∧  pieceLen < 2*2^lgPiece
+  ∧  N%2 = 1  ∧  N < 2^bits  ∧  N*Ninv%2^bits = 1  ∧  Ninv < 2^bits
+  ∧  1 < g  ∧  g < N  ∧  0 < gInv  ∧  gInv < N  ∧  g*gInv%N = 1
+  ∧  tSize = 2^(wExp + wMul)  ∧  0 < W  ∧  N < 2^W
+  ∧  (∀ a < 2*numMults*numWinMul*tSize . T[a] < 2^W)
+  ∧  (∀ m < numMults . ∀ pass < 2 . ∀ k < numWinMul . ∀ a < tSize .
+  T[((2*m + pass)*numWinMul + k)*tSize + a]
+  = geTableValue(bits, N, g, gInv, wExp, wMul, gSep, pieceLen,
+  nA, nA + ehL, m, pass, k, a))
+  ∧  (∀ b < 2*numMults*numWinMul . ∀ i < W . ∀ lo < 2^halfLo(wExp + wMul) .
+  Tbar[(b*tSize)*(W*2^halfLo(wExp + wMul)) + i*2^halfLo(wExp + wMul) + lo]
+  = gePhaseWord(wExp + wMul, b*tSize, i, lo))
+  ∧  W ≤ pieceCount(bits, gSep)*gSep
+  ∧  numWinMul*wMul ≥ pieceCount(bits, gSep)*pieceLen
+  ∧  numWinMul*wMul ≤ regWidth(bits, gSep, pieceLen)
+  ∧  numWinMul = ceilDiv(pieceCount(bits, gSep)*pieceLen, wMul)
+  ∧  recSlots = measLaChain(wExp, wMul, W, numMults, numWinMul)
+  + nA + ehL + regWidth(bits, gSep, pieceLen)
+  ∧  ctrlWire + 1 + recSlots ≤ dim
+  ∧  1 ≤ ehL  ∧  2 ≤ ehM  ∧  ehD < 2^ehM
+  ∧  5 ≤ nA  ∧  0 < ehA  ∧  0 < ehR0  ∧  ehR0 ≤ 2^ehM
+  ∧  nA = ehL + ehM  ∧  numMults = ceilDiv(nA + ehL, wExp)
+  ∧  (∀ t < 2^nA + ehD*(2^ehL - 1) . t = 0 ∨ g^t%N ≠ 1)
+  ∧  4*N ≤ ehSum(ehD, ehM)*ehSum(ehD, ehM)
+  ∧  ehRootEq(ehFactorHigh(ehSum(ehD, ehM), N), ehSum(ehD, ehM), N)
+  ∧  ehRootEq(ehFactorLow(ehSum(ehD, ehM), N), ehSum(ehD, ehM), N)
+  ∧  1 < ehFactorLow(ehSum(ehD, ehM), N)
+  ∧  ehFactorLow(ehSum(ehD, ehM), N) < ehFactorHigh(ehSum(ehD, ehM), N)
+  ∧  (∀ a < ehFactorLow(ehSum(ehD, ehM), N) . a < 2 ∨ ehFactorLow(ehSum(ehD, ehM), N)%a ≠ 0)
+  ∧  (∀ a < ehFactorHigh(ehSum(ehD, ehM), N) . a < 2 ∨ ehFactorHigh(ehSum(ehD, ehM), N)%a ≠ 0)
+  ∧  cxLayout(bits, pBase, wBase, accBase, addBase, addrZone, ancZone, expWire,
+  recBase, ctrlWire, gSep, pieceLen, wExp, wMul, numMults, numWinMul)
+  ∧  gSep = bits  ∧  pieceLen = bits
+  assumes   {{ |0⟩_q[0, dim) }}
+  ensures {{ |0⟩_q[expWire, expWire + numMults*wExp) ⊗ |0⟩_q[ancZone, ancZone + regWidth(bits, gSep, pieceLen)) ⊗ |0⟩_q[addrZone, addrZone + numWinMul*zoneStride(wExp, wMul)) ⊗ |0⟩_q[accBase, accBase + bits) ⊗ |0⟩_q[addBase, addBase + bits + 1) }}  within ||Tr_anc(.)||_1 <= (Σ rv_p < ehL+nA . (Σ rv_i < 1 . (Σ rv_u < rv_i+rv_p-nA·(rv_p//nA) . 3·synthEps[rv_i+rv_p-(nA·(rv_p//nA)+rv_u)+2]))) + 2 * (pL * N_L + pT * N_T + pI * N_I)
+  outcomes Pr[ ehRecoverable(ehM, ehL, ehD, ehA, ehR0, c[measLaChain(wExp, wMul, W, numMults, numWinMul), measLaChain(wExp, wMul, W, numMults, numWinMul) + nA), c[measLaChain(wExp, wMul, W, numMults, numWinMul) + nA, measLaChain(wExp, wMul, W, numMults, numWinMul) + nA + ehL)) ]  ≥  (1 - ehTail(ehM, ehL, ehA, ehR0) - 1/2^ehB) - (Σ rv_p < ehL+nA . (Σ rv_i < 1 . (Σ rv_u < rv_i+rv_p-nA·(rv_p//nA) . 3·synthEps[rv_i+rv_p-(nA·(rv_p//nA)+rv_u)+2]))) - (pL * N_L + pT * N_T + pI * N_I)
+  resource   { meas: 3074·((W·numMults)·numWinMul)+12·((((W·numMults)·numWinMul)·2^(wExp+wMul-(wExp+wMul)/2))·2^((wExp+wMul)/2))+436·bits+424·(bits·cm)+424·bits^(2)+12·cm+19·ehL+19·nA+40314·(numMults·numWinMul)+12·(((numMults·numWinMul)·pieceLen)·((bits+gSep-1)/gSep))+24·((numMults·numWinMul)·wExp)+24·((numMults·numWinMul)·wMul)+336·((((numMults·numWinMul)·(lgPiece-1))·(pieceLen-1))·((bits+gSep-1)/gSep))+336·((((numMults·numWinMul)·(lgPiece-1))·(pieceLen-2))·((bits+gSep-1)/gSep))+336·((((numMults·numWinMul)·(lgPiece-1))·((pieceLen-1+1)/2-1))·((bits+gSep-1)/gSep))+336·((((numMults·numWinMul)·(pieceLen-1))·(pieceLen-(pieceLen-(2^(lgPiece)+1)+2^(lgPiece))))·((bits+gSep-1)/gSep))+348·(((numMults·numWinMul)·(pieceLen-1))·((bits+gSep-1)/gSep))+336·((((numMults·numWinMul)·(pieceLen-2))·(pieceLen-(pieceLen-(2^(lgPiece)+1)+2^(lgPiece))))·((bits+gSep-1)/gSep))+336·((((numMults·numWinMul)·(pieceLen-2))·(lgPiece-1+(pieceLen-(pieceLen-(2^(lgPiece)+1)+2^(lgPiece)))-1))·((bits+gSep-1)/gSep))+24·(((numMults·numWinMul)·(pieceLen-2))·((bits+gSep-1)/gSep))+336·((((numMults·numWinMul)·(pieceLen-(pieceLen-(2^(lgPiece)+1)+2^(lgPiece))))·((pieceLen-1+1)/2-1))·((bits+gSep-1)/gSep))+12·((numMults·numWinMul)·(wExp+wMul-((wExp+wMul)/2+1)))+84·(((numMults·numWinMul)·(wExp+wMul-((wExp+wMul)/2+1)))·(2^(wExp+wMul-((wExp+wMul)/2+1))-1))+12·((numMults·numWinMul)·(wExp+wMul-(wExp+wMul)/2))+26·(((numMults·numWinMul)·(wExp+wMul-(wExp+wMul)/2))·(2^(wExp+wMul-((wExp+wMul)/2+1))-1))+12·((numMults·numWinMul)·((wExp+wMul)/2-1))+84·(((numMults·numWinMul)·((wExp+wMul)/2-1))·(2^((wExp+wMul)/2-1)-1))+26·(((numMults·numWinMul)·(2^((wExp+wMul)/2-1)-1))·((wExp+wMul)/2))+12·((numMults·numWinMul)·((wExp+wMul)/2))+2·(pieceLen·((bits+gSep-1)/gSep))+(bits+gSep-1)/gSep, frame: 4094·((W·numMults)·numWinMul)+16·((((W·numMults)·numWinMul)·2^(wExp+wMul-(wExp+wMul)/2))·2^((wExp+wMul)/2))+452·bits+432·(bits·cm)+432·bits^(2)+12·cm+21·ehL+21·nA+41860·(numMults·numWinMul)+16·(((numMults·numWinMul)·pieceLen)·((bits+gSep-1)/gSep))+32·((numMults·numWinMul)·wExp)+32·((numMults·numWinMul)·wMul)+312·((((numMults·numWinMul)·(lgPiece-1))·(pieceLen-1))·((bits+gSep-1)/gSep))+312·((((numMults·numWinMul)·(lgPiece-1))·(pieceLen-2))·((bits+gSep-1)/gSep))+312·((((numMults·numWinMul)·(lgPiece-1))·((pieceLen-1+1)/2-1))·((bits+gSep-1)/gSep))+312·((((numMults·numWinMul)·(pieceLen-1))·(pieceLen-(pieceLen-(2^(lgPiece)+1)+2^(lgPiece))))·((bits+gSep-1)/gSep))+332·(((numMults·numWinMul)·(pieceLen-1))·((bits+gSep-1)/gSep))+312·((((numMults·numWinMul)·(pieceLen-2))·(pieceLen-(pieceLen-(2^(lgPiece)+1)+2^(lgPiece))))·((bits+gSep-1)/gSep))+312·((((numMults·numWinMul)·(pieceLen-2))·(lgPiece-1+(pieceLen-(pieceLen-(2^(lgPiece)+1)+2^(lgPiece)))-1))·((bits+gSep-1)/gSep))+32·(((numMults·numWinMul)·(pieceLen-2))·((bits+gSep-1)/gSep))+312·((((numMults·numWinMul)·(pieceLen-(pieceLen-(2^(lgPiece)+1)+2^(lgPiece))))·((pieceLen-1+1)/2-1))·((bits+gSep-1)/gSep))+16·((numMults·numWinMul)·(wExp+wMul-((wExp+wMul)/2+1)))+78·(((numMults·numWinMul)·(wExp+wMul-((wExp+wMul)/2+1)))·(2^(wExp+wMul-((wExp+wMul)/2+1))-1))+16·((numMults·numWinMul)·(wExp+wMul-(wExp+wMul)/2))+30·(((numMults·numWinMul)·(wExp+wMul-(wExp+wMul)/2))·(2^(wExp+wMul-((wExp+wMul)/2+1))-1))+16·((numMults·numWinMul)·((wExp+wMul)/2-1))+78·(((numMults·numWinMul)·((wExp+wMul)/2-1))·(2^((wExp+wMul)/2-1)-1))+30·(((numMults·numWinMul)·(2^((wExp+wMul)/2-1)-1))·((wExp+wMul)/2))+16·((numMults·numWinMul)·((wExp+wMul)/2))+1, magicT: (Σ rv_p < ehL+nA . (Σ rv_i < 1 . (Σ rv_u < rv_i+rv_p-nA·(rv_p/nA) . 3·tSynth[rv_i+rv_p-(nA·(rv_p/nA)+rv_u)+2])))+56·bits+56·(bits·cm)+56·bits^(2)+3570·(numMults·numWinMul)+56·((((numMults·numWinMul)·(lgPiece-1))·(pieceLen-1))·((bits+gSep-1)/gSep))+56·((((numMults·numWinMul)·(lgPiece-1))·(pieceLen-2))·((bits+gSep-1)/gSep))+56·((((numMults·numWinMul)·(lgPiece-1))·((pieceLen-1+1)/2-1))·((bits+gSep-1)/gSep))+56·((((numMults·numWinMul)·(pieceLen-1))·(pieceLen-(pieceLen-(2^(lgPiece)+1)+2^(lgPiece))))·((bits+gSep-1)/gSep))+56·(((numMults·numWinMul)·(pieceLen-1))·((bits+gSep-1)/gSep))+56·((((numMults·numWinMul)·(pieceLen-2))·(pieceLen-(pieceLen-(2^(lgPiece)+1)+2^(lgPiece))))·((bits+gSep-1)/gSep))+56·((((numMults·numWinMul)·(pieceLen-2))·(lgPiece-1+(pieceLen-(pieceLen-(2^(lgPiece)+1)+2^(lgPiece)))-1))·((bits+gSep-1)/gSep))+56·((((numMults·numWinMul)·(pieceLen-(pieceLen-(2^(lgPiece)+1)+2^(lgPiece))))·((pieceLen-1+1)/2-1))·((bits+gSep-1)/gSep))+14·(((numMults·numWinMul)·(wExp+wMul-((wExp+wMul)/2+1)))·(2^(wExp+wMul-((wExp+wMul)/2+1))-1))+14·(((numMults·numWinMul)·((wExp+wMul)/2-1))·(2^((wExp+wMul)/2-1)-1)), synthEps: (Σ rv_p < ehL+nA . (Σ rv_i < 1 . (Σ rv_u < rv_i+rv_p-nA·(rv_p/nA) . 3·synthEps[rv_i+rv_p-(nA·(rv_p/nA)+rv_u)+2]))), bound: unknown }

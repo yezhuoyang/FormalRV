@@ -2,3 +2,103 @@ code surface d=3
 
 params  m, bits, N, a, ainv, rec
 
+noise   measure, prepare |Y+>      : Φ~ = N∘Φ, ||(N - id)(ρ)||_1 <= 2·pL·tr(ρ)
+        prepare |T>, prepare |CCZ> : Φ~ = N∘Φ, ||(N - id)(ρ)||_1 <= 2·pT·tr(ρ)
+        idle                       : ||(N - id)(ρ)||_1 <= 2·pI·tr(ρ)
+        frame                      : Φ~ = Φ
+        N_L = NL_nparH(m, 0) + (Σ j < m . (18 + NL_ctl_modMulMCP(bits, N, if N = 0 then (a^2^max(0, m - (j + 1))) else (a^2^max(0, m - (j + 1)) % N), if N = 0 then (ainv^2^max(0, m - (j + 1))) else (ainv^2^max(0, m - (j + 1)) % N), 4 * bits + 5, 4 * bits + 6))) + NL_qftInv(m, 0) + NL_measurePhase(m, 0, rec, m + rec)
+        N_T = NT_nparH(m, 0) + (Σ j < m . NT_ctl_modMulMCP(bits, N, if N = 0 then (a^2^max(0, m - (j + 1))) else (a^2^max(0, m - (j + 1)) % N), if N = 0 then (ainv^2^max(0, m - (j + 1))) else (ainv^2^max(0, m - (j + 1)) % N), 4 * bits + 5, 4 * bits + 6)) + NT_qftInv(m, 0) + NT_measurePhase(m, 0, rec, m + rec)
+        N_I = V
+        NL_nparH(n, base) = Σ i < n . 9
+        NT_nparH(n, base) = 0
+        NL_modMulMCP(bits, N, a, ainv) = NL_encodeAdapter(bits) + NL_modMulInPlace(bits, N, a, ainv) + NL_encodeAdapter(bits)
+        NT_modMulMCP(bits, N, a, ainv) = NT_encodeAdapter(bits) + NT_modMulInPlace(bits, N, a, ainv) + NT_encodeAdapter(bits)
+        NL_encodeAdapter(bits) = NL_revRegSwap(bits, 0, 3 * bits + 3)
+        NT_encodeAdapter(bits) = NT_revRegSwap(bits, 0, 3 * bits + 3)
+        NL_revRegSwap(n, oA, oB) = Σ r < n . NL_qubitSwap(oA + r, oB + max(0, n - (r + 1)))
+        NT_revRegSwap(n, oA, oB) = Σ r < n . NT_qubitSwap(oA + r, oB + max(0, n - (r + 1)))
+        NL_qubitSwap(a, b) = 27
+        NT_qubitSwap(a, b) = 0
+        NL_modMulInPlace(bits, N, a, ainv) = NL_modMulConst(bits, N, a) + NL_swapAccMult(bits) + NL_modMulConst(bits, N, if N = 0 then max(0, N - ainv) else (max(0, N - ainv) % N))
+        NT_modMulInPlace(bits, N, a, ainv) = NT_modMulConst(bits, N, a) + NT_swapAccMult(bits) + NT_modMulConst(bits, N, if N = 0 then max(0, N - ainv) else (max(0, N - ainv) % N))
+        NL_modMulConst(bits, N, a) = Σ w < bits . NL_cAddModN(bits, 2, N, if N = 0 then (a * 2^w) else (a * 2^w % N), 2 * bits + w + 3, 1)
+        NT_modMulConst(bits, N, a) = Σ w < bits . NT_cAddModN(bits, 2, N, if N = 0 then (a * 2^w) else (a * 2^w % N), 2 * bits + w + 3, 1)
+        NL_cAddModN(bits, q, N, c, ctrl, flag) = if c = 0 then 0 else (9 + NL_condAdd(bits, q, c, ctrl) + NL_compareConst(bits, q, N, flag) + NL_condSub(bits, q, N, flag) + NL_ctrlCompare(bits, q, c, ctrl, flag))
+        NT_cAddModN(bits, q, N, c, ctrl, flag) = if c = 0 then 0 else (NT_condAdd(bits, q, c, ctrl) + NT_compareConst(bits, q, N, flag) + NT_condSub(bits, q, N, flag) + NT_ctrlCompare(bits, q, c, ctrl, flag))
+        NL_condAdd(bits, q, c, flag) = NL_prepMasked(bits, q, c, flag) + NL_adder(bits, q) + NL_prepMasked(bits, q, c, flag)
+        NT_condAdd(bits, q, c, flag) = NT_prepMasked(bits, q, c, flag) + NT_adder(bits, q) + NT_prepMasked(bits, q, c, flag)
+        NL_prepMasked(bits, q, c, flag) = Σ b < bits . (if (c // 2^b % 2) = 1 then 9 else 0)
+        NT_prepMasked(bits, q, c, flag) = Σ b < bits . (if (c // 2^b % 2) = 1 then 0 else 0)
+        NL_adder(n, q) = NL_majChain(n, q) + NL_umaChainRev(n, q)
+        NT_adder(n, q) = NT_majChain(n, q) + NT_umaChainRev(n, q)
+        NL_majChain(n, q) = Σ k < n . NL_MAJ(2 * k + q, 2 * k + q + 1, 2 * k + q + 2)
+        NT_majChain(n, q) = Σ k < n . NT_MAJ(2 * k + q, 2 * k + q + 1, 2 * k + q + 2)
+        NL_MAJ(a, b, c) = 68
+        NT_MAJ(a, b, c) = 7
+        NL_umaChainRev(n, q) = Σ k < n . NL_UMA(2 * k + q, 2 * k + q + 1, 2 * k + q + 2)
+        NT_umaChainRev(n, q) = Σ k < n . NT_UMA(2 * k + q, 2 * k + q + 1, 2 * k + q + 2)
+        NL_UMA(a, b, c) = 68
+        NT_UMA(a, b, c) = 7
+        NL_compareConst(bits, q, N, flag) = 9 + NL_prepConst(bits, q, max(0, 2^bits - N)) + NL_majChain(bits, q) + NL_majChainInv(bits, q) + NL_prepConst(bits, q, max(0, 2^bits - N))
+        NT_compareConst(bits, q, N, flag) = NT_prepConst(bits, q, max(0, 2^bits - N)) + NT_majChain(bits, q) + NT_majChainInv(bits, q) + NT_prepConst(bits, q, max(0, 2^bits - N))
+        NL_prepConst(bits, q, c) = Σ b < bits . (if (c // 2^b % 2) = 1 then 0 else 0)
+        NT_prepConst(bits, q, c) = Σ b < bits . (if (c // 2^b % 2) = 1 then 0 else 0)
+        NL_majChainInv(n, q) = Σ k < n . NL_MAJinv(2 * k + q, 2 * k + q + 1, 2 * k + q + 2)
+        NT_majChainInv(n, q) = Σ k < n . NT_MAJinv(2 * k + q, 2 * k + q + 1, 2 * k + q + 2)
+        NL_MAJinv(a, b, c) = 68
+        NT_MAJinv(a, b, c) = 7
+        NL_condSub(bits, q, N, flag) = NL_condAdd(bits, q, max(0, 2^bits - N), flag)
+        NT_condSub(bits, q, N, flag) = NT_condAdd(bits, q, max(0, 2^bits - N), flag)
+        NL_ctrlCompare(bits, q, c, ctrl, flag) = 9 + NL_prepMasked(bits, q, max(0, 2^bits - c), ctrl) + NL_majChain(bits, q) + NL_majChainInv(bits, q) + NL_prepMasked(bits, q, max(0, 2^bits - c), ctrl)
+        NT_ctrlCompare(bits, q, c, ctrl, flag) = NT_prepMasked(bits, q, max(0, 2^bits - c), ctrl) + NT_majChain(bits, q) + NT_majChainInv(bits, q) + NT_prepMasked(bits, q, max(0, 2^bits - c), ctrl)
+        NL_swapAccMult(bits) = Σ s < bits . NL_qubitSwap(2 * s + 3, 2 * bits + s + 3)
+        NT_swapAccMult(bits) = Σ s < bits . NT_qubitSwap(2 * s + 3, 2 * bits + s + 3)
+        NL_qftInv(n, base) = (Σ i < n . (9 + (Σ t < i . (synthBits[max(0, i - t) + 2] + synthBits[max(0, i - t) + 2] + synthBits[max(0, i - t) + 2])))) + (Σ i < (n // 2) . NL_swapW(base + i, max(0, base + n - (i + 1))))
+        NT_qftInv(n, base) = (Σ i < n . (Σ t < i . (tSynth[max(0, i - t) + 2] + tSynth[max(0, i - t) + 2] + tSynth[max(0, i - t) + 2]))) + (Σ i < (n // 2) . NT_swapW(base + i, max(0, base + n - (i + 1))))
+        NL_swapW(a, b) = 27
+        NT_swapW(a, b) = 0
+        NL_measurePhase(n, base, rec, cb) = Σ i < n . 1
+        NT_measurePhase(n, base, rec, cb) = 0
+        NL_ctl_swapAccMult(bits, __cw, __anc) = Σ s < bits . NL_ctl_qubitSwap(2 * s + 3, 2 * bits + s + 3, __cw, __anc)
+        NT_ctl_swapAccMult(bits, __cw, __anc) = Σ s < bits . NT_ctl_qubitSwap(2 * s + 3, 2 * bits + s + 3, __cw, __anc)
+        NL_ctl_ctrlCompare(bits, q, c, ctrl, flag, __cw, __anc) = 56 + NL_ctl_prepMasked(bits, q, max(0, 2^bits - c), ctrl, __cw, __anc) + NL_ctl_majChain(bits, q, __cw, __anc) + NL_ctl_majChainInv(bits, q, __cw, __anc) + NL_ctl_prepMasked(bits, q, max(0, 2^bits - c), ctrl, __cw, __anc)
+        NT_ctl_ctrlCompare(bits, q, c, ctrl, flag, __cw, __anc) = 7 + NT_ctl_prepMasked(bits, q, max(0, 2^bits - c), ctrl, __cw, __anc) + NT_ctl_majChain(bits, q, __cw, __anc) + NT_ctl_majChainInv(bits, q, __cw, __anc) + NT_ctl_prepMasked(bits, q, max(0, 2^bits - c), ctrl, __cw, __anc)
+        NL_ctl_condSub(bits, q, N, flag, __cw, __anc) = NL_ctl_condAdd(bits, q, max(0, 2^bits - N), flag, __cw, __anc)
+        NT_ctl_condSub(bits, q, N, flag, __cw, __anc) = NT_ctl_condAdd(bits, q, max(0, 2^bits - N), flag, __cw, __anc)
+        NL_ctl_MAJinv(a, b, c, __cw, __anc) = 274
+        NT_ctl_MAJinv(a, b, c, __cw, __anc) = 35
+        NL_ctl_majChainInv(n, q, __cw, __anc) = Σ k < n . NL_ctl_MAJinv(2 * k + q, 2 * k + q + 1, 2 * k + q + 2, __cw, __anc)
+        NT_ctl_majChainInv(n, q, __cw, __anc) = Σ k < n . NT_ctl_MAJinv(2 * k + q, 2 * k + q + 1, 2 * k + q + 2, __cw, __anc)
+        NL_ctl_prepConst(bits, q, c, __cw, __anc) = Σ b < bits . (if (c // 2^b % 2) = 1 then 9 else 0)
+        NT_ctl_prepConst(bits, q, c, __cw, __anc) = Σ b < bits . (if (c // 2^b % 2) = 1 then 0 else 0)
+        NL_ctl_compareConst(bits, q, N, flag, __cw, __anc) = 56 + NL_ctl_prepConst(bits, q, max(0, 2^bits - N), __cw, __anc) + NL_ctl_majChain(bits, q, __cw, __anc) + NL_ctl_majChainInv(bits, q, __cw, __anc) + NL_ctl_prepConst(bits, q, max(0, 2^bits - N), __cw, __anc)
+        NT_ctl_compareConst(bits, q, N, flag, __cw, __anc) = 7 + NT_ctl_prepConst(bits, q, max(0, 2^bits - N), __cw, __anc) + NT_ctl_majChain(bits, q, __cw, __anc) + NT_ctl_majChainInv(bits, q, __cw, __anc) + NT_ctl_prepConst(bits, q, max(0, 2^bits - N), __cw, __anc)
+        NL_ctl_UMA(a, b, c, __cw, __anc) = 274
+        NT_ctl_UMA(a, b, c, __cw, __anc) = 35
+        NL_ctl_umaChainRev(n, q, __cw, __anc) = Σ k < n . NL_ctl_UMA(2 * k + q, 2 * k + q + 1, 2 * k + q + 2, __cw, __anc)
+        NT_ctl_umaChainRev(n, q, __cw, __anc) = Σ k < n . NT_ctl_UMA(2 * k + q, 2 * k + q + 1, 2 * k + q + 2, __cw, __anc)
+        NL_ctl_MAJ(a, b, c, __cw, __anc) = 274
+        NT_ctl_MAJ(a, b, c, __cw, __anc) = 35
+        NL_ctl_majChain(n, q, __cw, __anc) = Σ k < n . NL_ctl_MAJ(2 * k + q, 2 * k + q + 1, 2 * k + q + 2, __cw, __anc)
+        NT_ctl_majChain(n, q, __cw, __anc) = Σ k < n . NT_ctl_MAJ(2 * k + q, 2 * k + q + 1, 2 * k + q + 2, __cw, __anc)
+        NL_ctl_adder(n, q, __cw, __anc) = NL_ctl_majChain(n, q, __cw, __anc) + NL_ctl_umaChainRev(n, q, __cw, __anc)
+        NT_ctl_adder(n, q, __cw, __anc) = NT_ctl_majChain(n, q, __cw, __anc) + NT_ctl_umaChainRev(n, q, __cw, __anc)
+        NL_ctl_prepMasked(bits, q, c, flag, __cw, __anc) = Σ b < bits . (if (c // 2^b % 2) = 1 then 56 else 0)
+        NT_ctl_prepMasked(bits, q, c, flag, __cw, __anc) = Σ b < bits . (if (c // 2^b % 2) = 1 then 7 else 0)
+        NL_ctl_condAdd(bits, q, c, flag, __cw, __anc) = NL_ctl_prepMasked(bits, q, c, flag, __cw, __anc) + NL_ctl_adder(bits, q, __cw, __anc) + NL_ctl_prepMasked(bits, q, c, flag, __cw, __anc)
+        NT_ctl_condAdd(bits, q, c, flag, __cw, __anc) = NT_ctl_prepMasked(bits, q, c, flag, __cw, __anc) + NT_ctl_adder(bits, q, __cw, __anc) + NT_ctl_prepMasked(bits, q, c, flag, __cw, __anc)
+        NL_ctl_cAddModN(bits, q, N, c, ctrl, flag, __cw, __anc) = if c = 0 then 0 else (56 + NL_ctl_condAdd(bits, q, c, ctrl, __cw, __anc) + NL_ctl_compareConst(bits, q, N, flag, __cw, __anc) + NL_ctl_condSub(bits, q, N, flag, __cw, __anc) + NL_ctl_ctrlCompare(bits, q, c, ctrl, flag, __cw, __anc))
+        NT_ctl_cAddModN(bits, q, N, c, ctrl, flag, __cw, __anc) = if c = 0 then 0 else (7 + NT_ctl_condAdd(bits, q, c, ctrl, __cw, __anc) + NT_ctl_compareConst(bits, q, N, flag, __cw, __anc) + NT_ctl_condSub(bits, q, N, flag, __cw, __anc) + NT_ctl_ctrlCompare(bits, q, c, ctrl, flag, __cw, __anc))
+        NL_ctl_modMulConst(bits, N, a, __cw, __anc) = Σ w < bits . NL_ctl_cAddModN(bits, 2, N, if N = 0 then (a * 2^w) else (a * 2^w % N), 2 * bits + w + 3, 1, __cw, __anc)
+        NT_ctl_modMulConst(bits, N, a, __cw, __anc) = Σ w < bits . NT_ctl_cAddModN(bits, 2, N, if N = 0 then (a * 2^w) else (a * 2^w % N), 2 * bits + w + 3, 1, __cw, __anc)
+        NL_ctl_modMulInPlace(bits, N, a, ainv, __cw, __anc) = NL_ctl_modMulConst(bits, N, a, __cw, __anc) + NL_ctl_swapAccMult(bits, __cw, __anc) + NL_ctl_modMulConst(bits, N, if N = 0 then max(0, N - ainv) else (max(0, N - ainv) % N), __cw, __anc)
+        NT_ctl_modMulInPlace(bits, N, a, ainv, __cw, __anc) = NT_ctl_modMulConst(bits, N, a, __cw, __anc) + NT_ctl_swapAccMult(bits, __cw, __anc) + NT_ctl_modMulConst(bits, N, if N = 0 then max(0, N - ainv) else (max(0, N - ainv) % N), __cw, __anc)
+        NL_ctl_qubitSwap(a, b, __cw, __anc) = 162
+        NT_ctl_qubitSwap(a, b, __cw, __anc) = 21
+        NL_ctl_revRegSwap(n, oA, oB, __cw, __anc) = Σ r < n . NL_ctl_qubitSwap(oA + r, oB + max(0, n - (r + 1)), __cw, __anc)
+        NT_ctl_revRegSwap(n, oA, oB, __cw, __anc) = Σ r < n . NT_ctl_qubitSwap(oA + r, oB + max(0, n - (r + 1)), __cw, __anc)
+        NL_ctl_encodeAdapter(bits, __cw, __anc) = NL_ctl_revRegSwap(bits, 0, 3 * bits + 3, __cw, __anc)
+        NT_ctl_encodeAdapter(bits, __cw, __anc) = NT_ctl_revRegSwap(bits, 0, 3 * bits + 3, __cw, __anc)
+        NL_ctl_modMulMCP(bits, N, a, ainv, __cw, __anc) = 18 + NL_ctl_encodeAdapter(bits, __cw, __anc) + NL_ctl_modMulInPlace(bits, N, a, ainv, 3 * bits + 3, 3 * bits + 4) + NL_ctl_encodeAdapter(bits, __cw, __anc)
+        NT_ctl_modMulMCP(bits, N, a, ainv, __cw, __anc) = NT_ctl_encodeAdapter(bits, __cw, __anc) + NT_ctl_modMulInPlace(bits, N, a, ainv, 3 * bits + 3, 3 * bits + 4) + NT_ctl_encodeAdapter(bits, __cw, __anc)
+

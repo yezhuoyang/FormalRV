@@ -1,6 +1,7 @@
 import FormalRV.Audit.CainXu2026.Semantic.FullState.Top.Semantic
 import FormalRV.Audit.CainXu2026.Semantic.Composition.FrameInEnsures
 import FormalRV.Audit.CainXu2026.Resource.Logical.Summary.ResourceProof
+import FormalRV.Audit.CainXu2026.Semantic.Compilation.GadgetRows.Theorem
 
 /-!
 # Build target `FormalRV.Targets.CainXu2026`

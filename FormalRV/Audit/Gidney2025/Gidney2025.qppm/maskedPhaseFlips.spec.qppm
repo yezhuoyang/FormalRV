@@ -2,9 +2,7 @@ spec maskedPhaseFlips:
   ∀α .
   requires  0 < kL  ∧  0 < kH  ∧  ppLow + 2^kL ≤ ppHigh  ∧  ppHigh + 2^kH ≤ dim
   assumes   {{ Σ z < 2^dim . α(z) * |z⟩_q[0, dim) }}
-  ensures   {{ Σ z < 2^dim . α(z) * ((-1)^(Σ mL < 2^kL . (Σ mH < 2^kH .
-  bit(Tbar[tOff + mL], mH)*bit(z, ppLow + mL)*bit(z, ppHigh + mH)))
-  * |z⟩_q[0, dim)) }}
+  ensures {{ Σ z < 2^dim . α(z) * ((-1)^(Σ mL < 2^kL . (Σ mH < 2^kH . bit(Tbar[tOff + mL], mH)*bit(z, ppLow + mL)*bit(z, ppHigh + mH))) * |z⟩_q[0, dim)) }}  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_maskedPhaseFlips(kL, kH, ppLow, ppHigh, tOff) + pT * NT_maskedPhaseFlips(kL, kH, ppLow, ppHigh, tOff) + pI * N_I)
   outcomes  none
   resource   { meas: 6·(2^(kH)·2^(kL)), frame: 8·(2^(kH)·2^(kL)), magicT: 0, synthEps: 0 }
 

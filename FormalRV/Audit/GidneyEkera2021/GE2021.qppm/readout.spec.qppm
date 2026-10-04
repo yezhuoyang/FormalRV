@@ -9,15 +9,7 @@ spec readout:
   pBase + (numMults%2)*(wBase - pBase) + i ≠ cb + j)
   ∧  wBase + regWidth(bits, gSep, pieceLen) ≤ cb
   assumes   {{ |setReg(z, cb, regWidth(bits, gSep, pieceLen), 0)⟩_q[0, dim) }}
-  ensures   {{ |setReg(z, cb, regWidth(bits, gSep, pieceLen),
-  getReg(z, pBase + (numMults%2)*(wBase - pBase), regWidth(bits, gSep, pieceLen)))⟩_q[0, dim)
-  ∧ c[cb - (wBase + regWidth(bits, gSep, pieceLen)),
-  cb + regWidth(bits, gSep, pieceLen)
-  - (wBase + regWidth(bits, gSep, pieceLen)))
-  = getReg(z, pBase + (numMults%2)*(wBase - pBase), regWidth(bits, gSep, pieceLen)) }}
-  outcomes  Pr[ c[cb - (wBase + regWidth(bits, gSep, pieceLen)),
-  cb + regWidth(bits, gSep, pieceLen)
-  - (wBase + regWidth(bits, gSep, pieceLen)))
-  = getReg(z, pBase + (numMults%2)*(wBase - pBase), regWidth(bits, gSep, pieceLen)) ]  =  1
+  ensures {{ |setReg(z, cb, regWidth(bits, gSep, pieceLen), getReg(z, pBase + (numMults%2)*(wBase - pBase), regWidth(bits, gSep, pieceLen)))⟩_q[0, dim) ∧ c[cb - (wBase + regWidth(bits, gSep, pieceLen)), cb + regWidth(bits, gSep, pieceLen) - (wBase + regWidth(bits, gSep, pieceLen))) = getReg(z, pBase + (numMults%2)*(wBase - pBase), regWidth(bits, gSep, pieceLen)) }}  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_readout(bits, gSep, pieceLen, pBase, wBase, numMults, cb) + pT * NT_readout(bits, gSep, pieceLen, pBase, wBase, numMults, cb) + pI * N_I)
+  outcomes Pr[ c[cb - (wBase + regWidth(bits, gSep, pieceLen)), cb + regWidth(bits, gSep, pieceLen) - (wBase + regWidth(bits, gSep, pieceLen))) = getReg(z, pBase + (numMults%2)*(wBase - pBase), regWidth(bits, gSep, pieceLen)) ]  ≥  1 - (pL * NL_readout(bits, gSep, pieceLen, pBase, wBase, numMults, cb) + pT * NT_readout(bits, gSep, pieceLen, pBase, wBase, numMults, cb) + pI * N_I) ∧ Pr[ c[cb - (wBase + regWidth(bits, gSep, pieceLen)), cb + regWidth(bits, gSep, pieceLen) - (wBase + regWidth(bits, gSep, pieceLen))) = getReg(z, pBase + (numMults%2)*(wBase - pBase), regWidth(bits, gSep, pieceLen)) ]  ≤  1 + (pL * NL_readout(bits, gSep, pieceLen, pBase, wBase, numMults, cb) + pT * NT_readout(bits, gSep, pieceLen, pBase, wBase, numMults, cb) + pI * N_I)
   resource   { meas: pieceLen·((bits+gSep-1)/gSep)+(bits+gSep-1)/gSep, frame: 0, magicT: 0, synthEps: 0 }
 

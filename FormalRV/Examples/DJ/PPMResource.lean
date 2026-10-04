@@ -167,38 +167,48 @@ CLIFFORD — every rotation is π/2 or π/4 — so zero is the fact. -/
 /-! ## §3 ★★★★ WHAT IS KERNEL-CHECKED — and it is the answer to the QUESTION
 
 The cost side above is compiler-checked.  What follows is proved in the kernel, and it is the part
-that settles "can you fully prove this spec": **the semantic columns are not there to prove.** -/
+that settles "can you fully prove this spec": **the semantic columns are not there to prove.**
+Since P8 v3 (2026-10-03) each block also carries `ensures unspecified within 2 * (L_u)`: an error
+bound with no state to bound the distance to. -/
 
-/-- ★★★ **THE `program` SPEC BLOCK IS ONE `resource` LINE AND NOTHING ELSE.**
+/-- ★★★ **THE `program` SPEC BLOCK IS `ensures unspecified` WITH ITS ERROR BOUND, THEN ONE
+`resource` LINE, AND NOTHING ELSE.**
 
-⚠ THIS IS THE WHOLE OBLIGATION THE ARTIFACT CARRIES.  No `requires`, no `assumes`, no `ensures`,
-no `outcomes` — which is why `qppm_spec_def` refuses the file and `ppmSpecSat` is unstatable for
-it.  Held to the parsed text rather than asserted in prose. -/
-theorem exDJ_program_spec_is_resource_only :
+⚠ THIS IS THE WHOLE OBLIGATION THE ARTIFACT CARRIES.  No `requires`, no `assumes`, no `outcomes`,
+and the only `ensures` is `unspecified` (P8 v3, 2026-10-03: a unit with no source spec prints
+`ensures unspecified within E_u + 2 * (L_u)`) — it names a logical-error bound for a state it does
+not specify, so `ppmSpecSat` is still unstatable for it.  Held to the parsed text rather than
+asserted in prose. -/
+theorem exDJ_program_spec_is_unspecified_and_resource :
     (exDJ.specs.find? (fun s => s.1 == "program")).map Prod.snd
-      = some ["  resource   { meas: 19·n+6, frame: 21·n+7, \
+      = some ["  ensures    unspecified  within ||Tr_anc(.)||_1 <= \
+2 * (pL * N_L + pT * N_T + pI * N_I)",
+        "  resource   { meas: 19·n+6, frame: 21·n+7, \
 magicT: 0, synthEps: 0, bound: upper }"] := by decide
 
-/-- ★ …and the gadget's block likewise. -/
-theorem exDJ_gadget_spec_is_resource_only :
+/-- ★ …and the gadget's block likewise, with the gadget's own logical-error term. -/
+theorem exDJ_gadget_spec_is_unspecified_and_resource :
     (exDJ.specs.find? (fun s => s.1 == "djOracle")).map Prod.snd
-      = some ["  resource   { meas: 6·n, frame: 8·n, magicT: 0, synthEps: 0 }"] := by decide
+      = some ["  ensures    unspecified  within ||Tr_anc(.)||_1 <= \
+2 * (pL * NL_djOracle(n, a) + pT * NT_djOracle(n, a) + pI * N_I)",
+        "  resource   { meas: 6·n, frame: 8·n, magicT: 0, synthEps: 0 }"] := by decide
 
-/-- ⚠⚠ **EVERY SPEC BLOCK IN THE FILE IS EXACTLY ONE LINE LONG.**  With the two theorems above
-naming what that line IS, this settles the content over ALL blocks rather than over the two this
+/-- ⚠⚠ **EVERY SPEC BLOCK IN THE FILE IS EXACTLY TWO LINES LONG.**  With the two theorems above
+naming what those lines ARE, this settles the content over ALL blocks rather than over the two this
 file happens to spell out: there is no room for a semantic clause anywhere.
 
 ⚠ STATED AS A LENGTH, NOT AS `startsWith`.  A predicate form (*"no line opens `requires` …"*) reads
 better and does NOT reduce in the kernel — `String.trim`/`String.startsWith` walk `String.Pos`,
 which `decide` gets stuck on.  The `#guard` below carries that phrasing at the compiler. -/
-theorem exDJ_every_spec_block_is_one_line :
-    exDJ.specs.map (fun s => s.2.length) = [1, 1] := by decide
+theorem exDJ_every_spec_block_is_two_lines :
+    exDJ.specs.map (fun s => s.2.length) = [2, 2] := by decide
 
 /-! ⚠ the same fact in the phrasing a reader wants, at the COMPILER (see above for why not the
-kernel). -/
+kernel): no `requires`/`assumes`/`outcomes` line, and every `ensures` line is `ensures unspecified`. -/
 #guard exDJ.specs.all (fun s => s.2.all (fun l =>
   !(l.trim.startsWith "requires" || l.trim.startsWith "assumes"
-    || l.trim.startsWith "ensures" || l.trim.startsWith "outcomes")))
+    || l.trim.startsWith "outcomes")
+  && (!l.trim.startsWith "ensures" || (l.replace " " "").startsWith "ensuresunspecifiedwithin")))
 
 /-- ★ THE ANTI-VACUITY FOR §2: the file DOES claim two of the five cost keys, so the bound above is
 not a statement about the empty set.

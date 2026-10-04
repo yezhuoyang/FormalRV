@@ -169,6 +169,11 @@ import FormalRV.Descent.Passes.LocatedNoise
 import FormalRV.Descent.Passes.LocatedIdeal
 import FormalRV.Descent.Passes.LocatedAdmit
 import FormalRV.Descent.Passes.SpecText
+import FormalRV.Descent.Passes.DefCongrExt
+import FormalRV.Descent.Passes.GadgetRow
+import FormalRV.Descent.Passes.GadgetRowGiven
+import FormalRV.Descent.Passes.LibRows
+import FormalRV.Descent.Passes.LibRowsRead
 import FormalRV.Descent.Passes.P2b
 import FormalRV.Descent.Passes.P2bSlots
 import FormalRV.Descent.Passes.P2bEndpoint

@@ -629,22 +629,32 @@ def noiseIdent (s : List Char) : Bool :=
   | c :: cs => noiseWordStart c && cs.all noiseWordChar
   | [] => false
 
-/-- An instruction kind a rate covers: `measure`, `gate`, `frame`, or `prepare |ψ>`. -/
+/-- A kind of location a rate covers: `measure`, `gate`, `frame`, `idle`, or `prepare |ψ>`. -/
 def noiseKind (k : List Char) : Bool :=
-  same k "measure" || same k "gate" || same k "frame" ||
+  same k "measure" || same k "gate" || same k "frame" || same k "idle" ||
     match consumePrefix "prepare |" k >>= suffix ">" with
     | some state => !state.isEmpty
     | none => false
 
-/-- `kinds : ||(Φ~ - Φ)(ρ)||_1 <= p·tr(ρ)` or `kinds : Φ~ = Φ`. -/
+/-- `kinds : Φ~ = N∘Φ, ||(N - id)(ρ)||_1 <= 2·p·tr(ρ)` (a step followed by its noise),
+`idle : ||(N - id)(ρ)||_1 <= 2·p·tr(ρ)` (the noise of an idle location), or `kinds : Φ~ = Φ`.
+The idle form is for the kind `idle` alone, the step form for the others. -/
 def readNoiseRate (line : List Char) : Option NoiseRate := do
   let (kinds, bound) ← cut ":" line
   let kinds := pieces ',' kinds
   if kinds.isEmpty || !kinds.all noiseKind then none else
   let bound := trim bound
-  let b ← if same bound "Φ~ = Φ" then some NoiseBound.exact else do
-    let p ← consumePrefix "||(Φ~ - Φ)(ρ)||_1 <= " bound >>= suffix "·tr(ρ)"
-    if noiseIdent p then some (NoiseBound.rate (String.ofList p)) else none
+  let isIdle := kinds.any (same · "idle")
+  let b ← if same bound "Φ~ = Φ" then (if isIdle then none else some NoiseBound.exact) else
+    match consumePrefix "Φ~ = N∘Φ, " bound with
+    | some rest => do
+        let p ← consumePrefix "||(N - id)(ρ)||_1 <= 2·" rest >>= suffix "·tr(ρ)"
+        if noiseIdent p && !isIdle then some (NoiseBound.rate (String.ofList p)) else none
+    | none => do
+        let p ← consumePrefix "||(N - id)(ρ)||_1 <= 2·" bound >>= suffix "·tr(ρ)"
+        if noiseIdent p && kinds.length == 1 && isIdle then
+          some (NoiseBound.rate (String.ofList p))
+        else none
   return ⟨kinds.map String.ofList, b⟩
 
 /-- `name(p, …) = body`. -/
@@ -656,19 +666,21 @@ def readNoiseCount (line : List Char) : Option NoiseCount := do
   if !noiseIdent name || !params.all noiseIdent then none else
   return ⟨String.ofList name, params.map String.ofList, ← noiseExpr (trim body)⟩
 
-/-- The block's lines, the `noise` keyword dropped: rate lines, `N_L = …`, `N_T = …`, then the
-count functions, each named once. -/
+/-- The block's lines, the `noise` keyword dropped: rate lines, `N_L = …`, `N_T = …`, `N_I = …`,
+then the count functions, each named once.  The idle bound is kept as the first count, `N_I`,
+with no parameters. -/
 def readNoise (ls : List (List Char)) : Option NoiseDecl := do
   let (rateLines, rest) := ls.span fun l ↦ (consumePrefix "N_L = " l).isNone
   let rates ← rateLines.mapM readNoiseRate
   if rates.isEmpty then none else
-  let nl :: nt :: countLines := rest | none
+  let nl :: nt :: ni :: countLines := rest | none
   let nL ← consumePrefix "N_L = " nl >>= noiseExpr
   let nT ← consumePrefix "N_T = " nt >>= noiseExpr
+  let nI ← consumePrefix "N_I = " ni >>= noiseExpr
   let counts ← countLines.mapM readNoiseCount
-  let names := counts.map (·.name)
+  let names := "N_I" :: counts.map (·.name)
   if names.eraseDups.length != names.length then none else
-  return ⟨rates, nL, nT, counts⟩
+  return ⟨rates, nL, nT, ⟨"N_I", [], nI⟩ :: counts⟩
 
 def readSourceHeaders : Nat → SourceFile → Lines → Option SourceFile
   | 0, _, _ => none

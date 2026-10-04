@@ -1,3 +1,4 @@
 spec compareConst:
+  ensures    unspecified  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_compareConst(bits, q, N, flag) + pT * NT_compareConst(bits, q, N, flag) + pI * N_I)
   resource   { meas: 100·bits+6, frame: 102·bits+8, magicT: 14·bits, synthEps: 0 }
 

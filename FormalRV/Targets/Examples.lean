@@ -1,9 +1,4 @@
 import FormalRV.Examples
-import FormalRV.Examples.Primer.RzLadderApproximation
-import FormalRV.Examples.Primer.RzLadderCertificate
-import FormalRV.Examples.Primer.RzLadderPendingCertificate
-import FormalRV.Examples.Primer.RzLadderCheckedCompilation
-import FormalRV.Examples.Primer.RzLadderSemanticCompilation
 import FormalRV.Examples.Primer.MzArtifactCheckedCompilation
 import FormalRV.Examples.Shor.ArtifactIsTheCompilation
 import FormalRV.Examples.Shor.GroundEndpoint

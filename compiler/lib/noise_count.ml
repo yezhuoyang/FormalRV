@@ -10,7 +10,9 @@
    N_L counts the steps charged the logical rate pL: every logical measurement and
    every |Y+> preparation (conditional bodies included).  N_T counts the distilled
    magic states, charged pT.  A synthesis request of depth d is charged the
-   program's own declarations, synthBits[d] and tSynth[d].
+   program's own declarations, synthBits[d] and tSynth[d].  N_I is the number of idle
+   locations (one logical carrier for one round), charged pI; a `.qppm` has no time,
+   so it is the free quantity V, which the schedule bounds.
    ──────────────────────────────────────────────────────────────────────────── *)
 
 open Gexpr
@@ -91,7 +93,17 @@ let rec sidx (e : gexpr) : sx =
 
 type kind = L | T
 
+(** A derived gadget's name spelled as an identifier: the direction markers `!rev!` and `!ctl!`
+    become the prefixes `rev_` and `ctl_` (`NoiseRender.countName`). *)
+let ident_of (n : string) : string =
+  let strip p n = if Prog.starts_with p n then Some (String.sub n (String.length p) (String.length n - String.length p)) else None in
+  let rec go n = match strip "!rev!" n with
+    | Some r -> "rev_" ^ go r
+    | None -> (match strip "!ctl!" n with Some r -> "ctl_" ^ go r | None -> n) in
+  go n
+
 let fname (k : kind) (n : string) : string =
+  let n = ident_of n in
   let ok = String.length n > 0
     && String.for_all (fun c -> (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z')
                                 || (c >= '0' && c <= '9') || c = '_') n in
@@ -170,17 +182,30 @@ let count_lines (gs : (string * string list * ast) list) : string list =
         [ L; T ])
     gs
 
-(** The logical-error term of the program's row, in the names the noise block binds. *)
-let lterm : string = "(1 + pL)^(N_L) * (1 + pT)^(N_T) - 1"
+(** The logical-error term of the program's row, in the names the noise block binds: one
+    located fault per charged step and per idle location, so the terms ADD
+    (`Descent/Passes/LocatedNoise.lean`).  An outcome probability moves by at most this; the
+    trace norm by at most twice this. *)
+let lterm : string = "pL * N_L + pT * N_T + pI * N_I"
+
+(** The logical-error term of one gadget's row: its own counts at its formals, and the idle
+    locations of the realisation the row is read for. *)
+let gadget_lterm (name : string) (params : string list) : string =
+  let args = "(" ^ String.concat ", " params ^ ")" in
+  "pL * " ^ fname L name ^ args ^ " + pT * " ^ fname T name ^ args ^ " + pI * N_I"
 
 (** ★ THE GLOBAL NOISE SPECIFICATION, shared by every gadget.  `Φ~` is the machine's realisation
-    of one instruction whose ideal channel is `Φ`; `ρ` is any state of the whole machine, so a
-    bound covers the idle qubits while the instruction runs.  `N_L`, `N_T` are the program's step
-    counts, from every gadget's count function `NL_g`, `NT_g`. *)
+    of one instruction whose ideal channel is `Φ`: the ideal step followed by a noise channel `N`
+    at that step's own location.  An idle location is a noise channel on its own.  Each `N` is
+    within `2·p` of the identity in trace norm on every state `ρ` (a fault of probability `p` is).
+    `N_L`, `N_T` are the program's step counts, from every gadget's count function `NL_g`,
+    `NT_g`; `N_I` is the number of idle locations. *)
 let noise_block (prog : ast) (gs : (string * string list * ast) list) : string list =
-  [ "noise   measure, prepare |Y+>      : ||(Φ~ - Φ)(ρ)||_1 <= pL·tr(ρ)";
-    cont ^ "prepare |T>, prepare |CCZ> : ||(Φ~ - Φ)(ρ)||_1 <= pT·tr(ρ)";
+  [ "noise   measure, prepare |Y+>      : Φ~ = N∘Φ, ||(N - id)(ρ)||_1 <= 2·pL·tr(ρ)";
+    cont ^ "prepare |T>, prepare |CCZ> : Φ~ = N∘Φ, ||(N - id)(ρ)||_1 <= 2·pT·tr(ρ)";
+    cont ^ "idle                       : ||(N - id)(ρ)||_1 <= 2·pI·tr(ρ)";
     cont ^ "frame                      : Φ~ = Φ";
     cont ^ "N_L = " ^ pp (to_expr (render_lin L prog));
-    cont ^ "N_T = " ^ pp (to_expr (render_lin T prog)) ]
+    cont ^ "N_T = " ^ pp (to_expr (render_lin T prog));
+    cont ^ "N_I = V" ]
   @ count_lines gs

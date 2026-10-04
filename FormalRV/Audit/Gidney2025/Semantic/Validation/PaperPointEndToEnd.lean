@@ -472,9 +472,9 @@ theorem paper_point_instantiates (D Bmax Rmax ab mb ma : Nat)
 context with the certified synthesis tables (`pctxS`), under the paper's Assumption 2 and on any
 machine layout whose data region covers the record register, at every fuel above the nesting fuel
 at which the artifact instantiates: the footprint is computed, and whenever it fits, the ideal
-artifact denotes a channel and every realisation on a machine meeting the file's `noise`
-specification meets the printed row, with `pL`, `pT`, `N_L`, `N_T` bound as that specification
-defines them. -/
+artifact denotes a channel and every located realisation, with at most `V` idle locations, on a
+machine meeting the file's `noise` specification meets the printed row, with `pL`, `pT`, `pI`,
+`N_L`, `N_T` and `N_I = V` bound as that specification defines them. -/
 theorem paper_point_meets_printed_spec
     (δ : ℝ) (hA2 : Assumption2Gap TR uP δ) (hδ : δ ≤ 1 / 4)
     (D Bmax Rmax ab mb ma : Nat)
@@ -488,12 +488,13 @@ theorem paper_point_meets_printed_spec
     (∃ actual : BaseCom (uP "dim"),
       groundDenote (ctPolicy aenvP) g25Artifact.gadgets f F' aenvP (uP "dim") ab mb ma params
         g25Artifact.prog = some actual) ∧
-    ∀ (ns : NoiseRates), ns.Nonneg → ∀ N : Square (uP "dim") → Square (uP "dim"),
-      NoisyGround ns (ctPolicy aenvP) g25Artifact.gadgets f F' aenvP (uP "dim") ab mb ma params
-        g25Artifact.prog N →
-      NoisyRow g25Row g25Row_defs (topFuel F uP)
-        (withNoise pctxS ns.pL ns.pT (SExpr.evalF g25Noise.defs (topFuel F uP) pctxS g25Noise.nL)
-          (SExpr.evalF g25Noise.defs (topFuel F uP) pctxS g25Noise.nT))
+    ∀ (rs : LocRates), rs.Nonneg → ∀ (V : Nat) (N : Square (uP "dim") → Square (uP "dim")),
+      LocatedGround rs (ctPolicy aenvP) g25Artifact.gadgets f F' aenvP (uP "dim") ab mb ma params
+        g25Artifact.prog N V →
+      LocatedRow g25Row g25Row_defs (topFuel F uP)
+        (withLoc pctxS rs.pL rs.pT rs.pI
+          (SExpr.evalF g25Noise.defs (topFuel F uP) pctxS g25Noise.nL)
+          (SExpr.evalF g25Noise.defs (topFuel F uP) pctxS g25Noise.nT) (V : ℂ))
         (uP "dim") D (pool ma mb (mb + r)) g25Row_traceNormError N := by
   obtain ⟨f₀, G₀, hf₀⟩ := paper_point_instantiates D Bmax Rmax ab mb ma hdata hD hA hR hM δ hA2 hδ
   refine ⟨f₀, fun F hF ↦ ?_⟩

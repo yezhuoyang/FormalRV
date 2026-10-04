@@ -1,3 +1,4 @@
 spec swapAccMult:
+  ensures    unspecified  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_swapAccMult(bits) + pT * NT_swapAccMult(bits) + pI * N_I)
   resource   { meas: 18·bits, frame: 24·bits, magicT: 0, synthEps: 0 }
 

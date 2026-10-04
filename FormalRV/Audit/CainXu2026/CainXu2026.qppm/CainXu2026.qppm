@@ -1,0 +1,276 @@
+params  bits, cm, N, Ninv, pBase, wBase, accBase, addBase, wExp, wMul, W, gSep, pieceLen, lgPiece, addrZone, ancZone, expWire, recBase, numMults, numWinMul, tSize, ctrlWire, nA, recSlots, ehM, ehL, ehD, ehA, ehR0, ehB, g, gInv
+amps    α
+
+noise   measure, prepare |Y+>      : Φ~ = N∘Φ, ||(N - id)(ρ)||_1 <= 2·pL·tr(ρ)
+        prepare |T>, prepare |CCZ> : Φ~ = N∘Φ, ||(N - id)(ρ)||_1 <= 2·pT·tr(ρ)
+        idle                       : ||(N - id)(ρ)||_1 <= 2·pI·tr(ρ)
+        frame                      : Φ~ = Φ
+        N_L = NL_cosetPrepFromZero(bits, cm, N, Ninv, 1, pBase, accBase, addBase) + NL_cosetPrepFromZero(bits, cm, N, Ninv, 0, wBase, accBase, addBase) + NL_hadamards(expWire, ehL + nA) + NL_cxModExp(wExp, wMul, W, bits, gSep, pieceLen, lgPiece, pBase, wBase, ancZone, addrZone, expWire, numMults, numWinMul, tSize, ctrlWire, ctrlWire + 1) + NL_cxIQFT(wExp, expWire, ehL + nA, nA, bits, gSep, pieceLen, wMul, numWinMul, ancZone, addrZone) + NL_cxExpMeasure(1, expWire, recBase, ehL + nA, ctrlWire + 2 * (numMults * numWinMul * max(0, max(0, W + max(0, 2^(wExp + wMul) - 1) + 2^((wExp + wMul) // 2) - ((wExp + wMul) // 2 + 1)) + 2^max(0, wExp + wMul - (wExp + wMul) // 2) - (max(0, wExp + wMul - (wExp + wMul) // 2) + 1))) + 1) + (Σ i < (2 * (pieceLen * (max(0, bits + gSep - 1) // gSep)) + max(0, bits + gSep - 1) // gSep) . 1)
+        N_T = NT_cosetPrepFromZero(bits, cm, N, Ninv, 1, pBase, accBase, addBase) + NT_cosetPrepFromZero(bits, cm, N, Ninv, 0, wBase, accBase, addBase) + NT_hadamards(expWire, ehL + nA) + NT_cxModExp(wExp, wMul, W, bits, gSep, pieceLen, lgPiece, pBase, wBase, ancZone, addrZone, expWire, numMults, numWinMul, tSize, ctrlWire, ctrlWire + 1) + NT_cxIQFT(wExp, expWire, ehL + nA, nA, bits, gSep, pieceLen, wMul, numWinMul, ancZone, addrZone) + NT_cxExpMeasure(1, expWire, recBase, ehL + nA, ctrlWire + 2 * (numMults * numWinMul * max(0, max(0, W + max(0, 2^(wExp + wMul) - 1) + 2^((wExp + wMul) // 2) - ((wExp + wMul) // 2 + 1)) + 2^max(0, wExp + wMul - (wExp + wMul) // 2) - (max(0, wExp + wMul - (wExp + wMul) // 2) + 1))) + 1)
+        N_I = V
+        NL_qclaInitG(n, qa, qb, st, qz) = Σ k < n . 56
+        NT_qclaInitG(n, qa, qb, st, qz) = Σ k < n . 7
+        NL_qclaInitP(n, qa, qb, st) = Σ k < n . 9
+        NT_qclaInitP(n, qa, qb, st) = 0
+        NL_qclaPLevel(n, qb, st, qx, s) = Σ r < (n // 2^s) . (if r < 1 then 0 else (if max(0, s - 1) = 0 then 56 else 56))
+        NT_qclaPLevel(n, qb, st, qx, s) = Σ r < (n // 2^s) . (if r < 1 then 0 else (if max(0, s - 1) = 0 then 7 else 7))
+        NL_qclaGLevel(n, qb, st, qz, qx, s) = Σ r < (n // 2^s) . (if max(0, s - 1) = 0 then 56 else 56)
+        NT_qclaGLevel(n, qb, st, qz, qx, s) = Σ r < (n // 2^s) . (if max(0, s - 1) = 0 then 7 else 7)
+        NL_qclaCLevel(n, qb, st, qz, qx, s) = Σ r < ((n // 2^s + 1) // 2) . (if r < 1 then 0 else (if s = 0 then 56 else 56))
+        NT_qclaCLevel(n, qb, st, qz, qx, s) = Σ r < ((n // 2^s + 1) // 2) . (if r < 1 then 0 else (if s = 0 then 7 else 7))
+        NL_qclaPRounds(n, lg, qb, st, qx) = Σ s < lg . (if s < 1 then 0 else NL_qclaPLevel(n, qb, st, qx, s))
+        NT_qclaPRounds(n, lg, qb, st, qx) = Σ s < lg . (if s < 1 then 0 else NT_qclaPLevel(n, qb, st, qx, s))
+        NL_qclaPRoundsInv(n, lg, qb, st, qx) = Σ s < lg . (if s ≠ 0 then NL_qclaPLevel(n, qb, st, qx, s) else 0)
+        NT_qclaPRoundsInv(n, lg, qb, st, qx) = Σ s < lg . (if s ≠ 0 then NT_qclaPLevel(n, qb, st, qx, s) else 0)
+        NL_qclaGRounds(n, lg, qb, st, qz, qx) = Σ s < (lg + 1) . (if s < 1 then 0 else NL_qclaGLevel(n, qb, st, qz, qx, s))
+        NT_qclaGRounds(n, lg, qb, st, qz, qx) = Σ s < (lg + 1) . (if s < 1 then 0 else NT_qclaGLevel(n, qb, st, qz, qx, s))
+        NL_qclaGRoundsInv(n, lg, qb, st, qz, qx) = Σ s < (lg + 1) . (if s ≠ 0 then NL_qclaGLevel(n, qb, st, qz, qx, s) else 0)
+        NT_qclaGRoundsInv(n, lg, qb, st, qz, qx) = Σ s < (lg + 1) . (if s ≠ 0 then NT_qclaGLevel(n, qb, st, qz, qx, s) else 0)
+        NL_qclaCRounds(n, lg, qb, st, qz, qx) = Σ s < lg . NL_qclaCLevel(n, qb, st, qz, qx, s)
+        NT_qclaCRounds(n, lg, qb, st, qz, qx) = Σ s < lg . NT_qclaCLevel(n, qb, st, qz, qx, s)
+        NL_qclaCRoundsInv(n, lg, qb, st, qz, qx) = Σ s < lg . NL_qclaCLevel(n, qb, st, qz, qx, s)
+        NT_qclaCRoundsInv(n, lg, qb, st, qz, qx) = Σ s < lg . NT_qclaCLevel(n, qb, st, qz, qx, s)
+        NL_qclaCarry(n, lg, qb, st, qz, qx) = NL_qclaPRounds(n, lg, qb, st, qx) + NL_qclaGRounds(n, lg, qb, st, qz, qx) + NL_qclaCRounds(n, lg, qb, st, qz, qx) + NL_qclaPRoundsInv(n, lg, qb, st, qx)
+        NT_qclaCarry(n, lg, qb, st, qz, qx) = NT_qclaPRounds(n, lg, qb, st, qx) + NT_qclaGRounds(n, lg, qb, st, qz, qx) + NT_qclaCRounds(n, lg, qb, st, qz, qx) + NT_qclaPRoundsInv(n, lg, qb, st, qx)
+        NL_qclaCarryInv(n, lg, qb, st, qz, qx) = NL_qclaPRounds(n, lg, qb, st, qx) + NL_qclaCRoundsInv(n, lg, qb, st, qz, qx) + NL_qclaGRoundsInv(n, lg, qb, st, qz, qx) + NL_qclaPRoundsInv(n, lg, qb, st, qx)
+        NT_qclaCarryInv(n, lg, qb, st, qz, qx) = NT_qclaPRounds(n, lg, qb, st, qx) + NT_qclaCRoundsInv(n, lg, qb, st, qz, qx) + NT_qclaGRoundsInv(n, lg, qb, st, qz, qx) + NT_qclaPRoundsInv(n, lg, qb, st, qx)
+        NL_qclaSumOut(n, qb, st, qz) = Σ k < n . 9
+        NT_qclaSumOut(n, qb, st, qz) = 0
+        NL_qclaSumIn(n, qb, st, qz) = Σ k < n . 9
+        NT_qclaSumIn(n, qb, st, qz) = 0
+        NL_qclaNotB(n, qb, st) = 0
+        NT_qclaNotB(n, qb, st) = 0
+        NL_qclaCompute(n, lg, qa, qb, st, qz, qx) = NL_qclaInitG(n, qa, qb, st, qz) + NL_qclaInitP(max(0, n - 1), qa + st, qb + st, st) + NL_qclaCarry(n, lg, qb, st, qz, qx)
+        NT_qclaCompute(n, lg, qa, qb, st, qz, qx) = NT_qclaInitG(n, qa, qb, st, qz) + NT_qclaInitP(max(0, n - 1), qa + st, qb + st, st) + NT_qclaCarry(n, lg, qb, st, qz, qx)
+        NL_qclaComputeInv(n, lg, qa, qb, st, qz, qx) = NL_qclaCarryInv(n, lg, qb, st, qz, qx) + NL_qclaInitP(max(0, n - 1), qa + st, qb + st, st) + NL_qclaInitG(n, qa, qb, st, qz)
+        NT_qclaComputeInv(n, lg, qa, qb, st, qz, qx) = NT_qclaCarryInv(n, lg, qb, st, qz, qx) + NT_qclaInitP(max(0, n - 1), qa + st, qb + st, st) + NT_qclaInitG(n, qa, qb, st, qz)
+        NL_qclaOutOfPlace(n, lg, qa, qb, st, qz, qx) = 9 + NL_qclaCompute(n, lg, qa, qb, st, qz, qx) + NL_qclaSumOut(n, qb, st, qz) + NL_qclaInitP(max(0, n - 1), qa + st, qb + st, st)
+        NT_qclaOutOfPlace(n, lg, qa, qb, st, qz, qx) = NT_qclaCompute(n, lg, qa, qb, st, qz, qx) + NT_qclaSumOut(n, qb, st, qz) + NT_qclaInitP(max(0, n - 1), qa + st, qb + st, st)
+        NL_qclaInPlace(n, lg, qa, qb, st, qz, qx) = NL_qclaInitG(max(0, n - 1), qa, qb, st, qz) + NL_qclaInitP(n, qa, qb, st) + NL_qclaCarry(max(0, n - 1), max(0, lg - 1) + max(0, n - (max(0, n - (2^lg + 1)) + 2^lg)), qb, st, qz, qx) + NL_qclaSumIn(max(0, n - 1), qb + st, st, qz + 1) + NL_qclaNotB(max(0, n - 1), qb, st) + NL_qclaInitP(max(0, n - 2), qa + st, qb + st, st) + NL_qclaComputeInv(max(0, n - 1), max(0, lg - 1) + max(0, n - (max(0, n - (2^lg + 1)) + 2^lg)), qa, qb, st, qz, qx) + NL_qclaNotB(max(0, n - 1), qb, st)
+        NT_qclaInPlace(n, lg, qa, qb, st, qz, qx) = NT_qclaInitG(max(0, n - 1), qa, qb, st, qz) + NT_qclaInitP(n, qa, qb, st) + NT_qclaCarry(max(0, n - 1), max(0, lg - 1) + max(0, n - (max(0, n - (2^lg + 1)) + 2^lg)), qb, st, qz, qx) + NT_qclaSumIn(max(0, n - 1), qb + st, st, qz + 1) + NT_qclaNotB(max(0, n - 1), qb, st) + NT_qclaInitP(max(0, n - 2), qa + st, qb + st, st) + NT_qclaComputeInv(max(0, n - 1), max(0, lg - 1) + max(0, n - (max(0, n - (2^lg + 1)) + 2^lg)), qa, qb, st, qz, qx) + NT_qclaNotB(max(0, n - 1), qb, st)
+        NL_qclaInPlaceStd(n, lg) = NL_qclaInPlace(n, lg, 0, n, 1, 2 * n, 3 * n + 1)
+        NT_qclaInPlaceStd(n, lg) = NT_qclaInPlace(n, lg, 0, n, 1, 2 * n, 3 * n + 1)
+        NL_qclaOutOfPlaceStd(n, lg) = NL_qclaOutOfPlace(n, lg, 0, n, 1, 2 * n, 3 * n + 1)
+        NT_qclaOutOfPlaceStd(n, lg) = NT_qclaOutOfPlace(n, lg, 0, n, 1, 2 * n, 3 * n + 1)
+        NL_qclaPieceAdd(n, lg, qbase, qanc) = NL_qclaInPlace(n, lg, qbase + 2, qbase + 1, 2, qanc, n + qanc + 1)
+        NT_qclaPieceAdd(n, lg, qbase, qanc) = NT_qclaInPlace(n, lg, qbase + 2, qbase + 1, 2, qanc, n + qanc + 1)
+        NL_qclaRunwayAdd(bits, gSep, pieceLen, lg, qbase, ancBase) = Σ p < (max(0, bits + gSep - 1) // gSep) . NL_qclaPieceAdd(pieceLen, lg, p + 2 * (p * pieceLen) + qbase, ancBase + p + 2 * (p * pieceLen))
+        NT_qclaRunwayAdd(bits, gSep, pieceLen, lg, qbase, ancBase) = Σ p < (max(0, bits + gSep - 1) // gSep) . NT_qclaPieceAdd(pieceLen, lg, p + 2 * (p * pieceLen) + qbase, ancBase + p + 2 * (p * pieceLen))
+        NL_qclaPieceAddC(n, lg, accBase, addBase, qanc) = NL_qclaInPlace(n, lg, addBase, accBase, 1, qanc, n + qanc + 1)
+        NT_qclaPieceAddC(n, lg, accBase, addBase, qanc) = NT_qclaInPlace(n, lg, addBase, accBase, 1, qanc, n + qanc + 1)
+        NL_qclaRunwayAddC(bits, gSep, pieceLen, lg, runBase, ancBase) = Σ p < (max(0, bits + gSep - 1) // gSep) . NL_qclaPieceAddC(pieceLen, lg, p * pieceLen + runBase, p + p * pieceLen + pieceLen * (max(0, bits + gSep - 1) // gSep) + runBase, ancBase + p + 2 * (p * pieceLen))
+        NT_qclaRunwayAddC(bits, gSep, pieceLen, lg, runBase, ancBase) = Σ p < (max(0, bits + gSep - 1) // gSep) . NT_qclaPieceAddC(pieceLen, lg, p * pieceLen + runBase, p + p * pieceLen + pieceLen * (max(0, bits + gSep - 1) // gSep) + runBase, ancBase + p + 2 * (p * pieceLen))
+        NL_hadamards(base, n) = Σ i < n . 9
+        NT_hadamards(base, n) = 0
+        NL_cuccaroMAJ(a, b, cin) = 68
+        NT_cuccaroMAJ(a, b, cin) = 7
+        NL_cuccaroUMA(a, b, cin) = 68
+        NT_cuccaroUMA(a, b, cin) = 7
+        NL_relocMajChain(n, accBase, addBase) = Σ k < n . (if k = 0 then NL_cuccaroMAJ(addBase + n, accBase, addBase) else NL_cuccaroMAJ(max(0, addBase + k - 1), accBase + k, addBase + k))
+        NT_relocMajChain(n, accBase, addBase) = Σ k < n . (if k = 0 then NT_cuccaroMAJ(addBase + n, accBase, addBase) else NT_cuccaroMAJ(max(0, addBase + k - 1), accBase + k, addBase + k))
+        NL_relocUmaChainRev(n, accBase, addBase) = Σ k < n . (if max(0, n - (k + 1)) = 0 then NL_cuccaroUMA(addBase + n, accBase, addBase) else NL_cuccaroUMA(max(0, addBase + n - (k + 2)), max(0, accBase + n - (k + 1)), max(0, addBase + n - (k + 1))))
+        NT_relocUmaChainRev(n, accBase, addBase) = Σ k < n . (if max(0, n - (k + 1)) = 0 then NT_cuccaroUMA(addBase + n, accBase, addBase) else NT_cuccaroUMA(max(0, addBase + n - (k + 2)), max(0, accBase + n - (k + 1)), max(0, addBase + n - (k + 1))))
+        NL_relocAdder(n, accBase, addBase) = NL_relocMajChain(n, accBase, addBase) + NL_relocUmaChainRev(n, accBase, addBase)
+        NT_relocAdder(n, accBase, addBase) = NT_relocMajChain(n, accBase, addBase) + NT_relocUmaChainRev(n, accBase, addBase)
+        NL_cPrepMasked(ctrlIdx, addBase, cst, n) = Σ i < n . (if (cst // 2^i % 2) = 1 then 9 else 0)
+        NT_cPrepMasked(ctrlIdx, addBase, cst, n) = Σ i < n . (if (cst // 2^i % 2) = 1 then 0 else 0)
+        NL_cPrepConst(addBase, cst, n) = Σ i < n . (if (cst // 2^i % 2) = 1 then 0 else 0)
+        NT_cPrepConst(addBase, cst, n) = Σ i < n . (if (cst // 2^i % 2) = 1 then 0 else 0)
+        NL_ctrlAddConst(bits, cst, ctrlIdx, accBase, addBase) = NL_cPrepMasked(ctrlIdx, addBase, cst, bits) + NL_relocAdder(bits, accBase, addBase) + NL_cPrepMasked(ctrlIdx, addBase, cst, bits)
+        NT_ctrlAddConst(bits, cst, ctrlIdx, accBase, addBase) = NT_cPrepMasked(ctrlIdx, addBase, cst, bits) + NT_relocAdder(bits, accBase, addBase) + NT_cPrepMasked(ctrlIdx, addBase, cst, bits)
+        NL_addConstInto(bits, cst, accBase, addBase) = NL_cPrepConst(addBase, cst, bits) + NL_relocAdder(bits, accBase, addBase) + NL_cPrepConst(addBase, cst, bits)
+        NT_addConstInto(bits, cst, accBase, addBase) = NT_cPrepConst(addBase, cst, bits) + NT_relocAdder(bits, accBase, addBase) + NT_cPrepConst(addBase, cst, bits)
+        NL_mulAccConst(bits, cst, srcBase, accBase, addBase) = Σ i < bits . NL_ctrlAddConst(bits, if (2^bits) = 0 then (cst * 2^i) else (cst * 2^i % 2^bits), i + srcBase, accBase, addBase)
+        NT_mulAccConst(bits, cst, srcBase, accBase, addBase) = Σ i < bits . NT_ctrlAddConst(bits, if (2^bits) = 0 then (cst * 2^i) else (cst * 2^i % 2^bits), i + srcBase, accBase, addBase)
+        NL_mulAccConstLow(bits, low, cst, srcBase, accBase, addBase) = Σ i < low . NL_ctrlAddConst(bits, if (2^bits) = 0 then (cst * 2^i) else (cst * 2^i % 2^bits), i + srcBase, accBase, addBase)
+        NT_mulAccConstLow(bits, low, cst, srcBase, accBase, addBase) = Σ i < low . NT_ctrlAddConst(bits, if (2^bits) = 0 then (cst * 2^i) else (cst * 2^i % 2^bits), i + srcBase, accBase, addBase)
+        NL_cxCascade(n, cStride, cBase, tStride, tBase) = Σ i < n . 9
+        NT_cxCascade(n, cStride, cBase, tStride, tBase) = 0
+        NL_accYSwapG(bits, aBase, aStride, yBase, yStride) = NL_cxCascade(bits, aStride, aBase, yStride, yBase) + NL_cxCascade(bits, yStride, yBase, aStride, aBase) + NL_cxCascade(bits, aStride, aBase, yStride, yBase)
+        NT_accYSwapG(bits, aBase, aStride, yBase, yStride) = NT_cxCascade(bits, aStride, aBase, yStride, yBase) + NT_cxCascade(bits, yStride, yBase, aStride, aBase) + NT_cxCascade(bits, aStride, aBase, yStride, yBase)
+        NL_mulInPlaceConst(bits, cst, cstInv, regBase, accBase, addBase) = NL_mulAccConst(bits, cst, regBase, accBase, addBase) + NL_accYSwapG(bits, regBase, 1, accBase, 1) + NL_mulAccConst(bits, if (2^bits) = 0 then max(0, 2^bits - cstInv) else (max(0, 2^bits - cstInv) % 2^bits), regBase, accBase, addBase)
+        NT_mulInPlaceConst(bits, cst, cstInv, regBase, accBase, addBase) = NT_mulAccConst(bits, cst, regBase, accBase, addBase) + NT_accYSwapG(bits, regBase, 1, accBase, 1) + NT_mulAccConst(bits, if (2^bits) = 0 then max(0, 2^bits - cstInv) else (max(0, 2^bits - cstInv) % 2^bits), regBase, accBase, addBase)
+        NL_mulFromLowConst(bits, low, cst, cstInv, regBase, accBase, addBase) = NL_mulAccConstLow(bits, low, cst, regBase, accBase, addBase) + NL_accYSwapG(bits, regBase, 1, accBase, 1) + NL_mulAccConst(bits, if (2^bits) = 0 then max(0, 2^bits - cstInv) else (max(0, 2^bits - cstInv) % 2^bits), regBase, accBase, addBase)
+        NT_mulFromLowConst(bits, low, cst, cstInv, regBase, accBase, addBase) = NT_mulAccConstLow(bits, low, cst, regBase, accBase, addBase) + NT_accYSwapG(bits, regBase, 1, accBase, 1) + NT_mulAccConst(bits, if (2^bits) = 0 then max(0, 2^bits - cstInv) else (max(0, 2^bits - cstInv) % 2^bits), regBase, accBase, addBase)
+        NL_cosetPrepFromZero(bits, cm, N, Ninv, kOff, regBase, accBase, addBase) = NL_hadamards(regBase, cm) + NL_mulFromLowConst(bits, cm, N, Ninv, regBase, accBase, addBase) + NL_addConstInto(bits, kOff, regBase, addBase)
+        NT_cosetPrepFromZero(bits, cm, N, Ninv, kOff, regBase, accBase, addBase) = NT_hadamards(regBase, cm) + NT_mulFromLowConst(bits, cm, N, Ninv, regBase, accBase, addBase) + NT_addConstInto(bits, kOff, regBase, addBase)
+        NL_copyWindowTo(w, yBase, j, addrBase) = Σ i < w . 9
+        NT_copyWindowTo(w, yBase, j, addrBase) = 0
+        NL_unaryQROMSegCoh(d, W, addrBase, ancBase, posBase, posStride, segLen, segStride, ctrlIdx, base, tOff, cb) = if d ≠ 0 then (111 + NL_unaryQROMSegCoh(max(0, d - 1), W, addrBase, ancBase, posBase, posStride, segLen, segStride, max(0, ancBase + d - 1), base + 2^max(0, d - 1), tOff, cb) + NL_unaryQROMSegCoh(max(0, d - 1), W, addrBase, ancBase, posBase, posStride, segLen, segStride, max(0, ancBase + d - 1), base, tOff, max(0, cb + 2^max(0, d - 1) - 1))) else (Σ j < W . (if (T[base + tOff] // 2^max(0, W - (j + 1)) % 2) = 1 then 9 else 0))
+        NT_unaryQROMSegCoh(d, W, addrBase, ancBase, posBase, posStride, segLen, segStride, ctrlIdx, base, tOff, cb) = if d ≠ 0 then (7 + NT_unaryQROMSegCoh(max(0, d - 1), W, addrBase, ancBase, posBase, posStride, segLen, segStride, max(0, ancBase + d - 1), base + 2^max(0, d - 1), tOff, cb) + NT_unaryQROMSegCoh(max(0, d - 1), W, addrBase, ancBase, posBase, posStride, segLen, segStride, max(0, ancBase + d - 1), base, tOff, max(0, cb + 2^max(0, d - 1) - 1))) else (Σ j < W . (if (T[base + tOff] // 2^max(0, W - (j + 1)) % 2) = 1 then 0 else 0))
+        NL_powerProduct(k, addrBase, ppBase) = 9 + (Σ i < k . (if i < 1 then 0 else (9 + (Σ S < (2^i) . (if S < 1 then 0 else 56)))))
+        NT_powerProduct(k, addrBase, ppBase) = Σ i < k . (if i < 1 then 0 else (Σ S < (2^i) . (if S < 1 then 0 else 7)))
+        NL_powerProductRelease(k, addrBase, ppBase, cb) = (Σ i < k . (Σ S < (2^max(0, k - (i + 1))) . (if S < 1 then 0 else 19))) + (Σ i < k . 9)
+        NT_powerProductRelease(k, addrBase, ppBase, cb) = 0
+        NL_maskedPhaseFlips(kL, kH, ppLow, ppHigh, tOff) = Σ mL < (2^kL) . (Σ mH < (2^kH) . (if (Tbar[mL + tOff] // 2^mH % 2) = 1 then 9 else 0))
+        NT_maskedPhaseFlips(kL, kH, ppLow, ppHigh, tOff) = Σ mL < (2^kL) . (Σ mH < (2^kH) . (if (Tbar[mL + tOff] // 2^mH % 2) = 1 then 0 else 0))
+        NL_cxPhaseFixup(W, posBase, posStride, segLen, segStride, w, addrBase, ppLow, ppHigh, tOff, cb) = (Σ i < W . 10) + NL_powerProduct(w // 2, addrBase, ppLow) + NL_powerProduct(max(0, w - w // 2), addrBase + w // 2, ppHigh) + (Σ i < W . NL_maskedPhaseFlips(w // 2, max(0, w - w // 2), ppLow, ppHigh, W * tOff * 2^(w // 2) + i * 2^(w // 2)))
+        NT_cxPhaseFixup(W, posBase, posStride, segLen, segStride, w, addrBase, ppLow, ppHigh, tOff, cb) = NT_powerProduct(w // 2, addrBase, ppLow) + NT_powerProduct(max(0, w - w // 2), addrBase + w // 2, ppHigh) + (Σ i < W . NT_maskedPhaseFlips(w // 2, max(0, w - w // 2), ppLow, ppHigh, W * tOff * 2^(w // 2) + i * 2^(w // 2)))
+        NL_cxUnlookup(W, posBase, posStride, segLen, segStride, w, addrBase, ppLow, ppHigh, tOff, cb) = NL_cxPhaseFixup(W, posBase, posStride, segLen, segStride, w, addrBase, ppLow, ppHigh, tOff, cb) + NL_powerProductRelease(w // 2, addrBase, ppLow, W + cb) + NL_powerProductRelease(max(0, w - w // 2), addrBase + w // 2, ppHigh, max(0, W + cb + 2^(w // 2) - (w // 2 + 1)))
+        NT_cxUnlookup(W, posBase, posStride, segLen, segStride, w, addrBase, ppLow, ppHigh, tOff, cb) = NT_cxPhaseFixup(W, posBase, posStride, segLen, segStride, w, addrBase, ppLow, ppHigh, tOff, cb) + NT_powerProductRelease(w // 2, addrBase, ppLow, W + cb) + NT_powerProductRelease(max(0, w - w // 2), addrBase + w // 2, ppHigh, max(0, W + cb + 2^(w // 2) - (w // 2 + 1)))
+        NL_cxLaRunwayAt(w, W, bits, gSep, pieceLen, lg, addrBase, ancBase, ppLow, ppHigh, runBase, anzBase, ctrlIdx, tOff, cb) = NL_unaryQROMSegCoh(w, W, addrBase, ancBase, pieceLen * (max(0, bits + gSep - 1) // gSep) + runBase, 1, gSep, pieceLen + 1, ctrlIdx, 0, tOff, cb) + NL_qclaRunwayAddC(bits, gSep, pieceLen, lg, runBase, anzBase) + NL_cxUnlookup(W, pieceLen * (max(0, bits + gSep - 1) // gSep) + runBase, 1, gSep, pieceLen + 1, w, addrBase, ppLow, ppHigh, tOff, max(0, cb + 2^w - 1))
+        NT_cxLaRunwayAt(w, W, bits, gSep, pieceLen, lg, addrBase, ancBase, ppLow, ppHigh, runBase, anzBase, ctrlIdx, tOff, cb) = NT_unaryQROMSegCoh(w, W, addrBase, ancBase, pieceLen * (max(0, bits + gSep - 1) // gSep) + runBase, 1, gSep, pieceLen + 1, ctrlIdx, 0, tOff, cb) + NT_qclaRunwayAddC(bits, gSep, pieceLen, lg, runBase, anzBase) + NT_cxUnlookup(W, pieceLen * (max(0, bits + gSep - 1) // gSep) + runBase, 1, gSep, pieceLen + 1, w, addrBase, ppLow, ppHigh, tOff, max(0, cb + 2^w - 1))
+        NL_cxLaAt(wExp, wMul, W, bits, gSep, pieceLen, lg, srcBase, tgtBase, anzBase, addrZone, eBase, eWin, k, ctrlIdx, tOff, cb) = NL_copyWindowTo(wExp, eBase, eWin, addrZone + 2 * (k * wExp) + 2 * (k * wMul) + k * 2^max(0, wExp + wMul - (wExp + wMul) // 2) + k * 2^((wExp + wMul) // 2)) + NL_copyWindowTo(wMul, srcBase, k, addrZone + 2 * (k * wExp) + 2 * (k * wMul) + k * 2^max(0, wExp + wMul - (wExp + wMul) // 2) + k * 2^((wExp + wMul) // 2) + wExp) + NL_cxLaRunwayAt(wExp + wMul, W, bits, gSep, pieceLen, lg, addrZone + 2 * (k * wExp) + 2 * (k * wMul) + k * 2^max(0, wExp + wMul - (wExp + wMul) // 2) + k * 2^((wExp + wMul) // 2), addrZone + 2 * (k * wExp) + 2 * (k * wMul) + k * 2^max(0, wExp + wMul - (wExp + wMul) // 2) + k * 2^((wExp + wMul) // 2) + wExp + wMul, addrZone + 2 * (k * wExp) + 2 * (k * wMul) + k * 2^max(0, wExp + wMul - (wExp + wMul) // 2) + k * 2^((wExp + wMul) // 2) + 2 * wExp + 2 * wMul, addrZone + 2 * (k * wExp) + 2 * (k * wMul) + k * 2^max(0, wExp + wMul - (wExp + wMul) // 2) + k * 2^((wExp + wMul) // 2) + 2 * wExp + 2 * wMul + 2^((wExp + wMul) // 2), tgtBase, anzBase, ctrlIdx, tOff, cb) + NL_copyWindowTo(wMul, srcBase, k, addrZone + 2 * (k * wExp) + 2 * (k * wMul) + k * 2^max(0, wExp + wMul - (wExp + wMul) // 2) + k * 2^((wExp + wMul) // 2) + wExp) + NL_copyWindowTo(wExp, eBase, eWin, addrZone + 2 * (k * wExp) + 2 * (k * wMul) + k * 2^max(0, wExp + wMul - (wExp + wMul) // 2) + k * 2^((wExp + wMul) // 2))
+        NT_cxLaAt(wExp, wMul, W, bits, gSep, pieceLen, lg, srcBase, tgtBase, anzBase, addrZone, eBase, eWin, k, ctrlIdx, tOff, cb) = NT_copyWindowTo(wExp, eBase, eWin, addrZone + 2 * (k * wExp) + 2 * (k * wMul) + k * 2^max(0, wExp + wMul - (wExp + wMul) // 2) + k * 2^((wExp + wMul) // 2)) + NT_copyWindowTo(wMul, srcBase, k, addrZone + 2 * (k * wExp) + 2 * (k * wMul) + k * 2^max(0, wExp + wMul - (wExp + wMul) // 2) + k * 2^((wExp + wMul) // 2) + wExp) + NT_cxLaRunwayAt(wExp + wMul, W, bits, gSep, pieceLen, lg, addrZone + 2 * (k * wExp) + 2 * (k * wMul) + k * 2^max(0, wExp + wMul - (wExp + wMul) // 2) + k * 2^((wExp + wMul) // 2), addrZone + 2 * (k * wExp) + 2 * (k * wMul) + k * 2^max(0, wExp + wMul - (wExp + wMul) // 2) + k * 2^((wExp + wMul) // 2) + wExp + wMul, addrZone + 2 * (k * wExp) + 2 * (k * wMul) + k * 2^max(0, wExp + wMul - (wExp + wMul) // 2) + k * 2^((wExp + wMul) // 2) + 2 * wExp + 2 * wMul, addrZone + 2 * (k * wExp) + 2 * (k * wMul) + k * 2^max(0, wExp + wMul - (wExp + wMul) // 2) + k * 2^((wExp + wMul) // 2) + 2 * wExp + 2 * wMul + 2^((wExp + wMul) // 2), tgtBase, anzBase, ctrlIdx, tOff, cb) + NT_copyWindowTo(wMul, srcBase, k, addrZone + 2 * (k * wExp) + 2 * (k * wMul) + k * 2^max(0, wExp + wMul - (wExp + wMul) // 2) + k * 2^((wExp + wMul) // 2) + wExp) + NT_copyWindowTo(wExp, eBase, eWin, addrZone + 2 * (k * wExp) + 2 * (k * wMul) + k * 2^max(0, wExp + wMul - (wExp + wMul) // 2) + k * 2^((wExp + wMul) // 2))
+        NL_cxMultiplyAdd(wExp, wMul, W, bits, gSep, pieceLen, lg, pBase, wBase, anzBase, addrZone, eBase, eWin, m, pass, numWinMul, tSize, ctrlIdx, cb) = Σ k < numWinMul . NL_cxLaAt(wExp, wMul, W, bits, gSep, pieceLen, lg, pBase + max(0, wBase - pBase) * (if 2 = 0 then (m + pass) else ((m + pass) % 2)), pBase + max(0, wBase - pBase) * (if 2 = 0 then (m + pass + 1) else ((m + pass + 1) % 2)), anzBase, addrZone, eBase, eWin, k, ctrlIdx, k * tSize + 2 * (m * numWinMul * tSize) + numWinMul * pass * tSize, cb + k * max(0, max(0, W + max(0, 2^(wExp + wMul) - 1) + 2^((wExp + wMul) // 2) - ((wExp + wMul) // 2 + 1)) + 2^max(0, wExp + wMul - (wExp + wMul) // 2) - (max(0, wExp + wMul - (wExp + wMul) // 2) + 1)))
+        NT_cxMultiplyAdd(wExp, wMul, W, bits, gSep, pieceLen, lg, pBase, wBase, anzBase, addrZone, eBase, eWin, m, pass, numWinMul, tSize, ctrlIdx, cb) = Σ k < numWinMul . NT_cxLaAt(wExp, wMul, W, bits, gSep, pieceLen, lg, pBase + max(0, wBase - pBase) * (if 2 = 0 then (m + pass) else ((m + pass) % 2)), pBase + max(0, wBase - pBase) * (if 2 = 0 then (m + pass + 1) else ((m + pass + 1) % 2)), anzBase, addrZone, eBase, eWin, k, ctrlIdx, k * tSize + 2 * (m * numWinMul * tSize) + numWinMul * pass * tSize, cb + k * max(0, max(0, W + max(0, 2^(wExp + wMul) - 1) + 2^((wExp + wMul) // 2) - ((wExp + wMul) // 2 + 1)) + 2^max(0, wExp + wMul - (wExp + wMul) // 2) - (max(0, wExp + wMul - (wExp + wMul) // 2) + 1)))
+        NL_cxMultiplication(wExp, wMul, W, bits, gSep, pieceLen, lg, pBase, wBase, anzBase, addrZone, eBase, eWin, m, numWinMul, tSize, ctrlIdx, cb) = NL_cxMultiplyAdd(wExp, wMul, W, bits, gSep, pieceLen, lg, pBase, wBase, anzBase, addrZone, eBase, eWin, m, 0, numWinMul, tSize, ctrlIdx, cb) + NL_cxMultiplyAdd(wExp, wMul, W, bits, gSep, pieceLen, lg, pBase, wBase, anzBase, addrZone, eBase, eWin, m, 1, numWinMul, tSize, ctrlIdx, cb + numWinMul * max(0, max(0, W + max(0, 2^(wExp + wMul) - 1) + 2^((wExp + wMul) // 2) - ((wExp + wMul) // 2 + 1)) + 2^max(0, wExp + wMul - (wExp + wMul) // 2) - (max(0, wExp + wMul - (wExp + wMul) // 2) + 1)))
+        NT_cxMultiplication(wExp, wMul, W, bits, gSep, pieceLen, lg, pBase, wBase, anzBase, addrZone, eBase, eWin, m, numWinMul, tSize, ctrlIdx, cb) = NT_cxMultiplyAdd(wExp, wMul, W, bits, gSep, pieceLen, lg, pBase, wBase, anzBase, addrZone, eBase, eWin, m, 0, numWinMul, tSize, ctrlIdx, cb) + NT_cxMultiplyAdd(wExp, wMul, W, bits, gSep, pieceLen, lg, pBase, wBase, anzBase, addrZone, eBase, eWin, m, 1, numWinMul, tSize, ctrlIdx, cb + numWinMul * max(0, max(0, W + max(0, 2^(wExp + wMul) - 1) + 2^((wExp + wMul) // 2) - ((wExp + wMul) // 2 + 1)) + 2^max(0, wExp + wMul - (wExp + wMul) // 2) - (max(0, wExp + wMul - (wExp + wMul) // 2) + 1)))
+        NL_cxModExp(wExp, wMul, W, bits, gSep, pieceLen, lg, pBase, wBase, anzBase, addrZone, eBase, numMults, numWinMul, tSize, ctrlIdx, cb) = Σ m < numMults . NL_cxMultiplication(wExp, wMul, W, bits, gSep, pieceLen, lg, pBase, wBase, anzBase, addrZone, eBase, m, m, numWinMul, tSize, ctrlIdx, cb + 2 * (m * numWinMul * max(0, max(0, W + max(0, 2^(wExp + wMul) - 1) + 2^((wExp + wMul) // 2) - ((wExp + wMul) // 2 + 1)) + 2^max(0, wExp + wMul - (wExp + wMul) // 2) - (max(0, wExp + wMul - (wExp + wMul) // 2) + 1))))
+        NT_cxModExp(wExp, wMul, W, bits, gSep, pieceLen, lg, pBase, wBase, anzBase, addrZone, eBase, numMults, numWinMul, tSize, ctrlIdx, cb) = Σ m < numMults . NT_cxMultiplication(wExp, wMul, W, bits, gSep, pieceLen, lg, pBase, wBase, anzBase, addrZone, eBase, m, m, numWinMul, tSize, ctrlIdx, cb + 2 * (m * numWinMul * max(0, max(0, W + max(0, 2^(wExp + wMul) - 1) + 2^((wExp + wMul) // 2) - ((wExp + wMul) // 2 + 1)) + 2^max(0, wExp + wMul - (wExp + wMul) // 2) - (max(0, wExp + wMul - (wExp + wMul) // 2) + 1))))
+        NL_cxIQFTRead(wExp, expWire, m, nA) = Σ i < wExp . (9 + (Σ u < (i + m * wExp) . (if u < (nA * (m * wExp // nA)) then 0 else (synthBits[max(0, i + m * wExp - u) + 2] + synthBits[max(0, i + m * wExp - u) + 2] + synthBits[max(0, i + m * wExp - u) + 2]))))
+        NT_cxIQFTRead(wExp, expWire, m, nA) = Σ i < wExp . (Σ u < (i + m * wExp) . (if u < (nA * (m * wExp // nA)) then 0 else (tSynth[max(0, i + m * wExp - u) + 2] + tSynth[max(0, i + m * wExp - u) + 2] + tSynth[max(0, i + m * wExp - u) + 2])))
+        NL_cxIQFT(wExp, expWire, nE, nA, bits, gSep, pieceLen, wMul, numWinMul, anzBase, addrZone) = Σ p < nE . NL_cxIQFTRead(1, expWire, p, nA)
+        NT_cxIQFT(wExp, expWire, nE, nA, bits, gSep, pieceLen, wMul, numWinMul, anzBase, addrZone) = Σ p < nE . NT_cxIQFTRead(1, expWire, p, nA)
+        NL_cxExpMeasure(wExp, expWire, recBase, numMults, cb) = Σ g < (numMults * wExp) . 10
+        NT_cxExpMeasure(wExp, expWire, recBase, numMults, cb) = 0
+
+define bit(e, k) = (e >> k) % 2
+define popCount(x, n) = Σ i < n . bit(x, i)
+define ceilDiv(x, y) = (x + y - 1)//y
+define halfLo(w) = w//2
+define halfHi(w) = w - w//2
+define maj3(u, v, z) = z ⊕ ((u ⊕ z) * (v ⊕ z))
+define xorN(0, x, y)   = 0
+define xorN(k+1, x, y) = xorN(k, x, y) + ((bit(x, k) ⊕ bit(y, k)) * 2^k)
+define andN(0, x, y)   = 0
+define andN(k+1, x, y) = andN(k, x, y) + (bit(x, k) * bit(y, k) * 2^k)
+define carryAt(0, u, v, cin)   = cin
+define carryAt(k+1, u, v, cin) = maj3(carryAt(k, u, v, cin), bit(v, k), bit(u, k))
+define carryWord(n, u, v) = Σ j < n + 1 . carryAt(j, u, v, 0) * 2^j
+define cFromPG(0, p, g)   = 0
+define cFromPG(k+1, p, g) = bit(g, k) ⊕ (bit(p, k) * cFromPG(k, p, g))
+define cWordPG(n, p, g) = Σ j < n + 1 . cFromPG(j, p, g) * 2^j
+define geAdderCarry(k, x, y) = ((x%2^k) + (y%2^k))//2^k
+define geAdderMiddle(n, x, y) = Σ j < n . (geAdderCarry(j+1, x, y) ⊕ bit(y, j+1))*2^j
+define pAnd(0, p, a)   = 1
+define pAnd(m+1, p, a) = pAnd(m, p, a) * bit(p, a + m)
+define pTreeBit(0, n, p, w)   = 0
+define pTreeBit(t+1, n, p, w) = if n - n//2^t + 1 ≤ w then (if w + 1 ≤ n - n//2^t + n//2^(t+1) then pAnd(2^(t+1), p, 2^(t+1)*(w - (n - n//2^t))) else pTreeBit(t, n, p, w)) else pTreeBit(t, n, p, w)
+define pTreeWord(L, n, p) = Σ w < n . pTreeBit(L, n, p, w) * 2^w
+define pRoundsWord(lg, n, p) = if lg = 0 then 0 else pTreeWord(lg - 1, n, p)
+define gBlock(0, p, g, a)   = 0
+define gBlock(m+1, p, g, a) = bit(g, a + m) ⊕ (bit(p, a + m) * gBlock(m, p, g, a))
+define lowPow(0, j)   = 0
+define lowPow(e+1, j) = if j % 2^(e+1) = 0 then e + 1 else lowPow(e, j)
+define gTreeBit(L, p, g, j) = if j = 0 then 0 else gBlock(2^lowPow(L, j), p, g, j - 2^lowPow(L, j))
+define gTreeWord(L, n, p, g) = Σ j < n + 1 . gTreeBit(L, p, g, j) * 2^j
+define cTreeBit(s, n, p, g, j) = if j = 0 then 0 else (if lowPow(n, j) + 1 ≤ s then gTreeBit(n, p, g, j) else gBlock(j, p, g, 0))
+define cTreeWord(s, n, p, g) = Σ j < n + 1 . cTreeBit(s, n, p, g, j) * 2^j
+define wgt(n) = popCount(n, n)
+define pToff(n, lg) = n - wgt(n) - ilog2(n)
+define gToff(n, lg) = n - wgt(n)
+define cToff(n, lg) = n - ilog2(n) - 1
+define carryToff(n, lg) = 2*pToff(n, lg) + gToff(n, lg) + cToff(n, lg)
+define oopToff(n, lg) = 5*n - 3*wgt(n) - 3*ilog2(n) - 1
+define oopCliffD(n) = 3*n - 1
+define ipToff(n, lg) = 10*n - 6*wgt(n - 1) - 6*ilog2(n - 1) - 12
+define ipCliffD(n) = (4*n - 5) + (2*n - 2)
+define pieceCount(bits, gSep) = ceilDiv(bits, gSep)
+define regWidth(bits, gSep, pieceLen) = pieceCount(bits, gSep)*(2*pieceLen + 1)
+define zoneStride(wExp, wMul) = 2*(wExp + wMul) + 2^halfLo(wExp + wMul) + 2^halfHi(wExp + wMul)
+define zoneBase(addrZone, wExp, wMul, k) = addrZone + k*zoneStride(wExp, wMul)
+define posWire(posBase, posStride, segLen, segStride, i) = posBase + segStride*(i//segLen) + posStride*(i%segLen)
+define segWord(W, y, posStride, segLen, segStride) = Σ i < W . bit(y, i)*2^(segStride*(i//segLen) + posStride*(i%segLen))
+define segExtent(W, posStride, segLen, segStride) = if W = 0 then 0 else segStride*((W - 1)//segLen) + posStride*((W - 1)%segLen) + 1
+define xorLow(0, x, y)   = 0
+define xorLow(k+1, x, y) = xorLow(k, x, y) + 2^k * (bit(x, k) ⊕ bit(y, k))
+define toffRunwayQ(b, sep, plen, lg) = pieceCount(b, sep)*ipToff(plen, lg)
+define cliffRunwayQ(b, sep, plen) = pieceCount(b, sep)*ipCliffD(plen)
+define toffRelocAdder(n) = 2*n
+define cliffRelocAdder(n) = 4*n
+define toffMulAccConst(b) = b*toffRelocAdder(b)
+define toffMulInPlace(b) = 2*toffMulAccConst(b)
+define toffMulAccConstLow(b, low) = low*toffRelocAdder(b)
+define toffMulFromLow(b, low) = toffMulAccConstLow(b, low) + toffMulAccConst(b)
+define toffCosetPrep(b, cmm) = toffMulFromLow(b, cmm) + toffRelocAdder(b)
+define cliffCtrlAddConst(b, cst) = 2*popCount(cst, b) + cliffRelocAdder(b)
+define cliffMulAccConst(b, cst) = Σ i < b . cliffCtrlAddConst(b, (cst*2^i)%2^b)
+define cliffMulInPlace(b, cst, cstInv) = cliffMulAccConst(b, cst) + 3*b + cliffMulAccConst(b, (2^b - cstInv)%2^b)
+define cliffMulAccConstLow(b, cst, low) = Σ i < low . cliffCtrlAddConst(b, (cst*2^i)%2^b)
+define cliffMulFromLow(b, cst, cstInv, low) = cliffMulAccConstLow(b, cst, low) + 3*b + cliffMulAccConst(b, (2^b - cstInv)%2^b)
+define cliffAddConstInto(b, cst) = 2*popCount(cst, b) + cliffRelocAdder(b)
+define cliffCosetPrep(b, cmm, nn, ninv, k) = cmm + cliffMulFromLow(b, nn, ninv, cmm) + cliffAddConstInto(b, k)
+define toffQROM(d) = 2^d - 1
+define measQROM(d) = 2^d - 1
+define cliffQROM(d, ww, base, tOff) = 7*(2^d - 1) + (Σ a < 2^d . (Σ j < ww . bit(T[tOff + base + a], j)))
+define toffPP(k) = 2^k - k - 1
+define cliffPP(k) = k + 1
+define cliffPPRelease(k) = 5*toffPP(k) + k + 1
+define measPPRelease(k) = toffPP(k)
+define toffPhaseup(w) = toffPP(halfLo(w)) + toffPP(halfHi(w))
+define czMasked(kL, kH, tOff) = Σ mL < 2^kL . (Σ mH < 2^kH . bit(Tbar[tOff + mL], mH))
+define czUnlookup(ww, w, tOff) = Σ i < ww . czMasked(halfLo(w), halfHi(w), tOff*(ww*2^halfLo(w)) + i*2^halfLo(w))
+define cliffUnlookup(ww, w, tOff) = 2*ww + cliffPP(halfLo(w)) + cliffPP(halfHi(w)) + cliffPPRelease(halfLo(w)) + cliffPPRelease(halfHi(w)) + 3*czUnlookup(ww, w, tOff)
+define measUnlookup(W, w) = W + measPPRelease(halfLo(w)) + measPPRelease(halfHi(w))
+define toffLookupAdd(w, b, sep, plen, lg) = toffQROM(w) + toffRunwayQ(b, sep, plen, lg) + toffPhaseup(w)
+define cliffLookupAdd(w, ww, b, sep, plen, tOff) = cliffQROM(w, ww, 0, tOff) + cliffRunwayQ(b, sep, plen) + cliffUnlookup(ww, w, tOff)
+define measLookupAdd(w, W) = measQROM(w) + measUnlookup(W, w)
+define toffLaChain(we, wm, b, sep, plen, lg, nm, nwm) = 2*nm*nwm*toffLookupAdd(we + wm, b, sep, plen, lg)
+define measLaChain(wExp, wMul, W, numMults, numWinMul) = 2*numMults*numWinMul*measLookupAdd(wExp + wMul, W)
+define cliffLaChain(we, wm, ww, b, sep, plen, nm, nwm, ts) = Σ m < nm . (Σ p < 2 . (Σ k < nwm . (2*we + 2*wm + cliffLookupAdd(we + wm, ww, b, sep, plen, ((2*m + p)*nwm + k)*ts))))
+define ladderLen(wExp, nA, m, i) = m*wExp + i - (m*wExp//nA)*nA
+define tIdealRead(we, na, m) = 2*(Σ i < we . min(ladderLen(we, na, m, i), 1))
+define rotIdealRead(we, na, m) = 2*(Σ i < we . max(ladderLen(we, na, m, i) - 1, 0))
+define cliffIdealRead(we, na, m) = we + 2*(Σ i < we . ladderLen(we, na, m, i))
+define bmodAbs(u, n) = if u%n < (n + 1)//2 then u%n else n - u%n
+define ehGoodPair(m, l, d, j, k) = bmodAbs(d*j + 2^m*k, 2^(l + m)) ≤ 2^(m - 2)
+define ehRecoverable(m, l, d, A, r, j, k) = bmodAbs(d*j + 2^m*k, 2^(l + m)) < A  ∧  (∀ a < r . a = 0 ∨ r ≤ bmodAbs(a*j, 2^(l + m)))
+define ehTail(m, l, A, r) = 41/100*(2^(2*m)/A^2 + 2^m/A) + (2^(2*m)/2^(2*(l + m - 5)) + 2^m/2^(l + m - 5)) + 15*r^2/2^(l + m)
+define ehRootEq(p, d, nn) = p*p + nn = d*p
+define ehFactorHigh(d, nn) = (d + isqrt(d*d - 4*nn))//2
+define ehFactorLow(d, nn) = (d - isqrt(d*d - 4*nn))//2
+define ehSum(d, m) = 2*(d + 2^m + 1)
+define rev(x, n) = Σ i < n . bit(x, i)*2^(n - 1 - i)
+define ppSpec(k, a, S) = Π j < k . (1 - bit(S, j) + bit(S, j)*bit(a, j))
+define geE1Word(wExp, nA, m, e) = Σ i < wExp . (if m*wExp + i < nA then bit(e, i)*2^(nA - 1 - (m*wExp + i)) else 0)
+define geE2Word(wExp, nA, nE, m, e) = Σ i < wExp . (if m*wExp + i < nA then 0 else (if m*wExp + i < nE then bit(e, i)*2^(nE - 1 - (m*wExp + i)) else 0))
+define ehOffsetExp(N, m) = (N - 1)//2 - 2^m
+define geFactor(N, g, gInv, wExp, nA, nE, m, e) = (g^geE1Word(wExp, nA, m, e)*gInv^(ehOffsetExp(N, 2*nA - nE)*geE2Word(wExp, nA, nE, m, e)))%N
+define geSourceWindow(bits, gSep, pieceLen, wMul, k, y) = Σ i < wMul . (if k*wMul + i < pieceCount(bits, gSep)*pieceLen then bit(y, i)*2^(((k*wMul + i)//pieceLen)*gSep + (k*wMul + i)%pieceLen) else 0)
+define geTableValue(bits, N, g, gInv, wExp, wMul, gSep, pieceLen, nA, nE, m, pass, k, a) = ((if pass = 0 then geFactor(N, g, gInv, wExp, nA, nE, m, a%2^wExp) else N - geFactor(N, gInv, g, wExp, nA, nE, m, a%2^wExp))*geSourceWindow(bits, gSep, pieceLen, wMul, k, a//2^wExp))%N
+define gePhaseCoeff(w, tOff, i, s) = (Σ a < 2^w . bit(T[tOff + a], i)*ppSpec(w, s, a))%2
+define gePhaseWord(w, tOff, i, lo) = Σ hi < 2^halfHi(w) . gePhaseCoeff(w, tOff, i, lo + 2^halfLo(w)*hi)*2^hi
+define runwayLookupAdd(bits, gSep, pieceLen, x, y) = Σ p < pieceCount(bits, gSep) . (((x//2^(p*pieceLen))%2^pieceLen + (y//2^(p*gSep))%2^gSep)%2^pieceLen)*2^(p*pieceLen)
+define gePassSum(wExp, wMul, y, e, m, pass, numWinMul, tSize) = Σ k < numWinMul . T[((2*m + pass)*numWinMul + k)*tSize + e + 2^wExp*((y >> (k*wMul))%2^wMul)]
+define geMulP(bits, wExp, wMul, x, y, e, m, numWinMul, tSize) = if m%2 = 0 then (x + gePassSum(wExp, wMul, (y + gePassSum(wExp, wMul, x, e, m, 0, numWinMul, tSize))%2^bits, e, m, 1, numWinMul, tSize))%2^bits else (x + gePassSum(wExp, wMul, y, e, m, 0, numWinMul, tSize))%2^bits
+define geMulW(bits, wExp, wMul, x, y, e, m, numWinMul, tSize) = if m%2 = 0 then (y + gePassSum(wExp, wMul, x, e, m, 0, numWinMul, tSize))%2^bits else (y + gePassSum(wExp, wMul, (x + gePassSum(wExp, wMul, y, e, m, 0, numWinMul, tSize))%2^bits, e, m, 1, numWinMul, tSize))%2^bits
+define geModStep(bits, wExp, wMul, state, e, m, numWinMul, tSize) = geMulP(bits, wExp, wMul, state%2^bits, state//2^bits, (e >> (m*wExp))%2^wExp, m, numWinMul, tSize) + 2^bits*geMulW(bits, wExp, wMul, state%2^bits, state//2^bits, (e >> (m*wExp))%2^wExp, m, numWinMul, tSize)
+define geModState(0, bits, wExp, wMul, x, y, e, numWinMul, tSize) = x + 2^bits*y
+define geModState(r+1, bits, wExp, wMul, x, y, e, numWinMul, tSize) = geModStep(bits, wExp, wMul, geModState(r, bits, wExp, wMul, x, y, e, numWinMul, tSize), e, r, numWinMul, tSize)
+define cxLayout(b, pb, wb, ab, dbb, az, anz, ew, rb, cw, sep, plen, we, wm, nm, nwm) = pb + regWidth(b, sep, plen) ≤ wb ∧ wb + regWidth(b, sep, plen) ≤ anz ∧ anz + regWidth(b, sep, plen) ≤ az ∧ az + nwm*zoneStride(we, wm) ≤ ab ∧ ab + b ≤ dbb ∧ dbb + b + 1 ≤ ew ∧ ew + nm*we ≤ rb ∧ rb + nm*we ≤ cw ∧ cw < dim
+define bitXor(0, x, y) = 0
+define bitXor(n+1, x, y) = bitXor(n, x, y) + (bit(x, n) ⊕ bit(y, n)) * 2^n
+define copySrc(w, yBase, j, i) = yBase + j*w + i
+define copyTgt(addrBase, i) = addrBase + i
+define xorBitAt(x, p, v) = x%2^p + 2^p*(bit(x, p) ⊕ v) + 2^(p+1)*(x >> (p+1))
+define copyWindow(0, f, w, yBase, j, addrBase) = f
+define copyWindow(n+1, f, w, yBase, j, addrBase) = xorBitAt(copyWindow(n, f, w, yBase, j, addrBase), copyTgt(addrBase, n), bit(f, copySrc(w, yBase, j, n)))
+define getReg(z, base, n) = (z >> base)%2^n
+define setReg(z, base, n, v) = z%2^base + 2^base*(v%2^n) + 2^(base + n)*(z >> (base + n))
+define getRegS(z, base, stride, n) = Σ i < n . bit(z, base + stride*i)*2^i
+define xorRegS(z, base, stride, n, v) = z ⊕ Σ i < n . bit(v, i)*2^(base + stride*i)
+define setRegS(z, base, stride, n, v) = xorRegS(z, base, stride, n, getRegS(z, base, stride, n) ⊕ v)
+define addWord(n, accBase, addBase, z) = setReg(z, accBase, n, getReg(z, accBase, n) + getReg(z, addBase, n))
+define runwaySumWord(bits, gSep, pieceLen, runBase, z) = setReg(z, runBase, pieceCount(bits, gSep)*pieceLen, Σ p < pieceCount(bits, gSep) . ((getReg(z, runBase + p*pieceLen, pieceLen) + getReg(z, runBase + pieceCount(bits, gSep)*pieceLen + p*(pieceLen + 1), pieceLen))%2^pieceLen)*2^(p*pieceLen))
+define xWord(m, z, ta, ts) = z ⊕ (Σ k < m . 2^(ta + ts*k))
+define cxWord(m, z, ca, cs, ta, ts) = z ⊕ (Σ k < m . bit(z, ca + cs*k)*2^(ta + ts*k))
+define ccxWord(m, z, ca, cs, da, ds, ta, ts) = z ⊕ (Σ k < m . bit(z, ca + cs*k)*bit(z, da + ds*k)*2^(ta + ts*k))
+define pLevelWord(n, qb, st, qx, s, z) = if s - 1 = 0 then ccxWord(n//2^s - 1, z, qb + 2*st, 2*st, qb + 3*st, 2*st, qx + n - n//2^(s-1) + 1, 1) else ccxWord(n//2^s - 1, z, qx + n - n//2^(s-2) + 2, 2, qx + n - n//2^(s-2) + 3, 2, qx + n - n//2^(s-1) + 1, 1)
+define gLevelWord(n, qb, st, qz, qx, s, z) = if s - 1 = 0 then ccxWord(n//2^s, z, qz + 1, 2, qb + st, 2*st, qz + 2, 2) else ccxWord(n//2^s, z, qz + 2^(s-1), 2^s, qx + n - n//2^(s-2) + 1, 2, qz + 2^s, 2^s)
+define cLevelWord(n, qb, st, qz, qx, s, z) = if s = 0 then ccxWord((n//2^s + 1)//2 - 1, z, qz + 2, 2, qb + 2*st, 2*st, qz + 3, 2) else ccxWord((n//2^s + 1)//2 - 1, z, qz + 2^(s+1), 2^(s+1), qx + n - n//2^(s-1) + 2, 2, qz + 3*2^s, 2^(s+1))
+define posSet(n, z, posBase, posStride, segLen, segStride, v) = posXor(n, z, posBase, posStride, segLen, segStride, posGet(n, z, posBase, posStride, segLen, segStride) ⊕ v)
+define posGet(n, z, posBase, posStride, segLen, segStride) = Σ i < n . bit(z, posWire(posBase, posStride, segLen, segStride, i))*2^i
+define posXor(0, z, posBase, posStride, segLen, segStride, v) = z
+define posXor(n+1, z, posBase, posStride, segLen, segStride, v) = xorBitAt(posXor(n, z, posBase, posStride, segLen, segStride, v), posWire(posBase, posStride, segLen, segStride, n), bit(v, n))
+define prepZeroWord(bits, regBase, accBase, addBase, z) = setReg(setReg(setReg(z, regBase, bits, 0), accBase, bits, 0), addBase, bits + 1, 0)
+define ppWord(k, a) = Σ S < 2^k . ppSpec(k, a, S)*2^S
+define maskedPhase(kL, kH, ppLow, ppHigh, tOff, z) = Σ mL < 2^kL . (Σ mH < 2^kH . bit(Tbar[tOff + mL], mH)*bit(z, ppLow + mL)*bit(z, ppHigh + mH))
+define mulPrepWord(bits, low, regBase, accBase, addBase, z) = setReg(setReg(setReg(z, regBase, bits, getReg(z, regBase, low)), accBase, bits, 0), addBase, bits + 1, 0)
+define swapRegS(z, aBase, aStride, yBase, yStride, n) = xorRegS(xorRegS(z, aBase, aStride, n, getRegS(z, aBase, aStride, n) ⊕ getRegS(z, yBase, yStride, n)), yBase, yStride, n, getRegS(z, aBase, aStride, n) ⊕ getRegS(z, yBase, yStride, n))
+define addConstWord(bits, cst, accBase, z) = setReg(z, accBase, bits, getReg(z, accBase, bits) + cst)
+define xorReg(z, base, n, v) = setReg(z, base, n, getReg(z, base, n) ⊕ v)
+define majChainWord(n, accBase, addBase, z) = setReg(setReg(setReg(z, accBase, n, getReg(z, accBase, n) ⊕ getReg(z, addBase, n)), addBase, n, geAdderMiddle(n, getReg(z, accBase, n), getReg(z, addBase, n))), addBase + n, 1, bit(getReg(z, addBase, n), 0))
+define umaWord(z, a, b, cin) = xorBitAt(xorBitAt(xorBitAt(z, a, bit(z, cin) ⊕ (bit(z, a)*bit(z, b))), b, bit(z, a) ⊕ (bit(z, cin) ⊕ (bit(z, a)*bit(z, b)))), cin, bit(z, a)*bit(z, b))
+define majWord(z, a, b, cin) = xorBitAt(xorBitAt(xorBitAt(z, b, bit(z, cin)), a, bit(z, cin)), cin, (bit(z, a) ⊕ bit(z, cin))*(bit(z, b) ⊕ bit(z, cin)))
+

@@ -1,0 +1,12 @@
+spec qclaInitG:
+  ∀α .
+  requires  0 < n  ∧  0 < st
+  ∧  (∀ i < n . ∀ j < n . qa + st*i ≠ qb + st*j)
+  ∧  (∀ i < n . ∀ j < n . qa + st*i ≠ qz + j + 1)
+  ∧  (∀ i < n . ∀ j < n . qb + st*i ≠ qz + j + 1)
+  ∧  qa + st*n ≤ dim  ∧  qb + st*n ≤ dim  ∧  qz + n + 1 ≤ dim
+  assumes   {{ Σ z < 2^dim . α(z) * |z⟩_q[0, dim) }}
+  ensures {{ Σ z < 2^dim . α(z) * |ccxWord(n, z, qa, st, qb, st, qz + 1, 1)⟩_q[0, dim) }}  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_qclaInitG(n, qa, qb, st, qz) + pT * NT_qclaInitG(n, qa, qb, st, qz) + pI * N_I)
+  outcomes  none
+  resource   { meas: 42·n, frame: 39·n, magicT: 7·n, synthEps: 0 }
+

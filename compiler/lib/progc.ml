@@ -440,9 +440,10 @@ let probability_suffix = "  within probability <= "
 let trace_norm_metric = ref false
 let trace_norm_suffix = "  within ||Tr_anc(.)||_1 <= "
 
-(** The logical-error term of the unit being printed, `(1 + pL)^(N_L) * (1 + pT)^(N_T) - 1`
-    (`Noise_count.lterm`).  Set only for a paper program's row: it is added to the trace-norm
-    bound and subtracted from each outcome bound as its own term, after the synthesis error. *)
+(** The logical-error term of the unit being printed, `pL * N_L + pT * N_T + pI * N_I`
+    (`Noise_count.lterm`).  Set only for a paper program's row: twice it is added to the
+    trace-norm bound, and it is subtracted from each outcome bound, as its own term after the
+    synthesis error. *)
 let logical_term : string option ref = ref None
 
 (* Split on [sep] outside every bracket: `(`, `[` open and `)`, `]` close, so a half-open band
@@ -486,16 +487,20 @@ let widen_outcomes (e : string) (outcome : string) : string =
     let stop = close 0 2 in
     let pr = String.sub t 0 stop and rest = trim (String.sub t stop (n - stop)) in
     let ops = [ ("≥", "-"); (">=", "-"); ("≤", "+"); ("<=", "+"); (">", "-"); ("<", "+") ] in
-    let refused = [ "≠"; "!="; "=" ] in
+    let relax op sign q =
+      let q = if simple_bound q then q else "(" ^ q ^ ")" in
+      let e' = if trim e = "0" then "" else " " ^ sign ^ " " ^ e in
+      let l = match !logical_term with Some l -> " " ^ sign ^ " (" ^ l ^ ")" | None -> "" in
+      pr ^ "  " ^ op ^ "  " ^ q ^ e' ^ l in
+    let after op = trim (String.sub rest (String.length op) (String.length rest - String.length op)) in
     match List.find_opt (fun (op, _) -> starts_with op rest) ops with
-    | Some (op, sign) ->
-        let q = trim (String.sub rest (String.length op) (String.length rest - String.length op)) in
-        let q = if simple_bound q then q else "(" ^ q ^ ")" in
-        let l = match !logical_term with Some l -> " " ^ sign ^ " (" ^ l ^ ")" | None -> "" in
-        pr ^ "  " ^ op ^ "  " ^ q ^ " " ^ sign ^ " " ^ e ^ l
+    | Some (op, sign) -> relax op sign (after op)
     | None ->
-        if List.exists (fun op -> starts_with op rest) refused then
-          err "cannot relax `%s` by an error: an `=` or `≠` outcome has no one-sided bound" t
+        if starts_with "≠" rest || starts_with "!=" rest then
+          err "cannot relax `%s` by an error: a probability known up to an error refutes no single value" t
+        else if starts_with "=" rest then
+          (* `Pr[P] = q` is `Pr[P] ≥ q ∧ Pr[P] ≤ q`; each side is relaxed. *)
+          let q = after "=" in relax "≥" "-" q ^ " ∧ " ^ relax "≤" "+" q
         else err "cannot read the comparison of outcome `%s`" t in
   String.concat " ∧ " (List.map widen_one (split_top "∧" outcome))
 
@@ -644,7 +649,7 @@ let annotate_outcomes ?readout_continuity quantum_budget lines =
         if not (balanced_budget allowance) then err "unbalanced authored probability budget";
         trim bare, Some (trim allowance)
     | _ -> err "expected one `within probability <= E` suffix on nonempty outcomes" in
-  if trim quantum_budget = "0" then lines
+  if trim quantum_budget = "0" && !logical_term = None then lines
   else if bare = "" || bare = "none" then lines
   else if !trace_norm_metric then begin
     (* ★ Under the trace norm a probability moves by at most the same `E`, whatever the input's
@@ -705,8 +710,8 @@ let annotate_quantum ?continuity quantum_budget lines =
           | Some e -> "(" ^ e ^ " + " ^ inherited ^ ")") in
   let suffix = if !trace_norm_metric then trace_norm_suffix else within_suffix in
   let total = match total, !logical_term with
-    | Some t, Some l when !trace_norm_metric -> Some (t ^ " + (" ^ l ^ ")")
-    | None, Some l when !trace_norm_metric -> Some ("(" ^ l ^ ")")
+    | Some t, Some l when !trace_norm_metric -> Some (t ^ " + 2 * (" ^ l ^ ")")
+    | None, Some l when !trace_norm_metric -> Some ("2 * (" ^ l ^ ")")
     | t, _ -> t in
   if !trace_norm_metric && source_error <> None then
     err "an authored `within ||.||` bound cannot be restated under the trace norm";
@@ -718,7 +723,11 @@ let annotate_quantum ?continuity quantum_budget lines =
       if count = 0 then lines @ ["  ensures    unspecified" ^ suffix ^ total]
       else begin
         let t = trim bare in
-        if not (t = "unspecified" || (starts_with "{{" t && ends_with "}}" t)) then
+        (* A record-conditioned readout reads `{{ … }} given c[…] = m`: the conditioning belongs to
+           the assertion, and the bound follows it (`TraceNormSurface.cut` parses everything after
+           the marker as the bound). *)
+        let conditioned = starts_with "{{" t && List.length (split_on "}} given " t) = 2 in
+        if not (t = "unspecified" || (starts_with "{{" t && ends_with "}}" t) || conditioned) then
           err "quantum emission requires a complete doubly-braced ensures assertion";
         replace_logical_clause "ensures" (bare ^ suffix ^ total) lines
       end
@@ -811,7 +820,7 @@ let assemble (f : prog_file) (src_lines : string list) (gs : ppm_gadget list)
   (* ★ THE GLOBAL NOISE SPECIFICATION of a paper program: the rates, the program's step counts
      and every gadget's count function. *)
   let hdr_noise =
-    if !trace_norm_metric && not is_lib then
+    if !trace_norm_metric then
       Noise_count.noise_block (simplified prog)
         (List.map (fun g -> (g.qname, g.qparams, simplified g.qbody)) gs) @ [ "" ]
     else [] in
@@ -837,8 +846,12 @@ let assemble (f : prog_file) (src_lines : string list) (gs : ppm_gadget list)
       (fun g ->
         let gc = fold_counts (counts_with m g.qbody) in
         let inh = match List.assoc_opt g.qname src_specs with Some l -> l | None -> [] in
-        (g.qname, spec_lines ?continuity:(List.assoc_opt g.qname continuity)
-          ?readout_continuity:(List.assoc_opt g.qname readout_continuity) gc inh @ [ res_line gc "" ]))
+        if !trace_norm_metric then logical_term := Some (Noise_count.gadget_lterm g.qname g.qparams);
+        let lines =
+          Fun.protect ~finally:(fun () -> logical_term := None) (fun () ->
+            spec_lines ?continuity:(List.assoc_opt g.qname continuity)
+              ?readout_continuity:(List.assoc_opt g.qname readout_continuity) gc inh) in
+        (g.qname, lines @ [ res_line gc "" ]))
       gs
   in
   let prog_lines =
@@ -896,6 +909,6 @@ let compile_path (path : string) : string =
   | d :: _ -> assemble f src_lines gs (Passes.to_ppm d.pbody) d.pqubits d.precords d.pname
 
 let compile_unit (nm : string) : string =
-  trace_norm_metric := is_paper nm;
+  trace_norm_metric := true;
   Fun.protect ~finally:(fun () -> trace_norm_metric := false)
     (fun () -> compile_path (src_of nm))

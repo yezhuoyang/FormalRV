@@ -1,3 +1,4 @@
 spec mcz:
+  ensures    unspecified  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_mcz(n, anc) + pT * NT_mcz(n, anc) + pI * N_I)
   resource   { meas: 84·(n-3)+96, frame: 78·(n-3)+94, magicT: 14·(n-3)+14, synthEps: 0 }
 

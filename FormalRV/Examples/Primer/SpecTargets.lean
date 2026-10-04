@@ -7,7 +7,11 @@
   Lean.  All proof obligations are parsed."*  Every constant below is `qppm_spec_def`, i.e. the
   elaborator reading `FormalRV/PPM/Examples/*.qppm` off disk, folding that artifact's own `amps` and
   `define` table, parsing that artifact's own `spec` lines, and reflecting the result.  Nothing here
-  is hand-written, and nothing here consults the `.prog`.
+  is hand-written.  ⚠ SINCE EVERY ARTIFACT ROW CARRIES ITS OWN ERROR BOUND (P8 v3, 2026-10-03) the
+  constants are `qppm_source_row_def`: the SOURCE's exact row (the `.prog` block, read by the same
+  strict reader in this artifact's own `amps` and `define` table, so the scope refusal below still
+  applies) beside the artifact's printed row `X_artifact`; §T proves in the kernel that the printed
+  row is the exact row transported (`SpecText.transportRow`, the unit's own logical-error term).
 
   ⚠ `qppm_spec_def` REFUSES a block with an unresolved name, so a constant existing below is itself
   evidence that its clauses resolve.  Before `QppmFile.defines` existed, `groverIterate` could not
@@ -36,6 +40,7 @@
   one must not be reported as proved even after `ppmSpecSat` is discharged.
 -/
 import FormalRV.QParamSpecPPM.Obligation
+import FormalRV.QParamSpecPPM.SourceRowSurface
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -54,11 +59,14 @@ both would double-count one obligation as two. `primer_nparH_is_dj_nparH` below 
 holds that claim to the artifacts instead of to this comment. -/
 
 
-qppm_spec_def nparH from "FormalRV/Examples/Primer/primer.qppm" for "nparH"
+qppm_source_row_def nparH from "FormalRV/Examples/Primer/primer.qppm"
+  source_prog "FormalRV/Examples/Primer/primer.prog" for "nparH"
 
-qppm_spec_def hLayerCollapsed from "FormalRV/Examples/Primer/primer.qppm" for "hLayerCollapsed"
+qppm_source_row_def hLayerCollapsed from "FormalRV/Examples/Primer/primer.qppm"
+  source_prog "FormalRV/Examples/Primer/primer.prog" for "hLayerCollapsed"
 
-qppm_spec_def mz from "FormalRV/Examples/Primer/primer.qppm" for "mz"
+qppm_source_row_def mz from "FormalRV/Examples/Primer/primer.qppm"
+  source_prog "FormalRV/Examples/Primer/primer.prog" for "mz"
 
 /-! ## §2 THE MULTI-FACTOR TARGETS — stated, and blocked on (b2)'s open case
 
@@ -66,11 +74,14 @@ qppm_spec_def mz from "FormalRV/Examples/Primer/primer.qppm" for "mz"
 attacked; a comment cannot.  Each one is `∃`-free, resolves every name, and its program lowers. -/
 
 
-qppm_spec_def probe from "FormalRV/Examples/Primer/primer.qppm" for "probe"
+qppm_source_row_def probe from "FormalRV/Examples/Primer/primer.qppm"
+  source_prog "FormalRV/Examples/Primer/primer.prog" for "probe"
 
-qppm_spec_def kickbackCX from "FormalRV/Examples/Primer/primer.qppm" for "kickbackCX"
+qppm_source_row_def kickbackCX from "FormalRV/Examples/Primer/primer.qppm"
+  source_prog "FormalRV/Examples/Primer/primer.prog" for "kickbackCX"
 
-qppm_spec_def qubitSwap from "FormalRV/Examples/Primer/primer.qppm" for "qubitSwap"
+qppm_source_row_def qubitSwap from "FormalRV/Examples/Primer/primer.qppm"
+  source_prog "FormalRV/Examples/Primer/primer.prog" for "qubitSwap"
 
 
 /-- ★ BOTH CLAUSES PRESENT.  `specTriple` reads a missing `ensures` as `False`, not as satisfied, so
@@ -176,5 +187,59 @@ theorem mz_is_satisfiable : ppmSpecSat_nonvacuous mz mz_defs 64 := by
 
 
 -- reparse-2026-09-01b
+
+/-! ## §T ★ THE PRINTED ROWS ARE THE TRANSPORT OF THESE EXACT ROWS (P8 v3, 2026-10-03)
+
+Each artifact row now carries its own error bound `within ||Tr_anc(.)||_1 <= E_g + 2 * (L_g)`, its
+outcomes relaxed by the same (`=` split into two one-sided bounds).  The constants above are the
+SOURCE's exact rows, read by the strict reader in this artifact's own `amps`/`define` table
+(`qppm_source_row_def`); `X_artifact` is the row the artifact prints (`SpecText.artRow`).  The
+kernel checks that the printed row is `SpecText.transportRow` of the exact one with the unit's own
+logical-error term `L_g = pL * NL_g(xs) + pT * NT_g(xs) + pI * N_I` (`L = pL * N_L + pT * N_T +
+pI * N_I` for the program) and no synthesis budget.  Everything proved above about the exact rows
+is unchanged. -/
+
+open FormalRV.Descent.Passes in
+theorem nparH_transport :
+    SpecText.transportRow (SpecText.Row.ofBlock nparH none) "nparH" none
+      (some (SpecText.gadgetLterm "nparH" ["n", "base"])) = some nparH_artifact := by
+  qppm_kernel_rfl
+
+open FormalRV.Descent.Passes in
+theorem hLayerCollapsed_transport :
+    SpecText.transportRow (SpecText.Row.ofBlock hLayerCollapsed none) "hLayerCollapsed" none
+      (some (SpecText.gadgetLterm "hLayerCollapsed" ["n", "base"])) = some hLayerCollapsed_artifact := by
+  qppm_kernel_rfl
+
+open FormalRV.Descent.Passes in
+theorem mz_transport :
+    SpecText.transportRow (SpecText.Row.ofBlock mz none) "mz" none
+      (some (SpecText.gadgetLterm "mz" ["q0", "cb"])) = some mz_artifact := by
+  qppm_kernel_rfl
+
+open FormalRV.Descent.Passes in
+theorem probe_transport :
+    SpecText.transportRow (SpecText.Row.ofBlock probe none) "probe" none
+      (some (SpecText.gadgetLterm "probe" [])) = some probe_artifact := by
+  qppm_kernel_rfl
+
+open FormalRV.Descent.Passes in
+theorem kickbackCX_transport :
+    SpecText.transportRow (SpecText.Row.ofBlock kickbackCX none) "kickbackCX" none
+      (some (SpecText.gadgetLterm "kickbackCX" ["ctl", "tgt"])) = some kickbackCX_artifact := by
+  qppm_kernel_rfl
+
+open FormalRV.Descent.Passes in
+theorem qubitSwap_transport :
+    SpecText.transportRow (SpecText.Row.ofBlock qubitSwap none) "qubitSwap" none
+      (some (SpecText.gadgetLterm "qubitSwap" ["a", "b"])) = some qubitSwap_artifact := by
+  qppm_kernel_rfl
+
+#verify_clean FormalRV.Examples.Primer.SpecTargets.nparH_transport
+#verify_clean FormalRV.Examples.Primer.SpecTargets.hLayerCollapsed_transport
+#verify_clean FormalRV.Examples.Primer.SpecTargets.mz_transport
+#verify_clean FormalRV.Examples.Primer.SpecTargets.probe_transport
+#verify_clean FormalRV.Examples.Primer.SpecTargets.kickbackCX_transport
+#verify_clean FormalRV.Examples.Primer.SpecTargets.qubitSwap_transport
 
 end FormalRV.Examples.Primer.SpecTargets

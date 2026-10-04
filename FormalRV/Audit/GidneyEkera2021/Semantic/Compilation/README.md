@@ -78,15 +78,29 @@ that wrote the file.
       magic state by at most `pT`, in the trace norm on any state of the whole machine;
     - the program's step counts `N_L`, `N_T`, with one count function `NL_g`, `NT_g` per gadget.
 
-    The row reads `ensures … within ||Tr_anc(.)||_1 <= E + ((1 + pL)^(N_L) * (1 + pT)^(N_T) - 1)`
-    and `outcomes Pr[…] ≥ 1/16 - E - ((1 + pL)^(N_L) * (1 + pT)^(N_T) - 1)`: the synthesis error
-    `E` and the logical error are separate terms. The conclusion is `NoisyRow`
-    (`Descent/Passes/NoisySpec.lean`), for every realisation `N` of the artifact on a machine
-    meeting the noise specification (`NoisyGround`), in the row's context with `pL`, `pT`,
-    `N_L`, `N_T` bound as the noise specification defines them (`withNoise`).
+    The row reads `ensures … within ||Tr_anc(.)||_1 <= E + 2 * (pL * N_L + pT * N_T + pI * N_I)`
+    and `outcomes Pr[…] ≥ 1/16 - E - (pL * N_L + pT * N_T + pI * N_I)`: the synthesis error `E` and
+    the logical error are separate terms. The file's `noise` block declares located rates: each
+    charged step (measurement, `|Y+>`, magic state) is followed by a noise channel within `2·pL`
+    or `2·pT` of the identity, each idle carrier-round is one within `2·pI`; `N_L`, `N_T` are the
+    program's step counts (one count function `NL_g`, `NT_g` per gadget) and `N_I = V` the number
+    of idle locations, which the schedule bounds. The conclusion is `LocatedRow`
+    (`Descent/Passes/LocatedNoise.lean`), for every located realisation `N` with at most `V` idle
+    locations (`LocatedGround`), with no trace-preservation or per-point hypothesis
+    (`artifact_checked`, from `groundOKB_of_admitted`).
     - From every admitted input, the machine's output `ρ'` has a state `σ` meeting `ensures`
-      with `‖Tr_anc (ρ' − σ)‖₁ ≤ E + L`.
-    - `ρ'` itself meets the relaxed success bound.
+      with `‖Tr_anc (ρ' − σ)‖₁ ≤ E + 2L`.
+    - `ρ'` itself meets the success bound relaxed by `E` and `L`.
+
+- [SpecText](SpecText.lean): every `spec` block of the artifact is its source block transported by
+  P8 with its own error terms (`specs_are_the_transport`, kernel, on parsed rows; and a text check).
+- [GadgetRows/](GadgetRows/Theorem.lean): `ge2021_gadget_rows`: for every gadget row of the artifact, the compiled
+  gadget meets the row as printed (`E_g + 2 * (pL * NL_g(xs) + pT * NT_g(xs) + pI * N_I)`) wherever
+  its SOURCE row holds and its call is admitted and fits (`Descent/Passes/LibRows.lean`
+  `lib_row_located`; per-gadget tables and transport checked by the kernel over the whole library).
+  Rows covered: 45 of 45. The source-row premise is open for most rows: the source proofs of this
+  audit establish most gadget rows only in the `Block` form, without outcomes. Instantiated with
+  a full-strength source row: `ge2021UnlookPhaseup`, `ge2021Unlookup` (`GadgetRows/Inst.lean`).
 
     The added hypotheses bind the context's tables to the Clifford+T policy: `synthEps[d] ≥
     ctDepthEps d` (`CliffordTDepth.lean`), `synthBits[d] ≥ ctDepthL d` and `tSynth[d] ≥ ctDepthT d`

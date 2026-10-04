@@ -1,0 +1,9 @@
+spec qclaOutOfPlaceStd:
+  ∀ u < 2^n . ∀ v < 2^n .
+  requires  1 < n  ∧  2^lg ≤ n  ∧  n < 2*2^lg  ∧  4*n + 1 ≤ dim
+  assumes   {{ |u⟩_q[0, n) ⊗ |v⟩_q[n, 2*n)
+  ⊗ |0⟩_q[2*n, 3*n + 1) ⊗ |0⟩_q[3*n + 1, 4*n + 1) }}
+  ensures {{ |u⟩_q[0, n) ⊗ |v⟩_q[n, 2*n) ⊗ |u + v⟩_q[2*n, 3*n + 1) ⊗ |0⟩_q[3*n + 1, 4*n + 1) }}  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_qclaOutOfPlaceStd(n, lg) + pT * NT_qclaOutOfPlaceStd(n, lg) + pI * N_I)
+  outcomes  none
+  resource   { meas: 84·(lg·n)+84·(lg·(n-1))+84·(lg·((n+1)/2-1))+48·n+84·((lg-1)·(n-1))+12·(n-1)+6, frame: 78·(lg·n)+78·(lg·(n-1))+78·(lg·((n+1)/2-1))+47·n+78·((lg-1)·(n-1))+16·(n-1)+8, magicT: 14·(lg·n)+14·(lg·(n-1))+14·(lg·((n+1)/2-1))+7·n+14·((lg-1)·(n-1)), synthEps: 0 }
+

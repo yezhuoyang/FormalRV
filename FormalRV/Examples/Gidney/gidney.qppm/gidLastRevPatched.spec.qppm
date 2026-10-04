@@ -2,8 +2,7 @@ spec gidLastRevPatched:
   ∀ p < 2 . ∀ r < 2 . ∀ s < 2 . ∀ cy < 2 .
   requires   1 ≤ i  ∧  (3 * i) + 3 ≤ dim
   assumes    {{ |p⟩_q[3*i - 1] ⊗ |r⟩_q[3*i] ⊗ |s⟩_q[3*i + 1] ⊗ |cy⟩_q[3*i + 2] }}
-  ensures    {{ |p⟩_q[3*i - 1] ⊗ |r⟩_q[3*i] ⊗ |s⟩_q[3*i + 1]
-  ⊗ |((cy ⊕ p) ⊕ (r * s)) ⊕ r⟩_q[3*i + 2] }}
+  ensures {{ |p⟩_q[3*i - 1] ⊗ |r⟩_q[3*i] ⊗ |s⟩_q[3*i + 1] ⊗ |((cy ⊕ p) ⊕ (r * s)) ⊕ r⟩_q[3*i + 2] }}  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_gidLastRevPatched(i) + pT * NT_gidLastRevPatched(i) + pI * N_I)
   outcomes   none
   resource   { meas: 54, frame: 55, magicT: 7, synthEps: 0 }
 

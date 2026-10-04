@@ -15,18 +15,7 @@ spec gUnloop3HalfA:
   ⊗ |0⟩_q[helpBase+3*(ell+1)+2]
   ⊗ |0⟩_q[cb, cb + W3b*(2*(2^(2*w3) - 2*w3 - 1) + 5*ell + 5 + 2*(2^w3 - w3 - 1)))
   ⊗ |0⟩_q[recBase + (W3a-2)*W3b] ))) }}
-  ensures      {{ Σ z < 2^dim . (Σ x < 2^w3 . (Σ r < 2^(W3b*w3) . α(z + 2^dim*(x + 2^w3*r)) * (
-  |z⟩_q[0, cb)
-  ⊗ |z >> (cb + W3b*(2*(2^(2*w3) - 2*w3 - 1) + 5*ell + 5 + 2*(2^w3 - w3 - 1)))⟩_q[cb + W3b*(2*(2^(2*w3) - 2*w3 - 1) + 5*ell + 5 + 2*(2^w3 - w3 - 1)), dim)
-  ⊗ |x⟩_q[dlogBase+3*((W3a-1-u2)*w3)+1, dlogBase+3*((W3a-u2)*w3)+1 : 3)
-  ⊗ |r⟩_q[resBase+1, resBase+3*(W3b*w3)+1 : 3)
-  ⊗ |0⟩_q[addrBase, addrBase+2*w3)
-  ⊗ |0⟩_q[ppBase, ppBase+2^(2*w3))
-  ⊗ |0⟩_q[helpBase, helpBase+3*(ell+1) : 3)
-  ⊗ |u3Acc(W3b, w3, ell, modulus, W3b, (tOff + 2*((W3a-1-u2)*(2*W3b))*2^(2*w3)), 0, x, r)⟩_q[helpBase+1, helpBase+3*(ell+1)+1 : 3)
-  ⊗ |0⟩_q[helpBase+2, helpBase+3*(ell+1)+2 : 3)
-  ⊗ |0⟩_q[helpBase+3*(ell+1)+2]
-  ⊗ |0⟩_q[recBase + (W3a-2)*W3b] ))) }}
+  ensures {{ Σ z < 2^dim . (Σ x < 2^w3 . (Σ r < 2^(W3b*w3) . α(z + 2^dim*(x + 2^w3*r)) * ( |z⟩_q[0, cb) ⊗ |z >> (cb + W3b*(2*(2^(2*w3) - 2*w3 - 1) + 5*ell + 5 + 2*(2^w3 - w3 - 1)))⟩_q[cb + W3b*(2*(2^(2*w3) - 2*w3 - 1) + 5*ell + 5 + 2*(2^w3 - w3 - 1)), dim) ⊗ |x⟩_q[dlogBase+3*((W3a-1-u2)*w3)+1, dlogBase+3*((W3a-u2)*w3)+1 : 3) ⊗ |r⟩_q[resBase+1, resBase+3*(W3b*w3)+1 : 3) ⊗ |0⟩_q[addrBase, addrBase+2*w3) ⊗ |0⟩_q[ppBase, ppBase+2^(2*w3)) ⊗ |0⟩_q[helpBase, helpBase+3*(ell+1) : 3) ⊗ |u3Acc(W3b, w3, ell, modulus, W3b, (tOff + 2*((W3a-1-u2)*(2*W3b))*2^(2*w3)), 0, x, r)⟩_q[helpBase+1, helpBase+3*(ell+1)+1 : 3) ⊗ |0⟩_q[helpBase+2, helpBase+3*(ell+1)+2 : 3) ⊗ |0⟩_q[helpBase+3*(ell+1)+2] ⊗ |0⟩_q[recBase + (W3a-2)*W3b] ))) }}  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_gUnloop3HalfA(w3, W3a, W3b, ell, modulus, dlogBase, resBase, addrBase, ppBase, helpBase, u2, tOff, recBase, cb) + pT * NT_gUnloop3HalfA(w3, W3a, W3b, ell, modulus, dlogBase, resBase, addrBase, ppBase, helpBase, u2, tOff, recBase, cb) + pI * N_I)
   outcomes     none
   resource   { meas: 159·W3b+479·(W3b·ell)+24·((W3b·ell)·2^(2·w3))+60·(W3b·w3)+26·((W3b·w3)·(2^(w3-1)-1))+52·((W3b·w3)·(2^(2·w3-1)-1))+12·(W3b·(w3-1))+84·((W3b·(w3-1))·(2^(w3-1)-1))+12·(W3b·(2·w3-1))+84·((W3b·(2·w3-1))·(2^(2·w3-1)-1))+24·(W3b·2^(2·w3)), frame: 199·W3b+534·(W3b·ell)+32·((W3b·ell)·2^(2·w3))+80·(W3b·w3)+30·((W3b·w3)·(2^(w3-1)-1))+60·((W3b·w3)·(2^(2·w3-1)-1))+16·(W3b·(w3-1))+78·((W3b·(w3-1))·(2^(w3-1)-1))+16·(W3b·(2·w3-1))+78·((W3b·(2·w3-1))·(2^(2·w3-1)-1))+32·(W3b·2^(2·w3)), magicT: 7·W3b+42·(W3b·ell)+14·((W3b·(w3-1))·(2^(w3-1)-1))+14·((W3b·(2·w3-1))·(2^(2·w3-1)-1)), synthEps: 0 }
 

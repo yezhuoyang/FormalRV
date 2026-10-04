@@ -1,3 +1,4 @@
 spec majChain:
+  ensures    unspecified  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_majChain(n, q) + pT * NT_majChain(n, q) + pI * N_I)
   resource   { meas: 50·n, frame: 50·n, magicT: 7·n, synthEps: 0 }
 

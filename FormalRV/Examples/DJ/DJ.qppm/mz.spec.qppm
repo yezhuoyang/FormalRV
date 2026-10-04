@@ -2,7 +2,7 @@ spec mz:
   requires   q0 < dim  ∧  0 < phaseDen  ∧  cb + 2 ≤ dim  ∧  q0 + 1 ≤ cb
   assumes    {{ (cos(theta) * |0⟩_q[q0])
   + ((ω(phaseNum, phaseDen) * sin(theta)) * |1⟩_q[q0]) }}
-  ensures    {{ |0⟩_q[q0] }}
-  outcomes   Pr[ c[cb] = 0 ] = (cos(theta))^2  ∧  Pr[ c[cb] = 1 ] = (sin(theta))^2
+  ensures {{ |0⟩_q[q0] }}  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_mz(q0, cb) + pT * NT_mz(q0, cb) + pI * N_I)
+  outcomes Pr[ c[cb] = 0 ]  ≥  ((cos(theta))^2) - (pL * NL_mz(q0, cb) + pT * NT_mz(q0, cb) + pI * N_I) ∧ Pr[ c[cb] = 0 ]  ≤  ((cos(theta))^2) + (pL * NL_mz(q0, cb) + pT * NT_mz(q0, cb) + pI * N_I) ∧ Pr[ c[cb] = 1 ]  ≥  ((sin(theta))^2) - (pL * NL_mz(q0, cb) + pT * NT_mz(q0, cb) + pI * N_I) ∧ Pr[ c[cb] = 1 ]  ≤  ((sin(theta))^2) + (pL * NL_mz(q0, cb) + pT * NT_mz(q0, cb) + pI * N_I)
   resource   { meas: 1, frame: 1, magicT: 0, synthEps: 0 }
 

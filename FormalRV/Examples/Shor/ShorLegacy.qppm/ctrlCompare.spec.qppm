@@ -1,3 +1,4 @@
 spec ctrlCompare:
+  ensures    unspecified  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_ctrlCompare(bits, q, c, ctrl, flag) + pT * NT_ctrlCompare(bits, q, c, ctrl, flag) + pI * N_I)
   resource   { meas: 112·bits+6, frame: 116·bits+8, magicT: 14·bits, synthEps: 0 }
 

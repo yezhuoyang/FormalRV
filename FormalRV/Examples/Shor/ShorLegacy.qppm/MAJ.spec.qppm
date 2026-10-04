@@ -1,3 +1,4 @@
 spec MAJ:
+  ensures    unspecified  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_MAJ(a, b, c) + pT * NT_MAJ(a, b, c) + pI * N_I)
   resource   { meas: 50, frame: 50, magicT: 7, synthEps: 0 }
 

@@ -7,7 +7,11 @@
   Lean.  All proof obligations are parsed."*  Every constant below is `qppm_spec_def`, i.e. the
   elaborator reading `FormalRV/PPM/Examples/*.qppm` off disk, folding that artifact's own `amps` and
   `define` table, parsing that artifact's own `spec` lines, and reflecting the result.  Nothing here
-  is hand-written, and nothing here consults the `.prog`.
+  is hand-written.  ⚠ SINCE EVERY ARTIFACT ROW CARRIES ITS OWN ERROR BOUND (P8 v3, 2026-10-03) the
+  constants are `qppm_source_row_def`: the SOURCE's exact row (the `.prog` block, read by the same
+  strict reader in this artifact's own `amps` and `define` table, so the scope refusal below still
+  applies) beside the artifact's printed row `X_artifact`; §T proves in the kernel that the printed
+  row is the exact row transported (`SpecText.transportRow`, the unit's own logical-error term).
 
   ⚠ `qppm_spec_def` REFUSES a block with an unresolved name, so a constant existing below is itself
   evidence that its clauses resolve.  Before `QppmFile.defines` existed, `groverIterate` could not
@@ -37,6 +41,7 @@
 -/
 import FormalRV.QParamSpecPPM.Obligation
 import FormalRV.Examples.Primer.SpecTargets
+import FormalRV.QParamSpecPPM.SourceRowSurface
 open FormalRV.QParamSpec
 
 set_option autoImplicit false
@@ -55,9 +60,11 @@ text; only `program` differs).  They are declared once, from the primer, deliber
 both would double-count one obligation as two. `primer_nparH_is_dj_nparH` below is the `rfl` that
 holds that claim to the artifacts instead of to this comment. -/
 
-qppm_spec_def groverIterate from "FormalRV/Examples/Grover/Grover.qppm" for "groverIterate"
+qppm_source_row_def groverIterate from "FormalRV/Examples/Grover/Grover.qppm"
+  source_prog "FormalRV/Examples/Grover/Grover.prog" for "groverIterate"
 
-qppm_spec_def groverProgram from "FormalRV/Examples/Grover/Grover.qppm" for "program"
+qppm_source_row_def groverProgram from "FormalRV/Examples/Grover/Grover.qppm"
+  source_prog "FormalRV/Examples/Grover/Grover.prog" for "program"
 
 /-! ## §3 ⚠ PINS — the parse is what this file says it is
 
@@ -84,5 +91,31 @@ This pins that the artifact's own table is non-empty and contains the name. -/
 example : (groverIterate_defs.map Prod.fst).contains "l1Update" := by decide
 
 example : (groverIterate_defs.map Prod.fst).contains "grvNegDiffuse" := by decide
+
+/-! ## §T ★ THE PRINTED ROWS ARE THE TRANSPORT OF THESE EXACT ROWS (P8 v3, 2026-10-03)
+
+Each artifact row now carries its own error bound `within ||Tr_anc(.)||_1 <= E_g + 2 * (L_g)`, its
+outcomes relaxed by the same (`=` split into two one-sided bounds).  The constants above are the
+SOURCE's exact rows, read by the strict reader in this artifact's own `amps`/`define` table
+(`qppm_source_row_def`); `X_artifact` is the row the artifact prints (`SpecText.artRow`).  The
+kernel checks that the printed row is `SpecText.transportRow` of the exact one with the unit's own
+logical-error term `L_g = pL * NL_g(xs) + pT * NT_g(xs) + pI * N_I` (`L = pL * N_L + pT * N_T +
+pI * N_I` for the program) and no synthesis budget.  Everything proved above about the exact rows
+is unchanged. -/
+
+open FormalRV.Descent.Passes in
+theorem groverIterate_transport :
+    SpecText.transportRow (SpecText.Row.ofBlock groverIterate none) "groverIterate" none
+      (some (SpecText.gadgetLterm "groverIterate" ["n", "s", "anc"])) = some groverIterate_artifact := by
+  qppm_kernel_rfl
+
+open FormalRV.Descent.Passes in
+theorem groverProgram_transport :
+    SpecText.transportRow (SpecText.Row.ofBlock groverProgram none) "program" none
+      (some SpecText.programLterm) = some groverProgram_artifact := by
+  qppm_kernel_rfl
+
+#verify_clean FormalRV.Examples.Grover.SpecTargets.groverIterate_transport
+#verify_clean FormalRV.Examples.Grover.SpecTargets.groverProgram_transport
 
 end FormalRV.Examples.Grover.SpecTargets

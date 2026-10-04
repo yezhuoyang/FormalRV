@@ -22,7 +22,7 @@ let noisy f =
   Progc.logical_term := Some Noise_count.lterm;
   Fun.protect ~finally:(fun () -> Progc.trace_norm_metric := false; Progc.logical_term := None) f
 let e = "(synthEps[nA·((m·wExp)//nA)])"
-let l = "((1 + pL)^(N_L) * (1 + pT)^(N_T) - 1)"
+let l = "(pL * N_L + pT * N_T + pI * N_I)"
 
 let () =
   (* the counts *)
@@ -48,27 +48,43 @@ let () =
   check "a table-bit branch tests the bit"
     (lin L (Ite (PTestBit (Arr ("T", Var "a"), Var "j"), meas, Nop))
      = "if (T[a] // 2^j % 2) = 1 then 1 else 0");
+  check "a derived gadget's count function is named by its direction prefixes"
+    (lin L (Call ("!rev!g", [], MapId)) = "NL_rev_g()"
+     && lin T (Call ("!ctl!!rev!g", [ Var "k" ], MapId)) = "NT_ctl_rev_g(k)");
   refuses "a gadget name that is not an identifier" (fun () ->
-    lin L (Call ("!rev!g", [], MapId)));
+    lin L (Call ("g-h", [], MapId)));
   check "a record parity is classical: no logical measurement, no preparation"
     (let par = ParityC ("v", Lit 1, site (Lit 0), PIsZero (Lit 0), site (Lit 1)) in
      lin L par = "0" && lin T par = "0");
   (* the global noise specification *)
   let block = Noise_count.noise_block meas [ ("g", [ "k" ], seq_all [ meas; prep TState ]) ] in
   check "the block declares the rates, the program counts and every gadget's counts"
-    (List.length block = 7 && Prog.starts_with "noise   measure, prepare |Y+>" (List.hd block)
-     && List.nth block 3 = "        N_L = 1" && List.nth block 4 = "        N_T = 0"
-     && List.nth block 5 = "        NL_g(k) = 1" && List.nth block 6 = "        NT_g(k) = 1");
+    (List.length block = 9 && Prog.starts_with "noise   measure, prepare |Y+>" (List.hd block)
+     && Prog.starts_with "        idle " (List.nth block 2)
+     && List.nth block 4 = "        N_L = 1" && List.nth block 5 = "        N_T = 0"
+     && List.nth block 6 = "        N_I = V"
+     && List.nth block 7 = "        NL_g(k) = 1" && List.nth block 8 = "        NT_g(k) = 1");
   check "no continuation line reads as a `define`"
     (List.for_all (fun s -> not (Prog.starts_with "define" (String.trim s))) block);
   (* the row: the logical error is its own term, after the synthesis error *)
   let rows = noisy (fun () -> Progc.spec_lines approx (row "Pr[ c[0,1) = 0 ] ≥ 1/2")) in
-  check "the trace-norm bound adds the logical-error term"
-    (clause "ensures" rows = "{{ |0⟩_q[0,dim) }}  within ||Tr_anc(.)||_1 <= " ^ e ^ " + " ^ l);
+  check "the trace-norm bound adds twice the logical-error term"
+    (clause "ensures" rows = "{{ |0⟩_q[0,dim) }}  within ||Tr_anc(.)||_1 <= " ^ e ^ " + 2 * " ^ l);
   check "a lower bound is lowered by the synthesis error, then the logical error"
     (clause "outcomes" rows = "Pr[ c[0,1) = 0 ]  ≥  1/2 - " ^ e ^ " - " ^ l);
   check "an upper bound is raised by both"
     (clause "outcomes" (noisy (fun () -> Progc.spec_lines approx (row "Pr[ c[0,1) = 0 ] ≤ 1/4")))
       = "Pr[ c[0,1) = 0 ]  ≤  1/4 + " ^ e ^ " + " ^ l);
+  (* a gadget row: its own counts at its formals; an exact gadget carries no synthesis term *)
+  let gadget f =
+    Progc.trace_norm_metric := true;
+    Progc.logical_term := Some (Noise_count.gadget_lterm "g" [ "k"; "b" ]);
+    Fun.protect ~finally:(fun () -> Progc.trace_norm_metric := false; Progc.logical_term := None) f in
+  let lg = "(pL * NL_g(k, b) + pT * NT_g(k, b) + pI * N_I)" in
+  let exact = gadget (fun () -> Progc.spec_lines Ppmc.zero_counts (row "Pr[ c[0,1) = 0 ] = 1")) in
+  check "an exact gadget's row is bounded by twice its own logical-error term"
+    (clause "ensures" exact = "{{ |0⟩_q[0,dim) }}  within ||Tr_anc(.)||_1 <= 2 * " ^ lg);
+  check "an exact gadget's outcome is relaxed by its logical-error term only"
+    (clause "outcomes" exact = "Pr[ c[0,1) = 0 ]  ≥  1 - " ^ lg ^ " ∧ Pr[ c[0,1) = 0 ]  ≤  1 + " ^ lg);
   check "the logical term is off outside a paper program" (!Progc.logical_term = None);
   print_endline "noise emission: counts, noise block, separate logical-error term and refusals passed"

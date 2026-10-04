@@ -6,10 +6,7 @@ spec mxDescending:
   ∧ top ≤ cb
   assumes      {{ Σ z < 2^dim . (α(z)*mxClean(W, base, stride, cb, z)) *
   |z + mxPut(W, base, stride, β(z))⟩_q[0, dim) }}
-  ensures      {{ Σ z < 2^dim .
-  (α(z)*mxClean(W, base, stride, cb, z)*mxSign(W, mr, β(z))/sqrt(2^W)) *
-  |z + mxPut(W, cb, 1, mr)⟩_q[0, dim) }}
-  given c[cb-top, cb+W-top) = mr
-  outcomes     Pr[ c[cb-top, cb+W-top) = mr ] = 1 / 2^W
+  ensures {{ Σ z < 2^dim . (α(z)*mxClean(W, base, stride, cb, z)*mxSign(W, mr, β(z))/sqrt(2^W)) * |z + mxPut(W, cb, 1, mr)⟩_q[0, dim) }} given c[cb-top, cb+W-top) = mr  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_mxDescending(W, base, stride, cb) + pT * NT_mxDescending(W, base, stride, cb) + pI * N_I)
+  outcomes Pr[ c[cb-top, cb+W-top) = mr ]  ≥  (1 / 2^W) - (pL * NL_mxDescending(W, base, stride, cb) + pT * NT_mxDescending(W, base, stride, cb) + pI * N_I) ∧ Pr[ c[cb-top, cb+W-top) = mr ]  ≤  (1 / 2^W) + (pL * NL_mxDescending(W, base, stride, cb) + pT * NT_mxDescending(W, base, stride, cb) + pI * N_I)
   resource   { meas: 7·W, frame: 7·W, magicT: 0, synthEps: 0 }
 

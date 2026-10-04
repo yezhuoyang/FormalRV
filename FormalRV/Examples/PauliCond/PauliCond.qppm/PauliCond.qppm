@@ -2,6 +2,14 @@ code surface d=3
 
 params  n, cst
 
+noise   measure, prepare |Y+>      : Φ~ = N∘Φ, ||(N - id)(ρ)||_1 <= 2·pL·tr(ρ)
+        prepare |T>, prepare |CCZ> : Φ~ = N∘Φ, ||(N - id)(ρ)||_1 <= 2·pT·tr(ρ)
+        idle                       : ||(N - id)(ρ)||_1 <= 2·pI·tr(ρ)
+        frame                      : Φ~ = Φ
+        N_L = Σ i < n . (if (cst // 2^i % 2) = 1 then 0 else 0)
+        N_T = Σ i < n . (if (cst // 2^i % 2) = 1 then 0 else 0)
+        N_I = V
+
 define bit(e, k)       = (e >> k) % 2
 define xorN(0, x, y)   = 0
 define xorN(k+1, x, y) = xorN(k, x, y) + ((bit(x, k) ⊕ bit(y, k)) * 2^k)

@@ -3,41 +3,44 @@ import FormalRV.Audit.Gidney2025.Semantic.Compilation.EndToEnd
 import FormalRV.QParamSpecPPM.TraceNormSurface
 import FormalRV.Descent.Passes.BitReadoutBudget
 import FormalRV.Descent.Passes.CliffordTDepth
-import FormalRV.Descent.Passes.NoisyPrinted
 import FormalRV.QParamSpecPPM.NoiseSurface
+import FormalRV.Descent.Passes.LocatedAdmit
 
 /-!
-# `Gidney2025.qppm` meets its own printed specification, on a machine with logical errors
+# `Gidney2025.qppm` meets its own printed specification, on a machine with located logical errors
 
 The artifact's global `noise` specification (`qppm_noise_def`) and its `spec program:` row
 (`qppm_tracenorm_def`), read from the file, are
 
-    noise   measure, prepare |Y+>      : ||(Φ~ - Φ)(ρ)||_1 <= pL·tr(ρ)
-            prepare |T>, prepare |CCZ> : ||(Φ~ - Φ)(ρ)||_1 <= pT·tr(ρ)
+    noise   measure, prepare |Y+>      : Φ~ = N∘Φ, ||(N - id)(ρ)||_1 <= 2·pL·tr(ρ)
+            prepare |T>, prepare |CCZ> : Φ~ = N∘Φ, ||(N - id)(ρ)||_1 <= 2·pT·tr(ρ)
+            idle                       : ||(N - id)(ρ)||_1 <= 2·pI·tr(ρ)
             frame                      : Φ~ = Φ
-            N_L = …        N_T = …        NL_g(…) = …        NT_g(…) = …
+            N_L = …        N_T = …        N_I = V        NL_g(…) = …        NT_g(…) = …
 
     requires  …                                  (the source row's, verbatim)
     assumes   {{ |0⟩_q[0, dim) }}
     ensures   {{ |0⟩ on the discrete-log rail ⊗ |0⟩ on the accumulator rail }}
-              within ||Tr_anc(.)||_1 <= E + ((1 + pL)^(N_L) * (1 + pT)^(N_T) - 1)
-    outcomes  Pr[ ehGoodPair(…) ∧ wordRev(…) ≠ 0 ]  ≥  1/8 - E - ((1 + pL)^(N_L) * (1 + pT)^(N_T) - 1)
+              within ||Tr_anc(.)||_1 <= E + 2 * (pL * N_L + pT * N_T + pI * N_I)
+    outcomes  Pr[ ehGoodPair(…) ∧ wordRev(…) ≠ 0 ]  ≥  1/8 - E - (pL * N_L + pT * N_T + pI * N_I)
 
 with `E = Σ rv_i < gradBits . synthEps[gradBits - (rv_i + 1) + 1]` the synthesis error of the
 phase-gradient preparation, the only gadget that requests rotation synthesis, and
-`(1 + pL)^(N_L) * (1 + pT)^(N_T) - 1` the logical error: two separate terms.  The paper's own
+`pL * N_L + pT * N_T + pI * N_I` the located logical error: two separate terms.  The paper's own
 source-level approximations are inside the source row (`TopRow4`) and its Assumption 2; they are
 not counted in `E`.
 
-`artifact_meets_printed_spec` proves the row, as parsed, for every realisation of the artifact on
-a machine meeting the noise specification, under the certified Clifford+T policy (`NoisyRow`,
-`Descent/Passes/NoisySpec.lean`), at every parameter point meeting the parsed `requires`. Its one
-hypothesis beyond the row's own is the paper's Assumption 2 (`Assumption2Gap T u δ`, `δ ≤ 1/4`), an
-explicit gap. Admission comes from the gadget contracts (`EndToEnd`).
+`artifact_meets_printed_spec` proves the row, as parsed, for every located realisation of the
+artifact (`LocatedGround`, `LocatedNoise.lean`) with at most `V` idle locations, under the
+certified Clifford+T policy (`LocatedRow`), at every parameter point meeting the parsed
+`requires`. Its one hypothesis beyond the row's own is the paper's Assumption 2
+(`Assumption2Gap T u δ`, `δ ≤ 1/4`), an explicit gap. Admission comes from the gadget contracts
+(`EndToEnd`).
 
-The logical-error term of the printed row is the sound but vacuous `(1+pL)^N_L(1+pT)^N_T − 1`.
-The non-vacuous bound is `LocationNoise.success_close` (`docs/design/LOGICAL_NOISE_LOCATIONS.md`),
-with counts from the VM schedule; see `Resource/Reports`.
+There is no trace-preservation hypothesis and no per-point check: the machine's run preserves
+trace because the artifact passes the located checker `groundOKB` at every admitted, fitted point
+(`artifact_checked`, from `groundOKB_of_admitted`; Assumption 2 is not used there).  `N_I = V` is
+a free quantity of the `.qppm`, which has no time; the schedule bounds it.
 -/
 
 set_option autoImplicit false
@@ -70,20 +73,21 @@ abbrev gradBound : SExpr :=
     (.idx "synthEps" (.add (.sub (.var "gradBits") (.add (.var "rv_i") (.lit 1))) (.lit 1)))
 
 /-- The artifact's row states the source row's clauses, text for text, and its outcome bound
-relaxed by the synthesis budget, then by the logical-error term. -/
+relaxed by the synthesis budget, then by the located logical-error term. -/
 theorem row_clauses :
     g25Row.requires = trow.requires ∧ g25Row.assumes = trow.assumes ∧
       g25Row.ensures = trow.ensures ∧ g25Row.qWidth = trow.qWidth ∧
-      g25Row.outcomes = widen ltermE (widen gradBound trow.outcomes) :=
+      g25Row.outcomes = widen lsumE (widen gradBound trow.outcomes) :=
   ⟨rfl, rfl, rfl, rfl, rfl⟩
 
 /-- …against the source's `define` table. -/
 theorem row_defs : g25Row_defs = gDefs := rfl
 
-/-- The printed trace-norm bound is the gradient preparation's synthesis budget plus the
-logical-error term, and the row carries no other error suffix. -/
+/-- The printed trace-norm bound is the gradient preparation's synthesis budget plus twice the
+located logical-error term, and the row carries no other error suffix. -/
 theorem row_bounds :
-    g25Row_traceNormError = some (.add gradBound ltermE) ∧ g25Row_outcomeError = none :=
+    g25Row_traceNormError = some (.add gradBound (.mul (.lit 2) lsumE)) ∧
+      g25Row_outcomeError = none :=
   ⟨rfl, rfl⟩
 
 /-! ## The synthesis requests of the artifact -/
@@ -208,13 +212,16 @@ theorem noise_program :
       pOK countS countA g25Artifact.prog = true := by
   refine ⟨?_, ?_, ?_⟩ <;> qppm_kernel_rfl
 
+/-- ★ **The printed `N_I` is the idle bound `V`**, a free name of the noise specification. -/
+theorem noise_idle : g25Noise.nI = .var "V" := rfl
+
 open FormalRV.QParamSpec.QParamSpec.CtxCongr in
 /-- The row's clauses and definitions read no name of the noise specification. -/
 theorem noise_fresh :
-    DefEnvFresh g25Row_defs noiseNames ∧
-      FreshOff noiseNames (stateVarsOf trow.assumes) ∧
-      FreshOff noiseNames (stateVarsOf trow.ensures) ∧
-      FreshOff noiseNames (outcomesVarsOf trow.outcomes) := by
+    DefEnvFresh g25Row_defs locNames ∧
+      FreshOff locNames (stateVarsOf trow.assumes) ∧
+      FreshOff locNames (stateVarsOf trow.ensures) ∧
+      FreshOff locNames (outcomesVarsOf trow.outcomes) := by
   refine ⟨defEnvFresh_ofK ?_, stateFresh_ofK ?_, stateFresh_ofK ?_, outcomesFresh_ofK ?_⟩ <;>
     qppm_kernel_rfl
 
@@ -237,9 +244,49 @@ theorem count_agree (env : VarEnv) (aenv : ArrEnv) (c : Ctx) (u : String → Nat
   · rw [hPmA]; rfl
   · rw [hPm1A]; rfl
 
+/-- ★★★ **The artifact passes the located checker at every admitted, fitted point.**  From the
+pins, the admission of the source program at every parameter point meeting the row's `requires`
+(`Admission.main_admitCall_of_requires`) and the layout, with no per-point computation and without
+Assumption 2.  With `locatedGround_trace_eq` it makes every located realisation of the artifact
+trace preserving. -/
+theorem artifact_checked
+    (F : Nat) (c : Ctx) (u : String → Nat) (aenv : ArrEnv) (env : VarEnv)
+    (hu : ∀ s, c.lookupVar s = (u s : ℂ))
+    (hv : ∀ s, (GExpr.var s).eval env aenv = u s)
+    (hr : SProp'.holds gDefs (topFuel F u) c trow.requires)
+    (D Bmax Rmax ab mb ma : Nat)
+    (hdata : u "recTop" ≤ D)
+    (hD : D ≤ ab) (hA : ab + Bmax ≤ mb) (hR : mb + Rmax ≤ ma) (hM : ma < u "dim")
+    (f F' sites r : Nat)
+    (hfit : groundFit (ctPolicy aenv) g25Artifact.gadgets f F' aenv ab mb ma env
+      g25Artifact.prog = some (sites, r)) (hsites : sites ≤ Bmax) (hrec : r ≤ Rmax) :
+    groundOKB (ctPolicy aenv) g25Artifact.gadgets f F' aenv (u "dim") ab mb ma env
+      g25Artifact.prog = true := by
+  -- admission, from the contracts
+  have hadm := Admission.main_admitCall_of_requires D aenv (topFuel F u) c u hu hr env hv hdata
+  -- the pins and the checker
+  obtain ⟨T0, hT0, hTp⟩ := Option.map_eq_some_iff.mp program_is_the_compilation
+  have hg := gadgets_are_the_compilation
+  rw [compileGadgets_raw] at hg
+  obtain ⟨L, hL, hLp⟩ := Option.map_eq_some_iff.mp hg
+  have hlib : LibCompiled g25SourceGadgets L :=
+    libCompiled_raw g25SourceGadgets L hL
+      (fun d hd ↦ List.all_eq_true.mp source_shift_free.2 d hd)
+  have hfit' : groundFit (ctPolicy aenv) (printedLib L) f F' aenv ab mb ma env (printed T0) =
+      some (sites, r) := by rw [hLp, hTp]; exact hfit
+  have h := groundOKB_of_admitted g25SourceGadgets L aenv (u "dim") D Bmax Rmax ab mb ma env
+    g25SourceProgram T0 hlib hT0 hD hA hR hM _ hadm f F' sites r hfit' hsites hrec
+  rw [hLp, hTp] at h
+  exact h
+
+/-- The value of the printed `2 * L`. -/
+theorem twice_value (de : DefEnv) (F : Nat) (c : Ctx) (x : SExpr) :
+    (SExpr.evalF de F c (.mul (.lit 2) x)).re = 2 * (SExpr.evalF de F c x).re := by
+  simp [SExpr.evalF]
+
 /-- ★★★★★★★ **`Gidney2025.qppm` meets its own printed `spec program:` row on a machine with
-logical errors**, as parsed from the file, at every parameter point meeting the parsed `requires`,
-under the paper's Assumption 2.
+located logical errors**, as parsed from the file, at every parameter point meeting the parsed
+`requires`, under the paper's Assumption 2.
 
 The context's `synthEps` table is at least the certified error of a request of each depth
 (`ctDepthEps`), its `synthBits` and `tSynth` tables at least the Clifford+T policy's steps of each
@@ -248,10 +295,12 @@ The machine's data region covers the record register (`recTop ≤ D`).  Whenever
 footprint fits the machine:
 
 * the ideal program denotes a channel;
-* for every noise rate `pL, pT ≥ 0` and every realisation `N` of the program on a machine meeting
-  the file's `noise` specification (`NoisyGround`), the row holds of `N` in the row's context with
-  `pL`, `pT` and the program's step counts `N_L`, `N_T` bound as the noise specification defines
-  them. -/
+* for all rates `pL, pT, pI ≥ 0`, every idle bound `V` and every located realisation `N` of the
+  program with at most `V` idle locations on a machine meeting the file's `noise` specification
+  (`LocatedGround`), the row holds of `N` in the row's context with `pL`, `pT`, `pI`, the
+  program's step counts `N_L`, `N_T` and `N_I = V` bound as the noise specification defines them.
+
+No trace preservation is assumed of `N`: it follows from the model (`artifact_checked`). -/
 theorem artifact_meets_printed_spec
     (F : Nat) (c : Ctx) (T : Tables) (u : String → Nat) (aenv : ArrEnv) (env : VarEnv)
     (tb : Nat → Nat)
@@ -279,12 +328,12 @@ theorem artifact_meets_printed_spec
     (∃ actual : BaseCom (u "dim"),
       groundDenote (ctPolicy aenv) g25Artifact.gadgets f F' aenv (u "dim") ab mb ma env
         g25Artifact.prog = some actual) ∧
-    ∀ (ns : NoiseRates), ns.Nonneg → ∀ N : Square (u "dim") → Square (u "dim"),
-      NoisyGround ns (ctPolicy aenv) g25Artifact.gadgets f F' aenv (u "dim") ab mb ma env
-        g25Artifact.prog N →
-      NoisyRow g25Row g25Row_defs (topFuel F u)
-        (withNoise c ns.pL ns.pT (SExpr.evalF g25Noise.defs (topFuel F u) c g25Noise.nL)
-          (SExpr.evalF g25Noise.defs (topFuel F u) c g25Noise.nT))
+    ∀ (rs : LocRates), rs.Nonneg → ∀ (V : Nat) (N : Square (u "dim") → Square (u "dim")),
+      LocatedGround rs (ctPolicy aenv) g25Artifact.gadgets f F' aenv (u "dim") ab mb ma env
+        g25Artifact.prog N V →
+      LocatedRow g25Row g25Row_defs (topFuel F u)
+        (withLoc c rs.pL rs.pT rs.pI (SExpr.evalF g25Noise.defs (topFuel F u) c g25Noise.nL)
+          (SExpr.evalF g25Noise.defs (topFuel F u) c g25Noise.nT) (V : ℂ))
         (u "dim") D (pool ma mb (mb + r)) g25Row_traceNormError N := by
   obtain ⟨hreqs, hassm, hens, -, hout⟩ := row_clauses
   rw [hreqs, row_defs] at hreq
@@ -292,24 +341,26 @@ theorem artifact_meets_printed_spec
     hδ D Bmax Rmax ab mb ma hdata hD hA hR hM
   refine ⟨hE.1, fun f F' sites r hfit hsites hrec ↦ ?_⟩
   obtain ⟨actual, ε, Gp, hden, hinst, hε, happ⟩ := hE.2 f F' sites r hfit hsites hrec
-  refine ⟨⟨actual, hden⟩, fun ns hns N hN ↦ ?_⟩
-  set cN := withNoise c ns.pL ns.pT (SExpr.evalF g25Noise.defs (topFuel F u) c g25Noise.nL)
-    (SExpr.evalF g25Noise.defs (topFuel F u) c g25Noise.nT) with hcN
-  have hagree := withNoise_agree c ns.pL ns.pT
+  have hok := artifact_checked F c u aenv env hu hv hreq D Bmax Rmax ab mb ma hdata hD hA hR hM
+    f F' sites r hfit hsites hrec
+  refine ⟨⟨actual, hden⟩, fun rs hrs V N hN ↦ ?_⟩
+  set cN := withLoc c rs.pL rs.pT rs.pI (SExpr.evalF g25Noise.defs (topFuel F u) c g25Noise.nL)
+    (SExpr.evalF g25Noise.defs (topFuel F u) c g25Noise.nT) (V : ℂ) with hcN
+  have hagree := withLoc_agree c rs.pL rs.pT rs.pI
     (SExpr.evalF g25Noise.defs (topFuel F u) c g25Noise.nL)
-    (SExpr.evalF g25Noise.defs (topFuel F u) c g25Noise.nT)
-  obtain ⟨lpL, lpT, lxL, lxT⟩ := withNoise_lookups c ns.pL ns.pT
+    (SExpr.evalF g25Noise.defs (topFuel F u) c g25Noise.nT) (V : ℂ)
+  obtain ⟨lpL, lpT, lpI, lxL, lxT, lxI⟩ := withLoc_lookups c rs.pL rs.pT rs.pI
     (SExpr.evalF g25Noise.defs (topFuel F u) c g25Noise.nL)
-    (SExpr.evalF g25Noise.defs (topFuel F u) c g25Noise.nT)
+    (SExpr.evalF g25Noise.defs (topFuel F u) c g25Noise.nT) (V : ℂ)
   obtain ⟨hde, hfa, hfe, hfo⟩ := noise_fresh
   -- the synthesis error is at most the printed `E`, read in the noisy context
-  have hvN : ∀ s, s ∉ noiseNames → cN.lookupVar s = (u s : ℂ) := fun s hs ↦
+  have hvN : ∀ s, s ∉ locNames → cN.lookupVar s = (u s : ℂ) := fun s hs ↦
     (hagree.vars s hs).trans (hu s)
   have hsynN : ∀ k, ctDepthEps k ≤ (cN.lookupArr "synthEps" k).re := fun k ↦ hsyn k
   have hle : ε ≤ (SExpr.evalF g25Row_defs (topFuel F u) cN gradBound).re :=
     hε.trans ((program_budget aenv f env u hv hinst).trans
       (gradBound_ge _ _ cN (u "gradBits") (hvN "gradBits" (by decide)) ctDepthEps hsynN))
-  -- the logical error is at most the printed term
+  -- the located error is at most twice the printed term
   obtain ⟨f₀, G₀, hf₀, hfe₀⟩ := hfuel
   obtain ⟨tL, tT⟩ := noise_tables
   obtain ⟨pL', pT', hpOK⟩ := noise_program
@@ -322,29 +373,32 @@ theorem artifact_meets_printed_spec
   rw [hrL] at pL'; rw [hrT] at pT'
   simp only [Except.map, Except.ok.injEq] at pL' pT'
   have hc := count_agree env aenv c u tb hu hv ht hb hPmA hPm1A hT
-  obtain ⟨cNch, nL, nT, hnL, hnT, hclose⟩ := noisy_counts_printed hns hden hN (tableOK_of tL)
-    (tableOK_of tT) hrL hrT hpOK hc hwL hwT (topFuel F u) f₀ G₀ hf₀ hfe₀
-  rw [pL'] at hnL
-  rw [pT'] at hnT
-  have hLv := lterm_value g25Row_defs (topFuel F u) cN ns.pL ns.pT _ _ hns.1 hns.2 lpL lpT lxL
-    lxT nL nT hnL hnT
+  obtain ⟨cNch, -, hclose⟩ := located_lsum_printed hrs hden hN (tableOK_of tL) (tableOK_of tT)
+    hrL hrT hpOK hc hwL hwT (topFuel F u) f₀ G₀ hf₀ hfe₀ g25Row_defs (topFuel F u) cN _ _ _ lpL
+    lpT lpI lxL lxT lxI (by rw [pL']) (by rw [pT']) (by simp)
   -- the outcome window, and the row
   have N0 := top_num _ c u hu hreq
   have hd := outcomes_on_data (topFuel F u) c u D hu hrb (by have := N0.mx1; omega)
     (by have := N0.g2; omega) (by have := N0.recs; have := N0.recTop; omega)
-  have hdN := (outcomesOnData_congr g25Row_defs noiseNames hde (topFuel F u) cN c hagree D _
+  have hdN := (outcomesOnData_congr g25Row_defs locNames hde (topFuel F u) cN c hagree D _
     hfo).mpr (by rw [row_defs]; exact hd)
   have hne : NoNe trow.outcomes := by rw [t_outcomes]; exact fun h ↦ nomatch h
-  have hEt : ε + ((1 + ns.pL) ^ nL * (1 + ns.pT) ^ nT - 1) ≤
+  have hEt : ε + 2 * (SExpr.evalF g25Row_defs (topFuel F u) cN lsumE).re ≤
       boundValue g25Row_defs (topFuel F u) cN g25Row_traceNormError := by
     rw [row_bounds.1]
+    have h2 := twice_value g25Row_defs (topFuel F u) cN lsumE
     simp only [boundValue]
     rw [evalF_add_any, Complex.add_re]
     linarith
-  exact noisyRow_ext noiseNames hde hagree hfa hfe hfo happ cNch hclose (by omega) hassm hens
-    hout hne hdN hEt hle hLv
+  exact locatedRow_ext locNames hde hagree hfa hfe hfo happ cNch hclose
+    (fun ρ _ _ _ ↦ locatedGround_trace_eq hrs hN hok ρ) (by omega) hassm hens hout hne hdN hEt
+    hle le_rfl
 
 #verify_clean row_clauses
+#verify_clean row_bounds
+#verify_clean noise_rates
+#verify_clean noise_idle
+#verify_clean artifact_checked
 #verify_clean quiet_lib
 #verify_clean program_budget
 #verify_clean program_requests

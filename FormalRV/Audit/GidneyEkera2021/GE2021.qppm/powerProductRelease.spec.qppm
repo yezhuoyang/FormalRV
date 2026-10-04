@@ -6,10 +6,7 @@ spec powerProductRelease:
   assumes   {{ Σ z < 2^dim . α(z)
   * |setReg(setReg(z, ppBase, 2^k, ppWord(k, getReg(z, addrBase, k))),
   cb, 2^k - k - 1, 0)⟩_q[0, dim) }}
-  ensures   {{ Σ z < 2^dim . α(z)
-  * (|setReg(z, ppBase, 2^k, 0)⟩_q[0, cb)
-  ⊗ |setReg(z, ppBase, 2^k, 0) >> (cb + (2^k - k - 1))⟩_q[cb + (2^k - k - 1),
-  dim)) }}
+  ensures {{ Σ z < 2^dim . α(z) * (|setReg(z, ppBase, 2^k, 0)⟩_q[0, cb) ⊗ |setReg(z, ppBase, 2^k, 0) >> (cb + (2^k - k - 1))⟩_q[cb + (2^k - k - 1), dim)) }}  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_powerProductRelease(k, addrBase, ppBase, cb) + pT * NT_powerProductRelease(k, addrBase, ppBase, cb) + pI * N_I)
   outcomes  none
   resource   { meas: 6·k+13·(k·(2^(k-1)-1)), frame: 8·k+15·(k·(2^(k-1)-1))+1, magicT: 0, synthEps: 0 }
 

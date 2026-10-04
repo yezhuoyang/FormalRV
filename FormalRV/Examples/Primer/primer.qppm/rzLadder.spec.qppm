@@ -1,7 +1,7 @@
 spec rzLadder:
   requires   q0 < dim  ∧  3 ≤ j
   assumes    {{ |0⟩_q[q0] + |1⟩_q[q0] }}
-  ensures {{ |0⟩_q[q0] + (ω(-n, 2^(j+1)) * |1⟩_q[q0]) }}  within ||.|| <= (n·synthEps[j+1])
+  ensures {{ |0⟩_q[q0] + (ω(-n, 2^(j+1)) * |1⟩_q[q0]) }}  within ||Tr_anc(.)||_1 <= (n·synthEps[j+1]) + 2 * (pL * NL_rzLadder(n, q0, j) + pT * NT_rzLadder(n, q0, j) + pI * N_I)
   outcomes   none
   resource   { meas: 0, frame: 0, magicT: n·tSynth[j+1], synthEps: n·synthEps[j+1] }
 

@@ -2,7 +2,7 @@ spec kickbackCX:
   ∀ v < 2 .
   requires   ctl < dim  ∧  tgt < dim  ∧  ctl ≠ tgt
   assumes    {{ |v⟩_q[ctl] ⊗ |−⟩_q[tgt] }}
-  ensures    {{ (-1)^v * ( |v⟩_q[ctl] ⊗ |−⟩_q[tgt] ) }}
+  ensures {{ (-1)^v * ( |v⟩_q[ctl] ⊗ |−⟩_q[tgt] ) }}  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_kickbackCX(ctl, tgt) + pT * NT_kickbackCX(ctl, tgt) + pI * N_I)
   outcomes   none
   resource   { meas: 6, frame: 8, magicT: 0, synthEps: 0 }
 

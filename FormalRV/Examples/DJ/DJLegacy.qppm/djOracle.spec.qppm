@@ -1,3 +1,4 @@
 spec djOracle:
+  ensures    unspecified  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_djOracle(n, a) + pT * NT_djOracle(n, a) + pI * N_I)
   resource   { meas: 6·n, frame: 8·n, magicT: 0, synthEps: 0 }
 

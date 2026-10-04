@@ -3,6 +3,38 @@ code surface d=3
 params  theta, phaseNum, phaseDen
 amps    α
 
+noise   measure, prepare |Y+>      : Φ~ = N∘Φ, ||(N - id)(ρ)||_1 <= 2·pL·tr(ρ)
+        prepare |T>, prepare |CCZ> : Φ~ = N∘Φ, ||(N - id)(ρ)||_1 <= 2·pT·tr(ρ)
+        idle                       : ||(N - id)(ρ)||_1 <= 2·pI·tr(ρ)
+        frame                      : Φ~ = Φ
+        N_L = 0
+        N_T = 0
+        N_I = V
+        NL_probe() = 9
+        NT_probe() = 0
+        NL_kickbackCX(ctl, tgt) = 9
+        NT_kickbackCX(ctl, tgt) = 0
+        NL_qubitSwap(a, b) = 27
+        NT_qubitSwap(a, b) = 0
+        NL_nparH(n, base) = Σ i < n . 9
+        NT_nparH(n, base) = 0
+        NL_hLayerCollapsed(n, base) = Σ i < n . 9
+        NT_hLayerCollapsed(n, base) = 0
+        NL_rzLadder(n, q0, j) = Σ i < n . synthBits[j + 1]
+        NT_rzLadder(n, q0, j) = Σ i < n . tSynth[j + 1]
+        NL_rungCell(base, k) = synthBits[k + 3] + synthBits[k + 3] + synthBits[k + 3]
+        NT_rungCell(base, k) = tSynth[k + 3] + tSynth[k + 3] + tSynth[k + 3]
+        NL_MAJ(a, b, cin) = 68
+        NT_MAJ(a, b, cin) = 7
+        NL_deferMz(a, w) = 18
+        NT_deferMz(a, w) = 0
+        NL_mz(q0, cb) = 1
+        NT_mz(q0, cb) = 0
+        NL_gadgetPaper(d, a, n, cb) = 10 + (Σ i < n . 9)
+        NT_gadgetPaper(d, a, n, cb) = 0
+        NL_djOracle(n, a) = Σ i < n . (if (a // 2^i % 2) = 1 then 9 else 0)
+        NT_djOracle(n, a) = Σ i < n . (if (a // 2^i % 2) = 1 then 0 else 0)
+
 define bit(e, k)           = (e >> k) % 2
 define delta(x, y)         = if x = y then 1 else 0
 define popCountBelow(n, a) = Σ i < n . bit(a, i)

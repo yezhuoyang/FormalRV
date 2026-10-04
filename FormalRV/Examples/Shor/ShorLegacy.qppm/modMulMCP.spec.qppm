@@ -1,3 +1,4 @@
 spec modMulMCP:
+  ensures    unspecified  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_modMulMCP(bits, N, a, ainv) + pT * NT_modMulMCP(bits, N, a, ainv) + pI * N_I)
   resource   { meas: 90·bits+872·bits^(2), frame: 120·bits+900·bits^(2), magicT: 112·bits^(2), synthEps: 0 }
 

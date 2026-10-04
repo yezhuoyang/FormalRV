@@ -1,3 +1,4 @@
 spec !rev!andChain:
+  ensures    unspecified  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_rev_andChain(n, anc) + pT * NT_rev_andChain(n, anc) + pI * N_I)
   resource   { meas: 42·(n-3)+42, frame: 39·(n-3)+39, magicT: 7·(n-3)+7, synthEps: 0 }
 

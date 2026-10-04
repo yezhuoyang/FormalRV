@@ -35,8 +35,11 @@ let () =
   check "a compound bound is bracketed before the budget is subtracted"
     (clause "outcomes" (traced (fun () -> Progc.spec_lines approx (row "Pr[ c[0,1) = 0 ] ≥ a - b")))
       = "Pr[ c[0,1) = 0 ]  ≥  (a - b) - " ^ e);
-  rejects "an `=` outcome relaxed by an error" (fun () ->
-    traced (fun () -> Progc.spec_lines approx (row "Pr[ c[0,1) = 0 ] = 1")));
+  check "an `=` outcome is the two one-sided bounds, each relaxed"
+    (clause "outcomes" (traced (fun () -> Progc.spec_lines approx (row "Pr[ c[0,1) = 0 ] = 1")))
+      = "Pr[ c[0,1) = 0 ]  ≥  1 - " ^ e ^ " ∧ Pr[ c[0,1) = 0 ]  ≤  1 + " ^ e);
+  rejects "a `≠` outcome relaxed by an error" (fun () ->
+    traced (fun () -> Progc.spec_lines approx (row "Pr[ c[0,1) = 0 ] ≠ 1")));
   rejects "an authored operator-norm bound restated under the trace norm" (fun () ->
     traced (fun () -> Progc.spec_lines ~continuity:"L" approx
       ["  assumes {{ |0⟩_q[0] }}"; "  ensures {{ |0⟩_q[0] }} within ||.|| <= sourceE";

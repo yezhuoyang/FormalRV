@@ -1,3 +1,4 @@
 spec qubitSwap:
+  ensures    unspecified  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_qubitSwap(a, b) + pT * NT_qubitSwap(a, b) + pI * N_I)
   resource   { meas: 18, frame: 24, magicT: 0, synthEps: 0 }
 

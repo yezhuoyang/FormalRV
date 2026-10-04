@@ -1,3 +1,4 @@
 spec prepConst:
+  ensures    unspecified  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_prepConst(bits, q, c) + pT * NT_prepConst(bits, q, c) + pI * N_I)
   resource   { meas: 0, frame: bits, magicT: 0, synthEps: 0 }
 

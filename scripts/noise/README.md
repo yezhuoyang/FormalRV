@@ -8,7 +8,7 @@ The block is printed by `compiler/lib/noise_count.ml` and read by
 program is `renderLin_sound` (`FormalRV/Descent/Passes/NoiseRender.lean`), used by each paper's
 `artifact_meets_printed_spec` (`FormalRV/Audit/*/Semantic/Compilation/PrintedSpec.lean`).
 
-Usage: `noise_counts.py ARTIFACT.qppm POINT.json [--tables ones|half] [--pL x --pT y]`.
+Usage: `noise_counts.py ARTIFACT.qppm POINT.json [--tables ones|half] [--pL x --pT y [--pI z --NI v]]`. With rates it prints the located sum `L = pL·N_L + pT·N_T + pI·N_I` the rows now print (outcomes `- L`, trace norm `+ 2L`); `N_I` is the number of idle locations, which the schedule must supply. The block is read by name, so the older product-form block reads too.
 
 - `N_L` counts the steps charged `pL`: logical measurements and `|Y+>` preparations, those under a
   `when` included. `N_T` counts distilled magic states, charged `pT`.

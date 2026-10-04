@@ -3,9 +3,7 @@ spec gidInteriorRevPatched:
   requires   1 ≤ i  ∧  (3 * i) + 5 ≤ dim
   assumes    {{ |p⟩_q[3*i - 1] ⊗ |r⟩_q[3*i] ⊗ |s⟩_q[3*i + 1] ⊗ |cy⟩_q[3*i + 2]
   ⊗ |u⟩_q[3*i + 3] ⊗ |v⟩_q[3*i + 4] }}
-  ensures    {{ |p⟩_q[3*i - 1] ⊗ |r⟩_q[3*i] ⊗ |s⟩_q[3*i + 1]
-  ⊗ |((cy ⊕ p) ⊕ (r * s)) ⊕ r⟩_q[3*i + 2]
-  ⊗ |u ⊕ cy⟩_q[3*i + 3] ⊗ |v ⊕ cy⟩_q[3*i + 4] }}
+  ensures {{ |p⟩_q[3*i - 1] ⊗ |r⟩_q[3*i] ⊗ |s⟩_q[3*i + 1] ⊗ |((cy ⊕ p) ⊕ (r * s)) ⊕ r⟩_q[3*i + 2] ⊗ |u ⊕ cy⟩_q[3*i + 3] ⊗ |v ⊕ cy⟩_q[3*i + 4] }}  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_gidInteriorRevPatched(i) + pT * NT_gidInteriorRevPatched(i) + pI * N_I)
   outcomes   none
   resource   { meas: 62, frame: 66, magicT: 7, synthEps: 0 }
 

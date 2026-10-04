@@ -11,13 +11,7 @@ spec gLoop2:
   ⊗ |z >> (dlogBase+3*(D+2))⟩_q[dlogBase+3*(D+2), cb)
   ⊗ |0⟩_q[cb, cb+(D-cl)*(D+cl-2))
   ⊗ |z >> (cb+(D-cl)*(D+cl-2))⟩_q[cb+(D-cl)*(D+cl-2), dim) )) }}
-  ensures      {{ Σ z < 2^dim . (Σ x0 < modulus * 2^(D-cl) . α(z + 2^dim*x0) * (
-  |z⟩_q[0, dlogBase)
-  ⊗ |0⟩_q[dlogBase, dlogBase+3*(D+2) : 3)
-  ⊗ |pyLoop2(D, cl, modulus, x0)⟩_q[dlogBase+1, dlogBase+3*(D+2)+1 : 3)
-  ⊗ |0⟩_q[dlogBase+2, dlogBase+3*(D+2)+2 : 3)
-  ⊗ |z >> (dlogBase+3*(D+2))⟩_q[dlogBase+3*(D+2), cb)
-  ⊗ |z >> (cb+(D-cl)*(D+cl-2))⟩_q[cb+(D-cl)*(D+cl-2), dim) )) }}
+  ensures {{ Σ z < 2^dim . (Σ x0 < modulus * 2^(D-cl) . α(z + 2^dim*x0) * ( |z⟩_q[0, dlogBase) ⊗ |0⟩_q[dlogBase, dlogBase+3*(D+2) : 3) ⊗ |pyLoop2(D, cl, modulus, x0)⟩_q[dlogBase+1, dlogBase+3*(D+2)+1 : 3) ⊗ |0⟩_q[dlogBase+2, dlogBase+3*(D+2)+2 : 3) ⊗ |z >> (dlogBase+3*(D+2))⟩_q[dlogBase+3*(D+2), cb) ⊗ |z >> (cb+(D-cl)*(D+cl-2))⟩_q[cb+(D-cl)*(D+cl-2), dim) )) }}  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_gLoop2(D, cl, modulus, dlogBase, cb) + pT * NT_gLoop2(D, cl, modulus, dlogBase, cb) + pI * N_I)
   outcomes     none
   resource   { meas: 6·(D-cl)+178·((D-cl)·(D-1))+154·((D-cl)·(D-2)), frame: 10·(D-cl)+206·((D-cl)·(D-1))+172·((D-cl)·(D-2)), magicT: 14·((D-cl)·(D-1))+14·((D-cl)·(D-2)), synthEps: 0 }
 

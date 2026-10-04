@@ -1,3 +1,4 @@
 spec revRegSwap:
+  ensures    unspecified  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_revRegSwap(n, oA, oB) + pT * NT_revRegSwap(n, oA, oB) + pI * N_I)
   resource   { meas: 18·n, frame: 24·n, magicT: 0, synthEps: 0 }
 

@@ -11,8 +11,10 @@
   are provable at all, what they do NOT depend on, and the three things a reader should check — is
   in `FormalRV/Examples/PauliLadder.lean`, which also conjoins all five in one statement.
 
-  ★ THE OBLIGATION IS THE PARSE.  The `SpecBlock` below is `qppm_spec_def`, the elaborator reading
-  the `.qppm` off disk.  Nothing is hand-written.
+  ★ THE OBLIGATION IS THE PARSE.  The `SpecBlock` below is `qppm_source_row_def` (P8 v3,
+  2026-10-03): the source's exact row read in the `.qppm`'s own definitions, beside the row the
+  `.qppm` prints (`…Spec_artifact`, its own `within ||Tr_anc(.)||_1` bound); §T proves in the kernel
+  that the printed row is the exact row transported.  Nothing is hand-written.
 
   ★ THE `.prog` SIDE IS PROVED, NOT ASSUMED — `Proof.lean`'s `_correct` in this same folder.
 
@@ -27,6 +29,7 @@
 
 import FormalRV.QParamSpecPPM.Obligation
 import FormalRV.QParamSpecPPM.SpecParse
+import FormalRV.QParamSpecPPM.SourceRowSurface
 import FormalRV.QParamSpecPPM.FromQppm
 import FormalRV.QParamSpecPPM.PPMCompileNorm
 import FormalRV.QParamSpec.FromProg
@@ -56,7 +59,8 @@ open FormalRV.Examples.PauliCall
 
 qppm_file_def callQppm  from "FormalRV/Examples/PauliCall/PauliCall.qppm"
 
-qppm_spec_def callSpec  from "FormalRV/Examples/PauliCall/PauliCall.qppm" for "program"
+qppm_source_row_def callSpec from "FormalRV/Examples/PauliCall/PauliCall.qppm"
+  source_prog "FormalRV/Examples/PauliCall/PauliCall.prog" for "program"
 
 theorem call_columns :
     callSpec.binders = callProgReq.binders ∧ callSpec.requires = callProgReq.requires
@@ -164,5 +168,24 @@ theorem call_artifact_is_the_compilation :
     (compilePPM callProgC).map railNorm = some callQppm.prog := by decide
 
 qppm_file_def badArgQppm   from "FormalRV/Examples/PauliCall/PauliCallBadArg.qppm"
+
+/-! ## §T ★ THE PRINTED ROWS ARE THE TRANSPORT OF THESE EXACT ROWS (P8 v3, 2026-10-03)
+
+Each artifact row now carries its own error bound `within ||Tr_anc(.)||_1 <= E_g + 2 * (L_g)`, its
+outcomes relaxed by the same (`=` split into two one-sided bounds).  The constants above are the
+SOURCE's exact rows, read by the strict reader in this artifact's own `amps`/`define` table
+(`qppm_source_row_def`); `X_artifact` is the row the artifact prints (`SpecText.artRow`).  The
+kernel checks that the printed row is `SpecText.transportRow` of the exact one with the unit's own
+logical-error term `L_g = pL * NL_g(xs) + pT * NT_g(xs) + pI * N_I` (`L = pL * N_L + pT * N_T +
+pI * N_I` for the program) and no synthesis budget.  Everything proved above about the exact rows
+is unchanged. -/
+
+open FormalRV.Descent.Passes in
+theorem callSpec_transport :
+    SpecText.transportRow (SpecText.Row.ofBlock callSpec none) "program" none
+      (some SpecText.programLterm) = some callSpec_artifact := by
+  qppm_kernel_rfl
+
+#verify_clean FormalRV.Examples.PauliCall.PPMSpecSat.callSpec_transport
 
 end FormalRV.Examples.PauliCall.PPMSpecSat

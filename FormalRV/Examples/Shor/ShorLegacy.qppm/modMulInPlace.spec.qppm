@@ -1,3 +1,4 @@
 spec modMulInPlace:
+  ensures    unspecified  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_modMulInPlace(bits, N, a, ainv) + pT * NT_modMulInPlace(bits, N, a, ainv) + pI * N_I)
   resource   { meas: 54·bits+872·bits^(2), frame: 72·bits+900·bits^(2), magicT: 112·bits^(2), synthEps: 0 }
 

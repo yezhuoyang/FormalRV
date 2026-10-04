@@ -58,10 +58,46 @@ inductive CountKind
   | T
   deriving DecidableEq, Repr
 
-/-- The count function of a gadget. -/
+/-- A derived gadget's name spelled as an identifier, as characters: the direction markers
+`!rev!` and `!ctl!` at the front become the prefixes `rev_` and `ctl_`, repeatedly
+(`Noise_count.ident_of`).  Any other name is unchanged. -/
+def countNameL : List Char → List Char
+  | '!' :: 'r' :: 'e' :: 'v' :: '!' :: r => 'r' :: 'e' :: 'v' :: '_' :: countNameL r
+  | '!' :: 'c' :: 't' :: 'l' :: '!' :: r => 'c' :: 't' :: 'l' :: '_' :: countNameL r
+  | r => r
+
+/-- ★ **The identifier of a gadget's count functions**: `!rev!g` is `rev_g`, `!ctl!g` is `ctl_g`,
+`!rev!!ctl!g` is `rev_ctl_g`; a name that does not start with `!` is its own identifier (the
+fast path keeps the kernel's evaluation of a source gadget's name as cheap as before). -/
+def countName (n : String) : String :=
+  if n.startsWith "!" then String.ofList (countNameL n.toList) else n
+
+/-- The count function of a gadget, under its identifier (`countName`). -/
 def CountKind.fname : CountKind → String → String
+  | .L, n => "NL_" ++ countName n
+  | .T, n => "NT_" ++ countName n
+
+/-- The count function of a gadget before derived names were mangled (the installed rule). -/
+def CountKind.fnameRaw : CountKind → String → String
   | .L, n => "NL_" ++ n
   | .T, n => "NT_" ++ n
+
+/-- ★ **On a name that does not start with `!` the two rules agree**: in particular on every
+gadget of the three paper artifacts, which derive no gadget. -/
+theorem fname_eq_raw (k : CountKind) (n : String) (h : n.startsWith "!" = false) :
+    k.fname n = k.fnameRaw n := by
+  cases k <;> simp [CountKind.fname, CountKind.fnameRaw, countName, h]
+
+namespace CountNameTest
+#guard countName "!rev!andChain" == "rev_andChain"
+#guard countName "!ctl!modMulMCP" == "ctl_modMulMCP"
+#guard countName "!rev!!ctl!g" == "rev_ctl_g"
+#guard countName "!ctl!!rev!g" == "ctl_rev_g"
+#guard countName "gLoop3" == "gLoop3"
+#guard countName "!x!g" == "!x!g"
+#guard CountKind.fname .L "!rev!andChain" == "NL_rev_andChain"
+#guard CountKind.fname .T "!rev!!ctl!g" == "NT_rev_ctl_g"
+end CountNameTest
 
 /-- The array charged for a synthesis request. -/
 def CountKind.arr : CountKind → String
@@ -761,5 +797,6 @@ theorem renderLin_sound (k : CountKind) {genv : PPMGadgetEnv} {ae : ArrEnv} {de 
       cases k <;> simp [Lin.val, CountKind.gcount, reqCountL, reqCountT, countL, countT]
 
 #verify_clean renderLin_sound
+#verify_clean fname_eq_raw
 
 end FormalRV.Descent.Passes

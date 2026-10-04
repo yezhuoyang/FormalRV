@@ -1,0 +1,9 @@
+spec qclaCarry:
+  ∀α .
+  requires  0 < n ∧ 0 < st ∧ n < 2*2^lg ∧ (∀ i < n . ∀ j < n + 1 . qb + st*i ≠ qz + j) ∧ (∀ i < n . ∀ j < n . qb + st*i ≠ qx + j) ∧ (∀ i < n + 1 . ∀ j < n . qz + i ≠ qx + j)
+  ∧ qb + st*n ≤ dim ∧ qz + n + 1 ≤ dim ∧ qx + n ≤ dim
+  assumes   {{ Σ z < 2^dim . α(z) * |setReg(setReg(z, qx, n, 0), qz, 1, 0)⟩_q[0, dim) }}
+  ensures {{ Σ z < 2^dim . α(z) * |setReg(setReg(z, qx, n, 0), qz, n + 1, cWordPG(n, getRegS(z, qb, st, n), getReg(z, qz + 1, n)))⟩_q[0, dim) }}  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_qclaCarry(n, lg, qb, st, qz, qx) + pT * NT_qclaCarry(n, lg, qb, st, qz, qx) + pI * N_I)
+  outcomes  none
+  resource   { meas: 84·(lg·n)+84·(lg·(n-1))+84·(lg·((n+1)/2-1))+84·((lg-1)·(n-1)), frame: 78·(lg·n)+78·(lg·(n-1))+78·(lg·((n+1)/2-1))+78·((lg-1)·(n-1)), magicT: 14·(lg·n)+14·(lg·(n-1))+14·(lg·((n+1)/2-1))+14·((lg-1)·(n-1)), synthEps: 0 }
+

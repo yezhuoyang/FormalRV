@@ -1,5 +1,14 @@
 # Logical noise by spacetime location
 
+**Status (2026-10-04): what the artifacts print.** Every `.qppm` row now states the located sum:
+`within ||Tr_anc(.)||_1 <= E + 2 * (pL * N_L + pT * N_T + pI * N_I)` and outcome bounds relaxed by
+`pL * N_L + pT * N_T + pI * N_I` (gadget rows with their own counts `NL_g`, `NT_g`). It is proved
+in `FormalRV/Descent/Passes/{LocatedNoise,LocatedIdeal,LocatedAdmit}.lean` and, per paper, in
+`Semantic/Compilation/PrintedSpec.lean` (program row) and `Semantic/Compilation/GadgetRows/` (every
+gadget row, conditional on its source row); see `PROG_TO_QPPM_PASSES.md`, "Logical errors on every
+row". The per-instruction product term of §1 is no longer printed. `N_I` (idle locations) is the
+schedule's quantity, as §3 says.
+
 Status: proposal with the mathematics proved (2026-09-29). Owner direction: the bound must be
 mathematically correct. It must not rest on a paper's accounting, and it must be non-vacuous at
 realistic rates.
