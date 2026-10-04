@@ -2,16 +2,16 @@
  {
   "session": "formalrv-0e",
   "lane": "Gidney2025 lane install",
-  "rule": "in flight: do not move, rename or delete",
-  "paths": "FormalRV/Audit/Gidney2025/**, FormalRV/Shor/Witness/TrialLucas.lean, FormalRV/Shor/Witness/RSA2048Residue/**, FormalRV/Descent/Passes/{GroundChannel,AdmitContractPlaced}.lean, FormalRV/Audit/Semantic/Shared/Composition/Hoare.lean, docs/design/{YOKED_COLD_STORAGE_PROPOSAL,VM_BOUNDED_TABLE_TRIPS_PROPOSAL}.md, Library/2312.04522/**",
+  "rule": "in flight (cold-storage results, reports): do not move, rename or delete",
+  "paths": "FormalRV/Audit/Gidney2025/**, docs/design/{YOKED_COLD_STORAGE_PROPOSAL,VM_BOUNDED_TABLE_TRIPS_PROPOSAL}.md, Library/2312.04522/**",
   "since": "2026-10-02"
  },
  {
   "session": "formalrv-0e",
   "lane": "Gidney2025 lane install",
   "rule": "scratch in use: keep",
-  "paths": "compiler/_scratch/{g25-install-20261002,g25-generalize-20261001,g25-qppm-20261001,g25-sys-20261002,coldstore-20261002,l4-select-20261002,vm-bounded-trips-20261002}/**",
-  "since": "2026-10-02"
+  "paths": "compiler/_scratch/{g25-generalize-20261001,g25-qppm-20261001,g25-sys-20261002,vm-bounded-trips-20261002,g25-cold-sys-20261004,stream-z-20261003,streamz-install-20261004,vm-busy-windows-20261004,vm-record-ready-20261004}/**",
+  "since": "2026-10-04"
  },
  {
   "session": "formalrv-71",
@@ -92,10 +92,10 @@
  },
  {
   "session": "formalrv-0e",
-  "lane": "yoked cold storage (not installed)",
-  "rule": "pending 3-way merge keyed on file shas (compiler/_scratch/coldstore-20261002/BASES.txt): do not move or rename",
-  "paths": "compiler/lib/{code,qppm_parse,qec_print,qec_ast,qec_text_input,code_layout,lower_select,lower_passes,qec_lowering,qec_families,qec_requires,rules1,sysc,sysc_admit,sysc_expand,sysc_templates,lean_export,local_plan,ssa_check}.ml, compiler/bin/{prepare_qec,main}.ml, ftq_vm/ocaml/resource_vm.ml, FormalRV/QParamQEC/Syntax.lean",
-  "since": "2026-10-02"
+  "lane": "VM merge (bounded-table trips, stack, deferral, memo, phases, record-ready; busy windows pending owner review)",
+  "rule": "pending install after the CainXu identity check: do not edit without telling formalrv-0e",
+  "paths": "ftq_vm/ocaml/resource_vm.ml",
+  "since": "2026-10-04"
  },
  {
   "session": "formalrv-45",
@@ -108,21 +108,14 @@
   "session": "formalrv-46",
   "lane": ".prog -> .qppm compiler formalization",
   "rule": "pending installs (noise-block reader; ground meaning of prepare |CCZ>): do not move or rename",
-  "paths": "FormalRV/QParamSpecPPM/NoiseSurface.lean, FormalRV/Compile/ArtifactRead.lean, FormalRV/QParamQEC/Syntax.lean, FormalRV/QParamPPM/{ToCirc,ScopedCalls}.lean",
+  "paths": "FormalRV/QParamSpecPPM/NoiseSurface.lean, FormalRV/Compile/ArtifactRead.lean, FormalRV/QParamPPM/{ToCirc,ScopedCalls}.lean",
   "since": "2026-10-02"
  },
  {
   "session": "formalrv-0e",
-  "lane": "Gidney2025 lane install",
-  "rule": "gidney-* dirs written since 09-29 and _build_g25: kept until the lane commit, then deleted by the owner",
-  "paths": "compiler/_scratch/gidney-*/**, compiler/_build_g25/**",
-  "since": "2026-10-02"
- },
- {
-  "session": "formalrv-0e",
-  "lane": "yoked cold storage (not installed)",
+  "lane": "VM per-phase maintenance (not installed)",
   "rule": "scratch in use: keep",
-  "paths": "compiler/_scratch/{coldstore-merged-20261003,vm-phases-20261003,p1-lean-20261003,l5-multifamily-20261003}/**",
+  "paths": "compiler/_scratch/vm-phases-20261003/**",
   "since": "2026-10-03"
  },
  {
