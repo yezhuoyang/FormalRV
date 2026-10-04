@@ -41,6 +41,17 @@ noncomputable def codeModel (code : CodeBlock) (width : Nat) (place : Placement)
     (denseOper code.n g))
   deliver := deliver
 
+/-- **A check phase is a property of a code, not of a PPM.**  The model of a declared code reads
+its checks and logical representatives only; the declared phases (which checks are extracted at
+which cadence) do not enter it. -/
+theorem codeModel_phases_irrelevant (code : CodeBlock) (phases : List CodePhase) (width : Nat)
+    (place : Placement)
+    (deliver : Delivery → String × Nat × Nat →
+      Option (Matrix (Fin (2 ^ width)) (Fin (2 ^ width)) ℂ →
+        Matrix (Fin (2 ^ width)) (Fin (2 ^ width)) ℂ)) :
+    codeModel { code with phases := phases } width place deliver =
+      codeModel code width place deliver := rfl
+
 theorem codeModel_logical {code : CodeBlock} {width : Nat} {place : Placement}
     {deliver : Delivery → String × Nat × Nat →
       Option (Matrix (Fin (2 ^ width)) (Fin (2 ^ width)) ℂ →

@@ -16,7 +16,7 @@ set_option maxHeartbeats 4000000
 def complexSigned : CodeBlock :=
   ⟨"ComplexSigned", 2, 1, 1,
     [{ negative := true, sites := [(1, .z)] }],
-    [.uniform .y [0]], [{ negative := true, sites := [(0, .z)] }]⟩
+    [.uniform .y [0]], [{ negative := true, sites := [(0, .z)] }], []⟩
 
 theorem complex_checked : checkCode complexSigned = true := by decide +kernel
 
@@ -56,7 +56,7 @@ theorem inconsistent_codespace_empty :
     CodeRankControls.inconsistent_old_checker_accepts]
   exact CodeRankControls.inconsistent_signed_refusal
 
-def underfilled : CodeBlock := ⟨"Underfilled", 1, 0, 1, [], [], []⟩
+def underfilled : CodeBlock := ⟨"Underfilled", 1, 0, 1, [], [], [], []⟩
 
 theorem underfilled_isometry : ExactMatrixEncoder.check (candidate underfilled 0) = true := by
   decide +kernel
@@ -65,7 +65,7 @@ theorem underfilled_isometry : ExactMatrixEncoder.check (candidate underfilled 0
 theorem underfilled_completeness_refused :
     ExactMatrixCompleteness.check underfilled (candidate underfilled 0) = false := by decide +kernel
 
-def empty : CodeBlock := ⟨"Empty", 0, 0, 1, [], [], []⟩
+def empty : CodeBlock := ⟨"Empty", 0, 0, 1, [], [], [], []⟩
 
 theorem empty_encoder_exists :
     ∃ seed, ExactMatrixEncoder.check (candidate empty seed) = true :=

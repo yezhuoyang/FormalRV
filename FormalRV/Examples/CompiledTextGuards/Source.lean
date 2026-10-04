@@ -11,7 +11,7 @@ open FormalRV.Compile FormalRV.QParamQEC.Syntax
 open FormalRV.QParamSpecSys FormalRV.System.SysProg
 
 def code : CodeBlock := ⟨"Surface", 1, 1, 1, [],
-  [⟨false, [(0, .x)]⟩], [⟨false, [(0, .z)]⟩]⟩
+  [⟨false, [(0, .x)]⟩], [⟨false, [(0, .z)]⟩], []⟩
 
 def factor (kind : FormalRV.PPM.Prog.PKind) : LFactor :=
   ⟨"LogicData", .lit 0, .lit 0, kind, 0⟩

@@ -25,7 +25,7 @@ set_option linter.unusedSimpArgs false
 set_option maxRecDepth 20000
 set_option maxHeartbeats 16000000
 
-def code : CodeBlock := ⟨"Surface", 1, 1, 1, [], [(FormalRV.QParamQEC.Syntax.CodeOper.uniform .x [0])], [(FormalRV.QParamQEC.Syntax.CodeOper.uniform .z [0])]⟩
+def code : CodeBlock := ⟨"Surface", 1, 1, 1, [], [(FormalRV.QParamQEC.Syntax.CodeOper.uniform .x [0])], [(FormalRV.QParamQEC.Syntax.CodeOper.uniform .z [0])], []⟩
 def environment : Environment := { vars := [("n", 2)] }
 def place : Placement := fun address index ↦ address.2 + index
 def inventory : List GroundFactor := [("LogicData", 0, 0, .z)]

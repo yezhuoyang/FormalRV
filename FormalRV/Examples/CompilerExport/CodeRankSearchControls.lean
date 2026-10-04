@@ -13,10 +13,10 @@ set_option maxRecDepth 20000
 set_option maxHeartbeats 2000000
 
 def empty : CodeBlock :=
-  ⟨"Empty", 0, 0, 1, [], [], []⟩
+  ⟨"Empty", 0, 0, 1, [], [], [], []⟩
 
 def repeatedZ : CodeBlock :=
-  ⟨"RepeatedZ", 1, 0, 1, [.uniform .z [0], .uniform .z [0]], [], []⟩
+  ⟨"RepeatedZ", 1, 0, 1, [.uniform .z [0], .uniform .z [0]], [], [], []⟩
 
 theorem empty_search : (CodeRankSearch.search empty 0).isSome = true := by decide +kernel
 

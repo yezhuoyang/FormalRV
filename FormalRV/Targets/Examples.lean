@@ -198,6 +198,7 @@ import FormalRV.Examples.CompilerExport.PassesRotationCertified
 import FormalRV.Examples.CompilerExport.PassesSourceRegisterCertified
 import FormalRV.Examples.CompilerExport.PassesKernelSupport
 import FormalRV.Examples.CompilerExport.SurfaceCodeReceipt
+import FormalRV.Examples.CodePhases.ReaderPrinter
 
 /-!
 # Build target `FormalRV.Targets.Examples`

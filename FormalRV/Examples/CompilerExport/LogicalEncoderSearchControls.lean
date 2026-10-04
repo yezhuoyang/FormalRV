@@ -13,7 +13,7 @@ set_option maxHeartbeats 8000000
 
 def negativeX : CodeBlock :=
   ⟨"NegativeLogicalX", 1, 1, 1, [],
-    [{ negative := true, sites := [(0, .x)] }], [.uniform .z [0]]⟩
+    [{ negative := true, sites := [(0, .x)] }], [.uniform .z [0]], []⟩
 
 theorem signed_logical_valid : CodeInterpretation.checkCode negativeX = true := by decide +kernel
 

@@ -208,7 +208,9 @@ def codeLines (c : CodeBlock) : List String :=
   ["  " ++ c.name ++ " [[" ++ toString c.n ++ "," ++ toString c.k ++ "," ++ toString c.d ++ "]]:"] ++
     c.stabs.map (fun o ↦ "    stab    " ++ codeOperator o) ++
     (c.logX.zipIdx.map fun (o, i) ↦ "    logX[" ++ toString i ++ "] " ++ codeOperator o) ++
-    (c.logZ.zipIdx.map fun (o, i) ↦ "    logZ[" ++ toString i ++ "] " ++ codeOperator o)
+    (c.logZ.zipIdx.map fun (o, i) ↦ "    logZ[" ++ toString i ++ "] " ++ codeOperator o) ++
+    (c.phases.map fun ph ↦ "    phase " ++ ph.name ++ " every " ++ ph.period.pretty ++
+      " checks [" ++ toString ph.lo ++ "," ++ toString ph.hi ++ ")")
 def mergedLine (d : String × String × Nat) : String :=
   "  " ++ d.1 ++ " = canonical_product base=" ++ d.2.1 ++ " factors=" ++ toString d.2.2 ++
   " requires=commuting_factors(P) blocks=distinct(family,block) n=sum(n)+1" ++

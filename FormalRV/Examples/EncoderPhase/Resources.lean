@@ -24,7 +24,7 @@ sys_certify_scheduled_resources from "FormalRV/Examples/EncoderPhase/slow_prepar
 end SlowPrepare
 
 def code : CodeBlock :=
-  ⟨"PhasePair", 2, 1, 1, [.uniform .z [0, 1]], [.uniform .x [0, 1]], [.uniform .z [0]]⟩
+  ⟨"PhasePair", 2, 1, 1, [.uniform .z [0, 1]], [.uniform .x [0, 1]], [.uniform .z [0]], []⟩
 
 def source : File := {
   params := [], witness := [], codes := [code], mergedDecls := [], gadgets := []
