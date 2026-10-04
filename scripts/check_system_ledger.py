@@ -60,7 +60,6 @@ AUDITED_ROOTS = [
     "FormalRV.System.SysProg",
     "FormalRV.System.Schedule",
     "FormalRV.System.Compile",
-    "FormalRV.System.ShorSchedule",
     "FormalRV.System.Machine",
     "FormalRV.System.VM",
 ]

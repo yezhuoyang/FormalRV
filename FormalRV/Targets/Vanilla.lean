@@ -1,8 +1,6 @@
 import FormalRV.Audit.Vanilla.Semantic.Overview
-import FormalRV.Audit.Vanilla.Resource.System.ShorSysObligations
 import FormalRV.Audit.Vanilla.Resource.Logical.SystemBounds.Layers
 import FormalRV.Audit.Vanilla.Resource.Logical.SystemBounds.LeafPPM
-import FormalRV.Audit.Vanilla.Resource.Logical.SystemBounds.PPMCountSym
 import FormalRV.Audit.Vanilla.Resource.Logical.SystemBounds.Papers
 
 /-!

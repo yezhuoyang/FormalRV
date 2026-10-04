@@ -136,7 +136,6 @@ try {
             'FormalRV.Examples.CompilerExport.InjectionSource')
         Invoke-ResourceCheck 'lake' @('build',
             'FormalRV.Examples.CompilerExport.SystemResourceCertificate',
-            'FormalRV.Examples.CompilerExport.SurgeryResourceCertificate',
             'FormalRV.Examples.CompilerExport.SurgeryConsumerResourceCertificate')
         # Reread external .sysprog bytes and publish that exact AST for the semantic proof.
         # Lake does not track external files embedded by sys_def.

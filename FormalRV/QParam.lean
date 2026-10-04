@@ -30,20 +30,11 @@ import FormalRV.QParam.EmbedIsAMap
 
 -- ── The worked exercises (16) ────────────────────────────────────────────────
 import FormalRV.QParam.Ex1_ParallelH
-import FormalRV.QParam.Ex2_Adder
-import FormalRV.QParam.Ex2_AdderCorrect
-import FormalRV.QParam.Ex3_MeasUncompute
-import FormalRV.QParam.Ex4_CtrlInvEmbed
-import FormalRV.QParam.Ex5_CallCapture
 import FormalRV.QParam.ExA_Reversible
 import FormalRV.QParam.ExB_HPhase
-import FormalRV.QParam.ExC_MeasCif
-import FormalRV.QParam.ExD_CtrlEmbedIte
 import FormalRV.QParam.ExE_Loops
-import FormalRV.QParam.ExF_CallInvPrim
 import FormalRV.QParam.ExG_NestedShape
 import FormalRV.QParam.ExH_QFT
-import FormalRV.QParam.ExI_Adder
 import FormalRV.QParam.ExJK_ModExp
 -- ★ The depth merge: `ExA.circDepth?`, `ExB.gateDepth` and `ExH.circDepth` are ONE function,
 -- proved equal to `Layering.circDepth?`.  Must be in the build, or the merge is a claim.

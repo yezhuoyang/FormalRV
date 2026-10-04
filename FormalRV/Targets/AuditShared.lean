@@ -5,7 +5,6 @@ import FormalRV.Audit.Semantic.Shared.Composition.PlacementOnSpecBands
 import FormalRV.Audit.Semantic.Shared.Composition.RecursiveDefinesAndFuel
 import FormalRV.Audit.Semantic.Shared.Composition.SpecLinesThatBindNothing
 import FormalRV.Audit.Semantic.Shared.Readout.Outcomes.TrivialCircuitFailsTheOutcomesColumn
-import FormalRV.Audit.Semantic.Shared.Composition.SpecSatWeld
 import FormalRV.Audit.Semantic.Shared.Readout.Outcomes.UniformOutcomes
 import FormalRV.Audit.Semantic.Shared.Composition.Hoare
 

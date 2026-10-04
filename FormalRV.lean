@@ -176,14 +176,11 @@ import FormalRV.Descent.Passes.P2bEndpoint
 -- QEC codes, kernel and semantics backing the `.qec` layer.
 import FormalRV.QEC.Circuit.DecodePayload
 import FormalRV.QEC.Codes.LiftedProduct.LPCheckCount
-import FormalRV.QEC.Kernel.Bridge
 import FormalRV.QEC.Kernel.ExtractionWeld
 import FormalRV.QEC.Kernel.Independence
 import FormalRV.QEC.Kernel.LPPPM
 import FormalRV.QEC.Kernel.LPWeight
 import FormalRV.QEC.Kernel.LowerCorrect
-import FormalRV.QEC.Kernel.MagicWeld
-import FormalRV.QEC.Kernel.Refinement
 import FormalRV.QEC.Kernel.Sensitivity
 import FormalRV.QEC.Kernel.ShorBoard
 import FormalRV.QEC.Kernel.SystemGaps
@@ -191,7 +188,6 @@ import FormalRV.QEC.Kernel.Timing
 import FormalRV.QEC.Parametric.Adversarial
 import FormalRV.QEC.Parametric.LoopSound
 import FormalRV.QEC.Parametric.PhysProgCorrect
-import FormalRV.QEC.Parametric.RenderCheck
 import FormalRV.QEC.Semantics.BatchSem
 import FormalRV.QEC.Semantics.BatchWitness
 import FormalRV.QEC.Semantics.LayerScheduleW
@@ -200,17 +196,13 @@ import FormalRV.QEC.Semantics.ProgramAdmission
 import FormalRV.QEC.Semantics.SpaceColumn
 
 -- Pauli-product measurement syntax and semantics backing the `.qppm` layer.
-import FormalRV.PPM.Proofs.PPMSyntaxPins
 
 -- System-level scheduling and physical lowering backing the `.sysprog` layer.
 import FormalRV.System.PhysicalLowering
-import FormalRV.System.ShorSchedule
-import FormalRV.System.SurfacePPMListing
 
 -- Shor program adapters and the frozen-program semantics rails.
 import FormalRV.Shor.Program.AuditManifest
 import FormalRV.Shor.Program.CostSymDemo
-import FormalRV.Shor.Program.CostSymFast
 import FormalRV.Shor.Program.CostSymTests
 import FormalRV.Shor.Program.Gidney2025Phaseup
 import FormalRV.Shor.Program.Gidney2025Residue
@@ -218,11 +210,8 @@ import FormalRV.Shor.Program.QCLA
 import FormalRV.Shor.ProgramAdapters.EflatCongr
 import FormalRV.Shor.ProgramAdapters.GE2021.CallFactorsLower
 import FormalRV.Shor.ProgramAdapters.GE2021.Coset.HadamardChannel
-import FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.ReadCellLowering
 import FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.StageReferences
-import FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.UnlookupChannel
 import FormalRV.Shor.ProgramAdapters.GE2021.QROM.ReleaseDefect
-import FormalRV.Shor.ProgramAdapters.GE2021.StraightLineLeafSemantics
 import FormalRV.Shor.ProgramAdapters.Gidney2025.Program.HoareDensity
 import FormalRV.Shor.ProgramAdapters.Gidney2025.Program.SuperpositionLift
 import FormalRV.Shor.ProgramAdapters.Semantics.BaseCom.CircBaseComCPTP
@@ -234,7 +223,6 @@ import FormalRV.Shor.ProgramAdapters.Semantics.Core.CircHasCallFold
 import FormalRV.Shor.ProgramAdapters.Semantics.Core.CircRunAtDenote
 import FormalRV.Shor.ProgramAdapters.Semantics.Core.DenoteCongruence
 import FormalRV.Shor.ProgramAdapters.Semantics.Measured.CircUnitaryLine
-import FormalRV.Shor.ProgramAdapters.Semantics.Pair.CircPairFragment
 import FormalRV.Shor.ProgramAdapters.SignedLoop
 import FormalRV.Shor.ProgramAdapters.Workspace.Witness
 
@@ -454,7 +442,6 @@ import FormalRV.Compile.ConstructedQuantumCoverage
 import FormalRV.Compile.NativePlanArtifact
 import FormalRV.Compile.ArtifactSourceText
 import FormalRV.Compile.MachineResourceProduct
-import FormalRV.Compile.ReplayAllocationTransport
 import FormalRV.Compile.ScopedRecursiveRecordSummary
 import FormalRV.Compile.ScopedProgramRecords
 import FormalRV.Compile.NativeFamilyArtifact

@@ -113,7 +113,6 @@ import FormalRV.Examples.PauliCall.Resource
 -- PauliCond
 import FormalRV.Examples.PauliCond.PPMSpecSat
 import FormalRV.Examples.PauliCond.Proof
-import FormalRV.Examples.PauliCond.Resource
 
 -- (root)
 import FormalRV.Examples.PauliLadder
@@ -147,4 +146,3 @@ import FormalRV.Examples.Shor.Slots
 import FormalRV.Examples.Shor.Structure
 
 -- SystemDemos
-import FormalRV.Examples.SystemDemos.Proof

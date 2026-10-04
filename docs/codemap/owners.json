@@ -131,5 +131,12 @@
   "rule": "scratch in use: keep",
   "paths": "compiler/_scratch/g25-qec-validate-20261003/**",
   "since": "2026-10-03"
+ },
+ {
+  "session": "formalrv-46",
+  "lane": ".prog -> .qppm compiler formalization",
+  "rule": "fixing broken module (2026-10-03)",
+  "paths": "FormalRV/Examples/DJ/ArtifactIsTheCompilation.lean, FormalRV/Examples/Grover/ArtifactIsTheCompilation.lean, FormalRV/QParamSpec/ParserCheck.lean, FormalRV/Descent/CallInv.lean, FormalRV/QParamSpec/Show.lean, FormalRV/QParamSpec/QParamParser.lean, FormalRV/Arithmetic/Corpus/CorpusArithModMult.lean, FormalRV/Arithmetic/Corpus/CorpusArithResourceSmall.lean, FormalRV/Shor/ProgramAdapters/Semantics/Core/CircSubst.lean, FormalRV/Shor/ProgramAdapters/Semantics/BaseCom/CircBaseComCongr.lean",
+  "since": "2026-10-03"
  }
 ]
