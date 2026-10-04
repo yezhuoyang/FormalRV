@@ -847,14 +847,42 @@ let binder_counter = ref 0
 let fresh_binder () = incr binder_counter; Printf.sprintf "rv_l3_%d" !binder_counter
 
 (* `len * |lo - at|` is zero: the band starts at `at` or is empty. *)
+(* A valuation that separates two indices refutes their identity, so the prover need not be
+   asked (it proves only identities true at every valuation; L3 asks it with no facts).  Two
+   fixed valuations, each variable a value in 1..997 drawn from its name; an index that reads
+   a table, divides by zero there or overflows is not evaluated. *)
+let refuted (test : (idx -> int) -> bool) (es : idx list) : bool =
+  let rec tables (e : idx) = match e with
+    | Arr _ | TableMax _ | IfLt _ | RecBand _ -> true
+    | Lit _ | Var _ -> false
+    | Add (a, b) | Sub (a, b) | Mul (a, b) | Div (a, b) | Mod (a, b) | Pow (a, b) -> tables a || tables b
+    | Sum (_, n, b) -> tables n || tables b
+    | _ -> true in
+  not (List.exists tables es) &&
+  List.exists (fun seed ->
+    let env x = 1 + Hashtbl.hash (x, seed) mod 997 in
+    try test (Sysc_prove.eval_bounded env) with _ -> false) [ 1; 2 ]
+
 let starts_at (b : rband) (at : idx) : bool =
-  Sysc_prove.equal b.lo at
+  (* refuted at a valuation where b starts elsewhere and is not empty *)
+  not (refuted (fun ev -> ev b.lo <> ev at && (match fold b.len with Lit _ -> true | l -> ev l <> 0)) [ b.lo; at; b.len ]) &&
+  (Sysc_prove.equal b.lo at
   || (match fold b.len with Lit _ -> false | _ ->
-        Sysc_prove.equal (Mul (b.len, Add (Sub (b.lo, at), Sub (at, b.lo)))) (Lit 0))
+        Sysc_prove.equal (Mul (b.len, Add (Sub (b.lo, at), Sub (at, b.lo)))) (Lit 0)))
 
 let canon (e : idx) : string = Sysc_lin.canon_key (fold e)
 
 (* Match the decode items of a scope against its write items; what is left of each. *)
+(* SYSC_PROFILE=1: time inside L3's matching, by step (printed after the check) *)
+let l3_clock : (string, float) Hashtbl.t = Hashtbl.create 8
+let l3t (what : string) (f : unit -> 'a) : 'a =
+  if Sys.getenv_opt "SYSC_PROFILE" <> Some "1" then f () else begin
+    let t0 = Unix.gettimeofday () in
+    let r = f () in
+    Hashtbl.replace l3_clock what (Unix.gettimeofday () -. t0 +. Option.value ~default:0.0 (Hashtbl.find_opt l3_clock what));
+    r
+  end
+
 let rec cancel (st : records) (unit_name : string) (ws : ritem list) (rs : ritem list) : ritem list * ritem list =
   if rs = [] then (ws, rs) else begin
     let pool = Array.of_list ws in
@@ -869,7 +897,7 @@ let rec cancel (st : records) (unit_name : string) (ws : ritem list) (rs : ritem
     let symbolic = List.filter (fun i -> match pool.(i) with
       | RB b -> (match fold b.len with Lit _ -> false | _ -> true) | RF _ -> false)
       (List.init (Array.length pool) Fun.id) in
-    let order (d : rband) (w : rband) =
+    let order (d : rband) (w : rband) = l3t "order" @@ fun () ->
       match d.time, w.time with
       | Some start, Some ready
         when Sysc_prove.geq start ready
@@ -892,32 +920,47 @@ let rec cancel (st : records) (unit_name : string) (ws : ritem list) (rs : ritem
     let read_used = Array.make (Array.length reads) false in
     (* a base equal to `at` in another form (canonical keys of large expressions differ with
        their nesting): proved equal, tried only when the canonical lookup finds nothing *)
-    let proved_at (b : rband) (at : idx) = Sysc_prove.equal b.lo at in
+    let eq_memo : (idx * idx, bool) Hashtbl.t = Hashtbl.create 64 in
+    let proved_at (b : rband) (at : idx) =
+      match Hashtbl.find_opt eq_memo (b.lo, at) with
+      | Some r -> r
+      | None ->
+          let r = not (refuted (fun ev -> ev b.lo <> ev at) [ b.lo; at ]) && Sysc_prove.equal b.lo at in
+          Hashtbl.replace eq_memo (b.lo, at) r; r in
+    let read_canon = Array.map (function RB b -> canon b.lo | RF _ -> "") reads in
+    (* `starts_at` (one or two prover equalities) once per band and position *)
+    let starts_memo : (idx * idx * idx, bool) Hashtbl.t = Hashtbl.create 64 in
+    let starts_at (b : rband) (at : idx) =
+      match Hashtbl.find_opt starts_memo (b.lo, b.len, at) with
+      | Some r -> r
+      | None -> let r = starts_at b at in Hashtbl.replace starts_memo (b.lo, b.len, at) r; r in
     let next_read (reg : string) (at : idx) : int option =
       let found = ref None in
+      let ca = canon at in
+      l3t "next_read canon" (fun () ->
       Array.iteri (fun i r -> if !found = None && not read_used.(i) then match r with
-        | RB b when b.reg = reg && (canon b.lo = canon at || starts_at b at) -> found := Some i
-        | _ -> ()) reads;
-      if !found = None then
+        | RB b when b.reg = reg && (read_canon.(i) = ca || starts_at b at) -> found := Some i
+        | _ -> ()) reads);
+      if !found = None then l3t "next_read proved" (fun () ->
         Array.iteri (fun i r -> if !found = None && not read_used.(i) then match r with
           | RB b when b.reg = reg && proved_at b at -> found := Some i
-          | _ -> ()) reads;
+          | _ -> ()) reads);
       !found in
-    let next_write (reg : string) (at : idx) : int option =
-      match List.find_opt (fun i -> not used.(i))
-              (Option.value ~default:[] (Hashtbl.find_opt index (reg, canon at))) with
+    let next_write (reg : string) (at : idx) : int option = l3t "next_write" @@ fun () ->
+      match l3t "nw index" (fun () -> List.find_opt (fun i -> not used.(i))
+              (Option.value ~default:[] (Hashtbl.find_opt index (reg, canon at)))) with
       | Some i -> Some i
       | None ->
-          match List.find_opt (fun i -> not used.(i) && (match pool.(i) with
-              | RB b -> b.reg = reg && starts_at b at | RF _ -> false)) symbolic with
+          match l3t "nw symbolic" (fun () -> List.find_opt (fun i -> not used.(i) && (match pool.(i) with
+              | RB b -> b.reg = reg && starts_at b at | RF _ -> false)) symbolic) with
           | Some i -> Some i
-          | None -> List.find_opt (fun i -> not used.(i) && (match pool.(i) with
-              | RB b -> b.reg = reg && proved_at b at | RF _ -> false)) (List.init (Array.length pool) Fun.id) in
+          | None -> l3t "nw proved" (fun () -> List.find_opt (fun i -> not used.(i) && (match pool.(i) with
+              | RB b -> b.reg = reg && proved_at b at | RF _ -> false)) (List.init (Array.length pool) Fun.id)) in
     let tile (self : int) (d : rband) : bool =
       let taken = ref [] and joined = ref [ self ] in
       read_used.(self) <- true;
       let rec step r_end w_end fuel =
-        if canon r_end = canon w_end || Sysc_prove.equal r_end w_end then true
+        if l3t "step equal" (fun () -> canon r_end = canon w_end || Sysc_prove.equal r_end w_end) then true
         else if fuel = 0 then false
         else begin
           let write () = match next_write d.reg w_end with
@@ -931,7 +974,7 @@ let rec cancel (st : records) (unit_name : string) (ws : ritem list) (rs : ritem
                 (match reads.(j) with RB b -> Some (fold (Add (r_end, b.len)), w_end) | RF _ -> None)
             | None -> None in
           (* the chain that is behind is extended; the writes when that is not known *)
-          let next = if Sysc_prove.geq w_end r_end
+          let next = if l3t "step geq" (fun () -> Sysc_prove.geq w_end r_end)
             then (match read () with Some x -> Some x | None -> write ())
             else (match write () with Some x -> Some x | None -> read ()) in
           match next with
@@ -1241,6 +1284,8 @@ let records ?only ~(machine : M.t) (f : S.sys_file) : records =
     let fused = l3t "fuse_families" (fun () -> fuse_families (List.rev !ws)) in
     l3t "cancel" (fun () -> cancel !cur name fused (List.rev !rs)) in
   List.iter (fun (g : S.gadget) -> if selected only g.S.gname then ignore (unit_ g)) f.S.gadgets;
+  if Sys.getenv_opt "SYSC_PROFILE" = Some "1" then
+    Hashtbl.iter (fun k v -> Printf.eprintf "[sysc]   L3 step %-20s %8.2f s\n%!" k v) l3_clock;
   if selected only "program" then begin
     let w, r = prof "L3" "program" (fun () -> attempt "program" f.S.body) in
     List.iter (fun i -> st.untiled <- ("program: " ^ item_text i) :: st.untiled) r;
