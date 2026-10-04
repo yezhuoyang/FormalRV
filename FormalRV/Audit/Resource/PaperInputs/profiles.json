@@ -73,8 +73,8 @@
         "FormalRV/Audit/Resource/PaperInputs/components/CainXu2026Codes/BB18/extraction.qec",
         "FormalRV/Audit/Resource/PaperInputs/components/CainXu2026Surface7/one.qec"
       ],
-      "legacy_qec": "FormalRV/Audit/CainXu2026/CainXu2026.qec",
-      "legacy_sysprog": "FormalRV/Audit/CainXu2026/CainXu2026.sysprog",
+      "legacy_qec": "FormalRV/Audit/CainXu2026/80_CainXu2026.qec",
+      "legacy_sysprog": "FormalRV/Audit/CainXu2026/80_CainXu2026.sysprog",
       "blockers": [
         "Heterogeneous code families and their surgery implementations must be lowered without substitution by a single surface code",
         "Five factory blocks are not five independent factory jobs",
@@ -119,8 +119,8 @@
         "duration_status": "8 * 15 * 2 reference stabilizer periods"
       },
       "qec_candidates": [],
-      "legacy_qec": "FormalRV/Audit/CainXu2026/CainXu2026.qec",
-      "legacy_sysprog": "FormalRV/Audit/CainXu2026/CainXu2026.sysprog",
+      "legacy_qec": "FormalRV/Audit/CainXu2026/80_CainXu2026.qec",
+      "legacy_sysprog": "FormalRV/Audit/CainXu2026/80_CainXu2026.sysprog",
       "blockers": [
         "Paper does not specify concrete blocks for this rate-based architecture; select and check an explicit realization",
         "P=1160 is logical CCZ parallelism, not max_parallel_gates or decoders",
@@ -196,8 +196,8 @@
       "qec_candidates": [
         "FormalRV/Audit/Resource/PaperInputs/components/Gidney2025Surface25/one.qec"
       ],
-      "legacy_qec": "FormalRV/Audit/Gidney2025/Gidney2025.qec",
-      "legacy_sysprog": "FormalRV/Audit/Gidney2025/Gidney2025.sysprog",
+      "legacy_qec": "FormalRV/Audit/Gidney2025/70_Gidney2025.qec",
+      "legacy_sysprog": "FormalRV/Audit/Gidney2025/70_Gidney2025.sysprog",
       "blockers": [
         "Cold-storage extraction, streaming and shared yoke workspace require explicit protocols",
         "One million / one week is an estimated factoring cost with retries, not a deterministic single-shot runtime theorem"
@@ -257,8 +257,8 @@
       "qec_candidates": [
         "FormalRV/Audit/Resource/PaperInputs/GE2021/program.qec"
       ],
-      "legacy_qec": "FormalRV/Audit/GidneyEkera2021/GE2021.qec",
-      "legacy_sysprog": "FormalRV/Audit/GidneyEkera2021/GE2021.sysprog",
+      "legacy_qec": "FormalRV/Audit/GidneyEkera2021/60_GE2021.qec",
+      "legacy_sysprog": "FormalRV/Audit/GidneyEkera2021/60_GE2021.sysprog",
       "blockers": [
         "Factory count, layout and physical footprint must come from the estimator at the selected parameters",
         "The illustrative distance-17 factory differs from the optimized distance-15 factory",
