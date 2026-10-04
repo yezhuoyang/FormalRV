@@ -423,8 +423,31 @@ and compile_shared ~maintain ~keep_ir ~opts ~listing_checks ~(machine : Sysc_mac
   let asc_kept = ref [] in
   (* K6 below checks C6's dependences too, with the operations' durations on this machine *)
   Sysc_keep.c6_durations := Some (Sysc_keep.durations_of machine);
+  (* SYSC_P6_ONLY=unit (development): P6 of that unit and its callees only, then exit; a
+     profile harness for one unit without the hours of the others *)
+  let p6_only = match Sys.getenv_opt "SYSC_P6_ONLY" with
+    | None -> None
+    | Some target ->
+        let by_name = Hashtbl.create 64 in
+        Array.iter (fun (u : unit_) -> Hashtbl.replace by_name u.uname u) units;
+        let need = Hashtbl.create 16 in
+        let rec calls (p : prog) = match p with
+          | Call (n, _) -> visit n
+          | Seq (a, b) -> calls a; calls b
+          | For (_, _, _, b) | Guard (_, b) -> calls b
+          | Cases (_, arms) -> List.iter (fun (_, b) -> calls b) arms
+          | _ -> ()
+        and visit n =
+          if not (Hashtbl.mem need n) then begin
+            Hashtbl.replace need n ();
+            match Hashtbl.find_opt by_name n with Some u -> calls u.ubody | None -> ()
+          end in
+        visit target; Some (target, need) in
   let scheduled = timed "P6 schedule" (fun () ->
     Array.to_list (Array.mapi (fun i u ->
+     match p6_only with
+     | Some (_, need) when not (Hashtbl.mem need u.uname) -> ({ u with ubody = Skip }, (Sys_ast.Skip, Lit 0))
+     | _ ->
      units.(i) <- { u with ubody = Skip };
      if keep_asc then asc_kept := u :: !asc_kept;
      if Sysc_expand.is_derived_helper u.uname then begin
@@ -447,6 +470,10 @@ and compile_shared ~maintain ~keep_ir ~opts ~listing_checks ~(machine : Sysc_mac
           let r = Sysc_schedule.unit_ ctx ~budget:(budget u) u in
           keep "K6 (P6 keeps the operations)" (fun () ->
             Sysc_keep.k6 ~recursive:(Hashtbl.mem Sysc_alloc.recursions) u.uname u.ubody (fst r));
+          (match p6_only with
+           | Some (target, _) when target = u.uname ->
+               Printf.eprintf "[sysc] SYSC_P6_ONLY: %s scheduled; stopping%!" target; exit 0
+           | _ -> ());
           r)))) units)) in
   (* C6: a literal span within the authored literal runtime.  The scheduler does not search
      for a schedule under that bound; an overrun is refused here, not left to the VM. *)
