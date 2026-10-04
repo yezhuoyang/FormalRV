@@ -83,4 +83,89 @@ theorem span_link (q : Spans.Prog) (span : ℕ) (tr : List (Exec α C))
   have hm : x.ev.fin ∈ Spans.ends q := hends ▸ List.mem_map_of_mem hx
   exact Spans.within_span q span hok hb _ hm
 
+/-! ## A unit of a listing at one point, and its two projections
+
+`Unit` is a listing unit at one parameter point (guards resolved, loop trip counts and periods
+evaluated): operations at their start times with their durations, sequences, loops of `n`
+trips every `per`, guards.  `trace` is its execution, as the VMs replay it.  `toKeep` and
+`toSpans` are what K6/L2 and C6 spans read of it.  `kinds_eq` and `ends_eq` are two of the
+links `resource_sound` takes as hypotheses, here proved for every unit: they no longer rest on
+the OCaml once the listing is read as a `Unit`. -/
+
+/-- A listing unit at one point. -/
+inductive Unit (α : Type) where
+  | op (a : α) (t d : ℕ)
+  | seq (a b : Unit α)
+  | loop (n per : ℕ) (body : Unit α)
+  | guard (taken : Bool) (body : Unit α)
+
+/-- Its execution: each operation instance with its start and duration. -/
+def trace : Unit α → List (α × ℕ × ℕ)
+  | .op a t d => [(a, t, d)]
+  | .seq a b => trace a ++ trace b
+  | .loop n per b => (List.range n).flatMap (fun k => (trace b).map (fun x => (x.1, x.2.1 + k * per, x.2.2)))
+  | .guard t b => if t then trace b else []
+
+/-- What K6 and L2 read: the operations, sequences, loops and guards. -/
+def toKeep : Unit α → Keep.Prog α
+  | .op a _ _ => .op a
+  | .seq a b => .seq [toKeep a, toKeep b]
+  | .loop n _ b => .loop n (toKeep b)
+  | .guard t b => .guard t (toKeep b)
+
+/-- What C6 spans reads: the times. -/
+def toSpans : Unit α → Spans.Prog
+  | .op _ t d => .op t d
+  | .seq a b => .seq (toSpans a) (toSpans b)
+  | .loop n per b => .loop n per (toSpans b)
+  | .guard t b => if t then toSpans b else .skip
+
+theorem kinds_eq : (u : Unit α) → (trace u).map (·.1) = Keep.run (toKeep u)
+  | .op a t d => by simp [trace, toKeep, Keep.run]
+  | .seq a b => by
+      simp only [trace, toKeep, List.map_append, kinds_eq a, kinds_eq b, Keep.run, Keep.runs, List.append_nil]
+  | .loop n per b => by
+      simp only [trace, toKeep, Keep.run, List.map_flatMap, List.map_map]
+      have h : (fun k => List.map ((·.1) ∘ fun (x : α × ℕ × ℕ) => (x.1, x.2.1 + k * per, x.2.2)) (trace b))
+          = fun _ => Keep.run (toKeep b) := by
+        funext k; rw [← kinds_eq b]; rfl
+      rw [h]
+      induction n with
+      | zero => simp
+      | succ n ih => rw [List.range_succ, List.flatMap_append, ih, List.replicate_succ']; simp
+  | .guard t b => by cases t <;> simp [trace, toKeep, Keep.run, kinds_eq b]
+
+theorem ends_eq : (u : Unit α) → (trace u).map (fun x => x.2.1 + x.2.2) = Spans.ends (toSpans u)
+  | .op a t d => by simp [trace, toSpans, Spans.ends]
+  | .seq a b => by simp only [trace, toSpans, Spans.ends, List.map_append, ends_eq a, ends_eq b]
+  | .loop n per b => by
+      simp only [trace, toSpans, Spans.ends, List.map_flatMap, List.map_map]
+      congr 1; funext k
+      rw [← ends_eq b, List.map_map]
+      congr 1; funext x; simp only [Function.comp]; omega
+  | .guard t b => by cases t <;> simp [trace, toSpans, Spans.ends, ends_eq b]
+
+/-- `resource_sound` for a unit read as a `Unit`: the kinds link and the span link are
+theorems; what remains a hypothesis is the timing and cells of each instance for C6
+dependences (`evOf`) and the ancilla bands for C5. -/
+theorem unit_resource_sound (A : Keep.Prog α) (u : Unit α) (demand : (α → Bool) → ℕ)
+    (keys : List (α → Bool)) (span : ℕ) (evOf : α × ℕ × ℕ → Order.Ev C)
+    (hkeep : Keep.Keeps A (toKeep u))
+    (hdemand : ∀ key ∈ keys, demand key ≤ Census.census key (toKeep u))
+    (hspans : Spans.Ok (toSpans u)) (hbound : Spans.bound (toSpans u) ≤ span)
+    (horder : Order.Check (fun _ => (0, 0)) ((trace u).map evOf)) :
+    (∀ key ∈ keys, demand key ≤ (Keep.run A).countP key ∧ demand key ≤ ((trace u).map (·.1)).countP key)
+    ∧ ((trace u).map evOf).Pairwise (fun a b => Order.Dep a b → a.fin ≤ b.start)
+    ∧ (∀ x ∈ trace u, x.2.1 + x.2.2 ≤ span) := by
+  refine ⟨fun key hk => ?_, Order.check_sound _ horder, fun x hx => ?_⟩
+  · have h1 := hdemand key hk
+    have hA : Census.census key (toKeep u) = (Keep.run A).countP key := by
+      rw [← Census.census_keeps key hkeep, Census.census_eq]
+    have hL : Census.census key (toKeep u) = ((trace u).map (·.1)).countP key := by
+      rw [kinds_eq, Census.census_eq]
+    exact ⟨hA ▸ h1, hL ▸ h1⟩
+  · have hm : x.2.1 + x.2.2 ∈ Spans.ends (toSpans u) := by
+      rw [← ends_eq]; exact List.mem_map_of_mem hx
+    exact Spans.within_span _ span hspans hbound _ hm
+
 end FormalRV.Compile.SysPasses.Chain
