@@ -1599,6 +1599,7 @@ let c6_span ~(dur : S.op -> int) ~(span_of : string -> idx list -> idx option)
                   Fun.protect ~finally:(fun () -> ctx := saved) (fun () ->
                     let per = fold (Add (base, per)) in
                     List.iter (fun e ->
+                      k6_where := Printf.sprintf "spans %s: a trip of the loop over %s" name v;
                       let ok = holds (fun () -> Sysc_prove.geq ~ctx:!ctx per e)
                         (* an end that never decreases in the loop index is at most its value at
                            the last trip, `hi - 1` (the context holds `lo <= v < hi`) *)
@@ -1661,6 +1662,7 @@ let c6_span ~(dur : S.op -> int) ~(span_of : string -> idx list -> idx option)
                every other within it; an end of a group whose largest is not proved is compared
                on its own, as before *)
             let ends = List.map read l in
+            k6_where := Printf.sprintf "spans %s: %d ends against the span" name (List.length ends);
             let groups = Hashtbl.create 16 and order = ref [] in
             List.iter (fun e ->
               let terms, c = exact_of e in
