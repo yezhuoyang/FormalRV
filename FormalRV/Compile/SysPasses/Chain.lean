@@ -88,7 +88,8 @@ theorem span_link (q : Spans.Prog) (span : ℕ) (tr : List (Exec α C))
 `Unit` is a listing unit at one parameter point (guards resolved, loop trip counts and periods
 evaluated): operations at their start times with their durations, sequences, loops of `n`
 trips every `per`, guards.  `trace` is its execution, as the VMs replay it.  `toKeep` and
-`toSpans` are what K6/L2 and C6 spans read of it.  `kinds_eq` and `ends_eq` are two of the
+`toSpans` are what K6/L2 and C6 spans read of it; `ends` is when every operation of the full
+execution ends, the callees' operations included.  `kinds_eq` and `ends_eq` are two of the
 links `resource_sound` takes as hypotheses, here proved for every unit: they no longer rest on
 the OCaml once the listing is read as a `Unit`. -/
 
@@ -98,13 +99,31 @@ inductive Unit (α : Type) where
   | seq (a b : Unit α)
   | loop (n per : ℕ) (body : Unit α)
   | guard (taken : Bool) (body : Unit α)
+  /-- a loop with a declared trip clock: trip `k` starts at the sum of the steps before it -/
+  | clocked (n : ℕ) (step : ℕ → ℕ) (body : Unit α)
+  /-- a call: one operation of the caller (kind `a`) at `t`, charged the span `s`; the callee
+      runs from `t` -/
+  | call (a : α) (t s : ℕ) (callee : Unit α)
 
-/-- Its execution: each operation instance with its start and duration. -/
+/-- Its own execution (what K6 and L2 count): each operation instance with its start and
+duration; a call is one instance, of its span. -/
 def trace : Unit α → List (α × ℕ × ℕ)
   | .op a t d => [(a, t, d)]
   | .seq a b => trace a ++ trace b
   | .loop n per b => (List.range n).flatMap (fun k => (trace b).map (fun x => (x.1, x.2.1 + k * per, x.2.2)))
   | .guard t b => if t then trace b else []
+  | .clocked n step b =>
+      (List.range n).flatMap (fun k => (trace b).map (fun x => (x.1, x.2.1 + ∑ j ∈ Finset.range k, step j, x.2.2)))
+  | .call a t s _ => [(a, t, s)]
+
+/-- When every operation of the full execution ends (the callees' operations included). -/
+def ends : Unit α → List ℕ
+  | .op _ t d => [t + d]
+  | .seq a b => ends a ++ ends b
+  | .loop n per b => (List.range n).flatMap (fun k => (ends b).map (· + k * per))
+  | .guard t b => if t then ends b else []
+  | .clocked n step b => (List.range n).flatMap (fun k => (ends b).map (· + ∑ j ∈ Finset.range k, step j))
+  | .call _ t _ q => (ends q).map (t + ·)
 
 /-- What K6 and L2 read: the operations, sequences, loops and guards. -/
 def toKeep : Unit α → Keep.Prog α
@@ -112,6 +131,8 @@ def toKeep : Unit α → Keep.Prog α
   | .seq a b => .seq [toKeep a, toKeep b]
   | .loop n _ b => .loop n (toKeep b)
   | .guard t b => .guard t (toKeep b)
+  | .clocked n _ b => .loop n (toKeep b)
+  | .call a _ _ _ => .op a
 
 /-- What C6 spans reads: the times. -/
 def toSpans : Unit α → Spans.Prog
@@ -119,6 +140,8 @@ def toSpans : Unit α → Spans.Prog
   | .seq a b => .seq (toSpans a) (toSpans b)
   | .loop n per b => .loop n per (toSpans b)
   | .guard t b => if t then toSpans b else .skip
+  | .clocked n step b => .clocked n step (fun _ => toSpans b)
+  | .call _ t s q => .call t s (toSpans q)
 
 theorem kinds_eq : (u : Unit α) → (trace u).map (·.1) = Keep.run (toKeep u)
   | .op a t d => by simp [trace, toKeep, Keep.run]
@@ -134,16 +157,52 @@ theorem kinds_eq : (u : Unit α) → (trace u).map (·.1) = Keep.run (toKeep u)
       | zero => simp
       | succ n ih => rw [List.range_succ, List.flatMap_append, ih, List.replicate_succ']; simp
   | .guard t b => by cases t <;> simp [trace, toKeep, Keep.run, kinds_eq b]
+  | .clocked n step b => by
+      simp only [trace, toKeep, Keep.run, List.map_flatMap, List.map_map]
+      have h : (fun k => List.map ((·.1) ∘ fun (x : α × ℕ × ℕ) => (x.1, x.2.1 + ∑ j ∈ Finset.range k, step j, x.2.2)) (trace b))
+          = fun _ => Keep.run (toKeep b) := by
+        funext k; rw [← kinds_eq b]; rfl
+      rw [h]
+      induction n with
+      | zero => simp
+      | succ n ih => rw [List.range_succ, List.flatMap_append, ih, List.replicate_succ']; simp
+  | .call a t s q => by simp [trace, toKeep, Keep.run]
 
-theorem ends_eq : (u : Unit α) → (trace u).map (fun x => x.2.1 + x.2.2) = Spans.ends (toSpans u)
-  | .op a t d => by simp [trace, toSpans, Spans.ends]
-  | .seq a b => by simp only [trace, toSpans, Spans.ends, List.map_append, ends_eq a, ends_eq b]
-  | .loop n per b => by
-      simp only [trace, toSpans, Spans.ends, List.map_flatMap, List.map_map]
+theorem ends_eq : (u : Unit α) → ends u = Spans.ends (toSpans u)
+  | .op a t d => by simp [ends, toSpans, Spans.ends]
+  | .seq a b => by simp only [ends, toSpans, Spans.ends, ends_eq a, ends_eq b]
+  | .loop n per b => by simp only [ends, toSpans, Spans.ends, ends_eq b]
+  | .guard t b => by cases t <;> simp [ends, toSpans, Spans.ends, ends_eq b]
+  | .clocked n step b => by simp only [ends, toSpans, Spans.ends, ends_eq b]
+  | .call a t s q => by simp only [ends, toSpans, Spans.ends, ends_eq q]
+
+/-- Without calls, the full ends are the own trace's ends. -/
+def noCalls : Unit α → Bool
+  | .op _ _ _ => true
+  | .seq a b => noCalls a && noCalls b
+  | .loop _ _ b | .guard _ b | .clocked _ _ b => noCalls b
+  | .call _ _ _ _ => false
+
+theorem trace_ends : (u : Unit α) → noCalls u = true → (trace u).map (fun x => x.2.1 + x.2.2) = ends u
+  | .op a t d, _ => by simp [trace, ends]
+  | .seq a b, h => by
+      simp only [noCalls, Bool.and_eq_true] at h
+      simp only [trace, ends, List.map_append, trace_ends a h.1, trace_ends b h.2]
+  | .loop n per b, h => by
+      simp only [noCalls] at h
+      simp only [trace, ends, List.map_flatMap, List.map_map]
       congr 1; funext k
-      rw [← ends_eq b, List.map_map]
+      rw [← trace_ends b h, List.map_map]
       congr 1; funext x; simp only [Function.comp]; omega
-  | .guard t b => by cases t <;> simp [trace, toSpans, Spans.ends, ends_eq b]
+  | .guard t b, h => by
+      simp only [noCalls] at h
+      cases t <;> simp [trace, ends, trace_ends b h]
+  | .clocked n step b, h => by
+      simp only [noCalls] at h
+      simp only [trace, ends, List.map_flatMap, List.map_map]
+      congr 1; funext k
+      rw [← trace_ends b h, List.map_map]
+      congr 1; funext x; simp only [Function.comp]; omega
 
 /-- `resource_sound` for a unit read as a `Unit`: the kinds link and the span link are
 theorems; what remains a hypothesis is the timing and cells of each instance for C6
@@ -156,7 +215,7 @@ theorem unit_resource_sound (A : Keep.Prog α) (u : Unit α) (demand : (α → B
     (horder : Order.Check (fun _ => (0, 0)) ((trace u).map evOf)) :
     (∀ key ∈ keys, demand key ≤ (Keep.run A).countP key ∧ demand key ≤ ((trace u).map (·.1)).countP key)
     ∧ ((trace u).map evOf).Pairwise (fun a b => Order.Dep a b → a.fin ≤ b.start)
-    ∧ (∀ x ∈ trace u, x.2.1 + x.2.2 ≤ span) := by
+    ∧ (∀ e ∈ ends u, e ≤ span) := by
   refine ⟨fun key hk => ?_, Order.check_sound _ horder, fun x hx => ?_⟩
   · have h1 := hdemand key hk
     have hA : Census.census key (toKeep u) = (Keep.run A).countP key := by
@@ -164,8 +223,7 @@ theorem unit_resource_sound (A : Keep.Prog α) (u : Unit α) (demand : (α → B
     have hL : Census.census key (toKeep u) = ((trace u).map (·.1)).countP key := by
       rw [kinds_eq, Census.census_eq]
     exact ⟨hA ▸ h1, hL ▸ h1⟩
-  · have hm : x.2.1 + x.2.2 ∈ Spans.ends (toSpans u) := by
-      rw [← ends_eq]; exact List.mem_map_of_mem hx
-    exact Spans.within_span _ span hspans hbound _ hm
+  · rw [ends_eq] at hx
+    exact Spans.within_span _ span hspans hbound _ hx
 
 end FormalRV.Compile.SysPasses.Chain
