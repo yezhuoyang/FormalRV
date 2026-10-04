@@ -287,4 +287,53 @@ theorem unit_resource_sound (A : Keep.Prog α) (u : Unit α) (demand : (α → B
     exact Spans.within_span _ span hspans hbound _ hx
   · rw [bands_eq]; exact Allocation.bands_disjoint hc5
 
+/-! ## The dependence link for a loop (C6 within a trip, C6 trips across trips)
+
+C6 dependences check each scope in program order (`Order.check_sound` for one trip's events),
+and the cross-trip check (F32, F34–F36, `Sysc_keep.c6_trips`) compares trip k with trip k + d.
+Together they order the loop's whole trace. -/
+
+/-- The order a dependence needs. -/
+def Ordered (a b : Order.Ev C) : Prop := Order.Dep a b → a.fin ≤ b.start
+
+omit [DecidableEq C] in
+/-- A loop's trace, its trips one after another, is ordered when each trip is and every
+dependent pair of different trips is. -/
+theorem loop_ordered (trips : ℕ → List (Order.Ev C)) (n : ℕ)
+    (hin : ∀ k < n, (trips k).Pairwise Ordered)
+    (hx : ∀ k k', k < k' → k' < n → ∀ a ∈ trips k, ∀ b ∈ trips k', Ordered a b) :
+    ((List.range n).flatMap trips).Pairwise Ordered := by
+  rw [List.pairwise_flatMap]
+  refine ⟨fun k hk => hin k (List.mem_range.mp hk), ?_⟩
+  refine (List.pairwise_lt_range (n := n)).imp_of_mem ?_
+  intro k k' _ hk' hlt a ha b hb
+  exact hx k k' hlt (List.mem_range.mp hk') a ha b hb
+
+/-- Operation `x` of trip `k`: from `start x k + k * P` to `fin x k + k * P` (times that may read
+the trip index, F34), on the cells `acc x k`. -/
+def tripEv {β : Type} (P : ℕ) (start fin : β → ℕ → ℕ) (acc : β → ℕ → List (C × Bool)) (k : ℕ) (x : β) :
+    Order.Ev C :=
+  ⟨start x k + k * P, fin x k - start x k, acc x k⟩
+
+omit [DecidableEq C] in
+/-- The loop's trace is ordered under C6 within each trip and the cross-trip check's condition,
+`fin x k ≤ d * P + start y (k + d)` for every dependent pair of trips k and k + d < n. -/
+theorem loop_trips_ordered {β : Type} (ops : List β) (n P : ℕ) (start fin : β → ℕ → ℕ)
+    (acc : β → ℕ → List (C × Bool)) (hwf : ∀ x k, start x k ≤ fin x k)
+    (hin : ∀ k < n, (ops.map (tripEv P start fin acc k)).Pairwise Ordered)
+    (hcheck : ∀ x ∈ ops, ∀ y ∈ ops, ∀ k d, 1 ≤ d → k + d < n →
+      Order.Dep (tripEv P start fin acc k x) (tripEv P start fin acc (k + d) y) →
+      fin x k ≤ d * P + start y (k + d)) :
+    ((List.range n).flatMap (fun k => ops.map (tripEv P start fin acc k))).Pairwise Ordered := by
+  apply loop_ordered _ n hin
+  intro k k' hlt hk' a ha b hb hdep
+  obtain ⟨x, hx, rfl⟩ := List.mem_map.mp ha
+  obtain ⟨y, hy, rfl⟩ := List.mem_map.mp hb
+  obtain ⟨d, rfl⟩ : ∃ d, k' = k + (d + 1) := ⟨k' - k - 1, by omega⟩
+  have h := hcheck x hx y hy k (d + 1) (by omega) hk' hdep
+  have hw := hwf x k
+  have : (k + (d + 1)) * P = k * P + (d + 1) * P := Nat.add_mul _ _ _
+  simp only [tripEv, Order.Ev.fin]
+  omega
+
 end FormalRV.Compile.SysPasses.Chain
