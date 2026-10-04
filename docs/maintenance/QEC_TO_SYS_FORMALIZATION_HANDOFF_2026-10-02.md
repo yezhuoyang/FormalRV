@@ -216,6 +216,18 @@ What this changes in the list below:
 - formalrv-0e's cold storage adds phased round helpers; L1 and L2 must become phase-aware when it
   merges (the demand stays computed from the `.qec` and the code only).
 
+## Progress on 2026-10-03 (formalrv-45; commits 3f2cc949 .. ae537744, local)
+
+Completion about 71%; about 4 working days left (weights in the session report).
+
+- **Installed.** `GE2021.sysprog/` (by formalrv-71) is byte-identical to the staged compile. `Gidney2025.sysprog/` was installed with the owner's approval; the VM refuses it on qubit capacity until cold storage (F31).
+- **CainXu2026.** The C6 span refusal is closed (F30 and the template rule). C5 has 61 open items (was 239) and takes 126 s on a P1–P5 dump (was 6,947 s in the compile). K6+C6 on the lookup takes 901 s (was 9,698 s). Spans on the slow units are 4–35x faster. The final compile, with GE2021's options and `--point`, is formalrv-8e's to run.
+- **Findings.** F30 (false alarm, cxIQFTRead spans); F31 (data register never compared with the machine's qubits for a symbolic width; now a `C6 qubits` line and `--point`).
+- **Prover.** Every simplex yes is re-checked with integers and exported (`SYSC_CERT_OUT`); `scripts/check_prover_certificates.py` has the kernel check them (GE2021 729, Gidney2025 1,261 leaves). `ProverFacts.lean` proves the fact families. Not yet: the case-split trees and fact provenance.
+- **Lean.** `Monotone`, `ProverFacts`, `Chain` (`resource_sound`, a listing-unit model with the kinds and span links proved: `unit_resource_sound`). Not yet: the dependence and band links, trip-dependent addresses, and reading a `.sysprog` unit as a `Unit`.
+- **Tools.** Replay selectors (`SYSC_REPLAY_K6/_SPANS/_L1/_L2/_L3/_C5`), C5 dump (`SYSC_C5_DUMP`), paper-point search (`SYSC_C5_SEARCH`), statistics and heartbeat (`SYSC_C5_STATS`, `SYSC_C6_STATS`).
+- **Open C5 items, searched at the paper points with no violation.** GE2021 23, Gidney2025 2, CainXu2026 61.
+
 ## Open items, in the order I would take them
 
 0. **Listing-level checkers for F16–F18** (before items 2–5; each runs on the final `Sys_ast`,
