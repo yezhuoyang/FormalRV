@@ -55,4 +55,43 @@ theorem trips_ordered_bounded (start fin : Op → ℕ) (cells : Op → ℕ → C
   · exact hnear x y k d hd h hm
   · exact far_ordered start fin P D t₀ hin x y d (by omega)
 
+/-! ## Times that read the trip index (F34)
+
+The body's times may read the loop index (a duration that depends on it): operation `x` of
+trip `k` runs from `start x k + k * P` to `fin x k + k * P`.  The comparison of trip `k` with
+trip `k + d` must read trip `k + d`'s own start, `start y (k + d)`. -/
+
+/-- The checker's comparison, with the later trip's own times. -/
+theorem trips_ordered_indexed (start fin : Op → ℕ → ℕ) (cells : Op → ℕ → Cell → Prop) (P : ℕ)
+    (hcheck : ∀ x y k d, 1 ≤ d → Meet cells x k y (k + d) → fin x k ≤ d * P + start y (k + d))
+    (x y : Op) (k k' : ℕ) (hk : k < k') (hm : Meet cells x k y k') :
+    fin x k + k * P ≤ start y k' + k' * P := by
+  obtain ⟨d, rfl⟩ : ∃ d, k' = k + (d + 1) := ⟨k' - k - 1, by omega⟩
+  have h := hcheck x y k (d + 1) (by omega) hm
+  have : (k + (d + 1)) * P = k * P + (d + 1) * P := by ring
+  omega
+
+/-- Trips that run one after another (`Sysc_keep.sequential_loop`): every operation of trip
+`k + 1` starts after every operation of trip `k` ends, and each operation ends no earlier than it
+starts; then every operation of a later trip starts after every operation of an earlier one ends,
+whatever their cells. -/
+theorem sequential_ordered (start fin : Op → ℕ → ℕ) (P : ℕ)
+    (hseq : ∀ x y k, fin x k ≤ P + start y (k + 1))
+    (hwf : ∀ x k, start x k ≤ fin x k)
+    (x y : Op) (k k' : ℕ) (hk : k < k') :
+    fin x k + k * P ≤ start y k' + k' * P := by
+  induction k' with
+  | zero => omega
+  | succ k' ih =>
+    rcases Nat.lt_succ_iff_lt_or_eq.mp hk with h | h
+    · have h1 := ih h
+      have h2 := hwf y k'
+      have h3 := hseq y y k'
+      have : (k' + 1) * P = k' * P + P := by ring
+      omega
+    · subst h
+      have h3 := hseq x y k
+      have : (k + 1) * P = k * P + P := by ring
+      omega
+
 end FormalRV.Compile.SysPasses.Trips

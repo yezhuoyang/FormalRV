@@ -1204,7 +1204,8 @@ let pipeline ctx ~(budget : int option) (v : string) (lo : idx) (hi : idx) (seg 
     let need d = match Hashtbl.find_opt memo d with
       | Some r -> r
       | None when Hashtbl.mem Sysc_expand.independent_binders v -> 0
-      | None -> with_more_facts ~terms:[ fold (Add (lo, w)); fold (Add (Add (lo, w), Lit d)) ] (exists_at (Lit d)) @@ fun () ->
+      | None -> prof "pipeline need" @@ fun () ->
+          with_more_facts ~terms:[ fold (Add (lo, w)); fold (Add (Add (lo, w), Lit d)) ] (exists_at (Lit d)) @@ fun () ->
           let base_acc = base_accs () in
           let sh = Array.map (fun x -> item_accesses ctx ~shift:(at d) x.p_item) arr in
           let m = ref 0 in
@@ -1242,7 +1243,7 @@ let pipeline ctx ~(budget : int option) (v : string) (lo : idx) (hi : idx) (seg 
     let ceil_div a b = (a + b - 1) / b in
     (* Trips at every distance at once: the index advanced by 1 + e, e a fresh natural.  When
        no pair conflicts there, no distance does, and only the services bound the period. *)
-    let all_free =
+    let all_free = prof "pipeline all_free" @@ fun () ->
       Hashtbl.mem Sysc_expand.independent_binders v ||
       with_more_facts ~terms:[ fold (Add (lo, w)); fold (Add (Add (lo, w), Add (Var "rv_pipedist", Lit 1))) ]
         (exists_at (Add (Var "rv_pipedist", Lit 1))) @@ fun () ->
@@ -1285,7 +1286,7 @@ let pipeline ctx ~(budget : int option) (v : string) (lo : idx) (hi : idx) (seg 
        contract); overlapping trips are charged ceil(S/P) peaks in either mode *)
     let p = if most = max_int then p else max p (ceil_div span (max 1 most)) in
     let step = max 1 (span / 64) in
-    let fits_at p = loads_fit cap ~budget (superposed seg p span) in
+    let fits_at p = prof "pipeline fits" (fun () -> loads_fit cap ~budget (superposed seg p span)) in
     (* the least fitting period: coarse steps, then a bisection between the last period that
        did not fit and the first that did (more overlap only adds load) *)
     let rec bisect lo hi = if hi - lo <= 1 then hi

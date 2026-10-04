@@ -34,6 +34,39 @@ let () =
     List.iter (fun m -> print_endline ("C5 not proved: " ^ m)) (List.rev r.Sysc_keep.c5_open);
     exit 0
   end;
+  (* SYSC_QEC=file: the units' carried preconditions and frame facts, from the `.qec` the
+     listing was compiled from (the listing dump does not carry them) *)
+  (match Sys.getenv_opt "SYSC_QEC" with
+   | Some q ->
+       let text = Artifact_io.read_file q |> String.split_on_char (Char.chr 10)
+         |> List.filter (fun l -> not (String.starts_with ~prefix:"resource {" (String.trim l)))
+         |> String.concat (String.make 1 (Char.chr 10)) in
+       let f = Qec_text_input.parse text in
+       (* SYSC_QPPM=file: the `.qppm` the `.qec` was lowered from, its specs' preconditions carried
+          as `prepare_qec --requires` does (a `.qec` prepared without them) *)
+       let f = match Sys.getenv_opt "SYSC_QPPM" with
+         | Some src -> let f, n = Qec_requires.attach ~source:(Artifact_io.read_file src) f in
+             Printf.eprintf "[replay] carried requires: %d gadgets%s%!" n (String.make 1 (Char.chr 10)); f
+         | None -> f in
+       Hashtbl.reset Sysc_expand.unit_requires;
+       List.iter (fun (g : Qec_ast.gadget) ->
+         if g.Qec_ast.grequires <> [] then Hashtbl.replace Sysc_expand.unit_requires g.Qec_ast.gname g.Qec_ast.grequires)
+         f.Qec_ast.gadgets;
+       Hashtbl.reset Sysc_schedule.frame_facts;
+       List.iter (fun (name, (syn, rc)) ->
+         Hashtbl.replace Sysc_schedule.frame_facts name
+           [ (Sysc_alloc.frame_is, Sysc_expand.qec_syn_frame, syn)
+           ; (Sysc_alloc.frame_ic, Sysc_expand.qec_rec_frame, rc) ]) (Sysc_expand.qec_extents f)
+   | None -> ());
+  (* SYSC_REQUIRES_FROM=c5dump: the units' carried preconditions, from a C5 dump of the same
+     compile (the listing dump does not carry them) *)
+  (match Sys.getenv_opt "SYSC_REQUIRES_FROM" with
+   | Some f ->
+       let ic = open_in_bin f in
+       let (i, _, _) : Sysc.c5_inputs * (string * int array) list * bool = Marshal.from_channel ic in
+       close_in ic;
+       List.iter (fun (k, r) -> Hashtbl.replace Sysc_expand.unit_requires k r) i.Sysc.c5_requires
+   | None -> ());
   let ic = open_in_bin path in
   let (checked, file, tables, explicit) :
     Sysc.listing_inputs * Sys_ast.sys_file * (string * int array) list * bool = Marshal.from_channel ic in
@@ -97,7 +130,7 @@ let () =
     let dur = Sysc_keep.durations_of checked.Sysc.lmachine in
     Sysc_keep.c6_gadgets := file.Sys_ast.gadgets;
     Hashtbl.reset Sysc_keep.c6_footprints;
-    let tr = { Sysc_keep.trip_pairs = 0; trip_not_compared = 0; trip_open = [] } in
+    let tr = { Sysc_keep.trip_pairs = 0; trip_not_compared = 0; trip_open = []; trip_unverified = [] } in
     (* SYSC_TRIPS_MUTATE=1: a control, every literal loop period of 2 or more halved (trips
        overlap that did not): the check must refuse wherever a conflict is then early *)
     let rec halve (p : Sys_ast.prog) : Sys_ast.prog = match p with
@@ -115,9 +148,10 @@ let () =
     let t0 = Unix.gettimeofday () in
     List.iter (fun (g : Sys_ast.gadget) -> Sysc_keep.c6_trips ~dur tr g.Sys_ast.gname g.Sys_ast.gbody) file.Sys_ast.gadgets;
     Sysc_keep.c6_trips ~dur tr "program" file.Sys_ast.body;
-    Printf.printf "C6 trips: %d conflicting trip pairs compared, %d loops not compared, %d not proved, %.1f s\n" tr.Sysc_keep.trip_pairs
-      tr.Sysc_keep.trip_not_compared (List.length tr.Sysc_keep.trip_open) (Unix.gettimeofday () -. t0);
-    List.iteri (fun i m -> if i < 40 then print_endline ("C6 TRIP OPEN: " ^ m)) (List.rev tr.Sysc_keep.trip_open);
+    Printf.printf "C6 trips: %d conflicting trip pairs compared, %d loops not compared, %d not proved, %d unverified, %.1f s\n" tr.Sysc_keep.trip_pairs
+      tr.Sysc_keep.trip_not_compared (List.length tr.Sysc_keep.trip_open) (List.length tr.Sysc_keep.trip_unverified) (Unix.gettimeofday () -. t0);
+    List.iter (fun m -> print_endline ("C6 TRIP UNVERIFIED: " ^ m)) (List.rev tr.Sysc_keep.trip_unverified);
+    List.iteri (fun i m -> if i < (match Sys.getenv_opt "SYSC_TRIPS_SHOW" with Some n -> int_of_string n | None -> 40) then print_endline ("C6 TRIP OPEN: " ^ m)) (List.rev tr.Sysc_keep.trip_open);
     exit 3
   end;
   (* SYSC_REPLAY_L1 / _L2 / _L3 = a,b: that listing check on these units only (partial: exit 3) *)

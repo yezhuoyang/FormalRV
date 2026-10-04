@@ -90,7 +90,7 @@ let listing_report (i : listing_inputs) (file : Sys_ast.sys_file) : string list 
          (if rest = [] then "" else Printf.sprintf " (and %d more)" (List.length rest))
    | _ -> ());
   (* C6, dependences between the trips of a loop (F32): from the listing alone *)
-  let tr = { Sysc_keep.trip_pairs = 0; trip_not_compared = 0; trip_open = [] } in
+  let tr = { Sysc_keep.trip_pairs = 0; trip_not_compared = 0; trip_open = []; trip_unverified = [] } in
   List.iter (fun (g : Sys_ast.gadget) -> Sysc_keep.c6_trips ~dur tr g.Sys_ast.gname g.Sys_ast.gbody) file.Sys_ast.gadgets;
   Sysc_keep.c6_trips ~dur tr "program" file.Sys_ast.body;
   (match List.rev tr.Sysc_keep.trip_open with
@@ -99,8 +99,11 @@ let listing_report (i : listing_inputs) (file : Sys_ast.sys_file) : string list 
          (if rest = [] then "" else Printf.sprintf " (and %d more)" (List.length rest))
    | _ -> ());
   let c6_lines =
-    [ Printf.sprintf "C6 trips: %d conflicting trip pairs proved in order, %d loops not compared, %d not proved"
-        tr.Sysc_keep.trip_pairs tr.Sysc_keep.trip_not_compared (List.length tr.Sysc_keep.trip_open) ] @
+    [ Printf.sprintf "C6 trips: %d conflicting trip pairs proved in order, %d loops not compared, %d not proved, %d overlapping loops unverified"
+        tr.Sysc_keep.trip_pairs tr.Sysc_keep.trip_not_compared (List.length tr.Sysc_keep.trip_open)
+        (List.length tr.Sysc_keep.trip_unverified) ]
+    (* every overlapping loop the check could not compare: an open obligation, listed in full *)
+    @ List.map (fun m -> "C6 trips unverified: " ^ m) (List.rev tr.Sysc_keep.trip_unverified) @
     (if i.lasc = [] then [] else
        [ Printf.sprintf "C6 dependences (within scopes): %d orderings proved, %d not compared, %d violated"
            rep.Sysc_keep.ordered rep.Sysc_keep.not_compared (List.length rep.Sysc_keep.c6_open) ])
