@@ -142,7 +142,10 @@ let against ~(what : string) (sim : sim) (obs : (string * Code.pauli) list) (neg
 (* ---- round helpers ---- *)
 
 let check_helper (code : Code.block) (u : unit_) : int =
-  let port = u.uname = Sysc_expand.round_port in
+  (* A phase's round helper (`surfaceRound__<phase>`) is matched against exactly that phase's
+     checks, in declared order: its check j is the phase's j-th declared check. *)
+  let port = match Sysc_expand.round_helper_kind u.uname with Some (p, _) -> p | None -> false in
+  let checks = Sysc_expand.helper_checks code u.uname in
   let items = Sysc_ir.items in
   let body = items u.ubody in
   let defs = List.filter_map (function Def (a, _, _) -> Some a | _ -> None) body in
@@ -199,12 +202,12 @@ let check_helper (code : Code.block) (u : unit_) : int =
       List.mapi (fun r a -> List.nth (List.filter (function Def (b, _, _) -> b = a | _ -> false) body) 0
                             :: List.rev per.(r)) defs
     end in
-  if List.length chunks <> List.length code.Code.stabs then
-    mismatch "%s: %d checks emitted for %d declared" u.uname (List.length chunks) (List.length code.Code.stabs);
+  if List.length chunks <> List.length checks then
+    mismatch "%s: %d checks emitted for %d declared" u.uname (List.length chunks) (List.length checks);
   let is_data k = String.length k > 2 && (String.sub k 0 2 = "d:" || String.sub k 0 2 = "p:") in
   (* A check is identified by the one outcome it writes, not by its position (a round may be
      emitted in any order, `colour-rounds`); every declared check must be written exactly once. *)
-  let n = List.length code.Code.stabs in
+  let n = List.length checks in
   let seen = Array.make n false in
   let index = Hashtbl.create (2 * n + 1) in
   List.iter (fun j -> Hashtbl.replace index ("syndrome:" ^ Sysc_lin.canon_key (Lit j)) j) (List.init n Fun.id);
@@ -218,7 +221,7 @@ let check_helper (code : Code.block) (u : unit_) : int =
           if seen.(j) then mismatch "%s: check %d is emitted twice" u.uname j;
           seen.(j) <- true; (j, o)
       | _ -> mismatch "%s: emitted check %d must write exactly one syndrome bit" u.uname pos in
-    let h = List.nth code.Code.stabs j in
+    let h = List.nth checks j in
     let site i = (if port then "p:" else "d:") ^ Sysc_lin.canon_key (Add (Var "dbase", Lit i)) in
     if List.length sim.data <> List.length h.Code.sites then
       mismatch "%s: check %d touches %d data qubits, its row has weight %d" u.uname j
@@ -248,20 +251,35 @@ exception Undefined of string
    identifications by block position and is rendered with each instance's own blocks. *)
 let shape_memo : (string, int * int list list list) Hashtbl.t = Hashtbl.create 64
 
-(* The distinct data blocks of a merge, in first-occurrence order. *)
-let data_blocks (c : Sysc_expand.merge_cert) : (string * idx) list =
+(* A data block's identity: its patch, and in a multi-code file (P2-sys) its family too, since two
+   families never share a block. *)
+let block_key (c : Sysc_expand.merge_cert) (f : Qec_ast.lfactor) : string =
+  match c.Sysc_expand.mc_multi with
+  | None -> Sysc_lin.canon_key f.Qec_ast.patch
+  | Some _ -> f.Qec_ast.lfam ^ "/" ^ Sysc_lin.canon_key f.Qec_ast.patch
+
+(* The distinct data blocks of a merge, in first-occurrence order: key, family and patch. *)
+let data_blocks (c : Sysc_expand.merge_cert) : (string * (string * idx)) list =
   List.fold_left (fun acc (_, f, _) ->
     if Sysc_expand.is_port f then acc else
-    let k = Sysc_lin.canon_key f.Qec_ast.patch in
-    if List.mem_assoc k acc then acc else acc @ [ (k, f.Qec_ast.patch) ]) [] c.Sysc_expand.mc_factors
+    let k = block_key c f in
+    if List.mem_assoc k acc then acc else acc @ [ (k, (f.Qec_ast.lfam, f.Qec_ast.patch)) ]) [] c.Sysc_expand.mc_factors
 
 let may_equal (a : idx) (b : idx) =
   let ta, ca = Sysc_lin.exact (fold a) and tb, cb = Sysc_lin.exact (fold b) in
   not (ta = tb && ca <> cb)
+let may_equal_blocks ((fa, a) : string * idx) ((fb, b) : string * idx) = fa = fb && may_equal a b
+
+(* Each factor's code (the file's one code, or its family's) and its block's data address. *)
+let factor_codes (code : Code.block) (c : Sysc_expand.merge_cert) : (Code.block * idx) list =
+  match c.Sysc_expand.mc_multi with
+  | None -> List.map (fun (_, f, _) -> (code, Mul (f.Qec_ast.patch, Lit code.Code.n))) c.Sysc_expand.mc_factors
+  | Some m -> List.combine m.Sysc_expand.mcodes m.Sysc_expand.mbases
 
 let merge_shape (c : Sysc_expand.merge_cert) : string =
   let blocks = data_blocks c in
-  let pos k = let rec go i = function [] -> -1 | (x, _) :: r -> if x = k then i else go (i + 1) r in go 0 blocks in
+  let pos_of f = let k = block_key c f in
+    let rec go i = function [] -> -1 | (x, _) :: r -> if x = k then i else go (i + 1) r in go 0 blocks in
   (* A port (logical-ancilla block) enters the simulation only through which factors
      name the same port: its key is its first-occurrence position among the merge's
      ports, not its address. *)
@@ -273,10 +291,14 @@ let merge_shape (c : Sysc_expand.merge_cert) : string =
   let factors = String.concat ";" (List.map (fun (_, f, j) ->
     Printf.sprintf "%s%d%s" (Qppm_ast.pkind_pretty f.Qec_ast.lkind) j
       (if Sysc_expand.is_port f then "p" ^ string_of_int (ppos (Sysc_lin.canon_key f.Qec_ast.patch))
-       else "@" ^ string_of_int (pos (Sysc_lin.canon_key f.Qec_ast.patch)))) c.Sysc_expand.mc_factors) in
+       else "@" ^ string_of_int (pos_of f))) c.Sysc_expand.mc_factors) in
   let eqs = String.concat "" (List.concat_map (fun (_, x) ->
-    List.map (fun (_, y) -> if may_equal x y then "1" else "0") blocks) blocks) in
-  Printf.sprintf "%s|%s|r%d|%b" factors eqs c.mc_rounds c.mc_commuting
+    List.map (fun (_, y) -> if may_equal_blocks x y then "1" else "0") blocks) blocks) in
+  (* a multi-code merge's shape includes each factor's code *)
+  let codes = match c.Sysc_expand.mc_multi with
+    | None -> ""
+    | Some m -> "|" ^ String.concat "," (List.map (fun (b : Code.block) -> b.Code.name) m.Sysc_expand.mcodes) in
+  Printf.sprintf "%s|%s|r%d|%b%s" factors eqs c.mc_rounds c.mc_commuting codes
 
 let render_condition (c : Sysc_expand.merge_cert) (part : int list list) : string =
   let blocks = Array.of_list (List.map fst (data_blocks c)) in
@@ -308,22 +330,24 @@ let rec check_merge (code : Code.block) (c : Sysc_expand.merge_cert) : int =
   record_undefined c parts; n
 
 and check_merge_uncached (code : Code.block) (c : Sysc_expand.merge_cert) : int * int list list list =
-  let n = code.Code.n in
+  let codes = factor_codes code c in
   let undefined = ref [] in
   let positions = List.map fst (data_blocks c) in
   let pos k = let rec go i = function [] -> -1 | x :: r -> if x = k then i else go (i + 1) r in go 0 positions in
-  (* Data blocks are the patch expressions of data factors; ports never alias. *)
+  (* Data blocks are the patch expressions of data factors (with their family, multi-code); ports
+     never alias. *)
   let blocks = List.sort_uniq compare (List.filter_map (fun (_, f, _) ->
-    if Sysc_expand.is_port f then None else Some (Sysc_lin.canon_key f.Qec_ast.patch)) c.Sysc_expand.mc_factors) in
+    if Sysc_expand.is_port f then None else Some (block_key c f)) c.Sysc_expand.mc_factors) in
   if List.length blocks > 5 then mismatch "%s: a merge over more than five symbolic data blocks" c.mc_unit;
-  (* Every data index a factor names, as (block, offset). *)
+  (* Every data index a factor names, as (block, offset): qubit i of a factor's block at its
+     address plus i, its own code's n qubits. *)
   let where = Hashtbl.create 64 in
-  List.iter (fun (_, f, _) ->
+  List.iter2 (fun (_, f, _) ((fc : Code.block), base) ->
     if not (Sysc_expand.is_port f) then
-      for i = 0 to n - 1 do
-        Hashtbl.replace where ("d:" ^ Sysc_lin.canon_key (Add (Mul (f.Qec_ast.patch, Lit n), Lit i)))
-          (Sysc_lin.canon_key f.Qec_ast.patch, i)
-      done) c.mc_factors;
+      for i = 0 to fc.Code.n - 1 do
+        Hashtbl.replace where ("d:" ^ Sysc_lin.canon_key (Add (base, Lit i)))
+          (block_key c f, i)
+      done) c.mc_factors codes;
   let port_keys = List.concat_map (List.filter_map (fun (q, _) -> match q with
     | QG _ -> Some (raw_key [] q) | _ -> None)) c.mc_sites in
   (* Only identifications that can hold: two blocks whose exact linear forms have the same
@@ -331,7 +355,7 @@ and check_merge_uncached (code : Code.block) (c : Sysc_expand.merge_cert) : int 
   let patch_of = data_blocks c in
   let possible part = List.for_all (fun cls ->
     List.for_all (fun a -> List.for_all (fun b ->
-      a = b || may_equal (List.assoc a patch_of) (List.assoc b patch_of)) cls) cls) part in
+      a = b || may_equal_blocks (List.assoc a patch_of) (List.assoc b patch_of)) cls) cls) part in
   (* A parametric merge is simulated with its blocks distinct; its other instances
      (other representatives, identified blocks) follow by the template lemma. *)
   let partitions =
@@ -361,8 +385,8 @@ and check_merge_uncached (code : Code.block) (c : Sysc_expand.merge_cert) : int 
       | Code.PX, Code.PY -> Some Code.PZ, 1 | Code.PY, Code.PX -> Some Code.PZ, 3
       | Code.PY, Code.PZ -> Some Code.PX, 1 | Code.PZ, Code.PY -> Some Code.PX, 3
       | _ -> None, 0 in
-    let obs, phase = List.fold_left2 (fun (acc, ph) (_, f, j) sites ->
-      let row = Sysc_expand.factor_row code f.Qec_ast.lkind j in
+    let obs, phase = List.fold_left2 (fun (acc, ph) ((_, f, j), (fc, _)) sites ->
+      let row = Sysc_expand.factor_row fc f.Qec_ast.lkind j in
       List.fold_left (fun (acc, ph) (q, p) ->
         let k = key [] q in
         match List.assoc_opt k acc with
@@ -371,7 +395,8 @@ and check_merge_uncached (code : Code.block) (c : Sysc_expand.merge_cert) : int 
             let r, dph = mul p' p in
             let acc = List.remove_assoc k acc in
             ((match r with Some r -> acc @ [ (k, r) ] | None -> acc), ph + dph))
-        (acc, ph + (if row.Code.negative then 2 else 0)) sites) ([], 0) c.mc_factors c.mc_sites in
+        (acc, ph + (if row.Code.negative then 2 else 0)) sites) ([], 0)
+        (List.combine c.mc_factors codes) c.mc_sites in
     let negative = match phase mod 4 with
       | 0 -> false | 2 -> true
       | _ -> raise (Undefined (String.concat "," (List.map fst obs))) in
@@ -399,6 +424,12 @@ let family_instances (code : Code.block) (c : Sysc_expand.merge_cert) : int =
   match c.Sysc_expand.mc_fan with
   | None -> 0
   | Some fn when Sysc_expand.is_port fn.Qec_ast.ffactor -> 0
+  | Some _ when c.Sysc_expand.mc_multi <> None ->
+      (* the instances below read every row from one code; a multi-code family merge is reported,
+         not simulated *)
+      obligations := Printf.sprintf "%s: a family merge of a multi-code file is not simulated as emitted \
+                                     (C2 families covers single-code files)" c.Sysc_expand.mc_unit :: !obligations;
+      0
   | Some fn ->
       let n = code.Code.n in
       let fixed = List.filteri (fun i _ -> i < c.mc_fixed) c.mc_factors
@@ -595,6 +626,8 @@ let block_offset ~(port : bool) (what : string) (q : qubit) : int =
       | _ -> mismatch "%s: target `%s` is not dbase + a literal site" what (pp e)
 
 let check_dispatch (code : Code.block) (u : unit_) : int =
+  (* a multi-code file's helper names its code (`...__<Code>`) *)
+  let code = Sysc_expand.tagged_code code u.uname in
   let kind, port = dispatch_kind u.uname in
   let ladder = Sysc_expand.has_prefix Sysc_expand.ladder_prefix u.uname in
   let alts = match u.ubody with

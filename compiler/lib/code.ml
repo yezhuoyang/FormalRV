@@ -93,6 +93,16 @@ let oper_of_word ?(negative = false) (w : string) : oper =
       the DATA qubit count of the rotated patch, d^2: 729 and 625.  Writing the
       footprint into [[n,...]] would claim `rotatedSurface 27` has 1568 data
       qubits.  Both numbers are true and they are about different things. *)
+(** A named check phase of a code block (docs/design/YOKED_COLD_STORAGE_PROPOSAL.md, P1): the
+    checks `stabs[lo, hi)`, extracted once every `period` rounds.  The period is a resource
+    expression over the program's parameters, not a constant of the language.  A phase is a
+    property of the code, never of a PPM. *)
+type phase =
+  { pname : string
+  ; period : Gexpr.idx
+  ; lo : int
+  ; hi : int }
+
 type block =
   { name : string
   ; n : int                       (* data qubits *)
@@ -100,7 +110,24 @@ type block =
   ; d : int                       (* distance *)
   ; stabs : oper list             (* the checks — X-type and Z-type *)
   ; log_x : oper list             (* logical X representatives, one per k *)
-  ; log_z : oper list }
+  ; log_z : oper list
+    (* The declared check phases, in order.  `[]` is the single phase every block had before
+       phases existed: every check, every round.  Declared phases tile `[0, |stabs|)`
+       (`check_wf`). *)
+  ; phases : phase list }
+
+(** The checks a phase extracts: `stabs[lo, hi)` in declared order.  `None` is every check,
+    the unphased extraction.  An undeclared phase name is an error naming the declared ones. *)
+let phase_checks (b : block) (phase : string option) : oper list =
+  match phase with
+  | None -> b.stabs
+  | Some p ->
+      match List.find_opt (fun ph -> ph.pname = p) b.phases with
+      | Some ph -> List.filteri (fun i _ -> i >= ph.lo && i < ph.hi) b.stabs
+      | None ->
+          failwith (Printf.sprintf "code `%s` declares no check phase `%s` (declared: %s)" b.name p
+            (match b.phases with [] -> "none"
+             | l -> String.concat ", " (List.map (fun ph -> ph.pname) l)))
 
 (* One shared name for the protocol and its declaration. The selected base code
    is user-named and may itself be called merged1, merged2, etc. *)
@@ -202,7 +229,8 @@ let rotated_surface (d : int) : block =
          round, which on its own would have made every merge measure the
          conjugate operator. *)
   ; log_x = [ uniform (PX) (List.init d (fun r -> ridx r 0)) ]
-  ; log_z = [ uniform (PZ) (List.init d (fun c -> ridx 0 c)) ] }
+  ; log_z = [ uniform (PZ) (List.init d (fun c -> ridx 0 c)) ]
+  ; phases = [] }
 
 (* ── §3.  A6c — the declared code is CHECKED, not assumed. ───────────────── *)
 
@@ -355,6 +383,28 @@ let check_wf (b : block) : wf_report =
     List.iter (fun q -> if q < 0 || q >= b.n then
       reject "%s names data qubit %d outside block length %d" label q b.n) qs) ops)
     [ ("check", b.stabs); ("logical X", b.log_x); ("logical Z", b.log_z) ];
+  (* Check phases (P1): named by unique identifiers, tiling `[0, |stabs|)` in declared order,
+     each with a period of at least one round when the period is a literal.  `[]` is the
+     single implicit phase and needs no check. *)
+  if b.phases <> [] then begin
+    let ident s = s <> "" && not (s.[0] >= '0' && s.[0] <= '9')
+      && String.for_all (function 'a'..'z' | 'A'..'Z' | '0'..'9' | '_' -> true | _ -> false) s in
+    let names = List.map (fun ph -> ph.pname) b.phases in
+    List.iter (fun nm -> if not (ident nm) then reject "check phase name `%s` is not an identifier" nm) names;
+    if List.length (List.sort_uniq compare names) <> List.length names then
+      reject "check phase names are not unique: %s" (String.concat ", " names);
+    let checks = List.length b.stabs in
+    let ends = List.fold_left (fun at ph ->
+      if ph.lo <> at then
+        reject "check phase `%s` starts at check %d, but the previous phase ends at %d" ph.pname ph.lo at;
+      if ph.hi <= ph.lo then reject "check phase `%s` has the empty range [%d,%d)" ph.pname ph.lo ph.hi;
+      (match ph.period with
+       | Gexpr.Lit p when p < 1 -> reject "check phase `%s` has period %d; a period is at least 1 round" ph.pname p
+       | _ -> ());
+      ph.hi) 0 b.phases in
+    if ends <> checks then
+      reject "check phases cover [0,%d), but the code declares %d checks" ends checks
+  end;
   if not !ok then { wf_ok = false; wf_notes = List.rev !notes } else
   (* ★★ THE SAME PREDICATE, INDEXED.  `commutes` scans one row with `assoc` over
      the other, which is O(|a|·|b|) — right, and quadratic in the WEIGHT.  At the
@@ -498,7 +548,7 @@ let steane : block =
       List.map (fun sup -> uniform (PX) (sup)) x
       @ List.map (fun sup -> uniform (PZ) (sup)) x
   ; log_x = [ uniform (PX) ([ 0; 1; 2 ]) ]
-  ; log_z = [ uniform (PZ) ([ 0; 1; 2 ]) ] }
+  ; log_z = [ uniform (PZ) ([ 0; 1; 2 ]) ]; phases = [] }
 
 (** A rate-carrying block with k > 1 — the case the surface patch never exercises
     and where `logical_per_block` stops being 1.  ⚠ Deliberately small: the point
@@ -536,7 +586,7 @@ let two_logical : block =
   ; log_x = [ uniform (PX) ([ 0; 1 ])
             ; uniform (PX) ([ 1; 2; 4 ]) ]
   ; log_z = [ uniform (PZ) ([ 0; 2; 4 ])
-            ; uniform (PZ) ([ 0; 1 ]) ] }
+            ; uniform (PZ) ([ 0; 1 ]) ]; phases = [] }
 
 (** ★ THE [[5,1,3]] CODE — THE SMALLEST PERFECT CODE, AND NOT CSS.  Its four
     generators `XZZXI` and cyclic shifts each carry BOTH letters, so nothing about
@@ -552,7 +602,7 @@ let five_qubit : block =
   ; d = 3
   ; stabs = List.map oper_of_word [ "XZZXI"; "IXZZX"; "XIXZZ"; "ZXIXZ" ]
   ; log_x = [ oper_of_word "XXXXX" ]
-  ; log_z = [ oper_of_word "ZZZZZ" ] }
+  ; log_z = [ oper_of_word "ZZZZZ" ]; phases = [] }
 
 (* ── §3b.  ★★ THE TWO CAIN–XU LIFTED-PRODUCT CODES.               [brief §3.2] ──
 
@@ -604,7 +654,7 @@ let lp_block ~(name : string) ~(n : int) ~(k : int) ~(d : int)
         (Array.map (fun h -> uniform (PX) (support_of_hex h)) lx)
   ; log_z =
       Array.to_list
-        (Array.map (fun h -> uniform (PZ) (support_of_hex h)) lz) }
+        (Array.map (fun h -> uniform (PZ) (support_of_hex h)) lz); phases = [] }
 
 (** Cain–Xu's MEMORY code, LP(A, A†) at ℓ = 75 on the 3×7 seed — `[[4350,1224,≤20]]`.
     ⚠ BUILT LAZILY.  The block materialises 1224 logical supports averaging ~560

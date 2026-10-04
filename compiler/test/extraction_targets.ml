@@ -4,10 +4,10 @@ open Qec_ast
 
 let code : Code.block={name="YY";n=2;k=1;d=1;
   stabs=[Code.oper_of_word "YY"];log_x=[Code.oper_of_word "XX"];
-  log_z=[Code.oper_of_word "XZ"]}
+  log_z=[Code.oper_of_word "XZ"]; phases = []}
 let band={lo=Lit 0;hi=Lit 1}
 let site={eblk={fam="LogicalAncilla";blk=Lit 0;log=Lit 0};eblocks=1;
-  edst=band;eanc=Some band;eparents=None}
+  edst=band;eanc=Some band;eparents=None; ephase = None}
 let input={params=[];witness=[];codes=[code];merged_decls=[];gadgets=[];
   prog_formals=[FFam(code.Code.name,Lit 0,"LogicData");
     FFam(code.Code.name,Lit 1,"LogicalAncilla")];prog_q=Some(Lit 0);

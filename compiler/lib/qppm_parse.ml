@@ -577,7 +577,7 @@ and parse_block (ind : int) (ls : line list) : ast list * line list =
                 let inner = String.sub t (i + 2) (String.length t - i - 5) in
                 (match List.map (fun x -> int_of_string_opt (trim x)) (String.split_on_char ',' inner) with
                  | [ Some n; Some k; Some d ] when name <> "" ->
-                     cur := Some { Code.name; n; k; d; stabs = []; log_x = []; log_z = [] }
+                     cur := Some { Code.name; n; k; d; stabs = []; log_x = []; log_z = []; phases = [] }
                  | _ -> fail "line %d: expected `<Name> [[n,k,d]]:`" l.ln)
             | _ -> fail "line %d: expected `<Name> [[n,k,d]]:`" l.ln
           end
@@ -591,6 +591,34 @@ and parse_block (ind : int) (ls : line list) : ast list * line list =
               match Code.oper_parse str with Ok r -> r | Error e -> fail "line %d: %s" l.ln e
             in
             if starts_with "stab " t then cur := Some { b with Code.stabs = b.Code.stabs @ [ row (drop 5 t) ] }
+            (* `phase <name> every <period> checks [lo,hi)`: a named check phase
+               (docs/design/YOKED_COLD_STORAGE_PROPOSAL.md, P1).  The period is a resource
+               expression over the program's parameters; the ranges are checked by
+               `Code.check_wf`, which requires them to tile the checks in order. *)
+            else if starts_with "phase " t then begin
+              let rest = trim (drop 6 t) in
+              match split_top_str " every " rest with
+              | [ pname; rest ] -> (
+                  match split_top_str " checks " rest with
+                  | [ period; range ] ->
+                      let pname = trim pname and range = trim range in
+                      if pname = "" || String.contains pname ' ' then
+                        fail "line %d: expected `phase <name> every <period> checks [lo,hi)`" l.ln;
+                      let lo, hi =
+                        if String.length range >= 2 && range.[0] = '['
+                           && range.[String.length range - 1] = ')' then
+                          match String.split_on_char ',' (String.sub range 1 (String.length range - 2)) with
+                          | [ a; b ] -> (
+                              match int_of_string_opt (trim a), int_of_string_opt (trim b) with
+                              | Some a, Some b -> (a, b)
+                              | _ -> fail "line %d: a check phase range is `[lo,hi)` of integer literals" l.ln)
+                          | _ -> fail "line %d: a check phase range is `[lo,hi)` of integer literals" l.ln
+                        else fail "line %d: a check phase range is `[lo,hi)` of integer literals" l.ln in
+                      let ph = { Code.pname; period = parse_expr period; lo; hi } in
+                      cur := Some { b with Code.phases = b.Code.phases @ [ ph ] }
+                  | _ -> fail "line %d: expected `phase <name> every <period> checks [lo,hi)`" l.ln)
+              | _ -> fail "line %d: expected `phase <name> every <period> checks [lo,hi)`" l.ln
+            end
             else if starts_with "logX[" t || starts_with "logZ[" t then begin
               let is_x = starts_with "logX[" t in
               match String.index_opt t ']' with

@@ -29,7 +29,7 @@ let controls () =
   let merged = {mty="m";mname="block";manc=band;mcheck_anc=band;mout=band;
     mcommuting=true} in
   let extraction = {eblk={fam="block";blk=Lit 0;log=Lit 0};edst=band;
-    eblocks=4;eanc=Some band;eparents=Some factors} in
+    eblocks=4;eanc=Some band;eparents=Some factors; ephase = None} in
   let rotation = PpmRot {rneg=true;rcommuting=true;raxis=factors;rexp=Var "e";
     rmagic=Var "m";ranc=band;rbits=band;rrounds=Lit 3} in
   let statements = [Alloc (APhys,band);Alloc (ALogical,band);PrepPlus band;

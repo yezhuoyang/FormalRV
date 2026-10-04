@@ -14,9 +14,11 @@
    itself to measure one level, then against its solved recurrence.
 
    PRODUCTION since 2026-09-30 (the owner's decision): `Qec_lowering` compiles every program
-   this chain covers with it, and falls back to `Rules1.compile` only for a multi-code layout
-   or an optional pass the chain does not implement yet.  On every covered input the chain
-   produces the same file as R1 (test/r1_corpus_oracle.ml --chain). *)
+   this chain covers with it, and falls back to `Rules1.compile` only for an optional pass the
+   chain does not implement yet.  A multi-code layout runs here since 2026-10-02, its gadgets
+   placed by `Data_footprint`; its Lean L4/L5 proofs are pending (`Qec_lowering.layout_status`).
+   On every covered input the chain produces the same file as R1 (test/r1_corpus_oracle.ml
+   --chain). *)
 
 open Gexpr
 open Qec_ast
@@ -27,15 +29,27 @@ let refuse = R.refuse
 
 (* ── S3 + S4: every unit to VQEC ─────────────────────────────────────────────────────── *)
 
-let selection_env (c : R.ctx) ~(gadget : bool) : Lower_select.env =
+(* Under a layout, a gadget placed in one family (Data_footprint) reads its data wires from
+   its data base like a gadget without a layout; every other gadget keeps the absolute global
+   wires it always had. *)
+let selection_env ?(placements = fun _ -> Data_footprint.Global)
+    ?(placement = Data_footprint.Global) (c : R.ctx) ~(gadget : bool) : Lower_select.env =
   { code = c.code; data = c.q_band; layout = c.layout; binders = []
   ; wire_off =
-      (if gadget then (match c.layout with None -> Var data_base_formal | Some _ -> Lit 0)
-       else Lit 0) }
+      (if gadget then (match c.layout, placement with
+         | None, _ | Some _, Data_footprint.Placed _ -> Var data_base_formal
+         | Some _, _ -> Lit 0)
+       else Lit 0)
+  (* L4's data base (`Mode.base`): `lit 0`, a syntactic zero, except `rv_database` when placed *)
+  ; zero_off = (match c.layout, placement with
+      | Some _, Data_footprint.Placed _ when gadget -> false | _ -> true)
+  ; placement; placements }
 
-let select_gadget (c : R.ctx) (g : Qppm_ast.gadget) : V.gadget =
+let select_gadget ?(placements = fun _ -> Data_footprint.Global) (c : R.ctx)
+    (g : Qppm_ast.gadget) : V.gadget =
   { name = g.gname; source = g
-  ; body = Lower_select.select (selection_env c ~gadget:true)
+  ; body = Lower_select.select
+             (selection_env ~placements ~placement:(placements g.gname) c ~gadget:true)
              (Lower_desugar.desugar g.gbody) }
 
 (* ── The lowered gadgets ─────────────────────────────────────────────────────────────── *)
@@ -184,8 +198,10 @@ let rec compile_analyzed ?(fam = "LogicData") ?layout (code : Code.block)
   let code = Qppm_admission.selected_code selected in
   let analysis = Qppm_admission.selected_source selected in
   let f = Qppm_admission.source analysis in
+  Code_layout.reset_obligations ();
   Option.iter (fun fs ->
-    (try Code_layout.validate fs; Code_layout.validate_width fs f.prog_qubits
+    (try Code_layout.validate fs;
+       Code_layout.validate_width ~params:f.Qppm_ast.params fs f.prog_qubits
       with Code_layout.Invalid s -> refuse "%s" s);
     List.iter (fun (family:Code_layout.family) ->
       if family.code.name=code.name && family.code<>code then
@@ -210,10 +226,14 @@ let rec compile_analyzed ?(fam = "LogicData") ?layout (code : Code.block)
   let c = { (R.ctx_of_code ~fam code) with layout;
     effects = Qppm_admission.effects analysis; call_signatures } in
   let declared = Qppm_admission.declared analysis in
-  (* S3 + S4 *)
-  let vgadgets = List.map (select_gadget c) f.gadgets in
+  (* S3 + S4.  Under a layout, Data_footprint first places every gadget. *)
+  let placements = match layout with
+    | None -> (fun _ -> Data_footprint.Global)
+    | Some fs -> Data_footprint.assign fs f.gadgets f.prog_body in
+  let vgadgets = List.map (select_gadget ~placements c) f.gadgets in
   let vbody = Option.map (fun b ->
-      Lower_select.select (selection_env c ~gadget:false) (Lower_desugar.desugar b)) f.prog_body in
+      Lower_select.select (selection_env ~placements c ~gadget:false) (Lower_desugar.desugar b))
+      f.prog_body in
   (* The optional VQEC passes (Optional_passes). *)
   let readout p =
     if Lower_readout.enabled ~layout then Lower_readout.apply ~code:c.code p else p in
@@ -268,7 +288,7 @@ and assemble ~layout ~fam ~code ~(f : Qppm_ast.qppm_file) ~(finish : Resource_fr
   in
   let lanc_blocks = fold finish.logical in
   let prog_blocks =
-    match layout with Some fs -> Lit(Code_layout.block_count fs) | None ->
+    match layout with Some fs -> Code_layout.block_count fs | None ->
     match f.prog_qubits with
     | Some e -> fold (Div (Add (of_gexpr e, Lit (code.Code.k - 1)), Lit code.Code.k))
     | None -> Lit 1
@@ -352,7 +372,7 @@ and assemble ~layout ~fam ~code ~(f : Qppm_ast.qppm_file) ~(finish : Resource_fr
       | p -> p in
     let first=List.hd fs in
     let formals xs = List.map(function
-      | FFam(_,_,name) when name=fam -> FFam(first.code.name,Lit(Code_layout.blocks first),name)
+      | FFam(_,_,name) when name=fam -> FFam(first.code.name,Code_layout.blocks first,name)
       | x -> x) xs @ Code_layout.formals(List.tl fs) in
     let file={result.file with body=calls result.file.body;
       gadgets=List.map(fun g->{g with gformals=formals g.gformals;gbody=calls g.gbody}) result.file.gadgets} in
@@ -361,9 +381,12 @@ and assemble ~layout ~fam ~code ~(f : Qppm_ast.qppm_file) ~(finish : Resource_fr
     {result with file={file with ftotals={file.ftotals with
       t_bits=Qec_ast.max_idx declared inferred.t_bits}}} in
   (match (match layout with None -> Result.map (fun _ -> ()) (Qec_data_capacity.admit result.file)
-      | Some _ -> (try ignore(Qec_families.admit result.file); Ok ()
+      | Some _ -> (try ignore(Qec_families.admit ~allow_default:false result.file); Ok ()
           with Qec_families.Invalid message -> Error message)) with
    | Ok _ -> () | Error message -> refuse "%s" message);
+  (* the unproved layout obligations, as `requires` conjuncts (Qec_families.carry_obligations) *)
+  let result = match layout with None -> result
+    | Some _ -> { result with file = (Qec_families.carry_obligations result.file).Qec_families.file } in
   (match Qec_global_capacity.validate result.file with
    | Ok () -> () | Error message -> refuse "%s" message);
   (match Qec_scalar_scope.validate result.file with

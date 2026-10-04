@@ -29,7 +29,7 @@ let release_events p = events [] 0 p |> List.filter_map (fun (env, t, o) ->
 let trivial : Code.block =
   { name = "LifetimeTest"; n = 1; k = 1; d = 1; stabs = []
   ; log_x = [Code.uniform Code.PX ([0])]
-  ; log_z = [Code.uniform Code.PZ ([0])] }
+  ; log_z = [Code.uniform Code.PZ ([0])]; phases = [] }
 
 let m = { Rules2.default_machine with reset_ns = 3; gate1q_ns = 5;
   gate2q_ns = 7; measure_ns = 11; route_latency_ns = 13;
@@ -232,7 +232,7 @@ let structured_system_fixture () =
   let syndrome = {lo=base; hi=Add (base, Lit per_trip)} in
   let extraction = Extract (Lit 2, Some
     {eblk={fam="LogicData";blk=Lit 0;log=Lit 0}; edst=syndrome;
-     eblocks=1; eanc=None; eparents=None}) in
+     eblocks=1; eanc=None; eparents=None; ephase = None}) in
   let logical_x = {lfam="LogicData";patch=Lit 0;logical=Lit 0;
     lkind=Qppm_ast.X;bound_depth=0} in
   let source : qec_file =

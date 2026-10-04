@@ -12,7 +12,7 @@ let source code : Qec_ast.qec_file =
       lkind=Qppm_ast.Z;bound_depth=0} in
     let site : Qec_ast.extract_site =
       {eblk={fam="LogicData";blk=Lit 0;log=Lit 0};eblocks=1;edst=band;
-       eanc=Some band;eparents=Some [parent]} in
+       eanc=Some band;eparents=Some [parent]; ephase = None} in
     [Qec_ast.Stmt(Qec_ast.Extract(Lit rounds,Some site));
      Qec_ast.Stmt(Qec_ast.Decode(Lit rounds,Some(Qec_ast.CSyn,band)))]) [1;2;1] in
   let count = Lit !cursor in

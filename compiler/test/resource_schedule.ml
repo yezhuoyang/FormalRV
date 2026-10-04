@@ -283,7 +283,7 @@ let () =
   (* Exercise the real R2 entry point, including allocation, physical lowering, loop expansion
      and release insertion. These QEC programs are not handwritten system instruction lists. *)
   let code : Code.block = {name="Physical";n=1;k=1;d=1;stabs=[];
-    log_x=[Code.uniform Code.PX [0]];log_z=[Code.uniform Code.PZ [0]]} in
+    log_x=[Code.uniform Code.PX [0]];log_z=[Code.uniform Code.PZ [0]]; phases = []} in
   List.iter (fun (name,width,expected) ->
     let band : Qec_ast.band = {lo=Lit 0;hi=Lit width} in
     let q : Qec_ast.qec_file = {params=[];witness=[];codes=[code];merged_decls=[];gadgets=[];

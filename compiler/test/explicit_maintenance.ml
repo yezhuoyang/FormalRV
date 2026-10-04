@@ -6,7 +6,7 @@ let check label ok = if not ok then failwith ("explicit maintenance: " ^ label)
 let code : Code.block = {name="FourTwoTwo";n=4;k=2;d=2;
   stabs=[Code.oper_of_word "XXXX";Code.oper_of_word "ZZZZ"];
   log_x=[Code.oper_of_word "XXII";Code.oper_of_word "XIXI"];
-  log_z=[Code.oper_of_word "ZIZI";Code.oper_of_word "ZZII"]}
+  log_z=[Code.oper_of_word "ZIZI";Code.oper_of_word "ZZII"]; phases = []}
 let fields = Machine_decl.required_of_text
   "machine { qubits: 9 total, factories: 1 total, max_parallel_gates: 1 total, decoders: 1 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 5 qubits/us, ancilla_bandwidth: 1 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 100 ns }"
 let machine = Rules2.machine_of_kvs fields
@@ -18,7 +18,7 @@ let source count : Qec_ast.qec_file =
   let band : Qec_ast.band = {lo=Lit 0;hi=width} in
   let extract : Qec_ast.extract_site =
     {eblk={fam="LogicData";blk=Lit 0;log=Lit 0};eblocks=1;edst=band;
-      eanc=Some band;eparents=Some [parent]} in
+      eanc=Some band;eparents=Some [parent]; ephase = None} in
   {params=["rounds"];witness=["rounds",count];codes=[code];merged_decls=[];
    gadgets=[];prog_formals=[Qec_ast.FFam(code.name,Lit 2,"LogicData")];
    prog_q=Some(Lit 2);prog_c=Some(Lit 0);prog_anc=Some width;

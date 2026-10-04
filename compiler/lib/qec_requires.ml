@@ -32,7 +32,10 @@ let attach ~(source : string) (f : Qec_ast.qec_file) : Qec_ast.qec_file * int =
           let env = List.filter_map (fun (s, t) -> if s = t then None else Some (s, Gexpr.Var t))
               (List.combine ps (List.filteri (fun i _ -> i < List.length ps) names)) in
           incr carried;
-          { g with Qec_ast.grequires = Requires.subst env r }
+          (* the source precondition first, then any conjunct the lowering already carried
+             (Qec_families.carry_obligations: unproved layout obligations) *)
+          { g with Qec_ast.grequires = Requires.subst env r
+                     @ List.filter (fun c -> not (List.mem c (Requires.subst env r))) g.Qec_ast.grequires }
         end
     | _ -> g) f.Qec_ast.gadgets in
   ({ f with Qec_ast.gadgets = gadgets }, !carried)

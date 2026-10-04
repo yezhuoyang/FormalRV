@@ -19,7 +19,7 @@ let source (code : Code.block) rounds : Qec_ast.qec_file =
     lkind=Qppm_ast.Z;bound_depth=0} in
   let site : Qec_ast.extract_site =
     {eblk={fam="LogicData";blk=Lit 0;log=Lit 0};eblocks=1;edst=band;
-     eanc=Some band;eparents=Some [parent]} in
+     eanc=Some band;eparents=Some [parent]; ephase = None} in
   {params=[];witness=[];codes=[code];merged_decls=[];gadgets=[];
    prog_formals=[Qec_ast.FFam(code.name,Lit 1,"LogicData")];
    prog_q=Some(Lit 1);prog_c=Some(Lit 0);prog_anc=Some width;
@@ -29,7 +29,7 @@ let source (code : Code.block) rounds : Qec_ast.qec_file =
 
 let yy : Code.block = {name="YY";n=2;k=1;d=1;
   stabs=[Code.oper_of_word "YY"];log_x=[Code.oper_of_word "XX"];
-  log_z=[Code.oper_of_word "XZ"]}
+  log_z=[Code.oper_of_word "XZ"]; phases = []}
 
 let negative (code : Code.block) = {code with Code.name=code.name ^ "Negative";
   stabs=List.mapi (fun i row -> if i=0 then {row with Code.negative=true} else row) code.stabs}

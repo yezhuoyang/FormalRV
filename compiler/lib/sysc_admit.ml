@@ -8,15 +8,56 @@ open Sysc_ir
 type admitted =
   { file : Qec_ast.qec_file
   ; code : Code.block
+    (* a multi-code file: the code of its LogicalAncilla family (or of its first data family when
+       it has none), the code of every encoded-ancilla patch *)
   ; data_family : string
-  ; data_blocks : Gexpr.idx }
+  ; data_blocks : Gexpr.idx
+    (* a multi-code file (`Qec_families.is_multi`): its typed families, data families laid out
+       one after another (`Qec_families.base`), every block of family F of F's code; None: a
+       single-code file *)
+  ; families : Qec_families.t option
+    (* the layout obligations the family admission left to the program's `requires` *)
+  ; layout_obligations : string list }
 
 let ok = function Ok x -> x | Error m -> refuse "%s" m
 
+(* A multi-code file (YOKED_COLD_STORAGE_PROPOSAL.md, P2-sys): one typed family per code region,
+   each block of its family's code.  A1 for every declared code is `Qec_families.admit`'s; the
+   other invariants are the validators R2 applies to a mapped file. *)
+let admit_multi (f : Qec_ast.qec_file) : admitted =
+  let v name g = Sysc_ir.timed_hook name (fun () -> ok (g ())) in
+  Code_layout.reset_obligations ();
+  let fs = Sysc_ir.timed_hook "code families" (fun () ->
+    try Qec_families.admit ~allow_default:false f
+    with Qec_families.Invalid m -> refuse "%s" m) in
+  let layout_obligations = !Code_layout.obligations in
+  (* Compiler helpers are named `<helper>__<Code>[__<phase>]` in a multi-code file: a code name
+     without `__` keeps every such name unambiguous. *)
+  List.iter (fun (c : Code.block) ->
+    let rec has_sep i = i + 1 < String.length c.Code.name
+                        && ((c.Code.name.[i] = '_' && c.Code.name.[i + 1] = '_') || has_sep (i + 1)) in
+    if has_sep 0 then
+      refuse "code `%s`: a multi-code file names its compiler helpers `<helper>__<code>`, so a code \
+              name may not contain `__`" c.Code.name) f.Qec_ast.codes;
+  let code = match List.find_opt (fun (x : Qec_families.family) -> x.Qec_families.name = "LogicalAncilla") fs with
+    | Some x -> x.Qec_families.code
+    | None -> (List.hd (Qec_families.data fs)).Qec_families.code in
+  let code_of name = try Qec_families.code fs name with Qec_families.Invalid m -> refuse "%s" m in
+  v "scalar scope" (fun () -> Qec_scalar_scope.validate f);
+  v "call arguments" (fun () -> Qec_call_arguments.validate_families
+      ~code_for_family:(fun name -> (code_of name).Code.name) ~code:code.Code.name f);
+  v "surgery preparation" (fun () -> Qec_surgery_preparation.validate f);
+  v "surgery completion" (fun () -> Qec_surgery_completion.validate ~code_of_family:code_of ~code f);
+  v "rotation resources" (fun () -> Qec_rotation_resources.validate ~code f);
+  v "global capacity" (fun () -> Qec_global_capacity.validate f);
+  { file = f; code
+  ; data_family = (List.hd (Qec_families.data fs)).Qec_families.name
+  ; data_blocks = Qec_families.blocks fs
+  ; families = Some fs; layout_obligations }
+
 let admit (f : Qec_ast.qec_file) : admitted =
   let f = Qec_ast.expand_negated_frames_file f in
-  if Qec_families.is_multi f then
-    refuse "a multi-code layout is outside the staged core (one declared code per file)";
+  if Qec_families.is_multi f then admit_multi f else
   let code = match f.Qec_ast.codes with
     | [ c ] -> c
     | [] -> refuse "the .qec file declares no code"
@@ -42,4 +83,5 @@ let admit (f : Qec_ast.qec_file) : admitted =
   let cap = v "data capacity" (fun () -> Qec_data_capacity.admit f) in
   { file = f; code
   ; data_family = Qec_data_capacity.family cap
-  ; data_blocks = (match Qec_data_capacity.blocks cap with Some b -> b | None -> Gexpr.Lit 0) }
+  ; data_blocks = (match Qec_data_capacity.blocks cap with Some b -> b | None -> Gexpr.Lit 0)
+  ; families = None; layout_obligations = [] }

@@ -758,7 +758,7 @@ let of_factor (c : ctx) (f : pfactor) : lfactor =
       let e = fold (Add (c.wire_off, e)) in
       let family,blk,log = match c.layout with
         | None -> let blk,log=band_resolve bm (preg_pretty f.reg) e in bm.fam,blk,log
-        | Some layout -> (try Code_layout.resolve layout ~binders:c.c_binders e
+        | Some layout -> (try Code_layout.resolve ~allow_default:true layout ~binders:c.c_binders e
             with Code_layout.Invalid s -> refuse "%s" s) in
       { lfam = family; patch = blk; logical = log; lkind = f.kind; bound_depth = 0 }
 
@@ -1588,7 +1588,9 @@ let compile_analyzed ?(fam = "LogicData") ?plans ?layout ?(zero_on_skip=[])
   if select_record_writers && plans<>None then
     refuse "record-writer selection has no native-plan certificate exporter yet";
   Option.iter (fun fs ->
-    (try Code_layout.validate fs; Code_layout.validate_width fs f.prog_qubits
+    Code_layout.reset_obligations ();
+    (try Code_layout.validate fs;
+       Code_layout.validate_width ~params:f.Qppm_ast.params fs f.prog_qubits
       with Code_layout.Invalid s -> refuse "%s" s);
     List.iter (fun (family:Code_layout.family) ->
       if family.code.name=code.name && family.code<>code then
@@ -1689,7 +1691,7 @@ let compile_analyzed ?(fam = "LogicData") ?plans ?layout ?(zero_on_skip=[])
   let lanc_blocks = fold c.lanc_next in
   (* Round the declared logical width up to whole code blocks, including k > 1. *)
   let prog_blocks =
-    match layout with Some fs -> Lit(Code_layout.block_count fs) | None ->
+    match layout with Some fs -> Code_layout.block_count fs | None ->
     match f.prog_qubits with
     | Some e -> fold (Div (Add (of_gexpr e, Lit (code.Code.k - 1)), Lit code.Code.k))
     | None -> Lit 1
@@ -1804,7 +1806,7 @@ let compile_analyzed ?(fam = "LogicData") ?plans ?layout ?(zero_on_skip=[])
       | p -> p in
     let first=List.hd fs in
     let formals xs = List.map(function
-      | FFam(_,_,name) when name=fam -> FFam(first.code.name,Lit(Code_layout.blocks first),name)
+      | FFam(_,_,name) when name=fam -> FFam(first.code.name,Code_layout.blocks first,name)
       | x -> x) xs @ Code_layout.formals(List.tl fs) in
     let file={result.file with body=calls result.file.body;
       gadgets=List.map(fun g->{g with gformals=formals g.gformals;gbody=calls g.gbody}) result.file.gadgets} in
@@ -1818,6 +1820,9 @@ let compile_analyzed ?(fam = "LogicData") ?plans ?layout ?(zero_on_skip=[])
       | Some _ -> (try ignore(Qec_families.admit result.file); Ok ()
           with Qec_families.Invalid message -> Error message)) with
    | Ok _ -> () | Error message -> refuse "%s" message);
+  (* the unproved layout obligations, as `requires` conjuncts (Qec_families.carry_obligations) *)
+  let result = match layout with None -> result
+    | Some _ -> { result with file = (Qec_families.carry_obligations result.file).Qec_families.file } in
   (match Qec_global_capacity.validate result.file with
    | Ok () -> () | Error message -> refuse "%s" message);
   (* Close the emitted scalar interface before publishing R1 output. Reuse the

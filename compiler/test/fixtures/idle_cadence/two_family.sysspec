@@ -1,0 +1,4 @@
+spec program:
+  resource { qubits_min: 1 total, qubits: 1000000 total, runtime_min: 1 ns, runtime: 100000000000000 ns }
+spec coldpair:
+  resource { qubits: 1000000 total, runtime: 100000000000 ns, gates: 64 total, factories: 1 total, decoders: 64 total, classical_data_bandwidth: 1024 bits/us, qubit_routing_bandwidth: 16 qubits/us, ancilla_bandwidth: 64 qubits/us }

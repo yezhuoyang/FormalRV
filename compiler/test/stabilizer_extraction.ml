@@ -221,7 +221,7 @@ let yy_code : Code.block =
   { name = "YY"; n = 2; k = 1; d = 1
   ; stabs = [ Code.oper_of_word "YY" ]
   ; log_x = [ Code.oper_of_word "XX" ]
-  ; log_z = [ Code.oper_of_word "XZ" ] }
+  ; log_z = [ Code.oper_of_word "XZ" ]; phases = [] }
 
 let () =
   check_algebra ();

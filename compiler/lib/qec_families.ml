@@ -28,7 +28,14 @@ let weighted_slots code_of target =
 let is_multi (file:qec_file) = List.length file.codes<>1 ||
   List.length(List.filter (function FFam(_,_,n)->n<>"LogicalAncilla"|_->false) file.prog_formals)>1
 
-let admit (file:qec_file) =
+(* Symbolic family extents (a layout over program parameters): equal by normal form. *)
+let same_count a b = fold a = fold b || Code_layout.same a b
+
+(* A block index below its family's extent: decided for literals, proved by Nat_inequality
+   over the binders' symbolic extremes, else left to the program's `requires`
+   (Code_layout.obligations).  [allow_default] keeps the scratch default-family switch;
+   the pass chain passes false. *)
+let rec admit ?(allow_default=true) (file:qec_file) =
   let seen=Hashtbl.create 8 in
   List.iter (fun c ->
     if Hashtbl.mem seen c.Code.name then bad "QEC layout: duplicate code %s" c.name;
@@ -47,15 +54,15 @@ let admit (file:qec_file) =
     if name<>"LogicalAncilla" then offset:=fold(Add(base,Mul(count,Lit code.n)));
     Some{name;code;count;base}) file.prog_formals in
   if data fs=[] then bad "QEC layout: typed data families are required";
-  (match file.prog_q with Some n when fold n=blocks fs -> ()
+  (match file.prog_q with Some n when same_count n (blocks fs) -> ()
     | _ -> bad "QEC layout: program LogicData bound must equal the sum of typed family extents");
   List.iter (fun g ->
     let declarations=List.filter_map(function FIdx _->None|FFam(t,n,f)->Some(t,n,f)) g.gformals in
     List.iter (fun f -> match List.find_opt(fun(_,_,name)->name=f.name) declarations with
-      | Some(ty,count,_) when ty=f.code.name && (f.name="LogicalAncilla" || fold count=fold f.count) -> ()
+      | Some(ty,count,_) when ty=f.code.name && (f.name="LogicalAncilla" || same_count count f.count) -> ()
       | _ -> bad "QEC layout: gadget %s must preserve the global binding of %s" g.gname f.name) fs;
     List.iter (fun(_,_,name)->ignore(find fs name)) declarations) file.gadgets;
-  let inspect body =
+  let inspect home body =
     let rec walk binders = function
       | Skip | Call _ -> ()
       | Seq(a,b) -> walk binders a;walk binders b
@@ -83,8 +90,66 @@ let admit (file:qec_file) =
           if f.lfam<>"LogicalAncilla" then
             match Code_layout.interval binders f.patch,fold family.count with
             | Some(a,b),Lit n when a>=0 && b<n -> ()
-            | _ -> bad "QEC layout: block index %s is not within family %s" (pp f.patch) f.lfam)
+            | _ when allow_default && Sys.getenv_opt "FORMALRV_LAYOUT_DEFAULT_FAMILY" = Some f.lfam ->
+                incr Code_layout.defaulted_wires
+            | Some _,Lit _ -> bad "QEC layout: block index %s is not within family %s" (pp f.patch) f.lfam
+            | _,count ->
+                let symbolic=List.map(fun(v,(lo,hi))->v,lo,hi) binders in
+                let proved=match Code_layout.term_of ~binders:symbolic f.patch with
+                  | Some t -> Code_layout.discharge t.Code_layout.eqs (Add(t.thi,Lit 1)) count
+                  | None -> false in
+                if not proved then
+                  (match count with
+                   | Lit _ when not (List.exists (fun v -> Gexpr.mentions v f.patch) [data_base_formal]) ->
+                       bad "QEC layout: block index %s is not within family %s" (pp f.patch) f.lfam
+                   | _ when Gexpr.mentions data_base_formal f.patch ->
+                       (* a placed gadget: Data_footprint proved it at every call site *)
+                       Code_layout.oblige
+                         "QEC layout: block index %s < %s (family %s; a placed gadget, from its call sites' footprint check)"
+                         (pp f.patch) (pp count) f.lfam
+                   | _ ->
+                       Code_layout.oblige "QEC layout: block index %s < %s (family %s)"
+                         (pp f.patch) (pp count) f.lfam;
+                       Code_layout.carry home (index_clause binders f.patch count)))
           factors in
     walk [] body in
-  inspect file.body;List.iter(fun g->inspect g.gbody) file.gadgets;
+  inspect None file.body;List.iter(fun g->inspect (Some g.gname) g.gbody) file.gadgets;
   fs
+
+(* The unit's `requires` conjunct for an unproved block-index bound under loop binders
+   ([binders] innermost first, each `(v, (lo, hi))`): `∀ v < hi . lo ≤ v → patch < count`, over
+   the binders the index mentions (and those their bounds mention). *)
+and index_clause binders patch count : Requires.clause =
+  let kept = List.fold_left (fun kept (v, (lo, hi)) ->
+      if Gexpr.mentions v patch || List.exists (fun (_, (l, h)) -> Gexpr.mentions v l || Gexpr.mentions v h) kept
+      then kept @ [ (v, (lo, hi)) ] else kept) [] binders in
+  let outer_first = List.rev kept in
+  { Requires.qvars = List.map (fun (v, (_, hi)) -> (v, fold hi)) outer_first
+  ; premise = List.filter_map (fun (v, (lo, _)) ->
+      if fold lo = Lit 0 then None else Some { Requires.rel = Requires.Le; lhs = fold lo; rhs = Var v }) outer_first
+  ; disj = [ { Requires.rel = Requires.Lt; lhs = fold patch; rhs = fold count } ] }
+
+(* ── The layout obligations, carried into the `.qec` as `requires` conjuncts ──────────────
+   Every unproved layout obligation `Code_layout.validate` and [admit] left (a family is
+   nonempty; a block index below its family's symbolic count) becomes an executable conjunct of
+   a gadget's `requires` (the `prepare_qec --requires` mechanism, `Requires`), never a comment.
+   A gadget's own block-index bound goes to that gadget.  The `.qec` grammar has no `requires`
+   on the program, so a program-level fact (a nonempty family, a program-body block index) goes
+   to every gadget, whose family formals are the global ones (a gadget under a layout keeps the
+   global family binding, [admit]); a file with no gadget has nowhere to carry it, and it is
+   returned in [lost].  Proved obligations (literal ranges, a placed gadget's bound proved at
+   each call site by Data_footprint) are not carried, so a literal layout's bytes do not move. *)
+type carried = { file : qec_file; placed : (string * Requires.clause) list; lost : Requires.clause list }
+
+let carry_obligations (file : qec_file) : carried =
+  let items = !Code_layout.carried in
+  let program = List.filter_map (fun (home, c) -> if home = None then Some c else None) items in
+  let placed = ref [] in
+  let gadgets = List.map (fun g ->
+      let own = List.filter_map (fun (home, c) -> if home = Some g.gname then Some c else None) items in
+      let add = List.fold_left (fun acc c -> if List.mem c g.grequires || List.mem c acc then acc else acc @ [ c ])
+          [] (program @ own) in
+      placed := !placed @ List.map (fun c -> (g.gname, c)) add;
+      if add = [] then g else { g with grequires = g.grequires @ add }) file.gadgets in
+  let lost = if file.gadgets = [] then program else [] in
+  { file = (if !placed = [] then file else { file with gadgets }); placed = !placed; lost }

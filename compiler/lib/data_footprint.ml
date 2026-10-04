@@ -1,0 +1,302 @@
+(* Data footprints and family-monomorphic gadget placement under a multi-code layout.
+   docs/design/YOKED_COLD_STORAGE_PROPOSAL.md §3 P2 (staging step 4 of §5).
+
+   FOOTPRINT.  The footprint of a gadget is a finite set of [Code_layout.term]s over its
+   LOCAL data wires (its data base taken as 0): one per data operand, its loop binders
+   eliminated, and, for every call it makes at local offset o with actuals ā, each term of
+   the callee's footprint with the callee's formals replaced by ā, shifted by o, and the
+   caller's binders eliminated.  A direct self-call at offset 0 with its own formals adds
+   nothing; any other recursion through a footprint is not bounded here.
+
+   PLACEMENT.  Without a shifted call a gadget keeps the global layout: its wires are
+   absolute and each operand chooses its family on its own (`Code_layout.resolve`), exactly
+   as before.  A gadget called at a nonzero offset δ is PLACED in one family F: its body
+   reads its data wires as `rv_database + w`, and every operand maps by F's own map
+   (`Code_layout.place`).  A call site in a context that keeps the global layout is
+   admitted iff δ + footprint provably lies inside F; a call site inside a gadget placed
+   in F places its callee in F, which the caller's own footprint (that contains the
+   callee's, shifted) already established at each of the caller's sites.  Two sites that
+   need different families refuse, naming both. *)
+open Gexpr
+open Qppm_ast
+
+type placement =
+  | Global                         (* the fixed global layout, operands resolved one by one *)
+  | Placed of Code_layout.family   (* placed in one family; wires are rv_database + w *)
+  | Free                           (* touches no data wire: any placement is the same *)
+  | Refused of string              (* a shifted call to it cannot be admitted *)
+
+type event =
+  | Access of idx * (string * idx * idx) list
+  | Site of string * idx list * idx * (string * idx * idx) list
+  | Opaque of string
+
+(** The data accesses and call sites of a body, as `Lower_select` lowers it: literal `if`
+    arms that select never lowers are skipped. *)
+let events (body : ast) : event list =
+  let out = ref [] in
+  let emit e = out := e :: !out in
+  let factors off binders pl =
+    List.iter (fun (f : pfactor) -> match f.reg with
+      | Anc -> ()
+      | Q -> (match of_gexpr f.qubit with
+          | e -> emit (Access (fold (Add (off, e)), binders))
+          | exception Refused m -> emit (Opaque m))) pl in
+  let rec walk off binders p = match p with
+    | Nop | PrepMagic _ | ParityC _ | FrameC _ | Gate _ | Rot _ -> ()
+    | App (a, b) -> walk off binders a; walk off binders b
+    | ForRange (v, lo, hi, b) | ForRangeH (v, lo, hi, b) ->
+        (match of_gexpr lo, of_gexpr hi with
+         | lo, hi -> walk off ((v, lo, hi) :: binders) b
+         | exception Refused m -> emit (Opaque m))
+    | ForRangeDown (v, hi, b) ->
+        (match of_gexpr hi with
+         | hi -> walk off ((v, Lit 0, hi) :: binders) b
+         | exception Refused m -> emit (Opaque m))
+    | Ite (pred, x, y) ->
+        (match fold (of_gpred pred) with
+         | Lit 0 -> walk off binders y
+         | Lit 1 -> walk off binders x
+         | _ -> walk off binders x; walk off binders y
+         | exception Refused _ -> ())
+    | Cond (_, b) -> walk off binders b
+    | Embed (e, b) ->
+        (match of_gexpr e with
+         | e -> walk (fold (Add (off, e))) binders b
+         | exception Refused m -> emit (Opaque m))
+    | Call (g, args, MapShift e) -> walk off binders (Embed (e, Call (g, args, MapId)))
+    | Call (g, args, MapId) ->
+        (match List.map of_gexpr args with
+         | actuals -> emit (Site (g, actuals, off, binders))
+         | exception Refused _ -> ())
+    | MeasP (pl, _) | FrameP pl -> factors off binders pl
+    | Meas (q, _) -> factors off binders [ { reg = Q; kind = Z; qubit = q; sel = None } ]
+    | PpmRot r -> factors off binders r.paxis in
+  walk (Lit 0) [] body;
+  List.rev !out
+
+type footprint = Known of Code_layout.term list | Unknown of string
+
+let limit = 4096
+
+(** A callee term seen from a call site: formals ↦ actuals, shifted by the site's offset,
+    the site's binders eliminated. *)
+let instantiate ~formals ~actuals ~off ~binders (t : Code_layout.term) =
+  let env = List.combine formals actuals in
+  let sub e = fold (subst_idx env e) in
+  Code_layout.eliminate_all binders
+    { Code_layout.tlo = fold (Add (off, sub t.tlo)); thi = fold (Add (off, sub t.thi))
+    ; eqs = List.map (fun (v, h) -> v, sub h) t.eqs }
+
+type table =
+  { gadgets : (string, gadget) Hashtbl.t
+  ; memo : (string, footprint) Hashtbl.t }
+
+let table (gs : gadget list) =
+  let gadgets = Hashtbl.create 16 in
+  List.iter (fun g -> Hashtbl.replace gadgets g.gname g) gs;
+  { gadgets; memo = Hashtbl.create 16 }
+
+let rec footprint ?(stack = []) (tb : table) (name : string) : footprint =
+  match Hashtbl.find_opt tb.memo name with
+  | Some f -> f
+  | None ->
+  match Hashtbl.find_opt tb.gadgets name with
+  | None -> Unknown (Printf.sprintf "gadget `%s` is not declared" name)
+  | Some g ->
+  let terms = Hashtbl.create 64 and order = ref [] in
+  let add t = if not (Hashtbl.mem terms t) then begin
+      Hashtbl.add terms t (); order := t :: !order;
+      if Hashtbl.length terms > limit then
+        raise (Code_layout.Invalid (Printf.sprintf "more than %d distinct data-footprint terms" limit))
+    end in
+  let result =
+    try
+      List.iter (function
+        | Opaque m -> raise (Code_layout.Invalid m)
+        | Access (w, binders) ->
+            (match Code_layout.term_of ~binders w with
+             | Some t -> add t
+             | None -> raise (Code_layout.Invalid
+                 (Printf.sprintf "the data wire %s has no bound over its loop binders" (pp w))))
+        | Site (h, actuals, off, binders) ->
+            let self_identity = h = name && fold off = Lit 0 &&
+              List.length actuals = List.length g.gparams &&
+              List.for_all2 (fun a p -> fold a = Var p) actuals g.gparams in
+            if self_identity then ()
+            else if List.mem h (name :: stack) then
+              raise (Code_layout.Invalid (Printf.sprintf
+                "the recursive call `%s` changes its placement or arguments" h))
+            else (match Hashtbl.find_opt tb.gadgets h with
+              | None -> ()
+              | Some callee ->
+                  if List.length callee.gparams <> List.length actuals then () else
+                  match footprint ~stack:(name :: stack) tb h with
+                  | Unknown m -> raise (Code_layout.Invalid m)
+                  | Known ts -> List.iter (fun t ->
+                      match instantiate ~formals:callee.gparams ~actuals ~off ~binders t with
+                      | Some t -> add t
+                      | None -> raise (Code_layout.Invalid (Printf.sprintf
+                          "the footprint of `%s` has no bound over the binders of its call in `%s`" h name)))
+                    ts))
+        (events (Lower_desugar.desugar g.gbody));
+      Known (List.rev !order)
+    with Code_layout.Invalid m | Refused m -> Unknown m in
+  (* A footprint that stopped at an enclosing gadget of the stack is not memoized. *)
+  (match result with
+   | Unknown _ when stack <> [] -> ()
+   | _ -> Hashtbl.replace tb.memo name result);
+  result
+
+(** The family that contains every term of a callee's footprint at a call site. *)
+let site_family (fs : Code_layout.t) ~callee ~formals (ts : Code_layout.term list) ~actuals ~off
+    ~binders : (Code_layout.family, string) result =
+  let where = Printf.sprintf "call `%s` at offset %s" callee (pp off) in
+  let rec go chosen = function
+    | [] -> (match chosen with Some (f, _) -> Ok f
+             | None -> Error (where ^ ": empty footprint"))
+    | t :: rest ->
+        match instantiate ~formals ~actuals ~off ~binders t with
+        | None -> Error (Printf.sprintf "%s: the data footprint of `%s` has no bound over the call's loop binders" where callee)
+        | Some t ->
+            match Code_layout.family_of fs t, chosen with
+            | None, _ ->
+                Error (Printf.sprintf
+                  "layout: %s: the data wires %s of `%s` are not provably inside one code family; a shifted call must stay inside one family"
+                  where (Code_layout.pp_term t) callee)
+            | Some f, None -> go (Some (f, t)) rest
+            | Some f, Some (g, u) when f.Code_layout.name <> g.Code_layout.name ->
+                Error (Printf.sprintf
+                  "layout: %s straddles two code families: data wires %s lie in %s and %s lie in %s"
+                  where (Code_layout.pp_term u) g.name (Code_layout.pp_term t) f.name)
+            | Some _, Some _ -> go chosen rest in
+  go None ts
+
+type requirement =
+  | Need of Code_layout.family * string      (* a family, and where it was required *)
+  | Zero of string * idx list * (string * idx * idx) list
+  | Empty
+  | Fail of string
+
+let same_placement a b = match a, b with
+  | Global, Global | Free, Free -> true
+  | Placed f, Placed g -> f.Code_layout.name = g.Code_layout.name
+  | Refused m, Refused n -> m = n
+  | _ -> false
+
+let describe_context = function None -> "the program body" | Some g -> "`" ^ g ^ "`"
+
+(** Placement of every gadget of an admitted source under layout [fs]. *)
+let assign (fs : Code_layout.t) (gs : gadget list) (body : ast option) : string -> placement =
+  let tb = table gs in
+  let modes = Hashtbl.create 16 in
+  List.iter (fun g -> Hashtbl.replace modes g.gname Global) gs;
+  let mode name = Option.value ~default:Global (Hashtbl.find_opt modes name) in
+  let contexts =
+    (match body with Some b -> [ (None, Lower_desugar.desugar b) ] | None -> []) @
+    List.map (fun g -> (Some g.gname, Lower_desugar.desugar g.gbody)) gs in
+  let contexts = List.map (fun (c, b) -> (c, events b)) contexts in
+  let step () =
+    let reqs = Hashtbl.create 16 in
+    let require h r = Hashtbl.replace reqs h (r :: Option.value ~default:[] (Hashtbl.find_opt reqs h)) in
+    List.iter (fun (ctx, evs) ->
+      let ctx_mode = match ctx with None -> Global | Some g -> mode g in
+      List.iter (function
+        | Site (h, actuals, off, binders) when Hashtbl.mem tb.gadgets h ->
+            let callee = Hashtbl.find tb.gadgets h in
+            if List.length callee.gparams <> List.length actuals then () else
+            (match ctx_mode with
+             | Placed fc ->
+                 require h (Need (fc, Printf.sprintf "its call in %s, which is placed in %s"
+                   (describe_context ctx) fc.Code_layout.name))
+             | Global | Free | Refused _ ->
+                 if fold off = Lit 0 then require h (Zero (describe_context ctx, actuals, binders))
+                 else match footprint tb h with
+                   | Unknown m -> require h (Fail (Printf.sprintf
+                       "layout: call `%s` at offset %s in %s: the data footprint of `%s` cannot be bounded: %s"
+                       h (pp off) (describe_context ctx) h m))
+                   | Known [] -> require h Empty
+                   | Known ts ->
+                       (match site_family fs ~callee:h ~formals:callee.gparams ts ~actuals ~off ~binders with
+                        | Ok f -> require h (Need (f, Printf.sprintf "its call at offset %s in %s"
+                            (pp off) (describe_context ctx)))
+                        | Error m -> require h (Fail (m ^ " (in " ^ describe_context ctx ^ ")"))))
+        | _ -> ()) evs) contexts;
+    let changed = ref false in
+    List.iter (fun g ->
+      let rs = List.rev (Option.value ~default:[] (Hashtbl.find_opt reqs g.gname)) in
+      let fails = List.filter_map (function Fail m -> Some m | _ -> None) rs in
+      let needs = List.filter_map (function Need (f, w) -> Some (f, w) | _ -> None) rs in
+      let next =
+        match fails, needs with
+        | m :: _, _ -> Refused m
+        | [], [] -> if List.mem Empty rs then Free else Global
+        | [], (f, w) :: rest ->
+            match List.find_opt (fun (f', _) -> f'.Code_layout.name <> f.Code_layout.name) rest with
+            | Some (f', w') -> Refused (Printf.sprintf
+                "layout: gadget `%s` would be compiled for two code families: %s by %s and %s by %s; a placed gadget is family-monomorphic"
+                g.gname f.name w f'.name w')
+            | None ->
+                let zero_ok (ctx, actuals, binders) =
+                  match footprint tb g.gname with
+                  | Known ts ->
+                      (match site_family fs ~callee:g.gname ~formals:g.gparams ts ~actuals ~off:(Lit 0) ~binders with
+                       | Ok f' when f'.Code_layout.name = f.name -> None
+                       | Ok f' -> Some (Printf.sprintf
+                           "layout: gadget `%s` is placed in %s by %s, but its unshifted call in %s lies in %s"
+                           g.gname f.name w ctx f'.name)
+                       | Error _ when ts = [] -> None
+                       | Error m -> Some (Printf.sprintf
+                           "layout: gadget `%s` is placed in %s by %s, but its unshifted call in %s is not provably inside it: %s"
+                           g.gname f.name w ctx m))
+                  | Unknown m -> Some (Printf.sprintf
+                      "layout: gadget `%s` is placed in %s by %s; its data footprint cannot be bounded: %s"
+                      g.gname f.name w m) in
+                match List.find_map (function Zero (c, a, b) -> zero_ok (c, a, b) | _ -> None) rs with
+                | Some m -> Refused m
+                | None -> Placed f in
+      if not (same_placement next (mode g.gname)) then
+        (changed := true; Hashtbl.replace modes g.gname next)) gs;
+    !changed in
+  let rec fix n =
+    if step () then
+      if n = 0 then
+        List.iter (fun g -> match mode g.gname with
+          | Global -> ()
+          | _ -> Hashtbl.replace modes g.gname
+                   (Refused (Printf.sprintf "layout: the placement of gadget `%s` did not converge" g.gname))) gs
+      else fix (n - 1) in
+  fix (2 * List.length gs + 4);
+  (* A FREE UNIT CALLS ONLY FREE UNITS (the L4 rules, SelectLayout.lean `callAdm`: `.free` is
+     admitted from anywhere, but a free caller admits nothing else).  A gadget is Free because
+     its footprint is empty, and its footprint contains every callee's, instantiated and shifted;
+     so every gadget it reaches has an empty footprint too and is Free whatever its other call
+     sites asked (an empty footprint touches no family).  The footprint of each reachable gadget
+     is computed again on its own: a non-empty or unbounded one means the composition dropped it
+     (a call skipped for its arity, say), and the Free gadget is refused, naming both. *)
+  let callees name = match Hashtbl.find_opt tb.gadgets name with
+    | None -> []
+    | Some g -> List.sort_uniq compare (List.filter_map (function
+        | Site (h, _, _, _) when h <> name && Hashtbl.mem tb.gadgets h -> Some h
+        | _ -> None) (events (Lower_desugar.desugar g.gbody))) in
+  let reached = Hashtbl.create 16 in
+  let rec close root via name =
+    List.iter (fun h ->
+      if not (Hashtbl.mem reached h) then begin
+        Hashtbl.replace reached h ();
+        let disagree what =
+          let m = Printf.sprintf
+              "layout: gadget `%s` has an empty data footprint, so it is Free and may call only Free \
+               gadgets, but it reaches `%s`%s, whose data footprint is %s; the footprint composition \
+               disagrees with the callee's own footprint"
+              root h (if name = root then "" else " through `" ^ name ^ "`") what in
+          Hashtbl.replace modes root (Refused m);
+          if name <> root then Hashtbl.replace modes name (Refused m) in
+        match footprint tb h with
+        | Known [] -> Hashtbl.replace modes h Free; close root h h
+        | Known ts -> disagree (String.concat ", " (List.map Code_layout.pp_term ts))
+        | Unknown m -> disagree ("unbounded (" ^ m ^ ")")
+      end) (callees name) in
+  List.iter (fun name -> Hashtbl.replace reached name (); close name name name)
+    (List.filter_map (fun g -> if mode g.gname = Free then Some g.gname else None) gs);
+  mode

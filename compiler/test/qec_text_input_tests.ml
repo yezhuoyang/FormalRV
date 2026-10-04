@@ -6,7 +6,7 @@ let source code =
   let b={lo=Lit 0;hi=Lit(Code.check_count code)} in
   let parent={lfam="Q";patch=Lit 0;logical=Lit 0;lkind=Qppm_ast.Z;bound_depth=0} in
   let body=seq_all [Stmt(Extract(Lit 1,Some {eblk={fam="Q";blk=Lit 0;log=Lit 0};
-    edst=b;eblocks=1;eanc=Some b;eparents=Some[parent]}));Stmt(Decode(Lit 1,Some(CSyn,b)))] in
+    edst=b;eblocks=1;eanc=Some b;eparents=Some[parent]; ephase = None}));Stmt(Decode(Lit 1,Some(CSyn,b)))] in
   {params=[];witness=[];codes=[code];merged_decls=[];gadgets=[];
    prog_formals=[FFam(code.Code.name,Lit 1,"Q")];prog_q=Some(Lit 1);prog_c=Some(Lit 0);
    prog_anc=Some b.hi;body;ftotals={t_qubits=Lit 1;t_bits=b.hi;t_anc=b.hi}}

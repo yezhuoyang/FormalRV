@@ -41,12 +41,78 @@ let rename_formal = function
    specifications and both VMs treat them as the same gadgets. *)
 let round_data = "surfaceRound"
 let round_port = "surfaceRoundLogicalAncilla"
-let is_round_helper n = n = round_data || n = round_port
+let has_prefix p n = String.length n >= String.length p && String.sub n 0 (String.length p) = p
+(* A check phase's round helper (YOKED_COLD_STORAGE_PROPOSAL.md, P1) is the round helper's name,
+   `__` and the phase name: one round of exactly that phase's checks, with the same signature.
+   `Sys_ast.extraction_role` already reads `surfaceRound__*` as an extraction call. *)
+let phase_sep = "__"
+
+(* A multi-code file (P2-sys): every declared code, by name.  Empty for a single-code file, whose
+   helper names are unchanged.  In a multi-code file every compiler helper that depends on a code
+   carries it: `surfaceRound__<Code>`, `surfaceRound__<Code>__<phase>`,
+   `surfaceRoundLogicalAncilla__<Code>[__<phase>]`, `logicalLadder<K>[LogicalAncilla]__<Code>`,
+   `logicalFrame<K>[LogicalAncilla]_<reads>__<Code>`.  A code name has no `__` (Sysc_admit), so
+   the code is the first `__`-field after the helper's stem and the last of a representative
+   helper's name.  R2's `surfaceRound__<Code>` and P1's `surfaceRound__<phase>` never meet: the
+   first form exists only in multi-code files, the second only in single-code files. *)
+let file_codes : Code.block list ref = ref []
+let is_multi () = !file_codes <> []
+let find_code (name : string) : Code.block option =
+  List.find_opt (fun (c : Code.block) -> c.Code.name = name) !file_codes
+
+let round_helper_name ?(code : string option) ~(port : bool) (phase : string option) : string =
+  (if port then round_port else round_data)
+  ^ (match code with None -> "" | Some c -> phase_sep ^ c)
+  ^ (match phase with None -> "" | Some p -> phase_sep ^ p)
+
+(* A round helper name: its register, its code (multi-code files) and its phase. *)
+type helper_kind = { hport : bool; hcode : string option; hphase : string option }
+
+let round_helper_info (n : string) : helper_kind option =
+  let after p = String.sub n (String.length p) (String.length n - String.length p) in
+  let tail ~port rest =
+    if not (is_multi ()) then Some { hport = port; hcode = None; hphase = Some rest } else
+    (* `<Code>` or `<Code>__<phase>` *)
+    let rec split i =
+      if i + 1 >= String.length rest then (rest, None)
+      else if rest.[i] = '_' && rest.[i + 1] = '_' then
+        (String.sub rest 0 i, Some (String.sub rest (i + 2) (String.length rest - i - 2)))
+      else split (i + 1) in
+    match split 0 with
+    | c, phase when find_code c <> None -> Some { hport = port; hcode = Some c; hphase = phase }
+    | _ -> Some { hport = port; hcode = None; hphase = Some rest } in
+  if n = round_data then Some { hport = false; hcode = None; hphase = None }
+  else if n = round_port then Some { hport = true; hcode = None; hphase = None }
+  else if has_prefix (round_port ^ phase_sep) n then tail ~port:true (after (round_port ^ phase_sep))
+  else if has_prefix (round_data ^ phase_sep) n then tail ~port:false (after (round_data ^ phase_sep))
+  else None
+(* (port, phase) of a round helper name; None for every other name. *)
+let round_helper_kind (n : string) : (bool * string option) option =
+  Option.map (fun k -> (k.hport, k.hphase)) (round_helper_info n)
+let is_round_helper n = round_helper_kind n <> None
+(* The code a round helper's name carries, else [default] (the file's one code). *)
+let helper_code (default : Code.block) (n : string) : Code.block =
+  match round_helper_info n with
+  | Some { hcode = Some c; _ } -> (match find_code c with Some b -> b | None -> default)
+  | _ -> default
+(* The checks a round helper measures, in declared order: every check, or one phase's. *)
+let helper_checks (code : Code.block) (n : string) : Code.oper list =
+  match round_helper_info n with
+  | Some k -> Code.phase_checks (helper_code code n) k.hphase
+  | None -> invalid_arg ("helper_checks: `" ^ n ^ "` is not a round helper")
+(* The code tag of a representative helper (`...__<Code>`), else [default]. *)
+let tagged_code (default : Code.block) (n : string) : Code.block =
+  if not (is_multi ()) then default else
+  match List.find_opt (fun (c : Code.block) ->
+      let s = phase_sep ^ c.Code.name in
+      String.length n > String.length s
+      && String.sub n (String.length n - String.length s) (String.length s) = s) !file_codes with
+  | Some c -> c | None -> default
+let code_tag (c : Code.block) : string option = if is_multi () then Some c.Code.name else None
 
 (* Representative helpers (a symbolic logical index, resolved from the declared rows). *)
 let ladder_prefix = "logicalLadder"
 let frame_prefix = "logicalFrame"
-let has_prefix p n = String.length n >= String.length p && String.sub n 0 (String.length p) = p
 let is_dispatch_helper n = has_prefix ladder_prefix n || has_prefix frame_prefix n
 (* The |Y+> encoder of the declared code, written once (`dbase`: the fresh block). *)
 let encoder_name = "encodeYPlus"
@@ -74,9 +140,15 @@ type merge_cert =
   ; mc_fan : Qec_ast.fan option   (* its family of members *)
   ; mc_fixed : int          (* how many of mc_factors are the fixed factors (the rest: the member
                                the certificate was built at) *)
-  ; mc_parametric : bool }  (* a symbolic factor may share a block with another: only the
+  ; mc_parametric : bool    (* a symbolic factor may share a block with another: only the
                                instance with distinct blocks is simulated; the others follow by
                                the template lemma (design 4.2a) *)
+  ; mc_multi : merge_codes option }
+
+(* A merge of a multi-code file (P2-sys): the factors' codes and the data address of each factor's
+   block (qubit 0), in `mc_factors` order.  Its blocks are identified by family and patch: two
+   families never share a block. *)
+and merge_codes = { mcodes : Code.block list; mbases : idx list }
 
 let merge_certs : merge_cert list ref = ref []
 
@@ -113,7 +185,9 @@ type env =
   ; mutable pending : prog list        (* a cat check's decode and parities, deferred past its extraction *)
   ; qec_gadgets : (string * Qec_ast.formal list) list
   ; data_count : idx option            (* the blocks of the unit's data register *)
-  ; data_base : idx }                  (* the patch index of its first block *)
+  ; data_base : idx                    (* the patch index of its first block *)
+  ; families : Qec_families.t option   (* a multi-code file: its typed families (P2-sys) *)
+  ; family_counts : (string * idx) list }  (* multi-code: each data family's blocks in this unit *)
 
 let flush_pending (e : env) : prog =
   let p = seq_all e.pending in
@@ -127,6 +201,15 @@ let fresh (e : env) (stem : string) : string =
   go ()
 
 let n_of (e : env) = e.code.Code.n
+(* The code of a factor's block: the file's one code, or (multi-code) its family's; a
+   LogicalAncilla factor is a block of the encoded-ancilla code `e.code`. *)
+let code_of_family (e : env) (fam : string) : Code.block =
+  match e.families with
+  | None -> e.code
+  | Some fs ->
+      if fam = "LogicalAncilla" then e.code
+      else (try Qec_families.code fs fam with Qec_families.Invalid m -> refuse "%s" m)
+let factor_code (e : env) (f : Qec_ast.lfactor) : Code.block = code_of_family e f.Qec_ast.lfam
 let per_round (e : env) = Code.check_count e.code
 let rounds_of (e : env) = Code.rounds e.code
 let key reg (lo : idx) = reg ^ "|" ^ pp (fold lo)
@@ -164,21 +247,35 @@ let port_of (e : env) (patch : idx) : string * idx =
 let is_port (f : Qec_ast.lfactor) = String.equal f.Qec_ast.lfam "LogicalAncilla"
 
 let check_family (e : env) (f : Qec_ast.lfactor) =
-  if not (is_port f) && f.Qec_ast.lfam <> e.data_family then
-    refuse "factor family `%s` is neither the data family `%s` nor LogicalAncilla" f.lfam e.data_family;
+  (match e.families with
+   | None ->
+       if not (is_port f) && f.Qec_ast.lfam <> e.data_family then
+         refuse "factor family `%s` is neither the data family `%s` nor LogicalAncilla" f.lfam e.data_family
+   | Some fs ->
+       if not (List.exists (fun (x : Qec_families.family) -> x.Qec_families.name = f.Qec_ast.lfam) fs) then
+         refuse "factor family `%s` is not a declared family of `%s`" f.Qec_ast.lfam e.unit_name);
   if f.Qec_ast.lsel <> None then
     refuse "a record-selected factor is an optional R2 extension outside the staged core"
+
+(* Multi-code: the data address of a data factor's block, its family's base plus the patch times
+   its code's block size (Qec_families.base, R2's layout). *)
+let family_address (e : env) (f : Qec_ast.lfactor) : idx =
+  match e.families with
+  | Some fs -> (try Qec_families.base fs f with Qec_families.Invalid m -> refuse "%s" m)
+  | None -> fold (Mul (f.Qec_ast.patch, Lit (n_of e)))
 
 (* The physical qubit i of the block a factor names. *)
 let block_qubit (e : env) (f : Qec_ast.lfactor) (i : int) : qubit =
   check_family e f;
   if is_port f then let g, off = port_of e f.Qec_ast.patch in QG (g, fold (Add (off, Lit i)))
+  else if e.families <> None then QD (fold (Add (family_address e f, Lit i)))
   else QD (fold (Add (Mul (f.Qec_ast.patch, Lit (n_of e)), Lit i)))
 
 (* The base address of a factor's block, as a helper-call argument. *)
 let block_base (e : env) (f : Qec_ast.lfactor) : idx =
   check_family e f;
   if is_port f then let g, off = port_of e f.Qec_ast.patch in fold (Add (Var (base_var g), off))
+  else if e.families <> None then family_address e f
   else fold (Mul (f.Qec_ast.patch, Lit (n_of e)))
 
 let paxis_of = function Code.PX -> Sys_ast.PaX | Code.PY -> Sys_ast.PaY | Code.PZ -> Sys_ast.PaZ
@@ -224,17 +321,18 @@ let factor_row (code : Code.block) (kind : Qppm_ast.pkind) (j : int) : Code.oper
 let dispatch_limit = 65536
 
 let factor_cases (e : env) (f : Qec_ast.lfactor) : (idx * int) list =
+  let code = factor_code e f in
   match fold f.Qec_ast.logical with
   | Lit j -> [ (Lit 1, j) ]
   | l ->
       let sites = List.fold_left (fun acc j ->
-        acc + List.length (factor_row e.code f.Qec_ast.lkind j).Code.sites) 0 (List.init e.code.Code.k Fun.id) in
+        acc + List.length (factor_row code f.Qec_ast.lkind j).Code.sites) 0 (List.init code.Code.k Fun.id) in
       if sites > dispatch_limit then
         refuse "`%s`: the symbolic logical index `%s` of a %s factor ranges over the %d representatives of \
                 code `%s`; dispatching it inline would spell out %d sites in one statement (limit %d).  \
                 The .sysprog has no form that names a representative by its index"
-          e.unit_name (pp l) (Qppm_ast.pkind_pretty f.Qec_ast.lkind) e.code.Code.k e.code.Code.name sites dispatch_limit;
-      List.init e.code.Code.k (fun j -> (fold (Qec_ast.idx_equal l (Lit j)), j))
+          e.unit_name (pp l) (Qppm_ast.pkind_pretty f.Qec_ast.lkind) code.Code.k code.Code.name sites dispatch_limit;
+      List.init code.Code.k (fun j -> (fold (Qec_ast.idx_equal l (Lit j)), j))
 
 (* Run `body` only when the 0/1 presence is 1: a zero-or-one-trip loop. *)
 let when_present (e : env) (present : idx) (body : prog) : prog =
@@ -244,7 +342,7 @@ let when_present (e : env) (present : idx) (body : prog) : prog =
   | p -> if body = Skip then Skip else For (fresh e "rv_case", Lit 0, p, body)
 
 let factor_sites (e : env) (f : Qec_ast.lfactor) (j : int) : (qubit * Code.pauli) list =
-  List.map (fun (q, p) -> (block_qubit e f q, p)) (factor_row e.code f.Qec_ast.lkind j).Code.sites
+  List.map (fun (q, p) -> (block_qubit e f q, p)) (factor_row (factor_code e f) f.Qec_ast.lkind j).Code.sites
 
 (* ---- representative helpers ----
 
@@ -258,7 +356,10 @@ let kind_name (k : Qppm_ast.pkind) = Qppm_ast.pkind_pretty k
 let helper_block ~(port : bool) (q : int) : qubit =
   let x = fold (Add (Var "dbase", Lit q)) in if port then QP x else QD x
 
-let ladder_name kind ~port = ladder_prefix ^ kind_name kind ^ (if port then "LogicalAncilla" else "")
+(* `tag`: the code, in a multi-code file *)
+let tag_suffix = function None -> "" | Some c -> phase_sep ^ c
+let ladder_name ?tag kind ~port = ladder_prefix ^ kind_name kind ^ (if port then "LogicalAncilla" else "")
+                                  ^ tag_suffix tag
 
 let ladder_alt (code : Code.block) (kind : Qppm_ast.pkind) ~port ~(cq : qubit) (j : int) : prog =
   let row = factor_row code kind j in
@@ -266,7 +367,7 @@ let ladder_alt (code : Code.block) (kind : Qppm_ast.pkind) ~port ~(cq : qubit) (
            @ (if row.Code.negative then [ Op (G1 ("Z", cq)) ] else []))
 
 let ladder_helper (code : Code.block) (kind : Qppm_ast.pkind) ~(port : bool) : unit_ =
-  { uname = ladder_name kind ~port
+  { uname = ladder_name ?tag:(code_tag code) kind ~port
   ; uformals = [ "sel"; "cq"; "dbase" ]
   ; ubody = Cases (Var "sel", List.init code.Code.k (fun j ->
       (j, ladder_alt code kind ~port ~cq:(QP (Var "cq")) j)))
@@ -280,9 +381,9 @@ let read_kind_name = function
                                               || (c >= '0' && c <= '9') then c else '_')
                                    (Qppm_ast.creg_pretty r)
 
-let frame_name kind ~port (shape : read_kind list) =
+let frame_name ?tag kind ~port (shape : read_kind list) =
   frame_prefix ^ kind_name kind ^ (if port then "LogicalAncilla" else "")
-  ^ "_" ^ String.concat "" (List.map read_kind_name shape)
+  ^ "_" ^ String.concat "" (List.map read_kind_name shape) ^ tag_suffix tag
 
 let frame_helper (code : Code.block) (kind : Qppm_ast.pkind) ~(port : bool) (shape : read_kind list) : unit_ =
   let reads = List.mapi (fun i k ->
@@ -290,7 +391,7 @@ let frame_helper (code : Code.block) (kind : Qppm_ast.pkind) ~(port : bool) (sha
     match k with RSyn -> BQ (Syn, r, n) | RRec -> BQ (Rec, r, n) | RSrc c -> BS (c, r)) shape in
   let formals = List.concat (List.mapi (fun i k ->
     let r = "r" ^ string_of_int i in match k with RSrc _ -> [ r ] | _ -> [ r; "n" ^ string_of_int i ]) shape) in
-  { uname = frame_name kind ~port shape
+  { uname = frame_name ?tag:(code_tag code) kind ~port shape
   ; uformals = "sel" :: "dbase" :: formals
   ; ubody = Cases (Var "sel", List.init code.Code.k (fun j ->
       let sites = List.map (fun (q, p) -> (helper_block ~port q, paxis_of p))
@@ -412,8 +513,8 @@ let ensure_cat_table () =
     Sys_ast.register_table cat_pow_table (Array.init 41 (fun l -> 1 lsl l))
 let family_conditions : string list ref = ref []
 
-let colour_order (code : Code.block) : int list =
-  let stabs = Array.of_list code.Code.stabs in
+let colour_order ?(checks : Code.oper list option) (code : Code.block) : int list =
+  let stabs = Array.of_list (Option.value ~default:code.Code.stabs checks) in
   let n = Array.length stabs in
   let holders = Hashtbl.create 1024 in
   Array.iteri (fun j (h : Code.oper) -> List.iter (fun q ->
@@ -474,13 +575,17 @@ let layer_ladders (stabs : Code.oper array) (orders : int list list)
 (* The round helper: one round of every declared check on the block at `dbase`
    (in `data`, or in `ancilla` for a logical-ancilla block), check ancilla j at
    `abase + j`, outcome j at `syndrome[cbase + j]`.  Built frame-local: the
-   printer adds `abase` and `cbase` (Sys_ast.extraction_body_for_export). *)
-let round_helper (code : Code.block) ~(port : bool) : unit_ =
-  let stabs = Array.of_list code.Code.stabs in
-  let order = if !colour_rounds then colour_order code else List.init (Array.length stabs) Fun.id in
+   printer adds `abase` and `cbase` (Sys_ast.extraction_body_for_export).
+   With a check phase, one round of that phase's checks only: check j of the phase
+   (declared check lo + j) at `abase + j`, its outcome at `syndrome[cbase + j]`. *)
+let round_helper ?(phase : string option) (code : Code.block) ~(port : bool) : unit_ =
+  let name = round_helper_name ?code:(code_tag code) ~port phase in
+  let checks = Code.phase_checks code phase in
+  let stabs = Array.of_list checks in
+  let order = if !colour_rounds then colour_order ~checks code else List.init (Array.length stabs) Fun.id in
   let dq i = let e = fold (Add (Var "dbase", Lit i)) in if port then QP e else QD e in
   let grouped = !route_rounds &&
-    (match !round_room (if port then round_port else round_data) with
+    (match !round_room name with
      | Some r -> r >= Array.length stabs | None -> true) in
   let body =
     if grouped && !layered_rounds && code.Code.n + Array.length stabs <= !route_capacity then begin
@@ -521,10 +626,20 @@ let round_helper (code : Code.block) ~(port : bool) : unit_ =
     seq_all
       [ Def (a, Lit 1, GPhys)
       ; check_circuit ~anc:(QG (a, Lit 0)) ~dq ~out:(BA (Syn, Lit j, Lit 1)) h ]) order) in
-  { uname = (if port then round_port else round_data)
+  { uname = name
   ; uformals = [ "dbase"; "abase"; "cbase" ]
   ; ubody = body
   ; uprogram = false }
+
+(* The round helper a name denotes: its register, its code (multi-code files; else [default]) and
+   its phase. *)
+let round_helper_named (default : Code.block) (name : string) : unit_ =
+  match round_helper_info name with
+  | Some k ->
+      let u = round_helper ?phase:k.hphase (helper_code default name) ~port:k.hport in
+      if u.uname <> name then refuse "`%s` names no round helper of this file's codes" name;
+      u
+  | None -> refuse "`%s` is not a round helper" name
 
 let use_helper (e : env) (name : string) =
   if not (List.mem name e.helpers) then e.helpers <- e.helpers @ [ name ]
@@ -536,13 +651,17 @@ let use_helper (e : env) (name : string) =
 (* the most decode jobs a re-encoding writes out instead of looping over them *)
 let job_unroll = 64
 
-let job_limit (e : env) : int =
+(* `per`: the checks of one round, every declared check unless a check phase's round is
+   decoded (YOKED_COLD_STORAGE_PROPOSAL.md, P3). *)
+let job_limit ?per (e : env) : int =
   let m = e.machine in
+  let per = match per with Some p -> p | None -> per_round e in
   match Decode_batch.rounds_per_job ~bits_per_us:m.Sysc_machine.classical_bw
-      ~latency_ns:m.Sysc_machine.decoder_ns ~checks:(per_round e) with Ok l -> l | Error _ -> 1
+      ~latency_ns:m.Sysc_machine.decoder_ns ~checks:per with Ok l -> l | Error _ -> 1
 
-let decode_jobs (e : env) (rounds : idx) (syn : string) (off : idx) : prog =
-  let per = per_round e and limit = job_limit e in
+let decode_jobs ?per (e : env) (rounds : idx) (syn : string) (off : idx) : prog =
+  let limit = job_limit ?per e in
+  let per = match per with Some p -> p | None -> per_round e in
   match fold rounds with
   | Lit 0 -> Skip
   | Lit r when r <= limit -> Op (Decode (Lit r, [ BI (syn, off, Lit (r * per)) ]))
@@ -587,64 +706,156 @@ let idle_segments (count : idx) (excl : idx list) : (idx * idx) list =
     (lo, add lo (mul first (sub next lo))) in
   (Lit 0, List.fold_left lower count excl) :: List.map segment indexed
 
-let idle_maintenance (e : env) (rounds : idx) (covered : (idx * idx) list) : prog =
+(* The scheduled span (ns) of each round helper of a multi-code file, compiled on its own before
+   P2 when maintenance is explicit (Sysc.compile; the same passes as an emitted helper). *)
+let helper_spans : (string, int) Hashtbl.t = Hashtbl.create 16
+let helper_span (name : string) : int =
+  match Hashtbl.find_opt helper_spans name with
+  | Some s -> s
+  | None -> refuse "explicit maintenance of a multi-code file needs the scheduled span of the round \
+                    helper `%s`, and it was not compiled" name
+
+(* ceil(rounds * wall / span): the rounds of a helper of span [span] that cover [rounds] rounds of
+   span [wall]; exactly [rounds] when the spans are equal. *)
+let covering_rounds (rounds : idx) ~(wall : idx) ~(span : int) : idx =
+  if fold wall = Lit span then rounds
+  else fold (Div (Add (Mul (rounds, wall), Lit (span - 1)), Lit (max 1 span)))
+
+(* What the idle cadence of one multi-code extraction assumed about the schedule: the loops of
+   its slots (by binder) end within [cc_wall] ns of the first one's start.  Checked on the
+   scheduled units after P6 (Sysc.compile, "C6 idle cadence"): the scheduler places the slot
+   loops, P2 does not. *)
+type cadence_cert = { cc_unit : string; cc_loops : string list; cc_wall : idx }
+let cadence_certs : cadence_cert list ref = ref []
+
+(* Explicit maintenance of one register of blocks of [code]: [count] blocks from patch
+   [data_base], block at patch p addressed at [address p].  [wall] (multi-code files only): the
+   scheduled span of one extraction round, the sum of the spans of the helpers its slots run
+   (the scheduler runs the slot loops one after another); an idle block then gets the rounds of
+   its own helpers that cover the extraction's wall time, rounds * wall, instead of [rounds]
+   (R2's rule, still the single-code one: there every span is the same). *)
+let maintain_register ?phase ?wall (e : env) ~(code : Code.block) ~(count : idx) ~(data_base : idx)
+    ~(address : idx -> idx) (rounds : idx) (covered : (idx * idx) list) : prog =
+      if fold rounds = Lit 0 || fold count = Lit 0 then Skip else begin
+        (* a block whose slot is surely present is covered; one under a symbolic presence is
+           maintained too (an over-count, never an omission) *)
+        let excl = List.filter_map (fun (present, x) ->
+            if fold present = Lit 1 then Some (fold (Sub (x, data_base))) else None) covered in
+        (* `trips` rounds of `helper` (`per` checks each) on every block but `excl`, decoded
+           in jobs *)
+        let maintain ~helper ~per ~trips excl =
+          let width = fold (Mul (trips, Lit per)) in
+          let syn = fresh e "s" and work = fresh e "w" in
+          let block (pi : idx) =
+            let v = fresh e "rv_maint_round" in
+            let patch = fold (Add (data_base, pi)) and off = fold (Mul (pi, width)) in
+            seq_all
+              [ For (v, Lit 0, trips,
+                  Call (helper,
+                    [ address patch
+                    ; fold (Add (Add (Var (base_var work), off), Mul (Var v, Lit per)))
+                    ; fold (Add (Add (Var (base_var syn), off), Mul (Var v, Lit per))) ]))
+              ; decode_jobs ~per e trips syn off ] in
+          let defs = [ IDef (syn, fold (Mul (count, width)), Syn)
+                     ; Def (work, fold (Mul (count, width)), GFrame) ] in
+          match excl with
+          | [ x ] ->
+              (* one covered block, inside the register (it is one of its blocks): count - 1
+                 trips, trip q maintaining block q + [q >= x], so the loop's length does not
+                 move with x *)
+              let q = fresh e "rv_maint_slot" in
+              let skip = fold (Sub (Lit 1, Sub (Lit 1, Sub (Add (Var q, Lit 1), x)))) in
+              seq_all (defs @ [ For (q, Lit 0, fold (Sub (count, Lit 1)),
+                                  block (fold (Add (Var q, skip)))) ])
+          | _ ->
+              seq_all (defs @ List.filter_map (fun (lo, hi) ->
+                  if fold (Sub (hi, lo)) = Lit 0 then None
+                  else let p = fresh e "rv_maint_patch" in Some (For (p, lo, hi, block (Var p))))
+                  (idle_segments count excl)) in
+        let tag = code_tag code in
+        match code.Code.phases with
+        | [] ->
+            let helper = round_helper_name ?code:tag ~port:false None in
+            use_helper e helper;
+            let trips = match wall with
+              | None -> rounds
+              | Some wall -> covering_rounds rounds ~wall ~span:(helper_span helper) in
+            maintain ~helper ~per:(Code.check_count code) ~trips excl
+        | phases ->
+            (* A phased code (YOKED_COLD_STORAGE_PROPOSAL.md, P3): each phase with its own round
+               helper and decode jobs.  A period-1 phase runs every one of the `rounds` rounds;
+               a phase of period P runs once every P rounds, at rounds 0, P, 2P, ... below
+               `rounds`: ceil(rounds / P) times, so a short extraction still maintains it (an
+               over-count, never an omission).  The extracted blocks are covered only for the
+               phase the extraction measures (all phases when it measures every check).
+               With [wall] (multi-code), `rounds` above is counted in base rounds: the period-1
+               phase's (else the phase with the shortest helper, which counts the most rounds),
+               ceil(rounds * wall / its span) of them; so an extraction of another phase, or of
+               every check, keeps the cadence its own wall time asks for. *)
+            let base_rounds = match wall with
+              | None -> rounds
+              | Some wall ->
+                  let span (ph : Code.phase) =
+                    helper_span (round_helper_name ?code:tag ~port:false (Some ph.Code.pname)) in
+                  let base = match List.find_opt (fun (ph : Code.phase) -> fold ph.Code.period = Lit 1) phases with
+                    | Some ph -> span ph
+                    | None -> List.fold_left (fun m ph -> min m (span ph)) max_int phases in
+                  covering_rounds rounds ~wall ~span:base in
+            seq_all (List.map (fun (ph : Code.phase) ->
+              let helper = round_helper_name ?code:tag ~port:false (Some ph.Code.pname) in
+              use_helper e helper;
+              let per = List.length (Code.phase_checks code (Some ph.Code.pname)) in
+              let trips = match fold ph.Code.period with
+                | Lit 1 -> base_rounds
+                | p -> fold (Div (Add (base_rounds, Sub (p, Lit 1)), p)) in
+              let covers = match phase with None -> true | Some q -> q = ph.Code.pname in
+              maintain ~helper ~per ~trips (if covers then excl else [])) phases)
+      end
+
+let idle_maintenance ?phase (e : env) (rounds : idx) (covered : (idx * idx) list) : prog =
   match e.data_count with
   | _ when not !explicit_maintenance -> Skip
   | None -> Skip
   | Some count ->
-      if fold rounds = Lit 0 || fold count = Lit 0 then Skip else begin
-        let per = per_round e in
-        use_helper e round_data;
-        (* a block whose slot is surely present is covered; one under a symbolic presence is
-           maintained too (an over-count, never an omission) *)
-        let excl = List.filter_map (fun (present, x) ->
-            if fold present = Lit 1 then Some (fold (Sub (x, e.data_base))) else None) covered in
-        let width = fold (Mul (rounds, Lit per)) in
-        let syn = fresh e "s" and work = fresh e "w" in
-        let block (pi : idx) =
-          let v = fresh e "rv_maint_round" in
-          let patch = fold (Add (e.data_base, pi)) and off = fold (Mul (pi, width)) in
-          seq_all
-            [ For (v, Lit 0, rounds,
-                Call (round_data,
-                  [ fold (Mul (patch, Lit (n_of e)))
-                  ; fold (Add (Add (Var (base_var work), off), Mul (Var v, Lit per)))
-                  ; fold (Add (Add (Var (base_var syn), off), Mul (Var v, Lit per))) ]))
-            ; decode_jobs e rounds syn off ] in
-        let defs = [ IDef (syn, fold (Mul (count, width)), Syn)
-                   ; Def (work, fold (Mul (count, width)), GFrame) ] in
-        match excl with
-        | [ x ] ->
-            (* one covered block, inside the register (it is one of its blocks): count - 1
-               trips, trip q maintaining block q + [q >= x], so the loop's length does not
-               move with x *)
-            let q = fresh e "rv_maint_slot" in
-            let skip = fold (Sub (Lit 1, Sub (Lit 1, Sub (Add (Var q, Lit 1), x)))) in
-            seq_all (defs @ [ For (q, Lit 0, fold (Sub (count, Lit 1)),
-                                block (fold (Add (Var q, skip)))) ])
-        | _ ->
-            seq_all (defs @ List.filter_map (fun (lo, hi) ->
-                if fold (Sub (hi, lo)) = Lit 0 then None
-                else let p = fresh e "rv_maint_patch" in Some (For (p, lo, hi, block (Var p))))
-                (idle_segments count excl))
-      end
+      maintain_register ?phase e ~code:e.code ~count ~data_base:e.data_base
+        ~address:(fun patch -> fold (Mul (patch, Lit (n_of e)))) rounds covered
+
+(* Multi-code (P2-sys): every data family of the unit, with its own code's helpers and cadence;
+   [covered] names each extracted block's family.  A family's patches are its global indices
+   (Qec_families: every gadget keeps the global binding), so its register starts at patch 0. *)
+let idle_maintenance_families ?phase (e : env) ~(wall : idx) (rounds : idx)
+    (covered : (string * idx * idx) list) : prog =
+  if not !explicit_maintenance then Skip else
+  match e.families with
+  | None -> Skip
+  | Some fs ->
+      seq_all (List.map (fun (fam, count) ->
+        let code = code_of_family e fam in
+        let address patch = family_address e
+            { Qec_ast.lfam = fam; patch; logical = Lit 0; lkind = Qppm_ast.Z; bound_depth = 0; lsel = None } in
+        ignore fs;
+        maintain_register ?phase ~wall e ~code ~count ~data_base:(Lit 0) ~address rounds
+          (List.filter_map (fun (f, present, x) -> if f = fam then Some (present, x) else None) covered))
+        e.family_counts)
 
 (* `r` rounds of the declared checks on one block, into fresh invented syndrome
    bits, and their decode: the re-encoding after a preparation or a destructive
-   read.  The workspace is a frame the helper requests from. *)
-let reencode (e : env) ~(port : bool) (base : idx) : prog =
-  let r = rounds_of e and per = per_round e in
-  let helper = if port then round_port else round_data in
+   read.  The workspace is a frame the helper requests from.  [code]: the block's code (the
+   file's one code, or in a multi-code file its family's). *)
+let reencode ?code (e : env) ~(port : bool) (base : idx) : prog =
+  let code = Option.value ~default:e.code code in
+  let r = Code.rounds code and per = Code.check_count code in
+  let helper = round_helper_name ?code:(code_tag code) ~port None in
   use_helper e helper;
   let syn = fresh e "s" and work = fresh e "w" and v = fresh e "rv_round" in
   let round at = Call (helper,
       [ base
       ; fold (Add (Var (base_var work), Mul (at, Lit per)))
       ; fold (Add (Var (base_var syn), Mul (at, Lit per))) ]) in
-  let limit = job_limit e in
+  let limit = job_limit ~per e in
   let body =
     if r <= limit then
-      [ For (v, Lit 0, Lit r, round (Var v)); decode_jobs e (Lit r) syn (Lit 0) ]
+      [ For (v, Lit 0, Lit r, round (Var v)); decode_jobs ~per e (Lit r) syn (Lit 0) ]
     else begin
       (* job by job, each job's rounds then its decode, so one job's decode can run while
          the next job's rounds do *)
@@ -668,7 +879,9 @@ let reencode (e : env) ~(port : bool) (base : idx) : prog =
 
 let expand_merge (e : env) (tgt : Qec_ast.ltarget) (m : Qec_ast.merged_blk) : prog =
   if tgt = [] then refuse "canonical surgery requires a nonempty Pauli product";
-  let r = rounds_of e in
+  (* multi-code: the most rounds any participating code needs (Qec_families.rounds, as R1 sizes
+     the merge's bands) *)
+  let r = if e.families = None then rounds_of e else Qec_families.rounds (code_of_family e) tgt in
   require_width "canonical surgery ancilla" m.manc (Lit 1);
   require_width "canonical surgery check workspace" m.mcheck_anc (Lit (2 * r));
   require_width "canonical surgery outcomes" m.mout (Lit (2 * r));
@@ -681,7 +894,7 @@ let expand_merge (e : env) (tgt : Qec_ast.ltarget) (m : Qec_ast.merged_blk) : pr
   let nf = List.length tgt in
   (* the controlled ladder of representative j of factor f, inlined *)
   let inline ?(ctl = c0) f j =
-    let row = factor_row e.code f.Qec_ast.lkind j in
+    let row = factor_row (factor_code e f) f.Qec_ast.lkind j in
     let gates = List.map (fun (q, p) ->
       Op (G2 (ctrl_gate p, ctl, block_qubit e f q))) row.Code.sites in
     let sign = if row.Code.negative then [ Op (G1 ("Z", ctl)) ] else [] in
@@ -690,8 +903,9 @@ let expand_merge (e : env) (tgt : Qec_ast.ltarget) (m : Qec_ast.merged_blk) : pr
   let dispatch f l =
     check_family e f;
     let port = is_port f in
-    let name = ladder_name f.Qec_ast.lkind ~port in
-    need_helper (lazy (ladder_helper e.code f.Qec_ast.lkind ~port)) name;
+    let code = factor_code e f in
+    let name = ladder_name ?tag:(code_tag code) f.Qec_ast.lkind ~port in
+    need_helper (lazy (ladder_helper code f.Qec_ast.lkind ~port)) name;
     let cq = match c0 with QG (g, x) -> fold (Add (Var (base_var g), x)) | _ -> assert false in
     Call (name, [ l; cq; block_base e f ]) in
   let round_of ladders =
@@ -763,10 +977,10 @@ let expand_merge (e : env) (tgt : Qec_ast.ltarget) (m : Qec_ast.merged_blk) : pr
     List.map (fun f -> match fold f.Qec_ast.logical with
       | Lit j -> (f, j, None)
       | l ->
-          let key = (is_port f, Sysc_lin.canon_key f.Qec_ast.patch) in
+          let key = (is_port f, (if e.families = None then "" else f.Qec_ast.lfam), Sysc_lin.canon_key f.Qec_ast.patch) in
           let j = List.length (List.filter (( = ) key) !used) in
           used := key :: !used;
-          if j >= e.code.Code.k then
+          if j >= (factor_code e f).Code.k then
             refuse "`%s`: a merge names more symbolic factors on one block than the code has logical qubits"
               e.unit_name;
           (f, j, Some l)) tgt in
@@ -803,9 +1017,9 @@ let expand_merge (e : env) (tgt : Qec_ast.ltarget) (m : Qec_ast.merged_blk) : pr
        || not (List.for_all (fun (_, _, sym) -> sym = None) reps) then None else
     let gates = List.concat_map (fun (f, j, _) ->
       List.map (fun (q, p) -> (ctrl_gate p, block_qubit e f q))
-        (factor_row e.code f.Qec_ast.lkind j).Code.sites) reps in
+        (factor_row (factor_code e f) f.Qec_ast.lkind j).Code.sites) reps in
     let negatives = List.length (List.filter (fun (f, j, _) ->
-      (factor_row e.code f.Qec_ast.lkind j).Code.negative) reps) in
+      (factor_row (factor_code e f) f.Qec_ast.lkind j).Code.negative) reps) in
     (* the parity reads m cat bits and writes one in a frame update: m + 1 bits within the
        machine's classical capacity *)
     let m_max = e.machine.Sysc_machine.classical_bw * e.machine.Sysc_machine.frame_ns / 1000 - 1 in
@@ -842,7 +1056,7 @@ let expand_merge (e : env) (tgt : Qec_ast.ltarget) (m : Qec_ast.merged_blk) : pr
      every other factor's block of the same register; otherwise the merge is reported. *)
   let dispatched = List.exists (fun (_, _, sym) -> sym <> None) reps in
   let distinct (a : Qec_ast.lfactor) (b : Qec_ast.lfactor) =
-    is_port a <> is_port b ||
+    is_port a <> is_port b || (e.families <> None && a.Qec_ast.lfam <> b.Qec_ast.lfam) ||
     (let ta, ca = Sysc_lin.exact (fold a.Qec_ast.patch) and tb, cb = Sysc_lin.exact (fold b.Qec_ast.patch) in
      ta = tb && ca <> cb) in
   let separable = List.for_all (fun (f, _, sym) ->
@@ -870,15 +1084,145 @@ let expand_merge (e : env) (tgt : Qec_ast.ltarget) (m : Qec_ast.merged_blk) : pr
                    ; mc_parity = (s, m.mout.lo); mc_commuting = m.mcommuting
                    ; mc_emitted = seq loop tail; mc_fan = m.Qec_ast.mfan; mc_fixed = List.length reps
                    ; mc_dispatched = dispatched || rep_member <> []
-                   ; mc_parametric = (dispatched && not separable) || rep_member <> [] } :: !merge_certs
+                   ; mc_parametric = (dispatched && not separable) || rep_member <> []
+                   ; mc_multi = (if e.families = None then None else
+                       Some { mcodes = List.map (fun (f, _) -> factor_code e f) all
+                            ; mbases = List.map (fun (f, _) ->
+                                if is_port f then Lit 0 else family_address e f) all }) } :: !merge_certs
   end;
   (* the cat tail (its decode and parities) waits for the next statement that is not the
      merge's extraction: they touch only the invented band and the outcome records *)
   if tail <> Skip then e.pending <- e.pending @ [ tail ];
   loop
 
+(* Multi-code (P2-sys): each parent block is extracted with the round helper of its own code, in
+   R2's weighted layout (Qec_families.weighted_slots): with W_i the checks of the present slots
+   before slot i (slot j counting first_j * |S_j|), slot i's rounds write syndrome
+   [cbase + rounds * W_i + v * |S_i|), so the band holds rounds * W bits, W every present slot's
+   checks.  A family merge's members follow the parents, member v at W + (v - lo) * |S_member|.
+   A phase selects that phase's checks of every parent's code. *)
+let expand_extract_multi (e : env) (rounds : idx) (st : Qec_ast.extract_site) : prog =
+  let last_name, last_parents = match e.seam with
+    | Some s -> s.mname, Some s.target | None -> None, None in
+  (* a direct extraction of a declared data family names that family *)
+  let data_family = match e.families with
+    | Some fs when st.Qec_ast.eblk.Qec_ast.fam <> "LogicalAncilla"
+                   && List.exists (fun (x : Qec_families.family) -> x.Qec_families.name = st.Qec_ast.eblk.Qec_ast.fam) fs ->
+        st.Qec_ast.eblk.Qec_ast.fam
+    | _ -> e.data_family in
+  let plan = match Qec_extraction_targets.resolve ~data_family ~last_name ~last_parents (Some st) with
+    | Ok p -> p | Error m -> refuse "%s" m in
+  let slots, _ = Qec_extraction_targets.slots plan in
+  let fan = match e.seam with
+    | Some { fan = Some fn; mname = Some n; _ } when st.Qec_ast.eblk.Qec_ast.fam = n -> Some fn
+    | _ -> None in
+  let phase = st.Qec_ast.ephase in
+  (match phase, e.seam with
+   | Some p, Some { mname = Some n; _ } when st.Qec_ast.eblk.Qec_ast.fam = n ->
+       refuse "a merge extraction measures every parent check; it cannot select the phase `%s`" p
+   | _ -> ());
+  let per_of (f : Qec_ast.lfactor) =
+    let code = factor_code e f in
+    match phase with
+    | None -> Code.check_count code
+    | Some _ -> (try List.length (Code.phase_checks code phase) with Failure m -> refuse "%s" m) in
+  let wslots, total = List.fold_left (fun (acc, prefix) (f, first, _) ->
+      let per = per_of f in
+      (acc @ [ (f, first, prefix, per) ], fold (Add (prefix, Mul (first, Lit per))))) ([], Lit 0) slots in
+  let members, member_per = match fan with
+    | Some fn -> fold (Sub (fn.Qec_ast.fhi, fn.Qec_ast.flo)), per_of fn.Qec_ast.ffactor
+    | None -> Lit 0, 0 in
+  let helper_of f = round_helper_name ?code:(code_tag (factor_code e f)) ~port:(is_port f) phase in
+  let required = fold (Mul (rounds, Add (total, Mul (members, Lit member_per)))) in
+  let width_ok (b : Qec_ast.band) =
+    lit_eq (width_of b) required
+    || (lit_eq (fold (bound_all_presence (fold (width_of b)))) required
+        && (family_conditions := Printf.sprintf "%s: an extraction band counts its blocks assuming they are distinct (the canonical product's `blocks=distinct`)" e.unit_name :: !family_conditions; true)) in
+  if not (width_ok st.Qec_ast.edst) then require_width "extraction syndrome band" st.Qec_ast.edst required;
+  let work = fresh e "w" in
+  let wdef = match st.Qec_ast.eanc with
+    | Some b -> if not (width_ok b) then require_width "extraction workspace band" b required;
+        Def (work, width_of b, GFrame)
+    | None -> Def (work, required, GFrame) in
+  let cbase = fold (Add (qframe e Syn, st.Qec_ast.edst.Qec_ast.lo)) in
+  (* the binders of the emitted slot loops, for the idle cadence's certificate *)
+  let loops = ref [] in
+  let one (f, first, prefix, per) =
+    let helper = helper_of f in
+    use_helper e helper;
+    let slice = fold (Mul (rounds, prefix)) in
+    let v = fresh e "rv_r" in
+    if fold first <> Lit 0 then loops := v :: !loops;
+    when_present e first
+      (For (v, Lit 0, rounds,
+         Call (helper,
+           [ block_base e f
+           ; fold (Add (Add (Var (base_var work), slice), Mul (Var v, Lit per)))
+           ; fold (Add (Add (cbase, slice), Mul (Var v, Lit per))) ]))) in
+  let round_major_slots () =
+    let rr = fresh e "rv_r" in
+    loops := rr :: !loops;
+    let always, maybe = List.partition (fun (_, first, _, _) -> fold first = Lit 1) wslots in
+    (* ancillas round-major (round rr's slots in one stride of W), syndrome bits slot-major *)
+    For (rr, Lit 0, rounds, seq_all (List.map (fun (f, first, prefix, per) ->
+      let helper = helper_of f in
+      use_helper e helper;
+      let slice = fold (Mul (rounds, prefix)) in
+      when_present e first
+        (Call (helper,
+           [ block_base e f
+           ; fold (Add (Var (base_var work), Add (Mul (Var rr, total), prefix)))
+           ; fold (Add (Add (cbase, slice), Mul (Var rr, Lit per))) ]))) (always @ maybe))) in
+  let family = match fan with
+    | None -> []
+    | Some fn ->
+        let v = fresh e "rv_fan" in
+        let sub x = fold (subst_idx [ (fn.Qec_ast.fbinder, Var v) ] x) in
+        let f = { fn.Qec_ast.ffactor with Qec_ast.patch = sub fn.Qec_ast.ffactor.Qec_ast.patch
+                                        ; logical = sub fn.Qec_ast.ffactor.Qec_ast.logical } in
+        let at = fold (Sub (Var v, fn.Qec_ast.flo)) in
+        let prefix = fold (Add (total, Mul (at, Lit member_per))) in
+        let helper = helper_of f in
+        use_helper e helper;
+        let slice = fold (Mul (rounds, prefix)) in
+        let rr = fresh e "rv_r" in
+        loops := rr :: !loops;
+        let work_at = fold (Add (Add (Var (base_var work), Mul (rounds, total)),
+                                 Mul (Add (Mul (Var rr, members), at), Lit member_per))) in
+        Hashtbl.replace family_binders v ();
+        family_conditions := Printf.sprintf "%s: the members of a family merge are distinct blocks (the canonical product's `blocks=distinct`), used to extract them together" e.unit_name
+          :: !family_conditions;
+        [ For (rr, Lit 0, rounds,
+            For (v, fn.Qec_ast.flo, fn.Qec_ast.fhi, when_present e (sub fn.Qec_ast.fmask)
+              (Call (helper,
+                 [ block_base e f
+                 ; work_at
+                 ; fold (Add (Add (cbase, slice), Mul (Var rr, Lit member_per))) ])))) ] in
+  let covered = List.filter_map (fun (f, first, _, _) ->
+      if is_port f then None else Some (f.Qec_ast.lfam, first, f.Qec_ast.patch)) wslots in
+  (* One extraction round as the scheduler runs it: every slot's helper one after another, then
+     every member's.  A slot under a symbolic presence and a member under its mask count as
+     present (an over-count, never an omission; the idle trip counts stay literal).  Summing is
+     what makes the idle count never fall below what the wall time requires; C6 (idle cadence)
+     checks the scheduled loops against it. *)
+  let wall = if not !explicit_maintenance then Lit 0 else
+      fold (List.fold_left (fun acc (f, first, _, _) ->
+          if fold first = Lit 0 then acc else Add (acc, Lit (helper_span (helper_of f))))
+        (match fan with
+         | Some fn -> Mul (members, Lit (helper_span (helper_of fn.Qec_ast.ffactor)))
+         | None -> Lit 0) wslots) in
+  let idle = idle_maintenance_families ?phase e ~wall rounds covered in
+  let body =
+    if !round_major && List.length wslots > 1 then seq_all (wdef :: round_major_slots () :: family @ [ idle ])
+    else seq_all (wdef :: List.map one wslots @ family @ [ idle ]) in
+  if idle <> Skip && !loops <> [] then
+    cadence_certs := { cc_unit = e.unit_name; cc_loops = List.rev !loops; cc_wall = fold (Mul (rounds, wall)) }
+                     :: !cadence_certs;
+  body
+
 let expand_extract (e : env) (rounds : idx) (site : Qec_ast.extract_site option) : prog =
   let st = match site with Some st -> st | None -> refuse "an extraction must name its syndrome band" in
+  if e.families <> None then expand_extract_multi e rounds st else
   let last_name, last_parents = match e.seam with
     | Some s -> s.mname, Some s.target | None -> None, None in
   let plan = match Qec_extraction_targets.resolve ~data_family:e.data_family ~last_name
@@ -891,7 +1235,18 @@ let expand_extract (e : env) (rounds : idx) (site : Qec_ast.extract_site option)
     | Some { fan = Some fn; mname = Some n; _ }, Some st when st.Qec_ast.eblk.Qec_ast.fam = n -> Some fn
     | _ -> None in
   let members = match fan with Some fn -> fold (Sub (fn.Qec_ast.fhi, fn.Qec_ast.flo)) | None -> Lit 0 in
-  let per = per_round e in
+  (* A check phase (`phase=NAME`) extracts that phase's checks with its own round helper.  A
+     merge's extraction keeps extracting every check of every parent block, as before phases
+     existed: a phase belongs to one declared code block, not to a merged one. *)
+  let phase = st.Qec_ast.ephase in
+  (match phase, e.seam with
+   | Some p, Some { mname = Some n; _ } when st.Qec_ast.eblk.Qec_ast.fam = n ->
+       refuse "a merge extraction measures every parent check; it cannot select the phase `%s`" p
+   | _ -> ());
+  let per = match phase with
+    | None -> per_round e
+    | Some _ -> (try List.length (Code.phase_checks e.code phase) with Failure m -> refuse "%s" m) in
+  let helper_of f = round_helper_name ~port:(is_port f) phase in
   let required = fold (Mul (Add (parents, members), Mul (rounds, Lit per))) in
   (* A band may count its blocks with distinct-block presences (`1 - (1 - (a - b + (b - a)))`);
      under the canonical product's `blocks=distinct` those are 1, so the band is accepted when
@@ -908,7 +1263,7 @@ let expand_extract (e : env) (rounds : idx) (site : Qec_ast.extract_site option)
     | None -> Def (work, required, GFrame) in
   let cbase = fold (Add (qframe e Syn, st.edst.lo)) in
   let calls f prefix =
-    let helper = if is_port f then round_port else round_data in
+    let helper = helper_of f in
     use_helper e helper;
     let slice = fold (Mul (rounds, Mul (prefix, Lit per))) in
     let v = fresh e "rv_r" in
@@ -923,7 +1278,7 @@ let expand_extract (e : env) (rounds : idx) (site : Qec_ast.extract_site option)
     (* the always-present slots first: a presence loop is a barrier of its trip *)
     let always, maybe = List.partition (fun (_, first, _) -> fold first = Lit 1) slots in
     For (rr, Lit 0, rounds, seq_all (List.map (fun (f, first, prefix) ->
-      let helper = if is_port f then round_port else round_data in
+      let helper = helper_of f in
       use_helper e helper;
       let slice = fold (Mul (rounds, Mul (prefix, Lit per))) in
       (* ancillas round-major (round rr's slots in one stride of parents * per: the VM's
@@ -943,7 +1298,7 @@ let expand_extract (e : env) (rounds : idx) (site : Qec_ast.extract_site option)
         let prefix = fold (Add (parents, Sub (Var v, fn.Qec_ast.flo))) in
         (* round-major: in each round every member (mask 1) calls its block's round helper,
            so the members' rounds may run together (their blocks and slots are disjoint) *)
-        let helper = if is_port f then round_port else round_data in
+        let helper = helper_of f in
         use_helper e helper;
         let slice = fold (Mul (rounds, Mul (prefix, Lit per))) in
         let rr = fresh e "rv_r" in
@@ -967,7 +1322,7 @@ let expand_extract (e : env) (rounds : idx) (site : Qec_ast.extract_site option)
      an over-count, never an omission *)
   let covered = List.filter_map (fun (f, first, _) ->
       if is_port f then None else Some (first, f.Qec_ast.patch)) slots in
-  let idle = idle_maintenance e rounds covered in
+  let idle = idle_maintenance ?phase e rounds covered in
   if !round_major && List.length slots > 1 then seq_all (wdef :: round_major_slots () :: family @ [ idle ])
   else seq_all (wdef :: List.map one slots @ family @ [ idle ])
 
@@ -982,20 +1337,21 @@ let expand_split (e : env) (site : Qec_ast.split_site option) : prog =
   seq_all [ IDef (r, Lit 1, Rec); Op (Meas (Sys_ast.BZ, s.helper, BI (r, Lit 0, Lit 1))) ]
 
 let expand_measure (e : env) (f : Qec_ast.lfactor) (band : Qec_ast.band) : prog =
-  if e.code.Code.k <> 1 || fold f.Qec_ast.logical <> Lit 0 then
+  let code = factor_code e f in
+  if code.Code.k <> 1 || fold f.Qec_ast.logical <> Lit 0 then
     refuse "a destructive logical readout is supported only at logical 0 of a k=1 code";
-  let row = factor_row e.code f.Qec_ast.lkind 0 in
+  let row = factor_row code f.Qec_ast.lkind 0 in
   let basis = match f.Qec_ast.lkind, Code.uniform_kind row, row.Code.negative with
     | Qppm_ast.Y, _, _ -> refuse "a Y logical has no transversal single-basis readout"
     | _, Some Code.PZ, false -> Sys_ast.BZ
     | _, Some Code.PX, false -> Sys_ast.BX
     | _ -> refuse "a destructive readout needs a positive uniform X or Z representative (code `%s`)"
-             e.code.Code.name in
+             code.Code.name in
   let supp = Code.support row in
   require_width "logical readout band" band (Lit (List.length supp));
   let reads = List.mapi (fun i q ->
     Op (Meas (basis, block_qubit e f q, BQ (Rec, fold (Add (band.lo, Lit i)), Lit 1)))) supp in
-  let tail = if is_port f then [] else [ reencode e ~port:false (block_base e f) ] in
+  let tail = if is_port f then [] else [ reencode ~code e ~port:false (block_base e f) ] in
   seq_all (reads @ tail)
 
 (* ---- a runtime if/else (owner-approved negated selectors, design 4.2) ----
@@ -1146,6 +1502,8 @@ let expand_prepare (e : env) (st : Qec_ast.pstate) (dst : Qec_ast.pdest) : prog 
             Call (encoder_name, [ base ]) in
       seq layer (reencode e ~port:true base)
   | Qec_ast.PLogical f ->
+      let code = factor_code e f in
+      let n = code.Code.n in
       if code.Code.k <> 1 || fold f.Qec_ast.logical <> Lit 0 then
         refuse "preparing an existing logical qubit is supported only at logical 0 of a k=1 code";
       if is_port f then refuse "preparing an existing block addresses a data block";
@@ -1160,7 +1518,7 @@ let expand_prepare (e : env) (st : Qec_ast.pstate) (dst : Qec_ast.pdest) : prog 
       seq_all
         [ IDef (bits, Lit n, Rec)
         ; For (v, Lit 0, Lit n, seq (Op (Meas (basis, site, bit))) (Op (Frame ([ bit ], [ (site, axis) ]))))
-        ; reencode e ~port:false (block_base e f) ]
+        ; reencode ~code e ~port:false (block_base e f) ]
 
 let expand_magic (e : env) (k : Qec_ast.magic_kind) (count : idx) (dst : Qec_ast.band option) : prog =
   let kind, per_state = match k with
@@ -1201,8 +1559,9 @@ let frame_ops (e : env) (reads : band list) (tgt : Qec_ast.ltarget) : prog =
           | BQ (k, lo, len) -> [ fold (Add (qframe e k, lo)); len ]
           | BS (_, i) -> [ i ]
           | _ -> []) reads in
-        let name = frame_name f.Qec_ast.lkind ~port shape in
-        need_helper (lazy (frame_helper e.code f.Qec_ast.lkind ~port shape)) name;
+        let code = factor_code e f in
+        let name = frame_name ?tag:(code_tag code) f.Qec_ast.lkind ~port shape in
+        need_helper (lazy (frame_helper code f.Qec_ast.lkind ~port shape)) name;
         Call (name, l :: block_base e f :: args)) tgt)
 
 (* ---- synthesized rotations (DECLARED_TRIP_CLOCKS.md §3; Rotation_synthesis) ----
@@ -1246,6 +1605,8 @@ let expand_synth_rotation (e : env) ~neg ~(axis : Qec_ast.ltarget) ~exp : prog =
   end
 
 let expand_rotation (e : env) ~neg ~(axis : Qec_ast.ltarget) ~exp ~magic ~rounds : prog =
+  if synth_available e && e.families <> None then
+    refuse "`%s`: a synthesized rotation's word walk addresses one code's flat wires; a multi-code file has no such wire numbering in the staged compiler" e.unit_name;
   if synth_available e then expand_synth_rotation e ~neg ~axis ~exp else begin
   List.iter (fun (f : Qec_ast.lfactor) -> match fold f.Qec_ast.logical with
     | Lit _ -> ()
@@ -1258,10 +1619,17 @@ let expand_rotation (e : env) ~neg ~(axis : Qec_ast.ltarget) ~exp ~magic ~rounds
       List.map (fun (p, j) -> (fold (Mul (present, p)), cases @ [ (f, j) ])) (factor_cases e f)) acc)
     [ (Lit 1, []) ] axis in
   if List.length combos > 256 then refuse "a rotation axis has more than 256 representative combinations";
-  let bits = fold (Mul (magic, Mul (rounds, Lit (per_round e)))) in
+  (* multi-code: the axis' blocks share one code, whose rounds the rotation's records count *)
+  let per = match e.families with
+    | None -> per_round e
+    | Some _ ->
+        (match List.sort_uniq compare (List.map (fun f -> (factor_code e f).Code.name) axis) with
+         | [ _ ] -> Code.check_count (factor_code e (List.hd axis))
+         | names -> refuse "`%s`: a ppmrot axis over the codes %s; a rotation's extraction records count one code's checks" e.unit_name (String.concat ", " names)) in
+  let bits = fold (Mul (magic, Mul (rounds, Lit per))) in
   seq_all (List.map (fun (present, cases) ->
     let negative = List.fold_left (fun s (f, j) ->
-      s <> (factor_row e.code f.Qec_ast.lkind j).Code.negative) neg cases in
+      s <> (factor_row (factor_code e f) f.Qec_ast.lkind j).Code.negative) neg cases in
     let sites = List.concat_map (fun (f, j) ->
       List.map (fun (q, p) -> (q, paxis_of p)) (factor_sites e f j)) cases in
     when_present e present (Op (Rotate (negative, exp, magic, rounds, bits, sites)))) combos)
@@ -1322,7 +1690,7 @@ let expand_stmt (e : env) (s : Qec_ast.stmt) : prog =
                  lin (fold w)
              | _ -> None in
            match blocks with
-           | Some blocks when !parallel_decode && k = Syn && blocks <> Lit 1 -> begin
+           | Some blocks when !parallel_decode && k = Syn && blocks <> Lit 1 && e.families = None -> begin
              let v = fresh e "rv_dec" in
              For (v, Lit 0, blocks,
                Op (Decode (rounds, [ BQ (k, fold (Add (b.lo, Mul (Var v, slot))), slot) ])))
@@ -1437,9 +1805,12 @@ type expanded =
   { units : unit_ list          (* helpers first, then gadgets in declaration order, then program *)
   ; data_blocks : idx }         (* the program's data register, in blocks *)
 
-let expand_file ~(code : Code.block) ~(machine : Sysc_machine.t) ~(data_family : string)
+let expand_file ?families ~(code : Code.block) ~(machine : Sysc_machine.t) ~(data_family : string)
     ~(data_blocks : idx) (f : Qec_ast.qec_file) : expanded =
+  (* a multi-code file: its codes name its helpers (P2-sys) *)
+  file_codes := (if families = None then [] else f.Qec_ast.codes);
   merge_certs := []; unverified := []; port_groups := []; Hashtbl.reset dispatch_units;
+  cadence_certs := [];
   Hashtbl.reset unit_requires;
   List.iter (fun (g : Qec_ast.gadget) ->
     if g.grequires <> [] then Hashtbl.replace unit_requires g.gname g.grequires) f.gadgets;
@@ -1454,7 +1825,10 @@ let expand_file ~(code : Code.block) ~(machine : Sysc_machine.t) ~(data_family :
             ; data_count = List.find_map (function
                 | Qec_ast.FFam (_, c, v) when v = data_family -> Some c | _ -> None) formals
             ; data_base = (if List.mem "rv_database" (Qec_call_arguments.scalar_names formals)
-                           then Var "rv_database" else Lit 0) } in
+                           then Var "rv_database" else Lit 0)
+            ; families
+            ; family_counts = (if families = None then [] else List.filter_map (function
+                | Qec_ast.FFam (_, c, v) when v <> "LogicalAncilla" -> Some (v, c) | _ -> None) formals) } in
     let b = expand_prog e body in
     let b = seq b (flush_pending e) in
     List.iter (fun h -> if not (List.mem h !helpers) then helpers := !helpers @ [ h ]) e.helpers;
@@ -1465,7 +1839,7 @@ let expand_file ~(code : Code.block) ~(machine : Sysc_machine.t) ~(data_family :
     if is_round_helper g.gname then refuse "gadget `%s` shadows a compiler round helper" g.gname;
     Sysc_ir.timed_hook ("P2 " ^ g.gname) (fun () -> one ~program:false g.gname g.gformals g.gbody)) f.gadgets in
   let program = one ~program:true "program" f.prog_formals f.body in
-  let helper_units = List.map (fun h -> round_helper code ~port:(h = round_port)) !helpers in
+  let helper_units = List.map (round_helper_named code) !helpers in
   let dispatch = Hashtbl.fold (fun _ u acc -> u :: acc) dispatch_units []
                  |> List.sort (fun a b -> compare a.uname b.uname) in
   List.iter (fun (g : Qec_ast.gadget) ->

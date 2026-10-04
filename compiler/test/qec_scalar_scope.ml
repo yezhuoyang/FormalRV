@@ -30,7 +30,7 @@ let () =
   let badBand={zero with hi=missing} and badFactor={factor with logical=missing} in
   let merged={mty="m";mname="join";manc=zero;mcheck_anc=badBand;mout=zero;mcommuting=true} in
   let extraction={eblk={fam="LogicData";blk=Lit 0;log=Lit 0};edst=zero;
-    eblocks=1;eanc=Some zero;eparents=Some[badFactor]} in
+    eblocks=1;eanc=Some zero;eparents=Some[badFactor]; ephase = None} in
   let payloads=[Alloc(APhys,badBand);PrepPlus badBand;PrepState(PSYPlus,badBand);
     Request(RRect(Lit 0,missing,Lit 1));Request(RCells[Lit 0,missing]);
     MergeOp([factor],Some merged);CondMerge([],[],[badFactor]);MergeBatch[[badFactor]];

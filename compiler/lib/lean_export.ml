@@ -190,6 +190,7 @@ let code_oper (o : Code.oper) =
   | _ -> record ["negative",boolean o.Code.negative;
                  "sites",list (fun (q,p) -> tuple [nat q;code_kind p]) o.Code.sites]
 let code_block (c : Code.block) =
+  if c.phases <> [] then failwith ("Lean export: code `" ^ c.name ^ "` declares check phases, which have no Lean form yet");
   record ["name",string c.name;"n",nat c.n;"k",nat c.k;"d",nat c.d;
     "stabs",list code_oper c.stabs;"logX",list code_oper c.log_x;"logZ",list code_oper c.log_z]
 let named_nat (s,n) = tuple [string s;nat n]
@@ -216,6 +217,9 @@ let merged (m : Qec_ast.merged_blk) =
     "mcheckAnc",band m.mcheck_anc;"mout",band m.mout;"mcommuting",boolean m.mcommuting]
 let split (s : Qec_ast.split_site) = record ["sblk",string s.sblk;"yields",ltarget s.yields]
 let extract (s : Qec_ast.extract_site) =
+  (* The Lean mirror has no check phases yet (YOKED_COLD_STORAGE_PROPOSAL.md §5, step 3):
+     a phased extraction is refused rather than exported as an all-checks one. *)
+  if s.ephase <> None then failwith "Lean export: an extraction with `phase=` has no Lean form yet";
   record ["eblk",saddr s.eblk;"edst",band s.edst;"eblocks",nat s.eblocks;
     "eanc",option band s.eanc;"eparents",option ltarget s.eparents]
 let region = function

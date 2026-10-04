@@ -86,7 +86,7 @@ let () =
   let storage={input with prog_anc=Some syndrome.hi;
     ftotals={input.ftotals with t_anc=syndrome.hi;t_bits=syndrome.hi};
     body=seq_all [Stmt(Extract(Lit 1,Some {eblk={fam="LogicData";blk=Lit 0;log=Lit 0};
-      edst=syndrome;eblocks=1;eanc=Some syndrome;eparents=None}));
+      edst=syndrome;eblocks=1;eanc=Some syndrome;eparents=None; ephase = None}));
       Stmt(Decode(Lit 1,Some(CSyn,syndrome)))]} in
   ignore(compile surface (roundtrip storage));
   check "ordinary one-round storage extraction lowers" true;
@@ -127,7 +127,7 @@ let () =
   let packed : Code.block = {name="FourTwoTwo";n=4;k=2;d=2;
     stabs=List.map Code.oper_of_word ["XXXX";"ZZZZ"];
     log_x=List.map Code.oper_of_word ["XXII";"XIXI"];
-    log_z=List.map Code.oper_of_word ["ZIZI";"ZZII"]} in
+    log_z=List.map Code.oper_of_word ["ZIZI";"ZZII"]; phases = []} in
   check "packed positive control is a well-formed stabilizer code" (Code.check_wf packed).wf_ok;
   let packed_parity=parity packed [Qppm_ast.X;Qppm_ast.Z] in
   let packed_target=List.find_map (function MergeOp(t,_) -> Some t|_->None)

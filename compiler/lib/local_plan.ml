@@ -61,7 +61,7 @@ let measurement_body p =
   let target = p.protocol.target and rounds = p.protocol.rounds in
   let extraction =
     {eblk={fam=m.mname;blk=Lit 0;log=Lit 0};edst=p.syndrome;
-     eblocks=List.length target;eanc=Some p.parent;eparents=Some target} in
+     eblocks=List.length target;eanc=Some p.parent;eparents=Some target; ephase = None} in
   let inner = seq_all [Stmt(MergeOp(target,Some m));
     Stmt(Extract(rounds,Some extraction));Stmt(Decode(rounds,Some(CSyn,p.syndrome)));
     Stmt(Decode(rounds,Some(CRec,m.mout)));

@@ -75,6 +75,8 @@ let () = try
   let input={input with Qppm_ast.codes_decl=declared} in
   let layout_before=Option.map (fun path->path,Artifact_io.read_file path) layout_path in
   let layout=Option.map(fun(_,text)->Code_layout.parse ~declared:input.Qppm_ast.codes_decl text) layout_before in
+  (* A layout's symbolic endpoints follow the specialized parameter slice. *)
+  let layout=Option.map (Code_layout.specialize report.specialized) layout in
   let code=Code.resolve ~declared:input.Qppm_ast.codes_decl code_name distance in
   if code.Code.d <> distance then
     failwith "declared code distance differs from the explicitly requested distance";
@@ -106,6 +108,22 @@ let () = try
       (Gexpr.pp b.demand) (Gexpr.pp b.ceiling))) lowered.bounds;
   List.iter (fun note -> Buffer.add_string notes ("# conservative pitch: " ^ note ^ "\n"))
     lowered.pitched;
+  if layout <> None && lowering = Qec_lowering.Chain then
+    Buffer.add_string notes ("# " ^ Qec_lowering.layout_status ^ "\n");
+  List.iter (fun note -> Buffer.add_string notes ("# layout requires: " ^ note ^ "\n"))
+    !Code_layout.obligations;
+  (* the unproved ones are executable `requires` conjuncts of the .qec (Qec_families.carry_obligations) *)
+  List.iter (fun (home, c) -> Buffer.add_string notes (Printf.sprintf
+      "# layout requires, carried as a `requires` conjunct of %s: %s\n"
+      (match home with
+       | Some g -> "gadget " ^ g
+       | None when lowered.Rules1.file.Qec_ast.gadgets = [] ->
+           "the program: NOT CARRIED, the .qec has no program-level requires and this file no gadget"
+       | None -> "the program, restated on every gadget (the .qec has no program-level requires)")
+      (Requires.clause_text c))) !Code_layout.carried;
+  List.iter (fun text -> Buffer.add_string notes
+      ("# layout requires NOT CARRIED (the requires reader cannot read it back): " ^ text ^ "\n"))
+    !Code_layout.unreadable;
   Printf.eprintf "%s%!" (Buffer.contents notes);
   let contents=Qec_print.render lowered.file in
   ignore(Qec_text_input.parse contents);

@@ -47,3 +47,8 @@
  ; LP24) needs more than Windows' default 32 MB
  (link_flags (-ccopt -stack -ccopt 2147483647))
  (libraries formalrv_compile unix))
+
+(executable
+ (name check_qec_requires)
+ (modules check_qec_requires)
+ (libraries formalrv_compile))

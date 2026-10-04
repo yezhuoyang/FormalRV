@@ -115,6 +115,9 @@ let commuting = function
   | "proved" -> true | "required" -> false
   | _ -> bad "expected commuting=proved or commuting=required"
 
+(* The code blocks of the file being read, for the `phase=` check of an extraction. *)
+let declared_codes : Code.block list ref = ref []
+
 (* A surgery binding is local to this straight-line lexical block. R2 also has
    one active merge; crossing a loop/guard/call boundary needs a separate protocol. *)
 let leaf families templates active t =
@@ -175,18 +178,36 @@ let leaf families templates active t =
   end
   else if prefix "extract " t then begin
     let addr,rest=pair " rounds=" (drop 8 t) in
+    (* `extract ADDR phase=NAME rounds=...`: one declared check phase of the block's code
+       (YOKED_COLD_STORAGE_PROPOSAL.md, P1); without it, every declared check. *)
+    let addr,ephase=match split " phase=" addr with
+      | [a] -> a,None
+      | [a;p] when a<>"" -> a,Some(identifier p)
+      | _ -> bad "expected `extract ADDR [phase=NAME] rounds=...`" in
     let rounds,rest=pair " using " rest in
     let anc,dst=pair " -> " rest in
     let fam,_=named_group addr in
     let a,parents=match !active with
       | Some(m,tgt) when fam=m.mname ->
+          (* A merge extraction measures every check of every parent block: a phase selects
+             checks of one declared code block, not of a merged one. *)
+          if ephase<>None then bad "a merge extraction measures every parent check; `phase=` is not allowed on it";
           let a=address (FFam(m.mty,Lit 1,m.mname)::families) addr in
           if a.blk<>Lit 0 || a.log<>Lit 0 then bad "a merge is addressed at [0][0]";
           a,tgt
       | _ -> let a=address families addr in
           a,[{lfam=a.fam;patch=a.blk;logical=a.log;lkind=Qppm_ast.Z;bound_depth=0}] in
+    (match ephase with
+     | None -> ()
+     | Some p ->
+         let code=List.find_map (function FFam(ty,_,f) when f=a.fam -> Some ty | _ -> None) families in
+         match Option.bind code (fun ty -> List.find_opt (fun (c:Code.block) -> c.Code.name=ty) !declared_codes) with
+         | None -> bad ("`phase=" ^ p ^ "` on family `" ^ a.fam ^ "`, whose code is not a declared code block")
+         | Some c ->
+             if not (List.exists (fun (ph:Code.phase) -> ph.Code.pname=p) c.Code.phases) then
+               bad ("code `" ^ c.Code.name ^ "` declares no check phase `" ^ p ^ "`"));
     Stmt(Extract(expr rounds,Some {eblk=a;eblocks=List.length parents;eparents=Some parents;
-      eanc=Some(band "ancilla" anc);edst=band "syndrome" dst}))
+      eanc=Some(band "ancilla" anc);edst=band "syndrome" dst; ephase}))
   end else if prefix "decode rounds=" t then begin
     let rest=drop 14 t in
     let rg,name,rounds,dst = match split " syndrome[" rest with
@@ -251,6 +272,7 @@ let parse text =
   let program=ref None and seen=Hashtbl.create 8 in
   let once key = if Hashtbl.mem seen key then bad ("duplicate " ^ key);
     Hashtbl.add seen key () in
+  declared_codes:=[];
   let rec top = function
     | [] -> ()
     | (l:P.line)::rest ->
@@ -272,6 +294,7 @@ let parse text =
           let templates,rows=List.partition (fun c ->
             List.length(split " = canonical_product base=" c.P.txt)=2) rows in
           codes:=P.parse_codes_block rows;
+          declared_codes:= !codes;
           if List.exists(fun c->c.Code.name=Qec_families.operand_base) !codes then
             bad "reserved operand-code descriptor name";
           merged:=List.map (fun (row:P.line) -> at row (fun () ->

@@ -743,7 +743,7 @@ let negative_control () : string =
              ( Lit 3
              , Some { eblk = { fam = "LogicData"; blk = Lit 0; log = Lit 0 }
                     ; edst = { lo = Var "rv_synbase"; hi = Add (Var "rv_synbase", Lit 24) }
-                    ; eblocks = 1; eanc = None; eparents = None } )) }
+                    ; eblocks = 1; eanc = None; eparents = None; ephase = None } )) }
   in
   let mk body =
     { params = []; witness = []; codes = []; merged_decls = []; gadgets = [ g ]

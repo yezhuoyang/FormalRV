@@ -164,7 +164,10 @@ type split_site = { sblk : string; yields : ltarget }
 type extract_site =
   { eblk : saddr; edst : band; eblocks : int
   ; eanc : band option
-  ; eparents : ltarget option }
+  ; eparents : ltarget option
+    (* The check phase extracted (`phase=NAME`, YOKED_COLD_STORAGE_PROPOSAL.md P1): `None` is
+       every declared check, as before phases existed. *)
+  ; ephase : string option }
 
 (** Exact 0/1 equality over natural-number indices, using truncated subtraction. *)
 let idx_equal a b =

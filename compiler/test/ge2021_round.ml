@@ -12,7 +12,7 @@ let () =
   let band={lo=Lit 0;hi=Lit(Code.check_count code)} in
   let parent={lfam="LogicData";patch=Lit 0;logical=Lit 0;lkind=Qppm_ast.Z;bound_depth=0} in
   let site={eblk={fam="LogicData";blk=Lit 0;log=Lit 0};eblocks=1;edst=band;
-    eanc=Some band;eparents=Some[parent]} in
+    eanc=Some band;eparents=Some[parent]; ephase = None} in
   let source={paper with params=[];witness=[];merged_decls=[];gadgets=[];
     prog_formals=[FFam(code.name,Lit 1,"LogicData")];prog_q=Some(Lit 1);
     prog_c=Some(Lit 0);prog_anc=Some band.hi;

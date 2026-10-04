@@ -91,7 +91,8 @@ let stmt_lines (fam : string) (s : stmt) : string list =
       [ "mergebatch " ^ String.concat " & " (List.map (fmt_target fam) ts) ]
   | Extract (r, None) -> [ "extract rounds=" ^ pp (fold_pr r) ]
   | Extract (r, Some st) ->
-      [ Printf.sprintf "extract %s rounds=%s%s -> syndrome%s" (fmt_saddr st.eblk) (pp (fold_pr r))
+      [ Printf.sprintf "extract %s%s rounds=%s%s -> syndrome%s" (fmt_saddr st.eblk)
+          (match st.ephase with None -> "" | Some p -> " phase=" ^ p) (pp (fold_pr r))
           (match st.eanc with None -> "" | Some b -> " using ancilla" ^ fmt_band b)
           (fmt_band st.edst) ]
   | Split None -> [ "split" ]
@@ -154,7 +155,12 @@ let code_lines (c : Code.block) : string list =
   let stabs = List.map (fun o -> "    stab    " ^ Code.oper_pretty o) c.Code.stabs in
   let lx = List.mapi (fun i o -> Printf.sprintf "    logX[%d] %s" i (Code.oper_pretty o)) c.Code.log_x in
   let lz = List.mapi (fun i o -> Printf.sprintf "    logZ[%d] %s" i (Code.oper_pretty o)) c.Code.log_z in
-  (head :: stabs) @ lx @ lz
+  (* Check phases (P1) are printed only when declared, so a code without phases prints as it
+     always has.  The period is printed as parsed (`Qppm_parse.parse_codes_block`). *)
+  let phases = List.map (fun (ph : Code.phase) ->
+      Printf.sprintf "    phase %s every %s checks [%d,%d)" ph.Code.pname (pp ph.Code.period)
+        ph.Code.lo ph.Code.hi) c.Code.phases in
+  (head :: stabs) @ lx @ lz @ phases
 
 let render (f : qec_file) : string =
   Buffer.clear buf;

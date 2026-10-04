@@ -6,7 +6,7 @@ let check label ok = if not ok then failwith ("extraction scope: " ^ label)
 let small : Code.block = {name="FourTwoTwo";n=4;k=2;d=2;
   stabs=[Code.oper_of_word "XXXX";Code.oper_of_word "ZZZZ"];
   log_x=[Code.oper_of_word "XXII";Code.oper_of_word "XIXI"];
-  log_z=[Code.oper_of_word "ZIZI";Code.oper_of_word "ZZII"]}
+  log_z=[Code.oper_of_word "ZIZI";Code.oper_of_word "ZZII"]; phases = []}
 let machine_text latency = Printf.sprintf
   "machine { qubits: 32 total, factories: 1 total, max_parallel_gates: 1 total, decoders: 1 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 8 qubits/us, ancilla_bandwidth: 1 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: %d ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 100 ns }" latency
 let () =
@@ -21,7 +21,7 @@ let () =
     let parent : Qec_ast.lfactor={lfam="LogicData";patch=Lit 0;logical=Lit 0;
       lkind=Qppm_ast.Z;bound_depth=0} in
     let site : Qec_ast.extract_site={eblk={fam="LogicData";blk=Lit 0;log=Lit 0};eblocks=1;
-      edst=band;eanc=Some anc;eparents=Some[parent]} in
+      edst=band;eanc=Some anc;eparents=Some[parent]; ephase = None} in
     let source : Qec_ast.qec_file={params=["rv_r"];witness=["rv_r",3];codes=[code];
       merged_decls=[];gadgets=[];prog_formals=[FFam(code.name,Lit 1,"LogicData")];
       prog_q=Some(Lit 1);prog_c=Some(Lit 0);prog_anc=Some width;

@@ -13,6 +13,7 @@
      Σ ⊢ parity …            ⇒  Parity …                                [S-Parity]
      Σ[δ ↦ δ+e] ⊢ s ⇒ v     ⟹  Σ ⊢ embed e s ⇒ v                       [S-Embed]
      Σ ⊢ call g(ē) @ id      ⇒  call g(ē; δ)                            [S-Call]
+     placed(Σ) = F            ⟹  ⟦q[e]⟧_Σ = (F, (δ+e ∸ LO_F)/k_F, (δ+e ∸ LO_F) mod k_F)   [S-Placed]
      frameC, gate, rot       ⇒  refused (R1.15, R1.16)                  [S-Refuse]
 
    and congruences for sequence, both loop forms, `if` and `when`.  A literal `if` keeps only
@@ -27,7 +28,10 @@ type env =
   ; data : Rules1.band_map                    (* data family, k logical qubits per block *)
   ; layout : Code_layout.t option
   ; wire_off : idx                            (* the folded offset of enclosing `embed`s *)
-  ; binders : (string * idx * idx) list }     (* enclosing loop binders and ranges *)
+  ; zero_off : bool                           (* the unfolded offset is a syntactic zero (zero_b) *)
+  ; binders : (string * idx * idx) list       (* enclosing loop binders and ranges *)
+  ; placement : Data_footprint.placement      (* this unit's placement under a layout *)
+  ; placements : string -> Data_footprint.placement }  (* each gadget's (Data_footprint) *)
 
 let message = function
   | Rules1.Refuse1 m | Gexpr.Refused m -> Some m
@@ -54,7 +58,10 @@ let operand (s : env) (f : pfactor) : V.operand =
             let blk, log = Rules1.band_resolve s.data (preg_pretty f.reg) e in
             (s.data.fam, blk, log)
         | Some layout ->
-            (try Code_layout.resolve layout ~binders:s.binders e
+            (try match s.placement with
+               (* S-Placed: a gadget placed in one family maps every wire by that family *)
+               | Data_footprint.Placed family -> Code_layout.place family e
+               | _ -> Code_layout.resolve layout ~binders:s.binders e
              with Code_layout.Invalid m -> raise (Rules1.Refuse1 m))) in
       match resolved with
       | Error m -> V.Unmapped (m, f.sel)
@@ -65,6 +72,21 @@ let operand (s : env) (f : pfactor) : V.operand =
 let operands s = List.map (operand s)
 
 let refused ?(after = []) message = V.Leaf (V.Refused { message; after })
+
+(** A syntactic zero: Lean L4's `zeroB` (SelectLayout.lean), the offsets its call rule admits for
+    a global callee.  Narrower than `fold e = Lit 0`: `n - n` folds to 0 and is not one. *)
+let rec zero_b (e : gexpr) : bool = match e with
+  | Lit 0 -> true
+  | Add (a, b) -> zero_b a && zero_b b
+  | Mul (a, b) -> zero_b a || zero_b b
+  | Sub (a, _) | Div (a, _) | Mod (a, _) -> zero_b a
+  | _ -> false
+
+let placement_name = function
+  | Data_footprint.Global -> "Global (absolute wires)"
+  | Data_footprint.Placed f -> "placed in " ^ f.Code_layout.name
+  | Data_footprint.Free -> "Free"
+  | Data_footprint.Refused _ -> "refused a placement"
 
 let frame_c = "FrameC has no signed angle in the OCaml source representation; it cannot be \
                compiled as a Pauli frame"
@@ -94,11 +116,32 @@ let rec select (s : env) (p : ast) : V.prog =
   | Embed (off, body) -> (                                                  (* S-Embed *)
       match attempt (fun () -> of_gexpr off) with
       | Error m -> V.Stop m
-      | Ok e -> select { s with wire_off = fold (Add (s.wire_off, e)) } body)
+      | Ok e -> select { s with wire_off = fold (Add (s.wire_off, e)); zero_off = s.zero_off && zero_b off } body)
   | Call (nm, args, MapId) ->                                               (* S-Call *)
-      if s.layout <> None && fold s.wire_off <> Lit 0 then
-        V.Stop "mapped gadget calls require the fixed global wire layout; shifted calls need \
-                specialization"
+      let shifted = s.layout <> None && fold s.wire_off <> Lit 0 in
+      (* Under a layout a shifted call is admitted only into a gadget placed in one family
+         (or one that touches no data wire); Data_footprint decided it for every site. *)
+      let admitted = not shifted || (match s.placements nm with
+        | Data_footprint.Placed _ | Data_footprint.Free -> true
+        | Data_footprint.Global | Data_footprint.Refused _ -> false) in
+      let free_caller = s.layout <> None && (match s.placement with Data_footprint.Free -> true | _ -> false) in
+      let callee_free = (match s.placements nm with Data_footprint.Free -> true | _ -> false) in
+      let callee_global = (match s.placements nm with Data_footprint.Global -> true | _ -> false) in
+      if admitted && free_caller && not callee_free then
+        (* L4 `callAdm`: a Free unit (no data wire) calls only Free gadgets *)
+        V.Stop (Printf.sprintf
+          "layout: a gadget with no data wire (Free) may call only gadgets with no data wire, but `%s` is %s"
+          nm (placement_name (s.placements nm)))
+      else if admitted && s.layout <> None && not shifted && callee_global && not s.zero_off then
+        (* L4 `callAdm`: an unshifted call to a Global gadget needs an offset Lean's `zeroB` sees *)
+        V.Stop (Printf.sprintf
+          "layout: the call to the Global gadget `%s` has an offset that folds to 0 but is not a \
+           syntactic zero (L4's zeroB); write `@ id()` or `@ shift(0)`" nm)
+      else if not admitted then
+        V.Stop (match s.placements nm with
+          | Data_footprint.Refused m -> m
+          | _ -> "mapped gadget calls require the fixed global wire layout; shifted calls need \
+                  specialization")
       else (match attempt (fun () -> List.map of_gexpr args) with
         | Error m -> V.Stop m
         | Ok actuals -> V.Call (nm, actuals, s.wire_off))

@@ -5,7 +5,7 @@ open Sys_ast
 let code : Code.block = {name="FourTwoTwo";n=4;k=2;d=2;
   stabs=[Code.oper_of_word "XXXX";Code.oper_of_word "ZZZZ"];
   log_x=[Code.oper_of_word "XXII";Code.oper_of_word "XIXI"];
-  log_z=[Code.oper_of_word "ZIZI";Code.oper_of_word "ZZII"]}
+  log_z=[Code.oper_of_word "ZIZI";Code.oper_of_word "ZZII"]; phases = []}
 
 let source count : Qec_ast.qec_file =
   let width=Mul(Var "rounds",Lit 2) in
@@ -13,7 +13,7 @@ let source count : Qec_ast.qec_file =
   let parent : Qec_ast.lfactor={lfam="LogicData";patch=Lit 0;logical=Lit 0;
     lkind=Qppm_ast.Z;bound_depth=0} in
   let extract : Qec_ast.extract_site={eblk={fam="LogicData";blk=Lit 0;log=Lit 0};
-    eblocks=1;edst=band;eanc=Some band;eparents=Some[parent]} in
+    eblocks=1;edst=band;eanc=Some band;eparents=Some[parent]; ephase = None} in
   {params=["rounds"];witness=["rounds",count];codes=[code];merged_decls=[];gadgets=[];
    prog_formals=[Qec_ast.FFam(code.name,Lit 2,"LogicData")];prog_q=Some(Lit 2);
    prog_c=Some(Lit 0);prog_anc=Some width;

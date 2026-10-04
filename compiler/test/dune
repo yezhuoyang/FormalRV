@@ -1030,6 +1030,10 @@
 (test
  (name multicode_layout)
  (modules multicode_layout)
+ (deps fixtures/yoked/YokedSurface2D_d3_w4.qec
+       ../examples/multicode/measurement.qppm ../examples/multicode/measurement.layout
+       ../examples/multicode/transfer.qppm ../examples/multicode/transfer.layout
+       ../examples/multicode/streaming.qppm)
  (libraries formalrv_compile))
 
 (test
@@ -1102,3 +1106,40 @@
  (name classical_memory_fields)
  (modules classical_memory_fields)
  (libraries formalrv_compile))
+
+(rule
+ (targets yoked_input.qppm yoked_codes_from.qec)
+ (deps fixtures/yoked/YokedSurface2D_d3_w4.qec)
+ (action
+  (progn
+   (with-stdout-to yoked_input.qppm (echo "program[q: 1, c: 1]:\n  measure X data[0] -> c[0]\n"))
+   (run %{exe:../bin/prepare_qec.exe} yoked_input.qppm --code YokedSurface2D_d3_w4 --distance 12
+        --codes-from fixtures/yoked/YokedSurface2D_d3_w4.qec -o yoked_codes_from.qec))))
+
+(test
+ (name code_phases)
+ (modules code_phases)
+ (deps fixtures/yoked/YokedSurface2D_d3_w4.qec yoked_codes_from.qec)
+ (action (run %{test} fixtures/yoked/YokedSurface2D_d3_w4.qec yoked_codes_from.qec))
+ (libraries formalrv_compile))
+
+(test
+ (name phased_maintenance)
+ (modules phased_maintenance)
+ (deps fixtures/yoked/YokedSurface2D_d3_w4.qec)
+ (action (run %{test} fixtures/yoked/YokedSurface2D_d3_w4.qec))
+ (libraries formalrv_compile))
+
+(test
+ (name multicode_sys)
+ (modules multicode_sys)
+ (deps fixtures/yoked/YokedSurface2D_d3_w4.qec)
+ (action (run %{test} fixtures/yoked/YokedSurface2D_d3_w4.qec))
+ (libraries formalrv_compile))
+
+(test
+ (name check_requires_tool)
+ (modules check_requires_tool)
+ (deps fixtures/yoked/YokedSurface2D_d3_w4.qec %{exe:../bin/check_qec_requires.exe})
+ (action (run %{test} %{exe:../bin/check_qec_requires.exe} fixtures/yoked/YokedSurface2D_d3_w4.qec))
+ (libraries formalrv_compile unix))

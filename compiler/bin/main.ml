@@ -386,6 +386,8 @@ let run_one ?(codename = "surface") ?machine_path ?system_spec_path ?layout_path
       match configured with Error why -> Refused ("CODE LAYOUT: " ^ why) | Ok configured ->
       let layout=Option.map(fun(_,_,layout)->layout) configured in
       (* The verified pass chain where it covers the input, else R1 (`Qec_lowering`). *)
+      if layout <> None && Qec_lowering.lowering_of ~layout = Qec_lowering.Chain then
+        Printf.eprintf "%s\n%!" Qec_lowering.layout_status;
       match Qec_lowering.compile ?layout code f with
       | exception Rules1.Refuse1 e -> Refused e
       | exception Gexpr.Refused e -> Refused e
