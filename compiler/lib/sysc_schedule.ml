@@ -697,6 +697,8 @@ let note_peak (v : int option) =
   unit_live_peak := (match !unit_live_peak, v with
     | Some p, Some v -> Some (max p (!live_offset + v)) | _ -> None)
 let contract_services : (string, int array) Hashtbl.t = Hashtbl.create 16
+(* the unit being scheduled *)
+let current_unit = ref ""
 (* The authored contract of the unit being scheduled: `late-items` moves an item only where
    the unit stays within it (a contract can be stricter than the machine). *)
 let unit_contract : int array option ref = ref None
@@ -1880,6 +1882,15 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
              let span = callee_span ctx name args in
              note_peak (match !live, private_bound ctx name args with
                | Some l, Some k -> Some (l + k) | _ -> None);
+             (* F33 (formalrv-71's finding A): the callee's services are the caller's too,
+                while the barrier runs; without this a unit whose body is barrier calls derived
+                a zero contract (`actual-services`), and a caller's packing reserved zero for
+                it.  The callee's contract when known, else every service symbolic (charged at
+                capacity); a self call is the recursion's own peak *)
+             if name <> !current_unit then
+               (match Hashtbl.find_opt contract_services name with
+                | Some d -> Array.iteri (fun i x -> unit_peaks.(i) <- max unit_peaks.(i) x) d
+                | None -> Array.fill unit_symbolic 0 (Array.length unit_symbolic) true);
              barrier ~what:("call " ^ name) (S.Call (name, call_args ctx name args, !base), span))
     | Skip -> ()
     | Seq _ | Def _ | IDef _ -> refuse "an unplaced statement reached scheduling") (merge_exclusive (items p));
@@ -1892,6 +1903,7 @@ let self_span = "rv_selfspan"
 let requires_facts = Sysc_lin.facts_of_requires
 
 let unit_ ctx ~(budget : int option) (u : unit_) : S.prog * idx =
+  current_unit := u.uname;
   Hashtbl.reset clean_memo;
   Sysc_lin.reset_memos ();
   let ctx = { ctx with helper = Sysc_expand.is_round_helper u.uname } in
