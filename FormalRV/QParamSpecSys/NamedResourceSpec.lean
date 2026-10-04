@@ -16,6 +16,7 @@ def resourceField (scope key : String) : Except String (String × String) := do
     | "decoders" => return ("factory_decoders", "qubits")
     | "classical_data_bandwidth" => return ("factory_classical_bits_us", key)
     | "qubit_routing_bandwidth" => return ("factory_routing_qubits_us", key)
+    | "classical_memory" => return ("factory_classical_memory_bits", key)
     | _ => throw s!"spec factory: unknown resource `{key}`"
   else
     let scopePrefix := if scope == "program" then "" else scope ++ "_"
@@ -26,6 +27,7 @@ def resourceField (scope key : String) : Except String (String × String) := do
     | "runtime_min" => return (scopePrefix ++ "runtime_ns_min", "gate1q_ns")
     | "pending_syndrome_bits" | "returned_ancilla_qubits" =>
         return (scopePrefix ++ key, "qubits")
+    | "classical_memory" => return (scopePrefix ++ "classical_memory_bits_max", key)
     | "gates" | "factories" | "decoders" | "classical_data_bandwidth" |
         "qubit_routing_bandwidth" | "ancilla_bandwidth" =>
         if scope == "program" then throw s!"spec program: unsupported service field `{key}`"

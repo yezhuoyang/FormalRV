@@ -6,13 +6,14 @@ namespace FormalRV.QParamSpecSys
 
 def machineUnit (key : String) : Option String :=
   if ["qubits", "factories", "decoders", "routes", "max_parallel_gates",
-      "decoder_count"].contains key then some "total"
+      "decoder_count", "decoder_window_rounds"].contains key then some "total"
   else if ["gate1q_ns", "gate2q_ns", "measure_ns", "reset_ns",
       "route_latency_ns", "decoder_latency_ns", "magic_state_latency_ns",
       "pauli_frame_update_ns", "transport_ns", "ancilla_prep_ns"].contains key then some "ns"
   else if ["classical_data_bandwidth", "decoder_bandwidth", "bandwidth"].contains key then
     some "bits/us"
   else if ["qubit_routing_bandwidth", "ancilla_bandwidth"].contains key then some "qubits/us"
+  else if key == "classical_memory" then some "bits"
   else none
 
 private def trimUnit (s : String) : String := s.trimAscii.toString
@@ -24,7 +25,7 @@ def parseMachineQuantity (key value : String) : Except String Nat := do
   match words with
   | [_] => throw s!"machine: missing unit (field `{key}`)"
   | [number, unit] =>
-      unless ["total", "ns", "us", "bits/us", "qubits/us"].contains unit do
+      unless ["total", "ns", "us", "bits", "bits/us", "qubits/us"].contains unit do
         throw s!"machine: unknown unit `{unit}` (field `{key}`)"
       unless unit == expected || (expected == "ns" && unit == "us") do
         throw s!"machine: wrong dimension `{unit}`; expected {expected} (field `{key}`)"
