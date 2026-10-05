@@ -230,10 +230,6 @@ Born read-off `bandReadsProb` is built from the SAME `bandProj` the `ensures` wr
 theorem dj_outcomes_is_the_band_read :
     djReq.outcomes = Outcomes.prCmp (.range .c (.lit 0) (.var "n")) (.var "a") .eq (.lit 1) := rfl
 
-/-- ⚠ …and the record base is `DJLegacy.prog`'s own declared qubit width, `rec + n`. -/
-theorem dj_qWidth_is_the_declaration :
-    djReq.qWidth = some (SExpr.add (.var "rec") (.var "n")) := rfl
-
 /-- ★★★★★ **DJ's `S` COLUMN, AS THE PARSED OBLIGATION.**
 
 ⚠⚠ **THIS IS STRICTLY STRONGER THAN `FormalRV/QParamSpec/DJ.lean`'s `dj_S`**, and that is the point of

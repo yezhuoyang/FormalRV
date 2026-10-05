@@ -34,11 +34,6 @@ theorem sameE_eval {a b : IdxExpr} (h : sameE a b = true) (ctx : VContext) :
   simp only [FormalRV.Symbolic.norm_eval] at this
   exact this
 
-theorem sameR_cell {r s : CSite} (h : sameR r s = true) (ctx : VContext) :
-    r.reg = s.reg ∧ ctx.eval r.idx = ctx.eval s.idx := by
-  simp only [sameR, Bool.and_eq_true, beq_iff_eq] at h
-  exact ⟨h.1, sameE_eval h.2 ctx⟩
-
 theorem operandEquiv_word {o o' : Operand} (h : operandEquivB o o' = true) (ctx : VContext) :
     vWordL N dc lw ctx o = vWordL N dc lw ctx o' := by
   cases o with

@@ -154,17 +154,6 @@ theorem vWords_triple {vctx : VContext} {o₁ o₂ o₃ : Operand} {w₁ w₂ w�
 /-! ### The target's statements -/
 
 variable (M) in
-theorem stmt_prepState (env : Env) (st : PrepState) (band : Band)
-    {ch : Matrix (Fin (2 ^ width)) (Fin (2 ^ width)) ℂ → Matrix (Fin (2 ^ width)) (Fin (2 ^ width)) ℂ}
-    (hch : M.deliver (.state st) (env.logicalFamily, env.frame.logical + env.eval band.lo,
-      env.frame.logical + env.eval band.hi) = some ch)
-    (t : TState width) (ht : t.seam = .idle) :
-    stmt M env (.prepState st band) t =
-      pureStep { t with quantum := ch (discardAncilla t.quantum) ⊗ₖ zeroState } := by
-  simp only [stmt]
-  rw [ht, hch]
-
-variable (M) in
 theorem condFrame_implements (env : Env) (band : Band)
     (target : LTarget) {P : Matrix (Fin (2 ^ width)) (Fin (2 ^ width)) ℂ}
     (hP : M.logical (env.target target) = some P) :

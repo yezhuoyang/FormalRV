@@ -45,22 +45,6 @@ variable (E : Encoding M N dc lw k) (qcall : CallAlgebra (Fin (2 ^ width)))
 
 /-! ## §1. Chains of kernels, by the outcomes -/
 
-variable (M) in
-/-- A guard runs as the branch on its selector. -/
-theorem guard_implements (env : Env) (band : Band) (q : Prog) {Kb : Kernel (Fin (2 ^ width))}
-    (hib : ImplementsOn (fun c ↦ c.seam = .idle) (runBody M qcall env q) Kb) :
-    ImplementsOn (fun c ↦ c.seam = .idle) (runBody M qcall env (.guard [.bits .cRec band 0] q))
-      (Kernel.branch env band Kb (Kernel.relabel id)) := by
-  intro t ht
-  simp only [runBody, selectors_one]
-  by_cases hbit : parity t.records (env.recAt band.lo) (env.recAt band.hi) = true
-  · simp only [hbit]
-    rw [hib t ht]
-    simp only [Kernel.apply, Kernel.branch, State.config, hbit, if_true]
-  · simp only [Bool.not_eq_true] at hbit
-    simp only [hbit]
-    simp only [Kernel.apply, Kernel.branch, State.config, hbit, Kernel.relabel]; rfl
-
 /-! ## §2. A fused block's branches -/
 
 /-- The records a fused block writes: its surgeries' and its readout's. -/

@@ -24,10 +24,6 @@ open FormalRV.QParamSpecPPM.ContextualAllocation FormalRV.QParamSpecPPM.FrameDic
 open FormalRV.QParamSpecPPM.GenericTAllocation FormalRV.QParamSpecPPM.GenericRotationAllocation
 open FormalRV.QParamSpecPPM.GenericQuarterCapsule
 
-theorem advance_eval (n : Nat) (base : GExpr) (env : VarEnv) (aenv : ArrEnv) :
-    (advance n base).eval env aenv = base.eval env aenv + n :=
-  TInjectionPin.advance_eval n base env aenv
-
 theorem record_eval (cfg : Placement) (base : GExpr) (n : Nat) (env : VarEnv) (aenv : ArrEnv) :
     (record cfg base n).eval env aenv = cfg.mBase.eval env aenv + (base.eval env aenv + n) := by
   simpa only [Nat.add_assoc] using TInjectionPin.record_eval cfg base n env aenv
@@ -99,7 +95,6 @@ theorem injection_negative_channel (hn : r.neg = true) (ρ : DensityMat dim) :
 
 end
 
-#verify_clean FormalRV.QParamSpecPPM.GenericTLayout.advance_eval
 #verify_clean FormalRV.QParamSpecPPM.GenericTLayout.prefixCommand_eq
 #verify_clean FormalRV.QParamSpecPPM.GenericTLayout.quarterCom_advance_eq
 #verify_clean FormalRV.QParamSpecPPM.GenericTLayout.injection_positive_eq

@@ -63,7 +63,7 @@ private theorem observe_measured (records : Records) (initial : CReg → Nat →
   rw [observe_quantum, observe_bind_write records initial state reg index pair outcome hfresh]
   rfl
 
-private theorem run_one (leaf : TargetExecution.Action → TargetExecution.Step α)
+theorem run_one (leaf : TargetExecution.Action → TargetExecution.Step α)
     (action : TargetExecution.Action) (state : TargetExecution.State α) :
     TargetExecution.run leaf [action] state = leaf action state := by
   simp [TargetExecution.run]

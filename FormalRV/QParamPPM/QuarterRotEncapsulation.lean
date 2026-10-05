@@ -105,9 +105,6 @@ theorem hMatrix_σz_hMatrix : hMatrix * σz * hMatrix = σx := by
 theorem σz_mul_proj0 : σz * proj0 = proj0 := by
   ext i j; fin_cases i <;> fin_cases j <;> simp [σz, proj0, Matrix.mul_apply, Fin.sum_univ_two]
 
-theorem proj0_mul_σz : proj0 * σz = proj0 := by
-  ext i j; fin_cases i <;> fin_cases j <;> simp [σz, proj0, Matrix.mul_apply, Fin.sum_univ_two]
-
 theorem hMatrix_conjTranspose : hMatrixᴴ = hMatrix := by
   ext i j; fin_cases i <;> fin_cases j <;> simp [hMatrix, Matrix.conjTranspose_apply]
 

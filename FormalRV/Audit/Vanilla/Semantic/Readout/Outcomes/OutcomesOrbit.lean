@@ -590,24 +590,8 @@ open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf)
 open FormalRV.Shor.ProgramAdapters.CircBornRail (trace_pureOf trace_outerOf_of_ne)
 open FormalRV.QParamSpec.BasisBandProj (bandProj_mul_f_to_vec)
 open FormalRV.Framework (funbool_to_nat f_to_vec)
-
-/-- ★★★ **A BAND PROJECTOR ACTS ON AN OUTER PRODUCT BY ITS LEFT LABEL ALONE.** -/
-theorem bandProj_mul_outerOf (dim : Nat) (ws : List Nat) (bitAt : Nat → Bool) (f g : Nat → Bool)
-    (hw : ∀ w ∈ ws, w < dim) :
-    bandProj dim ws bitAt * outerOf dim f g
-      = if (∀ p ∈ ws.zipIdx, f p.1 = bitAt p.2) then outerOf dim f g else 0 :=
-  FormalRV.QParamSpec.BasisFourierReadout.bandProj_mul_outerOf dim ws bitAt f g hw
-
-/-- ★★★ **AND ITS TRACE IS THE DIAGONAL INDICATOR — ON THE BASIS *INDEX*, NOT THE FUNCTION.**
-
-⚠ The indicator is `funbool_to_nat dim f = funbool_to_nat dim g`, NOT `f = g`.  Two basis
-functions that agree on `[0, dim)` and differ past it denote the SAME vector, so `f = g` would be
-strictly stronger than the truth and the `≠` branch would be unprovable.  `trace_outerOf_of_ne`
-already takes the index form; stating it on the function was my error, caught by the compiler. -/
-theorem trace_outerOf_indicator (dim : Nat) (f g : Nat → Bool) :
-    Matrix.trace (outerOf dim f g)
-      = if funbool_to_nat dim f = funbool_to_nat dim g then (1 : ℂ) else 0 :=
-  FormalRV.QParamSpec.BasisFourierReadout.trace_outerOf_indicator dim f g
+open FormalRV.QParamSpec.BasisFourierReadout
+  (bandProj_mul_outerOf trace_outerOf_indicator sqrt2_half_pow_mul)
 
 /-- ★★★★★★ **STEP A — THE RECORD-BAND BORN READ OF A *COHERENT SUPERPOSITION*, OVER A
 NON-INJECTIVE LABEL FAMILY.**
@@ -903,11 +887,6 @@ theorem gram_eq_fibre_normSq {ι : Type} (S : Finset ι) (cf : ι → ℂ) (val 
   FormalRV.QParamSpec.BasisFourierReadout.gram_eq_fibre_normSq S cf val r g hrep hinj
 
 /-! ### §8e  ★★★★★★★ STEP B — THE SHOR INSTANCE -/
-
-/-- `(√2/2)^m · (√2/2)^m = 1/2^m` — the Hadamard layer's amplitude squared. -/
-theorem sqrt2_half_pow_mul (m : Nat) :
-    ((Real.sqrt 2 / 2 : ℂ)) ^ m * ((Real.sqrt 2 / 2 : ℂ)) ^ m = 1 / (2 ^ m : ℂ) :=
-  FormalRV.QParamSpec.BasisFourierReadout.sqrt2_half_pow_mul m
 
 /-- ★★ **THE STATE OF `qftInv_on_the_loop_output` IS THE PAIR-INDEXED KET.**  Nothing but
 re-association: `Finset.sum_product` + `smul_smul` + `sqrt2_half_pow_mul`. -/

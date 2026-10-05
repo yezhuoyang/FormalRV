@@ -33,21 +33,6 @@ open FormalRV.Compile.Passes.QecSemantics
 open FormalRV.Compile.AddressedPauliMatrix (Density)
 open FormalRV.Compile.Passes.Layout
 
-/-! ## §1. The call algebras of the two semantics -/
-
-section algebras
-
-variable {d : Type*} [Fintype d] [DecidableEq d] (M : Model d) (qgs : List Gadget)
-
-omit [Fintype d] [DecidableEq d] in
-theorem enter_congr (env : Env) (g : Gadget) (args args' : List IdxExpr)
-    (h : args.map env.eval = args'.map env.eval) : enter env g args = enter env g args' := by
-  have hl : args.length = args'.length := by simpa using congrArg List.length h
-  unfold enter
-  simp only [hl, h]
-
-end algebras
-
 variable {N : PLayout} {dc lw k : Nat}
 
 /-- The call algebra `veval` uses at budget `n`. -/

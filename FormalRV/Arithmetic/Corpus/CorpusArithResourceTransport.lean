@@ -166,22 +166,6 @@ theorem dropping_isOne_is_wrong_only_at_one :
 value side.  `cmpHolds .le x y` is `decide (x.re ≤ y.re)` (`QParamExpr.lean:471`), so on `Nat` casts
 it is `decide (x ≤ y)` — the same three-line shape as the `eq` rule. -/
 
-theorem valN_iteCmp_le (de : DefEnv) (fuel : Nat) (c : Ctx) (l r a b : SExpr) (x y n : Nat)
-    (hl : SExpr.evalF de fuel c l = (x : ℂ)) (hr : SExpr.evalF de fuel c r = (y : ℂ))
-    (hthen : x ≤ y → SExpr.evalF de fuel c a = (n : ℂ))
-    (helse : ¬ x ≤ y → SExpr.evalF de fuel c b = (n : ℂ)) :
-    SExpr.evalF de fuel c (SExpr.iteCmp CmpOp.le l r a b) = (n : ℂ) := by
-  have hstep : SExpr.evalF de fuel c (SExpr.iteCmp CmpOp.le l r a b)
-      = if cmpHolds CmpOp.le (SExpr.evalF de fuel c l) (SExpr.evalF de fuel c r)
-        then SExpr.evalF de fuel c a else SExpr.evalF de fuel c b := by
-    conv_lhs => rw [SExpr.evalF]
-  have hc : cmpHolds CmpOp.le ((x : Nat) : ℂ) ((y : Nat) : ℂ) = decide (x ≤ y) := by
-    simp [cmpHolds]
-  rw [hstep, hl, hr, hc]
-  by_cases h : x ≤ y
-  · rw [decide_eq_true h]; exact hthen h
-  · rw [decide_eq_false h]; exact helse h
-
 /-- ★ `ge(A, B)` is `1` when `B ≤ A` and `0` otherwise — at ABSTRACT argument expressions, so all
     three keys that mention it are instances. -/
 theorem ge_app_eval (F : Nat) (c : Ctx) (A B : SExpr) (xv yv : Nat)

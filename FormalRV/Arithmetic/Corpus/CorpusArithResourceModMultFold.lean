@@ -251,10 +251,6 @@ theorem mmip_cost (F m Nv av ainvv mbv : Nat) (A B C E D : GExpr) (env : List (S
 
 theorem toN_natCast_mmf (n : Nat) : toN ((n : ℕ) : ℂ) = n := by simp [toN]
 
-theorem lookupVar_withVar_ne (c : Ctx) (v w : String) (x : ℂ) (h : (v == w) = false) :
-    (c.withVar v x).lookupVar w = c.lookupVar w := by
-  simp [Ctx.withVar, Ctx.lookupVar, h]
-
 /-- ★★★★★★ **THE FOLD, EVALUATED.**  ⚠ `hN0` is load-bearing twice over: `evalF_mod_nat` is FALSE
     at a zero divisor (`Nat.mod _ 0` is the dividend, `emod` returns `0`), and `(x % Nv) ≤ 2^(m+2)`
     is what feeds `ctrlCliff_app_eval`'s `hc2`. -/

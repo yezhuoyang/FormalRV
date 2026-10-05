@@ -89,6 +89,7 @@ import FormalRV.Shor.Program.WiresFootprint
 import FormalRV.Shor.Program.Layering
 import FormalRV.Core.GateDecompositions
 import FormalRV.Verifier.ProofGate
+import FormalRV.QParam.DepthOne
 
 -- An auto-bound implicit in a THEOREM STATEMENT is a vacuity hazard (a mistyped identifier
 -- silently becomes a fresh universal variable). Off, as in `Lang/Elab.lean`.
@@ -104,6 +105,8 @@ open FormalRV.Shor.ProgramAdapters.CircTwoRailBridge (pureOf)
 open FormalRV.Shor.Program.Layering
 open FormalRV.QParam
 open Matrix
+open FormalRV.Shor.Program.Layering.Serial
+  (getD_modify_cases getD_modify_ne foldl_modify_size foldl_modify_mem stepSched_cliff)
 
 /-! ## §1. LAYER 1 — PURE STRUCTURE
 
@@ -877,37 +880,14 @@ Sibling exercises in this directory state what the schedule IGNORES (Clifford-bl
 
 /-! #### The `Array` facts the ASAP scheduler runs on -/
 
-theorem getD_modify_cases (arr : Array Nat) (i q v : Nat) :
-    (arr.modify i (fun _ => v)).getD q 0 = v
-    ∨ (arr.modify i (fun _ => v)).getD q 0 = arr.getD q 0 := by
-  rw [Array.getD_eq_getD_getElem?, Array.getElem?_modify, Array.getD_eq_getD_getElem?]
-  by_cases h : i = q
-  · subst h
-    cases arr[i]? with
-    | none => right; simp
-    | some w => left; simp
-  · right; simp [h]
-
 theorem getD_modify_eq (arr : Array Nat) (i v : Nat) (h : i < arr.size) :
     (arr.modify i (fun _ => v)).getD i 0 = v := by
   rw [Array.getD_eq_getD_getElem?, Array.getElem?_modify]
   simp [Array.getElem?_eq_getElem h]
 
-theorem getD_modify_ne (arr : Array Nat) (i q v : Nat) (h : i ≠ q) :
-    (arr.modify i (fun _ => v)).getD q 0 = arr.getD q 0 := by
-  rw [Array.getD_eq_getD_getElem?, Array.getElem?_modify, Array.getD_eq_getD_getElem?]
-  simp [h]
-
 theorem getD_replicate_zero (n q : Nat) : (Array.replicate n 0).getD q 0 = 0 := by
   rw [Array.getD_eq_getD_getElem?, Array.getElem?_replicate]
   split <;> rfl
-
-theorem foldl_modify_size (v : Nat) : ∀ (s : List Nat) (arr : Array Nat),
-    (s.foldl (fun a i => a.modify i (fun _ => v)) arr).size = arr.size := by
-  intro s
-  induction s with
-  | nil => intro arr; rfl
-  | cons a t ih => intro arr; rw [List.foldl_cons, ih, Array.size_modify]
 
 theorem foldl_modify_notMem (v : Nat) : ∀ (s : List Nat) (arr : Array Nat) (q : Nat),
     q ∉ s → (s.foldl (fun a i => a.modify i (fun _ => v)) arr).getD q 0 = arr.getD q 0 := by
@@ -920,21 +900,6 @@ theorem foldl_modify_notMem (v : Nat) : ∀ (s : List Nat) (arr : Array Nat) (q 
         intro h; subst h; exact hq (List.mem_cons_self ..)
       rw [List.foldl_cons, ih _ q (fun hm => hq (List.mem_cons_of_mem _ hm)),
         getD_modify_ne _ _ _ _ hane]
-
-theorem foldl_modify_mem (v : Nat) : ∀ (s : List Nat) (arr : Array Nat) (q : Nat),
-    q ∈ s → q < arr.size → (s.foldl (fun a i => a.modify i (fun _ => v)) arr).getD q 0 = v := by
-  intro s
-  induction s with
-  | nil => intro _ q hq _; exact absurd hq (by simp)
-  | cons a t ih =>
-      intro arr q hq hlt
-      rw [List.foldl_cons]
-      by_cases hqt : q ∈ t
-      · exact ih _ q hqt (by rw [Array.size_modify]; exact hlt)
-      · rcases List.mem_cons.mp hq with h | h
-        · subst h
-          rw [foldl_modify_notMem v t _ q hqt, getD_modify_eq _ _ _ hlt]
-        · exact absurd h hqt
 
 theorem foldl_modify_cases (v : Nat) : ∀ (s : List Nat) (arr : Array Nat) (q : Nat),
     (s.foldl (fun a i => a.modify i (fun _ => v)) arr).getD q 0 = v
@@ -990,11 +955,6 @@ theorem stepSched_toff (st : SchedSt) (s : List Nat) :
             then st.counts.modify (s.foldl (fun m q => max m (st.ready.getD q 0)) 0 + 1 - 1)
                    (· + 1)
             else st.counts.push 1 } := rfl
-
-theorem stepSched_cliff (st : SchedSt) (s : List Nat) :
-    stepSched st (false, s)
-      = { st with ready := s.foldl (fun a q => a.modify q
-              (fun _ => s.foldl (fun m q => max m (st.ready.getD q 0)) 0)) st.ready } := rfl
 
 /-- **THE SCHEDULER INVARIANT.** Every tracked wire is at or behind the shared wire `w`, and the
     layer histogram is `w`'s ready-time ones. -/
@@ -1475,20 +1435,15 @@ end FormalRV.QParam.ExG
 #verify_clean FormalRV.QParam.ExG.nested_wires_subset
 #verify_clean FormalRV.QParam.ExG.nested_R_space
 #verify_clean FormalRV.QParam.ExG.nested_R_space_vs_count
-#verify_clean FormalRV.QParam.ExG.getD_modify_cases
 #verify_clean FormalRV.QParam.ExG.getD_modify_eq
-#verify_clean FormalRV.QParam.ExG.getD_modify_ne
 #verify_clean FormalRV.QParam.ExG.getD_replicate_zero
-#verify_clean FormalRV.QParam.ExG.foldl_modify_size
 #verify_clean FormalRV.QParam.ExG.foldl_modify_notMem
-#verify_clean FormalRV.QParam.ExG.foldl_modify_mem
 #verify_clean FormalRV.QParam.ExG.foldl_modify_cases
 #verify_clean FormalRV.Core.foldl_max_le
 #verify_clean FormalRV.QParam.ExG.le_foldl_max
 #verify_clean FormalRV.QParam.ExG.mem_le_foldl_max
 #verify_clean FormalRV.QParam.ExG.foldl_max_eq
 #verify_clean FormalRV.QParam.ExG.stepSched_toff
-#verify_clean FormalRV.QParam.ExG.stepSched_cliff
 #verify_clean FormalRV.QParam.ExG.stepSched_serial
 #verify_clean FormalRV.QParam.ExG.foldl_stepSched_serial
 #verify_clean FormalRV.QParam.ExG.layerWidthsOf_serial

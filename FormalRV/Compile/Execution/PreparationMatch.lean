@@ -15,6 +15,7 @@ open FormalRV.Compile.TranslationValidation
 open FormalRV.Compile.PreparationExecution
 open FormalRV.Compile.ExecutionSimulation (Records)
 open FormalRV.QParamQEC.Syntax (CodeBlock)
+open FormalRV.Compile.ExecutionLaws (run_one)
 
 structure Cursor where
   ports : Ports := {}
@@ -186,11 +187,6 @@ def Simulates (code : CodeBlock) (width : Nat) (place : AddressedPauliMatrix.Pla
     ExecutionSimulation.Valid (AddressedExecution.GlobalSpace code width place inventory)
       (TargetExecution.run (TargetExecution.densityLeaf (AddressedExecution.model width place)
         code (delivery services)) target state)
-
-private theorem run_one (leaf : TargetExecution.Action → TargetExecution.Step α)
-    (action : TargetExecution.Action) (state : TargetExecution.State α) :
-    TargetExecution.run leaf [action] state = leaf action state := by
-  simp [TargetExecution.run]
 
 theorem Atom.correct (code : CodeBlock) (decls : List (String × String × Nat))
     (width : Nat) (place : AddressedPauliMatrix.Placement) (inventory : List GroundFactor)
