@@ -259,6 +259,16 @@ Completion about 84%; about 2 working days left.
   - The final2 compile (started 03:30, before these fixes) is still in L3. The next one, from HEAD, measures the gain.
 - **GE2021 at 16.304 d** is committed by formalrv-71 (94a1976d), with the 48-point sweep.
 
+### All three paper listings accepted (2026-10-05)
+
+| Paper | Listing | Checks | Open obligations (report-only) |
+|---|---|---|---|
+| GE2021 | 16.304 d, md5 c43296e0 (formalrv-71, 94a1976d) | every checker; C6 qubits fit at the point | C5 23; C6 trips 2,489 pairs not proved apart |
+| Gidney2025 | md5 62c276ff | every checker | C5 2 (gLoop1, tailAfterPrimes) |
+| CainXu2026 | md5 939f3f31 (formalrv-8e, 4a3e3d5e); declared 6.41e7 d at the paper point | every checker in 12,522 s (was > 16 h and out of memory): L3 929 bands, 0 open; C6 trips 464,007, 0 not proved; spans 3.9 M; C6 qubits fit | C5 40 |
+
+Built from HEAD with 82a20d57 (P6), 686dcafe and 746533b1 (L3). The open C5 items were searched at the paper points with no violation; the GE2021 trip pairs are listed in full in the report.
+
 ### Compiler gaps found on CainXu2026 (2026-10-04, late)
 
 - **`fuse-fanout` over a code with many logicals per block.** CainXu's fused fan-out family `PROD i . X[LogicData[(b+i)/1480][(b+i)%1480]]` places several members in one LP24 block. The staged compiler's family merges assume distinct blocks: the `blocks=distinct` side condition, the cat path that runs members' ladders together, and C2's emitted-family simulation (instances with distinct blocks only). The refusal (a symbolic logical index in a family member) is the first symptom. Support needs sequential ladders for members sharing a block, no cat concurrency across them, and C2 instances with shared blocks. Until then CainXu is compiled without `fuse-fanout`, which is conservative.
