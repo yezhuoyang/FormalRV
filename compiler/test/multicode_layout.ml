@@ -379,8 +379,8 @@ let () =
       r.Rules1.file.gadgets in
   check "each copy is placed in its own family"
     (List.sort_uniq compare (fam_of "h__Hot") = [ "Hot" ] && List.sort_uniq compare (fam_of "h__Cold") = [ "Cold" ]);
-  let text = Qec_print.render r.Rules1.file in
-  check "the cloned program's .qec round trips" (Qec_print.render (Qec_text_input.parse text) = text);
+  let clone_text = Qec_print.render r.Rules1.file in
+  check "the cloned program's .qec round trips" (Qec_print.render (Qec_text_input.parse clone_text) = clone_text);
   (* callees follow: outer calls h, each copy of outer calls its own copy of h *)
   let chain, _ = cloned_of ~gadgets:(g_h ^ g_outer) "  outer(1) @ id()\n  outer(5) @ id()\n" in
   check "the callee of a cloned gadget is cloned in turn"
