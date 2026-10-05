@@ -127,3 +127,35 @@ after reviewing the before/after figures, and the record-readiness fix as cleanu
 - **Regression rule for this install.** On GE2021 and the CainXu kernel, default-mode results must be
   identical, apart from internal loop serials. With `FORMALRV_VM_ACTUAL_SERVICES=1`, figures may only
   get tighter, and every change is explained.
+
+## Addendum (2026-10-05): GE2021 refinements by formalrv-71
+
+formalrv-71's refinements F1–F6 are installed on top of the merged VM. The rule, the soundness argument and
+the skeptic check for each one are in [VM_GE2021_REFINEMENTS.md](VM_GE2021_REFINEMENTS.md). The user's
+decision, recorded in the formalrv-71 session on 2026-10-04: every GE2021 result must pass the
+independent resource VM, and VM changes are allowed only as general, sound refinements.
+
+- F1: a staircase service charge for the regions of a split `every` loop. It applies to busy-window
+  services and removes the double count at the seam in `unaryQROMSegCoh`.
+- F2: a two-symbol truncated subtraction in `seval` raises `Split_loop`.
+- **F3 (soundness fix):** every maintenance contract form now has its `qubit_routing_bandwidth` read and
+  charged: base, `.<phase>`, `@<Code>` and `@<Code>.<phase>`. A contract field the VM does not read is
+  refused with `SPEC_FIELD`. Before this, a contract that declared 250× the routing capacity was admitted.
+- F4: sums without a closed form are evaluated term by term to an exact numeric bound. There is no sum
+  memo under active pins; that is the skeptic's fix.
+- F5: a call's span is bounded by its maximum over the region's points.
+- F5b/F6: ownership refusals of symbolic step-loop regions are halved down to single trips. Parametric
+  walks are retried with table-index formals made concrete. Summary caches are bounded by
+  `FORMALRV_VM_CACHE_LIMIT`.
+
+Results with `FORMALRV_VM_ACTUAL_SERVICES=1`:
+
+- **GE2021 (16.304 d, md5 c43296e0): RESOURCE_VALIDATED.** The runtime bound,
+  1,408,696,391,683,647 ns, equals the compiler's. Routing peaks at 2,826,580 qubits/µs (99.70% of
+  capacity). The run takes about 6,800 s of CPU and 4.4 GB.
+- Default mode still refuses earlier, at `relocMajChain`'s contract envelope.
+
+Install gate (formalrv-0e, 2026-10-05):
+
+- The 591 corpus programs are identical to the merged VM in default and measured-services modes.
+- The `ftq_vm` suite passes in full: 1,294 tests and 5,018 subtests.
