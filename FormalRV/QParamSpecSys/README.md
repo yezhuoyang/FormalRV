@@ -5,81 +5,88 @@ routes, decoder and factory services) against a declared machine. The modules he
 claims, expand the program at an explicit parameter witness, and prove in the kernel that the
 expanded trace is admitted: lifetimes, routing and record discipline, service reservations, call
 memory. The certificate commands read the actual file; they do not supply missing parameters.
+Files are read with `FormalRV.QParamSpec.Core.SourceLoad.loadProg`, which reads program stage
+folders (`docs/design/PROGRAM_STAGE_FOLDERS.md`).
 
-The directory is flat and large: about 500 modules. 18 are in the default build and about 100
-in `lake build FormalRV.Targets.All`. The other 400 are built by name by the drivers listed
-below, or by nothing. For current numbers run
+502 modules in 25 folders. For current numbers run
 `python scripts/codemap/codemap.py area FormalRV/QParamSpecSys`.
 
-## Module families
+## Folders, lowest layer first
 
-Default build (core spec and checker):
-- `Spec.lean`: what a `.sysprog` may claim, and the check that holds it to it.
-- `Laws.lean`, `Bounds.lean`, `BoundsProofs.lean`, `OccupancyProofs.lean`: general laws for
-  resolution, resource comparison, sorting and timing windows.
-- `Schedule.lean`, `StructuredResources.lean`, `VerifiedResources.lean`, `HeaderTiming.lean`:
-  schedules and their resource projections.
-- `Lifetimes.lean`: the qubit lifetime ledger. `Protocol.lean`: routing and classical-record
-  discipline on the same trace. `Materialize.lean`: exact expansion at one scalar witness.
-- `MachineContract.lean`, `MachineUnits.lean`: machine declarations and service bounds.
-- `AuthoredResourceSpec.lean`, `NamedResourceSpec.lean`, `ProgramResourceBounds.lean`.
-- `ControlTests.lean`: synthetic controls for guards, signed rotations and static projections.
+A folder imports only folders above it in this table (lower layers). No two folders import each
+other. New files go in a folder, never at the top level (AGENTS.md). Nesting is one level:
+`QParamSpecSys/<Folder>/<File>.lean`. Namespaces did not change in the move, so a namespace can
+differ from its module name (`FormalRV.QParamSpecSys.Lifetimes` is in `Execution/Lifetimes.lean`).
 
-`Check.lean` defines `#sys_resource "path"`, which runs the `Spec` obligation on a file at
-build time. No target imports it; `scripts/CheckSystemResources.ps1` builds it by name.
+| # | Folder | Files | What it holds | New code that goes here |
+|---|---|---|---|---|
+| 1 | `Core` | 15 | Counted resources of a parsed listing (`Spec`, `Check`, `Laws`, `Bounds*`, `Schedule`), machine units, named resource clauses, ordering lemmas | Listing-level counts and laws that need no execution semantics |
+| 2 | `Execution` | 18 | `Lifetimes` ledger and `Protocol` routing/record interpreter, frame and readiness rules | Facts about one interpreter run |
+| 3 | `Machine` | 9 | `MachineContract`, rates, decoder/streaming/preparation batching, routing groups | Machine declarations, rate arithmetic, batch timing |
+| 4 | `Materialize` | 23 | Expansion at one scalar witness, `ParameterScope`, bindings, indexed schedules | Source-to-operation-list expansion and lexical scope facts |
+| 5 | `Certificate` | 20 | Strict certificate (`VerifiedResources`, `StructuredResources`, `HeaderTiming`), budgets, `ProgramResourceBounds`, `TextResourceAudit`, reflection | What the whole-file certificate checks |
+| 6 | `Composition` | 9 | Sequencing, iteration, clock-shift and renaming transport of one certified execution | Generic composition before calls or services |
+| 7 | `SSA` | 9 | Write uniqueness of protocol, whole-trace and cursor SSA; lifetime retirement | Identity-uniqueness proofs over traces |
+| 8 | `Services` | 19 | Service profiles, reservations, sweeps, bandwidth, `ClockServices` | Service-axis accounting except lower bounds |
+| 9 | `SourceChecks` | 9 | Whole-source completion and call ownership checks | Base completion/ownership checkers |
+| 10 | `CallMemory` | 40 | Opaque call frames and private memory, borrowed ports, call-ID transport | Call-memory ledger rules without physical leases |
+| 11 | `Relocation` | 9 | Register offsets and images, allocation history, borrowed ancilla placement | Register-frame relocation and its admission |
+| 12 | `LowerBounds` | 14 | Service work, causal, footprint and qubit floors, machine sensitivity | Bounds valid for every admitted schedule |
+| 13 | `Decode` | 8 | Decoder jobs, syndrome records, decode-response bounds | Decoder timing and record-set closure |
+| 14 | `Normalization` | 18 | Operand/payload normalization and its execution bridges | Syntax-only rewrites that keep the semantics |
+| 15 | `SourceAssembly` | 44 | `SourceServices`, primitive and mixed source plans, loops, families | Default home for a new `Source*` or `Primitive*` rule |
+| 16 | `Instrument` | 40 | Branch-sensitive execution (`SystemInstrument*`), guards, scoped paths, record channels | Instrument semantics and guard facts |
+| 17 | `CallLeases` | 21 | Opaque ledger connected to physical leases; call-memory reuse at later epochs | Call-memory rules that need leases or `SourceServices` |
+| 18 | `CallContracts` | 30 | Local call contracts as reusable objects: registries, families, reindexing | Registering, specializing or reindexing a proved contract |
+| 19 | `Closed` | 14 | Saved closed executions reused at other epochs, environments, repetitions | Reuse of a closed saved execution |
+| 20 | `CallExecution` | 35 | Physical execution of mixed caller/callee instructions, `CallPlanAssembly` | Canonical execution of a caller with opaque calls |
+| 21 | `Parametric` | 6 | Per-invocation resource clauses, uniform call specifications | Per-call symbolic specification assembly |
+| 22 | `Commands` | 9 | `ResourceCertificateCommand`, `VMResources`, `DeclaredLowerBounds`, gadget readers | A new `sys_certify_*` command or authored-text reader |
+| 23 | `Guarded` | 36 | Guarded call interfaces, boundary assembly, recursive registries | Guarded-call and recursive-registry rules |
+| 24 | `Public` | 21 | Human-visible gadget interface: public protocol, routing, offset, decoder contracts | Public-interface rules; they add to the certificate, never replace it |
+| 25 | `Tests` | 26 | Every `*Tests` and `*Controls` module | New regressions and controls |
 
-Certificate commands (`ResourceCertificateCommand`, `ResourceReflection`, `TextResourceAudit`,
-`ParametricResourceSpec`, `Pool*`, `VMResources`, `NormalizedResourceCertificate`,
-`StaticResourceContract`, `SpecificationInput`, `NamedOperandTemplate`): records and
-reflection for certificates. The `sys_certify_*` commands that read a file and fill those
-records are defined in `ResourceCertificateCommand.lean`, `DeclaredLowerBounds.lean` and
-`DeclaredOperationLowerBounds.lean`. `ResourceCertificateCommand` is imported by most example
-suites. See `VM_CERTIFICATES.md`.
+Only `Tests` may import `Tests`. Current exceptions: `FormalRV.lean` imports
+`Tests/ControlTests.lean`, and `FormalRV/Examples/CertificatePhases/{LeaseControl,StrategyChecks}.lean`
+import test modules. A module that a command imports belongs below `Commands`. No script checks
+the layer order yet (0 violations over 856 internal imports on 2026-10-04); check the table before
+adding an import across folders.
 
-Compositional admission (most of the directory, grouped by file-name prefix):
-- `Call*`, `ClosedCall*`, `Parametric*`, `PrimitiveCall*`: gadget calls, call memory, frames.
-- `Lifetime*`, `*Ownership*`, `Owned*`, `Borrowed*`: leases, lifetimes, borrowed ancillas.
-- `*Service*`, `Factory*`, `ServiceSweep*`: decoder, factory and routing reservations.
-- `Source*`, `PrimitiveSource*`: binding local proofs to the source traversal.
-- `*Clock*`, `Protocol*`, `*Decode*`, `RecordChannel*`: clocks, decode protocol, records.
-- `Closed*`, `Ready*`, `*Execution*`, `*SSA*`, `Register*`, `Identity*`: closed environments,
-  ready ports, execution order, SSA of the trace, register offsets.
+## What is built, and by whom
 
-Guarded semantics and public interfaces (`Guarded*`, `System*`, `Public*`,
-`ScopedInstrumentSchedule`): branch-sensitive execution of `SysProg` and the
-`resource_interface` gadget contract. None are in either build target; consumers are under
-`FormalRV/Examples` and `FormalRV/Compile`.
+18 modules are in the default build (`Core` 8, `Certificate` 5, `Execution` 2, and one each in
+`Machine`, `Materialize`, `Tests`). `lake build FormalRV.Targets.All` reaches 101. The other
+modules are built by name, on demand, or by nothing:
+- `Core/Check.lean` defines `#sys_resource "path"`, which runs the `Spec` obligation on a file at
+  build time. No target imports it; `scripts/CheckSystemResources.ps1` builds it by name.
+- `scripts/CheckSystemResources.ps1`, `scripts/CheckExampleSysSpecs.lean` and
+  `.github/workflows/lean_action_ci.yml` build named modules, mostly from `Tests`.
+- The system resource audits `ftq_vm/audit*.py` (e.g. `python -m ftq_vm.audit --lean`) watch and
+  build modules on demand. They find files through `ftq_vm/lean_modules.py`: `module_file` takes
+  an old flat name (`FormalRV.QParamSpecSys.Spec`), `module_name` the area and a bare file name,
+  and both search the folders for a unique match.
+  Namespaces built from a bare name (`'FormalRV.QParamSpecSys.' + name`) must not go through it.
+- Per-example validators in `FormalRV/Examples/*/`, e.g. `FormalRV/Examples/GE2021Const/proof_audit.py`.
+- Consumers of `Guarded`, `Instrument` and `Public` are under `FormalRV/Examples` and `FormalRV/Compile`.
 
-Tests and controls (`*Tests`, `*Controls`, `WitnessProofs`): leaf regression modules. Some are
-built by drivers by name; some are named by nothing.
+A rename or move breaks these drivers. Before changing a module, run
+`python scripts/codemap/codemap.py dependents <path>` and `status <path>`, and search the drivers
+above for the module name and the file path.
 
-Notes: `CALLER_SCOPE_AUDIT.md`, `QUANTIFIED_FAMILIES.md`, `VM_CERTIFICATES.md` describe proof
-paths, not a file map.
+## Entry points and related places
 
-## Who builds the off-target modules
+Entry points: `Core/Spec`, `Core/Laws`, `Execution/Lifetimes`, `Execution/Protocol`,
+`Materialize/Materialize`, `Materialize/ParameterScope`, `Machine/MachineContract`,
+`Commands/ResourceCertificateCommand` (imported by most example suites),
+`Certificate/TextResourceAudit`, `Certificate/ProgramResourceBounds`, `CallMemory/CallMemory`,
+`SourceAssembly/SourceServices`, `Services/ClockServices`, `Commands/DeclaredLowerBounds`.
 
-Drivers name modules by module name, and some by file path:
-- `ftq_vm/audit*.py` (e.g. `ftq_vm/audit.py`, `ftq_vm/audit_compiled_maintenance.py`).
-- `scripts/CheckSystemResources.ps1`, `scripts/CheckExampleSysSpecs.lean`,
-  `.github/workflows/lean_action_ci.yml`.
-- Per-example validators inside `FormalRV/Examples/*/`, e.g.
-  `FormalRV/Examples/GE2021Const/proof_audit.py`.
-
-A rename or move breaks these. Before changing a module, run
-`python scripts/codemap/codemap.py dependents <path>` and `status <path>`, and search the
-drivers above for the module name and the file path.
-
-## Reusable entry points and where new code goes
-
-Entry points: `Spec`, `Laws`, `Lifetimes`, `Protocol`, `Materialize`, `ParameterScope`,
-`MachineContract`, `ResourceCertificateCommand`, `TextResourceAudit`, `ProgramResourceBounds`,
-`CallMemory`, `SourceServices`, `ClockServices`, `DeclaredLowerBounds`.
-
-- Extend an existing module of the right family before adding a file; tests and library code
-  are mixed in this directory, so check consumers first.
 - New `.sysprog` syntax or reader changes: `FormalRV/QParamSys` and `FormalRV/System/SysProg.lean`.
 - Proofs about `.qec` to `.sysprog` passes: `FormalRV/Compile/SysPasses`.
-- Files are read with `FormalRV.QParamSpec.Core.SourceLoad.loadProg`, which reads program
-  stage folders (`docs/design/PROGRAM_STAGE_FOLDERS.md`).
+- Notes at this root: `VM_CERTIFICATES.md`, `CALLER_SCOPE_AUDIT.md`, `QUANTIFIED_FAMILIES.md`
+  describe proof paths, not a file map.
 
-Design: `docs/design/SYSTEM_LAYER_DESIGN.md`, `docs/design/SYSTEM_MODEL_ASSUMPTIONS.md`.
+Folder design and the move: `docs/codemap/moves/QPARAMSPECSYS.md` (old-to-new paths in
+`docs/codemap/moves/qparamspecsys.tsv`). Per-folder purposes: the `QParamSpecSys/<Folder>` entries
+in `docs/codemap/areas.json`. System design: `docs/design/SYSTEM_LAYER_DESIGN.md`,
+`docs/design/SYSTEM_MODEL_ASSUMPTIONS.md`.
