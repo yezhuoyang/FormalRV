@@ -15,6 +15,20 @@ omission is the paper's gap, a modelling choice of ours is ours.
 
 ## 1. Summary
 
+> **Verification status (read first).** The compiled figures in this report (16.30 days, the ratio 78
+> and every sweep percentage) are schedule lengths produced by our compiler and accepted by the
+> compiler's own checks. **No independent resource VM has admitted the GE2021 listing yet**, and no Lean
+> theorem covers its timing. The compiler's checks also leave open obligations: 23 ancilla allocations
+> not proved separate (C5), 2,488 overlapping loops whose trip order is unverified (C6 trips), idle
+> maintenance reserved rather than scheduled, and peak qubits checked only for the data register
+> (section 7). Until the VM admits the listing these figures are evidence, not a verified result. Work
+> to obtain VM admission started on 2026-10-04.
+>
+> The findings that do not depend on our schedule stand on their own: the paper's unstated system
+> requirements (section 6.4), the sound runtime floor on the paper's design (section 6.5), the
+> idle-feasibility verdicts (section 6.2, a static calculation independent of the scheduler), and the
+> logical counts and Lean proofs of the `.prog` and `.qppm` stages.
+
 1. **The compiled program takes 16.30 days per run on the paper's board; the paper's own model gives
    5.05 hours per run.** The ratio is 78. Before the two scheduler passes the figure was 23.94 days, a ratio
    of 114. The title's "8 hours" is 5.05 h divided by a 69% success chance (7.3 h), rounded up.
