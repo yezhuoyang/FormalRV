@@ -571,19 +571,87 @@ let ensure_cat_table () =
     Sys_ast.register_table cat_pow_table (Array.init 41 (fun l -> 1 lsl l))
 let family_conditions : string list ref = ref []
 
-(* Members v and v + d (d >= 1) of a family name different blocks: patch(v + d) - patch(v) is
-   exactly c d with c <> 0 (Sysc_lin's linear forms; a patch that reads v through a quotient, a
-   remainder or a table has no such form, and the test fails).  Only then may the members run
-   together (`family_binders`, the cat); otherwise they run one after another, and P6 orders them
-   by their accesses.  The number of families proved so is reported. *)
+(* The members of a family name different blocks.  Only then may they run together
+   (`family_binders`, the cat); otherwise they run one after another, and P6 orders them by their
+   accesses.  The number of families proved so is reported.  Proved in one of two ways:
+
+   - linearly: patch(v + d) - patch(v) is exactly c d with c <> 0 (Sysc_lin's linear forms; a
+     patch that reads v through a quotient, a remainder or a table has no such form);
+   - from the unit's carried precondition (every call establishes it): a clause
+     `forall m < B . forall n < B . m <> n -> g(m) <> g(n)`, when the patch is R + g(u) with R free
+     of v and u an argument injective in v (v + c, or A - (v + c) with the subtraction exact on
+     the family's range) that stays below B on that range.  GE2021's lookup targets
+     `posBase + posStride*(u % segLen) + segStride*(u / segLen)`, u = W - (j + 1), are distinct
+     by exactly such a clause (finding F43: without this rule they ran one after another). *)
 let families_proved = ref 0
-let members_injective (fn : Qec_ast.fan) : bool =
+let members_injective ?(unit_name = "") (fn : Qec_ast.fan) : bool =
   let v = fn.Qec_ast.fbinder and d = "rv_member_gap" in
   let p = fold fn.Qec_ast.ffactor.Qec_ast.patch in
   let p' = fold (subst_idx [ (v, Add (Var v, Var d)) ] p) in
-  let ok = match Sysc_lin.fsub (Sysc_lin.form_of p') (Sysc_lin.form_of p) with
+  let linear = match Sysc_lin.fsub (Sysc_lin.form_of p') (Sysc_lin.form_of p) with
     | [ (x, c) ], 0 -> x = d && c <> 0
     | _ -> false in
+  let mentions e = List.mem v (expr_vars e) in
+  let by_requires () = match Hashtbl.find_opt unit_requires unit_name with
+    | None -> false
+    | Some r ->
+        (* lo <= v <= hi - 1 and the unit's unconditional comparisons, for the second prover *)
+        let c0 = Sysc_prove.empty () in
+        let pv = Sysc_prove.poly c0 (Var v) in
+        let ctx = List.fold_left (fun c (x, y) ->
+            Sysc_prove.extend c (Sysc_prove.psub (Sysc_prove.poly c0 x) (Sysc_prove.poly c0 y)))
+            (Sysc_prove.extend (Sysc_prove.extend c0 (Sysc_prove.psub pv (Sysc_prove.poly c0 fn.Qec_ast.flo)))
+               (Sysc_prove.psub (Sysc_prove.psub (Sysc_prove.poly c0 fn.Qec_ast.fhi) pv) (Sysc_prove.pconst 1)))
+            (Sysc_lin.ge_pairs r) in
+        let geq a b = try Sysc_prove.geq ~ctx a b with _ -> false in
+        (* the arguments of the quotients and remainders of the patch, and v itself *)
+        let args = ref [ Var v ] in
+        let rec scan (e : idx) = match e with
+          | Div (a, b) | Mod (a, b) -> if mentions a && not (List.mem a !args) then args := a :: !args; scan a; scan b
+          | Add (a, b) | Sub (a, b) | Mul (a, b) | Pow (a, b) -> scan a; scan b
+          | _ -> () in
+        scan p;
+        let injective_arg u = match fold u with
+          | Var x -> x = v
+          | Add (Var x, c) | Add (c, Var x) when x = v -> not (mentions c)
+          | Sub (a, w) when not (mentions a) ->
+              (match fold w with
+               | Var x when x = v -> geq a w
+               | Add (Var x, c) | Add (c, Var x) when x = v && not (mentions c) -> geq a w
+               | _ -> false)
+          | _ -> false in
+        let rec summands = function Add (a, b) -> summands a @ summands b | e -> [ e ] in
+        let keys e = List.map (fun t -> Sysc_lin.canon_key (fold t)) (summands (fold e)) in
+        List.exists (fun (cl : Requires.clause) -> match cl with
+          | { Requires.qvars = [ (m, b1); (n, b2) ]
+            ; premise = [ { Requires.rel = Requires.Ne; lhs = pl; rhs = pr } ]
+            ; disj = [ { Requires.rel = Requires.Ne; lhs = gl; rhs = gr } ] }
+            when fold b1 = fold b2
+                 && ((fold pl = Var m && fold pr = Var n) || (fold pl = Var n && fold pr = Var m))
+                 && fold gr = fold (subst_idx [ (m, Var n) ] gl) ->
+              List.exists (fun u ->
+                injective_arg u
+                && geq b1 (Add (u, Lit 1))
+                && (let gk = keys (subst_idx [ (m, u) ] gl) in
+                    (* the patch is g(u) plus summands free of v *)
+                    let rest = List.fold_left (fun rest k -> match rest with
+                        | None -> None
+                        | Some ts ->
+                            let rec drop = function
+                              | [] -> None
+                              | t :: r -> if Sysc_lin.canon_key (fold t) = k then Some r
+                                  else Option.map (fun r -> t :: r) (drop r) in
+                            drop ts) (Some (summands p)) gk in
+                    match rest with
+                    | Some ts -> List.for_all (fun t -> not (mentions t)) ts
+                    | None -> false)) !args
+          | _ -> false) r in
+  let by_req = (not linear) && by_requires () in
+  let ok = linear || by_req in
+  if Sys.getenv_opt "SYSC_FAMILY_TRACE" <> None then
+    Printf.eprintf "[family] %s: members over %s, patch %s: %s
+%!" unit_name v (pp p)
+      (if linear then "distinct (linear)" else if by_req then "distinct (by the unit's requires)" else "not proved distinct: serial");
   if ok then incr families_proved;
   ok
 
@@ -1096,7 +1164,7 @@ let expand_merge (e : env) (tgt : Qec_ast.ltarget) (m : Qec_ast.merged_blk) : pr
   (* cat checks: a family merge whose fixed factors name literal representatives *)
   let cat = match m.Qec_ast.mfan with
     | Some fn when !cat_checks && List.for_all (fun (_, _, sym) -> sym = None) reps
-                   && (let _, j, _ = member fn fn.Qec_ast.flo in j <> None) && members_injective fn -> Some fn
+                   && (let _, j, _ = member fn fn.Qec_ast.flo in j <> None) && members_injective ~unit_name:e.unit_name fn -> Some fn
     | _ -> None in
   let fixed_from root = List.map (fun (f, j, _) -> inline ~ctl:root f j) reps in
   (* cat checks for a product of literal factors: the flattened ladder in chunks *)
@@ -1281,7 +1349,7 @@ let expand_extract_multi (e : env) (rounds : idx) (st : Qec_ast.extract_site) : 
                                  Mul (Add (Mul (Var rr, members), at), Lit member_per))) in
         (* together only when the members are proved distinct blocks; otherwise one after another
            (a block shared by members is extracted once per member, in the member's own slot) *)
-        if members_injective fn then Hashtbl.replace family_binders v ();
+        if members_injective ~unit_name:e.unit_name fn then Hashtbl.replace family_binders v ();
         [ For (rr, Lit 0, rounds,
             For (v, fn.Qec_ast.flo, fn.Qec_ast.fhi, when_present e (sub fn.Qec_ast.fmask)
               (Call (helper,
@@ -1400,7 +1468,7 @@ let expand_extract (e : env) (rounds : idx) (site : Qec_ast.extract_site option)
         let work_at = fold (Add (Add (Var (base_var work), Mul (rounds, Mul (parents, Lit per))),
                                  Mul (Add (Mul (Var rr, members_n), Sub (Var v, fn.Qec_ast.flo)), Lit per))) in
         (* together only when the members are proved distinct blocks (as above) *)
-        if members_injective fn then Hashtbl.replace family_binders v ();
+        if members_injective ~unit_name:e.unit_name fn then Hashtbl.replace family_binders v ();
         [ For (rr, Lit 0, rounds,
             For (v, fn.Qec_ast.flo, fn.Qec_ast.fhi, when_present e (sub fn.Qec_ast.fmask)
               (Call (helper,
