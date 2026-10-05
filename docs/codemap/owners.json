@@ -73,15 +73,8 @@
   "session": "formalrv-46",
   "lane": ".prog -> .qppm compiler formalization",
   "rule": "scratch in use: keep",
-  "paths": "compiler/_scratch/{passes-switch-20261002,p2b-contract-20261004}/**",
+  "paths": "compiler/_scratch/{passes-switch-20261002,p2b-contract-20261004,ccz-core-20261004,ccz-ocaml-20261004}/**",
   "since": "2026-10-04"
- },
- {
-  "session": "formalrv-d5 (no live session)",
-  "lane": "R2 .qec -> .sysprog",
-  "rule": "not dead: checked-in .sysprog artifacts are R2 output",
-  "paths": "compiler/lib/rules2.ml, compiler/bin/qec_sys.ml",
-  "since": "2026-10-02"
  },
  {
   "session": "formalrv-0e",
@@ -117,5 +110,12 @@
   "rule": "scratch in use: keep",
   "paths": "compiler/_scratch/g25-qec-validate-20261003/**",
   "since": "2026-10-03"
+ },
+ {
+  "session": "formalrv-46",
+  "lane": ".prog -> .qppm compiler formalization",
+  "rule": "installed 2026-10-04 evening, uncommitted (CCZ capsule = CCZ pass stage 4; P2b contract = item 6): do not move or rename",
+  "paths": "FormalRV/QParamPPM/CczTeleport/**, FormalRV/Descent/Passes/P2bContract/**, FormalRV/Examples/Shor/SourceContract.lean",
+  "since": "2026-10-04"
  }
 ]
