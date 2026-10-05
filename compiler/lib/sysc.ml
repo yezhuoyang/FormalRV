@@ -145,6 +145,9 @@ let listing_report (i : listing_inputs) (file : Sys_ast.sys_file) : string list 
      fail "a decode band is not tiled exactly by writes" r.Sysc_listing.untiled;
      fail "syndrome bits are written and read by no decode" r.Sysc_listing.undecoded;
      fail "a decode is not proved to start after its writes" r.Sysc_listing.order_open;
+     (* a unit whose own decodes and syndrome writes stay unmatched: refused like an untiled
+        decode at the top (its records are not handed to callers, which only grew them) *)
+     fail "a unit leaves its own decodes and syndrome writes unmatched" r.Sysc_listing.unmatched_units;
      [ Printf.sprintf "L3 record discipline: %d decode bands tiled exactly by writes; the decode starts after its writes: %d proved, %d open; %d decode bands not tiled, %d syndrome writes not decoded, %d units leave records to their callers"
          r.Sysc_listing.tiled r.Sysc_listing.order_proved (List.length r.Sysc_listing.order_open)
          (List.length r.Sysc_listing.untiled) (List.length r.Sysc_listing.undecoded)
@@ -152,6 +155,12 @@ let listing_report (i : listing_inputs) (file : Sys_ast.sys_file) : string list 
      @ some "NOT TILED" r.Sysc_listing.untiled @ some "NOT DECODED" r.Sysc_listing.undecoded
      @ some "order open" r.Sysc_listing.order_open
      @ some "open unit" r.Sysc_listing.open_units
+     (* every unit whose own records stay unmatched (refused above), listed in full *)
+     @ (match r.Sysc_listing.unmatched_units with
+        | [] -> []
+        | l -> Printf.sprintf "L3 unmatched: %d units leave their own decodes and syndrome writes unmatched (refused; not handed to callers)"
+                 (List.length l)
+               :: List.map (fun m -> "L3 unmatched unit: " ^ m) (List.rev l))
      @ (match r.Sysc_listing.masked_units with
         | [] -> []
         | l -> [ Printf.sprintf "L3 masked slots: %d units decode slots their extraction never writes (the excluded members of a family merge): %s"

@@ -992,8 +992,10 @@ and c6_trips_in ~pre ~(dur : S.op -> int) (rep : c6_trips_report) (name : string
           | Add (x, Lit c) | Add (Lit c, x) -> peel x (off + c)
           | _ -> (e, off) in
         let core, off = peel (fold e) 0 in
-        match core with
-        | Mul (Lit m, f) | Mul (f, Lit m) when m > 0 && off >= 0 && off + len <= m ->
+        (* M F, the literal on either side *)
+        let scaled = match core with Mul (Lit m, f) -> Some (m, f) | Mul (f, Lit m) -> Some (m, f) | _ -> None in
+        match scaled with
+        | Some (m, f) when m > 0 && off >= 0 && off + len <= m ->
             let g, r = List.partition (fun s -> List.exists (fun u -> Gexpr.mentions u s) (v :: inner)) (summands f) in
             if g <> [] && not (List.exists (fun s -> List.exists (fun u -> Gexpr.mentions u s) inner) g) && injective (sum g)
             then Some (m, pp (fold (sum g)), pp (fold (sum r)), off) else None

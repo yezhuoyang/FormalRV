@@ -185,13 +185,47 @@ let () =
          (List.length d.Sysc_listing.unproved) (List.length d.Sysc_listing.unchecked)
        :: List.map (fun x -> "NOT PROVED: " ^ line x) d.Sysc_listing.unproved)
    | None -> ());
+  (* SYSC_L3_MUTATE=unit[,k] (control for L3's indicator case split): the k-th decode (default
+     the first) inside a loop whose bound reads a 0/1 indicator `1 - y` reads its band one bit
+     later; L3 must refuse the unit *)
+  let file = match Sys.getenv_opt "SYSC_L3_MUTATE" with
+    | None -> file
+    | Some spec ->
+        let target, k = match String.split_on_char ',' spec with
+          | [ u ] -> (u, 0) | [ u; k ] -> (u, int_of_string k) | _ -> failwith "SYSC_L3_MUTATE=unit[,k]" in
+        let seen = ref 0 in
+        let rec has_ind (e : Gexpr.expr) = match e with
+          | Gexpr.Sub (Gexpr.Lit 1, y) -> (match y with Gexpr.Lit _ -> false | _ -> true)
+          | Gexpr.Add (a, b) | Gexpr.Sub (a, b) | Gexpr.Mul (a, b) -> has_ind a || has_ind b
+          | _ -> false in
+        let rec mut inside (p : Sys_ast.prog) : Sys_ast.prog = match p with
+          | Sys_ast.Seq (a, b) -> let a = mut inside a in Sys_ast.Seq (a, mut inside b)
+          | Sys_ast.ForRange (v, lo, hi, per, b) -> Sys_ast.ForRange (v, lo, hi, per, mut (inside || has_ind (Gexpr.fold hi)) b)
+          | Sys_ast.Guard (bs, b) -> Sys_ast.Guard (bs, mut inside b)
+          | Sys_ast.Case (sel, arms) -> Sys_ast.Case (sel, List.map (fun (j, b) -> (j, mut inside b)) arms)
+          | Sys_ast.Op o when inside && (match o.Sys_ast.kind with
+              | Sys_ast.DecodeSyndrome _ | Sys_ast.DecodeSyndromeInput _ -> true | _ -> false) ->
+              let n = !seen in incr seen;
+              if n <> k then p else begin
+                Printf.eprintf "[l3 mutate] %s: decode %d reads one bit later%s%!" target k (String.make 1 (Char.chr 10));
+                Sys_ast.Op { o with Sys_ast.reads = List.map (fun (bd : Sys_ast.rec_band) ->
+                  { bd with Sys_ast.rbase = Gexpr.Add (bd.Sys_ast.rbase, Gexpr.Lit 1) }) o.Sys_ast.reads }
+              end
+          | p -> p in
+        { file with Sys_ast.gadgets = List.map (fun (g : Sys_ast.gadget) ->
+            if g.Sys_ast.gname = target then { g with Sys_ast.gbody = mut false g.Sys_ast.gbody } else g) file.Sys_ast.gadgets } in
   (match units "SYSC_REPLAY_L3" with
    | Some only -> part "L3" only (fun () ->
        let r = Sysc_listing.records ~only ~machine:checked.Sysc.lmachine file in
-       Printf.sprintf "%d decode bands tiled; order: %d proved, %d open; %d not tiled, %d not decoded, %d open units"
+       (* the units left open: their unmatched writes and decode reads (sizes, then text) *)
+       List.iter (fun m -> Printf.eprintf "[l3 open] %d chars: %s%s%!" (String.length m)
+         (if String.length m > 600 then String.sub m 0 600 ^ " ..." else m) (String.make 1 (Char.chr 10)))
+         r.Sysc_listing.open_units;
+       (Printf.sprintf "%d decode bands tiled; order: %d proved, %d open; %d not tiled, %d not decoded, %d open units"
          r.Sysc_listing.tiled r.Sysc_listing.order_proved (List.length r.Sysc_listing.order_open)
          (List.length r.Sysc_listing.untiled) (List.length r.Sysc_listing.undecoded)
          (List.length r.Sysc_listing.open_units)
+       ^ Printf.sprintf ", %d unmatched units" (List.length r.Sysc_listing.unmatched_units))
        :: List.map (fun x -> "order open: " ^ x) r.Sysc_listing.order_open
        @ List.map (fun x -> "NOT TILED: " ^ x) r.Sysc_listing.untiled
        @ List.map (fun x -> "NOT DECODED: " ^ x) r.Sysc_listing.undecoded)

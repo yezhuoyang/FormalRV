@@ -824,7 +824,8 @@ type records =
   ; mutable untiled : string list             (* a decode band no chain of writes covers *)
   ; mutable undecoded : string list           (* syndrome bits written and read by no decode *)
   ; mutable open_units : string list          (* units whose leftover goes to their callers *)
-  ; mutable masked_units : string list }      (* units matched with 0/1-trip writes taken as present *)
+  ; mutable masked_units : string list        (* units matched with 0/1-trip writes taken as present *)
+  ; mutable unmatched_units : string list }   (* units whose own decodes and writes stay unmatched *)
 
 (* When set, a write under a loop of at most one trip counts as written.  A family extraction
    skips the members its mask excludes, and its decode still reads the whole declared band:
@@ -863,10 +864,82 @@ let refuted (test : (idx -> int) -> bool) (es : idx list) : bool =
     let env x = 1 + Hashtbl.hash (x, seed) mod 997 in
     try test (Sysc_prove.eval_bounded env) with _ -> false) [ 1; 2 ]
 
+(* A comparison of two indices that read 0/1 indicators `1 - y` (a presence, a block-boundary
+   crossing `(x + 1)/B - x/B`, a level `1 - (s - 1)`): at every valuation each indicator is 0 or
+   1, so the comparison holds when it holds with each indicator replaced by 0 and by 1, the same
+   value on both sides (at most 3 indicators, 8 cases).  A case a valuation refutes ends the
+   attempt without the prover. *)
+let indicators (es : idx list) : idx list =
+  let acc = ref [] in
+  let rec go (e : idx) = match e with
+    | Sub (Lit 1, y) when (match y with Lit _ -> false | _ -> true) ->
+        if not (List.mem e !acc) then acc := e :: !acc
+    | Add (a, b) | Sub (a, b) | Mul (a, b) | Div (a, b) | Mod (a, b) | Pow (a, b) -> go a; go b
+    | _ -> () in
+  List.iter (fun e -> go (fold e)) es;
+  List.rev !acc
+
+let rec put_indicators (assign : (idx * int) list) (e : idx) : idx =
+  match List.assoc_opt e assign with
+  | Some c -> Lit c
+  | None -> match e with
+    | Add (a, b) -> Add (put_indicators assign a, put_indicators assign b)
+    | Sub (a, b) -> Sub (put_indicators assign a, put_indicators assign b)
+    | Mul (a, b) -> Mul (put_indicators assign a, put_indicators assign b)
+    | Div (a, b) -> Div (put_indicators assign a, put_indicators assign b)
+    | Mod (a, b) -> Mod (put_indicators assign a, put_indicators assign b)
+    | Pow (a, b) -> Pow (put_indicators assign a, put_indicators assign b)
+    | e -> e
+
+(* a = b (`Eq) or a >= b (`Ge), proved directly or by cases on the indicators *)
+let by_cases (rel : [ `Eq | `Ge ]) (a : idx) (b : idx) : bool =
+  let prove a b = match rel with `Eq -> Sysc_prove.equal a b | `Ge -> Sysc_prove.geq a b in
+  let fails ev x y = match rel with `Eq -> ev x <> ev y | `Ge -> ev x < ev y in
+  prove a b ||
+  (let fa = fold a and fb = fold b in
+   let inds = indicators [ fa; fb ] in
+   let k = List.length inds in
+   k > 0 && k <= 3 &&
+   (let cases = List.init (1 lsl k) (fun mask ->
+      let assign = List.mapi (fun i ind -> (ind, (mask lsr i) land 1)) inds in
+      (fold (put_indicators assign fa), fold (put_indicators assign fb))) in
+    not (List.exists (fun (x, y) -> refuted (fun ev -> fails ev x y) [ x; y ]) cases)
+    && List.for_all (fun (x, y) -> prove x y) cases))
+
+(* A body's times shifted by k (its operations' and calls' starts; a loop's trips are placed
+   from the loop's start, so its body's times shift with it). *)
+let rec shift_times (k : idx) (p : S.prog) : S.prog = match p with
+  | S.Skip -> S.Skip
+  | S.Seq (a, b) -> S.Seq (shift_times k a, shift_times k b)
+  | S.Op o -> S.Op { o with S.at = fold (Add (o.S.at, k)) }
+  | S.ForRange (v, lo, hi, per, b) -> S.ForRange (v, lo, hi, per, shift_times k b)
+  | S.Guard (bs, b) -> S.Guard (bs, shift_times k b)
+  | S.Case (sel, arms) -> S.Case (sel, List.map (fun (j, b) -> (j, shift_times k b)) arms)
+  | S.Call (n, args, at) -> S.Call (n, args, fold (Add (at, k)))
+
+(* Loops of at most 4 literal trips written out: trip i is the body at v := i, its times
+   shifted by (i - lo) periods (`flatten`'s reading of a loop). *)
+let rec unroll_small (p : S.prog) : S.prog = match p with
+  | S.Seq (a, b) -> S.Seq (unroll_small a, unroll_small b)
+  | S.ForRange (v, lo, hi, per, b) when not (S.declared_step v per) ->
+      let b = unroll_small b in
+      (match fold lo, fold hi with
+       | Lit l, Lit h when h - l <= 4 ->
+           if h <= l then S.Skip
+           else List.fold_left (fun acc i ->
+               let trip = shift_times (fold (Mul (Lit (i - l), per)))
+                   (S.map_indices (fun e -> fold (subst_idx [ (v, Lit i) ] e)) b) in
+               match acc with S.Skip -> trip | _ -> S.Seq (acc, trip)) S.Skip (List.init (h - l) (fun j -> l + j))
+       | _ -> S.ForRange (v, lo, hi, per, b))
+  | S.ForRange (v, lo, hi, per, b) -> S.ForRange (v, lo, hi, per, unroll_small b)
+  | S.Guard (bs, b) -> S.Guard (bs, unroll_small b)
+  | S.Case (sel, arms) -> S.Case (sel, List.map (fun (j, b) -> (j, unroll_small b)) arms)
+  | p -> p
+
 let starts_at (b : rband) (at : idx) : bool =
   (* refuted at a valuation where b starts elsewhere and is not empty *)
   not (refuted (fun ev -> ev b.lo <> ev at && (match fold b.len with Lit _ -> true | l -> ev l <> 0)) [ b.lo; at; b.len ]) &&
-  (Sysc_prove.equal b.lo at
+  (by_cases `Eq b.lo at
   || (match fold b.len with Lit _ -> false | _ ->
         Sysc_prove.equal (Mul (b.len, Add (Sub (b.lo, at), Sub (at, b.lo)))) (Lit 0)))
 
@@ -900,7 +973,7 @@ let rec cancel (st : records) (unit_name : string) (ws : ritem list) (rs : ritem
     let order (d : rband) (w : rband) = l3t "order" @@ fun () ->
       match d.time, w.time with
       | Some start, Some ready
-        when Sysc_prove.geq start ready
+        when by_cases `Ge start ready
              (* or one of the two bands is empty there *)
              || Sysc_prove.equal (Mul (Mul (d.len, w.len), Sub (ready, start))) (Lit 0) ->
           st.order_proved <- st.order_proved + 1
@@ -925,7 +998,7 @@ let rec cancel (st : records) (unit_name : string) (ws : ritem list) (rs : ritem
       match Hashtbl.find_opt eq_memo (b.lo, at) with
       | Some r -> r
       | None ->
-          let r = not (refuted (fun ev -> ev b.lo <> ev at) [ b.lo; at ]) && Sysc_prove.equal b.lo at in
+          let r = not (refuted (fun ev -> ev b.lo <> ev at) [ b.lo; at ]) && by_cases `Eq b.lo at in
           Hashtbl.replace eq_memo (b.lo, at) r; r in
     let read_canon = Array.map (function RB b -> canon b.lo | RF _ -> "") reads in
     (* `starts_at` (one or two prover equalities) once per band and position *)
@@ -960,7 +1033,7 @@ let rec cancel (st : records) (unit_name : string) (ws : ritem list) (rs : ritem
       let taken = ref [] and joined = ref [ self ] in
       read_used.(self) <- true;
       let rec step r_end w_end fuel =
-        if l3t "step equal" (fun () -> canon r_end = canon w_end || Sysc_prove.equal r_end w_end) then true
+        if l3t "step equal" (fun () -> canon r_end = canon w_end || by_cases `Eq r_end w_end) then true
         else if fuel = 0 then false
         else begin
           let write () = match next_write d.reg w_end with
@@ -974,7 +1047,7 @@ let rec cancel (st : records) (unit_name : string) (ws : ritem list) (rs : ritem
                 (match reads.(j) with RB b -> Some (fold (Add (r_end, b.len)), w_end) | RF _ -> None)
             | None -> None in
           (* the chain that is behind is extended; the writes when that is not known *)
-          let next = if l3t "step geq" (fun () -> Sysc_prove.geq w_end r_end)
+          let next = if l3t "step geq" (fun () -> by_cases `Ge w_end r_end)
             then (match read () with Some x -> Some x | None -> write ())
             else (match write () with Some x -> Some x | None -> read ()) in
           match next with
@@ -1165,7 +1238,7 @@ type unit_records = { uw : ritem list; ur : ritem list }
 
 let records ?only ~(machine : M.t) (f : S.sys_file) : records =
   let fresh () = { tiled = 0; order_proved = 0; order_open = []; untiled = []; undecoded = []
-                 ; open_units = []; masked_units = [] } in
+                 ; open_units = []; masked_units = []; unmatched_units = [] } in
   let st = fresh () in
   (* the statistics of the attempt in progress *)
   let cur = ref st in
@@ -1198,6 +1271,17 @@ let records ?only ~(machine : M.t) (f : S.sys_file) : records =
         let w = if Sysc_expand.is_round_helper g.S.gname then w
           else List.filter has_syndrome w in
         Hashtbl.remove active g.S.gname;
+        (* A unit that leaves both decode reads and writes of syndrome records unmatched failed
+           to match inside itself: it is refused (Sysc.listing_report), and its syndrome records
+           are not handed to its callers (they would only grow there, call by call). *)
+        let unmatched = not (Sysc_expand.is_round_helper g.S.gname)
+                        && List.exists has_syndrome w && List.exists has_syndrome r in
+        if unmatched then
+          st.unmatched_units <- Printf.sprintf "%s: writes %s; decode reads %s" g.S.gname
+              (String.concat " | " (List.map item_text w)) (String.concat " | " (List.map item_text r))
+            :: st.unmatched_units;
+        let w = if unmatched then List.filter (fun x -> not (has_syndrome x)) w else w
+        and r = if unmatched then List.filter (fun x -> not (has_syndrome x)) r else r in
         if (w <> [] || r <> []) && not (Sysc_expand.is_round_helper g.S.gname) then
           st.open_units <- Printf.sprintf "%s: writes %s; decode reads %s" g.S.gname
               (String.concat " | " (List.map item_text w)) (String.concat " | " (List.map item_text r))
@@ -1221,8 +1305,67 @@ let records ?only ~(machine : M.t) (f : S.sys_file) : records =
       if closed res' then (absorb a'; st.masked_units <- name :: st.masked_units; res')
       else (absorb a; res)
     end
-  (* the leftover writes and decode reads of a body, after matching inside it *)
+  (* A body that leaves both decode reads and syndrome writes unmatched, whose index
+     expressions read 0/1 indicators fixed in the body (`1 - y`, y reading no index the body
+     binds: a pair of qubits that straddles a block, a presence): at every valuation of the
+     body's free indices each indicator is 0 or 1.  The indicators are grouped by value (equal
+     canonical keys, else equal by the prover), and the body's records match when they do in
+     every assignment of 0 or 1 to the groups (at most 4, 16 cases), each substituted
+     everywhere in the body.  Its other leftovers are kept as they are.  A case that does not
+     match leaves the body as it was (refused by the caller's check when it stays open). *)
   and scope (name : string) (p : S.prog) : ritem list * ritem list =
+    let res = scope_once name p in
+    let local_failure (w, r) = List.exists has_syndrome w && List.exists has_syndrome r in
+    let closed (w, r) = not (List.exists has_syndrome w) && not (List.exists has_syndrome r) in
+    if not (local_failure res) then res else begin
+      let bound = ref [] in
+      let rec binders (q : S.prog) = match q with
+        | S.Seq (a, b) -> binders a; binders b
+        | S.ForRange (v, _, _, _, b) -> bound := v :: !bound; binders b
+        | S.Guard (_, b) -> binders b
+        | S.Case (_, arms) -> List.iter (fun (_, b) -> binders b) arms
+        | _ -> () in
+      binders p;
+      let exprs = ref [] in
+      ignore (S.map_indices (fun e -> exprs := e :: !exprs; e) p);
+      let inds = List.filter (fun i -> not (List.exists (fun v -> Gexpr.mentions v i) !bound)) (indicators !exprs) in
+      (* groups of equal value: the same canonical key, else proved equal *)
+      let groups = ref [] in
+      List.iter (fun i ->
+        let ci = canon i in
+        match List.find_opt (fun (rep, crep, _) -> crep = ci || (try Sysc_prove.equal rep i with _ -> false)) !groups with
+        | Some (rep, crep, members) ->
+            groups := List.map (fun ((r', _, _) as g) -> if r' == rep then (rep, crep, i :: members) else g) !groups
+        | None -> groups := (i, ci, [ i ]) :: !groups) inds;
+      let groups = List.rev !groups in
+      let k = List.length groups in
+      if Sys.getenv_opt "SYSC_L3_CASES" = Some name then
+        Printf.eprintf "[l3 cases] %s: %d indicators in %d groups%s%!" name (List.length inds) k (String.make 1 (Char.chr 10));
+      if k = 0 || k > 4 then res else begin
+        let saved = !cur in
+        let all = List.for_all (fun mask ->
+            let assign = List.concat (List.mapi (fun g (_, _, members) ->
+                List.map (fun i -> (i, (mask lsr g) land 1)) members) groups) in
+            let q = unroll_small (S.map_indices (fun e -> fold (put_indicators assign (fold e))) p) in
+            let local = fresh () in
+            cur := local;
+            let r = Fun.protect ~finally:(fun () -> cur := saved) (fun () -> scope_once name q) in
+            (* a case's open orders (a decode not proved after its writes) are the body's *)
+            saved.order_open <- List.map (fun m -> Printf.sprintf "%s (indicator case %d)" m mask) local.order_open
+                                @ saved.order_open;
+            if Sys.getenv_opt "SYSC_L3_CASES" = Some name then
+              Printf.eprintf "[l3 cases] %s case %d: %s%s%!" name mask
+                (if closed r then "closed" else
+                 String.concat " | " (List.map item_text (List.filter has_syndrome (fst r @ snd r))))
+                (String.make 1 (Char.chr 10));
+            closed r) (List.init (1 lsl k) Fun.id) in
+        if all then
+          (List.filter (fun x -> not (has_syndrome x)) (fst res), List.filter (fun x -> not (has_syndrome x)) (snd res))
+        else res
+      end
+    end
+  (* the leftover writes and decode reads of a body, after matching inside it *)
+  and scope_once (name : string) (p : S.prog) : ritem list * ritem list =
     let ws = ref [] and rs = ref [] in
     let rec go (p : S.prog) = match p with
       | S.Skip -> ()
