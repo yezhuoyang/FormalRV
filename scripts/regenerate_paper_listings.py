@@ -49,7 +49,7 @@ PAPERS = {
         "spec": "FormalRV/Audit/GidneyEkera2021/Resource/Inputs/RuntimeGap/gadgets.sysspec",
         "maintenance": "background",
         # user decisions: 2026-10-04, GE2021 listing at 16.304 d; 2026-10-05, the S3 passes on
-        "opts": GE_OPTS + ",adaptive-pitch,independent-trips,presence-split,dyadic-clocks",
+        "opts": GE_OPTS + ",adaptive-pitch,independent-trips,presence-split,dyadic-clocks,min-arms",  # min-arms: F41, user decision 2026-10-05
         "point": "FormalRV/Audit/GidneyEkera2021/Resource/Inputs/RuntimeGap/execution.inputs",
     },
     "Gidney2025": {
@@ -57,7 +57,7 @@ PAPERS = {
         "machine": "FormalRV/Audit/Gidney2025/Resource/Inputs/Paper/paper.machine",
         "spec": "FormalRV/Audit/Gidney2025/Resource/Inputs/Paper/gadgets.sysspec",
         "maintenance": "background",
-        "opts": "pack-calls,unroll-small,pipeline-loops,peel-first,presence-split,dyadic-clocks",  # S3 passes: user decision 2026-10-05
+        "opts": "pack-calls,unroll-small,pipeline-loops,peel-first,presence-split,dyadic-clocks,min-arms",  # S3 passes and min-arms (F41): user decisions 2026-10-05
     },
     "CainXu2026": {
         "qec": "FormalRV/Audit/CainXu2026/CainXu2026.qec",
@@ -66,7 +66,8 @@ PAPERS = {
         "maintenance": "background",
         # owner decisions: GE2021's optional pass set (2026-10-03), plus the two scheduler
         # passes GE2021 now uses (2026-10-04)
-        "opts": GE_OPTS + ",adaptive-pitch,independent-trips,fan-ladders",  # fan-ladders: S4, 2026-10-05
+        # fan-ladders: S4; presence-split, dyadic-clocks: S3; min-arms: F41 (all 2026-10-05)
+        "opts": GE_OPTS + ",adaptive-pitch,independent-trips,fan-ladders,presence-split,dyadic-clocks,min-arms",
         "point": "FormalRV/Audit/CainXu2026/Resource/System/Full/CainXu2026.paper_point.inputs",
     },
 }
