@@ -26,6 +26,7 @@ let validate ?code_of_family ~code file =
     | Call _ -> require_closed phase; Closed
     | Stmt statement -> match phase,statement with
       | Closed,MergeOp(target,Some merged) -> Parent(target,merged)
+      | Closed,MergeBatch(products,Some merged) -> Parent(List.concat products,merged)
       | Parent(target,merged),Extract(r,Some site)
           when same_rounds target r && site.eblk.fam=merged.mname &&
             fold site.eblk.blk=Lit 0 && fold site.eblk.log=Lit 0 &&

@@ -49,7 +49,7 @@ let parity code kinds =
   let source = {Qppm_ast.empty_file with
     prog_qubits=Some(Lit(List.length kinds));prog_bits=Some(Lit 1);
     prog_body=Some(Qppm_ast.MeasP(
-      List.mapi (fun i kind -> {Qppm_ast.qubit=Lit i;kind;reg=Qppm_ast.Q}) kinds,
+      List.mapi (fun i kind -> {Qppm_ast.qubit=Lit i;kind;reg=Qppm_ast.Q; sel = None }) kinds,
       {Qppm_ast.creg=Qppm_ast.C;cidx=Lit 0}))} in
   let generated = Rules1.compile code source in
   check "homogeneous source accepted by R1" (generated.refusals=[]);
@@ -94,8 +94,15 @@ let () =
   parse_refused "source cannot select a subset of stabilizer checks"
     "trailing text after QEC address"
     (replace " rounds=1 using" " checks=inner rounds=1 using" storage_text);
-  parse_refused "encoded zero preparation is not a source instruction"
-    "unsupported QEC instruction" (replace "  skip" "  prepare |0> -> LogicalAncilla[0,1)"
+  (* Owner-approved (2026-09-27): |0>, |+> and |Y+> are prepared on a fresh
+     logical ancilla or on an existing logical qubit. *)
+  let zero_text = replace "  skip" "  prepare |0> -> LogicalAncilla[0,1)" (Qec_print.render input) in
+  let zero = Qec_text_input.parse zero_text in
+  check "encoded zero preparation is a source instruction and round-trips"
+    (Qec_print.render zero = zero_text
+     && List.exists (function PrepState (PSZero, PFresh _) -> true | _ -> false) (statements zero.body));
+  parse_refused "an unknown prepared state is not a source instruction"
+    "unsupported QEC instruction" (replace "  skip" "  prepare |-> -> LogicalAncilla[0,1)"
       (Qec_print.render input));
   let homogeneous=parity surface [Qppm_ast.X;Qppm_ast.Z] in
   ignore(compile surface homogeneous);

@@ -3,9 +3,11 @@
 type t
 val of_fields : (string * int) list -> t
 val of_text : string -> t option
+val of_text_named : string -> string -> t option
 val fields : t -> (string * int) list
 val workspace_qubits : t -> int
 val declaration : t -> string
+val declaration_named : string -> t -> string
 val check_latency : hold_ns:int -> t -> (unit, string) result
 val check_request : output_qubits:int -> hold_ns:int -> t -> (unit, string) result
 val admit_request : ports:Service_ports.qubits Service_ports.t -> hold_ns:int -> t ->

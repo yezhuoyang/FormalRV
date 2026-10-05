@@ -78,7 +78,7 @@ let () =
   emit "block_rv_maint_present" (file fields 2000 c name body [name,1;"excluded",64] 6 10700);
   let c=Rules2.ctx2_of code in
   let factor : Qec_ast.lfactor={lfam="LogicData";patch=Var "rv_frame_logical";
-    logical=Var "rv_frame_logical";lkind=Qppm_ast.Z;bound_depth=0} in
+    logical=Var "rv_frame_logical";lkind=Qppm_ast.Z;bound_depth=0; lsel = None} in
   let frame=Rules2.frame_circuit c [] [factor] in
   let framed=operations c.m ["rv_frame_logical",1] frame in
   check "logical-choice wrapper retains the original physical parent"

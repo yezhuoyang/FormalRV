@@ -41,6 +41,11 @@
  (libraries formalrv_compile))
 
 (executable
+ (name prog_passes)
+ (modules prog_passes)
+ (libraries unix formalrv_compile))
+
+(executable
  (name qec_sys_staged)
  (modules qec_sys_staged)
  ; a 2 GiB stack reserve (flexlink's largest): scheduling a large code's encoder (CainXu2026's

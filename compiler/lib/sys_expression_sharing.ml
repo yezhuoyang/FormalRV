@@ -5,13 +5,15 @@
 open Gexpr
 open Sys_ast
 
-module Nodes = Sys_scope.Expressions
+(* Every lexical region is interned before reuse counting. Equal compound
+   syntax then shares identity; leaf copies still compare by their values. *)
+module Nodes = Gexpr.IndexNodes
 module Names = Set.Make(String)
 type info = { expression : idx; size : int; symbolic : bool;
   mutable references : int; ordinal : int }
 
 let children = function
-  | Lit _ | Var _ -> []
+  | Lit _ | Var _ | Sum _ | IfLt _ | RecBand _ -> []
   | Arr(_,a) | TableMax(_,a) -> [a]
   | Add(a,b) | Sub(a,b) | Mul(a,b) | Pow(a,b) | Div(a,b) | Mod(a,b) -> [a;b]
 
@@ -34,11 +36,11 @@ let rebuild f original =
    identities. Intern exact syntax by integer child IDs before counting reuse.
    This does no arithmetic rewriting or witness evaluation. *)
 type syntax = Number of int | Name of string | Binary of int * int * int
-  | Lookup of bool * string * int
+  | Lookup of bool * string * int | Summed of string * int * int
 
 let canonical_body body =
-  let memo=Nodes.create 256 and interned=Hashtbl.create 256 in
-  let rec visit expression=match Nodes.find_opt memo expression with
+  let memo=BoundedIndexMemo.create 256 and interned=Hashtbl.create 256 in
+  let rec visit expression=match BoundedIndexMemo.find_opt memo expression with
     | Some result->result
     | None->
         let binary tag make a b=let i,a=visit a and j,b=visit b in
@@ -52,12 +54,14 @@ let canonical_body body =
           | Div(a,b)->binary 4 (fun a b->Div(a,b))a b
           | Mod(a,b)->binary 5 (fun a b->Mod(a,b))a b
           | Arr(n,a)->let i,a=visit a in Lookup(false,n,i),Arr(n,a)
-          | TableMax(n,a)->let i,a=visit a in Lookup(true,n,i),TableMax(n,a) in
+          | TableMax(n,a)->let i,a=visit a in Lookup(true,n,i),TableMax(n,a)
+          | Sum(w,a,b)->let i,a=visit a and j,b=visit b in Summed(w,i,j),Sum(w,a,b)
+          | IfLt _|RecBand _->Gexpr.no_index_image expression in
         let result=match Hashtbl.find_opt interned key with
           | Some result->result
           | None->let result=Hashtbl.length interned,expression' in
               Hashtbl.add interned key result;result in
-        Nodes.add memo expression result;result in
+        BoundedIndexMemo.add memo expression result;result in
   map_indices(fun e->snd(visit e))body
 
 (* Visit only expressions evaluated in this lexical region. Inner bodies have
@@ -69,8 +73,11 @@ let local_indices visit body =
     | Seq(a,b)::rest->walk(a::b::rest)
     | (Op _ | Call _) as p::rest ->
         ignore(map_indices(fun e->visit e;e)p);walk rest
-    | ForRange(_,lo,hi,period,_)::rest->List.iter visit [lo;hi;period];walk rest
-    | Guard(bs,_)::rest->List.iter(fun b->visit b.rbase;visit b.rlen)bs;walk rest in
+    (* A declared step belongs to its loop's scope: nothing in it is lifted outward. *)
+    | ForRange(v,lo,hi,period,_)::rest->
+        List.iter visit (if mentions v period then [lo;hi] else [lo;hi;period]);walk rest
+    | Guard(bs,_)::rest->List.iter(fun b->visit b.rbase;visit b.rlen)bs;walk rest
+    | Case(sel,_)::rest->visit sel;walk rest in
   walk[body]
 
 let compact ?(minimum_size=64) ?(max_bindings=4096) ?(exclude=[]) file =
@@ -79,9 +86,9 @@ let compact ?(minimum_size=64) ?(max_bindings=4096) ?(exclude=[]) file =
      from this region may therefore replace the same expression inside nested
      bodies without capturing or changing any of its free variables. *)
   Sys_scope.validate file;
-  let names=ref(Names.of_list file.params) and seen=Nodes.create 128 in
-  let rec index e = if not(Nodes.mem seen e) then begin
-    Nodes.add seen e ();
+  let names=ref(Names.of_list file.params) and seen=BoundedIndexMemo.create 128 in
+  let rec index e = if not(BoundedIndexMemo.mem seen e) then begin
+    BoundedIndexMemo.add seen e ();
     (match e with Var name|Arr(name,_)|TableMax(name,_)->
       names:=Names.add name !names | _->());
     List.iter index(children e)
@@ -97,7 +104,7 @@ let compact ?(minimum_size=64) ?(max_bindings=4096) ?(exclude=[]) file =
   let totals t=List.iter index[t.t_data;t.t_anc;t.t_c;t.t_syn] in
   totals file.ftotals;body_names[file.body];
   Compile_profile.stage "sharing scalar names" (fun ()->
-    List.iter(fun g->Nodes.clear seen;
+    List.iter(fun g->BoundedIndexMemo.clear seen;
       names:=List.fold_left(fun s n->Names.add n s)!names g.gformals;
       totals g.gtotals;index g.gspan;body_names[g.gbody])file.gadgets);
   let serial=ref 0 in
@@ -112,14 +119,14 @@ let compact ?(minimum_size=64) ?(max_bindings=4096) ?(exclude=[]) file =
   let spans=Hashtbl.create 32 in
   List.iter(fun g->
     if max_bindings>0 && not(List.mem g.gname exclude) && extraction_role g.gname=None then begin
-      let memo=Nodes.create 128 in
-      let rec inspect e=match Nodes.find_opt memo e with
+      let memo=BoundedIndexMemo.create 128 in
+      let rec inspect e=match BoundedIndexMemo.find_opt memo e with
         | Some info->info
         | None->
             let n,vars=List.fold_left(fun(n,vars) child->let m,required=inspect child in
               min 1000000000 (n+m),Names.union vars required)
               (1,(match e with Var n->Names.singleton n|_->Names.empty))(children e) in
-            Nodes.add memo e (n,vars);n,vars in
+            BoundedIndexMemo.add memo e (n,vars);n,vars in
       let size,vars=inspect g.gspan in
       (* The text exporter relocates these call arguments after this pass. A
          duration depending on them must still be evaluated in the callee's
@@ -132,6 +139,7 @@ let compact ?(minimum_size=64) ?(max_bindings=4096) ?(exclude=[]) file =
   let rec check_captures locals=function
     | Seq(a,b)->check_captures locals a;check_captures locals b
     | ForRange(_,_,_,_,b)|Guard(_,b)->check_captures locals b
+    | Case(_,arms)->List.iter (fun (_,b) -> check_captures locals b) arms
     | Call(name,_,_)->(match Hashtbl.find_opt spans name with
         | Some(_,globals) when not(Names.is_empty(Names.inter locals globals))->Hashtbl.remove spans name
         | _->())
@@ -146,6 +154,7 @@ let compact ?(minimum_size=64) ?(max_bindings=4096) ?(exclude=[]) file =
     | ForRange(v,l,h,p,b)->let body=calls b in
         if body==b then original else preserve_loop_end original (ForRange(v,l,h,p,body))
     | Guard(bs,b)->let body=calls b in if body==b then original else Guard(bs,body)
+    | Case(sel,arms)->Case(sel,List.map (fun (k,b) -> k,calls b) arms)
     | Call(name,args,at)->(match Hashtbl.find_opt lifted name with
         | None->original
         | Some(_,g)->Call(name,args @ [subst_idx (List.combine g.gformals args) g.gspan],at))
@@ -158,6 +167,9 @@ let compact ?(minimum_size=64) ?(max_bindings=4096) ?(exclude=[]) file =
     Printf.eprintf "Shared system header spans: %d scalar arguments\n%!" (Hashtbl.length lifted);
   let definitions=ref 0 and regions=ref 0 in
   let rec region body =
+    (* Parent replacements introduce fresh scalar leaves. Re-intern the child
+       region before counting, so lookup never needs a deep syntax comparison. *)
+    let body=canonical_body body in
     let region_id= !regions in incr regions;
     let started=Sys.time() in
     let note label=if Sys.getenv_opt "FORMALRV_SHARING_PROFILE"=Some "1" then
@@ -168,6 +180,7 @@ let compact ?(minimum_size=64) ?(max_bindings=4096) ?(exclude=[]) file =
       | ForRange(v,l,h,p,b) as original->
           preserve_loop_end original (ForRange(v,l,h,p,region b))
       | Guard(bs,b)->Guard(bs,region b)
+      | Case(sel,arms)->Case(sel,List.map (fun (k,b) -> k,region b) arms)
       | p->p in
     let table=Nodes.create 128 and ordinal=ref 0 in
     let rec record e = match Nodes.find_opt table e with
@@ -224,10 +237,10 @@ let compact ?(minimum_size=64) ?(max_bindings=4096) ?(exclude=[]) file =
       let body=inner body in note "children";
       List.fold_right(fun(name,e) body->ForRange(name,e,Add(e,Lit 1),Lit 0,body)) bindings body
     end in
-  let body=Compile_profile.stage "sharing program" (fun ()->region(canonical_body file.body)) in
+  let body=Compile_profile.stage "sharing program" (fun ()->region file.body) in
   let result={file with body;gadgets=List.map(fun g->
     if List.mem g.gname exclude then g else {g with gbody=
-      Compile_profile.stage ("sharing "^g.gname) (fun ()->region(canonical_body g.gbody))})file.gadgets} in
+      Compile_profile.stage ("sharing "^g.gname) (fun ()->region g.gbody)})file.gadgets} in
   Sys_scope.validate result;
   if Sys.getenv_opt "FORMALRV_PROFILE"=Some "1" then
     Printf.eprintf "Shared system expressions: %d singleton bindings\n%!" !definitions;

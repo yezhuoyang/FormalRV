@@ -1,19 +1,26 @@
 (* Prepare a distance-dependent QEC input without invoking the system compiler.
-   This reuses R1 exactly; it never changes distances in already laid-out QEC text.
+   It lowers with the verified pass chain where that covers the input, else with R1
+   (`Qec_lowering`); it never changes distances in already laid-out QEC text.
    Output is a compilation input, not a compiler-correctness or resource certificate. *)
 open Formalrv_compile
 
 let () = try
-  let usage () = failwith
-    "usage: prepare_qec input.qppm --code NAME --distance D [--layout FILE] [--codes-from FILE.qec] [--zero-on-skip OWNER:PRODUCER] [--inline-gadget NAME] [--specialize NAME=NAT] [--select-record-writers] -o output.qec" in
+  let usage () =
+    prerr_endline ("Optional passes, off by default (--opt NAME; docs/design/QPPM_TO_QEC_PASSES.md, 8.5):\n"
+      ^ Optional_passes.describe ());
+    failwith "usage: prepare_qec input.qppm --code NAME --distance D [--layout FILE] [--codes-from FILE.qec] [--specialize NAME=NAT] [--opt NAME]... [--r1] [--requires] -o output.qec" in
   let source,arguments=match Array.to_list Sys.argv with
     | _::source::arguments -> source,arguments | _ -> usage () in
   let code_name=ref None and distance=ref None and target=ref None and layout_path=ref None in
   let code_paths=ref [] in
-  let zero_on_skip=ref [] in
-  let inline_gadgets=ref [] in
-  let select_record_writers=ref false in
   let bindings=ref [] in
+  let carry_requires=ref false in
+  (* Retired 2026-09-28 (docs/design/QPPM_TO_QEC_PASSES.md §8.8, Q3): the source record
+     register reads every record whose latest writer a static lookup cannot name, soundly and
+     without a candidate bound or an assumed contract. *)
+  let retired option = failwith (option ^
+    " was retired on 2026-09-28: a read whose latest writer is ambiguous or runtime-guarded \
+     now reads the source record register, without an option") in
   let set name cell value = if Option.is_some !cell then failwith("duplicate option " ^ name)
     else cell:=Some value in
   let rec options = function
@@ -23,20 +30,29 @@ let () = try
     | "-o"::value::rest -> set "-o" target value;options rest
     | "--layout"::value::rest -> set "--layout" layout_path value;options rest
     | "--codes-from"::value::rest -> code_paths:= !code_paths @ [value];options rest
-    | "--inline-gadget"::value::rest -> inline_gadgets:=value::!inline_gadgets;options rest
-    | "--select-record-writers"::rest -> select_record_writers:=true;options rest
+    | "--select-record-writers"::_ -> retired "--select-record-writers"
     | "--specialize"::value::rest ->
         (match String.split_on_char '=' value with
          | [name;natural] when name<>"" && natural<>"" &&
              String.for_all(fun c->c>='0' && c<='9') natural ->
              bindings:=(name,int_of_string natural)::!bindings
          | _ -> failwith "--specialize expects NAME=DECIMAL_NATURAL");options rest
-    | "--zero-on-skip"::value::rest ->
-        (match String.split_on_char ':' value with
-         | [owner;producer] when owner<>"" && producer<>"" -> zero_on_skip:=(owner,producer):: !zero_on_skip
-         | _ -> failwith "--zero-on-skip expects OWNER:PRODUCER");options rest
+    | "--zero-on-skip"::_ -> retired "--zero-on-skip"
+    | "--r1"::rest -> Qec_lowering.force_r1 := true; options rest
+    | "--requires"::rest -> carry_requires := true; options rest
+    | "--opt"::name::rest ->
+        (match Optional_passes.select name with Ok () -> () | Error message -> failwith message);
+        options rest
     | _ -> usage () in
   options arguments;
+  (* The environment variables that selected passes before `--opt` still do, for now. *)
+  List.iter (fun (o : Optional_passes.t) -> Printf.eprintf
+    "%s=1 is deprecated: it selects the optional pass %s; use --opt %s\n%!" o.alias o.name o.name)
+    (Optional_passes.aliases_in_use ());
+  (match Optional_passes.selected () with
+   | [] -> ()
+   | passes -> Printf.eprintf "Optional passes: %s\n%!"
+       (String.concat ", " (List.map (fun (o : Optional_passes.t) -> o.name) passes)));
   let required = function Some value -> value | None -> usage () in
   let code_name=required !code_name and distance=int_of_string(required !distance) in
   let target=required !target and layout_path= !layout_path in
@@ -47,18 +63,29 @@ let () = try
   let target_before=Artifact_io.read_optional target in
   Printf.printf "Reading complete QPPM source %s\n%!" source;
   let input=Qppm_parse.parse_file source_before in
-  List.iter(fun(owner,producer)->if List.mem owner !inline_gadgets || List.mem producer !inline_gadgets then
-    failwith "inline-gadget cannot remove an owner or producer named by a zero-on-skip contract") !zero_on_skip;
-  let input,inline_report=Qppm_inline.apply ~bindings:!bindings !inline_gadgets input in
+  let input,report=Qppm_specialize.apply ~bindings:!bindings input in
+  (* Rotation synthesis (--opt synth-rotations): the item gadgets of the certified Clifford+T
+     words are added; R2 lowers every `ppmrot` to the word walk for its depth, so no opaque
+     `ppm_rotate` reaches the system layer. *)
+  let input=if not (Rotation_synthesis.enabled ()) then input else (
+    let input,r=try Rotation_synthesis.apply input
+      with Rotation_synthesis.Unsupported message -> failwith ("rotation synthesis: " ^ message) in
+    Printf.eprintf "Rotation synthesis: %d requests over %d axis shapes; %d item gadgets of the certified Clifford+T words (depths 1-%d; deeper requests are empty)\n%!"
+      r.requests r.shapes r.items Rotation_synthesis.max_depth;
+    input) in
+  (* Grid layers (--opt grid-layers): a grid of trips diagonal on the data register runs as
+     layers of parallel trips, the same pairs in a different order. *)
+  let input=if not (Grid_layers.enabled ()) then input else (
+    let input,r=Grid_layers.apply input in
+    Printf.eprintf "Grid layers: %d grids laid out as parallel layers\n%!" r.grids;
+    List.iter (fun (g,why) -> Printf.eprintf "Grid layers: %s keeps a nest: %s\n%!" g why) (List.rev r.skipped);
+    input) in
   List.iter(fun(name,value)->Printf.eprintf
     "Specialized declared scalar %s=%d; output represents this parameter slice, not all source inputs.\n%!"
-    name value) inline_report.specialized;
-  if inline_report.specialized_calls<>[] then Printf.eprintf
+    name value) report.specialized;
+  if report.specialized_calls<>[] then Printf.eprintf
     "Propagated constants through %d retained gadget interfaces using all in-file call sites.\n%!"
-    (List.length inline_report.specialized_calls);
-  if inline_report.selected<>[] then Printf.eprintf
-    "Expanded %d calls to [%s] across %d source nodes; loops remain symbolic. No new syntax or refinement certificate.\n%!"
-    inline_report.expanded_calls (String.concat ", " inline_report.selected) inline_report.visited_nodes;
+    (List.length report.specialized_calls);
   (* Import existing code declarations as compilation settings. The QPPM body
      and its source snapshot are unchanged; the selected concrete definitions
      are serialized into the generated QEC. Conflicting names never shadow. *)
@@ -104,14 +131,48 @@ let () = try
     failwith "declared code distance differs from the explicitly requested distance";
   Printf.printf "Preparing QEC using %s [[%d,%d,%d]], %d source gadgets\n%!"
     code.name code.n code.k code.d (List.length input.gadgets);
-  List.iter(fun(owner,producer)->Printf.eprintf
-    "Source semantic contract required: in %s, C outputs of guarded %s calls are zero when their guard is skipped. This is a compilation assumption, not a discharged proof.\n%!"
-    owner producer) !zero_on_skip;
-  let lowered=Rules1.compile ?layout ~zero_on_skip:!zero_on_skip
-      ~select_record_writers:!select_record_writers code input in
+  (* Carry pipelining (--opt pipeline-carry): R1 reserves the records the
+     rewritten trips need, and the rewrite runs on the lowered file. *)
+  if Spacelike_pass.enabled () then Rules1.loop_record_need := (fun p gs -> Spacelike_pass.record_need gs p);
+  let lowering=Qec_lowering.lowering_of ~layout in
+  Printf.printf "Lowering with %s\n%!" (Qec_lowering.describe ?layout lowering);
+  let lowered=Qec_lowering.compile_with lowering ?layout code input in
+  (* --requires: each gadget spec's precondition, carried into the .qec (Qec_requires) before
+     the spacelike rewrite, whose trips inherit it *)
+  let lowered=if not !carry_requires then lowered else begin
+    let file,n=Qec_requires.attach ~fixed:(fun g -> Option.value ~default:[] (List.assoc_opt g report.specialized_calls)) ~source:source_before lowered.Rules1.file in
+    Printf.eprintf "Carried requires: %d gadgets
+%!" n;
+    {lowered with Rules1.file=file} end in
+  let lowered={lowered with Rules1.file=Spacelike_pass.apply lowered.Rules1.file} in
   if lowered.Rules1.refusals<>[] then
     failwith (String.concat "\n" (List.map (fun (name,reason) -> name ^ ": " ^ reason)
       lowered.refusals));
+  (match lowering with
+   | Qec_lowering.Chain ->
+       let made = List.filter (fun (_, r) -> !r > 0) Lower_fuse.counts in
+       if made <> [] then Printf.eprintf "Fused (verified chain): %s\n%!"
+         (String.concat ", " (List.map (fun (k, r) -> Printf.sprintf "%s %d" k !r) made))
+   | Qec_lowering.R1 _ ->
+  if !Rules1.fuse_ccz_enabled then
+    Printf.eprintf "Fused CCZ-state Toffolis: %d\n%!" !Rules1.fused_ccz_count;
+  if !Rules1.fuse_toffoli_enabled then
+    Printf.eprintf "Fused Toffolis (target coupled in X, no Hadamard): %d\n%!" !Rules1.fused_toffoli_count;
+  if !Rules1.fuse_fanout_enabled then
+    Printf.eprintf "Fused fan-out loops: %d\n%!" !Rules1.fused_fanout_count;
+  if !Rules1.fuse_cx_enabled || !Rules1.fuse_cz_enabled then
+    Printf.eprintf "Fused lattice-surgery blocks: CX %d, CZ %d (unproved symbolic operand separations kept as obligations: %d)\n%!"
+      !Rules1.fused_cx_count !Rules1.fused_cz_count !Rules1.fused_cx_obligations;
+  if !Rules1.fuse_cx_pair_enabled then
+    Printf.eprintf "Fused CX pairs (one control, fan-out): %d
+%!" !Rules1.fused_cx_pair_count;
+  if !Rules1.fuse_hcxh_enabled then
+    Printf.eprintf "H.CX.H fused as one CZ: %d
+%!" !Rules1.fused_hcxh_count;
+  if !Rules1.reset_read_enabled then
+    Printf.eprintf "Hadamard readouts as X read and reset: %d (guard bodies after the reset naming a wire not proved distinct: %d)
+%!"
+      !Rules1.reset_read_count !Rules1.reset_read_obligations);
   if Qec_ast.drops_lost lowered.drops<>0 || lowered.drops.anc_unprepared<>0 then
     failwith ("incomplete lowering: " ^ Qec_ast.drops_report lowered.drops);
   if lowered.unresolved<>[] then
@@ -148,6 +209,8 @@ let () = try
     !Code_layout.unreadable;
   Printf.eprintf "%s%!" (Buffer.contents notes);
   let contents=Qec_print.render lowered.file in
+  Option.iter(fun path -> let oc=open_out_bin path in output_string oc contents; close_out oc)
+    (Sys.getenv_opt "FORMALRV_QEC_DUMP");
   ignore(Qec_text_input.parse contents);
   Option.iter(fun(path,before)->if Artifact_io.read_file path<>before then
     failwith "code layout changed during compilation") layout_before;

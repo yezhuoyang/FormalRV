@@ -9,14 +9,15 @@ let crossed =
 
 let compile text = Rules1.compile (Code.of_name "surface" 1) (Qppm_parse.parse_file text)
 
-let refusal name text =
-  match compile text with
-  | _ -> failwith ("accepted ambiguous loop record order: " ^ name)
-  | exception Rules1.Refuse1 reason ->
-      let needle = "iteration-before-body" in
-      let rec contains i = i + String.length needle <= String.length reason &&
-        (String.sub reason i (String.length needle) = needle || contains (i + 1)) in
-      if not (contains 0) then failwith ("unexpected refusal: " ^ reason)
+(* A read whose latest write is not static names its cell of the source record register,
+   which every write of the register stores. *)
+let reads_cell index file =
+  List.exists (fun (r, i) -> r = Qppm_ast.C && Gexpr.pp (Qec_print.fold_pr i) = index)
+    (Qec_ast.file_source_reads file)
+
+let register_read name index text =
+  if not (reads_cell index (compile text).file) then
+    failwith ("ambiguous loop record order is not read from the source record register: " ^ name)
 
 let loop reg destination read = Printf.sprintf
   "code surface d=1\nprogram[q: 2, c: 8]:\n\
@@ -37,16 +38,16 @@ let check_selection name expected text =
   | _ -> failwith ("incorrect loop last writer: " ^ name)
 
 let controls () =
-  refusal "crossed loop output" crossed;
-  refusal "symbolic escaping read" ("params j\n" ^ loop "c" "i+1" "j");
-  refusal "callee loop output"
+  register_read "crossed loop output" "1" crossed;
+  register_read "symbolic escaping read" "j" ("params j\n" ^ loop "c" "i+1" "j");
+  register_read "callee loop output" "1"
     "code surface d=1\ngadget write(k):\n  for 0 <= i < 2:\n    measure Z data[0] -> c[i+k]\n    measure Z data[1] -> c[i+k+1]\nprogram[q: 2, c: 3]:\n  write(0)\n  when c[1]:\n    frame X data[0]\n";
   check_selection "same-trip last writer" (Gexpr.Lit 6, Lit 8) (loop "c" "i" "1");
   check_selection "disjoint iteration ranges" (Gexpr.Lit 4, Lit 6) (loop "c" "i+4" "1");
   check_selection "separate source registers" (Gexpr.Lit 4, Lit 6) (loop "m" "i+1" "1");
   check_selection "one trip has no cross-iteration overwrite" (Gexpr.Lit 2, Lit 4)
     "code surface d=1\nprogram[q: 2, c: 2]:\n  for 0 <= i < 1:\n    measure Z data[0] -> c[i]\n    measure Z data[1] -> c[i+1]\n  when c[1]:\n    frame X data[0]\n";
-  print_endline "loop record order: 3 ambiguity refusals and 4 exact latest-writer controls passed"
+  print_endline "loop record order: 3 register reads and 4 exact latest-writer controls passed"
 
 let () =
   match Array.to_list Sys.argv with

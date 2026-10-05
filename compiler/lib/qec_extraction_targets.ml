@@ -17,7 +17,7 @@ let resolve ~data_family ~last_name ~last_parents = function
 
 let direct_factor address i =
   {lfam=address.fam;patch=Gexpr.Add(address.blk,Gexpr.Lit i);logical=address.log;
-   lkind=Qppm_ast.Z;bound_depth=0}
+   lkind=Qppm_ast.Z;bound_depth=0;lsel=None}
 
 let targets = function
   | Parents parents -> parents

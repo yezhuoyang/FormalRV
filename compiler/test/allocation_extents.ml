@@ -91,10 +91,10 @@ let () =
   ignore(Rules2.lower guarded (Guard([SelBits(CRec,one 0,0)],Stmt(Alloc(APhys,one 0)))));
   check "conditional allocation extent cannot escape" (refused_lookup guarded (one 0));
   let parent : lfactor={lfam="LogicData";patch=Lit 0;logical=Lit 0;
-    lkind=Qppm_ast.Z;bound_depth=0} in
+    lkind=Qppm_ast.Z;bound_depth=0; lsel = None} in
   let descriptor : merged_blk={mty="canonical-product";mname="seam";
     manc=one 0;mcheck_anc=band (Lit 10) (Lit 12);mout=band (Lit 0) (Lit 2);
-    mcommuting=true} in
+    mcommuting=true;mfan=None} in
   let merge desc =
     let c=Rules2.ctx2_of code in
     ignore(Rules2.lower c (seq_all[Stmt(Alloc(APhys,one 0));

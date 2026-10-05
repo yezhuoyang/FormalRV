@@ -22,20 +22,20 @@ let controls () =
   let band = {lo=Var "a"; hi=Add (Var "a", Lit 2)} in
   let factor depth : lfactor =
     {lfam="LogicalAncilla"; patch=Var "p"; logical=Lit 0;
-     lkind=Qppm_ast.Z; bound_depth=depth} in
+     lkind=Qppm_ast.Z; bound_depth=depth; lsel = None} in
   let factors = [factor 0;factor 1;factor 2;factor 3] in
   let selectors = [SelBits (CRec,band,0);SelBits (CRec,band,2);
     SelBits (CSyn,band,1);SelBits (CSyn,band,3);SelSeam] in
   let merged = {mty="m";mname="block";manc=band;mcheck_anc=band;mout=band;
-    mcommuting=true} in
+    mcommuting=true;mfan=None} in
   let extraction = {eblk={fam="block";blk=Lit 0;log=Lit 0};edst=band;
     eblocks=4;eanc=Some band;eparents=Some factors; ephase = None} in
   let rotation = PpmRot {rneg=true;rcommuting=true;raxis=factors;rexp=Var "e";
     rmagic=Var "m";ranc=band;rbits=band;rrounds=Lit 3} in
   let statements = [Alloc (APhys,band);Alloc (ALogical,band);PrepPlus band;
-    PrepState (PSYPlus,band);Magic (MTState,Lit 1,Some band);
+    PrepState (PSYPlus,PFresh band);Magic (MTState,Lit 1,Some band);
     Magic (MCczState,Lit 1,None);MergeOp (factors,Some merged);MergeOp (factors,None);
-    CondMerge (selectors,factors,List.rev factors);MergeBatch [factors;List.rev factors];
+    CondMerge (selectors,factors,List.rev factors);MergeBatch ([factors;List.rev factors], None);
     Extract (Lit 3,Some extraction);Extract (Lit 1,None);
     Decode (Lit 3,Some (CSyn,band));Decode (Lit 3,Some (CRec,band));Decode (Lit 3,None);
     Split (Some {sblk="block";yields=factors});Split None;Frame factors;

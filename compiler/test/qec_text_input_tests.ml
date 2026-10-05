@@ -4,7 +4,7 @@ open Gexpr
 
 let source code =
   let b={lo=Lit 0;hi=Lit(Code.check_count code)} in
-  let parent={lfam="Q";patch=Lit 0;logical=Lit 0;lkind=Qppm_ast.Z;bound_depth=0} in
+  let parent={lfam="Q";patch=Lit 0;logical=Lit 0;lkind=Qppm_ast.Z;bound_depth=0; lsel = None} in
   let body=seq_all [Stmt(Extract(Lit 1,Some {eblk={fam="Q";blk=Lit 0;log=Lit 0};
     edst=b;eblocks=1;eanc=Some b;eparents=Some[parent]; ephase = None}));Stmt(Decode(Lit 1,Some(CSyn,b)))] in
   {params=[];witness=[];codes=[code];merged_decls=[];gadgets=[];
@@ -52,7 +52,7 @@ let () =
     "codes:\n";
     replace "program[" "gadget orphan[" text;
     text ^ "resource { extracts: 0 }\n"];
-  let g={gname="round";gformals=input.prog_formals;gbody=input.body;gtotals=input.ftotals} in
+  let g={grequires=[];gname="round";gformals=input.prog_formals;gbody=input.body;gtotals=input.ftotals} in
   let composite={input with params=["n"];witness=["n",2];gadgets=[g];
     body=ForRange("i",Lit 0,Var "n",Call("round",[Var "Q"]))} in
   let parsed=Qec_text_input.parse(Qec_print.render composite) in
@@ -61,7 +61,7 @@ let () =
 
 let () =
   let input=source (Code.rotated_surface 3) in
-  let axis k={lfam="Q";patch=Lit 0;logical=Lit 0;lkind=k;bound_depth=0} in
+  let axis k={lfam="Q";patch=Lit 0;logical=Lit 0;lkind=k;bound_depth=0; lsel = None} in
   let read rg lo hi=SelBits(rg,{lo;hi},0) in
   let groups=[read CRec (Lit 0) (Lit 2);read CRec (Lit 1) (Lit 2);
     read CSyn (Lit 0) (Var "n");read CRec (Lit 3) (Lit 3)] in

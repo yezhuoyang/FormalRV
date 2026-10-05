@@ -42,7 +42,9 @@ let retry ?(pause = Unix.sleepf) operation =
         attempt (remaining-1) (delay*.2.) in
   attempt 5 0.02
 
+(* A program stage may be a source folder (Program_source): its text is the listed members joined. *)
 let read_file path = retry (fun () ->
+  if Program_source.is_stage path && Program_source.is_folder path then Program_source.join path else
   let channel = open_in_bin path in
   Fun.protect ~finally:(fun () -> close_in_noerr channel) (fun () ->
     really_input_string channel (in_channel_length channel)))
@@ -69,13 +71,52 @@ let prepare_temp ?pause target contents =
     path
   with error -> remove_temp path; raise error
 
+(* A program stage that is a source folder (owner decision 2026-10-01) is rewritten as a folder: the folder is
+   built complete beside the target, then swapped in; the old one is removed only after the swap.  A target
+   that is a single file, or does not exist yet, keeps the single-file form; `scripts/program_sources.py
+   split` turns it into a folder. *)
+let folder_target target = Program_source.is_stage target && Program_source.is_folder target
+
+let fresh_beside target tag =
+  let rec pick k =
+    let candidate = Printf.sprintf "%s.%s-%d-%d" target tag (Unix.getpid ()) k in
+    if Sys.file_exists candidate then pick (k + 1) else candidate in
+  pick 0
+
+let prepare_folder target contents =
+  let staged = fresh_beside target "qppmc-folder" in
+  (try Program_source.write_folder ~stage:target staged (program_contents target contents)
+   with error -> Program_source.remove_tree staged; raise error);
+  staged
+
+let swap_in ?(rename = Unix.rename) staged target =
+  if Sys.file_exists target then begin
+    let old = fresh_beside target "qppmc-old" in
+    rename target old;
+    (try rename staged target with error -> rename old target; raise error);
+    Program_source.remove_tree old
+  end else rename staged target
+
 let write_file target contents =
+  if folder_target target then begin
+    let staged = prepare_folder target contents in
+    Fun.protect ~finally:(fun () -> if Sys.file_exists staged then Program_source.remove_tree staged)
+      (fun () -> retry (fun () -> swap_in staged target))
+  end else
   let temporary = prepare_temp target contents in
   Fun.protect ~finally:(fun () -> remove_temp temporary) (fun () ->
     retry (fun () -> Unix.rename temporary target))
 
 let replace_if_unchanged ?(rename = Unix.rename) ?(pause = Unix.sleepf)
     ~source_path ~source_before ~target_path ~target_before ~contents () =
+  if folder_target target_path then begin
+    let staged = prepare_folder target_path contents in
+    Fun.protect ~finally:(fun () -> if Sys.file_exists staged then Program_source.remove_tree staged)
+      (fun () -> retry ~pause (fun () ->
+        if read_file source_path <> source_before then raise (Changed "source");
+        if read_optional target_path <> target_before then raise (Changed "target");
+        swap_in ~rename staged target_path))
+  end else
   let temporary = prepare_temp ~pause target_path contents in
   Fun.protect ~finally:(fun () -> remove_temp temporary) (fun () ->
     retry ~pause (fun () ->

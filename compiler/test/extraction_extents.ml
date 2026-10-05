@@ -16,7 +16,7 @@ let () =
   check "short syndrome band refused" (rejected {site with edst=b 10 5});
   check "oversized syndrome band refused" (rejected {site with edst=b 10 7});
   let parent : lfactor={lfam="LogicData";patch=Lit 0;logical=Lit 0;
-    lkind=Qppm_ast.Z;bound_depth=0} in
+    lkind=Qppm_ast.Z;bound_depth=0; lsel = None} in
   check "aliased parents require one check set"
     (not(rejected {site with eparents=Some[parent;parent];eblocks=2}));
   check "distinct parents require two check sets"

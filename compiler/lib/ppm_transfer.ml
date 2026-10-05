@@ -15,7 +15,7 @@ let validate ~records ~qubits ~source ~destination ~record_base =
 
 let move_and_reset ~qubits ~source ~destination ~record_base =
   validate ~records:3 ~qubits ~source ~destination ~record_base;
-  let factor kind wire = {reg=Q;kind;qubit=Lit wire} in
+  let factor kind wire = {reg=Q;kind;qubit=Lit wire;sel=None} in
   let record offset = {creg=C;cidx=Lit(checked_add record_base offset)} in
   let frame offset kind wire = Cond(record offset,FrameP[factor kind wire]) in
   seq_all [
@@ -39,7 +39,7 @@ let record_at record offset = match record with
    The source is retained: this is the isometry |b> -> |b,b>, not two independent
    copies of an unknown quantum state. *)
 let split_z_at ~source ~destination ~record =
-  let factor kind wire = {reg=Q;kind;qubit=wire} in
+  let factor kind wire = {reg=Q;kind;qubit=wire;sel=None} in
   let record offset = record_at record offset in
   seq_all [
     MeasP([factor X destination],record 0);
@@ -51,7 +51,7 @@ let split_z_at ~source ~destination ~record =
    kickback from operations diagonal on the destination. The destination is
    retained in the encoded |+> state, not physically released. *)
 let erase_z_branch_at ~source ~destination ~record =
-  let factor kind wire = {reg=Q;kind;qubit=wire} in
+  let factor kind wire = {reg=Q;kind;qubit=wire;sel=None} in
   let record = record_at record 0 in
   seq_all [
     MeasP([factor X destination],record);

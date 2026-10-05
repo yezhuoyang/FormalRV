@@ -451,7 +451,7 @@ let check_wf (b : block) : wf_report =
   (* ★★★ (5) **THE LOGICALS PAIR — A LIST OF LOGICALS IS NOT A BASIS.** [2026-09-04]
      `X̄ᵢ` must ANTICOMMUTE with `Z̄ᵢ` and COMMUTE with `Z̄ⱼ` for `j <> i` — the
      symplectic form must be the IDENTITY.  `LP2` shipped with the ALL-ZERO
-     matrix, `check_wf` accepted it, and `50_Shor_LP2.qec` shipped a `codes:`
+     matrix, `check_wf` accepted it, and `Shor_LP2.qec` shipped a `codes:`
      block with no faithful reading as two independent qubits.  ⚠ GUARDED ON (4). *)
   if List.length b.log_x = b.k && List.length b.log_z = b.k then begin
     let same_axis label ops =

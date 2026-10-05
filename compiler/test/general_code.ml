@@ -139,7 +139,7 @@ let () =
    | _ -> fail "the CSS encoder accepted a non-CSS code"
    | exception Invalid_argument m -> check "CSS encoder refusal names the shape" (contains m "uniform"));
   let ctx = Rules2.ctx2_of yy_code in
-  let factor : Qec_ast.lfactor = { lfam = "LogicData"; patch = Lit 0; logical = Lit 0; lkind = Qppm_ast.Z; bound_depth = 0 } in
+  let factor : Qec_ast.lfactor = { lfam = "LogicData"; patch = Lit 0; logical = Lit 0; lkind = Qppm_ast.Z; bound_depth = 0; lsel = None } in
   (match Rules2.lower ctx (Qec_ast.Stmt (Qec_ast.MeasLogical (factor, { Qec_ast.lo = Lit 0; hi = Lit 1 }))) with
    | _ -> fail "a transversal readout of a mixed representative was accepted"
    | exception Rules2.Refuse2 m -> check "readout refusal names the representative" (contains m "X[0]Z[1]"));

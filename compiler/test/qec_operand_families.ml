@@ -5,7 +5,7 @@ open Gexpr
 let check label ok = if not ok then failwith ("QEC operand families: " ^ label)
 let code=Code.five_qubit
 let family name=FFam(code.Code.name,Lit 1,name)
-let factor name={lfam=name;patch=Lit 0;logical=Lit 0;lkind=Qppm_ast.Z;bound_depth=0}
+let factor name={lfam=name;patch=Lit 0;logical=Lit 0;lkind=Qppm_ast.Z;bound_depth=0; lsel = None}
 let totals={t_bits=Lit 0;t_anc=Lit 0;t_qubits=Lit 1}
 let source name={params=[];witness=[];codes=[code];merged_decls=[];gadgets=[];
   prog_formals=[family "LogicData"];prog_q=Some(Lit 1);prog_c=Some(Lit 0);
@@ -29,13 +29,13 @@ let () =
   refuse "unknown operand" bad;
   refuse "hidden loop operand" {bad with body=ForRange("i",Lit 0,Lit 0,bad.body)};
   refuse "hidden guard operand" {bad with body=Guard([],bad.body)};
-  let unused={gname="unused";gformals=[];gtotals=totals;gbody=bad.body} in
+  let unused={grequires=[];gname="unused";gformals=[];gtotals=totals;gbody=bad.body} in
   refuse "unused gadget operand" {(source "LogicData") with gadgets=[unused]};
   let band={lo=Lit 0;hi=Lit 1} and f=factor "Typo" in
   let extraction={eblk={fam="LogicData";blk=Lit 0;log=Lit 0};eblocks=1;
     eanc=Some band;edst=band;eparents=Some[f]; ephase = None} in
   let payloads=[MergeOp([f],None);Frame[f];CondFrame([],[f]);CondMerge([],[f],[]);
-    CondMerge([],[],[f]);MergeBatch[[f]];Extract(Lit 1,Some extraction);
+    CondMerge([],[],[f]);MergeBatch ([[f]], None);Extract(Lit 1,Some extraction);
     Split(Some{sblk="seam";yields=[f]});MeasLogical(f,band);
     PpmRot{rneg=false;rcommuting=true;raxis=[f];rexp=Lit 1;rmagic=Lit 1;
       ranc=band;rbits=band;rrounds=Lit 1}] in

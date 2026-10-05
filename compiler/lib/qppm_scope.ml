@@ -21,6 +21,7 @@ let expressions = function
   | Embed (e,_) -> [e]
   | Call (_,args,mp) -> args @ (match mp with MapId -> [] | MapShift e -> [e])
   | MeasP (fs,s) -> s.cidx :: List.map (fun f -> f.qubit) fs
+  | ParityC (_,n,_,_,dst) -> [n; dst.cidx]
   | Meas (q,c) -> [q;c]
   | PrepMagic (_,e) -> [e]
   | PpmRot r -> [r.pexp;r.pmagic;r.anc_lo;r.anc_hi;r.c_lo;r.c_hi] @
@@ -39,6 +40,11 @@ let rec free bound p =
       expr bound lo @ expr bound hi @ free (v :: bound) b
   | ForRangeDown (v,hi,b) -> expr bound hi @ free (v :: bound) b
   | Cond (_,b) | Embed (_,b) -> free bound b
+  | ParityC (v,_,src,p,_) ->
+      let inner = v :: bound in
+      expr inner src.cidx @ (match p with
+        | PIsZero e | PNonzero e -> expr inner e
+        | PTestBit (a,b) -> expr inner a @ expr inner b)
   | _ -> []
 
 let rec body scope = function
@@ -47,6 +53,7 @@ let rec body scope = function
   | App (a,b) | Ite (_,a,b) ->
       (match body scope a with Some _ as failure -> failure | None -> body scope b)
   | Cond (_,b) | Embed (_,b) -> body scope b
+  | ParityC (v,_,_,_,_) -> if List.mem v scope then Some v else None
   | _ -> None
 
 let check f =

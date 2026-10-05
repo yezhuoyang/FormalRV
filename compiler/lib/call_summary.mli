@@ -9,6 +9,8 @@ type t
     Violations raise [Refused] before a summary can be instantiated. *)
 val create : signature -> Resource_frame.t -> t
 val formals : t -> string list
+(** The source formals alone, in order: what a call's actual arguments bind. *)
+val parameters : t -> string list
 val widths : t -> Resource_frame.t
 val declaration : code:string -> data_blocks:Gexpr.idx -> logical_blocks:Gexpr.idx ->
   t -> Qec_ast.formal list

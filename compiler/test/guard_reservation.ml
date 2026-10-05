@@ -17,6 +17,8 @@ let file name : Qec_ast.qec_file =
 
 let allocations (file : Sys_ast.sys_file) =
   let rec walk env = function
+    | Sys_ast.Case(sel,arms) -> (match List.assoc_opt (idx_eval (fun v -> List.assoc v env) sel) arms with
+      | Some b -> walk env b | None -> [])
     | Sys_ast.Skip -> []
     | Sys_ast.Op {kind=RequestAncilla n;sites;_} ->
         Resource_schedule.keys env (idx_eval (fun v -> List.assoc v env) n) sites

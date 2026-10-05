@@ -244,8 +244,29 @@ let split_factors (s : string) : string list =
   let out = if Buffer.length buf > 0 then Buffer.contents buf :: !out else !out in
   List.rev_map trim out |> List.filter (fun x -> x <> "")
 
-let parse_factor (s : string) : pfactor =
+let parse_slot (s : string) : csite =
   let t = trim s in
+  if starts_with "c[" t && ends_with "]" t then
+    { cidx = parse_expr (drop_r 1 (drop 2 t)); creg = C }
+  else if starts_with "m[" t && ends_with "]" t then
+    { cidx = parse_expr (drop_r 1 (drop 2 t)); creg = M }
+  else fail "expected `c[e]` or `m[e]`, got `%s`" t
+
+
+let rec parse_factor (s : string) : pfactor =
+  (* Scratch: a top-level `^m[e]` / `^c[e]` suffix selects the factor by that record
+     (docs/design/SELECTIVE_MEASUREMENT_AND_JOINT_SURGERY.md, addition A). *)
+  let t0 = trim s in
+  let depth = ref 0 and cut = ref (-1) in
+  String.iteri (fun i ch ->
+    if ch = '[' || ch = '(' then incr depth
+    else if ch = ']' || ch = ')' then decr depth
+    else if ch = '^' && !depth = 0 && !cut < 0 then cut := i) t0;
+  if !cut >= 0 then
+    let f = parse_factor (String.sub t0 0 !cut) in
+    { f with sel = Some (parse_slot (String.sub t0 (!cut + 1) (String.length t0 - !cut - 1))) }
+  else
+  let t = t0 in
   if t = "" then fail "empty Pauli factor";
   let kind =
     match t.[0] with
@@ -259,18 +280,18 @@ let parse_factor (s : string) : pfactor =
      keeps parsing.  Same treatment `ancilla[e]`/`anc[e]` gets below: the standard
      name is available to new sources, and the user's own programs are not rewritten. *)
   if starts_with "data[" body && ends_with "]" body then
-    { qubit = parse_expr (drop_r 1 (drop 5 body)); kind; reg = Q }
+    { qubit = parse_expr (drop_r 1 (drop 5 body)); kind; reg = Q; sel = None }
   else if starts_with "q[" body && ends_with "]" body then
-    { qubit = parse_expr (drop_r 1 (drop 2 body)); kind; reg = Q }
+    { qubit = parse_expr (drop_r 1 (drop 2 body)); kind; reg = Q; sel = None }
   (* ★ `ancilla[e]` IS THE SPELLING; `anc[e]` is accepted so the shipped `.qppm`
      corpus keeps parsing.  Owner: *"Please use ancilla directly, not anc!"* - the
      rule reaches the source layer too, and the way to apply it to files the USER
      owns is to accept the preferred spelling, not to rewrite their programs.
      ⚠ LONGEST FIRST: `"ancilla["` also starts with `"anc"`. *)
   else if starts_with "ancilla[" body && ends_with "]" body then
-    { qubit = parse_expr (drop_r 1 (drop 8 body)); kind; reg = Anc }
+    { qubit = parse_expr (drop_r 1 (drop 8 body)); kind; reg = Anc; sel = None }
   else if starts_with "anc[" body && ends_with "]" body then
-    { qubit = parse_expr (drop_r 1 (drop 4 body)); kind; reg = Anc }
+    { qubit = parse_expr (drop_r 1 (drop 4 body)); kind; reg = Anc; sel = None }
   else
     fail
       "expected `%s data[index]` or `%s ancilla[index]` in `%s` (the bare `%s[index]` \
@@ -280,14 +301,6 @@ let parse_factor (s : string) : pfactor =
 let parse_pauli (s : string) : pfactor list = List.map parse_factor (split_factors s)
 
 (* ── §4.  Classical slots. ────────────────────────────────────────────────── *)
-
-let parse_slot (s : string) : csite =
-  let t = trim s in
-  if starts_with "c[" t && ends_with "]" t then
-    { cidx = parse_expr (drop_r 1 (drop 2 t)); creg = C }
-  else if starts_with "m[" t && ends_with "]" t then
-    { cidx = parse_expr (drop_r 1 (drop 2 t)); creg = M }
-  else fail "expected `c[e]` or `m[e]`, got `%s`" t
 
 (* ── §5.  Layout.  `#` to end of line is a comment; indent is significant. ── *)
 
@@ -390,6 +403,29 @@ let rec parse_stmt (l : line) (rest : line list) : ast * line list =
         in
         (PrepMagic (species, e), rest)
     | _ -> fail "line %d: expected `prepare |T> -> ancilla[e]`" ln)
+  (* Record parity: `parity m[d] <- ⊕ i < n . (c[e] ∧ P)`. *)
+  else if starts_with "parity " t then (
+    let bad why = fail "line %d: expected `parity m[d] <- XOR i < n . (c[e] AND P)` (%s), got `%s`" ln why t in
+    match split_top_str "<-" (drop 7 t) with
+    | [ dst; rhs ] ->
+        let rhs = trim rhs in
+        if not (starts_with "⊕" rhs) then bad "no XOR";
+        (match split_top_str " . " (drop 3 rhs) with
+         | [ range; term ] ->
+             let v, n = match split_top_str "<" range with
+               | [ v; n ] -> (trim v, parse_expr (trim n))
+               | _ -> bad "bad range" in
+             let term = trim term in
+             let term = if starts_with "(" term && ends_with ")" term
+               then trim (drop_r 1 (drop 1 term)) else term in
+             (match split_top_str "∧" term with
+              | [ src; mask ] ->
+                  let pred, neg = parse_pred (trim mask) in
+                  if neg then fail "line %d: a record-parity mask must be a positive predicate" ln;
+                  (ParityC (v, n, parse_slot (trim src), pred, parse_slot (trim dst)), rest)
+              | _ -> bad "no AND")
+         | _ -> bad "no dot")
+    | _ -> bad "no arrow")
   else if starts_with "when " t && ends_with ":" t then (
     let sel = parse_slot (drop_r 1 (drop 5 t)) in
     let body, rest' = parse_block l.ind rest in
@@ -649,8 +685,8 @@ let parse_file (src : string) : qppm_file =
   let ls = ref (layout src) in
   let f = ref empty_file in
   let continue_ = ref true in
-  (* [!] A HEADER LINE MAY WRAP, AND THE WRAP IS INDENTED.  `20_Grover.qppm:18`
-     continues a `define` with `  * (grvCos(n))^...`, and `50_Shor.qppm:28` continues
+  (* [!] A HEADER LINE MAY WRAP, AND THE WRAP IS INDENTED.  `Grover.qppm:18`
+     continues a `define` with `  * (grvCos(n))^...`, and `Shor.qppm:28` continues
      one with a leading conjunction.  `prog.ml`'s `header_tables` tracks exactly this
      with an `in_def` flag; without it the strict arm at the bottom of this loop
      refuses 5 shipped artifacts.  Set by every header form, cleared by every block. *)
@@ -825,6 +861,11 @@ let parse_file (src : string) : qppm_file =
         (* `arrays` is a header table like `amps`/`define`: read and not carried,
            because the .qec layer has no image for a source-level array. *)
         else if starts_with "arrays" t then (in_hdr := true; ls := tl)
+        (* `noise …` — THE GLOBAL NOISE SPECIFICATION of a paper artifact: the logical-error
+           rates and the program's step counts (`noise_count.ml`).  Read by the VERIFIER
+           (`QParamSpecPPM/NoiseSurface.lean`), not by this pass; its indented lines are the
+           header continuation the arm below skips. *)
+        else if starts_with "noise" t then (in_hdr := true; ls := tl)
         (* an INDENTED line reaching the top level while a header is open is that
            header's continuation; every block form consumes its own body. *)
         else if l.ind > 0 && !in_hdr then ls := tl
@@ -842,7 +883,7 @@ let parse_file (src : string) : qppm_file =
                and comment lines, so nothing reaching here is incidental. *)
           fail
             "line %d: unknown top-level line `%s`.  A `.qppm` header is one of `code` \
-             `witness` `machine` `params` `amps` `arrays` `define` `gadget` `program[` `spec`; anything \
+             `witness` `machine` `params` `amps` `arrays` `noise` `define` `gadget` `program[` `spec`; anything \
              else was previously DROPPED IN SILENCE, which compiles the file to a program \
              that is missing whatever this line said."
             l.ln t
@@ -850,6 +891,7 @@ let parse_file (src : string) : qppm_file =
   !f
 
 let parse_path (path : string) : qppm_file =
+  if Program_source.is_folder path then parse_file (Program_source.join path) else
   let ic = open_in_bin path in
   let n = in_channel_length ic in
   let s = really_input_string ic n in

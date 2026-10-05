@@ -14,6 +14,7 @@ let compile_source source =
 let measurements (file : sys_file) =
   let value env e = idx_eval (fun v -> List.assoc v env) e in
   let rec walk env = function
+    | Case(sel,arms) -> (match List.assoc_opt (value env sel) arms with Some b -> walk env b | None -> 0)
     | Skip -> 0
     | Op {kind=Measure _;_} -> 1
     | Op _ -> 0

@@ -13,7 +13,7 @@ let machine = Rules2.machine_of_kvs fields
 let rounds = Var "rounds"
 let width = Mul(rounds,Lit 2)
 let parent : Qec_ast.lfactor = {lfam="LogicData";patch=Lit 0;logical=Lit 0;
-  lkind=Qppm_ast.Z;bound_depth=0}
+  lkind=Qppm_ast.Z;bound_depth=0; lsel = None}
 let source count : Qec_ast.qec_file =
   let band : Qec_ast.band = {lo=Lit 0;hi=width} in
   let extract : Qec_ast.extract_site =

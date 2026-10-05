@@ -22,7 +22,7 @@ let export directory machine_path =
   let selectors=[Qec_ast.SelBits(Qec_ast.CRec,{lo=Lit 0;hi=Var "n"},0);
     Qec_ast.SelBits(Qec_ast.CRec,{lo=Var "base";hi=Add(Var "base",Var "count")},0)] in
   let factor : Qec_ast.lfactor={lfam="LogicData";patch=Lit 0;logical=Lit 0;
-    lkind=Qppm_ast.X;bound_depth=0} in
+    lkind=Qppm_ast.X;bound_depth=0; lsel = None} in
   let source : Qec_ast.qec_file={params=["n";"base";"count"];
     witness=["n",0;"base",3;"count",2];codes=[code];merged_decls=[];gadgets=[];
     prog_formals=[FFam(code.name,Lit 1,"LogicData");FFam(code.name,Lit 0,"LogicalAncilla")];

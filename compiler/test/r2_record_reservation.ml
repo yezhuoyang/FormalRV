@@ -16,9 +16,9 @@ let code : Code.block =
   ; log_z=[Code.uniform Code.PZ ([0])]; phases = [] }
 
 let factor : Qec_ast.lfactor =
-  { lfam="LogicData";patch=Lit 0;logical=Lit 0;lkind=Qppm_ast.Z;bound_depth=0 }
+  { lfam="LogicData";patch=Lit 0;logical=Lit 0;lkind=Qppm_ast.Z;bound_depth=0; lsel = None }
 let source_factor q : Qppm_ast.pfactor =
-  {qubit=q;kind=Qppm_ast.Z;reg=Qppm_ast.Q}
+  {qubit=q;kind=Qppm_ast.Z;reg=Qppm_ast.Q; sel = None }
 let band lo hi : Qec_ast.band = {lo=Lit lo;hi=Lit hi}
 let qseq ps = List.fold_right (fun p rest -> Qec_ast.Seq(p,rest)) ps Qec_ast.Skip
 let canonical ctx q = fst (Rules1.lower_measp ctx [source_factor q]
@@ -34,6 +34,8 @@ let eval env e = idx_eval (fun name -> List.assoc name env) e
 (* Calls are checked separately through the maintained interprocedural SSA walk.
    These local controls inspect the actual generated loop instances. *)
 let rec writes env = function
+  | Case(sel,arms) -> (match List.assoc_opt (eval env sel) arms with
+      | Some b -> writes env b | None -> [])
   | Skip | Call _ -> []
   | Op op -> List.concat_map (fun b -> List.init (eval env b.rlen)
       (fun i -> b.rreg,eval env b.rbase+i)) op.writes
@@ -197,7 +199,7 @@ let () =
 
   let body=Qppm_ast.App(Qppm_ast.Meas(Var "wire",Lit 0),
     Qppm_ast.Cond({Qppm_ast.creg=Qppm_ast.C;cidx=Lit 0},
-      Qppm_ast.FrameP[{Qppm_ast.qubit=Var "wire";kind=Qppm_ast.X;reg=Qppm_ast.Q}])) in
+      Qppm_ast.FrameP[{Qppm_ast.qubit=Var "wire";kind=Qppm_ast.X;reg=Qppm_ast.Q; sel = None }])) in
   let gadget : Qppm_ast.gadget={gname="readWire";gparams=["wire"];gbody=body} in
   let source={Qppm_ast.empty_file with gadgets=[gadget]
     ;prog_qubits=Some(Lit 2);prog_bits=Some(Lit 1)
@@ -212,7 +214,7 @@ let () =
   let single={Qppm_ast.empty_file with prog_qubits=Some(Lit 1);
     prog_bits=Some(Lit 0);prog_body=Some(Qppm_ast.Meas(Lit 0,Lit 0))} in
   let input=(Rules1.compile code single).file in
-  let reader : Qec_ast.gadget={gname="futureRead";
+  let reader : Qec_ast.gadget={grequires=[];gname="futureRead";
     gformals=[Qec_ast.FFam(code.name,Lit 1,"LogicData")];
     gtotals={t_qubits=Lit 1;t_bits=Lit 3;t_anc=Lit 0};
     gbody=future_read} in
@@ -223,7 +225,7 @@ let () =
     (scratch output.body <> [] && List.for_all (fun i -> i <> 2) (scratch output.body));
   let formals=[Qec_ast.FIdx "limit";Qec_ast.FFam(code.name,Lit 1,"LogicData");
     Qec_ast.FIdx Qec_ast.rec_base_formal] in
-  let parametric={Qec_ast.gname="parameterRead";gformals=formals;
+  let parametric={Qec_ast.grequires=[];gname="parameterRead";gformals=formals;
     gtotals={reader.gtotals with t_bits=Add(Var "limit",Lit 1)};
     gbody=Qec_ast.Stmt(Qec_ast.CondFrame
       ([Qec_ast.SelBits(Qec_ast.CRec,{lo=Var "limit";hi=Add(Var "limit",Lit 1)},0)],

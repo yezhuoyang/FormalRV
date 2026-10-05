@@ -92,7 +92,7 @@ let () =
   let c=Rules2.ctx2_of code in
   ignore(Rules2.lower c (seq_all[Stmt(Alloc(ALogical,b 0 0));Stmt(Alloc(APhys,b 10 11))]));
   check "empty logical allocation cannot authorize encoded Y preparation"
-    (match Rules2.lower c (Stmt(PrepState(PSYPlus,b 0 1))) with
+    (match Rules2.lower c (Stmt(PrepState(PSYPlus,PFresh (b 0 1)))) with
       | _ -> false | exception Rules2.Refuse2 _ -> true);
   let c=Rules2.ctx2_of code in
   ignore(Rules2.lower c (Stmt(Alloc(ALogical,b 0 0))));

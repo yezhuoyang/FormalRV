@@ -13,6 +13,7 @@ let rec qcalls = function
   | ForRange (_, _, _, b) | Guard (_, b) -> qcalls b
 
 let rec scalls = function
+  | Sys_ast.Case (_, arms) -> List.concat_map (fun (_, b) -> scalls b) arms
   | Sys_ast.Skip | Op _ -> []
   | Call (name, _, _) -> [name]
   | Seq (a, b) -> scalls a @ scalls b
@@ -25,6 +26,7 @@ let rec qloops = function
   | ForRange (v, lo, hi, b) -> (v, fold lo, fold hi) :: qloops b
 
 let rec sloops = function
+  | Sys_ast.Case (_, arms) -> List.concat_map (fun (_, b) -> sloops b) arms
   | Sys_ast.Skip | Op _ | Call _ -> []
   | Seq (a, b) -> sloops a @ sloops b
   | Guard (_, b) -> sloops b
@@ -37,6 +39,7 @@ let rec qwork = function
   | ForRange (_, _, _, b) | Guard (_, b) -> qwork b
 
 let rec swork = function
+  | Sys_ast.Case (_, arms) -> List.exists (fun (_, b) -> swork b) arms
   | Sys_ast.Skip -> false
   | Op _ | Call _ -> true
   | Seq (a, b) -> swork a || swork b
@@ -49,6 +52,7 @@ let rec qguards = function
   | Guard (_, b) -> 1 + qguards b
 
 let rec sguards = function
+  | Sys_ast.Case (_, arms) -> List.fold_left (fun n (_, b) -> n + sguards b) 0 arms
   | Sys_ast.Skip | Op _ | Call _ -> 0
   | Seq (a, b) -> sguards a + sguards b
   | ForRange (_, _, _, _, b) -> sguards b
@@ -92,11 +96,11 @@ let controls () =
   let source = Qppm_parse.parse_file (String.concat "\n"
     ["code surface d=3"; "gadget leaf(n):";
      "  for 0 <= i < n:"; "    frame Z data[i]";
-     "program[q: 2, c: 1]:"; "  leaf(2) @ id()";
+     "program[q: 2, c: 1]:"; "  leaf(2) @ id()"; "  measure Z data[0] -> c[0]";
      "  when c[0]:"; "    leaf(1) @ id()"; ""]) in
   let q, s = compile Rules2.default_machine [] source in
   check "entry point is present" (Option.is_some source.prog_body);
-  check "two calls survive" (scalls s.body = ["leaf"; "leaf"]);
+  check "two calls survive" (List.filter (( = ) "leaf") (scalls s.body) = ["leaf"; "leaf"]);
   rejects "erased program mutation" (fun () -> check_file q {s with body = Sys_ast.Skip});
   rejects "duplicated program mutation" (fun () ->
     check_file q {s with body = Sys_ast.Seq (s.body, s.body)});
@@ -129,7 +133,7 @@ let controls () =
 let rec sources dir =
   Sys.readdir dir |> Array.to_list |> List.sort compare |> List.concat_map (fun name ->
     let path = Filename.concat dir name in
-    if Sys.is_directory path then sources path
+    if Sys.is_directory path && not (Filename.check_suffix path ".qppm") then sources path
     else if Filename.check_suffix path ".qppm" &&
       Sys.file_exists (Filename.remove_extension path ^ ".machine") then [path] else [])
 

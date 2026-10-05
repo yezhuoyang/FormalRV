@@ -16,6 +16,7 @@ let refuses name f = match f () with
   | _ -> failwith ("accepted " ^ name)
   | exception Rules2.Refuse2 _ -> ()
 let rec abstract_nodes = function
+  | Case(_,arms) -> List.fold_left (fun n (_,b) -> n+abstract_nodes b) 0 arms
   | Op {kind=IdleExtract _;_} -> 1
   | Op _ | Skip | Call _ -> 0
   | Seq(a,b) -> abstract_nodes a+abstract_nodes b

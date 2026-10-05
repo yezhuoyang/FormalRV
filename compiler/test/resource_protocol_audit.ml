@@ -40,7 +40,7 @@ let run ?fault code gates initial =
   List.rev !bits,List.init code.Code.n Fun.id |> List.filter (fun q -> errors.(q))
 
 let factor : Qec_ast.lfactor =
-  {lfam="LogicData";patch=Lit 0;logical=Lit 0;lkind=Qppm_ast.Z;bound_depth=0}
+  {lfam="LogicData";patch=Lit 0;logical=Lit 0;lkind=Qppm_ast.Z;bound_depth=0; lsel = None}
 
 let () =
   let code=Code.steane in
@@ -58,7 +58,7 @@ let () =
   let flips sites=List.length (List.filter (fun q -> List.mem q logical_z) sites) mod 2 in
   check "identical syndromes hide different logical errors" (flips [5;6]<>flips [0]);
   Printf.printf "Steane: one syndrome-ancilla X fault produces X5 X6; its complete syndrome equals X0, but logical-Z parity differs\n";
-  let batch=Qec_ast.Stmt(Qec_ast.MergeBatch [[factor];[{factor with patch=Lit 1}]]) in
+  let batch=Qec_ast.Stmt(Qec_ast.MergeBatch ([[factor];[{factor with patch=Lit 1}]], None)) in
   let source=Qppm_parse.parse_file
     "code steane d=3\nprogram[q: 2, c: 1]:\n  measure Z data[0] -> c[0]\n" in
   let canonical=(Rules1.compile code source).file in

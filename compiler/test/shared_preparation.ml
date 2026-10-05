@@ -13,7 +13,7 @@ let source code : Qec_ast.qec_file =
      FFam(code.Code.name,Lit 1,"LogicalAncilla")];
    prog_q=Some(Lit 0); prog_c=Some(Lit 0); prog_anc=Some(Lit code.Code.n);
    ftotals={t_bits=Lit 0; t_anc=Lit code.Code.n; t_qubits=Lit 0};
-   body=seq_all [Stmt(Alloc(ALogical,block)); Stmt(PrepState(PSYPlus,block))]}
+   body=seq_all [Stmt(Alloc(ALogical,block)); Stmt(PrepState(PSYPlus,PFresh block))]}
 
 let machine routing bandwidth decode = Printf.sprintf
   ("machine { qubits: 32 total, factories: 0 total, max_parallel_gates: 2 total, " ^^
@@ -36,8 +36,16 @@ let specs code routing bandwidth =
   let check_routes=List.fold_left (fun total row ->
     let weight=List.length row.Code.sites in
     total + if routing=2 then 2*weight else weight+1) 0 code.Code.stabs in
-  let encoder_routes=List.fold_left (fun count -> function
-    | Css_prep.Cnot _ -> count+2 | _ -> count) 0 (Css_prep.y_plus code) in
+  (* The encoder is the compiler's choice: the source says only `prepare |Y+>`.
+     Every block qubit lies in a stabilizer of weight >= 2, so any encoder
+     applies a two-qubit gate to each of the n qubits, and every two-qubit gate
+     is routed: at least n routed sites, whatever the circuit. (R2's encoder
+     routes 2 sites per CNOT; the staged compiler routes fan-out corridors.) *)
+  let encoder_routes=code.Code.n in
+  check "every block qubit lies in a stabilizer of weight >= 2"
+    (List.for_all (fun q -> List.exists (fun row ->
+       List.length row.Code.sites >= 2 && List.mem q (Code.support row)) code.Code.stabs)
+     (List.init code.Code.n Fun.id));
   let routing_floor=(Code.rounds code*check_routes+encoder_routes)*1000/routing in
   profile "surfaceRound" ^ profile "surfaceRoundLogicalAncilla" ^ Printf.sprintf
     "spec program:\n  resource { qubits_min: %d total, qubits: 32 total, runtime_min: %d ns, runtime: 1000000 ns }\n"
@@ -56,7 +64,7 @@ let () =
       (not (Rules2.file_has_extract input) && Rules2.file_needs_extraction input);
     let empty = {input with Qec_ast.body=Qec_ast.Skip} in
     check "no unused extraction for an empty program" (not (Rules2.file_needs_extraction empty));
-    let gadget : Qec_ast.gadget = {gname="prepareY";gformals=[];
+    let gadget : Qec_ast.gadget = {grequires=[];gname="prepareY";gformals=[];
       gtotals=input.ftotals;gbody=input.body} in
     check "preparation inside a source gadget is detected"
       (Rules2.file_needs_extraction {empty with gadgets=[gadget]});

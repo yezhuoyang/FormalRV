@@ -13,7 +13,7 @@ let machine = { Rules2.default_machine with reset_ns=3; gate1q_ns=5;
 let source = { Qppm_ast.empty_file with prog_qubits=Some (Lit 1);
   prog_bits=Some (Lit 1); code_decl=Some ("steane",3);
   prog_body=Some (Qppm_ast.MeasP
-    ([{qubit=Lit 0;kind=Qppm_ast.Y;reg=Qppm_ast.Q}],
+    ([{qubit=Lit 0;kind=Qppm_ast.Y;reg=Qppm_ast.Q; sel = None }],
      {cidx=Lit 0;creg=Qppm_ast.C})) }
 let compile_source source =
   let target = (Rules1.compile code source).Rules1.file in
@@ -25,6 +25,8 @@ let compile () = compile_source source
 let value env e = idx_eval (fun v -> List.assoc v env) e
 let materialized (sys : sys_file) =
   let rec walk env shift = function
+    | Case (sel,arms) -> (match List.assoc_opt (value env sel) arms with
+        | Some b -> walk env shift b | None -> [])
     | Skip -> []
     | Op o ->
         let idx e = Lit (value env e) in
@@ -37,7 +39,8 @@ let materialized (sys : sys_file) =
           | k -> k in
         [{kind;at=Lit (shift+value env o.at);sites=List.map site o.sites;
           work=List.map site o.work;consumes=List.map site o.consumes;
-          reads=List.map band o.reads;writes=List.map band o.writes}]
+          reads=List.map band o.reads;writes=List.map band o.writes;
+          stream=Option.map (map_stream idx) o.stream}]
     | Seq (a,b) -> walk env shift a @ walk env shift b
     | Guard _ -> failwith "fixture unexpectedly contains a runtime guard"
     | ForRange (v,lo,hi,period,b) ->
@@ -108,7 +111,7 @@ let check_fixture target sys =
   ops
 
 let check_overlapping_factors () =
-  let factor : Qppm_ast.pfactor = {qubit=Lit 0;kind=Qppm_ast.Y;reg=Qppm_ast.Q} in
+  let factor : Qppm_ast.pfactor = {qubit=Lit 0;kind=Qppm_ast.Y;reg=Qppm_ast.Q; sel = None } in
   let src={source with prog_body=Some (Qppm_ast.MeasP
     ([factor;factor],{cidx=Lit 0;creg=Qppm_ast.C}))} in
   let _,sys=compile_source src in
@@ -123,11 +126,12 @@ let check_scratch_frames () =
   let body=Option.get source.Qppm_ast.prog_body in
   let r1=Rules1.ctx_of_code code in
   let qec,_=Rules1.lower_measp r1
-    [{Qppm_ast.qubit=Lit 0;kind=Qppm_ast.Y;reg=Qppm_ast.Q}]
+    [{Qppm_ast.qubit=Lit 0;kind=Qppm_ast.Y;reg=Qppm_ast.Q; sel = None }]
     {Qppm_ast.cidx=Lit 0;creg=Qppm_ast.C} in
   let r2=Rules2.ctx2_of ~m:machine code in
   let direct=Rules2.lower r2 qec in
   let rec scratch_bases = function
+    | Case(_,arms) -> List.concat_map (fun (_,b) -> scratch_bases b) arms
     | Skip | Call _ -> []
     | Op o -> List.filter_map (fun b -> if b.rreg=CScratch then Some b.rbase else None) o.writes
     | Seq(a,b) -> scratch_bases a @ scratch_bases b
@@ -211,7 +215,7 @@ let () =
      only one parent's duration. Ground both alias and distinct-parent cases. *)
   List.iter (fun right ->
     let factors = List.map (fun q ->
-      {Qppm_ast.qubit=Lit q;kind=Qppm_ast.Z;reg=Qppm_ast.Q}) [0;right] in
+      {Qppm_ast.qubit=Lit q;kind=Qppm_ast.Z;reg=Qppm_ast.Q; sel = None }) [0;right] in
     let joint = {source with prog_qubits=Some (Lit 2);
       prog_body=Some (Qppm_ast.MeasP (factors,{Qppm_ast.cidx=Lit 0;creg=Qppm_ast.C}))} in
     let _, lowered = compile_source joint in

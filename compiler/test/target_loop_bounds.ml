@@ -71,6 +71,7 @@ let () =
       | 7 -> TableMax("table",Mod(a,Lit 5))
       | _ -> Add(a,a) in
   let bounds_checked=ref 0 and substitutions_checked=ref 0 in
+  let random_envelopes () =
   for _=1 to 250 do
     let expression=sample 3 in
     let substituted=subst_idx ["i",Var "x";"x",Var "i"] expression in
@@ -90,6 +91,25 @@ let () =
           incr substitutions_checked
         done done done
     done
-  done;
-  Printf.printf "target loop bounds: %d total-Nat envelopes and %d simultaneous substitutions, including tables and zero division/remainder, passed\n"
+  done in
+  random_envelopes ();
+  (* The opt-in tight division must stay a sound envelope for every divisor,
+     including zero, and must actually divide a binder-free piece count. *)
+  let piece_count = Div (Add (Var "b", Add (Var "g", Var "i")), Var "g") in
+  let loose = bound_over ~v:"i" ~lo:(Lit 0) ~hi:(Lit 3) piece_count in
+  Gexpr.tight_division := true;
+  random_envelopes ();
+  for g = 0 to 5 do for b = 0 to 7 do
+    bound ["g",g;"b",b] 0 3 piece_count
+  done done;
+  (match loose, bound_over ~v:"i" ~lo:(Lit 0) ~hi:(Lit 3) piece_count with
+   | Some loose, Some tight ->
+       let env = ["g",1024;"b",2048] in
+       check "tight division is exact on a binder-free divisor"
+         (eval env tight = (2048 + 1024 + 2) / 1024);
+       check "default division bound is unchanged and looser"
+         (eval env loose = 2048 + 1024 + 2)
+   | _ -> failwith "target loop bounds: piece count needs an envelope");
+  Gexpr.tight_division := false;
+  Printf.printf "target loop bounds: %d total-Nat envelopes (default and tight division) and %d simultaneous substitutions, including tables and zero division/remainder, passed\n"
     !bounds_checked !substitutions_checked

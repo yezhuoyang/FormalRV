@@ -10,7 +10,7 @@ let () =
   let code=match paper.codes with [c] when c=Code.of_name "surface" 27 -> c
     | _ -> failwith "expected the actual distance-27 paper code" in
   let band={lo=Lit 0;hi=Lit(Code.check_count code)} in
-  let parent={lfam="LogicData";patch=Lit 0;logical=Lit 0;lkind=Qppm_ast.Z;bound_depth=0} in
+  let parent={lfam="LogicData";patch=Lit 0;logical=Lit 0;lkind=Qppm_ast.Z;bound_depth=0; lsel = None} in
   let site={eblk={fam="LogicData";blk=Lit 0;log=Lit 0};eblocks=1;edst=band;
     eanc=Some band;eparents=Some[parent]; ephase = None} in
   let source={paper with params=[];witness=[];merged_decls=[];gadgets=[];

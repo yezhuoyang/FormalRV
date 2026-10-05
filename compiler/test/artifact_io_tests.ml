@@ -86,4 +86,28 @@ let () =
       if change_source then check "source change damaged target"
         (Artifact_io.read_file target = "target before\n");
       no_temps ())) [true;false];
-  print_endline "artifact IO: atomic replacement, transient/permanent rename failures, concurrent edits, and temporary cleanup passed"
+  (* A stage that is a source folder stays a folder when rewritten; a single-file stage stays a file. *)
+  let folder_root = Filename.temp_file "formalrv-artifact-folder-" "" in
+  Sys.remove folder_root;
+  Unix.mkdir folder_root 0o700;
+  Fun.protect ~finally:(fun () -> Program_source.remove_tree folder_root) (fun () ->
+    let before = "params n\ngadget g:\n  H q[0]\nspec g:\n  pre true\nprogram:\n  g\n" in
+    let after = "params n\ngadget g:\n  X q[0]\nspec g:\n  pre true\nprogram:\n  g\n" in
+    let target = Filename.concat folder_root "stage.qppm" in
+    Program_source.write_folder target before;
+    check "folder join" (Artifact_io.read_file target = before);
+    Artifact_io.write_file target after;
+    check "rewritten folder stays a folder" (Program_source.is_folder target);
+    check "rewritten folder joins to the new text" (Artifact_io.read_file target = after);
+    check "folder members" (Program_source.members target = ["stage.qppm";"g.qppm";"g.spec.qppm";"main.qppm"]);
+    let source_path = Filename.concat folder_root "source.prog" in
+    write_raw source_path "source\n";
+    Artifact_io.replace_if_unchanged ~pause:(fun _ -> ()) ~source_path ~source_before:"source\n"
+      ~target_path:target ~target_before:(Some after) ~contents:before ();
+    check "guarded replacement of a folder" (Artifact_io.read_file target = before);
+    let single = Filename.concat folder_root "single.qec" in
+    Artifact_io.write_file single "program:\n  skip\n";
+    check "single-file stage stays a file" (not (Program_source.is_folder single));
+    check "no staging leftovers" (List.sort compare (Array.to_list (Sys.readdir folder_root))
+      = ["single.qec";"source.prog";"stage.qppm"]));
+  print_endline "artifact IO: atomic replacement, transient/permanent rename failures, concurrent edits, temporary cleanup and stage folders passed"

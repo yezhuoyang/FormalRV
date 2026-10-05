@@ -26,7 +26,7 @@ let loop_return_controls (source : Qppm_ast.qppm_file) =
     | Some (ForRange (binder, lo, _, body)) -> ForRange (binder, lo, Gexpr.Lit 3, body)
     | _ -> failwith "guarded-loop return control lost its source loop" in
   let frame = Cond ({ cidx = Gexpr.Lit 0; creg = C },
-    FrameP [{ qubit = Gexpr.Lit 0; kind = X; reg = Anc }]) in
+    FrameP [{ qubit = Gexpr.Lit 0; kind = X; reg = Anc; sel = None }]) in
   let file body = { source with params = []; prog_bits = Some (Gexpr.Lit 3);
     prog_body = Some body } in
   let compile body = Rules1.compile (Code.of_name "surface" 1) (file body) in
@@ -52,7 +52,7 @@ let choice_return_controls (source : Qppm_ast.qppm_file) =
   let open Qppm_ast in
   let body = Option.get source.prog_body in
   let compile slot =
-    let tail = FrameP [{ qubit = Gexpr.Lit slot; kind = X; reg = Anc }] in
+    let tail = FrameP [{ qubit = Gexpr.Lit slot; kind = X; reg = Anc; sel = None }] in
     Rules1.compile (Code.of_name "surface" 1)
       { source with prog_body = Some (App (body, tail)) } in
   (match compile 2 with
@@ -86,7 +86,7 @@ let () =
     Lean_export.artifact_with_text ~source_text
       ~namespace:("FormalRV.CompilerExportTests.GuardComposition." ^ name)
       ~source ~target ~qec_text ())
-    ["Nested","15_checked_nested_guard.qppm"; "Loop","16_checked_guarded_loop.qppm"; "Empty","17_checked_empty_guard.qppm"] in
+    ["Nested","checked_nested_guard.qppm"; "Loop","checked_guarded_loop.qppm"; "Empty","checked_empty_guard.qppm"] in
   Artifact_io.write_file output ("import FormalRV.QParamQEC.Syntax\n\n" ^
     String.concat "\n" (List.map (fun text -> String.split_on_char '\n' text
       |> List.filter (fun line -> not (String.starts_with ~prefix:"import " line))
@@ -94,13 +94,13 @@ let () =
   Printf.printf "actual nested, empty and loop guard artifacts exported\n";
   let export_continuation filename namespace output =
     let source_text,source,target = compile (Filename.concat root filename) in
-    if filename = "19_checked_loop_choice_continuation.qppm" then choice_return_controls source;
+    if filename = "checked_loop_choice_continuation.qppm" then choice_return_controls source;
     let qec_text = Qec_print.render target in
     Artifact_io.write_file (Filename.remove_extension output ^ ".qec") qec_text;
     Artifact_io.write_file output (Lean_export.artifact_with_text ~source_text
       ~namespace ~source ~target ~qec_text ());
     Printf.printf "actual continuation artifact exported: %s\n" filename in
-  Option.iter (export_continuation "18_checked_loop_continuation.qppm"
+  Option.iter (export_continuation "checked_loop_continuation.qppm"
     "FormalRV.CompilerExportTests.LoopContinuationFixture") continuation;
-  Option.iter (export_continuation "19_checked_loop_choice_continuation.qppm"
+  Option.iter (export_continuation "checked_loop_choice_continuation.qppm"
     "FormalRV.CompilerExportTests.LoopChoiceContinuationFixture") choice

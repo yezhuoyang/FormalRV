@@ -26,6 +26,7 @@ let rec value env = function
       if b > 32 then refuse "power expansion";
       let rec go n x = if n = 0 then x else go (n-1) (mul x a) in go b 1
   | Arr _ | TableMax _ -> refuse "array expression"
+  | Sum _ | IfLt _ | RecBand _ -> refuse "symbolic sum"
 let unique xs = List.sort_uniq compare xs
 let range lo hi =
   if hi < lo || hi - lo > limit then refuse "range expansion";
@@ -51,7 +52,8 @@ let substitute env o =
     | IdleExtract _ | PpmRotate _ -> refuse "opaque implementation"
     | k -> k in
   {kind; at=e o.at; sites=List.map s o.sites; work=List.map s o.work;
-    consumes=List.map s o.consumes; reads=List.map b o.reads; writes=List.map b o.writes}
+    consumes=List.map s o.consumes; reads=List.map b o.reads; writes=List.map b o.writes;
+    stream=Option.map (map_stream e) o.stream}
 
 (* gates, factories, decoders, classical bits/us, routing qubits/us, preparation qubits/us *)
 type node = { body : prog; duration : int; streams : string list; quantum : string list;
@@ -104,7 +106,7 @@ let read_profiles ?(return_counts=ref []) file =
       | Some name ->
           let fields = fields ^ " " ^ line in
           if not (String.contains line '}') then scan scope fields result rest else
-          let result = if name = "factory" || name = "program" then result else
+          let result = if name = "factory" || name = "factory_ccz" || name = "factory_autoccz" || name = "maintenance" || name = "program" then result else
             let body = match String.index_opt fields '{', String.index_opt fields '}' with
               | Some first, Some last -> String.sub fields (first+1) (last-first-1)
               | _ -> Machine_decl.bad "gadget %s: malformed resource contract" name in
@@ -149,6 +151,8 @@ let primitive hold factory o =
         let input = value [] input in
         if input = 0 then refuse "decoder input transfer must take positive time";
         (add (mul traffic 1000) (input-1)) / input
+    (* Streamed only with a derived input; a decode printed non-streamed is charged its transfer. *)
+    | DecodeSyndrome _ when Sys_ast.streamed_op o -> 0
     | _ -> rate traffic);
   d.(5) <- rate (List.length opens);
   (match o.kind with
@@ -186,7 +190,7 @@ let time body =
     | Seq(a,b)::rest -> scan result (a::b::rest)
     | Guard(_,body)::rest -> scan result (body::rest)
     | Skip::rest -> scan result rest
-    | ForRange _::_ -> refuse "unmaterialized scheduling node" in
+    | (ForRange _ | Case _)::_ -> refuse "unmaterialized scheduling node" in
   scan max_int [body]
 
 type rebase_frame = Visit of prog | JoinSequence | JoinGuard of rec_band list
@@ -383,6 +387,7 @@ let collect ?(profiles=[]) ?(transfers=[]) ?(envelopes=[]) ?(contracts=[])
   let go = collect budget dependencies stack env shift in
   match p with
   | Skip -> []
+  | Case _ -> refuse "case dispatch"
   | Op o ->
       let o = substitute env o in
       [primitive hold factory {o with at=Lit (add shift (value [] o.at))}]
@@ -520,6 +525,7 @@ let response_edges hold nodes =
     | Call _ -> true
     | Seq(a,b) -> opaque a || opaque b
     | Guard(_,body) | ForRange(_,_,_,_,body) -> opaque body
+    | Case(_,arms) -> List.exists (fun (_,b) -> opaque b) arms
     | Skip | Op _ -> false in
   let owners=Hashtbl.create (List.length nodes) in
   List.iteri (fun owner n -> List.iter (fun key ->
@@ -558,7 +564,7 @@ let response_edges hold nodes =
           relative_finish=original_finish-origin;writes;reads} in
         walk rest (event::result)
       | (Skip | Call _)::rest -> walk rest result
-      | ForRange _::_ -> refuse "unmaterialized syndrome response region" in
+      | (ForRange _ | Case _)::_ -> refuse "unmaterialized syndrome response region" in
     outputs @ walk [n.body] []) nodes |> List.concat in
   try Decode_response.infer events with Decode_response.Invalid message -> refuse message
 
@@ -904,7 +910,14 @@ let compact_spine body =
   let rec go depth ancestors layers dependent = function
     | ForRange(binder,lo,hi,period,body) ->
       if depth >= limit then refuse "loop nesting depth";
-      let variables e = System_contracts.variables e in
+      let rec free = function
+        | Var name -> [name] | Lit _ -> []
+        | Add (a,b) | Sub (a,b) | Mul (a,b) | Pow (a,b) | Div (a,b) | Mod (a,b) -> free a @ free b
+        | Arr (_,a) | TableMax (_,a) -> free a
+        | Sum (w,n,b) -> free n @ List.filter (fun x -> x <> w) (free b)
+        | IfLt _ | RecBand _ -> refuse "no index image" in
+      (* A declared step may read tables or sum; without declared steps the header check is as before. *)
+      let variables e = if Sys_ast.declared_steps () then free e else System_contracts.variables e in
       let depends = List.exists (fun name -> List.mem name ancestors)
           (variables lo @ variables hi @ variables period) in
       go (depth+1) (binder::ancestors) ((binder,lo,hi,period)::layers)
@@ -972,6 +985,7 @@ let check_affine_frames ~contracts file binder hi body =
     | Skip -> ()
     | Seq _ -> List.iter (inspect bindings stack) (sequence_leaves p)
     | Guard(bands,child) -> List.iter (band false) bands;inspect bindings stack child
+    | Case _ -> refuse "case dispatch"
     | Op o ->
       ignore(scalar o.at);
       let count,allocates=match o.kind with
@@ -1118,12 +1132,16 @@ let rec loop_has_call inside = function
   | Seq(a,b) -> loop_has_call inside a || loop_has_call inside b
   | ForRange(_,_,_,_,body) -> loop_has_call true body
   | Guard(_,body) -> loop_has_call inside body
+  | Case(_,arms) -> List.exists (fun (_,b) -> loop_has_call inside b) arms
   | Skip | Op _ -> false
 
 let optimize ?(envelopes=[]) ~hold ~mkvs ~factory file =
   let contracts = file.sblock |> List.filter (fun text ->
     String.starts_with ~prefix:"spec " (String.trim text) &&
-    not (String.starts_with ~prefix:"spec factory:" (String.trim text)))
+    not (String.starts_with ~prefix:"spec factory:" (String.trim text)) &&
+    not (String.starts_with ~prefix:"spec factory_ccz:" (String.trim text)) &&
+    not (String.starts_with ~prefix:"spec factory_autoccz:" (String.trim text)) &&
+    not (String.starts_with ~prefix:"spec maintenance:" (String.trim text)))
     |> List.concat_map System_contracts.parse in
   let return_counts = ref [] in
   let profiles = read_profiles ~return_counts file in

@@ -33,6 +33,7 @@ let () =
   let context = Rules2.ctx2_of (Code.rotated_surface 3) in
   let maintenance = Rules2.maintain_block context Sys_ast.RData (Lit 0) (Lit 2) in
   let rec records = function
+    | Sys_ast.Case (_,arms) -> List.concat_map (fun (_,b) -> records b) arms
     | Sys_ast.Skip | Sys_ast.Call _ -> []
     | Sys_ast.Op op -> op.Sys_ast.reads @ op.Sys_ast.writes
     | Sys_ast.Seq (a,b) -> records a @ records b

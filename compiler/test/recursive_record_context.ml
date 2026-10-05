@@ -15,7 +15,7 @@ let rec guarded_selectors = function
   | _ -> []
 
 let rec deliveries = function
-  | Qec_ast.Stmt (Magic (_, _, Some band) | PrepState (_, band)) -> [band]
+  | Qec_ast.Stmt (Magic (_, _, Some band) | PrepState (_, PFresh band)) -> [band]
   | Seq (a, b) -> deliveries a @ deliveries b
   | Guard (_, body) | ForRange (_, _, _, body) -> deliveries body
   | _ -> []
@@ -24,6 +24,16 @@ let refusal name text =
   match compile text with
   | _ -> failwith ("accepted invalid record consumer: " ^ name)
   | exception Rules1.Refuse1 _ -> ()
+
+(* A read whose latest write is not static names its cell of the source record register,
+   which every write of the register stores. *)
+let reads_cell index file =
+  List.exists (fun (r, i) -> r = Qppm_ast.C && Gexpr.pp (Qec_print.fold_pr i) = index)
+    (Qec_ast.file_source_reads file)
+
+let register_read name index text =
+  if not (reads_cell index (compile text).file) then
+    failwith ("an unestablished record consumer is not read from the source record register: " ^ name)
 
 let program upper read = Printf.sprintf
   "code surface d=1\nparams n\nprogram[q: 1, c: 2*n+3]:\n\
@@ -39,10 +49,10 @@ let () =
   (match selectors (compile text).file.body with
    | [band, 0] when fold band.lo = Lit 0 && fold band.hi = Lit 2 -> ()
    | _ -> failwith "first strided writer did not select cRec[0,2) at the caller");
-  refusal "possibly empty producer" (program "n" 1);
-  refusal "unproved second trip" (program "n+1" 3);
-  refusal "nonexistent even slot" (program "n+1" 2);
-  refusal "guarded producer"
+  register_read "possibly empty producer" "1" (program "n" 1);
+  register_read "unproved second trip" "3" (program "n+1" 3);
+  register_read "nonexistent even slot" "2" (program "n+1" 2);
+  register_read "guarded producer" "1"
     "code surface d=1\nparams n\nprogram[q: 1, c: 2*n+3]:\n\
      \x20 measure Z data[0] -> c[0]\n\
      \x20 for 0 <= i < n+1:\n\
@@ -56,7 +66,7 @@ let () =
        when fold inner.lo = Lit 2 && fold inner.hi = Lit 4 &&
             fold outer.lo = Lit 0 && fold outer.hi = Lit 2 -> ()
    | _ -> failwith "guard return lost the imported record or selected the wrong loop writer");
-  refusal "escaped optional loop writer"
+  register_read "escaped optional loop writer" "1"
     (guarded_text ^ "  when c[1]:\n    frame X data[0]\n");
   let channel = open_in_bin Sys.argv.(3) in
   let choice_text = really_input_string channel (in_channel_length channel) in
@@ -78,7 +88,7 @@ let () =
            failwith "choice selected an incorrect writer or lost the imported record"
        done
    | _ -> failwith "choice consumer shape changed");
-  refusal "escaped optional choice writer"
+  register_read "escaped optional choice writer" "1"
     (choice_text ^ "  when c[1]:\n    frame X data[0]\n");
   refusal "unrestored choice preparation"
     (String.concat "\n" (List.filter (fun line -> line <> "  prepare |T> -> ancilla[0]")
@@ -118,11 +128,11 @@ let () =
     let replace_line original replacement = String.concat "\n"
       (List.map (fun line -> if line = original then replacement else line)
         (String.split_on_char '\n' returned_text)) in
-    refusal "possibly empty outer loop"
+    register_read "possibly empty outer loop" "1"
       (replace_line "  for 0 <= i < n + 1:" "  for 0 <= i < n:");
-    refusal "outer-dependent inner footprint"
+    register_read "outer-dependent inner footprint" "1"
       (replace_line "    for 0 <= j < 2:" "    for 0 <= j < i + 1:");
-    refusal "optional nested writer"
+    register_read "optional nested writer" "1"
       (replace_line "      measure Z data[0] -> c[2*j + 1]"
         "      when c[0]:\n        measure Z data[0] -> c[2*j + 1]")
   end;
@@ -144,4 +154,4 @@ let () =
         if not (eval lower <= eval chosen && eval chosen < eval upper) then
           failwith "accepted a false natural range inequality"
       done) bounds) bounds) bounds;
-  print_endline "recursive record context: sequential, guarded, choice and nested caller returns, latest constant-slot writes, ten refusals, and natural-bound controls passed"
+  print_endline "recursive record context: sequential, guarded, choice and nested caller returns, latest constant-slot writes, nine register reads, a port refusal, and natural-bound controls passed"

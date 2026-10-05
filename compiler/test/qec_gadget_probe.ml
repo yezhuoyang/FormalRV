@@ -64,6 +64,7 @@ let () = if Array.length Sys.argv=5 && Sys.argv.(1)="--render-part" then begin
             largest:=(count expression,label)::!largest |> List.sort(fun(a,_)(b,_)->compare b a)
               |> List.filteri(fun i _->i<10) in
           let rec walk=function
+            | Sys_ast.Case(sel,arms)::rest->add "case selector" sel;walk(List.map snd arms@rest)
             | []->()
             | Sys_ast.Skip::rest->walk rest
             | Seq(a,b)::rest->walk(a::b::rest)

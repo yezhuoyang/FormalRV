@@ -28,3 +28,13 @@ val preparation_finish : preparation -> Resource_frame.t
 
 (** Source slot and allocated logical block, in preparation order. CCZ has three. *)
 val preparation_bindings : preparation -> (Gexpr.idx * Gexpr.idx) list
+
+(** Scratch (docs/design/SELECTIVE_MEASUREMENT_AND_JOINT_SURGERY.md, addition B): commuting products
+    measured as one `mergebatch`, each with its own helper, check slice and outcome slice. *)
+type batch
+
+val place_batch : start:Resource_frame.t -> block_name:string -> code:Code.block -> commuting:bool ->
+  Qec_ast.ltarget list -> batch
+val batch_body : batch -> Qec_ast.prog
+val batch_finish : batch -> Resource_frame.t
+val batch_binding : depth:int -> batch -> int -> Qec_ast.csel

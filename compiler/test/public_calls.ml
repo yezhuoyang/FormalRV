@@ -59,13 +59,19 @@ let () =
     | Call(actual,output,time) -> check name (actual=name && time=Lit 77 &&
         List.map (idx_eval env) output=values)
     | _ -> check name false in
+  let preparation=gadget "prepareYReturn" ["prep_abase";"prep_sbase"] Skip in
+  check "preparation signature mismatch is refused" (refuses(fun () -> export
+    [{preparation with gformals=["prep_sbase";"prep_abase"]}] (call "prepareYReturn" [1;2])));
+  expected "prepareYReturn" [preparation] [1;2] [11;22];
+  let plain={preparation with gname="ordinaryPreparation"} in
+  expected "ordinaryPreparation" [plain] [1;2] [1;2];
   expected "child" [ordinary] [1;2;3;4] [31;2;13;24];
   expected "surfaceRound" [extraction] [1;2;3] [1;12;23];
   expected "surfaceRoundLogicalAncilla"
     [{extraction with gname="surfaceRoundLogicalAncilla"}] [1;2;3] [11;12;23];
   match List.rev !failures with
   | [] ->
-    print_endline "public calls: six refusal and three frame-signature controls passed";
+    print_endline "public calls: seven refusal and five frame-signature controls passed";
     (match Array.to_list Sys.argv with
      | [_] -> ()
      | [_;"--export";directory] -> export_arguments directory

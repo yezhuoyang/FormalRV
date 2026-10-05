@@ -24,6 +24,26 @@ let rec quantum = function
   | p -> p
 
 let () =
+  let old_same a b = reg_pretty a.sreg=reg_pretty b.sreg &&
+    fold a.sidx=fold b.sidx && a.shi=b.shi in
+  let x=Var "x" and y=Var "y" in
+  let terms=[Lit 0;Lit 1;x;y;Add(x,Lit 0);Sub(x,y);Add(x,y);Mul(x,y);
+    Div(x,y);Mod(x,y);Pow(x,Lit 2);Arr("t",x);TableMax("t",y)] in
+  let sites=List.concat_map(fun e->List.concat_map(fun reg->
+    [site_at reg e;{(site_at reg e) with shi=Some e};
+     {(site_at reg e) with shi=Some(Add(e,Lit 0))}]) [RData;RAnc;RAncPatch])terms in
+  List.iter(fun a->List.iter(fun b->assert(Routing_ladder.same a b=old_same a b))sites)sites;
+  (* Equal, independently allocated DAGs have billions of represented leaves.
+     Equality and unequal offsets must not expand the common tree prefixes. *)
+  let rec dag depth=if depth=0 then Var "clock" else
+    let child=dag(depth-1) in Add(child,Sub(child,Var "offset")) in
+  with_physical_fold_cache(fun()->
+    let left=dag 32 and right=dag 32 in
+    let a=site_at RData left and b=site_at RData right in
+    assert(Routing_ladder.same a b);
+    assert(not(Routing_ladder.same a (site_at RData (Add(right,Lit 1)))));
+    assert(Routing_ladder.same {a with shi=Some left} {b with shi=Some right});
+    assert(not(Routing_ladder.same {a with shi=Some left} {b with shi=Some(Add(right,Lit 0))})));
   let cases=["two",2,1000,27,29160,27000;
              "three",3,1000,27,16160,13667;
              "ge2021",12,1500,27,5160,2500;
@@ -61,7 +81,7 @@ let () =
     assert(match Routing_ladder.capacity ~qubits_per_us:bandwidth ~latency_ns:latency with
       | Error _ -> true | _ -> false)) [0,1000;1,1000;12,0;max_int,max_int];
   let factor logical lkind : Qec_ast.lfactor =
-    {lfam="LogicData";patch=Lit 0;logical;lkind;bound_depth=0} in
+    {lfam="LogicData";patch=Lit 0;logical;lkind;bound_depth=0; lsel = None} in
   List.iter (fun factors ->
     let context bandwidth=Rules2.ctx2_of ~routing_bandwidth:bandwidth code in
     let before=Rules2.merge_circuit (context 1000) factors in

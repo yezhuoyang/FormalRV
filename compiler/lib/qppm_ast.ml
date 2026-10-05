@@ -25,9 +25,6 @@ type preg = Q | Anc
    names a register the reader cannot find in any artifact is worse than terse. *)
 let preg_pretty = function Q -> "data" | Anc -> "ancilla"
 
-(** One factor of a symbolic Pauli product: `Z q[0]`, `X anc[i]`. *)
-type pfactor = { qubit : gexpr; kind : pkind; reg : preg }
-
 (** A classical site.  `c` is the SOURCE PROGRAM's record register; `m` is PPM's
     own outcome register.  The two are not interchangeable. *)
 type creg = C | M
@@ -35,6 +32,12 @@ type creg = C | M
 let creg_pretty = function C -> "c" | M -> "m"
 
 type csite = { cidx : gexpr; creg : creg }
+
+(** One factor of a symbolic Pauli product: `Z q[0]`, `X anc[i]`. *)
+(* Scratch `sel` (docs/design/SELECTIVE_MEASUREMENT_AND_JOINT_SURGERY.md, addition A): `Z q[e]^m[k]` is
+   present exactly when record m[k] is 1; on one qubit, present factors combine by XOR of their letters. *)
+type pfactor = { qubit : gexpr; kind : pkind; reg : preg; sel : csite option }
+
 
 (** Three species; only two are magic.  ⚠ `YPlus` answers FALSE to `isMagic`
     because |Y+> is a STABILISER state — a Clifford makes one from |0> and no
@@ -70,6 +73,9 @@ type ast =
   | Call of string * gexpr list * map_expr
   (* measurement *)
   | MeasP of pfactor list * csite
+  (* Record parity: write to the last site the XOR over binder < count of
+     (record at the family site AND the mask).  The mask reads no record. *)
+  | ParityC of string * gexpr * csite * gpred * csite
   | Meas of gexpr * gexpr
   (* resource *)
   | PrepMagic of magic_species * gexpr
@@ -167,6 +173,7 @@ let rec census (acc : census) (p : ast) : census =
   | Embed (_, b) -> census { acc with c_embed = acc.c_embed + 1 } b
   | Call _ -> { acc with c_call = acc.c_call + 1 }
   | MeasP _ -> { acc with c_measp = acc.c_measp + 1 }
+  | ParityC _ -> { acc with c_cond = acc.c_cond + 1 }
   | Meas _ -> { acc with c_meas = acc.c_meas + 1 }
   | PrepMagic _ -> { acc with c_prep = acc.c_prep + 1 }
   | PpmRot _ -> { acc with c_ppmrot = acc.c_ppmrot + 1 }
@@ -211,6 +218,7 @@ let rec map_exprs (f : gexpr -> gexpr) (p : ast) : ast =
   | Embed (off, b) -> Embed (f off, map_exprs f b)
   | Call (nm, args, m) -> Call (nm, List.map f args, mp m)
   | MeasP (axis, dst) -> MeasP (List.map pf axis, cs dst)
+  | ParityC (v, n, src, p, dst) -> ParityC (v, f n, cs src, pr p, cs dst)
   | Meas (q, c) -> Meas (f q, f c)
   | PrepMagic (sp, d) -> PrepMagic (sp, f d)
   | PpmRot r ->

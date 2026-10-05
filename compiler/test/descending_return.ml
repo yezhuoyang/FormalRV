@@ -31,9 +31,15 @@ let source bound body =
   "  for " ^ bound ^ " > i >= 0:\n" ^ body ^
   "  when c[0]:\n    frame X data[0]\n"
 
-let refusal label text = match compile 1 text with
-  | _ -> failwith ("unsafe descending record escaped: " ^ label)
-  | exception Rules1.Refuse1 _ -> ()
+(* A read whose latest write is not static names its cell of the source record register,
+   which every write of the register stores. *)
+let reads_cell index file =
+  List.exists (fun (r, i) -> r = Qppm_ast.C && Gexpr.pp (Qec_print.fold_pr i) = index)
+    (Qec_ast.file_source_reads file)
+
+let register_read label text =
+  if not (reads_cell "0" (compile 1 text)) then
+    failwith ("an escaping descending record is not read from the source record register: " ^ label)
 
 let () =
   let fixture = read Sys.argv.(1) in
@@ -63,17 +69,17 @@ let () =
       "  when c[0]:\n    frame Z data[0]\n" in
     assert_frame d (imported "0") (fun n r -> 2*r*(n+2)-2);
     assert_frame d (imported "1") (fun _ r -> 2*r-2)) [1;3];
-  refusal "possibly empty constant writer"
+  register_read "possibly empty constant writer"
     (source "n" "    measure Z data[i] -> c[0]\n");
-  refusal "varying footprint"
+  register_read "varying footprint"
     (source "n+1" "    measure Z data[i] -> c[i]\n");
-  refusal "mixed footprint"
+  register_read "mixed footprint"
     (source "n+1" "    measure Z data[i] -> c[i]\n    measure X data[i] -> c[0]\n");
-  refusal "inner extent depends on descending binder"
+  register_read "inner extent depends on descending binder"
     (source "n+1" "    for 0 <= j < i+1:\n      measure Z data[i] -> c[j]\n");
-  refusal "guarded overwrite of imported record"
+  register_read "guarded overwrite of imported record"
     ("code surface d=1\nparams n\nprogram[q: n+2, c: 1]:\n" ^
      "  measure Z data[0] -> c[0]\n  for n+1 > i >= 0:\n" ^
      "    when c[0]:\n      measure X data[i] -> c[0]\n" ^
      "  when c[0]:\n    frame Z data[0]\n");
-  print_endline "descending return: final trip/round, fixed multiple writes, nested/sibling loops, imported records and five escape refusals passed"
+  print_endline "descending return: final trip/round, fixed multiple writes, nested/sibling loops, imported records and five register reads passed"

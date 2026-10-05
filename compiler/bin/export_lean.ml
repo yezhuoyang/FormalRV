@@ -28,7 +28,7 @@ let () =
     if certificate && source_only then
       failwith "--source-only cannot emit a target translation-validation certificate";
     if not (Filename.check_suffix output ".lean") then failwith "output must have a .lean extension";
-    let source_text = read input in
+    let source_text = Artifact_io.read_file input in
     let source = Qppm_parse.parse_file source_text in
     let name,d = match source.Qppm_ast.code_decl with Some x -> x | None -> fallback,3 in
     let code = Code.resolve ~declared:source.Qppm_ast.codes_decl name d in

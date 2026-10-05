@@ -5,7 +5,7 @@ let check_loop_clocks () =
   let code = Code.rotated_surface 1 in
   let machine = {Rules2.default_machine with pauli_frame_ns=Some 23} in
   let frame patch = Qec_ast.Stmt (Qec_ast.Frame
-    [{Qec_ast.lfam="LogicData";patch;logical=Lit 0;lkind=Qppm_ast.X;bound_depth=0}]) in
+    [{Qec_ast.lfam="LogicData";patch;logical=Lit 0;lkind=Qppm_ast.X;bound_depth=0; lsel = None}]) in
   let inner = Qec_ast.ForRange("j",Lit 0,Add(Var "i",Lit 1),frame (Var "j")) in
   let loop = Qec_ast.ForRange("i",Lit 0,Var "n",Qec_ast.Seq(frame (Var "i"),inner)) in
   let source = Qec_ast.Seq(loop,frame (Lit 0)) in

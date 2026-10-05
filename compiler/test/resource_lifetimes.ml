@@ -5,6 +5,8 @@ open Sys_ast
 let check name ok = if not ok then failwith ("resource lifetime: " ^ name)
 let value env e = idx_eval (fun v -> List.assoc v env) e
 let rec events env shift = function
+  | Case (sel, arms) -> (match List.assoc_opt (value env sel) arms with
+      | Some b -> events env shift b | None -> [])
   | Skip -> []
   | Op o -> [env, shift + value env o.at, o]
   | Seq (a, b) -> events env shift a @ events env shift b
@@ -122,7 +124,7 @@ let check_machine_contract () =
   check "frame hold uses its authored latency" (Rules2.hold_of m PauliFrameUpdate = 23);
   let c = Rules2.ctx2_of ~m trivial in
   let f : Qec_ast.lfactor = {lfam="LogicData";patch=Lit 0;logical=Lit 0;
-    lkind=Qppm_ast.X;bound_depth=0} in
+    lkind=Qppm_ast.X;bound_depth=0; lsel = None} in
   ignore (Rules2.lower_stmt c (Qec_ast.Frame [f]));
   check "frame scheduling agrees with its hold" (c.Rules2.t = Lit 23);
   let rotated = PpmRotate {pneg=false;pexp=Lit 3;pmagic=Lit 1;prounds=Lit 1;pbits=Lit 0} in
@@ -234,7 +236,7 @@ let structured_system_fixture () =
     {eblk={fam="LogicData";blk=Lit 0;log=Lit 0}; edst=syndrome;
      eblocks=1; eanc=None; eparents=None; ephase = None}) in
   let logical_x = {lfam="LogicData";patch=Lit 0;logical=Lit 0;
-    lkind=Qppm_ast.X;bound_depth=0} in
+    lkind=Qppm_ast.X;bound_depth=0; lsel = None} in
   let source : qec_file =
     { params=[]; witness=[]; codes=[code]; merged_decls=[]; gadgets=[];
       prog_formals=[]; prog_q=Some (Lit 1); prog_c=Some (Lit (2*per_trip));
@@ -246,6 +248,8 @@ let structured_system_fixture () =
   Rules2.compile ~m code source
 
 let rec calls env shift = function
+  | Case (sel, arms) -> (match List.assoc_opt (value env sel) arms with
+      | Some b -> calls env shift b | None -> [])
   | Skip | Op _ -> []
   | Call (nm, args, at) -> [nm, List.map (value env) args, shift + value env at]
   | Seq (a, b) -> calls env shift a @ calls env shift b

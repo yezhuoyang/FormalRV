@@ -166,6 +166,7 @@ let source_prog_layer recurse = function
   | Embed (off,b) -> node "embed" [gexpr off;recurse b]
   | Call (name,args,map) -> node "call" [string name;list gexpr args;source_map map]
   | MeasP (f,s) -> node "measP" [list source_factor f;source_site s]
+  | ParityC (v,n,src,p,dst) -> node "parityC" [string v;gexpr n;source_site src;gpred p;source_site dst]
   | Meas (q,c) -> node "meas" [gexpr q;gexpr c]
   | PrepMagic (s,q) -> node "prepMagic" [species s;gexpr q]
   | PpmRot r -> node "ppmRot" [boolean r.pneg;list source_factor r.paxis;
@@ -207,14 +208,20 @@ let lfactor (f : Qec_ast.lfactor) =
     "lkind",pkind f.lkind;"boundDepth",nat f.bound_depth]
 let ltarget = list lfactor
 let creg = function Qec_ast.CSyn -> text ".cSyn" | CRec -> text ".cRec"
-let csel = function
+let rec csel = function
   | Qec_ast.SelBits (r,b,d) -> node "bits" [creg r;band b;nat d]
   | SelSeam -> text ".seam"
+  | SelSrc _ -> failwith "Lean export: the source record register has no Lean syntax yet"
+  | SelNot s -> node "not" [csel s]
 let saddr (s : Qec_ast.saddr) = record ["fam",string s.fam;"blk",idx s.blk;"log",idx s.log]
 let areg = function Qec_ast.ALogical -> text ".logical" | APhys -> text ".phys"
 let merged (m : Qec_ast.merged_blk) =
-  record ["mty",string m.mty;"mname",string m.mname;"manc",band m.manc;
+  record (["mty",string m.mty;"mname",string m.mname;"manc",band m.manc;
     "mcheckAnc",band m.mcheck_anc;"mout",band m.mout;"mcommuting",boolean m.mcommuting]
+    @ (match m.mfan with
+       | None -> []
+       | Some fn -> ["mfan",record ["fbinder",string fn.fbinder;"flo",idx fn.flo;"fhi",idx fn.fhi;
+           "fmask",idx fn.fmask;"ffactor",lfactor fn.ffactor]]))
 let split (s : Qec_ast.split_site) = record ["sblk",string s.sblk;"yields",ltarget s.yields]
 let extract (s : Qec_ast.extract_site) =
   (* The Lean mirror has no check phases yet (YOKED_COLD_STORAGE_PROPOSAL.md §5, step 3):
@@ -225,24 +232,28 @@ let extract (s : Qec_ast.extract_site) =
 let region = function
   | Qec_ast.RCells sites -> node "cells" [list (fun (a,b) -> tuple [idx a;idx b]) sites]
   | RRect (r,c,w) -> node "rect" [idx r;idx c;idx w]
-let magic = function Qec_ast.MTState -> text ".tState" | MCczState -> text ".cczState"
-let prep_state = function Qec_ast.PSYPlus -> text ".yPlus"
+let magic = function Qec_ast.MTState -> text ".tState" | MCczState -> text ".cczState" | MAutoCczState -> text ".autoCczState"
+let prep_state = function Qec_ast.PSYPlus -> text ".yPlus" | PSPlus -> text ".plus" | PSZero -> text ".zero"
 let stmt = function
   | Qec_ast.Alloc (r,b) -> node "alloc" [areg r;band b]
   | PrepPlus b -> node "prepPlus" [band b]
   | Request r -> node "request" [region r]
   | MergeOp (t,m) -> node "mergeOp" [ltarget t;option merged m]
   | CondMerge (s,a,b) -> node "condMerge" [list csel s;ltarget a;ltarget b]
-  | MergeBatch ts -> node "mergeBatch" [list ltarget ts]
+  | MergeBatch (ts, _) -> node "mergeBatch" [list ltarget ts]
   | Extract (r,s) -> node "extract" [idx r;option extract s]
   | Split s -> node "split" [option split s]
   | Release -> text ".release"
   | Decode (r,s) -> node "decode" [idx r;option (fun (c,b) -> tuple [creg c;band b]) s]
   | Magic (k,n,b) -> node "magic" [magic k;idx n;option band b]
-  | PrepState (s,b) -> node "prepState" [prep_state s;band b]
+  | PrepState (s,PFresh b) -> node "prepState" [prep_state s;band b]
+  | PrepState (s,PLogical f) -> node "prepLogical" [prep_state s;lfactor f]
   | Frame t -> node "frame" [ltarget t]
   | CondFrame (s,t) -> node "condFrame" [list csel s;ltarget t]
   | MeasLogical (f,b) -> node "measLogical" [lfactor f;band b]
+  | ParityRec (v,n,m,[ s ],b) -> node "parityRec" [string v;idx n;idx m;csel s;band b]
+  | ParityRec _ -> failwith "a conjunctive record parity has no Lean export"
+  | StoreSrc _ -> failwith "Lean export: the source record register has no Lean syntax yet"
   | PpmRot r -> node "ppmRot" [record ["rneg",boolean r.rneg;"raxis",ltarget r.raxis;
       "rcommuting",boolean r.rcommuting;
       "rexp",idx r.rexp;"rmagic",idx r.rmagic;"ranc",band r.ranc;

@@ -14,11 +14,13 @@ let return_controls () =
     let text continuation = Printf.sprintf
       "code surface d=1\ngadget recurse(d):\n  measure Z data[0] -> %s[999]\n  measure Z data[0] -> %s[0]\n  if d != 0:\n    recurse(d-1)\n%s\nprogram[q: 1, c: 1000]:\n  recurse(2)\n"
       reg other continuation in
-    List.iter (fun (label, continuation, accepted) ->
-      let actual = try
-        (compile (Qppm_parse.parse_file (text continuation))).refusals = []
-        with Rules1.Refuse1 _ -> false in
-      require (reg ^ " recursive return: " ^ label) (actual = accepted))
+    (* A return whose latest write is static reads its band; otherwise the read names the
+       cell of the source record register, which every write of the register stores. *)
+    List.iter (fun (label, continuation, static) ->
+      let result = compile (Qppm_parse.parse_file (text continuation)) in
+      let register = List.exists (fun (r, i) -> Qppm_ast.creg_pretty r = reg && i = Gexpr.Lit 999)
+        (Qec_ast.file_source_reads result.file) in
+      require (reg ^ " recursive return: " ^ label) (result.refusals = [] && register = not static))
       ["stale distant slot", Printf.sprintf
          "  when %s[999]:\n    frame X data[0]" reg, false;
        "definite same-slot rewrite", Printf.sprintf
@@ -74,25 +76,19 @@ let controls () =
   let table = Qppm_effects.infer recursive.gadgets in
   require "recursive records are writes even before lowering exports exist"
     (Qppm_effects.lookup table "recurse" = { Qppm_effects.ports = false; c = true; m = false });
-  (match compile recursive with
-   | _ -> failwith "recursive loop reused its pre-loop measurement"
-   | exception Rules1.Refuse1 reason ->
-       let needle = "loop-carried overwrite" in
-       let rec contains i = i + String.length needle <= String.length reason &&
-         (String.sub reason i (String.length needle) = needle || contains (i+1)) in
-       require ("specific recursive loop refusal: " ^ reason) (contains 0));
+  (* A later trip may read what the recursive call wrote, so the loop's read names the cell of
+     the source record register, which every write of the register stores. *)
+  let reads_c0 result = result.Rules1.refusals = [] &&
+    List.mem (Qppm_ast.C, Gexpr.Lit 0) (Qec_ast.file_source_reads result.file) in
+  require "recursive loop reads its record from the source record register"
+    (reads_c0 (compile recursive));
   let short = Qppm_effects.infer_with recursive.gadgets 0 in
   require "insufficient search falls back safely" (Qppm_effects.lookup short "recurse" =
     Qppm_effects.top && Qppm_effects.check recursive.gadgets short);
   require "forged missing write rejected" (not (Qppm_effects.check recursive.gadgets
     ["recurse", Qppm_effects.empty]));
-  (match compile (source "RecursiveReturnEffect") with
-   | _ -> failwith "recursive return reused its ancestor's measurement"
-   | exception Rules1.Refuse1 reason ->
-       let needle = "recursive call source record writes" in
-       let rec contains i = i + String.length needle <= String.length reason &&
-         (String.sub reason i (String.length needle) = needle || contains (i+1)) in
-       require ("specific recursive return refusal: " ^ reason) (contains 0));
+  require "recursive return reads its record from the source record register"
+    (reads_c0 (compile (source "RecursiveReturnEffect")));
   let restored = Qppm_parse.parse_file
     "code surface d=1\ngadget recurse(d):\n  if d != 0:\n    recurse(d-1)\n  measure Z data[0] -> c[0]\n  when c[0]:\n    frame X data[0]\nprogram[q: 1, c: 1]:\n  recurse(1)\n" in
   require "a definite write restores a recursive return binding"
@@ -109,8 +105,8 @@ let controls () =
        require ("specific recursive preparation refusal: " ^ reason)
          (String.starts_with ~prefix:"program body: source ancilla anc[7]:" reason));
   let opaque : Rules1.cexport =
-    { esrc = Gexpr.Lit 0; esrc_reg = Qppm_ast.C; emaybe_written = true; eopaque = true; ezero_guard=None; eproducer=None; eparameter_guard=Gexpr.Lit 1
-    ; eunsupported_escape = Some "recursive record barrier"; ebnd = None; eouter_binders=[]
+    { esrc = Gexpr.Lit 0; esrc_reg = Qppm_ast.C; emaybe_written = true; eopaque = true
+    ; eunsupported_escape = Some "recursive record barrier"; ebnd = None
     ; eband = { lo = Gexpr.Lit 0; hi = Gexpr.Lit 0 }; edepth = 0 } in
   let context = Rules1.ctx_of_code (Code.of_name "surface" 1) in
   require "an opaque export aliases even a distant constant"

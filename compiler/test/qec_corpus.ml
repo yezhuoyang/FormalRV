@@ -9,7 +9,7 @@ let rec sources dir =
   Sys.readdir dir |> Array.to_list |> List.sort compare
   |> List.concat_map (fun name ->
     let path = Filename.concat dir name in
-    if Sys.is_directory path then sources path
+    if Sys.is_directory path && not (Filename.check_suffix path ".qppm") then sources path
     else if Filename.check_suffix path ".qppm" then [path] else [])
 
 let read = Artifact_io.read_file

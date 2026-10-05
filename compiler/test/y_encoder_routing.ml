@@ -7,6 +7,8 @@ let machine = {Rules2.default_machine with reset_ns=3;gate1q_ns=5;gate2q_ns=7;
   measure_ns=11;route_latency_ns=13;decoder_latency_ns=17}
 let value env e = idx_eval (fun name -> List.assoc name env) e
 let rec events ?(gadgets=[]) ?(depth=0) env shift = function
+  | Case(sel,arms) -> (match List.assoc_opt (value env sel) arms with
+      | Some b -> events ~gadgets ~depth env shift b | None -> [])
   | Skip -> []
   | Op op ->
       let site s={s with sidx=Lit(value env s.sidx);
@@ -46,7 +48,7 @@ let round_cost m code =
 
 let preparation band = Qec_ast.seq_all
   [Qec_ast.Stmt(Qec_ast.Alloc(Qec_ast.ALogical,band));
-   Qec_ast.Stmt(Qec_ast.PrepState(Qec_ast.PSYPlus,band))]
+   Qec_ast.Stmt(Qec_ast.PrepState(Qec_ast.PSYPlus,Qec_ast.PFresh band))]
 
 let local m code =
   let ctx=Rules2.ctx2_of ~m code in
@@ -171,7 +173,7 @@ let check_reencoding () =
   let code=Code.steane in
   let ctx=Rules2.ctx2_of ~m:machine code in
   let factor : Qec_ast.lfactor={lfam="LogicData";patch=Lit 0;logical=Lit 0;
-    lkind=Qppm_ast.Z;bound_depth=0} in
+    lkind=Qppm_ast.Z;bound_depth=0; lsel = None} in
   let band : Qec_ast.band={lo=Lit 31;hi=Lit 34} in
   let lowered=Rules2.lower ctx (Qec_ast.seq_all
     [Qec_ast.Stmt(Qec_ast.MeasLogical(factor,band));

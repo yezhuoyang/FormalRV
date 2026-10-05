@@ -67,7 +67,7 @@ let export directory template =
   let source : qec_file = {params=[];witness=[];codes=[code];merged_decls=[];gadgets=[];
     prog_formals=[FFam(code.name,Lit 0,"LogicData");FFam(code.name,Lit 1,"LogicalAncilla")];
     prog_q=Some(Lit 0);prog_c=Some(Lit 0);prog_anc=Some(Lit 0);
-    body=seq_all[Stmt(Alloc(ALogical,band));Stmt(PrepState(PSYPlus,band))];
+    body=seq_all[Stmt(Alloc(ALogical,band));Stmt(PrepState(PSYPlus,PFresh band))];
     ftotals={t_bits=Lit 0;t_anc=Lit 0;t_qubits=Lit 1}} in
   let original=Machine_decl.required_of_text(Artifact_io.read_file template) in
   List.iter (fun (name,route,decode,bandwidth,runtime) ->

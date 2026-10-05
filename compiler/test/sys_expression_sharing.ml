@@ -31,6 +31,8 @@ let trace enabled env body =
    reservation duration with independent lexical call environments instead. *)
 let call_trace global file =
   let rec walk env shift = function
+    | Case(sel,arms)->(match List.assoc_opt(idx_eval env sel)arms with
+        | Some b->walk env shift b | None->[])
     | Skip->[]
     | Seq(a,b)->walk env shift a @ walk env shift b
     | ForRange(v,l,h,p,b)->

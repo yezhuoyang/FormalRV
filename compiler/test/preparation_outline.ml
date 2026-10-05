@@ -12,7 +12,7 @@ let source code : Qec_ast.qec_file =
      FFam(code.Code.name,Lit 1,"LogicalAncilla")];
    prog_q=Some(Lit 0);prog_c=Some(Lit 0);prog_anc=Some(Lit code.Code.n);
    ftotals={t_bits=Lit 0;t_anc=Lit code.Code.n;t_qubits=Lit 0};
-   body=seq_all [Stmt(Alloc(ALogical,block));Stmt(PrepState(PSYPlus,block))]}
+   body=seq_all [Stmt(Alloc(ALogical,block));Stmt(PrepState(PSYPlus,PFresh block))]}
 
 let machine routing bandwidth decode = Printf.sprintf
   ("machine { qubits: 40 total, factories: 0 total, max_parallel_gates: 2 total, " ^^
@@ -157,7 +157,21 @@ let () =
       List.iter (fun (suffix,text) -> Artifact_io.write_file (base ^ suffix) text)
         [".qec",Qec_print.render input;".machine",machine;".sysspec",specs;
          ".inline.sysprog",render ordinary;".outlined.sysprog",render outlined;
-         ".relative.sysprog",render ~relative_gadgets:["prepareYReturn",("prep_abase","prep_sbase")] outlined]
+         ".relative.sysprog",render ~relative_gadgets:["prepareYReturn",("prep_abase","prep_sbase")] outlined];
+      let nested file =
+        let totals={file.ftotals with t_c=Lit 1} in
+        let holder={gname="holder";gformals=["rv_pabase";"rv_synbase"];
+          gspan=Lit 1000000;gtotals=totals;
+          gbody=Guard([{rreg=CRec;rbase=Lit 0;rlen=Lit 1}],file.body)} in
+        let parent=gadget_totals_for_export holder in
+        let env=["rv_pabase",Lit 100;"rv_synbase",Lit 200] in
+        let totals={t_data=subst_idx env parent.t_data;t_anc=subst_idx env parent.t_anc;
+          t_c=subst_idx env parent.t_c;t_syn=subst_idx env parent.t_syn} in
+        {file with gadgets=file.gadgets@[holder];body=Call("holder",[Lit 100;Lit 200],Lit 0);
+          ftotals=totals;sblock=file.sblock @ ["spec holder:";Printf.sprintf
+            "  resource { qubits: 40 total, runtime: 1000000 ns, gates: 2 total, factories: 0 total, decoders: 1 total, classical_data_bandwidth: 8 bits/us, qubit_routing_bandwidth: %d qubits/us, ancilla_bandwidth: %d qubits/us }" routing bandwidth]} in
+      Artifact_io.write_file (base ^ ".nested.inline.sysprog") (render(nested ordinary));
+      Artifact_io.write_file (base ^ ".nested.outlined.sysprog") (render(nested outlined))
     end) ["baseline",5,2,2000;"slow_prepare",5,1,2000;
       "slow_route",2,2,2000;"slow_decode",5,2,5000])
     [Code.steane;Code.rotated_surface 3];

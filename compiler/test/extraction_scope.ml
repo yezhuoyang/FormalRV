@@ -19,7 +19,7 @@ let () =
     let band : Qec_ast.band={lo=rounds;hi=Add(rounds,width)} in
     let anc : Qec_ast.band={lo=Lit 0;hi=width} in
     let parent : Qec_ast.lfactor={lfam="LogicData";patch=Lit 0;logical=Lit 0;
-      lkind=Qppm_ast.Z;bound_depth=0} in
+      lkind=Qppm_ast.Z;bound_depth=0; lsel = None} in
     let site : Qec_ast.extract_site={eblk={fam="LogicData";blk=Lit 0;log=Lit 0};eblocks=1;
       edst=band;eanc=Some anc;eparents=Some[parent]; ephase = None} in
     let source : Qec_ast.qec_file={params=["rv_r"];witness=["rv_r",3];codes=[code];
@@ -56,7 +56,7 @@ let () =
   c.mr_next <- Var "rv_s";
   c.t <- Var "rv_s";
   let target : Qec_ast.lfactor={lfam="LogicData";patch=Var "rv_s";logical=Lit 0;
-    lkind=Qppm_ast.X;bound_depth=0} in
+    lkind=Qppm_ast.X;bound_depth=0; lsel = None} in
   let body=Rules2.merge_circuit c [target] in
   let ops=Resource_schedule.collect (Rules2.hold_of c.m) None [] [] ["rv_s",3] 0 body in
   List.iter(fun (node:Resource_schedule.node) -> match node.body with

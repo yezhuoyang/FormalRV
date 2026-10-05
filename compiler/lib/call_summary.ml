@@ -36,6 +36,7 @@ let create interface (resources:Resource_frame.t) =
      "logical",resources.logical;"records",resources.records];
   {interface;resources}
 let formals summary = names summary.interface
+let parameters summary = summary.interface.parameters
 let widths summary = summary.resources
 let declaration ~code ~data_blocks ~logical_blocks summary =
   List.map (fun name -> FIdx name) summary.interface.parameters @

@@ -54,26 +54,52 @@ let address families s =
     bad ("undeclared data family `" ^ fam ^ "` (merged parents need explicit reconstruction)");
   {fam;blk=expr blk;log=expr log}
 
+(* Keep each half-open parity band separate: commas inside a band are not
+   conjunctions, and overlapping/empty groups must not be deduplicated. *)
+let source_cell s =
+  let s=trim s in
+  if not (prefix "source " s) then bad "expected source c[i] or source m[i]";
+  let rest=trim (drop 7 s) in
+  let reg=if prefix "c[" rest then Qppm_ast.C else if prefix "m[" rest then Qppm_ast.M
+    else bad "expected source c[i] or source m[i]" in
+  let inside,tail=group '[' ']' (drop 1 rest) in
+  if trim tail <> "" then bad "expected source c[i] or source m[i]";
+  reg,expr inside
+
+(* Keep each half-open parity band separate: commas inside a band are not
+   conjunctions, and overlapping/empty groups must not be deduplicated. *)
+
+let selectors s =
+  if trim s = "" then [] else
+  let rec one item =
+    let item=trim item in
+    if prefix "c[" item then SelBits(CRec,band "c" item,0)
+    else if prefix "syndrome[" item then SelBits(CSyn,band "syndrome" item,0)
+    else if prefix "source " item then let r,i=source_cell item in SelSrc(r,i)
+    (* `\xc2\xac` is the negation sign; a negated selector is never nested. *)
+    else if prefix "\xc2\xac" item then
+      (match one (drop 2 item) with
+       | SelNot _ -> bad "a negated selector is not negated again"
+       | s -> SelNot s)
+    else bad "expected an explicit c[lo,hi), syndrome[lo,hi) or source selector, optionally negated" in
+  List.map one (P.split_top ',' s)
+
 let factor families s =
   let kind,tail = match String.index_opt s '[' with
     | Some i -> String.sub s 0 i, drop i s | None -> bad "expected a Pauli factor" in
   let inside,tail = group '[' ']' tail in
-  if tail <> "" then bad "expected exactly one Pauli factor";
+  (* Scratch: `^c[lo,hi)` selects the factor by that band's parity
+     (docs/design/SELECTIVE_MEASUREMENT_AND_JOINT_SURGERY.md). *)
+  let lsel = if tail = "" then None
+    else if prefix "^" tail then (match selectors (drop 1 tail) with
+      | [ s ] -> Some s | _ -> bad "a factor has exactly one selector")
+    else bad "expected exactly one Pauli factor" in
   let a = address families inside in
   let k = match kind with "X" -> Qppm_ast.X | "Y" -> Qppm_ast.Y
     | "Z" -> Qppm_ast.Z | _ -> bad "expected X, Y, or Z" in
-  {lfam=a.fam;patch=a.blk;logical=a.log;lkind=k;bound_depth=0}
+  {lfam=a.fam;patch=a.blk;logical=a.log;lkind=k;bound_depth=0;lsel}
 
-(* Keep each half-open parity band separate: commas inside a band are not
-   conjunctions, and overlapping/empty groups must not be deduplicated. *)
-let selectors s =
-  if trim s = "" then [] else
-  List.map (fun item ->
-    let item=trim item in
-    if prefix "c[" item then SelBits(CRec,band "c" item,0)
-    else if prefix "syndrome[" item then SelBits(CSyn,band "syndrome" item,0)
-    else bad "expected an explicit c[lo,hi) or syndrome[lo,hi) selector")
-    (P.split_top ',' s)
+(* `source c[i]` / `source m[i]`: a cell of the source record register. *)
 
 let target families s =
   let parts=P.split_top ' ' s |> List.map trim |> List.filter ((<>) "") in
@@ -126,9 +152,50 @@ let leaf families templates active t =
     let s=drop 6 t in
     if prefix "LogicalAncilla[" s then Stmt(Alloc(ALogical,band "LogicalAncilla" s))
     else Stmt(Alloc(APhys,band "ancilla" s))
-  else if prefix "prepare |+> -> " t then Stmt(PrepPlus(band "ancilla" (drop 15 t)))
-  else if prefix "prepare |Y+> -> " t then
-    Stmt(PrepState(PSYPlus,band "LogicalAncilla" (drop 16 t)))
+  else if prefix "parity c[" t then begin
+    let dst,rhs=pair " <- " (drop 7 t) in
+    if not (prefix "\xe2\x8a\x95" rhs) then bad "a record parity reads `XOR i < n . (c[lo,hi) AND mask)`";
+    let range,term=pair " . " (drop 3 rhs) in
+    let v,n=pair " < " range in
+    let term=if prefix "(" term && P.ends_with ")" term
+      then trim (String.sub term 1 (String.length term-2)) else term in
+    (* `(s1 AND ... AND mask)`: every term but the last is a selector. *)
+    let terms=
+      let sep=" \xe2\x88\xa7 " in
+      let n=String.length sep in
+      let rec go start i acc =
+        if i + n > String.length term then List.rev (String.sub term start (String.length term - start) :: acc)
+        else if String.sub term i n = sep then go (i + n) (i + n) (String.sub term start (i - start) :: acc)
+        else go start (i + 1) acc in
+      go 0 0 [] in
+    let rec split = function
+      | [] | [ _ ] -> bad "a record parity reads `(c[lo,hi) AND ... AND mask)`"
+      | [ s; m ] -> [ s ], m
+      | s :: rest -> let sels, m = split rest in s :: sels, m in
+    let sels,mask=split terms in
+    let sels=List.map (fun s -> match selectors s with [s] -> s
+      | _ -> bad "each record-parity term reads one selector family") sels in
+    Stmt(ParityRec(identifier v,expr n,expr mask,sels,band "c" dst))
+  end
+  else if prefix "source " t then begin
+    let dst,rhs=pair " <- " t in
+    let r,i=source_cell dst in
+    let sel=match selectors rhs with [s] -> s | _ -> bad "a source store reads one selector" in
+    Stmt(StoreSrc(r,i,sel))
+  end
+  else if prefix "prepare |+> -> ancilla[" t then Stmt(PrepPlus(band "ancilla" (drop 15 t)))
+  (* `prepare <state> -> LogicalAncilla[lo,hi)` on a fresh block, or
+     `prepare <state> -> F[b][l]` on an existing logical qubit. *)
+  else if prefix "prepare " t then begin
+    let state,dest=pair " -> " (drop 8 t) in
+    let s=match state with "|0>" -> PSZero | "|+>" -> PSPlus | "|Y+>" -> PSYPlus
+      | _ -> bad "unsupported QEC instruction" in
+    if prefix "LogicalAncilla[" dest && P.ends_with ")" dest then
+      Stmt(PrepState(s,PFresh(band "LogicalAncilla" dest)))
+    else
+      Stmt(PrepState(s,prep_factor s
+        (factor families (Qppm_ast.pkind_pretty (pstate_pauli s) ^ "[" ^ dest ^ "]"))))
+  end
   else if List.length (split " = merge " t)=2 then begin
     if !active<>None then bad "a canonical merge is already active in this block";
     let names,rest=pair " = merge " t in
@@ -139,6 +206,17 @@ let leaf families templates active t =
     let base,count=match List.assoc_opt mty templates with
       | Some x -> x | None -> bad ("undeclared canonical product template `" ^ mty ^ "`") in
     let factors,rest=pair " with " rest in
+    (* `<fixed factors> * PROD v from lo to hi if mask . <factor>`: a family. *)
+    let factors,mfan=match split " * PROD " factors with
+      | [f] -> f,None
+      | [f;family] ->
+          let v,rest=pair " from " family in
+          let lo,rest=pair " to " rest in
+          let hi,rest=pair " if " rest in
+          let mask,member=pair " . " rest in
+          let member=match target families member with [f] -> f | _ -> bad "a merge family names one factor" in
+          f,Some {fbinder=identifier v;flo=expr lo;fhi=expr hi;fmask=expr mask;ffactor=member}
+      | _ -> bad "a merge target has at most one family" in
     let tgt=target families factors in
     if List.length tgt<>count then bad "merge factor count differs from its template";
     List.iter (fun f -> if not(List.exists (function
@@ -148,8 +226,26 @@ let leaf families templates active t =
     let checks,rest=pair " -> " rest in
     let output,proof=pair " commuting=" rest in
     let m={mty;mname;manc=band "ancilla" anc;mcheck_anc=band "ancilla" checks;
-      mout=band "c" output;mcommuting=commuting proof} in
+      mout=band "c" output;mcommuting=commuting proof;mfan} in
     active:=Some(m,tgt);Stmt(MergeOp(tgt,Some m))
+  end else if List.length (split " = mergebatch " t)=2 then begin
+    if !active<>None then bad "a canonical merge is already active in this block";
+    let names,rest=pair " = mergebatch " t in
+    let mty,mname=match Machine_decl.words names with
+      | [ty;name] -> identifier ty,identifier name | _ -> bad "expected template and batch name" in
+    let _,count=match List.assoc_opt mty templates with
+      | Some x -> x | None -> bad ("undeclared canonical batch template `" ^ mty ^ "`") in
+    let products,rest=pair " with " rest in
+    let rec products_of s = match split " & " s with
+      | [p;rest] -> p :: products_of rest | _ -> [trim s] in
+    let tgts=List.map (target families) (products_of products) in
+    if List.length tgts<>count then bad "batch product count differs from its template";
+    let anc,rest=pair " checks " rest in
+    let checks,rest=pair " -> " rest in
+    let output,proof=pair " commuting=" rest in
+    let m={mty;mname;manc=band "ancilla" anc;mcheck_anc=band "ancilla" checks;
+      mout=band "c" output;mcommuting=commuting proof;mfan=None} in
+    active:=Some(m,List.concat tgts);Stmt(MergeBatch(tgts,Some m))
   end else if List.length (split " = split " t)=2 then begin
     let factors,name=pair " = split " t in
     let yields=target families factors in
@@ -173,6 +269,7 @@ let leaf families templates active t =
     let count,rest=pair " magic " t in
     let species,dst=pair " -> " rest in
     let kind=match species with "|T>" -> MTState | "|CCZ>" -> MCczState
+      | "|AutoCCZ>" -> MAutoCczState
       | _ -> bad "unknown magic state species" in
     Stmt(Magic(kind,expr count,Some(band "LogicalAncilla" dst)))
   end
@@ -196,7 +293,7 @@ let leaf families templates active t =
           if a.blk<>Lit 0 || a.log<>Lit 0 then bad "a merge is addressed at [0][0]";
           a,tgt
       | _ -> let a=address families addr in
-          a,[{lfam=a.fam;patch=a.blk;logical=a.log;lkind=Qppm_ast.Z;bound_depth=0}] in
+          a,[{lfam=a.fam;patch=a.blk;logical=a.log;lkind=Qppm_ast.Z;bound_depth=0;lsel=None}] in
     (match ephase with
      | None -> ()
      | Some p ->
@@ -214,7 +311,8 @@ let leaf families templates active t =
       | [r;b] -> CSyn,"syndrome",r,"syndrome[" ^ b
       | _ -> let r,b=pair " c[" rest in CRec,"c",r,"c[" ^ b in
     Stmt(Decode(expr rounds,Some(rg,band name dst)))
-  end else if prefix "measure " t then
+  end
+  else if prefix "measure " t then
     let f,dst=pair " -> " (drop 8 t) in Stmt(MeasLogical(factor families f,band "c" dst))
   else if prefix "frame on " t then conditional_frame families (drop 9 t)
   else if prefix "frame " t then Stmt(Frame (target families (drop 6 t)))
@@ -292,12 +390,29 @@ let parse text =
             | cs -> List.rev acc,cs in
           let rows,rest=take [] rest in
           let templates,rows=List.partition (fun c ->
-            List.length(split " = canonical_product base=" c.P.txt)=2) rows in
+            List.length(split " = canonical_product base=" c.P.txt)=2
+            || List.length(split " = canonical_batch base=" c.P.txt)=2) rows in
           codes:=P.parse_codes_block rows;
           declared_codes:= !codes;
           if List.exists(fun c->c.Code.name=Qec_families.operand_base) !codes then
             bad "reserved operand-code descriptor name";
           merged:=List.map (fun (row:P.line) -> at row (fun () ->
+            (* Scratch: a joint-measurement template (SELECTIVE_MEASUREMENT_AND_JOINT_SURGERY.md, addition B). *)
+            if List.length(split " = canonical_batch base=" row.txt)=2 then begin
+              let name,rest=pair " = canonical_batch base=" row.txt in
+              let base,rest=pair " products=" rest in
+              let count,suffix=pair " requires=" rest in
+              let expected="commuting_products(P) blocks=union(family,block) ancillas=products " ^
+                "checks=(base_checks,P_i*X[a_i],X[a_i]) check_signs=decoded_outcomes " ^
+                "check_prepare=|+> check_read=X split=Z" in
+              if suffix<>expected then bad "unsupported canonical batch specification";
+              let name=identifier name and base=identifier base in
+              once ("code " ^ name);
+              if base<>Qec_families.operand_base && not(List.exists (fun c -> c.Code.name=base) !codes) then
+                bad "canonical batch base code is undeclared";
+              match int_of_string_opt count with
+              | Some n when n>0 -> name,base,n | _ -> bad "product count must be positive"
+            end else
             let name,rest=pair " = canonical_product base=" row.txt in
             let base,rest=pair " factors=" rest in
             let count,suffix=pair " requires=" rest in
@@ -323,10 +438,15 @@ let parse text =
               | None -> bad "gadget requires declared bounds" in
           let totals,formals=signature sigtext in
           let templates=List.map (fun (n,b,k) -> n,(b,k)) !merged in
+          (* A gadget's carried precondition (`requires …`, Requires): its first body line. *)
+          let requires,rest=match rest with
+            | c::more when c.P.ind>0 && not is_program && prefix "requires " c.txt ->
+                Requires.parse (drop 9 c.txt),more
+            | _ -> Requires.empty,rest in
           let body,rest=match rest with c::_ when c.P.ind>0 -> block formals templates c.ind rest
             | _ -> bad "declaration has no body (write skip explicitly for an empty program)" in
           if is_program then program:=Some(totals,formals,body)
-          else gadgets:={gname=name;gformals=formals;gbody=body;gtotals=totals}::!gadgets;
+          else gadgets:={gname=name;gformals=formals;gbody=body;gtotals=totals;grequires=requires}::!gadgets;
           rest
         end else bad ("unsupported top-level QEC declaration `" ^ l.txt ^ "`")) in
       top remaining in

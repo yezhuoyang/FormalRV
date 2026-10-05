@@ -22,7 +22,10 @@ let () =
      "free cancelled operand",Sub(Var "missing",Var "missing");
      "free array index",Arr("table",Var "missing")];
   rejected "zero-trip body" (file (ForRange("i",Lit 0,Lit 0,Lit 0,h (Var "missing"))));
-  rejected "own binder in period" (file (ForRange("i",Lit 0,Lit 2,Var "i",Skip)));
+  (* a declared step loop: the period is the trip's own span and may read the binder *)
+  accepted (file (ForRange("i",Lit 0,Lit 2,Var "i",Skip)));
+  rejected "own binder in period of another loop"
+    (file (Seq(ForRange("i",Lit 0,Lit 2,Lit 1,Skip),ForRange("j",Lit 0,Lit 2,Var "i",Skip))));
   rejected "own binder in bound" (file (ForRange("i",Lit 0,Var "i",Lit 1,Skip)));
   rejected "escaped binder" (file (Seq(ForRange("i",Lit 0,Lit 2,Lit 1,Skip),h (Var "i"))));
   rejected "shadowed binder" {(file (ForRange("n",Lit 0,Lit 1,Lit 1,Skip))) with params=["n"]};

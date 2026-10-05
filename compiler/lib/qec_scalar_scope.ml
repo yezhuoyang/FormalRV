@@ -4,17 +4,21 @@ open Qec_ast
 open Gexpr
 
 let band b = [b.lo;b.hi]
-let factor f = [f.patch;f.logical]
+let rec selectors s = List.concat_map (function SelBits(_,b,_) -> band b | SelSeam -> []
+  | SelSrc(_,i) -> [i] | SelNot x -> selectors [x]) s
+let factor f = [f.patch;f.logical] @ (match f.lsel with Some s -> selectors [ s ] | None -> [])
 let target t = List.concat_map factor t
-let selectors s = List.concat_map (function SelBits(_,b,_) -> band b | SelSeam -> []) s
 let optional f = function None -> [] | Some x -> f x
 let statement = function
-  | Alloc(_,b) | PrepPlus b | PrepState(_,b) -> band b
+  | Alloc(_,b) | PrepPlus b | PrepState(_,PFresh b) -> band b
+  | PrepState(_,PLogical f) -> factor f
   | Request(RCells sites) -> List.concat_map (fun (a,b) -> [a;b]) sites
   | Request(RRect(a,b,c)) -> [a;b;c]
-  | MergeOp(t,m) -> target t @ optional (fun m -> band m.manc @ band m.mcheck_anc @ band m.mout) m
+  | MergeOp(t,m) -> target t @ optional (fun m -> band m.manc @ band m.mcheck_anc @ band m.mout
+      @ (match m.mfan with Some fn -> [fn.flo; fn.fhi] | None -> [])) m
   | CondMerge(s,a,b) -> selectors s @ target a @ target b
-  | MergeBatch ts -> List.concat_map target ts
+  | MergeBatch (ts, m) ->
+      List.concat_map target ts @ optional (fun m -> band m.manc @ band m.mcheck_anc @ band m.mout) m
   | Extract(r,s) -> r :: optional (fun s ->
       [s.eblk.blk;s.eblk.log] @ band s.edst @ optional band s.eanc @ optional target s.eparents) s
   | Split s -> optional (fun s -> target s.yields) s
@@ -24,6 +28,8 @@ let statement = function
   | Frame t -> target t
   | CondFrame(s,t) -> selectors s @ target t
   | MeasLogical(f,b) -> factor f @ band b
+  | ParityRec(_,n,_,_,b) -> n :: band b
+  | StoreSrc(_,i,s) -> i :: selectors [s]
   | PpmRot r -> [r.rexp;r.rmagic;r.rrounds] @ target r.raxis @ band r.ranc @ band r.rbits
 let totals t = [t.t_bits;t.t_anc;t.t_qubits]
 
@@ -60,6 +66,15 @@ let validate (file : qec_file) =
       let rec walk = function
         | [] -> ()
         | (_,Skip) :: rest -> walk rest
+        | (scope,Stmt (ParityRec(v,_,m,s,_) as st)) :: rest ->
+            expressions where scope (statement st);
+            if List.mem v scope then reject where ("parity binder `" ^ v ^ "` shadows an active scalar");
+            expressions where (v :: scope) (m :: selectors s); walk rest
+        | (scope,Stmt (MergeOp(_,Some {mfan=Some fn;_}) as st)) :: rest ->
+            expressions where scope (statement st);
+            if List.mem fn.fbinder scope then
+              reject where ("fan binder `" ^ fn.fbinder ^ "` shadows an active scalar");
+            expressions where (fn.fbinder :: scope) (fn.fmask :: factor fn.ffactor); walk rest
         | (scope,Stmt s) :: rest -> expressions where scope (statement s); walk rest
         | (scope,Seq(a,b)) :: rest -> walk ((scope,a) :: (scope,b) :: rest)
         | (scope,Guard(s,b)) :: rest ->

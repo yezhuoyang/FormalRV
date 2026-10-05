@@ -15,7 +15,10 @@ let rec variables = function
   | Gexpr.Var name -> [name]
   | Gexpr.Add (a,b) | Gexpr.Sub (a,b) | Gexpr.Mul (a,b) | Gexpr.Pow (a,b)
   | Gexpr.Div (a,b) | Gexpr.Mod (a,b) -> variables a @ variables b
-  | Gexpr.Arr _ | Gexpr.TableMax _ -> bad "resource quantities require scalar parameters"
+  | Gexpr.Arr _ | Gexpr.TableMax _ | Gexpr.IfLt _ | Gexpr.RecBand _ ->
+      bad "resource quantities require scalar parameters"
+  (* A declared-step clock in a loop header: its free names (the binder is bound inside). *)
+  | Gexpr.Sum (w,n,b) -> variables n @ List.filter (fun x -> x <> w) (variables b)
 
 let resource_quantity dimension value =
   match List.rev (Machine_decl.words value) with
@@ -122,9 +125,14 @@ let parse text =
         if not (String.starts_with ~prefix:"spec " header && String.ends_with ~suffix:":" header)
           then bad "unexpected declaration: %s" header;
         let name = String.sub header 5 (String.length header - 6) |> String.trim in
-        if name = "" || name = "factory" || String.exists
+        (* Source uncompute already materializes a distinct !rev!g declaration
+           through QPPM and QEC. Its independently checked system contract must
+           be able to name that exact generated gadget. *)
+        let identifier = if String.starts_with ~prefix:"!rev!" name then
+            String.sub name 5 (String.length name-5) else name in
+        if identifier = "" || identifier = "factory" || String.exists
             (fun c -> not ((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') ||
-              (c >= '0' && c <= '9') || c = '_' || c = '\'')) name
+              (c >= '0' && c <= '9') || c = '_' || c = '\'')) identifier
           then bad "invalid gadget/program name %s" name;
         if List.exists (fun d -> d.name = name) result then bad "duplicate contract %s" name;
         let rec take acc = function

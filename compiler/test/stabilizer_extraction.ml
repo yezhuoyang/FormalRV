@@ -162,12 +162,21 @@ let check_round code dreg dbase abase cbase =
     List.init count (fun j -> ("ancilla", abase+j), n+j) in
   let index site = match List.assoc_opt (key site) universe with
     | Some q -> q | None -> fail "emitted extraction operand escaped its declared block" in
-  List.iteri (fun j segment ->
+  (* A coloured round emits whole check circuits in another order. Each circuit is
+     identified by its own ancilla, and every declared check must appear once. *)
+  let seen = Array.make count false in
+  List.iteri (fun position segment ->
+    let j = match segment with
+      | {kind=RequestAncilla (Lit 1);sites=[site];_} :: _ ->
+          let j = index site - n in
+          require "syndrome qubit is one of the round's check ancillas" (j >= 0 && j < count);
+          require "each declared check is measured exactly once" (not seen.(j));
+          seen.(j) <- true;
+          if not !Rules2.colored_rounds then
+            require "syndrome qubit is allocated/reset before the circuit" (j = position);
+          j
+      | _ -> fail "check circuit does not begin with its ancilla allocation/reset" in
     let declared = List.nth checks j and anc = n+j in
-    (match segment with
-     | {kind=RequestAncilla (Lit 1);sites=[site];_} :: _ ->
-         require "syndrome qubit is allocated/reset before the circuit" (index site=anc)
-     | _ -> fail "check circuit does not begin with its ancilla allocation/reset");
     (match List.rev segment with
      | {kind=Measure _;sites=[site];writes=[band];consumes=[consumed];_} :: _ ->
          require "measurement consumes its own syndrome ancilla" (index site=anc && index consumed=anc);
@@ -208,7 +217,16 @@ let check_round code dreg dbase abase cbase =
     List.iter (fun (name,mutant) ->
       require ("checker rejects " ^ name)
         (not (equal expected (measured_pullback index (n+count) mutant)));
-      incr rejected) mutants) chunks
+      incr rejected) mutants) chunks;
+  require "every declared check is measured" (Array.for_all Fun.id seen)
+
+(* The coloured order must be a permutation of the declared checks; the caller
+   also requires it to reorder at least one declared code. *)
+let check_colouring (code : Code.block) =
+  let order = Rules2.conflict_order code.Code.stabs in
+  require "coloured order is a permutation of the declared checks"
+    (List.sort compare (List.map fst order) = List.init (List.length code.Code.stabs) Fun.id);
+  order
 
 (* A code with one generator negated: the same group up to the sign convention,
    and the circuit must measure the SIGNED row. *)
@@ -225,12 +243,30 @@ let yy_code : Code.block =
 
 let () =
   check_algebra ();
-  List.iter (fun code ->
-    require "test uses a valid declared stabilizer code" (Code.check_wf code).Code.wf_ok;
-    check_round code RData 13 97 101;
-    check_round code RAncPatch 211 401 17)
+  let codes =
     [Code.rotated_surface 3;Code.rotated_surface 5;Code.steane;Code.two_logical;
      Code.five_qubit;yy_code;negate 0 Code.steane;negate 4 Code.steane;
-     negate 1 Code.five_qubit;negate 0 yy_code];
-  Printf.printf "stabilizer extraction: %d exact emitted readout pullbacks, %d preserved code/logical observables, %d rejected circuit mutations (surface d3/d5, Steane, LP2, five-qubit, YY and signed variants; data and encoded-ancilla placements)\n"
-    !checked !preserved !rejected
+     negate 1 Code.five_qubit;negate 0 yy_code] in
+  let run () = List.iter (fun code ->
+    require "test uses a valid declared stabilizer code" (Code.check_wf code).Code.wf_ok;
+    check_round code RData 13 97 101;
+    check_round code RAncPatch 211 401 17) codes in
+  run ();
+  let declared_order = !checked in
+  Rules2.colored_rounds := true;
+  let reordered = List.exists (fun code ->
+    List.map fst (check_colouring code) <> List.init (List.length code.Code.stabs) Fun.id) codes in
+  require "coloured rounds reorder at least one declared code" reordered;
+  run ();
+  let coloured = !checked - declared_order in
+  (* Local checks emit the same measured circuits without routed connections. *)
+  Rules2.local_checks := true;
+  let d5 = Code.rotated_surface 5 in
+  let routed = List.exists (fun o -> o.kind = Route)
+    (operations (Rules2.surface_round (Rules2.ctx2_of d5) (Lit 13) (Lit 97) (Lit 101))) in
+  require "local checks emit no route in a surface round" (not routed);
+  run ();
+  Rules2.local_checks := false;
+  Rules2.colored_rounds := false;
+  Printf.printf "stabilizer extraction: %d exact emitted readout pullbacks (%d declared-order, %d coloured, %d coloured local), %d preserved code/logical observables, %d rejected circuit mutations (surface d3/d5, Steane, LP2, five-qubit, YY and signed variants; data and encoded-ancilla placements)\n"
+    !checked declared_order coloured (!checked - declared_order - coloured) !preserved !rejected

@@ -13,7 +13,7 @@ let () =
   (match Qppm_parse.parse_file text with
    | _ -> failwith "duplicate gadgets: parser accepted conflicting definitions"
    | exception Qppm_parse.Parse_error reason -> diagnostic reason);
-  let measurement kind = MeasP([{reg=Q;kind;qubit=Gexpr.Lit 0}],
+  let measurement kind = MeasP([{reg=Q;kind;qubit=Gexpr.Lit 0; sel = None }],
     {creg=C;cidx=Gexpr.Lit 0}) in
   let first = {gname="choose";gparams=[];gbody=Call("helper",[],MapId)} in
   let second = {gname="choose";gparams=[];gbody=measurement X} in

@@ -18,6 +18,17 @@ let rejected source_text suffix =
   | _ -> failwith "nested conditional output unexpectedly readable"
   | exception Rules1.Refuse1 _ -> ()
 
+(* A read whose latest write is not static names its cell of the source record register,
+   which every write of the register stores. *)
+let reads_cell index file =
+  List.exists (fun (r, i) -> r = Qppm_ast.C && Gexpr.pp (Qec_print.fold_pr i) = index)
+    (Qec_ast.file_source_reads file)
+
+let reads_register source_text suffix index =
+  let source = Qppm_parse.parse_file (source_text ^ "\n" ^ suffix ^ "\n") in
+  if not (reads_cell index (Rules1.compile (Code.of_name "surface" 1) source).file) then
+    failwith "nested conditional output is not read from the source record register"
+
 let check directory name =
   let source_text = Artifact_io.read_file (Filename.concat directory (name ^ ".qppm")) in
   let source = Qppm_parse.parse_file source_text in
@@ -29,8 +40,8 @@ let check directory name =
       [Lit 0, Lit 3; Lit 3, Lit 4; Lit 4, Lit 5; Lit 5, Lit 6; Lit 6, Lit 7]
   then failwith (name ^ ": choice allocation bands changed");
   rejected source_text "  frame X ancilla[1]";
-  rejected source_text "  when c[1]:\n    frame X data[0]";
-  Printf.printf "%s: four retained loops, five disjoint bands and uncertain-read refusals passed\n"
+  reads_register source_text "  when c[1]:\n    frame X data[0]" "1";
+  Printf.printf "%s: four retained loops, five disjoint bands, the port refusal and the register read passed\n"
     name
 
 let () =

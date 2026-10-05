@@ -11,43 +11,6 @@ open Gexpr
 
 (* ── §1.  Addressing.  `family[block][logical]` — three components. ──────── *)
 
-(** One factor of a logical Pauli product.
-    ⚠ `logical` is ALWAYS WRITTEN, as `Lit 0` in the surface case, never omitted:
-      the logical index selects a different cost INSIDE one block. *)
-type lfactor =
-  { lfam : string          (* ★ WHICH FAMILY.  Without this an `anc` factor printed
-                              as `Q[...]` — two disjoint registers rendered into
-                              one address space, which is A5b failing silently. *)
-  ; patch : idx
-  ; logical : idx
-  ; lkind : Qppm_ast.pkind
-  (* ★ THE LOOP DEPTH AT WHICH THIS PATCH WAS BOUND — 0 for the unit's top level,
-     1 for a patch a `prepare` inside one loop body brought online, and so on.
-     Meaningful for a `LogicalAncilla` factor only; a data factor carries 0.
-
-     ⚠⚠⚠ WITHOUT IT THE LOOP RULE SHIFTED THE ALLOCATION AND NOT THE USE.
-       `shift_lanc` moved `alloc LogicalAncilla[…)` and the magic destination
-       per trip — bands, which are always the body's own — and left every
-       FACTOR alone, because a factor may name a patch bound OUTSIDE the loop
-       and a value cannot tell the two apart (`Lit 0` is the first patch of the
-       body and of the gadget alike).  So 50_Shor's `nparH` allocated
-       `LogicalAncilla[i*3, i*3 + 1)` and merged against `LogicalAncilla[0]` on
-       every trip; R2's `patch_base` lookup then missed on every trip but the
-       first and fell back to the RAW patch index as a physical address, and the
-       second port of the body was addressed as `ancilla[1], [4], [7]` — inside
-       the first port's nine qubits — while its own `request_ancilla` sat at
-       `ancilla[109]`.  17 of the 36 artifacts carried the same mismatch (693
-       factors in 80_CainXu2026 alone).
-
-     ★ THE DEPTH IS WHAT THE VALUE CANNOT SAY: a use is shifted by exactly the
-       loops it was bound inside, which is exactly the loops that shifted its
-       `alloc`. *)
-  ; bound_depth : int }
-
-type ltarget = lfactor list
-
-let patches (t : ltarget) : idx list = List.map (fun f -> f.patch) t
-
 (** Which classical register a band lives in.                     [owner 3,4]
     `syndrome[i]` is what the DECODER consumes; `c[i]` holds ALGORITHM outcomes.
     Two registers, two index spaces — and `c` is the upper layer's own spelling
@@ -101,6 +64,63 @@ type csel =
   (** The parity of the currently-open seam.  ⚠ Resolved by R2 against its own `last_out`; a
       `SelSeam` with no open merge is a source defect, not a band this layer can guess. *)
   | SelSeam
+  (** ★ A CELL OF THE SOURCE RECORD REGISTER, BY ITS SOURCE INDEX.  The `.qppm`'s own classical
+      register (`c` or `m`), kept in the `.qec` when a unit reads a record no writer in that unit
+      accounts for: a gadget is lowered once, on its own, so the read names the cell by the source
+      index its own formals give, and nothing is supplied by a caller.  `StoreSrc` writes it after
+      every measurement into that register.  Source indices are global, so no frame relocates
+      it. *)
+  | SelSrc of Qppm_ast.creg * idx
+  (** The negation of a selector: true when its parity is 0 (owner-approved,
+      2026-09-27).  A guard list is a conjunction, so `[s; SelNot t]` reads
+      "s and not t", and a runtime if/else is a pair of guards on `s` and
+      `SelNot s`.  Never nested (see [negate]). *)
+  | SelNot of csel
+
+(** The negation of a selector, without double negation. *)
+let negate = function SelNot s -> s | s -> SelNot s
+
+(** One factor of a logical Pauli product.
+    ⚠ `logical` is ALWAYS WRITTEN, as `Lit 0` in the surface case, never omitted:
+      the logical index selects a different cost INSIDE one block. *)
+type lfactor =
+  { lfam : string          (* ★ WHICH FAMILY.  Without this an `anc` factor printed
+                              as `Q[...]` — two disjoint registers rendered into
+                              one address space, which is A5b failing silently. *)
+  ; patch : idx
+  ; logical : idx
+  ; lkind : Qppm_ast.pkind
+  (* ★ THE LOOP DEPTH AT WHICH THIS PATCH WAS BOUND — 0 for the unit's top level,
+     1 for a patch a `prepare` inside one loop body brought online, and so on.
+     Meaningful for a `LogicalAncilla` factor only; a data factor carries 0.
+
+     ⚠⚠⚠ WITHOUT IT THE LOOP RULE SHIFTED THE ALLOCATION AND NOT THE USE.
+       `shift_lanc` moved `alloc LogicalAncilla[…)` and the magic destination
+       per trip — bands, which are always the body's own — and left every
+       FACTOR alone, because a factor may name a patch bound OUTSIDE the loop
+       and a value cannot tell the two apart (`Lit 0` is the first patch of the
+       body and of the gadget alike).  So Shor's `nparH` allocated
+       `LogicalAncilla[i*3, i*3 + 1)` and merged against `LogicalAncilla[0]` on
+       every trip; R2's `patch_base` lookup then missed on every trip but the
+       first and fell back to the RAW patch index as a physical address, and the
+       second port of the body was addressed as `ancilla[1], [4], [7]` — inside
+       the first port's nine qubits — while its own `request_ancilla` sat at
+       `ancilla[109]`.  17 of the 36 artifacts carried the same mismatch (693
+       factors in CainXu2026 alone).
+
+     ★ THE DEPTH IS WHAT THE VALUE CANNOT SAY: a use is shifted by exactly the
+       loops it was bound inside, which is exactly the loops that shifted its
+       `alloc`. *)
+  ; bound_depth : int
+  (* Scratch (docs/design/SELECTIVE_MEASUREMENT_AND_JOINT_SURGERY.md, addition A): a RECORD-SELECTED
+     factor, printed `Z[F[b][l]]^c[lo,hi)`.  Present exactly when the selector's parity is 1; on one
+     logical, present factors combine by XOR of their letters (X + Z = Y), sign +.  [None] is the old
+     unconditional factor. *)
+  ; lsel : csel option }
+
+type ltarget = lfactor list
+
+let patches (t : ltarget) : idx list = List.map (fun f -> f.patch) t
 
 (** A symbolic address `family[block][logical]` — the `T0[0][0]` an extract names. *)
 type saddr = { fam : string; blk : idx; log : idx }
@@ -147,11 +167,21 @@ let areg_pretty = function ALogical -> "LogicalAncilla" | APhys -> "ancilla"
    These are check OBSERVABLES. Their signed eigenvalue branch comes from the
    decoded mout outcomes (new checks) and extraction outcomes (base checks),
    rather than asserting a +1 code sector independent of the measurement. *)
+(** A parametric family of factors (owner-approved, 2026-09-27: a family in a
+    merge target): for fbinder in [flo, fhi) with fmask = 1, the factor
+    ffactor, which may mention fbinder. *)
+type fan = { fbinder : string; flo : idx; fhi : idx; fmask : idx; ffactor : lfactor }
+
 type merged_blk =
   { mty : string; mname : string; manc : band
   ; mcheck_anc : band  (* fresh syndrome qubits for conn and bare, every round *)
   ; mout : band      (* their recorded check outcomes, in c[] *)
-  ; mcommuting : bool } (* true when source factor separation is discharged *)
+  ; mcommuting : bool  (* true when source factor separation is discharged *)
+  (* The target's parametric family, if any: the merge measures the product of
+     its fixed factors and every member, and its extraction extracts every
+     member's block.  Printed in the target: `merge X[a] * PROD v from lo to hi
+     if mask . X[F[v][0]]`.  The template is the fixed factors'. *)
+  ; mfan : fan option }
 
 (** What a split YIELDS.  ★ Symmetric to the merge, deliberately: "a split must
     yield exactly what was merged" is a property no reader could even STATE
@@ -199,14 +229,14 @@ let distinct_block_slots ?(separate_logical_scopes=false) (t : ltarget) :
 (** A region — what an alloc or a corridor request names. *)
 type region = RCells of (idx * idx) list | RRect of idx * idx * idx
 
-type magic_kind = MTState | MCczState
+type magic_kind = MTState | MCczState | MAutoCczState
 
 (** ★★★ **A LOGICAL STATE THAT IS PREPARED, NOT DISTILLED.**          [2026-09-04]
 
     ⚠⚠⚠ `|Y+>` WAS LOWERED TO A BARE `alloc` AND THE STATE WAS ERASED.  R1.12's
       own note is right that `|Y+>` is a STABILISER state and must not go to a T
       factory — and `alloc LogicalAncilla[k,k+1)` says only that a block exists.
-      `80_CainXu2026`'s quarter-rotation gadget needs the Y EIGENSTATE; the
+      `CainXu2026`'s quarter-rotation gadget needs the Y EIGENSTATE; the
       emitted `.qec` allocated a patch, the `.sysprog` requested nine ordinary
       ancillas, and the merge that consumes the port measured against a block in
       no particular state.  Its preparation cost was unstated for the same reason.
@@ -214,8 +244,28 @@ type magic_kind = MTState | MCczState
     The state has a code-dependent preparation contract. Rules2 uses the CSS
     Clifford encoder in css_prep.ml, starting with fresh physical |0> qubits,
     followed by the declared parent checks. A physical seed followed only by
-    syndrome projection is not a general encoded-Y preparation. *)
-type pstate = PSYPlus
+    syndrome projection is not a general encoded-Y preparation.
+
+    Owner-approved generalisation (2026-09-27): the +1 eigenstate of logical
+    Z, X or Y ([PSZero], [PSPlus], [PSYPlus]), on a freshly allocated logical
+    ancilla block or on an existing logical qubit.  Preparing an existing
+    qubit discards its state, so a destructive read followed by a preparation
+    is a reset. *)
+type pstate = PSZero | PSPlus | PSYPlus
+
+(** Where a [PrepState] prepares its state.
+    - [PFresh b]: the one `LogicalAncilla` block [b] that was just allocated;
+      it moves with its `alloc`.
+    - [PLogical f]: an existing logical qubit, named by a factor whose Pauli
+      letter is the state's (Z for |0>, X for |+>, Y for |Y+>, see [prep_factor]);
+      it moves exactly as a factor does. *)
+type pdest = PFresh of band | PLogical of lfactor
+
+let pstate_pauli = function PSZero -> Qppm_ast.Z | PSPlus -> Qppm_ast.X | PSYPlus -> Qppm_ast.Y
+
+(** The destination of a preparation on an existing logical qubit, its letter
+    set from the state. *)
+let prep_factor (s : pstate) (f : lfactor) : pdest = PLogical { f with lkind = pstate_pauli s }
 
 (* ── §2.  The statement. ──────────────────────────────────────────────────── *)
 
@@ -245,7 +295,11 @@ type stmt =
   | Request of region                                   (* SYSCALL *)
   | MergeOp of ltarget * merged_blk option
   | CondMerge of csel list * ltarget * ltarget          (* selective destruction *)
-  | MergeBatch of ltarget list
+  (* Scratch (docs/design/SELECTIVE_MEASUREMENT_AND_JOINT_SURGERY.md, addition B): commuting products measured
+     in ONE shared set of rounds, product i with its own helper ancilla (manc slot i), 2*rounds check qubits
+     and 2*rounds outcome bits (mcheck_anc / mout slice i).  Without a descriptor it is the legacy refused
+     form. *)
+  | MergeBatch of ltarget list * merged_blk option
   | Extract of idx * extract_site option
   | Split of split_site option
   | Release                                             (* SYSCALL *)
@@ -255,10 +309,11 @@ type stmt =
   | Decode of idx * (creg * band) option                (* SYSCALL *)
   | Magic of magic_kind * idx * band option             (* SYSCALL *)
   (** `prepare |Y+> -> LogicalAncilla[lo,hi)` — the state, on the block that was
-      just allocated.  ⚠ SEPARATE FROM `Magic`, so no resource column charges it
-      a distilled state, and separate from `Alloc`, so nothing reads "a block
-      exists" as "a block holds a known state". *)
-  | PrepState of pstate * band
+      just allocated; `prepare |0> -> LogicData[b][l]` — the state, on an existing
+      logical qubit, discarding its previous state.  ⚠ SEPARATE FROM `Magic`, so
+      no resource column charges it a distilled state, and separate from `Alloc`,
+      so nothing reads "a block exists" as "a block holds a known state". *)
+  | PrepState of pstate * pdest
   (* ★ THE NEW ARM.                                                     [A4a] *)
   | Frame of ltarget
   (** A frame update conditioned on the XOR-parity of earlier outcome slots —
@@ -294,13 +349,23 @@ type stmt =
         was meant produces a program that runs, costs about the right amount, and
         never reads the answer — and because `QECStmt.extract` carried no axis,
         the Pauli kind was dropped too (`Drops.axis_erased`, 60 sites in
-        01_primer alone).
+        primer alone).
 
       `tgt` carries the patch, the logical index AND the kind; `dst` is the
       one-bit band the outcome lands in.  The system layer reads the kind to pick
       the measurement basis, and the code's declared logical representative to
       pick the support. *)
   | MeasLogical of lfactor * band
+  (** Record parity: write to the band the XOR over binder < count of (the
+      selectors' parities AND the 0/1 mask).  Selectors and mask may mention
+      the binder; the mask reads no record.  Owner-approved (2026-09-27): the
+      selector list is a CONJUNCTION (non-empty); a singleton is the one-selector
+      form. *)
+  | ParityRec of string * idx * idx * csel list * band
+  (** `source c[i] <- <selector>`: the parity the selector names, stored in cell `i` of the
+      source record register.  The cell is mutable, as the source record is: a later store to the
+      same index overwrites it. *)
+  | StoreSrc of Qppm_ast.creg * idx * csel
   | PpmRot of
       { rneg : bool
       ; rcommuting : bool     (* source factorwise commutation discharged, not synthesis correctness *)
@@ -342,7 +407,7 @@ type prog =
         could already say — a frame (`CondFrame`) and a merge (`CondMerge`) — and a
         third arm that emitted anything ELSE with its guard STRIPPED, counting the
         loss as `cond_flattened`.  Measured: 111 flattened blocks in
-        `30_MeasAdder` alone, and in `60_GE2021`'s `gExpAllMeasure` the `.qppm`
+        `MeasAdder` alone, and in `GE2021`'s `gExpAllMeasure` the `.qppm`
         guards a CNOT and a final `X(expWire+g)` with `when c[cb+g]` while the
         `.qec` emitted `frame X[LogicData[expWire+g][0]]` unconditionally.  For an
         exponent qubit that starts at zero the source skips the correction and the
@@ -386,6 +451,21 @@ let rec call_names : prog -> string list = function
   | ForRange (_, _, _, b) | Guard (_, b) -> call_names b
   | Call (nm, _) -> [ nm ]
 
+(** The source record register cells a program reads, in order: the `source c[i]`
+    selectors of its guards and of its selector-carrying statements. *)
+let source_cells (sels : csel list) : (Qppm_ast.creg * idx) list =
+  List.filter_map (function SelSrc (r, i) | SelNot (SelSrc (r, i)) -> Some (r, i) | _ -> None) sels
+
+let rec source_reads : prog -> (Qppm_ast.creg * idx) list = function
+  | Skip | Call _ -> []
+  | Stmt (CondFrame (s, _) | CondMerge (s, _, _)) -> source_cells s
+  | Stmt (ParityRec (_, _, _, s, _)) -> source_cells s
+  | Stmt (StoreSrc (_, _, s)) -> source_cells [ s ]
+  | Stmt _ -> []
+  | Seq (a, b) -> source_reads a @ source_reads b
+  | ForRange (_, _, _, b) -> source_reads b
+  | Guard (s, b) -> source_cells s @ source_reads b
+
 (** Sequencing that absorbs `Skip`.  ⚠ NOT COSMETIC: `nodes` charges 1 for a
     Skip and 1 for each Seq, so a body that erased entirely would print as a
     tree of several hundred nodes of nothing — and "the body erased entirely" is
@@ -405,7 +485,7 @@ let seq_all (ps : prog list) : prog = List.fold_left mk_seq Skip ps
    `codes:` TYPE table - which lists `Surface` and `merged2`.  There is no type called `Q`, so the
    program header named a code that does not exist.  The live corpus writes `Surface[2*n] P`.
 
-   AND THE COUNT IS SYMBOLIC.  `13_gadget_call.qec` declares `Surface[2*n] P` against
+   AND THE COUNT IS SYMBOLIC.  `gadget_call.qec` declares `Surface[2*n] P` against
    `program[q: 2*n, ...]`: the number of blocks IS the program's logical width, which is an
    expression.  An `int` cannot hold it, and rounding it to 1 declared a one-block register for a
    program addressing `2*n` of them. *)
@@ -429,7 +509,8 @@ let formal_pretty = function
 type totals = { t_bits : idx; t_anc : idx; t_qubits : idx }
 
 type gadget =
-  { gname : string; gformals : formal list; gbody : prog; gtotals : totals }
+  { gname : string; gformals : formal list; gbody : prog; gtotals : totals
+  ; grequires : Requires.t }   (* the `.qppm` spec's precondition, when carried (`requires`) *)
 
 type qec_file =
   { (* [!!!] THE PARAMETER NAMES, AND THEY WERE DROPPED AT THIS BOUNDARY.  A `.qppm`
@@ -450,6 +531,10 @@ type qec_file =
   ; prog_anc : idx option
   ; body : prog
   ; ftotals : totals }
+
+(** The source record register cells a file reads: its body, then each gadget. *)
+let file_source_reads (f : qec_file) : (Qppm_ast.creg * idx) list =
+  source_reads f.body @ List.concat_map (fun g -> source_reads g.gbody) f.gadgets
 
 (* ── §5.  The DROP LEDGER.                                             [C2]
 
@@ -526,7 +611,7 @@ let drops_report (d : drops) : string =
    `base + (v - lo) * W`, so trip `v` writes a band no other trip writes.
 
    ⚠⚠ WITHOUT THIS A GADGET CALLED TWICE WRITES THE SAME BITS.  Measured on
-     30_MeasAdder: `gidneyInterior(i)` is called inside `for i` and its body held
+     MeasAdder: `gidneyInterior(i)` is called inside `for i` and its body held
      absolute bands, so every trip decoded the same `c[9912,9936)`.  Single
      assignment is not a style rule here — two trips' syndromes landing in one
      band is a decoder reading one trip's data as another's. ─────────────────── *)
@@ -543,6 +628,23 @@ let shift_nth_from_end (k : int) (xs : idx list) (f : idx -> idx) : idx list =
   List.rev (List.mapi (fun i e -> if i = k then f e else e) (List.rev xs))
 
 (** Add [base] to every classical band the program writes. *)
+(* Scratch (docs/design/SELECTIVE_MEASUREMENT_AND_JOINT_SURGERY.md, addition A): a record-selected factor's
+   selector names a band like a guard's, so every walk that moves the guard's register moves it too. *)
+let map_factor_sels (g : csel list -> csel list) (s : stmt) : stmt =
+  let f (x : lfactor) = match x.lsel with
+    | None -> x
+    | Some sel -> (match g [ sel ] with [ sel ] -> { x with lsel = Some sel } | _ -> x) in
+  let t = List.map f in
+  match s with
+  | MergeOp (tg, m) -> MergeOp (t tg, m)
+  | MergeBatch (ts, m) -> MergeBatch (List.map t ts, m)
+  | Split (Some sp) -> Split (Some { sp with yields = t sp.yields })
+  | Frame tg -> Frame (t tg)
+  | CondFrame (l, tg) -> CondFrame (l, t tg)
+  | MeasLogical (x, bd) -> MeasLogical (f x, bd)
+  | CondMerge (l, t1, t2) -> CondMerge (l, t t1, t t2)
+  | x -> x
+
 let rec shift_syn (base : idx) (above : int) (p : prog) : prog =
   let b (x : band) : band = { lo = Add (base, x.lo); hi = Add (base, x.hi) } in
   (* ★★ A GUARD'S SELECTOR IS A BAND NOW, SO IT MOVES WITH THE BAND IT NAMES.  [owner, 2026-09-04]
@@ -556,6 +658,7 @@ let rec shift_syn (base : idx) (above : int) (p : prog) : prog =
       (function
         (* ★ `d > above` — the same test `shift_lanc` applies to a factor, and the same reason. *)
         | SelBits (r, bd, d) when r = want && d > above -> SelBits (r, b bd, d)
+        | SelNot (SelBits (r, bd, d)) when r = want && d > above -> SelNot (SelBits (r, b bd, d))
         | x -> x)
       l
   in
@@ -568,11 +671,12 @@ let rec shift_syn (base : idx) (above : int) (p : prog) : prog =
        ones too, so a logical readout's decode moved by the syndrome base AND the
        `c` base: `measure X[…] -> c[i*9, i*9+3)` followed by
        `decode rounds=3 c[i*9 + i*144, …)`, reading bits nobody wrote, in every
-       gadget of every artifact (the `nparH` body of 50_Shor shows all three).
+       gadget of every artifact (the `nparH` body of Shor shows all three).
        The syndrome base has no business in the `c` index space — this walk
        moves the syndrome register ONLY, exactly as the note below says of
        `MeasLogical`. *)
     | Decode (r, Some (CSyn, bd)) -> Decode (r, Some (CSyn, b bd))
+    | StoreSrc (r, i, s) -> StoreSrc (r, i, List.hd (selm CSyn [ s ]))
     (* ⚠⚠ A MEASUREMENT RECORD SHIFTS TOO, AND FORGETTING IT COST A COLLISION
        THE SAME DAY.  `MeasLogical` was added and this walk was not updated, so
        every gadget's outcome bit stayed at its zero-relative offset: two
@@ -586,7 +690,7 @@ let rec shift_syn (base : idx) (above : int) (p : prog) : prog =
   in
   match p with
   | Skip -> Skip
-  | Stmt x -> Stmt (st x)
+  | Stmt x -> Stmt (map_factor_sels (selm CSyn) (st x))
   | Seq (a, c) -> Seq (shift_syn base above a, shift_syn base above c)
   | ForRange (v, lo, hi, body) -> ForRange (v, lo, hi, shift_syn base above body)
   (* ★ A GUARD IS A SCOPE, NOT A STATEMENT: its SELECTOR moves with the register
@@ -622,6 +726,8 @@ let rec shift_anc (base : idx) (p : prog) : prog =
     | PpmRot r -> PpmRot { r with ranc = b r.ranc }
     | MergeOp (t, Some m) ->
         MergeOp (t, Some { m with manc = b m.manc; mcheck_anc = b m.mcheck_anc })
+    | MergeBatch (t, Some m) ->
+        MergeBatch (t, Some { m with manc = b m.manc; mcheck_anc = b m.mcheck_anc })
     | Extract (r, Some si) ->
         Extract (r, Some { si with eanc = Option.map b si.eanc })
     | x -> x
@@ -660,13 +766,16 @@ let rec shift_lanc (base : idx) (above : int) (p : prog) : prog =
        stayed put while the alloc shifted named a block nothing had brought
        online, and R2 refused the whole unit by name - which is the right failure
        and the wrong cause. *)
-    | PrepState (sp, bd) -> PrepState (sp, b bd)
+    | PrepState (sp, PFresh bd) -> PrepState (sp, PFresh (b bd))
+    | PrepState (sp, PLogical x) -> PrepState (sp, PLogical (f x))
     | Magic (k, c, Some bd) -> Magic (k, c, Some (b bd))
-    | MergeOp (tg, m) -> MergeOp (t tg, m)
+    | MergeOp (tg, m) ->
+        MergeOp (t tg, Option.map (fun m ->
+          { m with mfan = Option.map (fun fn -> { fn with ffactor = f fn.ffactor }) m.mfan }) m)
     | Extract (r, Some si) ->
         Extract (r, Some { si with eparents = Option.map t si.eparents })
     | CondMerge (l, t1, t2) -> CondMerge (l, t t1, t t2)
-    | MergeBatch ts -> MergeBatch (List.map t ts)
+    | MergeBatch (ts, m) -> MergeBatch (List.map t ts, m)
     | Split (Some s) -> Split (Some { s with yields = t s.yields })
     | Frame tg -> Frame (t tg)
     | CondFrame (l, tg) -> CondFrame (l, t tg)
@@ -730,7 +839,7 @@ let rec_base_formal : string = "rv_recbase"
     ⚠⚠⚠ IT WAS DROPPED AT EVERY CALL.  R1.17 applies `@ shift(e)` to the SOURCE's
       flat index through `ctx.wire_off`, and `of_factor` reads it — but the call
       constructor did not pass it, so a gadget invoked under a shift was compiled
-      as if there were none.  `70_Gidney2025` calls `gidneyAddNoCarry` inside
+      as if there were none.  `Gidney2025` calls `gidneyAddNoCarry` inside
       `@ shift(dlogBase):`; following its callees reaches `gidneyFirst` acting on
       `LogicData[2]` where the source says `dlogBase + 2`.  At the shipped
       `dlogBase = 1356` the emitted program touches block 2 and the source's
@@ -761,13 +870,17 @@ let rec shift_rec (base : idx) (above : int) (p : prog) : prog =
       (function
         (* ★ `d > above` — the same test `shift_lanc` applies to a factor, and the same reason. *)
         | SelBits (r, bd, d) when r = want && d > above -> SelBits (r, b bd, d)
+        | SelNot (SelBits (r, bd, d)) when r = want && d > above -> SelNot (SelBits (r, b bd, d))
         | x -> x)
       l
   in
   let st : stmt -> stmt = function
     | PpmRot r -> PpmRot { r with rbits = b r.rbits }
     | MeasLogical (f, bd) -> MeasLogical (f, b bd)
+    | ParityRec (v, n, m, s, bd) -> ParityRec (v, n, m, selm CRec s, b bd)
+    | StoreSrc (r, i, s) -> StoreSrc (r, i, List.hd (selm CRec [ s ]))
     | MergeOp (t, Some m) -> MergeOp (t, Some { m with mout = b m.mout })
+    | MergeBatch (t, Some m) -> MergeBatch (t, Some { m with mout = b m.mout })
     | Decode (r, Some (CRec, bd)) -> Decode (r, Some (CRec, b bd))
     | CondFrame (l, tg) -> CondFrame (selm CRec l, tg)
     | CondMerge (l, tt, te) -> CondMerge (selm CRec l, tt, te)
@@ -775,7 +888,7 @@ let rec shift_rec (base : idx) (above : int) (p : prog) : prog =
   in
   match p with
   | Skip -> Skip
-  | Stmt x -> Stmt (st x)
+  | Stmt x -> Stmt (map_factor_sels (selm CRec) (st x))
   | Seq (a, c) -> Seq (shift_rec base above a, shift_rec base above c)
   | ForRange (v, lo, hi, body) -> ForRange (v, lo, hi, shift_rec base above body)
   | Guard (sel, body) -> Guard (selm CRec sel, shift_rec base above body)
@@ -933,6 +1046,10 @@ let rec totals_env (gs : gadget list) (p : prog) : totals =
         | MeasLogical (f, b) ->
             Hashtbl.replace pat (f.lfam ^ pp (fold f.patch)) ();
             (b.hi, Lit 0)
+        | PrepState (_, PLogical f) ->
+            Hashtbl.replace pat (f.lfam ^ pp (fold f.patch)) ();
+            (Lit 0, Lit 0)
+        | ParityRec (_, _, _, _, b) -> (b.hi, Lit 0)
         (* ⚠ ONLY THE PHYSICAL REGISTER IS COUNTED HERE.  The declaration field
            `ancilla:` bounds physical space; an encoded ancilla is a BLOCK and is
            declared by its typed register in the header, like `LogicData`. *)
@@ -951,3 +1068,42 @@ let rec totals_env (gs : gadget list) (p : prog) : totals =
   { t_bits = fold bits; t_anc = anc; t_qubits = Lit (Hashtbl.length pat) }
 
 let totals_of (p : prog) : totals = totals_env [] p
+
+(** ★ A NEGATED SELECTOR ON PAULI FRAMES IS EXPANDED, NOT LOWERED.
+    Pauli frame updates compose by XOR, and (1 xor n) multiplied out over the
+    negated conjuncts is the XOR of the positive conjunctions over every subset
+    of them: a frame conditioned on `[p; ¬n]` is the frame on `[p]` together
+    with the frame on `[p; n]`.  A conditional frame, or a guard whose body is
+    only frames, is rewritten that way, so no negated selector reaches a frame.
+    Nothing else is rewritten: a negated guard around a measurement or a merge
+    stays for its consumer to lower or refuse. *)
+let is_negated = function SelNot _ -> true | _ -> false
+
+let expand_negated_frames (p : prog) : prog =
+  let rec frames_only = function
+    | Skip | Stmt (Frame _ | CondFrame _) -> true
+    | Seq (a, b) -> frames_only a && frames_only b
+    | Guard (_, b) -> frames_only b
+    | _ -> false in
+  let subsets l = List.fold_right (fun x acc -> acc @ List.map (fun s -> x :: s) acc) l [ [] ] in
+  let expand sels make =
+    let pos, negs = List.partition (fun s -> not (is_negated s)) sels in
+    let negs = List.map (function SelNot s -> s | s -> s) negs in
+    seq_all (List.map (fun s -> make (pos @ s)) (subsets negs)) in
+  (* Unchanged subtrees are returned as they are (physically), so a program with
+     no negated frame comes back as the same value. *)
+  let rec go p = match p with
+    | Stmt (CondFrame (sels, t)) when List.exists is_negated sels ->
+        expand sels (fun l -> if l = [] then Stmt (Frame t) else Stmt (CondFrame (l, t)))
+    | Guard (sels, body) when List.exists is_negated sels && frames_only body ->
+        let body = go body in
+        expand sels (fun l -> if l = [] then body else Guard (l, body))
+    | Guard (sels, body) -> let b = go body in if b == body then p else Guard (sels, b)
+    | Seq (a, b) -> let a' = go a and b' = go b in if a' == a && b' == b then p else Seq (a', b')
+    | ForRange (v, lo, hi, b) -> let b' = go b in if b' == b then p else ForRange (v, lo, hi, b')
+    | Skip | Stmt _ | Call _ -> p in
+  go p
+
+let expand_negated_frames_file (f : qec_file) : qec_file =
+  { f with body = expand_negated_frames f.body;
+           gadgets = List.map (fun g -> { g with gbody = expand_negated_frames g.gbody }) f.gadgets }

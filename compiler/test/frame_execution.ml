@@ -10,7 +10,7 @@ let negative = { Code.steane with name="NegativeLogicalSteane";
 
 let () = List.iter (fun (name,code,axis,duration) ->
   let factor : Qec_ast.lfactor =
-    {lfam="LogicData";patch=Lit 0;logical=Lit 0;lkind=axis;bound_depth=0} in
+    {lfam="LogicData";patch=Lit 0;logical=Lit 0;lkind=axis;bound_depth=0; lsel = None} in
   let input =
     {Qec_ast.params=[];witness=[];codes=[code];merged_decls=[];gadgets=[];
      prog_formals=[FFam(code.Code.name,Lit 1,"LogicData")];
@@ -35,7 +35,7 @@ let () = List.iter (fun (name,code,axis,duration) ->
 
 let () =
   let factor : Qec_ast.lfactor =
-    {lfam="LogicData";patch=Lit 0;logical=Lit 0;lkind=Qppm_ast.X;bound_depth=0} in
+    {lfam="LogicData";patch=Lit 0;logical=Lit 0;lkind=Qppm_ast.X;bound_depth=0; lsel = None} in
   let select lo hi = Qec_ast.SelBits(Qec_ast.CRec,{lo;hi},0) in
   List.iter (fun selectors ->
     let ctx=Rules2.ctx2_of ~m:Rules2.default_machine Code.steane in

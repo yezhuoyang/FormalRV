@@ -91,6 +91,13 @@ let normalize (f : qppm_file) : qppm_file =
     | Call(name,args,placement) -> Call(name,List.map e args,
         match placement with MapId -> MapId | MapShift off -> MapShift(e off))
     | MeasP(fs,s) -> MeasP(factors fs,site s)
+    | ParityC(v,n,src,pred,dst) ->
+        let v' = if Names.mem v scope then fresh "qecLoop" else v in
+        let e' = Prog.subst_e ((v,Var v') :: List.remove_assoc v aliases) in
+        let pred' = match pred with
+          | PIsZero x -> PIsZero(e' x) | PNonzero x -> PNonzero(e' x)
+          | PTestBit(x,y) -> PTestBit(e' x,e' y) in
+        ParityC(v',e n,{src with cidx = e' src.cidx},pred',site dst)
     | Meas(q,c) -> Meas(e q,e c)
     | PrepMagic(species,dst) -> PrepMagic(species,e dst)
     | PpmRot r -> PpmRot {r with paxis=factors r.paxis; pexp=e r.pexp;

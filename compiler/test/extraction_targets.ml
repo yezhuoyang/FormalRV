@@ -60,7 +60,7 @@ let wrap_data text =
 let () =
   let open Qec_extraction_targets in
   let parent={lfam="LogicData";patch=Lit 7;logical=Lit 0;
-    lkind=Qppm_ast.X;bound_depth=0} in
+    lkind=Qppm_ast.X;bound_depth=0; lsel = None} in
   let resolve=resolve ~data_family:"LogicData" ~last_name:(Some "Seam")
     ~last_parents:(Some [parent]) in
   check "direct ancilla ignores unrelated seam"

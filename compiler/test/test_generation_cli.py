@@ -13,7 +13,12 @@ PREPARE = BINARY.with_name('prepare_qppm.exe')
 @unittest.skipUnless(BINARY.is_file() and PREPARE.is_file(), 'build main and prepare_qppm; set PROGC_BIN')
 class GenerationCliTests(unittest.TestCase):
     def setUp(self):
-        self.temporary = tempfile.TemporaryDirectory()
+        # The default CLI locates the verified normalizer through its repository
+        # ancestor. Keep this isolated source tree under scratch so that the real
+        # service is exercised without disabling normalization or copying caches.
+        scratch = ROOT / 'compiler/_scratch'
+        scratch.mkdir(exist_ok=True)
+        self.temporary = tempfile.TemporaryDirectory(prefix='generation-test-', dir=scratch)
         self.addCleanup(self.temporary.cleanup)
         self.root = Path(self.temporary.name)
         self.folder = self.root / 'FormalRV/Examples/GenerationTest'
@@ -41,7 +46,11 @@ class GenerationCliTests(unittest.TestCase):
         self.assertEqual(self.stored.read_bytes(), b'PROOF INPUT\n')
 
     def test_check_exit_status_and_line_ending_contract(self):
-        self.generate(self.stored)
+        # main's default verified-normalization mode is a distinct rendering
+        # from prepare_qppm's raw review candidate. Compare like with like.
+        generated = self.invoke(BINARY, 'progc', '--out', self.root, 'ex_GenerationTest')
+        self.assertEqual(generated.returncode, 0, generated.stderr)
+        self.stored.write_bytes((self.root / 'ex_GenerationTest.qppm').read_bytes())
         good = self.invoke(BINARY, 'progc', '--check', 'ex_GenerationTest')
         self.assertEqual(good.returncode, 0, good.stderr)
         self.stored.write_bytes(self.stored.read_bytes().replace(b'\n', b'\r\n'))
@@ -82,6 +91,35 @@ class GenerationCliTests(unittest.TestCase):
         self.assertIn(b'oldParameter', first)
         self.assertIn(b'newParameter', second)
         self.assertNotEqual(first, second)
+
+    def test_explicit_source_matches_named_unit_and_relative_include(self):
+        include = self.folder / 'parameters.prog'
+        include.write_text('params includedParameter\n', encoding='utf-8')
+        self.source.write_text('use parameters.prog\nprogram[q: 1, c: 0]:\n  H(0)\n', encoding='utf-8')
+        before = self.source.read_bytes(), include.read_bytes()
+        named = self.generate(self.root / 'named.qppm')
+        output = self.root / 'path.qppm'
+        result = self.invoke(PREPARE, '--source', self.source, '-o', output)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(output.read_bytes(), named)
+        self.assertEqual((self.source.read_bytes(), include.read_bytes()), before)
+
+    def test_explicit_source_failure_preserves_destination(self):
+        output = self.root / 'kept.qppm'
+        output.write_bytes(b'EXISTING\n')
+        for source in (self.root / 'missing.prog', self.root / 'wrong.qppm'):
+            with self.subTest(source=source):
+                result = self.invoke(PREPARE, '--source', source, '-o', output)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertEqual(output.read_bytes(), b'EXISTING\n')
+
+    def test_explicit_source_path_can_contain_spaces(self):
+        source = self.root / 'review candidate.prog'
+        source.write_bytes(self.source.read_bytes())
+        output = self.root / 'review output.qppm'
+        result = self.invoke(PREPARE, '--source', source, '-o', output)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(output.read_bytes(), self.generate(self.root / 'named.qppm'))
 
 
 if __name__ == '__main__':

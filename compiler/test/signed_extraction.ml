@@ -16,7 +16,7 @@ let source (code : Code.block) rounds : Qec_ast.qec_file =
   let width = Lit (rounds * Code.check_count code) in
   let band : Qec_ast.band = {lo=Lit 0;hi=width} in
   let parent : Qec_ast.lfactor = {lfam="LogicData";patch=Lit 0;logical=Lit 0;
-    lkind=Qppm_ast.Z;bound_depth=0} in
+    lkind=Qppm_ast.Z;bound_depth=0; lsel = None} in
   let site : Qec_ast.extract_site =
     {eblk={fam="LogicData";blk=Lit 0;log=Lit 0};eblocks=1;edst=band;
      eanc=Some band;eparents=Some [parent]; ephase = None} in
@@ -71,6 +71,7 @@ let () =
     let input=source code rounds in
     let output=Rules2.compile ~m:machine ~mkvs:fs ~sline:(Some specifications) code input in
     let rec decoders = function
+      | Sys_ast.Case(_,arms) -> List.concat_map (fun (_,b) -> decoders b) arms
       | Sys_ast.Op op -> (match op.kind with
           | DecodeSyndrome _ | DecodeSyndromeInput _ -> [op] | _ -> [])
       | Seq(a,b) -> decoders a @ decoders b

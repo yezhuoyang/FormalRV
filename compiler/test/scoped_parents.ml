@@ -3,7 +3,7 @@ open Gexpr
 open Qec_ast
 
 let factor ?(family="LogicalAncilla") depth patch : lfactor =
-  { lfam=family; patch; logical=Lit 0; lkind=Qppm_ast.Z; bound_depth=depth }
+  { lfam=family; patch; logical=Lit 0; lkind=Qppm_ast.Z; bound_depth=depth; lsel = None }
 
 let count ?(scoped=false) env factors =
   let _, expression = distinct_block_slots ~separate_logical_scopes:scoped factors in

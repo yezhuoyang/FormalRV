@@ -127,16 +127,50 @@ let tokenize (s : string) : string list =
 
 let bad what = raise (Refused ("nexpr_canon protocol: " ^ what))
 
+(* Preserve exact tree sharing across service replies. Text memoization alone
+   still decodes identical subtrees into fresh objects; the renderer's physical
+   caches then accumulate long collision chains. Children are interned first,
+   so equality here is shallow, exact syntax, with no arithmetic reasoning.
+   Bound retention independently of the lifetime of the service process. *)
+module Decoded_nodes = Hashtbl.Make(struct
+  type t = expr
+  let equal a b = a == b || match a,b with
+    | Lit a,Lit b -> a=b | Var a,Var b -> a=b
+    | Add(a,b),Add(c,d) | Sub(a,b),Sub(c,d) | Mul(a,b),Mul(c,d)
+    | Pow(a,b),Pow(c,d) | Div(a,b),Div(c,d) | Mod(a,b),Mod(c,d) -> a==c && b==d
+    | Arr(n,a),Arr(m,b) | TableMax(n,a),TableMax(m,b) -> n=m && a==b
+    | IfLt(a,b,c,d),IfLt(w,x,y,z) -> a==w && b==x && c==y && d==z
+    | _ -> false
+  let hash = function
+    | Add(a,b)->Hashtbl.hash(0,Hashtbl.hash a,Hashtbl.hash b)
+    | Sub(a,b)->Hashtbl.hash(1,Hashtbl.hash a,Hashtbl.hash b)
+    | Mul(a,b)->Hashtbl.hash(2,Hashtbl.hash a,Hashtbl.hash b)
+    | Pow(a,b)->Hashtbl.hash(3,Hashtbl.hash a,Hashtbl.hash b)
+    | Div(a,b)->Hashtbl.hash(4,Hashtbl.hash a,Hashtbl.hash b)
+    | Mod(a,b)->Hashtbl.hash(5,Hashtbl.hash a,Hashtbl.hash b)
+    | IfLt(a,b,c,d)->Hashtbl.hash(6,Hashtbl.hash a,Hashtbl.hash b,Hashtbl.hash c,Hashtbl.hash d)
+    | e->Hashtbl.hash e
+end)
+let decoded_node_limit = 65536
+let decoded_nodes = Decoded_nodes.create 4096
+let decoded_node e = match Decoded_nodes.find_opt decoded_nodes e with
+  | Some shared -> shared
+  | None ->
+      if Decoded_nodes.length decoded_nodes >= decoded_node_limit then
+        Decoded_nodes.clear decoded_nodes;
+      Decoded_nodes.add decoded_nodes e e;
+      e
+
 (* One decoder for the one type. *)
 let rec dec (toks : string list) : expr * string list =
   match toks with
-  | "(" :: "v" :: n :: ")" :: rest -> (Var n, rest)
-  | "(" :: "l" :: n :: ")" :: rest -> (Lit (int_of_string n), rest)
+  | "(" :: "v" :: n :: ")" :: rest -> (decoded_node (Var n), rest)
+  | "(" :: "l" :: n :: ")" :: rest -> (decoded_node (Lit (int_of_string n)), rest)
   | "(" :: op :: rest ->
       let binary mk =
         let x, r1 = dec rest in
         let y, r2 = dec r1 in
-        (match r2 with ")" :: r3 -> (mk x y, r3) | _ -> bad ("missing `)` after " ^ op)) in
+        (match r2 with ")" :: r3 -> (decoded_node (mk x y), r3) | _ -> bad ("missing `)` after " ^ op)) in
       (match op with
        | "+" -> binary (fun a b -> Add (a, b)) | "-" -> binary (fun a b -> Sub (a, b))
        | "*" -> binary (fun a b -> Mul (a, b)) | "/" -> binary (fun a b -> Div (a, b))
@@ -145,7 +179,7 @@ let rec dec (toks : string list) : expr * string list =
            (match rest with
             | n :: r1 -> let i, r2 = dec r1 in
                 (match r2 with
-                 | ")" :: r3 -> ((if op = "arr" then Arr (n, i) else TableMax (n, i)), r3)
+                 | ")" :: r3 -> (decoded_node (if op = "arr" then Arr (n, i) else TableMax (n, i)), r3)
                  | _ -> bad ("missing `)` after " ^ op))
             | _ -> bad (op ^ " needs a name"))
        | "if" ->
@@ -153,7 +187,7 @@ let rec dec (toks : string list) : expr * string list =
            let y, r2 = dec r1 in
            let p, r3 = dec r2 in
            let q, r4 = dec r3 in
-           (match r4 with ")" :: r5 -> (IfLt (x, y, p, q), r5) | _ -> bad "missing `)` after if")
+           (match r4 with ")" :: r5 -> (decoded_node (IfLt (x, y, p, q)), r5) | _ -> bad "missing `)` after if")
        | _ -> bad ("unknown operator " ^ op))
   | t :: _ -> bad ("unexpected token " ^ t)
   | [] -> bad "unexpected end of answer"
@@ -205,7 +239,9 @@ let rec canon (e : expr) : expr =
     | (Lit _ | Var _ | Sum _ | RecBand _) as x -> x in
   match enc (abstract e) with
   | exception Refused _ -> e
-  | req -> restore (decode (ok (ask ("norm " ^ req))))
+  | req ->
+      let result = decode (ok (ask ("norm " ^ req))) in
+      if !sums=[] then result else restore result
 
 let canon_idx = canon
 let canon_gexpr = canon

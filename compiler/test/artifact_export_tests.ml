@@ -31,12 +31,12 @@ let () =
   let out = Filename.concat root "FormalRV/Examples/CompilerExport" in
   let raw_out = Filename.concat root "compiler/test/fixtures/translation" in
   let products = List.map (fun (name, path) -> name, artifact root name path)
-    ["Measurement", "04_checked_measurement.qppm"; "Loop", "05_checked_loop.qppm";
-     "Encoded", "10_checked_encoded_artifact.qppm";
-     "RepeatPreparation", "11_checked_repeated_preparation.qppm";
-     "GuardedPreparation", "12_checked_guarded_preparation.qppm";
-     "GuardedOverwrite", "13_checked_guarded_overwrite.qppm";
-     "GeneralCode", "14_checked_general_code.qppm"] in
+    ["Measurement", "checked_measurement.qppm"; "Loop", "checked_loop.qppm";
+     "Encoded", "checked_encoded_artifact.qppm";
+     "RepeatPreparation", "checked_repeated_preparation.qppm";
+     "GuardedPreparation", "checked_guarded_preparation.qppm";
+     "GuardedOverwrite", "checked_guarded_overwrite.qppm";
+     "GeneralCode", "checked_general_code.qppm"] in
   let lean = "import FormalRV.QParamQEC.Syntax\n\n" ^
     String.concat "\n" (List.map (fun (_, (_, _, lean)) ->
       String.split_on_char '\n' lean

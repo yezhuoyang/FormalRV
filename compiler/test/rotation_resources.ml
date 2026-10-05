@@ -3,7 +3,7 @@ open Gexpr
 
 let check name ok = if not ok then failwith ("rotation resources: " ^ name)
 let rotation = Qppm_ast.PpmRot
-  {pneg=true;paxis=[{Qppm_ast.qubit=Lit 0;kind=Y;reg=Q}]
+  {pneg=true;paxis=[{Qppm_ast.qubit=Lit 0;kind=Y;reg=Q; sel = None }]
   ;pexp=Var "e";pmagic=Lit 5;anc_lo=Lit 0;anc_hi=Lit 2;c_lo=Lit 0;c_hi=Lit 4}
 let source body : Qppm_ast.qppm_file =
   {params=["e"];gadgets=[];prog_qubits=Some (Lit 1);prog_bits=Some (Lit 0)

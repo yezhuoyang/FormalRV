@@ -108,6 +108,7 @@ let paxis_pretty = function PaX -> "X" | PaY -> "Y" | PaZ -> "Z"
 let magic_state_pretty = function
   | 0 -> "|T>"
   | 1 -> "|CCZ>"
+  | 2 -> "|AutoCCZ>"
   (* ⚠ NOT SILENTLY `|T>`.  An unknown kind is a compiler that grew a constructor and did not
      grow this table, and printing the wrong state name is worse than printing an odd one. *)
   | k -> Printf.sprintf "|?%d>" k
@@ -253,10 +254,15 @@ let site_block (r : reg) (base : idx) (n : idx) : site =
       are the same register in the artifact, and a checker that treats them as
       two cannot see a collision between them. *)
 (* CScratch is R2-owned classical storage: it prints as c like authored CRec,
-   but follows the invented-bit cursor and its loop/call relocation. *)
-type creg = CSyn | CSeam | CRec | CScratch
+   but follows the invented-bit cursor and its loop/call relocation.
+   CSrc is the source record register: one mutable cell per source record index,
+   in source coordinates, so no loop or call relocates it and a store may
+   overwrite a cell. It is classical memory, not a declared record register. *)
+type creg = CSyn | CSeam | CRec | CScratch | CSrc of Qppm_ast.creg
 
-let creg_pretty = function CSyn | CSeam -> "syndrome" | CRec | CScratch -> "c"
+let creg_pretty = function
+  | CSyn | CSeam -> "syndrome" | CRec | CScratch -> "c"
+  | CSrc r -> "source " ^ Qppm_ast.creg_pretty r
 
 (** A run of classical measurement records, `base ..< base + len`.
     `len` is the BIT COUNT and it is symbolic, so one line covers `n` bits at
@@ -355,6 +361,12 @@ type opkind =
   | DecodeSyndrome of idx
   | DecodeSyndromeInput of idx * idx
   | PauliFrameUpdate
+  (* Record parity: write one record bit, the XOR over binder < count of
+     (the AND of the bands' parities, AND the 0/1 mask).  A singleton list is
+     the one-band form.  Bands and mask may mention the binder; the last field is
+     the number of record bits actually read.  The op's `reads` is the hull of
+     the family, used only for bounds. *)
+  | ParityRecord of string * idx * idx * rec_band list * idx
   (** ★★★ IDLE SYNDROME EXTRACTION — `patches` logical qubits, `rounds` rounds,
       ONE LINE.
 
@@ -363,7 +375,7 @@ type opkind =
         operations is still measured every round and still occupies a decoder
         lane — that is what keeping it alive MEANS.  Without this the decoder
         demand of a listing is the count of its EXPLICIT decodes, which
-        under-reports by the live-patch count: 20_Grover holds ~76 patches live
+        under-reports by the live-patch count: Grover holds ~76 patches live
         and reported `peak_decoders: 1`.
 
       ★ IT EXISTS ONLY AT THIS LAYER, AND THAT IS THE DESIGN (owner, D-b).  At
@@ -399,7 +411,7 @@ type opkind =
   (** ⚠⚠⚠ **`pneg` — WITHOUT IT, `+pi/8 P` AND `-pi/8 P` ARE THE SAME
       INSTRUCTION.**                                             [2026-09-04]
       The `.qec` distinguishes them (`ppmrot(-pi/2^e)` vs `ppmrot(pi/2^e)`) and
-      this record did not, so `50_Shor`'s `qftInv` emitted `-pi/8 Z0`, `-pi/8 Z1`
+      this record did not, so `Shor`'s `qftInv` emitted `-pi/8 Z0`, `-pi/8 Z1`
       and `+pi/8 Z0Z1` as three lines differing only in their start time.  A VM
       cannot recover which unitary to run from that, at any angle convention.
       ⚠ THE OPERANDS ARE NOT A FIELD HERE.  They ride in the op's own `sites`,
@@ -407,6 +419,11 @@ type opkind =
         `pauli_frame_update` already uses — so the loss is repaired without
         widening the opcode. *)
   | PpmRotate of { pneg : bool; pexp : idx; pmagic : idx; prounds : idx; pbits : idx }
+
+(* Scratch (FORMALRV_STREAM_DECODE=1): decoder jobs are streamed, see rules2. *)
+let streamed_decodes () = Sys.getenv_opt "FORMALRV_STREAM_DECODE" = Some "1"
+(* Scratch (FORMALRV_BACKGROUND=1): maintained blocks are a background service. *)
+let background_maintenance () = Sys.getenv_opt "FORMALRV_BACKGROUND" = Some "1"
 
 let opkind_pretty = function
   | Gate1q g -> g
@@ -418,6 +435,10 @@ let opkind_pretty = function
   | DecodeSyndromeInput (r, input) -> Printf.sprintf
       "decode_syndrome  rounds=%s  input_ns=%s ns" (pp (fold_pr r)) (pp (fold_pr input))
   | PauliFrameUpdate -> "pauli_frame_update"
+  | ParityRecord (v, n, m, bd, bits) ->
+      Printf.sprintf "parity  bits=%s  \xe2\x8a\x95 %s < %s . (%s \xe2\x88\xa7 %s)"
+        (pp (fold_pr bits)) v (pp (fold_pr n))
+        (String.concat " \xe2\x88\xa7 " (List.map band_pretty bd)) (pp (fold_pr m))
   | IdleExtract (p, r) ->
       Printf.sprintf "idle_extract  patches=%s  rounds=%s" (pp (fold_pr p)) (pp (fold_pr r))
   | RequestAncilla n -> Printf.sprintf "request_ancilla  count=%s" (pp (fold_pr n))
@@ -427,6 +448,16 @@ let opkind_pretty = function
         (if r.pneg then "-" else "")
         (pp (fold_pr r.pexp)) (pp (fold_pr r.pmagic)) (pp (fold_pr r.prounds))
         (pp (fold_pr r.pbits))
+
+(* A record parity's family band relocates with the op's `reads` and `writes`. *)
+let map_parity_band f = function
+  | ParityRecord (v, n, m, bd, bits) -> ParityRecord (v, n, m, List.map f bd, bits)
+  | k -> k
+
+(* Scratch (FORMALRV_STREAM_DECODE=1, docs/design/STREAMED_DECODE.md): the input of a streamed
+   decode, derived by R2.  [swindow] ns: the span of the rounds that wrote the records it decodes,
+   ending when it starts.  [sbits]: the syndrome volume of the decoded region. *)
+type stream_input = { swindow : idx; sbits : idx }
 
 type op =
   { kind : opkind
@@ -442,11 +473,19 @@ type op =
      ⚠ SEPARATE FROM `sites`, not folded into it: the two have different lifetimes.  The
      result outlives the instruction and the workspace does not, so a single list would make
      `peakLive` unable to tell a 9-qubit output from an 819-qubit distillery. *)
-  ; work : site list }
+  ; work : site list
+  (* Scratch (FORMALRV_STREAM_DECODE=1): a `DecodeSyndrome`'s streamed input, printed
+     `bits=N  streamed  window_ns=W ns`.  A decode without one is printed non-streamed: a one-shot
+     readout has nothing to stream, and an input R2 did not derive is never guessed. *)
+  ; stream : stream_input option }
 
 let mk ?(at = Lit 0) ?(sites = []) ?(writes = []) ?(reads = []) ?(consumes = [])
-       ?(work = []) kind =
-  { kind; at; sites; writes; reads; consumes; work }
+       ?(work = []) ?stream kind =
+  { kind; at; sites; writes; reads; consumes; work; stream }
+
+(* Whether this decode is printed (and charged) as streamed: the flag and a derived input. *)
+let streamed_op (o : op) = streamed_decodes () && o.stream <> None
+let map_stream e (s : stream_input) = { swindow = e s.swindow; sbits = e s.sbits }
 
 (* ── §3.  The program.  FIVE arms, as at the .qec layer. ─────────────────── *)
 
@@ -484,19 +523,59 @@ type prog =
       ⚠ THE BANDS ARE A CONJUNCTION, and their XOR-parity is each one's value —
         the same reading `pauli_frame_update`'s `reads` already has. *)
   | Guard of rec_band list * prog
+  (** A DISPATCH - `case <selector>:` with arms `n:` (docs/design/DECLARED_TRIP_CLOCKS.md).
+      Exactly the arm whose literal equals the selector runs, or none.  The exact-order word
+      walk of a synthesized rotation is what needs it: one item class per position. *)
+  | Case of idx * (int * prog) list
 
 let rec nodes : prog -> int = function
   | Skip -> 1
   | Op _ -> 1
   | Seq (a, b) -> 1 + nodes a + nodes b
   | ForRange (_, _, _, _, b) | Guard (_, b) -> 1 + nodes b
+  | Case (_, arms) -> List.fold_left (fun n (_, b) -> n + nodes b) 1 arms
   | Call _ -> 1
 
 let rec has_call : prog -> bool = function
   | Skip | Op _ -> false
   | Seq (a, b) -> has_call a || has_call b
   | ForRange (_, _, _, _, b) | Guard (_, b) -> has_call b
+  | Case (_, arms) -> List.exists (fun (_, b) -> has_call b) arms
   | Call _ -> true
+
+(** Listing tables: constants the compiler derived (certified word codes, per-item spans and
+    their per-depth sums) and signs off with the listing.  The lowering registers them; the
+    renderer prints the ones a listing reads as `table NAME = [n0, n1, ...]`. *)
+let listing_tables : (string, int array) Hashtbl.t = Hashtbl.create 8
+let register_table (name : string) (entries : int array) = Hashtbl.replace listing_tables name entries
+
+(** FORMALRV_DECLARED_STEPS=1: a loop whose trip period varies is declared by its exact step
+    (`step S ns`) and the clock after it is the sum of the steps, instead of the widest trip's
+    pitch. *)
+let declared_steps () = Sys.getenv_opt "FORMALRV_DECLARED_STEPS" = Some "1"
+
+(* Does the period read a table or hold a sum?  Memoised: clocks are shared DAGs. *)
+let clock_reads_table (per : idx) =
+  let memo = Gexpr.IndexNodes.create 32 in
+  let rec go e = match Gexpr.IndexNodes.find_opt memo e with
+    | Some answer -> answer
+    | None ->
+        let answer = match e with
+          | Arr _ | TableMax _ | Sum _ -> true
+          | Add (a, b) | Sub (a, b) | Mul (a, b) | Pow (a, b) | Div (a, b) | Mod (a, b) -> go a || go b
+          | _ -> false in
+        Gexpr.IndexNodes.add memo e answer; answer in
+  go per
+
+let rec clock_has_sum (per : idx) = match per with
+  | Sum _ -> true
+  | Add (a, b) | Sub (a, b) | Mul (a, b) | Pow (a, b) | Div (a, b) | Mod (a, b) -> clock_has_sum a || clock_has_sum b
+  | _ -> false
+
+(** `step` or `every`: a period that mentions the loop's own binder or sums a clock is a
+    declared step; with declared steps on, so is one that reads a table. *)
+let declared_step (v : string) (per : idx) =
+  mentions v per || clock_has_sum per || (declared_steps () && clock_reads_table per)
 
 let mk_seq a b = match (a, b) with Skip, x -> x | x, Skip -> x | x, y -> Seq (x, y)
 let seq_all ps = List.fold_left mk_seq Skip ps
@@ -513,8 +592,15 @@ end)
 let loop_ends = LoopEnds.create 64
 let known_loop_end p = match p with ForRange _->LoopEnds.find_opt loop_ends p | _->None
 let note_loop_end p finish = LoopEnds.replace loop_ends p finish;p
+(* A declared-step loop's start: its completion is the start plus the sum of its steps. *)
+let loop_starts = LoopEnds.create 16
+let known_loop_start p = match p with ForRange _->LoopEnds.find_opt loop_starts p | _->None
+let note_loop_start p start = LoopEnds.replace loop_starts p start;p
 let preserve_loop_end ?(map=Fun.id) source result =
+  (match known_loop_start source with None->() | Some start->ignore (note_loop_start result (map start)));
   match known_loop_end source with None->result | Some finish->note_loop_end result (map finish)
+let preserve_loop_start ?(map=Fun.id) source result =
+  match known_loop_start source with None->result | Some start->note_loop_start result (map start)
 
 (* Map numeric fields without changing names, registers, ownership or control.
    Callers introducing private variables must establish capture freedom first. *)
@@ -529,10 +615,11 @@ let map_indices e body =
     | IdleExtract(n,r) -> IdleExtract(e n,e r)
     | PpmRotate r -> PpmRotate {r with pexp=e r.pexp;pmagic=e r.pmagic;
         prounds=e r.prounds;pbits=e r.pbits}
+    | ParityRecord (v,n,m,bd,bits) -> ParityRecord (v,e n,e m,List.map band bd,e bits)
     | k -> k in
   let rec walk = function
     | Skip -> Skip
-    | Op o -> Op {o with kind=kind o.kind;at=e o.at;
+    | Op o -> Op {o with kind=kind o.kind;at=e o.at;stream=Option.map (map_stream e) o.stream;
         sites=List.map site o.sites;work=List.map site o.work;
         consumes=List.map site o.consumes;
         reads=List.map band o.reads;writes=List.map band o.writes}
@@ -540,6 +627,7 @@ let map_indices e body =
     | ForRange(v,lo,hi,period,b) as original ->
         preserve_loop_end ~map:e original (ForRange(v,e lo,e hi,e period,walk b))
     | Guard(bs,b) -> Guard(List.map band bs,walk b)
+    | Case(sel,arms) -> Case(e sel,List.map (fun (k,b) -> k,walk b) arms)
     | Call(name,args,at) -> Call(name,List.map e args,e at) in
   walk body
 
@@ -562,6 +650,8 @@ let extraction_role name =
   let name=canonical_extraction_call name in
   if name="surfaceRound" || has_prefix "surfaceRound__" name then Some RData
   else if name="surfaceRoundLogicalAncilla" || has_prefix "surfaceRoundLogicalAncilla__" name then Some RAncPatch
+  (* Scratch FORMALRV_SHARED_ENCODER helper: same convention, block in `ancilla` at `dbase`. *)
+  else if name="prepareYPlusEncoder" then Some RAncPatch
   else None
 
 let rec erase_maintenance_calls = function
@@ -570,6 +660,7 @@ let rec erase_maintenance_calls = function
   | ForRange(v,lo,hi,period,body) ->
       ForRange(v,lo,hi,period,erase_maintenance_calls body)
   | Guard(records,body) -> Guard(records,erase_maintenance_calls body)
+  | Case(sel,arms) -> Case(sel,List.map (fun (k,b) -> k,erase_maintenance_calls b) arms)
   | p -> p
 
 (** ★ WHAT A DECLARATION MUST STATE.                              [owner 0]
@@ -629,7 +720,7 @@ type sys_file =
          this module is below it.  `Rules2.compile` derives the lines from the code and the
          machine it was given, so nothing here is a transcription. *)
     mhdr : string list
-    (* [!!] THE AUTHORED MACHINE BLOCK, `machine { … }`.  01_primer.sysprog:5 says of it
+    (* [!!] THE AUTHORED MACHINE BLOCK, `machine { … }`.  primer.sysprog:5 says of it
        "Written by hand; the compiler never generates it" -- which was true, and is exactly
        why `#sys_resource` refuses most of the corpus for not declaring its atomic timing
        parameters.  It is now carried from the SOURCE's own `machine` declaration, the same
@@ -740,6 +831,19 @@ let op_line ?relative (o : op) : string =
   if o.work <> [] && o.sites <> [] then
     Buffer.add_string b (" " ^ site_list_pretty ?relative o.sites);
   Buffer.add_string b (Printf.sprintf " %s" (opkind_pretty o.kind));
+  (match o.kind, o.stream with
+   | DecodeSyndrome _, Some s when streamed_decodes () ->
+       Buffer.add_string b (Printf.sprintf "  bits=%s  streamed  window_ns=%s ns"
+         (pp (fold_pr s.sbits)) (pp (fold_pr s.swindow)))
+   | _ -> ());
+  (* Scratch (FORMALRV_BACKGROUND=1): a logical block is maintained while allocated.
+     R2 tags its allocation site with an axis (a site of a request carries none
+     otherwise) and the release copies that site; the listing says `patch`. *)
+  let o = match o.kind, o.sites with
+    | (RequestAncilla _ | ReleaseAncilla _), [ ({ spauli = Some _; _ } as s) ] ->
+        Buffer.add_string b "  patch";
+        { o with sites = [ { s with spauli = None } ] }
+    | _ -> o in
   (* `consumes` IS GONE.  Owner: *"There is no need to add `consumes data[0]`
      … anywhere for any resource."*  It said nothing the operand list did not: a
      `measure` consumes what it measures, and every virtual resource is
@@ -774,7 +878,7 @@ let op_line ?relative (o : op) : string =
     Buffer.add_string b ("  -> " ^ String.concat ", " (List.map (band_pretty ?relative) o.writes));
   Buffer.contents b
 
-let prog_lines ?relative (ind : int) (p : prog) : string list =
+let rec prog_lines ?relative (ind : int) (p : prog) : string list =
   (* Explicit pending scopes preserve indentation and instruction order without
      repeatedly copying the prefix of a large, left-associated sequence. *)
   let rec walk pending result = match pending with
@@ -784,16 +888,20 @@ let prog_lines ?relative (ind : int) (p : prog) : string list =
   | (ind,Seq(a,b))::rest -> walk ((ind,a)::(ind,b)::rest) result
   | (ind,ForRange (v, lo, hi, per, b))::rest ->
       let line=indent ind
-       ^ Printf.sprintf "for %s <= %s < %s every %s ns:" (pp (fold_pr lo)) v (pp (fold_pr hi))
-           (pp (fold_pr per)) in
+       ^ Printf.sprintf "for %s <= %s < %s %s %s ns:" (pp (fold_pr lo)) v (pp (fold_pr hi))
+           (if declared_step v per then "step" else "every") (pp (fold_pr per)) in
       walk ((ind+1,b)::rest) (line::result)
+  | (ind,Case (sel, arms))::rest ->
+      let arm_lines = List.concat_map (fun (k, b) ->
+        (indent (ind+1) ^ string_of_int k ^ ":") :: prog_lines ?relative (ind+2) b) arms in
+      walk rest (List.rev_append arm_lines ((indent ind ^ "case " ^ pp (fold_pr sel) ^ ":")::result))
   (* ★ THE GUARD IS A BLOCK, in the `.qec`'s own spelling one layer up.  Its
      bands print exactly as a `pauli_frame_update`'s `reads` do, so a reader sees
      the same record in the same form whether it gates one op or five. *)
   | (ind,Guard (bs, b))::rest ->
       let line=indent ind ^ "when " ^ String.concat ", " (List.map (band_pretty ?relative) bs) ^ ":" in
       walk ((ind+1,b)::rest) (line::result)
-  (* ★ ONE LINE, whatever the callee holds.  Flat, `01_primer` is of order 10^5
+  (* ★ ONE LINE, whatever the callee holds.  Flat, `primer` is of order 10^5
      lines; the extraction circuit is written ONCE and every `extract` in the
      source is a single call. *)
   | (ind,Call (nm, args, at))::rest ->
@@ -843,6 +951,7 @@ let rec count (a : counts) (p : prog) : counts =
   | Seq (x, y) -> count (count a x) y
   | ForRange (_, _, _, _, b) -> count { a with loops = a.loops + 1 } b
   | Guard (_, b) -> count { a with guards = a.guards + 1 } b
+  | Case (_, arms) -> List.fold_left (fun a (_, b) -> count a b) a arms
   | Op o -> (
       match o.kind with
       | Gate1q _ -> { a with gate1q = a.gate1q + 1 }
@@ -870,7 +979,8 @@ let rec count (a : counts) (p : prog) : counts =
       | RequestAncilla _ -> { a with requests = a.requests + 1; allocs = a.allocs + 1 }
       (* ★ `releases` NAMES THIS NOW.  The field was `ReleaseRoute`'s and outlived it. *)
       | ReleaseAncilla _ -> { a with releases = a.releases + 1 }
-      | PpmRotate _ -> { a with rots = a.rots + 1 })
+      | PpmRotate _ -> { a with rots = a.rots + 1 }
+      | ParityRecord _ -> a)
 
 (* Declared register extents bound every named address plus one, including reads,
    writes, operands and factory workspace. They are not simultaneous physical
@@ -938,6 +1048,7 @@ let rec totals_env (gs : gadget list) (p : prog) : totals =
     match b.rreg with
     | CRec | CScratch -> cc := max_idx !cc hi
     | CSyn | CSeam -> syn := max_idx !syn hi
+    | CSrc _ -> ()
   in
   (* Inclusive runs reach their stated endpoint. Bare counted allocations use the
      instruction count, while ordinary operands and factory work use width one. *)
@@ -968,6 +1079,8 @@ let rec totals_env (gs : gadget list) (p : prog) : totals =
     (* ⚠ A DECLARATION IS A CEILING: a guarded block's sites are declared whether
        or not the outcome asks for them. *)
     | Guard (_, b) -> go mult b
+    (* A declaration is a ceiling over every arm. *)
+    | Case (_, arms) -> List.iter (fun (_, b) -> go mult b) arms
     | ForRange (v, lo, hi, _, b) ->
         if fold (Sub(hi,lo)) <> Lit 0 then begin
           let saved= !dat,!anc,!cc,!syn in
@@ -1030,10 +1143,12 @@ let extraction_body_for_export (g : gadget) : prog =
       | Skip -> Skip
       | Op o -> Op {o with sites=List.map site o.sites;
           consumes=List.map site o.consumes; work=List.map site o.work;
+          kind=map_parity_band band o.kind;
           reads=List.map band o.reads; writes=List.map band o.writes}
       | Seq (a,b) -> Seq (go a,go b)
       | ForRange (v,lo,hi,period,b) -> ForRange (v,lo,hi,period,go b)
       | Guard (rs,b) -> Guard (List.map band rs,go b)
+      | Case (sel,arms) -> Case (sel,List.map (fun (k,b) -> k,go b) arms)
       | Call _ -> invalid_arg "extraction export requires a gate-level body" in
     go g.gbody
   else g.gbody
@@ -1053,9 +1168,11 @@ let gadget_body_for_export ?(gadgets = []) (g : gadget) : prog =
     | _ -> s in
   let band (r : rec_band) = match r.rreg with
     | CScratch | CSeam | CSyn -> {r with rbase=add syn r.rbase}
-    | CRec -> {r with rbase=add recs r.rbase} in
+    | CRec -> {r with rbase=add recs r.rbase}
+    | CSrc _ -> r in
   let call name args =
     let intrinsic=extraction_role name <> None in
+    let preparation=name="prepareYReturn" in
     let canonical=["dbase";"abase";"cbase"] in
     let formals=match List.filter (fun child -> child.gname=name) gadgets with
       | [child] -> child.gformals
@@ -1065,23 +1182,29 @@ let gadget_body_for_export ?(gadgets = []) (g : gadget) : prog =
       | _ -> invalid_arg ("gadget export: ambiguous callee " ^ name) in
     if intrinsic && formals<>canonical then
       invalid_arg ("gadget export: reserved extraction signature for " ^ name);
+    if preparation && formals<>["prep_abase";"prep_sbase"] then
+      invalid_arg ("gadget export: reserved preparation signature for " ^ name);
     if List.length formals<>List.length args then
       invalid_arg ("gadget export: argument count for " ^ name);
     if List.length (List.sort_uniq String.compare formals)<>List.length formals then
       invalid_arg ("gadget export: duplicate formals for " ^ name);
     List.map2 (fun formal value ->
       if formal="rv_pabase" || (intrinsic && formal="abase") ||
+          (preparation && formal="prep_abase") ||
           (extraction_role name=Some RAncPatch && formal="dbase") then add pa value
-      else if formal=Qec_ast.syn_base_formal || (intrinsic && formal="cbase") then add syn value
+      else if formal=Qec_ast.syn_base_formal || (intrinsic && formal="cbase") ||
+          (preparation && formal="prep_sbase") then add syn value
       else if formal=Qec_ast.rec_base_formal then add recs value
       else value) formals args in
   let rec go = function
     | Skip -> Skip
     | Op o -> Op {o with reads=List.map band o.reads;writes=List.map band o.writes;
+        kind=map_parity_band band o.kind;
         sites=List.map site o.sites;consumes=List.map site o.consumes;work=List.map site o.work}
     | Seq (a,b) -> Seq (go a,go b)
     | ForRange (v,lo,hi,period,b) -> ForRange (v,lo,hi,period,go b)
     | Guard (rs,b) -> Guard (List.map band rs,go b)
+    | Case (sel,arms) -> Case (sel,List.map (fun (k,b) -> k,go b) arms)
     | Call (name,args,time) -> Call (name,call name args,time) in
   go body
 
@@ -1106,9 +1229,9 @@ let render_with_current_cache ?entrypoint ?(relative_gadgets=[]) (f : sys_file) 
      round-trip text comparison and INSIDE every check that reads a machine parameter *)
   List.iter add f.mhdr;
   add (counts_pretty (count_file f));
-  (* after `resource`, before `params` -- the position 01_primer.sysprog already uses *)
+  (* after `resource`, before `params` -- the position primer.sysprog already uses *)
   List.iter add f.mblock;
-  (* ★ THE MACHINE, THEN THE CLAIM.  `95_ParallelExtraction_d3.sysprog` (hand-written)
+  (* ★ THE MACHINE, THEN THE CLAIM.  `ParallelExtraction_d3.sysprog` (hand-written)
      happens to carry the two the other way round; `QParamSpecSys.Check` finds each by
      `parseBlockKV "machine"` / `parseBlockKV "spec"`, which scans for the line and does
      not care about order, so this fixes ONE order for everything the compiler emits:
@@ -1117,7 +1240,7 @@ let render_with_current_cache ?entrypoint ?(relative_gadgets=[]) (f : sys_file) 
   (* [!!!] **THE LISTING DECLARES EVERY NAME IT USES, NOT JUST THE ONES THE SOURCE
      DECLARED.**  `f.params` is the `.qppm`'s own `params` line, carried down
      verbatim — and it is INCOMPLETE.  `dim`, the program's data width, appears 976
-     times in the body of `60_GE2021.sysprog` and 2181 times in `80_CainXu2026`
+     times in the body of `GE2021.sysprog` and 2181 times in `CainXu2026`
      (`idle_extract patches=dim + 2 - 3`, every syndrome-band index) and is on
      NEITHER `params` line.
 
@@ -1145,21 +1268,9 @@ let render_with_current_cache ?entrypoint ?(relative_gadgets=[]) (f : sys_file) 
     (* Cache names required by the immutable expression, then apply lexical
        binding at each use. Shared clocks can occur under many different loop
        scopes; revisiting their entire DAG for every scope is unnecessary. *)
-    let module NameNodes = Hashtbl.Make(struct
-      type t = idx
-      let equal a b = a==b || match a,b with
-        | Lit x,Lit y->x=y | Var x,Var y->x=y | _->false
-      (* Similar clocks share a deep left prefix. Hash each child separately
-         so the changing right offsets do not all enter one collision chain. *)
-      let hash = function
-        | Add(a,b)->Hashtbl.hash(0,Hashtbl.hash a,Hashtbl.hash b)
-        | Sub(a,b)->Hashtbl.hash(1,Hashtbl.hash a,Hashtbl.hash b)
-        | Mul(a,b)->Hashtbl.hash(2,Hashtbl.hash a,Hashtbl.hash b)
-        | Pow(a,b)->Hashtbl.hash(3,Hashtbl.hash a,Hashtbl.hash b)
-        | Div(a,b)->Hashtbl.hash(4,Hashtbl.hash a,Hashtbl.hash b)
-        | Mod(a,b)->Hashtbl.hash(5,Hashtbl.hash a,Hashtbl.hash b)
-        | e->Hashtbl.hash e
-    end) in
+    (* Pure ordered-name summaries can be recomputed after eviction. Retaining
+       a bounded collision chain avoids rescanning many related clock nodes. *)
+    let module NameNodes = Gexpr.BoundedIndexMemo in
     let visited = NameNodes.create 128 in
     let ordered_union left right = left @ List.filter (fun name -> not(List.mem name left)) right in
     let rec required expression = match NameNodes.find_opt visited expression with
@@ -1174,7 +1285,12 @@ let render_with_current_cache ?entrypoint ?(relative_gadgets=[]) (f : sys_file) 
           let scalars,references=required e in scalars,ordered_union [nm] references
       | Add (a, b) | Sub (a, b) | Mul (a, b) | Pow (a, b) | Div (a, b) | Mod (a, b) ->
           let av,at=required a and bv,bt=required b in
-          ordered_union av bv,ordered_union at bt in
+          ordered_union av bv,ordered_union at bt
+      (* A sum's binder is bound in its body only. *)
+      | Sum (w, n, b) ->
+          let nv,nt=required n and bv,bt=required b in
+          ordered_union nv (List.filter (fun x -> x <> w) bv),ordered_union nt bt
+      | IfLt _ | RecBand _ -> Gexpr.no_index_image expression in
       NameNodes.add visited expression names; names
     in
     let ge bound expression =
@@ -1189,9 +1305,13 @@ let render_with_current_cache ?entrypoint ?(relative_gadgets=[]) (f : sys_file) 
       | IdleExtract (a, b) -> ge bound a; ge bound b
       | RequestAncilla n | ReleaseAncilla n -> ge bound n
       | PpmRotate r -> ge bound r.pexp; ge bound r.pmagic; ge bound r.prounds; ge bound r.pbits
+      | ParityRecord (v, n, m, bd, bits) ->
+          ge bound n; ge bound bits;
+          List.iter (ge (v :: bound)) (m :: List.concat_map (fun b -> [b.rbase; b.rlen]) bd)
     in
     let gop bound (o : op) =
       gk bound o.kind; ge bound o.at;
+      Option.iter (fun s -> ge bound s.swindow; ge bound s.sbits) o.stream;
       List.iter (fun (x : site) ->
         ge bound x.sidx; Option.iter (ge bound) x.shi)
         (o.sites @ o.work @ o.consumes);
@@ -1205,10 +1325,11 @@ let render_with_current_cache ?entrypoint ?(relative_gadgets=[]) (f : sys_file) 
           (* ⚠ THE BOUNDS AND THE PERIOD ARE IN THE ENCLOSING SCOPE; only the BODY
              sees the binder. *)
           Hashtbl.replace binders v ();
-          ge bound lo; ge bound hi; ge bound per; gp (v :: bound) b
+          ge bound lo; ge bound hi; ge (v :: bound) per; gp (v :: bound) b
       | Guard (bs, b) ->
           List.iter (fun (x : rec_band) -> ge bound x.rbase; ge bound x.rlen) bs;
           gp bound b
+      | Case (sel, arms) -> ge bound sel; List.iter (fun (_, b) -> gp bound b) arms
       | Call (_, args, at) -> List.iter (ge bound) args; ge bound at
     in
     let gt bound (t : totals) =
@@ -1262,6 +1383,9 @@ let render_with_current_cache ?entrypoint ?(relative_gadgets=[]) (f : sys_file) 
      An absent obligation and a satisfied one must not look the same, and a reader
      who prices this listing needs to know which of its numbers cannot be grounded. *)
   let tbl = Hashtbl.fold (fun k () acc -> k :: acc) tables [] |> List.sort compare in
+  let listed, tbl = List.partition (Hashtbl.mem listing_tables) tbl in
+  List.iter (fun name -> add (Printf.sprintf "table %s = [%s]" name
+    (String.concat ", " (List.map string_of_int (Array.to_list (Hashtbl.find listing_tables name)))))) listed;
   if tbl <> [] then
     Printf.eprintf "System artifact contains unbindable table reads: %s\n" (String.concat ", " tbl);
   if escaped <> [] then
@@ -1278,7 +1402,7 @@ let render_with_current_cache ?entrypoint ?(relative_gadgets=[]) (f : sys_file) 
     (fun (g : gadget) -> with_render_cache(fun () -> Compile_profile.stage ("SysProg render " ^ g.gname) (fun () ->
       add "";
       (* ★ THE `.prog` SHAPE: `gadget NAME[bounds](formals):`.  The bracket comes
-         BEFORE the formals, as `20_Grover.prog` writes
+         BEFORE the formals, as `Grover.prog` writes
          `gadget groverIterate[q: anc + n - 2](n, s, anc):`.  It was a SUFFIX here
          (`gadget f(x) uses c: 8, ...:`), which is a different language and is also
          what every reader that inspected the end of a header line tripped over. *)
@@ -1352,7 +1476,7 @@ let rec shift_pa_regs ?(fixed = fun _ -> false) (regs : reg list) (base : idx) (
 
      ⚠⚠⚠ THE FACTORY'S WORKSPACE STAYED PUT WHILE ITS OUTPUT PORT MOVED.  This
        arm rebased `sites` and `consumes` and skipped `work`, so
-       `80_CainXu2026.sysprog`'s `qclaInitG` requested a magic state into
+       `CainXu2026.sysprog`'s `qclaInitG` requested a magic state into
        `ancilla[k*8685 + 218 : k*8685 + 226]` — correctly per-trip — with the
        workspace pinned at the fixed `ancilla[227:1045]`, and its release naming
        that same fixed band.  At `n = 2` both trips consume the SAME 819 factory
@@ -1369,6 +1493,7 @@ let rec shift_pa_regs ?(fixed = fun _ -> false) (regs : reg list) (base : idx) (
   | Seq (a, b) -> Seq (shift_pa base a, shift_pa base b)
   | ForRange (v, lo, hi, per, b) -> ForRange (v, lo, hi, per, shift_pa base b)
   | Guard (bs, b) -> Guard (bs, shift_pa base b)
+  | Case (sel, arms) -> Case (sel, List.map (fun (k, b) -> k, shift_pa base b) arms)
   (* ★ A CALL'S PHYSICAL BASE IS ITS LAST ARGUMENT — the same positional
      convention `#ab`/`#cb` use one layer up.  `surfaceRound`'s is its SECOND
      argument (`abase`), because that gadget predates the convention and is
@@ -1378,7 +1503,7 @@ let rec shift_pa_regs ?(fixed = fun _ -> false) (regs : reg list) (base : idx) (
        WRONG REGISTER.  Its argument list is the same `(dbase, abase, cbase)` as
        `surfaceRound`'s — no physical base appended — so "the last argument" is
        `cbase`, a SYNDROME index, and `abase` was never shifted at all.  Measured
-       in 50_Shor's `nparH` loop body, the two extractions of one trip:
+       in Shor's `nparH` loop body, the two extractions of one trip:
 
            call surfaceRound((base + i)*9, i*327 + (61 + rv_r*8), i*144 + rv_r*8)
            call surfaceRoundLogicalAncilla(0, 85 + rv_r*8, i*327 + (i*144 + 24 + rv_r*8))
@@ -1387,7 +1512,7 @@ let rec shift_pa_regs ?(fixed = fun _ -> false) (regs : reg list) (base : idx) (
        grounded walk reported `ancilla[85] ALLOCATED TWICE` at `i=0` and `i=1`
        (64,826 more) — and wrote its syndrome `i*327` bits past the band R1
        declared, on top of a later trip's `surfaceRound` band (`syndrome[40642557]
-       WRITTEN TWICE`).  30_MeasAdder's `finalCxCascade/i=0` vs `i=1` verdict is
+       WRITTEN TWICE`).  MeasAdder's `finalCxCascade/i=0` vs `i=1` verdict is
        the same defect.
 
      ★ AND ITS FIRST ARGUMENT IS PHYSICAL ANCILLA SPACE TOO.  For `surfaceRound`,
@@ -1460,12 +1585,14 @@ let rec shift_seam_at (argpos : string -> int option) (base : idx) (p : prog) : 
   let result = match p with
   | Skip -> Skip
   | Op o ->
-      Op { o with writes = List.map band o.writes; reads = List.map band o.reads }
+      Op { o with writes = List.map band o.writes; reads = List.map band o.reads;
+        kind = map_parity_band band o.kind }
   | Seq (a, b) -> Seq (go a, go b)
   | ForRange (v, lo, hi, per, b) -> ForRange (v, lo, hi, per, go b)
   (* ★ THE GUARD'S OWN BANDS MOVE TOO — a guard that reads the trip's seam bits
      must move with them, exactly as `CondFrame`'s selector does one layer up. *)
   | Guard (bs, b) -> Guard (List.map band bs, go b)
+  | Case (sel, arms) -> Case (sel, List.map (fun (k, b) -> k, go b) arms)
   | Call (nm, args, t) -> (
       match argpos nm with
       | None -> Call (nm, args, t)

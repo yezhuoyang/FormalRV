@@ -4,7 +4,7 @@ open Qec_ast
 let () =
   let code=Code.rotated_surface 3 in
   let factor i kind : Qppm_ast.pfactor =
-    {reg=Qppm_ast.Q;qubit=Gexpr.Lit i;kind} in
+    {reg=Qppm_ast.Q;qubit=Gexpr.Lit i;kind; sel = None } in
   let input=[factor 0 Qppm_ast.X;factor 1 Qppm_ast.Y;factor 2 Qppm_ast.Z] in
   let ctx=Rules1.ctx_of_code code in
   let output,ledger=Rules1.lower_measp ctx input {creg=Qppm_ast.M;cidx=Gexpr.Lit 0} in

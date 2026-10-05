@@ -112,13 +112,15 @@ let target_trace (result : Rules1.result) env seed =
     | Stmt(Alloc(ALogical,b)) -> allocate 2 b
     | Stmt(Magic(kind,_,Some b)) ->
         let lo,hi = band 2 b in
-        let width = match kind with T.MTState -> 1 | MCczState -> 3 in
+        let width = match kind with T.MTState -> 1 | MCczState -> 3
+          | MAutoCczState -> failwith "replay: an AutoCCZ request (FORMALRV_AUTOCCZ) has no one-state source preparation" in
         require "magic port count" (hi=lo+width);
         for block=lo to hi-1 do
           Hashtbl.replace ports block !port; incr port
         done;
-        emit (Prepare (match kind with MTState -> S.TState | MCczState -> S.CczState))
-    | Stmt(PrepState(_,b)) ->
+        emit (Prepare (match kind with MTState -> S.TState | MCczState -> S.CczState
+          | MAutoCczState -> assert false))
+    | Stmt(PrepState(_,PFresh b)) ->
         let lo,_ = band 2 b in Hashtbl.replace ports lo !port; incr port;
         emit (Prepare S.YPlus)
     | Stmt(MergeOp(ps,Some m)) ->
@@ -149,8 +151,8 @@ let target_trace (result : Rules1.result) env seed =
   List.rev !trace
 
 let () =
-  let q i : S.pfactor = {kind=Z;reg=Q;qubit=i} in
-  let a i : S.pfactor = {kind=(match i with 0 -> X | 1 -> Y | _ -> Z);reg=Anc;qubit=Lit i} in
+  let q i : S.pfactor = {kind=Z;reg=Q;qubit=i; sel = None } in
+  let a i : S.pfactor = {kind=(match i with 0 -> X | 1 -> Y | _ -> Z);reg=Anc;qubit=Lit i; sel = None } in
   let site : S.csite = {creg=C;cidx=Lit 0} in
   let edge x = S.Call("walk",[Sub(Var "d",Lit 1);x],MapId) in
   let edges = [

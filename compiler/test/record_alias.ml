@@ -1,13 +1,15 @@
 open Formalrv_compile
 
 let compile text = Rules1.compile (Code.of_name "surface" 1) (Qppm_parse.parse_file text)
-let rejected name text =
-  match compile text with
-  | _ -> failwith ("record lookup silently accepted a possible newer writer: " ^ name)
-  | exception Rules1.Refuse1 reason ->
-      if not (String.starts_with
-        ~prefix:"program body: source outcome c[i] may alias a newer write" reason)
-      then failwith ("unexpected refusal in " ^ name ^ ": " ^ reason)
+(* A read whose latest write is not static names its cell of the source record register,
+   which every write of the register stores. *)
+let reads_cell index file =
+  List.exists (fun (r, i) -> r = Qppm_ast.C && Gexpr.pp (Qec_print.fold_pr i) = index)
+    (Qec_ast.file_source_reads file)
+
+let register_read name text =
+  if not (reads_cell "i" (compile text).file) then
+    failwith ("a possible newer writer is not read from the source record register: " ^ name)
 
 let program newer reg = Printf.sprintf
   "params i, j\ncode surface d=1\nprogram[q: 1, c: i+j+2]:\n\
@@ -28,15 +30,15 @@ let selects name lo hi text =
 
 let () =
   let text = Artifact_io.read_file "fixtures/translation/RecordAlias.qppm" in
-  rejected "actual two-write counterexample" text;
-  rejected "ordinary symbolic alias" (program "j" "c");
-  rejected "saturating subtraction aliases at zero" (program "i-1" "c");
+  register_read "actual two-write counterexample" text;
+  register_read "ordinary symbolic alias" (program "j" "c");
+  register_read "saturating subtraction aliases at zero" (program "i-1" "c");
   selects "exact newest writer" 2 4 (program "i" "c");
   selects "pointwise separated newer writer" 0 2 (program "i+1" "c");
   selects "separate source register" 0 2 (program "j" "m");
-  rejected "callee return aliases an earlier local write"
+  register_read "callee return aliases an earlier local write"
     "params i, j\ncode surface d=1\ngadget write(j):\n  measure Z data[0] -> c[j]\nprogram[q: 1, c: i+j+1]:\n  measure Z data[0] -> c[i]\n  write(j)\n  when c[i]:\n    frame X data[0]\n";
-  rejected "guarded newer alias requires old-value selection"
+  register_read "guarded newer alias requires old-value selection"
     "params i, j\ncode surface d=1\nprogram[q: 1, c: i+j+1]:\n  measure Z data[0] -> c[i]\n  when c[i]:\n    measure Z data[0] -> c[j]\n  when c[i]:\n    frame X data[0]\n";
   selects "empty loop preserves earlier writer" 0 2
     "params i, j\ncode surface d=1\nprogram[q: 1, c: i+j+1]:\n  measure Z data[0] -> c[i]\n  for 0 <= k < 0:\n    measure Z data[0] -> c[j]\n  when c[i]:\n    frame X data[0]\n";

@@ -3,15 +3,16 @@
 open Qec_ast
 
 let factors = function
+  | MergeOp(t,Some {mfan=Some fn;_}) -> t @ [fn.ffactor]
   | MergeOp(t,_) | Frame t | CondFrame(_,t) -> t
   | CondMerge(_,a,b) -> a @ b
-  | MergeBatch ts -> List.concat ts
+  | MergeBatch (ts, _) -> List.concat ts
   | Extract(_,Some s) -> Option.value s.eparents ~default:[]
   | Split(Some s) -> s.yields
-  | MeasLogical(f,_) -> [f]
+  | MeasLogical(f,_) | PrepState(_,PLogical f) -> [f]
   | PpmRot r -> r.raxis
-  | Alloc _ | PrepPlus _ | PrepState _ | Request _ | Extract(_,None)
-  | Split None | Release | Decode _ | Magic _ -> []
+  | Alloc _ | PrepPlus _ | PrepState(_,PFresh _) | Request _ | Extract(_,None)
+  | Split None | Release | Decode _ | Magic _ | ParityRec _ | StoreSrc _ -> []
 
 let data_name fallback formals =
   match List.filter_map (function

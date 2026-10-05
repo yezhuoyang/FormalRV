@@ -8,8 +8,8 @@ let () =
   let factors = Qppm_parse.parse_pauli
     "Z data[if Xlimit < Ylimit then 0 else 1] X data[Ztable[0]]" in
   require "axis letters in index identifiers are not factor delimiters"
-    (factors = [Qppm_ast.{qubit=index; kind=Z; reg=Q};
-      Qppm_ast.{qubit=Arr ("Ztable", Lit 0); kind=X; reg=Q}]);
+    (factors = [Qppm_ast.{qubit=index; kind=Z; reg=Q; sel = None };
+      Qppm_ast.{qubit=Arr ("Ztable", Lit 0); kind=X; reg=Q; sel = None }]);
   List.iter (fun (text, expected) ->
     let actual = idx_eval (fun _ -> 0) (of_gexpr (Qppm_parse.parse_expr text)) in
     require text (actual = expected))

@@ -54,6 +54,8 @@ let starts_with p s =
 let supply_keys : string list =
   [ "qubits"; "decoders"; "bandwidth"; "routes"; "max_parallel_gates"
   ; "classical_data_bandwidth"; "qubit_routing_bandwidth"; "ancilla_bandwidth"
+  (* Scratch (owner-approved 2026-09-26): one decoding job's input rate. *)
+  ; "decoder_bandwidth"
   (* Optional (owner decision 2026-10-02): the capacity on live classical bits, and the
      rounds of syndrome history a decoder keeps per maintained block. *)
   ; "classical_memory"; "decoder_window_rounds" ]

@@ -45,6 +45,8 @@ let regressions () =
   let checked=ref 0 in
   (* Independent literal traversal: no symbolic bound or maximum helper. *)
   let rec literal env shift = function
+    | Case(sel,arms) -> (match List.assoc_opt (idx_eval env sel) arms with
+      | Some b -> literal env shift b | None -> 0)
     | Skip -> 0
     | Op op -> shift+idx_eval env op.at+Rules2.hold_of machine op.kind
     | Call _ -> failwith "unexpected test call"

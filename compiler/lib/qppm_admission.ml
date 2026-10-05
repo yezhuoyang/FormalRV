@@ -46,6 +46,7 @@ let check_reserved_names (f : qppm_file) : unit =
     | Call (nm,args,mp) -> name nm; List.iter expr args;
         (match mp with MapId -> () | MapShift e -> expr e)
     | MeasP (fs,s) -> factors fs; expr s.cidx
+    | ParityC (v,n,src,p,dst) -> name v; expr n; expr src.cidx; pred p; expr dst.cidx
     | Meas (q,c) -> expr q; expr c
     | PrepMagic (_,e) -> expr e
     | PpmRot r -> factors r.paxis;

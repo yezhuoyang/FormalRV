@@ -18,7 +18,7 @@ let rec loops = function
   | _ -> 0
 
 let rec deliveries = function
-  | Qec_ast.Stmt (Magic (_, _, Some band) | PrepState (_, band)) -> [band]
+  | Qec_ast.Stmt (Magic (_, _, Some band) | PrepState (_, PFresh band)) -> [band]
   | Seq (a, b) -> deliveries a @ deliveries b
   | Guard (_, body) | ForRange (_, _, _, body) -> deliveries body
   | _ -> []
@@ -54,9 +54,11 @@ let () =
          if fold band.Qec_ast.lo <> Lit i || fold band.hi <> Lit (i+1) then
            failwith "arm reservations overlap the continuation's fresh delivery") [left;right;final]
    | _ -> failwith "recursive joins changed delivery structure");
-  refusal "guarded record escape"
-    (joined_text ^ "  when c[1]:\n    frame X data[0]\n");
+  (* The guarded write may be missing, so the read names its source record register cell. *)
+  if not (List.mem (Qppm_ast.C, Gexpr.Lit 1)
+      (Qec_ast.file_source_reads (compile (joined_text ^ "  when c[1]:\n    frame X data[0]\n"))))
+  then failwith "a guarded record escape is not read from the source record register";
   refusal "unprepared continuation port"
     (String.concat "\n" (List.filter (fun line -> line <> "  prepare |T> -> ancilla[0]")
       (String.split_on_char '\n' joined_text)));
-  print_endline "recursive dispatch: three loop levels, exact returned writers, six retained choice loops, disjoint deliveries and two escape refusals passed"
+  print_endline "recursive dispatch: three loop levels, exact returned writers, six retained choice loops, disjoint deliveries, a register read and a port escape refusal passed"

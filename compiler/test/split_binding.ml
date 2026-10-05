@@ -2,7 +2,7 @@ open Formalrv_compile
 open Gexpr
 open Qec_ast
 
-let factor={lfam="LogicData";patch=Lit 0;logical=Lit 0;lkind=Qppm_ast.Z;bound_depth=0}
+let factor={lfam="LogicData";patch=Lit 0;logical=Lit 0;lkind=Qppm_ast.Z;bound_depth=0; lsel = None}
 let code=Code.five_qubit
 let named={sblk="Seam";yields=[factor]}
 let context () =
@@ -16,7 +16,7 @@ let small_code : Code.block={name="ZZ";n=2;k=1;d=1;
   stabs=[Code.oper_of_word "ZZ"];log_x=[Code.oper_of_word "XX"];
   log_z=[Code.oper_of_word "ZI"]; phases = []}
 let merged={mty="ZZMerge";mname="Seam";manc=band 0 1;mcheck_anc=band 1 3;
-  mout=band 0 2;mcommuting=true}
+  mout=band 0 2;mcommuting=true;mfan=None}
 let extraction={eblk={fam="Seam";blk=Lit 0;log=Lit 0};edst=band 0 1;
   eblocks=1;eanc=Some(band 3 4);eparents=Some[factor]; ephase = None}
 let prefix=seq_all [Stmt(Alloc(APhys,merged.manc));Stmt(PrepPlus merged.manc);
@@ -57,7 +57,7 @@ let () =
      "wrong logical",{factor with logical=Lit 1};
      "wrong Pauli",{factor with lkind=Qppm_ast.X};
      "wrong family",{factor with lfam="LogicalAncilla"};
-     "wrong allocation origin",{factor with bound_depth=1}];
+     "wrong allocation origin",{factor with bound_depth=1; lsel = None}];
   refuse "missing yields" (context ()) (Some{named with yields=[]});
   refuse "duplicated yields" (context ()) (Some{named with yields=[factor;factor]});
   refuse "closed scope" (Rules2.ctx2_of code) (Some named);

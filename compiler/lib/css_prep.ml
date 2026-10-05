@@ -133,6 +133,54 @@ let y_plus_uncached (block : Code.block) : gate list =
     | Some q -> q
   in
   basis.(logical_pivot) <- Some logical_row;
+  if Sys.getenv_opt "FORMALRV_RREF_ENCODER" = Some "1" then begin
+    (* Scratch FORMALRV_RREF_ENCODER=1: full reduction.  Every stabilizer pivot is cleared from every other
+       stabilizer row and from the logical row (the logical row never reduces a stabilizer row, so the i
+       phase stays on logical X0).  Then no stabilizer pivot is ever a CNOT target, every CNOT goes from a
+       pivot into a non-pivot qubit or into the logical pivot, and all of them commute except that the
+       logical pivot's own fan-out must precede the CNOTs into it.  All H (and the logical S) come first,
+       while every pivot is still |0>; the CNOTs are packed into layers by greedy matching. *)
+    let stab_pivots = List.filter (fun q -> q <> logical_pivot && basis.(q) <> None) (List.init block.n Fun.id) in
+    List.iter (fun p ->
+      let prow = Option.get basis.(p) in
+      Array.iteri (fun q r -> match r with
+        | Some row when q <> p && has row p -> xor_into row prow
+        | _ -> ()) basis) stab_pivots;
+    let is_pivot = Array.map (fun r -> r <> None) basis in
+    let edges = ref [] in
+    Array.iteri (fun q r -> match r with
+      | None -> ()
+      | Some row ->
+          for t = block.n - 1 downto 0 do
+            if t <> q && has row t then begin
+              if is_pivot.(t) && t <> logical_pivot then
+                fail "full reduction left a stabilizer pivot as a target";
+              edges := (q, t) :: !edges
+            end
+          done) basis;
+    let first = List.map (fun q -> H q) (List.filter (fun q -> is_pivot.(q)) (List.init block.n Fun.id))
+                @ [ S logical_pivot ] in
+    let busy = Array.make block.n (-1) in
+    let pending = ref (List.rev !edges) and out = ref [] and layer = ref 0 in
+    let lp_out_left = ref (List.length (List.filter (fun (c, _) -> c = logical_pivot) !edges)) in
+    while !pending <> [] do
+      let rest = ref [] in
+      List.iter (fun (c, t) ->
+        let blocked = t = logical_pivot && !lp_out_left > 0 in
+        if busy.(c) = !layer || busy.(t) = !layer || blocked then rest := (c, t) :: !rest
+        else begin
+          busy.(c) <- !layer; busy.(t) <- !layer;
+          out := Cnot (c, t) :: !out
+        end) !pending;
+      lp_out_left := List.length (List.filter (fun (c, _) -> c = logical_pivot) !rest);
+      pending := List.rev !rest;
+      incr layer
+    done;
+    let gates = first @ List.rev !out in
+    match verify_y_plus block gates with
+    | Ok () -> gates
+    | Error reason -> fail ("full-reduction encoder failed signed validation: " ^ reason)
+  end else
   let result = ref [] in
   (* Prepend rows in increasing pivot order: final execution order is decreasing. *)
   for q = 0 to block.n - 1 do
@@ -158,3 +206,19 @@ let y_plus block = match Hashtbl.find_opt y_plus_cache block with
   | Some gates -> gates
   | None -> let gates=y_plus_uncached block in
       Hashtbl.add y_plus_cache block gates; gates
+
+(* ASAP layers of an encoder word.  A gate's layer is one more than the latest
+   layer on any of its qubits, so every qubit sees its gates in the original
+   order and the gates inside one layer act on disjoint qubits.  The layered
+   word therefore equals the original one; callers still re-verify it. *)
+let asap_layers (block : Code.block) (gates : gate list) : gate list list =
+  let ready = Array.make block.n 0 in
+  let placed = List.map (fun g ->
+    let qs = match g with H q | S q | Sdg q | X q -> [q] | Cnot (a, b) -> [a; b] in
+    let layer = 1 + List.fold_left (fun m q -> max m ready.(q)) 0 qs in
+    List.iter (fun q -> ready.(q) <- layer) qs;
+    (layer, g)) gates in
+  let depth = Array.fold_left max 0 ready in
+  let buckets = Array.make (depth + 1) [] in
+  List.iter (fun (layer, g) -> buckets.(layer) <- g :: buckets.(layer)) placed;
+  Array.to_list buckets |> List.tl |> List.map List.rev

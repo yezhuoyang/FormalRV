@@ -39,7 +39,7 @@ let () =
     (match compile interrupted with
      | _ -> failwith "accepted surgery spread across a guard boundary"
      | exception Rules2.Refuse2 _ -> ());
-    let gadget:Qec_ast.gadget={gname="broken";gformals=target.prog_formals;
+    let gadget:Qec_ast.gadget={grequires=[];gname="broken";gformals=target.prog_formals;
       gbody=without_split;gtotals=target.ftotals} in
     ignore(Rules2.compile ~m:Rules2.default_machine code
       {target with body=Skip;gadgets=[{gadget with gbody=target.body}]});

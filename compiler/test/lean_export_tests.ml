@@ -7,7 +7,7 @@ open Gexpr
 
 let fail fmt = Printf.ksprintf failwith fmt
 let surface = Code.of_name "surface" 3
-let factor ?(reg=Qppm_ast.Q) qubit kind : Qppm_ast.pfactor = {qubit;kind;reg}
+let factor ?(reg=Qppm_ast.Q) qubit kind : Qppm_ast.pfactor = {qubit;kind;reg; sel = None }
 let slot ?(reg=Qppm_ast.C) cidx : Qppm_ast.csite = {cidx;creg=reg}
 let file ?(params=[]) ?(gadgets=[]) ?(width=Lit 3) ?(bits=Lit 8) body : Qppm_ast.qppm_file =
   {params;gadgets;prog_qubits=Some width;prog_bits=Some bits;prog_body=Some body
@@ -685,7 +685,7 @@ let injection_audit_mutations =
   ;"InjectionLostT",injection_source false,change_first (function
       | Qec_ast.Stmt (Qec_ast.Magic _) -> Some Qec_ast.Skip | _ -> None)
   ;"InjectionLostRepair",injection_source true,change_first (function
-      | Qec_ast.Stmt (Qec_ast.PrepState (_,b)) when fold b.Qec_ast.lo = Lit 2 ->
+      | Qec_ast.Stmt (Qec_ast.PrepState (_,Qec_ast.PFresh b)) when fold b.Qec_ast.lo = Lit 2 ->
           Some Qec_ast.Skip | _ -> None)
   ;"InjectionWrongSign",injection_source true,change_first (function
       | Qec_ast.Stmt (Qec_ast.Frame _) -> Some Qec_ast.Skip | _ -> None)
@@ -825,17 +825,17 @@ let () =
     let path = match List.find_opt Sys.file_exists
         ["../FormalRV/Examples/" ^ relative; "FormalRV/Examples/" ^ relative] with
       | Some path -> path | None -> fail "corpus fixture %s is unavailable" relative in
-    let source_text = read_file path in
+    let source_text = Artifact_io.read_file path in
     let source = Qppm_parse.parse_file source_text in
     emit ~source_text true name source (compile source))
-    ["CorpusLoopMerge","QParamPPM/30_LoopMerge.qppm";
-     "CorpusGadgetLoop","QParamPPM/40_GadgetLoop.qppm"];
+    ["CorpusLoopMerge","QParamPPM/LoopMerge.qppm";
+     "CorpusGadgetLoop","QParamPPM/GadgetLoop.qppm"];
 
   List.iter (fun (name,path) ->
     let source_text,source = parsed_example path in
     emit ~source_text true name source (compile source))
-    (if separate then [] else ["ParsedMemory","01_memory.qppm";"ParsedMeasurement","04_checked_measurement.qppm"
-    ;"ParsedLoop","05_checked_loop.qppm"]);
+    (if separate then [] else ["ParsedMemory","memory.qppm";"ParsedMeasurement","checked_measurement.qppm"
+    ;"ParsedLoop","checked_loop.qppm"]);
   List.iter (fun (name,source,mutate) ->
     let original = compile source in
     let target = mutate original in

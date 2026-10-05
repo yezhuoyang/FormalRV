@@ -18,7 +18,7 @@ let validate file =
         (match prefix with Plus helper -> Ready(helper,b) | _ -> Allocated b)
     | Stmt (PrepPlus b) ->
         (match prefix with Allocated helper when helper=b -> Plus b | _ -> Empty)
-    | Stmt (MergeOp(_,Some m)) ->
+    | Stmt (MergeOp(_,Some m)) | Stmt (MergeBatch(_,Some m)) ->
         (match prefix with
          | Ready(helper,checks) when helper=m.manc && checks=m.mcheck_anc -> Empty
          | _ -> raise (Invalid (Printf.sprintf

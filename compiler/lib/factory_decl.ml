@@ -18,6 +18,7 @@ let of_fields = Contract_fields.of_bindings schema
 let fields = Contract_fields.bindings
 let workspace_qubits contract = Contract_fields.get contract "workspace_qubits"
 let declaration contract = "spec factory:\n  " ^ Contract_fields.render contract
+let declaration_named name contract = "spec " ^ name ^ ":\n  " ^ Contract_fields.render contract
 
 (* Match the latency part of VerifiedResources.factoryFits before emitting any
    request. The machine hold is not permission to shorten an implementation's
@@ -53,12 +54,12 @@ let admit_request ~(ports : Service_ports.qubits Service_ports.t) ~hold_ns contr
     | Error message -> Error ("request_magic: " ^ message)
     | Ok () -> Ok ports
 
-let of_text text =
+let of_text_named name text =
   let strip line = String.trim (List.hd (String.split_on_char '#' line)) in
   let lines = List.map strip (String.split_on_char '\n' text) in
   let rec find found = function
     | [] -> found
-    | "spec factory:" :: rest ->
+    | header :: rest when header = "spec " ^ name ^ ":" ->
         if Option.is_some found then Machine_decl.bad "duplicate factory specification";
         let rec body acc = function
           | [] -> Machine_decl.bad "unclosed factory resource specification"
@@ -75,3 +76,5 @@ let of_text text =
         find (Some (Contract_fields.parse schema contents)) rest
     | _ :: rest -> find found rest in
   find None lines
+
+let of_text text = of_text_named "factory" text

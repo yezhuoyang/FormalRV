@@ -24,6 +24,12 @@ let () =
   Sys_scope.validate{(source op) with params=["local"];gadgets=[]};
   rejects(fun()->Sys_scope.validate{(source op) with gadgets=[]});
   rejects(fun()->Sys_scope.validate(source(Op(mk(Gate1q "H") ~at:(Lit(-1))))));
+  let copy=Marshal.from_string(Marshal.to_string !expression [])0 in
+  let copied_op=Op(mk(Gate1q "H") ~at:copy) in
+  Sys_scope.validate(source(ForRange("local",Lit 0,Lit 2,Lit 1,copied_op)));
+  rejects(fun()->Sys_scope.validate(source(Seq(scoped,copied_op))));
+  rejects(fun()->Sys_scope.validate(source(Seq(scoped,
+    ForRange("other",Lit 0,Lit 0,Lit 1,copied_op)))));
   let wide=seq_all(List.init 20000(fun n->Op(mk(Gate1q "H") ~at:(Add(!expression,Lit n))))) in
   Sys_scope.validate{(source wide)with params=["local"];gadgets=[]};
   rejects(fun()->Sys_scope.validate{(source wide)with gadgets=[]});

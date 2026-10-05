@@ -41,7 +41,7 @@ let compile ~(m:Rules2.machine) (profile:contract) (src:Qec_ast.qec_file) =
   let sw=fold(Mul(rounds,Lit profile.records_per_round)) in
   require (site.eblk={Qec_ast.fam="LogicData";blk=Lit 0;log=Lit 0} && site.eblocks=1 &&
     site.eparents=Some [{Qec_ast.lfam="LogicData";patch=Lit 0;logical=Lit 0;
-      lkind=Qppm_ast.Z;bound_depth=0}]) "wrong extraction parent";
+      lkind=Qppm_ast.Z;bound_depth=0;lsel=None}]) "wrong extraction parent";
   require (equal decode rounds && band=site.edst && equal band.lo (Lit 0) &&
     equal band.hi sw && match site.eanc,src.prog_anc with
     | Some a,Some declared -> equal a.lo (Lit 0) && equal a.hi aw && equal declared aw
@@ -63,7 +63,8 @@ let compile ~(m:Rules2.machine) (profile:contract) (src:Qec_ast.qec_file) =
     Op(mk (RequestAncilla aw) ~sites:[site_at RAnc (Lit 0)]);
     Op(mk (IdleExtract(Lit 1,rounds)) ~at:(Lit m.reset_ns)
       ~sites:[site_block RData (Lit 0) (Lit profile.code.n);anc] ~writes:[records]);
-    Op(mk (DecodeSyndrome rounds) ~at:finish ~reads:[records]);
+    (* Streamed input: the extraction's hold wrote all [sw] = rounds x records-per-round records. *)
+    Op(mk (DecodeSyndrome rounds) ~at:finish ~reads:[records] ?stream:(Rules2.stream_input_of ~window:hold ~bits:sw));
     Op(mk (ReleaseAncilla aw) ~at:release ~sites:[site_at RAnc (Lit 0)])] in
   {mhdr=Rules2.machine_header profile.code.d m;mblock=[];sblock=[];
    params=src.params;witness=src.witness;gadgets=[];body;

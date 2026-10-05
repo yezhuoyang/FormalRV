@@ -11,12 +11,12 @@ let machine = { Rules2.default_machine with reset_ns=3; gate1q_ns=5;
   gate2q_ns=7; measure_ns=11; route_latency_ns=13; decoder_latency_ns=17;
   magic_state_latency_ns=19; pauli_frame_ns=Some 23 }
 let measured = Qppm_ast.MeasP
-  ([{qubit=Lit 0;kind=Qppm_ast.Y;reg=Qppm_ast.Q}],{cidx=Lit 0;creg=Qppm_ast.C})
+  ([{qubit=Lit 0;kind=Qppm_ast.Y;reg=Qppm_ast.Q; sel = None }],{cidx=Lit 0;creg=Qppm_ast.C})
 let source = { Qppm_ast.empty_file with prog_qubits=Some (Lit 1);
   prog_bits=Some (Lit 1);code_decl=Some ("steane",3);
   prog_body=Some (Qppm_ast.App (measured,
     Qppm_ast.Cond ({cidx=Lit 0;creg=Qppm_ast.C},
-      Qppm_ast.FrameP [{qubit=Lit 0;kind=Qppm_ast.X;reg=Qppm_ast.Q}]))) }
+      Qppm_ast.FrameP [{qubit=Lit 0;kind=Qppm_ast.X;reg=Qppm_ast.Q; sel = None }]))) }
 let compile source =
   let target=(Rules1.compile code source).Rules1.file in
   target,Rules2.compile ~m:machine code target
@@ -24,6 +24,8 @@ let compile source =
 let value env e = idx_eval (fun v -> List.assoc v env) e
 let materialized (sys : sys_file) =
   let rec walk env shift = function
+    | Case(sel,arms) -> (match List.assoc_opt (value env sel) arms with
+        | Some b -> walk env shift b | None -> [])
     | Skip -> []
     | Op o ->
         let idx e=Lit (value env e) in
@@ -36,7 +38,8 @@ let materialized (sys : sys_file) =
           | k -> k in
         [{kind;at=Lit (shift+value env o.at);sites=List.map site o.sites;
           work=List.map site o.work;consumes=List.map site o.consumes;
-          reads=List.map band o.reads;writes=List.map band o.writes}]
+          reads=List.map band o.reads;writes=List.map band o.writes;
+          stream=Option.map (map_stream idx) o.stream}]
     | Seq(a,b) -> walk env shift a @ walk env shift b
     | Guard _ -> failwith "consumer fixture unexpectedly contains a runtime guard"
     | ForRange(v,lo,hi,period,b) ->

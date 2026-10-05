@@ -16,6 +16,7 @@ let refuses name f = match f () with
   | _ -> failwith ("accepted " ^ name)
   | exception Rules2.Refuse2 _ -> ()
 let rec nodes = function
+  | Case(_,arms) -> List.concat_map (fun (_,b) -> nodes b) arms
   | Op op -> [op]
   | Skip | Call _ -> []
   | Seq(a,b) -> nodes a @ nodes b
@@ -57,7 +58,7 @@ let () =
     (Rules2.ctx2_of ~m:machine ~extraction_contract:profile Code.steane) body in
   ignore(lower (Qec_ast.Seq(extract,decode)));
   let factor patch : Qec_ast.lfactor = {lfam="LogicData";patch=Lit patch;
-    logical=Lit 0;lkind=Qppm_ast.Z;bound_depth=0} in
+    logical=Lit 0;lkind=Qppm_ast.Z;bound_depth=0; lsel = None} in
   let parents factors width =
     let band:Qec_ast.band={lo=Lit 0;hi=Lit width} in
     lower (Qec_ast.Seq(Qec_ast.Stmt(Qec_ast.Extract(Lit 3,

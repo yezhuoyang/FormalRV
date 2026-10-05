@@ -49,7 +49,7 @@ let place_measurement ~(start:Resource_frame.t) ~block_name ~destination protoco
    parent=band checks.hi protocol.parent_width;
    merged={mty=protocol.merged_type;
      mname=block_name;manc=helper;
-     mcheck_anc=checks;mout=outcome;mcommuting=protocol.commuting}}
+     mcheck_anc=checks;mout=outcome;mcommuting=protocol.commuting;mfan=None}}
 
 let measurement_finish p = p.finish
 
@@ -92,5 +92,51 @@ let preparation_body p =
   let state = match p.species with
     | Qppm_ast.TState -> Magic(MTState,Lit 1,Some p.destination)
     | CczState -> Magic(MCczState,Lit 1,Some p.destination)
-    | YPlus -> PrepState(PSYPlus,p.destination) in
+    | YPlus -> PrepState(PSYPlus,PFresh p.destination) in
   seq_all [Stmt(Alloc(ALogical,p.destination));Stmt state]
+
+(* Scratch (docs/design/SELECTIVE_MEASUREMENT_AND_JOINT_SURGERY.md, addition B): commuting products measured in
+   one shared set of rounds.  Product i owns helper slot i, check slice [i*2d, (i+1)*2d) and outcome slice
+   [i*2d, (i+1)*2d); the parents are the union of every product's blocks. *)
+type batch =
+  { bproducts : ltarget list; bprotocol : measurement_protocol; bfinish : Resource_frame.t
+  ; bmerged : merged_blk; bsyndrome : band; bparent : band }
+
+let place_batch ~(start:Resource_frame.t) ~block_name ~code ~commuting (products : ltarget list) =
+  let t = List.length products in
+  if t = 0 then invalid_arg "place_batch: no products";
+  let all = List.concat products in
+  let p = measurement_protocol ~code ~commuting all in
+  let per = checked_mul 2 (Code.rounds code) in
+  let outcome_width = Lit (checked_mul t per) in
+  let p = { p with outcome_width; merged_type = Printf.sprintf "batch%d" t } in
+  let helper = band start.physical (Lit t) in
+  let checks = band helper.hi outcome_width in
+  let outcome = band start.records outcome_width in
+  let widths : Resource_frame.t =
+    {syndrome=p.reserved;physical=fold(Add(Add(Lit t,outcome_width),p.reserved));
+     logical=Lit 0;records=outcome_width} in
+  let finish = Resource_frame.advance ~start widths in
+  {bproducts=products;bprotocol=p;bfinish=finish;bsyndrome=band start.syndrome p.parent_width;
+   bparent=band checks.hi p.parent_width;
+   bmerged={mty=p.merged_type;mname=block_name;manc=helper;mcheck_anc=checks;mout=outcome;
+            mcommuting=commuting;mfan=None}}
+
+let batch_finish b = b.bfinish
+
+(* Product i's outcome: the final round's pair of its own slice, as for a single merge. *)
+let batch_binding ~depth b i =
+  let per = checked_mul 2 (match b.bprotocol.rounds with Lit n -> n | _ -> invalid_arg "batch rounds") in
+  let hi = fold (Add (b.bmerged.mout.lo, Lit ((i + 1) * per))) in
+  SelBits(CRec,{lo=fold(Sub(hi,Lit 2));hi},depth)
+
+let batch_body b =
+  let m = b.bmerged and rounds = b.bprotocol.rounds in
+  let all = List.concat b.bproducts in
+  let extraction =
+    {eblk={fam=m.mname;blk=Lit 0;log=Lit 0};edst=b.bsyndrome;
+     eblocks=List.length all;eanc=Some b.bparent;eparents=Some all; ephase = None} in
+  seq_all [Stmt(Alloc(APhys,m.manc));Stmt(PrepPlus m.manc);Stmt(Alloc(APhys,m.mcheck_anc));
+    Stmt(MergeBatch(b.bproducts,Some m));Stmt(Extract(rounds,Some extraction));
+    Stmt(Decode(rounds,Some(CSyn,b.bsyndrome)));Stmt(Decode(rounds,Some(CRec,m.mout)));
+    Stmt(Split(Some{sblk=m.mname;yields=all}))]

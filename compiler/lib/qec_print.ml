@@ -45,12 +45,13 @@ let fmt_band (b : band) : string = "[" ^ pp (fold_pr b.lo) ^ "," ^ pp (fold_pr b
       selector, which named a bit in a register the guard had nothing to do with; see
       `Qec_ast.csel`. *)
 let fmt_csel (sel : Qec_ast.csel list) : string =
-  String.concat ", "
-    (List.map
-       (function
-         | Qec_ast.SelBits (rg, b, _) -> creg_pretty rg ^ fmt_band b
-         | Qec_ast.SelSeam -> "seam")
-       sel)
+  let rec one = function
+    | Qec_ast.SelBits (rg, b, _) -> creg_pretty rg ^ fmt_band b
+    | Qec_ast.SelSeam -> "seam"
+    | Qec_ast.SelSrc (r, i) ->
+        "source " ^ Qppm_ast.creg_pretty r ^ "[" ^ pp (fold_pr i) ^ "]"
+    | Qec_ast.SelNot s -> "\xc2\xac" ^ one s in
+  String.concat ", " (List.map one sel)
 
 (** A logical Pauli product, factor by factor: `Z[Q[0][0]]` — the surface form
     the .qec corpus writes. *)
@@ -61,15 +62,19 @@ let fmt_target (_fam : string) (t : ltarget) : string =
          (* ★ THE FACTOR'S OWN FAMILY, not the program's.  An `anc` factor
             printed as `Q[...]` put two disjoint registers into one address
             space — A5b failing in the emitted text, not merely unproved. *)
-         Printf.sprintf "%s[%s[%s][%s]]"
+         Printf.sprintf "%s[%s[%s][%s]]%s"
            (Qppm_ast.pkind_pretty f.lkind)
-           f.lfam (pp (fold_pr f.patch)) (pp (fold_pr f.logical)))
+           f.lfam (pp (fold_pr f.patch)) (pp (fold_pr f.logical))
+           (* Scratch: a record-selected factor, `^c[lo,hi)` (SELECTIVE_MEASUREMENT_AND_JOINT_SURGERY.md). *)
+           (match f.lsel with None -> "" | Some s -> "^" ^ fmt_csel [ s ]))
        t)
 
 let fmt_saddr (a : saddr) : string =
   Printf.sprintf "%s[%s][%s]" a.fam (pp (fold_pr a.blk)) (pp (fold_pr a.log))
 
-let magic_pretty = function MTState -> "|T>" | MCczState -> "|CCZ>"
+let pstate_pretty = function PSZero -> "|0>" | PSPlus -> "|+>" | PSYPlus -> "|Y+>"
+
+let magic_pretty = function MTState -> "|T>" | MCczState -> "|CCZ>" | MAutoCczState -> "|AutoCCZ>"
 
 (* ── Statements.  One line each, in the corpus's own spelling. ────────────── *)
 
@@ -80,15 +85,24 @@ let stmt_lines (fam : string) (s : stmt) : string list =
   | Request g -> [ "syscall request " ^ fmt_region g ]
   | MergeOp (t, None) -> [ "merge " ^ fmt_target fam t ]
   | MergeOp (t, Some m) ->
-      [ Printf.sprintf "%s %s = merge %s with ancilla%s checks ancilla%s -> c%s commuting=%s"
-          m.mty m.mname (fmt_target fam t) (fmt_band m.manc)
+      let family = match m.mfan with
+        | None -> ""
+        | Some fn ->
+            Printf.sprintf " * PROD %s from %s to %s if %s . %s" fn.fbinder (pp (fold_pr fn.flo))
+              (pp (fold_pr fn.fhi)) (pp (fold_pr fn.fmask)) (fmt_target fam [ fn.ffactor ]) in
+      [ Printf.sprintf "%s %s = merge %s%s with ancilla%s checks ancilla%s -> c%s commuting=%s"
+          m.mty m.mname (fmt_target fam t) family (fmt_band m.manc)
           (fmt_band m.mcheck_anc) (fmt_band m.mout)
           (if m.mcommuting then "proved" else "required") ]
   | CondMerge (sel, tt, te) ->
       [ Printf.sprintf "condmerge on %s ? %s : %s" (fmt_csel sel)
           (fmt_target fam tt) (fmt_target fam te) ]
-  | MergeBatch ts ->
+  | MergeBatch (ts, None) ->
       [ "mergebatch " ^ String.concat " & " (List.map (fmt_target fam) ts) ]
+  | MergeBatch (ts, Some m) ->
+      [ Printf.sprintf "%s %s = mergebatch %s with ancilla%s checks ancilla%s -> c%s commuting=%s"
+          m.mty m.mname (String.concat " & " (List.map (fmt_target fam) ts)) (fmt_band m.manc)
+          (fmt_band m.mcheck_anc) (fmt_band m.mout) (if m.mcommuting then "proved" else "required") ]
   | Extract (r, None) -> [ "extract rounds=" ^ pp (fold_pr r) ]
   | Extract (r, Some st) ->
       [ Printf.sprintf "extract %s%s rounds=%s%s -> syndrome%s" (fmt_saddr st.eblk)
@@ -105,12 +119,22 @@ let stmt_lines (fam : string) (s : stmt) : string list =
   | Magic (k, c, None) -> [ Printf.sprintf "%s magic %s" (pp (fold_pr c)) (magic_pretty k) ]
   (* ★ THE STATE IS NAMED AND SO IS ITS BLOCK.  `prepare` rather than `magic`,
      because no factory is involved — the same word the `.qppm` uses. *)
-  | PrepState (PSYPlus, b) ->
-      [ Printf.sprintf "prepare |Y+> -> LogicalAncilla%s" (fmt_band b) ]
+  | PrepState (s, PFresh b) ->
+      [ Printf.sprintf "prepare %s -> LogicalAncilla%s" (pstate_pretty s) (fmt_band b) ]
+  | PrepState (s, PLogical f) ->
+      [ Printf.sprintf "prepare %s -> %s[%s][%s]" (pstate_pretty s)
+          f.lfam (pp (fold_pr f.patch)) (pp (fold_pr f.logical)) ]
   | Magic (k, c, Some b) ->
       [ Printf.sprintf "%s magic %s -> LogicalAncilla%s" (pp (fold_pr c)) (magic_pretty k) (fmt_band b) ]
   (* ★ THE NEW SURFACE FORM.                                            [A4a] *)
   | Frame t -> [ "frame " ^ fmt_target fam t ]
+  | ParityRec (v, n, m, s, b) ->
+      [ Printf.sprintf "parity c%s <- \xe2\x8a\x95 %s < %s . (%s \xe2\x88\xa7 %s)"
+          (fmt_band b) v (pp (fold_pr n))
+          (String.concat " \xe2\x88\xa7 " (List.map (fun s -> fmt_csel [ s ]) s)) (pp (fold_pr m)) ]
+  | StoreSrc (r, i, s) ->
+      [ Printf.sprintf "source %s[%s] <- %s" (Qppm_ast.creg_pretty r) (pp (fold_pr i))
+          (fmt_csel [ s ]) ]
   | MeasLogical (f, b) ->
       [ Printf.sprintf "measure %s[%s[%s][%s]] -> c%s"
           (Qppm_ast.pkind_pretty f.lkind) f.lfam (pp (fold_pr f.patch))
@@ -176,6 +200,11 @@ let render (f : qec_file) : string =
   List.iter (fun c -> List.iter add (code_lines c)) f.codes;
   List.iter
     (fun (nm, base, factors) ->
+      if String.length nm > 5 && String.sub nm 0 5 = "batch" then
+        add (Printf.sprintf
+          "  %s = canonical_batch base=%s products=%d requires=commuting_products(P) blocks=union(family,block) ancillas=products checks=(base_checks,P_i*X[a_i],X[a_i]) check_signs=decoded_outcomes check_prepare=|+> check_read=X split=Z"
+          nm base factors)
+      else
       add (Printf.sprintf
         "  %s = canonical_product base=%s factors=%d requires=commuting_factors(P) blocks=distinct(family,block) n=sum(n)+1 k=sum(k)-rank(P_mod_base_checks) distance=unclaimed ancillas=1 checks=(base_checks,P*X[a],X[a]) check_signs=decoded_outcomes check_scope=(P*X[a],X[a]) check_prepare=|+> check_read=X split=Z"
         nm base factors))
@@ -185,7 +214,7 @@ let render (f : qec_file) : string =
     (fun (g : gadget) ->
       add "";
       (* THE `.prog` SHAPE, AND A GADGET DECLARES ITS TOTALS TOO.
-         `20_Grover.prog` writes `gadget groverIterate[q: anc + n - 2](n, s, anc):` -
+         `Grover.prog` writes `gadget groverIterate[q: anc + n - 2](n, s, anc):` -
          a BRACKET before the formals.  The `.qec` program header already had it; its
          gadgets had nothing, and what I had added was a `uses ...` SUFFIX, which is a
          different language and is what the reader silently swallowed into the formal
@@ -195,6 +224,7 @@ let render (f : qec_file) : string =
            (pp (fold_pr g.gtotals.t_qubits)) (pp (fold_pr g.gtotals.t_bits))
            (pp (fold_pr g.gtotals.t_anc))
            (String.concat ", " (List.map formal_pretty g.gformals)));
+      if g.grequires <> [] then add ("  requires " ^ Requires.to_string g.grequires);
       List.iter add (prog_lines fam 1 g.gbody))
     f.gadgets;
   add "";

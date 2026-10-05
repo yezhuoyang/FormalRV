@@ -99,7 +99,7 @@ let () =
   compile_case ?output "streaming_split" (source(split 0 2 0)) layout_text;
   compile_case ?output "streaming_reverse" (source(split 2 0 0)) layout_text;
   compile_case ?output "streaming_phase" streaming_text layout_text;
-  let inline=seq_all[split 0 2 0;FrameP[{reg=Q;kind=Z;qubit=Lit 2}];erase 0 2 2] in
+  let inline=seq_all[split 0 2 0;FrameP[{reg=Q;kind=Z;qubit=Lit 2; sel = None }];erase 0 2 2] in
   compile_case ?output "streaming_inline" (source inline) layout_text;
   let packed=render_source ~aux:Code.steane
     ~codes:[Code.steane;Code.two_logical;Code.five_qubit] ~qubits:3 ~bits:3 (split 1 2 0) in

@@ -51,8 +51,8 @@ let () =
     done done done
   done done done;
   let entry : Rules1.cexport =
-    {esrc=Var "i"; esrc_reg=Qppm_ast.C; emaybe_written=false; eopaque=false; ezero_guard=None; eproducer=None; eparameter_guard=Lit 1;
-     eunsupported_escape=None; ebnd=Some("i",Var "i",Lit 5); eouter_binders=[];
+    {esrc=Var "i"; esrc_reg=Qppm_ast.C; emaybe_written=false; eopaque=false;
+     eunsupported_escape=None; ebnd=Some("i",Var "i",Lit 5);
      eband={lo=Add(Var "rv_export0",Var "i");hi=Add(Var "i",Lit 2)};edepth=2} in
   let actuals = ["b",Var "i";"rv_export1",Lit 7] in
   let renamed = Rules1.protect_export_binder actuals (Var "rv_export2") entry in

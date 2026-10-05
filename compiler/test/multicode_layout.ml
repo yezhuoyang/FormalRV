@@ -70,8 +70,8 @@ let () =
   List.iter(fun file->rejected "invalid mapped QEC rejected" (fun()->ignore(Qec_families.admit file)))
     [{parsed with prog_q=Some(Lit 2)};
      {parsed with codes=[Code.steane]};
-     {parsed with body=Stmt(Frame[{lfam="Processor";patch=Lit 1;logical=Lit 0;lkind=Qppm_ast.X;bound_depth=0}])};
-     {parsed with body=Stmt(Frame[{lfam="Processor";patch=Lit 0;logical=Lit 1;lkind=Qppm_ast.X;bound_depth=0}])}];
+     {parsed with body=Stmt(Frame[{lfam="Processor";patch=Lit 1;logical=Lit 0;lkind=Qppm_ast.X;bound_depth=0; lsel = None}])};
+     {parsed with body=Stmt(Frame[{lfam="Processor";patch=Lit 0;logical=Lit 1;lkind=Qppm_ast.X;bound_depth=0; lsel = None}])}];
   let wrong_width={parsed with body=map_statements(function
     | Extract(r,Some st)->Extract(r,Some{st with edst={st.edst with hi=Add(st.edst.hi,Lit 1)}})
     | s->s) parsed.body} in
@@ -93,7 +93,7 @@ let () =
   let y_sys=canon(fun()->Rules2.compile ~m:(Rules2.machine_of_kvs fields) ~mkvs:fields
     ~contracts:(System_contracts.of_text spec_text) Code.steane y_qec) in
   rejected "generated helper names cannot be shadowed" (fun()->
-    let g={gname="surfaceRound__Steane";gformals=parsed.prog_formals;
+    let g={grequires=[];gname="surfaceRound__Steane";gformals=parsed.prog_formals;
       gbody=Skip;gtotals=parsed.ftotals} in
     ignore(Rules2.compile ~m:(Rules2.machine_of_kvs fields) Code.steane
       {parsed with gadgets=[g]}));

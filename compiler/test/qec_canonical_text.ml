@@ -14,7 +14,7 @@ let refused text = match Qec_text_input.parse text with
   | exception Qec_text_input.Error _ -> ()
   | _ -> failwith "malformed canonical input accepted"
 let source =
-  let factor i k : Qppm_ast.pfactor={reg=Qppm_ast.Q;qubit=Lit i;kind=k} in
+  let factor i k : Qppm_ast.pfactor={reg=Qppm_ast.Q;qubit=Lit i;kind=k; sel = None } in
   {Qppm_ast.empty_file with prog_qubits=Some(Lit 3);prog_bits=Some(Lit 1);
     prog_body=Some(Qppm_ast.MeasP
       ([factor 0 Qppm_ast.X;factor 1 Qppm_ast.Y;factor 2 Qppm_ast.Z],
@@ -96,11 +96,11 @@ let () =
   let scalar=Lit 1 in
   let b={lo=Lit 0;hi=Lit 1} in
   let f={lfam="LogicalAncilla";patch=Lit 0;logical=Lit 0;
-    lkind=Qppm_ast.Z;bound_depth=0} in
+    lkind=Qppm_ast.Z;bound_depth=0; lsel = None} in
   let extra={qec with prog_formals=qec.prog_formals @
     (if List.exists (function FFam(_,_,"LogicalAncilla") -> true | _ -> false)
        qec.prog_formals then [] else [FFam("Surface",scalar,"LogicalAncilla")]);
-    body=seq_all [Stmt(Alloc(ALogical,b));Stmt(PrepState(PSYPlus,b));
+    body=seq_all [Stmt(Alloc(ALogical,b));Stmt(PrepState(PSYPlus,PFresh b));
       Stmt(Magic(MTState,Lit 1,Some b));Stmt(Magic(MCczState,Lit 1,Some b));
       Stmt(PpmRot{rneg=true;rexp=Add(Var "rv_i",Lit 2);raxis=[f];
         rmagic=Arr("synthT",Var "rv_i");rrounds=Lit 3;ranc=b;rbits=b;rcommuting=false})]} in

@@ -11,7 +11,7 @@ let source count : Qec_ast.qec_file =
   let width=Mul(Var "rounds",Lit 2) in
   let band : Qec_ast.band={lo=Lit 0;hi=width} in
   let parent : Qec_ast.lfactor={lfam="LogicData";patch=Lit 0;logical=Lit 0;
-    lkind=Qppm_ast.Z;bound_depth=0} in
+    lkind=Qppm_ast.Z;bound_depth=0; lsel = None} in
   let extract : Qec_ast.extract_site={eblk={fam="LogicData";blk=Lit 0;log=Lit 0};
     eblocks=1;edst=band;eanc=Some band;eparents=Some[parent]; ephase = None} in
   {params=["rounds"];witness=["rounds",count];codes=[code];merged_decls=[];gadgets=[];
@@ -75,7 +75,7 @@ let () =
     List.map fold args=[Lit 20;Lit 24;Lit 24] | _ -> false);
   List.iter (fun name ->
     let input=source 1 in
-    let gadget : Qec_ast.gadget={gname=name;gformals=[];gbody=Qec_ast.Skip;
+    let gadget : Qec_ast.gadget={grequires=[];gname=name;gformals=[];gbody=Qec_ast.Skip;
       gtotals={t_qubits=Lit 0;t_bits=Lit 0;t_anc=Lit 0}} in
     let fields=Machine_decl.required_of_text(machine 64) in
     match Rules2.compile ~m:(Rules2.machine_of_kvs fields) ~mkvs:fields code

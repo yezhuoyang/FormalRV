@@ -4,10 +4,10 @@ open Qec_ast
 
 let check label ok = if not ok then failwith ("QEC family scope: " ^ label)
 let family name = FFam(Code.five_qubit.Code.name,Lit 1,name)
-let gadget = {gname="touch";gformals=[family "LogicData"];
+let gadget = {grequires=[];gname="touch";gformals=[family "LogicData"];
   gtotals={t_bits=Lit 0;t_anc=Lit 0;t_qubits=Lit 1};
   gbody=Stmt(Frame[{lfam="LogicData";patch=Lit 0;logical=Lit 0;
-    lkind=Qppm_ast.Z;bound_depth=0}])}
+    lkind=Qppm_ast.Z;bound_depth=0; lsel = None}])}
 let source argument : qec_file =
   {params=[];witness=[];codes=[Code.five_qubit];merged_decls=[];gadgets=[gadget];
    prog_formals=[family "LogicData"];

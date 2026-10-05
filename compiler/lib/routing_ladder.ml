@@ -4,7 +4,12 @@ open Gexpr
 open Sys_ast
 
 let same a b = reg_pretty a.sreg = reg_pretty b.sreg &&
-  fold a.sidx = fold b.sidx && a.shi = b.shi
+  equal_shared (fold a.sidx) (fold b.sidx) &&
+  (* Preserve the original, unfolded comparison of optional upper endpoints. *)
+  match a.shi,b.shi with
+  | None,None -> true
+  | Some x,Some y -> equal_shared x y
+  | _ -> false
 
 let unique sites = List.fold_left (fun acc st ->
   let st = {st with sidx=fold st.sidx; spauli=None} in

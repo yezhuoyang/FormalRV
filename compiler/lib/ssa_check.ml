@@ -14,7 +14,7 @@
      · a gadget called inside a LOOP (one call site, many trips),
      · two gadgets whose bases the caller advanced wrongly.
 
-   Measured before the fix: `30_MeasAdder`'s `gidneyInterior(i)` decoded
+   Measured before the fix: `MeasAdder`'s `gidneyInterior(i)` decoded
    `c[9912,9936)` on EVERY trip.  The by-construction argument was true and the
    program was still wrong.
 
@@ -59,7 +59,7 @@ let lookup (e : env) (v : string) : int =
    one body, one base, caller not in the file) binds the gadget's formals in front
    of the witness so they shadow it.
 
-   ⚠⚠ THEY WERE ALL BOUND TO ZERO, AND ZERO IS NOT A BASE FOR A MODULUS.  50_Shor's
+   ⚠⚠ THEY WERE ALL BOUND TO ZERO, AND ZERO IS NOT A BASE FOR A MODULUS.  Shor's
      `modMulInPlace(bits, N, …)` calls `modMulConst(bits, N, (N - ainv) % N, …)`;
      with the formal `N` at 0 the walk stopped at "index remainder by zero" — four
      gadgets, three checks, twelve of the fifteen aborts left on the artifact —
@@ -85,11 +85,11 @@ let lookup (e : env) (v : string) : int =
 
      about a call the program never makes: it calls `jointZZ(0,1)` and `jointZZ(1,2)`,
      and `jointZZ.qppm` declares `params n` — `a` and `b` are WIRE POSITIONS the
-     caller chooses, not parameters.  `03_loop_call`'s `seam(a, b)` was the same
+     caller chooses, not parameters.  `loop_call`'s `seam(a, b)` was the same
      invented violation.  A VIOLATION THE CHECKER INVENTS IS WORSE THAN A CHECK
      THAT SAYS LESS.
    ★ [params] IS THE FILE'S OWN `params` LINE, and it is exactly the discriminator.
-     `50_Shor.qppm:12` declares `params m, bits, N, a, ainv, rec` and its gadgets
+     `Shor.qppm:12` declares `params m, bits, N, a, ainv, rec` and its gadgets
      take those names ON PURPOSE (`modMulInPlace(bits, N, a, ainv)`), so `N = 3`
      reaches the formal and `(N - ainv) % N` no longer divides by zero;
      `modmult.qppm:6` declares `params n, bits, base, cst, N, flag, a, ainv` and
@@ -135,7 +135,7 @@ let only_aborts (notes : string list) : bool =
 
 (* ── §1a.  ★★ GROUNDING IS O(1) PER VISIT, NOT O(SIZE OF THE PRINTED INDEX).
 
-   ⚠⚠⚠ THE WALK NEVER FINISHED ON 50_Shor ONCE IT STOPPED ABORTING.  With every
+   ⚠⚠⚠ THE WALK NEVER FINISHED ON Shor ONCE IT STOPPED ABORTING.  With every
    producer leak fixed the grounded walks reached the program body — and stayed
    there for over ten minutes.  Measured: a band base in the body of `for j` is a
    107,500-node tree.  `fold` is a printer-side simplifier BY DESIGN ("what goes in
@@ -180,6 +180,7 @@ type atom =
   | AMod of poly * poly
   | AArr of string * poly
   | ATableMax of string * poly
+  | ASum of string * poly * poly
 
 (* A monomial is a sorted atom list (a product); a polynomial a list of
    (monomial, coefficient) sorted by monomial, every coefficient non-zero. *)
@@ -261,11 +262,13 @@ let rec norm (x : idx) : poly =
       | a', b' -> patom (AMod (a', b')))
   | Arr (nm, e) -> patom (AArr (nm, norm e))
   | TableMax (nm, e) -> patom (ATableMax (nm, norm e))
+  | Sum (w, n, b) -> patom (ASum (w, norm n, norm b))
+  | IfLt _ | RecBand _ -> Gexpr.no_index_image x
 
 (* ── §1b.  ★ A DIVISION BY ZERO NAMES ITS DIVISOR. ────────────────────────
 
    ⚠⚠ "index division by zero" TOLD THE READER NOTHING ACTIONABLE.  Fifteen of
-   80_CainXu2026’s walk aborts and fifteen of 60_GE2021’s read exactly that, in
+   CainXu2026’s walk aborts and fifteen of GE2021’s read exactly that, in
    `qclaRunwayAdd`, `cxLaAt`, `cxMultiplication` and their twins — and the zero is
    never a literal in the source.  It is a FORMAL that `gadget_env` grounded at 0
    because the witness does not name it, so the finding is "this artifact’s witness
@@ -294,6 +297,7 @@ and pp_atom (t : atom) : string =
   | AMod (a, b) -> "(" ^ pp_poly a ^ ")%(" ^ pp_poly b ^ ")"
   | AArr (nm, e) -> nm ^ "[" ^ pp_poly e ^ "]"
   | ATableMax (nm, e) -> "tablemax(" ^ nm ^ ", " ^ pp_poly e ^ ")"
+  | ASum (w, n, b) -> "(\xce\xa3 " ^ w ^ " < " ^ pp_poly n ^ " . " ^ pp_poly b ^ ")"
 
 let rec pev (env : string -> int) (p : poly) : int =
   List.fold_left
@@ -307,6 +311,11 @@ and aev (env : string -> int) (t : atom) : int =
       arithmetic (fun () -> Gexpr.idx_eval (fun name -> natural (env name))
         (TableMax (nm, Lit (pev env bound))))
   | AVar v -> natural (env v)
+  | ASum (w, n, b) ->
+      let upper = pev env n in
+      let rec go i acc = if i >= upper then acc else
+        go (i + 1) (natural_add acc (pev (fun x -> if x = w then i else env x) b)) in
+      go 0 0
   | ASub (a, b) -> max 0 (pev env a - pev env b)                      (* MONUS *)
   | APow (a, b) ->
       let base = pev env a and e = pev env b in
@@ -336,6 +345,11 @@ and aev (env : string -> int) (t : atom) : int =
   | AArr (nm, e) -> (
       let k = pev env e in
       let elt = Printf.sprintf "%s[%d]" nm k in
+      (* A listing table is part of the artifact: it grounds its own reads. *)
+      match Hashtbl.find_opt Sys_ast.listing_tables nm with
+      | Some entries when k >= 0 && k < Array.length entries -> entries.(k)
+      | Some _ -> failwith (Printf.sprintf "SSA check: listing table read `%s` out of range" elt)
+      | None ->
       try natural (env elt)
       with Failure _ ->
         failwith
@@ -428,7 +442,7 @@ let anc_off (off : int) (offp : int) (r : Sys_ast.reg) : int =
    `trips = 1` for exactly that reason.
 
    ⚠⚠ THE WALK ABORTED WHOLESALE ON A BRACKET IT COULD NOT GROUND.
-     `40_Lookup.qec:427` / `:460` guard on `T[tOff + base]/2^(W - 1 - j)%2` — a
+     `Lookup.qec:427` / `:460` guard on `T[tOff + base]/2^(W - 1 - j)%2` — a
      read of the QROM lookup TABLE.  That is DATA, not geometry: no witness in
      this corpus tabulates `T` and none should have to.  Those two lines are the
      ONLY occurrences of `T[` in that whole `.qec`, both of them guard bounds, so
@@ -443,7 +457,7 @@ let anc_off (off : int) (offp : int) (r : Sys_ast.reg) : int =
      I first made this arm UNCONDITIONAL (one trip per branch always), on the
      argument that a conditional's untaken branch is laid out and so is still an
      obligation.  It is, but the rule does not terminate: a RECURSIVE gadget's
-     base case IS a guard.  `80_CainXu2026.qppm:2214`'s `unaryQROMSegCoh` calls
+     base case IS a guard.  `CainXu2026.qppm:2214`'s `unaryQROMSegCoh` calls
      itself at `d-1` under `if d != 0`, so forcing the taken branch made the walk
      recurse to the fuel limit and report `call depth exhausted at
      `unaryQROMSegCoh` — the gadget table is cyclic` about a gadget that is not.
@@ -569,6 +583,7 @@ let rec collect (f : qec_file) (e : env) (o : offs) (fuel : int) (path : string)
          so a logical measurement's outcome band is collected here, against the
          same cursor, and a measurement colliding with a syndrome is caught. *)
       | MeasLogical (_, b) -> add ~off:o.o_rec rec_ b.lo b.hi "meas-logical"
+      | ParityRec (_, _, _, _, b) -> add ~off:o.o_rec rec_ b.lo b.hi "parity"
       (* ⚠ A DECODE READS; IT DOES NOT WRITE.  Counting its band as an
          assignment would report every decode as a collision with the extract
          that fed it — the checker would be all false positives. *)
@@ -638,7 +653,7 @@ let check ?(file_params : string list = []) (f : qec_file) (witness : env) : rep
      The program walk reaches a gadget AT ITS REAL BASE (through the call); the
      per-gadget walk reaches the same body AT BASE ZERO.  Collecting both into
      one list makes every gadget collide with itself — 613 "violations" on
-     30_MeasAdder that were entirely the checker's own doing.
+     MeasAdder that were entirely the checker's own doing.
 
      · THE PROGRAM WALK is the real claim: every band the whole program writes
        is written once.
@@ -684,7 +699,7 @@ let check ?(file_params : string list = []) (f : qec_file) (witness : env) : rep
      the note list `["VACUOUS: …"; "WALK ABORTED …"]`, which is not `only_aborts`,
      so the verdict printed VIOLATED over ZERO walked items:
          CLASSICAL SSA VIOLATED - 0 bits written, only 0 distinct, 0 read
-     on 80_CainXu2026, 70_Gidney2025 and 60_GE2021 — a violation asserted about a
+     on CainXu2026, Gidney2025 and GE2021 — a violation asserted about a
      program the checker never read, which is exactly the mis-statement §4 calls
      worse than no report.  ⚠ THIS IS NOT A WEAKENING: the abort still makes the
      check NOT OK (the note list is non-empty either way); only the WORD changes,
@@ -727,7 +742,7 @@ let report_pretty (r : report) : string =
    A checker that has only ever said OK is indistinguishable from one that
    cannot say anything else.  This builds the defect the checker exists to
    catch — two call sites of one gadget at the SAME base, which is exactly what
-   `30_MeasAdder` did before the fix — and asserts it goes RED.
+   `MeasAdder` did before the fix — and asserts it goes RED.
 
    ⚠ IT MUST ALSO GO GREEN on the repaired version, or "red" would just mean
      "the checker rejects everything". ────────────────────────────────────── *)
@@ -735,6 +750,7 @@ let report_pretty (r : report) : string =
 let negative_control () : string =
   let g : gadget =
     { gtotals = { t_bits = Lit 24; t_anc = Lit 0; t_qubits = Lit 1 }
+    ; grequires = []
     ; gname = "g"
     ; gformals = [ FIdx "rv_ancbase"; FIdx "rv_synbase" ]
     ; gbody =
@@ -813,6 +829,9 @@ let check_ancillas ?(file_params : string list = []) (f : Sys_ast.sys_file) (wit
         done
     (* ⚠ UNCONDITIONALLY — see `collect`: a guard is runtime, SSA is static. *)
     | Guard (_, b) -> walk ~off ~offp e fuel (path ^ "/when") b
+    (* A dispatch is static: the walk runs the arm its selector picks. *)
+    | Case (sel, arms) -> (match List.assoc_opt (ev e sel) arms with
+        | Some b -> walk ~off ~offp e fuel (path ^ "/case") b | None -> ())
     | Call (nm, args, _) -> (
         if fuel <= 0 then call_depth nm
         else
@@ -928,6 +947,7 @@ let check_ancillas ?(file_params : string list = []) (f : Sys_ast.sys_file) (wit
       | Op _ | Skip | Call _ -> false
       | Seq (a, b) -> u a || u b
       | ForRange (_, _, _, _, b) | Guard (_, b) -> u b
+      | Case (_, arms) -> List.exists (fun (_, b) -> u b) arms
     in
     u f.body || List.exists (fun (g : gadget) -> u g.gbody) f.gadgets
   in
@@ -937,7 +957,7 @@ let check_ancillas ?(file_params : string list = []) (f : Sys_ast.sys_file) (wit
      the note list `["VACUOUS: …"; "WALK ABORTED …"]`, which is not `only_aborts`,
      so the verdict printed VIOLATED over ZERO walked items:
          CLASSICAL SSA VIOLATED - 0 bits written, only 0 distinct, 0 read
-     on 80_CainXu2026, 70_Gidney2025 and 60_GE2021 — a violation asserted about a
+     on CainXu2026, Gidney2025 and GE2021 — a violation asserted about a
      program the checker never read, which is exactly the mis-statement §4 calls
      worse than no report.  ⚠ THIS IS NOT A WEAKENING: the abort still makes the
      check NOT OK (the note list is non-empty either way); only the WORD changes,
@@ -1036,6 +1056,7 @@ let check_schedule (f : Sys_ast.sys_file) : sched_report =
       | Skip | Call _ -> ()
       | Seq (a, b) -> go a; go b
       | ForRange (_, _, _, _, b) | Guard (_, b) -> go b
+      | Case (_, arms) -> List.iter (fun (_, b) -> go b) arms
       | Op o ->
           incr ops;
           (* ★ A TWO-QUBIT GATE ON ONE QUBIT IS NOT A GATE.  `CX q q` CLEARS the
@@ -1131,12 +1152,12 @@ let call_bit_offsets (g : Sys_ast.gadget) (args : idx list) (e : env) (o : offs)
 
 (* ── §5a.  ★★ THE WRITTEN SET IS A BITSET; A DEFECT IS NAMED BY A SECOND WALK.
 
-   ⚠⚠⚠ 50_Shor GROUNDS TO ~1.2 × 10^8 CLASSICAL BIT WRITES at its declared
+   ⚠⚠⚠ Shor GROUNDS TO ~1.2 × 10^8 CLASSICAL BIT WRITES at its declared
      witness (m=4, bits=3, rec=19), and this check kept one `(int, string)
      Hashtbl.t` entry per written bit and one `(int * string)` list cell per read
      bit: several gigabytes and 160 s — AFTER §1a had made grounding cheap.  The
      check was right; its bookkeeping was sized for the nine small artifacts it
-     had ever reached, and 50_Shor was the first one large enough to need it.
+     had ever reached, and Shor was the first one large enough to need it.
 
    ★ THE SET OF WRITTEN KEYS IS A CHUNKED BITSET — 2^20 bits per chunk, a chunk
      allocated on first touch, so a sparse index space costs one chunk per region
@@ -1217,6 +1238,13 @@ module Bitset = struct
     !r
 end
 
+(* Bands of the record registers. A source record register cell is mutable memory in
+   source coordinates: a store overwrites it and nothing declares its width, so it is
+   neither an SSA bit nor bounded by a declaration. *)
+let measured (bands : Sys_ast.rec_band list) : Sys_ast.rec_band list =
+  List.filter (fun (b : Sys_ast.rec_band) ->
+    match b.rreg with Sys_ast.CSrc _ -> false | _ -> true) bands
+
 let check_bits ?(file_params : string list = []) (f : Sys_ast.sys_file) (witness : env) : bit_report =
   let open Sys_ast in
   (* key = index*2 + register tag.  ★ THE REGISTER IS PART OF THE IDENTITY:
@@ -1243,10 +1271,12 @@ let check_bits ?(file_params : string list = []) (f : Sys_ast.sys_file) (witness
        shares an index space with `CSyn` and must share a key — treating the two
        tags as two registers would make exactly the collision this check exists
        for invisible. *)
-    natural_add (match b.rreg with CSyn | CSeam | CScratch -> o.o_syn | CRec -> o.o_rec) (ev e b.rbase)
+    natural_add (match b.rreg with CSyn | CSeam | CScratch -> o.o_syn | CRec -> o.o_rec
+      | CSrc _ -> invalid_arg "a source record register cell has no record key") (ev e b.rbase)
   in
   let key (b : rec_band) (base : int) (i : int) =
-    natural_add (natural_mul (natural_add base i) 2) (match b.rreg with CSyn | CSeam -> 0 | CRec | CScratch -> 1)
+    natural_add (natural_mul (natural_add base i) 2) (match b.rreg with CSyn | CSeam -> 0 | CRec | CScratch -> 1
+      | CSrc _ -> invalid_arg "a source record register cell has no record key")
   in
   let show k = (if k mod 2 = 0 then "syndrome[" else "c[") ^ string_of_int (k / 2) ^ "]" in
   (* One walk, three uses: `on_write`/`on_read` receive every grounded bit key
@@ -1262,6 +1292,8 @@ let check_bits ?(file_params : string list = []) (f : Sys_ast.sys_file) (witness
           walk on_write on_read o ((v, i) :: e) fuel (Printf.sprintf "%s/%s=%d" path v i) b
         done
     | Guard (_, b) -> walk on_write on_read o e fuel (path ^ "/when") b
+    | Case (sel, arms) -> (match List.assoc_opt (ev e sel) arms with
+        | Some b -> walk on_write on_read o e fuel (path ^ "/case") b | None -> ())
     | Call (nm, args, _) -> (
         if fuel <= 0 then call_depth nm
         else
@@ -1280,12 +1312,12 @@ let check_bits ?(file_params : string list = []) (f : Sys_ast.sys_file) (witness
           (fun (b : rec_band) ->
             let w = ev e b.rlen and base = band_base o e b in
             for i = 0 to w - 1 do on_write (key b base i) path done)
-          op.writes;
+          (measured op.writes);
         List.iter
           (fun (b : rec_band) ->
             let w = ev e b.rlen and base = band_base o e b in
             for i = 0 to w - 1 do on_read (key b base i) path done)
-          op.reads
+          (measured op.reads)
   in
   let ignore2 _ _ = () in
   (* The unwritten reads, across roots: the first three named, all counted. *)
@@ -1384,6 +1416,7 @@ let check_bits ?(file_params : string list = []) (f : Sys_ast.sys_file) (witness
       | Skip | Call _ -> false
       | Seq (a, b) -> u a || u b
       | ForRange (_, _, _, _, b) | Guard (_, b) -> u b
+      | Case (_, arms) -> List.exists (fun (_, b) -> u b) arms
     in
     u f.body || List.exists (fun (g : gadget) -> u g.gbody) f.gadgets
   in
@@ -1393,7 +1426,7 @@ let check_bits ?(file_params : string list = []) (f : Sys_ast.sys_file) (witness
      the note list `["VACUOUS: …"; "WALK ABORTED …"]`, which is not `only_aborts`,
      so the verdict printed VIOLATED over ZERO walked items:
          CLASSICAL SSA VIOLATED - 0 bits written, only 0 distinct, 0 read
-     on 80_CainXu2026, 70_Gidney2025 and 60_GE2021 — a violation asserted about a
+     on CainXu2026, Gidney2025 and GE2021 — a violation asserted about a
      program the checker never read, which is exactly the mis-statement §4 calls
      worse than no report.  ⚠ THIS IS NOT A WEAKENING: the abort still makes the
      check NOT OK (the note list is non-empty either way); only the WORD changes,
@@ -1526,6 +1559,9 @@ let check_requests ?(file_params : string list = []) (f : Sys_ast.sys_file) (wit
         done
     (* ⚠ UNCONDITIONALLY — see `collect`: a guard is runtime, SSA is static. *)
     | Guard (_, b) -> walk ~off ~offp e fuel (path ^ "/when") b
+    (* A dispatch is static: the walk runs the arm its selector picks. *)
+    | Case (sel, arms) -> (match List.assoc_opt (ev e sel) arms with
+        | Some b -> walk ~off ~offp e fuel (path ^ "/case") b | None -> ())
     | Call (nm, args, _) -> (
         if fuel <= 0 then call_depth nm
         else
@@ -1630,6 +1666,7 @@ let check_requests ?(file_params : string list = []) (f : Sys_ast.sys_file) (wit
       | Skip | Call _ -> false
       | Seq (a, b) -> u a || u b
       | ForRange (_, _, _, _, b) | Guard (_, b) -> u b
+      | Case (_, arms) -> List.exists (fun (_, b) -> u b) arms
     in
     u f.body || List.exists (fun (g : gadget) -> u g.gbody) f.gadgets
   in
@@ -1639,7 +1676,7 @@ let check_requests ?(file_params : string list = []) (f : Sys_ast.sys_file) (wit
      the note list `["VACUOUS: …"; "WALK ABORTED …"]`, which is not `only_aborts`,
      so the verdict printed VIOLATED over ZERO walked items:
          CLASSICAL SSA VIOLATED - 0 bits written, only 0 distinct, 0 read
-     on 80_CainXu2026, 70_Gidney2025 and 60_GE2021 — a violation asserted about a
+     on CainXu2026, Gidney2025 and GE2021 — a violation asserted about a
      program the checker never read, which is exactly the mis-statement §4 calls
      worse than no report.  ⚠ THIS IS NOT A WEAKENING: the abort still makes the
      check NOT OK (the note list is non-empty either way); only the WORD changes,
@@ -1748,6 +1785,7 @@ let bcls_of_reg : Sys_ast.reg -> bcls = function
 let bcls_of_creg : Sys_ast.creg -> bcls = function
   | Sys_ast.CRec | Sys_ast.CScratch -> BC
   | Sys_ast.CSyn | Sys_ast.CSeam -> BSyn
+  | Sys_ast.CSrc _ -> invalid_arg "the source record register declares no bound"
 
 let bound_of (t : Sys_ast.totals) : bcls -> idx = function
   | BData -> t.Sys_ast.t_data
@@ -1785,7 +1823,7 @@ let check_declared ?(file_params : string list = []) (f : Sys_ast.sys_file) (wit
     (* ⚠⚠ THE BOUND WAS FOLDED ON EVERY ACCESS.  `fold (bound_of decl cls)` inside
        `hit` re-simplified the unit's declared total per hit — and the program's
        declared total is the same uncollected cursor tree §1a describes, so
-       50_Shor spent over 400 s folding one constant 10^8 times.  Folded once per
+       Shor spent over 400 s folding one constant 10^8 times.  Folded once per
        unit and register here; the test is unchanged. *)
     (* ★★★ **THE WITNESS IS SUBSTITUTED INTO THE DECLARED BOUND FIRST.**
                                                                  [2026-09-04]
@@ -1793,7 +1831,7 @@ let check_declared ?(file_params : string list = []) (f : Sys_ast.sys_file) (wit
          accesses below are GROUNDED (`ev e st.sidx`) and the bound was not, so a
          header like `ancilla: W*18 + 243` stayed an `Add` node, `| Lit n` never
          matched, and the fallthrough `| _ -> ()` passed it — silently, on exactly
-         the units whose bands are worth checking.  `40_Lookup` reported `INDEX
+         the units whose bands are worth checking.  `Lookup` reported `INDEX
          BOUNDS OK` while its recursive callee wrote `ancilla[8685]` against a
          declaration that grounds to 261.
        ★ THE FALLTHROUGH IS KEPT for a bound still symbolic AFTER substitution —
@@ -1836,6 +1874,8 @@ let check_declared ?(file_params : string list = []) (f : Sys_ast.sys_file) (wit
             walk ~off ~offp o ((v, i) :: e) fuel (Printf.sprintf "%s/%s=%d" path v i) b
           done
       | Guard (_, b) -> walk ~off ~offp o e fuel (path ^ "/when") b
+      | Case (sel, arms) -> (match List.assoc_opt (ev e sel) arms with
+          | Some b -> walk ~off ~offp o e fuel (path ^ "/case") b | None -> ())
       | Call (nm, args, _) -> (
           if fuel <= 0 then call_depth nm
           else
@@ -1871,7 +1911,7 @@ let check_declared ?(file_params : string list = []) (f : Sys_ast.sys_file) (wit
               let w = ev e b.rlen in
               let bse = natural_add (match b.rreg with CRec -> o.o_rec | _ -> o.o_syn) (ev e b.rbase) in
               if w > 0 then hit cls (natural_add bse (w - 1)) path)
-            (op.writes @ op.reads)
+            (measured (op.writes @ op.reads))
     in
     try walk no_offs base 64 name p
     with Failure m -> notes := (Printf.sprintf "WALK ABORTED in %s - %s" name m) :: !notes

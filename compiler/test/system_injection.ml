@@ -11,7 +11,7 @@ let machine = { Rules2.default_machine with reset_ns=3; gate1q_ns=5;
   gate2q_ns=7; measure_ns=11; route_latency_ns=13; decoder_latency_ns=17;
   magic_state_latency_ns=19; pauli_frame_ns=Some 23 }
 let rotation : Qppm_ast.rot_sym = {rneg=false;rexp=Lit 3;
-  raxis=[{qubit=Lit 0;kind=Qppm_ast.Z;reg=Qppm_ast.Q}]}
+  raxis=[{qubit=Lit 0;kind=Qppm_ast.Z;reg=Qppm_ast.Q; sel = None }]}
 let ancilla_base = Lit 0
 let record_base = Lit 0
 let generated_body = Ppmc.rot_to_ppm ancilla_base record_base rotation
@@ -41,6 +41,8 @@ let rec target_nodes guards = function
 type occurrence = {guards : rec_band list list; calls : (string * int list) list; op : op}
 let materialized (sys : sys_file) =
   let rec walk env shift guards calls = function
+    | Case(sel,arms) -> (match List.assoc_opt (value env sel) arms with
+        | Some b -> walk env shift guards calls b | None -> [])
     | Skip -> []
     | Op o ->
         let idx e=Lit (value env e) in
@@ -55,7 +57,7 @@ let materialized (sys : sys_file) =
         [{guards;calls;op={kind;at=Lit (shift+value env o.at);
           sites=List.map site o.sites;work=List.map site o.work;
           consumes=List.map site o.consumes;reads=List.map band o.reads;
-          writes=List.map band o.writes}}]
+          writes=List.map band o.writes;stream=Option.map (map_stream idx) o.stream}}]
     | Seq(a,b) -> walk env shift guards calls a @ walk env shift guards calls b
     | Guard(s,b) ->
         let band r={r with rbase=Lit(value env r.rbase);rlen=Lit(value env r.rlen)} in
@@ -205,8 +207,8 @@ let verify target sys events =
     (match source_spine generated_body with
      | [Qppm_ast.PrepMagic(TState,_);MeasP(joint,_);MeasP(single,_);
         Cond(_,FrameP frame);Cond(_,correction)] ->
-         joint=rotation.raxis @ [{qubit=ancilla_base;kind=Z;reg=Anc}] &&
-         single=[{qubit=ancilla_base;kind=X;reg=Anc}] && frame=rotation.raxis &&
+         joint=rotation.raxis @ [{qubit=ancilla_base;kind=Z;reg=Anc; sel = None }] &&
+         single=[{qubit=ancilla_base;kind=X;reg=Anc; sel = None }] && frame=rotation.raxis &&
          (match source_spine correction with
           | [PrepMagic(YPlus,_);MeasP _;MeasP _;Cond(_,FrameP _);Cond(_,FrameP _)] -> true
           | _ -> false)
@@ -227,7 +229,7 @@ let verify target sys events =
      | [([],t);(g,y)] -> g<>[] && t={lo=Lit 0;hi=Lit 1} && y={lo=Lit 1;hi=Lit 2} &&
          List.mem (Qec_ast.FFam(code.name,Lit 2,"LogicalAncilla")) target.prog_formals &&
          List.mem ([],Qec_ast.Magic(MTState,Lit 1,Some t)) nodes &&
-         List.mem (g,Qec_ast.PrepState(PSYPlus,y)) nodes
+         List.mem (g,Qec_ast.PrepState(PSYPlus,Qec_ast.PFresh y)) nodes
      | _ -> false);
   check "no authored destructive MeasLogical shortcut"
     (List.for_all (function _,Qec_ast.MeasLogical _ -> false | _ -> true) nodes);

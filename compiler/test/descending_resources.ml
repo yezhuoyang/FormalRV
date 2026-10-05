@@ -67,8 +67,11 @@ let refusal label text = match compile 1 text with
 let () =
   let text = read Sys.argv.(1) in
   List.iter (fun d -> for n = 0 to 6 do check d text n done) [1;3];
-  refusal "escaped descending writer" (text ^ "  when c[0]:\n    frame X data[0]\n");
+  (* The descending writer escapes its loop, so the read names its register cell. *)
+  if not (List.mem (Qppm_ast.C, Gexpr.Lit 0)
+      (Qec_ast.file_source_reads (compile 1 (text ^ "  when c[0]:\n    frame X data[0]\n"))))
+  then failwith "an escaped descending writer is not read from the source record register";
   refusal "missing body magic" (String.concat "\n"
     (List.filter (fun line -> line <> "    prepare |T> -> ancilla[i]")
       (String.split_on_char '\n' text)));
-  print_endline "descending resources: order, record selectors, four resource namespaces, empty loops, continuation and two refusals passed"
+  print_endline "descending resources: order, record selectors, four resource namespaces, empty loops, continuation, a register read and a refusal passed"

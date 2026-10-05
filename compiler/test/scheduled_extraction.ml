@@ -16,7 +16,7 @@ let source (code : Code.block) count : Qec_ast.qec_file =
   let width = Lit (count * Code.check_count code) in
   let band : Qec_ast.band = {lo=Lit 0;hi=width} in
   let parent : Qec_ast.lfactor = {lfam="LogicData";patch=Lit 0;logical=Lit 0;
-    lkind=Qppm_ast.Z;bound_depth=0} in
+    lkind=Qppm_ast.Z;bound_depth=0; lsel = None} in
   let extract : Qec_ast.extract_site =
     {eblk={fam="LogicData";blk=Lit 0;log=Lit 0};eblocks=1;edst=band;
      eanc=Some band;eparents=Some [parent]; ephase = None} in

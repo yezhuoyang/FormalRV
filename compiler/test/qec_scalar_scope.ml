@@ -4,10 +4,10 @@ open Gexpr
 
 let check label ok = if not ok then failwith ("QEC scalar scope: " ^ label)
 let zero={lo=Lit 0;hi=Lit 1}
-let factor={lfam="LogicData";patch=Lit 0;logical=Lit 0;lkind=Qppm_ast.Z;bound_depth=0}
+let factor={lfam="LogicData";patch=Lit 0;logical=Lit 0;lkind=Qppm_ast.Z;bound_depth=0; lsel = None}
 let family n=FFam(Code.five_qubit.Code.name,n,"LogicData")
 let totals={t_bits=Lit 0;t_anc=Lit 0;t_qubits=Lit 3}
-let callee={gname="touchSized";gformals=[family (Var "n");FIdx "n"];
+let callee={grequires=[];gname="touchSized";gformals=[family (Var "n");FIdx "n"];
   gbody=Stmt(Frame[{factor with patch=Sub(Var "n",Lit 1)}]);gtotals=totals}
 let source={params=["k"];witness=["k",3];codes=[Code.five_qubit];merged_decls=[];
   gadgets=[callee];prog_formals=[family (Var "k")];prog_q=Some(Var "k");
@@ -28,12 +28,12 @@ let () =
   check "original name can disappear during folding" (fold missing=Lit 0);
   check "valid complete source" (Qec_scalar_scope.validate source=Ok ());
   let badBand={zero with hi=missing} and badFactor={factor with logical=missing} in
-  let merged={mty="m";mname="join";manc=zero;mcheck_anc=badBand;mout=zero;mcommuting=true} in
+  let merged={mty="m";mname="join";manc=zero;mcheck_anc=badBand;mout=zero;mcommuting=true;mfan=None} in
   let extraction={eblk={fam="LogicData";blk=Lit 0;log=Lit 0};edst=zero;
     eblocks=1;eanc=Some zero;eparents=Some[badFactor]; ephase = None} in
-  let payloads=[Alloc(APhys,badBand);PrepPlus badBand;PrepState(PSYPlus,badBand);
+  let payloads=[Alloc(APhys,badBand);PrepPlus badBand;PrepState(PSYPlus,PFresh badBand);
     Request(RRect(Lit 0,missing,Lit 1));Request(RCells[Lit 0,missing]);
-    MergeOp([factor],Some merged);CondMerge([],[],[badFactor]);MergeBatch[[badFactor]];
+    MergeOp([factor],Some merged);CondMerge([],[],[badFactor]);MergeBatch ([[badFactor]], None);
     Extract(Lit 1,Some extraction);Extract(missing,None);
     Split(Some{sblk="join";yields=[badFactor]});Decode(Lit 1,Some(CSyn,badBand));
     Decode(missing,None);Magic(MTState,Lit 1,Some badBand);Magic(MTState,missing,None);

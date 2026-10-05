@@ -7,7 +7,7 @@ let rec statements = function
   | Stmt s -> [s] | Seq(a,b) -> statements a @ statements b
   | _ -> failwith "measurement manifest: unexpected control flow"
 let factor ?(family="LogicData") ?(depth=0) ?(logical=0) patch =
-  {lfam=family;bound_depth=depth;logical=Lit logical;patch;lkind=Qppm_ast.Z}
+  {lfam=family;bound_depth=depth;logical=Lit logical;patch;lkind=Qppm_ast.Z; lsel = None }
 let values eval (r:Resource_frame.t) =
   List.map eval [r.syndrome;r.physical;r.logical;r.records]
 

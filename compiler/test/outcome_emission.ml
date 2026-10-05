@@ -24,7 +24,7 @@ let () =
      List.exists (fun l -> List.length (Prog.split_on "within ||.||" l) = 2) rows);
   check "exact compiler leaves outcomes exact"
     (Progc.spec_lines Ppmc.zero_counts (basis @ outcome) =
-      basis @ outcome @ Progc.compilation_checks);
+      basis @ outcome);
   check "outcomes none gets no probability annotation"
     (Progc.annotate_outcomes "eps" ["  outcomes none"] = ["  outcomes none"]);
   let authored = ["  assumes {{ alpha(0) * |0⟩_q[0] }}";

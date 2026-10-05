@@ -81,7 +81,7 @@ let () =
              name f.Qppm_effects.ports f.c f.m) in
          "def " ^ label ^ " : FormalRV.Compile.EffectInference.Table :=\n  [" ^
            String.concat ",\n   " entries ^ "]\n")
-         ["30_LoopMerge","loopMerge";"40_GadgetLoop","gadgetLoop"] in
+         ["LoopMerge","loopMerge";"GadgetLoop","gadgetLoop"] in
        Artifact_io.write_file (Filename.concat output "Effects.lean")
          ("import FormalRV.Compile.Lowering.Walk.EffectInference\n\n" ^
           "-- Actual OCaml pass outputs; independently checked in SourcePasses/Audit.lean.\n" ^

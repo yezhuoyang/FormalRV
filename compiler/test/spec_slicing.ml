@@ -27,9 +27,7 @@ let () =
       "second", ["  requires 2 <= dim"; "  ensures {{ |1> }}"]]);
   (* An explicit path also checks the real source without baking a machine path into runtest. *)
   if Array.length Sys.argv > 1 then begin
-    let ic = open_in_bin Sys.argv.(1) in
-    let text = really_input_string ic (in_channel_length ic) in
-    close_in ic;
+    let text = Artifact_io.read_file Sys.argv.(1) in
     let row = List.assoc "gidneyInterior" (Prog.spec_blocks (Prog.split_on "\n" text)) in
     let expected =
       ["  ∀ x < 2^(3*i+5) .";

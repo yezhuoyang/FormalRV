@@ -9,6 +9,13 @@ let refuse f = match f () with
   | exception Machine_decl.Bad _ -> ()
 
 let () =
+  let contract name = "spec " ^ name ^ ":\n resource { qubits: 7 total, runtime: 50 ns, gates: 1 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 0 qubits/us }" in
+  let declarations=System_contracts.parse (contract "forward" ^ "\n" ^ contract "!rev!forward") in
+  assert (List.map(fun d->d.System_contracts.name)declarations=["forward";"!rev!forward"]);
+  List.iter(fun name->refuse(fun()->System_contracts.parse(contract name)))
+    ["!rev!";"!rev!!rev!forward";"!bad!forward";"!rev!factory"]
+
+let () =
   let clause = "  resource_interface { borrows: data[q:q+6]; private: none; returns: none; private_qubits: 0 total; reads: none; controls: none; writes: none; pending: none; decodes: none; routing: local }" in
   let one = List.hd (System_contracts.of_text specs) in
   let authored = System_contracts.of_text (one ^ "\n" ^ clause) in

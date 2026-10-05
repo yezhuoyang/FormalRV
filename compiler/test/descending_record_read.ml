@@ -34,10 +34,11 @@ let () =
       let expected = List.init n (fun k -> let j = n - 1 - k in 2*j, 2*j+2) in
       require (Printf.sprintf "exact reverse record order at n=%d" n) (actual = expected)
     done;
-    let rejected = try
-      let result = Rules1.compile (Code.of_name "surface" 1) (source ~callee ~too_wide:true) in
-      result.refusals <> [] || result.unresolved <> [] || Qec_ast.drops_lost result.drops > 0
-      with Rules1.Refuse1 _ -> true in
-    require "a descending read outside the producer range remains refused" rejected)
+    (* Past the producer range no write is established, so the read names its cell of the
+       source record register, which every write of the register stores. *)
+    let result = Rules1.compile (Code.of_name "surface" 1) (source ~callee ~too_wide:true) in
+    require "a descending read outside the producer range reads the source record register"
+      (result.refusals = [] && List.exists (fun (r, i) -> r = Qppm_ast.C && Gexpr.pp (Qec_print.fold_pr i) = "j")
+        (Qec_ast.file_source_reads result.file)))
     [false; true];
-  print_endline "descending record read: 66 exact reverse traces and two out-of-range refusals passed"
+  print_endline "descending record read: 66 exact reverse traces and two out-of-range register reads passed"

@@ -29,7 +29,7 @@ let () =
        check "capture checked before renaming" (String.starts_with ~prefix:"call scope:" reason));
   let sum = Sum("qecLoop1",Lit 2,Add(Var "i",Var "qecLoop1")) in
   let summed = {f with prog_body=Some(ForRange("i",Lit 0,Lit 1,
-    FrameP [{qubit=sum;kind=X;reg=Q}]))} in
+    FrameP [{qubit=sum;kind=X;reg=Q; sel = None }]))} in
   (match (rename summed).prog_body with
    | Some(ForRange(v,_,_,FrameP [{qubit=Sum("qecLoop1",_,Add(Var a,Var "qecLoop1"));_}])) ->
        check "sum binder not captured" (a=v && v<>"qecLoop1")

@@ -12,6 +12,16 @@ let rejected name prefix source =
       if not (String.starts_with ~prefix reason) then
         failwith ("unexpected refusal for " ^ name ^ ": " ^ reason)
 
+(* A read whose latest write is not static names its cell of the source record register,
+   which every write of the register stores. *)
+let reads_cell index file =
+  List.exists (fun (r, i) -> r = Qppm_ast.C && Gexpr.pp (Qec_print.fold_pr i) = index)
+    (Qec_ast.file_source_reads file)
+
+let register_read name index file =
+  if not (reads_cell index file) then
+    failwith ("the read does not name the source record register: " ^ name)
+
 let parse = Qppm_parse.parse_file
 let header = "code surface d=1\nprogram[q: 2, c: 2]:\n"
 let carry = "program body: source ancilla anc[0]: loop-carried overwrite"
@@ -36,9 +46,8 @@ let () =
       { captured with prog_body = Option.map (loop_kind descending) captured.prog_body };
     rejected "head-first/descending carry" carry
       { carried with prog_body = Option.map (loop_kind descending) carried.prog_body }) [false;true];
-  rejected "old record on the next iteration"
-    "program body: source outcome c[0] may alias a newer write (loop-carried overwrite"
-    (parse (header ^ "  measure Z data[0] -> c[0]\n  for 0 <= i < 2:\n    when c[0]:\n      frame X data[1]\n    measure Z data[1] -> c[0]\n"));
+  register_read "old record on the next iteration" "0"
+    (compile (parse (header ^ "  measure Z data[0] -> c[0]\n  for 0 <= i < 2:\n    when c[0]:\n      frame X data[1]\n    measure Z data[1] -> c[0]\n")));
   rejected "call writes the carried port" carry
     (parse ("code surface d=1\ngadget write():\n  prepare |Y+> -> ancilla[0]\nprogram[q: 1, c: 1]:\n  prepare |T> -> ancilla[0]\n  for 0 <= i < 2:\n    measure Z ancilla[0] -> c[0]\n    write()\n"));
   ignore (compile
@@ -50,4 +59,4 @@ let () =
   ignore (compile (parse (header ^ "  prepare |T> -> ancilla[0]\n  for 0 <= i < 2:\n    measure Z ancilla[0] -> c[0]\n")));
   ignore (compile (parse (header ^ "  prepare |T> -> ancilla[0]\n  for 0 <= i < 2:\n    prepare |T> -> ancilla[0]\n    measure Z ancilla[0] -> c[0]\n    prepare |Y+> -> ancilla[0]\n")));
   ignore (compile (parse (header ^ "  for 0 <= i < 2:\n    frame X data[0]\n  for 0 <= i < 2:\n    frame X data[1]\n")));
-  print_endline "loop scope: normalization, alias refusal, carry, call, empty/single-trip and fresh bindings passed"
+  print_endline "loop scope: normalization, port alias refusal, register read, carry, call, empty/single-trip and fresh bindings passed"
