@@ -49,7 +49,7 @@ From the repository root:
 ```text
 lake build FormalRV.Examples.EncoderPhase.Strict
 python -m unittest ftq_vm.test_encoder_phase
-python scripts/audit_encoder_phase.py FormalRV/Examples/EncoderPhase/VM_AUDIT.json
+python scripts/vm_audits/audit_encoder_phase.py FormalRV/Examples/EncoderPhase/VM_AUDIT.json
 ```
 
 Use `LEAN_NUM_THREADS=2` for Lake. The audit hashes the twelve input/output artifacts
@@ -108,7 +108,7 @@ program does not return an encoded quantum state. `EncoderChannels.word_reset_co
 separately proves that a reset on a disjoint wire crosses an arbitrary encoder word, even
 on entangled input; the example instantiates it for the early preparation of ancilla[2].
 
-The independent `scripts/audit_encoder_maintenance.py` now executes the actual listings'
+The independent `scripts/vm_audits/audit_encoder_maintenance.py` now executes the actual listings'
 gates, measurement branches, reset preparations and partial traces on release, alongside
 resource VM admission. All four have trace one, zero nonzero-syndrome probability, and
 correct stabilizer and logical-Y expectation before maintenance. Reversing S leaves the
@@ -121,7 +121,7 @@ Reproduce these additions from the root:
 
 ```text
 lake build FormalRV.Examples.EncoderPhase.Maintained
-python scripts/audit_encoder_maintenance.py FormalRV/Examples/EncoderPhase/MAINTENANCE_QUANTUM_AUDIT.json
+python scripts/vm_audits/audit_encoder_maintenance.py FormalRV/Examples/EncoderPhase/MAINTENANCE_QUANTUM_AUDIT.json
 python -m unittest discover -s ftq_vm -p "test_*.py"
 ```
 

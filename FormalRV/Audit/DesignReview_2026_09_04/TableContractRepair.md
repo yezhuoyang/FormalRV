@@ -148,7 +148,7 @@ Assuming `g^(N+1)=g^ehD` directly would hide this missing problem-domain conditi
 
 ## Constructive witness and finite regressions
 
-`scripts/ge2021_tables.py` constructs all used truth and phase words deterministically.
+`scripts/generators/ge2021_tables.py` constructs all used truth and phase words deterministically.
 Its production default is `reversed-within-register`; it records that choice in its
 JSON artifact. Its output is explicitly marked untrusted data for the parsed
 contract to check. It does not claim to certify a circuit or its success event.
@@ -166,7 +166,7 @@ This original fixture does **not** satisfy the subsequently introduced complete
 arithmetic-budget guard: `1024*60 > 2^1`. Its JSON and tests are retained as small
 table regressions, not as evidence that the final repaired top is satisfiable.
 
-`python scripts/ge2021_tables.py self-test` passed on 2026-09-05:
+`python scripts/generators/ge2021_tables.py self-test` passed on 2026-09-05:
 
 - Both exponent orders: 240 truth words, 600 used phase words, sparse extent 2370.
 - 1,200 independently evaluated phase polynomials per order.

@@ -1106,7 +1106,7 @@ def gAMArr : ArrEnv :=
 /-- ⚠⚠⚠ **ANTI-VACUITY, AT A POINT WHERE ALL 24 CONJUNCTS OF `spec gApproxModexp`'s OWN `requires`
     HOLD — AND ALL 9 OF ITS CALLEE'S THAT IT DOES NOT STATE.**
 
-`python scripts/ProbeG25OnePrimeAdmissible.py --approx` prints both lists, labelled, at
+`python scripts/checks/ProbeG25OnePrimeAdmissible.py --approx` prints both lists, labelled, at
 
     P = 2  maskBits = 1  D = 17  cl = 16  ell = 16  w3 = 2  W3a = 8  W3b = 8
     w1 = 2  W1 = 1  m = 2  w4 = 2  W4 = 1  f = 2

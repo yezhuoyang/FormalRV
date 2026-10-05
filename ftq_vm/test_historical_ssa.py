@@ -3,7 +3,7 @@ from pathlib import Path
 import unittest
 
 from ftq_vm.sysprog import VMError
-from scripts.audit_paper_local_frames import wrapper, run_text
+from scripts.vm_audits.audit_paper_local_frames import wrapper, run_text
 from scripts.program_sources import read_program
 
 ROOT = Path(__file__).resolve().parents[1]

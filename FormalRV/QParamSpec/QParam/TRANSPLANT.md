@@ -117,7 +117,7 @@ rather than assumed.
 
 ## Finding the prior proof
 
-* `scripts/survey_basis_rows.py` — which rows are even reachable by the basis rail.
+* `scripts/surveys/survey_basis_rows.py` — which rows are even reachable by the basis rail.
 * Then grep `FormalRV/Arithmetic/` for the gadget's shape, not its name.
 * ⚠ **Check for a sibling FILE before concluding it does not exist.** `cuccaro_maj_chain` is in
   `CuccaroFull.lean`; `cuccaro_maj_chain_inv` is in `CuccaroSQIRStyle.lean`. The first grep for the

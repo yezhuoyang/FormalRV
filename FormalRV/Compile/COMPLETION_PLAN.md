@@ -269,7 +269,7 @@ Lookup text-certificate tests. The combined public source/code/text/resource gat
 
 ### D4 - One verified workflow
 
-**Change:** extend `scripts/CheckQecPlan.ps1` and existing artifact certificates; do not add
+**Change:** extend `scripts/drivers/CheckQecPlan.ps1` and existing artifact certificates; do not add
 another driver. Join D1-D3 on identical source, code, QEC and plan objects. Keep `export_plan`
 as an exporter: its output becomes certified only after the Lean gate succeeds.
 

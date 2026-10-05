@@ -391,7 +391,7 @@ Each numbered step leaves a buildable tree. **Salvage strictly precedes the dele
 | **5** | **S5** — re-home or consciously drop the two-compiler square | additive only |
 | **6** | **D1** — `Circ.runOn?` + 1 allowlist line | zero consumers, verified by grep |
 | **7** | **D2** — delete `CoherentPPM.lean`, drop `FormalRV.lean:1357`, 5 allowlist lines | only importer is the root; salvage done in 1-5 |
-| **8** | run `python scripts/check_semantics_rails.py` | must report 33 rails, 33 allowlisted, EXIT 0 |
+| **8** | run `python scripts/checks/check_semantics_rails.py` | must report 33 rails, 33 allowlisted, EXIT 0 |
 | **9** | **D4** — delete the 30 Recycled files **and** their 30 import lines in `FormalRV/Audit/GidneyEkera2021.lean` in **one commit** | atomic; nothing outside the subtree imports them; the aggregator has 0 theorems |
 | **10** | rebuild `FormalRV`; confirm the 4 GE2021 headlines still `#print axioms` clean | they never imported D4 |
 | **11** | **M4** (`prim`) — smallest, and it removes a side condition from M1 | |
@@ -442,7 +442,7 @@ migration: **6** (M1 ×3, M2 ×1, M3 ×2), plus M6 ×1.
 
 ## 6. ⚠ TWO CAVEATS THE MANIFEST MUST CARRY
 
-1. **THE REFINED CORE IS UNGUARDED BY THE RATCHET.** `scripts/check_semantics_rails.py` sets
+1. **THE REFINED CORE IS UNGUARDED BY THE RATCHET.** `scripts/checks/check_semantics_rails.py` sets
    `SCAN_DIRS = ["FormalRV"]` (line 65). It **never scans `FormalRV/QParamSpec/`**, even though `Exercise` is in
    `defaultTargets` (`lakefile.toml`). A new semantics introduced under `FormalRV/QParamSpec/Core/` is invisible
    to the one-semantics guard. **Fix before the migration lands, not after.**

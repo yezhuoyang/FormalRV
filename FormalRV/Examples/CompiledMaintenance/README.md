@@ -104,7 +104,7 @@ word instrument and an independent physical-wire quantum semantics, runtime-guar
 and universal compiler SSA preservation remain separate obligations. No physical noise
 correction or decoder implementation is inferred from ideal codespace preservation.
 
-`scripts/audit_maintenance_quantum.py` saves `QUANTUM_VM_AUDIT.json`: full-program VM resource
+`scripts/vm_audits/audit_maintenance_quantum.py` saves `QUANTUM_VM_AUDIT.json`: full-program VM resource
 admission plus an independent small state-vector simulation of the actual gate instructions,
 with hashes of all seven QEC/SysProg artifact pairs. It tests a logical Bell pair across two
 blocks, every individual nonzero-syndrome position, and an all-negative branch. Removing a

@@ -2,7 +2,7 @@
   FormalRV.Examples.Lookup.CohD2 — ★★★★★★ **THE `unaryQROMCoh` ROW OF `Lookup.prog`,
   AT `d = 2`, AGAINST THE REAL LOWERING.**
 
-  ⚠⚠ NOTHING HERE IS NAMED `*_correct`: `scripts/survey_basis_rows.py` keys a row on that stem and
+  ⚠⚠ NOTHING HERE IS NAMED `*_correct`: `scripts/surveys/survey_basis_rows.py` keys a row on that stem and
   never inspects hypotheses.  Every theorem below that concludes `specTriple lkCohReq …` carries an
   explicit hypothesis and says so in its name (`_of_lkSeg_row`, `_of_run_bounded`, `_of_residual`).
 

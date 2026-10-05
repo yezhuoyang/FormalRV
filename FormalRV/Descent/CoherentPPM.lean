@@ -562,7 +562,7 @@ symbolic wire expressions are the same wire.  It cannot in general — so it is 
 gate leaves: a `CX c t` asserts `c ≠ t` and a `CCX a b t` asserts its three operands pairwise
 distinct.  ⚠⚠ THAT ADDS NOTHING TO WHAT THIS COMPILER ALREADY ASSUMES: `DictBridge.bridge_CX` takes
 exactly that hypothesis, and `bridge_CX_needs_distinct` proves the gate rule is FALSE without it.
-Measured (`scripts/MeasureRotMergeSoundness.lean`): the witness is worth 30 of the 86 π/4 rotations
+Measured (`scripts/probes/MeasureRotMergeSoundness.lean`): the witness is worth 30 of the 86 π/4 rotations
 the pass removes, and without it those 30 would be merges nothing could justify. -/
 
 /-- The rotation stream of ONE leaf — `none` for every constructor that BREAKS a run. -/
@@ -1555,7 +1555,7 @@ body), so "the refused arms refuse" is still pinned by the same figures.
 ⚠⚠ **IT IS A STRAIGHT-LINE CENSUS AND MUST NOT BE COMPARED WITH `magicCount`.**  It has no
 environment, so `.ite` ADDS both arms where the compiler takes the one that runs, and a loop body
 is counted ONCE where `magicCount` multiplies by the trip count.  §7d's figures are exact because
-those programs have neither; `scripts/CompileAllProgs.lean` records what happens to anyone who
+those programs have neither; `scripts/lean_checks/CompileAllProgs.lean` records what happens to anyone who
 forgets — six programs reported as losing magic, `20_Grover` at exactly 2×.
 
 ⚠ `.call` SCORES ZERO — the same known under-count `magicCount`'s call arm carries, and for the

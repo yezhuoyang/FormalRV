@@ -2,7 +2,7 @@
 import math
 import unittest
 
-from scripts.audit_encoder_maintenance import audit, gate, split
+from scripts.vm_audits.audit_encoder_maintenance import audit, gate, split
 
 
 class EncoderMaintenanceQuantumTests(unittest.TestCase):

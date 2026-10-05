@@ -1,5 +1,5 @@
 ============ GIDNEY 2025 (arXiv:2505.15917) -- gidney2025FullShor ============
-(regenerate with: lake env lean scripts/EmitGidneyPrograms.lean -- do not hand-edit)
+(regenerate with: lake env lean scripts/emitters/EmitGidneyPrograms.lean -- do not hand-edit)
 Top level rendered by `Circ.prettyG`; gadget bodies by `Circ.renderG`; the closure walk
 and this header are the script's.
 

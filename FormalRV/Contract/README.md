@@ -106,7 +106,7 @@ witnesses.  `certifiedGadget_iff` was still honest; the import graph was not.
 The rule above is the repair, and the reason it is written down rather than
 merely intended.
 
-**And now enforced, not merely written down.**  `scripts/check_layering.py`
+**And now enforced, not merely written down.**  `scripts/checks/check_layering.py`
 (CI, every push) assigns every module in `Contract/**` and
 `Shor/ProgramAdapters/**` a tier from `TIER_PATTERNS` and fails the build on:
 

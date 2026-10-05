@@ -83,7 +83,7 @@ flags, matching the current Lean/compiler grammar; record-dependent frame update
 ```text
 lake build FormalRV.Examples.RecordScheduling.MachineTransport \
   FormalRV.Examples.RecordScheduling.Controls
-python scripts/audit_record_schedule.py FormalRV/Examples/RecordScheduling/VM_AUDIT.json
+python scripts/vm_audits/audit_record_schedule.py FormalRV/Examples/RecordScheduling/VM_AUDIT.json
 python -m unittest discover -s ftq_vm -p 'test_*.py'
 ```
 

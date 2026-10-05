@@ -11,7 +11,7 @@ import unittest
 from ftq_vm.sysprog import execute, expand, parse_source
 from ftq_vm.test_encoder_phase import CASES
 from ftq_vm.test_encoder_role_transport import PERMUTATION, local, permute
-from scripts.audit_encoder_maintenance import ROOT, gate
+from scripts.vm_audits.audit_encoder_maintenance import ROOT, gate
 
 
 ZERO_RESET = [[[1, 0], [0, 0]], [[0, 1], [0, 0]]]

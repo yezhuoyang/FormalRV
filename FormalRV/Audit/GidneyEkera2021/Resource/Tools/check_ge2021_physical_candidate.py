@@ -11,8 +11,8 @@ ROOT = next(p for p in Path(__file__).resolve().parents if (p / 'lakefile.toml')
 sys.path.insert(0,str(ROOT))
 from FormalRV.Audit.GidneyEkera2021.Resource.Tools.check_ge2021_full_candidate import full_sources, SEMICLASSICAL
 from FormalRV.Audit.GidneyEkera2021.Resource.Tools.check_workspace_reuse import checked_sources, compile_stages, INPUTS
-from scripts.ge2021_synthesis import sources, CUTOFF, error_budget
-from scripts.ge2021_tables import Parameters
+from scripts.generators.ge2021_synthesis import sources, CUTOFF, error_budget
+from scripts.generators.ge2021_tables import Parameters
 
 STAGED = ROOT / 'compiler/_scratch/three_paper_pipeline/physical_ge2021'
 

@@ -14,7 +14,7 @@
   That was true of the *predicates* and false of the *import graph*: every
   layout and cost declaration below used to sit in `CircIR.lean` next to
   `interp`, so a layout certificate could not reach `confinedTo` without
-  importing the `Circ` semantics. `scripts/check_layering.py` R10 reported it
+  importing the `Circ` semantics. `scripts/checks/check_layering.py` R10 reported it
   as an upward edge from two certificate modules; this file is the repair.
 
   The rule that decides what belongs here is mechanical, and it is worth

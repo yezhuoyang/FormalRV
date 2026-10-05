@@ -1179,7 +1179,7 @@ theorem gLoop3_unelaborated_call_refuses_to_price (env : VarEnv) (tb : Nat → N
 
 /-! ## §25 ★★★★★★ THE VENT LEDGER — `maskedPhaseFlips`, AND THE BAND OF CUBES IT IS CALLED IN
 
-★ **THE PRE-FLIGHT WAS RUN FIRST** (`scripts/ProbeSpecPreflight.lean`, owner's standing
+★ **THE PRE-FLIGHT WAS RUN FIRST** (`scripts/lean_checks/ProbeSpecPreflight.lean`, owner's standing
 instruction), on the three columns this section serves:
 
   `gLoop4Step`   `--pin W4=2,ell=2,j=0,f=2,trunc=2000000,P=1`  → **AGREES** at `w4 = 2,3,4,5`

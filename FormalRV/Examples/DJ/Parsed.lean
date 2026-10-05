@@ -14,7 +14,7 @@
   *"You cannot define any proof obligation in Lean.  All proof obligations are parsed from the
   `.prog` files."*
 
-  ⚠⚠ **AND UNTIL THIS FILE, NO LANE OBEYED IT FOR ANY COLUMN BUT `W`.**  `scripts/check_specs_parsed.py`
+  ⚠⚠ **AND UNTIL THIS FILE, NO LANE OBEYED IT FOR ANY COLUMN BUT `W`.**  `scripts/checks/check_specs_parsed.py`
   prints one row per obligation column and every one of the 35 read `LEAN <file> := <name>`:
   `dj_A` is a `def` at `FormalRV/QParamSpec/DJ.lean:499`, `shor_A` at `Shor.lean:667`, `lookupRdepth` at
   `Lookup.lean:921`, and so on.  Proving a hand-written `def` proves nothing about the shipped

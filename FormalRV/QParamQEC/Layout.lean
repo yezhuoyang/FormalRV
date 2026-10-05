@@ -17,7 +17,7 @@
   and thereafter addresses logical qubits as `Luck[3][0]` — **family, block, logical index**, with
   the logical index written even at `k = 1`.
 
-  ⚠ **NO PROGRAM IR IS DECLARED HERE.**  One syntax per layer: `scripts/check_one_syntax_per_layer.py`
+  ⚠ **NO PROGRAM IR IS DECLARED HERE.**  One syntax per layer: `scripts/checks/check_one_syntax_per_layer.py`
   already records 15 program IRs under `QEC/`, and this module adds none.  It is the *context* a
   program is read against — the statement language is a separate question, still open.
 

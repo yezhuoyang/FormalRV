@@ -2,8 +2,8 @@
 import json
 import unittest
 
-from scripts.audit_paper_architectures import PROFILES, ROOT, code_inventory, source_references
-from scripts.paper_factory_reference import ge2021_factory
+from scripts.vm_audits.audit_paper_architectures import PROFILES, ROOT, code_inventory, source_references
+from scripts.vm_audits.paper_factory_reference import ge2021_factory
 from scripts.program_sources import read_program
 
 

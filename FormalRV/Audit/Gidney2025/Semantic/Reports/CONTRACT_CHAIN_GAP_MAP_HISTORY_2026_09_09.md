@@ -64,7 +64,7 @@ All entries below are earlier snapshots and should be read with these correction
 ## Current priority: conditional outcome dependencies before more gadget proofs
 
 The full canonical outcome chain remains open. The checked recursive inventory
-(`scripts/SurveyPaperContracts.lean`, through the existing source loader and parsers)
+(`scripts/surveys/SurveyPaperContracts.lean`, through the existing source loader and parsers)
 finds 50 reachable gadgets and 25 missing spec blocks. Its exact edges are recorded
 in `../../../DesignReview_2026_09_04/RecursiveContractCoverage.json`. It does not infer proof
 status from theorem headers or stop at already proved parents.

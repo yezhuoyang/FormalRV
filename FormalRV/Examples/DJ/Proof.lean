@@ -396,7 +396,7 @@ theorem djC_row_is_satisfiable (de : DefEnv) (F : Nat) :
 So `djC_correct` — which is a `specTriple` — proves the STATE half of this block and says nothing
 about the measurement statistics, even though the statistics are the POINT of Deutsch–Jozsa.  I
 closed that row on 2026-08-23 without flagging the gap and caught it two turns later by counting
-`outcomes` lines; `scripts/survey_basis_rows.py` now prints the offenders by name.
+`outcomes` lines; `scripts/surveys/survey_basis_rows.py` now prints the offenders by name.
 
 ★ **THE FIX IS THIS THEOREM, NOT A WIDER `specTriple`.**  Folding `specOutcomes` into `specTriple`
 is the owner's stated preference and is a live task, but it is a change to a shared core file with

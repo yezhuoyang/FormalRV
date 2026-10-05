@@ -563,7 +563,7 @@ the unit that owns them, as `Surface[count] Name` in its signature."
                     --   of its logical basis.  ⚠ WEAKER, and said so in `Parser.parseCode`'s
                     --   docstring and in `CodeRegistry.nk?`: it is the range of logical indices
                     --   the file may address, not `n − rank Hx − rank Hz`.
-                    --   `scripts/ProbeRegistryK.lean` is what keeps the two tied, OFF PATH, and
+                    --   `scripts/probes/ProbeRegistryK.lean` is what keeps the two tied, OFF PATH, and
                     --   it must be re-run whenever a `BasisImport` is regenerated.
                     -- ★ Both arms check the SAME TWO CLAIMS.  Neither is a skip.
                     match Parser.registryNK nm with
@@ -1300,7 +1300,7 @@ supposed.  The repair is §0b′ in the call production, NOT a change here: a ca
 register for two register parameters, so distinct formals denote disjoint block ranges by induction
 on call depth (the program's own registers are laid out by prefix sum over distinct names).  ★ If you
 are about to re-key this on a base or a prefix sum to "fix" aliasing — the two paragraphs above are
-why that does not work, and `scripts/ProbeGadgetRegisterArgs.lean` is the control that holds the
+why that does not work, and `scripts/probes/ProbeGadgetRegisterArgs.lean` is the control that holds the
 actual fix in place.
 
 ⚠⚠ THE BASIS THE SUPPORTS ARE READ IN IS THE **UNIT'S OWN**, so a gadget declaring a different
@@ -1469,7 +1469,7 @@ types in the tree.  The two paths, stated separately because they have different
   in each `BasisImport` header (*"the symplectic pairing is EXACT: ⟨X̄ᵢ, Z̄ⱼ⟩ = δᵢⱼ over all 1224²
   pairs"*), under the owner's ruling of 2026-08-25 quoted there.  `LPTiny` is the exception and is
   the pin fixture for exactly that reason: its basis carries a kernel-checked certificate
-  (`LPTinyBasisFullCert.lean`).  `scripts/ProbeRegistryK.lean` converts a BOUNDED part of the claim
+  (`LPTinyBasisFullCert.lean`).  `scripts/probes/ProbeRegistryK.lean` converts a BOUNDED part of the claim
   back into a computed fact on demand.
 
 So C12 is a real check on both paths, but it rests on a COMPUTATION on one and on RECORDED EXTERNAL
@@ -2738,7 +2738,7 @@ def readTop : Nat → FState → Lines → Except String FState
         --    `resolveRegs`, not here.  Do NOT "optimise" this into `if the name is a registry code
         --    then skip`: that is the vacuity hole the whole lane was designed around — a file
         --    could then write a WRONG group under `LP20` and have it ignored, which is worse than
-        --    where §0c started.  `scripts/ProbeRegistryBasis.lean` pins that both ways.
+        --    where §0c started.  `scripts/probes/ProbeRegistryBasis.lean` pins that both ways.
         let step : Except String (List CodeType) := step.bind (fun (ts : List CodeType) =>
           match ts.findSome? (fun (t : CodeType) =>
                   match t.stab with
@@ -3210,7 +3210,7 @@ private def repDecl : StabDecl :=
 
 /-! ### §16d′.  ★★★ §0d — THE REGISTRY MAY SUPPLY THE BASIS, AND THE SCOPE IS PINNED.
 
-⚠ The file-level controls are `scripts/ProbeRegistryBasis.lean` (15/15, message-asserted, with the
+⚠ The file-level controls are `scripts/probes/ProbeRegistryBasis.lean` (15/15, message-asserted, with the
 DISCRIMINATING pair and the DECLARED-WINS oracle).  These are the unit-level pins, and they exist
 mainly to hold the SCOPE: which names the relaxation reaches, and which it must not. -/
 /-! ★ THE ACCEPT.  `LPTiny` is `Algebraic.lpTiny [[15,3,·]]`, whose basis is the one entry with a

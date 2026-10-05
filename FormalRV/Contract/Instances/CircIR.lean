@@ -44,7 +44,7 @@
   `Contract/Instances/CircSyntax.lean`, one tier BELOW, because none of it
   mentions an `Interp`.  It used to live here, which meant a layout certificate
   had to import the `Circ` semantics to reach `confinedTo`;
-  `scripts/check_layering.py` R10 flagged that as an upward edge and the split
+  `scripts/checks/check_layering.py` R10 flagged that as an upward edge and the split
   is the repair.  Both files share the namespace `FormalRV.Contract.CircIR`, so
   the split is invisible to consumers and importing `CircIR` still yields the
   whole instance.

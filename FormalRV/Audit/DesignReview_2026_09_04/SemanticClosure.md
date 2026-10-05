@@ -116,7 +116,7 @@ Historical pass-one and pass-two manifests remain unchanged; their hashes descri
 earlier states. This is a targeted integration build, not a claim that every repository target
 or the final Shor success theorem has been proved.
 
-- `python scripts/build_hoare.py` refreshed all 42 reachable `.prog` binding modules.
+- `python scripts/build/build_hoare.py` refreshed all 42 reachable `.prog` binding modules.
   The first aggregate attempt then caught a line-break error in Cain's final lowering premises.
   The corrected Cain module passed directly with all 12 gates. An intermediate compatibility
   attempt caught the missing `geProgC` import; moving its single declaration into shared

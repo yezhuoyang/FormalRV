@@ -1,7 +1,7 @@
 """Folded-source arithmetic tables match source definitions and short-adder decoding."""
 from dataclasses import replace
 import unittest
-from scripts.ge2021_tables import Parameters,source_window_value,build_truth,build_phase,verify_tables
+from scripts.generators.ge2021_tables import Parameters,source_window_value,build_truth,build_phase,verify_tables
 from scripts.tests.qparamspec_component_expr import Definitions
 from FormalRV.Audit.GidneyEkera2021.Resource.Tools.check_ge2021_full_candidate import full_sources
 

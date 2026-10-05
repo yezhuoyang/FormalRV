@@ -131,7 +131,7 @@ Coordination before applying: the resource task owns generated stages and is sta
 GE shared-source patches; the declared width of the unlookup gadgets is used by the
 parser's width checks and possibly by generated stages. The CainXu2026 owner should
 decide on `cxExpMeasure`. After the edit, rebuild with
-`scripts/build_hoare.py --source-directory FormalRV/Audit/GidneyEkera2021`.
+`scripts/build/build_hoare.py --source-directory FormalRV/Audit/GidneyEkera2021`.
 
 ## Repaired rows checked against the proposed text
 

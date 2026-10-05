@@ -478,7 +478,7 @@ action — all on the same object.
   (seed-window output support = window `[f̃, f̃+W)`), `selectTruncModexp_support_eq_maskedApprox`
   (that support IS the `winFin` support of `maskedApprox`), `selectTruncModexp_masked_uc_eval`
   (`uc_eval` maps the uniform seed superposition to the shifted output window).  Qiskit-cross-checked
-  on a certified concrete instance (`scripts/EmitCoherentTruncSelectQASM.lean`).
+  on a certified concrete instance (`scripts/emitters/EmitCoherentTruncSelectQASM.lean`).
 - **Target-register Born MARGINAL — VERIFIED at BOTH fixed-`e₀` AND all-`e`.**  `CoherentMaskedMeasure`
   builds a genuine measurement probability `targetMarginalProb` over the interleaved `gidney_target_val`
   register and proves `selectTruncModexp_maskedApprox_target_marginal` (fixed `e₀`: measuring yields

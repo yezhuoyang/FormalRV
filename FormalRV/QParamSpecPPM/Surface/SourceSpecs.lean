@@ -13,7 +13,7 @@
   `specBlocksOf` drops the `resource` line and its continuations, drops blank lines, drops `#`
   comments, and re-indents to two spaces.  Any one of those can silently eat a clause — and then
   the `.qppm` states something the `.prog` does not, while every resource number still checks out.
-  `scripts/CheckQppmClauseTransfer.lean` holds all 217 units to it.
+  `scripts/lean_checks/CheckQppmClauseTransfer.lean` holds all 217 units to it.
 
   ★ THIS MODULE EXISTS SO THERE IS ONE COPY.  The emitter and the checker must slice the source the
   SAME way; two copies of a four-rule slicer is the duplication that makes a checker agree with a

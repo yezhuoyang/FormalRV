@@ -164,7 +164,7 @@ LSB-first. ∎
 
 Reproduce the diagram: `lake env lean …/RippleCarryAdderExample.lean` writes
 `diagrams/gidney_adder_2bit.qasm`, then
-`python scripts/draw_qasm.py diagrams/gidney_adder_2bit.qasm diagrams/gidney_adder_2bit.png diagrams/gidney_adder_2bit.io.json`
+`python scripts/validation/draw_qasm.py diagrams/gidney_adder_2bit.qasm diagrams/gidney_adder_2bit.png diagrams/gidney_adder_2bit.io.json`
 (the `.io.json` supplies the wire names + INPUT/OUTPUT legend).
 
 ## ⚠️ Cost-only skeleton (`RippleCarryAdderCostSkeleton.lean`)

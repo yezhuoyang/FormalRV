@@ -48,7 +48,7 @@ reports two matching outputs and one different (GE), despite returning exit code
 See `CompilerBoundaryRepair.md` before attempting further propagation.
 
 For future source edits, refresh readers with
-`python scripts/build_hoare.py --source-directory FormalRV/Audit/GidneyEkera2021`.
+`python scripts/build/build_hoare.py --source-directory FormalRV/Audit/GidneyEkera2021`.
 The filter follows `use` includes and conservatively refreshes unknown paths; it now
 recognizes unrelated `.spec` readers and selects 21 GE-related binding modules.
 The default still refreshes all source bindings. Serialize ordinary builds and add
@@ -121,7 +121,7 @@ failures superseded by those later logs. Do not treat that old log as final stat
 `success-resume-compiler-check.log`: all three compiler outputs byte-identical,
 zero differ, zero refused.
 
-The source-fresh validation is COMPLETE. `python scripts/build_hoare.py` forced
+The source-fresh validation is COMPLETE. `python scripts/build/build_hoare.py` forced
 71 binding modules to reread their sources. Its first pass exited 1 solely because
 `HoareIQFTReadResources.draft_body_wire_count` needed explicit `(aenv := [])` after
 an existing lowering lemma was generalized. That repair passed all three direct
@@ -163,7 +163,7 @@ Details: `SuccessBoundPass.md`, `ModularTableContracts.md`, `SuccessEventAnalysi
 
 No commits/staging or goals/automations. Preserve the large shared dirty tree and
 unrelated active compiler/QEC work. Run ordinary Lake builds serially. Before final
-validation, use `python scripts/build_hoare.py`; Lake does not track `.prog` IO.
+validation, use `python scripts/build/build_hoare.py`; Lake does not track `.prog` IO.
 Do not manually emit oleans. Do not stop other app tasks' processes.
 
 At concrete dim279, broad reduction through c_eval or matrix equalities can exhaust

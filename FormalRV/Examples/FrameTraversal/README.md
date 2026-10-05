@@ -68,10 +68,10 @@ Reproduce from the repository root:
 
 ```
 lake build FormalRV.Examples.FrameTraversal.Inputs
-lake env lean --run scripts/export_frame_traversal.lean
+lake env lean --run scripts/emitters/export_frame_traversal.lean
 lake build FormalRV.Examples.FrameTraversal.Bounds
 python -m unittest ftq_vm.test_frame_traversal
-python scripts/audit_frame_traversal.py FormalRV/Examples/FrameTraversal/VM_AUDIT.json
+python scripts/vm_audits/audit_frame_traversal.py FormalRV/Examples/FrameTraversal/VM_AUDIT.json
 ```
 
 The final VM suite passes 321 tests. Build and audit logs are under

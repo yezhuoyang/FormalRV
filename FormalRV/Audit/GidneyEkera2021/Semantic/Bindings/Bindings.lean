@@ -2,7 +2,7 @@
   FormalRV.Audit.GidneyEkera2021.Semantic.Bindings — ★ THE ARTIFACT, BOUND, AND NOTHING ELSE.
 
   Every constant here is the elaborator reading `GE2021.prog` off disk.  ⚠ Each ROW's own
-  `qparmspec_def` lives with the row, in its own file — `scripts/survey_basis_rows.py` scans only
+  `qparmspec_def` lives with the row, in its own file — `scripts/surveys/survey_basis_rows.py` scans only
   Lean files that THEMSELVES bind the `.prog`, so a row in a file with no binding would be PROVED
   AND UNCOUNTED (the defect that file's §0 note records).
 

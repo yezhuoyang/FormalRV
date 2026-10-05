@@ -121,7 +121,7 @@ A faithful port of the Lean pipeline:
 | Clifford merge | `QParamPPM/RotMerge` + `PauliAlgebra` | `ppmc.ml` §2–§3 |
 | resource count | `countsWith` + `buildMemo` | `ppmc.ml` §6, `progc.ml` §5 |
 | print | `QParamPPM/Render.lean` | `ppmc.ml` §7 |
-| assemble | `scripts/EmitQppmExamples.lean` | `progc.ml` §6 |
+| assemble | `scripts/emitters/EmitQppmExamples.lean` | `progc.ml` §6 |
 
 ### ⚠⚠⚠ AND SINCE 2026-09-04 IT NO LONGER TESTS AGREEMENT — ONLY IDEMPOTENCE
 
@@ -131,7 +131,7 @@ A faithful port of the Lean pipeline:
 that mentions its binder — and fixing them changed the emitted text.  The artifacts were
 regenerated FROM THIS COMPILER, so the 22/22 below is now this compiler against its own output.
 
-★ THE LEAN EMITTER IS THE ONE THAT IS BEHIND.  `scripts/EmitQppmExamples.lean` still produces the
+★ THE LEAN EMITTER IS THE ONE THAT IS BEHIND.  `scripts/emitters/EmitQppmExamples.lean` still produces the
 old text, defects included, so re-running it would REVERT three findings.  Do not treat a
 divergence between the two as evidence about this side until that emitter carries the same three
 fixes; `FIXES.md` in the review folder lists them and the Lean reader arms the lower two layers
@@ -149,7 +149,7 @@ the pass over a body.  `--no-canon` restores the unsimplified spelling (for diag
 lowering, never for an artifact).  `progc --out DIR` writes compiled units under DIR so output
 can be inspected without touching an artifact.  `test/canon_service_test.ml` asks the service
 the shape pins of `FormalRV/Core/Symbolic/Pins.lean` and drives the corpus agreement test
-(`scripts/extract_corpus_exprs.py`, `scripts/CheckNatPolyAgreement.lean`).
+(`scripts/generators/extract_corpus_exprs.py`, `scripts/lean_checks/CheckNatPolyAgreement.lean`).
 
 A placement rides on the instruction: `g(args) @ shift(e)`.  The parser used to turn that into
 a placed BLOCK `@ shift(e):` and the emitter printed it back; the Lean reader refuses that form
@@ -200,7 +200,7 @@ Measured on the full 22-unit corpus, warm:
 
 | | wall clock |
 |---|---|
-| `lake env lean --run scripts/EmitQppmExamples.lean` | **36.5 s** |
+| `lake env lean --run scripts/emitters/EmitQppmExamples.lean` | **36.5 s** |
 | `qppmc progc --check` (compiles **and** byte-compares) | **0.28 s** |
 
 ≈ **130×**. ⚠ **The speed-up is not from doing less.** The site counter is threaded exactly as

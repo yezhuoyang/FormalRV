@@ -44,7 +44,7 @@ increased frame latency. It cannot reconstruct an erased QEC family typo; this i
 why the independent source admission proof is necessary.
 
 Reproduce the fixtures with the `qec_operand_families` OCaml test executable, passing
-this directory as its output argument. Run `scripts/audit_operand_families.py` to
+this directory as its output argument. Run `scripts/vm_audits/audit_operand_families.py` to
 reproduce the VM report, and build `FormalRV.Examples.OperandFamilies.Controls` for
 the Lean examples. The complete OCaml suite and 268 VM tests pass at this checkpoint.
 

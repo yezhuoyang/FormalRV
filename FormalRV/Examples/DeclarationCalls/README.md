@@ -61,5 +61,5 @@ dune exec test/declaration_calls.exe -- --export ../FormalRV/Examples/Declaratio
 Pop-Location
 lake build FormalRV.Examples.DeclarationCalls.Proofs
 python -m unittest ftq_vm.test_declaration_calls
-python scripts/audit_declaration_calls.py FormalRV/Examples/DeclarationCalls/VM_AUDIT.json
+python scripts/vm_audits/audit_declaration_calls.py FormalRV/Examples/DeclarationCalls/VM_AUDIT.json
 ```

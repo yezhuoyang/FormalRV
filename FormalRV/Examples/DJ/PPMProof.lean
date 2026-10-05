@@ -37,8 +37,8 @@
   the `∃ c … = c • …` trap in the shape of a transport theorem.  Withdrawn.
 
   ★ WHAT IS ACTUALLY TRUE, and it is now checked at BUILD TIME rather than argued:
-  `scripts/EmitNumericCases.lean` carries `dj1a1` and `dj1a0` — Deutsch–Jozsa's unitary core at
-  `n = 1`, both secrets — and `scripts/validate_ppm_numeric.py` confirms
+  `scripts/emitters/EmitNumericCases.lean` carries `dj1a1` and `dj1a0` — Deutsch–Jozsa's unitary core at
+  `n = 1`, both secrets — and `scripts/validation/validate_ppm_numeric.py` confirms
 
       run(compiled, w) on |ψ⟩⊗|resources⟩  ==  scalar(w) · ( U_source|ψ⟩ ⊗ |sites(w)⟩ )
 
@@ -94,7 +94,7 @@ qppm_file_def djQppm from "FormalRV/Examples/DJ/DJ.qppm"
 
 /-! ## §2 ★★★★ THE `.qppm` SPEC **IS** THE `.prog` SPEC, COLUMN BY COLUMN
 
-⚠ `scripts/CheckQppmClauseTransfer.lean` checks this as TEXT.  Text agreement is necessary and not
+⚠ `scripts/lean_checks/CheckQppmClauseTransfer.lean` checks this as TEXT.  Text agreement is necessary and not
 sufficient — two texts can parse to different terms.  These are `rfl` against the two PARSES, so
 they hold at the level the obligation is actually read, and they are what lets `djC_correct` be
 cited for the `.qppm` row at all. -/
@@ -175,7 +175,7 @@ the compiled channel is the source's followed by `J`; `hJ` says `J` commutes wit
 projector.  `Junk.mixOn` is the shape a rotation gadget actually leaves behind and
 `Junk.mixOn_resourceLocal` discharges `hJ` for it, so neither is an abstraction nobody can meet.
 
-⚠⚠⚠ AND `hLower` IS THE WHOLE OF GAP 1.  It is TRUE — `scripts/EmitNumericCases.lean`'s `dj1a1`
+⚠⚠⚠ AND `hLower` IS THE WHOLE OF GAP 1.  It is TRUE — `scripts/emitters/EmitNumericCases.lean`'s `dj1a1`
 and `dj1a0` confirm it on 64/64 branches each — and it is not proved: supplying it needs the
 `quarterRot` gadget's CHANNEL identity at arbitrary wires (`QuarterRotGeneral` is vector-level over
 abstract `A`/`B`/`C`) and a composition rule along the chain.  ◻ OWED. -/

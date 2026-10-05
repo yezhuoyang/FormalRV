@@ -41,7 +41,7 @@ as "axiom-clean, no native_decide"; most concrete block/gadget checks discharge 
   ASAP scheduler, gadget routing, and the hardware-free qubit counts (data area, derived routing
   fabric, CCZ magic count).
 
-> **Layering (2026-07, `scripts/check_layering.py` R1).** This folder is the DEMAND side and no
+> **Layering (2026-07, `scripts/checks/check_layering.py` R1).** This folder is the DEMAND side and no
 > longer imports `FormalRV.System.*`. The device-PRICED declarations that used to live in
 > `DerivedRoutingBridge.lean`, `PlacedGadgetRouting.lean` and `Threader.lean` §3 — magic-factory
 > qubits, the `deviceQubits` total, the reserved factory columns, and the GE2021 `22 071 129`

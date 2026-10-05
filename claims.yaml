@@ -88,7 +88,7 @@ claims:
     claim: "Order finding succeeds ≥ κ/(log₂N)⁴, stated about the FROZEN PROGRAM and discharged
       at an ODD modulus (N=15); the arc continues to FACTORING N."
     # Was FormalRV.SQIRPort.Shor_correct_verified_no_modmult_axioms -- a dangling FQN: the
-    # theorem lives in FormalRV.BQAlgo. Caught by scripts/check_claims.py.
+    # theorem lives in FormalRV.BQAlgo. Caught by scripts/checks/check_claims.py.
     correctness_theorem: FormalRV.Shor.ProgramAdapters.vanillaManifest_holds
     resource_theorem: ""                          # see Shor/Resource (shor2048_magic / shor2048Toff_eq)
     assumptions: []

@@ -1,7 +1,7 @@
 """Primary-source code data and an independent dense circulant-product oracle."""
 import random
 import unittest
-from scripts.audit_cainxu_code_blocks import (lp_checks, bb_checks, SEED,
+from scripts.vm_audits.audit_cainxu_code_blocks import (lp_checks, bb_checks, SEED,
     check_paper_parameters, read_bb_basis_and_check, read_lp_basis)
 
 

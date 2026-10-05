@@ -27,7 +27,7 @@ importers run `python scripts/codemap/codemap.py area FormalRV/System`.
   `FormalRV/QEC/Parametric`) into a `SysProg`, deriving each loop period from the body's span.
   Imported by `PhysicalLowering.lean`.
 - `PhysicalLowering.lean`: syndrome extraction as physical system calls inside a parametric
-  loop. Used by `scripts/EmitPhysExtraction.lean`.
+  loop. Used by `scripts/emitters/EmitPhysExtraction.lean`.
 - `PPMBridge.lean`: what the VM can and cannot see about a parallel-PPM layer (anticommuting
   products cannot have disjoint support).
 - `PPMListing.lean`: turns a layered PPM schedule into a `SysProg` listing with a provenance
@@ -37,9 +37,9 @@ importers run `python scripts/codemap/codemap.py area FormalRV/System`.
 - `VM_AUDIT.md`: a 2026-06-11 audit of an earlier layout of this directory. The modules it
   names are gone; read it as history only.
 
-Scripts that name these modules: `scripts/check_system_ledger.py`, `scripts/system_ledger.tsv`,
-`scripts/EmitPhysExtraction.lean`; Python VM code in `ftq_vm/backend`.
-`scripts/EmitQECCompiled.lean` and `scripts/EmitAdderDeviceProgram.lean` import
+Scripts that name these modules: `scripts/checks/check_system_ledger.py`, `scripts/checks/system_ledger.tsv`,
+`scripts/emitters/EmitPhysExtraction.lean`; Python VM code in `ftq_vm/backend`.
+`scripts/emitters/EmitQECCompiled.lean` and `scripts/emitters/EmitAdderDeviceProgram.lean` import
 `FormalRV.System.Compile.QECScheduleToSystem` and `FormalRV.System.Compile.SurgeryGadgetToSysCalls`,
 which do not exist, so those two scripts do not build.
 
@@ -60,15 +60,15 @@ This directory does not take new `.sysprog` work:
 
 ## Layering rules
 
-`scripts/check_layering.py` rule R1: "No file under FormalRV/QEC/ may directly import
+`scripts/checks/check_layering.py` rule R1: "No file under FormalRV/QEC/ may directly import
 FormalRV.System.* (hardware/scheduling must not leak into the demand layer)."
 
-`scripts/check_closure.py`: the functional Cuccaro adder
+`scripts/checks/check_closure.py`: the functional Cuccaro adder
 (`FormalRV.Arithmetic.ControlledModAdd.Cuccaro.Functional`) must not reach
 `FormalRV.Resource.*` or `FormalRV.System.*` ("correctness must not depend on resource
 counting").
 
-`scripts/check_layering.py` still allowlists `FormalRV.System.Core.Architecture` and
+`scripts/checks/check_layering.py` still allowlists `FormalRV.System.Core.Architecture` and
 `FormalRV.System.Core.CodedLayout` as leaf IRs for `FormalRV/Resource`; neither module exists
 now.
 

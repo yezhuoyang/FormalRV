@@ -71,7 +71,7 @@ state matching, or loop invariant cannot remain an assumed correctness result.
 Source binding, complete parameter/input scope, all logical postconditions and
 outcome bounds, and the prohibition on unproved axioms remain mandatory.
 
-`python scripts/survey_chain_graph.py` inventories source assertions using the checked
+`python scripts/surveys/survey_chain_graph.py` inventories source assertions using the checked
 Lean parsers and expanded `use` files. Its graph describes source dependencies.
 The implementation census distinguishes theorem conclusions from hypotheses;
 it does not certify that callers consumed their callees' assertions. That requires
@@ -177,7 +177,7 @@ for every input pair. Equality on diagonal basis states does not imply it.
 From the project root (`C:\Users\yezhu\Documents\FormalRV`):
 
 ```powershell
-python scripts/build_hoare.py
+python scripts/build/build_hoare.py
 ```
 
 This refreshes the generated build traces of reachable `.prog` binding modules before

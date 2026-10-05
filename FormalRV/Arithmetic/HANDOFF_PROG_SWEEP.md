@@ -25,7 +25,7 @@
 3. [`QParam/GRAMMAR.md`](../QParamSpec/QParam/GRAMMAR.md) — **read the surface syntax before
    writing a block.** I lost a cycle writing `measure(q, c)` when the syntax is `measure q ↦ c[slot]`.
 4. `FormalRV/QParamSpec/QParam/ARITH_PORT_LEDGER.tsv` — regenerate, never hand-edit, never quote a
-   remembered number: `python scripts/build_arith_ledger.py`.
+   remembered number: `python scripts/generators/build_arith_ledger.py`.
 
 ---
 
@@ -181,11 +181,11 @@ the corpus re-associated anything on the way down.**
 
 ## HYGIENE — RUN BEFORE COMMITTING
 
-    python scripts/check_orphan_docstring.py      # an orphaned /-- … -/ is a parse error
-    PYTHONIOENCODING=utf-8 python scripts/check_gadget_body_scope.py
-    PYTHONIOENCODING=utf-8 python scripts/check_arith_progs.py      # both readers, lake env lean
-    PYTHONIOENCODING=utf-8 python scripts/check_prog_no_dup_gadget.py
-    PYTHONIOENCODING=utf-8 python scripts/build_arith_ledger.py     # --check exits 1 on drift
+    python scripts/checks/check_orphan_docstring.py      # an orphaned /-- … -/ is a parse error
+    PYTHONIOENCODING=utf-8 python scripts/checks/check_gadget_body_scope.py
+    PYTHONIOENCODING=utf-8 python scripts/checks/check_arith_progs.py      # both readers, lake env lean
+    PYTHONIOENCODING=utf-8 python scripts/checks/check_prog_no_dup_gadget.py
+    PYTHONIOENCODING=utf-8 python scripts/generators/build_arith_ledger.py     # --check exits 1 on drift
 
 ⚠ `lake build … | tail` reports **tail's** exit code — log `$?` separately. A trailing `grep -c
 "error:"` makes a green build look failed. `PYTHONIOENCODING=utf-8` is required or the scripts die

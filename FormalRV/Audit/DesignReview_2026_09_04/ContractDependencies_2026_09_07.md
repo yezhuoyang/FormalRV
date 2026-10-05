@@ -62,7 +62,7 @@ consumer must therefore be reviewed and gated, and implementation exclusions rem
 necessary. Source coverage, binder/argument binding, implication handoffs and coherent
 frames are separate requirements. Passing either gate does not replace those proofs.
 
-`scripts/SurveyPaperContracts.lean` reads all three canonical sources with the same
+`scripts/surveys/SurveyPaperContracts.lean` reads all three canonical sources with the same
 `SourceLoad.loadProg`, `parseChecked` and `parseSpecFile` used by the maintained proof
 bindings. It follows calls under loops, branches and reversed calls recursively,
 including `use` files, and reports missing state columns and amplitude binders.

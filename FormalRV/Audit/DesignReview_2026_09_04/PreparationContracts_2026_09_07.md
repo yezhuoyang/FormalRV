@@ -81,7 +81,7 @@ and distances `1 <= d < min(g,u+1)`. Its sign was checked in 630 numerical cases
 applying H, and projecting onto each predicted outcome. Maximum error was
 `1.34e-15`. **This experiment assumes coherent modular addition. It is not a Lean
 proof of the measured adder or of the parsed QFT gadget.** The code is
-`scripts/check_g25_qft_basis.py`.
+`scripts/validation/check_g25_qft_basis.py`.
 
 The top input now initializes `[0,dim)`, including physical records. Initializing only
 `[0,top)` did not supply the fresh-record condition needed for the measurement calls
@@ -144,7 +144,7 @@ Still missing for Gidney2025:
   touched tracked files pass `git diff --check`.
 
 Build lesson: Lake does not track source-loader IO. After a `.prog` edit, re-elaborate
-its reachable binding modules with `scripts/build_hoare.py`, then run the aggregate.
+its reachable binding modules with `scripts/build/build_hoare.py`, then run the aggregate.
 Do not count a successful replay of an old binding as validation of a new source row.
 
 ## Additional review findings
@@ -159,7 +159,7 @@ Do not count a successful replay of an old binding as validation of a new source
   the grammar could express no replacement state row were removed.
 - Reuse `ResourceProof.zoneStrideN`; a second numerical definition is unnecessary.
   The new IQFT guard evaluator proves the source value equals that existing quantity.
-- `scripts/check_free_ensures_binder.py` describes a syntactic occurrence check as a
+- `scripts/checks/check_free_ensures_binder.py` describes a syntactic occurrence check as a
   proof of unsatisfiability. Occurrence alone does not imply orthogonal projectors:
   a value such as `r-r` is constant despite mentioning the binder. Treat that script
   as a heuristic warning, not as a semantic refutation. It was not changed in this pass.

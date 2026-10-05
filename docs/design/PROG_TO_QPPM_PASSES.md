@@ -1034,7 +1034,7 @@ wire too few reports the gates on the ancilla.
      `Σ m . Σ i < wExp . 3·i·synthEps[…]`.
    - Whenever `wExp = 1`, as at GE2021's test point, that is `0`. The row then claimed an exact
      channel, while the artifact makes `3·Σ_j (j mod nA)` synthesis requests.
-   - Fixed: spec budgets print `//`. `scripts/CheckQppmSpecs.lean` now flags a bare `/` in a
+   - Fixed: spec budgets print `//`. `scripts/lean_checks/CheckQppmSpecs.lean` now flags a bare `/` in a
      bound.
 2. **Gidney2025's library is not closed.** Six gadgets read program parameters as globals
    (`gPrimes`, `gApproxModexp`, `gOnePrime`, `gUnloop3Round`, `tailAfterPrimes`, `scatterBand`).

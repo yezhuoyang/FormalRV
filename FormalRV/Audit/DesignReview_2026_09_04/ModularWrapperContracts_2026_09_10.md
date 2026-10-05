@@ -110,7 +110,7 @@ its later correction; support alone cannot supply it.
    future probabilistic source clause cannot silently escape these endpoints.
 9. **Source readers require refresh.** `.prog` reads are elaborator IO and are
    not tracked by ordinary Lean dependency hashes. The final build refreshes
-   reachable Gidney readers using `scripts/build_hoare.py`.
+   reachable Gidney readers using `scripts/build/build_hoare.py`.
 
 ## Remaining work
 

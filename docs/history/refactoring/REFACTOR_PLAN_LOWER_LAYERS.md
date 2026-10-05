@@ -217,7 +217,7 @@ would catch.
   Python VM stay independent implementations.
 * `FormalRV/Codegen/DeviceProgramParse.lean` parses a **superseded** flat, loop-free `List SysCall` —
   it is the closest thing to an existing System parser and it is aimed at the wrong syntax.
-* ⚠ `scripts/check_system_ledger.py` **fails today** (exit 1, measured; CI step 4).
+* ⚠ `scripts/checks/check_system_ledger.py` **fails today** (exit 1, measured; CI step 4).
 * ⚠ The System layer is **frozen** under an errata policy; changing `SysProg`'s syntax invalidates
   the `#verify_clean` theorems in `Compile.lean` and the shipped listings.
 
@@ -333,7 +333,7 @@ AnchoredVia (φ : P_src → P_tgt) (srcCost tgtCost) (Pre) (f) :=
 * ⚠ **CI is red on two counts today:** `check_system_ledger.py` exits 1, and the four
   `ge2021_coherent_*.sysprog` listings (**19.5 MB**) are **untracked and not gitignored** while five
   pytest regressions depend on them — a fresh clone cannot run them.
-* ⚠ `scripts/EmitGidneyPrograms.lean` is **17 days behind two breaking `GateLang` changes**, so the
+* ⚠ `scripts/emitters/EmitGidneyPrograms.lean` is **17 days behind two breaking `GateLang` changes**, so the
   two Gidney `PROGRAM_*_EXACT.txt` dumps **cannot be regenerated**. Any plan binding proofs to those
   texts is binding to an unreproducible artifact.
 * ⚠ `check_spectem.py` has been **silently vacuous since the QParam rename** — and it is the only

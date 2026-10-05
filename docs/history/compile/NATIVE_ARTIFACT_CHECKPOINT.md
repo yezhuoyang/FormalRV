@@ -19,7 +19,7 @@ parser execution or of the separate QEC consumer parser.
 Run from the repository root, with the OCaml and Lean toolchains available:
 
 ```powershell
-./scripts/CheckQecPlan.ps1 -Source FormalRV/Examples/QParamPPM/LoopMerge.qppm
+./scripts/drivers/CheckQecPlan.ps1 -Source FormalRV/Examples/QParamPPM/LoopMerge.qppm
 ```
 
 The command exports a fresh QEC/proof pair and runs Lean directly. It does not reuse a cached

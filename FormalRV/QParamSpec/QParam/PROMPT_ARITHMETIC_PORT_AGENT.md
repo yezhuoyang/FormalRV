@@ -44,9 +44,9 @@ one row per def, with FILE:LINE evidence for each:
 
 Deliverables:
 - `FormalRV/QParamSpec/QParam/ARITH_PORT_LEDGER.tsv` — `name, file:line, IR, list, evidence`
-- `scripts/check_arith_prog_pairing.py` — fails if a `PORT` row has no gadget, or a gadget has no
+- `scripts/checks/check_arith_prog_pairing.py` — fails if a `PORT` row has no gadget, or a gadget has no
   ledger row
-- `scripts/check_prog_no_dup_gadget.py` — fails if a gadget name is declared in two `.prog` files
+- `scripts/checks/check_prog_no_dup_gadget.py` — fails if a gadget name is declared in two `.prog` files
   after `use` expansion. **It must report 21 today.** If it reports anything else, your `use`
   expansion is wrong — fix the script, not the number.
 
@@ -83,7 +83,7 @@ is stage S6. Do not attempt it.)
 **Acceptance:**
 ```
 grep -c specTriple_of_gate_transplant FormalRV/QParamSpec/Corpus*.lean     # ≥ 1
-python scripts/survey_basis_rows.py                                        # Shor → 26 / 22 / 21
+python scripts/surveys/survey_basis_rows.py                                        # Shor → 26 / 22 / 21
 ```
 
 **⚠⚠ THE REVERSAL CONDITION — this is why S1 exists.** If the §12c transplant does **not** reduce
@@ -121,7 +121,7 @@ re-plan.** The whole plan assumes "the row quotes and proves no arithmetic". If 
    lists (`survey_basis_rows.py:29 FILES`, `check_gadget_body_scope.py:20 DESIGN`,
    `check_one_grammar.py`). Read the COUNTS, never the verdict.
 4. **Free names in gadget bodies elaborate to `0`** and pass `parseChecked`. Run
-   `scripts/check_gadget_body_scope.py` on anything you touch.
+   `scripts/checks/check_gadget_body_scope.py` on anything you touch.
 5. **`@ map` injectivity and image-in-range are NOT enforced.** `map collapse()(i) = 0` and
    `map blast()(i) = i+1000` both parse-and-check clean today.
 6. **Other sessions edit this worktree while you work**, and they reset files. Get a restore point

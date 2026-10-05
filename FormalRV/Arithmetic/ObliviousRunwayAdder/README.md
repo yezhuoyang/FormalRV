@@ -38,7 +38,7 @@ The tell is the **two disjoint width-`(gSep+1)` Cuccaro blocks** (`q0–q6` and 
 
 Each block is `cuccaroAdder.circuit (gSep+1) (segBase m)`: it adds the `gSep`-bit data chunk and deposits the carry-out into the `(gSep+1)`-th augend bit (the runway). Read at **contiguous** place value `2^(m·gSep)`, each runway carry `c_m` lands exactly on segment `m+1`'s low place, folding the carries for free → the exact `a + b` (`runwayAddK_contiguous`).
 
-Reproduce: `lake env lean FormalRV/Arithmetic/ObliviousRunwayAdder/Example.lean` (emits the `.qasm`), then `python scripts/draw_qasm.py FormalRV/Arithmetic/ObliviousRunwayAdder/diagrams/oblivious_runway_adder_g2_k2.qasm FormalRV/Arithmetic/ObliviousRunwayAdder/diagrams/oblivious_runway_adder_g2_k2.png`.
+Reproduce: `lake env lean FormalRV/Arithmetic/ObliviousRunwayAdder/Example.lean` (emits the `.qasm`), then `python scripts/validation/draw_qasm.py FormalRV/Arithmetic/ObliviousRunwayAdder/diagrams/oblivious_runway_adder_g2_k2.qasm FormalRV/Arithmetic/ObliviousRunwayAdder/diagrams/oblivious_runway_adder_g2_k2.png`.
 
 ## Correctness (the theorems to audit)
 - Single add: `runwayAddK_exact` (spread), `runwayAddK_contiguous` (= `a + b`).

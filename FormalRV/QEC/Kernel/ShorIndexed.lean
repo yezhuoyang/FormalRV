@@ -37,7 +37,7 @@
 
   ⚠ AND THE USUAL EXCUSE FOR THAT IS FALSE.  `ShorBoard.lean` (and an earlier draft of this header)
   said the layering guard forbids importing the source-layer Shor.  It does not:
-  `scripts/check_layering.py` R2 forbids only `FormalRV.Shor.` and `FormalRV.Audit.`, and
+  `scripts/checks/check_layering.py` R2 forbids only `FormalRV.Shor.` and `FormalRV.Audit.`, and
   `FormalRV.Descent.` appears in NO rule — two QEC modules already import it today
   (`Parametric/ShorSeams.lean:40`, `Parametric/MagicCensus.lean:29`) with the checker green.  So the
   correctness link is missing because nobody has built it, not because it is forbidden.  A

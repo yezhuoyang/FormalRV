@@ -22,7 +22,7 @@ from scripts.program_sources import read_program
 from FormalRV.Audit.GidneyEkera2021.Resource.Tools.check_workspace_reuse import (
     checked_sources, repaired_source, compile_stages)
 from FormalRV.Audit.GidneyEkera2021.Resource.Tools.check_execution_inputs import paper_exponent_registers
-from scripts.audit_resource_paper_scale import ge2021_scale
+from scripts.vm_audits.audit_resource_paper_scale import ge2021_scale
 from ftq_vm.symbolic import file_sha256, run, EXE
 
 STAGED = ROOT / 'compiler/_scratch/three_paper_pipeline/exponent_boundaries'
@@ -129,7 +129,7 @@ def test_components():
     stage()
     binary = ROOT / 'compiler/_build_three_paper_preflight/default'
     paths = [STAGED / 'GE2021.prog', STAGED / 'GE2021.shared.prog',
-        Path(__file__), ROOT / 'scripts/ge2021_tables.py',
+        Path(__file__), ROOT / 'scripts/generators/ge2021_tables.py',
         ROOT / 'scripts/tests/test_ge2021_exponent_boundaries.py',
         ROOT / 'scripts/tests/test_ge2021_workspace.py',
         ROOT / 'scripts/tests/qparamspec_component_expr.py',

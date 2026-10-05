@@ -412,7 +412,7 @@ surface code, 12 surgery merge blocks × 3 syndrome rounds, 192 SysCalls):
 
 ```bash
 # generate from the Lean schedule objects (also writes the bad variant)
-lake env lean --run scripts/EmitAdderDeviceProgram.lean
+lake env lean --run scripts/emitters/EmitAdderDeviceProgram.lean
 # Lean side: parse the SAME files, run the strict bundle  → PASS / FAIL
 lake env lean --run scripts/CheckDeviceProgram.lean
 # VM side: same files                                      → PASS / FAIL
@@ -439,8 +439,8 @@ and reproduced by the VM on `adder_d3_dualrail_backend.json`.
 
 `ftq_vm/backend/examples/corpus/` holds 18 concrete examples over 5
 hardware configurations whose triggered errors range over the shared error
-space, run through BOTH checkers (`scripts/EmitErrorCorpus.lean` generates;
-`scripts/CheckErrorCorpus.lean` asserts the Lean side;
+space, run through BOTH checkers (`scripts/emitters/EmitErrorCorpus.lean` generates;
+`scripts/lean_checks/CheckErrorCorpus.lean` asserts the Lean side;
 `tests/test_error_corpus.py` the VM side).
 
 **Both checkers report violations in ONE shared vocabulary** — the

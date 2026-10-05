@@ -148,7 +148,7 @@ audit scratch that asserted nothing; the record it carried is preserved verbatim
 ```
 
 This is the sixteen-semantics failure `NORM.md` exists to prevent, reproduced inside the directory
-that defines the norm — and invisible to `scripts/check_semantics_rails.py` because all four return
+that defines the norm — and invisible to `scripts/checks/check_semantics_rails.py` because all four return
 `Nat`/`Option Nat` rather than a state type. Twelve `_R_depth` obligations across the column are
 stated on one of these four private functions; none is on the canonical resource arm.
 

@@ -87,6 +87,6 @@ the current input reports and the actual theorem statements to assess scope.
 
 Run `python scripts/check_audit_layout.py` from the repository root. It checks the
 paper-root layout, program includes, comment policy and Audit import targets.
-Run `python scripts/build_hoare.py --list` to inspect source-bound build targets
+Run `python scripts/build/build_hoare.py --list` to inspect source-bound build targets
 before a selective Lean build. The relocation preserves declaration namespaces;
 import modules by their new paths, without renaming existing theorem references.

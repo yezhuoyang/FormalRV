@@ -400,7 +400,7 @@ noncomputable def Writer.proj (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) :
 /-! ### §1d ★★★★ CONSOLIDATION PINS — the claims of this refactor, MACHINE-CHECKED
 
 Prose about "one construction" is worth nothing.  These theorems go RED if it stops being true.
-`scripts/check_one_semantics.py` is the companion guard: it catches a SECOND definition appearing
+`scripts/checks/check_one_semantics.py` is the companion guard: it catches a SECOND definition appearing
 tomorrow, which a theorem about today's definitions cannot. -/
 
 /-- ★ EVERY writer atom's projector IS a `padBand`.  Four arms, four `rfl`s. -/

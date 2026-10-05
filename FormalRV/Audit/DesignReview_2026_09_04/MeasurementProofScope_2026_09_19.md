@@ -42,7 +42,7 @@ The old standalone draft modules and their failed/successful check logs remain
 historical evidence only. They will not be imported or installed. New literal-call
 bindings live in the existing discharge/transport modules and reuse their generalized
 row theorems. No theorem is re-proved by a replacement interpreter. The census
-improvement is in the existing `scripts/SurveyImplementationCensus.lean`, not a
+improvement is in the existing `scripts/surveys/SurveyImplementationCensus.lean`, not a
 second maintained census. Normal aggregate integration and post-build census are
 required before any additional closure certificate is recorded.
 

@@ -80,7 +80,7 @@ From the repository root:
 ```text
 lake build FormalRV.Examples.CallProjection.SourceLink
 python -m unittest discover -s ftq_vm -p "test_*.py"
-python scripts/audit_call_projection.py FormalRV/Examples/CallProjection/VM_AUDIT.json
+python scripts/vm_audits/audit_call_projection.py FormalRV/Examples/CallProjection/VM_AUDIT.json
 ```
 
 Validation: full OCaml suite passed; all 251 VM tests passed; the Lean target and its

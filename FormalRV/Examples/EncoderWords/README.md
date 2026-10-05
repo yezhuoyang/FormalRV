@@ -52,7 +52,7 @@ From the repository root, set `LEAN_NUM_THREADS=2`, then run:
 
 ```text
 lake build FormalRV.Examples.EncoderWords.PhysicalCertificates FormalRV.Examples.EncoderPhase.Strict
-python scripts/audit_encoder_words.py FormalRV/Examples/EncoderWords/QUANTUM_AUDIT.json
+python scripts/vm_audits/audit_encoder_words.py FormalRV/Examples/EncoderWords/QUANTUM_AUDIT.json
 python -m unittest discover -s ftq_vm -p "test_*.py"
 ```
 

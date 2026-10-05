@@ -11,7 +11,7 @@ import subprocess
 import tempfile
 import unittest
 
-from scripts.ge2021_tables import Parameters, multiplier, reverse_bits
+from scripts.generators.ge2021_tables import Parameters, multiplier, reverse_bits
 from scripts.tests.test_ge2021_workspace import EXPORTER, flatten, channel
 from FormalRV.Audit.GidneyEkera2021.Resource.Tools.check_ge2021_full_candidate import stage, STAGED
 

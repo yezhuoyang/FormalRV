@@ -105,7 +105,7 @@ status in §6 and the roadmap in §7. The Lean pass layer is `FormalRV/Descent/P
   - For private checks, use a scratch olean mirror; see the memory note
     `scratch-olean-mirror-while-another-build-runs`.
 - **Lake does not track the files a Lean elaborator reads.** After regenerating an artifact, drop the
-  `.trace` of every module that reads it, or the cache keeps the old parse. `scripts/build_hoare.py`
+  `.trace` of every module that reads it, or the cache keeps the old parse. `scripts/build/build_hoare.py`
   does this for most reader macros; confirm it covers the ones you need.
 - **Program stages are folders now.** `GE2021.qppm` is a directory (`sources`, a header, one file per
   gadget); its text is the listed files joined (`scripts/program_sources.py`). Number prefixes are gone

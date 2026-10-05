@@ -67,7 +67,7 @@ def shProgCtrlFree : Circ := (elimCtrlG shSlots shAnc shProgC).getD .skip
 #guard (elimCtrlG shSlots shAnc shProgC).isSome = true
 
 -- ★★★★★ …AND THE EMITTER ACCEPTS WHAT COMES OUT.  Before this, `toQParamPPMAST shProgC` was
---   `none`, and `scripts/CompileAllProgs.lean` reported `Shor  LOWER  refused`.
+--   `none`, and `scripts/lean_checks/CompileAllProgs.lean` reported `Shor  LOWER  refused`.
 #guard (Circ.toQParamPPMAST shProgCtrlFree).isSome = true
 
 -- ⚠★ THE ANTI-VACUITY PAIR.  Inlining would also make the emitter accept it, and would be wrong.

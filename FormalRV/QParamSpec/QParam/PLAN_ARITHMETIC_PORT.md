@@ -11,7 +11,7 @@ applies here verbatim:
 Measured 2026-08-23 on `refactor/vanilla-shor-program-layer`.  Every number below was produced by a
 command; where a figure is a name-match rather than a proof it says so.
 ⚠ **Nothing here was `lake build`-ed.** All counts are source scans plus live runs of
-`scripts/survey_basis_rows.py` and `scripts/check_specs_parsed.py`.
+`scripts/surveys/survey_basis_rows.py` and `scripts/checks/check_specs_parsed.py`.
 
 ---
 
@@ -20,7 +20,7 @@ command; where a figure is a name-match rather than a proof it says so.
 ### The corpus rail today
 
 ```
-python scripts/survey_basis_rows.py
+python scripts/surveys/survey_basis_rows.py
 file             blocks  basis proved   OPEN basis rows
 primer.prog       12      4      4   -
 DJ.prog            1      0      0   -
@@ -172,9 +172,9 @@ Partition all 237 circuit-valued defs into four disjoint lists, one row per def,
 
 **Deliverables**
 - `FormalRV/QParamSpec/QParam/ARITH_PORT_LEDGER.tsv` — `name, file:line, IR, list, evidence`
-- `scripts/check_arith_prog_pairing.py` — fails if a `PORT` row has no gadget, or a gadget has no
+- `scripts/checks/check_arith_prog_pairing.py` — fails if a `PORT` row has no gadget, or a gadget has no
   ledger row
-- `scripts/check_prog_no_dup_gadget.py` — fails if a name is declared in two `.prog` files after
+- `scripts/checks/check_prog_no_dup_gadget.py` — fails if a name is declared in two `.prog` files after
   `use` expansion.  **Today it reports 21.**
 
 **Acceptance** — both scripts run and their counts are recorded as the baseline.
@@ -358,7 +358,7 @@ the specifications become parses instead of Lean prose — not that the tree shr
 3. **A rename or an addition silently disables `scripts/check_*.py`** — three have hardcoded file
    lists. Read the COUNTS, never the verdict.
 4. **Free names in gadget bodies elaborate to `0`** and pass `parseChecked`. Run
-   `scripts/check_gadget_body_scope.py` on every new file.
+   `scripts/checks/check_gadget_body_scope.py` on every new file.
 5. **`@ map` injectivity and image-in-range are NOT enforced** — `map collapse()(i) = 0` and
    `map blast()(i) = i+1000` both parse-and-check clean today. S6 must not assume the parser
    caught what the grammar requires.

@@ -45,11 +45,11 @@ the abstract proof.
 ## 2 · d=3 surface-code lattice surgery — the FULL merged-code syndrome per gate
 
 Each of the 5 logical qubits is a `[[13,1,3]]` surface code (`surfaceHGP 3`, verified;
-`scripts/DumpSurface3.lean`). [`gen_adder2_d3_full_qasm.py`](gen_adder2_d3_full_qasm.py) lowers the
+`scripts/emitters/DumpSurface3.lean`). [`gen_adder2_d3_full_qasm.py`](gen_adder2_d3_full_qasm.py) lowers the
 adder's PPM to the **complete merged-code syndrome circuit** for every gate:
 
 - each joint-`Z` measurement → the verified `surface3_zz_merge` (88 CX) / `surface3_zzz_merge`
-  (131 CX) full syndrome (`scripts/EmitSurgeryStim.lean`), remapped onto the 5 shared patches;
+  (131 CX) full syndrome (`scripts/emitters/EmitSurgeryStim.lean`), remapped onto the 5 shared patches;
 - each Toffoli → a **real `|C̄CZ̄⟩`** prepared on 3 magic atoms (`= CCZ|+++>`) and injected into its
   3 data patches.
 
@@ -89,7 +89,7 @@ re-proven (`native_decide`) under neutral-atom (Rydberg-parallel) capacities.
 
 ```bash
 python Example/neutral_atom/logical_adder/verify_mb_adder.py   # 1: adder really computes a+b
-lake env lean --run scripts/EmitSurgeryStim.lean              # zz/zzz full merge templates
+lake env lean --run scripts/emitters/EmitSurgeryStim.lean              # zz/zzz full merge templates
 lake env lean --run scripts/EmitAdder2Example.lean            # adder -> PPM
 lake env lean --run Example/Adder2EndToEnd.lean               # 3: system schedule (schedule_fits)
 cd Example/neutral_atom

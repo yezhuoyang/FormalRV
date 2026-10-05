@@ -148,7 +148,7 @@ For each `one`/`two` input, run the actual text compiler:
 qec_sys.exe one.qec --machine one.machine --system-spec one.sysspec -o one.sysprog
 ```
 
-From the repository root, `python -m scripts.audit_paper_surface_components` runs the
+From the repository root, `python -m scripts.vm_audits.audit_paper_surface_components` runs the
 independent VM, compares it with the formula above, and writes `VM_AUDIT.json` with
 source, machine, contract and output hashes. `python -m unittest
 ftq_vm.test_paper_surface_components ftq_vm.test_qec_text_cli

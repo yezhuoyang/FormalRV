@@ -28,7 +28,7 @@ their existing internal organization and are linked from the main index.
 - 108 current navigation indexes have no broken local links.
 - Comment-policy check: no `#` comments in authored program artifacts.
 - The 12 paper-architecture, scale and code-construction tests pass.
-- `scripts/build_hoare.py --list` resolves 139 source-binding refresh targets
+- `scripts/build/build_hoare.py --list` resolves 139 source-binding refresh targets
   through the relocated Hoare entry point.
 
 A targeted Lake build expanded into rebuilding shared framework dependencies

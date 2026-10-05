@@ -74,8 +74,8 @@ There are no added axioms, `sorry` proofs, or `native_decide` proofs.
 Run from the repository root with the OCaml and Lean toolchains available:
 
 ```powershell
-python scripts/check_zz_system_compilation.py --compiler compiler/_build_machine_specs/default/bin/main.exe
-./scripts/CheckZZSystemSpec.ps1
+python scripts/artifact_checks/check_zz_system_compilation.py --compiler compiler/_build_machine_specs/default/bin/main.exe
+./scripts/drivers/CheckZZSystemSpec.ps1
 ```
 
 The first command compares both checked-in artifacts with fresh machine-dependent

@@ -41,7 +41,7 @@
 
   `.rot`, `.ppmRot`, `.frameC`, `.prepMagic .cczState`, `.call`.
 
-  ★★ THE AUDIT THAT MATTERS IS MEASURED, NOT ASSERTED.  `scripts/CheckPPMToCircCoverage.lean` walks
+  ★★ THE AUDIT THAT MATTERS IS MEASURED, NOT ASSERTED.  `scripts/lean_checks/CheckPPMToCircCoverage.lean` walks
   all fourteen artifacts — every gadget body and every program, 227 units — and counts them:
 
       rot        0     ★ every rotation was compiled; `injectT` ran everywhere
@@ -62,7 +62,7 @@
   the sound reach to the full 199/227.
 
   ★★ AND THE FRESHNESS IS MEASURED ON THE PRODUCED CIRCUIT, not argued from the allocator's shape:
-  `scripts/CheckFreshSlotsDisjoint.lean` unrolls every loop at `n = 3` and counts record writes —
+  `scripts/lean_checks/CheckFreshSlotsDisjoint.lean` unrolls every loop at `n = 3` and counts record writes —
   **1118 writes, 1118 distinct slots**, against 1428-into-30 before.  Its self-test shows the
   checker distinguishing a binder-free slot (3 writes, 1 slot) from a binder-indexed one (3, 3),
   and the three LIBRARY files are labelled VACUOUS rather than counted as passes.
@@ -317,7 +317,7 @@ def toCirc (ancBase mBase measAnc : GExpr) (p : QParamPPMAST) : Option Circ :=
 
 /-! ## §4b. ⚠ INLINING, BECAUSE `.call` IS WHERE THE COVERAGE ACTUALLY STOPS.
 
-Measured before this existed (`scripts/CheckPPMToCircCoverage.lean`): **93 of 227 corpus units
+Measured before this existed (`scripts/lean_checks/CheckPPMToCircCoverage.lean`): **93 of 227 corpus units
 translated**, and the refusal census said `rot 0`, `frameC 0`, `cczState 0`, `ppmRot 13`,
 **`call 316`**.  So the arrow was almost entirely blocked by one leaf, and that leaf is a structural
 boundary rather than a physical one.
@@ -342,7 +342,7 @@ structural on `Nat` and keeps the whole thing reducible.
 
 ★ THE PRICE, STATED: the fuel now bounds the AST **DEPTH**, not the call nesting.  A term deeper
 than the fuel is returned with its inner calls unexpanded — which makes `toCirc` REFUSE it, never
-silently drop it.  `scripts/CheckPPMToCircCoverage.lean` passes 64 and reports what still
+silently drop it.  `scripts/lean_checks/CheckPPMToCircCoverage.lean` passes 64 and reports what still
 refuses. -/
 def inlineCalls (genv : PPMGadgetEnv) : Nat → QParamPPMAST → QParamPPMAST
   | 0,      p => p                    -- ⚠ out of fuel: the `.call` REMAINS, and `toCirc` refuses it
@@ -410,7 +410,7 @@ reused; the storage is not.
 ⇒ **`alloc` DOES THE FRESHENING AND `toCirc` DOES NOT.**  That is the whole gap, and it is mine —
 introduced with this file, not present in the corpus or the ground lowering.
 
-**MEASURED** (`scripts/CheckMSlotSingleAssignment.lean`, at `n = 3`, `mBase` bound high so `m` and
+**MEASURED** (`scripts/lean_checks/CheckMSlotSingleAssignment.lean`, at `n = 3`, `mBase` bound high so `m` and
 `c` cannot alias):
 
     DJ         54 m-writes into  2 slots   worst ×27      c: 3 writes, 3 slots, worst ×1

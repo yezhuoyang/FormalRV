@@ -1,4 +1,4 @@
-(* GENERATED - do not edit by hand.  Producer: scripts/gen_clifford_t_words.py from
+(* GENERATED - do not edit by hand.  Producer: scripts/generators/gen_clifford_t_words.py from
    FormalRV/Descent/Passes/CliffordTCerts.lean (sha256 0f9da4719d881136090b9333a95f293d7decf14a7e4f9402caa72fb18785f260).
 
    The kernel-checked Clifford+T words of `ctPolicy` for rotations by +-pi/2^e, 4 <= e <= 32,

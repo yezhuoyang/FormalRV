@@ -138,7 +138,7 @@ open FormalRV.QParam (elabAt)
 
 /-! ### §6a THE `*_defines` PINS — `rfl` AGAINST `gGadgets`
 
-⚠ Each body was `#eval`'d off the parse (`scripts/ProbeGidneyResource.lean`) before it was written
+⚠ Each body was `#eval`'d off the parse (`scripts/probes/ProbeGidneyResource.lean`) before it was written
 down.  ★ **`scatterBand` TAKES NO PARAMETERS** — `maskBits` and `accBase` are FILE-LEVEL params,
 free in the body, so they are resolved against the ELABORATION environment, not by substitution.
 That is why its pricing lemma below is hypothesised on `(GExpr.var "maskBits").eval eenv aenv` and

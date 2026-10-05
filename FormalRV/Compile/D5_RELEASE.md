@@ -22,13 +22,13 @@ From the repository root, with the pinned Lean/OCaml tools available:
 
 ```powershell
 $env:LEAN_NUM_THREADS = '2'
-./scripts/TestQecRelease.ps1 -BuildDirectory _build_m5_return
+./scripts/drivers/TestQecRelease.ps1 -BuildDirectory _build_m5_return
 Push-Location compiler
 dune exec --build-dir _build_m5_return test/qec_corpus.exe -- ../FormalRV/Examples --manifest ../FormalRV/Examples/CORPUS_MANIFEST.tsv --check
 dune exec --build-dir _build_m5_return bin/main.exe -- lower ../FormalRV/Examples --manifest ../FormalRV/Examples/CORPUS_MANIFEST.tsv --check
 Pop-Location
 lake build FormalRV.Examples.GlobalCapacity.Audit FormalRV.Examples.CallSummaries.Audit FormalRV.Examples.CodeSelection.Audit FormalRV.Examples.PauliLadder
-./scripts/TestQecPlanWorkflow.ps1 -BuildDirectory _build_m5_return
+./scripts/drivers/TestQecPlanWorkflow.ps1 -BuildDirectory _build_m5_return
 ```
 
 `TestQecRelease.ps1` invokes the public verifier for every positive in family mode. It writes

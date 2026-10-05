@@ -27,7 +27,7 @@ import Lean
                            itself is `QParamSpec.Corpus.CZBasis`, over the generic
                            ascending product `QParamSpec.Corpus.AscProductBasis`
 
-  ⚠ EACH PART BINDS THE `.prog` ITSELF.  `scripts/survey_basis_rows.py` scans only Lean files that
+  ⚠ EACH PART BINDS THE `.prog` ITSELF.  `scripts/surveys/survey_basis_rows.py` scans only Lean files that
   bind it, so a row in a file with no `qparmspec_def` would be PROVED AND UNCOUNTED.
 
   `resource` is `ResourceProof.lean`; `outcomes` is nobody's yet.

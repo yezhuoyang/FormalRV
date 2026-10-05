@@ -88,7 +88,7 @@ The division of labour this module adopts:
 
 * **Lean proves the LAW**, parametrically, from a hypothesis about the stabilizer structure;
 * **Python supplies the DATA** and checks the law's hypothesis on the concrete large code
-  (`scripts/check_qec_resource_model.py`);
+  (`scripts/validation/check_qec_resource_model.py`);
 * the number is then a CONSEQUENCE, not a computation the kernel had to grind through.
 
 So `bb18`'s `cx = 1488` is not a `rfl`; it is `stabCx_uniform` at `w = 6`, `checks = 248`, with

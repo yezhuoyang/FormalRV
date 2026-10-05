@@ -187,7 +187,7 @@ and partitions `blocked-on-call` from `ROOT`. The real roots:
 
 ### 3b. ⚠⚠ ROUND-TRIP IS BLOCKED ON `QECStmt`, NOT ON THE PRINTER — MEASURED
 
-`scripts/ProbeQecRoundTrip.lean` runs parse → render → parse over the ten hand-written Examples:
+`scripts/probes/ProbeQecRoundTrip.lean` runs parse → render → parse over the ten hand-written Examples:
 **parsed 6/9 (+19 refused as designed), reparse 0, fixpoint 0.** Every reparse failure is a field
 the NODE does not carry, and `Render.lean`'s own header (`:33-45`) lists all five:
 
@@ -277,7 +277,7 @@ see §5 for why that cannot move.
    program at every witness point, both operands from the same bytes, an unknown key REFUSED);
    and **`progExtracts`, which did not exist** — `merges`/`decodes`/`allocs`/`magic` all had
    columns, and `extracts`, the one number this file is built around, was the one nothing counted.
-   `scripts/ProbeResourceControl.lean` pins it BOTH ways, 5/5: 19 refused *and the message names
+   `scripts/probes/ProbeResourceControl.lean` pins it BOTH ways, 5/5: 19 refused *and the message names
    `extracts`*; 19 with `extracts: r` **ACCEPTED**; 11 green; 11 with `extracts: 999` RED.
 
 5. ⚠⚠ **BIND `10`–`19`.** `qec_def` covers `01`–`08` (`ExampleCorpus.lean`) and `09`

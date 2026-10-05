@@ -3,7 +3,7 @@
 
 ★★★★★★ **THIS FILE OPENS GIDNEY 2025's SEMANTIC LANE.**  Until it existed the paper had a resource
 column (`ResourceProof.lean`) and a PPM column, and **no row anywhere said what a single one of its
-gadgets COMPUTES.**  `scripts/survey_basis_rows.py` reported the paper as `25 blocks, 0 basis,
+gadgets COMPUTES.**  `scripts/surveys/survey_basis_rows.py` reported the paper as `25 blocks, 0 basis,
 0 proved` — a whole paper of `phase/sum/meas` rows.
 
 ⚠⚠ **AND THAT "0 basis" IS CORRECT BUT WAS READ WRONG ONCE, SO READ IT RIGHT HERE.**  The survey's

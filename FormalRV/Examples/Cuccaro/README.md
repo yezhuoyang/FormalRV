@@ -24,8 +24,8 @@ Push-Location compiler
 dune runtest
 dune exec test/program_completeness.exe -- ../FormalRV/Examples
 Pop-Location
-python scripts/check_sysprog_specs.py
-lake env lean --run scripts/CheckExampleSysSpecs.lean
+python scripts/artifact_checks/check_sysprog_specs.py
+lake env lean --run scripts/lean_checks/CheckExampleSysSpecs.lean
 ```
 
 The corpus audit checks program and gadget erasure, retained call order, loop

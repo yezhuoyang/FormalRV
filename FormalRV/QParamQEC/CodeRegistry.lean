@@ -44,7 +44,7 @@
   * **(b) `rank(stabs) = n − k`** — CANNOT RUN: there are no `stabs` here.  Replaced by the
     construction (`Instances.lp20 = liftedProduct 75 A_lp20 3 7`) plus the registry's `k`, which
     the `#guard` below ties to `lxBits.length = lzBits.length`.  ⚠ That is a DIFFERENT claim from
-    `n − rank Hx − rank Hz`; `scripts/ProbeRegistryK.lean` is what keeps the two tied, off path.
+    `n − rank Hx − rank Hz`; `scripts/probes/ProbeRegistryK.lean` is what keeps the two tied, off path.
   * **(c) the index set is exactly `0 … k−1`, each once** — HOLDS BY CONSTRUCTION: the basis is a
     positional list and the index is its position, so a repeat is not expressible.  The `#guard`
     on the length is the whole of it.
@@ -57,7 +57,7 @@
 
   (e) and (f) move from *computed at parse time* to *verified by the external GF(2) solver and
   recorded in the `BasisImport` headers as accepted-not-proved* — which is the owner's ruling of
-  2026-08-25, quoted in each of those headers.  `scripts/ProbeRegistryK.lean` converts a BOUNDED
+  2026-08-25, quoted in each of those headers.  `scripts/probes/ProbeRegistryK.lean` converts a BOUNDED
   part of (f) back into a computed fact on demand.
 
   ⚠ `declMatchesCode` is not "skipped" on this path — it is INAPPLICABLE.  It compares a written
@@ -130,7 +130,7 @@ def code? (nm : String) : Option CSSCode :=
 ⚠⚠ **`k` IS THE REGISTRY'S, NOT `derivedK`'s, AND THAT IS A WEAKER CHECK.**  `derivedK c` is
 `n − rank Hx − rank Hz`; MEASURED, `rank lp20.hx` ALONE is 222 s, so `derivedK lp20` is ~7.5 min and
 would be paid by every parse of every file naming the code.  The number below is `lxBits.length`,
-tied to it by the `#guard` on lengths and to `derivedK` by `scripts/ProbeRegistryK.lean` — which is
+tied to it by the `#guard` on lengths and to `derivedK` by `scripts/probes/ProbeRegistryK.lean` — which is
 off path and must actually be RUN when a `BasisImport` is regenerated.  Nothing in the build
 enforces that, which is the honest residual risk of this module. -/
 def nk? (nm : String) : Option (Nat × Nat) :=

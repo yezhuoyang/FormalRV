@@ -58,8 +58,8 @@ adding an import across folders.
 `Machine`, `Materialize`, `Tests`). `lake build FormalRV.Targets.All` reaches 101. The other
 modules are built by name, on demand, or by nothing:
 - `Core/Check.lean` defines `#sys_resource "path"`, which runs the `Spec` obligation on a file at
-  build time. No target imports it; `scripts/CheckSystemResources.ps1` builds it by name.
-- `scripts/CheckSystemResources.ps1`, `scripts/CheckExampleSysSpecs.lean` and
+  build time. No target imports it; `scripts/drivers/CheckSystemResources.ps1` builds it by name.
+- `scripts/drivers/CheckSystemResources.ps1`, `scripts/lean_checks/CheckExampleSysSpecs.lean` and
   `.github/workflows/lean_action_ci.yml` build named modules, mostly from `Tests`.
 - The system resource audits `ftq_vm/audit*.py` (e.g. `python -m ftq_vm.audit --lean`) watch and
   build modules on demand. They find files through `ftq_vm/lean_modules.py`: `module_file` takes

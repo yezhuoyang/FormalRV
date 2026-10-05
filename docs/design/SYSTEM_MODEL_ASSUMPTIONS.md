@@ -682,8 +682,8 @@ the shipped VM computes and disagree with it**:
 
 None is reachable from the audited roots and none produces a figure in §2 — but nothing told a
 reader that, and several are `#verify_clean`-gated, which reads as endorsement.
-`scripts/system_ledger.tsv` now classifies every one (46 SUPERSEDED, 13 SUPPORT, 4 EXPLORATORY,
-0 UNCLASSIFIED — regenerated with this change; the counts drifted from an earlier draft) and `scripts/check_system_ledger.py` fails in CI if a module is neither audited
+`scripts/checks/system_ledger.tsv` now classifies every one (46 SUPERSEDED, 13 SUPPORT, 4 EXPLORATORY,
+0 UNCLASSIFIED — regenerated with this change; the counts drifted from an earlier draft) and `scripts/checks/check_system_ledger.py` fails in CI if a module is neither audited
 nor accounted for. The three most misleading carry redirect headers naming what is authoritative.
 
 ⚠ **One is the opposite of superseded.** `Decoder/DecoderBacklogModel`'s dichotomy —
@@ -782,8 +782,8 @@ python -m ftq_vm.backend.difftest --cases 2000
 python -m ftq_vm.backend.difftest --shapes late --cases 25000           # the LATE checks
 python -m ftq_vm.backend.difftest --shapes late-symbolic --cases 25000  # ... symbolically
 python -m pytest ftq_vm/backend/tests -q      # 309 tests; 55 fault table, 36 parameter sensitivity
-python scripts/check_layering.py
-python scripts/check_system_ledger.py   # audited closure vs 46 superseded models
+python scripts/checks/check_layering.py
+python scripts/checks/check_system_ledger.py   # audited closure vs 46 superseded models
 ```
 
 ⚠ **CASE COUNTS ARE LOAD-BEARING.** Every real engine disagreement in this repo was found at 25,000

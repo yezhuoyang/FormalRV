@@ -58,7 +58,7 @@ Confirmed safe by the skeptic pass, with the conditions it attached:
 - 28 Lean scripts that import modules that no longer exist: 17 emitters and 11 `ge_probe_*` / `Probe*` files that import the removed `QParamSpec.Corpus.Rail`. Also `_dbg*.lean`, `g25_wrap.py`, `ppm_restructure.py`. Consequence: the legacy backend's `.dp` and `.json` corpus loses its regenerating source.
 - Untrack: `tmp/literature` and `tmp/pdfs` (230 tracked files), and the LaTeX intermediates of `latexNotes` (13) and `writeup` (2) only. `site/` is already ignored: it is a local delete.
 
-Needs the owner's word (formalrv-0e), not confirmed: `FormalRV/_probe_g25prog.lean` (tracked, modified, imports the Gidney2025 program; the two skeptics disagreed) and the mis-created root directory `UsersyezhuDocumentsFormalRVcompiler_scratchgidney-loop3-coherent-20260928`. `scripts/EmitNumericCases.lean` and `scripts/print_ge2021.lean` also have missing imports but are named producers of evidence: owner needed.
+Needs the owner's word (formalrv-0e), not confirmed: `FormalRV/_probe_g25prog.lean` (tracked, modified, imports the Gidney2025 program; the two skeptics disagreed) and the mis-created root directory `UsersyezhuDocumentsFormalRVcompiler_scratchgidney-loop3-coherent-20260928`. `scripts/emitters/EmitNumericCases.lean` and `scripts/emitters/print_ge2021.lean` also have missing imports but are named producers of evidence: owner needed.
 
 Refuted, so **not** deleted until the reference is rehomed:
 
@@ -107,12 +107,12 @@ Follow-ups inside this phase, each small:
 
 | Lane | Size | Blocker found by the skeptic |
 |---|---|---|
-| `Audit/CompilationApproximation_2026_09_05` | 760 Lean (55 k lines), 234 json, 63 md; none in the build; reported as not compiling by the 10-02 handoff (no build was run here) | 49 of its modules were modified on 10-01 or 10-02, so someone touched it recently; only 1 of 760 files is tracked; `scripts/CheckReverseArtifact.lean` reads a text file in it; `scripts/strip_name_prefixes.py` and three current docs cite it. Owner unknown: needs your decision |
-| The `QParamSpecPPM` modules only that lane consumes | 234 modules, 21.6 k lines, after keeping the 30 that `scripts/EmitQppmExamples.lean` (the live Lean `.qppm` emitter) needs | formalrv-46: the `Descent/Passes` layer still imports `FlushCertificate`, `PrimitiveRun*`, `ScopedRun*` and the capsule modules; do not retire on its account yet |
+| `Audit/CompilationApproximation_2026_09_05` | 760 Lean (55 k lines), 234 json, 63 md; none in the build; reported as not compiling by the 10-02 handoff (no build was run here) | 49 of its modules were modified on 10-01 or 10-02, so someone touched it recently; only 1 of 760 files is tracked; `scripts/lean_checks/CheckReverseArtifact.lean` reads a text file in it; `scripts/rewriters/strip_name_prefixes.py` and three current docs cite it. Owner unknown: needs your decision |
+| The `QParamSpecPPM` modules only that lane consumes | 234 modules, 21.6 k lines, after keeping the 30 that `scripts/emitters/EmitQppmExamples.lean` (the live Lean `.qppm` emitter) needs | formalrv-46: the `Descent/Passes` layer still imports `FlushCertificate`, `PrimitiveRun*`, `ScopedRun*` and the capsule modules; do not retire on its account yet |
 | `Audit/DesignReview_2026_09_04`, `Audit/ExamplePipelineReview_2026_09_04` | 223 files, 5.3 MB | about 110 Markdown links in 12 documents and two Lean docstrings, several inside owned paths |
 | Six `Examples/GE2021*` component lanes and about 80 off-build system regressions | 740 modules | checked on demand by `ftq_vm/audit*.py` and per-folder `proofs.json`: keep, but group (phase 5) |
 | `Compile` families with no consumer outside fixtures: `RecordCompiler*`, `RecordContext*`, `RecursiveRecord*`, `ScopedLoop*`, `ScopedEffectLoop*` | 58 files, 9.9 k lines, all in the default build | imported by root-build `Examples/CompilerExport` modules and listed in `FormalRV.lean` and `scripts/ReviewQecExamples.ps1`: they retire only together with those fixtures |
-| `Compile` modules kept alive only by `Examples/CompilerExport` | 162 files (17 k lines) in the A..P half and 163 (21 k lines) in the Q..Z half, the latter including the 58 above | byte-compared against fresh OCaml exports by `ReviewQecExamples.ps1`; `NativeFamilyArtifact` among them is the endpoint of `scripts/CheckQecPlan.ps1` and stays |
+| `Compile` modules kept alive only by `Examples/CompilerExport` | 162 files (17 k lines) in the A..P half and 163 (21 k lines) in the Q..Z half, the latter including the 58 above | byte-compared against fresh OCaml exports by `ReviewQecExamples.ps1`; `NativeFamilyArtifact` among them is the endpoint of `scripts/drivers/CheckQecPlan.ps1` and stays |
 
 Proposed home for retired lanes: an `archive/` directory outside `FormalRV/` (not a Lean source root, ignored by the code map's default searches), after the two or three live references of each lane are rehomed. The alternative, a git branch, needs phase 1 first.
 
@@ -138,7 +138,7 @@ A move tool does each directory in one transaction: snapshot, move, rewrite impo
   - More than one Pauli algebra in `PPM/Syntax`, each with live importers.
 - Language-general code under a Shor name: `Shor/Program/{GateLangLower,WiresFootprint,Layering,Elaborate,CostSym}` and `Shor/ProgramAdapters/Semantics/**` (30 files, 20 k lines together) are imported by QParam, Descent and the audits.
 - Stale entry points: the root `README.md`, `docs/reference/ARCHITECTURE.md`, `API_INDEX.md` and `GLOSSARY.md` describe an older architecture and never mention `.qppm`, `.sysprog`, `Passes` or `Descent`; 26 of 59 sampled paths in them are missing. The eight language-layer folders have no README. The code map replaces the index role; the READMEs are rewritten from `areas.json`.
-- CI: two steps run files that do not exist (`QParamSys/ExampleCorpus.lean`, `QParamSpecSys/Pins.lean`); the "one grammar" step points at `Exercise/programs`, which is gone; `scripts/system_ledger.tsv` names 52 `FormalRV.System` modules of which 5 exist. The production VMs and their 171 tests run in no workflow.
+- CI: two steps run files that do not exist (`QParamSys/ExampleCorpus.lean`, `QParamSpecSys/Pins.lean`); the "one grammar" step points at `Exercise/programs`, which is gone; `scripts/checks/system_ledger.tsv` names 52 `FormalRV.System` modules of which 5 exist. The production VMs and their 171 tests run in no workflow.
 - `.gitignore` still un-ignores the old numbered example names, so the renamed `compiler/examples/checked_*.sysprog` files that Lean reads by path are ignored.
 
 ## 4. Decisions needed from the user

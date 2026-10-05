@@ -5,7 +5,7 @@ The selected papers are Cain–Xu 2026 (`Library/2603.28627`), Gidney 2025
 `profiles.json` records architecture requirements read from their local TeX sources.
 It is not a complete machine declaration or a resource certificate.
 
-Run `python scripts/audit_paper_architectures.py --output
+Run `python scripts/vm_audits/audit_paper_architectures.py --output
 FormalRV/Audit/Resource/PaperInputs/readiness.json` from the repository root. Exit 1 means
 the paper compilation inputs are not ready. The report hashes the actual inputs,
 checks source anchors, inventories QEC declarations and reuses the independent VM
@@ -44,7 +44,7 @@ the nominal P=1160 production duration is 240 reference code cycles, not 120.
 The factory's freed blocks and cultivation qubits must be explicitly returned before
 their operation-zone reuse. No `factory_tiles` machine field is used.
 
-`scripts/paper_factory_reference.py` evaluates the original GE2021 estimator's two
+`scripts/vm_audits/paper_factory_reference.py` evaluates the original GE2021 estimator's two
 layout functions at distances 27/15, 1 us stabilizer period, 10 us reaction time and
 two 1024-bit runway pieces. It obtains 28 independent CCZ factories, a 13-by-7 logical
 patch footprint per factory (142,688 physical qubits) and a nominal 135,000 ns period.

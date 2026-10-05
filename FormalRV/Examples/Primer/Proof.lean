@@ -646,7 +646,7 @@ state-EQUALITY arm and needs Rail §14's `specTriple_of_phase_eigen` instead.
 
 ★ IT IS THE RIGHT FIRST ONE.  Its BODY is a single `CX`, already basis-reachable, so the CIRCUIT
 half is free and the entire row is the phase argument.  The survey
-(`scripts/survey_basis_rows.py`) marks it blocked on `NONBASIS-KET` alone, with no
+(`scripts/surveys/survey_basis_rows.py`) marks it blocked on `NONBASIS-KET` alone, with no
 `NONBASIS-GATE` — the only two blocks in the corpus with that signature are this one and
 `djOracle`.
 

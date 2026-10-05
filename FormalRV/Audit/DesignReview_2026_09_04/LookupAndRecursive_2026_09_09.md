@@ -78,7 +78,7 @@ upgrade a prepared-state proof to a universal theorem.
 
 ## Recursive inventory
 
-`lake env lean --run scripts/SurveyPaperContracts.lean` passed, exit 0, and wrote
+`lake env lean --run scripts/surveys/SurveyPaperContracts.lean` passed, exit 0, and wrote
 `RecursiveContractCoverage.json` using the checked program and spec parsers.
 Included sources and recursive call reachability are handled by that script.
 
@@ -126,7 +126,7 @@ elaboration failures, not accepted proof endpoints. Their logs are retained as
 The next aggregate checks the corrected code and the final leaf interfaces.
 
 The source refresh via
-`python scripts/build_hoare.py --source-directory FormalRV/Audit/CainXu2026`
+`python scripts/build/build_hoare.py --source-directory FormalRV/Audit/CainXu2026`
 invalidated 25 source-reader traces before rebuilding `FormalRV.Audit.Hoare`,
 so the three added `.prog` rows cannot be hidden behind stale parsed bindings.
 The first build, `lookup-recursive-fresh-aggregate-1.log`, failed on the new

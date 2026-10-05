@@ -118,7 +118,7 @@ valid or not.
 
 **F4 — the compatibility file imports upward (`Arithmetic → Shor`).** The legacy
 object lives in `Shor/VerifiedShor/`, so a compatibility file under
-`Arithmetic/` necessarily crosses the layer boundary. `scripts/check_layering.py`
+`Arithmetic/` necessarily crosses the layer boundary. `scripts/checks/check_layering.py`
 reports it as a new warn-only R5 entry. The fix, if wanted, is to re-home
 `Compatibility/` under `Shor/VerifiedShor/`; the certificate layer itself does
 not cross.

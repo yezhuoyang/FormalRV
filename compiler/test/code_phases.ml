@@ -94,7 +94,7 @@ let () =
     (has sys "spec surfaceRound__zs:\n  resource { qubits: 10 total");
   check "C2 checked the phase's 3 checks"
     (List.exists (fun l -> has l "C2 templates: 3 helper checks") out.Sysc.report);
-  (* The yoked fixture (scripts/make_yoked_code.py 3 4): a declared, well-formed phased code;
+  (* The yoked fixture (scripts/generators/make_yoked_code.py 3 4): a declared, well-formed phased code;
      `prepare_qec --codes-from` carries its phases; its program's two phase extractions
      compile through the staged compiler, C2 checking 128 inner and 14 outer checks. *)
   (match Sys.argv with

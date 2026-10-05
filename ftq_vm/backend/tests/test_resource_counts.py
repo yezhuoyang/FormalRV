@@ -1,6 +1,6 @@
 """Lean ↔ VM resource-counting consistency (the L4 design principle).
 
-``scripts/EmitResourceCounts.lean`` runs THE canonical Lean counters
+``scripts/emitters/EmitResourceCounts.lean`` runs THE canonical Lean counters
 (`Resource/SysCallCount`: wallclock, busy time, per-kind op counts, qubit
 footprint as a SET of global sites, peak site occupancy) on parsed
 DEVICE-PROGRAM files and writes ``lean_resource_counts.json``.

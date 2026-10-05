@@ -6,7 +6,7 @@
 > `LatticeSurgeryPPMContract.lean`, `SurgeryGadgetToSysCalls.lean`,
 > `SurfaceSystemCompile.lean`, `SurfaceShorFullSchedule.lean` → `FormalRV/System/`;
 > `SurfaceShorPPMEndToEnd.lean` → `FormalRV/Shor/PPM/`.  No file here imports
-> `FormalRV.System` (enforced by `scripts/check_layering.py`).  The compiled
+> `FormalRV.System` (enforced by `scripts/checks/check_layering.py`).  The compiled
 > syndrome-extraction circuit, its independent counters, its stabilizer
 > semantics, and the logical-cycle schedule algebra live in
 > `FormalRV/QEC/Circuit/` and `FormalRV/QEC/Time/` — see `../README.md`.

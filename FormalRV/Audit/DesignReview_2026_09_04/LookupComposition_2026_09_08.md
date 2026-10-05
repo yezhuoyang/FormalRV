@@ -155,7 +155,7 @@ translation defects. GE's strongest endpoint and its readout contribution are un
 
 The new source row requires a fresh source-reader build because Lake does not track
 the elaborators' `.prog` IO reads. Attempt 1, launched with
-`python scripts/build_hoare.py --source-directory FormalRV/Audit/CainXu2026`, refreshed
+`python scripts/build/build_hoare.py --source-directory FormalRV/Audit/CainXu2026`, refreshed
 the source-reader traces and was deliberately restarted after the final shared
 interface edits. Attempt 2 checked its scheduled dependencies, including the new
 lookup and loaded-cell modules, but failed at the aggregate import because

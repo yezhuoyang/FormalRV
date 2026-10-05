@@ -4,7 +4,7 @@ import hashlib
 import json
 import re
 
-from scripts.audit_paper_architectures import code_inventory, source_references
+from scripts.vm_audits.audit_paper_architectures import code_inventory, source_references
 from scripts.program_sources import is_stage_folder, read_program_bytes
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -51,7 +51,7 @@ def inspect(profile_id, qec_path, sysprog_path, receipt_path=None):
     # padding and the full witness are recorded by the source-backed scale audit.
     expected.pop('deviation_offset', None)
     if profile['paper'] == 'GidneyEkera2021':
-        from scripts.audit_resource_paper_scale import ge2021_scale
+        from scripts.vm_audits.audit_resource_paper_scale import ge2021_scale
         scale = ge2021_scale()
         expected.update({k: scale[k] for k in ('cm', 'pieceLen', 'numMults')})
         eh_m = scale['bits'] // 2 - 1

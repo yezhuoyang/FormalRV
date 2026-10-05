@@ -154,7 +154,7 @@ derives the target quantum specification from certificate induction and the sour
 Actual proof terms and their symbolic resource/allocator witnesses remain Lean terms; the
 declarations are their explicit QParamSpecPPM interface, not serialized Lean proof terms.
 
-Both emitters write these clauses. `scripts/CheckQppmCompilationChecks.lean --write` adds them
+Both emitters write these clauses. `scripts/lean_checks/CheckQppmCompilationChecks.lean --write` adds them
 to existing artifacts without recompiling bodies or respelling parameters. This matters because
 the Lean emitter and OCaml compiler still differ in resource-layout fixes. The migration checks
 every unchanged AST/resource column and every unchanged source assertion and budget. It added

@@ -435,7 +435,7 @@ are also referenced by scripts, doc generators, build targets, metaprograms, pri
 3. **Reverse-dependent closure** — interface changes & file moves.
 4. **Full / sharded build** — batched checkpoint, nightly CI, before merging a major architectural branch.
 
-**C4. `scripts/affected_build.py Changed.Module …` — build in Phase 0 as a THIN wrapper (~40 lines), not
+**C4. `scripts/build/affected_build.py Changed.Module …` — build in Phase 0 as a THIN wrapper (~40 lines), not
 from scratch (ruling q5).** The `importGraph` dependency (already vendored at `.lake/packages/importGraph`)
 ships `graph` and `unused_transitive_imports` execs that emit the forward import `.dot`. The tool: invokes
 that exec, **inverts the forward `.dot`**, computes project-local transitive **dependents** of the changed

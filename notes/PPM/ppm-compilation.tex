@@ -504,7 +504,7 @@ sound $+$ gate-own distinctness & \textbf{86}\\
 
 15 of 43 merges relied on the guess; all 15 are recovered by a single gate's own
 operands. $T$-count invariant at 168 in every column.
-(\file{scripts/MeasureRotMergeSoundness.lean}.)
+(\file{scripts/probes/MeasureRotMergeSoundness.lean}.)
 
 %=====================================================================
 \section{Worked examples}
@@ -707,7 +707,7 @@ and pins
 \lean{\#guard (Circ.toQParamPPMAST shProgCtrlFree).isSome = true}.
 \textbf{That guard is green, and it is green for a program that calls a gadget
 which does not exist.} Measured
-(\file{scripts/CheckShorCtrlDescend.lean}):
+(\file{scripts/lean_checks/CheckShorCtrlDescend.lean}):
 \begin{Verbatim}[fontsize=\small,frame=single]
 calls of shProgCtrlFree : [nparH, !ctl!modMulMCP, qftInv, measurePhase]
 gadgets defined in 50_Shor : 25
@@ -870,16 +870,16 @@ LEAN_NUM_THREADS=2 lake build FormalRV.PauliRotation.Compiler.ToPPM.GadgetLoweri
 #print axioms FormalRV.PauliRotation.lowerFlat_denote
 
 # the merge measurement (three columns + T-count invariance assertion)
-LEAN_NUM_THREADS=2 lake env lean --run scripts/MeasureRotMergeSoundness.lean
+LEAN_NUM_THREADS=2 lake env lean --run scripts/probes/MeasureRotMergeSoundness.lean
 
 # compiled-vs-proved coverage over the corpus
-LEAN_NUM_THREADS=2 lake env lean --run scripts/CensusCompiledVsProved.lean
+LEAN_NUM_THREADS=2 lake env lean --run scripts/probes/CensusCompiledVsProved.lean
 
 # every .prog through the pipeline
-LEAN_NUM_THREADS=2 lake env lean --run scripts/CompileAllProgs.lean
+LEAN_NUM_THREADS=2 lake env lean --run scripts/lean_checks/CompileAllProgs.lean
 
 # regenerate the artifacts and diff
-LEAN_NUM_THREADS=2 lake env lean --run scripts/EmitQppmExamples.lean
+LEAN_NUM_THREADS=2 lake env lean --run scripts/emitters/EmitQppmExamples.lean
 git diff -- '*.qppm'
 \end{Verbatim}
 

@@ -193,7 +193,7 @@ repo** (grep: 0 hits). That would propagate to `astShorProgram_correct`,
 | `SpecTransplant.lean` | tracked | **0** |
 | `Denote.lean` | untracked | **0** |
 | `DenoteU.lean` | untracked | **0** |
-| `scripts/EmitShorProgram.lean` | untracked | **0** |
+| `scripts/emitters/EmitShorProgram.lean` | untracked | **0** |
 | `GateLangLower.lean` | untracked | namespace+import rename; `comReady` +1 arm (`prim ↦ false`); `toBaseCom` +3 arms (`prim`/`forRangeH`/`forRangeDown`); 12 `.eval aenv env`→`.eval env aenv`; 1 `toGate? aenv env`→`toGate? env aenv`; 1 `ite` predicate |
 | `GidneyPrograms.lean` | untracked | open rename; `bitOf` retyped (1 line, covers 10 `ite` sites); `nz` added; **7** `ite` sites wrapped |
 | `GidneyWeld.lean` | untracked | open rename; `flatC` +3 arms (`prim`/`forRangeH`/`forRangeDown`); 14 `.eval` swaps; 1 `ite`; 1 `toGate?` |
@@ -207,7 +207,7 @@ repo** (grep: 0 hits). That would propagate to `astShorProgram_correct`,
 | `THE_TWO_PROGRAMS.md`, `GIDNEY_PROGRAMS.md`, `LANGUAGE_RECONCILIATION.md` | untracked | prose: "fourteen constructors, no `prim`" → the merged description |
 
 Nothing outside `FormalRV/Shor/Program/` refers to either language except
-`scripts/EmitShorProgram.lean`, which opens `…Program.GateLang` and needs no change.
+`scripts/emitters/EmitShorProgram.lean`, which opens `…Program.GateLang` and needs no change.
 
 ---
 

@@ -18,7 +18,7 @@ ROOT = next(p for p in Path(__file__).resolve().parents if (p / 'lakefile.toml')
 sys.path.insert(0, str(ROOT))
 from scripts.program_sources import read_program, read_program_bytes
 from ftq_vm.symbolic import file_sha256, run, EXE
-from scripts.audit_resource_paper_scale import ge2021_scale
+from scripts.vm_audits.audit_resource_paper_scale import ge2021_scale
 from FormalRV.Audit.GidneyEkera2021.Resource.Tools.check_execution_inputs import derive
 
 CANONICAL = ROOT / 'FormalRV/Audit/GidneyEkera2021'

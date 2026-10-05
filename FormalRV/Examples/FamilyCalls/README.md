@@ -69,7 +69,7 @@ From the repository root:
 lake build FormalRV.Examples.FamilyCalls.Controls
 lake build FormalRV.Examples.ExtractionSequence.LoopControls FormalRV.Examples.ExtractionSequence.Controls FormalRV.Examples.PaperExtraction.Signed.InputControls
 python -m unittest discover -s ftq_vm -p "test_*.py"
-python scripts/audit_family_calls.py FormalRV/Examples/FamilyCalls/VM_AUDIT.json
+python scripts/vm_audits/audit_family_calls.py FormalRV/Examples/FamilyCalls/VM_AUDIT.json
 ```
 
 The OCaml regression includes nine rejection cases and a 100,000-call structural walk.

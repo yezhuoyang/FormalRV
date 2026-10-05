@@ -71,7 +71,7 @@ Lean axioms; there are no proof escapes. All 279 independent VM tests pass. Repr
 ```text
 lake build FormalRV.Compile.SystemReleaseChannels FormalRV.Examples.SplitBinding.Channels FormalRV.Examples.SplitBinding.ChannelControls FormalRV.Examples.SplitBinding.split2000 FormalRV.Examples.SplitBinding.split_serial_decoder
 python -m unittest discover -s ftq_vm -p "test_*.py"
-python scripts/audit_channel_schedule.py FormalRV/Examples/SplitBinding/CHANNEL_AUDIT.json
+python scripts/vm_audits/audit_channel_schedule.py FormalRV/Examples/SplitBinding/CHANNEL_AUDIT.json
 ```
 
 Still required: automatic whole-trace assembly of these local witnesses; integration of

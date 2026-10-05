@@ -210,7 +210,7 @@ theorem same_layer_timeOverlap (start dur : Nat) (hd : 0 < dur) (s t : PPMStmt) 
 
 /-- A pair `ppmCompat` rejects is a `System.VM.conflict`.
 
-The verdict lands on `System.VM` — an AUDITED root (`scripts/check_system_ledger.py`) — not on a
+The verdict lands on `System.VM` — an AUDITED root (`scripts/checks/check_system_ledger.py`) — not on a
 reconstruction of it.  ⚠ BUT `System.VM` IS THE LEAN MODEL OF THE VM, NOT `ftq_vm/backend/`.  Those
 are two implementations across a language boundary, the same boundary C2 seam 2 records for the
 duration model.  Nothing here proves they agree; what exists is agreement MEASURED on §5's

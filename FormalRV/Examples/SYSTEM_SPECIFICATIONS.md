@@ -118,13 +118,13 @@ The current declaration schema does not provide a classical-memory capacity boun
 Run the recursive coverage guard and its negative controls from the repository root:
 
 ```powershell
-python scripts/check_sysprog_specs.py
+python scripts/artifact_checks/check_sysprog_specs.py
 python -m unittest discover -s scripts/tests -p test_sysprog_specs.py
 lake build FormalRV.QParamSpecSys.AuthoredResourceSpec
 lake build FormalRV.QParamSpecSys.MachineUnitsTests
 lake build FormalRV.QParamSpecSys.NamedResourceSpecTests
-lake env lean --run scripts/CheckExampleSysSpecs.lean
-python scripts/check_machine_input_cli.py --compiler compiler/_build/default/bin/main.exe
+lake env lean --run scripts/lean_checks/CheckExampleSysSpecs.lean
+python scripts/artifact_checks/check_machine_input_cli.py --compiler compiler/_build/default/bin/main.exe
 ```
 
 The Python guard checks complete unit-bearing fields, header agreement, every actual gadget name,
@@ -143,7 +143,7 @@ resource ledger and schedule windows. The focused `DJ/SystemSpec.lean` and FTQVM
 machine/gadget/program proofs demonstrate actual admission at their stated scope. Their
 proofs are not transferred automatically to other examples. Full extraction/surgery semantic
 composition, factory encoding/fidelity and complete program admission remain separate proof
-obligations. `scripts/CheckSystemResources.ps1` includes the coverage, CLI and Lean reader checks
+obligations. `scripts/drivers/CheckSystemResources.ps1` includes the coverage, CLI and Lean reader checks
 alongside the existing focused resource certificates.
 ## Program entry points and empty libraries
 

@@ -49,7 +49,7 @@ Search for existing lemmas by statement as well as name before creating another.
 Keep `#verify_clean` checks. Bind each asserted source specification and its
 execution to the same parsed definitions and lowered command. Use Lean 4.29.1,
 PowerShell with `login:false`, and `LEAN_NUM_THREADS=2`; run only one cache-mutating
-build at a time. After a `.prog` edit, use `scripts/build_hoare.py` to refresh the
+build at a time. After a `.prog` edit, use `scripts/build/build_hoare.py` to refresh the
 source readers; an ordinary incremental Lake build does not track that source read.
 Freeze and rehash the aggregate import closure, run a fresh implementation census,
 and update the current validation and design records before milestone claims.

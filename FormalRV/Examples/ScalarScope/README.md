@@ -89,7 +89,7 @@ From the repository root:
 ```text
 lake build FormalRV.Examples.ScalarScope.Controls
 lake build FormalRV.Examples.CursorSSA.Extraction FormalRV.Examples.PaperExtraction.Signed.Automatic
-python scripts/audit_qec_scalar_scope.py FormalRV/Examples/ScalarScope/VM_AUDIT.json
+python scripts/vm_audits/audit_qec_scalar_scope.py FormalRV/Examples/ScalarScope/VM_AUDIT.json
 python -m unittest discover -s ftq_vm -p "test_*.py"
 ```
 

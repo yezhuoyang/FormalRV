@@ -26,7 +26,7 @@ THE LAW — four rules, not negotiable:
  L1  NO SPEC OR PROGRAM MAY BE DEFINED IN LEAN.  Every proof obligation must BE a parse of a
      `.prog` file.  A hand-written `def shor_A : Prop := …` is not an obligation, it is a
      lookalike, and proving it proves nothing about the shipped program.
-     ⚠ BEFORE proving anything, run `python scripts/check_specs_parsed.py` and confirm the column
+     ⚠ BEFORE proving anything, run `python scripts/checks/check_specs_parsed.py` and confirm the column
      you are about to work on reads PARSED, not `LEAN <file> := <name>`.
 
  L2  ONE CANONICAL PROOF PATH.  Correctness is
@@ -36,7 +36,7 @@ THE LAW — four rules, not negotiable:
 
  L3  ONE SEMANTICS.  `SProp'.holds` is the only SProp'→Prop function; `specTriple`,
      `specOutcomes`, `specCostOK`, `SpecBlock.pre` are the only four meaning functions.
-     `scripts/check_one_semantics.py` is the gate; keep it green.
+     `scripts/checks/check_one_semantics.py` is the gate; keep it green.
 
  L4  NO NEW SPEC SYNTAX WITHOUT THE OWNER'S APPROVAL.  You MAY fix a `.prog` file that is wrong —
      most are right.  You MAY NOT add a grammar form to make a proof go through.
@@ -60,7 +60,7 @@ correctness rail and resource rail respectively.
 
 ## §1 WHERE THE LAW IS AND IS NOT OBEYED — measured, not remembered
 
-`python scripts/check_specs_parsed.py`:
+`python scripts/checks/check_specs_parsed.py`:
 
 | `.prog` | requires | assumes | ensures | outcomes | resource |
 |---|---|---|---|---|---|
@@ -435,8 +435,8 @@ imported by `FormalRV.QParamSpec.lean` or it will rot silently. (8658 → 8668 j
 
 ```
 lake build Exercise                       # 8671 jobs, 0 errors, 0 sorry
-python scripts/check_specs_parsed.py      # which columns are PARSED vs LEAN  ← the L1 gate
-python scripts/check_one_semantics.py     # one home per concept              ← the L3 gate
+python scripts/checks/check_specs_parsed.py      # which columns are PARSED vs LEAN  ← the L1 gate
+python scripts/checks/check_one_semantics.py     # one home per concept              ← the L3 gate
 ```
 
 ★★ **`check_specs_parsed.py` NOW HAS A SECOND LEDGER — `PARSED OBLIGATIONS` — AND IT IS THE ONE
@@ -468,7 +468,7 @@ function in its BODY — searching only signatures found 1 of the 4 closed colum
 **⚠ THE LEGACY RAIL IS LOAD-BEARING — DO NOT DELETE IT FIRST.** An 18-agent census proposed
 deleting `FormalRV/QParamSpec/Core/SpecAst.lean` and **every DELETE and MERGE proposal was refuted**. It is
 the live proposition layer for all five lanes, `FormalRV/QParamSpec/Parser.lean`, `FromProg.lean`, `Show.lean`,
-`ParserCheck.lean` and `scripts/check_spec_one_home.py`. Re-point each lane's `W` to
+`ParserCheck.lean` and `scripts/checks/check_spec_one_home.py`. Re-point each lane's `W` to
 `SpecBlock.pre` one lane at a time, **then** delete. All five `Iff.rfl` pins die in the process:
 `SpecBlock.pre` differs from `SProp.holds` in four independent ways (ℤ vs ℕ comparison, ℕ→ℂ→ℤ
 routing through `toI`, the `Ctx.regs` field, and `underBinders`).
@@ -807,7 +807,7 @@ session had just reported as complete.**  What it changed:
 | "§7 closes §V's gap" | **False.**  Retracted in place; see §V and §7 of `MeasAdderGadgets.lean`. |
 | "§6 derives gidneyForward's column" | **False**, and §4 already did it properly. |
 
-`scripts/check_specs_parsed.py` now (a) blanks comments before matching, preserving newlines so
+`scripts/checks/check_specs_parsed.py` now (a) blanks comments before matching, preserving newlines so
 `file:line` stays correct, and (b) reports generic RULES in their own tally.  A rule is anything
 applying a meaning function whose statement names no `<lane><Unit>Req` — and the INDIRECT shape
 (`theorem foo_holds : foo_parsed …`) inherits its target's block, or five real lane obligations get

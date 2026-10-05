@@ -45,7 +45,7 @@ The tell is the **two measured-adder blocks** (each a `ccx`-led carry sweep foll
         n Toffoli                                     n Toffoli
 ```
 
-Reproduce: `lake env lean FormalRV/Arithmetic/ModularAdder/GidneySubtractFixup/Example.lean` (emits the `.qasm`), then `python scripts/draw_qasm.py FormalRV/Arithmetic/ModularAdder/GidneySubtractFixup/diagrams/gidney_subtractfixup_modadd_2_3_1.qasm FormalRV/Arithmetic/ModularAdder/GidneySubtractFixup/diagrams/gidney_subtractfixup_modadd_2_3_1.png`.
+Reproduce: `lake env lean FormalRV/Arithmetic/ModularAdder/GidneySubtractFixup/Example.lean` (emits the `.qasm`), then `python scripts/validation/draw_qasm.py FormalRV/Arithmetic/ModularAdder/GidneySubtractFixup/diagrams/gidney_subtractfixup_modadd_2_3_1.qasm FormalRV/Arithmetic/ModularAdder/GidneySubtractFixup/diagrams/gidney_subtractfixup_modadd_2_3_1.png`.
 
 ## Correctness (the theorem to audit)
 `gidneyModAddFixup_correct (bits p c x) (1 ≤ bits) (0 < p) (p ≤ 2^bits) (x < p) (c < p)` concludes, on the clean input `adder_input_F (bits+1) 0 x`:

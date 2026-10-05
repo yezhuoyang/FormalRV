@@ -98,4 +98,4 @@ flag are clean. ∎
 
 Reproduce: `lake env lean …/Gidney/Example.lean` writes
 `diagrams/gidney_modadd_2_3_1.qasm`, then
-`python scripts/draw_qasm.py diagrams/gidney_modadd_2_3_1.qasm diagrams/gidney_modadd_2_3_1.png diagrams/gidney_modadd_2_3_1.io.json`.
+`python scripts/validation/draw_qasm.py diagrams/gidney_modadd_2_3_1.qasm diagrams/gidney_modadd_2_3_1.png diagrams/gidney_modadd_2_3_1.io.json`.

@@ -6,9 +6,9 @@ in ``FormalRV/Codegen/DeviceProgramParse.lean`` §4), so the reasons are
 compared by LITERAL EQUALITY, not by a hand-maintained mapping table.
 
 18 examples over 5 hardware configurations (all generated from Lean:
-schedules in ``scripts/EmitErrorCorpus.lean``, backends from
+schedules in ``scripts/emitters/EmitErrorCorpus.lean``, backends from
 ``System/Params/HardwareCatalog.lean``).  ``LEAN_CODES`` below mirrors the
-expectation table of ``scripts/CheckErrorCorpus.lean`` (which asserts the
+expectation table of ``scripts/lean_checks/CheckErrorCorpus.lean`` (which asserts the
 Lean side); ``VM_CODES`` is what this file asserts the VM reports.  For
 every example the two columns are IDENTICAL except the five documented
 model-gap rows:

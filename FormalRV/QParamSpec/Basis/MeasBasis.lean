@@ -11,7 +11,7 @@
   is determined, so the measurement is an `if`, not a sum (`CircMeasuredRailBridge`'s
   `c_eval_meas_pureOf`, which has been in the tree the whole time).
 
-  ⇒ `scripts/survey_basis_rows.py`'s `basis` column, which EXCLUDES any gadget that transitively
+  ⇒ `scripts/surveys/survey_basis_rows.py`'s `basis` column, which EXCLUDES any gadget that transitively
   measures, is more conservative than the rail it is named after.  A measuring gadget whose
   `ensures` is a basis writer can be closed by §4 `specTriple_of_basis_relabel` like any other row
   — no release calculus, no stabilisation arm, no density-matrix algebra.  See

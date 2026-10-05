@@ -110,7 +110,7 @@ wires `r0,r1` — only the row matching the address fires) → the Cuccaro rippl
 | addr `a*`, AND `s*`, word `r*`, `cin` | 0 | 0 (restored) |
 
 Reproduce: `lake env lean …/Windowed/Example.lean` writes the `.qasm` files,
-then `python scripts/draw_qasm.py diagrams/windowed_mul_cuccaro_w2.qasm
+then `python scripts/validation/draw_qasm.py diagrams/windowed_mul_cuccaro_w2.qasm
 diagrams/windowed_mul_cuccaro_w2.png diagrams/windowed_mul_cuccaro_w2.io.json`.
 
 ## Try it 1 — the window size is a free knob

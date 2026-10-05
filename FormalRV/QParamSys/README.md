@@ -29,7 +29,7 @@ modules and `FormalRV/QParamSpecSys`.
 
 ## Reusable entry points
 
-- `QParamSys.Parser`: parse `.sysprog` text. `scripts/CheckExampleSysSpecs.lean` opens it, and
+- `QParamSys.Parser`: parse `.sysprog` text. `scripts/lean_checks/CheckExampleSysSpecs.lean` opens it, and
   `ftq_vm/audit.py` lists `Parser.lean` among the files it watches.
 - `QParamSys.FromSys` (`sys_def`): bind a constant to the parse of a file. Imported by the
   `FormalRV/Examples` system checks and by `FormalRV/QParamSpecSys`.

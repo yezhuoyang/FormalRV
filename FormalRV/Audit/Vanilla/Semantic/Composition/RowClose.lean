@@ -54,7 +54,7 @@ namespace FormalRV.QParamSpec.CorpusShorRow.WireA
 
 /-! ## §0 THE BLOCK THIS FILE CLOSES, BOUND HERE
 
-⚠ `scripts/survey_basis_rows.py` only scans lean files that THEMSELVES bind a `Corpus/` `.prog`
+⚠ `scripts/surveys/survey_basis_rows.py` only scans lean files that THEMSELVES bind a `Corpus/` `.prog`
 (`_CORPUS_LEAN_BYDIR` / `_lean_binding_a_corpus_prog`). This file inherits `shShorReq` through an
 import, so without the line below its `shor_correct` is invisible to the ledger — the row would be
 proved and uncounted, which is the mirror image of the false greens this corpus keeps producing.

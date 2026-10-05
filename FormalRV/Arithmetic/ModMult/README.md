@@ -85,8 +85,8 @@ Cuccaro adder, with the extra compare-and-conditional-subtract doing the mod-`N`
 reduction. See [`Arithmetic/Cuccaro`](../Cuccaro/README.md) for the plain adder.
 
 Reproduce: run `ModMultExample.lean` (emits `diagrams/blk_*.qasm`), then
-`python scripts/draw_modular.py diagrams/modmult_modular.json diagrams/modmult_modular.png`
-and `python scripts/draw_qasm.py diagrams/blk_step0.qasm diagrams/modmult_step_zoom.png diagrams/modmult_step_zoom.io.json`.
+`python scripts/validation/draw_modular.py diagrams/modmult_modular.json diagrams/modmult_modular.png`
+and `python scripts/validation/draw_qasm.py diagrams/blk_step0.qasm diagrams/modmult_step_zoom.png diagrams/modmult_step_zoom.io.json`.
 
 ## Emit OpenQASM for any N (uniform framework)
 

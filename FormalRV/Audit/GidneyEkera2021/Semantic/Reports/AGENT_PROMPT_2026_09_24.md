@@ -107,13 +107,13 @@ experiments/logs in `compiler/_scratch`; keep proof/report layout and indexes.
    with the Gidney task before starting any; inspect live processes afresh. At
    handoff a canonical build and queued audit validator already exist. Do not
    kill them, run a competing build, or start another full validation pipeline.
-4. After a `.prog` edit, use `scripts/build_hoare.py --source-directory
+4. After a `.prog` edit, use `scripts/build/build_hoare.py --source-directory
    FormalRV/Audit/GidneyEkera2021` or `--target <module>`. Lake alone does not
    invalidate a `qparmspec_def` reader after a source edit. Use fresh bindings and
    current source bytes, not just archived `.olean` files.
 5. Before any completion milestone, coordinate an aggregate build, all expected
    `#verify_clean` checks, a fresh implementation census, and freeze/rehash of the
-   aggregate import closure. Use `scripts/SurveyImplementationCensus.lean` and
+   aggregate import closure. Use `scripts/surveys/SurveyImplementationCensus.lean` and
    existing analysis tools. Update the paper gap map and design notes; supply
    evidence for `FullChainValidation.json` and `CHAIN_STATUS_PAPERS.md`.
    Run `python scripts/check_audit_layout.py` after layout changes. A known

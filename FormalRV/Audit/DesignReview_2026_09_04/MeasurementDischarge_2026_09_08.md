@@ -108,7 +108,7 @@ Build-design finding: two assertion/guard edits refresh a broad collection of
 source-bound semantic and resource modules. Repeated whole-file parsing and
 coarse module dependencies make small contract repairs expensive to validate.
 Future build work should track included source content and extracted gadget/spec
-dependencies explicitly. Until then, `scripts/build_hoare.py` remains necessary;
+dependencies explicitly. Until then, `scripts/build/build_hoare.py` remains necessary;
 reusing old source-binding objects would give a misleading green build.
 
 Concrete import-design finding: `HoareExpMeasureRow` combines parsed field pins,

@@ -385,7 +385,7 @@ The local `.prog` proof gap is not evidence of an error in the published paper.
 ## Validation
 
 The source repair was rebuilt with
-`python scripts/build_hoare.py --source-directory FormalRV/Audit/Gidney2025`,
+`python scripts/build/build_hoare.py --source-directory FormalRV/Audit/Gidney2025`,
 which forces 23 reachable source-binding modules to reparse before `Audit.Hoare`.
 The current log is `prime-array-repair-fresh-build.log`.
 The new prime, reduction and capacity modules are imported into `Audit.Hoare`.

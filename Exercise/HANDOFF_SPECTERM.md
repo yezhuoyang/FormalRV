@@ -294,9 +294,9 @@ bare-variable types**, which is why downstream proofs barely moved (§5, the acc
 ```
 lake build Exercise                 # import correctness; REPLAYS stale .prog definitions
 lake env lean FormalRV/QParamSpec/X.lean  # .prog freshness;    reads STALE OLEANS for imports
-python scripts/check_one_grammar.py      # 1 parser, 1 printer, no legacy spellings
-python scripts/check_spec_one_home.py    # 1 SProp, 1 interpreter, 1 spec parser/printer/spec_def
-python scripts/check_prog_sole_source.py # no Lean-side program definition
+python scripts/checks/check_one_grammar.py      # 1 parser, 1 printer, no legacy spellings
+python scripts/checks/check_spec_one_home.py    # 1 SProp, 1 interpreter, 1 spec parser/printer/spec_def
+python scripts/checks/check_prog_sole_source.py # no Lean-side program definition
 ```
 Last full run: `lake build Exercise` **8658 jobs, exit 0, 0 errors, 0 sorry, 0 REJECT**; all three
 gates green with their self-tests firing.

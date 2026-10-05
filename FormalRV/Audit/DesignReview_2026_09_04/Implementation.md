@@ -29,7 +29,7 @@ measurement-mixture, arithmetic, and vector-action proofs supply the leaf mathem
 | `Hoare/Semantic.lean` | Restricts probability contracts to normalized states, checks classical input/output, rejects unsupported approximation fields |
 | `Audit/HoareRules.lean` | Checks the common rule and bridge proofs for disallowed axioms |
 | `Audit/Hoare.lean`, imported by `FormalRV.lean` | Makes the migrated modules reachable from the normal root build |
-| `scripts/build_hoare.py` | Refreshes reachable source-binding module traces before normal Lake compilation |
+| `scripts/build/build_hoare.py` | Refreshes reachable source-binding module traces before normal Lake compilation |
 
 `SemanticAt` demands quantum, classical, and outcome evidence about the same output state.
 Its input includes positive semidefiniteness, trace one, and the current classical assertion;
@@ -159,7 +159,7 @@ does retain those superpositions. Neither is advertised as the complete Shor out
   and the footprint/count extension compiled and passed their proof gates.
 - Gidney's exact-mixture loop and prepared arithmetic endpoint compiled; the existing endpoint
   now consumes the canonical loop proof, and all 12 checks in `HoareAudit` passed.
-- **Final fresh aggregate build passed:** `python scripts/build_hoare.py` refreshed all 30
+- **Final fresh aggregate build passed:** `python scripts/build/build_hoare.py` refreshed all 30
   reachable `.prog` binding modules and built `FormalRV.Audit.Hoare` successfully (3,814 jobs).
   The final log is `hoare-final-fresh-build.log`; input hashes and check counts are in
   `HoareValidation.json`. This includes all migrated endpoints, eight table-layout gates,

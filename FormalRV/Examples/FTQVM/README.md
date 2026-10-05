@@ -108,9 +108,9 @@ executable regression checks, distinct from the kernel-checked resource statemen
 
 ## Recheck
 
-From the repository root, run `powershell -File scripts/CheckFTQVMSpecs.ps1`.
+From the repository root, run `powershell -File scripts/drivers/CheckFTQVMSpecs.ps1`.
 The script rebuilds dependencies, then freshly reads both external listings and checks the
-machine, gadget and program modules in order. `scripts/CheckSystemResources.ps1` also runs
+machine, gadget and program modules in order. `scripts/drivers/CheckSystemResources.ps1` also runs
 these checks as part of its broader compiler/resource validation.
 
 The remaining compiler correctness work continues in `FormalRV/Compile/RESOURCE_CONTRACT.md`.

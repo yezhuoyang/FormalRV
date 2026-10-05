@@ -7,7 +7,7 @@
   (`FormalRV/QParamSpec/FromProg.lean`) reads the file at elaboration time, runs
   `Exercise.Parser.parseChecked` — the parse AND the `q:` / `c:` / call-resolution checks — reflects
   the resulting `Circ` into a term, and DECLARES the constant to be exactly that parse.
-  `scripts/check_prog_sole_source.py` (a CI step) refuses a hand-written Lean term creeping back in.
+  `scripts/checks/check_prog_sole_source.py` (a CI step) refuses a hand-written Lean term creeping back in.
 
   ⚠⚠ **WHY THIS FILE NO LONGER CONTAINS THE PROGRAMS — READ BEFORE "RESTORING" THEM.**
   It used to hold five hand-written `Circ` terms, and its own header called itself "THE CANONICAL,

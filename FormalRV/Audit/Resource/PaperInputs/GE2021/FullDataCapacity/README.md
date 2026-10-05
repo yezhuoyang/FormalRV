@@ -13,7 +13,7 @@ There is no full-program runtime or peak upper bound in this report.
 Reproduce from the repository root:
 
 ```powershell
-python scripts/audit_ge2021_data_capacity.py
+python scripts/vm_audits/audit_ge2021_data_capacity.py
 ```
 
 The script regenerates **all 35 gadgets and the entire program** from the current

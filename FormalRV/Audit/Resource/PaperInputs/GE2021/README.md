@@ -111,7 +111,7 @@ obligations, including conservative pitches. Those obligations and symbolic
 `commuting=required` annotations still require proofs.
 
 The selected paper point uses distance-27 computation and distance-15 first-level
-factories. `scripts/paper_factory_reference.py` evaluates the original Library
+factories. `scripts/vm_audits/paper_factory_reference.py` evaluates the original Library
 estimator and obtains 28 independent CCZ factories, a 13-by-7 logical-patch factory
 footprint, 142,688 physical qubits per footprint and a nominal 135,000 ns period.
 These are numerical source derivations. An admitted timed factory implementation,
@@ -136,7 +136,7 @@ the emitted addresses have already been relocated and go directly to R2.
 Run from the repository root:
 
 ```text
-python scripts/audit_ge2021_qec_input.py
+python scripts/vm_audits/audit_ge2021_qec_input.py
 ```
 
 The audit regenerates the full distance-27 QEC into a temporary directory and

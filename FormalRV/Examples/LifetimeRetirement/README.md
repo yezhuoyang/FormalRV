@@ -77,7 +77,7 @@ lake build FormalRV.Examples.LifetimeRetirement.Controls \
 Reproduce the independent audit and VM suite with:
 
 ```text
-python scripts/audit_retirement.py FormalRV/Examples/LifetimeRetirement/VM_AUDIT.json
+python scripts/vm_audits/audit_retirement.py FormalRV/Examples/LifetimeRetirement/VM_AUDIT.json
 python -m unittest discover -s ftq_vm -p 'test_*.py'
 ```
 

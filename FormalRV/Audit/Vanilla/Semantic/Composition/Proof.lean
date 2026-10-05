@@ -29,7 +29,7 @@
   exact-string replacement with asserted counts.  Resource lines are untouched — no shipped NUMBER
   changes; only the wires the program actually names.
 
-  ⚠ `scripts/check_gadget_body_scope.py` is the control that would have caught it, and now does;
+  ⚠ `scripts/checks/check_gadget_body_scope.py` is the control that would have caught it, and now does;
   `checkFile` scopes `define` bodies and `spec requires` but NOT gadget bodies.
 
   No `sorry`, no `axiom`, no `native_decide`.

@@ -4,7 +4,7 @@
   ⚠⚠⚠ **THIS FILE DOES NOT CLOSE THE `shor` ROW, AND IS NAMED SO THAT THE LEDGER AGREES.**
   `shor_row_given_all_bands` concludes `specTriple shShorReq …` but ASSUMES `hzero` on all three
   bands — including band 2, `[m+bits, m+4*bits+3)`, which is exactly the open `ShorWorkClean`.
-  It was called `shor_correct` in the scratch draft.  `scripts/survey_basis_rows.py` keys a row on
+  It was called `shor_correct` in the scratch draft.  `scripts/surveys/survey_basis_rows.py` keys a row on
   the stem `<block>_correct` and checks only that the STATEMENT applies `specTriple` to the block's
   `Req` — it never inspects hypotheses — so shipping that name would have reported `shor` as
   PROVED while band 2 was assumed.  That is the false-green class `c8f7ddb1` had to remove once

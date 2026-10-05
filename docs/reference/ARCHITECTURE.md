@@ -52,7 +52,7 @@ layering above is enforced by `check_layering.py`, and per-paper `API.lean` faca
 subfolders provide the logical structure while files remain physically distributed. Physical
 consolidation is the *last*, lowest-value phase.
 
-## 2. Import rules (`scripts/check_layering.py`)
+## 2. Import rules (`scripts/checks/check_layering.py`)
 
 Enforced today (hard-fail): **R1** QEC ↛ System · **R2** QEC ↛ Shor/Audit · **R3** Resource imports only
 Core / leaf-IR / Resource. Being added (warn-only first, then hardened by category):
@@ -137,14 +137,14 @@ Do **not** land micro-contract/adapter proofs inside these; put obligations in n
 ## 5. Build validation (four levels)
 1. **Target build** — local theorem edits.
 2. **Affected-layer build** — a completed micro-contract ticket.
-3. **Reverse-dependent closure** — interface changes & file moves: `python scripts/affected_build.py
+3. **Reverse-dependent closure** — interface changes & file moves: `python scripts/build/affected_build.py
    --affected <Changed.Module …>` (includes the `HEADLINES`/`Verifier` sentinels; warns at ≥60 %).
 4. **Full / sharded build** — batched checkpoint, nightly, before merging an architectural branch.
 
 `grep`-to-zero is a helper for renames, **not** a validation — module names are also referenced by scripts,
 doc generators, build targets, and CI.
 
-## 6. Baseline (2026-07-24, `python scripts/check_layering.py`)
+## 6. Baseline (2026-07-24, `python scripts/checks/check_layering.py`)
 Library = **1601** modules.
 - **HARD (R1–R3) — currently RED (5 violations), pre-existing (importer files unmodified):** `R1`
   `QEC/LogicalLayout/DerivedRoutingBridge → System.Magic.MagicScheduleComplete` and

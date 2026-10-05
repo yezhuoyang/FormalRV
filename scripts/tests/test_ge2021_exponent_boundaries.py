@@ -11,7 +11,7 @@ import sys
 import tempfile
 import unittest
 
-from scripts.ge2021_tables import (Parameters, ORDERS, multiplier, reverse_bits,
+from scripts.generators.ge2021_tables import (Parameters, ORDERS, multiplier, reverse_bits,
     build_truth, build_phase, verify_tables, check_exponent_product, self_test)
 from scripts.tests.test_ge2021_workspace import ROOT, EXPORTER, flatten, channel, evaluate
 from scripts.tests.qparamspec_component_expr import Definitions
@@ -209,7 +209,7 @@ class ExponentBoundaries(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             for extra in ([], ['--exponent-bits', '5']):
                 output = Path(folder) / 'tables.json'
-                command = [sys.executable, str(ROOT / 'scripts/ge2021_tables.py'), 'build',
+                command = [sys.executable, str(ROOT / 'scripts/generators/ge2021_tables.py'), 'build',
                     '--modulus', '35', '--base', '2', '--base-inverse', '18', '--bits', '6',
                     '--w-exp', '2', '--w-mul', '1', '--word-bits', '6', '--g-sep', '6',
                     '--piece-len', '6', '--n-a', '3', '--num-mults', '3', '--output', str(output)] + extra

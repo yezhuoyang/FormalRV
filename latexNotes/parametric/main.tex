@@ -236,9 +236,9 @@ the whole program.  No unconditional end-to-end factoring claim is made at RSA s
 \begin{remark}[Provenance of the listings]\label{rem:provenance}
 Every appendix listing is machine-generated.  The Cain--Xu listings and the note's local copies are
 produced by \path{latexNotes/parametric/EmitPrettyPrograms.lean}; the vanilla listing originates in
-\path{scripts/EmitShorProgram.lean}; the two complete review snapshots
+\path{scripts/emitters/EmitShorProgram.lean}; the two complete review snapshots
 \path{FormalRV/Shor/Program/PROGRAM_GE2021_EXACT.txt} and
-\path{.../PROGRAM_GIDNEY2025_EXACT.txt} are produced by \path{scripts/EmitGidneyPrograms.lean},
+\path{.../PROGRAM_GIDNEY2025_EXACT.txt} are produced by \path{scripts/emitters/EmitGidneyPrograms.lean},
 which walks the transitive \code{call} closure and renders each gadget body with the repository's
 own \code{Circ.renderG}.
 
@@ -1398,7 +1398,7 @@ controls are therefore not decoration; they are the only layer at which that fai
 From the repository root, regenerate the two complete review snapshots and then the note's local
 listings:
 \begin{lstlisting}[numbers=none]
-lake env lean scripts/EmitGidneyPrograms.lean
+lake env lean scripts/emitters/EmitGidneyPrograms.lean
 lake env lean --run latexNotes/parametric/EmitPrettyPrograms.lean
 \end{lstlisting}
 Compile the note from its own directory (two passes resolve the contents and the cross-references):
@@ -1464,7 +1464,7 @@ The repository's complete pretty review snapshot, in the same format.
 The vanilla program is the semantic source reused by the source-to-QEC correspondence.  The first
 listing is the top level, the second the complete gadget library, and the third the complete
 elementary-gate expansion.  Together they reproduce every program block emitted by
-\path{scripts/EmitShorProgram.lean}; the second and third are the \emph{same} object, related by
+\path{scripts/emitters/EmitShorProgram.lean}; the second and third are the \emph{same} object, related by
 \code{Circ.expand}.
 
 \lstinputlisting[firstline=20,lastline=26,

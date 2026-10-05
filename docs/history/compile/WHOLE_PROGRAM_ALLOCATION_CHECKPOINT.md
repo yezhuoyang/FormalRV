@@ -169,7 +169,7 @@ diagnosis. Increasing memory alone cannot close those checks.
 From the repository root, with the native OCaml and Lean tools on PATH:
 
 ```powershell
-./scripts/CheckQecPlan.ps1 `
+./scripts/drivers/CheckQecPlan.ps1 `
   -Source compiler/test/fixtures/translation/AllocationBounds.qppm `
   -BuildDirectory _build_m5_return -CheckResources `
   -Parameters @{ n = 3; e = 3 } -SyntaxBudget 128 -CallFuel 32

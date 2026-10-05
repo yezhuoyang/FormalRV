@@ -456,7 +456,7 @@ execution independently; they do not replace that check for arbitrary large prog
 The existing schedule-independent lower-bound theorems still require their same-instruction
 or CFG premises; this bundle does not claim the concrete scheduler is globally optimal.
 
-On 2026-09-09, `scripts/audit_system_paper_inputs.py` refused all three current paper artifacts
+On 2026-09-09, `scripts/vm_audits/audit_system_paper_inputs.py` refused all three current paper artifacts
 with `MISSING_SPEC`: their legacy text has no machine and program specification blocks.
 The script records SHA-256 hashes of the exact byte snapshots sent to the strict parser.
 It performs no execution and claims no paper resource theorem. These inputs must be
@@ -480,8 +480,8 @@ lake build FormalRV.Examples.CallStorage.IdentityContractProofs
 lake build FormalRV.Examples.CallStorage.ReboundPairProofs
 lake build FormalRV.Examples.CallStorage.AutomaticNestedProofs
 python -m unittest discover -s ftq_vm -p "test_*.py"
-python scripts/audit_local_system_resources.py --output compiler/_scratch/resource-review/VM_ENVELOPE_FRESH_AUDIT.json
-python scripts/audit_system_paper_inputs.py --output compiler/_scratch/resource-review/PAPER_VM_READINESS.json
+python scripts/vm_audits/audit_local_system_resources.py --output compiler/_scratch/resource-review/VM_ENVELOPE_FRESH_AUDIT.json
+python scripts/vm_audits/audit_system_paper_inputs.py --output compiler/_scratch/resource-review/PAPER_VM_READINESS.json
 ```
 
 The final command intentionally exits with status 1 when an input is refused.

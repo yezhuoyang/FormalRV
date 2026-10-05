@@ -39,7 +39,7 @@ The newest handoff entry supersedes the older entries claiming active jobs.
   Never run `tmp/repair_x_readout_source.py`.
 - PowerShell with `login:false`, Lean 4.29.1, `LEAN_NUM_THREADS=2`.
   Only one cache-mutating build at a time. Do not kill other agents' processes.
-- After `.prog` edits use `scripts/build_hoare.py --source-directory <paper dir>`
+- After `.prog` edits use `scripts/build/build_hoare.py --source-directory <paper dir>`
   or `--target <module>`; ordinary Lake does not refresh source-reading declarations.
 - New Lean lines <=100 characters. Scratch files belong in `compiler/_scratch`.
   Preserve namespaces and subject indexes. No temporary production modules.

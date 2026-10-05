@@ -136,7 +136,7 @@ No `.qppm`, `.sysprog`, compiler or basic semantics file is edited here.
 
 ## Validation
 
-`python scripts/build_hoare.py --source-directory FormalRV/Audit/Gidney2025`
+`python scripts/build/build_hoare.py --source-directory FormalRV/Audit/Gidney2025`
 refreshed 27 source-binding modules. Two preceding processes ended without
 completion results; their logs are preserved. All frozen hashes matched before
 each resume with `lake --no-cache build FormalRV.Audit.Hoare`.

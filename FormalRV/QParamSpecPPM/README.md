@@ -5,7 +5,7 @@ need. It holds the `.qppm` spec rows and their reader, the relation "this comman
 junk on clean inputs" with its composition and approximation forms, the per-gate capsules and gate
 dictionary, and the outcome, trace-norm and noise surfaces that a printed spec row carries. The pass
 chain in `FormalRV/Descent/Passes` (20 modules imported from here), the paper audits, the Examples and
-the Lean `.qppm` emitter `scripts/EmitQppmExamples.lean` consume it.
+the Lean `.qppm` emitter `scripts/emitters/EmitQppmExamples.lean` consume it.
 
 The area holds 207 Lean modules in 20 subject folders and no Lean file at the top level; 146 modules
 are in the default build. Namespaces did not change in the move: a module at
@@ -55,11 +55,11 @@ facts; `GateDictionary/GateDictionary`, `Certificates/PendingCertificate`,
 
 - 3 are built only by `lake build FormalRV.Targets.All`: `Capsules/FrameLeaf`,
   `Semantics/WriterArmVacuity`, `Surface/SourceRowSurface`.
-- 47 are reached only from `scripts/EmitQppmExamples.lean`, which imports `ErrorRows/SpecErrorSurface`,
+- 47 are reached only from `scripts/emitters/EmitQppmExamples.lean`, which imports `ErrorRows/SpecErrorSurface`,
   `Resources/BoundContract`, `Resources/ResourceExpressions`,
   `RecursiveResources/RecursiveResourceExpressions`, `Surface/ReverseGadgets` and four default-build
   `Surface` readers. They are checked when the emitter runs (`lake env lean --run
-  scripts/EmitQppmExamples.lean`, see `compiler/README.md`); no CI step runs it. This covers all of
+  scripts/emitters/EmitQppmExamples.lean`, see `compiler/README.md`); no CI step runs it. This covers all of
   `ErrorRows`, `Resources`, `SpecTransport`, `Production` and `RecursiveResources`.
 - 10 are imported only by `FormalRV/Examples/DJ` and `FormalRV/Examples/Grover` modules, which no
   build target includes; build those examples by name to check them.

@@ -95,7 +95,7 @@ file it replaces or edits into `compiler/_scratch/gidney-install-check/snapshot-
 - **Root import:** `import FormalRV.Audit.Gidney2025.Semantic.Composition.TopNonvacuous`.
 - **Trace drops:** `compiler/_scratch/gidney-install-check/drop_traces.py`, from
   `trace_drops.txt`. It drops the `.trace` of the 74 modules that read the `.prog`/`.qppm`, as
-  `scripts/build_hoare.py` does.
+  `scripts/build/build_hoare.py` does.
 - **Undo:** copy the snapshot folder back over the tree, then delete the 126 new modules, which
   are the non-replaced files under `stage/`.
 

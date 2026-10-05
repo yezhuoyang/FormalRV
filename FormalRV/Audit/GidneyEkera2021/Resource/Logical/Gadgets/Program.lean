@@ -27,7 +27,7 @@ open FormalRV.QParam (elabAt)
 discarded, refused most often by `nA % wExp = 0` — so it was seeded:
 
 ```
-lake env lean --run scripts/ProbeSpecPreflight.lean FormalRV/Audit/GidneyEkera2021/GE2021.prog \
+lake env lean --run scripts/lean_checks/ProbeSpecPreflight.lean FormalRV/Audit/GidneyEkera2021/GE2021.prog \
   --only ge2021Ideal --points 40 \
   --pin wExp=2,wMul=2,W=2,bits=4,gSep=2,pieceLen=2,numMults=2,numWinMul=2,numWin=2,tSize=4,\
 nA=4,ehM=4,ehL=0,ehD=8,N=15,Ninv=15,cm=1,pBase=0,wBase=10,outBase=20,addBase=25,\
@@ -55,7 +55,7 @@ in `Resource/Bindings.lean` binds the `Circ`.
 
 ## ⚠ THE FUEL FLOOR IS 42, FITTED AS `last-bad + 1` AT TWO WIDTHS
 
-`scripts/ge_probe_top.lean` sweeps 0…64 at `numMults = 2` and at `numMults = 3`: `none` at 41,
+`scripts/probes/ge_probe_top.lean` sweeps 0…64 at `numMults = 2` and at `numMults = 3`: `none` at 41,
 `some` at 42, **at both**, and the vector is unchanged at 42, 50, 55, 60, 70 and 96.  ⚠ NOT "raise
 it until it stops moving" (rule 2 — trustworthy fuel is not an up-set); the floor was located from
 below at two points and the plateau checked afterwards.  ★ And the elaborate is GROUND **and**

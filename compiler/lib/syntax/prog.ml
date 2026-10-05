@@ -5,7 +5,7 @@
         and FormalRV/QParamSpec/Parser.lean      (the reader)
 
    ★★★ THE ACCEPTANCE TEST IS BYTE IDENTITY, NOT PLAUSIBILITY.  This module and
-   `ppmc.ml` exist to reproduce, exactly, the text `scripts/EmitQppmExamples.lean`
+   `ppmc.ml` exist to reproduce, exactly, the text `scripts/emitters/EmitQppmExamples.lean`
    writes.  A port that is "morally the same compiler" is worth nothing: the
    `.qppm` artifacts are inputs to proofs, and a one-character difference is a
    different program.  `qppmc progc --check` diffs against the shipped artifact

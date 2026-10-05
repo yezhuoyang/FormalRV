@@ -5,7 +5,7 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
-module = importlib.util.spec_from_file_location("coverage", ROOT / "scripts/check_sysprog_specs.py")
+module = importlib.util.spec_from_file_location("coverage", ROOT / "scripts/artifact_checks/check_sysprog_specs.py")
 coverage = importlib.util.module_from_spec(module)
 module.loader.exec_module(coverage)
 VALID = coverage.stage_text(ROOT / "FormalRV/Examples/FTQVM/space_efficient.sysprog")

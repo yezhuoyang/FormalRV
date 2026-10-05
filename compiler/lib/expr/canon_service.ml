@@ -7,7 +7,7 @@
    child process for the length of one compiler invocation.  Requests are the structural
    S-expressions of `FormalRV/Tools/NExprCanon.lean`, so no surface syntax crosses the pipe and
    no parser is duplicated; the compiler's own printers spell the answer, and the round-trip
-   pins (`FormalRV/QParamQEC/NExprBridgePins.lean`, `scripts/CheckNatPolyAgreement.lean`) hold
+   pins (`FormalRV/QParamQEC/NExprBridgePins.lean`, `scripts/lean_checks/CheckNatPolyAgreement.lean`) hold
    those printers to the same bytes as Lean's.
 
    [!] The service is started lazily by `Canon_emit.enable` and every answer is memoised by

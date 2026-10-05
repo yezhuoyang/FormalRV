@@ -40,7 +40,7 @@ prog_def dj from "programs/DJ.prog"
 ```
 
 which reads the file, parses it, runs the declaration checks, and **declares the constant to be
-that parse**. `scripts/check_prog_sole_source.py` (a CI step) refuses a hand-written Lean term
+that parse**. `scripts/checks/check_prog_sole_source.py` (a CI step) refuses a hand-written Lean term
 creeping back in — that cannot be a Lean theorem, because "no Lean definition of `dj` exists" is a
 statement about the source text.
 
@@ -328,7 +328,7 @@ programs are affine with *literal* strides, so **12 of the 13** real layouts are
 
 | | |
 |---|---|
-| ✅ one syntax | one parser, one printer, gated by `scripts/check_one_grammar.py` |
+| ✅ one syntax | one parser, one printer, gated by `scripts/checks/check_one_grammar.py` |
 | ✅ call arity | an arity mismatch is a parse-time refusal (was: `zip` truncated **silently**) |
 | ✅ call resolution | a call to an undefined gadget is a refusal (was: it elaborated to itself) |
 | ✅ record aliasing | **unrepresentable** — `measure q` has no second index (§3) |

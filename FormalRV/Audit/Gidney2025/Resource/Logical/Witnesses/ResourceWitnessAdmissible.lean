@@ -2,7 +2,7 @@
 A concrete admissible context for the actual parsed Gidney2025 top specification.
 The parsed check is authoritative; the former hand-transcribed arithmetic mirror
 was removed because it did not change when the source requirements changed.
-Run scripts/build_hoare.py after changing .prog files to refresh source bindings.
+Run scripts/build/build_hoare.py after changing .prog files to refresh source bindings.
 
 2026-09-30: the witness moved to `cl = 18` (`W3a*w3 ≤ cl` is now required), disjoint table
 regions (`offL3c = 1024`, `offL4 = 7168`), and constructed tables (`WitnessTablesAt`), because

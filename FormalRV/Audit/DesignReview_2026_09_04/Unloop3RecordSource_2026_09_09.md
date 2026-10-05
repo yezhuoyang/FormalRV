@@ -81,7 +81,7 @@ Reproduce the targeted check with `lake --no-cache build
 FormalRV.Audit.Gidney2025.HoareUnloop3RecordSource
 FormalRV.QParamSpec.ParserRecordReadCheck
 FormalRV.Audit.Gidney2025.Resource.OnePrime` on one command line.
-After `.prog` changes, refresh source bindings with `scripts/build_hoare.py`.
+After `.prog` changes, refresh source bindings with `scripts/build/build_hoare.py`.
 The full main audit imports both new modules, but its aggregate recheck remains
 separate from this completed targeted validation. Detailed machine-readable
 results are in `g25-record-provenance-validation-status.json` and

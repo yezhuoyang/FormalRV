@@ -59,7 +59,7 @@ namespace FormalRV.QParamSpecPPM.SpecParse
 /-! ## §1 THE THREE THINGS THE PPM SPEC SURFACE DOES THAT `QParamParser` REFUSES
 
 Measured, not assumed: fed its own lines verbatim, the reader refuses **all 227** blocks in the
-corpus. `scripts/CheckQppmSpecParse.lean` §1 reports the split and re-measures it on every run.
+corpus. `scripts/lean_checks/CheckQppmSpecParse.lean` §1 reports the split and re-measures it on every run.
 
 | cause | blocks | what it is |
 |---|---|---|
@@ -100,7 +100,7 @@ def cutWithin (l : String) : String × Option String :=
 def normOps (l : String) : String := l.replace "·" "*"
 
 /-- ★ **THE SEMANTIC LINES OF A `.qppm` SPEC BLOCK**, in the surface `QParamParser` reads, plus the
-`within` bounds that were cut.  ⚠ ONE COPY — `scripts/CheckQppmSpecParse.lean` imports this rather
+`within` bounds that were cut.  ⚠ ONE COPY — `scripts/lean_checks/CheckQppmSpecParse.lean` imports this rather
 than restating it; two copies of a slicer is how a checker comes to agree with a bug instead of
 catching it, which is the reasoning `SourceSpecs.lean` already gives for itself. -/
 def semanticLines (lines : List String) : List String × List String :=

@@ -1,6 +1,6 @@
 """Current R2 templates, with independently specified positive and negative controls."""
 import unittest
-from scripts.audit_current_paper_extraction import inspect, EXAMPLES, run_text
+from scripts.vm_audits.audit_current_paper_extraction import inspect, EXAMPLES, run_text
 from scripts.program_sources import read_program
 
 

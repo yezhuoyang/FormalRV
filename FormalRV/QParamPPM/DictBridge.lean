@@ -33,7 +33,7 @@
 
   ★ THE `CCX` PERMUTATION IS HARMLESS AND THE REASON IS CHECKED, NOT ASSUMED: every rotation that
   moves has an all-`Z` axis, and all-`Z` Pauli rotations commute pairwise.
-  `scripts/CheckGateDictionaryBridge.lean` sweeps all six orderings at two offsets and REFUSES to
+  `scripts/lean_checks/CheckGateDictionaryBridge.lean` sweeps all six orderings at two offsets and REFUSES to
   excuse a swap of non-`Z` rotations — so if an edit ever makes a non-commuting rotation move, the
   script says DIFFER rather than quietly relying on an argument that has stopped being true.
 -/

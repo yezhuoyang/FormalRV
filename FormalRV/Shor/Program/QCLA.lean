@@ -66,7 +66,7 @@
   ## Counts, against Draper's published formulas
 
   The source is `Library/quant-ph.0406142/source/log-adder.tex` (fetch:
-  `scripts/fetch_qcla_source.py`).  §4.2b `#guard`s these at every width from 4 to 15 and at both
+  `scripts/validation/fetch_qcla_source.py`).  §4.2b `#guard`s these at every width from 4 to 15 and at both
   RSA-2048-relevant widths.
 
       carry circuit   ours = Draper `4n − 3w(n) − 3⌊log n⌋ − 1`   EXACTLY, all n
@@ -681,7 +681,7 @@ private def rep (name : String) (ok : Bool) : Bool :=
 
 /-! ### §4.2b Against Draper's published formulas
 
-`Library/quant-ph.0406142/source/log-adder.tex`, fetched by `scripts/fetch_qcla_source.py`.  These
+`Library/quant-ph.0406142/source/log-adder.tex`, fetched by `scripts/validation/fetch_qcla_source.py`.  These
 are the checks that turn "our counts are in the right ballpark" into "our carry circuit IS his". -/
 
 -- ★★★ THE CARRY CIRCUIT MATCHES DRAPER EXACTLY, at every width — his eq. (oneway-size).
@@ -842,7 +842,7 @@ collision at a level that does not exist below `n = 16` would be invisible.
 So: adversarial cases at every width from 10 to 129, chosen to exercise the parts a tree adder can
 get wrong — the maximal carry chain (`2ⁿ−1 + 1`), exact wrap, both operands all-ones, and carries
 crossing the tree's top split (`2^(n−1) + 2^(n−1)`).  Widths 512 … 1060 are swept the same way in
-`scripts/QCLASymbolicCostRSA.lean`, which is where the slow cases live. -/
+`scripts/probes/QCLASymbolicCostRSA.lean`, which is where the slow cases live. -/
 
 /-- **Carry-chain-complete cases.**  For each `k ≤ n`, the pair `(2^k − 1, 1)` produces a carry
     chain of length EXACTLY `k`, and `(2^k − 1, 2^k − 1)` a chain of length `k` with generates

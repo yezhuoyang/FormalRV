@@ -76,7 +76,7 @@ the good event has zero probability for zero tables. Its headline now proves tha
 the repaired parsed precondition **rejects** that input. It no longer asserts that
 the current contract has an admitted counterexample.
 
-`scripts/ge2021_tables.py` constructs deterministic table data using efficient modular
+`scripts/generators/ge2021_tables.py` constructs deterministic table data using efficient modular
 exponentiation and a Boolean transform. Its data is untrusted until checked against
 the parsed source; the script is not a replacement semantic evaluator. The N=15
 small fixture uses bits=5, cm=1, g=2, gInv=8, 240 lookup words and 600 used

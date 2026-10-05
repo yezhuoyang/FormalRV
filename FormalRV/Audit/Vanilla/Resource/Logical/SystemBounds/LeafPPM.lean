@@ -904,7 +904,7 @@ set_option maxHeartbeats 2000000 in
 — the rule that compiles a gate IN ISOLATION, without the straight-line run's Clifford merge —
 emits **46** PPMs for the same Toffoli, which EXCEEDS `seamsTight.ops { t := 7, toff := 1 } = 42`.
 The artifact is written by the merged emitter (`Circ.toQParamPPMAST`, via
-`scripts/EmitQppmExamples.lean`), so §4 is the statement that matters; but any future consumer
+`scripts/emitters/EmitQppmExamples.lean`), so §4 is the statement that matters; but any future consumer
 that prices `gateToPPM` output must use 7 per `t`, not 6. -/
 theorem ccx_leaf_local_rule_is_looser :
     measOf (gateToPPM (.CCX wireA wireB wireT)) = 46

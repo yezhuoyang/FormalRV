@@ -137,10 +137,10 @@ originally offered, and the third one is the interesting one.
 **★★★★ THE EMITTER AND THE THEOREM READ THE `.prog` THROUGH DIFFERENT DOORS.**
 `Exercise.Parser.parseChecked` — which `prog_def` uses, hence the left side — is `parseFile` PLUS
 `resolveRecArgs`, the `GRAMMAR.md` §9.6 resolution of a call's record-base argument from
-SURFACE to PHYSICAL. `scripts/EmitQppmExamples.lean` called bare `parseFile`, so for every program
+SURFACE to PHYSICAL. `scripts/emitters/EmitQppmExamples.lean` called bare `parseFile`, so for every program
 whose top-level call passes a record base, the artifact on the right was compiled from a
 **different circuit** than the one `prog_def` binds. Measured by
-`scripts/DiffCompiledArtifact.lean`, which walks both terms and names each divergence:
+`scripts/lean_checks/DiffCompiledArtifact.lean`, which walks both terms and names each divergence:
 
 | unit | call | argument | artifact held | resolved circuit holds |
 |---|---|---|---|---|
@@ -176,7 +176,7 @@ evidence that either is right.
 
 ## ⚠ What is still outstanding — the three the sweep did not close
 
-`scripts/DiffCompiledArtifact.lean` runs all fifteen units. Twelve satisfy the equation (four of
+`scripts/lean_checks/DiffCompiledArtifact.lean` runs all fifteen units. Twelve satisfy the equation (four of
 them vacuously, as above — the differ labels them rather than counting them). Three do not, for
 three DIFFERENT reasons, and they must not be lumped together:
 

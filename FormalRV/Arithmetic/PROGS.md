@@ -7,9 +7,9 @@ QParam for the circuit, QParamSpec for the specification, in the syntax of
 **These files are checked, not decorative.** Run:
 
 ```
-python scripts/check_arith_progs.py         # both readers, through `lake env lean`
-python scripts/check_gadget_body_scope.py   # a free name in a body elaborates to 0
-python scripts/check_prog_no_dup_gadget.py  # one name, one declaring file
+python scripts/checks/check_arith_progs.py         # both readers, through `lake env lean`
+python scripts/checks/check_gadget_body_scope.py   # a free name in a body elaborates to 0
+python scripts/checks/check_prog_no_dup_gadget.py  # one name, one declaring file
 ```
 
 ⚠ `check_arith_progs.py` must use `lake env lean`, never `lake build`: a `.prog` edit does not
@@ -818,7 +818,7 @@ transcribed, still less proved. The refusals are named below, each with a measur
 
 `git mv` to `MeasuredAdder/`, then **four** referrers updated, not one: `Corpus/MeasAdder/Proof.lean`
 (3 `from "…"` sites) **and two scripts carrying HARDCODED path lists** —
-`scripts/CompileAllProgs.lean:41` and `scripts/ProbeRecRegress.lean:27`. That is the
+`scripts/lean_checks/CompileAllProgs.lean:41` and `scripts/probes/ProbeRecRegress.lean:27`. That is the
 rename-disables-a-script pattern again; a glob would not have needed touching.
 ✅ `lake build FormalRV.QParamSpec.Corpus.MeasAdder.Proof` → **exit 0 (3707 jobs)**, so the binding
 survived, and ★ **THE LEDGER DID NOT MOVE** (the acceptance test for any relocation).
@@ -876,7 +876,7 @@ counterexample, and it is refused above.
 `FormalRV/QParamSpec/QParam/ARITH_PORT_LEDGER.tsv` partitions all **237** circuit-valued defs in
 this tree.  As of 2026-08-24, after the pin-test fix above: **PORT 159 / RESOURCE-ONLY 16 / EXCLUDED-BY-RULE 26 / ALREADY-CARRIED 36**, with 20 of the PORT rows DEMOTED (mentioned in a `Corpus*.lean` but not pinned).
 
-⚠ The `178` this line used to quote predates both the 2026-08-23 corpus restructure and the pin-test fix; **regenerate rather than quote** — `python scripts/build_arith_ledger.py`, then read the COUNTS.  `--check` exits 1 on drift.
+⚠ The `178` this line used to quote predates both the 2026-08-23 corpus restructure and the pin-test fix; **regenerate rather than quote** — `python scripts/generators/build_arith_ledger.py`, then read the COUNTS.  `--check` exits 1 on drift.
 
 | subfolder | PORT | covered | file |
 |---|---:|---:|---|

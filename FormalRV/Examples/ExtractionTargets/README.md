@@ -88,7 +88,7 @@ dune exec --build-dir _build_system_contracts test/extraction_targets.exe -- ../
 cd ..
 lake build FormalRV.Examples.ExtractionTargets.Quantum
 python -m unittest ftq_vm.test_extraction_targets
-python scripts/audit_extraction_targets.py FormalRV/Examples/ExtractionTargets/VM_AUDIT.json
+python scripts/vm_audits/audit_extraction_targets.py FormalRV/Examples/ExtractionTargets/VM_AUDIT.json
 ```
 
 The remaining universal compiler boundary is induction over all R2 lowering branches

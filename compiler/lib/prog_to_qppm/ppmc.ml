@@ -5,7 +5,7 @@
             FormalRV/QParamPPM/PauliAlgebra.lean (the commutation decision)
             FormalRV/QParamPPM/RotMerge.lean     (the Clifford merge)
             FormalRV/QParamPPM/Render.lean       (the printer)
-            scripts/EmitQppmExamples.lean        (the file assembly)
+            scripts/emitters/EmitQppmExamples.lean        (the file assembly)
 
    ★★★★★ THE ACCEPTANCE TEST IS BYTE IDENTITY WITH THE LEAN EMITTER, ON ALL 22
    SHIPPED ARTIFACTS.  Nothing else would mean anything: a `.qppm` is an INPUT

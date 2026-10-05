@@ -23,7 +23,7 @@
 
   ⚠ REBUILD MARKER: a `.prog` edit does NOT invalidate this olean — the file is not a Lean
   dependency, and `touch` does not help (lake hashes content).  After editing `cuccaro.prog`,
-  change THIS file or the constants below silently keep the OLD parse.  `scripts/check_arith_progs.py`
+  change THIS file or the constants below silently keep the OLD parse.  `scripts/checks/check_arith_progs.py`
   runs the readers through `lake env lean`, which has no olean to replay.
 
   ⚠ REBUILD MARKER TOUCHED 2026-08-23 when `cuccaro.prog` had its `#` comments stripped.  The

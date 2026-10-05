@@ -17,7 +17,7 @@ Out:    surface3_adder2_d3.qasm , surface3_adder2_d3.roles.json
 import json
 import os
 
-# surface3 = surfaceHGP 3 = [[13,1,3]] (dumped from FormalRV scripts/DumpSurface3.lean)
+# surface3 = surfaceHGP 3 = [[13,1,3]] (dumped from FormalRV scripts/emitters/DumpSurface3.lean)
 HZ = [[0, 1, 9], [1, 2, 10], [3, 4, 9, 11], [4, 5, 10, 12], [6, 7, 11], [7, 8, 12]]
 Z_BDRY = [0, 3, 6]          # logical Z̄ support of a surface3 patch (Z0 Z3 Z6)
 PATCH = 13

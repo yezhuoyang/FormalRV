@@ -230,9 +230,9 @@ prove that a valid physical coordinate is the source's intended logical coordina
 Run from `C:\Users\yezhu\Documents\FormalRV`:
 
 ```powershell
-& scripts/CheckSystemCorpus.ps1
-& scripts/CheckZZSystemSpec.ps1
-& scripts/CheckSystemResources.ps1
+& scripts/drivers/CheckSystemCorpus.ps1
+& scripts/drivers/CheckZZSystemSpec.ps1
+& scripts/drivers/CheckSystemResources.ps1
 ```
 
 The corpus script freshly elaborates each file because `sys_def` embeds external file bytes;

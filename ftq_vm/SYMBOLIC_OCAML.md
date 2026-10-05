@@ -7,7 +7,7 @@ python -m ftq_vm run-symbolic PATH.sysprog --json
 python -m unittest ftq_vm.test_ocaml_symbolic
 python -m unittest ftq_vm.test_ocaml_resource_mutations ftq_vm.test_resource_paper_scale
 python -m ftq_vm.audit_symbolic
-python scripts/audit_resource_paper_scale.py
+python scripts/vm_audits/audit_resource_paper_scale.py
 ```
 
 The launcher incrementally builds `ocaml/resource_vm.ml` with Dune in its own
@@ -300,7 +300,7 @@ conditional allocation exchanges. The existing capacity/latency mutation suites
 remain applicable. These are engineering validation tests, not a formal proof
 of the OCaml checker.
 
-`python scripts/audit_ge2021_data_capacity.py` additionally follows a selected
+`python scripts/vm_audits/audit_ge2021_data_capacity.py` additionally follows a selected
 unconditional path through the **full regenerated distance-27 QEC source**.
 This separate compiler-based preflight gives a necessary dense resident-data
 capacity, without compiling or running the remaining circuit. It is explicitly
@@ -308,7 +308,7 @@ not a positive SysProg admission result or a full-program runtime estimate.
 
 The actual Cain–Xu LP24/BB18 code extraction audit is in
 `FormalRV/Audit/Resource/PaperInputs/components/CainXu2026Codes/README.md`, generated
-by `python scripts/audit_cainxu_code_blocks.py`. It includes complete physical
+by `python scripts/vm_audits/audit_cainxu_code_blocks.py`. It includes complete physical
 check matrices and logical bases, direct native compilation, repeated-loop
 admission, fourteen invalid-input controls and a separate literal-VM comparison
 for BB18. Full three-paper status and the broader test-suite failures are

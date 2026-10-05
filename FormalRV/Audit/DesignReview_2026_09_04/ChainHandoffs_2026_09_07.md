@@ -93,7 +93,7 @@ it is not a claim that the paper's actual execution attains that example.
    supply the arithmetic row's prime-array and loop laws, or connect those tables to
    the claimed short logarithm. The mask repair alone cannot establish `Pr >= 1/8`.
 5. **Source IO is invisible to ordinary Lake dependency tracking.** After a `.prog`
-   edit, refresh its readers with `scripts/build_hoare.py`; an unchanged `.lean`
+   edit, refresh its readers with `scripts/build/build_hoare.py`; an unchanged `.lean`
    timestamp is not evidence that its binding reflects the current source.
 6. **Declaration existence is not chaining.** The remaining missing source rows
    and unproved child-to-parent compositions are independent of the six-statement

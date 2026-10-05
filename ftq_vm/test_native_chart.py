@@ -2,7 +2,7 @@
 import random
 import unittest
 
-from scripts.audit_encoder_maintenance import gate
+from scripts.vm_audits.audit_encoder_maintenance import gate
 from ftq_vm.test_encoder_role_transport import local
 from ftq_vm.test_physical_instrument_transport import ZERO_RESET
 from ftq_vm.test_reset_coverage import density

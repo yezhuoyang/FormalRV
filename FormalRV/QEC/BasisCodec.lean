@@ -1,6 +1,6 @@
 /-
   FormalRV.QEC.BasisCodec — compact lossless encoding for imported GF(2)
-  vectors (the external-solver pipeline, `scripts/find_logicals.py`).
+  vectors (the external-solver pipeline, `scripts/validation/find_logicals.py`).
 
   A `BoolVec` of width `w` is stored as ONE `Nat` (bit `j` = entry `j`),
   written as a hex literal in the generated `*BasisImport.lean` files —

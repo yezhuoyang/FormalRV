@@ -171,7 +171,7 @@ The latest targeted command completed with **exit 1**, not success:
 
 ```powershell
 $env:LEAN_NUM_THREADS='2'
-C:/Python314/python.exe -X utf8 scripts/build_hoare.py `
+C:/Python314/python.exe -X utf8 scripts/build/build_hoare.py `
   --target FormalRV.Audit.Gidney2025.HoareXReadoutOutcomes `
   --source-directory FormalRV/Audit/Gidney2025
 ```
@@ -275,7 +275,7 @@ After `.prog` changes, plain Lake success can replay stale IO-generated source b
 Run the maintained source-refresh tool before accepting the aggregate:
 
 ```powershell
-C:/Python314/python.exe -X utf8 scripts/build_hoare.py `
+C:/Python314/python.exe -X utf8 scripts/build/build_hoare.py `
   --source-directory FormalRV/Audit/Gidney2025
 ```
 

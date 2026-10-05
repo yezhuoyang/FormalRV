@@ -56,7 +56,7 @@ when running from `compiler`, prefix both paths with `../`). Its test executable
 flag plus both paths. `--export-old` is historical and must fail under the corrected compiler.
 Build `FormalRV.Examples.AllocationExtents.Bounds` with Lake. Run
 `python -m unittest ftq_vm.test_allocation_extents`, then
-`python scripts/audit_allocation_extents.py FormalRV/Examples/AllocationExtents/VM_AUDIT.json`.
+`python scripts/vm_audits/audit_allocation_extents.py FormalRV/Examples/AllocationExtents/VM_AUDIT.json`.
 
 This closes the demonstrated physical-band escape and descriptor-width omissions. It does not
 prove the complete OCaml compiler refines these rules for every source, establish encoded Y+

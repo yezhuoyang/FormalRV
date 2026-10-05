@@ -20,7 +20,7 @@ ROOT = next(p for p in Path(__file__).resolve().parents if (p/'lakefile.toml').i
 sys.path.insert(0, str(ROOT))
 from scripts.program_sources import is_stage_folder, read_program
 from ftq_vm.symbolic import build, file_sha256, run
-from scripts.audit_resource_paper_scale import ge2021_scale
+from scripts.vm_audits.audit_resource_paper_scale import ge2021_scale
 
 SOURCE = ROOT/'FormalRV/Audit/GidneyEkera2021/GE2021.shared.prog'
 PAPER = ROOT/'Library/1905.09749/source/anc/estimate_costs.py'

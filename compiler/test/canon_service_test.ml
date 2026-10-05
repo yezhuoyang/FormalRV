@@ -8,7 +8,7 @@
    With `--canon IN.tsv OUT.tsv`: every line of IN is `dialect<TAB>expression` (`g` = the
    `.prog`/`.qppm` grammar, `i` = the `.qec`/`.sysprog` grammar); OUT gets
    `dialect<TAB>expression<TAB>canonical` with the canonical text printed by the dialect's own
-   printer, or `REFUSED: reason`.  `scripts/CheckNatPolyAgreement.lean` then reparses each row
+   printer, or `REFUSED: reason`.  `scripts/lean_checks/CheckNatPolyAgreement.lean` then reparses each row
    in Lean and checks that the compiler's printed bytes are Lean's own canonical bytes. *)
 
 open Formalrv_compile

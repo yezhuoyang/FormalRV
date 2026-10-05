@@ -7,15 +7,15 @@ say so under **Retractions** at the end.
 Two commands generate everything:
 
 ```
-lake env lean --run scripts/LedgerEvalAtPaper.lean <file.prog> <unit> k=v ... --keys toffoli
-python scripts/ledger_run_arbiters.py [--ge2021 | --gidney2025 | --draper]
+lake env lean --run scripts/probes/LedgerEvalAtPaper.lean <file.prog> <unit> k=v ... --keys toffoli
+python scripts/surveys/ledger_run_arbiters.py [--ge2021 | --gidney2025 | --draper]
 ```
 
 `LedgerEvalAtPaper.lean` evaluates the **parsed `resource` expression** — the same `SpecBlock` the
 77 `*_R_count_parsed_holds` theorems are about — at a chosen point, through `parseChecked` (the
 door `prog_def` uses) at fuel 64 (the fuel every `specCostOK` in the three `Audit/*/ResourceProof`
 files is stated at), and reports whether the value is fuel-stable. Its ℚ evaluator is a **byte copy**
-of `scripts/ProbeSpecPreflight.lean:67-270`, the shadow of `SExpr.evalF` that file calibrates with
+of `scripts/lean_checks/ProbeSpecPreflight.lean:67-270`, the shadow of `SExpr.evalF` that file calibrates with
 `--controls` against every welded column.
 
 ---
@@ -82,7 +82,7 @@ below compares the shared key, `toffoli`, and never a converted T count.
 reproduces the published `tbl:comparison` row (0.4 / 2.7 / 9.9 billions at *n* = 1024 / 2048 / 3072)
 to two significant figures — I checked: 0.4067 / 2.6983 / 9.8849.
 
-`python scripts/ledger_run_arbiters.py --ge2021`
+`python scripts/surveys/ledger_run_arbiters.py --ge2021`
 
 | n | OURS toffoli | SCRIPT toffoli | ratio | iters ours | iters scr | r_it | per-it ours | per-it scr | coset % |
 |---|---|---|---|---|---|---|---|---|---|
@@ -155,7 +155,7 @@ numerically adjacent by accident.
 seven rows of both the `Toffolis` column (1.1e9 … 2.7e11) and the `Qubits` column
 (742 / 1074 / 1399 / 2043 / 2692 / 3978 / 5261).
 
-`python scripts/ledger_run_arbiters.py --gidney2025`
+`python scripts/surveys/ledger_run_arbiters.py --gidney2025`
 
 | n | P | ours/shot | paper WORST/shot | r | paper EXPECT/shot | r | ours × E(shots) | published | r |
 |---|---|---|---|---|---|---|---|---|---|
@@ -234,7 +234,7 @@ as input (main.tex:721, 727) and contributes an architecture, a time-per-Toffoli
 ripple-vs-carry-lookahead **depth** comparison. So the only thing our proved `resource` lines can be
 checked against is the adder it cites: **Draper, quant-ph/0406142**.
 
-`python scripts/ledger_run_arbiters.py --draper`
+`python scripts/surveys/ledger_run_arbiters.py --draper`
 
 | our unit | our `resource` line | Draper | widths checked | disagreements |
 |---|---|---|---|---|

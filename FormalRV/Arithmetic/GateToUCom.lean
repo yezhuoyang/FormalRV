@@ -19,7 +19,7 @@ import FormalRV.Core.PadAction
 import FormalRV.Core.UnitaryOps
 -- The pure structural translation `Gate.toUCom` + its `rfl` unfolding lemmas now live in a
 -- Core-safe module (so the Resource counting layer can bridge to them without importing this
--- gadget/optimizer file — see `scripts/check_layering.py` R3).  Re-imported here so every existing
+-- gadget/optimizer file — see `scripts/checks/check_layering.py` R3).  Re-imported here so every existing
 -- consumer of `FormalRV.BQAlgo.Gate.toUCom` and the `Gate.toUCom_*` simp lemmas is unaffected.
 import FormalRV.Core.GateToUComDef
 -- NOTE: this import is needed for the generic `Gate` optimizer

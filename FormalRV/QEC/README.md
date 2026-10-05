@@ -9,7 +9,7 @@ counts (including every syndrome / surgery ancilla), gate counts, and logical-
 cycle durations — and the `FormalRV.System` layer answers the supply-side
 question: *can a finite machine run this demand in a given time?*
 
-Import discipline (enforced by `scripts/check_layering.py`): no file under
+Import discipline (enforced by `scripts/checks/check_layering.py`): no file under
 `FormalRV/QEC/` imports `FormalRV.System.*`, `FormalRV.Shor.*`, or
 `FormalRV.Audit.*`.
 

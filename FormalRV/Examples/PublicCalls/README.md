@@ -66,7 +66,7 @@ From the repository root, run:
 ```
 lake build FormalRV.Examples.PublicCalls.ArgumentsProof FormalRV.Examples.PublicCalls.Resources
 python -m unittest ftq_vm.test_public_calls
-python scripts/audit_public_calls.py FormalRV/Examples/PublicCalls/VM_AUDIT.json
+python scripts/vm_audits/audit_public_calls.py FormalRV/Examples/PublicCalls/VM_AUDIT.json
 ```
 
 The compiler suite passed in the isolated `_build_public_frames` directory. Logs under

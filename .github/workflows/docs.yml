@@ -2,7 +2,7 @@ name: Documentation
 
 # Build the FormalRV-only API docs and deploy them to GitHub Pages.
 #
-# The docs are produced by a small Python generator (scripts/gen_docs.py) that
+# The docs are produced by a small Python generator (scripts/generators/gen_docs.py) that
 # parses this project's own .lean sources and emits a static HTML site. It does
 # NOT build Lean or mathlib, so the whole job runs in seconds and documents only
 # FormalRV's declarations (not the entire mathlib closure).
@@ -37,7 +37,7 @@ jobs:
           python-version: '3.x'
 
       - name: Generate FormalRV API docs
-        run: python scripts/gen_docs.py --out site
+        run: python scripts/generators/gen_docs.py --out site
 
       - name: Setup Pages
         uses: actions/configure-pages@v5

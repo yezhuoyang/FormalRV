@@ -69,8 +69,8 @@ them mentions `.qppm`, `.qec`, `.sysprog`, the `Passes` rulebooks or `Descent`. 
 no longer exist, among them `FormalRV/Audit/HEADLINES.lean`, `FormalRV/Shor/Main.lean`, a
 `ShorLanguage` layer, a `Public/` layer and the `.audit_digest.md` files. The code map marks the
 three reference files as legacy. `ARCHITECTURE.md`, `API_INDEX.md` and `TECHNICAL_DEBT.md` stay in
-place because CI runs `scripts/check_layering.py`, `scripts/check_closure.py` and
-`scripts/check_claims.py` (`.github/workflows/lean_action_ci.yml`), and those scripts cite them.
+place because CI runs `scripts/checks/check_layering.py`, `scripts/checks/check_closure.py` and
+`scripts/checks/check_claims.py` (`.github/workflows/lean_action_ci.yml`), and those scripts cite them.
 `GLOSSARY.md` is linked from many folder READMEs under `FormalRV/`. For the current layout, use the
 code map and the design documents above.
 
@@ -113,11 +113,11 @@ old-to-new path list for `moves/COMPILE.md`).
 - [GE2021_PROGRAM.md](GE2021_PROGRAM.md): BNF of the Lean `Circ` AST and the printed GE2021 program
   `FormalRV.Shor.Program.GE2021Paper.ge2021FullShor`. It describes that Lean object, not the authored
   `FormalRV/Audit/GidneyEkera2021/GE2021.prog` stage folder. The module
-  `FormalRV.Shor.Program.GE2021Paper` is no longer in the tree, and `scripts/print_ge2021.lean` still
+  `FormalRV.Shor.Program.GE2021Paper` is no longer in the tree, and `scripts/emitters/print_ge2021.lean` still
   imports it, so the listing cannot be regenerated as is.
-- `GE2021_PROGRAM.pp.txt`: the same program printed by `scripts/print_ge2021.lean`.
+- `GE2021_PROGRAM.pp.txt`: the same program printed by `scripts/emitters/print_ge2021.lean`.
 - `QEC_PROGRAM.pp.txt`: a rotated-surface-code QEC program at d = 27 printed by
-  `scripts/print_qec_program.lean`.
+  `scripts/emitters/print_qec_program.lean`.
 
 ## Figures
 

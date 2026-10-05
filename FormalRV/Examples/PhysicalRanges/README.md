@@ -58,7 +58,7 @@ dune exec test/physical_ranges.exe -- --export ../FormalRV/Examples/PhysicalRang
 Pop-Location
 lake build FormalRV.Examples.PhysicalRanges.Proofs FormalRV.Examples.SelectorTransport.Proofs
 python -m unittest ftq_vm.test_physical_ranges
-python scripts/audit_physical_ranges.py FormalRV/Examples/PhysicalRanges/VM_AUDIT.json
+python scripts/vm_audits/audit_physical_ranges.py FormalRV/Examples/PhysicalRanges/VM_AUDIT.json
 ```
 
 The shared base machine is read from the guarded example's complete machine input; the generator

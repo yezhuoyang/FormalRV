@@ -95,8 +95,8 @@ Build `bin/main.exe`, `bin/prepare_qppm.exe`, `bin/prepare_qec.exe` and
 
 ```text
 python scripts/check_paper_generation.py --compiler compiler/_build_resource_continuation/default/bin/main.exe
-python scripts/audit_ge2021_data_capacity.py
-python scripts/audit_cainxu_code_blocks.py
+python scripts/vm_audits/audit_ge2021_data_capacity.py
+python scripts/vm_audits/audit_cainxu_code_blocks.py
 python -m unittest discover -s ftq_vm -p test_*.py
 python -m unittest discover -s compiler/test -p test_generation_cli.py
 python scripts/check_audit_layout.py

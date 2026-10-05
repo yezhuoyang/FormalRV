@@ -1575,7 +1575,7 @@ theorem gMultiplyAddRwLoaded_unelaborated_call_refuses_to_price (env : VarEnv) :
 /-! ## §23 ★★★★★★ `gModExpIdealLoaded` — **THE MODULAR-EXPONENTIATION CHAIN, AND THE FIRST
     THREE-LEVEL `Σ` IN THIS LANE**
 
-★★★ PRE-FLIGHT FIRST (owner's standing instruction).  `scripts/ProbeSpecPreflight.lean
+★★★ PRE-FLIGHT FIRST (owner's standing instruction).  `scripts/lean_checks/ProbeSpecPreflight.lean
 FormalRV/Audit/GidneyEkera2021/GE2021.prog --only gModExpIdealLoaded --points 400` reports
 **AGREES** — six admissible points (0 discarded for failing `requires`), all five constrained keys
 equal at each, widths `wExp ∈ {1,…,6}`.  Only then was anything proved.

@@ -98,4 +98,4 @@ and flag are clean. ∎
 
 Reproduce: `lake env lean …/Cuccaro/Example.lean` writes
 `diagrams/cuccaro_modadd_3_3_1.qasm`, then
-`python scripts/draw_qasm.py diagrams/cuccaro_modadd_3_3_1.qasm diagrams/cuccaro_modadd_3_3_1.png diagrams/cuccaro_modadd_3_3_1.io.json`.
+`python scripts/validation/draw_qasm.py diagrams/cuccaro_modadd_3_3_1.qasm diagrams/cuccaro_modadd_3_3_1.png diagrams/cuccaro_modadd_3_3_1.io.json`.

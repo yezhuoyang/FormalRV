@@ -94,7 +94,7 @@ def codeOfName (nm : String) (d : Nat) : Option CSSCode :=
 so `derivedK lp20` is ~7.5 min — paid by EVERY parse of EVERY file naming the code, on every build.
 For a registry code the declared `k` is checked against the length of its logical basis instead, and
 `n` against the registry's `n` rather than by forcing the ~15 s matrix construction.  Weaker, and
-said so out loud: `CodeRegistry.nk?`'s docstring and `scripts/ProbeRegistryK.lean` are where the two
+said so out loud: `CodeRegistry.nk?`'s docstring and `scripts/probes/ProbeRegistryK.lean` are where the two
 are tied back together. -/
 def registryNK (nm : String) : Option (Nat × Nat) := CodeRegistry.nk? nm
 

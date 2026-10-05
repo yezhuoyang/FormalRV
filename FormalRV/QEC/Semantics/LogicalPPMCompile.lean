@@ -13,7 +13,7 @@
   Two facts force the design, and both were checked rather than assumed:
 
   * `Descent/FactoringBridge.lean` imports `FormalRV.Shor.*`, which `QEC/` may not
-    (`scripts/check_layering.py` R1/R2).
+    (`scripts/checks/check_layering.py` R1/R2).
   * The gadget library is data, so a larger code is a different input rather than a different proof.
 
   So the compiler is stated `∀ program, ∀ realisation`, and the Shor program is one input.  This is

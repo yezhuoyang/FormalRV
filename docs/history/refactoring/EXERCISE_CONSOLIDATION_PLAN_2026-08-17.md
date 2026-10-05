@@ -212,7 +212,7 @@ directory cannot distinguish "committed" from "present on disk".
 |---|---|---|
 | 1.1 | add `lake build Exercise` to `lean_action_ci.yml` | today CI builds only `FormalRV`; the two Exercise steps that exist (`ParserCheck`, `ProgramsQ`) do not import `Spec/` |
 | 1.2 | add a step that **fails on a `#verify_clean` REJECT** | 1235 `#verify_clean` are currently checked only as a side effect of `lake build`, which does not re-emit cached messages on a replay |
-| 1.3 | extend `scripts/check_semantics_rails.py`'s `SCAN_DIRS` (`:65`) from `["FormalRV"]` to include `Exercise` | the one-semantics guard has never scanned the directory that defines a whole new elaboration column |
+| 1.3 | extend `scripts/checks/check_semantics_rails.py`'s `SCAN_DIRS` (`:65`) from `["FormalRV"]` to include `Exercise` | the one-semantics guard has never scanned the directory that defines a whole new elaboration column |
 | 1.4 | add a `sorry`/`decide`/`native_decide`-in-theorem lint over `FormalRV/QParamSpec/` | there is **one live violation**: `Spec/Lookup.lean:1159` uses `decide` inside `lookupProg_is_lookupProgOLD_with_the_coherent_release`, while the suite's own ban is written out at `MeasAdderResource.lean:595` and asserted satisfied in 12 docstrings |
 | 1.5 | fix 1.4's finding | replace with `Circ`-level `rfl` on a closed `Bool`, the pattern `Placement.lean:91` already uses |
 

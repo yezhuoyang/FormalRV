@@ -15,7 +15,7 @@ open FormalRV.QParamSpec.BasisAncillaFreshness
 ⚠⚠ **NOTHING BOUND THE DESIGN-CORPUS GROVER FILE BEFORE THIS.**  `FormalRV.Examples.Grover.Gadgets.lean` and
 `QParamBinding.lean` bind `FormalRV/Examples/Grover/GroverLegacy.spec` and `programs/GroverLegacy.prog` — a DIFFERENT,
 smaller file (3.4 kB vs 8.1 kB) with no `@ id()` maps and no `define` column.  So the eight blocks
-`scripts/survey_basis_rows.py` counts for `Grover.prog` had no Lean binding at all, and the two
+`scripts/surveys/survey_basis_rows.py` counts for `Grover.prog` had no Lean binding at all, and the two
 basis-reachable ones (`andChain`, `andChainRev`) could not even be STATED.  This file binds it.
 
 ★ What is proved here is the VALUE half of both rows: the `.prog`'s `andChainBit` recurrence and
@@ -3225,7 +3225,7 @@ theorem groverDiffusion_row_is_satisfiable (F : Nat) (c : Ctx)
 `Req`, and until this section `Grover.prog`'s `groverStep`, `groverIterate` and `groverProgram`
 had NO `qparmspec_def` anywhere in the tree — so no theorem about them could be written down at
 all.  The survey counted them as ordinary open rows and every handoff costed them as glue.
-`scripts/survey_basis_rows.py` now separates the two grades and names them.
+`scripts/surveys/survey_basis_rows.py` now separates the two grades and names them.
 
 ★ Binding them is also the only compiled proof that the blocks PARSE.  All three elaborate.
 

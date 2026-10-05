@@ -1,0 +1,169 @@
+"""Generate a certified RSA-2048-shaped witness for the Ekera-Hastad A.2 `requires` clauses.
+
+p - 1 = 2 * (distinct odd primes < 4096, set A), q - 1 = 2 * (set B), A and B disjoint, p and q 1024-bit primes
+with p * q of 2048 bits, g a common primitive root.  Then ord_{pq}(g) = lcm(p - 1, q - 1) = (p - 1)(q - 1) / 2,
+and every certificate the Lean side checks (Lucas data for p and q, the period bound) is a few hundred modular
+powers evaluated by the kernel.
+
+usage: PYTHONIOENCODING=utf-8 python scripts/generators/gen_rsa2048_witness.py [seed] > FormalRV/Shor/Witness/RSA2048.lean
+Paper point: ehM 1023, ehL 1003, nA 2026.
+"""
+import random
+import sys
+
+EH_M, EH_L = 1023, 1003
+NA = EH_M + EH_L
+NL = "\n"
+
+TAIL = """/-- The paper point: `ehM = 1023`, `ehL = 1003`, `nA = ehM + ehL`, `ehD = (p + q)/2 - 1 - 2^ehM`. -/
+def ehM : ℕ := 1023
+def ehL : ℕ := 1003
+def nA : ℕ := ehM + ehL
+def N : ℕ := p * q
+def ehD : ℕ := (p + q) / 2 - 1 - 2 ^ ehM
+
+theorem p_cert : lucasOK 1100 64 p g pFactors = true := by decide +kernel
+theorem q_cert : lucasOK 1100 64 q g qFactors = true := by decide +kernel
+
+theorem p_prime : p.Prime := (lucasOK_spec p_cert).1
+theorem q_prime : q.Prime := (lucasOK_spec q_cert).1
+
+theorem bound_le_lcm : 2 ^ nA + ehD * (2 ^ ehL - 1) ≤ Nat.lcm (p - 1) (q - 1) := by decide +kernel
+
+/-- The `requires` period guard at the paper point, for this witness. -/
+theorem period_guard :
+    ∀ t < 2 ^ nA + ehD * (2 ^ ehL - 1), t = 0 ∨ g ^ t % N ≠ 1 := fun t ht =>
+  period_guard_of_primitive_roots (lucasOK_spec p_cert).2 (lucasOK_spec q_cert).2 t
+    (lt_of_lt_of_le ht bound_le_lcm)
+
+/-- The A.2 size clauses: `ehD < 2^ehM`, `ehSum = p + q`, `N` has 2048 bits, `N` odd,
+`2 ≤ p < q`. -/
+theorem size_clauses : ehD < 2 ^ ehM ∧ 2 * (ehD + 2 ^ ehM + 1) = p + q ∧ 2 ^ 2047 ≤ N ∧ N < 2 ^ 2048
+    ∧ N % 2 = 1 ∧ 2 ≤ p ∧ p < q := by decide +kernel
+
+end FormalRV.Shor.Witness.RSA2048
+"""
+
+
+def small_primes(limit):
+    sieve = bytearray([1]) * limit
+    sieve[0:2] = b"\x00\x00"
+    for i in range(2, int(limit ** 0.5) + 1):
+        if sieve[i]:
+            sieve[i * i::i] = bytearray(len(sieve[i * i::i]))
+    return [i for i in range(3, limit) if sieve[i]]
+
+
+def probable_prime(n, rng):
+    if n < 2:
+        return False
+    for sp in (2, 3, 5, 7, 11, 13, 17, 19, 23, 29):
+        if n % sp == 0:
+            return n == sp
+    d, s = n - 1, 0
+    while d % 2 == 0:
+        d //= 2
+        s += 1
+    for _ in range(40):
+        a = rng.randrange(2, n - 1)
+        x = pow(a, d, n)
+        if x in (1, n - 1):
+            continue
+        for _ in range(s - 1):
+            x = x * x % n
+            if x == n - 1:
+                break
+        else:
+            return False
+    return True
+
+
+def smooth_prime(pool, rng):
+    """A prime p in [sqrt(2) 2^1023, 2^1024) with p - 1 = 2 * prod(distinct primes from pool)."""
+    lo, hi = (1 << 1022) * 14143 // 10000 + 1, 1 << 1023
+    while True:
+        cand = pool[:]
+        rng.shuffle(cand)
+        prod, used = 1, []
+        for ell in cand:
+            if prod * 4096 >= lo:
+                break
+            prod *= ell
+            used.append(ell)
+        rest = [ell for ell in cand if ell not in used]
+        finals = [ell for ell in rest if lo <= prod * ell < hi]
+        if not finals:
+            continue
+        last = rng.choice(finals)
+        p = 2 * prod * last + 1
+        if probable_prime(p, rng):
+            return p, sorted([2] + used + [last])
+
+
+def lean_list(xs, indent="  "):
+    out, line = [], indent
+    for k, x in enumerate(xs):
+        piece = str(x) + (", " if k < len(xs) - 1 else "")
+        if len(line) + len(piece) > 96:
+            out.append(line.rstrip())
+            line = indent
+        line += piece
+    out.append(line.rstrip())
+    return "[" + NL + NL.join(out) + "]"
+
+
+def main():
+    seed = int(sys.argv[1]) if len(sys.argv) > 1 else 20260928
+    rng = random.Random(seed)
+    pool = small_primes(4096)
+    rng.shuffle(pool)
+    half = len(pool) // 2
+    p, pfs = smooth_prime(pool[:half], rng)
+    q, qfs = smooth_prime(pool[half:], rng)
+    if p > q:
+        p, q, pfs, qfs = q, p, qfs, pfs
+    g = next(g for g in range(2, 1000)
+             if all(pow(g, (p - 1) // ell, p) != 1 for ell in set(pfs))
+             and all(pow(g, (q - 1) // ell, q) != 1 for ell in set(qfs)))
+    n = p * q
+    d = (p + q) // 2 - 1 - 2 ** EH_M
+    bound = 2 ** NA + d * (2 ** EH_L - 1)
+    lcm = (p - 1) * (q - 1) // 2
+    assert n.bit_length() == 2048 and p.bit_length() == q.bit_length() == 1024
+    assert 0 <= d < 2 ** EH_M and bound <= lcm
+    assert 2 * (d + 2 ** EH_M + 1) == p + q
+    sys.stderr.write(f"p,q 1024-bit; |pfs|={len(pfs)} |qfs|={len(qfs)}; g={g}; ehD bits={d.bit_length()}; "
+                     f"bound bits={bound.bit_length()} <= lcm bits={lcm.bit_length()}{NL}")
+    lines = [
+        "import FormalRV.Shor.Witness.Certificates",
+        "",
+        "/-! A certified RSA-2048-shaped witness for the Ekera-Hastad A.2 `requires` clauses, generated by",
+        f"`scripts/generators/gen_rsa2048_witness.py` (seed {seed}).  `p - 1` and `q - 1` are 2 times",
+        "products of distinct odd primes below 4096 with no common odd factor, and `g` is a primitive root",
+        "mod both, so `ord_(pq) g = lcm (p-1) (q-1)`; every check below is a kernel computation. -/",
+        "",
+        "namespace FormalRV.Shor.Witness.RSA2048",
+        "",
+        "open FormalRV.Shor.Witness",
+        "",
+        "/-- The prime factors of `p - 1`. -/",
+        f"def pFactors : List ℕ := {lean_list(pfs)}",
+        "",
+        "/-- The prime factors of `q - 1`. -/",
+        f"def qFactors : List ℕ := {lean_list(qfs)}",
+        "",
+        "/-- A 1024-bit prime. -/",
+        "def p : ℕ := pFactors.prod + 1",
+        "",
+        "/-- A 1024-bit prime; `p * q` has 2048 bits. -/",
+        "def q : ℕ := qFactors.prod + 1",
+        "",
+        "/-- A common primitive root. -/",
+        f"def g : ℕ := {g}",
+        "",
+    ]
+    sys.stdout.write(NL.join(lines) + NL + TAIL)
+
+
+if __name__ == "__main__":
+    main()

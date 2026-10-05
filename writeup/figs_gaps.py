@@ -226,7 +226,7 @@ def fig_cx_toffoli():
     """B1 — the Toffoli count of the circuit being priced.
 
     Per-kernel counts are `#guard`ed AST walks:
-    FormalRV/Audit/CainXu2026/QCLARecompilation.lean, scripts/QCLASymbolicCostRSA.lean.
+    FormalRV/Audit/CainXu2026/QCLARecompilation.lean, scripts/probes/QCLASymbolicCostRSA.lean.
     """
     labels = ["GE2021 ripple\n(inherited by App. F)", "QCLA substituted\n(measured)",
               "charitable bound\n(every objection granted)"]

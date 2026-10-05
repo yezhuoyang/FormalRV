@@ -64,7 +64,7 @@ From `compiler`, run the `test/logical_delivery_extents.exe` Dune executable wit
 `--export ../FormalRV/Examples/DeliveryPorts ../FormalRV/Examples/PhysicalRanges/fast.sysprog`.
 From the repository root, build `FormalRV.Examples.DeliveryPorts.Bounds` with Lake, run
 `python -m unittest ftq_vm.test_delivery_ports`, and run
-`python scripts/audit_delivery_ports.py FormalRV/Examples/DeliveryPorts/VM_AUDIT.json`.
+`python scripts/vm_audits/audit_delivery_ports.py FormalRV/Examples/DeliveryPorts/VM_AUDIT.json`.
 
 The tests prepare and subsequently discard factory outputs; they do not perform a magic-state
 injection. A factory's encoded output state remains a separate quantum implementation contract.

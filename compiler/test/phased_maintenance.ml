@@ -6,7 +6,7 @@
    round helper still compiles (the maintenance-only helper goes through C2, P4, C4, P5, P6).
    Explicit: idle blocks get each phase with its own helper and decode jobs, a period-1 phase
    every round, a period-P phase ceil(rounds / P) times.  Both on a phased Steane code and on the
-   yoked fixture (scripts/make_yoked_code.py 3 4). *)
+   yoked fixture (scripts/generators/make_yoked_code.py 3 4). *)
 open Formalrv_compile
 open Gexpr
 

@@ -24,7 +24,7 @@
       for i in 0..k:  for t in 0..(k - (i+1)):  <gadget>
 
   the inner trip count varies with `i`, so pricing the body at `i = 0` over-counts.  **Shor's exact
-  inverse-QFT ladder has exactly this shape** — `scripts/print_qec_program.lean:51-52` emits
+  inverse-QFT ladder has exactly this shape** — `scripts/emitters/print_qec_program.lean:51-52` emits
   `.forRange "i" 0 (var k) (.forRange "t" 0 (sub (var k) (add (var i) 1)) …)`.
 
   So the loop-preserving tally is justified for the adder and **not** justified for the QFT ladder,

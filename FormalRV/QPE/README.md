@@ -128,7 +128,7 @@ Rendered by standard Qiskit from the emitted OpenQASM (Qiskit draws `cu1(λ)` as
 ![QPE for a phase oracle, 3 measurement qubits](diagrams/qpe_phase_3qubit.png)
 
 Reproduce: `lake build FormalRV.QPE.QPEExample` (writes `diagrams/qpe_phase_3qubit.qasm`
-+ `.io.json`), then `python scripts/draw_qasm.py diagrams/qpe_phase_3qubit.qasm diagrams/qpe_phase_3qubit.png diagrams/qpe_phase_3qubit.io.json`.
++ `.io.json`), then `python scripts/validation/draw_qasm.py diagrams/qpe_phase_3qubit.qasm diagrams/qpe_phase_3qubit.png diagrams/qpe_phase_3qubit.io.json`.
 
 ## Emit OpenQASM — the SAME unified framework as QFT and the arithmetic gadgets
 

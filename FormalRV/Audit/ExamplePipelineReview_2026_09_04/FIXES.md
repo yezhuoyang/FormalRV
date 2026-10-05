@@ -38,7 +38,7 @@ python .../verify_fixes.py                                     14 checks, all gr
 OCaml compiler's own output. Before this change that comparison was OCaml **against the Lean
 emitter**, and `compiler/README.md` calls byte identity "the acceptance test, and nothing else
 would do". It is now byte identity with itself, which is idempotence and not agreement.
-Re-running `scripts/EmitQppmExamples.lean` would produce the OLD text — including the defects
+Re-running `scripts/emitters/EmitQppmExamples.lean` would produce the OLD text — including the defects
 findings 5, 6 and 7 name — so the two producers have deliberately diverged and the Lean emitter
 is the one that is behind.
 

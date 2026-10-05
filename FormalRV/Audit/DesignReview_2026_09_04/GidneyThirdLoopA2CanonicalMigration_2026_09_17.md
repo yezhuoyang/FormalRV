@@ -61,7 +61,7 @@ parameter-dependent collection of wrap and swap-readout records documented in
 consumers. The basis readout probability row must not be generalized to arbitrary
 coherent inputs while retaining a false unconditional uniformity claim.
 
-After installation, force source-aware regeneration with `scripts/build_hoare.py`,
+After installation, force source-aware regeneration with `scripts/build/build_hoare.py`,
 run one aggregate build at a time, freeze and rehash the complete import closure,
 run fresh source bindings and the implementation census, and update the validation
 ledger, status, and gap map. Until then these checked candidate modules remain

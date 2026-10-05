@@ -78,11 +78,11 @@ Two ratchets enforce that: a stale entry (one that no longer names a live rail) 
 deleting a rail forces deleting its line; and the entry count is budgeted by `ALLOWLIST_BUDGET` in
 the checker, so growing the allowlist takes a visible edit to a second file.
 
-## 6. THE CHECKER — `scripts/check_semantics_rails.py`
+## 6. THE CHECKER — `scripts/checks/check_semantics_rails.py`
 
 ```
-python3 scripts/check_semantics_rails.py          # exit 1 on any new rail — FAILS THE BUILD
-python3 scripts/check_semantics_rails.py --list   # every hit, allowlisted ones included
+python3 scripts/checks/check_semantics_rails.py          # exit 1 on any new rail — FAILS THE BUILD
+python3 scripts/checks/check_semantics_rails.py --list   # every hit, allowlisted ones included
 ```
 
 Wired into `.github/workflows/lean_action_ci.yml` (runs on every push and PR, before the Lean

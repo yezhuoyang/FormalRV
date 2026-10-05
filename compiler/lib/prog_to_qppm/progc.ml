@@ -1,7 +1,7 @@
 (* ────────────────────────────────────────────────────────────────────────────
    progc.ml — **THE FILE ASSEMBLY AND THE DRIVER.**
 
-   Mirrors  scripts/EmitQppmExamples.lean       (what the artifact contains)
+   Mirrors  scripts/emitters/EmitQppmExamples.lean       (what the artifact contains)
             FormalRV/QParamSpecPPM/Surface/SourceSpecs.lean  (srcOf / dstOf / the slicers)
             FormalRV/QParamSpec/Core/SourceLoad.lean (`use` expansion)
 

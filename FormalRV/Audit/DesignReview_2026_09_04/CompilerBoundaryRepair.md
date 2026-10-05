@@ -116,7 +116,7 @@ zero-bound conclusion must not be transferred to it without separate analysis.
 The repaired source and its semantic/regression aggregate can pass Lean while
 symbolic GE emission remains unsupported. The maintained emitter reports the
 three refusals and returns without writing that artifact
-(`scripts/EmitQppmExamples.lean:134`). A process exit code of zero does not mean
+(`scripts/emitters/EmitQppmExamples.lean:134`). A process exit code of zero does not mean
 that every requested artifact was emitted. Similarly, the observed OCaml
 `progc --check` result was two matching artifacts and one GE mismatch, with zero
 refusals and exit code zero; it does not establish agreement for GE.

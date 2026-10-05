@@ -24,7 +24,7 @@
 # ── Existing headline / audit / enforcement surfaces ─────────────────────────
 /FormalRV/Audit/HEADLINES.lean                  @yezhuoyang
 /FormalRV/Verifier/                             @yezhuoyang
-/scripts/check_layering.py                      @yezhuoyang
+/scripts/checks/check_layering.py                      @yezhuoyang
 
 # ── Governing documents (architecture / plan / vocabulary / claims ledger) ───
 /ARCHITECTURE.md                                @yezhuoyang

@@ -4,7 +4,7 @@
   `docs/design/SYMBOLIC_ARITHMETIC_PLAN.md` §3.7: every emitter re-spells the symbolic
   expressions it prints in the one verified normal form.  The OCaml compiler does it through
   `Qppm_ast.map_exprs` and the `nexpr_canon` service; this module is the same traversal for the
-  Lean emitter (`scripts/EmitQppmExamples.lean`), over the Lean `.qppm` AST, with `NExpr.canon`
+  Lean emitter (`scripts/emitters/EmitQppmExamples.lean`), over the Lean `.qppm` AST, with `NExpr.canon`
   (`Core/Symbolic/Canon.lean`, proved value-preserving by `NExpr.canon_eval`).
 
   ★ ADDITIVE.  Nothing here changes an existing definition; the emitter calls `QppmFile.canonExprs`

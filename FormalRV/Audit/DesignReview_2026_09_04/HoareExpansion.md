@@ -61,7 +61,7 @@ The complex modular table action, coherent unlookup/phase correction, approximat
 
 ## Validation
 
-- **Fresh aggregate passed:** `python scripts/build_hoare.py` completed successfully with 3829 Lake jobs. All 37 reachable source-binding modules were refreshed. Every one of the 102 clean gates in the 23 new interface/audit files was accepted. These checks cover the initial migration plus this expansion; 34 gates were added in this pass.
+- **Fresh aggregate passed:** `python scripts/build/build_hoare.py` completed successfully with 3829 Lake jobs. All 37 reachable source-binding modules were refreshed. Every one of the 102 clean gates in the 23 new interface/audit files was accepted. These checks cover the initial migration plus this expansion; 34 gates were added in this pass.
 - **Compatibility consumers passed:** a normal Lake build of GE `Semantic.CosetPrep` and all three `Semantic.OutcomesChain` targets completed successfully with 3876 jobs. The changed shared coset helper also rebuilt Cain's coset consumer. The old outcome statements remain conditional/boundary results, as their new headers explain.
 - **Compiler consistency passed:** the built OCaml compiler's `progc --check` returned three byte-identical PPM artifacts, zero differences, and zero refusals. The only `.prog` change since the initial pass is the Gidney comment correction; all three `.qppm` hashes are unchanged.
 - **Static checks passed:** no `sorry`, `admit`, new axiom, or `native_decide` in the 23 new Lean files; maximum line length 100; scoped `git diff --check` passed; no executable import of the deleted `HoareChain` remains. Existing dependency linter warnings remain visible.

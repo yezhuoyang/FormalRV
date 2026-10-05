@@ -3,9 +3,9 @@ from pathlib import Path
 import unittest
 
 from ftq_vm.sysprog import VMError
-from scripts.audit_family_extent import audit
-from scripts.audit_current_paper_extraction import machine_field
-from scripts.audit_paper_local_frames import run_text
+from scripts.vm_audits.audit_family_extent import audit
+from scripts.vm_audits.audit_current_paper_extraction import machine_field
+from scripts.vm_audits.audit_paper_local_frames import run_text
 from scripts.program_sources import read_program, read_program_bytes
 
 ROOT = Path(__file__).resolve().parents[1] / 'FormalRV/Examples/FamilyExtent'

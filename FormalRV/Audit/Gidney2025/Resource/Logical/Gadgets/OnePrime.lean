@@ -2074,7 +2074,7 @@ def gOPArr : ArrEnv :=
 by `pAt(i)−1 < 2^cl` (7810×), `pAt(i) ≤ 2^ell` (2910×) and **`Pmod[i] = pAt(i)` (1280×)**.  The
 third is not a search-budget problem: `arrFn` produces values in `[0,8)` and `pAt(i)` is one of six
 five-digit primes.  So this witness was built by hand and CHECKED by
-`scripts/ProbeG25OnePrimeAdmissible.py`, which evaluates every conjunct at
+`scripts/checks/ProbeG25OnePrimeAdmissible.py`, which evaluates every conjunct at
 
     i = 0   D = 17   cl = 16   ell = 16   w3 = 2   W3a = 8   W3b = 8
     w1 = 2  W1 = 1   m = 2     w4 = 2     W4 = 1   f = 2

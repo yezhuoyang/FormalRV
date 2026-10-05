@@ -3,7 +3,7 @@ from copy import deepcopy
 import unittest
 
 from ftq_vm.sysprog import execute, parse_source, VMError
-from scripts.audit_paper_surface_components import COMPONENTS, audit
+from scripts.vm_audits.audit_paper_surface_components import COMPONENTS, audit
 
 
 class PaperSurfaceComponentsTests(unittest.TestCase):

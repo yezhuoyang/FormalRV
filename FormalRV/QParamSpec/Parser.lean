@@ -7,7 +7,7 @@
   second AST, no surface type, no elaboration step in between: `parseFile` produces `Circ` and
   `GadgetDef`s directly, so every program in `Exercise/programs/*.prog` travels the one canonical
   path — `Circ ──instantiate──▶ Circ ──toBaseCom──▶ BaseCom ──c_eval──▶`.
-  (`scripts/check_semantics_rails.py` sees a `String → Except String _`, never a `Circ → _`, so
+  (`scripts/checks/check_semantics_rails.py` sees a `String → Except String _`, never a `Circ → _`, so
   this is not a rail.)
 
   ══════════════════════════════════════════════════════════════════════════════════════════════

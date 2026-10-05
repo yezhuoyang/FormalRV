@@ -5,7 +5,7 @@ nothing else. Everything in this folder imports **only the circuit IRs**
 (`Core.Gate`, `Core.QuantumGate`, the QEC physical-circuit leaf IR
 `QEC.Circuit.PhysCircuit`, the PPM/Pauli-rotation leaf IRs, and the SysCall leaf
 IR `System.Core.Architecture` + `System.Core.CodedLayout` that `SysCallCount.lean`
-counts over — the exact allowlist is enforced by `scripts/check_layering.py` R3)
+counts over — the exact allowlist is enforced by `scripts/checks/check_layering.py` R3)
 — never the gadget constructors, never the correctness proofs. As of 2026-07 the
 folder's whole transitive import closure outside `Core.*`/`Resource.*` is exactly
 those six leaf modules plus the 51-line zero-import stub

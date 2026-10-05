@@ -92,7 +92,7 @@ dune exec --build-dir _build_system_contracts test/split_binding.exe -- ../Forma
 cd ..
 lake build FormalRV.Examples.SplitBinding.Controls FormalRV.Examples.SplitBinding.split2000 FormalRV.Examples.SplitBinding.split_serial_decoder
 python -m unittest ftq_vm.test_split_binding
-python scripts/audit_split_binding.py FormalRV/Examples/SplitBinding/VM_AUDIT.json
+python scripts/vm_audits/audit_split_binding.py FormalRV/Examples/SplitBinding/VM_AUDIT.json
 ```
 
 Universal R2 branch/context induction, general call/loop integration, and full scheduled

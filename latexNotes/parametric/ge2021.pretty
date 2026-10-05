@@ -1,5 +1,5 @@
 ============ GE2021 (arXiv:1905.09749) -- ge2021FullShor ============
-(regenerate with: lake env lean scripts/EmitGidneyPrograms.lean -- do not hand-edit)
+(regenerate with: lake env lean scripts/emitters/EmitGidneyPrograms.lean -- do not hand-edit)
 Top level rendered by `Circ.prettyG`; gadget bodies by `Circ.renderG`; the closure walk
 and this header are the script's.
 

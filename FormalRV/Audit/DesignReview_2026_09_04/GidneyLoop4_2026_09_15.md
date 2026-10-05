@@ -42,7 +42,7 @@ ARITHMETIC part of a callee's `requires` (`loop_arith_of_one_prime`, `step_arith
 caller's open obligation: closing `gOnePrime`'s row will have to carry them (a further `.prog`
 edit up the chain, the same shape as `gLoop3`'s), exactly as the third loop's law already is.
 
-Refresh: `scripts/build_hoare.py --source-directory FormalRV/Audit/Gidney2025` on the four target
+Refresh: `scripts/build/build_hoare.py --source-directory FormalRV/Audit/Gidney2025` on the four target
 modules (`tmp/l4law-build.log`); the other `HoareLoop4*` readers were re-plumbed by hand to the
 split `requires` (`step_requires_split`, `loop_requires_split`, `step_guard_iff`, `loop_guard_iff`).
 

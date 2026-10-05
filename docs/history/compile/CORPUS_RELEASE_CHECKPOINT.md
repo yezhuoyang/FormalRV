@@ -245,7 +245,7 @@ and byte sizes are in `registered-large-selection.json`. Registered saved-file r
 coverage is therefore **30/30**. The fresh 397 MB Cuccaro check is additional evidence,
 not a replacement for a registered artifact or a source/resource certificate.
 
-`scripts/ReviewSystemReaders.ps1` exposes this manifest-backed pass independently of
+`scripts/drivers/ReviewSystemReaders.ps1` exposes this manifest-backed pass independently of
 regeneration and the full native suite. It supports an explicit source selection or an
 inventory-only run, checks missing/unknown files, and records each file's SHA-256, verdict
 and log under a unique run directory in `compiler/_scratch/system-reader-review/`. Each
@@ -265,7 +265,7 @@ run's unique directory.
 Run the complete saved-file pass from the repository root:
 
 ```powershell
-./scripts/ReviewSystemReaders.ps1
+./scripts/drivers/ReviewSystemReaders.ps1
 ```
 
 Use `-InventoryOnly` to list its exact scope, or `-Source 'Pauli/Pauli.qppm'` for a

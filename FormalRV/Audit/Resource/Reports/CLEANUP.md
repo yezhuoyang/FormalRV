@@ -24,7 +24,7 @@ write boundary. It refuses the default surface-code setting for a paper input
 without an explicit source code declaration. Recheck with:
 
 ```
-python scripts/clean_program_comments.py
+python scripts/rewriters/clean_program_comments.py
 python -m unittest ftq_vm.test_paper_architecture_inputs ftq_vm.test_resource_paper_scale ftq_vm.test_paper_code_constructions
 ```
 

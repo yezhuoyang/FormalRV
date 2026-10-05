@@ -46,7 +46,7 @@ other library code or OCaml emitters:
   commands that embed artifact text as Lean data. New code that parses emitted artifacts
   belongs with them.
 - `Native*`: validation of the plan exported by the R1 lowering walk and its call-graph
-  resource composition. `scripts/CheckQecPlan.ps1` runs this endpoint.
+  resource composition. `scripts/drivers/CheckQecPlan.ps1` runs this endpoint.
 - `Code*`: the QEC `code` declaration as signed Paulis, GF(2) rank certificates and exact
   encoders.
 - `Pauli*` (with `Addressed*`): matrix semantics of addressed multi-block Pauli products.
@@ -99,7 +99,7 @@ These describe the older R1/R2 validation work (the M5 resource-verification mil
 - [COMPLETION_PLAN.md](COMPLETION_PLAN.md): the M5 roadmap with acceptance gates D1-D5.
 - [PASS_ARCHITECTURE.md](PASS_ARCHITECTURE.md): the R1 pass interfaces and the OCaml/Lean
   boundaries between them.
-- [VERIFIED_WORKFLOW.md](VERIFIED_WORKFLOW.md): the public `scripts/CheckQecPlan.ps1` workflow
+- [VERIFIED_WORKFLOW.md](VERIFIED_WORKFLOW.md): the public `scripts/drivers/CheckQecPlan.ps1` workflow
   and its trust boundary.
 - [D5_RELEASE.md](D5_RELEASE.md): the D5 release record over
   `FormalRV/Examples/CORPUS_MANIFEST.tsv`.

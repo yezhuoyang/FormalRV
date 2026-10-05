@@ -34,7 +34,7 @@
   binding retains the existing `parseQWidth` result and requires the
   program context's record base to match the parsed header. Gadget contexts remain call-site
   parameters because the current `.qppm` gadget header has no declared `q:` width.
-- `scripts/CheckQppmSpecParse.lean:161–177` still duplicates `cutWithin`, `normOps`, and
+- `scripts/lean_checks/CheckQppmSpecParse.lean:161–177` still duplicates `cutWithin`, `normOps`, and
   `semanticLines`, including the obsolete physical-line filter and no compilation-directive
   handling. This contradicts the shared reader's claim that the checker imports one owner.
   The checker should delegate to the shared API; this task records the debt without editing

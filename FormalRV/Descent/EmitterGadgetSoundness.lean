@@ -12,7 +12,7 @@ There are TWO lowerings of a Pauli-product rotation in this tree, and only one o
   * `Descent.LowerRotN.lowerRotN` — the GROUND rule.  `lowerRotN_denote_deep` and
     `lowerFlatN_denote` say what it means, as a matrix, at every depth.
   * `CoherentPPM.quarterRot` / `injectTRot` — what the EMITTER actually produces, through
-    `rotToPPM`.  Its evidence was numeric (`scripts/validate_ppm_numeric.py`) and nothing more.
+    `rotToPPM`.  Its evidence was numeric (`scripts/validation/validate_ppm_numeric.py`) and nothing more.
 
 So every matrix theorem in the PPM lane was about a program the compiler does not emit.  That is the
 same shape of gap as the `lowerFlatN` twin: a theorem naming one constant while the emitter names

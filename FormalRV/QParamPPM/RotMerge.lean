@@ -77,7 +77,7 @@ wire, so a stream of phase rotations is fully decidable however symbolic its ind
 mixed `Z`/`X` pair — `cxRotsSym` and `hRotsSym` — can reach `none`.
 
 ★★★★★ AND `distinct` IS WHAT PAYS FOR THE REST, AT NO NEW COST TO THE COMPILER.  Measured over the
-9 corpus `.prog` files (`scripts/MeasureRotMergeSoundness.lean`): the syntax-only rule removes 56 of
+9 corpus `.prog` files (`scripts/probes/MeasureRotMergeSoundness.lean`): the syntax-only rule removes 56 of
 624 π/4 rotations where the old unsound one removed 86, and **every one of the 30 lost merges is
 recovered by the operand-distinctness of a SINGLE GATE** — the very pairs `DictBridge.bridge_CX`
 already takes as a hypothesis and `bridge_CX_needs_distinct` shows the gate rule is false without.

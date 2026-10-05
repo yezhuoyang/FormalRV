@@ -53,7 +53,7 @@ proofs: `HoareUnloop3StepCells.lean:242-294` (eleven offset equations by hand),
 | OCaml `.qec`/`.sysprog` | `Gexpr.idx` | `compiler/lib/gexpr.ml:71` | yes | raises (`idx_eval`) | `TableMax` |
 
 `IdxExpr` cannot reuse `GExpr` because R2 forbids `FormalRV/QEC/**` from importing
-`FormalRV.Shor.*` (`scripts/check_layering.py:90`); `QParamQEC/OfGExpr.lean:40-77` is the one-way
+`FormalRV.Shor.*` (`scripts/checks/check_layering.py:90`); `QParamQEC/OfGExpr.lean:40-77` is the one-way
 bridge, with `recBand` refused.
 
 | simplifier | where | what | verified |
@@ -132,7 +132,7 @@ mechanical edit. Each guarantee is checkable:
   corpus cycle. `Gexpr.fold` and the `.qppm` byte-identity check are untouched until the owner
   switches `.qppm` emission.
 - **G7 Coordination.** Before any artifact regeneration: the Phase 0 inventory names the bound
-  lanes and their owners, `scripts/affected_build.py` sizes the rebuild, and
+  lanes and their owners, `scripts/build/affected_build.py` sizes the rebuild, and
   `scripts/check_audit_layout.py` runs afterwards. No `--write` on a paper root without the
   ruling.
 
@@ -279,7 +279,7 @@ Agreement is tested two ways, both patterns already in the tree:
 
 - **Corpus differential**: `compiler/test/nat_poly_agreement.ml` walks every expression in every
   `.qppm`, `.qec` and `.sysprog` (54 + 278 + 584 files), normalises it, and writes
-  `(source, canonical)` pairs; a Lean driver (`scripts/CheckNatPolyAgreement.lean`) reparses each
+  `(source, canonical)` pairs; a Lean driver (`scripts/lean_checks/CheckNatPolyAgreement.lean`) reparses each
   pair and checks `norm source = norm canonical` and that Lean's printer reproduces the OCaml
   string byte for byte.
 - **Certified export**: `--export` emits a Lean file of `example : norm e = p := by decide`
@@ -308,7 +308,7 @@ independently useful. Sizes are working estimates for one person.
 **Phase 0 — prerequisites and baseline (2–3 days).**
 - Commit `compiler/`: 277 files are untracked and 27 modified (`git status --short compiler`),
   so there is no baseline to diff a compiler change against.
-- `scripts/measure_expr_sizes.py`: per artifact, bytes, longest line, node count and distinct
+- `scripts/surveys/measure_expr_sizes.py`: per artifact, bytes, longest line, node count and distinct
   atom count of every expression; JSON to `compiler/_scratch/expr_sizes/`. Record the numbers
   in this document's §0 table. Measure before and after each sub-step of Phase 4.
 - Inventory of text-bound Lean modules: the 1,017 `from "…"` bindings and the 417 pin modules,
@@ -328,7 +328,7 @@ The three bridges, the four tactics, and four pilot **twins**: `band_split`
 `relStride_split` (`HoareTailRow.lean:74-81`), `toffL3_app_value` (`OnePrime.lean:705-740`).
 Each twin proves the same statement in a new leaf module (`…_via_nexpr`) and the original proof
 is left untouched, so no lane owner sees a diff (G4). Acceptance: each twin builds through
-`scripts/build_hoare.py --target` and is shorter; both line counts go into this document.
+`scripts/build/build_hoare.py --target` and is shorter; both line counts go into this document.
 Nothing that exists is edited.
 
 **Phase 3 — the OCaml twin (1 week).**
@@ -362,7 +362,7 @@ each callee's `cb` a prefix. A compiled `example` per unit proves by `decide` th
 parsed unit **equals** the old one as a tree (stronger than `nexpr_eq`), so every proof that
 pattern-matches the parsed program stays valid unchanged (G3), and the regenerated `.qppm` is
 byte-identical. Acceptance: `progc --check` reports the Gidney artifact unchanged,
-`scripts/build_hoare.py` reparses every Gidney binding green with no proof edited, the 34
+`scripts/build/build_hoare.py` reparses every Gidney binding green with no proof edited, the 34
 copies gone.
 
 **Phase 6 — opportunistic migration (ongoing).**
@@ -397,7 +397,7 @@ them. Never a sweep, never a gate (G4).
   normalised expression against its source, and a stage prints the factored form wherever the
   distributed one is larger. Equality decisions always use the distributed form.
 - **Regeneration blast radius.** Lower layers first; the Phase 0 inventory names every affected
-  pin; `scripts/affected_build.py` sizes each rebuild.
+  pin; `scripts/build/affected_build.py` sizes each rebuild.
 - **Implementation drift between OCaml and Lean.** The corpus differential runs in `dune test`,
   and `dune test` runs in CI after Phase 0.
 - **Scope creep into deciding nonlinear arithmetic.** Explicit non-goal. `le?` is conservative and
@@ -415,7 +415,7 @@ the owner's); `PlacementLimit` (symbolic comparisons remain undecidable by norma
 
 ### 2026-09-21 — Phase 0 baseline, Phase 1 core
 
-Baseline, from `python scripts/measure_expr_sizes.py` (report under `compiler/_scratch/expr_sizes/`):
+Baseline, from `python scripts/surveys/measure_expr_sizes.py` (report under `compiler/_scratch/expr_sizes/`):
 
 | layer | files | bytes | lines over 1,000 chars | worst line |
 |---|---:|---:|---:|---:|
@@ -424,7 +424,7 @@ Baseline, from `python scripts/measure_expr_sizes.py` (report under `compiler/_s
 | `.qec` | 281 | 18,302,587 | 2,797 | 10,287 |
 | `.sysprog` | 593 | 731,555,063 | 52,283 | 2,599,742 |
 
-Binding inventory, from `python scripts/inventory_artifact_bindings.py`: `.prog` 20 of 22 bound
+Binding inventory, from `python scripts/surveys/inventory_artifact_bindings.py`: `.prog` 20 of 22 bound
 (551 binding lines), `.qppm` 42 of 54, `.qec` 107 of 277, `.sysprog` 447 of 584; the three paper
 `.prog` roots carry 95 to 113 binding lines each. So 12 `.qppm`, 170 `.qec` and 137 `.sysprog`
 artifacts are unbound and are the Phase 4 regeneration order's first tranche.
@@ -506,10 +506,10 @@ differentially against the verified Lean side:
 - `compiler/test/nat_poly_agreement.ml` (a `dune test`) mirrors the 23 shape pins of
   `Core/Symbolic/Pins.lean`; all pass. With `--canon`, it canonicalises a TSV of expressions
   through the dialect's own printer.
-- `scripts/extract_corpus_exprs.py` collects the distinct expressions of the artifacts (resource
+- `scripts/generators/extract_corpus_exprs.py` collects the distinct expressions of the artifacts (resource
   columns, unit headers, `.sysprog` schedule times and band bounds): 775 `.prog`/`.qppm` and
   251,040 `.qec`/`.sysprog` expressions on 2026-09-21, sampled to 3,775 rows.
-- `scripts/CheckNatPolyAgreement.lean` reparses each OCaml row in Lean and checks that the
+- `scripts/lean_checks/CheckNatPolyAgreement.lean` reparses each OCaml row in Lean and checks that the
   source and the OCaml canonical text have ONE Lean normal form (sound by `eq_of_norm_eq`) and
   that Lean's own canonical bytes are the OCaml bytes.
 
@@ -771,7 +771,7 @@ printed region coordinates with the raw printer; it goes through `fold_pr` now. 
 **The Lean emitter has the pass too.** `FormalRV/QParamPPM/CanonExprs.lean` (additive):
 `QParamPPMAST.mapExprs`, `QppmFile.mapExprs`, `QppmFile.canonExprs` over `GExpr.canonOrSelf`,
 with `GExpr.canonOrSelf_eval` from `GExpr.canon_eval`; a placement keeps its `#i` shape (only
-the offset is re-spelled). `scripts/EmitQppmExamples.lean` applies it before `Render.renderFile`.
+the offset is re-spelled). `scripts/emitters/EmitQppmExamples.lean` applies it before `Render.renderFile`.
 Compiles in 27 s.
 
 **The corpus, swept at all four layers** (`compiler/_scratch/canon/corpus_junk_sweep.txt`):
@@ -1008,7 +1008,7 @@ companions is the natural next step once a lane wants it.
 **One canonicaliser.**  `QParamQEC/NExprOfGExpr.lean` and `NExprOfIdxExpr.lean` had become
 byte-for-byte twins (`canon` + three theorems each); they are gone, replaced by
 `Core/Symbolic/Canon.lean` (`NExpr.canon`, `canon_eval`, `eval_eq_of_norm_eq`, `eval_le_of_norm_le`,
-generic over the environment).  `QParamPPM/CanonExprs.lean` and `scripts/CheckNatPolyAgreement.lean`
+generic over the environment).  `QParamPPM/CanonExprs.lean` and `scripts/lean_checks/CheckNatPolyAgreement.lean`
 name it.  Root imports updated.
 
 **What this does not yet do.**  It does not move arithmetic proofs onto `nexpr_eq`/`nexpr_le`; that
@@ -1101,7 +1101,7 @@ line (now `norm_e`/`pretty_col` in `progc.ml`), and the `.qec` gadget-header wid
 `Surface[n*3 + 3 + n*3 + n*3] LogicalAncilla` (now `Qec_ast.width_normalizer`, installed by
 `Canon_emit.enable`).
 
-**The independent check.**  `scripts/check_artifact_canonical.py` + `scripts/CanonExprLines.lean`:
+**The independent check.**  `scripts/artifact_checks/check_artifact_canonical.py` + `scripts/emitters/CanonExprLines.lean`:
 every expression span of an artifact is parsed in its dialect and compared, as a TREE, with its
 normal form; a span is reported only when its tree is not already normal (printer spacing is not
 a difference; the parse/print round trip is verified per row).  What remains reported is

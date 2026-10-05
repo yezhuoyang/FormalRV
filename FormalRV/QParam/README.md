@@ -63,7 +63,7 @@ Related code outside this folder: `FormalRV/Shor/Program/{GateLangLower,CostSym,
 ## Documents
 
 - `CANONICAL.md`: the canonical proof path `Circ -> instantiate -> toBaseCom -> c_eval`.
-- `NORM.md` and `SEMANTICS_ALLOWLIST.txt`: the one-semantics norm. `scripts/check_semantics_rails.py`
+- `NORM.md` and `SEMANTICS_ALLOWLIST.txt`: the one-semantics norm. `scripts/checks/check_semantics_rails.py`
   reads the allowlist by path, and it and the CI workflow cite `NORM.md` by path, so do not move them.
 - `SPEC_NORM.md`, `SPECS.md`, `SPECS_SHOR.md`: the spec format and the exercise specs that Lean files
   cite by section.

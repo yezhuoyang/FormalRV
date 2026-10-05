@@ -1104,7 +1104,7 @@ impossible exactly then, and `q + 2·k` is fine as long as the callee does not i
 -- ⚠⚠ DE-DUPLICATED 2026-08-17 — canonical definition is `Circ.loopBinders` (`GateLang.lean` §8b).
 -- ⚠ 2026-08-23: the de-duplication deleted the `def` but LEFT ITS `/-- … -/` BEHIND, which is a
 --   PARSE ERROR ("unexpected token '/--'; expected 'lemma'").  Demoted to a line comment;
---   `scripts/check_orphan_docstring.py` now catches this class repo-wide.
+--   `scripts/checks/check_orphan_docstring.py` now catches this class repo-wide.
 -- ✓ 2026-10-03: the remaining API-drift breakage (the `expand1` call arm, `ifLt`'s left-nested
 --   `freeVars`, the unbound `pm`, the deleted `Rot_denote_inv_mul` / `demoInvC`) is repaired.
 

@@ -2,7 +2,7 @@
   FormalRV.Audit.Gidney2025.ResourceProof — ★★★★★ **GIDNEY 2025's `resource` COLUMN, GADGET BY
   GADGET.**  The first resource proof for this paper's `.prog`.
 
-  After editing `Gidney2025.prog`, run `python scripts/build_hoare.py` from the
+  After editing `Gidney2025.prog`, run `python scripts/build/build_hoare.py` from the
   repository root. It refreshes source bindings and rebuilds their dependents.
 
   ✅ **2026-08-24 21:5x — UNBLOCKED, AND THE PREDICTION IN THIS HEADER HELD EXACTLY.**
@@ -37,7 +37,7 @@
   writers, and `specTriple` is phase-blind.  Tracked, not folded in.
 
   ★ The five `*_resource_is_the_parse` and five `*_defines` pins were `#eval`'d off the parse
-  (`scripts/ProbeGidneyResource.lean`), which is why they are `rfl`: they fail LOUDLY against any
+  (`scripts/probes/ProbeGidneyResource.lean`), which is why they are `rfl`: they fail LOUDLY against any
   other version rather than quietly certify a stale circuit.
 
   ⚠ It is also OUTSIDE THE DEFAULT BUILD GRAPH — `FormalRV.lean` → `FormalRV.Audit` does not
@@ -95,7 +95,7 @@
   third is not a search-space problem: `ProbeSpecPreflight.arrFn` is `fun j => (7*j + 3 + 5*k) % 8`,
   so every array entry is in `[0,8)`, while `pAt(i)` is one of six five-digit primes.  So
   `gOnePrime_column_is_satisfiable` is welded at a HAND-BUILT point, and
-  `scripts/ProbeG25OnePrimeAdmissible.py` is the checker that establishes it: **24 of 24 conjuncts
+  `scripts/checks/ProbeG25OnePrimeAdmissible.py` is the checker that establishes it: **24 of 24 conjuncts
   TRUE**, both `∀`-conjuncts over their FULL `71192`-point range, at
   `i=0 D=17 cl=16 ell=16 w3=2 W3a=8 W3b=8 w1=2 W1=1 m=2 w4=2 W4=1 f=2`.  ★ `spec gOnePrime` has NO
   binder prefix — checked, not assumed.  ⚠ `D > cl` and `W3a > 2` ARE THE POINT: at `D = cl` the

@@ -27,7 +27,7 @@ The lookup width stays five; this repair does not round either register length.
 - Measurement, classical readout offsets, output ranges and corresponding
   logical count expressions use 3029 bits. The data layout still reserves 3030
   exponent slots, so this change does not take an extra qubit-saving credit.
-- `scripts/ge2021_tables.py` accepts optional `--exponent-bits`. Omitting it
+- `scripts/generators/ge2021_tables.py` accepts optional `--exponent-bits`. Omitting it
   retains full allocated windows. Previously supported aligned cases preserve
   their table values. This is an untrusted table constructor; output is not a
   certificate of a satisfied paper contract.

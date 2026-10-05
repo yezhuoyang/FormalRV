@@ -67,8 +67,8 @@
   3. **ONE interpreter.**  `SProp.holdsIn` is the only function from `SProp` to `Prop`.  A lane
      that wants a different reading of a clause is asking for a different CLAUSE, not a second
      denotation.  There is no `holdsAt`, no `holds'`, no per-lane unfolding lemma set.
-  4. **ONE parser, ONE printer.**  `scripts/check_one_grammar.py` REFUSES a second `parseFile` or
-     `renderFile` under `FormalRV/QParamSpec/`, and `scripts/check_spec_one_home.py` refuses a second `SProp`
+  4. **ONE parser, ONE printer.**  `scripts/checks/check_one_grammar.py` REFUSES a second `parseFile` or
+     `renderFile` under `FormalRV/QParamSpec/`, and `scripts/checks/check_spec_one_home.py` refuses a second `SProp`
      inductive or a second interpreter.  Both self-test their detectors before scanning.
   0. ⚠⚠⚠ **NO NEW SPEC SYNTAX WITHOUT THE OWNER'S APPROVAL.  THIS RULE OUTRANKS THE OTHER FIVE.**
      Owner, 2026-08-20: *"Please never ever add new spec syntax unless I approve.  You are only
@@ -322,7 +322,7 @@ parser refuses the cross (`Err.specDefineKind`) instead of coercing, because the
 that would not be an invention.
 
 ⚠ `DefBody` IS NOT A SECOND PROPOSITION TYPE.  It is a two-way TAG over the two types that already
-exist; `scripts/check_spec_one_home.py` bans a second `SProp`/`SExpr` and this is neither. -/
+exist; `scripts/checks/check_spec_one_home.py` bans a second `SProp`/`SExpr` and this is neither. -/
 
 /-- The right-hand side of a `define`: arithmetic (`GExpr`) or a proposition (`SProp`). -/
 inductive DefBody where

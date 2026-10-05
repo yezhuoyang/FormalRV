@@ -78,7 +78,7 @@ regression also rejects reusing the first allocation call's retired name in the 
 sequential call, with `SSA_REALLOCATION` at 500 ns.
 
 `VM_AUDIT.json` records all seven independent executions, machines, input hashes and
-historical counts. `scripts/audit_cursor_ssa.py` calls the existing independent VM parser,
+historical counts. `scripts/vm_audits/audit_cursor_ssa.py` calls the existing independent VM parser,
 expander and executor; it does not implement a replacement simulator.
 
 ## Validation and remaining boundary
@@ -93,7 +93,7 @@ Replay from the repository root:
 
 ```text
 lake build FormalRV.Examples.CursorSSA.Calls FormalRV.Examples.CursorSSA.Extraction FormalRV.Examples.CursorSSA.Parametric FormalRV.Examples.CursorSSA.Factory
-python scripts/audit_cursor_ssa.py FormalRV/Examples/CursorSSA/VM_AUDIT.json
+python scripts/vm_audits/audit_cursor_ssa.py FormalRV/Examples/CursorSSA/VM_AUDIT.json
 python -m unittest discover -s ftq_vm -p "test_*.py"
 ```
 

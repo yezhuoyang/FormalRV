@@ -56,7 +56,7 @@ against manually constructed operator sequences on entangled inputs and checks t
 It also tests snapshot/re-read mutations, parity grouping, call fuel, missing skipped calls and
 continued resource refusal. It does not modify or bypass the production resource checker.
 
-Run `python -X utf8 scripts/audit_guarded_instrument.py
+Run `python -X utf8 scripts/vm_audits/audit_guarded_instrument.py
 FormalRV/Examples/GuardedInstrument/VM_AUDIT.json` as one command to regenerate the hash-linked
 audit. Its JSON explicitly records `resource_admitted: false`; it is testing evidence, not a Lean
 premise. The targeted Lean modules and the complete 291-test VM suite pass at this checkpoint.

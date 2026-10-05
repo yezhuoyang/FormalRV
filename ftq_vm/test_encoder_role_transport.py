@@ -2,7 +2,7 @@
 import random
 import unittest
 
-from scripts.audit_encoder_maintenance import gate
+from scripts.vm_audits.audit_encoder_maintenance import gate
 
 
 PERMUTATION = [1, 2, 0]

@@ -56,7 +56,7 @@ The arithmetic budget `4^(ehB+1)·2·numMults·(pieceCount·numWinMul + 2) ≤ 2
 
 ## Evidence
 
-- Shared lake build, 2026-09-28 12:00–16:26 (`scripts/build_hoare.py`): 7,024 verifier acceptances.
+- Shared lake build, 2026-09-28 12:00–16:26 (`scripts/build/build_hoare.py`): 7,024 verifier acceptances.
   All theorems above were accepted.
 - `scripts/check_paper_generation.py --compiler compiler/_build/default/bin/main.exe`:
   `GE2021` reproduces line-identically, and `ge2021_qec` passes.

@@ -25,7 +25,7 @@ gained the carry-rail factor (the flag was already there; `gUnloop3` gained both
 unnamed: the row is a support row over an arbitrary accumulator. This strengthens every `ensures`
 and never weakens a claim.
 
-**Refresh.** `scripts/build_hoare.py --source-directory FormalRV/Audit/Gidney2025`
+**Refresh.** `scripts/build/build_hoare.py --source-directory FormalRV/Audit/Gidney2025`
 (`tmp/helperpins-build.log`); its `lake` run died at job 4413 with a thread-exhaustion crash
 (`libc++abi: failed to create thread`) and was resumed by `lake --no-cache build FormalRV.Audit.Hoare`
 (`tmp/helperpins-build2.log`, 4664 jobs, exit 0).

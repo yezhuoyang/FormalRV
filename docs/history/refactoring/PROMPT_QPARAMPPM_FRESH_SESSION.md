@@ -33,11 +33,11 @@ covered"). Everything above it is a record of what is already true.
   one unconditional `S†` (`exp(-iπP/8)·exp(+iπP/4) = exp(+iπP/8)`).
   ⇒ **THE RULE: a SIGN is a BRANCH.** The old validator's "all four branches ✅" meant all
   *outcome* branches; the sign is a *parameter*, and nothing ranged over it.
-* **VERIFIED END-TO-END, not just by a counter.** `scripts/CheckCliffordsSurviveLowering.lean`:
+* **VERIFIED END-TO-END, not just by a counter.** `scripts/lean_checks/CheckCliffordsSurviveLowering.lean`:
   DJ **7 → 119 ground events** (57 meas, 62 frameP, 0 rot), Grover 970, MeasAdder 564.
   `refusalsAt djQppm djEnv` 12 → 0.
 * **⚠ TWO GATES NOW FAIL THAT USED TO PASS, and neither is a regression** — bisected in
-  `scripts/BisectMeasCounters.lean`. (a) `specPPMCostOK` tests `declared == actual` while the
+  `scripts/probes/BisectMeasCounters.lean`. (a) `specPPMCostOK` tests `declared == actual` while the
   emitter computes `.ite` as `x + y`, a documented resource CEILING ⇒ any unit with a compile-time
   `if` fails; the relation should be `actual ≤ declared`. (b) ground `magicT` is structurally 0
   (`.prepMagic _ _ => []`). ★ Both were invisible while a Clifford scored 0 on *both* sides —
@@ -66,7 +66,7 @@ slot and every LOOP TRIP its own block, so the index is an expression in the bin
 * ⚠ Only `m` is freshened; the source `c` records are single-assigned by construction.
 * ⚠ Three places drop bindings rather than guess (leaving a loop, leaving an `.ite`, an unbound
   site) — each REFUSES rather than resolving a `when` to a wire that may never have been written.
-* ★ VERIFIED by unrolling the produced circuit (`scripts/CheckFreshSlotsDisjoint.lean`):
+* ★ VERIFIED by unrolling the produced circuit (`scripts/lean_checks/CheckFreshSlotsDisjoint.lean`):
   **1118 record writes into 1118 distinct slots**, against 1428-into-30 before. The self-test
   distinguishes a binder-free slot from a binder-indexed one, and the three LIBRARY files are
   labelled VACUOUS rather than counted as passes.
@@ -152,10 +152,10 @@ after a compiler change.
 ## 0. RUN THESE FIRST — four Lean gates and four validators, all green, all with firing self-tests
 
 ```
-LEAN_NUM_THREADS=4 lake env lean --run scripts/CheckQppmRoundTrip.lean
-LEAN_NUM_THREADS=4 lake env lean --run scripts/CheckQppmSpecs.lean
-LEAN_NUM_THREADS=4 lake env lean --run scripts/CheckQppmClauseTransfer.lean
-LEAN_NUM_THREADS=4 lake env lean --run scripts/CheckGateDictionaryBridge.lean
+LEAN_NUM_THREADS=4 lake env lean --run scripts/lean_checks/CheckQppmRoundTrip.lean
+LEAN_NUM_THREADS=4 lake env lean --run scripts/lean_checks/CheckQppmSpecs.lean
+LEAN_NUM_THREADS=4 lake env lean --run scripts/lean_checks/CheckQppmClauseTransfer.lean
+LEAN_NUM_THREADS=4 lake env lean --run scripts/lean_checks/CheckGateDictionaryBridge.lean
 PYTHONIOENCODING=utf-8 python3 scripts/validation/legacy/validate_ppm_clifford_and_magic.py
 PYTHONIOENCODING=utf-8 python3 scripts/validation/legacy/validate_ppm_quarter_arm.py
 PYTHONIOENCODING=utf-8 python3 scripts/validation/legacy/validate_ppm_leaf_circuits.py
@@ -175,10 +175,10 @@ VERDICT: ALL PASS  (×4, one per validator)
 
 ★ FOUR MORE, WORTH RUNNING WHEN YOU TOUCH THE LOWERING OR THE ARROW:
 ```
-LEAN_NUM_THREADS=4 lake env lean --run scripts/CheckCliffordsSurviveLowering.lean
-LEAN_NUM_THREADS=4 lake env lean --run scripts/CheckPPMToCircCoverage.lean
-LEAN_NUM_THREADS=4 lake env lean --run scripts/CheckFreshSlotsDisjoint.lean
-LEAN_NUM_THREADS=4 lake env lean --run scripts/CheckMSlotSingleAssignment.lean
+LEAN_NUM_THREADS=4 lake env lean --run scripts/lean_checks/CheckCliffordsSurviveLowering.lean
+LEAN_NUM_THREADS=4 lake env lean --run scripts/lean_checks/CheckPPMToCircCoverage.lean
+LEAN_NUM_THREADS=4 lake env lean --run scripts/lean_checks/CheckFreshSlotsDisjoint.lean
+LEAN_NUM_THREADS=4 lake env lean --run scripts/lean_checks/CheckMSlotSingleAssignment.lean
 ```
 
 ⚠ **A green gate here is not a proved corpus.** These check text, counts and clause transfer. The
@@ -343,7 +343,7 @@ stale-olean memory first.
      controls fire; the `|0⟩` ancilla is a stated PRECONDITION (`MeasAncZero`).
    * ⚠ `Circ` has **no Z, Y, S or T gate**, and `Rz q k`'s angle is always NEGATIVE. `Z ≐ Rz 0`,
      `S ≐ Rz 0 ; Rz 1`, `T ≐ Rz 2 ; Rz 0 ; Rz 1`, `Y ≐ Z ; X` — all up to global phase.
-   * **REFUSAL CENSUS, measured over all 227 units** (`scripts/CheckPPMToCircCoverage.lean`):
+   * **REFUSAL CENSUS, measured over all 227 units** (`scripts/lean_checks/CheckPPMToCircCoverage.lean`):
      `rot 0`, `frameC 0`, `cczState 0`, `ppmRot 13`, `call 316`. `call` is structural — `toBaseCom`
      refuses one too; `ppmRot` is PHYSICAL and must stay refused (no exact Clifford+T form exists).
    * ★ **CALL `toCircFresh`** (step 3b below), which allocates the `m` slots. **199/227 units, and

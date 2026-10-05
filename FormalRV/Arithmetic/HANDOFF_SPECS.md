@@ -47,11 +47,11 @@ the natural work AFTER this.
 ## 0. RUN THESE FIRST — state as of 2026-08-24, end of session
 
 ```
-PYTHONIOENCODING=utf-8 python scripts/check_arith_progs.py        # expect 16/16 ok
-PYTHONIOENCODING=utf-8 python scripts/check_gadget_body_scope.py
-PYTHONIOENCODING=utf-8 python scripts/check_prog_no_dup_gadget.py # rc=0, 3 cross-file
-python scripts/check_orphan_docstring.py
-PYTHONIOENCODING=utf-8 python scripts/build_arith_ledger.py --check
+PYTHONIOENCODING=utf-8 python scripts/checks/check_arith_progs.py        # expect 16/16 ok
+PYTHONIOENCODING=utf-8 python scripts/checks/check_gadget_body_scope.py
+PYTHONIOENCODING=utf-8 python scripts/checks/check_prog_no_dup_gadget.py # rc=0, 3 cross-file
+python scripts/checks/check_orphan_docstring.py
+PYTHONIOENCODING=utf-8 python scripts/generators/build_arith_ledger.py --check
 ```
 
 The spec-coverage counter — **run it, do not trust the number below**:
@@ -268,8 +268,8 @@ segments (`orwRunwayAddK`: `k` adders at bases `sg*(2*gSep+3)`) was not expressi
   exhaustive `namesK` match, so the `⊗` change required an arm there; it was added and verified
   (`lake env lean`, exit 0) but **left uncommitted** because the file is not mine to adopt.
 * ⚠ **A RENAME BREAKS HARDCODED SCRIPT LISTS.** Moving `MeasAdder.prog` needed FOUR referrers
-  updated, two of them hardcoded path lists (`scripts/CompileAllProgs.lean:41`,
-  `scripts/ProbeRecRegress.lean:27`). A glob would have needed none.
+  updated, two of them hardcoded path lists (`scripts/lean_checks/CompileAllProgs.lean:41`,
+  `scripts/probes/ProbeRecRegress.lean:27`). A glob would have needed none.
 
 ---
 

@@ -7,7 +7,7 @@ import subprocess
 import tempfile
 import unittest
 from scripts.tests.test_ge2021_workspace import EXPORTER,flatten,channel
-from scripts.ge2021_synthesis import CUTOFF,error_budget,MANIFEST
+from scripts.generators.ge2021_synthesis import CUTOFF,error_budget,MANIFEST
 from FormalRV.Audit.GidneyEkera2021.Resource.Tools.check_ge2021_physical_candidate import STAGED,stage
 
 
@@ -34,7 +34,7 @@ class ExplicitRotations(unittest.TestCase):
             self.assertLess(error,6e-11,(gap,error))
 
     def test_malformed_sequence_and_wrong_angle_are_detectable(self):
-        from scripts.ge2021_synthesis import check
+        from scripts.generators.ge2021_synthesis import check
         row=json.loads(MANIFEST.read_text())['rows'][0]
         for sequence in (row['product_order']+'T',row['product_order']+'H'):
             with self.assertRaises(ValueError): check(sequence,row['gap'])

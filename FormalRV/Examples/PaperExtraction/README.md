@@ -51,11 +51,11 @@ optimal scheduling, a tight qubit lower bound of 10, or equality with the upper 
 ## Independent checks and migration
 
 Run `python -m unittest ftq_vm.test_current_paper_extraction` and
-`python scripts/audit_current_paper_extraction.py`. `VM_AUDIT.json` records seven positive
+`python scripts/vm_audits/audit_current_paper_extraction.py`. `VM_AUDIT.json` records seven positive
 fixtures and nine negative controls: insufficient qubits, gates, decoders, each of three
 bandwidths, reused private names, private/borrowed aliasing, and premature decoding.
 
-`scripts/repair_paper_extraction_helpers.py` checks the source code and primitive timing
+`scripts/rewriters/repair_paper_extraction_helpers.py` checks the source code and primitive timing
 provenance, replaces only the two named helpers, and adds their local contracts to the snapshot
 and sibling `.sysspec`. `PAPER_HELPER_REPAIR.json` records before/after hashes and preservation
 of every other body byte. Rerunning the repair is idempotent. The original failed helper is

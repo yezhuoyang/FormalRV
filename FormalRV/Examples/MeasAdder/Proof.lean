@@ -18,7 +18,7 @@
 
   `measANDNRelease` are OUT of `BasisRail.specTriple_of_basis_relabel`'s scope as a matter of
 
-  fact, not of effort.  `scripts/survey_basis_rows.py` now reads this file as 6 basis + 7
+  fact, not of effort.  `scripts/surveys/survey_basis_rows.py` now reads this file as 6 basis + 7
 
   phase/measuring; run it rather than trusting a number written down here.
 
@@ -3152,7 +3152,7 @@ slot to start at `|0⟩`, and the `assumes` band writes `x`'s bits over wires `0
 exhibits the dirty slot at `cb = 2`.
 
 ⚠⚠ **THE ROW STEM MUST BE THE BLOCK NAME.**  This row was developed as `gmfr_*`;
-`scripts/survey_basis_rows.py` matches a `.prog` block to its `<blockName>_correct` theorem through
+`scripts/surveys/survey_basis_rows.py` matches a `.prog` block to its `<blockName>_correct` theorem through
 an explicit ALIAS table and NOTHING ELSE, so an abbreviated stem does not inflate the ledger — it
 silently DEFLATES it, and the row reads as unproved.  Spelled out, it counts. -/
 

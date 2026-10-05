@@ -1,6 +1,6 @@
 """VM half of the W2-driver cross-check.
 
-``qec_compiled.dp`` is emitted by ``scripts/EmitQECCompiled.lean`` from
+``qec_compiled.dp`` is emitted by ``scripts/emitters/EmitQECCompiled.lean`` from
 ``QECScheduleToSystem.demoCompiled`` — a heterogeneous QEC-layer surgery
 program (X-merge, CCZ magic injection = 1 magic state + 3 different
 merges, Z-merge) compiled by the whole-program W2 driver: every SysCall is

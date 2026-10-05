@@ -10,7 +10,7 @@ Thumbs.db
 .vscode/
 .idea/
 
-# Generated API-doc site (scripts/gen_docs.py output)
+# Generated API-doc site (scripts/generators/gen_docs.py output)
 /site
 
 # Local Claude Code agent state (memory, session data)

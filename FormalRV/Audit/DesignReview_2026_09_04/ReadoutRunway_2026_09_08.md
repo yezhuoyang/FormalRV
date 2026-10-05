@@ -115,7 +115,7 @@ source/API rename can clarify these names; this continuation preserves their ide
 
 ## Validation and remaining coverage
 
-The `.prog` reader cache is explicitly invalidated by `scripts/build_hoare.py`, because
+The `.prog` reader cache is explicitly invalidated by `scripts/build/build_hoare.py`, because
 ordinary Lake import tracking cannot observe source-reader IO dependencies. The explicit
 refresh in `readout-runway-aggregate-1.log` rebuilt the planned source readers, then failed
 at the aggregate import because a newly added module was absent from its initial build

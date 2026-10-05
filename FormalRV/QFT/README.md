@@ -131,7 +131,7 @@ The 7 gates are exactly `real_QFTinv_layer 3`: `swap q0,q2` (bit reversal), then
 
 Reproduce: `lake build FormalRV.QFT.IQFTExample` (writes
 `diagrams/iqft_3qubit.qasm` + `.io.json`), then
-`python scripts/draw_qasm.py diagrams/iqft_3qubit.qasm diagrams/iqft_3qubit.png diagrams/iqft_3qubit.io.json`.
+`python scripts/validation/draw_qasm.py diagrams/iqft_3qubit.qasm diagrams/iqft_3qubit.png diagrams/iqft_3qubit.io.json`.
 
 ## Emit OpenQASM — the SAME, unified semantic framework
 

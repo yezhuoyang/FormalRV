@@ -132,7 +132,7 @@
 
 **Artifact:** `FormalRV/Shor/Program/GE2021Paper.lean`, definition `ge2021FullShor`.
 **Exact program text:** [PROGRAM_GE2021_EXACT.txt](PROGRAM_GE2021_EXACT.txt) — 173 lines,
-regenerable via `scripts/EmitGidneyPrograms.lean`, covering the top level and all 27
+regenerable via `scripts/emitters/EmitGidneyPrograms.lean`, covering the top level and all 27
 reachable gadgets. Not a demonstration or an excerpt: it is the whole program.
 **Build:** in the default target via `GidneyChain.lean`; `lake build FormalRV` = 9702 jobs green.
 

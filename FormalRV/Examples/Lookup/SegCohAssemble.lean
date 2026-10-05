@@ -793,7 +793,7 @@ theorem lookup_row_generic_at_packed_layout (extra : VarEnv) (d W : Nat)
 
 /-! ## §8 THE LEDGER BINDING
 
-⚠⚠ `scripts/survey_basis_rows.py` only scans Lean files that THEMSELVES bind a `Corpus/` `.prog`.
+⚠⚠ `scripts/surveys/survey_basis_rows.py` only scans Lean files that THEMSELVES bind a `Corpus/` `.prog`.
 Without the three `qparmspec_def`s below the rows proved here would be proved and UNCOUNTED; the
 three `rfl` pins are what stops them from being about a second, drifting parse. -/
 

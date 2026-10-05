@@ -57,7 +57,7 @@ dune exec test/selector_bands.exe -- --export ../FormalRV/Examples/SelectorTrans
 From the repository root, regenerate the hash-linked audit with:
 
 ```text
-python -X utf8 scripts/audit_selector_transport.py FormalRV/Examples/SelectorTransport/VM_AUDIT.json
+python -X utf8 scripts/vm_audits/audit_selector_transport.py FormalRV/Examples/SelectorTransport/VM_AUDIT.json
 ```
 
 The audit records failed resource admission explicitly. These results close this selector

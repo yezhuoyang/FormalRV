@@ -5,7 +5,7 @@ import tempfile
 import unittest
 
 from ftq_vm.sysprog import VMError, execute, expand, parse_source
-from scripts.audit_encoder_maintenance import gate, split
+from scripts.vm_audits.audit_encoder_maintenance import gate, split
 from scripts.program_sources import read_program
 
 

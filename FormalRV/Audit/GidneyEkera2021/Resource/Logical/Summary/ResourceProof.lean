@@ -3,7 +3,7 @@
   GADGET, AND THE PAPER'S OWN ESTIMATOR AS THE OBLIGATION.**
 
   Lake does not track the elaborators' external `.prog` reads. After source edits, run
-  `python scripts/build_hoare.py` from the repository root to refresh reachable bindings,
+  `python scripts/build/build_hoare.py` from the repository root to refresh reachable bindings,
   then build this resource target normally.
 
   ## ★★★ WHAT THIS FILE IS

@@ -259,7 +259,7 @@ timing-equivalence theorems for R2 output.
 
 ## Reproducible checks
 
-Run `scripts/CheckSystemResources.ps1` with the documented OCaml switch and Lean on PATH.
+Run `scripts/drivers/CheckSystemResources.ps1` with the documented OCaml switch and Lean on PATH.
 It runs the OCaml regressions, regenerates the small actual R2 system fixture into scratch,
 requires exact agreement with the certified file, builds the strict Lean modules, and directly
 checks `Examples/CompilerExport/SystemResourceCertificate.lean` so the external file is reread.
@@ -1199,8 +1199,8 @@ fault-tolerant implementation, or RSA performance claims. They do not consume th
 magic state. The current machine schema also lacks a classical memory-capacity field and
 separate measurement/reset controller limits; record addresses and ordering are checked, but
 a physical classical-memory bound is not implied. Full compiler and quantum proof obligations
-listed above remain open. The focused runner is `scripts/CheckFTQVMSpecs.ps1`, also called by
-`scripts/CheckSystemResources.ps1`; it freshly elaborates external listings after building
+listed above remain open. The focused runner is `scripts/drivers/CheckFTQVMSpecs.ps1`, also called by
+`scripts/drivers/CheckSystemResources.ps1`; it freshly elaborates external listings after building
 dependencies. Final validation is recorded in `compiler/_scratch/resource-review/FTQVM_VALIDATION.json`.
 
 Final focused validation passed: 2,041 build jobs, both file round trips, and 38 new clean
@@ -1229,7 +1229,7 @@ retaining nine data qubits. Its eight syndrome bits remain pending at return: th
 explicitly refuses to treat that open
 protocol state as a closed program. The caller must decode those records. No instructions,
 timestamps, or quantum semantics were changed to insert specifications. See SYSTEM_SPEC.md
-in the DJ folder and `scripts/CheckDJSystemSpec.ps1` for the focused fresh-readback command.
+in the DJ folder and `scripts/drivers/CheckDJSystemSpec.ps1` for the focused fresh-readback command.
 
 DJ_SPEC_VALIDATION.json records PASS: twelve new clean gates, a 2,041-job dependency build,
 and a fresh final DJ readback. All 88 previous proof modules are unchanged. A staged lowering

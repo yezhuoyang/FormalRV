@@ -1,6 +1,6 @@
 # ============================================================================
 #  THE `Circ` SEMANTICS ALLOWLIST                    (rule: FormalRV/QParam/NORM.md)
-#  Enforced by: scripts/check_semantics_rails.py  (CI: .github/workflows/lean_action_ci.yml)
+#  Enforced by: scripts/checks/check_semantics_rails.py  (CI: .github/workflows/lean_action_ci.yml)
 #
 #  ⚠⚠⚠  THIS FILE MAY ONLY EVER SHRINK.  ⚠⚠⚠
 #
@@ -13,7 +13,7 @@
 #
 #  ADDING A LINE HERE IS NOT A FIX FOR A RED BUILD.  It is a decision to accept a
 #  seventeenth semantics, and the checker will not let you take it quietly: the entry
-#  count is separately budgeted by ALLOWLIST_BUDGET in scripts/check_semantics_rails.py,
+#  count is separately budgeted by ALLOWLIST_BUDGET in scripts/checks/check_semantics_rails.py,
 #  so growing this file requires editing the checker too — in a diff a reviewer sees.
 #
 #  DELETING a line is always right when the rail is gone; the checker FAILS on a stale

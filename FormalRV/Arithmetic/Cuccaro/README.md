@@ -77,7 +77,7 @@ QASM (`CuccaroAdder.toQASMNative 2`):
 
 Reproduce: `lake env lean …/CuccaroAdderExample.lean` (writes
 `diagrams/cuccaro_adder_2bit.qasm`), then
-`python scripts/draw_qasm.py diagrams/cuccaro_adder_2bit.qasm diagrams/cuccaro_adder_2bit.png`.
+`python scripts/validation/draw_qasm.py diagrams/cuccaro_adder_2bit.qasm diagrams/cuccaro_adder_2bit.png`.
 
 ## Emit OpenQASM for any N (uniform framework)
 

@@ -71,7 +71,7 @@ theorem steane_cx_is_four_per_check : stabCx steaneCSS = 4 * checkCount steaneCS
 
 **Standing rule: prove parametrically.**  `bb18` is 248 data qubits and 248 checks; a `rfl` over
 matrices that size crashed the kernel.  So Lean states the CONDITIONAL and
-`scripts/check_qec_resource_model.py` discharges its hypothesis by rebuilding the code from its
+`scripts/validation/check_qec_resource_model.py` discharges its hypothesis by rebuilding the code from its
 polynomial seed and checking every row — a second implementation, sharing no code with this one.
 
 ⇒ The number `1488` below is a THEOREM about any uniformly-weight-6 code with 248 checks, and

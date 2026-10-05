@@ -24,9 +24,9 @@ system-level runtime errors (ownership, capacity, causality, timing).
 - `#verify_clean` on **every** theorem you write, ACCEPTing with axioms exactly
   `[propext, Quot.sound, Classical.choice]`.
 - **Do not edit `FormalRV/Descent/`.** You may import and read it.
-- `python scripts/check_layering.py` must exit 0.
-- `python scripts/check_closure.py` and `python scripts/check_claims.py` must exit 0.
-- `python scripts/check_system_ledger.py` must exit 0 (it gates the `System/` tree — see §6).
+- `python scripts/checks/check_layering.py` must exit 0.
+- `python scripts/checks/check_closure.py` and `python scripts/checks/check_claims.py` must exit 0.
+- `python scripts/checks/check_system_ledger.py` must exit 0 (it gates the `System/` tree — see §6).
 - `QEC/` may not import `FormalRV.Shor.*` or `FormalRV.Audit.*`; **nothing under `QEC/` may import
   `FormalRV.System`**.
 - Leave the tree green.
@@ -78,7 +78,7 @@ tree.** A green sibling module is not a green build.
 `shorI` lives in **`QEC/Kernel/`** and `sched` lives in **`System/`**. So `System` imports `QEC`,
 never the reverse, and the constraint "nothing under `QEC/` may import `FormalRV.System`" is
 satisfied by construction. **A QEC→VM bridge belongs in `FormalRV/System/`.** You do not need a new
-tier or an exemption. Confirm against `scripts/check_layering.py`'s rule table before relying on it.
+tier or an exemption. Confirm against `scripts/checks/check_layering.py`'s rule table before relying on it.
 
 ---
 
@@ -281,12 +281,12 @@ never rejected anything, because every instance passed `allCompat = fun _ _ => t
 
 - **A12: `FormalRV/System/` contains 45 superseded models that contradict the frozen document.** The
   audited artifact is the closure of **six** modules (`SysProg`, `Schedule`, `Compile`,
-  `ShorSchedule`, `Machine`, `VM` — see `scripts/check_system_ledger.py:53-61`); the tree holds
+  `ShorSchedule`, `Machine`, `VM` — see `scripts/checks/check_system_ledger.py:53-61`); the tree holds
   **67–68**, and `lake build` builds nearly all of them. ~45–46 re-model a quantity the shipped VM
   computes **and disagree with it** (e.g.
   `Compose/QECDeviceTotals` says 22,071,129 physical against `estimate_costs.py`'s 19,248,768).
-  Several are `#verify_clean`-gated, which reads as endorsement. `scripts/system_ledger.tsv`
-  classifies every one; `scripts/check_system_ledger.py` fails CI if a module is unaccounted for.
+  Several are `#verify_clean`-gated, which reads as endorsement. `scripts/checks/system_ledger.tsv`
+  classifies every one; `scripts/checks/check_system_ledger.py` fails CI if a module is unaccounted for.
   **Do not quote a `System/` number without checking the ledger classification first.**
 - ⚠ **"14 theorems" is wrong.** That figure is `VM.lean` alone. The six audited roots carry
   **~112 `#verify_clean`-gated theorems** (15/12/33/28/11/13). Do not repeat the smaller number.
@@ -328,10 +328,10 @@ theorems' hypotheses (§3), and the code has distance ≤ 2.
 cd c:/Users/yezhu/Documents/FormalRV
 LEAN_NUM_THREADS=1 lake env lean <file>          # typecheck one file, prints #verify_clean verdicts
 LEAN_NUM_THREADS=1 lake build <Module.Path>      # only when an .olean is needed downstream
-python scripts/check_layering.py                 # must exit 0
-python scripts/check_closure.py                  # must exit 0
-python scripts/check_claims.py                   # must exit 0
-python scripts/check_system_ledger.py            # must exit 0
+python scripts/checks/check_layering.py                 # must exit 0
+python scripts/checks/check_closure.py                  # must exit 0
+python scripts/checks/check_claims.py                   # must exit 0
+python scripts/checks/check_system_ledger.py            # must exit 0
 ```
 
 Parity check before staging (every `^theorem ` needs a `^#verify_clean `; beware a wrapped docstring

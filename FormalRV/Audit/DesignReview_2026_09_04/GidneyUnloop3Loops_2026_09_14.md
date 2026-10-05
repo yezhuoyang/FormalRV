@@ -40,7 +40,7 @@ is framed. This is stated, not hidden.
    `top + (W3a-3)*OW + 2*ell + 2 + W4*D4 ≤ cb` (the forward record bands the vents read lie above
    `top`) — all of them `gPrimes`/`gOnePrime` conjuncts already, so the chain above can discharge them.
 
-Refresh: `scripts/build_hoare.py --source-directory FormalRV/Audit/Gidney2025` twice
+Refresh: `scripts/build/build_hoare.py --source-directory FormalRV/Audit/Gidney2025` twice
 (`tmp/slotfix-build.log`, `tmp/layoutfix-build.log`).
 
 **What is NOT claimed.** The rounds' effect on the residue rail (it is swapped with the accumulator

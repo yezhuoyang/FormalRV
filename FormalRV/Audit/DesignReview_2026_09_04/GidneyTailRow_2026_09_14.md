@@ -34,7 +34,7 @@ where `<width>` is the row's own declared record consumption:
 transcription repairs: the paper's tail runs after the prime loop on a fresh record band and a
 cleared work register; the source simply did not say so.
 
-**Validation.** `scripts/build_hoare.py --source-directory FormalRV/Audit/Gidney2025` re-elaborated
+**Validation.** `scripts/build/build_hoare.py --source-directory FormalRV/Audit/Gidney2025` re-elaborated
 the source (`tmp/spinepins-build.log`, exit 0; survey `tmp/spinepins-survey.json`).
 `tmp/validate_spinepins.py` strips exactly the pins from the edited source, region by region, and
 asserts the result is byte-identical to the before-copy (`tmp/Gidney2025.prog.before_spine_pins`);

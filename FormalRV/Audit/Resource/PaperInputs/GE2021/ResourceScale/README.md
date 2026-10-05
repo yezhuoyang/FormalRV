@@ -2,7 +2,7 @@
 
 This directory contains the **distance-27 readout component at the actual
 RSA-2048 register width**, not a complete Shor execution or a paper comparison.
-Reproduce with `python scripts/audit_resource_paper_scale.py`.
+Reproduce with `python scripts/vm_audits/audit_resource_paper_scale.py`.
 
 The script loads only `eh_rsa` and `compute_deviation_properties` from the
 original Library estimator. At the selected RSA-2048 row (window widths 5,

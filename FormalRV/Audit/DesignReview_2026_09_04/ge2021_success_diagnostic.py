@@ -18,7 +18,7 @@ import numpy as np
 
 
 REPO = Path(__file__).resolve().parents[3]
-spec = importlib.util.spec_from_file_location("ge2021_tables", REPO / "scripts/ge2021_tables.py")
+spec = importlib.util.spec_from_file_location("ge2021_tables", REPO / "scripts/generators/ge2021_tables.py")
 tables = importlib.util.module_from_spec(spec)
 sys.modules[spec.name] = tables
 spec.loader.exec_module(tables)

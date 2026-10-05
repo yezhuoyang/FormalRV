@@ -5,7 +5,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from ftq_vm.paper_inputs import ROOT, inspect, profiles
-from scripts.audit_resource_paper_scale import ge2021_scale
+from scripts.vm_audits.audit_resource_paper_scale import ge2021_scale
 
 
 class PaperScaleTests(unittest.TestCase):

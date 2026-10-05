@@ -4,7 +4,7 @@
 in the sources: CainXu2026's `cxIQFTRead`, `unaryQROMSegCoh`, `cxPhaseFixup`, `cxUnlookup`,
 `cxLaAt`, `cxMultiplyAdd`, `cxMultiplication` and Gidney2025's `gUnloop3HalfA`, `gUnloop3HalfB`,
 `gUnloop3Round`, `gUnloop3Rounds`. All eleven now have blocks in `CainXu2026.prog` /
-`Gidney2025.prog`; the source bindings were re-elaborated (`scripts/build_hoare.py`) and the
+`Gidney2025.prog`; the source bindings were re-elaborated (`scripts/build/build_hoare.py`) and the
 whole `Audit.Hoare` aggregate rebuilt.
 
 **How each block was written.**

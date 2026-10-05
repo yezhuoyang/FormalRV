@@ -6,7 +6,7 @@ what is **still outstanding**. Nothing here has been applied.
 The note-level corrections originally drafted here have been made by the author: both notes carry
 `⚠ WITHDRAWN` headers, the BNF terminals are fixed, the "two inductives" and "26 gadgets" miscounts are
 corrected, the per-op cost table and the GE2021 comparison figures are disclosed, `THE_TWO_PROGRAMS.md`
-is deleted, and `scripts/EmitGidneyPrograms.lean` regenerates both dumps byte-identically.
+is deleted, and `scripts/emitters/EmitGidneyPrograms.lean` regenerates both dumps byte-identically.
 
 What follows is what a note cannot fix.
 

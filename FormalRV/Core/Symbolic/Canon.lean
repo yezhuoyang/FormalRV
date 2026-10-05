@@ -5,7 +5,7 @@
   layer had a bridge module (`QParamQEC/NExprOfGExpr.lean`, `QParamQEC/NExprOfIdxExpr.lean`)
   embedding its expressions into `NExpr`, normalising, and coming back.  With `GExpr = IdxExpr =
   NExpr` the two were byte-for-byte twins of this one definition and three theorems, so they are
-  gone and every consumer (`QParamPPM/CanonExprs.lean`, `scripts/CheckNatPolyAgreement.lean`, the
+  gone and every consumer (`QParamPPM/CanonExprs.lean`, `scripts/lean_checks/CheckNatPolyAgreement.lean`, the
   tactics' pins) names these.
 
   ★ `canon` is total; the `Option` is kept because every consumer was written against it (a

@@ -18,7 +18,7 @@
 
   ## ⚠ WHY THIS FILE IS IN `System/` AND NOT IN `QEC/Kernel/`
 
-  `scripts/check_layering.py` R1 forbids `FormalRV/QEC/**` from importing `FormalRV.System.*`, and
+  `scripts/checks/check_layering.py` R1 forbids `FormalRV/QEC/**` from importing `FormalRV.System.*`, and
   nothing constrains `System/**` from importing `QEC`.  So the machine record must live ABOVE the
   kernel, not inside it.  That also gives the right division:
 

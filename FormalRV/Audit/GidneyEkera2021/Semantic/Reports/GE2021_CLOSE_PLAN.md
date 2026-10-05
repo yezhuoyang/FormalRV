@@ -39,11 +39,11 @@ Probes (all standalone — they re-parse `GE2021.prog` and import nothing from
 
 | probe | what it settles |
 |---|---|
-| `scripts/GE2021ColumnCensus.lean` | all nine open columns, five keys each, **inside the `requires`** |
-| `scripts/GE2021CellCensus.lean` | the four cell costs §10 asserts in prose |
-| `scripts/GE2021FuelLadder.lean` | the fuel floor of every column, at two widths each |
+| `scripts/probes/GE2021ColumnCensus.lean` | all nine open columns, five keys each, **inside the `requires`** |
+| `scripts/probes/GE2021CellCensus.lean` | the four cell costs §10 asserts in prose |
+| `scripts/probes/GE2021FuelLadder.lean` | the fuel floor of every column, at two widths each |
 | `scripts/ge_probe_8c.lean` | §8c fires on the real parsed `czMasked` |
-| `scripts/QROMFuelBoundary.lean` | under-fuel is a wrong `some`, not a `none` |
+| `scripts/probes/QROMFuelBoundary.lean` | under-fuel is a wrong `some`, not a `none` |
 
 ---
 
@@ -101,7 +101,7 @@ they are live anti-drift and not retyped source.
 the fuel really is `F+2` (`.sum` is fuel-transparent, `.app` is the only consuming arm — read off
 `QParamExpr.lean:441`).
 
-### 1b. The recursion verdict (`scripts/QROMFuelBoundary.lean`, `d2037825`) — **HOLDS, with two corrections**
+### 1b. The recursion verdict (`scripts/probes/QROMFuelBoundary.lean`, `d2037825`) — **HOLDS, with two corrections**
 
 Re-ran: **exit 0**, 23 s.  Every number reproduces exactly, including the two anomaly tables
 (`d=1: 7→12, 8→11, 9→12, ≥10→11`; `d=2: 13→31, 14→28, 15→29, ≥16→28`), `SELF-calls in body = 2`
@@ -124,7 +124,7 @@ Two corrections to the write-up:
 
 ## 2. THE PER-COLUMN MEASUREMENT — NINE OF NINE AGREE
 
-`scripts/GE2021ColumnCensus.lean`.  Circuit side is `Circ.cost?` of the elaborated call; spec side
+`scripts/probes/GE2021ColumnCensus.lean`.  Circuit side is `Circ.cost?` of the elaborated call; spec side
 is the block's own `resource` entries evaluated by `evalZ`, a ℤ shadow of `SExpr.evalF`.
 
 ⚠⚠ **The instrument is calibrated before it is believed.**  `evalF` is ℂ-valued and
@@ -194,7 +194,7 @@ rather than at three of them.  The remainder is EFFORT.**
 
 ## 3. ⚠⚠⚠ THE FUEL FINDING YOU MUST HAVE BEFORE YOU STATE ANY OF THESE
 
-`scripts/GE2021FuelLadder.lean`.  "Trustworthy" = priced **and** ground **and** invariant under
+`scripts/probes/GE2021FuelLadder.lean`.  "Trustworthy" = priced **and** ground **and** invariant under
 perturbing every loop-variable binding in the env (`i j k m p S mL mH`), because `cost?` reads a
 free variable as `0`.
 

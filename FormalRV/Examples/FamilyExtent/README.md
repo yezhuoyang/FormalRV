@@ -83,7 +83,7 @@ From the repository root:
 
 ```text
 lake build FormalRV.Examples.FamilyExtent.Controls FormalRV.Examples.CursorSSA.Extraction
-python scripts/audit_family_extent.py FormalRV/Examples/FamilyExtent/VM_AUDIT.json
+python scripts/vm_audits/audit_family_extent.py FormalRV/Examples/FamilyExtent/VM_AUDIT.json
 python -m unittest discover -s ftq_vm -p "test_*.py"
 ```
 

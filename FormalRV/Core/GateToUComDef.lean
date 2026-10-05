@@ -5,7 +5,7 @@
   This is the Core-safe home for the translation function so that the `Resource/`
   counting layer can bridge `Gate`-level counts to `BaseUCom`/`BaseCom` counts
   WITHOUT importing the Arithmetic/gadget/optimizer layer (the Resource charter —
-  see `FormalRV/Resource/README.md` and `scripts/check_layering.py` R3 — forbids
+  see `FormalRV/Resource/README.md` and `scripts/checks/check_layering.py` R3 — forbids
   counters from seeing gadget builders or proofs).
 
   It imports ONLY the Core IRs.  The heavier SEMANTIC preservation theorems

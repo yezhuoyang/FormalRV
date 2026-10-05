@@ -3,8 +3,8 @@ from pathlib import Path
 import unittest
 
 from ftq_vm.sysprog import VMError
-from scripts.audit_cursor_ssa import audit
-from scripts.audit_paper_local_frames import run_text
+from scripts.vm_audits.audit_cursor_ssa import audit
+from scripts.vm_audits.audit_paper_local_frames import run_text
 from scripts.program_sources import read_program
 
 

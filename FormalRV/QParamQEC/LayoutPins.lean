@@ -8,7 +8,7 @@
   ⚠ **Nothing large is instantiated.**  Per the standing rule — and the 647 s kernel crash that
   taught it — the scale laws in §3 are proved PARAMETRICALLY, and the concrete pins use
   `rotatedSurface 3` and Steane.  The GE2021-scale number (10 000 patches at `d = 27`) is computed
-  by `scripts/check_qec_resource_model.py`, not by the kernel.
+  by `scripts/validation/check_qec_resource_model.py`, not by the kernel.
 
   ## The control that matters most
 

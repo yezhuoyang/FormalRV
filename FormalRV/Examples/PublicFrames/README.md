@@ -57,5 +57,5 @@ Regenerate with `dune exec test/public_frames.exe -- --export
 ../FormalRV/Examples/PublicFrames ../FormalRV/Examples/PhysicalRanges/fast.sysprog` from `compiler`.
 Run `lake build FormalRV.Examples.PublicFrames.Controls` and
 `python -m unittest ftq_vm.test_public_frames` from the repository root.
-Run `python scripts/audit_public_frames.py FormalRV/Examples/PublicFrames/VM_AUDIT.json`
+Run `python scripts/vm_audits/audit_public_frames.py FormalRV/Examples/PublicFrames/VM_AUDIT.json`
 to refresh the independent audit.

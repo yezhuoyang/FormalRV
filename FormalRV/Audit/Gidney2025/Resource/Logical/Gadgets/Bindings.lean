@@ -1,4 +1,4 @@
--- After external .prog edits, run `python scripts/build_hoare.py` from the repository root.
+-- After external .prog edits, run `python scripts/build/build_hoare.py` from the repository root.
 /-
   FormalRV.Audit.Gidney2025.Resource.Bindings — §1-§4: **THE PROGRAM AND SPEC HALVES FROM THE
   FILE, THE CONTEXT, THE PARSE PINS AND THE COST WITNESSES.**
@@ -93,7 +93,7 @@ theorem look_width (dim n maskBits W width : Nat) :
 /-! ## §3 ★★★ THE PARSE PINS
 
 ⚠ `rfl` against the PARSE.  Every list here was `#eval`'d off the artifact
-(`scripts/ProbeGidneyResource.lean`) before it was written down — an obligation's shape is the
+(`scripts/probes/ProbeGidneyResource.lean`) before it was written down — an obligation's shape is the
 parse, and a hand-written list that merely looks right will not close by `rfl`.
 
 ★ NOTE THE RAGGED KEY COUNTS.  `cxCascade` ships SIX keys, `scatterBand` NINE, the other three

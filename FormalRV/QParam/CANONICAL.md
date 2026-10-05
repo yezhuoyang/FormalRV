@@ -138,7 +138,7 @@ restate it in `GateLang.lean` — `GateLang.lean:789` promises the name in prose
    There were two, and `FormalRV/QParam/Unitary.lean:174` (`comUnitary_eq_some_iff`) proves they are
    one function on one fragment. `NORM.md` §3's warning paragraph must be deleted.
 
-3. **"42 allowlisted rails." — It is 41.** `python scripts/check_semantics_rails.py` today:
+3. **"42 allowlisted rails." — It is 41.** `python scripts/checks/check_semantics_rails.py` today:
    `2273 modules, 500 in the Circ closure, 41 rails detected, 41 allowlisted`, **EXIT=0**.
    Breakdown: 2 `CANONICAL`, 1 `CANONICAL-HELPER`, 38 `LEGACY`. `ALLOWLIST_BUDGET` is still 42, so
    there is one slot of headroom that should be closed to 41.
@@ -521,7 +521,7 @@ Mechanical. A reviewer runs these; no judgement required.
 
 **Automatic (already wired into CI):**
 
-- [ ] `python scripts/check_semantics_rails.py` exits **0**. It fails the build on any new
+- [ ] `python scripts/checks/check_semantics_rails.py` exits **0**. It fails the build on any new
       `Circ → semantics` function, on a structure field of that shape, and on an untyped alias.
 - [ ] `#verify_clean` on **every** deliverable, at the bottom of the file. No `sorry`, no project
       `axiom`, no `sorryAx` in the transitive closure.

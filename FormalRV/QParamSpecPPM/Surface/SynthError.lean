@@ -179,7 +179,7 @@ because the true value lies strictly inside `(0, 1)`.
 
 ⇒ **THE `within` COLUMN CANNOT BE CLOSED INSIDE `GExpr`.**  It needs a real-valued clause, bound to
 `synthEps` (§1) or `synthEpsRS` (§2).  Until then the four `ppmrot`-bearing files state a budget
-that denotes `0`, and `scripts/CheckQppmSpecs.lean` checks that figure for INTERNAL CONSISTENCY
+that denotes `0`, and `scripts/lean_checks/CheckQppmSpecs.lean` checks that figure for INTERNAL CONSISTENCY
 with the `synthEps` resource key — which it has, and which is a different property from soundness.
 -/
 

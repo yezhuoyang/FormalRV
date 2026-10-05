@@ -50,4 +50,4 @@ spec surfaceRoundLogicalAncilla:
 carry explicit units. Instruction bodies and timestamps were
 not changed to add these declarations.
 
-Recheck from the repository root with `powershell -File scripts/CheckDJSystemSpec.ps1`.
+Recheck from the repository root with `powershell -File scripts/drivers/CheckDJSystemSpec.ps1`.

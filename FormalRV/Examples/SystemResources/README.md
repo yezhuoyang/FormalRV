@@ -109,9 +109,9 @@ The instruction boundary alone does not establish that full channel equality.
 From the repository root with OCaml and Lean available:
 
 ```powershell
-python scripts/check_system_corpus_compilation.py --compiler compiler/_build_machine_specs/default/bin/main.exe
-./scripts/CheckSystemCorpus.ps1
-./scripts/CheckZZSystemSpec.ps1
+python scripts/artifact_checks/check_system_corpus_compilation.py --compiler compiler/_build_machine_specs/default/bin/main.exe
+./scripts/drivers/CheckSystemCorpus.ps1
+./scripts/drivers/CheckZZSystemSpec.ps1
 ```
 
 The first command recompiles all nine QEC/System pairs in a temporary directory. The Lean runners

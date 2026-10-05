@@ -59,7 +59,7 @@ previously exceeded 180 seconds.
 Run from the repository root:
 
 ```powershell
-python scripts/audit_cainxu_code_blocks.py
+python scripts/vm_audits/audit_cainxu_code_blocks.py
 python -m unittest ftq_vm.test_paper_code_constructions
 ```
 

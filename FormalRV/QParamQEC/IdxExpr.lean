@@ -20,7 +20,7 @@
   ## ⚠ WHY THIS DOES NOT INVERT THE LAYERING
   `QEC/Kernel/Syntax.lean` uses `IdxExpr` for every field of `QECStmt`, so the kernel must import
   this module.  This module imports ONLY `FormalRV.Core.Symbolic.NExpr`, which imports nothing:
-  `scripts/check_layering.py` R2 forbids `FormalRV/QEC/` from importing `FormalRV.Shor.*`, and
+  `scripts/checks/check_layering.py` R2 forbids `FormalRV/QEC/` from importing `FormalRV.Shor.*`, and
   `Core/Symbolic` is not that.  The former duplication against `GExpr` — the reason this type
   once could not reuse it — is gone: both are the same inductive.
 

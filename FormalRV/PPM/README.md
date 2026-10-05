@@ -69,7 +69,7 @@ There are three Pauli algebras with separate consumers: `Syntax/Core.lean`,
 
 ## Layering rules
 
-`scripts/check_layering.py` rule R3 lets `FormalRV/Resource/*.lean` import only
+`scripts/checks/check_layering.py` rule R3 lets `FormalRV/Resource/*.lean` import only
 `FormalRV.Core.*`, `FormalRV.Resource.*` and a fixed list of leaf IRs, one of which is
 `FormalRV.PPM.Syntax.Program` ("the PPM program leaf IR (zero imports)"). Keep
 `Syntax/Program.lean` free of imports.

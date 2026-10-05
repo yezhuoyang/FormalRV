@@ -191,7 +191,7 @@ modulo the order of `g`; that probability-model bridge remains separate.
 ## Finite diagnostic: correct tables and capacity still need an error budget
 
 The review-only [diagnostic](ge2021_success_diagnostic.py)
-imports `scripts/ge2021_tables.py`; it does not define replacement Lean semantics. It starts
+imports `scripts/generators/ge2021_tables.py`; it does not define replacement Lean semantics. It starts
 with both plain coset preparations, evaluates each single-piece table-driven addition modulo
 `2^bits`, groups by BOTH final data words, and applies separately reversed-input Fourier
 transforms. It assumes coherent lookup/unlookup correctness and is an untrusted floating-point
