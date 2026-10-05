@@ -568,7 +568,11 @@ let clean (e : idx) : idx = prof "clean" (fun () ->
 let exact_ranks : string list ref = ref []
 (* `P·x + (1 − P)·y`, P = [X >= 1] and 1 − P = [1 − X >= 1] (how the `.qec` writes a minimum or a
    choice), is at most max(x, y) = x + (y − x); bounding each presence by 1 would charge x + y.
-   Applied before the presences are bounded. *)
+   Applied before the presences are bounded.
+   `min-arms` (off by default; finding F41): when X is y − x, the pair is the minimum of x and y
+   (P holds exactly when y is the larger), so it is at most x, P's own arm.  Charging the
+   maximum gave a call `cxCascade(min(w, m − j w))` the span of m − j w qubits at every trip. *)
+let min_arms = ref false
 let exclusive_max (e : idx) : idx =
   let pres = function
     | Sub (Lit 1, Sub (Lit 1, x)) when not (List.exists (fun r -> List.mem r (expr_vars x)) !exact_ranks) -> Some x
@@ -591,8 +595,13 @@ let exclusive_max (e : idx) : idx =
                      | None -> false) rest in
                    (match partner with
                     | Some u ->
-                        let b = snd (Option.get (weighted u)) in
-                        pair (Add (a, Sub (b, a)) :: acc) (List.filter (fun v -> v != u) rest)
+                        let x2, b = Option.get (weighted u) in
+                        (* the arm of the presence itself (px its argument, pv its value), and the
+                           complement's value *)
+                        let px, pv, cv = if fold x2 = fold (Sub (Lit 1, x1)) then (x1, a, b) else (x2, b, a) in
+                        let minimum = !min_arms
+                                      && (try Sysc_prove.equal px (Sub (cv, pv)) with _ -> false) in
+                        pair ((if minimum then pv else Add (a, Sub (b, a))) :: acc) (List.filter (fun v -> v != u) rest)
                     | None -> pair (t :: acc) rest)
                | None -> pair (t :: acc) rest) in
         (match pair [] ts with
