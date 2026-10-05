@@ -44,13 +44,6 @@
  {
   "session": "formalrv-45",
   "lane": "staged .qec -> .sysprog compiler and formalization",
-  "rule": "own hunks in shared files: do not rewrite",
-  "paths": "compiler/lib/{qec_ast,qec_print,qec_text_input,rules1,optional_passes,lower_passes,ssa_check,spacelike_pass}.ml, compiler/bin/qec_sys.ml, compiler/test/optional_passes.ml, compiler/bin/prepare_qec.ml",
-  "since": "2026-10-02"
- },
- {
-  "session": "formalrv-45",
-  "lane": "staged .qec -> .sysprog compiler and formalization",
   "rule": "keep the folder and its namespaces as they are; more modules will land",
   "paths": "FormalRV/Compile/SysPasses/**",
   "since": "2026-10-02"
