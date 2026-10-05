@@ -207,6 +207,198 @@ let rec monus_bounds (p : prog) : prog =
   | Cases (sel, arms) -> Cases (sel, List.map (fun (j, a) -> (j, monus_bounds a)) arms)
   | Skip | Op _ | Call _ | Def _ | IDef _ -> p
 
+(* Optimization `presence-split` (design 4.6a, S3): a loop whose body holds a presence
+   `1 - (1 - x)` with x = a - (v + k) (or (v + k) - a), a and k free of the index v, is cut at
+   the presence's breakpoint b:
+
+     for lo <= v < hi: B     becomes     for lo <= v < b: B1 ; for b <= v < hi: B2
+
+   B1 and B2 are B with the truncated subtractions and presences that the piece's range
+   decides (lo <= v <= b - 1, or b <= v <= hi - 1) replaced by their values.  The two loops run
+   the same trips in the same order when lo <= b <= hi, and each replacement is an equality on
+   its piece, so the program is the same.  A loop left with no operation is dropped.  P6
+   charges a symbolic presence as taken, so the uncut loop charged every trip the present
+   alternative (CainXu's inverse QCLA level loops: the level s = 0, which never runs).
+
+   Checked in the pass: lo <= b <= hi and every replacement are decided by Sysc_lin (Farkas
+   certificates) and proved again by Sysc_prove under the same range; the cut is taken only
+   when both agree, and counted.  Nothing after P2 re-derives it (C2 ran before; K4-K6 compare
+   from this pass's output on). *)
+let presence_splits = ref 0
+let presence_split_refused = ref 0
+
+(* The work of a statement, per kind (an operation's name, a call's callee; under a guard
+   apart), as a symbolic count: a loop sums its body over its range, a dispatch on a presence
+   counts arm 1 by the presence and arm 0 by its complement.  None when a dispatch is on
+   anything else.  `presence-split` must keep it: compared before and after at sampled
+   valuations (Sysc_prove.sample_violation, both ways), a translation check beside the proofs. *)
+let census (p : prog) : (string * idx) list option =
+  let depth = ref 0 in
+  let add acc (k, e) = match List.assoc_opt k acc with
+    | Some x -> (k, Add (x, e)) :: List.remove_assoc k acc
+    | None -> (k, e) :: acc in
+  let exception Opaque in
+  let rec go (p : prog) : (string * idx) list = match p with
+    | Skip | Def _ | IDef _ -> []
+    | Op o -> [ ("op:" ^ List.hd (String.split_on_char ' ' (op_pretty o)), Lit 1) ]
+    | Call (n, _) -> [ ("call:" ^ n, Lit 1) ]
+    | Seq _ -> List.fold_left (fun acc it -> List.fold_left add acc (go it)) [] (items p)
+    | For (v, lo, hi, b) ->
+        incr depth;
+        let w = Printf.sprintf "rv_census%d" !depth in
+        let r = List.map (fun (k, e) -> (k, Sum (w, Sub (hi, lo), subst_idx [ (v, Add (lo, Var w)) ] e))) (go b) in
+        decr depth; r
+    | Guard (_, b) -> List.map (fun (k, e) -> (k ^ "@guard", e)) (go b)
+    | Cases (sel, arms) ->
+        (match fold sel with
+         | Lit j -> (match List.assoc_opt j arms with Some a -> go a | None -> [])
+         | Sub (Lit 1, Sub (Lit 1, _)) as pr ->
+             List.fold_left (fun acc (j, a) ->
+               let weight = if j = 1 then pr else if j = 0 then Sub (Lit 1, pr) else Lit 0 in
+               List.fold_left add acc (List.map (fun (k, e) -> (k, Mul (weight, e))) (go a))) [] arms
+         | _ -> raise Opaque) in
+  try Some (go p) with Opaque -> None
+
+let same_census (a : prog) (b : prog) : bool =
+  match census a, census b with
+  | Some ca, Some cb ->
+      let keys = List.sort_uniq compare (List.map fst ca @ List.map fst cb) in
+      List.for_all (fun k ->
+        let x = Option.value ~default:(Lit 0) (List.assoc_opt k ca)
+        and y = Option.value ~default:(Lit 0) (List.assoc_opt k cb) in
+        Sysc_prove.sample_violation x y = None && Sysc_prove.sample_violation y x = None) keys
+  | _ -> false
+
+let rec presence_split (p : prog) : prog =
+  match p with
+  | Seq _ -> seq_all (List.rev (List.rev_map presence_split (items p)))
+  | For (v, lo, hi, body) ->
+      let body = presence_split body in
+      (match split_at_presence v lo hi body with Some q -> q | None -> For (v, lo, hi, body))
+  | Guard (bs, body) -> Guard (bs, presence_split body)
+  | Cases (sel, arms) -> Cases (sel, List.map (fun (j, a) -> (j, presence_split a)) arms)
+  | Skip | Op _ | Call _ | Def _ | IDef _ -> p
+
+and split_at_presence (v : string) (lo : idx) (hi : idx) (body : prog) : prog option =
+  let mentions e = List.mem v (expr_vars e) in
+  if mentions lo || mentions hi || Sysc_ir.at_most_one lo hi then None else begin
+    (* the breakpoints of the presences that read v *)
+    let cands = ref [] in
+    let add b = let b = fold b in if not (mentions b) && not (List.mem b !cands) then cands := b :: !cands in
+    let affine e = (* e = v + k, k free of v *)
+      match Sysc_lin.form_of e with
+      | terms, _ when List.assoc_opt v terms = Some 1 ->
+          let k = fold (subst_idx [ (v, Lit 0) ] e) in if mentions k then None else Some k
+      | _ -> None
+      | exception _ -> None in
+    let rec breaks (x : idx) = match x with
+      | Sub (a, e) when not (mentions a) && mentions e ->
+          (match affine e with Some k -> add (Sub (a, k)) | None -> ())
+      | Sub (e, a) when not (mentions a) && mentions e ->
+          (match affine e with Some k -> add (Add (Sub (a, k), Lit 1)) | None -> breaks e)
+      | Add (a, b) | Sub (a, b) | Mul (a, b) -> breaks a; breaks b
+      | _ -> () in
+    let rec scan (e : idx) = match e with
+      | Sub (Lit 1, Sub (Lit 1, x)) when mentions x -> breaks x; scan x
+      | Add (a, b) | Sub (a, b) | Mul (a, b) | Div (a, b) | Mod (a, b) | Pow (a, b) -> scan a; scan b
+      | _ -> () in
+    ignore (map_idx_prog (fun e -> scan e; e) body);
+    (* one piece: the body under lo' <= v <= hi' - 1, every decided subtraction and presence
+       replaced; the replacements, for the second proof *)
+    let piece lo' hi' =
+      (* a bound that is a truncated subtraction a - k, in linear form: v >= a - k gives
+         v + k >= a, and v <= (a - k) - 1 gives v + 1 + k <= a (then a - k >= 1 is exact) *)
+      let f = Sysc_lin.form_of in
+      let facts = [ Sysc_lin.fsub (f (Var v)) (f lo')
+                  ; Sysc_lin.fadd (Sysc_lin.fsub (Sysc_lin.below_form hi') (f (Var v))) ([], -1) ]
+                  @ (match lo' with
+                     | Sub (a, k) -> [ Sysc_lin.fsub (Sysc_lin.fadd (f (Var v)) (f k)) (f a) ]
+                     | _ -> [])
+                  @ (match hi' with
+                     | Sub (a, k) -> [ Sysc_lin.fadd (Sysc_lin.fsub (f a) (Sysc_lin.fadd (f (Var v)) (f k))) ([], -1) ]
+                     | _ -> []) in
+      let done_ = ref [] in
+      let rec dec (e : idx) : idx = match e with
+        | Sub (Lit 1, Sub (Lit 1, x)) ->
+            let x' = dec x in
+            if (try Sysc_lin.known_positive x' with _ -> false) then (done_ := `Pos x' :: !done_; Lit 1)
+            else fold (Sub (Lit 1, Sub (Lit 1, x')))
+        | Sub (a, b) ->
+            let a' = dec a and b' = dec b in
+            if mentions (Sub (a', b'))
+               && (try Sysc_lin.provable_ge (Sysc_lin.fsub (Sysc_lin.form_of b') (Sysc_lin.form_of a')) with _ -> false)
+            then (done_ := `Zero (a', b') :: !done_; Lit 0)
+            else fold (Sub (a', b'))
+        | Add (a, b) -> fold (Add (dec a, dec b))
+        | Mul (a, b) -> fold (Mul (dec a, dec b))
+        | e -> e in
+      let b' = Sysc_lin.with_facts ~ge:facts (fun () -> map_idx_prog (fun e -> if mentions e then dec e else e) body) in
+      (* the second proof, by Sysc_prove under the same range *)
+      let c0 = Sysc_prove.empty () in
+      let pv = Sysc_prove.poly c0 (Var v) in
+      let ctx = Sysc_prove.extend (Sysc_prove.extend c0 (Sysc_prove.psub pv (Sysc_prove.poly c0 lo')))
+          (Sysc_prove.psub (Sysc_prove.psub (Sysc_prove.poly c0 hi') pv) (Sysc_prove.pconst 1)) in
+      let agreed = List.for_all (function
+        | `Pos x -> (try Sysc_prove.geq ~ctx x (Lit 1) with _ -> false)
+        | `Zero (a, b) -> (try Sysc_prove.geq ~ctx b a with _ -> false)) !done_ in
+      (b', List.length !done_, agreed) in
+    (* a loop that holds no operation, call or definition does nothing *)
+    let rec prune (p : prog) : prog = match p with
+      | Seq _ -> seq_all (List.map prune (items p))
+      | For (w, l, h, b) ->
+          (match fold (Sub (h, l)), prune b with
+           | Lit 0, _ | _, Skip -> Skip
+           | _, b -> For (w, l, h, b))
+      | Guard (bs, b) -> (match prune b with Skip -> Skip | b -> Guard (bs, b))
+      (* a dispatch on a decided selector is the arm it names, or nothing *)
+      | Cases (sel, arms) ->
+          (match fold sel with
+           | Lit j -> (match List.assoc_opt j arms with Some a -> prune a | None -> Skip)
+           | sel -> Cases (sel, List.map (fun (j, a) -> (j, prune a)) arms))
+      | p -> p in
+    (* SYSC_SPLIT_MUTATE=1 (a control of the census check): the cut one trip late, its presences
+       forced present below it and absent from it on, with no proof *)
+    let forced value =
+      let rec f (e : idx) : idx = match e with
+        | Sub (Lit 1, Sub (Lit 1, x)) when mentions x -> Lit value
+        | Add (a, b) -> Add (f a, f b) | Sub (a, b) -> Sub (f a, f b) | Mul (a, b) -> Mul (f a, f b)
+        | e -> e in
+      (map_idx_prog (fun e -> if mentions e then fold (f e) else e) body, 1, true) in
+    let mutate = Sys.getenv_opt "SYSC_SPLIT_MUTATE" <> None in
+    let try_at b =
+      let b = if mutate then fold (Add (b, Lit 1)) else b in
+      (* lo <= b <= hi: by Sysc_prove alone (a breakpoint `a - k` is a truncated subtraction,
+         which it splits by cases) *)
+      let in_range = mutate || (try Sysc_prove.geq b lo && Sysc_prove.geq hi b with _ -> false) in
+      if Sys.getenv_opt "SYSC_SPLIT_TRACE" <> None then
+        Printf.eprintf "[split] loop %s in [%s, %s): breakpoint %s, in range %b
+%!" v (pp lo) (pp hi) (pp b) in_range;
+      if not in_range then None else begin
+        let b1, n1, ok1 = if mutate then forced 1 else piece lo b
+        and b2, n2, ok2 = if mutate then forced 0 else piece b hi in
+        if Sys.getenv_opt "SYSC_SPLIT_TRACE" <> None then
+          Printf.eprintf "[split]   decided %d (second proof %b) below, %d (%b) from it on
+%!" n1 ok1 n2 ok2;
+        if n1 = 0 || n2 = 0 then None
+        else if not (ok1 && ok2) then (incr presence_split_refused; None)
+        else begin
+          let tag = Printf.sprintf "#split%d" (!presence_splits + 1) in
+          let p1 = prune (unroll_small (For (v, lo, b, b1))) and p2 = prune (unroll_small (For (v, b, hi, b2))) in
+          (* a group is defined once per unit: the second copy's are renamed when both remain *)
+          let p2 = if p1 <> Skip && p2 <> Skip && defines body
+            then rename_groups (fun g -> if defines_group g body then g ^ tag else g) p2 else p2 in
+          let cut = seq_all [ p1; p2 ] in
+          (* the translation check: the same work before and after *)
+          if same_census (For (v, lo, hi, body)) cut then (incr presence_splits; Some cut)
+          else (incr presence_split_refused; None)
+        end
+      end in
+    List.fold_left (fun acc b -> match acc with Some _ -> acc | None -> try_at b) None (List.rev !cands)
+  end
+
+and defines_group (g : string) (p : prog) : bool =
+  fold_prog (fun acc -> function Def (h, _, _) | IDef (h, _, _) when h = g -> true | _ -> acc) false p
+
 let rec peel_first (p : prog) : prog =
   match p with
   | Seq _ -> seq_all (List.rev (List.rev_map peel_first (items p)))
@@ -228,5 +420,3 @@ let rec peel_first (p : prog) : prog =
   | Cases (sel, arms) -> Cases (sel, List.map (fun (j, a) -> (j, peel_first a)) arms)
   | Skip | Op _ | Call _ | Def _ | IDef _ -> p
 
-and defines_group (g : string) (p : prog) : bool =
-  fold_prog (fun acc -> function Def (h, _, _) | IDef (h, _, _) when h = g -> true | _ -> acc) false p

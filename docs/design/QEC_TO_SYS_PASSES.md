@@ -526,6 +526,75 @@ On the test (`cPrepMasked` through `prepare_qec --code lpproc --opt fuse-fanout`
 proved injective (the same program on the surface code) the listing is byte-identical with and
 without `cat-checks`, and the two side conditions are now proved facts.
 
+**`presence-split` (after `unroll-small`, 2026-10-05; S3).** A loop whose body holds a presence
+`1 - (1 - x)` with x = a − (v + k) or (v + k) − a (a, k free of the index v) is cut at the
+presence's breakpoint b: `for lo <= v < b: B1 ; for b <= v < hi: B2`. B1 and B2 are B with the
+truncated subtractions and presences that the piece's range decides replaced by their values. A
+dispatch on a decided selector becomes its arm, and a loop left with no operation is dropped. P6
+charges a symbolic presence as taken, so the uncut loop charged every trip the present
+alternative. CainXu's inverse QCLA level loops paid for the level s = 0, which never runs.
+
+Checked in the pass:
+- lo ≤ b ≤ hi is proved by `Sysc_prove`. Every replacement is decided by `Sysc_lin` under the
+  piece's range and proved again by `Sysc_prove`.
+- The work census of the loop (calls per callee, operations per kind, as symbolic sums) must be
+  the same before and after at sampled valuations.
+- A cut that fails any of these is not taken, and counted.
+- Nothing after P2 re-derives the cut: C2 ran before it, and K4–K6 compare from its output on.
+- Control: `SYSC_SPLIT_MUTATE=1` plants a cut one trip late with forced presences. The census
+  check does not take it.
+
+**`dyadic-clocks` (P6, 2026-10-05; S3).** A loop whose trip span reads its index in a dyadic
+quotient A/2^E, E moving by one per trip, has no table clock (`clockable` refuses an index in an
+exponent or a divisor) and lasted trips × the longest trip. It now declares a step that
+telescopes, so the loop's total is a closed form with no Σ and its ancestors keep `every`:
+
+| trip span atom | step | summed over lo ≤ v < hi |
+|---|---|---|
+| A/2^E, E never decreasing | (2A)/2^E − (2A)/2^E[v+1] | H(lo) − H(hi) |
+| A/2^E, E never increasing | (2A)/2^E − A/2^E | (2A)/2^E(hi−1) − A/2^E(lo) |
+| (A/2^E + 1)/2, E never decreasing | A/2^E − A/2^E[v+1] | m(lo) − m(hi) |
+| (A/2^E + 1)/2, E never increasing | A/2^E − A/2^(E+1) | A/2^E(hi−1) − A/2^(E(lo)+1) |
+
+The first and third are differences P(v) − P(v+1) of one expression. The other two are
+F(v) − G(v) with F(v) = G(v+1) only where a trip follows (v ≤ hi − 2), because an exponent is a
+truncated subtraction that stops at 0. Nothing is read past the last trip. A constant subtracted
+from the trip span is dropped, which only lengthens the step. Trips stay serial. The rule is used
+only in P6's fallback (not pipelined, not independent, not table-clocked), and only when P6 itself
+proves step ≥ trip span; otherwise the loop keeps its widest-trip period.
+
+The facts the fit needs (`Sysc_schedule.dyadic_facts`; Lean `ProverFacts.dyadic_double`,
+`floor_double`, `dyadic_half`, `dyadic_halves`):
+- (2A)/2^(e+1) = A/2^e;
+- (2A)/d ≥ 2·(A/d);
+- A/2^e ≥ 2·(A/2^(e+1));
+- (A/2^e + 1)/2 + A/2^(e+1) = A/2^e;
+- equal exponents give equal quotients.
+
+Their side conditions (one exponent is the other plus one) are decided by the prover on the
+loop's range. The quotients are then named by fresh variables (`dyadic_abstract`), so an
+exponent's own truncated subtractions cost the prover no case.
+
+What checks a clocked listing:
+- **C6 spans.** Every trip ends within its step (the fit, with the same facts), and the loop ends
+  by its telescoped sum (`telescope`: both forms above, with the monotonicity and the side
+  conditions proved; Lean `ProverFacts.telescope_down`, `telescope_shift`).
+- **C6 trips.** A declared-step loop was counted "not compared" with no check. Now its trips are
+  proved to run one after another: by the span check's fit when every item of the body starts at
+  or after the fit's base (`serial_fits`; Lean `Spans.clock_prefix`), else by the sequential test
+  with the step as the period, else it is listed. Every clocked loop of the Gidney2025 and GE2021
+  dumps is proved serial by its fit.
+- **Controls** (`sysc_listing_mutants --clocks`): the step halved, the step one nanosecond longer
+  with the unit's span unchanged, the body's first item delayed by the step. 18 of 18 are refused
+  on the six loop shapes of CainXu's QCLA (P, G, C levels, forward and inverse), also with K6 off.
+
+On that test (level gadgets of spans c·(n/2^s − 1), c·(n/2^s), c·((n/2^s + 1)/2 − 1)): all six
+loops are clocked and every checker accepts. The OCaml VM validates the clocked listing at
+n = 16, lg = 3. It refuses the unclocked one with `NONUNIFORM_LOOP` (a call span reading `2^s`).
+At a witness where a level has no trip (n = 8) the VM stops on a call of span 0 with a nonzero
+reservation, which is the VM's matter. Both options are off by default; with them off the corpus
+is byte-identical.
+
 **P6 precision (always on).**
 - The list scheduler compares accesses under different address signatures. It used to treat them
   all as dependent, which serialized every cat CZ onto a logical-ancilla block.
@@ -1438,7 +1507,7 @@ caught there.
 - **M5** (done for this round of work, stopped on the owner's call 2026-09-30): `pack-calls`, `unroll-small`,
   `pipeline-loops`, `shallow-prep`, `colour-rounds`, `parallel-decode`, `cat-checks`, `route-rounds`, `trip-clocks`,
   `round-major`, `peel-first`, `actual-services`, `layered-rounds`, `pack-loops`, `recursion-share` and
-  `late-items` (and on 2026-10-01 `yield-decodes`, §4.6e; on 2026-10-05 `fan-ladders`, §4.6a), plus the always-on P6 rules and precision fixes (§4.6a–§4.6d). Streamed decoding was withdrawn (a uniform
+  `late-items` (and on 2026-10-01 `yield-decodes`, §4.6e; on 2026-10-05 `fan-ladders`, `presence-split`, `dyadic-clocks`, §4.6a), plus the always-on P6 rules and precision fixes (§4.6a–§4.6d). Streamed decoding was withdrawn (a uniform
   reaction time). Call overlap on the runway chain is done (MAJ pitch 102.5 µs with `late-items`).
   Admitted and left open (§4.6d):
   - merged product-and-parent rounds;

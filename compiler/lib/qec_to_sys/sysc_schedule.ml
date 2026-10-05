@@ -1154,6 +1154,130 @@ let rec clockable (v : string) (e : idx) : bool =
   | Sum (w, n, b) -> w <> v && clockable v n && clockable v b
   | Pow _ | TableMax _ | IfLt _ | RecBand _ -> false
 
+(* Optimization `dyadic-clocks` (design 4.6a, S3): a loop whose trip span reads its index in a
+   dyadic quotient A / 2^E (E moving by one per trip; `clockable` refuses an index in an
+   exponent or a divisor) declares a step that telescopes, so that the loop lasts a closed form
+   with no sum, instead of every trip lasting the longest:
+
+     E never decreases in v:  A / 2^E  <=  (2A)/2^E - (2A)/2^E[v + 1]      summed: H(lo) - H(hi)
+     E never increases in v:  A / 2^E  <=  (2A)/2^E - A/2^E                summed: (2A)/2^E(hi-1) - A/2^E(lo)
+     (A/2^E + 1) / 2, E never decreasing:  =  A/2^E - A/2^E[v + 1]         summed: m(lo) - m(hi)
+     (A/2^E + 1) / 2, E never increasing:  =  A/2^E - A/2^(E+1)            summed: A/2^E(hi-1) - A/2^(E(lo)+1)
+
+   The first and third are differences P(v) - P(v + 1) of one expression.  The second and
+   fourth are F(v) - G(v) with F(v) = G(v + 1) only where a trip follows (v <= hi - 2: there
+   E(v) = E(v + 1) + 1, and an exponent is a truncated subtraction that stops at 0), so they sum
+   to F(hi - 1) - G(lo), nothing being read past the last trip.
+
+   by (2A)/2^(e+1) = A/2^e, (2A)/d >= 2 (A/d), A/2^e >= 2 (A/2^(e+1)), equal exponents give
+   equal quotients, and (A/2^e + 1)/2 + A/2^(e+1) = A/2^e (`dyadic_facts`; Lean ProverFacts).  A constant subtracted from the trip span is dropped (a longer step).  Trips
+   stay serial.  Used only where no other rule applies (not pipelined, not independent, not
+   table-clocked), and only when step >= trip span is proved here; C6 spans proves it again
+   from the listing, and the loop's end from the telescoped sum. *)
+let dyadic_clocks = ref false
+
+(* e never decreases (`up`) or never increases (`not up`) in v, at every natural valuation *)
+let rec mono (up : bool) (v : string) (e : idx) : bool =
+  not (List.mem v (expr_vars e)) ||
+  match e with
+  | Var _ -> up
+  | Add (a, b) | Mul (a, b) -> mono up v a && mono up v b
+  | Sub (a, b) -> mono up v a && mono (not up) v b
+  | Div (a, Lit k) when k >= 1 -> mono up v a
+  | Div (a, Pow (Lit k, x)) when k >= 1 -> mono up v a && mono (not up) v x
+  | Pow (Lit k, x) when k >= 1 -> mono up v x
+  | _ -> false
+
+(* The dyadic quotients N / 2^E of the expressions, and the facts between them, as pairs
+   (x, y) for x >= y; `equal` decides the side conditions (under the caller's range). *)
+let dyadic_facts ~(equal : idx -> idx -> bool) (es : idx list) : (idx * idx) list =
+  let atoms = ref [] and halves = ref [] in
+  let rec go (e : idx) = match e with
+    | Div (n, Pow (Lit 2, x)) -> if not (List.mem (e, n, x) !atoms) then atoms := (e, n, x) :: !atoms; go n; go x
+    (* the upper half (a + 1) / 2 of a quotient a *)
+    | Div (Add ((Div (_, Pow (Lit 2, _)) as a), Lit 1), Lit 2) | Div (Add (Lit 1, (Div (_, Pow (Lit 2, _)) as a)), Lit 2) ->
+        if not (List.mem (e, a) !halves) then halves := (e, a) :: !halves; go a
+    | Add (a, b) | Sub (a, b) | Mul (a, b) | Div (a, b) | Mod (a, b) | Pow (a, b) -> go a; go b
+    | _ -> () in
+  List.iter (fun e -> go (fold e)) es;
+  List.concat_map (fun (a1, n1, e1) -> List.concat_map (fun (a2, n2, e2) ->
+    if a1 = a2 then [] else begin
+      let twice = equal n1 (Mul (Lit 2, n2)) and same_n = equal n1 n2 in
+      (if twice && equal e1 e2 then [ (a1, Mul (Lit 2, a2)) ] else [])
+      @ (if twice && equal e1 (Add (e2, Lit 1)) then [ (a1, a2); (a2, a1) ] else [])
+      @ (if same_n && equal e2 (Add (e1, Lit 1)) then
+           (a1, Mul (Lit 2, a2))
+           (* the upper half of a1 and a2, its lower half, make a1 *)
+           :: List.concat_map (fun (h, a) -> if a = a1 then [ (Add (h, a2), a1); (a1, Add (h, a2)) ] else []) !halves
+         else [])
+      @ (if same_n && equal e1 e2 then [ (a1, a2) ] else [])
+    end) !atoms) !atoms
+
+(* The dyadic quotients of the expressions named by fresh variables (the same quotient, the
+   same variable): what `dyadic_facts` says of them is all a fit needs, and an exponent's own
+   truncated subtractions then cost the prover no case. *)
+let dyadic_abstract (es : idx list) : idx -> idx =
+  let names : (idx * string) list ref = ref [] in
+  let name e = match List.assoc_opt e !names with
+    | Some x -> x
+    | None -> let x = Printf.sprintf "rv_dyadic%d" (List.length !names) in names := (e, x) :: !names; x in
+  let rec go (e : idx) : idx = match e with
+    | Div (_, Pow (Lit 2, _)) -> Var (name e)
+    | Add (a, b) -> Add (go a, go b) | Sub (a, b) -> Sub (go a, go b) | Mul (a, b) -> Mul (go a, go b)
+    | Div (a, b) -> Div (go a, go b) | Mod (a, b) -> Mod (go a, go b)
+    | e -> e in
+  List.iter (fun e -> ignore (go (fold e))) es;
+  fun e -> go (fold e)
+
+(* The step and the closed-form total of a dyadic trip span, or None. *)
+let dyadic_clock (v : string) (lo : idx) (hi : idx) (trip : idx) : (idx * idx) option =
+  let free e = not (List.mem v (expr_vars e)) in
+  let at x e = fold (subst_idx [ (v, x) ] e) in
+  let next e = at (Add (Var v, Lit 1)) e in
+  let count = Sub (hi, lo) in
+  let rec go (e : idx) : (idx * idx) option =
+    if free e then Some (e, Mul (count, e)) else
+    match e with
+    | Add (a, b) -> (match go a, go b with Some (sa, ta), Some (sb, tb) -> Some (Add (sa, sb), Add (ta, tb)) | _ -> None)
+    | Mul (c, a) when free c -> Option.map (fun (sa, ta) -> (Mul (c, sa), Mul (c, ta))) (go a)
+    | Mul (a, c) when free c -> Option.map (fun (sa, ta) -> (Mul (c, sa), Mul (c, ta))) (go a)
+    | Sub (a, c) when free c -> go a
+    | Div (n, Pow (Lit 2, x)) when free n && mono true v x ->
+        let h = Div (Mul (Lit 2, n), Pow (Lit 2, x)) in
+        Some (Sub (h, next h), Sub (at lo h, at hi h))
+    | Div (n, Pow (Lit 2, x)) when free n && mono false v x ->
+        let f = Div (Mul (Lit 2, n), Pow (Lit 2, x)) in
+        Some (Sub (f, e), Sub (at (Sub (hi, Lit 1)) f, at lo e))
+    | Div (Add (Div (n, Pow (Lit 2, x)), Lit 1), Lit 2) | Div (Add (Lit 1, Div (n, Pow (Lit 2, x))), Lit 2)
+      when free n && mono true v x ->
+        let m = Div (n, Pow (Lit 2, x)) in
+        Some (Sub (m, next m), Sub (at lo m, at hi m))
+    | Div (Add (Div (n, Pow (Lit 2, x)), Lit 1), Lit 2) | Div (Add (Lit 1, Div (n, Pow (Lit 2, x))), Lit 2)
+      when free n && mono false v x ->
+        let m = Div (n, Pow (Lit 2, x)) and q = Div (n, Pow (Lit 2, Add (x, Lit 1))) in
+        Some (Sub (m, q), Sub (at (Sub (hi, Lit 1)) m, at lo q))
+    | _ -> None in
+  match go (fold trip) with
+  | None -> None
+  | Some (step, total) ->
+      (* step >= trip span on lo <= v <= hi - 1, with the dyadic facts *)
+      let c0 = Sysc_prove.empty () in
+      let pv = Sysc_prove.poly c0 (Var v) in
+      let ctx = Sysc_prove.extend (Sysc_prove.extend c0 (Sysc_prove.psub pv (Sysc_prove.poly c0 lo)))
+          (Sysc_prove.psub (Sysc_prove.psub (Sysc_prove.poly c0 hi) pv) (Sysc_prove.pconst 1)) in
+      let equal a b = try Sysc_prove.equal ~ctx a b with _ -> false in
+      let facts = dyadic_facts ~equal [ step; trip ] in
+      let abs = dyadic_abstract (step :: trip :: List.concat_map (fun (x, y) -> [ x; y ]) facts) in
+      let ctx = List.fold_left (fun c (x, y) ->
+        Sysc_prove.extend c (Sysc_prove.psub (Sysc_prove.poly c0 (abs x)) (Sysc_prove.poly c0 (abs y)))) ctx facts in
+      let ok = try Sysc_prove.geq ~ctx (abs step) (abs trip) with _ -> false in
+      if Sys.getenv_opt "SYSC_DYADIC_TRACE" <> None then
+        List.iter (fun (x, y) -> Printf.eprintf "[dyadic]   fact %s >= %s
+%!" (pp x) (pp y)) (dyadic_facts ~equal [ step; trip ]);
+      if Sys.getenv_opt "SYSC_DYADIC_TRACE" <> None then
+        Printf.eprintf "[dyadic] loop %s: trip %s, step %s, total %s, fits %b\n%!" v (pp (fold trip)) (pp step) (pp (fold total)) ok;
+      if ok then Some (step, fold total) else None
+
 type placed =
   { p_item : item; p_t : int; p_dur : int
   ; p_end : int                       (* a route: the end of the last gate it licenses *)
@@ -2048,6 +2172,14 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
           let total = Sum (w, count_bound lo hi, fold (subst_idx [ v, Add (lo, Var w) ] trip)) in
           ("clocked loop " ^ v, S.ForRange (v, lo, hi, trip, b), total, live_after)
         end else
+        (* `dyadic-clocks`: the fallback's own alternative, before the widest trip *)
+        let dyadic = if !dyadic_clocks && not single && List.mem v (expr_vars trip)
+                        && not (List.mem v (expr_vars lo @ expr_vars hi)) && not (List.mem v body_pipelined)
+          then dyadic_clock v lo hi trip else None in
+        match dyadic with
+        | Some (step, total) when S.declared_step v step ->
+            ("dyadic-clocked loop " ^ v, S.ForRange (v, lo, hi, step, b), total, live_after)
+        | _ ->
         let period = Lazy.force period_l in
         ("loop " ^ v, S.ForRange (v, lo, hi, period, b), fold (Mul (count_bound lo hi, period)), live_after) in
   (* `pack-loops`: the loop as a segment item, when its trips are a literal count and its

@@ -66,6 +66,7 @@ let listing_report (i : listing_inputs) (file : Sys_ast.sys_file) : string list 
   (* the callees' footprints, for a loop of calls as one item *)
   Sysc_keep.c6_gadgets := file.Sys_ast.gadgets;
   Hashtbl.reset Sysc_keep.c6_footprints;
+  Hashtbl.reset Sysc_keep.serial_fits;
   let rep = Sysc_keep.c6_report in
   rep.Sysc_keep.ordered <- 0; rep.Sysc_keep.not_compared <- 0; rep.Sysc_keep.c6_open <- [];
   (* K6 again, on this listing, when the allocated units were kept *)
@@ -212,7 +213,7 @@ let timed (name : string) (f : unit -> 'a) : 'a =
    default: on a large code (LP24's representative helpers) each stage's program is
    millions of operations, and keeping all of them alive exhausts memory. *)
 (* The optional passes (docs/design/QEC_TO_SYS_PASSES.md §4.6a), each off by default. *)
-let optimizations = [ "pack-calls"; "shallow-prep"; "unroll-small"; "pipeline-loops"; "colour-rounds"; "parallel-decode"; "cat-checks"; "route-rounds"; "trip-clocks"; "round-major"; "peel-first"; "actual-services"; "layered-rounds"; "pack-loops"; "recursion-share"; "late-items"; "yield-decodes"; "adaptive-pitch"; "independent-trips"; "fan-ladders" ]
+let optimizations = [ "pack-calls"; "shallow-prep"; "unroll-small"; "pipeline-loops"; "colour-rounds"; "parallel-decode"; "cat-checks"; "route-rounds"; "trip-clocks"; "round-major"; "peel-first"; "actual-services"; "layered-rounds"; "pack-loops"; "recursion-share"; "late-items"; "yield-decodes"; "adaptive-pitch"; "independent-trips"; "fan-ladders"; "presence-split"; "dyadic-clocks" ]
 
 (* `NAME=K`: the option NAME with at most K trips at once *)
 let cap_of (name : string) (o : string) : int option =
@@ -303,6 +304,7 @@ and compile_shared ~maintain ~keep_ir ~opts ~listing_checks ~(machine : Sysc_mac
     Sysc_schedule.pipeline_loops := List.mem "pipeline-loops" opts;
     Sysc_schedule.pack_loops := List.mem "pack-loops" opts;
     Sysc_schedule.trip_clocks := List.mem "trip-clocks" opts;
+    Sysc_schedule.dyadic_clocks := List.mem "dyadic-clocks" opts;
     Sysc_schedule.actual_services := List.mem "actual-services" opts;
     Sysc_schedule.recursion_share := List.mem "recursion-share" opts;
     Sysc_schedule.late_items := List.mem "late-items" opts;
@@ -404,6 +406,21 @@ and compile_shared ~maintain ~keep_ir ~opts ~listing_checks ~(machine : Sysc_mac
       timed "opt unroll-small" (fun () -> List.map (fun u -> { u with ubody = Sysc_opt.unroll_small u.ubody })
         ex.Sysc_expand.units)
     else ex.Sysc_expand.units in
+  (* optional: loops cut at a presence's breakpoint, under the unit's carried preconditions
+     (after unroll-small: a one-trip binder is substituted first, so the presence reads the
+     outer index) *)
+  Sysc_opt.presence_splits := 0; Sysc_opt.presence_split_refused := 0;
+  let units = if List.mem "presence-split" opts then
+      timed "opt presence-split" (fun () -> List.map (fun (u : unit_) ->
+        let run () = { u with ubody = Sysc_opt.presence_split u.ubody } in
+        match Hashtbl.find_opt Sysc_expand.unit_requires u.uname with
+        | None -> run ()
+        | Some r -> let ge, ne = Sysc_lin.facts_of_requires r in Sysc_lin.with_facts ~ge ~ne run) units)
+    else units in
+  if List.mem "presence-split" opts then
+    Printf.eprintf "[sysc] presence-split: %d loops cut, %d cuts not taken (the second proof or the work census disagreed)
+%!"
+      !Sysc_opt.presence_splits !Sysc_opt.presence_split_refused;
   (* P4 and C4 *)
   let limit = Sysc_syscall.route_limit machine in
   let vsc = timed "P4 syscalls" (fun () -> List.map (fun (u : unit_) ->

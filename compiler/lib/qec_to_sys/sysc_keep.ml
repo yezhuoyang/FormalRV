@@ -755,6 +755,12 @@ let frame_forms (name : string) : Sysc_lin.form list =
 
 let rec gcd_int a b = if b = 0 then abs a else gcd_int b (a mod b)
 
+(* The declared-step loops whose trips run one after another, proved by the span check (C6
+   spans, which runs first): every trip ends by B + its step (the fit) and every operation of
+   a trip starts at or after B.  Trip v occupies [B + C(v), B + C(v + 1)) then, C the steps
+   summed (Lean Spans.clock_prefix).  Keyed by the unit, the binder and the printed step. *)
+let serial_fits : (string * string * string, unit) Hashtbl.t = Hashtbl.create 16
+
 let rec c6_trips ~(dur : S.op -> int) (rep : c6_trips_report) (name : string) (body : S.prog) : unit =
   (* the unit's carried preconditions as facts (every call establishes them), then its frame
      facts (P6: its invented frames lie above its `.qec` frames' extents) *)
@@ -927,7 +933,20 @@ and c6_trips_in ~pre ~(dur : S.op -> int) (rep : c6_trips_report) (name : string
                              :: rep.trip_unverified
   and one v lo hi per b =
     k6_where := Printf.sprintf "trips %s: loop over %s: reading" name v;
-    if S.declared_step v per then rep.trip_not_compared <- rep.trip_not_compared + 1
+    if S.declared_step v per then begin
+      (* a declared trip clock: trip v runs at its body's times plus the steps before it, so trip
+         v + 1 starts `per` (the step of trip v) after trip v.  Its trips run one after another
+         when every start of trip v + 1, plus that step, is at or after every end of trip v: the
+         sequential test with the step as the period.  Proved: counted as ordered.  Otherwise
+         listed (its trips may overlap and nothing else compares them). *)
+      if Hashtbl.mem serial_fits (name, v, pp (fold per)) || sequential_loop ~lo ~hi v per b then
+        rep.trip_pairs <- rep.trip_pairs + 1
+      else begin
+        rep.trip_not_compared <- rep.trip_not_compared + 1;
+        rep.trip_unverified <- Printf.sprintf "%s: the trips of the declared-step loop over `%s` are not proved to run one after another" name v
+                               :: rep.trip_unverified
+      end
+    end
     else begin
       let ok = ref true and why = ref "" in
       let fail w = if !ok then why := w; ok := false in
@@ -2192,7 +2211,47 @@ let c6_span ~(dur : S.op -> int) ~(span_of : string -> idx list -> idx option)
                  | _ -> Lit 0 in
                fits := (v, lo, hi, per, base, b, l, binders) :: !fits;
                let u = Printf.sprintf "rv_spanstep%d" (List.length binders) in
-               Some [ fold (Add (base, Sum (u, Sub (hi, lo), Gexpr.subst_idx [ (v, Add (lo, Var u)) ] per))) ]
+               (* a telescoping step (`dyadic-clocks`), summed over lo <= v < hi (Lean Spans.telescope):
+                  - P(v) - P(v + 1), P never increasing in v: P(lo) - P(hi), each difference exact;
+                  - F(v) - G(v) with G never decreasing, F(v) = G(v + 1) where a trip follows
+                    (lo <= v <= hi - 2) and F >= G on the range: at most F(hi - 1) - G(lo) (equal
+                    for a loop with a trip; an empty loop sums to 0);
+                  - a part free of v: (hi - lo) times it *)
+               let free_v e = not (List.mem v (Sysc_ir.expr_vars e)) in
+               let at x e = fold (Gexpr.subst_idx [ (v, x) ] e) in
+               let rec telescope (e : idx) : idx option =
+                 if free_v e then Some (Mul (Sub (hi, lo), e)) else
+                 match e with
+                 | Add (a, c) -> (match telescope a, telescope c with Some x, Some y -> Some (Add (x, y)) | _ -> None)
+                 | Mul (c, a) when free_v c -> Option.map (fun x -> Mul (c, x)) (telescope a)
+                 | Mul (a, c) when free_v c -> Option.map (fun x -> Mul (c, x)) (telescope a)
+                 | Sub (p, q) ->
+                     let next x = at (Add (Var v, Lit 1)) x in
+                     if Sysc_schedule.mono false v p && same (fold q) (next p) then Some (Sub (at lo p, at hi p))
+                     else if Sysc_schedule.mono true v q then begin
+                       (* the two side conditions, with the dyadic facts, their quotients named *)
+                       let pv = Sysc_prove.poly c0 (Var v) in
+                       let lower = Sysc_prove.extend !ctx (Sysc_prove.psub pv (Sysc_prove.poly c0 lo)) in
+                       let upto k = Sysc_prove.extend lower
+                           (Sysc_prove.psub (Sysc_prove.psub (Sysc_prove.poly c0 hi) pv) (Sysc_prove.pconst k)) in
+                       let proved c (rel : [ `Eq | `Ge ]) x y =
+                         let equal a d = holds (fun () -> Sysc_prove.equal ~ctx:c a d) in
+                         let facts = Sysc_schedule.dyadic_facts ~equal [ x; y ] in
+                         let abs = Sysc_schedule.dyadic_abstract (x :: y :: List.concat_map (fun (a, d) -> [ a; d ]) facts) in
+                         let c = List.fold_left (fun c (a, d) ->
+                           Sysc_prove.extend c (Sysc_prove.psub (Sysc_prove.poly c0 (abs a)) (Sysc_prove.poly c0 (abs d)))) c facts in
+                         holds (fun () -> match rel with
+                           | `Eq -> Sysc_prove.equal ~ctx:c (abs x) (abs y)
+                           | `Ge -> Sysc_prove.geq ~ctx:c (abs x) (abs y)) in
+                       if proved (upto 2) `Eq (fold p) (next q) && proved (upto 1) `Ge (fold p) (fold q)
+                       then Some (Sub (at (Sub (hi, Lit 1)) p, at lo q)) else None
+                     end
+                     else None
+                 | _ -> None in
+               (match telescope (fold per) with
+                | Some closed -> Some [ fold (Add (base, closed)) ]
+                | None ->
+               Some [ fold (Add (base, Sum (u, Sub (hi, lo), Gexpr.subst_idx [ (v, Add (lo, Var u)) ] per))) ])
            | None -> None)
         else
         if S.declared_step v per || not (free per) then (trace ("a loop over " ^ v ^ " with a moving period"); None) else
@@ -2298,6 +2357,22 @@ let c6_span ~(dur : S.op -> int) ~(span_of : string -> idx list -> idx option)
                 Printf.eprintf "[span] %s: trip clock over %s: %s\n%!" name v
                   (match table_rule with Some None -> "fits by the tables" | Some (Some i) -> Printf.sprintf "table position %d too short" i
                                        | None -> Printf.sprintf "%d trip ends against the step" (List.length l));
+              (* serial by fit (C6 trips reads it): the fit below proved, and every start of the
+                 body at or after the base *)
+              let open0 = List.length rep.span_open in
+              let rec starts (p : S.prog) : idx list = match p with
+                | S.Op o -> [ o.S.at ]
+                | S.Call (_, _, at) -> [ at ]
+                | S.Seq _ -> List.concat_map starts (s_items p)
+                | S.ForRange (_, _, _, _, x) | S.Guard (_, x) -> starts x
+                | S.Case (_, arms) -> List.concat_map (fun (_, x) -> starts x) arms
+                | S.Skip -> [] in
+              let after_base () = match fold base with
+                | Lit 0 -> true
+                | bs0 -> List.for_all (fun t -> holds (fun () -> Sysc_prove.geq ~ctx:!ctx (fold t) bs0)) (starts b) in
+              Fun.protect ~finally:(fun () ->
+                if List.length rep.span_open = open0 && after_base () then
+                  Hashtbl.replace serial_fits (name, v, pp (fold per)) ()) @@ fun () ->
               match table_rule with
               | Some None -> rep.span_proved <- rep.span_proved + 1
               | Some (Some i) ->
@@ -2310,9 +2385,20 @@ let c6_span ~(dur : S.op -> int) ~(span_of : string -> idx list -> idx option)
                       (Sysc_prove.psub (Sysc_prove.psub (Sysc_prove.poly c0 hi) pv) (Sysc_prove.pconst 1));
                   Fun.protect ~finally:(fun () -> ctx := saved) (fun () ->
                     let per = fold (Add (base, per)) in
+                    (* the facts between the dyadic quotients of the step and the ends
+                       (`Sysc_schedule.dyadic_facts`), their side conditions decided on the range *)
+                    let dy_facts =
+                      let equal a c = holds (fun () -> Sysc_prove.equal ~ctx:!ctx a c) in
+                      Sysc_schedule.dyadic_facts ~equal (per :: l) in
+                    (* the quotients named by fresh variables, in the step, the ends and the facts *)
+                    let abs = Sysc_schedule.dyadic_abstract (per :: l @ List.concat_map (fun (x, y) -> [ x; y ]) dy_facts) in
+                    List.iter (fun (x, y) ->
+                      ctx := Sysc_prove.extend !ctx (Sysc_prove.psub (Sysc_prove.poly c0 (abs x)) (Sysc_prove.poly c0 (abs y))))
+                      dy_facts;
                     List.iter (fun e ->
                       k6_where := Printf.sprintf "spans %s: a trip of the loop over %s" name v;
                       let ok = holds (fun () -> Sysc_prove.geq ~ctx:!ctx per e)
+                        || (dy_facts <> [] && holds (fun () -> Sysc_prove.geq ~ctx:!ctx (abs per) (abs e)))
                         (* an end that never decreases in the loop index is at most its value at
                            the last trip, `hi - 1` (the context holds `lo <= v < hi`) *)
                         || (nondecreasing v e && not (Gexpr.mentions v hi)

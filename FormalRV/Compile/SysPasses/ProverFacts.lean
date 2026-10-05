@@ -93,6 +93,66 @@ theorem presence_count (x c : ℕ) : (N : ℕ) → sumBelow (fun k => 1 - (1 - (
       simp only [sumBelow, presence_count x c N]
       omega
 
+/-! ### Dyadic quotients and telescoping steps (`dyadic-clocks`, `Sysc_schedule.dyadic_facts`) -/
+
+/-- A doubled numerator over a doubled power. -/
+theorem dyadic_double (A e : ℕ) : (2 * A) / 2 ^ (e + 1) = A / 2 ^ e := by
+  rw [pow_succ, Nat.mul_comm (2 ^ e) 2, Nat.mul_div_mul_left _ _ (by norm_num)]
+
+/-- Twice a floor is at most the floor of the double. -/
+theorem floor_double (A d : ℕ) : 2 * (A / d) ≤ (2 * A) / d := Nat.mul_div_le_mul_div_assoc 2 A d
+
+/-- A quotient by the next power of two, doubled, is at most the quotient. -/
+theorem dyadic_half (A e : ℕ) : 2 * (A / 2 ^ (e + 1)) ≤ A / 2 ^ e := by
+  calc 2 * (A / 2 ^ (e + 1)) ≤ (2 * A) / 2 ^ (e + 1) := floor_double _ _
+    _ = A / 2 ^ e := dyadic_double A e
+
+/-- The upper half of a dyadic quotient and its lower half, the next quotient, make it. -/
+theorem dyadic_halves (A e : ℕ) : (A / 2 ^ e + 1) / 2 + A / 2 ^ (e + 1) = A / 2 ^ e := by
+  have h : A / 2 ^ (e + 1) = A / 2 ^ e / 2 := by rw [pow_succ, Nat.div_div_eq_div_mul]
+  omega
+
+/-- A sum reads its body below its bound only. -/
+theorem sumBelow_congr (f g : ℕ → ℕ) : (n : ℕ) → (∀ k < n, f k = g k) → sumBelow f n = sumBelow g n
+  | 0, _ => rfl
+  | n + 1, h => by
+      simp only [sumBelow, sumBelow_congr f g n (fun k hk => h k (by omega)), h n (by omega)]
+
+/-- A step `P k - P (k + 1)` of a quantity that never increases sums to `P 0 - P n`. -/
+theorem telescope_down (P : ℕ → ℕ) (hP : ∀ k, P (k + 1) ≤ P k) :
+    (n : ℕ) → sumBelow (fun k => P k - P (k + 1)) n = P 0 - P n ∧ P n ≤ P 0
+  | 0 => by simp [sumBelow]
+  | n + 1 => by
+      have ih := telescope_down P hP n
+      have := hP n
+      simp only [sumBelow, ih.1]
+      omega
+
+/-- A step `G (k + 1) - G k` of a quantity that never decreases sums to `G n - G 0`. -/
+theorem telescope_up (G : ℕ → ℕ) (hG : ∀ k, G k ≤ G (k + 1)) :
+    (n : ℕ) → sumBelow (fun k => G (k + 1) - G k) n = G n - G 0 ∧ G 0 ≤ G n
+  | 0 => by simp [sumBelow]
+  | n + 1 => by
+      have ih := telescope_up G hG n
+      have := hG n
+      simp only [sumBelow, ih.1]
+      omega
+
+/-- The shifted form: `F k = G (k + 1)` only where a trip follows (`k + 2 ≤ n`), `G` never
+decreasing and `G ≤ F` on the range.  The steps `F k - G k` sum to at most `F (n - 1) - G 0`. -/
+theorem telescope_shift (F G : ℕ → ℕ) (hG : ∀ k, G k ≤ G (k + 1)) (n : ℕ)
+    (hFG : ∀ k, k + 2 ≤ n → F k = G (k + 1)) (hge : ∀ k, k + 1 ≤ n → G k ≤ F k) :
+    sumBelow (fun k => F k - G k) n ≤ F (n - 1) - G 0 := by
+  cases n with
+  | zero => simp [sumBelow]
+  | succ m =>
+      have hc : sumBelow (fun k => F k - G k) m = sumBelow (fun k => G (k + 1) - G k) m :=
+        sumBelow_congr _ _ m (fun k hk => by rw [hFG k (by omega)])
+      have ht := telescope_up G hG m
+      have := hge m (by omega)
+      simp only [sumBelow, hc, ht.1, Nat.add_sub_cancel]
+      omega
+
 /-- A fact times a natural is a fact. -/
 theorem fact_mul (f : ℤ) (a : ℕ) (h : 0 ≤ f) : 0 ≤ (a : ℤ) * f := mul_nonneg (by positivity) h
 

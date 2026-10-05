@@ -309,6 +309,27 @@ Evidence:
 
 Acceptance for the fused CainXu units (formalrv-8e runs it): no `C6 trips unverified` line for them, C2 family instances above 0 with shared blocks, and no `no instance ... found` obligation.
 
+### S3: level loops at their own length (2026-10-05)
+
+Third item of the CainXu plan: two optional passes, off by default, plus one always-on check. Details are in the design doc, §4.6a.
+
+- **`presence-split`** (after `unroll-small`). A loop is cut at a presence's breakpoint. Each replacement is proved twice (`Sysc_lin`, then `Sysc_prove`), and the loop's work census must be the same before and after at sampled valuations. A cut that fails is not taken.
+- **`dyadic-clocks`** (P6 fallback only). A trip span c·(n/2^s − 1), c·(n/2^s) or c·((n/2^s + 1)/2 − 1) gets a telescoping step and a closed-form total. P6 takes it only when it proves step ≥ span itself.
+- **C6 spans** proves the fit with the dyadic facts, and the loop's end from the telescoped sum.
+- **C6 trips** (always on) now proves a declared-step loop serial, by its fit or by the sequential test, and lists it otherwise. It was counted "not compared" with no check.
+- **Lean** (`ProverFacts.lean`): `dyadic_double`, `floor_double`, `dyadic_half`, `dyadic_halves`, `telescope_down`, `telescope_up`, `telescope_shift`, `sumBelow_congr`. Checked by the Lean server; not yet in a lake build.
+
+Evidence:
+- Test: the six loop shapes of CainXu's QCLA (P, G, C levels, forward and inverse) on the surface code. All six are clocked and every checker accepts.
+- `--clocks` controls: 18 of 18 refused, also with K6 off. `SYSC_SPLIT_MUTATE=1` (a cut one trip late) is not taken.
+- The OCaml VM validates the clocked listing (n = 16, lg = 3) and refuses the unclocked one (`NONUNIFORM_LOOP`).
+- Options off: corpus 66/66 byte-identical. The Gidney2025 and GE2021 dumps replay with no new refusal; their clocked loops are all serial by fit.
+
+Open:
+- A level with no trip at the point gives a call of span 0, which the VM refuses (`DURATION`). CainXu's C level at s = lg − 1 may be such a call at the paper point; this is with the VM owners.
+- `2^E` trip spans (powerProduct) are not clocked by this rule.
+- Whether to enable the two options on GE2021 and Gidney2025 is the user's decision; it changes validated listings.
+
 ## Open items, in the order I would take them
 
 0. **Listing-level checkers for F16–F18** (before items 2–5; each runs on the final `Sys_ast`,

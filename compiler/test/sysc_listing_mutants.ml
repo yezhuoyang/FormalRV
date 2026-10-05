@@ -25,6 +25,10 @@
    site doubled, the sign moved to the workspace; at each fan call the workspace aliased to the
    check qubit or moved one cell, its request narrowed by one cell, and an operation of the
    caller retargeted onto it.  Each must be refused.
+   `--clocks` instead plants the faults of declared trip clocks (`trip-clocks`, `dyadic-clocks`;
+   design 4.6a, S3): in each declared-step loop, the step halved, the step one nanosecond longer
+   (its unit's declared span unchanged), and the body's first item delayed by the step.  Each
+   must be refused (C6 spans: the fit, the loop's end).
    `--family` instead plants the faults of family merges with dispatched members (design 4.6a,
    S1): in each loop whose body calls a representative helper, the call dropped, its selector
    moved to the next representative, and the loop's period cut to 1 ns (members on one block
@@ -303,6 +307,43 @@ let () =
   (* `--units a,b`: only these units (a paper listing has dozens) *)
   let only = Option.map (String.split_on_char ',') (get "--units") in
   let wanted name = match only with None -> true | Some l -> List.mem name l in
+  if List.mem "--clocks" args then begin
+    let total = ref 0 and accepted = ref 0 in
+    let try_ what mutant =
+      incr total;
+      match run mutant with
+      | Some m -> Printf.printf "refused   %s: %s
+%!" what (if String.length m > 170 then String.sub m 0 170 else m)
+      | None -> incr accepted; Printf.printf "ACCEPTED  %s
+%!" what in
+    let units = ("program", file.S.body) :: List.map (fun (h : S.gadget) -> (h.S.gname, h.S.gbody)) file.S.gadgets in
+    List.iter (fun (name, body) -> if wanted name then begin
+      let nodes = Array.of_list (nodes_of body) in
+      let seen = ref 0 in
+      Array.iteri (fun k node -> match node with
+        | S.ForRange (v, lo, hi, per, b) when S.declared_step v per && !seen < limit ->
+            incr seen;
+            let what m = Printf.sprintf "%s, loop over %s: %s" name v m in
+            let put per' b' = with_body name (at_node k (S.ForRange (v, lo, hi, per', b')) body) in
+            try_ (what "step halved") (put (Div (per, Lit 2)) b);
+            try_ (what "step one nanosecond longer") (put (fold (Add (per, Lit 1))) b);
+            (* the first operation or call of the body, one step later *)
+            let first = ref true in
+            let rec delay (p : S.prog) : S.prog = match p with
+              | S.Op o when !first -> first := false; S.Op { o with S.at = fold (Add (o.S.at, per)) }
+              | S.Call (n, args, at) when !first -> first := false; S.Call (n, args, fold (Add (at, per)))
+              | S.Seq (a, c) -> let a = delay a in S.Seq (a, delay c)
+              | S.ForRange (w, l, h, q, x) -> S.ForRange (w, l, h, q, delay x)
+              | S.Guard (bs, x) -> S.Guard (bs, delay x)
+              | S.Case (sel, arms) -> S.Case (sel, List.map (fun (j, x) -> (j, delay x)) arms)
+              | p -> p in
+            try_ (what "first item delayed by the step") (put per (delay b))
+        | _ -> ()) nodes
+    end) units;
+    Printf.printf "clock controls: %d mutants, %d refused, %d accepted
+" !total (!total - !accepted) !accepted;
+    exit (if !accepted = 0 && !total > 0 then 0 else 1)
+  end;
   if List.mem "--family" args then begin
     let total = ref 0 and accepted = ref 0 in
     let report (f : S.sys_file) =
