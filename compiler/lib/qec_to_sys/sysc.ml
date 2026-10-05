@@ -416,7 +416,11 @@ and compile_shared ~maintain ~keep_ir ~opts ~listing_checks ~(machine : Sysc_mac
         let run () = { u with ubody = Sysc_opt.presence_split u.ubody } in
         match Hashtbl.find_opt Sysc_expand.unit_requires u.uname with
         | None -> run ()
-        | Some r -> let ge, ne = Sysc_lin.facts_of_requires r in Sysc_lin.with_facts ~ge ~ne run) units)
+        | Some r ->
+            let ge, ne = Sysc_lin.facts_of_requires r in
+            Sysc_opt.split_pre := Sysc_lin.ge_pairs r;
+            Fun.protect ~finally:(fun () -> Sysc_opt.split_pre := [])
+              (fun () -> Sysc_lin.with_facts ~ge ~ne run)) units)
     else units in
   if List.mem "presence-split" opts then
     Printf.eprintf "[sysc] presence-split: %d loops cut, %d cuts not taken (the second proof or the work census disagreed)

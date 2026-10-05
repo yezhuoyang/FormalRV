@@ -226,6 +226,8 @@ let rec monus_bounds (p : prog) : prog =
    from this pass's output on). *)
 let presence_splits = ref 0
 let presence_split_refused = ref 0
+(* the unit's carried preconditions, as pairs (x, y) for x >= y: the second prover's context *)
+let split_pre : (idx * idx) list ref = ref []
 
 (* The work of a statement, per kind (an operation's name, a call's callee; under a guard
    apart), as a symbolic count: a loop sums its body over its range, a dispatch on a presence
@@ -338,6 +340,12 @@ and split_at_presence (v : string) (lo : idx) (hi : idx) (body : prog) : prog op
       let pv = Sysc_prove.poly c0 (Var v) in
       let ctx = Sysc_prove.extend (Sysc_prove.extend c0 (Sysc_prove.psub pv (Sysc_prove.poly c0 lo')))
           (Sysc_prove.psub (Sysc_prove.psub (Sysc_prove.poly c0 hi') pv) (Sysc_prove.pconst 1)) in
+      (* with the unit's preconditions and the same linear readings of a truncated bound *)
+      let more = !split_pre
+                 @ (match lo' with Sub (a, k) -> [ (Add (Var v, k), a) ] | _ -> [])
+                 @ (match hi' with Sub (a, k) -> [ (a, Add (Add (Var v, k), Lit 1)) ] | _ -> []) in
+      let ctx = List.fold_left (fun c (x, y) ->
+        Sysc_prove.extend c (Sysc_prove.psub (Sysc_prove.poly c0 x) (Sysc_prove.poly c0 y))) ctx more in
       let agreed = List.for_all (function
         | `Pos x -> (try Sysc_prove.geq ~ctx x (Lit 1) with _ -> false)
         | `Zero (a, b) -> (try Sysc_prove.geq ~ctx b a with _ -> false)) !done_ in

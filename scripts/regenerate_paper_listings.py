@@ -48,7 +48,8 @@ PAPERS = {
         "machine": "FormalRV/Audit/GidneyEkera2021/Resource/Inputs/RuntimeGap/paper_route100.machine",
         "spec": "FormalRV/Audit/GidneyEkera2021/Resource/Inputs/RuntimeGap/gadgets.sysspec",
         "maintenance": "background",
-        "opts": GE_OPTS + ",adaptive-pitch,independent-trips",   # user decision 2026-10-04: GE2021 listing at 16.304 d
+        # user decisions: 2026-10-04, GE2021 listing at 16.304 d; 2026-10-05, the S3 passes on
+        "opts": GE_OPTS + ",adaptive-pitch,independent-trips,presence-split,dyadic-clocks",
         "point": "FormalRV/Audit/GidneyEkera2021/Resource/Inputs/RuntimeGap/execution.inputs",
     },
     "Gidney2025": {
@@ -56,7 +57,7 @@ PAPERS = {
         "machine": "FormalRV/Audit/Gidney2025/Resource/Inputs/Paper/paper.machine",
         "spec": "FormalRV/Audit/Gidney2025/Resource/Inputs/Paper/gadgets.sysspec",
         "maintenance": "background",
-        "opts": "pack-calls,unroll-small,pipeline-loops,peel-first",
+        "opts": "pack-calls,unroll-small,pipeline-loops,peel-first,presence-split,dyadic-clocks",  # S3 passes: user decision 2026-10-05
     },
     "CainXu2026": {
         "qec": "FormalRV/Audit/CainXu2026/CainXu2026.qec",
