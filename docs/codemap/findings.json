@@ -1,6 +1,6 @@
 [
  {
-  "paths": "FormalRV/Compile/{EncodingCompletenessDensity,InventoryResourceReset,MachineResourceProduct,PreparationReadout}.lean",
+  "paths": "FormalRV/Compile/Code/EncodingCompletenessDensity.lean, FormalRV/Compile/Register/InventoryResourceReset.lean, FormalRV/Compile/Index/MachineResourceProduct.lean, FormalRV/Compile/Preparation/PreparationReadout.lean",
   "action": "review",
   "kind": "dead-module",
   "evidence": "Zero Lean importers anywhere (graph.json) and not in the import closure of any Examples module or script endpoint. Compiled only because FormalRV.lean lists them (lines 290, 323, 382, 694) and scripts/ReviewQecExamples.ps1 lists them in its blanket module array (lines 1447, 1468, 1532, 1621). Other mentions are only in history docs (REVIEW_HANDOFF.md, COMPLETION_HISTORY_2026_09_17.md). PROOF_PRUNING_2026_09_19.md says 'preparation readout ... remain' deliberately, hence review not delete. Untracked in git: snapshot before removing.",
@@ -13,7 +13,7 @@
   "date": "2026-10-02"
  },
  {
-  "paths": "FormalRV/Compile/CanonicalProduct.lean",
+  "paths": "FormalRV/Compile/Code/CanonicalProduct.lean",
   "action": "review",
   "kind": "other",
   "evidence": "Zero Lean importers, but git-tracked, imported by FormalRV.lean:279 and cited as the formalization boundary in compiler/lib/surgery.ml:8, compiler/lib/rules1.ml:26 and compiler/bin/main.ml:562. Keep; listed only so nobody deletes it on the zero-importer signal.",
@@ -26,10 +26,10 @@
   "date": "2026-10-02"
  },
  {
-  "paths": "FormalRV/Compile/{Cursor*,Canonical(Quarter|T|Injection|...)*,Inventory*,PartialLogical*,Disjoint*,File*,DynamicFile*,Compiled*,Call(Body|Entry|...)*,...}.lean (the 156 A..P modules whose only consumers are FormalRV/Examples/CompilerExport and the two blanket lists; exact list = reach.json 'D' minus the 47 reached from other Examples dirs)",
+  "paths": "FormalRV/Compile/**/Cursor*.lean, FormalRV/Compile/**/Canonical*.lean, FormalRV/Compile/**/Inventory*.lean, FormalRV/Compile/**/PartialLogical*.lean, FormalRV/Compile/**/Disjoint*.lean, FormalRV/Compile/**/File*.lean, FormalRV/Compile/**/DynamicFile*.lean, FormalRV/Compile/**/Compiled*.lean, FormalRV/Compile/**/Call*.lean",
   "action": "review",
   "kind": "legacy",
-  "evidence": "Import closure: these 156 files (16,558 lines) are not reachable from any non-Examples module in the root build, from any script/OCaml-emitted endpoint (CheckQecPlan.ps1, lowering_plan_export.ml, export_lean.ml, export_recursion.ml, compiler/test/*.ml), or from any Examples directory other than CompilerExport. They are the Sept 5-16 semantic translation-validation generations that the README says are outside the M5 finish line. They still build and have proofs with live demonstrations in CompilerExport (411 files, 327 in root build, 48,285 lines), so removal is a joint decision with the Examples/CompilerExport inventory: if a CompilerExport demo is retired, its exclusive Compile dependencies go with it. README.md says 'do not delete by filename alone'.",
+  "evidence": "Original paths (before the 2026-10-04/05 folder moves): FormalRV/Compile/{Cursor*,Canonical(Quarter|T|Injection|...)*,Inventory*,PartialLogical*,Disjoint*,File*,DynamicFile*,Compiled*,Call(Body|Entry|...)*,...}.lean (the 156 A..P modules whose only consumers are FormalRV/Examples/CompilerExport and the two blanket lists; exact list = reach.json 'D' minus the 47 reached from other Examples dirs). Import closure: these 156 files (16,558 lines) are not reachable from any non-Examples module in the root build, from any script/OCaml-emitted endpoint (CheckQecPlan.ps1, lowering_plan_export.ml, export_lean.ml, export_recursion.ml, compiler/test/*.ml), or from any Examples directory other than CompilerExport. They are the Sept 5-16 semantic translation-validation generations that the README says are outside the M5 finish line. They still build and have proofs with live demonstrations in CompilerExport (411 files, 327 in root build, 48,285 lines), so removal is a joint decision with the Examples/CompilerExport inventory: if a CompilerExport demo is retired, its exclusive Compile dependencies go with it. README.md says 'do not delete by filename alone'.",
   "confidence": "medium",
   "files": 156,
   "lines": 16558,
@@ -39,7 +39,7 @@
   "date": "2026-10-02"
  },
  {
-  "paths": "FormalRV/Compile/{Encoder{Backwards,Channels,CodeContract,Conjugation,Execution,Maintenance,PrimitiveRefinement,SingleRefinement,WirePlacement,ZeroState},Maintenance{Primitives,Quantum},Preparation{Region,RolePermutation,SourceRegion},Extraction{CertificateCommand,CursorSSA,Loops,Sequence,SequenceSSA,Targets},DirectFrame,FrameTraversal,FrameTraversalBounds,PublicCall,PublicFrame,DeclarationCall,DeclarationCeiling}.lean",
+  "paths": "FormalRV/Compile/System/Physical/EncoderBackwards.lean, FormalRV/Compile/System/Physical/EncoderChannels.lean, FormalRV/Compile/System/Physical/EncoderCodeContract.lean, FormalRV/Compile/System/Physical/EncoderConjugation.lean, FormalRV/Compile/System/Physical/EncoderExecution.lean, FormalRV/Compile/System/Physical/EncoderMaintenance.lean, FormalRV/Compile/System/Physical/EncoderPrimitiveRefinement.lean, FormalRV/Compile/System/Physical/EncoderSingleRefinement.lean, FormalRV/Compile/System/Physical/EncoderWirePlacement.lean, FormalRV/Compile/System/Physical/EncoderZeroState.lean, FormalRV/Compile/Extraction/MaintenancePrimitives.lean, FormalRV/Compile/Extraction/MaintenanceQuantum.lean, FormalRV/Compile/System/Physical/PreparationRegion.lean, FormalRV/Compile/System/Physical/PreparationRolePermutation.lean, FormalRV/Compile/System/Physical/PreparationSourceRegion.lean, FormalRV/Compile/Extraction/ExtractionCertificateCommand.lean, FormalRV/Compile/Extraction/ExtractionCursorSSA.lean, FormalRV/Compile/Extraction/ExtractionLoops.lean, FormalRV/Compile/Extraction/ExtractionSequence.lean, FormalRV/Compile/Extraction/ExtractionSequenceSSA.lean, FormalRV/Compile/Extraction/ExtractionTargets.lean, FormalRV/Compile/System/Physical/DirectFrame.lean, FormalRV/Compile/System/Physical/FrameTraversal.lean, FormalRV/Compile/System/Physical/FrameTraversalBounds.lean, FormalRV/Compile/Lowering/Calls/PublicCall.lean, FormalRV/Compile/System/Physical/PublicFrame.lean, FormalRV/Compile/Lowering/Calls/DeclarationCall.lean, FormalRV/Compile/Lowering/Loops/DeclarationCeiling.lean",
   "action": "review",
   "kind": "legacy",
   "evidence": "28 modules (3,3xx lines) NOT in the root build (in_root_build=0), so they cost nothing in the default lake target but are unbuilt and may have rotted. Still referenced: compiler/test/{css_prep_validation,public_calls,extraction_targets,declaration_calls,declaration_loops}.ml, scripts/vm_audits/{audit_frame_traversal,audit_public_frames,audit_public_calls,audit_extraction_targets,audit_cursor_ssa}.py, scripts/emitters/export_frame_traversal.lean, and non-root Examples dirs (EncoderPhase, EncoderWords, DirectFrames, FamilyCalls, FamilyExtent, OperandFamilies, ScalarScope, PublicCalls, PublicFrames, ExtractionSequence, PaperExtraction, CompiledMaintenance, StreamingMaintenance, IdleMaintenance, SignedExtraction, DeclarationCalls, DeclarationLoops, FrameTraversal, CursorSSA). Decide per lane whether the OCaml test still runs; if kept, they belong in the proposed Physical/ and Extraction/ folders.",
@@ -52,7 +52,7 @@
   "date": "2026-10-02"
  },
  {
-  "paths": "FormalRV/Compile/{FileFuel,CertifiedFuel}.lean; {FileQuantum,DynamicFileQuantum}.lean; {FileStructure,DynamicFileStructure}.lean; {ArtifactFileQuantum,ArtifactQuantum}.lean",
+  "paths": "FormalRV/Compile/FileCertificate/FileFuel.lean, FormalRV/Compile/FileCertificate/CertifiedFuel.lean, FormalRV/Compile/FileCertificate/FileQuantum.lean, FormalRV/Compile/FileCertificate/DynamicFileQuantum.lean, FormalRV/Compile/FileCertificate/FileStructure.lean, FormalRV/Compile/FileCertificate/DynamicFileStructure.lean, FormalRV/Compile/FileCertificate/ArtifactFileQuantum.lean, FormalRV/Compile/FileCertificate/ArtifactQuantum.lean",
   "action": "merge",
   "kind": "duplicate",
   "evidence": "Successive generations of the same endpoint with identical doc strings: FileFuel and CertifiedFuel both 'Fuel independence at the common whole-file quantum certificate boundary'; FileQuantum and DynamicFileQuantum both 'Automatic quantum evidence for complete files with initially unallocated source scratch'; ArtifactFileQuantum/ArtifactQuantum both 89 lines, each a wrapper over one of the fuel modules with one CompilerExport consumer. The File* generation imports and extends the Dynamic*/Certified* one (sparse allocation receipts), so the older one is not dead (CertifiedFuel has 14 CompilerExport importers, FileFuel 7). A merge would need a proof-level check that the sparse version subsumes the consecutive one.",
@@ -61,58 +61,6 @@
   "lines": 1073,
   "verdict": "refuted-in-use",
   "references": "graph.json direct importers: CertifiedFuel <- ArtifactQuantum, FileFuel, 14 CompilerExport modules; DynamicFileQuantum <- CertifiedFuel, CertifiedInjectionInstrument, CertifiedRotationInstrument, DynamicFileCoverage, DynamicFileProbability, FileQuantum, 3 CompilerExport; DynamicFileStructure <- ConstructedTraversal, CursorReachability, FileStructure, InventoryExecutionProperties, LocalLoweringScope, PhysicalActionRequirements, 6 CompilerExport; FileFuel <- ArtifactFileQuantum, 7 CompilerExport; FileQuantum <- FileFuel, HierarchicalCoverage. scripts/ReviewQecExamples.ps1 names CertifiedFuel, DynamicFileQuantum, DynamicFileStructure. No whitespace-normalized identical file bodies anywhere in flat Compile. These are layers, not copies: each File* module imports and extends its Dynamic*/Certified* counterpart, and the older layer has more consumers than the newer one. The identical doc strings are copied headers. A merge would be proof work across about 30 consumers; do not schedule it as cleanup. Fixing the copied doc strings is the cheap part.",
-  "inventory": "compile-flat-A-P",
-  "date": "2026-10-02"
- },
- {
-  "paths": "FormalRV/Compile/COMPLETION_HISTORY_2026_09_17.md, COMPLETION_HISTORY_2026_09_19_BEFORE_AUDIT.md, COMPLETION_HISTORY_2026_09_19_BEFORE_FINITE_ROADMAP.md",
-  "action": "archive",
-  "kind": "history-doc",
-  "evidence": "Explicitly superseded plan archives (COMPLETION_PLAN.md line 4-5: 'The previous plan is preserved in the pre-roadmap archive'). 582 KB + 46 KB + 11 KB = 640 KB of the 1.3 MB of md in this directory. Referenced only by each other and by one link in COMPLETION_PLAN.md; no reference from scripts/, compiler/, docs/, .github or any .lean. Target: docs/history/compile/ (docs/history already exists).",
-  "confidence": "high",
-  "files": 3,
-  "lines": 8469,
-  "verdict": "confirmed-safe",
-  "references": "Only FormalRV/Compile/COMPLETION_PLAN.md links COMPLETION_HISTORY_*. Empty: FormalRV/**/*.lean, FormalRV/**/*.md outside Compile, scripts/, .github/, compiler/{lib,bin,test,*.md}, docs/, README.md, AGENTS.md, MachineSpectable.md, ftq_vm/*.{md,py}, lakefile.toml, claims.yaml, site/ notes/ writeup/ report/ checklist/, user memory. All three carry mtime 2026-10-01 18:49:11, the same second as 20 other md files in the directory. git diff of the tracked Passes/README.md shows that touch was the mechanical NN_ prefix removal (95_FiveQubitCall -> FiveQubitCall), not authorship, so I do not treat it as in flight. They are untracked, so move rather than delete, and fix the COMPLETION_PLAN.md link. docs/history/ exists (only 'refactoring' inside).",
-  "inventory": "compile-flat-A-P",
-  "date": "2026-10-02"
- },
- {
-  "paths": "FormalRV/Compile/{CANONICAL_CONTRACT,COMPACT_ARTIFACT,LOOP_RESERVATION,NATIVE_ALLOCATION_RESOURCE,NATIVE_ARTIFACT,NATIVE_CALL_CONSTRUCTION,NATIVE_CALL_RESOURCE,NATIVE_FACTORY_ADMISSION,NATIVE_HEADER_RESOURCE,NATIVE_OPERAND_RESOURCE,NATIVE_PORT_BOUNDS,NATIVE_RANGE_CONSTRUCTION,NATIVE_RECORD_RESOURCE,RECURSION_ADMISSION,RELOCATED_RESOURCE_CONSTRUCTION,RESERVATION_GAPS,RESOURCE_CONSTRUCTION,SYSTEM_TABLE_READER}_CHECKPOINT.md",
-  "action": "archive",
-  "kind": "history-doc",
-  "evidence": "18 per-step checkpoints (Sept 17-19) that are referenced only from the COMPLETION_HISTORY archives or from other checkpoints, never from README.md, COMPLETION_PLAN.md, PASS_ARCHITECTURE.md, VERIFIED_WORKFLOW.md or D5_RELEASE.md, and never from outside FormalRV/Compile. Pure history; move with the history files so the relative links keep working.",
-  "confidence": "high",
-  "files": 18,
-  "lines": 1180,
-  "verdict": "confirmed-safe",
-  "references": "No link from README, COMPLETION_PLAN, PASS_ARCHITECTURE, VERIFIED_WORKFLOW, D5_RELEASE, SOURCE_COVERAGE, LOCAL_PROTOCOL_CONTRACTS, RESOURCE_CONTRACT, ROTATION_CONTRACT, SERVICE_PORT_DESIGN or ARTIFACT_CERTIFICATES; none from any .lean, script, OCaml file, workflow, docs/ or other FormalRV md (same search set as above). Move together with the COMPLETION_HISTORY files so their relative links keep resolving.",
-  "inventory": "compile-flat-A-P",
-  "date": "2026-10-02"
- },
- {
-  "paths": "FormalRV/Compile/{CALL_RECORD_WINDOW,CALL_SUMMARY,CODE_SELECTION,CONTROL_SCOPE,CORPUS_RELEASE,DATA_CAPACITY,EMITTED_EXTRACTION,EXTRACTION_DECODER,FORMAL_SCOPE,GLOBAL_CAPACITY,MAGIC_RESOURCE_CONNECTION,MEASUREMENT_MANIFEST,WHOLE_PROGRAM_ALLOCATION}_CHECKPOINT.md",
-  "action": "archive",
-  "kind": "history-doc",
-  "evidence": "13 checkpoints still linked from README.md ('Useful current boundaries') or PASS_ARCHITECTURE.md. They are step records, not living docs (README: 'Old checkpoint documents may describe retired APIs'; CORPUS_RELEASE is called 'older' and superseded by D5_RELEASE.md). Move to a Compile/docs/checkpoints or docs/history/compile folder and update the ~20 links in README.md and PASS_ARCHITECTURE.md.",
-  "confidence": "medium",
-  "files": 13,
-  "lines": 1250,
-  "verdict": "needs-owner",
-  "references": "README.md links 9 of them (CALL_SUMMARY, CODE_SELECTION, CORPUS_RELEASE, EMITTED_EXTRACTION, EXTRACTION_DECODER, FORMAL_SCOPE, MAGIC_RESOURCE_CONNECTION, MEASUREMENT_MANIFEST, WHOLE_PROGRAM_ALLOCATION); PASS_ARCHITECTURE.md links 8 (CALL_RECORD_WINDOW, CALL_SUMMARY, CODE_SELECTION, CONTROL_SCOPE, DATA_CAPACITY, GLOBAL_CAPACITY, MEASUREMENT_MANIFEST, WHOLE_PROGRAM_ALLOCATION). One link from outside the directory that the inventory missed: FormalRV/Examples/SignedExtraction/README.md:24 -> ../../Compile/EXTRACTION_DECODER_CHECKPOINT.md. No script, OCaml, workflow or Lean reference. README.md presents these as 'useful current boundaries', and README.md is one of the two tracked files with uncommitted edits (251 changed lines). Whoever maintains that README should decide whether they are current. The inventory's claim of no reference from outside FormalRV/Compile is false for EXTRACTION_DECODER.",
-  "inventory": "compile-flat-A-P",
-  "date": "2026-10-02"
- },
- {
-  "paths": "FormalRV/Compile/{REVIEW_HANDOFF,PROGRESS_AUDIT_2026_09_19,PROOF_PRUNING_2026_09_19}.md",
-  "action": "archive",
-  "kind": "history-doc",
-  "evidence": "REVIEW_HANDOFF.md (90 KB, 1,218 lines) is referenced only by COMPLETION_HISTORY_2026_09_17.md (and mentions COMPLETION_PLAN); PROGRESS_AUDIT is a dated audit linked from COMPLETION_PLAN; PROOF_PRUNING is the Sept 19 deletion record linked from README, COMPLETION_PLAN and D5_RELEASE. All three are dated records. PROOF_PRUNING should stay findable (it lists the 76 module names already deleted and the deletion criterion), so archive with a link from README.",
-  "confidence": "medium",
-  "files": 3,
-  "lines": 1421,
-  "verdict": "confirmed-safe",
-  "references": "REVIEW_HANDOFF: COMPLETION_HISTORY_2026_09_17.md, plus user memory file compile-completion-plan-is-the-finish-line.md:21 (by bare filename). PROGRESS_AUDIT: COMPLETION_PLAN.md. PROOF_PRUNING: README.md:77, COMPLETION_PLAN.md, D5_RELEASE.md. Empty everywhere else in the search set above. Safe as a move with four link updates. PROOF_PRUNING_2026_09_19.md has double-encoded UTF-8 in its first line and one other place (the em dash appears as mojibake bytes c3 a2 e2 82 ac e2 80 9d); repair while moving.",
   "inventory": "compile-flat-A-P",
   "date": "2026-10-02"
  },
@@ -130,7 +78,7 @@
   "date": "2026-10-02"
  },
  {
-  "paths": "FormalRV/Compile/MachineResourceProduct.lean",
+  "paths": "FormalRV/Compile/Index/MachineResourceProduct.lean",
   "action": "review (dead-module)",
   "kind": "",
   "evidence": "",
@@ -141,10 +89,10 @@
   "date": "2026-10-02"
  },
  {
-  "paths": "FormalRV/Compile/ 156 A..P modules reached only through FormalRV/Examples/CompilerExport (Cursor*, Canonical*, Inventory*, PartialLogical*, Disjoint*, File*, DynamicFile*, ...)",
+  "paths": "FormalRV/Compile/**/*.lean, FormalRV/Examples/CompilerExport/*.lean",
   "action": "review (legacy; joint decision with Examples/CompilerExport)",
   "kind": "",
-  "evidence": "",
+  "evidence": "Original paths: FormalRV/Compile/ 156 A..P modules reached only through FormalRV/Examples/CompilerExport (Cursor*, Canonical*, Inventory*, PartialLogical*, Disjoint*, File*, DynamicFile*, ...).",
   "confidence": "",
   "verdict": "refuted-in-use",
   "references": "Recomputed transitive importers over graph.json: 162 in-root A..P modules (17,203 lines) have importers only in Examples/CompilerExport, flat Compile, or FormalRV.lean (inventory says 156; mine includes the 5 zero-importer leaves and NativeFamilyArtifact). scripts/ReviewQecExamples.ps1 names 321 CompilerExport modules whose import closure covers 155 of the 162, and it compares fresh OCaml exports against saved files with Get-FileHash (lines 50-124). Closures of the CompilerExport modules named by scripts/drivers/CheckSystemResources.ps1 (27), compiler/test/{resource_lifetimes,system_surgery,system_surgery_consumer,system_injection}.ml and compiler/test/generate_parsed_artifacts.lean reach 0 of them. .github/workflows does not call ReviewQecExamples.ps1; D5_RELEASE.md:34 and COMPLETION_PLAN.md:265 describe it as the broader release check. The dependency claim is confirmed, but 'the two blanket lists' undersells ReviewQecExamples.ps1: it is the release review script that regenerates and checks the CompilerExport demos, so these modules are live as long as that script is. Exceptions inside the set: NativeFamilyArtifact is the default certificate endpoint of scripts/drivers/CheckQecPlan.ps1:119-140 and :210 (keep unconditionally); FastCertifiedCodeBlock and FramedTargetAtoms were edited 2026-09-30 (active work; FramedTargetAtoms is cited in docs/design/QPPM_TO_QEC_PASSES.md:883). Nothing here is deletable without retiring the matching CompilerExport demo and its ReviewQecExamples.ps1 entries together.",
@@ -152,7 +100,7 @@
   "date": "2026-10-02"
  },
  {
-  "paths": "FormalRV/Compile/{Encoder*(10),MaintenancePrimitives,MaintenanceQuantum,PreparationRegion,PreparationRolePermutation,PreparationSourceRegion,Extraction{CertificateCommand,CursorSSA,Loops,Sequence,SequenceSSA,Targets},DirectFrame,FrameTraversal,FrameTraversalBounds,PublicCall,PublicFrame,DeclarationCall,DeclarationCeiling}.lean (28 modules outside the root build)",
+  "paths": "FormalRV/Compile/Extraction/MaintenancePrimitives.lean, FormalRV/Compile/Extraction/MaintenanceQuantum.lean, FormalRV/Compile/System/Physical/PreparationRegion.lean, FormalRV/Compile/System/Physical/PreparationRolePermutation.lean, FormalRV/Compile/System/Physical/PreparationSourceRegion.lean, FormalRV/Compile/Extraction/ExtractionCertificateCommand.lean, FormalRV/Compile/Extraction/ExtractionCursorSSA.lean, FormalRV/Compile/Extraction/ExtractionLoops.lean, FormalRV/Compile/Extraction/ExtractionSequence.lean, FormalRV/Compile/Extraction/ExtractionSequenceSSA.lean, FormalRV/Compile/Extraction/ExtractionTargets.lean, FormalRV/Compile/System/Physical/DirectFrame.lean, FormalRV/Compile/System/Physical/FrameTraversal.lean, FormalRV/Compile/System/Physical/FrameTraversalBounds.lean, FormalRV/Compile/Lowering/Calls/PublicCall.lean, FormalRV/Compile/System/Physical/PublicFrame.lean, FormalRV/Compile/Lowering/Calls/DeclarationCall.lean, FormalRV/Compile/Lowering/Loops/DeclarationCeiling.lean",
   "action": "review (legacy, unbuilt)",
   "kind": "",
   "evidence": "",
@@ -163,18 +111,7 @@
   "date": "2026-10-02"
  },
  {
-  "paths": "FormalRV/Compile/CANONICAL_CONTRACT_CHECKPOINT.md",
-  "action": "archive (inventory: never referenced from a current doc)",
-  "kind": "",
-  "evidence": "",
-  "confidence": "",
-  "verdict": "refuted-in-use",
-  "references": "FormalRV/Compile/SERVICE_PORT_DESIGN.md:58 links it ('the canonical contract checkpoint'); SERVICE_PORT_DESIGN.md is on the inventory's own stay-in-place list. Archiving is still fine, but it belongs in the 'linked' group: the SERVICE_PORT_DESIGN.md link must be rewritten.",
-  "inventory": "compile-flat-A-P",
-  "date": "2026-10-02"
- },
- {
-  "paths": "FormalRV/Compile/{RelocatedParentCount,SystemTraceRetirement}.lean",
+  "paths": "FormalRV/Compile/Lowering/Resources/RelocatedParentCount.lean, FormalRV/Compile/System/Physical/SystemTraceRetirement.lean",
   "action": "review",
   "kind": "dead-module",
   "evidence": "Zero Lean importers, not in the root build, and no reference from compiler/, scripts/, ftq_vm/ or .github. Only prose mentions: Examples/GE2021Masked/README.md and RESOURCE_HANDOFF.md, Compile/RESOURCE_CONTRACT.md, Examples/LifetimeRetirement/README.md. Kept as review rather than delete because RESOURCE_CONTRACT.md is linked from the Compile README as current.",
@@ -187,7 +124,7 @@
   "date": "2026-10-02"
  },
  {
-  "paths": "FormalRV/Compile/System*.lean (the 90 not in the root build) + Qec{ControlEffects,FrameControl,ReadoutControl,SystemControl,FamilyExtent,OperandFamilies,SplitBinding}.lean + SignedEncoder{Primitives,Tableau,Tensor,Word}.lean + WireObservation{Native,Pauli}.lean + ResetComposition.lean",
+  "paths": "FormalRV/Compile/System/Physical/QecControlEffects.lean, FormalRV/Compile/System/Physical/QecFrameControl.lean, FormalRV/Compile/System/Physical/QecReadoutControl.lean, FormalRV/Compile/System/Physical/QecSystemControl.lean, FormalRV/Compile/Admission/QecFamilyExtent.lean, FormalRV/Compile/Admission/QecOperandFamilies.lean, FormalRV/Compile/Admission/QecSplitBinding.lean, FormalRV/Compile/System/Physical/SignedEncoderPrimitives.lean, FormalRV/Compile/System/Physical/SignedEncoderTableau.lean, FormalRV/Compile/System/Physical/SignedEncoderTensor.lean, FormalRV/Compile/System/Physical/SignedEncoderWord.lean, FormalRV/Compile/System/Physical/WireObservationNative.lean, FormalRV/Compile/System/Physical/WireObservationPauli.lean, FormalRV/Compile/Register/ResetComposition.lean",
   "action": "review",
   "kind": "legacy",
   "evidence": "R2 (rules2.ml) certificate tower, last touched Sept 5-27, absent from the default lake target. Consumers are Examples outside the root build (EncoderPhase 36 modules, GuardedInstrument 25, CompactGuardedFrames 22, GuardedNamedPorts 14, CompiledTextGuards 12, StreamingMaintenance 11, others) and QParamSpecSys.SystemInstrument{Coordinates,Summary,Commutation,Quantum} and SystemGuardProgram, also outside the root build. scripts/drivers/CheckSystemResources.ps1 names about 35 of them, including the three unimported control modules SystemArenaIndependence, SystemCheckAddressingControls and SystemCheckResetControls. docs/maintenance/QEC_TO_SYS_FORMALIZATION_HANDOFF_2026-10-02.md sets the goal that R2 is retired for paper artifacts in favour of sysc_*.ml and SysPasses, but CainXu2026Kernel.sysprog is still R2 output. Not deletable today; archive together with its Examples consumers once R2 is retired.",
@@ -200,10 +137,10 @@
   "date": "2026-10-02"
  },
  {
-  "paths": "FormalRV/Compile/{RecordCompiler*,RecordContext*,RecursiveRecord*,ScopedLoop*,ScopedEffectLoop*}.lean",
+  "paths": "FormalRV/Compile/**/RecordCompiler*.lean, FormalRV/Compile/**/RecordContext*.lean, FormalRV/Compile/**/RecursiveRecord*.lean, FormalRV/Compile/**/ScopedLoop*.lean, FormalRV/Compile/**/ScopedEffectLoop*.lean",
   "action": "review",
   "kind": "legacy",
-  "evidence": "The parallel Lean retained-loop/recursive record compiler. None of the 58 files is in the import closure of Passes/, QParamSpecSys, any module named by an OCaml emitter or test, scripts/drivers/CheckQecPlan.ps1, CheckSystem*.ps1 or CI. They are in the root build only through Examples/CompilerExport fixtures (Generated*, ScopedLoop*, RecursiveReturnChecks and similar), the FormalRV.lean registration and ReviewQecExamples.ps1. compiler/FORMALIZATION_REFACTOR.md: 'Pause expansion of the parallel Lean compiler' (2026-09-16) and 'Do not continue the global recursive quantum-replay construction' (2026-09-17). PROOF_PRUNING_2026_09_19.md already deleted 44 sibling modules of the same construction. Deleting requires removing the dependent Examples/CompilerExport fixtures in the same change.",
+  "evidence": "Original paths (before the 2026-10-04/05 folder moves): FormalRV/Compile/{RecordCompiler*,RecordContext*,RecursiveRecord*,ScopedLoop*,ScopedEffectLoop*}.lean. The parallel Lean retained-loop/recursive record compiler. None of the 58 files is in the import closure of Passes/, QParamSpecSys, any module named by an OCaml emitter or test, scripts/drivers/CheckQecPlan.ps1, CheckSystem*.ps1 or CI. They are in the root build only through Examples/CompilerExport fixtures (Generated*, ScopedLoop*, RecursiveReturnChecks and similar), the FormalRV.lean registration and ReviewQecExamples.ps1. compiler/FORMALIZATION_REFACTOR.md: 'Pause expansion of the parallel Lean compiler' (2026-09-16) and 'Do not continue the global recursive quantum-replay construction' (2026-09-17). PROOF_PRUNING_2026_09_19.md already deleted 44 sibling modules of the same construction. Deleting requires removing the dependent Examples/CompilerExport fixtures in the same change.",
   "confidence": "medium",
   "files": 58,
   "lines": 9900,
@@ -213,10 +150,10 @@
   "date": "2026-10-02"
  },
  {
-  "paths": "FormalRV/Compile/[Q-Z]*.lean: the other 105 root-build files outside the same live closure (Scoped* 34, Record* 5, Recursive* 10, Source* 10, Signed* 7, Selected* 5, Ranked* 5, Sparse* 5, Target* 4, others)",
+  "paths": "FormalRV/Compile/**/*.lean",
   "action": "review",
   "kind": "legacy",
-  "evidence": "Together with the 58 above, 163 Q..Z files (21,368 lines) are in the default lake target only because Examples fixtures import them and FormalRV.lean registers 254 Compile modules directly; across the whole flat directory the figure is 360 files and 42,911 lines. They are not needed by Passes/, QParamSpecSys, any OCaml-emitted certificate, the Check scripts or CI. Cheapest gain without deleting: move them and their Examples consumers behind a separate aggregator that is not imported by FormalRV.lean.",
+  "evidence": "Original paths: FormalRV/Compile/[Q-Z]*.lean: the other 105 root-build files outside the same live closure (Scoped* 34, Record* 5, Recursive* 10, Source* 10, Signed* 7, Selected* 5, Ranked* 5, Sparse* 5, Target* 4, others). Together with the 58 above, 163 Q..Z files (21,368 lines) are in the default lake target only because Examples fixtures import them and FormalRV.lean registers 254 Compile modules directly; across the whole flat directory the figure is 360 files and 42,911 lines. They are not needed by Passes/, QParamSpecSys, any OCaml-emitted certificate, the Check scripts or CI. Cheapest gain without deleting: move them and their Examples consumers behind a separate aggregator that is not imported by FormalRV.lean.",
   "confidence": "medium",
   "files": 105,
   "lines": 11468,
@@ -226,7 +163,7 @@
   "date": "2026-10-02"
  },
  {
-  "paths": "FormalRV/Compile/{SymbolicBoundControls,TableMaxReadControls,ValidationAudit}.lean",
+  "paths": "FormalRV/Compile/Lowering/Resources/SymbolicBoundControls.lean, FormalRV/Compile/Lowering/Resources/TableMaxReadControls.lean, FormalRV/Compile/Validation/ValidationAudit.lean",
   "action": "review",
   "kind": "other",
   "evidence": "Root-build leaves with zero Lean importers (142 lines in total); referenced only by the FormalRV.lean registration and scripts/ReviewQecExamples.ps1. They are small mutation/regression controls, so the README's 'standalone bug controls remain' applies; better moved to Examples or a Controls subfolder than deleted.",
@@ -239,20 +176,7 @@
   "date": "2026-10-02"
  },
  {
-  "paths": "FormalRV/Compile/{*_CHECKPOINT.md,COMPLETION_HISTORY_*.md,PROGRESS_AUDIT_2026_09_19.md,PROOF_PRUNING_2026_09_19.md,REVIEW_HANDOFF.md}",
-  "action": "archive",
-  "kind": "history-doc",
-  "evidence": "About 40 dated checkpoint and history records of the Sept 5-22 M5 effort sit beside the Lean sources. Compile/README.md itself says 'Old checkpoint documents may describe retired APIs'. README and PASS_ARCHITECTURE link roughly 20 of them, so moving them (for example to docs/history/compile/) needs those links rewritten. No Lean, OCaml or script reads them by path as far as the greps over compiler/ and scripts/ show; I did not grep every doc for inbound links.",
-  "confidence": "medium",
-  "files": 40,
-  "lines": null,
-  "verdict": "needs-owner",
-  "references": "Per-file fixed-string search of each basename over FormalRV/Compile, FormalRV/Examples, FormalRV/QParamSpecSys, FormalRV/QParamQEC, compiler/{*.md,lib,bin,test,examples}, docs, scripts, README.md, AGENTS.md, .github. Inbound links come almost only from other .md files inside FormalRV/Compile (1 to 6 each). One external link: FormalRV/Examples/SignedExtraction/README.md:24 -> ../../Compile/EXTRACTION_DECODER_CHECKPOINT.md. No .lean, .ml, .ps1, .py or .yml file reads any of them. Files that must stay (linked from outside): COMPLETION_PLAN.md (compiler/FORMALIZATION_REFACTOR.md:7, RECURSION_CORRECTNESS_TARGET.md:5, RESOURCE_PROTOCOL_AUDIT.md:3), VERIFIED_WORKFLOW.md (README.md:14), README.md (AGENTS-adjacent, compiler/README.md:36, compiler/lib/rules1.ml:26, 7 docs/design files), RESOURCE_CONTRACT.md (Examples/FTQVM). Mechanically safe, but 13 of the candidates carry mtime 2026-10-01 (CALL_SUMMARY, CANONICAL_CONTRACT, COMPACT_ARTIFACT, CORPUS_RELEASE, FORMAL_SCOPE, MEASUREMENT_MANIFEST, NATIVE_ARTIFACT, RESOURCE_CONSTRUCTION checkpoints, the three COMPLETION_HISTORY files, PROOF_PRUNING, REVIEW_HANDOFF), inside the 3-day window. Most likely the 10-01 prefix-removal/stage-folder rewrite by another session, but I did not confirm that. All are untracked in git, so a move has no history to preserve and no undo. The memory index names COMPLETION_PLAN.md as 'the qppm->qec finish line': keep it in place.",
-  "inventory": "compile-flat-Q-Z+passes",
-  "date": "2026-10-02"
- },
- {
-  "paths": "FormalRV/Compile/ScopedSparseRecordHistory.lean into ScopedSparseHistories.lean",
+  "paths": "FormalRV/Compile/Lowering/Scoped/ScopedSparseRecordHistory.lean, FormalRV/Compile/Lowering/Scoped/ScopedSparseHistories.lean",
   "action": "merge",
   "kind": "duplicate",
   "evidence": "Two 36-line modules with the same statement shape. ScopedSparseRecordHistory.correct_records is a five-line projection of ScopedSparseHistories.correct_histories (it drops the port-history conjunct). Each has one importer.",
@@ -265,10 +189,10 @@
   "date": "2026-10-02"
  },
  {
-  "paths": "FormalRV/QParamSpecPPM/{Certified*,Cited*,Production*,Closed*,Guarded*,Backward*,Selected*,Access*,Binary*,...}.lean (the 283 non-root modules whose only external consumer is Audit/CompilationApproximation_2026_09_05)",
+  "paths": "FormalRV/QParamSpecPPM/**/Certified*.lean, FormalRV/QParamSpecPPM/**/Production*.lean, FormalRV/QParamSpecPPM/**/Guarded*.lean",
   "action": "archive",
   "kind": "legacy",
-  "evidence": "Not in root build. Importer-closure sinks: Audit/CompilationApproximation_2026_09_05 (283), Examples/Grover (16), Examples/DJ (12), Audit/GidneyEkera2021 (5). That audit dir has 760 modules, 0 in root build, no lake target in scripts/, ftq_vm/ or .github. docs/maintenance/PROG_TO_QPPM_HANDOFF_2026-10-02.md names ResourceExpressions, ClosedScopeSpine, AllocatorRecordLayout, BackwardProductionLoopDown as failing in every recent build; their importer cone is 74 QParamSpecPPM modules + 633 audit modules. 45 QParamSpecPPM modules have no olean. Must be decided together with the dated audit directory: archive both or neither. Exclude the ~24 reached from Examples/Grover, DJ, Primer and GidneyEkera2021/Semantic/Bindings/QppmBindings (imports BoundContract).",
+  "evidence": "Original paths (before the 2026-10-04/05 folder moves): FormalRV/QParamSpecPPM/{Certified*,Cited*,Production*,Closed*,Guarded*,Backward*,Selected*,Access*,Binary*,...}.lean (the 283 non-root modules whose only external consumer is Audit/CompilationApproximation_2026_09_05). Not in root build. Importer-closure sinks: Audit/CompilationApproximation_2026_09_05 (283), Examples/Grover (16), Examples/DJ (12), Audit/GidneyEkera2021 (5). That audit dir has 760 modules, 0 in root build, no lake target in scripts/, ftq_vm/ or .github. docs/maintenance/PROG_TO_QPPM_HANDOFF_2026-10-02.md names ResourceExpressions, ClosedScopeSpine, AllocatorRecordLayout, BackwardProductionLoopDown as failing in every recent build; their importer cone is 74 QParamSpecPPM modules + 633 audit modules. 45 QParamSpecPPM modules have no olean. Must be decided together with the dated audit directory: archive both or neither. Exclude the ~24 reached from Examples/Grover, DJ, Primer and GidneyEkera2021/Semantic/Bindings/QppmBindings (imports BoundContract).",
   "confidence": "medium",
   "files": 283,
   "lines": 28000,
@@ -278,33 +202,7 @@
   "date": "2026-10-02"
  },
  {
-  "paths": "FormalRV/QParamSpecPPM/{CheckedRunRegion,ClosedProductionReviewed,CompactIndex,ScopedCheckedCallSpec,ScopedNormalizedExecution,ScopedSpecTransport}.lean",
-  "action": "delete",
-  "kind": "scratch",
-  "evidence": "Non-root, zero Lean importers anywhere, no olean (never built or never succeeded), last modified 09-06..09-22, no name match in scripts/, ftq_vm/, .github/, compiler/, docs/. Three (ClosedProductionReviewed, ScopedCheckedCallSpec, ScopedNormalizedExecution) are mentioned in a .md under Examples/ or the dated audit, so confirm with that owner.",
-  "confidence": "medium",
-  "files": 6,
-  "lines": 495,
-  "verdict": "confirmed-safe",
-  "references": "graph.json importers = 0 for all four. Name search over FormalRV/**, docs/, scripts/, ftq_vm/, compiler/{lib,bin,test} (.md .lean .py .ps1 .ml .txt): only their own namespace lines, plus one prose mention of ScopedNormalizedExecution at FormalRV/Audit/CompilationApproximation_2026_09_05/ReusableCompilation.md:315. No path string in .github/workflows or lakefile.toml. mtime 09-06..09-22; untracked. Untracked, so deletion is unrecoverable from git: snapshot first. 252 lines total. No in-flight owner claims them.",
-  "inventory": "qparamspec-sys-ppm",
-  "date": "2026-10-02"
- },
- {
-  "paths": "FormalRV/QParamSpecPPM/{RecordAllocationRegression,ScopedApproximateEmittedSpecTransport,ScopedEmittedSpecTransport,ScopedReflectedSpecTransport,ScopedCheckedLoopSpec,ScopedCheckedLoopAmplification}.lean",
-  "action": "review",
-  "kind": "dead-module",
-  "evidence": "Non-root, importer closure stays inside QParamSpecPPM (leaf endpoints), olean present, no driver reference. Likely endpoint theorems superseded by later Cited*/Production* routes, but they did build.",
-  "confidence": "low",
-  "files": 6,
-  "lines": 666,
-  "verdict": "confirmed-safe",
-  "references": "graph.json: five have 0 importers; ScopedCheckedLoopAmplification is imported only by ScopedCheckedLoopSpec. One prose mention: FormalRV/Audit/CompilationApproximation_2026_09_05/ReusableCompilation.md:178 (ScopedEmittedSpecTransport). Empty: scripts/, ftq_vm/, .github, compiler/, docs/, in-tree .py/.ps1 validators. No live use found; these are stronger delete candidates than the inventory's 'review' suggests. Untracked, mtime 09-06/09-07. Same owner question as the Production framework.",
-  "inventory": "qparamspec-sys-ppm",
-  "date": "2026-10-02"
- },
- {
-  "paths": "FormalRV/QParamSpecSys/{BorrowedExecutionTests,BoundaryInputControls,ChronologicalIdentityTests,ClosedCallMemoryOneTests,GadgetContextReuseTests,GadgetSourceReuseTests,KernelCompletionTests,LifetimeSelectionResultTests,LinearMaterializeTests,OperationImageChecksTests,ParametricResourceSpecTests,UniformCallSpecificationsTests}.lean",
+  "paths": "FormalRV/QParamSpecSys/Tests/BorrowedExecutionTests.lean, FormalRV/QParamSpecSys/Tests/BoundaryInputControls.lean, FormalRV/QParamSpecSys/Tests/ChronologicalIdentityTests.lean, FormalRV/QParamSpecSys/Tests/ClosedCallMemoryOneTests.lean, FormalRV/QParamSpecSys/Tests/GadgetContextReuseTests.lean, FormalRV/QParamSpecSys/Tests/GadgetSourceReuseTests.lean, FormalRV/QParamSpecSys/Tests/KernelCompletionTests.lean, FormalRV/QParamSpecSys/Tests/LifetimeSelectionResultTests.lean, FormalRV/QParamSpecSys/Tests/LinearMaterializeTests.lean, FormalRV/QParamSpecSys/Tests/OperationImageChecksTests.lean, FormalRV/QParamSpecSys/Tests/ParametricResourceSpecTests.lean, FormalRV/QParamSpecSys/Tests/UniformCallSpecificationsTests.lean",
   "action": "review",
   "kind": "other",
   "evidence": "Leaf test modules, zero importers, named by no script, CI step or ftq_vm driver, so nothing ever rebuilds them (3 have stale oleans). They are regression tests, not scratch: the fix is to move them to a Tests/ subfolder with one aggregator that a script builds, or delete those whose subject module is retired.",
@@ -317,7 +215,7 @@
   "date": "2026-10-02"
  },
  {
-  "paths": "FormalRV/QParamSpecSys/{OpaqueRouteBoundary,PublicDecoderContract,PublicVMResources,ScopedInstrumentSchedule,PreparationAllocationTranslation,TraversalIntegrity,CallSourceContracts}.lean",
+  "paths": "FormalRV/QParamSpecSys/Guarded/OpaqueRouteBoundary.lean, FormalRV/QParamSpecSys/Public/PublicDecoderContract.lean, FormalRV/QParamSpecSys/Public/PublicVMResources.lean, FormalRV/QParamSpecSys/Instrument/ScopedInstrumentSchedule.lean, FormalRV/QParamSpecSys/Machine/PreparationAllocationTranslation.lean, FormalRV/QParamSpecSys/SSA/TraversalIntegrity.lean, FormalRV/QParamSpecSys/CallExecution/CallSourceContracts.lean",
   "action": "review",
   "kind": "dead-module",
   "evidence": "Non-root, zero importers. Each is named in a README/.md under Examples/ or in VM_CERTIFICATES.md, and TraversalIntegrity, CallSourceContracts, PreparationAllocationTranslation are named in ftq_vm/audit_compiled_maintenance.py, so they are run by path (`lake env lean`). TraversalIntegrity and CallSourceContracts have no olean, consistent with direct elaboration. Keep unless the suite is retired.",
@@ -330,7 +228,7 @@
   "date": "2026-10-02"
  },
  {
-  "paths": "FormalRV/QParamSpecSys/{PublicGadgetStack,LinearMaterialize}.lean",
+  "paths": "FormalRV/QParamSpecSys/Public/PublicGadgetStack.lean, FormalRV/QParamSpecSys/Materialize/LinearMaterialize.lean",
   "action": "review",
   "kind": "dead-module",
   "evidence": "Have importers but no olean while all their neighbours do; either never built or broken. Check with a build once the shared build is free.",
@@ -339,32 +237,6 @@
   "lines": null,
   "verdict": "refuted-in-use",
   "references": "PublicGadgetStack: imported by FormalRV.Examples.GE2021Masked.PreparationCaller; FormalRV/Examples/GE2021Masked/preparation_boundary_audit.py:37 requires 'FormalRV.QParamSpecSys.PublicGadgetStack.certificate'. LinearMaterialize: imported by FormalRV.Examples.GE2021Round.Trace and LinearMaterializeTests; FormalRV/Examples/GE2021Readout/audit_reservations.py:32. In use by example suites. Missing oleans only mean the suites were not built recently.",
-  "inventory": "qparamspec-sys-ppm",
-  "date": "2026-10-02"
- },
- {
-  "paths": ".lake/build/lib/lean/FormalRV/QParamSpecPPM/{AllArtifactsCompiled,CompilerCorrect,DJChannel,DJPPMStatus,DJTransport,ExDJResource,ExactLowering,GE2021Transport,Gidney2025Transport,SmallLadderPPM,SmallPauli,Targets}.olean; QParamQEC/{ExampleCorpus,Lower,NExprBridgePins,NExprOfGExpr,NExprOfIdxExpr}.olean; QParamSpecSys/Derive.olean; QParamSys/ExampleCorpus.olean; QParamPPM/QuarterRotGeneralAxis.olean",
-  "action": "delete",
-  "kind": "generated",
-  "evidence": "20 orphan oleans whose .lean source no longer exists. Harmless to the build but they let a stale `import` resolve silently; remove (with their .ilean/.c siblings) when no lake build is running.",
-  "confidence": "high",
-  "files": 20,
-  "lines": null,
-  "verdict": "unchecked",
-  "references": "",
-  "inventory": "qparamspec-sys-ppm",
-  "date": "2026-10-02"
- },
- {
-  "paths": ".github/workflows/lean_action_ci.yml lines 162 and 167; docs references to QParamQEC.{Lower,NExprBridgePins,NExprOfGExpr,NExprOfIdxExpr}, QParamSpecPPM.DJTransport",
-  "action": "review",
-  "kind": "other",
-  "evidence": "CI runs `lake env lean FormalRV/QParamSys/ExampleCorpus.lean` and `lake env lean FormalRV/QParamSpecSys/Pins.lean`; neither file exists (Pins.lean shows ` D` in git status, ExampleCorpus is absent). FormalRV/QParamQEC/AncBand.lean's docstring also points at a non-existent AncBandPins.lean. These are stale references to fix, not files to delete.",
-  "confidence": "high",
-  "files": null,
-  "lines": null,
-  "verdict": "confirmed-safe",
-  "references": "Confirmed: line 162 runs FormalRV/QParamSys/ExampleCorpus.lean (file absent, never tracked: git log empty); line 167 runs FormalRV/QParamSpecSys/Pins.lean (tracked, ` D` in working tree). FormalRV/QParamQEC/AncBand.lean:48 cites the absent AncBandPins.lean. More stale references the inventory did not list: ftq_vm/backend/parse_listing.py:18 (ExampleCorpus), compiler/lib/canon_service.ml:10 (QParamQEC/NExprBridgePins.lean), docs/design/SYMBOLIC_ARITHMETIC_PLAN.md:437,447,963,971,1008, FormalRV/Compile/REVIEW_HANDOFF.md:1146, FormalRV/QParamQEC/FromQec.lean:58 (\"FormalRV/QParamQEC/programs/cnot.qec\", no such directory). The workflow file is modified in the working tree; coordinate with whoever holds that hunk. Decide whether QParamSpecSys/Pins.lean's deletion is intended before removing the CI step: it is the only `#sys_resource` gate the comment describes.",
   "inventory": "qparamspec-sys-ppm",
   "date": "2026-10-02"
  },
@@ -395,18 +267,7 @@
   "date": "2026-10-02"
  },
  {
-  "paths": "FormalRV/QParamSpecPPM/{ClosedProductionReviewed,ScopedCheckedCallSpec}.lean",
-  "action": "delete",
-  "kind": "",
-  "evidence": "",
-  "confidence": "",
-  "verdict": "refuted-in-use",
-  "references": "FormalRV/Audit/CompilationApproximation_2026_09_05/validate_checked_calls.py:61 and :183 name both as build targets; also ClosedProduction.md:21, CheckedCallProducer.md:34, PROGRESS.md:1592 in that audit. No Lean importer; nothing in scripts/, ftq_vm/, .github, compiler/, docs/. Live only through the dated audit's validator. They follow the audit: delete only if the audit is archived.",
-  "inventory": "qparamspec-sys-ppm",
-  "date": "2026-10-02"
- },
- {
-  "paths": "FormalRV/QParamSpecSys/{BorrowedExecutionTests,ClosedCallMemoryOneTests,LinearMaterializeTests,UniformCallSpecificationsTests}.lean",
+  "paths": "FormalRV/QParamSpecSys/Tests/BorrowedExecutionTests.lean, FormalRV/QParamSpecSys/Tests/ClosedCallMemoryOneTests.lean, FormalRV/QParamSpecSys/Tests/LinearMaterializeTests.lean, FormalRV/QParamSpecSys/Tests/UniformCallSpecificationsTests.lean",
   "action": "review (move to Tests/ or delete)",
   "kind": "",
   "evidence": "",
@@ -417,7 +278,7 @@
   "date": "2026-10-02"
  },
  {
-  "paths": "FormalRV/QParamSpecSys/{BoundaryInputControls,ChronologicalIdentityTests,GadgetContextReuseTests,GadgetSourceReuseTests,KernelCompletionTests,LifetimeSelectionResultTests,OperationImageChecksTests,ParametricResourceSpecTests}.lean",
+  "paths": "FormalRV/QParamSpecSys/Tests/BoundaryInputControls.lean, FormalRV/QParamSpecSys/Tests/ChronologicalIdentityTests.lean, FormalRV/QParamSpecSys/Tests/GadgetContextReuseTests.lean, FormalRV/QParamSpecSys/Tests/GadgetSourceReuseTests.lean, FormalRV/QParamSpecSys/Tests/KernelCompletionTests.lean, FormalRV/QParamSpecSys/Tests/LifetimeSelectionResultTests.lean, FormalRV/QParamSpecSys/Tests/OperationImageChecksTests.lean, FormalRV/QParamSpecSys/Tests/ParametricResourceSpecTests.lean",
   "action": "review (move to Tests/ or delete)",
   "kind": "",
   "evidence": "",
@@ -428,7 +289,7 @@
   "date": "2026-10-02"
  },
  {
-  "paths": "FormalRV/QParamSpecSys/{TraversalIntegrity,CallSourceContracts}.lean",
+  "paths": "FormalRV/QParamSpecSys/SSA/TraversalIntegrity.lean, FormalRV/QParamSpecSys/CallExecution/CallSourceContracts.lean",
   "action": "review (keep)",
   "kind": "",
   "evidence": "",
@@ -439,24 +300,13 @@
   "date": "2026-10-02"
  },
  {
-  "paths": "FormalRV/QParamSpecSys/PreparationAllocationTranslation.lean",
+  "paths": "FormalRV/QParamSpecSys/Machine/PreparationAllocationTranslation.lean",
   "action": "review (keep)",
   "kind": "",
   "evidence": "",
   "confidence": "",
   "verdict": "uncertain",
   "references": "Only compiler/lib/preparation_outline.ml:38 (a comment citing it as the proof of the rebasing law). The inventory's claim that ftq_vm/audit_compiled_maintenance.py names it did not reproduce: no hit in ftq_vm/. Cited as the justification of an OCaml rule, so keep; nothing builds it.",
-  "inventory": "qparamspec-sys-ppm",
-  "date": "2026-10-02"
- },
- {
-  "paths": ".lake/build/lib/lean/FormalRV/{QParamSpecPPM (12), QParamQEC (5), QParamSpecSys/Derive, QParamSys/ExampleCorpus, QParamPPM/QuarterRotGeneralAxis}.olean",
-  "action": "delete",
-  "kind": "",
-  "evidence": "",
-  "confidence": "",
-  "verdict": "confirmed-safe",
-  "references": "Single-directory listings reproduce exactly the 20 orphans. graph.json: no module imports any of the 20 names. scripts/*.lean: no `import` of them (scripts/lean_checks/DiffCompiledArtifact.lean:30 only `open`s the namespace FormalRV.QParamSpecPPM.DJTransport). CI lean_action_ci.yml:162 runs the missing source FormalRV/QParamSys/ExampleCorpus.lean, which fails with or without the olean. Do it only when no lake build is running: formalrv-0e holds the shared build (PID 42304). Other sessions use hardlinked olean mirrors; removing these links does not affect a mirror.",
   "inventory": "qparamspec-sys-ppm",
   "date": "2026-10-02"
  },
@@ -469,45 +319,6 @@
   "verdict": "confirmed-safe",
   "references": "graph.json importers = 0. Only mention: FormalRV/QParamSpecPPM/COMPILATION_APPROXIMATION.md:261. Empty in scripts/, ftq_vm/, .github, compiler/, docs/. No live use; 122 lines, mtime 09-05, untracked. Delete candidate once the Production framework owner agrees.",
   "inventory": "qparamspec-sys-ppm",
-  "date": "2026-10-02"
- },
- {
-  "paths": "FormalRV/_probe_g25prog.lean",
-  "action": "delete",
-  "kind": "scratch",
-  "evidence": "41-line probe with #eval lines over Audit.Gidney2025 gProgC, namespace G25Probe. in_root_build=0, 0 importers. It is tracked in git and currently modified. AGENTS.md forbids probe files and temporary Lean modules in production folders. It imports a Gidney2025 module, so confirm with formalrv-0e first.",
-  "confidence": "high",
-  "files": 1,
-  "lines": 41,
-  "verdict": "confirmed-safe",
-  "references": "graph.json importers: []. in_root_build=0. Grep `_probe_g25prog|G25Probe` over scripts/, compiler/{lib,bin,test}, ftq_vm/, .github/, docs/, lakefile.toml, FormalRV.lean, root *.md: empty. Over FormalRV/: only the file itself and the dated snapshot FormalRV/Audit/DesignReview_2026_09_04/Inventory.json. Tracked, git-modified, mtime 2026-09-19 (older than 3 days). Not inside formalrv-0e's owned paths, but its single import is FormalRV.Audit.Gidney2025.Resource.Logical.Gadgets.Program (exists), so tell formalrv-0e. Deleting is a tracked-file removal: stage only that hunk.",
-  "inventory": "qparam-spec-descent-core",
-  "date": "2026-10-02"
- },
- {
-  "paths": "FormalRV/NumberTheory/README.md",
-  "action": "delete",
-  "kind": "legacy",
-  "evidence": "The directory holds only this README. All 8 .lean files it names (GoodElements, ShorReduction, ShorFactoringEndToEnd, ShorBadSet, ...) and the aggregator ../NumberTheory.lean are absent. Tracked, modified.",
-  "confidence": "high",
-  "files": 1,
-  "lines": null,
-  "verdict": "confirmed-safe",
-  "references": "Directory holds only README.md. Grep `NumberTheory/|FormalRV.NumberTheory` over FormalRV/: 5 hits, all inside this README. Grep `NumberTheory` over README.md, AGENTS.md, scripts/, docs/reference, docs/design: empty. No Lean module FormalRV.NumberTheory.* in modules.tsv. Tracked, git-modified, mtime 2026-09-19.",
-  "inventory": "qparam-spec-descent-core",
-  "date": "2026-10-02"
- },
- {
-  "paths": "FormalRV/Codegen/{README.md,demo_modmult.py,verify_qasm.py,verify_emitted_qrom.py}",
-  "action": "archive",
-  "kind": "legacy",
-  "evidence": "No Lean file in the folder. README names 10 .lean emitters (GateQasm, EGateQasm, UComQasm, SysCallEmit, DeviceProgramParse, Codegen.lean ...), none present. The three Python scripts are Qiskit re-checks of QASM output those emitters produced; only they and the README reference each other. If kept, they belong under scripts/ or docs/history.",
-  "confidence": "medium",
-  "files": 4,
-  "lines": null,
-  "verdict": "confirmed-safe",
-  "references": "Grep `demo_modmult|verify_qasm|verify_emitted_qrom` over scripts/, compiler/{lib,bin,test}, ftq_vm/, .github/, docs/, lakefile.toml, root *.md: empty. mtime 2026-06-22, no Lean in the folder.",
-  "inventory": "qparam-spec-descent-core",
   "date": "2026-10-02"
  },
  {
@@ -700,8 +511,8 @@
   "confidence": "low",
   "files": 8,
   "lines": null,
-  "verdict": "confirmed-safe",
-  "references": "Grep for the four names over scripts/, FormalRV/**/*.lean, FormalRV/**/*.md, docs/, .github/, root *.md, compiler/lib, ftq_vm: only Descent/METHOD.md:7-8 (links COMPILATION_RULES.md and SHOR_PPM_PROGRAM.md), FRAMES.md's own title, and FormalRV/Audit/CompilationApproximation_2026_09_05/ExamplesSpecLedger.md:122 (prose mention of SHOR_PPM_PROGRAM.md). PROOF_AUDIT.md: no hits. mtimes 2026-07-28 to 2026-08-21. If archived, fix the two links in METHOD.md.",
+  "verdict": "refuted-in-use",
+  "references": "Grep for the four names over scripts/, FormalRV/**/*.lean, FormalRV/**/*.md, docs/, .github/, root *.md, compiler/lib, ftq_vm: only Descent/METHOD.md:7-8 (links COMPILATION_RULES.md and SHOR_PPM_PROGRAM.md), FRAMES.md's own title, and FormalRV/Audit/CompilationApproximation_2026_09_05/ExamplesSpecLedger.md:122 (prose mention of SHOR_PPM_PROGRAM.md). PROOF_AUDIT.md: no hits. mtimes 2026-07-28 to 2026-08-21. If archived, fix the two links in METHOD.md. Re-checked 2026-10-05: SPEC_NORM.md is named by 28 files and SPECS_SHOR.md by 6 (Examples Lean docstrings, QParam/CANONICAL.md, Exercise/); the Descent files are linked from Descent/README.md. Not archived.",
   "inventory": "qparam-spec-descent-core",
   "date": "2026-10-02"
  },
@@ -715,17 +526,6 @@
   "lines": 586,
   "verdict": "refuted-in-use",
   "references": "graph.json: Qualtran.Bridge <- Framework.ResourceEstimate <- Framework.CostModel <- QEC.LatticeSurgery.SurfaceShorResourceCount <- {QEC.Circuit.ExtractionCount, QEC.Gidney21.SurgerySemantics, QEC.SyscallStudy.Calibration}, all in_root_build=1. scripts/checks/system_ledger.tsv and docs/reference/API_INDEX.md name Framework/CostModel; README.md:128,190 and docs/reference/ARCHITECTURE.md:16 describe Qualtran/. The three files are dependencies of live QEC modules (the arrows are 'is imported by'), so they cannot go unless the three QEC consumers go first. That is a decision for the QEC area.",
-  "inventory": "qparam-spec-descent-core",
-  "date": "2026-10-02"
- },
- {
-  "paths": "FormalRV/Codegen/ (the directory and README.md)",
-  "action": "archive",
-  "kind": "",
-  "evidence": "",
-  "confidence": "",
-  "verdict": "uncertain",
-  "references": "README.md:129 links `FormalRV/Codegen` as 'the verified QASM / device-program emitters'; docs/reference/ARCHITECTURE.md:16 lists Codegen; scripts/checks/check_one_syntax_per_layer.py:53 has scope \"Codegen\": (\"FormalRV/Codegen\",) (guarded by base.exists() at line 140, so removal does not fail it); scripts/generators/gen_docs.py:212 lists the concern name; ftq_vm/backend/device_program.py:5,6,71, ftq_vm/backend/tests/test_error_corpus.py:5 and ftq_vm/README.md:374,375,448 cite FormalRV/Codegen/SysCallEmit.lean and DeviceProgramParse.lean, which do not exist. Nothing executes anything in the folder, but removing it leaves a dead link in the root README and stale citations in ftq_vm. Fix those in the same change. README.md is git-modified (mtime 09-19).",
   "inventory": "qparam-spec-descent-core",
   "date": "2026-10-02"
  },
@@ -1006,17 +806,6 @@
   "date": "2026-10-02"
  },
  {
-  "paths": "FormalRV/Shor/Program/CostSymFast.lean",
-  "action": "archive",
-  "kind": "",
-  "evidence": "",
-  "confidence": "",
-  "verdict": "needs-owner",
-  "references": "graph.json importers == []. docs/maintenance/CONSOLIDATION_2026-09-29.md:218 and docs/design/SYMBOLIC_ARITHMETIC_PLAN.md:923,929 list it as a pin that was repaired (ifLt/recBand) in the 09-22 and 09-29 rounds. Actively maintained as a regression pin of the symbolic cost algebra; ask the owner of SYMBOLIC_ARITHMETIC_PLAN before removing from the root build.",
-  "inventory": "shor-arith-qec-math",
-  "date": "2026-10-02"
- },
- {
   "paths": "FormalRV/Shor/Program/AuditManifest.lean (zero importers, not in inventory)",
   "action": "none (flag)",
   "kind": "",
@@ -1046,17 +835,6 @@
   "confidence": "",
   "verdict": "refuted-in-use",
   "references": "Root README.md:16-18 links `FormalRV/Shor/StandardShor.lean` and `FormalRV/Shor/StandardShor/README.md` as the 'New here? Start with' entry. FormalRV/Shor/StandardShor.lean does not exist on disk, so the root README's headline link is already dangling. Fix the root README first (or in the same change); deleting the stub alone adds a second dead link.",
-  "inventory": "shor-arith-qec-math",
-  "date": "2026-10-02"
- },
- {
-  "paths": "FormalRV/QFT/TwoRegisterQFT/README.md",
-  "action": "delete",
-  "kind": "",
-  "evidence": "",
-  "confidence": "",
-  "verdict": "confirmed-safe",
-  "references": "No link to the README itself. docs/reference/ARCHITECTURE.md:157 and docs/maintenance/TECHNICAL_DEBT.md:54 cite `QFT/TwoRegisterQFT/Basic`, and scripts/validation/legacy/validate_idealqft_reference_unitary.py:58 cites TwoRegisterQFT/Circuit.lean:104-107; none of those Lean files exist any more. Deleting is safe, but those three stale references to vanished modules should be corrected at the same time.",
   "inventory": "shor-arith-qec-math",
   "date": "2026-10-02"
  },
@@ -1105,32 +883,6 @@
   "date": "2026-10-02"
  },
  {
-  "paths": "FormalRV/Examples/**/__pycache__/ (63 .pyc files, ~0.6 MB, in 20 directories)",
-  "action": "delete",
-  "kind": "generated",
-  "evidence": "Python bytecode caches beside the per-directory audit scripts. .gitignore line 20 already ignores __pycache__/ and git ls-files shows none tracked.",
-  "confidence": "high",
-  "files": 63,
-  "lines": null,
-  "verdict": "confirmed-safe",
-  "references": "No live reference: grep '__pycache__' over compiler/{lib,bin,test}, scripts, ftq_vm, .github, docs, root files and FormalRV/**/*.{lean,py,md} hits only .gitignore:20 and two skip-lists (scripts/checks/check_semantics_rails.py:315, scripts/rewriters/strip_name_prefixes.py:33). git check-ignore confirms .gitignore:20 covers them; git ls-files FormalRV/Examples has no .pyc. Count correction: os.walk finds 68 .pyc in 18 directories (inventory said 63 in 20). Some are dated 2026-10-01 14:40 (e.g. CertificatePhases/__pycache__/audit.cpython-314.pyc), i.e. the audit scripts were imported yesterday; they are regenerated on next run, so deletion is harmless but will recur. Do not delete while another agent's Python audit is mid-run.",
-  "inventory": "examples",
-  "date": "2026-10-02"
- },
- {
-  "paths": "FormalRV/Examples/GE2021Masked/OUTLINE_AUDIT.json",
-  "action": "untrack-ignore",
-  "kind": "generated",
-  "evidence": "183 MB report written by GE2021Masked/outline_audit.py --full (line 134). README line 90 calls it the result for 'the earlier prefix-spelling candidate'. Not tracked in git (no .json under Examples is tracked). It is a regenerable per-run report that AGENTS.md says belongs in compiler/_scratch or an OS temp directory. Not confirmed whether another audit script reads it back as a cache, hence medium.",
-  "confidence": "medium",
-  "files": 1,
-  "lines": null,
-  "verdict": "confirmed-safe",
-  "references": "Only writer: FormalRV/Examples/GE2021Masked/outline_audit.py:134 (target chosen when --full). No reader: grep '.json' over all GE2021Masked/*.py shows other scripts read OUTLINE_COMPILATION.json, helper_inputs.json, HELPER_PROOF_AUDIT.json, outline_proofs.json, CONTRACTED_*.json, proofs.json, never OUTLINE_AUDIT.json; no glob('*.json')/iterdir in the directory's scripts. Only other mention: GE2021Masked/README.md:90 (quotes its numbers). No hit in scripts/, ftq_vm/, compiler/{lib,bin,test}, .github, docs. The action name is wrong: the file is neither tracked (git ls-files shows no .json under Examples) nor ignored (git check-ignore returns nothing), so 'untrack' is a no-op. The real choice is delete/move plus a .gitignore rule. 183,273,819 bytes, mtime 2026-09-19 (older than 3 days). Keep the README sentence as the record, or move the file to compiler/_scratch. Not checked: compiler/_scratch private workspaces (excluded by the rules).",
-  "inventory": "examples",
-  "date": "2026-10-02"
- },
- {
   "paths": "FormalRV/Examples/*/{*_AUDIT.json,*AUDIT*.json,*_proofs.json,proofs.json,*CONTROLS.json,*_SNAPSHOT.json,*BENCHMARK.json} (about 180 JSON files; GE2021* directories alone hold ~8 MB excluding the file above)",
   "action": "review",
   "kind": "generated",
@@ -1157,10 +909,10 @@
   "date": "2026-10-02"
  },
  {
-  "paths": "FormalRV/Examples/Grover/*.lean not in root (50 files, ~4,600 lines) and FormalRV/Examples/DJ/*.lean not in root (22 files, ~2,300 lines), FormalRV/Examples/Primer/{NparHMechanical,RzLadderMechanical}.lean",
+  "paths": "FormalRV/Examples/Grover/*.lean, FormalRV/Examples/DJ/*.lean",
   "action": "review",
   "kind": "legacy",
-  "evidence": "Untracked, off the root build, written Sept 5-22 as the local compile-certificate lane. Their only importers are each other and FormalRV/Audit/CompilationApproximation_2026_09_05 (760 modules, 0 in root build). Leaves with no importer: Grover/CompiledWitness, DJ/CompiledWitness, DJ/OracleSourceModel, DJ/SystemSpec (the last is checked by scripts/drivers/CheckDJSystemSpec.ps1). Their fate should follow the decision on Audit/CompilationApproximation_2026_09_05; several were touched on 2026-10-01 by the prefix-stripping pass, so they may still elaborate.",
+  "evidence": "Original paths: FormalRV/Examples/Grover/*.lean not in root (50 files, ~4,600 lines) and FormalRV/Examples/DJ/*.lean not in root (22 files, ~2,300 lines), FormalRV/Examples/Primer/{NparHMechanical,RzLadderMechanical}.lean. Untracked, off the root build, written Sept 5-22 as the local compile-certificate lane. Their only importers are each other and FormalRV/Audit/CompilationApproximation_2026_09_05 (760 modules, 0 in root build). Leaves with no importer: Grover/CompiledWitness, DJ/CompiledWitness, DJ/OracleSourceModel, DJ/SystemSpec (the last is checked by scripts/drivers/CheckDJSystemSpec.ps1). Their fate should follow the decision on Audit/CompilationApproximation_2026_09_05; several were touched on 2026-10-01 by the prefix-stripping pass, so they may still elaborate.",
   "confidence": "low",
   "files": 74,
   "lines": 7150,
@@ -1235,45 +987,6 @@
   "date": "2026-10-02"
  },
  {
-  "paths": "FormalRV/Audit/{CompilationApproximation_2026_09_05,DesignReview_2026_09_04,ExamplePipelineReview_2026_09_04,GidneyEkera2021/Resource/Tools}/__pycache__/",
-  "action": "delete",
-  "kind": "generated",
-  "evidence": "Python bytecode caches (10 + 1 + 2 + 7 .pyc); .gitignore already has `__pycache__/` and `*.pyc`; regenerated on demand.",
-  "confidence": "high",
-  "files": 20,
-  "lines": null,
-  "verdict": "confirmed-safe",
-  "references": "20 .pyc in exactly these 4 dirs (find under FormalRV/Audit). git ls-files FormalRV/Audit has 0 pyc; git check-ignore matches .gitignore:20 `__pycache__/`. No source reads .pyc. Regenerated on import. GidneyEkera2021/Resource/Tools/__pycache__/sysprog_span.cpython-314.pyc is dated 2026-10-02 10:17, so a GE2021 session is importing those tools today; deleting is harmless but it will reappear. The ExamplePipelineReview and four GE2021 Tools .pyc are dated 2026-10-01 14:40 (one batch import/compile, probably a tree-wide tool).",
-  "inventory": "audit-papers",
-  "date": "2026-10-02"
- },
- {
-  "paths": "FormalRV/Audit/CompilationApproximation_2026_09_05/*.lean",
-  "action": "archive",
-  "kind": "legacy",
-  "evidence": "760 modules / 55,112 lines, 0 in root build, 0 importers outside the folder (graph.json), 1 tracked. Depends on 184 non-root modules (mostly QParamSpecPPM drafts that docs/maintenance/PROG_TO_QPPM_HANDOFF_2026-10-02.md and CONSOLIDATION_2026-09-29.md list as failing every recent build); docs name GeneratedConstPrepCorpus, GeneratedPrintedMeasurement, GeneratedRetainedFrames as non-compiling and StructuralNparHCorpus binds a missing Shor_LP2.qppm; ShorLegacyResources/EkeraNamedResources/EkeraHierarchyRows/EkeraCallHierarchy read .qppm fields that docs/design/SYMBOLIC_ARITHMETIC_PLAN.md says were removed. The current .prog->.qppm rail is FormalRV/Descent/Passes + FormalRV/Compile. Not 'delete' because GIDNEY2025_CLOSURE_2026-09-30.md records that GidneyQftStagePacket was re-checked against the installed .prog on 09-30, so some session still treats parts as live readers.",
-  "confidence": "medium",
-  "files": 760,
-  "lines": 55112,
-  "verdict": "needs-owner",
-  "references": "graph.json: 760 modules, 0 in root build, 0 importers outside the folder. String hits for 'CompilationApproximation' outside the folder: scripts/lean_checks/CheckReverseArtifact.lean:21 (reads ex-grover-before-reverse.txt), scripts/rewriters/strip_name_prefixes.py:149 (edit rule for CensusSourceClauseRetention.lean), compiler/test/quantum_emission.ml:103 (only inside `if Array.length Sys.argv = 3`; ScopedInheritedRz.prog does not exist anywhere, so that branch is already broken; compiler/test/dune:224 runs the test without args), docs/design/SYMBOLIC_ARITHMETIC_PLAN.md:600,671,682,1045,1083,1090, docs/maintenance/GIDNEY2025_CLOSURE_2026-09-30.md:142,146, docs/maintenance/PROG_TO_QPPM_HANDOFF_2026-10-02.md:131, FormalRV/Audit/README.md:79. Empty: .github/workflows, ftq_vm, lakefile.toml, FormalRV.lean, all FormalRV/**/*.lean outside the folder. No live importer, but not safe to move unasked: 49 of the 760 .lean have mtime 2026-10-01/02 (GidneyQftStagePacket, GidneyReadout{Data,Rows,Specs}, ShorLegacyResources, ConstPrepData, RetainedFrameData, PowerProductData ...). Many non-Lean files share the exact stamp 2026-10-02 08:41, which looks like a tree-wide rewriter rather than authorship, but the 10-02 handoff doc still discusses these modules. The lane imports 1,009 modules outside itself, 286 of them outside the root build; 193 of those (191 in FormalRV/QParamSpecPPM, 2 in Examples) have no other consumer (inventory said 184), 8 of them touched since 09-29 (ProductionReflection, AllocatedCursorFacts, ClosedCompilationReflection, FreshRecordConsumption, LegacyOperationResources, CertifiedFuel, CompileDiagnostics, InputZeroClean). It also imports Audit/Vanilla/Semantic/Composition/{RowClose,CtrlDescend}. Only 1 file is tracked (CallCapture.lean), so an archive move is not recoverable from git for the other 759.",
-  "inventory": "audit-papers",
-  "date": "2026-10-02"
- },
- {
-  "paths": "FormalRV/Audit/CompilationApproximation_2026_09_05/{*.json,*.tsv,*.txt,*.exit,*Evidence/**,*.py,check-isolated.ps1}",
-  "action": "archive",
-  "kind": "history-doc",
-  "evidence": "Per-session validation output: 234 json at top level incl. 62 '*before-*'/snapshot/attempt variants, 21 *Evidence dirs (99 json, 9 .exit, 5 .exitcode, 1 txt), 9 py + 1 ps1 tooling that operate on this folder. AGENTS.md: per-session JSON reports and run output do not belong in production proof folders.",
-  "confidence": "medium",
-  "files": 340,
-  "lines": null,
-  "verdict": "needs-owner",
-  "references": "Grep 'ReusableCompilation|validate_checked_calls|check-isolated|ex-grover-before-reverse' over the repo (excluding .lake, .git, compiler/_build*, compiler/_scratch, the folder itself): scripts/lean_checks/CheckReverseArtifact.lean:21 and FormalRV/Audit/Resource/Reports/REMOVED_ARTIFACTS.json (64 hash records) only. Nothing in compiler/{src,bin,test,lib}, ftq_vm, .github, docs. One live reader: ex-grover-before-reverse.txt must stay or scripts/lean_checks/CheckReverseArtifact.lean:21 be repointed (that script is not referenced from scripts/, docs, CI or lakefile). Inventory counts are off: 234 json is the recursive total, 135 at top level; .exit 10, .exitcode 5, .txt 6, .tsv 3, .py 9, .ps1 1. The glob omits the 63 top-level .md (PROGRESS/HANDOFF etc.), which are only covered by the structure proposal. Nearly all carry mtime 2026-10-02 08:41 with hardlink count 2 (a snapshot or mirror exists somewhere), so the 3-day rule applies. Whether the Lean modules in the folder read these JSON/TSV by path was not checked; move data and Lean together or not at all.",
-  "inventory": "audit-papers",
-  "date": "2026-10-02"
- },
- {
   "paths": "FormalRV/Audit/DesignReview_2026_09_04/**",
   "action": "archive",
   "kind": "history-doc",
@@ -1296,19 +1009,6 @@
   "lines": null,
   "verdict": "uncertain",
   "references": "compiler/README.md:129 cites `FormalRV/Audit/ExamplePipelineReview_2026_09_04/` (inventory claimed no hits outside the Audit README); FormalRV/Audit/README.md:80. Empty: scripts/, .github, ftq_vm, docs/, compiler/{src,bin,test} sources, FormalRV/**/*.lean. 6 of 8 files tracked. FIXES.md mtime 2026-10-01 18:49; reproduce.py, verify_fixes.py, Review.md 2026-10-02 08:41; __pycache__ built 2026-10-01 14:40. The pattern matches a tree-wide rename pass, not authorship, but I could not prove that. Safe to move only if compiler/README.md:129 and the Audit README are updated; what reproduce.py/verify_fixes.py read by relative path was not checked.",
-  "inventory": "audit-papers",
-  "date": "2026-10-02"
- },
- {
-  "paths": "FormalRV/Audit/GidneyEkera2021/Semantic/{Bindings/QppmBindings.lean,Contracts/HoareQppmStageContracts.lean,Preparation/HoareCopyWindowContract.lean}",
-  "action": "review",
-  "kind": "dead-module",
-  "evidence": "Closed island outside the root build: QppmBindings (150 lines) is imported only by HoareQppmStageContracts (188, Sep 19) and HoareCopyWindowContract (324, Sep 27), both with 0 importers. PROG_TO_QPPM_HANDOFF_2026-10-02.md lists QppmBindings among modules that 'fail in every recent build'. Still listed in the folder READMEs and LAYOUT_MIGRATION.json.",
-  "confidence": "medium",
-  "files": 3,
-  "lines": 662,
-  "verdict": "needs-owner",
-  "references": "graph.json: QppmBindings importers = the other two only; those have 0 importers; none in root build; none tracked. No hits in scripts/, compiler/, ftq_vm, .github, docs/. Mentions: GidneyEkera2021/Semantic/Reports/GE2021_SEMANTIC_HANDOFF_2026_09_24.md (lines 283-883: 'fails in every build', unknown `all_body_bindings`, `selected_body_declared`), GE2021_EKERA_A2_SWITCH_2026_09_28.md:78, Preparation/README.md:11, LAYOUT_MIGRATION.json, DesignReview BoundContract.md. Dead and known not to compile since at least 09-24, so the inventory's reading holds. QppmBindings.lean has mtime 2026-10-01 and belongs to the GE2021 lane (a8), so ask before removing. They are also the only non-CA consumers of the non-root FormalRV.QParamSpecPPM.AuthoredResourceColumn; deleting them enlarges the set of QParamSpecPPM drafts used only by the CompilationApproximation lane.",
   "inventory": "audit-papers",
   "date": "2026-10-02"
  },
@@ -1456,58 +1156,6 @@
   "date": "2026-10-02"
  },
  {
-  "paths": "UsersyezhuDocumentsFormalRVcompiler_scratchgidney-loop3-coherent-20260928/",
-  "action": "delete",
-  "kind": "scratch",
-  "evidence": "A mis-created path: a Windows path with the backslashes eaten (intended C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\gidney-loop3-coherent-20260928). Holds one file, tree/_logs/HoareUnloop3ReqFacts.log (4 KB), and an empty snap/FormalRV. Ignored only because *.log is ignored. Gidney loop-3 work, so tell formalrv-0e.",
-  "confidence": "high",
-  "files": 1,
-  "lines": null,
-  "verdict": "needs-owner",
-  "references": "find: one file, tree/_logs/HoareUnloop3ReqFacts.log (1,310 bytes, 2026-09-28 11:25) plus empty snap/FormalRV/Audit/Gidney2025. grep for 'UsersyezhuDocuments' in scripts, docs, FormalRV/Audit/Gidney2025 (.md/.py/.json): empty. No live use and clearly an accident (a Windows path with the separators eaten), but it is Gidney loop-3 output in the lane formalrv-0e owns. Safe once that agent acknowledges; the intended directory compiler/_scratch/gidney-loop3-coherent-20260928 should be checked for the same log.",
-  "inventory": "root-and-misc-dirs",
-  "date": "2026-10-02"
- },
- {
-  "paths": ".recycle_design/** (170 tracked, absent on disk)",
-  "action": "delete",
-  "kind": "legacy",
-  "evidence": "Already deleted in the working tree; the deletion is uncommitted. 113 .py, 29 .lean, patches and TSVs. docs/README.md line 19 and scripts/validation/legacy/README.md state the still-needed checks were moved to scripts/validation/legacy. Stale mentions remain in ftq_vm/backend/system_params.py:809 (comment naming .recycle_design/validate_cainxu_lp_codes.py) and docs/history/refactoring/PROMPT_QPARAMPPM_FRESH_SESSION.md; update the comment to the new path. Action is to commit the deletion.",
-  "confidence": "high",
-  "files": 170,
-  "lines": null,
-  "verdict": "confirmed-safe",
-  "references": "Every .recycle_design/validate_*.py cited from Lean comments resolves to scripts/validation/legacy/<same name> (control_abc, ctrl_arm_rewire, g25_vent_phase, gidney_carry_and_width_fix, gLoop2Step_spec, idealqft_reference_unitary, ppm_leaf_circuits, ppm_quarter_arm, quarterrot_ancilla_reuse, synth_eps_qiskit, unlookup_slice_fix). One exception: .recycle_design/validate_ppm_composite_gate.py, cited at docs/history/refactoring/PROMPT_QPARAMPPM_FRESH_SESSION.md:79 and :162, was not moved (absent from scripts/validation/legacy). No executable reference: only comments in about 20 Lean files (e.g. FormalRV/Core/ControlCompile.lean:13,232; FormalRV/QParamPPM/ToCirc.lean:25,245; FormalRV/Shor/ProgramAdapters/Signed*.lean; FormalRV/Audit/Gidney2025/Semantic/Arithmetic/Adders/{ConstAdders,AddConstIsAddition}.lean) and ftq_vm/backend/system_params.py:809. Safe to commit the deletion. Two cautions. (1) scripts/validation/legacy must be added to git in the same commit if it is untracked, or the surviving validators exist only on disk. (2) Do not chase the stale path in Lean comments: the cited files include low-level modules (Core/ControlCompile, QParamPPM/Ast, QParamPPM/ToCirc, Descent/CoherentPPM) whose edit invalidates a large part of the build, and two are in the Gidney2025 lane. Fix the Python comment and the docs only.",
-  "inventory": "root-and-misc-dirs",
-  "date": "2026-10-02"
- },
- {
-  "paths": ".refactor/** (33 tracked, absent on disk), .audit/liveness.py",
-  "action": "delete",
-  "kind": "history-doc",
-  "evidence": "Already deleted in the working tree, uncommitted. .refactor held August handoff and next-session prompts (HANDOFF_2026-08-14..16, G25_* briefs). Only remaining mention: docs/history/refactoring/SYNTAX_PROPOSAL_2026-08-15.md line 7 cites .refactor/HANDOFF_2026-08-16.md. docs/maintenance/CLEANUP_2026-09-19.md records the removal. Commit the deletion; history stays in git.",
-  "confidence": "high",
-  "files": 34,
-  "lines": null,
-  "verdict": "confirmed-safe",
-  "references": "Cited .refactor files that now exist under docs/history/refactoring: HANDOFF_2026-08-15b.md, PPM_TO_SURGERY.md, PROMPT_QEC_LANGUAGE.md, PROMPT_QPARAMPPM_FRESH_SESSION.md, SYNTAX_PROPOSAL_2026-08-15.md. Not carried over: .refactor/HANDOFF_2026-08-16.md (cited at docs/history/refactoring/SYNTAX_PROPOSAL_2026-08-15.md:7). Comment-only citations at scripts/ProbeStabDecl.lean:14, FormalRV/QParamSpec.lean:104, FormalRV/QParamSpec/Core/PlacementLimit.lean:5, FormalRV/QParamQEC/Render.lean:771, FormalRV/QParamQEC/File.lean:1072, FormalRV/QParamPPM/QuarterRotChannel.lean:4, QuarterRotAlgebra.lean:28, FormalRV/Examples/MeasAdder/Resource.lean:761. No reference to .audit/liveness.py checked beyond the inventory's grep. The docs/history/refactoring copies are untracked (docs/ copies checked for the root .md files are all untracked), so the commit must add them or the history exists only in old commits. Leave the Lean comments alone for the build-cost reason above.",
-  "inventory": "root-and-misc-dirs",
-  "date": "2026-10-02"
- },
- {
-  "paths": "TECHNICAL_DEBT.md, ARCHITECTURE.md, API_INDEX.md, GLOSSARY.md, REFACTOR_PLAN_SPEC_DRIVEN.md, REFACTOR_PLAN_LOWER_LAYERS.md, QEC_SURFACE_DESIGN.md, SYSTEM_LAYER_DESIGN.md, SYSTEM_MODEL_ASSUMPTIONS.md, g.json (root, tracked, deleted on disk)",
-  "action": "delete",
-  "kind": "history-doc",
-  "evidence": "Each of the nine .md files has a copy under docs/ (docs/reference/{ARCHITECTURE,API_INDEX,GLOSSARY}.md, docs/maintenance/TECHNICAL_DEBT.md, docs/history/refactoring/REFACTOR_PLAN_*.md, docs/design/{QEC_SURFACE_DESIGN,SYSTEM_LAYER_DESIGN,SYSTEM_MODEL_ASSUMPTIONS}.md). g.json is an empty file at HEAD. Commit the root deletions together with the docs/ copies, and fix .github/CODEOWNERS, which still lists /ARCHITECTURE.md, /REFACTOR_PLAN_SPEC_DRIVEN.md and /GLOSSARY.md at the root.",
-  "confidence": "high",
-  "files": 10,
-  "lines": null,
-  "verdict": "confirmed-safe",
-  "references": "All ten show ' D' in git status. Each .md has a docs/ copy with the same line count as HEAD (65/158/45/145/558/715/304/721/832), but every one of those docs/ copies is UNTRACKED. g.json is 0 lines at HEAD. Stale root-path references: .github/CODEOWNERS:30-32 (/ARCHITECTURE.md, /REFACTOR_PLAN_SPEC_DRIVEN.md, /GLOSSARY.md) and its header comment line 3; scripts/build/affected_build.py:17 and scripts/checks/system_ledger.tsv:64 name the files without a path; FormalRV/Audit/DesignReview_2026_09_04/Architecture.md:211 mentions old root ../API_INDEX.md and ../claims.yaml. Safe only as one commit that adds the docs/ copies; committing the deletions alone removes the documents from the branch. Line counts match but contents were not diffed byte for byte.",
-  "inventory": "root-and-misc-dirs",
-  "date": "2026-10-02"
- },
- {
   "paths": ".autoresearch/ge2021/**",
   "action": "archive",
   "kind": "history-doc",
@@ -1517,19 +1165,6 @@
   "lines": null,
   "verdict": "refuted-in-use",
   "references": "Lean docstrings cite files that exist only here as the saved originals of rewritten code: FormalRV/Shor/Program/Elaborate.lean:26 (salvage/lang-canonical-tier1/Elaborate.lean.ORIGINAL), FormalRV/QParam/GateLang.lean:1846 (salvage/lane-reap/), FormalRV/QParam/Ex4_CtrlInvEmbed.lean:584 (Ex4_B6_applyNat_inv_column.lean.DELETED), FormalRV/Core/NDSem.lean:16, FormalRV/Core/DensitySem.lean:14, FormalRV/Arithmetic/Cuccaro/CuccaroCorrectness.lean:53 (salvage/lane-reap/Semantics.lean); docs/maintenance/TECHNICAL_DEBT.md:32. All six cited paths exist on disk. The directory is gitignored, so these originals are in no commit. Deleting is refuted; archiving is acceptable only if salvage/ is kept somewhere tracked (for example docs/history/autoresearch-ge2021/salvage) because it is the sole copy of the pre-rewrite sources that live modules point to. The .lean files in salvage must not land under FormalRV/ (they would join the lake lib glob risk and violate the no-temporary-modules rule). reports/ and tasks/ are empty. Last touched 2026-08-14.",
-  "inventory": "root-and-misc-dirs",
-  "date": "2026-10-02"
- },
- {
-  "paths": "ex/** including ex/ex/**",
-  "action": "review",
-  "kind": "duplicate",
-  "evidence": "41 tracked files (263 KB) last committed 2026-08-04: .sysprog refusal examples A..P and mach_*.json, plus a nested copy ex/ex whose files have diverged (C_frame_no_decode.sysprog, mach_dec*.json, N_shor_full_noreact.sysprog, P_legacy_decode_nothing.dp differ; H2_gate2q_control.sysprog and N2.sysprog exist only in ex/ex) and ex/out_legacy/certificate.json. No path reference found in compiler/bin, compiler/lib, compiler/test, .github, README or FormalRV Lean; a loose name match exists in 2 docs, 1 script and 1 ftq_vm file but no line with an ex/ path was found. If the cases are still wanted as VM refusal tests they belong in ftq_vm tests or FormalRV/Examples (AGENTS.md); the .sysprog files may carry # comments, which the house rule forbids. Otherwise delete.",
-  "confidence": "medium",
-  "files": 41,
-  "lines": null,
-  "verdict": "confirmed-safe",
-  "references": "grep for an `ex/` path in scripts, .github, ftq_vm, compiler/bin, compiler/lib, compiler/test, docs, README.md, AGENTS.md, MachineSpectable.md: empty. grep for the distinctive basenames (mach_dec, N_shor_full_noreact, P_legacy_decode_nothing, C_frame_no_decode, out_legacy) in scripts, ftq_vm, docs, compiler, .github, FormalRV: empty. The only \"ex\" literal is an op id in ftq_vm/backend/tests/test_zones.py:107,115. File mtimes 2026-08-01. The .sysprog files carry no # comment lines (grep -c '^\\s*#' is 0 for all 16). Nothing reads these. The inventory's worry about # comments does not apply. They use the August .sysprog dialect; whether they still parse under the current reader was not checked (no VM run allowed), so a move into ftq_vm tests needs that check first. Deleting loses nothing live; 41 files are tracked, so history keeps them.",
   "inventory": "root-and-misc-dirs",
   "date": "2026-10-02"
  },
@@ -1560,45 +1195,6 @@
   "date": "2026-10-02"
  },
  {
-  "paths": "papers/pinnacle_architecture_2602.11457v2/**",
-  "action": "merge",
-  "kind": "duplicate",
-  "evidence": "2.3 MB, 19 files, gitignored and untracked. Same arXiv paper as Library/2602.11457 (which has e-print.tar and source/). No reference from README, docs, scripts, ftq_vm or CI. Fold the PDF into Library/2602.11457 and remove papers/.",
-  "confidence": "medium",
-  "files": 19,
-  "lines": null,
-  "verdict": "confirmed-safe",
-  "references": "grep for pinnacle_architecture in scripts, ftq_vm, .github, compiler, docs, FormalRV, root .md: empty. .gitignore ignores /papers/ and Library/. Library/2602.11457 holds e-print.tar and source/ but no PDF; papers/... holds 2602.11457v2.pdf, 2602.11457v2_source and source/. Local only, no git effect. Whether Library holds v2 or another version of the e-print was not compared; keep the PDF.",
-  "inventory": "root-and-misc-dirs",
-  "date": "2026-10-02"
- },
- {
-  "paths": "site/**",
-  "action": "untrack-ignore",
-  "kind": "generated",
-  "evidence": "Output of scripts/generators/gen_docs.py --out site (3.1 MB, 14 HTML/JS/CSS files), already gitignored and untracked; docs.yml regenerates it in CI. Local copy can be deleted at any time. Note it is an older per-namespace API index (Arithmetic, Core, Corpus, Framework, PPM, QEC, Qualtran, Shor, System) and does not cover the current QParam* stack; relevant to the planned shared code map.",
-  "confidence": "high",
-  "files": 14,
-  "lines": null,
-  "verdict": "done",
-  "references": "DONE 2026-10-02 by formalrv-83 (see docs/maintenance/REPO_CLEANUP_PLAN_2026-10-02.md, status). .gitignore has /site; .github/workflows/docs.yml:40,48 regenerates it with scripts/generators/gen_docs.py --out site. No other reference in scripts, ftq_vm, compiler, README. Nothing to untrack; it is generated output.",
-  "inventory": "root-and-misc-dirs",
-  "date": "2026-10-02"
- },
- {
-  "paths": ".pytest_cache/, scripts/.pytest_cache/, writeup/__pycache__/, Example/neutral_atom/logical_adder/__pycache__/",
-  "action": "delete",
-  "kind": "generated",
-  "evidence": "Python caches, all already ignored and untracked. Safe to remove; they regenerate.",
-  "confidence": "high",
-  "files": null,
-  "lines": null,
-  "verdict": "confirmed-safe",
-  "references": ".gitignore covers __pycache__/ and *.pyc; Example/neutral_atom/logical_adder/__pycache__ confirmed present. .pytest_cache has no ignore rule in the root .gitignore excerpt read (it carries its own .gitignore by pytest convention; not opened). Regenerable. Avoid deleting caches under ftq_vm while another agent is running tests.",
-  "inventory": "root-and-misc-dirs",
-  "date": "2026-10-02"
- },
- {
   "paths": "latexNotes/**/*.{aux,out,toc,fls,fdb_latexmk} (13 tracked), Textbook tracked build files (4), writeup/build/*.{aux,log,out} (2), notes/ParallelPPM build files (ignored)",
   "action": "untrack-ignore",
   "kind": "generated",
@@ -1621,19 +1217,6 @@
   "lines": null,
   "verdict": "refuted-in-use",
   "references": "notes/ is cited from root-build Lean docstrings: FormalRV/QEC/CSSCode.lean:6, QEC/GF2Linear.lean:6, QEC/GF2Witness.lean:21 (notes/ParallelPPM/), QEC/LatticeSurgery/SurgeryReadout.lean:3, QEC/Semantics/SympGadgetLocality.lean:13, PPM/Rules/PPMUpdateInvariants.lean:14, Qualtran/Bridge.lean:8, Framework/PaperClaims.lean:427, Arithmetic/RippleCarryAdder/PropagationReverse/SemanticCorrectness.lean:381, Shor/MainAlgorithm/QuantumAndContinuedFractions/KhinchinConvergentRecovery.lean:11, Shor/MainAlgorithm/SuccessProbability/SpecializedShorVersion.lean:70,83. writeup/figs_gaps.py:26-28 computes REPO as the parent of its own directory and writes to writeup/figs; docs/maintenance/CLEANUP_2026-09-19.md:66 mentions it. latexNotes/parametric/EmitPrettyPrograms.lean:50-54 writes five files to the hardcoded path latexNotes/parametric/*.pretty and has four imports (lines 11-14), not two. Uncommitted edits: notes/CAINXU_LP_CODES.md, notes/FTQVM_PARALLEL_PPM_HANDOFF.md, writeup/figs_gaps.py. No reference from scripts, ftq_vm, .github, compiler, README for report/, output/pdf, LP_QLDPC_NEUTRAL_ATOM_STUDY. These are in use as documents, with three files under active edit. report/, output/pdf and the LP_QLDPC study have no references and can move freely. notes/ should stay where it is unless the stale docstrings are accepted, because updating them touches QEC/CSSCode and QEC/GF2Linear, which sit low in the import graph.",
-  "inventory": "root-and-misc-dirs",
-  "date": "2026-10-02"
- },
- {
-  "paths": "SurfaceLCViz/**",
-  "action": "review",
-  "kind": "legacy",
-  "evidence": "12 tracked files (124 KB), last commit 2026-06-22, zero references in README, docs, scripts, ftq_vm or CI. Self-contained viewer; either move to docs/tools or tools/ or delete.",
-  "confidence": "medium",
-  "files": 12,
-  "lines": null,
-  "verdict": "confirmed-safe",
-  "references": "grep for SurfaceLCViz in scripts, ftq_vm, .github, compiler/bin, compiler/lib, compiler/test, README.md, AGENTS.md, docs, FormalRV (.md/.lean/.json/.py): empty. 12 tracked files, no working-tree changes. No live use. Move or delete is the user's call; it is tracked, so history keeps it.",
   "inventory": "root-and-misc-dirs",
   "date": "2026-10-02"
  },
@@ -1690,19 +1273,6 @@
   "date": "2026-10-02"
  },
  {
-  "paths": "compiler/_build_g25",
-  "action": "delete",
-  "kind": "generated",
-  "evidence": "Owner formalrv-0e says deletable; 99 MB, 962 files; no reference in scripts/, ftq_vm/, .github, compiler/test, docs or FormalRV *.md/*.lean.",
-  "confidence": "high",
-  "files": 962,
-  "lines": null,
-  "verdict": "needs-owner",
-  "references": "No path reference: grep of _build_g25 over scripts, ftq_vm, .github, compiler/{lib,bin,test,README.md,*.md}, docs, .gitignore, FormalRV (*.lean,*.md,*.json,*.py,*.ps1) came back empty; nothing in compiler/_scratch/g25-install-20261002 or g25-sys-20261002 top-level md/py/sh names it. Directory mtime 2026-10-01 13:45 (inside the 3-day window) and owned by the in-flight formalrv-0e. The inventory's 'owner says deletable' is not verifiable from the tree. Git-ignored and regenerable, so safe once the owner confirms.",
-  "inventory": "ocaml-compiler",
-  "date": "2026-10-02"
- },
- {
   "paths": "compiler/_scratch/g25-sys-20261001",
   "action": "delete",
   "kind": "scratch",
@@ -1712,19 +1282,6 @@
   "lines": null,
   "verdict": "needs-owner",
   "references": "grep g25-sys-20261001 over docs, scripts, ftq_vm, compiler/{lib,bin,test,README.md}, FormalRV/Audit/Gidney2025, FormalRV/Shor, FormalRV/Compile: empty. Contents: 7 files (bis.sysprog 5.2 MB, bis.err/out, loo.err/out, staged.std*.txt), newest 10-01 14:38. Same as above: 1 day old and in formalrv-0e's listed g25-* scratch. No reader found; needs the owner's word only.",
-  "inventory": "ocaml-compiler",
-  "date": "2026-10-02"
- },
- {
-  "paths": "compiler/_build_{call_scope,causal_schedule,colored_check,guard_schedule,m5_return,parity,streaming_continuation,sysp,transfer_continuation,transfer_retained,unify}",
-  "action": "delete",
-  "kind": "generated",
-  "evidence": "11 private dune build dirs, 9.1 GB, last touched 09-08..09-28, regenerable with `dune build --build-dir`. None is named in scripts/, ftq_vm/, .github, compiler/test, docs or FormalRV markdown. All are covered by the .gitignore rule /compiler/_build_*/.",
-  "confidence": "high",
-  "files": null,
-  "lines": null,
-  "verdict": "confirmed-safe",
-  "references": "grep of each name over scripts, ftq_vm, .github, compiler/{lib,bin,test,ocamlenv.sh,*.md}, docs, README.md, AGENTS.md, lakefile.toml, and FormalRV (*.lean,*.md,*.json,*.py,*.ps1): all empty. Covered by .gitignore:64 (/compiler/_build_*/). mtimes 09-19..09-28, all older than 3 days. Only the usual caveat: confirm no running dune process holds one of them (check with CIM, not ps) before removing.",
   "inventory": "ocaml-compiler",
   "date": "2026-10-02"
  },
@@ -1833,49 +1390,10 @@
   "date": "2026-10-02"
  },
  {
-  "paths": "compiler/ma_tmp.qec, compiler/ma_tmp.sysprog",
-  "action": "delete",
-  "kind": "scratch",
-  "evidence": "Probe outputs from 09-19 (49 KB, 209 KB), explicitly git-ignored (.gitignore:47-48), no reference in scripts, ftq_vm, .github, docs, or compiler lib/bin/test.",
-  "confidence": "high",
-  "files": 2,
-  "lines": 0,
-  "verdict": "done",
-  "references": "DONE 2026-10-02 by formalrv-83 (see docs/maintenance/REPO_CLEANUP_PLAN_2026-10-02.md, status). grep ma_tmp over scripts, ftq_vm, .github, docs, compiler/{lib,bin,test,README.md,*.md}, FormalRV (*.lean,*.md,*.py,*.ps1): empty. Only .gitignore:47-48. Remove the two .gitignore lines in the same change.",
-  "inventory": "ocaml-compiler",
-  "date": "2026-10-02"
- },
- {
-  "paths": "compiler/test/__pycache__, compiler/examples/multicode/__pycache__",
-  "action": "delete",
-  "kind": "generated",
-  "evidence": "Python bytecode caches; test/__pycache__ still holds test_zero_on_skip_cli.cpython-314.pyc for a test deleted from the working tree.",
-  "confidence": "high",
-  "files": 6,
-  "lines": null,
-  "verdict": "confirmed-safe",
-  "references": "git ls-files compiler | grep pycache = 0. Contents are .pyc for test_external_codes_cli, test_generation_cli, test_qec_sys_preflight, check_actual_codes, plus test_zero_on_skip_cli.cpython-314.pyc whose .py no longer exists. Regenerated by Python on the next run. __pycache__ is not in the compiler section of .gitignore; check the global rule.",
-  "inventory": "ocaml-compiler",
-  "date": "2026-10-02"
- },
- {
-  "paths": "compiler/{FORMALIZATION_REFACTOR.md,RECURSION_CORRECTNESS_TARGET.md,RESOURCE_PROTOCOL_AUDIT.md}",
-  "action": "archive",
-  "kind": "history-doc",
-  "evidence": "Dated 09-17 (20 KB, 69 KB, 39 KB), tracked. Only referenced from FormalRV/Compile/COMPLETION_HISTORY_2026_09_17.md and COMPLETION_HISTORY_2026_09_19_BEFORE_AUDIT.md. They describe the R1/R2 recursion and resource protocol work that predates the Lower_* and Sysc_* chains. Move to docs/archive (or docs/design if still normative).",
-  "confidence": "medium",
-  "files": 3,
-  "lines": null,
-  "verdict": "confirmed-safe",
-  "references": "FormalRV/Compile/COMPLETION_HISTORY_2026_09_17.md:294,330 and COMPLETION_HISTORY_2026_09_19_BEFORE_AUDIT.md:489 (relative links ../../compiler/<name>.md); internal cross-links FORMALIZATION_REFACTOR.md:21 and :116. grep over docs, scripts, compiler/{lib,bin,test,README.md}, ftq_vm, .github, README.md, AGENTS.md: empty. All three tracked and unmodified. Safe to move with git mv; three relative links in two history files and the two internal links need updating (keep the three files in one folder so the internal links survive).",
-  "inventory": "ocaml-compiler",
-  "date": "2026-10-02"
- },
- {
-  "paths": "compiler/lib/{prog,progc,ppmc}.ml fused lowering path versus compiler/lib/{passes,pass_*,prog_check,ppm_ssa}.ml",
+  "paths": "compiler/lib/prog_to_qppm/{ppmc,progc,passes,prog_check,ppm_ssa}.ml, compiler/lib/prog_to_qppm/pass_*.ml, compiler/lib/syntax/prog.ml",
   "action": "merge",
   "kind": "duplicate",
-  "evidence": "Two implementations of .prog->.qppm. bin/prog_passes.ml:71 compares `Ppmc.to_ppm` with `Passes.to_ppm` body by body. docs/maintenance/PROG_TO_QPPM_HANDOFF_2026-10-02.md lines 32-34 and 80-81: production `progc` still calls the fused Ppmc.to_ppm and 'must move onto the passes and the fused path must be retired'. In flight (compiler/_scratch/passes-switch-20261002). Only the lowering core of Ppmc is duplicated; Prog (parser) and Progc (loader/assembly) stay.",
+  "evidence": "Original paths: compiler/lib/{prog,progc,ppmc}.ml fused lowering path versus compiler/lib/{passes,pass_*,prog_check,ppm_ssa}.ml. Two implementations of .prog->.qppm. bin/prog_passes.ml:71 compares `Ppmc.to_ppm` with `Passes.to_ppm` body by body. docs/maintenance/PROG_TO_QPPM_HANDOFF_2026-10-02.md lines 32-34 and 80-81: production `progc` still calls the fused Ppmc.to_ppm and 'must move onto the passes and the fused path must be retired'. In flight (compiler/_scratch/passes-switch-20261002). Only the lowering core of Ppmc is duplicated; Prog (parser) and Progc (loader/assembly) stay.",
   "confidence": "medium",
   "files": 11,
   "lines": 3600,
@@ -1885,10 +1403,10 @@
   "date": "2026-10-02"
  },
  {
-  "paths": "compiler/lib/rules1.ml (+ local_plan.ml, ssa_check.ml) versus compiler/lib/lower_*.ml",
+  "paths": "compiler/lib/qppm_to_qec/{rules1,local_plan}.ml, compiler/lib/legacy_r2/ssa_check.ml, compiler/lib/qppm_to_qec/lower_*.ml",
   "action": "review",
   "kind": "legacy",
-  "evidence": "Two .qppm->.qec lowerings. Qec_lowering says the pass chain 'compiles every program it covers' with R1 as the fallback and `--r1` override. Not yet removable: Lower_alloc, Lower_fuse, Lower_passes, Lower_resolve and Lower_select import Rules1; 83 tests, export_lean/export_plan/export_recursion and Lowering_plan_export use Rules1; 14 of the 16 --opt passes are implemented inside Rules1. Needed first: move the helpers the chain borrows out of rules1.ml, and port the fusion options.",
+  "evidence": "Original paths: compiler/lib/rules1.ml (+ local_plan.ml, ssa_check.ml) versus compiler/lib/lower_*.ml. Two .qppm->.qec lowerings. Qec_lowering says the pass chain 'compiles every program it covers' with R1 as the fallback and `--r1` override. Not yet removable: Lower_alloc, Lower_fuse, Lower_passes, Lower_resolve and Lower_select import Rules1; 83 tests, export_lean/export_plan/export_recursion and Lowering_plan_export use Rules1; 14 of the 16 --opt passes are implemented inside Rules1. Needed first: move the helpers the chain borrows out of rules1.ml, and port the fusion options.",
   "confidence": "medium",
   "files": 3,
   "lines": 4900,
@@ -1898,7 +1416,7 @@
   "date": "2026-10-02"
  },
  {
-  "paths": "compiler/lib/{rules2,resource_schedule,preparation_outline,sys_expression_sharing,decode_response,extraction_contract,contracted_extraction,qec_call_records,surgery}.ml and bin/qec_sys.ml versus compiler/lib/sysc*.ml",
+  "paths": "compiler/lib/legacy_r2/rules2.ml, compiler/lib/legacy_r2/resource_schedule.ml, compiler/lib/legacy_r2/preparation_outline.ml, compiler/lib/legacy_r2/sys_expression_sharing.ml, compiler/lib/legacy_r2/decode_response.ml, compiler/lib/legacy_r2/extraction_contract.ml, compiler/lib/legacy_r2/contracted_extraction.ml, compiler/lib/qec_admission/qec_call_records.ml, compiler/lib/legacy_r2/surgery.ml",
   "action": "review",
   "kind": "legacy",
   "evidence": "Two .qec->.sysprog compilers. These 9 modules (about 9,900 lines, 550 KB) are used only by the R2 chain; the staged chain does not import them. R2 is still the default path of `main.exe qec|sys|lower` and bin/qec_sys, about 100 dune tests exercise it, and memory records R2 results as 'comparison only' (admissible GE2021 = staged). Staged corpus is at 65/66. Cannot be deleted until the user decides R2 is retired and tests are ported. Contracted_extraction is reachable only from test/contracted_extraction.ml; Surgery.ml is an 8-line comment plus one function used at bin/main.ml:491.",
@@ -1911,7 +1429,7 @@
   "date": "2026-10-02"
  },
  {
-  "paths": "compiler/lib/{spacelike,spacelike_chain,spacelike_pass,qec_blocks}.ml",
+  "paths": "compiler/lib/qppm_to_qec/spacelike.ml, compiler/lib/qppm_to_qec/spacelike_chain.ml, compiler/lib/qppm_to_qec/spacelike_pass.ml, compiler/lib/qppm_to_qec/qec_blocks.ml",
   "action": "review",
   "kind": "scratch",
   "evidence": "All four start with the header 'Scratch' ('owner go-ahead 2026-09-27'), 1,178 lines. Spacelike_pass is linked into bin/prepare_qec and bin/qec_sys (pipeline-carry) and Qec_blocks into Rules2, so they are production code with a scratch label. Either promote (drop the label, add to the optional-pass folder) or remove with R2.",
@@ -1924,7 +1442,7 @@
   "date": "2026-10-02"
  },
  {
-  "paths": "compiler/lib/ppm_transfer.ml (+ .mli)",
+  "paths": "compiler/lib/qppm_passes/ppm_transfer.ml",
   "action": "review",
   "kind": "dead-module",
   "evidence": "53 lines; no lib module and no bin executable references Ppm_transfer; only 2 test programs do. Either a test helper (move to test/) or dead.",
@@ -1937,7 +1455,7 @@
   "date": "2026-10-02"
  },
  {
-  "paths": "compiler/lib/code_lp.ml",
+  "paths": "compiler/lib/inputs/code_lp.ml",
   "action": "review",
   "kind": "generated",
   "evidence": "1.5 MB generated table checked in; header names the producer `scratchpad/lp/emit_ocaml.py`, which is not in the repository (no file named emit_ocaml anywhere under scripts, docs or compiler). The file cannot be regenerated from the repo. Keep the file, but find or re-create the generator under scripts/ and move the data to a `generated/` folder.",
@@ -1963,72 +1481,15 @@
   "date": "2026-10-02"
  },
  {
-  "paths": ".gitignore lines 51-54 (compiler/examples un-ignore rules), scripts/drivers/CheckSystemResources.ps1:55-86, scripts/ReviewQecExamples.ps1:208-354",
+  "paths": ".gitignore, scripts/drivers/CheckSystemResources.ps1",
   "action": "review",
   "kind": "other",
-  "evidence": "Stale after the 2026-10-01 prefix removal. .gitignore ignores /compiler/examples/*.sysprog and re-includes only 06_/07_/08_/09_checked_*.sysprog, so the renamed compiler/examples/checked_{system,structured,surgery,consumer,injection}.sysprog are now ignored (`git check-ignore` confirms) although Lean files read them by path (4 references to checked_surgery.sysprog, 2 each to the others). The two PowerShell scripts still name examples/NN_checked_*.",
+  "evidence": "Original paths: .gitignore lines 51-54 (compiler/examples un-ignore rules), scripts/drivers/CheckSystemResources.ps1:55-86, scripts/ReviewQecExamples.ps1:208-354. Stale after the 2026-10-01 prefix removal. .gitignore ignores /compiler/examples/*.sysprog and re-includes only 06_/07_/08_/09_checked_*.sysprog, so the renamed compiler/examples/checked_{system,structured,surgery,consumer,injection}.sysprog are now ignored (`git check-ignore` confirms) although Lean files read them by path (4 references to checked_surgery.sysprog, 2 each to the others). The two PowerShell scripts still name examples/NN_checked_*.",
   "confidence": "high",
   "files": null,
   "lines": null,
   "verdict": "refuted-in-use",
   "references": "git check-ignore -v: compiler/examples/checked_{surgery,system,injection}.sysprog all match .gitignore:50. git ls-files compiler/examples still lists the 32 NN_-prefixed names (deleted in the working tree; renamed files are untracked). CheckSystemResources.ps1:55,64,70,78,86 and ReviewQecExamples.ps1:208,213,306-354 still name examples/NN_checked_*. Confirmed real defect: four Lean-read fixtures would be dropped from the next commit. .gitignore:58 also names a non-existent /compiler/_build_semantic_port_review/.",
-  "inventory": "ocaml-compiler",
-  "date": "2026-10-02"
- },
- {
-  "paths": ".github/workflows/ocaml_compiler_ci.yml (header comment)",
-  "action": "review",
-  "kind": "other",
-  "evidence": "Comment cites compiler/lib/nat_poly.ml and compiler/test/nat_poly_agreement.ml; neither file exists (lib has no nat_poly; test has canon_service_test.ml instead). One Lean file still names compiler/test/nat_poly_agreement.ml as well.",
-  "confidence": "high",
-  "files": null,
-  "lines": null,
-  "verdict": "confirmed-safe",
-  "references": ".github/workflows/ocaml_compiler_ci.yml:4-5 cite compiler/lib/nat_poly.ml and compiler/test/nat_poly_agreement.ml; neither exists (lib has canon_service.ml, canon_emit.ml; test has canon_service_test.ml, canon_sharing.ml). scripts/lean_checks/CheckNatPolyAgreement.lean and scripts/generators/extract_corpus_exprs.py:16 also still say test/nat_poly_agreement.exe. Comment-only fix in the workflow, but scripts/generators/extract_corpus_exprs.py:16 documents a dune target that no longer exists; that script's instructions are broken.",
-  "inventory": "ocaml-compiler",
-  "date": "2026-10-02"
- },
- {
-  "paths": "compiler/_build_m5_return",
-  "action": "delete",
-  "kind": "",
-  "evidence": "",
-  "confidence": "",
-  "verdict": "done",
-  "references": "DONE 2026-10-02 by formalrv-83 (see docs/maintenance/REPO_CLEANUP_PLAN_2026-10-02.md, status). Only markdown history: FormalRV/Compile/D5_RELEASE.md:14-20, CALL_RECORD_WINDOW_CHECKPOINT.md:54, WHOLE_PROGRAM_ALLOCATION_CHECKPOINT.md:174, COMPLETION_HISTORY_2026_09_17.md:7670; .gitignore:61. No script, test, OCaml or Lean reader. D5_RELEASE.md gives it as the build dir of the release commands; those lines become stale provenance. Not a reader.",
-  "inventory": "ocaml-compiler",
-  "date": "2026-10-02"
- },
- {
-  "paths": "compiler/_build_guard_schedule",
-  "action": "delete",
-  "kind": "",
-  "evidence": "",
-  "confidence": "",
-  "verdict": "refuted-in-use",
-  "references": "scripts/vm_audits/audit_ge2021_qec_input.py:47 (dune exec --build-dir _build_guard_schedule); FormalRV/Examples/GE2021Masked/contracted_compile.py:23 and outline_preparations.py:37 (hard path compiler/_build_guard_schedule/default/bin/qec_sys.exe, used as a watched input); FormalRV/Examples/GE2021Masked/audit.py:19, GE2021PreparationShared/audit.py:15, GE2021Preparation/audit.py:135, AncillaPreparation/audit.py:38, DecodeResponse/audit.py:55, StreamingMaintenance/audit.py:37,45; recorded in COMPILATION_AUDIT.json, HELPER_PROOF_AUDIT.json, OUTLINE_*.json, AUDIT.json; GE2021Masked/README.md:257. The inventory's claim that none of the 11 is named in scripts/ is wrong for this one. It belongs in the same group as the six 'review' build dirs: 9 audit scripts under FormalRV/Examples and one in scripts/ default to it (binaries dated 09-17, stale against lib/). Re-point callers first.",
-  "inventory": "ocaml-compiler",
-  "date": "2026-10-02"
- },
- {
-  "paths": "compiler/_build_call_scope",
-  "action": "delete",
-  "kind": "",
-  "evidence": "",
-  "confidence": "",
-  "verdict": "refuted-in-use",
-  "references": "scripts/vm_audits/audit_local_system_resources.py:27 (--build-dir default '_build_call_scope', then reads compiler/<dir>/default/*.exe at line 30); FormalRV/Examples/LocalGadgetScaling/README.md:178. Script reads prebuilt executables from this directory by default; deleting makes it fail until rebuilt or re-pointed. Move to the 'review' group.",
-  "inventory": "ocaml-compiler",
-  "date": "2026-10-02"
- },
- {
-  "paths": "compiler/_build_causal_schedule",
-  "action": "delete",
-  "kind": "",
-  "evidence": "",
-  "confidence": "",
-  "verdict": "refuted-in-use",
-  "references": "ftq_vm/audit_compiled_maintenance.py:108 and :116 (dune exec --build-dir _build_causal_schedule ./test/explicit_maintenance.exe and ./test/compiled_renaming.exe). dune would recreate it on the next run (a full private rebuild), so deletion is recoverable, but it is a live default of a VM audit script, not unreferenced. Re-point to the shared _build or an env var first.",
   "inventory": "ocaml-compiler",
   "date": "2026-10-02"
  },
@@ -2084,28 +1545,6 @@
   "confidence": "",
   "verdict": "needs-owner",
   "references": "No reference from scripts, ftq_vm, compiler/{lib,bin,test}, or FormalRV *.lean/*.py; docs name only the recent gidney-install-check, gidney-regen-20260928, gidney-framing-20260929. Older than 3 days and unreferenced, but they are the private drafts of the Gidney2025 lane, which formalrv-0e owns in flight (the Audit/Gidney2025 install is recorded as 'not committed'). Ask 0e before deleting; do not treat as unowned.",
-  "inventory": "ocaml-compiler",
-  "date": "2026-10-02"
- },
- {
-  "paths": "compiler/_scratch/<remaining ~175 directories of the 214 set (m3-*, m4-*, m5-*, passes-*, scoped-*, ge_*_trial, ge2021-*-2026092x, port, port2, rot, record-input, colored_canon, noise-*, d4-*, d5-release, ...)>",
-  "action": "delete",
-  "kind": "",
-  "evidence": "",
-  "confidence": "",
-  "verdict": "confirmed-safe",
-  "references": "Full metadata walk of all 260 scratch directories: of the 214 with directory mtime before 09-29 only resource-review, clock, ge2021-ekera-a2-20260928 and paperpoint-port contain a file from 09-29 or later. No junction or symlink at depth <= 4 (deleting cannot escape the directory). grep for '_scratch' in scripts, ftq_vm, .github, compiler/{lib,bin,test,examples}, FormalRV (*.lean,*.py,*.ps1): the only directory names read are resource-review, nat_poly, expr_sizes, ge_synthesis_deps, cliffordt, review-certificates, system-reader-review, three_paper_pipeline, transfer_actual_codes, qopt, g25-generalize-20261001 and four not-yet-existing output dirs. Markdown: FormalRV/Compile/D5_RELEASE.md:52-237 links about 30 logs under d5-release/; COMPLETION_PLAN.md:307 cites d4-workflow/results.json. Safe for readers. Remaining risk is not a reference but rollback: ge2021-layout/runway/paperpoint switch directories hold undo tools for installs that memory records as applied yet uncommitted. Recommend deleting .lake mirrors, oleans, logs and binaries inside them first (the bulk of the 160 GB) and keeping the small tools/undo scripts until the corresponding work is committed. Content was not inspected for unported proofs.",
-  "inventory": "ocaml-compiler",
-  "date": "2026-10-02"
- },
- {
-  "paths": "compiler/_scratch/<37 directories modified 09-29..10-02> (stage-design, cainxu-sys-20260926, parity_lean, passes-switch-20261002, sysc, ...)",
-  "action": "review",
-  "kind": "",
-  "evidence": "",
-  "confidence": "",
-  "verdict": "needs-owner",
-  "references": "docs references: stage-design x10, parity_lean x7, vm_bigint x5, port_final x5, gidney-install-check x5, sysc x4, qopt x3, onezone_parity x3 (docs/design, docs/maintenance). docs/maintenance/CONSOLIDATION_2026-09-29.md:127 and :151 say sysc was deleted; it exists with 35 files written 10-02 10:41-10:52 (in use right now). The inventory missed one directory: compiler/_scratch/p2b-20261002 (P2b.lean plus an olean folder, created 10-02 11:01-11:05, i.e. during this inventory). Total recent directories is 46 (7 owned by 0e, g25-sys-20261001, 37 listed, plus p2b).",
   "inventory": "ocaml-compiler",
   "date": "2026-10-02"
  },
@@ -2258,8 +1697,8 @@
   "kind": "",
   "evidence": "",
   "confidence": "",
-  "verdict": "confirmed-safe",
-  "references": "Missing imports re-verified for every file against modules.tsv and disk (FormalRV.Codegen.*, System.Compile.*, System.Examples.AdderSystem, System.Params.HardwareCatalog, Core.GateQASM, PPM.CircuitToPPMInterface, PPM.PPMToQASM, Shor.CFS.*, Shor.Program.{GE2021Paper,GE2021IdealQFT,GE2021QCLA,Gidney2025Paper}, Arithmetic.SQIRModMult.Defs, Resource.SysCallCount). No CI step, no lakefile entry, no compiler/{lib,bin,test} reference, no subprocess call. Remaining mentions are prose only: README.md:184 (EmitQASM), FormalRV/Shor/Program/QCLA.lean:845 (docstring), ftq_vm/README.md, ftq_vm/backend/tests/test_{device_program,error_corpus,qec_compiled,resource_counts}.py docstrings, ftq_vm/backend/crosscheck_ge2021_ppm.py:84 (error-message hint), scripts/coherent_*_qiskit_validation.py comments, scripts/checks/system_ledger.tsv, FormalRV/Shor/Program/NOTE_*.md and PROGRAM_*_EXACT.txt, FormalRV/Shor/CFS/*.md. All tracked in git and old (06-22 to 08-29), so recoverable. Deleting them leaves the legacy backend .dp/.json corpus, scripts/coherent_*_qiskit_validation.py and the PROGRAM_*_EXACT.txt provenance lines with no regenerating source; retire or annotate those in the same change. Do not edit QCLA.lean just to fix the docstring (root-build module, forces a rebuild).",
+  "verdict": "needs-owner",
+  "references": "Missing imports re-verified for every file against modules.tsv and disk (FormalRV.Codegen.*, System.Compile.*, System.Examples.AdderSystem, System.Params.HardwareCatalog, Core.GateQASM, PPM.CircuitToPPMInterface, PPM.PPMToQASM, Shor.CFS.*, Shor.Program.{GE2021Paper,GE2021IdealQFT,GE2021QCLA,Gidney2025Paper}, Arithmetic.SQIRModMult.Defs, Resource.SysCallCount). No CI step, no lakefile entry, no compiler/{lib,bin,test} reference, no subprocess call. Remaining mentions are prose only: README.md:184 (EmitQASM), FormalRV/Shor/Program/QCLA.lean:845 (docstring), ftq_vm/README.md, ftq_vm/backend/tests/test_{device_program,error_corpus,qec_compiled,resource_counts}.py docstrings, ftq_vm/backend/crosscheck_ge2021_ppm.py:84 (error-message hint), scripts/coherent_*_qiskit_validation.py comments, scripts/checks/system_ledger.tsv, FormalRV/Shor/Program/NOTE_*.md and PROGRAM_*_EXACT.txt, FormalRV/Shor/CFS/*.md. All tracked in git and old (06-22 to 08-29), so recoverable. Deleting them leaves the legacy backend .dp/.json corpus, scripts/coherent_*_qiskit_validation.py and the PROGRAM_*_EXACT.txt provenance lines with no regenerating source; retire or annotate those in the same change. Do not edit QCLA.lean just to fix the docstring (root-build module, forces a rebuild). Re-checked 2026-10-05: ftq_vm/backend/tests/test_{error_corpus,device_program,qec_compiled,resource_counts}.py, ftq_vm/README.md, FormalRV/System/README.md and FormalRV/Shor/CFS/*.md name these scripts as the generators of checked-in fixtures. The scripts cannot run (missing imports), so the fixtures cannot be regenerated; the owner of those tests decides between porting and retiring both.",
   "inventory": "vm-scripts-ci",
   "date": "2026-10-02"
  },
@@ -2275,46 +1714,13 @@
   "date": "2026-10-02"
  },
  {
-  "paths": "scripts/ge_probe_{8c,larunway,larwat,modexp,modexp2,top,unlook,unlook2,unlook3}.lean, scripts/ProbeCosetPrepFix.lean, scripts/ProbeCxFresh.lean",
+  "paths": "scripts/probes/ge_probe_top.lean",
   "action": "delete",
-  "kind": "",
-  "evidence": "",
-  "confidence": "",
-  "verdict": "confirmed-safe",
-  "references": "All import the missing FormalRV.QParamSpec.Corpus.Rail. Only two prose mentions: FormalRV/Audit/GidneyEkera2021/Resource/Logical/Gadgets/Program.lean:58 (docstring citing ge_probe_top's sweep) and FormalRV/Audit/GidneyEkera2021/Semantic/Reports/GE2021_CLOSE_PLAN.md (ge_probe_8c). No CI, compiler, ftq_vm or script reference. Tracked. The 10-01 mtimes are the mechanical prefix-strip rewrite (git diff 2-4 lines of renamed file names). Leave the Program.lean docstring alone; editing it rebuilds a GE2021 audit module.",
-  "inventory": "vm-scripts-ci",
-  "date": "2026-10-02"
- },
- {
-  "paths": "scripts/ppm_restructure.py",
-  "action": "delete",
-  "kind": "",
-  "evidence": "",
-  "confidence": "",
-  "verdict": "done",
-  "references": "DONE 2026-10-02 by formalrv-83 (see docs/maintenance/REPO_CLEANUP_PLAN_2026-10-02.md, status). Zero hits in every searched group. Tracked, mtime 06-22.",
-  "inventory": "vm-scripts-ci",
-  "date": "2026-10-02"
- },
- {
-  "paths": "47 zero-reference probes: scripts/{CensusZY,ProbeAdmAx,ProbeAuditPapers,ProbeBandControls,ProbeBandRegression,ProbeCainXuDefs,ProbeCainXuDraper,ProbeCxAdmRfl,ProbeCxAdmissiblePrice,ProbeCxAxis2,ProbeCxAxis2After,ProbeCxCompute,ProbeCxInPlace,ProbeCxLadderDefines,ProbeCxLadderIndices,ProbeCxMulLow,ProbeCxQppmBind,ProbeCxTop,ProbeCxTopAdm,ProbeExercisesParse,ProbeGE2021Slots,ProbeGEIQFT,ProbeGradQft,ProbeGradRot,ProbeMeasFrameDemo,ProbeNodes,ProbeOopColumns,ProbeOopReq,ProbePPMColumn,ProbePaperArtifactsParse,ProbePaperParses,ProbeQppmBind,ProbeQppmCensus,ProbeRecordLayout,ProbeRefuteCxAxes,ProbeStabDecl,ProbeVentAim,ProbeZY,RefuteCxCols,RefuteCxFuel,VerifyPlanNames,_DumpSysSpec,_ProbeSchedule,_SweepCaps,_WhereTime,ge_probe_topcost,ge_probe_topres}.lean",
-  "action": "archive",
-  "kind": "",
-  "evidence": "",
-  "confidence": "",
-  "verdict": "confirmed-safe",
-  "references": "Zero hits for each stem (word-bounded) in .github, scripts, ftq_vm, compiler/{lib,bin,test,examples}, docs, notes, root files and all FormalRV text files. All tracked. Stale read paths confirmed: FormalRV/System/Exercises (the four _*.lean, ProbePaperArtifactsParse), FormalRV/QEC/Examples and QEC/Exercises (ProbePPMColumn, ProbeStabDecl, ProbeExercisesParse), FormalRV/PPM/Examples/DJ.qppm (ProbeAuditPapers, ProbeQppmBind, ProbeQppmCensus), FormalRV/QParamSpec/Corpus/** (ProbeBandRegression 15 of 34 paths missing, ProbePaperParses). Since they are tracked and unreferenced, plain deletion is as safe as archiving and simpler. The 10-01/10-02 mtimes are the mechanical rename/readText rewrite (checked by git diff on 20 of them), not edits by an owner. ProbeGradQft/ProbeGradRot/ProbeVentAim/ProbeRecordLayout/CensusZY read the Gidney2025 program (owner formalrv-0e): inform, they import or read it only.",
-  "inventory": "vm-scripts-ci",
-  "date": "2026-10-02"
- },
- {
-  "paths": "22 probes cited from Lean docstrings: scripts/probes/{MeasureRotMergeSoundness,ProbeCainXuBodies,ProbeCainXuCarry,ProbeCainXuDraperGap,ProbeCainXuLeaves,ProbeCainXuMul,ProbeCainXuNewCols,ProbeCainXuResource,ProbeCainXuSemantics,ProbeCallInlining,ProbeCxAdmissiblePoint,ProbeCxLayoutFail,ProbeCxProgramReach,ProbeCxRunway,ProbeCxRunwayPeels,ProbeCxTopDivergence,ProbeGadgetRegisterArgs,ProbeGidneyResource,ProbeRegistryBasis,ProbeRegistryK,ProbeSmallShapes,_ProbeBounds}.lean",
-  "action": "archive",
   "kind": "",
   "evidence": "",
   "confidence": "",
   "verdict": "refuted-in-use",
-  "references": "Cited by path as the measurement behind a claim in root-build modules: FormalRV/Audit/CainXu2026/Resource/Logical/Gadgets/{Bindings.lean:57, Composites.lean:107,330, Leaves.lean:161,433,515,685,693,764, Loops.lean:61,2202,2631, Program.lean}; FormalRV/QParamQEC/File.lean:566,1303,1472,2741,3213 plus CodeRegistry.lean and Parser.lean (ProbeRegistryK); FormalRV/QParamPPM/RotMerge.lean:80 and FormalRV/Descent/CoherentPPM.lean:566 (MeasureRotMergeSoundness); FormalRV/QParamSpecPPM/SourceSpecs.lean (ProbeCallInlining, ProbeSmallShapes); FormalRV/QParamSpecSys/Schedule.lean:713 (_ProbeBounds); FormalRV/Audit/Gidney2025/Resource/Logical/{Gadgets/Bindings,Gadgets/Leaves,Summary/ResourceProof}.lean (ProbeGidneyResource, owner formalrv-0e). Not executable dependencies, but they are the stated evidence for 'measured, not guessed' claims in audit proofs. Moving them makes about 40 path citations dangle, and fixing the citations edits root-build Lean files (File.lean, the CainXu Loops/Leaves monoliths), which invalidates their oleans and everything downstream. Keep in place, or move only with a redirect note and no Lean edits. Several read paths that no longer exist (ProbeGadgetRegisterArgs: FormalRV/QEC/Examples/*.qec; MeasureRotMergeSoundness: 5 of 9 Corpus paths), so they no longer reproduce the cited numbers; that is a finding for the owners, not a reason to move.",
+  "references": "All import the missing FormalRV.QParamSpec.Corpus.Rail. Only two prose mentions: FormalRV/Audit/GidneyEkera2021/Resource/Logical/Gadgets/Program.lean:58 (docstring citing ge_probe_top's sweep) and FormalRV/Audit/GidneyEkera2021/Semantic/Reports/GE2021_CLOSE_PLAN.md (ge_probe_8c). No CI, compiler, ftq_vm or script reference. Tracked. The 10-01 mtimes are the mechanical prefix-strip rewrite (git diff 2-4 lines of renamed file names). Leave the Program.lean docstring alone; editing it rebuilds a GE2021 audit module. Re-checked 2026-10-05: cited by the docstring of FormalRV/Audit/GidneyEkera2021/Resource/Logical/Gadgets/Program.lean as the sweep behind a claim; stays with the other cited probes.",
   "inventory": "vm-scripts-ci",
   "date": "2026-10-02"
  },
@@ -2363,17 +1769,6 @@
   "date": "2026-10-02"
  },
  {
-  "paths": "compiler/_build_{colored_check,parity,sysp,unify,streaming_continuation,transfer_continuation,transfer_retained}/",
-  "action": "untrack-ignore",
-  "kind": "",
-  "evidence": "",
-  "confidence": "",
-  "verdict": "done",
-  "references": "DONE 2026-10-02 by formalrv-83 (see docs/maintenance/REPO_CLEANUP_PLAN_2026-10-02.md, status). No hit for any of these seven names in scripts, ftq_vm, compiler/{lib,bin,test,examples}, docs, notes or FormalRV text files. Already ignored (.gitignore:64 /compiler/_build_*/), none tracked. Last build log: colored_check 09-25, parity 09-26, sysp 09-28, unify 09-21, the three *_continuation/retained 09-19. Each has a .lock file. About 8.5 GB together (sysp 1.9, unify 1.7, parity 1.7, colored_check 1.5). compiler/_scratch (4,570 entries) was not searched, and session scripts there may call exes from these directories by path. Ask before removing; the three 09-19 ones are the lowest risk.",
-  "inventory": "vm-scripts-ci",
-  "date": "2026-10-02"
- },
- {
   "paths": "compiler/_build_g25/, compiler/_build_a4/",
   "action": "untrack-ignore",
   "kind": "",
@@ -2393,32 +1788,6 @@
   "verdict": "refuted-in-use",
   "references": "compiler/test/test_generation_cli.py (_build_resource_continuation); compiler/test/test_external_codes_cli.py, ftq_vm/test_borrowed_maintenance.py, ftq_vm/test_recursive_bounds.py (_build_three_paper_pipeline); compiler/test/test_qec_sys_preflight.py, scripts/tests/test_ge2021_workspace.py (_build_three_paper_preflight); scripts/drivers/CheckSystemResources.ps1, ftq_vm/test_qec_text_cli.py (_build_resource_review); scripts/vm_audits/audit_cainxu_code_blocks.py, audit_ge2021_data_capacity.py, check_paper_generation.py (_build_resource_audit_fast); scripts/vm_audits/audit_local_system_resources.py (_build_call_scope); ftq_vm/audit_compiled_maintenance.py (_build_causal_schedule); scripts/vm_audits/audit_ge2021_qec_input.py and FormalRV/Examples/{AncillaPreparation,DecodeResponse,GE2021Masked}/audit.py (_build_guard_schedule, 16 files); scripts/tests/test_system_contract_input.py (_build_system_contracts); FormalRV/Compile/*.md (_build_m5_return). The inventory found 8 named directories; the count is 12 once compiler/test and FormalRV/Examples tools are searched (adds m5_return, resource_continuation, a4, and confirms the rest). They are already ignored and untracked, so the action is a no-op in git; removing them from disk breaks the tests and audits above until a dune rebuild. The real duplication is ten stale copies of the compiler binaries with different ages; the fix is to point those tests at compiler/_build, not to delete first.",
   "inventory": "vm-scripts-ci",
-  "date": "2026-10-02"
- },
- {
-  "paths": "FormalRV/Compile/*_CHECKPOINT.md (30 files)",
-  "action": "archive",
-  "kind": "history-doc",
-  "evidence": "FormalRV/Compile/README.md itself says 'Old checkpoint documents may describe retired APIs.' 16 of the 30 were last touched 09-17 to 09-19. The README links 9 of them as 'useful current boundaries'; those links must be rewritten on the move. No code file references any of them.",
-  "confidence": "high",
-  "files": 30,
-  "lines": 2900,
-  "verdict": "needs-owner",
-  "references": "Code search empty: grep `_CHECKPOINT\\.md|COMPLETION_HISTORY|REVIEW_HANDOFF|PROGRESS_AUDIT_2026|PROOF_PRUNING` over *.lean/*.ml/*.py/*.ps1/*.yml/*.toml/*.sh/dune in FormalRV, scripts, ftq_vm, .github, compiler/{lib,bin,test}, lakefile.toml, FormalRV.lean -> no hits. Markdown referrers: FormalRV/Compile/README.md:61-68 (9 checkpoint links: CODE_SELECTION, FORMAL_SCOPE, MEASUREMENT_MANIFEST, EMITTED_EXTRACTION, EXTRACTION_DECODER, MAGIC_RESOURCE_CONNECTION, CALL_SUMMARY, WHOLE_PROGRAM_ALLOCATION, CORPUS_RELEASE); FormalRV/Examples/SignedExtraction/README.md:24 (EXTRACTION_DECODER_CHECKPOINT.md, missed by the inventory). No code dependency, so the move is mechanically safe. Not 'confirmed-safe' because (a) 8 of the 31 carry mtime 2026-10-01 18:49 (CALL_SUMMARY, CANONICAL_CONTRACT, COMPACT_ARTIFACT, CORPUS_RELEASE, FORMAL_SCOPE, MEASUREMENT_MANIFEST, NATIVE_ARTIFACT, RESOURCE_CONSTRUCTION); the identical timestamp across 20 Compile .md files indicates a bulk rewrite (scripts/rewriters/strip_name_prefixes.py rewrites .md), not authored edits, but that is inferred; (b) the README names 9 of them as 'useful current boundaries', so those 9 are current docs by the lane's own statement, not history. Only 1 of the Compile .md files is git-tracked, so a move loses nothing in git but also has no git history to fall back on. Suggest: archive the 22 not linked from README; M5 lane decides the 9 linked ones.",
-  "inventory": "docs-knowledge",
-  "date": "2026-10-02"
- },
- {
-  "paths": "FormalRV/Compile/COMPLETION_HISTORY_2026_09_17.md, FormalRV/Compile/COMPLETION_HISTORY_2026_09_19_BEFORE_AUDIT.md, FormalRV/Compile/COMPLETION_HISTORY_2026_09_19_BEFORE_FINITE_ROADMAP.md, FormalRV/Compile/REVIEW_HANDOFF.md, FormalRV/Compile/PROGRESS_AUDIT_2026_09_19.md, FormalRV/Compile/PROOF_PRUNING_2026_09_19.md",
-  "action": "archive",
-  "kind": "history-doc",
-  "evidence": "COMPLETION_PLAN.md states it 'supersedes the previous R1-R4 task order' and that the previous plan is 'preserved in the pre-roadmap archive'. These are explicitly archives (7,748 + 571 + 150 lines) sitting in a source folder with 838 .lean files. PROOF_PRUNING is linked from the README as a deletion record, so keep it reachable in the archive.",
-  "confidence": "high",
-  "files": 6,
-  "lines": 9890,
-  "verdict": "unchecked",
-  "references": "",
-  "inventory": "docs-knowledge",
   "date": "2026-10-02"
  },
  {
@@ -2474,19 +1843,6 @@
   "date": "2026-10-02"
  },
  {
-  "paths": "docs/GE2021_PROGRAM.md, docs/GE2021_PROGRAM.pp.txt, docs/QEC_PROGRAM.pp.txt",
-  "action": "review",
-  "kind": "generated",
-  "evidence": "Generated in July 2026 by scripts/emitters/print_ge2021.lean, scripts/generators/assemble_ge2021_doc.py and scripts/emitters/print_qec_program.lean from the old Lean AST object (Shor/Program/GE2021Paper.lean), not from the authored GE2021.prog stage folder that the audit now uses. If the generators are retired with the old program object, delete these with them; otherwise move to docs/generated/.",
-  "confidence": "medium",
-  "files": 3,
-  "lines": 1100,
-  "verdict": "confirmed-safe",
-  "references": "Only scripts/generators/assemble_ge2021_doc.py:1-21 and scripts/emitters/print_ge2021.lean:10,323 and the doc itself. scripts/emitters/print_ge2021.lean:58 imports FormalRV.Shor.Program.GE2021Paper, and FormalRV/Shor/Program/GE2021Paper.lean does not exist. No hits in .github, ftq_vm, compiler/{lib,bin,test}, README.md, AGENTS.md, claims.yaml, FormalRV/**/*.lean or *.md. Stronger than the inventory states: the generator cannot elaborate, so these two files are orphaned output of a retired program object (mtime 07-28) and cannot be regenerated. Delete together with scripts/emitters/print_ge2021.lean and scripts/generators/assemble_ge2021_doc.py. Check git-tracked status before deleting (129 files under docs/ are tracked).",
-  "inventory": "docs-knowledge",
-  "date": "2026-10-02"
- },
- {
   "paths": "FormalRV/Audit/DesignReview_2026_09_04/** (167 md, 39 json, 5 py, 1 lean)",
   "action": "archive",
   "kind": "history-doc",
@@ -2496,19 +1852,6 @@
   "lines": null,
   "verdict": "needs-owner",
   "references": "Lean docstring mentions only (not path reads): FormalRV/Audit/Gidney2025/Semantic/Loops/Loop4/Locality/HoareLoop4StepLabels.lean:20; FormalRV/Audit/Semantic/Shared/Composition/Hoare.lean:318 ('Current proof boundaries are recorded in DesignReview_2026_09_04/CoherentVent_2026_09_09.md'). No hits in scripts, compiler/{lib,bin,test}, ftq_vm, .github, lakefile.toml. Markdown referrers (12): FormalRV/Audit/README.md:80; Gidney2025/Semantic/Reports/CONTRACT_CHAIN_GAP_MAP.md and its _HISTORY; GidneyEkera2021/Semantic/Reports/{AGENT_PROMPT_2026_09_24,GE2021_FAITHFULNESS_GAP_MAP,PreviousOverview}.md; Audit/Semantic/Reports/{CHAIN_STATUS_PAPERS,CHAIN_STATUS_PAPERS_HISTORY_2026_09_09,HANDOFF_CHAIN_PAPER_LANES}.md; FormalRV/QParamSpec/Hoare/README.md; FormalRV/QParamSpec/QParam/GRAMMAR.md; FormalRV/Shor/EkeraHastad/README.md. The folder is not dead: 97 of its files have mtime 10-01/10-02 (30 + 67), and 29 files are git-tracked. Even if most of that is the bulk prefix rewrite, current ledgers (CHAIN_STATUS_PAPERS.md, GE2021_FAITHFULNESS_GAP_MAP.md, CONTRACT_CHAIN_GAP_MAP.md) cite it as the record of proof boundaries. Inventory undercounts non-md content: 41 json, 7 py (5 in DesignReview + reproduce.py, verify_fixes.py in ExamplePipelineReview), 2 txt, 1 lean, plus a __pycache__ with .pyc. scripts/check_audit_layout.py does not list allowed top-level Audit folders (it iterates only the 8 named papers), so the move does not trip it. Moving the .lean (LogicalWidthFixtureEmit.lean) changes its module path; it is outside the root build.",
-  "inventory": "docs-knowledge",
-  "date": "2026-10-02"
- },
- {
-  "paths": "FormalRV/Audit/CompilationApproximation_2026_09_05/*.md (63) and its *Evidence/ folders",
-  "action": "review",
-  "kind": "history-doc",
-  "evidence": "The folder's 760 Lean modules (55,112 lines) are all outside the root build and only 1 is tracked. The docs include 6 HANDOFF_* files (HANDOFF_ShorQppm.md alone is 4,368 lines), NEXT_SESSION.md and PROGRESS.md (1,921). Not a delete: compiler/test/quantum_emission.ml, scripts/lean_checks/CheckReverseArtifact.lean and scripts/rewriters/strip_name_prefixes.py reference the directory. The docs should follow whatever the Audit-area inventory decides for the Lean modules.",
-  "confidence": "low",
-  "files": 63,
-  "lines": 15000,
-  "verdict": "refuted-in-use",
-  "references": "compiler/test/quantum_emission.ml:103 reads Audit/CompilationApproximation_2026_09_05/ScopedInheritedRz.prog (an OCaml test input); scripts/lean_checks/CheckReverseArtifact.lean:21 reads FormalRV/Audit/CompilationApproximation_2026_09_05/ex-grover-before-reverse.txt by path; scripts/rewriters/strip_name_prefixes.py:149 names CensusSourceClauseRetention.lean; FormalRV/Audit/README.md:79 links the folder. The directory name is a hardcoded path in a dune test and a Lean script, so it cannot be renamed or moved without editing both. The .md files have no code readers, but they must follow the Lean modules' decision. Inventory's 'review' stands; do not treat as archive.",
   "inventory": "docs-knowledge",
   "date": "2026-10-02"
  },
@@ -2587,17 +1930,6 @@
   "lines": null,
   "verdict": "unchecked",
   "references": "",
-  "inventory": "docs-knowledge",
-  "date": "2026-10-02"
- },
- {
-  "paths": "FormalRV/Compile/COMPLETION_HISTORY_2026_09_17.md, COMPLETION_HISTORY_2026_09_19_BEFORE_AUDIT.md, COMPLETION_HISTORY_2026_09_19_BEFORE_FINITE_ROADMAP.md, REVIEW_HANDOFF.md, PROGRESS_AUDIT_2026_09_19.md, PROOF_PRUNING_2026_09_19.md",
-  "action": "archive",
-  "kind": "",
-  "evidence": "",
-  "confidence": "",
-  "verdict": "confirmed-safe",
-  "references": "Same code grep as above: empty. Markdown referrers only: FormalRV/Compile/COMPLETION_PLAN.md:5 links COMPLETION_HISTORY_2026_09_19_BEFORE_FINITE_ROADMAP.md; README links PROOF_PRUNING. COMPLETION_HISTORY_2026_09_19_BEFORE_AUDIT.md:225 links PASS_ARCHITECTURE.md relatively (breaks on move unless rewritten). mtime 10-01 18:49 on 5 of 6 is the bulk prefix-strip rewrite (same minute as 20 other files), not authorship. COMPLETION_HISTORY_2026_09_17.md is 597 KB; REVIEW_HANDOFF.md 93 KB. Safe to move if the two inbound links (COMPLETION_PLAN.md:5, README) and the outbound relative link to PASS_ARCHITECTURE.md are fixed. Untracked in git: move, do not delete.",
   "inventory": "docs-knowledge",
   "date": "2026-10-02"
  },
@@ -2717,8 +2049,8 @@
   "kind": "",
   "evidence": "",
   "confidence": "",
-  "verdict": "confirmed-safe",
-  "references": "HANDOFF_GIDNEY2025.md: no referrer in *.lean/*.ml/*.py/*.yml/*.md under FormalRV, scripts, compiler/{lib,bin,test}, ftq_vm, .github, docs. MERGE_PLAN.md: only FormalRV/Shor/Program/{GIDNEY_PROGRAMS,LANGUAGE_RECONCILIATION}.md. INPLACE_DISCHARGE_PLAN.md: only FormalRV/Shor/GidneyInPlace/README.md. mtimes 07-26, 07-25, 06-22. Safe to archive (move, with the three Markdown links updated). HANDOFF_GIDNEY2025 describes the pre-.prog Lean-AST program and is not in formalrv-0e's declared area (that is FormalRV/Audit/Gidney2025/**).",
+  "verdict": "refuted-in-use",
+  "references": "HANDOFF_GIDNEY2025.md: no referrer in *.lean/*.ml/*.py/*.yml/*.md under FormalRV, scripts, compiler/{lib,bin,test}, ftq_vm, .github, docs. MERGE_PLAN.md: only FormalRV/Shor/Program/{GIDNEY_PROGRAMS,LANGUAGE_RECONCILIATION}.md. INPLACE_DISCHARGE_PLAN.md: only FormalRV/Shor/GidneyInPlace/README.md. mtimes 07-26, 07-25, 06-22. Safe to archive (move, with the three Markdown links updated). HANDOFF_GIDNEY2025 describes the pre-.prog Lean-AST program and is not in formalrv-0e's declared area (that is FormalRV/Audit/Gidney2025/**). Re-checked 2026-10-05: linked from Shor/GidneyInPlace/README.md, Shor/Program/GIDNEY_PROGRAMS.md and LANGUAGE_RECONCILIATION.md. Not archived.",
   "inventory": "docs-knowledge",
   "date": "2026-10-02"
  },
@@ -2756,32 +2088,6 @@
   "date": "2026-10-02"
  },
  {
-  "paths": "FormalRV/_probe_g25prog.lean",
-  "action": "review",
-  "kind": "scratch",
-  "evidence": "41-line probe at the FormalRV/ root dated 2026-09-19, imports Audit.Gidney2025.Resource.Logical.Gadgets.Program; not in the root build, 0 importers. It is git-tracked and modified. AGENTS.md forbids probe files in production folders. In formalrv-0e's Gidney2025 lane, so confirm with that owner.",
-  "confidence": "medium",
-  "files": 1,
-  "lines": 41,
-  "verdict": "needs-owner",
-  "references": "Lean: graph.json importers = none; in_root_build=0. Searches for '_probe_g25prog' all empty: compiler/{bin,lib,test,examples}, compiler/*.md, scripts/, ftq_vm/, .github/workflows, docs/, README.md, AGENTS.md, lakefile.toml, FormalRV.lean, FormalRV/**/*.lean and *.md. Its one import, FormalRV/Audit/Gidney2025/Resource/Logical/Gadgets/Program.lean, still exists. Nothing live uses it, and its mtime is 2026-09-19 (not recent). But it is git-tracked with uncommitted modifications (git status ' M', last commit d76de297) and it sits in formalrv-0e's Gidney2025 lane, so the delete needs that owner's word. It is also the 31st core->Audit import edge (the inventory counted 30 by excluding it). Namespace G25Probe, 1,018 bytes.",
-  "inventory": "build-cost",
-  "date": "2026-10-02"
- },
- {
-  "paths": "FormalRV/Audit/CompilationApproximation_2026_09_05/**",
-  "action": "review",
-  "kind": "legacy",
-  "evidence": "760 modules / 55,112 lines, none in the root build, 95 with no importer at all, only 1 git-tracked; a dated review folder under Audit that AGENTS.md says should hold only paper audits. Largest single block of non-root Lean. Still has files modified 10-02, so someone touches it.",
-  "confidence": "low",
-  "files": 760,
-  "lines": 55112,
-  "verdict": "refuted-in-use",
-  "references": "compiler/test/quantum_emission.ml:103 loads Audit/CompilationApproximation_2026_09_05/ScopedInheritedRz.prog (test registered at compiler/test/dune:224, so `dune test` in ocaml_compiler_ci.yml reads it); scripts/lean_checks/CheckReverseArtifact.lean:21 reads .../ex-grover-before-reverse.txt; scripts/rewriters/strip_name_prefixes.py:149 names CensusSourceClauseRetention.lean; docs/maintenance/PROG_TO_QPPM_HANDOFF_2026-10-02.md:131 and docs/maintenance/GIDNEY2025_CLOSURE_2026-09-30.md:142,146 cite GeneratedConstPrepCorpus and GidneyQftStagePacket as current; docs/design/SYMBOLIC_ARITHMETIC_PLAN.md:600,671,682,1045,1083,1090. Lean importers from outside the folder: 0 (graph.json). Not deletable as a block. 49 modules have mtime 10-01/10-02 (11 on 10-02: ConstPrepData, GidneyQftStagePacket, GidneyReadout{Data,Rows,Specs}, PowerProductData, PrintedMeasurementData, ProbeSavedScoping, RetainedFrameData, ShorClauseTransfer, ShorLegacyResources), so an agent is working in it now. The folder also holds 234 JSON files (28.6 MB), 63 .md, 9 .py, a __pycache__, .exit/.exitcode files, and at least one .prog fixture, which AGENTS.md says do not belong under Audit. It is the main consumer of the non-root FormalRV/QParamSpecPPM modules (478 import edges), so those two decisions must be taken together. scripts/check_audit_layout.py does not check this folder (PAPERS list excludes it). One file is git-tracked: CallCapture.lean.",
-  "inventory": "build-cost",
-  "date": "2026-10-02"
- },
- {
   "paths": "FormalRV/Examples/CompilerExport/*.lean (the 118 root-only leaves and the 84 non-root modules)",
   "action": "review",
   "kind": "generated",
@@ -2808,10 +2114,10 @@
   "date": "2026-10-02"
  },
  {
-  "paths": "30 import edges: FormalRV/QParamSpec.lean, FormalRV/QParamSpec/{CostCallLoop,CostSelfRec,Placement,QParamBridge,QParamCompose,QParamLayering}.lean, FormalRV/QParamSpec/Basis/{IQFTUniform,MixedEventDistance,PopcountCostBasis,Rail,ReadoutRecordFrame,RecordStateValidity}.lean, FormalRV/QParamSpec/Hoare/{FiniteFamilyWriter,MeasuredRange,MeasuredUncompute,ResetFrame}.lean, FormalRV/QParamSpecPPM/RzDictionary.lean, FormalRV/Arithmetic/Corpus/CorpusArith{Cuccaro,Resource,ResourceB,ResourceMeasParam,ResourceModAdd,ResourceSmall}.lean",
+  "paths": "FormalRV/QParamSpec.lean, FormalRV/QParamSpec/**",
   "action": "review",
   "kind": "other",
-  "evidence": "These 24 modules are the only core-layer modules importing Examples/Audit. Not dead code: a layering defect. Either the imported example modules are general (then move them under QParamSpec, keeping namespaces per AGENTS.md) or the importing lemma is example-specific (then move it to Examples). Fixing them removes 28 Examples/Audit modules (40,187 lines) from the core closure and unblocks a core-only target.",
+  "evidence": "30 import edges: FormalRV/QParamSpec.lean, FormalRV/QParamSpec/{CostCallLoop,CostSelfRec,Placement,QParamBridge,QParamCompose,QParamLayering}.lean, FormalRV/QParamSpec/Basis/{IQFTUniform,MixedEventDistance,PopcountCostBasis,Rail,ReadoutRecordFrame,RecordStateValidity}.lean, FormalRV/QParamSpec/Hoare/{FiniteFamilyWriter,MeasuredRange,MeasuredUncompute,ResetFrame}.lean, FormalRV/QParamSpecPPM/RzDictionary.lean, FormalRV/Arithmetic/Corpus/CorpusArith{Cuccaro,Resource,ResourceB,ResourceMeasParam,ResourceModAdd,ResourceSmall}.lean. These 24 modules are the only core-layer modules importing Examples/Audit. Not dead code: a layering defect. Either the imported example modules are general (then move them under QParamSpec, keeping namespaces per AGENTS.md) or the importing lemma is example-specific (then move it to Examples). Fixing them removes 28 Examples/Audit modules (40,187 lines) from the core closure and unblocks a core-only target.",
   "confidence": "high",
   "files": 24,
   "lines": null,
@@ -2834,23 +2140,10 @@
   "date": "2026-10-02"
  },
  {
-  "paths": "FormalRV/QParamSpecSys/*.lean (398 non-root), FormalRV/QParamSpecPPM/*.lean (307 non-root), FormalRV/Compile/*.lean (133 non-root)",
-  "action": "review",
-  "kind": "dead-module",
-  "evidence": "Flat core folders where most files are outside the root build: QParamSpecSys 398 of 502 modules (37,719 lines, 29 with no importer), QParamSpecPPM 307 of 455 (30,961 lines, 13 with no importer), Compile 133 of 838 flat (15,311 lines, 5 with no importer). All untracked, dated 09-05..10-01. CI does build some by name (QParamSpecSys.MachineUnitsTests, NamedResourceSpecTests, ResourceReflection, PoolRealization, ResourceCertificateCommand, AuthoredResourceSpec; `lake env lean` on Pins, Laws, BoundsProofs), so each needs a per-file check by the area owner.",
-  "confidence": "low",
-  "files": 838,
-  "lines": 83991,
-  "verdict": "unchecked",
-  "references": "",
-  "inventory": "build-cost",
-  "date": "2026-10-02"
- },
- {
-  "paths": "FormalRV/Examples/CompilerExport/*.lean: the 49 non-root modules with no importer (the inventory's 'delete shortlist')",
+  "paths": "FormalRV/Examples/CompilerExport/*.lean",
   "action": "delete shortlist for the Examples owner",
   "kind": "",
-  "evidence": "",
+  "evidence": "FormalRV/Examples/CompilerExport/*.lean: the 49 non-root modules with no importer (the inventory's 'delete shortlist').",
   "confidence": "",
   "verdict": "refuted-in-use",
   "references": "All 49 are named in a script or test: 39 in scripts/ReviewQecExamples.ps1, 8 in scripts/drivers/CheckSystemResources.ps1, 1 in compiler/test/artifact_export_tests.ml (ArtifactControls), 2 in docs only. Zero unreferenced. Both scripts are cited by compiler/RECURSION_CORRECTNESS_TARGET.md and compiler/RESOURCE_PROTOCOL_AUDIT.md. These are elaborated by path (`lake env lean`) from the review scripts, which is why they have no Lean importer. Whether the two .ps1 scripts are still run is the real question: ReviewQecExamples.ps1 is 131 KB, last modified 09-19; CheckSystemResources.ps1 09-07; neither is in CI. If the owner retires the scripts, the 49 files go with them; not before.",
@@ -2858,10 +2151,10 @@
   "date": "2026-10-02"
  },
  {
-  "paths": "30 import edges from 24 core modules (FormalRV/QParamSpec.lean, QParamSpec/**, QParamSpecPPM/RzDictionary.lean, Arithmetic/Corpus/CorpusArith*.lean) into Examples/Audit",
+  "paths": "FormalRV/QParamSpec.lean, FormalRV/QParamSpec/**",
   "action": "review (layering defect; move general lemmas or move importers)",
   "kind": "",
-  "evidence": "",
+  "evidence": "30 import edges from 24 core modules (FormalRV/QParamSpec.lean, QParamSpec/**, QParamSpecPPM/RzDictionary.lean, Arithmetic/Corpus/CorpusArith*.lean) into Examples/Audit.",
   "confidence": "",
   "verdict": "needs-owner",
   "references": "Recomputed from graph.json: exactly 30 edges from 24 root-build core modules to 13 targets, matching the inventory, plus one from FormalRV._probe_g25prog. 292 root-build core modules have an Examples/Audit module in their import closure (QParamSpec 108, QParamSpecPPM 95, Descent 42, Arithmetic 25, Compile 15, QParamPPM 7). The count is correct, but the inventory missed a second coupling that an import-graph fix does not remove: core Lean reads Examples/Audit program files by path at elaboration time. FormalRV/QParamSpec/Programs.lean:79-87, ProgramsQ.lean:34-36, ParserCheck.lean:83-87, PathResolveCheck.lean:36-40 bind FormalRV/Examples/{DJ,Grover,MeasAdder,Lookup,Shor}/*Legacy.prog; QParamSpec/Core/SourceLoad.lean:44 hardcodes the 'FormalRV/Examples/' fallback prefix; QParamSpec/IndexedBandChecks.lean:75-77 reads the three Audit .prog files. In total 10 QParamSpec, 4 QParamSpecPPM, 4 Arithmetic, 1 QParamSys, 1 QParamQEC, 1 PPM files contain an Examples/ or Audit/ path literal. So 'core' cannot be made independent of the Examples directory by cutting imports alone. The targets (Grover/GadgetSpec with 27 direct importers, Vanilla/Semantic/Composition/Proof at 9,294 lines) are shared by many lanes; this needs one owner and one shared build.",
@@ -2869,7 +2162,7 @@
   "date": "2026-10-02"
  },
  {
-  "paths": "FormalRV/QParamSpecSys/*.lean (398 non-root flat modules)",
+  "paths": "FormalRV/QParamSpecSys/**/*.lean (398 modules outside the root build, counted before the 2026-10-04 move into subject folders)",
   "action": "review (dead-module)",
   "kind": "",
   "evidence": "",
@@ -2880,18 +2173,18 @@
   "date": "2026-10-02"
  },
  {
-  "paths": "FormalRV/QParamSpecPPM/*.lean (307 non-root flat modules)",
+  "paths": "FormalRV/QParamSpecPPM/**/*.lean (307 modules outside the root build, counted before the 2026-10-04 move into subject folders)",
   "action": "review (dead-module)",
   "kind": "",
   "evidence": "",
   "confidence": "",
   "verdict": "uncertain",
-  "references": "Counts confirmed (307 non-root, 30,961 lines, 13 leaves). Leaves: 2 referenced by scripts/emitters/EmitQppmExamples.lean (RecursiveResourceExpressions, ReverseGadgets); 11 unreferenced in compiler/, scripts/, ftq_vm/, .github, docs: CheckedRunRegion, ClosedProductionReviewed, CompactIndex, RecordAllocationRegression, ScopedApproximateEmittedSpecTransport, ScopedCheckedCallSpec, ScopedCheckedLoopSpec, ScopedEmittedSpecTransport, ScopedNormalizedExecution, ScopedReflectedSpecTransport, ScopedSpecTransport. Only 4 of the 294 non-leaf non-root modules are named outside Lean. The dominant consumer is FormalRV/Audit/CompilationApproximation_2026_09_05 (478 import edges); the rest is internal (455) plus Examples/Grover, DJ, Primer. This set stands or falls with the CompilationApproximation folder, which is in active use (see that verdict). 14 files have mtime 09-28..10-01, so an owner is touching it.",
+  "references": "Counts confirmed (307 non-root, 30,961 lines, 13 leaves). Leaves: 2 referenced by scripts/emitters/EmitQppmExamples.lean (RecursiveResourceExpressions, ReverseGadgets); 11 unreferenced in compiler/, scripts/, ftq_vm/, .github, docs: CheckedRunRegion, ClosedProductionReviewed, CompactIndex, RecordAllocationRegression, ScopedApproximateEmittedSpecTransport, ScopedCheckedCallSpec, ScopedCheckedLoopSpec, ScopedEmittedSpecTransport, ScopedNormalizedExecution, ScopedReflectedSpecTransport, ScopedSpecTransport. Only 4 of the 294 non-leaf non-root modules are named outside Lean. The dominant consumer is FormalRV/Audit/CompilationApproximation_2026_09_05 (478 import edges); the rest is internal (455) plus Examples/Grover, DJ, Primer. This set stands or falls with the CompilationApproximation folder, which is in active use (see that verdict). 14 files have mtime 09-28..10-01, so an owner is touching it. 2026-10-04: 249 of these were archived to archive/dead_qparamspecppm_2026_10_04.",
   "inventory": "build-cost",
   "date": "2026-10-02"
  },
  {
-  "paths": "FormalRV/Compile/*.lean (133 non-root flat modules)",
+  "paths": "FormalRV/Compile/**/*.lean (133 modules outside the root build, counted before the 2026-10-04 move into subject folders)",
   "action": "review (dead-module)",
   "kind": "",
   "evidence": "",
@@ -2902,14 +2195,36 @@
   "date": "2026-10-02"
  },
  {
-  "paths": "FormalRV/Audit/Gidney2025/Resource/System/Surface25/**",
-  "action": "archive",
-  "kind": "legacy",
-  "evidence": "Old Surface25 system-resource folder, untracked since 09-19 and never built. Three modules are broken (LocalSource uses the removed QEC.Parametric.IdxExpr.eval; PhysicalChecks and BorrowedData crash). Nothing outside the folder imports it. Its root Surface25CanonicalEpoch is NOT in the Gidney2025 build target.",
-  "confidence": "medium",
-  "verdict": "needs-owner",
-  "references": "Reported by the lane owner formalrv-0e on 2026-10-03, who does not need it and proposes archiving after the lane commit. 37 non-root QParamSpecSys modules are consumed by it.",
-  "inventory": "owner-report",
-  "date": "2026-10-03"
+  "paths": "compiler/_build_guard_schedule",
+  "action": "delete",
+  "kind": "",
+  "evidence": "",
+  "confidence": "",
+  "verdict": "refuted-in-use",
+  "references": "scripts/vm_audits/audit_ge2021_qec_input.py:47 (dune exec --build-dir _build_guard_schedule); FormalRV/Examples/GE2021Masked/contracted_compile.py:23 and outline_preparations.py:37 (hard path compiler/_build_guard_schedule/default/bin/qec_sys.exe, used as a watched input); FormalRV/Examples/GE2021Masked/audit.py:19, GE2021PreparationShared/audit.py:15, GE2021Preparation/audit.py:135, AncillaPreparation/audit.py:38, DecodeResponse/audit.py:55, StreamingMaintenance/audit.py:37,45; recorded in COMPILATION_AUDIT.json, HELPER_PROOF_AUDIT.json, OUTLINE_*.json, AUDIT.json; GE2021Masked/README.md:257. The inventory's claim that none of the 11 is named in scripts/ is wrong for this one. It belongs in the same group as the six 'review' build dirs: 9 audit scripts under FormalRV/Examples and one in scripts/ default to it (binaries dated 09-17, stale against lib/). Re-point callers first. 2026-10-05: deleted by mistake during the cleanup and rebuilt the same day from the current compiler/lib (dune build --build-dir), so the binaries are no longer the 09-08..09-17 ones.",
+  "inventory": "ocaml-compiler",
+  "date": "2026-10-02"
+ },
+ {
+  "paths": "compiler/_build_call_scope",
+  "action": "delete",
+  "kind": "",
+  "evidence": "",
+  "confidence": "",
+  "verdict": "refuted-in-use",
+  "references": "scripts/vm_audits/audit_local_system_resources.py:27 (--build-dir default '_build_call_scope', then reads compiler/<dir>/default/*.exe at line 30); FormalRV/Examples/LocalGadgetScaling/README.md:178. Script reads prebuilt executables from this directory by default; deleting makes it fail until rebuilt or re-pointed. Move to the 'review' group. 2026-10-05: deleted by mistake during the cleanup and rebuilt the same day from the current compiler/lib (dune build --build-dir), so the binaries are no longer the 09-08..09-17 ones.",
+  "inventory": "ocaml-compiler",
+  "date": "2026-10-02"
+ },
+ {
+  "paths": "compiler/_build_causal_schedule",
+  "action": "delete",
+  "kind": "",
+  "evidence": "",
+  "confidence": "",
+  "verdict": "refuted-in-use",
+  "references": "ftq_vm/audit_compiled_maintenance.py:108 and :116 (dune exec --build-dir _build_causal_schedule ./test/explicit_maintenance.exe and ./test/compiled_renaming.exe). dune would recreate it on the next run (a full private rebuild), so deletion is recoverable, but it is a live default of a VM audit script, not unreferenced. Re-point to the shared _build or an env var first. 2026-10-05: deleted by mistake during the cleanup and rebuilt the same day from the current compiler/lib (dune build --build-dir), so the binaries are no longer the 09-08..09-17 ones.",
+  "inventory": "ocaml-compiler",
+  "date": "2026-10-02"
  }
 ]

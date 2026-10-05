@@ -55,7 +55,7 @@ Reuse these boundaries rather than adding another per-opcode counting algorithm.
 migrations should change actual production constructors and retain independent negative controls.
 This table is not a new list of proof-only milestones.
 
-The factory migration is described in [the canonical contract checkpoint](CANONICAL_CONTRACT_CHECKPOINT.md).
+The factory migration is described in [the canonical contract checkpoint](../../docs/history/compile/CANONICAL_CONTRACT_CHECKPOINT.md).
 The reusable `Contract_fields` schema owns names and dimensions, requires every field exactly
 once, normalizes units, and derives printing from the checked values. `Factory_decl.t` is
 abstract: callers cannot independently replace its declaration or workspace metadata.

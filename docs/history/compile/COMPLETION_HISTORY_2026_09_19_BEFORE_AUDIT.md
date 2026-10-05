@@ -270,7 +270,7 @@ decoder inputs silently disappearing and missing inputs reaching system code. Sh
 checks now also protect allocation, preparation, extraction, surgery and rotation boundaries.
 Unknown symbolic ordering and the general source-to-resource composition remain open;
 these constructor proofs do not certify arbitrary OCaml normalization or execution.
-The [canonical contract checkpoint](../../../FormalRV/Compile/CANONICAL_CONTRACT_CHECKPOINT.md) removes a second real
+The [canonical contract checkpoint](CANONICAL_CONTRACT_CHECKPOINT.md) removes a second real
 OCaml inconsistency: factory admission and scheduling could use different resource quantities
 from the printed declaration, or print no declaration. An abstract schema-backed factory value
 now drives all four consumers. Thirteen native suites pass; generic Lean field-recovery proofs
@@ -486,7 +486,7 @@ any number of subsequent ideal rounds. This historical finding limits what may b
 noise suppression; resolving it is outside the clarified compiler-correctness scope. The native
 legacy batch fallback that emitted routing without measurements is now refused at both OCaml
 entry points. Scope, regression and validation evidence are in
-[the resource protocol audit](../../../compiler/RESOURCE_PROTOCOL_AUDIT.md).
+[the resource protocol audit](RESOURCE_PROTOCOL_AUDIT.md).
 
 The following R1/R3 contract audit found that native magic lowering could schedule a 100 ns
 delivery against a 500 ns minimum factory latency. Native lowering now refuses the mismatch

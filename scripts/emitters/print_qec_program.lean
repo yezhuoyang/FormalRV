@@ -2,7 +2,7 @@
   scripts/emitters/print_qec_program.lean
   ──────────────────────────────
   Generates `docs/QEC_PROGRAM.pp.txt` — the human-readable listing of a parametric
-  surface-code program.  Mirrors the existing `scripts/emitters/print_ge2021.lean` precedent.
+  surface-code program.
 
   Run:  lake env lean scripts/emitters/print_qec_program.lean
 

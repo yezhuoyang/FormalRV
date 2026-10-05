@@ -1068,26 +1068,6 @@
   "inventory": "root-and-misc-dirs"
  },
  {
-  "name": "SurfaceLCViz/",
-  "paths": "SurfaceLCViz/",
-  "status": "legacy",
-  "purpose": "Standalone three.js viewer with 9 scene JSONs (124 KB, 12 tracked, last commit 2026-06-22). No reference from README, docs, scripts, ftq_vm or CI.",
-  "add_here": "",
-  "entry_points": "",
-  "level": "component",
-  "inventory": "root-and-misc-dirs"
- },
- {
-  "name": "ex/ (old .sysprog refusal examples)",
-  "paths": "ex/, ex/ex/",
-  "status": "legacy",
-  "purpose": "41 tracked .sysprog and machine JSON files from 2026-08-04, with a nested ex/ex copy that has diverged (7 files differ, 2 only in ex/ex). No referrer in compiler/bin, compiler/lib, compiler/test, .github, README or FormalRV Lean.",
-  "add_here": "",
-  "entry_points": "",
-  "level": "component",
-  "inventory": "root-and-misc-dirs"
- },
- {
   "name": "Scratch workspaces",
   "paths": "tmp/, .proof-ge2021/, .autoresearch/, .claude/worktrees/, UsersyezhuDocumentsFormalRVcompiler_scratchgidney-loop3-coherent-20260928/",
   "status": "scratch",
@@ -1519,9 +1499,9 @@
  },
  {
   "name": "Generated program listings in docs",
-  "paths": "docs/GE2021_PROGRAM.md, docs/GE2021_PROGRAM.pp.txt, docs/QEC_PROGRAM.pp.txt",
+  "paths": "docs/QEC_PROGRAM.pp.txt",
   "status": "generated",
-  "purpose": "Output of scripts/emitters/print_ge2021.lean, scripts/generators/assemble_ge2021_doc.py and scripts/emitters/print_qec_program.lean (July 2026). They describe the old Lean AST object FormalRV.Shor.Program.GE2021Paper.ge2021FullShor, not the authored GE2021.prog stage folder.",
+  "purpose": "Listing of a parametric rotated-surface-code QEC program at d = 27, printed by scripts/emitters/print_qec_program.lean.",
   "add_here": "",
   "entry_points": "",
   "level": "component",

@@ -1,8 +1,7 @@
 # The OCaml compiler under compiler/: build and the dune test suite.
 #
 # docs/design/SYMBOLIC_ARITHMETIC_PLAN.md Phase 0: the Lean workflow never ran dune, so a
-# compiler regression (or a drift between compiler/lib/nat_poly.ml and its verified Lean twin,
-# which compiler/test/nat_poly_agreement.ml pins) could only be caught by hand.  This job is
+# compiler regression could only be caught by hand.  This job is
 # independent of the Lean job and runs on the same triggers.  The toolchain matches
 # compiler/ocamlenv.sh (OCaml 4.14.1); the library needs dune and zarith (unix and str ship
 # with the compiler).

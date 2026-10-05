@@ -111,7 +111,7 @@ These describe the older R1/R2 validation work (the M5 resource-verification mil
 - [RESOURCE_CONTRACT.md](RESOURCE_CONTRACT.md): the R2 lowering and virtual-machine resource
   contract.
 - [SERVICE_PORT_DESIGN.md](SERVICE_PORT_DESIGN.md): shared factory and decoder service ports.
-- [CANONICAL_CONTRACT_CHECKPOINT.md](CANONICAL_CONTRACT_CHECKPOINT.md): canonical service
+- [CANONICAL_CONTRACT_CHECKPOINT.md](../../docs/history/compile/CANONICAL_CONTRACT_CHECKPOINT.md): canonical service
   contracts for factories, linked from the service-port design.
 - [ARTIFACT_CERTIFICATES.md](ARTIFACT_CERTIFICATES.md): checked association of raw artifact
   files with their certificates.
