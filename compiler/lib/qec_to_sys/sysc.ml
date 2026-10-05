@@ -213,7 +213,7 @@ let timed (name : string) (f : unit -> 'a) : 'a =
    default: on a large code (LP24's representative helpers) each stage's program is
    millions of operations, and keeping all of them alive exhausts memory. *)
 (* The optional passes (docs/design/QEC_TO_SYS_PASSES.md §4.6a), each off by default. *)
-let optimizations = [ "pack-calls"; "shallow-prep"; "unroll-small"; "pipeline-loops"; "colour-rounds"; "parallel-decode"; "cat-checks"; "route-rounds"; "trip-clocks"; "round-major"; "peel-first"; "actual-services"; "layered-rounds"; "pack-loops"; "recursion-share"; "late-items"; "yield-decodes"; "adaptive-pitch"; "independent-trips"; "fan-ladders"; "presence-split"; "dyadic-clocks"; "min-arms" ]
+let optimizations = [ "pack-calls"; "shallow-prep"; "unroll-small"; "pipeline-loops"; "colour-rounds"; "parallel-decode"; "cat-checks"; "route-rounds"; "trip-clocks"; "round-major"; "peel-first"; "actual-services"; "layered-rounds"; "pack-loops"; "recursion-share"; "late-items"; "yield-decodes"; "adaptive-pitch"; "independent-trips"; "fan-ladders"; "presence-split"; "dyadic-clocks"; "min-arms"; "reserve-maintenance" ]
 
 (* `NAME=K`: the option NAME with at most K trips at once *)
 let cap_of (name : string) (o : string) : int option =
@@ -574,6 +574,71 @@ and compile_shared ~maintain ~keep_ir ~opts ~listing_checks ~(machine : Sysc_mac
             match Hashtbl.find_opt by_name n with Some u -> calls u.ubody | None -> ()
           end in
         visit target; Some (target, need) in
+  (* A round helper compiled alone with the passes an emitted one gets (C2, the optional loop
+     passes, P4, C4, P5, P6), on the given scheduling context; its span. *)
+  let helper_alone hctx name =
+    let u = Sysc_expand.round_helper_named code name in
+    let checks = (try Sysc_templates.check_helper code u
+                  with Sysc_templates.Mismatch m -> refuse "C2 (templates) refused: %s" m) in
+    let u = if List.mem "peel-first" opts then { u with ubody = Sysc_opt.peel_first u.ubody } else u in
+    let u = if List.mem "unroll-small" opts then { u with ubody = Sysc_opt.unroll_small u.ubody } else u in
+    let u = Sysc_syscall.unit_ ~one_route:!Sysc_expand.route_rounds ~limit u in
+    (try Sysc_check.syscalls u with Sysc_check.Violation m -> refuse "C4 (system calls) refused: %s" m);
+    (match Sysc_check.group_bounds u with
+     | [] -> () | b -> refuse "C4 (group bounds) refused: %s" (String.concat "; " b));
+    (* P5 resets its table of self-recursive units; the program's are kept *)
+    let saved = Hashtbl.copy Sysc_alloc.recursions in
+    let placed = Fun.protect ~finally:(fun () ->
+        Hashtbl.reset Sysc_alloc.recursions;
+        Hashtbl.iter (Hashtbl.replace Sysc_alloc.recursions) saved)
+      (fun () -> Sysc_alloc.file ~maintain ~qec_syn:(Lit 0) ~qec_rec:(Lit 0) [ u ]) in
+    let u = List.hd placed.Sysc_alloc.aunits in
+    (checks, snd (Sysc_schedule.unit_ hctx ~budget:(budget u) u)) in
+  (* `reserve-maintenance`: the load of one maintained block, from its round helper compiled
+     alone on a context of its own, and the data register's at the parameter point *)
+  Sysc_schedule.patch_maintenance := None;
+  Sysc_schedule.background_reserve := None;
+  if List.mem "reserve-maintenance" opts && maintain then begin
+    if families <> None || code.Code.phases <> [] then
+      refuse "`reserve-maintenance` covers single-code files without phases (one `spec maintenance`)";
+    let name = Sysc_expand.round_helper_name ?code:(Sysc_expand.code_tag code) ~port:false None in
+    let hctx = { Sysc_schedule.m = machine; spans = Hashtbl.create 16; formals = Hashtbl.create 16
+               ; batch_limit; helper = false; counter = 0 } in
+    set_schedule_flags ();
+    let _, span = Gexpr.with_physical_fold_cache (fun () -> helper_alone hctx name) in
+    let round = match fold span with Lit v -> v | e -> refuse "maintenance round `%s` is not a literal" (pp e) in
+    let peaks = match Hashtbl.find_opt Sysc_schedule.last_peaks name with
+      | Some p -> p | None -> Sysc_machine.zero_services () in
+    let per = List.length (Sysc_expand.helper_checks code name) in
+    (* the contract P3 prints for the block: gates, one decoder, classical and ancilla rates *)
+    let load = Sysc_machine.zero_services () in
+    load.(0) <- max 1 peaks.(0); load.(2) <- 1;
+    load.(3) <- max (Sysc_machine.rate per round) peaks.(3); load.(5) <- max 1 peaks.(5);
+    Sysc_schedule.patch_maintenance := Some (code.Code.n, load);
+    let blocks = match !point with
+      | None -> refuse "`reserve-maintenance` needs the parameter point (--point): the data register's \
+                        maintenance load is its block count times one block's"
+      | Some pt ->
+          (match (try Some (Gexpr.idx_eval (fun x -> match List.assoc_opt x pt with
+                              | Some v -> v | None -> raise Not_found) (fold adm.Sysc_admit.data_blocks))
+                  with _ -> None) with
+           | Some b -> b
+           | None -> refuse "`reserve-maintenance`: the data register %s does not evaluate at the given point"
+                       (pp (fold adm.Sysc_admit.data_blocks))) in
+    let reserve = Array.map (fun v -> Gexpr.checked_mul v blocks) load in
+    Array.iteri (fun i c ->
+      if c <> max_int && reserve.(i) > c then
+        refuse "`reserve-maintenance`: the background maintenance of %d data blocks needs %d of %s, above \
+                the machine's %d" blocks reserve.(i) Sysc_machine.service_names.(i) c)
+      (Sysc_machine.capacity machine);
+    Sysc_schedule.background_reserve := Some reserve;
+    Printf.eprintf "[sysc] reserve-maintenance: one block %s; %d data blocks reserved (%s)\n%!"
+      (String.concat " " (List.filter_map (fun i -> if load.(i) = 0 then None else
+         Some (Printf.sprintf "%s=%d" Sysc_machine.service_names.(i) load.(i))) [ 0; 2; 3; 5 ]))
+      blocks
+      (String.concat " " (List.filter_map (fun i -> if reserve.(i) = 0 then None else
+         Some (Printf.sprintf "%s=%d" Sysc_machine.service_names.(i) reserve.(i))) [ 0; 2; 3; 5 ]))
+  end;
   let scheduled = timed "P6 schedule" (fun () ->
     Array.to_list (Array.mapi (fun i u ->
      match p6_only with
@@ -799,23 +864,9 @@ and compile_shared ~maintain ~keep_ir ~opts ~listing_checks ~(machine : Sysc_mac
     match List.find_opt (fun (u, _) -> u.uname = name) scheduled with
     | Some (_, (_, sp)) -> sp
     | None ->
-        let u = Sysc_expand.round_helper_named code name in
-        (try maintenance_checks := !maintenance_checks + Sysc_templates.check_helper code u
-         with Sysc_templates.Mismatch m -> refuse "C2 (templates) refused: %s" m);
-        let u = if List.mem "peel-first" opts then { u with ubody = Sysc_opt.peel_first u.ubody } else u in
-        let u = if List.mem "unroll-small" opts then { u with ubody = Sysc_opt.unroll_small u.ubody } else u in
-        let u = Sysc_syscall.unit_ ~one_route:!Sysc_expand.route_rounds ~limit u in
-        (try Sysc_check.syscalls u with Sysc_check.Violation m -> refuse "C4 (system calls) refused: %s" m);
-        (match Sysc_check.group_bounds u with
-         | [] -> () | b -> refuse "C4 (group bounds) refused: %s" (String.concat "; " b));
-        (* P5 resets its table of self-recursive units; the program's are kept *)
-        let saved = Hashtbl.copy Sysc_alloc.recursions in
-        let placed = Fun.protect ~finally:(fun () ->
-            Hashtbl.reset Sysc_alloc.recursions;
-            Hashtbl.iter (Hashtbl.replace Sysc_alloc.recursions) saved)
-          (fun () -> Sysc_alloc.file ~maintain ~qec_syn:(Lit 0) ~qec_rec:(Lit 0) [ u ]) in
-        let u = List.hd placed.Sysc_alloc.aunits in
-        snd (Sysc_schedule.unit_ ctx ~budget:(budget u) u) in
+        let checks, span = helper_alone ctx name in
+        maintenance_checks := !maintenance_checks + checks;
+        span in
   let maintenance = timed "P3 maintenance contract" @@ fun () ->
     if not maintain then [] else
     (* The load of one round of a round helper, from its compiled body: its checks, its

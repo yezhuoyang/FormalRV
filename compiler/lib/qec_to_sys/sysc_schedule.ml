@@ -375,8 +375,26 @@ let fits (cap : int array) (d : int array) (t : int) (dur : int) : int option =
    sequential, so the share only serves that check. *)
 let recursion_share = ref false
 let cap_share = ref 1
+
+(* Optimization `reserve-maintenance` (background maintenance; design 4.6a, F42): the VM charges
+   every maintained block its `spec maintenance` load, for the data register over the whole
+   program and for a `patch` request while it is live.  P6 chose pitches against the whole
+   machine and against trip peaks without those loads, so a loop packed to the limit was over
+   it by the VM's count.  With the option:
+   - `background_reserve`: the data register's load at the parameter point, taken off every
+     capacity a unit is scheduled and checked against;
+   - `patch_maintenance` (the block size and the load of one block): added, in `superposed`, to
+     a trip's load from each `patch` request to its release (to the trip's end when it is not
+     released in the segment). *)
+let patch_maintenance : (int * int array) option ref = ref None
+let background_reserve : int array option ref = ref None
+
 let capacity_of (m : M.t) : int array =
-  Array.map (fun c -> if c = max_int || !cap_share <= 1 then c else c / !cap_share) (M.capacity m)
+  Array.mapi (fun i c ->
+    if c = max_int then c else begin
+      let c = match !background_reserve with Some r -> max 0 (c - r.(i)) | None -> c in
+      if !cap_share <= 1 then c else c / !cap_share
+    end) (M.capacity m)
 
 let place_probe ctx (d : int array) (earliest : int) (dur : int) : int =
   let cap = capacity_of ctx.m in
@@ -1337,8 +1355,26 @@ let conflict ?(member_a = fun _ -> false) ?(member_b = fun _ -> false) (a : acce
 (* Do the superposed trips (starts 0, P, 2P, ...) fit every service and the budget? *)
 let superposed (seg : placed list) (p : int) (span : int) : (int * int * int array * int) list =
   let trips = (span + p - 1) / p + 1 in
+  (* `reserve-maintenance`: the maintenance of each patch the trip holds, while it holds it *)
+  let patches = match !patch_maintenance with
+    | None -> []
+    | Some (block, load) ->
+        List.filter_map (fun x -> match x.p_item with
+          | SOp (ReqA (base, n, true), _) ->
+              (match lit n with
+               | Some k ->
+                   let blocks = (k + block - 1) / block in
+                   let until = match List.find_opt (fun y -> match y.p_item with
+                       | SOp (RelA (b, _, true), _) -> y.p_t >= x.p_t && fold b = fold base
+                       | _ -> false) seg with
+                     | Some y -> y.p_t | None -> span in
+                   if until > x.p_t then Some (x.p_t, until - x.p_t, Array.map (fun v -> v * blocks) load, 0)
+                   else None
+               | None -> None)
+          | _ -> None) seg in
   List.concat (List.init trips (fun k ->
-    List.map (fun x -> (x.p_t + k * p, x.p_dur, x.p_d, x.p_dl)) seg))
+    List.map (fun x -> (x.p_t + k * p, x.p_dur, x.p_d, x.p_dl)) seg
+    @ List.map (fun (t, dur, d, dl) -> (t + k * p, dur, d, dl)) patches))
 
 (* One trip's peak of every service (the trips placed from 0, `superposed seg span span`). *)
 let trip_peaks (one : (int * int * int array * int) list) : int array =
