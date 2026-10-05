@@ -259,6 +259,11 @@ Completion about 84%; about 2 working days left.
   - The final2 compile (started 03:30, before these fixes) is still in L3. The next one, from HEAD, measures the gain.
 - **GE2021 at 16.304 d** is committed by formalrv-71 (94a1976d), with the 48-point sweep.
 
+### Compiler gaps found on CainXu2026 (2026-10-04, late)
+
+- **`fuse-fanout` over a code with many logicals per block.** CainXu's fused fan-out family `PROD i . X[LogicData[(b+i)/1480][(b+i)%1480]]` places several members in one LP24 block. The staged compiler's family merges assume distinct blocks: the `blocks=distinct` side condition, the cat path that runs members' ladders together, and C2's emitted-family simulation (instances with distinct blocks only). The refusal (a symbolic logical index in a family member) is the first symptom. Support needs sequential ladders for members sharing a block, no cat concurrency across them, and C2 instances with shared blocks. Until then CainXu is compiled without `fuse-fanout`, which is conservative.
+- **`pipeline-carry`** (R1, `Spacelike_chain`, unowned code labelled scratch) refuses on CainXu: "the box has no logical read to clone".
+
 ## Open items, in the order I would take them
 
 0. **Listing-level checkers for F16–F18** (before items 2–5; each runs on the final `Sys_ast`,
