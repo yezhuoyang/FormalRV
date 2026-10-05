@@ -1,0 +1,47 @@
+spec cxUnlookup:
+  ∀α .
+    requires  0 < W  ∧  1 < w  ∧  0 < segLen  ∧  0 < posStride
+              ∧  (∀ u < W . ∀ v < W . u ≠ v →
+                    posWire(posBase, posStride, segLen, segStride, u)
+                      ≠ posWire(posBase, posStride, segLen, segStride, v))
+              ∧  (∀ u < W . ∀ S < 2^halfLo(w) .
+                    posWire(posBase, posStride, segLen, segStride, u) ≠ ppLow + S)
+              ∧  (∀ u < W . ∀ S < 2^halfHi(w) .
+                    posWire(posBase, posStride, segLen, segStride, u) ≠ ppHigh + S)
+              ∧  (∀ u < W . ∀ j < w .
+                    posWire(posBase, posStride, segLen, segStride, u) ≠ addrBase + j)
+              ∧  (∀ u < W . posWire(posBase, posStride, segLen, segStride, u) < dim)
+              ∧  addrBase + w ≤ ppLow  ∧  ppLow + 2^halfLo(w) ≤ ppHigh
+              ∧  ppHigh + 2^halfHi(w) ≤ dim
+              ∧  ppHigh + 2^halfHi(w) ≤ cb
+              ∧  (∀ u < W . posWire(posBase, posStride, segLen, segStride, u) < cb)
+              ∧  cb + W + (2^halfLo(w) - halfLo(w) - 1)
+                      + (2^halfHi(w) - halfHi(w) - 1) ≤ dim
+              ∧  (∀ i < W . ∀ lo < 2^halfLo(w) .
+                    Tbar[tOff*(W*2^halfLo(w)) + i*2^halfLo(w) + lo]
+                      = gePhaseWord(w, tOff, i, lo))
+    assumes   {{ Σ z < 2^dim . α(z)
+                   * |posSet(W, setReg(setReg(setReg(z, ppLow, 2^halfLo(w), 0),
+                                              ppHigh, 2^halfHi(w), 0),
+                                       cb, W + (2^halfLo(w) - halfLo(w) - 1)
+                                             + (2^halfHi(w) - halfHi(w) - 1), 0),
+                             posBase, posStride, segLen, segStride,
+                             T[tOff + getReg(z, addrBase, w)])⟩_q[0, dim) }}
+    ensures   {{ Σ z < 2^dim . α(z)
+                   * (|posSet(W, setReg(setReg(z, ppLow, 2^halfLo(w), 0), ppHigh, 2^halfHi(w), 0),
+                             posBase, posStride, segLen, segStride, 0)⟩_q[0, cb)
+                      ⊗ |posSet(W, setReg(setReg(z, ppLow, 2^halfLo(w), 0), ppHigh, 2^halfHi(w), 0),
+                                posBase, posStride, segLen, segStride, 0)
+                           >> (cb + W + (2^halfLo(w) - halfLo(w) - 1)
+                                 + (2^halfHi(w) - halfHi(w) - 1))⟩_q[cb + W
+                                   + (2^halfLo(w) - halfLo(w) - 1)
+                                   + (2^halfHi(w) - halfHi(w) - 1), dim)) }}
+    outcomes  none
+    resource  { toffoli: toffPhaseup(w),
+                t: 7*toffPhaseup(w),
+                clifford: cliffUnlookup(W, w, tOff),
+                rot: 0,
+                meas: measUnlookup(W, w) }
+
+
+

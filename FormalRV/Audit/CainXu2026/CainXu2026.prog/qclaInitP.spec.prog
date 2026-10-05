@@ -1,0 +1,12 @@
+spec qclaInitP:
+  ∀α .
+    requires  0 < n  ∧  0 < st
+              ∧  (∀ i < n . ∀ j < n . qa + st*i ≠ qb + st*j)
+              ∧  qa + st*n ≤ dim  ∧  qb + st*n ≤ dim
+    assumes   {{ Σ z < 2^dim . α(z) * |z⟩_q[0, dim) }}
+    ensures   {{ Σ z < 2^dim . α(z) * |cxWord(n, z, qa, st, qb, st)⟩_q[0, dim) }}
+    outcomes  none
+    resource  { toffoli: 0, t: 0, clifford: n, rot: 0, meas: 0,
+                depth: 1, width: n, ops: n, qubits: 2*n }
+
+

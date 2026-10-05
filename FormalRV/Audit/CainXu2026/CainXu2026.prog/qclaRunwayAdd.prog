@@ -1,0 +1,4 @@
+gadget qclaRunwayAdd[q: max(qbase + ((bits + gSep - 1)//gSep)*(2*pieceLen + 1), ancBase + ((bits + gSep - 1)//gSep)*(2*pieceLen + 1))](bits, gSep, pieceLen, lg, qbase, ancBase):
+  for 0 ≤ p < (bits + gSep - 1)//gSep:
+    qclaPieceAdd(pieceLen, lg, qbase + p*(2*pieceLen + 1), ancBase + p*(2*pieceLen + 1)) @ id()
+

@@ -1,0 +1,8 @@
+gadget qclaPLevel[q: max(qb + st*n, qx + n)](n, qb, st, qx, s):
+  for 1 ≤ r < n//2^s:
+    if s - 1 = 0:
+      CCX(qb + st*(2*r), qb + st*(2*r + 1), qx + n - n//2^(s-1) + r)
+    else:
+      CCX(qx + n - n//2^(s-2) + 2*r, qx + n - n//2^(s-2) + 2*r + 1,
+          qx + n - n//2^(s-1) + r)
+

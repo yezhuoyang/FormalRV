@@ -1,0 +1,26 @@
+spec qclaRunwayAdd:
+  ∀ p < pieceCount(bits, gSep) . ∀ x < 2^pieceLen . ∀ y < 2^pieceLen .
+    requires  0 < bits  ∧  0 < gSep  ∧  2 < pieceLen  ∧  2^lg ≤ pieceLen  ∧  pieceLen < 2*2^lg
+              ∧  qbase + regWidth(bits, gSep, pieceLen) ≤ ancBase
+              ∧  ancBase + regWidth(bits, gSep, pieceLen) ≤ dim
+    assumes   {{ |x⟩_q[qbase + p*(2*pieceLen + 1) + 1,
+                       qbase + p*(2*pieceLen + 1) + 2*pieceLen + 1 : 2)
+                 ⊗ |y⟩_q[qbase + p*(2*pieceLen + 1) + 2,
+                         qbase + p*(2*pieceLen + 1) + 2*pieceLen + 2 : 2)
+                 ⊗ |0⟩_q[ancBase + p*(2*pieceLen + 1),
+                          ancBase + p*(2*pieceLen + 1) + 2*pieceLen + 1) }}
+    ensures   {{ |(x + y)%2^pieceLen⟩_q[qbase + p*(2*pieceLen + 1) + 1,
+                                        qbase + p*(2*pieceLen + 1) + 2*pieceLen + 1 : 2)
+                 ⊗ |y⟩_q[qbase + p*(2*pieceLen + 1) + 2,
+                         qbase + p*(2*pieceLen + 1) + 2*pieceLen + 2 : 2)
+                 ⊗ |0⟩_q[ancBase + p*(2*pieceLen + 1),
+                          ancBase + p*(2*pieceLen + 1) + 2*pieceLen + 1) }}
+    outcomes  none
+    resource  { toffoli: toffRunwayQ(bits, gSep, pieceLen, lg),
+                t: 7*toffRunwayQ(bits, gSep, pieceLen, lg),
+                clifford: cliffRunwayQ(bits, gSep, pieceLen),
+                rot: 0, meas: 0,
+                ops: toffRunwayQ(bits, gSep, pieceLen, lg)
+                     + cliffRunwayQ(bits, gSep, pieceLen) }
+
+

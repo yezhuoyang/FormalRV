@@ -1,0 +1,12 @@
+gadget powerProductRelease[q: ppBase + 2^k, c: cb + 2^k - k - 1](k, addrBase, ppBase, cb):
+  for 0 ≤ i < k:
+    for 1 ≤ S < 2^(k - 1 - i):
+      H(ppBase + S + 2^(k - 1 - i))
+      measure ppBase + S + 2^(k - 1 - i) ↦ c[cb + (2^i - 1)*2^(k - i) - i + (S - 1)]
+      when c[cb + (2^i - 1)*2^(k - i) - i + (S - 1)]:
+        CZ(ppBase + S, addrBase + k - 1 - i)
+        X(ppBase + S + 2^(k - 1 - i))
+  for 0 ≤ i < k:
+    CX(addrBase + i, ppBase + 2^i)
+  X(ppBase)
+

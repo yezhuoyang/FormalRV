@@ -1,0 +1,20 @@
+program cainxu2026[q: ctrlWire + 1, c: recSlots]:
+
+  cosetPrepFromZero(bits, cm, N, Ninv, 1, pBase, accBase, addBase) @ id()
+  cosetPrepFromZero(bits, cm, N, Ninv, 0, wBase, accBase, addBase) @ id()
+
+  hadamards(expWire, nA + ehL) @ id()
+
+  X(ctrlWire)
+
+  cxModExp(wExp, wMul, W, bits, gSep, pieceLen, lgPiece, pBase, wBase, ancZone, addrZone,
+           expWire, numMults, numWinMul, tSize, ctrlWire, 0) @ id()
+
+  cxIQFT(wExp, expWire, nA + ehL, nA, bits, gSep, pieceLen, wMul, numWinMul, ancZone, addrZone) @ id()
+
+  cxExpMeasure(1, expWire, recBase, nA + ehL,
+               numMults*(2*numWinMul*(2^(wExp + wMul) - 1 + W + 2^((wExp + wMul)//2) - (wExp + wMul)//2 - 1 + 2^((wExp + wMul) - (wExp + wMul)//2) - ((wExp + wMul) - (wExp + wMul)//2) - 1))) @ id()
+
+  for 0 ≤ i < ((bits + gSep - 1)//gSep)*(2*pieceLen + 1):
+    measure pBase + (numMults%2)*(wBase - pBase) + i ↦ c[numMults*(2*numWinMul*(2^(wExp + wMul) - 1 + W + 2^((wExp + wMul)//2) - (wExp + wMul)//2 - 1 + 2^((wExp + wMul) - (wExp + wMul)//2) - ((wExp + wMul) - (wExp + wMul)//2) - 1)) + nA + ehL + i]
+

@@ -1,0 +1,28 @@
+gadget qclaOutOfPlace(n, lg, qa, qb, st, qz, qx):
+  qclaCompute(n, lg, qa, qb, st, qz, qx) @ id()
+  qclaSumOut(n, qb, st, qz) @ id()
+  prepare |Y+> -> anc[0]
+  measure Z q[qa] X q[qz] Z anc[0] -> m[0]
+  measure X anc[0] -> m[1]
+  when m[0]:
+    frame Z q[qa] X q[qz]
+  when m[1]:
+    frame Z q[qa] X q[qz]
+  prepare |Y+> -> anc[1]
+  measure Z q[qa] Z anc[1] -> m[2]
+  measure X anc[1] -> m[3]
+  when m[2]:
+    frame Z q[qa]
+  when m[3]:
+    frame Z q[qa]
+  frame Z q[qa]
+  prepare |Y+> -> anc[2]
+  measure X q[qz] Z anc[2] -> m[4]
+  measure X anc[2] -> m[5]
+  when m[4]:
+    frame X q[qz]
+  when m[5]:
+    frame X q[qz]
+  frame X q[qz]
+  qclaInitP(n-1, qa+st, qb+st, st) @ id()
+

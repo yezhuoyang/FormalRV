@@ -1,0 +1,3 @@
+gadget qclaPieceAddC[q: max(max(accBase + n, addBase + n + 1), qanc + 2*n + 1)](n, lg, accBase, addBase, qanc):
+  qclaInPlace(n, lg, addBase, accBase, 1, qanc, qanc + n + 1) @ id()
+

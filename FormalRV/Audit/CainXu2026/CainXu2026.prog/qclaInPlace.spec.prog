@@ -1,0 +1,20 @@
+spec qclaInPlace:
+  ∀α .
+    requires  2 < n  ∧  0 < st  ∧  2^lg ≤ n  ∧  n < 2*2^lg
+              ∧  (∀ i < n . ∀ j < n . qa + st*i ≠ qb + st*j)
+              ∧  (∀ i < n . ∀ j < n + 1 . qa + st*i ≠ qz + j)
+              ∧  (∀ i < n . ∀ j < n + 1 . qb + st*i ≠ qz + j)
+              ∧  (∀ i < n . ∀ j < n . qa + st*i ≠ qx + j)
+              ∧  (∀ i < n . ∀ j < n . qb + st*i ≠ qx + j)
+              ∧  (∀ i < n + 1 . ∀ j < n . qz + i ≠ qx + j)
+              ∧  qa + st*n ≤ dim  ∧  qb + st*n ≤ dim
+              ∧  qz + n + 1 ≤ dim  ∧  qx + n ≤ dim
+    assumes   {{ Σ z < 2^dim . α(z) * |setReg(setReg(z, qx, n, 0), qz, n + 1, 0)⟩_q[0, dim) }}
+    ensures   {{ Σ z < 2^dim . α(z) * |setRegS(setReg(setReg(z, qx, n, 0), qz, n + 1, 0), qb, st, n, (getRegS(z, qa, st, n) + getRegS(z, qb, st, n))%2^n)⟩_q[0, dim) }}
+    outcomes  none
+    resource  { toffoli: ipToff(n, lg), t: 7*ipToff(n, lg),
+                clifford: ipCliffD(n), rot: 0, meas: 0,
+                ops: ipToff(n, lg) + ipCliffD(n) }
+
+
+

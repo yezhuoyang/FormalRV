@@ -1,0 +1,7 @@
+gadget cxModExp[q: dim, c: cb + numMults*(2*numWinMul*(2^(wExp + wMul) - 1 + W + 2^((wExp + wMul)//2) - (wExp + wMul)//2 - 1 + 2^((wExp + wMul) - (wExp + wMul)//2) - ((wExp + wMul) - (wExp + wMul)//2) - 1))](wExp, wMul, W, bits, gSep, pieceLen, lg, pBase, wBase, anzBase, addrZone, eBase, numMults, numWinMul, tSize, ctrlIdx, cb):
+  for 0 ≤ m < numMults:
+    cxMultiplication(wExp, wMul, W, bits, gSep, pieceLen, lg, pBase, wBase, anzBase, addrZone,
+                     eBase, m, m, numWinMul, tSize, ctrlIdx,
+                     cb + m*(2*numWinMul*(2^(wExp + wMul) - 1 + W + 2^((wExp + wMul)//2) - (wExp + wMul)//2 - 1 + 2^((wExp + wMul) - (wExp + wMul)//2) - ((wExp + wMul) - (wExp + wMul)//2) - 1))) @ id()
+
+

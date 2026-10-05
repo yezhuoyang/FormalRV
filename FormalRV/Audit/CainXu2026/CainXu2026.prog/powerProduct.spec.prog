@@ -1,0 +1,10 @@
+spec powerProduct:
+  ∀α .
+    requires  0 < k  ∧  addrBase + k ≤ ppBase  ∧  ppBase + 2^k ≤ dim
+    assumes   {{ Σ z < 2^dim . α(z) * |setReg(z, ppBase, 2^k, 0)⟩_q[0, dim) }}
+    ensures   {{ Σ z < 2^dim . α(z)
+                   * |setReg(z, ppBase, 2^k, ppWord(k, getReg(z, addrBase, k)))⟩_q[0, dim) }}
+    outcomes  none
+    resource  { toffoli: toffPP(k), t: 7*toffPP(k), clifford: cliffPP(k), rot: 0, meas: 0 }
+
+

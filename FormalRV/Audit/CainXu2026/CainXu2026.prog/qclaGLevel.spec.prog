@@ -1,0 +1,9 @@
+spec qclaGLevel:
+  ∀α .
+    requires  1 ≤ s ∧ 0 < n ∧ 0 < st ∧ (∀ i < n . ∀ j < n + 1 . qb + st*i ≠ qz + j) ∧ (∀ i < n . ∀ j < n . qb + st*i ≠ qx + j) ∧ (∀ i < n + 1 . ∀ j < n . qz + i ≠ qx + j)
+              ∧ qb + st*n ≤ dim ∧ qz + n + 1 ≤ dim ∧ qx + n ≤ dim
+    assumes   {{ Σ z < 2^dim . α(z) * |z⟩_q[0, dim) }}
+    ensures   {{ Σ z < 2^dim . α(z) * |gLevelWord(n, qb, st, qz, qx, s, z)⟩_q[0, dim) }}
+    outcomes  none
+    resource  { toffoli: n//2^s, t: 7*(n//2^s), clifford: 0, rot: 0, meas: 0 }
+

@@ -1,0 +1,7 @@
+gadget cxLaAt(wExp, wMul, W, bits, gSep, pieceLen, lg, srcBase, tgtBase, anzBase, addrZone, eBase, eWin, k, ctrlIdx, tOff, cb):
+  copyWindowTo(wExp, eBase, eWin, addrZone+2·(k·wExp)+2·(k·wMul)+k·2^(wExp+wMul-(wExp+wMul)/2)+k·2^((wExp+wMul)/2)) @ id()
+  copyWindowTo(wMul, srcBase, k, addrZone+2·(k·wExp)+2·(k·wMul)+k·2^(wExp+wMul-(wExp+wMul)/2)+k·2^((wExp+wMul)/2)+wExp) @ id()
+  cxLaRunwayAt(wExp+wMul, W, bits, gSep, pieceLen, lg, addrZone+2·(k·wExp)+2·(k·wMul)+k·2^(wExp+wMul-(wExp+wMul)/2)+k·2^((wExp+wMul)/2), addrZone+2·(k·wExp)+2·(k·wMul)+k·2^(wExp+wMul-(wExp+wMul)/2)+k·2^((wExp+wMul)/2)+wExp+wMul, addrZone+2·(k·wExp)+2·(k·wMul)+k·2^(wExp+wMul-(wExp+wMul)/2)+k·2^((wExp+wMul)/2)+2·wExp+2·wMul, addrZone+2·(k·wExp)+2·(k·wMul)+k·2^(wExp+wMul-(wExp+wMul)/2)+k·2^((wExp+wMul)/2)+2·wExp+2·wMul+2^((wExp+wMul)/2), tgtBase, anzBase, ctrlIdx, tOff, cb) @ id()
+  copyWindowTo(wMul, srcBase, k, addrZone+2·(k·wExp)+2·(k·wMul)+k·2^(wExp+wMul-(wExp+wMul)/2)+k·2^((wExp+wMul)/2)+wExp) @ id()
+  copyWindowTo(wExp, eBase, eWin, addrZone+2·(k·wExp)+2·(k·wMul)+k·2^(wExp+wMul-(wExp+wMul)/2)+k·2^((wExp+wMul)/2)) @ id()
+

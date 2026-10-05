@@ -1,0 +1,8 @@
+gadget relocUmaChainRev[q: addBase + n + 1](n, accBase, addBase):
+  for 0 ≤ k < n:
+    if n - 1 - k = 0:
+      cuccaroUMA(addBase + n, accBase, addBase) @ id()
+    else:
+      cuccaroUMA(addBase + n - 2 - k, accBase + n - 1 - k, addBase + n - 1 - k) @ id()
+
+

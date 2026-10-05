@@ -1,0 +1,4 @@
+gadget qclaInitP[q: max(qa + st*n, qb + st*n)](n, qa, qb, st):
+  for 0 ≤ k < n:
+    CX(qa + st*k, qb + st*k)
+

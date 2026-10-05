@@ -1,0 +1,11 @@
+spec qclaSumIn:
+  ∀α .
+    requires  0 < n  ∧  0 < st
+              ∧  (∀ i < n . ∀ j < n . qb + st*i ≠ qz + j)
+              ∧  qb + st*n ≤ dim  ∧  qz + n ≤ dim
+    assumes   {{ Σ z < 2^dim . α(z) * |z⟩_q[0, dim) }}
+    ensures   {{ Σ z < 2^dim . α(z) * |cxWord(n, z, qz, 1, qb, st)⟩_q[0, dim) }}
+    outcomes  none
+    resource  { toffoli: 0, t: 0, clifford: n, rot: 0, meas: 0,
+                depth: 1, width: n, ops: n, qubits: 2*n }
+

@@ -1,0 +1,7 @@
+gadget cxMultiplication[q: dim, c: cb + 2*numWinMul*(2^(wExp + wMul) - 1 + W + 2^((wExp + wMul)//2) - (wExp + wMul)//2 - 1 + 2^((wExp + wMul) - (wExp + wMul)//2) - ((wExp + wMul) - (wExp + wMul)//2) - 1)](wExp, wMul, W, bits, gSep, pieceLen, lg, pBase, wBase, anzBase, addrZone, eBase, eWin, m, numWinMul, tSize, ctrlIdx, cb):
+  cxMultiplyAdd(wExp, wMul, W, bits, gSep, pieceLen, lg, pBase, wBase, anzBase, addrZone,
+                eBase, eWin, m, 0, numWinMul, tSize, ctrlIdx, cb) @ id()
+  cxMultiplyAdd(wExp, wMul, W, bits, gSep, pieceLen, lg, pBase, wBase, anzBase, addrZone,
+                eBase, eWin, m, 1, numWinMul, tSize, ctrlIdx,
+                cb + numWinMul*(2^(wExp + wMul) - 1 + W + 2^((wExp + wMul)//2) - (wExp + wMul)//2 - 1 + 2^((wExp + wMul) - (wExp + wMul)//2) - ((wExp + wMul) - (wExp + wMul)//2) - 1)) @ id()
+

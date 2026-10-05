@@ -1,0 +1,12 @@
+spec qclaPieceAddC:
+  ∀α .
+    requires  2 < n  ∧  2^lg ≤ n  ∧  n < 2*2^lg
+              ∧  accBase + n ≤ addBase  ∧  addBase + n + 1 ≤ qanc
+              ∧  qanc + 2*n + 1 ≤ dim
+    assumes   {{ Σ z < 2^dim . α(z) * |setReg(z, qanc, 2*n + 1, 0)⟩_q[0, dim) }}
+    ensures   {{ Σ z < 2^dim . α(z) * |addWord(n, accBase, addBase, setReg(z, qanc, 2*n + 1, 0))⟩_q[0, dim) }}
+    outcomes  none
+    resource  { toffoli: ipToff(n, lg), t: 7*ipToff(n, lg),
+                clifford: ipCliffD(n), rot: 0, meas: 0,
+                ops: ipToff(n, lg) + ipCliffD(n) }
+

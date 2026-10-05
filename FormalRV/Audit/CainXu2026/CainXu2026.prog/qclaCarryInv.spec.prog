@@ -1,0 +1,11 @@
+spec qclaCarryInv:
+  ∀α .
+    requires  0 < n ∧ 0 < st ∧ n < 2*2^lg ∧ (∀ i < n . ∀ j < n + 1 . qb + st*i ≠ qz + j) ∧ (∀ i < n . ∀ j < n . qb + st*i ≠ qx + j) ∧ (∀ i < n + 1 . ∀ j < n . qz + i ≠ qx + j)
+              ∧ qb + st*n ≤ dim ∧ qz + n + 1 ≤ dim ∧ qx + n ≤ dim
+    assumes   {{ Σ z < 2^dim . α(z) * |setReg(setReg(z, qx, n, 0), qz, n + 1, cWordPG(n, getRegS(z, qb, st, n), getReg(z, qz + 1, n)))⟩_q[0, dim) }}
+    ensures   {{ Σ z < 2^dim . α(z) * |setReg(setReg(z, qx, n, 0), qz, 1, 0)⟩_q[0, dim) }}
+    outcomes  none
+    resource  { toffoli: carryToff(n, lg), t: 7*carryToff(n, lg),
+                clifford: 0, rot: 0, meas: 0,
+                ops: carryToff(n, lg) }
+

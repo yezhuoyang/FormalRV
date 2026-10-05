@@ -1,0 +1,4 @@
+gadget qclaNotB[q: qb + st*n](n, qb, st):
+  for 0 ≤ k < n:
+    X(qb + st*k)
+

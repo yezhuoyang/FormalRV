@@ -1,0 +1,6 @@
+gadget qclaCarryInv(n, lg, qb, st, qz, qx):
+  qclaPRounds(n, lg, qb, st, qx) @ id()
+  qclaCRoundsInv(n, lg, qb, st, qz, qx) @ id()
+  qclaGRoundsInv(n, lg, qb, st, qz, qx) @ id()
+  qclaPRoundsInv(n, lg, qb, st, qx) @ id()
+

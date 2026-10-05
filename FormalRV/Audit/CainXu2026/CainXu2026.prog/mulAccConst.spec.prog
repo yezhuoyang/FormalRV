@@ -1,0 +1,9 @@
+spec mulAccConst:
+  ∀α .
+    requires 0 < bits ∧ srcBase+bits ≤ accBase ∧ accBase+bits ≤ addBase
+             ∧ addBase+bits+1 ≤ dim
+    assumes {{ Σ z < 2^dim . α(z) * |setReg(z, addBase, bits + 1, 0)⟩_q[0, dim) }}
+    ensures {{ Σ z < 2^dim . α(z)
+                 * |addConstWord(bits, cst*getReg(z, srcBase, bits), accBase,
+                                 setReg(z, addBase, bits + 1, 0))⟩_q[0, dim) }}
+    outcomes none

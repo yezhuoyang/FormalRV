@@ -1,0 +1,7 @@
+gadget cxExpMeasure[q: max(expWire + numMults*wExp, recBase + numMults*wExp), c: cb + numMults*wExp](wExp, expWire, recBase, numMults, cb):
+  for 0 ≤ g < numMults*wExp:
+    measure expWire + g ↦ c[cb + g]
+    when c[cb + g]:
+      CX(expWire + g, recBase + g)
+      X(expWire + g)
+

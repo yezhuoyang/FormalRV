@@ -1,0 +1,12 @@
+spec qclaOutOfPlaceStd:
+  ∀ u < 2^n . ∀ v < 2^n .
+    requires  1 < n  ∧  2^lg ≤ n  ∧  n < 2*2^lg  ∧  4*n + 1 ≤ dim
+    assumes   {{ |u⟩_q[0, n) ⊗ |v⟩_q[n, 2*n)
+                 ⊗ |0⟩_q[2*n, 3*n + 1) ⊗ |0⟩_q[3*n + 1, 4*n + 1) }}
+    ensures   {{ |u⟩_q[0, n) ⊗ |v⟩_q[n, 2*n)
+                 ⊗ |u + v⟩_q[2*n, 3*n + 1) ⊗ |0⟩_q[3*n + 1, 4*n + 1) }}
+    outcomes  none
+    resource  { toffoli: oopToff(n, lg), t: 7*oopToff(n, lg),
+                clifford: oopCliffD(n), rot: 0, meas: 0,
+                ops: oopToff(n, lg) + oopCliffD(n) }
+

@@ -1,0 +1,4 @@
+gadget qclaSumIn[q: max(qb + st*n, qz + n)](n, qb, st, qz):
+  for 0 ≤ k < n:
+    CX(qz + k, qb + st*k)
+

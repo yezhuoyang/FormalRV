@@ -1,0 +1,5 @@
+gadget qclaGRoundsInv[q: max(qb + st*n, max(qz + n + 1, qx + n))](n, lg, qb, st, qz, qx):
+  for lg + 1 > s ≥ 0:
+    if s ≠ 0:
+      qclaGLevel(n, qb, st, qz, qx, s) @ id()
+

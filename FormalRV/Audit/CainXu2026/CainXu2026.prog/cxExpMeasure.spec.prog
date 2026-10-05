@@ -1,0 +1,24 @@
+spec cxExpMeasure:
+  ∀ z < 2^dim .
+    requires  0 < numMults*wExp
+              ∧  expWire + numMults*wExp ≤ recBase
+              ∧  recBase + numMults*wExp ≤ dim
+              ∧  cb + numMults*wExp ≤ dim
+              ∧  (∀ i < numMults*wExp . ∀ j < numMults*wExp . expWire + i ≠ cb + j)
+              ∧  (∀ i < numMults*wExp . ∀ j < numMults*wExp . recBase + i ≠ cb + j)
+              ∧  recBase + numMults*wExp ≤ cb
+    assumes   {{ |setReg(setReg(z, recBase, numMults*wExp, 0), cb, numMults*wExp, 0)⟩_q[0, dim) }}
+    ensures   {{ |setReg(setReg(setReg(z, expWire, numMults*wExp, 0),
+                            recBase, numMults*wExp, getReg(z, expWire, numMults*wExp)),
+                     cb, numMults*wExp, getReg(z, expWire, numMults*wExp))⟩_q[0, dim) }}
+    outcomes  Pr[ c[cb - (recBase + numMults*wExp),
+                    cb + numMults*wExp - (recBase + numMults*wExp))
+                    = getReg(z, expWire, numMults*wExp) ]  =  1
+    resource  { toffoli: 0, t: 0,
+                clifford: 2*numMults*wExp,
+                rot: 0,
+                meas: numMults*wExp,
+                ops: 3*numMults*wExp,
+                qubits: 2*numMults*wExp }
+
+

@@ -1,0 +1,4 @@
+gadget cxIQFT[q: expWire + nE](wExp, expWire, nE, nA, bits, gSep, pieceLen, wMul, numWinMul, anzBase, addrZone):
+  for 0 ≤ p < nE:
+    cxIQFTRead(1, expWire, p, nA) @ id()
+

@@ -1,0 +1,8 @@
+gadget relocMajChain[q: addBase + n + 1](n, accBase, addBase):
+  for 0 ≤ k < n:
+    if k = 0:
+      cuccaroMAJ(addBase + n, accBase, addBase) @ id()
+    else:
+      cuccaroMAJ(addBase + k - 1, accBase + k, addBase + k) @ id()
+
+

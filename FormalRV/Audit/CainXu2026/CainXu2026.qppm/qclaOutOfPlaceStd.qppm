@@ -1,0 +1,3 @@
+gadget qclaOutOfPlaceStd(n, lg):
+  qclaOutOfPlace(n, lg, 0, n, 1, 2·n, 3·n+1) @ id()
+

@@ -1,0 +1,23 @@
+spec cxIQFT:
+  ∀α .
+  requires  0 < nA  ∧  0 < nE - nA  ∧  nE - nA ≤ nA
+            ∧  0 < numWinMul
+            ∧  0 < gSep  ∧  2 < pieceLen  ∧  gSep ≤ pieceLen
+            ∧  anzBase + regWidth(bits, gSep, pieceLen) ≤ addrZone
+            ∧  addrZone + numWinMul*zoneStride(wExp, wMul) ≤ expWire
+            ∧  expWire + nE ≤ dim
+  assumes   {{ Σ z < 2^dim . α(z) * |z⟩_q[0, dim) }}
+  ensures   {{ Σ z < 2^dim . (Σ v < 2^nE .
+                 (α(z) * ((1/sqrt(2^nE))
+                   * (ω(-rev(getReg(z, expWire, nA), nA)*(v%2^nA), 2^nA)
+                      * ω(-rev(getReg(z, expWire + nA, nE - nA), nE - nA)*(v//2^nA),
+                          2^(nE - nA)))))
+                 * |setReg(z, expWire, nE, v)⟩_q[0, dim)) }}
+  outcomes  none
+  resource  { toffoli: 0,
+              t: (Σ p < nE . tIdealRead(1, nA, p)),
+              clifford: (Σ p < nE . cliffIdealRead(1, nA, p)),
+              rot: (Σ p < nE . rotIdealRead(1, nA, p)),
+              meas: 0,
+              qubits: nE }
+

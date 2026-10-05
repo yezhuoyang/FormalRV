@@ -1,0 +1,4 @@
+gadget qclaInitG[q: max(qa + st*n, max(qb + st*n, qz + n + 1))](n, qa, qb, st, qz):
+  for 0 ≤ k < n:
+    CCX(qa + st*k, qb + st*k, qz + k + 1)
+

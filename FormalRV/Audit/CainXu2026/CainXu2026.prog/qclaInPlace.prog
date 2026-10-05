@@ -1,0 +1,10 @@
+gadget qclaInPlace[q: max(qa + st*n, max(qb + st*n, max(qz + n + 1, qx + n)))](n, lg, qa, qb, st, qz, qx):
+  qclaInitG(n - 1, qa, qb, st, qz) @ id()
+  qclaInitP(n, qa, qb, st) @ id()
+  qclaCarry(n - 1, lg - 1 + ((n - 2^lg) - (n - 2^lg - 1)), qb, st, qz, qx) @ id()
+  qclaSumIn(n - 1, qb + st, st, qz + 1) @ id()
+  qclaNotB(n - 1, qb, st) @ id()
+  qclaInitP(n - 2, qa + st, qb + st, st) @ id()
+  qclaComputeInv(n - 1, lg - 1 + ((n - 2^lg) - (n - 2^lg - 1)), qa, qb, st, qz, qx) @ id()
+  qclaNotB(n - 1, qb, st) @ id()
+

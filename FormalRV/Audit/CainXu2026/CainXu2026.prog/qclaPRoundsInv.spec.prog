@@ -1,0 +1,8 @@
+spec qclaPRoundsInv:
+  ∀α .
+    requires  0 < n ∧ 0 < st ∧ (∀ i < n . ∀ j < n . qb + st*i ≠ qx + j) ∧ qb + st*n ≤ dim ∧ qx + n ≤ dim
+    assumes   {{ Σ z < 2^dim . α(z) * |setReg(z, qx, n, pRoundsWord(lg, n, getRegS(z, qb, st, n)))⟩_q[0, dim) }}
+    ensures   {{ Σ z < 2^dim . α(z) * |setReg(z, qx, n, 0)⟩_q[0, dim) }}
+    outcomes  none
+    resource  { toffoli: pToff(n, lg), t: 7*pToff(n, lg), clifford: 0, rot: 0, meas: 0 }
+

@@ -1,0 +1,11 @@
+spec qclaSumOut:
+  ∀ v < 2^n . ∀ z < 2^n .
+    requires  0 < n  ∧  0 < st
+              ∧  (∀ i < n . ∀ j < n . qb + st*i ≠ qz + j)
+              ∧  qb + st*n ≤ dim  ∧  qz + n ≤ dim
+    assumes   {{ |v⟩_q[qb, qb + st*n : st) ⊗ |z⟩_q[qz, qz + n) }}
+    ensures   {{ |v⟩_q[qb, qb + st*n : st) ⊗ |xorN(n, z, v)⟩_q[qz, qz + n) }}
+    outcomes  none
+    resource  { toffoli: 0, t: 0, clifford: n, rot: 0, meas: 0,
+                depth: 1, width: n, ops: n, qubits: 2*n }
+

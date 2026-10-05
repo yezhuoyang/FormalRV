@@ -1,0 +1,8 @@
+gadget cxLaRunwayAt[q: dim, c: cb + 2^w - 1 + W + 2^(w//2) - w//2 - 1 + 2^(w - w//2) - (w - w//2) - 1](w, W, bits, gSep, pieceLen, lg, addrBase, ancBase, ppLow, ppHigh, runBase, anzBase, ctrlIdx, tOff, cb):
+  unaryQROMSegCoh(w, W, addrBase, ancBase,
+                  runBase + ((bits + gSep - 1)//gSep)*pieceLen, 1, gSep, pieceLen + 1,
+                  ctrlIdx, 0, tOff, cb) @ id()
+  qclaRunwayAddC(bits, gSep, pieceLen, lg, runBase, anzBase) @ id()
+  cxUnlookup(W, runBase + ((bits + gSep - 1)//gSep)*pieceLen, 1, gSep, pieceLen + 1,
+             w, addrBase, ppLow, ppHigh, tOff, cb + 2^w - 1) @ id()
+

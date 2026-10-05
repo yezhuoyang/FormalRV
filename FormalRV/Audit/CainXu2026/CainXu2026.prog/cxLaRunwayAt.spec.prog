@@ -1,0 +1,49 @@
+spec cxLaRunwayAt:
+  ∀α .
+    requires  0 < bits ∧ 0 < gSep ∧ 2 < pieceLen ∧ 1 < w ∧ 0 < W
+              ∧ 2^lg ≤ pieceLen ∧ pieceLen < 2*2^lg
+              ∧ gSep ≤ pieceLen ∧ W ≤ gSep*pieceCount(bits, gSep)
+              ∧ runBase + regWidth(bits, gSep, pieceLen) ≤ anzBase
+              ∧ anzBase + regWidth(bits, gSep, pieceLen) ≤ addrBase
+              ∧ addrBase + w ≤ ancBase ∧ ancBase + w ≤ ppLow
+              ∧ ppLow + 2^halfLo(w) ≤ ppHigh
+              ∧ ppHigh + 2^halfHi(w) ≤ ctrlIdx ∧ ctrlIdx < cb
+              ∧ cb + measLookupAdd(w, W) ≤ dim
+              ∧ (∀ a < 2^w . 0 ≤ T[tOff + a] ∧ T[tOff + a] < 2^W)
+              ∧ (∀ i < W . ∀ lo < 2^halfLo(w) .
+                   Tbar[tOff*(W*2^halfLo(w)) + i*2^halfLo(w) + lo]
+                     = gePhaseWord(w, tOff, i, lo))
+    assumes   {{ Σ z < 2^dim . α(z)
+                   * |setReg(setReg(setReg(setReg(setReg(setReg(setReg(z, anzBase, regWidth(bits, gSep, pieceLen), 0), runBase + pieceCount(bits, gSep)*pieceLen,
+                                                 pieceCount(bits, gSep)*(pieceLen + 1), 0),
+                                          ancBase, w, 0),
+                                   ppLow, 2^halfLo(w), 0),
+                            ppHigh, 2^halfHi(w), 0),
+                     ctrlIdx, 1, 1),
+              cb, measLookupAdd(w, W), 0)⟩_q[0, dim) }}
+    ensures   {{ Σ z < 2^dim . α(z)
+                   * (|setReg(setReg(setReg(setReg(setReg(setReg(setReg(z, anzBase, regWidth(bits, gSep, pieceLen), 0), runBase + pieceCount(bits, gSep)*pieceLen,
+                                                 pieceCount(bits, gSep)*(pieceLen + 1), 0),
+                                          ancBase, w, 0),
+                                   ppLow, 2^halfLo(w), 0),
+                            ppHigh, 2^halfHi(w), 0),
+                     ctrlIdx, 1, 1),
+              runBase, pieceCount(bits, gSep)*pieceLen,
+              runwayLookupAdd(bits, gSep, pieceLen, getReg(setReg(z, anzBase, regWidth(bits, gSep, pieceLen), 0), runBase, pieceCount(bits, gSep)*pieceLen),
+                              T[tOff + getReg(setReg(z, anzBase, regWidth(bits, gSep, pieceLen), 0), addrBase, w)]))⟩_q[0, cb)
+                      ⊗ |setReg(setReg(setReg(setReg(setReg(setReg(setReg(z, anzBase, regWidth(bits, gSep, pieceLen), 0), runBase + pieceCount(bits, gSep)*pieceLen,
+                                                 pieceCount(bits, gSep)*(pieceLen + 1), 0),
+                                          ancBase, w, 0),
+                                   ppLow, 2^halfLo(w), 0),
+                            ppHigh, 2^halfHi(w), 0),
+                     ctrlIdx, 1, 1),
+              runBase, pieceCount(bits, gSep)*pieceLen,
+              runwayLookupAdd(bits, gSep, pieceLen, getReg(setReg(z, anzBase, regWidth(bits, gSep, pieceLen), 0), runBase, pieceCount(bits, gSep)*pieceLen),
+                              T[tOff + getReg(setReg(z, anzBase, regWidth(bits, gSep, pieceLen), 0), addrBase, w)]))
+                           >> (cb + measLookupAdd(w, W))⟩_q[cb + measLookupAdd(w, W), dim)) }}
+    outcomes  none
+    resource  { toffoli: toffLookupAdd(w, bits, gSep, pieceLen, lg),
+                t: 7*toffLookupAdd(w, bits, gSep, pieceLen, lg),
+                clifford: cliffLookupAdd(w, W, bits, gSep, pieceLen, tOff),
+                rot: 0, meas: measLookupAdd(w, W) }
+

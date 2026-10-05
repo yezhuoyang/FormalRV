@@ -1,0 +1,7 @@
+gadget cxIQFTRead[q: expWire + (m + 1)*wExp](wExp, expWire, m, nA):
+  for 0 ≤ i < wExp:
+    for (m*wExp//nA)*nA ≤ u < m*wExp + i:
+      ctrl expWire + u:
+        Rz(expWire + m*wExp + i, m*wExp + i - u)
+    H(expWire + m*wExp + i)
+

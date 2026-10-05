@@ -1,0 +1,26 @@
+gadget qclaSumIn(n, qb, st, qz):
+  for 0 <= k < n:
+    prepare |Y+> -> anc[3·k]
+    measure Z q[k+qz] X q[k·st+qb] Z anc[3·k] -> m[6·k]
+    measure X anc[3·k] -> m[6·k+1]
+    when m[6·k]:
+      frame Z q[k+qz] X q[k·st+qb]
+    when m[6·k+1]:
+      frame Z q[k+qz] X q[k·st+qb]
+    prepare |Y+> -> anc[3·k+1]
+    measure Z q[k+qz] Z anc[3·k+1] -> m[6·k+2]
+    measure X anc[3·k+1] -> m[6·k+3]
+    when m[6·k+2]:
+      frame Z q[k+qz]
+    when m[6·k+3]:
+      frame Z q[k+qz]
+    frame Z q[k+qz]
+    prepare |Y+> -> anc[3·k+2]
+    measure X q[k·st+qb] Z anc[3·k+2] -> m[6·k+4]
+    measure X anc[3·k+2] -> m[6·k+5]
+    when m[6·k+4]:
+      frame X q[k·st+qb]
+    when m[6·k+5]:
+      frame X q[k·st+qb]
+    frame X q[k·st+qb]
+

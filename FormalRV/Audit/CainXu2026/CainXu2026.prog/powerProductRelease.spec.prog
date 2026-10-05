@@ -1,0 +1,16 @@
+spec powerProductRelease:
+  ∀α .
+    requires  addrBase + k ≤ ppBase  ∧  ppBase + 2^k ≤ dim
+              ∧  ppBase + 2^k ≤ cb
+              ∧  cb + (2^k - k - 1) ≤ dim
+    assumes   {{ Σ z < 2^dim . α(z)
+                   * |setReg(setReg(z, ppBase, 2^k, ppWord(k, getReg(z, addrBase, k))),
+                             cb, 2^k - k - 1, 0)⟩_q[0, dim) }}
+    ensures   {{ Σ z < 2^dim . α(z)
+                   * (|setReg(z, ppBase, 2^k, 0)⟩_q[0, cb)
+                      ⊗ |setReg(z, ppBase, 2^k, 0) >> (cb + (2^k - k - 1))⟩_q[cb + (2^k - k - 1),
+                                                                             dim)) }}
+    outcomes  none
+    resource  { toffoli: 0, t: 0, clifford: cliffPPRelease(k),
+                rot: 0, meas: toffPP(k) }
+

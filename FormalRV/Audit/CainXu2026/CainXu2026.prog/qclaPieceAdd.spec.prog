@@ -1,0 +1,16 @@
+spec qclaPieceAdd:
+  ∀ x < 2^n . ∀ y < 2^n .
+    requires  2 < n  ∧  2^lg ≤ n  ∧  n < 2*2^lg
+              ∧  (qbase + 2*n + 2 ≤ qanc  ∨  qanc + 2*n + 1 ≤ qbase)
+              ∧  qbase + 2*n + 2 ≤ dim  ∧  qanc + 2*n + 1 ≤ dim
+    assumes   {{ |x⟩_q[qbase + 1, qbase + 2*n + 1 : 2)
+                 ⊗ |y⟩_q[qbase + 2, qbase + 2*n + 2 : 2)
+                 ⊗ |0⟩_q[qanc, qanc + 2*n + 1) }}
+    ensures   {{ |(x + y)%2^n⟩_q[qbase + 1, qbase + 2*n + 1 : 2)
+                 ⊗ |y⟩_q[qbase + 2, qbase + 2*n + 2 : 2)
+                 ⊗ |0⟩_q[qanc, qanc + 2*n + 1) }}
+    outcomes  none
+    resource  { toffoli: ipToff(n, lg), t: 7*ipToff(n, lg),
+                clifford: ipCliffD(n), rot: 0, meas: 0,
+                ops: ipToff(n, lg) + ipCliffD(n) }
+

@@ -1,0 +1,69 @@
+spec cainxu2026:
+  requires  0 < wExp  ∧  0 < wMul  ∧  0 < numMults  ∧  0 < numWinMul  ∧  0 < nA
+            ∧  0 < cm  ∧  cm ≤ bits  ∧  N*2^cm ≤ 2^bits
+            ∧  4^(ehB + 1)*(2*numMults*numWinMul) ≤ 2^cm
+            ∧  0 < gSep  ∧  2 < pieceLen  ∧  gSep ≤ pieceLen
+            ∧  2^lgPiece ≤ pieceLen  ∧  pieceLen < 2*2^lgPiece
+            ∧  N%2 = 1  ∧  N < 2^bits  ∧  N*Ninv%2^bits = 1  ∧  Ninv < 2^bits
+            ∧  1 < g  ∧  g < N  ∧  0 < gInv  ∧  gInv < N  ∧  g*gInv%N = 1
+            ∧  tSize = 2^(wExp + wMul)  ∧  0 < W  ∧  N < 2^W
+            ∧  (∀ a < 2*numMults*numWinMul*tSize . T[a] < 2^W)
+            ∧  (∀ m < numMults . ∀ pass < 2 . ∀ k < numWinMul . ∀ a < tSize .
+                  T[((2*m + pass)*numWinMul + k)*tSize + a]
+                    = geTableValue(bits, N, g, gInv, wExp, wMul, gSep, pieceLen,
+                                   nA, nA + ehL, m, pass, k, a))
+            ∧  (∀ b < 2*numMults*numWinMul . ∀ i < W . ∀ lo < 2^halfLo(wExp + wMul) .
+                  Tbar[(b*tSize)*(W*2^halfLo(wExp + wMul)) + i*2^halfLo(wExp + wMul) + lo]
+                    = gePhaseWord(wExp + wMul, b*tSize, i, lo))
+            ∧  W ≤ pieceCount(bits, gSep)*gSep
+            ∧  numWinMul*wMul ≥ pieceCount(bits, gSep)*pieceLen
+            ∧  numWinMul*wMul ≤ regWidth(bits, gSep, pieceLen)
+            ∧  numWinMul = ceilDiv(pieceCount(bits, gSep)*pieceLen, wMul)
+            ∧  recSlots = measLaChain(wExp, wMul, W, numMults, numWinMul)
+                          + nA + ehL + regWidth(bits, gSep, pieceLen)
+            ∧  ctrlWire + 1 + recSlots ≤ dim
+            ∧  1 ≤ ehL  ∧  2 ≤ ehM  ∧  ehD < 2^ehM
+            ∧  5 ≤ nA  ∧  0 < ehA  ∧  0 < ehR0  ∧  ehR0 ≤ 2^ehM
+            ∧  nA = ehL + ehM  ∧  numMults = ceilDiv(nA + ehL, wExp)
+            ∧  (∀ t < 2^nA + ehD*(2^ehL - 1) . t = 0 ∨ g^t%N ≠ 1)
+            ∧  4*N ≤ ehSum(ehD, ehM)*ehSum(ehD, ehM)
+            ∧  ehRootEq(ehFactorHigh(ehSum(ehD, ehM), N), ehSum(ehD, ehM), N)
+            ∧  ehRootEq(ehFactorLow(ehSum(ehD, ehM), N), ehSum(ehD, ehM), N)
+            ∧  1 < ehFactorLow(ehSum(ehD, ehM), N)
+            ∧  ehFactorLow(ehSum(ehD, ehM), N) < ehFactorHigh(ehSum(ehD, ehM), N)
+            ∧  (∀ a < ehFactorLow(ehSum(ehD, ehM), N) . a < 2 ∨ ehFactorLow(ehSum(ehD, ehM), N)%a ≠ 0)
+            ∧  (∀ a < ehFactorHigh(ehSum(ehD, ehM), N) . a < 2 ∨ ehFactorHigh(ehSum(ehD, ehM), N)%a ≠ 0)
+            ∧  cxLayout(bits, pBase, wBase, accBase, addBase, addrZone, ancZone, expWire,
+                        recBase, ctrlWire, gSep, pieceLen, wExp, wMul, numMults, numWinMul)
+            ∧  gSep = bits  ∧  pieceLen = bits
+  assumes   {{ |0⟩_q[0, dim) }}
+  ensures   {{ |0⟩_q[expWire, expWire + numMults*wExp)
+               ⊗ |0⟩_q[ancZone, ancZone + regWidth(bits, gSep, pieceLen))
+               ⊗ |0⟩_q[addrZone, addrZone + numWinMul*zoneStride(wExp, wMul))
+               ⊗ |0⟩_q[accBase, accBase + bits)
+               ⊗ |0⟩_q[addBase, addBase + bits + 1) }}
+  outcomes  Pr[ ehRecoverable(ehM, ehL, ehD, ehA, ehR0,
+                              c[measLaChain(wExp, wMul, W, numMults, numWinMul),
+                                measLaChain(wExp, wMul, W, numMults, numWinMul) + nA),
+                              c[measLaChain(wExp, wMul, W, numMults, numWinMul) + nA,
+                                measLaChain(wExp, wMul, W, numMults, numWinMul) + nA + ehL)) ]
+              ≥  1 - ehTail(ehM, ehL, ehA, ehR0) - 1/2^ehB
+  resource  { toffoli: 2*toffCosetPrep(bits, cm)
+                       + toffLaChain(wExp, wMul, bits, gSep, pieceLen, lgPiece,
+                                     numMults, numWinMul),
+              t: 7*(2*toffCosetPrep(bits, cm)
+                    + toffLaChain(wExp, wMul, bits, gSep, pieceLen, lgPiece,
+                                  numMults, numWinMul))
+                 + (Σ p < nA + ehL . tIdealRead(1, nA, p)),
+              clifford: cliffCosetPrep(bits, cm, N, Ninv, 1)
+                        + cliffCosetPrep(bits, cm, N, Ninv, 0)
+                        + nA + ehL + 1
+                        + cliffLaChain(wExp, wMul, W, bits, gSep, pieceLen,
+                                       numMults, numWinMul, tSize)
+                        + (Σ p < nA + ehL . cliffIdealRead(1, nA, p))
+                        + 2*(nA + ehL),
+              rot: (Σ p < nA + ehL . rotIdealRead(1, nA, p)),
+              meas: measLaChain(wExp, wMul, W, numMults, numWinMul)
+                    + nA + ehL + regWidth(bits, gSep, pieceLen) }
+
+

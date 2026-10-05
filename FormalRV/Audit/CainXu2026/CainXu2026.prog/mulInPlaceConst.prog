@@ -1,0 +1,5 @@
+gadget mulInPlaceConst[q: addBase + bits + 1](bits, cst, cstInv, regBase, accBase, addBase):
+  mulAccConst(bits, cst, regBase, accBase, addBase) @ id()
+  accYSwapG(bits, regBase, 1, accBase, 1) @ id()
+  mulAccConst(bits, (2^bits - cstInv)%2^bits, regBase, accBase, addBase) @ id()
+

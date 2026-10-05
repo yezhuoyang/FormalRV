@@ -1,0 +1,17 @@
+spec mulInPlaceConst:
+  ∀ x < 2^bits .
+    requires  0 < bits  ∧  cst*cstInv%2^bits = 1  ∧  cstInv < 2^bits  ∧  cst < 2^bits
+              ∧  regBase + bits ≤ accBase  ∧  accBase + bits ≤ addBase
+              ∧  addBase + bits + 1 ≤ dim
+    assumes   {{ |x⟩_q[regBase, regBase + bits) ⊗ |0⟩_q[accBase, accBase + bits)
+                 ⊗ |0⟩_q[addBase, addBase + bits + 1) }}
+    ensures   {{ |cst*x%2^bits⟩_q[regBase, regBase + bits)
+                 ⊗ |0⟩_q[accBase, accBase + bits)
+                 ⊗ |0⟩_q[addBase, addBase + bits + 1) }}
+    outcomes  none
+    resource  { toffoli: toffMulInPlace(bits), t: 7*toffMulInPlace(bits),
+                clifford: cliffMulInPlace(bits, cst, cstInv),
+                rot: 0, meas: 0,
+                ops: toffMulInPlace(bits) + cliffMulInPlace(bits, cst, cstInv),
+                qubits: 3*bits + 1 }
+

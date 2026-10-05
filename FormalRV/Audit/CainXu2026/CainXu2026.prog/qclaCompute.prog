@@ -1,0 +1,5 @@
+gadget qclaCompute[q: max(qa + st*n, max(qb + st*n, max(qz + n + 1, qx + n)))](n, lg, qa, qb, st, qz, qx):
+  qclaInitG(n, qa, qb, st, qz) @ id()
+  qclaInitP(n - 1, qa + st, qb + st, st) @ id()
+  qclaCarry(n, lg, qb, st, qz, qx) @ id()
+

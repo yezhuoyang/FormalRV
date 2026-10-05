@@ -1,0 +1,57 @@
+spec cxMultiplication:
+  ∀α .
+  requires  0 < numWinMul  ∧  0 < wMul  ∧  0 < wExp
+            ∧  numWinMul = ceilDiv(pieceCount(bits, gSep)*pieceLen, wMul)
+            ∧  numWinMul*wMul ≤ regWidth(bits, gSep, pieceLen)
+            ∧  pBase + regWidth(bits, gSep, pieceLen) ≤ wBase
+            ∧  wBase + regWidth(bits, gSep, pieceLen) ≤ anzBase
+            ∧  anzBase + regWidth(bits, gSep, pieceLen) ≤ addrZone
+            ∧  addrZone + numWinMul*zoneStride(wExp, wMul) ≤ eBase
+            ∧  eBase + (eWin + 1)*wExp ≤ ctrlIdx  ∧  ctrlIdx < dim
+            ∧  ctrlIdx < cb
+            ∧  cb + 2*numWinMul*measLookupAdd(wExp + wMul, W) ≤ dim
+            ∧  0 < bits  ∧  0 < gSep  ∧  2 < pieceLen  ∧  gSep ≤ pieceLen
+            ∧  2^lg ≤ pieceLen  ∧  pieceLen < 2*2^lg
+            ∧  0 < W  ∧  W ≤ gSep*pieceCount(bits, gSep)
+            ∧  gSep = bits  ∧  pieceLen = bits
+            ∧ (∀ pass < 2 . ∀ k < numWinMul . ∀ a < 2^(wExp + wMul) .
+                 0 ≤ T[((2*m + pass)*numWinMul + k)*tSize + a]
+                 ∧ T[((2*m + pass)*numWinMul + k)*tSize + a] < 2^W)
+            ∧ (∀ pass < 2 . ∀ k < numWinMul . ∀ i < W . ∀ lo < 2^halfLo(wExp + wMul) .
+                 Tbar[((2*m + pass)*numWinMul + k)*tSize*(W*2^halfLo(wExp + wMul))
+                        + i*2^halfLo(wExp + wMul) + lo]
+                   = gePhaseWord(wExp + wMul, ((2*m + pass)*numWinMul + k)*tSize, i, lo))
+  assumes   {{ Σ z < 2^dim . α(z)
+                 * |setReg(setReg(setReg(setReg(setReg(setReg(z, anzBase, regWidth(bits, gSep, pieceLen), 0), pBase + bits, bits + 1, 0),
+                                   wBase + bits, bits + 1, 0),
+                            addrZone, numWinMul*zoneStride(wExp, wMul), 0),
+                     ctrlIdx, 1, 1),
+              cb, 2*numWinMul*measLookupAdd(wExp + wMul, W), 0)⟩_q[0, dim) }}
+  ensures   {{ Σ z < 2^dim . α(z)
+                 * (|setReg(setReg(setReg(setReg(setReg(setReg(setReg(z, anzBase, regWidth(bits, gSep, pieceLen), 0), pBase + bits, bits + 1, 0),
+                                   wBase + bits, bits + 1, 0),
+                            addrZone, numWinMul*zoneStride(wExp, wMul), 0),
+                     ctrlIdx, 1, 1),
+                     pBase, bits, geMulP(bits, wExp, wMul, getReg(setReg(z, anzBase, regWidth(bits, gSep, pieceLen), 0), pBase, bits), getReg(setReg(z, anzBase, regWidth(bits, gSep, pieceLen), 0), wBase, bits),
+                             getReg(setReg(z, anzBase, regWidth(bits, gSep, pieceLen), 0), eBase + eWin*wExp, wExp), m, numWinMul, tSize)),
+              wBase, bits, geMulW(bits, wExp, wMul, getReg(setReg(z, anzBase, regWidth(bits, gSep, pieceLen), 0), pBase, bits), getReg(setReg(z, anzBase, regWidth(bits, gSep, pieceLen), 0), wBase, bits),
+                             getReg(setReg(z, anzBase, regWidth(bits, gSep, pieceLen), 0), eBase + eWin*wExp, wExp), m, numWinMul, tSize))⟩_q[0, cb)
+                    ⊗ |setReg(setReg(setReg(setReg(setReg(setReg(setReg(z, anzBase, regWidth(bits, gSep, pieceLen), 0), pBase + bits, bits + 1, 0),
+                                   wBase + bits, bits + 1, 0),
+                            addrZone, numWinMul*zoneStride(wExp, wMul), 0),
+                     ctrlIdx, 1, 1),
+                     pBase, bits, geMulP(bits, wExp, wMul, getReg(setReg(z, anzBase, regWidth(bits, gSep, pieceLen), 0), pBase, bits), getReg(setReg(z, anzBase, regWidth(bits, gSep, pieceLen), 0), wBase, bits),
+                             getReg(setReg(z, anzBase, regWidth(bits, gSep, pieceLen), 0), eBase + eWin*wExp, wExp), m, numWinMul, tSize)),
+              wBase, bits, geMulW(bits, wExp, wMul, getReg(setReg(z, anzBase, regWidth(bits, gSep, pieceLen), 0), pBase, bits), getReg(setReg(z, anzBase, regWidth(bits, gSep, pieceLen), 0), wBase, bits),
+                             getReg(setReg(z, anzBase, regWidth(bits, gSep, pieceLen), 0), eBase + eWin*wExp, wExp), m, numWinMul, tSize))
+                         >> (cb + 2*numWinMul*measLookupAdd(wExp + wMul, W))⟩_q[cb + 2*numWinMul*measLookupAdd(wExp + wMul, W), dim)) }}
+  outcomes  none
+  resource  { toffoli: 2*numWinMul*toffLookupAdd(wExp + wMul, bits, gSep, pieceLen, lg),
+              t: 14*numWinMul*toffLookupAdd(wExp + wMul, bits, gSep, pieceLen, lg),
+              clifford: (Σ p < 2 . (Σ k < numWinMul .
+                          (2*wExp + 2*wMul
+                           + cliffLookupAdd(wExp + wMul, W, bits, gSep, pieceLen, ((2*m + p)*numWinMul + k)*tSize)))),
+              rot: 0,
+              meas: 2*numWinMul*measLookupAdd(wExp + wMul, W) }
+
+
