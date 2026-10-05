@@ -180,3 +180,10 @@ Not done, and why:
 
 - Broken modules: 14 fixed by formalrv-46, 148 retired to `archive/broken_2026_10_03` (`f70e6f67`). Verification build `lake build FormalRV FormalRV.Targets.All`: every aggregator target is green (Examples, GidneyEkera2021, Gidney2025, CainXu2026, Vanilla, AuditShared). The one failing module, `CircBaseComCongr`, was fixed in the tree during the build; the next full build confirms it and the core target with it.
 - Phase 5: `scripts/codemap/move.py` moves files and rewrites imports; its dry run for `FormalRV/Compile` moves 825 files and rewrites 2,337 import lines. Blockers: `Compile/ArtifactRead.lean` is claimed by formalrv-46, and the OCaml exporters (`lowering_plan_export.ml`, `export_lean.ml`) build module names by string concatenation, so they need a hand edit coordinated with the compiler sessions.
+
+## 8. Status (2026-10-04, 20:30)
+
+- Phase 5 applied for the three largest flat directories (`ef3b6dd0`): FormalRV/Compile (826 files, 25 folders), QParamSpecSys (502 files, 25 folders) and QParamSpecPPM (about 200 files, 20 folders) are dependency-layer subject folders with no flat Lean files left. Verified by `lake build FormalRV FormalRV.Targets.All`: 11,970 jobs, 0 failures. Examples: designed, not planned (about 3,000 reference edits). scripts: designed, deferred. compiler/lib: after the compiler sessions' pending work.
+- Dead code: 249 QParamSpecPPM modules archived (closed dead set). 19 untracked core modules found and committed.
+- Duplicates: 173 real duplicate theorem groups (303 copies) listed in DUPLICATES_2026-10-04.md; consolidation of the unclaimed groups is next.
+- CI: the production VM suite runs in CI (`74cd5179`; 946 tests locally, 7 deselected until their fixes land).
