@@ -124,6 +124,8 @@ let listing_report (i : listing_inputs) (file : Sys_ast.sys_file) : string list 
                            | 1 -> "" | n -> Printf.sprintf " (and %d more)" (n - 1)));
   [ Printf.sprintf "L1 listing templates: in the emitted listing, %d round-helper checks measure their declared rows, %d representative alternatives are their declared rows, the |Y+> encoder has %d gates"
       l.Sysc_listing.round_checks l.Sysc_listing.alternatives l.Sysc_listing.encoder_gates
+    ^ (if l.Sysc_listing.fan_calls = 0 then "" else
+         Printf.sprintf "; %d fan calls pass a requested |0> workspace" l.Sysc_listing.fan_calls)
   ; Printf.sprintf "L2 listing demand: %d units; %d census entries equal the demand of the .qec, %d exceed it; %d compiler-introduced units without a .qec demand"
       d.Sysc_listing.units d.Sysc_listing.exact (List.length d.Sysc_listing.more)
       (List.length d.Sysc_listing.unchecked) ]
@@ -210,7 +212,7 @@ let timed (name : string) (f : unit -> 'a) : 'a =
    default: on a large code (LP24's representative helpers) each stage's program is
    millions of operations, and keeping all of them alive exhausts memory. *)
 (* The optional passes (docs/design/QEC_TO_SYS_PASSES.md §4.6a), each off by default. *)
-let optimizations = [ "pack-calls"; "shallow-prep"; "unroll-small"; "pipeline-loops"; "colour-rounds"; "parallel-decode"; "cat-checks"; "route-rounds"; "trip-clocks"; "round-major"; "peel-first"; "actual-services"; "layered-rounds"; "pack-loops"; "recursion-share"; "late-items"; "yield-decodes"; "adaptive-pitch"; "independent-trips" ]
+let optimizations = [ "pack-calls"; "shallow-prep"; "unroll-small"; "pipeline-loops"; "colour-rounds"; "parallel-decode"; "cat-checks"; "route-rounds"; "trip-clocks"; "round-major"; "peel-first"; "actual-services"; "layered-rounds"; "pack-loops"; "recursion-share"; "late-items"; "yield-decodes"; "adaptive-pitch"; "independent-trips"; "fan-ladders" ]
 
 (* `NAME=K`: the option NAME with at most K trips at once *)
 let cap_of (name : string) (o : string) : int option =
@@ -286,6 +288,9 @@ and compile_shared ~maintain ~keep_ir ~opts ~listing_checks ~(machine : Sysc_mac
     | None -> None);
   Sysc_expand.parallel_decode := List.mem "parallel-decode" opts;
   Sysc_expand.cat_checks := List.mem "cat-checks" opts;
+  Sysc_expand.fan_ladders := List.mem "fan-ladders" opts;
+  Sysc_expand.fan_cap := min 256 machine.Sysc_machine.max_parallel_gates;
+  Hashtbl.reset Sysc_expand.fan_widths;
   Hashtbl.reset Sysc_expand.independent_binders;
   Hashtbl.reset Sysc_expand.family_binders;
   Sysc_expand.family_conditions := [];
@@ -688,11 +693,14 @@ and compile_shared ~maintain ~keep_ir ~opts ~listing_checks ~(machine : Sysc_mac
       let port = Option.value ~default:false (Hashtbl.find_opt helper_port u.uname) in
       let block = Add (Var "dbase", Lit (helper_n u.uname)) in
       let cq = if List.mem "cq" u.uformals then Add (Var "cq", Lit 1) else Lit 0 in
+      (* a fan helper's workspace [cw, cw + M) *)
+      let cw = match Hashtbl.find_opt Sysc_expand.fan_widths u.uname with
+        | Some w -> Add (Var "cw", Lit w) | None -> Lit 0 in
       let reads = Option.value ~default:[] (Hashtbl.find_opt helper_reads u.uname) in
       let ends k = List.fold_left (fun acc -> function
         | BA (k', b, len) when k' = k -> fold (Add (acc, Add (b, len))) | _ -> acc) (Lit 0) reads in
       { Sys_ast.t_data = (if port then Lit 0 else block)
-      ; t_anc = fold (Add ((if port then block else Lit 0), cq))
+      ; t_anc = fold (Add (Add ((if port then block else Lit 0), cq), cw))
       ; t_c = ends Rec; t_syn = ends Syn }
     end
     else
@@ -747,7 +755,8 @@ and compile_shared ~maintain ~keep_ir ~opts ~listing_checks ~(machine : Sysc_mac
                     qubit_routing_bandwidth: %d qubits/us, ancilla_bandwidth: %d qubits/us }"
       name (if Sysc_expand.is_walk name then machine.Sysc_machine.qubits
             else if Sysc_expand.is_round_helper name then helper_n name + helper_per name
-            else helper_n name + 1)
+            else helper_n name + 1
+                 + Option.value ~default:0 (Hashtbl.find_opt Sysc_expand.fan_widths name))
       (max 1 span) pk.(0) pk.(1) pk.(2) pk.(3) pk.(4) pk.(5) in
   let contract name = match List.find_opt (fun d -> d.System_contracts.name = name) declarations with
     | Some d -> d.System_contracts.text

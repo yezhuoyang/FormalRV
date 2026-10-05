@@ -295,6 +295,9 @@ let block_offset what ~(port : bool) (q : qubit) : int =
   | Some c -> c
   | None -> refusal "%s: the target %s[%s] is not dbase + a literal site" what q.reg (pp q.index)
 
+(* the cells each fan helper's arms use, as L1 found them (for the callers' rule) *)
+let fan_cells : (string, int) Hashtbl.t = Hashtbl.create 8
+
 let check_dispatch (m : M.t) (code : Code.block) (g : S.gadget) (body : S.prog) : int =
   let name = g.S.gname in
   (* a multi-code file's helper names its code (`...__<Code>`) *)
@@ -302,6 +305,7 @@ let check_dispatch (m : M.t) (code : Code.block) (g : S.gadget) (body : S.prog) 
   let kind, port = try Sysc_templates.dispatch_kind name
     with Sysc_templates.Mismatch msg -> refusal "%s" msg in
   let ladder = Sysc_expand.has_prefix Sysc_expand.ladder_prefix name in
+  let fan = Sysc_expand.has_prefix Sysc_expand.fan_prefix name in
   let arms = match body with
     | S.Case (Var "sel", arms) -> arms
     | _ -> refusal "%s: a representative helper must be one dispatch on its selector" name in
@@ -312,6 +316,31 @@ let check_dispatch (m : M.t) (code : Code.block) (g : S.gadget) (body : S.prog) 
     let sites, negative = try Sysc_templates.declared_row code kind j
       with Sysc_templates.Mismatch msg -> refusal "%s" msg in
     let gates = ref [] and signs = ref 0 and frames = ref [] in
+    if fan then begin
+      (* the arm rule of Sysc_templates.fan_arm, on the arm's operations in time order (`hold`
+         refuses two overlapping uses of one qubit, so the order is the execution order) *)
+      let ctl (q : qubit) = if q.reg <> "ancilla" then None
+        else if q.key = "ancilla:" ^ Sysc_lin.canon_key (Var "cq") then Some Sysc_templates.FCq
+        else match lit_diff q.index (Var "cw") with
+          | Some c when c >= 0 -> Some (Sysc_templates.FCw c) | _ -> None in
+      let ops = ref [] in
+      walk_line m what (flatten what arm) (fun (u : use) ->
+        List.iter (fun (_, inst) -> if inst <> None then
+          refusal "%s: an operation on an ancilla the alternative requests itself" what) u.operands;
+        let op = match u.ev.op.S.kind, u.operands with
+          | S.Gate2q "CNOT", [ (c, _); (t, _) ] when ctl c <> None && ctl t <> None ->
+              Sysc_templates.FCopy (Option.get (ctl c), Option.get (ctl t))
+          | S.Gate2q gate, [ (c, _); (t, _) ] when ctl c <> None ->
+              let letter = match gate with "CNOT" -> Code.PX | "CY" -> Code.PY | "CZ" -> Code.PZ
+                | _ -> refusal "%s: gate %s is not a controlled Pauli" what gate in
+              Sysc_templates.FCtrl (Option.get (ctl c), (block_offset what ~port t, letter))
+          | S.Gate1q "Z", [ (c, _) ] when ctl c <> None -> Sysc_templates.FSign (Option.get (ctl c))
+          | k, _ -> refusal "%s: unexpected `%s`" what (S.opkind_pretty k) in
+        ops := op :: !ops);
+      let w = try Sysc_templates.fan_arm what sites negative (List.rev !ops)
+        with Sysc_templates.Mismatch msg -> refusal "%s" msg in
+      Hashtbl.replace fan_cells name (max w (Option.value ~default:0 (Hashtbl.find_opt fan_cells name)))
+    end else
     walk_line m what (flatten what arm) (fun (u : use) ->
       List.iter (fun (_, inst) -> if inst <> None then
         refusal "%s: an operation on an ancilla the alternative requests itself" what) u.operands;
@@ -325,7 +354,8 @@ let check_dispatch (m : M.t) (code : Code.block) (g : S.gadget) (body : S.prog) 
       | S.Gate1q "Z", [ (c, _) ] when ladder && c.key = "ancilla:" ^ Sysc_lin.canon_key (Var "cq") -> incr signs
       | S.PauliFrameUpdate, _ when not ladder -> frames := u.ev.op :: !frames
       | k, _ -> refusal "%s: unexpected `%s`" what (S.opkind_pretty k));
-    if ladder then begin
+    if fan then ()
+    else if ladder then begin
       let got = List.sort compare !gates in
       if List.length (List.sort_uniq compare (List.map fst got)) <> List.length got then
         refusal "%s: a site is targeted twice" what;
@@ -357,6 +387,117 @@ let check_dispatch (m : M.t) (code : Code.block) (g : S.gadget) (body : S.prog) 
       | _ -> refusal "%s: a frame alternative must be one frame update" what
     end) arms;
   List.length arms
+
+(* ---- L1d: the callers of the fan helpers ----
+
+   The callers' rule of `Sysc_templates.check_fan_callers`, on the listing: in a body that
+   calls a fan helper, its `cw` argument is the first cell of a `request_ancilla` of literal
+   count at least the cells the helper uses (`fan_cells`), made earlier in the same scope or an
+   enclosing one, not yet released, and released (if at all) in the scope of its request; no
+   other operation or call names a cell of that range by a literal offset from its base.  A
+   request is fresh |0>, each call returns it to |0>, so it is |0> at every call.  A cell named
+   by an index not comparable with the base is the allocation's to keep apart (C5).  Returns
+   the fan calls checked. *)
+let check_fan_callers (what : string) (body : S.prog) : int =
+  let is_fan n = Sysc_expand.has_prefix Sysc_expand.fan_prefix n in
+  (* a request or release of a range, alone or batched by the ancilla bandwidth: a loop of
+     literal trips whose trip k names the literal count c_k at base + c_0 + ... + c_(k-1); the
+     range [base, base + total) *)
+  let ranged (p : S.prog) : (bool * idx * idx) option = match p with
+    | S.Op { S.kind = (S.RequestAncilla n | S.ReleaseAncilla n) as k; S.sites = [ site ]; _ } ->
+        Some ((match k with S.RequestAncilla _ -> true | _ -> false), fold site.S.sidx, fold n)
+    | S.ForRange (v, lo, hi, _, S.Op { S.kind = (S.RequestAncilla n | S.ReleaseAncilla n) as k; S.sites = [ site ]; _ }) ->
+        (match fold lo, fold hi with
+         | Lit lo, Lit hi when hi > lo ->
+             let at i e = fold (subst_idx [ (v, Lit i) ] e) in
+             let base = at lo site.S.sidx in
+             let rec tile i off = if i = hi then Some off else
+               match at i n, lit_diff (at i site.S.sidx) base with
+               | Lit c, Some d when d = off && c >= 1 -> tile (i + 1) (off + c)
+               | _ -> None in
+             Option.map (fun total -> ((match k with S.RequestAncilla _ -> true | _ -> false), base, Lit total)) (tile lo 0)
+         | _ -> None)
+    | _ -> None in
+  let bases = ref [] in
+  let rec collect (p : S.prog) = match p with
+    | S.Seq (a, b) -> collect a; collect b
+    | S.ForRange (_, _, _, _, b) | S.Guard (_, b) -> collect b
+    | S.Case (_, arms) -> List.iter (fun (_, b) -> collect b) arms
+    | S.Call (n, [ _; _; _; cw ], _) when is_fan n -> bases := fold cw :: !bases
+    | S.Call (n, _, _) when is_fan n -> refusal "%s: a call of %s without its four arguments" what n
+    | _ -> () in
+  collect body;
+  if !bases = [] then 0 else begin
+    let ws = List.sort_uniq compare !bases in
+    (* the widest request at each workspace base: the range no other operation may name *)
+    let width : (idx, int) Hashtbl.t = Hashtbl.create 4 in
+    let rec widths (p : S.prog) = match p with
+      | S.Seq (a, b) -> widths a; widths b
+      | S.Guard (_, b) -> widths b
+      | S.Case (_, arms) -> List.iter (fun (_, b) -> widths b) arms
+      | p when (match ranged p with Some (true, b, _) -> List.mem b ws | _ -> false) ->
+          (match ranged p with
+           | Some (_, b, Lit n) -> Hashtbl.replace width b (max n (Option.value ~default:0 (Hashtbl.find_opt width b)))
+           | Some (_, b, n) -> refusal "%s: the fan workspace ancilla[%s] is requested with the symbolic count %s" what
+                                 (pp b) (pp n)
+           | None -> ())
+      | S.ForRange (_, _, _, _, b) -> widths b
+      | _ -> () in
+    widths body;
+    let inside (e : idx) = List.exists (fun b ->
+      match lit_diff e b, Hashtbl.find_opt width b with
+      | Some c, Some n -> c >= 0 && c < n | Some c, None -> c = 0 | None, _ -> false) ws in
+    let touches (ss : S.site list) = List.exists (fun (s : S.site) ->
+      s.S.sreg <> S.RData && (inside s.S.sidx || (match s.S.shi with
+        | None -> false
+        | Some h -> inside h || List.exists (fun b ->
+            match lit_diff s.S.sidx b, lit_diff h b, Hashtbl.find_opt width b with
+            | Some lo, Some hi, Some n -> lo < n && hi >= 0 | _ -> false) ws))) ss in
+    let calls = ref 0 in
+    (* live: the requested workspaces (base -> count); local: those requested in this scope *)
+    let rec go (live : (idx * int) list) (local : idx list) (p : S.prog) : (idx * int) list * idx list =
+      match p with
+      | S.Skip -> (live, local)
+      | S.Seq (a, b) -> let live, local = go live local a in go live local b
+      | p when (match ranged p with Some (_, b, _) -> List.mem b ws | None -> false) ->
+          (match ranged p with
+           | Some (true, b, n) ->
+               if List.mem_assoc b live then refusal "%s: the fan workspace ancilla[%s] is requested twice" what (pp b);
+               (match n with Lit n -> ((b, n) :: live, b :: local) | _ -> assert false)
+           | Some (false, b, n) -> release live local b n
+           | None -> assert false)
+      | S.ForRange (_, _, _, _, b) | S.Guard (_, b) -> ignore (go live [] b); (live, local)
+      | S.Case (_, arms) -> List.iter (fun (_, b) -> ignore (go live [] b)) arms; (live, local)
+      | S.Op o ->
+          if touches o.S.sites then
+            refusal "%s: `%s` names a cell of a fan workspace" what (S.opkind_pretty o.S.kind);
+          (live, local)
+      | S.Call (n, [ sel; cq; dbase; cw ], _) when is_fan n -> fan_call live local n sel cq dbase cw
+      | S.Call (n, args, _) ->
+          if List.exists inside args then refusal "%s: a call of %s names a cell of a fan workspace" what n;
+          (live, local)
+    and release live local b n =
+          (match List.assoc_opt b live with
+           | None -> refusal "%s: the fan workspace ancilla[%s] is released and was not requested" what (pp b)
+           | Some k ->
+               if not (List.mem b local) then
+                 refusal "%s: the fan workspace ancilla[%s] is released in a scope inside its request's" what (pp b);
+               if fold n <> Lit k then refusal "%s: the fan workspace ancilla[%s] is released partly" what (pp b));
+          (List.remove_assoc b live, List.filter (( <> ) b) local)
+    and fan_call live local n sel cq dbase cw =
+          if List.exists inside [ sel; cq; dbase ] then
+            refusal "%s: a call of %s names a cell of a fan workspace outside `cw`" what n;
+          let need = match Hashtbl.find_opt fan_cells n with
+            | Some k -> k | None -> refusal "%s: the fan helper %s was not checked" what n in
+          (match List.assoc_opt (fold cw) live with
+           | None -> refusal "%s: the workspace ancilla[%s] of a call of %s is not requested before it" what (pp cw) n
+           | Some k when k < need ->
+               refusal "%s: the workspace ancilla[%s] of %d cells is narrower than the %d cells %s uses" what (pp cw) k need n
+           | Some _ -> incr calls);
+          (live, local) in
+    ignore (go [] [] body);
+    !calls
+  end
 
 (* ---- L1c: the |Y+> encoder ---- *)
 
@@ -394,9 +535,10 @@ let prof (what : string) (name : string) (f : unit -> 'a) : 'a =
 
 (* ---- L1 ---- *)
 
-type templates = { round_checks : int; alternatives : int; encoder_gates : int }
+type templates = { round_checks : int; alternatives : int; encoder_gates : int; fan_calls : int }
 
 let templates ?only ~(machine : M.t) ~(code : Code.block) (f : S.sys_file) : templates =
+  Hashtbl.reset fan_cells;
   List.fold_left (fun acc (g : S.gadget) ->
     let body () = S.gadget_body_for_export ~gadgets:f.S.gadgets g in
     if not (selected only g.S.gname) then acc else
@@ -407,7 +549,15 @@ let templates ?only ~(machine : M.t) ~(code : Code.block) (f : S.sys_file) : tem
       { acc with alternatives = acc.alternatives + check_dispatch machine code g (body ()) }
     else if Sysc_expand.is_encoder_helper g.S.gname then
       { acc with encoder_gates = acc.encoder_gates + check_encoder machine code g (body ()) }
-    else acc) { round_checks = 0; alternatives = 0; encoder_gates = 0 } f.S.gadgets
+    else acc) { round_checks = 0; alternatives = 0; encoder_gates = 0; fan_calls = 0 } f.S.gadgets
+  |> fun acc ->
+  (* the callers of the fan helpers, once every helper is checked *)
+  if Hashtbl.length fan_cells = 0 then acc else
+  let calls = List.fold_left (fun n (g : S.gadget) ->
+    if not (selected only g.S.gname) || Sysc_expand.is_local_helper g.S.gname then n
+    else n + check_fan_callers g.S.gname (S.gadget_body_for_export ~gadgets:f.S.gadgets g)) 0 f.S.gadgets in
+  let calls = if only = None then calls + check_fan_callers "program" f.S.body else calls in
+  { acc with fan_calls = calls }
 
 (* ---- L2: the work the .qec demands ----
 

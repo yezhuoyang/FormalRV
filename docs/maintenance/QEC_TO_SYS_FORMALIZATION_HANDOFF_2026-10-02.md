@@ -274,6 +274,21 @@ Built from HEAD with 82a20d57 (P6), 686dcafe and 746533b1 (L3). The open C5 item
 - **`fuse-fanout` over a code with many logicals per block.** CainXu's fused fan-out family `PROD i . X[LogicData[(b+i)/1480][(b+i)%1480]]` places several members in one LP24 block. The staged compiler's family merges assume distinct blocks: the `blocks=distinct` side condition, the cat path that runs members' ladders together, and C2's emitted-family simulation (instances with distinct blocks only). The refusal (a symbolic logical index in a family member) is the first symptom. Support needs sequential ladders for members sharing a block, no cat concurrency across them, and C2 instances with shared blocks. Until then CainXu is compiled without `fuse-fanout`, which is conservative.
 - **`pipeline-carry`** (R1, `Spacelike_chain`, unowned code labelled scratch) refuses on CainXu: "the box has no logical read to clone".
 
+### S4 `fan-ladders` (2026-10-05)
+
+The first item of the CainXu plan that the user approved (formalrv-8e; order S4, S1 phase 1, S3, S1 phase 2). It is an optional P2 pass: a dispatched ladder fans its check qubit out over a |0> workspace and returns the workspace to |0>. It is checked by an in-order copy-tracking rule for each arm (C2 and L1) and by a callers' rule for the workspace (C2 and L1). Details are in the design doc, §4.6a.
+
+Controls:
+- 16 arm-rule judgements.
+- A stabilizer simulation of 7 LPProc arms (weights 66-413), each with its unfan-dropped control.
+- 35 listing faults on two programs (ZZ 14, YY 21), all refused, also by L1 alone (`--no-k6`).
+- The generic mutants.
+- Corpus 66/66 byte-identical with the option off. GE2021 and Gidney2025 have no dispatch helper, so they are unchanged.
+
+Bug found and fixed while testing: L1's callers' rule refused a correct workspace request that was batched by the ancilla bandwidth.
+
+The CainXu compile with the option is formalrv-8e's.
+
 ## Open items, in the order I would take them
 
 0. **Listing-level checkers for F16–F18** (before items 2–5; each runs on the final `Sys_ast`,

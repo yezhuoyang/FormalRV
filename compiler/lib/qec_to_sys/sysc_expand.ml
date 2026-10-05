@@ -113,7 +113,9 @@ let code_tag (c : Code.block) : string option = if is_multi () then Some c.Code.
 (* Representative helpers (a symbolic logical index, resolved from the declared rows). *)
 let ladder_prefix = "logicalLadder"
 let frame_prefix = "logicalFrame"
-let is_dispatch_helper n = has_prefix ladder_prefix n || has_prefix frame_prefix n
+(* `fan-ladders`: a ladder helper whose arms fan the check qubit out over a workspace *)
+let fan_prefix = "fanLadder"
+let is_dispatch_helper n = has_prefix ladder_prefix n || has_prefix frame_prefix n || has_prefix fan_prefix n
 (* The |Y+> encoder of the declared code, written once (`dbase`: the fresh block). *)
 let encoder_name = "encodeYPlus"
 let is_encoder_helper n = n = encoder_name
@@ -381,6 +383,63 @@ let read_kind_name = function
                                               || (c >= '0' && c <= '9') then c else '_')
                                    (Qppm_ast.creg_pretty r)
 
+(* ---- fan-out ladders (`fan-ladders`) ----
+
+   `fanLadder<K>[LogicalAncilla](sel, cq, dbase, cw)`: alternative j is controlled-K[j] from
+   `cq` with the workspace [cw, cw + M) returned to |0>, as the fan tree
+
+     CNOT cq -> cw;  F_m;  chunk c of the row controlled by cw + c (c < m);  F_m^-1;  CNOT cq -> cw;
+     Z cq iff the row is negative
+
+   with F_m the ceil(log2 m) doubling layers CNOT cw + i -> cw + i + 2^l (i < 2^l, i + 2^l < m)
+   and the row's sites cut in order into m chunks of ceil(w/m).  The tree is rooted in the
+   workspace, so cq carries two CNOTs and the sign only (P6 does not relate cq and cw, and would
+   serialise a tree rooted at cq).  m is the power of two up to the cap that minimises
+   2 + 2 log2 m + ceil(w/m) (m = 1: the plain ladder from cq, w layers).  M = the largest m of
+   the helper's arms.  The caller passes the base of a fresh group of width M that only these
+   calls touch (C2/L1 check the arm by copy tracking and the caller by `check_fan_callers`). *)
+let ceil_log2 m = let rec go l = if 1 lsl l >= m then l else go (l + 1) in if m <= 1 then 0 else go 0
+let fan_cap = ref 256
+let fan_ladders = ref false
+(* each emitted fan helper's M, for its header and contract *)
+let fan_widths : (string, int) Hashtbl.t = Hashtbl.create 8
+
+let fan_size (w : int) : int =
+  let cost m = if m = 1 then w else 2 + 2 * ceil_log2 m + (w + m - 1) / m in
+  let rec go m best = if m > !fan_cap then best else go (2 * m) (if cost m < cost best then m else best) in
+  go 2 1
+
+let fan_name ?tag kind ~port = fan_prefix ^ kind_name kind ^ (if port then "LogicalAncilla" else "")
+                               ^ tag_suffix tag
+
+(* M: the workspace width of a kind's helper (1: no arm fans, the plain ladder is used) *)
+let fan_width (code : Code.block) (kind : Qppm_ast.pkind) : int =
+  List.fold_left (fun acc j -> max acc (fan_size (List.length (factor_row code kind j).Code.sites)))
+    1 (List.init code.Code.k Fun.id)
+
+let fan_alt (code : Code.block) (kind : Qppm_ast.pkind) ~port ~(cq : qubit) ~(cw : int -> qubit) (j : int) : prog =
+  let row = factor_row code kind j in
+  let w = List.length row.Code.sites in
+  let m = fan_size w in
+  if m = 1 then ladder_alt code kind ~port ~cq j else
+  let size = (w + m - 1) / m in
+  let layers = List.init (ceil_log2 m) Fun.id in
+  let layer l = List.filter_map (fun i ->
+    if i + (1 lsl l) < m then Some (Op (G2 ("CNOT", cw i, cw (i + (1 lsl l))))) else None)
+    (List.init (1 lsl l) Fun.id) in
+  let fan = List.concat_map layer layers and unfan = List.concat_map layer (List.rev layers) in
+  let chunks = List.mapi (fun i (q, p) -> Op (G2 (ctrl_gate p, cw (i / size), helper_block ~port q))) row.Code.sites in
+  seq_all ([ Op (G2 ("CNOT", cq, cw 0)) ] @ fan @ chunks @ unfan @ [ Op (G2 ("CNOT", cq, cw 0)) ]
+           @ (if row.Code.negative then [ Op (G1 ("Z", cq)) ] else []))
+
+let fan_helper (code : Code.block) (kind : Qppm_ast.pkind) ~(port : bool) : unit_ =
+  Hashtbl.replace fan_widths (fan_name ?tag:(code_tag code) kind ~port) (fan_width code kind);
+  { uname = fan_name ?tag:(code_tag code) kind ~port
+  ; uformals = [ "sel"; "cq"; "dbase"; "cw" ]
+  ; ubody = Cases (Var "sel", List.init code.Code.k (fun j ->
+      (j, fan_alt code kind ~port ~cq:(QP (Var "cq")) ~cw:(fun i -> QP (fold (Add (Var "cw", Lit i)))) j)))
+  ; uprogram = false }
+
 let frame_name ?tag kind ~port (shape : read_kind list) =
   frame_prefix ^ kind_name kind ^ (if port then "LogicalAncilla" else "")
   ^ "_" ^ String.concat "" (List.map read_kind_name shape) ^ tag_suffix tag
@@ -502,7 +561,6 @@ let cat_chunk = 4
    of the same loop touches (a cat layer: sources i < 2^l, targets i + 2^l). *)
 let independent_binders : (string, unit) Hashtbl.t = Hashtbl.create 8
 let cat_layers_table = "rvCatLayers"
-let ceil_log2 m = let rec go l = if 1 lsl l >= m then l else go (l + 1) in if m <= 1 then 0 else go 0
 let cat_pow_table = "rvPow2"
 let ensure_cat_table () =
   if not (Hashtbl.mem Sys_ast.listing_tables cat_layers_table) then
@@ -899,15 +957,28 @@ let expand_merge (e : env) (tgt : Qec_ast.ltarget) (m : Qec_ast.merged_blk) : pr
       Op (G2 (ctrl_gate p, ctl, block_qubit e f q))) row.Code.sites in
     let sign = if row.Code.negative then [ Op (G1 ("Z", ctl)) ] else [] in
     seq_all (gates @ sign) in
+  (* `fan-ladders`: one workspace for the merge's fanned calls, defined before its rounds (each
+     call returns it to |0>) *)
+  let fan_ws = ref None in
   (* a symbolic index calls the representative helper with the check qubit and block *)
   let dispatch f l =
     check_family e f;
     let port = is_port f in
     let code = factor_code e f in
-    let name = ladder_name ?tag:(code_tag code) f.Qec_ast.lkind ~port in
-    need_helper (lazy (ladder_helper code f.Qec_ast.lkind ~port)) name;
     let cq = match c0 with QG (g, x) -> fold (Add (Var (base_var g), x)) | _ -> assert false in
-    Call (name, [ l; cq; block_base e f ]) in
+    let width = if !fan_ladders then fan_width code f.Qec_ast.lkind else 1 in
+    if width > 1 then begin
+      let name = fan_name ?tag:(code_tag code) f.Qec_ast.lkind ~port in
+      need_helper (lazy (fan_helper code f.Qec_ast.lkind ~port)) name;
+      let g = match !fan_ws with
+        | Some (g, w) -> fan_ws := Some (g, max w width); g
+        | None -> let g = fresh e "fanw" in fan_ws := Some (g, width); g in
+      Call (name, [ l; cq; block_base e f; Var (base_var g) ])
+    end else begin
+      let name = ladder_name ?tag:(code_tag code) f.Qec_ast.lkind ~port in
+      need_helper (lazy (ladder_helper code f.Qec_ast.lkind ~port)) name;
+      Call (name, [ l; cq; block_base e f ])
+    end in
   let round_of ladders =
     seq_all ([ Op (G1 ("H", c0)) ] @ ladders
              @ [ Op (G2 ("CNOT", c0, helper)) ] @ [ Op (Meas (Sys_ast.BX, c0, out 0))
@@ -1038,7 +1109,9 @@ let expand_merge (e : env) (tgt : Qec_ast.ltarget) (m : Qec_ast.merged_blk) : pr
         cat_loop ~m:(Lit mm) ~layers:(Lit (ceil_log2 mm))
           (fun root -> ladder root (List.hd chs) @ (if negative then [ Op (G1 ("Z", root)) ] else []))
           (fun kq -> seq_all (List.mapi (fun c ch -> seq_all (ladder (kq (Lit c)) ch)) (List.tl chs)))
-    | None, None -> (For (s, Lit 0, Lit r, round_of ladders), Skip)
+    | None, None ->
+        let rounds = For (s, Lit 0, Lit r, round_of ladders) in
+        ((match !fan_ws with Some (g, w) -> seq (Def (g, Lit w, GPhys)) rounds | None -> rounds), Skip)
     | Some fn, _ ->
         ensure_cat_table ();
         let size = fold (Add (Lit 1, Sub (fn.Qec_ast.fhi, fn.Qec_ast.flo))) in

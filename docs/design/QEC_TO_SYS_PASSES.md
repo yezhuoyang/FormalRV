@@ -427,6 +427,54 @@ merge's extraction and flushed before any other statement, loop, guard, call or 
 they touch only the invented band and the outcome records. The cat size is capped so that its parity
 (m + 1 bits in one frame update) fits the classical capacity.
 
+**`fan-ladders` (P2, 2026-10-05).** A merge factor with a symbolic logical index calls the
+representative helper; with this option the helper is `fanLadder<K>[LogicalAncilla](sel, cq, dbase,
+cw)` instead of `logicalLadder<K>`. Arm j still measures nothing and writes no record: it is
+controlled-(±K[j]) from `cq`, with the workspace `[cw, cw + M)` returned to |0>. The fan tree is
+rooted in the workspace: CNOT cq → cw; ⌈log₂ m⌉ doubling layers CNOT cw+i → cw+i+2^l; the row's
+sites cut in order into m chunks of ⌈w/m⌉, chunk c controlled by cw + c; the layers reversed;
+CNOT cq → cw; Z on cq iff the row is negative. Rooting at cq would serialize every layer against
+cq, because P6 does not relate the signatures cq and cw. m is the power of two up to
+min(256, `max_parallel_gates`) that minimizes 2 + 2·log₂ m + ⌈w/m⌉; m = 1 is the plain ladder.
+M is the largest m over the helper's arms. Each merge defines one workspace group of width M
+before its rounds and passes its base to every fanned call. The header's ancilla total adds
+`cw + M`, and the derived contract adds M qubits.
+
+Checks:
+- **Arm rule** (`Sysc_templates.fan_arm`, run by C2 on the IR and by L1 on the listing in time
+  order). It walks the arm's operations and keeps a bit s(x) per control: s(cq) = 1 and every
+  cell 0 on entry.
+  - A CNOT between controls (never onto cq) xors s.
+  - A controlled Pauli onto a block site needs s = 1 at its control.
+  - The only other operation allowed is Z on cq.
+
+  At the end every cell must be 0, the sites must be the declared row with none twice, and Z on
+  cq must appear iff the row is negative. This is exact on the controls' computational basis: in
+  the branch cq = c every control holds s(x)·c.
+- **Callers' rule** (`check_fan_callers`, C2 and L1). The `cw` argument must be the base of a
+  group (C2) or a `request_ancilla` (L1) defined earlier in scope (in L1 also a request batched by
+  the ancilla bandwidth: a loop of literal trips whose literal pieces tile the range), of literal width at least the
+  cells the arms use, and released only in its own scope. Nothing else in the unit may name that
+  group, or a cell at a literal offset from that base. A request is fresh |0>, and each call
+  returns it to |0>. Disjointness from cq and the blocks is C5's, as cq's is.
+- **Controls** (`sysc_listing_mutants --fan`).
+  - 16 judgements of the arm rule on operation lists, independent of timing.
+  - Listing faults in three arms per helper and at each fan call.
+  - All are refused with K6, and refused by L1 alone with `--no-k6`.
+
+Measured on the ZZ merge example recompiled for LPProc (k = 148, so the logical index is symbolic):
+- On the CainXu machine (gate2q 20 µs, routes 1 µs, unbounded bandwidth), `logicalLadderZ` took
+  6.16 ms per call and `fanLadderZ` (M = 64) takes 0.381 ms. The program goes from 368.2 to 137.0 ms.
+- On a machine with 16 qubits/µs of routing bandwidth the fan does not pay: 41.89 ms against
+  41.55 ms. The size m is chosen by gate layers only, so the option is for machines whose
+  two-qubit gate dominates the route.
+
+The OCaml VM validates both listings. The Python VM refuses every dispatched helper (`case` is
+unsupported), with or without the option. Off by default; with it off, the corpus listings are
+byte-identical (66 of 66). Not fault
+tolerant, like the serial ladder it replaces: one control fault spreads to up to m chunks
+(compiler verification scope is ideal).
+
 **P6 precision (always on).**
 - The list scheduler compares accesses under different address signatures. It used to treat them
   all as dependent, which serialized every cat CZ onto a logical-ancilla block.
@@ -1336,7 +1384,7 @@ caught there.
 - **M5** (done for this round of work, stopped on the owner's call 2026-09-30): `pack-calls`, `unroll-small`,
   `pipeline-loops`, `shallow-prep`, `colour-rounds`, `parallel-decode`, `cat-checks`, `route-rounds`, `trip-clocks`,
   `round-major`, `peel-first`, `actual-services`, `layered-rounds`, `pack-loops`, `recursion-share` and
-  `late-items` (and on 2026-10-01 `yield-decodes`, §4.6e), plus the always-on P6 rules and precision fixes (§4.6a–§4.6d). Streamed decoding was withdrawn (a uniform
+  `late-items` (and on 2026-10-01 `yield-decodes`, §4.6e; on 2026-10-05 `fan-ladders`, §4.6a), plus the always-on P6 rules and precision fixes (§4.6a–§4.6d). Streamed decoding was withdrawn (a uniform
   reaction time). Call overlap on the runway chain is done (MAJ pitch 102.5 µs with `late-items`).
   Admitted and left open (§4.6d):
   - merged product-and-parent rounds;

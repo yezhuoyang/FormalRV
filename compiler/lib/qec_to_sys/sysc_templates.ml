@@ -604,9 +604,9 @@ let declared_row (code : Code.block) (kind : Qppm_ast.pkind) (j : int) : (int * 
        | _ -> mismatch "logical Y of code `%s` at index %d is not Hermitian" code.Code.name j)
 
 let dispatch_kind (name : string) : Qppm_ast.pkind * bool =
-  let rest = if Sysc_expand.has_prefix Sysc_expand.ladder_prefix name
-    then String.sub name (String.length Sysc_expand.ladder_prefix) (String.length name - String.length Sysc_expand.ladder_prefix)
-    else String.sub name (String.length Sysc_expand.frame_prefix) (String.length name - String.length Sysc_expand.frame_prefix) in
+  let prefix = List.find (fun p -> Sysc_expand.has_prefix p name)
+      [ Sysc_expand.ladder_prefix; Sysc_expand.fan_prefix; Sysc_expand.frame_prefix ] in
+  let rest = String.sub name (String.length prefix) (String.length name - String.length prefix) in
   let kind = match rest.[0] with 'X' -> Qppm_ast.X | 'Y' -> Qppm_ast.Y | 'Z' -> Qppm_ast.Z
     | _ -> mismatch "%s: unknown Pauli kind" name in
   let port = Sysc_expand.has_prefix "LogicalAncilla" (String.sub rest 1 (String.length rest - 1)) in
@@ -625,11 +625,63 @@ let block_offset ~(port : bool) (what : string) (q : qubit) : int =
       | [ ("dbase", 1) ], c -> c
       | _ -> mismatch "%s: target `%s` is not dbase + a literal site" what (pp e)
 
+(* ---- fan-out ladders: the arm rule (C2 and L1) ----
+
+   An arm of a `fanLadder` helper, as its operations in order, over the controls cq (`FCq`)
+   and the workspace cells cw + i (`FCw i`).  The walk keeps, per control x, the bit s(x):
+   s(cq) = 1 and every cell 0 on entry (the caller passes a workspace in |0>, its rule).
+
+     CNOT a -> b, both controls, b <> cq    s(b) := s(b) xor s(a)
+     C-P a -> block site t                   requires s(a) = 1; collects (t, P)
+     Z cq                                    the sign
+     anything else                           refused
+
+   and at the end every cell is 0 again, the collected sites are the declared row with no
+   site twice, and Z is on cq iff the row is negative.  Why that is controlled-(+-K[j]) on cq
+   with the workspace back to |0>: on the controls' computational basis, in the branch
+   cq = c every control x holds s(x) * c (a CNOT permutes basis states by xor, and a
+   controlled Pauli is diagonal on its control), so a C-P from a control with s = 1 applies
+   P^c to its site; the sites are distinct and Paulis on distinct sites commute
+   (Ladder.ctrl_list_prod; the sign, Ladder.ctrl_neg); at the end the cells hold 0 * c.  The
+   block lies in another register than the controls (data), or, for a LogicalAncilla block,
+   apart from them by the caller's allocation (C5), as for cq.  Returns the cells used (the
+   workspace width the caller must provide). *)
+type fan_ctl = FCq | FCw of int
+type fan_op = FCopy of fan_ctl * fan_ctl | FCtrl of fan_ctl * (int * Code.pauli) | FSign of fan_ctl
+
+let fan_arm (what : string) (sites : (int * Code.pauli) list) (negative : bool) (ops : fan_op list) : int =
+  let cells : (int, bool) Hashtbl.t = Hashtbl.create 16 in
+  let width = ref 0 in
+  let get = function FCq -> true | FCw i -> width := max !width (i + 1); Option.value ~default:false (Hashtbl.find_opt cells i) in
+  let got = ref [] and signs = ref 0 in
+  List.iter (function
+    | FCopy (_, FCq) -> mismatch "%s: a CNOT onto cq" what
+    | FCopy (a, (FCw i as b)) ->
+        if a = b then mismatch "%s: a CNOT from a cell onto itself" what;
+        Hashtbl.replace cells i (get a <> get b)
+    | FCtrl (a, site) ->
+        if not (get a) then mismatch "%s: a controlled Pauli from a control that does not hold cq" what;
+        got := site :: !got
+    | FSign FCq -> incr signs
+    | FSign _ -> mismatch "%s: the sign is not on cq" what) ops;
+  Hashtbl.iter (fun i v -> if v then mismatch "%s: workspace cell %d is not returned to |0>" what i) cells;
+  let got = List.sort compare !got in
+  if List.length (List.sort_uniq compare (List.map fst got)) <> List.length got then
+    mismatch "%s: a site is targeted twice" what;
+  if got <> sites then mismatch "%s: the ladder is not the declared row" what;
+  if !signs <> (if negative then 1 else 0) then
+    mismatch "%s: %d Z on cq for a %s row" what !signs (if negative then "negative" else "positive");
+  !width
+
+(* each checked fan helper's workspace width (the cells its arms use), for the callers' rule *)
+let fan_used : (string, int) Hashtbl.t = Hashtbl.create 8
+
 let check_dispatch (code : Code.block) (u : unit_) : int =
   (* a multi-code file's helper names its code (`...__<Code>`) *)
   let code = Sysc_expand.tagged_code code u.uname in
   let kind, port = dispatch_kind u.uname in
   let ladder = Sysc_expand.has_prefix Sysc_expand.ladder_prefix u.uname in
+  let fan = Sysc_expand.has_prefix Sysc_expand.fan_prefix u.uname in
   let alts = match u.ubody with
     | Cases (Var "sel", alts) -> alts
     | _ -> mismatch "%s: a representative helper must be one case on its selector" u.uname in
@@ -639,7 +691,23 @@ let check_dispatch (code : Code.block) (u : unit_) : int =
     let what = Printf.sprintf "%s alternative %d" u.uname j in
     let sites, negative = declared_row code kind j in
     let ops = List.map (function Op o -> o | _ -> mismatch "%s: a non-operation" what) (Sysc_ir.items body) in
-    if ladder then begin
+    if fan then begin
+      let ctl = function
+        | QP (Var "cq") -> Some FCq
+        | QP e -> (match Sysc_lin.exact (fold e) with
+            | [ ("cw", 1) ], c when c >= 0 -> Some (FCw c) | _ -> None)
+        | _ -> None in
+      let letter = function "CNOT" -> Code.PX | "CY" -> Code.PY | "CZ" -> Code.PZ
+        | g -> mismatch "%s: gate %s is not a controlled Pauli" what g in
+      let fops = List.map (fun o -> match o with
+        | G2 ("CNOT", a, b) when ctl a <> None && ctl b <> None ->
+            FCopy (Option.get (ctl a), Option.get (ctl b))
+        | G2 (g, a, t) when ctl a <> None -> FCtrl (Option.get (ctl a), (block_offset ~port what t, letter g))
+        | G1 ("Z", a) when ctl a <> None -> FSign (Option.get (ctl a))
+        | o -> mismatch "%s: unexpected %s" what (op_pretty o)) ops in
+      let w = fan_arm what sites negative fops in
+      Hashtbl.replace fan_used u.uname (max w (Option.value ~default:0 (Hashtbl.find_opt fan_used u.uname)))
+    end else if ladder then begin
       let letter = function "CNOT" -> Code.PX | "CY" -> Code.PY | "CZ" -> Code.PZ
         | g -> mismatch "%s: gate %s is not a controlled Pauli" what g in
       let is_cq = function QP (Var "cq") -> true | _ -> false in
@@ -666,6 +734,71 @@ let check_dispatch (code : Code.block) (u : unit_) : int =
     end) alts;
   List.length alts
 
+(* The callers' rule of the fan helpers: a fan call's workspace argument `cw` is the base
+   `rv_base_g` of a group g that this unit defines before the call, in scope at the call (a
+   group defined in a loop body or an arm is fresh per trip and visible there only), of literal
+   width at least the cells the helper's arms use (`fan_used`), and that nothing else in the
+   unit touches: no operation on g's qubits and no index mentioning its base but the `cw`
+   arguments of fan calls.  A defined group is fresh, so |0> (P4 requests it); each fan call
+   returns it to |0> (the arm rule); so by induction it is |0> at every call.  Its
+   disjointness from cq and the blocks is the allocation's (C5), as cq's is. *)
+let check_fan_callers (u : unit_) : unit =
+  if Sysc_expand.is_dispatch_helper u.uname then () else
+  let what = u.uname in
+  let is_fan name = Sysc_expand.has_prefix Sysc_expand.fan_prefix name in
+  (* the fan workspaces: the groups whose base a fan call passes as `cw` *)
+  let bases : (string, string) Hashtbl.t = Hashtbl.create 8 in
+  ignore (fold_prog (fun () -> function
+    | Def (g, _, GPhys) -> Hashtbl.replace bases (Sysc_expand.base_var g) g
+    | _ -> ()) () u.ubody);
+  let fans : (string, unit) Hashtbl.t = Hashtbl.create 4 in
+  ignore (fold_prog (fun () -> function
+    | Call (name, [ _; _; _; cw ]) when is_fan name ->
+        (match fold cw with
+         | Var v when Hashtbl.mem bases v -> Hashtbl.replace fans (Hashtbl.find bases v) ()
+         | cw -> mismatch "%s: the workspace `%s` of a call of %s is not the base of a group the unit defines"
+                   what (pp cw) name)
+    | Call (name, _) when is_fan name -> mismatch "%s: a call of %s without its four arguments" what name
+    | _ -> ()) () u.ubody);
+  if Hashtbl.length fans > 0 then begin
+    let named e = List.filter_map (fun v -> match Hashtbl.find_opt bases v with
+      | Some g when Hashtbl.mem fans g -> Some g | _ -> None) (expr_vars e) in
+    let unnamed where e = match named e with
+      | [] -> () | g :: _ -> mismatch "%s: the fan workspace %s is named in %s" what g where in
+    let defined : (string, idx) Hashtbl.t = Hashtbl.create 8 in
+    let rec go (p : prog) = match p with
+      | Skip | IDef _ -> ()
+      | Def (g, w, _) -> unnamed "a group width" w; Hashtbl.replace defined g w
+      | Seq _ -> List.iter go (Sysc_ir.items p)
+      | Op o ->
+          List.iter (function
+            | QG (g, _) when Hashtbl.mem fans g ->
+                mismatch "%s: an operation on the fan workspace %s: %s" what g (op_pretty o)
+            | _ -> ()) (op_qubits o);
+          ignore (Sysc_opt.map_idx_prog (fun e -> unnamed ("`" ^ op_pretty o ^ "`") e; e) p)
+      | For (_, lo, hi, b) -> unnamed "a loop bound" lo; unnamed "a loop bound" hi; scoped b
+      | Guard (bs, b) -> ignore (Sysc_opt.map_idx_prog (fun e -> unnamed "a guard" e; e) (Guard (bs, Skip))); scoped b
+      | Cases (sel, arms) -> unnamed "a selector" sel; List.iter (fun (_, b) -> scoped b) arms
+      | Call (name, [ sel; cq; dbase; cw ]) when is_fan name ->
+          List.iter (unnamed ("a call of " ^ name ^ " outside `cw`")) [ sel; cq; dbase ];
+          let g = match fold cw with Var v -> Hashtbl.find bases v | _ -> assert false in
+          let w = match Hashtbl.find_opt defined g with
+            | Some w -> w
+            | None -> mismatch "%s: the workspace %s of a call of %s is not defined before it, in its scope" what g name in
+          let need = match Hashtbl.find_opt fan_used name with
+            | Some n -> n
+            | None -> mismatch "%s: the fan helper %s was not checked" what name in
+          (match fold w with
+           | Lit n when n >= need -> ()
+           | w -> mismatch "%s: the workspace %s of width %s is narrower than the %d cells %s uses" what g (pp w) need name)
+      | Call (name, args) -> List.iter (unnamed ("a call of " ^ name)) args
+    and scoped b =
+      let saved = Hashtbl.copy defined in
+      go b;
+      Hashtbl.reset defined; Hashtbl.iter (Hashtbl.replace defined) saved in
+    go u.ubody
+  end
+
 (* ---- the pass ---- *)
 
 type report = { helper_checks : int; merges : int; merge_cases : int; family_cases : int; unverified : string list
@@ -691,8 +824,10 @@ let check ~(code : Code.block) (units : unit_ list) : report =
     List.fold_left (fun a c -> a + under_unit_facts c.Sysc_expand.mc_unit (fun () -> check_merge code c)) 0 certs) in
   let family_cases = Sysc_ir.timed_hook "C2 families as emitted" (fun () ->
     List.fold_left (fun a c -> a + under_unit_facts c.Sysc_expand.mc_unit (fun () -> family_instances code c)) 0 certs) in
+  Hashtbl.reset fan_used;
   let dispatch_alternatives = Sysc_ir.timed_hook "C2 representatives" (fun () -> List.fold_left (fun a u ->
     if Sysc_expand.is_dispatch_helper u.uname then a + check_dispatch code u else a) 0 units) in
+  Sysc_ir.timed_hook "C2 fan callers" (fun () -> List.iter check_fan_callers units);
   (* A parametric merge's product must be Hermitian at every instance: proved when the
      .qec says commuting=proved, otherwise a condition on the source. *)
   List.iter (fun c ->

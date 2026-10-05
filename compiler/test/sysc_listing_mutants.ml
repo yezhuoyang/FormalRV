@@ -18,7 +18,13 @@
    verdicts are printed and do not fail the control.
    `--spans` instead plants faults for the span check (C6, `Sysc_keep.c6_spans`): an operation
    or a call delayed by its unit's declared span, and a call of a self-recursive unit that
-   passes its span plus one.  Each must be refused. *)
+   passes its span plus one.  Each must be refused.
+   `--fan` instead plants the faults of the fan-out ladders (`--opt fan-ladders`, design 4.6b):
+   in three arms of each fan helper (the first fanned, the longest, a negative one) an unfan
+   CNOT dropped, a fan CNOT reversed, a chunk gate moved before its copy, a site dropped, a
+   site doubled, the sign moved to the workspace; at each fan call the workspace aliased to the
+   check qubit or moved one cell, its request narrowed by one cell, and an operation of the
+   caller retargeted onto it.  Each must be refused. *)
 
 open Formalrv_compile
 open Gexpr
@@ -272,6 +278,183 @@ let () =
   (* `--units a,b`: only these units (a paper listing has dozens) *)
   let only = Option.map (String.split_on_char ',') (get "--units") in
   let wanted name = match only with None -> true | Some l -> List.mem name l in
+  if List.mem "--fan" args then begin
+    let total = ref 0 and accepted = ref 0 in
+    (* the arm rule itself (Sysc_templates.fan_arm), on operation lists independent of timing:
+       the correct arm is accepted, each fault refused *)
+    (let open Sysc_templates in
+     let row = [ (5, Code.PX); (6, Code.PX); (7, Code.PZ) ] in
+     let good = [ FCopy (FCq, FCw 0); FCopy (FCw 0, FCw 1); FCtrl (FCw 0, (5, Code.PX)); FCtrl (FCw 1, (6, Code.PX));
+                  FCtrl (FCw 1, (7, Code.PZ)); FCopy (FCw 0, FCw 1); FCopy (FCq, FCw 0) ] in
+     let rec drop k = function [] -> [] | x :: r -> if k = 0 then r else x :: drop (k - 1) r in
+     let rec insert k y l = if k = 0 then y :: l else match l with [] -> [ y ] | x :: r -> x :: insert (k - 1) y r in
+     let judge what ?(negative = false) ops expect =
+       incr total;
+       let verdict = try ignore (fan_arm what row negative ops); true with Mismatch _ -> false in
+       if verdict = expect then Printf.printf "arm rule  %s: %s as expected
+" what (if expect then "accepted" else "refused")
+       else begin incr accepted; Printf.printf "ARM RULE WRONG  %s: %s
+" what (if verdict then "accepted" else "refused") end in
+     judge "the correct arm" good true;
+     judge "the plain ladder from cq" [ FCtrl (FCq, (7, Code.PZ)); FCtrl (FCq, (5, Code.PX)); FCtrl (FCq, (6, Code.PX)) ] true;
+     judge "the correct arm of a negative row" ~negative:true (good @ [ FSign FCq ]) true;
+     judge "a chunk gate before its copy (in place)" [ FCopy (FCq, FCw 0); FCtrl (FCw 1, (6, Code.PX)); FCopy (FCw 0, FCw 1);
+       FCtrl (FCw 0, (5, Code.PX)); FCtrl (FCw 1, (7, Code.PZ)); FCopy (FCw 0, FCw 1); FCopy (FCq, FCw 0) ] false;
+     judge "the unfan CNOT dropped" (drop 5 good) false;
+     judge "the last CNOT from cq dropped" (drop 6 good) false;
+     judge "a site dropped" (drop 2 good) false;
+     judge "a site doubled" (insert 3 (FCtrl (FCw 0, (5, Code.PX))) good) false;
+     judge "a site with the wrong Pauli" (List.map (function FCtrl (c, (7, _)) -> FCtrl (c, (7, Code.PX)) | x -> x) good) false;
+     judge "the copy made twice (the cell back to 0)" (insert 2 (FCopy (FCw 0, FCw 1)) good) false;
+     judge "the sign on the workspace" ~negative:true (good @ [ FSign (FCw 0) ]) false;
+     judge "the sign on a cell holding cq (equal, refused: the rule is conservative)" ~negative:true (insert 1 (FSign (FCw 0)) good) false;
+     judge "a negative row without its sign" ~negative:true good false;
+     judge "a CNOT onto cq" (good @ [ FCopy (FCw 0, FCq) ]) false;
+     judge "a CNOT from a cell onto itself" (insert 1 (FCopy (FCw 0, FCw 0)) good) false;
+     judge "a fan CNOT reversed" (List.mapi (fun i x -> if i = 1 then FCopy (FCw 1, FCw 0) else x) good) false);
+    (* an independent semantic check of the arms P2 emits for the declared code: a stabilizer
+       simulation of H cq; arm; measure cq in X must measure the signed row on the block, with no
+       ancilla left entangled (C2's `simulate`/`against`); for each kind, row 0, the heaviest row
+       and a negative row; and a control with the last unfan CNOT dropped *)
+    (let code = checked.Sysc.lcode in
+     let open Sysc_ir in
+     let key _ q = qubit_pretty q in
+     let is_data k = String.length k > 4 && String.sub k 0 4 = "data" in
+     let cq = QP (Var "cq") and cw i = QP (fold (Add (Var "cw", Lit i))) in
+     List.iter (fun kind ->
+       let rows = List.init code.Code.k (fun j -> (j, Sysc_expand.factor_row code kind j)) in
+       let weight (_, r) = List.length r.Code.sites in
+       let heaviest = List.fold_left (fun a r -> if weight r > weight a then r else a) (List.hd rows) rows in
+       let picks = List.sort_uniq compare (fst (List.hd rows) :: fst heaviest
+         :: (match List.find_opt (fun (_, r) -> r.Code.negative) rows with Some (j, _) -> [ j ] | None -> [])) in
+       List.iter (fun j ->
+         let row = List.assoc j rows in
+         let arm = List.map (function Op o -> o | _ -> assert false)
+             (items (Sysc_expand.fan_alt code kind ~port:false ~cq ~cw j)) in
+         let m = Sysc_expand.fan_size (List.length row.Code.sites) in
+         let run_sim what arm expect =
+           incr total;
+           let ops = List.map (fun o -> (o, [])) ([ G1 ("H", cq) ] @ arm @ [ Meas (Sys_ast.BX, cq, BI ("out", Lit 0, Lit 1)) ]) in
+           let verdict = try
+               let sim = Sysc_templates.simulate ~key ~is_data ops in
+               let out = match List.of_seq (Hashtbl.to_seq_values sim.Sysc_templates.outs) with [ o ] -> o | _ -> assert false in
+               Sysc_templates.against ~what sim
+                 (List.map (fun (q, p) -> (qubit_pretty (QD (fold (Add (Var "dbase", Lit q)))), p)) row.Code.sites)
+                 row.Code.negative out;
+               true
+             with Sysc_templates.Mismatch _ -> false in
+           if verdict = expect then Printf.printf "simulated %s: %s as expected
+%!" what (if expect then "controlled row" else "refused")
+           else begin incr accepted; Printf.printf "SIMULATION WRONG  %s
+%!" what end in
+         let what = Printf.sprintf "%s arm %d (weight %d, m = %d%s)" (Qppm_ast.pkind_pretty kind) j
+             (List.length row.Code.sites) m (if row.Code.negative then ", negative" else "") in
+         run_sim what arm true;
+         if m > 1 then begin
+           let last_copy = List.fold_left (fun (i, best) o -> (i + 1, match o with
+             | G2 ("CNOT", QP a, QP b) when a <> Var "cq" && b <> Var "cq" -> i | _ -> best)) (0, -1) arm |> snd in
+           run_sim (what ^ " with its last unfan CNOT dropped") (List.filteri (fun i _ -> i <> last_copy) arm) false
+         end) picks) [ Qppm_ast.X; Qppm_ast.Y; Qppm_ast.Z ]);
+    let try_ what mutant =
+      incr total;
+      match run mutant with
+      | Some m -> Printf.printf "refused   %s: %s\n%!" what (if String.length m > 150 then String.sub m 0 150 else m)
+      | None -> incr accepted; Printf.printf "ACCEPTED  %s\n%!" what in
+    let cell (st : S.site) = match st.S.sreg with
+      | S.RAnc | S.RAncPatch | S.RSurg -> Sysc_listing.lit_diff st.S.sidx (Var "cw") | _ -> None in
+    let is_cw st = cell st <> None in
+    let ops_of b = List.filter_map (function S.Op o -> Some o | _ -> None) (nodes_of b) in
+    let index_of b pred = (* the node index of the first operation satisfying pred *)
+      let nodes = Array.of_list (nodes_of b) in
+      let r = ref None in
+      Array.iteri (fun k n -> match n, !r with S.Op o, None when pred o -> r := Some k | _ -> ()) nodes; !r in
+    let last_index_of b pred =
+      let nodes = Array.of_list (nodes_of b) in
+      let r = ref None in
+      Array.iteri (fun k n -> match n with S.Op o when pred o -> r := Some k | _ -> ()) nodes; !r in
+    let copy (o : S.op) = match o.S.kind, o.S.sites with S.Gate2q "CNOT", [ a; b ] -> is_cw a && is_cw b | _ -> false in
+    let chunk (o : S.op) = match o.S.kind, o.S.sites with S.Gate2q _, [ a; b ] -> is_cw a && not (is_cw b) | _ -> false in
+    let start b = List.fold_left (fun acc (o : S.op) -> match fold o.S.at with Lit t -> min acc t | _ -> acc) max_int (ops_of b) in
+    List.iter (fun (g : S.gadget) ->
+      if Sysc_expand.has_prefix Sysc_expand.fan_prefix g.S.gname && wanted g.S.gname then
+      match g.S.gbody with
+      | S.Case (sel, arms) ->
+          let fanned = List.filter (fun (_, b) -> List.exists copy (ops_of b)) arms in
+          let size (_, b) = List.length (ops_of b) in
+          let negative (_, b) = List.exists (fun (o : S.op) -> o.S.kind = S.Gate1q "Z") (ops_of b) in
+          let longest = List.fold_left (fun acc a -> if size a > size acc then a else acc) (List.hd fanned) fanned in
+          let picks = List.sort_uniq compare
+            ([ fst (List.hd fanned); fst longest ]
+             @ (match List.find_opt negative fanned with Some (j, _) -> [ j ] | None -> [])) in
+          List.iter (fun j ->
+            let b = List.assoc j arms in
+            let arm b' = { file with S.gadgets = List.map (fun (h : S.gadget) ->
+              if h.S.gname = g.S.gname then { h with S.gbody = S.Case (sel, List.map (fun (i, x) ->
+                if i = j then (i, b') else (i, x)) arms) } else h) file.S.gadgets } in
+            let what k = Printf.sprintf "%s arm %d: %s" g.S.gname j k in
+            let node k = match (Array.of_list (nodes_of b)).(k) with S.Op o -> o | _ -> assert false in
+            (match last_index_of b copy with
+             | Some k -> try_ (what "unfan CNOT dropped") (arm (at_node k S.Skip b)) | None -> ());
+            (match index_of b copy with
+             | Some k -> let o = node k in
+                 try_ (what "fan CNOT reversed") (arm (at_node k (S.Op { o with S.sites = List.rev o.S.sites }) b))
+             | None -> ());
+            (match index_of b (fun o -> chunk o && (match o.S.sites with a :: _ -> cell a <> Some 0 | _ -> false)) with
+             | Some k -> let o = node k in
+                 try_ (what "chunk gate before its copy") (arm (at_node k (S.Op { o with S.at = Lit (start b) }) b))
+             | None -> ());
+            (match index_of b chunk with
+             | Some k -> let o = node k in
+                 try_ (what "site dropped") (arm (at_node k S.Skip b));
+                 let late = match fold o.S.at with Lit t -> Lit (t + 1) | e -> e in
+                 try_ (what "site doubled") (arm (at_node k (S.Seq (S.Op o, S.Op { o with S.at = late })) b))
+             | None -> ());
+            (match index_of b (fun o -> o.S.kind = S.Gate1q "Z") with
+             | Some k -> let o = node k in
+                 try_ (what "sign moved to the workspace")
+                   (arm (at_node k (S.Op { o with S.sites = List.map (fun (st : S.site) -> { st with S.sidx = Var "cw" }) o.S.sites }) b))
+             | None -> ())) picks
+      | _ -> ()) file.S.gadgets;
+    (* the callers *)
+    let callers = ("program", file.S.body) :: List.filter_map (fun (h : S.gadget) ->
+      if Sysc_expand.is_local_helper h.S.gname then None else Some (h.S.gname, h.S.gbody)) file.S.gadgets in
+    List.iter (fun (name, body) -> if wanted name then begin
+      let nodes = Array.of_list (nodes_of body) in
+      let fan_call = ref None in
+      Array.iteri (fun k n -> match n, !fan_call with
+        | S.Call (c, [ _; _; _; _ ], _), None when Sysc_expand.has_prefix Sysc_expand.fan_prefix c -> fan_call := Some k
+        | _ -> ()) nodes;
+      match !fan_call with
+      | None -> ()
+      | Some k ->
+          let n, args, at = match nodes.(k) with S.Call (n, a, t) -> (n, a, t) | _ -> assert false in
+          let sel, cq, db, cw = match args with [ a; b; c; d ] -> (a, b, c, d) | _ -> assert false in
+          let what m = Printf.sprintf "%s, call of %s: %s" name n m in
+          let mutate k' repl = with_body name (at_node k' repl body) in
+          try_ (what "workspace aliased to the check qubit") (mutate k (S.Call (n, [ sel; cq; db; cq ], at)));
+          try_ (what "workspace moved one cell") (mutate k (S.Call (n, [ sel; cq; db; fold (Add (cw, Lit 1)) ], at)));
+          (* the request and release of the workspace narrowed by one cell *)
+          let narrow (p : S.prog) = match p with
+            | S.Op ({ S.kind = (S.RequestAncilla c | S.ReleaseAncilla c) as kind; S.sites = [ st ]; _ } as o)
+              when fold st.S.sidx = fold cw ->
+                let c' = fold (Sub (c, Lit 1)) in
+                S.Op { o with S.kind = (match kind with S.RequestAncilla _ -> S.RequestAncilla c' | _ -> S.ReleaseAncilla c')
+                            ; S.sites = [ { st with S.shi = Option.map (fun h -> fold (Sub (h, Lit 1))) st.S.shi } ] }
+            | p -> p in
+          let narrowed = ref body in
+          Array.iteri (fun k' n -> let n' = narrow n in if n' != n then narrowed := at_node k' n' !narrowed) nodes;
+          try_ (what "workspace request narrowed by one cell") (with_body name !narrowed);
+          (match Array.to_list (Array.mapi (fun k' n -> (k', n)) nodes) |> List.find_opt (fun (_, n) -> match n with
+             | S.Op { S.kind = S.Gate1q _; _ } -> true | _ -> false) with
+           | Some (k', S.Op o) ->
+               try_ (what "an operation of the caller retargeted onto the workspace")
+                 (mutate k' (S.Op { o with S.sites = List.map (fun (st : S.site) ->
+                    { st with S.sreg = S.RAnc; S.sidx = fold (Add (cw, Lit 1)) }) o.S.sites }))
+           | _ -> ())
+    end) callers;
+    Printf.printf "fan controls: %d mutants, %d refused, %d accepted\n" !total (!total - !accepted) !accepted;
+    exit (if !accepted = 0 && !total > 0 then 0 else 1)
+  end;
   if List.mem "--spans" args then begin
     let dur = Option.get !Sysc_keep.c6_durations in
     (* the open obligations, and the scopes not compared (a fault there escapes the check) *)
