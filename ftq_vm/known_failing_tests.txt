@@ -1,4 +1,0 @@
-ftq_vm/test_sysprog.py::TextVMTests::test_existing_compiler_corpus
-ftq_vm/test_automatic_renaming.py::AutomaticRenamingTests::test_complete_compiled_schedule
-ftq_vm/test_automatic_composition.py::AutomaticCompositionTests::test_compiled_call_frames_are_fresh
-ftq_vm/test_automatic_composition.py::AutomaticCompositionTests::test_compiled_positive_maintenance

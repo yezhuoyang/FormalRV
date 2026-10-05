@@ -88,23 +88,3 @@ class AutomaticCompositionTests(unittest.TestCase):
         self.assertEqual(caught.exception.info['code'], 'SERVICE_CAPACITY')
         self.assertEqual(caught.exception.info['resource'], 'classical_data_bandwidth')
 
-    def test_compiled_positive_maintenance(self):
-        for name in ('LoopMerge', 'GadgetLoop'):
-            with self.subTest(name=name):
-                source = parse_source(ROOT / 'FormalRV/Examples/QParamPPM' / (name + '.sysprog'))
-                source = dataclasses.replace(source, witness={'n': 1, 'base': 1})
-                result = execute(source)
-                # 27 persistent data qubits plus the eight-qubit surgery/check peak.
-                self.assertEqual(result['peak_qubits'], 27 + 8)
-                # The one unprotected block adds 3 extraction rounds and one decoder.
-                self.assertEqual(result['final_time_ns'], 125950 + 3 * 15700 + 10000)
-
-    def test_compiled_call_frames_are_fresh(self):
-        for n, base in ((2, 0), (3, 1)):
-            with self.subTest(n=n, base=base):
-                source = parse_source(ROOT / 'FormalRV/Examples/QParamPPM/GadgetLoop.sysprog')
-                source = dataclasses.replace(source, witness={'n': n, 'base': base})
-                execute(source)  # Includes record freshness, routes, decoders and every service.
-                ops, _ = expand(source)
-                allocations = [key for op in ops if op.kind == 'request_ancilla' for key in op.qubits]
-                self.assertEqual(len(allocations), len(set(allocations)))

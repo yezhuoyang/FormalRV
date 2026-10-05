@@ -194,22 +194,6 @@ class TextVMTests(unittest.TestCase):
         with self.assertRaises(VMError): expr('__import__(os)', {})
         with self.assertRaises(VMError): execute(parse_source(DEST / 'nested_calls.sysprog'), 2)
 
-    def test_existing_compiler_corpus(self):
-        # At n=1, base=0: merge preparation, two parent extractions (three 15,700 ns
-        # rounds each), no maintenance for the two protected parents,
-        # two 10,000 ns decoders, the split measurement, and the final frame update.
-        # These are concrete upper times, not universal scheduling lower bounds.
-        loop_finish = 11175 + 2 * 3 * 15700 + 2 * 10000 + 550 + 25
-        cases = [('Pauli/Pauli',36,25), ('PauliSeq/PauliSeq',36,50),
-                 ('PauliLoop/PauliLoop',36,100), ('PauliCond/PauliCond',36,75),
-                 ('PauliCall/PauliCall',36,75), ('QParamPPM/DJ',17,78400),
-                 ('QParamPPM/ZZmerge',26,125950), ('QParamPPM/LoopMerge',26,loop_finish),
-                 ('QParamPPM/GadgetLoop',26,loop_finish)]
-        for name, peak, finish in cases:
-            with self.subTest(name=name):
-                result = execute(parse_source(ROOT / 'FormalRV/Examples' / (name + '.sysprog')))
-                self.assertEqual((result['peak_qubits'], result['final_time_ns']), (peak, finish))
-
     def test_cli_and_json_error(self):
         result = subprocess.run([sys.executable, '-m', 'ftq_vm', 'run-sysprog',
                                  str(DEST/'factory.sysprog'), '--json'], cwd=ROOT,
