@@ -17,6 +17,11 @@ module List = struct
 end
 let (@) a b = List.rev_append (List.rev a) b
 exception Split_loop of string * int
+(* Gap bases (see the statement rule in [walk_frame]). [gap_ok]: the `every` loop regions being
+   walked whose index may carry a gap base, each with the depth of the call stack its body is
+   walked at; [gap_hits]: the indices of the gap bases taken, newest first. *)
+let gap_ok : (string * int) list ref = ref []
+let gap_hits : string list ref = ref []
 (* FORMALRV_VM_TIME_LIMIT: caught only at the top level, never by a fallback. *)
 exception Time_limit of int * string
 let time_limit_early = Option.map float_of_string (Sys.getenv_opt "FORMALRV_VM_TIME_LIMIT")
@@ -3457,6 +3462,8 @@ let interpret source =
         Hashtbl.replace loop_ranges symbol (lo,hi-1);
         Hashtbl.replace residue_capable symbol ();
         let parts=ref [] and before= !finish in
+        (* Gap bases are offered to this loop's regions until one of them is refused. *)
+        let gap_allowed=ref true in
         (* Step U: one walk of the body per residue class of the index present in the region. *)
         let residue_ends=ref [] in
         let residue_arms modulus first last =
@@ -3479,11 +3486,23 @@ let interpret source =
           let loopvalue=match shift with None->loopvalue | Some base->combine line 1 base loopvalue in
           let saved_actions= !actions and saved_inferred= !inferred in
           let saved_parts= !parts in
+          let offer= !gap_allowed && count>1 && modulus=1 in
+          let saved_gap_ok= !gap_ok and saved_hits= !gap_hits in
+          let restore_gap=if offer then snapshot () else (fun () -> ()) in
+          let gap_taken () =
+            let rec scan l = l != saved_hits && (match l with x :: t -> x=symbol || scan t | [] -> false) in
+            offer && scan !gap_hits in
           try
             residue_ends:=[];
             let child=if modulus>1 && count>1 then residue_arms modulus first last else
               with_binding binder loopvalue (fun () ->
-              frame_base_in:=current_base (); walk stack env ((symbol,(first,last-1))::bounds) node.children) in
+              if offer then gap_ok:=(symbol,List.length stack) :: saved_gap_ok;
+              Fun.protect ~finally:(fun () -> gap_ok:=saved_gap_ok) (fun () ->
+              frame_base_in:=current_base (); walk stack env ((symbol,(first,last-1))::bounds) node.children)) in
+            (* Trips laid with a gap base must not overlap: only then is every trip, which ends
+               no later than laid, over before the next begins. *)
+            if gap_taken () && Z.gt (Z.sub child.finish child.start) period then
+              fail line "CHAIN" "trips laid from a gap base overlap";
             if (optional<>None || charged<>[]) && (child.retained<>0 || child.ports.returned<>[] || child.ports.consumed<>[]) then
               fail line "GUARD_RETURNS_STORAGE" "optional loop needs an identity-closed storage boundary";
             let width=Z.sub child.finish child.start in
@@ -3544,6 +3563,13 @@ let interpret source =
               | _ -> None in
             absorb ?ramp line at horizon s
           with
+          | (Error(code,_,_)) when code<>"TIME_LIMIT" && code<>"STRUCTURE_LIMIT" && gap_taken () ->
+            (* A region walked with a gap base was refused: this loop is walked from here on
+               exactly as without the rule, which then decides. No partial walk is committed. *)
+            actions:=saved_actions;inferred:=saved_inferred;parts:=saved_parts;restore_gap ();
+            gap_allowed:=false;
+            diag_bump diag_partitions (Printf.sprintf "gap-base-fallback line %d %s" line code);
+            region ~modulus first last
           | Residue_split(v,m) when v=symbol && count>1 && m<>modulus ->
             actions:=saved_actions;inferred:=saved_inferred;parts:=saved_parts;
             let m=Z.to_int (Z.lcm (Z.of_int modulus) (Z.of_int m)) in
@@ -3626,7 +3652,37 @@ let interpret source =
                         if Q.equal lo hi && Z.equal (Q.den lo) Z.one then Some (Q.num lo) else None
                     with Error _ | Symsum.Unsupported _ -> None) with
              | Some t -> `Fixed t
-             | None -> raise original) in
+             | None ->
+               (* Gap base. The start is affine in the index of an enclosing `every` loop whose
+                  region is being walked with that index symbolic, and no statement of this frame
+                  has moved a base. If the frame already has work laid at fixed (exact) times, and
+                  that work, with every record write and decode it completes, has ended by this
+                  start at every point of the region, then the start is the end of an idle
+                  interval of varying length that begins at the frame's clock: by the timing-base
+                  rule its end becomes the base, laid at its upper bound over the region, and
+                  this statement is declared from it with offset 0. Later statements are placed
+                  by the existing base rules. In every other case the loop is partitioned as
+                  before. *)
+               (match original with
+                | Split_loop (v,_) when List.mem (v,List.length stack) !gap_ok && !events<>[] ->
+                  (match (try
+                      let a=eval line env bounds (quantity line "ns" stamp) in
+                      if not (match a.terms with [v',_] -> v'=v | _ -> false) then None else
+                      let tp=poly_of_affine a in
+                      let lo,hi=sinterval line bounds tp in
+                      let lo=q_floor lo and hi=q_ceil hi in
+                      if Z.geq lo !finish && Z.sign !finish>=0
+                         && List.for_all (fun r -> r.rkind<2 || Z.leq r.rtime lo) !recs
+                      then Some (tp,lo,hi) else None
+                    with Error _ | Split_loop _ | Residue_split _ | Symsum.Unsupported _ | Not_found -> None) with
+                   | Some (tp,lo,hi) ->
+                     bases:=(tp,hi) :: !bases; inexact:=false;
+                     first_moved:=Some (match !first_moved with Some t -> Z.min t lo | None -> lo);
+                     gap_hits:=v :: !gap_hits;
+                     diag_bump diag_partitions (Printf.sprintf "gap-base line %d" line);
+                     `Sym tp
+                   | None -> raise original)
+                | _ -> raise original)) in
         place line start,trim(sub text after (String.length text)) in
       if starts "call " tail then (
         structured:=true;

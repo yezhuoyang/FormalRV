@@ -159,3 +159,39 @@ Install gate (formalrv-0e, 2026-10-05):
 
 - The 591 corpus programs are identical to the merged VM in default and measured-services modes.
 - The `ftq_vm` suite passes in full: 1,294 tests and 5,018 subtests.
+
+## Addendum (2026-10-05): gap base for a start that varies with the loop index
+
+Owner-approved on 2026-10-05, after the before/after figures.
+
+- **Symptom.** Gidney2025's `gLoop1` starts `powerProduct` at
+  `@1395174*w1 + 1395174*(m - (j*w1 + w1)) ns`, which is affine in the trip index `j` with slope
+  −8,371,044 ns per trip. A start that varies with the loop index was accepted only after a timing base,
+  and the trip has none, so `qvalue_z` raised `Split_loop` and the 214-trip loop was halved down to
+  single trips. Each trip then paid the frame's end-of-frame checks: about 150 s per trip, about 9 h
+  for the loop.
+- **Rule.** Where that statement would raise `Split_loop`, the varying start becomes a timing base,
+  laid at its upper bound over the region, with the statement at offset 0. All of these must hold:
+  - the start is affine in the index of an `every` loop region being walked symbolically, in the same
+    call frame;
+  - the frame already has work at exact times;
+  - that work, and every record write or decode it completes, ends by the start's minimum over the region;
+  - the laid trips do not overlap (width ≤ period).
+
+  If a region walked this way is refused, the frame is restored and the loop is walked again with the
+  rule off, so the earlier behaviour decides.
+- **Soundness.** This is the existing timing-base rule (`DECLARED_TRIP_CLOCKS`, §2) applied to an idle
+  interval of varying length. The fixed part is exact. The shifted part moves together and never meets
+  the fixed part, in truth or as laid. With non-overlapping trips, every true trip ends no later than
+  laid. One limit is shared with every base: readiness against work that runs in parallel in an outer
+  frame uses laid times, which are upper bounds.
+- **Effect.** The `gLoop1` cut (W1 = 214) walks in 547 CPU s with one gap base and one truncated-
+  subtraction split.
+- **Gate.**
+  - 591 corpus programs are identical in default and measured-services modes.
+  - The `ftq_vm` suite passes: 1,294 tests, 5,018 subtests.
+  - 600 synthetic cases against written-out listings give 0 mismatches.
+  - GE2021 (16.304 d) is RESOURCE_VALIDATED with every reported field identical to the F1–F6 run.
+- **A compiler finding from the same diagnosis.** The varying idle itself was an over-count of the staged
+  compiler: a minimum was charged its larger arm, 3.55 s per `gLoop1` trip. The option `min-arms`
+  (09a90a88, `QEC_TO_SYS_PASSES.md` F41) fixes it.
