@@ -2,18 +2,22 @@
 
 Gidney and Ekerå, "How to factor 2048 bit RSA integers in 8 hours using 20 million noisy qubits"
 (arXiv 1905.09749; source in `Library/1905.09749/source`). Written 2026-10-02 for the project owner's
-review. It builds on [the runtime attribution](RUNTIME_GAP_ATTRIBUTION_2026_09_29.md) and
-[the faithfulness ledger](FAITHFULNESS_LEDGER.md), and corrects them in places (section 8).
+review and updated 2026-10-04 for the installed listing, which is now compiled with the scheduler passes
+`adaptive-pitch` and `independent-trips` (section 6.8). Figures of the listing before those passes appear
+only as before/after comparisons. It builds on [the runtime attribution](RUNTIME_GAP_ATTRIBUTION_2026_09_29.md)
+and [the faithfulness ledger](FAITHFULNESS_LEDGER.md), and corrects them in places (section 8).
 
 Citations: `tex:N` is `main.tex` line N; `py:N` is `anc/estimate_costs.py` line N; `L:N` is line N of the
-joined listing `GE2021.sysprog`. "The audit rule" is the project's rule: follow the authors' construction,
-charge every operation; an omission is the paper's gap, a modelling choice of ours is ours.
+joined listing `GE2021.sysprog` installed on 2026-10-04. The scheduler passes change periods and offsets, not
+lines: the listing before them has the same 35,011 lines, and each `L:N` names the same statement in both.
+"The audit rule" is the project's rule: follow the authors' construction, charge every operation; an
+omission is the paper's gap, a modelling choice of ours is ours.
 
 ## 1. Summary
 
-1. **The compiled program takes 23.94 days per run on the paper's board; the paper's own model gives
-   5.05 hours per run.** The ratio is 114. The title's "8 hours" is 5.05 h divided by a 69% success
-   chance (7.3 h), rounded up.
+1. **The compiled program takes 16.30 days per run on the paper's board; the paper's own model gives
+   5.05 hours per run.** The ratio is 78. Before the two scheduler passes the figure was 23.94 days, a ratio
+   of 114. The title's "8 hours" is 5.05 h divided by a 69% success chance (7.3 h), rounded up.
 2. **The gap is in time, not in gate counts.** Our program has 2.715 × 10⁹ Toffolis against the paper's
    2.698 × 10⁹ (ratio 1.006) and the same parameters (windows 5/5, runway spacing 1,024, padding 38,
    n_e = 3,029).
@@ -22,59 +26,79 @@ charge every operation; an omission is the paper's gap, a modelling choice of ou
    Clifford gates, row moves, decoder throughput, the lookup's fan-out onto the output register, the QFT
    rotations or preparation. Routing and factories are charged as board area only. The unary-iteration
    nodes are timed at d/2 cycles each.
-4. **One lookup addition takes 4.04 s compiled, against 35.9 ms in the paper** (section 5):
+4. **One lookup addition takes 2.742 s compiled, against 35.9 ms in the paper** (section 5; 4.044 s before
+   the scheduler passes):
 
-   | Part of the 4.04 s | Size | Whose |
+   | Part of the 2.742 s | Size | Whose |
    |---|---|---|
    | Hand-assembled floor for the paper's program on our machine model | 0.055 s (1.5 × the paper) | 1.42 the paper's double-speed lookup, which has no circuit; 1.07 our routed round |
-   | Causes identified in our compiler, checker or source | about 1.9 s | ours |
-   | Terms set by two machine numbers of ours (routing bandwidth, decoder bandwidth) | about 0.8 s | our modelling choices; the paper gives neither number |
-   | Remainder: surgery, decoding and uncomputation in the unary-iteration nodes, the leaves' fixed parts, the unlookup | about 1.4 s (25 × the floor) | open: the paper gives no schedule for these; our compiler has an admitted limitation in the same place (section 5) |
+   | Causes identified in our compiler: the magic state requested inside its step (0.249 s, measured), serial frame updates (0.168 s), worst-case slots (about 0.05 s) | about 0.47 s | ours |
+   | Terms set by two machine numbers of ours: member extraction bound by routing bandwidth (0.396 s), the leaves' decode input at our decoder bandwidth (0.078 s) | about 0.47 s | our modelling choices; the paper gives neither number |
+   | Remainder: surgery, decoding and uncomputation in the unary-iteration nodes, the leaves' fixed parts, the adder chains beyond the floor, the unlookup | about 1.75 s (32 × the floor) | open: the paper gives no schedule for these; our compiler has an admitted limitation in the same place (section 5) |
 
-   So the paper's 36 ms is unsubstantiated, and it is also not refuted: about two thirds of the compiled
-   time has a cause on our side.
-5. **The gap moves strongly with the machine** (section 6; 46 machine points, each a full recompile).
-   The paper's runtime responds only to cycle time and reaction time. The compiled runtime responds weakly
-   to reaction time and strongly to numbers the paper never states.
-   - Reaction time 1 → 10 → 100 µs: the paper goes 2.7 → 5.4 → 32.3 h, the compiled program 22.9 → 23.9
-     → 34.9 d. The gap is 202, 106 and 26.
-   - Route latency 10 → 100 → 1,000 ns: compiled 41.0 → 23.9 → 34.7 d (non-monotone).
-   - Magic-state latency 13.5 → 135 → 270 µs: compiled 21.8 → 23.9 → 28.3 d; the paper does not move.
-   - Routing bandwidth × 10 → × 1 → × 0.1: compiled 21.9 → 23.9 → 43.6 d; the paper does not move.
-   - Frame-update time 10 → 40 → 400 ns: compiled 23.2 → 23.9 → 32.9 d; the paper has no such term.
-   - Cycle time (all primitive times × 2) moves both sides alike: the gap stays at 105.
-   - 18 of the 46 points cannot keep the program's idle data alive at the listing's round (section 6.2).
+   The two scheduler passes removed 1.302 s per lookup addition that had a cause in our compiler: the
+   leaf's pitch artifacts (0.917 s), the two adder pieces run one after the other (0.381 s), and 0.004 s
+   of smaller pitches in the nodes and the unlookup. So the
+   paper's 36 ms is unsubstantiated, and it is also not refuted: of the 2.742 s left, about a third has a
+   cause on our side, and the open remainder is 49 times the paper's figure.
+5. **The gap moves strongly with the machine** (section 6; the baseline and 47 machine points, each a full
+   recompile with the installed options). The paper's runtime responds only to cycle time and reaction
+   time. The compiled runtime responds weakly to reaction time and strongly to numbers the paper never
+   states.
+   - Reaction time 1 → 10 → 100 µs: the paper goes 2.7 → 5.4 → 32.3 h, the compiled program 15.3 → 16.3
+     → 27.2 d. The gap is 135, 72 and 20.
+   - Route latency 10 → 100 → 1,000 ns: compiled 36.3 → 16.3 → 24.8 d (non-monotone).
+   - Magic-state latency 13.5 → 135 → 270 µs: compiled 14.8 → 16.3 → 19.0 d; the paper does not move.
+   - Routing bandwidth × 10 → × 1 → × 0.1: compiled 14.3 → 16.3 → 38.9 d; the paper does not move.
+   - Frame-update time 10 → 40 → 400 ns: compiled 15.6 → 16.3 → 25.3 d; the paper has no such term.
+   - Cycle time (all primitive times × 2): compiled +46.5%, the paper at our round +40.8%. The gap goes
+     from 72 to 75.
+   - One factory instead of 28: +45%. The two adder pieces no longer fit at once and add in sequence again,
+     and each chain's pitch becomes its whole trip.
+   - 18 of the 47 points cannot keep the program's idle data alive at the listing's round (section 6.2).
      Every machine below the idle board's demand (about 6.7 M gates in flight, 9,500 decoders,
      0.74 TB/s of syndrome data for our 9,493 data blocks) is one of them; its compiled figure is not a
      run time.
-   - The paper-literal machine (1 µs round, every block decoded in 10 µs) gives 20.5 d, a gap of 98.
-   - Our most optimistic machine gives 16.1 d. No machine tried brings the compiled figure within a
-     factor of 75 of the paper's 5.05 h.
-6. **At 23.94 days, distance 27 no longer protects the computation.** The paper's error law gives 17 to
-   19 expected logical failures per run at our duration, against 0.18 at the paper's 5.05 h. A consistent
-   estimate needs distance 31 to 33, which enlarges the machine and lengthens every merge. This coupling
-   is not in our figure (section 4.3).
-7. **Our own figure has eight unestablished points** (section 7). The three largest: the VM does not
-   admit the listing; its peak qubit count is unknown; and idle-block maintenance is charged no routing,
-   while active rounds are.
+   - The paper-literal machine (1 µs round, every block decoded in 10 µs) gives 12.94 d, a gap of 62.
+   - Our most optimistic machine gives 9.11 d. No machine tried brings the compiled figure within a
+     factor of 43 of the paper's 5.05 h.
+   - **With less compiler overhead, the machine numbers matter more.** Against the baseline, route
+     latency 10 ns costs +122% now and +71% before the passes; routing bandwidth × 0.1 +138% against +82%;
+     frame-update time 400 ns +55% against +38%; reaction time 100 µs +67% against +46%. Part of this is
+     the smaller baseline: frame update adds the same 9.0 d both times and reaction time nearly the same
+     (10.9 d now, 11.0 d before). The
+     rest is lost parallelism: where a machine number leaves no room for both adder pieces at once, they
+     add in sequence again (route 10 ns adds 20.0 d now against 17.1 d before). Magic-state latency is the
+     exception (+16% at 270 µs now, +18% before): with the pieces in parallel only one chain's wait counts.
+6. **At 16.30 days, distance 27 no longer protects the computation.** The paper's error law gives 12 to
+   13 expected logical failures per run at our duration (17 to 19 at the 23.94 d before the passes),
+   against 0.18 at the paper's 5.05 h. A consistent estimate needs distance 31 to 33, which enlarges the
+   machine and lengthens every merge. This coupling is not in our figure (section 4.3).
+7. **Our own figure has eight unestablished points** (section 7). The three largest: no VM has admitted
+   the listing (none was run on this one; the one before was refused); its peak qubit count is unknown;
+   and idle-block maintenance is charged no routing, while active rounds are.
 
 ## 2. What was installed
 
 | Item | Value |
 |---|---|
 | Stage folder | `FormalRV/Audit/GidneyEkera2021/GE2021.sysprog/`: header, 66 gadget files, `main.sysprog`, and the build list `sources` |
-| Source of the text | `compiler/_scratch/sysc/LR32y.sysprog`, the staged compiler's listing of 2026-10-01 (formalrv-11) |
-| Split | `scripts/program_sources.py split`; the join equals the source file (md5 `92ab19f378c4e4caf15d309a31ae6be3`, 6,822,722 bytes) |
-| Provenance check | Recompiled today from the installed `GE2021.qppm` with `compiler/_build/default/bin`: the `.qec` (sha1 `e8ac98e7…`) and the `.sysprog` (sha1 `058518c6…`) are byte-identical to the previous agent's files |
-| Program bound | 2,068,287,318,102,587 ns = 574.524 h = 23.939 d: the listing's declared span evaluated by `Tools/sysprog_span.py` at `Inputs/RuntimeGap/execution.inputs` |
-| Checks printed by the compiler | C2: 1,456 helper checks, 115 merges, 0 unverified; C4: 67 units; C6: 1,097 segments |
+| Source of the text | the staged compiler's listing of 2026-10-04, compiled from the installed `GE2021.qec` with the 14 options of section 9 plus `adaptive-pitch,independent-trips` (owner decision of 2026-10-04); scratch copy `compiler/_scratch/ge2021-gaps-20261002/v2/ge.sysprog` |
+| Compiler | built from a snapshot of the working tree at HEAD e3dda447 (`compiler/_scratch/ge2021-gaps-20261002/v2/wt/compiler`; uncommitted files listed in `v2/wt/UNCOMMITTED.txt`); the binary `v2/qec_sys_staged.exe` (md5 `acef87f62bcf90b8e52998409a037b37`) is that build's. Committed HEAD alone (`v2/head/compiler`) does not build: the shared compiler files carry other sessions' uncommitted changes |
+| Split | `scripts/program_sources.py split`; the join equals the source file (md5 `c43296e03654c3ca258dd9f90ab0aada`, 7,118,492 bytes) |
+| Provenance check | compiled twice from the installed `GE2021.qec`, without and with `--point execution.inputs` (`v2/ge.run`, `v2/gept.run`, about 16 minutes each); the two listings are byte-identical |
+| Program bound | 1,408,696,391,683,647 ns = 391.305 h = 16.304 d: the listing's declared span evaluated by `Tools/sysprog_span.py` at `Inputs/RuntimeGap/execution.inputs` |
+| Checks printed by the compiler (with `--point`) | C2: 1,456 helper checks and 115 merges (120 aliasing cases) match the declared code; 2 merges with a symbolic index checked at one representative; C4: 67 units; C5: 3,183 allocation separations proved, 23 not proved; C6 capacity: 1,126 segments; C6 qubits: the data register is 6,920,397 of the machine's 22,325,184 qubits at the point (live ancillas not included); C6 trips: 297,805 conflicting trip pairs proved in order, 25 loops not compared, 0 not proved, 2,488 trip pairs unverified in 23 loops of 6 units (the summary line calls them "overlapping loops"; section 6.8); C6 spans: 34,014 ends proved; L3: 706 decode bands, 5,474 orders proved, 0 open |
+| Side condition printed for the new passes | `gRunwayAdd`: the trips of the loop over `p` (calls `relocAdder`) touch disjoint cells at every distance, proved by P6 (`independent-trips`); up to 6 at once |
+| Listing replaced | the 23.94 d listing of 2026-10-01 (`compiler/_scratch/sysc/LR32y.sysprog`, md5 `92ab19f378c4e4caf15d309a31ae6be3`, 6,822,722 bytes), compiled without the two passes; its folder is kept in `compiler/_scratch/ge2021-gaps-20261002/v2/old_GE2021.sysprog` |
 | `#` comments in the listing | none |
-| `scripts/check_audit_layout.py` | one failure, unrelated to this folder: `FormalRV/Examples/Shor/Shor_LP2.qppm` is missing for `FormalRV.Audit.CompilationApproximation_2026_09_05.StructuralNparHCorpus` |
+| `scripts/check_audit_layout.py` | passes (2026-10-04) |
 
 **The stages chain.** The installed `GE2021.qec` was until 2026-10-04 an older, plain lowering (T magic
 states, no AutoCCZ, no carried `requires`). formalrv-45 regenerated it with the recipe of section 9
-(f5e28e89, approved by the owner). It is now line-identical to the `.qec` this listing was compiled
-from, so `GE2021.qppm` → `GE2021.qec` → `GE2021.sysprog` reproduces from the audit folder.
+(f5e28e89, approved by the owner). The installed listing is compiled from that `.qec`, so
+`GE2021.qppm` → `GE2021.qec` → `GE2021.sysprog` reproduces from the audit folder, and
+`scripts/regenerate_paper_listings.py` does the last step (section 9).
 
 ## 3. Which paper number to compare against
 
@@ -90,8 +114,8 @@ The paper carries two estimates and says so (`tex:929-932`, "we have been sloppi
 | Expected time with retries | "roughly 1.4 times" (`tex:917`), so about 10 h | 7.31 h (the table prints 0.31 days; the title rounds to 8 hours) |
 
 This report compares per run, against the script's **5.05 h** and **35.9 ms**: our bound is per run, and
-the script is what the paper's table reports. Against 7 h the ratio is 82, against 8 h it is 72. Earlier
-reports of ours used 5.2 h, 7 h, 8 h and 37 ms in different places.
+the script is what the paper's table reports. Against 7 h the ratio is 56, against 8 h it is 49 (82 and 72
+before the scheduler passes). Earlier reports of ours used 5.2 h, 7 h, 8 h and 37 ms in different places.
 
 Our machine `Inputs/RuntimeGap/paper_route100.machine` is the section-2 board (226 × 63 × 1,568 =
 22,325,184 qubits, 28 factories), not the script's 19.25 M board.
@@ -106,25 +130,25 @@ Classes: **P** the paper asserts or omits; **M** our modelling choice (a machine
 | # | Gap | Class | Size | Evidence |
 |---|---|---|---|---|
 | T1 | Lookup at d/2 cycles per table entry through "double-access hallways": a to-scale figure and a citation, no circuit for two concurrent merges on one output row | P | 13.8 of the paper's 35.9 ms; our floor is 55 ms without the doubling and 38.5 ms with it | `tex:785-787`, `tex:870`; `py:308-309` |
-| T2 | Unary-iteration nodes: 1,023 AND computations (each a magic state) and 1,023 uncomputations per lookup. The paper times each node at 13.5 µs with no reaction term | P for the missing schedule; C for most of the size (T16, T17) | compiled 956 µs per node, 0.98 s per lookup addition, 24% of the program | `tex:594`; `py:292`, `py:309`; `L:18935-20870` |
-| T3 | Lookup leaves: each of 1,024 entries writes up to 2,048 output bits through one multi-target merge. The paper has no time term for it | P for the missing term; M for our cat-state product measurement; C for T15 | compiled 1.96 ms per leaf, 2.0 s per lookup addition | `tex:797`; `L:20871-21113` |
-| T4 | Reaction-limited adder: one reaction time per Toffoli, Cliffords free, AutoCCZ states delivered on time. The layout is figures and a citation to another paper | P for the claim; C for the pitch (T16) and for the factor 2 (T19) | paper 21.2 ms; compiled 0.38 s per piece, 0.77 s for the two | `tex:782`, `tex:872-873`; `py:307`; `L:29351`, `L:34377` |
+| T2 | Unary-iteration nodes: 1,023 AND computations (each a magic state) and 1,023 uncomputations per lookup. The paper times each node at 13.5 µs with no reaction term | P for the missing schedule; C for most of the size (T16, T17) | compiled 953 µs per node, 0.975 s per lookup addition, 35% of the program (24% before the scheduler passes, which leave the nodes nearly unchanged: 956 µs before) | `tex:594`; `py:292`, `py:309`; `L:18935-20870` |
+| T3 | Lookup leaves: each of 1,024 entries writes up to 2,048 output bits through one multi-target merge. The paper has no time term for it | P for the missing term; M for our cat-state product measurement; C for T15 (now fixed) | compiled 1.063 ms per leaf, 1.089 s per lookup addition (1.959 ms and 2.006 s before `adaptive-pitch`) | `tex:797`; `L:20871-21113` |
+| T4 | Reaction-limited adder: one reaction time per Toffoli, Cliffords free, AutoCCZ states delivered on time. The layout is figures and a citation to another paper | P for the claim; C for the pitch (T16); the factor 2 (T19) is fixed | paper 21.2 ms; compiled 0.384 s per lookup addition, the two pieces in parallel (MAJ pitch 103.25 µs, UMA pitch 257.6 µs); 0.765 s before, the pieces in sequence | `tex:782`, `tex:872-873`; `py:307`; `L:29351`, `L:34377` |
 | T5 | Reaction time is one constant, 10 µs; no decoder count, bandwidth or queueing | P for the missing decoder model; M for our sizes | our decode times: 10 µs for small records, 37 µs for one block's 27 rounds, 64 µs for two blocks, from our `decoder_bandwidth` of 728 bits/µs | `tex:75`, `tex:1817-1818`; `py:71` |
-| T6 | Routing. Address qubits: undiscussed, "negligible cost". Data in the lookup and adder: charged as area (eight routing rows, hallways, factory gaps) and drawn, with no time term | P | every compiled round carries a 100 ns route; the leaves' member extraction is bound by routing bandwidth (0.40 s per lookup addition) | `tex:786`, `tex:804`, `tex:1029-1031` |
+| T6 | Routing. Address qubits: undiscussed, "negligible cost". Data in the lookup and adder: charged as area (eight routing rows, hallways, factory gaps) and drawn, with no time term | P | every compiled round carries a 100 ns route; the leaves' member extraction is bound by routing bandwidth (0.396 s per lookup addition) | `tex:786`, `tex:804`, `tex:1029-1031` |
 | T7 | Row rearrangement between the lookup and addition layouts, twice per lookup addition. The text folds it into "approximately 1 millisecond" without a derivation; the script has no term | P | not compiled either: our layout is logical and moves no rows | `tex:785-790`, `tex:874`; `py:306-310` |
-| T8 | Measurement-based unlookup: 64 steps at d/2 cycles (0.86 ms) | P for the missing schedule and the uncharged classical fix-up latency; S and C for the size | compiled 0.29 s per lookup addition: our 1,024-cell parity grid at 190 µs per cell (0.19 s) and the power products (0.09 s) | `tex:595`, `tex:794`; `py:293`; `L:21115`, `L:34881` |
+| T8 | Measurement-based unlookup: 64 steps at d/2 cycles (0.86 ms) | P for the missing schedule and the uncharged classical fix-up latency; S and C for the size | compiled 0.291 s per lookup addition: our 1,024-cell parity grid at 189 µs per cell (0.194 s) and the power products (0.087 s) | `tex:595`, `tex:794`; `py:293`; `L:21115`, `L:34881` |
 | T9 | Magic-state supply: 14 factories per piece give one CCZ per 9.64 µs against one consumed per 10 µs; no rejection, no buffer | P | 3.6% margin | `tex:799-800`; `py:240-241` |
 | T10 | QFT rotations: "we ignore this cost" | P for the omission; S for the size | compiled 4.56 h. Our source has a coherent inverse QFT with 2,553,828 controlled rotations, of which 89,940 (distance at most 30) are synthesized and timed. The paper has about 3,029 classically controlled rotations | `tex:1014`; `L:34888`; `gIdealIQFTRead.prog:3-5` |
 | T11 | Coset and runway preparation: "negligible" | P for the omission; S for the construction | compiled 0.89 h; 17.7 M Toffolis (0.65%) | `tex:1007-1008`; `L:35004-35005` |
 | T12 | Integer windows: the script uses one global ceiling for the lookup-addition count | P | 506,616 against 505,965 (+0.13%) | `py:171-172` |
 | T13 | Our round is 1,175 ns, not 1,000, because every two-qubit gate is routed (owner decision) | M | 1.175 on cycle-bound terms; 1.07 on the floor | `L:7-8` |
-| T14 | Route latency (100 ns), routing bandwidth (2,834,944 qubits/µs), decoder bandwidth (728 bits/µs), decoder count, frame-update time (40 ns) and the split of the 1 µs cycle into primitive times are our numbers. The board derivation of 2026-09-26 gave a 1,000 ns route; 100 ns was chosen later and is near the minimum of our own sweep | M | section 6 | ledger 1079-1099 |
-| T15 | Compiler pitch artifacts in the leaf. Every cat layer is charged 2,047 ns of stagger, twice the widest real layer (0.679 s). The fan-out has a 3 ns stagger from the scheduler's 512-trip search cap (0.170 s). 1 ns and 5 ns staggers add 0.067 s | C | 0.92 s charged per lookup addition, of which about 0.74 to 0.80 s is removable at the compiler's 1 ns pitch granularity | `L:20991-20992`, `L:21023`, `L:21055`, `L:21075`; `sysc_schedule.ml:1203-1204` |
-| T16 | The magic state is requested inside the step that uses it. Both adder chain pitches are pinned to its arrival: MAJ pitch = 250 + magic latency − one 27-round preparation (exact at three machine points) | C (encapsulation rule) | measured: a 13.5 µs latency saves 0.36 s per lookup addition; a 270 µs latency adds 0.73 s | `L:27007`; sweep |
-| T17 | A recursion step cannot overlap its children | C, admitted | the design document books the whole node term to it: 23% of the program | `docs/design/QEC_TO_SYS_PASSES.md` §4.6c |
+| T14 | Route latency (100 ns), routing bandwidth (2,834,944 qubits/µs), decoder bandwidth (728 bits/µs), decoder count, frame-update time (40 ns) and the split of the 1 µs cycle into primitive times are our numbers. The board derivation of 2026-09-26 gave a 1,000 ns route; 100 ns was chosen later and is the minimum of our own sweep (30 and 300 ns are slower) | M | section 6 | ledger 1079-1099 |
+| T15 | Compiler pitch artifacts in the leaf. Before the passes: every cat layer was charged 2,047 ns of stagger, twice the widest real layer (0.679 s); the fan-out had a 3 ns stagger from the scheduler's 512-trip search cap (0.170 s); 1 ns and 5 ns staggers added 0.067 s. **Fixed by `adaptive-pitch`**: a loop whose trips provably never conflict runs them all at once when the machine has room; these periods are now 0 at GE2021 | C, fixed | removed 0.917 s per lookup addition (leaf 1.959 → 1.063 ms) | `L:20991-20992`, `L:21023`, `L:21055`, `L:21075`; e3dda447 |
+| T16 | The magic state is requested inside the step that uses it. Both adder chain pitches are pinned to its arrival: above 135 µs they move one for one with the latency (at 270 µs MAJ 238.25 µs, UMA 392.6 µs); at 67.5 µs and below they are merge-bound (51.45 µs and 205.8 µs). Each node's term moves one for one with the latency at every point tried | C (encapsulation rule) | measured: a 13.5 µs latency saves 0.249 s per lookup addition (nodes 0.124 s, adder 0.110 s, power products 0.015 s); a 270 µs latency adds 0.441 s. Before the passes 0.36 s and 0.73 s: the adder's wait then counted once per piece | `L:27007`, `L:29351`, `L:34377`; sweep |
+| T17 | A recursion step cannot overlap its children | C, admitted | the design document books the whole node term to it: 35% of the program now, 24% before the passes (they do not change it; the other terms shrank) | `docs/design/QEC_TO_SYS_PASSES.md` §4.6c |
 | T18 | Worst-case charging: every table bit set, every guard taken, loops at their widest trip | C, conservative | power products hold 60 and 70 slots for 26 ANDs: about 0.05 s per lookup addition | `L:22394`, `L:22645`, `L:23792` |
-| T19 | The two runway pieces add one after the other; the paper runs them in parallel | C or S | 0.38 s per lookup addition | `L:34921`; `tex:820` |
-| T20 | Frame updates in a leaf are serial, 80 ns per target | C | 0.17 s per lookup addition | `L:21110-21113` |
+| T19 | The two runway pieces added one after the other; the paper runs them in parallel. **Fixed by `independent-trips`**: the compiler proves the pieces' cells disjoint and runs them together when both fit the machine (up to 6 at once at the baseline). On machines where two pieces' contracts do not fit, they still add in sequence (section 6.2) | C, fixed | removed 0.381 s per lookup addition (adder 0.765 → 0.384 s) | `L:34921`; `tex:820` |
+| T20 | Frame updates in a leaf are serial, 80 ns per target | C | 0.168 s per lookup addition | `L:21110-21113` |
 
 ### 4.2 Space
 
@@ -134,14 +158,14 @@ Classes: **P** the paper asserts or omits; **M** our modelling choice (a machine
 | Q2 | The script's board is a bounding-box formula. The text's board has to-scale figures placing registers, factories, hallways and the unary-iteration band. Exponent qubits and T factories are on neither | P | not quantified | `py:227-262`; `tex:816-860` |
 | Q3 | Abstract logical qubits 3n + 0.002 n lg n = 6,189 undercounts the paper's own padding (228 pad qubits against 45) | P | 3%; does not reach the physical estimate | `tex:78` |
 | Q4 | Our program holds a 3,030-wire exponent register for the whole run; the paper recycles O(lg n) exponent qubits | S | 9,493 logical qubits against 6,189 (1.53); 6,463 without the exponent register (1.04) | `main.spec.prog:62-63`; `tex:608` |
-| Q5 | Peak physical qubits of the installed listing | O | not known. Data blocks are 6,920,397 qubits; with one maintenance ancilla set per block, 13.8 M | section 7 |
-| Q6 | Factories in use at once | C, estimate | about 2 to 4 of the 28 declared, estimated from pitch ratios, not measured. The paper's 28 exist to feed two parallel reaction-limited adders | `L:29351`, `L:34377` |
+| Q5 | Peak physical qubits of the installed listing | O | not known. Data blocks are 6,920,397 qubits (the compiler's C6 qubits line); with one maintenance ancilla set per block, 13.8 M. Running the two pieces at once adds about 1.13 M (section 7, U2) | section 7 |
+| Q6 | Factories in use at once | C, estimate | not measured. The adder pieces' contracts allow 4 factories each, 8 with the two pieces at once; 14 factories give the same span to the nanosecond. The paper's 28 exist to feed two parallel reaction-limited adders | `L:29351`, `L:34377`, `L:34921` |
 
 ### 4.3 Errors and success probability
 
 | # | Gap | Class | Size | Evidence |
 |---|---|---|---|---|
-| E1 | The paper's error budget is tied to its runtime: topological error = idle cells × cycles × 10⁻¹⁵. At our duration (1.76 × 10¹² rounds) the same law gives 17 expected failures per run on the script's 9,728 cells, and about 19 on the section-2 board our machine declares. The paper's value is 0.18 | P's law applied to our time: O | d = 27 is insufficient at 23.94 d. At the same duration d = 31 gives about 0.17 and d = 33 about 0.017, before the longer merges are recompiled | `py:85-88`, `py:315-318` |
+| E1 | The paper's error budget is tied to its runtime: topological error = idle cells × cycles × 10⁻¹⁵. At our duration (1.20 × 10¹² rounds of 1,175 ns) the same law gives 11.7 expected failures per run on the script's 9,728 cells, and about 13 on the section-2 board our machine declares (17.1 and about 19 at the 23.94 d before the passes). The paper's value is 0.18 | P's law applied to our time: O | d = 27 is insufficient at 16.30 d. At the same duration d = 31 gives about 0.12 and d = 33 about 0.012, before the longer merges are recompiled | `py:85-88`, `py:315-318` |
 | E2 | The paper's d = 27 point has no slack in its own model: with the design fixed, the retry risk is 46% at a 10 µs cycle and 92% at a 100 µs reaction. The paper calls d = 27 "pushing the limits of feasibility" | P (disclosed) | section 6.1 | `tex:916`; script run |
 | E3 | Post-processing success "above 99%" is cited from Ekerå and entered as an assumed 1% | P | ours: the exact part 1 − ehTail − 2⁻⁸ ≥ 0.99 is proved at a certified RSA-2048-shaped witness (numerically 0.99195). The artifact's bound is 0.99 − E − L, and the printed-spec theorem is not instantiated at RSA-2048 | `tex:490`; `py:287`; `Semantic/Validation/PaperPointRequires.lean:145-152` |
 | E4 | Text and script disagree on the Ekerå–Håstad instance: the text needs p + q < 2^m, the script uses m = 1,023 | P (deferred to Ekerå's appendix A.2.1) | closed on our side by the A.2 offset reduction | `tex:479`, `tex:499-501`; `py:451-454` |
@@ -165,47 +189,52 @@ For fairness:
 
 The authors call the estimate approximate (`tex:400-402`) and the address routing undiscussed.
 
-## 5. Where the 23.94 days go
+## 5. Where the 16.30 days go
 
 | Level | Span | Share |
 |---|---|---|
-| Program | 2,068,287,318,102,587 ns | 100% |
-| Modular exponentiation: 506,616 lookup additions at 4,043,735,413 ns | 2,048,621,059,992,408 ns | 99.05% |
-| Inverse QFT: 89,940 rotation sites, each one two-qubit and two one-qubit rotations, sequential | 16,418,234,331,985 ns = 4.56 h | 0.79% |
-| Coset and runway preparation (two calls) | 3,207,582,865,818 ns = 0.89 h | 0.155% |
-| Runway fold and unfold | 40,426,342,416 ns | 0.002% |
+| Program | 1,408,696,391,683,647 ns | 100% |
+| Modular exponentiation: 506,616 lookup additions at 2,741,771,799 ns | 1,389,025,461,722,184 ns | 98.60% |
+| Inverse QFT: 89,940 rotation sites, each one two-qubit and two one-qubit rotations, sequential | 16,417,932,612,575 ns = 4.56 h | 1.17% |
+| Coset and runway preparation (two calls) | 3,212,800,009,728 ns = 0.89 h | 0.228% |
+| Runway fold and unfold | 40,182,769,200 ns | 0.003% |
 
-The ratio 114 is 112.6 (one lookup addition: 4.044 s against 35.9 ms) × 1.010 (QFT and preparation) ×
-1.001 (the lookup-addition count, T12).
+The ratio 78 is 76.4 (one lookup addition: 2.742 s against 35.9 ms) × 1.014 (QFT and preparation) ×
+1.001 (the lookup-addition count, T12). Before the scheduler passes it was 112.6 × 1.010 × 1.001 = 114. The
+passes shortened only the lookup additions, so the QFT and the preparation now weigh a little more.
 
-One lookup addition:
+One lookup addition (`fast_span.py --terms gLaRwAtLoaded` on the listing at the inputs):
 
-| Component | Compiled | Paper | What sets the compiled time |
-|---|---|---|---|
-| Lookup, 1,023 unary-iteration nodes × 956 µs | 0.978 s | 13.8 ms for the whole lookup | per node: the 135 µs magic latency, three 27-round merges, 37 µs decodes, then the uncomputation |
-| Lookup, 1,024 leaves × 1.959 ms | 2.006 s | | per leaf: 27 cat rounds of 38.9 µs, member extraction, decode input, frame updates |
-| Addition, two pieces in sequence | 0.765 s | 21.2 ms | MAJ pitch 102.5 µs, UMA pitch 257 µs, both pinned to the magic-state arrival (T16) |
-| Unlookup | 0.293 s | 0.86 ms | 1,024 cells × 190 µs; power products |
-| Window copies | 0.0015 s | 0 | |
+| Component | Compiled | Before the passes | Paper | What sets the compiled time |
+|---|---|---|---|---|
+| Lookup, 1,023 unary-iteration nodes × 953 µs | 0.975 s | 0.978 s | 13.8 ms for the whole lookup | per node: the 135 µs magic latency, three 27-round merges, decodes (a tenfold decoder bandwidth saves 184 µs per node), then the uncomputation |
+| Lookup, 1,024 leaves × 1.063 ms | 1.089 s | 2.006 s | | per leaf: fixed parts 388 µs, member extraction 387 µs (189 ns × 2,047 members, routing-bound), frame updates 164 µs, decode input 76 µs, the cat rounds' routes and CNOTs 49 µs |
+| Addition, two pieces in parallel | 0.384 s | 0.765 s (in sequence) | 21.2 ms | per piece: 1,060 MAJ steps at 103.25 µs and 1,059 UMA steps at 257.6 µs, both pitches pinned to the magic-state arrival (T16), plus a 1.97 ms fixed part |
+| Unlookup | 0.291 s | 0.292 s | 0.86 ms | 1,024 cells × 189 µs; power products 0.087 s |
+| Other fixed parts | 0.003 s | 0.003 s | 0 | window copies and set-up |
 
-The same 4.044 s by cause. The sizes come from the listing's terms and, where marked, from the sweep. They
-are not strictly additive (T16 and T19 overlap in the adder).
+The same 2.742 s by cause. The sizes come from the listing's terms and, where marked, from the sweep. They
+are not strictly additive (T16 and T18 overlap in the power products).
 
 | Cause | Size | Class |
 |---|---|---|
 | Floor: 1,024 × 27 × 1,175 ns + 2 × 1,061 × 10 µs + about 1 ms | 0.055 s | P and M (T1, T13) |
-| Compiler pitch artifacts in the leaf (T15) | 0.92 s | C |
-| Pieces added in sequence (T19) | 0.38 s | C or S |
-| Magic state requested inside the step (T16); measured at a 13.5 µs latency | 0.36 s | C |
-| Serial frame updates (T20) | 0.17 s | C |
-| Worst-case slots (T18) | 0.05 s | C |
-| Member extraction bound by our routing bandwidth; halving the bandwidth adds 0.35 s (measured) | 0.40 s | M |
-| Decode input at our 728 bits/µs; a tenfold bandwidth saves 0.39 s (measured) | 0.39 s | M |
-| Remainder | about 1.3 to 1.4 s | open |
+| Magic state requested inside the step (T16); measured at a 13.5 µs latency: nodes 0.124 s, adder 0.110 s, power products 0.015 s | 0.249 s | C |
+| Serial frame updates (T20): 80 ns × 2,048 targets × 1,024 leaves | 0.168 s | C |
+| Worst-case slots (T18) | about 0.05 s | C |
+| Member extraction bound by our routing bandwidth: 189 ns × 2,047 members × 1,024 leaves; halving the bandwidth adds 0.35 s (measured) | 0.396 s | M |
+| The leaves' decode input at our 728 bits/µs: 75,994 ns × 1,024 leaves | 0.078 s | M |
+| Remainder | about 1.75 s | open |
+| For comparison, removed by the scheduler passes: the leaf's pitch artifacts (T15, 0.917 s), the pieces in sequence (T19, 0.381 s), and smaller pitches in the nodes, the unlookup and the fixed parts (0.004 s) | 1.302 s | C, fixed |
 
-The remainder is the nodes' surgery, decoding and uncomputation (about 0.8 s), the leaves' fixed parts
-(about 0.4 s) and the unlookup. The design document books the node term to T17, an admitted compiler
-limitation.
+The remainder is the nodes' surgery, decoding and uncomputation beyond the magic wait (0.85 s), the leaves'
+fixed parts less the floor's cat rounds (0.41 s), the adder beyond its floor and its magic wait (0.25 s),
+and the unlookup beyond T16 and T18 (0.23 s). The design document books the node term to T17, an admitted
+compiler limitation. Decoding runs through all of them: a tenfold decoder bandwidth saves 0.380 s per lookup
+addition (nodes 0.188 s, leaves 0.132 s, unlookup 0.060 s; the adder's pitches do not move, and its fixed
+part saves 0.13 ms), and only the leaves' decode input (0.078 s) is counted above as a machine term.
+Counted as before the passes, with the measured 0.380 s as the decoder term, the remainder is 1.44 s,
+against 1.33 s before the passes. The difference is the adder's magic wait, which T16 counted once per serial piece before.
 
 **What the floor is.** The 55 ms is assembled by hand: every lookup entry one d-round merge, every adder
 Toffoli one 10 µs decode. No schedule that reaches it has been exhibited, by the paper or by us. With the
@@ -217,9 +246,10 @@ everything above 1.4 × 1.06 "our schedule"; the attribution report assigned 88�
 numbers above support neither extreme:
 - The paper states timings for a schedule it does not give. Under the audit rule the compiled cost of what
   it does give is the finding, and the 36 ms is unsubstantiated.
-- About two thirds of the compiled time has an identified cause on our side, and the best machine we
-  tried still leaves 2.7 s per lookup addition. Our compiler therefore cannot say what a faithful schedule
-  of the paper's operations costs to better than a factor of several.
+- Two compiler causes worth 1.30 s per lookup addition were found and removed (section 6.8). Of the
+  2.742 s left, 0.94 s has an identified cause on our side, and the best machine we tried still leaves
+  1.53 s per lookup addition (43 × the paper's 35.9 ms). Our compiler therefore cannot yet say what a
+  faithful schedule of the paper's operations costs to better than a factor of several.
 
 The owner should decide which wording the project uses. This report's wording is: unsubstantiated by the
 paper, not refuted by us.
@@ -265,8 +295,9 @@ What this shows:
 
 ### 6.2 The compiled program
 
-Each row is a full recompile of the same `.qec` on a changed machine, with the gadget contracts'
-capacities changed to match, evaluated at the same inputs.
+Each row is a full recompile of the same `.qec` with the installed options (the 14-option list plus
+`adaptive-pitch,independent-trips`) on a changed machine, with the gadget contracts' capacities changed to
+match, evaluated at the same inputs.
 
 "Paper at this machine" maps the machine to the paper's two inputs with the paper's design held fixed:
 cycle = our compiled round, reaction = `decoder_latency_ns`. The mapping is ours. The paper has no image
@@ -277,53 +308,53 @@ is an independent field. "Gap" is compiled ÷ paper-at-this-machine; the last co
 | Point | Change from the baseline | Idle data kept alive at the listing's round? | Round | Compiled | vs baseline | Per lookup addition | Paper at this machine | Gap | Gap vs 5.05 h |
 |---|---|---|---|---|---|---|---|---|---|
 | route_1 | route 1 ns | OK | | refused: C6: qubit_routing_bandwidth load 3644000 at t=203320 exceeds the machine's 2834944 | | | | | |
-| route_10 | route 10 ns | OK | 1,085 ns | 41.00 d | +71.3% | 6.956 s | 5.22 h | 188 | 195 |
-| route_30 | route 30 ns | OK | 1,105 ns | 27.63 d | +15.4% | 4.675 s | 5.26 h | 126 | 131 |
-| **baseline** | none | OK | 1,175 ns | 23.94 d | +0.0% | 4.044 s | 5.41 h | 106 | 114 |
-| route_300 | route 300 ns | OK | 1,375 ns | 25.04 d | +4.6% | 4.227 s | 5.82 h | 103 | 119 |
-| route_1000 | route 1,000 ns | OK | 2,075 ns | 34.71 d | +45.0% | 5.856 s | 7.26 h | 115 | 165 |
-| route10_bw_x10 | routing bandwidth × 10; route 10 ns | OK | 1,085 ns | 22.65 d | -5.4% | 3.826 s | 5.22 h | 104 | 108 |
-| routebw_x0.25 | routing bandwidth × 0.25 | OK | 1,175 ns | 30.09 d | +25.7% | 5.093 s | 5.41 h | 134 | 143 |
-| routebw_x0.5 | routing bandwidth × 0.5 | OK | 1,175 ns | 25.99 d | +8.6% | 4.393 s | 5.41 h | 115 | 124 |
-| routebw_x2 | routing bandwidth × 2 | OK | 1,175 ns | 22.91 d | -4.3% | 3.869 s | 5.41 h | 102 | 109 |
-| routebw_x10 | routing bandwidth × 10 | OK | 1,175 ns | 21.90 d | -8.5% | 3.696 s | 5.41 h | 97 | 104 |
-| declat_1000 | decoder latency 1,000 ns | OK | 1,175 ns | 22.89 d | -4.4% | 3.867 s | 2.72 h | 202 | 109 |
-| declat_100000 | decoder latency 100,000 ns | OK | 1,175 ns | 34.91 d | +45.8% | 5.883 s | 32.26 h | 26 | 166 |
-| decbw_x0.5 | decoder bandwidth 364 | **NO**: decoders | 1,175 ns | 26.67 d (active schedule only) | +11.4% | 4.505 s | 5.41 h | n/a | n/a |
-| decbw_2000 | decoder bandwidth 2,000 | OK | 1,175 ns | 21.76 d | -9.1% | 3.678 s | 5.41 h | 97 | 104 |
-| decbw_x10 | decoder bandwidth 7,280 | OK | 1,175 ns | 21.64 d | -9.6% | 3.657 s | 5.41 h | 96 | 103 |
-| decoders_2000 | decoders 2,000 | **NO**: decoders | 1,175 ns | 24.11 d (active schedule only) | +0.7% | 4.073 s | 5.41 h | n/a | n/a |
-| magic_13500 | magic latency 13,500 ns | OK | 1,175 ns | 21.81 d | -8.9% | 3.688 s | 5.41 h | 97 | 104 |
-| magic_67500 | magic latency 67,500 ns | OK | 1,175 ns | 22.18 d | -7.3% | 3.750 s | 5.41 h | 98 | 106 |
-| magic_270000 | magic latency 270,000 ns | OK | 1,175 ns | 28.27 d | +18.1% | 4.771 s | 5.41 h | 125 | 134 |
-| factories_1 | factories 1 | OK | 1,175 ns | 29.09 d | +21.5% | 4.915 s | 5.41 h | 129 | 138 |
-| factories_14 | factories 14 | OK | 1,175 ns | 23.94 d | +0.0% | 4.044 s | 5.41 h | 106 | 114 |
-| gates_x0.5 | 1q gate 12 ns; 2q gate 25 ns; measure 275 ns; reset 125 ns | **NO**: decoders | 637 ns | 19.63 d (active schedule only) | -18.0% | 3.317 s | 4.30 h | n/a | n/a |
-| gates_x2 | 1q gate 50 ns; 2q gate 100 ns; measure 1,100 ns; reset 500 ns | OK | 2,250 ns | 33.24 d | +38.8% | 5.612 s | 7.62 h | 105 | 158 |
-| frame_10 | frame update 10 ns | OK | 1,175 ns | 23.19 d | -3.1% | 3.916 s | 5.41 h | 103 | 110 |
-| frame_400 | frame update 400 ns | OK | 1,175 ns | 32.93 d | +37.6% | 5.577 s | 5.41 h | 146 | 157 |
-| board_half | parallel gates × 0.5; classical bandwidth × 0.5; ancilla bandwidth × 0.5 | VM rule only: ancilla bandwidth, classical bandwidth, parallel gates | 1,175 ns | 23.94 d | +0.0% | 4.044 s | 5.41 h | 106 | 114 |
-| paper_literal | decoder bandwidth 7,280; classical bandwidth × 1.5; measure 375 ns | OK | 1,000 ns | 20.50 d | -14.3% | 3.465 s | 5.05 h | 98 | 98 |
-| joint_x2 | decoder bandwidth 364; 1q gate 50 ns; 2q gate 100 ns; measure 1,100 ns; reset 500 ns; route 200 ns; decoder latency 20,000 ns; magic latency 270,000 ns; frame update 80 ns | OK | 2,350 ns | 41.17 d | +72.0% | 6.944 s | 10.81 h | 91 | 196 |
-| optimistic | decoder bandwidth 7,280; routing bandwidth × 10; decoder latency 1,000 ns; magic latency 13,500 ns; frame update 10 ns | OK | 1,175 ns | 16.08 d | -32.8% | 2.718 s | 2.72 h | 142 | 76 |
-| pessimistic | decoder bandwidth 364; route 1,000 ns; decoder latency 100,000 ns; magic latency 270,000 ns | OK | 2,075 ns | 47.66 d | +99.1% | 8.028 s | 34.12 h | 34 | 227 |
-| all_caps_x0.1 | parallel gates × 0.1; decoders 1,424; classical bandwidth × 0.1; routing bandwidth × 0.0999999; ancilla bandwidth × 0.1 | **NO**: ancilla bandwidth, classical bandwidth, decoders, parallel gates | 1,175 ns | 43.87 d (active schedule only) | +83.2% | 7.441 s | 5.41 h | n/a | n/a |
-| ancbw_x0.02 | ancilla bandwidth × 0.02 | **NO**: ancilla bandwidth | 1,175 ns | 23.94 d (active schedule only) | +0.0% | 4.044 s | 5.41 h | n/a | n/a |
-| ancbw_x0.1 | ancilla bandwidth × 0.1 | **NO**: ancilla bandwidth | 1,175 ns | 23.94 d (active schedule only) | +0.0% | 4.044 s | 5.41 h | n/a | n/a |
-| ancbw_x0.5 | ancilla bandwidth × 0.5 | VM rule only: ancilla bandwidth | 1,175 ns | 23.94 d | +0.0% | 4.044 s | 5.41 h | 106 | 114 |
-| classbw_100GBps | classical bandwidth × 0.0385904 | **NO**: classical bandwidth | 1,175 ns | 24.45 d (active schedule only) | +2.1% | 4.131 s | 5.41 h | n/a | n/a |
+| route_10 | route 10 ns | OK | 1,085 ns | 36.26 d | +122.4% | 6.147 s | 5.22 h | 167 | 172 |
+| route_30 | route 30 ns | OK | 1,105 ns | 20.08 d | +23.1% | 3.387 s | 5.26 h | 92 | 95 |
+| **baseline** | none | OK | 1,175 ns | 16.30 d | +0.0% | 2.742 s | 5.41 h | 72 | 78 |
+| route_300 | route 300 ns | OK | 1,375 ns | 16.84 d | +3.3% | 2.828 s | 5.82 h | 69 | 80 |
+| route_1000 | route 1,000 ns | OK | 2,075 ns | 24.76 d | +51.9% | 4.159 s | 7.26 h | 82 | 118 |
+| route10_bw_x10 | routing bandwidth × 10; route 10 ns | OK | 1,085 ns | 15.12 d | -7.3% | 2.542 s | 5.22 h | 69 | 72 |
+| routebw_x0.25 | routing bandwidth × 0.25 | OK | 1,175 ns | 24.71 d | +51.5% | 4.175 s | 5.41 h | 110 | 118 |
+| routebw_x0.5 | routing bandwidth × 0.5 | OK | 1,175 ns | 18.35 d | +12.6% | 3.091 s | 5.41 h | 81 | 87 |
+| routebw_x2 | routing bandwidth × 2 | OK | 1,175 ns | 15.28 d | -6.3% | 2.567 s | 5.41 h | 68 | 73 |
+| routebw_x10 | routing bandwidth × 10 | OK | 1,175 ns | 14.26 d | -12.5% | 2.393 s | 5.41 h | 63 | 68 |
+| declat_1000 | decoder latency 1,000 ns | OK | 1,175 ns | 15.27 d | -6.4% | 2.568 s | 2.72 h | 135 | 73 |
+| declat_100000 | decoder latency 100,000 ns | OK | 1,175 ns | 27.17 d | +66.7% | 4.563 s | 32.26 h | 20 | 129 |
+| decbw_x0.5 | decoder bandwidth 364 | **NO**: decoders | 1,175 ns | 19.00 d (active schedule only) | +16.5% | 3.197 s | 5.41 h | n/a | n/a |
+| decbw_2000 | decoder bandwidth 2,000 | OK | 1,175 ns | 14.17 d | -13.1% | 2.382 s | 5.41 h | 63 | 67 |
+| decbw_x10 | decoder bandwidth 7,280 | OK | 1,175 ns | 14.05 d | -13.8% | 2.362 s | 5.41 h | 62 | 67 |
+| decoders_2000 | decoders 2,000 | **NO**: decoders | 1,175 ns | 16.54 d (active schedule only) | +1.4% | 2.782 s | 5.41 h | n/a | n/a |
+| magic_13500 | magic latency 13,500 ns | OK | 1,175 ns | 14.80 d | -9.2% | 2.493 s | 5.41 h | 66 | 70 |
+| magic_67500 | magic latency 67,500 ns | OK | 1,175 ns | 15.18 d | -6.9% | 2.555 s | 5.41 h | 67 | 72 |
+| magic_270000 | magic latency 270,000 ns | OK | 1,175 ns | 18.96 d | +16.3% | 3.183 s | 5.41 h | 84 | 90 |
+| factories_1 | factories 1 | OK | 1,175 ns | 23.67 d | +45.2% | 3.991 s | 5.41 h | 105 | 113 |
+| factories_14 | factories 14 | OK | 1,175 ns | 16.30 d | +0.0% | 2.742 s | 5.41 h | 72 | 78 |
+| gates_x0.5 | 1q gate 12 ns; 2q gate 25 ns; measure 275 ns; reset 125 ns | **NO**: decoders | 637 ns | 12.55 d (active schedule only) | -23.0% | 2.110 s | 4.30 h | n/a | n/a |
+| gates_x2 | 1q gate 50 ns; 2q gate 100 ns; measure 1,100 ns; reset 500 ns | OK | 2,250 ns | 23.88 d | +46.5% | 4.016 s | 7.62 h | 75 | 114 |
+| frame_10 | frame update 10 ns | OK | 1,175 ns | 15.56 d | -4.6% | 2.614 s | 5.41 h | 69 | 74 |
+| frame_400 | frame update 400 ns | OK | 1,175 ns | 25.30 d | +55.1% | 4.275 s | 5.41 h | 112 | 120 |
+| board_half | parallel gates × 0.5; classical bandwidth × 0.5; ancilla bandwidth × 0.5 | VM rule only: ancilla bandwidth, classical bandwidth, parallel gates | 1,175 ns | 16.30 d | +0.0% | 2.742 s | 5.41 h | 72 | 78 |
+| paper_literal | decoder bandwidth 7,280; classical bandwidth × 1.5; measure 375 ns | OK | 1,000 ns | 12.94 d | -20.6% | 2.175 s | 5.05 h | 62 | 62 |
+| joint_x2 | decoder bandwidth 364; 1q gate 50 ns; 2q gate 100 ns; measure 1,100 ns; reset 500 ns; route 200 ns; decoder latency 20,000 ns; magic latency 270,000 ns; frame update 80 ns | OK | 2,350 ns | 30.23 d | +85.4% | 5.078 s | 10.81 h | 67 | 144 |
+| optimistic | decoder bandwidth 7,280; routing bandwidth × 10; decoder latency 1,000 ns; magic latency 13,500 ns; frame update 10 ns | OK | 1,175 ns | 9.11 d | -44.1% | 1.530 s | 2.72 h | 80 | 43 |
+| pessimistic | decoder bandwidth 364; route 1,000 ns; decoder latency 100,000 ns; magic latency 270,000 ns | OK | 2,075 ns | 36.51 d | +123.9% | 6.126 s | 34.12 h | 26 | 174 |
+| all_caps_x0.1 | parallel gates × 0.1; decoders 1,424; classical bandwidth × 0.1; routing bandwidth × 0.0999999; ancilla bandwidth × 0.1 | **NO**: ancilla bandwidth, classical bandwidth, decoders, parallel gates | 1,175 ns | 39.19 d (active schedule only) | +140.4% | 6.643 s | 5.41 h | n/a | n/a |
+| ancbw_x0.02 | ancilla bandwidth × 0.02 | **NO**: ancilla bandwidth | 1,175 ns | 16.30 d (active schedule only) | +0.0% | 2.742 s | 5.41 h | n/a | n/a |
+| ancbw_x0.1 | ancilla bandwidth × 0.1 | **NO**: ancilla bandwidth | 1,175 ns | 16.30 d (active schedule only) | +0.0% | 2.742 s | 5.41 h | n/a | n/a |
+| ancbw_x0.5 | ancilla bandwidth × 0.5 | VM rule only: ancilla bandwidth | 1,175 ns | 16.30 d | +0.0% | 2.742 s | 5.41 h | 72 | 78 |
+| classbw_100GBps | classical bandwidth × 0.0385904 | **NO**: classical bandwidth | 1,175 ns | 19.10 d (active schedule only) | +17.1% | 3.218 s | 5.41 h | n/a | n/a |
 | classbw_10GBps | classical bandwidth × 0.00385904 | **NO**: classical bandwidth | | refused: one operation demands 174720 of classical_data_bandwidth, above the machine's 80000 | | | | | |
 | classbw_1GBps | classical bandwidth × 0.000385904 | **NO**: classical bandwidth | | refused: one operation demands 174720 of classical_data_bandwidth, above the machine's 8000 | | | | | |
-| classbw_x0.02 | classical bandwidth × 0.02 | **NO**: classical bandwidth | 1,175 ns | 29.92 d (active schedule only) | +25.0% | 5.057 s | 5.41 h | n/a | n/a |
-| classbw_x0.1 | classical bandwidth × 0.1 | **NO**: classical bandwidth | 1,175 ns | 24.04 d (active schedule only) | +0.4% | 4.061 s | 5.41 h | n/a | n/a |
-| decoders_x0.02 | decoders 285 | **NO**: decoders | 1,175 ns | 30.72 d (active schedule only) | +28.3% | 5.192 s | 5.41 h | n/a | n/a |
-| decoders_x0.1 | decoders 1,424 | **NO**: decoders | 1,175 ns | 24.20 d (active schedule only) | +1.1% | 4.088 s | 5.41 h | n/a | n/a |
-| pargates_125000 | parallel gates × 0.0120595 | **NO**: parallel gates | 1,175 ns | 29.09 d (active schedule only) | +21.5% | 4.916 s | 5.41 h | n/a | n/a |
-| pargates_500000 | parallel gates × 0.048238 | **NO**: parallel gates | 1,175 ns | 23.94 d (active schedule only) | +0.0% | 4.044 s | 5.41 h | n/a | n/a |
+| classbw_x0.02 | classical bandwidth × 0.02 | **NO**: classical bandwidth | 1,175 ns | 24.54 d (active schedule only) | +50.5% | 4.139 s | 5.41 h | n/a | n/a |
+| classbw_x0.1 | classical bandwidth × 0.1 | **NO**: classical bandwidth | 1,175 ns | 16.30 d (active schedule only) | +0.0% | 2.742 s | 5.41 h | n/a | n/a |
+| decoders_x0.02 | decoders 285 | **NO**: decoders | 1,175 ns | 25.36 d (active schedule only) | +55.5% | 4.279 s | 5.41 h | n/a | n/a |
+| decoders_x0.1 | decoders 1,424 | **NO**: decoders | 1,175 ns | 16.62 d (active schedule only) | +2.0% | 2.796 s | 5.41 h | n/a | n/a |
+| pargates_125000 | parallel gates × 0.0120595 | **NO**: parallel gates | 1,175 ns | 23.67 d (active schedule only) | +45.2% | 3.992 s | 5.41 h | n/a | n/a |
+| pargates_500000 | parallel gates × 0.048238 | **NO**: parallel gates | 1,175 ns | 18.56 d (active schedule only) | +13.8% | 3.126 s | 5.41 h | n/a | n/a |
 | pargates_x0.001 | parallel gates × 0.000999975 | **NO**: parallel gates | | refused: one operation demands 87360 of max_parallel_gates, above the machine's 10365 | | | | | |
-| pargates_x0.02 | parallel gates × 0.02 | **NO**: parallel gates | 1,175 ns | 29.09 d (active schedule only) | +21.5% | 4.915 s | 5.41 h | n/a | n/a |
-| pargates_x0.1 | parallel gates × 0.1 | **NO**: parallel gates | 1,175 ns | 23.94 d (active schedule only) | +0.0% | 4.044 s | 5.41 h | n/a | n/a |
-| routebw_x0.1 | routing bandwidth × 0.0999999 | OK | 1,175 ns | 43.61 d | +82.2% | 7.397 s | 5.41 h | 194 | 207 |
+| pargates_x0.02 | parallel gates × 0.02 | **NO**: parallel gates | 1,175 ns | 23.67 d (active schedule only) | +45.2% | 3.991 s | 5.41 h | n/a | n/a |
+| pargates_x0.1 | parallel gates × 0.1 | **NO**: parallel gates | 1,175 ns | 16.30 d (active schedule only) | +0.0% | 2.742 s | 5.41 h | n/a | n/a |
+| routebw_x0.1 | routing bandwidth × 0.0999999 | OK | 1,175 ns | 38.87 d | +138.4% | 6.589 s | 5.41 h | 173 | 185 |
 
 Not yet compiled: none.
 
@@ -332,10 +363,11 @@ Not yet compiled: none.
 (one syndrome round per block per round time) at the listing's own round, with the capacity that is
 left? The compiler does not schedule idle maintenance, so it compiles machines that fail this check. For
 those rows the compiled figure describes the active schedule of a machine that cannot run the program at
-that round; the gap columns are left empty. 18 of the 46 sweep points fail it. Most fail because a capacity
-was cut below the idle board's own demand (parallel gates, decoders, classical or ancilla bandwidth);
-`gates_x0.5` fails because a 637 ns round is faster than its 14,238 decoders can keep up with (they keep
-up at 667 ns or slower).
+that round; the gap columns are left empty. 18 of the 47 machine points fail it. Most fail because a
+capacity was cut below the idle board's own demand (parallel gates, decoders, classical or ancilla
+bandwidth); `gates_x0.5` fails because a 637 ns round is faster than its 14,238 decoders can keep up with
+(they keep up at 667 ns or slower). The verdicts are those of the same check on this sweep's listings
+(`mem_admission/admission_v2.json`).
 
 Eleven planned points were dropped to save time: decoder count × 0.5 and × 2, factories 56 and 112,
 primitive times × 10, decoder bandwidth × 0.1, three single-capacity points now covered by one joint
@@ -343,44 +375,66 @@ point, and `qubits` 20 M and × 2. The `qubits` field is not enforced by the com
 (section 7, U2), so a 20 M machine would change three printed lines of the listing and not the bound.
 That statement is read from the compiler source and is not tested by the sweep.
 
-Readings:
-- **Reaction time.** The compiled program is nearly insensitive below 10 µs (−4% at 1 µs) and gains 46%
-  at 100 µs. The paper's model is linear in it. The gap therefore falls from 202 to 26 as the control
-  system slows. The paper's headline is most exposed on fast-control machines, where its adder term
-  vanishes and ours does not.
+Readings (the change against the sweep of the listing before the passes is given where the response
+changed):
+- **Reaction time.** The compiled program is nearly insensitive below 10 µs (−6.4% at 1 µs) and gains 67%
+  at 100 µs. The paper's model is linear in it. The gap therefore falls from 135 to 20 as the control
+  system slows (202 to 26 before the passes). The paper's headline is most exposed on fast-control
+  machines, where its adder term vanishes and ours does not. In days the response barely changes: −1.04 d
+  and +10.87 d now, −1.05 d and +10.97 d before.
 - **Route latency** is non-monotone. A shorter route shortens each round slightly, but a route's bandwidth
-  demand is qubits ÷ latency. At 100 ns at most 194 rounds can be routed at once (the schedule overlaps
-  168); at 10 ns at most 19. Our 100 ns choice is near the minimum.
-- **Magic-state latency** acts through the adder and the unary-iteration nodes (T16). Below about 67 µs
-  the steps become merge-bound and the gain saturates.
-- **Decoder bandwidth** × 10 saves 9.6%. By the decode rule it should saturate in steps: 1,966 bits/µs for
-  one block's rounds, 3,932 for two blocks, about 5,533 for a leaf's cat record.
+  demand is qubits ÷ latency. At 100 ns at most 194 rounds can be routed at once; the member extraction's
+  7 ns pitch (189 ns per member = 27 rounds × 7 ns, `L:21065-21066`) overlaps 168 of them; 7 ns is the
+  smallest whole-nanosecond pitch within that limit (6 ns would overlap 196). At 10 ns at most 19. 100 ns is the minimum of the points tried: 30 ns gives +23%, 300 ns +3.3%. At
+  10 ns the member extraction becomes the largest term (3.28 s per lookup addition) and the two adder
+  pieces no longer fit together, so 10 ns costs +122% (+71% before the passes).
+- **Magic-state latency** acts through the adder and the unary-iteration nodes (T16). The nodes move one
+  for one with it; the adder chains become merge-bound at 67.5 µs and below, so the adder's gain saturates
+  there; the nodes' gain does not. With the pieces in parallel only one chain waits, so 270 µs costs
+  +16.3% (+18.1% before the passes) and 13.5 µs saves 0.249 s per lookup addition (0.356 s before).
+- **Decoder bandwidth** × 10 saves 13.8% (9.6% before the passes): 0.380 s per lookup addition, in the
+  nodes (0.188 s), the leaves (0.132 s) and the unlookup (0.060 s); the adder's pitches do not move (its fixed part
+  saves 0.13 ms). By the decode rule it should saturate in steps: 1,966 bits/µs for one block's rounds,
+  3,932 for two blocks, about 5,533 for a leaf's cat record. 2,000 bits/µs already gives −13.1%.
 - **Factories.** 14 instead of 28 changes nothing, to the nanosecond. The schedule never uses them.
-- **The +21.5% step is one magic state in flight.** One factory, 125,000 or 207,305 parallel gates, and
-  285 decoders all give 29.09 d (decoders: 30.72 d, with slower decodes on top). Each machine leaves room
-  for only one AutoCCZ request at a time: a request holds 120,120 gates and 165 decoders for 135 µs. The
-  adder's MAJ and UMA trips can then no longer overlap: their pitch becomes the whole trip, 340.8 µs and
-  429.5 µs instead of 102.5 µs and 256.9 µs. That is 0.872 s per lookup addition (measured: 0.871 s).
-  At 500,000 gates (four requests) the step is gone. The schedule needs exactly two requests in flight.
-- **Scaling every time by 2** (`joint_x2`) gives 1.72, not 2. The model is not homogeneous in time: the
-  scheduler's pitches are integer nanoseconds, and capacities stated per microsecond do not scale.
+- **The +45.2% step is one magic state in flight** (+21.5% before the passes). One factory, 125,000 or
+  207,305 parallel gates all give 23.67 d; 285 decoders give 25.36 d, with slower decodes on top. Each
+  machine leaves room for only one AutoCCZ request at a time: a request holds 120,120 gates and 165
+  decoders for 135 µs. The adder's MAJ and UMA trips can then no longer overlap: their pitch becomes the
+  whole trip, 339.4 µs and 429.5 µs instead of 103.25 µs and 257.6 µs, and the two pieces add in sequence.
+  The adder goes from 0.384 s to 1.633 s per lookup addition (the whole lookup addition: +1.249 s). One
+  piece's chains keep their pitch with room for four requests (500,000 gates) and lose it with room for
+  one (125,000). Running both pieces at once needs room for both contracts (8 factories, 989,120 gates).
+  No point lies in between, so the least number of requests in flight is not measured.
+- **The two pieces need room for both.** `independent-trips` runs them together only when both pieces'
+  contracts fit the machine (per piece: 494,560 gates, 4 factories, 660 decoders, 990,080 bits/µs of
+  classical bandwidth, 407,960 qubits/µs of routing). At 11 of the 47 points they add in sequence: one
+  factory, route 10 ns, routing bandwidth × 0.25 and × 0.1, and seven points that fail the idle check
+  (classical bandwidth 100 GB/s and × 0.02, parallel gates 125,000, 500,000 and × 0.02, decoders × 0.02,
+  all capacities × 0.1). At 500,000 parallel gates the chains keep their pitch, but the pieces add in
+  sequence: 18.56 d, the figure of `adaptive-pitch` alone (+0% before the passes). These points lose the
+  T19 gain as well, which is part of why they move more than before.
+- **Scaling every time by 2** (`joint_x2`) gives 1.85, not 2 (1.72 before the passes). The model is not
+  homogeneous in time: the scheduler's pitches are integer nanoseconds, and capacities stated per
+  microsecond do not scale.
 - **Paper-literal machine** (measure 375 ns, so a 1,000 ns round; every block decoded within 10 µs):
-  20.50 d, a gap of 98.
+  12.94 d, a gap of 62 (20.50 d and 98 before the passes).
 - **Optimistic machine** (routing bandwidth × 10, magic 13.5 µs, decoder latency 1 µs, decoder bandwidth
-  × 10, frame update 10 ns): 16.08 d, or 2.72 s per lookup addition.
+  × 10, frame update 10 ns): 9.11 d, or 1.530 s per lookup addition, 43 × the paper's 5.05 h (16.08 d and
+  2.718 s before the passes).
 
 ### 6.3 Which parameter moves which side
 
 | Parameter | Paper's runtime | Compiled runtime (measured) | Gap |
 |---|---|---|---|
-| Reaction time (decoder latency) | linear, 59% share | −4% at × 0.1, +46% at × 10 | 202 → 106 → 26 |
-| Route latency | none beyond the round | +71% at 10 ns, +45% at 1,000 ns | 103 to 188 |
-| Routing bandwidth | none | −8.5% at × 10, +8.6% at × 0.5, +26% at × 0.25, +82% at × 0.1 | 97 → 106 → 194 |
-| Magic-state latency | none in time (it sets the factory count) | −9% at × 0.1, +18% at × 2 | 97 to 125 |
-| Decoder bandwidth | none | −9.1% at 2,000 bits/µs, −9.6% at × 10; × 0.5 cannot keep the idle data alive | 106 → 96 |
-| Factory count | none in time | 0 at × 0.5, +21.5% at 1 factory | 106 → 129 |
-| Cycle time (all primitive times) | linear, 41% share | +39% at × 2; × 0.5 outruns the decoders | 105 (flat) |
-| Frame-update time | none | −3.1% at 10 ns, +38% at 400 ns | 103 → 146 |
+| Reaction time (decoder latency) | linear, 59% share | −6.4% at × 0.1, +67% at × 10 (before the passes −4%, +46%) | 135 → 72 → 20 |
+| Route latency | none beyond the round | +122% at 10 ns, +23% at 30 ns, +3.3% at 300 ns, +52% at 1,000 ns (before: +71% at 10 ns, +45% at 1,000 ns) | 69 to 167 |
+| Routing bandwidth | none | −12.5% at × 10, +12.6% at × 0.5, +52% at × 0.25, +138% at × 0.1 (before: −8.5%, +8.6%, +26%, +82%) | 63 → 72 → 173 |
+| Magic-state latency | none in time (it sets the factory count) | −9.2% at × 0.1, +16.3% at × 2 (before: −8.9%, +18.1%) | 66 to 84 |
+| Decoder bandwidth | none | −13.1% at 2,000 bits/µs, −13.8% at × 10; × 0.5 cannot keep the idle data alive | 72 → 62 |
+| Factory count | none in time | 0 at × 0.5, +45.2% at 1 factory (before: +21.5%) | 72 → 105 |
+| Cycle time (all primitive times) | linear, 41% share | +46.5% at × 2 (before: +39%); × 0.5 outruns the decoders | 72 → 75 |
+| Frame-update time | none | −4.6% at 10 ns, +55% at 400 ns (before: −3.1%, +38%; the same 9.0 d) | 69 → 112 |
 | Decoder count, parallel gates, classical and ancilla bandwidth | none | none above the idle board's demand; below it the machine cannot run (section 6.2) | not a run time |
 | Gate error rate / distance | sets d, then the cycle-bound terms | not a machine field: needs a recompile from `.qppm` at another distance | not swept |
 
@@ -392,7 +446,7 @@ compilation and would hold for a schedule exactly as the authors intend. The pap
 | System quantity | Value implied by the paper's design | How it is obtained |
 |---|---|---|
 | Syndrome data produced | 8.9 × 10⁶ bits/µs = **1.1 TB per second** on the script's board; 10.4 × 10⁶ bits/µs = 1.3 TB/s on the section-2 board | tiles × 728 stabilizer outcomes per tile per 1 µs cycle (12,276 or 14,238 tiles, d = 27) |
-| Syndrome data per run | about 20 PB in the paper's 5.05 h | rate × 18,166 s. At our 23.94 d it would be 2.7 EB |
+| Syndrome data per run | about 20 PB in the paper's 5.05 h | rate × 18,166 s on the script's board. At our 16.30 d it would be 1.6 EB on that board, 1.8 EB on the section-2 board our machine declares |
 | Decoders running in real time | about 12,000 to 14,000 streams, each 91 MB/s, for the whole run | one stream per tile. A decoder slower than its stream builds an unbounded backlog |
 | Decode inside the reaction time | a merge's window of 27 rounds is 19,656 bits per block. In 10 µs that is ten rounds of data: the reaction time is shorter than one code distance of rounds | `tex:1817-1818` defines reaction time to include "collect and error-correct" |
 | Physical two-qubit gates | about 4 × 10⁷ per microsecond, 4 × 10¹³ per second | 2,808 CNOTs per tile per round in our compiled round |
@@ -410,13 +464,14 @@ What the sweep can and cannot say about these limits today:
 - It measures slowdowns of the **active** schedule: the surgery, decoding and routing the program adds on
   top of the idle board. Those results are in section 6.2.
 - It does not yet test the idle threshold. Idle maintenance is a reservation checked by the VM, not part
-  of the compiled schedule (section 7, U4), and the VM does not admit this listing (U1). A compile on a
+  of the compiled schedule (section 7, U4), and no VM has admitted this listing (U1). A compile on a
   machine with a tenth of the classical bandwidth can therefore succeed although the machine could not
   run.
 - The capacity-tightening points (decoders, classical bandwidth, parallel gates, ancilla bandwidth and
   routing bandwidth at × 0.1 and × 0.02) are in section 6.2. Above the idle demand the active schedule is
   insensitive to parallel gates, classical and ancilla bandwidth; below it the machine cannot run. The
-  active schedule alone binds at about 200,000 to 500,000 gates in flight and at a few hundred decoders.
+  active schedule alone binds below about 1,000,000 gates in flight (the two adder pieces together hold
+  989,120) and, slightly, below about 2,000 decoders (+1.4% at 2,000, +2.0% at 1,424; +55.5% at 285).
 
 ### 6.5 A sound floor: what a finite syndrome link does to the paper's own estimate
 
@@ -456,13 +511,13 @@ compile time, section 7 U4):
 |---|---|
 | 1 GB/s (8,000 bits/µs) | refused: "one operation demands 174720 of classical_data_bandwidth, above the machine's 8000". The operation is one magic-state factory request (120 tiles of syndrome data, 21.8 GB/s) |
 | 10 GB/s | refused, same operation |
-| 100 GB/s | compiles: 24.45 d, +2.1% over the baseline |
+| 100 GB/s | compiles: 19.10 d, +17.1% over the baseline (+2.1% before the passes). The two adder pieces no longer fit together and add in sequence, and the MAJ pitch rises to 113.1 µs (+0.40 s per lookup addition); the cat measurement takes a classical-bandwidth stagger (+0.07 s) |
 
-So on our model a single factory already needs more than 10 GB/s, and the active schedule is nearly
-unaffected at 100 GB/s. But the 100 GB/s machine cannot run: its link is below the idle stream of our own
-9,493 data blocks (5.9 × 10⁶ bits/µs = 0.74 TB/s). The same holds for the sweep points with classical
-bandwidth × 0.1, decoders × 0.1 and parallel gates × 0.1. Their compiled figures show only how the active
-schedule reacts. The idle check is now made for every point by the admission calculator (section 6.2).
+So on our model a single factory already needs more than 10 GB/s, and at 100 GB/s the active schedule loses
+17%. But the 100 GB/s machine cannot run: its link is below the idle stream of our own 9,493 data blocks
+(5.9 × 10⁶ bits/µs = 0.74 TB/s). The same holds for the sweep points with classical bandwidth × 0.1,
+decoders × 0.1 and parallel gates × 0.1. Their compiled figures show only how the active schedule reacts.
+The idle check is made for every point by the admission calculator (section 6.2).
 
 ### 6.6 Classical memory
 
@@ -497,8 +552,8 @@ maintained block, and 2 bits of Pauli frame per live qubit, with refusal `CLASSI
 naming the peak; and the static admission calculator `scripts/machine_admission/admission.py`. Machines
 that declare nothing give byte-identical outputs (591 VM programs; the staged corpus). The two Lean
 readers of the machine block are not yet updated. Static classical memory of our program is 26.8 MB
-(window buffer, frame, retained records; tables generated). Peak live bits of the GE2021 listing's active
-schedule stay unmeasured until a VM admits the listing.
+(window buffer, frame, retained records; tables generated), the same for the installed listing. Peak live
+bits of the GE2021 listing's active schedule stay unmeasured until a VM admits the listing.
 
 ### 6.7 The implied requirements against published hardware
 
@@ -526,49 +581,68 @@ With the paper's optimizer re-run at reaction times of 49 to 71 µs (a published
 published decoder timings; one model, an unfabricated ASIC design), its own estimate becomes 9.8 to 12.8 h
 per run instead of 5.05 h.
 
-### 6.8 Closing part of the compilation gap (prototype, not yet installed)
+### 6.8 The scheduler passes (installed 2026-10-04)
 
-Two of the compiler causes in section 5 now have general, opt-in fixes, prototyped in scratch
-(`compiler/_scratch/ge2021-gaps-20261002/tighten/proto`, with two skeptic checks) and handed to the
-owner of the staged scheduler (formalrv-45) for review:
+Two of the compiler causes of section 5 (T15, T19) now have general, opt-in scheduler passes. formalrv-71
+wrote them as a scratch prototype, checked twice by skeptics
+(`compiler/_scratch/ge2021-gaps-20261002/tighten/proto`, `CHECK_T15.md` and `CHECK_T19.md`), then rebased it
+with a third check (`tighten/proto_v2`, `README.md` and `CHECK.md`); the scheduler's owner, formalrv-45, reviewed and committed them as e3dda447.
+With the options off every output is byte-identical. On 2026-10-04 the owner switched the GE2021 audit
+figure to a compile with both; the installed listing of section 2 is that compile.
 
-| Options added to the GE2021 list | GE2021 per run | One lookup addition | Gap vs 5.05 h |
+| Options added to the 14-option list | GE2021 per run | One lookup addition | Gap vs 5.05 h |
 |---|---|---|---|
-| none (the installed listing) | 23.94 d | 4.044 s | 114 |
-| `independent-trips` (with `barrier-contracts`) | 21.70 d | 3.661 s | 103 |
+| none (the listing before, installed until 2026-10-04) | 23.94 d | 4.044 s | 114 |
+| `independent-trips` | 21.70 d | 3.661 s | 103 |
 | `adaptive-pitch` | 18.56 d | 3.126 s | 88 |
-| both | **16.30 d** | **2.742 s** | **77** |
+| both (**the installed listing**) | **16.30 d** | **2.742 s** | **78** |
 
-- `adaptive-pitch` (T15): a pipelined loop whose trips provably never conflict runs them all at once
-  when the machine has capacity for all of them (`every 0 ns`), else at the pitch it had. It removes the
-  leaf's widest-layer charge and the search-cap staggers: 0.918 s per lookup addition.
-- `independent-trips` (T19): a loop whose body is one call runs its trips concurrently when the
-  compiler proves the trips' operands disjoint and both fit the machine. The two runway pieces now
-  add in parallel, as the paper describes: 0.383 s per lookup addition. It needs `barrier-contracts`,
-  which makes a unit's derived contract include the services of the callees it waits for; without it
-  the adder's contract was zero and any capacity check on it vacuous.
-- Every compiler checker accepts the GE2021 compiles; deliberately broken listings on all changed units
-  are refused; 696 of 696 corpus compiles succeed, and with the options off every output is
-  byte-identical.
-- Open, and the reason the owner has not installed them yet: no listing checker compares two trips of
-  one loop. Running trips together rests on the scheduler's own proof and on the VM. The owner is
-  adding that check (its finding F32) before applying the patch. The existing `pipeline-loops`
-  option has the same exposure.
+The two one-option rows are the prototype's compiles (`tighten/proto/README.md`); the `independent-trips`
+row was reproduced on the rebased build, the `adaptive-pitch` row was not.
 
-The remaining compiler-side items of section 5 are the magic state requested inside its step (about
-0.36 s, needs new explicit syntax) and the serial frame updates (0.17 s).
+- `adaptive-pitch` (T15): a pipelined loop whose trips provably never conflict runs them all at once when
+  the machine has capacity for all of them (`every 0 ns`), else at the pitch it had. It removes the leaf's
+  widest-layer charge and the search-cap staggers: the leaf goes from 1.959 ms to 1.063 ms, 0.917 s per
+  lookup addition.
+- `independent-trips` (T19): a loop whose body is one call runs its trips concurrently when the compiler
+  proves the trips' cells disjoint and they fit the machine together. The two runway pieces now add in
+  parallel, as the paper describes: the adder goes from 0.765 s to 0.384 s per lookup addition. Its
+  capacity test reads the callees' contracts. Those are true bounds since F33 (barrier callee contracts, a
+  finding of this work), which now runs in every compile. Where two pieces do not fit, they add in
+  sequence (11 of the 47 sweep points, section 6.2).
+- Checks before the commit: every compiler checker accepts the GE2021 compile; with the options off,
+  GE2021 and 480 further compiles are byte-identical; 199 and 337 span mutants on the changed units are
+  all refused; four adversarial runway programs fall back to serial. With `FORMALRV_VM_ACTUAL_SERVICES=1`,
+  the OCaml VM admits the extracted runway program with the pieces in parallel (384,211,640 ns, peak at
+  most 16,096,437 qubits against at most 14,963,869 in sequence); in its default mode it refuses the
+  program both ways (`GADGET_PROFILE_NOT_ADMITTED`, the known `relocMajChain` bound).
+- Trip order. The cross-trip dependence check (F32, extended by F34 to F36 in e033b40f) compares pairs of
+  trips of one loop at the listing level: a definite conflict refuses, and a pair it cannot prove apart is
+  listed as `C6 trips unverified`. On the installed listing: 297,805 pairs proved in order, 0 not proved,
+  25 loops not compared, and 2,488 trip pairs unverified, in 23 loops of 6 units (`geCopyFoldedWindow`
+  1,389 pairs in 5 loops, `unaryQROMSegCoh` 782 in 11, `gIdealIQFTRead` 258 in 3, `powerProductRelease`
+  54 in 1, `cPrepMasked` 4 in 2, `ge2021UnlookPhaseup` 1 in 1; the compiler's summary line calls them
+  "overlapping loops"). For those pairs the only evidence that the overlap is sound is the scheduler's own
+  proof. Among them are the leaf loops whose periods `adaptive-pitch` set to 0 at the point (`rv_cat182`,
+  `L:20992`; `rv_fan177`, `L:21023`), so T15's 0.917 s rests on that pass's own proof, which prints no
+  side condition. `gRunwayAdd`'s loop is not in this list; `independent-trips` prints its proof as a side
+  condition (section 2).
+
+The remaining compiler-side items of section 5 are the magic state requested inside its step (T16, 0.249 s
+measured; it needs new explicit syntax), the serial frame updates (T20, 0.168 s) and the worst-case slots
+(T18, about 0.05 s), besides the admitted recursion limitation (T17).
 
 ## 7. What is not established about our own figure
 
 | # | Item | Why it matters |
 |---|---|---|
-| U1 | **The VM does not admit the listing.** Production refuses at `unaryQROMSegCoh` (routing reservation 4,895,520 against 2,834,944: two sequential child calls charged together). A second VM run on the installed listing stops at `maskedPhaseParity` (NONUNIFORM_LOOP, `L:21632`), as does the `recursion-share` variant (26.74 d, measured without `late-items`) | 23.94 d is the listing's declared span evaluated by a Python tool. The compiler's C2, C4 and C6 check templates, system calls and per-segment service loads; neither they nor the VM confirm the total |
-| U2 | **Peak qubits unknown and unchecked.** 61 gadget contracts and the program contract declare 10¹² qubits and 10¹⁸ ns. The `.qec` has no `witness` line, so the program-level live-qubit budget is not applied (`sysc.ml:244-250`). The log's "within … the live-ancilla budget" is vacuous here | the 22,325,184-qubit limit is not certified for this listing; a "20 M" machine cannot be tested at compile time |
+| U1 | **No VM has admitted the listing.** No VM was run on the installed 16.30 d listing. The listing before the scheduler passes was refused: production at `unaryQROMSegCoh` (routing reservation 4,895,520 against 2,834,944: two sequential child calls charged together); a second VM run stopped at `maskedPhaseParity` (NONUNIFORM_LOOP, `L:21632`), as did the `recursion-share` variant (26.74 d, measured without `late-items`). Whether the installed listing meets the same refusals is not known. The OCaml VM admits the extracted runway program with the pieces in parallel only with `FORMALRV_VM_ACTUAL_SERVICES=1`; in its default mode it refuses it both ways (section 6.8) | 16.30 d is the listing's declared span evaluated by a Python tool. The compiler's checks cover templates, system calls, per-segment service loads, trip order and spans; 2,488 trip pairs (in 23 loops) are unverified by the trip check and rest on the scheduler's proof. Neither the checks nor a VM confirm the total |
+| U2 | **Peak qubits unknown.** 61 gadget contracts and the program contract declare 10¹² qubits and 10¹⁸ ns. The `.qec` has no `witness` line, so the program-level live-qubit budget is not applied; the log's "within … the live-ancilla budget" is vacuous here. With `--point` the compiler checks the data register (6,920,397 of 22,325,184 qubits); the live ancillas on top are not checked. Running the two pieces at once adds about 1.13 M qubits on the extracted runway program | the 22,325,184-qubit limit is not certified for this listing; a "20 M" machine cannot be tested at compile time |
 | U3 | **Idle maintenance has no routing charge, while an active round is charged 14,570 qubits/µs.** The machine's routing bandwidth was derived on 2026-09-26 from the eight routing rows, when syndrome rounds were not routed. It was not re-derived after the decision of 2026-09-28 that every two-qubit gate is routed. Under that rule 9,493 idle blocks would need 138 M qubits/µs, 49 times the declared capacity | the model is inconsistent between idle and active blocks. `MachineSpectable.md` recommends omitting the routing bandwidth on planar machines |
-| U4 | **Maintenance is a reservation, not a schedule** (`idle_extracts: 0`, `--maintenance background`). C6 does not deduct it from the capacities | service peaks are unconfirmed until the VM walks the listing |
+| U4 | **Maintenance is a reservation, not a schedule** (`idle_extracts: 0`, `--maintenance background`). C6 does not deduct it from the capacities, and the two scheduler passes size their overlap against the same capacities | service peaks are unconfirmed until the VM walks the listing |
 | U5 | **Flat routing.** Every route takes 100 ns whatever its size or distance | distance and congestion are not modelled |
 | U6 | **Distillation failure is not modelled**: a magic request always succeeds after 135 µs. On the supply side this is the paper's omission too (T9). Unlike the paper, our figure has no retry term (E9) | |
-| U7 | **No Lean theorem covers the listing's timing.** The staged compiler's OCaml is uncommitted | the `.qec → .sysprog` step rests on the compiler's own checks |
+| U7 | **No Lean theorem covers the listing's timing.** The two passes are committed (e3dda447), but the staged compiler's working tree carries other sessions' uncommitted changes, and HEAD alone does not build (section 2) | the `.qec → .sysprog` step rests on the compiler's own checks; the Lean re-check of the new passes' prover certificates has not been run |
 | U8 | **Printed `.qppm` resource rows are not exact** (`magicT` over- and undercounts; the top row ends `bound: unknown`) | quote the `.prog` row (2,714,641,288 Toffolis) or the `N_T` function |
 
 U3 deserves the owner's attention first. Either choice changes the baseline and the route-latency
@@ -583,40 +657,56 @@ Not exhaustive.
 
 | Earlier statement | Correction |
 |---|---|
-| Attribution report: 110× per lookup addition, of which 88× the paper's | Against 35.9 ms the ratio is 112.6 per lookup addition and 114 per run. The split is in section 5 |
-| Attribution report and consolidation note: 23.94 d is "admissible" | the VM does not admit it (U1) |
-| Attribution report: "4.08 s per lookup addition" | 4.044 s is the lookup-addition gadget; 4.08 s is the program ÷ 506,616 and includes the QFT and preparation |
+| This report, version of 2026-10-02: 23.94 d per run, ratio 114, 4.044 s per lookup addition | that is the listing before the scheduler passes. The installed listing gives 16.30 d, ratio 78, 2.742 s (section 6.8) |
+| Attribution report: 110× per lookup addition, of which 88× the paper's | Against 35.9 ms the ratio was 112.6 per lookup addition and 114 per run for the listing it described; for the installed listing 76.4 and 78. The split is in section 5 |
+| Attribution report and consolidation note: 23.94 d is "admissible" | the VM does not admit that listing, and none was run on the installed one (U1) |
+| Attribution report: "4.08 s per lookup addition" | 4.044 s was the lookup-addition gadget; 4.08 s is the program ÷ 506,616 and includes the QFT and preparation |
 | Attribution report, "leaves' fan-out merges 0.68 + 0.05 + 0.24 s" | the 0.24 s is not the fan-out CNOTs: it is the merge's frame updates (0.168 s), its cat measurement stagger (0.057 s) and its decode stagger (0.010 s) |
-| Attribution report, "member extraction 0.57 s, bound by routing bandwidth", "168 concurrent rounds" | 0.40 s is routing-bound; 0.17 s is the 3 ns fan-out stagger from the scheduler's search cap. The capacity limit is 194 rounds; 168 is what the 7 ns pitch overlaps |
-| Attribution report, checker's cat-layer charge 0.62 s (net) as the only compiler term | charged artifacts total 0.92 s (gross; the cat-layer part is 0.68 s gross), about 0.74 to 0.80 s removable |
+| Attribution report, "member extraction 0.57 s, bound by routing bandwidth", "168 concurrent rounds" | 0.40 s is routing-bound; 0.17 s was the 3 ns fan-out stagger from the scheduler's search cap, now removed (T15). The capacity limit is 194 rounds; 168 is what the 7 ns pitch overlaps |
+| Attribution report, checker's cat-layer charge 0.62 s (net) as the only compiler term | charged artifacts totalled 0.92 s (gross; the cat-layer part 0.68 s gross); `adaptive-pitch` removed 0.917 s |
 | Attribution report, "magic wait … MAJ pitch 102.5 µs" as merges on the carry path | both chain pitches are pinned to the magic-state arrival (T16) |
-| Attribution report, "everything else about 0.1 s: phase-up, the window copy, readouts" | 0.088 s is the unlookup's power products; readouts are not inside a lookup addition |
+| Attribution report, "everything else about 0.1 s: phase-up, the window copy, readouts" | 0.087 s is the unlookup's power products; readouts are not inside a lookup addition |
 | Attribution report, routed round "about 1.06×" | 1.175 on cycle-bound terms, 1.07 on the floor |
 | Attribution report, "attribution 100%" | the table covers the lookup addition only; the QFT (4.56 h) and the preparation (0.89 h) were unclassified |
 | Attribution report, lower-bound reaction "10.1 µs" | the compiler charges a small record exactly 10,000 ns |
-| Attribution report, source "staged and not yet installed" | the installed `GE2021.qppm` now gives the same `.qec` byte for byte |
+| Attribution report, source "staged and not yet installed" | the installed `GE2021.qppm` gives the installed `GE2021.qec`, and the installed listing is compiled from it (section 2) |
 | Consolidation note: "IQFT alone 3.58 h" | 4.56 h in the installed listing; no record explains the difference |
-| Ledger: "about 15 expected failures per run" | that used the old 1.138 × 10¹⁵ ns R2 measurement and another cell count; 17 to 19 at the current bound (E1) |
+| Ledger: "about 15 expected failures per run" | that used the old 1.138 × 10¹⁵ ns R2 measurement and another cell count; 12 to 13 at the installed bound (E1) |
 | `Semantic/Compilation/README.md` success row `1/16 − E − L` | superseded by the recoverable bound (E3) |
 
 ## 9. Reproducing
 
 Inputs are in [`../Inputs/RuntimeGap`](../Inputs/RuntimeGap). Binaries from `compiler/_build/default/bin`,
-run from `compiler/`.
+built from the working-tree snapshot of section 2 (`v2/wt/compiler`), run from `compiler/`. The installed
+listing was made with `compiler/_scratch/ge2021-gaps-20261002/v2/qec_sys_staged.exe`, built from the
+snapshot of section 2; `compiler/_build/default/bin` reproduces it only if built from a tree containing
+e3dda447.
 
 1. `.qec`: `prepare_qec ../FormalRV/Audit/GidneyEkera2021/GE2021.qppm --code surface --distance 27 --requires
    --opt synth-rotations --opt grid-layers --opt fuse-cx --opt fuse-cz --opt fuse-fanout --opt fuse-ccz
    --opt fuse-toffoli --opt dead-port-read --opt fuse-cx-pair --opt reset-read --opt fuse-hcxh
-   --opt pipeline-carry --opt autoccz -o OUT.qec` (2 seconds).
+   --opt pipeline-carry --opt autoccz -o OUT.qec` (2 seconds). The result is the installed `GE2021.qec`
+   (f5e28e89).
 2. Listing: `qec_sys_staged OUT.qec --machine paper_route100.machine --system-spec gadgets.sysspec
-   -o OUT.sysprog --maintenance background --opt pack-calls,unroll-small,pipeline-loops,colour-rounds,parallel-decode,cat-checks,route-rounds,trip-clocks,round-major,peel-first,actual-services,layered-rounds,pack-loops,late-items`
-   (8 to 28 minutes, about 3 GB).
+   -o OUT.sysprog --maintenance background --point execution.inputs --opt pack-calls,unroll-small,pipeline-loops,colour-rounds,parallel-decode,cat-checks,route-rounds,trip-clocks,round-major,peel-first,actual-services,layered-rounds,pack-loops,late-items,adaptive-pitch,independent-trips`
+   (about 16 minutes, about 4 GB). From the repository root,
+   `python scripts/regenerate_paper_listings.py --papers GE2021` runs the same compile on the installed
+   inputs; its GE2021 entry adds `adaptive-pitch,independent-trips` to the 14 options.
 3. Bound: `python ../Tools/sysprog_span.py OUT.sysprog execution.inputs` (5 to 12 minutes, 2 to 3 GB).
-4. Sweep: `compiler/_scratch/ge2021-gaps-20261002/sweep.py POINTS.json JOBS` rewrites the machine line, the
-   factory latencies and the contracts' capacities for each point; `make_tables.py` prints the table of
-   section 6.2. The per-point numbers are in
-   [`GAP_AND_SENSITIVITY_SWEEP_2026_10_02.json`](GAP_AND_SENSITIVITY_SWEEP_2026_10_02.json).
+   Terms of one lookup addition: `python compiler/_scratch/ge2021-gaps-20261002/limits/fast_span.py OUT.sysprog
+   execution.inputs --terms gLaRwAtLoaded qecParam46=5 qecParam47=2048` (seconds).
+4. Sweep: `compiler/_scratch/ge2021-gaps-20261002/sweep.py points_v2.json JOBS` with `SWEEP_DIR=sweep_v2`,
+   `SWEEP_EXE=v2/qec_sys_staged.exe`, `SWEEP_QEC=base.qec` (the installed `GE2021.qec`, md5
+   `66d44d9c50be69cc642c9e1d16c0901e`) and `SWEEP_EXTRA_OPTS=,adaptive-pitch,independent-trips`, all set by
+   `run_sweep_v2.ps1`, rewrites the machine line, the factory latencies and the contracts' capacities for
+   each point. The script's defaults are the older binary and baseline. `make_tables.py` with
+   `TABLE_SWEEP=sweep_v2 TABLE_BASE_NS=1408696391683647 TABLE_ADMISSION=admission_v2.json` prints the
+   table of section 6.2; `mem_admission/admission_v2.json` holds the idle verdicts. The per-point numbers are in
+   [`GAP_AND_SENSITIVITY_SWEEP_2026_10_02.json`](GAP_AND_SENSITIVITY_SWEEP_2026_10_02.json). The sweep of
+   the listing before the passes is in `compiler/_scratch/ge2021-gaps-20261002/sweep`.
 5. Paper model: `compiler/_scratch/ge2021-gaps-20261002/papermodel/run_paper_model_sweep.py`.
 
 The readers' notes behind sections 3 to 7, with line-level citations, and the checkers' findings on the
-first draft are in `compiler/_scratch/ge2021-gaps-20261002/notes` and `verify_findings.txt`.
+first draft are in `compiler/_scratch/ge2021-gaps-20261002/notes` and `verify_findings.txt`. The scheduler
+passes' prototype, its checks and the before/after terms are in
+`compiler/_scratch/ge2021-gaps-20261002/tighten`.

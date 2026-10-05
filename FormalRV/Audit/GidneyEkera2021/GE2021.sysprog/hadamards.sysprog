@@ -1,5 +1,5 @@
-gadget hadamards[data: 729*ctrl + 729, ancilla: 180390*n + rv_anc, c: 1137*n + rv_ic + rv_qrec + 243*(n - 1) + 243, syndrome: 58968*n + rv_is + rv_qsyn + 117936*(n - 1) + 117936](base, n, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 3904*(n - 1) + 249855 ns:
-  for 0 <= i < n every 3904 ns:
+gadget hadamards[data: 729*ctrl + 729, ancilla: 180390*n + rv_anc, c: 1137*n + rv_ic + rv_qrec + 243*(n - 1) + 243, syndrome: 58968*n + rv_is + rv_qsyn + 117936*(n - 1) + 117936](base, n, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 3904*((n - 1)*(n - (n - 65 + 64))) + 249855 ns:
+  for 0 <= i < n every 3904*(n - (n - 65 + 64)) ns:
     @0 ns  request_ancilla  count=729  patch  ancilla[180390*i + rv_anc:180390*i + rv_anc + 728]
     @250 ns  call encodeYPlus(180390*i + rv_anc)
     for 0 <= rv_round4 < 27 every 1175 ns:
@@ -245,9 +245,9 @@ gadget hadamards[data: 729*ctrl + 729, ancilla: 180390*n + rv_anc, c: 1137*n + r
     for 0 <= rv_r34 < 27 every 1175 ns:
       @119090 ns  call surfaceRound(729*base + 729*i + 729*rv_database, 180390*i + rv_anc + 1456*rv_r34 + 80948, 117936*i + rv_qsyn + 728*rv_r34 + 39312)
       @119090 ns  call surfaceRoundLogicalAncilla(180390*i + rv_anc + 60130, 180390*i + rv_anc + 1456*rv_r34 + 81676, 117936*i + rv_qsyn + 728*rv_r34 + 58968)
-    @141259 ns  c[1137*i + rv_ic + 379:1137*i + rv_ic + 756] -> decode_syndrome  rounds=27
-    for 0 <= rv_s26 < 27 every 1 ns:
-      @151259 ns  c[1137*i + rv_ic + 14*rv_s26 + 379:1137*i + rv_ic + 14*rv_s26 + 392] -> parity  bits=14  ⊕ rv_catp28 < 14 . (c[1137*i + rv_catp28 + rv_ic + 14*rv_s26 + 379] ∧ 1)  -> c[243*i + rv_qrec + 2*rv_s26 + 81]
+    @141285 ns  c[1137*i + rv_ic + 379:1137*i + rv_ic + 756] -> decode_syndrome  rounds=27
+    for 0 <= rv_s26 < 27 every 0 ns:
+      @151285 ns  c[1137*i + rv_ic + 14*rv_s26 + 379:1137*i + rv_ic + 14*rv_s26 + 392] -> parity  bits=14  ⊕ rv_catp28 < 14 . (c[1137*i + rv_catp28 + rv_ic + 14*rv_s26 + 379] ∧ 1)  -> c[243*i + rv_qrec + 2*rv_s26 + 81]
     @212855 ns  syndrome[117936*i + rv_qsyn + 39312:117936*i + rv_qsyn + 58967] -> decode_syndrome  rounds=27  input_ns=27000 ns
     @212855 ns  syndrome[117936*i + rv_qsyn + 58968:117936*i + rv_qsyn + 78623] -> decode_syndrome  rounds=27  input_ns=27000 ns
     @151325 ns  c[243*i + rv_qrec + 81:243*i + rv_qrec + 134] -> decode_syndrome  rounds=27
@@ -387,9 +387,9 @@ gadget hadamards[data: 729*ctrl + 729, ancilla: 180390*n + rv_anc, c: 1137*n + r
     for 0 <= rv_r52 < 27 every 1175 ns:
       @181130 ns  call surfaceRound(729*base + 729*i + 729*rv_database, 180390*i + rv_anc + 1456*rv_r52 + 141078, 117936*i + rv_qsyn + 728*rv_r52 + 78624)
       @181130 ns  call surfaceRoundLogicalAncilla(180390*i + rv_anc + 120260, 180390*i + rv_anc + 1456*rv_r52 + 141806, 117936*i + rv_qsyn + 728*rv_r52 + 98280)
-    @229709 ns  c[1137*i + rv_ic + 758:1137*i + rv_ic + 1135] -> decode_syndrome  rounds=27
-    for 0 <= rv_s44 < 27 every 1 ns:
-      @239709 ns  c[1137*i + rv_ic + 14*rv_s44 + 758:1137*i + rv_ic + 14*rv_s44 + 771] -> parity  bits=14  ⊕ rv_catp46 < 14 . (c[1137*i + rv_catp46 + rv_ic + 14*rv_s44 + 758] ∧ 1)  -> c[243*i + rv_qrec + 2*rv_s44 + 162]
+    @229735 ns  c[1137*i + rv_ic + 758:1137*i + rv_ic + 1135] -> decode_syndrome  rounds=27
+    for 0 <= rv_s44 < 27 every 0 ns:
+      @239735 ns  c[1137*i + rv_ic + 14*rv_s44 + 758:1137*i + rv_ic + 14*rv_s44 + 771] -> parity  bits=14  ⊕ rv_catp46 < 14 . (c[1137*i + rv_catp46 + rv_ic + 14*rv_s44 + 758] ∧ 1)  -> c[243*i + rv_qrec + 2*rv_s44 + 162]
     @212855 ns  syndrome[117936*i + rv_qsyn + 78624:117936*i + rv_qsyn + 98279] -> decode_syndrome  rounds=27  input_ns=27000 ns
     @212855 ns  syndrome[117936*i + rv_qsyn + 98280:117936*i + rv_qsyn + 117935] -> decode_syndrome  rounds=27  input_ns=27000 ns
     @239775 ns  c[243*i + rv_qrec + 162:243*i + rv_qrec + 215] -> decode_syndrome  rounds=27

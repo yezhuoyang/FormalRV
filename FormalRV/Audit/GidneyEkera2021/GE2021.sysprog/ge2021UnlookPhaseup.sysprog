@@ -1,5 +1,5 @@
-gadget ge2021UnlookPhaseup[data: 729*ctrl + 729, ancilla: 200290*W + rv_anc + 399500*(2^kH*2^kL), c: 1624*W + rv_ic + rv_qrec + 297*(W - 1) + 272*(2^kH - 1) + 272*((2^kH - 1)*2^kL) + 272*(2^kL - 1) + 272*((2^kL - 1)*2^kH) + 3304*(2^kH*2^kL) + 841, syndrome: 196560*W + rv_is + rv_qsyn + 137592*(W - 1) + 157248*(2^kH - 1) + 157248*((2^kH - 1)*2^kL) + 157248*(2^kL - 1) + 157248*((2^kL - 1)*2^kH) + 235872*(2^kH*2^kL) + 452088](W, posBase, posStride, segLen, segStride, kL, kH, ppLow, ppHigh, tOff, qecParam65, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 4853*(W - 1) + 189943*(2^kH*2^kL) + 310545 ns:
-  for 0 <= i < W every 4853 ns:
+gadget ge2021UnlookPhaseup[data: 729*ctrl + 729, ancilla: 200290*W + rv_anc + 399500*(2^kH*2^kL), c: 1624*W + rv_ic + rv_qrec + 297*(W - 1) + 272*(2^kH - 1) + 272*((2^kH - 1)*2^kL) + 272*(2^kL - 1) + 272*((2^kL - 1)*2^kH) + 3304*(2^kH*2^kL) + 841, syndrome: 196560*W + rv_is + rv_qsyn + 137592*(W - 1) + 157248*(2^kH - 1) + 157248*((2^kH - 1)*2^kL) + 157248*(2^kL - 1) + 157248*((2^kL - 1)*2^kH) + 235872*(2^kH*2^kL) + 452088](W, posBase, posStride, segLen, segStride, kL, kH, ppLow, ppHigh, tOff, qecParam65, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 4853*((W - 1)*(W - (W - 65 + 64))) + 189215*(2^kH*2^kL) + 310545 ns:
+  for 0 <= i < W every 4853*(W - (W - 65 + 64)) ns:
     @0 ns  request_ancilla  count=729  patch  ancilla[200290*i + rv_anc:200290*i + rv_anc + 728]
     @250 ns  call encodeYPlus(200290*i + rv_anc)
     for 0 <= rv_round4 < 27 every 1175 ns:
@@ -103,9 +103,9 @@ gadget ge2021UnlookPhaseup[data: 729*ctrl + 729, ancilla: 200290*W + rv_anc + 39
     for 0 <= rv_r16 < 27 every 1175 ns:
       @57050 ns  call surfaceRound(729*posBase + 729*(posStride*(i%segLen)) + 729*rv_database + 729*(segStride*(i/segLen)), 200290*i + rv_anc + 1456*rv_r16 + 20818, 137592*i + rv_qsyn + 728*rv_r16)
       @57050 ns  call surfaceRoundLogicalAncilla(200290*i + rv_anc, 200290*i + rv_anc + 1456*rv_r16 + 21546, 137592*i + rv_qsyn + 728*rv_r16 + 19656)
-    @79219 ns  c[1327*i + rv_ic:1327*i + rv_ic + 377] -> decode_syndrome  rounds=27
-    for 0 <= rv_s8 < 27 every 1 ns:
-      @89219 ns  c[1327*i + rv_ic + 14*rv_s8:1327*i + rv_ic + 14*rv_s8 + 13] -> parity  bits=14  ⊕ rv_catp10 < 14 . (c[1327*i + rv_catp10 + rv_ic + 14*rv_s8] ∧ 1)  -> c[297*i + rv_qrec + 2*rv_s8]
+    @79245 ns  c[1327*i + rv_ic:1327*i + rv_ic + 377] -> decode_syndrome  rounds=27
+    for 0 <= rv_s8 < 27 every 0 ns:
+      @89245 ns  c[1327*i + rv_ic + 14*rv_s8:1327*i + rv_ic + 14*rv_s8 + 13] -> parity  bits=14  ⊕ rv_catp10 < 14 . (c[1327*i + rv_catp10 + rv_ic + 14*rv_s8] ∧ 1)  -> c[297*i + rv_qrec + 2*rv_s8]
     @273545 ns  syndrome[137592*i + rv_qsyn:137592*i + rv_qsyn + 19655] -> decode_syndrome  rounds=27  input_ns=27000 ns
     @273545 ns  syndrome[137592*i + rv_qsyn + 19656:137592*i + rv_qsyn + 39311] -> decode_syndrome  rounds=27  input_ns=27000 ns
     @89285 ns  c[297*i + rv_qrec:297*i + rv_qrec + 53] -> decode_syndrome  rounds=27
@@ -245,9 +245,9 @@ gadget ge2021UnlookPhaseup[data: 729*ctrl + 729, ancilla: 200290*W + rv_anc + 39
     for 0 <= rv_r34 < 27 every 1175 ns:
       @119090 ns  call surfaceRound(729*posBase + 729*(posStride*(i%segLen)) + 729*rv_database + 729*(segStride*(i/segLen)), 200290*i + rv_anc + 1456*rv_r34 + 80948, 137592*i + rv_qsyn + 728*rv_r34 + 39312)
       @119090 ns  call surfaceRoundLogicalAncilla(200290*i + rv_anc + 60130, 200290*i + rv_anc + 1456*rv_r34 + 81676, 137592*i + rv_qsyn + 728*rv_r34 + 58968)
-    @141259 ns  c[1327*i + rv_ic + 379:1327*i + rv_ic + 756] -> decode_syndrome  rounds=27
-    for 0 <= rv_s26 < 27 every 1 ns:
-      @151259 ns  c[1327*i + rv_ic + 14*rv_s26 + 379:1327*i + rv_ic + 14*rv_s26 + 392] -> parity  bits=14  ⊕ rv_catp28 < 14 . (c[1327*i + rv_catp28 + rv_ic + 14*rv_s26 + 379] ∧ 1)  -> c[297*i + rv_qrec + 2*rv_s26 + 81]
+    @141285 ns  c[1327*i + rv_ic + 379:1327*i + rv_ic + 756] -> decode_syndrome  rounds=27
+    for 0 <= rv_s26 < 27 every 0 ns:
+      @151285 ns  c[1327*i + rv_ic + 14*rv_s26 + 379:1327*i + rv_ic + 14*rv_s26 + 392] -> parity  bits=14  ⊕ rv_catp28 < 14 . (c[1327*i + rv_catp28 + rv_ic + 14*rv_s26 + 379] ∧ 1)  -> c[297*i + rv_qrec + 2*rv_s26 + 81]
     @273545 ns  syndrome[137592*i + rv_qsyn + 39312:137592*i + rv_qsyn + 58967] -> decode_syndrome  rounds=27  input_ns=27000 ns
     @273545 ns  syndrome[137592*i + rv_qsyn + 58968:137592*i + rv_qsyn + 78623] -> decode_syndrome  rounds=27  input_ns=27000 ns
     @151325 ns  c[297*i + rv_qrec + 81:297*i + rv_qrec + 134] -> decode_syndrome  rounds=27
@@ -387,9 +387,9 @@ gadget ge2021UnlookPhaseup[data: 729*ctrl + 729, ancilla: 200290*W + rv_anc + 39
     for 0 <= rv_r52 < 27 every 1175 ns:
       @181130 ns  call surfaceRound(729*posBase + 729*(posStride*(i%segLen)) + 729*rv_database + 729*(segStride*(i/segLen)), 200290*i + rv_anc + 1456*rv_r52 + 141078, 137592*i + rv_qsyn + 728*rv_r52 + 78624)
       @181130 ns  call surfaceRoundLogicalAncilla(200290*i + rv_anc + 120260, 200290*i + rv_anc + 1456*rv_r52 + 141806, 137592*i + rv_qsyn + 728*rv_r52 + 98280)
-    @203299 ns  c[1327*i + rv_ic + 758:1327*i + rv_ic + 1135] -> decode_syndrome  rounds=27
-    for 0 <= rv_s44 < 27 every 1 ns:
-      @213299 ns  c[1327*i + rv_ic + 14*rv_s44 + 758:1327*i + rv_ic + 14*rv_s44 + 771] -> parity  bits=14  ⊕ rv_catp46 < 14 . (c[1327*i + rv_catp46 + rv_ic + 14*rv_s44 + 758] ∧ 1)  -> c[297*i + rv_qrec + 2*rv_s44 + 162]
+    @203325 ns  c[1327*i + rv_ic + 758:1327*i + rv_ic + 1135] -> decode_syndrome  rounds=27
+    for 0 <= rv_s44 < 27 every 0 ns:
+      @213325 ns  c[1327*i + rv_ic + 14*rv_s44 + 758:1327*i + rv_ic + 14*rv_s44 + 771] -> parity  bits=14  ⊕ rv_catp46 < 14 . (c[1327*i + rv_catp46 + rv_ic + 14*rv_s44 + 758] ∧ 1)  -> c[297*i + rv_qrec + 2*rv_s44 + 162]
     @273545 ns  syndrome[137592*i + rv_qsyn + 78624:137592*i + rv_qsyn + 98279] -> decode_syndrome  rounds=27  input_ns=27000 ns
     @273545 ns  syndrome[137592*i + rv_qsyn + 98280:137592*i + rv_qsyn + 117935] -> decode_syndrome  rounds=27  input_ns=27000 ns
     @213365 ns  c[297*i + rv_qrec + 162:297*i + rv_qrec + 215] -> decode_syndrome  rounds=27
@@ -482,14 +482,14 @@ gadget ge2021UnlookPhaseup[data: 729*ctrl + 729, ancilla: 200290*W + rv_anc + 39
     @310545 ns  release_ancilla  count=54  ancilla[200290*i + rv_anc + 180391:200290*i + rv_anc + 180444]
     for 0 <= rv_r66 < 27 every 1175 ns:
       @241820 ns  call surfaceRound(729*posBase + 729*(posStride*(i%segLen)) + 729*rv_database + 729*(segStride*(i/segLen)), 200290*i + rv_anc + 728*rv_r66 + 180634, 137592*i + rv_qsyn + 728*rv_r66 + 117936)
-    @290399 ns  c[1327*i + rv_ic + 1137:1327*i + rv_ic + 1325] -> decode_syndrome  rounds=27
-    for 0 <= rv_s58 < 27 every 1 ns:
-      @300399 ns  c[1327*i + rv_ic + 7*rv_s58 + 1137:1327*i + rv_ic + 7*rv_s58 + 1143] -> parity  bits=7  ⊕ rv_catp60 < 7 . (c[1327*i + rv_catp60 + rv_ic + 7*rv_s58 + 1137] ∧ 1)  -> c[297*i + rv_qrec + 2*rv_s58 + 243]
+    @290425 ns  c[1327*i + rv_ic + 1137:1327*i + rv_ic + 1325] -> decode_syndrome  rounds=27
+    for 0 <= rv_s58 < 27 every 0 ns:
+      @300425 ns  c[1327*i + rv_ic + 7*rv_s58 + 1137:1327*i + rv_ic + 7*rv_s58 + 1143] -> parity  bits=7  ⊕ rv_catp60 < 7 . (c[1327*i + rv_catp60 + rv_ic + 7*rv_s58 + 1137] ∧ 1)  -> c[297*i + rv_qrec + 2*rv_s58 + 243]
     @273545 ns  syndrome[137592*i + rv_qsyn + 117936:137592*i + rv_qsyn + 137591] -> decode_syndrome  rounds=27  input_ns=27000 ns
     @300465 ns  c[297*i + rv_qrec + 243:297*i + rv_qrec + 296] -> decode_syndrome  rounds=27
     @309995 ns  measure  basis=Z  ancilla[200290*i + rv_anc + 180390]  -> c[1327*i + rv_ic + 1326]
     @310545 ns  release_ancilla  count=1  ancilla[200290*i + rv_anc + 180390]
     @310465 ns  c[297*i + rv_qrec + 295:297*i + rv_qrec + 296] -> parity  bits=2  ⊕ rv_parity68 < 1 . (c[297*i + rv_qrec + 295:297*i + rv_qrec + 296] ∧ 1)  -> source c[i + qecParam65]
     @310505 ns  source c[i + qecParam65] -> pauli_frame_update  X data[729*posBase + 729*(posStride*(i%segLen)) + 729*rv_database + 729*(segStride*(i/segLen))], X data[729*posBase + 729*(posStride*(i%segLen)) + 729*rv_database + 729*(segStride*(i/segLen)) + 27], X data[729*posBase + 729*(posStride*(i%segLen)) + 729*rv_database + 729*(segStride*(i/segLen)) + 54], X data[729*posBase + 729*(posStride*(i%segLen)) + 729*rv_database + 729*(segStride*(i/segLen)) + 81], X data[729*posBase + 729*(posStride*(i%segLen)) + 729*rv_database + 729*(segStride*(i/segLen)) + 108], X data[729*posBase + 729*(posStride*(i%segLen)) + 729*rv_database + 729*(segStride*(i/segLen)) + 135], X data[729*posBase + 729*(posStride*(i%segLen)) + 729*rv_database + 729*(segStride*(i/segLen)) + 162], X data[729*posBase + 729*(posStride*(i%segLen)) + 729*rv_database + 729*(segStride*(i/segLen)) + 189], X data[729*posBase + 729*(posStride*(i%segLen)) + 729*rv_database + 729*(segStride*(i/segLen)) + 216], X data[729*posBase + 729*(posStride*(i%segLen)) + 729*rv_database + 729*(segStride*(i/segLen)) + 243], X data[729*posBase + 729*(posStride*(i%segLen)) + 729*rv_database + 729*(segStride*(i/segLen)) + 270], X data[729*posBase + 729*(posStride*(i%segLen)) + 729*rv_database + 729*(segStride*(i/segLen)) + 297], X data[729*posBase + 729*(posStride*(i%segLen)) + 729*rv_database + 729*(segStride*(i/segLen)) + 324], X data[729*posBase + 729*(posStride*(i%segLen)) + 729*rv_database + 729*(segStride*(i/segLen)) + 351], X data[729*posBase + 729*(posStride*(i%segLen)) + 729*rv_database + 729*(segStride*(i/segLen)) + 378], X data[729*posBase + 729*(posStride*(i%segLen)) + 729*rv_database + 729*(segStride*(i/segLen)) + 405], X data[729*posBase + 729*(posStride*(i%segLen)) + 729*rv_database + 729*(segStride*(i/segLen)) + 432], X data[729*posBase + 729*(posStride*(i%segLen)) + 729*rv_database + 729*(segStride*(i/segLen)) + 459], X data[729*posBase + 729*(posStride*(i%segLen)) + 729*rv_database + 729*(segStride*(i/segLen)) + 486], X data[729*posBase + 729*(posStride*(i%segLen)) + 729*rv_database + 729*(segStride*(i/segLen)) + 513], X data[729*posBase + 729*(posStride*(i%segLen)) + 729*rv_database + 729*(segStride*(i/segLen)) + 540], X data[729*posBase + 729*(posStride*(i%segLen)) + 729*rv_database + 729*(segStride*(i/segLen)) + 567], X data[729*posBase + 729*(posStride*(i%segLen)) + 729*rv_database + 729*(segStride*(i/segLen)) + 594], X data[729*posBase + 729*(posStride*(i%segLen)) + 729*rv_database + 729*(segStride*(i/segLen)) + 621], X data[729*posBase + 729*(posStride*(i%segLen)) + 729*rv_database + 729*(segStride*(i/segLen)) + 648], X data[729*posBase + 729*(posStride*(i%segLen)) + 729*rv_database + 729*(segStride*(i/segLen)) + 675], X data[729*posBase + 729*(posStride*(i%segLen)) + 729*rv_database + 729*(segStride*(i/segLen)) + 702]
-  @4853*(W - 1) + 310545 ns  call maskedPhaseParity(W, kL, kH, ppLow, ppHigh, tOff, qecParam65, rv_database, 137812*W, 3*W, 137592*W + rv_qsyn, 297*W + rv_qrec, 200290*W + rv_anc, 58968*W + rv_is, 1327*W + rv_ic)
+  @4853*((W - 1)*(W - (W - 65 + 64))) + 310545 ns  call maskedPhaseParity(W, kL, kH, ppLow, ppHigh, tOff, qecParam65, rv_database, 137812*W, 3*W, 137592*W + rv_qsyn, 297*W + rv_qrec, 200290*W + rv_anc, 58968*W + rv_is, 1327*W + rv_ic)
 

@@ -48,7 +48,7 @@ PAPERS = {
         "machine": "FormalRV/Audit/GidneyEkera2021/Resource/Inputs/RuntimeGap/paper_route100.machine",
         "spec": "FormalRV/Audit/GidneyEkera2021/Resource/Inputs/RuntimeGap/gadgets.sysspec",
         "maintenance": "background",
-        "opts": GE_OPTS,
+        "opts": GE_OPTS + ",adaptive-pitch,independent-trips",   # user decision 2026-10-04: GE2021 listing at 16.304 d
         "point": "FormalRV/Audit/GidneyEkera2021/Resource/Inputs/RuntimeGap/execution.inputs",
     },
     "Gidney2025": {

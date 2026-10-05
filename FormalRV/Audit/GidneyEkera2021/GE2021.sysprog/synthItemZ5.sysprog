@@ -102,9 +102,9 @@ gadget synthItemZ5[data: 729*ctrl + 729, ancilla: rv_anc + 60130, c: rv_ic + rv_
   for 0 <= rv_r16 < 27 every 1175 ns:
     @57050 ns  call surfaceRound(729*rv_database + 729*w0, rv_anc + 1456*rv_r16 + 20818, rv_qsyn + 728*rv_r16)
     @57050 ns  call surfaceRoundLogicalAncilla(rv_anc, rv_anc + 1456*rv_r16 + 21546, rv_qsyn + 728*rv_r16 + 19656)
-  @105589 ns  c[rv_ic:rv_ic + 377] -> decode_syndrome  rounds=27
-  for 0 <= rv_s8 < 27 every 1 ns:
-    @115589 ns  c[rv_ic + 14*rv_s8:rv_ic + 14*rv_s8 + 13] -> parity  bits=14  ⊕ rv_catp10 < 14 . (c[rv_catp10 + rv_ic + 14*rv_s8] ∧ 1)  -> c[rv_qrec + 2*rv_s8]
+  @105615 ns  c[rv_ic:rv_ic + 377] -> decode_syndrome  rounds=27
+  for 0 <= rv_s8 < 27 every 0 ns:
+    @115615 ns  c[rv_ic + 14*rv_s8:rv_ic + 14*rv_s8 + 13] -> parity  bits=14  ⊕ rv_catp10 < 14 . (c[rv_catp10 + rv_ic + 14*rv_s8] ∧ 1)  -> c[rv_qrec + 2*rv_s8]
   @88775 ns  syndrome[rv_qsyn:rv_qsyn + 19655] -> decode_syndrome  rounds=27  input_ns=27000 ns
   @88775 ns  syndrome[rv_qsyn + 19656:rv_qsyn + 39311] -> decode_syndrome  rounds=27  input_ns=27000 ns
   @115655 ns  c[rv_qrec:rv_qrec + 53] -> decode_syndrome  rounds=27

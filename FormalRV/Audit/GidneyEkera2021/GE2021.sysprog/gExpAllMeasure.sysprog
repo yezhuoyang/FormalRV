@@ -1,5 +1,5 @@
-gadget gExpAllMeasure[data: 729*ctrl + 729, ancilla: 19900*(qecParam71*qecParam72) + rv_anc, c: 190*(qecParam71*qecParam72) + rv_ic + rv_qrec + 54*(qecParam71*qecParam72 - 1) + 54, syndrome: rv_is + rv_qsyn + 19656*(qecParam71*qecParam72 - 1) + 19656](qecParam71, expWire, qecParam72, qecParam73, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 451*(qecParam71*qecParam72 - 1) + 87375 ns:
-  for 0 <= qecLoop74 < qecParam71*qecParam72 every 451 ns:
+gadget gExpAllMeasure[data: 729*ctrl + 729, ancilla: 19900*(qecParam71*qecParam72) + rv_anc, c: 190*(qecParam71*qecParam72) + rv_ic + rv_qrec + 54*(qecParam71*qecParam72 - 1) + 54, syndrome: rv_is + rv_qsyn + 19656*(qecParam71*qecParam72 - 1) + 19656](qecParam71, expWire, qecParam72, qecParam73, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 451*((qecParam71*qecParam72 - 1)*(qecParam71*qecParam72 - (qecParam71*qecParam72 - 195 + 194))) + 87375 ns:
+  for 0 <= qecLoop74 < qecParam71*qecParam72 every 451*(qecParam71*qecParam72 - (qecParam71*qecParam72 - 195 + 194)) ns:
     @0 ns  request_ancilla  count=1  ancilla[19900*qecLoop74 + rv_anc]
     @250 ns  H  ancilla[19900*qecLoop74 + rv_anc]
     @25 ns  request_ancilla  count=54  ancilla[19900*qecLoop74 + rv_anc + 1:19900*qecLoop74 + rv_anc + 54]

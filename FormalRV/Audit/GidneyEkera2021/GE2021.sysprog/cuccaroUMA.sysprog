@@ -100,9 +100,9 @@ gadget cuccaroUMA[data: 729*ctrl + 729, ancilla: rv_anc + 584266, c: rv_ic + rv_
   for 0 <= rv_r14 < 27 every 1175 ns:
     @154975 ns  call surfaceRound(729*a + 729*rv_database, rv_anc + 1456*rv_r14 + 265714, rv_qsyn + 728*rv_r14)
     @154975 ns  call surfaceRoundLogicalAncilla(rv_anc, rv_anc + 1456*rv_r14 + 266442, rv_qsyn + 728*rv_r14 + 19656)
-  @166179 ns  c[rv_ic:rv_ic + 377] -> decode_syndrome  rounds=27
-  for 0 <= rv_s6 < 27 every 1 ns:
-    @176179 ns  c[rv_ic + 14*rv_s6:rv_ic + 14*rv_s6 + 13] -> parity  bits=14  ⊕ rv_catp8 < 14 . (c[rv_catp8 + rv_ic + 14*rv_s6] ∧ 1)  -> c[rv_qrec + 2*rv_s6]
+  @166205 ns  c[rv_ic:rv_ic + 377] -> decode_syndrome  rounds=27
+  for 0 <= rv_s6 < 27 every 0 ns:
+    @176205 ns  c[rv_ic + 14*rv_s6:rv_ic + 14*rv_s6 + 13] -> parity  bits=14  ⊕ rv_catp8 < 14 . (c[rv_catp8 + rv_ic + 14*rv_s6] ∧ 1)  -> c[rv_qrec + 2*rv_s6]
   @414040 ns  syndrome[rv_qsyn:rv_qsyn + 19655] -> decode_syndrome  rounds=27  input_ns=27000 ns
   @414040 ns  syndrome[rv_qsyn + 19656:rv_qsyn + 39311] -> decode_syndrome  rounds=27  input_ns=27000 ns
   @176245 ns  c[rv_qrec:rv_qrec + 53] -> decode_syndrome  rounds=27
@@ -206,9 +206,9 @@ gadget cuccaroUMA[data: 729*ctrl + 729, ancilla: rv_anc + 584266, c: rv_ic + rv_
   for 0 <= rv_r28 < 27 every 1175 ns:
     @154975 ns  call surfaceRound(729*b + 729*rv_database, rv_anc + 1456*rv_r28 + 305459, rv_qsyn + 728*rv_r28 + 39312)
     @154975 ns  call surfaceRoundLogicalAncilla(rv_anc + 729, rv_anc + 1456*rv_r28 + 306187, rv_qsyn + 728*rv_r28 + 58968)
-  @166339 ns  c[rv_ic + 379:rv_ic + 756] -> decode_syndrome  rounds=27
-  for 0 <= rv_s20 < 27 every 1 ns:
-    @176339 ns  c[rv_ic + 14*rv_s20 + 379:rv_ic + 14*rv_s20 + 392] -> parity  bits=14  ⊕ rv_catp22 < 14 . (c[rv_catp22 + rv_ic + 14*rv_s20 + 379] ∧ 1)  -> c[rv_qrec + 2*rv_s20 + 54]
+  @166365 ns  c[rv_ic + 379:rv_ic + 756] -> decode_syndrome  rounds=27
+  for 0 <= rv_s20 < 27 every 0 ns:
+    @176365 ns  c[rv_ic + 14*rv_s20 + 379:rv_ic + 14*rv_s20 + 392] -> parity  bits=14  ⊕ rv_catp22 < 14 . (c[rv_catp22 + rv_ic + 14*rv_s20 + 379] ∧ 1)  -> c[rv_qrec + 2*rv_s20 + 54]
   @414040 ns  syndrome[rv_qsyn + 39312:rv_qsyn + 58967] -> decode_syndrome  rounds=27  input_ns=27000 ns
   @414040 ns  syndrome[rv_qsyn + 58968:rv_qsyn + 78623] -> decode_syndrome  rounds=27  input_ns=27000 ns
   @176405 ns  c[rv_qrec + 54:rv_qrec + 107] -> decode_syndrome  rounds=27
@@ -312,9 +312,9 @@ gadget cuccaroUMA[data: 729*ctrl + 729, ancilla: rv_anc + 584266, c: rv_ic + rv_
   for 0 <= rv_r42 < 27 every 1175 ns:
     @154975 ns  call surfaceRound(729*cin + 729*rv_database, rv_anc + 1456*rv_r42 + 345204, rv_qsyn + 728*rv_r42 + 78624)
     @154975 ns  call surfaceRoundLogicalAncilla(rv_anc + 1458, rv_anc + 1456*rv_r42 + 345932, rv_qsyn + 728*rv_r42 + 98280)
-  @217789 ns  c[rv_ic + 758:rv_ic + 1135] -> decode_syndrome  rounds=27
-  for 0 <= rv_s34 < 27 every 1 ns:
-    @227789 ns  c[rv_ic + 14*rv_s34 + 758:rv_ic + 14*rv_s34 + 771] -> parity  bits=14  ⊕ rv_catp36 < 14 . (c[rv_catp36 + rv_ic + 14*rv_s34 + 758] ∧ 1)  -> c[rv_qrec + 2*rv_s34 + 108]
+  @217815 ns  c[rv_ic + 758:rv_ic + 1135] -> decode_syndrome  rounds=27
+  for 0 <= rv_s34 < 27 every 0 ns:
+    @227815 ns  c[rv_ic + 14*rv_s34 + 758:rv_ic + 14*rv_s34 + 771] -> parity  bits=14  ⊕ rv_catp36 < 14 . (c[rv_catp36 + rv_ic + 14*rv_s34 + 758] ∧ 1)  -> c[rv_qrec + 2*rv_s34 + 108]
   @414040 ns  syndrome[rv_qsyn + 78624:rv_qsyn + 98279] -> decode_syndrome  rounds=27  input_ns=27000 ns
   @414040 ns  syndrome[rv_qsyn + 98280:rv_qsyn + 117935] -> decode_syndrome  rounds=27  input_ns=27000 ns
   @227855 ns  c[rv_qrec + 108:rv_qrec + 161] -> decode_syndrome  rounds=27
@@ -1144,10 +1144,10 @@ gadget cuccaroUMA[data: 729*ctrl + 729, ancilla: rv_anc + 584266, c: rv_ic + rv_
   when c[rv_qrec + 106:rv_qrec + 107]:
     @249060 ns  c[rv_qrec + 160:rv_qrec + 161] -> pauli_frame_update  Z data[729*a + 729*rv_database:729*a + 729*rv_database + 26]
   @0 ns  request_ancilla  count=729  patch  ancilla[rv_anc + 384516:rv_anc + 385244]
-  for 0 <= rv_h46 < 729 every 1 ns:
+  for 0 <= rv_h46 < 729 every 0 ns:
     @250 ns  H  ancilla[rv_anc + rv_h46 + 384516]
   for 0 <= rv_round49 < 27 every 1175 ns:
-    @1003 ns  call surfaceRoundLogicalAncilla(rv_anc + 384516, rv_anc + 728*rv_round49 + 385245, rv_is + 728*rv_round49)
+    @275 ns  call surfaceRoundLogicalAncilla(rv_anc + 384516, rv_anc + 728*rv_round49 + 385245, rv_is + 728*rv_round49)
   @414040 ns  syndrome[rv_is:rv_is + 19655] -> decode_syndrome  rounds=27  input_ns=27000 ns
   @197375 ns  request_ancilla  count=1  ancilla[rv_anc + 404901]
   @197625 ns  H  ancilla[rv_anc + 404901]
@@ -1247,9 +1247,9 @@ gadget cuccaroUMA[data: 729*ctrl + 729, ancilla: rv_anc + 584266, c: rv_ic + rv_
   for 0 <= rv_r61 < 27 every 1175 ns:
     @217375 ns  call surfaceRound(729*cin + 729*rv_database, rv_anc + 1456*rv_r61 + 405334, rv_qsyn + 728*rv_r61 + 117936)
     @217375 ns  call surfaceRoundLogicalAncilla(rv_anc + 384516, rv_anc + 1456*rv_r61 + 406062, rv_qsyn + 728*rv_r61 + 137592)
-  @290994 ns  c[rv_ic + 1137:rv_ic + 1514] -> decode_syndrome  rounds=27
-  for 0 <= rv_s53 < 27 every 1 ns:
-    @300994 ns  c[rv_ic + 14*rv_s53 + 1137:rv_ic + 14*rv_s53 + 1150] -> parity  bits=14  ⊕ rv_catp55 < 14 . (c[rv_catp55 + rv_ic + 14*rv_s53 + 1137] ∧ 1)  -> c[rv_qrec + 2*rv_s53 + 567]
+  @291020 ns  c[rv_ic + 1137:rv_ic + 1514] -> decode_syndrome  rounds=27
+  for 0 <= rv_s53 < 27 every 0 ns:
+    @301020 ns  c[rv_ic + 14*rv_s53 + 1137:rv_ic + 14*rv_s53 + 1150] -> parity  bits=14  ⊕ rv_catp55 < 14 . (c[rv_catp55 + rv_ic + 14*rv_s53 + 1137] ∧ 1)  -> c[rv_qrec + 2*rv_s53 + 567]
   @414040 ns  syndrome[rv_qsyn + 117936:rv_qsyn + 137591] -> decode_syndrome  rounds=27  input_ns=27000 ns
   @414040 ns  syndrome[rv_qsyn + 137592:rv_qsyn + 157247] -> decode_syndrome  rounds=27  input_ns=27000 ns
   @301060 ns  c[rv_qrec + 567:rv_qrec + 620] -> decode_syndrome  rounds=27
@@ -1353,9 +1353,9 @@ gadget cuccaroUMA[data: 729*ctrl + 729, ancilla: rv_anc + 584266, c: rv_ic + rv_
   for 0 <= rv_r75 < 27 every 1175 ns:
     @268825 ns  call surfaceRoundLogicalAncilla(rv_anc + 384516, rv_anc + 1456*rv_r75 + 445079, rv_qsyn + 728*rv_r75 + 157248)
     @268825 ns  call surfaceRound(729*a + 729*rv_database, rv_anc + 1456*rv_r75 + 445807, rv_qsyn + 728*rv_r75 + 176904)
-  @430934 ns  c[rv_ic + 1516:rv_ic + 1893] -> decode_syndrome  rounds=27
-  for 0 <= rv_s67 < 27 every 1 ns:
-    @440934 ns  c[rv_ic + 14*rv_s67 + 1516:rv_ic + 14*rv_s67 + 1529] -> parity  bits=14  ⊕ rv_catp69 < 14 . (c[rv_catp69 + rv_ic + 14*rv_s67 + 1516] ∧ 1)  -> c[rv_qrec + 2*rv_s67 + 621]
+  @430960 ns  c[rv_ic + 1516:rv_ic + 1893] -> decode_syndrome  rounds=27
+  for 0 <= rv_s67 < 27 every 0 ns:
+    @440960 ns  c[rv_ic + 14*rv_s67 + 1516:rv_ic + 14*rv_s67 + 1529] -> parity  bits=14  ⊕ rv_catp69 < 14 . (c[rv_catp69 + rv_ic + 14*rv_s67 + 1516] ∧ 1)  -> c[rv_qrec + 2*rv_s67 + 621]
   @414040 ns  syndrome[rv_qsyn + 157248:rv_qsyn + 176903] -> decode_syndrome  rounds=27  input_ns=27000 ns
   @414040 ns  syndrome[rv_qsyn + 176904:rv_qsyn + 196559] -> decode_syndrome  rounds=27  input_ns=27000 ns
   @441000 ns  c[rv_qrec + 621:rv_qrec + 674] -> decode_syndrome  rounds=27
@@ -1394,10 +1394,10 @@ gadget cuccaroUMA[data: 729*ctrl + 729, ancilla: rv_anc + 584266, c: rv_ic + rv_
   @311060 ns  c[rv_qrec + 619:rv_qrec + 620] -> pauli_frame_update  X data[729*a + 729*rv_database], X data[729*a + 729*rv_database + 27], X data[729*a + 729*rv_database + 54], X data[729*a + 729*rv_database + 81], X data[729*a + 729*rv_database + 108], X data[729*a + 729*rv_database + 135], X data[729*a + 729*rv_database + 162], X data[729*a + 729*rv_database + 189], X data[729*a + 729*rv_database + 216], X data[729*a + 729*rv_database + 243], X data[729*a + 729*rv_database + 270], X data[729*a + 729*rv_database + 297], X data[729*a + 729*rv_database + 324], X data[729*a + 729*rv_database + 351], X data[729*a + 729*rv_database + 378], X data[729*a + 729*rv_database + 405], X data[729*a + 729*rv_database + 432], X data[729*a + 729*rv_database + 459], X data[729*a + 729*rv_database + 486], X data[729*a + 729*rv_database + 513], X data[729*a + 729*rv_database + 540], X data[729*a + 729*rv_database + 567], X data[729*a + 729*rv_database + 594], X data[729*a + 729*rv_database + 621], X data[729*a + 729*rv_database + 648], X data[729*a + 729*rv_database + 675], X data[729*a + 729*rv_database + 702]
   @311100 ns  c[rv_qrec + 675:rv_qrec + 701] -> pauli_frame_update  X data[729*a + 729*rv_database], X data[729*a + 729*rv_database + 27], X data[729*a + 729*rv_database + 54], X data[729*a + 729*rv_database + 81], X data[729*a + 729*rv_database + 108], X data[729*a + 729*rv_database + 135], X data[729*a + 729*rv_database + 162], X data[729*a + 729*rv_database + 189], X data[729*a + 729*rv_database + 216], X data[729*a + 729*rv_database + 243], X data[729*a + 729*rv_database + 270], X data[729*a + 729*rv_database + 297], X data[729*a + 729*rv_database + 324], X data[729*a + 729*rv_database + 351], X data[729*a + 729*rv_database + 378], X data[729*a + 729*rv_database + 405], X data[729*a + 729*rv_database + 432], X data[729*a + 729*rv_database + 459], X data[729*a + 729*rv_database + 486], X data[729*a + 729*rv_database + 513], X data[729*a + 729*rv_database + 540], X data[729*a + 729*rv_database + 567], X data[729*a + 729*rv_database + 594], X data[729*a + 729*rv_database + 621], X data[729*a + 729*rv_database + 648], X data[729*a + 729*rv_database + 675], X data[729*a + 729*rv_database + 702]
   @0 ns  request_ancilla  count=729  patch  ancilla[rv_anc + 484391:rv_anc + 485119]
-  for 0 <= rv_h79 < 729 every 1 ns:
+  for 0 <= rv_h79 < 729 every 0 ns:
     @250 ns  H  ancilla[rv_anc + rv_h79 + 484391]
   for 0 <= rv_round82 < 27 every 1175 ns:
-    @1003 ns  call surfaceRoundLogicalAncilla(rv_anc + 484391, rv_anc + 728*rv_round82 + 485120, rv_is + 728*rv_round82 + 19656)
+    @275 ns  call surfaceRoundLogicalAncilla(rv_anc + 484391, rv_anc + 728*rv_round82 + 485120, rv_is + 728*rv_round82 + 19656)
   @414040 ns  syndrome[rv_is + 19656:rv_is + 39311] -> decode_syndrome  rounds=27  input_ns=27000 ns
   @310865 ns  request_ancilla  count=1  ancilla[rv_anc + 504776]
   @311115 ns  H  ancilla[rv_anc + 504776]
@@ -1497,9 +1497,9 @@ gadget cuccaroUMA[data: 729*ctrl + 729, ancilla: rv_anc + 584266, c: rv_ic + rv_
   for 0 <= rv_r94 < 27 every 1175 ns:
     @330865 ns  call surfaceRound(729*a + 729*rv_database, rv_anc + 1456*rv_r94 + 505209, rv_qsyn + 728*rv_r94 + 196560)
     @330865 ns  call surfaceRoundLogicalAncilla(rv_anc + 484391, rv_anc + 1456*rv_r94 + 505937, rv_qsyn + 728*rv_r94 + 216216)
-  @430894 ns  c[rv_ic + 1895:rv_ic + 2272] -> decode_syndrome  rounds=27
-  for 0 <= rv_s86 < 27 every 1 ns:
-    @440894 ns  c[rv_ic + 14*rv_s86 + 1895:rv_ic + 14*rv_s86 + 1908] -> parity  bits=14  ⊕ rv_catp88 < 14 . (c[rv_catp88 + rv_ic + 14*rv_s86 + 1895] ∧ 1)  -> c[rv_qrec + 2*rv_s86 + 702]
+  @430920 ns  c[rv_ic + 1895:rv_ic + 2272] -> decode_syndrome  rounds=27
+  for 0 <= rv_s86 < 27 every 0 ns:
+    @440920 ns  c[rv_ic + 14*rv_s86 + 1895:rv_ic + 14*rv_s86 + 1908] -> parity  bits=14  ⊕ rv_catp88 < 14 . (c[rv_catp88 + rv_ic + 14*rv_s86 + 1895] ∧ 1)  -> c[rv_qrec + 2*rv_s86 + 702]
   @414040 ns  syndrome[rv_qsyn + 196560:rv_qsyn + 216215] -> decode_syndrome  rounds=27  input_ns=27000 ns
   @414040 ns  syndrome[rv_qsyn + 216216:rv_qsyn + 235871] -> decode_syndrome  rounds=27  input_ns=27000 ns
   @440960 ns  c[rv_qrec + 702:rv_qrec + 755] -> decode_syndrome  rounds=27
@@ -1603,9 +1603,9 @@ gadget cuccaroUMA[data: 729*ctrl + 729, ancilla: rv_anc + 584266, c: rv_ic + rv_
   for 0 <= rv_r108 < 27 every 1175 ns:
     @382315 ns  call surfaceRoundLogicalAncilla(rv_anc + 484391, rv_anc + 1456*rv_r108 + 544954, rv_qsyn + 728*rv_r108 + 235872)
     @382315 ns  call surfaceRound(729*b + 729*rv_database, rv_anc + 1456*rv_r108 + 545682, rv_qsyn + 728*rv_r108 + 255528)
-  @430934 ns  c[rv_ic + 2274:rv_ic + 2651] -> decode_syndrome  rounds=27
-  for 0 <= rv_s100 < 27 every 1 ns:
-    @440934 ns  c[rv_ic + 14*rv_s100 + 2274:rv_ic + 14*rv_s100 + 2287] -> parity  bits=14  ⊕ rv_catp102 < 14 . (c[rv_catp102 + rv_ic + 14*rv_s100 + 2274] ∧ 1)  -> c[rv_qrec + 2*rv_s100 + 756]
+  @430960 ns  c[rv_ic + 2274:rv_ic + 2651] -> decode_syndrome  rounds=27
+  for 0 <= rv_s100 < 27 every 0 ns:
+    @440960 ns  c[rv_ic + 14*rv_s100 + 2274:rv_ic + 14*rv_s100 + 2287] -> parity  bits=14  ⊕ rv_catp102 < 14 . (c[rv_catp102 + rv_ic + 14*rv_s100 + 2274] ∧ 1)  -> c[rv_qrec + 2*rv_s100 + 756]
   @414040 ns  syndrome[rv_qsyn + 235872:rv_qsyn + 255527] -> decode_syndrome  rounds=27  input_ns=27000 ns
   @414040 ns  syndrome[rv_qsyn + 255528:rv_qsyn + 275183] -> decode_syndrome  rounds=27  input_ns=27000 ns
   @441000 ns  c[rv_qrec + 756:rv_qrec + 809] -> decode_syndrome  rounds=27

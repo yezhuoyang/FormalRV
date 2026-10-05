@@ -1,6 +1,7 @@
 {
  "base": {
   "name": "base",
+  "point": {},
   "machine": {
    "qubits": 22325184,
    "factories": 28,
@@ -19,19 +20,29 @@
    "magic_state_latency_ns": 135000,
    "pauli_frame_update_ns": 40
   },
-  "runtime_ns": 2068287318102587,
-  "days": 23.938510626187348,
-  "round_ns": 1175,
+  "compile_rc": 0,
+  "compile_s": 815,
+  "log_tail": [
+   "C4 group bounds: every group element is provably in bounds",
+   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\base\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
+   "System artifact contains unbindable table reads: T, Tbar, synthAnc, synthBits"
+  ],
+  "runtime_ns": 1408696391683647,
+  "days": 16.304356385227397,
   "calls_ns": {
-   "gModExpIdealLoaded": 2048661486334824,
-   "gIdealIQFT": 16418234331985,
-   "gePrepareRunways": 3207582865818
+   "gePrepareRunways": 3212800009728,
+   "hadamards": 12071167,
+   "gModExpIdealLoaded": 1389065644491384,
+   "gIdealIQFT": 16417932612575,
+   "gExpAllMeasure": 1453003,
+   "readout": 1045750
   },
+  "round_ns": 1175,
   "paper_hours": 5.407087675,
-  "hours": 574.5242550284964,
-  "gap_mapped": 106.25391884892943,
-  "gap_fixed": 113.85380730647343,
-  "la_seconds": 4.043815209813397
+  "hours": 391.3045532454575,
+  "gap_mapped": 72.3688197353777,
+  "gap_fixed": 77.54505195110384,
+  "la_seconds": 2.741851115028708
  },
  "all_caps_x0.1": {
   "name": "all_caps_x0.1",
@@ -61,28 +72,28 @@
    "pauli_frame_update_ns": 40
   },
   "compile_rc": 0,
-  "compile_s": 671,
+  "compile_s": 785,
   "log_tail": [
    "C4 group bounds: every group element is provably in bounds",
-   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep\\all_caps_x0.1\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
+   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\all_caps_x0.1\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
    "System artifact contains unbindable table reads: T, Tbar, synthAnc, synthBits"
   ],
-  "runtime_ns": 3790080388079335,
-  "days": 43.86667115832564,
+  "runtime_ns": 3385913829501377,
+  "days": 39.18881747108075,
   "calls_ns": {
-   "gePrepareRunways": 3836051573780,
+   "gePrepareRunways": 3829414946738,
    "hadamards": 126344859,
-   "gModExpIdealLoaded": 3769824684733752,
-   "gIdealIQFT": 16419501553507,
+   "gModExpIdealLoaded": 3365666331723768,
+   "gIdealIQFT": 16417932612575,
    "gExpAllMeasure": 14013147,
    "readout": 9860250
   },
   "round_ns": 1175,
   "paper_hours": 5.407087675,
-  "hours": 1052.8001077998154,
-  "gap_mapped": 194.7074231230799,
-  "gap_fixed": 208.63401250088094,
-  "la_seconds": 7.441187575468899
+  "hours": 940.5316193059381,
+  "gap_mapped": 173.94421467485049,
+  "gap_fixed": 186.3857005389483,
+  "la_seconds": 6.643426839507177
  },
  "ancbw_x0.02": {
   "name": "ancbw_x0.02",
@@ -108,28 +119,28 @@
    "pauli_frame_update_ns": 40
   },
   "compile_rc": 0,
-  "compile_s": 1062,
+  "compile_s": 1033,
   "log_tail": [
    "C4 group bounds: every group element is provably in bounds",
-   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep\\ancbw_x0.02\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
+   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\ancbw_x0.02\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
    "System artifact contains unbindable table reads: T, Tbar, synthAnc, synthBits"
   ],
-  "runtime_ns": 2068287318102587,
-  "days": 23.938510626187348,
+  "runtime_ns": 1408696391683647,
+  "days": 16.304356385227397,
   "calls_ns": {
-   "gePrepareRunways": 3207582865818,
+   "gePrepareRunways": 3212800009728,
    "hadamards": 12071167,
-   "gModExpIdealLoaded": 2048661486334824,
-   "gIdealIQFT": 16418234331985,
+   "gModExpIdealLoaded": 1389065644491384,
+   "gIdealIQFT": 16417932612575,
    "gExpAllMeasure": 1453003,
    "readout": 1045750
   },
   "round_ns": 1175,
   "paper_hours": 5.407087675,
-  "hours": 574.5242550284964,
-  "gap_mapped": 106.25391884892943,
-  "gap_fixed": 113.85380730647343,
-  "la_seconds": 4.043815209813397
+  "hours": 391.3045532454575,
+  "gap_mapped": 72.3688197353777,
+  "gap_fixed": 77.54505195110384,
+  "la_seconds": 2.741851115028708
  },
  "ancbw_x0.1": {
   "name": "ancbw_x0.1",
@@ -155,28 +166,28 @@
    "pauli_frame_update_ns": 40
   },
   "compile_rc": 0,
-  "compile_s": 1291,
+  "compile_s": 809,
   "log_tail": [
    "C4 group bounds: every group element is provably in bounds",
-   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep\\ancbw_x0.1\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
+   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\ancbw_x0.1\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
    "System artifact contains unbindable table reads: T, Tbar, synthAnc, synthBits"
   ],
-  "runtime_ns": 2068287318102587,
-  "days": 23.938510626187348,
+  "runtime_ns": 1408696391683647,
+  "days": 16.304356385227397,
   "calls_ns": {
-   "gePrepareRunways": 3207582865818,
+   "gePrepareRunways": 3212800009728,
    "hadamards": 12071167,
-   "gModExpIdealLoaded": 2048661486334824,
-   "gIdealIQFT": 16418234331985,
+   "gModExpIdealLoaded": 1389065644491384,
+   "gIdealIQFT": 16417932612575,
    "gExpAllMeasure": 1453003,
    "readout": 1045750
   },
   "round_ns": 1175,
   "paper_hours": 5.407087675,
-  "hours": 574.5242550284964,
-  "gap_mapped": 106.25391884892943,
-  "gap_fixed": 113.85380730647343,
-  "la_seconds": 4.043815209813397
+  "hours": 391.3045532454575,
+  "gap_mapped": 72.3688197353777,
+  "gap_fixed": 77.54505195110384,
+  "la_seconds": 2.741851115028708
  },
  "ancbw_x0.5": {
   "name": "ancbw_x0.5",
@@ -202,28 +213,28 @@
    "pauli_frame_update_ns": 40
   },
   "compile_rc": 0,
-  "compile_s": 951,
+  "compile_s": 757,
   "log_tail": [
    "C4 group bounds: every group element is provably in bounds",
-   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep\\ancbw_x0.5\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
+   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\ancbw_x0.5\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
    "System artifact contains unbindable table reads: T, Tbar, synthAnc, synthBits"
   ],
-  "runtime_ns": 2068287318102587,
-  "days": 23.938510626187348,
+  "runtime_ns": 1408696391683647,
+  "days": 16.304356385227397,
   "calls_ns": {
-   "gePrepareRunways": 3207582865818,
+   "gePrepareRunways": 3212800009728,
    "hadamards": 12071167,
-   "gModExpIdealLoaded": 2048661486334824,
-   "gIdealIQFT": 16418234331985,
+   "gModExpIdealLoaded": 1389065644491384,
+   "gIdealIQFT": 16417932612575,
    "gExpAllMeasure": 1453003,
    "readout": 1045750
   },
   "round_ns": 1175,
   "paper_hours": 5.407087675,
-  "hours": 574.5242550284964,
-  "gap_mapped": 106.25391884892943,
-  "gap_fixed": 113.85380730647343,
-  "la_seconds": 4.043815209813397
+  "hours": 391.3045532454575,
+  "gap_mapped": 72.3688197353777,
+  "gap_fixed": 77.54505195110384,
+  "la_seconds": 2.741851115028708
  },
  "board_half": {
   "name": "board_half",
@@ -251,28 +262,28 @@
    "pauli_frame_update_ns": 40
   },
   "compile_rc": 0,
-  "compile_s": 1191,
+  "compile_s": 897,
   "log_tail": [
    "C4 group bounds: every group element is provably in bounds",
-   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep\\board_half\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
+   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\board_half\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
    "System artifact contains unbindable table reads: T, Tbar, synthAnc, synthBits"
   ],
-  "runtime_ns": 2068287318102587,
-  "days": 23.938510626187348,
+  "runtime_ns": 1408696391683647,
+  "days": 16.304356385227397,
   "calls_ns": {
-   "gePrepareRunways": 3207582865818,
+   "gePrepareRunways": 3212800009728,
    "hadamards": 12071167,
-   "gModExpIdealLoaded": 2048661486334824,
-   "gIdealIQFT": 16418234331985,
+   "gModExpIdealLoaded": 1389065644491384,
+   "gIdealIQFT": 16417932612575,
    "gExpAllMeasure": 1453003,
    "readout": 1045750
   },
   "round_ns": 1175,
   "paper_hours": 5.407087675,
-  "hours": 574.5242550284964,
-  "gap_mapped": 106.25391884892943,
-  "gap_fixed": 113.85380730647343,
-  "la_seconds": 4.043815209813397
+  "hours": 391.3045532454575,
+  "gap_mapped": 72.3688197353777,
+  "gap_fixed": 77.54505195110384,
+  "la_seconds": 2.741851115028708
  },
  "classbw_100GBps": {
   "name": "classbw_100GBps",
@@ -298,28 +309,28 @@
    "pauli_frame_update_ns": 40
   },
   "compile_rc": 0,
-  "compile_s": 632,
+  "compile_s": 628,
   "log_tail": [
    "C4 group bounds: every group element is provably in bounds",
-   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep\\classbw_100GBps\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
+   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\classbw_100GBps\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
    "System artifact contains unbindable table reads: T, Tbar, synthAnc, synthBits"
   ],
-  "runtime_ns": 2112373429322782,
-  "days": 24.448766543087753,
+  "runtime_ns": 1650247764218618,
+  "days": 19.10008986364141,
   "calls_ns": {
-   "gePrepareRunways": 3306455700164,
-   "hadamards": 20697939,
-   "gModExpIdealLoaded": 2092646965776072,
-   "gIdealIQFT": 16419984304563,
+   "gePrepareRunways": 3300963436812,
+   "hadamards": 16349731,
+   "gModExpIdealLoaded": 1630528848975456,
+   "gIdealIQFT": 16417932612575,
    "gExpAllMeasure": 1655879,
    "readout": 1188125
   },
   "round_ns": 1175,
   "paper_hours": 5.407087675,
-  "hours": 586.7703970341062,
-  "gap_mapped": 108.51875025941875,
-  "gap_fixed": 116.28063242299571,
-  "la_seconds": 4.130637338291866
+  "hours": 458.4021567273939,
+  "gap_mapped": 84.7780143915262,
+  "gap_fixed": 90.84182323742601,
+  "la_seconds": 3.2184708911196176
  },
  "classbw_10GBps": {
   "name": "classbw_10GBps",
@@ -345,9 +356,10 @@
    "pauli_frame_update_ns": 40
   },
   "compile_rc": 1,
-  "compile_s": 79,
+  "compile_s": 179,
   "log_tail": [
    "[sysc] C2: 1456 helper checks, 115 merges, 0 representative alternatives, 2 dispatched merges                   (2 parametric), 0 unverified, 1 side conditions",
+   "[sysc] C2 families: 13 instances of emitted family merges",
    "staged compilation refused: one operation demands 174720 of classical_data_bandwidth, above the machine's 80000"
   ],
   "round_ns": 1175
@@ -376,9 +388,10 @@
    "pauli_frame_update_ns": 40
   },
   "compile_rc": 1,
-  "compile_s": 73,
+  "compile_s": 195,
   "log_tail": [
    "[sysc] C2: 1456 helper checks, 115 merges, 0 representative alternatives, 2 dispatched merges                   (2 parametric), 0 unverified, 1 side conditions",
+   "[sysc] C2 families: 13 instances of emitted family merges",
    "staged compilation refused: one operation demands 174720 of classical_data_bandwidth, above the machine's 8000"
   ],
   "round_ns": 1175
@@ -407,28 +420,28 @@
    "pauli_frame_update_ns": 40
   },
   "compile_rc": 0,
-  "compile_s": 712,
+  "compile_s": 560,
   "log_tail": [
    "C4 group bounds: every group element is provably in bounds",
-   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep\\classbw_x0.02\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
+   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\classbw_x0.02\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
    "System artifact contains unbindable table reads: T, Tbar, synthAnc, synthBits"
   ],
-  "runtime_ns": 2585093845285263,
-  "days": 29.92006765376462,
+  "runtime_ns": 2120221683213357,
+  "days": 24.53960281496941,
   "calls_ns": {
-   "gePrepareRunways": 6848779925518,
-   "hadamards": 40071083,
-   "gModExpIdealLoaded": 2561823104626320,
-   "gIdealIQFT": 16421915308787,
+   "gePrepareRunways": 6828186210776,
+   "hadamards": 31774363,
+   "gModExpIdealLoaded": 2096975527262088,
+   "gIdealIQFT": 16417932612575,
    "gExpAllMeasure": 3130515,
    "readout": 2223000
   },
   "round_ns": 1175,
   "paper_hours": 5.407087675,
-  "hours": 718.0816236903509,
-  "gap_mapped": 132.80376921026178,
-  "gap_fixed": 142.30265493300305,
-  "la_seconds": 5.0567354853110045
+  "hours": 588.9504675592658,
+  "gap_mapped": 108.92193782658903,
+  "gap_fixed": 116.71265827275506,
+  "la_seconds": 4.139181406157895
  },
  "classbw_x0.1": {
   "name": "classbw_x0.1",
@@ -454,28 +467,28 @@
    "pauli_frame_update_ns": 40
   },
   "compile_rc": 0,
-  "compile_s": 665,
+  "compile_s": 533,
   "log_tail": [
    "C4 group bounds: every group element is provably in bounds",
-   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep\\classbw_x0.1\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
+   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\classbw_x0.1\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
    "System artifact contains unbindable table reads: T, Tbar, synthAnc, synthBits"
   ],
-  "runtime_ns": 2076805451924237,
-  "days": 24.037100138012,
+  "runtime_ns": 1408696391683647,
+  "days": 16.304356385227397,
   "calls_ns": {
-   "gePrepareRunways": 3207738634156,
+   "gePrepareRunways": 3212800009728,
    "hadamards": 12071167,
-   "gModExpIdealLoaded": 2057178981637080,
-   "gIdealIQFT": 16418717083041,
+   "gModExpIdealLoaded": 1389065644491384,
+   "gIdealIQFT": 16417932612575,
    "gExpAllMeasure": 1453003,
    "readout": 1045750
   },
   "round_ns": 1175,
   "paper_hours": 5.407087675,
-  "hours": 576.8904033122881,
-  "gap_mapped": 106.69152009122695,
-  "gap_fixed": 114.32270829438384,
-  "la_seconds": 4.060627737057416
+  "hours": 391.3045532454575,
+  "gap_mapped": 72.3688197353777,
+  "gap_fixed": 77.54505195110384,
+  "la_seconds": 2.741851115028708
  },
  "decbw_2000": {
   "name": "decbw_2000",
@@ -501,28 +514,28 @@
    "pauli_frame_update_ns": 40
   },
   "compile_rc": 0,
-  "compile_s": 830,
+  "compile_s": 885,
   "log_tail": [
    "C4 group bounds: every group element is provably in bounds",
-   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep\\decbw_2000\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
+   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\decbw_2000\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
    "System artifact contains unbindable table reads: T, Tbar, synthAnc, synthBits"
   ],
-  "runtime_ns": 1880363333758387,
-  "days": 21.763464511092444,
+  "runtime_ns": 1224033060786879,
+  "days": 14.167049314662952,
   "calls_ns": {
-   "gePrepareRunways": 3205810617696,
+   "gePrepareRunways": 3211081044640,
    "hadamards": 10797221,
-   "gModExpIdealLoaded": 1863146353131360,
-   "gIdealIQFT": 14011157483584,
+   "gModExpIdealLoaded": 1206810930420672,
+   "gIdealIQFT": 14011036795820,
    "gExpAllMeasure": 1005111,
    "readout": 723375
   },
   "round_ns": 1175,
   "paper_hours": 5.407087675,
-  "hours": 522.3231482662186,
-  "gap_mapped": 96.5997186768788,
-  "gap_fixed": 103.50908347892634,
-  "la_seconds": 3.677630302105263
+  "hours": 340.00918355191084,
+  "gap_mapped": 62.88212878884211,
+  "gap_fixed": 67.37981856767827,
+  "la_seconds": 2.382101888650718
  },
  "decbw_x0.5": {
   "name": "decbw_x0.5",
@@ -548,28 +561,28 @@
    "pauli_frame_update_ns": 40
   },
   "compile_rc": 0,
-  "compile_s": 1394,
+  "compile_s": 989,
   "log_tail": [
    "C4 group bounds: every group element is provably in bounds",
-   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep\\decbw_x0.5\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
+   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\decbw_x0.5\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
    "System artifact contains unbindable table reads: T, Tbar, synthAnc, synthBits"
   ],
-  "runtime_ns": 2304430722829822,
-  "days": 26.671651884604422,
+  "runtime_ns": 1641575813498938,
+  "days": 18.999720063645114,
   "calls_ns": {
-   "gePrepareRunways": 3209678294140,
+   "gePrepareRunways": 3214842112680,
    "hadamards": 13375983,
-   "gModExpIdealLoaded": 2282358194608008,
-   "gIdealIQFT": 18862833282631,
+   "gModExpIdealLoaded": 1619498604209640,
+   "gIdealIQFT": 18862350531575,
    "gExpAllMeasure": 1900895,
    "readout": 1368125
   },
   "round_ns": 1175,
   "paper_hours": 5.407087675,
-  "hours": 640.1196452305061,
-  "gap_mapped": 118.38529051232855,
-  "gap_fixed": 126.85288410938773,
-  "la_seconds": 4.505104841947369
+  "hours": 455.9932815274828,
+  "gap_mapped": 84.33251112901232,
+  "gap_fixed": 90.3644550315834,
+  "la_seconds": 3.196698493947369
  },
  "decbw_x10": {
   "name": "decbw_x10",
@@ -595,28 +608,28 @@
    "pauli_frame_update_ns": 40
   },
   "compile_rc": 0,
-  "compile_s": 660,
+  "compile_s": 658,
   "log_tail": [
    "C4 group bounds: every group element is provably in bounds",
-   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep\\decbw_x10\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
+   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\decbw_x10\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
    "System artifact contains unbindable table reads: T, Tbar, synthAnc, synthBits"
   ],
-  "runtime_ns": 1869955500434515,
-  "days": 21.64300347725133,
+  "runtime_ns": 1213625227463007,
+  "days": 14.04658828082184,
   "calls_ns": {
-   "gePrepareRunways": 3205637010432,
+   "gePrepareRunways": 3210907437376,
    "hadamards": 10797221,
-   "gModExpIdealLoaded": 1852738693414752,
-   "gIdealIQFT": 14011157483584,
+   "gModExpIdealLoaded": 1196403270704064,
+   "gIdealIQFT": 14011036795820,
    "gExpAllMeasure": 1005111,
    "readout": 723375
   },
   "round_ns": 1175,
   "paper_hours": 5.407087675,
-  "hours": 519.432083454032,
-  "gap_mapped": 96.06503808984972,
-  "gap_fixed": 102.9361594758816,
-  "la_seconds": 3.6570868141052633
+  "hours": 337.11811873972414,
+  "gap_mapped": 62.34744820181303,
+  "gap_fixed": 66.80689456463352,
+  "la_seconds": 2.3615584006507175
  },
  "declat_1000": {
   "name": "declat_1000",
@@ -642,28 +655,28 @@
    "pauli_frame_update_ns": 40
   },
   "compile_rc": 0,
-  "compile_s": 893,
+  "compile_s": 814,
   "log_tail": [
    "C4 group bounds: every group element is provably in bounds",
-   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep\\declat_1000\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
+   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\declat_1000\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
    "System artifact contains unbindable table reads: T, Tbar, synthAnc, synthBits"
   ],
-  "runtime_ns": 1977632999865995,
-  "days": 22.88927083178235,
+  "runtime_ns": 1319130059550307,
+  "days": 15.267709022572998,
   "calls_ns": {
-   "gePrepareRunways": 3206950559124,
+   "gePrepareRunways": 3212185502868,
    "hadamards": 10769379,
-   "gModExpIdealLoaded": 1959247832078112,
-   "gIdealIQFT": 15178204220778,
+   "gModExpIdealLoaded": 1300739898194208,
+   "gIdealIQFT": 15177962845250,
    "gExpAllMeasure": 1301687,
    "readout": 936875
   },
   "round_ns": 1175,
   "paper_hours": 2.721676675,
-  "hours": 549.3424999627764,
-  "gap_mapped": 201.83973541338315,
-  "gap_fixed": 108.86352419170903,
-  "la_seconds": 3.8673232430047846
+  "hours": 366.425016541752,
+  "gap_mapped": 134.6320890749273,
+  "gap_fixed": 72.61465962572235,
+  "la_seconds": 2.567506549722488
  },
  "declat_100000": {
   "name": "declat_100000",
@@ -689,28 +702,28 @@
    "pauli_frame_update_ns": 40
   },
   "compile_rc": 0,
-  "compile_s": 949,
+  "compile_s": 752,
   "log_tail": [
    "C4 group bounds: every group element is provably in bounds",
-   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep\\declat_100000\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
+   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\declat_100000\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
    "System artifact contains unbindable table reads: T, Tbar, synthAnc, synthBits"
   ],
-  "runtime_ns": 3016223681301991,
-  "days": 34.90999631136564,
+  "runtime_ns": 2347710522260549,
+  "days": 27.172575489126725,
   "calls_ns": {
-   "gePrepareRunways": 3214975950936,
-   "hadamards": 33671858,
-   "gModExpIdealLoaded": 2980193824659888,
-   "gIdealIQFT": 32814840769081,
+   "gePrepareRunways": 3220049030772,
+   "hadamards": 33668778,
+   "gModExpIdealLoaded": 2311677943144776,
+   "gIdealIQFT": 32812490165995,
    "gExpAllMeasure": 3634406,
    "readout": 2615782
   },
   "round_ns": 1175,
   "paper_hours": 32.261197675,
-  "hours": 837.8399114727753,
-  "gap_mapped": 25.970514793442966,
-  "gap_fixed": 166.03522479614495,
-  "la_seconds": 5.882549751014354
+  "hours": 652.1418117390414,
+  "gap_mapped": 20.214432777999505,
+  "gap_fixed": 129.23532387078862,
+  "la_seconds": 4.562978554062201
  },
  "decoders_2000": {
   "name": "decoders_2000",
@@ -736,28 +749,28 @@
    "pauli_frame_update_ns": 40
   },
   "compile_rc": 0,
-  "compile_s": 701,
+  "compile_s": 751,
   "log_tail": [
    "C4 group bounds: every group element is provably in bounds",
-   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep\\decoders_2000\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
+   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\decoders_2000\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
    "System artifact contains unbindable table reads: T, Tbar, synthAnc, synthBits"
   ],
-  "runtime_ns": 2083162721640967,
-  "days": 24.110679648622302,
+  "runtime_ns": 1428883292809119,
+  "days": 16.53800107417962,
   "calls_ns": {
-   "gePrepareRunways": 3207830983002,
+   "gePrepareRunways": 3213136740192,
    "hadamards": 12071167,
-   "gModExpIdealLoaded": 2063535796941672,
-   "gIdealIQFT": 16419079146333,
+   "gModExpIdealLoaded": 1409252208886392,
+   "gIdealIQFT": 16417932612575,
    "gExpAllMeasure": 1453003,
    "readout": 1045750
   },
   "round_ns": 1175,
   "paper_hours": 5.407087675,
-  "hours": 578.6563115669353,
-  "gap_mapped": 107.01811147660655,
-  "gap_fixed": 114.67265936500583,
-  "la_seconds": 4.073175337813397
+  "hours": 396.91202578031084,
+  "gap_mapped": 73.40587940074614,
+  "gap_fixed": 78.65628805971316,
+  "la_seconds": 2.781697003028708
  },
  "decoders_x0.02": {
   "name": "decoders_x0.02",
@@ -783,28 +796,28 @@
    "pauli_frame_update_ns": 40
   },
   "compile_rc": 0,
-  "compile_s": 726,
+  "compile_s": 551,
   "log_tail": [
    "C4 group bounds: every group element is provably in bounds",
-   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep\\decoders_x0.02\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
+   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\decoders_x0.02\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
    "System artifact contains unbindable table reads: T, Tbar, synthAnc, synthBits"
   ],
-  "runtime_ns": 2653874622829822,
-  "days": 30.716141467937753,
+  "runtime_ns": 2191036177801278,
+  "days": 25.359215020848126,
   "calls_ns": {
-   "gePrepareRunways": 6849773483090,
+   "gePrepareRunways": 6829284605558,
    "hadamards": 30514715,
-   "gModExpIdealLoaded": 2630599038165744,
-   "gIdealIQFT": 16425777317235,
+   "gModExpIdealLoaded": 2167788926719392,
+   "gIdealIQFT": 16417932612575,
    "gExpAllMeasure": 1952623,
    "readout": 1396375
   },
   "round_ns": 1175,
   "paper_hours": 5.407087675,
-  "hours": 737.1873952305061,
-  "gap_mapped": 136.33723725970583,
-  "gap_fixed": 146.08885684238362,
-  "la_seconds": 5.192491034956938
+  "hours": 608.621160500355,
+  "gap_mapped": 112.55988381959334,
+  "gap_fixed": 120.61081098623535,
+  "la_seconds": 4.278958672287081
  },
  "decoders_x0.1": {
   "name": "decoders_x0.1",
@@ -830,28 +843,28 @@
    "pauli_frame_update_ns": 40
   },
   "compile_rc": 0,
-  "compile_s": 521,
+  "compile_s": 658,
   "log_tail": [
    "C4 group bounds: every group element is provably in bounds",
-   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep\\decoders_x0.1\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
+   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\decoders_x0.1\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
    "System artifact contains unbindable table reads: T, Tbar, synthAnc, synthBits"
   ],
-  "runtime_ns": 2090600423410157,
-  "days": 24.19676415983978,
+  "runtime_ns": 1436320572171135,
+  "days": 16.624080696425175,
   "calls_ns": {
-   "gePrepareRunways": 3207955041594,
+   "gePrepareRunways": 3213260798784,
    "hadamards": 12071167,
-   "gModExpIdealLoaded": 2070972952245096,
-   "gIdealIQFT": 16419501553507,
+   "gModExpIdealLoaded": 1416689364189816,
+   "gIdealIQFT": 16417932612575,
    "gExpAllMeasure": 1453003,
    "readout": 1045750
   },
   "round_ns": 1175,
   "paper_hours": 5.407087675,
-  "hours": 580.7223398361547,
-  "gap_mapped": 107.40020779044511,
-  "gap_fixed": 115.08208539427201,
-  "la_seconds": 4.087855401813397
+  "hours": 398.9779367142042,
+  "gap_mapped": 73.78795401430294,
+  "gap_fixed": 79.06569083656923,
+  "la_seconds": 2.796377067028708
  },
  "factories_1": {
   "name": "factories_1",
@@ -877,28 +890,28 @@
    "pauli_frame_update_ns": 40
   },
   "compile_rc": 0,
-  "compile_s": 1276,
+  "compile_s": 865,
   "log_tail": [
    "C4 group bounds: every group element is provably in bounds",
-   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep\\factories_1\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
+   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\factories_1\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
    "System artifact contains unbindable table reads: T, Tbar, synthAnc, synthBits"
   ],
-  "runtime_ns": 2513161883845419,
-  "days": 29.087521803766425,
+  "runtime_ns": 2045065841721807,
+  "days": 23.66974353844684,
   "calls_ns": {
-   "gePrepareRunways": 6847521933802,
+   "gePrepareRunways": 6826944415728,
    "hadamards": 12071167,
-   "gModExpIdealLoaded": 2489896113009672,
-   "gIdealIQFT": 16418234331985,
+   "gModExpIdealLoaded": 2021820950123544,
+   "gIdealIQFT": 16417932612575,
    "gExpAllMeasure": 1453003,
    "readout": 1045750
   },
   "round_ns": 1175,
   "paper_hours": 5.407087675,
-  "hours": 698.1005232903942,
-  "gap_mapped": 129.10841570372617,
-  "gap_fixed": 138.34298859203173,
-  "la_seconds": 4.914760120110048
+  "hours": 568.0738449227242,
+  "gap_mapped": 105.06096425054255,
+  "gap_fixed": 112.57552576691704,
+  "la_seconds": 3.9908351692870814
  },
  "factories_14": {
   "name": "factories_14",
@@ -924,28 +937,28 @@
    "pauli_frame_update_ns": 40
   },
   "compile_rc": 0,
-  "compile_s": 567,
+  "compile_s": 725,
   "log_tail": [
    "C4 group bounds: every group element is provably in bounds",
-   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep\\factories_14\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
+   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\factories_14\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
    "System artifact contains unbindable table reads: T, Tbar, synthAnc, synthBits"
   ],
-  "runtime_ns": 2068287318102587,
-  "days": 23.938510626187348,
+  "runtime_ns": 1408696391683647,
+  "days": 16.304356385227397,
   "calls_ns": {
-   "gePrepareRunways": 3207582865818,
+   "gePrepareRunways": 3212800009728,
    "hadamards": 12071167,
-   "gModExpIdealLoaded": 2048661486334824,
-   "gIdealIQFT": 16418234331985,
+   "gModExpIdealLoaded": 1389065644491384,
+   "gIdealIQFT": 16417932612575,
    "gExpAllMeasure": 1453003,
    "readout": 1045750
   },
   "round_ns": 1175,
   "paper_hours": 5.407087675,
-  "hours": 574.5242550284964,
-  "gap_mapped": 106.25391884892943,
-  "gap_fixed": 113.85380730647343,
-  "la_seconds": 4.043815209813397
+  "hours": 391.3045532454575,
+  "gap_mapped": 72.3688197353777,
+  "gap_fixed": 77.54505195110384,
+  "la_seconds": 2.741851115028708
  },
  "frame_10": {
   "name": "frame_10",
@@ -971,28 +984,28 @@
    "pauli_frame_update_ns": 10
   },
   "compile_rc": 0,
-  "compile_s": 841,
+  "compile_s": 742,
   "log_tail": [
    "C4 group bounds: every group element is provably in bounds",
-   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep\\frame_10\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
+   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\frame_10\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
    "System artifact contains unbindable table reads: T, Tbar, synthAnc, synthBits"
   ],
-  "runtime_ns": 2003546529961913,
-  "days": 23.18919594863325,
+  "runtime_ns": 1343955998703453,
+  "days": 15.555046281289965,
   "calls_ns": {
-   "gePrepareRunways": 3207571779738,
+   "gePrepareRunways": 3212788923648,
    "hadamards": 12071107,
-   "gModExpIdealLoaded": 1983924065703720,
-   "gIdealIQFT": 16414877908585,
+   "gModExpIdealLoaded": 1324328619020760,
+   "gIdealIQFT": 16414576189175,
    "gExpAllMeasure": 1453003,
    "readout": 1045750
   },
   "round_ns": 1175,
   "paper_hours": 5.407087675,
-  "hours": 556.540702767198,
-  "gap_mapped": 102.92799677364175,
-  "gap_fixed": 110.28999624728289,
-  "la_seconds": 3.9160312064832534
+  "hours": 373.3211107509592,
+  "gap_mapped": 69.0429179606301,
+  "gap_fixed": 73.98126264446421,
+  "la_seconds": 2.6140678916985647
  },
  "frame_400": {
   "name": "frame_400",
@@ -1018,28 +1031,28 @@
    "pauli_frame_update_ns": 400
   },
   "compile_rc": 0,
-  "compile_s": 1008,
+  "compile_s": 882,
   "log_tail": [
    "C4 group bounds: every group element is provably in bounds",
-   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep\\frame_400\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
+   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\frame_400\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
    "System artifact contains unbindable table reads: T, Tbar, synthAnc, synthBits"
   ],
-  "runtime_ns": 2845174925634623,
-  "days": 32.93026534299332,
+  "runtime_ns": 2185579257288147,
+  "days": 25.29605621861281,
   "calls_ns": {
-   "gePrepareRunways": 3207715900554,
+   "gePrepareRunways": 3212933042688,
    "hadamards": 12108223,
-   "gModExpIdealLoaded": 2825503274607408,
-   "gIdealIQFT": 16463920519285,
+   "gModExpIdealLoaded": 2165902690838208,
+   "gIdealIQFT": 16463618799875,
    "gExpAllMeasure": 1453003,
    "readout": 1045750
   },
   "round_ns": 1175,
   "paper_hours": 5.407087675,
-  "hours": 790.3263682318398,
-  "gap_mapped": 146.16488870449837,
-  "gap_fixed": 156.61943817050815,
-  "la_seconds": 5.57720892077512
+  "hours": 607.1053492467075,
+  "gap_mapped": 112.2795459843746,
+  "gap_fixed": 120.3104217844301,
+  "la_seconds": 4.275235465990431
  },
  "gates_x0.5": {
   "name": "gates_x0.5",
@@ -1065,28 +1078,28 @@
    "pauli_frame_update_ns": 40
   },
   "compile_rc": 0,
-  "compile_s": 907,
+  "compile_s": 734,
   "log_tail": [
    "C4 group bounds: every group element is provably in bounds",
-   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep\\gates_x0.5\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
+   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\gates_x0.5\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
    "System artifact contains unbindable table reads: T, Tbar, synthAnc, synthBits"
   ],
-  "runtime_ns": 1695794568735486,
-  "days": 19.627251952957014,
+  "runtime_ns": 1084463282888272,
+  "days": 12.551658366762407,
   "calls_ns": {
-   "gePrepareRunways": 2883327123420,
+   "gePrepareRunways": 2889035188176,
    "hadamards": 8067013,
-   "gModExpIdealLoaded": 1680495688841448,
-   "gIdealIQFT": 12415542808793,
+   "gModExpIdealLoaded": 1069158996648888,
+   "gIdealIQFT": 12415241089383,
    "gExpAllMeasure": 1101799,
    "readout": 792973
   },
   "round_ns": 637,
   "paper_hours": 4.2975266969999995,
-  "hours": 471.0540468709683,
-  "gap_mapped": 109.61049926689225,
-  "gap_fixed": 93.34905569952241,
-  "la_seconds": 3.317099516875598
+  "hours": 301.2398008022978,
+  "gap_mapped": 70.09608596790942,
+  "gap_fixed": 59.69686733571258,
+  "la_seconds": 2.110393269555024
  },
  "gates_x2": {
   "name": "gates_x2",
@@ -1112,28 +1125,28 @@
    "pauli_frame_update_ns": 40
   },
   "compile_rc": 0,
-  "compile_s": 1013,
+  "compile_s": 740,
   "log_tail": [
    "C4 group bounds: every group element is provably in bounds",
-   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep\\gates_x2\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
+   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\gates_x2\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
    "System artifact contains unbindable table reads: T, Tbar, synthAnc, synthBits"
   ],
-  "runtime_ns": 2871769064851457,
-  "days": 33.238067880225195,
+  "runtime_ns": 2063236295950609,
+  "days": 23.88004972165057,
   "calls_ns": {
-   "gePrepareRunways": 4234288335716,
+   "gePrepareRunways": 4225165024758,
    "hadamards": 20076334,
-   "gModExpIdealLoaded": 2843116627660800,
-   "gIdealIQFT": 24418125071910,
+   "gModExpIdealLoaded": 2034593283790320,
+   "gIdealIQFT": 24417823352500,
    "gExpAllMeasure": 2155382,
    "readout": 1551275
   },
   "round_ns": 2250,
   "paper_hours": 7.624147249999999,
-  "hours": 797.7136291254047,
-  "gap_mapped": 104.62988226327933,
-  "gap_fixed": 158.08337597807187,
-  "la_seconds": 5.611975594258373
+  "hours": 573.1211933196137,
+  "gap_mapped": 75.17184211252133,
+  "gap_fixed": 113.57576174783239,
+  "la_seconds": 4.01604624368421
  },
  "joint_x2": {
   "name": "joint_x2",
@@ -1164,28 +1177,28 @@
    "pauli_frame_update_ns": 80
   },
   "compile_rc": 0,
-  "compile_s": 595,
+  "compile_s": 763,
   "log_tail": [
    "C4 group bounds: every group element is provably in bounds",
-   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep\\joint_x2\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
+   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\joint_x2\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
    "System artifact contains unbindable table reads: T, Tbar, synthAnc, synthBits"
   ],
-  "runtime_ns": 3557180763062024,
-  "days": 41.17107364655121,
+  "runtime_ns": 2611611556122952,
+  "days": 30.22698560327491,
   "calls_ns": {
-   "gePrepareRunways": 6418533901626,
+   "gePrepareRunways": 6422227627710,
    "hadamards": 12230182,
-   "gModExpIdealLoaded": 3517925745597816,
-   "gIdealIQFT": 32836468663970,
+   "gModExpIdealLoaded": 2572353448371480,
+   "gIdealIQFT": 32835865225150,
    "gExpAllMeasure": 1537350,
    "readout": 1131000
   },
   "round_ns": 2350,
   "paper_hours": 10.81417535,
-  "hours": 988.1057675172289,
-  "gap_mapped": 91.37134691617784,
-  "gap_fixed": 195.81349728697114,
-  "la_seconds": 6.943968894779904
+  "hours": 725.4476544785978,
+  "gap_mapped": 67.08303046691377,
+  "gap_fixed": 143.7623855581914,
+  "la_seconds": 5.077521137057416
  },
  "magic_13500": {
   "name": "magic_13500",
@@ -1211,28 +1224,28 @@
    "pauli_frame_update_ns": 40
   },
   "compile_rc": 0,
-  "compile_s": 760,
+  "compile_s": 738,
   "log_tail": [
    "C4 group bounds: every group element is provably in bounds",
-   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep\\magic_13500\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
+   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\magic_13500\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
    "System artifact contains unbindable table reads: T, Tbar, synthAnc, synthBits"
   ],
-  "runtime_ns": 1884096531093503,
-  "days": 21.80667281358221,
+  "runtime_ns": 1278614336558147,
+  "days": 14.798777043497072,
   "calls_ns": {
-   "gePrepareRunways": 2302242596250,
+   "gePrepareRunways": 2294554670528,
    "hadamards": 12071167,
-   "gModExpIdealLoaded": 1868487234812808,
-   "gIdealIQFT": 13307039114485,
+   "gModExpIdealLoaded": 1263013029922584,
+   "gIdealIQFT": 13306737395075,
    "gExpAllMeasure": 1453003,
    "readout": 1045750
   },
   "round_ns": 1175,
   "paper_hours": 5.407087675,
-  "hours": 523.360147525973,
-  "gap_mapped": 96.79150385257496,
-  "gap_fixed": 103.71458622813783,
-  "la_seconds": 3.6881725701770334
+  "hours": 355.1706490439297,
+  "gap_mapped": 65.68612724481663,
+  "gap_fixed": 70.38437504289,
+  "la_seconds": 2.493038178665072
  },
  "magic_270000": {
   "name": "magic_270000",
@@ -1258,28 +1271,28 @@
    "pauli_frame_update_ns": 40
   },
   "compile_rc": 0,
-  "compile_s": 617,
+  "compile_s": 671,
   "log_tail": [
    "C4 group bounds: every group element is provably in bounds",
-   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep\\magic_270000\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
+   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\magic_270000\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
    "System artifact contains unbindable table reads: T, Tbar, synthAnc, synthBits"
   ],
-  "runtime_ns": 2442737502685651,
-  "days": 28.272424799602444,
+  "runtime_ns": 1637947564422487,
+  "days": 18.95772644007508,
   "calls_ns": {
-   "gePrepareRunways": 5601282667034,
+   "gePrepareRunways": 5606512192768,
    "hadamards": 12071167,
-   "gModExpIdealLoaded": 2417261087541672,
-   "gIdealIQFT": 19875117906985,
+   "gModExpIdealLoaded": 1612466221472184,
+   "gIdealIQFT": 19874816187575,
    "gExpAllMeasure": 1453003,
    "readout": 1045750
   },
   "round_ns": 1175,
   "paper_hours": 5.407087675,
-  "hours": 678.5381951904586,
-  "gap_mapped": 125.49051096909737,
-  "gap_fixed": 134.4663106024391,
-  "la_seconds": 4.77138717991866
+  "hours": 454.9854345618019,
+  "gap_mapped": 84.1461174497789,
+  "gap_fixed": 90.1647294095218,
+  "la_seconds": 3.1828174030669856
  },
  "magic_67500": {
   "name": "magic_67500",
@@ -1305,28 +1318,28 @@
    "pauli_frame_update_ns": 40
   },
   "compile_rc": 0,
-  "compile_s": 636,
+  "compile_s": 674,
   "log_tail": [
    "C4 group bounds: every group element is provably in bounds",
-   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep\\magic_67500\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
+   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\magic_67500\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
    "System artifact contains unbindable table reads: T, Tbar, synthAnc, synthBits"
   ],
-  "runtime_ns": 1916748637275503,
-  "days": 22.18459070920721,
+  "runtime_ns": 1311266442740147,
+  "days": 15.176694939122072,
   "calls_ns": {
-   "gePrepareRunways": 2302242596250,
+   "gePrepareRunways": 2294554670528,
    "hadamards": 12071167,
-   "gModExpIdealLoaded": 1899756587564808,
-   "gIdealIQFT": 14689792544485,
+   "gModExpIdealLoaded": 1294282382674584,
+   "gIdealIQFT": 14689490825075,
    "gExpAllMeasure": 1453003,
    "readout": 1045750
   },
   "round_ns": 1175,
   "paper_hours": 5.407087675,
-  "hours": 532.430177020973,
-  "gap_mapped": 98.46893725853504,
-  "gap_fixed": 105.51199927266897,
-  "la_seconds": 3.7498945701770334
+  "hours": 364.2406785389297,
+  "gap_mapped": 67.36356065077672,
+  "gap_fixed": 72.18178808742115,
+  "la_seconds": 2.554760178665072
  },
  "optimistic": {
   "name": "optimistic",
@@ -1356,28 +1369,28 @@
    "pauli_frame_update_ns": 10
   },
   "compile_rc": 0,
-  "compile_s": 421,
+  "compile_s": 571,
   "log_tail": [
    "C4 group bounds: every group element is provably in bounds",
-   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep\\optimistic\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
+   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\optimistic\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
    "System artifact contains unbindable table reads: T, Tbar, synthAnc, synthBits"
   ],
-  "runtime_ns": 1389108719967055,
-  "days": 16.077647221840916,
+  "runtime_ns": 787094606491717,
+  "days": 9.109891278839317,
   "calls_ns": {
-   "gePrepareRunways": 2296946908270,
-   "hadamards": 2539139,
-   "gModExpIdealLoaded": 1376947993298904,
-   "gIdealIQFT": 9863776579114,
-   "gExpAllMeasure": 375043,
-   "readout": 266575
+   "gePrepareRunways": 2289313820416,
+   "hadamards": 3280999,
+   "gModExpIdealLoaded": 774941633184672,
+   "gIdealIQFT": 9863655891350,
+   "gExpAllMeasure": 175195,
+   "readout": 139075
   },
   "round_ns": 1175,
   "paper_hours": 2.721676675,
-  "hours": 385.86353332418196,
-  "gap_mapped": 141.77420002476305,
-  "gap_fixed": 76.46680185418346,
-  "la_seconds": 2.7179323063205745
+  "hours": 218.6373906921436,
+  "gap_mapped": 80.33187509024877,
+  "gap_fixed": 43.32749946060813,
+  "la_seconds": 1.529643029799043
  },
  "paper_literal": {
   "name": "paper_literal",
@@ -1405,28 +1418,28 @@
    "pauli_frame_update_ns": 40
   },
   "compile_rc": 0,
-  "compile_s": 577,
+  "compile_s": 678,
   "log_tail": [
    "C4 group bounds: every group element is provably in bounds",
-   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep\\paper_literal\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
+   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\paper_literal\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
    "System artifact contains unbindable table reads: T, Tbar, synthAnc, synthBits"
   ],
-  "runtime_ns": 1771618451083766,
-  "days": 20.504843183839885,
+  "runtime_ns": 1118177190291216,
+  "days": 12.941865628370556,
   "calls_ns": {
-   "gePrepareRunways": 3157744619720,
+   "gePrepareRunways": 3163015127846,
    "hadamards": 9832535,
-   "gModExpIdealLoaded": 1755444971876304,
-   "gIdealIQFT": 13015723170459,
+   "gModExpIdealLoaded": 1101998561263392,
+   "gIdealIQFT": 13015602482695,
    "gExpAllMeasure": 921483,
    "readout": 663225
   },
   "round_ns": 1000,
   "paper_hours": 5.046170999999999,
-  "hours": 492.1162364121572,
-  "gap_mapped": 97.52270313712263,
-  "gap_fixed": 97.52296210727886,
-  "la_seconds": 3.4650405274928233
+  "hours": 310.6047750808933,
+  "gap_mapped": 61.55256630837388,
+  "gap_fixed": 61.55272976034148,
+  "la_seconds": 2.1752146818564593
  },
  "pargates_125000": {
   "name": "pargates_125000",
@@ -1452,28 +1465,28 @@
    "pauli_frame_update_ns": 40
   },
   "compile_rc": 0,
-  "compile_s": 1040,
+  "compile_s": 783,
   "log_tail": [
    "C4 group bounds: every group element is provably in bounds",
-   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep\\pargates_125000\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
+   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\pargates_125000\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
    "System artifact contains unbindable table reads: T, Tbar, synthAnc, synthBits"
   ],
-  "runtime_ns": 2513591317568022,
-  "days": 29.092492101481735,
+  "runtime_ns": 2045492070088416,
+  "days": 23.674676737134444,
   "calls_ns": {
-   "gePrepareRunways": 6847524514390,
+   "gePrepareRunways": 6826946905218,
    "hadamards": 13073435,
-   "gModExpIdealLoaded": 2490325542927840,
-   "gIdealIQFT": 16418234331985,
+   "gModExpIdealLoaded": 2022247174776816,
+   "gIdealIQFT": 16417932612575,
    "gExpAllMeasure": 1583207,
    "readout": 1137125
   },
   "round_ns": 1175,
   "paper_hours": 5.407087675,
-  "hours": 698.2198104355616,
-  "gap_mapped": 129.13047695968083,
-  "gap_fixed": 138.36662779528757,
-  "la_seconds": 4.915607763923445
+  "hours": 568.1922416912266,
+  "gap_mapped": 105.08286083806227,
+  "gap_fixed": 112.59898852370894,
+  "la_seconds": 3.9916764862870813
  },
  "pargates_500000": {
   "name": "pargates_500000",
@@ -1499,28 +1512,28 @@
    "pauli_frame_update_ns": 40
   },
   "compile_rc": 0,
-  "compile_s": 1043,
+  "compile_s": 735,
   "log_tail": [
    "C4 group bounds: every group element is provably in bounds",
-   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep\\pargates_500000\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
+   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\pargates_500000\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
    "System artifact contains unbindable table reads: T, Tbar, synthAnc, synthBits"
   ],
-  "runtime_ns": 2068287318102587,
-  "days": 23.938510626187348,
+  "runtime_ns": 1603344155893887,
+  "days": 18.55722402654962,
   "calls_ns": {
-   "gePrepareRunways": 3207582865818,
+   "gePrepareRunways": 3212800009728,
    "hadamards": 12071167,
-   "gModExpIdealLoaded": 2048661486334824,
-   "gIdealIQFT": 16418234331985,
+   "gModExpIdealLoaded": 1583713408701624,
+   "gIdealIQFT": 16417932612575,
    "gExpAllMeasure": 1453003,
    "readout": 1045750
   },
   "round_ns": 1175,
   "paper_hours": 5.407087675,
-  "hours": 574.5242550284964,
-  "gap_mapped": 106.25391884892943,
-  "gap_fixed": 113.85380730647343,
-  "la_seconds": 4.043815209813397
+  "hours": 445.37337663719086,
+  "gap_mapped": 82.36843998228508,
+  "gap_fixed": 88.25990227439407,
+  "la_seconds": 3.126062755028708
  },
  "pargates_x0.001": {
   "name": "pargates_x0.001",
@@ -1546,9 +1559,10 @@
    "pauli_frame_update_ns": 40
   },
   "compile_rc": 1,
-  "compile_s": 75,
+  "compile_s": 179,
   "log_tail": [
    "[sysc] C2: 1456 helper checks, 115 merges, 0 representative alternatives, 2 dispatched merges                   (2 parametric), 0 unverified, 1 side conditions",
+   "[sysc] C2 families: 13 instances of emitted family merges",
    "staged compilation refused: one operation demands 87360 of max_parallel_gates, above the machine's 10365"
   ],
   "round_ns": 1175
@@ -1577,28 +1591,28 @@
    "pauli_frame_update_ns": 40
   },
   "compile_rc": 0,
-  "compile_s": 1056,
+  "compile_s": 817,
   "log_tail": [
    "C4 group bounds: every group element is provably in bounds",
-   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep\\pargates_x0.02\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
+   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\pargates_x0.02\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
    "System artifact contains unbindable table reads: T, Tbar, synthAnc, synthBits"
   ],
-  "runtime_ns": 2513161883845419,
-  "days": 29.087521803766425,
+  "runtime_ns": 2045065841721807,
+  "days": 23.66974353844684,
   "calls_ns": {
-   "gePrepareRunways": 6847521933802,
+   "gePrepareRunways": 6826944415728,
    "hadamards": 12071167,
-   "gModExpIdealLoaded": 2489896113009672,
-   "gIdealIQFT": 16418234331985,
+   "gModExpIdealLoaded": 2021820950123544,
+   "gIdealIQFT": 16417932612575,
    "gExpAllMeasure": 1453003,
    "readout": 1045750
   },
   "round_ns": 1175,
   "paper_hours": 5.407087675,
-  "hours": 698.1005232903942,
-  "gap_mapped": 129.10841570372617,
-  "gap_fixed": 138.34298859203173,
-  "la_seconds": 4.914760120110048
+  "hours": 568.0738449227242,
+  "gap_mapped": 105.06096425054255,
+  "gap_fixed": 112.57552576691704,
+  "la_seconds": 3.9908351692870814
  },
  "pargates_x0.1": {
   "name": "pargates_x0.1",
@@ -1624,28 +1638,28 @@
    "pauli_frame_update_ns": 40
   },
   "compile_rc": 0,
-  "compile_s": 1016,
+  "compile_s": 925,
   "log_tail": [
    "C4 group bounds: every group element is provably in bounds",
-   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep\\pargates_x0.1\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
+   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\pargates_x0.1\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
    "System artifact contains unbindable table reads: T, Tbar, synthAnc, synthBits"
   ],
-  "runtime_ns": 2068287318102587,
-  "days": 23.938510626187348,
+  "runtime_ns": 1408696391683647,
+  "days": 16.304356385227397,
   "calls_ns": {
-   "gePrepareRunways": 3207582865818,
+   "gePrepareRunways": 3212800009728,
    "hadamards": 12071167,
-   "gModExpIdealLoaded": 2048661486334824,
-   "gIdealIQFT": 16418234331985,
+   "gModExpIdealLoaded": 1389065644491384,
+   "gIdealIQFT": 16417932612575,
    "gExpAllMeasure": 1453003,
    "readout": 1045750
   },
   "round_ns": 1175,
   "paper_hours": 5.407087675,
-  "hours": 574.5242550284964,
-  "gap_mapped": 106.25391884892943,
-  "gap_fixed": 113.85380730647343,
-  "la_seconds": 4.043815209813397
+  "hours": 391.3045532454575,
+  "gap_mapped": 72.3688197353777,
+  "gap_fixed": 77.54505195110384,
+  "la_seconds": 2.741851115028708
  },
  "pessimistic": {
   "name": "pessimistic",
@@ -1674,28 +1688,28 @@
    "pauli_frame_update_ns": 40
   },
   "compile_rc": 0,
-  "compile_s": 576,
+  "compile_s": 845,
   "log_tail": [
    "C4 group bounds: every group element is provably in bounds",
-   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep\\pessimistic\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
+   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\pessimistic\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
    "System artifact contains unbindable table reads: T, Tbar, synthAnc, synthBits"
   ],
-  "runtime_ns": 4117700560121061,
-  "days": 47.65857129769746,
+  "runtime_ns": 3154168919199459,
+  "days": 36.5065847129567,
   "calls_ns": {
-   "gePrepareRunways": 7125568449238,
-   "hadamards": 6003426,
-   "gModExpIdealLoaded": 4067107417291008,
-   "gIdealIQFT": 43467565217651,
-   "gExpAllMeasure": 1851066,
-   "readout": 1308632
+   "gePrepareRunways": 7129681292874,
+   "hadamards": 4925406,
+   "gModExpIdealLoaded": 3103574017120656,
+   "gIdealIQFT": 43465214614565,
+   "gExpAllMeasure": 685286,
+   "readout": 560632
   },
   "round_ns": 2075,
   "paper_hours": 34.117340575,
-  "hours": 1143.8057111447392,
-  "gap_mapped": 33.52564097516089,
-  "gap_fixed": 226.66864608920247,
-  "la_seconds": 8.027988490870813
+  "hours": 876.1580331109608,
+  "gap_mapped": 25.680724767656095,
+  "gap_fixed": 173.62874934999272,
+  "la_seconds": 6.126087642555024
  },
  "route10_bw_x10": {
   "name": "route10_bw_x10",
@@ -1722,28 +1736,28 @@
    "pauli_frame_update_ns": 40
   },
   "compile_rc": 0,
-  "compile_s": 883,
+  "compile_s": 970,
   "log_tail": [
    "C4 group bounds: every group element is provably in bounds",
-   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep\\route10_bw_x10\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
+   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\route10_bw_x10\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
    "System artifact contains unbindable table reads: T, Tbar, synthAnc, synthBits"
   ],
-  "runtime_ns": 1956563859684911,
-  "days": 22.645415042649432,
+  "runtime_ns": 1306192257461309,
+  "days": 15.117965942839225,
   "calls_ns": {
-   "gePrepareRunways": 3055185210520,
+   "gePrepareRunways": 3060402416808,
    "hadamards": 10893109,
-   "gModExpIdealLoaded": 1938111668751888,
-   "gIdealIQFT": 15396992540995,
+   "gModExpIdealLoaded": 1287735151041408,
+   "gIdealIQFT": 15396690821585,
    "gExpAllMeasure": 1330649,
    "readout": 957710
   },
   "round_ns": 1085,
   "paper_hours": 5.2214733849999995,
-  "hours": 543.4899610235864,
-  "gap_mapped": 104.08747128442683,
-  "gap_fixed": 107.70372313056302,
-  "la_seconds": 3.8256029591483256
+  "hours": 362.8311826281414,
+  "gap_mapped": 69.48827579404418,
+  "gap_fixed": 71.90246745922906,
+  "la_seconds": 2.54183671862201
  },
  "route_1": {
   "name": "route_1",
@@ -1769,9 +1783,10 @@
    "pauli_frame_update_ns": 40
   },
   "compile_rc": 1,
-  "compile_s": 327,
+  "compile_s": 284,
   "log_tail": [
    "[sysc] C2: 1456 helper checks, 115 merges, 0 representative alternatives, 2 dispatched merges                   (2 parametric), 0 unverified, 1 side conditions",
+   "[sysc] C2 families: 13 instances of emitted family merges",
    "staged compilation refused: C6: qubit_routing_bandwidth load 3644000 at t=203320 exceeds the machine's 2834944"
   ],
   "round_ns": 1076
@@ -1800,28 +1815,28 @@
    "pauli_frame_update_ns": 40
   },
   "compile_rc": 0,
-  "compile_s": 1276,
+  "compile_s": 962,
   "log_tail": [
    "C4 group bounds: every group element is provably in bounds",
-   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep\\route_10\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
+   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\route_10\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
    "System artifact contains unbindable table reads: T, Tbar, synthAnc, synthBits"
   ],
-  "runtime_ns": 3542672711357389,
-  "days": 41.00315638145126,
+  "runtime_ns": 3133219151991833,
+  "days": 36.26411055546103,
   "calls_ns": {
-   "gePrepareRunways": 3498845720864,
+   "gePrepareRunways": 3492120480542,
    "hadamards": 114011649,
-   "gModExpIdealLoaded": 3523776737203776,
-   "gIdealIQFT": 15396992540995,
+   "gModExpIdealLoaded": 3114330204797952,
+   "gIdealIQFT": 15396690821585,
    "gExpAllMeasure": 12843105,
    "readout": 9036960
   },
   "round_ns": 1085,
   "paper_hours": 5.2214733849999995,
-  "hours": 984.0757531548303,
-  "gap_mapped": 188.46706295235293,
-  "gap_fixed": 195.01486698608667,
-  "la_seconds": 6.955518059444976
+  "hours": 870.3386533310647,
+  "gap_mapped": 166.68449480779358,
+  "gap_fixed": 172.47551945881847,
+  "la_seconds": 6.147319083483254
  },
  "route_1000": {
   "name": "route_1000",
@@ -1847,28 +1862,28 @@
    "pauli_frame_update_ns": 40
   },
   "compile_rc": 0,
-  "compile_s": 829,
+  "compile_s": 968,
   "log_tail": [
    "C4 group bounds: every group element is provably in bounds",
-   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep\\route_1000\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
+   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\route_1000\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
    "System artifact contains unbindable table reads: T, Tbar, synthAnc, synthBits"
   ],
-  "runtime_ns": 2998993873424087,
-  "days": 34.71057723870471,
+  "runtime_ns": 2139255728904254,
+  "days": 24.759904269725162,
   "calls_ns": {
-   "gePrepareRunways": 5543207787164,
-   "hadamards": 3415775,
-   "gModExpIdealLoaded": 2966819723432856,
-   "gIdealIQFT": 26630936892160,
-   "gExpAllMeasure": 1111067,
-   "readout": 785025
+   "gePrepareRunways": 5534560031788,
+   "hadamards": 2801091,
+   "gModExpIdealLoaded": 2107090530150336,
+   "gIdealIQFT": 26630635172750,
+   "gExpAllMeasure": 411599,
+   "readout": 336650
   },
   "round_ns": 2075,
   "paper_hours": 7.263230575,
-  "hours": 833.053853728913,
-  "gap_mapped": 114.6946727254233,
-  "gap_fixed": 165.08676893660893,
-  "la_seconds": 5.856150858703349
+  "hours": 594.2377024734039,
+  "gap_mapped": 81.81451715422155,
+  "gap_fixed": 117.76043270495633,
+  "la_seconds": 4.159147224229665
  },
  "route_30": {
   "name": "route_30",
@@ -1894,28 +1909,28 @@
    "pauli_frame_update_ns": 40
   },
   "compile_rc": 0,
-  "compile_s": 1255,
+  "compile_s": 975,
   "log_tail": [
    "C4 group bounds: every group element is provably in bounds",
-   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep\\route_30\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
+   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\route_30\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
    "System artifact contains unbindable table reads: T, Tbar, synthAnc, synthBits"
   ],
-  "runtime_ns": 2387163606206383,
-  "days": 27.62920840516647,
+  "runtime_ns": 1734674939457691,
+  "days": 20.077256243723276,
   "calls_ns": {
-   "gePrepareRunways": 3095697505232,
+   "gePrepareRunways": 3100915287838,
    "hadamards": 37027141,
-   "gModExpIdealLoaded": 2368443929088768,
-   "gIdealIQFT": 15623935161215,
+   "gModExpIdealLoaded": 1715950346276880,
+   "gIdealIQFT": 15623633441805,
    "gExpAllMeasure": 4348157,
    "readout": 3075830
   },
   "round_ns": 1105,
   "paper_hours": 5.2627210049999995,
-  "hours": 663.1010017239953,
-  "gap_mapped": 125.99964943875936,
-  "gap_fixed": 131.40711295342723,
-  "la_seconds": 4.675027889148325
+  "hours": 481.85414984935863,
+  "gap_mapped": 91.55988877076311,
+  "gap_fixed": 95.48931841711774,
+  "la_seconds": 3.3870828127751196
  },
  "route_300": {
   "name": "route_300",
@@ -1941,28 +1956,28 @@
    "pauli_frame_update_ns": 40
   },
   "compile_rc": 0,
-  "compile_s": 778,
+  "compile_s": 926,
   "log_tail": [
    "C4 group bounds: every group element is provably in bounds",
-   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep\\route_300\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
+   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\route_300\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
    "System artifact contains unbindable table reads: T, Tbar, synthAnc, synthBits"
   ],
-  "runtime_ns": 2163564062165722,
-  "days": 25.04125071951067,
+  "runtime_ns": 1454837344586598,
+  "days": 16.838395191974513,
   "calls_ns": {
-   "gePrepareRunways": 3543727296834,
+   "gePrepareRunways": 3548466733568,
    "hadamards": 5051959,
-   "gModExpIdealLoaded": 2141332668057120,
-   "gIdealIQFT": 18687660534185,
-   "gExpAllMeasure": 718259,
-   "readout": 507325
+   "gModExpIdealLoaded": 1432601512861872,
+   "gIdealIQFT": 18687358814775,
+   "gExpAllMeasure": 642559,
+   "readout": 481825
   },
   "round_ns": 1375,
   "paper_hours": 5.819563875,
-  "hours": 600.9900172682561,
-  "gap_mapped": 103.27062820807274,
-  "gap_fixed": 119.09854287314691,
-  "la_seconds": 4.226737150143541
+  "hours": 404.1214846073883,
+  "gap_mapped": 69.44188487103568,
+  "gap_fixed": 80.08499072787349,
+  "la_seconds": 2.827785764488038
  },
  "routebw_x0.1": {
   "name": "routebw_x0.1",
@@ -1988,28 +2003,28 @@
    "pauli_frame_update_ns": 40
   },
   "compile_rc": 0,
-  "compile_s": 849,
+  "compile_s": 890,
   "log_tail": [
    "C4 group bounds: every group element is provably in bounds",
-   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep\\routebw_x0.1\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
+   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\routebw_x0.1\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
    "System artifact contains unbindable table reads: T, Tbar, synthAnc, synthBits"
   ],
-  "runtime_ns": 3767767282771765,
-  "days": 43.60841762467321,
+  "runtime_ns": 3358289649013889,
+  "days": 38.86909315988297,
   "calls_ns": {
-   "gePrepareRunways": 3835679398004,
+   "gePrepareRunways": 3828954157682,
    "hadamards": 126344859,
-   "gModExpIdealLoaded": 3747513218823480,
-   "gIdealIQFT": 16418234331985,
+   "gModExpIdealLoaded": 3338042612025336,
+   "gIdealIQFT": 16417932612575,
    "gExpAllMeasure": 14013147,
    "readout": 9860250
   },
   "round_ns": 1175,
   "paper_hours": 5.407087675,
-  "hours": 1046.602022992157,
-  "gap_mapped": 193.5611341815642,
-  "gap_fixed": 207.4057344130823,
-  "la_seconds": 7.3971473834689
+  "hours": 932.8582358371914,
+  "gap_mapped": 172.52508039592524,
+  "gap_fixed": 184.8650616534829,
+  "la_seconds": 6.588900887507178
  },
  "routebw_x0.25": {
   "name": "routebw_x0.25",
@@ -2035,28 +2050,28 @@
    "pauli_frame_update_ns": 40
   },
   "compile_rc": 0,
-  "compile_s": 1039,
+  "compile_s": 724,
   "log_tail": [
    "C4 group bounds: every group element is provably in bounds",
-   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep\\routebw_x0.25\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
+   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\routebw_x0.25\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
    "System artifact contains unbindable table reads: T, Tbar, synthAnc, synthBits"
   ],
-  "runtime_ns": 2599586636978115,
-  "days": 30.087808298357814,
+  "runtime_ns": 2134549477123765,
+  "days": 24.70543376300654,
   "calls_ns": {
-   "gePrepareRunways": 3216269059344,
+   "gePrepareRunways": 3221486778660,
    "hadamards": 47535103,
-   "gModExpIdealLoaded": 2579952076493280,
-   "gIdealIQFT": 16418234331985,
+   "gModExpIdealLoaded": 2114910000639024,
+   "gIdealIQFT": 16417932612575,
    "gExpAllMeasure": 5601363,
    "readout": 3957000
   },
   "round_ns": 1175,
   "paper_hours": 5.407087675,
-  "hours": 722.1073991605875,
-  "gap_mapped": 133.54830595762212,
-  "gap_fixed": 143.1004452101511,
-  "la_seconds": 5.092519929282296
+  "hours": 592.9304103121569,
+  "gap_mapped": 109.65799815926917,
+  "gap_fixed": 117.50136585352723,
+  "la_seconds": 4.1745819331387555
  },
  "routebw_x0.5": {
   "name": "routebw_x0.5",
@@ -2082,28 +2097,28 @@
    "pauli_frame_update_ns": 40
   },
   "compile_rc": 0,
-  "compile_s": 570,
+  "compile_s": 724,
   "log_tail": [
    "C4 group bounds: every group element is provably in bounds",
-   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep\\routebw_x0.5\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
+   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\routebw_x0.5\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
    "System artifact contains unbindable table reads: T, Tbar, synthAnc, synthBits"
   ],
-  "runtime_ns": 2245386969594299,
-  "days": 25.988275111045127,
+  "runtime_ns": 1585764015205203,
+  "days": 18.353750175986146,
   "calls_ns": {
-   "gePrepareRunways": 3210478440872,
+   "gePrepareRunways": 3215695766642,
    "hadamards": 23892479,
-   "gModExpIdealLoaded": 2225758228111320,
-   "gIdealIQFT": 16418234331985,
+   "gModExpIdealLoaded": 1566130358115864,
+   "gIdealIQFT": 16417932612575,
    "gExpAllMeasure": 2815603,
    "readout": 2002000
   },
   "round_ns": 1175,
   "paper_hours": 5.407087675,
-  "hours": 623.718602665083,
-  "gap_mapped": 115.3520416450586,
-  "gap_fixed": 123.60267992126981,
-  "la_seconds": 4.393383209593302
+  "hours": 440.4900042236675,
+  "gap_mapped": 81.46529716177896,
+  "gap_fixed": 87.29216150991152,
+  "la_seconds": 3.091355895028708
  },
  "routebw_x10": {
   "name": "routebw_x10",
@@ -2129,28 +2144,28 @@
    "pauli_frame_update_ns": 40
   },
   "compile_rc": 0,
-  "compile_s": 906,
+  "compile_s": 828,
   "log_tail": [
    "C4 group bounds: every group element is provably in bounds",
-   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep\\routebw_x10\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
+   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\routebw_x10\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
    "System artifact contains unbindable table reads: T, Tbar, synthAnc, synthBits"
   ],
-  "runtime_ns": 1891822725429451,
-  "days": 21.896096359137164,
+  "runtime_ns": 1232125517227073,
+  "days": 14.260712004942974,
   "calls_ns": {
-   "gePrepareRunways": 3204692578084,
-   "hadamards": 1727519,
-   "gModExpIdealLoaded": 1872199795757160,
-   "gIdealIQFT": 16418234331985,
-   "gExpAllMeasure": 605163,
-   "readout": 429500
+   "gePrepareRunways": 3209908348248,
+   "hadamards": 1418663,
+   "gModExpIdealLoaded": 1212497674440912,
+   "gIdealIQFT": 16417932612575,
+   "gExpAllMeasure": 223635,
+   "readout": 183000
   },
   "round_ns": 1175,
   "paper_hours": 5.407087675,
-  "hours": 525.506312619292,
-  "gap_mapped": 97.18842086637554,
-  "gap_fixed": 104.13989301865878,
-  "la_seconds": 3.695500725909091
+  "hours": 342.2570881186314,
+  "gap_mapped": 63.29786174932541,
+  "gap_fixed": 67.82528712908835,
+  "la_seconds": 2.3933268480287078
  },
  "routebw_x2": {
   "name": "routebw_x2",
@@ -2176,27 +2191,27 @@
    "pauli_frame_update_ns": 40
   },
   "compile_rc": 0,
-  "compile_s": 799,
+  "compile_s": 736,
   "log_tail": [
    "C4 group bounds: every group element is provably in bounds",
-   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep\\routebw_x2\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
+   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\routebw_x2\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
    "System artifact contains unbindable table reads: T, Tbar, synthAnc, synthBits"
   ],
-  "runtime_ns": 1979718116658787,
-  "days": 22.91340412799522,
+  "runtime_ns": 1320142876890455,
+  "days": 15.279431445491378,
   "calls_ns": {
-   "gePrepareRunways": 3206135335560,
+   "gePrepareRunways": 3211352965518,
    "hadamards": 6115091,
-   "gModExpIdealLoaded": 1960093739541936,
-   "gIdealIQFT": 16418234331985,
+   "gModExpIdealLoaded": 1300513583863056,
+   "gIdealIQFT": 16417932612575,
    "gExpAllMeasure": 768675,
    "readout": 565500
   },
   "round_ns": 1175,
   "paper_hours": 5.407087675,
-  "hours": 549.9216990718853,
-  "gap_mapped": 101.70386206505988,
-  "gap_fixed": 108.97830441758009,
-  "la_seconds": 3.868992964181818
+  "hours": 366.7063546917931,
+  "gap_mapped": 67.81956882025094,
+  "gap_fixed": 72.67041257129843,
+  "la_seconds": 2.567059832028708
  }
 }
