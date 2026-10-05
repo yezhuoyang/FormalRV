@@ -54,9 +54,11 @@ records what the runs have established so far, so the attribution starts from me
     2026-10-04 addendum), `gidneyCompare` alone charges 74,940 qubits/µs, which is admitted, and the
     full hot run passes line 35792.
   - The change is installed with the merged VM after the CainXu regression run.
-- **GE2021's refusal of the same class is real demand under our schedule.** `pipeline-loops` starts a
-  trip every 7 ns, and each trip runs 1,175 ns surface rounds, so about 168 run at once. That is our
-  scheduling choice, not the paper's.
+- **GE2021's refusal of the same class is a different VM over-count (corrected 2026-10-04).** An
+  earlier reading here called it real demand, and that reading was wrong. formalrv-71 showed that
+  the leaf's member loop is split at trip 1,024 by a quotient in its address. The two regions each
+  charge their flat peak of 168 × 14,570 over their whole horizon, and they double-count at the seam.
+  The real peak is 168 trips. A staircase charge for split regions is being prototyped.
 - **Expected next refusal on the hot counterfactual: gate capacity.** Maintenance alone is
   1,791 blocks × 602 gates = 1,078,182, against 461,136. This is the cost that cold storage removes
   (G-cold).
