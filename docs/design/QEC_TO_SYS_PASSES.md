@@ -2,7 +2,7 @@
 
 Status: design adopted 2026-09-28 (user decisions: new staged compiler beside R2; every
 two-qubit gate routed; core path first, optimizations later as separate passes).
-OCaml: `compiler/lib/sysc_*.ml`, executable `compiler/bin/qec_sys_staged.ml`.
+OCaml: `compiler/lib/qec_to_sys/sysc_*.ml`, executable `compiler/bin/qec_sys_staged.ml`.
 Lean rulebook: `FormalRV/Compile/SysPasses/`.
 Companion documents: [QPPM_TO_QEC_PASSES.md](QPPM_TO_QEC_PASSES.md) (the layer above, same
 method), [SYSTEM_LAYER_DESIGN.md](SYSTEM_LAYER_DESIGN.md) (historical; its opcode table predates
@@ -874,8 +874,8 @@ stabilizer of weight at least 2, so any encoder routes a two-qubit gate on it.
 C2, C4 and C6 each read the program of one stage. A fault introduced by a later pass is outside
 them (F16-F18). The listing checkers read only the final `Sys_ast`, as the printer writes it
 (`Sys_ast.gadget_body_for_export`), with the declared code, the machine and the admitted `.qec`.
-They run after P7 on every compile, and a failure refuses it. Code: `compiler/lib/sysc_listing.ml`,
-`compiler/lib/sysc_prove.ml`.
+They run after P7 on every compile, and a failure refuses it. Code: `compiler/lib/qec_to_sys/sysc_listing.ml`,
+`compiler/lib/qec_to_sys/sysc_prove.ml`.
 
 **L1, templates of the helpers.** Each helper body is flattened to its operations in time order.
 
@@ -990,7 +990,7 @@ route, request or frame update in an authored unit.
 
 C2 validates the gate content of the expanded program (VPC). Three checks carry that to the
 listing. Each compares a pass's output with its input, unit by unit and symbolically, so it holds
-at every parameter point. Code: `compiler/lib/sysc_keep.ml`. A failure refuses the compile.
+at every parameter point. Code: `compiler/lib/qec_to_sys/sysc_keep.ml`. A failure refuses the compile.
 
 | Check | Statement | How |
 |---|---|---|
@@ -1134,7 +1134,7 @@ readers.
 
 ## 7. Status (2026-09-30)
 
-### OCaml (`compiler/lib/sysc_*.ml`, executable `compiler/bin/qec_sys_staged.ml`)
+### OCaml (`compiler/lib/qec_to_sys/sysc_*.ml`, executable `compiler/bin/qec_sys_staged.ml`)
 
 | Stage | Module | State |
 |---|---|---|

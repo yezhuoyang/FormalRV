@@ -25,7 +25,7 @@ the program's `requires`, for the three paper programs.
 ## What "done" looks like
 
 1. **One compiler.** `compiler/_build/default/bin/qec_sys_staged.exe` (the staged chain P1–P7 in
-   `compiler/lib/sysc_*.ml`) produces every `.sysprog`. R2 (`rules2.ml`, `qec_sys.exe`) is retired for
+   `compiler/lib/qec_to_sys/sysc_*.ml`) produces every `.sysprog`. R2 (`rules2.ml`, `qec_sys.exe`) is retired for
    the paper artifacts.
 2. **Each pass formalized.** In Lean each pass has a judgement, a checker function, a
    `checker = true → judgement` theorem and a soundness lemma. The chain composes to the theorem of
@@ -91,7 +91,7 @@ These three gaps set the order below: a checker on the **emitted listing** for e
 
 Item 0 is done. Design doc §4.7 describes the three checkers; §7 has findings F19-F23.
 
-- **L1, L2, L3** (`compiler/lib/sysc_listing.ml`, prover `compiler/lib/sysc_prove.ml`) run on every
+- **L1, L2, L3** (`compiler/lib/qec_to_sys/sysc_listing.ml`, prover `compiler/lib/qec_to_sys/sysc_prove.ml`) run on every
   compile after P7 and refuse it on failure.
   - L1: gate content and lifetime, exclusivity and route discipline of every compiler helper.
   - L2: per unit, the listing's rounds, decoded bits, magic requests and calls are at least the
@@ -112,7 +112,7 @@ Item 0 is done. Design doc §4.7 describes the three checkers; §7 has findings 
 
 Later the same day (design doc §4.8, findings F24-F26; local commits e5f5d31b, 23fe3052, 40f5ceb9):
 
-- **K4, K5, K6** (`compiler/lib/sysc_keep.ml`): P4, P5 and P6 keep each unit's operations, for
+- **K4, K5, K6** (`compiler/lib/qec_to_sys/sysc_keep.ml`): P4, P5 and P6 keep each unit's operations, for
   every parameter point. With C2 on the VPC this carries gate content to the listing: F20 and F21
   are closed, and the mutation controls refuse every planted fault, including the former `--gaps`
   probes. GE2021: all 67 units pass.
