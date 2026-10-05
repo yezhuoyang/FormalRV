@@ -53,6 +53,8 @@ import FormalRV.QParamSpecPPM.Capsules.BuiltinRotationCapsules
 import FormalRV.QParamSpecPPM.Capsules.GenericFrameCapsule
 import FormalRV.QParamSpecPPM.Capsules.GenericQuarterCapsule
 import FormalRV.QParamSpecPPM.Capsules.GenericTCapsule
+import FormalRV.QParamPPM.CczTeleport.Ideal
+import FormalRV.QParamPPM.CczTeleport.Invis
 import FormalRV.QParamSpecPPM.Capsules.TFrameClosure
 import FormalRV.QParamSpecPPM.Capsules.MeasurementCapsule
 import FormalRV.QParamSpecPPM.Capsules.ConditionalCapsule
@@ -177,6 +179,7 @@ import FormalRV.Descent.Passes.LibRowsRead
 import FormalRV.Descent.Passes.P2b
 import FormalRV.Descent.Passes.P2bSlots
 import FormalRV.Descent.Passes.P2bEndpoint
+import FormalRV.Descent.Passes.P2bContract.Check
 
 -- QEC codes, kernel and semantics backing the `.qec` layer.
 import FormalRV.QEC.Circuit.DecodePayload

@@ -1,9 +1,43 @@
 # Toffoli through one `|CCZ>` state: the selection rule `S-CCZ`
 
 Status (2026-10-02): plan. The owner chose this as the first general optimization pass of the
-`.prog` → `.qppm` front end (`docs/design/PROG_TO_QPPM_PASSES.md`). Nothing is implemented yet.
-The plan comes from a read-only study of the tree; importer counts are from a scan of `import`
-lines, and no build was run.
+`.prog` → `.qppm` front end (`docs/design/PROG_TO_QPPM_PASSES.md`). The plan comes from a
+read-only study of the tree; importer counts are from a scan of `import` lines, and no build was
+run.
+
+Status (2026-10-04):
+
+- **Stage 1 (OCaml).** `progc --ccz` on a private copy of the compiler
+  (`compiler/_scratch/ccz-ocaml-20261004`). Without the option all 22 artifacts are
+  line-identical to the stored ones. With it all 22 compile. Per Toffoli, `N_T` goes from 7 to 1
+  and `N_L` drops by 11. The changed count functions:
+  - GE2021: `cuccaroMAJ`, `cuccaroUMA` (68 → 57 and 7 → 1), `unaryQROMSegCoh`, `powerProduct`;
+  - CainXu2026: the same, plus the four `qcla*` levels;
+  - Gidney2025: `gidneyFirst`, `gidneyInterior`, `gidneyLast`, `powerProduct`.
+- **Stage 4 (the exact capsule): proved and installed (2026-10-04 evening, uncommitted)** in
+  `FormalRV/QParamPPM/CczTeleport/`, 9 modules, no `sorry`; the targeted lake build is green.
+  - `Prep`: the preparation `H, H, CCX, H` on clean sites is the `|CCZ⟩` insertion.
+  - `Kraus`: one branch of the template is `CCZ` times the ancillas' readout states. This is
+    `CczAlgebra.ccz_teleport` and `fixups_shift`, carried to padded gates by `WireBridge`
+    (`rv_wireOp`: the bit reversal takes `wireOp` to `pad_u` for every `2 × 2` matrix).
+  - `Block`: the three quarter gadgets of a fix-up multiply to `e^{iπ/4}·CZ`, so the block is `CZ`
+    followed by their junk.
+  - `BranchSteps`, `ControlSteps`: the measurement, frame, block and doubly controlled frame steps
+    on branch sums.
+  - `Capsule.ccz_channel`: on every input clean on the template's records, reset records and
+    gadget resources, the template is `CCZ` on the data followed by `cczJunk`. `cczJunk` acts on
+    the sites, the records and the gadget wires only.
+  - `Invis.invis_cczJunk`: `cczJunk` is invisible to data observables on every input. Each branch
+    has weight 1/512, its ancilla states have norm 8, and there are 64 branches. A record-clearing
+    step before the reset makes this hold for all inputs; on the admitted inputs that step is the
+    identity.
+  - `Ideal.ccz_ideal`: the ideal semantics of P3's seven rotations (`cczRotsSym`) is conjugation by
+    the same `CCZ`.
+- **Next:** stages 2 and 3 (the `cczTel` template in P5 and P6; the ground meaning of
+  `prepare |CCZ>` on three sites, with three resets, in `ToCirc` and `ScopedCalls`). Then the
+  located-noise admission, which today refuses `|CCZ>` (`LocatedAdmit`, `LocatedIdeal`), and the
+  leaf rule (stage 5): a `RotsSound` for a seven-rotation block, from `ccz_channel`,
+  `invis_cczJunk` and `ccz_ideal` through `OCapsule.of_exact_unitary`.
 
 ## 1. What changes
 

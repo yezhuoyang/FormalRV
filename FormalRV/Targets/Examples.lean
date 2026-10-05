@@ -2,6 +2,7 @@ import FormalRV.Examples
 import FormalRV.Examples.Primer.MzArtifactCheckedCompilation
 import FormalRV.Examples.Shor.ArtifactIsTheCompilation
 import FormalRV.Examples.Shor.GroundEndpoint
+import FormalRV.Examples.Shor.SourceContract
 import FormalRV.Examples.DJ.GroundEndpoint
 import FormalRV.Examples.CompilerExport.AllFixtures
 import FormalRV.Examples.SystemResources.All
