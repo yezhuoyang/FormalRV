@@ -92,8 +92,8 @@
  },
  {
   "session": "formalrv-0e",
-  "lane": "VM merge (bounded-table trips, stack, deferral, memo, phases, record-ready; busy windows pending owner review)",
-  "rule": "pending install after the CainXu identity check: do not edit without telling formalrv-0e",
+  "lane": "resource VM: merged install c1c1d401 done; formalrv-71 GE2021 refinements (seam staircase, A1, maintenance routing) to be merged by formalrv-0e",
+  "rule": "coordinate before editing: send VM diffs against the tree file to formalrv-0e",
   "paths": "ftq_vm/ocaml/resource_vm.ml",
   "since": "2026-10-04"
  },
