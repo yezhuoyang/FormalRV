@@ -27,9 +27,14 @@ omission is the paper's gap, a modelling choice of ours is ours.
 >   11,581 of 14,238 decoders (81.3%), classical data 77.0%, parallel gates 74.7%, ancilla bandwidth
 >   69.4%, routing bandwidth **99.70%**.
 > - **Sweep points.** The column "Independent VM" of the table in section 6.2 gives each point's verdict.
->   4 of the 48 points (the baseline included) are VM-admitted, 0 refused, 44 not run yet.
->   Every point walked so far is admitted with a VM bound equal to the compiler's figure. A point marked
->   "not run yet" is compiler-checked only. One VM run takes 1.2 to 2.3 hours and they run one at a time.
+>   5 of the 48 points (the baseline included) are VM-admitted, 1 refused, 42 not run yet.
+>   Every admitted point has a VM bound equal to the compiler's figure. **The VM refused the point
+>   `optimistic`** (classical data load of `cxCascade` 21,094,860 against 20,730,528 bits/µs), which the
+>   compiler had accepted at 9.11 d: that figure is withdrawn until the cause is settled (a real
+>   overload of the schedule, or an over-count of the VM; under triage). A point marked "not run yet" is
+>   compiler-checked only. One VM run takes 1.2 to 2.3 hours and they run one at a time. The sweep is
+>   paused: the remaining points will be walked in the VM's default mode once every gadget carries a
+>   generated contract (section 7, U2).
 > - **What the VM checks.** Physical register bounds, allocation and release identities, exclusive qubit
 >   use, every machine capacity, and the gadget and program budgets, with conservative loop and call
 >   envelopes. It does not check quantum semantics, classical record causality, or that every two-qubit
@@ -376,9 +381,9 @@ is an independent field. "Gap" is compiled ÷ paper-at-this-machine; the last co
 | frame_10 | frame update 10 ns | OK | 1,175 ns | 15.56 d | -4.6% | 2.614 s | 5.41 h | 69 | 74 | not run yet |
 | frame_400 | frame update 400 ns | OK | 1,175 ns | 25.30 d | +55.1% | 4.275 s | 5.41 h | 112 | 120 | not run yet |
 | board_half | parallel gates × 0.5; classical bandwidth × 0.5; ancilla bandwidth × 0.5 | VM rule only: ancilla bandwidth, classical bandwidth, parallel gates | 1,175 ns | 16.30 d | +0.0% | 2.742 s | 5.41 h | 72 | 78 | not run yet |
-| paper_literal | decoder bandwidth 7,280; classical bandwidth × 1.5; measure 375 ns | OK | 1,000 ns | 12.94 d | -20.6% | 2.175 s | 5.05 h | 62 | 62 | not run yet |
+| paper_literal | decoder bandwidth 7,280; classical bandwidth × 1.5; measure 375 ns | OK | 1,000 ns | 12.94 d | -20.6% | 2.175 s | 5.05 h | 62 | 62 | admitted, bound equal; peak 15.53 M qubits |
 | joint_x2 | decoder bandwidth 364; 1q gate 50 ns; 2q gate 100 ns; measure 1,100 ns; reset 500 ns; route 200 ns; decoder latency 20,000 ns; magic latency 270,000 ns; frame update 80 ns | OK | 2,350 ns | 30.23 d | +85.4% | 5.078 s | 10.81 h | 67 | 144 | not run yet |
-| optimistic | decoder bandwidth 7,280; routing bandwidth × 10; decoder latency 1,000 ns; magic latency 13,500 ns; frame update 10 ns | OK | 1,175 ns | 9.11 d | -44.1% | 1.530 s | 2.72 h | 80 | 43 | not run yet |
+| optimistic | decoder bandwidth 7,280; routing bandwidth × 10; decoder latency 1,000 ns; magic latency 13,500 ns; frame update 10 ns | OK | 1,175 ns | 9.11 d | -44.1% | 1.530 s | 2.72 h | 80 | 43 | **refused**: GADGET_PROFILE_NOT_ADMITTED |
 | pessimistic | decoder bandwidth 364; route 1,000 ns; decoder latency 100,000 ns; magic latency 270,000 ns | OK | 2,075 ns | 36.51 d | +123.9% | 6.126 s | 34.12 h | 26 | 174 | not run yet |
 | all_caps_x0.1 | parallel gates × 0.1; decoders 1,424; classical bandwidth × 0.1; routing bandwidth × 0.1; ancilla bandwidth × 0.1 | **NO**: ancilla bandwidth, classical bandwidth, decoders, parallel gates | 1,175 ns | 39.19 d (active schedule only) | +140.4% | 6.643 s | 5.41 h | n/a | n/a | not run yet |
 | ancbw_x0.02 | ancilla bandwidth × 0.02 | **NO**: ancilla bandwidth | 1,175 ns | 16.30 d (active schedule only) | +0.0% | 2.742 s | 5.41 h | n/a | n/a | not run yet |
@@ -680,7 +685,7 @@ measured; it needs new explicit syntax), the serial frame updates (T20, 0.168 s)
 | # | Item | Why it matters |
 |---|---|---|
 | U1 | **VM admission holds in one mode and for the points walked.** The installed listing is `RESOURCE_VALIDATED` by the independent VM (1679a493) with `FORMALRV_VM_ACTUAL_SERVICES=1`; the VM's runtime bound equals the compiler's 1,408,696,391,683,647 ns. In its default mode (declared contracts charged) the VM refuses at `relocMajChain`'s contract envelope. The VM has no route-before-gate rule. Sweep points are admitted one by one (section 6.2, last column). The listing before the scheduler passes was never admitted | the runtime and the service peaks of the installed schedule are confirmed by a second implementation; the declared contracts are not, and a point marked "not run yet" rests on the compiler's checks, where 2,488 trip pairs (in 23 loops) are unverified by the trip check |
-| U2 | **Peak qubits are known from the VM only.** The VM's upper bound for the installed listing is 16,096,437 qubits of 22,325,184 (data register 6,920,397). The compiler does not check it: 61 gadget contracts and the program contract declare 10¹² qubits and 10¹⁸ ns, the `.qec` has no `witness` line, and the log's "within … the live-ancilla budget" is vacuous here | a smaller board can be tested only by a VM run (hours), not at compile time; the declared qubit contracts carry no information |
+| U2 | **61 of the 66 gadget contracts in the installed listing are authored placeholders** (10¹² qubits, 10¹⁸ ns, every service equal to the machine; input `gadgets.sysspec`), and all specs sit in the folder's header file, not beside their gadgets. Owner decision 2026-10-05: every gadget carries a compiler-generated, tight contract in its own `<gadget>.spec.sysprog`, the machine is a separate input file, each sensitivity point has its own folder, and the VM checks the printed contracts in default mode. In work. **Peak qubits are known from the VM only.** The VM's upper bound for the installed listing is 16,096,437 qubits of 22,325,184 (data register 6,920,397). The compiler does not check it: 61 gadget contracts and the program contract declare 10¹² qubits and 10¹⁸ ns, the `.qec` has no `witness` line, and the log's "within … the live-ancilla budget" is vacuous here | a smaller board can be tested only by a VM run (hours), not at compile time; the declared qubit contracts carry no information |
 | U3 | **Active rounds are routed in the installed listing; the owner decided on 2026-10-04 that rounds inside a patch are not.** The installed listing charges each active round 100 ns and 14,570 qubits/µs of routing; idle maintenance declares none (and the VM now refuses a maintenance contract whose routing field it cannot charge). The opt-in pass `local-rounds` implements the decision for codes whose block is one planar patch: a round is 1,075 ns and the program 13.60 d. That figure is compiler-checked only: the pass is in review and its listing has not been walked by the VM | the installed 16.30 d is the pessimistic side of this choice; the route-latency and routing-bandwidth rows of section 6.2 will move when the pass is installed |
 | U4 | **Maintenance is a reservation, not a schedule** (`idle_extracts: 0`, `--maintenance background`). C6 does not deduct it from the capacities, and the two scheduler passes size their overlap against the same capacities | the VM adds the reservation to every service when it walks a listing; the peaks it reports for the installed listing (status block) include it. For a point the VM has not walked, the peaks are unconfirmed |
 | U5 | **Flat routing.** Every route takes 100 ns whatever its size or distance | distance and congestion are not modelled |

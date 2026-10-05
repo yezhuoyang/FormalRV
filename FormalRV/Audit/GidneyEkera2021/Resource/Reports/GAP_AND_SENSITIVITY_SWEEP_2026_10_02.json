@@ -1446,7 +1446,13 @@
   "gap_mapped": 80.33187509024877,
   "gap_fixed": 43.32749946060813,
   "la_seconds": 1.529643029799043,
-  "vm": null
+  "vm": {
+   "status": "ERROR",
+   "code": "GADGET_PROFILE_NOT_ADMITTED",
+   "runtime_upper_bound_ns": null,
+   "peak_qubits_upper_bound": null,
+   "service_reservations": null
+  }
  },
  "paper_literal": {
   "name": "paper_literal",
@@ -1496,7 +1502,20 @@
   "gap_mapped": 61.55256630837388,
   "gap_fixed": 61.55272976034148,
   "la_seconds": 2.1752146818564593,
-  "vm": null
+  "vm": {
+   "status": "RESOURCE_VALIDATED",
+   "code": null,
+   "runtime_upper_bound_ns": 1118177190291216,
+   "peak_qubits_upper_bound": 15530483,
+   "service_reservations": {
+    "max_parallel_gates": 7479824,
+    "factories": 6,
+    "decoders": 11581,
+    "classical_data_bandwidth": 24837938,
+    "qubit_routing_bandwidth": 2826580,
+    "ancilla_bandwidth": 28775904
+   }
+  }
  },
  "pargates_125000": {
   "name": "pargates_125000",
