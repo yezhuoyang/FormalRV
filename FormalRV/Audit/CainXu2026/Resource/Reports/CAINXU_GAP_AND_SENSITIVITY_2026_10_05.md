@@ -42,7 +42,7 @@ the joined listing.
    The compile completed and its checkers ran. Most obligations are proved. Some are not: 40 C5 allocation
    separations, 35 loops in the C6 trip check, and symbolic-index merges checked at one representative.
    C6 spans has 0 open items, so the time bounds below stand. There is no VM replay and no Lean link below `.qppm`.
-2. **Declared runtime at the paper point: 6.41×10⁷ days** (5.541×10¹⁸ s). That is 661,173× the paper's 97 days.
+2. **Declared runtime at the paper point: 6.41×10⁷ days** (5.541×10¹² s). That is 661,173× the paper's 97 days.
    COMPILED, on an unlimited machine. It is a declared span: C6 proves the schedule ends inside it, and because
    the listing is a static schedule it is also the listing's makespan. It is not a measured run.
 3. **Almost all of it is ours.** The time goes to 506,616 lookup-additions run strictly one after another, at
@@ -214,7 +214,7 @@ cxMultiplication / cxMultiplyAdd = 2.0, cxMultiplyAdd / cxLaAt = 418.0, and look
 `cxLaRunwayAt` to the nanosecond. **The 506,616 lookup-additions run strictly one after another, with no overlap.**
 The multiplications are serial by data dependency, which also matches the paper's sequential cost model.
 
-### 4.2 Components (COMPILED; program = 5.541×10¹⁸ s)
+### 4.2 Components (COMPILED; program = 5.541×10¹² s)
 
 | # | Component (leaf) | Executions | Each | Total | Share | Owner |
 |---|---|---:|---:|---:|---:|---|

@@ -11,7 +11,7 @@ compiler; nothing is pruned or reduced.
 python scripts/program_sources.py join FormalRV/Audit/CainXu2026/CainXu2026.qppm CainXu2026.qppm
 compiler/_build/default/bin/prepare_qec.exe CainXu2026.qppm --code LP24 --distance 24 \
   --codes-from FormalRV/Audit/Resource/PaperInputs/components/CainXu2026Codes/LP24/extraction.qec --requires \
-  --opt synth-rotations --opt grid-layers --opt fuse-cx --opt fuse-cz --opt fuse-fanout --opt fuse-ccz \
+  --opt synth-rotations --opt grid-layers --opt fuse-cx --opt fuse-cz --opt fuse-ccz \
   --opt fuse-toffoli --opt dead-port-read --opt fuse-cx-pair --opt reset-read --opt fuse-hcxh --opt autoccz \
   -o CainXu2026.qec
 python scripts/program_sources.py split CainXu2026.qec FormalRV/Audit/CainXu2026/CainXu2026.qec
