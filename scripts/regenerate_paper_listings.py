@@ -65,7 +65,7 @@ PAPERS = {
         "maintenance": "background",
         # owner decisions: GE2021's optional pass set (2026-10-03), plus the two scheduler
         # passes GE2021 now uses (2026-10-04)
-        "opts": GE_OPTS + ",adaptive-pitch,independent-trips",
+        "opts": GE_OPTS + ",adaptive-pitch,independent-trips,fan-ladders",  # fan-ladders: S4, 2026-10-05
         "point": "FormalRV/Audit/CainXu2026/Resource/System/Full/CainXu2026.paper_point.inputs",
     },
 }
