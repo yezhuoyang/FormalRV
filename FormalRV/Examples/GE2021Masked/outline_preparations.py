@@ -38,7 +38,7 @@ def main():
     watched = [reference, specs, HERE / 'cPrepMasked.qec', HERE / 'cPrepMasked.machine',
                Path(__file__), compiler, ROOT / 'compiler/bin/qec_sys.ml',
                ROOT / 'compiler/test/preparation_outline.ml', ROOT / 'compiler/test/dune',
-               *(ROOT / 'compiler/lib').glob('*.ml')]
+               *(ROOT / 'compiler/lib').rglob('*.ml')]
     before = {str(path.relative_to(ROOT)): digest(path) for path in watched}
     env = dict(os.environ)
     env['PATH'] = 'C:/Users/yezhu/AppData/Local/opam/4.14.1/bin;' + env['PATH']

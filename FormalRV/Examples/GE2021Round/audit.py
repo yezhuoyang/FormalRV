@@ -44,7 +44,7 @@ def main():
         ROOT / 'compiler/bin/qec_sys.ml', BIN / 'test/ge2021_round.exe', BIN / 'bin/qec_sys.exe'])
     for pattern in ['*.qec', '*.sysprog', '*.machine', '*.sysspec']:
         inputs.watched.update(HERE.glob(pattern))
-    inputs.watched.update((ROOT / 'compiler/lib').glob('*.ml'))
+    inputs.watched.update((ROOT / 'compiler/lib').rglob('*.ml'))
     inputs.watched.update((ROOT / 'ftq_vm').glob('*.py'))
     assert machine.read_bytes() == (HERE / 'round.machine').read_bytes()
     before = inputs.snapshot()

@@ -34,7 +34,7 @@ def main():
                COMPONENT / 'one.sysspec', ROOT / 'compiler/bin/prepare_qec.ml',
                ROOT / 'compiler/bin/qec_sys.ml', ROOT / 'compiler/test/qec_canonical_text.ml',
                ROOT / 'compiler/test/lowering_ledger.ml', ROOT / 'ftq_vm/sysprog.py',
-               ROOT / 'ftq_vm/ownership.py'] + list((ROOT / 'compiler/lib').glob('*.ml'))
+               ROOT / 'ftq_vm/ownership.py'] + list((ROOT / 'compiler/lib').rglob('*.ml'))
     before = {str(p.relative_to(ROOT)): digest(p) for p in watched}
     env = dict(os.environ)
     switch = Path('C:/Users/yezhu/AppData/Local/opam/4.14.1')

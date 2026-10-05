@@ -23,7 +23,7 @@ def main():
     compiler = ROOT / 'compiler/_build_guard_schedule/default/bin/qec_sys.exe'
     sources = [Path(__file__), compiler, HERE / 'cPrepMasked.qec',
                HERE / 'cPrepMasked.machine', HERE / 'outlined.sysspec',
-               ROOT / 'compiler/bin/qec_sys.ml', *(ROOT / 'compiler/lib').glob('*.ml')]
+               ROOT / 'compiler/bin/qec_sys.ml', *(ROOT / 'compiler/lib').rglob('*.ml')]
     before = {str(path.relative_to(ROOT)): digest(path) for path in sources}
     env = dict(os.environ)
     env['PATH'] = 'C:/Users/yezhu/AppData/Local/opam/4.14.1/bin;' + env['PATH']

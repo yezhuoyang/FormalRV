@@ -23,7 +23,7 @@ def main():
     watched = [Path(__file__), ROOT / 'compiler/test/ancilla_prepare.ml',
                ROOT / 'compiler/test/loop_frames.ml', ROOT / 'compiler/bin/qec_sys.ml',
                ROOT / 'ftq_vm/sysprog.py', ROOT / 'ftq_vm/test_ancilla_preparation.py']
-    watched += list((ROOT / 'compiler/lib').glob('*.ml'))
+    watched += list((ROOT / 'compiler/lib').rglob('*.ml'))
     watched += [p for p in DEST.iterdir() if p.suffix in
                 ('.qec', '.machine', '.sysspec', '.sysprog', '.lean')]
     before = {str(p.relative_to(ROOT)): digest(p) for p in watched}

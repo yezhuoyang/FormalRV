@@ -34,7 +34,7 @@ def main():
     watched = [Path(__file__), ROOT / 'compiler/test/ge2021_component.ml',
                ROOT / 'FormalRV/Audit/Resource/PaperInputs/GE2021/program.qec',
                ROOT / 'FormalRV/Audit/Resource/PaperInputs/components/GE2021Surface27/input.machine']
-    watched += list((ROOT / 'compiler/lib').glob('*.ml')) + list((ROOT / 'ftq_vm').glob('*.py'))
+    watched += list((ROOT / 'compiler/lib').rglob('*.ml')) + list((ROOT / 'ftq_vm').glob('*.py'))
     watched += [BIN / 'test/ge2021_component.exe', BIN / 'bin/qec_sys.exe']
     watched += list(HERE.glob('cPrepConst.*'))
     before = {str(path.relative_to(ROOT)): digest(path) for path in watched}

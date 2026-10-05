@@ -45,7 +45,7 @@ def main():
     report = dict(status='PASS', checked_at=datetime.now(timezone.utc).isoformat(),
                   scope='Proof reuse at large counts; finite VM audit; no complete paper claim.',
                   literal_outputs={}, guarded_instances={}, proof_modules={})
-    compiler_sources = ['lib/resource_schedule.ml', 'test/nested_compact_routing.ml',
+    compiler_sources = ['lib/legacy_r2/resource_schedule.ml', 'test/nested_compact_routing.ml',
                         'test/compact_routing.ml', 'test/resource_schedule.ml']
     watched.update(ROOT / 'compiler' / name for name in compiler_sources)
     executables = [ROOT / 'compiler/_build_resource_review/default/test' / (name + '.exe')

@@ -38,7 +38,7 @@ def main():
         source = ROOT / f'compiler/test/{name}.ml'
         executable = BIN / f'test/{name}.exe'
         assert executable.stat().st_mtime_ns >= max(source.stat().st_mtime_ns,
-            *(path.stat().st_mtime_ns for path in (ROOT / 'compiler/lib').glob('*.ml')))
+            *(path.stat().st_mtime_ns for path in (ROOT / 'compiler/lib').rglob('*.ml')))
         inputs.watched.update([source, executable])
     inputs.watched.update([ROOT / 'compiler/test/dune', BIN / 'bin/qec_sys.exe'])
     paper = ROOT / 'FormalRV/Audit/Resource/PaperInputs/GE2021/program.qec'

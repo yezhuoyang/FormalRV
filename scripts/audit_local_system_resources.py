@@ -84,7 +84,7 @@ def main():
     report = {
         'status': 'PASS', 'cases': len(observations), 'binary_sha256': binary_hashes,
         'compiler_build_source_sha256': {
-            str(path.relative_to(build)): digest(path) for path in sorted((build / 'lib').glob('*.ml'))
+            str(path.relative_to(build)): digest(path) for path in sorted((build / 'lib').rglob('*.ml'))
         },
         'large_fixture_checked_for_byte_stability_only': True,
         'generated_cancellation_proof_matches': True,

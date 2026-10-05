@@ -10,8 +10,8 @@ ROOT=$(pwd); OUT=$1; F=compiler/test/fixtures/idle_cadence
 rm -rf "$OUT/copy"; mkdir -p "$OUT/copy"
 cp compiler/dune-project "$OUT/copy/" && cp -r compiler/lib compiler/bin "$OUT/copy/"
 cd "$OUT/copy"
-L=$(grep -n "^let covering_rounds" lib/sysc_expand.ml | cut -d: -f1)
-sed -i "$((L+1)),$((L+2))c\  let r = if fold wall = Lit span then rounds\n  else fold (Div (Add (Mul (rounds, wall), Lit (span - 1)), Lit (max 1 span))) in\n  if Sys.getenv_opt \"FAULT_IDLE\" = Some \"1\" then fold (Sub (r, Lit 1)) else r" lib/sysc_expand.ml
+L=$(grep -n "^let covering_rounds" lib/qec_to_sys/sysc_expand.ml | cut -d: -f1)
+sed -i "$((L+1)),$((L+2))c\  let r = if fold wall = Lit span then rounds\n  else fold (Div (Add (Mul (rounds, wall), Lit (span - 1)), Lit (max 1 span))) in\n  if Sys.getenv_opt \"FAULT_IDLE\" = Some \"1\" then fold (Sub (r, Lit 1)) else r" lib/qec_to_sys/sysc_expand.ml
 dune build --root . ./bin/qec_sys_staged.exe 2>&1 | grep -A8 Error; [ -x _build/default/bin/qec_sys_staged.exe ] || { echo "build of the faulty copy failed"; exit 2; }
 cd "$ROOT"
 status=0

@@ -51,7 +51,7 @@ def audit(lean=False, suite='SystemAudit'):
             'FormalRV/QParamSpecSys/LowerBounds/CausalLowerBounds.lean',
             'FormalRV/QParamSpecSys/LowerBounds/SourceScheduleBounds.lean',
             'FormalRV/QParamSpecSys/Execution/LifetimeFrame.lean',
-            'compiler/lib/resource_schedule.ml', 'compiler/lib/rules2.ml',
+            'compiler/lib/legacy_r2/resource_schedule.ml', 'compiler/lib/legacy_r2/rules2.ml',
             'compiler/test/resource_schedule.ml', 'ftq_vm/test_scheduling_audit.py',
             'FormalRV/Examples/SystemScheduling/ParametricLoop.lean')]
         watched += list(examples.glob('*.qec'))
@@ -65,7 +65,7 @@ def audit(lean=False, suite='SystemAudit'):
             'FormalRV/QParamSpecSys/Tests/GadgetServiceControls.lean',
             'ftq_vm/gadget_service_cases.py', 'ftq_vm/test_gadget_services.py',
             'FormalRV/Examples/GadgetServices/ServiceAdmissionControls.lean',
-            'compiler/lib/resource_schedule.ml', 'compiler/test/resource_schedule.ml')]
+            'compiler/lib/legacy_r2/resource_schedule.ml', 'compiler/test/resource_schedule.ml')]
     if suite == 'LifetimeFraming':
         watched += [module_file('FormalRV.QParamSpecSys.' + name) for name in (
             'LifetimeFrame', 'LifetimeFraming', 'CallServiceContract', 'GadgetServices',

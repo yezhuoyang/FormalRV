@@ -83,7 +83,7 @@ def audit(lean, proof_files=None):
     for suffix in ('*.sysprog', '*.qec', '*.qppm', '*.machine'):
         watched.update(iter_programs(ROOT / 'FormalRV/Examples', suffix) if suffix != '*.machine'
                        else (ROOT / 'FormalRV/Examples').rglob(suffix))
-    watched.update((ROOT / 'compiler/lib').glob('*.ml'))
+    watched.update((ROOT / 'compiler/lib').rglob('*.ml'))
     watched.update((ROOT / 'compiler/test').glob('*.ml'))
     watched.update((ROOT / 'ftq_vm').glob('*.py'))
     watched.update((ROOT / 'scripts/tests').glob('*.py'))

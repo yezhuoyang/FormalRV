@@ -53,7 +53,7 @@ def main():
     proof.watched.update([Path(__file__), paper, machine, manifest,
         ROOT / 'compiler/test/ge2021_component.ml', ROOT / 'compiler/test/index_equivalence.ml',
         ROOT / 'compiler/bin/qec_sys.ml', ROOT / 'compiler/test/dune'])
-    proof.watched.update((ROOT / 'compiler/lib').glob('*.ml'))
+    proof.watched.update((ROOT / 'compiler/lib').rglob('*.ml'))
     proof.watched.update((ROOT / 'ftq_vm').glob('*.py'))
     proof.watched.update(HERE.glob('cPrepMasked.*'))
     for name in ['test/ge2021_component.exe', 'test/index_equivalence.exe',

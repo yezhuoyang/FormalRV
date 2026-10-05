@@ -116,7 +116,7 @@ def quantum_audit(ops):
 def main():
     watched = [Path(__file__), *DEST.glob('*.qec'), *DEST.glob('*.machine'),
                *DEST.glob('*.sysspec'), *DEST.glob('*.sysprog'), *DEST.glob('*.lean'),
-               * (ROOT / 'compiler/lib').glob('*.ml'), ROOT / 'compiler/bin/qec_sys.ml',
+               * (ROOT / 'compiler/lib').rglob('*.ml'), ROOT / 'compiler/bin/qec_sys.ml',
                ROOT / 'ftq_vm/sysprog.py']
     before = {str(path.relative_to(ROOT)): digest(path) for path in watched}
     baseline = ROOT / 'FormalRV/Audit/Resource/PaperInputs/components/GE2021Surface27/input.machine'

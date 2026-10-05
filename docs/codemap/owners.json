@@ -38,7 +38,7 @@
   "session": "formalrv-45",
   "lane": "staged .qec -> .sysprog compiler and formalization",
   "rule": "in flight (committed locally at checkpoints since e5f5d31b): do not move, rename or delete",
-  "paths": "compiler/lib/sysc*.ml, compiler/lib/{requires,qec_requires}.ml, compiler/bin/qec_sys_staged.ml",
+  "paths": "compiler/lib/qec_to_sys/sysc*.ml, compiler/lib/syntax/requires.ml, compiler/lib/qppm_to_qec/qec_requires.ml, compiler/bin/qec_sys_staged.ml",
   "since": "2026-10-02"
  },
  {
@@ -66,7 +66,7 @@
   "session": "formalrv-46",
   "lane": ".prog -> .qppm compiler formalization",
   "rule": "in flight (pending installs: CCZ selection pass, P2b contract; Phase B committed 7f621e65): do not move, rename or delete",
-  "paths": "compiler/lib/{progc,ppmc,pass_select,pass_alloc,ppm_ssa,prog_check,noise_count}.ml, compiler/bin/prog_passes.ml, compiler/test/{pass_pipeline,noise_emission}.ml, FormalRV/Descent/Passes/**, FormalRV/Audit/{GidneyEkera2021,CainXu2026}/Semantic/Compilation/**, docs/design/{PROG_TO_QPPM_PASSES,LOGICAL_NOISE_LOCATIONS,CCZ_SELECTION_PASS}.md",
+  "paths": "compiler/lib/prog_to_qppm/{progc,ppmc,pass_select,pass_alloc,ppm_ssa,prog_check,noise_count}.ml, compiler/bin/prog_passes.ml, compiler/test/{pass_pipeline,noise_emission}.ml, FormalRV/Descent/Passes/**, FormalRV/Audit/{GidneyEkera2021,CainXu2026}/Semantic/Compilation/**, docs/design/{PROG_TO_QPPM_PASSES,LOGICAL_NOISE_LOCATIONS,CCZ_SELECTION_PASS}.md",
   "since": "2026-10-04"
  },
  {

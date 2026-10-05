@@ -55,7 +55,7 @@ def main():
                   scope='Output response contracts and finite regressions; no paper certificate.',
                   compiler_tests={}, nested_vm={}, proof_modules={})
     watched = {Path(__file__), ROOT / 'lean-toolchain'}
-    watched.update((ROOT / 'compiler/lib').glob('*.ml'))
+    watched.update((ROOT / 'compiler/lib').rglob('*.ml'))
     watched.add(ROOT / 'compiler/test/dune')
     tests = ['decoder_ports', 'decode_response', 'scheduled_extraction',
              'guarded_resource_schedule', 'compact_frames', 'decode_batch']
@@ -63,7 +63,7 @@ def main():
         source = ROOT / f'compiler/test/{test}.ml'
         executable = BIN / f'{test}.exe'
         assert executable.stat().st_mtime_ns >= max(source.stat().st_mtime_ns,
-            (ROOT / 'compiler/lib/resource_schedule.ml').stat().st_mtime_ns)
+            (ROOT / 'compiler/lib/legacy_r2/resource_schedule.ml').stat().st_mtime_ns)
         watched.update([source, executable])
     watched.update(HERE.glob('*.sysprog'))
     extraction = ROOT / 'FormalRV/Examples/ScheduledExtraction'

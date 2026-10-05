@@ -39,7 +39,7 @@ def names_in(log):
 
 
 def main():
-    watched = sorted(set((ROOT / 'compiler/lib').glob('*.ml')) | set(DEST.glob('*.sysprog')) |
+    watched = sorted(set((ROOT / 'compiler/lib').rglob('*.ml')) | set(DEST.glob('*.sysprog')) |
                      set(DEST.glob('*.lean')) | {Path(__file__), DEST / 'README.md',
                      ROOT / 'compiler/test/decode_response.ml', ROOT / 'ftq_vm/sysprog.py',
                      ROOT / 'ftq_vm/ownership.py', ROOT / 'ftq_vm/decode_response.py',

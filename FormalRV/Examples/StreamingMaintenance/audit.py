@@ -21,10 +21,10 @@ def digest(path):
 
 
 def main():
-    watched = [ROOT / 'compiler/lib/rules2.ml', ROOT / 'compiler/test/maintenance_scope.ml',
-               ROOT / 'compiler/lib/decode_batch.ml', ROOT / 'ftq_vm/sysprog.py',
+    watched = [ROOT / 'compiler/lib/legacy_r2/rules2.ml', ROOT / 'compiler/test/maintenance_scope.ml',
+               ROOT / 'compiler/lib/qec_to_sys/decode_batch.ml', ROOT / 'ftq_vm/sysprog.py',
                ROOT / 'ftq_vm/ownership.py', ROOT / 'ftq_vm/test_streaming_maintenance.py']
-    watched = sorted(set(watched) | set((ROOT / 'compiler/lib').glob('*.ml')) |
+    watched = sorted(set(watched) | set((ROOT / 'compiler/lib').rglob('*.ml')) |
                      {ROOT / 'compiler/test/decode_batch.ml', Path(__file__)})
     before = {str(p.relative_to(ROOT)): digest(p) for p in watched}
     env = dict(os.environ)

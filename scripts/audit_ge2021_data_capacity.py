@@ -117,7 +117,7 @@ def main():
         assert exit_code == 1 and 'refusal' in answer, answer
         controls.append(dict(control=name, result=answer))
     watched = [*before, MACHINE, Path(__file__), COMPILER / 'bin/qec_data_probe.ml',
-               COMPILER / 'bin/prepare_qppm.ml', COMPILER / 'bin/prepare_qec.ml', qec] + sorted((COMPILER / 'lib').glob('*.ml'))
+               COMPILER / 'bin/prepare_qppm.ml', COMPILER / 'bin/prepare_qec.ml', qec] + sorted((COMPILER / 'lib').rglob('*.ml'))
     report = dict(status='RESOURCE_VIOLATION', generated_at=datetime.now(timezone.utc).isoformat(),
                   scope='Necessary dense resident-data capacity for the existing full source at paper workload scale; not SysProg execution',
                   whole_program_upper_bound=None, whole_program_runtime_ns=None,

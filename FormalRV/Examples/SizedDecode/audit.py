@@ -47,14 +47,14 @@ def run(args, timeout=240):
 
 def main():
     watched = {Path(__file__), ROOT / 'lean-toolchain'}
-    watched.update((ROOT / 'compiler/lib').glob('*.ml'))
+    watched.update((ROOT / 'compiler/lib').rglob('*.ml'))
     watched.update((ROOT / 'ftq_vm').glob('*.py'))
     watched.update(HERE.glob('*.sysprog'))
     for test in TESTS:
         source = ROOT / f'compiler/test/{test}.ml'
         executable = BIN / f'test/{test}.exe'
         assert executable.stat().st_mtime_ns >= max(source.stat().st_mtime_ns,
-            *(path.stat().st_mtime_ns for path in (ROOT / 'compiler/lib').glob('*.ml')))
+            *(path.stat().st_mtime_ns for path in (ROOT / 'compiler/lib').rglob('*.ml')))
         watched.update([source, executable])
     watched.update([ROOT / 'compiler/test/dune', BIN / 'bin/qec_sys.exe'])
     readout = HERE.parent / 'GE2021Readout'

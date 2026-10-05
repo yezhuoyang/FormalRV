@@ -45,7 +45,7 @@ LEAN_ROOTS = ["FormalRV"]
 SKIP_DIRS = {".lake", ".git", "_build", "_scratch", "node_modules", "__pycache__", ".pytest_cache"}
 # Other source files indexed by path and first doc line: (directory, recursive, suffixes).
 SOURCE_DIRS = [
-    ("compiler/lib", False, (".ml", ".mli")),
+    ("compiler/lib", True, (".ml", ".mli")),
     ("compiler/bin", False, (".ml",)),
     ("compiler/test", False, (".ml", ".py", ".lean")),
     ("scripts", True, (".py", ".lean", ".ps1", ".sh")),
@@ -53,7 +53,7 @@ SOURCE_DIRS = [
 ]
 # Text that can keep a Lean module alive without importing it: build targets, path strings.
 REF_DIRS = [
-    ("scripts", True), ("compiler/lib", False), ("compiler/bin", False), ("compiler/test", False),
+    ("scripts", True), ("compiler/lib", True), ("compiler/bin", False), ("compiler/test", False),
     ("ftq_vm", True), (".github", True),
 ]
 REF_SUFFIXES = (".py", ".ps1", ".sh", ".ml", ".mli", ".lean", ".yml", ".yaml", ".toml", ".tsv", ".json", ".txt")

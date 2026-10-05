@@ -60,7 +60,7 @@ def main():
     watched = {Path(__file__), ROOT / 'compiler/test/dune',
         HERE.parent / 'GE2021Preparation/audit.py', HERE.parent / 'GE2021Preparation/input.qec'}
     watched.update(manifests)
-    library = list((ROOT / 'compiler/lib').glob('*.ml')) + list((ROOT / 'compiler/lib').glob('*.mli'))
+    library = list((ROOT / 'compiler/lib').rglob('*.ml')) + list((ROOT / 'compiler/lib').rglob('*.mli'))
     watched.update(library)
     watched.update((ROOT / 'ftq_vm').glob('*.py'))
     for name in ('shared_preparation', 'extraction_targets', 'y_encoder_routing'):
