@@ -6,12 +6,15 @@ let () =
     let outline_preparations = List.mem "--outline-preparations" args in
     let resource_audit = List.mem "--resource-audit" args in
     let compact_expressions = List.mem "--compact-expressions" args in
+    Rules2.colored_rounds := List.mem "--colored-rounds" args;
+    Gexpr.tight_division := List.mem "--tight-division" args;
+    Rules2.local_checks := List.mem "--local-checks" args;
     Canon_emit.enable ();
     let arguments = List.filter (fun s -> not(List.mem s
-      ["--outline-preparations";"--resource-audit";"--compact-expressions";"--canon"])) args in
+      ["--outline-preparations";"--resource-audit";"--compact-expressions";"--colored-rounds";"--tight-division";"--local-checks";"--canon"])) args in
     let source,machine,spec,target = match arguments with
       | [_;s;"--machine";m;"--system-spec";p;"-o";t] -> s,m,p,t
-      | _ -> failwith "usage: qec_sys input.qec --machine file.machine --system-spec file.sysspec -o output.sysprog [--outline-preparations] [--resource-audit] [--compact-expressions]" in
+      | _ -> failwith "usage: qec_sys input.qec --machine file.machine --system-spec file.sysspec -o output.sysprog [--outline-preparations] [--resource-audit] [--compact-expressions] [--colored-rounds] [--tight-division] [--local-checks]" in
     if not (Filename.check_suffix source ".qec") ||
        not (Filename.check_suffix target ".sysprog") then
       failwith "input must be .qec and output must be .sysprog";
@@ -25,6 +28,8 @@ let () =
     let mkvs=Machine_decl.required_of_text machine_before in
     let m=Rules2.machine_of_kvs mkvs in
     let factory=Factory_decl.of_text machine_before in
+    Rules2.factory_ccz := Factory_decl.of_text_named "factory_ccz" machine_before;
+    Rules2.factory_autoccz := Factory_decl.of_text_named "factory_autoccz" machine_before;
     let declarations=System_contracts.parse spec_before in
     let require_contract name =
       if not (List.exists (fun d -> d.System_contracts.name=name) declarations) then
@@ -73,17 +78,41 @@ let () =
     let deferred_extents = ref [] in
     let on_unproved_family_extent = if resource_audit then Some (fun message ->
       deferred_extents := message :: !deferred_extents; Ok ()) else None in
+    (* Carry-teleport pipelining (FORMALRV_PIPELINE_CARRY=1, off by default): a
+       general `.qec` rewrite of loops whose trips pass one carried block. *)
+    let input=Spacelike_pass.apply input in
+    (* Opt-in (scratch): FORMALRV_EXTRACTION_CONTRACT="round_ns,ancillas_per_round" charges every
+       extraction round and idle maintenance of the declared code by an authored contract
+       (one IdleExtract per block per round) instead of synthesizing its check circuits. *)
+    let extraction_contract = match Sys.getenv_opt "FORMALRV_EXTRACTION_CONTRACT" with
+      | None | Some "" -> None
+      | Some text ->
+          let round_ns,ancillas = match String.split_on_char ',' text with
+            | [a;b] -> int_of_string (String.trim a), int_of_string (String.trim b)
+            | _ -> failwith "FORMALRV_EXTRACTION_CONTRACT must be round_ns,ancillas_per_round" in
+          let checks=Code.check_count code in
+          Some { Extraction_contract.name = "authored-" ^ code.Code.name; code;
+                 minimum_rounds = 1; ancillas_per_round = max ancillas checks;
+                 records_per_round = checks; minimum_round_ns = round_ns;
+                 services = { gates=1; factories=0; decoders=1; classical=1; routing=1;
+                              ancilla=1 } } in
+    (match extraction_contract with
+     | Some p -> Printf.eprintf "Extraction contract %s: %d checks, %d ancillas/round, %d ns/round\n"
+         p.Extraction_contract.name (Code.check_count code) p.ancillas_per_round p.minimum_round_ns
+     | None -> ());
     let output=Rules2.compile ~m ?factory ~mkvs ~contracts ~outline_preparations
+      ?maintenance_contract:extraction_contract ?extraction_contract
       ?on_unproved_family_extent code input in
     List.iter (fun g -> require_contract g.Sys_ast.gname) output.Sys_ast.gadgets;
     let relative_gadgets = if outline_preparations then
       [Preparation_outline.name,("prep_abase","prep_sbase")] else [] in
     let output=if compact_expressions then
       Compile_profile.stage "SysProg expression sharing" (fun ()->
-        Sys_expression_sharing.compact ~exclude:(List.map fst relative_gadgets) output)
+        Gexpr.with_physical_fold_cache (fun () ->
+          Sys_expression_sharing.compact ~exclude:(List.map fst relative_gadgets) output))
       else output in
     let contents=Compile_profile.stage "QEC SysProg rendering" (fun () ->
-      Sys_ast.render ~relative_gadgets output) in
+      Gexpr.with_physical_fold_cache (fun () -> Sys_ast.render ~relative_gadgets output)) in
     if resource_audit then begin
       Printf.eprintf "Resource-audit mode: universal source-family containment is deferred; physical operand bounds and allocation lifetimes require VM admission.\n";
       List.iter (fun message -> Printf.eprintf "Deferred source-family obligation: %s\n" message)

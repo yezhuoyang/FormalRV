@@ -8,6 +8,11 @@
  (modules qec_gadget_probe)
  (libraries formalrv_compile))
 
+(executable
+ (name prog_channel_export)
+ (modules prog_channel_export)
+ (libraries formalrv_compile))
+
 (test
  (name borrowed_maintenance)
  (modules borrowed_maintenance)
@@ -197,7 +202,7 @@
 
 (rule
  (alias runtest)
- (deps ../examples/01_memory.qppm ../examples/04_checked_measurement.qppm ../examples/05_checked_loop.qppm)
+ (deps ../examples/memory.qppm ../examples/checked_measurement.qppm ../examples/checked_loop.qppm)
  (action (run %{exe:lean_export_tests.exe} --check-exporter)))
 
 (test
@@ -218,6 +223,16 @@
 (test
  (name quantum_emission)
  (modules quantum_emission)
+ (libraries formalrv_compile))
+
+(test
+ (name trace_norm_emission)
+ (modules trace_norm_emission)
+ (libraries formalrv_compile))
+
+(test
+ (name noise_emission)
+ (modules noise_emission)
  (libraries formalrv_compile))
 
 (test
@@ -287,8 +302,8 @@
 
 (rule
  (alias runtest)
- (deps ../examples/15_checked_nested_guard.qppm ../examples/16_checked_guarded_loop.qppm
-       ../examples/17_checked_empty_guard.qppm)
+ (deps ../examples/checked_nested_guard.qppm ../examples/checked_guarded_loop.qppm
+       ../examples/checked_empty_guard.qppm)
  (action (run %{exe:guard_composition.exe} ../examples guard_composition_regression.lean)))
 
 (test
@@ -428,9 +443,9 @@
 
 (rule
  (alias runtest)
- (deps fixtures/translation/EmbeddedScope.qppm ../examples/25_checked_embedded_record_context.qppm)
+ (deps fixtures/translation/EmbeddedScope.qppm ../examples/checked_embedded_record_context.qppm)
  (action (run %{exe:embedded_scope.exe} fixtures/translation/EmbeddedScope.qppm
-   embedded_scope_regression.lean ../examples/25_checked_embedded_record_context.qppm)))
+   embedded_scope_regression.lean ../examples/checked_embedded_record_context.qppm)))
 
 (rule
  (alias runtest)
@@ -487,15 +502,15 @@
 
 (rule
  (alias runtest)
- (deps ../examples/20_checked_nested_records.qppm)
- (action (run %{exe:../bin/export_lean.exe} ../examples/20_checked_nested_records.qppm
+ (deps ../examples/checked_nested_records.qppm)
+ (action (run %{exe:../bin/export_lean.exe} ../examples/checked_nested_records.qppm
    nested_record_summary_regression.lean surface
    FormalRV.CompilerExportTests.NestedRecordSummaryFixture)))
 
 (rule
  (alias runtest)
- (deps ../examples/21_checked_nested_indexed_records.qppm)
- (action (run %{exe:../bin/export_lean.exe} ../examples/21_checked_nested_indexed_records.qppm
+ (deps ../examples/checked_nested_indexed_records.qppm)
+ (action (run %{exe:../bin/export_lean.exe} ../examples/checked_nested_indexed_records.qppm
    nested_indexed_record_regression.lean surface
    FormalRV.CompilerExportTests.NestedIndexedRecordFixture)))
 
@@ -613,16 +628,16 @@
  (name recursive_record_context)
  (modules recursive_record_context)
  (libraries formalrv_compile)
- (deps ../examples/22_checked_recursive_record_consumer.qppm
-       ../examples/23_checked_guarded_record_context.qppm
-       ../examples/24_checked_choice_record_context.qppm
-       ../examples/26_checked_recursive_loop_body.qppm
-       ../examples/27_checked_recursive_loop_return.qppm)
- (action (run %{test} %{dep:../examples/22_checked_recursive_record_consumer.qppm}
-                     %{dep:../examples/23_checked_guarded_record_context.qppm}
-                     %{dep:../examples/24_checked_choice_record_context.qppm}
-                     %{dep:../examples/26_checked_recursive_loop_body.qppm}
-                     %{dep:../examples/27_checked_recursive_loop_return.qppm})))
+ (deps ../examples/checked_recursive_record_consumer.qppm
+       ../examples/checked_guarded_record_context.qppm
+       ../examples/checked_choice_record_context.qppm
+       ../examples/checked_recursive_loop_body.qppm
+       ../examples/checked_recursive_loop_return.qppm)
+ (action (run %{test} %{dep:../examples/checked_recursive_record_consumer.qppm}
+                     %{dep:../examples/checked_guarded_record_context.qppm}
+                     %{dep:../examples/checked_choice_record_context.qppm}
+                     %{dep:../examples/checked_recursive_loop_body.qppm}
+                     %{dep:../examples/checked_recursive_loop_return.qppm})))
 (test
  (name magic_scope)
  (modules magic_scope)
@@ -632,9 +647,9 @@
  (name recursive_dispatch)
  (modules recursive_dispatch)
  (libraries formalrv_compile)
- (deps ../examples/28_checked_recursive_dispatch.qppm ../examples/29_checked_recursive_joins.qppm)
- (action (run %{test} %{dep:../examples/28_checked_recursive_dispatch.qppm}
-                     %{dep:../examples/29_checked_recursive_joins.qppm})))
+ (deps ../examples/checked_recursive_dispatch.qppm ../examples/checked_recursive_joins.qppm)
+ (action (run %{test} %{dep:../examples/checked_recursive_dispatch.qppm}
+                     %{dep:../examples/checked_recursive_joins.qppm})))
 (test
  (name resource_schedule_scaling)
  (modules resource_schedule_scaling)
@@ -658,8 +673,8 @@
  (name descending_resources)
  (modules descending_resources)
  (libraries formalrv_compile)
- (deps ../examples/30_checked_descending_resources.qppm)
- (action (run %{test} %{dep:../examples/30_checked_descending_resources.qppm})))
+ (deps ../examples/checked_descending_resources.qppm)
+ (action (run %{test} %{dep:../examples/checked_descending_resources.qppm})))
 (test
  (name guard_empty_scope)
  (modules guard_empty_scope)
@@ -689,8 +704,8 @@
  (name descending_return)
  (modules descending_return)
  (libraries formalrv_compile)
- (deps ../examples/31_checked_descending_return.qppm)
- (action (run %{test} %{dep:../examples/31_checked_descending_return.qppm})))
+ (deps ../examples/checked_descending_return.qppm)
+ (action (run %{test} %{dep:../examples/checked_descending_return.qppm})))
 
 (test
  (name symbolic_resource_contracts)
@@ -1059,11 +1074,6 @@
  (libraries formalrv_compile))
 
 (test
- (name zero_on_skip)
- (modules zero_on_skip)
- (libraries formalrv_compile))
-
-(test
  (name release_scope_scaling)
  (modules release_scope_scaling)
  (libraries formalrv_compile))
@@ -1074,19 +1084,99 @@
  (libraries formalrv_compile))
 
 (test
- (name qppm_inline)
- (modules qppm_inline)
+ (name qppm_specialize)
+ (modules qppm_specialize)
  (libraries formalrv_compile))
 
 (test
- (name record_selection)
- (modules record_selection)
+ (name record_traces)
+ (modules record_traces)
+ (libraries formalrv_compile))
+
+(test
+ (name optional_passes)
+ (modules optional_passes)
  (libraries formalrv_compile))
 
 (test
  (name canon_service_test)
  (modules canon_service_test)
  (libraries formalrv_compile str))
+
+(test
+ (name canon_sharing)
+ (modules canon_sharing)
+ (libraries formalrv_compile))
+
+(test
+ (name export_compaction)
+ (modules export_compaction)
+ (libraries formalrv_compile))
+
+(test
+ (name index_node_cache)
+ (modules index_node_cache)
+ (libraries formalrv_compile))
+
+(test
+ (name substitution_sharing)
+ (modules substitution_sharing)
+ (libraries formalrv_compile))
+
+(test
+ (name sys_scope_collision)
+ (modules sys_scope_collision)
+ (libraries formalrv_compile))
+
+(test
+ (name record_parity_text)
+ (modules record_parity_text)
+ (libraries formalrv_compile))
+
+(test
+ (name pass_pipeline)
+ (modules pass_pipeline)
+ (libraries formalrv_compile))
+
+(executable
+ (name r1_corpus_oracle)
+ (modules r1_corpus_oracle)
+ (libraries formalrv_compile))
+
+(executable
+ (name fused_cx)
+ (modules fused_cx)
+ (libraries unix formalrv_compile))
+
+(test
+ (name rotation_synthesis)
+ (modules rotation_synthesis)
+ (libraries formalrv_compile))
+
+(test
+ (name declared_steps)
+ (modules declared_steps)
+ (libraries formalrv_compile))
+
+(test
+ (name grid_layers)
+ (modules grid_layers)
+ (libraries formalrv_compile))
+
+(test
+ (name stream_decode_input)
+ (modules stream_decode_input)
+ (libraries formalrv_compile unix))
+
+(test
+ (name table_guard_release)
+ (modules table_guard_release)
+ (libraries formalrv_compile unix))
+
+(executable
+ (name program_source_plan)
+ (modules program_source_plan)
+ (libraries formalrv_compile))
 
 (executable
  (name sysc_listing_mutants)
