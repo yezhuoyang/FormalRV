@@ -908,7 +908,16 @@ let compile_path (path : string) : string =
   | [] -> assemble f src_lines gs Qppm_ast.Nop (Lit 0) (Lit 0) "program"
   | d :: _ -> assemble f src_lines gs (Passes.to_ppm d.pbody) d.pqubits d.precords d.pname
 
+(** ★ THE OPTIONAL PASSES OF EACH UNIT.  A canonical artifact is compiled with exactly the
+    options listed here, so its Lean pin states the same option set.  `S-CCZ`
+    (`Pass_select.ccz_enabled`) is on for no unit yet. *)
+let uses_ccz (_nm : string) : bool = false
+
+(** `progc --ccz`: compile every named unit with S-CCZ, whatever the table says. *)
+let force_ccz = ref false
+
 let compile_unit (nm : string) : string =
   trace_norm_metric := true;
-  Fun.protect ~finally:(fun () -> trace_norm_metric := false)
+  Pass_select.ccz_enabled := !force_ccz || uses_ccz nm;
+  Fun.protect ~finally:(fun () -> trace_norm_metric := false; Pass_select.ccz_enabled := false)
     (fun () -> compile_path (src_of nm))

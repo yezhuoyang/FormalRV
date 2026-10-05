@@ -58,6 +58,10 @@ let check ?(fuel = 5_000_000) (env : (string * int) list) (p : ast) : report =
   let rec walk env p = tick (); match p with
     | Nop | Gate _ | Rot _ | FrameP _ | FrameC _ | Meas _ | Call _ | PpmRot _ -> ()
     | App (a, b) -> walk env a; walk env b
+    | PrepMagic (CczState, d) ->
+        (* one `|CCZ⟩` occupies three consecutive sites *)
+        let k = eval_e env d in
+        prep k; prep (k + 1); prep (k + 2)
     | PrepMagic (_, d) -> prep (eval_e env d)
     | MeasP (_, dst) -> if dst.creg = M then write (eval_e env dst.cidx)
     | ParityC (v, n, src, _, dst) ->

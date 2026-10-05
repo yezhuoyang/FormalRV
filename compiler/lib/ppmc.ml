@@ -206,6 +206,46 @@ let inject_t_rot (a : gexpr) (b : gexpr) (c : gexpr) (mb : gexpr) (r : rot_sym) 
           { rneg = true; rexp = Lit 2; raxis = r.raxis } ]
     else [])
 
+(** `CZ(u, v)` as three π/4 gadgets, `cp_rung_sym` at depth 0: `(−, Zu)`, `(−, Zv)`,
+    `(+, Zu·Zv)`, on sites `s, s+1, s+2` and record bands `k, k+2, k+4`. *)
+let cz_quarters (s : gexpr) (k : gexpr) (u : gexpr) (v : gexpr) : ast =
+  let at i = fold_e (Add (s, Lit i)) and rec_ i = fold_e (Add (k, Lit i)) in
+  seq_all
+    [ quarter_rot (at 0) (rec_ 0) { rneg = true; rexp = Lit 2; raxis = [ zq u ] }
+    ; quarter_rot (at 1) (rec_ 2) { rneg = true; rexp = Lit 2; raxis = [ zq v ] }
+    ; quarter_rot (at 2) (rec_ 4) { rneg = false; rexp = Lit 2; raxis = [ zq u; zq v ] } ]
+
+(** ★ `CCZ(a, b, c)` BY TELEPORTATION THROUGH ONE `|CCZ⟩` STATE (rule S-CCZ,
+    docs/design/CCZ_SELECTION_PASS.md).  The state occupies the three sites `s, s+1, s+2`.
+    With `m_i` the outcome of `Z_qi Z_anc_i` and `x_i` that of `X_anc_i`, the data receives
+    `CCZ · CZ(b,c)^m1 · CZ(a,c)^m2 · CZ(a,b)^m3 · Z_a^(x1 ⊕ m2·m3) · Z_b^(x2 ⊕ m1·m3) ·
+    Z_c^(x3 ⊕ m1·m2)`; every factor is diagonal and self-inverse, so the corrections are those
+    factors.  12 ancilla sites and 24 records: 3 + 6 for the teleportation, 9 + 18 for the
+    three conditional `CZ`s. *)
+let ccz_tel (s : gexpr) (mb : gexpr) (a : gexpr) (b : gexpr) (c : gexpr) : ast =
+  let site i = fold_e (Add (s, Lit i)) in
+  let anc_z i = { qubit = site i; kind = Z; reg = Anc; sel = None } in
+  let anc_x i = { qubit = site i; kind = X; reg = Anc; sel = None } in
+  let m i = m_at mb i in
+  let rb i = fold_e (Add (mb, Lit i)) in
+  seq_all
+    [ PrepMagic (CczState, s)
+    ; MeasP ([ zq a; anc_z 0 ], m 0)
+    ; MeasP ([ zq b; anc_z 1 ], m 1)
+    ; MeasP ([ zq c; anc_z 2 ], m 2)
+    ; MeasP ([ anc_x 0 ], m 3)
+    ; MeasP ([ anc_x 1 ], m 4)
+    ; MeasP ([ anc_x 2 ], m 5)
+    ; Cond (m 3, FrameP [ zq a ])
+    ; Cond (m 4, FrameP [ zq b ])
+    ; Cond (m 5, FrameP [ zq c ])
+    ; Cond (m 0, cz_quarters (site 3) (rb 6) b c)
+    ; Cond (m 1, cz_quarters (site 6) (rb 12) a c)
+    ; Cond (m 2, cz_quarters (site 9) (rb 18) a b)
+    ; Cond (m 0, Cond (m 1, FrameP [ zq c ]))
+    ; Cond (m 0, Cond (m 2, FrameP [ zq b ]))
+    ; Cond (m 1, Cond (m 2, FrameP [ zq a ])) ]
+
 (** ⚠ THE RESOURCE FIELDS ARE ARRAY PARAMETERS, NOT NUMBERS THIS FILE CHOSE. *)
 let ppm_rot_synth (r : rot_sym) : ast =
   PpmRot

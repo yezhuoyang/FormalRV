@@ -128,6 +128,41 @@ let () =
   let obl = Prog_check.check_file (Prog.parse_file (header ^ "gadget g[q: n](a, b):\n  CX(a, b)\n")) in
   if Prog_check.errors obl <> [] || Prog_check.obligations obl = [] then
     fail "a symbolic CX must yield an obligation `a != b`, not an error";
+  (* S-CCZ (docs/design/CCZ_SELECTION_PASS.md): off by default; on, a Toffoli is one |CCZ>
+     teleportation, and every positive program still meets the allocation contract. *)
+  let rec preps sp (p : Qppm_ast.ast) : int =
+    match p with
+    | Qppm_ast.PrepMagic (s, _) -> if s = sp then 1 else 0
+    | Qppm_ast.App (a, b) -> preps sp a + preps sp b
+    | Qppm_ast.Cond (_, b) | Qppm_ast.ForRange (_, _, _, b) -> preps sp b
+    | _ -> 0
+  in
+  let toffoli = Progc.elaborate (Prog.parse_file (header ^ "program[q: 3]:\n  CCX(0, 1, 2)\n")) in
+  let tbody = List.assoc "program" (bodies toffoli) in
+  let off = Passes.to_ppm tbody in
+  if preps Qppm_ast.CczState off <> 0 || preps Qppm_ast.TState off <> 7 then
+    fail "without S-CCZ a Toffoli must be seven |T> injections";
+  let cczs = ref 0 in
+  Pass_select.ccz_enabled := true;
+  Fun.protect ~finally:(fun () -> Pass_select.ccz_enabled := false) (fun () ->
+    let on = Passes.to_ppm tbody in
+    if preps Qppm_ast.CczState on <> 1 || preps Qppm_ast.TState on <> 0 then
+      fail "with S-CCZ a Toffoli must be one |CCZ> and no |T>";
+    List.iter
+      (fun (name, src) ->
+        List.iter
+          (fun (bn, c) ->
+            let p = Passes.to_ppm c in
+            cczs := !cczs + preps Qppm_ast.CczState p;
+            List.iter
+              (fun env ->
+                let r = Ppm_ssa.check env p in
+                if not (Ppm_ssa.ok r) then
+                  fail "S-CCZ %s / %s: allocation contract violated: %s" name bn
+                    (Ppm_ssa.describe r))
+              witnesses)
+          (bodies (parse src)))
+      positives);
   Printf.printf
-    "pass pipeline: %d bodies compiled; %d allocation checks; %d P1 negative controls refused\n"
-    !agree !ssa (List.length negatives)
+    "pass pipeline: %d bodies compiled; %d allocation checks; %d P1 negative controls refused; S-CCZ: %d |CCZ> templates allocated\n"
+    !agree !ssa (List.length negatives) !cczs

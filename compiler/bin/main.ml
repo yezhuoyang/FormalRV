@@ -55,14 +55,14 @@ let code_of_name ?(declared = []) (nm : string) (d : int) : Code.block =
       paid for that once, with `scripts/FillSysResource.lean` rendering the line that
       `specSpecOK` then compared against the same walk.  So the compiler must never write
       them.  But `lower` renders the whole file, and MEASURED: add a `machine {…}` line to
-      `01_primer.sysprog`, re-run `lower --force`, and it is GONE.
+      `primer.sysprog`, re-run `lower --force`, and it is GONE.
 
     [!!] AND WITHOUT `--force` IT IS NO BETTER: a filled listing reports `DIFFERS` on every
       run for ever, so the write gate can no longer tell "the program changed" from "a human
       filled in the machine block".  The edit the artifact needs destroys the check that
       protects it.  Carrying the region fixes both halves at once.
 
-    [!] LIFTED BY KEYWORD, WITH THE `#` RATIONALE WRITTEN ABOVE IT - `95_ParallelExtraction_d3`
+    [!] LIFTED BY KEYWORD, WITH THE `#` RATIONALE WRITTEN ABOVE IT - `ParallelExtraction_d3`
       carries 26 lines of it - but NEVER the compiler's own `# schedule` / `# holds`
       provenance, which is regenerated.  Same shape as `Prog.header_preamble` one layer up.
 
@@ -92,7 +92,7 @@ let user_region (txt : string) : string list =
        not invent them; a `witness` is the same KIND of thing — it says WHICH
        configuration this listing is priced at, which is a claim about the paper, not
        about the lowering.  The compiler still emits one when the SOURCE declares one
-       (50_Shor does); this carries a hand-written one when the source does not, which
+       (Shor does); this carries a hand-written one when the source does not, which
        is every artifact in Audit/.  Without it a witness survived exactly until the
        next `lower --force`, and `#sys_resource` refuses a parametric listing that
        states no point — so the point could be written and could not be kept. *)
@@ -128,7 +128,7 @@ let user_region (txt : string) : string list =
   !out
 
 (** Splice a carried region into freshly rendered text, directly after the `resource` line -
-    the position `95_ParallelExtraction_d3` already writes it in. *)
+    the position `ParallelExtraction_d3` already writes it in. *)
 (** ⚠⚠⚠ **A CARRIED `witness` GOES AFTER `params`, NOT AFTER `resource`, AND THE ORDER
     IS NOT COSMETIC.**  `QParamSys/Parser.lean` validates each `witness` binding against
     `st.params` as it reads — "a `witness` binding a name no `params` line declares is
@@ -243,9 +243,9 @@ let splice_region (region : string list) (fresh : string) : string =
       | l :: tl -> if starts "params " l then List.rev_append acc (l :: (wit @ tl)) else go2 (l :: acc) tl
     in
     (* [!!!] **NEVER CARRY A `witness` THE EMITTER ALREADY SUPPLIED.**  The compiler emits one
-       exactly when the SOURCE declares one — `50_Shor.qppm` does — and `user_region` cannot tell
+       exactly when the SOURCE declares one — `Shor.qppm` does — and `user_region` cannot tell
        an emitted line from an authored one, because the text does not carry that distinction.
-       Carrying it unconditionally put TWO `witness` lines in `50_Shor.sysprog`, which `sys_def`
+       Carrying it unconditionally put TWO `witness` lines in `Shor.sysprog`, which `sys_def`
        refuses outright ("a listing declares `witness` twice — a schedule has ONE parameter
        point"), and made `lower` non-idempotent on that file.
        ★ THE TEST IS ON THE FRESH TEXT, NOT ON PROVENANCE: if the emitter produced a witness, its
@@ -279,7 +279,7 @@ let run_one ?(codename = "surface") ?machine_path ?system_spec_path ?layout_path
       in
       (* ★★ THE SOURCE'S OWN WITNESS WINS, for the same reason the code does.
          The global list below is a DEFAULT for files that do not say; it is not a
-         property of any particular program, and for `50_Shor` it was both
+         property of any particular program, and for `Shor` it was both
          incomplete (no `ainv`) and ILLEGAL — at `N=5, bits=3` the block's own
          `requires` reads `2N <= 2^bits`, i.e. `10 <= 8`.  Grounding a check at a
          point the spec excludes proves nothing about the spec. *)
@@ -287,7 +287,7 @@ let run_one ?(codename = "surface") ?machine_path ?system_spec_path ?layout_path
          witness` let the default list ground every name the declaration did NOT
          mention — and the names an artifact's headers mention but its declaration
          does not are exactly the ones that are nobody's parameter: a callee's
-         formal `n` left in the caller's cursor, a loop binder in a header.  50_Shor
+         formal `n` left in the caller's cursor, a loop binder in a header.  Shor
          declares `m=4, bits=3, N=3, a=2, ainv=2, rec=19` and no `n`; the walk read
          `n=3` from this list and reported an overlap between `/j=0 [432,504)` and
          `/nparH/i=3` — a band at a point the program never names.  With the
@@ -532,7 +532,7 @@ let report_one name = function
          lays trips at `base + (v - lo)*W`; when the per-trip width MENTIONS the
          binder it takes the WIDEST trip's width as the pitch (`Rules1.slot_width`
          via `Gexpr.bound_over`), which keeps the trips disjoint but OVER-declares
-         the register — 80_CainXu2026's `qclaPRounds` reserves
+         the register — CainXu2026's `qclaPRounds` reserves
          `(lg - 1) * ((n/2 - 1) * 288)` for a body whose true total is
          `Σ_{s=1}^{lg-1} (n/2^s - 1) * 288`.  ⚠ `Rules1.pitched` recorded exactly
          this and NOTHING PRINTED IT, so the one place a `.qec` resource line is
@@ -641,12 +641,12 @@ let () =
         ref (match rest with "-code" :: v :: _ -> v | _ -> "surface")
       in
       (* ★ RECURSIVE.  The corpus is one folder PER EXAMPLE now
-         (`FormalRV/Examples/DJ/10_DJ.qppm`, …), so a flat `readdir` finds nothing. *)
+         (`FormalRV/Examples/DJ/DJ.qppm`, …), so a flat `readdir` finds nothing. *)
       let rec gather (d : string) : string list =
         Sys.readdir d |> Array.to_list |> List.sort compare
         |> List.concat_map (fun f ->
                let p = Filename.concat d f in
-               if Sys.is_directory p then gather p
+               if Sys.is_directory p && not (Filename.check_suffix f ".qppm") then gather p
                else if Filename.check_suffix f ".qppm" then [ p ]
                else [])
       in
@@ -704,7 +704,7 @@ let () =
         Sys.readdir dd |> Array.to_list |> List.sort compare
         |> List.concat_map (fun f ->
                let p = Filename.concat dd f in
-               if Sys.is_directory p then gather p
+               if Sys.is_directory p && not (Filename.check_suffix f ".qppm") then gather p
                else if Filename.check_suffix f ".qppm" then [ p ]
                else [])
       in
@@ -741,8 +741,8 @@ let () =
           Printf.printf "CHECK %s\n%!" f;
           let base = Filename.remove_extension f in
           (* [!!] THE STAGE PATH IS KEYED ON THE FULL INPUT PATH, NOT THE BASENAME.
-             `Examples/DJ/10_DJ.qppm` and `Examples/QParamPPM/10_DJ.qppm` are two
-             different programs with one basename; staging both at `<tmp>/10_DJ.qec`
+             `Examples/DJ/DJ.qppm` and `Examples/QParamPPM/DJ.qppm` are two
+             different programs with one basename; staging both at `<tmp>/DJ.qec`
              meant that if the second one REFUSED, the first one's staged bytes were
              still sitting there and would have been installed into the second one's
              folder.  A refusal that installs the PREVIOUS artifact is the worst
@@ -769,7 +769,7 @@ let () =
               if is_control f then begin
                 incr controls;
                 (* [!] A `*Bad*.qppm` IS A CONTROL FOR THE **SPEC** GATE, not for R1.
-                   `90_PauliBadAxis` names a wrong Pauli axis - a claim about the
+                   `PauliBadAxis` names a wrong Pauli axis - a claim about the
                    program's MEANING - and R1 lowers meaning-agnostic syntax, so "it
                    compiled" is not by itself a defect.  What WOULD be a defect is a
                    control its own gate accepts.  Reported, never written: emitting a
@@ -852,6 +852,8 @@ let () =
   | _ :: "progc" :: rest ->
       let check = List.mem "--check" rest and write = List.mem "--write" rest in
       let force = List.mem "--force" rest in
+      (* `--ccz`: the optional selection rule S-CCZ, for every named unit. *)
+      Progc.force_ccz := List.mem "--ccz" rest;
       Canon_emit.enable ();
       (* `--out DIR`: write each compiled unit to DIR under its artifact's basename and touch
          NOTHING under the corpus — the way to look at `--canon` output (plan §2.8, G2). *)
@@ -887,7 +889,7 @@ let () =
               (* [!!!] THE ARTIFACT IS READ BEFORE ANY WRITE TOUCHES IT.  `--check --write`
                  used to write first and then compare against the file it had just written,
                  so the check was VACUOUSLY TRUE for that invocation -- and it hid a real
-                 regression (`10_DJ.qppm` emitted with the wrong register names, unreadable
+                 regression (`DJ.qppm` emitted with the wrong register names, unreadable
                  by its own parser, reported OK). *)
               let before = if Sys.file_exists dst then Some (Progc.read_file dst) else None in
               if write then begin

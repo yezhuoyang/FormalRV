@@ -30,6 +30,7 @@ type tmpl =
   | Quarter of rot_sym
   | Inject of rot_sym
   | Synth of rot_sym
+  | CczTel of gexpr * gexpr * gexpr
 
 type block = tmpl list
 
@@ -47,17 +48,62 @@ let select (r : rot_sym) : tmpl =
 
 (** Ancilla sites one instance consumes.  An injection needs three: the |T⟩, and
     one |Y+⟩ for each S-correction it may run. *)
-let anc_demand : tmpl -> int = function Quarter _ -> 1 | Inject _ -> 3 | _ -> 0
+let anc_demand : tmpl -> int = function
+  | Quarter _ -> 1
+  | Inject _ -> 3
+  | CczTel _ -> 12
+  | _ -> 0
 
 (** Outcome records one instance writes.  A π/4 writes two; a π/8 writes two plus
     two per S-correction it may run (the negative one runs two). *)
 let rec_demand : tmpl -> int = function
   | Quarter _ -> 2
   | Inject r -> if r.rneg then 6 else 4
+  | CczTel _ -> 24
   | _ -> 0
 
+(* ── The optional window rule S-CCZ (docs/design/CCZ_SELECTION_PASS.md). ──────
+
+     ccz ∈ opts     d ⊢ a≠b, a≠c, b≠c     d ⊢ rs ⇒S* ts
+     ────────────────────────────────────────────────────── [S-CCZ]
+     d ⊢ ccz(a,b,c) ++ rs ⇒S* CczTel(a,b,c) :: ts
+
+   `ccz(a,b,c)` is the dictionary's seven depth-3 rotations (`Ppmc.ccz_rots_sym`).  P4 never
+   merges at depth 3, so the group a Toffoli contributes reaches P5 contiguous.  The rule is
+   leftmost-greedy; where it does not fire, [S-One] selects rotation by rotation, so a run
+   compiles with the option exactly when it compiles without it. *)
+
+(** Whether S-CCZ is in the option set of the unit being compiled. *)
+let ccz_enabled = ref false
+
+let plain_z (f : pfactor) : gexpr option =
+  if f.kind = Z && f.reg = Q && f.sel = None then Some f.qubit else None
+
+(** The window: seven rotations that are `ccz(a,b,c)`, on wires the run declares distinct. *)
+let match_ccz (dist : Ppmc.dwires) (rs : rot_sym list) :
+    ((gexpr * gexpr * gexpr) * rot_sym list) option =
+  match rs with
+  | ({ raxis = [ fa ]; _ } as r1) :: ({ raxis = [ fb ]; _ } as r2) :: ({ raxis = [ fc ]; _ } as r3)
+    :: r4 :: r5 :: r6 :: r7 :: rest -> (
+      match (plain_z fa, plain_z fb, plain_z fc) with
+      | Some a, Some b, Some c
+        when [ r1; r2; r3; r4; r5; r6; r7 ] = Ppmc.ccz_rots_sym a b c
+             && Ppmc.known_distinct dist a b && Ppmc.known_distinct dist a c
+             && Ppmc.known_distinct dist b c ->
+          Some ((a, b, c), rest)
+      | _ -> None)
+  | _ -> None
+
+let rec select_run (dist : Ppmc.dwires) (rs : rot_sym list) : block =
+  match rs with
+  | [] -> []
+  | r :: rest -> (
+      match if !ccz_enabled then match_ccz dist rs else None with
+      | Some ((a, b, c), rest') -> CczTel (a, b, c) :: select_run dist rest'
+      | None -> select r :: select_run dist rest)
+
 let run (p : Pass_dict.rot_ir) : tmpl_ir =
-  Pass_ir.map_leaves (fun (r : Pass_dict.run) -> List.map select r.rots) p
+  Pass_ir.map_leaves (fun (r : Pass_dict.run) -> select_run r.dist r.rots) p
 
 (* ── Printing ─────────────────────────────────────────────────────────────── *)
 
@@ -68,6 +114,8 @@ let tmpl_pretty : tmpl -> string = function
   | Inject r ->
       "inject " ^ Ppmc.rot_of r ^ "   [anc 3, rec " ^ string_of_int (rec_demand (Inject r)) ^ "]"
   | Synth r -> "synth " ^ Ppmc.rot_of r ^ "   [scoped band]"
+  | CczTel (a, b, c) ->
+      "ccz-teleport " ^ pretty a ^ ", " ^ pretty b ^ ", " ^ pretty c ^ "   [anc 12, rec 24]"
 
 let render (p : tmpl_ir) : string list =
   Pass_ir.render (fun i b -> List.map (fun t -> Pass_ir.ind i ^ tmpl_pretty t) b) 2 p
