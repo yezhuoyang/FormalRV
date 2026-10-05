@@ -187,3 +187,10 @@ Not done, and why:
 - Dead code: 249 QParamSpecPPM modules archived (closed dead set). 19 untracked core modules found and committed.
 - Duplicates: 173 real duplicate theorem groups (303 copies) listed in DUPLICATES_2026-10-04.md; consolidation of the unclaimed groups is next.
 - CI: the production VM suite runs in CI (`74cd5179`; 946 tests locally, 7 deselected until their fixes land).
+
+## 9. Status (2026-10-05)
+
+- compiler/lib is split into stage folders (dune `include_subdirs unqualified`, no module renames) and 184 scripts moved into 12 purpose folders (`49b3c2f7`); 17 scripts stay at the top level.
+- Duplicates: 67 groups consolidated (`dc49327a`, `59e583a3`); 18 groups not consolidated, each with its reason in DUPLICATES_2026-10-04.md; the groups with a claimed copy are left to their owners. `QParamSpec/Basis/PopcountCostBasis.lean` deleted (empty, no importers).
+- VM tests: `ftq_vm/known_failing_tests.txt` is empty; the four tests of the R2 corpus without `spec program` are archived in `archive/vm_tests_2026_10_05`.
+- Final verification: the next `lake build FormalRV FormalRV.Targets.All` (run by formalrv-46 with its CCZ core change) covers the consolidations; `scripts/codemap/record_build.py` records its result.

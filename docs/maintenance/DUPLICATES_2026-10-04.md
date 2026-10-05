@@ -186,6 +186,32 @@ Consolidation needs a Lean edit and a compile check per group, so it runs after 
 | `bodyM_basis` | `LookupD1Run.lean's general-n bodyM/bodyCom/blockCom and lemmas, moved to a new shared Lookup helper module (e.g. FormalRV/Examples/Lookup/RunCommon.lean) that both Run files import` | 1 |  |
 | `foldl_congr_fn` | `Mathlib List.foldl_ext (no repo copy needed)` | 3 |  |
 
+## Status (2026-10-05)
+
+- Consolidated: 20 groups whose kept copy already sat in an importable module (`dc49327a`) and 47 groups whose lemma first had to move into its home module (`59e583a3`). Every edited file and its direct importers in a build target were compiled before the commit.
+- Left to their owners: the groups in the table above with a claimed copy. Each owner deletes its copy and imports the kept one.
+- Not consolidated, with the reason:
+
+  - `proj0_mul_σz`: Already done: the QuarterRotEncapsulation copy is gone and MatrixFoundations holds the lemma.
+  - `decodeReg_lt_two_pow`: The claimed, untracked CainXu file Audit/CainXu2026/Semantic/ModExp/HoareStraddledModExp.lean (formalrv-8e) cites BabbushQROM.decodeReg_lt_two_pow by its qualified name. Removing the Babbush copy would break it, and that file cannot be edited.
+  - `decodeReg_testBit`: Its proof needs decodeReg_lt_two_pow, which stays in BabbushQROM and WindowedCircuit (see above). The move cannot be done cleanly without that one.
+  - `forgetRest_zero`: The claimed file Audit/Gidney2025/Semantic/Composition/TopCross.lean cites GEWordContract.forgetRest_zero, so the WordContract copy cannot be removed. ListDriver does not import WordContract.
+  - `mem_restWires`: ForgetBasis already has a forward mem_restWires in BasisForget. An iff under the same name would be ambiguous in files that open both namespaces, including the claimed Gidney2025 HoareConstAddCoherent. The name mem_restWires_iff is already used by the claimed Gidney2025 QftFramedParse.lean.
+  - `uc_eval_X_eq`: The claimed Gidney2025 HoareLoop1Contract.lean opens ListDriver (… uc_eval_X_eq) by name, and the claimed Descent/Passes/TraceNorm.lean (formalrv-46) cites MeasureResetCore.uc_eval_X_eq. Neither copy can be removed.
+  - `sgn_xor`: Each copy is about its own file-local sgn definition, and sgn itself is defined three times. This needs a definition merge first, not a theorem dedup.
+  - `sum_pairs`: There is no fitting existing general Finset module. The IQFTUniform copy sits behind Audit/Vanilla imports, and OddBinomial (a Grover example in no build target) should not import that. A new Core file would be needed.
+  - `update_self (MeasAdder/State.lean copy)`: The claimed Gidney2025 files HoareCompareInverse and HoareCompareRelease cite FormalRV.Examples.MeasAdder.Spec.update_self, so that copy stays. Only the DictionaryLeg copy was removed.
+  - `satisfiesKetStab_of_two_branches`: The two copies have different hypotheses (membership vs restWires = [w]). StabArm's proof depends on file-local forgetRest_blind_mem and resetAt_comm_X, and ListDriver derives its copy from its own list driver. Neither can move without other non-group lemmas.
+  - `cEvalMeasPure1`: The proposed home DensitySem does not import UComUnitary (needed for proj_conjTranspose and pad_u_conjTranspose), and the proofs use the file-local outerOfMul. The SegCohD2Run copy is an n = 10 instance.
+  - `cEvalMeasPure2`: Same as cEvalMeasPure1.
+  - `hh_sq`: hh is a file-local def in each file, so the lemma is about different constants. A shared sqrt(2)/2 constant would have to be introduced first.
+  - `hh_star`: Same as hh_sq.
+  - `bodyM_basis`: About file-local bodyM defs (general n vs a separate n = 10 def). This needs a new shared Lookup module, and new files are disallowed when avoidable.
+  - `bodyCom_pure`: Same as bodyM_basis.
+  - `recC5`: Same as bodyM_basis.
+  - `drop_reifies`: Cannot be verified in this environment. SystemInstrumentPaths needs SystemInstrumentTrace and 55 other modules that have no .olean, and GuardedNamedPorts/Resources fails at import (stale MachineContract.weight). The three edited files were restored with git checkout and their mirror links re-created.
+
+
 ## Unsure
 
 - `piS_help`: Same constant piS (defined HoareUnloop3RoundMaps.lean:96, opened by Loop3CohTripRound) and same conclusion text, but the hidden section hypotheses differ: HoareLoop3CohTripRound has `variable (h : HoareLoop3Layout.Layout v) include h` and gets SwapT via swapT_of, while HoareUnloop3RoundMaps has `inc
