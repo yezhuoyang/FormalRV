@@ -1,0 +1,186 @@
+gadget cxPhaseFixup[data: 5278*((ctrlWire + 1480)/1480), ancilla: 1211953*W + 2227588*(W*2^(w - w/2)*2^(w/2)) + rv_anc + 556897*(w - (w/2 + 1)) + 2515940*((w - (w/2 + 1))*(2^(w - (w/2 + 1)) - 1)) + 556897*(w/2 - 1) + 2515940*((w/2 - 1)*(2^(w/2 - 1) - 1)) + 1113794, c: 4327*W + 4428*(W*2^(w - w/2)*2^(w/2)) + rv_ic + rv_qrec + 336*(W - 1) + 576*((W - 1)*2^(w - w/2)*2^(w/2)) + 1251*(w - (w/2 + 1)) + 7359*((w - (w/2 + 1))*(2^(w - (w/2 + 1)) - 1)) + 144*(w - (w/2 + 2)) + 720*((w - (w/2 + 2))*(2^(w - (w/2 + 1)) - 1)) + 1395*(w/2 - 1) + 8079*((w/2 - 1)*(2^(w/2 - 1) - 1)) + 144*(w/2 - 2) + 720*((w/2 - 2)*(2^(w/2 - 1) - 1)) + 720*(2^(w - (w/2 + 1)) - 2) + 288*(2^(w - w/2) - 1) + 288*((2^(w - w/2) - 1)*2^(w/2)) + 720*(2^(w/2 - 1) - 2) + 288*(2^(w/2) - 1) + 288*((2^(w/2) - 1)*2^(w - w/2)) + 288*(2^(w - w/2)*2^(w/2)) + 5574, syndrome: 3027024*W + 366912*(W*2^(w - w/2)*2^(w/2)) + rv_is + rv_qsyn + 917280*(W - 1) + 1834560*((W - 1)*2^(w - w/2)*2^(w/2)) + 550368*(w - (w/2 + 1)) + 2476656*((w - (w/2 + 1))*(2^(w - (w/2 + 1)) - 1)) + 458640*(w - (w/2 + 2)) + 2201472*((w - (w/2 + 2))*(2^(w - (w/2 + 1)) - 1)) + 1009008*(w/2 - 1) + 4678128*((w/2 - 1)*(2^(w/2 - 1) - 1)) + 458640*(w/2 - 2) + 2201472*((w/2 - 2)*(2^(w/2 - 1) - 1)) + 2201472*(2^(w - (w/2 + 1)) - 2) + 917280*(2^(w - w/2) - 1) + 917280*((2^(w - w/2) - 1)*2^(w/2)) + 2201472*(2^(w/2 - 1) - 2) + 917280*(2^(w/2) - 1) + 917280*((2^(w/2) - 1)*2^(w - w/2)) + 917280*(2^(w - w/2)*2^(w/2)) + 10548720](W, posBase, posStride, segLen, segStride, w, addrBase, ppLow, ppHigh, tOff, cb, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 7317332000*W + 3178816000*(W*2^(w - w/2)*2^(w/2)) + 1576424000*(w - (w/2 + 1)) + 7104968000*((w - (w/2 + 1))*(2^(w - (w/2 + 1)) - 1)) + 1576424000*(w/2 - 1) + 7104968000*((w/2 - 1)*(2^(w/2 - 1) - 1)) + 3134656000 ns:
+
+  for 0 <= i < W every 7317330000 ns:
+    @0 request_ancilla  | @0 ns  request_ancilla  count=5278  patch  ancilla[1211953*i + rv_anc:1211953*i + rv_anc + 5277]
+    @100,000 call encodeYPlus  | @100000 ns  call encodeYPlus(1211953*i + rv_anc)
+    for 0 <= rv_round4 < 24 every 951000 ns:
+      @4,071,472,000 call surfaceRoundLogicalAncilla  | @4071472000 ns  call surfaceRoundLogicalAncilla(1211953*i + rv_anc, 1211953*i + rv_anc + 3822*rv_round4 + 5278, 275184*i + rv_is + 3822*rv_round4)
+    @4,832,771,000 syndrome[275184*i  | @4832771000 ns  syndrome[275184*i + rv_is:275184*i + rv_is + 91727] -> decode_syndrome  rounds=24
+    @4,094,186,000 request_ancilla  | @4094186000 ns  request_ancilla  count=1  ancilla[1211953*i + rv_anc + 97006]
+    @4,094,286,000 H  | @4094286000 ns  H  ancilla[1211953*i + rv_anc + 97006]
+    @4,094,196,000 request_ancilla  | @4094196000 ns  request_ancilla  count=48  ancilla[1211953*i + rv_anc + 97007:1211953*i + rv_anc + 97054]
+    for 0 <= rv_s8 < 24 every 30641000 ns:
+      @4,094,296,000 H  | @4094296000 ns  H  ancilla[1211953*i + rv_anc + 2*rv_s8 + 97007]
+      @4,094,306,000 call logicalLadderZ  | @4094306000 ns  call logicalLadderZ((posBase + posStride*(i%segLen) + rv_database + segStride*(i/segLen))%1480, 1211953*i + rv_anc + 2*rv_s8 + 97007, 5278*((posBase + posStride*(i%segLen) + rv_databas
+      @4,124,947,000 route  | @4124947000 ns  route  ancilla[1211953*i + rv_anc + 2*rv_s8 + 97007], ancilla[1211953*i + rv_anc:1211953*i + rv_anc + 90], ancilla[1211953*i + rv_anc + 637:1211953*i + rv_anc + 727], ancilla[1211953*i
+      [182 x CZ] @4,124,948,000..4,128,568,000 steps [20000]  | @4124948000 ns  CZ  ancilla[1211953*i + rv_anc + 2*rv_s8 + 97007], ancilla[1211953*i + rv_anc]
+      @4,128,588,000 CNOT  | @4128588000 ns  CNOT  ancilla[1211953*i + rv_anc + 2*rv_s8 + 97007], ancilla[1211953*i + rv_anc + 97006]
+      @4,128,628,000 measure  | @4128628000 ns  measure  basis=X  ancilla[1211953*i + rv_anc + 2*rv_s8 + 97007]  -> c[336*i + rv_qrec + 2*rv_s8]
+      @4,128,598,000 H  | @4128598000 ns  H  ancilla[1211953*i + rv_anc + 2*rv_s8 + 97008]
+      @4,128,608,000 CNOT  | @4128608000 ns  CNOT  ancilla[1211953*i + rv_anc + 2*rv_s8 + 97008], ancilla[1211953*i + rv_anc + 97006]
+      @4,128,628,000 measure  | @4128628000 ns  measure  basis=X  ancilla[1211953*i + rv_anc + 2*rv_s8 + 97008]  -> c[336*i + rv_qrec + 2*rv_s8 + 1]
+    @7,317,330,000 release_ancilla  | @7317330000 ns  release_ancilla  count=48  ancilla[1211953*i + rv_anc + 97007:1211953*i + rv_anc + 97054]
+    for 0 <= rv_r10 < 24 every 951000 ns:
+      @4,833,771,000 call surfaceRound  | @4833771000 ns  call surfaceRound(5278*((posBase + posStride*(i%segLen) + rv_database + segStride*(i/segLen))/1480), 1211953*i + rv_anc + 7644*rv_r10 + 97055, 917280*i + rv_qsyn + 3822*rv_r10)
+      @4,833,771,000 call surfaceRoundLogicalAncilla  | @4833771000 ns  call surfaceRoundLogicalAncilla(1211953*i + rv_anc, 1211953*i + rv_anc + 7644*rv_r10 + 100877, 917280*i + rv_qsyn + 3822*rv_r10 + 91728)
+    [2 x syndrome[917280*i] @4,856,595,000..4,856,595,000 steps [0]  | @4856595000 ns  syndrome[917280*i + rv_qsyn:917280*i + rv_qsyn + 91727] -> decode_syndrome  rounds=24
+    @4,855,195,000 c[336*i  | @4855195000 ns  c[336*i + rv_qrec:336*i + rv_qrec + 47] -> decode_syndrome  rounds=24
+    @4,856,195,000 measure  | @4856195000 ns  measure  basis=Z  ancilla[1211953*i + rv_anc + 97006]  -> c[3319*i + rv_ic]
+    @7,317,330,000 release_ancilla  | @7317330000 ns  release_ancilla  count=1  ancilla[1211953*i + rv_anc + 97006]
+    @4,856,485,000 request_ancilla  | @4856485000 ns  request_ancilla  count=1  ancilla[1211953*i + rv_anc + 280511]
+    @4,856,585,000 H  | @4856585000 ns  H  ancilla[1211953*i + rv_anc + 280511]
+    @4,856,495,000 request_ancilla  | @4856495000 ns  request_ancilla  count=48  ancilla[1211953*i + rv_anc + 280512:1211953*i + rv_anc + 280559]
+    for 0 <= rv_s16 < 24 every 1131000 ns:
+      @4,856,595,000 request_ancilla  | @4856595000 ns  request_ancilla  count=46  ancilla[1211953*i + rv_anc + 46*rv_s16 + 280560:1211953*i + rv_anc + 46*rv_s16 + 280605]
+      @4,856,695,000 H  | @4856695000 ns  H  ancilla[1211953*i + rv_anc + 46*rv_s16 + 280560]
+      @4,856,705,000 route  | @4856705000 ns  route  ancilla[1211953*i + rv_anc + 46*rv_s16 + 280560:1211953*i + rv_anc + 46*rv_s16 + 280605], ancilla[1211953*i + rv_anc:1211953*i + rv_anc + 181], ancilla[1211953*i + rv_anc + 2805
+      [228 x CNOT] @4,856,706,000..4,856,906,000 steps [-80000, -60000, -40000, 0, 20000]  | @4856706000 ns  CNOT  ancilla[1211953*i + rv_anc + 46*rv_s16 + 280560:1211953*i + rv_anc + 46*rv_s16 + 280561]
+      [46 x measure] @4,856,926,000..4,856,926,000 steps [0]  | @4856926000 ns  measure  basis=X  ancilla[1211953*i + rv_anc + 46*rv_s16 + 280560]  -> c[3319*i + rv_ic + 46*rv_s16 + 1]
+      @4,857,726,000 release_ancilla  | @4857726000 ns  release_ancilla  count=46  ancilla[1211953*i + rv_anc + 46*rv_s16 + 280560:1211953*i + rv_anc + 46*rv_s16 + 280605]
+      @4,856,916,000 H  | @4856916000 ns  H  ancilla[1211953*i + rv_anc + 2*rv_s16 + 280513]
+      @4,856,926,000 route  | @4856926000 ns  route  ancilla[1211953*i + rv_anc + 2*rv_s16 + 280513], ancilla[1211953*i + rv_anc + 280511]
+      @4,856,927,000 CNOT  | @4856927000 ns  CNOT  ancilla[1211953*i + rv_anc + 2*rv_s16 + 280513], ancilla[1211953*i + rv_anc + 280511]
+      @4,857,326,000 measure  | @4857326000 ns  measure  basis=X  ancilla[1211953*i + rv_anc + 2*rv_s16 + 280513]  -> c[336*i + rv_qrec + 2*rv_s16 + 49]
+    @7,317,330,000 release_ancilla  | @7317330000 ns  release_ancilla  count=48  ancilla[1211953*i + rv_anc + 280512:1211953*i + rv_anc + 280559]
+    for 0 <= rv_r24 < 24 every 951000 ns:
+      @4,883,739,000 call surfaceRoundLogicalAncilla  | @4883739000 ns  call surfaceRoundLogicalAncilla(1211953*i + rv_anc, 1211953*i + rv_anc + 3822*rv_r24 + 281664, 917280*i + rv_qsyn + 3822*rv_r24 + 183456)
+    @7,317,330,000 release_ancilla  | @7317330000 ns  release_ancilla  count=5278  patch  ancilla[1211953*i + rv_anc:1211953*i + rv_anc + 5277]
+    @4,905,139,000 c[3319*i  | @4905139000 ns  c[3319*i + rv_ic + 1:3319*i + rv_ic + 1104] -> decode_syndrome  rounds=24
+    for 0 <= rv_s16 < 24 every 1000 ns:
+      @4,906,139,000 c[3319*i  | @4906139000 ns  c[3319*i + rv_ic + 46*rv_s16 + 1:3319*i + rv_ic + 46*rv_s16 + 46] -> parity  bits=46  ⊕ rv_catp18 < 46 . (c[3319*i + rv_catp18 + rv_ic + 46*rv_s16 + 1] ∧ 1)  -> c[336*i + rv_qrec + 2*r
+    @4,906,563,000 syndrome[917280*i  | @4906563000 ns  syndrome[917280*i + rv_qsyn + 183456:917280*i + rv_qsyn + 275183] -> decode_syndrome  rounds=24
+    @4,906,163,000 c[336*i  | @4906163000 ns  c[336*i + rv_qrec + 48:336*i + rv_qrec + 95] -> decode_syndrome  rounds=24
+    @4,907,163,000 measure  | @4907163000 ns  measure  basis=Z  ancilla[1211953*i + rv_anc + 280511]  -> c[3319*i + rv_ic + 1105]
+    @7,317,330,000 release_ancilla  | @7317330000 ns  release_ancilla  count=1  ancilla[1211953*i + rv_anc + 280511]
+    [2 x call logicalFrameZ_c] @4,907,563,000..4,907,564,000 steps [1000]  | @4907563000 ns  call logicalFrameZ_c((posBase + posStride*(i%segLen) + rv_database + segStride*(i/segLen))%1480, 5278*((posBase + posStride*(i%segLen) + rv_data
+    @836,093,000 request_ancilla  | @836093000 ns  request_ancilla  count=5278  patch  ancilla[1211953*i + rv_anc + 373392:1211953*i + rv_anc + 378669]
+    @836,193,000 call encodeYPlus  | @836193000 ns  call encodeYPlus(1211953*i + rv_anc + 373392)
+    for 0 <= rv_round29 < 24 every 951000 ns:
+      @4,907,565,000 call surfaceRoundLogicalAncilla  | @4907565000 ns  call surfaceRoundLogicalAncilla(1211953*i + rv_anc + 373392, 1211953*i + rv_anc + 3822*rv_round29 + 378670, 275184*i + rv_is + 3822*rv_round29 + 91728)
+    @5,646,784,000 syndrome[275184*i  | @5646784000 ns  syndrome[275184*i + rv_is + 91728:275184*i + rv_is + 183455] -> decode_syndrome  rounds=24
+    @4,930,279,000 request_ancilla  | @4930279000 ns  request_ancilla  count=1  ancilla[1211953*i + rv_anc + 470398]
+    @4,930,379,000 H  | @4930379000 ns  H  ancilla[1211953*i + rv_anc + 470398]
+    @4,930,289,000 request_ancilla  | @4930289000 ns  request_ancilla  count=48  ancilla[1211953*i + rv_anc + 470399:1211953*i + rv_anc + 470446]
+    for 0 <= rv_s33 < 24 every 29721000 ns:
+      @4,930,389,000 H  | @4930389000 ns  H  ancilla[1211953*i + rv_anc + 2*rv_s33 + 470399]
+      @4,930,399,000 call logicalLadderX  | @4930399000 ns  call logicalLadderX((posBase + posStride*(i%segLen) + rv_database + segStride*(i/segLen))%1480, 1211953*i + rv_anc + 2*rv_s33 + 470399, 5278*((posBase + posStride*(i%segLen) + rv_datab
+      @4,960,120,000 route  | @4960120000 ns  route  ancilla[1211953*i + rv_anc + 2*rv_s33 + 470399], ancilla[1211953*i + rv_anc + 373392:1211953*i + rv_anc + 373482], ancilla[1211953*i + rv_anc + 374029:1211953*i + rv_anc + 37411
+      [182 x CZ] @4,960,121,000..4,963,741,000 steps [20000]  | @4960121000 ns  CZ  ancilla[1211953*i + rv_anc + 2*rv_s33 + 470399], ancilla[1211953*i + rv_anc + 373392]
+      @4,963,761,000 CNOT  | @4963761000 ns  CNOT  ancilla[1211953*i + rv_anc + 2*rv_s33 + 470399], ancilla[1211953*i + rv_anc + 470398]
+      @4,963,801,000 measure  | @4963801000 ns  measure  basis=X  ancilla[1211953*i + rv_anc + 2*rv_s33 + 470399]  -> c[336*i + rv_qrec + 2*rv_s33 + 96]
+      @4,963,771,000 H  | @4963771000 ns  H  ancilla[1211953*i + rv_anc + 2*rv_s33 + 470400]
+      @4,963,781,000 CNOT  | @4963781000 ns  CNOT  ancilla[1211953*i + rv_anc + 2*rv_s33 + 470400], ancilla[1211953*i + rv_anc + 470398]
+      @4,963,801,000 measure  | @4963801000 ns  measure  basis=X  ancilla[1211953*i + rv_anc + 2*rv_s33 + 470400]  -> c[336*i + rv_qrec + 2*rv_s33 + 97]
+    @7,317,330,000 release_ancilla  | @7317330000 ns  release_ancilla  count=48  ancilla[1211953*i + rv_anc + 470399:1211953*i + rv_anc + 470446]
+    for 0 <= rv_r35 < 24 every 951000 ns:
+      @5,647,784,000 call surfaceRound  | @5647784000 ns  call surfaceRound(5278*((posBase + posStride*(i%segLen) + rv_database + segStride*(i/segLen))/1480), 1211953*i + rv_anc + 7644*rv_r35 + 470447, 917280*i + rv_qsyn + 3822*rv_r35 + 27518
+      @5,647,784,000 call surfaceRoundLogicalAncilla  | @5647784000 ns  call surfaceRoundLogicalAncilla(1211953*i + rv_anc + 373392, 1211953*i + rv_anc + 7644*rv_r35 + 474269, 917280*i + rv_qsyn + 3822*rv_r35 + 366912)
+    [2 x syndrome[917280*i] @5,670,608,000..5,670,608,000 steps [0]  | @5670608000 ns  syndrome[917280*i + rv_qsyn + 275184:917280*i + rv_qsyn + 366911] -> decode_syndrome  rounds=24
+    @5,669,208,000 c[336*i  | @5669208000 ns  c[336*i + rv_qrec + 96:336*i + rv_qrec + 143] -> decode_syndrome  rounds=24
+    @5,670,208,000 measure  | @5670208000 ns  measure  basis=Z  ancilla[1211953*i + rv_anc + 470398]  -> c[3319*i + rv_ic + 1106]
+    @7,317,330,000 release_ancilla  | @7317330000 ns  release_ancilla  count=1  ancilla[1211953*i + rv_anc + 470398]
+    @5,670,498,000 request_ancilla  | @5670498000 ns  request_ancilla  count=1  ancilla[1211953*i + rv_anc + 653903]
+    @5,670,598,000 H  | @5670598000 ns  H  ancilla[1211953*i + rv_anc + 653903]
+    @5,670,508,000 request_ancilla  | @5670508000 ns  request_ancilla  count=48  ancilla[1211953*i + rv_anc + 653904:1211953*i + rv_anc + 653951]
+    for 0 <= rv_s41 < 24 every 1131000 ns:
+      @5,670,608,000 request_ancilla  | @5670608000 ns  request_ancilla  count=46  ancilla[1211953*i + rv_anc + 46*rv_s41 + 653952:1211953*i + rv_anc + 46*rv_s41 + 653997]
+      @5,670,708,000 H  | @5670708000 ns  H  ancilla[1211953*i + rv_anc + 46*rv_s41 + 653952]
+      @5,670,718,000 route  | @5670718000 ns  route  ancilla[1211953*i + rv_anc + 46*rv_s41 + 653952:1211953*i + rv_anc + 46*rv_s41 + 653997], ancilla[1211953*i + rv_anc + 373392:1211953*i + rv_anc + 373573], ancilla[1211953*i + r
+      [228 x CNOT] @5,670,719,000..5,670,919,000 steps [-80000, -60000, -40000, 0, 20000]  | @5670719000 ns  CNOT  ancilla[1211953*i + rv_anc + 46*rv_s41 + 653952:1211953*i + rv_anc + 46*rv_s41 + 653953]
+      [46 x measure] @5,670,939,000..5,670,939,000 steps [0]  | @5670939000 ns  measure  basis=X  ancilla[1211953*i + rv_anc + 46*rv_s41 + 653952]  -> c[3319*i + rv_ic + 46*rv_s41 + 1107]
+      @5,671,739,000 release_ancilla  | @5671739000 ns  release_ancilla  count=46  ancilla[1211953*i + rv_anc + 46*rv_s41 + 653952:1211953*i + rv_anc + 46*rv_s41 + 653997]
+      @5,670,929,000 H  | @5670929000 ns  H  ancilla[1211953*i + rv_anc + 2*rv_s41 + 653905]
+      @5,670,939,000 route  | @5670939000 ns  route  ancilla[1211953*i + rv_anc + 2*rv_s41 + 653905], ancilla[1211953*i + rv_anc + 653903]
+      @5,670,940,000 CNOT  | @5670940000 ns  CNOT  ancilla[1211953*i + rv_anc + 2*rv_s41 + 653905], ancilla[1211953*i + rv_anc + 653903]
+      @5,671,339,000 measure  | @5671339000 ns  measure  basis=X  ancilla[1211953*i + rv_anc + 2*rv_s41 + 653905]  -> c[336*i + rv_qrec + 2*rv_s41 + 145]
+    @7,317,330,000 release_ancilla  | @7317330000 ns  release_ancilla  count=48  ancilla[1211953*i + rv_anc + 653904:1211953*i + rv_anc + 653951]
+    for 0 <= rv_r49 < 24 every 951000 ns:
+      @5,697,752,000 call surfaceRoundLogicalAncilla  | @5697752000 ns  call surfaceRoundLogicalAncilla(1211953*i + rv_anc + 373392, 1211953*i + rv_anc + 3822*rv_r49 + 655056, 917280*i + rv_qsyn + 3822*rv_r49 + 458640)
+    @7,317,330,000 release_ancilla  | @7317330000 ns  release_ancilla  count=5278  patch  ancilla[1211953*i + rv_anc + 373392:1211953*i + rv_anc + 378669]
+    @5,719,152,000 c[3319*i  | @5719152000 ns  c[3319*i + rv_ic + 1107:3319*i + rv_ic + 2210] -> decode_syndrome  rounds=24
+    for 0 <= rv_s41 < 24 every 1000 ns:
+      @5,720,152,000 c[3319*i  | @5720152000 ns  c[3319*i + rv_ic + 46*rv_s41 + 1107:3319*i + rv_ic + 46*rv_s41 + 1152] -> parity  bits=46  ⊕ rv_catp43 < 46 . (c[3319*i + rv_catp43 + rv_ic + 46*rv_s41 + 1107] ∧ 1)  -> c[336*i + rv_qr
+    @5,720,576,000 syndrome[917280*i  | @5720576000 ns  syndrome[917280*i + rv_qsyn + 458640:917280*i + rv_qsyn + 550367] -> decode_syndrome  rounds=24
+    @5,720,176,000 c[336*i  | @5720176000 ns  c[336*i + rv_qrec + 144:336*i + rv_qrec + 191] -> decode_syndrome  rounds=24
+    @5,721,176,000 measure  | @5721176000 ns  measure  basis=Z  ancilla[1211953*i + rv_anc + 653903]  -> c[3319*i + rv_ic + 2211]
+    @7,317,330,000 release_ancilla  | @7317330000 ns  release_ancilla  count=1  ancilla[1211953*i + rv_anc + 653903]
+    [2 x call logicalFrameX_c] @5,721,576,000..5,721,577,000 steps [1000]  | @5721576000 ns  call logicalFrameX_c((posBase + posStride*(i%segLen) + rv_database + segStride*(i/segLen))%1480, 5278*((posBase + posStride*(i%segLen) + rv_data
+    @1,650,106,000 request_ancilla  | @1650106000 ns  request_ancilla  count=5278  patch  ancilla[1211953*i + rv_anc + 746784:1211953*i + rv_anc + 752061]
+    @1,650,206,000 call encodeYPlus  | @1650206000 ns  call encodeYPlus(1211953*i + rv_anc + 746784)
+    for 0 <= rv_round54 < 24 every 951000 ns:
+      @5,721,578,000 call surfaceRoundLogicalAncilla  | @5721578000 ns  call surfaceRoundLogicalAncilla(1211953*i + rv_anc + 746784, 1211953*i + rv_anc + 3822*rv_round54 + 752062, 275184*i + rv_is + 3822*rv_round54 + 183456)
+    @6,482,877,000 syndrome[275184*i  | @6482877000 ns  syndrome[275184*i + rv_is + 183456:275184*i + rv_is + 275183] -> decode_syndrome  rounds=24
+    @5,744,292,000 request_ancilla  | @5744292000 ns  request_ancilla  count=1  ancilla[1211953*i + rv_anc + 843790]
+    @5,744,392,000 H  | @5744392000 ns  H  ancilla[1211953*i + rv_anc + 843790]
+    @5,744,302,000 request_ancilla  | @5744302000 ns  request_ancilla  count=48  ancilla[1211953*i + rv_anc + 843791:1211953*i + rv_anc + 843838]
+    for 0 <= rv_s58 < 24 every 30641000 ns:
+      @5,744,402,000 H  | @5744402000 ns  H  ancilla[1211953*i + rv_anc + 2*rv_s58 + 843791]
+      @5,744,412,000 call logicalLadderZ  | @5744412000 ns  call logicalLadderZ((posBase + posStride*(i%segLen) + rv_database + segStride*(i/segLen))%1480, 1211953*i + rv_anc + 2*rv_s58 + 843791, 5278*((posBase + posStride*(i%segLen) + rv_datab
+      @5,775,053,000 route  | @5775053000 ns  route  ancilla[1211953*i + rv_anc + 2*rv_s58 + 843791], ancilla[1211953*i + rv_anc + 746784:1211953*i + rv_anc + 746874], ancilla[1211953*i + rv_anc + 747421:1211953*i + rv_anc + 74751
+      [182 x CZ] @5,775,054,000..5,778,674,000 steps [20000]  | @5775054000 ns  CZ  ancilla[1211953*i + rv_anc + 2*rv_s58 + 843791], ancilla[1211953*i + rv_anc + 746784]
+      @5,778,694,000 CNOT  | @5778694000 ns  CNOT  ancilla[1211953*i + rv_anc + 2*rv_s58 + 843791], ancilla[1211953*i + rv_anc + 843790]
+      @5,778,734,000 measure  | @5778734000 ns  measure  basis=X  ancilla[1211953*i + rv_anc + 2*rv_s58 + 843791]  -> c[336*i + rv_qrec + 2*rv_s58 + 192]
+      @5,778,704,000 H  | @5778704000 ns  H  ancilla[1211953*i + rv_anc + 2*rv_s58 + 843792]
+      @5,778,714,000 CNOT  | @5778714000 ns  CNOT  ancilla[1211953*i + rv_anc + 2*rv_s58 + 843792], ancilla[1211953*i + rv_anc + 843790]
+      @5,778,734,000 measure  | @5778734000 ns  measure  basis=X  ancilla[1211953*i + rv_anc + 2*rv_s58 + 843792]  -> c[336*i + rv_qrec + 2*rv_s58 + 193]
+    @7,317,330,000 release_ancilla  | @7317330000 ns  release_ancilla  count=48  ancilla[1211953*i + rv_anc + 843791:1211953*i + rv_anc + 843838]
+    for 0 <= rv_r60 < 24 every 951000 ns:
+      @6,483,877,000 call surfaceRound  | @6483877000 ns  call surfaceRound(5278*((posBase + posStride*(i%segLen) + rv_database + segStride*(i/segLen))/1480), 1211953*i + rv_anc + 7644*rv_r60 + 843839, 917280*i + rv_qsyn + 3822*rv_r60 + 55036
+      @6,483,877,000 call surfaceRoundLogicalAncilla  | @6483877000 ns  call surfaceRoundLogicalAncilla(1211953*i + rv_anc + 746784, 1211953*i + rv_anc + 7644*rv_r60 + 847661, 917280*i + rv_qsyn + 3822*rv_r60 + 642096)
+    [2 x syndrome[917280*i] @7,316,330,000..7,316,330,000 steps [0]  | @7316330000 ns  syndrome[917280*i + rv_qsyn + 550368:917280*i + rv_qsyn + 642095] -> decode_syndrome  rounds=24
+    @6,505,301,000 c[336*i  | @6505301000 ns  c[336*i + rv_qrec + 192:336*i + rv_qrec + 239] -> decode_syndrome  rounds=24
+    @6,506,301,000 measure  | @6506301000 ns  measure  basis=Z  ancilla[1211953*i + rv_anc + 843790]  -> c[3319*i + rv_ic + 2212]
+    @7,317,330,000 release_ancilla  | @7317330000 ns  release_ancilla  count=1  ancilla[1211953*i + rv_anc + 843790]
+    @6,506,591,000 request_ancilla  | @6506591000 ns  request_ancilla  count=1  ancilla[1211953*i + rv_anc + 1027295]
+    @6,506,691,000 H  | @6506691000 ns  H  ancilla[1211953*i + rv_anc + 1027295]
+    @6,506,601,000 request_ancilla  | @6506601000 ns  request_ancilla  count=48  ancilla[1211953*i + rv_anc + 1027296:1211953*i + rv_anc + 1027343]
+    for 0 <= rv_s66 < 24 every 1131000 ns:
+      @6,506,701,000 request_ancilla  | @6506701000 ns  request_ancilla  count=46  ancilla[1211953*i + rv_anc + 46*rv_s66 + 1027344:1211953*i + rv_anc + 46*rv_s66 + 1027389]
+      @6,506,801,000 H  | @6506801000 ns  H  ancilla[1211953*i + rv_anc + 46*rv_s66 + 1027344]
+      @6,506,811,000 route  | @6506811000 ns  route  ancilla[1211953*i + rv_anc + 46*rv_s66 + 1027344:1211953*i + rv_anc + 46*rv_s66 + 1027389], ancilla[1211953*i + rv_anc + 746784:1211953*i + rv_anc + 746965], ancilla[1211953*i +
+      [228 x CNOT] @6,506,812,000..6,507,012,000 steps [-80000, -60000, -40000, 0, 20000]  | @6506812000 ns  CNOT  ancilla[1211953*i + rv_anc + 46*rv_s66 + 1027344:1211953*i + rv_anc + 46*rv_s66 + 1027345]
+      [46 x measure] @6,507,032,000..6,507,032,000 steps [0]  | @6507032000 ns  measure  basis=X  ancilla[1211953*i + rv_anc + 46*rv_s66 + 1027344]  -> c[3319*i + rv_ic + 46*rv_s66 + 2213]
+      @6,507,832,000 release_ancilla  | @6507832000 ns  release_ancilla  count=46  ancilla[1211953*i + rv_anc + 46*rv_s66 + 1027344:1211953*i + rv_anc + 46*rv_s66 + 1027389]
+      @6,507,022,000 H  | @6507022000 ns  H  ancilla[1211953*i + rv_anc + 2*rv_s66 + 1027297]
+      @6,507,032,000 route  | @6507032000 ns  route  ancilla[1211953*i + rv_anc + 2*rv_s66 + 1027297], ancilla[1211953*i + rv_anc + 1027295]
+      @6,507,033,000 CNOT  | @6507033000 ns  CNOT  ancilla[1211953*i + rv_anc + 2*rv_s66 + 1027297], ancilla[1211953*i + rv_anc + 1027295]
+      @6,507,432,000 measure  | @6507432000 ns  measure  basis=X  ancilla[1211953*i + rv_anc + 2*rv_s66 + 1027297]  -> c[336*i + rv_qrec + 2*rv_s66 + 241]
+    @7,317,330,000 release_ancilla  | @7317330000 ns  release_ancilla  count=48  ancilla[1211953*i + rv_anc + 1027296:1211953*i + rv_anc + 1027343]
+    for 0 <= rv_r74 < 24 every 951000 ns:
+      @6,533,845,000 call surfaceRoundLogicalAncilla  | @6533845000 ns  call surfaceRoundLogicalAncilla(1211953*i + rv_anc + 746784, 1211953*i + rv_anc + 3822*rv_r74 + 1028448, 917280*i + rv_qsyn + 3822*rv_r74 + 733824)
+    @7,317,330,000 release_ancilla  | @7317330000 ns  release_ancilla  count=5278  patch  ancilla[1211953*i + rv_anc + 746784:1211953*i + rv_anc + 752061]
+    @6,555,245,000 c[3319*i  | @6555245000 ns  c[3319*i + rv_ic + 2213:3319*i + rv_ic + 3316] -> decode_syndrome  rounds=24
+    for 0 <= rv_s66 < 24 every 1000 ns:
+      @6,556,245,000 c[3319*i  | @6556245000 ns  c[3319*i + rv_ic + 46*rv_s66 + 2213:3319*i + rv_ic + 46*rv_s66 + 2258] -> parity  bits=46  ⊕ rv_catp68 < 46 . (c[3319*i + rv_catp68 + rv_ic + 46*rv_s66 + 2213] ∧ 1)  -> c[336*i + rv_qr
+    @7,316,330,000 syndrome[917280*i  | @7316330000 ns  syndrome[917280*i + rv_qsyn + 733824:917280*i + rv_qsyn + 825551] -> decode_syndrome  rounds=24
+    @6,556,269,000 c[336*i  | @6556269000 ns  c[336*i + rv_qrec + 240:336*i + rv_qrec + 287] -> decode_syndrome  rounds=24
+    @6,557,269,000 measure  | @6557269000 ns  measure  basis=Z  ancilla[1211953*i + rv_anc + 1027295]  -> c[3319*i + rv_ic + 3317]
+    @7,317,330,000 release_ancilla  | @7317330000 ns  release_ancilla  count=1  ancilla[1211953*i + rv_anc + 1027295]
+    [2 x call logicalFrameZ_c] @6,557,669,000..6,557,670,000 steps [1000]  | @6557669000 ns  call logicalFrameZ_c((posBase + posStride*(i%segLen) + rv_database + segStride*(i/segLen))%1480, 5278*((posBase + posStride*(i%segLen) + rv_data
+    @6,557,561,000 request_ancilla  | @6557561000 ns  request_ancilla  count=1  ancilla[1211953*i + rv_anc + 1120176]
+    @6,557,661,000 H  | @6557661000 ns  H  ancilla[1211953*i + rv_anc + 1120176]
+    @6,557,571,000 request_ancilla  | @6557571000 ns  request_ancilla  count=48  ancilla[1211953*i + rv_anc + 1120177:1211953*i + rv_anc + 1120224]
+    for 0 <= rv_s79 < 24 every 30641000 ns:
+      @6,557,671,000 H  | @6557671000 ns  H  ancilla[1211953*i + rv_anc + 2*rv_s79 + 1120177]
+      @6,557,681,000 call logicalLadderZ  | @6557681000 ns  call logicalLadderZ((posBase + posStride*(i%segLen) + rv_database + segStride*(i/segLen))%1480, 1211953*i + rv_anc + 2*rv_s79 + 1120177, 5278*((posBase + posStride*(i%segLen) + rv_data
+      @6,588,322,000 route  | @6588322000 ns  route  ancilla[1211953*i + rv_anc + 2*rv_s79 + 1120177], ancilla[1211953*i + rv_anc + 1120176], ancilla[1211953*i + rv_anc + 2*rv_s79 + 1120178]
+      @6,588,323,000 CNOT  | @6588323000 ns  CNOT  ancilla[1211953*i + rv_anc + 2*rv_s79 + 1120177], ancilla[1211953*i + rv_anc + 1120176]
+      @6,588,363,000 measure  | @6588363000 ns  measure  basis=X  ancilla[1211953*i + rv_anc + 2*rv_s79 + 1120177]  -> c[336*i + rv_qrec + 2*rv_s79 + 288]
+      @6,588,333,000 H  | @6588333000 ns  H  ancilla[1211953*i + rv_anc + 2*rv_s79 + 1120178]
+      @6,588,343,000 CNOT  | @6588343000 ns  CNOT  ancilla[1211953*i + rv_anc + 2*rv_s79 + 1120178], ancilla[1211953*i + rv_anc + 1120176]
+      @6,588,363,000 measure  | @6588363000 ns  measure  basis=X  ancilla[1211953*i + rv_anc + 2*rv_s79 + 1120178]  -> c[336*i + rv_qrec + 2*rv_s79 + 289]
+    @7,317,330,000 release_ancilla  | @7317330000 ns  release_ancilla  count=48  ancilla[1211953*i + rv_anc + 1120177:1211953*i + rv_anc + 1120224]
+    for 0 <= rv_r81 < 24 every 951000 ns:
+      @7,293,506,000 call surfaceRound  | @7293506000 ns  call surfaceRound(5278*((posBase + posStride*(i%segLen) + rv_database + segStride*(i/segLen))/1480), 1211953*i + rv_anc + 3822*rv_r81 + 1120225, 917280*i + rv_qsyn + 3822*rv_r81 + 8255
+    @7,316,330,000 syndrome[917280*i  | @7316330000 ns  syndrome[917280*i + rv_qsyn + 825552:917280*i + rv_qsyn + 917279] -> decode_syndrome  rounds=24
+    @7,315,930,000 c[336*i  | @7315930000 ns  c[336*i + rv_qrec + 288:336*i + rv_qrec + 335] -> decode_syndrome  rounds=24
+    @7,316,930,000 measure  | @7316930000 ns  measure  basis=Z  ancilla[1211953*i + rv_anc + 1120176]  -> c[3319*i + rv_ic + 3318]
+    @7,317,330,000 release_ancilla  | @7317330000 ns  release_ancilla  count=1  ancilla[1211953*i + rv_anc + 1120176]
+  @7317330000*W ns  call powerProduct(w/2, addrBase, ppLow, rv_database, 917623*W, 3*W, 917280*W + rv_qsyn, 336*W + rv_qrec, 1211953*W + rv_anc, 275184*W + rv_is, 3319*W + rv_ic)
+  @7317330000*W + 1576424000*(w/2 - 1) + 7104968000*((w/2 - 1)*(2^(w/2 - 1) - 1)) + 1567328000 ns  call powerProduct(w - w/2, addrBase + w/2, ppHigh, rv_database, 917623*W + 458787*(w/2 - 1) + 2202207*((w/2 - 1)*(2^(w/2 - 1) - 1)) + 458787, 3*W + (w/2 - 1) + 6*((w/2 - 1)*(2^(w/2 - 1) - 1)) + 1, 9172
+  for 0 <= i < W every 3178816000*(2^(w - w/2)*2^(w/2)) + 2000 ns:
+    @7317330000*W + 1576424000*(w - (w/2 + 1)) + 7104968000*((w - (w/2 + 1))*(2^(w - (w/2 + 1)) - 1)) + 1576424000*(w/2 - 1) + 7104968000*((w/2 - 1)*(2^(w/2 - 1) - 1)) + 3134656000 ns  c[336*i + rv_qrec + 334:336*i + rv_qrec + 335] -> pauli_frame_update
+    when c[336*i + rv_qrec + 334:336*i + rv_qrec + 335]:
+      @7317330000*W + 1576424000*(w - (w/2 + 1)) + 7104968000*((w - (w/2 + 1))*(2^(w - (w/2 + 1)) - 1)) + 1576424000*(w/2 - 1) + 7104968000*((w/2 - 1)*(2^(w/2 - 1) - 1)) + 3134657000 ns  call maskedPhaseFlips(w/2, w - w/2, ppLow, ppHigh, W*tOff*2^(w/2) + i*2^(w/2), rv_database, 917623*W + 1835148*(i
+      @7317330000*W + 1576424000*(w - (w/2 + 1)) + 7104968000*((w - (w/2 + 1))*(2^(w - (w/2 + 1)) - 1)) + 1576424000*(w/2 - 1) + 7104968000*((w/2 - 1)*(2^(w/2 - 1) - 1)) + 3178816000*(2^(w - w/2)*2^(w/2)) + 3134657000 ns  call logicalFrameX_((posBase + posStride*(i%segLen) + rv_database + segStride*
+

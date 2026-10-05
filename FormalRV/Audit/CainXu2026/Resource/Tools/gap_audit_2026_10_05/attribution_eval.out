@@ -1,0 +1,45 @@
+cxModExp line 3926676 span d 64127062.055732824
+cxMultiplication line 3924399 span d 105820.2344154007
+cxMultiplyAdd line 3924394 span d 52910.11720770035
+cxLaAt line 3924391 span s 10936445.279295 env {'qecParam24': 5, 'wMul': 5, 'W': 2048, 'bits': 2086, 'gSep': 2086, 'pieceLen': 2086, 'lg': 11, 'srcBase': 0, 'tgtBase': 4173, 'anzBase': 8346, 'addrZone': 12519, 'eBase': 51804, 'eWin': 0, 'k': 0, 'ctrlIdx': 57864, 'tOff': 0, 'cb': 57865}
+cxLaRunwayAt span s 10936413.932735 {'w': 10, 'W': 2048, 'bits': 2086, 'gSep': 2086, 'pieceLen': 2086, 'lg': 11, 'addrBase': 12519, 'ancBase': 12529, 'ppLow': 12539, 'ppHigh': 12571, 'runBase': 4173, 'anzBase': 8346, 'ctrlIdx': 57864, 'tOff': 0, 'cb': 57865}
+== unaryQROMSegCoh (call at line 3924378) span s 3323953.317229 {'d': 10, 'W': 2048, 'addrBase': 12519, 'ancBase': 12529, 'posBase': 6259, 'posStride': 1, 'segLen': 2086, 'segStride': 2087, 'ctrlIdx': 57864, 'base': 0, 'tOff': 0, 'cb': 57865}
+   rv_span arg terms: see cxLaRunwayAt line 3924378
+      3,323,953.317 s  100.00%  rv_span
+== qclaRunwayAddC (call at line 3924379) span s 928798.454398 {'bits': 2086, 'gSep': 2086, 'pieceLen': 2086, 'lg': 11, 'runBase': 4173, 'ancBase': 8346}
+        293,046.620 s   31.55%  (14061738000 * (((lg - 1) * (pieceLen - 2)) * (((bits + gSep) - 1) / gSep)))
+        146,593.619 s   15.78%  (7030869000 * (((lg - 1) * (pieceLen - 1)) * (((bits + gSep) - 1) / gSep)))
+        146,523.310 s   15.78%  (14061738000 * (((lg - 1) * ((((pieceLen - 1) + 1) / 2) - 1)) * (((bits + gSep) - 1) / gSep)))
+        146,382.693 s   15.76%  (14061738000 * (((((lg - 1) + (pieceLen - ((pieceLen - ((2 ^ lg) + 1)) + (2 ^ lg)))) - 1) * (((pieceLen - 1) / 2) - 1)) * (((bits + gSep) - 1) / gSep)))
+         73,261.655 s    7.89%  (7030869000 * (((lg - 1) * ((pieceLen - 1) / 2)) * (((bits + gSep) - 1) / gSep)))
+         47,245.969 s    5.09%  (22659937000 * ((pieceLen - 1) * (((bits + gSep) - 1) / gSep)))
+         29,304.662 s    3.16%  (14061738000 * (((pieceLen - 2) * (pieceLen - ((pieceLen - ((2 ^ lg) + 1)) + (2 ^ lg)))) * (((bits + gSep) - 1) / gSep)))
+         14,659.362 s    1.58%  (7030869000 * (((pieceLen - 1) * (pieceLen - ((pieceLen - ((2 ^ lg) + 1)) + (2 ^ lg)))) * (((bits + gSep) - 1) / gSep)))
+         14,652.331 s    1.58%  (14061738000 * (((pieceLen - ((pieceLen - ((2 ^ lg) + 1)) + (2 ^ lg))) * ((((pieceLen - 1) + 1) / 2) - 1)) * (((bits + gSep) - 1) / gSep)))
+          7,326.165 s    0.79%  (7030869000 * (((pieceLen - ((pieceLen - ((2 ^ lg) + 1)) + (2 ^ lg))) * ((pieceLen - 1) / 2)) * (((bits + gSep) - 1) / gSep)))
+          6,532.623 s    0.70%  (3134656000 * ((pieceLen - 2) * (((bits + gSep) - 1) / gSep)))
+          3,269.446 s    0.35%  (1567328000 * (pieceLen * (((bits + gSep) - 1) / gSep)))
+== cxUnlookup (call at line 3924380) span s 6683662.161108 {'W': 2048, 'posBase': 6259, 'posStride': 1, 'segLen': 2086, 'segStride': 2087, 'w': 10, 'addrBase': 12519, 'ppLow': 12539, 'ppHigh': 12571, 'tOff': 0, 'cb': 10410}
+      6,666,460.332 s   99.74%  (3178816000 * ((W * (2 ^ (w - (w / 2)))) * (2 ^ (w / 2))))
+         14,985.896 s    0.22%  (7317332000 * W)
+            665.959 s    0.01%  (8879451000 * ((w - (w / 2)) * ((2 ^ (w - ((w / 2) + 1))) - 1)))
+            665.959 s    0.01%  (8879451000 * (((2 ^ ((w / 2) - 1)) - 1) * (w / 2)))
+            426.298 s    0.01%  (7104968000 * ((w - ((w / 2) + 1)) * ((2 ^ (w - ((w / 2) + 1))) - 1)))
+            426.298 s    0.01%  (7104968000 * (((w / 2) - 1) * ((2 ^ ((w / 2) - 1)) - 1)))
+              7.837 s    0.00%  (1567328000 * (w - (w / 2)))
+              7.837 s    0.00%  (1567328000 * (w / 2))
+              6.306 s    0.00%  (1576424000 * (w - ((w / 2) + 1)))
+              6.306 s    0.00%  (1576424000 * ((w / 2) - 1))
+              3.135 s    0.00%  3134658000
+   -- cxPhaseFixup line 3924373 span s 6682314.570176
+         6,666,460.332 s  (3178816000 * ((W * (2 ^ (w - (w / 2)))) * (2 ^ (w / 2))))
+            14,985.896 s  (7317332000 * W)
+               426.298 s  (7104968000 * ((w - ((w / 2) + 1)) * ((2 ^ (w - ((w / 2) + 1))) - 1)))
+               426.298 s  (7104968000 * (((w / 2) - 1) * ((2 ^ ((w / 2) - 1)) - 1)))
+                 6.306 s  (1576424000 * (w - ((w / 2) + 1)))
+                 6.306 s  (1576424000 * ((w / 2) - 1))
+                 3.135 s  3134656000
+   -- powerProductRelease line 3924374 span s 673.795466
+               665.959 s  (8879451000 * (k * ((2 ^ (k - 1)) - 1)))
+                 7.837 s  (1567328000 * k)
+                 0.000 s  1000

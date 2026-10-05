@@ -1,0 +1,42 @@
+NLA=506616; allowance per LA = 16.543 s (504,192 -> 16.622 s)
+check FO+UT=3,323,953.3 vs lookup 3,323,953.3; other=31.3 s
+non-modexp 6,744.1 d = 0.0105 %
+
+== additive shares of the compiled program (COMPILED)
+  fan-out per word bit (FO)               3,306,000.7 s/LA        19,385,103 d   30.226 %
+  unary iteration (UT)                       17,952.6 s/LA           105,267 d    0.164 %
+  phase fix-up per word bit (PF)          6,666,460.3 s/LA        39,089,531 d   60.950 %
+  word X-readout loop (HX)                   14,985.9 s/LA            87,871 d    0.137 %
+  unlookup power products etc.                2,215.9 s/LA            12,993 d    0.020 %
+  adder, packed serial                      159,016.7 s/LA           932,412 d    1.454 %
+  adder, trip-pitch slack                   769,781.8 s/LA         4,513,701 d    7.038 %
+  LA other (copyWindowTo)                        31.3 s/LA               184 d    0.000 %
+  coset prep x2 + IQFT + rest                                     6,744 d   0.0105 %
+
+== sequential removal of OURS items (MODEL; order fixed)
+  S1 fuse-fanout: 1 fused CX per address (1.576 s each)        10,936,445.3 ->    7,632,058.8 s/LA  x     1.43  OURS compiler  [44,751,425 d]
+  S2 one phase flip per address, not per word bit               7,632,058.8 ->      968,853.6 s/LA  x     7.88  OURS .prog  [5,680,981 d]
+  S3 adder trips packed (no max-trip pitch)                       968,853.6 ->      199,071.8 s/LA  x     4.87  OURS compiler  [1,167,280 d]
+  S4 per-merge lowering (round 31.6 ms -> 1.50 ms): x21 (low) -> 9,480 s/LA = 55,585 d
+  S4 per-merge lowering (round 31.6 ms -> 1.26 ms): x25 (mid) -> 7,963 s/LA = 46,691 d
+  S4 per-merge lowering (round 31.6 ms -> 1.02 ms): x31 (high) -> 6,422 s/LA = 37,654 d
+  S4 PPM round 31.6 ms -> 1.25 ms (parallel/cat ladder, no max-weight case)      199,071.8 ->        7,962.9 s/LA  x    25.00  OURS lowering (on LP24 weights)  [46,691 d]
+  OURS-removed (AUTHOR premises NOT granted): 7,963 s/LA -> 46,691 d (range 37,654-55,585 d)
+  S1 upper (fused-fan ladder up to 4x longer): fan-out 7,828 s/LA instead of 1,614
+  coset prep as cm additions: 5.6 d; semiclassical IQFT: 3.2 d; coherent IQFT compiled /25: 177 d
+
+== AUTHOR / OPEN premises granted (MODEL), per LA, tau_s units
+  paper tau_s = 13.33 ms (2d/3 rounds of 1 ms): adder 3.55 s, factory 4.51 s, lookup 27.3-68.2 s, unlookup 2.92 s => 33.8-79.2 s/LA = 198-464 d = 2.04-4.79 x 97 d
+  ours after S4: 24 rounds x 1.25 ms: adder 7.98 s, factory 4.51 s, lookup 61.4-153.5 s, unlookup 6.57 s => 76.0-172.5 s/LA = 445-1,012 d = 4.59-10.43 x 97 d
+
+== per-merge factor decomposition (COMPILED constants)
+  ZZ merge 758.2 ms, XX merge 736.1 ms; paper tau_s 13.33 ms -> x56.9
+  rounds 24/13.33 = 1.80 (= 24/20 1.20 x 20/13.33 1.50)
+  round 31.59 ms vs 1 ms = 31.6; max-weight charging Z 2.09, X 3.14
+  mean-weight round Z 15.14 ms -> residual serial-ladder factor 15.1
+  Toffoli 7.031 s = 3 merges 2.287 s + 3 serial CZ fix-ups 4.744 s; vs 3 merges: x3.07; expected if fix-ups only when needed: 4.65 s
+  adder: declared/packed 5.84; packed/parallel-layers 260; Toffolis 20,758 in 86 layers
+
+== top-down product check
+  product of S1..S4 = 1,373; compiled/ours_removed = 1,373
+  total ratio compiled/97 d = 661,173; ours_removed/97 = 481

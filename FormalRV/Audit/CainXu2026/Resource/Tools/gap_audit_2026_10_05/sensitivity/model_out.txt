@@ -1,0 +1,125 @@
+listing program end (sum of declared spans): 5,541,160,853,073,787,024,000 ns = 64,133,806.2 d
+model at baseline machine:                   5,541,160,853,073,788,141,568 ns = 64,133,806.2 d   error +1.89e-14 %
+unexplained ns spread proportionally: 0.005 % of the end
+literal decomposition (top 25 by share):
+     6,357,632,000 x      531,225,378,816 =  60.94996 %   2x3178816000
+     3,152,848,000 x      531,227,405,280 =  30.22614 %   2x1576424000
+    28,123,476,000 x       11,347,185,168 =   5.75912 %   4x7030869000
+    14,061,738,000 x        8,713,035,276 =   2.21110 %   2x7030869000
+    45,319,874,000 x          528,147,180 =   0.43196 %   6x7030869000 + 2x1567328000 + 4000
+    35,097,894,000 x          259,134,084 =   0.16414 %   2x4071372000 + 6x3178816000 + 5x1576424000 + 134000
+    14,634,664,000 x          518,774,784 =   0.13701 %   2x7317330000 + 4000
+     6,269,312,000 x          530,426,952 =   0.06001 %   4x1567328000
+     3,134,656,000 x          530,933,568 =   0.03004 %   2x1567328000
+    17,758,902,000 x           37,996,200 =   0.01218 %   2x8879451000
+    14,209,936,000 x           30,396,960 =   0.00780 %   2x7104968000
+    13,254,313,000 x            8,861,328 =   0.00212 %   1x10119657000 + 2x1567328000
+     6,529,749,000 x           17,071,030 =   0.00201 %   span synthItemZ7
+     5,161,990,000 x           17,179,042 =   0.00160 %   span synthItemZ21
+     9,335,327,000 x            8,861,252 =   0.00149 %   pitch in relocMajChain
+     7,221,390,000 x            8,535,515 =   0.00111 %   span synthItemZZ6
+     5,921,309,000 x            8,589,521 =   0.00092 %   span synthItemZZ20
+     4,898,470,000 x            9,022,780 =   0.00080 %   span synthItemZ5
+     5,657,789,000 x            4,511,390 =   0.00046 %   span synthItemZZ4
+     6,269,316,000 x              253,308 =   0.00003 %   4x1567328000 + 4000
+    24,156,970,000 x                4,172 =   0.00000 %   3x6484735000 + 3x1567328000 + 781000
+     6,557,671,000 x                3,029 =   0.00000 %   4.183981272586211x1567328000
+     6,484,735,000 x                3,029 =   0.00000 %   pitch in hadamards
+     2,327,098,000 x                3,029 =   0.00000 %   pitch in cxExpMeasure
+    15,820,062,000 x                   76 =   0.00000 %   1x9335327000 + 1x6484735000
+field shares of the baseline end (n_f * t_f / end):
+  g1     count        426,006,048,699,993   share   0.0769 %
+  g2     count    265,478,930,866,117,152   share  95.8207 %
+  meas   count        444,750,114,223,477   share   3.2105 %
+  reset  count        418,996,473,207,960   share   0.7562 %
+  route  count        651,272,928,404,443   share   0.0118 %
+  dec    count          6,860,550,166,197   share   0.1238 %
+  magic  count                          0   share   0.0000 %
+  frame  count         10,659,159,656,451   share   0.0002 %
+per-round derivative (d end / d rounds): 2,653,243 d per round; 24 rounds carry 99.29 % of the end
+
+gate2q_ns (one serial 2q gate incl. any per-gate transport)  (baseline 20,000 ns)
+  elasticity 0.9582;  +10 % at 22,087 ns;  2x at 40,872 ns
+           200 ns  runtime        3,294,885 d  gap/97d         33,968  paper*=   50.0 d  gap/paper*         65,906  round    515.4 us
+         1,000 ns  runtime        5,753,023 d  gap/97d         59,310  paper*=   51.7 d  gap/paper*        111,275  round    533.0 us
+         5,000 ns  runtime       18,043,714 d  gap/97d        186,018  paper*=   60.2 d  gap/paper*        299,545  round    621.0 us
+        10,000 ns  runtime       33,407,078 d  gap/97d        344,403  paper*=   70.9 d  gap/paper*        471,139  round    731.0 us
+        20,000 ns  runtime       64,133,806 d  gap/97d        661,173  paper*=   92.2 d  gap/paper*        695,240  round    951.0 us
+        50,000 ns  runtime      156,313,990 d  gap/97d      1,611,484  paper*=  156.3 d  gap/paper*      1,000,301  round   1611.0 us
+       100,000 ns  runtime      309,947,631 d  gap/97d      3,195,336  paper*=  263.0 d  gap/paper*      1,178,656  round   2711.0 us
+       200,000 ns  runtime      617,214,912 d  gap/97d      6,363,040  paper*=  476.4 d  gap/paper*      1,295,671  round   4911.0 us
+       500,000 ns  runtime    1,539,016,755 d  gap/97d     15,866,152  paper*= 1116.6 d  gap/paper*      1,378,347  round  11511.0 us
+     1,000,000 ns  runtime    3,075,353,161 d  gap/97d     31,704,672  paper*= 2183.6 d  gap/paper*      1,408,408  round  22511.0 us
+
+measure_ns  (baseline 400,000 ns)
+  elasticity 0.0321;  +10 % at 1,645,904 ns;  2x at 12,859,043 ns
+         1,000 ns  runtime       62,079,925 d  gap/97d        639,999  paper*=   53.5 d  gap/paper*      1,159,419  round    552.0 us
+        10,000 ns  runtime       62,126,254 d  gap/97d        640,477  paper*=   54.4 d  gap/paper*      1,141,670  round    561.0 us
+       100,000 ns  runtime       62,589,535 d  gap/97d        645,253  paper*=   63.1 d  gap/paper*        991,172  round    651.0 us
+       400,000 ns  runtime       64,133,806 d  gap/97d        661,173  paper*=   92.2 d  gap/paper*        695,240  round    951.0 us
+     1,000,000 ns  runtime       67,222,349 d  gap/97d        693,014  paper*=  150.4 d  gap/paper*        446,817  round   1551.0 us
+     2,000,000 ns  runtime       72,369,919 d  gap/97d        746,082  paper*=  247.4 d  gap/paper*        292,466  round   2551.0 us
+     5,000,000 ns  runtime       87,812,632 d  gap/97d        905,285  paper*=  538.4 d  gap/paper*        163,085  round   5551.0 us
+
+reset_ns (request_ancilla)  (baseline 100,000 ns)
+  elasticity 0.0076;  +10 % at 1,422,484 ns;  2x at 13,324,839 ns
+         1,000 ns  runtime       63,653,706 d  gap/97d        656,224  paper*=   82.6 d  gap/paper*        770,216  round    852.0 us
+        10,000 ns  runtime       63,697,352 d  gap/97d        656,674  paper*=   83.5 d  gap/paper*        762,687  round    861.0 us
+       100,000 ns  runtime       64,133,806 d  gap/97d        661,173  paper*=   92.2 d  gap/paper*        695,240  round    951.0 us
+       500,000 ns  runtime       66,073,605 d  gap/97d        681,171  paper*=  131.0 d  gap/paper*        504,198  round   1351.0 us
+     1,000,000 ns  runtime       68,498,353 d  gap/97d        706,169  paper*=  179.5 d  gap/paper*        381,507  round   1851.0 us
+     5,000,000 ns  runtime       87,896,338 d  gap/97d        906,148  paper*=  567.5 d  gap/paper*        154,871  round   5851.0 us
+
+gate1q_ns  (baseline 10,000 ns)
+  elasticity 0.0008;  +10 % at 1,310,724 ns;  2x at 13,017,235 ns
+           100 ns  runtime       64,084,993 d  gap/97d        660,670  paper*=   91.3 d  gap/paper*        702,019  round    941.1 us
+         1,000 ns  runtime       64,089,431 d  gap/97d        660,716  paper*=   91.4 d  gap/paper*        701,397  round    942.0 us
+        10,000 ns  runtime       64,133,806 d  gap/97d        661,173  paper*=   92.2 d  gap/paper*        695,240  round    951.0 us
+       100,000 ns  runtime       64,577,562 d  gap/97d        665,748  paper*=  101.0 d  gap/paper*        639,527  round   1041.0 us
+
+route_latency_ns  (baseline 1,000 ns)
+  elasticity 0.0001;  +10 % at 851,820 ns;  2x at 8,509,201 ns
+           100 ns  runtime       64,127,022 d  gap/97d        661,103  paper*=   92.2 d  gap/paper*        695,825  round    950.1 us
+         1,000 ns  runtime       64,133,806 d  gap/97d        661,173  paper*=   92.2 d  gap/paper*        695,240  round    951.0 us
+       100,000 ns  runtime       64,880,056 d  gap/97d        668,867  paper*=  101.8 d  gap/paper*        637,016  round   1050.0 us
+     1,000,000 ns  runtime       71,664,149 d  gap/97d        738,806  paper*=  189.2 d  gap/paper*        378,875  round   1950.0 us
+     5,000,000 ns  runtime      101,815,674 d  gap/97d      1,049,646  paper*=  577.1 d  gap/paper*        176,411  round   5950.0 us
+
+decoder_latency_ns  (baseline 1,000,000 ns)
+  elasticity 0.0012;  +10 % at 81,768,462 ns;  2x at 808,684,620 ns
+        10,000 ns  runtime       64,055,196 d  gap/97d        660,363  paper*=   92.2 d  gap/paper*        694,388  round    951.0 us
+       100,000 ns  runtime       64,062,342 d  gap/97d        660,437  paper*=   92.2 d  gap/paper*        694,465  round    951.0 us
+     1,000,000 ns  runtime       64,133,806 d  gap/97d        661,173  paper*=   92.2 d  gap/paper*        695,240  round    951.0 us
+    10,000,000 ns  runtime       64,848,447 d  gap/97d        668,541  paper*=   92.2 d  gap/paper*        702,987  round    951.0 us
+   100,000,000 ns  runtime       71,994,853 d  gap/97d        742,215  paper*=   92.2 d  gap/paper*        780,457  round    951.0 us
+
+pauli_frame_update_ns  (baseline 1,000 ns)
+  elasticity 0.0000;  +10 % at 51,985,969 ns;  2x at 519,850,691 ns
+            10 ns  runtime       64,133,684 d  gap/97d        661,172  paper*=   92.2 d  gap/paper*        695,239  round    951.0 us
+         1,000 ns  runtime       64,133,806 d  gap/97d        661,173  paper*=   92.2 d  gap/paper*        695,240  round    951.0 us
+       100,000 ns  runtime       64,146,020 d  gap/97d        661,299  paper*=   92.2 d  gap/paper*        695,372  round    951.0 us
+
+rounds per surgery (all 24-trip loops on the chain; MODEL from d/dT)
+   13.33 rounds: runtime 35,831,660 d  (0.559 x)  gap/97d 369,399
+   15.00 rounds: runtime 40,254,616 d  (0.628 x)  gap/97d 414,996
+   16.00 rounds: runtime 42,907,860 d  (0.669 x)  gap/97d 442,349
+   20.00 rounds: runtime 53,520,833 d  (0.835 x)  gap/97d 551,761
+   24.00 rounds: runtime 64,133,806 d  (1.000 x)  gap/97d 661,173
+
+magic_state_latency_ns (piecewise: free up to the 30.66 ms slack, then + (L - slack) per serial CCZ/T unit)
+  serial CCZ/T-state units on the declared chain: 66,606,085,593  (131,473 per lookup-addition)
+           1,000 ns: runtime 64,133,806 d  (+0.000 %)  gap/97d 661,173
+      10,000,000 ns: runtime 64,133,806 d  (+0.000 %)  gap/97d 661,173
+      30,660,000 ns: runtime 64,133,806 d  (+0.000 %)  gap/97d 661,173
+     100,000,000 ns: runtime 64,187,260 d  (+0.083 %)  gap/97d 661,724
+     240,000,000 ns: runtime 64,295,186 d  (+0.252 %)  gap/97d 662,837
+   1,000,000,000 ns: runtime 64,881,073 d  (+1.165 %)  gap/97d 668,877
+
+joint scenarios
+  baseline (listing machine): round 951.0 us, runtime 64,133,806 d, gap/97d 661,173, paper* 92.2 d, gap/paper* 695,240
+  optimistic neutral-atom: 0.2 us CZ w/o motion, 10 us readout, 1 us reset, 0.1 us 1q, 0.1 us route, 10 us decoder: round 15.6 us, runtime 673,024 d, gap/97d 6,938, paper* 1.5 d, gap/paper* 444,769
+  paper-like 1 ms cycle with motion per 2q layer 20 us (= baseline): round 951.0 us, runtime 64,133,806 d, gap/97d 661,173, paper* 92.2 d, gap/paper* 695,240
+  pessimistic: 200 us per 2q gate incl. transport, 1 ms readout, 500 us reset, 100 us route, 10 ms decoder: round 6010.0 us, runtime 623,704,144 d, gap/97d 6,429,940, paper* 583.0 d, gap/paper* 1,069,873
+  optimistic + 13.33 rounds: runtime 376,090 d, gap/97d 3,877
+
+paper P=100 point (870 d, figure 3b): gap 73,717 (listing time does not depend on P; see notes)

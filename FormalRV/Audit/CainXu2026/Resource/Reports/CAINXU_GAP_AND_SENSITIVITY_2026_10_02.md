@@ -1,3 +1,6 @@
+> **Superseded on 2026-10-05** by [CAINXU_GAP_AND_SENSITIVITY_2026_10_05.md](CAINXU_GAP_AND_SENSITIVITY_2026_10_05.md). Its time and space
+> numbers came from a reduced one-lookup-addition kernel and are withdrawn; its paper-side findings are carried over.
+
 # Cain–Xu 2026: gap report and machine-spec sensitivity (2026-10-02)
 
 [Resource index](../README.md) · [System stages](../System/README.md) · [reader and verifier notes](gap_audit_notes_2026_10_02) · [scripts](../Tools/gap_audit_2026_10_02)

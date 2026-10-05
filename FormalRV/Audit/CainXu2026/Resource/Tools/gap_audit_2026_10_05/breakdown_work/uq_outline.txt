@@ -1,0 +1,922 @@
+===  unaryQROMSegCoh ( d, W, addrBase, ancBase, posBase, posStride, segLen, segStride, ctrlIdx, base, tOff, cb, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic, rv_span )
+  span: rv_span
+3903816:   case 1 - (1 - d):
+3903817:     1:
+3903818:       [request_ancilla x1] first@0 last@0
+3903819:       @100000 ns  ancilla[rv_anc:rv_anc + 15833] request_magic  state=|CCZ>  with ancilla[rv_anc + 15834:rv_anc + 16090]
+3903820:       [release_ancilla x1] first@7056688000 last@7056688000
+3903821:       [request_ancilla x1] first@0 last@0
+3903822:       [H x1] first@100000 last@100000
+3903823:       [request_ancilla x1] first@10000 last@10000
+3903824:       for 0 <= rv_s6 < 24 every 30641000 ns:
+3903825:         [H x1] first@110000 last@110000
+3903826:         @120000 ns  call logicalLadderZ((ctrlIdx + rv_database)%1480, rv_anc + 2*rv_s6 + 16092, 5278*((ctrlIdx + rv_database)/1480))
+3903827:         [route x1] first@30761000 last@30761000
+3903828:         [CZ x182] first@30762000 last@34382000
+3904010:         [CNOT x1] first@34402000 last@34402000
+3904011:         [measure x1] first@34442000 last@34442000
+3904012:         [H x1] first@34412000 last@34412000
+3904013:         [CNOT x1] first@34422000 last@34422000
+3904014:         [measure x1] first@34442000 last@34442000
+3904015:       [release_ancilla x1] first@7056688000 last@7056688000
+3904016:       for 0 <= rv_r8 < 24 every 951000 ns:
+3904017:         @739585000 ns  call surfaceRound(5278*((ctrlIdx + rv_database)/1480), rv_anc + 7644*rv_r8 + 16140, rv_qsyn + 3822*rv_r8)
+3904018:         @739585000 ns  call surfaceRoundLogicalAncilla(rv_anc, rv_anc + 7644*rv_r8 + 19962, rv_qsyn + 3822*rv_r8 + 91728)
+3904019:       @762409000 ns  syndrome[rv_qsyn:rv_qsyn + 91727] -> decode_syndrome  rounds=24
+3904020:       @762409000 ns  syndrome[rv_qsyn + 91728:rv_qsyn + 183455] -> decode_syndrome  rounds=24
+3904021:       @761009000 ns  c[rv_qrec:rv_qrec + 47] -> decode_syndrome  rounds=24
+3904022:       [measure x1] first@762009000 last@762009000
+3904023:       [release_ancilla x1] first@7056688000 last@7056688000
+3904024:       [request_ancilla x1] first@762299000 last@762299000
+3904025:       [H x1] first@762399000 last@762399000
+3904026:       [request_ancilla x1] first@762309000 last@762309000
+3904027:       for 0 <= rv_s14 < 24 every 30641000 ns:
+3904028:         [H x1] first@762409000 last@762409000
+3904029:         @762419000 ns  call logicalLadderZ((rv_database + (addrBase + d - 1))%1480, rv_anc + 2*rv_s14 + 199597, 5278*((rv_database + (addrBase + d - 1))/1480))
+3904030:         [route x1] first@793060000 last@793060000
+3904031:         [CZ x182] first@793061000 last@796681000
+3904213:         [CNOT x1] first@796701000 last@796701000
+3904214:         [measure x1] first@796741000 last@796741000
+3904215:         [H x1] first@796711000 last@796711000
+3904216:         [CNOT x1] first@796721000 last@796721000
+3904217:         [measure x1] first@796741000 last@796741000
+3904218:       [release_ancilla x1] first@7056688000 last@7056688000
+3904219:       for 0 <= rv_r16 < 24 every 951000 ns:
+3904220:         @1501884000 ns  call surfaceRound(5278*((rv_database + (addrBase + d - 1))/1480), rv_anc + 7644*rv_r16 + 199645, rv_qsyn + 3822*rv_r16 + 183456)
+3904221:         @1501884000 ns  call surfaceRoundLogicalAncilla(rv_anc + 5278, rv_anc + 7644*rv_r16 + 203467, rv_qsyn + 3822*rv_r16 + 275184)
+3904222:       @1524708000 ns  syndrome[rv_qsyn + 183456:rv_qsyn + 275183] -> decode_syndrome  rounds=24
+3904223:       @1524708000 ns  syndrome[rv_qsyn + 275184:rv_qsyn + 366911] -> decode_syndrome  rounds=24
+3904224:       @1523308000 ns  c[rv_qrec + 48:rv_qrec + 95] -> decode_syndrome  rounds=24
+3904225:       [measure x1] first@1524308000 last@1524308000
+3904226:       [release_ancilla x1] first@7056688000 last@7056688000
+3904227:       [request_ancilla x1] first@1524598000 last@1524598000
+3904228:       [H x1] first@1524698000 last@1524698000
+3904229:       [request_ancilla x1] first@1524608000 last@1524608000
+3904230:       for 0 <= rv_s22 < 24 every 29721000 ns:
+3904231:         [H x1] first@1524708000 last@1524708000
+3904232:         @1524718000 ns  call logicalLadderX((rv_database + (ancBase + d - 1))%1480, rv_anc + 2*rv_s22 + 383102, 5278*((rv_database + (ancBase + d - 1))/1480))
+3904233:         [route x1] first@1554439000 last@1554439000
+3904234:         [CZ x182] first@1554440000 last@1558060000
+3904416:         [CNOT x1] first@1558080000 last@1558080000
+3904417:         [measure x1] first@1558120000 last@1558120000
+3904418:         [H x1] first@1558090000 last@1558090000
+3904419:         [CNOT x1] first@1558100000 last@1558100000
+3904420:         [measure x1] first@1558120000 last@1558120000
+3904421:       [release_ancilla x1] first@7056688000 last@7056688000
+3904422:       for 0 <= rv_r24 < 24 every 951000 ns:
+3904423:         @2242103000 ns  call surfaceRound(5278*((rv_database + (ancBase + d - 1))/1480), rv_anc + 7644*rv_r24 + 383150, rv_qsyn + 3822*rv_r24 + 366912)
+3904424:         @2242103000 ns  call surfaceRoundLogicalAncilla(rv_anc + 10556, rv_anc + 7644*rv_r24 + 386972, rv_qsyn + 3822*rv_r24 + 458640)
+3904425:       @2264927000 ns  syndrome[rv_qsyn + 366912:rv_qsyn + 458639] -> decode_syndrome  rounds=24
+3904426:       @2264927000 ns  syndrome[rv_qsyn + 458640:rv_qsyn + 550367] -> decode_syndrome  rounds=24
+3904427:       @2242103000 ns  c[rv_qrec + 96:rv_qrec + 143] -> decode_syndrome  rounds=24
+3904428:       [measure x1] first@2243103000 last@2243103000
+3904429:       [release_ancilla x1] first@7056688000 last@7056688000
+3904430:       [request_ancilla x1] first@2243393000 last@2243393000
+3904431:       [H x1] first@2243493000 last@2243493000
+3904432:       [request_ancilla x1] first@2243403000 last@2243403000
+3904433:       for 0 <= rv_s30 < 24 every 1131000 ns:
+3904434:         [request_ancilla x1] first@2243503000 last@2243503000
+3904435:         [H x1] first@2243603000 last@2243603000
+3904436:         [route x1] first@2243613000 last@2243613000
+3904437:         [CNOT x228] first@2243614000 last@2243814000
+3904665:         [measure x46] first@2243834000 last@2243834000
+3904711:         [release_ancilla x1] first@2244634000 last@2244634000
+3904712:         [H x1] first@2243824000 last@2243824000
+3904713:         [route x1] first@2243834000 last@2243834000
+3904714:         [CNOT x1] first@2243835000 last@2243835000
+3904715:         [measure x1] first@2244234000 last@2244234000
+3904716:       [release_ancilla x1] first@7056688000 last@7056688000
+3904717:       for 0 <= rv_r38 < 24 every 951000 ns:
+3904718:         @2270647000 ns  call surfaceRoundLogicalAncilla(rv_anc, rv_anc + 3822*rv_r38 + 567759, rv_qsyn + 3822*rv_r38 + 550368)
+3904719:       @2270647000 ns  c[rv_ic + 3:rv_ic + 1106] -> decode_syndrome  rounds=24
+3904720:       for 0 <= rv_s30 < 24 every 1000 ns:
+3904721:         [c[rv_ic x1] first@2271647000 last@2271647000
+3904722:       @2293471000 ns  syndrome[rv_qsyn + 550368:rv_qsyn + 642095] -> decode_syndrome  rounds=24
+3904723:       @2331615000 ns  c[rv_qrec + 144:rv_qrec + 191] -> decode_syndrome  rounds=24
+3904724:       [measure x1] first@2270647000 last@2270647000
+3904725:       [release_ancilla x1] first@7056688000 last@7056688000
+3904726:       [request_ancilla x1] first@2271561000 last@2271561000
+3904727:       [H x1] first@2271661000 last@2271661000
+3904728:       [request_ancilla x1] first@2271571000 last@2271571000
+3904729:       for 0 <= rv_s43 < 24 every 752000 ns:
+3904730:         [request_ancilla x1] first@2271671000 last@2271671000
+3904731:         [H x1] first@2271771000 last@2271771000
+3904732:         [route x1] first@2271781000 last@2271781000
+3904733:         [CNOT x228] first@2271782000 last@2271982000
+3904961:         [measure x46] first@2272023000 last@2272023000
+3905007:         [release_ancilla x1] first@2272423000 last@2272423000
+3905008:         [H x1] first@2271992000 last@2271992000
+3905009:         [route x1] first@2272002000 last@2272002000
+3905010:         [CNOT x1] first@2272003000 last@2272003000
+3905011:         [measure x1] first@2272023000 last@2272023000
+3905012:       [release_ancilla x1] first@7056688000 last@7056688000
+3905013:       for 0 <= rv_r51 < 24 every 951000 ns:
+3905014:         @2289719000 ns  call surfaceRoundLogicalAncilla(rv_anc + 5278, rv_anc + 3822*rv_r51 + 660640, rv_qsyn + 3822*rv_r51 + 642096)
+3905015:       @2289719000 ns  c[rv_ic + 1108:rv_ic + 2211] -> decode_syndrome  rounds=24
+3905016:       for 0 <= rv_s43 < 24 every 1000 ns:
+3905017:         [c[rv_ic x1] first@2290719000 last@2290719000
+3905018:       @2312543000 ns  syndrome[rv_qsyn + 642096:rv_qsyn + 733823] -> decode_syndrome  rounds=24
+3905019:       @2290743000 ns  c[rv_qrec + 192:rv_qrec + 239] -> decode_syndrome  rounds=24
+3905020:       [measure x1] first@2289719000 last@2289719000
+3905021:       [release_ancilla x1] first@7056688000 last@7056688000
+3905022:       [request_ancilla x1] first@2290633000 last@2290633000
+3905023:       [H x1] first@2290733000 last@2290733000
+3905024:       [request_ancilla x1] first@2290643000 last@2290643000
+3905025:       for 0 <= rv_s56 < 24 every 752000 ns:
+3905026:         [request_ancilla x1] first@2290743000 last@2290743000
+3905027:         [H x1] first@2290843000 last@2290843000
+3905028:         [route x1] first@2290853000 last@2290853000
+3905029:         [CNOT x228] first@2290854000 last@2291054000
+3905257:         [measure x46] first@2291095000 last@2291095000
+3905303:         [release_ancilla x1] first@2291495000 last@2291495000
+3905304:         [H x1] first@2291064000 last@2291064000
+3905305:         [route x1] first@2291074000 last@2291074000
+3905306:         [CNOT x1] first@2291075000 last@2291075000
+3905307:         [measure x1] first@2291095000 last@2291095000
+3905308:       [release_ancilla x1] first@7056688000 last@7056688000
+3905309:       for 0 <= rv_r64 < 24 every 951000 ns:
+3905310:         @2308791000 ns  call surfaceRoundLogicalAncilla(rv_anc + 10556, rv_anc + 3822*rv_r64 + 753521, rv_qsyn + 3822*rv_r64 + 733824)
+3905311:       [release_ancilla x1] first@7056688000 last@7056688000
+3905312:       @2308791000 ns  c[rv_ic + 2213:rv_ic + 3316] -> decode_syndrome  rounds=24
+3905313:       for 0 <= rv_s56 < 24 every 1000 ns:
+3905314:         [c[rv_ic x1] first@2309791000 last@2309791000
+3905315:       @2331615000 ns  syndrome[rv_qsyn + 733824:rv_qsyn + 825551] -> decode_syndrome  rounds=24
+3905316:       @2309815000 ns  c[rv_qrec + 240:rv_qrec + 287] -> decode_syndrome  rounds=24
+3905317:       [measure x1] first@2308791000 last@2308791000
+3905318:       [release_ancilla x1] first@7056688000 last@7056688000
+3905319:       @2332615000 ns  call logicalFrameZ_c((ctrlIdx + rv_database)%1480, 5278*((ctrlIdx + rv_database)/1480), rv_qrec + 190, 2)
+3905320:       @2332616000 ns  call logicalFrameZ_c((rv_database + (addrBase + d - 1))%1480, 5278*((rv_database + (addrBase + d - 1))/1480), rv_qrec + 238, 2)
+3905321:       @2332617000 ns  call logicalFrameX_c((rv_database + (ancBase + d - 1))%1480, 5278*((rv_database + (ancBase + d - 1))/1480), rv_qrec + 286, 2)
+3905322:       [c[rv_qrec x1] first@2309791000 last@2309791000
+3905323:       when c[rv_qrec + 46:rv_qrec + 47]:
+3905324:         [request_ancilla x1] first@2332618000 last@2332618000
+3905325:         for 0 <= rv_h67 < 5278 every 0 ns:
+3905326:           [H x1] first@2332718000 last@2332718000
+3905327:         for 0 <= rv_round70 < 24 every 951000 ns:
+3905328:           @2332728000 ns  call surfaceRoundLogicalAncilla(rv_anc + 845249, rv_anc + 3822*rv_round70 + 850527, rv_is + 3822*rv_round70)
+3905329:         @3094027000 ns  syndrome[rv_is:rv_is + 91727] -> decode_syndrome  rounds=24
+3905330:         [request_ancilla x1] first@2355442000 last@2355442000
+3905331:         [H x1] first@2355542000 last@2355542000
+3905332:         [request_ancilla x1] first@2355452000 last@2355452000
+3905333:         for 0 <= rv_s74 < 24 every 30641000 ns:
+3905334:           [H x1] first@2355552000 last@2355552000
+3905335:           @2355562000 ns  call logicalLadderZ((rv_database + (addrBase + d - 1))%1480, rv_anc + 2*rv_s74 + 942256, 5278*((rv_database + (addrBase + d - 1))/1480))
+3905336:           [route x1] first@2386203000 last@2386203000
+3905337:           [CZ x182] first@2386204000 last@2389824000
+3905519:           [CNOT x1] first@2389844000 last@2389844000
+3905520:           [measure x1] first@2389884000 last@2389884000
+3905521:           [H x1] first@2389854000 last@2389854000
+3905522:           [CNOT x1] first@2389864000 last@2389864000
+3905523:           [measure x1] first@2389884000 last@2389884000
+3905524:         [release_ancilla x1] first@3899946000 last@3899946000
+3905525:         for 0 <= rv_r76 < 24 every 951000 ns:
+3905526:           @3095027000 ns  call surfaceRound(5278*((rv_database + (addrBase + d - 1))/1480), rv_anc + 7644*rv_r76 + 942304, rv_qsyn + 3822*rv_r76 + 1742832)
+3905527:           @3095027000 ns  call surfaceRoundLogicalAncilla(rv_anc + 845249, rv_anc + 7644*rv_r76 + 946126, rv_qsyn + 3822*rv_r76 + 1834560)
+3905528:         @3117851000 ns  syndrome[rv_qsyn + 1742832:rv_qsyn + 1834559] -> decode_syndrome  rounds=24
+3905529:         @3117851000 ns  syndrome[rv_qsyn + 1834560:rv_qsyn + 1926287] -> decode_syndrome  rounds=24
+3905530:         @3095027000 ns  c[rv_qrec + 576:rv_qrec + 623] -> decode_syndrome  rounds=24
+3905531:         [measure x1] first@3095027000 last@3095027000
+3905532:         [release_ancilla x1] first@3899946000 last@3899946000
+3905533:         [request_ancilla x1] first@3117741000 last@3117741000
+3905534:         [H x1] first@3117841000 last@3117841000
+3905535:         [request_ancilla x1] first@3117751000 last@3117751000
+3905536:         for 0 <= rv_s82 < 24 every 29721000 ns:
+3905537:           [H x1] first@3117851000 last@3117851000
+3905538:           [route x1] first@3117861000 last@3117861000
+3905539:           [CNOT x182] first@3117862000 last@3121482000
+3905721:           @3121502000 ns  call logicalLadderX((rv_database + (ancBase + d - 1))%1480, rv_anc + 2*rv_s82 + 1125761, 5278*((rv_database + (ancBase + d - 1))/1480))
+3905722:           [route x1] first@3151223000 last@3151223000
+3905723:           [CNOT x1] first@3151224000 last@3151224000
+3905724:           [measure x1] first@3151264000 last@3151264000
+3905725:           [H x1] first@3151234000 last@3151234000
+3905726:           [CNOT x1] first@3151244000 last@3151244000
+3905727:           [measure x1] first@3151264000 last@3151264000
+3905728:         [release_ancilla x1] first@3899946000 last@3899946000
+3905729:         for 0 <= rv_r84 < 24 every 951000 ns:
+3905730:           @3835247000 ns  call surfaceRoundLogicalAncilla(rv_anc + 845249, rv_anc + 7644*rv_r84 + 1125809, rv_qsyn + 3822*rv_r84 + 1926288)
+3905731:           @3835247000 ns  call surfaceRound(5278*((rv_database + (ancBase + d - 1))/1480), rv_anc + 7644*rv_r84 + 1129631, rv_qsyn + 3822*rv_r84 + 2018016)
+3905732:         @3858071000 ns  syndrome[rv_qsyn + 1926288:rv_qsyn + 2018015] -> decode_syndrome  rounds=24
+3905733:         @3858071000 ns  syndrome[rv_qsyn + 2018016:rv_qsyn + 2109743] -> decode_syndrome  rounds=24
+3905734:         @3898943000 ns  c[rv_qrec + 624:rv_qrec + 671] -> decode_syndrome  rounds=24
+3905735:         [measure x1] first@3835247000 last@3835247000
+3905736:         [release_ancilla x1] first@3899946000 last@3899946000
+3905737:         [request_ancilla x1] first@3857961000 last@3857961000
+3905738:         [H x1] first@3858061000 last@3858061000
+3905739:         [request_ancilla x1] first@3857971000 last@3857971000
+3905740:         for 0 <= rv_s90 < 24 every 752000 ns:
+3905741:           [request_ancilla x1] first@3858071000 last@3858071000
+3905742:           [H x1] first@3858171000 last@3858171000
+3905743:           [route x1] first@3858181000 last@3858181000
+3905744:           [CNOT x45] first@3858182000 last@3858282000
+3905789:           [CZ x182] first@3858302000 last@3858322000
+3905971:           [CNOT x1] first@3858382000 last@3858382000
+3905972:           [measure x46] first@3858423000 last@3858423000
+3906018:           [release_ancilla x1] first@3858823000 last@3858823000
+3906019:           [H x1] first@3858392000 last@3858392000
+3906020:           [route x1] first@3858402000 last@3858402000
+3906021:           [CNOT x1] first@3858403000 last@3858403000
+3906022:           [measure x1] first@3858423000 last@3858423000
+3906023:         [release_ancilla x1] first@3899946000 last@3899946000
+3906024:         for 0 <= rv_r98 < 24 every 951000 ns:
+3906025:           @3876119000 ns  call surfaceRoundLogicalAncilla(rv_anc + 845249, rv_anc + 3822*rv_r98 + 1310418, rv_qsyn + 3822*rv_r98 + 2109744)
+3906026:         [release_ancilla x1] first@3899946000 last@3899946000
+3906027:         @3876119000 ns  c[rv_ic + 3320:rv_ic + 4423] -> decode_syndrome  rounds=24
+3906028:         for 0 <= rv_s90 < 24 every 1000 ns:
+3906029:           [c[rv_ic x1] first@3877119000 last@3877119000
+3906030:         @3898943000 ns  syndrome[rv_qsyn + 2109744:rv_qsyn + 2201471] -> decode_syndrome  rounds=24
+3906031:         @3877143000 ns  c[rv_qrec + 672:rv_qrec + 719] -> decode_syndrome  rounds=24
+3906032:         [measure x1] first@3876119000 last@3876119000
+3906033:         [release_ancilla x1] first@3899946000 last@3899946000
+3906034:         @3899943000 ns  call logicalFrameZ_c((rv_database + (addrBase + d - 1))%1480, 5278*((rv_database + (addrBase + d - 1))/1480), rv_qrec + 670, 2)
+3906035:         @3899944000 ns  call logicalFrameX_c((rv_database + (ancBase + d - 1))%1480, 5278*((rv_database + (ancBase + d - 1))/1480), rv_qrec + 622, 2)
+3906036:         @3899945000 ns  call logicalFrameX_c((rv_database + (ancBase + d - 1))%1480, 5278*((rv_database + (ancBase + d - 1))/1480), rv_qrec + 718, 2)
+3906037:       [c[rv_qrec x1] first@3899946000 last@3899946000
+3906038:       when c[rv_qrec + 94:rv_qrec + 95]:
+3906039:         [request_ancilla x1] first@3899947000 last@3899947000
+3906040:         for 0 <= rv_h101 < 5278 every 0 ns:
+3906041:           [H x1] first@3900047000 last@3900047000
+3906042:         for 0 <= rv_round104 < 24 every 951000 ns:
+3906043:           @3900057000 ns  call surfaceRoundLogicalAncilla(rv_anc + 1402146, rv_anc + 3822*rv_round104 + 1407424, rv_is + 3822*rv_round104 + 91728)
+3906044:         @4661356000 ns  syndrome[rv_is + 91728:rv_is + 183455] -> decode_syndrome  rounds=24
+3906045:         [request_ancilla x1] first@3922771000 last@3922771000
+3906046:         [H x1] first@3922871000 last@3922871000
+3906047:         [request_ancilla x1] first@3922781000 last@3922781000
+3906048:         for 0 <= rv_s108 < 24 every 30641000 ns:
+3906049:           [H x1] first@3922881000 last@3922881000
+3906050:           @3922891000 ns  call logicalLadderZ((ctrlIdx + rv_database)%1480, rv_anc + 2*rv_s108 + 1499153, 5278*((ctrlIdx + rv_database)/1480))
+3906051:           [route x1] first@3953532000 last@3953532000
+3906052:           [CZ x182] first@3953533000 last@3957153000
+3906234:           [CNOT x1] first@3957173000 last@3957173000
+3906235:           [measure x1] first@3957213000 last@3957213000
+3906236:           [H x1] first@3957183000 last@3957183000
+3906237:           [CNOT x1] first@3957193000 last@3957193000
+3906238:           [measure x1] first@3957213000 last@3957213000
+3906239:         [release_ancilla x1] first@5467275000 last@5467275000
+3906240:         for 0 <= rv_r110 < 24 every 951000 ns:
+3906241:           @4662356000 ns  call surfaceRound(5278*((ctrlIdx + rv_database)/1480), rv_anc + 7644*rv_r110 + 1499201, rv_qsyn + 3822*rv_r110 + 1284192)
+3906242:           @4662356000 ns  call surfaceRoundLogicalAncilla(rv_anc + 1402146, rv_anc + 7644*rv_r110 + 1503023, rv_qsyn + 3822*rv_r110 + 1375920)
+3906243:         @4685180000 ns  syndrome[rv_qsyn + 1284192:rv_qsyn + 1375919] -> decode_syndrome  rounds=24
+3906244:         @4685180000 ns  syndrome[rv_qsyn + 1375920:rv_qsyn + 1467647] -> decode_syndrome  rounds=24
+3906245:         @4662356000 ns  c[rv_qrec + 432:rv_qrec + 479] -> decode_syndrome  rounds=24
+3906246:         [measure x1] first@4662356000 last@4662356000
+3906247:         [release_ancilla x1] first@5467275000 last@5467275000
+3906248:         [request_ancilla x1] first@4685070000 last@4685070000
+3906249:         [H x1] first@4685170000 last@4685170000
+3906250:         [request_ancilla x1] first@4685080000 last@4685080000
+3906251:         for 0 <= rv_s116 < 24 every 29721000 ns:
+3906252:           [H x1] first@4685180000 last@4685180000
+3906253:           [route x1] first@4685190000 last@4685190000
+3906254:           [CNOT x182] first@4685191000 last@4688811000
+3906436:           @4688831000 ns  call logicalLadderX((rv_database + (ancBase + d - 1))%1480, rv_anc + 2*rv_s116 + 1682658, 5278*((rv_database + (ancBase + d - 1))/1480))
+3906437:           [route x1] first@4718552000 last@4718552000
+3906438:           [CNOT x1] first@4718553000 last@4718553000
+3906439:           [measure x1] first@4718593000 last@4718593000
+3906440:           [H x1] first@4718563000 last@4718563000
+3906441:           [CNOT x1] first@4718573000 last@4718573000
+3906442:           [measure x1] first@4718593000 last@4718593000
+3906443:         [release_ancilla x1] first@5467275000 last@5467275000
+3906444:         for 0 <= rv_r118 < 24 every 951000 ns:
+3906445:           @5402576000 ns  call surfaceRoundLogicalAncilla(rv_anc + 1402146, rv_anc + 7644*rv_r118 + 1682706, rv_qsyn + 3822*rv_r118 + 1467648)
+3906446:           @5402576000 ns  call surfaceRound(5278*((rv_database + (ancBase + d - 1))/1480), rv_anc + 7644*rv_r118 + 1686528, rv_qsyn + 3822*rv_r118 + 1559376)
+3906447:         @5425400000 ns  syndrome[rv_qsyn + 1467648:rv_qsyn + 1559375] -> decode_syndrome  rounds=24
+3906448:         @5425400000 ns  syndrome[rv_qsyn + 1559376:rv_qsyn + 1651103] -> decode_syndrome  rounds=24
+3906449:         @5466272000 ns  c[rv_qrec + 480:rv_qrec + 527] -> decode_syndrome  rounds=24
+3906450:         [measure x1] first@5402576000 last@5402576000
+3906451:         [release_ancilla x1] first@5467275000 last@5467275000
+3906452:         [request_ancilla x1] first@5425290000 last@5425290000
+3906453:         [H x1] first@5425390000 last@5425390000
+3906454:         [request_ancilla x1] first@5425300000 last@5425300000
+3906455:         for 0 <= rv_s124 < 24 every 752000 ns:
+3906456:           [request_ancilla x1] first@5425400000 last@5425400000
+3906457:           [H x1] first@5425500000 last@5425500000
+3906458:           [route x1] first@5425510000 last@5425510000
+3906459:           [CNOT x45] first@5425511000 last@5425611000
+3906504:           [CZ x182] first@5425631000 last@5425651000
+3906686:           [CNOT x1] first@5425711000 last@5425711000
+3906687:           [measure x46] first@5425752000 last@5425752000
+3906733:           [release_ancilla x1] first@5426152000 last@5426152000
+3906734:           [H x1] first@5425721000 last@5425721000
+3906735:           [route x1] first@5425731000 last@5425731000
+3906736:           [CNOT x1] first@5425732000 last@5425732000
+3906737:           [measure x1] first@5425752000 last@5425752000
+3906738:         [release_ancilla x1] first@5467275000 last@5467275000
+3906739:         for 0 <= rv_r132 < 24 every 951000 ns:
+3906740:           @5443448000 ns  call surfaceRoundLogicalAncilla(rv_anc + 1402146, rv_anc + 3822*rv_r132 + 1867315, rv_qsyn + 3822*rv_r132 + 1651104)
+3906741:         [release_ancilla x1] first@5467275000 last@5467275000
+3906742:         @5443448000 ns  c[rv_ic + 4427:rv_ic + 5530] -> decode_syndrome  rounds=24
+3906743:         for 0 <= rv_s124 < 24 every 1000 ns:
+3906744:           [c[rv_ic x1] first@5444448000 last@5444448000
+3906745:         @5466272000 ns  syndrome[rv_qsyn + 1651104:rv_qsyn + 1742831] -> decode_syndrome  rounds=24
+3906746:         @5444472000 ns  c[rv_qrec + 528:rv_qrec + 575] -> decode_syndrome  rounds=24
+3906747:         [measure x1] first@5443448000 last@5443448000
+3906748:         [release_ancilla x1] first@5467275000 last@5467275000
+3906749:         @5467272000 ns  call logicalFrameZ_c((ctrlIdx + rv_database)%1480, 5278*((ctrlIdx + rv_database)/1480), rv_qrec + 526, 2)
+3906750:         @5467273000 ns  call logicalFrameX_c((rv_database + (ancBase + d - 1))%1480, 5278*((rv_database + (ancBase + d - 1))/1480), rv_qrec + 478, 2)
+3906751:         @5467274000 ns  call logicalFrameX_c((rv_database + (ancBase + d - 1))%1480, 5278*((rv_database + (ancBase + d - 1))/1480), rv_qrec + 574, 2)
+3906752:       [c[rv_qrec x1] first@5467275000 last@5467275000
+3906753:       when c[rv_qrec + 142:rv_qrec + 143]:
+3906754:         [request_ancilla x1] first@5467276000 last@5467276000
+3906755:         for 0 <= rv_h135 < 5278 every 0 ns:
+3906756:           [H x1] first@5467376000 last@5467376000
+3906757:         for 0 <= rv_round138 < 24 every 951000 ns:
+3906758:           @5467386000 ns  call surfaceRoundLogicalAncilla(rv_anc + 1959043, rv_anc + 3822*rv_round138 + 1964321, rv_is + 3822*rv_round138 + 183456)
+3906759:         @6228685000 ns  syndrome[rv_is + 183456:rv_is + 275183] -> decode_syndrome  rounds=24
+3906760:         [request_ancilla x1] first@5490100000 last@5490100000
+3906761:         [H x1] first@5490200000 last@5490200000
+3906762:         [request_ancilla x1] first@5490110000 last@5490110000
+3906763:         for 0 <= rv_s142 < 24 every 30641000 ns:
+3906764:           [H x1] first@5490210000 last@5490210000
+3906765:           @5490220000 ns  call logicalLadderZ((ctrlIdx + rv_database)%1480, rv_anc + 2*rv_s142 + 2056050, 5278*((ctrlIdx + rv_database)/1480))
+3906766:           [route x1] first@5520861000 last@5520861000
+3906767:           [CZ x182] first@5520862000 last@5524482000
+3906949:           [CNOT x1] first@5524502000 last@5524502000
+3906950:           [measure x1] first@5524542000 last@5524542000
+3906951:           [H x1] first@5524512000 last@5524512000
+3906952:           [CNOT x1] first@5524522000 last@5524522000
+3906953:           [measure x1] first@5524542000 last@5524542000
+3906954:         [release_ancilla x1] first@7056684000 last@7056684000
+3906955:         for 0 <= rv_r144 < 24 every 951000 ns:
+3906956:           @6229685000 ns  call surfaceRound(5278*((ctrlIdx + rv_database)/1480), rv_anc + 7644*rv_r144 + 2056098, rv_qsyn + 3822*rv_r144 + 825552)
+3906957:           @6229685000 ns  call surfaceRoundLogicalAncilla(rv_anc + 1959043, rv_anc + 7644*rv_r144 + 2059920, rv_qsyn + 3822*rv_r144 + 917280)
+3906958:         @6252509000 ns  syndrome[rv_qsyn + 825552:rv_qsyn + 917279] -> decode_syndrome  rounds=24
+3906959:         @6252509000 ns  syndrome[rv_qsyn + 917280:rv_qsyn + 1009007] -> decode_syndrome  rounds=24
+3906960:         @6229685000 ns  c[rv_qrec + 288:rv_qrec + 335] -> decode_syndrome  rounds=24
+3906961:         [measure x1] first@6229685000 last@6229685000
+3906962:         [release_ancilla x1] first@7056684000 last@7056684000
+3906963:         [request_ancilla x1] first@6252399000 last@6252399000
+3906964:         [H x1] first@6252499000 last@6252499000
+3906965:         [request_ancilla x1] first@6252409000 last@6252409000
+3906966:         for 0 <= rv_s150 < 24 every 30641000 ns:
+3906967:           [H x1] first@6252509000 last@6252509000
+3906968:           [route x1] first@6252519000 last@6252519000
+3906969:           [CNOT x182] first@6252520000 last@6256140000
+3907151:           @6256160000 ns  call logicalLadderZ((rv_database + (addrBase + d - 1))%1480, rv_anc + 2*rv_s150 + 2239555, 5278*((rv_database + (addrBase + d - 1))/1480))
+3907152:           [route x1] first@6286801000 last@6286801000
+3907153:           [CNOT x1] first@6286802000 last@6286802000
+3907154:           [measure x1] first@6286842000 last@6286842000
+3907155:           [H x1] first@6286812000 last@6286812000
+3907156:           [CNOT x1] first@6286822000 last@6286822000
+3907157:           [measure x1] first@6286842000 last@6286842000
+3907158:         [release_ancilla x1] first@7056684000 last@7056684000
+3907159:         for 0 <= rv_r152 < 24 every 951000 ns:
+3907160:           @6991985000 ns  call surfaceRoundLogicalAncilla(rv_anc + 1959043, rv_anc + 7644*rv_r152 + 2239603, rv_qsyn + 3822*rv_r152 + 1009008)
+3907161:           @6991985000 ns  call surfaceRound(5278*((rv_database + (addrBase + d - 1))/1480), rv_anc + 7644*rv_r152 + 2243425, rv_qsyn + 3822*rv_r152 + 1100736)
+3907162:         @7014809000 ns  syndrome[rv_qsyn + 1009008:rv_qsyn + 1100735] -> decode_syndrome  rounds=24
+3907163:         @7014809000 ns  syndrome[rv_qsyn + 1100736:rv_qsyn + 1192463] -> decode_syndrome  rounds=24
+3907164:         @7055681000 ns  c[rv_qrec + 336:rv_qrec + 383] -> decode_syndrome  rounds=24
+3907165:         [measure x1] first@6991985000 last@6991985000
+3907166:         [release_ancilla x1] first@7056684000 last@7056684000
+3907167:         [request_ancilla x1] first@7014699000 last@7014699000
+3907168:         [H x1] first@7014799000 last@7014799000
+3907169:         [request_ancilla x1] first@7014709000 last@7014709000
+3907170:         for 0 <= rv_s158 < 24 every 752000 ns:
+3907171:           [request_ancilla x1] first@7014809000 last@7014809000
+3907172:           [H x1] first@7014909000 last@7014909000
+3907173:           [route x1] first@7014919000 last@7014919000
+3907174:           [CNOT x45] first@7014920000 last@7015020000
+3907219:           [CZ x182] first@7015040000 last@7015060000
+3907401:           [CNOT x1] first@7015120000 last@7015120000
+3907402:           [measure x46] first@7015161000 last@7015161000
+3907448:           [release_ancilla x1] first@7015561000 last@7015561000
+3907449:           [H x1] first@7015130000 last@7015130000
+3907450:           [route x1] first@7015140000 last@7015140000
+3907451:           [CNOT x1] first@7015141000 last@7015141000
+3907452:           [measure x1] first@7015161000 last@7015161000
+3907453:         [release_ancilla x1] first@7056684000 last@7056684000
+3907454:         for 0 <= rv_r166 < 24 every 951000 ns:
+3907455:           @7032857000 ns  call surfaceRoundLogicalAncilla(rv_anc + 1959043, rv_anc + 3822*rv_r166 + 2424212, rv_qsyn + 3822*rv_r166 + 1192464)
+3907456:         [release_ancilla x1] first@7056684000 last@7056684000
+3907457:         @7032857000 ns  c[rv_ic + 5534:rv_ic + 6637] -> decode_syndrome  rounds=24
+3907458:         for 0 <= rv_s158 < 24 every 1000 ns:
+3907459:           [c[rv_ic x1] first@7033857000 last@7033857000
+3907460:         @7055681000 ns  syndrome[rv_qsyn + 1192464:rv_qsyn + 1284191] -> decode_syndrome  rounds=24
+3907461:         @7033881000 ns  c[rv_qrec + 384:rv_qrec + 431] -> decode_syndrome  rounds=24
+3907462:         [measure x1] first@7032857000 last@7032857000
+3907463:         [release_ancilla x1] first@7056684000 last@7056684000
+3907464:         @7056681000 ns  call logicalFrameZ_c((ctrlIdx + rv_database)%1480, 5278*((ctrlIdx + rv_database)/1480), rv_qrec + 382, 2)
+3907465:         @7056682000 ns  call logicalFrameZ_c((rv_database + (addrBase + d - 1))%1480, 5278*((rv_database + (addrBase + d - 1))/1480), rv_qrec + 334, 2)
+3907466:         @7056683000 ns  call logicalFrameZ_c((rv_database + (addrBase + d - 1))%1480, 5278*((rv_database + (addrBase + d - 1))/1480), rv_qrec + 430, 2)
+3907467:       [c[rv_qrec x1] first@7056684000 last@7056684000
+3907468:       when c[rv_qrec + 46:rv_qrec + 47]:
+3907469:         @7056685000 ns  call logicalFrameX_c((rv_database + (ancBase + d - 1))%1480, 5278*((rv_database + (ancBase + d - 1))/1480), rv_qrec + 94, 2)
+3907470:       [c[rv_qrec x1] first@7056684000 last@7056684000
+3907471:       when c[rv_qrec + 46:rv_qrec + 47]:
+3907472:         @7056686000 ns  call logicalFrameZ_c((rv_database + (addrBase + d - 1))%1480, 5278*((rv_database + (addrBase + d - 1))/1480), rv_qrec + 142, 2)
+3907473:       [c[rv_qrec x1] first@7056684000 last@7056684000
+3907474:       when c[rv_qrec + 94:rv_qrec + 95]:
+3907475:         @7056687000 ns  call logicalFrameZ_c((ctrlIdx + rv_database)%1480, 5278*((ctrlIdx + rv_database)/1480), rv_qrec + 142, 2)
+3907476:       @7056688000 ns  call unaryQROMSegCoh(d - 1, W, addrBase, ancBase, posBase, posStride, segLen, segStride, ancBase + d - 1, base + 2^(d - 1), tOff, cb, rv_database, 2202207, 6, rv_qsyn + 2201472, rv_qrec + 720, rv_anc + 2515940, rv_is + 275184, rv_ic + 663
+3907477:       [request_ancilla x1] first@1576424000*(W*2^(d - 1)) + 17548947000*(2^(d - 1) - 1) + 7056688000 last@1576424000*(W*2^(d - 1)) + 17548947000*(2^(d - 1) - 1) + 7056688000
+3907478:       for 0 <= rv_h169 < 5278 every 0 ns:
+3907479:         [H x1] first@1576424000*(W*2^(d - 1)) + 17548947000*(2^(d - 1) - 1) + 7056788000 last@1576424000*(W*2^(d - 1)) + 17548947000*(2^(d - 1) - 1) + 7056788000
+3907480:       for 0 <= rv_round172 < 24 every 951000 ns:
+3907481:         @1576424000*(W*2^(d - 1)) + 17548947000*(2^(d - 1) - 1) + 7056798000 ns  call surfaceRoundLogicalAncilla(556897*(W*(2*2^(d - 1) - 1)) + rv_anc + 5398584*(2*2^(d - 1) - 1) + 2515940, 556897*(W*(2*2^(d - 1) - 1)) + rv_anc + 3822*rv_round172 + 5398584*(2*
+3907482:       @1576424000*(W*2^(d - 1)) + 17548947000*(2^(d - 1) - 1) + 7818097000 ns  syndrome[91728*(W*(2*2^(d - 1) - 1)) + rv_is + 825552*(2*2^(d - 1) - 1) + 275184:91728*(W*(2*2^(d - 1) - 1)) + rv_is + 825552*(2*2^(d - 1) - 1) + 366911] -> decode_syndrome  rounds=
+3907483:       [request_ancilla x1] first@1576424000*(W*2^(d - 1)) + 17548947000*(2^(d - 1) - 1) + 7079512000 last@1576424000*(W*2^(d - 1)) + 17548947000*(2^(d - 1) - 1) + 7079512000
+3907484:       [H x1] first@1576424000*(W*2^(d - 1)) + 17548947000*(2^(d - 1) - 1) + 7079612000 last@1576424000*(W*2^(d - 1)) + 17548947000*(2^(d - 1) - 1) + 7079612000
+3907485:       [request_ancilla x1] first@1576424000*(W*2^(d - 1)) + 17548947000*(2^(d - 1) - 1) + 7079522000 last@1576424000*(W*2^(d - 1)) + 17548947000*(2^(d - 1) - 1) + 7079522000
+3907486:       for 0 <= rv_s176 < 24 every 30641000 ns:
+3907487:         [H x1] first@1576424000*(W*2^(d - 1)) + 17548947000*(2^(d - 1) - 1) + 7079622000 last@1576424000*(W*2^(d - 1)) + 17548947000*(2^(d - 1) - 1) + 7079622000
+3907488:         @1576424000*(W*2^(d - 1)) + 17548947000*(2^(d - 1) - 1) + 7079632000 ns  call logicalLadderZ((ctrlIdx + rv_database)%1480, 556897*(W*(2*2^(d - 1) - 1)) + rv_anc + 2*rv_s176 + 5398584*(2*2^(d - 1) - 1) + 2612947, 5278*((ctrlIdx + rv_database)/1480))
+3907489:         [route x1] first@1576424000*(W*2^(d - 1)) + 17548947000*(2^(d - 1) - 1) + 7110273000 last@1576424000*(W*2^(d - 1)) + 17548947000*(2^(d - 1) - 1) + 7110273000
+3907490:         [CZ x182] first@1576424000*(W*2^(d - 1)) + 17548947000*(2^(d - 1) - 1) + 7110274000 last@1576424000*(W*2^(d - 1)) + 17548947000*(2^(d - 1) - 1) + 7113894000
+3907672:         [CNOT x1] first@1576424000*(W*2^(d - 1)) + 17548947000*(2^(d - 1) - 1) + 7113914000 last@1576424000*(W*2^(d - 1)) + 17548947000*(2^(d - 1) - 1) + 7113914000
+3907673:         [measure x1] first@1576424000*(W*2^(d - 1)) + 17548947000*(2^(d - 1) - 1) + 7113954000 last@1576424000*(W*2^(d - 1)) + 17548947000*(2^(d - 1) - 1) + 7113954000
+3907674:         [H x1] first@1576424000*(W*2^(d - 1)) + 17548947000*(2^(d - 1) - 1) + 7113924000 last@1576424000*(W*2^(d - 1)) + 17548947000*(2^(d - 1) - 1) + 7113924000
+3907675:         [CNOT x1] first@1576424000*(W*2^(d - 1)) + 17548947000*(2^(d - 1) - 1) + 7113934000 last@1576424000*(W*2^(d - 1)) + 17548947000*(2^(d - 1) - 1) + 7113934000
+3907676:         [measure x1] first@1576424000*(W*2^(d - 1)) + 17548947000*(2^(d - 1) - 1) + 7113954000 last@1576424000*(W*2^(d - 1)) + 17548947000*(2^(d - 1) - 1) + 7113954000
+3907677:       [release_ancilla x1] first@1576424000*(W*2^(d - 1)) + 17548947000*(2^(d - 1) - 1) + 8633112000 last@1576424000*(W*2^(d - 1)) + 17548947000*(2^(d - 1) - 1) + 8633112000
+3907678:       for 0 <= rv_r178 < 24 every 951000 ns:
+3907679:         @1576424000*(W*2^(d - 1)) + 17548947000*(2^(d - 1) - 1) + 7819097000 ns  call surfaceRound(5278*((ctrlIdx + rv_database)/1480), 556897*(W*(2*2^(d - 1) - 1)) + rv_anc + 7644*rv_r178 + 5398584*(2*2^(d - 1) - 1) + 2612995, 458640*(W*(1 - (1 - d))*(2*2^(d 
+3907680:         @1576424000*(W*2^(d - 1)) + 17548947000*(2^(d - 1) - 1) + 7819097000 ns  call surfaceRoundLogicalAncilla(556897*(W*(2*2^(d - 1) - 1)) + rv_anc + 5398584*(2*2^(d - 1) - 1) + 2515940, 556897*(W*(2*2^(d - 1) - 1)) + rv_anc + 7644*rv_r178 + 5398584*(2*2^(d
+3907681:       @1576424000*(W*2^(d - 1)) + 17548947000*(2^(d - 1) - 1) + 7841921000 ns  syndrome[458640*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + rv_qsyn + 4494672*((1 - (1 - d))*(2*2^(d - 1) - 1)) + 2201472:458640*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + rv_qsyn + 4494672*((
+3907682:       @1576424000*(W*2^(d - 1)) + 17548947000*(2^(d - 1) - 1) + 7841921000 ns  syndrome[458640*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + rv_qsyn + 4494672*((1 - (1 - d))*(2*2^(d - 1) - 1)) + 2293200:458640*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + rv_qsyn + 4494672*((
+3907683:       @1576424000*(W*2^(d - 1)) + 17548947000*(2^(d - 1) - 1) + 7840521000 ns  c[144*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + rv_qrec + 1488*((1 - (1 - d))*(2*2^(d - 1) - 1)) + 720:144*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + rv_qrec + 1488*((1 - (1 - d))*(2*2^(d - 
+3907684:       [measure x1] first@1576424000*(W*2^(d - 1)) + 17548947000*(2^(d - 1) - 1) + 7841521000 last@1576424000*(W*2^(d - 1)) + 17548947000*(2^(d - 1) - 1) + 7841521000
+3907685:       [release_ancilla x1] first@1576424000*(W*2^(d - 1)) + 17548947000*(2^(d - 1) - 1) + 8633112000 last@1576424000*(W*2^(d - 1)) + 17548947000*(2^(d - 1) - 1) + 8633112000
+3907686:       [request_ancilla x1] first@1576424000*(W*2^(d - 1)) + 17548947000*(2^(d - 1) - 1) + 7841811000 last@1576424000*(W*2^(d - 1)) + 17548947000*(2^(d - 1) - 1) + 7841811000
+3907687:       [H x1] first@1576424000*(W*2^(d - 1)) + 17548947000*(2^(d - 1) - 1) + 7841911000 last@1576424000*(W*2^(d - 1)) + 17548947000*(2^(d - 1) - 1) + 7841911000
+3907688:       [request_ancilla x1] first@1576424000*(W*2^(d - 1)) + 17548947000*(2^(d - 1) - 1) + 7841821000 last@1576424000*(W*2^(d - 1)) + 17548947000*(2^(d - 1) - 1) + 7841821000
+3907689:       for 0 <= rv_s184 < 24 every 29721000 ns:
+3907690:         [H x1] first@1576424000*(W*2^(d - 1)) + 17548947000*(2^(d - 1) - 1) + 7841921000 last@1576424000*(W*2^(d - 1)) + 17548947000*(2^(d - 1) - 1) + 7841921000
+3907691:         [route x1] first@1576424000*(W*2^(d - 1)) + 17548947000*(2^(d - 1) - 1) + 7841931000 last@1576424000*(W*2^(d - 1)) + 17548947000*(2^(d - 1) - 1) + 7841931000
+3907692:         [CNOT x182] first@1576424000*(W*2^(d - 1)) + 17548947000*(2^(d - 1) - 1) + 7841932000 last@1576424000*(W*2^(d - 1)) + 17548947000*(2^(d - 1) - 1) + 7845552000
+3907874:         @1576424000*(W*2^(d - 1)) + 17548947000*(2^(d - 1) - 1) + 7845572000 ns  call logicalLadderX((rv_database + (ancBase + d - 1))%1480, 556897*(W*(2*2^(d - 1) - 1)) + rv_anc + 2*rv_s184 + 5398584*(2*2^(d - 1) - 1) + 2796452, 5278*((rv_database + (ancBase 
+3907875:         [route x1] first@1576424000*(W*2^(d - 1)) + 17548947000*(2^(d - 1) - 1) + 7875293000 last@1576424000*(W*2^(d - 1)) + 17548947000*(2^(d - 1) - 1) + 7875293000
+3907876:         [CNOT x1] first@1576424000*(W*2^(d - 1)) + 17548947000*(2^(d - 1) - 1) + 7875294000 last@1576424000*(W*2^(d - 1)) + 17548947000*(2^(d - 1) - 1) + 7875294000
+3907877:         [measure x1] first@1576424000*(W*2^(d - 1)) + 17548947000*(2^(d - 1) - 1) + 7875334000 last@1576424000*(W*2^(d - 1)) + 17548947000*(2^(d - 1) - 1) + 7875334000
+3907878:         [H x1] first@1576424000*(W*2^(d - 1)) + 17548947000*(2^(d - 1) - 1) + 7875304000 last@1576424000*(W*2^(d - 1)) + 17548947000*(2^(d - 1) - 1) + 7875304000
+3907879:         [CNOT x1] first@1576424000*(W*2^(d - 1)) + 17548947000*(2^(d - 1) - 1) + 7875314000 last@1576424000*(W*2^(d - 1)) + 17548947000*(2^(d - 1) - 1) + 7875314000
+3907880:         [measure x1] first@1576424000*(W*2^(d - 1)) + 17548947000*(2^(d - 1) - 1) + 7875334000 last@1576424000*(W*2^(d - 1)) + 17548947000*(2^(d - 1) - 1) + 7875334000
+3907881:       [release_ancilla x1] first@1576424000*(W*2^(d - 1)) + 17548947000*(2^(d - 1) - 1) + 8633112000 last@1576424000*(W*2^(d - 1)) + 17548947000*(2^(d - 1) - 1) + 8633112000
+3907882:       for 0 <= rv_r186 < 24 every 951000 ns:
+3907883:         @1576424000*(W*2^(d - 1)) + 17548947000*(2^(d - 1) - 1) + 8559317000 ns  call surfaceRoundLogicalAncilla(556897*(W*(2*2^(d - 1) - 1)) + rv_anc + 5398584*(2*2^(d - 1) - 1) + 2515940, 556897*(W*(2*2^(d - 1) - 1)) + rv_anc + 7644*rv_r186 + 5398584*(2*2^(d
+3907884:         @1576424000*(W*2^(d - 1)) + 17548947000*(2^(d - 1) - 1) + 8559317000 ns  call surfaceRound(5278*((rv_database + (ancBase + d - 1))/1480), 556897*(W*(2*2^(d - 1) - 1)) + rv_anc + 7644*rv_r186 + 5398584*(2*2^(d - 1) - 1) + 2800322, 458640*(W*(1 - (1 - d)
+3907885:       @1576424000*(W*2^(d - 1)) + 17548947000*(2^(d - 1) - 1) + 8582141000 ns  syndrome[458640*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + rv_qsyn + 4494672*((1 - (1 - d))*(2*2^(d - 1) - 1)) + 2384928:458640*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + rv_qsyn + 4494672*((
+3907886:       @1576424000*(W*2^(d - 1)) + 17548947000*(2^(d - 1) - 1) + 8582141000 ns  syndrome[458640*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + rv_qsyn + 4494672*((1 - (1 - d))*(2*2^(d - 1) - 1)) + 2476656:458640*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + rv_qsyn + 4494672*((
+3907887:       @1576424000*(W*2^(d - 1)) + 17548947000*(2^(d - 1) - 1) + 8580741000 ns  c[144*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + rv_qrec + 1488*((1 - (1 - d))*(2*2^(d - 1) - 1)) + 768:144*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + rv_qrec + 1488*((1 - (1 - d))*(2*2^(d - 
+3907888:       [measure x1] first@1576424000*(W*2^(d - 1)) + 17548947000*(2^(d - 1) - 1) + 8581741000 last@1576424000*(W*2^(d - 1)) + 17548947000*(2^(d - 1) - 1) + 8581741000
+3907889:       [release_ancilla x1] first@1576424000*(W*2^(d - 1)) + 17548947000*(2^(d - 1) - 1) + 8633112000 last@1576424000*(W*2^(d - 1)) + 17548947000*(2^(d - 1) - 1) + 8633112000
+3907890:       [request_ancilla x1] first@1576424000*(W*2^(d - 1)) + 17548947000*(2^(d - 1) - 1) + 8582031000 last@1576424000*(W*2^(d - 1)) + 17548947000*(2^(d - 1) - 1) + 8582031000
+3907891:       [H x1] first@1576424000*(W*2^(d - 1)) + 17548947000*(2^(d - 1) - 1) + 8582131000 last@1576424000*(W*2^(d - 1)) + 17548947000*(2^(d - 1) - 1) + 8582131000
+3907892:       [request_ancilla x1] first@1576424000*(W*2^(d - 1)) + 17548947000*(2^(d - 1) - 1) + 8582041000 last@1576424000*(W*2^(d - 1)) + 17548947000*(2^(d - 1) - 1) + 8582041000
+3907893:       for 0 <= rv_s192 < 24 every 1131000 ns:
+3907894:         [request_ancilla x1] first@1576424000*(W*2^(d - 1)) + 17548947000*(2^(d - 1) - 1) + 8582141000 last@1576424000*(W*2^(d - 1)) + 17548947000*(2^(d - 1) - 1) + 8582141000
+3907895:         [H x1] first@1576424000*(W*2^(d - 1)) + 17548947000*(2^(d - 1) - 1) + 8582241000 last@1576424000*(W*2^(d - 1)) + 17548947000*(2^(d - 1) - 1) + 8582241000
+3907896:         [route x1] first@1576424000*(W*2^(d - 1)) + 17548947000*(2^(d - 1) - 1) + 8582251000 last@1576424000*(W*2^(d - 1)) + 17548947000*(2^(d - 1) - 1) + 8582251000
+3907897:         [CNOT x45] first@1576424000*(W*2^(d - 1)) + 17548947000*(2^(d - 1) - 1) + 8582252000 last@1576424000*(W*2^(d - 1)) + 17548947000*(2^(d - 1) - 1) + 8582352000
+3907942:         [CZ x182] first@1576424000*(W*2^(d - 1)) + 17548947000*(2^(d - 1) - 1) + 8582372000 last@1576424000*(W*2^(d - 1)) + 17548947000*(2^(d - 1) - 1) + 8582392000
+3908124:         [CNOT x1] first@1576424000*(W*2^(d - 1)) + 17548947000*(2^(d - 1) - 1) + 8582452000 last@1576424000*(W*2^(d - 1)) + 17548947000*(2^(d - 1) - 1) + 8582452000
+3908125:         [measure x46] first@1576424000*(W*2^(d - 1)) + 17548947000*(2^(d - 1) - 1) + 8582472000 last@1576424000*(W*2^(d - 1)) + 17548947000*(2^(d - 1) - 1) + 8582472000
+3908171:         [release_ancilla x1] first@1576424000*(W*2^(d - 1)) + 17548947000*(2^(d - 1) - 1) + 8583272000 last@1576424000*(W*2^(d - 1)) + 17548947000*(2^(d - 1) - 1) + 8583272000
+3908172:         [H x1] first@1576424000*(W*2^(d - 1)) + 17548947000*(2^(d - 1) - 1) + 8582462000 last@1576424000*(W*2^(d - 1)) + 17548947000*(2^(d - 1) - 1) + 8582462000
+3908173:         [route x1] first@1576424000*(W*2^(d - 1)) + 17548947000*(2^(d - 1) - 1) + 8582472000 last@1576424000*(W*2^(d - 1)) + 17548947000*(2^(d - 1) - 1) + 8582472000
+3908174:         [CNOT x1] first@1576424000*(W*2^(d - 1)) + 17548947000*(2^(d - 1) - 1) + 8582473000 last@1576424000*(W*2^(d - 1)) + 17548947000*(2^(d - 1) - 1) + 8582473000
+3908175:         [measure x1] first@1576424000*(W*2^(d - 1)) + 17548947000*(2^(d - 1) - 1) + 8582872000 last@1576424000*(W*2^(d - 1)) + 17548947000*(2^(d - 1) - 1) + 8582872000
+3908176:       [release_ancilla x1] first@1576424000*(W*2^(d - 1)) + 17548947000*(2^(d - 1) - 1) + 8633112000 last@1576424000*(W*2^(d - 1)) + 17548947000*(2^(d - 1) - 1) + 8633112000
+3908177:       for 0 <= rv_r200 < 24 every 951000 ns:
+3908178:         @1576424000*(W*2^(d - 1)) + 17548947000*(2^(d - 1) - 1) + 8609285000 ns  call surfaceRoundLogicalAncilla(556897*(W*(2*2^(d - 1) - 1)) + rv_anc + 5398584*(2*2^(d - 1) - 1) + 2515940, 556897*(W*(2*2^(d - 1) - 1)) + rv_anc + 3822*rv_r200 + 5398584*(2*2^(d
+3908179:       [release_ancilla x1] first@1576424000*(W*2^(d - 1)) + 17548947000*(2^(d - 1) - 1) + 8633112000 last@1576424000*(W*2^(d - 1)) + 17548947000*(2^(d - 1) - 1) + 8633112000
+3908180:       @1576424000*(W*2^(d - 1)) + 17548947000*(2^(d - 1) - 1) + 8630685000 ns  c[1107*(W*(2*2^(d - 1) - 1)) + rv_ic + 13279*(2*2^(d - 1) - 1) + 6641:1107*(W*(2*2^(d - 1) - 1)) + rv_ic + 13279*(2*2^(d - 1) - 1) + 7744] -> decode_syndrome  rounds=24
+3908181:       for 0 <= rv_s192 < 24 every 1000 ns:
+3908182:         [c[1107*(W*(2*2^(d x1] first@1576424000*(W*2^(d - 1)) + 17548947000*(2^(d - 1) - 1) + 8631685000 last@1576424000*(W*2^(d - 1)) + 17548947000*(2^(d - 1) - 1) + 8631685000
+3908183:       @1576424000*(W*2^(d - 1)) + 17548947000*(2^(d - 1) - 1) + 8632109000 ns  syndrome[458640*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + rv_qsyn + 4494672*((1 - (1 - d))*(2*2^(d - 1) - 1)) + 2568384:458640*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + rv_qsyn + 4494672*((
+3908184:       @1576424000*(W*2^(d - 1)) + 17548947000*(2^(d - 1) - 1) + 8631709000 ns  c[144*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + rv_qrec + 1488*((1 - (1 - d))*(2*2^(d - 1) - 1)) + 816:144*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + rv_qrec + 1488*((1 - (1 - d))*(2*2^(d - 
+3908185:       [measure x1] first@1576424000*(W*2^(d - 1)) + 17548947000*(2^(d - 1) - 1) + 8632709000 last@1576424000*(W*2^(d - 1)) + 17548947000*(2^(d - 1) - 1) + 8632709000
+3908186:       [release_ancilla x1] first@1576424000*(W*2^(d - 1)) + 17548947000*(2^(d - 1) - 1) + 8633112000 last@1576424000*(W*2^(d - 1)) + 17548947000*(2^(d - 1) - 1) + 8633112000
+3908187:       @1576424000*(W*2^(d - 1)) + 17548947000*(2^(d - 1) - 1) + 8633109000 ns  call logicalFrameZ_c((ctrlIdx + rv_database)%1480, 5278*((ctrlIdx + rv_database)/1480), 144*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + rv_qrec + 1488*((1 - (1 - d))*(2*2^(d - 1) - 1)) + 
+3908188:       @1576424000*(W*2^(d - 1)) + 17548947000*(2^(d - 1) - 1) + 8633110000 ns  call logicalFrameX_c((rv_database + (ancBase + d - 1))%1480, 5278*((rv_database + (ancBase + d - 1))/1480), 144*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + rv_qrec + 1488*((1 - (1 - d))*(
+3908189:       @1576424000*(W*2^(d - 1)) + 17548947000*(2^(d - 1) - 1) + 8633111000 ns  call logicalFrameX_c((rv_database + (ancBase + d - 1))%1480, 5278*((rv_database + (ancBase + d - 1))/1480), 144*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + rv_qrec + 1488*((1 - (1 - d))*(
+3908190:       @1576424000*(W*2^(d - 1)) + 17548947000*(2^(d - 1) - 1) + 8633112000 ns  call unaryQROMSegCoh(d - 1, W, addrBase, ancBase, posBase, posStride, segLen, segStride, ancBase + d - 1, base, tOff, cb + 2^(d - 1) - 1, rv_database, 458787*(W*(1 - (1 - d))*(2*2^(
+3908191:       [request_ancilla x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 8633112000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 8633112000
+3908192:       for 0 <= rv_h203 < 5278 every 0 ns:
+3908193:         [H x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 8633212000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 8633212000
+3908194:       for 0 <= rv_round206 < 24 every 951000 ns:
+3908195:         @3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 8633222000 ns  call surfaceRoundLogicalAncilla(1113794*(W*(2*2^(d - 1) - 1)) + rv_anc + 10797168*(2*2^(d - 1) - 1) + 3072837, 1113794*(W*(2*2^(d - 1) - 1)) + rv_anc + 3822*rv_round206 + 10797168
+3908196:       @3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 9394521000 ns  syndrome[183456*(W*(2*2^(d - 1) - 1)) + rv_is + 1651104*(2*2^(d - 1) - 1) + 366912:183456*(W*(2*2^(d - 1) - 1)) + rv_is + 1651104*(2*2^(d - 1) - 1) + 458639] -> decode_syndrome  rou
+3908197:       [request_ancilla x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 8655936000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 8655936000
+3908198:       [H x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 8656036000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 8656036000
+3908199:       [request_ancilla x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 8655946000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 8655946000
+3908200:       for 0 <= rv_s210 < 24 every 30641000 ns:
+3908201:         [H x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 8656046000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 8656046000
+3908202:         @3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 8656056000 ns  call logicalLadderZ((ctrlIdx + rv_database)%1480, 1113794*(W*(2*2^(d - 1) - 1)) + rv_anc + 2*rv_s210 + 10797168*(2*2^(d - 1) - 1) + 3169844, 5278*((ctrlIdx + rv_database)/1480))
+3908203:         [route x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 8686697000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 8686697000
+3908204:         [CZ x182] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 8686698000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 8690318000
+3908386:         [CNOT x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 8690338000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 8690338000
+3908387:         [measure x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 8690378000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 8690378000
+3908388:         [H x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 8690348000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 8690348000
+3908389:         [CNOT x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 8690358000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 8690358000
+3908390:         [measure x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 8690378000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 8690378000
+3908391:       [release_ancilla x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 17548947000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 17548947000
+3908392:       for 0 <= rv_r212 < 24 every 951000 ns:
+3908393:         @3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 9395521000 ns  call surfaceRound(5278*((ctrlIdx + rv_database)/1480), 1113794*(W*(2*2^(d - 1) - 1)) + rv_anc + 7644*rv_r212 + 10797168*(2*2^(d - 1) - 1) + 3169892, 917280*(W*(1 - (1 - d))*(2*2^(
+3908394:         @3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 9395521000 ns  call surfaceRoundLogicalAncilla(1113794*(W*(2*2^(d - 1) - 1)) + rv_anc + 10797168*(2*2^(d - 1) - 1) + 3072837, 1113794*(W*(2*2^(d - 1) - 1)) + rv_anc + 7644*rv_r212 + 10797168*(2*
+3908395:       @3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 12703584000 ns  syndrome[917280*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + rv_qsyn + 8989344*((1 - (1 - d))*(2*2^(d - 1) - 1)) + 2660112:917280*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + rv_qsyn + 8989344*(
+3908396:       @3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 12703584000 ns  syndrome[917280*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + rv_qsyn + 8989344*((1 - (1 - d))*(2*2^(d - 1) - 1)) + 2751840:917280*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + rv_qsyn + 8989344*(
+3908397:       @3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 9416945000 ns  c[288*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + rv_qrec + 2976*((1 - (1 - d))*(2*2^(d - 1) - 1)) + 864:288*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + rv_qrec + 2976*((1 - (1 - d))*(2*2^(d - 
+3908398:       [measure x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 9417945000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 9417945000
+3908399:       [release_ancilla x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 17548947000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 17548947000
+3908400:       [request_ancilla x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 9418235000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 9418235000
+3908401:       [H x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 9418335000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 9418335000
+3908402:       [request_ancilla x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 9418245000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 9418245000
+3908403:       for 0 <= rv_s218 < 24 every 29721000 ns:
+3908404:         [H x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 9418345000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 9418345000
+3908405:         [route x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 9418355000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 9418355000
+3908406:         [CNOT x182] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 9418356000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 9421976000
+3908588:         @3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 9421996000 ns  call logicalLadderX((rv_database + (ancBase + d - 1))%1480, 1113794*(W*(2*2^(d - 1) - 1)) + rv_anc + 2*rv_s218 + 10797168*(2*2^(d - 1) - 1) + 3353349, 5278*((rv_database + (ancBas
+3908589:         [route x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 9451717000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 9451717000
+3908590:         [CNOT x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 9451718000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 9451718000
+3908591:         [measure x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 9451758000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 9451758000
+3908592:         [H x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 9451728000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 9451728000
+3908593:         [CNOT x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 9451738000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 9451738000
+3908594:         [measure x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 9451758000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 9451758000
+3908595:       [release_ancilla x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 17548947000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 17548947000
+3908596:       for 0 <= rv_r220 < 24 every 951000 ns:
+3908597:         @3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 10135741000 ns  call surfaceRoundLogicalAncilla(1113794*(W*(2*2^(d - 1) - 1)) + rv_anc + 10797168*(2*2^(d - 1) - 1) + 3072837, 1113794*(W*(2*2^(d - 1) - 1)) + rv_anc + 7644*rv_r220 + 10797168*(2
+3908598:         @3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 10135741000 ns  call surfaceRound(5278*((rv_database + (ancBase + d - 1))/1480), 1113794*(W*(2*2^(d - 1) - 1)) + rv_anc + 7644*rv_r220 + 10797168*(2*2^(d - 1) - 1) + 3357219, 917280*(W*(1 - (1 -
+3908599:       @3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 12703584000 ns  syndrome[917280*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + rv_qsyn + 8989344*((1 - (1 - d))*(2*2^(d - 1) - 1)) + 2843568:917280*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + rv_qsyn + 8989344*(
+3908600:       @3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 12703584000 ns  syndrome[917280*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + rv_qsyn + 8989344*((1 - (1 - d))*(2*2^(d - 1) - 1)) + 2935296:917280*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + rv_qsyn + 8989344*(
+3908601:       @3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 10157165000 ns  c[288*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + rv_qrec + 2976*((1 - (1 - d))*(2*2^(d - 1) - 1)) + 912:288*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + rv_qrec + 2976*((1 - (1 - d))*(2*2^(d -
+3908602:       [measure x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 10158165000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 10158165000
+3908603:       [release_ancilla x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 17548947000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 17548947000
+3908604:       [request_ancilla x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 10158455000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 10158455000
+3908605:       [H x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 10158555000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 10158555000
+3908606:       [request_ancilla x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 10158465000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 10158465000
+3908607:       for 0 <= rv_s226 < 24 every 1131000 ns:
+3908608:         [request_ancilla x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 10158565000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 10158565000
+3908609:         [H x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 10158665000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 10158665000
+3908610:         [route x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 10158675000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 10158675000
+3908611:         [CNOT x45] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 10158676000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 10158776000
+3908656:         [CZ x182] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 10158796000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 10158816000
+3908838:         [CNOT x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 10158876000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 10158876000
+3908839:         [measure x46] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 10158896000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 10158896000
+3908885:         [release_ancilla x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 10159696000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 10159696000
+3908886:         [H x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 10158886000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 10158886000
+3908887:         [route x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 10158896000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 10158896000
+3908888:         [CNOT x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 10158897000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 10158897000
+3908889:         [measure x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 10159296000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 10159296000
+3908890:       [release_ancilla x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 17548947000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 17548947000
+3908891:       for 0 <= rv_r234 < 24 every 951000 ns:
+3908892:         @3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 10185709000 ns  call surfaceRoundLogicalAncilla(1113794*(W*(2*2^(d - 1) - 1)) + rv_anc + 10797168*(2*2^(d - 1) - 1) + 3072837, 1113794*(W*(2*2^(d - 1) - 1)) + rv_anc + 3822*rv_r234 + 10797168*(2
+3908893:       [release_ancilla x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 17548947000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 17548947000
+3908894:       @3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 10207109000 ns  c[2214*(W*(2*2^(d - 1) - 1)) + rv_ic + 26558*(2*2^(d - 1) - 1) + 7748:2214*(W*(2*2^(d - 1) - 1)) + rv_ic + 26558*(2*2^(d - 1) - 1) + 8851] -> decode_syndrome  rounds=24
+3908895:       for 0 <= rv_s226 < 24 every 1000 ns:
+3908896:         [c[2214*(W*(2*2^(d x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 10208109000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 10208109000
+3908897:       @3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 12703584000 ns  syndrome[917280*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + rv_qsyn + 8989344*((1 - (1 - d))*(2*2^(d - 1) - 1)) + 3027024:917280*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + rv_qsyn + 8989344*(
+3908898:       @3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 10208133000 ns  c[288*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + rv_qrec + 2976*((1 - (1 - d))*(2*2^(d - 1) - 1)) + 960:288*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + rv_qrec + 2976*((1 - (1 - d))*(2*2^(d -
+3908899:       [measure x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 10209133000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 10209133000
+3908900:       [release_ancilla x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 17548947000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 17548947000
+3908901:       @3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 10209533000 ns  call logicalFrameZ_c((ctrlIdx + rv_database)%1480, 5278*((ctrlIdx + rv_database)/1480), 288*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + rv_qrec + 2976*((1 - (1 - d))*(2*2^(d - 1) - 1)) +
+3908902:       @3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 10209534000 ns  call logicalFrameX_c((rv_database + (ancBase + d - 1))%1480, 5278*((rv_database + (ancBase + d - 1))/1480), 288*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + rv_qrec + 2976*((1 - (1 - d))*
+3908903:       @3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 10209535000 ns  call logicalFrameX_c((rv_database + (ancBase + d - 1))%1480, 5278*((rv_database + (ancBase + d - 1))/1480), 288*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + rv_qrec + 2976*((1 - (1 - d))*
+3908904:       [request_ancilla x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 8633112000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 8633112000
+3908905:       @3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 8633212000 ns  call encodeYPlus(1113794*(W*(2*2^(d - 1) - 1)) + rv_anc + 10797168*(2*2^(d - 1) - 1) + 3629734)
+3908906:       for 0 <= rv_round239 < 24 every 951000 ns:
+3908907:         @3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 12704584000 ns  call surfaceRoundLogicalAncilla(1113794*(W*(2*2^(d - 1) - 1)) + rv_anc + 10797168*(2*2^(d - 1) - 1) + 3629734, 1113794*(W*(2*2^(d - 1) - 1)) + rv_anc + 3822*rv_round239 + 1079716
+3908908:       @3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 13465883000 ns  syndrome[183456*(W*(2*2^(d - 1) - 1)) + rv_is + 1651104*(2*2^(d - 1) - 1) + 458640:183456*(W*(2*2^(d - 1) - 1)) + rv_is + 1651104*(2*2^(d - 1) - 1) + 550367] -> decode_syndrome  ro
+3908909:       [request_ancilla x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 12727298000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 12727298000
+3908910:       [H x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 12727398000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 12727398000
+3908911:       [request_ancilla x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 12727308000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 12727308000
+3908912:       for 0 <= rv_s243 < 24 every 30641000 ns:
+3908913:         [H x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 12727408000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 12727408000
+3908914:         @3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 12727418000 ns  call logicalLadderZ((rv_database + (ancBase + d - 1))%1480, 1113794*(W*(2*2^(d - 1) - 1)) + rv_anc + 2*rv_s243 + 10797168*(2*2^(d - 1) - 1) + 3726741, 5278*((rv_database + (ancBa
+3908915:         [route x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 12758059000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 12758059000
+3908916:         [CZ x182] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 12758060000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 12761680000
+3909098:         [CNOT x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 12761700000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 12761700000
+3909099:         [measure x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 12761740000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 12761740000
+3909100:         [H x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 12761710000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 12761710000
+3909101:         [CNOT x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 12761720000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 12761720000
+3909102:         [measure x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 12761740000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 12761740000
+3909103:       [release_ancilla x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 17548947000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 17548947000
+3909104:       for 0 <= rv_r245 < 24 every 951000 ns:
+3909105:         @3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 13466883000 ns  call surfaceRound(5278*((rv_database + (ancBase + d - 1))/1480), 1113794*(W*(2*2^(d - 1) - 1)) + rv_anc + 7644*rv_r245 + 10797168*(2*2^(d - 1) - 1) + 3726789, 917280*(W*(1 - (1 -
+3909106:         @3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 13466883000 ns  call surfaceRoundLogicalAncilla(1113794*(W*(2*2^(d - 1) - 1)) + rv_anc + 10797168*(2*2^(d - 1) - 1) + 3629734, 1113794*(W*(2*2^(d - 1) - 1)) + rv_anc + 7644*rv_r245 + 10797168*(2
+3909107:       @3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 13489707000 ns  syndrome[917280*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + rv_qsyn + 8989344*((1 - (1 - d))*(2*2^(d - 1) - 1)) + 3118752:917280*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + rv_qsyn + 8989344*(
+3909108:       @3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 13489707000 ns  syndrome[917280*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + rv_qsyn + 8989344*((1 - (1 - d))*(2*2^(d - 1) - 1)) + 3210480:917280*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + rv_qsyn + 8989344*(
+3909109:       @3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 13488307000 ns  c[288*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + rv_qrec + 2976*((1 - (1 - d))*(2*2^(d - 1) - 1)) + 1008:288*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + rv_qrec + 2976*((1 - (1 - d))*(2*2^(d 
+3909110:       [measure x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 13489307000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 13489307000
+3909111:       [release_ancilla x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 17548947000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 17548947000
+3909112:       [request_ancilla x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 13489597000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 13489597000
+3909113:       [H x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 13489697000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 13489697000
+3909114:       [request_ancilla x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 13489607000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 13489607000
+3909115:       for 0 <= rv_s251 < 24 every 1131000 ns:
+3909116:         [request_ancilla x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 13489707000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 13489707000
+3909117:         [H x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 13489807000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 13489807000
+3909118:         [route x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 13489817000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 13489817000
+3909119:         [CNOT x228] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 13489818000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 13490018000
+3909347:         [measure x46] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 13490038000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 13490038000
+3909393:         [release_ancilla x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 13490838000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 13490838000
+3909394:         [H x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 13490028000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 13490028000
+3909395:         [route x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 13490038000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 13490038000
+3909396:         [CNOT x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 13490039000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 13490039000
+3909397:         [measure x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 13490438000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 13490438000
+3909398:       [release_ancilla x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 17548947000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 17548947000
+3909399:       for 0 <= rv_r259 < 24 every 951000 ns:
+3909400:         @3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 13516851000 ns  call surfaceRoundLogicalAncilla(1113794*(W*(2*2^(d - 1) - 1)) + rv_anc + 10797168*(2*2^(d - 1) - 1) + 3629734, 1113794*(W*(2*2^(d - 1) - 1)) + rv_anc + 3822*rv_r259 + 10797168*(2
+3909401:       [release_ancilla x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 17548947000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 17548947000
+3909402:       @3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 13538251000 ns  c[2214*(W*(2*2^(d - 1) - 1)) + rv_ic + 26558*(2*2^(d - 1) - 1) + 8854:2214*(W*(2*2^(d - 1) - 1)) + rv_ic + 26558*(2*2^(d - 1) - 1) + 9957] -> decode_syndrome  rounds=24
+3909403:       for 0 <= rv_s251 < 24 every 1000 ns:
+3909404:         [c[2214*(W*(2*2^(d x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 13539251000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 13539251000
+3909405:       @3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 13539675000 ns  syndrome[917280*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + rv_qsyn + 8989344*((1 - (1 - d))*(2*2^(d - 1) - 1)) + 3302208:917280*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + rv_qsyn + 8989344*(
+3909406:       @3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 13539275000 ns  c[288*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + rv_qrec + 2976*((1 - (1 - d))*(2*2^(d - 1) - 1)) + 1056:288*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + rv_qrec + 2976*((1 - (1 - d))*(2*2^(d 
+3909407:       [measure x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 13540275000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 13540275000
+3909408:       [release_ancilla x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 17548947000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 17548947000
+3909409:       @3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 13540675000 ns  call logicalFrameZ_c((rv_database + (ancBase + d - 1))%1480, 5278*((rv_database + (ancBase + d - 1))/1480), 288*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + rv_qrec + 2976*((1 - (1 - d))*
+3909410:       @3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 13540676000 ns  call logicalFrameZ_c((rv_database + (ancBase + d - 1))%1480, 5278*((rv_database + (ancBase + d - 1))/1480), 288*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + rv_qrec + 2976*((1 - (1 - d))*
+3909411:       [request_ancilla x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 9469205000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 9469205000
+3909412:       @3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 9469305000 ns  call encodeYPlus(1113794*(W*(2*2^(d - 1) - 1)) + rv_anc + 10797168*(2*2^(d - 1) - 1) + 4003126)
+3909413:       for 0 <= rv_round264 < 24 every 951000 ns:
+3909414:         @3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 13540677000 ns  call surfaceRoundLogicalAncilla(1113794*(W*(2*2^(d - 1) - 1)) + rv_anc + 10797168*(2*2^(d - 1) - 1) + 4003126, 1113794*(W*(2*2^(d - 1) - 1)) + rv_anc + 3822*rv_round264 + 1079716
+3909415:       @3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 14279896000 ns  syndrome[183456*(W*(2*2^(d - 1) - 1)) + rv_is + 1651104*(2*2^(d - 1) - 1) + 550368:183456*(W*(2*2^(d - 1) - 1)) + rv_is + 1651104*(2*2^(d - 1) - 1) + 642095] -> decode_syndrome  ro
+3909416:       [request_ancilla x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 13563391000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 13563391000
+3909417:       [H x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 13563491000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 13563491000
+3909418:       [request_ancilla x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 13563401000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 13563401000
+3909419:       for 0 <= rv_s268 < 24 every 29721000 ns:
+3909420:         [H x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 13563501000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 13563501000
+3909421:         @3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 13563511000 ns  call logicalLadderX((rv_database + (ancBase + d - 1))%1480, 1113794*(W*(2*2^(d - 1) - 1)) + rv_anc + 2*rv_s268 + 10797168*(2*2^(d - 1) - 1) + 4100133, 5278*((rv_database + (ancBa
+3909422:         [route x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 13593232000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 13593232000
+3909423:         [CZ x182] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 13593233000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 13596853000
+3909605:         [CNOT x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 13596873000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 13596873000
+3909606:         [measure x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 13596913000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 13596913000
+3909607:         [H x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 13596883000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 13596883000
+3909608:         [CNOT x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 13596893000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 13596893000
+3909609:         [measure x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 13596913000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 13596913000
+3909610:       [release_ancilla x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 17548947000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 17548947000
+3909611:       for 0 <= rv_r270 < 24 every 951000 ns:
+3909612:         @3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 14280896000 ns  call surfaceRound(5278*((rv_database + (ancBase + d - 1))/1480), 1113794*(W*(2*2^(d - 1) - 1)) + rv_anc + 7644*rv_r270 + 10797168*(2*2^(d - 1) - 1) + 4100181, 917280*(W*(1 - (1 -
+3909613:         @3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 14280896000 ns  call surfaceRoundLogicalAncilla(1113794*(W*(2*2^(d - 1) - 1)) + rv_anc + 10797168*(2*2^(d - 1) - 1) + 4003126, 1113794*(W*(2*2^(d - 1) - 1)) + rv_anc + 7644*rv_r270 + 10797168*(2
+3909614:       @3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 14303720000 ns  syndrome[917280*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + rv_qsyn + 8989344*((1 - (1 - d))*(2*2^(d - 1) - 1)) + 3393936:917280*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + rv_qsyn + 8989344*(
+3909615:       @3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 14303720000 ns  syndrome[917280*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + rv_qsyn + 8989344*((1 - (1 - d))*(2*2^(d - 1) - 1)) + 3485664:917280*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + rv_qsyn + 8989344*(
+3909616:       @3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 14302320000 ns  c[288*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + rv_qrec + 2976*((1 - (1 - d))*(2*2^(d - 1) - 1)) + 1104:288*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + rv_qrec + 2976*((1 - (1 - d))*(2*2^(d 
+3909617:       [measure x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 14303320000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 14303320000
+3909618:       [release_ancilla x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 17548947000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 17548947000
+3909619:       [request_ancilla x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 14303610000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 14303610000
+3909620:       [H x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 14303710000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 14303710000
+3909621:       [request_ancilla x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 14303620000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 14303620000
+3909622:       for 0 <= rv_s276 < 24 every 1131000 ns:
+3909623:         [request_ancilla x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 14303720000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 14303720000
+3909624:         [H x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 14303820000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 14303820000
+3909625:         [route x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 14303830000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 14303830000
+3909626:         [CNOT x228] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 14303831000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 14304031000
+3909854:         [measure x46] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 14304051000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 14304051000
+3909900:         [release_ancilla x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 14304851000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 14304851000
+3909901:         [H x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 14304041000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 14304041000
+3909902:         [route x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 14304051000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 14304051000
+3909903:         [CNOT x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 14304052000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 14304052000
+3909904:         [measure x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 14304451000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 14304451000
+3909905:       [release_ancilla x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 17548947000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 17548947000
+3909906:       for 0 <= rv_r284 < 24 every 951000 ns:
+3909907:         @3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 14330864000 ns  call surfaceRoundLogicalAncilla(1113794*(W*(2*2^(d - 1) - 1)) + rv_anc + 10797168*(2*2^(d - 1) - 1) + 4003126, 1113794*(W*(2*2^(d - 1) - 1)) + rv_anc + 3822*rv_r284 + 10797168*(2
+3909908:       [release_ancilla x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 17548947000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 17548947000
+3909909:       @3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 14352264000 ns  c[2214*(W*(2*2^(d - 1) - 1)) + rv_ic + 26558*(2*2^(d - 1) - 1) + 9960:2214*(W*(2*2^(d - 1) - 1)) + rv_ic + 26558*(2*2^(d - 1) - 1) + 11063] -> decode_syndrome  rounds=24
+3909910:       for 0 <= rv_s276 < 24 every 1000 ns:
+3909911:         [c[2214*(W*(2*2^(d x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 14353264000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 14353264000
+3909912:       @3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 14353688000 ns  syndrome[917280*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + rv_qsyn + 8989344*((1 - (1 - d))*(2*2^(d - 1) - 1)) + 3577392:917280*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + rv_qsyn + 8989344*(
+3909913:       @3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 14353288000 ns  c[288*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + rv_qrec + 2976*((1 - (1 - d))*(2*2^(d - 1) - 1)) + 1152:288*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + rv_qrec + 2976*((1 - (1 - d))*(2*2^(d 
+3909914:       [measure x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 14354288000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 14354288000
+3909915:       [release_ancilla x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 17548947000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 17548947000
+3909916:       @3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 14354688000 ns  call logicalFrameX_c((rv_database + (ancBase + d - 1))%1480, 5278*((rv_database + (ancBase + d - 1))/1480), 288*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + rv_qrec + 2976*((1 - (1 - d))*
+3909917:       @3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 14354689000 ns  call logicalFrameX_c((rv_database + (ancBase + d - 1))%1480, 5278*((rv_database + (ancBase + d - 1))/1480), 288*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + rv_qrec + 2976*((1 - (1 - d))*
+3909918:       [request_ancilla x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 10283218000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 10283218000
+3909919:       @3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 10283318000 ns  call encodeYPlus(1113794*(W*(2*2^(d - 1) - 1)) + rv_anc + 10797168*(2*2^(d - 1) - 1) + 4376518)
+3909920:       for 0 <= rv_round289 < 24 every 951000 ns:
+3909921:         @3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 14354690000 ns  call surfaceRoundLogicalAncilla(1113794*(W*(2*2^(d - 1) - 1)) + rv_anc + 10797168*(2*2^(d - 1) - 1) + 4376518, 1113794*(W*(2*2^(d - 1) - 1)) + rv_anc + 3822*rv_round289 + 1079716
+3909922:       @3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 15115989000 ns  syndrome[183456*(W*(2*2^(d - 1) - 1)) + rv_is + 1651104*(2*2^(d - 1) - 1) + 642096:183456*(W*(2*2^(d - 1) - 1)) + rv_is + 1651104*(2*2^(d - 1) - 1) + 733823] -> decode_syndrome  ro
+3909923:       [request_ancilla x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 14377404000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 14377404000
+3909924:       [H x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 14377504000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 14377504000
+3909925:       [request_ancilla x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 14377414000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 14377414000
+3909926:       for 0 <= rv_s293 < 24 every 30641000 ns:
+3909927:         [H x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 14377514000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 14377514000
+3909928:         @3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 14377524000 ns  call logicalLadderZ((rv_database + (ancBase + d - 1))%1480, 1113794*(W*(2*2^(d - 1) - 1)) + rv_anc + 2*rv_s293 + 10797168*(2*2^(d - 1) - 1) + 4473525, 5278*((rv_database + (ancBa
+3909929:         [route x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 14408165000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 14408165000
+3909930:         [CZ x182] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 14408166000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 14411786000
+3910112:         [CNOT x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 14411806000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 14411806000
+3910113:         [measure x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 14411846000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 14411846000
+3910114:         [H x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 14411816000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 14411816000
+3910115:         [CNOT x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 14411826000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 14411826000
+3910116:         [measure x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 14411846000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 14411846000
+3910117:       [release_ancilla x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 17548947000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 17548947000
+3910118:       for 0 <= rv_r295 < 24 every 951000 ns:
+3910119:         @3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 15116989000 ns  call surfaceRound(5278*((rv_database + (ancBase + d - 1))/1480), 1113794*(W*(2*2^(d - 1) - 1)) + rv_anc + 7644*rv_r295 + 10797168*(2*2^(d - 1) - 1) + 4473573, 917280*(W*(1 - (1 -
+3910120:         @3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 15116989000 ns  call surfaceRoundLogicalAncilla(1113794*(W*(2*2^(d - 1) - 1)) + rv_anc + 10797168*(2*2^(d - 1) - 1) + 4376518, 1113794*(W*(2*2^(d - 1) - 1)) + rv_anc + 7644*rv_r295 + 10797168*(2
+3910121:       @3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 15949442000 ns  syndrome[917280*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + rv_qsyn + 8989344*((1 - (1 - d))*(2*2^(d - 1) - 1)) + 3669120:917280*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + rv_qsyn + 8989344*(
+3910122:       @3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 15949442000 ns  syndrome[917280*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + rv_qsyn + 8989344*((1 - (1 - d))*(2*2^(d - 1) - 1)) + 3760848:917280*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + rv_qsyn + 8989344*(
+3910123:       @3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 15138413000 ns  c[288*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + rv_qrec + 2976*((1 - (1 - d))*(2*2^(d - 1) - 1)) + 1200:288*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + rv_qrec + 2976*((1 - (1 - d))*(2*2^(d 
+3910124:       [measure x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 15139413000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 15139413000
+3910125:       [release_ancilla x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 17548947000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 17548947000
+3910126:       [request_ancilla x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 15139703000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 15139703000
+3910127:       [H x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 15139803000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 15139803000
+3910128:       [request_ancilla x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 15139713000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 15139713000
+3910129:       for 0 <= rv_s301 < 24 every 1131000 ns:
+3910130:         [request_ancilla x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 15139813000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 15139813000
+3910131:         [H x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 15139913000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 15139913000
+3910132:         [route x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 15139923000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 15139923000
+3910133:         [CNOT x228] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 15139924000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 15140124000
+3910361:         [measure x46] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 15140144000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 15140144000
+3910407:         [release_ancilla x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 15140944000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 15140944000
+3910408:         [H x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 15140134000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 15140134000
+3910409:         [route x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 15140144000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 15140144000
+3910410:         [CNOT x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 15140145000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 15140145000
+3910411:         [measure x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 15140544000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 15140544000
+3910412:       [release_ancilla x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 17548947000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 17548947000
+3910413:       for 0 <= rv_r309 < 24 every 951000 ns:
+3910414:         @3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 15166957000 ns  call surfaceRoundLogicalAncilla(1113794*(W*(2*2^(d - 1) - 1)) + rv_anc + 10797168*(2*2^(d - 1) - 1) + 4376518, 1113794*(W*(2*2^(d - 1) - 1)) + rv_anc + 3822*rv_r309 + 10797168*(2
+3910415:       [release_ancilla x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 17548947000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 17548947000
+3910416:       @3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 15188357000 ns  c[2214*(W*(2*2^(d - 1) - 1)) + rv_ic + 26558*(2*2^(d - 1) - 1) + 11066:2214*(W*(2*2^(d - 1) - 1)) + rv_ic + 26558*(2*2^(d - 1) - 1) + 12169] -> decode_syndrome  rounds=24
+3910417:       for 0 <= rv_s301 < 24 every 1000 ns:
+3910418:         [c[2214*(W*(2*2^(d x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 15189357000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 15189357000
+3910419:       @3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 15949442000 ns  syndrome[917280*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + rv_qsyn + 8989344*((1 - (1 - d))*(2*2^(d - 1) - 1)) + 3852576:917280*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + rv_qsyn + 8989344*(
+3910420:       @3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 15189381000 ns  c[288*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + rv_qrec + 2976*((1 - (1 - d))*(2*2^(d - 1) - 1)) + 1248:288*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + rv_qrec + 2976*((1 - (1 - d))*(2*2^(d 
+3910421:       [measure x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 15190381000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 15190381000
+3910422:       [release_ancilla x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 17548947000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 17548947000
+3910423:       @3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 15190781000 ns  call logicalFrameZ_c((rv_database + (ancBase + d - 1))%1480, 5278*((rv_database + (ancBase + d - 1))/1480), 288*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + rv_qrec + 2976*((1 - (1 - d))*
+3910424:       @3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 15190782000 ns  call logicalFrameZ_c((rv_database + (ancBase + d - 1))%1480, 5278*((rv_database + (ancBase + d - 1))/1480), 288*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + rv_qrec + 2976*((1 - (1 - d))*
+3910425:       [request_ancilla x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 15190673000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 15190673000
+3910426:       [H x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 15190773000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 15190773000
+3910427:       [request_ancilla x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 15190683000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 15190683000
+3910428:       for 0 <= rv_s314 < 24 every 30641000 ns:
+3910429:         [H x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 15190783000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 15190783000
+3910430:         @3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 15190793000 ns  call logicalLadderZ((rv_database + (ancBase + d - 1))%1480, 1113794*(W*(2*2^(d - 1) - 1)) + rv_anc + 2*rv_s314 + 10797168*(2*2^(d - 1) - 1) + 4749911, 5278*((rv_database + (ancBa
+3910431:         [route x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 15221434000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 15221434000
+3910432:         [CNOT x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 15221435000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 15221435000
+3910433:         [measure x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 15221475000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 15221475000
+3910434:         [H x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 15221445000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 15221445000
+3910435:         [CNOT x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 15221455000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 15221455000
+3910436:         [measure x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 15221475000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 15221475000
+3910437:       [release_ancilla x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 17548947000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 17548947000
+3910438:       for 0 <= rv_r316 < 24 every 951000 ns:
+3910439:         @3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 15926618000 ns  call surfaceRound(5278*((rv_database + (ancBase + d - 1))/1480), 1113794*(W*(2*2^(d - 1) - 1)) + rv_anc + 3822*rv_r316 + 10797168*(2*2^(d - 1) - 1) + 4749959, 917280*(W*(1 - (1 -
+3910440:       @3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 15949442000 ns  syndrome[917280*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + rv_qsyn + 8989344*((1 - (1 - d))*(2*2^(d - 1) - 1)) + 3944304:917280*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + rv_qsyn + 8989344*(
+3910441:       @3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 15949041000 ns  c[288*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + rv_qrec + 2976*((1 - (1 - d))*(2*2^(d - 1) - 1)) + 1296:288*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + rv_qrec + 2976*((1 - (1 - d))*(2*2^(d 
+3910442:       [measure x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 15950041000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 15950041000
+3910443:       [release_ancilla x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 17548947000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 17548947000
+3910444:       [c[288*(W*(1 x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 15950441000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 15950441000
+3910445:       when c[288*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + rv_qrec + 2976*((1 - (1 - d))*(2*2^(d - 1) - 1)) + 1342:288*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + rv_qrec + 2976*((1 - (1 - d))*(2*2^(d - 1) - 1)) + 1343]:
+3910446:         [request_ancilla x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 15950442000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 15950442000
+3910447:         for 0 <= rv_h319 < 5278 every 0 ns:
+3910448:           [H x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 15950542000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 15950542000
+3910449:         for 0 <= rv_round322 < 24 every 951000 ns:
+3910450:           @3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 15950552000 ns  call surfaceRoundLogicalAncilla(1113794*(W*(2*2^(d - 1) - 1)) + rv_anc + 10797168*(2*2^(d - 1) - 1) + 4841687, 1113794*(W*(2*2^(d - 1) - 1)) + rv_anc + 3822*rv_round322 + 10797
+3910451:         @3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 16711851000 ns  syndrome[183456*(W*(2*2^(d - 1) - 1)) + rv_is + 1651104*(2*2^(d - 1) - 1) + 733824:183456*(W*(2*2^(d - 1) - 1)) + rv_is + 1651104*(2*2^(d - 1) - 1) + 825551] -> decode_syndrome  
+3910452:         [request_ancilla x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 15973266000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 15973266000
+3910453:         [H x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 15973366000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 15973366000
+3910454:         [request_ancilla x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 15973276000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 15973276000
+3910455:         for 0 <= rv_s326 < 24 every 30641000 ns:
+3910456:           [H x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 15973376000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 15973376000
+3910457:           @3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 15973386000 ns  call logicalLadderZ((ctrlIdx + rv_database)%1480, 1113794*(W*(2*2^(d - 1) - 1)) + rv_anc + 2*rv_s326 + 10797168*(2*2^(d - 1) - 1) + 4938694, 5278*((ctrlIdx + rv_database)/1480)
+3910458:           [route x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 16004027000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 16004027000
+3910459:           [CZ x182] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 16004028000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 16007648000
+3910641:           [CNOT x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 16007668000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 16007668000
+3910642:           [measure x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 16007708000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 16007708000
+3910643:           [H x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 16007678000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 16007678000
+3910644:           [CNOT x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 16007688000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 16007688000
+3910645:           [measure x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 16007708000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 16007708000
+3910646:         [release_ancilla x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 17548947000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 17548947000
+3910647:         for 0 <= rv_r328 < 24 every 951000 ns:
+3910648:           @3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 16712851000 ns  call surfaceRound(5278*((ctrlIdx + rv_database)/1480), 1113794*(W*(2*2^(d - 1) - 1)) + rv_anc + 7644*rv_r328 + 10797168*(2*2^(d - 1) - 1) + 4938742, 917280*(W*(1 - (1 - d))*(2*
+3910649:           @3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 16712851000 ns  call surfaceRoundLogicalAncilla(1113794*(W*(2*2^(d - 1) - 1)) + rv_anc + 10797168*(2*2^(d - 1) - 1) + 4841687, 1113794*(W*(2*2^(d - 1) - 1)) + rv_anc + 7644*rv_r328 + 10797168*
+3910650:         @3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 16735675000 ns  syndrome[917280*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + rv_qsyn + 8989344*((1 - (1 - d))*(2*2^(d - 1) - 1)) + 4036032:917280*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + rv_qsyn + 8989344
+3910651:         @3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 16735675000 ns  syndrome[917280*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + rv_qsyn + 8989344*((1 - (1 - d))*(2*2^(d - 1) - 1)) + 4127760:917280*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + rv_qsyn + 8989344
+3910652:         @3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 16734275000 ns  c[288*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + rv_qrec + 2976*((1 - (1 - d))*(2*2^(d - 1) - 1)) + 1344:288*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + rv_qrec + 2976*((1 - (1 - d))*(2*2^(
+3910653:         [measure x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 16735275000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 16735275000
+3910654:         [release_ancilla x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 17548947000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 17548947000
+3910655:         [request_ancilla x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 16735565000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 16735565000
+3910656:         [H x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 16735665000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 16735665000
+3910657:         [request_ancilla x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 16735575000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 16735575000
+3910658:         for 0 <= rv_s334 < 24 every 30641000 ns:
+3910659:           [H x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 16735675000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 16735675000
+3910660:           [route x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 16735685000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 16735685000
+3910661:           [CNOT x182] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 16735686000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 16739306000
+3910843:           @3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 16739326000 ns  call logicalLadderZ((rv_database + (addrBase + d - 1))%1480, 1113794*(W*(2*2^(d - 1) - 1)) + rv_anc + 2*rv_s334 + 10797168*(2*2^(d - 1) - 1) + 5122199, 5278*((rv_database + (ad
+3910844:           [route x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 16769967000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 16769967000
+3910845:           [CNOT x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 16769968000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 16769968000
+3910846:           [measure x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 16770008000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 16770008000
+3910847:           [H x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 16769978000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 16769978000
+3910848:           [CNOT x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 16769988000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 16769988000
+3910849:           [measure x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 16770008000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 16770008000
+3910850:         [release_ancilla x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 17548947000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 17548947000
+3910851:         for 0 <= rv_r336 < 24 every 951000 ns:
+3910852:           @3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 17475151000 ns  call surfaceRoundLogicalAncilla(1113794*(W*(2*2^(d - 1) - 1)) + rv_anc + 10797168*(2*2^(d - 1) - 1) + 4841687, 1113794*(W*(2*2^(d - 1) - 1)) + rv_anc + 7644*rv_r336 + 10797168*
+3910853:           @3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 17475151000 ns  call surfaceRound(5278*((rv_database + (addrBase + d - 1))/1480), 1113794*(W*(2*2^(d - 1) - 1)) + rv_anc + 7644*rv_r336 + 10797168*(2*2^(d - 1) - 1) + 5126069, 917280*(W*(1 - (
+3910854:         @3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 17497975000 ns  syndrome[917280*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + rv_qsyn + 8989344*((1 - (1 - d))*(2*2^(d - 1) - 1)) + 4219488:917280*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + rv_qsyn + 8989344
+3910855:         @3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 17497975000 ns  syndrome[917280*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + rv_qsyn + 8989344*((1 - (1 - d))*(2*2^(d - 1) - 1)) + 4311216:917280*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + rv_qsyn + 8989344
+3910856:         @3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 17496575000 ns  c[288*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + rv_qrec + 2976*((1 - (1 - d))*(2*2^(d - 1) - 1)) + 1392:288*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + rv_qrec + 2976*((1 - (1 - d))*(2*2^(
+3910857:         [measure x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 17497575000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 17497575000
+3910858:         [release_ancilla x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 17548947000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 17548947000
+3910859:         [request_ancilla x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 17497865000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 17497865000
+3910860:         [H x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 17497965000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 17497965000
+3910861:         [request_ancilla x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 17497875000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 17497875000
+3910862:         for 0 <= rv_s342 < 24 every 1131000 ns:
+3910863:           [request_ancilla x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 17497975000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 17497975000
+3910864:           [H x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 17498075000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 17498075000
+3910865:           [route x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 17498085000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 17498085000
+3910866:           [CNOT x45] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 17498086000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 17498186000
+3910911:           [CZ x182] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 17498206000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 17498226000
+3911093:           [CNOT x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 17498286000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 17498286000
+3911094:           [measure x46] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 17498306000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 17498306000
+3911140:           [release_ancilla x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 17499106000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 17499106000
+3911141:           [H x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 17498296000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 17498296000
+3911142:           [route x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 17498306000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 17498306000
+3911143:           [CNOT x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 17498307000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 17498307000
+3911144:           [measure x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 17498706000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 17498706000
+3911145:         [release_ancilla x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 17548947000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 17548947000
+3911146:         for 0 <= rv_r350 < 24 every 951000 ns:
+3911147:           @3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 17525119000 ns  call surfaceRoundLogicalAncilla(1113794*(W*(2*2^(d - 1) - 1)) + rv_anc + 10797168*(2*2^(d - 1) - 1) + 4841687, 1113794*(W*(2*2^(d - 1) - 1)) + rv_anc + 3822*rv_r350 + 10797168*
+3911148:         [release_ancilla x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 17548947000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 17548947000
+3911149:         @3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 17546519000 ns  c[2214*(W*(2*2^(d - 1) - 1)) + rv_ic + 26558*(2*2^(d - 1) - 1) + 12174:2214*(W*(2*2^(d - 1) - 1)) + rv_ic + 26558*(2*2^(d - 1) - 1) + 13277] -> decode_syndrome  rounds=24
+3911150:         for 0 <= rv_s342 < 24 every 1000 ns:
+3911151:           [c[2214*(W*(2*2^(d x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 17547519000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 17547519000
+3911152:         @3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 17547943000 ns  syndrome[917280*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + rv_qsyn + 8989344*((1 - (1 - d))*(2*2^(d - 1) - 1)) + 4402944:917280*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + rv_qsyn + 8989344
+3911153:         @3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 17547543000 ns  c[288*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + rv_qrec + 2976*((1 - (1 - d))*(2*2^(d - 1) - 1)) + 1440:288*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + rv_qrec + 2976*((1 - (1 - d))*(2*2^(
+3911154:         [measure x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 17548543000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 17548543000
+3911155:         [release_ancilla x1] first@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 17548947000 last@3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 17548947000
+3911156:         @3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 17548943000 ns  call logicalFrameZ_c((ctrlIdx + rv_database)%1480, 5278*((ctrlIdx + rv_database)/1480), 288*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + rv_qrec + 2976*((1 - (1 - d))*(2*2^(d - 1) - 1))
+3911157:         @3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 17548944000 ns  call logicalFrameZ_c((rv_database + (addrBase + d - 1))%1480, 5278*((rv_database + (addrBase + d - 1))/1480), 288*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + rv_qrec + 2976*((1 - (1 - 
+3911158:         @3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 17548945000 ns  call logicalFrameZ_c((rv_database + (addrBase + d - 1))%1480, 5278*((rv_database + (addrBase + d - 1))/1480), 288*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + rv_qrec + 2976*((1 - (1 - 
+3911159:         @3152848000*(W*2^(d - 1)) + 35097894000*(2^(d - 1) - 1) + 17548946000 ns  call logicalFrameX_((rv_database + (ancBase + d - 1))%1480, 5278*((rv_database + (ancBase + d - 1))/1480))
+3911160:     0:
+3911161:       for 0 <= j < W every 1576424000 ns:
+3911162:         for 0 <= rv_g3 < T[base + tOff]/2^(W - (j + 1))%2 every 1576424000 ns:
+3911163:           [request_ancilla x1] first@0 last@0
+3911164:           for 0 <= rv_h353 < 5278 every 0 ns:
+3911165:             [H x1] first@100000 last@100000
+3911166:           for 0 <= rv_round356 < 24 every 951000 ns:
+3911167:             @110000 ns  call surfaceRoundLogicalAncilla(1113794*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + 556897*j + rv_anc + 5398584*(1 - (1 - d)) + 10797168*((1 - (1 - d))*(2*2^(d - 1) - 1)), 1113794*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + 556897*j + rv_anc + 3822
+3911168:           @761409000 ns  syndrome[183456*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + 91728*j + rv_is + 825552*(1 - (1 - d)) + 1651104*((1 - (1 - d))*(2*2^(d - 1) - 1)):183456*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + 91728*j + rv_is + 825552*(1 - (1 - d)) + 1651104*((1 
+3911169:           [request_ancilla x1] first@22824000 last@22824000
+3911170:           [H x1] first@22924000 last@22924000
+3911171:           [request_ancilla x1] first@22834000 last@22834000
+3911172:           for 0 <= rv_s360 < 24 every 30641000 ns:
+3911173:             [H x1] first@22934000 last@22934000
+3911174:             @22944000 ns  call logicalLadderZ((ctrlIdx + rv_database)%1480, 1113794*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + 556897*j + rv_anc + 2*rv_s360 + 5398584*(1 - (1 - d)) + 10797168*((1 - (1 - d))*(2*2^(d - 1) - 1)) + 97007, 5278*((ctrlIdx + rv_database)/
+3911175:             [route x1] first@53585000 last@53585000
+3911176:             [CZ x182] first@53586000 last@57206000
+3911358:             [CNOT x1] first@57226000 last@57226000
+3911359:             [measure x1] first@57266000 last@57266000
+3911360:             [H x1] first@57236000 last@57236000
+3911361:             [CNOT x1] first@57246000 last@57246000
+3911362:             [measure x1] first@57266000 last@57266000
+3911363:           [release_ancilla x1] first@1576424000 last@1576424000
+3911364:           for 0 <= rv_r362 < 24 every 951000 ns:
+3911365:             @762409000 ns  call surfaceRound(5278*((ctrlIdx + rv_database)/1480), 1113794*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + 556897*j + rv_anc + 7644*rv_r362 + 5398584*(1 - (1 - d)) + 10797168*((1 - (1 - d))*(2*2^(d - 1) - 1)) + 97055, 917280*(W*(1 - (1 - d
+3911366:             @762409000 ns  call surfaceRoundLogicalAncilla(1113794*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + 556897*j + rv_anc + 5398584*(1 - (1 - d)) + 10797168*((1 - (1 - d))*(2*2^(d - 1) - 1)), 1113794*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + 556897*j + rv_anc + 7
+3911367:           @785233000 ns  syndrome[917280*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + 458640*j + rv_qsyn + 8989344*((1 - (1 - d))*(2*2^(d - 1) - 1)) + 4494672:917280*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + 458640*j + rv_qsyn + 8989344*((1 - (1 - d))*(2*2^(d - 1) - 1)) 
+3911368:           @785233000 ns  syndrome[917280*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + 458640*j + rv_qsyn + 8989344*((1 - (1 - d))*(2*2^(d - 1) - 1)) + 4586400:917280*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + 458640*j + rv_qsyn + 8989344*((1 - (1 - d))*(2*2^(d - 1) - 1)) 
+3911369:           @783833000 ns  c[288*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + 144*j + rv_qrec + 2976*((1 - (1 - d))*(2*2^(d - 1) - 1)) + 1488:288*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + 144*j + rv_qrec + 2976*((1 - (1 - d))*(2*2^(d - 1) - 1)) + 1535] -> decode_syndrome  
+3911370:           [measure x1] first@784833000 last@784833000
+3911371:           [release_ancilla x1] first@1576424000 last@1576424000
+3911372:           [request_ancilla x1] first@785123000 last@785123000
+3911373:           [H x1] first@785223000 last@785223000
+3911374:           [request_ancilla x1] first@785133000 last@785133000
+3911375:           for 0 <= rv_s368 < 24 every 29721000 ns:
+3911376:             [H x1] first@785233000 last@785233000
+3911377:             [route x1] first@785243000 last@785243000
+3911378:             [CNOT x182] first@785244000 last@788864000
+3911560:             @788884000 ns  call logicalLadderX((posBase + posStride*((W - (j + 1))%segLen) + rv_database + segStride*((W - (j + 1))/segLen))%1480, 1113794*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + 556897*j + rv_anc + 2*rv_s368 + 5398584*(1 - (1 - d)) + 10797168*((
+3911561:             [route x1] first@818605000 last@818605000
+3911562:             [CNOT x1] first@818606000 last@818606000
+3911563:             [measure x1] first@818646000 last@818646000
+3911564:             [H x1] first@818616000 last@818616000
+3911565:             [CNOT x1] first@818626000 last@818626000
+3911566:             [measure x1] first@818646000 last@818646000
+3911567:           [release_ancilla x1] first@1576424000 last@1576424000
+3911568:           for 0 <= rv_r370 < 24 every 951000 ns:
+3911569:             @1502629000 ns  call surfaceRoundLogicalAncilla(1113794*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + 556897*j + rv_anc + 5398584*(1 - (1 - d)) + 10797168*((1 - (1 - d))*(2*2^(d - 1) - 1)), 1113794*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + 556897*j + rv_anc + 
+3911570:             @1502629000 ns  call surfaceRound(5278*((posBase + posStride*((W - (j + 1))%segLen) + rv_database + segStride*((W - (j + 1))/segLen))/1480), 1113794*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + 556897*j + rv_anc + 7644*rv_r370 + 5398584*(1 - (1 - d)) + 10
+3911571:           @1525453000 ns  syndrome[917280*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + 458640*j + rv_qsyn + 8989344*((1 - (1 - d))*(2*2^(d - 1) - 1)) + 4678128:917280*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + 458640*j + rv_qsyn + 8989344*((1 - (1 - d))*(2*2^(d - 1) - 1))
+3911572:           @1525453000 ns  syndrome[917280*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + 458640*j + rv_qsyn + 8989344*((1 - (1 - d))*(2*2^(d - 1) - 1)) + 4769856:917280*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + 458640*j + rv_qsyn + 8989344*((1 - (1 - d))*(2*2^(d - 1) - 1))
+3911573:           @1524053000 ns  c[288*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + 144*j + rv_qrec + 2976*((1 - (1 - d))*(2*2^(d - 1) - 1)) + 1536:288*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + 144*j + rv_qrec + 2976*((1 - (1 - d))*(2*2^(d - 1) - 1)) + 1583] -> decode_syndrome 
+3911574:           [measure x1] first@1525053000 last@1525053000
+3911575:           [release_ancilla x1] first@1576424000 last@1576424000
+3911576:           [request_ancilla x1] first@1525343000 last@1525343000
+3911577:           [H x1] first@1525443000 last@1525443000
+3911578:           [request_ancilla x1] first@1525353000 last@1525353000
+3911579:           for 0 <= rv_s376 < 24 every 1131000 ns:
+3911580:             [request_ancilla x1] first@1525453000 last@1525453000
+3911581:             [H x1] first@1525553000 last@1525553000
+3911582:             [route x1] first@1525563000 last@1525563000
+3911583:             [CNOT x45] first@1525564000 last@1525664000
+3911628:             [CZ x182] first@1525684000 last@1525704000
+3911810:             [CNOT x1] first@1525764000 last@1525764000
+3911811:             [measure x46] first@1525784000 last@1525784000
+3911857:             [release_ancilla x1] first@1526584000 last@1526584000
+3911858:             [H x1] first@1525774000 last@1525774000
+3911859:             [route x1] first@1525784000 last@1525784000
+3911860:             [CNOT x1] first@1525785000 last@1525785000
+3911861:             [measure x1] first@1526184000 last@1526184000
+3911862:           [release_ancilla x1] first@1576424000 last@1576424000
+3911863:           for 0 <= rv_r384 < 24 every 951000 ns:
+3911864:             @1552597000 ns  call surfaceRoundLogicalAncilla(1113794*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + 556897*j + rv_anc + 5398584*(1 - (1 - d)) + 10797168*((1 - (1 - d))*(2*2^(d - 1) - 1)), 1113794*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + 556897*j + rv_anc + 
+3911865:           [release_ancilla x1] first@1576424000 last@1576424000
+3911866:           @1573997000 ns  c[2214*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + 1107*j + rv_ic + 13279*(1 - (1 - d)) + 26558*((1 - (1 - d))*(2*2^(d - 1) - 1)) + 2:2214*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + 1107*j + rv_ic + 13279*(1 - (1 - d)) + 26558*((1 - (1 - d))*(2*
+3911867:           for 0 <= rv_s376 < 24 every 1000 ns:
+3911868:             [c[2214*(W*(1 x1] first@1574997000 last@1574997000
+3911869:           @1575421000 ns  syndrome[917280*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + 458640*j + rv_qsyn + 8989344*((1 - (1 - d))*(2*2^(d - 1) - 1)) + 4861584:917280*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + 458640*j + rv_qsyn + 8989344*((1 - (1 - d))*(2*2^(d - 1) - 1))
+3911870:           @1575021000 ns  c[288*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + 144*j + rv_qrec + 2976*((1 - (1 - d))*(2*2^(d - 1) - 1)) + 1584:288*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + 144*j + rv_qrec + 2976*((1 - (1 - d))*(2*2^(d - 1) - 1)) + 1631] -> decode_syndrome 
+3911871:           [measure x1] first@1576021000 last@1576021000
+3911872:           [release_ancilla x1] first@1576424000 last@1576424000
+3911873:           @1576421000 ns  call logicalFrameZ_c((ctrlIdx + rv_database)%1480, 5278*((ctrlIdx + rv_database)/1480), 288*(W*(1 - (1 - d))*(2*2^(d - 1) - 1)) + 144*j + rv_qrec + 2976*((1 - (1 - d))*(2*2^(d - 1) - 1)) + 1582, 2)
+3911874:           @1576422000 ns  call logicalFrameX_c((posBase + posStride*((W - (j + 1))%segLen) + rv_database + segStride*((W - (j + 1))/segLen))%1480, 5278*((posBase + posStride*((W - (j + 1))%segLen) + rv_database + segStride*((W - (j + 1))/segLen))/1480), 288*(W
+3911875:           @1576423000 ns  call logicalFrameX_c((posBase + posStride*((W - (j + 1))%segLen) + rv_database + segStride*((W - (j + 1))/segLen))%1480, 5278*((posBase + posStride*((W - (j + 1))%segLen) + rv_database + segStride*((W - (j + 1))/segLen))/1480), 288*(W
+3911876:         for 0 <= rv_e3 < 1 - T[base + tOff]/2^(W - (j + 1))%2 every 0 ns:
+3911877:           skip

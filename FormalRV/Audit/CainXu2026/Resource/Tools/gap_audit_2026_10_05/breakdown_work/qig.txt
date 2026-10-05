@@ -1,0 +1,406 @@
+===  qclaInitG ( n, qa, qb, st, qz, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic )
+  span: 7030869000*n
+3862033:   for 0 <= k < n every 7030869000 ns:
+3862034:     [request_ancilla x1] first@0 last@0
+3862035:     @100000 ns  ancilla[2515940*k + rv_anc:2515940*k + rv_anc + 15833] request_magic  state=|CCZ>  with ancilla[2515940*k + rv_anc + 15834:2515940*k + rv_anc + 16090]
+3862036:     [release_ancilla x1] first@7030869000 last@7030869000
+3862037:     [request_ancilla x1] first@0 last@0
+3862038:     [H x1] first@100000 last@100000
+3862039:     [request_ancilla x1] first@10000 last@10000
+3862040:     for 0 <= rv_s6 < 24 every 30641000 ns:
+3862041:       [H x1] first@110000 last@110000
+3862042:       @120000 ns  call logicalLadderZ((k*st + qa + rv_database)%1480, 2515940*k + rv_anc + 2*rv_s6 + 16092, 5278*((k*st + qa + rv_database)/1480))
+3862043:       [route x1] first@30761000 last@30761000
+3862044:       [CZ x182] first@30762000 last@34382000
+3862226:       [CNOT x1] first@34402000 last@34402000
+3862227:       [measure x1] first@34442000 last@34442000
+3862228:       [H x1] first@34412000 last@34412000
+3862229:       [CNOT x1] first@34422000 last@34422000
+3862230:       [measure x1] first@34442000 last@34442000
+3862231:     [release_ancilla x1] first@7030869000 last@7030869000
+3862232:     for 0 <= rv_r8 < 24 every 951000 ns:
+3862233:       @739585000 ns  call surfaceRound(5278*((k*st + qa + rv_database)/1480), 2515940*k + rv_anc + 7644*rv_r8 + 16140, 2201472*k + rv_qsyn + 3822*rv_r8)
+3862234:       @739585000 ns  call surfaceRoundLogicalAncilla(2515940*k + rv_anc, 2515940*k + rv_anc + 7644*rv_r8 + 19962, 2201472*k + rv_qsyn + 3822*rv_r8 + 91728)
+3862235:     @762409000 ns  syndrome[2201472*k + rv_qsyn:2201472*k + rv_qsyn + 91727] -> decode_syndrome  rounds=24
+3862236:     @762409000 ns  syndrome[2201472*k + rv_qsyn + 91728:2201472*k + rv_qsyn + 183455] -> decode_syndrome  rounds=24
+3862237:     @739585000 ns  c[720*k + rv_qrec:720*k + rv_qrec + 47] -> decode_syndrome  rounds=24
+3862238:     [measure x1] first@739585000 last@739585000
+3862239:     [release_ancilla x1] first@7030869000 last@7030869000
+3862240:     [request_ancilla x1] first@762299000 last@762299000
+3862241:     [H x1] first@762399000 last@762399000
+3862242:     [request_ancilla x1] first@762309000 last@762309000
+3862243:     for 0 <= rv_s14 < 24 every 30641000 ns:
+3862244:       [H x1] first@762409000 last@762409000
+3862245:       @762419000 ns  call logicalLadderZ((k*st + qb + rv_database)%1480, 2515940*k + rv_anc + 2*rv_s14 + 199597, 5278*((k*st + qb + rv_database)/1480))
+3862246:       [route x1] first@793060000 last@793060000
+3862247:       [CZ x182] first@793061000 last@796681000
+3862429:       [CNOT x1] first@796701000 last@796701000
+3862430:       [measure x1] first@796741000 last@796741000
+3862431:       [H x1] first@796711000 last@796711000
+3862432:       [CNOT x1] first@796721000 last@796721000
+3862433:       [measure x1] first@796741000 last@796741000
+3862434:     [release_ancilla x1] first@7030869000 last@7030869000
+3862435:     for 0 <= rv_r16 < 24 every 951000 ns:
+3862436:       @1501884000 ns  call surfaceRound(5278*((k*st + qb + rv_database)/1480), 2515940*k + rv_anc + 7644*rv_r16 + 199645, 2201472*k + rv_qsyn + 3822*rv_r16 + 183456)
+3862437:       @1501884000 ns  call surfaceRoundLogicalAncilla(2515940*k + rv_anc + 5278, 2515940*k + rv_anc + 7644*rv_r16 + 203467, 2201472*k + rv_qsyn + 3822*rv_r16 + 275184)
+3862438:     @1524708000 ns  syndrome[2201472*k + rv_qsyn + 183456:2201472*k + rv_qsyn + 275183] -> decode_syndrome  rounds=24
+3862439:     @1524708000 ns  syndrome[2201472*k + rv_qsyn + 275184:2201472*k + rv_qsyn + 366911] -> decode_syndrome  rounds=24
+3862440:     @1501884000 ns  c[720*k + rv_qrec + 48:720*k + rv_qrec + 95] -> decode_syndrome  rounds=24
+3862441:     [measure x1] first@1501884000 last@1501884000
+3862442:     [release_ancilla x1] first@7030869000 last@7030869000
+3862443:     [request_ancilla x1] first@1524598000 last@1524598000
+3862444:     [H x1] first@1524698000 last@1524698000
+3862445:     [request_ancilla x1] first@1524608000 last@1524608000
+3862446:     for 0 <= rv_s22 < 24 every 29721000 ns:
+3862447:       [H x1] first@1524708000 last@1524708000
+3862448:       @1524718000 ns  call logicalLadderX((k + qz + rv_database + 1)%1480, 2515940*k + rv_anc + 2*rv_s22 + 383102, 5278*((k + qz + rv_database + 1)/1480))
+3862449:       [route x1] first@1554439000 last@1554439000
+3862450:       [CZ x182] first@1554440000 last@1558060000
+3862632:       [CNOT x1] first@1558080000 last@1558080000
+3862633:       [measure x1] first@1558120000 last@1558120000
+3862634:       [H x1] first@1558090000 last@1558090000
+3862635:       [CNOT x1] first@1558100000 last@1558100000
+3862636:       [measure x1] first@1558120000 last@1558120000
+3862637:     [release_ancilla x1] first@7030869000 last@7030869000
+3862638:     for 0 <= rv_r24 < 24 every 951000 ns:
+3862639:       @2242103000 ns  call surfaceRound(5278*((k + qz + rv_database + 1)/1480), 2515940*k + rv_anc + 7644*rv_r24 + 383150, 2201472*k + rv_qsyn + 3822*rv_r24 + 366912)
+3862640:       @2242103000 ns  call surfaceRoundLogicalAncilla(2515940*k + rv_anc + 10556, 2515940*k + rv_anc + 7644*rv_r24 + 386972, 2201472*k + rv_qsyn + 3822*rv_r24 + 458640)
+3862641:     @2264927000 ns  syndrome[2201472*k + rv_qsyn + 366912:2201472*k + rv_qsyn + 458639] -> decode_syndrome  rounds=24
+3862642:     @2264927000 ns  syndrome[2201472*k + rv_qsyn + 458640:2201472*k + rv_qsyn + 550367] -> decode_syndrome  rounds=24
+3862643:     @2242103000 ns  c[720*k + rv_qrec + 96:720*k + rv_qrec + 143] -> decode_syndrome  rounds=24
+3862644:     [measure x1] first@2242103000 last@2242103000
+3862645:     [release_ancilla x1] first@7030869000 last@7030869000
+3862646:     [request_ancilla x1] first@762299000 last@762299000
+3862647:     [H x1] first@762399000 last@762399000
+3862648:     [request_ancilla x1] first@762309000 last@762309000
+3862649:     for 0 <= rv_s30 < 24 every 752000 ns:
+3862650:       [request_ancilla x1] first@762409000 last@762409000
+3862651:       [H x1] first@762509000 last@762509000
+3862652:       [route x1] first@762519000 last@762519000
+3862653:       [CNOT x228] first@762520000 last@762720000
+3862881:       [measure x46] first@762761000 last@762761000
+3862927:       [release_ancilla x1] first@763161000 last@763161000
+3862928:       [H x1] first@762730000 last@762730000
+3862929:       [route x1] first@762740000 last@762740000
+3862930:       [CNOT x1] first@762741000 last@762741000
+3862931:       [measure x1] first@762761000 last@762761000
+3862932:     [release_ancilla x1] first@7030869000 last@7030869000
+3862933:     for 0 <= rv_r38 < 24 every 951000 ns:
+3862934:       @780457000 ns  call surfaceRoundLogicalAncilla(2515940*k + rv_anc, 2515940*k + rv_anc + 3822*rv_r38 + 567759, 2201472*k + rv_qsyn + 3822*rv_r38 + 550368)
+3862935:     @2304775000 ns  c[6639*k + rv_ic + 3:6639*k + rv_ic + 1106] -> decode_syndrome  rounds=24
+3862936:     for 0 <= rv_s30 < 24 every 1000 ns:
+3862937:       [c[6639*k x1] first@2305775000 last@2305775000
+3862938:     @803281000 ns  syndrome[2201472*k + rv_qsyn + 550368:2201472*k + rv_qsyn + 642095] -> decode_syndrome  rounds=24
+3862939:     @2305799000 ns  c[720*k + rv_qrec + 144:720*k + rv_qrec + 191] -> decode_syndrome  rounds=24
+3862940:     [measure x1] first@780457000 last@780457000
+3862941:     [release_ancilla x1] first@7030869000 last@7030869000
+3862942:     [request_ancilla x1] first@1524598000 last@1524598000
+3862943:     [H x1] first@1524698000 last@1524698000
+3862944:     [request_ancilla x1] first@1524608000 last@1524608000
+3862945:     for 0 <= rv_s43 < 24 every 752000 ns:
+3862946:       [request_ancilla x1] first@1524708000 last@1524708000
+3862947:       [H x1] first@1524808000 last@1524808000
+3862948:       [route x1] first@1524818000 last@1524818000
+3862949:       [CNOT x228] first@1524819000 last@1525019000
+3863177:       [measure x46] first@1525060000 last@1525060000
+3863223:       [release_ancilla x1] first@1525460000 last@1525460000
+3863224:       [H x1] first@1525029000 last@1525029000
+3863225:       [route x1] first@1525039000 last@1525039000
+3863226:       [CNOT x1] first@1525040000 last@1525040000
+3863227:       [measure x1] first@1525060000 last@1525060000
+3863228:     [release_ancilla x1] first@7030869000 last@7030869000
+3863229:     for 0 <= rv_r51 < 24 every 951000 ns:
+3863230:       @1542756000 ns  call surfaceRoundLogicalAncilla(2515940*k + rv_anc + 5278, 2515940*k + rv_anc + 3822*rv_r51 + 660640, 2201472*k + rv_qsyn + 3822*rv_r51 + 642096)
+3863231:     @1542756000 ns  c[6639*k + rv_ic + 1108:6639*k + rv_ic + 2211] -> decode_syndrome  rounds=24
+3863232:     for 0 <= rv_s43 < 24 every 1000 ns:
+3863233:       [c[6639*k x1] first@1543756000 last@1543756000
+3863234:     @1565580000 ns  syndrome[2201472*k + rv_qsyn + 642096:2201472*k + rv_qsyn + 733823] -> decode_syndrome  rounds=24
+3863235:     @1543780000 ns  c[720*k + rv_qrec + 192:720*k + rv_qrec + 239] -> decode_syndrome  rounds=24
+3863236:     [measure x1] first@1542756000 last@1542756000
+3863237:     [release_ancilla x1] first@7030869000 last@7030869000
+3863238:     [request_ancilla x1] first@2264817000 last@2264817000
+3863239:     [H x1] first@2264917000 last@2264917000
+3863240:     [request_ancilla x1] first@2264827000 last@2264827000
+3863241:     for 0 <= rv_s56 < 24 every 752000 ns:
+3863242:       [request_ancilla x1] first@2264927000 last@2264927000
+3863243:       [H x1] first@2265027000 last@2265027000
+3863244:       [route x1] first@2265037000 last@2265037000
+3863245:       [CNOT x228] first@2265038000 last@2265238000
+3863473:       [measure x46] first@2265279000 last@2265279000
+3863519:       [release_ancilla x1] first@2265679000 last@2265679000
+3863520:       [H x1] first@2265248000 last@2265248000
+3863521:       [route x1] first@2265258000 last@2265258000
+3863522:       [CNOT x1] first@2265259000 last@2265259000
+3863523:       [measure x1] first@2265279000 last@2265279000
+3863524:     [release_ancilla x1] first@7030869000 last@7030869000
+3863525:     for 0 <= rv_r64 < 24 every 951000 ns:
+3863526:       @2282975000 ns  call surfaceRoundLogicalAncilla(2515940*k + rv_anc + 10556, 2515940*k + rv_anc + 3822*rv_r64 + 753521, 2201472*k + rv_qsyn + 3822*rv_r64 + 733824)
+3863527:     [release_ancilla x1] first@7030869000 last@7030869000
+3863528:     @2282975000 ns  c[6639*k + rv_ic + 2213:6639*k + rv_ic + 3316] -> decode_syndrome  rounds=24
+3863529:     for 0 <= rv_s56 < 24 every 1000 ns:
+3863530:       [c[6639*k x1] first@2283975000 last@2283975000
+3863531:     @2305799000 ns  syndrome[2201472*k + rv_qsyn + 733824:2201472*k + rv_qsyn + 825551] -> decode_syndrome  rounds=24
+3863532:     @2283999000 ns  c[720*k + rv_qrec + 240:720*k + rv_qrec + 287] -> decode_syndrome  rounds=24
+3863533:     [measure x1] first@2282975000 last@2282975000
+3863534:     [release_ancilla x1] first@7030869000 last@7030869000
+3863535:     @2306799000 ns  call logicalFrameZ_c((k*st + qa + rv_database)%1480, 5278*((k*st + qa + rv_database)/1480), 720*k + rv_qrec + 190, 2)
+3863536:     @2306800000 ns  call logicalFrameZ_c((k*st + qb + rv_database)%1480, 5278*((k*st + qb + rv_database)/1480), 720*k + rv_qrec + 238, 2)
+3863537:     @2306801000 ns  call logicalFrameX_c((k + qz + rv_database + 1)%1480, 5278*((k + qz + rv_database + 1)/1480), 720*k + rv_qrec + 286, 2)
+3863538:     [c[720*k x1] first@740585000 last@740585000
+3863539:     when c[720*k + rv_qrec + 46:720*k + rv_qrec + 47]:
+3863540:       [request_ancilla x1] first@2306802000 last@2306802000
+3863541:       for 0 <= rv_h67 < 5278 every 0 ns:
+3863542:         [H x1] first@2306902000 last@2306902000
+3863543:       for 0 <= rv_round70 < 24 every 951000 ns:
+3863544:         @2306912000 ns  call surfaceRoundLogicalAncilla(2515940*k + rv_anc + 845249, 2515940*k + rv_anc + 3822*rv_round70 + 850527, 275184*k + rv_is + 3822*rv_round70)
+3863545:       @2329736000 ns  syndrome[275184*k + rv_is:275184*k + rv_is + 91727] -> decode_syndrome  rounds=24
+3863546:       [request_ancilla x1] first@2329626000 last@2329626000
+3863547:       [H x1] first@2329726000 last@2329726000
+3863548:       [request_ancilla x1] first@2329636000 last@2329636000
+3863549:       for 0 <= rv_s74 < 24 every 30641000 ns:
+3863550:         [H x1] first@2329736000 last@2329736000
+3863551:         @2329746000 ns  call logicalLadderZ((k*st + qb + rv_database)%1480, 2515940*k + rv_anc + 2*rv_s74 + 942256, 5278*((k*st + qb + rv_database)/1480))
+3863552:         [route x1] first@2360387000 last@2360387000
+3863553:         [CZ x182] first@2360388000 last@2364008000
+3863735:         [CNOT x1] first@2364028000 last@2364028000
+3863736:         [measure x1] first@2364068000 last@2364068000
+3863737:         [H x1] first@2364038000 last@2364038000
+3863738:         [CNOT x1] first@2364048000 last@2364048000
+3863739:         [measure x1] first@2364068000 last@2364068000
+3863740:       [release_ancilla x1] first@3874130000 last@3874130000
+3863741:       for 0 <= rv_r76 < 24 every 951000 ns:
+3863742:         @3069211000 ns  call surfaceRound(5278*((k*st + qb + rv_database)/1480), 2515940*k + rv_anc + 7644*rv_r76 + 942304, 2201472*k + rv_qsyn + 3822*rv_r76 + 1742832)
+3863743:         @3069211000 ns  call surfaceRoundLogicalAncilla(2515940*k + rv_anc + 845249, 2515940*k + rv_anc + 7644*rv_r76 + 946126, 2201472*k + rv_qsyn + 3822*rv_r76 + 1834560)
+3863744:       @3092035000 ns  syndrome[2201472*k + rv_qsyn + 1742832:2201472*k + rv_qsyn + 1834559] -> decode_syndrome  rounds=24
+3863745:       @3092035000 ns  syndrome[2201472*k + rv_qsyn + 1834560:2201472*k + rv_qsyn + 1926287] -> decode_syndrome  rounds=24
+3863746:       @3069211000 ns  c[720*k + rv_qrec + 576:720*k + rv_qrec + 623] -> decode_syndrome  rounds=24
+3863747:       [measure x1] first@3069211000 last@3069211000
+3863748:       [release_ancilla x1] first@3874130000 last@3874130000
+3863749:       [request_ancilla x1] first@3091925000 last@3091925000
+3863750:       [H x1] first@3092025000 last@3092025000
+3863751:       [request_ancilla x1] first@3091935000 last@3091935000
+3863752:       for 0 <= rv_s82 < 24 every 29721000 ns:
+3863753:         [H x1] first@3092035000 last@3092035000
+3863754:         [route x1] first@3092045000 last@3092045000
+3863755:         [CNOT x182] first@3092046000 last@3095666000
+3863937:         @3095686000 ns  call logicalLadderX((k + qz + rv_database + 1)%1480, 2515940*k + rv_anc + 2*rv_s82 + 1125761, 5278*((k + qz + rv_database + 1)/1480))
+3863938:         [route x1] first@3125407000 last@3125407000
+3863939:         [CNOT x1] first@3125408000 last@3125408000
+3863940:         [measure x1] first@3125448000 last@3125448000
+3863941:         [H x1] first@3125418000 last@3125418000
+3863942:         [CNOT x1] first@3125428000 last@3125428000
+3863943:         [measure x1] first@3125448000 last@3125448000
+3863944:       [release_ancilla x1] first@3874130000 last@3874130000
+3863945:       for 0 <= rv_r84 < 24 every 951000 ns:
+3863946:         @3809431000 ns  call surfaceRoundLogicalAncilla(2515940*k + rv_anc + 845249, 2515940*k + rv_anc + 7644*rv_r84 + 1125809, 2201472*k + rv_qsyn + 3822*rv_r84 + 1926288)
+3863947:         @3809431000 ns  call surfaceRound(5278*((k + qz + rv_database + 1)/1480), 2515940*k + rv_anc + 7644*rv_r84 + 1129631, 2201472*k + rv_qsyn + 3822*rv_r84 + 2018016)
+3863948:       @3832255000 ns  syndrome[2201472*k + rv_qsyn + 1926288:2201472*k + rv_qsyn + 2018015] -> decode_syndrome  rounds=24
+3863949:       @3832255000 ns  syndrome[2201472*k + rv_qsyn + 2018016:2201472*k + rv_qsyn + 2109743] -> decode_syndrome  rounds=24
+3863950:       @3873127000 ns  c[720*k + rv_qrec + 624:720*k + rv_qrec + 671] -> decode_syndrome  rounds=24
+3863951:       [measure x1] first@3809431000 last@3809431000
+3863952:       [release_ancilla x1] first@3874130000 last@3874130000
+3863953:       [request_ancilla x1] first@3832145000 last@3832145000
+3863954:       [H x1] first@3832245000 last@3832245000
+3863955:       [request_ancilla x1] first@3832155000 last@3832155000
+3863956:       for 0 <= rv_s90 < 24 every 752000 ns:
+3863957:         [request_ancilla x1] first@3832255000 last@3832255000
+3863958:         [H x1] first@3832355000 last@3832355000
+3863959:         [route x1] first@3832365000 last@3832365000
+3863960:         [CNOT x45] first@3832366000 last@3832466000
+3864005:         [CZ x182] first@3832486000 last@3832506000
+3864187:         [CNOT x1] first@3832566000 last@3832566000
+3864188:         [measure x46] first@3832607000 last@3832607000
+3864234:         [release_ancilla x1] first@3833007000 last@3833007000
+3864235:         [H x1] first@3832576000 last@3832576000
+3864236:         [route x1] first@3832586000 last@3832586000
+3864237:         [CNOT x1] first@3832587000 last@3832587000
+3864238:         [measure x1] first@3832607000 last@3832607000
+3864239:       [release_ancilla x1] first@3874130000 last@3874130000
+3864240:       for 0 <= rv_r98 < 24 every 951000 ns:
+3864241:         @3850303000 ns  call surfaceRoundLogicalAncilla(2515940*k + rv_anc + 845249, 2515940*k + rv_anc + 3822*rv_r98 + 1310418, 2201472*k + rv_qsyn + 3822*rv_r98 + 2109744)
+3864242:       [release_ancilla x1] first@3874130000 last@3874130000
+3864243:       @3850303000 ns  c[6639*k + rv_ic + 3320:6639*k + rv_ic + 4423] -> decode_syndrome  rounds=24
+3864244:       for 0 <= rv_s90 < 24 every 1000 ns:
+3864245:         [c[6639*k x1] first@3851303000 last@3851303000
+3864246:       @3873127000 ns  syndrome[2201472*k + rv_qsyn + 2109744:2201472*k + rv_qsyn + 2201471] -> decode_syndrome  rounds=24
+3864247:       @3851327000 ns  c[720*k + rv_qrec + 672:720*k + rv_qrec + 719] -> decode_syndrome  rounds=24
+3864248:       [measure x1] first@3850303000 last@3850303000
+3864249:       [release_ancilla x1] first@3874130000 last@3874130000
+3864250:       @3874127000 ns  call logicalFrameZ_c((k*st + qb + rv_database)%1480, 5278*((k*st + qb + rv_database)/1480), 720*k + rv_qrec + 670, 2)
+3864251:       @3874128000 ns  call logicalFrameX_c((k + qz + rv_database + 1)%1480, 5278*((k + qz + rv_database + 1)/1480), 720*k + rv_qrec + 622, 2)
+3864252:       @3874129000 ns  call logicalFrameX_c((k + qz + rv_database + 1)%1480, 5278*((k + qz + rv_database + 1)/1480), 720*k + rv_qrec + 718, 2)
+3864253:     [c[720*k x1] first@1502884000 last@1502884000
+3864254:     when c[720*k + rv_qrec + 94:720*k + rv_qrec + 95]:
+3864255:       [request_ancilla x1] first@3874130000 last@3874130000
+3864256:       for 0 <= rv_h101 < 5278 every 0 ns:
+3864257:         [H x1] first@3874230000 last@3874230000
+3864258:       for 0 <= rv_round104 < 24 every 951000 ns:
+3864259:         @3874240000 ns  call surfaceRoundLogicalAncilla(2515940*k + rv_anc + 1402146, 2515940*k + rv_anc + 3822*rv_round104 + 1407424, 275184*k + rv_is + 3822*rv_round104 + 91728)
+3864260:       @3897064000 ns  syndrome[275184*k + rv_is + 91728:275184*k + rv_is + 183455] -> decode_syndrome  rounds=24
+3864261:       [request_ancilla x1] first@3896954000 last@3896954000
+3864262:       [H x1] first@3897054000 last@3897054000
+3864263:       [request_ancilla x1] first@3896964000 last@3896964000
+3864264:       for 0 <= rv_s108 < 24 every 30641000 ns:
+3864265:         [H x1] first@3897064000 last@3897064000
+3864266:         @3897074000 ns  call logicalLadderZ((k*st + qa + rv_database)%1480, 2515940*k + rv_anc + 2*rv_s108 + 1499153, 5278*((k*st + qa + rv_database)/1480))
+3864267:         [route x1] first@3927715000 last@3927715000
+3864268:         [CZ x182] first@3927716000 last@3931336000
+3864450:         [CNOT x1] first@3931356000 last@3931356000
+3864451:         [measure x1] first@3931396000 last@3931396000
+3864452:         [H x1] first@3931366000 last@3931366000
+3864453:         [CNOT x1] first@3931376000 last@3931376000
+3864454:         [measure x1] first@3931396000 last@3931396000
+3864455:       [release_ancilla x1] first@5441458000 last@5441458000
+3864456:       for 0 <= rv_r110 < 24 every 951000 ns:
+3864457:         @4636539000 ns  call surfaceRound(5278*((k*st + qa + rv_database)/1480), 2515940*k + rv_anc + 7644*rv_r110 + 1499201, 2201472*k + rv_qsyn + 3822*rv_r110 + 1284192)
+3864458:         @4636539000 ns  call surfaceRoundLogicalAncilla(2515940*k + rv_anc + 1402146, 2515940*k + rv_anc + 7644*rv_r110 + 1503023, 2201472*k + rv_qsyn + 3822*rv_r110 + 1375920)
+3864459:       @4659363000 ns  syndrome[2201472*k + rv_qsyn + 1284192:2201472*k + rv_qsyn + 1375919] -> decode_syndrome  rounds=24
+3864460:       @4659363000 ns  syndrome[2201472*k + rv_qsyn + 1375920:2201472*k + rv_qsyn + 1467647] -> decode_syndrome  rounds=24
+3864461:       @4636539000 ns  c[720*k + rv_qrec + 432:720*k + rv_qrec + 479] -> decode_syndrome  rounds=24
+3864462:       [measure x1] first@4636539000 last@4636539000
+3864463:       [release_ancilla x1] first@5441458000 last@5441458000
+3864464:       [request_ancilla x1] first@4659253000 last@4659253000
+3864465:       [H x1] first@4659353000 last@4659353000
+3864466:       [request_ancilla x1] first@4659263000 last@4659263000
+3864467:       for 0 <= rv_s116 < 24 every 29721000 ns:
+3864468:         [H x1] first@4659363000 last@4659363000
+3864469:         [route x1] first@4659373000 last@4659373000
+3864470:         [CNOT x182] first@4659374000 last@4662994000
+3864652:         @4663014000 ns  call logicalLadderX((k + qz + rv_database + 1)%1480, 2515940*k + rv_anc + 2*rv_s116 + 1682658, 5278*((k + qz + rv_database + 1)/1480))
+3864653:         [route x1] first@4692735000 last@4692735000
+3864654:         [CNOT x1] first@4692736000 last@4692736000
+3864655:         [measure x1] first@4692776000 last@4692776000
+3864656:         [H x1] first@4692746000 last@4692746000
+3864657:         [CNOT x1] first@4692756000 last@4692756000
+3864658:         [measure x1] first@4692776000 last@4692776000
+3864659:       [release_ancilla x1] first@5441458000 last@5441458000
+3864660:       for 0 <= rv_r118 < 24 every 951000 ns:
+3864661:         @5376759000 ns  call surfaceRoundLogicalAncilla(2515940*k + rv_anc + 1402146, 2515940*k + rv_anc + 7644*rv_r118 + 1682706, 2201472*k + rv_qsyn + 3822*rv_r118 + 1467648)
+3864662:         @5376759000 ns  call surfaceRound(5278*((k + qz + rv_database + 1)/1480), 2515940*k + rv_anc + 7644*rv_r118 + 1686528, 2201472*k + rv_qsyn + 3822*rv_r118 + 1559376)
+3864663:       @5399583000 ns  syndrome[2201472*k + rv_qsyn + 1467648:2201472*k + rv_qsyn + 1559375] -> decode_syndrome  rounds=24
+3864664:       @5399583000 ns  syndrome[2201472*k + rv_qsyn + 1559376:2201472*k + rv_qsyn + 1651103] -> decode_syndrome  rounds=24
+3864665:       @5440455000 ns  c[720*k + rv_qrec + 480:720*k + rv_qrec + 527] -> decode_syndrome  rounds=24
+3864666:       [measure x1] first@5376759000 last@5376759000
+3864667:       [release_ancilla x1] first@5441458000 last@5441458000
+3864668:       [request_ancilla x1] first@5399473000 last@5399473000
+3864669:       [H x1] first@5399573000 last@5399573000
+3864670:       [request_ancilla x1] first@5399483000 last@5399483000
+3864671:       for 0 <= rv_s124 < 24 every 752000 ns:
+3864672:         [request_ancilla x1] first@5399583000 last@5399583000
+3864673:         [H x1] first@5399683000 last@5399683000
+3864674:         [route x1] first@5399693000 last@5399693000
+3864675:         [CNOT x45] first@5399694000 last@5399794000
+3864720:         [CZ x182] first@5399814000 last@5399834000
+3864902:         [CNOT x1] first@5399894000 last@5399894000
+3864903:         [measure x46] first@5399935000 last@5399935000
+3864949:         [release_ancilla x1] first@5400335000 last@5400335000
+3864950:         [H x1] first@5399904000 last@5399904000
+3864951:         [route x1] first@5399914000 last@5399914000
+3864952:         [CNOT x1] first@5399915000 last@5399915000
+3864953:         [measure x1] first@5399935000 last@5399935000
+3864954:       [release_ancilla x1] first@5441458000 last@5441458000
+3864955:       for 0 <= rv_r132 < 24 every 951000 ns:
+3864956:         @5417631000 ns  call surfaceRoundLogicalAncilla(2515940*k + rv_anc + 1402146, 2515940*k + rv_anc + 3822*rv_r132 + 1867315, 2201472*k + rv_qsyn + 3822*rv_r132 + 1651104)
+3864957:       [release_ancilla x1] first@5441458000 last@5441458000
+3864958:       @5417631000 ns  c[6639*k + rv_ic + 4427:6639*k + rv_ic + 5530] -> decode_syndrome  rounds=24
+3864959:       for 0 <= rv_s124 < 24 every 1000 ns:
+3864960:         [c[6639*k x1] first@5418631000 last@5418631000
+3864961:       @5440455000 ns  syndrome[2201472*k + rv_qsyn + 1651104:2201472*k + rv_qsyn + 1742831] -> decode_syndrome  rounds=24
+3864962:       @5418655000 ns  c[720*k + rv_qrec + 528:720*k + rv_qrec + 575] -> decode_syndrome  rounds=24
+3864963:       [measure x1] first@5417631000 last@5417631000
+3864964:       [release_ancilla x1] first@5441458000 last@5441458000
+3864965:       @5441455000 ns  call logicalFrameZ_c((k*st + qa + rv_database)%1480, 5278*((k*st + qa + rv_database)/1480), 720*k + rv_qrec + 526, 2)
+3864966:       @5441456000 ns  call logicalFrameX_c((k + qz + rv_database + 1)%1480, 5278*((k + qz + rv_database + 1)/1480), 720*k + rv_qrec + 478, 2)
+3864967:       @5441457000 ns  call logicalFrameX_c((k + qz + rv_database + 1)%1480, 5278*((k + qz + rv_database + 1)/1480), 720*k + rv_qrec + 574, 2)
+3864968:     [c[720*k x1] first@2243103000 last@2243103000
+3864969:     when c[720*k + rv_qrec + 142:720*k + rv_qrec + 143]:
+3864970:       [request_ancilla x1] first@5441458000 last@5441458000
+3864971:       for 0 <= rv_h135 < 5278 every 0 ns:
+3864972:         [H x1] first@5441558000 last@5441558000
+3864973:       for 0 <= rv_round138 < 24 every 951000 ns:
+3864974:         @5441568000 ns  call surfaceRoundLogicalAncilla(2515940*k + rv_anc + 1959043, 2515940*k + rv_anc + 3822*rv_round138 + 1964321, 275184*k + rv_is + 3822*rv_round138 + 183456)
+3864975:       @5464392000 ns  syndrome[275184*k + rv_is + 183456:275184*k + rv_is + 275183] -> decode_syndrome  rounds=24
+3864976:       [request_ancilla x1] first@5464282000 last@5464282000
+3864977:       [H x1] first@5464382000 last@5464382000
+3864978:       [request_ancilla x1] first@5464292000 last@5464292000
+3864979:       for 0 <= rv_s142 < 24 every 30641000 ns:
+3864980:         [H x1] first@5464392000 last@5464392000
+3864981:         @5464402000 ns  call logicalLadderZ((k*st + qa + rv_database)%1480, 2515940*k + rv_anc + 2*rv_s142 + 2056050, 5278*((k*st + qa + rv_database)/1480))
+3864982:         [route x1] first@5495043000 last@5495043000
+3864983:         [CZ x182] first@5495044000 last@5498664000
+3865165:         [CNOT x1] first@5498684000 last@5498684000
+3865166:         [measure x1] first@5498724000 last@5498724000
+3865167:         [H x1] first@5498694000 last@5498694000
+3865168:         [CNOT x1] first@5498704000 last@5498704000
+3865169:         [measure x1] first@5498724000 last@5498724000
+3865170:       [release_ancilla x1] first@7030866000 last@7030866000
+3865171:       for 0 <= rv_r144 < 24 every 951000 ns:
+3865172:         @6203867000 ns  call surfaceRound(5278*((k*st + qa + rv_database)/1480), 2515940*k + rv_anc + 7644*rv_r144 + 2056098, 2201472*k + rv_qsyn + 3822*rv_r144 + 825552)
+3865173:         @6203867000 ns  call surfaceRoundLogicalAncilla(2515940*k + rv_anc + 1959043, 2515940*k + rv_anc + 7644*rv_r144 + 2059920, 2201472*k + rv_qsyn + 3822*rv_r144 + 917280)
+3865174:       @6226691000 ns  syndrome[2201472*k + rv_qsyn + 825552:2201472*k + rv_qsyn + 917279] -> decode_syndrome  rounds=24
+3865175:       @6226691000 ns  syndrome[2201472*k + rv_qsyn + 917280:2201472*k + rv_qsyn + 1009007] -> decode_syndrome  rounds=24
+3865176:       @6203867000 ns  c[720*k + rv_qrec + 288:720*k + rv_qrec + 335] -> decode_syndrome  rounds=24
+3865177:       [measure x1] first@6203867000 last@6203867000
+3865178:       [release_ancilla x1] first@7030866000 last@7030866000
+3865179:       [request_ancilla x1] first@6226581000 last@6226581000
+3865180:       [H x1] first@6226681000 last@6226681000
+3865181:       [request_ancilla x1] first@6226591000 last@6226591000
+3865182:       for 0 <= rv_s150 < 24 every 30641000 ns:
+3865183:         [H x1] first@6226691000 last@6226691000
+3865184:         [route x1] first@6226701000 last@6226701000
+3865185:         [CNOT x182] first@6226702000 last@6230322000
+3865367:         @6230342000 ns  call logicalLadderZ((k*st + qb + rv_database)%1480, 2515940*k + rv_anc + 2*rv_s150 + 2239555, 5278*((k*st + qb + rv_database)/1480))
+3865368:         [route x1] first@6260983000 last@6260983000
+3865369:         [CNOT x1] first@6260984000 last@6260984000
+3865370:         [measure x1] first@6261024000 last@6261024000
+3865371:         [H x1] first@6260994000 last@6260994000
+3865372:         [CNOT x1] first@6261004000 last@6261004000
+3865373:         [measure x1] first@6261024000 last@6261024000
+3865374:       [release_ancilla x1] first@7030866000 last@7030866000
+3865375:       for 0 <= rv_r152 < 24 every 951000 ns:
+3865376:         @6966167000 ns  call surfaceRoundLogicalAncilla(2515940*k + rv_anc + 1959043, 2515940*k + rv_anc + 7644*rv_r152 + 2239603, 2201472*k + rv_qsyn + 3822*rv_r152 + 1009008)
+3865377:         @6966167000 ns  call surfaceRound(5278*((k*st + qb + rv_database)/1480), 2515940*k + rv_anc + 7644*rv_r152 + 2243425, 2201472*k + rv_qsyn + 3822*rv_r152 + 1100736)
+3865378:       @6988991000 ns  syndrome[2201472*k + rv_qsyn + 1009008:2201472*k + rv_qsyn + 1100735] -> decode_syndrome  rounds=24
+3865379:       @6988991000 ns  syndrome[2201472*k + rv_qsyn + 1100736:2201472*k + rv_qsyn + 1192463] -> decode_syndrome  rounds=24
+3865380:       @7029863000 ns  c[720*k + rv_qrec + 336:720*k + rv_qrec + 383] -> decode_syndrome  rounds=24
+3865381:       [measure x1] first@6966167000 last@6966167000
+3865382:       [release_ancilla x1] first@7030866000 last@7030866000
+3865383:       [request_ancilla x1] first@6988881000 last@6988881000
+3865384:       [H x1] first@6988981000 last@6988981000
+3865385:       [request_ancilla x1] first@6988891000 last@6988891000
+3865386:       for 0 <= rv_s158 < 24 every 752000 ns:
+3865387:         [request_ancilla x1] first@6988991000 last@6988991000
+3865388:         [H x1] first@6989091000 last@6989091000
+3865389:         [route x1] first@6989101000 last@6989101000
+3865390:         [CNOT x45] first@6989102000 last@6989202000
+3865435:         [CZ x182] first@6989222000 last@6989242000
+3865617:         [CNOT x1] first@6989302000 last@6989302000
+3865618:         [measure x46] first@6989343000 last@6989343000
+3865664:         [release_ancilla x1] first@6989743000 last@6989743000
+3865665:         [H x1] first@6989312000 last@6989312000
+3865666:         [route x1] first@6989322000 last@6989322000
+3865667:         [CNOT x1] first@6989323000 last@6989323000
+3865668:         [measure x1] first@6989343000 last@6989343000
+3865669:       [release_ancilla x1] first@7030866000 last@7030866000
+3865670:       for 0 <= rv_r166 < 24 every 951000 ns:
+3865671:         @7007039000 ns  call surfaceRoundLogicalAncilla(2515940*k + rv_anc + 1959043, 2515940*k + rv_anc + 3822*rv_r166 + 2424212, 2201472*k + rv_qsyn + 3822*rv_r166 + 1192464)
+3865672:       [release_ancilla x1] first@7030866000 last@7030866000
+3865673:       @7007039000 ns  c[6639*k + rv_ic + 5534:6639*k + rv_ic + 6637] -> decode_syndrome  rounds=24
+3865674:       for 0 <= rv_s158 < 24 every 1000 ns:
+3865675:         [c[6639*k x1] first@7008039000 last@7008039000
+3865676:       @7029863000 ns  syndrome[2201472*k + rv_qsyn + 1192464:2201472*k + rv_qsyn + 1284191] -> decode_syndrome  rounds=24
+3865677:       @7008063000 ns  c[720*k + rv_qrec + 384:720*k + rv_qrec + 431] -> decode_syndrome  rounds=24
+3865678:       [measure x1] first@7007039000 last@7007039000
+3865679:       [release_ancilla x1] first@7030866000 last@7030866000
+3865680:       @7030863000 ns  call logicalFrameZ_c((k*st + qa + rv_database)%1480, 5278*((k*st + qa + rv_database)/1480), 720*k + rv_qrec + 382, 2)
+3865681:       @7030864000 ns  call logicalFrameZ_c((k*st + qb + rv_database)%1480, 5278*((k*st + qb + rv_database)/1480), 720*k + rv_qrec + 334, 2)
+3865682:       @7030865000 ns  call logicalFrameZ_c((k*st + qb + rv_database)%1480, 5278*((k*st + qb + rv_database)/1480), 720*k + rv_qrec + 430, 2)
+3865683:     [c[720*k x1] first@740585000 last@740585000
+3865684:     when c[720*k + rv_qrec + 46:720*k + rv_qrec + 47]:
+3865685:       @7030866000 ns  call logicalFrameX_c((k + qz + rv_database + 1)%1480, 5278*((k + qz + rv_database + 1)/1480), 720*k + rv_qrec + 94, 2)
+3865686:     [c[720*k x1] first@740585000 last@740585000
+3865687:     when c[720*k + rv_qrec + 46:720*k + rv_qrec + 47]:
+3865688:       @7030867000 ns  call logicalFrameZ_c((k*st + qb + rv_database)%1480, 5278*((k*st + qb + rv_database)/1480), 720*k + rv_qrec + 142, 2)
+3865689:     [c[720*k x1] first@1502884000 last@1502884000
+3865690:     when c[720*k + rv_qrec + 94:720*k + rv_qrec + 95]:
+3865691:       @7030868000 ns  call logicalFrameZ_c((k*st + qa + rv_database)%1480, 5278*((k*st + qa + rv_database)/1480), 720*k + rv_qrec + 142, 2)

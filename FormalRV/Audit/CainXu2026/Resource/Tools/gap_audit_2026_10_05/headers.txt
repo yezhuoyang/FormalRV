@@ -1,0 +1,180 @@
+1:resource { gate1q: 7403, gate2q: 3857449, measures: 13590, allocs: 8422, routes: 5550, decodes: 929, magic: 13, frame_updates: 8952, idle_extracts: 0, call_sites: 1149, loops: 892, guards: 72, nodes: 7811601 }
+2:machine { qubits: 1000000000000 total, decoders: 1000000000000 total, factories: 1160 total, classical_data_bandwidth: 1000000 bits/us, qubit_routing_bandwidth: 1000000 qubits/us, ancilla_bandwidth: 1000000 qubits/us, max_parallel_gates: 1000000000000 total, gate1q_ns: 10000 ns, gate2q_ns: 20000 n
+3:spec logicalFrameX_:
+5:spec synthItemZ11:
+7:spec encodeYPlus:
+9:spec logicalFrameY_:
+11:spec logicalFrameY_c:
+13:spec logicalLadderY:
+15:spec surfaceRound:
+17:spec surfaceRoundLogicalAncilla:
+19:spec synthItemZ21:
+21:spec logicalFrameZ_:
+23:spec synthItemZ3:
+25:spec logicalFrameZ_c:
+27:spec logicalLadderZ:
+29:spec synthItemZ5:
+31:spec synthItemZ7:
+33:spec synthRotnZ:
+35:spec synthItemZZ10:
+37:spec synthItemZZ2:
+39:spec synthItemZZ20:
+41:spec synthItemZZ4:
+43:spec synthItemZZ6:
+45:spec synthRotpZZ:
+47:spec logicalFrameX_c:
+49:spec logicalLadderX:
+51:spec qclaInitG:
+53:spec qclaInitP:
+55:spec qclaPLevel:
+57:spec qclaGLevel:
+59:spec qclaCLevel:
+61:spec qclaPRounds:
+63:spec qclaPRoundsInv:
+65:spec qclaGRounds:
+67:spec qclaGRoundsInv:
+69:spec qclaCRounds:
+71:spec qclaCRoundsInv:
+73:spec qclaCarry:
+75:spec qclaCarryInv:
+77:spec qclaSumOut:
+79:spec qclaSumIn:
+81:spec qclaNotB:
+83:spec qclaCompute:
+85:spec qclaComputeInv:
+87:spec qclaOutOfPlace:
+89:spec qclaInPlace:
+91:spec qclaInPlaceStd:
+93:spec qclaOutOfPlaceStd:
+95:spec qclaPieceAdd:
+97:spec qclaRunwayAdd:
+99:spec qclaPieceAddC:
+101:spec qclaRunwayAddC:
+103:spec hadamards:
+105:spec cuccaroMAJ:
+107:spec cuccaroUMA:
+109:spec relocMajChain:
+111:spec relocUmaChainRev:
+113:spec relocAdder:
+115:spec cPrepMasked:
+117:spec cPrepConst:
+119:spec ctrlAddConst:
+121:spec addConstInto:
+123:spec mulAccConst:
+125:spec mulAccConstLow:
+127:spec cxCascade:
+129:spec accYSwapG:
+131:spec mulInPlaceConst:
+133:spec mulFromLowConst:
+135:spec cosetPrepFromZero:
+137:spec copyWindowTo:
+139:spec unaryQROMSegCoh:
+141:spec powerProduct:
+143:spec powerProductRelease:
+145:spec maskedPhaseFlips:
+147:spec cxPhaseFixup:
+149:spec cxUnlookup:
+151:spec cxLaRunwayAt:
+153:spec cxLaAt:
+155:spec cxMultiplyAdd:
+157:spec cxMultiplication:
+159:spec cxModExp:
+161:spec cxIQFTRead:
+163:spec cxIQFT:
+165:spec cxExpMeasure:
+167:spec program:
+169:spec maintenance:
+171:spec factory:
+173:spec factory_ccz:
+175:params  bits, cm, N, Ninv, pBase, wBase, accBase, addBase, wExp, wMul, W, gSep, pieceLen, lgPiece, addrZone, ancZone, expWire, recBase, numMults, numWinMul, tSize, ctrlWire, nA, recSlots, ehM, ehL, ehD, ehA, ehR0, ehB, g, gInv
+176:table synthCodenZ = [3, 5, 7, 5, 5, 11, 21, 3, 5, 7, 21, 3, 7, 21, 3, 7, 21, 3, 7, 21, 3, 5, 7, 21, 3, 5, 7, 21, 3, 7, 21, 3, 5, 7, 21, 3, 5, 7, 21, 3, 5, 7, 21, 3, 5, 7, 21, 3, 5, 7, 21, 3, 7, 21, 3, 7, 21, 3, 5, 7, 21, 3, 5, 7, 21, 3, 5, 7, 21, 3, 7, 21, 3, 5, 7, 21, 3, 7, 21, 3, 5, 7, 21, 3, 
+177:table synthCodenZStep = [1000, 4898470000, 6529749000, 4898470000, 4898470000, 1000, 5161990000, 1000, 4898470000, 6529749000, 5161990000, 1000, 6529749000, 5161990000, 1000, 6529749000, 5161990000, 1000, 6529749000, 5161990000, 1000, 4898470000, 6529749000, 5161990000, 1000, 4898470000, 6529749
+178:table synthCodepZZ = [2, 4, 6, 4, 2, 20, 6, 2, 20, 6, 4, 2, 20, 6, 2, 20, 6, 2, 20, 6, 4, 2, 20, 6, 2, 20, 6, 2, 20, 6, 4, 2, 20, 6, 4, 2, 20, 6, 2, 20, 6, 2, 20, 6, 4, 2, 20, 6, 4, 2, 20, 6, 4, 2, 20, 6, 2, 20, 6, 2, 20, 6, 4, 2, 20, 6, 4, 2, 20, 6, 2, 20, 6, 2, 20, 6, 2, 20, 6, 2, 20, 6, 4, 2,
+179:table synthCodepZZStep = [2000, 5657789000, 7221390000, 5657789000, 2000, 5921309000, 7221390000, 2000, 5921309000, 7221390000, 5657789000, 2000, 5921309000, 7221390000, 2000, 5921309000, 7221390000, 2000, 5921309000, 7221390000, 5657789000, 2000, 5921309000, 7221390000, 2000, 5921309000, 722139
+180:table synthLennZ = [0, 1, 1, 1, 326, 334, 328, 327, 327, 351, 341, 339, 324, 319, 337, 327, 331, 326, 324, 331, 327, 318, 350, 356, 324, 367, 372, 378, 391, 405, 396, 412, 412, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+181:table synthLenpZZ = [0, 1, 1, 1, 326, 334, 328, 327, 327, 351, 341, 339, 324, 319, 337, 327, 331, 326, 324, 331, 327, 318, 350, 356, 324, 367, 372, 378, 391, 405, 396, 412, 412, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+182:table synthStartnZ = [0, 0, 1, 2, 3, 329, 663, 991, 1318, 1645, 1996, 2337, 2676, 3000, 3319, 3656, 3983, 4314, 4640, 4964, 5295, 5622, 5940, 6290, 6646, 6970, 7337, 7709, 8087, 8478, 8883, 9279, 9691, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+183:table synthStartpZZ = [0, 0, 1, 2, 3, 329, 663, 991, 1318, 1645, 1996, 2337, 2676, 3000, 3319, 3656, 3983, 4314, 4640, 4964, 5295, 5622, 5940, 6290, 6646, 6970, 7337, 7709, 8087, 8478, 8883, 9279, 9691, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 
+185:gadget logicalFrameX_[data: dbase + 5278, ancilla: 0, c: 0, syndrome: 0](sel, dbase) spans 1000 ns:
+3148:gadget synthItemZ11[data: 5278*((ctrlWire + 1480)/1480), ancilla: rv_anc, c: rv_ic + rv_qrec, syndrome: rv_is + rv_qsyn](w0, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 1000 ns:
+3151:gadget encodeYPlus[data: 0, ancilla: dbase + 5278, c: 0, syndrome: 0](dbase) spans 4071372000 ns:
+457194:gadget logicalFrameY_[data: dbase + 5278, ancilla: 0, c: 0, syndrome: 0](sel, dbase) spans 1000 ns:
+460157:gadget logicalFrameY_c[data: dbase + 5278, ancilla: 0, c: n0 + r0, syndrome: 0](sel, dbase, r0, n0) spans 1000 ns:
+463120:gadget logicalLadderY[data: dbase + 5278, ancilla: cq + 1, c: 0, syndrome: 0](sel, cq, dbase) spans 41621000 ns:
+2033334:gadget surfaceRound[data: dbase + 5278, ancilla: abase + 3822, c: 0, syndrome: cbase + 3822](dbase, abase, cbase) spans 951000 ns:
+2084934:gadget surfaceRoundLogicalAncilla[data: 0, ancilla: abase + dbase + 9100, c: 0, syndrome: cbase + 3822](dbase, abase, cbase) spans 951000 ns:
+2136534:gadget synthItemZ21[data: 5278*((ctrlWire + 1480)/1480), ancilla: rv_anc + 373392, c: rv_ic + rv_qrec + 1202, syndrome: rv_is + rv_qsyn + 366912](w0, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 5161990000 ns:
+2137044:gadget logicalFrameZ_[data: dbase + 5278, ancilla: 0, c: 0, syndrome: 0](sel, dbase) spans 1000 ns:
+2140007:gadget synthItemZ3[data: 5278*((ctrlWire + 1480)/1480), ancilla: rv_anc, c: rv_ic + rv_qrec, syndrome: rv_is + rv_qsyn](w0, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 1000 ns:
+2140010:gadget logicalFrameZ_c[data: dbase + 5278, ancilla: 0, c: n0 + r0, syndrome: 0](sel, dbase, r0, n0) spans 1000 ns:
+2142973:gadget logicalLadderZ[data: dbase + 5278, ancilla: cq + 1, c: 0, syndrome: 0](sel, cq, dbase) spans 30641000 ns:
+3197418:gadget synthItemZ5[data: 5278*((ctrlWire + 1480)/1480), ancilla: rv_anc + 373392, c: rv_ic + rv_qrec + 1202, syndrome: rv_is + rv_qsyn + 366912](w0, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 4898470000 ns:
+3197928:gadget synthItemZ7[data: 5278*((ctrlWire + 1480)/1480), ancilla: rv_anc + 1028705, c: rv_ic + rv_qrec + 3606, syndrome: rv_is + rv_qsyn + 1009008](w0, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 6529749000 ns:
+3199451:gadget synthRotnZ[data: 5278*((ctrlWire + 1480)/1480), ancilla: rv_anc + 1028705*synthLennZ[e], c: rv_ic + 3606*synthLennZ[e], syndrome: rv_is + 1009008*synthLennZ[e]](e, w0, rv_database, rv_anc, rv_is, rv_ic) spans (Σ rv_step1 < synthLennZ[e] . synthCodenZStep[rv_step1 + synthStartnZ[e]]) 
+3199465:gadget synthItemZZ10[data: 5278*((ctrlWire + 1480)/1480), ancilla: rv_anc, c: rv_ic + rv_qrec, syndrome: rv_is + rv_qsyn](w0, w1, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 1000 ns:
+3199468:gadget synthItemZZ2[data: 5278*((ctrlWire + 1480)/1480), ancilla: rv_anc, c: rv_ic + rv_qrec, syndrome: rv_is + rv_qsyn](w0, w1, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 2000 ns:
+3199472:gadget synthItemZZ20[data: 5278*((ctrlWire + 1480)/1480), ancilla: rv_anc + 465120, c: rv_ic + rv_qrec + 1202, syndrome: rv_is + rv_qsyn + 91728*(1 - (1 - ((rv_database + w0)/1480 - (rv_database + w1)/1480 + ((rv_database + w1)/1480 - (rv_database + w0)/1480)))) + 642096](w0, w1, rv_database
+3199986:gadget synthItemZZ4[data: 5278*((ctrlWire + 1480)/1480), ancilla: rv_anc + 465120, c: rv_ic + rv_qrec + 1202, syndrome: rv_is + rv_qsyn + 91728*(1 - (1 - ((rv_database + w0)/1480 - (rv_database + w1)/1480 + ((rv_database + w1)/1480 - (rv_database + w0)/1480)))) + 642096](w0, w1, rv_database,
+3200500:gadget synthItemZZ6[data: 5278*((ctrlWire + 1480)/1480), ancilla: rv_anc + 838769, c: rv_ic + rv_qrec + 2404, syndrome: rv_is + rv_qsyn + 91728*(1 - (1 - ((rv_database + w0)/1480 - (rv_database + w1)/1480 + ((rv_database + w1)/1480 - (rv_database + w0)/1480)))) + 1375920](w0, w1, rv_database
+3201524:gadget synthRotpZZ[data: 5278*((ctrlWire + 1480)/1480), ancilla: rv_anc + 838769*synthLenpZZ[e], c: rv_ic + 2404*synthLenpZZ[e], syndrome: rv_is + 1467648*synthLenpZZ[e]](e, w0, w1, rv_database, rv_anc, rv_is, rv_ic) spans (Σ rv_step2 < synthLenpZZ[e] . synthCodepZZStep[rv_step2 + synthStar
+3201538:gadget logicalFrameX_c[data: dbase + 5278, ancilla: 0, c: n0 + r0, syndrome: 0](sel, dbase, r0, n0) spans 1000 ns:
+3204501:gadget logicalLadderX[data: dbase + 5278, ancilla: cq + 1, c: 0, syndrome: 0](sel, cq, dbase) spans 29721000 ns:
+3862032:gadget qclaInitG[data: 5278*((ctrlWire + 1480)/1480), ancilla: 2515940*n + rv_anc, c: 6639*n + rv_ic + rv_qrec + 720*(n - 1) + 720, syndrome: 275184*n + rv_is + rv_qsyn + 2201472*(n - 1) + 2201472](n, qa, qb, st, qz, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_an
+3865693:gadget qclaInitP[data: 5278*((ctrlWire + 1480)/1480), ancilla: 556897*n + rv_anc, c: 1107*n + rv_ic + rv_qrec + 144*(n - 1) + 144, syndrome: 91728*n + rv_is + rv_qsyn + 458640*(n - 1) + 458640](n, qa, qb, st, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is
+3866409:gadget qclaPLevel[data: 5278*((ctrlWire + 1480)/1480), ancilla: rv_anc + 5031880*(n/2^s - 1), c: rv_ic + rv_qrec + 13278*(n/2^s - 1) + 1440*(n/2^s - 2) + 1440, syndrome: rv_is + rv_qsyn + 550368*(n/2^s - 1) + 4402944*(n/2^s - 2) + 4402944](n, qb, st, qx, s, rv_database, rv_ancillabase, rv_lo
+3873731:gadget qclaGLevel[data: 5278*((ctrlWire + 1480)/1480), ancilla: rv_anc + 5031880*(n/2^s), c: rv_ic + rv_qrec + 1440*(n/2^s - 1) + 13278*(n/2^s) + 1440, syndrome: rv_is + rv_qsyn + 4402944*(n/2^s - 1) + 550368*(n/2^s) + 4402944](n, qb, st, qz, qx, s, rv_database, rv_ancillabase, rv_logicalanc
+3881053:gadget qclaCLevel[data: 5278*((ctrlWire + 1480)/1480), ancilla: rv_anc + 5031880*((n/2^s + 1)/2 - 1), c: rv_ic + rv_qrec + 13278*((n/2^s + 1)/2 - 1) + 1440*((n/2^s + 1)/2 - 2) + 1440, syndrome: rv_is + rv_qsyn + 550368*((n/2^s + 1)/2 - 1) + 4402944*((n/2^s + 1)/2 - 2) + 4402944](n, qb, st, q
+3888375:gadget qclaPRounds[data: 5278*((ctrlWire + 1480)/1480), ancilla: rv_anc + 5031880*((lg - 1)*(n/2 - 1)), c: rv_ic + rv_qrec + 13278*((lg - 1)*(n/2 - 1)) + 1440*((lg - 2)*(n/2 - 1)) + 1440*(n/2 - 2) + 1440, syndrome: rv_is + rv_qsyn + 550368*((lg - 1)*(n/2 - 1)) + 4402944*((lg - 2)*(n/2 - 1)) 
+3888379:gadget qclaPRoundsInv[data: 5278*((ctrlWire + 1480)/1480), ancilla: 5031880*(lg*(n - 1)) + rv_anc, c: 13278*(lg*(n - 1)) + rv_ic + rv_qrec + 1440*((lg - 1)*(n - 1)) + 1440*(n - 2) + 1440, syndrome: 550368*(lg*(n - 1)) + rv_is + rv_qsyn + 4402944*((lg - 1)*(n - 1)) + 4402944*(n - 2) + 4402944
+3888387:gadget qclaGRounds[data: 5278*((ctrlWire + 1480)/1480), ancilla: 5031880*(lg*(n/2)) + rv_anc, c: 13278*(lg*(n/2)) + rv_ic + rv_qrec + 1440*((lg - 1)*(n/2)) + 1440*(n/2 - 1) + 1440, syndrome: 550368*(lg*(n/2)) + rv_is + rv_qsyn + 4402944*((lg - 1)*(n/2)) + 4402944*(n/2 - 1) + 4402944](n, lg, 
+3888391:gadget qclaGRoundsInv[data: 5278*((ctrlWire + 1480)/1480), ancilla: 5031880*(lg*n) + 5031880*n + rv_anc, c: 14718*(lg*n) + 13278*n + rv_ic + rv_qrec + 1440*(n - 1) + 1440, syndrome: 4953312*(lg*n) + 550368*n + rv_is + rv_qsyn + 4402944*(n - 1) + 4402944](n, lg, qb, st, qz, qx, rv_database, r
+3888399:gadget qclaCRounds[data: 5278*((ctrlWire + 1480)/1480), ancilla: 5031880*(lg*((n + 1)/2 - 1)) + rv_anc, c: 13278*(lg*((n + 1)/2 - 1)) + rv_ic + rv_qrec + 1440*((lg - 1)*((n + 1)/2 - 1)) + 1440*((n + 1)/2 - 2) + 1440, syndrome: 550368*(lg*((n + 1)/2 - 1)) + rv_is + rv_qsyn + 4402944*((lg - 1)
+3888403:gadget qclaCRoundsInv[data: 5278*((ctrlWire + 1480)/1480), ancilla: 5031880*(lg*((n + 1)/2 - 1)) + rv_anc, c: 13278*(lg*((n + 1)/2 - 1)) + rv_ic + rv_qrec + 1440*((lg - 1)*((n + 1)/2 - 1)) + 1440*((n + 1)/2 - 2) + 1440, syndrome: 550368*(lg*((n + 1)/2 - 1)) + rv_is + rv_qsyn + 4402944*((lg -
+3888407:gadget qclaCarry[data: 5278*((ctrlWire + 1480)/1480), ancilla: 5031880*(lg*(n - 1)) + 5031880*(lg*((n + 1)/2 - 1)) + 5031880*(lg*(n/2)) + rv_anc + 5031880*((lg - 1)*(n/2 - 1)), c: 13278*(lg*(n - 1)) + 14718*(lg*((n + 1)/2 - 1)) + 16158*(lg*(n/2)) + rv_ic + rv_qrec + 1440*((lg - 1)*(n - 1)) +
+3888413:gadget qclaCarryInv[data: 5278*((ctrlWire + 1480)/1480), ancilla: 5031880*(lg*n) + 5031880*(lg*(n - 1)) + 5031880*(lg*((n + 1)/2 - 1)) + 5031880*n + rv_anc + 5031880*((lg - 1)*(n/2 - 1)), c: 16158*(lg*n) + 13278*(lg*(n - 1)) + 16158*(lg*((n + 1)/2 - 1)) + 14718*n + rv_ic + rv_qrec + 1440*((l
+3888419:gadget qclaSumOut[data: 5278*((ctrlWire + 1480)/1480), ancilla: 556897*n + rv_anc, c: 1107*n + rv_ic + rv_qrec + 144*(n - 1) + 144, syndrome: 91728*n + rv_is + rv_qsyn + 458640*(n - 1) + 458640](n, qb, st, qz, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_i
+3889135:gadget qclaSumIn[data: 5278*((ctrlWire + 1480)/1480), ancilla: 556897*n + rv_anc, c: 1107*n + rv_ic + rv_qrec + 144*(n - 1) + 144, syndrome: 91728*n + rv_is + rv_qsyn + 458640*(n - 1) + 458640](n, qb, st, qz, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is
+3889851:gadget qclaNotB[data: 5278*((ctrlWire + 1480)/1480), ancilla: rv_anc, c: rv_ic + rv_qrec, syndrome: rv_is + rv_qsyn](n, qb, st, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 1000*n ns:
+3889855:gadget qclaCompute[data: 5278*((ctrlWire + 1480)/1480), ancilla: 5031880*(lg*(n - 1)) + 5031880*(lg*((n + 1)/2 - 1)) + 5031880*(lg*(n/2)) + 2515940*n + rv_anc + 5031880*((lg - 1)*(n/2 - 1)) + 556897*(n - 1), c: 13278*(lg*(n - 1)) + 14718*(lg*((n + 1)/2 - 1)) + 16158*(lg*(n/2)) + 7359*n + rv_
+3889860:gadget qclaComputeInv[data: 5278*((ctrlWire + 1480)/1480), ancilla: 5031880*(lg*n) + 5031880*(lg*(n - 1)) + 5031880*(lg*((n + 1)/2 - 1)) + 7547820*n + rv_anc + 5031880*((lg - 1)*(n/2 - 1)) + 556897*(n - 1), c: 19038*(lg*n) + 16158*(lg*(n - 1)) + 19038*(lg*((n + 1)/2 - 1)) + 24237*n + rv_ic +
+3889865:gadget qclaOutOfPlace[data: 5278*((ctrlWire + 1480)/1480), ancilla: 5031880*(lg*(n - 1)) + 5031880*(lg*((n + 1)/2 - 1)) + 5031880*(lg*(n/2)) + 3072837*n + rv_anc + 5031880*((lg - 1)*(n/2 - 1)) + 1113794*(n - 1) + 556897, c: 16158*(lg*(n - 1)) + 17598*(lg*((n + 1)/2 - 1)) + 19038*(lg*(n/2)) +
+3890583:gadget qclaInPlace[data: 5278*((ctrlWire + 1480)/1480), ancilla: 556897*n + rv_anc + 5031880*((lg - 1)*(n - 1)) + 10063760*((lg - 1)*(n - 2)) + 10063760*((lg - 1)*((n - 1 + 1)/2 - 1)) + 5031880*((lg - 1)*((n - 1)/2)) + 10620657*(n - 1) + 5031880*((n - 1)*(n - (n - (2^lg + 1) + 2^lg))) + 1113
+3890593:gadget qclaInPlaceStd[data: 5278*((ctrlWire + 1480)/1480), ancilla: 556897*n + rv_anc + 5031880*((lg - 1)*(n - 1)) + 10063760*((lg - 1)*(n - 2)) + 10063760*((lg - 1)*((n - 1 + 1)/2 - 1)) + 5031880*((lg - 1)*((n - 1)/2)) + 10620657*(n - 1) + 5031880*((n - 1)*(n - (n - (2^lg + 1) + 2^lg))) + 1
+3890596:gadget qclaOutOfPlaceStd[data: 5278*((ctrlWire + 1480)/1480), ancilla: 5031880*(lg*(n - 1)) + 5031880*(lg*((n + 1)/2 - 1)) + 5031880*(lg*(n/2)) + 3072837*n + rv_anc + 5031880*((lg - 1)*(n/2 - 1)) + 1113794*(n - 1) + 556897, c: 16158*(lg*(n - 1)) + 17598*(lg*((n + 1)/2 - 1)) + 19038*(lg*(n/2)
+3890599:gadget qclaPieceAdd[data: 5278*((ctrlWire + 1480)/1480), ancilla: 556897*n + rv_anc + 5031880*((lg - 1)*(n - 1)) + 10063760*((lg - 1)*(n - 2)) + 10063760*((lg - 1)*((n - 1 + 1)/2 - 1)) + 5031880*((lg - 1)*((n - 1)/2)) + 10620657*(n - 1) + 5031880*((n - 1)*(n - (n - (2^lg + 1) + 2^lg))) + 111
+3890602:gadget qclaRunwayAdd[data: 5278*((ctrlWire + 1480)/1480), ancilla: 556897*(pieceLen*((bits + gSep - 1)/gSep)) + rv_anc + 5031880*((lg - 1)*(pieceLen - 1)*((bits + gSep - 1)/gSep)) + 10063760*((lg - 1)*(pieceLen - 2)*((bits + gSep - 1)/gSep)) + 10063760*((lg - 1)*((pieceLen - 1 + 1)/2 - 1)*((
+3890606:gadget qclaPieceAddC[data: 5278*((ctrlWire + 1480)/1480), ancilla: 556897*n + rv_anc + 5031880*((lg - 1)*(n - 1)) + 10063760*((lg - 1)*(n - 2)) + 10063760*((lg - 1)*((n - 1 + 1)/2 - 1)) + 5031880*((lg - 1)*((n - 1)/2)) + 10620657*(n - 1) + 5031880*((n - 1)*(n - (n - (2^lg + 1) + 2^lg))) + 11
+3890609:gadget qclaRunwayAddC[data: 5278*((ctrlWire + 1480)/1480), ancilla: 556897*(pieceLen*((bits + gSep - 1)/gSep)) + rv_anc + 5031880*((lg - 1)*(pieceLen - 1)*((bits + gSep - 1)/gSep)) + 10063760*((lg - 1)*(pieceLen - 2)*((bits + gSep - 1)/gSep)) + 10063760*((lg - 1)*((pieceLen - 1 + 1)/2 - 1)*(
+3890613:gadget hadamards[data: 5278*((ctrlWire + 1480)/1480), ancilla: 1120176*n + rv_anc, c: 3318*n + rv_ic + rv_qrec + 288*(n - 1) + 288, syndrome: 275184*n + rv_is + rv_qsyn + 825552*(n - 1) + 825552](base, n, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv
+3892137:gadget cuccaroMAJ[data: 5278*((ctrlWire + 1480)/1480), ancilla: rv_anc + 3164565, c: rv_ic + rv_qrec + 8610, syndrome: rv_is + rv_qsyn + 91728*(1 - (1 - ((a + rv_database)/1480 - (b + rv_database)/1480 + ((b + rv_database)/1480 - (a + rv_database)/1480)))) + 3485664](a, b, cin, rv_database, 
+3896515:gadget cuccaroUMA[data: 5278*((ctrlWire + 1480)/1480), ancilla: rv_anc + 3629734, c: rv_ic + rv_qrec + 9861, syndrome: rv_is + rv_qsyn + 3577392](a, b, cin, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 10119657000 ns:
+3901601:gadget relocMajChain[data: 5278*((ctrlWire + 1480)/1480), ancilla: rv_anc + 3164565*(n - 1) + 3164565, c: rv_ic + rv_qrec + 9474*(n - 1) + 9474, syndrome: rv_is + rv_qsyn + 11374272*(n - 1) + 91728*(1 - (1 - ((qecParam2 + rv_database)/1480 - (n + qecParam3 + rv_database)/1480 + ((n + qecPara
+3901607:gadget relocUmaChainRev[data: 5278*((ctrlWire + 1480)/1480), ancilla: 7259468*n + rv_anc, c: 17706*n + rv_ic + rv_qrec + 2016*(n - 1) + 2016, syndrome: 917280*n + rv_is + rv_qsyn + 6237504*(n - 1) + 6237504](n, qecParam4, qecParam5, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn
+3901615:gadget relocAdder[data: 5278*((ctrlWire + 1480)/1480), ancilla: 7259468*n + rv_anc + 3164565*(n - 1) + 3164565, c: 19434*n + rv_ic + rv_qrec + 9762*(n - 1) + 9762, syndrome: 6420960*n + rv_is + rv_qsyn + 17611776*(n - 1) + 91728*(1 - (1 - ((qecParam6 + rv_database)/1480 - (n + qecParam7 + rv
+3901619:gadget cPrepMasked[data: 5278*((ctrlWire + 1480)/1480), ancilla: 556897*n + rv_anc, c: 1107*n + rv_ic + rv_qrec + 144*(n - 1) + 144, syndrome: 91728*n + rv_is + rv_qsyn + 458640*(n - 1) + 458640](ctrlIdx, qecParam8, cst, n, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec
+3902338:gadget cPrepConst[data: 5278*((ctrlWire + 1480)/1480), ancilla: rv_anc, c: rv_ic + rv_qrec, syndrome: rv_is + rv_qsyn](qecParam9, cst, n, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 1000*n ns:
+3902345:gadget ctrlAddConst[data: 5278*((ctrlWire + 1480)/1480), ancilla: 8373262*bits + rv_anc + 3164565*(bits - 1) + 3164565, c: 25680*bits + rv_ic + rv_qrec + 9906*(bits - 1) + 9906, syndrome: 19262880*bits + rv_is + rv_qsyn + 18070416*(bits - 1) + 91728*(1 - (1 - ((qecParam10 + rv_database)/1480
+3902350:gadget addConstInto[data: 5278*((ctrlWire + 1480)/1480), ancilla: 7259468*bits + rv_anc + 3164565*(bits - 1) + 3164565, c: 23178*bits + rv_ic + rv_qrec + 9762*(bits - 1) + 9762, syndrome: 18162144*bits + rv_is + rv_qsyn + 17611776*(bits - 1) + 91728*(1 - (1 - ((qecParam12 + rv_database)/1480
+3902355:gadget mulAccConst[data: 5278*((ctrlWire + 1480)/1480), ancilla: 3164565*bits + 3164565*(bits*(bits - 1)) + 8373262*bits^2 + rv_anc, c: 13506*bits + 11778*(bits*(bits - 1)) + 19920*bits^2 + rv_ic + rv_qrec + 2160*(bits - 1) + 2160, syndrome: 18529056*bits + 13025376*(bits*(bits - 1)) + 11007
+3902359:gadget mulAccConstLow[data: 5278*((ctrlWire + 1480)/1480), ancilla: 8373262*(bits*low) + 3164565*low + 3164565*(low*(bits - 1)) + rv_anc, c: 5760*bits + 19920*(bits*low) + 4032*(bits*(low - 1)) + 7746*low + 7746*(low*(bits - 1)) + rv_ic + rv_qrec + 2160*(bits - 1) + 2160, syndrome: 18162144*
+3902363:gadget cxCascade[data: 5278*((ctrlWire + 1480)/1480), ancilla: 556897*n + rv_anc, c: 1107*n + rv_ic + rv_qrec + 144*(n - 1) + 144, syndrome: 91728*n + rv_is + rv_qsyn + 458640*(n - 1) + 458640](n, cStride, cBase, tStride, tBase, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv
+3903079:gadget accYSwapG[data: 5278*((ctrlWire + 1480)/1480), ancilla: 1670691*bits + rv_anc, c: 3609*bits + rv_ic + rv_qrec + 144*(bits - 1) + 144, syndrome: 1192464*bits + rv_is + rv_qsyn + 458640*(bits - 1) + 458640](bits, aBase, aStride, yBase, yStride, rv_database, rv_ancillabase, rv_logicalanc
+3903084:gadget mulInPlaceConst[data: 5278*((ctrlWire + 1480)/1480), ancilla: 7999821*bits + 6329130*(bits*(bits - 1)) + 16746524*bits^2 + rv_anc, c: 25005*bits + 19524*(bits*(bits - 1)) + 43872*bits^2 + rv_ic + rv_qrec + 2160*(bits - 1) + 2160, syndrome: 20547072*bits + 13392288*(bits*(bits - 1)) + 
+3903089:gadget mulFromLowConst[data: 5278*((ctrlWire + 1480)/1480), ancilla: 4835256*bits + 8373262*(bits*low) + 3164565*(bits*(bits - 1)) + 8373262*bits^2 + 3164565*low + 3164565*(low*(bits - 1)) + rv_anc, c: 23019*bits + 23952*(bits*low) + 11778*(bits*(bits - 1)) + 4032*(bits*(low - 1)) + 19920*bi
+3903094:gadget cosetPrepFromZero[data: 5278*((ctrlWire + 1480)/1480), ancilla: 12094724*bits + 8373262*(bits*cm) + 3164565*(bits*(bits - 1)) + 8373262*bits^2 + 4284741*cm + 3164565*(cm*(bits - 1)) + rv_anc + 3164565*(bits - 1) + 3164565, c: 46629*bits + 27984*(bits*cm) + 11778*(bits*(bits - 1)) + 40
+3903099:gadget copyWindowTo[data: 5278*((ctrlWire + 1480)/1480), ancilla: rv_anc + 556897*w, c: rv_ic + rv_qrec + 1107*w + 144*(w - 1) + 144, syndrome: rv_is + rv_qsyn + 91728*w + 458640*(w - 1) + 458640](w, yBase, j, addrBase, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv
+3903815:gadget unaryQROMSegCoh[data: 5278*((ctrlWire + 1480)/1480), ancilla: 556897*(W*(2*2^d - 1)) + rv_anc + 5398584*(2*2^d - 1), c: 288*(W*d*(2*2^(d - 1) - 1)) + 1107*(W*(2*2^d - 1)) + 288*(W*(2*2^(d - 1) - 1)) + 1632*d + 144*(d*(W - 1)) + 2976*(d*(2*2^(d - 1) - 1)) + rv_ic + rv_qrec + 144*(W - 1
+3911879:gadget powerProduct[data: 5278*((ctrlWire + 1480)/1480), ancilla: rv_anc + 556897*(k - 1) + 2515940*((k - 1)*(2^(k - 1) - 1)) + 556897, c: rv_ic + rv_qrec + 1107*(k - 1) + 6639*((k - 1)*(2^(k - 1) - 1)) + 144*(k - 2) + 720*((k - 2)*(2^(k - 1) - 1)) + 720*(2^(k - 1) - 2) + 2115, syndrome: rv_
+3916968:gadget powerProductRelease[data: 5278*((ctrlWire + 1480)/1480), ancilla: 556897*k + 1768850*(k*(2^(k - 1) - 1)) + rv_anc, c: 1107*k + 4906*(k*(2^(k - 1) - 1)) + rv_ic + rv_qrec + 144*(k - 1) + 480*((k - 1)*(2^(k - 1) - 1)) + 480*(2^(k - 1) - 2) + 624, syndrome: 91728*k + 1742832*(k*(2^(k - 1
+3919943:gadget maskedPhaseFlips[data: 5278*((ctrlWire + 1480)/1480), ancilla: rv_anc + 2227588*(2^kH*2^kL), c: rv_ic + rv_qrec + 288*(2^kH - 1) + 288*((2^kH - 1)*2^kL) + 288*(2^kL - 1) + 288*((2^kL - 1)*2^kH) + 4716*(2^kH*2^kL) + 576, syndrome: rv_is + rv_qsyn + 917280*(2^kH - 1) + 917280*((2^kH - 1
+3922822:gadget cxPhaseFixup[data: 5278*((ctrlWire + 1480)/1480), ancilla: 1211953*W + 2227588*(W*2^(w - w/2)*2^(w/2)) + rv_anc + 556897*(w - (w/2 + 1)) + 2515940*((w - (w/2 + 1))*(2^(w - (w/2 + 1)) - 1)) + 556897*(w/2 - 1) + 2515940*((w/2 - 1)*(2^(w/2 - 1) - 1)) + 1113794, c: 4327*W + 4428*(W*2^(w -
+3924372:gadget cxUnlookup[data: 5278*((ctrlWire + 1480)/1480), ancilla: 1211953*W + 2227588*(W*2^(w - w/2)*2^(w/2)) + rv_anc + 556897*(w - (w/2 + 1)) + 2515940*((w - (w/2 + 1))*(2^(w - (w/2 + 1)) - 1)) + 556897*(w - w/2) + 1768850*((w - w/2)*(2^(w - (w/2 + 1)) - 1)) + 556897*(w/2 - 1) + 2515940*((w/
+3924377:gadget cxLaRunwayAt[data: 5278*((ctrlWire + 1480)/1480), ancilla: 1211953*W + 556897*(W*(2*2^w - 1)) + 2227588*(W*2^(w - w/2)*2^(w/2)) + 556897*(pieceLen*((bits + gSep - 1)/gSep)) + rv_anc + 5031880*((lg - 1)*(pieceLen - 1)*((bits + gSep - 1)/gSep)) + 10063760*((lg - 1)*(pieceLen - 2)*((bits
+3924382:gadget cxLaAt[data: 5278*((ctrlWire + 1480)/1480), ancilla: 1211953*W + 556897*(W*(2*2^(qecParam24 + wMul) - 1)) + 2227588*(W*2^(qecParam24 + wMul - (qecParam24 + wMul)/2)*2^((qecParam24 + wMul)/2)) + 556897*(pieceLen*((bits + gSep - 1)/gSep)) + 1113794*qecParam24 + rv_anc + 1113794*wMul + 5
+3924389:gadget cxMultiplyAdd[data: 5278*((ctrlWire + 1480)/1480), ancilla: 1211953*(W*numWinMul) + 556897*(W*numWinMul*(2*2^(qecParam25 + wMul) - 1)) + 2227588*(W*numWinMul*2^(qecParam25 + wMul - (qecParam25 + wMul)/2)*2^((qecParam25 + wMul)/2)) + 1113794*numWinMul + 556897*(numWinMul*pieceLen*((bit
+3924393:gadget cxMultiplication[data: 5278*((ctrlWire + 1480)/1480), ancilla: 2423906*(W*numWinMul) + 1113794*(W*numWinMul*(2*2^(qecParam26 + wMul) - 1)) + 4455176*(W*numWinMul*2^(qecParam26 + wMul - (qecParam26 + wMul)/2)*2^((qecParam26 + wMul)/2)) + 2227588*numWinMul + 1113794*(numWinMul*pieceLen*
+3924397:gadget cxModExp[data: 5278*((ctrlWire + 1480)/1480), ancilla: 2423906*(W*numWinMul*qecParam28) + 1113794*(W*numWinMul*qecParam28*(2*2^(qecParam27 + wMul) - 1)) + 4455176*(W*numWinMul*qecParam28*2^(qecParam27 + wMul - (qecParam27 + wMul)/2)*2^((qecParam27 + wMul)/2)) + 1113794*(numWinMul*piec
+3924401:gadget cxIQFTRead[data: 5278*((ctrlWire + 1480)/1480), ancilla: 1120176*qecParam29 + 2057410*(qecParam29*(m*qecParam29 + (qecParam29 - 1) - nA*(m*qecParam29/nA))*tablemax(synthLennZ, m*qecParam29 + (qecParam29 - 1) - nA*(m*qecParam29/nA) + 3)) + 838769*(qecParam29*(m*qecParam29 + (qecParam29
+3925929:gadget cxIQFT[data: 5278*((ctrlWire + 1480)/1480), ancilla: 1120176*nE + 2057410*(nE*(nE - 1)*tablemax(synthLennZ, nE - 1 + 3)) + 838769*(nE*(nE - 1)*tablemax(synthLenpZZ, nE - 1 + 3)) + rv_anc, c: 3318*nE + 7212*(nE*(nE - 1)*tablemax(synthLennZ, nE - 1 + 3)) + 2404*(nE*(nE - 1)*tablemax(syn
+3925933:gadget cxExpMeasure[data: 5278*((ctrlWire + 1480)/1480), ancilla: 648674*(qecParam31*qecParam32) + rv_anc, c: 1108*(qecParam31*qecParam32) + rv_ic + rv_qrec + 192*(qecParam31*qecParam32 - 1) + 192, syndrome: 91728*(qecParam31*qecParam32) + rv_is + rv_qsyn + 550368*(qecParam31*qecParam32 - 1)
+3926671:program[data: 5278*((ctrlWire + 1480)/1480), ancilla: 2423906*(W*numMults*numWinMul) + 1113794*(W*numMults*numWinMul*(2*2^(wExp + wMul) - 1)) + 4455176*(W*numMults*numWinMul*2^(wExp + wMul - (wExp + wMul)/2)*2^((wExp + wMul)/2)) + 24189448*bits + 16746524*(bits*cm) + 6329130*(bits*(bits - 1)

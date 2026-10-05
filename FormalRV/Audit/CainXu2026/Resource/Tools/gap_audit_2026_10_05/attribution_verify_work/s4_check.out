@@ -1,0 +1,6 @@
+CX 1576.4 ms = ZZ 758.2 + XX 736.1 + non-merge 82.1 ms (5.2%)
+Toffoli 7030.9 ms: CCZ part 2306.8 (non-merge 54.3), arms [1567.3, 1567.4, 1589.4] (non-merge [73.0, 73.1, 73.0]); total non-merge 273.2 ms (3.9%)
+T3 199071.8
+r=1.0 ms: Toffoli x14.37, CX x12.12; T4 = 13,719 s/LA (S4 x14.5) -> 80,444 d = 829x 97 d; product S1-S4 x797
+r=1.25 ms: Toffoli x12.94, CX x11.09; T4 = 15,182 s/LA (S4 x13.1) -> 89,019 d = 918x 97 d; product S1-S4 x720
+r=1.5 ms: Toffoli x11.77, CX x10.23; T4 = 16,644 s/LA (S4 x12.0) -> 97,595 d = 1,006x 97 d; product S1-S4 x657

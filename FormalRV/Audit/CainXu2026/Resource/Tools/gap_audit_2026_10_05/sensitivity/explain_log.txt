@@ -1,0 +1,15 @@
+unparsed: for 0 <= i < qecParam29 step (Σ rv_trip3 < i + m*qecParam29 - nA*(m*qecParam29/nA) . (Σ rv_step2 < synthLenpZZ[i + m*qec
+unparsed: for nA*(m*qecParam29/nA) <= u < i + m*qecParam29 step (Σ rv_step2 < synthLenpZZ[i + m*qecParam29 - u + 2] . synthCodepZZ
+unparsed: for 0 <= p < nE step (Σ rv_trip4 < 1 . (Σ rv_trip3 < p + rv_trip4 - nA*(p/nA) . (Σ rv_step2 < synthLenpZZ[p + rv_trip4 -
+unparsed: for 0 <= rv_word < synthLenpZZ[e] step synthCodepZZStep[rv_word + synthStartpZZ[e]] ns:
+unparsed: for 0 <= rv_word < synthLennZ[e] step synthCodenZStep[rv_word + synthStartnZ[e]] ns:
+  symbolic trips Tbar[tOff + (gridpass_layer2 + gridpass_row2__par - 2^kL)]/2: as 1 trip
+  symbolic trips 1 - Tbar[tOff + (gridpass_layer2 + gridpass_row2__par - 2^kL: as 1 trip
+  symbolic trips Tbar[gridpass_layer2 + gridpass_row2__par + tOff]/2^gridpass: as 1 trip
+  symbolic trips 1 - Tbar[gridpass_layer2 + gridpass_row2__par + tOff]/2^grid: as 1 trip
+  pitch 0 unexplained
+  symbolic trips Tbar[gridpass_row1__par + tOff]/2^(gridpass_layer1 + gridpas: as 1 trip
+  symbolic trips 1 - Tbar[gridpass_row1__par + tOff]/2^(gridpass_layer1 + gri: as 1 trip
+  symbolic trips Tbar[gridpass_row1__par + tOff]/2^(gridpass_layer1 + gridpas: as 1 trip
+  symbolic trips 1 - Tbar[gridpass_row1__par + tOff]/2^(gridpass_layer1 + gri: as 1 trip
+  pitch 0 unexplained

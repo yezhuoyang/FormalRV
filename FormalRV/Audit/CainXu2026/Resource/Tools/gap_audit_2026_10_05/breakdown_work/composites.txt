@@ -1,0 +1,148 @@
+== cxIQFT ['qecParam30', 'expWire', 'nE', 'nA', 'bits', 'gSep', 'pieceLen', 'wMul', 'numWinMul', 'anzBase', 'addrZone', 'rv_database'] | span: (Σ rv_trip5 < nE . (Σ rv_trip4 < 1 . (Σ rv_trip3 < rv_trip4 + rv_trip5 - nA*(rv_trip5/nA) . (Σ rv_step2 < synthLenpZZ[rv_trip4 + rv_trip5 - (nA*(rv_trip5/nA) + rv_trip3) + 2] . synthCodepZZStep[rv_ste
+   3925930    for 0 <= p < nE step (Σ rv_trip4 < 1 . (Σ rv_trip3 < p + rv_trip4 - nA*(p/nA) . (Σ rv_step2 < synthLenpZZ[p + rv_trip4 - (nA*(p/nA) + rv_trip3) + 2] . synthCodepZZStep[rv_step2 + synthStartpZZ[p + rv_
+   3925931      call cxIQFTRead ( 1, expWire, p, nA, rv_database, 825846*p + 3*(p*(nE - 1)*tablemax(synthAnc, nE - 1 + 3)), 3*p, 825552*p + rv_qsyn, 288*p + 3*(p*(nE - 1)*tablemax(synt )
+== cosetPrepFromZero ['bits', 'cm', 'N', 'Ninv', 'kOff', 'regBase', 'qecParam22', 'qecParam23', 'rv_database', 'rv_ancillabase', 'rv_logicalancillabase', 'rv_qsyn'] | span: 24156970000*bits + 13254313000*(bits*cm) + 9335327000*(bits*(bits - 1)) + 13254313000*bits^2 + 15820062000*cm + 9335327000*(cm*(bits - 1)) + 9335327000*(bits - 1) + 9335327000
+   3903095    call hadamards ( regBase, cm, rv_database, 0, 0, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic )
+   3903096    call mulFromLowConst ( bits, cm, N, Ninv, regBase, qecParam22, qecParam23, rv_database, 825846*cm, 3*cm, 825552*cm + rv_qsyn, 288*cm + rv_qrec, 1120176*cm + rv_anc, 275184*c )
+   3903097    call addConstInto ( bits, kOff, regBase, qecParam23, rv_database, 1376361*bits + 12662580*(bits*cm) + 12662580*bits^2 + 825846*cm, 3*bits + 32*(bits*cm) + 32*bits^2 + 3*c )
+== mulFromLowConst ['bits', 'low', 'cst', 'cstInv', 'regBase', 'qecParam20', 'qecParam21', 'rv_database', 'rv_ancillabase', 'rv_logicalancillabase', 'rv_qsyn', 'rv_qrec'] | span: 14037311000*bits + 13254313000*(bits*low) + 9335327000*(bits*(bits - 1)) + 13254313000*bits^2 + 9335327000*low + 9335327000*(low*(bits - 1))
+   3903090    call mulAccConstLow ( bits, low, cst, regBase, qecParam20, qecParam21, rv_database, 0, 0, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic )
+   3903091    call accYSwapG ( bits, regBase, 1, qecParam20, 1, rv_database, 12662580*(bits*low), 32*(bits*low), 12658464*(bits*low) + rv_qsyn, 4032*(bits*low) + rv_qrec, 8373262*(b )
+   3903092    call mulAccConst ( bits, (2^bits - cstInv)%2^bits, regBase, qecParam20, qecParam21, rv_database, 1376361*bits + 12662580*(bits*low), 3*bits + 32*(bits*low), 1375920*bits )
+== mulAccConst ['bits', 'cst', 'srcBase', 'qecParam14', 'qecParam15', 'rv_database', 'rv_ancillabase', 'rv_logicalancillabase', 'rv_qsyn', 'rv_qrec', 'rv_anc', 'rv_is'] | span: 9335327000*bits + 9335327000*(bits*(bits - 1)) + 13254313000*bits^2
+   3902356    for 0 <= i < bits every 13254313000*bits + 9335327000*(bits - 1) + 9335327000 ns:
+   3902357      call ctrlAddConst ( bits, cst*2^i%2^bits, i + srcBase, qecParam14, qecParam15, rv_database, 12662580*(bits*i), 32*(bits*i), 12658464*(bits*i) + rv_qsyn, 4032*(bits*i) + r )
+== mulAccConstLow ['bits', 'low', 'cst', 'srcBase', 'qecParam16', 'qecParam17', 'rv_database', 'rv_ancillabase', 'rv_logicalancillabase', 'rv_qsyn', 'rv_qrec', 'rv_anc'] | span: 13254313000*(bits*low) + 9335327000*low + 9335327000*(low*(bits - 1))
+   3902360    for 0 <= i < low every 13254313000*bits + 9335327000*(bits - 1) + 9335327000 ns:
+   3902361      call ctrlAddConst ( bits, cst*2^i%2^bits, i + srcBase, qecParam16, qecParam17, rv_database, 12662580*(bits*i), 32*(bits*i), 12658464*(bits*i) + rv_qsyn, 4032*(bits*i) + r )
+== ctrlAddConst ['bits', 'cst', 'ctrlIdx', 'qecParam10', 'qecParam11', 'rv_database', 'rv_ancillabase', 'rv_logicalancillabase', 'rv_qsyn', 'rv_qrec', 'rv_anc', 'rv_is'] | span: 13254313000*bits + 9335327000*(bits - 1) + 9335327000
+   3902346    call cPrepMasked ( ctrlIdx, qecParam11, cst, bits, rv_database, 0, 0, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic )
+   3902347    call relocAdder ( bits, qecParam10, qecParam11, rv_database, 458787*bits, bits, 458640*bits + rv_qsyn, 144*bits + rv_qrec, 556897*bits + rv_anc, 91728*bits + rv_is, 110 )
+   3902348    call cPrepMasked ( ctrlIdx, qecParam11, cst, bits, rv_database, 12203793*bits, 31*bits, 12199824*bits + rv_qsyn, 3888*bits + rv_qrec, 7816365*bits + rv_anc + 3164565*(bi )
+== addConstInto ['bits', 'cst', 'qecParam12', 'qecParam13', 'rv_database', 'rv_ancillabase', 'rv_logicalancillabase', 'rv_qsyn', 'rv_qrec', 'rv_anc', 'rv_is', 'rv_ic'] | span: 10119659000*bits + 9335327000*(bits - 1) + 9335327000
+   3902351    call cPrepConst ( qecParam13, cst, bits, rv_database, 0, 0, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic )
+   3902352    call relocAdder ( bits, qecParam12, qecParam13, rv_database, 0, 0, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic )
+   3902353    call cPrepConst ( qecParam13, cst, bits, rv_database, 11745006*bits, 30*bits, 11741184*bits + rv_qsyn, 3744*bits + rv_qrec, 7259468*bits + rv_anc + 3164565*(bits - 1) + )
+== relocAdder ['n', 'qecParam6', 'qecParam7', 'rv_database', 'rv_ancillabase', 'rv_logicalancillabase', 'rv_qsyn', 'rv_qrec', 'rv_anc', 'rv_is', 'rv_ic'] | span: 10119657000*n + 9335327000*(n - 1) + 9335327000
+   3901616    call relocMajChain ( n, qecParam6, qecParam7, rv_database, 0, 0, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic )
+   3901617    call relocUmaChainRev ( n, qecParam6, qecParam7, rv_database, 5505444*n, 14*n, 5503680*n + rv_qsyn, 1728*n + rv_qrec, rv_anc + 3164565*(n - 1) + 3164565, rv_is + 366912*(n -  )
+== relocMajChain ['n', 'qecParam2', 'qecParam3', 'rv_database', 'rv_ancillabase', 'rv_logicalancillabase', 'rv_qsyn', 'rv_qrec', 'rv_anc', 'rv_is', 'rv_ic'] | span: 9335327000*(n - 1) + 9335327000
+   3901602    for 0 <= rv_peel1 < 1 - (1 - n) every 9335327000 ns:
+   3901603      call cuccaroMAJ ( n + qecParam3, qecParam2, qecParam3, rv_database, 0, 0, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic )
+   3901604    for 0 <= k < n - 1 every 9335327000 ns:
+   3901605      call cuccaroMAJ ( k + qecParam3, k + qecParam2 + 1, k + qecParam3 + 1, rv_database, 5505444*k + 8258166, 14*k + 21, 5503680*k + rv_qsyn + 8255520, 1728*k + rv_qrec + 25 )
+== relocUmaChainRev ['n', 'qecParam4', 'qecParam5', 'rv_database', 'rv_ancillabase', 'rv_logicalancillabase', 'rv_qsyn', 'rv_qrec', 'rv_anc', 'rv_is', 'rv_ic'] | span: 10119657000*n
+   3901608    for 0 <= k < n every 10119657000 ns:
+   3901609      case 1 - (1 - (n - (k + 1))):
+   3901610        1:
+   3901611          call cuccaroUMA ( n + qecParam5 - (k + 2), n + qecParam4 - (k + 1), n + qecParam5 - (k + 1), rv_database, 6239562*k + 3119781, 16*k + 8, 6237504*k + rv_qsyn + 3118752,  )
+   3901612        0:
+   3901613          call cuccaroUMA ( n + qecParam5, qecParam4, qecParam5, rv_database, 6239562*k, 16*k, 6237504*k + rv_qsyn, 2016*k + rv_qrec, 7259468*k + rv_anc, 917280*k + rv_is, 17706* )
+== qclaRunwayAddC ['bits', 'gSep', 'pieceLen', 'lg', 'runBase', 'ancBase', 'rv_database', 'rv_ancillabase', 'rv_logicalancillabase', 'rv_qsyn', 'rv_qrec', 'rv_anc'] | span: 1567328000*(pieceLen*((bits + gSep - 1)/gSep)) + 7030869000*((lg - 1)*(pieceLen - 1)*((bits + gSep - 1)/gSep)) + 14061738000*((lg - 1)*(pieceLen - 2)*((bits + gSep - 1)/gSep)) + 14061738000*((lg - 1)*
+   3890610    for 0 <= p < (bits + gSep - 1)/gSep every 1567328000*pieceLen + 7030869000*((lg - 1)*(pieceLen - 1)) + 14061738000*((lg - 1)*(pieceLen - 2)) + 14061738000*((lg - 1)*((pieceLen - 1 + 1)/2 - 1)) + 70308
+   3890611      call qclaPieceAddC ( pieceLen, lg, p*pieceLen + runBase, p + p*pieceLen + pieceLen*((bits + gSep - 1)/gSep) + runBase, ancBase + p + 2*(p*pieceLen), rv_database, 458787*(p )
+== qclaPieceAddC ['n', 'lg', 'qecParam0', 'qecParam1', 'qanc', 'rv_database', 'rv_ancillabase', 'rv_logicalancillabase', 'rv_qsyn', 'rv_qrec', 'rv_anc', 'rv_is'] | span: 1567328000*n + 7030869000*((lg - 1)*(n - 1)) + 14061738000*((lg - 1)*(n - 2)) + 14061738000*((lg - 1)*((n - 1 + 1)/2 - 1)) + 7030869000*((lg - 1)*((n - 1)/2)) + 22659937000*(n - 1) + 7030869000*((n - 
+   3890607    call qclaInPlace ( n, lg, qecParam1, qecParam0, 1, qanc, n + qanc + 1, rv_database, 0, 0, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic )
+== qclaInPlace ['n', 'lg', 'qa', 'qb', 'st', 'qz', 'qx', 'rv_database', 'rv_ancillabase', 'rv_logicalancillabase', 'rv_qsyn', 'rv_qrec'] | span: 1567328000*n + 7030869000*((lg - 1)*(n - 1)) + 14061738000*((lg - 1)*(n - 2)) + 14061738000*((lg - 1)*((n - 1 + 1)/2 - 1)) + 7030869000*((lg - 1)*((n - 1)/2)) + 22659937000*(n - 1) + 7030869000*((n - 
+   3890584    call qclaInitG ( n - 1, qa, qb, st, qz, rv_database, 0, 0, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic )
+   3890585    call qclaInitP ( n, qa, qb, st, rv_database, 2202207*(n - 1), 6*(n - 1), rv_qsyn + 2201472*(n - 1), rv_qrec + 720*(n - 1), rv_anc + 2515940*(n - 1), rv_is + 275184*(n  )
+   3890586    call qclaCarry ( n - 1, lg - 1 + (n - (n - (2^lg + 1) + 2^lg)), qb, st, qz, qx, rv_database, 458787*n + 2202207*(n - 1), n + 6*(n - 1), 458640*n + rv_qsyn + 2201472*(n )
+   3890587    call qclaSumIn ( n - 1, qb + st, st, qz + 1, rv_database, 458787*n + 4404414*((lg - 1)*(n - 2)) + 4404414*((lg - 1)*((n - 1 + 1)/2 - 1)) + 4404414*((lg - 1)*((n - 1)/2 )
+   3890588    call qclaNotB ( n - 1, qb, st, rv_database, 458787*n + 4404414*((lg - 1)*(n - 2)) + 4404414*((lg - 1)*((n - 1 + 1)/2 - 1)) + 4404414*((lg - 1)*((n - 1)/2)) + 2660994* )
+   3890589    call qclaInitP ( n - 2, qa + st, qb + st, st, rv_database, 458787*n + 4404414*((lg - 1)*(n - 2)) + 4404414*((lg - 1)*((n - 1 + 1)/2 - 1)) + 4404414*((lg - 1)*((n - 1)/ )
+   3890590    call qclaComputeInv ( n - 1, lg - 1 + (n - (n - (2^lg + 1) + 2^lg)), qa, qb, st, qz, qx, rv_database, 458787*n + 4404414*((lg - 1)*(n - 2)) + 4404414*((lg - 1)*((n - 1 + 1) )
+   3890591    call qclaNotB ( n - 1, qb, st, rv_database, 458787*n + 4404414*((lg - 1)*(n - 1)) + 8808828*((lg - 1)*(n - 2)) + 8808828*((lg - 1)*((n - 1 + 1)/2 - 1)) + 4404414*((lg )
+== qclaCompute ['n', 'lg', 'qa', 'qb', 'st', 'qz', 'qx', 'rv_database', 'rv_ancillabase', 'rv_logicalancillabase', 'rv_qsyn', 'rv_qrec'] | span: 7030869000*(lg*(n - 1)) + 7030869000*(lg*((n + 1)/2 - 1)) + 7030869000*(lg*(n/2)) + 7030869000*n + 7030869000*((lg - 1)*(n/2 - 1)) + 1567328000*(n - 1)
+   3889856    call qclaInitG ( n, qa, qb, st, qz, rv_database, 0, 0, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic )
+   3889857    call qclaInitP ( n - 1, qa + st, qb + st, st, rv_database, 2202207*n, 6*n, 2201472*n + rv_qsyn, 720*n + rv_qrec, 2515940*n + rv_anc, 275184*n + rv_is, 6639*n + rv_ic )
+   3889858    call qclaCarry ( n, lg, qb, st, qz, qx, rv_database, 2202207*n + 458787*(n - 1), 6*n + (n - 1), 2201472*n + rv_qsyn + 458640*(n - 1), 720*n + rv_qrec + 144*(n - 1), 25 )
+== qclaComputeInv ['n', 'lg', 'qa', 'qb', 'st', 'qz', 'qx', 'rv_database', 'rv_ancillabase', 'rv_logicalancillabase', 'rv_qsyn', 'rv_qrec'] | span: 7030869000*(lg*n) + 7030869000*(lg*(n - 1)) + 7030869000*(lg*((n + 1)/2 - 1)) + 14061738000*n + 7030869000*((lg - 1)*(n/2 - 1)) + 1567328000*(n - 1)
+   3889861    call qclaCarryInv ( n, lg, qb, st, qz, qx, rv_database, 0, 0, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic )
+   3889862    call qclaInitP ( n - 1, qa + st, qb + st, st, rv_database, 4404414*(lg*n) + 4404414*(lg*(n - 1)) + 4404414*(lg*((n + 1)/2 - 1)) + 4404414*n + 4404414*((lg - 1)*(n/2 -  )
+   3889863    call qclaInitG ( n, qa, qb, st, qz, rv_database, 4404414*(lg*n) + 4404414*(lg*(n - 1)) + 4404414*(lg*((n + 1)/2 - 1)) + 4404414*n + 4404414*((lg - 1)*(n/2 - 1)) + 4587 )
+== qclaCarry ['n', 'lg', 'qb', 'st', 'qz', 'qx', 'rv_database', 'rv_ancillabase', 'rv_logicalancillabase', 'rv_qsyn', 'rv_qrec', 'rv_anc'] | span: 7030869000*(lg*(n - 1)) + 7030869000*(lg*((n + 1)/2 - 1)) + 7030869000*(lg*(n/2)) + 7030869000*((lg - 1)*(n/2 - 1))
+   3888408    call qclaPRounds ( n, lg, qb, st, qx, rv_database, 0, 0, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic )
+   3888409    call qclaGRounds ( n, lg, qb, st, qz, qx, rv_database, 4404414*((lg - 1)*(n/2 - 1)), 12*((lg - 1)*(n/2 - 1)), rv_qsyn + 4402944*((lg - 1)*(n/2 - 1)), rv_qrec + 1440*((lg )
+   3888410    call qclaCRounds ( n, lg, qb, st, qz, qx, rv_database, 4404414*(lg*(n/2)) + 4404414*((lg - 1)*(n/2 - 1)), 12*(lg*(n/2)) + 12*((lg - 1)*(n/2 - 1)), 4402944*(lg*(n/2)) + r )
+   3888411    call qclaPRoundsInv ( n, lg, qb, st, qx, rv_database, 4404414*(lg*((n + 1)/2 - 1)) + 4404414*(lg*(n/2)) + 4404414*((lg - 1)*(n/2 - 1)), 12*(lg*((n + 1)/2 - 1)) + 12*(lg*(n/ )
+== qclaCarryInv ['n', 'lg', 'qb', 'st', 'qz', 'qx', 'rv_database', 'rv_ancillabase', 'rv_logicalancillabase', 'rv_qsyn', 'rv_qrec', 'rv_anc'] | span: 7030869000*(lg*n) + 7030869000*(lg*(n - 1)) + 7030869000*(lg*((n + 1)/2 - 1)) + 7030869000*n + 7030869000*((lg - 1)*(n/2 - 1))
+   3888414    call qclaPRounds ( n, lg, qb, st, qx, rv_database, 0, 0, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic )
+   3888415    call qclaCRoundsInv ( n, lg, qb, st, qz, qx, rv_database, 4404414*((lg - 1)*(n/2 - 1)), 12*((lg - 1)*(n/2 - 1)), rv_qsyn + 4402944*((lg - 1)*(n/2 - 1)), rv_qrec + 1440*((lg )
+   3888416    call qclaGRoundsInv ( n, lg, qb, st, qz, qx, rv_database, 4404414*(lg*((n + 1)/2 - 1)) + 4404414*((lg - 1)*(n/2 - 1)), 12*(lg*((n + 1)/2 - 1)) + 12*((lg - 1)*(n/2 - 1)), 44 )
+   3888417    call qclaPRoundsInv ( n, lg, qb, st, qx, rv_database, 4404414*(lg*n) + 4404414*(lg*((n + 1)/2 - 1)) + 4404414*n + 4404414*((lg - 1)*(n/2 - 1)), 12*(lg*n) + 12*(lg*((n + 1)/ )
+== qclaPRounds ['n', 'lg', 'qb', 'st', 'qx', 'rv_database', 'rv_ancillabase', 'rv_logicalancillabase', 'rv_qsyn', 'rv_qrec', 'rv_anc', 'rv_is'] | span: 7030869000*((lg - 1)*(n/2 - 1))
+   3888376    for 1 <= s < lg every 7030869000*(n/2 - 1) ns:
+   3888377      call qclaPLevel ( n, qb, st, qx, s, rv_database, 4404414*((s - 1)*(n/2 - 1)), 12*((s - 1)*(n/2 - 1)), rv_qsyn + 4402944*((s - 1)*(n/2 - 1)), rv_qrec + 1440*((s - 1)*(n/ )
+== qclaGRounds ['n', 'lg', 'qb', 'st', 'qz', 'qx', 'rv_database', 'rv_ancillabase', 'rv_logicalancillabase', 'rv_qsyn', 'rv_qrec', 'rv_anc'] | span: 7030869000*(lg*(n/2))
+   3888388    for 1 <= s < lg + 1 every 7030869000*(n/2) ns:
+   3888389      call qclaGLevel ( n, qb, st, qz, qx, s, rv_database, 4404414*((s - 1)*(n/2)), 12*((s - 1)*(n/2)), rv_qsyn + 4402944*((s - 1)*(n/2)), rv_qrec + 1440*((s - 1)*(n/2)), rv_ )
+== qclaCRounds ['n', 'lg', 'qb', 'st', 'qz', 'qx', 'rv_database', 'rv_ancillabase', 'rv_logicalancillabase', 'rv_qsyn', 'rv_qrec', 'rv_anc'] | span: 7030869000*(lg*((n + 1)/2 - 1))
+   3888400    for 0 <= rv_d0 < lg every 7030869000*((n + 1)/2 - 1) ns:
+   3888401      call qclaCLevel ( n, qb, st, qz, qx, lg - (rv_d0 + 1), rv_database, 4404414*(rv_d0*((n + 1)/2 - 1)), 12*(rv_d0*((n + 1)/2 - 1)), 4402944*(rv_d0*((n + 1)/2 - 1)) + rv_qs )
+== qclaPRoundsInv ['n', 'lg', 'qb', 'st', 'qx', 'rv_database', 'rv_ancillabase', 'rv_logicalancillabase', 'rv_qsyn', 'rv_qrec', 'rv_anc', 'rv_is'] | span: 7030869000*(lg*(n - 1))
+   3888380    for 0 <= rv_d0 < lg every 7030869000*(n - 1) ns:
+   3888381      case 1 - (1 - (lg - (rv_d0 + 1))):
+   3888382        1:
+   3888383          call qclaPLevel ( n, qb, st, qx, lg - (rv_d0 + 1), rv_database, 4404414*(rv_d0*(n - 1)), 12*(rv_d0*(n - 1)), 4402944*(rv_d0*(n - 1)) + rv_qsyn, 1440*(rv_d0*(n - 1)) + r )
+   3888384        0:
+== qclaGRoundsInv ['n', 'lg', 'qb', 'st', 'qz', 'qx', 'rv_database', 'rv_ancillabase', 'rv_logicalancillabase', 'rv_qsyn', 'rv_qrec', 'rv_anc'] | span: 7030869000*(lg*n) + 7030869000*n
+   3888392    for 0 <= rv_d0 < lg + 1 every 7030869000*n ns:
+   3888393      case 1 - (1 - (lg - rv_d0)):
+   3888394        1:
+   3888395          call qclaGLevel ( n, qb, st, qz, qx, lg - rv_d0, rv_database, 4404414*(n*rv_d0), 12*(n*rv_d0), 4402944*(n*rv_d0) + rv_qsyn, 1440*(n*rv_d0) + rv_qrec, 5031880*(n*rv_d0)  )
+   3888396        0:
+== qclaCRoundsInv ['n', 'lg', 'qb', 'st', 'qz', 'qx', 'rv_database', 'rv_ancillabase', 'rv_logicalancillabase', 'rv_qsyn', 'rv_qrec', 'rv_anc'] | span: 7030869000*(lg*((n + 1)/2 - 1))
+   3888404    for 0 <= s < lg every 7030869000*((n + 1)/2 - 1) ns:
+   3888405      call qclaCLevel ( n, qb, st, qz, qx, s, rv_database, 4404414*(s*((n + 1)/2 - 1)), 12*(s*((n + 1)/2 - 1)), rv_qsyn + 4402944*(s*((n + 1)/2 - 1)), rv_qrec + 1440*(s*((n + )
+== accYSwapG ['bits', 'aBase', 'aStride', 'yBase', 'yStride', 'rv_database', 'rv_ancillabase', 'rv_logicalancillabase', 'rv_qsyn', 'rv_qrec', 'rv_anc', 'rv_is'] | span: 4701984000*bits
+   3903080    call cxCascade ( bits, aStride, aBase, yStride, yBase, rv_database, 0, 0, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic )
+   3903081    call cxCascade ( bits, yStride, yBase, aStride, aBase, rv_database, 458787*bits, bits, 458640*bits + rv_qsyn, 144*bits + rv_qrec, 556897*bits + rv_anc, 91728*bits + rv )
+   3903082    call cxCascade ( bits, aStride, aBase, yStride, yBase, rv_database, 917574*bits, 2*bits, 917280*bits + rv_qsyn, 288*bits + rv_qrec, 1113794*bits + rv_anc, 183456*bits  )
+== mulInPlaceConst ['bits', 'cst', 'cstInv', 'regBase', 'qecParam18', 'qecParam19', 'rv_database', 'rv_ancillabase', 'rv_logicalancillabase', 'rv_qsyn', 'rv_qrec', 'rv_anc'] | span: 23372638000*bits + 18670654000*(bits*(bits - 1)) + 26508626000*bits^2
+   3903085    call mulAccConst ( bits, cst, regBase, qecParam18, qecParam19, rv_database, 0, 0, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic )
+   3903086    call accYSwapG ( bits, regBase, 1, qecParam18, 1, rv_database, 12662580*bits^2, 32*bits^2, 12658464*bits^2 + rv_qsyn, 4032*bits^2 + rv_qrec, 3164565*bits + 3164565*(bi )
+   3903087    call mulAccConst ( bits, (2^bits - cstInv)%2^bits, regBase, qecParam18, qecParam19, rv_database, 1376361*bits + 12662580*bits^2, 3*bits + 32*bits^2, 1375920*bits + 12658 )
+== hadamards ['base', 'n', 'rv_database', 'rv_ancillabase', 'rv_logicalancillabase', 'rv_qsyn', 'rv_qrec', 'rv_anc', 'rv_is', 'rv_ic'] | span: 6484735000*n
+   3890614    for 0 <= i < n every 6484735000 ns:
+   3890616      call encodeYPlus ( 1120176*i + rv_anc )
+   3890617      for 0 <= rv_round4 < 24 every 951000 ns:
+   3890618        call surfaceRoundLogicalAncilla ( 1120176*i + rv_anc, 1120176*i + rv_anc + 3822*rv_round4 + 5278, 275184*i + rv_is + 3822*rv_round4 )
+   3890623      for 0 <= rv_s8 < 24 every 30641000 ns:
+   3890625        call logicalLadderZ ( (base + i + rv_database)%1480, 1120176*i + rv_anc + 2*rv_s8 + 97007, 5278*((base + i + rv_database)/1480) )
+   3890815      for 0 <= rv_r10 < 24 every 951000 ns:
+   3890816        call surfaceRound ( 5278*((base + i + rv_database)/1480), 1120176*i + rv_anc + 7644*rv_r10 + 97055, 825552*i + rv_qsyn + 3822*rv_r10 )
+   3890817        call surfaceRoundLogicalAncilla ( 1120176*i + rv_anc, 1120176*i + rv_anc + 7644*rv_r10 + 100877, 825552*i + rv_qsyn + 3822*rv_r10 + 91728 )
+   3890826      for 0 <= rv_s16 < 24 every 752000 ns:
+   3891110      for 0 <= rv_r24 < 24 every 951000 ns:
+   3891111        call surfaceRoundLogicalAncilla ( 1120176*i + rv_anc, 1120176*i + rv_anc + 3822*rv_r24 + 281664, 825552*i + rv_qsyn + 3822*rv_r24 + 183456 )
+   3891114      for 0 <= rv_s16 < 24 every 1000 ns:
+   3891120      call logicalFrameZ_c ( (base + i + rv_database)%1480, 5278*((base + i + rv_database)/1480), 288*i + rv_qrec + 46, 2 )
+   3891121      call logicalFrameZ_c ( (base + i + rv_database)%1480, 5278*((base + i + rv_database)/1480), 288*i + rv_qrec + 94, 2 )
+   3891123      call encodeYPlus ( 1120176*i + rv_anc + 373392 )
+   3891124      for 0 <= rv_round29 < 24 every 951000 ns:
+   3891125        call surfaceRoundLogicalAncilla ( 1120176*i + rv_anc + 373392, 1120176*i + rv_anc + 3822*rv_round29 + 378670, 275184*i + rv_is + 3822*rv_round29 + 91728 )
+   3891130      for 0 <= rv_s33 < 24 every 29721000 ns:
+   3891132        call logicalLadderX ( (base + i + rv_database)%1480, 1120176*i + rv_anc + 2*rv_s33 + 470399, 5278*((base + i + rv_database)/1480) )
+   3891322      for 0 <= rv_r35 < 24 every 951000 ns:
+   3891323        call surfaceRound ( 5278*((base + i + rv_database)/1480), 1120176*i + rv_anc + 7644*rv_r35 + 470447, 825552*i + rv_qsyn + 3822*rv_r35 + 275184 )
+   3891324        call surfaceRoundLogicalAncilla ( 1120176*i + rv_anc + 373392, 1120176*i + rv_anc + 7644*rv_r35 + 474269, 825552*i + rv_qsyn + 3822*rv_r35 + 366912 )
+   3891333      for 0 <= rv_s41 < 24 every 752000 ns:
+   3891617      for 0 <= rv_r49 < 24 every 951000 ns:
+   3891618        call surfaceRoundLogicalAncilla ( 1120176*i + rv_anc + 373392, 1120176*i + rv_anc + 3822*rv_r49 + 655056, 825552*i + rv_qsyn + 3822*rv_r49 + 458640 )
+   3891621      for 0 <= rv_s41 < 24 every 1000 ns:
+   3891627      call logicalFrameX_c ( (base + i + rv_database)%1480, 5278*((base + i + rv_database)/1480), 288*i + rv_qrec + 142, 2 )
+   3891628      call logicalFrameX_c ( (base + i + rv_database)%1480, 5278*((base + i + rv_database)/1480), 288*i + rv_qrec + 190, 2 )
+   3891630      call encodeYPlus ( 1120176*i + rv_anc + 746784 )
+   3891631      for 0 <= rv_round54 < 24 every 951000 ns:
+   3891632        call surfaceRoundLogicalAncilla ( 1120176*i + rv_anc + 746784, 1120176*i + rv_anc + 3822*rv_round54 + 752062, 275184*i + rv_is + 3822*rv_round54 + 183456 )
+   3891637      for 0 <= rv_s58 < 24 every 30641000 ns:
+   3891639        call logicalLadderZ ( (base + i + rv_database)%1480, 1120176*i + rv_anc + 2*rv_s58 + 843791, 5278*((base + i + rv_database)/1480) )
+   3891829      for 0 <= rv_r60 < 24 every 951000 ns:
+   3891830        call surfaceRound ( 5278*((base + i + rv_database)/1480), 1120176*i + rv_anc + 7644*rv_r60 + 843839, 825552*i + rv_qsyn + 3822*rv_r60 + 550368 )
+   3891831        call surfaceRoundLogicalAncilla ( 1120176*i + rv_anc + 746784, 1120176*i + rv_anc + 7644*rv_r60 + 847661, 825552*i + rv_qsyn + 3822*rv_r60 + 642096 )
+   3891840      for 0 <= rv_s66 < 24 every 752000 ns:
+   3892124      for 0 <= rv_r74 < 24 every 951000 ns:
+   3892125        call surfaceRoundLogicalAncilla ( 1120176*i + rv_anc + 746784, 1120176*i + rv_anc + 3822*rv_r74 + 1028448, 825552*i + rv_qsyn + 3822*rv_r74 + 733824 )
+   3892128      for 0 <= rv_s66 < 24 every 1000 ns:
+   3892134      call logicalFrameZ_c ( (base + i + rv_database)%1480, 5278*((base + i + rv_database)/1480), 288*i + rv_qrec + 238, 2 )
+   3892135      call logicalFrameZ_c ( (base + i + rv_database)%1480, 5278*((base + i + rv_database)/1480), 288*i + rv_qrec + 286, 2 )

@@ -1,0 +1,20 @@
+qclaInitG {'n': 1, 'st': 1}: peak live ancillas 24,029 at t=2,264,827,000 ns; live at end 0; 604 events
+qclaInitG {'n': 3, 'st': 1}: peak live ancillas 24,029 at t=2,264,827,000 ns; live at end 0; 1,812 events
+qclaInitP {'n': 1, 'st': 1}: peak live ancillas 13,069 at t=1,525,353,000 ns; live at end 0; 350 events
+qclaInPlace {'n': 8, 'lg': 3, 'qa': 0, 'qb': 8, 'st': 1, 'qz': 16, 'qx': 24}: peak live ancillas 24,029 at t=2,264,827,000 ns; live at end 0; 32,402 events
+cuccaroMAJ {'a': 0, 'b': 1, 'cin': 2}: peak live ancillas 29,357 at t=4,569,285,000 ns; live at end 0; 954 events
+cuccaroUMA {'a': 0, 'b': 1, 'cin': 2}: peak live ancillas 34,879 at t=10,077,682,000 ns; live at end 0; 1,304 events
+relocAdder {'n': 3}: peak live ancillas 34,879 at t=38,083,663,000 ns; live at end 0; 6,774 events
+hadamards {'n': 2}: peak live ancillas 27,349 at t=4,094,196,000 ns; live at end 0; 1,500 events
+cxExpMeasure {'qecParam31': 1, 'qecParam32': 2}: peak live ancillas 3,871 at t=735,945,000 ns; live at end 0; 104 events
+powerProduct {'k': 3}: peak live ancillas 23,977 at t=5,387,255,000 ns; live at end 0; 3,466 events
+synthItemZ7 {'w0': 0}: peak live ancillas 18,653 at t=6,487,774,000 ns; live at end 0; 454 events
+synthItemZZ6 {'w0': 0, 'w1': 1}: peak live ancillas 12,923 at t=1,474,969,000 ns; live at end 0; 204 events
+cxCascade {'n': 2}: peak live ancillas 13,069 at t=1,525,353,000 ns; live at end 0; 700 events
+copyWindowTo {'w': 2}: peak live ancillas 13,069 at t=1,525,353,000 ns; live at end 0; 700 events
+maskedPhaseFlips {'kL': 2, 'kH': 2} (Tbar all ones): peak live ancillas 13,069 at t=1,547,433,000 ns; live at end 0; 5,600 events
+unaryQROMSegCoh {'d': 1, 'W': 2048, ...} (T all ones): peak live ancillas 29,197 at t=6,472,172,417,000 ns; live at end 0; 1,435,706 events (289 s)
+unaryQROMSegCoh {'d': 1, 'W': 8} (T all ones, 8 bits): peak 29,197; 7,706 events
+unaryQROMSegCoh {'d': 3, 'W': 8}: peak 29,197; 37,142 events
+cxPhaseFixup {'W': 4, 'w': 10}: peak 23,977; 38,116 events
+cxIQFTRead {'qecParam29': 2, 'm': 1, 'nA': 2026}: peak live ancillas 23,772; live at end 0; 632,360 events
