@@ -1997,6 +1997,42 @@ let rec zero_quotients (a : idx) : idx = match a with
   | Mod (a1, a2) -> fold (Mod (zero_quotients a1, zero_quotients a2))
   | _ -> a
 
+(* An upper (lower) bound of an expression: each remainder `x % k` replaced by k - 1 (by 0) and
+   each presence `1 - (1 - x)` by 1 (by 0), the sides swapped under the subtracted operand of a
+   truncated subtraction, through the bodies of sums (a sum never decreases in its body) and the
+   numerators of quotients. *)
+let rec bound_mods ~(upper : bool) (e : idx) : idx =
+  match e with
+  | Mod (_, Lit k) when k >= 1 -> Lit (if upper then k - 1 else 0)
+  | Sub (Lit 1, Sub (Lit 1, _)) -> Lit (if upper then 1 else 0)
+  | Add (a, b) -> Add (bound_mods ~upper a, bound_mods ~upper b)
+  | Mul (a, b) -> Mul (bound_mods ~upper a, bound_mods ~upper b)
+  | Sub (a, b) -> Sub (bound_mods ~upper a, bound_mods ~upper:(not upper) b)
+  | Div (a, (Lit _ as k)) -> Div (bound_mods ~upper a, k)
+  | Sum (w, n, b) -> Sum (w, n, bound_mods ~upper b)
+  | e -> e
+
+(* a >= b when the direct proof fails: a's lower bound against b's upper bound (`bound_mods`),
+   else by cases on the remainders `x % 2` outside sums (each 0 or 1, the same value on both
+   sides; at most 3, 8 cases) *)
+let geq_by_bounds (geq : idx -> idx -> bool) (a : idx) (b : idx) : bool =
+  let a = fold a and b = fold b in
+  (let a' = fold (bound_mods ~upper:false a) and b' = fold (bound_mods ~upper:true b) in
+   (a' <> a || b' <> b) && geq a' b')
+  || (let atoms = ref [] in
+      let rec go (e : idx) = match e with
+        | Mod (_, Lit 2) -> if not (List.mem e !atoms) then atoms := e :: !atoms
+        | Add (x, y) | Sub (x, y) | Mul (x, y) | Div (x, y) | Mod (x, y) | Pow (x, y) -> go x; go y
+        | _ -> () in
+      go a; go b;
+      let ms = List.rev !atoms in
+      let k = List.length ms in
+      k >= 1 && k <= 3 &&
+      List.for_all (fun mask ->
+        let assign = List.mapi (fun i m -> (m, (mask lsr i) land 1)) ms in
+        let put e = fold (Sysc_listing.put_indicators assign e) in
+        geq (put a) (put b)) (List.init (1 lsl k) Fun.id))
+
 let template_fit (v : string) (e : idx) (per : idx) (le_ : idx -> idx -> bool) : bool =
   let x = "rv_tmpl" in
   let rec subterms acc a =
@@ -2244,7 +2280,8 @@ let c6_span ~(dur : S.op -> int) ~(span_of : string -> idx list -> idx option)
                         || (nondecreasing v e && not (Gexpr.mentions v hi)
                             && holds (fun () -> Sysc_prove.geq ~ctx:!ctx per
                                          (fold (Gexpr.subst_idx [ (v, Sub (hi, Lit 1)) ] e))))
-                        || template_fit v (fold e) per (fun j k -> holds (fun () -> Sysc_prove.geq ~ctx:!ctx k j)) in
+                        || template_fit v (fold e) per (fun j k -> holds (fun () -> Sysc_prove.geq ~ctx:!ctx k j))
+                        || geq_by_bounds (fun x y -> holds (fun () -> Sysc_prove.geq ~ctx:!ctx x y)) per e in
                       if span_tracing name then
                         Printf.eprintf "[span] %s: trip of %s: %s <= step %s: %b\n%!" name v (pp (fold e)) (pp (fold per)) ok;
                       if ok then rep.span_proved <- rep.span_proved + 1
