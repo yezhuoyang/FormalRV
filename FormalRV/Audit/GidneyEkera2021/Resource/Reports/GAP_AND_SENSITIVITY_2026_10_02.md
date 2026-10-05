@@ -15,14 +15,41 @@ omission is the paper's gap, a modelling choice of ours is ours.
 
 ## 1. Summary
 
-> **Verification status (read first).** The compiled figures in this report (16.30 days, the ratio 78
-> and every sweep percentage) are schedule lengths produced by our compiler and accepted by the
-> compiler's own checks. **No independent resource VM has admitted the GE2021 listing yet**, and no Lean
-> theorem covers its timing. The compiler's checks also leave open obligations: 23 ancilla allocations
-> not proved separate (C5), 2,488 overlapping loops whose trip order is unverified (C6 trips), idle
-> maintenance reserved rather than scheduled, and peak qubits checked only for the data register
-> (section 7). Until the VM admits the listing these figures are evidence, not a verified result. Work
-> to obtain VM admission started on 2026-10-04.
+> **Verification status (read first).** A figure in this report is called *VM-admitted* only when the
+> independent resource VM (`ftq_vm/ocaml/resource_vm.ml`, commit 1679a493) walked the whole listing with
+> full resource validation and returned `RESOURCE_VALIDATED`. Every other compiled figure is
+> *compiler-checked*: accepted by the compiler's own checks only, and to be read as evidence, not as a
+> verified result.
+>
+> - **The installed 16.30 d listing is VM-admitted (2026-10-05).** The VM's own runtime upper bound is
+>   1,408,696,391,683,647 ns, equal to the compiler's figure to the nanosecond. The VM's peaks, with the
+>   background maintenance of the 9,493 data blocks included: 16,096,437 of 22,325,184 qubits (72.1%),
+>   11,581 of 14,238 decoders (81.3%), classical data 77.0%, parallel gates 74.7%, ancilla bandwidth
+>   69.4%, routing bandwidth **99.70%**.
+> - **Sweep points.** The column "Independent VM" of the table in section 6.2 gives each point's verdict.
+>   4 of the 48 points (the baseline included) are VM-admitted, 0 refused, 44 not run yet.
+>   Every point walked so far is admitted with a VM bound equal to the compiler's figure. A point marked
+>   "not run yet" is compiler-checked only. One VM run takes 1.2 to 2.3 hours and they run one at a time.
+> - **What the VM checks.** Physical register bounds, allocation and release identities, exclusive qubit
+>   use, every machine capacity, and the gadget and program budgets, with conservative loop and call
+>   envelopes. It does not check quantum semantics, classical record causality, or that every two-qubit
+>   gate has a route before it; the last is checked by the compiler (C4, L1) only, because the Python
+>   VM, which has that rule, cannot walk a listing of this size.
+> - **Run mode.** `FORMALRV_VM_ACTUAL_SERVICES=1`: each gadget is charged its measured service demand.
+>   In its default mode the VM charges each gadget's declared contract instead and refuses this listing
+>   at `relocMajChain`'s contract envelope. The admission is therefore of the schedule as written, not of
+>   the declared contracts.
+> - **The VM was refined to reach this result.** The unmodified VM refused the listing six times. Each
+>   refusal was traced to an over-count of the VM, not to a violation in the listing, and removed by a
+>   general refinement (F1 to F6) with a reproducer and a negative control; an independent review found
+>   one unsound cache in the refinements, which was fixed before the admitting run. The 591 corpus
+>   programs give identical verdicts before and after. Record:
+>   [`VM_ADMISSION_RESULTS_2026_10_05.md`](VM_ADMISSION_RESULTS_2026_10_05.md),
+>   [`VM_ADMISSION_CHECK_2026_10_05.md`](VM_ADMISSION_CHECK_2026_10_05.md) and
+>   `docs/design/VM_GE2021_REFINEMENTS.md`.
+> - **Not covered.** No Lean theorem covers the listing's timing. The 23.94 d listing before the
+>   scheduler passes was never admitted. The 13.60 d variant with unrouted rounds (section 7, U3) is
+>   compiler-checked only.
 >
 > The findings that do not depend on our schedule stand on their own: the paper's unstated system
 > requirements (section 6.4), the sound runtime floor on the paper's design (section 6.5), the
@@ -88,9 +115,10 @@ omission is the paper's gap, a modelling choice of ours is ours.
    13 expected logical failures per run at our duration (17 to 19 at the 23.94 d before the passes),
    against 0.18 at the paper's 5.05 h. A consistent estimate needs distance 31 to 33, which enlarges the
    machine and lengthens every merge. This coupling is not in our figure (section 4.3).
-7. **Our own figure has eight unestablished points** (section 7). The three largest: no VM has admitted
-   the listing (none was run on this one; the one before was refused); its peak qubit count is unknown;
-   and idle-block maintenance is charged no routing, while active rounds are.
+7. **Our own figure has open points** (section 7). The independent VM admits the installed listing
+   with the same runtime and a peak of 16.10 M qubits, in its measured-services mode only. Still open:
+   the sweep points the VM has not walked yet, the declared contracts (default VM mode), routing at
+   99.70% of capacity, and the absence of a Lean theorem for the timing.
 
 ## 2. What was installed
 
@@ -319,56 +347,56 @@ for the other fields. In particular, its magic-state time is 5 d cycles, while o
 is an independent field. "Gap" is compiled ÷ paper-at-this-machine; the last column divides by the fixed
 5.05 h.
 
-| Point | Change from the baseline | Idle data kept alive at the listing's round? | Round | Compiled | vs baseline | Per lookup addition | Paper at this machine | Gap | Gap vs 5.05 h |
-|---|---|---|---|---|---|---|---|---|---|
-| route_1 | route 1 ns | OK | | refused: C6: qubit_routing_bandwidth load 3644000 at t=203320 exceeds the machine's 2834944 | | | | | |
-| route_10 | route 10 ns | OK | 1,085 ns | 36.26 d | +122.4% | 6.147 s | 5.22 h | 167 | 172 |
-| route_30 | route 30 ns | OK | 1,105 ns | 20.08 d | +23.1% | 3.387 s | 5.26 h | 92 | 95 |
-| **baseline** | none | OK | 1,175 ns | 16.30 d | +0.0% | 2.742 s | 5.41 h | 72 | 78 |
-| route_300 | route 300 ns | OK | 1,375 ns | 16.84 d | +3.3% | 2.828 s | 5.82 h | 69 | 80 |
-| route_1000 | route 1,000 ns | OK | 2,075 ns | 24.76 d | +51.9% | 4.159 s | 7.26 h | 82 | 118 |
-| route10_bw_x10 | routing bandwidth × 10; route 10 ns | OK | 1,085 ns | 15.12 d | -7.3% | 2.542 s | 5.22 h | 69 | 72 |
-| routebw_x0.25 | routing bandwidth × 0.25 | OK | 1,175 ns | 24.71 d | +51.5% | 4.175 s | 5.41 h | 110 | 118 |
-| routebw_x0.5 | routing bandwidth × 0.5 | OK | 1,175 ns | 18.35 d | +12.6% | 3.091 s | 5.41 h | 81 | 87 |
-| routebw_x2 | routing bandwidth × 2 | OK | 1,175 ns | 15.28 d | -6.3% | 2.567 s | 5.41 h | 68 | 73 |
-| routebw_x10 | routing bandwidth × 10 | OK | 1,175 ns | 14.26 d | -12.5% | 2.393 s | 5.41 h | 63 | 68 |
-| declat_1000 | decoder latency 1,000 ns | OK | 1,175 ns | 15.27 d | -6.4% | 2.568 s | 2.72 h | 135 | 73 |
-| declat_100000 | decoder latency 100,000 ns | OK | 1,175 ns | 27.17 d | +66.7% | 4.563 s | 32.26 h | 20 | 129 |
-| decbw_x0.5 | decoder bandwidth 364 | **NO**: decoders | 1,175 ns | 19.00 d (active schedule only) | +16.5% | 3.197 s | 5.41 h | n/a | n/a |
-| decbw_2000 | decoder bandwidth 2,000 | OK | 1,175 ns | 14.17 d | -13.1% | 2.382 s | 5.41 h | 63 | 67 |
-| decbw_x10 | decoder bandwidth 7,280 | OK | 1,175 ns | 14.05 d | -13.8% | 2.362 s | 5.41 h | 62 | 67 |
-| decoders_2000 | decoders 2,000 | **NO**: decoders | 1,175 ns | 16.54 d (active schedule only) | +1.4% | 2.782 s | 5.41 h | n/a | n/a |
-| magic_13500 | magic latency 13,500 ns | OK | 1,175 ns | 14.80 d | -9.2% | 2.493 s | 5.41 h | 66 | 70 |
-| magic_67500 | magic latency 67,500 ns | OK | 1,175 ns | 15.18 d | -6.9% | 2.555 s | 5.41 h | 67 | 72 |
-| magic_270000 | magic latency 270,000 ns | OK | 1,175 ns | 18.96 d | +16.3% | 3.183 s | 5.41 h | 84 | 90 |
-| factories_1 | factories 1 | OK | 1,175 ns | 23.67 d | +45.2% | 3.991 s | 5.41 h | 105 | 113 |
-| factories_14 | factories 14 | OK | 1,175 ns | 16.30 d | +0.0% | 2.742 s | 5.41 h | 72 | 78 |
-| gates_x0.5 | 1q gate 12 ns; 2q gate 25 ns; measure 275 ns; reset 125 ns | **NO**: decoders | 637 ns | 12.55 d (active schedule only) | -23.0% | 2.110 s | 4.30 h | n/a | n/a |
-| gates_x2 | 1q gate 50 ns; 2q gate 100 ns; measure 1,100 ns; reset 500 ns | OK | 2,250 ns | 23.88 d | +46.5% | 4.016 s | 7.62 h | 75 | 114 |
-| frame_10 | frame update 10 ns | OK | 1,175 ns | 15.56 d | -4.6% | 2.614 s | 5.41 h | 69 | 74 |
-| frame_400 | frame update 400 ns | OK | 1,175 ns | 25.30 d | +55.1% | 4.275 s | 5.41 h | 112 | 120 |
-| board_half | parallel gates × 0.5; classical bandwidth × 0.5; ancilla bandwidth × 0.5 | VM rule only: ancilla bandwidth, classical bandwidth, parallel gates | 1,175 ns | 16.30 d | +0.0% | 2.742 s | 5.41 h | 72 | 78 |
-| paper_literal | decoder bandwidth 7,280; classical bandwidth × 1.5; measure 375 ns | OK | 1,000 ns | 12.94 d | -20.6% | 2.175 s | 5.05 h | 62 | 62 |
-| joint_x2 | decoder bandwidth 364; 1q gate 50 ns; 2q gate 100 ns; measure 1,100 ns; reset 500 ns; route 200 ns; decoder latency 20,000 ns; magic latency 270,000 ns; frame update 80 ns | OK | 2,350 ns | 30.23 d | +85.4% | 5.078 s | 10.81 h | 67 | 144 |
-| optimistic | decoder bandwidth 7,280; routing bandwidth × 10; decoder latency 1,000 ns; magic latency 13,500 ns; frame update 10 ns | OK | 1,175 ns | 9.11 d | -44.1% | 1.530 s | 2.72 h | 80 | 43 |
-| pessimistic | decoder bandwidth 364; route 1,000 ns; decoder latency 100,000 ns; magic latency 270,000 ns | OK | 2,075 ns | 36.51 d | +123.9% | 6.126 s | 34.12 h | 26 | 174 |
-| all_caps_x0.1 | parallel gates × 0.1; decoders 1,424; classical bandwidth × 0.1; routing bandwidth × 0.0999999; ancilla bandwidth × 0.1 | **NO**: ancilla bandwidth, classical bandwidth, decoders, parallel gates | 1,175 ns | 39.19 d (active schedule only) | +140.4% | 6.643 s | 5.41 h | n/a | n/a |
-| ancbw_x0.02 | ancilla bandwidth × 0.02 | **NO**: ancilla bandwidth | 1,175 ns | 16.30 d (active schedule only) | +0.0% | 2.742 s | 5.41 h | n/a | n/a |
-| ancbw_x0.1 | ancilla bandwidth × 0.1 | **NO**: ancilla bandwidth | 1,175 ns | 16.30 d (active schedule only) | +0.0% | 2.742 s | 5.41 h | n/a | n/a |
-| ancbw_x0.5 | ancilla bandwidth × 0.5 | VM rule only: ancilla bandwidth | 1,175 ns | 16.30 d | +0.0% | 2.742 s | 5.41 h | 72 | 78 |
-| classbw_100GBps | classical bandwidth × 0.0385904 | **NO**: classical bandwidth | 1,175 ns | 19.10 d (active schedule only) | +17.1% | 3.218 s | 5.41 h | n/a | n/a |
-| classbw_10GBps | classical bandwidth × 0.00385904 | **NO**: classical bandwidth | | refused: one operation demands 174720 of classical_data_bandwidth, above the machine's 80000 | | | | | |
-| classbw_1GBps | classical bandwidth × 0.000385904 | **NO**: classical bandwidth | | refused: one operation demands 174720 of classical_data_bandwidth, above the machine's 8000 | | | | | |
-| classbw_x0.02 | classical bandwidth × 0.02 | **NO**: classical bandwidth | 1,175 ns | 24.54 d (active schedule only) | +50.5% | 4.139 s | 5.41 h | n/a | n/a |
-| classbw_x0.1 | classical bandwidth × 0.1 | **NO**: classical bandwidth | 1,175 ns | 16.30 d (active schedule only) | +0.0% | 2.742 s | 5.41 h | n/a | n/a |
-| decoders_x0.02 | decoders 285 | **NO**: decoders | 1,175 ns | 25.36 d (active schedule only) | +55.5% | 4.279 s | 5.41 h | n/a | n/a |
-| decoders_x0.1 | decoders 1,424 | **NO**: decoders | 1,175 ns | 16.62 d (active schedule only) | +2.0% | 2.796 s | 5.41 h | n/a | n/a |
-| pargates_125000 | parallel gates × 0.0120595 | **NO**: parallel gates | 1,175 ns | 23.67 d (active schedule only) | +45.2% | 3.992 s | 5.41 h | n/a | n/a |
-| pargates_500000 | parallel gates × 0.048238 | **NO**: parallel gates | 1,175 ns | 18.56 d (active schedule only) | +13.8% | 3.126 s | 5.41 h | n/a | n/a |
-| pargates_x0.001 | parallel gates × 0.000999975 | **NO**: parallel gates | | refused: one operation demands 87360 of max_parallel_gates, above the machine's 10365 | | | | | |
-| pargates_x0.02 | parallel gates × 0.02 | **NO**: parallel gates | 1,175 ns | 23.67 d (active schedule only) | +45.2% | 3.991 s | 5.41 h | n/a | n/a |
-| pargates_x0.1 | parallel gates × 0.1 | **NO**: parallel gates | 1,175 ns | 16.30 d (active schedule only) | +0.0% | 2.742 s | 5.41 h | n/a | n/a |
-| routebw_x0.1 | routing bandwidth × 0.0999999 | OK | 1,175 ns | 38.87 d | +138.4% | 6.589 s | 5.41 h | 173 | 185 |
+| Point | Change from the baseline | Idle data kept alive at the listing's round? | Round | Compiled | vs baseline | Per lookup addition | Paper at this machine | Gap | Gap vs 5.05 h | Independent VM |
+|---|---|---|---|---|---|---|---|---|---|---|
+| route_1 | route 1 ns | OK | | refused: C6: qubit_routing_bandwidth load 3644000 at t=203320 exceeds the machine's 2834944 | | | | | | |
+| route_10 | route 10 ns | OK | 1,085 ns | 36.26 d | +122.4% | 6.147 s | 5.22 h | 167 | 172 | admitted, bound equal; peak 14.40 M qubits |
+| route_30 | route 30 ns | OK | 1,105 ns | 20.08 d | +23.1% | 3.387 s | 5.26 h | 92 | 95 | not run yet |
+| **baseline** | none | OK | 1,175 ns | 16.30 d | +0.0% | 2.742 s | 5.41 h | 72 | 78 | admitted, bound equal; peak 16.10 M qubits |
+| route_300 | route 300 ns | OK | 1,375 ns | 16.84 d | +3.3% | 2.828 s | 5.82 h | 69 | 80 | not run yet |
+| route_1000 | route 1,000 ns | OK | 2,075 ns | 24.76 d | +51.9% | 4.159 s | 7.26 h | 82 | 118 | not run yet |
+| route10_bw_x10 | routing bandwidth × 10; route 10 ns | OK | 1,085 ns | 15.12 d | -7.3% | 2.542 s | 5.22 h | 69 | 72 | not run yet |
+| routebw_x0.25 | routing bandwidth × 0.25 | OK | 1,175 ns | 24.71 d | +51.5% | 4.175 s | 5.41 h | 110 | 118 | not run yet |
+| routebw_x0.5 | routing bandwidth × 0.5 | OK | 1,175 ns | 18.35 d | +12.6% | 3.091 s | 5.41 h | 81 | 87 | not run yet |
+| routebw_x2 | routing bandwidth × 2 | OK | 1,175 ns | 15.28 d | -6.3% | 2.567 s | 5.41 h | 68 | 73 | not run yet |
+| routebw_x10 | routing bandwidth × 10 | OK | 1,175 ns | 14.26 d | -12.5% | 2.393 s | 5.41 h | 63 | 68 | not run yet |
+| declat_1000 | decoder latency 1,000 ns | OK | 1,175 ns | 15.27 d | -6.4% | 2.568 s | 2.72 h | 135 | 73 | not run yet |
+| declat_100000 | decoder latency 100,000 ns | OK | 1,175 ns | 27.17 d | +66.7% | 4.563 s | 32.26 h | 20 | 129 | not run yet |
+| decbw_x0.5 | decoder bandwidth 364 | **NO**: decoders | 1,175 ns | 19.00 d (active schedule only) | +16.5% | 3.197 s | 5.41 h | n/a | n/a | not run yet |
+| decbw_2000 | decoder bandwidth 2,000 | OK | 1,175 ns | 14.17 d | -13.1% | 2.382 s | 5.41 h | 63 | 67 | not run yet |
+| decbw_x10 | decoder bandwidth 7,280 | OK | 1,175 ns | 14.05 d | -13.8% | 2.362 s | 5.41 h | 62 | 67 | not run yet |
+| decoders_2000 | decoders 2,000 | **NO**: decoders | 1,175 ns | 16.54 d (active schedule only) | +1.4% | 2.782 s | 5.41 h | n/a | n/a | not run yet |
+| magic_13500 | magic latency 13,500 ns | OK | 1,175 ns | 14.80 d | -9.2% | 2.493 s | 5.41 h | 66 | 70 | not run yet |
+| magic_67500 | magic latency 67,500 ns | OK | 1,175 ns | 15.18 d | -6.9% | 2.555 s | 5.41 h | 67 | 72 | not run yet |
+| magic_270000 | magic latency 270,000 ns | OK | 1,175 ns | 18.96 d | +16.3% | 3.183 s | 5.41 h | 84 | 90 | admitted, bound equal; peak 14.97 M qubits |
+| factories_1 | factories 1 | OK | 1,175 ns | 23.67 d | +45.2% | 3.991 s | 5.41 h | 105 | 113 | not run yet |
+| factories_14 | factories 14 | OK | 1,175 ns | 16.30 d | +0.0% | 2.742 s | 5.41 h | 72 | 78 | not run yet |
+| gates_x0.5 | 1q gate 12 ns; 2q gate 25 ns; measure 275 ns; reset 125 ns | **NO**: decoders | 637 ns | 12.55 d (active schedule only) | -23.0% | 2.110 s | 4.30 h | n/a | n/a | not run yet |
+| gates_x2 | 1q gate 50 ns; 2q gate 100 ns; measure 1,100 ns; reset 500 ns | OK | 2,250 ns | 23.88 d | +46.5% | 4.016 s | 7.62 h | 75 | 114 | not run yet |
+| frame_10 | frame update 10 ns | OK | 1,175 ns | 15.56 d | -4.6% | 2.614 s | 5.41 h | 69 | 74 | not run yet |
+| frame_400 | frame update 400 ns | OK | 1,175 ns | 25.30 d | +55.1% | 4.275 s | 5.41 h | 112 | 120 | not run yet |
+| board_half | parallel gates × 0.5; classical bandwidth × 0.5; ancilla bandwidth × 0.5 | VM rule only: ancilla bandwidth, classical bandwidth, parallel gates | 1,175 ns | 16.30 d | +0.0% | 2.742 s | 5.41 h | 72 | 78 | not run yet |
+| paper_literal | decoder bandwidth 7,280; classical bandwidth × 1.5; measure 375 ns | OK | 1,000 ns | 12.94 d | -20.6% | 2.175 s | 5.05 h | 62 | 62 | not run yet |
+| joint_x2 | decoder bandwidth 364; 1q gate 50 ns; 2q gate 100 ns; measure 1,100 ns; reset 500 ns; route 200 ns; decoder latency 20,000 ns; magic latency 270,000 ns; frame update 80 ns | OK | 2,350 ns | 30.23 d | +85.4% | 5.078 s | 10.81 h | 67 | 144 | not run yet |
+| optimistic | decoder bandwidth 7,280; routing bandwidth × 10; decoder latency 1,000 ns; magic latency 13,500 ns; frame update 10 ns | OK | 1,175 ns | 9.11 d | -44.1% | 1.530 s | 2.72 h | 80 | 43 | not run yet |
+| pessimistic | decoder bandwidth 364; route 1,000 ns; decoder latency 100,000 ns; magic latency 270,000 ns | OK | 2,075 ns | 36.51 d | +123.9% | 6.126 s | 34.12 h | 26 | 174 | not run yet |
+| all_caps_x0.1 | parallel gates × 0.1; decoders 1,424; classical bandwidth × 0.1; routing bandwidth × 0.1; ancilla bandwidth × 0.1 | **NO**: ancilla bandwidth, classical bandwidth, decoders, parallel gates | 1,175 ns | 39.19 d (active schedule only) | +140.4% | 6.643 s | 5.41 h | n/a | n/a | not run yet |
+| ancbw_x0.02 | ancilla bandwidth × 0.02 | **NO**: ancilla bandwidth | 1,175 ns | 16.30 d (active schedule only) | +0.0% | 2.742 s | 5.41 h | n/a | n/a | not run yet |
+| ancbw_x0.1 | ancilla bandwidth × 0.1 | **NO**: ancilla bandwidth | 1,175 ns | 16.30 d (active schedule only) | +0.0% | 2.742 s | 5.41 h | n/a | n/a | not run yet |
+| ancbw_x0.5 | ancilla bandwidth × 0.5 | VM rule only: ancilla bandwidth | 1,175 ns | 16.30 d | +0.0% | 2.742 s | 5.41 h | 72 | 78 | not run yet |
+| classbw_100GBps | classical bandwidth × 0.0386 | **NO**: classical bandwidth | 1,175 ns | 19.10 d (active schedule only) | +17.1% | 3.218 s | 5.41 h | n/a | n/a | not run yet |
+| classbw_10GBps | classical bandwidth × 0.00386 | **NO**: classical bandwidth | | refused: one operation demands 174720 of classical_data_bandwidth, above the machine's 80000 | | | | | | |
+| classbw_1GBps | classical bandwidth × 0.000386 | **NO**: classical bandwidth | | refused: one operation demands 174720 of classical_data_bandwidth, above the machine's 8000 | | | | | | |
+| classbw_x0.02 | classical bandwidth × 0.02 | **NO**: classical bandwidth | 1,175 ns | 24.54 d (active schedule only) | +50.5% | 4.139 s | 5.41 h | n/a | n/a | not run yet |
+| classbw_x0.1 | classical bandwidth × 0.1 | **NO**: classical bandwidth | 1,175 ns | 16.30 d (active schedule only) | +0.0% | 2.742 s | 5.41 h | n/a | n/a | not run yet |
+| decoders_x0.02 | decoders 285 | **NO**: decoders | 1,175 ns | 25.36 d (active schedule only) | +55.5% | 4.279 s | 5.41 h | n/a | n/a | not run yet |
+| decoders_x0.1 | decoders 1,424 | **NO**: decoders | 1,175 ns | 16.62 d (active schedule only) | +2.0% | 2.796 s | 5.41 h | n/a | n/a | not run yet |
+| pargates_125000 | parallel gates × 0.0121 | **NO**: parallel gates | 1,175 ns | 23.67 d (active schedule only) | +45.2% | 3.992 s | 5.41 h | n/a | n/a | not run yet |
+| pargates_500000 | parallel gates × 0.0482 | **NO**: parallel gates | 1,175 ns | 18.56 d (active schedule only) | +13.8% | 3.126 s | 5.41 h | n/a | n/a | not run yet |
+| pargates_x0.001 | parallel gates × 0.001 | **NO**: parallel gates | | refused: one operation demands 87360 of max_parallel_gates, above the machine's 10365 | | | | | | |
+| pargates_x0.02 | parallel gates × 0.02 | **NO**: parallel gates | 1,175 ns | 23.67 d (active schedule only) | +45.2% | 3.991 s | 5.41 h | n/a | n/a | not run yet |
+| pargates_x0.1 | parallel gates × 0.1 | **NO**: parallel gates | 1,175 ns | 16.30 d (active schedule only) | +0.0% | 2.742 s | 5.41 h | n/a | n/a | not run yet |
+| routebw_x0.1 | routing bandwidth × 0.1 | OK | 1,175 ns | 38.87 d | +138.4% | 6.589 s | 5.41 h | 173 | 185 | admitted, bound equal; peak 14.40 M qubits |
 
 Not yet compiled: none.
 
@@ -477,10 +505,10 @@ threshold, not a slowdown.
 What the sweep can and cannot say about these limits today:
 - It measures slowdowns of the **active** schedule: the surgery, decoding and routing the program adds on
   top of the idle board. Those results are in section 6.2.
-- It does not yet test the idle threshold. Idle maintenance is a reservation checked by the VM, not part
-  of the compiled schedule (section 7, U4), and no VM has admitted this listing (U1). A compile on a
-  machine with a tenth of the classical bandwidth can therefore succeed although the machine could not
-  run.
+- The compile alone does not test the idle threshold: idle maintenance is a reservation that the VM
+  charges, not part of the compiled schedule (section 7, U4). A compile on a machine with a tenth of the
+  classical bandwidth can therefore succeed although the machine could not run. The static admission
+  column and, for the points it has walked, the VM column of section 6.2 are the tests.
 - The capacity-tightening points (decoders, classical bandwidth, parallel gates, ancilla bandwidth and
   routing bandwidth at × 0.1 and × 0.02) are in section 6.2. Above the idle demand the active schedule is
   insensitive to parallel gates, classical and ancilla bandwidth; below it the machine cannot run. The
@@ -567,7 +595,8 @@ naming the peak; and the static admission calculator `scripts/machine_admission/
 that declare nothing give byte-identical outputs (591 VM programs; the staged corpus). The two Lean
 readers of the machine block are not yet updated. Static classical memory of our program is 26.8 MB
 (window buffer, frame, retained records; tables generated), the same for the installed listing. Peak live
-bits of the GE2021 listing's active schedule stay unmeasured until a VM admits the listing.
+bits of the GE2021 listing's active schedule are unmeasured: the admitting VM runs declared no
+`classical_memory` limit, so the VM did not report the figure.
 
 ### 6.7 The implied requirements against published hardware
 
@@ -650,20 +679,18 @@ measured; it needs new explicit syntax), the serial frame updates (T20, 0.168 s)
 
 | # | Item | Why it matters |
 |---|---|---|
-| U1 | **No VM has admitted the listing.** No VM was run on the installed 16.30 d listing. The listing before the scheduler passes was refused: production at `unaryQROMSegCoh` (routing reservation 4,895,520 against 2,834,944: two sequential child calls charged together); a second VM run stopped at `maskedPhaseParity` (NONUNIFORM_LOOP, `L:21632`), as did the `recursion-share` variant (26.74 d, measured without `late-items`). Whether the installed listing meets the same refusals is not known. The OCaml VM admits the extracted runway program with the pieces in parallel only with `FORMALRV_VM_ACTUAL_SERVICES=1`; in its default mode it refuses it both ways (section 6.8) | 16.30 d is the listing's declared span evaluated by a Python tool. The compiler's checks cover templates, system calls, per-segment service loads, trip order and spans; 2,488 trip pairs (in 23 loops) are unverified by the trip check and rest on the scheduler's proof. Neither the checks nor a VM confirm the total |
-| U2 | **Peak qubits unknown.** 61 gadget contracts and the program contract declare 10¹² qubits and 10¹⁸ ns. The `.qec` has no `witness` line, so the program-level live-qubit budget is not applied; the log's "within … the live-ancilla budget" is vacuous here. With `--point` the compiler checks the data register (6,920,397 of 22,325,184 qubits); the live ancillas on top are not checked. Running the two pieces at once adds about 1.13 M qubits on the extracted runway program | the 22,325,184-qubit limit is not certified for this listing; a "20 M" machine cannot be tested at compile time |
-| U3 | **Idle maintenance has no routing charge, while an active round is charged 14,570 qubits/µs.** The machine's routing bandwidth was derived on 2026-09-26 from the eight routing rows, when syndrome rounds were not routed. It was not re-derived after the decision of 2026-09-28 that every two-qubit gate is routed. Under that rule 9,493 idle blocks would need 138 M qubits/µs, 49 times the declared capacity | the model is inconsistent between idle and active blocks. `MachineSpectable.md` recommends omitting the routing bandwidth on planar machines |
-| U4 | **Maintenance is a reservation, not a schedule** (`idle_extracts: 0`, `--maintenance background`). C6 does not deduct it from the capacities, and the two scheduler passes size their overlap against the same capacities | service peaks are unconfirmed until the VM walks the listing |
+| U1 | **VM admission holds in one mode and for the points walked.** The installed listing is `RESOURCE_VALIDATED` by the independent VM (1679a493) with `FORMALRV_VM_ACTUAL_SERVICES=1`; the VM's runtime bound equals the compiler's 1,408,696,391,683,647 ns. In its default mode (declared contracts charged) the VM refuses at `relocMajChain`'s contract envelope. The VM has no route-before-gate rule. Sweep points are admitted one by one (section 6.2, last column). The listing before the scheduler passes was never admitted | the runtime and the service peaks of the installed schedule are confirmed by a second implementation; the declared contracts are not, and a point marked "not run yet" rests on the compiler's checks, where 2,488 trip pairs (in 23 loops) are unverified by the trip check |
+| U2 | **Peak qubits are known from the VM only.** The VM's upper bound for the installed listing is 16,096,437 qubits of 22,325,184 (data register 6,920,397). The compiler does not check it: 61 gadget contracts and the program contract declare 10¹² qubits and 10¹⁸ ns, the `.qec` has no `witness` line, and the log's "within … the live-ancilla budget" is vacuous here | a smaller board can be tested only by a VM run (hours), not at compile time; the declared qubit contracts carry no information |
+| U3 | **Active rounds are routed in the installed listing; the owner decided on 2026-10-04 that rounds inside a patch are not.** The installed listing charges each active round 100 ns and 14,570 qubits/µs of routing; idle maintenance declares none (and the VM now refuses a maintenance contract whose routing field it cannot charge). The opt-in pass `local-rounds` implements the decision for codes whose block is one planar patch: a round is 1,075 ns and the program 13.60 d. That figure is compiler-checked only: the pass is in review and its listing has not been walked by the VM | the installed 16.30 d is the pessimistic side of this choice; the route-latency and routing-bandwidth rows of section 6.2 will move when the pass is installed |
+| U4 | **Maintenance is a reservation, not a schedule** (`idle_extracts: 0`, `--maintenance background`). C6 does not deduct it from the capacities, and the two scheduler passes size their overlap against the same capacities | the VM adds the reservation to every service when it walks a listing; the peaks it reports for the installed listing (status block) include it. For a point the VM has not walked, the peaks are unconfirmed |
 | U5 | **Flat routing.** Every route takes 100 ns whatever its size or distance | distance and congestion are not modelled |
 | U6 | **Distillation failure is not modelled**: a magic request always succeeds after 135 µs. On the supply side this is the paper's omission too (T9). Unlike the paper, our figure has no retry term (E9) | |
 | U7 | **No Lean theorem covers the listing's timing.** The two passes are committed (e3dda447), but the staged compiler's working tree carries other sessions' uncommitted changes, and HEAD alone does not build (section 2) | the `.qec → .sysprog` step rests on the compiler's own checks; the Lean re-check of the new passes' prover certificates has not been run |
 | U8 | **Printed `.qppm` resource rows are not exact** (`magicT` over- and undercounts; the top row ends `bound: unknown`) | quote the `.prog` row (2,714,641,288 Toffolis) or the `N_T` function |
 
-U3 deserves the owner's attention first. Either choice changes the baseline and the route-latency
-sensitivity:
-- charge maintenance routing and size the routing bandwidth for it; or
-- exempt in-place syndrome extraction from routing, for active rounds too. The older R2 chain, which left
-  two-qubit gates unrouted, reached 17.54 d on this machine.
+U3 was decided by the owner on 2026-10-04 (rounds inside a patch are unrouted; only gates between
+patches are routed). The older R2 chain, which left two-qubit gates unrouted, reached 17.54 d on this
+machine.
 
 ## 8. Corrections to earlier reports
 
@@ -673,7 +700,7 @@ Not exhaustive.
 |---|---|
 | This report, version of 2026-10-02: 23.94 d per run, ratio 114, 4.044 s per lookup addition | that is the listing before the scheduler passes. The installed listing gives 16.30 d, ratio 78, 2.742 s (section 6.8) |
 | Attribution report: 110× per lookup addition, of which 88× the paper's | Against 35.9 ms the ratio was 112.6 per lookup addition and 114 per run for the listing it described; for the installed listing 76.4 and 78. The split is in section 5 |
-| Attribution report and consolidation note: 23.94 d is "admissible" | the VM does not admit that listing, and none was run on the installed one (U1) |
+| Attribution report and consolidation note: 23.94 d is "admissible" | the VM never admitted that listing. The installed one is admitted, in measured-services mode (U1) |
 | Attribution report: "4.08 s per lookup addition" | 4.044 s was the lookup-addition gadget; 4.08 s is the program ÷ 506,616 and includes the QFT and preparation |
 | Attribution report, "leaves' fan-out merges 0.68 + 0.05 + 0.24 s" | the 0.24 s is not the fan-out CNOTs: it is the merge's frame updates (0.168 s), its cat measurement stagger (0.057 s) and its decode stagger (0.010 s) |
 | Attribution report, "member extraction 0.57 s, bound by routing bandwidth", "168 concurrent rounds" | 0.40 s is routing-bound; 0.17 s was the 3 ns fan-out stagger from the scheduler's search cap, now removed (T15). The capacity limit is 194 rounds; 168 is what the 7 ns pitch overlaps |
@@ -719,6 +746,11 @@ e3dda447.
    [`GAP_AND_SENSITIVITY_SWEEP_2026_10_02.json`](GAP_AND_SENSITIVITY_SWEEP_2026_10_02.json). The sweep of
    the listing before the passes is in `compiler/_scratch/ge2021-gaps-20261002/sweep`.
 5. Paper model: `compiler/_scratch/ge2021-gaps-20261002/papermodel/run_paper_model_sweep.py`.
+6. Independent VM: `ftq_vm/ocaml/resource_vm.ml` at 1679a493, built as `resource_vm.exe`; for one listing
+   `FORMALRV_VM_ACTUAL_SERVICES=1 FORMALRV_VM_STRUCTURE_LIMIT=4000000000 resource_vm.exe OUT.sysprog --json
+   --validate-resources --inputs execution.inputs` (1.2 to 2.3 hours, 4.5 GB). The machine is the listing's
+   own machine line. `compiler/_scratch/ge2021-gaps-20261002/vm_sweep.py` runs it over the sweep listings,
+   one at a time, into `vm_sweep_v2/<point>.json`; `make_tables.py` reads those for the last column.
 
 The readers' notes behind sections 3 to 7, with line-level citations, and the checkers' findings on the
 first draft are in `compiler/_scratch/ge2021-gaps-20261002/notes` and `verify_findings.txt`. The scheduler
