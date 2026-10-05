@@ -21,6 +21,32 @@ on:
   workflow_dispatch:
 
 jobs:
+  # The production VMs (ftq_vm/sysprog.py, the OCaml symbolic resource VM) and their ~1,300 tests
+  # under ftq_vm/test_*.py. Many tests compile programs with the current compiler (dune) or build
+  # the OCaml VM, hence the OCaml toolchain. Tests with an open failure are listed, one id per line,
+  # in ftq_vm/known_failing_tests.txt (see docs/maintenance/VM_TEST_FAILURES_2026-10-04.md); remove
+  # a line in the change that fixes the test.
+  production-vm:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Set up OCaml 4.14.1
+        uses: ocaml/setup-ocaml@v3
+        with:
+          ocaml-compiler: "4.14.1"
+      - name: Install dune, zarith and pytest
+        run: |
+          opam install --yes dune zarith
+          python -m pip install pytest
+      - name: Production VM tests
+        run: |
+          deselect=$(sed -e '/^\s*$/d' -e 's/^/--deselect /' ftq_vm/known_failing_tests.txt)
+          opam exec -- python -m pytest ftq_vm --ignore=ftq_vm/backend -q $deselect
+
   vm:
     runs-on: ubuntu-latest
     steps:
