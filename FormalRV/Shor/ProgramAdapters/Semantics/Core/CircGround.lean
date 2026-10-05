@@ -73,8 +73,11 @@ import FormalRV.QParam.Elab
 import FormalRV.QParam.EmbedIsAMap
 import FormalRV.Shor.ProgramAdapters.ArrEnvIrrelevance
 import FormalRV.Verifier.ProofGate
+import FormalRV.Core.FoldMax
 
 namespace FormalRV.Shor.ProgramAdapters.CircGround
+
+open FormalRV.Core (foldl_congr_fn)
 
 open FormalRV.Shor.Program.GateLang
 
@@ -733,15 +736,6 @@ theorem applyNat_foldr_seq (env : VarEnv) (g : Nat → Circ) :
           (Circ.applyNat env (g k) f) = _
       rw [ih init (Circ.applyNat env (g k) f)]
       rfl
-
-/-- `foldl` respects a pointwise-equal step function.  (`ArrEnvIrrelevance` has this too, but
-`private`; stated here so the unrolling lemmas below are usable outside that file.) -/
-theorem foldl_congr_fn {A B : Type} (g g' : A → B → A) (h : ∀ a b, g a b = g' a b) :
-    ∀ (l : List B) (a : A), l.foldl g a = l.foldl g' a := by
-  intro l
-  induction l with
-  | nil => intro a; rfl
-  | cons x xs ih => intro a; show xs.foldl g (g a x) = xs.foldl g' (g' a x); rw [h a x, ih]
 
 /-! ### The unrolling equations
 
@@ -1683,7 +1677,7 @@ end FormalRV.Shor.ProgramAdapters.CircGround
 #verify_clean FormalRV.Shor.ProgramAdapters.CircGround.applyNat_foldl_seq
 #verify_clean FormalRV.Shor.ProgramAdapters.CircGround.applyNat_foldl_seq_skip
 #verify_clean FormalRV.Shor.ProgramAdapters.CircGround.applyNat_foldr_seq
-#verify_clean FormalRV.Shor.ProgramAdapters.CircGround.foldl_congr_fn
+#verify_clean FormalRV.Core.foldl_congr_fn
 #verify_clean FormalRV.Shor.ProgramAdapters.CircGround.instantiate_forRange
 #verify_clean FormalRV.Shor.ProgramAdapters.CircGround.instantiate_forRangeDown
 #verify_clean FormalRV.Shor.ProgramAdapters.CircGround.instantiate_ite

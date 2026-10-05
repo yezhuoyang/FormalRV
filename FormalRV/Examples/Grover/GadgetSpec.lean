@@ -1325,19 +1325,6 @@ theorem andChain_uncompute_lowers {dim : Nat} (aenv : ArrEnv) (env envL : VarEnv
 
 /-! ### §3. The equational band lowering, and `0 < comOps` -/
 
-theorem lower_unrollAsc_eq {dim : Nat} {aenv : ArrEnv} {g : Nat → Circ}
-    {cell : Nat → BaseCom dim} {env : VarEnv} {off : Nat}
-    (hg : ∀ k, (g k).toBaseCom aenv dim env off = some (cell k)) :
-    ∀ n, (FormalRV.QParam.unrollAsc g n).toBaseCom aenv dim env off
-          = some ((List.range n).foldl (fun acc k => Com.useq acc (cell k)) Com.cskip) := by
-  intro n
-  induction n with
-  | zero => rfl
-  | succ k ih =>
-      rw [FormalRV.QParam.unrollAsc_succ, FormalRV.QParamSpec.lower_seq_eq aenv ih (hg k),
-        List.range_succ, List.foldl_append]
-      rfl
-
 theorem comOps_foldl_pos {dim : Nat} (cell : Nat → BaseCom dim) (hc : ∀ k, 0 < comOps (cell k)) :
     ∀ n, 0 < n →
       0 < comOps ((List.range n).foldl (fun acc k => Com.useq acc (cell k)) Com.cskip) := by
@@ -1573,7 +1560,7 @@ theorem grover_W_holds : grover_W := by
 #verify_clean FormalRV.Examples.Grover.Spec.revOK_unrollAsc
 #verify_clean FormalRV.Examples.Grover.Spec.andChain_elab_revOK
 #verify_clean FormalRV.Examples.Grover.Spec.andChain_uncompute_lowers
-#verify_clean FormalRV.Examples.Grover.Spec.lower_unrollAsc_eq
+#verify_clean FormalRV.QParamSpec.lower_unrollAsc_eq
 #verify_clean FormalRV.Examples.Grover.Spec.comOps_foldl_pos
 #verify_clean FormalRV.Examples.Grover.Spec.hBand_lowers
 #verify_clean FormalRV.Examples.Grover.Spec.xBand_lowers
@@ -1814,7 +1801,7 @@ theorem andChain_cost (aenv : ArrEnv) (env : VarEnv) (f : Nat) (nE ancE : GExpr)
 
 #verify_clean FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq
 #verify_clean FormalRV.QParamSpec.BasisCostAlgebra.cost_add_comm
-#verify_clean FormalRV.QParamSpec.BasisCostAlgebra.cost_zero_add
+#verify_clean FormalRV.Shor.Program.GateLang.cost_zero_add
 #verify_clean FormalRV.QParamSpec.BasisCostAlgebra.cost_reverse
 #verify_clean FormalRV.QParamSpec.BasisCostAlgebra.cRev_unrollAsc
 #verify_clean FormalRV.QParamSpec.BasisCostAlgebra.cost_unrollAsc_const
@@ -2392,19 +2379,7 @@ theorem gN_embedU_pure {dim : Nat} (u : BaseUCom dim) (v : Matrix (Fin (2 ^ dim)
     c_eval (Com.embedU u) (v * vᴴ) = (uc_eval u * v) * (uc_eval u * v)ᴴ := by
   rw [FormalRV.Framework.BaseCom.c_eval_embedU]; exact gN_conj_pure _ _
 
-/-- ★ `P_r(b) · X_r = X_r · P_r(¬b)` — the ONE new algebraic fact the migrated readout cell needs.
-    The record wire is now MEASURED, so the second `Com.meas` guards on `r` and the branch has to be
-    pushed past the `X` that wrote it.  (`Circ.mzRecord`'s cell re-measured `q`, so this fact was
-    never required.) -/
-theorem proj_X_swap (dim r : Nat) (b : Bool) :
-    proj r dim b * uc_eval (BaseUCom.X r : BaseUCom dim)
-      = uc_eval (BaseUCom.X r : BaseUCom dim) * proj r dim (!b) := by
-  show pad_u dim r (BaseUCom.bool_to_matrix b) * pad_u dim r (rotation Real.pi 0 Real.pi)
-      = pad_u dim r (rotation Real.pi 0 Real.pi) * pad_u dim r (BaseUCom.bool_to_matrix (!b))
-  rw [rotation_X, pad_u_mul_pad_u, pad_u_mul_pad_u]
-  congr 1
-  cases b <;> (ext i j; fin_cases i <;> fin_cases j <;>
-    simp [BaseUCom.bool_to_matrix, proj0, proj1, σx, Matrix.mul_apply, Fin.sum_univ_two])
+-- `proj_X_swap` (`P_q(b) X_q = X_q P_q(¬b)`) lives in `Core/UComUnitary.lean`.
 
 /-- Projectors at DISTINCT wires commute — the `Matrix.mul_assoc`-free shape the cell proof uses. -/
 theorem proj_pair_comm (dim q r : Nat) (hqr : q ≠ r) (b b' : Bool)
@@ -2548,7 +2523,7 @@ theorem grover_N_of_k0_and_k1
 #verify_clean FormalRV.Examples.Grover.Spec.gN_meas_pure
 #verify_clean FormalRV.Examples.Grover.Spec.gN_embedU_pure
 -- ★ the two algebraic facts the migrated readout cell added
-#verify_clean FormalRV.Examples.Grover.Spec.proj_X_swap
+#verify_clean FormalRV.Framework.proj_X_swap
 #verify_clean FormalRV.Examples.Grover.Spec.proj_pair_comm
 #verify_clean FormalRV.Examples.Grover.Spec.gN_recCell_pure
 #verify_clean FormalRV.Examples.Grover.Spec.gN_lower

@@ -150,7 +150,7 @@ theorem basisOf_wrapWL_pos_congr (de : DefEnv) (fuel : Nat) (c : Ctx) (e1 e2 : S
 
 /-! ## §4 THE THREE STATE-LEVEL TRANSFERS -/
 
-/-- the `toVec` normal form of a `sumKet`, off `LookupD1Run.toVec_sumBasis`. -/
+/-- the `toVec` normal form of a `sumKet`, off `Meaning.toVec_sumBasis`. -/
 theorem toVec_sumKet_nf (de : DefEnv) (fuel dim : Nat) (c : Ctx) (e : SExpr) (b : Bool) :
     Ket.toVec de fuel c dim (sumKet e b)
       = ((List.range (toN (SExpr.evalF de fuel c ((SExpr.lit 2).pow (SExpr.var "d"))))).map

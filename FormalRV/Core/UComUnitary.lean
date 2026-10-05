@@ -127,6 +127,45 @@ theorem proj_conjTranspose (q dim : Nat) (b : Bool) :
 
 end BaseUCom
 
+/-- `|0⟩⟨0| X = X |1⟩⟨1|`. -/
+theorem proj0_σx_eq : BaseUCom.bool_to_matrix false * σx = σx * BaseUCom.bool_to_matrix true := by
+  show proj0 * σx = σx * proj1
+  ext i j; fin_cases i <;> fin_cases j <;>
+    simp [σx, proj0, proj1, Matrix.mul_apply, Fin.sum_univ_two]
+
+/-- `BaseUCom.proj` unfolded to its padded `2 × 2` projector (argument order `(dim w b)`). -/
+theorem proj_eq_pad (dim w : Nat) (b : Bool) :
+    BaseUCom.proj w dim b = pad_u dim w (BaseUCom.bool_to_matrix b) := rfl
+
+/-- `X` swaps the two readings of its own wire: `P_q(b) X_q = X_q P_q(¬b)`. -/
+theorem proj_X_swap (dim r : Nat) (b : Bool) :
+    BaseUCom.proj r dim b * uc_eval (BaseUCom.X r : BaseUCom dim)
+      = uc_eval (BaseUCom.X r : BaseUCom dim) * BaseUCom.proj r dim (!b) := by
+  show pad_u dim r (BaseUCom.bool_to_matrix b) * pad_u dim r (rotation Real.pi 0 Real.pi)
+      = pad_u dim r (rotation Real.pi 0 Real.pi) * pad_u dim r (BaseUCom.bool_to_matrix (!b))
+  rw [rotation_X, pad_u_mul_pad_u, pad_u_mul_pad_u]
+  congr 1
+  cases b <;> (ext i j; fin_cases i <;> fin_cases j <;>
+    simp [BaseUCom.bool_to_matrix, proj0, proj1, σx, Matrix.mul_apply, Fin.sum_univ_two])
+
+/-- A vector fixed by `proj w false` stays fixed under any `M` commuting with that projector. -/
+theorem suppPush (n w : Nat) (M : Square n) (v : Matrix (Fin (2 ^ n)) (Fin 1) ℂ)
+    (hc : BaseUCom.proj w n false * M = M * BaseUCom.proj w n false)
+    (hv : BaseUCom.proj w n false * v = v) :
+    BaseUCom.proj w n false * (M * v) = M * v := by
+  rw [← Matrix.mul_assoc, hc, Matrix.mul_assoc, hv]
+
+/-- `proj w false` commutes with an `X` on a different wire. -/
+theorem PR_X (n w w' : Nat) (h : w ≠ w') :
+    BaseUCom.proj w n false * uc_eval (BaseUCom.X w' : BaseUCom n)
+      = uc_eval (BaseUCom.X w' : BaseUCom n) * BaseUCom.proj w n false := by
+  have hX : uc_eval (BaseUCom.X w' : BaseUCom n) = pad_u n w' σx := by
+    show ueval_r n w' BaseUCom.U_X = _
+    simp only [BaseUCom.U_X, ueval_r]
+    rw [rotation_X]
+  rw [hX, proj_eq_pad]
+  exact pad_u_disjoint_comm' n w w' _ σx h
+
 /-! ## §3. The CNOT semantics is unitary (self-adjoint projector decomposition). -/
 
 /-- **CNOT is unitary.**  `ueval_cnot dim m n = pad_ctrl … σx = P₀ + P₁·X` (control `m`, target

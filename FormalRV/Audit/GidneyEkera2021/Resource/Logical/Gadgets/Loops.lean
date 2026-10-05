@@ -2926,8 +2926,6 @@ private theorem evalF_max_sub_one (F : Nat) (c : Ctx) (A : SExpr) (av : Nat)
 frozen (and unreachable here — the ladder never emits index `0`), `rzCost 2 = { t := 1 }`,
 `rzCost k = { rot := 1 }` for `k ≥ 3`. -/
 
-private theorem crzCost_one : crzCost 1 = ({ t := 2, cliff := 2 } : Cost) := rfl
-
 private theorem crzCost_ge_two (j : Nat) : crzCost (j + 2) = ({ rot := 2, cliff := 2 } : Cost) :=
   rfl
 

@@ -49,17 +49,17 @@ open Matrix
 
 /-! ## §0 THE CORRECTED ARM, COPIED (agentARM) — `forgetRest` and `satisfiesKetStab` -/
 
+-- `c_eval_resetAt`, `resetAt_blind_to_X`, `resetAt_of_support` and `forgetRest_of_support` live in
+-- `QParamSpec/QParamMeaning.lean` §1c′; `proj0_σx_eq` and `proj_eq_pad` in `Core/UComUnitary.lean`;
+-- `pad_sandwich` in `Core/DensitySem.lean`; `pure_diag_one` and `pure_flip_ne` in
+-- `Core/GateDecompositions.lean`; the `|f⟩⟨f| ≠ 0` fact is `CircPairRail.outerOf_self_ne_zero`.
+
 theorem σx_conjTranspose : (σx : Matrix (Fin 2) (Fin 2) ℂ)ᴴ = σx := by
   ext i j; fin_cases i <;> fin_cases j <;> simp [σx, Matrix.conjTranspose_apply]
 
 theorem σx_proj1_σx : σx * BaseUCom.bool_to_matrix true * σx
     = BaseUCom.bool_to_matrix false := by
   show σx * proj1 * σx = proj0
-  ext i j; fin_cases i <;> fin_cases j <;>
-    simp [σx, proj0, proj1, Matrix.mul_apply, Fin.sum_univ_two]
-
-theorem proj0_σx_eq : BaseUCom.bool_to_matrix false * σx = σx * BaseUCom.bool_to_matrix true := by
-  show proj0 * σx = σx * proj1
   ext i j; fin_cases i <;> fin_cases j <;>
     simp [σx, proj0, proj1, Matrix.mul_apply, Fin.sum_univ_two]
 
@@ -74,59 +74,7 @@ theorem uc_eval_X_eq (dim w : Nat) :
   simp only [BaseUCom.U_X, ueval_r]
   rw [rotation_X]
 
-theorem proj_eq_pad (dim w : Nat) (b : Bool) :
-    BaseUCom.proj w dim b = pad_u dim w (BaseUCom.bool_to_matrix b) := rfl
-
 -- proj_conjTranspose: the ONE copy is BaseUCom.proj_conjTranspose (Core/UComUnitary.lean §2b).  ⚠ ITS ARGUMENT ORDER IS (q dim b), matching BaseUCom.proj; the copy here took (dim w b).
-
-theorem c_eval_resetAt (dim w : Nat) (ρ : DensityMat dim) :
-    c_eval (resetAt dim w) ρ
-      = pad_u dim w (σx * BaseUCom.bool_to_matrix true) * ρ
-          * pad_u dim w (BaseUCom.bool_to_matrix true * σx)
-        + pad_u dim w (BaseUCom.bool_to_matrix false) * ρ
-          * pad_u dim w (BaseUCom.bool_to_matrix false) := by
-  show c_eval (Com.embedU (BaseUCom.X w))
-        (BaseUCom.proj w dim true * ρ * (BaseUCom.proj w dim true)ᴴ)
-      + c_eval (Com.cskip : BaseCom dim)
-        (BaseUCom.proj w dim false * ρ * (BaseUCom.proj w dim false)ᴴ) = _
-  rw [FormalRV.Framework.BaseCom.c_eval_embedU, FormalRV.Framework.BaseCom.c_eval_skip,
-    FormalRV.Framework.BaseUCom.proj_conjTranspose, FormalRV.Framework.BaseUCom.proj_conjTranspose, uc_eval_X_eq, pad_u_conjTranspose, σx_conjTranspose]
-  rw [← pad_u_mul_pad_u dim w (BaseUCom.bool_to_matrix true) σx,
-    ← pad_u_mul_pad_u dim w σx (BaseUCom.bool_to_matrix true)]
-  simp only [proj_eq_pad, Matrix.mul_assoc]
-
-theorem pad_sandwich (dim w : Nat) (A B C D : Matrix (Fin 2) (Fin 2) ℂ) (ρ : DensityMat dim) :
-    pad_u dim w A * (pad_u dim w B * ρ * pad_u dim w C) * pad_u dim w D
-      = pad_u dim w (A * B) * ρ * pad_u dim w (C * D) := by
-  rw [← pad_u_mul_pad_u dim w B A, ← pad_u_mul_pad_u dim w D C]
-  simp only [Matrix.mul_assoc]
-
-theorem resetAt_blind_to_X (dim w : Nat) (ρ : DensityMat dim) :
-    c_eval (resetAt dim w) (pad_u dim w σx * ρ * pad_u dim w σx)
-      = c_eval (resetAt dim w) ρ := by
-  have hσ : σx * (BaseUCom.bool_to_matrix true * σx) = BaseUCom.bool_to_matrix false := by
-    rw [← Matrix.mul_assoc]; exact σx_proj1_σx
-  rw [c_eval_resetAt, c_eval_resetAt, pad_sandwich, pad_sandwich, σx_proj1_σx, hσ,
-    proj0_σx_eq, σx_proj0_eq, add_comm]
-
-theorem resetAt_of_support (dim w : Nat) (ρ : DensityMat dim) (hρ : ρᴴ = ρ)
-    (h : BaseUCom.proj w dim false * ρ = ρ) :
-    c_eval (resetAt dim w) ρ = ρ := by
-  have h1 : BaseUCom.proj w dim true * ρ = 0 := by
-    conv_lhs => rw [← h]
-    rw [proj_eq_pad, proj_eq_pad, ← Matrix.mul_assoc, pad_u_mul_pad_u]
-    show pad_u dim w (proj1 * proj0) * ρ = 0
-    rw [proj1_mul_proj0, pad_u_zero, Matrix.zero_mul]
-  rw [c_eval_resetAt]
-  have e1 : pad_u dim w (σx * BaseUCom.bool_to_matrix true) * ρ = 0 := by
-    rw [← pad_u_mul_pad_u dim w (BaseUCom.bool_to_matrix true) σx, Matrix.mul_assoc]
-    rw [show pad_u dim w (BaseUCom.bool_to_matrix true) = BaseUCom.proj w dim true from rfl, h1,
-      Matrix.mul_zero]
-  rw [e1, Matrix.zero_mul, zero_add]
-  show BaseUCom.proj w dim false * ρ * BaseUCom.proj w dim false = ρ
-  have hs := stabilises_of_support (BaseUCom.proj w dim false) ρ
-    (FormalRV.Framework.BaseUCom.proj_conjTranspose w dim false) hρ h
-  rwa [FormalRV.Framework.BaseUCom.proj_conjTranspose] at hs
 
 theorem forgetRest_add (dim : Nat) (rs : List Nat) (ρ σ : DensityMat dim) :
     forgetRest dim rs (ρ + σ) = forgetRest dim rs ρ + forgetRest dim rs σ :=
@@ -135,14 +83,6 @@ theorem forgetRest_add (dim : Nat) (rs : List Nat) (ρ σ : DensityMat dim) :
 theorem forgetRest_zero (dim : Nat) (rs : List Nat) :
     forgetRest dim rs (0 : DensityMat dim) = 0 :=
   FormalRV.Framework.BaseCom.c_eval_zero _
-
-theorem forgetRest_of_support (dim : Nat) :
-    ∀ (rs : List Nat) (ρ : DensityMat dim), ρᴴ = ρ →
-      (∀ w ∈ rs, BaseUCom.proj w dim false * ρ = ρ) → forgetRest dim rs ρ = ρ
-  | [],     _, _,  _ => rfl
-  | w :: t, ρ, hρ, h => by
-      rw [forgetRest_cons, resetAt_of_support dim w ρ hρ (h w (by simp))]
-      exact forgetRest_of_support dim t ρ hρ (fun u hu => h u (by simp [hu]))
 
 theorem forgetRest_head_blind (dim w : Nat) (t : List Nat) (ρ : DensityMat dim) :
     forgetRest dim (w :: t) (pad_u dim w σx * ρ * pad_u dim w σx) = forgetRest dim (w :: t) ρ := by
@@ -175,6 +115,15 @@ theorem xConj_smul (dim w : Nat) (k : ℂ) (ρ : DensityMat dim) :
     xConj dim w (k • ρ) = k • xConj dim w ρ := by
   show pad_u dim w σx * (k • ρ) * pad_u dim w σx = k • (pad_u dim w σx * ρ * pad_u dim w σx)
   rw [Matrix.mul_smul, Matrix.smul_mul]
+
+/-- `xConj` on a pure density is the pure density of the flipped vector. -/
+theorem xConj_pureV (n w : Nat) (y : Matrix (Fin (2 ^ n)) (Fin 1) ℂ) :
+    xConj n w (y * yᴴ)
+      = (uc_eval (BaseUCom.X w : BaseUCom n) * y)
+        * (uc_eval (BaseUCom.X w : BaseUCom n) * y)ᴴ := by
+  show pad_u n w σx * (y * yᴴ) * pad_u n w σx = _
+  rw [uc_eval_X_eq, Matrix.conjTranspose_mul, pad_u_conjTranspose, σx_conjTranspose]
+  simp only [Matrix.mul_assoc]
 
 /-- ★★★★★ **A RESET ON ONE WIRE COMMUTES WITH A FLIP ON ANOTHER.**  The two Kraus pads of the reset
     sit at `v`; the flip sits at `w ≠ v`; `pad_u_disjoint_comm'` moves them past each other. -/
@@ -388,21 +337,6 @@ theorem satisfiesKetStab_of_two_branches (de : DefEnv) (fuel : Nat) (c : Ctx) (d
 ⚠⚠ Both are at `dim = 3` with a rest-set of **TWO** wires, so neither is the degenerate one-wire
 case `satisfiesKetStab_of_two_branches` already covered. -/
 
-theorem pure_diag_one (dim : Nat) (f : BasisFn) (hlt : funbool_to_nat dim f < 2 ^ dim) :
-    (f_to_vec dim f * (f_to_vec dim f)ᴴ)
-      ⟨funbool_to_nat dim f, hlt⟩ ⟨funbool_to_nat dim f, hlt⟩ = 1 := by
-  rw [Matrix.mul_apply, Fin.sum_univ_one, Matrix.conjTranspose_apply]
-  show basis_vector (2 ^ dim) (funbool_to_nat dim f) ⟨funbool_to_nat dim f, hlt⟩ 0
-      * star (basis_vector (2 ^ dim) (funbool_to_nat dim f) ⟨funbool_to_nat dim f, hlt⟩ 0) = 1
-  simp [basis_vector_apply]
-
-theorem pure_ne_zero (dim : Nat) (f : BasisFn) : f_to_vec dim f * (f_to_vec dim f)ᴴ ≠ 0 := by
-  intro h
-  have hlt : funbool_to_nat dim f < 2 ^ dim := funbool_to_nat_lt dim f
-  have h1 := pure_diag_one dim f hlt
-  rw [h] at h1
-  simp at h1
-
 /-- an `X` on a wire moves a computational-basis pure state to its neighbour. -/
 theorem xConj_pure (dim w : Nat) (hw : w < dim) (f : BasisFn) :
     xConj dim w (f_to_vec dim f * (f_to_vec dim f)ᴴ)
@@ -411,19 +345,6 @@ theorem xConj_pure (dim w : Nat) (hw : w < dim) (f : BasisFn) :
   rw [← pad_u_σx_on_f_to_vec dim w hw f, Matrix.conjTranspose_mul, pad_u_conjTranspose,
     σx_conjTranspose]
   simp only [Matrix.mul_assoc]
-
-theorem pure_flip_ne (dim w : Nat) (hw : w < dim) :
-    f_to_vec dim (update (fun _ => false) w true)
-        * (f_to_vec dim (update (fun _ => false) w true))ᴴ
-      ≠ f_to_vec dim (fun _ => false) * (f_to_vec dim (fun _ => false))ᴴ := by
-  intro h
-  have hw1 : update (fun _ => false) w true w = true := by simp [update]
-  have h2 : BaseUCom.proj w dim false
-      * (f_to_vec dim (update (fun _ => false) w true)
-          * (f_to_vec dim (update (fun _ => false) w true))ᴴ) = 0 := by
-    rw [← Matrix.mul_assoc, proj_false_on_f_to_vec dim w hw, hw1, if_pos rfl, Matrix.zero_mul]
-  rw [h, ← Matrix.mul_assoc, proj_false_on_f_to_vec dim w hw, if_neg (by simp)] at h2
-  exact pure_ne_zero dim (fun _ => false) h2
 
 /-! ### §3a THE PARSED KET both controls use: `{{ |0⟩_q[0] }}` at `dim = 3` — it NAMES wire `0`,
     so its rest-set is the TWO-wire band `[1,2]`. -/

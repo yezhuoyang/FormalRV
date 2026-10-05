@@ -142,24 +142,8 @@ theorem lkSeg_row_at_d2_of_run_bounded (C : BaseCom 10)
 
 /-! ## §5 ★★★★★★ THE TWO TARGETS ARE DIFFERENT — `outVec` DOES see bit 1 of `u`
 
-The `define` table, off the parse, so the `xorLow` recursion can be evaluated. -/
-
-theorem find_bit :
-    lkDefs.find? (fun p => p.1 == "bit")
-      = some ("bit", { params := ["e", "k"],
-                       body := ((SExpr.var "e").shr (SExpr.var "k")).mod (SExpr.lit 2) }) := rfl
-
-theorem find_xorLow :
-    lkDefs.find? (fun p => p.1 == "xorLow")
-      = some ("xorLow",
-          { params := ["k", "x", "y"],
-            body := SExpr.iteCmp CmpOp.eq (SExpr.var "k") (SExpr.lit 0) (SExpr.lit 0)
-              ((SExpr.app "xorLow"
-                  [(SExpr.var "k").sub (SExpr.lit 1), SExpr.var "x", SExpr.var "y"]).add
-                (((SExpr.lit 2).pow ((SExpr.var "k").sub (SExpr.lit 1))).mul
-                  ((SExpr.app "bit" [SExpr.var "x", (SExpr.var "k").sub (SExpr.lit 1)]).xor
-                    (SExpr.app "bit"
-                      [SExpr.var "y", (SExpr.var "k").sub (SExpr.lit 1)])))) }) := rfl
+The `define` table, off the parse (`find_bit`, `find_xorLow` in `Lookup/Proof.lean`), so the
+`xorLow` recursion can be evaluated. -/
 
 theorem four : (⌊((2 : ℂ) ^ (2:ℤ)).re⌋).toNat = 4 := by norm_num; rfl
 

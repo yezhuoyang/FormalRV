@@ -45,7 +45,7 @@ theorem lowering_exists (dim n k s anc rec : Nat) (hn : 2≤n) :
       (Circ.call "groverIterate" [.var "n",.var "s",.var "anc"] MapExpr.idM)) (k-0)).toBaseCom [] dim
       (groverEnv n k s anc rec) 0 = _
     rw [Nat.sub_zero]
-    exact Spec.lower_unrollAsc_eq hS k
+    exact FormalRV.QParamSpec.lower_unrollAsc_eq hS k
   have hh : (elabAt grGadgets [] 31 (groverEnv n k s anc rec)
       (Circ.forRange "i" (.lit 0) (.var "n") (Circ.H (.var "i")))).toBaseCom [] dim
       (groverEnv n k s anc rec) 0 = some (FormalRV.QParam.Ex1.hBandCom dim 0 n) := by

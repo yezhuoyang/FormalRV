@@ -174,18 +174,7 @@ theorem projAt_kill (dim q : Nat) (v b : Bool) (hb : b ≠ v) (ρ : DensityMat d
   rw [← Matrix.mul_assoc, BaseUCom.proj_mul_proj_ne q dim b v hb, Matrix.zero_mul,
     Matrix.zero_mul]
 
-/-- `X` swaps the two readings — both directions at once. -/
-theorem proj_X_swap (dim q : Nat) (v : Bool) :
-    proj q dim v * uc_eval (BaseUCom.X q : BaseUCom dim)
-      = uc_eval (BaseUCom.X q : BaseUCom dim) * proj q dim (!v) := by
-  rw [uc_eval_X']
-  show pad_u dim q (BaseUCom.bool_to_matrix v) * pad_u dim q σx
-      = pad_u dim q σx * pad_u dim q (BaseUCom.bool_to_matrix (!v))
-  rw [pad_u_mul_pad_u, pad_u_mul_pad_u]
-  congr 1
-  cases v
-  · exact σx_mul_proj1.symm
-  · exact σx_mul_proj0.symm
+-- `proj_X_swap` (`X` swaps the two readings) lives in `Core/UComUnitary.lean`.
 
 /-- ★ The two instances, with `!v` already reduced — `rw` will not see through `!true`. -/
 theorem proj_true_X (dim q : Nat) :
@@ -1248,7 +1237,7 @@ end FormalRV.Examples.MeasAdder.Ancilla
 #verify_clean FormalRV.Examples.MeasAdder.Ancilla.ez_mzInto
 #verify_clean FormalRV.Examples.MeasAdder.Ancilla.projAt_conj_proj
 #verify_clean FormalRV.Examples.MeasAdder.Ancilla.projAt_kill
-#verify_clean FormalRV.Examples.MeasAdder.Ancilla.proj_X_swap
+#verify_clean FormalRV.Framework.proj_X_swap
 -- ★★★★★★ the two-wire release: the carry is cleared, and it needs the record contract
 #verify_clean FormalRV.Examples.MeasAdder.Ancilla.zeroAt_release_into
 -- ★ the FORWARD sweep at a foreign wire — new, and the price of the record

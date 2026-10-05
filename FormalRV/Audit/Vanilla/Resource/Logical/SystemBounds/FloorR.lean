@@ -430,10 +430,6 @@ private theorem costAddEmpty (c : Cost) : c + ({} : Cost) = c := by
 private theorem costScaleZero (c : Cost) : Cost.scale 0 c = ({} : Cost) := by
   refine costExtR ?_ ?_ ?_ ?_ ?_ <;> simp [Cost.scale]
 
-private theorem costScaleSucc (n : Nat) (c : Cost) :
-    Cost.scale (n + 1) c = Cost.scale n c + c := by
-  refine costExtR ?_ ?_ ?_ ?_ ?_ <;> simp [Cost.scale, Nat.succ_mul]
-
 /-- Two accumulating folds over the same list stay ordered when the summands are ordered AT THE
     LIST'S OWN MEMBERS.  (`CostBounds.foldl_add_le` asks for all `k : ℕ`.) -/
 theorem foldl_add_le_mem (f g : Nat → Cost) :
@@ -466,7 +462,7 @@ theorem scale_le_foldl_add_mem (f : Nat → Cost) (c : Cost) :
       intro hmem seed
       simp only [List.foldl_cons, List.length_cons]
       refine Cost.le_trans ?_ (ih (fun j hj => hmem j (List.mem_cons_of_mem _ hj)) (seed + f k))
-      rw [costScaleSucc]
+      rw [cost_scale_succ]
       have hk := hmem k (List.mem_cons_self)
       revert hk
       generalize Cost.scale ks.length c = S

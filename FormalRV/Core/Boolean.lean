@@ -32,4 +32,13 @@ theorem majority_eq_cuccaro_form (a b c : Bool) :
     majority a b c = (xor c ((xor a c) && (xor b c))) := by
   cases a <;> cases b <;> cases c <;> decide
 
+/-- Adding one flips the parity bit. -/
+theorem parity_succ (k : Nat) : decide ((k + 1) % 2 = 1) = ! decide (k % 2 = 1) := by
+  have hk : k % 2 = 0 ∨ k % 2 = 1 := by omega
+  rcases hk with hk | hk
+  · have h1 : (k + 1) % 2 = 1 := by omega
+    simp [h1, hk]
+  · have h1 : (k + 1) % 2 = 0 := by omega
+    simp [h1, hk]
+
 end FormalRV.Framework.Boolean

@@ -90,7 +90,7 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.Shor.ProgramAdapters.CircTwoRailBridge (pureOf c_eval_embedU_pureOf)
 open FormalRV.BQAlgo
 open FormalRV.QParam (elabAt)
-open FormalRV.Examples.Grover.Spec (groverGenv andChain_defines lower_unrollAsc_eq)
+open FormalRV.Examples.Grover.Spec (groverGenv andChain_defines)
 open Matrix
 
 set_option autoImplicit false

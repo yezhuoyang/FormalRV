@@ -492,6 +492,58 @@ theorem proj_false_on_f_to_vec (dim n : Nat) (h : n < dim) (f : Nat → Bool) :
   show pad_u dim n proj0 * f_to_vec dim f = _
   exact pad_u_proj0_on_f_to_vec dim n h f
 
+/-- `proj w false` fixes a sum of basis vectors all of which are `false` at `w`. -/
+theorem proj_false_on_denote_sum (dim w : Nat) (hw : w < dim) :
+    ∀ (L : List (ℂ × (Nat → Bool))), (∀ p ∈ L, p.2 w = false) →
+      BaseUCom.proj w dim false * ((L.map (fun p => p.1 • f_to_vec dim p.2)).sum)
+        = (L.map (fun p => p.1 • f_to_vec dim p.2)).sum
+  | [],     _ => by rw [List.map_nil, List.sum_nil, Matrix.mul_zero]
+  | p :: t, h => by
+      have hp : BaseUCom.proj w dim false * f_to_vec dim p.2 = f_to_vec dim p.2 := by
+        rw [proj_false_on_f_to_vec dim w hw, h p (by simp)]
+        simp
+      rw [List.map_cons, List.sum_cons, Matrix.mul_add, Matrix.mul_smul, hp,
+        proj_false_on_denote_sum dim w hw t (fun q hq => h q (List.mem_cons_of_mem _ hq))]
+
+/-- The indexed form of `proj_false_on_denote_sum`. -/
+theorem proj_false_map (n w : Nat) (hw : w < n) (a : Nat → ℂ) (F : Nat → Nat → Bool) :
+    ∀ (l : List Nat), (∀ j ∈ l, F j w = false) →
+      BaseUCom.proj w n false * ((l.map (fun j => a j • f_to_vec n (F j))).sum)
+        = (l.map (fun j => a j • f_to_vec n (F j))).sum
+  | [],     _ => by simp
+  | j :: t, h => by
+      simp only [List.map_cons, List.sum_cons, Matrix.mul_add, Matrix.mul_smul]
+      rw [proj_false_on_f_to_vec n w hw (F j), h j (by simp),
+        proj_false_map n w hw a F t (fun i hi => h i (by simp [hi]))]
+      simp
+
+open Matrix in
+/-- The diagonal entry of `|f⟩⟨f|` at `f`'s own index is `1`. -/
+theorem pure_diag_one (dim : Nat) (f : Nat → Bool) (hlt : funbool_to_nat dim f < 2 ^ dim) :
+    (f_to_vec dim f * (f_to_vec dim f)ᴴ)
+      ⟨funbool_to_nat dim f, hlt⟩ ⟨funbool_to_nat dim f, hlt⟩ = 1 := by
+  rw [Matrix.mul_apply, Fin.sum_univ_one, Matrix.conjTranspose_apply]
+  show basis_vector (2 ^ dim) (funbool_to_nat dim f) ⟨funbool_to_nat dim f, hlt⟩ 0
+      * star (basis_vector (2 ^ dim) (funbool_to_nat dim f) ⟨funbool_to_nat dim f, hlt⟩ 0) = 1
+  simp [basis_vector_apply]
+
+open Matrix in
+/-- Flipping one wire of the all-zero basis state changes its density. -/
+theorem pure_flip_ne (dim w : Nat) (hw : w < dim) :
+    f_to_vec dim (update (fun _ => false) w true)
+        * (f_to_vec dim (update (fun _ => false) w true))ᴴ
+      ≠ f_to_vec dim (fun _ => false) * (f_to_vec dim (fun _ => false))ᴴ := by
+  intro h
+  have hw1 : update (fun _ => false) w true w = true := by simp [update]
+  have h2 : BaseUCom.proj w dim false
+      * (f_to_vec dim (update (fun _ => false) w true)
+          * (f_to_vec dim (update (fun _ => false) w true))ᴴ) = 0 := by
+    rw [← Matrix.mul_assoc, proj_false_on_f_to_vec dim w hw, hw1, if_pos rfl, Matrix.zero_mul]
+  rw [h, ← Matrix.mul_assoc, proj_false_on_f_to_vec dim w hw, if_neg (by simp)] at h2
+  have h1 := pure_diag_one dim (fun _ => false) (funbool_to_nat_lt dim _)
+  rw [h2] at h1
+  simp at h1
+
 open BaseUCom in
 /-- `proj q dim true` annihilates `f_to_vec dim f` when `f q = false`,
     otherwise leaves it unchanged. -/

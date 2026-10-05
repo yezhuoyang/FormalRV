@@ -55,8 +55,9 @@ open FormalRV.Shor.MeasuredANDUncompute (f_to_vec_CZ)
 open FormalRV.SQIRPort (matrix_eq_of_f_to_vec_action f_to_vec_congr)
 open Matrix
 
-/-! ## §0 THE FOUR HELPERS SHARED WITH `SegCohD2Run` — inlined so this file's import closure is
-just `LookupD1` plus `Core`, and does NOT drag in the `d = 2` lane. -/
+/-! ## §0 THE HELPERS SHARED WITH `SegCohD2Run` — inlined so this file's import closure is
+just `LookupD1` plus `Core`, and does NOT drag in the `d = 2` lane.  (`bindPure` and
+`toVec_sumBasis` live in `QParamSpec/QParamMeaning.lean`.) -/
 
 /-- `√2/2`, exactly as `f_to_vec_H_uc_eval` produces it. -/
 noncomputable def hh : ℂ := (Real.sqrt 2 : ℂ) / 2
@@ -72,36 +73,6 @@ theorem hh_sq : hh * hh = (2 : ℂ)⁻¹ := by
 theorem hh_star : (starRingEnd ℂ) hh = hh := by
   show (starRingEnd ℂ) ((Real.sqrt 2 : ℂ) / 2) = _
   rw [map_div₀, Complex.conj_ofReal, map_ofNat]
-  rfl
-
-theorem flatMap_singleton {α β : Type} (f : α → β) :
-    ∀ (l : List α), l.flatMap (fun a => [f a]) = l.map f
-  | []     => rfl
-  | a :: t => by rw [List.flatMap_cons, flatMap_singleton f t]; rfl
-
-theorem bindPure {α β : Type} (f : α → β) (l : List α) :
-    (l >>= fun a => pure (f a)) = l.map f := flatMap_singleton f l
-
-/-- ★★★★★ **THE `toVec` NORMAL FORM OF A `Σ k . α(k) · basisWriter`.** -/
-theorem toVec_sumBasis (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
-    (nm : String) (bd : SExpr) (anm : String) (ie : SExpr) (W : Writer)
-    (hW : isBasisWriter W = true) (n : Nat) (hn : toN (SExpr.evalF de fuel c bd) = n) :
-    Ket.toVec de fuel c dim (.sum nm bd (.smul (SExpr.amp anm ie) (.w W)))
-      = ((List.range n).map (fun j =>
-          (SExpr.evalF de fuel (c.withVar nm ((j : Nat) : ℂ)) (SExpr.amp anm ie) * 1)
-            • f_to_vec dim
-                (basisOf de fuel (c.withVar nm ((j : Nat) : ℂ)) W (fun _ => false)))).sum := by
-  have hsing : ∀ (c' : Ctx) (f : BasisFn),
-      Writer.denote de fuel c' W f = [((1 : ℂ), basisOf de fuel c' W f)] :=
-    fun c' f => denote_singleton_of_isBasis de fuel c' W hW f
-  have hd : Ket.denote de fuel c (.sum nm bd (.smul (SExpr.amp anm ie) (.w W))) (fun _ => false)
-      = (List.range n).map (fun j =>
-          (SExpr.evalF de fuel (c.withVar nm ((j : Nat) : ℂ)) (SExpr.amp anm ie) * 1,
-           basisOf de fuel (c.withVar nm ((j : Nat) : ℂ)) W (fun _ => false))) := by
-    simp only [Ket.denote, hsing, hn, List.map_cons, List.map_nil, flatMap_singleton,
-      bindPure, List.map_map, Function.comp_def]
-  show ((Ket.denote de fuel c _ (fun _ => false)).map (fun p => p.1 • f_to_vec dim p.2)).sum = _
-  rw [hd, List.map_map]
   rfl
 
 /-! ## §A THE NET DATA UNITARY — `t1 ^= ct∧ad`, `t2 ^= ct∧¬ad`
@@ -420,26 +391,6 @@ theorem pushComm (n : Nat) {A M : Square n} {v : Matrix (Fin (2 ^ n)) (Fin 1) �
     (h : A * M = M * A) : A * (M * v) = M * (A * v) := by
   rw [← Matrix.mul_assoc, h, Matrix.mul_assoc]
 
-theorem suppPush (n w : Nat) (M : Square n) (v : Matrix (Fin (2 ^ n)) (Fin 1) ℂ)
-    (hc : BaseUCom.proj w n false * M = M * BaseUCom.proj w n false)
-    (hv : BaseUCom.proj w n false * v = v) :
-    BaseUCom.proj w n false * (M * v) = M * v := by
-  rw [← Matrix.mul_assoc, hc, Matrix.mul_assoc, hv]
-
-theorem PR_X (n w w' : Nat) (h : w ≠ w') :
-    BaseUCom.proj w n false * uc_eval (BaseUCom.X w' : BaseUCom n)
-      = uc_eval (BaseUCom.X w' : BaseUCom n) * BaseUCom.proj w n false := by
-  rw [uc_eval_X_eq, proj_eq_pad]
-  exact pad_u_disjoint_comm' n w w' _ σx h
-
-theorem xConj_pureV (n w : Nat) (y : Matrix (Fin (2 ^ n)) (Fin 1) ℂ) :
-    xConj n w (y * yᴴ)
-      = (uc_eval (BaseUCom.X w : BaseUCom n) * y)
-        * (uc_eval (BaseUCom.X w : BaseUCom n) * y)ᴴ := by
-  rw [uc_eval_X_eq,
-    outerOfMul n _ (by rw [pad_u_conjTranspose, σx_conjTranspose]) y]
-  rfl
-
 /-! ## §G THE BLOCK, AS A `BaseCom` -/
 
 noncomputable def bodyCom (n an ct ad : Nat) : BaseCom n :=
@@ -754,17 +705,6 @@ theorem outVecL_is_wD (jy : Nat) (hjy : jy < 4) (g : ℕ → ℂ) :
   exact congrArg _ (f_to_vec_congr 6 _ _ (fun i _ => basis_relL jy hjy g j hj2 i))
 
 /-! ### the support facts `lkup_run` needs -/
-
-theorem proj_false_map (n w : Nat) (hw : w < n) (a : Nat → ℂ) (F : Nat → BasisFn) :
-    ∀ (l : List Nat), (∀ j ∈ l, F j w = false) →
-      BaseUCom.proj w n false * ((l.map (fun j => a j • f_to_vec n (F j))).sum)
-        = (l.map (fun j => a j • f_to_vec n (F j))).sum
-  | [],     _ => by simp
-  | j :: t, h => by
-      simp only [List.map_cons, List.sum_cons, Matrix.mul_add, Matrix.mul_smul]
-      rw [proj_false_on_f_to_vec n w hw (F j), h j (by simp),
-        proj_false_map n w hw a F t (fun i hi => h i (by simp [hi]))]
-      simp
 
 theorem preAtL_false (jy : Nat) (g : ℕ → ℂ) (j w : Nat)
     (h0 : w ≠ 0) (h2 : w ≠ 2) (h3 : w ≠ 3) :

@@ -140,7 +140,7 @@ theorem loaded_write_target (we wm n es ss rb tOff : Nat) (T : Nat → Nat)
       exact hdisj i hi (by omega))
   have hr : decodeReg (fun i ↦ rb + i) n (writeBits (strideWires rb 1 n) x bg) =
       x % 2 ^ n := by
-    apply BabbushQROM.decodeReg_eq_mod_of_testBit
+    apply FormalRV.BQAlgo.decodeReg_eq_mod_of_testBit
     intro i hi
     simpa only [Nat.one_mul] using writeBits_stride_at rb 1 x (by omega) n bg i hi
   funext q

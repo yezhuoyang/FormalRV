@@ -64,8 +64,7 @@ Flat files, by family:
 ## Build state and legacy
 
 - Not in any build target: `Hoare/KrausCommutation.lean` (imported by off-target `Compile` and
-  `QParamSpecSys` modules), `Hoare/RecordCollection.lean` (no importers) and
-  `Basis/PopcountCostBasis.lean`.
+  `QParamSpecSys` modules) and `Hoare/RecordCollection.lean` (no importers).
 - `FormalRV/QParamSpec.lean` and a few modules here import Examples, Audit or Arithmetic modules; the
   code map lists this as a layering defect, not dead code.
 

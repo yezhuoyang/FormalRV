@@ -90,8 +90,6 @@ theorem valN_modSub (de : DefEnv) (fuel : Nat) (c : Ctx) (a b m : SExpr) (x y M 
 
 /-! ### Register algebra -/
 
-theorem getRegN_lt (z b n : Nat) : getRegN z b n < 2 ^ n := Nat.mod_lt _ (Nat.two_pow_pos n)
-
 theorem xorRegN_ones (z b n : Nat) :
     xorRegN z b n (2 ^ n - 1) = setRegN z b n (2 ^ n - 1 - getRegN z b n) := by
   unfold xorRegN; rw [xor_ones n _ (getRegN_lt z b n)]

@@ -530,16 +530,6 @@ theorem layerWidthsOf_ripple (bound : Nat) (sups : List (Bool × List Nat))
 
 /-! ## §D. ★★★★ THE CIRCUIT-LEVEL READ-OFF -/
 
-theorem foldl_max_replicate_one : ∀ (m acc : Nat), acc ≤ 1 →
-    (List.replicate m 1).foldl max acc ≤ 1 := by
-  intro m
-  induction m with
-  | zero => intro acc h; exact h
-  | succ j ih =>
-      intro acc h
-      rw [List.replicate_succ, List.foldl_cons]
-      exact ih _ (Nat.max_le.mpr ⟨h, Nat.le_refl 1⟩)
-
 /-- ★★★★ **RIPPLE ⇒ FULLY SERIAL, AT THE CIRCUIT LEVEL.**
 
     ⚠ REDUNDANCY NOTE (mine, not the submission's): the FIRST conjunct duplicates
@@ -557,7 +547,7 @@ theorem depth_and_width_of_ripple (env : VarEnv) (aenv : ArrEnv) (c : Circ)
   · show (layerWidths env aenv c).length = _
     rw [h, List.length_replicate]
   · show (layerWidths env aenv c).foldl max 0 ≤ 1
-    rw [h]; exact foldl_max_replicate_one _ 0 (Nat.zero_le 1)
+    rw [h]; exact FormalRV.Core.foldl_max_replicate_one _ 0 (Nat.zero_le 1)
 
 /-! ### §D′. TWO COMPILED CONTROLS ON THE RULE ITSELF -/
 

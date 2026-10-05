@@ -522,79 +522,10 @@ theorem σx_proj1_σx : σx * BaseUCom.bool_to_matrix true * σx
   ext i j; fin_cases i <;> fin_cases j <;>
     simp [σx, proj0, proj1, Matrix.mul_apply, Fin.sum_univ_two]
 
-theorem proj0_σx_eq : BaseUCom.bool_to_matrix false * σx = σx * BaseUCom.bool_to_matrix true := by
-  show proj0 * σx = σx * proj1
-  ext i j; fin_cases i <;> fin_cases j <;>
-    simp [σx, proj0, proj1, Matrix.mul_apply, Fin.sum_univ_two]
-
 theorem σx_proj0_eq : σx * BaseUCom.bool_to_matrix false = BaseUCom.bool_to_matrix true * σx := by
   show σx * proj0 = proj1 * σx
   ext i j; fin_cases i <;> fin_cases j <;>
     simp [σx, proj0, proj1, Matrix.mul_apply, Fin.sum_univ_two]
-
-theorem proj_eq_pad (dim w : Nat) (b : Bool) :
-    BaseUCom.proj w dim b = pad_u dim w (BaseUCom.bool_to_matrix b) := rfl
-
-/-- ★★★★ **THE RESET CELL, AS TWO KRAUS PADS.** -/
-theorem c_eval_resetAt (dim w : Nat) (ρ : DensityMat dim) :
-    c_eval (resetAt dim w) ρ
-      = pad_u dim w (σx * BaseUCom.bool_to_matrix true) * ρ
-          * pad_u dim w (BaseUCom.bool_to_matrix true * σx)
-        + pad_u dim w (BaseUCom.bool_to_matrix false) * ρ
-          * pad_u dim w (BaseUCom.bool_to_matrix false) := by
-  show c_eval (Com.embedU (BaseUCom.X w))
-        (BaseUCom.proj w dim true * ρ * (BaseUCom.proj w dim true)ᴴ)
-      + c_eval (Com.cskip : BaseCom dim)
-        (BaseUCom.proj w dim false * ρ * (BaseUCom.proj w dim false)ᴴ) = _
-  rw [FormalRV.Framework.BaseCom.c_eval_embedU, FormalRV.Framework.BaseCom.c_eval_skip,
-    FormalRV.Framework.BaseUCom.proj_conjTranspose, FormalRV.Framework.BaseUCom.proj_conjTranspose, uc_eval_X_eq, pad_u_conjTranspose, σx_conjTranspose]
-  rw [← pad_u_mul_pad_u dim w (BaseUCom.bool_to_matrix true) σx,
-    ← pad_u_mul_pad_u dim w σx (BaseUCom.bool_to_matrix true)]
-  simp only [proj_eq_pad, Matrix.mul_assoc]
-
-theorem pad_sandwich (dim w : Nat) (A B C D : Matrix (Fin 2) (Fin 2) ℂ) (ρ : DensityMat dim) :
-    pad_u dim w A * (pad_u dim w B * ρ * pad_u dim w C) * pad_u dim w D
-      = pad_u dim w (A * B) * ρ * pad_u dim w (C * D) := by
-  rw [← pad_u_mul_pad_u dim w B A, ← pad_u_mul_pad_u dim w D C]
-  simp only [Matrix.mul_assoc]
-
-/-- ★★★★★ **THE RESET CELL IS BLIND TO AN `X` ON ITS OWN WIRE.** -/
-theorem resetAt_blind_to_X (dim w : Nat) (ρ : DensityMat dim) :
-    c_eval (resetAt dim w) (pad_u dim w σx * ρ * pad_u dim w σx)
-      = c_eval (resetAt dim w) ρ := by
-  have hσ : σx * (BaseUCom.bool_to_matrix true * σx) = BaseUCom.bool_to_matrix false := by
-    rw [← Matrix.mul_assoc]; exact σx_proj1_σx
-  rw [c_eval_resetAt, c_eval_resetAt, pad_sandwich, pad_sandwich, σx_proj1_σx, hσ,
-    proj0_σx_eq, σx_proj0_eq, add_comm]
-
-/-- ★★★★★ **A WIRE ALREADY AT `|0⟩` IS UNTOUCHED BY ITS RESET.** -/
-theorem resetAt_of_support (dim w : Nat) (ρ : DensityMat dim) (hρ : ρᴴ = ρ)
-    (h : BaseUCom.proj w dim false * ρ = ρ) :
-    c_eval (resetAt dim w) ρ = ρ := by
-  have h1 : BaseUCom.proj w dim true * ρ = 0 := by
-    conv_lhs => rw [← h]
-    rw [proj_eq_pad, proj_eq_pad, ← Matrix.mul_assoc, pad_u_mul_pad_u]
-    show pad_u dim w (proj1 * proj0) * ρ = 0
-    rw [proj1_mul_proj0, pad_u_zero, Matrix.zero_mul]
-  rw [c_eval_resetAt]
-  have e1 : pad_u dim w (σx * BaseUCom.bool_to_matrix true) * ρ = 0 := by
-    rw [← pad_u_mul_pad_u dim w (BaseUCom.bool_to_matrix true) σx, Matrix.mul_assoc]
-    rw [show pad_u dim w (BaseUCom.bool_to_matrix true) = BaseUCom.proj w dim true from rfl, h1,
-      Matrix.mul_zero]
-  rw [e1, Matrix.zero_mul, zero_add]
-  show BaseUCom.proj w dim false * ρ * BaseUCom.proj w dim false = ρ
-  have hs := stabilises_of_support (BaseUCom.proj w dim false) ρ
-    (FormalRV.Framework.BaseUCom.proj_conjTranspose w dim false) hρ h
-  rwa [FormalRV.Framework.BaseUCom.proj_conjTranspose] at hs
-
-/-- ★★★★★ **A STATE ALREADY `|0⟩` ON EVERY FORGOTTEN WIRE IS A FIXED POINT.** -/
-theorem forgetRest_of_support (dim : Nat) :
-    ∀ (rs : List Nat) (ρ : DensityMat dim), ρᴴ = ρ →
-      (∀ w ∈ rs, BaseUCom.proj w dim false * ρ = ρ) → forgetRest dim rs ρ = ρ
-  | [],     _, _,  _ => rfl
-  | w :: t, ρ, hρ, h => by
-      rw [forgetRest_cons, resetAt_of_support dim w ρ hρ (h w (by simp))]
-      exact forgetRest_of_support dim t ρ hρ (fun u hu => h u (by simp [hu]))
 
 /-- ★★★★ **AN `X` ON A WIRE, ON A PURE BASIS DENSITY.** -/
 theorem pure_flip (dim w : Nat) (hw : w < dim) (f : BasisFn) :
@@ -683,34 +614,6 @@ theorem satisfiesKetStab_of_two_branches (de : DefEnv) (fuel : Nat) (c : Ctx) (d
   exact (FormalRV.Framework.BaseCom.c_eval_add _ _ _).symm
 
 /-! ### §I-e ⚠⚠ THE TWO CONTROLS — the arm must CHANGE something, and must still REFUSE something -/
-
-theorem pure_diag_one (dim : Nat) (f : BasisFn) (hlt : funbool_to_nat dim f < 2 ^ dim) :
-    (f_to_vec dim f * (f_to_vec dim f)ᴴ)
-      ⟨funbool_to_nat dim f, hlt⟩ ⟨funbool_to_nat dim f, hlt⟩ = 1 := by
-  rw [Matrix.mul_apply, Fin.sum_univ_one, Matrix.conjTranspose_apply]
-  show basis_vector (2 ^ dim) (funbool_to_nat dim f) ⟨funbool_to_nat dim f, hlt⟩ 0
-      * star (basis_vector (2 ^ dim) (funbool_to_nat dim f) ⟨funbool_to_nat dim f, hlt⟩ 0) = 1
-  simp [basis_vector_apply]
-
-theorem pure_ne_zero (dim : Nat) (f : BasisFn) : f_to_vec dim f * (f_to_vec dim f)ᴴ ≠ 0 := by
-  intro h
-  have hlt : funbool_to_nat dim f < 2 ^ dim := funbool_to_nat_lt dim f
-  have h1 := pure_diag_one dim f hlt
-  rw [h] at h1
-  simp at h1
-
-theorem pure_flip_ne (dim w : Nat) (hw : w < dim) :
-    f_to_vec dim (update (fun _ => false) w true)
-        * (f_to_vec dim (update (fun _ => false) w true))ᴴ
-      ≠ f_to_vec dim (fun _ => false) * (f_to_vec dim (fun _ => false))ᴴ := by
-  intro h
-  have hw1 : update (fun _ => false) w true w = true := by simp [update]
-  have h2 : BaseUCom.proj w dim false
-      * (f_to_vec dim (update (fun _ => false) w true)
-          * (f_to_vec dim (update (fun _ => false) w true))ᴴ) = 0 := by
-    rw [← Matrix.mul_assoc, proj_false_on_f_to_vec dim w hw, hw1, if_pos rfl, Matrix.zero_mul]
-  rw [h, ← Matrix.mul_assoc, proj_false_on_f_to_vec dim w hw, if_neg (by simp)] at h2
-  exact pure_ne_zero dim (fun _ => false) h2
 
 /-- ★★★★★★ **CONTROL 1 — THE FIX ACTUALLY CHANGES SOMETHING**, at a wire in the MIDDLE of the
     rest-set (`rs = [0,1,2]`, `w = 1`) — the case a head-only rule cannot reach. -/
@@ -832,22 +735,9 @@ theorem writeBits_of_not_mem (ws : List Nat) (v : Nat) (f : BasisFn) (w : Nat) (
 
 theorem setAt_self (g : BasisFn) (u : Nat) (b : Bool) : setAt g u b u = b := by simp [setAt]
 
-theorem setAt_ne (g : BasisFn) (u w : Nat) (b : Bool) (h : w ≠ u) : setAt g u b w = g w := by
-  simp [setAt, h]
-
-/-- ★★★★★★ **THE PROJECTOR FACT, ON A WHOLE `Ket.denote` LIST.**  Every leg of the parsed state
-    reads `|0⟩` on a wire no leg writes — which is exactly what `gp_runN` demands. -/
-theorem proj_false_on_denote_sum (dim w : Nat) (hw : w < dim) :
-    ∀ (L : List (ℂ × BasisFn)), (∀ p ∈ L, p.2 w = false) →
-      BaseUCom.proj w dim false * ((L.map (fun p => p.1 • f_to_vec dim p.2)).sum)
-        = (L.map (fun p => p.1 • f_to_vec dim p.2)).sum
-  | [],     _ => by rw [List.map_nil, List.sum_nil, Matrix.mul_zero]
-  | p :: t, h => by
-      have hp : BaseUCom.proj w dim false * f_to_vec dim p.2 = f_to_vec dim p.2 := by
-        rw [proj_false_on_f_to_vec dim w hw, h p (by simp)]
-        simp
-      rw [List.map_cons, List.sum_cons, Matrix.mul_add, Matrix.mul_smul, hp,
-        proj_false_on_denote_sum dim w hw t (fun q hq => h q (List.mem_cons_of_mem _ hq))]
+-- ★★★★★★ THE PROJECTOR FACT, ON A WHOLE `Ket.denote` LIST (`proj_false_on_denote_sum`, now in
+-- `Core/GateDecompositions.lean`): every leg of the parsed state reads `|0⟩` on a wire no leg
+-- writes — which is exactly what `gp_runN` demands.
 
 /-! ### §J-c THE ROW -/
 
@@ -1187,14 +1077,14 @@ end FormalRV.QParamSpec.StabArm
 #print axioms FormalRV.QParamSpec.QParamSpec.Meaning.forgetRest_nil
 #print axioms FormalRV.QParamSpec.QParamSpec.Meaning.forgetRest_cons
 #print axioms FormalRV.QParamSpec.StabArm.σx_proj1_σx
-#print axioms FormalRV.QParamSpec.StabArm.proj0_σx_eq
+#print axioms FormalRV.Framework.proj0_σx_eq
 #print axioms FormalRV.QParamSpec.StabArm.σx_proj0_eq
-#print axioms FormalRV.QParamSpec.StabArm.proj_eq_pad
-#print axioms FormalRV.QParamSpec.StabArm.c_eval_resetAt
-#print axioms FormalRV.QParamSpec.StabArm.pad_sandwich
-#print axioms FormalRV.QParamSpec.StabArm.resetAt_blind_to_X
-#print axioms FormalRV.QParamSpec.StabArm.resetAt_of_support
-#print axioms FormalRV.QParamSpec.StabArm.forgetRest_of_support
+#print axioms FormalRV.Framework.proj_eq_pad
+#print axioms FormalRV.QParamSpec.QParamSpec.Meaning.c_eval_resetAt
+#print axioms FormalRV.Framework.pad_sandwich
+#print axioms FormalRV.QParamSpec.QParamSpec.Meaning.resetAt_blind_to_X
+#print axioms FormalRV.QParamSpec.QParamSpec.Meaning.resetAt_of_support
+#print axioms FormalRV.QParamSpec.QParamSpec.Meaning.forgetRest_of_support
 #print axioms FormalRV.QParamSpec.StabArm.pure_flip
 #print axioms FormalRV.QParamSpec.StabArm.resetAt_comm_X
 #print axioms FormalRV.QParamSpec.StabArm.forgetRest_blind_mem
@@ -1202,9 +1092,9 @@ end FormalRV.QParamSpec.StabArm
 #print axioms FormalRV.QParamSpec.QParamSpec.Meaning.satisfiesKetStab_eq_full
 #print axioms FormalRV.QParamSpec.StabArm.underBinders_mono
 #print axioms FormalRV.QParamSpec.StabArm.satisfiesKetStab_of_two_branches
-#print axioms FormalRV.QParamSpec.StabArm.pure_diag_one
-#print axioms FormalRV.QParamSpec.StabArm.pure_ne_zero
-#print axioms FormalRV.QParamSpec.StabArm.pure_flip_ne
+#print axioms FormalRV.Framework.pure_diag_one
+#print axioms FormalRV.Shor.ProgramAdapters.CircPairRail.outerOf_self_ne_zero
+#print axioms FormalRV.Framework.pure_flip_ne
 #print axioms FormalRV.QParamSpec.StabArm.forgetRest_blind_to_an_unnamed_wire
 #print axioms FormalRV.QParamSpec.StabArm.forgetRest_sees_a_named_wire
 #print axioms FormalRV.QParamSpec.StabArm.gpW
@@ -1219,8 +1109,8 @@ end FormalRV.QParamSpec.StabArm
 #print axioms FormalRV.QParamSpec.StabArm.foldl_setAt_pairs
 #print axioms FormalRV.QParamSpec.StabArm.writeBits_of_not_mem
 #print axioms FormalRV.QParamSpec.StabArm.setAt_self
-#print axioms FormalRV.QParamSpec.StabArm.setAt_ne
-#print axioms FormalRV.QParamSpec.StabArm.proj_false_on_denote_sum
+#print axioms FormalRV.QParamSpec.QParamSpec.setAt_ne
+#print axioms FormalRV.Framework.proj_false_on_denote_sum
 #print axioms FormalRV.QParamSpec.StabArm.gpAmpCtx
 #print axioms FormalRV.QParamSpec.StabArm.gp_bandD
 #print axioms FormalRV.QParamSpec.StabArm.gp_bandA

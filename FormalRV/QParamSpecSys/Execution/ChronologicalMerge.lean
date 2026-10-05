@@ -10,16 +10,6 @@ set_option autoImplicit false
 def merge (env : String → Nat) (left right : List SysOp) : List SysOp :=
   List.merge left right (fun a b ↦ decide (a.startAt.toNs env ≤ b.startAt.toNs env))
 
-private theorem left_only (ops : List SysOp) : Weave ops [] ops := by
-  induction ops with
-  | nil => exact .nil
-  | cons op ops ih => exact .left op ih
-
-private theorem right_only (ops : List SysOp) : Weave [] ops ops := by
-  induction ops with
-  | nil => exact .nil
-  | cons op ops ih => exact .right op ih
-
 /-- The merge preserves every occurrence and each local schedule's instruction order. -/
 theorem weave (env : String → Nat) (left right : List SysOp) :
     Weave left right (merge env left right) := by

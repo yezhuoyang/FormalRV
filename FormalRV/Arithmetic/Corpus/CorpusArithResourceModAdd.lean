@@ -65,7 +65,7 @@ open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParam
-open FormalRV.QParamSpec.BasisCostAlgebra (popcN popcN_succ sum_bitmask cost_call_forRange_sum cost_call_forRange_const)
+open FormalRV.QParamSpec.BasisCostAlgebra (popcN popcN_succ popcN_eq_list_sum sum_bitmask cost_call_forRange_sum cost_call_forRange_const)
 
 /-! ## §0 THE FILE, AS A PARSE -/
 
@@ -84,15 +84,6 @@ declares `define popc(n, x) = Σ b < n . bit(x, b)` and `define bit(e, k) = (e >
 means unfolding TWO nested defines.  ★ Nothing new is proved here: the `Σ` walk is
 `QParamEval.evalF_sum_nat`, the summand is `QParamEval.evalF_bit_any`, and the `.app` step is
 `QParamEval.evalF_app_any`.  This section is only the composition, done once for both rows. -/
-
-/-- `popcN` (the rail's ℕ popcount, `Grover.lean:1925`) as a `List` sum — the shape
-    `evalF_sum_nat` hands back.  ⚠ An arithmetic identity, NOT a loop rule. -/
-theorem popcN_eq_list_sum (C : Nat) : ∀ n : Nat,
-    popcN C n = ((List.range n).map (fun j => if C.testBit j then 1 else 0)).sum := by
-  intro n
-  induction n with
-  | zero => simp [popcN]
-  | succ t ih => rw [popcN_succ, ih, List.range_succ]; simp
 
 theorem toN_natCast (m : Nat) : toN ((m : ℕ) : ℂ) = m := by simp [toN]
 

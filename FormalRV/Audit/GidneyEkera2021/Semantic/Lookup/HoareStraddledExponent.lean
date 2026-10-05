@@ -247,7 +247,7 @@ theorem second_pass_clears_S (N g gInv w nA nE m e x : Nat) (hN : 0 < N)
 
 open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.BasisRail (valN_var valN_mul valN_add valN_sub valN_pow valN_mod
-  valN_lit valN_sum foldl_range_add_eq_sum bit_value_gen valN_fdiv)
+  valN_lit valN_sum foldl_range_add_eq_sum bit_value_gen valN_fdiv valN_if_lt)
 
 def bitBody : SExpr := SExpr.mod (SExpr.shr (.var "e") (.var "k")) (.lit 2)
 
@@ -291,20 +291,6 @@ structure StraddleDefs (de : DefEnv) : Prop where
     some ("geFactor", { params := factorSParams, body := factorSBody })
   offset : de.find? (fun p => p.1 == "ehOffsetExp") =
     some ("ehOffsetExp", { params := ["N", "m"], body := offsetBody })
-
-private theorem valN_if_lt (de : DefEnv) (fuel : Nat) (c : Ctx) (l r a b : SExpr) (x y n : Nat)
-    (hl : SExpr.evalF de fuel c l = (x : ℂ)) (hr : SExpr.evalF de fuel c r = (y : ℂ))
-    (ha : x < y → SExpr.evalF de fuel c a = (n : ℂ))
-    (hb : ¬ x < y → SExpr.evalF de fuel c b = (n : ℂ)) :
-    SExpr.evalF de fuel c (.iteCmp .lt l r a b) = (n : ℂ) := by
-  conv_lhs => rw [SExpr.evalF]
-  rw [hl, hr]
-  have hc : cmpHolds .lt (x : ℂ) (y : ℂ) = decide (x < y) := by
-    simp [cmpHolds]
-  rw [hc]
-  by_cases h : x < y
-  · rw [if_pos (by simp [h])]; exact ha h
-  · rw [if_neg (by simp [h])]; exact hb h
 
 theorem e1_value (de : DefEnv) (hd : StraddleDefs de) (F : Nat) (c : Ctx) (args : List SExpr)
     (w nA m e : Nat)

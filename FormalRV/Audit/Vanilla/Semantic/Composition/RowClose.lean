@@ -633,7 +633,7 @@ theorem recordBandAt_lowers_eq {dim : Nat} (genv : GadgetEnv) (aenv : ArrEnv)
             (recCell dim (off + (qE.eval (("i", 0 + k) :: env) aenv + (0 + k)))
               (cE.eval (("i", 0 + k) :: env) aenv + (0 + k)))) Com.cskip) := by
   rw [FormalRV.QParam.elab_forRange]
-  exact FormalRV.Examples.Grover.Spec.lower_unrollAsc_eq (fun k => by
+  exact FormalRV.QParamSpec.lower_unrollAsc_eq (fun k => by
     rw [Circ.mzInto, FormalRV.QParam.elab_seq, FormalRV.QParam.elab_measure,
       FormalRV.QParam.elab_cif, FormalRV.QParam.elab_X]
     rfl) _
@@ -701,7 +701,7 @@ theorem mpLoop_is_recLoop (dim m bits N aa ainv rec F : Nat) (venv : VarEnv) :
       `Com.meas (r.eval) (Com.embedU (BaseUCom.X (off + q.eval))) Com.cskip`; the `.seq` arm joins
       them with `Com.useq`.  That is `recCell dim (off + q.eval) (r.eval)` (GroverRead.lean:72)
       DEFINITIONALLY.
-   4. `FormalRV.Examples.Grover.Spec.lower_unrollAsc_eq` (Grover.lean:1323) lifts the per-trip equation to the fold.  It
+   4. `FormalRV.QParamSpec.lower_unrollAsc_eq` (Grover.lean:1323) lifts the per-trip equation to the fold.  It
       demands `∀ k`, not `∀ k < n` — legitimate here because `mzInto` lowers unconditionally.
       The bounded `toBaseCom_unrollAsc_bounded` (RowClose.lean:611) is needed only where
       `Com.control?` can refuse, i.e. on the modmult loop, not on the readout.

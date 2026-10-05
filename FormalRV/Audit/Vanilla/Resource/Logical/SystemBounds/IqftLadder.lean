@@ -153,12 +153,6 @@ private theorem costExpr_eval_add (a b : CostExpr) (env : VarEnv) (aenv : ArrEnv
 private theorem costExpr_eval_lit (c : Cost) (env : VarEnv) (aenv : ArrEnv) :
     (CostExpr.lit c).eval env aenv = c := rfl
 
-/-- `Cost.scale` peels one repetition.  Stated because a row of the ladder whose indices are all
-    `≥ 2` is a constant-body fold, and `Cost.scale` is how `evalCeil` prices such a fold. -/
-private theorem cost_scale_succ (n : Nat) (c : Cost) :
-    Cost.scale (n + 1) c = Cost.scale n c + c := by
-  refine costEq_of_fields ?_ ?_ ?_ ?_ ?_ <;> simp [Nat.add_mul] <;> omega
-
 /-- A left fold of `Cost.add` over `List.range n` whose body is CONSTANT on the range is
     `Cost.scale n` of that constant.  This is the row lemma: in `Σ s<i crzCost (i−s)` every term
     with `s < i − 1` has index `≥ 2`, and `crzCost` is constant there. -/
@@ -206,8 +200,8 @@ ladder. -/
 /-- `CZ` — the only all-Clifford arm.  (Unreachable from the ladder: `s < i ⇒ i − s ≥ 1`.) -/
 theorem crzCost_zero : crzCost 0 = { cliff := 3 } := rfl
 
-/-- `CS`: two `T`s (`rzCost 2` twice) and two Cliffords — the `t` diagonal of the ladder. -/
-theorem crzCost_one : crzCost 1 = { t := 2, cliff := 2 } := rfl
+-- `CS` (`crzCost_one`, now in `QParam/GateLang.lean`): two `T`s and two Cliffords — the `t`
+-- diagonal of the ladder.
 
 /-- Every index `≥ 2`: two synthesised rotations and two Cliffords — the `rot` bulk. -/
 theorem crzCost_two_add (k : Nat) : crzCost (k + 2) = { cliff := 2, rot := 2 } := rfl

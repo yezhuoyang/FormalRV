@@ -87,7 +87,7 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.Shor.ProgramAdapters.CircTwoRailBridge (pureOf c_eval_embedU_pureOf)
 open FormalRV.BQAlgo
 open FormalRV.QParam (elabAt comUnitary_useq)
-open FormalRV.Examples.Grover.Spec (groverGenv andChain_defines mcz_defines lower_unrollAsc_eq)
+open FormalRV.Examples.Grover.Spec (groverGenv andChain_defines mcz_defines)
 open FormalRV.Examples.Grover.Spec.L1
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf superOf)
 open FormalRV.QParam.Ex1 (bandMat bandAssign uniformBand zeroKet)

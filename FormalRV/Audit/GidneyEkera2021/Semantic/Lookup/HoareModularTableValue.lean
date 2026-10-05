@@ -90,21 +90,6 @@ theorem rev_valueD (de : DefEnv) (hd : OldFactorDefs de) (F : Nat) (c : Ctx) (Z 
               (valN_lit _ _ _ _) (by omega))]
   rw [revN, ge_revBitsN_foldl]
 
-private theorem valN_if_lt (de : DefEnv) (fuel : Nat) (c : Ctx)
-    (l r a b : SExpr) (x y n : Nat)
-    (hl : SExpr.evalF de fuel c l = (x : ℂ)) (hr : SExpr.evalF de fuel c r = (y : ℂ))
-    (ha : x < y → SExpr.evalF de fuel c a = (n : ℂ))
-    (hb : ¬ x < y → SExpr.evalF de fuel c b = (n : ℂ)) :
-    SExpr.evalF de fuel c (.iteCmp .lt l r a b) = (n : ℂ) := by
-  conv_lhs => rw [SExpr.evalF]
-  rw [hl, hr]
-  have hc : cmpHolds .lt (x : ℂ) (y : ℂ) = decide (x < y) := by
-    simp [cmpHolds]
-  rw [hc]
-  by_cases h : x < y
-  · rw [if_pos (by simp [h])]; exact ha h
-  · rw [if_neg (by simp [h])]; exact hb h
-
 /-- The exponent-register split never cuts a window under the parsed divisibility guard. -/
 theorem aligned_window_end (w nA m : Nat) (hw : 0 < w) (halign : nA % w = 0)
     (hm : m * w < nA) : (m + 1) * w ≤ nA := by

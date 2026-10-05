@@ -305,24 +305,8 @@ theorem lkup_inVec_separates (g : ℕ → ℂ) (hg : g 0 ≠ 0) : inVecL 0 g ≠
 theorem lkup_inVec_separates_witness : inVecL 0 (fun _ => 1) ≠ inVecL 1 (fun _ => 1) :=
   lkup_inVec_separates _ one_ne_zero
 
-/-! ## §8 ★ THE `define` TABLE, OFF THE PARSE — so `xorLow` can be evaluated in the TARGET -/
-
-theorem find_bit :
-    lkDefs.find? (fun p => p.1 == "bit")
-      = some ("bit", { params := ["e", "k"],
-                       body := ((SExpr.var "e").shr (SExpr.var "k")).mod (SExpr.lit 2) }) := rfl
-
-theorem find_xorLow :
-    lkDefs.find? (fun p => p.1 == "xorLow")
-      = some ("xorLow",
-          { params := ["k", "x", "y"],
-            body := SExpr.iteCmp CmpOp.eq (SExpr.var "k") (SExpr.lit 0) (SExpr.lit 0)
-              ((SExpr.app "xorLow"
-                  [(SExpr.var "k").sub (SExpr.lit 1), SExpr.var "x", SExpr.var "y"]).add
-                (((SExpr.lit 2).pow ((SExpr.var "k").sub (SExpr.lit 1))).mul
-                  ((SExpr.app "bit" [SExpr.var "x", (SExpr.var "k").sub (SExpr.lit 1)]).xor
-                    (SExpr.app "bit"
-                      [SExpr.var "y", (SExpr.var "k").sub (SExpr.lit 1)])))) }) := rfl
+/-! ## §8 ★ THE `define` TABLE, OFF THE PARSE — so `xorLow` can be evaluated in the TARGET:
+`find_bit` and `find_xorLow` live beside `lkDefs_names` in `Lookup/Proof.lean`. -/
 
 /-! ⚠ **A CROSS-CHECK THAT DOES NOT COMPILE, AND WHY** — the analogue of `SegCohD2.outVec_u0_entry`
 for THIS block (`outVecL 0 g ⟨10,_⟩ 0 = g 0`, i.e. the target's `k = 0` amplitude sitting on

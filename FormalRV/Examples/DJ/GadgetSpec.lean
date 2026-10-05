@@ -2332,19 +2332,8 @@ theorem recBand_minusAt (dim c rec : Nat) : ∀ n, n ≤ rec →
 
 /-! ## §6. The syntactic bridge: what the elaborated program lowers TO -/
 
-/-- The EQUATIONAL companion of `FormalRV.QParamSpec.lower_unrollAsc` — it names the term. -/
-theorem lower_unrollAsc_eq {dim : Nat} {aenv : ArrEnv} {g : Nat → Circ} {cell : Nat → BaseCom dim}
-    {env : VarEnv} {off : Nat}
-    (hg : ∀ k, (g k).toBaseCom aenv dim env off = some (cell k)) :
-    ∀ n, (FormalRV.QParam.unrollAsc g n).toBaseCom aenv dim env off
-          = some ((List.range n).foldl (fun acc k => Com.useq acc (cell k)) Com.cskip) := by
-  intro n
-  induction n with
-  | zero => rfl
-  | succ k ih =>
-      rw [FormalRV.QParam.unrollAsc_succ, FormalRV.QParamSpec.lower_seq_eq aenv ih (hg k),
-        List.range_succ, List.foldl_append]
-      rfl
+-- `lower_unrollAsc_eq` (the equational companion of `lower_unrollAsc`) lives in
+-- `QParamSpec/LoweringDomain.lean`.
 
 /-- A fold of conjugations is conjugation by the ascending product. -/
 theorem c_eval_foldl_conj {dim : Nat} (cell : Nat → BaseCom dim) (mat : Nat → Square dim)
@@ -2764,7 +2753,7 @@ theorem dj_S_holds (dim : Nat) (env : VarEnv) (hw : dj_W dim env) (C : BaseCom d
 #verify_clean FormalRV.Examples.DJ.Spec.recBandAssign_input
 #verify_clean FormalRV.Examples.DJ.Spec.recBandAssign_rec
 #verify_clean FormalRV.Examples.DJ.Spec.recBand_minusAt
-#verify_clean FormalRV.Examples.DJ.Spec.lower_unrollAsc_eq
+#verify_clean FormalRV.QParamSpec.lower_unrollAsc_eq
 #verify_clean FormalRV.Examples.DJ.Spec.c_eval_foldl_conj
 #verify_clean FormalRV.Examples.DJ.Spec.conj_pure
 #verify_clean FormalRV.Examples.DJ.Spec.hBand_lower_eq
@@ -3197,10 +3186,7 @@ copy), and the composition of the six bands through `schedAll_append`, evaluatin
 at each stage.  ~150–200 lines on this evidence.
 -/
 
-open FormalRV.QParam.ExH (Sched stepAll schedAll)
-
-theorem schedAll_append (st : Sched) (l1 l2 : List (List Nat)) :
-    schedAll st (l1 ++ l2) = schedAll (schedAll st l1) l2 := List.foldl_append
+open FormalRV.QParam.ExH (Sched stepAll schedAll schedAll_append)
 
 /-- Running max of `f` over `[0,n)`, seeded at `d`. -/
 def maxUpTo (f : Nat → Nat) : Nat → Nat → Nat

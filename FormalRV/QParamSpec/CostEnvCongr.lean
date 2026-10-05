@@ -105,11 +105,6 @@ theorem costN?_env_congr : ∀ (c : Circ), isGround c = true →
         fun _ ↦ ih hb m _ _ aenv
       simp only [Circ.costN?, hk]
 
-private theorem cost_zero_add (a : Cost) : ({} : Cost) + a = a := by
-  cases a
-  show Cost.add {} _ = _
-  simp [Cost.add]
-
 /-- **A record parity costs its body once**, under the binder at `v = 0`, whatever its count,
 records and selection (`costN?`'s one-trip arm). -/
 theorem costN?_cifPar (m : Nat) (env : VarEnv) (aenv : ArrEnv) (v : String) (n c : GExpr)

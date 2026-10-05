@@ -86,11 +86,6 @@ namespace FormalRV.Shor.Program.GateLang
 (`scratchpad/design/probes/artifact-first_leaf_factor.out:75,78`).  The five projection lemmas
 `cost_add_*` plus `omega` do the arithmetic instead. -/
 
-/-- Two cost vectors agreeing field by field are equal. -/
-private theorem cost_ext {a b : Cost} (ht : a.t = b.t) (hto : a.toff = b.toff)
-    (hc : a.cliff = b.cliff) (hr : a.rot = b.rot) (hm : a.meas = b.meas) : a = b := by
-  cases a; cases b; simp_all
-
 @[simp] private theorem cost_add_t (a b : Cost) : (a + b).t = a.t + b.t := rfl
 @[simp] private theorem cost_add_toff (a b : Cost) : (a + b).toff = a.toff + b.toff := rfl
 @[simp] private theorem cost_add_cliff (a b : Cost) : (a + b).cliff = a.cliff + b.cliff := rfl
@@ -157,10 +152,6 @@ private theorem cost_add_empty (c : Cost) : c + ({} : Cost) = c := by
 
 private theorem cost_scale_zero (c : Cost) : Cost.scale 0 c = ({} : Cost) := by
   refine cost_ext ?_ ?_ ?_ ?_ ?_ <;> simp [Cost.scale]
-
-private theorem cost_scale_succ (n : Nat) (c : Cost) :
-    Cost.scale (n + 1) c = Cost.scale n c + c := by
-  refine cost_ext ?_ ?_ ?_ ?_ ?_ <;> simp [Cost.scale, Nat.succ_mul]
 
 /-- **THE SHARED FOLD-MONOTONICITY LEMMA.**  Two accumulating folds over the SAME list, whose
     summands are pointwise ordered and whose seeds are ordered, stay ordered.  This is the `sum`

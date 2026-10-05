@@ -601,12 +601,6 @@ private theorem cost_add_zero (a : Cost) : a + ({} : Cost) = a := by
   simp only [Cost.add, Cost.mk.injEq]
   refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> omega
 
-private theorem cost_zero_add (a : Cost) : ({} : Cost) + a = a := by
-  cases a
-  show Cost.add _ _ = _
-  simp only [Cost.add, Cost.mk.injEq]
-  refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> omega
-
 /-- The rearrangement the descending accumulator needs, once. -/
 private theorem cost_rearrange (S A B : Cost) (k : Nat) :
     (S + (A + { cliff := 1 })) + ({ cliff := k } + B)
@@ -950,6 +944,9 @@ def stepAll (st : Sched) (s : List Nat) : Sched :=
   , depth := max st.depth (1 + s.foldl (fun a r => max a (st.ready r)) 0) }
 
 def schedAll (st : Sched) (ops : List (List Nat)) : Sched := ops.foldl stepAll st
+
+theorem schedAll_append (st : Sched) (l1 l2 : List (List Nat)) :
+    schedAll st (l1 ++ l2) = schedAll (schedAll st l1) l2 := List.foldl_append
 
 /-- The supports of a circuit's operations, in program order — the shipped walk, wires only. -/
 def opWires (env : VarEnv) (aenv : ArrEnv) (c : Circ) : List (List Nat) :=

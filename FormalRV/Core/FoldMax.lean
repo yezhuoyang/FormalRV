@@ -70,6 +70,28 @@ theorem foldl_max_le_of_forall {α : Type _} (f : α → Nat) (m : Nat) (h : ∀
     ∀ (l : List α) (i : Nat), i ≤ m → l.foldl (fun acc x => max acc (f x)) i ≤ m :=
   fun l i hi => foldl_max_le f l i m hi (fun a _ => h a)
 
+/-- A `max`-fold over a list of `1`s, seeded at most `1`, stays at most `1`. -/
+theorem foldl_max_replicate_one : ∀ (m acc : Nat), acc ≤ 1 →
+    (List.replicate m 1).foldl max acc ≤ 1 := by
+  intro m
+  induction m with
+  | zero => intro acc h; exact h
+  | succ j ih =>
+      intro acc h
+      rw [List.replicate_succ, List.foldl_cons]
+      exact ih _ (Nat.max_le.mpr ⟨h, Nat.le_refl 1⟩)
+
+/-- Pointwise-equal step functions fold to the same value (the one copy; `QParam/EmbedIsAMap`,
+`ArrEnvIrrelevance` and `CircGround` use it).  Stated as a lemma rather than inlined: restating the
+`match` of `costN?`/`toBaseCom` in a `have` elaborates to a different auxiliary matcher, so a `rw`
+on the restated lambda does not fire. -/
+theorem foldl_congr_fn {α β : Type} (f g : α → β → α) (h : ∀ a b, f a b = g a b) :
+    ∀ (l : List β) (a : α), l.foldl f a = l.foldl g a := by
+  intro l
+  induction l with
+  | nil => intro a; rfl
+  | cons x xs ih => intro a; simp only [List.foldl_cons, h, ih]
+
 /-! ## ⚠ ANTI-VACUITY — the bound is real, and the hypotheses are load-bearing. -/
 
 /-- ★ THE FOLD ACTUALLY REACHES THE BOUND, so the `≤` is not slack in disguise. -/

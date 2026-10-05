@@ -669,6 +669,41 @@ theorem lower_ctrl_Rz (q t k : GExpr) (env : VarEnv) (off : Nat) :
 
 end Domain
 
+/-- `0 < comOps` travels through a `.seq` from EITHER side. -/
+theorem lower_seq_ops_left {dim : Nat} {aenv : ArrEnv} {a b : Circ} {env : VarEnv} {off : Nat}
+    (ha : ∃ Ca : BaseCom dim, a.toBaseCom aenv dim env off = some Ca ∧ 0 < comOps Ca)
+    (hb : (b.toBaseCom aenv dim env off).isSome = true) :
+    ∃ C : BaseCom dim, (a ⨾ b).toBaseCom aenv dim env off = some C ∧ 0 < comOps C := by
+  obtain ⟨Ca, ha', hpos⟩ := ha
+  obtain ⟨Cb, hb'⟩ := Option.isSome_iff_exists.mp hb
+  refine ⟨_, lower_seq_eq aenv ha' hb', ?_⟩
+  simp only [comOps]
+  omega
+
+theorem lower_seq_ops_right {dim : Nat} {aenv : ArrEnv} {a b : Circ} {env : VarEnv} {off : Nat}
+    (ha : (a.toBaseCom aenv dim env off).isSome = true)
+    (hb : ∃ Cb : BaseCom dim, b.toBaseCom aenv dim env off = some Cb ∧ 0 < comOps Cb) :
+    ∃ C : BaseCom dim, (a ⨾ b).toBaseCom aenv dim env off = some C ∧ 0 < comOps C := by
+  obtain ⟨Ca, ha'⟩ := Option.isSome_iff_exists.mp ha
+  obtain ⟨Cb, hb', hpos⟩ := hb
+  refine ⟨_, lower_seq_eq aenv ha' hb', ?_⟩
+  simp only [comOps]
+  omega
+
+/-- The EQUATIONAL companion of `lower_unrollAsc` — it names the term. -/
+theorem lower_unrollAsc_eq {dim : Nat} {aenv : ArrEnv} {g : Nat → Circ} {cell : Nat → BaseCom dim}
+    {env : VarEnv} {off : Nat}
+    (hg : ∀ k, (g k).toBaseCom aenv dim env off = some (cell k)) :
+    ∀ n, (FormalRV.QParam.unrollAsc g n).toBaseCom aenv dim env off
+          = some ((List.range n).foldl (fun acc k => Com.useq acc (cell k)) Com.cskip) := by
+  intro n
+  induction n with
+  | zero => rfl
+  | succ k ih =>
+      rw [FormalRV.QParam.unrollAsc_succ, FormalRV.QParamSpec.lower_seq_eq aenv ih (hg k),
+        List.range_succ, List.foldl_append]
+      rfl
+
 /-! ### §1b.3 ★★★★★ THE TWO ANALYSES NOW AGREE ABOUT THEIR DOMAIN
 
 `SPEC_NORM` makes correctness and resource INDEPENDENT: they share the elaborator and nothing else,

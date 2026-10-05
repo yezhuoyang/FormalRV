@@ -101,10 +101,6 @@ private theorem formCliff (m : Nat) : (iqftForm m).cliff = m * (m - 1) := rfl
 private theorem formRot (m : Nat) : (iqftForm m).rot = (m - 1) * (m - 2) := rfl
 private theorem formMeas (m : Nat) : (iqftForm m).meas = 0 := rfl
 
-private theorem costScaleSucc (n : Nat) (c : Cost) :
-    Cost.scale (n + 1) c = Cost.scale n c + c := by
-  refine costEqF ?_ ?_ ?_ ?_ ?_ <;> simp [Cost.scale, Nat.add_mul] <;> omega
-
 /-- Two pointwise-equal fold bodies fold to the same cost. -/
 private theorem foldCostPointwise (l : List Nat) (f g : Nat → Cost) (init : Cost)
     (h : ∀ k, f k = g k) :
@@ -123,7 +119,7 @@ private theorem foldAddSplit (n : Nat) (f : Nat → Cost) (c : Cost) :
   | succ p ih =>
       rw [List.range_succ, List.foldl_append, List.foldl_append]
       simp only [List.foldl_cons, List.foldl_nil]
-      rw [ih, costScaleSucc]
+      rw [ih, cost_scale_succ]
       refine costEqF ?_ ?_ ?_ ?_ ?_ <;> simp <;> omega
 
 /-! ## §1.  THE PAPERS' POINT, AND ITS LEGALITY  [R1 · CTRL-4]

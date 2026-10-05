@@ -1105,7 +1105,7 @@ theorem segChanG_run_at_nonconstant_table (v : Matrix (Fin (2 ^ 6)) (Fin 1) ℂ)
 theorem segChanG_nonconstant_witness_is_nonzero :
     ∃ v : Matrix (Fin (2 ^ 6)) (Fin 1) ℂ,
       BaseUCom.proj 1 6 false * v = v ∧ BaseUCom.proj 5 6 false * v = v ∧ v * vᴴ ≠ 0 := by
-  refine ⟨f_to_vec 6 (fun _ => false), ?_, ?_, ListDriver.pure_ne_zero 6 (fun _ => false)⟩
+  refine ⟨f_to_vec 6 (fun _ => false), ?_, ?_, FormalRV.Shor.ProgramAdapters.CircPairRail.outerOf_self_ne_zero 6 (fun _ => false)⟩
   · rw [proj_false_on_f_to_vec 6 1 (by norm_num)]; simp
   · rw [proj_false_on_f_to_vec 6 5 (by norm_num)]; simp
 

@@ -239,7 +239,7 @@ theorem ccx_matrix_dictionary (dim a b t : Nat)
     rfl
   · rw [if_neg habf, Dictionary.revPerm_mul_basis dim _ hw,
       bitReverseVal_involutive dim _ hv, Bool.eq_false_iff.mpr habf,
-      Bool.xor_false, Dictionary.update_self]
+      Bool.xor_false, FormalRV.Framework.update_self]
     rfl
 
 theorem ccx_symbolic_denote (dim : Nat) (env : VarEnv) (aenv : ArrEnv) (off : Nat)

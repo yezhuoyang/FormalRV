@@ -120,7 +120,7 @@ theorem CSSCode.dual_css_condition (c : CSSCode) (h : c.css_condition = true) :
     c.dual.css_condition = true := by
   rw [CSSCode.css_condition, orthogonal_iff] at h ⊢
   intro ra hra rb hrb
-  rw [FormalRV.QEC.LogicalMeasurementGeneral.dotBit_comm]
+  rw [FormalRV.Framework.LDPC.dotBit_comm]
   exact h rb hrb ra hra
 
 /-- Duality preserves full validity. -/
@@ -178,7 +178,7 @@ theorem CSSCode.directSum_css_condition (c₁ c₂ : CSSCode)
   · rw [dotBit_pad_suffix rx rz c₂.n (by rw [hx1 rx hrx, hz1 rz hrz])]
     exact h₁ rx hrx rz hrz
   · exact dotBit_cross rx rz c₁.n c₂.n (hx1 rx hrx)
-  · rw [FormalRV.QEC.LogicalMeasurementGeneral.dotBit_comm]
+  · rw [FormalRV.Framework.LDPC.dotBit_comm]
     exact dotBit_cross rz rx c₁.n c₂.n (hz1 rz hrz)
   · rw [dotBit_pad_prefix rx rz c₁.n]
     exact h₂ rx hrx rz hrz

@@ -2097,7 +2097,7 @@ is the common denominator, not the only one. -/
 
 open FormalRV.Framework.BaseUCom (proj)
 open FormalRV.QParamSpec.BasisZeroAt (ZeroAt)
-open FormalRV.Examples.MeasAdder.Ancilla (OneAt projAt_conj_comm projAt_conj_proj proj_X_swap
+open FormalRV.Examples.MeasAdder.Ancilla (OneAt projAt_conj_comm projAt_conj_proj
   zeroAt_release_cell zeroAt_X_of_oneAt)
 open FormalRV.Examples.MeasAdder.Spec (maFix maFix_toBaseCom maFix_fixes_smul_pureOf
   mxInto_chan_mixture)
@@ -2767,7 +2767,7 @@ theorem rd_X_self (dim w : Nat) (v : Bool) (ρ : DensityMat dim)
       = c_eval (Com.embedU (BaseUCom.X w) : BaseCom dim) ρ := by
   have hs : BaseUCom.proj w dim (!v) * uc_eval (BaseUCom.X w : BaseUCom dim)
       = uc_eval (BaseUCom.X w : BaseUCom dim) * BaseUCom.proj w dim v := by
-    have hx := FormalRV.Examples.MeasAdder.Ancilla.proj_X_swap dim w (!v)
+    have hx := FormalRV.Framework.proj_X_swap dim w (!v)
     rwa [Bool.not_not] at hx
   show BaseUCom.proj w dim (!v) * (uc_eval (BaseUCom.X w : BaseUCom dim) * ρ
       * (uc_eval (BaseUCom.X w : BaseUCom dim))ᴴ) = _

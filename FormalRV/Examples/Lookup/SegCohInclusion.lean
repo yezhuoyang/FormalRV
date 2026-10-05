@@ -46,14 +46,8 @@ theorem mem_restWires (dim : Nat) (ws : List Nat) (w : Nat) :
     w ∈ restWires dim ws ↔ (w < dim ∧ w ∉ ws) := by
   simp [restWires, List.mem_filter, List.mem_range]
 
-/-- two wire lists with the same MEMBERS leave the same rest-set. -/
-theorem restWires_congr (dim : Nat) (ws L : List Nat) (h : ∀ w, w ∈ ws ↔ w ∈ L) :
-    restWires dim ws = restWires dim L := by
-  refine List.filter_congr (fun w _ => ?_)
-  simp only [decide_eq_decide]
-  constructor
-  · intro h1 h2; exact h1 ((h w).mpr h2)
-  · intro h1 h2; exact h1 ((h w).mp h2)
+-- `restWires_congr` (same members, same rest-set) lives beside `restWires` in
+-- `QParamSpec/QParamMeaning.lean`.
 
 /-! ## §1 ★★★★★ THE FOUR BANDS OF `wrapW`, AT A **GENERAL** `Ctx`
 

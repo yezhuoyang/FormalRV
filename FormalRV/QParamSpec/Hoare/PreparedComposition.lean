@@ -279,14 +279,7 @@ theorem frameSep_hRout_is_load_bearing :
 /-- the alternating invariant: wire `0` carries the trip's parity, and nothing else is named. -/
 private def parityCells (k : Nat) : List (Nat × Bool) := [(0, decide (k % 2 = 1))]
 
-private theorem parity_succ (k : Nat) :
-    (decide ((k + 1) % 2 = 1)) = !(decide (k % 2 = 1)) := by
-  have hk : k % 2 = 0 ∨ k % 2 = 1 := by omega
-  rcases hk with hk | hk
-  · have h1 : (k + 1) % 2 = 1 := by omega
-    simp [h1, hk]
-  · have h1 : (k + 1) % 2 = 0 := by omega
-    simp [h1, hk]
+open FormalRV.Framework.Boolean (parity_succ)
 
 /-- ★★★★ **THE LOOP'S CELL HYPOTHESIS IS INHABITED, AT A CELL THAT MOVES.**  ∀ trip — nothing is
     instantiated at a numeral, so the control exercises the rule's own generality. -/

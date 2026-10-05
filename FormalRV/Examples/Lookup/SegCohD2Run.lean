@@ -485,12 +485,6 @@ theorem pushComm {A M : Square 10} {v : Matrix (Fin (2 ^ 10)) (Fin 1) ℂ} (h : 
 theorem pushCommAll {A M : Square 10} (h : A * M = M * A) :
     ∀ v : Matrix (Fin (2 ^ 10)) (Fin 1) ℂ, A * (M * v) = M * (A * v) := fun _ => pushComm h
 
-theorem suppPush (w : Nat) (M : Square 10) (v : Matrix (Fin (2 ^ 10)) (Fin 1) ℂ)
-    (hc : BaseUCom.proj w 10 false * M = M * BaseUCom.proj w 10 false)
-    (hv : BaseUCom.proj w 10 false * v = v) :
-    BaseUCom.proj w 10 false * (M * v) = M * v := by
-  rw [← Matrix.mul_assoc, hc, Matrix.mul_assoc, hv]
-
 theorem X_CNOT (w a b : Nat) (hw : w < 10) (ha : a < 10) (hb : b < 10)
     (hab : a ≠ b) (hwa : w ≠ a) (hwb : w ≠ b) :
     uc_eval (BaseUCom.X w : BaseUCom 10) * uc_eval (BaseUCom.CNOT a b : BaseUCom 10)
@@ -521,12 +515,6 @@ theorem X_X (w w' : Nat) (h : w ≠ w') :
   rw [uc_eval_X_eq, uc_eval_X_eq]
   exact pad_u_disjoint_comm' 10 w w' σx σx h
 
-theorem PR_X (w w' : Nat) (h : w ≠ w') :
-    BaseUCom.proj w 10 false * uc_eval (BaseUCom.X w' : BaseUCom 10)
-      = uc_eval (BaseUCom.X w' : BaseUCom 10) * BaseUCom.proj w 10 false := by
-  rw [uc_eval_X_eq, proj_eq_pad]
-  exact pad_u_disjoint_comm' 10 w w' _ σx h
-
 theorem PR_CNOT (w a b : Nat) (hw : w < 10) (ha : a < 10) (hb : b < 10)
     (hab : a ≠ b) (hwb : w ≠ b) :
     BaseUCom.proj w 10 false * uc_eval (BaseUCom.CNOT a b : BaseUCom 10)
@@ -554,15 +542,6 @@ theorem PR_CCX (w a b c : Nat) (hw : w < 10) (ha : a < 10) (hb : b < 10) (hc : c
   | false =>
       simp only [if_neg (by simp : ¬((false : Bool) = true))]
       rw [f_to_vec_CCX 10 a b c f ha hb hc hab hac hbc]
-
-theorem xConj_pureV (w : Nat) (y : Matrix (Fin (2 ^ 10)) (Fin 1) ℂ) :
-    xConj 10 w (y * yᴴ)
-      = (uc_eval (BaseUCom.X w : BaseUCom 10) * y)
-        * (uc_eval (BaseUCom.X w : BaseUCom 10) * y)ᴴ := by
-  rw [uc_eval_X_eq,
-    outerOfMul _ (by rw [pad_u_conjTranspose, σx_conjTranspose]) y]
-  rfl
-
 
 /-! ## the whole channel -/
 
@@ -640,24 +619,24 @@ theorem seg_run (v : Matrix (Fin (2 ^ 10)) (Fin 1) ℂ)
       = branchSum 10 (allMasks [7, 8, 9])
           ((8 : ℂ)⁻¹ • ((uc_eval (BaseUCom.CNOT 6 4 : BaseUCom 10) * v) * (uc_eval (BaseUCom.CNOT 6 4 : BaseUCom 10) * v)ᴴ)) := by
   have S1 : BaseUCom.proj 2 10 false * (uc_eval (BaseUCom.CCX 6 1 3 : BaseUCom 10) * v) = uc_eval (BaseUCom.CCX 6 1 3 : BaseUCom 10) * v :=
-    suppPush 2 _ _ (PR_CCX 2 6 1 3 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)) hv2
+    suppPush 10 2 _ _ (PR_CCX 2 6 1 3 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)) hv2
   have S2 : BaseUCom.proj 7 10 false * (uc_eval (BaseUCom.CCX 6 1 3 : BaseUCom 10) * v) = uc_eval (BaseUCom.CCX 6 1 3 : BaseUCom 10) * v :=
-    suppPush 7 _ _ (PR_CCX 7 6 1 3 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)) hv7
+    suppPush 10 7 _ _ (PR_CCX 7 6 1 3 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)) hv7
   have S3 : BaseUCom.proj 2 10 false * (uc_eval (BaseUCom.CNOT 6 3 : BaseUCom 10) * (uc_eval (BaseUCom.CNOT 3 4 : BaseUCom 10) * (uc_eval (BaseUCom.CCX 6 1 3 : BaseUCom 10) * v))) = uc_eval (BaseUCom.CNOT 6 3 : BaseUCom 10) * (uc_eval (BaseUCom.CNOT 3 4 : BaseUCom 10) * (uc_eval (BaseUCom.CCX 6 1 3 : BaseUCom 10) * v)) :=
-    suppPush 2 _ _ (PR_CNOT 2 6 3 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num))
-      (suppPush 2 _ _ (PR_CNOT 2 3 4 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)) S1)
+    suppPush 10 2 _ _ (PR_CNOT 2 6 3 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num))
+      (suppPush 10 2 _ _ (PR_CNOT 2 3 4 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)) S1)
   have S4 : BaseUCom.proj 8 10 false * (uc_eval (BaseUCom.CNOT 6 3 : BaseUCom 10) * (uc_eval (BaseUCom.CNOT 3 4 : BaseUCom 10) * (uc_eval (BaseUCom.CCX 6 1 3 : BaseUCom 10) * v))) = uc_eval (BaseUCom.CNOT 6 3 : BaseUCom 10) * (uc_eval (BaseUCom.CNOT 3 4 : BaseUCom 10) * (uc_eval (BaseUCom.CCX 6 1 3 : BaseUCom 10) * v)) :=
-    suppPush 8 _ _ (PR_CNOT 8 6 3 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num))
-      (suppPush 8 _ _ (PR_CNOT 8 3 4 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num))
-        (suppPush 8 _ _ (PR_CCX 8 6 1 3 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)) hv8))
-  have S5 : BaseUCom.proj 2 10 false * (uc_eval (BaseUCom.X 7 : BaseUCom 10) * (uc_eval (BaseUCom.CNOT 6 3 : BaseUCom 10) * (uc_eval (BaseUCom.CNOT 3 4 : BaseUCom 10) * (uc_eval (BaseUCom.CCX 6 1 3 : BaseUCom 10) * v)))) = uc_eval (BaseUCom.X 7 : BaseUCom 10) * (uc_eval (BaseUCom.CNOT 6 3 : BaseUCom 10) * (uc_eval (BaseUCom.CNOT 3 4 : BaseUCom 10) * (uc_eval (BaseUCom.CCX 6 1 3 : BaseUCom 10) * v))) := suppPush 2 _ _ (PR_X 2 7 (by norm_num)) S3
-  have S6 : BaseUCom.proj 8 10 false * (uc_eval (BaseUCom.X 7 : BaseUCom 10) * (uc_eval (BaseUCom.CNOT 6 3 : BaseUCom 10) * (uc_eval (BaseUCom.CNOT 3 4 : BaseUCom 10) * (uc_eval (BaseUCom.CCX 6 1 3 : BaseUCom 10) * v)))) = uc_eval (BaseUCom.X 7 : BaseUCom 10) * (uc_eval (BaseUCom.CNOT 6 3 : BaseUCom 10) * (uc_eval (BaseUCom.CNOT 3 4 : BaseUCom 10) * (uc_eval (BaseUCom.CCX 6 1 3 : BaseUCom 10) * v))) := suppPush 8 _ _ (PR_X 8 7 (by norm_num)) S4
-  have S8a : BaseUCom.proj 3 10 false * (uc_eval (BaseUCom.X 8 : BaseUCom 10) * v) = uc_eval (BaseUCom.X 8 : BaseUCom 10) * v := suppPush 3 _ _ (PR_X 3 8 (by norm_num)) hv3
-  have S8b : BaseUCom.proj 9 10 false * (uc_eval (BaseUCom.X 8 : BaseUCom 10) * v) = uc_eval (BaseUCom.X 8 : BaseUCom 10) * v := suppPush 9 _ _ (PR_X 9 8 (by norm_num)) hv9
-  have S9a : BaseUCom.proj 3 10 false * (uc_eval (BaseUCom.X 7 : BaseUCom 10) * v) = uc_eval (BaseUCom.X 7 : BaseUCom 10) * v := suppPush 3 _ _ (PR_X 3 7 (by norm_num)) hv3
-  have S9b : BaseUCom.proj 9 10 false * (uc_eval (BaseUCom.X 7 : BaseUCom 10) * v) = uc_eval (BaseUCom.X 7 : BaseUCom 10) * v := suppPush 9 _ _ (PR_X 9 7 (by norm_num)) hv9
-  have S10a : BaseUCom.proj 3 10 false * (uc_eval (BaseUCom.X 8 : BaseUCom 10) * (uc_eval (BaseUCom.X 7 : BaseUCom 10) * v)) = uc_eval (BaseUCom.X 8 : BaseUCom 10) * (uc_eval (BaseUCom.X 7 : BaseUCom 10) * v) := suppPush 3 _ _ (PR_X 3 8 (by norm_num)) S9a
-  have S10b : BaseUCom.proj 9 10 false * (uc_eval (BaseUCom.X 8 : BaseUCom 10) * (uc_eval (BaseUCom.X 7 : BaseUCom 10) * v)) = uc_eval (BaseUCom.X 8 : BaseUCom 10) * (uc_eval (BaseUCom.X 7 : BaseUCom 10) * v) := suppPush 9 _ _ (PR_X 9 8 (by norm_num)) S9b
+    suppPush 10 8 _ _ (PR_CNOT 8 6 3 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num))
+      (suppPush 10 8 _ _ (PR_CNOT 8 3 4 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num))
+        (suppPush 10 8 _ _ (PR_CCX 8 6 1 3 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)) hv8))
+  have S5 : BaseUCom.proj 2 10 false * (uc_eval (BaseUCom.X 7 : BaseUCom 10) * (uc_eval (BaseUCom.CNOT 6 3 : BaseUCom 10) * (uc_eval (BaseUCom.CNOT 3 4 : BaseUCom 10) * (uc_eval (BaseUCom.CCX 6 1 3 : BaseUCom 10) * v)))) = uc_eval (BaseUCom.X 7 : BaseUCom 10) * (uc_eval (BaseUCom.CNOT 6 3 : BaseUCom 10) * (uc_eval (BaseUCom.CNOT 3 4 : BaseUCom 10) * (uc_eval (BaseUCom.CCX 6 1 3 : BaseUCom 10) * v))) := suppPush 10 2 _ _ (PR_X 10 2 7 (by norm_num)) S3
+  have S6 : BaseUCom.proj 8 10 false * (uc_eval (BaseUCom.X 7 : BaseUCom 10) * (uc_eval (BaseUCom.CNOT 6 3 : BaseUCom 10) * (uc_eval (BaseUCom.CNOT 3 4 : BaseUCom 10) * (uc_eval (BaseUCom.CCX 6 1 3 : BaseUCom 10) * v)))) = uc_eval (BaseUCom.X 7 : BaseUCom 10) * (uc_eval (BaseUCom.CNOT 6 3 : BaseUCom 10) * (uc_eval (BaseUCom.CNOT 3 4 : BaseUCom 10) * (uc_eval (BaseUCom.CCX 6 1 3 : BaseUCom 10) * v))) := suppPush 10 8 _ _ (PR_X 10 8 7 (by norm_num)) S4
+  have S8a : BaseUCom.proj 3 10 false * (uc_eval (BaseUCom.X 8 : BaseUCom 10) * v) = uc_eval (BaseUCom.X 8 : BaseUCom 10) * v := suppPush 10 3 _ _ (PR_X 10 3 8 (by norm_num)) hv3
+  have S8b : BaseUCom.proj 9 10 false * (uc_eval (BaseUCom.X 8 : BaseUCom 10) * v) = uc_eval (BaseUCom.X 8 : BaseUCom 10) * v := suppPush 10 9 _ _ (PR_X 10 9 8 (by norm_num)) hv9
+  have S9a : BaseUCom.proj 3 10 false * (uc_eval (BaseUCom.X 7 : BaseUCom 10) * v) = uc_eval (BaseUCom.X 7 : BaseUCom 10) * v := suppPush 10 3 _ _ (PR_X 10 3 7 (by norm_num)) hv3
+  have S9b : BaseUCom.proj 9 10 false * (uc_eval (BaseUCom.X 7 : BaseUCom 10) * v) = uc_eval (BaseUCom.X 7 : BaseUCom 10) * v := suppPush 10 9 _ _ (PR_X 10 9 7 (by norm_num)) hv9
+  have S10a : BaseUCom.proj 3 10 false * (uc_eval (BaseUCom.X 8 : BaseUCom 10) * (uc_eval (BaseUCom.X 7 : BaseUCom 10) * v)) = uc_eval (BaseUCom.X 8 : BaseUCom 10) * (uc_eval (BaseUCom.X 7 : BaseUCom 10) * v) := suppPush 10 3 _ _ (PR_X 10 3 8 (by norm_num)) S9a
+  have S10b : BaseUCom.proj 9 10 false * (uc_eval (BaseUCom.X 8 : BaseUCom 10) * (uc_eval (BaseUCom.X 7 : BaseUCom 10) * v)) = uc_eval (BaseUCom.X 8 : BaseUCom 10) * (uc_eval (BaseUCom.X 7 : BaseUCom 10) * v) := suppPush 10 9 _ _ (PR_X 10 9 8 (by norm_num)) S9b
   have hT1 : uc_eval (BaseUCom.CNOT 6 3 : BaseUCom 10) * (uc_eval (BaseUCom.CNOT 3 4 : BaseUCom 10) * (uc_eval (BaseUCom.CNOT 6 3 : BaseUCom 10) * (uc_eval (BaseUCom.CNOT 3 4 : BaseUCom 10) * (uc_eval (BaseUCom.CCX 6 1 3 : BaseUCom 10) * v)))) = vU 3 6 1 4 * v := by simp only [vU, Matrix.mul_assoc]
   have hT2 : uc_eval (BaseUCom.CNOT 6 3 : BaseUCom 10) * (uc_eval (BaseUCom.X 8 : BaseUCom 10) * (uc_eval (BaseUCom.CNOT 3 4 : BaseUCom 10) * (uc_eval (BaseUCom.CNOT 6 3 : BaseUCom 10) * (uc_eval (BaseUCom.CNOT 3 4 : BaseUCom 10) * (uc_eval (BaseUCom.CCX 6 1 3 : BaseUCom 10) * v))))) = vU 3 6 1 4 * (uc_eval (BaseUCom.X 8 : BaseUCom 10) * v) := by
     rw [pushComm (X_CNOT 8 6 3 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)).symm, hT1]
@@ -743,36 +722,8 @@ theorem postKet_pin :
 theorem preW_isBasis : isBasisWriter preW = true := rfl
 theorem postW_isBasis : isBasisWriter postW = true := rfl
 
-/-! ## §2 the `toVec` normal form of a `Σ k . α(k) * basisWriter` -/
-
-theorem flatMap_singleton {α β : Type} (f : α → β) :
-    ∀ (l : List α), l.flatMap (fun a => [f a]) = l.map f
-  | []     => rfl
-  | a :: t => by rw [List.flatMap_cons, flatMap_singleton f t]; rfl
-
-theorem bindPure {α β : Type} (f : α → β) (l : List α) :
-    (l >>= fun a => pure (f a)) = l.map f := flatMap_singleton f l
-
-theorem toVec_sumBasis (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
-    (nm : String) (bd : SExpr) (anm : String) (ie : SExpr) (W : Writer)
-    (hW : isBasisWriter W = true) (n : Nat) (hn : toN (SExpr.evalF de fuel c bd) = n) :
-    Ket.toVec de fuel c dim (.sum nm bd (.smul (SExpr.amp anm ie) (.w W)))
-      = ((List.range n).map (fun j =>
-          (SExpr.evalF de fuel (c.withVar nm ((j : Nat) : ℂ)) (SExpr.amp anm ie) * 1)
-            • f_to_vec dim
-                (basisOf de fuel (c.withVar nm ((j : Nat) : ℂ)) W (fun _ => false)))).sum := by
-  have hsing : ∀ (c' : Ctx) (f : BasisFn),
-      Writer.denote de fuel c' W f = [((1 : ℂ), basisOf de fuel c' W f)] :=
-    fun c' f => denote_singleton_of_isBasis de fuel c' W hW f
-  have hd : Ket.denote de fuel c (.sum nm bd (.smul (SExpr.amp anm ie) (.w W))) (fun _ => false)
-      = (List.range n).map (fun j =>
-          (SExpr.evalF de fuel (c.withVar nm ((j : Nat) : ℂ)) (SExpr.amp anm ie) * 1,
-           basisOf de fuel (c.withVar nm ((j : Nat) : ℂ)) W (fun _ => false))) := by
-    simp only [Ket.denote, hsing, hn, List.map_cons, List.map_nil, flatMap_singleton,
-      bindPure, List.map_map, Function.comp_def]
-  show ((Ket.denote de fuel c _ (fun _ => false)).map (fun p => p.1 • f_to_vec dim p.2)).sum = _
-  rw [hd, List.map_map]
-  rfl
+/-! ## §2 the `toVec` normal form of a `Σ k . α(k) * basisWriter` (`toVec_sumBasis`, in
+`QParamSpec/QParamMeaning.lean`) -/
 
 /-! ## §3 the four-term normal forms -/
 
@@ -894,17 +845,6 @@ theorem outVec_is_cnot (jy ju : Nat) (hjy : jy < 4) (hju : ju < 2) (g : ℕ → 
 
 /-! ## §I ★★★★★★★ THE ROW -/
 
-theorem proj_false_map (w : Nat) (hw : w < 10) (a : Nat → ℂ) (F : Nat → BasisFn) :
-    ∀ (l : List Nat), (∀ j ∈ l, F j w = false) →
-      BaseUCom.proj w 10 false * ((l.map (fun j => a j • f_to_vec 10 (F j))).sum)
-        = (l.map (fun j => a j • f_to_vec 10 (F j))).sum
-  | [],     _ => by simp
-  | j :: t, h => by
-      simp only [List.map_cons, List.sum_cons, Matrix.mul_add, Matrix.mul_smul]
-      rw [proj_false_on_f_to_vec 10 w hw (F j), h j (by simp),
-        proj_false_map w hw a F t (fun i hi => h i (by simp [hi]))]
-      simp
-
 theorem preAt_false (jy ju : Nat) (g : ℕ → ℂ) (j w : Nat)
     (h0 : w ≠ 0) (h1 : w ≠ 1) (h4 : w ≠ 4) (h5 : w ≠ 5) (h6 : w ≠ 6) :
     basisOf lkDefs 64 (cK jy ju g j) preW (fun _ => false) w = false := by
@@ -917,7 +857,7 @@ theorem inVec_supp (jy ju : Nat) (g : ℕ → ℂ) (w : Nat) (hw : w < 10)
     (h0 : w ≠ 0) (h1 : w ≠ 1) (h4 : w ≠ 4) (h5 : w ≠ 5) (h6 : w ≠ 6) :
     BaseUCom.proj w 10 false * inVec jy ju g = inVec jy ju g := by
   rw [inVec_nf]
-  exact proj_false_map w hw _ _ _ (fun j _ => preAt_false jy ju g j w h0 h1 h4 h5 h6)
+  exact proj_false_map 10 w hw _ _ _ (fun j _ => preAt_false jy ju g j w h0 h1 h4 h5 h6)
 
 /-- ★★★★★★★ **THE RESIDUAL IS DISCHARGED.** -/
 theorem lkSegResidual_holds : lkSegResidual := by

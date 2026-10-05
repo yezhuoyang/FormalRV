@@ -1937,6 +1937,18 @@ def Cost.add (a b : Cost) : Cost :=
 
 instance : Add Cost := ⟨Cost.add⟩
 
+/-- Two cost vectors agreeing field by field are equal. -/
+theorem cost_ext {a b : Cost} (ht : a.t = b.t) (hto : a.toff = b.toff)
+    (hc : a.cliff = b.cliff) (hr : a.rot = b.rot) (hm : a.meas = b.meas) : a = b := by
+  cases a; cases b; simp_all
+
+/-- The empty cost is a left unit of `+`. -/
+theorem cost_zero_add (a : Cost) : ({} : Cost) + a = a := by
+  cases a
+  show Cost.add _ _ = _
+  simp only [Cost.add, Cost.mk.injEq]
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> omega
+
 /-! ### §9a. ★★★ PRICING WHAT THE LOWERING ACTUALLY EMITS (2026-08-20)
 
 ⚠⚠ **THE DEFECT THIS SECTION FIXES.**  `xCtrlCost`'s docstring used to read *"Exactly
@@ -2055,6 +2067,9 @@ def rzCost (k : Nat) : Cost :=
     identity `CRz(θ) = Rz(θ/2) · CX · Rz(-θ/2) · CX`, whose two rotations sit at index `k+1`. -/
 def crzCost (k : Nat) : Cost :=
   if k = 0 then { cliff := 3 } else rzCost (k + 1) + rzCost (k + 1) + { cliff := 2 }
+
+/-- Index `1`: two `T` gates and two Cliffords. -/
+theorem crzCost_one : crzCost 1 = { t := 2, cliff := 2 } := rfl
 
 /-- **An `Rz` under `n ≥ 2` quantum controls**; the argument is `n − 2`.
 

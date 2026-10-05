@@ -42,8 +42,11 @@
 import FormalRV.QParam.GateLang
 import FormalRV.Contract.Instances.CircIR
 import FormalRV.Verifier.ProofGate
+import FormalRV.Core.FoldMax
 
 namespace FormalRV.Shor.ProgramAdapters.ArrEnvIrrelevance
+
+open FormalRV.Core (foldl_congr_fn)
 
 open FormalRV.Shor.Program.GateLang
 
@@ -129,18 +132,6 @@ theorem gpred_eval_congr : ∀ (p : GPred), p.arrSyms = [] →
       rw [gexpr_eval_congr e h env x y]
 
 /-! ## §2. ★★★ THE PROGRAM CONGRUENCE -/
-
-/-- `foldl` respects a pointwise-equal step function.  Local because the loop arms need it three
-times and nothing in scope states it. -/
-private theorem foldl_congr_fn {A B : Type} (f g : A → B → A) (h : ∀ a b, f a b = g a b) :
-    ∀ (l : List B) (a : A), l.foldl f a = l.foldl g a := by
-  intro l
-  induction l with
-  | nil => intro a; rfl
-  | cons x xs ih =>
-      intro a
-      show xs.foldl f (f a x) = xs.foldl g (g a x)
-      rw [h a x, ih]
 
 /-- **★★★ A program that names no array denotes the same under every `ArrEnv`.**
 

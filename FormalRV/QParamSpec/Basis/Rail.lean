@@ -2179,11 +2179,11 @@ than hunted for in `Nat`: `decodeReg` at the identity index IS `M % 2^n` when th
 bits, and `decodeReg_succ_eq` peels the top cell. -/
 theorem mod_two_pow_succ (M n : Nat) :
     M % 2 ^ (n + 1) = M % 2 ^ n + (if Nat.testBit M n then 2 ^ n else 0) := by
-  have h1 := FormalRV.BQAlgo.BabbushQROM.decodeReg_eq_mod_of_testBit (fun i => i) (n + 1) M
+  have h1 := FormalRV.BQAlgo.decodeReg_eq_mod_of_testBit (fun i => i) (n + 1) M
     (fun w => Nat.testBit M w) (fun _ _ => rfl)
-  have h2 := FormalRV.BQAlgo.BabbushQROM.decodeReg_eq_mod_of_testBit (fun i => i) n M
+  have h2 := FormalRV.BQAlgo.decodeReg_eq_mod_of_testBit (fun i => i) n M
     (fun w => Nat.testBit M w) (fun _ _ => rfl)
-  have h3 := FormalRV.BQAlgo.BabbushQROM.decodeReg_succ_eq (fun i => i) n
+  have h3 := FormalRV.BQAlgo.decodeReg_succ_eq (fun i => i) n
     (fun w => Nat.testBit M w)
   rw [← h1, ← h2, h3]
 
@@ -3546,6 +3546,21 @@ theorem valN_iteCmp_le (de : DefEnv) (fuel : Nat) (c : Ctx) (l r a b : SExpr) (x
   by_cases h : x ≤ y
   · rw [if_pos (by simp [h])]; exact hthen h
   · rw [if_neg (by simp [h])]; exact helse h
+
+/-- The strict-comparison (`.lt`) arm of the calculus, sibling of `valN_iteCmp_le`. -/
+theorem valN_if_lt (de : DefEnv) (fuel : Nat) (c : Ctx) (l r a b : SExpr) (x y n : Nat)
+    (hl : SExpr.evalF de fuel c l = (x : ℂ)) (hr : SExpr.evalF de fuel c r = (y : ℂ))
+    (ha : x < y → SExpr.evalF de fuel c a = (n : ℂ))
+    (hb : ¬ x < y → SExpr.evalF de fuel c b = (n : ℂ)) :
+    SExpr.evalF de fuel c (.iteCmp .lt l r a b) = (n : ℂ) := by
+  conv_lhs => rw [SExpr.evalF]
+  rw [hl, hr]
+  have hc : cmpHolds .lt (x : ℂ) (y : ℂ) = decide (x < y) := by
+    simp [cmpHolds]
+  rw [hc]
+  by_cases h : x < y
+  · rw [if_pos (by simp [h])]; exact ha h
+  · rw [if_neg (by simp [h])]; exact hb h
 
 theorem update_update (f : BasisFn) (w : Nat) (a b : Bool) :
     update (update f w a) w b = update f w b := by

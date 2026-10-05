@@ -8,16 +8,6 @@ namespace FormalRV.QParamSpecSys.InterleavingMerge
 open FormalRV.System.SysProg LifetimeInterleaving
 set_option autoImplicit false
 
-theorem left_only (ops : List SysOp) : Weave ops [] ops := by
-  induction ops with
-  | nil => exact .nil
-  | cons op ops ih => exact .left op ih
-
-theorem right_only (ops : List SysOp) : Weave [] ops ops := by
-  induction ops with
-  | nil => exact .nil
-  | cons op ops ih => exact .right op ih
-
 theorem appended (left right : List SysOp) : Weave left right (left ++ right) := by
   induction left with
   | nil => exact right_only right
@@ -85,8 +75,8 @@ theorem merge_chronological (env : String → Nat) (left right : List SysOp) (cl
 theorem merge_permutation (env : String → Nat) (left right : List SysOp) :
     (merge env left right).Perm (left ++ right) := (merge_weave env left right).perm.symm
 
-#verify_clean left_only
-#verify_clean right_only
+#verify_clean FormalRV.QParamSpecSys.LifetimeInterleaving.left_only
+#verify_clean FormalRV.QParamSpecSys.LifetimeInterleaving.right_only
 #verify_clean appended
 #verify_clean mergeFuel_weave
 #verify_clean mergeFuel_chronological

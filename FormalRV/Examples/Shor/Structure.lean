@@ -149,26 +149,6 @@ theorem lower_unrollAsc_lt {dim : Nat} (aenv : ArrEnv) {g : Nat → Circ} {env :
 ⚠ `0 < comOps` is not decoration: a lowering that was `cskip`, or a `useq` chain of `cskip`s,
 satisfies `= some C` and proves nothing (`Norm.lean:78`). -/
 
-theorem lower_seq_ops_left {dim : Nat} {aenv : ArrEnv} {a b : Circ} {env : VarEnv} {off : Nat}
-    (ha : ∃ Ca : BaseCom dim, a.toBaseCom aenv dim env off = some Ca ∧ 0 < comOps Ca)
-    (hb : (b.toBaseCom aenv dim env off).isSome = true) :
-    ∃ C : BaseCom dim, (a ⨾ b).toBaseCom aenv dim env off = some C ∧ 0 < comOps C := by
-  obtain ⟨Ca, ha', hpos⟩ := ha
-  obtain ⟨Cb, hb'⟩ := Option.isSome_iff_exists.mp hb
-  refine ⟨_, lower_seq_eq aenv ha' hb', ?_⟩
-  simp only [comOps]
-  omega
-
-theorem lower_seq_ops_right {dim : Nat} {aenv : ArrEnv} {a b : Circ} {env : VarEnv} {off : Nat}
-    (ha : (a.toBaseCom aenv dim env off).isSome = true)
-    (hb : ∃ Cb : BaseCom dim, b.toBaseCom aenv dim env off = some Cb ∧ 0 < comOps Cb) :
-    ∃ C : BaseCom dim, (a ⨾ b).toBaseCom aenv dim env off = some C ∧ 0 < comOps C := by
-  obtain ⟨Ca, ha'⟩ := Option.isSome_iff_exists.mp ha
-  obtain ⟨Cb, hb', hpos⟩ := hb
-  refine ⟨_, lower_seq_eq aenv ha' hb', ?_⟩
-  simp only [comOps]
-  omega
-
 /-- An `H` leaf lowers to ONE `Com.embedU` — the named, parameter-independent witness that makes
     `0 < comOps` true rather than merely non-refuted. -/
 theorem lower_H_ops {dim : Nat} (aenv : ArrEnv) (q : GExpr) (env : VarEnv) (off : Nat) :

@@ -36,7 +36,7 @@ theorem c_eval_cellsProj_conj_of_avoids {dim : Nat} {C : BaseCom dim}
           simp only [Matrix.mul_assoc]
       _ = BaseUCom.proj p.1 dim p.2 * c_eval C (cellsProj dim L * ρ * (cellsProj dim L)ᴴ) *
             (BaseUCom.proj p.1 dim p.2)ᴴ := by
-          rw [FormalRV.Examples.Lookup.ListDriver.proj_eq_pad]
+          rw [FormalRV.Framework.proj_eq_pad]
           exact c_eval_pad_conj_of_avoids hp _ _
       _ = BaseUCom.proj p.1 dim p.2 * (cellsProj dim L * c_eval C ρ * (cellsProj dim L)ᴴ) *
             (BaseUCom.proj p.1 dim p.2)ᴴ := by rw [ih hL]

@@ -189,12 +189,12 @@ theorem raFold (runBase P pieceLen p x y : Nat) (hp : p < P) (f : BasisFn)
           subst hkp
           have hgacc : FormalRV.BQAlgo.decodeReg (fun i => raAcc runBase pieceLen k + i) pieceLen
               (FormalRV.BQAlgo.Gate.applyNat (ascGate (raGt runBase P pieceLen) k) f) = x := by
-            rw [FormalRV.BQAlgo.BabbushQROM.decodeReg_eq_mod_of_testBit _ pieceLen x _
+            rw [FormalRV.BQAlgo.decodeReg_eq_mod_of_testBit _ pieceLen x _
               (fun i hi => by rw [iha i hi, if_neg (by omega)])]
             exact Nat.mod_eq_of_lt hx
           have hgadd : FormalRV.BQAlgo.decodeReg (fun i => raAdd runBase P pieceLen k + i) pieceLen
               (FormalRV.BQAlgo.Gate.applyNat (ascGate (raGt runBase P pieceLen) k) f) = y := by
-            rw [FormalRV.BQAlgo.BabbushQROM.decodeReg_eq_mod_of_testBit _ pieceLen y _
+            rw [FormalRV.BQAlgo.decodeReg_eq_mod_of_testBit _ pieceLen y _
               (fun i hi => ihd i hi)]
             exact Nat.mod_eq_of_lt hy
           have hsum := FormalRV.BQAlgo.relocated_sumCorrect pieceLen

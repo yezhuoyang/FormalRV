@@ -14,6 +14,16 @@ inductive Weave : List SysOp → List SysOp → List SysOp → Prop
   | left {a b out} (op : SysOp) : Weave a b out → Weave (op :: a) b (op :: out)
   | right {a b out} (op : SysOp) : Weave a b out → Weave a (op :: b) (op :: out)
 
+theorem left_only (ops : List SysOp) : Weave ops [] ops := by
+  induction ops with
+  | nil => exact .nil
+  | cons op ops ih => exact .left op ih
+
+theorem right_only (ops : List SysOp) : Weave [] ops ops := by
+  induction ops with
+  | nil => exact .nil
+  | cons op ops ih => exact .right op ih
+
 def chronological (env : String → Nat) : List SysOp → Nat → Prop
   | [], _ => True
   | op :: ops, clock => clock ≤ op.startAt.toNs env ∧

@@ -25,7 +25,6 @@ open FormalRV.Audit.GidneyEkera2021.SemanticProof (geGadgets giqft_sum_toVec iqr
   iqrHIB iqrHIC iqrLAD geRevBody geLadderBody iqrFloor iqrDepth iqrFloor_le iqrCom iqrMat
   c_eval_iqrCom iqr_acts iqr_lower IQRParamsAt ge_revBitsN_foldl)
 open GEWordContract
-open GEFullStatePilot (getRegN_lt)
 open Matrix
 
 /-! ### The defines the row reads -/
@@ -292,12 +291,6 @@ theorem out_val (F : Nat) :
 end Values
 
 /-! ### The circuit's action on machine words -/
-
-/-- a register read splits at any inner boundary -/
-theorem getRegN_split (u b D w : Nat) :
-    getRegN u b (D + w) = getRegN u b D + 2 ^ D * getRegN u (b + D) w := by
-  unfold getRegN
-  rw [pow_add, Nat.mod_mul, Nat.shiftRight_add, Nat.shiftRight_eq_div_pow (u >>> b) D]
 
 /-- the read's output column on the word `u`: `Σ y`, coefficient times the rewritten word -/
 noncomputable def iqrOut (dim E m w nA u : Nat) : Vec dim :=

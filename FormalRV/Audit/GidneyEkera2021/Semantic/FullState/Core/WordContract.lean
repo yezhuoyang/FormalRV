@@ -497,6 +497,14 @@ theorem testBit_getRegN (z base n j : Nat) :
   unfold getRegN
   rw [Nat.testBit_mod_two_pow, Nat.testBit_shiftRight]
 
+theorem getRegN_lt (z b n : Nat) : getRegN z b n < 2 ^ n := Nat.mod_lt _ (Nat.two_pow_pos n)
+
+/-- a register read in two consecutive parts -/
+theorem getRegN_split (z b m n : Nat) :
+    getRegN z b (m + n) = getRegN z b m + 2 ^ m * getRegN z (b + m) n := by
+  unfold getRegN
+  rw [pow_add, Nat.mod_mul, Nat.shiftRight_add, Nat.shiftRight_eq_div_pow (z >>> b) m]
+
 theorem testBit_setRegN (z base n v q : Nat) :
     (setRegN z base n v).testBit q =
       if base ≤ q ∧ q < base + n then v.testBit (q - base) else z.testBit q := by
@@ -2300,13 +2308,6 @@ theorem gapRest_nodup (dim lo hi : Nat) : (restWires dim (gapWires dim lo hi)).N
 theorem gapRest_lt {dim lo hi : Nat} (hhd : hi ≤ dim) :
     ∀ w ∈ restWires dim (gapWires dim lo hi), w < dim :=
   fun w hw ↦ by have := (mem_gapRest hhd w).mp hw; omega
-
-theorem restWires_congr {dim : Nat} {ws ws' : List Nat} (h : ∀ w, w ∈ ws ↔ w ∈ ws') :
-    restWires dim ws = restWires dim ws' := by
-  unfold restWires
-  apply List.filter_congr
-  intro w _
-  simp only [h w]
 
 theorem gapKet_mem (de : DefEnv) (fuel dim : Nat) (c : Ctx) (LO HI E : SExpr) (lo hi : Nat)
     (hd : c.lookupVar "dim" = (dim : ℂ))

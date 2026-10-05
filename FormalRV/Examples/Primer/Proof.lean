@@ -824,7 +824,7 @@ theorem djOracle_lower (dim : Nat) (env : VarEnv) (f : Nat) (nE aE : GExpr) (off
         (Circ.ite (GPred.testBit (.lit (aE.eval env [])) (.var "i"))
           (Circ.CX (.var "i") (.lit (nE.eval env []))) Circ.skip))).toBaseCom [] dim env off) = _
   rw [FormalRV.QParam.elab_forRange]
-  exact FormalRV.Examples.DJ.Spec.lower_unrollAsc_eq (fun k => by
+  exact FormalRV.QParamSpec.lower_unrollAsc_eq (fun k => by
     rw [FormalRV.QParam.elab_ite]
     by_cases hb : (aE.eval env []).testBit (0 + k)
     · rw [show (GPred.testBit (GExpr.lit (aE.eval env [])) (GExpr.var "i")).eval
@@ -1233,7 +1233,7 @@ theorem hLayer_lower (dim : Nat) (env : VarEnv) (g off : Nat) :
           (fun acc _ => Com.useq acc
             (Com.embedU (BaseUCom.H (off + (GExpr.var "base").eval env [])))) Com.cskip) := by
   rw [FormalRV.QParam.elab_forRange]
-  exact FormalRV.Examples.DJ.Spec.lower_unrollAsc_eq (fun k => by
+  exact FormalRV.QParamSpec.lower_unrollAsc_eq (fun k => by
     rw [FormalRV.QParam.elab_H]; rfl) _
 
 /-! ### §12b THE VALUE STEP — the parsed `hIter` IS the parity case split

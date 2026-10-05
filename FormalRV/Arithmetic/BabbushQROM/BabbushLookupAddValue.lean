@@ -55,56 +55,9 @@ open FormalRV.Shor.WindowedCircuit (toffoliCount)
 open FormalRV.Shor.GidneyInPlace.GateReversible (Gate.reverse applyNat_reverse_cancel)
 open FormalRV.CFS (Avoids applyNat_avoids applyNat_update_avoids wellTyped_avoids)
 
-/-! ## §0. `decodeReg` helpers (self-contained; mirror
-`WindowedCircuitCorrect.decodeReg_eq_mod_of_testBit`/`_eq_zero`, re-proved here
-to keep the import surface light). -/
-
-/-- **Register decode of a bit-pattern.**  A register at `idx` holding the
-binary digits of `M` decodes to `M % 2^n`. -/
-theorem decodeReg_eq_mod_of_testBit (idx : Nat → Nat) (n M : Nat) (f : Nat → Bool)
-    (h : ∀ i, i < n → f (idx i) = M.testBit i) :
-    decodeReg idx n f = M % 2 ^ n := by
-  induction n with
-  | zero => simp [decodeReg, Nat.mod_one]
-  | succ k ih =>
-    have hk := ih (fun i hi => h i (Nat.lt_succ_of_lt hi))
-    unfold decodeReg at hk ⊢
-    rw [List.range_succ, List.foldl_append]
-    simp only [List.foldl_cons, List.foldl_nil]
-    rw [hk, h k (Nat.lt_succ_self k)]
-    have hsplit : M % 2 ^ (k + 1) = M % 2 ^ k + 2 ^ k * (M / 2 ^ k % 2) := by
-      rw [pow_succ, Nat.mod_mul]
-    have hbit : M.testBit k = decide (M / 2 ^ k % 2 = 1) :=
-      Nat.testBit_eq_decide_div_mod_eq
-    have hr : M / 2 ^ k % 2 < 2 := Nat.mod_lt _ (by omega)
-    by_cases hb : M.testBit k
-    · rw [if_pos hb]; rw [hb] at hbit
-      have h1 : M / 2 ^ k % 2 = 1 := of_decide_eq_true hbit.symm
-      rw [h1, Nat.mul_one] at hsplit; omega
-    · rw [if_neg hb]
-      have hbf : M.testBit k = false := by
-        cases hM : M.testBit k
-        · rfl
-        · exact absurd hM hb
-      rw [hbf] at hbit
-      have h1 : ¬ (M / 2 ^ k % 2 = 1) := of_decide_eq_false hbit.symm
-      have h0 : M / 2 ^ k % 2 = 0 := by omega
-      rw [h0, Nat.mul_zero, Nat.add_zero] at hsplit; omega
-
-/-- A register reading all-`false` decodes to `0`. -/
-theorem decodeReg_eq_zero (idx : Nat → Nat) (n : Nat) (f : Nat → Bool)
-    (h : ∀ i, i < n → f (idx i) = false) :
-    decodeReg idx n f = 0 := by
-  rw [decodeReg_eq_mod_of_testBit idx n 0 f
-        (fun i hi => by rw [h i hi, Nat.zero_testBit]), Nat.zero_mod]
-
-/-- `decodeReg` peels its top bit. -/
-theorem decodeReg_succ_eq (idx : Nat → Nat) (n : Nat) (f : Nat → Bool) :
-    decodeReg idx (n + 1) f
-      = decodeReg idx n f + (if f (idx n) then 2 ^ n else 0) := by
-  unfold decodeReg
-  rw [List.range_succ, List.foldl_append]
-  simp only [List.foldl_cons, List.foldl_nil]
+/-! ## §0. `decodeReg` helpers.  `decodeReg_eq_mod_of_testBit`, `decodeReg_eq_zero` and
+`decodeReg_succ_eq` live beside `decodeReg` in `Arithmetic/Adder.lean` (namespace
+`FormalRV.BQAlgo`). -/
 
 /-- `decodeReg idx n f < 2^n`. -/
 theorem decodeReg_lt_two_pow (idx : Nat → Nat) (n : Nat) (f : Nat → Bool) :
@@ -671,10 +624,10 @@ def babbushWindowLookupAddSpec
 
 /-! ## §7. Kernel-cleanliness certificates. -/
 
-#verify_clean FormalRV.BQAlgo.BabbushQROM.decodeReg_eq_mod_of_testBit
-#verify_clean FormalRV.BQAlgo.BabbushQROM.decodeReg_eq_zero
+#verify_clean FormalRV.BQAlgo.decodeReg_eq_mod_of_testBit
+#verify_clean FormalRV.BQAlgo.decodeReg_eq_zero
 #verify_clean FormalRV.BQAlgo.BabbushQROM.decodeReg_lt_two_pow
-#verify_clean FormalRV.BQAlgo.BabbushQROM.decodeReg_succ_eq
+#verify_clean FormalRV.BQAlgo.decodeReg_succ_eq
 #verify_clean FormalRV.BQAlgo.BabbushQROM.decodeReg_testBit
 #verify_clean FormalRV.BQAlgo.BabbushQROM.babbushQROMRead_addend_decode
 #verify_clean FormalRV.BQAlgo.BabbushQROM.leafCopyFrom_avoids

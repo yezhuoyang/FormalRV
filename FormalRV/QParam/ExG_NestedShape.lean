@@ -639,11 +639,6 @@ Nothing in this section mentions a state, a matrix or `dim`. It shares exactly o
 theorem cost_scale_zero (c : Cost) : Cost.scale 0 c = {} := by
   simp [Cost.scale]
 
-theorem cost_scale_succ (n : Nat) (c : Cost) :
-    Cost.scale (n + 1) c = Cost.scale n c + c := by
-  show _ = Cost.add _ _
-  simp only [Cost.scale, Cost.add, Nat.succ_mul]
-
 /-- **★ THE COUNT RULE FOR A LOOP.** An index-independent body costs `n ×` its own cost, ∀ n, at
     an ABSTRACT body family. -/
 theorem costN?_unrollAsc (env : VarEnv) (aenv : ArrEnv) (g : Nat → Circ) (c : Cost) :
@@ -1124,13 +1119,6 @@ theorem nested_mem_anc (env : VarEnv) (aenv : ArrEnv) (off M K xb yb acc anc : N
   show off + anc ∈ (Circ.wires env aenv _).map (fun v => off + v)
   exact List.mem_map.mpr ⟨anc, hout, rfl⟩
 
-theorem foldl_max_replicate_one : ∀ (n acc : Nat), acc ≤ 1 →
-    (List.replicate n 1).foldl max acc ≤ 1 := by
-  intro n
-  induction n with
-  | zero => intro acc h; exact h
-  | succ n ih => intro acc h; exact ih _ (max_le h (Nat.le_refl 1))
-
 /-- **★★★ `R` DEPTH — `2·M·K` LAYERS OF WIDTH ONE.** Every Toffoli touches the borrowed wire, so
     the ASAP schedule serialises completely: the depth EQUALS the Toffoli count and no layer ever
     holds two gates. Compare B1, whose `n` gates fit in ONE layer because their wires are
@@ -1174,7 +1162,7 @@ theorem nested_R_depth (aenv : ArrEnv) (f : Nat) (env : VarEnv) (off M K xb yb a
     ring
   · show (layerWidths env aenv c).foldl max 0 ≤ 1
     rw [hlw]
-    exact foldl_max_replicate_one _ 0 (Nat.zero_le 1)
+    exact FormalRV.Core.foldl_max_replicate_one _ 0 (Nat.zero_le 1)
 
 /-! ## §5. NON-VACUITY — a state it moves, and a configuration where the spec is FALSE -/
 
@@ -1416,7 +1404,7 @@ end FormalRV.QParam.ExG
 #verify_clean FormalRV.QParam.ExG.nested_A
 #verify_clean FormalRV.QParam.ExG.nested_A_at_end
 #verify_clean FormalRV.QParam.ExG.cost_scale_zero
-#verify_clean FormalRV.QParam.ExG.cost_scale_succ
+#verify_clean FormalRV.Shor.Program.GateLang.cost_scale_succ
 #verify_clean FormalRV.QParam.ExG.costN?_unrollAsc
 #verify_clean FormalRV.QParam.ExG.costN?_cellCirc
 #verify_clean FormalRV.QParam.ExG.nested_R_count
@@ -1452,7 +1440,7 @@ end FormalRV.QParam.ExG
 #verify_clean FormalRV.QParam.ExG.nested_supports
 #verify_clean FormalRV.QParam.ExG.mem_wires_unrollAsc_of
 #verify_clean FormalRV.QParam.ExG.nested_mem_anc
-#verify_clean FormalRV.QParam.ExG.foldl_max_replicate_one
+#verify_clean FormalRV.Core.foldl_max_replicate_one
 #verify_clean FormalRV.QParam.ExG.nested_R_depth
 #verify_clean FormalRV.QParam.ExG.nested_N_moves
 #verify_clean FormalRV.QParam.ExG.nested_N_moves_ne

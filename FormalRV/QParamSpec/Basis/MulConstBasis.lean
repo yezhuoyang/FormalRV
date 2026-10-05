@@ -235,7 +235,7 @@ theorem cacAct_spec (bits cst ctl accBase addBase v : Nat)
     cases f ctl <;> simp [hcst]
   have hg1add : FormalRV.BQAlgo.decodeReg (fun i => addBase + i) bits g1
       = (if f ctl then cst else 0) := by
-    rw [FormalRV.BQAlgo.BabbushQROM.decodeReg_eq_mod_of_testBit _ bits _ _ hmask]
+    rw [FormalRV.BQAlgo.decodeReg_eq_mod_of_testBit _ bits _ _ hmask]
     exact Nat.mod_eq_of_lt hmlt
   -- ★ AFTER THE ADD — three quoted theorems, each at an ARBITRARY `f`
   set g2 : BasisFn := FormalRV.BQAlgo.Gate.applyNat (cacGate bits accBase addBase) g1 with hg2
@@ -643,7 +643,7 @@ theorem mipAct_spec (bits cst cstInv regBase accBase addBase x T : Nat)
   have hn : 0 < 2 ^ bits := Nat.two_pow_pos bits
   have hxb : x < 2 ^ bits := lt_of_lt_of_le hxT (Nat.pow_le_pow_right (by omega) hT)
   have hacc0 : FormalRV.BQAlgo.decodeReg (fun i => accBase + i) bits f = 0 := by
-    rw [FormalRV.BQAlgo.BabbushQROM.decodeReg_eq_mod_of_testBit _ bits 0 _
+    rw [FormalRV.BQAlgo.decodeReg_eq_mod_of_testBit _ bits 0 _
       (fun i hi => by rw [haccb i hi, Nat.zero_testBit])]
     simp
   -- ★ STAGE 1 — the accumulator gains `cst·x`
@@ -672,7 +672,7 @@ theorem mipAct_spec (bits cst cstInv regBase accBase addBase x T : Nat)
     fun j hj => (h2off _ (Or.inr (by omega))).trans (b1 j hj)
   have h2car : s2 (addBase + bits) = false := (h2off _ (Or.inr (by omega))).trans c1
   have h2accv : FormalRV.BQAlgo.decodeReg (fun i => accBase + i) bits s2 = x := by
-    rw [FormalRV.BQAlgo.BabbushQROM.decodeReg_eq_mod_of_testBit _ bits x _ h2acc]
+    rw [FormalRV.BQAlgo.decodeReg_eq_mod_of_testBit _ bits x _ h2acc]
     exact Nat.mod_eq_of_lt hxb
   -- ★ STAGE 3 — the inverse cancels
   have hy : (cst * x) % 2 ^ bits < 2 ^ bits := Nat.mod_lt _ hn
@@ -1186,7 +1186,7 @@ theorem acGateAll_spec (bits cst accBase addBase v : Nat)
     rw [FormalRV.BQAlgo.decodeReg_ext _ bits g1 f (fun i hi => hg1off _ (fun k _ => by omega))]
     exact hacc
   have hg1add : FormalRV.BQAlgo.decodeReg (fun i => addBase + i) bits g1 = cst := by
-    rw [FormalRV.BQAlgo.BabbushQROM.decodeReg_eq_mod_of_testBit _ bits _ _ hg1band]
+    rw [FormalRV.BQAlgo.decodeReg_eq_mod_of_testBit _ bits _ _ hg1band]
     exact Nat.mod_eq_of_lt hcst
   set g2 : BasisFn := FormalRV.BQAlgo.Gate.applyNat (cacGate bits accBase addBase) g1 with hg2
   have hbridge : g2 = FormalRV.BQAlgo.Gate.applyNat

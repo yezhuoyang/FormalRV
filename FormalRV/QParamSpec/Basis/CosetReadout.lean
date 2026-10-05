@@ -71,13 +71,13 @@ theorem two_words_index_iff (dim bits pBase wBase x y x' y' : Nat) (bg : Nat →
     constructor
     · have hd := FormalRV.BQAlgo.decodeReg_congr (fun i ↦ pBase + i)
         (fun i ↦ pBase + i) bits _ _ (fun i hi ↦ he (pBase + i) (by omega))
-      rw [FormalRV.BQAlgo.BabbushQROM.decodeReg_eq_mod_of_testBit _ bits x _ (hlow x y),
-        FormalRV.BQAlgo.BabbushQROM.decodeReg_eq_mod_of_testBit _ bits x' _ (hlow x' y')] at hd
+      rw [FormalRV.BQAlgo.decodeReg_eq_mod_of_testBit _ bits x _ (hlow x y),
+        FormalRV.BQAlgo.decodeReg_eq_mod_of_testBit _ bits x' _ (hlow x' y')] at hd
       simpa only [Nat.mod_eq_of_lt hx, Nat.mod_eq_of_lt hx'] using hd
     · have hd := FormalRV.BQAlgo.decodeReg_congr (fun i ↦ wBase + i)
         (fun i ↦ wBase + i) bits _ _ (fun i hi ↦ he (wBase + i) (by omega))
-      rw [FormalRV.BQAlgo.BabbushQROM.decodeReg_eq_mod_of_testBit _ bits y _ (hhigh x y),
-        FormalRV.BQAlgo.BabbushQROM.decodeReg_eq_mod_of_testBit _ bits y' _ (hhigh x' y')] at hd
+      rw [FormalRV.BQAlgo.decodeReg_eq_mod_of_testBit _ bits y _ (hhigh x y),
+        FormalRV.BQAlgo.decodeReg_eq_mod_of_testBit _ bits y' _ (hhigh x' y')] at hd
       simpa only [Nat.mod_eq_of_lt hy, Nat.mod_eq_of_lt hy'] using hd
   · rintro ⟨rfl, rfl⟩
     rfl
@@ -155,8 +155,8 @@ theorem write_band_index_iff (dim base n v v' : Nat) (f g : Nat → Bool)
     constructor
     · have hd := FormalRV.BQAlgo.decodeReg_congr (fun i ↦ base + i)
         (fun i ↦ base + i) n _ _ (fun i hi ↦ he (base + i) (by omega))
-      rw [FormalRV.BQAlgo.BabbushQROM.decodeReg_eq_mod_of_testBit _ n v _ (hbit v f),
-        FormalRV.BQAlgo.BabbushQROM.decodeReg_eq_mod_of_testBit _ n v' _ (hbit v' g)] at hd
+      rw [FormalRV.BQAlgo.decodeReg_eq_mod_of_testBit _ n v _ (hbit v f),
+        FormalRV.BQAlgo.decodeReg_eq_mod_of_testBit _ n v' _ (hbit v' g)] at hd
       simpa only [Nat.mod_eq_of_lt hv, Nat.mod_eq_of_lt hv'] using hd
     · apply funbool_to_nat_congr
       intro w hw
@@ -194,9 +194,9 @@ theorem write_band_pattern_iff (base n v u : Nat) (bg : Nat → Bool)
     simpa only [Nat.one_mul] using writeBits_stride_at base 1 v (by omega) n bg i hi
   constructor
   · intro h
-    have hvd := FormalRV.BQAlgo.BabbushQROM.decodeReg_eq_mod_of_testBit
+    have hvd := FormalRV.BQAlgo.decodeReg_eq_mod_of_testBit
       (fun i ↦ base + i) n v _ hbit
-    have hud := FormalRV.BQAlgo.BabbushQROM.decodeReg_eq_mod_of_testBit
+    have hud := FormalRV.BQAlgo.decodeReg_eq_mod_of_testBit
       (fun i ↦ base + i) n u _ h
     rw [hvd, Nat.mod_eq_of_lt hv, Nat.mod_eq_of_lt hu] at hud
     exact hud

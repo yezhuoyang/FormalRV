@@ -523,7 +523,7 @@ theorem recordBand_lowers_eq {dim : Nat} (aenv : ArrEnv) (env envL : VarEnv) (g 
             (recCell dim (off + (0 + k))
               (recE.eval (("i", 0 + k) :: env) aenv + (0 + k)))) Com.cskip) := by
   rw [FormalRV.QParam.elab_forRange]
-  exact FormalRV.Examples.Grover.Spec.lower_unrollAsc_eq (fun k => by
+  exact FormalRV.QParamSpec.lower_unrollAsc_eq (fun k => by
     rw [Circ.mzInto, FormalRV.QParam.elab_seq, FormalRV.QParam.elab_measure,
       FormalRV.QParam.elab_cif, FormalRV.QParam.elab_X]
     rfl) _

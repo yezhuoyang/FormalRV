@@ -31,19 +31,7 @@ open FormalRV.Framework.PauliSem
 open FormalRV.Framework.PPMOp
 open FormalRV.Framework.SurgeryCorrect
 
-/-! ## §1. GF(2) inner product is symmetric (helper) -/
-
-/-- The GF(2) inner product `dotBit` is symmetric. -/
-theorem dotBit_comm (a b : BoolVec) : dotBit a b = dotBit b a := by
-  unfold dotBit
-  have : (a.zip b).countP (fun p => p.1 && p.2) = (b.zip a).countP (fun p => p.1 && p.2) := by
-    induction a generalizing b with
-    | nil => cases b <;> simp
-    | cons x xs ih =>
-      cases b with
-      | nil => simp
-      | cons y ys => simp only [List.zip_cons_cons, List.countP_cons, ih, Bool.and_comm]
-  rw [this]
+/-! ## §1. GF(2) inner product is symmetric: `dotBit_comm` lives in `QEC/GF2Linear.lean`. -/
 
 /-! ## §2. The code state with its logical-X generators -/
 

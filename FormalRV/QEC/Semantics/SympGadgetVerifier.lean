@@ -61,20 +61,6 @@ def zs (m : Nat) (v : SPauli) : BoolVec := v.drop m
 def sympBit (m : Nat) (p q : SPauli) : Bool :=
   dotBit (xs m p) (zs m q) != dotBit (zs m p) (xs m q)
 
-/-- The GF(2) inner product is symmetric — the missing companion to `GF2Linear.dotBit_nil_*`. -/
-theorem dotBit_comm (a b : BoolVec) : dotBit a b = dotBit b a := by
-  have key : ∀ u v : BoolVec,
-      (u.zip v).countP (fun p => p.1 && p.2) = (v.zip u).countP (fun p => p.1 && p.2) := by
-    intro u
-    induction u with
-    | nil => intro v; cases v <;> simp
-    | cons x xs ih =>
-        intro v
-        cases v with
-        | nil => simp
-        | cons y ys => simp [List.countP_cons, ih ys, Bool.and_comm]
-  simp [dotBit, key a b]
-
 /-- The form is alternating: every Pauli commutes with itself, for free over GF(2). -/
 theorem sympBit_self (m : Nat) (p : SPauli) : sympBit m p p = false := by
   simp [sympBit, dotBit_comm (xs m p) (zs m p)]
@@ -588,7 +574,7 @@ theorem old_controls_were_all_undeformed :
 
 /-! ## §8. THE GATE. -/
 
-#verify_clean dotBit_comm
+#verify_clean FormalRV.Framework.LDPC.dotBit_comm
 #verify_clean sympBit_self
 #verify_clean SympGadget.k_ledger
 #verify_clean SympGadget.verify_gives_ledger

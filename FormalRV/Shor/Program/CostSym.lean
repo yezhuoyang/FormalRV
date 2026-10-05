@@ -348,6 +348,12 @@ def CostExpr.readsVar (v : String) : CostExpr → Bool
 def Cost.scale (n : Nat) (c : Cost) : Cost :=
   { t := n * c.t, toff := n * c.toff, cliff := n * c.cliff, rot := n * c.rot, meas := n * c.meas }
 
+/-- `Cost.scale` peels one repetition. -/
+theorem cost_scale_succ (n : Nat) (c : Cost) :
+    Cost.scale (n + 1) c = Cost.scale n c + c := by
+  show _ = Cost.add _ _
+  simp only [Cost.scale, Cost.add, Nat.succ_mul]
+
 /-- **Closed-form evaluation.**  Identical to `CostExpr.eval` except that an index-INDEPENDENT
     loop body is evaluated once and multiplied, instead of folded `hi - lo` times.  This is what
     turns `sum k in [0, (P+1)*W1). body` into `(P+1)*W1 x cost(body)` — the paper's own tally

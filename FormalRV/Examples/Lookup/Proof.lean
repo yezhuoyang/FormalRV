@@ -49,6 +49,24 @@ theorem lkDefs_names :
     lkDefs.map (·.1) = ["bit", "wordPop", "posAt", "posSeg", "xorLow", "anyRowBit", "posUsed"] :=
   rfl
 
+/-- The `bit` and `xorLow` defines, off the parse, so `xorLow` can be evaluated in a target. -/
+theorem find_bit :
+    lkDefs.find? (fun p => p.1 == "bit")
+      = some ("bit", { params := ["e", "k"],
+                       body := ((SExpr.var "e").shr (SExpr.var "k")).mod (SExpr.lit 2) }) := rfl
+
+theorem find_xorLow :
+    lkDefs.find? (fun p => p.1 == "xorLow")
+      = some ("xorLow",
+          { params := ["k", "x", "y"],
+            body := SExpr.iteCmp CmpOp.eq (SExpr.var "k") (SExpr.lit 0) (SExpr.lit 0)
+              ((SExpr.app "xorLow"
+                  [(SExpr.var "k").sub (SExpr.lit 1), SExpr.var "x", SExpr.var "y"]).add
+                (((SExpr.lit 2).pow ((SExpr.var "k").sub (SExpr.lit 1))).mul
+                  ((SExpr.app "bit" [SExpr.var "x", (SExpr.var "k").sub (SExpr.lit 1)]).xor
+                    (SExpr.app "bit"
+                      [SExpr.var "y", (SExpr.var "k").sub (SExpr.lit 1)])))) }) := rfl
+
 /-- ★★★★★ **THE PROGRAM `lookup`, PINNED — AND THE `cb` ARGUMENT IS NOT WHAT THE TEXT SAYS.**
 
 `Lookup.prog:26` reads `unaryQROMCoh(d, W, addrBase, ancBase, posBase, posStride, ctlW, 0, 0, 0)`

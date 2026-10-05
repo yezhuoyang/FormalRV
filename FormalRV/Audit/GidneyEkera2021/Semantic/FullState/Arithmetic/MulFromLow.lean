@@ -31,8 +31,6 @@ qparmspec_def newMFL from
 def mulPrepN (bits low reg acc add z : Nat) : Nat :=
   setRegN (setRegN (setRegN z reg bits (getRegN z reg low)) acc bits 0) add (bits + 1) 0
 
-theorem getRegN_lt (z b n : Nat) : getRegN z b n < 2 ^ n := Nat.mod_lt _ (Nat.two_pow_pos n)
-
 theorem getRegN_setRegN_prefix {z b n v m : Nat} (hm : m ≤ n) :
     getRegN (setRegN z b n v) b m = v % 2 ^ m := by
   apply Nat.eq_of_testBit_eq; intro j

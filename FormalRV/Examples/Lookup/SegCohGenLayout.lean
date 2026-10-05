@@ -401,7 +401,7 @@ theorem g_inVec_nf :
       = ((List.range (2^d)).map
           (fun j => g j • f_to_vec dim (gBasisAt d W addrB ancB posB ct j jy ju))).sum := by
   rw [Assertion.toVec, SegCohD2.lkSegPre_ket, SegCohD2Run.preKet_pin,
-    SegCohD2Run.toVec_sumBasis lkDefs 64
+    FormalRV.QParamSpec.QParamSpec.Meaning.toVec_sumBasis lkDefs 64
       (gCtxAt d W addrB ancB posB sl ss ct base tOff cb dim tf jy ju g) dim "k" _ "α" _
       SegCohD2Run.preW SegCohD2Run.preW_isBasis (2^d)
       (g_nK d W addrB ancB posB sl ss ct base tOff cb dim tf jy ju g)]
@@ -420,7 +420,7 @@ theorem g_outVec_nf (htf : ∀ k, tf k = ((tv k : Nat):ℂ)) (hW : W + 2 ≤ 64)
             (gBasisAt d W addrB ancB posB ct j
               (xorLowN W jy (ju * tv (tOff + base + j))) ju))).sum := by
   rw [SegCohD2Run.postKet_pin,
-    SegCohD2Run.toVec_sumBasis lkDefs 64
+    FormalRV.QParamSpec.QParamSpec.Meaning.toVec_sumBasis lkDefs 64
       (gCtxAt d W addrB ancB posB sl ss ct base tOff cb dim tf jy ju g) dim "k" _ "α" _
       SegCohD2Run.postW SegCohD2Run.postW_isBasis (2^d)
       (g_nK d W addrB ancB posB sl ss ct base tOff cb dim tf jy ju g)]

@@ -102,7 +102,7 @@ theorem cosetGate_applyNat (bits cm N Ninv kOff regBase accBase addBase x : Nat)
     (hfadd bits (le_refl bits))
   have hgdec : FormalRV.BQAlgo.decodeReg (fun i => regBase + i) bits
       (mipAct bits N Ninv regBase accBase addBase cm f) = (N * x) % 2 ^ bits := by
-    rw [FormalRV.BQAlgo.BabbushQROM.decodeReg_eq_mod_of_testBit _ bits _ _ mr]
+    rw [FormalRV.BQAlgo.decodeReg_eq_mod_of_testBit _ bits _ _ mr]
     exact Nat.mod_eq_of_lt (Nat.mod_lt _ hn)
   -- ★ STAGE 3 — the offset, quoted
   obtain ⟨ar, aadd, acar, _⟩ := acGateAll_spec bits kOff regBase addBase _ (by omega)

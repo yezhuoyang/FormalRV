@@ -33,6 +33,18 @@ def dotBit (a b : BoolVec) : Bool :=
 @[simp] theorem dotBit_nil_right (a : BoolVec) : dotBit a [] = false := by
   cases a <;> simp [dotBit]
 
+/-- The GF(2) inner product `dotBit` is symmetric. -/
+theorem dotBit_comm (a b : BoolVec) : dotBit a b = dotBit b a := by
+  unfold dotBit
+  have : (a.zip b).countP (fun p => p.1 && p.2) = (b.zip a).countP (fun p => p.1 && p.2) := by
+    induction a generalizing b with
+    | nil => cases b <;> simp
+    | cons x xs ih =>
+      cases b with
+      | nil => simp
+      | cons y ys => simp only [List.zip_cons_cons, List.countP_cons, ih, Bool.and_comm]
+  rw [this]
+
 /-! ## Matrix transpose and A·Bᵀ -/
 
 /-- GF(2) transpose of a matrix with `ncols` columns: row `j` of the

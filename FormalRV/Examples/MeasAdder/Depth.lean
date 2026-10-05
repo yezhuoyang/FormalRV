@@ -57,7 +57,7 @@ namespace FormalRV.Examples.MeasAdder.Spec
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
 open FormalRV.QParam (elabAt)
-open FormalRV.QParam.ExH (Sched stepAll schedAll circDepth opWires)
+open FormalRV.QParam.ExH (Sched stepAll schedAll schedAll_append circDepth opWires)
 open FormalRV.Shor.Program.Layering (opSupports)
 open FormalRV.QParamSpec.Programs (measAdder)
 
@@ -171,11 +171,6 @@ theorem quietStepLe (st : Sched) (s : List Nat) (M : Nat)
     show (if s.contains q then 1 + s.foldl (fun a r => max a (st.ready r)) 0 else st.ready q)
         = st.ready q
     rw [if_neg (by simpa using hq)]
-
-theorem schedAll_append (st : Sched) (L1 L2 : List (List Nat)) :
-    schedAll st (L1 ++ L2) = schedAll (schedAll st L1) L2 := by
-  show (L1 ++ L2).foldl stepAll st = L2.foldl stepAll (L1.foldl stepAll st)
-  rw [List.foldl_append]
 
 /-! ### Small membership plumbing -/
 

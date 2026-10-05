@@ -43,6 +43,7 @@ import FormalRV.QEC.Semantics.PPMInstrument
 import FormalRV.PauliRotation.Semantics.Core
 import FormalRV.QEC.Semantics.SympGadgetVerifier
 import FormalRV.Verifier.ProofGate
+import FormalRV.Core.Boolean
 
 namespace FormalRV.QEC.Semantics.SympBridge
 
@@ -163,10 +164,7 @@ theorem antic_pauliOfBits (x₁ z₁ x₂ z₂ : Bool) :
 single cons-law is the whole translation — an intermediate `xorFold` layer, which an earlier draft
 carried, is redundant and has been removed. -/
 
-/-- Adding one flips the parity bit. -/
-theorem parity_succ (k : Nat) : decide ((k + 1) % 2 = 1) = ! decide (k % 2 = 1) := by
-  have h : k % 2 = 0 ∨ k % 2 = 1 := by omega
-  rcases h with h | h <;> simp [Nat.add_mod, h]
+open FormalRV.Framework.Boolean (parity_succ)
 
 /-- **★★ THE CONS LAW.**  This is the only fact about `dotBit` the bridge needs. -/
 theorem dotBit_cons (a b : Bool) (as bs : BoolVec) :
@@ -389,7 +387,7 @@ theorem decode_from_isotropic (m : Nat) (S : BoolMat) (sel : List Symp.SPauli) (
 #verify_clean opsMat_comm_of_parity
 #verify_clean opsMat_anticomm_of_parity
 #verify_clean antic_pauliOfBits
-#verify_clean parity_succ
+#verify_clean FormalRV.Framework.Boolean.parity_succ
 #verify_clean dotBit_cons
 #verify_clean xor_rearrange
 #verify_clean pauliFn_shift

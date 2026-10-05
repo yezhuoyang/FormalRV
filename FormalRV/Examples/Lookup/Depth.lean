@@ -151,7 +151,7 @@ theorem depth_and_width_of_rippleC (env : VarEnv) (aenv : ArrEnv) (c : Circ)
   · show (layerWidths env aenv c).length = _
     rw [h, List.length_replicate]
   · show (layerWidths env aenv c).foldl max 0 ≤ 1
-    rw [h]; exact foldl_max_replicate_one _ 0 (Nat.zero_le 1)
+    rw [h]; exact FormalRV.Core.foldl_max_replicate_one _ 0 (Nat.zero_le 1)
 
 /-! ## §3 THIS IS A WIDENING, NOT A SECOND RAIL
 

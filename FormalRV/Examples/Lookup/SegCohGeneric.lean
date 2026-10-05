@@ -1078,7 +1078,7 @@ theorem segChan_run_hypotheses_are_satisfiable :
     rcases hr' with rfl | rfl | rfl <;>
       · rw [proj_false_on_f_to_vec 10 _ (by norm_num)]
         simp
-  · exact ListDriver.pure_ne_zero 10 (fun _ => false)
+  · exact FormalRV.Shor.ProgramAdapters.CircPairRail.outerOf_self_ne_zero 10 (fun _ => false)
 
 /-! ## §5 ⚠ WHAT IS AND IS NOT GENERIC — the residual, stated as `Prop`s
 

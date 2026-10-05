@@ -124,6 +124,32 @@ theorem toVec_of_isBasis (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
   rw [denote_singleton_of_isBasis de fuel c w h (fun _ => false)]
   simp
 
+/-- A list bind of `pure ∘ f` is `map f`. -/
+theorem bindPure {α β : Type} (f : α → β) (l : List α) :
+    (l >>= fun a => pure (f a)) = l.map f := List.map_eq_flatMap.symm
+
+/-- ★★★★★ **THE `toVec` NORMAL FORM OF A `Σ k . α(k) · basisWriter`.** -/
+theorem toVec_sumBasis (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
+    (nm : String) (bd : SExpr) (anm : String) (ie : SExpr) (W : Writer)
+    (hW : isBasisWriter W = true) (n : Nat) (hn : toN (SExpr.evalF de fuel c bd) = n) :
+    Ket.toVec de fuel c dim (.sum nm bd (.smul (SExpr.amp anm ie) (.w W)))
+      = ((List.range n).map (fun j =>
+          (SExpr.evalF de fuel (c.withVar nm ((j : Nat) : ℂ)) (SExpr.amp anm ie) * 1)
+            • f_to_vec dim
+                (basisOf de fuel (c.withVar nm ((j : Nat) : ℂ)) W (fun _ => false)))).sum := by
+  have hsing : ∀ (c' : Ctx) (f : BasisFn),
+      Writer.denote de fuel c' W f = [((1 : ℂ), basisOf de fuel c' W f)] :=
+    fun c' f => denote_singleton_of_isBasis de fuel c' W hW f
+  have hd : Ket.denote de fuel c (.sum nm bd (.smul (SExpr.amp anm ie) (.w W))) (fun _ => false)
+      = (List.range n).map (fun j =>
+          (SExpr.evalF de fuel (c.withVar nm ((j : Nat) : ℂ)) (SExpr.amp anm ie) * 1,
+           basisOf de fuel (c.withVar nm ((j : Nat) : ℂ)) W (fun _ => false))) := by
+    simp only [Ket.denote, hsing, hn, List.map_cons, List.map_nil, ← List.map_eq_flatMap,
+      bindPure, List.map_map, Function.comp_def]
+  show ((Ket.denote de fuel c _ (fun _ => false)).map (fun p => p.1 • f_to_vec dim p.2)).sum = _
+  rw [hd, List.map_map]
+  rfl
+
 /-- ★★★★★★ **A UNITARY CELL ON A PURE STATE STAYS PURE, AND THE VECTOR IS ALL THAT MOVES.**
 
 `c_eval (Com.embedU U) ρ` is `U ρ Uᴴ`, so on `ρ = v vᴴ` the whole channel step collapses to `U v`.
@@ -691,6 +717,14 @@ the `some w` arm has always worked for measuring blocks like `mz`. -/
 noncomputable def restWires (dim : Nat) (ws : List Nat) : List Nat :=
   (List.range dim).filter (fun w => decide (w ∉ ws))
 
+/-- two wire lists with the same MEMBERS leave the same rest-set. -/
+theorem restWires_congr {dim : Nat} {ws ws' : List Nat} (h : ∀ w, w ∈ ws ↔ w ∈ ws') :
+    restWires dim ws = restWires dim ws' := by
+  unfold restWires
+  apply List.filter_congr
+  intro w _
+  simp only [h w]
+
 /-! ### §1c′ FORGETTING THE UNNAMED WIRES — the machinery the `| none =>` arm actually needs.
 
 ★★★★★★ **THIS IS THE FIX `specTripleTooStrong`'s DOCSTRING HAS NAMED FOR MONTHS.**  It pointed at a
@@ -724,6 +758,76 @@ theorem forgetRest_nil (dim : Nat) (ρ : DensityMat dim) : forgetRest dim [] ρ 
 
 theorem forgetRest_cons (dim w : Nat) (t : List Nat) (ρ : DensityMat dim) :
     forgetRest dim (w :: t) ρ = forgetRest dim t (c_eval (resetAt dim w) ρ) := rfl
+
+/-- ★★★★ **THE RESET CELL, AS TWO KRAUS PADS.** -/
+theorem c_eval_resetAt (dim w : Nat) (ρ : DensityMat dim) :
+    c_eval (resetAt dim w) ρ
+      = pad_u dim w (σx * BaseUCom.bool_to_matrix true) * ρ
+          * pad_u dim w (BaseUCom.bool_to_matrix true * σx)
+        + pad_u dim w (BaseUCom.bool_to_matrix false) * ρ
+          * pad_u dim w (BaseUCom.bool_to_matrix false) := by
+  have hX : uc_eval (BaseUCom.X w : BaseUCom dim) = pad_u dim w σx := by
+    show ueval_r dim w BaseUCom.U_X = _
+    simp only [BaseUCom.U_X, ueval_r]
+    rw [rotation_X]
+  have hσ : (σx : Matrix (Fin 2) (Fin 2) ℂ)ᴴ = σx := by
+    ext i j; fin_cases i <;> fin_cases j <;> simp [σx, Matrix.conjTranspose_apply]
+  show c_eval (Com.embedU (BaseUCom.X w))
+        (BaseUCom.proj w dim true * ρ * (BaseUCom.proj w dim true)ᴴ)
+      + c_eval (Com.cskip : BaseCom dim)
+        (BaseUCom.proj w dim false * ρ * (BaseUCom.proj w dim false)ᴴ) = _
+  rw [FormalRV.Framework.BaseCom.c_eval_embedU, FormalRV.Framework.BaseCom.c_eval_skip,
+    FormalRV.Framework.BaseUCom.proj_conjTranspose, FormalRV.Framework.BaseUCom.proj_conjTranspose,
+    hX, pad_u_conjTranspose, hσ]
+  rw [← pad_u_mul_pad_u dim w (BaseUCom.bool_to_matrix true) σx,
+    ← pad_u_mul_pad_u dim w σx (BaseUCom.bool_to_matrix true)]
+  simp only [proj_eq_pad, Matrix.mul_assoc]
+
+/-- ★★★★★ **THE RESET CELL IS BLIND TO AN `X` ON ITS OWN WIRE.** -/
+theorem resetAt_blind_to_X (dim w : Nat) (ρ : DensityMat dim) :
+    c_eval (resetAt dim w) (pad_u dim w σx * ρ * pad_u dim w σx)
+      = c_eval (resetAt dim w) ρ := by
+  have h1 : σx * BaseUCom.bool_to_matrix true * σx = BaseUCom.bool_to_matrix false := by
+    show σx * proj1 * σx = proj0
+    ext i j; fin_cases i <;> fin_cases j <;>
+      simp [σx, proj0, proj1, Matrix.mul_apply, Fin.sum_univ_two]
+  have h0 : σx * BaseUCom.bool_to_matrix false = BaseUCom.bool_to_matrix true * σx := by
+    show σx * proj0 = proj1 * σx
+    ext i j; fin_cases i <;> fin_cases j <;>
+      simp [σx, proj0, proj1, Matrix.mul_apply, Fin.sum_univ_two]
+  have hσ : σx * (BaseUCom.bool_to_matrix true * σx) = BaseUCom.bool_to_matrix false := by
+    rw [← Matrix.mul_assoc]; exact h1
+  rw [c_eval_resetAt, c_eval_resetAt, pad_sandwich, pad_sandwich, h1, hσ,
+    proj0_σx_eq, h0, add_comm]
+
+/-- ★★★★★ **A WIRE ALREADY AT `|0⟩` IS UNTOUCHED BY ITS RESET.** -/
+theorem resetAt_of_support (dim w : Nat) (ρ : DensityMat dim) (hρ : ρᴴ = ρ)
+    (h : BaseUCom.proj w dim false * ρ = ρ) :
+    c_eval (resetAt dim w) ρ = ρ := by
+  have h1 : BaseUCom.proj w dim true * ρ = 0 := by
+    conv_lhs => rw [← h]
+    rw [proj_eq_pad, proj_eq_pad, ← Matrix.mul_assoc, pad_u_mul_pad_u]
+    show pad_u dim w (proj1 * proj0) * ρ = 0
+    rw [proj1_mul_proj0, pad_u_zero, Matrix.zero_mul]
+  rw [c_eval_resetAt]
+  have e1 : pad_u dim w (σx * BaseUCom.bool_to_matrix true) * ρ = 0 := by
+    rw [← pad_u_mul_pad_u dim w (BaseUCom.bool_to_matrix true) σx, Matrix.mul_assoc]
+    rw [show pad_u dim w (BaseUCom.bool_to_matrix true) = BaseUCom.proj w dim true from rfl, h1,
+      Matrix.mul_zero]
+  rw [e1, Matrix.zero_mul, zero_add]
+  show BaseUCom.proj w dim false * ρ * BaseUCom.proj w dim false = ρ
+  have hs := stabilises_of_support (BaseUCom.proj w dim false) ρ
+    (FormalRV.Framework.BaseUCom.proj_conjTranspose w dim false) hρ h
+  rwa [FormalRV.Framework.BaseUCom.proj_conjTranspose] at hs
+
+/-- ★★★★★ **A STATE ALREADY `|0⟩` ON EVERY FORGOTTEN WIRE IS A FIXED POINT.** -/
+theorem forgetRest_of_support (dim : Nat) :
+    ∀ (rs : List Nat) (ρ : DensityMat dim), ρᴴ = ρ →
+      (∀ w ∈ rs, BaseUCom.proj w dim false * ρ = ρ) → forgetRest dim rs ρ = ρ
+  | [],     _, _,  _ => rfl
+  | w :: t, ρ, hρ, h => by
+      rw [forgetRest_cons, resetAt_of_support dim w ρ hρ (h w (by simp))]
+      exact forgetRest_of_support dim t ρ hρ (fun u hu => h u (by simp [hu]))
 
 /-- ★★★★★★ **`{{ ket }}` MEANS: equal AFTER FORGETTING the wires the `ensures` never names.**
 

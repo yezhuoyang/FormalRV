@@ -5,7 +5,7 @@
 
   ⚠ NONE OF THIS IS ABOUT GROVER.  It lived in `QParamSpec/Grover.lean` §13.1-§13.3a because Grover
   was the first program whose resource column needed it, and it stayed there while FOUR
-  `Arithmetic/Corpus/CorpusArithResource*.lean` files and `Basis/PopcountCostBasis.lean` grew to
+  `Arithmetic/Corpus/CorpusArithResource*.lean` files grew to
   depend on it — a general rail reachable only through an example.
 
   What it holds:
@@ -16,8 +16,8 @@
     `cost_reverse`, `cRevLedger`, `cRev_unrollAsc`);
   * the loop folds: `cost_seq`, `costLedger`, `cost_unrollAsc_sum` / `_const`, `cost_downFrom_sum`,
     `cost_unrollDown_sum`;
-  * the bitmask cell `popcN` with `popcN_succ` and `sum_bitmask` — ⚠ `popcN` IS DEFINED HERE, and
-    `Basis/PopcountCostBasis.lean` proves its lemmas;
+  * the bitmask cell `popcN` with `popcN_succ` and `sum_bitmask` — ⚠ `popcN` IS DEFINED HERE, with
+    `popcN_eq_list_sum`;
   * ★★★★★★ the `call -> forRange -> leaf` descent, once: `cost_call_forRange_sum` / `_const`.
 
   The Grover-specific cost proofs that consume these (`andChain_cost`, `mcz_cost`,
@@ -46,11 +46,6 @@ theorem cost_add_eq (a b : Cost) :
 
 theorem cost_add_comm (a b : Cost) : a + b = b + a := by
   cases a; cases b
-  simp only [cost_add_eq, Cost.mk.injEq]
-  omega
-
-theorem cost_zero_add (a : Cost) : ({} : Cost) + a = a := by
-  cases a
   simp only [cost_add_eq, Cost.mk.injEq]
   omega
 
@@ -280,6 +275,14 @@ def popcN (C n : Nat) : Nat := ∑ k ∈ Finset.range n, (if Nat.testBit C k the
 theorem popcN_succ (C j : Nat) :
     popcN C (j + 1) = popcN C j + (if Nat.testBit C j then 1 else 0) :=
   Finset.sum_range_succ _ _
+
+/-- `popcN` as a `List` sum — the shape `evalF_sum_nat` hands back. -/
+theorem popcN_eq_list_sum (C : Nat) : ∀ n : Nat,
+    popcN C n = ((List.range n).map (fun j => if C.testBit j then 1 else 0)).sum := by
+  intro n
+  induction n with
+  | zero => simp [popcN]
+  | succ t ih => rw [popcN_succ, ih, List.range_succ]; simp
 
 /-- ★★★★ **THE BRIDGE.**  A bitmask cell's componentwise partial sum IS `popcN * cellCost`.
     Stated per-component because `Cost` has five independent fields and `cost_unrollAsc_sum`

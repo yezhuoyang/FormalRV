@@ -41,14 +41,6 @@ open FormalRV.Framework FormalRV.Framework.Gate FormalRV.BQAlgo
 
 /-! ## §1. Register-decode bit lemmas: reading individual bits back out. -/
 
-/-- `decodeReg` peels its top bit (weight `2^n` at `idx n`). -/
-theorem decodeReg_succ_eq (idx : Nat → Nat) (n : Nat) (f : Nat → Bool) :
-    decodeReg idx (n + 1) f
-      = decodeReg idx n f + (if f (idx n) then 2 ^ n else 0) := by
-  unfold decodeReg
-  rw [List.range_succ, List.foldl_append]
-  simp only [List.foldl_cons, List.foldl_nil]
-
 /-- A `n`-bit register decode is `< 2^n`. -/
 theorem decodeReg_lt_two_pow (idx : Nat → Nat) (n : Nat) (f : Nat → Bool) :
     decodeReg idx n f < 2 ^ n := by

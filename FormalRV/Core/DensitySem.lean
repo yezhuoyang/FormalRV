@@ -34,6 +34,13 @@ abbrev DensityMat (dim : Nat) := Square dim
     type). -/
 abbrev Superoperator (dim : Nat) := DensityMat dim → DensityMat dim
 
+/-- A padded sandwich collapses to the padded products. -/
+theorem pad_sandwich (dim w : Nat) (A B C D : Matrix (Fin 2) (Fin 2) ℂ) (ρ : DensityMat dim) :
+    pad_u dim w A * (pad_u dim w B * ρ * pad_u dim w C) * pad_u dim w D
+      = pad_u dim w (A * B) * ρ * pad_u dim w (C * D) := by
+  rw [← pad_u_mul_pad_u dim w B A, ← pad_u_mul_pad_u dim w D C]
+  simp only [Matrix.mul_assoc]
+
 namespace BaseCom
 open BaseUCom
 

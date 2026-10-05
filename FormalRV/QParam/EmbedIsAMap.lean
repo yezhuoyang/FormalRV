@@ -77,8 +77,11 @@
 -/
 import FormalRV.Shor.Program.GateLangLower
 import FormalRV.Verifier.ProofGate
+import FormalRV.Core.FoldMax
 
 namespace FormalRV.QParam.EmbedMap
+
+open FormalRV.Core (foldl_congr_fn)
 
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
@@ -282,15 +285,8 @@ no capture-freedom side condition at all — because `Circ.costN?` reads no wire
 it DOES read are `Rz`'s index `k` and a loop's bounds, and `Circ.place` leaves both alone by
 construction; a slot-blind traversal (`substE`) would break exactly here. -/
 
-/-- Pointwise-equal step functions fold to the same value.  ⚠ Stated as a LEMMA rather than
-    inlined: restating the `match` of `costN?`/`toBaseCom` in a `have` elaborates to a DIFFERENT
-    auxiliary matcher, so a `rw` on the restated lambda does not fire. -/
-theorem foldl_congr_fn {α β : Type} (f g : α → β → α) (h : ∀ a b, f a b = g a b) :
-    ∀ (l : List β) (a : α), l.foldl f a = l.foldl g a := by
-  intro l
-  induction l with
-  | nil => intro a; rfl
-  | cons x xs ih => intro a; simp only [List.foldl_cons, h, ih]
+-- `foldl_congr_fn` (pointwise-equal step functions fold to the same value) lives in
+-- `Core/FoldMax.lean`.
 
 /-- The `foldr` companion, for `toBaseCom`'s head-first loop. -/
 theorem foldr_congr_fn {α β : Type} (f g : β → α → α) (h : ∀ b a, f b a = g b a) :
@@ -1378,7 +1374,7 @@ the tree is `Com.embedU`, a constructor of the target IR that this refactor does
 #verify_clean FormalRV.QParam.EmbedMap.shift_translates
 #verify_clean FormalRV.QParam.EmbedMap.translates_gen
 #verify_clean FormalRV.QParam.EmbedMap.comp_shift_translates
-#verify_clean FormalRV.QParam.EmbedMap.foldl_congr_fn
+#verify_clean FormalRV.Core.foldl_congr_fn
 #verify_clean FormalRV.QParam.EmbedMap.foldr_congr_fn
 #verify_clean FormalRV.QParam.EmbedMap.place_costN
 #verify_clean FormalRV.QParam.EmbedMap.embed_place_cost

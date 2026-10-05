@@ -719,14 +719,7 @@ theorem circCostSym?_forRangeDown (v : String) (hi : GExpr) (b : Circ) (ce : Cos
 
 /-! ### `= n · cost b` when the body cost is index-independent -/
 
-private theorem cost_ext {a b : Cost} (ht : a.t = b.t) (hto : a.toff = b.toff)
-    (hc : a.cliff = b.cliff) (hr : a.rot = b.rot) (hm : a.meas = b.meas) : a = b := by
-  cases a; cases b; simp_all
-
 private theorem cost_add_def (a b : Cost) : a + b = Cost.add a b := rfl
-
-private theorem cost_zero_add (c : Cost) : ({} : Cost) + c = c := by
-  refine cost_ext ?_ ?_ ?_ ?_ ?_ <;> simp [cost_add_def, Cost.add]
 
 private theorem cost_add_scale (init c : Cost) (m : Nat) :
     init + c + Cost.scale m c = init + Cost.scale (m + 1) c := by

@@ -52,6 +52,9 @@ abbrev Superposition := List (ℂ × BasisFn)
 def setAt (f : BasisFn) (w : Nat) (b : Bool) : BasisFn :=
   fun k => if k == w then b else f k
 
+theorem setAt_ne (g : BasisFn) (u w : Nat) (b : Bool) (h : w ≠ u) : setAt g u b w = g w := by
+  simp [setAt, h]
+
 /-! ## §1 BANDS — `GRAMMAR.md` §6, three forms, on `q` and on `c` -/
 
 -- ⚠ `Space` is LAYER 1's (`QParamExpr.lean`): a band is read as a VALUE there

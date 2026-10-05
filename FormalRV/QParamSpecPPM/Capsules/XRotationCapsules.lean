@@ -50,7 +50,7 @@ theorem quarter_x_matrix (dim Q : Nat) (hQ : Q < dim) :
   have hconj : hMatrix * rotOf (Real.pi / 4) σz * hMatrix =
       rotOf (Real.pi / 4) σx := by
     simp [rotOf, Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_smul, Matrix.smul_mul,
-      hMatrix_mul_hMatrix, σi_eq_one, QuarterRotEncapsulation.hMatrix_σz_hMatrix]
+      hMatrix_mul_hMatrix, σi_eq_one, FormalRV.Framework.hMatrix_σz_hMatrix]
   have hs : rotOf (Real.pi / 4) σz = phaseC (-(Real.pi / 4)) • sMatrix := dict_S
   rw [← hconj, hs, Matrix.mul_smul, Matrix.smul_mul, pad_u_smul,
     ← pad_u_mul_pad_u, ← pad_u_mul_pad_u]

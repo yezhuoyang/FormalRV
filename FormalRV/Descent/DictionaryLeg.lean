@@ -540,13 +540,6 @@ theorem hadamard_dictionary (n q : Nat) (hq : q < n) :
 
 /-! ## §8. THE PERMUTATION ENTRY: CNOT, and the SWAPs of the bit-reversal cascade. -/
 
-theorem update_self (f : Nat → Bool) (t : Nat) : update f t (f t) = f := by
-  funext k
-  rw [update_apply]
-  by_cases h : k = t
-  · rw [if_pos h, h]
-  · rw [if_neg h]
-
 /-- `CX c t` acting on a basis vector: flip bit `t` iff bit `c` is set. -/
 theorem applyMat_CX_mul_basis (n c t v : Nat) (hct : c ≠ t) (ht : t < n) (hv : v < 2 ^ n) :
     FormalRV.PauliRotation.applyMat n (.CX c t) * basis_vector (2 ^ n) v
@@ -758,7 +751,7 @@ theorem aqft2Rots_uc_eval_bridge (n k : Nat) (hk : k + 1 ≤ n) :
 #verify_clean FormalRV.Descent.Dictionary.revPerm_flip_funbool
 #verify_clean FormalRV.Descent.Dictionary.revPerm_hadSum_revPerm_mul_f_to_vec
 #verify_clean FormalRV.Descent.Dictionary.hadamard_dictionary
-#verify_clean FormalRV.Descent.Dictionary.update_self
+#verify_clean FormalRV.Framework.update_self
 #verify_clean FormalRV.Descent.Dictionary.applyMat_CX_mul_basis
 #verify_clean FormalRV.Descent.Dictionary.cnot_dictionary
 #verify_clean FormalRV.Descent.Dictionary.swap_dictionary

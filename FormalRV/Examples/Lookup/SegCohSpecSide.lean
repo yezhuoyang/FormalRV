@@ -460,7 +460,7 @@ theorem bit_app (F : Nat) (c : Ctx) (ax am : SExpr) (x m : Nat)
     (hm : SExpr.evalF lkDefs F c am = ((m:Nat):ℂ)) :
     SExpr.evalF lkDefs (F+1) c (.app "bit" [ax, am])
       = (((if x.testBit m then 1 else 0 : Nat)) : ℂ) := by
-  rw [SExpr.evalF, SegCohD2.find_bit]
+  rw [SExpr.evalF, FormalRV.Examples.Lookup.find_bit]
   simp only [List.map_cons, List.map_nil, hx, hm]
   show SExpr.evalF lkDefs F _ (((SExpr.var "e").shr (SExpr.var "k")).mod (SExpr.lit 2)) = _
   have he : ({ c with vars := (["e","k"].zip [((x:Nat):ℂ), ((m:Nat):ℂ)]) ++ c.vars } : Ctx).lookupVar
@@ -836,7 +836,7 @@ theorem inVec_nf_generic :
       = ((List.range (2^d)).map
           (fun j => g j • f_to_vec (2*d + W + 2^d) (segBasisAt d W j jy ju))).sum := by
   rw [Assertion.toVec, SegCohD2.lkSegPre_ket, SegCohD2Run.preKet_pin,
-    SegCohD2Run.toVec_sumBasis lkDefs 64 (segCtxAtG d W sl ss tf jy ju g) (2*d + W + 2^d) "k" _ "α" _
+    FormalRV.QParamSpec.QParamSpec.Meaning.toVec_sumBasis lkDefs 64 (segCtxAtG d W sl ss tf jy ju g) (2*d + W + 2^d) "k" _ "α" _
       SegCohD2Run.preW SegCohD2Run.preW_isBasis (2^d)
       (nK_generic d W sl ss tf jy ju g)]
   refine congrArg List.sum (List.map_congr_left (fun j _ => ?_))
@@ -850,7 +850,7 @@ theorem outVec_nf_generic (htf : ∀ k, tf k = ((tv k : Nat):ℂ)) (hW : W + 2 �
           (fun j => g j • f_to_vec (2*d + W + 2^d)
             (segBasisAt d W j (xorLowN W jy (ju * tv j)) ju))).sum := by
   rw [SegCohD2Run.postKet_pin,
-    SegCohD2Run.toVec_sumBasis lkDefs 64 (segCtxAtG d W sl ss tf jy ju g) (2*d + W + 2^d) "k" _ "α" _
+    FormalRV.QParamSpec.QParamSpec.Meaning.toVec_sumBasis lkDefs 64 (segCtxAtG d W sl ss tf jy ju g) (2*d + W + 2^d) "k" _ "α" _
       SegCohD2Run.postW SegCohD2Run.postW_isBasis (2^d)
       (nK_generic d W sl ss tf jy ju g)]
   refine congrArg List.sum (List.map_congr_left (fun j _ => ?_))

@@ -374,10 +374,10 @@ theorem encReloc_decodes (n accBase addBase x y : Nat) (hv : accBase + n ≤ add
     FormalRV.BQAlgo.decodeReg (fun i => accBase + i) n (encReloc n accBase addBase x y) = x
   ∧ FormalRV.BQAlgo.decodeReg (fun i => addBase + i) n (encReloc n accBase addBase x y) = y := by
   refine ⟨?_, ?_⟩
-  · rw [FormalRV.BQAlgo.BabbushQROM.decodeReg_eq_mod_of_testBit _ n x _
+  · rw [FormalRV.BQAlgo.decodeReg_eq_mod_of_testBit _ n x _
       (fun i hi => encReloc_acc n accBase addBase x y i hi hv)]
     exact Nat.mod_eq_of_lt hx
-  · rw [FormalRV.BQAlgo.BabbushQROM.decodeReg_eq_mod_of_testBit _ n y _
+  · rw [FormalRV.BQAlgo.decodeReg_eq_mod_of_testBit _ n y _
       (fun i hi => encReloc_add n accBase addBase x y i hi)]
     exact Nat.mod_eq_of_lt hy
 

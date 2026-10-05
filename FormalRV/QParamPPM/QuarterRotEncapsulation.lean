@@ -93,15 +93,6 @@ theorem σx_mul_prepY : σx * prepY = Complex.I • (σz * prepY) := by
     simp [prepY, sMatrix, hMatrix, proj0, σx, σz, Matrix.mul_apply, Fin.sum_univ_two,
           ← mul_assoc, Complex.I_mul_I]
 
-/-- `H Z H = X`. -/
-theorem hMatrix_σz_hMatrix : hMatrix * σz * hMatrix = σx := by
-  have h : ((Real.sqrt 2 : ℂ)) ^ 2 = 2 := by
-    rw [← Complex.ofReal_pow, Real.sq_sqrt (by norm_num)]; norm_num
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [hMatrix, σz, σx, Matrix.mul_apply, Fin.sum_univ_two] <;> ring_nf <;>
-    rw [h] <;> norm_num
-
 theorem σz_mul_proj0 : σz * proj0 = proj0 := by
   ext i j; fin_cases i <;> fin_cases j <;> simp [σz, proj0, Matrix.mul_apply, Fin.sum_univ_two]
 

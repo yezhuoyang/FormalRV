@@ -32,12 +32,6 @@ theorem sum_bits (z b n : Nat) :
   refine Finset.sum_congr rfl (fun i _ ↦ ?_)
   rw [bitN_eq, Nat.shiftRight_add]
 
-/-- a register read in two consecutive parts -/
-theorem getRegN_split (z b m n : Nat) :
-    getRegN z b (m + n) = getRegN z b m + 2 ^ m * getRegN z (b + m) n := by
-  unfold getRegN
-  rw [pow_add, Nat.mod_mul, Nat.shiftRight_add, Nat.shiftRight_eq_div_pow (z >>> b) m]
-
 /-- the virtual word of the pattern `y` -/
 def vwWordN (P G L y : Nat) : Nat :=
   ∑ v ∈ Finset.range (vwWidthN P G L),

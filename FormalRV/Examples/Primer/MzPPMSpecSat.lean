@@ -155,20 +155,10 @@ theorem mz_pre_reads (de : DefEnv) (fuel dim : Nat) (env : VarEnv) (aenv : ArrEn
 /-! ## §5 SMALL BASIS FACTS (restated locally — their home `Primer/StabArm.lean` sits on a
 broken import chain; see the session handoff) -/
 
-theorem setAt_ne (g : BasisFn) (u w : Nat) (b : Bool) (h : w ≠ u) : setAt g u b w = g w := by
-  simp [setAt, h]
+-- `setAt_ne` lives beside `setAt` in `QParamSpec/QParamAst.lean`.
 
-/-- `proj w false` fixes a sum of basis vectors all of which are `false` at `w`. -/
-theorem proj_false_on_denote_sum (dim w : Nat) (hw : w < dim) :
-    ∀ L : List (ℂ × BasisFn), (∀ p ∈ L, p.2 w = false) →
-      BaseUCom.proj w dim false * (L.map (fun p => p.1 • f_to_vec dim p.2)).sum
-        = (L.map (fun p => p.1 • f_to_vec dim p.2)).sum
-  | [], _ => by simp
-  | p :: L, h => by
-      simp only [List.map_cons, List.sum_cons, Matrix.mul_add, Matrix.mul_smul]
-      rw [proj_false_on_denote_sum dim w hw L (fun q hq => h q (List.mem_cons_of_mem _ hq))]
-      rw [proj_false_on_f_to_vec dim w hw, h p (List.mem_cons_self ..)]
-      simp
+-- `proj_false_on_denote_sum` (`proj w false` fixes a sum of basis vectors all `false` at `w`) lives
+-- in `Core/GateDecompositions.lean`.
 
 /-- A pure state whose vector is fixed by `proj k b` has support at `k = b`. -/
 theorem suppAt_outer (dim k : Nat) (b : Bool) (v : Matrix (Fin (2 ^ dim)) (Fin 1) ℂ)
