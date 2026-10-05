@@ -52,8 +52,9 @@ let rec map_idx_prog (s : idx -> idx) (p : prog) : prog =
 (* Optimization `decide-presences` (design 4.6a): a presence `1 - (1 - e)` (the .qec's 0/1
    indicator, e.g. of block aliasing `a - b + (b - a)`) is 1 when the unit's carried
    precondition proves e >= 1.  The precondition holds at every call, so the unit's body is
-   the same program there; a loop of one trip then unrolls, a band keeps its width. *)
-let decide_presences (e : idx) : idx =
+   the same program there; a loop of one trip then unrolls, a band keeps its width.
+   `sums`: also inside the bodies of sums (L2's census entries; the facts name no sum binder). *)
+let decide_presences ?(sums = false) (e : idx) : idx =
   let changed = ref false in
   let rec go e = match e with
     | Lit _ | Var _ -> e
@@ -62,6 +63,7 @@ let decide_presences (e : idx) : idx =
         if Sysc_lin.known_positive x then (changed := true; Lit 1) else Sub (Lit 1, Sub (Lit 1, x))
     | Add (a, b) -> Add (go a, go b) | Sub (a, b) -> Sub (go a, go b) | Mul (a, b) -> Mul (go a, go b)
     | Div (a, b) -> Div (go a, go b) | Mod (a, b) -> Mod (go a, go b) | Pow (a, b) -> Pow (go a, go b)
+    | Sum (v, n, b) when sums -> Sum (v, go n, go b)
     | e -> e in
   let r = go e in
   if !changed then fold r else e

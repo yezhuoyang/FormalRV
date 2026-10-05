@@ -294,6 +294,7 @@ and compile_shared ~maintain ~keep_ir ~opts ~listing_checks ~(machine : Sysc_mac
   Hashtbl.reset Sysc_expand.independent_binders;
   Hashtbl.reset Sysc_expand.family_binders;
   Sysc_expand.family_conditions := [];
+  Sysc_expand.families_proved := 0;
   Sysc_expand.y_plus_memo := [];
   (* The scheduler's options, set before P6 and before the helper-span pre-pass below. *)
   let set_schedule_flags () =
@@ -918,8 +919,12 @@ and compile_shared ~maintain ~keep_ir ~opts ~listing_checks ~(machine : Sysc_mac
            Printf.sprintf "C2 templates: %d helper checks and %d merges (%d aliasing cases) match the declared codes %s"
              c2.Sysc_templates.helper_checks c2.Sysc_templates.merges c2.Sysc_templates.merge_cases
              (String.concat ", " (List.map (fun (c : Code.block) -> "`" ^ c.Code.name ^ "`") f.Qec_ast.codes)))
-    ; Printf.sprintf "C2 families: %d instances of the emitted family merges (sizes 1-3, every mask pattern) measure the declared product"
+    ; Printf.sprintf "C2 families: %d instances of the emitted family merges (sizes 1-3, every mask pattern) measure the declared product%s%s"
         c2.Sysc_templates.family_cases
+        (if !Sysc_templates.shared_instances = 0 then ""
+         else Printf.sprintf ", %d of them with members sharing a block" !Sysc_templates.shared_instances)
+        (if !Sysc_expand.families_proved = 0 then ""
+         else Printf.sprintf "; members proved distinct blocks %d times (the others run one after another)" !Sysc_expand.families_proved)
     ; Printf.sprintf "C2 representatives: %d helper alternatives match the declared rows; %d merges with a \
                       symbolic index checked at one representative (%d of them for every block \
                       identification, by the template lemma)"

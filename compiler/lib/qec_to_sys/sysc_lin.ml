@@ -379,6 +379,17 @@ let facts_of_requires (r : Requires.t) : form list * form list =
         let g, n = fact_of_atom a in (g @ ge, n @ ne)
     | _ -> (ge, ne)) ([], []) r
 
+(* the unconditional comparisons of a precondition, `a >= b` *)
+let ge_pairs (r : Requires.t) : (idx * idx) list =
+  List.concat_map (fun (cl : Requires.clause) -> match cl with
+    | { Requires.qvars = []; premise = []; disj = [ a ] } ->
+        (match a.Requires.rel with
+         | Requires.Lt -> [ (a.Requires.rhs, Add (a.Requires.lhs, Lit 1)) ]
+         | Requires.Le -> [ (a.Requires.rhs, a.Requires.lhs) ]
+         | Requires.Eq -> [ (a.Requires.rhs, a.Requires.lhs); (a.Requires.lhs, a.Requires.rhs) ]
+         | Requires.Ne -> [])
+    | _ -> []) r
+
 (* The quantified and conditional clauses of the unit being scheduled. *)
 let quantified : Requires.clause list ref = ref []
 let quantified_of (r : Requires.t) : Requires.clause list =

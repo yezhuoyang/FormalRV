@@ -571,6 +571,22 @@ let ensure_cat_table () =
     Sys_ast.register_table cat_pow_table (Array.init 41 (fun l -> 1 lsl l))
 let family_conditions : string list ref = ref []
 
+(* Members v and v + d (d >= 1) of a family name different blocks: patch(v + d) - patch(v) is
+   exactly c d with c <> 0 (Sysc_lin's linear forms; a patch that reads v through a quotient, a
+   remainder or a table has no such form, and the test fails).  Only then may the members run
+   together (`family_binders`, the cat); otherwise they run one after another, and P6 orders them
+   by their accesses.  The number of families proved so is reported. *)
+let families_proved = ref 0
+let members_injective (fn : Qec_ast.fan) : bool =
+  let v = fn.Qec_ast.fbinder and d = "rv_member_gap" in
+  let p = fold fn.Qec_ast.ffactor.Qec_ast.patch in
+  let p' = fold (subst_idx [ (v, Add (Var v, Var d)) ] p) in
+  let ok = match Sysc_lin.fsub (Sysc_lin.form_of p') (Sysc_lin.form_of p) with
+    | [ (x, c) ], 0 -> x = d && c <> 0
+    | _ -> false in
+  if ok then incr families_proved;
+  ok
+
 let colour_order ?(checks : Code.oper list option) (code : Code.block) : int list =
   let stabs = Array.of_list (Option.value ~default:code.Code.stabs checks) in
   let n = Array.length stabs in
@@ -1064,22 +1080,23 @@ let expand_merge (e : env) (tgt : Qec_ast.ltarget) (m : Qec_ast.merged_blk) : pr
     let sub e = fold (subst_idx [ (fn.Qec_ast.fbinder, at) ] e) in
     let f = { fn.Qec_ast.ffactor with Qec_ast.patch = sub fn.Qec_ast.ffactor.Qec_ast.patch
                                     ; logical = sub fn.Qec_ast.ffactor.Qec_ast.logical } in
-    let j = match fold f.Qec_ast.logical with
-      | Lit j -> j
-      | l -> refuse "`%s`: a family member names the symbolic logical index `%s`" e.unit_name (pp l) in
+    (* a symbolic index (a code with several logicals per block) is dispatched: None *)
+    let j = match fold f.Qec_ast.logical with Lit j -> Some j | _ -> None in
     (f, j, sub fn.Qec_ast.fmask) in
+  let member_ladder f j = match j with Some j -> inline f j | None -> dispatch f f.Qec_ast.logical in
   let fan_ladder = match m.Qec_ast.mfan with
     | None -> []
     | Some fn ->
         let v = fresh e "rv_fan" in
         let f, j, mask = member fn (Var v) in
-        [ For (v, fn.Qec_ast.flo, fn.Qec_ast.fhi, when_present e mask (inline f j)) ] in
+        [ For (v, fn.Qec_ast.flo, fn.Qec_ast.fhi, when_present e mask (member_ladder f j)) ] in
   let ladders = ladders @ fan_ladder in
   e.seam <- Some { helper; parity = BQ (Rec, fold (Add (m.mout.lo, Lit (2 * (r - 1)))), Lit 2)
                  ; target = tgt; mname = Some m.mname; fan = m.Qec_ast.mfan };
   (* cat checks: a family merge whose fixed factors name literal representatives *)
   let cat = match m.Qec_ast.mfan with
-    | Some fn when !cat_checks && List.for_all (fun (_, _, sym) -> sym = None) reps -> Some fn
+    | Some fn when !cat_checks && List.for_all (fun (_, _, sym) -> sym = None) reps
+                   && (let _, j, _ = member fn fn.Qec_ast.flo in j <> None) && members_injective fn -> Some fn
     | _ -> None in
   let fixed_from root = List.map (fun (f, j, _) -> inline ~ctl:root f j) reps in
   (* cat checks for a product of literal factors: the flattened ladder in chunks *)
@@ -1117,9 +1134,9 @@ let expand_merge (e : env) (tgt : Qec_ast.ltarget) (m : Qec_ast.merged_blk) : pr
         let size = fold (Add (Lit 1, Sub (fn.Qec_ast.fhi, fn.Qec_ast.flo))) in
         let v = fresh e "rv_fan" in
         let f, j, mask = member fn (Var v) in
+        let j = Option.get j in
+        (* the members are distinct blocks: proved by `members_injective` (the cat's condition) *)
         Hashtbl.replace family_binders v ();
-        family_conditions := Printf.sprintf "%s: the members of a family merge are distinct blocks           (the canonical product's `blocks=distinct`), used to run their ladders together" e.unit_name
-          :: !family_conditions;
         cat_loop ~m:size ~layers:(Arr (cat_layers_table, size)) fixed_from
           (fun kq -> For (v, fn.Qec_ast.flo, fn.Qec_ast.fhi,
              when_present e mask (inline ~ctl:(kq (fold (Sub (Var v, fn.Qec_ast.flo)))) f j))) in
@@ -1140,7 +1157,7 @@ let expand_merge (e : env) (tgt : Qec_ast.ltarget) (m : Qec_ast.merged_blk) : pr
        when their blocks are distinct, the side condition of a parametric merge. *)
     let rep_member = match m.Qec_ast.mfan with
       | None -> []
-      | Some fn -> let f, j, _ = member fn fn.Qec_ast.flo in [ (f, j) ] in
+      | Some fn -> let f, j, _ = member fn fn.Qec_ast.flo in [ (f, Option.value ~default:0 j) ] in
     let fixed = List.map (fun (f, j, _) -> inline f j) reps in
     let cert_loop = match cat, rep_member with
       | Some _, [ (f, j) ] ->
@@ -1262,9 +1279,9 @@ let expand_extract_multi (e : env) (rounds : idx) (st : Qec_ast.extract_site) : 
         loops := rr :: !loops;
         let work_at = fold (Add (Add (Var (base_var work), Mul (rounds, total)),
                                  Mul (Add (Mul (Var rr, members), at), Lit member_per))) in
-        Hashtbl.replace family_binders v ();
-        family_conditions := Printf.sprintf "%s: the members of a family merge are distinct blocks (the canonical product's `blocks=distinct`), used to extract them together" e.unit_name
-          :: !family_conditions;
+        (* together only when the members are proved distinct blocks; otherwise one after another
+           (a block shared by members is extracted once per member, in the member's own slot) *)
+        if members_injective fn then Hashtbl.replace family_binders v ();
         [ For (rr, Lit 0, rounds,
             For (v, fn.Qec_ast.flo, fn.Qec_ast.fhi, when_present e (sub fn.Qec_ast.fmask)
               (Call (helper,
@@ -1382,9 +1399,8 @@ let expand_extract (e : env) (rounds : idx) (site : Qec_ast.extract_site option)
         let members_n = fold (Sub (fn.Qec_ast.fhi, fn.Qec_ast.flo)) in
         let work_at = fold (Add (Add (Var (base_var work), Mul (rounds, Mul (parents, Lit per))),
                                  Mul (Add (Mul (Var rr, members_n), Sub (Var v, fn.Qec_ast.flo)), Lit per))) in
-        Hashtbl.replace family_binders v ();
-        family_conditions := Printf.sprintf "%s: the members of a family merge are distinct blocks           (the canonical product's `blocks=distinct`), used to extract them together" e.unit_name
-          :: !family_conditions;
+        (* together only when the members are proved distinct blocks (as above) *)
+        if members_injective fn then Hashtbl.replace family_binders v ();
         [ For (rr, Lit 0, rounds,
             For (v, fn.Qec_ast.flo, fn.Qec_ast.fhi, when_present e (sub fn.Qec_ast.fmask)
               (Call (helper,

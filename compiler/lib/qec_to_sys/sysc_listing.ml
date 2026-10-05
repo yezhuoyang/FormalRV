@@ -895,9 +895,39 @@ let demand ?only ~(code : Code.block) ~(data_family : string) ~(extent : idx * i
       let deepest = List.fold_left (fun m (b', d', _) -> if b' = b then max m d' else m) 0 (want @ have) in
       List.init (deepest + 1) (fun d ->
         ((if d = 0 then b else Printf.sprintf "%s@guard<=%d" b d), upto have b d, upto want b d))) bases in
+    (* judged under the unit's carried preconditions, as C2 and C6 judge it (every call
+       establishes them): a placed block index `rv_database + c - 1376` is a truncated
+       subtraction that only the carried `1376 <= rv_database + c` makes exact *)
+    let under k = match Hashtbl.find_opt Sysc_expand.unit_requires name with
+      | None -> k None
+      | Some r ->
+          let ge, ne = Sysc_lin.facts_of_requires r in
+          let c0 = Sysc_prove.empty () in
+          let ctx = List.fold_left (fun c (x, y) ->
+            Sysc_prove.extend c (Sysc_prove.psub (Sysc_prove.poly c0 x) (Sysc_prove.poly c0 y))) c0 (Sysc_lin.ge_pairs r) in
+          Sysc_lin.with_facts ~ge ~ne (fun () -> k (Some ctx)) in
+    under @@ fun ctx ->
     List.iter (fun (k, h, w) ->
-      if Sysc_prove.equal h w then incr exact
-      else if Sysc_prove.geq h w then more := (name, k, pp h, pp w) :: !more
+      (* the presences the preconditions decide (as P2 decides them in the unit's body) *)
+      (* then a sum over the binder's own presence: sum_{v < n} (1 - (1 - v)) c = (n - 1) c for c
+         free of v (every term but v = 0 is c; at n = 0 both sides are 0) *)
+      let rec presence_sums (e : idx) : idx = match e with
+        | Sum (v, n, b) ->
+            let n = presence_sums n and b = presence_sums b in
+            let pres = Sub (Lit 1, Sub (Lit 1, Var v)) in
+            (match fold b with
+             | b' when b' = pres -> Sub (n, Lit 1)
+             | Mul (p, c) | Mul (c, p) when p = pres && not (Gexpr.mentions v c) -> Mul (Sub (n, Lit 1), c)
+             | _ -> Sum (v, n, b))
+        | Add (a, b) -> Add (presence_sums a, presence_sums b)
+        | Mul (a, b) -> Mul (presence_sums a, presence_sums b)
+        | Sub (a, b) -> Sub (presence_sums a, presence_sums b)
+        | e -> e in
+      let decide e = if ctx = None then e
+        else fold (presence_sums (fold (Sysc_opt.decide_presences ~sums:true (fold e)))) in
+      let h = decide h and w = decide w in
+      if Sysc_prove.equal ?ctx h w then incr exact
+      else if Sysc_prove.geq ?ctx h w then more := (name, k, pp h, pp w) :: !more
       else begin
         (* not proved: sample valuations, to tell a listing that is short from a goal the
            prover cannot close; SYSC_L2_DUMP=FILE appends every such pair in full *)

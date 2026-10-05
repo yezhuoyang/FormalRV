@@ -747,17 +747,6 @@ let rec nondecreasing (v : string) (e : Gexpr.expr) : bool =
   | Sum (w, n, b) -> nondecreasing v n && (w = v || nondecreasing v b)
   | Mod _ | Arr _ | IfLt _ | RecBand _ -> false
 
-(* the unconditional comparisons of a precondition, `a >= b` *)
-let ge_pairs (r : Requires.t) : (idx * idx) list =
-  List.concat_map (fun (cl : Requires.clause) -> match cl with
-    | { Requires.qvars = []; premise = []; disj = [ a ] } ->
-        (match a.Requires.rel with
-         | Requires.Lt -> [ (a.Requires.rhs, Add (a.Requires.lhs, Lit 1)) ]
-         | Requires.Le -> [ (a.Requires.rhs, a.Requires.lhs) ]
-         | Requires.Eq -> [ (a.Requires.rhs, a.Requires.lhs); (a.Requires.lhs, a.Requires.rhs) ]
-         | Requires.Ne -> [])
-    | _ -> []) r
-
 (* a unit's frame facts as forms under the facts in force (re-derived where more facts hold: a
    truncated subtraction in an extent, `176904 * (n - 1)`, is linear once they show n >= 1) *)
 let frame_forms (name : string) : Sysc_lin.form list =
@@ -775,7 +764,7 @@ let rec c6_trips ~(dur : S.op -> int) (rep : c6_trips_report) (name : string) (b
   match Hashtbl.find_opt Sysc_expand.unit_requires name with
   | Some r ->
       Sysc_lin.quantified := Sysc_lin.quantified_of r;
-      let ge, ne = Sysc_lin.facts_of_requires r in Sysc_lin.with_facts ~ge ~ne (framed (ge_pairs r))
+      let ge, ne = Sysc_lin.facts_of_requires r in Sysc_lin.with_facts ~ge ~ne (framed (Sysc_lin.ge_pairs r))
   | None -> Sysc_lin.quantified := []; framed [] ()
 and c6_trips_in ~pre ~(dur : S.op -> int) (rep : c6_trips_report) (name : string) (body : S.prog) : unit =
   (* a >= b: a literal difference, the linear prover under the unit's facts, the polynomial
@@ -848,7 +837,9 @@ and c6_trips_in ~pre ~(dur : S.op -> int) (rep : c6_trips_report) (name : string
     | S.Guard (_, b) -> loops b
     | S.Case (_, arms) -> List.iter (fun (_, b) -> loops b) arms
     | _ -> ()
-  (* every start and end of a body, the times of nested loops at their first and last trips *)
+  (* every start and end of a body, the times of nested loops at their first and last trips; each
+     with the facts under which it exists (a nested loop's times exist when it runs a trip:
+     hi >= lo + 1), as pairs (x, y) for x >= y *)
   (* a loop of at most one trip (a presence: `< x % 2`, or hi <= lo + 1) *)
   and at_most_one lo2 hi2 =
     (match fold lo2, fold hi2 with
@@ -856,15 +847,15 @@ and c6_trips_in ~pre ~(dur : S.op -> int) (rep : c6_trips_report) (name : string
      | _ -> (match Sysc_listing.lit_diff hi2 lo2 with Some k -> k <= 1 | None -> false))
   (* its one trip: the body at v2 := lo2 *)
   and only_trip v2 lo2 b2 = S.map_indices (fun e -> fold (subst_idx [ (v2, lo2) ] e)) b2
-  and times (p : S.prog) : idx list * idx list = match p with
-    | S.Op o -> ([ fold o.S.at ], [ fold (Add (o.S.at, Lit (dur o))) ])
+  and times (p : S.prog) : (idx * (idx * idx) list) list * (idx * (idx * idx) list) list = match p with
+    | S.Op o -> ([ (fold o.S.at, []) ], [ (fold (Add (o.S.at, Lit (dur o))), []) ])
     | S.Call (n, args, at) ->
         let span = match List.find_opt (fun (g : S.gadget) -> g.S.gname = n) !c6_gadgets with
           | Some g when List.length g.S.gformals = List.length args ->
               Some (fold (subst_idx (List.combine g.S.gformals args) g.S.gspan))
           | _ -> None in
         (match span with
-         | Some sp -> ([ fold at ], [ fold (Add (at, sp)) ])
+         | Some sp -> ([ (fold at, []) ], [ (fold (Add (at, sp)), []) ])
          | None -> raise Exit)
     | S.Seq _ ->
         List.fold_left (fun (a, b) it -> let a', b' = times it in (a @ a', b @ b')) ([], []) (s_items p)
@@ -875,10 +866,13 @@ and c6_trips_in ~pre ~(dur : S.op -> int) (rep : c6_trips_report) (name : string
            in v2, the first trip holds the earliest start and the last trip the latest end *)
         if S.declared_step v2 per2 then raise Exit;
         let st, en = times b2 in
-        if not (List.for_all (nondecreasing v2) (st @ en)) then raise Exit;
+        if not (List.for_all (fun (e, _) -> nondecreasing v2 e) (st @ en)) then raise Exit;
         let at i e = fold (subst_idx [ (v2, i) ] e) in
+        let at_facts i fs = (fold hi2, fold (Add (lo2, Lit 1))) :: List.map (fun (x, y) -> (at i x, at i y)) fs in
         let last = fold (Mul (Sub (Sub (hi2, lo2), Lit 1), per2)) in
-        (List.map (at lo2) st, List.map (fun e -> fold (Add (at (fold (Sub (hi2, Lit 1))) e, last))) en)
+        let hl = fold (Sub (hi2, Lit 1)) in
+        (List.map (fun (e, fs) -> (at lo2 e, at_facts lo2 fs)) st,
+         List.map (fun (e, fs) -> (fold (Add (at hl e, last)), at_facts hl fs)) en)
     | S.Guard (_, b2) -> times b2
     | S.Case (_, arms) -> List.fold_left (fun (a, b) (_, b2) -> let a', b' = times b2 in (a @ a', b @ b')) ([], []) arms
     | _ -> ([], [])
@@ -892,16 +886,19 @@ and c6_trips_in ~pre ~(dur : S.op -> int) (rep : c6_trips_report) (name : string
     | Some (starts, ends) ->
         let pick better l =
           let groups = Hashtbl.create 16 in
-          List.iter (fun e ->
+          List.iter (fun (e, fs) ->
             let terms, c = exact_of e in
-            let k = List.sort compare terms in
+            let k = (List.sort compare terms, fs) in
             match Hashtbl.find_opt groups k with
             | Some (c0, _) when not (better c c0) -> ()
-            | _ -> Hashtbl.replace groups k (c, e)) l;
+            | _ -> Hashtbl.replace groups k (c, (e, fs))) l;
           Hashtbl.fold (fun _ (_, e) acc -> e :: acc) groups [] in
         let ends = pick ( > ) ends and starts = pick ( < ) starts in
-        List.for_all (fun e -> List.for_all (fun t ->
+        List.for_all (fun (e, efs) -> List.for_all (fun (t, tfs) ->
           let nt = fold (Add (per, subst_idx [ (v, Add (Var v, Lit 1)) ] t)) in
+          (* the end of trip v and the start of trip v + 1, each where it exists *)
+          let next (x, y) = (fold (subst_idx [ (v, Add (Var v, Lit 1)) ] x), fold (subst_idx [ (v, Add (Var v, Lit 1)) ] y)) in
+          let extra = extra @ efs @ List.map next tfs in
           let r = proved_ge ~extra nt e
             (* an end that never decreases in v, against a next start that does not read v:
                v <= hi - 2 where trips v and v + 1 both run, so the end at hi - 2 bounds it *)
@@ -934,6 +931,10 @@ and c6_trips_in ~pre ~(dur : S.op -> int) (rep : c6_trips_report) (name : string
     else begin
       let ok = ref true and why = ref "" in
       let fail w = if !ok then why := w; ok := false in
+      (* an address the check cannot read (an index through a quotient, a remainder, a product):
+         the access is opaque (never exact), the loop is listed as not compared, and its other
+         accesses are still compared for a definite conflict *)
+      let opaque = ref None in
       (* an atom's name mentions u as an identifier (an opaque atom, a truncated subtraction or
          any form `exact` keeps whole, is named by its printed expression) *)
       let name_mentions (u : string) (x : string) =
@@ -1027,7 +1028,9 @@ and c6_trips_in ~pre ~(dur : S.op -> int) (rep : c6_trips_report) (name : string
            | Some (m, g, r, off) ->
                { linear with t_key = sp ^ ":patch " ^ string_of_int m ^ " " ^ r; t_rest = []; t_kv = 0; t_ks = None;
                              t_patch = Some (m, g); t_kin = []; t_lo = off; t_hi = off + len }
-           | None -> fail (Printf.sprintf "an address `%s` that reads an index other than linearly" (pp e)); linear)
+           | None ->
+               if !opaque = None then opaque := Some (Printf.sprintf "an address `%s` that reads an index other than linearly" (pp e));
+               { linear with t_exact = false })
         else linear in
       (* an item: a label, its start and end, its accesses *)
       let of_op inner (o : S.op) =
@@ -1115,6 +1118,8 @@ and c6_trips_in ~pre ~(dur : S.op -> int) (rep : c6_trips_report) (name : string
       if parts = [] then ()
       else if not !ok then uncompared ~lo ~hi v per b !why
       else
+        let definite_only = !opaque <> None in
+        if definite_only then uncompared ~lo ~hi v per b (Option.get !opaque);
         (* a pair of trips v and v + d >= v + 1 runs only where v <= hi - 2 (each access's form was
            read on the whole range, so it holds at v + d too) *)
         Sysc_lin.with_facts ~ge:[ Sysc_lin.fsub (exact_of hi) ([ (v, 1) ], 2) ] @@ fun () ->
@@ -1302,16 +1307,47 @@ and c6_trips_in ~pre ~(dur : S.op -> int) (rep : c6_trips_report) (name : string
                          rep.trip_open <-
                            Printf.sprintf "%s: in the loop over `%s`, trip %s+d's `%s` (1 <= d <= %d) starts before trip %s's `%s` ends (by %d ns at d = 1), on a common cell (%s; %s)"
                              name v v (lbl j) dmax v (lbl i) (r (fin i) - p - r (st j)) (cell a) (cell b) :: rep.trip_open
-                       else
+                       else if not definite_only then
                          rep.trip_unverified <-
                            Printf.sprintf "%s: in the loop over `%s`, trip %s+d's `%s` (1 <= d <= %d) starts before trip %s's `%s` ends (by %d ns at d = 1), on cells not proved apart (%s; %s)"
                              name v v (lbl j) dmax v (lbl i) (r (fin i) - p - r (st j)) (cell a) (cell b) :: rep.trip_unverified
                      end
                    end
                  end) l) l) by_space
-         | `Any ->
-             if sequential_loop ~lo ~hi v per b then rep.trip_pairs <- rep.trip_pairs + 1
-             else if List.exists (fun i -> Gexpr.mentions v (st i) || Gexpr.mentions v (fin i)) (List.init n Fun.id) then
+         | `Any when definite_only || not (sequential_loop ~lo ~hi v per b) ->
+             (* a definite conflict at d = 1: the same exact cells on every trip (no index in the
+                address), trip v + 1's item provably starting before trip v's ends (a literal
+                difference), in a loop of at least two trips *)
+             let two_trips = match fold lo, fold hi with Lit l, Lit h -> h - l >= 2 | _ -> proved_ge hi (Add (lo, Lit 2)) in
+             let found = ref false in
+             if two_trips then begin
+               (* the candidates by cell key; each item's end and next-trip start as linear forms,
+                  read once *)
+               let groups = Hashtbl.create 64 in
+               Hashtbl.iter (fun _ l -> List.iter (fun (i, (a : trip_acc)) ->
+                 if a.t_exact && a.t_kv = 0 && a.t_ks = None && a.t_patch = None && a.t_kin = [] then
+                   Hashtbl.replace groups a.t_key ((i, a) :: Option.value ~default:[] (Hashtbl.find_opt groups a.t_key))) l) by_space;
+               let form e = let t, c = exact_of e in (List.sort compare t, c) in
+               let finf = Hashtbl.create 64 and nstf = Hashtbl.create 64 in
+               let fin_f i = match Hashtbl.find_opt finf i with Some f -> f
+                 | None -> let f = form (fin i) in Hashtbl.replace finf i f; f in
+               let nst_f j = match Hashtbl.find_opt nstf j with Some f -> f
+                 | None -> let f = form (fold (Add (per, subst_idx [ (v, Add (Var v, Lit 1)) ] (st j)))) in
+                           Hashtbl.replace nstf j f; f in
+               Hashtbl.iter (fun _ l ->
+                 List.iter (fun (i, a) -> List.iter (fun (j, b) ->
+                   if not !found && (a.t_w || b.t_w) && a.t_lo < b.t_hi && b.t_lo < a.t_hi then begin
+                     let (tf, cf) = fin_f i and (tn, cn) = nst_f j in
+                     if tf = tn && cf - cn > 0 then begin
+                       found := true;
+                       rep.trip_open <-
+                         Printf.sprintf "%s: in the loop over `%s`, trip %s+1's `%s` starts %d ns before trip %s's `%s` ends, on a common cell (%s; %s)"
+                           name v v (lbl j) (cf - cn) v (lbl i) (cell a) (cell b) :: rep.trip_open
+                     end
+                   end) l) l) groups
+             end;
+             if not definite_only && not !found then begin
+             if List.exists (fun i -> Gexpr.mentions v (st i) || Gexpr.mentions v (fin i)) (List.init n Fun.id) then
                rep.trip_unverified <- Printf.sprintf "%s: the trips of the loop over `%s` may overlap and their times read the index" name v
                                       :: rep.trip_unverified
              else
@@ -1327,7 +1363,9 @@ and c6_trips_in ~pre ~(dur : S.op -> int) (rep : c6_trips_report) (name : string
                        rep.trip_unverified <- Printf.sprintf "%s: in the loop over `%s`, trip %s+1's `%s` starts at %s, not proved after trip %s's `%s` ends (at %s), on cells not proved apart (%s; %s)"
                            name v v (lbl j) (pp sy) v (lbl i) (pp ex) (cell a) (cell b) :: rep.trip_unverified
                      end
-                   end) l) l) by_space);
+                   end) l) l) by_space
+             end
+         | `Any -> rep.trip_pairs <- rep.trip_pairs + 1);
         if k6_stats then
           Printf.eprintf "[trips] %s %s: %d items, compare %.1f s over %s\n%!" name v n (Unix.gettimeofday () -. t_cmp)
             (match dists with `Lit (p, _) -> Printf.sprintf "period %d" p | `Any -> "any distance")

@@ -420,6 +420,9 @@ and check_merge_uncached (code : Code.block) (c : Sysc_expand.merge_cert) : int 
    the members whose mask is 1, with the declared outcome.  Larger families follow by the
    uniformity of the template (the doubling layers of the cat and the per-member ladders),
    which is the part this check does not cover. *)
+(* the instances simulated with members sharing a block *)
+let shared_instances = ref 0
+
 let family_instances (code : Code.block) (c : Sysc_expand.merge_cert) : int =
   match c.Sysc_expand.mc_fan with
   | None -> 0
@@ -455,13 +458,34 @@ let family_instances (code : Code.block) (c : Sysc_expand.merge_cert) : int =
             match String.index_opt v '[' with
             | Some i -> table (String.sub v 0 i) (int_of_string (String.sub v (i + 1) (String.length v - i - 2)))
             | None -> 0 in
-      let values = if List.length shape <= 4 then [ 0; 1; 2; 3; 5; 6; 7; 11 ] else [ 1; 2; 3 ] in
+      (* around every literal divisor K of the member's patch or index (K - 3 .. K, 2K - 1), so that
+         members straddle a block boundary of a code with several logicals per block *)
+      let divisors = ref [] in
+      let rec divs (e : idx) = match e with
+        | Div (a, Lit k) | Mod (a, Lit k) -> if k >= 2 then divisors := k :: !divisors; divs a
+        | Add (a, b) | Sub (a, b) | Mul (a, b) | Div (a, b) | Mod (a, b) | Pow (a, b) -> divs a; divs b
+        | _ -> () in
+      divs (fold member.Qec_ast.patch); divs (fold member.Qec_ast.logical);
+      let straddle = List.concat_map (fun k -> List.filter (fun x -> x >= 0) [ k - 3; k - 2; k - 1; k; 2 * k - 1 ])
+          (List.sort_uniq compare !divisors) in
+      let values = List.sort_uniq compare
+          ((if List.length shape <= 4 then [ 0; 1; 2; 3; 5; 6; 7; 11 ] else [ 1; 2; 3 ]) @ straddle) in
       let rec assignments = function
         | [] -> [ [] ]
         | v :: rest -> List.concat_map (fun a -> List.map (fun x -> (v, x) :: a) values) (assignments rest) in
-      let chosen : (int * int list, (string * int) list) Hashtbl.t = Hashtbl.create 16 in
-      if List.length shape <= 6 then
-        List.iter (fun assign ->
+      (* a wide shape: seeded random valuations over the same values instead of every one *)
+      let candidates =
+        if List.length shape <= 6 then assignments shape
+        else begin
+          let st = Random.State.make [| 20261005 |] in
+          let pick () = List.nth values (Random.State.int st (List.length values)) in
+          List.init 20000 (fun _ -> List.map (fun v -> (v, pick ())) shape)
+        end in
+      (* an instance per size, mask pattern and partition of the members into blocks (members may
+         share a block: a code with several logicals per block); the fixed factors' blocks are
+         distinct from each other and from the members' *)
+      let chosen : (int * int list * int list, (string * int) list) Hashtbl.t = Hashtbl.create 16 in
+      List.iter (fun assign ->
           try
             let env = env_of assign in
             let lo = idx_eval env fn.Qec_ast.flo and hi = idx_eval env fn.Qec_ast.fhi in
@@ -469,17 +493,26 @@ let family_instances (code : Code.block) (c : Sysc_expand.merge_cert) : int =
             if size >= 1 && size <= 3 then begin
               let at v e = idx_eval (fun x -> if x = fn.Qec_ast.fbinder then v else env x) e in
               let masks = List.init size (fun i -> at (lo + i) fn.Qec_ast.fmask) in
-              let blocks = List.init size (fun i -> at (lo + i) member.Qec_ast.patch)
-                           @ List.filter_map (fun (p, f, _) ->
-                               if Sysc_expand.is_port f then None else Some (idx_eval env p)) fixed in
+              let mblocks = List.init size (fun i -> at (lo + i) member.Qec_ast.patch) in
+              let fblocks = List.filter_map (fun (p, f, _) ->
+                  if Sysc_expand.is_port f then None else Some (idx_eval env p)) fixed in
+              (* member i's class: the first member on its block *)
+              let partition = List.map (fun b ->
+                  let rec first i = function [] -> i | x :: r -> if x = b then i else first (i + 1) r in
+                  first 0 mblocks) mblocks in
               if List.for_all (fun m -> m = 0 || m = 1) masks
-                 && List.length (List.sort_uniq compare blocks) = List.length blocks
-                 && not (Hashtbl.mem chosen (size, masks)) then
-                Hashtbl.replace chosen (size, masks) assign
+                 && List.length (List.sort_uniq compare fblocks) = List.length fblocks
+                 && not (List.exists (fun b -> List.mem b mblocks) fblocks)
+                 && not (Hashtbl.mem chosen (size, masks, partition)) then
+                Hashtbl.replace chosen (size, masks, partition) assign
             end
-          with _ -> ()) (assignments shape);
+          with _ -> ()) candidates;
+      if Hashtbl.length chosen = 0 then
+        obligations := Printf.sprintf "%s: no instance of the family merge was found to simulate (%d shape \
+                                       variables)" c.mc_unit (List.length shape) :: !obligations;
       let checked = ref 0 in
-      Hashtbl.iter (fun (size, masks) assign ->
+      Hashtbl.iter (fun (size, masks, partition) assign ->
+        if List.exists2 (fun i cls -> i <> cls) (List.init size Fun.id) partition then incr shared_instances;
         (* every other variable at a value of its own, so that unrelated addresses differ *)
         let assign = assign @ List.mapi (fun i v -> (v, 1000 * (i + 1))) others in
         let env = env_of assign in
@@ -507,7 +540,40 @@ let family_instances (code : Code.block) (c : Sysc_expand.merge_cert) : int =
                 let b = if defs = [] then b else
                   Sysc_opt.rename_groups (fun g -> if List.mem g defs then Printf.sprintf "%s#%s%d" g v i else g) b in
                 inst ((v, Lit i) :: List.remove_assoc v sub) b) (List.init (max 0 (hi - lo)) (fun k -> lo + k))
-          | Guard _ | Call _ | Cases _ -> mismatch "%s: the rounds of a family merge contain a guard, a call or a case" c.mc_unit in
+          | Call (name, args) when Sysc_expand.is_dispatch_helper name -> inline_call sub name args
+          | Guard _ | Call _ | Cases _ -> mismatch "%s: the rounds of a family merge contain a guard, a call or a case" c.mc_unit
+        (* a representative helper's call, by its own semantics: the alternative the (literal)
+           selector names, its formals bound to the arguments; an argument `rv_base_g + x` names
+           cell x of the caller's group g (the check qubit, a workspace, a port block).  The helper
+           itself is checked against the declared rows by `check_dispatch`. *)
+        and inline_call sub name args =
+          let u = match Hashtbl.find_opt Sysc_expand.dispatch_units name with
+            | Some u -> u | None -> mismatch "%s: the helper `%s` is not available to C2" c.mc_unit name in
+          let bind = try List.combine u.uformals args
+            with Invalid_argument _ -> mismatch "%s: a call of `%s` with the wrong arity" c.mc_unit name in
+          let sel = literal sub (List.assoc "sel" bind) in
+          let arm = match u.ubody with
+            | Cases (Var "sel", arms) -> (match List.assoc_opt sel arms with
+                | Some b -> b | None -> mismatch "%s: `%s` has no alternative %d" c.mc_unit name sel)
+            | _ -> mismatch "%s: `%s` is not a dispatch on its selector" c.mc_unit name in
+          let formals = List.remove_assoc "sel" bind in
+          let qubit (q : qubit) : qubit =
+            let e = match q with QD e | QP e -> fold (subst_idx formals e)
+              | _ -> mismatch "%s: `%s` names a group of its own" c.mc_unit name in
+            match List.filter Sysc_expand.is_base_var (expr_vars e) with
+            | [] -> (match q with QD _ -> QD (close sub e) | _ -> QP (close sub e))
+            | [ bv ] ->
+                let x = fold (subst_idx [ (bv, Lit 0) ] e) in
+                if Sysc_lin.fsub (Sysc_lin.form_of e) (Sysc_lin.form_of x) <> ([ (bv, 1) ], 0) then
+                  mismatch "%s: `%s` names a cell of a group not as base + offset" c.mc_unit (pp e);
+                QG (Sysc_expand.group_of_base_var bv, close sub x)
+            | _ -> mismatch "%s: `%s` names two groups" c.mc_unit (pp e) in
+          List.concat_map (function
+            | Op (G1 (g, q)) -> [ (G1 (g, qubit q), []) ]
+            | Op (G2 (g, a, b)) -> [ (G2 (g, qubit a, qubit b), []) ]
+            | Op (Frame _) -> []
+            | o -> mismatch "%s: `%s` holds an operation C2 does not inline: %s" c.mc_unit name
+                     (String.concat "; " (Sysc_ir.prog_lines "" o))) (Sysc_ir.items arm) in
         let q_close = function
           | QD e -> QD (close base e) | QG (g, e) -> QG (g, close base e)
           | QA e -> QA (close base e) | QP e -> QP (close base e) in
@@ -819,6 +885,7 @@ let check ~(code : Code.block) (units : unit_ list) : report =
     if Sysc_expand.is_round_helper u.uname then a + check_helper code u else a) 0 units) in
   let certs = !Sysc_expand.merge_certs in
   obligations := [];
+  shared_instances := 0;
   Hashtbl.reset shape_memo;
   let merge_cases = Sysc_ir.timed_hook "C2 merges" (fun () ->
     List.fold_left (fun a c -> a + under_unit_facts c.Sysc_expand.mc_unit (fun () -> check_merge code c)) 0 certs) in

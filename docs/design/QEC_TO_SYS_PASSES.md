@@ -475,6 +475,57 @@ byte-identical (66 of 66). Not fault
 tolerant, like the serial ladder it replaces: one control fault spreads to up to m chunks
 (compiler verification scope is ideal).
 
+**Family merges whose members share a block (P2/C2, always on, 2026-10-05; S1 phase 1).** A
+fan-out family `* PROD v . F[v]` over a code with several logicals per block (LP24's
+`X[LogicData[(b+v)/1480][(b+v)%1480]]`, from R1 `fuse-fanout`) has members that share blocks,
+and members whose logical index is symbolic.
+
+What the compiler does:
+- `blocks=distinct` in the canonical product means that the merged code keeps each distinct block
+  once. Members on one block are allowed (`CanonicalProduct.lean`). The staged compiler used to
+  read it as "members are distinct blocks" and report that as an unproved side condition.
+- Now `Sysc_expand.members_injective` proves it: patch(v + d) − patch(v) must be exactly c·d,
+  c ≠ 0, in Sysc_lin's linear forms. A patch read through `/`, `%` or a table fails.
+- Only proved families run their members together: the loop binder is in `family_binders` (P6
+  then treats its data accesses as never conflicting across trips), and the cat path is allowed.
+  Every other family runs its members one after another. P6 orders them by their accesses, a
+  shared block's extraction slot is extracted once per member (the `.qec`'s own band layout), and
+  there is no cat. So no cat peak is held for a serial ladder.
+- A symbolic member index is dispatched like a symbolic fixed factor (`logicalLadder<K>` or, with
+  `fan-ladders`, `fanLadder<K>`). The merge certificate takes representative 0.
+
+What checks it:
+- **C2 families as emitted.**
+  - Calls of representative helpers are inlined, with the alternative the selector names and the
+    caller's group cells.
+  - Instances are chosen per size, mask pattern and partition of the members into blocks, with
+    values around every literal divisor of the member's patch or index, so that members straddle a
+    block boundary.
+  - A shape of more than 6 variables is sampled with 20,000 seeded valuations, where it used to be
+    silently skipped.
+  - A family with no instance found is an obligation.
+- **C6 trips** (F38, F39). A serial member loop is accepted by the sequential test. Rounds that
+  overlap on the merge's helper qubit are refused as a definite conflict. Members that overlap on
+  a shared block, in a loop of symbolic trip count, are listed as `C6 trips unverified`, not
+  refused: with one member there is no conflict. The acceptance of a fused unit therefore
+  requires no such line for it.
+- **Controls** (`sysc_listing_mutants --family`).
+  - A member's call dropped, and its selector moved: refused by K6. With `--no-k6` they are
+    accepted, because L1-L3 do not read an authored unit's gates (F20).
+  - A rounds loop's period cut to 1 ns: refused by C6.
+  - A member loop's period cut to 1 ns: listed.
+
+The fused family itself comes from R1 `fuse-fanout`, which is outside the Lean-verified chain
+(VQECᴿ, `QPPM_TO_QEC_PASSES.md`). It rewrites at the logical level, where a member's block and
+index are only addressing, so the fused product holds for any number of logicals per block. Its
+obligation "distinct targets" holds for the members `base + i`. On the R2 side, the emitted
+family is checked by C2 at the instances above, against the declared product.
+
+On the test (`cPrepMasked` through `prepare_qec --code lpproc --opt fuse-fanout`, members
+`(b+i)/148`, `%148`): C2 simulates 34 instances, 28 with members sharing a block. With the family
+proved injective (the same program on the surface code) the listing is byte-identical with and
+without `cat-checks`, and the two side conditions are now proved facts.
+
 **P6 precision (always on).**
 - The list scheduler compares accesses under different address signatures. It used to treat them
   all as dependent, which serialized every cat CZ onto a logical-ancilla block.
@@ -1319,6 +1370,9 @@ checks, 6 merges) is accepted by `check` in the kernel (`decide +kernel`).
 | F19 | 2026-10-02. L1 and L2 (§4.7) close F16 for the compiler helpers and F17 for counts. They found **no compiler fault**: every corpus listing passes under every optional pass, with explicit, background and no maintenance. GE2021 at the A.2 paper machine (the 23.94 d listing): **accepted by L1, L2 and L3.** L1: 1,456 round checks and the 1,432-gate encoder. L2: 62 units, 195 entries equal the demand and 29 exceed it (cat-check decodes), all proved for every valuation; the two walk units have no `.qec` demand. L3: 706 decode bands matched, 5,474 order obligations proved, none open, 2 units with masked slots (F23). The first two GE2021 runs were refused by L2 and L3 for prover and matcher limits (sums over 0/1 masks written as `case` arms, a peeled loop, a write chain extended past its decode), none a compiler fault. |
 | F23 | Found by L3 on GE2021 (2026-10-02). **A family extraction decodes slots it never writes.** `cPrepMasked` and `unaryQROMSegCoh` extract a family merge's members under a mask (a bit of a classical constant); the `.qec` declares one syndrome slot per member, the listing writes the slots of the members present, and the decode reads the whole declared band (with `parallel-decode`, one decode job per slot, absent members included). The bits of an absent member are decoded and never written. This charges decoder jobs and classical traffic for syndromes that do not exist: an over-count, so no audit figure is too small, and its size in the 23.94 d figure is not measured yet. L3 accepts it only in the named masked-slot mode and lists the units. |
 | F28 | 2026-10-02, **a soundness fault in the span check itself**, found on Gidney2025 (`gGradientPrep`). A loop with a trip clock was charged as ending at the sum of its steps. But a clocked loop that follows other work has its trip times offset by its base B (here 2,480,050·g), so its end was understated by B. Now each trip must end by B + its step and the loop ends by B + the sum of the steps (sound for any B free of the index; B is the start of the body's first item). GE2021's clocked loops start at 0 or prove with the base, so its results stand (34,014 proved, re-run). |
+| F40 | 2026-10-05, **L2 judged a unit without its carried preconditions**, reported by formalrv-0e: the cold-storage Gidney2025 compile was refused at L2 on four entries of `gidneyCompare`. The demand's presences compare placed block indices, `rv_database + 3n + 2 - 1376` against `rv_database + 3(n - 1) + 2 - 1376`. They are truncated subtractions that only the carried `1376 <= rv_database + c` and `2 <= n` make exact. C2, C6 and the later passes judge a unit under these facts (every call establishes them); L2 did not. Now L2 compares each entry under the unit's facts, after deciding the presences they decide (`Sysc_opt.decide_presences`, also inside sums) and rewriting a sum over its binder's own presence, Σ_{v<n} (1 - (1 - v))·c = (n - 1)·c. On that dump `gidneyCompare` has 13 entries equal, 2 above the demand, 0 not proved. All four were false alarms: the listing equals the demand term for term. The partial replay also did not set the file's codes, so a multi-code listing showed 0 rounds there (replay tool only; fixed) |
+| F39 | 2026-10-05, **C6 trips missed definite conflicts in two cases**, found by the S1 controls (a family merge's rounds loop with its period cut to 1 ns was only listed as unverified). (1) A loop with one address C6 cannot read (an index through `/`, `%` or a product) was not compared at all. Now that access is opaque, the loop is still listed as not compared unless its trips are sequential, and its other accesses are compared for definite conflicts. (2) A loop of symbolic period or times (the any-distance branch) only ever listed pairs. Now the same exact, index-free cell in trips v and v + 1, with a literal positive overlap, in a loop of at least two trips, is a definite conflict. Tried and withdrawn: exact "must" cells for calls (the cells a callee touches on every run). They made the Gidney2025 replay more than 13 times slower (over 1,500 s against 110 s) and did not turn the member-loop overlap into a refusal, because its trip count is symbolic. The listings are unchanged |
+| F38 | 2026-10-05, **C6's sequential test charged an empty loop a trip**. A nested loop's latest end was taken at its last trip, `(hi - lo - 1)` periods in. At `hi = lo` that is a truncated subtraction worth 0, and the loop's body still counted once. The shared-block family's rounds loop (members `for v < n`) was serial but listed as unverified, because at n = 0 the phantom member's end passed the next round's start. Each start and end now carries the facts under which it exists (each enclosing loop runs: hi ≥ lo + 1) and is compared under them. That is sound, because an empty loop has no times. The listing is unchanged |
 | F37 | 2026-10-04, **L3 could neither match nor afford CainXu's QCLA levels**. Their merges take 2 or 3 patches as a qubit pair straddles a block (`(x + 1)/1480 - x/1480`): the third patch's rounds sit in a `1 - (1 - X)`-trip loop and are decoded by an `X + 2`-trip loop. L3 left each such unit's decodes and syndrome writes unmatched and handed them to every caller, where they grew with each call and loop: the final CainXu compile ran out of memory in L3 after 16 h, and would otherwise have refused at the top. Now a body left unmatched is matched again in every 0/1 assignment of its indicators (fixed in the body, grouped by value, at most 4 groups), with loops of at most 4 literal trips written out, each trip shifted by its offset; it is closed only when every case closes, and its cases' open orders are kept. A unit still unmatched is refused and not propagated. CainXu (final2 dump): L3 over 83 units plus the program in 657 s, 1,974 bands tiled, 0 open. Controls: a decode shifted by one bit in an indicator loop is refused (4 sites); GE2021, Gidney2025 and the listing mutants unchanged |
 | F36 | 2026-10-04, **a gap in the cross-trip check itself (F32)**: accesses were grouped by their index-free symbolic terms, and two groups were never compared, so `data[729*tBase + ...]` and `data[729*cBase + ...]` of overlapping trips were taken as apart without proof. Pairs are now formed per space; a pair with different terms is apart when the linear prover shows one range above the other at both ends of the distance range (d = 1, and d = dmax where trip v + dmax exists, d = hi - 1 - v where it does not), under the unit's carried `requires`, its P6 frame facts (re-derived under the loop's range), the loop's range and v <= hi - 2; or when both lie in aligned blocks whose indices differ by the unit's quantified clauses instantiated at v and v + d. A pair with the same literal cells at a distance the loop's literal bounds reach, on accesses that run exactly there, is a **conflict and refuses**; any other pair the prover cannot separate is listed as `C6 trips unverified` (an open obligation, like C5's), never skipped. Installed listings (GE2021 against its regenerated `.qec`, f5e28e89; Gidney2025 against 0e's corrected `.qec`, e976e7ad, recompiled byte-identical to the installed listing): GE2021 1,008,193 pairs, **0 conflicts**, 2,489 unverified (geCopyFoldedWindow 1,390, unaryQROMSegCoh 782, gIdealIQFTRead 258, powerProductRelease 54, 5 others); Gidney2025 15,948 pairs, 0 conflicts, 0 unverified. Control: every literal period halved, GE2021 is refused at 4,356 conflicts. formalrv-71's `adaptive-pitch,independent-trips` listing (16.304 d): 0 conflicts, 2,492 unverified. Corpus byte-identical in 3 configurations (60, 51, 65 listings), no new refusal |
 | F35 | 2026-10-04, **an index hidden in an opaque atom** (in F32's check): a truncated subtraction that reads the loop index, `162*(S - 1)`, became an atom named by its text, and the test for "reads the index" missed it; such an address entered the group key with coefficient 0. Fixed: an atom reads an index when its name mentions it; addresses are read under lo <= v <= hi - 1 (so `S - 1` with S >= 1 is exact); an injective block address M*F(v) + [lo, hi) with hi <= M (F = a*(u % m) + b*(u / m) with b >= a*(m - 1) + 1, or k^u, u = v + c or W - (v + c)) is compared as a patch |

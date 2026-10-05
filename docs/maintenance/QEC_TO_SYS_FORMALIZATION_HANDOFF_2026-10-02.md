@@ -289,6 +289,26 @@ Bug found and fixed while testing: L1's callers' rule refused a correct workspac
 
 The CainXu compile with the option is formalrv-8e's.
 
+### S1 phase 1: families whose members share a block (2026-10-05)
+
+Second item of the CainXu plan. It is always on (no option) and changes nothing for a family whose members are proved to be distinct blocks. Details are in the design doc, §4.6a, and in F38-F40.
+
+What changed:
+- **P2.** `members_injective` proves "members are distinct blocks" (it was an assumed side condition). Only proved families run together or take the cat. The others run their members one after another, and a symbolic member index is dispatched.
+- **C2.** The emitted-family instances inline dispatched calls and include members sharing a block, with straddling values around every literal divisor. A wide shape is sampled; it used to be skipped silently.
+- **C6 trips** (found by the controls).
+  - F38: an empty nested loop was charged a trip.
+  - F39: a loop with one unreadable address was not compared at all, and the any-distance branch never reported a definite conflict.
+- **L2** (F40, from formalrv-0e): it now judges a unit under its carried preconditions.
+
+Evidence:
+- Test: `cPrepMasked` on LPProc with `fuse-fanout`. C2 simulates 34 instances, 28 with members sharing a block. Every checker accepts, also with `cat-checks,fan-ladders`.
+- Controls (`sysc_listing_mutants --family`): 7 of 7 refused or listed. The member-loop overlap is listed, not refused, because its trip count is symbolic.
+- The injective path (the same program on the surface code) is byte-identical with and without `cat-checks`.
+- Replays of the Gidney2025 and GE2021 dumps: no new refusal, and the same unverified counts.
+
+Acceptance for the fused CainXu units (formalrv-8e runs it): no `C6 trips unverified` line for them, C2 family instances above 0 with shared blocks, and no `no instance ... found` obligation.
+
 ## Open items, in the order I would take them
 
 0. **Listing-level checkers for F16–F18** (before items 2–5; each runs on the final `Sys_ast`,

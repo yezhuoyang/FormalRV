@@ -74,6 +74,9 @@ let () =
   List.iter (fun (k, v) -> Sys_ast.register_table k v) tables;
   Sysc_expand.explicit_maintenance := explicit;
   Gexpr.tight_division := true;
+  (* the round helpers' names are read with the file's codes (listing_report sets them; a partial
+     replay does not go through it) *)
+  Sysc_expand.file_codes := (if Qec_families.is_multi checked.Sysc.lqec then checked.Sysc.lqec.Qec_ast.codes else []);
   (* the operations' durations (listing_report sets them too: C6 runs inside K6) *)
   Sysc_keep.c6_durations := Some (Sysc_keep.durations_of checked.Sysc.lmachine);
   (* SYSC_RENDER=path: the dumped listing as text (a refused compile writes none) *)

@@ -24,7 +24,12 @@
    CNOT dropped, a fan CNOT reversed, a chunk gate moved before its copy, a site dropped, a
    site doubled, the sign moved to the workspace; at each fan call the workspace aliased to the
    check qubit or moved one cell, its request narrowed by one cell, and an operation of the
-   caller retargeted onto it.  Each must be refused. *)
+   caller retargeted onto it.  Each must be refused.
+   `--family` instead plants the faults of family merges with dispatched members (design 4.6a,
+   S1): in each loop whose body calls a representative helper, the call dropped, its selector
+   moved to the next representative, and the loop's period cut to 1 ns (members on one block
+   then overlap in time).  Each must be refused, the last one refused or listed as
+   `C6 trips unverified` (C6 refuses a definite conflict only; design 4.6a, `fuse-fanout` over shared blocks). *)
 
 open Formalrv_compile
 open Gexpr
@@ -40,6 +45,23 @@ let nodes_of (p : S.prog) : S.prog list =
     | S.Guard (_, b) -> go acc b
     | S.Case (_, arms) -> List.fold_left (fun acc (_, b) -> go acc b) acc arms in
   List.rev (go [] p)
+
+(* Per node of `nodes_of`: the dispatch arm it lies in (0 outside any; nested arms numbered in
+   order) and whether it lies in a loop of no trip (dead: a fault there changes nothing). *)
+let node_info (p : S.prog) : (int * bool) array =
+  let acc = ref [] and arms = ref 0 in
+  let rec go arm dead = function
+    | S.Skip -> ()
+    | (S.Op _ | S.Call _) -> acc := (arm, dead) :: !acc
+    | S.Seq (a, b) -> go arm dead a; go arm dead b
+    | S.ForRange (_, lo, hi, _, b) ->
+        acc := (arm, dead) :: !acc;
+        let empty = match fold lo, fold hi with Lit l, Lit h -> h <= l | _ -> false in
+        go arm (dead || empty) b
+    | S.Guard (_, b) -> go arm dead b
+    | S.Case (_, cases) -> List.iter (fun (_, b) -> incr arms; go !arms dead b) cases in
+  go 0 false p;
+  Array.of_list (List.rev !acc)
 
 (* Replace node number k by `repl`. *)
 let at_node (k : int) (repl : S.prog) (p : S.prog) : S.prog =
@@ -58,7 +80,7 @@ let at_node (k : int) (repl : S.prog) (p : S.prog) : S.prog =
 let shift_index (s : S.site) : S.site = { s with S.sidx = fold (Add (s.S.sidx, Lit 1)) }
 
 (* The single faults of operation k of a helper: (name, replacement). *)
-let helper_faults (ops : S.prog array) (k : int) : (string * S.prog) list =
+let helper_faults ?(arm : int array option) (ops : S.prog array) (k : int) : (string * S.prog) list =
   match ops.(k) with
   | S.Op o ->
       (* Two operations on one qubit at once: this one starts when the latest earlier
@@ -70,7 +92,7 @@ let helper_faults (ops : S.prog array) (k : int) : (string * S.prog) list =
         let best = ref None in
         Array.iteri (fun i n ->
           match n with
-          | S.Op p when i <> k ->
+          | S.Op p when i <> k && (match arm with Some a -> a.(i) = a.(k) | None -> true) ->
               (match fold p.S.at, fold o.S.at, p.S.kind with
                | _, _, S.ReleaseAncilla _ -> ()
                | Lit tp, Lit t, _ when tp < t && List.exists (fun s -> List.mem (plain s) mine) p.S.sites ->
@@ -220,6 +242,8 @@ let () =
       if h.S.gname = name then { h with S.gbody = body } else h) file.S.gadgets } in
   let unit_ name (body : S.prog) =
     let nodes = Array.of_list (nodes_of body) in
+    let info = node_info body in
+    let arm = Array.map fst info in
     let helper = Sysc_expand.is_local_helper name in
     (* per fault kind, at most `limit` sites, spread over the unit *)
     let sites : (string * bool, (int * S.prog) list) Hashtbl.t = Hashtbl.create 32 in
@@ -230,13 +254,14 @@ let () =
       let key = (what ^ fault, gap) in
       Hashtbl.replace sites key ((k, repl) :: Option.value ~default:[] (Hashtbl.find_opt sites key)) in
     Array.iteri (fun k node ->
-      if helper then List.iter (note false k) (helper_faults nodes k)
+      if snd info.(k) then ()
+      else if helper then List.iter (note false k) (helper_faults ~arm nodes k)
       else begin
         List.iter (note false k) (demand_faults node);
         List.iter (note false k) (record_faults node);
         (* an operation started with the previous operation on one of its qubits *)
         List.iter (fun (name, repl) -> if name = "starts with the previous operation on one of its qubits" then
-          note false k ("(authored unit) " ^ name, repl)) (helper_faults nodes k);
+          note false k ("(authored unit) " ^ name, repl)) (helper_faults ~arm nodes k);
         if gaps then List.iter (note true k) (gap_faults node)
       end) nodes;
     Hashtbl.iter (fun (key, gap) l ->
@@ -278,6 +303,54 @@ let () =
   (* `--units a,b`: only these units (a paper listing has dozens) *)
   let only = Option.map (String.split_on_char ',') (get "--units") in
   let wanted name = match only with None -> true | Some l -> List.mem name l in
+  if List.mem "--family" args then begin
+    let total = ref 0 and accepted = ref 0 in
+    let report (f : S.sys_file) =
+      try Sysc_keep.c6_report.Sysc_keep.c6_open <- [];
+          `Lines (Gexpr.with_physical_fold_cache (fun () -> Sysc.listing_report checked f))
+      with Sysc_ir.Refused m -> `Refused m in
+    let try_ ?(listed = "") what mutant =
+      incr total;
+      match report mutant with
+      | `Refused m -> Printf.printf "refused   %s: %s\n%!" what (if String.length m > 160 then String.sub m 0 160 else m)
+      | `Lines lines ->
+          let hits = if listed = "" then [] else
+              List.filter (fun l -> String.length l >= String.length listed
+                                    && String.sub l 0 (String.length listed) = listed) lines in
+          if hits <> [] then Printf.printf "listed    %s: %s\n%!" what (List.hd hits)
+          else begin incr accepted; Printf.printf "ACCEPTED  %s\n%!" what end in
+    let is_dispatch n = Sysc_expand.is_dispatch_helper n && not (Sysc_expand.has_prefix Sysc_expand.frame_prefix n) in
+    let rec calls_dispatch (p : S.prog) = match p with
+      | S.Call (n, _, _) -> is_dispatch n
+      | S.Seq (a, b) -> calls_dispatch a || calls_dispatch b
+      | S.ForRange (_, _, _, _, b) | S.Guard (_, b) -> calls_dispatch b
+      | S.Case (_, arms) -> List.exists (fun (_, b) -> calls_dispatch b) arms
+      | _ -> false in
+    let units = ("program", file.S.body) :: List.filter_map (fun (h : S.gadget) ->
+      if Sysc_expand.is_local_helper h.S.gname then None else Some (h.S.gname, h.S.gbody)) file.S.gadgets in
+    List.iter (fun (name, body) -> if wanted name then begin
+      let nodes = Array.of_list (nodes_of body) in
+      Array.iteri (fun k node -> match node with
+        (* a loop that calls a representative helper (a member loop, the rounds around it), not a
+           presence (at most one trip) *)
+        | S.ForRange (v, lo, hi, per, b) when calls_dispatch b
+                                           && (match fold hi with Mod (_, Lit 2) | Sub (Lit 1, _) -> false | _ -> true) ->
+            let what m = Printf.sprintf "%s, loop over %s: %s" name v m in
+            ignore per;
+            try_ ~listed:"C6 trips unverified" (what "period cut to 1 ns")
+              (with_body name (at_node k (S.ForRange (v, lo, hi, Lit 1, b)) body))
+        | S.Call (n, args, at) when is_dispatch n ->
+            let what m = Printf.sprintf "%s, call of %s: %s" name n m in
+            try_ (what "dropped") (with_body name (at_node k S.Skip body));
+            (match args with
+             | sel :: rest -> try_ (what "selector moved to the next representative")
+                                (with_body name (at_node k (S.Call (n, fold (Add (sel, Lit 1)) :: rest, at)) body))
+             | [] -> ())
+        | _ -> ()) nodes
+    end) units;
+    Printf.printf "family controls: %d mutants, %d refused or listed, %d accepted\n" !total (!total - !accepted) !accepted;
+    exit (if !accepted = 0 && !total > 0 then 0 else 1)
+  end;
   if List.mem "--fan" args then begin
     let total = ref 0 and accepted = ref 0 in
     (* the arm rule itself (Sysc_templates.fan_arm), on operation lists independent of timing:
