@@ -1,6 +1,14 @@
 # Proposal: upper-bound trip counts over bounded tables in `resource_vm`
 
-Status: proposal, awaiting the owner's decision (2026-10-02). Nothing is implemented.
+Status: approved 2026-10-02 and installed in `ftq_vm/ocaml/resource_vm.ml` on 2026-10-04. The install also carries the changes described in the two addenda below.
+
+The gate for the install (owner decision, 2026-10-04) compared the tree VM with the merged VM:
+
+- GE2021 (16.304 d, md5 c43296e0): identical in default and measured-services modes, and 7–8× faster.
+- 591 corpus listings: identical in default mode; in measured-services mode 14 are strictly tighter.
+- The `ftq_vm` suite: only the known failures remain, and the borrowed-maintenance tests now pass.
+
+The CainXu kernel listing needs formalrv-8e's VM fork, so it could not be part of the gate.
 
 ## Problem
 
@@ -51,3 +59,71 @@ charged at the upper end of its interval:
 None by construction: GE2021 and CainXu do not read bounded tables in trip counts, which is why
 their runs pass today. Their figures must be byte-identical after the change, and that is the
 regression test.
+
+## Addendum (2026-10-03): stack safety, deferred borrow disjointness, and what "identical" means
+
+The same VM patch carries two further changes, both owner-approved.
+
+- **Constant-stack list functions.** `List.map`, `List.mapi`, `List.concat` and `@` are shadowed at the
+  top of `resource_vm.ml` with versions built on `rev_map`/`rev_append`. They build the same lists in
+  the same order. This fixes a stack overflow in `rec_pieces` on the Gidney2025 listing at paper
+  scale.
+- **Deferred borrow disjointness** (approved 2026-10-02).
+  - **What changes.** When two borrowed groups of a repeated loop are offset from different free
+    parameters, the symbolic walk cannot prove them disjoint. It now records a deferred obligation
+    instead of refusing with `LOOP_BORROW_OVERLAP`. Examples are `data[625·(tBase+…)]` against
+    `data[625·(cBase+…)]`.
+  - **Where it is checked.** The obligation is carried through summaries and checked at every
+    concrete instantiation, the same way the record bands are. An overlap that holds for every
+    parameter value, or one with no free parameter, still refuses at once.
+  - **Why.** Without the deferral, each such loop falls back to an exact walk, trip by trip.
+    Gidney2025's `gLoop1` costs 214 exact `powerProduct` walks per prime this way.
+- **Regression rule (owner decision 2026-10-03).** GE2021's and CainXu's results must stay identical:
+  - every code, line, message and resource figure must match;
+  - the one exception is internal loop serial numbers (`loop#N`) inside messages. The deferral lets
+    more symbolic walks succeed, so the walk order and the serials change. GE2021's count-only
+    refusal keeps its code, line and text apart from `loop#4373 + loop#4374` becoming
+    `loop#5327 + loop#5328`;
+  - any other difference blocks the install.
+
+## Addendum (2026-10-04): service-busy windows and record readiness in program order
+
+The merged VM patch carries two more changes. The owner approved both on 2026-10-04: the busy windows
+after reviewing the before/after figures, and the record-readiness fix as cleanup item 2 of
+`docs/maintenance/VM_TEST_FAILURES_2026-10-04.md`.
+
+- **Service-busy windows.**
+  - **The problem.** A summarized call or loop used to hold its peak service reservations (gates,
+    decoders, classical, routing and ancilla bandwidth) over its whole span. A loop then multiplied them
+    by `ceil(width/period)`. So a 100 ns route at the end of a 29 ms trip reserved routing for all
+    29 ms, and overlapping trips stacked.
+  - **The change.** Every summary now records `busy`, the window in which it holds a nonzero service
+    reservation, relative to its start. Absorbing a summary holds its services only over that window.
+    An `every` loop multiplies services by `min(count, ceil(busy_len/period))`.
+  - **Soundness.** Trips are copies shifted by the period, and outside its window a trip reserves no
+    service, so at most `ceil(busy_len/period)` trips reserve one at any instant.
+  - **The window's ends.** Event times laid after a variable-length statement are upper bounds. So the
+    window's end is an upper bound, and its start is taken no later than the first statement that moved
+    the timing base.
+  - **Where it is not used.** Contract profiles declare no window, so a substituted profile uses its
+    whole declared span. Where no window can be derived, the whole span is used, as before.
+  - **Effect.**
+    - Gidney2025 `gidneyCompare` routing drops from 1,311,450 to 74,940 qubits/µs (limit 121,680).
+    - GE2021 `unaryQROMSegCoh` is unchanged. This is not real demand. formalrv-71 found
+      (2026-10-04) that the leaf's member loop is split at trip 1,024 by a quotient in its address.
+      Each region then charges its flat peak of 168 × 14,570 over its whole horizon, and the two
+      overlap at the seam (4,895,520; the real peak is 168 trips). A staircase charge for split
+      `every` regions is being prototyped on this merged source.
+    - On 591 small listings: identical in default mode; with `FORMALRV_VM_ACTUAL_SERVICES=1`, 14 are
+      strictly tighter and none looser.
+  - **Limit.** One window covers all six services, so gates that run through a whole trip stretch the
+    routing window too. Per-service windows would be the next tightening; they are not implemented.
+- **Record readiness in program order.**
+  - **The bug.** `check_records` compared a read with every write of the same cell. That includes a
+    rewrite that starts after the read, which is a legal write-after-read on source-register records.
+  - **The fix.** Record events now carry their start time. A write or decode that starts after the read
+    is ignored, and one that starts at or before it must have completed. The reference Python VM already
+    behaved this way. `ftq_vm/test_borrowed_maintenance.py` passes 10/10.
+- **Regression rule for this install.** On GE2021 and the CainXu kernel, default-mode results must be
+  identical, apart from internal loop serials. With `FORMALRV_VM_ACTUAL_SERVICES=1`, figures may only
+  get tighter, and every change is explained.
