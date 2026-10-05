@@ -213,7 +213,7 @@ let timed (name : string) (f : unit -> 'a) : 'a =
    default: on a large code (LP24's representative helpers) each stage's program is
    millions of operations, and keeping all of them alive exhausts memory. *)
 (* The optional passes (docs/design/QEC_TO_SYS_PASSES.md §4.6a), each off by default. *)
-let optimizations = [ "pack-calls"; "shallow-prep"; "unroll-small"; "pipeline-loops"; "colour-rounds"; "parallel-decode"; "cat-checks"; "route-rounds"; "trip-clocks"; "round-major"; "peel-first"; "actual-services"; "layered-rounds"; "pack-loops"; "recursion-share"; "late-items"; "yield-decodes"; "adaptive-pitch"; "independent-trips"; "fan-ladders"; "presence-split"; "dyadic-clocks"; "min-arms"; "reserve-maintenance" ]
+let optimizations = [ "pack-calls"; "shallow-prep"; "unroll-small"; "pipeline-loops"; "colour-rounds"; "parallel-decode"; "cat-checks"; "route-rounds"; "trip-clocks"; "round-major"; "peel-first"; "actual-services"; "layered-rounds"; "pack-loops"; "recursion-share"; "late-items"; "yield-decodes"; "adaptive-pitch"; "independent-trips"; "fan-ladders"; "presence-split"; "dyadic-clocks"; "min-arms"; "reserve-maintenance"; "derive-decoders" ]
 
 (* `NAME=K`: the option NAME with at most K trips at once *)
 let cap_of (name : string) (o : string) : int option =
@@ -306,6 +306,7 @@ and compile_shared ~maintain ~keep_ir ~opts ~listing_checks ~(machine : Sysc_mac
     Sysc_schedule.trip_clocks := List.mem "trip-clocks" opts;
     Sysc_schedule.dyadic_clocks := List.mem "dyadic-clocks" opts;
     Sysc_schedule.min_arms := List.mem "min-arms" opts;
+    Sysc_schedule.derive_decoders := List.mem "derive-decoders" opts;
     Sysc_schedule.actual_services := List.mem "actual-services" opts;
     Sysc_schedule.recursion_share := List.mem "recursion-share" opts;
     Sysc_schedule.late_items := List.mem "late-items" opts;
@@ -612,7 +613,9 @@ and compile_shared ~maintain ~keep_ir ~opts ~listing_checks ~(machine : Sysc_mac
     let per = List.length (Sysc_expand.helper_checks code name) in
     (* the contract P3 prints for the block: gates, one decoder, classical and ancilla rates *)
     let load = Sysc_machine.zero_services () in
-    load.(0) <- max 1 peaks.(0); load.(2) <- 1;
+    load.(0) <- max 1 peaks.(0);
+    load.(2) <- (if !Sysc_schedule.derive_decoders
+                 then fst (Sysc_schedule.maintenance_decoding machine ~checks:per ~round) else 1);
     load.(3) <- max (Sysc_machine.rate per round) peaks.(3); load.(5) <- max 1 peaks.(5);
     Sysc_schedule.patch_maintenance := Some (code.Code.n, load);
     let blocks = match !point with
@@ -894,11 +897,18 @@ and compile_shared ~maintain ~keep_ir ~opts ~listing_checks ~(machine : Sysc_mac
             Printf.sprintf ", buffer_bits: %d bits" (per * w)
         | None -> "" in
       let contract name ~per ~peaks ~round =
+        (* the decoders the block holds: 1 by default (a model input no checker verifies);
+           with `derive-decoders`, the least count that keeps up, and its batch (F44) *)
+        let decoders, batch =
+          if !Sysc_schedule.derive_decoders then
+            let k, r = Sysc_schedule.maintenance_decoding machine ~checks:per ~round in
+            (k, Printf.sprintf ", decode_batch_rounds: %d total" r)
+          else (1, "") in
         Printf.sprintf "spec %s:\n  resource { %sblock_qubits: %d total, measure_qubits: %d total, \
-                        gates: %d total, decoders: 1 total, classical_data_bandwidth: %d bits/us, \
-                        ancilla_bandwidth: %d qubits/us, round: %d ns%s%s }"
-          name lead c.Code.n per (max 1 peaks.(0)) (max (Sysc_machine.rate per round) peaks.(3))
-          (max 1 peaks.(5)) round (buffer ~name per) trail in
+                        gates: %d total, decoders: %d total, classical_data_bandwidth: %d bits/us, \
+                        ancilla_bandwidth: %d qubits/us, round: %d ns%s%s%s }"
+          name lead c.Code.n per (max 1 peaks.(0)) decoders (max (Sysc_machine.rate per round) peaks.(3))
+          (max 1 peaks.(5)) round batch (buffer ~name per) trail in
       match c.Code.phases with
       | [] ->
           let per, peaks, round = load (Sysc_expand.round_helper_name ?code:tag ~port:false None) in

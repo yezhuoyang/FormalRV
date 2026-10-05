@@ -90,6 +90,44 @@ let decode_kind (m : M.t) (rounds : idx) (bits : idx) : S.opkind * idx =
       let input = fold (Div (Add (Mul (Lit 1000, bits), Lit (cap - 1)), Lit cap)) in
       S.DecodeSyndromeInput (rounds, input), fold (Add (Lit m.M.decoder_ns, input))
 
+(* Optimization `derive-decoders` (background maintenance; design 4.6a, F44): the decoders one
+   maintained block holds, derived instead of the constant 1.  The block's syndrome is a
+   stream of `checks` bits per round of `round` ns.  It is decoded in batches of r rounds, one
+   job per batch, a job lasting what `decode_kind` gives a decode of r * checks bits (the
+   decoder's latency, plus an input phase when the bits do not fit it).  k decoders keep up when
+   a job ends within the k batches that arrive meanwhile:  job(r) <= k * r * round.  The result
+   is the least k that some r reaches and the least such r, with r at most the machine's
+   `decoder_window_rounds` when it declares one (the history a decoder may hold), else the
+   least r that reaches the least k any batch can.  Both are printed in `spec maintenance`
+   (`decoders`, `decode_batch_rounds`) for the VM to check from the printed numbers. *)
+let derive_decoders = ref false
+let maintenance_job (m : M.t) ~(checks : int) (r : int) : int =
+  match decode_kind m (Lit r) (Lit (r * checks)) with
+  | _, d -> (match lit d with Some v -> v | None -> refuse "a maintenance decode of %d rounds has no literal duration" r)
+let maintenance_decoding (m : M.t) ~(checks : int) ~(round : int) : int * int =
+  if checks <= 0 || round <= 0 then (1, 1) else begin
+    let need r = let j = maintenance_job m ~checks r and w = r * round in (j + w - 1) / w in
+    let limit = match m.M.decoder_window_rounds with Some w -> max 1 w | None -> 1_000_000 in
+    (* need r never increases by more than rounding as r grows; scan by doubling, then refine *)
+    let best = ref (need 1, 1) in
+    let r = ref 1 in
+    while !r <= limit do
+      let k = need !r in
+      if k < fst !best then best := (k, !r);
+      r := if !r < 4096 then !r + 1 else !r * 2
+    done;
+    (if limit > 4096 || limit = (match m.M.decoder_window_rounds with Some w -> max 1 w | None -> -1) then
+       let k = need limit in if k < fst !best then best := (k, limit));
+    (* the least r with that k, between the previous probe and the found one *)
+    let k, hi = !best in
+    let lo = ref 1 and hi = ref hi in
+    while !lo < !hi do
+      let mid = (!lo + !hi) / 2 in
+      if need mid <= k then hi := mid else lo := mid + 1
+    done;
+    (k, !lo)
+  end
+
 type facts =
   { kind : S.opkind
   ; dur : idx                         (* the operation's hold *)
