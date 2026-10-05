@@ -247,6 +247,18 @@ Completion about 84%; about 2 working days left.
   - All standard axioms.
 - **CainXu2026.** formalrv-8e's final compile has been in P6 since 03:30; the lookup's P6 alone is more than 3 h, and qclaInitG takes 4,072 s. Next: profile the P6 pipeline pass (sub-timers under `SYSC_PROFILE`).
 
+### 2026-10-04, later (commits 82a20d57, 686dcafe)
+
+- **Compile speed (output byte-identical).**
+  - P6's always-on late pass rebuilt the segment's `timed`/`infos` lists after every moved item, which is quadratic. Entries are now updated by position. On formalrv-8e's CainXu repro the round helper's segment placement went from 114.7 s to 6.3 s; Gidney2025 P6 went from 1,340 s to 1,041 s.
+  - L3 now skips prover equalities that a valuation refutes, and keeps memos per scope: CainXu qclaCarry went from 233 s to 94 s.
+  - Controls: Gidney2025 (62c276ff) and GE2021 (c43296e0) listings byte-identical, the corpus in 3 configurations, the L3 verdicts on both papers, and the listing mutation controls.
+- **What remains of CainXu's time.**
+  - P6 footprints (`compress`, `span_of`): about 6 ks on the lookup. They are fact-dependent, so a memo across fact contexts would not keep the output byte-identical.
+  - L3's scan of symbolic-length write bands: about 40% of a QCLA unit's L3. Those identities are true or cannot be evaluated.
+  - The final2 compile (started 03:30, before these fixes) is still in L3. The next one, from HEAD, measures the gain.
+- **GE2021 at 16.304 d** is committed by formalrv-71 (94a1976d), with the 48-point sweep.
+
 ## Open items, in the order I would take them
 
 0. **Listing-level checkers for F16–F18** (before items 2–5; each runs on the final `Sys_ast`,
