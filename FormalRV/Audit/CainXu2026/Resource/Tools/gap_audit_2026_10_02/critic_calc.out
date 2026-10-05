@@ -1,0 +1,58 @@
+== (1) Gidney 2025 Toffoli split at n=2048 (tallies table, main.tex:1047-1068; costs :989-997; params logical-cost-table.tex)
+ lookup cost 2^a-a-1: |P|=20805 per-shot Toff=5.516e+08 x9.2=5.075e+09 (table 6.5e9) add=49.6% lookup=49.6% phaseup=0.9%
+ lookup cost 2^a: |P|=20805 per-shot Toff=5.961e+08 x9.2=5.484e+09 (table 6.5e9) add=45.9% lookup=53.3% phaseup=0.8%
+ loop1 alone: lookup share 0.6477272727272727  with 2^a: 0.6736842105263158
+
+== (2) Cain-Xu tau_toff recomputed with the Gidney-2025 split instead of 50/50 (balanced 13/7, space-eff 25/71 tau_s)
+ lookup share 0.50: balanced 10.0 tau_s ; space-eff 48.0 tau_s ; CCZ multiplier space-eff (x5 lookups) 3.00
+ lookup share 0.55: balanced 9.7 tau_s ; space-eff 50.3 tau_s ; CCZ multiplier space-eff (x5 lookups) 3.20
+ lookup share 0.65: balanced 9.1 tau_s ; space-eff 54.9 tau_s ; CCZ multiplier space-eff (x5 lookups) 3.60
+
+== (3) small-machine cycle time vs machine spec (MODEL). CNOTs per cycle, balanced lp24 machine
+ CNOT/cycle: {'memory': 38220, 'processor': 7792, 'factory': 7140, 'surface': 1680, 'opzone': 12830}  total 67662
+ cycle (ms): rows = spec; cols G = parallel 2q gates per layer: 150,500,1000,2000,3400,inf
+  kernel machine 20/400/100us, two-basis ancillas             9.54     3.22     1.86     1.18     0.90     0.90
+  kernel machine, one-basis (paper atom count)               10.04     3.72     2.36     1.68     1.40     1.40
+  component machine 50/550/250us, two-basis                  23.40     7.60     4.20     2.50     1.80     1.80
+  component machine, one-basis                               24.20     8.40     5.00     3.30     2.60     2.60
+  today cadence 200us/layer, 500us ro+reset, one-basis       91.40    28.20    14.60     7.80     5.00     5.00
+ G needed for 20 layers: 3384
+
+== (4) balanced RSA-2048 runtime sweep (MODEL): days = 6.5e9 * [PPM/Toff * R * t_cyc + react + factory]
+ paper: 10031 d
+  6 PPM per CCZ (adder 15, lookup 9 -> 12)                           12037 d  x1.20  (33 y)
+  R = d_p = 20 rounds                                                15046 d  x1.50  (41 y)
+  R = 24 (memory d)                                                  18056 d  x1.80  (49 y)
+  cycle 1.4 ms (one-basis, kernel primitives)                        14043 d  x1.40  (38 y)
+  cycle 2.075 ms (component machine, two-basis)                      20814 d  x2.07  (57 y)
+  cycle 4 ms                                                         40123 d  x4.00  (110 y)
+  serial factory +12 cycles/Toffoli                                  10934 d  x1.09  (30 y)
+  reaction 1 ms per Toffoli                                          10106 d  x1.01  (28 y)
+  reaction 10 ms per Toffoli                                         10783 d  x1.07  (30 y)
+  reaction 10 ms per PPM                                             17554 d  x1.75  (48 y)
+  combined moderate: 12 PPM, R=20, 1.4 ms, factory, 10 ms/Toffoli     27294 d  x2.72  (75 y)
+  combined harsh: 12 PPM, R=24, 4 ms, factory, 10 ms/PPM             99306 d  x9.90  (272 y)
+ per shot (9.2 shots): paper 1090.3113258185724 d
+ space-efficient: paper 43132.71604938272  with 48: 48148.148148148146  with tau_s=12 (bb18 d=18) & 48: 43333.333333333336
+
+== (5) spacetime volume, in qubit-cycles (paper text L164,179,232)
+  CX space-eff RSA                 cycles=3.72e+12 qubit-cycles=4.10e+16 cycles/Toffoli=571.57
+  CX balanced RSA                  cycles=8.64e+11 qubit-cycles=1.15e+16 cycles/Toffoli=132.92
+  CX time-eff P=100                cycles=7.52e+10 qubit-cycles=5.11e+15 cycles/Toffoli=14.18
+  CX time-eff P=1160               cycles=8.38e+09 qubit-cycles=8.55e+14 cycles/Toffoli=1.58
+  Gidney 2025 (<1M, ~5 d @1us)     cycles=4.29e+11 qubit-cycles=3.86e+17 cycles/Toffoli=65.93
+  Pinnacle 98k, 1 month @1us       cycles=2.59e+12 qubit-cycles=2.54e+17
+  Pinnacle 1.1M, 1 y @1ms          cycles=3.15e+10 qubit-cycles=3.47e+16
+  CX time-eff with 1.1e10 Toffolis (in-place CLA): cycles/Toffoli 0.7618909090909091  CCZ/cycle needed 1.312523864070256  factory max CCZ/cycle (240-cycle batch of 1160) 4.833333333333333
+
+== (6) factory Clifford noise vs p_CCZ (paper fits: bb18 10^15.65 p^9)
+  bb18 block/cycle 4.47e-12; p_CCZ 1.12e-10
+  5 blocks x 120 cycles per batch of 10: 2.68e-09 per batch = 2.68e-10 per CCZ = 2.4 x p_CCZ (upper bound: every block fault spoils one output undetected)
+  storage balanced: mean hold 667 cycles x3 blocks -> 8.93e-10 per CCZ = 8.0 x p_CCZ
+  storage space-eff: mean hold 956 cycles x3 blocks -> 1.28e-09 per CCZ = 11.4 x p_CCZ
+
+== (7) ECC-256 title point (9,739 atoms): CCZ multiplier and runtimes
+  space-eff: lookup repeated x37; CCZ multiplier 4.60; CCZ consumed 4.14e+08; expected faulty CCZ 0.046
+  balanced: lookup repeated x3; CCZ multiplier 1.20; CCZ consumed 1.08e+08; expected faulty CCZ 0.012
+  runtime space-eff 1000.0 d; balanced 263.8888888888889 d ; with tau_s=12 for bb18: 900.0
+  unary lookup with 16 address bits = 65536 Toffolis; share 10% of 9e7 ->  137.3291015625 lookups in the whole algorithm

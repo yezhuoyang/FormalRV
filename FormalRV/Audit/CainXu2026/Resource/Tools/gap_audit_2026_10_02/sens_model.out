@@ -1,0 +1,272 @@
+=== CALIBRATION (baseline machine) ===
+  pm        model      1010000.0  listing      1010000.0  diff +0.0 ns
+  merge109  model     28021000.0  listing     28021000.0  diff +0.0 ns
+  gspan     model     31460194.0  listing     31460193.0  diff +1.0 ns
+  gm        model     33320000.0  listing     33320000.0  diff +0.0 ns
+  n2        model    135408896.6  listing    135408896.0  diff +0.6 ns
+  leaf      model     64605000.0  listing     64605000.0  diff +0.0 ns
+  step      model     66243000.0  listing     66243000.0  diff +0.0 ns
+  ppr       model    135639000.0  listing    135639000.0  diff +0.0 ns
+  pp        model     67708896.6  listing     67708896.0  diff +0.6 ns
+  f1        model       206896.6  listing       206896.5  diff +0.0 ns
+  periods {'pm': 1010000, 'p109': 1090000, 'tail109': 250000, 'p132': 1320000, 'p134': 1340000, 'p152': 1520000, 'pf1': 1202000, 'pf2': 1162000, 'pfl': 1122000}
+  lookup    model  162.600 s   compiled  162.600 s
+  unlookup  model   13.380 s   compiled   13.380 s
+  adder     model   10.640 s   compiled   10.640 s
+  total     model  186.888 s   compiled 186.888 s   paper 16.622 s   gap 11.24x
+  structurally resolved 174.36 s = 93.3%; residual in plain-merge units 12.53 s = 6.7%
+
+=== VALIDATION against compiled sensitivity points (tb5/tz1 generation, 1338 s baseline; te/sw/base, dec10ms, route100us) ===
+  old kernel ~ 47750 plain-merge surgeries (28.021 ms each)
+  dec 1 -> 10 ms : structural rule 1 decode per surgery -> +430 s ; compiled +397 s (+8%)
+  route 1 -> 100 us : structural rule 2 routes per surgery -> +9.45 s ; compiled +10 s (-5%; compiled delta known to 1 s only)
+
+=== LATENCY FIELDS, one at a time (capacities not binding, as compiled) ===
+paper days* = 97 d x (memory round / 1.01 ms): the paper depends on a field only through its 1 ms cycle
+
+--- gate2q_ns  (baseline 20000) 
+         value s/lookup-add gap vs 16.62 s  ours days paper days* gap vs paper*
+           200        96.62           5.81        564          49         11.40
+          1000        100.2           6.03        585          51         11.38
+          5000        118.7           7.14        692          61         11.35
+         2e+04        186.9          11.24       1091          97         11.24
+         5e+04        322.1          19.37       1879         169         11.12
+         1e+05        550.4          33.11       3212         289         11.11
+         2e+05         1004          60.37       5856         529         11.07
+         5e+05         2363         142.15      13789        1249         11.04
+
+--- gate1q_ns  (baseline 10000) 
+         value s/lookup-add gap vs 16.62 s  ours days paper days* gap vs paper*
+           100        183.4          11.04       1070          96         11.14
+          1000        183.7          11.05       1072          96         11.15
+         1e+04        186.9          11.24       1091          97         11.24
+         5e+04        196.7          11.84       1148         101         11.38
+         1e+05        210.2          12.64       1226         106         11.61
+
+--- measure_ns  (baseline 400000) 
+         value s/lookup-add gap vs 16.62 s  ours days paper days* gap vs paper*
+          1000        127.8           7.69        746          59         12.71
+         1e+04        129.2           7.77        754          60         12.67
+         1e+05          142           8.55        829          68         12.16
+         4e+05        186.9          11.24       1091          97         11.24
+         1e+06        274.6          16.52       1602         155         10.36
+         2e+06        423.2          25.46       2469         251          9.85
+         5e+06        868.2          52.23       5066         539          9.40
+
+--- reset_ns  (baseline 100000) 
+         value s/lookup-add gap vs 16.62 s  ours days paper days* gap vs paper*
+          1000        168.1          10.11        981          87         11.21
+         1e+04        169.8          10.21        991          88         11.21
+         1e+05        186.9          11.24       1091          97         11.24
+         5e+05          260          15.64       1518         135         11.21
+         1e+06        352.1          21.18       2055         183         11.20
+         5e+06         1094          65.83       6386         568         11.25
+
+--- route_latency_ns  (baseline 1000) 
+         value s/lookup-add gap vs 16.62 s  ours days paper days* gap vs paper*
+           100        186.8          11.24       1090          97         11.24
+          1000        186.9          11.24       1091          97         11.24
+         1e+04          188          11.31       1097          97         11.31
+         1e+05        203.4          12.23       1187          97         12.23
+         5e+05        273.9          16.48       1598          97         16.48
+         1e+06          361          21.72       2107          97         21.72
+
+--- decoder_latency_ns  (baseline 1e+06) 
+         value s/lookup-add gap vs 16.62 s  ours days paper days* gap vs paper*
+         1e+04        175.7          10.57       1025          97         10.57
+         1e+05        176.5          10.62       1030          97         10.62
+         1e+06        186.9          11.24       1091          97         11.24
+         3e+06        209.4          12.60       1222          97         12.60
+         1e+07        287.3          17.28       1676          97         17.28
+         3e+07        512.6          30.84       2991          97         30.84
+         1e+08         1300          78.23       7588          97         78.23
+
+--- magic_state_latency_ns  (baseline 1000) 
+         value s/lookup-add gap vs 16.62 s  ours days paper days* gap vs paper*
+          1000        186.9          11.24       1091          97         11.24
+         1e+05          187          11.25       1091          97         11.25
+         1e+06          188          11.31       1097          97         11.31
+         1e+07        198.5          11.94       1158          97         11.94
+
+--- pauli_frame_update_ns  (baseline 1000) 
+         value s/lookup-add gap vs 16.62 s  ours days paper days* gap vs paper*
+            10        182.7          10.99       1066          97         10.99
+          1000        186.9          11.24       1091          97         11.24
+         1e+04        224.7          13.52       1311          97         13.52
+         1e+05        602.3          36.23       3515          97         36.23
+
+--- frame_update_ns  (baseline 1000) 
+         value s/lookup-add gap vs 16.62 s  ours days paper days* gap vs paper*
+            10        186.8          11.24       1090          97         11.24
+          1000        186.9          11.24       1091          97         11.24
+         1e+04        187.3          11.27       1093          97         11.27
+         1e+05        191.3          11.51       1116          97         11.51
+
+--- factory_batch_cycles  (baseline 240) 
+         value s/lookup-add gap vs 16.62 s  ours days paper days* gap vs paper*
+            60        183.5          11.04       1071          97         11.04
+           120        184.6          11.11       1077          97         11.11
+           240        186.9          11.24       1091          97         11.24
+           480        191.4          11.51       1117          97         11.51
+           960        200.4          12.06       1169          97         12.06
+
+=== SUMMARY: elasticity at baseline and thresholds (latency fields) ===
+  field                        baseline elasticity    +10% at      2x at paper elast.
+  gate2q_ns                       2e+04      0.495  2.415e+04  6.148e+04        0.495
+  gate1q_ns                       1e+04      0.013  8.144e+04  7.194e+05        0.010
+  measure_ns                      4e+05      0.318  5.286e+05  1.671e+06        0.396
+  reset_ns                        1e+05      0.102  2.043e+05  1.116e+06        0.100
+  route_latency_ns                 1000      0.001  1.095e+05   1.07e+06        0.000
+  decoder_latency_ns              1e+06      0.062  2.694e+06  1.761e+07        0.000
+  magic_state_latency_ns           1000      0.000  1.611e+07  1.611e+08        0.000
+  pauli_frame_update_ns            1000      0.023       5454  4.554e+04        0.000
+  frame_update_ns                  1000      0.000  4.187e+05  4.178e+06        0.000
+  factory_batch_cycles              240      0.024       1237  1.021e+04        0.000
+
+=== FACTORIES P (machine field `factories`; batch = 240 cycles) ===
+
+--- factories  (baseline 1160) 
+         value s/lookup-add gap vs 16.62 s  ours days paper days* gap vs paper*
+          1160        186.9          11.24       1091          97         11.24
+           580        192.2          11.56       1121         111         10.15
+           290        203.3          12.23       1186         147          8.09
+           130        230.2          13.85       1343         228          5.90
+           100        246.6          14.84       1439         302          4.76
+            50        312.2          18.78       1822         530          3.44
+            20        508.7          30.61       2969        1211          2.45
+
+=== DECLARED CAPACITIES OF THE AUDITED MACHINE vs VM-REPORTED DEMAND (count-only replay) ===
+  qubits                     declared      1e+12   VM demand  7.25829e+07   ok
+  max_parallel_gates         declared      1e+12   VM demand  3.82941e+07   ok
+  decoders                   declared      1e+12   VM demand         6983   ok
+  classical_data_bandwidth   declared      1e+06   VM demand  5.39374e+07   EXCEEDED x53.9
+  qubit_routing_bandwidth    declared      1e+06   VM demand  1.43724e+06   EXCEEDED x1.4
+  ancilla_bandwidth          declared      1e+06   VM demand  5.32901e+07   EXCEEDED x53.3
+  factories                  declared       1160   VM demand         1160   ok
+
+=== CAPACITY FIELDS, one at a time (all other capacities unbounded): SERIALISATION MODEL ===
+VM peak demand (count-only replay, capacities NOT checked): {'qubits': 72582860, 'max_parallel_gates': 38294070, 'decoders': 6983, 'classical_data_bandwidth': 53937426, 'qubit_routing_bandwidth': 1437240, 'ancilla_bandwidth': 53290146, 'factories': 1160}
+estimated steady demand of the serial lookup (MODEL, not VM-measured): {'qubits': 250000, 'max_parallel_gates': 75000, 'decoders': 36, 'classical_data_bandwidth': 98, 'qubit_routing_bandwidth': 105560, 'ancilla_bandwidth': 1152}
+demand of one parallel adder trip = (VM peak - lookup base)/1160 (MODEL): {'qubits': 62355.9, 'max_parallel_gates': 33012.1, 'decoders': 6.0, 'classical_data_bandwidth': 46497.8, 'qubit_routing_bandwidth': 1239.0, 'ancilla_bandwidth': 45939.8}
+
+--- qubits  (VM peak 7.25829e+07; lookup est. 250000; one adder trip 6.236e+04)
+         value s/lookup-add    lookup     adder adder par gap vs 16.62 s  ours days
+         1e+12        186.9     162.6     10.64      1160          11.24       1091
+     7.258e+07        186.9     162.6     10.64      1160          11.24       1091
+         2e+07        189.7     162.6     13.42       316          11.41       1107
+         1e+07        193.8     162.6     17.53       156          11.66       1131
+         3e+06        215.2     162.6     38.99        44          12.95       1256
+         1e+06        298.6     162.6     122.3        12          17.96       1742
+         5e+05        525.4     162.6     349.1         4          31.61       3066
+      3.12e+05         1553     162.6      1377         1          93.43       9063
+       2.5e+05         2285     162.6      2108         1         137.45      13332
+         2e+05         4055       280      3751         1         243.98      23666
+       1.5e+05    1.969e+04      1317 1.826e+04         1        1184.59     114905
+       1.4e+05    9.051e+04      6022 8.395e+04         1        5445.15     528179
+      1.02e+05   REFUSED (no schedule in this model)
+
+--- max_parallel_gates  (VM peak 3.82941e+07; lookup est. 75000; one adder trip 3.301e+04)
+         value s/lookup-add    lookup     adder adder par gap vs 16.62 s  ours days
+         1e+12        186.9     162.6     10.64      1160          11.24       1091
+     3.829e+07        186.9     162.6     10.64      1160          11.24       1091
+         1e+07        189.7     162.6     13.42       302          11.41       1107
+         1e+06        230.9     162.6     54.63        30          13.89       1347
+         1e+05        639.5     162.6     463.2         3          38.47       3732
+       7.5e+04        867.5     162.6     691.2         2          52.19       5062
+       5.1e+04         1937     199.1      1721         1         116.54      11304
+       3.3e+04         2596     261.4      2313         1         156.20      15152
+         1e+04         6897     671.7      6167         1         414.95      40250
+          3000    2.129e+04      2039 1.907e+04         1        1280.84     124241
+
+--- decoders  (VM peak 6983; lookup est. 36; one adder trip 6.02)
+         value s/lookup-add    lookup     adder adder par gap vs 16.62 s  ours days
+         1e+12        186.9     162.6     10.64      1160          11.24       1091
+          6983        186.9     162.6     10.64      1160          11.24       1091
+          1000        193.6     162.6      17.4       166          11.65       1130
+           100        269.3     162.6     93.05        16          16.20       1571
+            36        457.6     162.6     281.3         5          27.53       2670
+            16        906.7     175.3     717.2         2          54.55       5291
+             6         1812     215.3      1581         1         109.04      10577
+             1         3384     530.7      2822         1         203.61      19750
+
+--- classical_data_bandwidth  (VM peak 5.39374e+07; lookup est. 98; one adder trip 4.65e+04)
+         value s/lookup-add    lookup     adder adder par gap vs 16.62 s  ours days
+         1e+12        186.9     162.6     10.64      1160          11.24       1091
+     5.394e+07        186.9     162.6     10.64      1160          11.24       1091
+         1e+06        249.8     162.6     73.57        21          15.03       1458
+         1e+05        867.5     162.6     691.2         2          52.19       5062
+         1e+04         3060     162.6      2884         1         184.08      17856
+          1000    2.037e+04     163.6 2.019e+04         1        1225.41     118865
+           200     9.73e+04     168.8 9.712e+04         1        5853.59     567799
+            98    1.974e+05       176 1.972e+05         1       11874.98    1151873
+            50    3.858e+05     238.7 3.856e+05         1       23212.56    2251618
+            10    1.925e+06     760.1 1.924e+06         1      115803.33   11232923
+             3   REFUSED (no schedule in this model)
+
+--- qubit_routing_bandwidth  (VM peak 1.43724e+06; lookup est. 105560; one adder trip 1239)
+         value s/lookup-add    lookup     adder adder par gap vs 16.62 s  ours days
+         1e+12        186.9     162.6     10.64      1160          11.24       1091
+     1.437e+06        186.9     162.6     10.64      1160          11.24       1091
+         1e+06        187.6     162.6      11.3       807          11.28       1094
+     1.056e+05        201.6     162.6     25.35        85          12.13       1176
+         1e+04        355.6     163.8     178.2         8          21.39       2075
+          1000         1573     180.7      1378         1          94.62       9178
+           100         1778     346.1      1418         1         106.96      10375
+
+--- ancilla_bandwidth  (VM peak 5.32901e+07; lookup est. 1152; one adder trip 4.594e+04)
+         value s/lookup-add    lookup     adder adder par gap vs 16.62 s  ours days
+         1e+12        186.9     162.6     10.64      1160          11.24       1091
+     5.329e+07        186.9     162.6     10.64      1160          11.24       1091
+         1e+06        249.8     162.6     73.57        21          15.03       1458
+         1e+05        867.5     162.6     691.2         2          52.19       5062
+         1e+04         2130     162.6      1954         1         128.14      12429
+          1152         7820     162.6      7644         1         470.48      45636
+           500    1.623e+04     182.5 1.603e+04         1         976.34      94705
+           100    7.566e+04     325.8  7.53e+04         1        4551.72     441517
+
+=== SUMMARY: capacity thresholds (value below which T grows 10% / 2x over the compiled 186.9 s) ===
+  field                        declared  binding (VM peak)   +10% below     2x below  refused below
+  qubits                          1e+12          7.258e+07    4.303e+06    7.488e+05      1.372e+05
+  max_parallel_gates              1e+12          3.829e+07    2.146e+06    2.641e+05            nan
+  decoders                        1e+12               6983        391.3        48.16            nan
+  classical_data_bandwidth        1e+06          5.394e+07    3.022e+06     3.72e+05          3.822
+  qubit_routing_bandwidth         1e+06          1.437e+06    8.054e+04         9912            nan
+  ancilla_bandwidth               1e+06          5.329e+07    2.986e+06    3.675e+05            nan
+
+=== JOINT SCENARIOS ===
+
+(a) paper-stated machine: 1 ms cycle, P=1160, nothing else stated; capacities unconstrained (= the compiled kernel)
+   adder parallelism 1160; round 1.010 ms; ours 186.9 s/lookup-add = 1091 d (lookup 162.6, unlookup 13.38, adder 10.64)
+   gap vs the fixed 97 d claim 11.24x; paper rescaled to this cycle 97 d -> gap 11.24x
+
+(a2) paper latencies, capacities as DECLARED in CainXu2026.machine (1e6 bits/us, 1e6 qubits/us routing and ancilla)
+   adder parallelism 21; round 1.010 ms; ours 249.8 s/lookup-add = 1458 d (lookup 162.6, unlookup 13.38, adder 73.57)
+   gap vs the fixed 97 d claim 15.03x; paper rescaled to this cycle 97 d -> gap 15.03x
+
+(b) pessimistic near-term: 100 us gate layer, 1 ms readout, 500 us reset, 100 us route, 10 ms decoder; capacities unconstrained
+   adder parallelism 1160; round 4.010 ms; ours 831.6 s/lookup-add = 4853 d (lookup 727.5, unlookup 58.39, adder 44.61)
+   gap vs the fixed 97 d claim 50.03x; paper rescaled to this cycle 385 d -> gap 12.60x
+
+(c) optimistic: 5 us gate layer, 1 us 1q, 10 us readout, 10 us reset, 1 us route, 100 us decoder; capacities unconstrained
+   adder parallelism 1160; round 0.146 ms; ours 31.8 s/lookup-add = 186 d (lookup 28.08, unlookup 2.061, adder 1.619)
+   gap vs the fixed 97 d claim 1.91x; paper rescaled to this cycle 14 d -> gap 13.24x
+
+(d1) capacity-faithful, 102k atoms (the paper P=1160 point), 51k parallel gates (atoms/2)
+   REFUSED: qubits 102000 < 137228 (23 LP24 data/patch blocks + one CCZ workspace) -- no schedule
+   paper under the same latencies: 97 d
+
+(d2) 140k atoms (just above the fixed 137,228), other capacities unbounded
+   adder parallelism 1; round 1.010 ms; ours 9.051e+04 s/lookup-add = 528179 d (lookup 6022, unlookup 523.3, adder 8.395e+04)
+   gap vs the fixed 97 d claim 5445.15x; paper rescaled to this cycle 97 d -> gap 5445.15x
+
+(d3) 250k atoms + lookup-sized services (75k gates, 36 decoders, 1e3 bits/us, 1e4 routing, 2e3 ancilla qubits/us)
+   adder parallelism 1; round 1.010 ms; ours 2.433e+04 s/lookup-add = 141981 d (lookup 164.8, unlookup 13.38, adder 2.415e+04)
+   gap vs the fixed 97 d claim 1463.73x; paper rescaled to this cycle 97 d -> gap 1463.73x
+
+(d4) 1M atoms, 500k gates, 200 decoders, 1e5 bits/us, 1e5 routing, 1e5 ancilla qubits/us
+   adder parallelism 2; round 1.010 ms; ours 867.5 s/lookup-add = 5062 d (lookup 162.6, unlookup 13.38, adder 691.2)
+   gap vs the fixed 97 d claim 52.19x; paper rescaled to this cycle 97 d -> gap 52.19x
+
+(d5) pessimistic latencies (b) on the d3 machine
+   adder parallelism 1; round 4.010 ms; ours 5.875e+04 s/lookup-add = 342868 d (lookup 727.5, unlookup 58.39, adder 5.797e+04)
+   gap vs the fixed 97 d claim 3534.72x; paper rescaled to this cycle 385 d -> gap 890.29x

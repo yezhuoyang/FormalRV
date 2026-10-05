@@ -1,0 +1,68 @@
+== A. paper's own formula n_Toff = ln(0.9)/[tau ln(1-P_L)], tau=19*2d/3, d=20
+  lp24 p=0.093%  P_L=4.19e-12  n_Toff(90%)=9.94e+07
+  lp24 p=0.075%  P_L=3.17e-13  n_Toff(90%)=1.31e+09
+  lp24 p=0.065%  P_L=5.69e-14  n_Toff(90%)=7.31e+09
+  lp20 p=0.070%  P_L=2.82e-12  n_Toff(90%)=1.47e+08
+  lp20 p=0.055%  P_L=2.53e-13  n_Toff(90%)=1.64e+09
+  lp20 p=0.048%  P_L=6.49e-14  n_Toff(90%)=6.41e+09
+  lp24 p=0.100%  P_L=1e-11  n_Toff(90%)=4.16e+07
+  lp20 p=0.100%  P_L=1e-10  n_Toff(90%)=4.16e+06
+== B. paper configurations at p=0.1% (memory block only, as the paper budgets)
+  RSA balanced (Gidney25 6.5e9 Toff, 10 tau_s, d=20, lp24): cycles=8.67e+11 days=1e+04 E[mem fail]@0.1%=8.67 success=0.000172; 90% needs P_L<=1.22e-13 -> p<=0.0692%
+  RSA space-eff (6.5e9, 43 tau_s, d=20 as the paper's 4.3e4 d implies, lp24): cycles=3.73e+12 days=4.31e+04 E[mem fail]@0.1%=37.3 success=6.54e-17; 90% needs P_L<=2.83e-14 -> p<=0.0613%
+  ECC(1) balanced (9.0e7, 19 tau_s, lp20 mem): cycles=2.28e+10 days=264 E[mem fail]@0.1%=2.28 success=0.102; 90% needs P_L<=4.62e-12 -> p<=0.0735%
+  ECC(1) space-eff (9.0e7, 72 tau_s, lp20 mem): cycles=8.64e+10 days=1e+03 E[mem fail]@0.1%=8.64 success=0.000177; 90% needs P_L<=1.22e-12 -> p<=0.0644%
+  ECC(2) balanced (7.0e7, 19 tau_s, lp24 mem): cycles=1.77e+10 days=205 E[mem fail]@0.1%=0.177 success=0.838; 90% needs P_L<=5.94e-12 -> p<=0.0958%
+== C. terms the 90% budget omits (paper's own rates, p=0.1%), RSA balanced
+  memory lp24 (budgeted): 8.67
+  processor lp20[[1122,148]] idle <~1e-11/cycle: 8.67
+  processor under surgery, 'within an order of magnitude' (x10 of 1e-11): 86.7
+  5 bb18 factory blocks <~1e-11 each: 43.3
+  CCZ states 6.5e9 x 1e-10: 0.65
+  per shot (Gidney25: 6.5e9 is expected over 9.2 shots): memory-only E[fail]/shot= 0.9420289855072463 CCZ/shot= 0.07065217391304349
+  CCZ rate needed for 6.5e9*mu<=0.05: 7.692307692307693e-12  -> p_T<= 2.620712091804796e-07
+  ECC CCZ term 9e7*1e-10 = 0.009000000000000001
+== D. time-efficient RSA-2048 (97 d, 102,000 qubits, 5.3e9 Toff (Fig.3b), d taken 20); no budget in paper
+  cycles=8.38e+09
+  CCZ: 5.3e9*1e-10=0.53 -> exp(-)= 0.589
+  6144 logical in lp24-like blocks (1480/block): blocks=4.15 E[fail]=0.348
+  6144+2026 CLA ancilla logical, lp24-like: blocks=5.52 E[fail]=0.463
+  6144 logical in d=20 blocks (1224/block, 1e-10): blocks=5.02 E[fail]=4.21
+  whole 102,000-qubit machine in lp24 footprints (7177 q/block): blocks=14.21 E[fail]=1.19
+  whole machine at d=20 rate (5913 q/block,1e-10): blocks=17.25 E[fail]=14.5
+== E. OUR compiled kernel (pk20_m1234, count-only VM) x 504,192
+  runtime=1090.6 d = 11.24 x 97 d; rounds/run=9.33e+10
+  avg live qubits (all allocs)=8.345e+05; block-equivalents=158.1; data register blocks=23.0
+  V(block allocs)=1.193e+13  V(all)=1.475e+13  V(data register only)=2.146e+12  M=1.85e+11  Q_CCZ=1.096e+10 decoded_rounds=4.449e+12
+  at paper rates: V*1e-11=119.3; Vdata*1e-11=21.46; Q*1e-10=1.096
+  break-even L<=0.1 per term: eps<=8.38e-15, q<=5.41e-13, mu<=9.12e-12; split in 3: eps<=2.79e-15, q<=1.8e-13, mu<=3.04e-12
+     p (lp24 fit) giving that eps: 0.0554%  ; data-register-only eps<=4.66e-14 -> p=0.0639%
+  break-even L<=0.01 per term: eps<=8.38e-16, q<=5.41e-14, mu<=9.12e-13; split in 3: eps<=2.79e-16, q<=1.8e-14, mu<=3.04e-13
+     p (lp24 fit) giving that eps: 0.0457%  ; data-register-only eps<=4.66e-15 -> p=0.0528%
+== F. sensitivity: P_L vs p (paper fits) and budget multiples
+  p=0.200%: lp24 4.1e-08  lp20 1.02e-07 | RSA balanced E[fail]=3.55e+04 | paper 97d x14.2 blocks=4.87e+03 | ours V*eps=4.89e+05
+  p=0.150%: lp24 1.3e-09  lp20 5.77e-09 | RSA balanced E[fail]=1.12e+03 | paper 97d x14.2 blocks=154 | ours V*eps=1.55e+04
+  p=0.100%: lp24 1e-11  lp20 1e-10 | RSA balanced E[fail]=8.67 | paper 97d x14.2 blocks=1.19 | ours V*eps=119
+  p=0.093%: lp24 4.19e-12  lp20 4.84e-11 | RSA balanced E[fail]=3.63 | paper 97d x14.2 blocks=0.498 | ours V*eps=50
+  p=0.075%: lp24 3.17e-13  lp20 5.63e-12 | RSA balanced E[fail]=0.275 | paper 97d x14.2 blocks=0.0377 | ours V*eps=3.78
+  p=0.065%: lp24 5.69e-14  lp20 1.35e-12 | RSA balanced E[fail]=0.0493 | paper 97d x14.2 blocks=0.00677 | ours V*eps=0.679
+  p=0.050%: lp24 2.44e-15  lp20 9.77e-14 | RSA balanced E[fail]=0.00212 | paper 97d x14.2 blocks=0.000291 | ours V*eps=0.0291
+  p=0.030%: lp24 5.31e-18  lp20 5.9e-16 | RSA balanced E[fail]=4.61e-06 | paper 97d x14.2 blocks=6.32e-07 | ours V*eps=6.34e-05
+  runtime factor f at fixed space -> p must drop by f^(1/12) (lp24) / f^(1/10) (lp20):
+   f=2: lp24 x0.944, lp20 x0.933
+   f=11.2: lp24 x0.818, lp20 x0.785
+   f=27.8: lp24 x0.758, lp20 x0.717
+   f=100: lp24 x0.681, lp20 x0.631
+  extrapolation fragility: anchor point lp24 at p~0.25%, ~6e-7 (error bar ~2e-7..1.5e-6); slope d/2 with d only an upper bound
+   d_eff=24 anchor=2e-07: P_L(0.1%)=3.36e-12;   d_eff=24 anchor=6e-07: P_L(0.1%)=1.01e-11;   d_eff=24 anchor=1.5e-06: P_L(0.1%)=2.52e-11;
+   d_eff=22 anchor=2e-07: P_L(0.1%)=8.39e-12;   d_eff=22 anchor=6e-07: P_L(0.1%)=2.52e-11;   d_eff=22 anchor=1.5e-06: P_L(0.1%)=6.29e-11;
+   d_eff=20 anchor=2e-07: P_L(0.1%)=2.1e-11;   d_eff=20 anchor=6e-07: P_L(0.1%)=6.29e-11;   d_eff=20 anchor=1.5e-06: P_L(0.1%)=1.57e-10;
+   d_eff=18 anchor=2e-07: P_L(0.1%)=5.24e-11;   d_eff=18 anchor=6e-07: P_L(0.1%)=1.57e-10;   d_eff=18 anchor=1.5e-06: P_L(0.1%)=3.93e-10;
+   d_eff=16 anchor=2e-07: P_L(0.1%)=1.31e-10;   d_eff=16 anchor=6e-07: P_L(0.1%)=3.93e-10;   d_eff=16 anchor=1.5e-06: P_L(0.1%)=9.83e-10;
+  LP seed bound d<=min((r+1)!,(n+1)!) =  24  for 3x7; 3x5: 24
+  cycle time: paper noise model has no idle/time-dependent channel, so P_L per cycle is cycle-time independent; error count ~ number of cycles only
+  CCZ: p_CCZ=28(2 p_T)^2; p_T: 1e-6 -> 1.12e-10 ; 3e-7 -> 1.0079999999999999e-11 ; 3e-6 -> 1.0080000000000002e-09 ; 1e-5 -> 1.1200000000000001e-08
+   p_T=3e-07: mu=1.01e-11; RSA balanced 6.5e9 -> 0.0655; TE 5.3e9 -> 0.0534; ours 1.096e10 -> 0.111; ECC 9e7 -> 0.000907
+   p_T=1e-06: mu=1.12e-10; RSA balanced 6.5e9 -> 0.728; TE 5.3e9 -> 0.594; ours 1.096e10 -> 1.23; ECC 9e7 -> 0.0101
+   p_T=3e-06: mu=1.01e-09; RSA balanced 6.5e9 -> 6.55; TE 5.3e9 -> 5.34; ours 1.096e10 -> 11.1; ECC 9e7 -> 0.0907
+   p_T=1e-05: mu=1.12e-08; RSA balanced 6.5e9 -> 72.8; TE 5.3e9 -> 59.4; ours 1.096e10 -> 123; ECC 9e7 -> 1.01
