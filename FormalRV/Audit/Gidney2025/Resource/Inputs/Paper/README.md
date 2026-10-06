@@ -48,6 +48,7 @@ has d² − 1 = 624 measure qubits, each measured once per 1 µs cycle.
 | `classical_data_bandwidth` | 922,272 bits/µs | the same outcomes, each sent within its 550 ns readout (2 bits/µs per readout, as the VM counts it) |
 | `decoders` | 1550 | one streaming decoder per patch: 126 compute + 144 hot storage + 1280 cold logical qubits |
 | `decoder_bandwidth` | 624 bits/µs | one d = 25 patch's syndrome stream per cycle |
+| `decoder_window_rounds` | 10 | owner decision 2026-10-06, the same value as GE2021's machine: a decoder may batch at most 10 rounds of syndrome. The compiler derives each maintenance contract's decoder count and batch from it (`derive-decoders`), and the VM checks them. Below 9 a d = 25 patch needs two decoders per block. |
 | `qubit_routing_bandwidth` | 121,680 qubits/µs | the routing area: 3 workspace columns × 18 (l.1166) and the six hot-storage corridors of about 6 patches (figure), 90 patches × 1352, reconnected once per µs |
 | `route_latency_ns` | 100 | an engineering assumption; the paper does not model routing. GE2021's headline uses the same value. |
 | `decoder_latency_ns` | 10,000 | the per-job decoder latency only. The paper assumes a 10 µs control-system reaction time (l.1223). In this model a reaction is derived: the syndrome transfer at `decoder_bandwidth`, then this latency, plus queueing for a free decoder. The paper's uniform reaction time is therefore a gap the audit tests, not an input. |

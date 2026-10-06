@@ -188,11 +188,11 @@ location counts for the noise bound.
   - The data register is 536,207 and passes. The excess is the maintenance measurement qubits of our
     511 hot surface blocks: 511 × (625 + 624) = 638,239.
   - The program keeps 511 hot blocks because every register has its own disjoint range (`top = 1791`).
-    The paper reports under 1,600 logical qubits including idle hot patches, which leaves at most about
-    320 hot patches beside the 1,280 cold qubits. That 320 is our reading of l.1151 and l.1163, not a
-    figure the paper prints.
-  - Estimate for the paper's layout, labelled as an estimate and not compiled: 320 × 1,249 + 432,306 =
-    about 832,000 qubits before factories and workspace, which is within one million.
+    The paper's decoder count is derived in `Inputs/Paper/README.md` as 126 compute patches + 144 hot
+    storage patches + 1,280 cold logical qubits, that is 270 hot patches. Its statement of under 1,600
+    logical qubits including idle hot patches (l.1151, l.1163) allows at most about 320.
+  - Estimate for the paper's layout, labelled as an estimate and not compiled: 270 × 1,249 + 432,306 =
+    769,536 qubits before factories and workspace (831,986 at 320 hot patches), within one million.
   - Owner decision 2026-10-05: recorded as ours; no program change now.
 - **The compiler's qubit check was weaker than the VM's; fixed as F50 (01ac3110).**
   - Before the fix, C6 qubits compared the data register plus live ancillas with the machine and
