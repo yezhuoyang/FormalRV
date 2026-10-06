@@ -74,7 +74,9 @@ let prepare_temp ?pause target contents =
 (* A program stage that is a source folder (owner decision 2026-10-01) is rewritten as a folder: the folder is
    built complete beside the target, then swapped in; the old one is removed only after the swap.  A target
    that is a single file, or does not exist yet, keeps the single-file form; `scripts/program_sources.py
-   split` turns it into a folder. *)
+   split` turns it into a folder.  A folder keeps its layout (Program_source.folder_layout).  A caller that
+   asks for a layout asks for a folder: a target that does not exist yet is then created as one, and a
+   target that is a single file is refused. *)
 let folder_target target = Program_source.is_stage target && Program_source.is_folder target
 
 let fresh_beside target tag =
@@ -83,9 +85,12 @@ let fresh_beside target tag =
     if Sys.file_exists candidate then pick (k + 1) else candidate in
   pick 0
 
-let prepare_folder target contents =
+let prepare_folder ?layout target contents =
+  let layout = match layout with Some _ -> layout | None -> Program_source.folder_layout target in
+  (* before the comments are dropped: in the machine layout the text is written as given or not at all *)
+  if layout = Some Program_source.Machine then Program_source.refuse_comment contents;
   let staged = fresh_beside target "qppmc-folder" in
-  (try Program_source.write_folder ~stage:target staged (program_contents target contents)
+  (try Program_source.write_folder ~stage:target ?layout staged (program_contents target contents)
    with error -> Program_source.remove_tree staged; raise error);
   staged
 
@@ -97,9 +102,13 @@ let swap_in ?(rename = Unix.rename) staged target =
     Program_source.remove_tree old
   end else rename staged target
 
-let write_file target contents =
-  if folder_target target then begin
-    let staged = prepare_folder target contents in
+let write_file ?layout target contents =
+  if layout <> None && not (Program_source.is_stage target) then
+    raise (Program_source.Bad_stage (target ^ ": a layout is for a program stage"));
+  if layout <> None && Sys.file_exists target && not (Program_source.is_folder target) then
+    raise (Program_source.Bad_stage (target ^ ": is a single file; a layout is for a stage folder"));
+  if folder_target target || layout <> None then begin
+    let staged = prepare_folder ?layout target contents in
     Fun.protect ~finally:(fun () -> if Sys.file_exists staged then Program_source.remove_tree staged)
       (fun () -> retry (fun () -> swap_in staged target))
   end else

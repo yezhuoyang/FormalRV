@@ -109,5 +109,36 @@ let () =
     Artifact_io.write_file single "program:\n  skip\n";
     check "single-file stage stays a file" (not (Program_source.is_folder single));
     check "no staging leftovers" (List.sort compare (Array.to_list (Sys.readdir folder_root))
-      = ["single.qec";"source.prog";"stage.qppm"]));
+      = ["single.qec";"source.prog";"stage.qppm"]);
+    (* Layout machine: asked for once, then kept by every rewrite; the machine member holds the machine
+       block and the specs directly after it. *)
+    let machine_part = "machine { qubits: 4 total }\nspec factory:\n  resource { latency: 1 ns }\n" in
+    let listing body = machine_part ^ "resource { gate1q: 1 }\nspec g:\n  resource { qubits: 1 total }\ngadget g:\n  "
+                       ^ body ^ " q[0]\nspec program:\n  resource { qubits: 1 total }\nprogram:\n  g\n" in
+    let point = Filename.concat folder_root "point.sysprog" in
+    Artifact_io.write_file ~layout:Program_source.Machine point (listing "H");
+    check "a layout creates a folder" (Program_source.is_folder point);
+    check "machine layout members" (Program_source.members point
+      = ["point.machine";"point.sysprog";"g.spec.sysprog";"g.sysprog";"main.spec.sysprog";"main.sysprog"]);
+    check "machine member is the machine input" (Artifact_io.read_file (Filename.concat point "point.machine") = machine_part);
+    check "machine layout join" (Artifact_io.read_file point = listing "H");
+    Artifact_io.write_file point (listing "X");
+    check "a rewrite keeps the machine layout" (Program_source.folder_layout point = Some Program_source.Machine);
+    check "machine layout rewrite joins" (Artifact_io.read_file point = listing "X");
+    check "plain folder has no layout" (Program_source.folder_layout target = None);
+    let refused f = match f () with () -> false | exception Program_source.Bad_stage _ -> true in
+    check "a layout on a single file is refused"
+      (refused (fun () -> Artifact_io.write_file ~layout:Program_source.Machine single "program:\n  skip\n"));
+    check "refused write left the file" (Artifact_io.read_file single = "program:\n  skip\n");
+    check "a gadget spec directly after the machine block is refused" (refused (fun () ->
+      Artifact_io.write_file point ("machine { qubits: 4 total }\nspec g:\n  resource { qubits: 1 total }\ngadget g:\n  H q[0]\nprogram:\n  g\n")));
+    check "a text without a leading machine block is refused" (refused (fun () ->
+      Artifact_io.write_file point "resource { gate1q: 1 }\nmachine { qubits: 4 total }\nprogram:\n  skip\n"));
+    check "a text with a comment is refused in the machine layout, not stripped" (refused (fun () ->
+      Artifact_io.write_file point ("# note\n" ^ listing "Y")));
+    check "a trailing comment is refused in the machine layout" (refused (fun () ->
+      Artifact_io.write_file point (listing "Y # note")));
+    check "refused writes left the folder" (Artifact_io.read_file point = listing "X");
+    check "no staging leftovers after the layout cases" (List.sort compare (Array.to_list (Sys.readdir folder_root))
+      = ["point.sysprog";"single.qec";"source.prog";"stage.qppm"]));
   print_endline "artifact IO: atomic replacement, transient/permanent rename failures, concurrent edits, temporary cleanup and stage folders passed"

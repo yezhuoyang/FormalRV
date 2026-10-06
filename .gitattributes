@@ -1,0 +1,16 @@
+# Machine points (docs/design/PROGRAM_STAGE_FOLDERS.md, "Machine points") are tied together by md5 of the
+# file bytes, so git must not convert line endings in them: the point folders, the paper-root listing they
+# name, and the machine and execution inputs.  One group of four lines per paper that uses point folders;
+# a paper is added here when its owner adopts them.  Every tracked file these patterns match is LF in the
+# index and in the working tree, so the attribute changes no existing checkout.
+/FormalRV/Audit/GidneyEkera2021/*.sysprog/** -text
+/FormalRV/Audit/GidneyEkera2021/Resource/Inputs/** -text
+/FormalRV/Audit/GidneyEkera2021/Resource/Sensitivity/** -text
+/FormalRV/Audit/GidneyEkera2021/Resource/Reports/PaperPoint/** -text
+/FormalRV/Audit/Gidney2025/*.sysprog/** -text
+/FormalRV/Audit/Gidney2025/Resource/Inputs/** -text
+/FormalRV/Audit/Gidney2025/Resource/Sensitivity/** -text
+/FormalRV/Audit/Gidney2025/Resource/Reports/PaperPoint/** -text
+# The VM writes the sha1 of its own sources into every verdict, and the point check compares it with these files.
+/ftq_vm/ocaml/resource_vm.ml -text
+/ftq_vm/ocaml/symsum.ml -text

@@ -6,6 +6,9 @@
     - `<gadget>.<ext>` one gadget's implementation (with its `exit` block), `<gadget>.spec.<ext>` its
       specification;
     - `main.<ext>` the main program (with the declarations after it), `main.spec.<ext>` its specification.
+    Layout [Machine] (opt-in per folder): the text starts with its `machine` block, and that block with the
+    `spec` blocks directly after it is the first member, `NAME.machine`; the rest follows the rule above.  A
+    folder whose `sources` starts with `NAME.machine` has this layout and keeps it when rewritten.
     The split never reorders: the join is byte-identical to the single-file text.  `plan` is the same rule as
     `scripts/program_sources.py`, which the corpus check compares against it. *)
 
@@ -105,13 +108,58 @@ let head_kind block =
 
 let safe name = String.map (fun c -> if String.contains "\\/:*?\"<>|" c then '_' else c) name
 
-(** (member name without extension, contents) in build order; [Bad_stage] rather than reorder. *)
-let plan text stem =
+type layout = Machine
+
+let machine_suffix = ".machine"
+
+let layout_of_string = function
+  | "machine" -> Machine
+  | other -> raise (Bad_stage ("unknown layout '" ^ other ^ "'"))
+
+(** Layout [Machine]: how many leading blocks form the member `NAME.machine`, namely the machine block and
+    the `spec` blocks directly after it.  [Bad_stage] for a text that does not start with a complete machine
+    block, and for a spec there that names a gadget or the program (that spec belongs beside its gadget). *)
+let machine_blocks bs kinds programs gadgets =
+  let len = Array.length bs in
+  let count c s = let n = ref 0 in String.iter (fun d -> if d = c then incr n) s; !n in
+  let starts =
+    len > 0 && String.length bs.(0) > 7 && String.sub bs.(0) 0 7 = "machine"
+    && (is_space bs.(0).[7] || bs.(0).[7] = '{') in
+  if not starts then raise (Bad_stage "layout machine: the text does not start with a machine block");
+  if count '{' bs.(0) <> count '}' bs.(0) then
+    raise (Bad_stage "layout machine: the machine block does not close in its own block");
+  let n = ref 1 in
+  let more = ref true in
+  while !more && !n < len do
+    (match kinds.(!n) with
+     | Spec s ->
+         if List.mem s programs || List.mem s gadgets then
+           raise (Bad_stage ("layout machine: spec " ^ s
+                             ^ " directly after the machine block names a gadget or the program"));
+         incr n
+     | _ -> more := false)
+  done;
+  !n
+
+(** A writer may drop comments (Artifact_io does); the machine member must stay byte-equal to the machine
+    input, so a text with a `#` is refused in this layout by every writer, with this message. *)
+let comment_in_machine_layout = "layout machine: the text holds a `#`; a stage in this layout has no comments"
+let refuse_comment text = if String.contains text '#' then raise (Bad_stage comment_in_machine_layout)
+
+(** (member file name, contents) in build order; [Bad_stage] rather than reorder.  A file name is the
+    member's base name followed by [ext] (the stage's extension; without it, the base names).  Without
+    [layout] the plain rule; [Machine] also makes the leading machine block and the specs directly after it
+    the member `<stem>.machine` ([machine_blocks]), and needs [ext]. *)
+let plan ?(ext = "") ?layout text stem =
+  if layout = Some Machine && ext = "" then
+    raise (Bad_stage "layout machine: the stage extension is needed to name the members");
+  if layout = Some Machine then refuse_comment text;
   let bs = Array.of_list (blocks text) in
   let kinds = Array.map head_kind bs in
   let len = Array.length bs in
   let programs = "program" :: (Array.to_list kinds |> List.filter_map (function Program (Some p) -> Some p | _ -> None)) in
   let gadgets = Array.to_list kinds |> List.filter_map (function Gadget g -> Some g | _ -> None) in
+  let n_machine = match layout with Some Machine -> machine_blocks bs kinds programs gadgets | None -> 0 in
   let last_gadget = ref (-1) and first_program = ref len in
   Array.iteri (fun i k -> match k with
     | Gadget _ | Exit _ -> last_gadget := i
@@ -122,6 +170,7 @@ let plan text stem =
     | Program _ -> "MAIN"
     | Spec s -> "S:" ^ (if List.mem s programs && not (List.mem s gadgets) then "main" else s)
     | Decl -> if i > !last_gadget && (!last_gadget >= 0 || i > !first_program) then "MAIN" else "HEADER") kinds in
+  for i = 0 to n_machine - 1 do owner.(i) <- "MACHINE" done;
   let heads = List.filter (fun i -> owner.(i) = "HEADER") (List.init len Fun.id) in
   (match heads with
    | first :: _ ->
@@ -132,11 +181,12 @@ let plan text stem =
    | [] -> ());
   let tail s = String.sub s 2 (String.length s - 2) in
   let names = Array.map (fun o ->
-    if o = "HEADER" then stem else if o = "MAIN" then "main"
+    if o = "HEADER" then stem ^ ext else if o = "MACHINE" then stem ^ machine_suffix
+    else if o = "MAIN" then "main" ^ ext
     else if String.sub o 0 2 = "G:" then
       let g = safe (tail o) in
-      if List.mem g [ stem; "main"; "sources" ] then g ^ ".gadget" else g
-    else safe (tail o) ^ ".spec") owner in
+      (if List.mem g [ stem; "main"; "sources" ] then g ^ ".gadget" else g) ^ ext
+    else safe (tail o) ^ ".spec" ^ ext) owner in
   let runs = ref [] in
   Array.iteri (fun i b -> match !runs with
     | (name, parts) :: rest when name = names.(i) -> runs := (name, b :: parts) :: rest
@@ -157,19 +207,27 @@ let stem_of path =
   let base = Filename.basename path in
   String.sub base 0 (String.length base - String.length (suffix_of path))
 
+(** The layout of the stage folder [dir]: [Some Machine] when its build list starts with `NAME.machine`. *)
+let folder_layout dir =
+  let listed = Filename.concat dir "sources" in
+  if not (is_stage dir && is_folder dir && Sys.file_exists listed) then None else
+  let first = read_member listed |> String.split_on_char '\n' |> List.map String.trim
+              |> List.find_opt (( <> ) "") in
+  if first = Some (stem_of dir ^ machine_suffix) then Some Machine else None
+
 (** Write [text] as the stage folder [dir] (which must not exist).  [stage] (default [dir]) is the stage's
     path, which names the header and the extension: a folder staged beside its target is written for the
-    target's name. *)
-let write_folder ?stage dir text =
+    target's name.  [layout]: see [plan]. *)
+let write_folder ?stage ?layout dir text =
   let stage = Option.value stage ~default:dir in
   let ext = suffix_of stage in
-  let runs = plan text (stem_of stage) in
+  let runs = plan ~ext ?layout text (stem_of stage) in
   Unix.mkdir dir 0o755;
   let put name contents =
     let channel = open_out_bin (Filename.concat dir name) in
     Fun.protect ~finally:(fun () -> close_out_noerr channel) (fun () -> output_string channel contents) in
-  List.iter (fun (name, body) -> put (name ^ ext) body) runs;
-  put "sources" (String.concat "" (List.map (fun (name, _) -> name ^ ext ^ "\n") runs));
+  List.iter (fun (name, body) -> put name body) runs;
+  put "sources" (String.concat "" (List.map (fun (name, _) -> name ^ "\n") runs));
   if join dir <> text then raise (Bad_stage (dir ^ ": the written folder does not join back"))
 
 let rec remove_tree path =

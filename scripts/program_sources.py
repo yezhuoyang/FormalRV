@@ -10,14 +10,19 @@ A stage `NAME.<ext>` is a folder (user decision 2026-10-01) holding:
   `sources`                the build list: the files in the order they are joined.
 A gadget whose name is the header's, `main` or `sources` gets the file `<gadget>.gadget.<ext>`.
 
+Layout `machine` (opt-in per folder; `docs/design/PROGRAM_STAGE_FOLDERS.md`): the text starts with its
+`machine` block, and that block with the `spec` blocks directly after it is the first member, `NAME.machine`
+(the machine input the stage was compiled for).  Every other block follows the rule above.  A folder whose
+`sources` starts with `NAME.machine` has this layout and keeps it when rewritten.
+
 Building a stage joins the listed files in order, like compiling a list of sources against one header.  The
 join reproduces the original file byte for byte; `split` checks that before it writes, and blocks are never
 reordered (a file whose groups are not contiguous is refused).
 
-usage: python scripts/program_sources.py split STAGE_FILE OUT_DIR
+usage: python scripts/program_sources.py split [--layout machine] STAGE_FILE OUT_DIR
        python scripts/program_sources.py join STAGE_DIR [OUT_FILE]       (stdout without OUT_FILE)
        python scripts/program_sources.py check STAGE_DIR ORIGINAL_FILE
-       python scripts/program_sources.py survey FILE...                  (dry run: the plan, nothing written)
+       python scripts/program_sources.py survey [--layout machine] FILE...   (dry run: the plan, nothing written)
        python scripts/program_sources.py convert ROOT SNAPSHOT [--exclude TEXT]... [--apply]
        python scripts/program_sources.py restore SNAPSHOT ROOT
 
@@ -25,7 +30,9 @@ Library (every reader of program text uses these; a single-file stage reads exac
   `read_program(path) -> str`          a stage's text, from a folder or a single file;
   `read_program_bytes(path) -> bytes`  the same as UTF-8 bytes (a single file's bytes unchanged);
   `is_stage_folder(path)`              a folder named `*.<ext>` holding a `sources` list;
-  `write_program(path, text)`          write a stage keeping its form (a folder is re-split and swapped in);
+  `write_program(path, text)`          write a stage keeping its form and layout (a folder is re-split and
+                                       swapped in);
+  `folder_layout(path)`                the layout of a stage folder: None, or 'machine';
   `iter_programs(root, pattern)`       like `root.rglob(pattern)` over stages: yields a stage folder as one
                                        program and never its member files.
 Other code imports it as `from scripts.program_sources import ...` with the repository root on `sys.path`.
@@ -61,11 +68,22 @@ def read_program_bytes(path) -> bytes:
     return p.read_bytes()
 
 
-def write_program(path, text: str, newline: str | None = None) -> None:
+def folder_layout(path) -> str | None:
+    """The layout of a stage folder: 'machine' when its build list starts with `NAME.machine`, else None."""
+    p = Path(path)
+    listed = p / 'sources'
+    if not listed.is_file():
+        return None
+    names = [l.strip() for l in listed.read_text(encoding='utf-8').splitlines() if l.strip()]
+    return 'machine' if names and names[0] == stage_stem(p) + MACHINE_SUFFIX else None
+
+
+def write_program(path, text: str, newline: str | None = None, layout: str | None = None) -> None:
     """Write a program stage, keeping the target's form: a stage folder is re-split (built complete beside it,
     checked, then swapped in); anything else is written as a single file.  `newline` means what it means for
     `Path.write_text` (None: '\n' becomes os.linesep; '' or '\n': written as is), so a `write_text` call can
-    be replaced by this one without changing the bytes written."""
+    be replaced by this one without changing the bytes written.  A folder keeps its layout; `layout` asks
+    for one (see `plan`)."""
     import os
     if newline is None:
         newline = os.linesep
@@ -75,7 +93,7 @@ def write_program(path, text: str, newline: str | None = None) -> None:
     if not is_stage_folder(p):
         p.write_bytes(text.encode('utf-8'))
         return
-    runs = plan(text, stage_stem(p))
+    runs = plan(text, stage_stem(p), p.suffix, layout or folder_layout(p))
     staged = p.parent / f'.{p.name}.writing'
     old = p.parent / f'.{p.name}.old'
     for leftover in (staged, old):
@@ -83,8 +101,8 @@ def write_program(path, text: str, newline: str | None = None) -> None:
             raise SystemExit(f'{leftover} exists: an earlier write was interrupted; inspect it')
     staged.mkdir()
     for name, body in runs:
-        (staged / f'{name}{p.suffix}').write_bytes(body.encode('utf-8'))
-    (staged / 'sources').write_bytes(''.join(f'{name}{p.suffix}\n' for name, _ in runs).encode('utf-8'))
+        (staged / name).write_bytes(body.encode('utf-8'))
+    (staged / 'sources').write_bytes(''.join(f'{name}\n' for name, _ in runs).encode('utf-8'))
     if join(staged) != text:
         raise SystemExit(f'{p}: the written folder does not join back')
     p.rename(old)
@@ -134,6 +152,12 @@ HEADS = (('gadget', re.compile(r'gadget\s+([^\s\[(:]+)')),
          ('spec', re.compile(r'spec\s+([^\s:]+)\s*:')))
 PROGRAM = re.compile(r"program\b\s*([A-Za-z_][\w']*)?")
 UNSAFE = re.compile(r'[\\/:*?"<>|]')
+MACHINE = re.compile(r'machine[ \t\n\r\x0b\x0c{]')
+MACHINE_SUFFIX = '.machine'
+LAYOUTS = (None, 'machine')
+# A writer may drop comments (the OCaml one does); the machine member must stay byte-equal to the machine
+# input, so a text with a `#` is refused in this layout by every writer, with this message.
+COMMENT_IN_MACHINE_LAYOUT = 'layout machine: the text holds a `#`; a stage in this layout has no comments'
 
 
 def head_kind(block: str) -> tuple[str, str | None]:
@@ -148,12 +172,39 @@ def head_kind(block: str) -> tuple[str, str | None]:
     return 'decl', None
 
 
-def plan(text: str, stem: str) -> list[tuple[str, str]]:
-    """(file name without extension, contents) in build order; refuses rather than reorder."""
+def machine_blocks(bs: list[str], kinds: list[tuple[str, str | None]], programs: set, gadgets: set) -> int:
+    """Layout `machine`: how many leading blocks form the member `NAME.machine`, namely the machine block
+    and the `spec` blocks directly after it.  Refuses a text that does not start with a complete machine
+    block, and a spec there that names a gadget or the program (that spec belongs beside its gadget)."""
+    if not bs or not MACHINE.match(bs[0]):
+        raise ValueError('layout machine: the text does not start with a machine block')
+    if bs[0].count('{') != bs[0].count('}'):
+        raise ValueError('layout machine: the machine block does not close in its own block')
+    n = 1
+    while n < len(bs) and kinds[n][0] == 'spec':
+        if kinds[n][1] in programs or kinds[n][1] in gadgets:
+            raise ValueError(f'layout machine: spec {kinds[n][1]} directly after the machine block names a '
+                             'gadget or the program')
+        n += 1
+    return n
+
+
+def plan(text: str, stem: str, ext: str = '', layout: str | None = None) -> list[tuple[str, str]]:
+    """(file name, contents) in build order; refuses rather than reorder.  A file name is the member's base
+    name followed by `ext` (the stage's extension; without it, the base names).  `layout` None is the plain
+    rule; 'machine' also makes the leading machine block and the specs directly after it the member
+    `<stem>.machine` (`machine_blocks`), and needs `ext`."""
+    if layout not in LAYOUTS:
+        raise ValueError(f'unknown layout {layout!r}')
+    if layout == 'machine' and not ext:
+        raise ValueError('layout machine: the stage extension is needed to name the members')
+    if layout == 'machine' and '#' in text:
+        raise ValueError(COMMENT_IN_MACHINE_LAYOUT)
     bs = blocks(text)
     kinds = [head_kind(b) for b in bs]
     programs = {name for k, name in kinds if k == 'program' and name} | {'program'}
     gadgets = {name for k, name in kinds if k == 'gadget'}
+    n_machine = machine_blocks(bs, kinds, programs, gadgets) if layout == 'machine' else 0
     last_gadget = max((i for i, (k, _) in enumerate(kinds) if k in ('gadget', 'exit')), default=-1)
     first_program = min((i for i, (k, _) in enumerate(kinds) if k == 'program'), default=len(kinds))
     owner: list[str] = []
@@ -170,6 +221,8 @@ def plan(text: str, stem: str) -> list[tuple[str, str]]:
             owner.append('MAIN')
         else:
             owner.append('HEADER')
+    for i in range(n_machine):
+        owner[i] = 'MACHINE'
     heads = [i for i, o in enumerate(owner) if o == 'HEADER']
     if heads:
         for i in range(heads[0], heads[-1]):
@@ -178,14 +231,16 @@ def plan(text: str, stem: str) -> list[tuple[str, str]]:
     names: list[str] = []
     for o in owner:
         if o == 'HEADER':
-            names.append(stem)
+            names.append(stem + ext)
+        elif o == 'MACHINE':
+            names.append(stem + MACHINE_SUFFIX)
         elif o == 'MAIN':
-            names.append('main')
+            names.append('main' + ext)
         elif o.startswith('G:'):
             g = UNSAFE.sub('_', o[2:])
-            names.append(g + '.gadget' if g in (stem, 'main', 'sources') else g)
+            names.append((g + '.gadget' if g in (stem, 'main', 'sources') else g) + ext)
         else:
-            names.append(UNSAFE.sub('_', o[2:]) + '.spec')
+            names.append(UNSAFE.sub('_', o[2:]) + '.spec' + ext)
     runs: list[tuple[str, list[str]]] = []
     for name, b in zip(names, bs):
         if runs and runs[-1][0] == name:
@@ -209,18 +264,18 @@ def stage_stem(path: Path) -> str:
     return path.name[: -len(path.suffix)]
 
 
-def split(src: Path, out: Path) -> None:
+def split(src: Path, out: Path, layout: str | None = None) -> None:
     ext = out.suffix  # the folder's name is the stage's: it names the header and the members' extension
     if ext not in STAGE_EXTENSIONS:
         raise SystemExit(f'{out}: a stage folder is named NAME{"|".join(STAGE_EXTENSIONS)}')
     text = src.read_text(encoding='utf-8', newline='')
-    runs = plan(text, stage_stem(out))
+    runs = plan(text, stage_stem(out), ext, layout)
     if out.exists() and any(out.iterdir()):
         raise SystemExit(f'{out} exists and is not empty')
     out.mkdir(parents=True, exist_ok=True)
     for name, body in runs:
-        (out / f'{name}{ext}').write_text(body, encoding='utf-8', newline='')
-    (out / 'sources').write_text(''.join(f'{name}{ext}\n' for name, _ in runs), encoding='utf-8', newline='')
+        (out / name).write_text(body, encoding='utf-8', newline='')
+    (out / 'sources').write_text(''.join(f'{name}\n' for name, _ in runs), encoding='utf-8', newline='')
     check(out, src)
     print(f'{src} -> {out}: {len(runs)} files')
 
@@ -261,7 +316,7 @@ def convert(root: Path, snapshot: Path, exclude: list[str], apply: bool) -> None
         raw = src.read_bytes()
         try:
             text = raw.decode('utf-8')
-            runs = plan(text, stage_stem(src))
+            runs = plan(text, stage_stem(src), src.suffix)
         except (ValueError, UnicodeDecodeError) as e:
             refused += 1
             print(f'REFUSED {rel}: {e}')
@@ -274,8 +329,8 @@ def convert(root: Path, snapshot: Path, exclude: list[str], apply: bool) -> None
             raise SystemExit(f'{staged} exists: a previous run was interrupted; inspect it')
         staged.mkdir()
         for name, body in runs:
-            (staged / f'{name}{src.suffix}').write_bytes(body.encode('utf-8'))
-        (staged / 'sources').write_bytes(''.join(f'{name}{src.suffix}\n' for name, _ in runs).encode('utf-8'))
+            (staged / name).write_bytes(body.encode('utf-8'))
+        (staged / 'sources').write_bytes(''.join(f'{name}\n' for name, _ in runs).encode('utf-8'))
         if join(staged).encode('utf-8') != raw:
             raise SystemExit(f'{rel}: the staged folder does not join back')
         kept = snapshot / rel
@@ -304,11 +359,11 @@ def restore(snapshot: Path, root: Path) -> None:
             kept.replace(target)
 
 
-def survey(paths: list[str]) -> None:
+def survey(paths: list[str], layout: str | None = None) -> None:
     bad = 0
     for p in map(Path, paths):
         try:
-            runs = plan(p.read_text(encoding='utf-8', newline=''), stage_stem(p))
+            runs = plan(p.read_text(encoding='utf-8', newline=''), stage_stem(p), p.suffix, layout)
             print(f'OK {p}: {len(runs)} files')
         except (ValueError, UnicodeDecodeError) as e:
             bad += 1
@@ -318,9 +373,13 @@ def survey(paths: list[str]) -> None:
 
 if __name__ == '__main__':
     cmd = sys.argv[1] if len(sys.argv) > 1 else ''
+    layout = None
+    if cmd in ('split', 'survey') and len(sys.argv) > 3 and sys.argv[2] == '--layout':
+        layout = sys.argv[3]
+        del sys.argv[2:4]
     if cmd == 'split' and len(sys.argv) == 4:
         try:
-            split(Path(sys.argv[2]), Path(sys.argv[3]))
+            split(Path(sys.argv[2]), Path(sys.argv[3]), layout)
         except ValueError as e:
             raise SystemExit(f'{sys.argv[2]}: {e}')
     elif cmd == 'join' and len(sys.argv) in (3, 4):
@@ -332,7 +391,7 @@ if __name__ == '__main__':
     elif cmd == 'check' and len(sys.argv) == 4:
         check(Path(sys.argv[2]), Path(sys.argv[3]))
     elif cmd == 'survey' and len(sys.argv) >= 3:
-        survey(sys.argv[2:])
+        survey(sys.argv[2:], layout)
     elif cmd == 'convert' and len(sys.argv) >= 4:
         rest = sys.argv[4:]
         convert(Path(sys.argv[2]), Path(sys.argv[3]),
