@@ -49,7 +49,8 @@ PAPERS = {
         "spec": "FormalRV/Audit/GidneyEkera2021/Resource/Inputs/RuntimeGap/gadgets.sysspec",
         "maintenance": "background",
         # user decisions: 2026-10-04, GE2021 listing at 16.304 d; 2026-10-05, the S3 passes on
-        "opts": GE_OPTS + ",adaptive-pitch,independent-trips,presence-split,dyadic-clocks,min-arms",  # min-arms: F41, user decision 2026-10-05
+        # reserve-maintenance (F42): user decision 2026-10-05, after the VM validated the sweep point it had refused
+        "opts": GE_OPTS + ",adaptive-pitch,independent-trips,presence-split,dyadic-clocks,min-arms,reserve-maintenance",  # min-arms: F41
         "point": "FormalRV/Audit/GidneyEkera2021/Resource/Inputs/RuntimeGap/execution.inputs",
     },
     "Gidney2025": {
