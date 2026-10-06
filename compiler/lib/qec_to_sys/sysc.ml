@@ -820,43 +820,61 @@ and compile_shared ~routed ~maintain ~keep_ir ~opts ~listing_checks ~budgets ~ma
   Sysc_schedule.patch_maintenance := None;
   Sysc_schedule.background_reserve := None;
   if List.mem "reserve-maintenance" opts && maintain then begin
-    if families <> None || code.Code.phases <> [] then
-      refuse "`reserve-maintenance` covers single-code files without phases (one `spec maintenance`)";
-    let name = Sysc_expand.round_helper_name ?code:(Sysc_expand.code_tag code) ~port:false None in
-    let hctx = { Sysc_schedule.m = machine; spans = Hashtbl.create 16; formals = Hashtbl.create 16
-               ; batch_limit; helper = false; counter = 0 } in
-    set_schedule_flags ();
-    let _, span = Gexpr.with_physical_fold_cache (fun () -> helper_alone hctx name) in
-    let round = match fold span with Lit v -> v | e -> refuse "maintenance round `%s` is not a literal" (pp e) in
-    let peaks = match Hashtbl.find_opt Sysc_schedule.last_peaks name with
-      | Some p -> p | None -> Sysc_machine.zero_services () in
-    let per = List.length (Sysc_expand.helper_checks code name) in
-    (* the contract P3 prints for the block: gates, one decoder, classical and ancilla rates *)
-    let load = Sysc_schedule.maintenance_services machine ~checks:per ~round peaks in
-    Sysc_schedule.patch_maintenance := Some (code.Code.n, load);
-    let blocks = match !point with
-      | None -> refuse "`reserve-maintenance` needs the parameter point (--point): the data register's \
+    (* One maintained block of code [c]: the sum of its round helpers' loads (one helper, or one
+       per phase: the VM charges a block every contract of its code), each from the helper
+       compiled alone on a context of its own. *)
+    let block_load (c : Code.block) : int array =
+      List.fold_left (fun acc name ->
+        let hctx = { Sysc_schedule.m = machine; spans = Hashtbl.create 16; formals = Hashtbl.create 16
+                   ; batch_limit; helper = false; counter = 0 } in
+        set_schedule_flags ();
+        let _, span = Gexpr.with_physical_fold_cache (fun () -> helper_alone hctx name) in
+        let round = match fold span with Lit v -> v | e -> refuse "maintenance round `%s` is not a literal" (pp e) in
+        let peaks = match Hashtbl.find_opt Sysc_schedule.last_peaks name with
+          | Some p -> p | None -> Sysc_machine.zero_services () in
+        let per = List.length (Sysc_expand.helper_checks code name) in
+        (* the contract P3 prints: gates, decoders, classical and ancilla rates *)
+        let load = Sysc_schedule.maintenance_services machine ~checks:per ~round peaks in
+        Array.mapi (fun i x -> Gexpr.checked_add x load.(i)) acc)
+        (Sysc_machine.zero_services ()) (maintenance_rounds c) in
+    let at_point what (e : idx) : int = match fold e, !point with
+      | Lit v, _ -> v                                  (* a literal count needs no point *)
+      | _, None -> refuse "`reserve-maintenance` needs the parameter point (--point): the data register's \
                         maintenance load is its block count times one block's"
-      | Some pt ->
+      | _, Some pt ->
           (match (try Some (Gexpr.idx_eval (fun x -> match List.assoc_opt x pt with
-                              | Some v -> v | None -> raise Not_found) (fold adm.Sysc_admit.data_blocks))
+                              | Some v -> v | None -> raise Not_found) (fold e))
                   with _ -> None) with
            | Some b -> b
-           | None -> refuse "`reserve-maintenance`: the data register %s does not evaluate at the given point"
-                       (pp (fold adm.Sysc_admit.data_blocks))) in
-    let reserve = Array.map (fun v -> Gexpr.checked_mul v blocks) load in
+           | None -> refuse "`reserve-maintenance`: %s %s does not evaluate at the given point" what (pp (fold e))) in
+    (* every maintained code with its data blocks at the point: the file's one code, or each
+       data family's (a code without a data family, the encoded ancillas', has none) *)
+    let loads = List.map (fun (c : Code.block) ->
+      let blocks = match families with
+        | None -> at_point "the data register" adm.Sysc_admit.data_blocks
+        | Some fs -> List.fold_left (fun acc (fm : Qec_families.family) ->
+            if fm.Qec_families.code.Code.name = c.Code.name
+            then acc + at_point ("the family " ^ fm.Qec_families.name) fm.Qec_families.count else acc)
+            0 (Qec_families.data fs) in
+      (c, block_load c, blocks)) (maintained_codes ()) in
+    (* a `patch` request is a block of the file's code *)
+    (match List.find_opt (fun ((c : Code.block), _, _) -> c.Code.name = code.Code.name) loads with
+     | Some (_, load, _) -> Sysc_schedule.patch_maintenance := Some (code.Code.n, load)
+     | None -> ());
+    let reserve = List.fold_left (fun acc (_, load, blocks) ->
+        Array.mapi (fun i x -> Gexpr.checked_add x (Gexpr.checked_mul load.(i) blocks)) acc)
+        (Sysc_machine.zero_services ()) loads in
     Array.iteri (fun i c ->
       if c <> max_int && reserve.(i) > c then
-        refuse "`reserve-maintenance`: the background maintenance of %d data blocks needs %d of %s, above \
-                the machine's %d" blocks reserve.(i) Sysc_machine.service_names.(i) c)
+        refuse "`reserve-maintenance`: the background maintenance of the data blocks needs %d of %s, above \
+                the machine's %d" reserve.(i) Sysc_machine.service_names.(i) c)
       (Sysc_machine.capacity machine);
     Sysc_schedule.background_reserve := Some reserve;
-    Printf.eprintf "[sysc] reserve-maintenance: one block %s; %d data blocks reserved (%s)\n%!"
-      (String.concat " " (List.filter_map (fun i -> if load.(i) = 0 then None else
-         Some (Printf.sprintf "%s=%d" Sysc_machine.service_names.(i) load.(i))) [ 0; 2; 3; 4; 5 ]))
-      blocks
-      (String.concat " " (List.filter_map (fun i -> if reserve.(i) = 0 then None else
-         Some (Printf.sprintf "%s=%d" Sysc_machine.service_names.(i) reserve.(i))) [ 0; 2; 3; 4; 5 ]))
+    let show (v : int array) = String.concat " " (List.filter_map (fun i -> if v.(i) = 0 then None else
+        Some (Printf.sprintf "%s=%d" Sysc_machine.service_names.(i) v.(i))) [ 0; 2; 3; 4; 5 ]) in
+    List.iter (fun ((c : Code.block), load, blocks) ->
+      Printf.eprintf "[sysc] reserve-maintenance: `%s` one block %s; %d data blocks\n%!" c.Code.name (show load) blocks) loads;
+    Printf.eprintf "[sysc] reserve-maintenance: reserved (%s)\n%!" (show reserve)
   end;
   let scheduled = timed "P6 schedule" (fun () ->
     Array.to_list (Array.mapi (fun i u ->
@@ -1544,8 +1562,23 @@ and compile_shared ~routed ~maintain ~keep_ir ~opts ~listing_checks ~budgets ~ma
                      (pp (fold data_width)) dw bm q
                | None -> Printf.sprintf "C6 qubits: NOT DECIDED: the data register %s does not evaluate at the given point (a name without a value)"
                            (pp (fold data_width)))
-    ; Printf.sprintf "K4, K5, K6: P4, P5 and P6 keep the operations of every unit (%d unit comparisons)" !kept
-    ; Printf.sprintf "C5 allocation: %d separations of ancilla allocations proved, %d not proved"
+    ; Printf.sprintf "K4, K5, K6: P4, P5 and P6 keep the operations of every unit (%d unit comparisons)" !kept ]
+    (* with --point: the program's end at the given values, for comparison with a VM's runtime
+       bound in measured mode; said so when the span does not evaluate there (a source table
+       read, a name without a value) *)
+    @ (match !point with
+       | None -> []
+       | Some pt ->
+           (match List.find_opt (fun ((u : unit_), _) -> u.uprogram) scheduled with
+            | None -> []
+            | Some (_, (_, sp)) ->
+                let env x = match List.assoc_opt x pt with
+                  | Some v -> v
+                  | None -> (match List.assoc_opt x witness with Some v -> v | None -> raise Not_found) in
+                (match (try Some (Gexpr.idx_eval env (fold sp)) with _ -> None) with
+                 | Some v -> [ Printf.sprintf "program end at the parameter point: %d ns" v ]
+                 | None -> [ "program end at the parameter point: NOT EVALUATED (the program's span reads a table or a name the point does not give)" ])))
+    @ [ Printf.sprintf "C5 allocation: %d separations of ancilla allocations proved, %d not proved"
         c5.Sysc_keep.separations (List.length c5.Sysc_keep.c5_open) ]
     @ List.filteri (fun k _ -> k < 12) (List.rev_map (fun m ->
         "C5 not proved: " ^ (if String.length m > 400 then String.sub m 0 400 ^ " ..." else m)) c5.Sysc_keep.c5_open)
