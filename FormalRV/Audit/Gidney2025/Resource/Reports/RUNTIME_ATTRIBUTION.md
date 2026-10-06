@@ -110,3 +110,60 @@ Reading, to be confirmed by the VM run and a per-operation census:
   624 bits/µs.
 - **A staged-compiler over-count found on the way.** A minimum was charged its larger arm (`cxCascade`
   over `min(w1, m − j·w1)`), 3.55 s per trip in the hot listing. `min-arms` (09a90a88) fixes it.
+
+## First whole-program VM result, cold storage with fused lookups (2026-10-06, counterfactual machine)
+
+The independent resource VM (9351f04a) walked the whole program in 274 CPU seconds.
+
+**Inputs**
+
+- **Listing.** The fused cold program (`fuse-fanout` through the verified chain), compiled by the staged
+  compiler at 1816cd96 with the long option list on `paper.machine` with `qubits` raised to 3,000,000.
+- **Paper machine.** On the paper machine itself the compiler (F50) and the VM refuse the layout: data
+  register plus maintenance measurement qubits come to 1,070,545 > 1,000,000.
+- **VM mode.** `FORMALRV_VM_ACTUAL_SERVICES=1` (measured services), `--validate-resources`, and the
+  abstract table-argument rule `FORMALRV_VM_ABSTRACT_TABLE_ARGS=1`.
+
+**Verdicts**
+
+- **As compiled (qubits 3,000,000, other limits the paper machine's):** `CAPACITY_NOT_ADMITTED`,
+  `classical_data_bandwidth: reservation 943298 exceeds limit 922272`, at the root check. It is the only
+  refusal.
+- **With that one limit also raised (2,000,000 bits/µs):** RESOURCE_VALIDATED.
+
+**Figures of the validated counterfactual**
+
+| Quantity | VM bound | Paper or machine |
+|---|---|---|
+| Runtime | 5,455,734,410,801,514 ns = 63.1 days | about 12 hours per shot (l.1151) |
+| Peak physical qubits | 1,329,658 | 897,864 claimed; 1,000,000 machine |
+| `classical_data_bandwidth` | 943,298 bits/µs | 922,272 (2.3% over) |
+| `qubit_routing_bandwidth` | 121,680 qubits/µs | 121,680 (at the limit) |
+| `max_parallel_gates` | 382,946 | 461,136 |
+| `ancilla_bandwidth` | 1,566,716 qubits/µs | 1,844,544 |
+| decoders | 574 | 1,550 |
+| CCZ factories | 3 | 6 |
+
+**What the figures are, and are not**
+
+- **Envelopes over the tables.** The VM lists them in the report. `Pm1[i]` and `Pmod[i]` are abstracted
+  over their value range for 21,640 calls each, and the guarded trips on `Tanf` bits are charged as taken
+  (148,197,568 and 16,662,800 arms).
+- **Measured-services mode.** Gadget contracts in this listing are still the placeholder ones, so default
+  mode with tight printed contracts is not yet available.
+- **Decoders.** This listing predates derived decoder contracts. Its maintenance contracts say
+  `decoders: 1`, which nothing checks. The derived figures are expected to be 1 per hot block and 22 per
+  cold block.
+- **Compiler state.** The listing predates the per-block decode cut (F53) and the member-distinctness fix
+  for `lookupPP`. Its loop-1 lookup entry is 1.25 ms, where the current compiler gives about 0.58 ms.
+  A compile at the current head is running.
+- **Fused merges.** They are certified at one member and simulated for sampled masks. The Lean theorem of
+  the fused leaf does not cover the empty selection.
+- **Checker status.** C6 trips lists 145 trip orders as not proved; none is refused.
+
+**Reading**
+
+- **Runtime.** The 63.1 days is our compiled schedule, about 126 times the paper's 12 hours. Loop 1 alone
+  is about 27.6 days at 0.515 s per iteration. The remaining gap is dominated by constructions the paper
+  counts as one operation and our schedule serialises. It is not yet attributed item by item.
+- **Qubits.** The 1,329,658 peak is with our 511 hot patches. See the ledger, A-hot.
