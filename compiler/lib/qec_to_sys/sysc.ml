@@ -367,6 +367,17 @@ and compile_shared ~routed ~maintain ~keep_ir ~opts ~listing_checks ~budgets ~ma
   let data_width = match families with
     | None -> fold (Mul (adm.Sysc_admit.data_blocks, Lit code.Code.n))
     | Some fs -> Qec_families.physical_width fs in
+  (* The measure qubits of the data register under background maintenance (F50): every data
+     block is maintained for the whole program, and the VM charges each its code's check
+     qubits beside its data qubits.  They are part of what the machine must hold before any
+     ancilla is requested, in a single-code file and in a multi-family one alike. *)
+  let background_measure : idx =
+    if not maintain then Lit 0 else
+    match families with
+    | None -> fold (Mul (adm.Sysc_admit.data_blocks, Lit (Code.check_count code)))
+    | Some fs -> List.fold_left (fun acc (fm : Qec_families.family) ->
+        fold (Add (acc, Mul (fm.Qec_families.count, Lit (Code.check_count fm.Qec_families.code)))))
+        (Lit 0) (Qec_families.data fs) in
   (* the block size of a compiler helper: its own code's (multi-code), else the file's *)
   let helper_n name =
     if Sysc_expand.is_round_helper name then (Sysc_expand.helper_code code name).Code.n
@@ -687,16 +698,23 @@ and compile_shared ~routed ~maintain ~keep_ir ~opts ~listing_checks ~budgets ~ma
     match List.find_opt (fun d -> d.System_contracts.name = name) declarations with
     | Some d -> List.assoc_opt "qubits" d.System_contracts.fields
     | None -> if unlimited name then Some machine.Sysc_machine.qubits else None in
+  (* refused before anything is scheduled (F50) *)
+  (match eval data_width, eval background_measure with
+   | Some dw, Some bm when dw + bm > machine.Sysc_machine.qubits ->
+       refuse "C6 (machine qubits) refused: the data register (%d qubits) and the measure qubits of its \
+               maintained blocks (%d) are %d qubits, above the machine's %d, before any ancilla is requested"
+         dw bm (dw + bm) machine.Sysc_machine.qubits
+   | _ -> ());
   let budget (u : unit_) = cap_private u.uname @@
     if Sysc_expand.is_round_helper u.uname then
       (if derive then derived_room else Option.map (fun q -> q - helper_n u.uname) (contract_qubits u.uname))
     else if u.uprogram then
-      match eval data_width with
-      | Some dw ->
+      match eval data_width, eval background_measure with
+      | Some dw, Some bm ->
           let cap = match contract_qubits "program" with
             | Some q -> min q machine.Sysc_machine.qubits | None -> machine.Sysc_machine.qubits in
-          Some (cap - dw)
-      | None -> None
+          Some (cap - dw - bm)
+      | _ -> None
     else
       (* An authored gadget: its private ancillas may not exceed its contract's qubits (the
          VM checks borrowed plus private against the same number). *)
@@ -1484,8 +1502,14 @@ and compile_shared ~routed ~maintain ~keep_ir ~opts ~listing_checks ~budgets ~ma
        compared (F31): the listing is valid on this machine only where it fits, which a VM run
        at the point checks *)
     ; (match eval data_width with
-       | Some dw -> Printf.sprintf "C6 qubits: data register %d plus the live ancillas within the machine's %d qubits"
-                      dw machine.Sysc_machine.qubits
+       | Some dw ->
+           (match eval background_measure with
+            | Some 0 -> Printf.sprintf "C6 qubits: data register %d plus the live ancillas within the machine's %d qubits"
+                          dw machine.Sysc_machine.qubits
+            | Some bm -> Printf.sprintf "C6 qubits: data register %d, the measure qubits of its maintained blocks %d and the program's own requests and packed calls within the machine's %d qubits (ancillas held inside an unpacked call are not compared here: the VM's peak decides)"
+                           dw bm machine.Sysc_machine.qubits
+            | None -> Printf.sprintf "C6 qubits: NOT DECIDED: the measure qubits %s of the maintained blocks do not evaluate; data register %d, machine %d qubits"
+                        (pp background_measure) dw machine.Sysc_machine.qubits)
        | None ->
            let q = machine.Sysc_machine.qubits in
            match !point with
@@ -1495,11 +1519,16 @@ and compile_shared ~routed ~maintain ~keep_ir ~opts ~listing_checks ~budgets ~ma
                match (try Some (Gexpr.idx_eval (fun x -> match List.assoc_opt x pt with
                                   | Some v -> v | None -> raise Not_found) (fold data_width))
                       with _ -> None) with
-               | Some dw when dw > q ->
-                   refuse "C6 (machine qubits) refused: at the parameter point the data register %s is %d qubits, above the machine's %d"
-                     (pp (fold data_width)) dw q
-               | Some dw -> Printf.sprintf "C6 qubits: at the parameter point the data register %s is %d of the machine's %d qubits (the live ancillas on top are the VM's peak)"
-                              (pp (fold data_width)) dw q
+               | Some dw ->
+                   let bm = (try Gexpr.idx_eval (fun x -> match List.assoc_opt x pt with
+                                   | Some v -> v | None -> raise Not_found) background_measure
+                             with _ -> refuse "C6 (machine qubits): the measure qubits %s of the maintained blocks do not evaluate at the given point"
+                                         (pp background_measure)) in
+                   if dw + bm > q then
+                     refuse "C6 (machine qubits) refused: at the parameter point the data register %s is %d qubits and the measure qubits of its maintained blocks %d, together above the machine's %d"
+                       (pp (fold data_width)) dw bm q;
+                   Printf.sprintf "C6 qubits: at the parameter point the data register %s is %d and the measure qubits of its maintained blocks %d of the machine's %d qubits (the live ancillas on top are the VM's peak)"
+                     (pp (fold data_width)) dw bm q
                | None -> Printf.sprintf "C6 qubits: NOT DECIDED: the data register %s does not evaluate at the given point (a name without a value)"
                            (pp (fold data_width)))
     ; Printf.sprintf "K4, K5, K6: P4, P5 and P6 keep the operations of every unit (%d unit comparisons)" !kept
