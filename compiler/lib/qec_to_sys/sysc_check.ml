@@ -19,8 +19,33 @@ type wc = { live : string list; routes : string list list }
 let defs_of (p : prog) : (string * gkind) list =
   fold_prog (fun acc -> function Def (g, _, k) -> (g, k) :: acc | _ -> acc) [] p
 
-let syscalls (u : unit_) : unit =
+(* `local_rounds` (the code of the file; Sysc_expand.local_rounds): in a round helper, a
+   two-qubit gate whose operands both lie in the helper's own patch extraction needs no
+   route.  The set is derived here from the helper's name (its code and register) and its
+   own definitions, not from P4: a data qubit whose index is exactly `dbase + i` with
+   0 <= i < n of the helper's code, in the helper's block register (`data`, or the port
+   register of a logical-ancilla helper), or an element of a group the helper defines and
+   requests itself (live, as every operand must be).  Only when the helper's code is one
+   planar patch (Sysc_expand.planar_patch, read from the code's declaration here): a helper
+   of any other code keeps the route test on every gate.  And only when the helper's body has
+   no route operation at all, read here: P4 gives a helper under the rule no route (all its
+   two-qubit gates are check gates inside the patch), so a body with a route is a helper that
+   keeps its routes, and then every gate of it needs one, whatever the caller passes. *)
+let syscalls ?(local_rounds : Code.block option) (u : unit_) : unit =
   let kinds = defs_of u.ubody in
+  let has_route = fold_prog (fun acc -> function Op (Route _) -> true | _ -> acc) false u.ubody in
+  let in_patch : qubit -> bool = match local_rounds, Sysc_expand.round_helper_info u.uname with
+    | Some code, Some k when not has_route && Sysc_expand.planar_patch (Sysc_expand.helper_code code u.uname) ->
+        let n = (Sysc_expand.helper_code code u.uname).Code.n in
+        let site e = match Sysc_lin.exact (Gexpr.fold e) with
+          | [ ("dbase", 1) ], i -> i >= 0 && i < n
+          | _ -> false in
+        (function
+          | QG (g, _) -> List.assoc_opt g kinds = Some GPhys
+          | QD e -> not k.Sysc_expand.hport && site e
+          | QP e -> k.Sysc_expand.hport && site e
+          | QA _ -> false)
+    | _ -> fun _ -> false in
   let records = fold_prog (fun acc -> function IDef (g, _, _) -> g :: acc | _ -> acc) [] u.ubody in
   let kind g = match List.assoc_opt g kinds with
     | Some k -> k | None -> violation "%s: group `%s` is used but never defined" u.uname g in
@@ -82,7 +107,8 @@ let syscalls (u : unit_) : unit =
         need_live st g a; need_live st g b;
         let ka = key a and kb = key b in
         if ka = kb then violation "%s: %s acts on one qubit twice" where g;
-        if not (List.exists (fun r -> List.mem ka r && List.mem kb r) st.routes) then
+        if not (in_patch a && in_patch b)
+           && not (List.exists (fun r -> List.mem ka r && List.mem kb r) st.routes) then
           violation "%s: %s %s, %s has no live route covering both operands" where g
             (qubit_pretty a) (qubit_pretty b);
         st

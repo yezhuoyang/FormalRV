@@ -688,6 +688,76 @@ let layered_rounds = ref false
    would otherwise route nearly every gate on its own). *)
 let route_capacity = ref max_int
 
+(* Optimization `local-rounds` (off by default; owner decision 2026-10-04): a syndrome round
+   inside one patch is not routed.  The rule, general over codes and helpers: a two-qubit gate
+   of a round helper whose two operands both lie in that helper's own patch extraction (a
+   data qubit `dbase + i`, i < n of the helper's own code, in the helper's block register, or
+   a check ancilla the helper requests itself) needs no route.  Every other two-qubit gate,
+   in particular every gate with an operand outside the patch, still needs a completed route.
+   P4 applies it (Sysc_syscall.patch_local); C4 (Sysc_check.syscalls) and L1
+   (Sysc_listing.check_round) derive the same operand set from the helper's own name, code
+   and requests, independently.  P2 is unchanged: the templates it chooses (and the route
+   capacity that gates `layered-rounds`) are the same with the option on or off.
+   SCOPE: the rule holds only for a helper whose code is one planar patch (`planar_patch`
+   below, read from the code's declaration alone).  A code whose checks couple several
+   patches, or reach across its block, keeps every route with the option on. *)
+let local_rounds = ref false
+
+(* `local-rounds`: does the declaration of code [c] make one block a single planar patch with
+   nearest-neighbour checks?  Read from the declared `[[n,k,d]]` and `stab` rows only (every
+   phase's checks: a phased code qualifies only when all its checks do):
+     - n = w * w for an integer w >= 1: the block's data qubits on the w x w grid, qubit
+       r * w + c at row r, column c (the index convention of `Code.rotated_surface`);
+     - every check's support is exactly the data qubits of one face (a, b), 0 <= a, b <= w, of
+       that grid: the grid points (r, c) with r in {a - 1, a} and c in {b - 1, b} (a face on
+       the border keeps the points inside the grid), each qubit at most once;
+     - no two checks have the same support, so each check's measure qubit has a face of its
+       own, at distance one from every data qubit it couples to.
+   Such a round's two-qubit gates are each between a measure qubit and a data qubit of its own
+   face: the native nearest-neighbour couplers of one patch, which the owner's decision does
+   not route.  Any other code (a check over several patches, a long-range check, n not a
+   square, two checks on one face) is not one, and its rounds keep their routes.  No code is
+   named: the test is the same function of the declaration for every code. *)
+let planar_patch (c : Code.block) : bool =
+  let n = c.Code.n in
+  let w = int_of_float (Float.round (sqrt (float_of_int n))) in
+  w >= 1 && w * w = n && c.Code.stabs <> [] &&
+  let faces : (int list, unit) Hashtbl.t = Hashtbl.create (2 * (w + 1) * (w + 1)) in
+  for a = 0 to w do
+    for b = 0 to w do
+      let pts = List.concat_map (fun r -> List.filter_map (fun col ->
+          if r >= 0 && r < w && col >= 0 && col < w then Some (r * w + col) else None) [ b - 1; b ])
+          [ a - 1; a ] in
+      if pts <> [] then Hashtbl.replace faces (List.sort compare pts) ()
+    done
+  done;
+  let used : (int list, unit) Hashtbl.t = Hashtbl.create 64 in
+  List.for_all (fun (s : Code.oper) ->
+    let q = List.map fst s.Code.sites in
+    let supp = List.sort_uniq compare q in
+    List.length supp = List.length q && Hashtbl.mem faces supp && not (Hashtbl.mem used supp)
+    && (Hashtbl.replace used supp (); true)) c.Code.stabs
+
+(* `local-rounds`: the round helpers that keep every route in this compile.  L2b
+   (Sysc_listing.round_blocks) did not prove that some call of each names one block of its code
+   that the calling unit holds, so the rule does not apply to them: `Sysc.compile` compiles
+   again with them here.  Empty unless that happened. *)
+let routed_helpers : string list ref = ref []
+
+(* `local-rounds` applies to round helper [name] (its own code, else the file's [code]). *)
+let patch_local_helper (code : Code.block) (name : string) : bool =
+  !local_rounds && is_round_helper name && not (List.mem name !routed_helpers)
+  && planar_patch (helper_code code name)
+
+(* C4's rule for unit [name]: the code to read the rule from, or None when the rule is off or the
+   unit is a round helper that keeps its routes (C4 then requires a route for every gate of it). *)
+let c4_local_rounds (code : Code.block) (name : string) : Code.block option =
+  if !local_rounds && not (List.mem name !routed_helpers) then Some code else None
+
+(* The file's code while `local-rounds` is on (set with it by `Sysc.compile`), for a pass that
+   has no code at hand (P6's contract cap). *)
+let local_rounds_code : Code.block option ref = ref None
+
 let layer_ladders (stabs : Code.oper array) (orders : int list list)
     (ladder : int -> (int * char * prog) list) : int list * (int * int * prog) list =
   let best = ref None in

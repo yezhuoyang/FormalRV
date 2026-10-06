@@ -84,12 +84,34 @@ let rec lifetimes (kinds : (string, gkind) Hashtbl.t) (p : prog) : prog =
     List.iter (fun r -> out := r :: !out) after.(i)) arr;
   seq_all (List.rev !out)
 
-(* Route bundles over runs of operations in one block, recursively. *)
-let rec routes ?(one_route = false) ~(limit : int) (p : prog) : prog =
+(* `local-rounds` (Sysc_expand.local_rounds): the qubits of a round helper's own patch
+   extraction, the data qubits `dbase + i` (i < n of the helper's code) in its block
+   register and the check ancillas it requests itself.  None for any other unit, and for a
+   round helper whose code is not one planar patch (Sysc_expand.planar_patch): there every
+   two-qubit gate is routed. *)
+let patch_local ~(code : Code.block) (u : unit_) : (qubit -> bool) option =
+  match Sysc_expand.round_helper_kind u.uname with
+  | Some (port, _) when Sysc_expand.patch_local_helper code u.uname ->
+      let n = (Sysc_expand.helper_code code u.uname).Code.n in
+      let own = Hashtbl.create 64 in
+      ignore (fold_prog (fun () -> function Def (g, _, GPhys) -> Hashtbl.replace own g () | _ -> ()) () u.ubody);
+      let site e = match Gexpr.fold (Gexpr.Sub (e, Gexpr.Var "dbase")) with
+        | Gexpr.Lit i -> i >= 0 && i < n && Gexpr.fold (Gexpr.Add (Gexpr.Var "dbase", Gexpr.Lit i)) = Gexpr.fold e
+        | _ -> false in
+      Some (function
+        | QG (g, _) -> Hashtbl.mem own g
+        | QD e -> not port && site e
+        | QP e -> port && site e
+        | QA _ -> false)
+  | _ -> None
+
+(* Route bundles over runs of operations in one block, recursively.  `local`: a two-qubit
+   gate whose operands both satisfy it gets no route (`local-rounds`). *)
+let rec routes ?(one_route = false) ?(local = fun _ -> false) ~(limit : int) (p : prog) : prog =
   let its = List.rev @@ List.rev_map (function
-    | For (v, lo, hi, b) -> For (v, lo, hi, routes ~one_route ~limit b)
-    | Guard (bs, b) -> Guard (bs, routes ~one_route ~limit b)
-    | Cases (s, alts) -> Cases (s, List.map (fun (j, b) -> (j, routes ~one_route ~limit b)) alts)
+    | For (v, lo, hi, b) -> For (v, lo, hi, routes ~one_route ~local ~limit b)
+    | Guard (bs, b) -> Guard (bs, routes ~one_route ~local ~limit b)
+    | Cases (s, alts) -> Cases (s, List.map (fun (j, b) -> (j, routes ~one_route ~local ~limit b)) alts)
     | it -> it) (items p) in
   (* A run is a maximal list of operations that are neither Req nor Rel. *)
   let out = ref [] in
@@ -108,7 +130,7 @@ let rec routes ?(one_route = false) ~(limit : int) (p : prog) : prog =
       cur := []; cur_keys := []; Hashtbl.reset members in
     List.iter (fun it ->
       match it with
-      | Op (G2 (_, a, b)) ->
+      | Op (G2 (_, a, b)) when not (local a && local b) ->
           let ka = qubit_key a and kb = qubit_key b in
           if ka = kb then refuse "a two-qubit gate names one qubit twice: %s" (qubit_pretty a);
           let shares = Hashtbl.mem members ka || Hashtbl.mem members kb in
@@ -148,10 +170,10 @@ let rec routes ?(one_route = false) ~(limit : int) (p : prog) : prog =
   flush ();
   seq_all (List.rev !out)
 
-let unit_ ?(one_route = false) ~(limit : int) (u : unit_) : unit_ =
+let unit_ ?(one_route = false) ?local ~(limit : int) (u : unit_) : unit_ =
   let kinds = Hashtbl.create 16 in
   let b = Sysc_ir.timed_hook ("P4 lifetimes " ^ u.uname) (fun () -> lifetimes kinds u.ubody) in
-  { u with ubody = Sysc_ir.timed_hook ("P4 routes " ^ u.uname) (fun () -> routes ~one_route ~limit b) }
+  { u with ubody = Sysc_ir.timed_hook ("P4 routes " ^ u.uname) (fun () -> routes ~one_route ?local ~limit b) }
 
 (* The machine's per-route capacity: a single route must fit the routing
    bandwidth over one route latency. *)

@@ -427,6 +427,32 @@ merge's extraction and flushed before any other statement, loop, guard, call or 
 they touch only the invented band and the outcome records. The cat size is capped so that its parity
 (m + 1 bits in one frame update) fits the classical capacity.
 
+**`local-rounds` (P4, C4, L1, L2b; formalrv-39, applied 2026-10-05).** The owner decision of
+2026-10-04: syndrome rounds inside one planar patch are not routed; only gates between patches are.
+- *Rule.* It applies to a round helper whose code is one planar patch, read from the code's
+  declaration alone (`Sysc_expand.planar_patch`: n = w*w, every check exactly the data qubits of one
+  face of the row-major w x w grid, no two checks on one face). In such a helper a two-qubit gate with
+  both operands in the helper's own extraction (the block `dbase + i`, i < n, and the ancilla groups
+  it requests itself) needs no route. This includes gates between two of its ancillas (cat checks):
+  the decision treats the whole extraction as local, and no checker derives their adjacency.
+- *Who checks.* P4 emits no route for those gates. C4 derives the same set from the helper's name,
+  code and definitions, and only for a body with no route operation at all. L1 does so on the listing.
+  L2b proves that every call of such a helper names one block of its code that the caller holds: a
+  data-family block (`b = base + k*n` within the family's extent, or aligned only in a single-code
+  layout), or a block of a `patch`-tagged request not released before the call ends. A call it cannot
+  prove makes the helper keep every route (the compile runs again) or the listing is refused.
+- *Rests elsewhere.* "Inside the register" for an aligned-only data call rests on the VM's register
+  bound and on K6; the `patch` tag is trusted (K6 ties it to the compiler's block).
+- *Always on.* L1 checks that the program header prints the data width of the `.qec` layout, and
+  refuses with both widths named; the VM bounds every data operand by the printed width.
+- *Scheduling.* A planar round helper with an authored contract is scheduled within it
+  (`Sysc_schedule.round_contract`): an unrouted round packs its gates densely.
+- *Effect and gates.* GE2021 with the option: 13.604 d against 16.304 d (compiler-checked, not
+  VM-admitted). Option off is byte-identical on the corpus in both maintenance modes; 157 route
+  mutants on four examples, with and without K6, are all refused. Not done: the Python VM's
+  exemption and the Lean syscall judgement; under `--maintenance none` or `explicit` the
+  logical-ancilla rounds keep their routes (no `patch` tag is printed there).
+
 **`fan-ladders` (P2, 2026-10-05).** A merge factor with a symbolic logical index calls the
 representative helper; with this option the helper is `fanLadder<K>[LogicalAncilla](sel, cq, dbase,
 cw)` instead of `logicalLadder<K>`. Arm j still measures nothing and writes no record: it is

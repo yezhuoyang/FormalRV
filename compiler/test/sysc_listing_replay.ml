@@ -188,7 +188,7 @@ let () =
       (if List.length found > 8 then "..." else String.concat "," found) (Unix.gettimeofday () -. t0) in
   (match units "SYSC_REPLAY_L1" with
    | Some only -> part "L1" only (fun () ->
-       let l = Sysc_listing.templates ~only ~machine:checked.Sysc.lmachine ~code:checked.Sysc.lcode file in
+       let l = Sysc_listing.templates ~only ~local_rounds:checked.Sysc.llocal_rounds ~machine:checked.Sysc.lmachine ~code:checked.Sysc.lcode file in
        [ Printf.sprintf "%d round-helper checks, %d representative alternatives, %d encoder gates"
            l.Sysc_listing.round_checks l.Sysc_listing.alternatives l.Sysc_listing.encoder_gates ])
    | None -> ());

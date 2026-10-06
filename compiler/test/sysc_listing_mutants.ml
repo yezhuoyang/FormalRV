@@ -13,7 +13,8 @@
    Faults in an authored unit: the work the .qec demands (a call, the last trip of a loop, a
    decode, the last bit of a decode, a magic request).
    `--gaps` also plants, in authored units, dropped gates, measurements, routes, requests and
-   frame updates.  The listing checkers L1-L3 do not read those; K6 (Sysc_keep), which
+   frame updates.  The listing checkers L1-L3 do not read those (but a dropped route, which
+   L1r refuses when no other route in the scope covers the gate); K6 (Sysc_keep), which
    compares the listing with the allocated program, does, except for requests.  Their
    verdicts are printed and do not fail the control.
    `--spans` instead plants faults for the span check (C6, `Sysc_keep.c6_spans`): an operation
@@ -33,7 +34,25 @@
    S1): in each loop whose body calls a representative helper, the call dropped, its selector
    moved to the next representative, and the loop's period cut to 1 ns (members on one block
    then overlap in time).  Each must be refused, the last one refused or listed as
-   `C6 trips unverified` (C6 refuses a definite conflict only; design 4.6a, `fuse-fanout` over shared blocks). *)
+   `C6 trips unverified` (C6 refuses a definite conflict only; design 4.6a, `fuse-fanout` over shared blocks).
+   `--routes` instead plants faults for the route rule (`local-rounds`, Sysc_expand.local_rounds):
+   in the listing, every route dropped (at most N per unit; in a round helper of a code that is
+   not one planar patch, Sysc_expand.planar_patch, its routes stay required), in a round helper
+   a two-qubit gate moved out of its patch extraction (its block operand to `dbase + n`, or its
+   ancilla operand to an ancilla the helper does not request), and a call of a round helper of a
+   planar-patch code whose block argument is shifted by +1, by +n/2, by -1 and onto the residue
+   of every other ancilla range (or data family) of the unit (the round then straddles two
+   blocks; L2b), and by +n or to just past the end of the range or family that holds it (with
+   K6 dropped these are tallied apart: such a window may be another block, which only K6
+   sees).  Only calls of a helper whose listing body uses the exemption
+   (Sysc_listing.uses_exemption), and not calls inside a loop of no trip (they never run).
+   For a logical-ancilla round call on a block the unit requests as a patch: an extra release
+   of the block right after its request (with fresh nodes; sharing the nodes of the block's
+   own release; inside a loop of one trip; inside a dispatch arm that always runs), a release
+   after the call inside the call's own loop (every later trip then runs after an earlier
+   trip's release), the request without its patch tag, and the call moved onto a held range
+   that is not a declared block.  When the example is compiled here (not `--dump`), the same route
+   drops and moves on the VSC, against C4 with the rule in force.  Each must be refused. *)
 
 open Formalrv_compile
 open Gexpr
@@ -187,6 +206,42 @@ let gap_faults (node : S.prog) : (string * S.prog) list =
   | S.Op ({ S.kind = S.PauliFrameUpdate; _ }) -> [ ("frame update dropped (authored unit)", S.Skip) ]
   | _ -> []
 
+(* The loops around each node of `nodes_of`, innermost first: (binder, lo, hi, period). *)
+let scopes_of (p : S.prog) : (string * idx * idx * idx) list array =
+  let acc = ref [] in
+  let rec go loops = function
+    | S.Skip -> ()
+    | S.Op _ | S.Call _ -> acc := loops :: !acc
+    | S.Seq (a, b) -> go loops a; go loops b
+    | S.ForRange (v, lo, hi, per, b) -> acc := loops :: !acc; go ((v, lo, hi, per) :: loops) b
+    | S.Guard (_, b) -> go loops b
+    | S.Case (_, arms) -> List.iter (fun (_, b) -> go loops b) arms in
+  go [] p;
+  Array.of_list (List.rev !acc)
+
+(* a copy that shares no node with its original *)
+let unshared (x : 'a) : 'a = Marshal.from_string (Marshal.to_string x []) 0
+
+(* the VSC of an example compiled here with `--routes` (C4's input) *)
+let vsc_kept : Sysc_ir.unit_ list ref = ref []
+
+(* Operation k of a VSC body (in walk order) replaced by `f k op`. *)
+let ir_map_ops (f : int -> Sysc_ir.op -> Sysc_ir.prog) (p : Sysc_ir.prog) : Sysc_ir.prog =
+  let n = ref (-1) in
+  let rec go = function
+    | Sysc_ir.Op o -> incr n; f !n o
+    | Sysc_ir.Seq (a, b) -> let a = go a in let b = go b in Sysc_ir.Seq (a, b)
+    | Sysc_ir.For (v, lo, hi, b) -> Sysc_ir.For (v, lo, hi, go b)
+    | Sysc_ir.Guard (bs, b) -> Sysc_ir.Guard (bs, go b)
+    | Sysc_ir.Cases (sel, alts) -> Sysc_ir.Cases (sel, List.map (fun (j, b) -> (j, go b)) alts)
+    | x -> x in
+  go p
+
+(* `limit` sites spread over n *)
+let spread limit n =
+  let count = min limit n in
+  List.sort_uniq compare (List.init count (fun i -> if count = 1 then 0 else i * (n - 1) / (count - 1)))
+
 let () =
   let args = Array.to_list Sys.argv in
   let get flag = let rec go = function
@@ -223,8 +278,17 @@ let () =
           | Some m -> failwith ("--maintenance: " ^ m) in
         let opts = match get "--opt" with
           | None -> [] | Some s -> List.filter (( <> ) "") (String.split_on_char ',' s) in
-        let out = try Sysc.compile ~maintain ~opts ~listing_checks:false ~machine ~spec_text input
+        let keep_ir = List.mem "--routes" args in
+        (* `--point FILE`: the parameter point, as `qec_sys_staged --point` reads it *)
+        (match get "--point" with
+         | Some path ->
+             Sysc.point := Some (List.filter_map (fun l -> match String.split_on_char '=' (String.trim l) with
+               | [ k; v ] -> Option.map (fun n -> (String.trim k, n)) (int_of_string_opt (String.trim v))
+               | _ -> None) (String.split_on_char (Char.chr 10) (Artifact_io.read_file path)))
+         | None -> ());
+        let out = try Sysc.compile ~maintain ~keep_ir ~opts ~listing_checks:false ~machine ~spec_text input
           with Sysc_ir.Refused m -> Printf.eprintf "compilation refused: %s\n" m; exit 2 in
+        vsc_kept := out.Sysc.vsc;
         (out.Sysc.checked, out.Sysc.file) in
   (* `--no-k6`: the listing checks alone, so that a fault K6 would catch shows what L1-L3 see *)
   let checked = if List.mem "--no-k6" args then { checked with Sysc.lasc = [] } else checked in
@@ -568,6 +632,236 @@ let () =
     end) callers;
     Printf.printf "fan controls: %d mutants, %d refused, %d accepted\n" !total (!total - !accepted) !accepted;
     exit (if !accepted = 0 && !total > 0 then 0 else 1)
+  end;
+  if List.mem "--routes" args then begin
+    let code = checked.Sysc.lcode in
+    let total = ref 0 and accepted = ref 0 in
+    let reasons : (string, int) Hashtbl.t = Hashtbl.create 16 in
+    let verdict what kind (r : string option) =
+      incr total;
+      match r with
+      | Some m ->
+          let b = Buffer.create 128 in
+          String.iter (fun c -> if not (c >= '0' && c <= '9') then Buffer.add_char b c) m;
+          let r = Buffer.contents b in
+          let r = if String.length r > 100 then String.sub r 0 100 else r in
+          let key = kind ^ " -> " ^ r in
+          Hashtbl.replace reasons key (1 + Option.value ~default:0 (Hashtbl.find_opt reasons key))
+      | None -> incr accepted; Printf.printf "ACCEPTED: %s: %s\n%!" what kind in
+    (* a call moved by whole blocks: with K6 dropped, L2b refuses it only when the window leaves
+       every block (it may name another block of a held range or family, which only K6 sees) *)
+    let no_k6 = List.mem "--no-k6" args in
+    let blocks : (string, int * int) Hashtbl.t = Hashtbl.create 4 in
+    let block_verdict what kind (r : string option) =
+      if r = None then Printf.printf "block move accepted without K6: %s: %s\n%!" what kind;
+      let a, t = Option.value ~default:(0, 0) (Hashtbl.find_opt blocks kind) in
+      Hashtbl.replace blocks kind ((if r = None then a + 1 else a), t + 1) in
+    let size name = (Sysc_expand.helper_code code name).Code.n in
+    let where name = if Sysc_expand.is_round_helper name then "round helper"
+      else if Sysc_expand.is_local_helper name then "helper" else "authored unit" in
+    (* the round helpers whose listing body uses the exemption (L2b reads their calls) *)
+    let exempt_memo : (string, bool) Hashtbl.t = Hashtbl.create 8 in
+    let exempt callee = match Hashtbl.find_opt exempt_memo callee with
+      | Some r -> r
+      | None ->
+          let r = match List.find_opt (fun (g : S.gadget) -> g.S.gname = callee) file.S.gadgets with
+            | Some g -> Sysc_listing.uses_exemption ~machine:checked.Sysc.lmachine ~code file g
+            | None -> false in
+          Hashtbl.replace exempt_memo callee r; r in
+    (* the listing *)
+    let listing name body =
+      let nodes = Array.of_list (nodes_of body) in
+      let all = List.init (Array.length nodes) Fun.id in
+      let rl = Array.of_list (List.filter (fun k -> match nodes.(k) with
+        | S.Op { S.kind = S.Route; _ } -> true | _ -> false) all) in
+      List.iter (fun i -> let k = rl.(i) in
+        verdict (Printf.sprintf "%s node %d" name k) ("listing: route dropped (" ^ where name ^ ")")
+          (run (with_body name (at_node k S.Skip body)))) (spread limit (Array.length rl));
+      if Sysc_expand.is_round_helper name && checked.Sysc.llocal_rounds then begin
+        let gl = Array.of_list (List.filter (fun k -> match nodes.(k) with
+          | S.Op { S.kind = S.Gate2q _; _ } -> true | _ -> false) all) in
+        List.iter (fun i -> let k = gl.(i) in
+          match nodes.(k) with
+          | S.Op o ->
+              let block (s : S.site) = Sysc_listing.lit_diff s.S.sidx (Var "dbase") <> None in
+              let out_block = List.map (fun (s : S.site) ->
+                if block s then { s with S.sidx = fold (Add (Var "dbase", Lit (size name))) } else s) o.S.sites in
+              let out_anc = List.map (fun (s : S.site) ->
+                if block s then s else { s with S.sidx = fold (Add (s.S.sidx, Lit 1000000)) }) o.S.sites in
+              (* a site list the move leaves as it was is no mutant *)
+              let plant kind sites = if sites <> o.S.sites then
+                verdict (Printf.sprintf "%s node %d" name k) kind
+                  (run (with_body name (at_node k (S.Op { o with S.sites }) body))) in
+              plant "listing: round gate's block operand moved out of the patch" out_block;
+              plant "listing: round gate's ancilla operand moved to an unrequested ancilla" out_anc
+          | _ -> ()) (spread limit (Array.length gl))
+      end;
+      (* a call of a round helper that uses the exemption whose block argument does not name one
+         block; a call inside a loop of no trip never runs and is skipped *)
+      if checked.Sysc.llocal_rounds then begin
+        let scopes = scopes_of body in
+        let runs k = not (List.exists (fun (_, lo, hi, _) ->
+          match Sysc_listing.lit_diff hi lo with Some d -> d <= 0 | None -> false) scopes.(k)) in
+        let cl = Array.of_list (List.filter (fun k -> match nodes.(k) with
+          | S.Call (callee, _ :: _, _) -> exempt callee && runs k
+          | _ -> false) all) in
+        (* the ancilla ranges the unit requests or releases, and the program's data families:
+           (start, count) *)
+        let ranges = List.filter_map (fun k -> match nodes.(k) with
+          | S.Op { S.kind = (S.RequestAncilla c | S.ReleaseAncilla c); S.sites = s :: _; _ }
+            when s.S.sreg = S.RAnc || s.S.sreg = S.RAncPatch -> Some (fold s.S.sidx, fold c)
+          | _ -> None) all in
+        let families =
+          let offset = ref (Lit 0) in
+          List.filter_map (function
+            | Qec_ast.FFam (ty, count, nm) when nm <> "LogicalAncilla" ->
+                (match List.find_opt (fun (c : Code.block) -> c.Code.name = ty) checked.Sysc.lqec.Qec_ast.codes with
+                 | Some c -> let base = !offset in offset := fold (Add (base, Mul (count, Lit c.Code.n)));
+                     Some (base, fold (Mul (count, Lit c.Code.n)))
+                 | None -> None)
+            | _ -> None) checked.Sysc.lqec.Qec_ast.prog_formals in
+        List.iter (fun i -> let k = cl.(i) in
+          match nodes.(k) with
+          | S.Call (callee, b :: rest, at) ->
+              let n = size callee in
+              let b = fold b in
+              let port = match Sysc_expand.round_helper_info callee with Some h -> h.Sysc_expand.hport | None -> false in
+              let starts = if port then ranges else families in
+              (* onto the residue of another range of the unit (a window over two blocks) *)
+              let residues = List.sort_uniq compare (List.filter_map (fun (r, _) ->
+                match Sysc_listing.lit_diff r b with
+                | Some d when ((d mod n) + n) mod n <> 0 -> Some (((d mod n) + n) mod n)
+                | _ -> None) starts) in
+              (* just past the end of the range that holds the window: aligned, another block or
+                 none (L2b refuses it unless it is a block of another held range or family) *)
+              let past = List.sort_uniq compare (List.filter_map (fun (r, c) ->
+                match Sysc_listing.lit_diff b r, Sysc_listing.lit_diff (Add (r, c)) b with
+                | Some d, Some e when d >= 0 && e >= n -> Some (fold (Add (r, c)))
+                | _ -> None) starts) in
+              List.iter (fun (strict, kind, b') -> if b' <> b then begin
+                  let r = run (with_body name (at_node k (S.Call (callee, b' :: rest, at)) body)) in
+                  if strict || not no_k6 then
+                    verdict (Printf.sprintf "%s node %d" name k) ("listing: round call's block argument " ^ kind) r
+                  else block_verdict (Printf.sprintf "%s node %d" name k) kind r end)
+                ([ (true, "shifted by +1", fold (Add (b, Lit 1)))
+                 ; (true, "shifted by +n/2", fold (Add (b, Lit (n / 2))))
+                 ; (true, "shifted by -1", fold (Sub (b, Lit 1)))
+                 ; (false, "shifted by +n", fold (Add (b, Lit n))) ]
+                 @ List.map (fun d -> (true, "shifted onto another range's residue", fold (Add (b, Lit d)))) residues
+                 @ List.map (fun b' -> (false, "set just past the end of its range or family", b')) past);
+              (* structural faults of a logical-ancilla round call on a block the unit requests
+                 as a patch (the request: one tagged site, in a scope around the call) *)
+              if port then begin
+                let reset = checked.Sysc.lmachine.Sysc_machine.reset_ns in
+                let around j =
+                  let a = scopes.(j) and c = scopes.(k) in
+                  let la = List.length a and lc = List.length c in
+                  la <= lc && List.filteri (fun i _ -> i >= lc - la) c = a in
+                let holder = List.find_opt (fun j -> match nodes.(j) with
+                  | S.Op { S.kind = S.RequestAncilla c; S.sites = [ ({ S.spauli = Some _; _ } as s) ]; _ } ->
+                      around j
+                      && (match Sysc_listing.lit_diff b s.S.sidx, Sysc_listing.lit_diff (Add (s.S.sidx, c)) (Add (b, Lit n)) with
+                          | Some d, Some e -> d >= 0 && e >= 0 | _ -> false)
+                  | _ -> false) all in
+                (match holder with
+                 | Some j ->
+                     (match nodes.(j) with
+                      | S.Op ({ S.kind = S.RequestAncilla c; S.sites = [ s ]; _ } as o) ->
+                          let at' = fold (Add (o.S.at, Lit reset)) in
+                          let plain = { s with S.spauli = None } in
+                          (* fresh nodes: nothing shared with the listing *)
+                          let fresh () = S.Op (unshared (S.mk ~at:at' ~sites:[ plain ] (S.ReleaseAncilla c))) in
+                          (* the block's own release (else the request's record), at the new time *)
+                          let shared = match List.find_map (fun i -> match nodes.(i) with
+                              | S.Op ({ S.kind = S.ReleaseAncilla c'; S.sites = [ s' ]; _ } as r)
+                                when Sysc_listing.lit_diff s'.S.sidx s.S.sidx = Some 0 && Sysc_listing.lit_diff c' c = Some 0 -> Some r
+                              | _ -> None) all with
+                            | Some r -> S.Op { r with S.at = at' }
+                            | None -> S.Op { o with S.kind = S.ReleaseAncilla c; S.at = at' } in
+                          let plant kind extra =
+                            verdict (Printf.sprintf "%s node %d (block requested at node %d)" name k j) ("listing: " ^ kind)
+                              (run (with_body name (at_node j (S.Seq (nodes.(j), extra)) body))) in
+                          plant "an extra release of the block after its request" (fresh ());
+                          plant "an extra release of the block after its request, sharing the nodes of its own release" shared;
+                          plant "an extra release of the block after its request, in a loop of one trip"
+                            (S.ForRange ("rv_mut_once", Lit 0, Lit 1, Lit 0, fresh ()));
+                          plant "an extra release of the block after its request, in a dispatch arm that always runs"
+                            (S.Case (Lit 0, [ (0, fresh ()) ]));
+                          (* the call's own loop (the request outside it, two trips or more): a
+                             release after each call, so a later trip runs after an earlier one's release *)
+                          (match scopes.(k) with
+                           | (_, lo, hi, _) :: _ when List.length scopes.(k) > List.length scopes.(j)
+                                                      && (match Sysc_listing.lit_diff hi lo with Some d -> d >= 2 | None -> false) ->
+                               let span = match List.find_opt (fun (g : S.gadget) -> g.S.gname = callee) file.S.gadgets with
+                                 | Some g -> g.S.gspan | None -> Lit 0 in
+                               let late = S.Op (unshared (S.mk ~at:(fold (Add (at, span))) ~sites:[ plain ] (S.ReleaseAncilla c))) in
+                               verdict (Printf.sprintf "%s node %d" name k)
+                                 "listing: a release of the block after the call inside the call's loop (an earlier trip's release)"
+                                 (run (with_body name (at_node k (S.Seq (nodes.(k), late)) body)))
+                           | _ -> ());
+                          verdict (Printf.sprintf "%s node %d (block requested at node %d)" name k j)
+                            "listing: the block's request without its patch tag (a held range that is not a declared block)"
+                            (run (with_body name (at_node j (S.Op { o with S.sites = [ plain ] }) body)))
+                      | _ -> ())
+                 | None -> ());
+                (* onto a range the unit requests without the tag, of at least n ancillas *)
+                (match List.find_map (fun j -> match nodes.(j) with
+                   | S.Op { S.kind = S.RequestAncilla c; S.sites = [ ({ S.spauli = None; _ } as s) ]; _ } ->
+                       (match fold c with Lit m when m >= n && fold s.S.sidx <> b -> Some (fold s.S.sidx) | _ -> None)
+                   | _ -> None) all with
+                 | Some b' ->
+                     verdict (Printf.sprintf "%s node %d" name k)
+                       "listing: round call moved onto a requested range that is not a declared block"
+                       (run (with_body name (at_node k (S.Call (callee, b' :: rest, at)) body)))
+                 | None -> ())
+              end
+          | _ -> ()) (spread limit (Array.length cl))
+      end in
+    List.iter (fun (g : S.gadget) -> if wanted g.S.gname then listing g.S.gname g.S.gbody) file.S.gadgets;
+    if wanted "program" then listing "program" file.S.body;
+    (* C4 on the VSC *)
+    (* the compile's own rule: none for a round helper that keeps its routes *)
+    let c4 (u : Sysc_ir.unit_) =
+      let local_rounds = if checked.Sysc.llocal_rounds then Sysc_expand.c4_local_rounds code u.Sysc_ir.uname else None in
+      try Sysc_check.syscalls ?local_rounds u; None
+      with Sysc_check.Violation m -> Some m in
+    List.iter (fun (u : Sysc_ir.unit_) -> let name = u.Sysc_ir.uname in if wanted name then begin
+      (match c4 u with
+       | Some m -> Printf.printf "C4 refuses the clean VSC of %s: %s\n" name m; exit 1
+       | None -> ());
+      let ops = ref [] in
+      ignore (ir_map_ops (fun k o -> ops := (k, o) :: !ops; Sysc_ir.Op o) u.Sysc_ir.ubody);
+      let ops = List.rev !ops in
+      let pick p = Array.of_list (List.filter (fun (_, o) -> p o) ops) in
+      let replace k f = { u with Sysc_ir.ubody = ir_map_ops (fun j o -> if j = k then f o else Sysc_ir.Op o) u.Sysc_ir.ubody } in
+      let routes = pick (function Sysc_ir.Route _ -> true | _ -> false) in
+      List.iter (fun i -> let k, _ = routes.(i) in
+        verdict (Printf.sprintf "%s VSC op %d" name k) ("C4: route dropped (" ^ where name ^ ")")
+          (c4 (replace k (fun _ -> Sysc_ir.Skip)))) (spread limit (Array.length routes));
+      if Sysc_expand.is_round_helper name && checked.Sysc.llocal_rounds then begin
+        let gates = pick (function Sysc_ir.G2 _ -> true | _ -> false) in
+        let n = size name in
+        let move f = function
+          | Sysc_ir.QD e -> Sysc_ir.QD (f e)
+          | Sysc_ir.QP e -> Sysc_ir.QP (f e)
+          | q -> q in
+        let mutate k f = c4 (replace k (function
+          | Sysc_ir.G2 (g, a, b) -> Sysc_ir.Op (Sysc_ir.G2 (g, move f a, move f b))
+          | o -> Sysc_ir.Op o)) in
+        List.iter (fun i -> let k, _ = gates.(i) in
+          verdict (Printf.sprintf "%s VSC op %d" name k) "C4: round gate's block operand moved out of the patch"
+            (mutate k (fun _ -> fold (Add (Var "dbase", Lit n))));
+          verdict (Printf.sprintf "%s VSC op %d" name k) "C4: round gate's block operand moved to another block"
+            (mutate k (fun e -> fold (Add (e, Var "rv_otherBlock")))))
+          (spread limit (Array.length gates))
+      end end) !vsc_kept;
+    Printf.printf "route controls: %d mutants, %d refused, %d accepted%s\n" !total (!total - !accepted) !accepted
+      (if !vsc_kept = [] then " (no VSC: the C4 controls need a compile, not --dump)" else "");
+    List.iter (fun (r, n) -> Printf.printf "  %4d  %s\n" n r)
+      (List.sort compare (Hashtbl.fold (fun r n acc -> (r, n) :: acc) reasons []));
+    Hashtbl.iter (fun kind (a, t) ->
+      Printf.printf "block moves without K6 (not counted above): %s: %d, %d refused, %d accepted\n" kind t (t - a) a) blocks;
+    exit (if !accepted = 0 then 0 else 1)
   end;
   if List.mem "--spans" args then begin
     let dur = Option.get !Sysc_keep.c6_durations in

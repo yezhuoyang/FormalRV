@@ -52,14 +52,26 @@ and listing_inputs =
   ; lfamily : string                 (* its data family *)
   ; lextent : Gexpr.idx * Gexpr.idx  (* the program's .qec record extents: syndrome, c *)
   ; lasc : unit_ list                (* the allocated units, when kept (a dump, the mutation controls) *)
-  ; lrecursive : string list }       (* units that take their span as a last argument *)
+  ; lrecursive : string list         (* units that take their span as a last argument *)
+  ; llocal_rounds : bool }           (* `local-rounds`: L1 exempts patch-local round gates from routes *)
 
 (* The listing checkers, on any listing: the report lines, or a refusal.
    L1: the helpers' gate content, read back from the listing as printed.
    L2: the listing against the work the .qec demands. *)
-let listing_report (i : listing_inputs) (file : Sys_ast.sys_file) : string list =
+let listing_report ?(blocks : Sysc_listing.round_block_counts option) (i : listing_inputs) (file : Sys_ast.sys_file) : string list =
   let report_only = Sys.getenv_opt "SYSC_LISTING_REPORT_ONLY" = Some "1" in
   let profiling = Sys.getenv_opt "SYSC_PROFILE" = Some "1" in
+  (* L1 header, always on: the listing's program header prints the data width of the `.qec`
+     layout (the sum over the data families of count times the size of the family's code; 0
+     for a file without a data family), equal at every valuation: identical normal forms, else
+     the prover in the empty context (no `requires`, no parameter value).  The VM bounds every
+     data operand by the printed width.  Silent when it holds. *)
+  (match Sysc_listing.header_data_width_is_layout i.lqec file with
+   | true -> ()
+   | false ->
+       refuse "L1 (listing header) refused: the program header prints the data width %s, which is not proved equal to the data register %s that the .qec families declare"
+         (Gexpr.pp (Gexpr.fold file.Sys_ast.ftotals.Sys_ast.t_data)) (Gexpr.pp (Sysc_listing.data_layout_total i.lqec))
+   | exception Sysc_listing.Refusal m -> refuse "L1 (listing header) refused: %s" m);
   (* the operations' durations: C6's dependence check runs inside K6 *)
   let dur = Sysc_keep.durations_of i.lmachine in
   Sysc_keep.c6_durations := Some dur;
@@ -113,8 +125,27 @@ let listing_report (i : listing_inputs) (file : Sys_ast.sys_file) : string list 
     @ List.filteri (fun k _ -> k < 12) (List.map (fun m -> "C6 span not proved: " ^ m) (List.rev sr.Sysc_keep.span_open)) in
   (* the round helpers' names are read with the file's codes (a replayed dump has not run P2) *)
   Sysc_expand.file_codes := (if Qec_families.is_multi i.lqec then i.lqec.Qec_ast.codes else []);
-  let l = try Sysc_listing.templates ~machine:i.lmachine ~code:i.lcode file
+  let l = try Sysc_listing.templates ~local_rounds:i.llocal_rounds ~machine:i.lmachine ~code:i.lcode file
     with Sysc_listing.Refusal m -> refuse "L1 (listing templates) refused: %s" m in
+  (* `local-rounds` only (off, the listing checkers are the old ones): L1r, a completed route
+     before every two-qubit gate outside the compiler helpers, and L2b, every call of a
+     patch-local round helper names one block *)
+  let routed = if not i.llocal_rounds then 0 else
+    try Sysc_listing.routes_present ~machine:i.lmachine file
+    with Sysc_listing.Refusal m -> refuse "L1 (listing routes) refused: %s" m in
+  (* L2b accepts only a whole proof: a call that is not proved, or a run over some units only
+     (a tool's), refuses.  [blocks]: the judgement `compile` already made of this listing. *)
+  let blocks = if not i.llocal_rounds then None else
+    let b = match blocks with
+      | Some b -> b
+      | None -> (try Sysc_listing.round_blocks ~machine:i.lmachine ~code:i.lcode i.lqec file
+                 with Sysc_listing.Refusal m -> refuse "L2 (round blocks) refused: %s" m) in
+    if b.Sysc_listing.rb_partial then refuse "L2 (round blocks) refused: only some units were read (partial); not an acceptance";
+    (match b.Sysc_listing.rb_unproved with
+     | [] -> ()
+     | (_, m) :: rest -> refuse "L2 (round blocks) refused: %s%s" m
+                           (if rest = [] then "" else Printf.sprintf " (and calls of %d more round helpers)" (List.length rest)));
+    Some b in
   let d = try Sysc_listing.demand ~code:i.lcode ~data_family:i.lfamily ~extent:i.lextent i.lqec file
     with Sysc_listing.Refusal m -> refuse "L2 (listing demand) refused: %s" m in
   let line (u, k, h, w) = Printf.sprintf "`%s` %s: the listing has %s, the .qec demands %s" u k h w in
@@ -126,8 +157,17 @@ let listing_report (i : listing_inputs) (file : Sys_ast.sys_file) : string list 
   [ Printf.sprintf "L1 listing templates: in the emitted listing, %d round-helper checks measure their declared rows, %d representative alternatives are their declared rows, the |Y+> encoder has %d gates"
       l.Sysc_listing.round_checks l.Sysc_listing.alternatives l.Sysc_listing.encoder_gates
     ^ (if l.Sysc_listing.fan_calls = 0 then "" else
-         Printf.sprintf "; %d fan calls pass a requested |0> workspace" l.Sysc_listing.fan_calls)
-  ; Printf.sprintf "L2 listing demand: %d units; %d census entries equal the demand of the .qec, %d exceed it; %d compiler-introduced units without a .qec demand"
+         Printf.sprintf "; %d fan calls pass a requested |0> workspace" l.Sysc_listing.fan_calls) ]
+  (* printed with `local-rounds` only, so that every other report stays as it was *)
+  @ (match blocks with
+     | None -> []
+     | Some blocks ->
+       [ Printf.sprintf "L1 listing routes: %d two-qubit gates outside the compiler helpers have a completed route over both operands in their scope; round-helper gates within their own patch need none when its code is one planar patch (local-rounds)" routed
+       ; Printf.sprintf "L2 round blocks: %d calls of round helpers that use the exemption (their code is one planar patch, a gate of theirs has no route) name one block of their code: %d data calls inside a data family's extent (b = base + k*n, 0 <= k < count), %d data calls aligned only: proved (1) b = k*n, a block boundary of the single-code data register, (2) the listing's program header prints a data width equal to the families' total n*sum(counts), and (3) the calling unit's data frame is within that total; that the window lies inside the register is NOT proved by L2b and rests on the VM's register bound against those printed widths at the executed values (and on K6), %d logical-ancilla calls on one block of a range the unit requests as a patch before the call, every release, `consumes` and call of the unit proved apart from the window until the call ends; 0 not proved; %d calls of planar round helpers that keep every route are not exempt (local-rounds)"
+           (blocks.Sysc_listing.rb_data_extent + blocks.Sysc_listing.rb_data_aligned + blocks.Sysc_listing.rb_held)
+           blocks.Sysc_listing.rb_data_extent blocks.Sysc_listing.rb_data_aligned blocks.Sysc_listing.rb_held
+           blocks.Sysc_listing.rb_routed ])
+  @ [ Printf.sprintf "L2 listing demand: %d units; %d census entries equal the demand of the .qec, %d exceed it; %d compiler-introduced units without a .qec demand"
       d.Sysc_listing.units d.Sysc_listing.exact (List.length d.Sysc_listing.more)
       (List.length d.Sysc_listing.unchecked) ]
   @ (if d.Sysc_listing.cadence = 0 then [] else
@@ -213,7 +253,7 @@ let timed (name : string) (f : unit -> 'a) : 'a =
    default: on a large code (LP24's representative helpers) each stage's program is
    millions of operations, and keeping all of them alive exhausts memory. *)
 (* The optional passes (docs/design/QEC_TO_SYS_PASSES.md §4.6a), each off by default. *)
-let optimizations = [ "pack-calls"; "shallow-prep"; "unroll-small"; "pipeline-loops"; "colour-rounds"; "parallel-decode"; "cat-checks"; "route-rounds"; "trip-clocks"; "round-major"; "peel-first"; "actual-services"; "layered-rounds"; "pack-loops"; "recursion-share"; "late-items"; "yield-decodes"; "adaptive-pitch"; "independent-trips"; "fan-ladders"; "presence-split"; "dyadic-clocks"; "min-arms"; "reserve-maintenance"; "derive-decoders" ]
+let optimizations = [ "pack-calls"; "shallow-prep"; "unroll-small"; "pipeline-loops"; "colour-rounds"; "parallel-decode"; "cat-checks"; "route-rounds"; "trip-clocks"; "round-major"; "peel-first"; "actual-services"; "layered-rounds"; "pack-loops"; "recursion-share"; "late-items"; "yield-decodes"; "adaptive-pitch"; "independent-trips"; "fan-ladders"; "presence-split"; "dyadic-clocks"; "min-arms"; "reserve-maintenance"; "derive-decoders"; "local-rounds" ]
 
 (* `NAME=K`: the option NAME with at most K trips at once *)
 let cap_of (name : string) (o : string) : int option =
@@ -228,14 +268,26 @@ let trips_cap_of = cap_of "independent-trips"
 
 (* `listing_checks`: the checkers of the final listing (Sysc_listing); off only for the
    mutation controls, which plant a fault in the listing and run them themselves. *)
+(* `local-rounds`: L2b did not prove a call of each of these round helpers (the helper, the
+   call).  The rule then does not apply to them: the compile is run again with them routed. *)
+exception Reroute of (string * string) list
+
 let rec compile ?(maintain = true) ?(keep_ir = false) ?(opts = []) ?(listing_checks = true)
     ~(machine : Sysc_machine.t) ~(spec_text : string) (input : Qec_ast.qec_file) : output =
   List.iter (fun o -> if not (List.mem o optimizations) && adaptive_cap_of o = None && trips_cap_of o = None then
     refuse "unknown optimization `%s` (known: %s)" o (String.concat ", " optimizations)) opts;
-  Gexpr.with_physical_fold_cache (fun () ->
-    compile_shared ~maintain ~keep_ir ~opts ~listing_checks ~machine ~spec_text input)
+  (* each further run adds a helper to the routed ones, so there are at most as many runs as
+     round helpers, plus one; with the option off there is one run and no judgement *)
+  let rec run (routed : (string * string) list) =
+    match Gexpr.with_physical_fold_cache (fun () ->
+        compile_shared ~routed ~maintain ~keep_ir ~opts ~listing_checks ~machine ~spec_text input) with
+    | out -> out
+    | exception Reroute more ->
+        List.iter (fun (h, m) -> Printf.eprintf "[sysc] local-rounds: `%s` keeps its routes: %s\n%!" h m) more;
+        run (routed @ more) in
+  run []
 
-and compile_shared ~maintain ~keep_ir ~opts ~listing_checks ~(machine : Sysc_machine.t) ~(spec_text : string) (input : Qec_ast.qec_file) : output =
+and compile_shared ~routed ~maintain ~keep_ir ~opts ~listing_checks ~(machine : Sysc_machine.t) ~(spec_text : string) (input : Qec_ast.qec_file) : output =
   (* Bounds over a loop index divide exactly by a divisor that does not mention the index
      (natural division is monotone in its dividend for every fixed divisor).  Without it a
      divisor of unknown lower bound is dropped: `x / gSep` became `x`, a 1024-fold loose
@@ -263,6 +315,13 @@ and compile_shared ~maintain ~keep_ir ~opts ~listing_checks ~(machine : Sysc_mac
   Sysc_expand.route_rounds := List.mem "route-rounds" opts;
   Sysc_expand.round_major := List.mem "round-major" opts;
   Sysc_expand.layered_rounds := List.mem "layered-rounds" opts;
+  Sysc_expand.local_rounds := List.mem "local-rounds" opts;
+  Sysc_expand.local_rounds_code := (if !Sysc_expand.local_rounds then Some code else None);
+  Sysc_expand.routed_helpers := List.map fst routed;
+  (* `local-rounds`: P4's patch-local operands of a round helper, and C4's own rule (neither
+     for a helper that keeps its routes) *)
+  let p4_local (u : unit_) = Sysc_syscall.patch_local ~code u in
+  let c4_local (u : unit_) = Sysc_expand.c4_local_rounds code u.uname in
   Sysc_expand.route_capacity := Sysc_syscall.route_limit machine;
   (* An authored resource_interface bounds the private qubits a call holds at once
      (`private_qubits`, checked by the VM against the call's peak less its borrows). *)
@@ -345,8 +404,8 @@ and compile_shared ~maintain ~keep_ir ~opts ~listing_checks ~(machine : Sysc_mac
         let u = Sysc_expand.round_helper_named code name in
         let u = if List.mem "peel-first" opts then { u with ubody = Sysc_opt.peel_first u.ubody } else u in
         let u = if List.mem "unroll-small" opts then { u with ubody = Sysc_opt.unroll_small u.ubody } else u in
-        let u = Sysc_syscall.unit_ ~one_route:!Sysc_expand.route_rounds ~limit u in
-        Sysc_check.syscalls u;
+        let u = Sysc_syscall.unit_ ~one_route:!Sysc_expand.route_rounds ?local:(p4_local u) ~limit u in
+        Sysc_check.syscalls ?local_rounds:(c4_local u) u;
         if Sysc_check.group_bounds u <> [] then refuse "group bounds";
         let saved = Hashtbl.copy Sysc_alloc.recursions in
         let placed = Fun.protect ~finally:(fun () ->
@@ -430,9 +489,10 @@ and compile_shared ~maintain ~keep_ir ~opts ~listing_checks ~(machine : Sysc_mac
   (* P4 and C4 *)
   let limit = Sysc_syscall.route_limit machine in
   let vsc = timed "P4 syscalls" (fun () -> List.map (fun (u : unit_) ->
-      Sysc_syscall.unit_ ~one_route:(!Sysc_expand.route_rounds && Sysc_expand.is_round_helper u.uname) ~limit u) units) in
+      Sysc_syscall.unit_ ~one_route:(!Sysc_expand.route_rounds && Sysc_expand.is_round_helper u.uname)
+        ?local:(p4_local u) ~limit u) units) in
   timed "C4 syscalls" (fun () -> List.iter (fun u ->
-    try Sysc_check.syscalls u
+    try Sysc_check.syscalls ?local_rounds:(c4_local u) u
     with Sysc_check.Violation m -> refuse "C4 (system calls) refused: %s" m) vsc);
   (* K4, K5, K6: the passes after C2 keep each unit's operations (Sysc_keep) *)
   let kept = ref 0 in
@@ -583,8 +643,8 @@ and compile_shared ~maintain ~keep_ir ~opts ~listing_checks ~(machine : Sysc_mac
                   with Sysc_templates.Mismatch m -> refuse "C2 (templates) refused: %s" m) in
     let u = if List.mem "peel-first" opts then { u with ubody = Sysc_opt.peel_first u.ubody } else u in
     let u = if List.mem "unroll-small" opts then { u with ubody = Sysc_opt.unroll_small u.ubody } else u in
-    let u = Sysc_syscall.unit_ ~one_route:!Sysc_expand.route_rounds ~limit u in
-    (try Sysc_check.syscalls u with Sysc_check.Violation m -> refuse "C4 (system calls) refused: %s" m);
+    let u = Sysc_syscall.unit_ ~one_route:!Sysc_expand.route_rounds ?local:(p4_local u) ~limit u in
+    (try Sysc_check.syscalls ?local_rounds:(c4_local u) u with Sysc_check.Violation m -> refuse "C4 (system calls) refused: %s" m);
     (match Sysc_check.group_bounds u with
      | [] -> () | b -> refuse "C4 (group bounds) refused: %s" (String.concat "; " b));
     (* P5 resets its table of self-recursive units; the program's are kept *)
@@ -972,7 +1032,21 @@ and compile_shared ~maintain ~keep_ir ~opts ~listing_checks ~(machine : Sysc_mac
   timed "P7 scope" (fun () -> try Sys_scope.validate file with Sys_scope.Invalid m -> refuse "scope: %s" m);
   let checked = { lmachine = machine; lcode = code; lqec = f; lfamily = adm.Sysc_admit.data_family
                 ; lextent = (qec_syn, qec_rec); lasc = List.rev !asc_kept
-                ; lrecursive = Hashtbl.fold (fun n _ acc -> n :: acc) Sysc_alloc.recursions [] } in
+                ; lrecursive = Hashtbl.fold (fun n _ acc -> n :: acc) Sysc_alloc.recursions []
+                ; llocal_rounds = !Sysc_expand.local_rounds } in
+  (* `local-rounds`: L2b's judgement of this listing, made once (the listing report below
+     reads it).  A round helper with a call that is not proved keeps its routes: the compile
+     is run again with it routed, and judged again.  A helper that is already routed has no
+     exempt gate, so L2b does not read its calls; were one reported, the report refuses. *)
+  let blocks = if not !Sysc_expand.local_rounds then None else begin
+    let b = timed "L2b round blocks" (fun () ->
+      try Sysc_listing.round_blocks ~machine ~code f file
+      with Sysc_listing.Refusal m -> refuse "L2 (round blocks) refused: %s" m) in
+    (match List.filter (fun (h, _) -> not (List.mem_assoc h routed)) b.Sysc_listing.rb_unproved with
+     | [] -> ()
+     | more -> raise (Reroute more));
+    Some b
+  end in
   (* SYSC_DUMP_LISTING=path: the listing and what its checkers read, for
      `test/sysc_listing_replay` (a paper listing takes minutes to compile and seconds to check) *)
   (match Sys.getenv_opt "SYSC_DUMP_LISTING" with
@@ -986,8 +1060,8 @@ and compile_shared ~maintain ~keep_ir ~opts ~listing_checks ~(machine : Sysc_mac
     (* a dump keeps the allocated units for the replay tools; this run checks what a plain
        compile checks (K6 and C6 ran per unit after P6) *)
     else timed "L1, L2 listing" (fun () ->
-      listing_report (if keep_ir || Sys.getenv_opt "SYSC_DUMP_LISTING" = None then checked
-                      else { checked with lasc = [] }) file) in
+      listing_report ?blocks (if keep_ir || Sys.getenv_opt "SYSC_DUMP_LISTING" = None then checked
+                              else { checked with lasc = [] }) file) in
   let report =
     [ (match families with
        | None ->
@@ -1047,6 +1121,7 @@ and compile_shared ~maintain ~keep_ir ~opts ~listing_checks ~(machine : Sysc_mac
          [ Printf.sprintf "C2 maintenance: %d checks of maintenance-only round helpers (compiled for the \
                            maintenance contracts, not emitted) match the declared code" !maintenance_checks ])
     @ listing
+    @ List.map (fun (h, m) -> Printf.sprintf "L2 round blocks, routed: `%s` keeps every route in every call (local-rounds does not apply to it): %s" h m) routed
     @ List.map (fun m -> "unverified: " ^ m) c2.Sysc_templates.unverified
     @ List.map (fun m -> "side condition: " ^ m) c2.Sysc_templates.side_conditions
     @ List.map (fun m -> "side condition: " ^ m) (List.sort_uniq compare !Sysc_expand.family_conditions)

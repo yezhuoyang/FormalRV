@@ -443,12 +443,22 @@ let cap_share = ref 1
 let patch_maintenance : (int * int array) option ref = ref None
 let background_reserve : int array option ref = ref None
 
+(* `local-rounds` (Sysc_expand.local_rounds): a round helper with an authored contract whose
+   rounds go unrouted (its code one planar patch) is scheduled, and C6 re-checks it, within
+   that contract as well as the machine.  Routes spread a
+   routed round over time; an unrouted one packs its measurements and gates densely, and the VM
+   admits a call only when the callee's profile is within its contract.  Set by `unit_`. *)
+let round_contract : int array option ref = ref None
 let capacity_of (m : M.t) : int array =
-  Array.mapi (fun i c ->
-    if c = max_int then c else begin
-      let c = match !background_reserve with Some r -> max 0 (c - r.(i)) | None -> c in
-      if !cap_share <= 1 then c else c / !cap_share
-    end) (M.capacity m)
+  let c =
+    Array.mapi (fun i c ->
+      if c = max_int then c else begin
+        let c = match !background_reserve with Some r -> max 0 (c - r.(i)) | None -> c in
+        if !cap_share <= 1 then c else c / !cap_share
+      end) (M.capacity m) in
+  match !round_contract with
+  | Some k -> Array.mapi (fun i x -> if i >= Array.length k || (i = 6 && k.(i) = 0) then x else min x k.(i)) c
+  | None -> c
 
 let place_probe ctx (d : int array) (earliest : int) (dur : int) : int =
   let cap = capacity_of ctx.m in
@@ -2510,6 +2520,9 @@ let unit_ ctx ~(budget : int option) (u : unit_) : S.prog * idx =
      S(r) <= levels(r) * L, L the per-level span with self calls free (design 4.6). *)
   unit_contract := (if u.uprogram then None else Hashtbl.find_opt contract_services u.uname);
   unit_derived := not u.uprogram && !unit_contract = None;
+  round_contract := (match !Sysc_expand.local_rounds_code with
+    | Some code when Sysc_expand.patch_local_helper code u.uname -> !unit_contract
+    | _ -> None);
   cap_share := (match Hashtbl.find_opt Sysc_alloc.recursions u.uname with
     | Some r when !recursion_share -> max 1 r.Sysc_alloc.children | _ -> 1);
   Fun.protect ~finally:(fun () -> cap_share := 1) @@ fun () ->
