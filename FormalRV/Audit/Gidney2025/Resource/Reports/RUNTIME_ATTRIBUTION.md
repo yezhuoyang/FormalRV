@@ -94,16 +94,16 @@ lookup-addition: 12 h over 21,640 × 214.
 | `powerProduct`, then the lookup over 64 entries at 7.840 ms per entry | 671 ms | 71.6% |
 | `gidneyAddNoCarry`, the 32-bit addition | 63 ms | 6.7% |
 | `mxDescending`, the X-basis measurement of the lookup output | 5 ms | 0.5% |
-| `powerProductRelease`, the lookup uncompute | 172 ms | 18.4% |
-| Stream the 6 qubits back and `cxCascade` | about 0.7 ms | 0.1% |
+| `powerProductRelease`, the lookup uncompute, together with the stream back of the 6 qubits (6 × 4.064 ms if serial) | 172 ms | 18.4% |
+| Closing `cxCascade` | about 0.7 ms | 0.1% |
 
 Reading, to be confirmed by the VM run and a per-operation census:
 
-- **Lookup and uncompute (90% of the trip).** At 7.84 ms per table entry, the 32-bit word is fanned out
+- **Lookup and uncompute (about 87–90% of the trip).** At 7.84 ms per table entry, the 32-bit word is fanned out
   one target after another by lattice surgery. The paper charges one multi-target operation per entry.
   This is the same class as GE2021's serial fan-out and is ours until a verified fan-out pass is enabled
   (`fan-ladders`, staged option S4).
-- **Streaming (2.7% of the trip).** The paper leaves cold-to-hot streaming to future work (G-stream).
+- **Streaming (2.6% in, and up to another 2.6% back inside the uncompute row).** The paper leaves cold-to-hot streaming to future work (G-stream).
   Its cost here is 4.06 ms per exponent qubit, dominated by the distance-44 decode's input phase at
   624 bits/µs.
 - **A staged-compiler over-count found on the way.** A minimum was charged its larger arm (`cxCascade`
