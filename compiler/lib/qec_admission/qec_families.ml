@@ -90,7 +90,12 @@ let rec admit ?(allow_default=true) (file:qec_file) =
                 if st.eblocks<=0 then bad "QEC layout: extraction block count must be positive";
                 List.init st.eblocks (Qec_extraction_targets.direct_factor st.eblk)
             | _ -> Qec_operand_families.factors s in
+          (* a family factor reads its own binder: in [flo, fhi), like a loop's *)
+          let fan_binder=match s with
+            | MergeOp(_,Some {mfan=Some fn;_}) -> Some(fn.ffactor,(fn.fbinder,(fn.flo,fn.fhi)))
+            | _ -> None in
           List.iter(fun (f:lfactor) ->
+          let binders=match fan_binder with Some(ff,b) when ff==f -> b::binders | _ -> binders in
           let family=find fs f.lfam in
           (match Code_layout.interval binders f.logical with
            | Some(a,b) when a>=0 && b<family.code.k -> ()

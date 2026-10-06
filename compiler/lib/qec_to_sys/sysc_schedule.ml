@@ -2809,6 +2809,13 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
              flush ();
              incr barrier_calls;
              let span = callee_span ctx name args in
+             (* an unpacked call holds its private ancillas over its window: within the unit's
+                live budget like a request (F50).  Not compared when the callee's bound or the
+                live count is not a number (a symbolic count, a self call). *)
+             (match budget, !live, (if name = !current_unit then None else private_bound ctx name args) with
+              | Some b, Some l, Some k when k > 0 && l + k > b ->
+                  refuse "a call of `%s` holding %d ancillas exceeds the live-qubit budget %d (%d already live)" name k b l
+              | _ -> ());
              note_peak (match !live, private_bound ctx name args with
                | Some l, Some k -> Some (l + k) | _ -> None);
              if !derive_contracts then begin

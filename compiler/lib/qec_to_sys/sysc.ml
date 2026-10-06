@@ -713,6 +713,9 @@ and compile_shared ~routed ~maintain ~keep_ir ~opts ~listing_checks ~budgets ~ma
       | Some dw, Some bm ->
           let cap = match contract_qubits "program" with
             | Some q -> min q machine.Sysc_machine.qubits | None -> machine.Sysc_machine.qubits in
+          if cap - dw - bm < 0 then
+            refuse "C6 (program qubits) refused: the data register (%d qubits) and the measure qubits of its maintained blocks (%d) are above the program's qubit limit %d"
+              dw bm cap;
           Some (cap - dw - bm)
       | _ -> None
     else
