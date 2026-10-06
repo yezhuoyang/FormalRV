@@ -612,7 +612,44 @@ let family_instances (code : Code.block) (c : Sysc_expand.merge_cert) : int =
                 | Some b -> b | None -> mismatch "%s: `%s` has no alternative %d" c.mc_unit name sel)
             | _ -> mismatch "%s: `%s` is not a dispatch on its selector" c.mc_unit name in
           let formals = List.remove_assoc "sel" bind in
+          (* an operand written `formal + literal` (every operand of a ladder arm): the formal's
+             argument is resolved once per call, to a literal cell or to a cell of a group, and
+             each gate only adds its literal.  The same qubit as the general path below, which
+             substituted, folded and re-read the whole index for every gate of every arm. *)
+          let resolved : (string, [ `Cell of int | `Group of string * int ] option) Hashtbl.t = Hashtbl.create 4 in
+          let resolve_formal (f : string) = match Hashtbl.find_opt resolved f with
+            | Some r -> r
+            | None ->
+                let r = match List.assoc_opt f formals with
+                  | None -> None
+                  | Some arg ->
+                      let e = fold arg in
+                      (match List.filter Sysc_expand.is_base_var (expr_vars e) with
+                       | [] -> (match close sub e with Lit k -> Some (`Cell k) | _ -> None)
+                       | [ bv ] ->
+                           let x = fold (subst_idx [ (bv, Lit 0) ] e) in
+                           if Sysc_lin.fsub (Sysc_lin.form_of e) (Sysc_lin.form_of x) <> ([ (bv, 1) ], 0) then None
+                           else (match close sub x with
+                             | Lit k -> Some (`Group (Sysc_expand.group_of_base_var bv, k)) | _ -> None)
+                       | _ -> None) in
+                Hashtbl.replace resolved f r; r in
+          let fast (q : qubit) : qubit option =
+            let split (e : idx) = match e with
+              | Var f -> Some (f, 0)
+              | Add (Var f, Lit k) | Add (Lit k, Var f) -> Some (f, k)
+              | _ -> None in
+            match q with
+            | QD e | QP e ->
+                (match split e with
+                 | Some (f, k) when k >= 0 ->
+                     (match resolve_formal f with
+                      | Some (`Cell b) -> Some (match q with QD _ -> QD (Lit (b + k)) | _ -> QP (Lit (b + k)))
+                      | Some (`Group (g, b)) -> Some (QG (g, Lit (b + k)))
+                      | None -> None)
+                 | _ -> None)
+            | _ -> None in
           let qubit (q : qubit) : qubit =
+            match fast q with Some r -> r | None ->
             let e = match q with QD e | QP e -> fold (subst_idx formals e)
               | _ -> mismatch "%s: `%s` names a group of its own" c.mc_unit name in
             match List.filter Sysc_expand.is_base_var (expr_vars e) with
