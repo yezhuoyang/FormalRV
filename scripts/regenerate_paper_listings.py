@@ -50,7 +50,7 @@ PAPERS = {
         "maintenance": "background",
         # user decisions: 2026-10-04, GE2021 listing at 16.304 d; 2026-10-05, the S3 passes on
         # reserve-maintenance (F42): user decision 2026-10-05, after the VM validated the sweep point it had refused
-        "opts": GE_OPTS + ",adaptive-pitch,independent-trips,presence-split,dyadic-clocks,min-arms,reserve-maintenance",  # min-arms: F41
+        "opts": GE_OPTS + ",adaptive-pitch,independent-trips,presence-split,dyadic-clocks,min-arms,reserve-maintenance,derive-decoders",  # min-arms: F41; derive-decoders: F44, needs decoder_window_rounds in the machine file (user decision 2026-10-06: 10)
         "point": "FormalRV/Audit/GidneyEkera2021/Resource/Inputs/RuntimeGap/execution.inputs",
     },
     "Gidney2025": {
@@ -58,7 +58,7 @@ PAPERS = {
         "machine": "FormalRV/Audit/Gidney2025/Resource/Inputs/Paper/paper.machine",
         "spec": "FormalRV/Audit/Gidney2025/Resource/Inputs/Paper/gadgets.sysspec",
         "maintenance": "background",
-        "opts": "pack-calls,unroll-small,pipeline-loops,peel-first,presence-split,dyadic-clocks,min-arms,fan-ladders",  # S3 passes, min-arms (F41), fan-ladders: user decisions 2026-10-05
+        "opts": "pack-calls,unroll-small,pipeline-loops,peel-first,presence-split,dyadic-clocks,min-arms,fan-ladders,derive-decoders",  # S3 passes, min-arms (F41), fan-ladders: user decisions 2026-10-05; derive-decoders (F44): 2026-10-06, window 10
     },
     "CainXu2026": {
         "qec": "FormalRV/Audit/CainXu2026/CainXu2026.qec",
