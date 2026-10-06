@@ -37,12 +37,54 @@ let machine_block (m : Sysc_machine.t) : string list =
       (List.assoc_opt k m.Sysc_machine.kvs)) order in
   [ "machine { " ^ String.concat ", " fields ^ " }" ]
 
+(* The machine's own specs (its factories), as the listing prints them back. *)
+let machine_specs (m : Sysc_machine.t) : string list =
+  (match m.Sysc_machine.factory with Some x -> [ Factory_decl.declaration x ] | None -> [])
+  @ (match m.Sysc_machine.factory_ccz with
+     | Some x -> [ Factory_decl.declaration_named "factory_ccz" x ] | None -> [])
+  @ (match m.Sysc_machine.factory_autoccz with
+     | Some x -> [ Factory_decl.declaration_named "factory_autoccz" x ] | None -> [])
+
+(* The canonical text of a machine input: the machine line in the printer's field order, then
+   its specs, one block per line pair, no blank line, LF.  Under `derive-contracts` the input
+   file is this text, so the stage's machine member is the input file byte for byte. *)
+let canonical_machine ?(inputs : string list = []) (m : Sysc_machine.t) : string =
+  String.concat "\n" (machine_block m @ machine_specs m @ inputs) ^ "\n"
+
+(* The `spec inputs.<contract>` blocks of a machine file (the interface of generated specs and
+   the VM, maintenance): authored values of the fields of a maintenance contract that no body
+   verifies.  They are part of the canonical machine text, in the file's order, and are printed
+   back with the machine content; the compiler reads no value from them. *)
+let machine_inputs (text : string) : string list =
+  let lines = String.split_on_char '\n' (String.concat "" (String.split_on_char '\r' text)) in
+  let rec go = function
+    | a :: b :: rest when String.length a > 12 && String.sub a 0 12 = "spec inputs." ->
+        (a ^ "\n" ^ b) :: go rest
+    | _ :: rest -> go rest
+    | [] -> [] in
+  go lines
+
 type output =
   { file : Sys_ast.sys_file
   ; dumps : stage_dump list
   ; report : string list
   ; vsc : unit_ list
-  ; checked : listing_inputs }
+  ; checked : listing_inputs
+  ; layout : Sys_ast.spec_layout option   (* `derive-contracts`: where each spec is printed *)
+  ; contracts : contract_summary option } (* `derive-contracts`: what was derived, for the report *)
+
+(* What `derive-contracts` derived (docs/design/QEC_TO_SYS_PASSES.md): every printed value, and
+   every place where a value is a fallback instead of a bound the compiler computed. *)
+and contract_summary =
+  { c_gadgets : (string * (string * int) list) list   (* gadget -> field -> printed value *)
+  ; c_program : (string * int) list
+  ; c_unreached : string list                          (* gadgets no counted call reaches: no spec *)
+  ; c_fallback : (string * string * string) list       (* unit, service, why: printed at capacity *)
+  ; c_at_machine : string list                         (* `qubits` printed at the machine's value *)
+  ; c_round_room : int option                          (* check ancillas a round may hold at once *)
+  ; c_required_inputs : string list                    (* `spec inputs.<contract>` blocks the VM requires in the machine file *)
+  ; c_budgets : int                                    (* user budgets the derived contracts were checked against *)
+  ; c_root : (string * int * int) list }               (* service, program peak + maintenance, capacity *)
 
 (* What the checkers of the final listing read besides the listing (Sysc_listing). *)
 and listing_inputs =
@@ -253,7 +295,7 @@ let timed (name : string) (f : unit -> 'a) : 'a =
    default: on a large code (LP24's representative helpers) each stage's program is
    millions of operations, and keeping all of them alive exhausts memory. *)
 (* The optional passes (docs/design/QEC_TO_SYS_PASSES.md §4.6a), each off by default. *)
-let optimizations = [ "pack-calls"; "shallow-prep"; "unroll-small"; "pipeline-loops"; "colour-rounds"; "parallel-decode"; "cat-checks"; "route-rounds"; "trip-clocks"; "round-major"; "peel-first"; "actual-services"; "layered-rounds"; "pack-loops"; "recursion-share"; "late-items"; "yield-decodes"; "adaptive-pitch"; "independent-trips"; "fan-ladders"; "presence-split"; "dyadic-clocks"; "min-arms"; "reserve-maintenance"; "derive-decoders"; "local-rounds" ]
+let optimizations = [ "pack-calls"; "shallow-prep"; "unroll-small"; "pipeline-loops"; "colour-rounds"; "parallel-decode"; "cat-checks"; "route-rounds"; "trip-clocks"; "round-major"; "peel-first"; "actual-services"; "layered-rounds"; "pack-loops"; "recursion-share"; "late-items"; "yield-decodes"; "adaptive-pitch"; "independent-trips"; "fan-ladders"; "presence-split"; "dyadic-clocks"; "min-arms"; "reserve-maintenance"; "derive-decoders"; "local-rounds"; "derive-contracts" ]
 
 (* `NAME=K`: the option NAME with at most K trips at once *)
 let cap_of (name : string) (o : string) : int option =
@@ -265,6 +307,8 @@ let cap_of (name : string) (o : string) : int option =
 let adaptive_cap_of = cap_of "adaptive-pitch"
 (* `independent-trips=K` (Sysc_schedule.independent_trips) *)
 let trips_cap_of = cap_of "independent-trips"
+(* `round-room=K` (with `derive-contracts`): a round holds at most K check ancillas at once *)
+let room_cap_of = cap_of "round-room"
 
 (* `listing_checks`: the checkers of the final listing (Sysc_listing); off only for the
    mutation controls, which plant a fault in the listing and run them themselves. *)
@@ -273,27 +317,46 @@ let trips_cap_of = cap_of "independent-trips"
 exception Reroute of (string * string) list
 
 let rec compile ?(maintain = true) ?(keep_ir = false) ?(opts = []) ?(listing_checks = true)
+    ?(budgets : (string * string * int) list = []) ?(machine_inputs : string list = [])
     ~(machine : Sysc_machine.t) ~(spec_text : string) (input : Qec_ast.qec_file) : output =
-  List.iter (fun o -> if not (List.mem o optimizations) && adaptive_cap_of o = None && trips_cap_of o = None then
+  List.iter (fun o -> if not (List.mem o optimizations) && adaptive_cap_of o = None && trips_cap_of o = None
+                         && room_cap_of o = None then
     refuse "unknown optimization `%s` (known: %s)" o (String.concat ", " optimizations)) opts;
   (* each further run adds a helper to the routed ones, so there are at most as many runs as
      round helpers, plus one; with the option off there is one run and no judgement *)
   let rec run (routed : (string * string) list) =
     match Gexpr.with_physical_fold_cache (fun () ->
-        compile_shared ~routed ~maintain ~keep_ir ~opts ~listing_checks ~machine ~spec_text input) with
+        compile_shared ~routed ~maintain ~keep_ir ~opts ~listing_checks ~budgets ~machine_inputs ~machine ~spec_text input) with
     | out -> out
     | exception Reroute more ->
         List.iter (fun (h, m) -> Printf.eprintf "[sysc] local-rounds: `%s` keeps its routes: %s\n%!" h m) more;
         run (routed @ more) in
   run []
 
-and compile_shared ~routed ~maintain ~keep_ir ~opts ~listing_checks ~(machine : Sysc_machine.t) ~(spec_text : string) (input : Qec_ast.qec_file) : output =
+and compile_shared ~routed ~maintain ~keep_ir ~opts ~listing_checks ~budgets ~machine_inputs ~(machine : Sysc_machine.t) ~(spec_text : string) (input : Qec_ast.qec_file) : output =
   (* Bounds over a loop index divide exactly by a divisor that does not mention the index
      (natural division is monotone in its dividend for every fixed divisor).  Without it a
      divisor of unknown lower bound is dropped: `x / gSep` became `x`, a 1024-fold loose
      runway-adder period on GE2021. *)
   Gexpr.tight_division := true;
-  let declarations = System_contracts.parse spec_text in
+  (* `derive-contracts`: every printed contract is derived, and the schedule is a function of
+     the machine, the parameter point and the options only: no authored contract is read
+     ([spec_text] is ignored), a packed call reserves its callee's derived profile, and a
+     user's [budgets] are requirements checked on the derived contracts after scheduling *)
+  let derive = List.mem "derive-contracts" opts in
+  if derive && !point = None then
+    refuse "`derive-contracts` prints bounds over the instances called at one parameter point: give the point (--point)";
+  if budgets <> [] && not derive then refuse "budgets are requirements on derived contracts: they need `derive-contracts`";
+  List.iter (fun o ->
+    let pre = "round-room=" in
+    let n = String.length pre in
+    if String.length o >= n && String.sub o 0 n = pre then
+      match int_of_string_opt (String.sub o n (String.length o - n)) with
+      | Some k when k >= 1 -> ()
+      | _ -> refuse "`%s`: a round holds at least one check ancilla (round-room=K, K >= 1)" o) opts;
+  if List.exists (fun o -> room_cap_of o <> None) opts && not derive then
+    refuse "`round-room=K` caps the derived round room: it needs `derive-contracts`";
+  let declarations = if derive then [] else System_contracts.parse spec_text in
   (* P1 *)
   let adm = timed "P1 admit" (fun () -> Sysc_admit.admit input) in
   let code = adm.Sysc_admit.code in
@@ -308,6 +371,25 @@ and compile_shared ~routed ~maintain ~keep_ir ~opts ~listing_checks ~(machine : 
   let helper_n name =
     if Sysc_expand.is_round_helper name then (Sysc_expand.helper_code code name).Code.n
     else (Sysc_expand.tagged_code code name).Code.n in
+  (* `derive-contracts`: the check ancillas a round holds at once.  Without the option it is
+     the round helper's authored qubit limit; with it, what the machine has beside the qubits
+     the VM charges before any ancilla is requested at the point: the data register and, under
+     background maintenance of a single code, its blocks' measure qubits.  At least one. *)
+  let derived_room : int option =
+    if not derive then None else
+    let at x = match List.assoc_opt x (Option.get !point) with
+      | Some v -> v
+      | None -> (match List.assoc_opt x adm.Sysc_admit.file.Qec_ast.witness with
+          | Some v -> v | None -> raise Not_found) in
+    match (try Some (Gexpr.idx_eval at (fold data_width)) with _ -> None) with
+    | None -> None
+    | Some dw ->
+        let measure = if maintain && families = None then dw / code.Code.n * Code.check_count code else 0 in
+        (* the derivation cannot see the ancillas a caller holds when it calls a round (the
+           round is compiled before its callers): `round-room=K` caps the room for a program
+           that needs the room left to its callers *)
+        let cap = List.fold_left (fun acc o -> match room_cap_of o with Some k -> min acc k | None -> acc) max_int opts in
+        Some (max 1 (min cap (machine.Sysc_machine.qubits - dw - measure))) in
   (* P2 *)
   Hashtbl.reset Sys_ast.listing_tables;
   Sysc_expand.shallow_prep := List.mem "shallow-prep" opts;
@@ -345,7 +427,7 @@ and compile_shared ~routed ~maintain ~keep_ir ~opts ~listing_checks ~(machine : 
   Sysc_expand.round_room := (fun name -> cap_private name @@
     match List.find_opt (fun d -> d.System_contracts.name = name) declarations with
     | Some d -> Option.map (fun q -> q - helper_n name) (List.assoc_opt "qubits" d.System_contracts.fields)
-    | None -> None);
+    | None -> derived_room);
   Sysc_expand.parallel_decode := List.mem "parallel-decode" opts;
   Sysc_expand.cat_checks := List.mem "cat-checks" opts;
   Sysc_expand.fan_ladders := List.mem "fan-ladders" opts;
@@ -365,8 +447,10 @@ and compile_shared ~routed ~maintain ~keep_ir ~opts ~listing_checks ~(machine : 
     Sysc_schedule.trip_clocks := List.mem "trip-clocks" opts;
     Sysc_schedule.dyadic_clocks := List.mem "dyadic-clocks" opts;
     Sysc_schedule.min_arms := List.mem "min-arms" opts;
-    Sysc_schedule.derive_decoders := List.mem "derive-decoders" opts;
-    Sysc_schedule.actual_services := List.mem "actual-services" opts;
+    Sysc_schedule.derive_decoders := List.mem "derive-decoders" opts || (derive && maintain);
+    (* `derive-contracts`: the contract declares the round's routing, and it is charged *)
+    Sysc_schedule.maintenance_routing := derive;
+    Sysc_schedule.actual_services := List.mem "actual-services" opts || derive;
     Sysc_schedule.recursion_share := List.mem "recursion-share" opts;
     Sysc_schedule.late_items := List.mem "late-items" opts;
     Sysc_schedule.yield_decodes := List.mem "yield-decodes" opts;
@@ -379,6 +463,7 @@ and compile_shared ~routed ~maintain ~keep_ir ~opts ~listing_checks ~(machine : 
     Sysc_schedule.independent_trips := List.mem "independent-trips" opts || !Sysc_schedule.trips_cap < max_int;
     Sysc_schedule.trip_conditions := [];
     Sysc_schedule.fp_guards := !Sysc_schedule.independent_trips;
+    Sysc_schedule.derive_contracts := derive;
     Sysc_schedule.decoder_bw_bound := machine.Sysc_machine.decoder_bw in
   (* MULTI-CODE EXPLICIT MAINTENANCE BY WALL TIME (Sysc_expand.maintain_register's [wall]): an
      idle block gets the rounds of its own helper that cover the extraction's wall time, so P2
@@ -546,6 +631,39 @@ and compile_shared ~routed ~maintain ~keep_ir ~opts ~listing_checks ~(machine : 
   (* only the widths outlive P6; the placed programs are consumed by it *)
   let unit_widths = al.Sysc_alloc.unit_widths and aunits = al.Sysc_alloc.aunits in
   let vsc = if keep_ir then vsc else [] in
+  (* The codes whose blocks background maintenance covers (a multi-code file: its data families'
+     codes in order, then the encoded-ancilla code), and the round helpers their contracts are
+     derived from. *)
+  let maintained_codes () : Code.block list = match families with
+    | None -> [ code ]
+    | Some fs ->
+        let codes = List.fold_left (fun acc (fm : Qec_families.family) ->
+            if List.exists (fun (c : Code.block) -> c.Code.name = fm.Qec_families.code.Code.name) acc then acc
+            else acc @ [ fm.Qec_families.code ]) [] (Qec_families.data fs) in
+        if List.exists (fun (c : Code.block) -> c.Code.name = code.Code.name) codes then codes
+        else codes @ [ code ] in
+  let maintenance_rounds (c : Code.block) : string list =
+    let tag = Sysc_expand.code_tag c in
+    match c.Code.phases with
+    | [] -> [ Sysc_expand.round_helper_name ?code:tag ~port:false None ]
+    | phases -> List.map (fun (ph : Code.phase) ->
+        Sysc_expand.round_helper_name ?code:tag ~port:false (Some ph.Code.pname)) phases in
+  (* C1.2 (`derive-contracts`): the instance box of every unit a call reaches at the point.  A
+     maintenance contract's round is a call of its helper at zero arguments. *)
+  let boxes = if not derive then None else Some (timed "C1 instance boxes" (fun () ->
+    Sysc_box.compute ~params:(Option.get !point)
+      ~roots:(if maintain then List.concat_map maintenance_rounds (maintained_codes ()) else []) aunits)) in
+  (* the box of a round helper compiled only for a maintenance contract *)
+  let round_envs : (string, Sysc_box.env) Hashtbl.t = Hashtbl.create 4 in
+  let contract_env (name : string) : Sysc_box.env = match boxes, Hashtbl.find_opt round_envs name with
+    | _, Some e -> e
+    | Some b, None -> Sysc_box.env_of b name
+    | None, None -> [] in
+  (* one environment per called instance, where the instances are kept (Sysc_box) *)
+  let contract_envs (name : string) : Sysc_box.env list = match boxes, Hashtbl.find_opt round_envs name with
+    | _, Some e -> [ e ]
+    | Some b, None -> Sysc_box.envs_of b name
+    | None, None -> [ [] ] in
   (* P6 *)
   let batch_limit = match Ancilla_prepare.capacity ~qubits_per_us:machine.Sysc_machine.ancilla_bw
       ~latency_ns:machine.Sysc_machine.reset_ns with
@@ -561,12 +679,17 @@ and compile_shared ~routed ~maintain ~keep_ir ~opts ~listing_checks ~(machine : 
   let witness = f.Qec_ast.witness in
   let eval e = match fold (subst_idx (List.map (fun (k, v) -> (k, Lit v)) witness) e) with
     | Lit v -> Some v | _ -> None in
+  (* `derive-contracts`: an authored gadget schedules against the machine's own qubits and
+     capacities (a compiler helper and the program as always) *)
+  let unlimited name =
+    derive && name <> "program" && not (Sysc_expand.is_local_helper name || Sysc_expand.is_walk name) in
   let contract_qubits name =
     match List.find_opt (fun d -> d.System_contracts.name = name) declarations with
-    | Some d -> List.assoc_opt "qubits" d.System_contracts.fields | None -> None in
+    | Some d -> List.assoc_opt "qubits" d.System_contracts.fields
+    | None -> if unlimited name then Some machine.Sysc_machine.qubits else None in
   let budget (u : unit_) = cap_private u.uname @@
     if Sysc_expand.is_round_helper u.uname then
-      Option.map (fun q -> q - helper_n u.uname) (contract_qubits u.uname)
+      (if derive then derived_room else Option.map (fun q -> q - helper_n u.uname) (contract_qubits u.uname))
     else if u.uprogram then
       match eval data_width with
       | Some dw ->
@@ -584,6 +707,19 @@ and compile_shared ~routed ~maintain ~keep_ir ~opts ~listing_checks ~(machine : 
   Hashtbl.reset Sysc_schedule.footprints;
   Hashtbl.reset Sysc_schedule.live_peaks;
   Hashtbl.reset Sysc_schedule.contract_services;
+  Hashtbl.reset Sysc_schedule.printed_services;
+  Hashtbl.reset Sysc_schedule.printed_fallbacks;
+  Hashtbl.reset Sysc_schedule.printed_windows;
+  Hashtbl.reset Sysc_schedule.printed_live_peaks;
+  Hashtbl.reset Sysc_schedule.printed_patch_peaks;
+  Hashtbl.reset Sysc_schedule.contract_footprints;
+  Sysc_schedule.box_env := [];
+  List.iter (fun (u : unit_) ->
+    if not u.uprogram && unlimited u.uname then
+      Hashtbl.replace Sysc_schedule.contract_services u.uname
+        (Array.init Sysc_machine.n_services (fun i ->
+           if i < 6 then (Sysc_machine.capacity machine).(i)
+           else match machine.Sysc_machine.routes with Some x -> x | None -> 0))) aunits;
   List.iter (fun (d : System_contracts.declaration) ->
     let get k = List.assoc_opt k d.System_contracts.fields in
     match get "gates", get "factories", get "decoders", get "classical_data_bandwidth",
@@ -637,6 +773,7 @@ and compile_shared ~routed ~maintain ~keep_ir ~opts ~listing_checks ~(machine : 
         visit target; Some (target, need) in
   (* A round helper compiled alone with the passes an emitted one gets (C2, the optional loop
      passes, P4, C4, P5, P6), on the given scheduling context; its span. *)
+  let helper_last : (unit_ * Sys_ast.prog) option ref = ref None in
   let helper_alone hctx name =
     let u = Sysc_expand.round_helper_named code name in
     let checks = (try Sysc_templates.check_helper code u
@@ -654,7 +791,9 @@ and compile_shared ~routed ~maintain ~keep_ir ~opts ~listing_checks ~(machine : 
         Hashtbl.iter (Hashtbl.replace Sysc_alloc.recursions) saved)
       (fun () -> Sysc_alloc.file ~maintain ~qec_syn:(Lit 0) ~qec_rec:(Lit 0) [ u ]) in
     let u = List.hd placed.Sysc_alloc.aunits in
-    (checks, snd (Sysc_schedule.unit_ hctx ~budget:(budget u) u)) in
+    let body, span = Sysc_schedule.unit_ hctx ~budget:(budget u) u in
+    helper_last := Some (u, body);
+    (checks, span) in
   (* `reserve-maintenance`: the load of one maintained block, from its round helper compiled
      alone on a context of its own, and the data register's at the parameter point *)
   Sysc_schedule.patch_maintenance := None;
@@ -722,6 +861,7 @@ and compile_shared ~routed ~maintain ~keep_ir ~opts ~listing_checks ~(machine : 
         Sysc_lin.Phys.reset Sysc_lin.poly_memo;
         Sysc_lin.Phys.reset Sysc_lin.simp_memo;
         Gexpr.with_physical_fold_cache (fun () ->
+          if derive then Sysc_schedule.box_env := contract_env u.uname;
           let r = Sysc_schedule.unit_ ctx ~budget:(budget u) u in
           keep "K6 (P6 keeps the operations)" (fun () ->
             Sysc_keep.k6 ~recursive:(Hashtbl.mem Sysc_alloc.recursions) u.uname u.ubody (fst r));
@@ -919,13 +1059,39 @@ and compile_shared ~routed ~maintain ~keep_ir ~opts ~listing_checks ~(machine : 
      hand the P2 helper straight to P6, whose unplaced `Def`s refused every background compile
      that called no `surfaceRound` ("an unplaced statement reached scheduling"). *)
   let maintenance_checks = ref 0 in
+  (* `derive-contracts`: a maintenance contract names its round (`round_body`), which the VM
+     measures; so a round helper compiled only for the contract is emitted, with its spec. *)
+  let maintenance_units : (unit_ * (Sys_ast.prog * idx)) list ref = ref [] in
   let maintenance_helper name =
     match List.find_opt (fun (u, _) -> u.uname = name) scheduled with
     | Some (_, (_, sp)) -> sp
     | None ->
-        let checks, span = helper_alone ctx name in
-        maintenance_checks := !maintenance_checks + checks;
-        span in
+        if not derive then begin
+          let checks, span = helper_alone ctx name in
+          maintenance_checks := !maintenance_checks + checks;
+          span
+        end else begin
+          match List.find_opt (fun ((x : unit_), _) -> x.uname = name) !maintenance_units with
+          | Some (_, (_, sp)) -> sp
+          | None ->
+              let formals = (Sysc_expand.round_helper_named code name).uformals in
+              let env = List.map (fun f -> (f, Sysc_box.point 0)) formals
+                        @ List.map (fun (k, v) -> (k, Sysc_box.point v)) (Option.get !point) in
+              Hashtbl.replace round_envs name env;
+              Sysc_schedule.box_env := env;
+              let checks, sp = helper_alone ctx name in
+              maintenance_checks := !maintenance_checks + checks;
+              (match !helper_last with
+               | Some (u, body) when u.uname = name ->
+                   keep "K6 (P6 keeps the operations)" (fun () ->
+                     Sysc_keep.k6 ~recursive:(Hashtbl.mem Sysc_alloc.recursions) u.uname u.ubody body);
+                   maintenance_units := !maintenance_units @ [ ({ u with ubody = Skip }, (body, sp)) ]
+               | _ -> refuse "`derive-contracts`: the round `%s` of a maintenance contract was not scheduled" name);
+              sp
+        end in
+  (* `derive-contracts`: per maintained code, its block size, the load and the measure qubits
+     the VM charges for one block (the base contract's and every phase's), and its data blocks *)
+  let maintenance_loads : (string * int * int array * int * idx option) list ref = ref [] in
   let maintenance = timed "P3 maintenance contract" @@ fun () ->
     if not maintain then [] else
     (* The load of one round of a round helper, from its compiled body: its checks, its
@@ -938,8 +1104,17 @@ and compile_shared ~routed ~maintain ~keep_ir ~opts ~listing_checks ~(machine : 
       (helper_per name, peaks, round) in
     (* The contracts of the blocks of code [c]: `spec <stem>` and one `spec <stem>.<phase>` per
        phase but the base one.  [lead] opens every resource block, [trail] closes the base one. *)
-    let contracts_of (c : Code.block) ~(stem : string) ~(lead : string) ~(trail : string) =
+    let contracts_of ?blocks (c : Code.block) ~(stem : string) ~(lead : string) ~(trail : string) =
       let tag = Sysc_expand.code_tag c in
+      let noted = ref (Array.make 6 0, 0) in
+      let note ~per (d : int array) =
+        noted := (Array.mapi (fun i x -> x + d.(i)) (fst !noted), snd !noted + per) in
+      (* the contract's round, as a call the VM measures *)
+      let round_body helper =
+        if not derive then "" else
+        Printf.sprintf "\n  round_body %s(%s)" helper
+          (String.concat ", " (List.map (fun _ -> "0")
+             (Option.value ~default:[] (Hashtbl.find_opt ctx.Sysc_schedule.formals helper)))) in
       (* The syndrome history a decoder keeps for one maintained block, when the machine
          declares its window: |S| bits per round, S the checks of `spec maintenance` (a phased
          code: its period-1 phase's).  Only `spec maintenance` carries it: the VM refuses the
@@ -952,6 +1127,10 @@ and compile_shared ~routed ~maintain ~keep_ir ~opts ~listing_checks ~(machine : 
               refuse "spec %s: buffer_bits = measure_qubits %d x decoder_window_rounds %d overflows" name per w;
             Printf.sprintf ", buffer_bits: %d bits" (per * w)
         | None -> "" in
+      (* `derive-contracts`: the round's routing, declared when the round body has any (the VM
+         measures the body's and charges the declared value per maintained block) *)
+      let routing (d : int array) =
+        if derive && d.(4) > 0 then Printf.sprintf ", qubit_routing_bandwidth: %d qubits/us" d.(4) else "" in
       let contract name ~per ~peaks ~round =
         (* the decoders the block holds: 1 by default (a model input no checker verifies);
            with `derive-decoders`, the least count that keeps up, and its batch (F44) *)
@@ -961,14 +1140,17 @@ and compile_shared ~routed ~maintain ~keep_ir ~opts ~listing_checks ~(machine : 
           else "" in
         (* the same numbers `reserve-maintenance` reserves *)
         let d = Sysc_schedule.maintenance_services machine ~checks:per ~round peaks in
+        note ~per d;
+        let batch = routing d ^ batch in
         Printf.sprintf "spec %s:\n  resource { %sblock_qubits: %d total, measure_qubits: %d total, \
                         gates: %d total, decoders: %d total, classical_data_bandwidth: %d bits/us, \
                         ancilla_bandwidth: %d qubits/us, round: %d ns%s%s%s }"
           name lead c.Code.n per d.(0) d.(2) d.(3) d.(5) round batch (buffer ~name per) trail in
-      match c.Code.phases with
+      let texts = match c.Code.phases with
       | [] ->
-          let per, peaks, round = load (Sysc_expand.round_helper_name ?code:tag ~port:false None) in
-          [ contract stem ~per ~peaks ~round ]
+          let helper = Sysc_expand.round_helper_name ?code:tag ~port:false None in
+          let per, peaks, round = load helper in
+          [ contract stem ~per ~peaks ~round ^ round_body helper ]
       | phases ->
           (* A phased code (YOKED_COLD_STORAGE_PROPOSAL.md, P3): `spec maintenance` is the first
              period-1 phase, charged every round, so the all-checks helper is never charged.
@@ -984,17 +1166,25 @@ and compile_shared ~routed ~maintain ~keep_ir ~opts ~listing_checks ~(machine : 
                            ph.Code.pname ^ " every " ^ pp ph.Code.period) phases)) in
           let helper (ph : Code.phase) = Sysc_expand.round_helper_name ?code:tag ~port:false (Some ph.Code.pname) in
           let per, peaks, round = load (helper base) in
-          contract stem ~per ~peaks ~round
+          (contract stem ~per ~peaks ~round ^ round_body (helper base))
           :: List.filter_map (fun (ph : Code.phase) ->
                if ph == base then None else
                let per, peaks, r = load (helper ph) in
+               (* a phase's load as its contract states it: the owner's numbers with the one
+                  decoder the phase line prints *)
+               let d = Sysc_schedule.maintenance_services machine ~checks:per ~round:r peaks in
+               d.(2) <- 1;
+               note ~per d;
                Some (Printf.sprintf "spec %s.%s:\n  resource { %smeasure_qubits: %d total, \
                                      gates: %d total, decoders: 1 total, classical_data_bandwidth: %d bits/us, \
                                      ancilla_bandwidth: %d qubits/us, round: %d ns, period: %s ns, \
                                      syndrome_bits: %d total%s }"
                        stem ph.Code.pname lead per (max 1 peaks.(0)) (max (Sysc_machine.rate per r) peaks.(3))
                        (max 1 peaks.(5)) r (pp (fold (Mul (ph.Code.period, Lit round)))) per
-                       (buffer ~name:(stem ^ "." ^ ph.Code.pname) per))) phases in
+                       (routing d ^ buffer ~name:(stem ^ "." ^ ph.Code.pname) per)
+                     ^ round_body (helper ph))) phases in
+      maintenance_loads := !maintenance_loads @ [ (c.Code.name, c.Code.n, fst !noted, snd !noted, blocks) ];
+      texts in
     match families with
     | None -> contracts_of code ~stem:"maintenance" ~lead:"" ~trail:""
     | Some fs ->
@@ -1006,25 +1196,228 @@ and compile_shared ~routed ~maintain ~keep_ir ~opts ~listing_checks ~(machine : 
            every live encoded-ancilla patch is a block of it.  The codes are the data families'
            in order, then the encoded-ancilla code when no data family has it (`blocks: 0`). *)
         let data = Qec_families.data fs in
-        let codes = List.fold_left (fun acc (fm : Qec_families.family) ->
-            if List.exists (fun (c : Code.block) -> c.Code.name = fm.Qec_families.code.Code.name) acc then acc
-            else acc @ [ fm.Qec_families.code ]) [] data in
-        let codes = if List.exists (fun (c : Code.block) -> c.Code.name = code.Code.name) codes then codes
-          else codes @ [ code ] in
+        let codes = maintained_codes () in
         List.concat_map (fun (c : Code.block) ->
           let blocks = List.fold_left (fun sum (fm : Qec_families.family) ->
               if fm.Qec_families.code.Code.name = c.Code.name then fold (Add (sum, fm.Qec_families.count)) else sum)
               (Lit 0) data in
-          contracts_of c ~stem:("maintenance@" ^ c.Code.name)
+          contracts_of ~blocks c ~stem:("maintenance@" ^ c.Code.name)
             ~lead:(Printf.sprintf "blocks: %s total, " (pp blocks))
             ~trail:(if c.Code.name = code.Code.name then ", logical_ancilla: 1 total" else "")) codes in
-  let sblock = List.map (fun (g : Sys_ast.gadget) -> contract g.Sys_ast.gname) gadgets
-    @ [ contract "program" ] @ maintenance
-    @ (match machine.Sysc_machine.factory with Some x -> [ Factory_decl.declaration x ] | None -> [])
-    @ (match machine.Sysc_machine.factory_ccz with
-       | Some x -> [ Factory_decl.declaration_named "factory_ccz" x ] | None -> [])
-    @ (match machine.Sysc_machine.factory_autoccz with
-       | Some x -> [ Factory_decl.declaration_named "factory_autoccz" x ] | None -> []) in
+  (* `derive-contracts`: a round helper compiled only for a maintenance contract is emitted
+     (the contract's `round_body` names it) *)
+  let gadgets = List.map (fun ((u : unit_), (body, span)) ->
+      { Sys_ast.gname = u.uname; gformals = u.uformals; gspan = span; gbody = body; gtotals = totals u })
+      !maintenance_units @ gadgets in
+  (* `derive-contracts` (C1.4-C1.8): one block of literals per gadget a counted call reaches, each
+     value a bound over the instances called at the point, read from the tables P6 filled:
+     the span over the unit's instance box, the printed peaks (callees at their own printed
+     peaks), the busy window, and the borrowed and live qubits.  A maintained patch is charged by
+     the VM to the frame that holds it (the load and the measure qubits of the patch code's
+     maintenance contract, per block), so both are added for the most patch blocks held at once.
+     Nothing here is read by a scheduling decision. *)
+  let derived = if not derive then None else Some (timed "C1 contracts" (fun () ->
+    let bx = Option.get boxes in
+    let cap = Sysc_machine.capacity machine in
+    let fields = [| "gates", "total"; "factories", "total"; "decoders", "total"
+                  ; "classical_data_bandwidth", "bits/us"; "qubit_routing_bandwidth", "qubits/us"
+                  ; "ancilla_bandwidth", "qubits/us" |] in
+    let fallback = ref [] and at_machine = ref [] in
+    let patch_load = if not maintain then None
+      else List.find_opt (fun (c, _, _, _, _) -> c = code.Code.name) !maintenance_loads in
+    let patch_blocks name = match patch_load with
+      | None -> Some 0
+      | Some (_, bn, _, _, _) ->
+          Option.map (fun q -> (q + bn - 1) / bn)
+            (Option.join (Hashtbl.find_opt Sysc_schedule.printed_patch_peaks name)) in
+    let box_text name = String.concat ", " (List.map (fun (k, i) -> k ^ " in " ^ Sysc_box.pretty i)
+        (List.filter (fun (k, _) -> not (List.mem_assoc k bx.Sysc_box.params)) (contract_env name))) in
+    let runtime_of name envs span = match Sysc_box.upper_over envs (fold span) with
+      | Some v -> v
+      | None -> refuse "`derive-contracts`: the span `%s` of `%s` has no literal bound over the instances called at the point (%s)"
+                  (pp (fold span)) name (box_text name) in
+    (* the six printed peaks: P6's, plus the maintenance load of the patches held *)
+    let services name =
+      let printed = Option.value ~default:(Sysc_machine.zero_services ())
+          (Hashtbl.find_opt Sysc_schedule.printed_services name) in
+      let fb = List.filter (fun (i, _) -> i < 6)
+          (Option.value ~default:[] (Hashtbl.find_opt Sysc_schedule.printed_fallbacks name)) in
+      List.iter (fun (i, what) -> fallback := (name, fst fields.(i), what) :: !fallback) fb;
+      let blocks = patch_blocks name in
+      let v = Array.init 6 (fun i ->
+        if List.exists (fun (j, _) -> j = i) fb then cap.(i)
+        else match patch_load, blocks with
+          | None, _ -> printed.(i)
+          | Some (_, _, load, _, _), Some b -> printed.(i) + b * load.(i)
+          | Some (_, _, load, _, _), None ->
+              if load.(i) = 0 then printed.(i)
+              else (fallback := (name, fst fields.(i), "maintained patches of no literal size") :: !fallback; cap.(i))) in
+      (* a gadget contract above the machine is refused, as an authored one is; the program has no
+         service contract: its peaks go to the root pre-check, and the VM decides *)
+      if name <> prog_u.uname then Array.iteri (fun i x -> if x > cap.(i) then
+        refuse "`derive-contracts`: `%s` holds %s %d at once, above the machine's %d" name (fst fields.(i)) x cap.(i)) v;
+      v in
+    (* qubits borrowed from the caller: the quantum bands the unit touches and did not open; a
+       band inside one it opened (itself or through a callee) is private and counted live *)
+    let borrowed env (fps : Sysc_schedule.fp list) : int option =
+      let quantum (x : Sysc_schedule.fp) = x.Sysc_schedule.fspace = "data" || x.Sysc_schedule.fspace = "ancilla" in
+      let opened = List.filter (fun (x : Sysc_schedule.fp) -> quantum x && x.Sysc_schedule.fopen) fps in
+      let within (x : Sysc_schedule.fp) = List.exists (fun (o : Sysc_schedule.fp) ->
+          o.Sysc_schedule.fspace = x.Sysc_schedule.fspace &&
+          (let a = Sysc_lin.span_of x.Sysc_schedule.fbase x.Sysc_schedule.flen
+           and b = Sysc_lin.span_of o.Sysc_schedule.fbase o.Sysc_schedule.flen in
+           a.Sysc_lin.sig_ = b.Sysc_lin.sig_ && (match a.Sysc_lin.len, b.Sysc_lin.len with
+             | Some la, Some lb -> b.Sysc_lin.lo <= a.Sysc_lin.lo && a.Sysc_lin.lo + la <= b.Sysc_lin.lo + lb
+             | _ -> a.Sysc_lin.lo = b.Sysc_lin.lo
+                    && Gexpr.equal_shared (fold x.Sysc_schedule.flen) (fold o.Sysc_schedule.flen)))) opened in
+      List.fold_left (fun acc (x : Sysc_schedule.fp) -> match acc with
+        | Some sum when quantum x && not x.Sysc_schedule.fopen && not (within x) ->
+            Option.map (fun k -> sum + k) (Sysc_box.upper env (fold x.Sysc_schedule.flen))
+        | acc -> acc) (Some 0) fps in
+    let live_and_measure name = match Option.join (Hashtbl.find_opt Sysc_schedule.printed_live_peaks name),
+                                      patch_load, patch_blocks name with
+      | Some l, None, _ -> Some l
+      | Some l, Some (_, _, _, per, _), Some b -> Some (l + b * per)
+      | _ -> None in
+    let gadget_values (u : unit_) (span : idx) : (string * int) list =
+      let name = u.uname in
+      let env = contract_env name and envs = contract_envs name in
+      let runtime = runtime_of name envs span in
+      let sv = services name in
+      let lo, hi = match Hashtbl.find_opt Sysc_schedule.printed_windows name with
+        | Some (lo, (_ :: _ as ends)) when patch_blocks name <> None ->
+            (* at each instance: the latest end of a busy item, within that instance's span *)
+            let hi = List.fold_left (fun acc e1 ->
+              let at e = Sysc_box.upper e1 (fold e) in
+              let latest = List.fold_left (fun acc e -> match acc, at e with
+                | Some a, Some b -> Some (max a b) | _ -> None) (Some 0) ends in
+              let h = match latest, at span with
+                | Some h, Some r -> min h r | Some h, None -> h | None, Some r -> r | None, None -> runtime in
+              max acc (min h runtime)) 0 envs in
+            (min lo hi, hi)
+        | _ -> (0, runtime) in
+      let generic = match live_and_measure name,
+                          Option.bind (Option.join (Hashtbl.find_opt Sysc_schedule.contract_footprints name)) (borrowed env) with
+        | Some a, Some b -> Some (a + b) | _ -> None in
+      let helper =
+        if Sysc_expand.is_walk name then None
+        else if Sysc_expand.is_round_helper name then Some (helper_n name + helper_per name)
+        else if Sysc_expand.is_derived_helper name then
+          Some (helper_n name + 1 + Option.value ~default:0 (Hashtbl.find_opt Sysc_expand.fan_widths name))
+        else None in
+      let qubits = match generic, helper with
+        | Some a, Some b -> min a b
+        | Some a, None | None, Some a -> a
+        | None, None -> at_machine := name :: !at_machine; machine.Sysc_machine.qubits in
+      [ "qubits", qubits; "runtime", runtime; "window_lo", lo; "window_hi", hi ]
+      @ Array.to_list (Array.mapi (fun i x -> (fst fields.(i), x)) sv) in
+    let reached name = Sysc_box.reached bx name || Hashtbl.mem round_envs name in
+    let emitted = List.filter (fun ((u : unit_), _) -> not u.uprogram)
+        (!maintenance_units @ scheduled) in
+    let c_gadgets = List.filter_map (fun ((u : unit_), (_, span)) ->
+        if reached u.uname then Some (u.uname, gadget_values u span) else None) emitted in
+    let c_unreached = List.filter_map (fun ((u : unit_), _) ->
+        if reached u.uname then None else Some u.uname) emitted in
+    (* the program: the data register, its blocks' measure qubits, the live ancillas on top *)
+    let at e = Sysc_box.upper bx.Sysc_box.params (fold e) in
+    let pname = prog_u.uname in
+    let prog_span = match List.find_opt (fun ((u : unit_), _) -> u.uprogram) scheduled with
+      | Some (_, (_, sp)) -> sp | None -> Lit 0 in
+    let prog_runtime = runtime_of "program" [ bx.Sysc_box.params ] prog_span in
+    let data = at data_width in
+    let block_counts = List.map (fun (c, bn, load, per, blocks) ->
+        (c, load, per, match blocks with
+          | Some b -> at b
+          | None -> Option.map (fun d -> (d + bn - 1) / bn) data)) !maintenance_loads in
+    let maintained = List.fold_left (fun acc (_, _, per, blocks) -> match acc, blocks with
+      | Some a, Some b -> Some (a + b * per) | _ -> None) (Some 0) block_counts in
+    let prog_qubits = match data, maintained, live_and_measure pname with
+      | Some d, Some m, Some l -> d + m + l
+      | _ -> at_machine := "program" :: !at_machine; machine.Sysc_machine.qubits in
+    let c_program = [ "qubits", prog_qubits; "runtime", prog_runtime ] in
+    (* the root pre-check (report only; the VM decides): the program's printed peaks plus the
+       background maintenance of its data blocks against the machine *)
+    let psv = services pname in
+    let c_root = Array.to_list (Array.mapi (fun i x ->
+        let background = List.fold_left (fun acc (_, (load : int array), _, blocks) -> match acc, blocks with
+          | Some a, Some b -> Some (a + b * load.(i)) | _ -> None) (Some 0) block_counts in
+        (fst fields.(i), (match background with Some b -> x + b | None -> -1), cap.(i))) psv) in
+    (* a budget is a requirement on what was derived; it was not read before this line *)
+    List.iter (fun (name, field, limit) ->
+      let vs = if name = "program" then c_program else match List.assoc_opt name c_gadgets with
+        | Some vs -> vs
+        | None -> refuse "budget: `%s` has no derived contract (no gadget of that name is reached)" name in
+      match List.assoc_opt field vs with
+      | Some v when v > limit ->
+          refuse "budget: the derived %s %d of `%s` is above the budget %d" field v name limit
+      | Some _ -> ()
+      | None -> refuse "budget: `%s` has no derived field `%s`" name field) budgets;
+    (* `--maintenance explicit`: the round call the listing's idle rounds are, by which the VM
+       checks that the program holds rounds on its data register; a program compiled explicit
+       that calls no round on the data register declares `none` *)
+    let explicit_round () =
+      if not !Sysc_expand.explicit_maintenance then "none" else
+      match List.find_opt reached (List.concat_map maintenance_rounds (maintained_codes ())) with
+      | Some helper ->
+          Printf.sprintf "explicit %s(%s)" helper
+            (String.concat ", " (List.map (fun _ -> "0")
+               (Option.value ~default:[] (Hashtbl.find_opt ctx.Sysc_schedule.formals helper))))
+      | None -> "none" in
+    (* the fields of the printed maintenance contracts that no body verifies: the VM requires
+       each restated in `spec inputs.<contract>` of the machine file *)
+    let required_inputs =
+      if not maintain then [] else begin
+        let parsed = List.filter_map (fun text ->
+          match String.split_on_char '\n' text with
+          | head :: body :: _ when String.length head > 6 && String.sub head 0 5 = "spec " ->
+              let name = String.sub head 5 (String.length head - 6) in
+              let body = String.trim body in
+              let inner = String.sub body 11 (String.length body - 13) in
+              let fields = List.filter_map (fun f -> match String.index_opt f ':' with
+                | Some i -> Some (String.trim (String.sub f 0 i), String.trim f) | None -> None)
+                (String.split_on_char ',' inner) in
+              Some (name, fields)
+          | _ -> None) maintenance in
+        let per_code = List.length (List.filter (fun (name, _) ->
+            String.length name > 12 && String.sub name 0 12 = "maintenance@" && not (String.contains name '.')) parsed) in
+        List.filter_map (fun (name, fields) ->
+          let input k = k = "logical_ancilla" || k = "period"
+                        || (k = "decoders" && not (List.mem_assoc "decode_batch_rounds" fields))
+                        || (k = "blocks" && per_code > 1) in
+          match List.filter (fun (k, _) -> input k) fields with
+          | [] -> None
+          | l -> Some (Printf.sprintf "spec inputs.%s:\n  resource { %s }" name (String.concat ", " (List.map snd l)))) parsed
+      end in
+    let text (name, vs) =
+      let v k = List.assoc k vs in
+      Printf.sprintf "spec %s:\n  resource { qubits: %d total, runtime: %d ns, %s%s }" name (v "qubits") (v "runtime")
+        (Printf.sprintf "service_window: %d .. %d ns, " (v "window_lo") (v "window_hi"))
+        (String.concat ", " (Array.to_list (Array.map (fun (k, unit_name) ->
+           Printf.sprintf "%s: %d %s" k (v k) unit_name) fields))) in
+    let layout =
+      { Sys_ast.machine_input = machine_block machine @ machine_specs machine @ machine_inputs
+      (* the maintenance mode, declared: `background` comes with the maintenance contracts;
+         with `explicit` or `none` the VM demands no contract and verifies that it charges none *)
+      ; before = [ "maintenance " ^ (if maintain then "background" else explicit_round ()) ]
+                 @ (if maintain then maintenance else [])
+      ; gadget_spec = List.map (fun (name, vs) -> (name, text (name, vs))) c_gadgets
+      ; program_spec = [ Printf.sprintf "spec program:\n  resource { qubits: %d total, runtime: %d ns }"
+                           prog_qubits prog_runtime ] } in
+    (layout,
+     { c_gadgets; c_program; c_unreached
+     ; c_fallback = List.sort_uniq compare !fallback
+     ; c_at_machine = List.sort_uniq compare !at_machine
+     ; c_round_room = derived_room
+     ; c_required_inputs = required_inputs
+     ; c_budgets = List.length budgets
+     ; c_root }))) in
+  let sblock = match derived with
+    | Some (l, _) ->
+        maintenance @ List.map snd l.Sys_ast.gadget_spec @ l.Sys_ast.program_spec @ machine_specs machine
+        @ machine_inputs
+    | None ->
+        List.map (fun (g : Sys_ast.gadget) -> contract g.Sys_ast.gname) gadgets
+        @ [ contract "program" ] @ maintenance @ machine_specs machine in
   let file =
     { Sys_ast.mhdr = []; mblock = machine_block machine; sblock
     ; params = f.Qec_ast.params; witness = f.Qec_ast.witness
@@ -1131,4 +1524,27 @@ and compile_shared ~routed ~maintain ~keep_ir ~opts ~listing_checks ~(machine : 
     @ [ Printf.sprintf "C4 group bounds: %s" (if bounds = [] then "every group element is provably in bounds"
                                               else string_of_int (List.length bounds) ^ " element(s) not proved") ]
     @ List.map (fun m -> "unproved: " ^ m) bounds in
-  { file; dumps = d2 @ d4 @ d5; report; vsc; checked }
+  (* `derive-contracts`: what was derived and every value that is a fallback, not a bound *)
+  let report = report @ (match derived with
+    | None -> []
+    | Some (_, c) ->
+        let names l = if l = [] then "none" else String.concat ", " l in
+        [ Printf.sprintf "C1 contracts: %d gadgets with a derived spec; unreached (no spec): %s"
+            (List.length c.c_gadgets) (names c.c_unreached)
+        ; Printf.sprintf "C1 capacity_fallback: %s"
+            (names (List.map (fun (u, sv, what) -> Printf.sprintf "%s %s (%s)" u sv what) c.c_fallback))
+        ; Printf.sprintf "C1 qubits_at_machine: %s" (names c.c_at_machine)
+        ; Printf.sprintf "C1 round room: %s"
+            (match c.c_round_room with
+             | Some r -> Printf.sprintf "a round holds at most %d check ancillas at once (the machine's qubits beside the data register%s at the point)"
+                           r (if maintain then " and its blocks' measure qubits" else "")
+             | None -> "not bounded (the data register does not evaluate at the point)")
+        ; Printf.sprintf "C1 machine-file inputs the VM requires (fields of the maintenance contracts that no body verifies): %s"
+            (names (List.map (fun b -> String.concat " " (List.map String.trim (String.split_on_char '\n' b))) c.c_required_inputs))
+        ; Printf.sprintf "C1 budgets: %d checked against the derived contracts (after scheduling)" c.c_budgets
+        ; Printf.sprintf "C1 root pre-check (report only, the VM decides): %s"
+            (names (List.map (fun (sv, x, cp) ->
+               if x < 0 then sv ^ " not evaluated"
+               else Printf.sprintf "%s %d/%d%s" sv x cp (if x > cp then " ABOVE" else "")) c.c_root)) ]) in
+  { file; dumps = d2 @ d4 @ d5; report; vsc; checked
+  ; layout = Option.map fst derived; contracts = Option.map snd derived }

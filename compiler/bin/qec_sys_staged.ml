@@ -3,7 +3,15 @@
    qec_sys_staged input.qec --machine M --system-spec K -o out.sysprog [--dump DIR] [--opt a,b]
 
    The machine and the system specification are required inputs.  `--dump DIR`
-   writes each intermediate program (VPC, VSC, ASC) for inspection. *)
+   writes each intermediate program (VPC, VSC, ASC) for inspection.
+
+   With `--opt derive-contracts` every printed contract is derived at the parameter point
+   (`--point`, required) and the schedule depends on the machine file, the point and the
+   options only: `--system-spec` is refused; the machine file must be in canonical form
+   (`--canonical-machine` prints that form of `--machine M` and exits); `--budgets FILE`
+   gives requirements, one `<gadget or program> <field> <value>` per line, each checked
+   against the derived contract after scheduling (derived above budget: refused) and read by
+   nothing before; `--report FILE` writes what was derived as JSON. *)
 
 open Formalrv_compile
 
@@ -15,10 +23,40 @@ let () =
         | f :: v :: _ when f = flag -> Some v
         | _ :: rest -> go rest
         | [] -> None in go args in
+    (* --canonical-machine: the canonical text of the machine input, and nothing else *)
+    if List.mem "--canonical-machine" args then begin
+      (match get "--machine" with
+       | Some m -> let text = Artifact_io.read_file m in
+           print_string (Sysc.canonical_machine ~inputs:(Sysc.machine_inputs text) (Sysc_machine.of_text text))
+       | None -> failwith "--machine is required");
+      exit 0
+    end;
     let source = match List.filter (fun a -> Filename.check_suffix a ".qec") args with
       | [ s ] -> s | _ -> failwith "usage: qec_sys_staged input.qec --machine M --system-spec K -o out.sysprog [--dump DIR]" in
     let machine_path = match get "--machine" with Some m -> m | None -> failwith "--machine is required" in
-    let spec_path = match get "--system-spec" with Some s -> s | None -> failwith "--system-spec is required" in
+    (* --opt a,b: optional passes, each off by default *)
+    let opts = match get "--opt" with
+      | None -> [] | Some s -> List.filter (( <> ) "") (String.split_on_char ',' s) in
+    let derive = List.mem "derive-contracts" opts in
+    let spec_path =
+      if not derive then
+        (match get "--system-spec" with Some s -> Some s | None -> failwith "--system-spec is required")
+      else if get "--system-spec" <> None then
+        failwith "`derive-contracts` derives every printed contract and schedules from the machine, the point and the options only: --system-spec is not an input (requirements on the derived contracts: --budgets)"
+      else None in
+    if get "--budgets" <> None && not derive then failwith "--budgets needs --opt derive-contracts";
+    if derive && get "--limits" <> None then
+      failwith "`derive-contracts`: there is no --limits; a requirement on a derived contract is a line of --budgets";
+    let budgets = match get "--budgets" with
+      | None -> []
+      | Some path ->
+          List.filter_map (fun line ->
+            match List.filter (( <> ) "") (String.split_on_char ' ' (String.trim line)) with
+            | [] -> None
+            | [ name; field; value ] when int_of_string_opt value <> None -> Some (name, field, int_of_string value)
+            | _ -> failwith ("--budgets: a line is `<gadget or program> <field> <value>`, not: " ^ String.trim line))
+            (String.split_on_char (Char.chr 10)
+               (String.concat "" (String.split_on_char (Char.chr 13) (Artifact_io.read_file path)))) in
     let target = match get "-o" with Some t -> t | None -> failwith "-o is required" in
     if not (Filename.check_suffix target ".sysprog") then failwith "output must be .sysprog";
     Canon_emit.enable ();
@@ -32,7 +70,14 @@ let () =
     let input = Qec_text_input.parse text in
     let machine_text = Artifact_io.read_file machine_path in
     let machine = Sysc_machine.of_text machine_text in
-    let spec_text = Artifact_io.read_file spec_path in
+    let spec_text = match spec_path with Some path -> Artifact_io.read_file path | None -> "" in
+    (* `derive-contracts`: the listing's machine member is the machine input byte for byte *)
+    let lf text = String.concat "" (String.split_on_char (Char.chr 13) text) in
+    let machine_inputs = Sysc.machine_inputs machine_text in
+    if derive && lf machine_text <> Sysc.canonical_machine ~inputs:machine_inputs machine then begin
+      Printf.eprintf "staged compilation refused: `derive-contracts` prints the machine input itself, which must be in canonical form; the canonical text of %s is:%s%s" machine_path (String.make 1 (Char.chr 10)) (Sysc.canonical_machine ~inputs:machine_inputs machine);
+      exit 1
+    end;
     (* background: the VM's maintenance service; explicit: rounds on idle blocks during each
        extraction, for machines without that service (R2's rule); none: no maintenance *)
     let maintain = match get "--maintenance" with
@@ -40,9 +85,6 @@ let () =
       | Some "explicit" -> Sysc_expand.explicit_maintenance := true; false
       | Some m -> failwith ("--maintenance must be background, explicit or none, not " ^ m) in
     let keep_ir = get "--dump" <> None || get "--lean-syscalls" <> None in
-    (* --opt a,b: optional passes, each off by default *)
-    let opts = match get "--opt" with
-      | None -> [] | Some s -> List.filter (( <> ) "") (String.split_on_char ',' s) in
     (* --point FILE: a parameter point (`name=value` lines, the VM's execution inputs); the
        checks that only a point decides (the data register against the machine's qubits) are
        decided there *)
@@ -52,7 +94,8 @@ let () =
            | [ k; v ] -> Option.map (fun n -> (String.trim k, n)) (int_of_string_opt (String.trim v))
            | _ -> None) (String.split_on_char (Char.chr 10) (Artifact_io.read_file path)))
      | None -> ());
-    let out = Sysc.compile ~maintain ~keep_ir ~opts ~machine ~spec_text input in
+    let out = Sysc.compile ~maintain ~keep_ir ~opts ~budgets
+        ~machine_inputs:(if derive then machine_inputs else []) ~machine ~spec_text input in
     (match get "--dump" with
      | Some dir ->
          (try Unix.mkdir dir 0o755 with Unix.Unix_error (Unix.EEXIST, _, _) -> ());
@@ -61,11 +104,44 @@ let () =
              (String.map (fun c -> if c = ' ' || c = '(' || c = ')' then '_' else c) d.Sysc.stage)) in
            let oc = open_out_bin path in output_string oc (Lazy.force d.Sysc.text); close_out oc) out.Sysc.dumps
      | None -> ());
-    let text = Sysc.timed "P7 render" (fun () -> Sys_ast.render out.Sysc.file) in
+    let text = Sysc.timed "P7 render" (fun () -> Sys_ast.render ?layout:out.Sysc.layout out.Sysc.file) in
     (* keeps the target's form: a stage folder is rewritten as a folder, a file stays a file *)
     Artifact_io.write_file target text;
     List.iter (fun l -> Printf.printf "%s
 " l) out.Sysc.report;
+    (* --report FILE (`derive-contracts`): the inputs, the listing and every derived value *)
+    (match get "--report", out.Sysc.contracts with
+     | Some path, Some c ->
+         let md5 x = Digest.to_hex (Digest.string x) in
+         let q x = "\"" ^ x ^ "\"" in
+         let obj kvs = "{" ^ String.concat ", " (List.map (fun (k, v) -> q k ^ ": " ^ v) kvs) ^ "}" in
+         let arr l = "[" ^ String.concat ", " l ^ "]" in
+         let ints kvs = obj (List.map (fun (k, v) -> (k, string_of_int v)) kvs) in
+         let file_md5 = function Some p -> q (md5 (Artifact_io.read_file p)) | None -> "null" in
+         let nl = String.make 1 (Char.chr 10) in
+         let doc = obj
+           [ "options", arr (List.map q opts)
+           ; "maintenance", q (Option.value ~default:"background" (get "--maintenance"))
+           ; "qec_md5", q (md5 (Artifact_io.read_file source))
+           ; "machine_md5", q (md5 machine_text)
+           ; "point_md5", file_md5 (get "--point")
+           ; "budgets_md5", file_md5 (get "--budgets")
+           ; "budgets_checked", string_of_int c.Sysc.c_budgets
+           ; "listing_md5", q (md5 text)
+           ; "program", ints c.Sysc.c_program
+           ; "unreached", arr (List.map q c.Sysc.c_unreached)
+           ; "capacity_fallback", arr (List.map (fun (u, sv, what) ->
+               obj [ "unit", q u; "service", q sv; "operation", q what ]) c.Sysc.c_fallback)
+           ; "qubits_at_machine", arr (List.map q c.Sysc.c_at_machine)
+           ; "required_machine_inputs", arr (List.map (fun b ->
+               q (String.concat " " (List.map String.trim (String.split_on_char (Char.chr 10) b)))) c.Sysc.c_required_inputs)
+           ; "round_room", (match c.Sysc.c_round_room with Some r -> string_of_int r | None -> "null")
+           ; "root_precheck", obj (List.map (fun (sv, x, cap) ->
+               (sv, obj [ "program_plus_maintenance", string_of_int x; "capacity", string_of_int cap ])) c.Sysc.c_root)
+           ; "contracts", "{" ^ nl ^ String.concat ("," ^ nl) (List.map (fun (g, vs) ->
+               "  " ^ q g ^ ": " ^ ints vs) c.Sysc.c_gadgets) ^ nl ^ "}" ] in
+         let oc = open_out_bin path in output_string oc (doc ^ nl); close_out oc
+     | _ -> ());
     (match get "--lean-syscalls" with
      | Some path ->
          let doc = Printf.sprintf "Translation validation of the system calls of `%s` (generated by qec_sys_staged)."

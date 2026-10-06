@@ -741,6 +741,24 @@ type sys_file =
   ; body : prog
   ; ftotals : totals }
 
+(* Where each declaration block of a listing with DERIVED contracts is printed (the staged
+   compiler's `derive-contracts`).  With a layout, `mblock` and `sblock` are not printed where
+   they stand by default; the same blocks are printed in this order instead:
+
+     machine input (the machine line and the machine's own specs)   first, before the census line
+     census `resource` line, `params`, tables, `witness`             as always
+     `before`                                                         specs that belong to no gadget
+     per gadget: its spec (when it has one), then the gadget          a spec stands beside its body
+     `program_spec`, then `program[`
+
+   so that a stage folder holds one member for the machine input and `<g>.spec` beside `<g>`.
+   Readers find every block by its keyword, in any order. *)
+type spec_layout =
+  { machine_input : string list
+  ; before : string list
+  ; gadget_spec : (string * string) list
+  ; program_spec : string list }
+
 (* ── §4.  Printing. ──────────────────────────────────────────────────────── *)
 
 let indent n = String.make (2 * n) ' '
@@ -1222,21 +1240,23 @@ let with_render_cache run =
     with_fold_cache (fun () -> with_physical_fold_cache (fun () ->
       run ())))
 
-let render_with_current_cache ?entrypoint ?(relative_gadgets=[]) (f : sys_file) : string =
+let render_with_current_cache ?entrypoint ?(relative_gadgets=[]) ?layout (f : sys_file) : string =
   let b = Buffer.create 65536 in
   let add s = Buffer.add_string b s; Buffer.add_char b '\n' in
+  (* a layout: the machine input before everything else *)
+  (match layout with Some l -> List.iter add l.machine_input | None -> ());
   (* the machine header FIRST - `isBodyLine` skips `#` lines, so it sits OUTSIDE the
      round-trip text comparison and INSIDE every check that reads a machine parameter *)
   List.iter add f.mhdr;
   add (counts_pretty (count_file f));
   (* after `resource`, before `params` -- the position primer.sysprog already uses *)
-  List.iter add f.mblock;
+  if layout = None then List.iter add f.mblock;
   (* ★ THE MACHINE, THEN THE CLAIM.  `ParallelExtraction_d3.sysprog` (hand-written)
      happens to carry the two the other way round; `QParamSpecSys.Check` finds each by
      `parseBlockKV "machine"` / `parseBlockKV "spec"`, which scans for the line and does
      not care about order, so this fixes ONE order for everything the compiler emits:
      what the hardware IS, then what the listing CLAIMS of it. *)
-  List.iter add f.sblock;
+  if layout = None then List.iter add f.sblock;
   (* [!!!] **THE LISTING DECLARES EVERY NAME IT USES, NOT JUST THE ONES THE SOURCE
      DECLARED.**  `f.params` is the `.qppm`'s own `params` line, carried down
      verbatim — and it is INCOMPLETE.  `dim`, the program's data width, appears 976
@@ -1395,11 +1415,21 @@ let render_with_current_cache ?entrypoint ?(relative_gadgets=[]) (f : sys_file) 
   if f.witness <> [] then
     add ("witness "
          ^ String.concat ", " (List.map (fun (k, v) -> Printf.sprintf "%s=%d" k v) f.witness));
+  (* a layout: the specs of no gadget, each its own block *)
+  (match layout with
+   | Some l -> List.iter (fun spec -> add ""; add spec) l.before
+   | None -> ());
   List.iter
     (* Similar clocks from earlier gadgets otherwise remain in physical-key
        caches and create long collision chains. Each definition owns its cache;
        the exact normalization and printed expressions are unchanged. *)
     (fun (g : gadget) -> with_render_cache(fun () -> Compile_profile.stage ("SysProg render " ^ g.gname) (fun () ->
+      (* a layout: the gadget's spec stands just before it, as its own block *)
+      (match layout with
+       | Some l -> (match List.assoc_opt g.gname l.gadget_spec with
+           | Some spec -> add ""; add spec
+           | None -> ())
+       | None -> ());
       add "";
       (* ★ THE `.prog` SHAPE: `gadget NAME[bounds](formals):`.  The bracket comes
          BEFORE the formals, as `Grover.prog` writes
@@ -1415,6 +1445,9 @@ let render_with_current_cache ?entrypoint ?(relative_gadgets=[]) (f : sys_file) 
       if Sys.getenv_opt "FORMALRV_PROFILE"=Some "1" then
         Printf.eprintf "SysProg bytes through %s: %d\n%!" g.gname (Buffer.length b))))
     f.gadgets;
+  (match layout with
+   | Some l -> List.iter (fun spec -> add ""; add spec) l.program_spec
+   | None -> ());
   add "";
   (match entrypoint with
    | Some false ->
@@ -1427,8 +1460,8 @@ let render_with_current_cache ?entrypoint ?(relative_gadgets=[]) (f : sys_file) 
     List.iter add (prog_lines 1 f.body)));
   Artifact_io.without_comments (Buffer.contents b)
 
-let render ?entrypoint ?(relative_gadgets=[]) f =
-  with_render_cache(fun () -> render_with_current_cache ?entrypoint ~relative_gadgets f)
+let render ?entrypoint ?(relative_gadgets=[]) ?layout f =
+  with_render_cache(fun () -> render_with_current_cache ?entrypoint ~relative_gadgets ?layout f)
 
 (* ── §6.  ★★ PHYSICAL-ANCILLA BASE SHIFTING — R1's `#ab` MACHINERY, ONE LAYER
    DOWN.

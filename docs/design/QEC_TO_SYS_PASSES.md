@@ -453,6 +453,30 @@ they touch only the invented band and the outcome records. The cat size is cappe
   exemption and the Lean syscall judgement; under `--maintenance none` or `explicit` the
   logical-ancilla rounds keep their routes (no `patch` tag is printed there).
 
+**`derive-contracts` (P3, P6, printing; formalrv-39, applied 2026-10-05).** The user rule of
+2026-10-05: proven specs are printed per gadget, tight, with no placeholder contract.
+- *What it prints.* For every gadget a call reaches at the parameter point, one block of literals
+  immediately before the gadget: `qubits`, `runtime`, `service_window: lo .. hi ns` and the six
+  service peaks, each a bound over the called instances derived from P6's own tables
+  (`Sysc_box`). `spec program` gets `qubits` and `runtime`. A gadget no call reaches gets no spec.
+  The machine file's canonical text is printed first.
+- *Rule.* Under the option the schedule depends on the machine file, `--point` and the options
+  only: `--system-spec` and `--limits` are refused, `actual-services` is implied, and `--budgets
+  FILE` is checked after derivation and read by nothing before.
+- *Maintenance.* One declaration line (`maintenance background`, `explicit <round call>` or
+  `none`). In background mode `spec maintenance` carries the round body, the loads of
+  `Sysc_schedule.maintenance_services` (routing included when the round routes:
+  `maintenance_routing`), and `decoders: k total, decode_batch_rounds: r total` (`derive-decoders`
+  is implied, F44).
+- *Not tight, declared.* `qubits` of a recursion that calls itself while holding ancillas is the
+  machine's value; `runtime` and the window end are interval bounds past 64 trips of an argument
+  loop, 1,024 instances, a recursion, or `%` and `/` of intervals.
+- *Gates.* Option off is byte-identical on the corpus in both maintenance modes (owner's run) and on
+  330 of 330 cases in five configurations (author's run). Option on was gated by the author with a
+  prototype VM in strict mode (every printed field at least the measured one; every tight field
+  minus one refused). That VM is not installed, so no printed contract is VM-checked by an
+  installed tool yet, and the Lean reader does not parse the new blocks.
+
 **`fan-ladders` (P2, 2026-10-05).** A merge factor with a symbolic logical index calls the
 representative helper; with this option the helper is `fanLadder<K>[LogicalAncilla](sel, cq, dbase,
 cw)` instead of `logicalLadder<K>`. Arm j still measures nothing and writes no record: it is
