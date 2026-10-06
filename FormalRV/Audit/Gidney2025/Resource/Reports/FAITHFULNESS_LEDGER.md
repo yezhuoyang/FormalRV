@@ -171,3 +171,36 @@ location counts for the noise bound.
   gap in the authored program, recorded here and not filled with a guessed spec.
 - **The VM's multi-code idle check (`QEC_TO_SYS_PASSES.md` §7).** A dropped idle round of a cold
   family is now refused by the listing checker L2. The control is `scripts/sysc_idle_fault_control.sh`.
+
+### Findings added 2026-10-05 (cold-storage listing)
+
+- **G-cold is closed on the language side.** The program now compiles with the paper's cold storage:
+  layout Hot1 surface d=25 / Cold `YokedSurface2D_d11_w16` [[30976,194,44]] / Hot2 surface d=25, with
+  cold-to-hot streaming (`stream-z`). Every staged checker accepts the listing on `paper.machine`. C6
+  trips still lists 114 overlapping-trip orders as not yet proved (hot cell against cold block); none is
+  refused.
+- **Cold storage density (F, not a gap).** The compiler-derived contracts charge one yoked block
+  30,976 data + 30,720 inner-check + 62 outer-check qubits = 61,758. Seven blocks hold the 1,280 exponent
+  qubits: 432,306 qubits, about **338 per cold logical qubit**, against the paper's 430. A one-block VM
+  test validates the same per-block peak (61,759).
+- **A-hot (ours): the compiled program does not fit one million qubits.** On cuts of the cold listing
+  the VM refuses the paper machine: `CAPACITY_NOT_ADMITTED`, peak qubits 1,081,145 > 1,000,000.
+  - The data register is 536,207 and passes. The excess is the maintenance measurement qubits of our
+    511 hot surface blocks: 511 × (625 + 624) = 638,239.
+  - The program keeps 511 hot blocks because every register has its own disjoint range (`top = 1791`).
+    The paper reports under 1,600 logical qubits including idle hot patches, which leaves at most about
+    320 hot patches beside the 1,280 cold qubits. That 320 is our reading of l.1151 and l.1163, not a
+    figure the paper prints.
+  - Estimate for the paper's layout, labelled as an estimate and not compiled: 320 × 1,249 + 432,306 =
+    about 832,000 qubits before factories and workspace, which is within one million.
+  - Owner decision 2026-10-05: recorded as ours; no program change now.
+- **The compiler's qubit check is weaker than the VM's (F42 class).** C6 qubits compares the data register
+  plus live ancillas with the machine and accepted. It does not add the background-maintenance
+  measurement qubits under a multi-family layout, which the VM does add.
+- **Runtime: first static attribution** is in [RUNTIME_ATTRIBUTION.md](RUNTIME_ATTRIBUTION.md).
+  - One loop-1 iteration is declared at 0.937 s, against about 9.3 ms in the paper's budget.
+  - 87–90% of it is the lookup's serial fan-out (ours).
+  - The owner approved porting the existing `fuse-fanout` pass into the verified chain to remove it.
+- **The VM cannot yet walk the full cold listing.** It re-walks each of the 21,640 primes, because the
+  per-prime table values are not linear in the prime index. The owner approved a design, to be shown
+  first, for treating such a table value as an abstract bounded argument.
