@@ -880,6 +880,10 @@ let check_fan_callers (u : unit_) : unit =
       | Some g when Hashtbl.mem fans g -> Some g | _ -> None) (expr_vars e) in
     let unnamed where e = match named e with
       | [] -> () | g :: _ -> mismatch "%s: the fan workspace %s is named in %s" what g where in
+    (* the place is printed only for a refusal: printing every operation of a unit for each of
+       its indices took 50 minutes on a large program (F56) *)
+    let unnamed_at (where : unit -> string) e = match named e with
+      | [] -> () | g :: _ -> mismatch "%s: the fan workspace %s is named in %s" what g (where ()) in
     let defined : (string, idx) Hashtbl.t = Hashtbl.create 8 in
     let rec go (p : prog) = match p with
       | Skip | IDef _ -> ()
@@ -890,7 +894,7 @@ let check_fan_callers (u : unit_) : unit =
             | QG (g, _) when Hashtbl.mem fans g ->
                 mismatch "%s: an operation on the fan workspace %s: %s" what g (op_pretty o)
             | _ -> ()) (op_qubits o);
-          ignore (Sysc_opt.map_idx_prog (fun e -> unnamed ("`" ^ op_pretty o ^ "`") e; e) p)
+          ignore (Sysc_opt.map_idx_prog (fun e -> unnamed_at (fun () -> "`" ^ op_pretty o ^ "`") e; e) p)
       | For (_, lo, hi, b) -> unnamed "a loop bound" lo; unnamed "a loop bound" hi; scoped b
       | Guard (bs, b) -> ignore (Sysc_opt.map_idx_prog (fun e -> unnamed "a guard" e; e) (Guard (bs, Skip))); scoped b
       | Cases (sel, arms) -> unnamed "a selector" sel; List.iter (fun (_, b) -> scoped b) arms
