@@ -58,7 +58,7 @@ PAPERS = {
         "machine": "FormalRV/Audit/Gidney2025/Resource/Inputs/Paper/paper.machine",
         "spec": "FormalRV/Audit/Gidney2025/Resource/Inputs/Paper/gadgets.sysspec",
         "maintenance": "background",
-        "opts": "pack-calls,unroll-small,pipeline-loops,peel-first,presence-split,dyadic-clocks,min-arms,fan-ladders,derive-decoders,reserve-maintenance",  # reserve-maintenance (F42, F57): the Gidney2025 owner's user decision 2026-10-06; S3 passes, min-arms (F41), fan-ladders: user decisions 2026-10-05; derive-decoders (F44): 2026-10-06, window 10
+        "opts": "pack-calls,unroll-small,pipeline-loops,peel-first,presence-split,dyadic-clocks,min-arms,fan-ladders,derive-decoders,reserve-maintenance,local-rounds",  # local-rounds: the Gidney2025 owner's user decision 2026-10-06 (Python VM exemption and Lean judgement open); reserve-maintenance (F42, F57): the Gidney2025 owner's user decision 2026-10-06; S3 passes, min-arms (F41), fan-ladders: user decisions 2026-10-05; derive-decoders (F44): 2026-10-06, window 10
     },
     "CainXu2026": {
         "qec": "FormalRV/Audit/CainXu2026/CainXu2026.qec",
