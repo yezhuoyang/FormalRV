@@ -1183,14 +1183,19 @@ and c6_trips_in ~pre ~(dur : S.op -> int) (rep : c6_trips_report) (name : string
           | _ -> `Any in
         let fdiv a b = if a >= 0 then a / b else - ((- a + b - 1) / b) in
         let lo_lit = match fold lo with Lit l -> Some l | _ -> None in
-        (* some trip index w >= lo with A < D w < B (no upper bound: a superset of the trips) *)
-        let some_index dd a b =
+        (* some trip index w with A < D w < B, lo <= w, and w <= hi - 1 - d when the loop's bound
+           is a literal (the earlier trip of a pair at distance d; without a literal bound, no
+           upper limit: a superset of the trips) *)
+        let hi_lit = match fold hi with Lit h -> Some h | _ -> None in
+        let some_index ?(d = 1) dd a b =
+          let below w = match hi_lit with Some h -> w <= h - 1 - d | None -> true in
           if dd = 0 then a < 0 && 0 < b
           else match lo_lit with
             | None -> true
             | Some l ->
-                if dd > 0 then let w = max l (fdiv a dd + 1) in dd * w < b
-                else let c = - dd in let w = max l (fdiv (- b) c + 1) in - c * w > a in
+                (* the least w >= l inside the open interval, when there is one *)
+                if dd > 0 then let w = max l (fdiv a dd + 1) in dd * w < b && below w
+                else let c = - dd in let w = max l (fdiv (- b) c + 1) in - c * w > a && below w in
         let memo = Hashtbl.create 64 in
         let hi_form = exact_of hi in
         let proved_form f = match Hashtbl.find_opt memo (!Sysc_lin.facts_gen, f) with
@@ -1282,7 +1287,7 @@ and c6_trips_in ~pre ~(dur : S.op -> int) (rep : c6_trips_report) (name : string
                             else let c = - cy in (fdiv (ay - bx) c + 1, fdiv (by - ax - 1) c) in
                           max 1 lo_d <= min hi_d dmax
                         else
-                          let rec go d = d <= dmax && (some_index (cx - cy) (ay + cy * d - bx) (by + cy * d - ax) || go (d + 1)) in
+                          let rec go d = d <= dmax && (some_index ~d (cx - cy) (ay + cy * d - bx) (by + cy * d - ax) || go (d + 1)) in
                           dmax > 4096 || go 1
                     | `From1 ->
                         if cx = cy then

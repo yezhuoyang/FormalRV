@@ -499,7 +499,7 @@ let check_fan_callers (what : string) (body : S.prog) : int =
     (* one representative per workspace base: two writings of one address (the same linear
        form) are one base.  A request written `a + (b + c)` where the call passes `(a + b) + c`
        was read as another operation naming the workspace (F54). *)
-    let same a b = a = b || lit_diff a b = Some 0 in
+    let same a b = a = b || lit_diff a b = Some 0 || (try Sysc_prove.equal a b with _ -> false) in
     let ws = List.fold_left (fun acc b -> if List.exists (same b) acc then acc else b :: acc) []
         (List.sort_uniq compare !bases) in
     let canon (b : idx) : idx = match List.find_opt (same b) ws with Some w -> w | None -> b in
