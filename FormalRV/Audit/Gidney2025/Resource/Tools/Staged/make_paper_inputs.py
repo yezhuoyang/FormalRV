@@ -9,8 +9,10 @@ INSTANCE.json the residue primes in certificate order (`primes`), the same list 
 
 Tables:
   Pmod, Pm1      explicit: the 21640 primes and p - 1 (PaperPointTables.TR.pr)
-  Tanf           bound[P*primeStride, 0, 2^34-1]: tanfR holds ANF words of at most 34 bits
-                 (anfTab 6 32 / 6 22 / 5 34 in PaperPointTables.tanfAt); 709,099,520 entries
+  Tanf           bound[P*primeStride + W1*2^w1, 0, 2^34-1]: tanfR holds ANF words of at most
+                 34 bits (anfTab 6 32 / 6 22 / 5 34 in PaperPointTables.tanfAt).  The last
+                 W1*2^w1 entries are the tail lookup after the primes, read at offset
+                 P*primeStride (`toffTail(nP*primeStride)` in the program).  709,113,216 entries
                  exceed the VM's explicit-table limit, so only its guard envelope is used
   Tbar           bound[4096*P*primeStride, 0, 255]: tbarOf … 8 words (tbarOf_lt)
   synthBits,     the certified per-depth Clifford+T counts ctDepthL / ctDepthT of
@@ -34,11 +36,12 @@ point_path, inst_path, out = sys.argv[1:4]
 pt = json.load(open(point_path))
 primes = [int(p) for p in json.load(open(inst_path))['primes']]
 P, stride = int(pt['P']), int(pt['primeStride'])
+tail = int(pt['W1']) * 2 ** int(pt['w1'])
 assert len(primes) == P, (len(primes), P)
 lines = [f"{k}={int(pt[k])}" for k in PARAMS]
 lines += ['Pmod=[' + ','.join(map(str, primes)) + ']',
           'Pm1=[' + ','.join(str(p - 1) for p in primes) + ']',
-          f'Tanf=bound[{P * stride},0,{2 ** 34 - 1}]',
+          f'Tanf=bound[{P * stride + tail},0,{2 ** 34 - 1}]',
           f'Tbar=bound[{4096 * P * stride},0,255]',
           'tSynth=[' + ','.join(map(str, CT_T)) + ']',
           'synthAnc=[' + ','.join('1' if l > 0 else '0' for l in CT_L) + ']',
