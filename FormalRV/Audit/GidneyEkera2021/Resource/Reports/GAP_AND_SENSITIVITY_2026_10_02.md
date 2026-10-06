@@ -42,6 +42,13 @@ omission is the paper's gap, a modelling choice of ours is ours.
 >   reuse switched off). Found by this audit's independent review of an unrelated VM change. Whether GE2021
 >   has a gadget of that shape is not known, so **the installed listing's admission is again "pending
 >   re-validation"** until the defect is fixed and the listing walked again.
+> - **A fourth soundness defect of the VM is open (found 2026-10-06 by the VM owner's differential
+>   campaign, not yet fixed).** In a loop, a trip that reads a classical record written by a LATER trip
+>   is not checked for that record being decoded in time: the VM only tests a later trip reading an
+>   earlier trip's write. The loop form validates where the same program written out is refused
+>   (`RECORD_UNDECODED`). Whether a pipelined loop of GE2021 reads a record at a larger index than its trip
+>   writes is being scanned by the VM owner. This is a causality check, not a resource figure, but the
+>   VM's verdict covers it, so the installed listing's admission stays provisional for this reason too.
 > - **The installed 16.30 d listing is VM-admitted (2026-10-05).** The VM's own runtime upper bound is
 >   1,408,696,391,683,647 ns, equal to the compiler's figure to the nanosecond. The VM's peaks, with the
 >   background maintenance of the 9,493 data blocks included: 16,096,437 of 22,325,184 qubits (72.1%),
