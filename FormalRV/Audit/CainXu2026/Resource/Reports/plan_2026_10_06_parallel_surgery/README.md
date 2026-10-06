@@ -1,0 +1,49 @@
+# Plan 2026-10-06: high-rate (parallel) surgery as a first-class `.qec` construct
+
+Status: **design for owner review; nothing built.** No compiler, lake or VM was run for anything in this folder.
+Every number is MODEL (arithmetic on read values or on bit-mask computations).
+
+Owner decisions behind it (2026-10-06): try parallel lattice surgery by a general pass that follows the authors'
+cited construction where one exists; state high-rate surgery syntactically at the `.qec` layer; charge every
+operation and ancilla; report what the paper leaves unstated as the paper's gap; design to the owner before any
+build.
+
+Context: item A1 ("parallel surgery", OPEN) of
+`../CAINXU_GAP_AND_SENSITIVITY_2026_10_05.md`; fix plan `../plan_2026_10_05/`.
+
+## Read first
+
+| File | Content |
+|---|---|
+| `DESIGN_parallel_surgery.md` | The design, revision 2. Starts with a one-page summary for the owner. Section 9 lists the open questions and the 16 decisions needed. Section 10 is the review log (54 findings and their resolutions). |
+
+## Notes (`notes/`)
+
+| File | Content |
+|---|---|
+| `R1_paper_claims.md` | What Cain-Xu 2026 asserts about parallel surgery, with line numbers |
+| `R2_cited_constructions.md` | The cited constructions: measurement sets, ancilla systems, rounds, hypotheses LP24 may not meet |
+| `R3_lp24_and_compiler.md` | LP24 logical supports; the current `.qec` grammar; how a measurement is lowered today |
+| `R3_lp24_stats.py` | Loader and overlap statistics of the LP24 rows (bit masks; reads the stage through `scripts/program_sources.py`) |
+| `R4_program_demand.md` | Where the program needs same-block parallel measurements, and a runtime model. Its table 4.3 is uncalibrated: at t = 1 it is 1.9 to 7.5 times below the compiled adder (design section 5). |
+| `R4_program_demand_model.py` | The arithmetic of R4 |
+| `D_support_hypergraph_size.py` | Sizes of the support-hypergraph skeleton for single-type prefix sets on one LP24 block. These are not program windows (design section 2.6). |
+| `REVIEW_qec-correctness.md` | Review 1: 1 blocker, 8 major, 9 minor |
+| `REVIEW_audit-honesty.md` | Review 2: 2 blockers, 10 major, 7 minor |
+| `REVIEW_compiler-feasibility.md` | Review 3: 5 blockers, 9 major, 3 minor |
+
+## What is not in this folder
+
+- No `.qec`, `.sysprog` or machine file. The syntax examples are inside the design document only.
+- No script for table C of the design (bridge weights): it was computed inline for revision 2 and is to be redone
+  as part of experiment X1.
+- The results of phase 0 (experiments X1 to X6, studies V0 to V2). They will be added here when run.
+
+## Not resolved by the design
+
+- How the two VMs treat a block inside a surgery window (study V0, decision D4).
+- A finite machine file for CainXu; on the current one no limit binds (decision D5).
+- The sizes of the program's real windows, bridges and frames (experiment X1).
+- The frame rule of design section 2.4, which is new in revision 2 and unreviewed.
+- The fault distance of any merged code: unclaimed in every case.
+- Two cited papers that carry the paper's size claims are not in `Library/` and are unread.
