@@ -99,10 +99,12 @@ lookup-addition: 12 h over 21,640 × 214.
 
 Reading, to be confirmed by the VM run and a per-operation census:
 
-- **Lookup and uncompute (about 87–90% of the trip).** At 7.84 ms per table entry, the 32-bit word is fanned out
-  one target after another by lattice surgery. The paper charges one multi-target operation per entry.
-  This is the same class as GE2021's serial fan-out and is ours until a verified fan-out pass is enabled
-  (`fan-ladders`, staged option S4).
+- **Lookup and uncompute (about 87–90% of the trip).** Each table entry runs
+  `for qecSpecial60 < 32 every 244999 ns` with a body guarded by the table bit: the 32 output bits one
+  after another, 0.245 ms each, so 7.84 ms per entry. The word is fanned out serially by lattice surgery. The paper charges one multi-target operation per entry.
+  This is the same class as GE2021's serial fan-out and is ours. No existing pass removes it: the staged
+  option `fan-ladders` (S4) only replaces the ladder helper of a logical merge on a non-surface block
+  (13 call sites here, 2,300 ns each), not a program-level fan-out onto logical targets.
 - **Streaming (2.6% in, and up to another 2.6% back inside the uncompute row).** The paper leaves cold-to-hot streaming to future work (G-stream).
   Its cost here is 4.06 ms per exponent qubit, dominated by the distance-44 decode's input phase at
   624 bits/µs.
