@@ -2431,6 +2431,13 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
         Array.iteri (fun i x -> unit_peaks.(i) <- max unit_peaks.(i) (overlap * x))
           (trip_peaks (superposed seg s s));
         loop_trips overlap seg s;
+        (* the overlapping trips' private ancillas, all held at once, as in the adaptive branch
+           (F59): the body's own segment recorded one trip's, and a caller's packing room
+           (`private_bound`) reads this peak *)
+        (let live_peak = List.fold_left (fun (l, m) (_, x) -> let l = l + x in (l, max m l)) (0, 0)
+             (List.sort compare (List.filter_map (fun (t, _, _, dl) -> if dl <> 0 then Some (t, dl) else None)
+                (superposed seg s s))) |> snd in
+         if live_peak > 0 then note_peak (Option.map (fun l -> l + overlap * live_peak) !live));
         let n = count_bound lo hi in
         let total = fold (Add (Mul (Sub (n, Lit 1), Lit p), Mul (Sub (Lit 1, Sub (Lit 1, n)), Lit s))) in
         ("pipelined loop " ^ v, S.ForRange (v, lo, hi, Lit p, b), total, live_after)
