@@ -80,11 +80,15 @@ and contract_summary =
   ; c_program : (string * int) list
   ; c_unreached : string list                          (* gadgets no counted call reaches: no spec *)
   ; c_fallback : (string * string * string) list       (* unit, service, why: printed at capacity *)
-  ; c_at_machine : string list                         (* `qubits` printed at the machine's value *)
+  ; c_at_machine : (string * string) list              (* `qubits` printed at the machine's value, and why *)
+  ; c_qubits_rule : string                             (* the footprint rule of `qubits` *)
+  ; c_per_instance : (string * int * int) list         (* region rule: gadget, printed, per instance, where they differ *)
   ; c_round_room : int option                          (* check ancillas a round may hold at once *)
   ; c_required_inputs : string list                    (* `spec inputs.<contract>` blocks the VM requires in the machine file *)
   ; c_budgets : int                                    (* user budgets the derived contracts were checked against *)
-  ; c_root : (string * int * int) list }               (* service, program peak + maintenance, capacity *)
+  (* service, the root figure (the program's part and the background maintenance), capacity,
+     whether the figure is exact, and what it is made of *)
+  ; c_root : (string * int * int * bool * string) list }
 
 (* What the checkers of the final listing read besides the listing (Sysc_listing). *)
 and listing_inputs =
@@ -295,7 +299,7 @@ let timed (name : string) (f : unit -> 'a) : 'a =
    default: on a large code (LP24's representative helpers) each stage's program is
    millions of operations, and keeping all of them alive exhausts memory. *)
 (* The optional passes (docs/design/QEC_TO_SYS_PASSES.md §4.6a), each off by default. *)
-let optimizations = [ "pack-calls"; "shallow-prep"; "unroll-small"; "pipeline-loops"; "colour-rounds"; "parallel-decode"; "cat-checks"; "route-rounds"; "trip-clocks"; "round-major"; "peel-first"; "actual-services"; "layered-rounds"; "pack-loops"; "recursion-share"; "late-items"; "yield-decodes"; "adaptive-pitch"; "independent-trips"; "fan-ladders"; "presence-split"; "dyadic-clocks"; "min-arms"; "reserve-maintenance"; "derive-decoders"; "local-rounds"; "derive-contracts" ]
+let optimizations = [ "pack-calls"; "shallow-prep"; "unroll-small"; "pipeline-loops"; "colour-rounds"; "parallel-decode"; "cat-checks"; "route-rounds"; "trip-clocks"; "round-major"; "peel-first"; "actual-services"; "layered-rounds"; "pack-loops"; "recursion-share"; "late-items"; "yield-decodes"; "adaptive-pitch"; "independent-trips"; "fan-ladders"; "presence-split"; "dyadic-clocks"; "min-arms"; "reserve-maintenance"; "derive-decoders"; "local-rounds"; "derive-contracts"; "region-qubits" ]
 
 (* `NAME=K`: the option NAME with at most K trips at once *)
 let cap_of (name : string) (o : string) : int option =
@@ -315,6 +319,80 @@ let room_cap_of = cap_of "round-room"
 (* `local-rounds`: L2b did not prove a call of each of these round helpers (the helper, the
    call).  The rule then does not apply to them: the compile is run again with them routed. *)
 exception Reroute of (string * string) list
+
+(* `derive-contracts`: the `qubits` of every gadget a listing calls (Sysc_qubits).  A bound above
+   the machine's qubits says nothing a caller can use: the machine's value is printed for it,
+   as for a unit with no bound, and the reason is kept for the report.  [helper]: the bound a
+   compiler helper has by its construction. *)
+type qubits_contracts =
+  { q_gadgets : (string * (int * string option * Sysc_qubits.bound)) list   (* printed, why the machine's, parts *)
+  ; q_program_live : (int, string) result
+  ; q_called : (string * string) list
+  ; q_from_program : string list
+  (* under the region rule: gadget, printed, the per-instance value, where they differ *)
+  ; q_per_instance : (string * int * int) list }
+
+(* how long an operation of a listing lasts on the machine *)
+let op_hold (m : Sysc_machine.t) (k : Sys_ast.opkind) : idx option =
+  match k with
+  | Sys_ast.Gate1q _ -> Some (Lit m.Sysc_machine.gate1q_ns)
+  | Sys_ast.Gate2q _ -> Some (Lit m.Sysc_machine.gate2q_ns)
+  | Sys_ast.Measure _ -> Some (Lit m.Sysc_machine.measure_ns)
+  | Sys_ast.Route -> Some (Lit m.Sysc_machine.route_ns)
+  | Sys_ast.RequestAncilla _ -> Some (Lit m.Sysc_machine.reset_ns)
+  | Sys_ast.ReleaseAncilla _ -> Some (Lit 0)
+  | Sys_ast.RequestMagic _ -> Some (Lit m.Sysc_machine.magic_ns)
+  | Sys_ast.DecodeSyndrome _ -> Some (Lit m.Sysc_machine.decoder_ns)
+  | Sys_ast.DecodeSyndromeInput (_, input) -> Some (fold (Add (Lit m.Sysc_machine.decoder_ns, input)))
+  | Sys_ast.PauliFrameUpdate | Sys_ast.ParityRecord _ -> Some (Lit m.Sysc_machine.frame_ns)
+  | _ -> None
+
+let rec qubits_contracts ?(region = false) ~(machine : Sysc_machine.t) ~(patch : (int * int) option)
+    ~(params : Sysc_box.env) ~(roots : string list) ~(footprint : string -> Sysc_schedule.fp list option)
+    ~(data_register : int option) ~(helper : string -> int option) (gadgets : Sys_ast.gadget list)
+    (program : Sys_ast.prog) : qubits_contracts =
+  let machine_qubits = machine.Sysc_machine.qubits in
+  let c = Sysc_qubits.make ~region ~params ~patch ~hold:(op_hold machine) gadgets in
+  let d = Sysc_qubits.derive c ~roots ~footprint ~fixed:helper ~data_register gadgets program in
+  { q_gadgets = List.map (fun (name, (b : Sysc_qubits.bound)) ->
+      let value, why = match b.Sysc_qubits.qubits with
+        | Ok a -> (a, None)
+        | Error m -> (machine_qubits, Some m) in
+      (name, if value > machine_qubits
+             then (machine_qubits, Some (Printf.sprintf "the derived bound %d is above the machine's %d qubits" value machine_qubits), b)
+             else (value, why, b))) d.Sysc_qubits.bounds
+  ; q_program_live = d.Sysc_qubits.program_live
+  ; q_called = d.Sysc_qubits.called; q_from_program = d.Sysc_qubits.from_program
+  ; q_per_instance = [] }
+  |> fun r ->
+  if not region then r else begin
+    let one = qubits_contracts ~region:false ~machine ~patch ~params ~roots ~footprint ~data_register ~helper
+        gadgets program in
+    { r with q_per_instance = List.filter_map (fun (name, (v, _, _)) ->
+        match List.assoc_opt name one.q_gadgets with
+        | Some (w, _, _) when w <> v -> Some (name, v, w)
+        | _ -> None) r.q_gadgets }
+  end
+
+(* `derive-contracts`: the program's service peaks as the VM charges them, read from the listing
+   (Sysc_qubits.root_peaks): each call at its callee's printed services over its printed window,
+   an operation of the program at its own load. *)
+let root_services ~(machine : Sysc_machine.t) ~(params : Sysc_box.env)
+    ~(callee : string -> (int array * int * int) option) (gadgets : Sys_ast.gadget list) (program : Sys_ast.prog)
+    : (int array * string list array, string) result =
+  let own at ~(guard : Sys_ast.rec_band list) (o : Sys_ast.op) =
+    let load = Sysc_machine.zero_services () in
+    let patch = List.exists (fun (st : Sys_ast.site) -> st.Sys_ast.spauli <> None) o.Sys_ast.sites in
+    match o.Sys_ast.kind with
+    | Sys_ast.PauliFrameUpdate ->
+        let bits = List.fold_left (fun acc (b : Sys_ast.rec_band) -> match acc, at (fold b.Sys_ast.rlen) with
+          | Some a, Some n -> Some (a + n) | _ -> None) (Some 0) (guard @ o.Sys_ast.reads) in
+        Option.map (fun b ->
+          if b > 0 then load.(3) <- Sysc_machine.rate b machine.Sysc_machine.frame_ns;
+          (load, machine.Sysc_machine.frame_ns)) bits
+    | Sys_ast.ReleaseAncilla _ when not patch -> Some (load, 0)
+    | _ -> None in
+  Sysc_qubits.root_peaks (Sysc_qubits.make ~params ~patch:None ~hold:(op_hold machine) gadgets) ~services:6 ~callee ~own program
 
 let rec compile ?(maintain = true) ?(keep_ir = false) ?(opts = []) ?(listing_checks = true)
     ?(budgets : (string * string * int) list = []) ?(machine_inputs : string list = [])
@@ -344,6 +422,12 @@ and compile_shared ~routed ~maintain ~keep_ir ~opts ~listing_checks ~budgets ~ma
      ([spec_text] is ignored), a packed call reserves its callee's derived profile, and a
      user's [budgets] are requirements checked on the derived contracts after scheduling *)
   let derive = List.mem "derive-contracts" opts in
+  (* `region-qubits` (with `derive-contracts`): `qubits` per summarised region instead of per
+     called instance (Sysc_qubits): a compatibility rule for a VM that measures a callee once
+     for a whole loop of calls *)
+  let region_qubits = List.mem "region-qubits" opts in
+  if region_qubits && not derive then
+    refuse "`region-qubits` selects the footprint rule of the derived `qubits`: it needs `derive-contracts`";
   if derive && !point = None then
     refuse "`derive-contracts` prints bounds over the instances called at one parameter point: give the point (--point)";
   if budgets <> [] && not derive then refuse "budgets are requirements on derived contracts: they need `derive-contracts`";
@@ -731,7 +815,6 @@ and compile_shared ~routed ~maintain ~keep_ir ~opts ~listing_checks ~budgets ~ma
   Hashtbl.reset Sysc_schedule.printed_services;
   Hashtbl.reset Sysc_schedule.printed_fallbacks;
   Hashtbl.reset Sysc_schedule.printed_windows;
-  Hashtbl.reset Sysc_schedule.printed_live_peaks;
   Hashtbl.reset Sysc_schedule.printed_patch_peaks;
   Hashtbl.reset Sysc_schedule.contract_footprints;
   Sysc_schedule.box_env := [];
@@ -1306,31 +1389,24 @@ and compile_shared ~routed ~maintain ~keep_ir ~opts ~listing_checks ~budgets ~ma
       if name <> prog_u.uname then Array.iteri (fun i x -> if x > cap.(i) then
         refuse "`derive-contracts`: `%s` holds %s %d at once, above the machine's %d" name (fst fields.(i)) x cap.(i)) v;
       v in
-    (* qubits borrowed from the caller: the quantum bands the unit touches and did not open; a
-       band inside one it opened (itself or through a callee) is private and counted live *)
-    let borrowed env (fps : Sysc_schedule.fp list) : int option =
-      let quantum (x : Sysc_schedule.fp) = x.Sysc_schedule.fspace = "data" || x.Sysc_schedule.fspace = "ancilla" in
-      let opened = List.filter (fun (x : Sysc_schedule.fp) -> quantum x && x.Sysc_schedule.fopen) fps in
-      let within (x : Sysc_schedule.fp) = List.exists (fun (o : Sysc_schedule.fp) ->
-          o.Sysc_schedule.fspace = x.Sysc_schedule.fspace &&
-          (let a = Sysc_lin.span_of x.Sysc_schedule.fbase x.Sysc_schedule.flen
-           and b = Sysc_lin.span_of o.Sysc_schedule.fbase o.Sysc_schedule.flen in
-           a.Sysc_lin.sig_ = b.Sysc_lin.sig_ && (match a.Sysc_lin.len, b.Sysc_lin.len with
-             | Some la, Some lb -> b.Sysc_lin.lo <= a.Sysc_lin.lo && a.Sysc_lin.lo + la <= b.Sysc_lin.lo + lb
-             | _ -> a.Sysc_lin.lo = b.Sysc_lin.lo
-                    && Gexpr.equal_shared (fold x.Sysc_schedule.flen) (fold o.Sysc_schedule.flen)))) opened in
-      List.fold_left (fun acc (x : Sysc_schedule.fp) -> match acc with
-        | Some sum when quantum x && not x.Sysc_schedule.fopen && not (within x) ->
-            Option.map (fun k -> sum + k) (Sysc_box.upper env (fold x.Sysc_schedule.flen))
-        | acc -> acc) (Some 0) fps in
-    let live_and_measure name = match Option.join (Hashtbl.find_opt Sysc_schedule.printed_live_peaks name),
-                                      patch_load, patch_blocks name with
-      | Some l, None, _ -> Some l
-      | Some l, Some (_, _, _, per, _), Some b -> Some (l + b * per)
-      | _ -> None in
+    (* `qubits`: the listing's live peak and the lent sites of the footprint (Sysc_qubits) *)
+    let at e = Sysc_box.upper bx.Sysc_box.params (fold e) in
+    let data = at data_width in
+    let helper name =
+      if Sysc_expand.is_walk name then None
+      else if Sysc_expand.is_round_helper name then Some (helper_n name + helper_per name)
+      else if Sysc_expand.is_derived_helper name then
+        Some (helper_n name + 1 + Option.value ~default:0 (Hashtbl.find_opt Sysc_expand.fan_widths name))
+      else None in
+    let qb = timed "C1 qubits" (fun () ->
+      qubits_contracts ~region:region_qubits ~machine
+        ~patch:(Option.map (fun (_, bn, _, per, _) -> (bn, per)) patch_load) ~params:bx.Sysc_box.params
+        ~roots:(List.map (fun ((u : unit_), _) -> u.uname) !maintenance_units)
+        ~footprint:(fun name -> Option.join (Hashtbl.find_opt Sysc_schedule.contract_footprints name))
+        ~data_register:data ~helper gadgets prog_body) in
     let gadget_values (u : unit_) (span : idx) : (string * int) list =
       let name = u.uname in
-      let env = contract_env name and envs = contract_envs name in
+      let envs = contract_envs name in
       let runtime = runtime_of name envs span in
       let sv = services name in
       let lo, hi = match Hashtbl.find_opt Sysc_schedule.printed_windows name with
@@ -1345,19 +1421,12 @@ and compile_shared ~routed ~maintain ~keep_ir ~opts ~listing_checks ~budgets ~ma
               max acc (min h runtime)) 0 envs in
             (min lo hi, hi)
         | _ -> (0, runtime) in
-      let generic = match live_and_measure name,
-                          Option.bind (Option.join (Hashtbl.find_opt Sysc_schedule.contract_footprints name)) (borrowed env) with
-        | Some a, Some b -> Some (a + b) | _ -> None in
-      let helper =
-        if Sysc_expand.is_walk name then None
-        else if Sysc_expand.is_round_helper name then Some (helper_n name + helper_per name)
-        else if Sysc_expand.is_derived_helper name then
-          Some (helper_n name + 1 + Option.value ~default:0 (Hashtbl.find_opt Sysc_expand.fan_widths name))
-        else None in
-      let qubits = match generic, helper with
-        | Some a, Some b -> min a b
-        | Some a, None | None, Some a -> a
-        | None, None -> at_machine := name :: !at_machine; machine.Sysc_machine.qubits in
+      let qubits = match List.assoc_opt name qb.q_gadgets, helper name with
+        | Some (q, None, _), _ -> q
+        | Some (q, Some why, _), _ -> at_machine := (name, why) :: !at_machine; q
+        | None, Some h -> h
+        | None, None ->
+            at_machine := (name, "the listing holds no call of it") :: !at_machine; machine.Sysc_machine.qubits in
       [ "qubits", qubits; "runtime", runtime; "window_lo", lo; "window_hi", hi ]
       @ Array.to_list (Array.mapi (fun i x -> (fst fields.(i), x)) sv) in
     let reached name = Sysc_box.reached bx name || Hashtbl.mem round_envs name in
@@ -1368,29 +1437,66 @@ and compile_shared ~routed ~maintain ~keep_ir ~opts ~listing_checks ~budgets ~ma
     let c_unreached = List.filter_map (fun ((u : unit_), _) ->
         if reached u.uname then None else Some u.uname) emitted in
     (* the program: the data register, its blocks' measure qubits, the live ancillas on top *)
-    let at e = Sysc_box.upper bx.Sysc_box.params (fold e) in
     let pname = prog_u.uname in
     let prog_span = match List.find_opt (fun ((u : unit_), _) -> u.uprogram) scheduled with
       | Some (_, (_, sp)) -> sp | None -> Lit 0 in
     let prog_runtime = runtime_of "program" [ bx.Sysc_box.params ] prog_span in
-    let data = at data_width in
     let block_counts = List.map (fun (c, bn, load, per, blocks) ->
         (c, load, per, match blocks with
           | Some b -> at b
           | None -> Option.map (fun d -> (d + bn - 1) / bn) data)) !maintenance_loads in
     let maintained = List.fold_left (fun acc (_, _, per, blocks) -> match acc, blocks with
       | Some a, Some b -> Some (a + b * per) | _ -> None) (Some 0) block_counts in
-    let prog_qubits = match data, maintained, live_and_measure pname with
-      | Some d, Some m, Some l -> d + m + l
-      | _ -> at_machine := "program" :: !at_machine; machine.Sysc_machine.qubits in
+    let prog_qubits = match data, maintained, qb.q_program_live with
+      | Some d, Some m, Ok l -> d + m + l
+      | _, _, Error why -> at_machine := ("program", why) :: !at_machine; machine.Sysc_machine.qubits
+      | _ -> at_machine := ("program", "the data register does not evaluate at the point") :: !at_machine;
+             machine.Sysc_machine.qubits in
+    (* the self-check: no gadget is printed above every gadget that calls it *)
+    (match Sysc_qubits.check ~called:qb.q_called ~from_program:qb.q_from_program
+             (List.map (fun (name, vs) -> (name, List.assoc "qubits" vs)) c_gadgets) with
+     | [] -> ()
+     | l -> refuse "`derive-contracts`: a gadget's qubits are above its callers': %s"
+              (String.concat "; " (List.map (fun (caller, cq, callee, q) ->
+                 Printf.sprintf "`%s` %d, called by `%s` %d" callee q caller cq) l)));
     let c_program = [ "qubits", prog_qubits; "runtime", prog_runtime ] in
-    (* the root pre-check (report only; the VM decides): the program's printed peaks plus the
-       background maintenance of its data blocks against the machine *)
+    (* the root: the program's services plus the background maintenance of its data blocks,
+       against the machine.  Two figures bound the program's part from above: the listing's
+       (each call at its callee's printed contract over its whole printed window, read by
+       Sysc_qubits.root_peaks) and the scheduler's (its own sweep, plus the load of the most
+       patch blocks held).  Neither is what the VM measures: a contract is the largest peak
+       over a gadget's instances and is held over the whole window, and the VM adds the bodies'
+       real profiles.  So the root figure is an upper bound, reported with what it is made of,
+       and the VM decides.
+
+       It is exact in one case: the program's part is 0.  The root is then the background
+       maintenance alone, blocks x the declared load per block, which is what the VM charges
+       for the whole run; only then is a root above the machine refused here. *)
     let psv = services pname in
+    let listed = root_services ~machine ~params:bx.Sysc_box.params ~callee:(fun name ->
+        Option.map (fun vs ->
+          (Array.map (fun (k, _) -> List.assoc k vs) fields, List.assoc "window_lo" vs, List.assoc "window_hi" vs))
+          (List.assoc_opt name c_gadgets)) gadgets prog_body in
     let c_root = Array.to_list (Array.mapi (fun i x ->
         let background = List.fold_left (fun acc (_, (load : int array), _, blocks) -> match acc, blocks with
           | Some a, Some b -> Some (a + b * load.(i)) | _ -> None) (Some 0) block_counts in
-        (fst fields.(i), (match background with Some b -> x + b | None -> -1), cap.(i))) psv) in
+        let own, basis = match listed with
+          | Ok (peaks, units) when peaks.(i) <= x ->
+              (peaks.(i), (match units.(i) with
+                 | [] -> "the listing's calls"
+                 | l -> String.concat ", " (List.map (fun u -> if u = "program" then "its own operations" else "`" ^ u ^ "`") l)
+                        ^ " at the printed contracts, each over its whole window"))
+          | _ -> (x, "the scheduler's peak of the program, its callees at their printed peaks") in
+        match background with
+        | None -> (fst fields.(i), -1, cap.(i), false, "the background maintenance does not evaluate")
+        | Some b ->
+            if own = 0 && b > cap.(i) then
+              refuse "`derive-contracts`: the program holds %s %d at once, above the machine's %d: %d of the background maintenance"
+                (fst fields.(i)) b cap.(i) b;
+            (fst fields.(i), own + b, cap.(i), own = 0,
+             if own = 0 then "the background maintenance alone"
+             else Printf.sprintf "%d of %s%s" own basis
+                    (if b > 0 then Printf.sprintf ", %d of the background maintenance" b else ""))) psv) in
     (* a budget is a requirement on what was derived; it was not read before this line *)
     List.iter (fun (name, field, limit) ->
       let vs = if name = "program" then c_program else match List.assoc_opt name c_gadgets with
@@ -1456,6 +1562,8 @@ and compile_shared ~routed ~maintain ~keep_ir ~opts ~listing_checks ~budgets ~ma
      { c_gadgets; c_program; c_unreached
      ; c_fallback = List.sort_uniq compare !fallback
      ; c_at_machine = List.sort_uniq compare !at_machine
+     ; c_qubits_rule = (if region_qubits then "per summarised region (`region-qubits`)" else "per called instance")
+     ; c_per_instance = qb.q_per_instance
      ; c_round_room = derived_room
      ; c_required_inputs = required_inputs
      ; c_budgets = List.length budgets
@@ -1608,7 +1716,13 @@ and compile_shared ~routed ~maintain ~keep_ir ~opts ~listing_checks ~budgets ~ma
             (List.length c.c_gadgets) (names c.c_unreached)
         ; Printf.sprintf "C1 capacity_fallback: %s"
             (names (List.map (fun (u, sv, what) -> Printf.sprintf "%s %s (%s)" u sv what) c.c_fallback))
-        ; Printf.sprintf "C1 qubits_at_machine: %s" (names c.c_at_machine)
+        ; Printf.sprintf "C1 qubits_at_machine: %s"
+            (names (List.map (fun (u, why) -> Printf.sprintf "%s (%s)" u why) c.c_at_machine))
+        ; Printf.sprintf "C1 qubits rule: %s%s" c.c_qubits_rule
+            (match c.c_per_instance with
+             | [] -> ""
+             | l -> "; above the per-instance value: "
+                    ^ String.concat ", " (List.map (fun (u, v, w) -> Printf.sprintf "%s %d (per instance %d)" u v w) l))
         ; Printf.sprintf "C1 round room: %s"
             (match c.c_round_room with
              | Some r -> Printf.sprintf "a round holds at most %d check ancillas at once (the machine's qubits beside the data register%s at the point)"
@@ -1617,9 +1731,99 @@ and compile_shared ~routed ~maintain ~keep_ir ~opts ~listing_checks ~budgets ~ma
         ; Printf.sprintf "C1 machine-file inputs the VM requires (fields of the maintenance contracts that no body verifies): %s"
             (names (List.map (fun b -> String.concat " " (List.map String.trim (String.split_on_char '\n' b))) c.c_required_inputs))
         ; Printf.sprintf "C1 budgets: %d checked against the derived contracts (after scheduling)" c.c_budgets
-        ; Printf.sprintf "C1 root pre-check (report only, the VM decides): %s"
-            (names (List.map (fun (sv, x, cp) ->
+        ; Printf.sprintf "C1 root (the program's services with the background maintenance, against the machine; an upper bound unless exact, the VM decides): %s"
+            (names (List.map (fun (sv, x, cp, exact, basis) ->
                if x < 0 then sv ^ " not evaluated"
-               else Printf.sprintf "%s %d/%d%s" sv x cp (if x > cp then " ABOVE" else "")) c.c_root)) ]) in
+               else Printf.sprintf "%s %d/%d%s (%s%s)" sv x cp (if x > cp then " ABOVE" else "")
+                      (if exact then "exact: " else "upper bound: ") basis) c.c_root)) ]) in
   { file; dumps = d2 @ d4 @ d5; report; vsc; checked
   ; layout = Option.map fst derived; contracts = Option.map snd derived }
+
+(* The `qubits` of the derived contracts of a dumped listing, without the compile: the same
+   derivation (`qubits_contracts`) on the dump's listing and kept units, each gadget with the
+   value the dump's listing printed, the parts of the new one, and the self-check on both. *)
+let qubits_replay ?(region = false) ~(params : (string * int) list) (i : listing_inputs) (file : Sys_ast.sys_file) : string list =
+  let units = i.lasc in
+  let formals = Hashtbl.create 64 in
+  List.iter (fun (u : unit_) -> Hashtbl.replace formals u.uname u.uformals) units;
+  let table = Hashtbl.create 64 in
+  List.iter (fun (u : unit_) ->
+    let fr = if Sysc_expand.is_round_helper u.uname then Sysc_schedule.round_frame else Sysc_schedule.no_frame in
+    Hashtbl.replace table u.uname
+      (Option.bind (Sysc_schedule.summarize ~fr ~table formals u.ubody) Sysc_schedule.compress)) units;
+  (* a field of a printed spec *)
+  let field text key =
+    let k = key ^ ": " in
+    let n = String.length k in
+    let rec find j =
+      if j + n > String.length text then None
+      else if String.sub text j n = k && (j = 0 || text.[j - 1] = ' ') then
+        let e = ref (j + n) in
+        while !e < String.length text && text.[!e] >= '0' && text.[!e] <= '9' do incr e done;
+        int_of_string_opt (String.sub text (j + n) (!e - j - n))
+      else find (j + 1) in
+    find 0 in
+  let spec name = List.find_opt (fun t ->
+      let h = "spec " ^ name ^ ":" in String.length t >= String.length h && String.sub t 0 (String.length h) = h)
+      file.Sys_ast.sblock in
+  let patch = match spec "maintenance" with
+    | Some t -> (match field t "block_qubits", field t "measure_qubits" with Some b, Some m -> Some (b, m) | _ -> None)
+    | None -> None in
+  let env = List.map (fun (k, v) -> (k, Sysc_box.point v)) params in
+  let helper name =
+    if Sysc_expand.is_walk name then None
+    else if Sysc_expand.is_round_helper name || Sysc_expand.is_derived_helper name then Option.bind (spec name) (fun t -> field t "qubits")
+    else None in
+  let qb = qubits_contracts ~region ~machine:i.lmachine ~patch ~params:env ~roots:[]
+      ~footprint:(fun name -> Option.join (Hashtbl.find_opt table name))
+      ~data_register:(Sysc_box.upper env (fold file.Sys_ast.ftotals.Sys_ast.t_data)) ~helper
+      file.Sys_ast.gadgets file.Sys_ast.body in
+  let show = function Some v -> string_of_int v | None -> "?" in
+  let old name = Option.bind (spec name) (fun t -> field t "qubits") in
+  let violations label printed =
+    match Sysc_qubits.check ~called:qb.q_called ~from_program:qb.q_from_program printed with
+    | [] -> [ Printf.sprintf "self-check on the %s values: no gadget above its callers" label ]
+    | l -> List.map (fun (caller, cq, callee, q) ->
+        Printf.sprintf "self-check on the %s values: VIOLATED: `%s` %d, called by `%s` %d" label callee q caller cq) l in
+  List.map (fun (name, (q, why, (b : Sysc_qubits.bound))) ->
+    Printf.sprintf "%-28s printed %s new %d instances %d live %s data %s ancilla %s lendable %s%s" name
+      (show (old name)) q b.Sysc_qubits.instances (show b.Sysc_qubits.live) (show b.Sysc_qubits.data)
+      (show b.Sysc_qubits.ancilla) (show b.Sysc_qubits.lendable)
+      ((match List.find_opt (fun (u, _, _) -> u = name) qb.q_per_instance with
+          | Some (_, _, w) -> Printf.sprintf "  PER INSTANCE %d" w | None -> "")
+       ^ (match why with Some m -> "  AT MACHINE: " ^ m | None -> ""))) qb.q_gadgets
+  @ [ "rule: " ^ (if region then "per summarised region" else "per called instance") ]
+  @ [ Printf.sprintf "program live %s" (match qb.q_program_live with Ok v -> string_of_int v | Error m -> "? " ^ m) ]
+  @ violations "printed" (List.filter_map (fun (name, _) -> Option.map (fun v -> (name, v)) (old name)) qb.q_gadgets)
+  @ violations "new" (List.map (fun (name, (q, _, _)) -> (name, q)) qb.q_gadgets)
+  @ begin
+    let services = [| "gates"; "factories"; "decoders"; "classical_data_bandwidth"; "qubit_routing_bandwidth"
+                    ; "ancilla_bandwidth" |] in
+    let value t k = Option.value ~default:0 (field t k) in
+    (* `service_window: lo .. hi ns` *)
+    let window t = match field t "service_window" with
+      | None -> None
+      | Some lo ->
+          let k = "service_window: " ^ string_of_int lo ^ " .. " in
+          let n = String.length k in
+          let rec find j = if j + n > String.length t then None
+            else if String.sub t j n = k then begin
+              let e = ref (j + n) in
+              while !e < String.length t && t.[!e] >= '0' && t.[!e] <= '9' do incr e done;
+              Option.map (fun hi -> (lo, hi)) (int_of_string_opt (String.sub t (j + n) (!e - j - n)))
+            end else find (j + 1) in
+          find 0 in
+    let callee name = Option.bind (spec name) (fun t ->
+        Option.map (fun (lo, hi) -> (Array.map (value t) services, lo, hi)) (window t)) in
+    let blocks = match patch, Sysc_box.upper env (fold file.Sys_ast.ftotals.Sys_ast.t_data) with
+      | Some (b, _), Some d when b > 0 -> (d + b - 1) / b | _ -> 0 in
+    let cap = Sysc_machine.capacity i.lmachine in
+    match root_services ~machine:i.lmachine ~params:env ~callee file.Sys_ast.gadgets file.Sys_ast.body with
+    | Error why -> [ "root: no bound of " ^ why ]
+    | Ok (peaks, units) ->
+        Array.to_list (Array.mapi (fun j sv ->
+          let background = blocks * (match spec "maintenance" with Some t -> value t sv | None -> 0) in
+          Printf.sprintf "root %-26s program %d (%s) + background %d = %d / machine %d%s" sv peaks.(j)
+            (String.concat ", " units.(j)) background (peaks.(j) + background) cap.(j)
+            (if peaks.(j) + background > cap.(j) then "  ABOVE" else "")) services)
+  end

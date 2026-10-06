@@ -560,8 +560,6 @@ let busy_log : (idx * idx) list ref = ref []
 let first_block : int option ref = ref None
 (* per unit: lo (a literal) and the ends of its busy items, for the driver to bound *)
 let printed_windows : (string, int * idx list) Hashtbl.t = Hashtbl.create 16
-(* the live ancillas with a symbolic request counted at the upper end of its size *)
-let printed_live_peaks : (string, int option) Hashtbl.t = Hashtbl.create 16
 let has_service (d : int array) : bool =
   let r = ref false in
   for i = 0 to 5 do if d.(i) > 0 then r := true done; !r
@@ -850,14 +848,6 @@ let live_offset = ref 0
 let note_peak (v : int option) =
   unit_live_peak := (match !unit_live_peak, v with
     | Some p, Some v -> Some (max p (!live_offset + v)) | _ -> None)
-(* `derive-contracts`: the same count with a request of symbolic size taken at the upper end of
-   its size over the unit's instance box (the scheduler's own count is unknown from there on) *)
-let unit_plive_peak : int option ref = ref (Some 0)
-let plive_offset = ref 0
-let note_ppeak (v : int option) =
-  if !derive_contracts then
-    unit_plive_peak := (match !unit_plive_peak, v with
-      | Some p, Some v -> Some (max p (!plive_offset + v)) | _ -> None)
 (* `derive-contracts`: the most qubits of maintained patches a unit holds at once, its callees'
    included (None: unknown).  The VM charges a live patch's background maintenance (the load and
    the measure qubits of `spec maintenance`) to the frame that holds it, so the printed contract
@@ -1036,8 +1026,7 @@ type lpacked =
   { lprog : S.prog; lvar : string; lspan : int; ldemand : int array
   ; lfps : fp list; lacc : access list; lslots : int
   ; lprinted : int array     (* `derive-contracts`: its peaks with callees at their printed contracts *)
-  ; lpatch : int option      (* `derive-contracts`: the patch qubits it holds at most *)
-  ; lplive : int option }    (* `derive-contracts`: the private ancillas it holds at most, as printed *)
+  ; lpatch : int option }    (* `derive-contracts`: the patch qubits it holds at most *)
 
 type item = SOp of op * facts | SCall of packed | SLoop of lpacked
 
@@ -1112,30 +1101,15 @@ let private_bound ctx (name : string) (args : idx list) : int option =
   | Some a, None | None, Some a -> Some a
   | None, None -> None
 
-(* `derive-contracts`: the same bound for the printed qubit count, from the callee's printed
-   live peak and its footprint with every opened length at its upper end over [env]. *)
-let printed_private ctx (env : Sysc_box.env) (name : string) (args : idx list) : int option =
-  let measured = Option.join (Hashtbl.find_opt printed_live_peaks name) in
-  let opened = match Hashtbl.find_opt contract_footprints name, Hashtbl.find_opt ctx.formals name with
-    | Some (Some fps), Some fs when List.length fs = List.length args ->
-        let sub = List.combine fs args in
-        List.fold_left (fun acc f -> match acc with
-          | Some s when f.fopen -> Option.map (fun k -> s + k) (Sysc_box.upper env (fold (subst_idx sub f.flen)))
-          | acc -> acc) (Some 0) fps
-    | _ -> None in
-  List.fold_left (fun acc x -> match acc, x with
-    | Some a, Some b -> Some (min a b) | Some a, None | None, Some a -> Some a | None, None -> None)
-    (private_bound ctx name args) [ measured; opened ]
-
 (* `derive-contracts`: a statement no called instance runs (a loop of no trip, a `case` arm its
    selector never takes) is scheduled as always and charged nothing in the printed contract. *)
 let printed_unless (dead : bool) (f : unit -> 'a) : 'a =
   if not (dead && !derive_contracts) then f () else begin
-    let p = Array.copy unit_printed and fb = !unit_fallback and lv = !unit_plive_peak
+    let p = Array.copy unit_printed and fb = !unit_fallback
     and pt = !unit_patch_peak and flag = !busy_flag in
     let r = f () in
     Array.blit p 0 unit_printed 0 (Array.length p);
-    unit_fallback := fb; unit_plive_peak := lv; unit_patch_peak := pt; busy_flag := flag;
+    unit_fallback := fb; unit_patch_peak := pt; busy_flag := flag;
     r
   end
 
@@ -1831,11 +1805,6 @@ let printed_trip (seg : placed list) (s : int) : int array =
   patch_maintenance := None;
   Fun.protect ~finally:(fun () -> patch_maintenance := saved)
     (fun () -> trip_peaks (superposed (printed_seg seg) s s))
-(* The most ancillas one trip holds at once. *)
-let seg_live_peak (one : (int * int * int array * int) list) : int =
-  List.fold_left (fun (l, m) (_, x) -> let l = l + x in (l, max m l)) (0, 0)
-    (List.sort compare (List.filter_map (fun (t, _, _, dl) -> if dl <> 0 then Some (t, dl) else None) one)) |> snd
-
 (* The most patch qubits one trip holds at once. *)
 let seg_patch_peak (seg : placed list) : int option =
   Option.map fst (patch_sweep (List.map (fun x -> (x.p_item, x.p_t, x.p_dur)) seg))
@@ -1851,25 +1820,17 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
   let release_sym () =
     if !sym_open > 0 then (decr sym_open; if !sym_open = 0 then restore := true)
     else (live := None; shadow := None) in
-  (* `derive-contracts`: the outstanding symbolic requests at the upper ends of their sizes
-     (`psym`; unknown once one has no bound), so the printed live count is the literal count
-     plus `psym` while the scheduler's own count is unknown *)
-  let psym = ref 0 and punknown = ref false in
   (* `derive-contracts`: the patch qubits this scope holds now *)
   let patch = ref (Some 0) in
-  let plive () = match !live with
-    | Some l -> Some l
-    | None -> (match !shadow with Some sh when not !punknown -> Some (sh + !psym) | _ -> None) in
   (* `derive-contracts`: a count that is 0 at every called instance *)
   let never (count : idx) = !derive_contracts && Sysc_box.upper (loop_env ()) (fold count) = Some 0 in
   (* `derive-contracts` (C1.4): a loop as the VM charges it: [k] trips in flight and never more
-     than the loop runs at a called instance, each at one trip's printed peaks [d], its live
-     ancillas [lv] and its patch qubits [pt] *)
-  let printed_trips ~(count : idx) (k : int) (d : int array) (lv : int option) (pt : int option) =
+     than the loop runs at a called instance, each at one trip's printed peaks [d] and its
+     patch qubits [pt] *)
+  let printed_trips ~(count : idx) (k : int) (d : int array) (pt : int option) =
     if !derive_contracts then begin
       let k = match Sysc_box.upper (loop_env ()) (fold count) with Some c -> min k c | None -> k in
       raise_printed (Array.map (fun x -> k * x) d);
-      note_ppeak (match plive (), lv with Some l, Some x -> Some (l + k * x) | _ -> None);
       note_patch (match !patch, pt with Some l, Some x -> Some (l + k * x) | _ -> None)
     end in
   let barriers = ref 0 and segments = ref [] in
@@ -1958,7 +1919,6 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
         max other same in
       let finish = ref 0 in
       let l0 = !live in
-      let pl0 = plive () in
       let timed = ref [] in
       let infos = ref [] in                  (* item, start, duration, route, services, live *)
       let place_op (o, f) =
@@ -2182,13 +2142,6 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
         raise_printed (trip_peaks (List.rev_map (fun ((_, t, dur, _, _, dl) as x) -> (t, dur, pd x, dl)) !infos));
         (* a top-level segment is logged below; a nested one marks its enclosing item *)
         if !win_depth = 1 then busy_flag := item_flag;
-        (* a packed loop at its printed live peak, where that is above the slots reserved for it *)
-        let above = List.fold_left (fun acc (it, _, dur, _, _, _) -> match acc, it with
-          | Some a, SLoop lp when dur > 0 -> Option.map (fun x -> a + max 0 (x - lp.lslots)) lp.lplive
-          | acc, _ -> acc) (Some 0) !infos in
-        note_ppeak (match pl0, above with
-          | Some l, Some a -> Some (l + a + IM.fold (fun _ v acc -> max acc v) !live_profile 0)
-          | _ -> None);
         let patch0 = !patch in
         (match !patch, patch_sweep (List.rev_map (fun (it, t, dur, _, _, _) -> (it, t, dur)) !infos) with
          | Some a, Some (pk, fin) -> note_patch (Some (a + pk)); patch := Some (a + fin)
@@ -2225,7 +2178,7 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
         ~budget:(match budget, l0 with Some b, Some l -> Some (b, l) | _ -> None) !timed);
       live := Option.map (fun l -> List.fold_left (fun a (_, d) -> a + d) l !live_events) !live;
       shadow := Option.map (fun l -> List.fold_left (fun a (_, d) -> a + d) l !live_events) !shadow;
-      if !restore && !sym_open = 0 then (live := !shadow; restore := false; psym := 0; punknown := false);
+      if !restore && !sym_open = 0 then (live := !shadow; restore := false);
       segments := List.rev_map (fun (it, t, dur, route, d, dl) ->
         let e = match route with
           | Some r -> max (t + dur) (Option.value ~default:0 (Hashtbl.find_opt route_last r))
@@ -2260,15 +2213,13 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
     end in
   let inner_budget () = match budget, !live with Some b, Some l -> Some (b - l) | _ -> None in
   let nested ctx ~budget ~live0 base body =
-    let saved = !live_offset and psaved = !plive_offset in
+    let saved = !live_offset in
     (match !live with Some l -> live_offset := saved + l | None -> unit_live_peak := None);
     let ptsaved = !patch_offset in
-    if !derive_contracts then begin
-      (match plive () with Some l -> plive_offset := psaved + l | None -> unit_plive_peak := None);
-      (match !patch with Some l -> patch_offset := ptsaved + l | None -> unit_patch_peak := None)
-    end;
+    if !derive_contracts then
+      (match !patch with Some l -> patch_offset := ptsaved + l | None -> unit_patch_peak := None);
     let r = schedule ctx ~budget ~live0 base body in
-    live_offset := saved; plive_offset := psaved; patch_offset := ptsaved; r in
+    live_offset := saved; patch_offset := ptsaved; r in
   (* `independent-trips` (see `independent_trips`): the period and the total of a loop whose body
      is only barrier calls with trips proved disjoint, or None (the loop stays serial).  Called
      after the body was scheduled (`last_body` is the body's). *)
@@ -2403,7 +2354,6 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
       printed_trips ~count k
         (Array.init M.n_services (fun i -> List.fold_left (fun m (name, _) ->
            max m (printed_of name (Hashtbl.find contract_services name)).(i)) 0 calls))
-        (Some priv)
         (List.fold_left (fun acc (name, _) ->
            match acc, Option.join (Hashtbl.find_opt printed_patch_peaks name) with
            | Some m, Some x -> Some (max m x) | _ -> None) (Some 0) calls);
@@ -2433,25 +2383,14 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
       @ Sysc_lin.choice_facts lo @ Sysc_lin.choice_facts hi in
     let saved_pipelined = !pipelined_inside in
     pipelined_inside := [];
-    (* `derive-contracts`: one trip's own live peak, the private ancillas of its packed calls
-       included (the VM charges a loop its overlapping trips times that peak) *)
-    let plive_before = !unit_plive_peak
-    and plive_base = Option.map (fun l -> !plive_offset + l) (plive ()) in
-    if !derive_contracts then unit_plive_peak := Some 0;
     let b, finish, live_after = with_enclosing v lo hi @@ fun () ->
       if range = [] then nested ctx ~budget:(inner_budget ()) ~live0:(Some 0) at body
       else with_more_facts ~frames:false ~terms:[ Var v ] range (fun () ->
         nested ctx ~budget:(inner_budget ()) ~live0:(Some 0) at body) in
-    let trip_live = match !unit_plive_peak, plive_base with
-      | Some q, Some o -> Some (max 0 (q - o)) | _ -> None in
-    if !derive_contracts then
-      unit_plive_peak := (match plive_before, !unit_plive_peak with
-        | Some x, Some y -> Some (max x y) | _ -> None);
     (* k trips of the segment in flight (the body was one segment, [s] its span) *)
     let loop_trips k (seg : placed list) (s : int) =
       if !derive_contracts then
-        printed_trips ~count:(Sub (hi, lo)) k (printed_trip seg s)
-          (Option.map (max (seg_live_peak (superposed seg s s))) trip_live) (seg_patch_peak seg) in
+        printed_trips ~count:(Sub (hi, lo)) k (printed_trip seg s) (seg_patch_peak seg) in
     let body_pipelined = !pipelined_inside in
     pipelined_inside := body_pipelined @ saved_pipelined;
     let span = relative_span finish at in
@@ -2628,10 +2567,10 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
         let saved_peaks = Array.copy unit_peaks and saved_sym = Array.copy unit_symbolic in
         let saved_live_peak = !unit_live_peak and saved_calls = !barrier_calls in
         let saved_printed = Array.copy unit_printed and saved_fallback = !unit_fallback in
-        let saved_plive = !unit_plive_peak and saved_flag = !busy_flag in
+        let saved_flag = !busy_flag in
         let saved_patch = !unit_patch_peak in
         Array.fill unit_peaks 0 n 0; Array.fill unit_symbolic 0 n false;
-        Array.fill unit_printed 0 n 0; unit_plive_peak := Some 0; unit_patch_peak := Some 0;
+        Array.fill unit_printed 0 n 0; unit_patch_peak := Some 0;
         unit_live_peak := Some 0; barrier_calls := 0;
         let lv = fresh ctx "rv_lb" in
         let result = try Some (sched (Var lv)) with Refused _ -> None in
@@ -2640,12 +2579,10 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
         let printed = Array.copy unit_printed in
         let lpatch = match !unit_patch_peak, !patch with
           | Some pk, Some l -> Some (max 0 (pk - (!patch_offset + l))) | _ -> None in
-        let lplive = match !unit_plive_peak, plive () with
-          | Some pk, Some l -> Some (max 0 (pk - (!plive_offset + l))) | _ -> None in
         unit_patch_peak := saved_patch;
         Array.blit saved_peaks 0 unit_peaks 0 n; Array.blit saved_sym 0 unit_symbolic 0 n;
         Array.blit saved_printed 0 unit_printed 0 n;
-        unit_fallback := saved_fallback; unit_plive_peak := saved_plive; busy_flag := saved_flag;
+        unit_fallback := saved_fallback; busy_flag := saved_flag;
         unit_live_peak := saved_live_peak; barrier_calls := saved_calls + calls;
         match result, live_peak with
         | Some (_, prog, total, Some 0), Some pk when not symbolic && calls = 0 ->
@@ -2660,7 +2597,7 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
                  let lacc = List.map (fun f ->
                    { space = f.fspace; sp = Sysc_lin.span_of f.fbase f.flen; write = f.fwrite }) fps in
                  Some { lprog = prog; lvar = lv; lspan = span; ldemand = peaks
-                      ; lfps = fps; lacc; lslots = slots; lprinted = printed; lpatch; lplive }
+                      ; lfps = fps; lacc; lslots = slots; lprinted = printed; lpatch }
              | _ -> None)
         | _ -> None in
   incr win_depth;
@@ -2745,10 +2682,7 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
                let ub = Sysc_box.upper (loop_env ()) n in
                let d = M.zero_services () in
                d.(5) <- M.rate (match ub with Some k -> min k ctx.batch_limit | None -> ctx.batch_limit) ctx.m.M.reset_ns;
-               raise_printed d;
-               if lit n = None then
-                 (match ub with Some k -> psym := !psym + k | None -> punknown := true);
-               note_ppeak (plive ())
+               raise_printed d
              end;
              barrier (batched_request ctx b n !base)
          | _, Some _, Some _ -> seg := SOp (o, f) :: !seg
@@ -2775,7 +2709,7 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
         let dead = never (Sub (hi, lo)) in
         (match printed_unless dead (fun () -> try_pack_loop v lo hi body) with
          | Some lp ->
-             seg := SLoop (if dead then { lp with lprinted = M.zero_services (); lplive = Some 0; lpatch = Some 0 }
+             seg := SLoop (if dead then { lp with lprinted = M.zero_services (); lpatch = Some 0 }
                            else lp) :: !seg
          | None ->
              flush ();
@@ -2840,15 +2774,11 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
              note_peak (match !live, private_bound ctx name args with
                | Some l, Some k -> Some (l + k) | _ -> None);
              if !derive_contracts then begin
-               if name <> !current_unit then
-                 note_ppeak (match plive (), printed_private ctx (loop_env ()) name args with
-                   | Some l, Some k -> Some (l + k) | _ -> None);
                (* the callee at its printed peaks; a self call holds the recursion's own *)
                (* a self call made while this level holds nothing adds nothing to the recursion's
                   own peaks (P = max(own, P)); made while it holds something, no constant bounds it *)
                if name = !current_unit then begin
                  busy_flag := true;
-                 if not (plive () = Some 0 && !plive_offset = 0) then note_ppeak None;
                  if not (!patch = Some 0 && !patch_offset = 0) then note_patch None
                end else begin
                  note_patch (match !patch, Option.join (Hashtbl.find_opt printed_patch_peaks name) with
@@ -2938,7 +2868,7 @@ let unit_ ctx ~(budget : int option) (u : unit_) : S.prog * idx =
   Array.fill unit_symbolic 0 (Array.length unit_symbolic) false;
   unit_live_peak := Some 0; live_offset := 0; unit_peak_exact := true;
   Array.fill unit_printed 0 (Array.length unit_printed) 0;
-  unit_fallback := []; unit_plive_peak := Some 0; plive_offset := 0;
+  unit_fallback := [];
   unit_patch_peak := Some 0; patch_offset := 0;
   busy_flag := false; busy_log := []; first_block := None;
   exact_ranks := (match Hashtbl.find_opt Sysc_alloc.recursions u.uname with
@@ -2957,7 +2887,6 @@ let unit_ ctx ~(budget : int option) (u : unit_) : S.prog * idx =
     Hashtbl.replace printed_services u.uname (Array.mapi (fun i x ->
       if i < 6 && List.exists (fun (j, _) -> j = i) !unit_fallback then cap.(i) else x) unit_printed);
     Hashtbl.replace printed_fallbacks u.uname (List.rev !unit_fallback);
-    Hashtbl.replace printed_live_peaks u.uname !unit_plive_peak;
     Hashtbl.replace printed_patch_peaks u.uname !unit_patch_peak;
     (* the service window: from the earliest start of an item that holds a service, but no later
        than the first statement the VM may time by intervals (everything after it is laid at an

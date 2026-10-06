@@ -132,12 +132,16 @@ let () =
            ; "unreached", arr (List.map q c.Sysc.c_unreached)
            ; "capacity_fallback", arr (List.map (fun (u, sv, what) ->
                obj [ "unit", q u; "service", q sv; "operation", q what ]) c.Sysc.c_fallback)
-           ; "qubits_at_machine", arr (List.map q c.Sysc.c_at_machine)
+           ; "qubits_at_machine", arr (List.map (fun (u, _) -> q u) c.Sysc.c_at_machine)
+           ; "qubits_at_machine_why", obj (List.map (fun (u, why) -> (u, q why)) c.Sysc.c_at_machine)
+           ; "qubits_rule", q c.Sysc.c_qubits_rule
+           ; "qubits_per_instance", obj (List.map (fun (u, _, w) -> (u, string_of_int w)) c.Sysc.c_per_instance)
            ; "required_machine_inputs", arr (List.map (fun b ->
                q (String.concat " " (List.map String.trim (String.split_on_char (Char.chr 10) b)))) c.Sysc.c_required_inputs)
            ; "round_room", (match c.Sysc.c_round_room with Some r -> string_of_int r | None -> "null")
-           ; "root_precheck", obj (List.map (fun (sv, x, cap) ->
-               (sv, obj [ "program_plus_maintenance", string_of_int x; "capacity", string_of_int cap ])) c.Sysc.c_root)
+           ; "root_precheck", obj (List.map (fun (sv, x, cap, exact, basis) ->
+               (sv, obj [ "program_plus_maintenance", string_of_int x; "capacity", string_of_int cap
+                        ; "exact", (if exact then "true" else "false"); "made_of", q basis ])) c.Sysc.c_root)
            ; "contracts", "{" ^ nl ^ String.concat ("," ^ nl) (List.map (fun (g, vs) ->
                "  " ^ q g ^ ": " ^ ints vs) c.Sysc.c_gadgets) ^ nl ^ "}" ] in
          let oc = open_out_bin path in output_string oc (doc ^ nl); close_out oc

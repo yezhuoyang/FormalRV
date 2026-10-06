@@ -79,6 +79,17 @@ let () =
   Sysc_expand.file_codes := (if Qec_families.is_multi checked.Sysc.lqec then checked.Sysc.lqec.Qec_ast.codes else []);
   (* the operations' durations (listing_report sets them too: C6 runs inside K6) *)
   Sysc_keep.c6_durations := Some (Sysc_keep.durations_of checked.Sysc.lmachine);
+  (* SYSC_REPLAY_QUBITS=point file: the `qubits` of the derived contracts (Sysc.qubits_replay),
+     from the dumped listing and its kept units, without the compile *)
+  (match Sys.getenv_opt "SYSC_REPLAY_QUBITS" with
+   | Some point ->
+       let params = List.filter_map (fun l -> match String.split_on_char '=' (String.trim l) with
+           | [ k; v ] -> Option.map (fun n -> (String.trim k, n)) (int_of_string_opt (String.trim v))
+           | _ -> None) (String.split_on_char (Char.chr 10) (Artifact_io.read_file point)) in
+       List.iter print_endline (Gexpr.with_physical_fold_cache (fun () ->
+         Sysc.qubits_replay ~region:(Sys.getenv_opt "SYSC_REPLAY_REGION" = Some "1") ~params checked file));
+       exit 0
+   | None -> ());
   (* SYSC_RENDER=path: the dumped listing as text (a refused compile writes none) *)
   (match Sys.getenv_opt "SYSC_RENDER" with
    | Some out -> let oc = open_out_bin out in output_string oc (Sys_ast.render file); close_out oc
