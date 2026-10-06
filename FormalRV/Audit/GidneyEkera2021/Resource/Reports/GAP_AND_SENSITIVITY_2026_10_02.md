@@ -35,6 +35,13 @@ omission is the paper's gap, a modelling choice of ours is ours.
 >   the fixes (`route_10`, `routebw_x0.1`, `magic_270000`, `paper_literal`) have not been re-run** and stay
 >   "admitted before the fixes, re-validation pending". Design records:
 >   `docs/design/VM_CROSS_TRIP_IDENTITY_SOUNDNESS.md`.
+> - **A third soundness defect of the VM is open (found 2026-10-06, not yet fixed).** When the VM reuses
+>   a gadget's summary at another address, a qubit the gadget addresses at a FIXED position can be dropped
+>   if it lay inside a parameter-addressed range at the gadget's first call; a later call's use of that
+>   fixed qubit is then not seen, and a real conflict on it validates (the VM refuses the same listing with
+>   reuse switched off). Found by this audit's independent review of an unrelated VM change. Whether GE2021
+>   has a gadget of that shape is not known, so **the installed listing's admission is again "pending
+>   re-validation"** until the defect is fixed and the listing walked again.
 > - **The installed 16.30 d listing is VM-admitted (2026-10-05).** The VM's own runtime upper bound is
 >   1,408,696,391,683,647 ns, equal to the compiler's figure to the nanosecond. The VM's peaks, with the
 >   background maintenance of the 9,493 data blocks included: 16,096,437 of 22,325,184 qubits (72.1%),
