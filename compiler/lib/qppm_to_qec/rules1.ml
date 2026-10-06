@@ -630,7 +630,15 @@ let anc_lookup (c : ctx) (e : idx) : idx * int =
   let e = norm (fold e) in
   let disjoint x y =
     let positive = function Lit n -> n > 0 | _ -> false in
-    positive (fold (Sub (x, y))) || positive (fold (Sub (y, x))) in
+    (* `12*k` and `k*12 + 2` are one base spelled two ways: after a common +1 shift both
+       normalise to `base + n`, and equal bases with different n are different cells
+       (formalrv-53's fix, 2026-10-06; `fold (Sub ..)` cannot cancel the two spellings). *)
+    let split z = match norm (fold (Add (z, Lit 1))) with
+      | Add (b, Lit n) -> Some (b, n) | _ -> None in
+    positive (fold (Sub (x, y))) || positive (fold (Sub (y, x)))
+    || (match split x, split y with
+        | Some (bx, nx), Some (by, ny) -> bx = by && nx <> ny
+        | _ -> false) in
   let rec lookup = function
     | [] ->
         refuse "source ancilla anc[%s] has no prepared logical port in this scope; importing a caller's preparation requires an explicit port binding" (pp e)
