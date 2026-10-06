@@ -58,7 +58,7 @@ PAPERS = {
         "machine": "FormalRV/Audit/Gidney2025/Resource/Inputs/Paper/paper.machine",
         "spec": "FormalRV/Audit/Gidney2025/Resource/Inputs/Paper/gadgets.sysspec",
         "maintenance": "background",
-        "opts": "pack-calls,unroll-small,pipeline-loops,peel-first,presence-split,dyadic-clocks,min-arms",  # S3 passes and min-arms (F41): user decisions 2026-10-05
+        "opts": "pack-calls,unroll-small,pipeline-loops,peel-first,presence-split,dyadic-clocks,min-arms,fan-ladders",  # S3 passes, min-arms (F41), fan-ladders: user decisions 2026-10-05
     },
     "CainXu2026": {
         "qec": "FormalRV/Audit/CainXu2026/CainXu2026.qec",
