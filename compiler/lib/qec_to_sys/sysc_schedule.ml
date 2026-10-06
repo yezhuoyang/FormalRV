@@ -1691,6 +1691,21 @@ let pipeline ctx ~(budget : int option) (v : string) (lo : idx) (hi : idx) (seg 
         and a1 = Array.of_list (item_accesses ctx ~shift:(at 1) x.p_item) in
         Array.mapi (fun p (y : access) -> y.space = "data" && p < Array.length a1 && a1.(p).sp <> y.sp) a0) arr in
     let member i p = family && i < Array.length moved && p < Array.length moved.(i) && moved.(i).(p) in
+    (* Trips at every distance at once: the index advanced by 1 + e, e a fresh natural.  A
+       pair of items proved apart there is apart at every literal distance d >= 1 (the
+       instance e = d - 1, whose facts are an instance of these), so `need d` examines only
+       the other pairs: one pass over all pairs instead of one per distance (a fused family
+       loop of 200 items spent hours here, F56). *)
+    let book0 x = x.p_dur = 0 && (match x.p_item with SCall _ | SLoop _ -> true | _ -> false) in
+    let suspect : bool array array Lazy.t = lazy (prof "pipeline all_free" @@ fun () ->
+      with_more_facts ~terms:[ fold (Add (lo, w)); fold (Add (Add (lo, w), Add (Var "rv_pipedist", Lit 1))) ]
+        (exists_at (Add (Var "rv_pipedist", Lit 1))) @@ fun () ->
+      (let base_acc = base_accs () in
+       let at_any = [ (v, fold (Add (Add (lo, w), Add (Var "rv_pipedist", Lit 1)))) ] in
+       let sh = Array.map (fun x -> item_accesses ctx ~shift:at_any x.p_item) arr in
+       Array.mapi (fun i x -> Array.mapi (fun j y ->
+         not (book0 x) && not (book0 y)
+         && conflict ~member_a:(member i) ~member_b:(member j) base_acc.(i) sh.(j)) arr) arr)) in
     (* the least d*P over every conflicting pair at distance d *)
     let need d = match Hashtbl.find_opt memo d with
       | Some r -> r
@@ -1714,7 +1729,7 @@ let pipeline ctx ~(budget : int option) (v : string) (lo : idx) (hi : idx) (seg 
             List.init (Array.length arr) (fun j -> (arr.(i).p_end - arr.(j).p_t, i, j)))) in
           let pairs = List.stable_sort (fun (a, _, _) (b, _, _) -> compare b a) pairs in
           List.iter (fun (_, i, j) -> let x = arr.(i) and y = arr.(j) in
-            if not (book x) && not (book y) && x.p_end - y.p_t > !m then begin
+            if not (book x) && not (book y) && x.p_end - y.p_t > !m && (Lazy.force suspect).(i).(j) then begin
               let wx = win x and wy = win y in
               if wx = None && wy = None then begin
                 if conflict ~member_a:(member i) ~member_b:(member j) base_acc.(i) sh.(j)
@@ -1734,17 +1749,9 @@ let pipeline ctx ~(budget : int option) (v : string) (lo : idx) (hi : idx) (seg 
     let ceil_div a b = (a + b - 1) / b in
     (* Trips at every distance at once: the index advanced by 1 + e, e a fresh natural.  When
        no pair conflicts there, no distance does, and only the services bound the period. *)
-    let all_free = prof "pipeline all_free" @@ fun () ->
+    let all_free =
       Hashtbl.mem Sysc_expand.independent_binders v ||
-      with_more_facts ~terms:[ fold (Add (lo, w)); fold (Add (Add (lo, w), Add (Var "rv_pipedist", Lit 1))) ]
-        (exists_at (Add (Var "rv_pipedist", Lit 1))) @@ fun () ->
-      (let base_acc = base_accs () in
-       let at_any = [ (v, fold (Add (Add (lo, w), Add (Var "rv_pipedist", Lit 1)))) ] in
-       let sh = Array.map (fun x -> item_accesses ctx ~shift:at_any x.p_item) arr in
-       let book x = x.p_dur = 0 && (match x.p_item with SCall _ | SLoop _ -> true | _ -> false) in
-       not (Array.exists Fun.id (Array.mapi (fun i x -> not (book x) &&
-         Array.exists Fun.id (Array.mapi (fun j y -> not (book y)
-           && conflict ~member_a:(member i) ~member_b:(member j) base_acc.(i) sh.(j)) arr)) arr))) in
+      not (Array.exists (Array.exists Fun.id) (Lazy.force suspect)) in
     (* otherwise at most 64 distances are examined: a period is never below span/64 *)
     let reach = if n <= 4 then 4096 else 64 in
     (* at most 512 trips superposed when no distance conflicts (the superposition is checked
