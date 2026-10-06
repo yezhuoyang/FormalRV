@@ -471,7 +471,7 @@ let check_fan_callers (what : string) (body : S.prog) : int =
   (* a request or release of a range, alone or batched by the ancilla bandwidth: a loop of
      literal trips whose trip k names the literal count c_k at base + c_0 + ... + c_(k-1); the
      range [base, base + total) *)
-  let ranged (p : S.prog) : (bool * idx * idx) option = match p with
+  let ranged0 (p : S.prog) : (bool * idx * idx) option = match p with
     | S.Op { S.kind = (S.RequestAncilla n | S.ReleaseAncilla n) as k; S.sites = [ site ]; _ } ->
         Some ((match k with S.RequestAncilla _ -> true | _ -> false), fold site.S.sidx, fold n)
     | S.ForRange (v, lo, hi, _, S.Op { S.kind = (S.RequestAncilla n | S.ReleaseAncilla n) as k; S.sites = [ site ]; _ }) ->
@@ -496,7 +496,14 @@ let check_fan_callers (what : string) (body : S.prog) : int =
     | _ -> () in
   collect body;
   if !bases = [] then 0 else begin
-    let ws = List.sort_uniq compare !bases in
+    (* one representative per workspace base: two writings of one address (the same linear
+       form) are one base.  A request written `a + (b + c)` where the call passes `(a + b) + c`
+       was read as another operation naming the workspace (F54). *)
+    let same a b = a = b || lit_diff a b = Some 0 in
+    let ws = List.fold_left (fun acc b -> if List.exists (same b) acc then acc else b :: acc) []
+        (List.sort_uniq compare !bases) in
+    let canon (b : idx) : idx = match List.find_opt (same b) ws with Some w -> w | None -> b in
+    let ranged (p : S.prog) = Option.map (fun (req, b, n) -> (req, canon b, n)) (ranged0 p) in
     (* the widest request at each workspace base: the range no other operation may name *)
     let width : (idx, int) Hashtbl.t = Hashtbl.create 4 in
     let rec widths (p : S.prog) = match p with
@@ -557,7 +564,7 @@ let check_fan_callers (what : string) (body : S.prog) : int =
             refusal "%s: a call of %s names a cell of a fan workspace outside `cw`" what n;
           let need = match Hashtbl.find_opt fan_cells n with
             | Some k -> k | None -> refusal "%s: the fan helper %s was not checked" what n in
-          (match List.assoc_opt (fold cw) live with
+          (match List.assoc_opt (canon (fold cw)) live with
            | None -> refusal "%s: the workspace ancilla[%s] of a call of %s is not requested before it" what (pp cw) n
            | Some k when k < need ->
                refusal "%s: the workspace ancilla[%s] of %d cells is narrower than the %d cells %s uses" what (pp cw) k need n

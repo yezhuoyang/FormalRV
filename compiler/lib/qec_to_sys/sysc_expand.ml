@@ -652,12 +652,32 @@ let members_injective ?(unit_name = "") (fn : Qec_ast.fan) : bool =
                     | Some ts -> List.for_all (fun t -> not (mentions t)) ts
                     | None -> false)) !args
           | _ -> false) r in
-  let by_req = (not linear) && by_requires () in
-  let ok = linear || by_req in
+  (* linear once the unit's requires make its truncated subtractions exact (`F - 1376` with
+     `1376 <= F` carried): under those facts and lo <= v, 1 <= d, v + d <= hi - 1, the patch at
+     v + d is the patch at v plus a nonzero multiple of d (Sysc_lin.exact reads a subtraction
+     linearly only where the facts prove it does not truncate) *)
+  let linear_exact () = match Hashtbl.find_opt unit_requires unit_name with
+    | None -> false
+    | Some r ->
+        let ge, ne = Sysc_lin.facts_of_requires r in
+        (try
+           Sysc_lin.with_facts ~ge ~ne (fun () ->
+             let lo = Sysc_lin.exact (fold fn.Qec_ast.flo) and hi = Sysc_lin.exact (fold fn.Qec_ast.fhi) in
+             let range = [ Sysc_lin.fsub ([ (v, 1) ], 0) lo
+                         ; ([ (d, 1) ], -1)
+                         ; Sysc_lin.fsub hi ([ (v, 1); (d, 1) ], 1) ] in
+             Sysc_lin.with_facts ~ge:range (fun () ->
+               match Sysc_lin.fsub (Sysc_lin.exact p') (Sysc_lin.exact p) with
+               | [ (x, c) ], 0 -> x = d && c <> 0
+               | _ -> false))
+         with _ -> false) in
+  let by_exact = (not linear) && linear_exact () in
+  let by_req = (not linear) && (not by_exact) && by_requires () in
+  let ok = linear || by_exact || by_req in
   if Sys.getenv_opt "SYSC_FAMILY_TRACE" <> None then
     Printf.eprintf "[family] %s: members over %s, patch %s: %s
 %!" unit_name v (pp p)
-      (if linear then "distinct (linear)" else if by_req then "distinct (by the unit's requires)" else "not proved distinct: serial");
+      (if linear then "distinct (linear)" else if by_exact then "distinct (linear, its subtractions exact by the unit's requires)" else if by_req then "distinct (by the unit's requires)" else "not proved distinct: serial");
   if ok then incr families_proved;
   ok
 
