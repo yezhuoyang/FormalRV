@@ -991,19 +991,43 @@ let spec_units = ["qubits","total";"runtime","ns";"qubits_min","total";"runtime_
  "output_qubits","total";"workspace_qubits","total";"latency","ns";
  "block_qubits","total";"measure_qubits","total";"round","ns";
  "classical_memory","bits";"buffer_bits","bits";"decoder_window_rounds","total";
- "period","ns";"syndrome_bits","total";"blocks","total";"logical_ancilla","total"]
+ "period","ns";"syndrome_bits","total";"blocks","total";"logical_ancilla","total";
+ (* The declared service window of a gadget contract (owner decision 2026-10-05):
+    `service_window: <lo> .. <hi> ns`, the half-open window [lo, hi) from the gadget's start that
+    holds every nonzero service reservation. Kept as the two fields below. A later
+    `<service>_window` would override it for one service; no such field exists yet. *)
+ "service_window","ns";
+ (* maintenance contract: the rounds of one decode batch of an idle block *)
+ "decode_batch_rounds","total"]
+let window_lo="service_window.lo" and window_hi="service_window.hi"
 let optional_machine_units = ["decoder_bandwidth","bits/us";"classical_memory","bits";"decoder_window_rounds","total"]
 let fields line allowed s =
   let prefix,s=split_at line s "{" in let s,suffix=split_at line s "}" in
   if not(List.mem prefix ["machine";"resource"]) || suffix<>"" then fail line "SPEC_SYNTAX" "unexpected text outside quantity block";
-  let result=List.map(fun field->let k,v=split_at line field ":" in
-    let unit=match List.assoc_opt k allowed with Some u->u | None->fail line "SPEC_FIELD" ("unknown field "^k) in k,quantity line unit v) (split s) in
+  let result=List.concat(List.map(fun field->let k,v=split_at line field ":" in
+    let unit=match List.assoc_opt k allowed with Some u->u | None->fail line "SPEC_FIELD" ("unknown field "^k) in
+    if k<>"service_window" then [k,quantity line unit v] else (
+      (* both ends carry the one written unit *)
+      let lo,hi=match find v ".." with
+        | Some i->trim(sub v 0 i),trim(sub v (i+2) (String.length v))
+        | None->fail line "SPEC_SYNTAX" "service_window is <lo> .. <hi> ns" in
+      let u=match String.rindex_opt hi ' ' with
+        | Some i->sub hi (i+1) (String.length hi)
+        | None->fail line "UNIT" "explicit ns unit required" in
+      if lo="" || find hi ".."<>None then fail line "SPEC_SYNTAX" "service_window is <lo> .. <hi> ns";
+      [window_lo,quantity line unit (lo^" "^u);window_hi,quantity line unit hi])) (split s)) in
   let names=List.map fst result in if List.length names<>List.length(List.sort_uniq compare names) then fail line "DUPLICATE_FIELD" "duplicate quantity"; result
 
 type node={text:string;line:int;children:node list}
-type gadget={name:string;formals:string list;span:expr;span_text:string;body:node list;line:int}
+type gadget={name:string;formals:string list;span:expr;span_text:string;body:node list;line:int;
+ extents:string (* the header's register extents, text; read only for a maintenance round body *)}
 type source={machine:(string*int)list; specs:(string*(string*expr)list)list; env:(string*affine)list;
- gadgets:(string*gadget)list; body:node list; widths:(string*expr)list; data:expr; path:string}
+ gadgets:(string*gadget)list; body:node list; widths:(string*expr)list; data:expr; path:string;
+ mraw:(string*expr)list (* the machine block as written: fields with their units *);
+ mmode:string option (* the declared maintenance mode: `maintenance background|explicit|none` *);
+ mround:(string*int) option (* the round call an explicit declaration names, line *);
+ interfaces:(string*(string*int))list (* spec -> its `resource_interface` line as written, line *);
+ round_bodies:(string*(string*int))list (* maintenance contract -> its `round_body` call text, line *)}
 let parse path =
   let channel=open_in_bin path in
   let lines=ref [] and n=ref 0 in
@@ -1025,7 +1049,7 @@ let parse path =
       let children=block depth in nodes:={text;line;children}::!nodes
     done; List.rev !nodes in
   let machine=ref None and specs=ref [] and env=ref(List.map(fun(k,n)->k,scalar_z n) !input_scalars)
-    and params=ref None and gadgets=ref [] and program=ref None in
+    and params=ref None and gadgets=ref [] and program=ref None and mraw=ref [] and round_bodies=ref [] and mmode=ref None and mround=ref None and interfaces=ref [] in
   let closed text =
     let b=Buffer.create 200 in Buffer.add_string b text;
     while not(String.contains (Buffer.contents b) '}') && !i<Array.length a do
@@ -1041,6 +1065,7 @@ let parse path =
       List.iter(fun(k,u)->match List.assoc_opt k values with
         | None->fail line "MACHINE" ("missing "^k)
         | Some 0 when u="ns"->fail line "DURATION" (k^" must be positive") | _->()) machine_units;
+      mraw:=fs;
       machine:=Some values)
     else if starts "spec " text && ends ":" text then (
       let name=trim(sub text 5 (String.length text-1)) in
@@ -1049,7 +1074,31 @@ let parse path =
       let d,t,l=a.(!i) in incr i;
       if d=0 || not(starts "resource " t) then fail l "SPEC" "expected indented resource clause";
       specs:=(name,fields l spec_units (closed t))::!specs;
-      if !i<Array.length a then (let d,t,_=a.(!i) in if d>0 && starts "resource_interface " t then incr i))
+      if !i<Array.length a then (let d,t,l=a.(!i) in if d>0 && starts "resource_interface " t then (
+        interfaces:=(name,(t,l)):: !interfaces; incr i));
+      (* `round_body <gadget>(<literal arguments>)`: one round of one maintained block is this call
+         (a maintenance contract only; the VM measures the call against the contract). *)
+      if !i<Array.length a then (let d,t,l=a.(!i) in if d>0 && starts "round_body " t then (
+        incr i;
+        if not (name="maintenance" || starts "maintenance." name || starts "maintenance@" name) then
+          fail l "SPEC_SYNTAX" ("round_body belongs to a maintenance contract, not spec "^name);
+        round_bodies:=(name,(trim(sub t 11 (String.length t)),l)):: !round_bodies)))
+    else if starts "maintenance " text then (
+      (* The maintenance mode of the listing, declared: `background` (idle blocks are kept alive by
+         the reservation of spec maintenance), `explicit` (idle rounds and their decodes are
+         operations of the listing) or `none` (nothing keeps idle data alive). *)
+      if !mmode<>None then fail line "MAINTENANCE_MODE" "duplicate maintenance declaration";
+      let m=trim(sub text 12 (String.length text)) in
+      (* `maintenance explicit <gadget>(<literal arguments>)` names the listing's round call *)
+      let m=if starts "explicit " m then (
+          let call=trim(sub m 9 (String.length m)) in
+          if find call "("=None || not (ends ")" call) then
+            fail line "MAINTENANCE_MODE" "an explicit declaration names its round call: `maintenance explicit <gadget>(<literal arguments>)`";
+          mround:=Some (call,line); "explicit")
+        else m in
+      if not (List.mem m ["background";"explicit";"none"]) then
+        fail line "MAINTENANCE_MODE" "the declaration is `maintenance background`, `maintenance explicit [<round call>]` or `maintenance none`";
+      mmode:=Some m)
     else if starts "params " text then (
       if !params<>None then fail line "PARAMETER" "duplicate params"; params:=Some(split(sub text 7 (String.length text))))
     else if starts "witness " text then List.iter(fun item->
@@ -1057,11 +1106,11 @@ let parse path =
       env:=(k,scalar_z(natural_z line v))::!env) (split(sub text 8 (String.length text)))
     else if starts "gadget " text then (
       let name,rest=split_at line (sub text 7 (String.length text)) "[" in
-      let _,rest=split_at line rest "](" in let args,span=split_at line rest ") spans " in
+      let extents,rest=split_at line rest "](" in let args,span=split_at line rest ") spans " in
       if not(ends ":" span) || List.mem_assoc name !gadgets then fail line "GADGET" "invalid or duplicate gadget";
       let formals=split args in
       if List.length formals<>List.length(List.sort_uniq compare formals) then fail line "GADGET" "duplicate formal";
-      let g={name;formals;span=quantity line "ns" (sub span 0 (String.length span-1));span_text=sub span 0 (String.length span-1);body=block 0;line} in
+      let g={name;formals;span=quantity line "ns" (sub span 0 (String.length span-1));span_text=sub span 0 (String.length span-1);body=block 0;line;extents} in
       if g.body=[] then fail line "GADGET" "empty body requires skip";
       gadgets:=(name,g)::!gadgets)
     else if starts "program[" text && ends "]:" text then (
@@ -1108,7 +1157,7 @@ let parse path =
     fail 0 "WITNESS" ("witness must bind exactly the parameters; missing: "^
       String.concat ", " (List.filter(fun k->not(List.mem k supplied)) declared)^
       "; unexpected: "^String.concat ", " (List.filter(fun k->not(List.mem k declared)) supplied));
-  {machine;specs= !specs;env= !env;gadgets= !gadgets;body;widths;data;path}
+  {machine;specs= !specs;env= !env;gadgets= !gadgets;body;widths;data;path;mraw= !mraw;round_bodies= !round_bodies;mmode= !mmode;mround= !mround;interfaces= !interfaces}
 
 (* Formals of [g] that occur only inside table brackets (every enclosing bracket is a table
    read, none is a register operand) or as arguments of calls. Such a formal can be lifted to a
@@ -2221,6 +2270,71 @@ let gen_add (cur:('a,'b) Hashtbl.t) (old:('a,'b) Hashtbl.t ref) key v =
     old := Hashtbl.copy cur; Hashtbl.reset cur);
   Hashtbl.add cur key v
 let inferred=ref []
+(* Printed contracts as the verdict's basis (specs/DESIGN_v2.md, 2026-10-05). All off by default.
+   --require-specs: every called gadget has a complete constant contract and every printed contract
+   was checked against a body in this run. --collect-contract-violations: contract refusals are
+   listed, never admitted. *)
+let require_specs=ref false
+(* --report-contracts: the per-gadget measurements (`contracts`, `unreached_gadgets`) in the report,
+   as under --require-specs, with no other effect. *)
+let report_contracts=ref false
+(* --exact-footprints: no footprint is taken from a symbolic region whose borrowed sites may coincide
+   (see apply_contract); every reported footprint is then measured at the called instances. *)
+let exact_footprints=ref false
+(* a machine input file was given (--machine) *)
+let machine_given=ref false
+(* The fields of a maintenance contract that the round body is measured against. Every other field
+   of a maintenance contract (decoders, blocks, logical_ancilla, period, syndrome_bits) is a model
+   input: no body verifies it. `spec inputs.<contract>` restates such fields as authored input; it
+   lives in the machine file, which pins it. *)
+let maintenance_verified=["round";"block_qubits";"measure_qubits";"gates";"classical_data_bandwidth";"ancilla_bandwidth";"qubit_routing_bandwidth";
+  (* a phase's measure bits: at least the syndrome bits its round body writes *)
+  "syndrome_bits";
+  (* compared by the classical-memory rule: decoder_window_rounds = the machine's field, and
+     buffer_bits = decoder_window_rounds x the measure bits of one round (DECODER_WINDOW) *)
+  "buffer_bits";"decoder_window_rounds"]
+(* `blocks` of a per-code contract is fixed by the data register (blocks x block_qubits = its width)
+   exactly when that contract is the only one; with several codes the split is not. *)
+let single_code=ref false
+(* the declared maintenance mode of the listing being checked *)
+let maintenance_declared : string option ref = ref None
+(* The round gadget an explicit declaration names, and whether the program walk called it on qubits
+   of the data register. *)
+let explicit_round : string option ref = ref None
+let explicit_round_called=ref false
+let explicit_name="maintenance explicit"
+let maintenance_input spec k =
+  not (List.mem k maintenance_verified)
+  && not (k="blocks" && !single_code)
+  && not (List.mem_assoc "decode_batch_rounds" spec && (k="decoders" || k="decode_batch_rounds"))
+let input_name name = if String.length name>7 && String.sub name 0 7="inputs." then Some (String.sub name 7 (String.length name-7)) else None
+let collect_violations=ref false
+(* Walks whose refusal a caller may answer with a narrower or exact walk (a parametric walk, a walk
+   over a loop's whole range): there a contract refusal is raised as usual, never collected. *)
+let speculation=ref 0
+let violations : ((string * string) * (string * Z.t * int * string)) list ref = ref []
+(* Per gadget whose contract check ran: instances checked, and the largest footprint, span and
+   service peaks and the hull of the busy windows they were measured at. *)
+type contract_measure={mutable cinstances:int;
+  (* Of those, the checks that ran inside a parametric or whole-range walk. There the callee is
+     measured over a region of argument values, not at one called instance: the figures are bounds
+     over the region (for example two borrowed blocks that coincide at the called arguments are
+     counted apart), sound and possibly above the measurement at the instances called. The verdict
+     does not depend on it: a contract the region's bound exceeds makes that walk fail and the exact
+     walk decide. FORMALRV_VM_NO_PARAM=1 measures every instance exactly. *)
+  mutable csymbolic:int;mutable cfoot:Z.t;
+  (* footprints: [cfoot] over the checks at called instances (and, under --exact-footprints, over
+     symbolic checks whose sites are pairwise disjoint over the region: exact at each instance);
+     [cbound] over the other symbolic checks, a bound over their regions; [cmeasured] counts the former *)
+  mutable cbound:Z.t;mutable cmeasured:int;mutable cspan:Z.t;cpeaks:int array;mutable cwindow:(Z.t*Z.t) option}
+let contract_measures : (string, contract_measure) Hashtbl.t = Hashtbl.create 64
+(* (spec, field) pairs some check read in this run. *)
+let spec_reads : (string * string, unit) Hashtbl.t = Hashtbl.create 256
+(* The pre-contract summary and declared span of the latest call whose contract was applied. *)
+let last_contract_input : (string * summary * Z.t) option ref = ref None
+let maintenance_rounds : (string * string) list list ref = ref []
+let maintenance_decode : (string * string) list list ref = ref []
+let maintenance_routing_undeclared=ref false
 let loc_count_only = Sys.getenv_opt "FORMALRV_VM_LOC_COUNT_ONLY" = Some "1"
 let budget_check line code label actual limit = if actual>limit && not loc_count_only then fail line code (Printf.sprintf "%s: reservation %d exceeds limit %d" label actual limit)
 let budget_check_z line code label actual limit = if Z.gt actual (Z.of_int limit) && not loc_count_only then
@@ -2591,8 +2705,14 @@ let interpret source =
  let machine k=List.assoc k source.machine in
  let actions=ref [] and structured=ref false in
  let widths=List.map(fun(k,e)->k,constant_z 0 (k^" register bound") (eval 0 source.env [] e))source.widths in
+ (* The registers operands are bounded by: the program's, except while a maintenance contract's
+    round body is measured in a frame of its own (then the extents of that gadget's header). *)
+ let widths_now=ref widths in
  let spec_value line env bounds spec key = match List.assoc_opt key spec with
-   | Some e->constant line key (eval line env bounds e)
+   | Some e->
+     if !require_specs then (match List.find_opt (fun (_,s)->s==spec) source.specs with
+       | Some (name,_) -> Hashtbl.replace spec_reads (name,key) () | None -> ());
+     constant line key (eval line env bounds e)
    | None->fail line "MISSING_SPEC" ("missing field "^key) in
  let factory=List.assoc_opt "factory" source.specs in
  let factory_ccz=List.assoc_opt "factory_ccz" source.specs in
@@ -2621,7 +2741,7 @@ let interpret source =
     contract, blocks on spec maintenance, ...) keep their own refusals in maintenance_contracts. *)
  (let used_maintenance=["block_qubits";"measure_qubits";"gates";"decoders";"classical_data_bandwidth";
      "ancilla_bandwidth";"qubit_routing_bandwidth";"round";"buffer_bits";"decoder_window_rounds";"period";
-     "syndrome_bits";"blocks";"logical_ancilla"]
+     "syndrome_bits";"blocks";"logical_ancilla";"decode_batch_rounds"]
   and used_factory=["output_qubits";"workspace_qubits";"latency";"gates";"decoders";"classical_data_bandwidth";
      "qubit_routing_bandwidth"] in
   List.iter (fun (name,spec)->
@@ -2674,6 +2794,269 @@ let interpret source =
      | Some w when o.base.terms<>[] || Z.gt (Z.add o.base.c o.count) w ->
        fail 0 "OUTPUT_RECORDS" (o.reg^" output exceeds program register bound")
      | _ -> ()) !cm_output_sites);
+ let is_factory name=List.mem name ["factory";"factory_ccz";"factory_autoccz"] in
+ (* A service window belongs to a gadget contract that declares the six services it bounds. *)
+ List.iter (fun (name,spec)->if List.mem_assoc window_lo spec then (
+     if not (List.mem_assoc name source.gadgets) then
+       fail 0 "SPEC_FIELD" ("service_window belongs to a gadget contract, not spec "^name);
+     if not (Array.for_all (fun k->List.mem_assoc k spec) service_fields) then
+       fail 0 "SPEC_FIELD" ("spec "^name^": service_window needs the six service fields it bounds")))
+   (List.rev source.specs);
+ single_code:=List.length (List.filter (fun (name,_)->match maintenance_name name with
+     | Some (code,None) -> code<>"" | _ -> false) source.specs)=1;
+ maintenance_declared:=source.mmode;
+ (* The declared mode against the listing. Every maintenance charge comes from a maintenance
+    contract (the data register's blocks at the root; a patch allocation, refused without one), so
+    a listing declared `explicit` or `none` is charged no maintenance exactly when it carries no
+    such contract: that is required. `background` requires the contract. *)
+ (let contracts=List.filter (fun (name,_)->maintenance_name name<>None) source.specs in
+  match source.mmode,contracts with
+  | Some ("explicit"|"none" as m),(name,_)::_ -> fail 0 "MAINTENANCE_MODE"
+      (Printf.sprintf "the listing declares `maintenance %s` and carries spec %s: with that mode no maintenance contract may charge" m name)
+  | Some "background",[] -> fail 0 "MAINTENANCE_MODE" "the listing declares `maintenance background` and carries no maintenance contract"
+  | _ -> ());
+ (* `explicit` is a checked claim under --require-specs: it names the round call (measured below). *)
+ if !require_specs && source.mmode=Some "explicit" && source.mround=None then fail 0 "MAINTENANCE_MODE"
+   "`maintenance explicit` names its round call under --require-specs: `maintenance explicit <gadget>(<literal arguments>)`";
+ (* --require-specs: nothing a reader ignores may sit in the listing. A resource_interface clause is
+    not read by this VM; its keys must at least be the ones the interface reader knows. *)
+ if !require_specs then List.iter (fun (name,(text,l))->
+     let inner=match find text "{",String.rindex_opt text '}' with
+       | Some a,Some b when b>a -> sub text (a+1) b
+       | _ -> fail l "UNCHECKED_FIELD" ("spec "^name^": resource_interface is not one closed clause") in
+     List.iter (fun entry->if trim entry<>"" then (
+         let key=trim (match String.index_opt entry ':' with Some c -> String.sub entry 0 c | None -> entry) in
+         if not (List.mem key ["borrows";"private";"returns";"private_qubits";"reads";"controls";"writes";"pending";"decodes";"routing"]) then
+           fail l "UNCHECKED_FIELD" (Printf.sprintf "spec %s: resource_interface key %s is read by no reader" name key)))
+       (String.split_on_char ';' inner)) (List.rev source.interfaces);
+ (* `spec inputs.<contract>`: authored values of the fields of a maintenance contract that no round
+    body verifies. Each must be such a field and equal the contract's. *)
+ List.iter (fun (name,spec)->match input_name name with
+   | None -> ()
+   | Some target ->
+     (match (if maintenance_name target<>None then List.assoc_opt target source.specs else None) with
+      | None -> fail 0 "MAINTENANCE_INPUT" ("spec "^name^" names no maintenance contract of this listing")
+      | Some m -> List.iter (fun (k,e)->
+          if not (maintenance_input m k) then fail 0 "MAINTENANCE_INPUT"
+            (Printf.sprintf "spec %s: %s is verified by the VM; it is not an input" name k);
+          if List.assoc_opt k m<>Some e then fail 0 "MAINTENANCE_INPUT"
+            (Printf.sprintf "spec %s: %s differs from spec %s" name k target)) spec)) (List.rev source.specs);
+ (* `decode_batch_rounds: r` on a maintenance contract. The syndrome of an idle block is decoded in
+    batches of r rounds: one batch is one decode job of r x b bits, b the measure bits of one round
+    (a base contract: measure_qubits; a phase: syndrome_bits). Batches arrive every r x T, T the time
+    between two rounds (base: round; phase: period), so the k = `decoders` decoders of the block keep
+    up exactly when job(r) <= k x r x T. job is the duration this VM gives a `decode_syndrome` of
+    that many bits (the statement rule below, at "let duration=match decoder_bandwidth"): the
+    decoder latency alone when the machine declares no decoder_bandwidth or the bits pass in the
+    latency (ceil(1000 x bits / decoder_bandwidth) <= decoder_latency_ns); otherwise the record
+    needs an input phase of at least ceil(1000 x bits / decoder_bandwidth) ns and the job is that
+    plus the latency. A batch may not exceed the rounds a decoder buffers: the machine must declare
+    decoder_window_rounds, and r <= it. *)
+ List.iter (fun (name,spec)->match maintenance_name name with
+   | Some (_,phase) when List.mem_assoc "decode_batch_rounds" spec ->
+     let refuse m=fail 0 "MAINTENANCE_DECODE" ("spec "^name^": "^m) in
+     let get k=if List.mem_assoc k spec then spec_value 0 source.env [] spec k else refuse ("decode_batch_rounds needs field "^k) in
+     let r=get "decode_batch_rounds" and k=get "decoders" in
+     let per_round=get (if phase=None then "measure_qubits" else "syndrome_bits")
+     and between=get (if phase=None then "round" else "period") in
+     if r<1 then refuse "decode_batch_rounds must be at least 1";
+     (* A batch of r rounds holds syndrome up to r rounds old before its decode starts: how many
+        rounds a decoder may wait for is a limit of the machine, which the contract cannot choose. *)
+     if not (List.mem_assoc "decoder_window_rounds" source.machine) then
+       refuse "decode_batch_rounds needs the machine field decoder_window_rounds (the rounds of syndrome a decoder may buffer): without it nothing bounds the batch";
+     List.iter (fun (where,w)->match w with
+       | Some w when r>w -> refuse (Printf.sprintf "decode_batch_rounds %d exceeds decoder_window_rounds %d of %s" r w where)
+       | _ -> ())
+       ["the machine",List.assoc_opt "decoder_window_rounds" source.machine;
+        "the contract",(if List.mem_assoc "decoder_window_rounds" spec then Some (get "decoder_window_rounds") else None)];
+     let z=Z.of_int in
+     let bits=Z.mul (z r) (z per_round) in
+     let latency=z (machine "decoder_latency_ns") in
+     let job=if Z.sign bits=0 then Z.zero else (match decoder_bandwidth with
+       | None -> latency
+       | Some bw ->
+         if bw<=0 then fail 0 "DECODER_THROUGHPUT" "decoder_bandwidth must be positive";
+         let need=Z.cdiv (Z.mul bits (z 1000)) (z bw) in
+         if Z.leq need latency then latency else Z.add need latency) in
+     let capacity=Z.mul (Z.mul (z k) (z r)) (z between) in
+     if Z.gt job capacity then refuse (Printf.sprintf
+       "one decode batch of %d rounds (%s bits) takes %s ns, more than the %s ns that %d decoders have for it (decoders x decode_batch_rounds x %s = %d x %d x %d ns)"
+       r (Z.to_string bits) (Z.to_string job) (Z.to_string capacity) k (if phase=None then "round" else "period") k r between);
+     maintenance_decode:=["spec",name;"decode_batch_rounds",string_of_int r;"decoders",string_of_int k;"batch_bits",Z.to_string bits;
+       "job_ns",Z.to_string job;"capacity_ns",Z.to_string capacity;"margin_ns",Z.to_string (Z.sub capacity job);
+       (* the decode delay the contract implies: the age of the oldest round of a batch when its
+          job starts (r x T) and when it ends (r x T + job) *)
+       "oldest_round_age_at_job_start_ns",Z.to_string (Z.mul (z r) (z between));
+       "oldest_round_age_at_job_end_ns",Z.to_string (Z.add (Z.mul (z r) (z between)) job);
+       "decoder_window_rounds",string_of_int (List.assoc "decoder_window_rounds" source.machine)]:: !maintenance_decode
+   | _ -> ()) (List.rev source.specs);
+ let gadget_read=["qubits";"runtime";"returned_ancilla_qubits";window_lo;window_hi] @ Array.to_list service_fields
+ and program_read=["qubits";"runtime";"classical_memory"] in
+ if !require_specs then (
+   (* 1. the modes whose verdict is not the default check of the printed contracts *)
+   if Sys.getenv_opt "FORMALRV_VM_ACTUAL_SERVICES"=Some "1" then
+     fail 0 "MODE" "--require-specs: FORMALRV_VM_ACTUAL_SERVICES=1 charges callers measured services, not the printed contracts";
+   if loc_count_only then fail 0 "MODE" "--require-specs: FORMALRV_VM_LOC_COUNT_ONLY=1 skips every budget check";
+   if not !validate_resources then fail 0 "MODE" "--require-specs: --bounds-only does not admit allocations and drops borrowed sites from a footprint";
+   let literal=function Bin('*',(N _ | Large _),N _) -> true | _ -> false in
+   List.iter (fun (name,spec)->
+     let gadget=List.mem_assoc name source.gadgets in
+     if gadget || name="program" then (
+       (* 2. constants only: a folder fixes the machine and the execution inputs *)
+       List.iter (fun (k,e)->if not (literal e) then fail 0 "SPEC_NOT_CONSTANT"
+         (Printf.sprintf "spec %s: %s is not a literal" name (if k=window_lo || k=window_hi then "service_window" else k))) spec;
+       (* 3. a field no check reads (the read marks are tested again when the run ends) *)
+       List.iter (fun (k,_)->if not (List.mem k (if gadget then gadget_read else program_read)) then fail 0 "UNCHECKED_FIELD"
+         (Printf.sprintf "spec %s declares %s, which no check reads" name k)) spec)
+     else if maintenance_name name=None && not (is_factory name) && input_name name=None then
+       (* 5. a contract of nothing *)
+       fail 0 "UNCHECKED_SPEC" ("spec "^name^" names no gadget, program, maintenance or factory contract: nothing checks it")
+     else if maintenance_name name<>None then (
+       (* every maintenance contract, base or phase, whatever its loads, is measured against a body *)
+       if not (List.mem_assoc name source.round_bodies) then
+         fail 0 "UNCHECKED_SPEC" ("spec "^name^" has no round_body: no body is measured against it");
+       (* its decoders are derived and recomputed, not typed: a contract whose rounds produce measure
+          bits (base: measure_qubits; phase: syndrome_bits) carries decode_batch_rounds *)
+       (let bits_field=if snd (Option.get (maintenance_name name))=None then "measure_qubits" else "syndrome_bits" in
+        if List.mem_assoc bits_field spec && spec_value 0 source.env [] spec bits_field<>0
+           && not (List.mem_assoc "decode_batch_rounds" spec) then fail 0 "UNCHECKED_FIELD"
+          (Printf.sprintf "spec %s: %s is not 0 and the contract has no decode_batch_rounds: under --require-specs its decoders are recomputed from the batch, not taken as an input" name bits_field));
+       (* its other fields are model inputs: restated in spec inputs.<contract>, pinned by the machine file *)
+       let given=Option.value ~default:[] (List.assoc_opt ("inputs."^name) source.specs) in
+       List.iter (fun (k,_)->if maintenance_input spec k then (
+           if not (List.mem_assoc k given) then fail 0 "UNCHECKED_FIELD"
+             (Printf.sprintf "spec %s: %s is a model input that no round body verifies; it must be restated in spec inputs.%s (of the machine file)" name k name);
+           if not !machine_given then fail 0 "UNCHECKED_FIELD"
+             (Printf.sprintf "spec %s: %s is a model input; --require-specs needs the --machine file that pins spec inputs.%s" name k name))) spec))
+     (List.rev source.specs));
+ (* A contract refusal: raised, or listed under --collect-contract-violations (never inside a
+    speculative walk, whose refusal the caller answers with another walk). *)
+ let contract_refusal line code name key measured limit message =
+   if !collect_violations && !speculation=0 then (
+     let k=(name,key) in
+     let larger=match List.assoc_opt k !violations with Some (_,m,_,_) -> Z.gt measured m | None -> true in
+     if larger then violations:=(k,(code,measured,limit,message))::List.remove_assoc k !violations)
+   else fail line code message in
+ (* The contract of gadget [name] applied to the measured summary [s] of one called instance with
+    declared span [duration]: every printed bound is compared with the measurement, and the caller
+    is charged the printed services over the printed window. [reuse]: [s] is a translated template
+    (the measurement of another placement of the same body). *)
+ let apply_contract ?(reuse=false) name line local bounds duration (s:summary) =
+   last_contract_input:=Some (name,s,duration);
+   if !explicit_round=Some name && List.exists (fun (x:site)->x.reg="data") s.ports.borrowed then explicit_round_called:=true;
+   let record footprint window =
+     let m=match Hashtbl.find_opt contract_measures name with
+       | Some m -> m
+       | None -> let m={cinstances=0;csymbolic=0;cbound=Z.zero;cmeasured=0;cfoot=Z.zero;cspan=Z.zero;cpeaks=Array.make (Array.length s.services) 0;cwindow=None} in
+         Hashtbl.replace contract_measures name m; m in
+     m.cinstances<-m.cinstances+1;
+     if !speculation>0 then m.csymbolic<-m.csymbolic+1;
+     if !speculation>0 && not !exact_footprints then m.cbound<-Z.max m.cbound footprint
+     else (m.cfoot<-Z.max m.cfoot footprint; m.cmeasured<-m.cmeasured+1);
+     m.cspan<-Z.max m.cspan duration;
+     Array.iteri (fun i n->m.cpeaks.(i)<-max m.cpeaks.(i) n) s.services;
+     m.cwindow<-busy_hull [m.cwindow;window] in
+   match List.assoc_opt name source.specs with
+   | None->
+     if !require_specs then fail line "MISSING_SPEC" ("called gadget "^name^" has no spec");
+     if not reuse then inferred:=name::!inferred;
+     s
+   | Some spec->
+     if !require_specs then List.iter (fun k->if not (List.mem_assoc k spec) then fail line "MISSING_SPEC"
+         (Printf.sprintf "spec %s lacks %s: a called gadget declares qubits, runtime and the six services" name k))
+       ("qubits"::"runtime"::Array.to_list service_fields);
+     (* Inside a parametric or whole-range walk the borrowed sites are symbolic. Two sites that
+        the region cannot prove disjoint (they coincide at some arguments, for example the block
+        at [base] and the block at [base + w] when w = 0) are counted apart there: a bound over the
+        region that is above the footprint at the called instance. Whether such a walk was used
+        depends on the contract (a contract below the bound makes it fail and the exact walk
+        measure the instance). The report therefore keeps the two apart (`qubits`, measured at
+        called instances; `qubits_region_bound`). Under --exact-footprints such a walk is refused
+        here, for a reason that does not depend on the contract, and the walk that answers it
+        measures the called instances: every footprint is then a measurement, at the cost of the
+        parametric walks lost. *)
+     if !exact_footprints && !speculation>0 && !validate_resources then (
+       let rec pairs=function
+         | [] -> ()
+         | (x:site)::rest ->
+           List.iter (fun (y:site)->
+             if x.reg=y.reg && x.base.terms<>y.base.terms
+                && not (try disjoint_sites line bounds x y with Error _ | Split_loop _ | Not_found -> false) then
+               fail line "FOOTPRINT_REGION" (name^": two borrowed sites may coincide over the region of this walk; the footprint is measured at the called instances")) rest;
+           pairs rest in
+       pairs (merge_sites line s.ports.borrowed));
+     let footprint=if !validate_resources then Z.add (Z.of_int s.peak) (site_count line s.ports.borrowed) else Z.of_int s.peak in
+     (match List.assoc_opt "qubits" spec with
+      | Some _->let limit=spec_value line local bounds spec "qubits" in
+        if Z.gt footprint (Z.of_int limit) then contract_refusal line "GADGET_BUDGET" name "qubits" footprint limit
+          (Printf.sprintf "%s qubit footprint: reservation %s exceeds limit %d" name (Z.to_string footprint) limit)
+      | None->());
+     (match List.assoc_opt "returned_ancilla_qubits" spec with Some _ when !validate_resources ->
+       if not(Z.equal (Z.of_int (spec_value line local bounds spec "returned_ancilla_qubits")) (site_count line s.ports.returned)) then
+         fail line "GADGET_RETURN_SPEC" (name^": declared returned storage differs from checked allocation identities") | _->());
+     (match List.assoc_opt "runtime" spec with
+      | Some _->let limit=spec_value line local bounds spec "runtime" in
+        if Z.gt duration (Z.of_int limit) && not loc_count_only then contract_refusal line "GADGET_BUDGET" name "runtime" duration limit
+          (Printf.sprintf "%s: reservation %s exceeds limit %d" (name^" runtime") (Z.to_string duration) limit)
+      | None->());
+     let present=Array.map(fun k->List.mem_assoc k spec)service_fields in
+     if Array.exists Fun.id present && not(Array.for_all Fun.id present) then fail line "GADGET_PROFILE" (name^": incomplete six-service reservation");
+     (* The measured busy window, as [absorb] would hold the measured services: clipped to the span. *)
+     let measured_window=if not (Array.exists ((<>) 0) s.services) then None else Some (match s.busy with
+       | Some (b0,b1) -> let c x=Z.max Z.zero (Z.min x duration) in
+         let b0=c b0 and b1=c b1 in if Z.lt b0 b1 then b0,b1 else Z.zero,duration
+       | None -> Z.zero,duration) in
+     if Array.for_all Fun.id present then (
+       let previous=Option.value ~default:(Array.make (Array.length s.services) 0) (Hashtbl.find_opt measured_services name) in
+       Hashtbl.replace measured_services name (Array.mapi (fun i n->max n previous.(i)) s.services);
+       Hashtbl.replace measured_footprint name (Z.max footprint (Option.value ~default:Z.zero (Hashtbl.find_opt measured_footprint name)));
+       let profile=Array.map(spec_value line local bounds spec)service_fields in
+       Array.iteri(fun i n->if n>profile.(i) && not loc_count_only then
+         contract_refusal line "GADGET_PROFILE_NOT_ADMITTED" name service_fields.(i) (Z.of_int n) profile.(i)
+           (Printf.sprintf "%s: reservation %d exceeds limit %d" (name^" "^service_fields.(i)^" conservative upper bound") n profile.(i)))s.services;
+       (* The declared service window [lo, hi) from the gadget's start, 0 <= lo <= hi <= runtime: the
+          measured busy window must lie inside it. Sound for the caller: it is charged peaks at
+          least the measured ones over a window that holds the measured one. *)
+       let window=match List.assoc_opt window_lo spec with
+         | None -> None
+         | Some _ ->
+           let lo=Z.of_int (spec_value line local bounds spec window_lo) and hi=Z.of_int (spec_value line local bounds spec window_hi) in
+           let text=Printf.sprintf "[%s, %s)" (Z.to_string lo) (Z.to_string hi) in
+           if Z.sign lo<0 then fail line "GADGET_WINDOW" (name^": declared service window "^text^" starts before the gadget");
+           if Z.gt lo hi then fail line "GADGET_WINDOW" (name^": declared service window "^text^" ends before it starts");
+           let bound,what=match List.assoc_opt "runtime" spec with
+             | Some _ -> Z.of_int (spec_value line local bounds spec "runtime"),"declared runtime"
+             | None -> duration,"declared span" in
+           if Z.gt hi bound then fail line "GADGET_WINDOW"
+             (Printf.sprintf "%s: declared service window %s ends after the %s %s" name text what (Z.to_string bound));
+           (match measured_window with
+            | Some (m0,m1) when (Z.lt m0 lo || Z.gt m1 hi) && not loc_count_only ->
+              contract_refusal line "GADGET_WINDOW" name "service_window" m1 (Z.to_int hi)
+                (Printf.sprintf "%s: busy window [%s, %s) outside declared %s" name (Z.to_string m0) (Z.to_string m1) text);
+              (* only when collecting: the caller is charged over both *)
+              Some (Z.min lo m0,Z.max hi m1)
+            | _ -> Some (lo,hi)) in
+       record footprint measured_window;
+       (* Measurement mode keeps each gadget's actual demand instead of its
+          contract, so tight contracts can be derived bottom-up. *)
+       if Sys.getenv_opt "FORMALRV_VM_ACTUAL_SERVICES"=Some "1" then s else
+       (* The empty call. The span of this instance is 0 at every point of the region ([duration] is
+          the span's upper end) and the body, verified against the contract above, measures no
+          service: nothing can be held over an empty interval, so the caller is charged the
+          measurement (no service), not the contract's profile, which [absorb] would refuse as a
+          nonzero reservation with zero span. Everything else of the measured summary passes on as
+          for any call: a nonzero peak is still that refusal, and retained storage, borrowed sites
+          and record windows are absorbed as measured. A declared service window is satisfied (no
+          measured window). A span that is only possibly 0 has a positive upper end: unchanged. *)
+       if Z.sign duration=0 && measured_window=None then s else
+       (* only when collecting can a measured peak exceed the contract here: charge the larger *)
+       let profile=if !collect_violations then Array.mapi (fun i n->max n profile.(i)) s.services else profile in
+       match window with
+       (* The contract declares no window: it is held over the whole declared span. *)
+       | None -> {s with services=profile;busy=Some (Z.zero,duration)}
+       (* Held over the declared window, within the span of this instance. *)
+       | Some (lo,hi) -> {s with services=profile;busy=Some (lo,Z.min hi duration)})
+     else (record footprint measured_window; s) in
  let templates : (string,template) Hashtbl.t = Hashtbl.create 16 in
  let translate_template line bounds g args =
    match offset_shape g g.span_text, Hashtbl.find_opt templates g.name with
@@ -2688,7 +3071,7 @@ let interpret source =
        List.iter (fun (_,site)->
          if has_param site.base then deferred:=(site.reg,site.base,site.count):: !deferred else
          let lo,hi=interval line bounds site.base in
-         if Z.sign lo<0 || Z.gt (Z.add hi site.count) (List.assoc site.reg widths) then raise Exit) current;
+         if Z.sign lo<0 || Z.gt (Z.add hi site.count) (List.assoc site.reg !widths_now) then raise Exit) current;
        List.iter (fun (e1,s1)->List.iter (fun (e2,s2)->
          if e1.sformal<>e2.sformal && s1.reg=s2.reg && not(disjoint_sites line bounds s1 s2) then raise Exit) current) current;
        (* each template port site must belong to exactly one formal region *)
@@ -2737,7 +3120,7 @@ let interpret source =
    else if reg="P:" then (
      if Z.sign lo<0 || Z.gt (Z.add hi count) (Z.succ param_big) then
        fail line "PARAMETER_DOMAIN" "argument outside the parametric summary domain")
-   else if Z.sign lo<0 || (match List.assoc_opt reg widths with
+   else if Z.sign lo<0 || (match List.assoc_opt reg !widths_now with
        | Some w -> Z.gt (Z.add hi count) w
        | None -> false (* the source record register declares no width *)) then
      fail line "REGISTER_BOUNDS" (reg^" operand exceeds program register bound") in
@@ -2958,7 +3341,7 @@ let interpret source =
       let lo,hi=interval_affine line bounds s.base in
       let extent=Z.add hi s.count in
       (* The source record register declares no width: it is not a machine register. *)
-      let over=match List.assoc_opt s.reg widths with Some w -> Z.gt extent w | None -> false in
+      let over=match List.assoc_opt s.reg !widths_now with Some w -> Z.gt extent w | None -> false in
       if Z.sign lo<0 || over then fail line "REGISTER_BOUNDS" (s.reg^" operand exceeds program register bound")))ranges;
     ranges in
   List.iter(fun (node:node)->
@@ -3487,7 +3870,7 @@ let interpret source =
           let saved_actions= !actions and saved_inferred= !inferred in
           let saved_parts= !parts in
           let offer= !gap_allowed && count>1 && modulus=1 in
-          let saved_gap_ok= !gap_ok and saved_hits= !gap_hits in
+          let saved_gap_ok= !gap_ok and saved_hits= !gap_hits and saved_violations= !violations in
           let restore_gap=if offer then snapshot () else (fun () -> ()) in
           let gap_taken () =
             let rec scan l = l != saved_hits && (match l with x :: t -> x=symbol || scan t | [] -> false) in
@@ -3567,6 +3950,7 @@ let interpret source =
             (* A region walked with a gap base was refused: this loop is walked from here on
                exactly as without the rule, which then decides. No partial walk is committed. *)
             actions:=saved_actions;inferred:=saved_inferred;parts:=saved_parts;restore_gap ();
+            violations:=saved_violations;
             gap_allowed:=false;
             diag_bump diag_partitions (Printf.sprintf "gap-base-fallback line %d %s" line code);
             region ~modulus first last
@@ -3770,7 +4154,11 @@ let interpret source =
           | Some s->incr cache_hits;s
           | None->match (if Sys.getenv_opt "FORMALRV_VM_NO_REUSE"=Some "1" then None
                          else translate_template line bounds g args) with
-          | Some s->incr cache_hits;incr cache_adds;gen_add summaries summaries_old_t key s;s
+          | Some s->
+            (* A reused template is the measurement of the same body at another placement: its
+               contract is evaluated at these arguments, as for a walked body. *)
+            let s=apply_contract ~reuse:true name line local bounds duration s in
+            incr cache_hits;incr cache_adds;gen_add summaries summaries_old_t key s;s
           | None->
             let s=match diag_timed ("param "^name) (fun () -> param_walk line stack bounds g name args ranks !abstracted) with
               | Some s->s
@@ -3803,40 +4191,18 @@ let interpret source =
               let lo,_=sinterval line bounds (Symsum.sub span_p used) in
               if Q.sign lo<0 && not (domain_nonnegative line bounds (Symsum.sub span_p used)) then fail line "CALL_SPAN"
                 (Printf.sprintf "%s: may run past its declared span (by up to %s ns)" name (Q.to_string (Q.neg lo))));
-            let s=match List.assoc_opt name source.specs with
-              | None->inferred:=name::!inferred;s
-              | Some spec->
-                let footprint=if !validate_resources then Z.add (Z.of_int s.peak) (site_count line s.ports.borrowed) else Z.of_int s.peak in
-                (match List.assoc_opt "qubits" spec with
-                 | Some _->let limit=spec_value line local bounds spec "qubits" in
-                   if Z.gt footprint (Z.of_int limit) then fail line "GADGET_BUDGET"
-                     (Printf.sprintf "%s qubit footprint: reservation %s exceeds limit %d" name (Z.to_string footprint) limit)
-                 | None->());
-                (match List.assoc_opt "returned_ancilla_qubits" spec with Some _ when !validate_resources ->
-                  if not(Z.equal (Z.of_int (spec_value line local bounds spec "returned_ancilla_qubits")) (site_count line s.ports.returned)) then
-                    fail line "GADGET_RETURN_SPEC" (name^": declared returned storage differs from checked allocation identities") | _->());
-                (match List.assoc_opt "runtime" spec with Some _->budget_check_z line "GADGET_BUDGET" (name^" runtime") duration (spec_value line local bounds spec "runtime") | None->());
-                let present=Array.map(fun k->List.mem_assoc k spec)service_fields in
-                if Array.exists Fun.id present && not(Array.for_all Fun.id present) then fail line "GADGET_PROFILE" (name^": incomplete six-service reservation");
-                if Array.for_all Fun.id present then (
-                  let previous=Option.value ~default:(Array.make (Array.length s.services) 0) (Hashtbl.find_opt measured_services name) in
-                  Hashtbl.replace measured_services name (Array.mapi (fun i n->max n previous.(i)) s.services);
-                  Hashtbl.replace measured_footprint name (Z.max footprint (Option.value ~default:Z.zero (Hashtbl.find_opt measured_footprint name)));
-                  let profile=Array.map(spec_value line local bounds spec)service_fields in
-                  Array.iteri(fun i n->budget_check line "GADGET_PROFILE_NOT_ADMITTED" (name^" "^service_fields.(i)^" conservative upper bound") n profile.(i))s.services;
-                  (* Measurement mode keeps each gadget's actual demand instead of its
-                     contract, so tight contracts can be derived bottom-up. *)
-                  if Sys.getenv_opt "FORMALRV_VM_ACTUAL_SERVICES"=Some "1" then s else
-                  (* The contract declares no window: it is held over the whole declared span. *)
-                  {s with services=profile;busy=Some (Z.zero,duration)}) else s in
+            let measured=s in
+            let s=apply_contract name line local bounds duration measured in
             incr cache_adds;gen_add summaries summaries_old_t key s;
+            (* The template keeps the measurement, not the charged contract. *)
             if offset_shape g g.span_text<>None && not(Hashtbl.mem templates name) then
-              Hashtbl.replace templates name {targs=List.combine g.formals args;tbounds=bounds;tsummary=s};
+              Hashtbl.replace templates name {targs=List.combine g.formals args;tbounds=bounds;tsummary=measured};
             s in
         let wide=List.map (fun ((v,r) as b)->match Hashtbl.find_opt loop_ranges v with
           | Some f when f<>r->(v,f) | _->b) bounds in
         let child=if wide=bounds || Hashtbl.mem wide_failed (name,local,wide) then compute bounds else
-          (try compute wide with Error _ | Split_loop _ | Not_found | Exit ->
+          (try (incr speculation; match compute wide with v -> decr speculation; v | exception e -> decr speculation; raise e)
+           with Error _ | Split_loop _ | Not_found | Exit ->
              Hashtbl.replace wide_failed (name,local,wide) ();
              diag_bump diag_partitions ("wide-fallback "^name);
              compute bounds) in
@@ -4129,7 +4495,8 @@ let interpret source =
         None in
       (try
         diag_bump diag_walks ("param "^name);
-        let s=walk ((name,pargs,ranks)::stack) plocal pbounds g.body in
+        let s=(incr speculation;
+          match walk ((name,pargs,ranks)::stack) plocal pbounds g.body with v -> decr speculation; v | exception e -> decr speculation; raise e) in
         gen_add param_summaries param_summaries_old pkey s;
         Hashtbl.replace param_successes name (wins+1); Some s
       with
@@ -4204,6 +4571,140 @@ let interpret source =
  in
  let initial=constant 0 "initial data width" (eval 0 source.env [] source.data) in
  budget_check 0 "QUBIT_CAPACITY" "initial data qubits" initial (machine "qubits");
+ (* A maintenance contract that names its round call (`round_body g(args)`) is checked against that
+    body: the call is walked at time 0 in a frame of its own whose four registers are the extents
+    of g's header at those arguments, g's own contract is applied, and the contract's round, block
+    qubits, measure qubits and loads must cover the measurement taken before g's contract. The walk
+    leaves no summary, counter or action behind for the program walk. *)
+ List.iter (fun (cname,(call,l)) ->
+   (* [explicit]: the round call of `maintenance explicit <call>`, not a contract's round_body: the
+      same body rules, nothing declared to compare with. *)
+   let explicit= cname=explicit_name in
+   let refuse m=fail l "MAINTENANCE_ROUND" ((if explicit then cname else "spec "^cname)^": "^m) in
+   let spec=if explicit then [] else List.assoc cname source.specs in
+   let gname,rest=split_at l call "(" in
+   if not (ends ")" rest) then fail l "SPEC_SYNTAX" "round_body is <gadget>(<literal arguments>)";
+   let args=split (sub rest 0 (String.length rest-1)) in
+   List.iter (fun a->if a="" || not (String.for_all (fun c->c>='0' && c<='9') a) then
+     fail l "SPEC_SYNTAX" "round_body arguments are literal naturals") args;
+   let g=match List.assoc_opt gname source.gadgets with Some g->g | None->refuse ("round_body names no gadget: "^gname) in
+   if List.length args<>List.length g.formals then refuse ("round_body has the wrong argument count for "^gname);
+   (* The load is charged for every maintained block, wherever it lies. One measured call covers them
+      all only when the body is one fixed list of statements placed by its arguments: no loop, guard
+      or call, and each formal only a register offset (then timing, services, peaks and counts do
+      not depend on the arguments). *)
+   (* Also fixed: a straight line of such statements and of calls, at times free of the formals, of
+      gadgets that are fixed in the same sense, each argument a literal or a formal plus a literal. *)
+   let rec fixed depth (g:gadget) =
+     depth<8 && List.for_all (fun (n:node)->n.children=[]) g.body &&
+     (let calls,plain=List.partition (fun (n:node)->find n.text "call "<>None) g.body in
+      offset_shape {g with name=g.name^(if calls=[] then "" else "#statements");body=plain} g.span_text<>None &&
+      List.for_all (fun (n:node)->
+        try
+          let before,after=split_at n.line n.text "call " in
+          let callee,rest=split_at n.line after "(" in
+          not (List.exists (fun f->mentions_name f before) g.formals) && ends ")" rest &&
+          List.for_all (fun a->match_re "\\([A-Za-z_][A-Za-z0-9_']*\\( *\\+ *[0-9]+\\)?\\|[0-9]+\\)" (trim a)<>None)
+            (split (sub rest 0 (String.length rest-1))) &&
+          (match List.assoc_opt (trim callee) source.gadgets with Some c -> fixed (depth+1) c | None -> false)
+        with Error _ -> false) calls) in
+   if not (fixed 0 g) then
+     refuse ("the round body "^gname^" is not one fixed body placed by its arguments (a loop, a guard, a call of a body that is not fixed, or a formal outside a register offset): its measurement at these arguments does not cover every block the load is charged for");
+   let local=List.map2 (fun f a->f,scalar_z (natural_z l a)) g.formals args @ source.env in
+   let extents=(try
+       let parts=List.map (fun x->split_at l x ":") (split g.extents) in
+       if List.sort compare (List.map fst parts)<>["ancilla";"c";"data";"syndrome"] then raise Exit;
+       List.map (fun (k,v)->k,constant_z l (k^" register extent") (eval l local [] (expression l v))) parts
+     with Exit | Error _ -> refuse ("the header of "^gname^" does not give four constant register extents at these arguments")) in
+   let reset_summaries ()=
+     Hashtbl.reset summaries; summaries_old_t:=Hashtbl.create 1;
+     Hashtbl.reset param_summaries; param_summaries_old:=Hashtbl.create 1;
+     Hashtbl.reset templates; Hashtbl.reset wide_failed;
+     Hashtbl.reset param_failures; Hashtbl.reset param_successes in
+   let saved_actions= !actions and saved_structured= !structured and saved_inferred= !inferred
+   and saved_nodes= !seen_nodes and saved_hits= !cache_hits and saved_adds= !cache_adds and saved_drops= !cache_drops
+   and saved_cm=(!cm_fallbacks,!cm_never_read,!cm_never_decoded,!cm_unwritten,!cm_family_outside) in
+   let restore ()=
+     widths_now:=widths; reset_summaries ();
+     actions:=saved_actions; structured:=saved_structured; inferred:=saved_inferred;
+     seen_nodes:=saved_nodes; cache_hits:=saved_hits; cache_adds:=saved_adds; cache_drops:=saved_drops;
+     (let a,b,c,d,e=saved_cm in cm_fallbacks:=a; cm_never_read:=b; cm_never_decoded:=c; cm_unwritten:=d; cm_family_outside:=e) in
+   reset_summaries (); widths_now:=extents; last_contract_input:=None;
+   let node={text=Printf.sprintf "@0 ns  call %s(%s)" gname (String.concat ", " args);line=l;children=[]} in
+   let root=(try walk [] source.env [] [node] with
+     | Error(code,message,at) -> restore (); raise (Error(code,"round_body of spec "^cname^": "^message,at))
+     | e -> restore (); raise e) in
+   restore ();
+   let p,span=match !last_contract_input with
+     | Some (n,p,d) when n=gname -> p,d
+     | _ -> refuse ("the round body "^gname^" was not measured") in
+   if root.retained<>0 || p.retained<>0 || p.ports.returned<>[] || p.ports.consumed<>[] || p.minimum<0 then
+     refuse ("the round body "^gname^" does not close its storage");
+   let data_extent=List.assoc "data" extents in
+   List.iter (fun (site:site)->
+     if site.reg<>"data" || not (contains_site l [] {reg="data";base=scalar 0;count=data_extent;top=None} site) then
+       refuse ("the round body "^gname^" uses a qubit outside its block's data extent")) p.ports.borrowed;
+   (* What ties the call to one syndrome round of one block: beside its own requested and released
+      qubits it touches one contiguous run of data qubits, which is the block (block_qubits equals
+      it); it writes syndrome records, at most the measure bits the contract is charged for. *)
+   let borrowed_sites=merge_sites l p.ports.borrowed in
+   let borrowed=site_count l borrowed_sites in
+   let written=site_count l (merge_sites l (List.filter (fun (s:site)->s.reg="syndrome") (List.map fst p.ports.rwrites))) in
+   let value k=spec_value l source.env [] spec k in
+   let declared k=if List.mem_assoc k spec then value k else refuse ("round_body needs field "^k) in
+   let phase=if explicit then None else snd (Option.get (maintenance_name cname)) in
+   if not explicit && not (Z.equal (Z.of_int (declared "round")) span) then
+     refuse (Printf.sprintf "round %d ns differs from the span %s ns of %s" (declared "round") (Z.to_string span) gname);
+   (* (--bounds-only keeps no sites and no record writes: nothing to compare there) *)
+   if !validate_resources then (match phase with
+    | None ->
+      if List.length borrowed_sites>1 then
+        refuse (Printf.sprintf "the data qubits %s touches are not one contiguous block" gname);
+      if not explicit && not (Z.equal (Z.of_int (declared "block_qubits")) borrowed) then
+        refuse (Printf.sprintf "block_qubits %d differs from the %s data qubits %s borrows" (declared "block_qubits") (Z.to_string borrowed) gname);
+      (* explicit: the data register is whole blocks of this round *)
+      if explicit && (Z.sign borrowed=0 || Z.sign (Z.rem (Z.of_int initial) borrowed)<>0) then
+        refuse (Printf.sprintf "the data register of %d qubits is not whole blocks of the %s data qubits %s touches" initial (Z.to_string borrowed) gname);
+      if Z.sign written=0 then
+        refuse (Printf.sprintf "the round body %s writes no syndrome record: it is not a syndrome round" gname);
+      if not explicit && Z.gt written (Z.of_int (declared "measure_qubits")) then
+        refuse (Printf.sprintf "measure_qubits %d is below the %s syndrome bits %s writes" (declared "measure_qubits") (Z.to_string written) gname)
+    | Some _ ->
+      if Z.gt written (Z.of_int (declared "syndrome_bits")) then
+        refuse (Printf.sprintf "syndrome_bits %d is below the %s syndrome bits %s writes" (declared "syndrome_bits") (Z.to_string written) gname);
+      (* a phase has no block_qubits of its own: its round stays within the base contract's block *)
+      let base=String.sub cname 0 (String.rindex cname '.') in
+      (match List.assoc_opt base source.specs with
+       | Some b when List.mem_assoc "block_qubits" b && Z.leq borrowed (Z.of_int (spec_value l source.env [] b "block_qubits")) -> ()
+       | _ -> refuse (Printf.sprintf "%s borrows %s data qubits, more than the block of spec %s" gname (Z.to_string borrowed) base)));
+   if not explicit && declared "measure_qubits"<p.peak then
+     refuse (Printf.sprintf "measure_qubits %d is below the private peak %d of %s" (declared "measure_qubits") p.peak gname);
+   if not explicit then List.iter (fun (i,k)->if declared k<p.services.(i) then
+       refuse (Printf.sprintf "%s %d is below the measured %d of %s" k (declared k) p.services.(i) gname))
+     [0,"gates";2,"decoders";3,"classical_data_bandwidth";5,"ancilla_bandwidth"];
+   if p.services.(1)<>0 then refuse ("the round body "^gname^" uses a factory");
+   (* A contract may not omit a service its body uses. The routing field is optional (owner rule of
+      2026-10-04: rounds inside a patch are unrouted): absent, the round body must measure no
+      routing; declared, it must cover the measurement. *)
+   let routing=if explicit then "operations of the listing" else if List.mem_assoc "qubit_routing_bandwidth" spec then (
+       if value "qubit_routing_bandwidth"<p.services.(4) then
+         refuse (Printf.sprintf "qubit_routing_bandwidth %d is below the measured %d of %s" (value "qubit_routing_bandwidth") p.services.(4) gname);
+       "checked")
+     else (
+       if p.services.(4)<>0 then
+         refuse (Printf.sprintf "qubit_routing_bandwidth: measured %d of %s, not declared (a contract may not omit a service its round body uses)" p.services.(4) gname);
+       maintenance_routing_undeclared:=true; "undeclared") in
+   let listed keep=String.concat "," (List.filter_map (fun (k,_)->if keep (not (maintenance_input spec k)) then Some k else None) spec) in
+   maintenance_rounds:=(["spec",cname;"round_body",call;"span_ns",Z.to_string span;"borrowed_data_qubits",Z.to_string borrowed;
+       "private_peak_qubits",string_of_int p.peak;"syndrome_bits_written",Z.to_string written;"routing",routing;
+       (* fields compared with this measurement, and fields taken as model inputs (no body verifies them) *)
+       "verified_fields","\001"^listed Fun.id;"input_fields","\001"^listed not;
+       "inputs_restated",string_of_bool (List.mem_assoc ("inputs."^cname) source.specs)]
+     @ Array.to_list (Array.mapi (fun i n->"measured_"^service_fields.(i),string_of_int n) p.services)):: !maintenance_rounds)
+   (List.rev source.round_bodies @ (match source.mround with Some c -> [explicit_name,c] | None -> []));
+ (* from here on: the program's own calls of the explicit round gadget *)
+ explicit_round:=Option.map (fun (call,l)->fst (split_at l call "(")) source.mround;
+ explicit_round_called:=false;
  cm_root_next:=true;
  let s=walk [] source.env [] source.body in
  if s.obligations<>[] then fail 0 "INTERNAL" "unresolved parameter obligations at program scope";
@@ -4310,26 +4811,161 @@ let interpret source =
     if Z.gt !cm_total (Z.of_int b) && not loc_count_only then fail 0 "PROGRAM_BUDGET"
       (Printf.sprintf "program classical_memory: peak %s bits exceeds budget %d bits" (Z.to_string !cm_total) b)
   | _ -> ());
+ (* An explicit listing keeps its data alive by its own operations: at least, the program calls the
+    named round gadget on qubits of the data register. (Not checked: that every block gets a round,
+    or how often.) *)
+ (match source.mround with
+  | Some (call,l) when initial>0 && not !explicit_round_called && !validate_resources -> fail l "MAINTENANCE_MODE"
+      ("the listing declares `maintenance explicit "^call^"` and the program never calls that round gadget on the data register")
+  | _ -> ());
+ if !collect_violations && !violations<>[] then fail 0 "CONTRACTS_NOT_ADMITTED"
+   (Printf.sprintf "%d contract fields are below what was measured" (List.length !violations));
+ if !require_specs then (
+   (* 5. a printed gadget contract no body was measured against *)
+   List.iter (fun (name,_)->if List.mem_assoc name source.gadgets && not (Hashtbl.mem contract_measures name) then
+     fail 0 "UNCHECKED_SPEC" ("spec "^name^": no call reached this gadget, so its contract was never checked")) (List.rev source.specs);
+   (* 3. a field of a checked contract that no check read *)
+   List.iter (fun (name,spec)->if List.mem_assoc name source.gadgets || name="program" then
+     List.iter (fun (k,_)->if not (Hashtbl.mem spec_reads (name,k)) then fail 0 "UNCHECKED_FIELD"
+       (Printf.sprintf "spec %s declares %s, which no check read in this run" name k)) spec) (List.rev source.specs);
+   (* Maintained blocks are (i) the program's data register, which the VM charges as blocks of the
+      maintenance contract for the whole run, and (ii) patch allocations (`request_ancilla ... patch`),
+      which are refused without a contract in every mode. A data register with no maintenance
+      contract is charged nothing: not a verdict on printed contracts. *)
+   if initial>0 && mcontracts 0=[] && source.mmode=None then fail 0 "MISSING_SPEC"
+     (Printf.sprintf "the program has a data register of %d qubits, no maintenance contract and no maintenance declaration (`maintenance explicit` or `maintenance none`): its blocks would be charged no maintenance, unsaid" initial));
  initial,peak,s,not !structured
 
 let json_string s = "\"" ^ String.concat "" (List.init(String.length s)(fun i->match s.[i] with
  | '"'->"\\\"" | '\\'->"\\\\" | '\n'->"\\n" | '\r'->"\\r" | '\t'->"\\t" | c when Char.code c<32->Printf.sprintf "\\u%04x" (Char.code c) | c->String.make 1 c)) ^ "\""
 let json_int n=string_of_int n
 let obj fields="{"^String.concat "," (List.map(fun(k,v)->json_string k^":"^v)fields)^"}"
+(* Fields a new option adds to the report, also to a refusal's. Empty without the options. *)
+let verdict_extras : (string * string) list ref = ref []
+let provenance_fields : (string * string) list ref = ref []
+let contracts_json () = obj (List.map (fun (name,m)->name,obj (["instances",json_int m.cinstances;"symbolic_instances",json_int m.csymbolic;
+    "qubits",(if m.cmeasured>0 then Z.to_string m.cfoot else "null");
+    "qubits_region_bound",(if m.cmeasured<m.cinstances then Z.to_string m.cbound else "null");
+    "runtime_ns",Z.to_string m.cspan]
+  @ Array.to_list (Array.mapi (fun i n->service_fields.(i),json_int n) m.cpeaks)
+  @ ["busy_window_ns",(match m.cwindow with Some (a,b) -> "["^Z.to_string a^","^Z.to_string b^"]" | None -> "null")]))
+  (List.sort compare (Hashtbl.fold (fun name m l->(name,m)::l) contract_measures [])))
+let read_bytes path = let c=open_in_bin path in
+  Fun.protect ~finally:(fun ()->close_in_noerr c) (fun ()->really_input_string c (in_channel_length c))
+(* The text of a stage folder: its files joined in the order of `sources` (the rule of the folder
+   reader; restated here so that the md5 below does not depend on which reader the VM is built with). *)
+let stage_bytes dir =
+  String.concat "" (List.map (fun n->read_bytes (Filename.concat dir n))
+    (List.filter ((<>) "") (List.map String.trim (String.split_on_char '\n' (read_bytes (Filename.concat dir "sources"))))))
+(* --machine FILE: the machine the compiler was given. FILE holds one machine block and spec blocks
+   (the factory contracts; a maintenance contract if it is authored input). The listing must print
+   exactly that machine: every block of FILE is in the listing with the same fields, values and
+   units, the listing's machine block and each of its factory contracts is in FILE, and a stage
+   folder whose first member is a `.machine` file holds FILE byte for byte. *)
+let check_machine_input (source:source) listing path =
+  let refuse m=fail 0 "MACHINE_MISMATCH" m in
+  let bytes=try read_bytes path with Sys_error m -> refuse ("machine file: "^m) in
+  let machine=ref None and specs=ref [] and rounds=ref [] in
+  (try
+    let lines=List.filter_map (fun (n,s)->
+        let s=List.hd (String.split_on_char '#' s) in
+        if trim s="" then None else (
+          let depth=ref 0 in while !depth<String.length s && s.[!depth]=' ' do incr depth done;
+          Some (!depth,trim s,n)))
+      (List.mapi (fun i s->i+1,s) (String.split_on_char '\n' bytes)) in
+    let a=Array.of_list lines and i=ref 0 in
+    let closed text =
+      let b=Buffer.create 200 in Buffer.add_string b text;
+      while not(String.contains (Buffer.contents b) '}') && !i<Array.length a do
+        let _,t,_=a.(!i) in incr i; Buffer.add_char b ' ';Buffer.add_string b t done;
+      Buffer.contents b in
+    while !i<Array.length a do
+      let indent,text,line=a.(!i) in incr i;
+      if indent<>0 then fail line "INDENTATION" "unexpected top-level indentation";
+      if starts "machine " text then (
+        if !machine<>None then fail line "MACHINE" "duplicate machine";
+        machine:=Some (fields line (machine_units @ optional_machine_units) (closed text)))
+      else if starts "spec " text && ends ":" text then (
+        let name=trim(sub text 5 (String.length text-1)) in
+        if List.mem_assoc name !specs then fail line "SPEC" ("duplicate spec "^name);
+        if !i>=Array.length a then fail line "SPEC" "missing resource clause";
+        let d,t,l=a.(!i) in incr i;
+        if d=0 || not(starts "resource " t) then fail l "SPEC" "expected indented resource clause";
+        specs:=(name,fields l spec_units (closed t)):: !specs;
+        if !i<Array.length a then (let d,t,_=a.(!i) in if d>0 && starts "resource_interface " t then incr i);
+        if !i<Array.length a then (let d,t,_=a.(!i) in if d>0 && starts "round_body " t then (
+          incr i; rounds:=(name,trim(sub t 11 (String.length t))):: !rounds)))
+      else fail line "SYNTAX" "a machine file holds one machine block and spec blocks"
+    done
+  with Error(code,message,line) -> refuse (Printf.sprintf "machine file line %d: %s: %s" line code message));
+  let same a b=List.sort compare a=List.sort compare b in
+  let differing a b=
+    let keys=List.sort_uniq compare (List.map fst a @ List.map fst b) in
+    String.concat ", " (List.filter (fun k->List.assoc_opt k a<>List.assoc_opt k b) keys) in
+  (match !machine with
+   | None -> refuse "the machine file has no machine block"
+   | Some m -> if not (same m source.mraw) then
+       refuse ("the listing's machine block differs from the machine file in: "^differing m source.mraw));
+  List.iter (fun (name,spec)->match List.assoc_opt name source.specs with
+    | None -> refuse ("spec "^name^" of the machine file is not in the listing")
+    | Some s -> if not (same spec s) then
+        refuse (Printf.sprintf "spec %s of the listing differs from the machine file in: %s" name (differing spec s));
+      if List.assoc_opt name !rounds<>Option.map fst (List.assoc_opt name source.round_bodies) then
+        refuse ("spec "^name^": round_body of the listing differs from the machine file")) !specs;
+  List.iter (fun (name,_)->if (List.mem name ["factory";"factory_ccz";"factory_autoccz"] || input_name name<>None) && not (List.mem_assoc name !specs) then
+    refuse ("the listing's spec "^name^" is not in the machine file")) source.specs;
+  (if (try Sys.is_directory listing with Sys_error _ -> false) then
+     match List.filter ((<>) "") (List.map String.trim (String.split_on_char '\n' (read_bytes (Filename.concat listing "sources")))) with
+     | first :: _ when ends ".machine" first ->
+       if read_bytes (Filename.concat listing first)<>bytes then
+         refuse ("the stage folder's member "^first^" is not byte-equal to the machine file")
+     | _ -> ());
+  verdict_extras:= !verdict_extras @ ["machine_input",obj["path",json_string path;"md5",json_string (Digest.to_hex (Digest.string bytes))]]
 let () =
- let file=ref "" and json=ref false and inputs=ref "" in
+ let file=ref "" and json=ref false and inputs=ref "" and machine_file=ref "" and provenance=ref false in
  Arg.parse ["--json",Arg.Set json,"emit structured JSON";
    "--inputs",Arg.Set_string inputs,"explicit scalars, finite tables, and universally bounded guard tables";
    "--bounds-only",Arg.Clear validate_resources,"conditional envelopes without allocation admission";
    "--classical-memory",Arg.Set cm_on,"report the classical-memory peak (always reported when the machine declares classical_memory)";
    "--output-records",Arg.String (fun s->cm_on:=true;cm_outputs:=s),"record cells that are program outputs, live to the program's end: \"c[lo:hi], ...\"";
    "--stored-tables",Arg.String (fun s->cm_on:=true;cm_stored:=split s),"declared tables held in classical memory for the whole run: \"T, ...\" (default: generated, not charged)";
-   "--validate-resources",Arg.Set validate_resources,"require compositional allocation and exclusive-use admission"] (fun s->if !file<>"" then raise(Arg.Bad "one SysProg file required");file:=s) "resource_vm FILE.sysprog [--json] [--validate-resources]";
+   "--validate-resources",Arg.Set validate_resources,"require compositional allocation and exclusive-use admission";
+   "--require-specs",Arg.Set require_specs,"default-mode verdict on the printed contracts only: every called gadget has a complete constant contract, and every printed contract was checked against a body";
+   "--machine",Arg.Set_string machine_file,"the machine input file: the listing's machine block and factory contracts must equal it";
+   "--report-contracts",Arg.Set report_contracts,"add the per-gadget measurements (contracts, unreached_gadgets) to the report, as --require-specs does, with no other effect";
+   "--exact-footprints",Arg.Set exact_footprints,"measure every gadget footprint at the called instances: a parametric walk whose borrowed sites may coincide is not used (slower)";
+   "--provenance",Arg.Set provenance,"add the provenance block to the report: md5 of the listing text, the machine file and the inputs file, the mode and the VM source (always added under --require-specs)";
+   "--collect-contract-violations",Arg.Set collect_violations,"list every contract field below its measurement instead of stopping at the first; never a validated status"] (fun s->if !file<>"" then raise(Arg.Bad "one SysProg file required");file:=s) "resource_vm FILE.sysprog [--json] [--validate-resources]";
  let started=Sys.time() in
  try
   if !file="" then fail 0 "INPUT" "one SysProg file required";
   if !inputs<>"" then read_inputs !inputs;
-  let source=parse !file in let initial,peak,s,lifetimes=interpret source in
+  if !require_specs || !provenance then (
+    (* What this verdict is about, computed here so that a checker can recompute it: the md5 of the
+       exact text validated (a stage folder: its files joined in `sources` order), of the machine
+       file and of the inputs file as given; the charging mode and the switches that change what a
+       verdict means; the sha1 of the VM sources this binary was built from. In a refusal too. *)
+    let md5_of path=if path="" then "null" else json_string (Digest.to_hex (Digest.file path)) in
+    let listing_md5=json_string (Digest.to_hex (if (try Sys.is_directory !file with Sys_error _ -> false)
+      then Digest.string (stage_bytes !file) else Digest.file !file)) in
+    let inputs_md5=md5_of !inputs in
+    verdict_extras:=(if !require_specs then ["require_specs","true";"listing_md5",listing_md5;"inputs_md5",inputs_md5] else [])
+      ; provenance_fields:=(["listing_md5",listing_md5;"machine_md5",md5_of !machine_file;"inputs_md5",inputs_md5;
+          "mode",json_string (if Sys.getenv_opt "FORMALRV_VM_ACTUAL_SERVICES"=Some "1" then "measured-services" else "default");
+          "require_specs",string_of_bool !require_specs;"bounds_only",string_of_bool (not !validate_resources);
+          "loc_count_only",string_of_bool loc_count_only;
+          (* the other switches that change what is checked or reported, as given on the command line *)
+          "classical_memory",string_of_bool !cm_on;
+          "output_records",(if !cm_outputs="" then "null" else json_string !cm_outputs);
+          "stored_tables","["^String.concat "," (List.map json_string !cm_stored)^"]";
+          "collect_contract_violations",string_of_bool !collect_violations;
+          "report_contracts",string_of_bool !report_contracts;
+          "exact_footprints",string_of_bool !exact_footprints;
+          "vm_source_sha1",json_string Vm_source_id.resource_vm;"vm_symsum_sha1",json_string Vm_source_id.symsum]));
+  let source=parse !file in
+  machine_given:= !machine_file<>"";
+  if !machine_file<>"" then check_machine_input source !file !machine_file;
+  let initial,peak,s,lifetimes=interpret source in
   let result=obj (["status",json_string(if loc_count_only then "LOCATION_COUNT_ONLY" else if !validate_resources then "RESOURCE_VALIDATED" else "RESOURCE_BOUND");"mode",json_string "resource-only-upper-bound";
     "full_resource_validation",string_of_bool !validate_resources;
     "allocation_lifetimes",json_string(if !validate_resources then "checked_compositionally" else if lifetimes then "checked_straight_line" else "not_validated_structured");
@@ -4358,7 +4994,27 @@ let () =
       "Resource admission for the printed schedule: physical register bounds, compositional allocation/release identities, exclusive qubit use, machine capacities, and gadget/program upper budgets. Factory internals are the authored service contract. Conservative loop/call envelopes and all-taken guards. Does not certify quantum semantics, classical record causality/SSA, declarative protocol interfaces, lower bounds, or optimality."
       else "Quantitative resource admission for the printed schedule, conditional on valid operand ownership/allocation identities. Loop/call envelopes are conservative; guarded counts use the all-taken bound. Checks machine capacities and program upper budgets. Does not certify quantum semantics, causal order, operand ownership/SSA, gadget borrowed-wire qubit specs, lower bounds, or optimality.") ]
     @ (if !cm_on then ["classical_memory_peak_bits",Z.to_string !cm_total;"syndrome_register_peak_bits",Z.to_string !cm_backlog;
-        "classical_memory_breakdown",obj !cm_breakdown] else [])) in
+        "classical_memory_breakdown",obj !cm_breakdown] else [])
+    @ !verdict_extras
+    @ (if !provenance_fields=[] then [] else ["provenance",obj (!provenance_fields
+        (* the maintenance mode the listing declares (null: none declared; null in a refusal raised before the listing was read) *)
+        @ ["maintenance",(match !maintenance_declared with Some m -> json_string m | None -> "null")])])
+    @ (if not (!require_specs || !report_contracts) then [] else [
+        (* gadgets no call reached: they carry no contract (a contract there is UNCHECKED_SPEC) *)
+        "unreached_gadgets","["^String.concat "," (List.map json_string (List.sort compare
+          (List.filter (fun n->not (Hashtbl.mem contract_measures n)) (List.map fst source.gadgets))))^"]";
+        (* per checked gadget: instances measured, and the largest footprint, span and service
+           peaks and the hull of the busy windows over them *)
+        "contracts",contracts_json ()])
+    @ (if !maintenance_decode=[] then [] else [
+        (* per contract with decode_batch_rounds: r, k, the batch's bits, job(r), k x r x T and the margin *)
+        "maintenance_decode","["^String.concat "," (List.rev_map (fun row->obj (List.map (fun (k,v)->k,
+          if k="spec" then json_string v else v) row)) !maintenance_decode)^"]"])
+    @ (if !maintenance_rounds=[] then [] else [
+        "maintenance_rounds","["^String.concat "," (List.rev_map (fun row->obj (List.map (fun (k,v)->k,
+            if v<>"" && v.[0]='\001' then "["^String.concat "," (List.map json_string (List.filter ((<>) "") (String.split_on_char ',' (String.sub v 1 (String.length v-1)))))^"]"
+            else json_string v) row)) !maintenance_rounds)^"]";
+        "maintenance_routing",json_string (if !maintenance_routing_undeclared then "undeclared" else "checked")])) in
   if !json then print_endline result else (List.iter (fun (k,v)->Printf.printf "location %s=%s
 " k v) !location_out;
     Printf.printf "%s: %d qubits; %s ns\n" (if loc_count_only then "LOCATION_COUNT_ONLY (capacity and budget checks skipped)" else if !validate_resources then "RESOURCE_VALIDATED" else "RESOURCE_BOUND (conditional)") peak (Z.to_string s.finish);
@@ -4371,8 +5027,17 @@ let () =
       (String.concat " " (List.map (fun (k,v)->k^"="^v) !cm_breakdown)))
  with
  | Error(code,message,line)->
-   print_endline(obj["status",json_string "ERROR";"mode",json_string "resource-only-upper-bound";"source",json_string !file;
-     "code",json_string code;"message",json_string message;"line",json_int line;"cpu_seconds",Printf.sprintf "%.6f"(Sys.time()-.started)]);exit 2
+   print_endline(obj(["status",json_string "ERROR";"mode",json_string "resource-only-upper-bound";"source",json_string !file;
+     "code",json_string code;"message",json_string message;"line",json_int line;"cpu_seconds",Printf.sprintf "%.6f"(Sys.time()-.started)]
+     @ !verdict_extras
+    @ (if !provenance_fields=[] then [] else ["provenance",obj (!provenance_fields
+        (* the maintenance mode the listing declares (null: none declared; null in a refusal raised before the listing was read) *)
+        @ ["maintenance",(match !maintenance_declared with Some m -> json_string m | None -> "null")])])
+     (* what was measured before the refusal (the instances whose contract check completed) *)
+     @ (if not (!require_specs || !report_contracts) then [] else ["contracts",contracts_json ()])
+     @ (if not !collect_violations then [] else ["contract_violations","["^String.concat "," (List.map (fun ((gadget,field),(code,measured,limit,message))->
+         obj["gadget",json_string gadget;"field",json_string field;"code",json_string code;"measured",Z.to_string measured;
+             "limit",json_int limit;"message",json_string message]) (List.sort compare !violations))^"]"])));exit 2
  | Sys_error message->print_endline(obj["status",json_string "ERROR";"code",json_string "IO";"message",json_string message]);exit 2
  | Time_limit(line,message)->
    print_endline(obj["status",json_string "ERROR";"mode",json_string "resource-only-upper-bound";"source",json_string !file;

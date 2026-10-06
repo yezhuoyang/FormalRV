@@ -1,4 +1,13 @@
 (executable
  (name resource_vm)
+ (modules resource_vm symsum vm_source_id)
  (libraries str zarith)
  (flags (:standard -w -a)))
+
+(rule
+ (targets vm_source_id.ml)
+ (deps resource_vm.ml symsum.ml)
+ (action
+  (with-stdout-to
+   vm_source_id.ml
+   (run ocaml %{dep:gen_source_id.ml} resource_vm.ml symsum.ml))))

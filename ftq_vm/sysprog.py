@@ -42,6 +42,9 @@ GADGET_SERVICES = {'gates': 'max_parallel_gates', 'factories': 'factories', 'dec
                   'qubit_routing_bandwidth': 'qubit_routing_bandwidth',
                   'ancilla_bandwidth': 'ancilla_bandwidth'}
 GADGET_SPEC_UNITS = {**SPEC_UNITS, **{key: UNITS[value] for key, value in GADGET_SERVICES.items()}}
+# The declared service window of a gadget contract, `service_window: <lo> .. <hi> ns` (owner decision
+# 2026-10-05). This reader accepts and checks its form; it has no rule for it, so no verdict changes.
+WINDOW_FIELD = 'service_window'
 SCALES = {'ns': 1, 'us': 1000, 'µs': 1000, 'ms': 1000000, 's': 1000000000}
 REGS = {'data': 'data', 'd': 'data', 'ancilla': 'ancilla', 'a': 'ancilla',
         'c': 'c', 'syndrome': 'syndrome', 's': 'syndrome'}
@@ -171,9 +174,20 @@ def call_spec(source, call):
 
 
 def fields(text, units, required, line, symbolic=False):
-    result = {}
+    result, seen = {}, set()
     for entry in split(text):
         pair = entry.split(':', 1)
+        if len(pair) == 2 and pair[0].strip() == WINDOW_FIELD and units is GADGET_SPEC_UNITS:
+            ends = pair[1].split('..')
+            if WINDOW_FIELD in seen:
+                fail('DUPLICATE_FIELD', f'duplicate field {WINDOW_FIELD}', line)
+            if len(ends) != 2 or not ends[0].strip() or len(ends[1].split()) < 2:
+                fail('SPEC_SYNTAX', 'service_window is <lo> .. <hi> ns', line)
+            unit = ends[1].split()[-1]
+            resource_quantity(ends[0].strip() + ' ' + unit, 'ns', line)
+            resource_quantity(ends[1], 'ns', line)
+            seen.add(WINDOW_FIELD)
+            continue
         if len(pair) != 2 or pair[0].strip() not in units:
             fail('SPEC_FIELD', f'unknown or malformed specification field: {entry}', line)
         name = pair[0].strip()
@@ -296,11 +310,19 @@ def parse_source(path):
                     fail('GADGET_INTERFACE', 'resource_interface belongs to a gadget spec', line)
                 interfaces[name] = public_interface.parse(lines[i][1], fail, lines[i][2])
                 i += 1
+            # `round_body <gadget>(<literal arguments>)` under a maintenance contract: accepted, not read here.
+            if i < len(lines) and lines[i][0] > 0 and lines[i][1].startswith('round_body '):
+                if not re.fullmatch(r'maintenance([.@].*)?', name):
+                    fail('SPEC_SYNTAX', 'round_body belongs to a maintenance contract', lines[i][2])
+                i += 1
             if name not in ('factory', 'program') and GADGET_SERVICES.keys() & specs[name].keys():
                 missing = GADGET_SERVICES.keys() - specs[name].keys()
                 if missing:
                     fail('GADGET_PROFILE', f'{name}: incomplete service profile; missing '
                          f'{sorted(missing)}', line)
+        elif re.fullmatch(r'maintenance\s+(background|none|explicit(\s+\w+\(.*\))?)', text):
+            # the maintenance mode declaration: accepted; this reader has no maintenance rule
+            pass
         elif text.startswith('params '):
             if params:
                 fail('PARAMETER', 'duplicate params declaration', line)
