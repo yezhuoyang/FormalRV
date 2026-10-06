@@ -62,8 +62,17 @@ type sim = { t : T.t; data : string list; outs : (string, T.aff) Hashtbl.t }
 
 (* Run a fragment.  `key` names each qubit; `is_data` says which names carry
    input data (and so get a Choi reference); every other qubit starts in |0>. *)
+(* Classical control in a simulated fragment (`product-ladders`, S1 phase 2a):
+   - a source record cell (`src:` key) that no operation wrote reads `source key`, a value of
+     the instance (the host input it stands for); without `source` it is refused as before;
+   - an operation whose environment binds `?g` to k runs under guard k of `guards`: its bands,
+     one bit each, must hold constant values when the operation is reached (records computed
+     from source cells and constants), and it runs only when all are 1.  A guard on a measured
+     (random) record is refused: the simulation does not branch. *)
+let guard_name = "?g"
 let simulate ~(key : (string * int) list -> qubit -> string) ~(is_data : string -> bool)
-    ?(plus = []) (ops : (op * (string * int) list) list) : sim =
+    ?(plus = []) ?(source : (string -> bool) option) ?(guards : (int -> band list) option)
+    (ops : (op * (string * int) list) list) : sim =
   let keys = ref [] in
   let note k = if not (List.mem k !keys) then keys := !keys @ [ k ] in
   List.iter (fun q -> note (key [] q)) plus;
@@ -78,12 +87,35 @@ let simulate ~(key : (string * int) list -> qubit -> string) ~(is_data : string 
   let ix env q = Hashtbl.find index (key env q) in
   List.iter (fun q -> T.h t (ix [] q)) plus;
   let outs = Hashtbl.create 16 in
-  List.iter (fun (o, env) -> match o with
+  let read_bit (k : string) : T.aff option = match Hashtbl.find_opt outs k with
+    | Some a -> Some a
+    | None ->
+        (match source with
+         | Some f when String.length k > 4 && String.sub k 0 4 = "src:" -> Some (T.aconst (f k))
+         | _ -> None) in
+  let runs env = List.for_all (fun (x, gid) ->
+      x <> guard_name ||
+      (match guards with
+       | None -> mismatch "a guarded operation in a fragment without guards"
+       | Some g ->
+           List.for_all (fun b ->
+             let k = match b with
+               | BQ (_, _, l) | BA (_, _, l) | BI (_, _, l) when lit_of env l <> 1 ->
+                   mismatch "a guard on a band of several bits is not simulated"
+               | b -> bkey env b in
+             match read_bit k with
+             | Some { T.c; vs = [] } -> c
+             | Some _ -> mismatch "a guard reads %s, a measured record: the simulation does not branch" k
+             | None -> mismatch "a guard reads %s, which the fragment never wrote" k) (g gid))) env in
+  List.iter (fun (o, env) -> if runs env then match o with
     | G1 (g, q) -> T.gate1 t g (ix env q)
     | G2 (g, a, b) -> T.gate2 t g (ix env a) (ix env b)
     | Meas (b, q, r) ->
         let p = match b with Sys_ast.BX -> Code.PX | Sys_ast.BZ -> Code.PZ in
         Hashtbl.replace outs (bkey env r) (T.measure t [ (ix env q, p) ])
+    | Parity (_, _, _, bs, _, _) when List.length bs > 1 ->
+        (* the AND of several bands' parities is not affine in the outcomes *)
+        mismatch "a record parity over %d bands (a conjunction) is not simulated" (List.length bs)
     | Parity (v, n, mask, bs, dst, _) ->
         (* the destination bit is the XOR of every read bit whose mask is 1 *)
         let acc = ref (T.aconst false) in
@@ -100,7 +132,7 @@ let simulate ~(key : (string * int) list -> qubit -> string) ~(is_data : string 
                   | BA (c, _, _) -> BA (c, Add (base, Lit k), Lit 1)
                   | BI (g, _, _) -> BI (g, Add (base, Lit k), Lit 1)
                   | BS (r, _) -> BS (r, base)) in
-                match Hashtbl.find_opt outs key with
+                match read_bit key with
                 | Some a -> acc := T.axor !acc a
                 | None -> mismatch "a record parity reads %s, which the fragment never wrote" key
               done) bs
@@ -584,7 +616,15 @@ let family_instances (code : Code.block) (c : Sysc_expand.merge_cert) : int =
           | _ -> close_sym sub e in
         let literal sub e = match close sub e with
           | Lit k -> k | e -> mismatch "%s: `%s` is not a literal at a family instance" c.mc_unit (pp e) in
+        (* the guards met while instantiating: id -> its bands, closed at the instance *)
+        let guard_tbl : (int, band list) Hashtbl.t = Hashtbl.create 4 in
         let rec inst sub (p : prog) : (op * (string * int) list) list = match p with
+          | Guard (bs, b) ->
+              let gid = Hashtbl.length guard_tbl in
+              let bs = match Sysc_opt.map_idx_prog (close sub) (Guard (bs, Skip)) with
+                | Guard (bs, _) -> bs | _ -> bs in
+              Hashtbl.replace guard_tbl gid bs;
+              List.map (fun (o, env) -> (o, (guard_name, gid) :: env)) (inst sub b)
           | Skip | Def _ | IDef _ -> []
           | Op o -> (match Sysc_opt.map_idx_prog (close sub) (Op o) with Op x -> [ (x, []) ] | _ -> [])
           | Seq _ -> List.concat_map (inst sub) (Sysc_ir.items p)
@@ -709,7 +749,10 @@ let family_instances (code : Code.block) (c : Sysc_expand.merge_cert) : int =
           let what = Printf.sprintf "%s family merge as emitted (%d members, mask %s)" c.mc_unit size
               (String.concat "" (List.map string_of_int masks)) in
           let t1 = Unix.gettimeofday () in
-          let sim = simulate ~key ~is_data ~plus:[ helper ] ops in
+          (* a source cell reads a value of this instance: any value (the circuit must be right
+             for every host input), fixed per instance mode like a source table's *)
+          let source k = Hashtbl.hash (k, !words) land 1 = 1 in
+          let sim = simulate ~key ~is_data ~plus:[ helper ] ~source ~guards:(Hashtbl.find guard_tbl) ops in
           t_run := !t_run +. (Unix.gettimeofday () -. t1);
           let s, plo = c.mc_parity in
           let r = c.mc_rounds in
