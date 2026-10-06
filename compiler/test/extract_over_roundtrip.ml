@@ -37,6 +37,10 @@ let () =
     (replace_first " over LogicData[" " over LogicalAncilla[" text);
   refused "`over` on a merge that is not a family merge"
     (replace_first "extract LogicDataMerged0[0][0] rounds=" "extract LogicDataMerged0[0][0] over LogicData[0,1) rounds=" text);
+  if count_sub " mask=input" text = 0 then (print_endline "FAIL: no `mask=input` clause"; exit 1);
+  refused "`mask=input` on a mask that reads no array"
+    (replace_first "%2 . X[LogicData[(rv_database + qecParam8 + i)/1480][(rv_database + qecParam8 + i)%1480]] with"
+       "%2 . X[LogicData[(rv_database + qecParam8 + i)/1480][(rv_database + qecParam8 + i)%1480]] mask=input with" text);
   refused "a malformed range"
     (replace_first " over LogicData[" " over LogicData(" text);
   print_endline "ok"

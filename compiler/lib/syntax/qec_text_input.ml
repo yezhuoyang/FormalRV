@@ -214,8 +214,16 @@ let leaf families templates active t =
           let lo,rest=pair " to " rest in
           let hi,rest=pair " if " rest in
           let mask,member=pair " . " rest in
+          (* `... . FACTOR mask=input`: the selection bits are host input (Qec_ast.fan.finput) *)
+          let member,finput=match split " mask=input" member with
+            | [m] -> m,false
+            | [m;""] -> m,true
+            | _ -> bad "expected `. FACTOR [mask=input]`" in
           let member=match target families member with [f] -> f | _ -> bad "a merge family names one factor" in
-          f,Some {fbinder=identifier v;flo=expr lo;fhi=expr hi;fmask=expr mask;ffactor=member}
+          let fmask=expr mask in
+          if finput && not (reads_array fmask) then
+            bad "`mask=input` on a family whose mask reads no array: its selection is a compile-time value";
+          f,Some {fbinder=identifier v;flo=expr lo;fhi=expr hi;fmask;ffactor=member;finput}
       | _ -> bad "a merge target has at most one family" in
     let tgt=target families factors in
     if List.length tgt<>count then bad "merge factor count differs from its template";

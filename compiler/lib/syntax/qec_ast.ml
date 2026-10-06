@@ -170,7 +170,20 @@ let areg_pretty = function ALogical -> "LogicalAncilla" | APhys -> "ancilla"
 (** A parametric family of factors (owner-approved, 2026-09-27: a family in a
     merge target): for fbinder in [flo, fhi) with fmask = 1, the factor
     ffactor, which may mention fbinder. *)
-type fan = { fbinder : string; flo : idx; fhi : idx; fmask : idx; ffactor : lfactor }
+(* `finput` (`mask=input`, owner decision 2026-10-06, option A): the members' selection bits are
+   host-input classical bits read at run time, one per member per execution of the merge, not a
+   value folded at compile time.  R1 sets it exactly when the mask reads an array (a parameter
+   table such as `T`); below the `.qec` each execution reads its own single-assignment band of
+   source cells (the staged compiler's allocation), and the classical charge follows them. *)
+type fan = { fbinder : string; flo : idx; fhi : idx; fmask : idx; ffactor : lfactor; finput : bool }
+
+(* An expression that reads an array (a parameter table): `Arr` or `TableMax` anywhere in it. *)
+let rec reads_array (e : idx) : bool = match e with
+  | Arr _ | TableMax _ -> true
+  | Lit _ | Var _ -> false
+  | Add (a, b) | Sub (a, b) | Mul (a, b) | Pow (a, b) | Div (a, b) | Mod (a, b) -> reads_array a || reads_array b
+  | IfLt (a, b, c, d) -> reads_array a || reads_array b || reads_array c || reads_array d
+  | _ -> true
 
 type merged_blk =
   { mty : string; mname : string; manc : band

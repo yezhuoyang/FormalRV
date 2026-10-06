@@ -220,6 +220,7 @@ let merged (m : Qec_ast.merged_blk) =
     "mcheckAnc",band m.mcheck_anc;"mout",band m.mout;"mcommuting",boolean m.mcommuting]
     @ (match m.mfan with
        | None -> []
+       | Some fn when fn.finput -> failwith "Lean export: a family merge with `mask=input` has no Lean form yet"
        | Some fn -> ["mfan",record ["fbinder",string fn.fbinder;"flo",idx fn.flo;"fhi",idx fn.fhi;
            "fmask",idx fn.fmask;"ffactor",lfactor fn.ffactor]]))
 let split (s : Qec_ast.split_site) = record ["sblk",string s.sblk;"yields",ltarget s.yields]

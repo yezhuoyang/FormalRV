@@ -1404,7 +1404,11 @@ let lower_fanout (c : ctx) (v : string) (lo : gexpr) (hi : gexpr) (pred : gpred)
   let syndrome = { lo = at.syndrome; hi = fold (Add (at.syndrome, width)) } in
   set_resource_cursors c
     { syndrome = syndrome.hi; physical = workspace.hi; logical = at.logical; records = outcome.hi };
-  let fam = { fbinder = v; flo = lo'; fhi = hi'; fmask = fold (of_gpred pred); ffactor = tf } in
+  let fmask = fold (of_gpred pred) in
+  (* `mask=input` is printed with the per-block form (`over`), the families whose product the
+     staged compiler can take from host-input selection bits; elsewhere the text is unchanged. *)
+  let fam = { fbinder = v; flo = lo'; fhi = hi'; fmask; ffactor = tf
+            ; finput = range <> None && reads_array fmask } in
   (* One canonical merge whose target is the fixed factor and the family; its
      extraction, decodes and split as for any merge. *)
   let fixed = [ port X ] in
