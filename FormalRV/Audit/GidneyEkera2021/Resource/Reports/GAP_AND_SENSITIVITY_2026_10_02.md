@@ -35,20 +35,23 @@ omission is the paper's gap, a modelling choice of ours is ours.
 >   the fixes (`route_10`, `routebw_x0.1`, `magic_270000`, `paper_literal`) have not been re-run** and stay
 >   "admitted before the fixes, re-validation pending". Design records:
 >   `docs/design/VM_CROSS_TRIP_IDENTITY_SOUNDNESS.md`.
-> - **A third soundness defect of the VM is open (found 2026-10-06, not yet fixed).** When the VM reuses
->   a gadget's summary at another address, a qubit the gadget addresses at a FIXED position can be dropped
->   if it lay inside a parameter-addressed range at the gadget's first call; a later call's use of that
->   fixed qubit is then not seen, and a real conflict on it validates (the VM refuses the same listing with
->   reuse switched off). Found by this audit's independent review of an unrelated VM change. Whether GE2021
->   has a gadget of that shape is not known, so **the installed listing's admission is again "pending
->   re-validation"** until the defect is fixed and the listing walked again.
+> - **A third soundness defect of the VM was found and fixed (2026-10-06).** When the VM reused a gadget's
+>   summary at another address, a site the gadget addresses at a fixed position, or a cell placed by one
+>   parameter inside a gap of another parameter's range, could be moved or dropped, so a real conflict on it
+>   validated, and a classical-memory figure could be under-counted (193 bits instead of 197 on a witness).
+>   Found by this audit's independent review of an unrelated VM change; the fix (decline reuse in those
+>   shapes) passed this audit's independent attack (3,550 generated listings per mode, 0 differences from the
+>   VM with reuse switched off; the unfixed VM differed on 114). Installed with the peak-qubit staircase as VM
+>   commit 14fe0459; **the installed 16.30 d listing is `RESOURCE_VALIDATED` on it with every figure equal to
+>   the earlier admitted run.** GE2021's shapes were not exposed.
 > - **A fourth soundness defect of the VM is open (found 2026-10-06 by the VM owner's differential
 >   campaign, not yet fixed).** In a loop, a trip that reads a classical record written by a LATER trip
 >   is not checked for that record being decoded in time: the VM only tests a later trip reading an
 >   earlier trip's write. The loop form validates where the same program written out is refused
 >   (`RECORD_UNDECODED`). Whether a pipelined loop of GE2021 reads a record at a larger index than its trip
 >   writes is being scanned by the VM owner. This is a causality check, not a resource figure, but the
->   VM's verdict covers it, so the installed listing's admission stays provisional for this reason too.
+>   VM's verdict covers it, so **the installed listing's admission is provisional until this fix is installed
+>   and the listing walked again** (a fix is gated by the VM owner and awaits this audit's independent attack).
 > - **The installed 16.30 d listing is VM-admitted (2026-10-05).** The VM's own runtime upper bound is
 >   1,408,696,391,683,647 ns, equal to the compiler's figure to the nanosecond. The VM's peaks, with the
 >   background maintenance of the 9,493 data blocks included: 16,096,437 of 22,325,184 qubits (72.1%),
