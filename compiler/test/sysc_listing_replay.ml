@@ -128,9 +128,22 @@ let () =
          rep.Sysc_keep.ordered rep.Sysc_keep.not_compared (List.length rep.Sysc_keep.c6_open);
        exit 3
    | None -> ());
-  (* SYSC_REPLAY_TRIPS=1: the cross-trip dependence check (F32) on every unit, open items in full *)
-  if Sys.getenv_opt "SYSC_REPLAY_TRIPS" = Some "1" then begin
+  (* SYSC_REPLAY_TRIPS=1 (every unit) or a,b (these units; `program` for the program): the
+     cross-trip dependence check (F32), open items in full.  As in the compile, the span check
+     of the same units runs first: it is what proves a declared-step loop's trips serial. *)
+  if Sys.getenv_opt "SYSC_REPLAY_TRIPS" <> None then begin
+    let sel = Option.get (Sys.getenv_opt "SYSC_REPLAY_TRIPS") in
+    let only = if sel = "1" then None else Some (String.split_on_char ',' sel) in
+    let chosen n = match only with None -> true | Some l -> List.mem n l in
     let dur = Sysc_keep.durations_of checked.Sysc.lmachine in
+    (let sr = { Sysc_keep.span_proved = 0; span_not_compared = 0; span_open = [] } in
+     let t0 = Unix.gettimeofday () in
+     (match only with
+      | None -> Sysc_keep.c6_spans ~dur ~program:file.Sys_ast.body sr file.Sys_ast.gadgets
+      | Some l -> Sysc_keep.c6_spans ~dur ~only:l sr file.Sys_ast.gadgets);
+     Printf.printf "C6 spans (before trips): %d proved, %d not compared, %d not proved, %.1f s\n%!"
+       sr.Sysc_keep.span_proved sr.Sysc_keep.span_not_compared (List.length sr.Sysc_keep.span_open)
+       (Unix.gettimeofday () -. t0));
     Sysc_keep.c6_gadgets := file.Sys_ast.gadgets;
     Hashtbl.reset Sysc_keep.c6_footprints;
     let tr = { Sysc_keep.trip_pairs = 0; trip_not_compared = 0; trip_open = []; trip_unverified = [] } in
@@ -149,8 +162,9 @@ let () =
       { file with Sys_ast.body = halve file.Sys_ast.body;
                   gadgets = List.map (fun (g : Sys_ast.gadget) -> { g with Sys_ast.gbody = halve g.Sys_ast.gbody }) file.Sys_ast.gadgets } in
     let t0 = Unix.gettimeofday () in
-    List.iter (fun (g : Sys_ast.gadget) -> Sysc_keep.c6_trips ~dur tr g.Sys_ast.gname g.Sys_ast.gbody) file.Sys_ast.gadgets;
-    Sysc_keep.c6_trips ~dur tr "program" file.Sys_ast.body;
+    List.iter (fun (g : Sys_ast.gadget) ->
+      if chosen g.Sys_ast.gname then Sysc_keep.c6_trips ~dur tr g.Sys_ast.gname g.Sys_ast.gbody) file.Sys_ast.gadgets;
+    if chosen "program" then Sysc_keep.c6_trips ~dur tr "program" file.Sys_ast.body;
     Printf.printf "C6 trips: %d conflicting trip pairs compared, %d loops not compared, %d not proved, %d unverified, %.1f s\n" tr.Sysc_keep.trip_pairs
       tr.Sysc_keep.trip_not_compared (List.length tr.Sysc_keep.trip_open) (List.length tr.Sysc_keep.trip_unverified) (Unix.gettimeofday () -. t0);
     List.iter (fun m -> print_endline ("C6 TRIP UNVERIFIED: " ^ m)) (List.rev tr.Sysc_keep.trip_unverified);

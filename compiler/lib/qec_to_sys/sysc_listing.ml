@@ -39,9 +39,20 @@ let reg_name (what : string) : S.reg -> string = function
 
 type qubit = { reg : string; index : idx; key : string }
 
+(* the canonical key of an index, remembered by its structure: a helper names the same few
+   thousand qubits in every one of its arms, and the key is a polynomial's printing *)
+let key_memo : (idx, string) Hashtbl.t = Hashtbl.create 4096
+let index_key (e : idx) : string =
+  match Hashtbl.find_opt key_memo e with
+  | Some k -> k
+  | None ->
+      let k = Sysc_lin.canon_key (fold e) in
+      if Hashtbl.length key_memo > 200_000 then Hashtbl.reset key_memo;
+      Hashtbl.replace key_memo e k; k
+
 let qubit_of what (r : S.reg) (e : idx) : qubit =
   let reg = reg_name what r in
-  { reg; index = e; key = reg ^ ":" ^ Sysc_lin.canon_key (fold e) }
+  { reg; index = e; key = reg ^ ":" ^ index_key e }
 
 (* The qubits of an operand list; a range `[a:b]` must have a literal width. *)
 let site_qubits what (ss : S.site list) : qubit list =
@@ -100,9 +111,29 @@ let walk_line (m : M.t) what (events : event list) (on_use : use -> unit) : unit
   let live : (string, int) Hashtbl.t = Hashtbl.create 64 in
   let measured : (string, unit) Hashtbl.t = Hashtbl.create 64 in
   let busy : (string, int) Hashtbl.t = Hashtbl.create 256 in
-  let routes : (string list * int) list ref = ref [] in
+  (* the completed routes: id -> (ready time, its qubits), and each qubit's routes (a route is
+     looked up through either operand; an id no longer in `routes` is dead) *)
+  let routes : (int, int * (string, unit) Hashtbl.t) Hashtbl.t = Hashtbl.create 64 in
+  let by_key : (string, int list) Hashtbl.t = Hashtbl.create 256 in
+  let next_route = ref 0 in
   let instances = ref 0 in
-  let kill keys = routes := List.filter (fun (r, _) -> not (List.exists (fun k -> List.mem k keys) r)) !routes in
+  (* every route over one of these qubits ends *)
+  let kill keys = List.iter (fun k -> match Hashtbl.find_opt by_key k with
+    | Some ids -> List.iter (Hashtbl.remove routes) ids; Hashtbl.remove by_key k
+    | None -> ()) keys in
+  let add_route keys ready =
+    incr next_route;
+    let id = !next_route in
+    let members = Hashtbl.create (List.length keys) in
+    List.iter (fun k ->
+      Hashtbl.replace members k ();
+      Hashtbl.replace by_key k (id :: Option.value ~default:[] (Hashtbl.find_opt by_key k))) keys;
+    Hashtbl.replace routes id (ready, members) in
+  let routed a b at = match Hashtbl.find_opt by_key a with
+    | None -> false
+    | Some ids -> List.exists (fun id -> match Hashtbl.find_opt routes id with
+        | Some (ready, members) -> ready <= at && Hashtbl.mem members b
+        | None -> false) ids in
   let hold (ev : event) dur (q : qubit) =
     (match Hashtbl.find_opt busy q.key with
      | Some t when ev.at < t ->
@@ -139,14 +170,14 @@ let walk_line (m : M.t) what (events : event list) (on_use : use -> unit) : unit
         List.iter (fun q -> ignore (usable ev q); hold ev dur q) qs;
         let keys = List.map (fun q -> q.key) qs in
         kill keys;
-        routes := (keys, ev.at + dur) :: !routes
+        add_route keys (ev.at + dur)
     | S.Gate2q g ->
         (match qs with
          | [ a; b ] ->
              if a.key = b.key then refusal "%s: %s acts on one qubit twice" what g;
              let ia = usable ev a and ib = usable ev b in
              hold ev dur a; hold ev dur b;
-             if not (List.exists (fun (r, ready) -> ready <= ev.at && List.mem a.key r && List.mem b.key r) !routes) then
+             if not (routed a.key b.key ev.at) then
                refusal "%s: %s %s[%s], %s[%s] at %d ns has no completed route over both operands" what g
                  a.reg (pp a.index) b.reg (pp b.index) ev.at;
              on_use { ev; operands = [ (a, ia); (b, ib) ] }
@@ -288,10 +319,18 @@ let check_round (m : M.t) (code : Code.block) (g : S.gadget) (body : S.prog) : i
 
 (* ---- L1b: representative helpers ---- *)
 
+(* an index's literal offset from a formal, read as written where it is `f` or `f + c` (a helper
+   has millions of operands), else by the linear forms *)
+let offset_from (f : string) (e : idx) : int option = match e with
+  | Var x when x = f -> Some 0
+  | Add (Var x, Lit c) | Add (Lit c, Var x) when x = f -> Some c
+  | Var _ | Add (Var _, Lit _) | Add (Lit _, Var _) -> None
+  | e -> lit_diff e (Var f)
+
 let block_offset what ~(port : bool) (q : qubit) : int =
   if q.reg <> (if port then "ancilla" else "data") then
     refusal "%s: the target %s[%s] is outside the block's register" what q.reg (pp q.index);
-  match lit_diff q.index (Var "dbase") with
+  match offset_from "dbase" q.index with
   | Some c -> c
   | None -> refusal "%s: the target %s[%s] is not dbase + a literal site" what q.reg (pp q.index)
 
@@ -306,6 +345,8 @@ let check_dispatch (m : M.t) (code : Code.block) (g : S.gadget) (body : S.prog) 
     with Sysc_templates.Mismatch msg -> refusal "%s" msg in
   let ladder = Sysc_expand.has_prefix Sysc_expand.ladder_prefix name in
   let fan = Sysc_expand.has_prefix Sysc_expand.fan_prefix name in
+  (* the check qubit's key, once (it was computed for every gate of every arm) *)
+  let cq_key = "ancilla:" ^ Sysc_lin.canon_key (Var "cq") in
   let arms = match body with
     | S.Case (Var "sel", arms) -> arms
     | _ -> refusal "%s: a representative helper must be one dispatch on its selector" name in
@@ -320,21 +361,26 @@ let check_dispatch (m : M.t) (code : Code.block) (g : S.gadget) (body : S.prog) 
       (* the arm rule of Sysc_templates.fan_arm, on the arm's operations in time order (`hold`
          refuses two overlapping uses of one qubit, so the order is the execution order) *)
       let ctl (q : qubit) = if q.reg <> "ancilla" then None
-        else if q.key = "ancilla:" ^ Sysc_lin.canon_key (Var "cq") then Some Sysc_templates.FCq
-        else match lit_diff q.index (Var "cw") with
+        else if q.key = cq_key then Some Sysc_templates.FCq
+        else match offset_from "cw" q.index with
           | Some c when c >= 0 -> Some (Sysc_templates.FCw c) | _ -> None in
       let ops = ref [] in
       walk_line m what (flatten what arm) (fun (u : use) ->
         List.iter (fun (_, inst) -> if inst <> None then
           refusal "%s: an operation on an ancilla the alternative requests itself" what) u.operands;
         let op = match u.ev.op.S.kind, u.operands with
-          | S.Gate2q "CNOT", [ (c, _); (t, _) ] when ctl c <> None && ctl t <> None ->
-              Sysc_templates.FCopy (Option.get (ctl c), Option.get (ctl t))
-          | S.Gate2q gate, [ (c, _); (t, _) ] when ctl c <> None ->
-              let letter = match gate with "CNOT" -> Code.PX | "CY" -> Code.PY | "CZ" -> Code.PZ
-                | _ -> refusal "%s: gate %s is not a controlled Pauli" what gate in
-              Sysc_templates.FCtrl (Option.get (ctl c), (block_offset what ~port t, letter))
-          | S.Gate1q "Z", [ (c, _) ] when ctl c <> None -> Sysc_templates.FSign (Option.get (ctl c))
+          | S.Gate2q gate, [ (c, _); (t, _) ] ->
+              (match ctl c, (if gate = "CNOT" then ctl t else None) with
+               | Some cc, Some ct -> Sysc_templates.FCopy (cc, ct)
+               | Some cc, None ->
+                   let letter = match gate with "CNOT" -> Code.PX | "CY" -> Code.PY | "CZ" -> Code.PZ
+                     | _ -> refusal "%s: gate %s is not a controlled Pauli" what gate in
+                   Sysc_templates.FCtrl (cc, (block_offset what ~port t, letter))
+               | None, _ -> refusal "%s: unexpected `%s`" what (S.opkind_pretty u.ev.op.S.kind))
+          | S.Gate1q "Z", [ (c, _) ] ->
+              (match ctl c with
+               | Some cc -> Sysc_templates.FSign cc
+               | None -> refusal "%s: unexpected `%s`" what (S.opkind_pretty u.ev.op.S.kind))
           | k, _ -> refusal "%s: unexpected `%s`" what (S.opkind_pretty k) in
         ops := op :: !ops);
       let w = try Sysc_templates.fan_arm what sites negative (List.rev !ops)
@@ -346,12 +392,12 @@ let check_dispatch (m : M.t) (code : Code.block) (g : S.gadget) (body : S.prog) 
         refusal "%s: an operation on an ancilla the alternative requests itself" what) u.operands;
       match u.ev.op.S.kind, u.operands with
       | S.Gate2q gate, [ (c, _); (t, _) ] when ladder ->
-          if c.key <> "ancilla:" ^ Sysc_lin.canon_key (Var "cq") then
+          if c.key <> cq_key then
             refusal "%s: %s is not controlled by ancilla[cq]" what gate;
           let letter = match gate with "CNOT" -> Code.PX | "CY" -> Code.PY | "CZ" -> Code.PZ
             | _ -> refusal "%s: gate %s is not a controlled Pauli" what gate in
           gates := (block_offset what ~port t, letter) :: !gates
-      | S.Gate1q "Z", [ (c, _) ] when ladder && c.key = "ancilla:" ^ Sysc_lin.canon_key (Var "cq") -> incr signs
+      | S.Gate1q "Z", [ (c, _) ] when ladder && c.key = cq_key -> incr signs
       | S.PauliFrameUpdate, _ when not ladder -> frames := u.ev.op :: !frames
       | k, _ -> refusal "%s: unexpected `%s`" what (S.opkind_pretty k));
     if fan then ()
@@ -909,16 +955,34 @@ let demand ?only ~(code : Code.block) ~(data_family : string) ~(extent : idx * i
     under @@ fun ctx ->
     List.iter (fun (k, h, w) ->
       (* the presences the preconditions decide (as P2 decides them in the unit's body) *)
-      (* then a sum over the binder's own presence: sum_{v < n} (1 - (1 - v)) c = (n - 1) c for c
-         free of v (every term but v = 0 is c; at n = 0 both sides are 0) *)
+      (* then sums of a presence that counts, for c free of the binder v (truncated
+         subtractions throughout):
+           sum_{v < n} [v >= 1] c             = (n - 1) c
+           sum_{v < n} [a - (v + k) >= 1] c   = min(n, a - k) c = (n - (n - (a - k))) c
+                                                (Lean ProverFacts.presence_count)
+           sum_{v < n} [a - (v + k) = 0] c    = (n - (a - k)) c   (the complement)
+         a and k free of v.  A loop cut by `presence-split` leaves the listing the right sides
+         and the .qec demand the left ones. *)
       let rec presence_sums (e : idx) : idx = match e with
         | Sum (v, n, b) ->
             let n = presence_sums n and b = presence_sums b in
-            let pres = Sub (Lit 1, Sub (Lit 1, Var v)) in
+            let free x = not (Gexpr.mentions v x) in
+            (* x = a - (v + k): Some (a - k) *)
+            let threshold (x : idx) : idx option = match x with
+              | Sub (a, Var w) when w = v && free a -> Some a
+              | Sub (a, Add (Var w, k)) | Sub (a, Add (k, Var w)) when w = v && free a && free k -> Some (Sub (a, k))
+              | _ -> None in
+            let count (p : idx) : idx option = match p with
+              | Sub (Lit 1, Sub (Lit 1, Var w)) when w = v -> Some (Sub (n, Lit 1))
+              | Sub (Lit 1, Sub (Lit 1, Sub (Lit 1, x))) ->
+                  Option.map (fun t -> Sub (n, t)) (threshold x)
+              | Sub (Lit 1, Sub (Lit 1, x)) ->
+                  Option.map (fun t -> Sub (n, Sub (n, t))) (threshold x)
+              | _ -> None in
             (match fold b with
-             | b' when b' = pres -> Sub (n, Lit 1)
-             | Mul (p, c) | Mul (c, p) when p = pres && not (Gexpr.mentions v c) -> Mul (Sub (n, Lit 1), c)
-             | _ -> Sum (v, n, b))
+             | Mul (p, c) when free c && count p <> None -> Mul (Option.get (count p), c)
+             | Mul (c, p) when free c && count p <> None -> Mul (Option.get (count p), c)
+             | b' -> (match count b' with Some k -> k | None -> Sum (v, n, b)))
         | Add (a, b) -> Add (presence_sums a, presence_sums b)
         | Mul (a, b) -> Mul (presence_sums a, presence_sums b)
         | Sub (a, b) -> Sub (presence_sums a, presence_sums b)

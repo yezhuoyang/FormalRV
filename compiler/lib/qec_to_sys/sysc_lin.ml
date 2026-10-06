@@ -12,6 +12,23 @@
 
 open Gexpr
 
+(* The name of an opaque atom: its expression printed with the operands of every sum and
+   product in one fixed order, so that `1280 - 6*x` and `1280 - x*6` (the same natural, built
+   by two passes) are one atom.  Equal names still denote equal naturals. *)
+let rec commute (e : idx) : idx =
+  let pair mk a b = let a = commute a and b = commute b in if compare a b <= 0 then mk a b else mk b a in
+  match e with
+  | Add (a, b) -> pair (fun x y -> Add (x, y)) a b
+  | Mul (a, b) -> pair (fun x y -> Mul (x, y)) a b
+  | Sub (a, b) -> Sub (commute a, commute b)
+  | Pow (a, b) -> Pow (commute a, commute b)
+  | Div (a, b) -> Div (commute a, commute b)
+  | Mod (a, b) -> Mod (commute a, commute b)
+  | Arr (t, a) -> Arr (t, commute a)
+  | TableMax (t, a) -> TableMax (t, commute a)
+  | e -> e
+let atom_name (e : idx) : string = "(" ^ pp (commute e) ^ ")"
+
 let rec terms (e : idx) : ((string * int) list * int) =
   match e with
   | Lit n -> [], n
@@ -22,7 +39,7 @@ let rec terms (e : idx) : ((string * int) list * int) =
       let t, c = terms a in
       List.map (fun (v, x) -> (v, k * x)) t, k * c
   | Var v -> [ (v, 1) ], 0
-  | e -> [ ("(" ^ pp e ^ ")", 1) ], 0
+  | e -> [ (atom_name e, 1) ], 0
 and merge a b =
   let tbl = Hashtbl.create 8 in
   List.iter (fun (v, k) -> Hashtbl.replace tbl v (k + Option.value ~default:0 (Hashtbl.find_opt tbl v))) (a @ b);
@@ -546,19 +563,19 @@ and exact_uncached (e : idx) : ((string * int) list * int) =
            let pairs = List.concat_map (fun (x, kx) -> List.map (fun (y, ky) -> (prod x y, kx * ky)) tb) ta in
            merge (merge pairs (List.map (fun (x, kx) -> (x, kx * cb)) ta))
              (List.map (fun (y, ky) -> (y, ky * ca)) tb), ca * cb
-       | _ -> [ ("(" ^ pp e ^ ")", 1) ], 0)
+       | _ -> [ (atom_name e, 1) ], 0)
   | Sub (a, b) ->
       let ta, ca = exact a and tb, cb = exact b in
       let d = merge ta (List.map (fun (v, x) -> (v, - x)) tb) in
       if ca - cb >= 0 && List.for_all (fun (_, x) -> x >= 0) d then d, ca - cb
       else if has_facts () && provable_ge (d, ca - cb) then (incr fact_uses; (d, ca - cb))
       else begin
-        let k = "(" ^ pp e ^ ")" in
+        let k = atom_name e in
         if !fact_atoms && not (Hashtbl.mem monus_atoms k) then Hashtbl.replace monus_atoms k (a, b);
         [ (k, 1) ], 0
       end
   | Div (a, b) ->
-      let q = "(" ^ pp e ^ ")" in
+      let q = atom_name e in
       if not (Hashtbl.mem div_atoms q) then Hashtbl.replace div_atoms q (a, b);
       [ (q, 1) ], 0
   | Mod (a, b) when has_facts () && divisor_ok b ->
@@ -566,7 +583,7 @@ and exact_uncached (e : idx) : ((string * int) list * int) =
       incr fact_uses;
       let ta, ca = exact a and tg, cg = exact (Mul (b, Div (a, b))) in
       merge ta (List.map (fun (v, x) -> (v, - x)) tg), ca - cg
-  | e -> [ ("(" ^ pp e ^ ")", 1) ], 0
+  | e -> [ (atom_name e, 1) ], 0
 
 (* a divisor known to be at least 1 *)
 and divisor_ok (g : idx) : bool =

@@ -612,11 +612,7 @@ and compile_shared ~maintain ~keep_ir ~opts ~listing_checks ~(machine : Sysc_mac
       | Some p -> p | None -> Sysc_machine.zero_services () in
     let per = List.length (Sysc_expand.helper_checks code name) in
     (* the contract P3 prints for the block: gates, one decoder, classical and ancilla rates *)
-    let load = Sysc_machine.zero_services () in
-    load.(0) <- max 1 peaks.(0);
-    load.(2) <- (if !Sysc_schedule.derive_decoders
-                 then fst (Sysc_schedule.maintenance_decoding machine ~checks:per ~round) else 1);
-    load.(3) <- max (Sysc_machine.rate per round) peaks.(3); load.(5) <- max 1 peaks.(5);
+    let load = Sysc_schedule.maintenance_services machine ~checks:per ~round peaks in
     Sysc_schedule.patch_maintenance := Some (code.Code.n, load);
     let blocks = match !point with
       | None -> refuse "`reserve-maintenance` needs the parameter point (--point): the data register's \
@@ -637,10 +633,10 @@ and compile_shared ~maintain ~keep_ir ~opts ~listing_checks ~(machine : Sysc_mac
     Sysc_schedule.background_reserve := Some reserve;
     Printf.eprintf "[sysc] reserve-maintenance: one block %s; %d data blocks reserved (%s)\n%!"
       (String.concat " " (List.filter_map (fun i -> if load.(i) = 0 then None else
-         Some (Printf.sprintf "%s=%d" Sysc_machine.service_names.(i) load.(i))) [ 0; 2; 3; 5 ]))
+         Some (Printf.sprintf "%s=%d" Sysc_machine.service_names.(i) load.(i))) [ 0; 2; 3; 4; 5 ]))
       blocks
       (String.concat " " (List.filter_map (fun i -> if reserve.(i) = 0 then None else
-         Some (Printf.sprintf "%s=%d" Sysc_machine.service_names.(i) reserve.(i))) [ 0; 2; 3; 5 ]))
+         Some (Printf.sprintf "%s=%d" Sysc_machine.service_names.(i) reserve.(i))) [ 0; 2; 3; 4; 5 ]))
   end;
   let scheduled = timed "P6 schedule" (fun () ->
     Array.to_list (Array.mapi (fun i u ->
@@ -899,16 +895,16 @@ and compile_shared ~maintain ~keep_ir ~opts ~listing_checks ~(machine : Sysc_mac
       let contract name ~per ~peaks ~round =
         (* the decoders the block holds: 1 by default (a model input no checker verifies);
            with `derive-decoders`, the least count that keeps up, and its batch (F44) *)
-        let decoders, batch =
+        let batch =
           if !Sysc_schedule.derive_decoders then
-            let k, r = Sysc_schedule.maintenance_decoding machine ~checks:per ~round in
-            (k, Printf.sprintf ", decode_batch_rounds: %d total" r)
-          else (1, "") in
+            Printf.sprintf ", decode_batch_rounds: %d total" (snd (Sysc_schedule.maintenance_decoding machine ~checks:per ~round))
+          else "" in
+        (* the same numbers `reserve-maintenance` reserves *)
+        let d = Sysc_schedule.maintenance_services machine ~checks:per ~round peaks in
         Printf.sprintf "spec %s:\n  resource { %sblock_qubits: %d total, measure_qubits: %d total, \
                         gates: %d total, decoders: %d total, classical_data_bandwidth: %d bits/us, \
                         ancilla_bandwidth: %d qubits/us, round: %d ns%s%s%s }"
-          name lead c.Code.n per (max 1 peaks.(0)) decoders (max (Sysc_machine.rate per round) peaks.(3))
-          (max 1 peaks.(5)) round batch (buffer ~name per) trail in
+          name lead c.Code.n per d.(0) d.(2) d.(3) d.(5) round batch (buffer ~name per) trail in
       match c.Code.phases with
       | [] ->
           let per, peaks, round = load (Sysc_expand.round_helper_name ?code:tag ~port:false None) in

@@ -128,6 +128,22 @@ let maintenance_decoding (m : M.t) ~(checks : int) ~(round : int) : int * int =
     (k, !lo)
   end
 
+(* The services one maintained block is charged, the one source of `spec maintenance`'s numbers
+   (P3) and of what `reserve-maintenance` reserves: gates, classical and ancilla rates from the
+   round helper's measured peaks (`checks` syndrome bits per `round` at least), the decoders
+   (1, or the derived count).  The routing of a round whose gates are routed is charged only
+   when the contract declares it (`maintenance_routing`; INTERFACE_maintenance.md): today's
+   contract does not, and a listing with routed rounds is then not admissible in background. *)
+let maintenance_routing = ref false
+let maintenance_services (m : M.t) ~(checks : int) ~(round : int) (peaks : int array) : int array =
+  let d = M.zero_services () in
+  d.(0) <- max 1 peaks.(0);
+  d.(2) <- (if !derive_decoders then fst (maintenance_decoding m ~checks ~round) else 1);
+  d.(3) <- max (M.rate checks round) peaks.(3);
+  d.(5) <- max 1 peaks.(5);
+  if !maintenance_routing then d.(4) <- peaks.(4);
+  d
+
 type facts =
   { kind : S.opkind
   ; dur : idx                         (* the operation's hold *)
@@ -2335,7 +2351,7 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
     if !win_depth = 1 then win_item := Some it;
     match it with
     | Op o ->
-        let f = facts ctx o in
+        let f = prof "op facts" (fun () -> facts ctx o) in
         (* A decode of a band whose width is symbolic runs only when it is nonempty. *)
         let present = match o with
           | Decode (_, bs) -> (match lit (bits_of bs) with Some _ -> None
@@ -2430,17 +2446,17 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
               else if j = 0 then [ Sysc_lin.fneg fx; Sysc_lin.fadd f1x ([], -1) ] else []
           | _ -> [] in
         let arms = List.map (fun (j, b) ->
-          let run () = nested ctx ~budget:(inner_budget ()) ~live0:(Some 0) entry b in
+          let run () = prof "case arm" (fun () -> nested ctx ~budget:(inner_budget ()) ~live0:(Some 0) entry b) in
           let body, finish, _ = match arm_facts j with
             | [] -> run ()
             | fs -> with_more_facts ~frames:false fs run in
-          (j, body, span_bound (relative_span finish entry))) alts in
+          (j, body, prof "case arm span" (fun () -> span_bound (relative_span finish entry)))) alts in
         let rank = List.exists (fun r -> List.mem r (expr_vars sel)) !exact_ranks in
         let span = match rank, arms with
           | true, [ (1, _, s1); (0, _, s0) ] | true, [ (0, _, s0); (1, _, s1) ] ->
               (* the selector is 0 or 1: the recursion's span stays the selected arm's *)
               fold (Add (Mul (sel, s1), Mul (Sub (Lit 1, sel), s0)))
-          | _ -> List.fold_left (fun acc (_, _, sp) -> Sysc_alloc.wmax acc sp) (Lit 0) arms in
+          | _ -> prof "case wmax" (fun () -> List.fold_left (fun acc (_, _, sp) -> Sysc_alloc.wmax acc sp) (Lit 0) arms) in
         (* The listing's `case` (docs/design/DECLARED_TRIP_CLOCKS.md): the VM runs the one
            arm whose literal equals the selector, so the arms' services are a maximum, not
            a sum. *)

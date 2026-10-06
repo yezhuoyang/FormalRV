@@ -460,26 +460,29 @@ let family_instances (code : Code.block) (c : Sysc_expand.merge_cert) : int =
             | None -> 0 in
       (* around every literal divisor K of the member's patch or index (K - 3 .. K, 2K - 1), so that
          members straddle a block boundary of a code with several logicals per block *)
-      let divisors = ref [] in
+      let divisors = ref [] and divided = ref [] in
       let rec divs (e : idx) = match e with
-        | Div (a, Lit k) | Mod (a, Lit k) -> if k >= 2 then divisors := k :: !divisors; divs a
+        | Div (a, Lit k) | Mod (a, Lit k) ->
+            if k >= 2 then (divisors := k :: !divisors; divided := expr_vars a @ !divided); divs a
         | Add (a, b) | Sub (a, b) | Mul (a, b) | Div (a, b) | Mod (a, b) | Pow (a, b) -> divs a; divs b
         | _ -> () in
       divs (fold member.Qec_ast.patch); divs (fold member.Qec_ast.logical);
       let straddle = List.concat_map (fun k -> List.filter (fun x -> x >= 0) [ k - 3; k - 2; k - 1; k; 2 * k - 1 ])
           (List.sort_uniq compare !divisors) in
-      let values = List.sort_uniq compare
-          ((if List.length shape <= 4 then [ 0; 1; 2; 3; 5; 6; 7; 11 ] else [ 1; 2; 3 ]) @ straddle) in
+      (* the straddling values only for the variables under such a divisor: another variable (an
+         exponent, a table size) at 1479 would not evaluate *)
+      let small = if List.length shape <= 4 then [ 0; 1; 2; 3; 5; 6; 7; 11 ] else [ 1; 2; 3 ] in
+      let values_of v = if List.mem v !divided then List.sort_uniq compare (small @ straddle) else small in
       let rec assignments = function
         | [] -> [ [] ]
-        | v :: rest -> List.concat_map (fun a -> List.map (fun x -> (v, x) :: a) values) (assignments rest) in
+        | v :: rest -> List.concat_map (fun a -> List.map (fun x -> (v, x) :: a) (values_of v)) (assignments rest) in
       (* a wide shape: seeded random valuations over the same values instead of every one *)
       let candidates =
         if List.length shape <= 6 then assignments shape
         else begin
           let st = Random.State.make [| 20261005 |] in
-          let pick () = List.nth values (Random.State.int st (List.length values)) in
-          List.init 20000 (fun _ -> List.map (fun v -> (v, pick ())) shape)
+          let pick v = let vs = values_of v in List.nth vs (Random.State.int st (List.length vs)) in
+          List.init 20000 (fun _ -> List.map (fun v -> (v, pick v)) shape)
         end in
       (* an instance per size, mask pattern and partition of the members into blocks (members may
          share a block: a code with several logicals per block); the fixed factors' blocks are
@@ -511,8 +514,13 @@ let family_instances (code : Code.block) (c : Sysc_expand.merge_cert) : int =
         obligations := Printf.sprintf "%s: no instance of the family merge was found to simulate (%d shape \
                                        variables)" c.mc_unit (List.length shape) :: !obligations;
       let checked = ref 0 in
+      (* an instance whose indices do not evaluate (a power of two at a sampled exponent, a
+         product past the machine integer: `Gexpr.Refused`) is not simulated; counted, and an
+         obligation when no instance of the family remains *)
+      let unevaluated = ref 0 in
       Hashtbl.iter (fun (size, masks, partition) assign ->
-        if List.exists2 (fun i cls -> i <> cls) (List.init size Fun.id) partition then incr shared_instances;
+        try
+        let shared = List.exists2 (fun i cls -> i <> cls) (List.init size Fun.id) partition in
         (* every other variable at a value of its own, so that unrelated addresses differ *)
         let assign = assign @ List.mapi (fun i v -> (v, 1000 * (i + 1))) others in
         let env = env_of assign in
@@ -624,8 +632,13 @@ let family_instances (code : Code.block) (c : Sysc_expand.merge_cert) : int =
           (if obs = [] then begin
              if outcome <> T.aconst negative then mismatch "%s: the product is the identity but the outcome is not constant" what
            end else against ~what sim obs negative outcome);
-          incr checked
-        end) chosen;
+          incr checked;
+          if shared then incr shared_instances
+        end
+        with Gexpr.Refused _ -> incr unevaluated) chosen;
+      if !checked = 0 && !unevaluated > 0 then
+        obligations := Printf.sprintf "%s: none of the %d chosen instances of the family merge could be evaluated (an index past the machine integer at the sampled values)" c.mc_unit !unevaluated
+                       :: !obligations;
       !checked
 
 (* ---- representative helpers ----
@@ -758,18 +771,26 @@ let check_dispatch (code : Code.block) (u : unit_) : int =
     let sites, negative = declared_row code kind j in
     let ops = List.map (function Op o -> o | _ -> mismatch "%s: a non-operation" what) (Sysc_ir.items body) in
     if fan then begin
+      (* a control: cq, or cw + a literal (read syntactically where it is written so; an arm has
+         thousands of gates and a helper over a thousand arms) *)
       let ctl = function
         | QP (Var "cq") -> Some FCq
+        | QP (Var "cw") -> Some (FCw 0)
+        | QP (Add (Var "cw", Lit c)) | QP (Add (Lit c, Var "cw")) when c >= 0 -> Some (FCw c)
+        | QP (Add (Var "dbase", Lit _)) | QP (Var "dbase") -> None
         | QP e -> (match Sysc_lin.exact (fold e) with
             | [ ("cw", 1) ], c when c >= 0 -> Some (FCw c) | _ -> None)
         | _ -> None in
       let letter = function "CNOT" -> Code.PX | "CY" -> Code.PY | "CZ" -> Code.PZ
         | g -> mismatch "%s: gate %s is not a controlled Pauli" what g in
       let fops = List.map (fun o -> match o with
-        | G2 ("CNOT", a, b) when ctl a <> None && ctl b <> None ->
-            FCopy (Option.get (ctl a), Option.get (ctl b))
-        | G2 (g, a, t) when ctl a <> None -> FCtrl (Option.get (ctl a), (block_offset ~port what t, letter g))
-        | G1 ("Z", a) when ctl a <> None -> FSign (Option.get (ctl a))
+        | G2 (g, a, b) ->
+            (match ctl a, (if g = "CNOT" then ctl b else None) with
+             | Some ca, Some cb -> FCopy (ca, cb)
+             | Some ca, None -> FCtrl (ca, (block_offset ~port what b, letter g))
+             | None, _ -> mismatch "%s: unexpected %s" what (op_pretty o))
+        | G1 ("Z", a) -> (match ctl a with
+            | Some ca -> FSign ca | None -> mismatch "%s: unexpected %s" what (op_pretty o))
         | o -> mismatch "%s: unexpected %s" what (op_pretty o)) ops in
       let w = fan_arm what sites negative fops in
       Hashtbl.replace fan_used u.uname (max w (Option.value ~default:0 (Hashtbl.find_opt fan_used u.uname)))

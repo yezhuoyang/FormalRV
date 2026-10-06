@@ -487,11 +487,20 @@ let c6_order (rep : c6_report) (where : string) (asc : prog) (listing : S.prog) 
         (* per cell (signature, offset): the latest ends of earlier writes and of earlier reads,
            kept as the ends no other end provably follows *)
         let cells : (string * int, idx list * idx list) Hashtbl.t = Hashtbl.create 256 in
+        (* literal times (every time of a helper's arm) are compared as numbers: a helper has
+           millions of operations, and a linear form per comparison was most of K6's time there *)
+        let diff (x : idx) (y : idx) : int option = match x, y with
+          | Lit a, Lit b -> Some (a - b)
+          | _ -> Sysc_listing.lit_diff x y in
         let add_end (l : idx list) (e : idx) : idx list =
-          if List.exists (fun x -> match Sysc_listing.lit_diff x e with Some d -> d >= 0 | None -> false) l then l
-          else e :: List.filter (fun x -> match Sysc_listing.lit_diff e x with Some d -> d < 0 | None -> true) l in
+          if List.exists (fun x -> match diff x e with Some d -> d >= 0 | None -> false) l then l
+          else e :: List.filter (fun x -> match diff e x with Some d -> d < 0 | None -> true) l in
         let access (o : S.op) : (string * int * int * bool) list =
-          let form e = exact_of e in
+          (* a formal, or a formal plus a literal, read as written (the same form `exact_of` gives) *)
+          let form e = match e with
+            | Var x -> ([ (x, 1) ], 0)
+            | Add (Var x, Lit c) | Add (Lit c, Var x) -> ([ (x, 1) ], c)
+            | e -> exact_of e in
           let key sp (t, c) = sp ^ ":" ^ String.concat "+" (List.map (fun (v, k) -> string_of_int k ^ "*" ^ v) t), c in
           let site (s : S.site) =
             let sp = match s.S.sreg with S.RData -> "data" | _ -> "ancilla" in
@@ -524,7 +533,7 @@ let c6_order (rep : c6_report) (where : string) (asc : prog) (listing : S.prog) 
         (* a time no earlier than another: by their literal difference, else by the prover *)
         let after (start : idx) (e : idx) : bool option =
           let t0 = if c6_stats then Unix.gettimeofday () else 0.0 in
-          match Sysc_listing.lit_diff start e with
+          match diff start e with
           | Some d -> c6_note 0 t0; Some (d >= 0)
           | None ->
               let t1 = if c6_stats then Unix.gettimeofday () else 0.0 in
@@ -647,6 +656,8 @@ let c6_order (rep : c6_report) (where : string) (asc : prog) (listing : S.prog) 
             | x :: rest -> x :: go rest
             | [] -> [] in
           go its in
+        let its = merge_pairs (items asc) in
+        let alone = (match its with [ _ ] -> true | _ -> false) in
         List.iter (fun it -> match it with
           | Op x ->
               (match (match x with
@@ -675,7 +686,11 @@ let c6_order (rep : c6_report) (where : string) (asc : prog) (listing : S.prog) 
                | Some (x, rest) ->
                    lctl := rest;
                    k6_where := "c6 extent";
-                   (match extent [] x with
+                   (* a control statement alone in its scope (a representative helper's dispatch
+                      over a thousand arms) has nothing before or after it to be ordered
+                      against: its extent, every access of every arm, is not read *)
+                   (if alone then () else
+                    match extent [] x with
                     | Some l ->
                         (* every access first against what came before, then recorded *)
                         List.iter (fun (acc, st, _, approx) -> check ~approx "an operation of a loop or guard" [ st ] acc) l;
@@ -702,7 +717,7 @@ let c6_order (rep : c6_report) (where : string) (asc : prog) (listing : S.prog) 
                                  (match it with
                                   | For (v, lo, hi, _) -> Printf.sprintf "for %s <= %s < %s" (pp lo) v (pp hi)
                                   | Guard _ -> "a guard" | Cases _ -> "a dispatch" | _ -> "?")))
-          | _ -> ()) (merge_pairs (items asc)) in
+          | _ -> ()) its in
       scope asc listing
 
 (* ---- C6, dependences between the trips of a loop (F32) ----
@@ -1182,10 +1197,13 @@ and c6_trips_in ~pre ~(dur : S.op -> int) (rep : c6_trips_report) (name : string
                       || (let fs = Sysc_lin.relevant !Sysc_lin.facts_ge f in fs <> [] && (try Sysc_lin.farkas fs f with _ -> false)) in
               Hashtbl.replace memo (!Sysc_lin.facts_gen, f) r; r in
         let apart_by c k = k <= 0 || proved_ge c (Lit k) in
-        (* both in aligned blocks of g cells (g the gcd of every coefficient, at least each
-           range's end): apart when the block indices differ, x's at v and y's at v + d, with d a
+        (* both in blocks of g cells (g the gcd of every coefficient) cut at one shift s: a
+           range g I + [lo, hi) with lo = s + g q + r, 0 <= r and r + (hi - lo) <= g, lies in
+           block I + q.  Apart when the block indices differ, x's at v and y's at v + d, with d a
            fresh variable (1 <= d, v + d <= hi - 1, d <= dmax), the unit's quantified clauses
-           instantiated at v and v + d *)
+           instantiated at v and v + d.  The shifts tried are 0 and each range's own start (a
+           register whose blocks do not start at a multiple of g, or whose offset is negative
+           after an exact subtraction). *)
         let dvar = "rv_tripd" in
         let blocks_apart (x : trip_acc) (y : trip_acc) range =
           x.t_patch = None && y.t_patch = None &&
@@ -1197,7 +1215,12 @@ and c6_trips_in ~pre ~(dur : S.op -> int) (rep : c6_trips_report) (name : string
           let coefs (a : trip_acc) = List.map snd a.t_rest @ [ a.t_kv ] @ (match a.t_ks with
             | Some e -> [ Option.value ~default:1 (lit_factor e) ] | None -> []) in
           let g = List.fold_left (fun acc k -> gcd_int acc (abs k)) 0 (coefs x @ coefs y) in
-          g > 1 && x.t_lo >= 0 && y.t_lo >= 0 && x.t_hi <= g && y.t_hi <= g &&
+          g > 1 &&
+          let fdiv a b = if a >= 0 then a / b else - ((- a + b - 1) / b) in
+          let block s (a : trip_acc) =
+            let q = fdiv (a.t_lo - s) g in
+            if a.t_hi - s - q * g <= g then Some q else None in
+          let residue lo = lo - g * fdiv lo g in
           let rec div_by e = match fold e with
             | Lit k -> Lit (k / g)
             | Mul (Lit k, a) | Mul (a, Lit k) -> fold (Mul (Lit (k / g), a))
@@ -1207,12 +1230,19 @@ and c6_trips_in ~pre ~(dur : S.op -> int) (rep : c6_trips_report) (name : string
             fold (List.fold_left (fun acc (t, k) -> Add (acc, Mul (Lit (k / g), atom_idx t)))
                     (Add (Mul (Lit (a.t_kv / g), at), match a.t_ks with Some e -> Mul (div_by e, at) | None -> Lit 0)) a.t_rest) in
           let later = Add (Var v, Var dvar) in
-          let ix = index x (Var v) and iy = index y later in
           let dfacts = [ ([ (dvar, 1) ], -1); Sysc_lin.fsub hi_form ([ (v, 1); (dvar, 1) ], 1) ]
                        @ (match range with `Upto dmax -> [ ([ (dvar, -1) ], dmax) ] | `From1 -> []) in
           Sysc_lin.with_facts ~ge:dfacts (fun () ->
             let qg, qn = if !Sysc_lin.quantified = [] then ([], []) else Sysc_lin.instances [ Var v; later ] in
-            Sysc_lin.with_facts ~ge:qg ~ne:qn (fun () -> try Sysc_lin.known_distinct ix iy with _ -> false)) in
+            Sysc_lin.with_facts ~ge:qg ~ne:qn (fun () ->
+              (* any shift at which both ranges fit a block and the indices are known distinct *)
+              List.exists (fun s -> match block s x, block s y with
+                | Some qx, Some qy ->
+                    let ix = fold (Add (index x (Var v), Lit (qx - min qx qy)))
+                    and iy = fold (Add (index y later, Lit (qy - min qx qy))) in
+                    (try Sysc_lin.known_distinct ix iy with _ -> false)
+                | _ -> false)
+                (List.sort_uniq compare [ 0; residue x.t_lo; residue y.t_lo ]))) in
         (* the last resort, memoized on what it reads *)
         let blocks_memo = Hashtbl.create 64 in
         let blocks_apart_m (x : trip_acc) (y : trip_acc) range =
