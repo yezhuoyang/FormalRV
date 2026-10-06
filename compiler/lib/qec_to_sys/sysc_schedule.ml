@@ -837,6 +837,15 @@ let contract_footprints : (string, fp list option) Hashtbl.t = Hashtbl.create 16
    loop, guard or case body is scheduled from zero. *)
 let live_peaks : (string, int option) Hashtbl.t = Hashtbl.create 16
 let unit_live_peak : int option ref = ref (Some 0)
+(* Is the unit's recorded live peak a count of qubits held at once?  `private_bound` falls back
+   to the width of the addresses a callee opens when its peak is not a number; that width counts
+   single-assignment names, far above what is live, and it enters the caller's peak.  A peak is
+   exact when none of the calls behind it used that fallback (F58).  Only an exact peak may
+   refuse a call against the live budget. *)
+let unit_peak_exact = ref true
+let peak_exact : (string, bool) Hashtbl.t = Hashtbl.create 64
+let exact_peak (name : string) : int option =
+  if Hashtbl.find_opt peak_exact name = Some true then Option.join (Hashtbl.find_opt live_peaks name) else None
 let live_offset = ref 0
 let note_peak (v : int option) =
   unit_live_peak := (match !unit_live_peak, v with
@@ -2011,6 +2020,7 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
       (* A packed call: its footprint as writes over its window, its contract profile
          as demand, its private ancillas live over its window. *)
       let place_call (pk : packed) =
+        if exact_peak pk.pname = None then unit_peak_exact := false;
         let acc = pk.pacc and dur = pk.pspan and d = pk.pdemand and n = pk.pslots in
         let earliest = List.fold_left (fun r a -> max (max r (ready a)) (route_bound a)) 0 acc in
         let t = match budget, !live with
@@ -2817,9 +2827,13 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
              incr barrier_calls;
              let span = callee_span ctx name args in
              (* an unpacked call holds its private ancillas over its window: within the unit's
-                live budget like a request (F50).  Not compared when the callee's bound or the
-                live count is not a number (a symbolic count, a self call). *)
-             (match budget, !live, (if name = !current_unit then None else private_bound ctx name args) with
+                live budget like a request (F50).  The callee's measured live peak only: the width of
+                the addresses it opens (`private_bound`'s other bound) counts single-assignment
+                names, not qubits held at once, and refused a correct program (F58).  Not
+                compared when the peak or the live count is not a number (a symbolic count, a
+                self call). *)
+             if name = !current_unit || exact_peak name = None then unit_peak_exact := false;
+             (match budget, !live, (if name = !current_unit then None else exact_peak name) with
               | Some b, Some l, Some k when k > 0 && l + k > b ->
                   refuse "a call of `%s` holding %d ancillas exceeds the live-qubit budget %d (%d already live)" name k b l
               | _ -> ());
@@ -2922,7 +2936,7 @@ let unit_ ctx ~(budget : int option) (u : unit_) : S.prog * idx =
        Hashtbl.replace ctx.spans u.uname span);
   Array.fill unit_peaks 0 (Array.length unit_peaks) 0;
   Array.fill unit_symbolic 0 (Array.length unit_symbolic) false;
-  unit_live_peak := Some 0; live_offset := 0;
+  unit_live_peak := Some 0; live_offset := 0; unit_peak_exact := true;
   Array.fill unit_printed 0 (Array.length unit_printed) 0;
   unit_fallback := []; unit_plive_peak := Some 0; plive_offset := 0;
   unit_patch_peak := Some 0; patch_offset := 0;
@@ -2934,6 +2948,7 @@ let unit_ ctx ~(budget : int option) (u : unit_) : S.prog * idx =
     Fun.protect ~finally:(fun () -> exact_ranks := [])
       (fun () -> schedule ctx ~budget ~live0:(Some 0) (Lit 0) u.ubody) in
   Hashtbl.replace live_peaks u.uname !unit_live_peak;
+  Hashtbl.replace peak_exact u.uname (!unit_peak_exact && !unit_live_peak <> None);
   Hashtbl.replace last_peaks u.uname (Array.copy unit_peaks);
   Hashtbl.replace last_symbolic u.uname (Array.copy unit_symbolic);
   if !derive_contracts then begin

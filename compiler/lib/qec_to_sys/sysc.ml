@@ -726,7 +726,7 @@ and compile_shared ~routed ~maintain ~keep_ir ~opts ~listing_checks ~budgets ~ma
   set_schedule_flags ();
 
   Hashtbl.reset Sysc_schedule.footprints;
-  Hashtbl.reset Sysc_schedule.live_peaks;
+  Hashtbl.reset Sysc_schedule.live_peaks; Hashtbl.reset Sysc_schedule.peak_exact;
   Hashtbl.reset Sysc_schedule.contract_services;
   Hashtbl.reset Sysc_schedule.printed_services;
   Hashtbl.reset Sysc_schedule.printed_fallbacks;

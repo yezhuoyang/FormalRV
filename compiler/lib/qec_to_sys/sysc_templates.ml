@@ -505,6 +505,7 @@ let family_instances (code : Code.block) (c : Sysc_expand.merge_cert) : int =
       (* an instance per size, mask pattern and partition of the members into blocks (members may
          share a block: a code with several logicals per block); the fixed factors' blocks are
          distinct from each other and from the members' *)
+      let t_sel = Unix.gettimeofday () in
       let chosen : (int * int list * int list, (string * int) list * int) Hashtbl.t = Hashtbl.create 16 in
       let taken = Hashtbl.create 4 in
       List.iter (fun mode ->
@@ -539,6 +540,12 @@ let family_instances (code : Code.block) (c : Sysc_expand.merge_cert) : int =
       if Hashtbl.length chosen = 0 then
         obligations := Printf.sprintf "%s: no instance of the family merge was found to simulate (%d shape \
                                        variables)" c.mc_unit (List.length shape) :: !obligations;
+      if Sys.getenv_opt "SYSC_PROFILE" = Some "1" then
+        Printf.eprintf "[sysc]     family %s: %d candidates, %d shape variables, %d instances chosen in %.1f s
+%!"
+          c.mc_unit (List.length candidates) (List.length shape) (Hashtbl.length chosen) (Unix.gettimeofday () -. t_sel);
+      let t_sim = Unix.gettimeofday () in
+      let t_inst = ref 0.0 and t_run = ref 0.0 and n_ops = ref 0 in
       let checked = ref 0 in
       (* an instance whose indices do not evaluate (a power of two at a sampled exponent, a
          product past the machine integer: `Gexpr.Refused`) is not simulated; counted, and an
@@ -561,7 +568,20 @@ let family_instances (code : Code.block) (c : Sysc_expand.merge_cert) : int =
           | Mod (a, b) -> Mod (resolve a, resolve b) | Pow (a, b) -> Pow (resolve a, resolve b)
           | e -> e in
         let base = List.map (fun (v, x) -> (v, Lit x)) assign in
-        let close sub e = fold (resolve (fold (subst_idx sub e))) in
+        let close_sym sub e = fold (resolve (fold (subst_idx sub e))) in
+        (* an index whose names all have literal values is evaluated directly (the same natural
+           as substituting and folding; a name without a value, a table maximum or an overflow
+           takes the symbolic path, which refuses as before) *)
+        let close sub e =
+          match (try Some (idx_eval (fun x -> match List.assoc_opt x sub with
+                             | Some (Lit k) -> k
+                             | Some _ -> raise Exit
+                             | None -> (match String.index_opt x '[' with
+                                 | Some i -> table (String.sub x 0 i) (int_of_string (String.sub x (i + 1) (String.length x - i - 2)))
+                                 | None -> raise Exit)) e)
+                 with _ -> None) with
+          | Some k when k >= 0 -> Lit k
+          | _ -> close_sym sub e in
         let literal sub e = match close sub e with
           | Lit k -> k | e -> mismatch "%s: `%s` is not a literal at a family instance" c.mc_unit (pp e) in
         let rec inst sub (p : prog) : (op * (string * int) list) list = match p with
@@ -613,7 +633,9 @@ let family_instances (code : Code.block) (c : Sysc_expand.merge_cert) : int =
           | QD e -> QD (close base e) | QG (g, e) -> QG (g, close base e)
           | QA e -> QA (close base e) | QP e -> QP (close base e) in
         let helper = q_close c.mc_helper in
+        let t0 = Unix.gettimeofday () in
         let ops = inst base c.mc_emitted @ [ (Meas (Sys_ast.BZ, helper, BI ("split", Lit 0, Lit 1)), []) ] in
+        t_inst := !t_inst +. (Unix.gettimeofday () -. t0); n_ops := !n_ops + List.length ops;
         let key env q = raw_key env q in
         let port_keys = List.concat_map (List.filter_map (fun (q, _) -> match q with
           | QG _ -> Some (raw_key [] (q_close q)) | _ -> None)) fixed_sites in
@@ -649,7 +671,9 @@ let family_instances (code : Code.block) (c : Sysc_expand.merge_cert) : int =
         if phase mod 2 = 0 then begin
           let what = Printf.sprintf "%s family merge as emitted (%d members, mask %s)" c.mc_unit size
               (String.concat "" (List.map string_of_int masks)) in
+          let t1 = Unix.gettimeofday () in
           let sim = simulate ~key ~is_data ~plus:[ helper ] ops in
+          t_run := !t_run +. (Unix.gettimeofday () -. t1);
           let s, plo = c.mc_parity in
           let r = c.mc_rounds in
           let last j = match Hashtbl.find_opt sim.outs
@@ -664,6 +688,10 @@ let family_instances (code : Code.block) (c : Sysc_expand.merge_cert) : int =
           if shared then incr shared_instances
         end
         with Gexpr.Refused _ -> incr unevaluated) chosen;
+      if Sys.getenv_opt "SYSC_PROFILE" = Some "1" then
+        Printf.eprintf "[sysc]     family %s: %d instances simulated in %.1f s (instantiation %.1f s, %d operations; simulation %.1f s)
+%!"
+          c.mc_unit !checked (Unix.gettimeofday () -. t_sim) !t_inst !n_ops !t_run;
       if !checked = 0 && !unevaluated > 0 then
         obligations := Printf.sprintf "%s: none of the %d chosen instances of the family merge could be evaluated (an index past the machine integer at the sampled values)" c.mc_unit !unevaluated
                        :: !obligations;
