@@ -71,3 +71,40 @@ records what the runs have established so far, so the attribution starts from me
 - Decoder queueing: whether the derived reaction time stays near the paper's 10 µs at the listing's
   decode load, with 1,550 decoders at 624 bits/µs.
 - Factory demand against six CCZ factories at 150 µs.
+
+## Cold-storage listing: first static attribution (2026-10-05, compiler-declared, not VM-validated)
+
+- **Source.** The cold listing is compiled at 09a90a88 with `--layout` (Hot1 surface d=25 / Cold
+  `YokedSurface2D_d11_w16` / Hot2 surface d=25), `--opt stream-z` and the staged options
+  `…,late-items,min-arms`, on `paper.machine` (1,000,000 qubits).
+- **Checkers.** C2, C4, C5, C6 capacity, C6 qubits (data register 536,207 plus live ancillas within
+  1,000,000), K4–K6, L1, L2 and L3 accept it. C6 trips lists 114 overlapping-trip orders as not yet
+  proved (hot cell against cold block); none is refused.
+- **Status of the numbers.** The times below are the listing's own declared start times. The VM has not
+  validated this listing yet.
+
+One trip of `gLoop1` (one lookup-addition of loop 1) is declared at 0.937 s. That is
+`step 32*(Σ … 40) + 936620084 ns`; it was 1.079 s before `min-arms`. With 214 trips per prime and
+21,640 primes, loop 1 alone is about 50 days. The paper's whole budget is about 9.3 ms per
+lookup-addition: 12 h over 21,640 × 214.
+
+| Part of one trip | Declared time | Share |
+|---|---|---|
+| Stream 6 exponent qubits cold → hot: 6 × 4.064 ms, each with a distance-44 decode whose input phase is 2.215 ms | 24.4 ms | 2.6% |
+| `powerProduct`, then the lookup over 64 entries at 7.840 ms per entry | 671 ms | 71.6% |
+| `gidneyAddNoCarry`, the 32-bit addition | 63 ms | 6.7% |
+| `mxDescending`, the X-basis measurement of the lookup output | 5 ms | 0.5% |
+| `powerProductRelease`, the lookup uncompute | 172 ms | 18.4% |
+| Stream the 6 qubits back and `cxCascade` | about 0.7 ms | 0.1% |
+
+Reading, to be confirmed by the VM run and a per-operation census:
+
+- **Lookup and uncompute (90% of the trip).** At 7.84 ms per table entry, the 32-bit word is fanned out
+  one target after another by lattice surgery. The paper charges one multi-target operation per entry.
+  This is the same class as GE2021's serial fan-out and is ours until a verified fan-out pass is enabled
+  (`fan-ladders`, staged option S4).
+- **Streaming (2.7% of the trip).** The paper leaves cold-to-hot streaming to future work (G-stream).
+  Its cost here is 4.06 ms per exponent qubit, dominated by the distance-44 decode's input phase at
+  624 bits/µs.
+- **A staged-compiler over-count found on the way.** A minimum was charged its larger arm (`cxCascade`
+  over `min(w1, m − j·w1)`), 3.55 s per trip in the hot listing. `min-arms` (09a90a88) fixes it.
