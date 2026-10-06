@@ -2587,6 +2587,47 @@ let staircase line duration (w0,w1) (s:summary) (period,n,o,(c0,c1),unit) =
       let amount=Array.map (fun u->mul line k u) unit in
       [up first,amount;down last,Array.map (~-) amount]))))
 
+(* The memory staircase of one region of an `every` loop (H). The region's [n] trips start [period]
+   apart. Trip j starts no earlier than j*period and ends no later than e_j = min(duration,
+   width + j*period), both relative to the region start; while it runs it holds at most [unit]
+   qubits (the body's peak), and from its end on exactly its retained storage, of which [kept] =
+   max(0, retained) is counted. At most [o] trips run at once (the bound the flat charge uses).
+   The flat charge is (n-1)*kept + o*unit from the region's start to its end. The staircase charges
+     +kept          at j*period,                                j = 0 .. n-1   (trip j has started),
+     +(unit - kept) at j*period,                                j = 0 .. o-1,
+     -(unit - kept) at min(duration, width + (n-o+k)*period),   k = 0 .. o-1.
+   Soundness. At time t let S be the trips started (S <= A(t) = the +kept steps fired), I of them
+   running and S - I ended. The region holds at most I*unit + (S - I)*kept = S*kept + I*(unit-kept)
+   (unit >= kept >= 0; an ended trip with negative retained storage holds less than nothing, which
+   the region's end event settles, as before). I <= min(A(t), o) - D(t), D the down-steps fired,
+   by the argument of [staircase] above. So the curve A*kept + (min(A,o) - D)*(unit-kept) bounds
+   the region's qubits at every instant; it is at most n*kept + o*(unit-kept) <= the flat charge,
+   so no check can newly fail. Starts are lower bounds and ends upper bounds; the amounts are those
+   of the flat charge. Above [staircase_groups] steps consecutive steps are grouped at the group's
+   earliest up and latest down.
+   A period of 0 is every trip starting at once (o = n): one step up, one down.
+   None (the flat charge stands) unless period >= 0, 1 <= o <= n, unit >= kept, the region's peak is
+   exactly (n-1)*kept + o*unit, and every up-step precedes its down-step. *)
+let memory_staircase line duration (s:summary) (period,n,o,unit,kept,width) =
+  if Z.sign period<0 || o<1 || n<o || unit<kept || kept<0 || Z.sign width<=0 || Z.sign duration<=0
+     || s.peak<>add line (mul line (n-1) kept) (mul line o unit) then None else
+  let clip x=Z.min x duration in
+  let up j=clip (Z.mul (Z.of_int j) period)
+  and down k=clip (Z.add width (Z.mul (Z.of_int (n-o+k)) period)) in
+  let ok=ref true in
+  for k=0 to o-1 do if not (Z.lt (up k) (down k)) then ok:=false done;
+  if not !ok then None else (
+    diag_bump diag_partitions (Printf.sprintf "memory-staircase line %d" line);
+    let grouped count f =
+      let size=(count+staircase_groups-1)/staircase_groups in
+      List.concat (List.init ((count+size-1)/size) (fun g ->
+        let first=g*size and last=min count ((g+1)*size)-1 in f first last (last-first+1))) in
+    let flight=if unit=kept then [] else
+      grouped o (fun first last k -> [up first,mul line k (unit-kept);down last,-(mul line k (unit-kept))]) in
+    let started=if kept=0 then [] else grouped n (fun first _ k -> [up first,mul line k kept]) in
+    Some (List.sort (fun (a,x) (b,y) -> let c=Z.compare a b in if c<>0 then c else compare x y) (flight @ started),
+          mul line n kept))
+
 (* Translation-invariant reuse of flat gadget summaries. A gadget qualifies when
    its body has no loops, guards or calls, its span mentions no formal, and every
    formal occurs only as a pure operand offset reg[f + c] or reg[f + a:f + b].
@@ -2596,6 +2637,16 @@ let staircase line duration (w0,w1) (s:summary) (period,n,o,(c0,c1),unit) =
    re-checked with the current bounds; anything ambiguous walks the body again. *)
 type shape_entry={sformal:string;sreg:string;slo:Z.t;shi:Z.t}
 let offset_shapes : (string, shape_entry list option) Hashtbl.t = Hashtbl.create 16
+(* Fix I. Gadgets whose summary must not be reused by translation, although the scan below reads
+   them: a register that holds a formal's sites also holds an operand no formal places (a fixed
+   address, a global, a parity family's binder), or a formal places a `source` record cell.
+   Translation moves a port site by the formal whose region contains it at the first call. A site
+   no formal places stays where it is at every call; at the first call it may lie inside a formal's
+   region, or be merged with a formal's site into one port site, and would then be moved with the
+   formal, or counted once for two. Nothing in a stored summary tells the two kinds apart, so such
+   a gadget is walked at every placement. (A `source` cell is recorded under the register
+   "source c", which no formal region names: it would not be moved at all.) *)
+let reuse_unsafe : (string, unit) Hashtbl.t = Hashtbl.create 16
 let operand_re = Str.regexp "\\([a-z]+\\)\\[\\([^]]*\\)\\]"
 let mentions_name name text =
   let re=Str.regexp ("\\(^\\|[^A-Za-z0-9_']\\)"^Str.quote name^"\\($\\|[^A-Za-z0-9_']\\)") in
@@ -2607,6 +2658,7 @@ let offset_shape (g:gadget) span_text =
     let result = try
       if List.exists (fun f -> mentions_name f span_text) g.formals then raise Exit;
       let extents = Hashtbl.create 8 in
+      let fixed_regs = ref [] and source_formal = ref false in
       let endpoint e =
         let e=trim e in
         match match_re "\\([A-Za-z_][A-Za-z0-9_']*\\)\\( *\\+ *\\([0-9]+\\)\\)?" e with
@@ -2624,23 +2676,28 @@ let offset_shape (g:gadget) span_text =
           Buffer.add_string rest (String.sub t !pos (i - !pos)); Buffer.add_char rest ' ';
           pos:=j;
           let reg=match reg with "d"->"data" | "a"->"ancilla" | "s"->"syndrome" | r->r in
+          let sourced=ends "source" (trim (String.sub t 0 i)) in
           (match split ~sep:':' inner with
            | [a] -> (match endpoint a with
                | Some f,c -> let key=(f,reg) in
+                   if sourced then source_formal:=true;
                    let lo,hi=Option.value ~default:(c,Z.succ c) (Hashtbl.find_opt extents key) in
                    Hashtbl.replace extents key (Z.min lo c,Z.max hi (Z.succ c))
-               | None,_ -> ())
+               | None,_ -> fixed_regs:=reg:: !fixed_regs)
            | [a;b] -> (match endpoint a, endpoint b with
                | (Some f,c),(Some f2,d) when f=f2 -> let key=(f,reg) in
+                   if sourced then source_formal:=true;
                    let lo,hi=Option.value ~default:(c,Z.succ d) (Hashtbl.find_opt extents key) in
                    Hashtbl.replace extents key (Z.min lo c,Z.max hi (Z.succ d))
-               | (None,_),(None,_) -> ()
+               | (None,_),(None,_) -> fixed_regs:=reg:: !fixed_regs
                | _ -> raise Exit)
            | _ -> raise Exit)
         done with Not_found -> ());
         Buffer.add_string rest (String.sub t !pos (String.length t - !pos));
         let outside=Buffer.contents rest in
         if List.exists (fun f -> mentions_name f outside) g.formals then raise Exit) g.body;
+      if !source_formal || Hashtbl.fold (fun (_,reg) _ acc -> acc || List.mem reg !fixed_regs) extents false then
+        Hashtbl.replace reuse_unsafe g.name ();
       Some (Hashtbl.fold (fun (f,reg) (lo,hi) acc -> {sformal=f;sreg=reg;slo=lo;shi=hi}::acc) extents [])
     (* Any operand this conservative scan cannot read (for example a nested
        table read data[T[x]]) only makes the gadget ineligible for reuse. *)
@@ -3226,8 +3283,15 @@ let interpret source =
  let templates : (string,template) Hashtbl.t = Hashtbl.create 16 in
  let translate_template line bounds g args =
    match offset_shape g g.span_text, Hashtbl.find_opt templates g.name with
+   | Some _, Some _ when Hashtbl.mem reuse_unsafe g.name -> None
    | Some shape, Some t ->
      (try
+       (* The template's obligations are replaced below by the register bounds of the formals'
+          regions at this placement, and its parameter-domain obligations ("P:", which speak of the
+          first call's arguments, not of sites) are not needed. Anything else it carries (a
+          disjointness or a table extent assumed under a parameter) holds at the first placement
+          only: no reuse. *)
+       if List.exists (fun (reg,_,_) -> String.contains reg ':' && reg<>"P:") t.tsummary.obligations then raise Exit;
        let arg f=List.assoc f (List.combine g.formals args) and targ f=List.assoc f t.targs in
        let delta f=combine line (-1) (arg f) (targ f) in
        let region bnds base e={reg=e.sreg;base=combine line 1 base {c=e.slo;terms=[]};count=Z.sub e.shi e.slo;top=None} in
@@ -3240,6 +3304,13 @@ let interpret source =
          if Z.sign lo<0 || Z.gt (Z.add hi site.count) (List.assoc site.reg !widths_now) then raise Exit) current;
        List.iter (fun (e1,s1)->List.iter (fun (e2,s2)->
          if e1.sformal<>e2.sformal && s1.reg=s2.reg && not(disjoint_sites line bounds s1 s2) then raise Exit) current) current;
+       (* At the first placement the regions of different formals must be apart too. Where they
+          overlap, one formal's site can lie inside the other's region and be merged with one of
+          its sites into a single port site, which the other formal alone would then move. With
+          the regions apart, a port site inside one region holds that formal's sites only. *)
+       let placed=List.map (fun e->e,region t.tbounds (targ e.sformal) e) shape in
+       List.iter (fun (e1,s1)->List.iter (fun (e2,s2)->
+         if e1.sformal<>e2.sformal && s1.reg=s2.reg && not(disjoint_sites line t.tbounds s1 s2) then raise Exit) placed) placed;
        (* each template port site must belong to exactly one formal region *)
        let owners site=List.filter (fun e->e.sreg=site.reg &&
            contains_site line t.tbounds (region t.tbounds (targ e.sformal) e) site) shape in
@@ -3406,11 +3477,18 @@ let interpret source =
       let round=Z.mul (Z.of_int blocks) (Z.of_int !cm_block_bits) in
       let all=Z.add (Z.mul (Z.of_int 2) (Z.of_int memory)) (Z.mul (Z.of_int !cm_window) round) in
       cevents:={cat=at;ckey=line;cmem=memory;cd=[|Z.add cx.(0) all;cx.(1);cx.(2);Z.add cx.(3) round|]}:: !cevents) in
+  (* [event] in two halves, for a region whose qubit curve is a staircase (H): the qubit event
+     alone, and the classical-memory event alone, exactly as [event] would record it. *)
+  let qevent ?(q=0) ?(qb=0) at memory services line =
+    events:={at;memory;services;line;blocks=0;q;qb}::!events in
+  let cevent ~cx line at memory =
+    if !cm_on then
+      cevents:={cat=at;ckey=line;cmem=memory;cd=[|Z.add cx.(0) (Z.mul (Z.of_int 2) (Z.of_int memory));cx.(1);cx.(2);cx.(3)|]}:: !cevents in
   let interval line start duration memory services =
     let stop=Z.add start duration in finish:=Z.max !finish stop;
     if Z.sign duration>0 then (event start memory services line;event stop (-memory) (Array.map (~-) services) line)
     else if memory<>0 || Array.exists((<>)0)services then fail line "DURATION" "nonzero reservation with zero span" in
-  let absorb ?ramp line start duration s =
+  let absorb ?ramp ?mramp line start duration s =
     List.iter defer s.obligations;
     let stop=Z.add start duration in finish:=Z.max !finish stop;
     if !validate_resources then (
@@ -3426,8 +3504,18 @@ let interpret source =
       let add kind items=List.iter(fun (site,x)->recs:={rtime=Z.add start x;rissue=(if kind>=2 then start else Z.add start x);rowner=owner;rkind=kind;rsite=site;rline=line}::!recs)items in
       add 0 s.ports.rreads;add 1 s.ports.rraw;add 2 s.ports.rwrites;add 3 s.ports.rdecodes);
     if s.retained>s.peak then fail line "INTERNAL" "retained storage exceeds private peak";
+    let stairs=if Z.sign duration>0 then (match mramp with Some m -> memory_staircase line duration s m | None -> None) else None in
     if Z.sign duration>0 then (
-      event ~cx:(cm_part s.cpk s.peak) start s.peak (zero ()) line;
+      (match stairs with
+       | None -> event ~cx:(cm_part s.cpk s.peak) start s.peak (zero ()) line
+       | Some (steps,_) ->
+         (* Only the qubit curve changes. The classical-memory events are the two the flat charge
+            lays, with the same amounts and the same sort keys (the classical sweep orders one
+            instant's events by line and then by qubit amount, so that a region's end comes before
+            the next region's start: the amounts recorded there stay the flat ones). *)
+         cevent ~cx:(cm_part s.cpk s.peak) line start s.peak;
+         qevent start 0 (zero ()) line;
+         List.iter (fun (at,dm) -> qevent (Z.add start at) dm (zero ()) line) steps);
       (* Services are held over the summary's busy window only, clipped to its span: outside it the
          summary reserves none. Services without a window are held over the whole span. *)
       if Array.exists ((<>) 0) s.services then (
@@ -3448,7 +3536,12 @@ let interpret source =
          caller that reads an export later charges it from there *)
       (let split= !cm_on && Z.sign s.ctail>0 && Z.lt s.ctail duration in
        if split then cevents:={cat=Z.add start s.ctail;ckey=min_int;cmem=0;cd=cm_map2 Z.sub s.cpt s.cpk}:: !cevents;
-       event ~cx:(Array.map Z.neg (cm_part (if split then s.cpt else s.cpk) s.peak)) ~q:s.retained ~qb:s.retained stop (s.retained-s.peak) (zero ()) line))
+       match stairs with
+       | None -> event ~cx:(Array.map Z.neg (cm_part (if split then s.cpt else s.cpk) s.peak)) ~q:s.retained ~qb:s.retained stop (s.retained-s.peak) (zero ()) line
+       | Some (_,charged) ->
+         (* the curve stands at [charged] = n*kept here; the region leaves s.retained *)
+         cevent ~cx:(Array.map Z.neg (cm_part (if split then s.cpt else s.cpk) s.peak)) line stop (s.retained-s.peak);
+         qevent ~q:s.retained ~qb:s.retained stop (s.retained-charged) (zero ()) line))
     else if s.peak<>0 || Array.exists((<>)0)s.services then fail line "DURATION" "nonzero call reservation with zero span"
     else if s.retained<>0 then event ~q:s.retained ~qb:s.retained stop s.retained (zero()) line;
     ops:=Z.add !ops s.ops;bvol:=Z.add !bvol s.bvol;qvol:=Z.add !qvol s.qvol;qbvol:=Z.add !qbvol s.qbvol;opc:=opc_add !opc s.opc;calls:=Z.add !calls s.calls;loops:=Z.add !loops s.loops;
@@ -4128,7 +4221,11 @@ let interpret source =
             let ramp=match busy_c with
               | Some w when Z.sign period>0 && service_overlap>1 -> Some (period,count,service_overlap,w,child.services)
               | _ -> None in
-            absorb ?ramp line at horizon s
+            (* the memory staircase of this region (H, see [memory_staircase]); not for trips laid
+               from a gap base, whose starts are upper bounds *)
+            let mramp=if gap_taken () || overlap<1 || child.peak<max 0 child.retained then None
+              else Some (period,count,overlap,child.peak,max 0 child.retained,width) in
+            absorb ?ramp ?mramp line at horizon s
           with
           | (Error(code,_,_)) when code<>"TIME_LIMIT" && code<>"STRUCTURE_LIMIT" && gap_taken () ->
             (* A region walked with a gap base was refused: this loop is walked from here on

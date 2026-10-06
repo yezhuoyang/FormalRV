@@ -158,3 +158,15 @@ form; G sends such a loop to the exact fallback rather than deciding it (conserv
 ## 5. Results
 
 See `out/RESULTS_G.txt`.
+
+## Addendum 2026-10-06: patches H and I installed
+
+- **H (peak staircase for qubits).** A pipelined loop's peak qubits is bounded by a step curve of trips in flight, retained storage included, instead of `overlap x peak`. Design and tests: `VM_PEAK_STAIRCASE.md`.
+- **I (reuse by address translation).** A flat gadget's summary is moved to new arguments only when the formals' regions were apart where it was walked, no operand has a literal address, and no `source` record cell is read. This closes a hole where reuse dropped a fixed-position qubit (wrong admissions) and under-counted classical memory. Design and tests: `VM_REUSE_BY_TRANSLATION.md`.
+- **Gate (combined H+I, source sha1 a41392a6…).**
+  - 591-listing corpus in four configurations (default and measured services, each with and without `--classical-memory`, with `--report-contracts`): identical to the previous VM.
+  - ftq_vm suite: 1,294 passed.
+  - GE2021 full listing: RESOURCE_VALIDATED with every figure equal to the previous run; only CPU time changed.
+  - The F, G and I reproductions are refused.
+- **Independent attack on I (formalrv-92).** 3,550 generated listings per binary and mode showed no difference from `FORMALRV_VM_NO_REUSE=1`; on the previous VM the same generators found 114 differences, 27 of them wrong admissions.
+- **Still open:** record readiness across trips and siblings (R1, R2, R3), found by the differential campaign the same day. A fix for R1 and R2 is gated in scratch but not installed; R3 has no fix yet.
