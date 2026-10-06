@@ -1156,7 +1156,11 @@ and c6_trips_in ~pre ~(dur : S.op -> int) (rep : c6_trips_report) (name : string
         if definite_only then uncompared ~lo ~hi v per b (Option.get !opaque);
         (* a pair of trips v and v + d >= v + 1 runs only where v <= hi - 2 (each access's form was
            read on the whole range, so it holds at v + d too) *)
-        Sysc_lin.with_facts ~ge:[ Sysc_lin.fsub (exact_of hi) ([ (v, 1) ], 2) ] @@ fun () ->
+        (* a bound written `a - x` (truncated; min(a, b) is `a - (a - b)`) is at most a *)
+        let below_minuend = match fold hi with
+          | Sub (a, _) -> [ Sysc_lin.fsub (exact_of a) (exact_of hi) ]
+          | _ -> [] in
+        Sysc_lin.with_facts ~ge:(Sysc_lin.fsub (exact_of hi) ([ (v, 1) ], 2) :: below_minuend) @@ fun () ->
         Sysc_lin.with_facts ~ge:(frame_forms name) @@ fun () ->
       begin
         let arr = Array.of_list parts in

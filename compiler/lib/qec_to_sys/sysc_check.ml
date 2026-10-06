@@ -208,6 +208,19 @@ let group_bounds (u : unit_) : string list =
           let inner = List.filter (fun (x, _, _) -> x <> v) loops in
           not (List.mem v (expr_vars t)) && proved inner bw t
       | _ -> false) ts
+  (* Blocked at a literal block (the loop over the blocks unrolled): an index c * W + t, c a
+     literal, of a group of width S * W, S a literal above c, is in bounds when t < W is:
+     c * W + t <= (S - 1) * W + W - 1. *)
+  and literal_block loops w e =
+    let split = match Gexpr.fold w with
+      | Gexpr.Mul (Gexpr.Lit s, bw) | Gexpr.Mul (bw, Gexpr.Lit s) when s >= 2 -> Some (s, bw)
+      | _ -> None in
+    match split, Gexpr.fold e with
+    | Some (s, bw), Gexpr.Add (a, b) ->
+        let at x t = List.exists (fun c -> Sysc_lin.equal x (Gexpr.Mul (Gexpr.Lit c, bw))) (List.init (s - 1) (fun c -> c + 1))
+                     && proved loops bw t in
+        at a b || at b a
+    | _ -> false
   (* a loop bound min(a, b), written a - (a - b): both a and b bound the index *)
   and min_bound loops w e =
     List.exists (fun (v, lo, hi) -> match Gexpr.fold hi with
@@ -228,7 +241,7 @@ let group_bounds (u : unit_) : string list =
         | _ -> false) sides) loops
   and proved loops w e =
     linear_route loops w e || guarded loops w e || sub_bound loops w e || blocked loops w e
-    || min_bound loops w e ||
+    || literal_block loops w e || min_bound loops w e ||
     match upper loops e with
     | None -> false
     | Some m ->
