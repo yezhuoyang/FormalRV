@@ -50,8 +50,11 @@ omission is the paper's gap, a modelling choice of ours is ours.
 >   earlier trip's write. The loop form validates where the same program written out is refused
 >   (`RECORD_UNDECODED`). Whether a pipelined loop of GE2021 reads a record at a larger index than its trip
 >   writes is being scanned by the VM owner. This is a causality check, not a resource figure, but the
->   VM's verdict covers it, so **the installed listing's admission is provisional until this fix is installed
->   and the listing walked again** (a fix is gated by the VM owner and awaits this audit's independent attack).
+>   VM's verdict covers it. A fix covering two of its three forms is installed (VM commit a10cb1c0, by the VM
+>   owner's decision, before this audit's independent attack); the third form (a call that writes and reads
+>   back a bit another statement rewrites in between) is still open. **The installed listing's admission is
+>   provisional until the full GE2021 run on that VM**, which also serves as the exposure test (a static scan
+>   of the listing exceeded its memory guard).
 > - **The installed 16.30 d listing is VM-admitted (2026-10-05).** The VM's own runtime upper bound is
 >   1,408,696,391,683,647 ns, equal to the compiler's figure to the nanosecond. The VM's peaks, with the
 >   background maintenance of the 9,493 data blocks included: 16,096,437 of 22,325,184 qubits (72.1%),
