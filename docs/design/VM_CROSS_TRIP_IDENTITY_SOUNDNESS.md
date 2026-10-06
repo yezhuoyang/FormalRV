@@ -1,0 +1,160 @@
+# Finding: the non-affine-argument abstraction admits listings it should refuse
+
+Tree VM: `ftq_vm/ocaml/resource_vm.ml` at 44bedf9f, no flags. Line numbers are of that file.
+Everything here was run on 2026-10-06 with `vm_tree.exe` (a build of that file).
+
+## Verdict
+
+**The existing path is unsound.** A call inside a loop, with an argument that is not affine in the
+loop index, is admitted when the callee uses that argument in an address and two trips really use
+the same qubit. The same calls written out trip by trip are refused.
+
+## Minimal examples (in this folder)
+
+| Looped form | Tree VM | Written-out form | Tree VM |
+|---|---|---|---|
+| `ssa_loop.sysprog` | RESOURCE_VALIDATED | `ssa_flat.sysprog` | ERROR SSA_REALLOCATION "retired allocation identity reused" |
+| `busy_loop.sysprog` | RESOURCE_VALIDATED | `busy_flat.sysprog` | ERROR QUBIT_BUSY "operand is reserved until 150 ns" |
+
+`ssa_loop`: `for 0 <= k < 3 every 1200 ns: call g(2^k%3, k)`, and `g(m, q)` requests, uses and
+releases `ancilla[m + q]`. The trips use `ancilla[1]`, `ancilla[3]`, `ancilla[3]`: trips 1 and 2
+allocate the same identity.
+
+`busy_loop`: the same call every 50 ns, and `g` applies a 100 ns `H` to `data[m + q]`. Trips 1 and 2
+both act on `data[3]`, 50 ns apart.
+
+## Mechanism
+
+1. 3697–3707: `2^k%3` fails as "nonaffine loop-dependent operand", and the argument is bound to a
+   symbol with interval [0, 2] (`range_eval_z`, 915).
+2. The callee is walked once. An operand's address may contain the symbol: 1228–1252 only require
+   the interval's lower end to be non-negative. The comment at 276–281 says "any exact use refuses";
+   for an address it does not.
+3. The callee's summary keeps the sites `ancilla[symbol + loop#k]` / `data[symbol + loop#k]`.
+4. The loop repeats the summary (`repeat_ports`, 1711). Its cross-trip checks strip only the loop
+   symbol and compare what is left as if it were the same on every trip:
+   - private identities, 1735–1742: groups keyed by `List.remove_assoc symbol s.base.terms` and the
+     loop coefficient; a coefficient of 1 on a 1-qubit site is "independent";
+   - shared inputs used at the same time, 1754–1762: `t1=t2 && a1=a2`, then constants shifted by
+     `a*j`.
+   The symbol is in "what is left". It has a different value on each trip, so two trips can meet
+   where the check says they cannot.
+
+## Search (`gen.py`, logs `gen_tree.log`, `gen2_tree.log`)
+
+Each case is a loop calling `g(F(k), k)` with F one of eight non-affine forms, against the same calls
+written out. See the logs for the counts per kind; the summary is in `RESULTS.txt`.
+
+## Guard (`patches/on_head/F_after_E.patch`, `tools/patch_f.py`)
+
+After the callee's walk, if its summary mentions the symbol (ports, private names, windows, record
+sites, classical-memory imports/exports, obligations, exact span, case selector), the call is not
+kept: the existing fallback (3786) marks the line and the owning loop partitions to single trips,
+where the argument is a number and every check is made on real addresses. This is the same condition
+rule E uses for table arguments. With the guard both looped forms above are refused with the same
+code as the written-out forms.
+
+What stays admitted: an argument that only reaches 0/1 guards (the use the comment at 276–281
+describes), because such a use leaves no symbol in the summary.
+
+
+---
+
+# Fix G: allocation identities of a repeated frame are compared pairwise across trips (finding X0)
+
+Labels: **REPO** = `ftq_vm/ocaml/resource_vm.ml` at 44bedf9f (line numbers of that file).
+**PROTOTYPE** = `patches/on_head/G_after_F.patch` (`tools/patch_g.py`). **MEASURED** = run 2026-10-06.
+Results are in section 5.
+
+## 1. Mechanism of X0 (REPO)
+
+- `repeat_ports` (1711) turns the ports of one walked trip into the ports of the loop.
+- 1735–1742: the trip's private allocation sites are grouped by (register, other symbols, coefficient
+  `k` of the loop index). For each group it takes the hull `[a, b)` of the constants and refuses
+  `LOOP_PRIVATE_ALIAS` when `|k| < b - a`. That is the only cross-trip test on allocated identities.
+- So a group is compared with itself on other trips, and never with another group. `ancilla[2*k]`
+  and `ancilla[3*k + 1]` are two groups (k = 2 and k = 3), each injective, and trip 1 of one meets
+  trip 2 of the other at `ancilla[4]`.
+- Borrowed operands are compared across groups (1800–1810, "stride groups intersect"), but only inside
+  `if Z.lt period width` (1745): for trips that overlap in time. Identities need the comparison
+  whatever the times, because a retired identity may never be allocated again.
+- The parent frame cannot catch it either: it receives the loop's sites as hulls (1818).
+- The forms the reviewer found reduce to this: a product of indices or a callee multiplying an
+  argument by its own index is split on the inner index (`small-split`), which leaves one site per
+  inner trip with its own stride in the outer index; `case` arms are united (`merge_exclusive`, 2178).
+
+## 2. The rule (PROTOTYPE)
+
+At every repeated frame with more than one trip, after the existing group test:
+
+- **Bands.** A band is a group's sites on trip `i`: `k*i + (other symbols) + [a, b)`, width `w = b - a`.
+- **Pairs that must be apart on every two distinct trips**:
+  - two different bands of allocated identities (`private_names`, which holds every identity the trip
+    allocates, returned ones included);
+  - a band of allocated identities and a band of `borrowed` inputs or of `consumed` allocations.
+- For bands 1 and 2 of one register, `d(i, j) = k2*j - k1*i + (a2 - a1)`; apart iff `d >= w1` or `d <= -w2`.
+
+What is decided, in order:
+
+| Case | Test | Exact? |
+|---|---|---|
+| same other symbols | the interval of `d` over the box of trips is outside `(-w2, w1)` | sufficient |
+| same other symbols, `k1 = k2 != 0` | the integers `t = j - i`, `0 < |t| < trips`, with `-w2 < k*t + (a2-a1) < w1`, by floor and ceiling | exact for the bands |
+| same other symbols, `k1 != k2`, at most 65,536 trips | for each trip `i`, the interval of trips `j != i` that meet it, by floor and ceiling | exact for the bands |
+| same other symbols, `k1 != k2`, more trips | no value congruent to `a2 - a1` modulo `gcd(k1, k2)` lies in `(-w2, w1)` | sufficient |
+| other symbols differ | the two bands' hulls over the whole loop are apart over the region (box, then the triangular refinement) | sufficient |
+| other symbols differ through a parameter | assumed, as an `E:` obligation on the hull difference, checked at instantiation (the rule borrowed groups use, 1764–1795) | deferred |
+
+What falls back (never refused here, never assumed):
+
+- A pair not shown apart with the same other symbols, or with `k = 0` on both: the loop raises the
+  request "the allocation layout varies with a loop index [this loop]". The loop is halved down to
+  single trips (REPO 3604–3611 for `every`; 3355–3370 and `per_trip` 3184 for `step`). Single trips
+  are frames of the parent, and the frame checker compares their identities as it does written-out
+  statements (REPO 1561–1576: `DOUBLE_ALLOCATION`, `SSA_REALLOCATION`).
+- A pair whose shapes differ in enclosing loop indices: the request names those indices, so the
+  enclosing loops partition first; with numbers for them the shapes agree and the exact tests apply.
+- A loop that cannot be partitioned (more regions than the limit, non-numeric bounds) refuses with
+  the request's message.
+
+Bands are hulls: a pair of bands can meet where no two sites do. That is why "not shown apart" is a
+fallback and not a refusal.
+
+## 3. Coverage
+
+- **Nested loops.** An inner loop's sites reach the outer frame as hulls over the inner index
+  (REPO 1731, `private_hull`): a superset. The outer loop applies the rule to those bands with its own
+  index. Inner and outer comparisons are both made, each at its own loop.
+- **Calls.** A callee's allocations are in the calling frame's `private_names` (REPO 1579), with the
+  caller's index substituted through the arguments. A callee loop that multiplies an argument by its
+  own index is split on that index first, giving the X0 shape in the caller.
+- **`case` and guard arms.** The united arms' sites are all present in the frame's ports; the rule
+  treats each as present on every trip (a superset).
+- **Residue classes.** The class arms are merged before `repeat_ports` under the loop's symbol
+  (REPO 3469–3480); a site of one class is treated as present on every trip (a superset).
+- **Regions of a split loop, and statements in sequence.** Unchanged: each region is an action of the
+  parent frame, compared there by hull (conservative, REPO).
+
+## 4. Soundness argument
+
+Let a loop be admitted with G. Take two sites A, B of a trip's frame and two trips `i != j`, with A
+an allocated identity.
+
+1. A lies in its band on trip `i`, B in its band on trip `j` (a band is the hull of its group).
+2. If the bands are the same group, REPO 1740 gives `|k| >= b - a`: the band's translates do not meet.
+3. Otherwise the pair of bands was shown apart for every `i != j` in the region and every value of
+   the other symbols in their bounds (box and exact tests quantify over all of them), or the proof
+   was deferred to an obligation that is checked before the summary is used, or the loop was not
+   kept as one region.
+4. So A on trip `i` and B on trip `j` share no qubit. Same-trip pairs are the trip frame's own check.
+
+Hence no identity of one trip is allocated, borrowed or consumed on another trip, which is what the
+written-out form's checks (`DOUBLE_ALLOCATION`, `SSA_REALLOCATION`, use after release) require of
+cross-trip pairs. Time plays no part, so both the live rule and the retired-identity rule are covered.
+
+Not covered by G: a returned identity that a later trip borrows is legitimate in the written-out
+form; G sends such a loop to the exact fallback rather than deciding it (conservative in cost only).
+
+## 5. Results
+
+See `out/RESULTS_G.txt`.

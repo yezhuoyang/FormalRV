@@ -164,9 +164,13 @@ let read_inputs path =
           Symsum.set_table name entries)
         else input_scalars:=(name,input_natural !line value)::!input_scalars)
     done with End_of_file->())
+(* Rule E (prototype, off by default). [table_blocked]: the table read that last refused to give
+   one exact affine value over the region (name, universally bounded?). *)
+let abstract_tables = Sys.getenv_opt "FORMALRV_VM_ABSTRACT_TABLE_ARGS" = Some "1"
+let table_blocked : (string * bool) option ref = ref None
 let table_values line name maximum =
-  if Hashtbl.mem bounded_tables name then fail line "NONUNIFORM_LOOP"
-    ("universally bounded table "^name^" cannot provide an exact execution value");
+  if Hashtbl.mem bounded_tables name then (table_blocked:=Some (name,true); fail line "NONUNIFORM_LOOP"
+    ("universally bounded table "^name^" cannot provide an exact execution value"));
   match Hashtbl.find_opt input_tables name with
   | Some t->if maximum then t.prefix_max else t.entries
   | None->fail line "TABLE_INPUT" ("missing explicit execution table "^name^"; supply --inputs FILE")
@@ -387,15 +391,24 @@ let table_interval line name values lo hi =
 let bounded_table_interval line name extent maximum lo hi =
   if lo<0 || (if maximum then hi>extent else hi>=extent) then fail line "TABLE_BOUNDS"
     (Printf.sprintf "bounded table %s needs indices %d..%d outside declared extent %d" name lo hi extent)
+let nonaffine_prefix = "nonaffine loop-dependent operand on "
 let table_affine line bounds name maximum index =
   (* Every covered entry is checked. A nonuniform table is partitioned exactly,
      subject to the existing region limit, never inferred from samples. *)
   if maximum && index.terms=[] && Z.equal(scalar_value index) Z.zero then scalar 0 else
   let values=table_values line name maximum in
   let lo,hi=if index.terms=[] then let i=constant line "table index" index in i,i
-    else let l,h=interval line bounds index in
+    else (
+      (* A parameter of a parametric walk stands for every natural up to 2^128, so the interval of
+         an index that holds one is the summary domain, not a set of table positions: it says
+         nothing about the entry read. Name the parameters (as every other operation that needs a
+         parameter's value does); the walk that owns them keeps those formals at the caller's
+         values, where the index is read, and bounds-checked, exactly as without the walk. *)
+      if has_param index then fail line "NONUNIFORM_LOOP" (nonaffine_prefix^String.concat ","
+        (List.sort_uniq compare (List.filter_map (fun (v,_) -> if is_param v then Some v else None) index.terms)));
+      let l,h=interval line bounds index in
       let l,h=match !relational_range line bounds index with Some (rl,rh)->Z.max l rl,Z.min h rh | None->l,h in
-      zint line "table index" l,zint line "table index" h in
+      zint line "table index" l,zint line "table index" h) in
   table_interval line name values lo hi;
   if lo=hi then scalar_z values.(lo) else
   let slope=Z.sub values.(lo+1) values.(lo) in
@@ -407,14 +420,13 @@ let table_affine line bounds name maximum index =
     if Z.equal slope Z.zero then scalar_z values.(lo) else
     let shift=Z.sub values.(lo) (Z.mul slope (Z.of_int lo)) in
     combine line 1 (scalar_z shift) (scale line slope index))
-  else match index.terms with
+  else match (table_blocked:=Some (name,false); index.terms) with
   | [v,_]->(match List.assoc_opt v bounds with
       | Some (first,last) ->
         if first<last then raise(Split_loop(v,first+(last-first)/2+1));
         fail line "NONUNIFORM_LOOP" "nonuniform table index"
       | None -> fail line "NONUNIFORM_LOOP" "nonuniform table index on a lifted argument")
   | _->fail line "NONUNIFORM_LOOP" "nonuniform table depends on multiple loop indices"
-let nonaffine_prefix = "nonaffine loop-dependent operand on "
 (* A failure a parameter caused: name the parameters, so the parametric walk keeps them concrete. *)
 let fail_on_params line reason (operands:affine list) =
   match List.sort_uniq compare (List.concat_map (fun a -> List.filter_map (fun (v,_) ->
@@ -1163,9 +1175,15 @@ let parse path =
    read, none is a register operand) or as arguments of calls. Such a formal can be lifted to a
    fresh symbol over its argument's range without changing any address. *)
 let symbolic_formal_cache : (string, string list) Hashtbl.t = Hashtbl.create 16
+(* The gadgets above ([visiting]) change an answer only where the examination meets one of them
+   again and is cut. An examination that met no cut is the one made from the top, and is
+   remembered the same way: otherwise every call site examines its callee's whole body again,
+   and that callee its own, which multiplies along the call tree. *)
+let symbolic_formal_cuts = ref 0
 let rec symbolic_formals ?(visiting=[]) (lookup : string -> gadget option) (g:gadget) =
   match Hashtbl.find_opt symbolic_formal_cache g.name with Some l -> l | None ->
-  if List.mem g.name visiting then [] else
+  if List.mem g.name visiting then (incr symbolic_formal_cuts; []) else
+  let cuts_before= !symbolic_formal_cuts in
   let registers=["data";"ancilla";"c";"syndrome";"s";"a";"d";"source"] in
   let bad=Hashtbl.create 8 in
   let ident c=match c with 'a'..'z'|'A'..'Z'|'0'..'9'|'_'|'\'' -> true | _ -> false in
@@ -1225,7 +1243,7 @@ let rec symbolic_formals ?(visiting=[]) (lookup : string -> gadget option) (g:ga
   let rec walk_nodes nodes = List.iter (fun (nd:node) -> scan nd.text; bare nd.text; walk_nodes nd.children) nodes in
   scan g.span_text; walk_nodes g.body;
   let l=List.filter (fun f -> not (Hashtbl.mem bad f)) g.formals in
-  if visiting=[] then Hashtbl.replace symbolic_formal_cache g.name l; l
+  if visiting=[] || !symbolic_formal_cuts=cuts_before then Hashtbl.replace symbolic_formal_cache g.name l; l
 let diag_walks : (string, int) Hashtbl.t = Hashtbl.create 64
 let diag_partitions : (string, int) Hashtbl.t = Hashtbl.create 64
 let diag_bump t k = Hashtbl.replace t k (1 + Option.value ~default:0 (Hashtbl.find_opt t k))
@@ -1345,21 +1363,39 @@ let merge_sites line sites =
 let above_cut line bounds (s:site) (t:site) = match s.top with
   | None -> false
   | Some top -> (try let lo,_=interval line bounds (combine line (-1) t.base top) in Z.sign lo>=0 with _ -> false)
+(* The box interval of [b - a] for two bases of different shapes. [interval] is additive in the
+   constant, so it is the interval of the difference of the two term lists, which depends only on
+   the two shapes and the region, shifted by the difference of the constants. A frame compares
+   thousands of sites of a few shapes: the shape part is computed once per pair of shapes and
+   region (the same [combine] and [interval] as before, so the same value and the same refusals)
+   and the difference itself is built only where the triangular refinement needs it. *)
+let shape_memo : ((string*Z.t) list * (string*Z.t) list, Z.t * Z.t) Hashtbl.t = Hashtbl.create 64
+let shape_memo_bounds : (string * (int * int)) list ref = ref []
+let shape_interval line bounds (b:affine) (a:affine) =
+  if bounds != !shape_memo_bounds then (Hashtbl.reset shape_memo; shape_memo_bounds := bounds);
+  let dc=limited_z line (Z.sub b.c a.c) in
+  let l,h=match Hashtbl.find_opt shape_memo (b.terms,a.terms) with
+    | Some r -> r
+    | None ->
+      let r=interval line bounds (combine line (-1) {c=Z.zero;terms=b.terms} {c=Z.zero;terms=a.terms}) in
+      Hashtbl.replace shape_memo (b.terms,a.terms) r; r in
+  Z.add l dc,Z.add h dc
+let difference_interval refine line bounds (b:affine) (a:affine) decided =
+  let lo,hi=shape_interval line bounds b a in
+  if refine && not (decided lo hi) then refined_interval line bounds (combine line (-1) b a) decided else lo,hi
 let sites_disjoint refine line bounds a b =
  if a.reg<>b.reg || Z.equal a.count Z.zero || Z.equal b.count Z.zero then true else
  (if a.base.terms=b.base.terms then
    Z.leq (Z.add a.base.c a.count) b.base.c || Z.leq (Z.add b.base.c b.count) a.base.c else
  let decided lo hi=Z.geq lo a.count || Z.leq hi (Z.neg b.count) in
- let d=combine line (-1) b.base a.base in
- let lo,hi=if refine then refined_interval line bounds d decided else interval line bounds d in
+ let lo,hi=difference_interval refine line bounds b.base a.base decided in
  decided lo hi) || above_cut line bounds a b || above_cut line bounds b a
 let site_contains refine line bounds outer inner =
  if outer.reg<>inner.reg then false else
  (if outer.base.terms=inner.base.terms then Z.leq outer.base.c inner.base.c &&
    Z.leq (Z.add inner.base.c inner.count) (Z.add outer.base.c outer.count) else
  let decided lo hi=Z.sign lo>=0 && Z.leq hi (Z.sub outer.count inner.count) in
- let d=combine line (-1) inner.base outer.base in
- let lo,hi=if refine then refined_interval line bounds d decided else interval line bounds d in
+ let lo,hi=difference_interval refine line bounds inner.base outer.base decided in
  decided lo hi)
  && (match outer.top with
      | None -> true
@@ -1384,7 +1420,9 @@ type 'a ientry = {isite:site; ipay:'a; iseq:int}
    each class instead of everything within the group's largest length. The
    set of reported entries is unchanged. *)
 type 'a igroup = {mutable cls:(int * 'a ientry list ZMap.t) list;
-  mutable hlo:Z.t; mutable hhi:Z.t; gterms:(string*Z.t) list; greg:string}
+  mutable hlo:Z.t; mutable hhi:Z.t; gterms:(string*Z.t) list; greg:string;
+  (* An upper bound of the measure (a time) of every entry ever added, when each had one. *)
+  mutable gtop:Z.t option; mutable gmeasured:bool}
 type 'a index = {groups:(string*(string*Z.t) list,'a igroup) Hashtbl.t;
   byreg:(string,(string*(string*Z.t) list) list) Hashtbl.t; mutable seq:int}
 let index_create () = {groups=Hashtbl.create 8;byreg=Hashtbl.create 4;seq=0}
@@ -1393,18 +1431,21 @@ let index_group ix s =
   match Hashtbl.find_opt ix.groups key with
   | Some g->g
   | None->
-    let g={cls=[];hlo=s.base.c;hhi=Z.add s.base.c s.count;gterms=s.base.terms;greg=s.reg} in
+    let g={cls=[];hlo=s.base.c;hhi=Z.add s.base.c s.count;gterms=s.base.terms;greg=s.reg;gtop=None;gmeasured=true} in
     Hashtbl.add ix.groups key g;
     Hashtbl.replace ix.byreg s.reg (key::Option.value ~default:[] (Hashtbl.find_opt ix.byreg s.reg)); g
 let class_update g k f =
   let m=f (Option.value ~default:ZMap.empty (List.assoc_opt k g.cls)) in
   g.cls<-(if ZMap.is_empty m then List.remove_assoc k g.cls else (k,m)::List.remove_assoc k g.cls)
-let index_add_seq ix s p seq =
+let index_add_seq ?measure ix s p seq =
   if Z.sign s.count>0 then (
     let g=index_group ix s and e={isite=s;ipay=p;iseq=seq} in
+    (match measure with
+     | Some m when g.gmeasured -> g.gtop<-Some (match g.gtop with Some x -> Z.max x m | None -> m)
+     | _ -> g.gmeasured<-false; g.gtop<-None);
     g.hlo<-Z.min g.hlo s.base.c; g.hhi<-Z.max g.hhi (Z.add s.base.c s.count);
     class_update g (Z.numbits s.count) (ZMap.update s.base.c (fun l->Some(e::Option.value ~default:[] l))))
-let index_add ix s p = ix.seq<-ix.seq+1; index_add_seq ix s p ix.seq
+let index_add ?measure ix s p = ix.seq<-ix.seq+1; index_add_seq ?measure ix s p ix.seq
 let index_remove ix e =
   match Hashtbl.find_opt ix.groups (e.isite.reg,e.isite.base.terms) with
   | None->()
@@ -1424,16 +1465,39 @@ let same_group_overlapping g t =
         scan rest) in
   List.iter (fun (k,m)->scan (ZMap.to_seq_from (Z.sub tlo (Z.shift_left Z.one k)) m)) g.cls;
   !hits
-let index_overlapping line bounds ix t =
+(* [above]: the caller uses only entries whose measure exceeds this time. A group whose every
+   entry was added with a measure at most that time holds none of them: its entries are not
+   reported (the hull test still runs, as before).
+   A group of another symbolic shape is scanned by constants: [disjoint_sites t e] for an entry e
+   of the group is the box test on (shape interval) + (e.c - t.c), with the shape interval of the
+   group against the target computed once (the one the hull test has just used), and the cut test
+   only where a site has a cut. The entries reported, and their order, are those of the former
+   filter over [group_entries]. *)
+let small_constant z = Z.numbits z <= 500000
+let index_overlapping ?above line bounds ix t =
   if Z.sign t.count=0 then [] else
   let keys=Option.value ~default:[] (Hashtbl.find_opt ix.byreg t.reg) in
   let hits=List.concat_map(fun key->
     let g=Hashtbl.find ix.groups key in
-    if g.gterms=t.base.terms then same_group_overlapping g t
+    let unused=match above,g.gtop with Some time,Some top -> g.gmeasured && Z.leq top time | _ -> false in
+    if g.gterms=t.base.terms then (if unused then [] else same_group_overlapping g t)
     else (
       let hull={reg=g.greg;base={c=g.hlo;terms=g.gterms};count=Z.sub g.hhi g.hlo;top=None} in
+      (* constants far below the evaluation limit: no difference of two of them reaches it *)
+      let small=small_constant g.hlo && small_constant g.hhi && small_constant t.base.c in
       if disjoint_sites line bounds t hull then []
-      else List.filter(fun e->not(disjoint_sites line bounds t e.isite)) (group_entries g))) keys in
+      else if not small then List.filter(fun e->not(disjoint_sites line bounds t e.isite)) (group_entries g)
+      else if unused then []
+      else (
+        let l,h=shape_interval line bounds {c=Z.zero;terms=g.gterms} {c=Z.zero;terms=t.base.terms} in
+        let lo_need=Z.add t.base.c t.count in
+        let keep acc e =
+          let s=e.isite in
+          (* disjoint: lo >= t.count or hi <= -s.count, with lo = l + s.c - t.c and hi = h + s.c - t.c *)
+          if Z.geq (Z.add l s.base.c) lo_need || Z.leq (Z.add (Z.add h s.base.c) s.count) t.base.c then acc
+          else if t.top=None && s.top=None then e::acc
+          else if above_cut line bounds t s || above_cut line bounds s t then acc else e::acc in
+        List.fold_left(fun acc (_,m)->ZMap.fold(fun _ es acc->List.fold_left keep acc es) m acc) [] g.cls))) keys in
   List.sort(fun a b->compare b.iseq a.iseq) hits
 (* Retired private identities are only ever added and asked whether a target
    intersects any of them. Each (register, symbolic shape) group keeps the exact
@@ -1511,7 +1575,7 @@ let check_frame ?(defer_overlap=fun _ _ -> false) bounds actions =
  (* Live entries carry readiness and whether ownership is borrowed. *)
  let live_overlapping line target = index_overlapping line bounds live target in
  let add_live site ready borrowed =
-   if not borrowed then index_add live site (ready,false) else (
+   if not borrowed then index_add ~measure:ready live site (ready,false) else (
      (* A large code first touches its data through thousands of singleton
         operands. Coalesce adjacent borrowed intervals with the SAME readiness;
         otherwise each later gate scans thousands of equivalent entries.
@@ -1529,15 +1593,15 @@ let check_frame ?(defer_overlap=fun _ _ -> false) bounds actions =
            match merge_sites 0 (site::List.map(fun e->e.isite) matching) with
            | [merged]->absorb merged
            | _->fail 0 "INTERNAL" "borrowed coalescing produced a disconnected union") in
-     index_add live (absorb site) (ready,true)) in
+     index_add ~measure:ready live (absorb site) (ready,true)) in
  let remove_exact line target =
    List.iter(fun e->
      let s=e.isite and payload=e.ipay in
      if target.reg=s.reg && target.base.terms=s.base.terms then (
        index_remove live e;
        let a=s.base.c and b=Z.add s.base.c s.count and c=target.base.c and d=Z.add target.base.c target.count in
-       if Z.lt a c then index_add_seq live {s with count=Z.sub c a} payload e.iseq;
-       if Z.lt d b then index_add_seq live {s with base={s.base with c=d};count=Z.sub b d} payload e.iseq)
+       if Z.lt a c then index_add_seq ~measure:(fst payload) live {s with count=Z.sub c a} payload e.iseq;
+       if Z.lt d b then index_add_seq ~measure:(fst payload) live {s with base={s.base with c=d};count=Z.sub b d} payload e.iseq)
      else fail line "SYMBOLIC_OWNERSHIP" "release needs an exact affine interval partition")
      (live_overlapping line target) in
  let cover ?(owner=0) line time target =
@@ -1571,11 +1635,11 @@ let check_frame ?(defer_overlap=fun _ _ -> false) bounds actions =
      (List.filter_map(fun e->let u,o=e.ipay in
         if (o<>0 && o=owner) || not (Z.gt u time) || disjoint_sites_refined line bounds e.isite target
            || defer_overlap e.isite target then None else Some {e with ipay=u})
-       (index_overlapping line bounds busy target));
+       (index_overlapping ~above:time line bounds busy target));
    List.iter(fun e->let ready,_=e.ipay in if Z.gt ready time && not (disjoint_sites_refined line bounds e.isite target)
        && not (defer_overlap e.isite target) then
      fail line "QUBIT_BUSY" (Printf.sprintf "operand is reserved until %s ns" (Z.to_string ready)))
-     (live_overlapping line target) in
+     (index_overlapping ~above:time line bounds live target) in
  let events=List.concat_map(fun a->
    [a.at_time,a.rank,false,a] @ (if a.private_frame=[] && a.give=[] && a.take=[] then [] else [a.until,a.rank,true,a]))actions
    |> List.sort(fun(t,r,finish,a)(u,s,finish',b)->let c=Z.compare t u in if c<>0 then c else
@@ -1627,7 +1691,7 @@ let check_frame ?(defer_overlap=fun _ _ -> false) bounds actions =
      (* Step W3: checked above against other actions only; now reserved together. *)
      List.iter(fun s->private_names:=s::!private_names;add_live s a.until false)(a.allocate @ a.private_frame);
      List.iter free a.release;
-     List.iter(fun s->if Z.gt a.until time then index_add busy s (a.until,a.owner))a.borrow)
+     List.iter(fun s->if Z.gt a.until time then index_add ~measure:a.until busy s (a.until,a.owner))a.borrow)
  )events;
  let borrowed=merge_sites 0 !inputs in
  let inix=index_create () in List.iter(fun s->index_add inix s ())borrowed;
@@ -1789,6 +1853,104 @@ let repeat_ports ?span line bounds symbol first count period width origin stop p
      Hashtbl.replace groups key (Z.min a s.base.c,Z.max b stop))ports.private_names;
    Hashtbl.iter(fun(_,_,k)(a,b)->if Z.lt (Z.abs k) (Z.sub b a) then
      fail line "LOOP_PRIVATE_ALIAS" "loop iterations reuse private allocation identities")groups;
+   (* Fix G. The test above compares a stride group with itself only. An identity allocated on one
+      trip must also differ from every identity another group allocates, and from every input or
+      consumed allocation another group touches, on every OTHER trip, whatever the times: a retired
+      identity is never reused and a live one never allocated again (the frame checker makes the
+      same-trip comparison). A band is a group's sites on trip i: k*i + (other symbols) + [a, b).
+      For two bands of one register, d(i, j) = k2*j - k1*i + (a2 - a1) is where band 2 on trip j
+      starts after band 1 on trip i; they are apart iff d >= w1 or d <= -w2 (w = b - a).
+        same other symbols:
+          1. the interval of d over the box of trips decides, or
+          2. equal strides: d = k*t + (a2 - a1) with t = j - i, 0 < |t| < trips; the integers t that
+             would bring the bands together are found exactly, or
+          3. unequal strides: for each trip i the trips j that would meet it form an interval,
+             found exactly (at most 65,536 trips); above that only the divisibility test
+             (d is a2 - a1 modulo gcd(k1, k2)).
+        other symbols differ: the bands' hulls over the whole loop must be apart over the region
+          (box, then the triangular refinement); if a parameter decides, that is assumed and
+          checked where the parameters are concrete, as the borrowed groups are; if enclosing
+          loop indices decide, those loops are asked to partition.
+      A pair not shown apart is not refused here: bands are hulls and may meet where no two sites
+      do. The loop is partitioned in its own index (the request every dependent quantity makes),
+      down to single trips, whose identities the frame checker compares as it does written-out
+      statements. *)
+   let n=Z.of_int count and f=Z.of_int first in
+   let last=Z.add f (Z.pred n) in
+   let bands sites =
+     let t=Hashtbl.create 8 in
+     List.iter(fun s->if Z.sign s.count>0 then (
+       let key=s.reg,List.remove_assoc symbol s.base.terms,coefficient s in
+       let stop=Z.add s.base.c s.count in
+       let a,b=Option.value ~default:(s.base.c,stop) (Hashtbl.find_opt t key) in
+       Hashtbl.replace t key (Z.min a s.base.c,Z.max b stop)))sites;
+     Hashtbl.fold(fun key (a,b) acc->(key,a,b)::acc) t [] in
+   let undecided () = fail line "NONUNIFORM_LOOP" (Printf.sprintf
+     "allocation identities of two address shapes cannot be shown distinct across trips: the allocation layout varies with a loop index [%s]" symbol) in
+   let apart ((reg1,t1,k1),a1,b1) ((reg2,t2,k2),a2,b2) =
+     if reg1=reg2 then (
+       let w1=Z.sub b1 a1 and w2=Z.sub b2 a2 in
+       let range k=if Z.sign k>=0 then Z.mul k f,Z.mul k last else Z.mul k last,Z.mul k f in
+       if t1=t2 then (
+         let delta=Z.sub a2 a1 in
+         let lo1,hi1=range k1 and lo2,hi2=range k2 in
+         if Z.geq (Z.add (Z.sub lo2 hi1) delta) w1 || Z.leq (Z.add (Z.sub hi2 lo1) delta) (Z.neg w2) then ()
+         else if Z.equal k1 k2 then (
+           if Z.sign k1=0 then undecided ();
+           (* -w2 < kk*t + delta < w1 for some integer t, 0 < |t| <= n - 1 (t and -t both range) *)
+           let kk=Z.abs k1 and m=Z.pred n in
+           let meets delta =
+             let tlo=Z.max (Z.succ (Z.fdiv (Z.sub (Z.neg w2) delta) kk)) Z.one
+             and thi=Z.min (Z.pred (Z.cdiv (Z.sub w1 delta) kk)) m in
+             Z.leq tlo thi in
+           (* t > 0 as written; t < 0 is t' = -t > 0 with kk*t' - delta in (-w1, w2) *)
+           let meets_neg =
+             let tlo=Z.max (Z.succ (Z.fdiv (Z.add (Z.neg w1) delta) kk)) Z.one
+             and thi=Z.min (Z.pred (Z.cdiv (Z.add w2 delta) kk)) m in
+             Z.leq tlo thi in
+           if meets delta || meets_neg then undecided ())
+         else if count<=65536 then (
+           let i=ref f in
+           while Z.leq !i last do
+             let c=Z.sub delta (Z.mul k1 !i) in   (* -w2 < k2*j + c < w1 *)
+             (if Z.sign k2=0 then (if Z.gt c (Z.neg w2) && Z.lt c w1 then undecided ())
+              else (
+                let kk=Z.abs k2 in
+                let jlo,jhi=if Z.sign k2>0
+                  then Z.succ (Z.fdiv (Z.sub (Z.neg w2) c) kk),Z.pred (Z.cdiv (Z.sub w1 c) kk)
+                  else Z.succ (Z.fdiv (Z.sub c w1) kk),Z.pred (Z.cdiv (Z.add c w2) kk) in
+                let jlo=Z.max jlo f and jhi=Z.min jhi last in
+                if Z.leq jlo jhi && not (Z.equal jlo !i && Z.equal jhi !i) then undecided ()));
+             i:=Z.succ !i
+           done)
+         else (
+           let g=Z.gcd (Z.abs k1) (Z.abs k2) in
+           (* d is delta modulo g: the least such value above -w2 *)
+           let v=Z.add (Z.succ (Z.neg w2)) (Z.erem (Z.sub delta (Z.succ (Z.neg w2))) g) in
+           if Z.lt v w1 then undecided ()))
+       else (
+         let over k a w={reg=reg1;base={c=Z.add a (fst (range k));terms=[]};count=Z.add w (Z.mul (Z.abs k) (Z.pred n));top=None} in
+         let h1={(over k1 a1 w1) with base={c=Z.add a1 (fst (range k1));terms=t1}}
+         and h2={(over k2 a2 w2) with base={c=Z.add a2 (fst (range k2));terms=t2}} in
+         if not (try disjoint_sites_refined line bounds h1 h2 with Error _ -> false) then (
+           if has_param h1.base || has_param h2.base then (
+             incr disjoint_serial;
+             defer (Printf.sprintf "E:%s:%s:%d" (Z.to_string h1.count) (Z.to_string h2.count) !disjoint_serial,
+                    combine line (-1) h2.base h1.base, Z.one))
+           else (
+             (* The shapes differ in enclosing loop indices: with those indices numbers the two
+                bands have the same other symbols and the exact tests above apply. Ask the
+                enclosing loops to partition; with none to ask, this loop. *)
+             let d=combine line (-1) {c=Z.zero;terms=t2} {c=Z.zero;terms=t1} in
+             match List.filter (fun v -> List.mem_assoc v bounds) (List.map fst d.terms) with
+             | [] -> undecided ()
+             | outer -> fail line "NONUNIFORM_LOOP" (Printf.sprintf
+                 "allocation identities of two address shapes cannot be shown distinct across trips: the allocation layout varies with a loop index [%s]"
+                 (String.concat "," outer)))))) in
+   let allocated=bands ports.private_names in
+   List.iteri(fun i x->List.iteri(fun j y->if i<j then apart x y)allocated)allocated;
+   let touched=bands ports.consumed @ bands ports.borrowed in
+   List.iter(fun x->List.iter(fun y->apart x y)touched)allocated;
    repeat_record_check line bounds symbol first count period width ports;
    let wins=ports.windows @ List.map(fun s->(s,origin,stop))ports.unwindowed in
    if Z.lt period width && wins<>[] then (
@@ -1936,6 +2098,10 @@ let envelope_max ls = List.fold_left (fun acc l -> List.fold_left (fun acc (k,n)
     | Some m -> (k,Z.max m n) :: List.remove_assoc k acc | None -> (k,n) :: acc) acc l) [] ls
 (* The hull of each charged read's interval (trip count, or step in ns) over every walk. *)
 let envelope_ranges : (string * int * string, Z.t * Z.t) Hashtbl.t = Hashtbl.create 16
+(* Rule E: the index interval of each abstracted table argument, by the same key. *)
+let table_argument_index : (string * int * string, Z.t * Z.t) Hashtbl.t = Hashtbl.create 16
+(* Rule E: the calls where it declined: (call line, callee, argument, table, reason class), how often. *)
+let table_argument_declined : (int * string * int * string * string, int) Hashtbl.t = Hashtbl.create 16
 (* Lines of step loops whose trip count is charged at a bounded table's upper end. *)
 let envelope_trip_lines : (int, unit) Hashtbl.t = Hashtbl.create 16
 (* Location counters (LOGICAL_NOISE_LOCATIONS.md): bvol is the time integral of live maintained
@@ -3459,6 +3625,16 @@ let interpret source =
         let symbol="loop#"^string_of_int !serial in
         let inner=(symbol,(zint line "loop bound" lmin,zint line "loop bound" (Z.pred hmax)))::bounds in
         let index={c=Z.zero;terms=[symbol,Z.one]} in
+        (* [symbol] exists only while the step is examined: the loop itself is walked afterwards
+           under its own symbol. An obligation deferred meanwhile (a bounded-table read of the
+           step at an index that holds a parameter) may mention [symbol], which no loop would
+           ever take the hull over; the summary would then carry an index nobody binds. Such
+           obligations are collected apart and joined to the frame's at the hull over the
+           symbol's whole range [lmin, hmax - 1], the rule every loop applies to its body's
+           obligations ([hull_obligations]) and the range the non-parametric read checks at once. *)
+        let examined : obligation_table=Hashtbl.create 8 and frame_sink= !obligation_sink in
+        obligation_sink:=examined;
+        let examined_range=Fun.protect ~finally:(fun () -> obligation_sink:=frame_sink) (fun () ->
         (* Parts of [e] that read the table, each taking at most 64 values, chosen for the fewest
            combinations (a whole part over its pieces on a tie); None when a table value with a
            wider interval reaches [e] through no such part. *)
@@ -3519,6 +3695,14 @@ let interpret source =
              with_binding binder (scalar_z !v) (fun () -> List.iter (fit bounds) choices); v:=Z.succ !v
            done);
         Some (Option.value ~default:Z.zero !smin, !smax)) in
+        let last=Z.pred hmax in
+        List.iter (fun ((reg,(base:affine),n) as o) ->
+          obligation_add frame_sink (match List.assoc_opt symbol base.terms with
+            | None -> o
+            | Some k ->
+              (reg,{c=Z.add base.c (Z.mul k (if Z.sign k>=0 then lmin else last));terms=List.remove_assoc symbol base.terms},
+               Z.add n (Z.mul (Z.abs k) (Z.sub last lmin))))) (obligation_list examined);
+        examined_range) in
       let step_text=match step_range with Some (_,h) -> Z.to_string h | None when step_reads<>[] -> "0" | None -> step_text in
       if not (expr_mentions binder (expression line step_text)) then
         walk_nodes env bounds [{node with text=Printf.sprintf "for %s <= %s < %s every %s ns:" lo_text binder hi_text step_text}]
@@ -4077,8 +4261,10 @@ let interpret source =
         if not(ends ")" args) then fail line "CALL" "missing )";
         let g=match List.assoc_opt name source.gadgets with Some g->g|None->fail line "UNKNOWN_GADGET" name in
         let abstracted=ref [] in
+        let table_args=ref [] in
+        let plain_args=ref [] in
         let args=List.mapi(fun index text->
-          try value line env bounds text with
+          try (table_blocked:=None; value line env bounds text) with
           | Error("NONUNIFORM_LOOP",reason,_) when starts nonaffine_prefix reason &&
               not (List.exists is_param (String.split_on_char ','
                 (sub reason (String.length nonaffine_prefix) (String.length reason)))) ->
@@ -4088,7 +4274,47 @@ let interpret source =
               (Digest.to_hex (Digest.string (Z.to_string lo^","^Z.to_string hi))) in
             Hashtbl.replace abstract_bounds symbol (lo,hi);
             abstracted:=reason:: !abstracted;
-            {c=Z.zero;terms=[symbol,Z.one]})(split(sub args 0 (String.length args-1))) in
+            plain_args:=(symbol,reason):: !plain_args;
+            {c=Z.zero;terms=[symbol,Z.one]}
+          | (Split_loop _ | Error("NONUNIFORM_LOOP",_,_)) as original when abstract_tables && !table_blocked<>None ->
+            (* Rule E. The argument reads a table at an index that varies over the region (or a
+               universally bounded table): it is bound to a symbol ranging over the interval of the
+               argument's values, as the nonaffine arguments above. Declined (the failure stands,
+               as without the rule) unless every read's index is affine in plain loop symbols of the
+               region, and the interval of the whole argument can be taken. *)
+            let e=expression line text in
+            let rec reads acc = function
+              | Table (n,i) -> reads ((n,i)::acc) i
+              | Bin (_,a,b) -> reads (reads acc a) b
+              | TableMax _ | Sum _ -> raise Exit
+              | N _ | Large _ | V _ -> acc in
+            let plain v = String.length v>5 && String.sub v 0 5="loop#" && not (String.contains v '%')
+              && List.mem_assoc v bounds in
+            let described=(try
+                let rs=reads [] e in
+                if rs=[] then raise Exit;
+                let rs=List.map (fun (n,i) ->
+                  let a=eval line env bounds i in
+                  if not (List.for_all (fun (v,_) -> plain v) a.terms) then raise Exit;
+                  let l,h=interval_affine line bounds a in
+                  let l,h=match !relational_range line bounds a with Some (rl,rh)->Z.max l rl,Z.min h rh | None->l,h in
+                  (n,Hashtbl.mem bounded_tables n,a,l,h)) rs in
+                let lo,hi=range_eval_z line env bounds e in
+                Some (rs,lo,hi)
+              with Exit | Error _ | Split_loop _ | Residue_split _ | Not_found | Match_failure _ -> None) in
+            (match described with
+             | None -> raise original
+             | Some (rs,lo,hi) ->
+               let symbols=List.sort_uniq compare (List.concat_map (fun (_,_,(a:affine),_,_) -> List.map fst a.terms) rs) in
+               let reason=nonaffine_prefix^String.concat "," symbols in
+               (* an explicit table that does not vary is read exactly; a declined line stays declined *)
+               if (symbols=[] && not (List.exists (fun (_,b,_,_,_) -> b) rs)) || Hashtbl.mem exact_call_lines (line,reason) then raise original;
+               let symbol=Printf.sprintf "%s%d.%d.table.%s" abstract_prefix line index
+                 (Digest.to_hex (Digest.string (Z.to_string lo^","^Z.to_string hi))) in
+               Hashtbl.replace abstract_bounds symbol (lo,hi);
+               abstracted:=reason:: !abstracted;
+               table_args:=(index,symbol,reason,symbols<>[],original,rs,lo,hi):: !table_args;
+               {c=Z.zero;terms=[symbol,Z.one]}))(split(sub args 0 (String.length args-1))) in
         if List.length args<>List.length g.formals then fail line "ARITY" ("wrong argument count for "^name);
         let lifted=ref [] in
         let args=let symbolic=symbolic_formals (fun n -> List.assoc_opt n source.gadgets) g in List.mapi (fun index (a:affine) ->
@@ -4123,7 +4349,89 @@ let interpret source =
         if List.length stack>=256 then fail line "RECURSION_LIMIT" "more than 256 active gadget calls";
         let local=List.combine g.formals args @ source.env in
         let bounds=relevant_bounds bounds (List.map snd source.env @ args) in
-        let duration,child=with_fresh_frame (fun () ->
+        (* Rule E: the call is kept only if it was admitted whole and its summary is free of the
+           interval symbols (no address, record cell, obligation or span depends on the table
+           value: above this call the symbol would stand for one value across the trips of the loop
+           that owns the index, where each trip has its own). Otherwise it is declined: the loop
+           that owns the index receives the request the read made without the rule (its partition,
+           down to single trips where the read is exact and every check is made again; the former
+           refusal for a universally bounded read), and the line is not tried again. A request
+           addressed to an enclosing parametric walk or loop passes unchanged. *)
+        (* Fix F. An interval symbol of a non-affine argument stands for one value inside the
+           call, but for a different value on each trip of the loop that owns the operand. A
+           summary that still mentions it (an address, a record cell, an obligation, a span)
+           would be repeated by that loop as if the value were the same on every trip: its
+           cross-trip checks translate a site by the loop coefficient only. Such a call is not
+           kept: the existing exact fallback partitions the owning loop to single trips, where the
+           argument is a number. *)
+        let symbol_guard run = match !plain_args with
+          | [] -> run ()
+          | pargs ->
+            let ((_,(child:summary)) as r)=run () in
+            let leaked=List.filter (fun (sym,_) ->
+              let aff (a:affine) = List.mem_assoc sym a.terms in
+              let site (x:site) = aff x.base || (match x.top with Some t -> aff t | None -> false) in
+              let poly q = List.mem sym (poly_symbols [] q) in
+              let p=child.ports in
+              List.exists site (p.borrowed @ p.returned @ p.consumed @ p.private_names @ p.unwindowed @ child.cimp)
+              || List.exists (fun (x,_,_) -> site x) p.windows
+              || List.exists (fun (x,_) -> site x) (p.rreads @ p.rraw @ p.rwrites @ p.rdecodes)
+              || List.exists (fun (x,_) -> site x) child.cexp
+              || List.exists (fun (_,b,_) -> aff b) child.obligations
+              || (match child.exact with Some q -> poly q | None -> false)
+              || (match child.select with Some (q,arms) -> poly q || List.exists (fun (_,w) -> poly w) arms | None -> false)) pargs in
+            (match leaked with
+             | [] -> r
+             | (_,reason)::_ ->
+               Hashtbl.replace exact_call_lines (line,reason) ();
+               diag_bump diag_partitions ("abstract-summary-fallback "^name);
+               raise (Error("NONUNIFORM_LOOP",reason,line))) in
+        let table_guard run = match !table_args with
+          | [] -> run ()
+          | targs ->
+            (* what a refused attempt taught the walk heuristics is forgotten with it *)
+            let keep t = let c=Hashtbl.copy t in fun () -> Hashtbl.reset t; Hashtbl.iter (Hashtbl.replace t) c in
+            let forget=[keep param_failures; keep param_successes; keep param_excluded] and forget_wide=keep wide_failed
+            and forget_profile=keep profile_failed in
+            let mine v = List.exists (fun (_,s,_,_,_,_,_,_) -> s=v) targs in
+            let decline cls why =
+              diag_bump diag_partitions (Printf.sprintf "table-argument-declined line %d %s: %s" line name why);
+              List.iter (fun (index,_,_,_,_,rs,_,_) -> List.iter (fun (n,_,_,_,_) ->
+                let key=(line,name,index,n,cls) in
+                Hashtbl.replace table_argument_declined key (1+Option.value ~default:0 (Hashtbl.find_opt table_argument_declined key))) rs) targs;
+              List.iter (fun (_,_,reason,_,_,_,_,_) -> Hashtbl.replace exact_call_lines (line,reason) ()) targs;
+              List.iter (fun f -> f ()) forget; forget_wide (); forget_profile ();
+              (* the failure the first such argument met without the rule: the same partition follows *)
+              let (_,_,_,_,original,_,_,_)=List.nth targs (List.length targs-1) in raise original in
+            let others reason = starts nonaffine_prefix reason &&
+              (let names=String.split_on_char ',' (sub reason (String.length nonaffine_prefix) (String.length reason)) in
+               names<>[""] && List.for_all (fun v -> is_param v || List.mem_assoc v bounds) names) in
+            (match run () with
+             | ((_,(child:summary)) as r) ->
+               let aff (a:affine) = List.exists (fun (v,_) -> mine v) a.terms in
+               let site (x:site) = aff x.base || (match x.top with Some t -> aff t | None -> false) in
+               let poly q = List.exists mine (poly_symbols [] q) in
+               let p=child.ports in
+               if List.exists site (p.borrowed @ p.returned @ p.consumed @ p.private_names @ p.unwindowed @ child.cimp)
+                  || List.exists (fun (x,_,_) -> site x) p.windows
+                  || List.exists (fun (x,_) -> site x) (p.rreads @ p.rraw @ p.rwrites @ p.rdecodes)
+                  || List.exists (fun (x,_) -> site x) child.cexp
+                  || List.exists (fun (_,b,_) -> aff b) child.obligations
+                  || (match child.exact with Some q -> poly q | None -> false)
+                  || (match child.select with Some (q,arms) -> poly q || List.exists (fun (_,w) -> poly w) arms | None -> false)
+               then decline "summary depends on the table value" "the summary depends on the table value";
+               List.iter (fun (index,_,_,_,_,rs,lo,hi) ->
+                 List.iter (fun (n,_,_,il,ih) ->
+                   let use=Printf.sprintf "call argument %d (%s of %s)" index (List.nth g.formals index) name in
+                   charge line use [n] lo hi;
+                   Hashtbl.replace table_argument_index (n,line,use) (match Hashtbl.find_opt table_argument_index (n,line,use) with
+                     | Some (a,b) -> Z.min a il,Z.max b ih | None -> il,ih)) rs) targs;
+               diag_bump diag_partitions (Printf.sprintf "table-argument line %d %s" line name);
+               r
+             | exception (Split_loop (v,_)) when mine v -> decline "sign depends on the table value" "a sign depends on the table value"
+             | exception (Error(code,reason,_) as e) when code<>"TIME_LIMIT" && code<>"STRUCTURE_LIMIT" ->
+               if code="NONUNIFORM_LOOP" && others reason then raise e else decline ("refused under the abstraction: "^code) (code^": "^(if String.length reason>70 then String.sub reason 0 70 else reason))) in
+        let duration,child=table_guard (fun () -> symbol_guard (fun () -> with_fresh_frame (fun () ->
         let duration,span_p=try let d=constant_z line "gadget span" (eval line local bounds g.span) in d,Symsum.of_z d with
           | Error("NONUNIFORM_LOOP",_,_) | Split_loop _ ->
             let sp=seval line local bounds g.span in
@@ -4165,6 +4473,8 @@ let interpret source =
               | None->
               diag_bump diag_walks name;
               (try diag_timed ("exact "^name) (fun () -> walk ((name,args,ranks)::stack) local bounds g.body) with
+              | Error(("NONUNIFORM_LOOP"|"REGISTER_BOUNDS"),_,_) as e when !abstracted<>[] && !table_args<>[] -> raise e
+              | Split_loop(v,_) as e when !table_args<>[] && starts abstract_prefix v -> raise e
               | Error(("NONUNIFORM_LOOP"|"REGISTER_BOUNDS"),_,_) when !abstracted<>[] ->
                 Hashtbl.replace exact_call_lines (line,List.hd !abstracted) ();
                 (* The callee needs an exact value: fall back to exact per-trip
@@ -4206,7 +4516,7 @@ let interpret source =
              Hashtbl.replace wide_failed (name,local,wide) ();
              diag_bump diag_partitions ("wide-fallback "^name);
              compute bounds) in
-        (duration,span_p),child) in
+        (duration,span_p),child))) in
         let duration,span_p=duration in
         let span_p=List.fold_left (fun p (s,a) -> Symsum.subst s a p) span_p !lifted in
         within line deadline span_p;
@@ -4980,7 +5290,23 @@ let () =
           "lower_inclusive",Z.to_string lower;"upper_inclusive",Z.to_string upper]::rows) bounded_tables [] |> List.sort compare)^"]"]
     (* Present only when a bounded-table read was charged at its upper end: the result is then an
        envelope over the table's values, and each such read is named with how often it was charged. *)
-    @ (if s.envelope=[] then [] else ["bounded_table_envelope","["^String.concat ","
+    @ (let targs=List.filter (fun (k,_) -> Hashtbl.mem table_argument_index k) s.envelope in
+       if targs=[] then [] else ["abstracted_table_arguments","["^String.concat ","
+      (List.map (fun ((name,at,use),n) ->
+        let lo,hi=Option.value ~default:(Z.zero,Z.zero) (Hashtbl.find_opt envelope_ranges (name,at,use)) in
+        let il,ih=Hashtbl.find table_argument_index (name,at,use) in
+        obj["table",json_string name;"line",json_int at;"use",json_string use;
+            "index_lower_inclusive",Z.to_string il;"index_upper_inclusive",Z.to_string ih;
+            "value_lower_inclusive",Z.to_string lo;"value_upper_inclusive",Z.to_string hi;"calls_charged",Z.to_string n])
+        (List.sort (fun ((a,l,u),_) ((b,m,v),_) -> compare (l,a,u) (m,b,v)) targs))^"]";
+       "abstracted_table_arguments_interpretation",json_string "every figure is an upper bound over all table values in the listed ranges, not the figure of the supplied table"])
+    @ (if Hashtbl.length table_argument_declined=0 then [] else ["table_arguments_declined","["^String.concat ","
+      (List.map (fun ((at,callee,index,table,cls),n) ->
+        obj["table",json_string table;"line",json_int at;"callee",json_string callee;"argument",json_int index;
+            "reason",json_string cls;"attempts",json_int n])
+        (List.sort compare (Hashtbl.fold (fun k n acc -> (k,n)::acc) table_argument_declined [])))^"]"])
+    @ (let s={s with envelope=List.filter (fun (k,_) -> not (Hashtbl.mem table_argument_index k)) s.envelope} in
+       if s.envelope=[] then [] else ["bounded_table_envelope","["^String.concat ","
       (List.map (fun ((name,at,use),n) ->
         let lo,hi=Option.value ~default:(Z.zero,Z.zero) (Hashtbl.find_opt envelope_ranges (name,at,use)) in
         obj["table",json_string name;"line",json_int at;"use",json_string use;

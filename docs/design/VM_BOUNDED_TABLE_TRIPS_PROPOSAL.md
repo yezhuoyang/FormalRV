@@ -236,3 +236,58 @@ Install gate (formalrv-33, on the patched source with sha1 30701886…):
 Known limits, stated by the author: `maintenance explicit <call>` is weak (it does not check that every
 block gets a round, or how often); `maintenance none` is only recorded; a logical-ancilla round helper
 cannot be a round body.
+
+## Addendum (2026-10-06): two soundness fixes, four walk fixes and the abstract table argument
+
+Installed together after the contract-checking stages. The owner approved each on 2026-10-05/06.
+
+**Two soundness holes.** Both were present in every earlier version, and both are fixed. The finding, the
+design and the soundness argument are in
+[VM_CROSS_TRIP_IDENTITY_SOUNDNESS.md](VM_CROSS_TRIP_IDENTITY_SOUNDNESS.md).
+
+- **F, non-affine call argument.**
+  - A call argument that is not affine in the loop index was abstracted to one interval symbol. The callee
+    could use it in an address, and the cross-trip comparison treated it as equal on every trip.
+  - Example: `for k < 3: call g(2^k%3, k)` with `ancilla[m + q]` in `g` validated, while the three calls
+    written out are refused with `SSA_REALLOCATION`.
+  - Fix: if the callee's summary mentions the abstracted symbol, the abstraction declines and the existing
+    exact walk decides.
+- **G, pairs of allocation sites.**
+  - Two private allocation sites of one loop body with different strides were never compared with each other
+    across trips.
+  - Example: `ancilla[2*k]` and `ancilla[3*k + 1]` both hold `ancilla[4]`.
+  - Fix: at every repeated frame, every allocated band must be shown apart on distinct trips from every other
+    allocated, borrowed or consumed band. The test is interval separation, exact for equal strides, per-trip
+    enumeration up to 65,536 trips, and a gcd test above that. A pair not shown apart splits the loop to
+    single trips, where the frame checker decides.
+  - Conservative losses, all on clean listings: interleaved nests with different outer strides, and a
+    `case i%2` loop from 8 trips up. The second is refused with the message `SSA_REALLOCATION`, which is
+    misleading: nothing is reused, the pair was only not proved apart.
+- **Independent check by formalrv-39.** 0 of 1,504 conflicting runs admitted, plus 436 new attack listings,
+  all refused. The version before these fixes admitted 162.
+
+**Four walk fixes, A–D.** They change no result.
+
+- A: a parameter used as a table index keeps the caller's value. It no longer ranges over the summary
+  domain, which had produced the false `ARITHMETIC_OVERFLOW`.
+- B: the frame check remembers the box interval per shape pair.
+- C: a summary no longer keeps the temporary index of a bounded-step examination.
+- D: `symbolic_formals` is cached.
+
+**E, abstract table argument.** Off by default; set `FORMALRV_VM_ABSTRACT_TABLE_ARGS=1`. Design:
+[VM_ABSTRACT_TABLE_ARGUMENT.md](VM_ABSTRACT_TABLE_ARGUMENT.md).
+
+- A call argument that reads a table at a caller-loop index is bound to an interval symbol and the callee is
+  walked once.
+- The walk is kept only if the table value reaches nothing but 0/1 guards and the callee's summary does not
+  mention the symbol. Any other use declines.
+- The JSON lists the abstracted arguments and the declined calls.
+- A figure obtained with it is an envelope over the supplied table and is reported as such.
+
+**Gate**, on the source with sha1 0c7b5817…, which the gated binary embeds:
+
+- 591 corpus programs identical in both modes.
+- `ftq_vm` suite: 1,294 passed.
+- The four reproductions are refused.
+- GE2021 16.304 d: RESOURCE_VALIDATED with every reported field identical. Its status did not rest on
+  either hole.
