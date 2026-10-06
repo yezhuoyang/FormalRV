@@ -533,6 +533,12 @@ let round_room : (string -> int option) ref = ref (fun _ -> None)
    its input transfer at the decoder bandwidth, its latency, one decoder, and the classical
    rate, so the machine's decoder count bounds the parallelism. *)
 let parallel_decode = ref false
+(* `parallel-decode` in a multi-family file: the syndrome bands (by unit and start) whose
+   extraction gives every parent block, fixed or member, the same number of checks per round.
+   Such a band is whole slots of that size, one per block, and its decode is cut into one job
+   per slot as in a single-code file; a band of mixed codes stays one job.  Filled by
+   `expand_extract_multi`; L3 checks afterwards that every decode band is tiled by its writes. *)
+let uniform_syndrome : (string * string, int) Hashtbl.t = Hashtbl.create 64
 
 (* Binders of the loops that extract a family merge's members, member v's block at a
    (possibly nonlinear) function of v.  The canonical product requires the members to be
@@ -1360,6 +1366,11 @@ let expand_extract_multi (e : env) (rounds : idx) (st : Qec_ast.extract_site) : 
   let members, member_per = match fan with
     | Some fn -> fold (Sub (fn.Qec_ast.fhi, fn.Qec_ast.flo)), per_of fn.Qec_ast.ffactor
     | None -> Lit 0, 0 in
+  (let pers = List.map (fun (_, _, _, per) -> per) wslots @ (if fan = None then [] else [ member_per ]) in
+   let k = (e.unit_name, pp (fold st.Qec_ast.edst.Qec_ast.lo)) in
+   match List.sort_uniq compare pers with
+   | [ per ] when per > 0 -> Hashtbl.replace uniform_syndrome k per
+   | _ -> Hashtbl.remove uniform_syndrome k);
   let helper_of f = round_helper_name ?code:(code_tag (factor_code e f)) ~port:(is_port f) phase in
   let required = fold (Mul (rounds, Add (total, Mul (members, Lit member_per)))) in
   let width_ok (b : Qec_ast.band) =
@@ -1937,7 +1948,12 @@ let expand_stmt (e : env) (s : Qec_ast.stmt) : prog =
       (match fold (width_of b) with
        | Lit 0 -> Skip
        | w ->
-           let slot = fold (Mul (rounds, Lit (per_round e))) in
+           (* a block's checks per round: the file's code, or in a multi-family file the common
+              count of the band's extraction (none: the band is not cut) *)
+           let per = match e.families with
+             | None -> Some (per_round e)
+             | Some _ -> Hashtbl.find_opt uniform_syndrome (e.unit_name, pp (fold b.lo)) in
+           let slot = match per with Some p -> fold (Mul (rounds, Lit p)) | None -> Lit 0 in
            (* k whole slots: the width's linear form, every coefficient a multiple of the slot *)
            let blocks = match slot with
              | Lit s when s > 0 ->
@@ -1951,7 +1967,7 @@ let expand_stmt (e : env) (s : Qec_ast.stmt) : prog =
                  lin (fold w)
              | _ -> None in
            match blocks with
-           | Some blocks when !parallel_decode && k = Syn && blocks <> Lit 1 && e.families = None -> begin
+           | Some blocks when !parallel_decode && k = Syn && blocks <> Lit 1 -> begin
              let v = fresh e "rv_dec" in
              For (v, Lit 0, blocks,
                Op (Decode (rounds, [ BQ (k, fold (Add (b.lo, Mul (Var v, slot))), slot) ])))
@@ -2070,7 +2086,7 @@ let expand_file ?families ~(code : Code.block) ~(machine : Sysc_machine.t) ~(dat
     ~(data_blocks : idx) (f : Qec_ast.qec_file) : expanded =
   (* a multi-code file: its codes name its helpers (P2-sys) *)
   file_codes := (if families = None then [] else f.Qec_ast.codes);
-  merge_certs := []; unverified := []; port_groups := []; Hashtbl.reset dispatch_units;
+  Hashtbl.reset uniform_syndrome; merge_certs := []; unverified := []; port_groups := []; Hashtbl.reset dispatch_units;
   cadence_certs := [];
   Hashtbl.reset unit_requires;
   List.iter (fun (g : Qec_ast.gadget) ->

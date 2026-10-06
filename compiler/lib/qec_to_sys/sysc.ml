@@ -888,7 +888,17 @@ and compile_shared ~routed ~maintain ~keep_ir ~opts ~listing_checks ~budgets ~ma
             Sysc_keep.k6 ~recursive:(Hashtbl.mem Sysc_alloc.recursions) u.uname u.ubody (fst r));
           (match p6_only with
            | Some (target, _) when target = u.uname ->
-               Printf.eprintf "[sysc] SYSC_P6_ONLY: %s scheduled; stopping%!" target; exit 0
+               Printf.eprintf "[sysc] SYSC_P6_ONLY: %s scheduled, span %s; stopping
+%!" target (pp (fold (snd r)));
+               (* SYSC_P6_ONLY_OUT=FILE: the unit's scheduled body, as the listing would print it *)
+               (match Sys.getenv_opt "SYSC_P6_ONLY_OUT" with
+                | Some path ->
+                    let oc = open_out_bin path in
+                    List.iter (fun l -> output_string oc l; output_char oc '
+') (Sys_ast.prog_lines 1 (fst r));
+                    close_out oc
+                | None -> ());
+               exit 0
            | _ -> ());
           r)))) units)) in
   (* C6: a literal span within the authored literal runtime.  The scheduler does not search
