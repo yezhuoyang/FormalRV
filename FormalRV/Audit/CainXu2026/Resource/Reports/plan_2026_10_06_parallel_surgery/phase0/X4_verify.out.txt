@@ -1,0 +1,50 @@
+== V-A. Adder, register w: windows with at most t factors of one block, mixed allowed / split by letter
+   t =    8 teleport Z Z X                               3908 /   3944  (x1.009)
+   t =    8 fix-ups, first merges (every arm taken)      4704 /   4704  (x1.000)
+   t =    8 fix-ups, second merges (every arm taken)     4592 /   4600  (x1.002)
+   t =    8 CX layers (control Z, target X)               740 /    743  (x1.004)
+   t =    8 all four groups                             13944 /  13991  (x1.003)
+   t =   64 teleport Z Z X                                534 /    586  (x1.097)
+   t =   64 fix-ups, first merges (every arm taken)       632 /    632  (x1.000)
+   t =   64 fix-ups, second merges (every arm taken)      620 /    648  (x1.045)
+   t =   64 CX layers (control Z, target X)                96 /     96  (x1.000)
+   t =   64 all four groups                              1882 /   1962  (x1.043)
+   t =  256 teleport Z Z X                                174 /    244  (x1.402)
+   t =  256 fix-ups, first merges (every arm taken)       204 /    204  (x1.000)
+   t =  256 fix-ups, second merges (every arm taken)      198 /    238  (x1.202)
+   t =  256 CX layers (control Z, target X)                24 /     27  (x1.125)
+   t =  256 all four groups                               600 /    713  (x1.188)
+   t = 1480 teleport Z Z X                                 84 /    162  (x1.929)
+   t = 1480 fix-ups, first merges (every arm taken)        94 /     94  (x1.000)
+   t = 1480 fix-ups, second merges (every arm taken)       90 /    134  (x1.489)
+   t = 1480 CX layers (control Z, target X)                 4 /      7  (x1.750)
+   t = 1480 all four groups                               272 /    397  (x1.460)
+
+== V-B. delta_ij basis, natural order, Z checks first: full checks
+   rows that anticommute with an opposite check, all 2960 rows x 1911 checks: 0
+   |x_i meet z_j|: diagonal entries equal to 1: 1480 of 1480; off-diagonal entries not 0: 0
+   pairing matrix z' against declared logX: rank 1480 of 1480
+   pairing matrix x' against declared logZ: rank 1480 of 1480
+   weights of the 2960 rows: min 122, median 138, max 974; rows above 200: 16  (36 s)
+
+== V-C. Consecutive sets of 43 Z + 21 X starting at logical index o (indices o .. o+63)
+   columns: |Q|, |E|, most same-letter rows on one qubit, heaviest row; declared rows also: qubits with both letters
+   prefix      o =    0 | delta_ij: 1818 2124  30  950 | declared:  738 1092  32  546, both letters  273 | ratio |Q| x2.46, |E| x1.95
+   prefix      o =    2 | delta_ij:  606  546  31  150 | declared:  742 1092  30  546, both letters  273 | ratio |Q| x0.82, |E| x0.50
+   prefix      o =  100 | delta_ij:  606  546  31  150 | declared: 1118 1365  32  724, both letters  273 | ratio |Q| x0.54, |E| x0.40
+   prefix      o =  370 | delta_ij:  606  546  30  146 | declared: 1110 1365  32  538, both letters  273 | ratio |Q| x0.55, |E| x0.40
+   prefix      o =  740 | delta_ij:  606  546  31  154 | declared: 1482 1638  29  556, both letters  273 | ratio |Q| x0.41, |E| x0.33
+   prefix      o = 1000 | delta_ij:  874  819  26  154 | declared: 3351 2651  36 1308, both letters  744 | ratio |Q| x0.26, |E| x0.31
+   prefix      o = 1100 | delta_ij:  606  546  31  146 | declared: 1834 1911  33  734, both letters  273 | ratio |Q| x0.33, |E| x0.29
+   prefix      o = 1416 | delta_ij: 2116 2159  30  974 | declared: 4176 3475  33 1524, both letters 1961 | ratio |Q| x0.51, |E| x0.62
+   interleaved o =    0 | delta_ij: 1389 1897  30  916 | declared:  756 1092  31  546, both letters  273 | ratio |Q| x1.84, |E| x1.74
+   interleaved o =    2 | delta_ij:  606  546  31  150 | declared:  757 1092  29  546, both letters  273 | ratio |Q| x0.80, |E| x0.50
+   interleaved o =  100 | delta_ij:  606  546  29  150 | declared: 1134 1365  34  736, both letters  273 | ratio |Q| x0.53, |E| x0.40
+   interleaved o =  370 | delta_ij:  606  546  31  146 | declared: 1130 1365  32  540, both letters  273 | ratio |Q| x0.54, |E| x0.40
+   interleaved o =  740 | delta_ij:  606  546  30  154 | declared: 1501 1638  29  550, both letters  273 | ratio |Q| x0.40, |E| x0.33
+   interleaved o = 1000 | delta_ij:  869  819  30  154 | declared: 3416 2661  39 1342, both letters  918 | ratio |Q| x0.25, |E| x0.31
+   interleaved o = 1100 | delta_ij:  606  546  30  146 | declared: 1852 1911  33  718, both letters  273 | ratio |Q| x0.33, |E| x0.29
+   interleaved o = 1416 | delta_ij: 3187 3551  27  974 | declared: 4076 3752  29 1516, both letters 2734 | ratio |Q| x0.78, |E| x0.95
+
+peak working set 52 MB
+total 40 s

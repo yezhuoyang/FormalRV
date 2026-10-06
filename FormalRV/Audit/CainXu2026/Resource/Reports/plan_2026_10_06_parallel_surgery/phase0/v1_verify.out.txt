@@ -1,0 +1,28 @@
+== A. algebra only: preserved operators with a correct row / preserved operators ==
+         operators     lemma   written  bridge-only
+   T1            2         2         2            2
+   T2a           3         3         3            3
+   T2b           3         3         3            3
+   T2b2          2         2         2            2
+   T2c           3         3         2            2
+   T2c2          3         3         3            2
+   T2d           3         3         2            2
+   T3a           7         7         7            7
+   T3a2          7         7         7            6
+   T3b           7         7         7            7
+   T3c          10        10        10           10
+   T3d          10        10        10            8
+== B. E3 against the choice of bridge rows (weight <= 3), algebra only ==
+   T3a: bridges=1 | valid choices of bridge rows 4 | "bridge bit alone" correct for 1 | lightest such: (2, [[0, 4]])
+   T3d: bridges=2 | valid choices of bridge rows 16 | "bridge bit alone" correct for 1 | lightest such: (6, [[0, 1, 4], [0, 2, 8]])
+== C. mutant 20, gate level, 2 rounds, every branch ==
+   T2a: branches 64 | product indefinite after the window 64 | definite and equal to the record 0 | definite and unequal 0
+   T3a: branches 1024 | product indefinite after the window 1024 | definite and equal to the record 0 | definite and unequal 0
+== D. random rank orders ==
+   toy T3a: 20 random rank orders | L1 acyclic with every edge from lower to higher rank: 20 | layers min/max 6/7 (MODEL)
+   BB18 I2: 20 random rank orders | L1 acyclic with every edge from lower to higher rank: 20 | layers min/max 14/16 (MODEL)
+   toy T3a gate level, 5 random rank orders, every branch (128): records, checks, lemma signs, round 2 = round 1 all correct in 5 of 5 orders
+== E. a frame bit of one window corrects a record of the next (row level, every branch) ==
+   S4 Z[0] only, then X[1] only: branches 64 | window-1 frame row of the second product: bits 0b1 | record 2 = input value 32 | record 2 xor frame bit = input value 64
+   S5 Z[0]Z[1] (Q = product row), then X[0]X[1] (Q = product row): branches 64 | window-1 frame row of the second product: bits 0b1 | record 2 = input value 32 | record 2 xor frame bit = input value 64
+elapsed 10.7 s

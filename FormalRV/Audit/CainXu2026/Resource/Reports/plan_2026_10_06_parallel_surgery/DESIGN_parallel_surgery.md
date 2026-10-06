@@ -1,7 +1,11 @@
-# High-rate surgery as a first-class `.qec` construct: design for owner review (revision 2)
+# High-rate surgery as a first-class `.qec` construct: design for owner review (revision 3, after phase 0)
 
-Date 2026-10-06. Design only: no compiler, lake or VM was run. Revision 2 answers the three reviews in
-`notes/REVIEW_*.md`; the review log is section 10. Nothing is built before the owner reviews this.
+Date 2026-10-06. Design only: no compiler, lake or VM was run. Revision 2 answered the three reviews in
+`notes/REVIEW_*.md`; the review log is section 10. The owner approved decisions D1 to D16 at their recommended
+options on 2026-10-06. Revision 3 records the results of phase 0 (`phase0/`, gate in `phase0/GATE.md`). The
+section "Revision 3 (after phase 0)" below lists every change; where an older paragraph disagrees with a
+paragraph marked **Revision 3**, the marked paragraph governs. Phase 0 did not pass its gate as designed, so
+the plan is back with the owner. Nothing is built.
 
 Short names: CX = `Library/2603.28627/source/main.tex`; H = `Library/2510.08523/source/main.tex` (Zheng, Jiang,
 Xu, "High-rate surgery"); L = `Library/2607.28605/source/main_PRX.tex` (canonical lifted-product codes);
@@ -20,14 +24,16 @@ R1..R4 = the notes `notes/R1_paper_claims.md` .. `notes/R4_program_demand.md`; Q
   overhead" (CX:439).
 - These assumptions are made for unnamed d = 20 codes of the time-efficient architecture, not for LP24 (CX:758, :774).
 
-**What the cited construction gives.**
+**What the cited constructions give** (all six missing references were read in phase 0, `phase0/REF.md`).
 - H (`zheng2025high`) gives a merged code for a set of same-type logicals of a CSS code: the support hypergraph
   (H:935-938). It reaches its distance by sampled boosting (H:939-941), which certifies nothing.
 - For mixed letters H gives an outline only (H:2155-2161). The general-letter form used here is our own lemma
   (section 2.2), checked per instance.
-- L gives a thickening rule with a distance statement. Its premises are narrower than revision 1 said (section 2.7).
-- Two references that carry the size claims are not in `Library/` and are unread: `zhang2025time` (the "1-2x"
-  figure, CX:753) and `gu2026qgpuparallellogicquantum` (CX:439).
+- L gives a thickening rule with a distance statement. On program windows only its rule (i), m >= d, can apply.
+- The "1-2x" size figure that CX:753 attributes to `zhang2025time` is not in that paper (its plotted costs are
+  4.3 n to 4.9 n for 30 to 50 operators). `gu2026qgpuparallellogicquantum` gives gamma = 1 for restricted
+  same-type patterns on codes of rate at most 1/d; LP24 is not in its family.
+- No reference read gives 2d/3 rounds for a parallel layer, or a one-step ZX layer at ancilla O(n).
 
 **What we propose to build.** A general, optional feature, with the surgery stated in the `.qec` text:
 - `part` and `system` blocks in the `codes:` section: the ancilla system as explicit rows (new checks, deformed
@@ -40,35 +46,84 @@ R1..R4 = the notes `notes/R1_paper_claims.md` .. `notes/R4_program_demand.md`; Q
 - Checks per emitted instance: rows commute, each record equals its declared product, the window measures exactly
   the declared set, the frame rows are correct, every qubit, gate and bit is listed.
 
-**What changed against revision 1.**
-1. A program window binds t + 1 blocks (one data block and t port blocks), not one. Revision 1 sized one block.
-2. "No VM change" is withdrawn. Both VMs charge a block its base round all the time; a merged round replaces it.
-   This needs a study of both VMs and then an owner decision (double charge, or a VM and `.sysspec` change).
-3. The check that a window is exact is a row certificate plus one lemma proved once. Simulation does not scale
-   beyond a few hundred qubits.
-4. The frame is printed as rows, not solved at run time.
-5. The distance rule `m >= d` has five premises, and three of them fail on large LP24 sets.
+**What phase 0 found** (COMPUTED by the scripts of `phase0/` unless marked MODEL; nothing compiled).
+1. The frame rule of revision 2 is wrong in three places (a product inside one block, a second window on a
+   block, the bridge selector). A corrected rule passes every branch of 15 toy and BB18 instances. It changes
+   the `by` grammar, so D1 and D3 need an amendment.
+2. A window without thickening (m = 1) has distance exactly 1 whenever it has a bridge, which is every two-body
+   window. The only cited distance rule left for program windows is m >= d.
+3. The program's windows are not the prefix sets that revision 2 sized. They start anywhere in a block, are
+   strided, and nearly always contain logical classes outside the measured set. With unsearched rows the
+   new-check weight reaches 744 and the bridge degree 114 at t = 64. Rows on single qubits stay under 64 in 21 of
+   25 sampled parts; for the other 4 no rows within the bound are known.
+4. The adder needs 1,228 distinct data parts at t = 64 (7,988 at t = 8). Part text and helpers are then several
+   gigabytes (MODEL) for the index options O2 and O5; O3 has no basis. Only literal instances (O1) fit.
+5. The admission check A-S4 is cheap: under 2 s per part or step at t <= 64, 730 MB for the whole run.
+6. In background mode the OCaml VM double-charges qubits and services of the bound blocks during a window, and
+   not the runtime. This is already how installed extractions are charged. Options for D4 are ready.
+7. A valid gate order exists for a merged round. The lowering form is closed slot helpers plus one bridge helper.
+8. No Lean module reads the CainXu `.qec`; phase 1 needs no lake build.
 
 **What it costs (all MODEL; nothing compiled).**
-- One ZZ window of 64 two-body products on LP24, skeleton (no thickening): at least 18,355 ancilla qubits (3.5 n),
-  12,345 new checks, 6.28 M syndrome bits. With thickening m = 24: 724,455 ancilla qubits (137 n). These are lower
-  bounds for prefix sets of the header basis; the program's sets have not been evaluated.
-- Runtime, calibrated to the compiled adder: about x3.3 to x4.3 on the program at t = 8 and x5.5 to x7.0 at
-  t = 64. Conditions: on top of S2 and S1 phase 2, both unbuilt; base listing M3 is compiled and unaccepted; CCZ
-  supply free; a window no slower than today's serial Toffoli step. Revision 1 said x5 to x10; that figure mixed
-  parallelism with dropped operations.
-- Effort: 60 to 100 working days after a phase 0 of experiments (5 to 8 days) that can stop the plan.
+- One real step of t = 64 two-body products binds 3 to 6 data blocks and 192 to 355 ports. Skeleton (m = 1, not
+  fault tolerant): 54,096 to 106,342 ancilla qubits and 18.8 M to 35.0 M syndrome bits per window at r = 24.
+- The prefix window of revision 2 (one data block, 64 ports) stays as a lower bound: 18,355 ancilla qubits at
+  m = 1 and 724,455 (137 n) at m = 24. No thickened real step was sized.
+- Runtime (`phase0/X6.md`): on M3 + S2 + S1 phase 2, x3.79 to x4.38 on the program at t = 8 and x3.94 to x4.53 at
+  t = 64; x5.46 to x6.96 and x5.98 to x7.70 if R4's uncalibrated unit for the phase-fix-up grid is added.
+  Conditions: S2 and S1 phase 2 unbuilt; M3 compiled and unaccepted; CCZ supply free; every gate of a merged
+  round in parallel layers. With a round as serial as today's port side, t = 8 gives x3.30 to x3.84. Without S2
+  and S1 phase 2 the windows are worth x1.02.
+- Effort: 60 to 100 working days was the estimate of revision 2. Phase 0 adds work (a second study phase, the
+  frame checker, the L1 extension, a larger Lean phase); the total was not re-estimated.
 
 **What stays a paper gap.**
 - The fault distance of any merged code at d = 20 to 24, and the decoder for it.
-- gamma = 1-3 for layers that contain ZX products: the only cited scheme with a proof for mixed types has ancilla
-  O~(k omega) (CX:439).
+- gamma = 1-3: it rests on sampled distances at d of about 10 for one Pauli type; the citation at CX:753 does
+  not carry its figure; for layers with ZX products the only proved one-step scheme has ancilla O~(k omega).
 - 2d/3 rounds for a parallel layer: justified numerically for one single-operator gadget only (CX:452, :489).
 - Bridges, the reaction between teleport and fix-ups, and the run-time construction of gadgets: not charged.
-- Every sentence about ancilla size is subject to the two unread references.
 
-**Decisions needed** are in section 9. The first four gate everything: the grammar (D1), how the VMs treat a block
-inside a window (D4), a finite machine file for CainXu (D5), and phase 0 as a gate (D16).
+**Decisions needed.** Phase 0 was a gate (D16) and it did not pass as designed: two criteria fail, one is not
+decided, and D4 is open (section 7.2). Section 9.3 lists the twelve decisions N1 to N12. The first five gate the
+rest: D4 (N1), the amended frame grammar (N2), what the m = 1 artifact may be called (N3), the weight bound (N4),
+and the text cap with the index option (N5).
+
+## Revision 3 (after phase 0)
+
+Sources: the item reports in `phase0/` (each with a second-pass verification section) and `phase0/GATE.md`.
+Labels in this section: COMPUTED = printed by a script of `phase0/`; MODEL as in section 0. Nothing here is
+compiled or VM-validated. Every VM statement is by reading the code.
+
+Gate result (criteria of section 7.2).
+
+| Criterion | Verdict | Evidence |
+|---|---|---|
+| bridge degree and new-check weight at t = 64 under 64 | NOT DECIDED | unsearched rows: up to 744 and 114; single-qubit rows: at most 9 and 48 in 21 of 25 sampled parts; no rows known for 4 (COMPUTED `X1_systems.py`, `X1_verify.py`) |
+| part text and helpers under the text cap | FAIL for O2 and O5; O3 not available; O1 holds | 1,228 parts at t = 64 (COMPUTED `X1_windows.py`); 3.8 to 4.6 GB of part text, 6.5 to 18.8 GB of helpers (MODEL) |
+| A-S4 on a real two-body window within 1 GB | PASS | at most 1.9 s per step at t <= 64, peak 730 MB (COMPUTED `X1_systems.py`) |
+| V0 answered, D4 options ready | PASS; D4 itself open | `phase0/V0.md` sections 1 and 8 |
+| frame rule passes T2 and T3 | FAIL as written; passes when corrected | defects E1 to E3 (COMPUTED `v1_frame_tests.py`) |
+
+Change log. "Was" is revision 2.
+
+| # | Sections | Was | Now | Source |
+|---|---|---|---|---|
+| R3-1 | 2.4, 3.1, 3.4, 4, 7.1 | `by` rows on declared rows; readout of a_s is the value of check s; `fix bridge` rows with a bridge selector | reference after = reference at entry xor readout; one row kind `by <product of slot-qualified logical rows> <readout bits>`; completeness on labels; A-S6 is z . d(q) = f_G(q) on the full boundary; `fix bridge` folded into `by` | V1 |
+| R3-2 | 3.5, 3.3 | round emitted as open, bridge gates, close; helper shape `(dbase, abase, cbase)` | form B': closed slot helpers and one `surgeryBridge<SYSTEM>` helper of whole checks; one more base formal; L1 takes rows from the part | V1 |
+| R3-3 | 2.6, 5, summary | sizes of prefix sets | prefix tables hold for windows that start at index 0; real steps are larger and have unwanted classes | X1 |
+| R3-4 | 2.3, 3.1 | one bridge per product, lightest row by a bounded search | rows with several port sites allowed; a window above the weight bound is refused | X1 |
+| R3-5 | 3.7, 3.1 | choose among O2, O3, O5 after X1 | none of them is feasible as measured; O1 only; cap value by owner decision | X1, X3 |
+| R3-6 | 2.7, 5, summary | m = 1 as the main point; rules (ii), (iii) open | m = 1 has distance 1 and is labelled a skeleton; rules (ii), (iii) give nothing on program windows; rule (iii) at m = d - 1 is refused on a bridged system | X2, X5 |
+| R3-7 | 2.5 | a basis-change pass on the teleport target removes our mixed layers | it does not; the pass is dropped; letter-split windows cost x1.043 at t = 64 | X4 |
+| R3-8 | 2.3 step 1 | bounded search for representatives | one linear solve, which mostly fails on the declared basis; a delta_ij basis exists but is a new logical basis | X4 |
+| R3-9 | 3.6 | open | answered by reading; D4 options A, B1, B2, B3 | V0 |
+| R3-10 | 0 | a size-dependent decode cost is required | a linear one exists in the OCaml VM; MACH declares neither field; a steeper one is a language addition | V0 |
+| R3-11 | 5, summary | x3.3 to x4.3 (t = 8), x5.5 to x7.0 (t = 64) | X6 figures with their conditions; first target t = 64 | X6 |
+| R3-12 | 3.3, 8.1, 8.2 | 30 Lean modules to survey; Lean reader refuses by name in phase 1 | no Lean module reads the CainXu `.qec`; no Lean edit in phase 1; phase 4 needs a `requires` arm and a re-estimate | V2 |
+| R3-13 | 1.2, 6, summary | two size-claim references unread | all six read; four findings replace the conditional sentence | REF |
+| R3-14 | 7.2, 8.1 | phase 0 then phase 1 | phase 0b proposed before any LP24 commitment | gate |
+| R3-15 | 9 | Q1 to Q8 open; D1 to D16 | answers in 9.1; decisions N1 to N12 in 9.3 | gate |
 
 ## 0. Labels and the machine of every figure
 
@@ -90,6 +145,10 @@ The machine.
   fixed-spec folder, with a decoder count, a classical bandwidth, a classical memory and a decode cost that grows
   with the number of syndrome bits of the decoded band (decision D5).
 - The OCaml VM does not check routes (commit 99c0bb0c). A routed figure is validated by the Python VM only.
+- **Revision 3 (V0).** The OCaml VM already has a decode cost that grows linearly with the syndrome bits
+  (`decoder_bandwidth`) and a buffer rule (`decoder_window_rounds`). MACH declares neither. A cost steeper
+  than linear is a machine and VM language addition and needs its own design. The Python VM cannot read a
+  background listing, a table or a `case`; it is an oracle for explicit or unmaintained toy listings only.
 
 Syndrome data per window (MODEL; r = 24 rounds; rows per round = base rows of the bound blocks + added rows;
 window bits = r x rows + ancilla readout).
@@ -128,13 +187,15 @@ Full list with the other lines: R1 sections (a) to (d).
 |---|---|---|
 | `zheng2025high` = H | named basis of the parallel layers and of gamma (CX:218, :230, :778) | yes |
 | `cowtan2025parallel` = P | general mixed-type scheme, proved, ancilla O~(k omega) (CX:439) | yes |
-| `zhang2025time` | the "1-2x" ancilla figure (CX:753) | **no; unread** |
-| `gu2026qgpuparallellogicquantum` | O(n) ancilla, cited at CX:439 (`main.bbl:732`) | **no; unread** |
+| `zhang2025time` | cited for the "1-2x" ancilla figure (CX:753). The figure is not in it: a general same-type scheme at O(n_N d q), plotted 4.3 n to 4.9 n (`phase0/REF.md`) | yes; read in phase 0 |
+| `gu2026qgpuparallellogicquantum` | O(n) ancilla, cited at CX:439 (`main.bbl:732`): gamma = 1 for restricted same-type patterns on clustered-cyclic codes of rate at most 1/d | yes; read in phase 0 |
 | `zheng2026high` | LP codes, "In preparation" (`main.bbl:576`) | L has the same four authors and the content; treating L as this reference is R2's inference, not a fact from the bibliography |
 | `cowtan2025fast` (2510.14895), `chang2026constant` (2603.02157), `horsman2012surface`, `zhang2025constant` (2505.06981) | cited | no |
 
-Six cited papers are missing. Nothing was downloaded. Every sentence in this document and in the report about
-the paper's ancilla size carries "subject to the unread references `zhang2025time` and `gu2026qgpu...`".
+**Revision 3 (REF).** The six papers that were missing were read in phase 0 (`phase0/REF.md`): the two above and
+`xu2025batched`, `xu2024fast`, `xu2024constant`, `cohen2022low`. The sentence "subject to the unread
+references" is withdrawn. Still not in `Library/`: `cowtan2025fast`, `chang2026constant`, `baspin2025fast`,
+`zhang2025constant` (single-shot surgery, CX:238).
 
 ### 1.3 What it declines to specify
 
@@ -248,6 +309,17 @@ of weight 4 or 8 before bridges, deformed checks of weight 11.
    has f_R not zero, one row z_R; for each bridge, one logical factor and its selector.
 8. Output the `part` and `system` blocks of section 3.1.
 
+**Revision 3 (X1, X4).**
+- Step 1 is one linear solve, not a search. On the declared basis one-sided cleaning fails for 20 of 20 random
+  sets of 64. The pass splits by letter instead (section 2.5).
+- Step 3: on real windows the complement U is not of dimension t. Most windows hold logical classes outside
+  the measured set (22 of 25 sampled parts at t = 64; median 516 on the 16 random ones), and each needs a row.
+- Step 4: the rows of an unsearched choice exceed the bound of 64 (new-check weight up to 744, bridge degree up
+  to 114). Rows on single data qubits, each with several port sites, stay at 9 and 48 in 21 of 25 sampled
+  parts. For the other 4 no rows of weight 1 or 2 exist; heavier rows were not searched. The generator must
+  allow several port sites per row, print the weights, and refuse a window above the bound.
+- Step 7 follows the corrected frame rule of section 2.4.
+
 ### 2.4 Schedule, rounds, outcomes, frame
 
 1. Request the ancilla qubits and prepare them in |0>.
@@ -277,8 +349,31 @@ of weight 4 or 8 before bridges, deformed checks of weight 11.
    H:911. That r = d suffices for this merged code is unclaimed. The paper's 2d/3 is a sensitivity point in its
    own folder.
 
-The frame rule of items 4 and 5 is new in this revision and has not been reviewed. It is listed as open question
-Q3 and is the first thing tests T2 and T3 must confirm.
+The frame rule of items 4 and 5 was new in revision 2 and unreviewed (open question Q3).
+
+**Revision 3 (V1): item 4 is corrected.** Three defects were found on the toy code (`phase0/V1.md` 3.3).
+- E1. `by` rows on declared rows only miss a preserved product of declared rows. Measuring Z[0]Z[1] inside one
+  `FourTwoTwo` block leaves logX[0] logX[1] flipped in 4 of 8 branches with no row saying so.
+- E2. "The readout of a_s is the value of base check s" holds only if s entered the window at +1.
+- E3. A-S6 did not check the selector of a `fix bridge` row, and the bridge bit alone is not the selector in
+  general (wrong in 64 of 128 branches of T3a2).
+
+The rule that replaces item 4 (it passes every branch of 12 single-window instances and 3 two-window
+sequences, COMPUTED `phase0/v1_frame_tests.py`; no checker for it is written yet):
+1. Reference bits: for each s in E, reference(s) after the split = reference(s) at entry xor readout(a_s,
+   layer 1). In every round of the window the expected value of the deformed check is reference(s) at entry.
+2. Frame rows: one kind, `by <product of declared logical rows> <readout bits>`. In a part the factors are
+   rows of the part's code and the bits are `a[k]`. In a system the factors are slot-qualified and the bits
+   are `s.a[k]` and `bridge[b]`. When the parity of the bits is 1, the named operator changes sign.
+3. Completeness: the `by` operators and the preserved operators with a zero row generate every logical
+   operator that commutes with all measured products, modulo those products. Decided on labels.
+4. A-S6: for each `by` row with operator G and bit set z, z . d(q) = f_G(q) for every q in Q, with d the full
+   boundary (E and bridges).
+5. A `fix bridge` row is a `by` row whose operator crosses a bridge. The example rows of section 3.1 that use
+   `fix bridge[v] ... on bridge[v]` are superseded: example T3a2 reads `by X[0.0]X[1.0] 0.a[0] bridge[0]`.
+6. Convention: a logical operator is the product of the declared rows, and its sign includes the reference
+   bits of the checks. A `pauli_frame_update` is derived from the rows by duals computed on labels.
+This amends the grammar approved under D1 and D3 (decision N2).
 
 ### 2.5 Types, overlaps, and whose gap a mixed layer is
 
@@ -297,6 +392,17 @@ Mixed layers in the adder, in two parts.
   extra windows are charged to us, not to the paper.
 - **The paper's.** Only the fix-up layers are mixed: "ZZ or ZX" (CX:764). Extra windows there are gap (c)(2).
 - How many extra windows each part costs is an output of experiment X1.
+
+**Revision 3 (X4): the attribution above is corrected.**
+- With CCZ states and no logical Hadamard a Toffoli target is measured in X in any compilation, ours or the
+  paper's. "A single layer of parallel ZZ PPMs" (CX:763) describes a CCZ gate. A basis-change pass on the
+  teleport target does not remove the 78 of 84 mixed layers; that pass is dropped (decision N7).
+- What is ours: the declared basis, the order of our fix-up merges, and placing the adder on LP24.
+- Splitting by letter is cheap at the plan's sizes: over teleport, fix-up and CX layers together x1.003 at
+  t = 8, x1.043 at t = 64, x1.188 at t = 256 (COMPUTED `phase0/X4_verify.py`, register w).
+- A basis with |x_i meet z_j| = delta_ij exists for LP24 (median row weight 138; 16 rows above 500, largest
+  974; COMPUTED `phase0/X4_lp24_letters.py`). It is a new logical basis: a declared Z row is a product of a
+  median of 362 of its rows. Adopting it replaces the header rows everywhere (decision N6).
 
 ### 2.6 What is known for LP24 (MODEL input; prefix sets of the header basis)
 
@@ -365,6 +471,21 @@ weights below are from one elimination order and are not minimal.
 Not known: any set other than prefixes; the program's index ranges `(base + i) % 1480`; mixed sets; the `by` rows;
 any distance.
 
+**Revision 3 (X1): the tables of this section are not program windows, except at index 0.** The adder's sets
+start anywhere in a block and are strided (stride 1 for 523 of the 1,228 parts at t = 64). There the header
+rows are heavy and the windows hold unwanted classes. Whole steps at m = 1 and r = 24 (COMPUTED
+`phase0/X1_systems.py`; exact at system level on all 8 steps checked):
+
+| Step (register w) | t | Bound blocks | Products | Ancilla qubits | Syndrome bits per window |
+|---|---:|---:|---:|---:|---:|
+| InitG teleport Z | 8 | 36 | 32 | 13,833 (2.62 n) | 3,566,769 |
+| InitG teleport Z | 64 | 260 | 256 | 75,252 (14.26 n) | 25,167,924 |
+| InitG teleport X | 64 | 195 | 192 | 54,361 (10.30 n) | 18,826,417 |
+| G s=1 teleport Z | 64 | 361 | 355 | 106,342 (20.15 n) | 34,981,078 |
+
+Ports dominate the count at 273 qubits each. Rows of bridges and logical checks are 2 to 6 times the number
+of products. A whole-block window (t = max) is not LDPC with any rows found.
+
 ### 2.7 Distance: what the `distance=` field may say
 
 The cited statement. L's theorem bounds the **dressed distance of the merged code as a subsystem code**, with the
@@ -400,6 +521,22 @@ Spelling. `distance=` is one of:
 - `sampled(n)`: an upper bound from n sampled logicals. It can refute; it certifies nothing.
 
 In every case the fault distance of the window with r rounds is unclaimed.
+
+**Revision 3 (X2, X5).**
+- A window with a bridge has distance exactly 1 at m = 1: the bridge qubit is a logical operator (COMPUTED
+  `phase0/x5_distance.py`, `phase0/x2_verify.py`). Every two-body window has a bridge.
+- Without a bridge, every multi-row prefix set examined has logical operators of weight 4 (83 to 844 of
+  them), and bare LP24 has none of weight 4 or less (COMPUTED `phase0/x2_verify.py`).
+- So an m = 1 system is a skeleton and not a fault-tolerant construction. Every m = 1 figure in this document
+  and in the report carries that label (decision N3).
+- A bridge forces lambda = 1. Rule (iii) then asks m >= 23, and the last step of its proof (L:4526-4529) fails
+  on a bridged system: an operator of weight m exists (COMPUTED at m = 2 and 3). The checker refuses
+  `cited(...)` at m = d - 1 on any system with a bridge. Rule (ii) gives m >= d(LP24) there. Neither saves.
+- Table-B window at t = 64: cokernel g = 6,074, type-2 count g2 = 5,940, bridge size at most 32, new-check
+  weight at most 44 (COMPUTED `phase0/x2_lp24.py`).
+- H's distance statements certify no LP24 system examined: LP24 has 12 dependent checks per type (H:1574
+  assumes none) and the soundness hypothesis fails at m = 1.
+- `sampled(n)` is kept as a refuter: it found the operators of weight 1 and 4 in under three minutes.
 
 ## 3. The general compiler feature
 
@@ -457,6 +594,10 @@ Rules of the text.
   shared with the `.qppm` reader and takes a flag.
 - Text cap: a stated cap on the bytes of part and system text per file (value set after experiment X3); the pass
   refuses above it. The LP24 code block alone is 11.5 MB today (R3).
+  **Revision 3 (X3).** Measured: a data part is 0.6 to 8.5 MB of text at t = 64 (55 % of it `by` rows), a port
+  part 0.2 to 0.36 MB, of which all but 15 KB is `by` rows for logicals the program never uses. The cap value is
+  decision N5. The completeness rule should not force `by` rows for unused port logicals; how to state that
+  soundly is open.
 
 Example 1 (`FormalRV/Examples/CompiledMaintenance/rounds_0.qec` code). Both Z logicals, which overlap on data
 qubit 0, in one window with one ancilla qubit. No logical row is preserved, so there is no `by` row.
@@ -587,10 +728,22 @@ The LP24 shape:
 | legacy R2 | `legacy_r2/rules2.ml`, `ssa_check.ml` | refuse |
 | Lean AST | `FormalRV/QParamQEC/Syntax.lean` | learns in the Lean phase: `SurgeryPart`, `SurgerySystem`, defaulted `File.parts`, `File.systems`, `Stmt.surgery` |
 | Lean reader and printer | `FormalRV/Compile/Artifact/ArtifactRead.lean`, `ArtifactSurface.lean` | refuse by name until the Lean phase, then learn. The reader has no arm for `mergebatch`, `* PROD` or `^` today (R3 section 2.7); `surgery` goes in without waiting for those. |
-| Lean users of the CainXu `.qec` | the 30 modules that import the artifact reader | to be surveyed in phase 0 (item V2); not surveyed by R3 |
+| Lean users of the CainXu `.qec` | none (revision 3, V2): 0 of the 1,214 modules of the CainXu lake target depend on `Syntax.lean`; the 34 modules that import the artifact reader read regression examples only | no action in phase 1 |
 | older Lean dialect | `FormalRV/QParamQEC/File.lean` (`mergeBatchHR`) | not extended |
 
 `mergebatch` and `canonical_batch` stay as they are (legacy R2 only).
+
+**Revision 3 (V1, V2).**
+- Round-helper shape: `(dbase, abase, cbase)` is not enough. A merged row has sites on system ancilla qubits
+  that the helper receives, so the helper needs one more base. L1 takes its expected rows and their count
+  from the declared code (`sysc_listing.ml:241`, `:294`); it must take them from the part.
+- Lean reader: it returns `none` with no message, so "refuses by name" is not possible. No Lean file is
+  edited in phase 1. The Lean reader cannot read the installed CainXu `.qec` today (58 gadget `requires` lines,
+  no arm for them); phase 4 needs that arm first.
+- OCaml sites: the library build does not stop on a missing match arm (`-warn-error -a`). Collect its warning 8
+  lines; walk wildcard arms and the two executables built with `-w -a` by hand. Not run.
+- `ftq_vm/paper_inputs.py` opens the `.qec` for its code headers and a hash; it parses no row.
+- T6 must not add `part` blocks to `FormalRV/QEC/Codes/BB18.qec`; an audit script reads that file to its end.
 
 ### 3.4 Admission (P1) rules, with their algorithms
 
@@ -622,6 +775,10 @@ of that width would need about 10 GB. No rule works on the direct sum.
 
 A part shared by many slots is checked once. The checker refuses when a stated memory bound in |Q| and |E| is
 exceeded. Experiment X1 runs these algorithms on a two-body window.
+
+**Revision 3.** Measured (X1): A-S4 takes at most 1.7 s per part and 1.9 s per step at t <= 64 (up to 361 bound
+blocks) and 22.8 s at 4,174 bound blocks; the process peak is 730 MB, of which 358 MB is the joined `.qec`
+text. A-S6 is replaced by rule 4 of the corrected frame rule (section 2.4), one check per `by` row.
 
 ### 3.5 Lowering to `.sysprog`
 
@@ -664,6 +821,25 @@ exceeded. Experiment X1 runs these algorithms on a two-body window.
 - **Composition.** `fan-ladders` and `cat-checks` lower `merge` and do not apply inside a window. A `surgery`
   list may not contain a `* PROD` factor in the first phases. A system on a code with `phase` rows is refused.
 
+**Revision 3 (V1, V0): corrections to this section.**
+- Round form. "Open, bridge gates, close" is replaced by form B'. `surgeryRound<PART>` per slot is closed:
+  kept rows, deformed rows, the new checks without a bridge site, the part's cycle rows. `surgeryBridge<SYSTEM>`
+  runs once per round and measures the new checks that have a bridge site as whole checks. Slot helpers share
+  no cell and may run in parallel; the bridge helper is serial against all of them. No L1 rule over several
+  calls is needed. This rests on K6/C6 never overlapping two calls that share a cell (the staged compiler
+  owner's statement; the code was not read).
+- Gate order. Any fixed rank order of the checks in which no gate precedes a lower-ranked gate of another
+  Pauli class on the same qubit is acyclic for L1's relation (COMPUTED on a Python copy of
+  `sysc_listing.ml:262-293`, toy code and six BB18 windows). Round length is MODEL only: 13 two-qubit layers
+  per slot against 12 for the base round on BB18, plus 5 to 6 for the bridge helper, on an ideal parallel
+  machine. Whether `colour-rounds` and `layered-rounds` accept a mixed-letter part needs a compiler run.
+- Helper sizes. The LP24 component helper with route lines is 4.33 MB. A full helper per data part is 5.3 to
+  15.3 MB (MODEL), so 1,228 parts are 6.5 to 18.8 GB.
+- Outcome parities. The OCaml VM accepts a table mask in a parity position (by reading; the installed GE2021
+  listing holds 4). Use the masked form, not the chain. A parity over more than 4,096 rows is timed by its hull.
+- A merged-round helper is an ordinary gadget with a printed contract. It cannot be a maintenance `round_body`.
+- A route rule for the OCaml VM is a prototype; it would not exempt a merged-round helper of an LP code.
+
 ### 3.6 Maintenance and the VMs: open
 
 Facts (compiler-feasibility review, finding 3).
@@ -688,6 +864,21 @@ The merged syndrome band is decoded under the machine's `decoders` and `decoder_
 built for the base code. It is charged by bit count only. That a decoder for the merged code exists at that cost
 is not verified.
 
+**Revision 3 (V0): answered.** Details and code sites are in `phase0/V0.md`.
+- Background mode, OCaml VM: a maintained block is a constant reservation with no duration and no lock on its
+  qubits. No base round is listed. A merged round is charged as listed operations on top of the reservation.
+  The "base rounds that must not run" of the paragraph above are an unused reservation, not listed rounds.
+- Over-counted: qubits, service peaks, decoder buffers, `block_rounds`. Not over-counted: the VM-charged
+  runtime. For one ZZ window of 64 products: 248,430 qubits, x1.399 at m = 1 and x1.122 at m = 24 on the bound
+  blocks (MODEL). Installed extractions are already charged this way.
+- Explicit and none modes: no contract and no charge. The VM does not check that a block gets rounds, so the
+  compiler must cover the bound blocks under any D4 option.
+- `reserve-maintenance` packs against the capacity minus the reservation, so on a finite machine a window may
+  be stretched. On MACH nothing binds.
+- D4 options: A, accept (no VM change); B1, two new `.sysprog` statements that lift the reservation; B2, a
+  contract field; B3, explicit mode for the lane. B1 and B2 are 8 to 15 working days plus the VM gate (estimate
+  by reading). Recommendation A with three conditions (decision N1).
+
 ### 3.7 The R1 pass that emits it (optional, off by default)
 
 `prepare_qec --opt surgery-windows[=t]`, general, in three parts.
@@ -711,6 +902,20 @@ literal rows. The port part is literal already (logical 0 of a fresh block) and 
 
 For each option X1 and X3 report the header bytes, the listing bytes and the number of helpers. Recommendation:
 O1 through the first LP24 instance; choose among O2, O3 and O5 after X1.
+
+**Revision 3 (X1, X3): no option beyond O1 is feasible as measured.**
+
+| Option | t | Distinct data parts | Part text | Helpers |
+|---|---:|---:|---:|---:|
+| O2 = O5 | 8 | 7,988 | 21.4 to 25.7 GB | 41 to 76 GB |
+| O2 = O5 | 64 | 1,228 | 3.8 to 4.6 GB | 6.5 to 18.8 GB |
+| O3 (needs a shift-covariant basis; none known) | 64 | 167 | 0.5 GB | 0.9 to 2.6 GB |
+
+Part counts are COMPUTED (`phase0/X1_windows.py`); bytes are MODEL (count x sample mean, one significant
+figure). The installed `.sysprog` stage is 347 MB. A fixed index grid needs 812 parts at t = 64 at 1.9 times
+the steps. Candidates for phase 0b: fewer parts, shorter `by` text, helpers that list only the changed rows,
+a delta_ij basis. Until one of them is shown, this feature yields toy, mid-scale and single LP24 instances
+and no program figure (decision N5).
 
 ## 4. Verification
 
@@ -787,6 +992,10 @@ for the run. All are run on the toy tier; those marked M also on the mid-scale t
   syndrome bit listed and charged; fault distance of the merged code unclaimed". A figure from such a listing is
   never called fault tolerant, and never VM-VALIDATED before both VMs accept it on a finite machine.
 
+**Revision 3 (V1).** Mutants added under A-S6: a `by` selector with one bit dropped; a `by` row for a product
+removed. Mutant 11 is restated for the product `by` row. The lemma of section 2.2 passed every branch of the
+15 instances of `phase0/v1_frame_tests.py`; it remains unproved in general.
+
 ## 5. Cost model and the compiled-evidence plan
 
 All MODEL. Q, E, B as in section 2.2 for the whole window; m the layers; R_b the base rows of the bound blocks;
@@ -861,6 +1070,21 @@ GE2021 and Gidney2025 are "unchanged" only after their own compiles with the pas
 compiles, the CainXu compile (about 8 h and 11 GB) and the VM replays (about 30 GB each, one at a time) are in the
 effort table.
 
+**Revision 3 (X6): the runtime figures of this section are replaced.** All MODEL; `phase0/X6.md`.
+- The compiled adder at t = 1 is reproduced to 0 ns by `N_slot x U_T + 8,339 x U_CX + 4,170,000 ns` in the Full,
+  M2b and M3 listings (COMPUTED `phase0/X6_runtime_model.py`).
+- The gain of windows on the adder is a product of three factors. At t = 64: parallelism x39.0, operations
+  charged x2.45 to x3.71, round time x2.49 to x4.60. Only the first needs windows.
+- Program gain on M3 + S2 + S1 phase 2: x3.79 to x4.38 (t = 8), x3.94 to x4.53 (t = 64), x3.94 to x4.55
+  (t = 256), against a ceiling of x3.98 to x4.56. With R4's uncalibrated fix-up-grid unit: x5.46 to x6.96,
+  x5.98 to x7.70, x6.02 to x7.78. On M3 as compiled: x1.02. On M3 + S2: x1.33 to x1.34.
+- These assume a merged round whose gates all run in parallel layers. With the port side as serial as in M3
+  (112.9 ms per window): x3.30 to x3.84 at t = 8 and x3.86 to x4.45 at t = 64. The first target is t = 64.
+- A port-side fan ladder with no window gives x2.10 on the M3 adder and x1.65 to x1.69 on the program
+  (decision N11).
+- Not modelled: the `by` rows, the outcome parities, routing inside a window, the CCZ supply for 87
+  simultaneous Toffolis, the decode of a merged band, any finite machine.
+
 ## 6. Gap statement template for the report
 
 > **A1, parallel same-block surgery.**
@@ -884,8 +1108,14 @@ effort table.
 > layer. (4) The decoder of the merged code. (5) Bridges, excluded by the paper, are `<b>` qubits here. (6) The
 > decode between teleport and fix-ups, absent from 3 tau_s, is `<t_r>`. (7) The classical frame after each
 > window, `<f>` record reads, is not in the paper.
-> All statements about the paper's ancilla size are subject to the unread references `zhang2025time` and
-> `gu2026qgpuparallellogicquantum`.
+> (Revision 3.) The six references that were unread on 2026-10-06 have been read. The "1-2x" figure attributed
+> to `zhang2025time` at CX:753 is not in that paper; it matches H:743-747. `gu2026qgpuparallellogicquantum`
+> gives gamma = 1 for restricted same-type patterns on codes of rate at most 1/d. No reference read gives
+> 2d/3 rounds for a parallel layer or a one-step ZX layer at ancilla O(n).
+
+**Revision 3.** The filled statement, with the phase 0 numbers and their labels, is `phase0/GATE.md` section 4.
+It adds two items to (c): the m = 1 skeleton of every two-body window has distance 1, and on the declared
+basis no rows within weight 64 are known for 4 of 25 sampled parts.
 
 Findings so far (all MODEL inputs).
 
@@ -899,7 +1129,8 @@ Findings so far (all MODEL inputs).
    thickening, with bridges of degree up to about 43.
 5. L's distance rule (i) has five premises; three fail on large or mixed LP24 sets. Rules (ii) and (iii) need a
    type-2 count of zero; the Z sets with t = 8 to 256 have at least 174.
-6. Six cited papers are missing from `Library/`; two of them carry the size claims.
+6. Six cited papers were missing from `Library/` in revision 2. Revision 3: all six are read; the citation for
+   the size claim (CX:753) does not contain it. Four further cited papers on single-shot surgery are unread.
 
 ## 7. Tests and experiments
 
@@ -917,6 +1148,10 @@ Findings so far (all MODEL inputs).
 | all | T8 | the 23 mutants of section 4 |
 | LP24 | T9 | one two-body ZZ window: data block, ports and bridges; t = 2, 8, then 64; A-S*, certificate, listing, both VMs on a finite machine. One at a time, with a memory estimate first and at least 30 GB free. |
 | corpus | T10 | pass off: GE2021, Gidney2025 and CainXu listings byte identical, each by its own compile |
+
+**Revision 3 (V1).** T2 also asserts the frame row of the product (`by X[0.0]X[1.0] 0.a[0]` for Z[0]Z[1] in one
+block). A two-window test on one block is added to T2 and T7 (the reference accumulates). T3 asserts the full
+selector of the bridge row.
 
 ### 7.2 Phase 0: experiments and studies (small Python and reading; no build)
 
@@ -939,6 +1174,30 @@ Phase 0 is a gate. The plan continues only if all of the following hold; otherwi
 - V0 has an answer and D4 is decided;
 - the frame rule of section 2.4 passes T2 and T3 by hand on the toy code.
 
+**Revision 3: result of the gate.** Every item produced a report in `phase0/`; none failed to produce a result.
+
+| Criterion | Verdict |
+|---|---|
+| bridge degree and new-check weight at t = 64 under 64 | NOT DECIDED |
+| part text and helpers under the text cap | FAIL for O2 and O5; O3 not available; O1 holds |
+| A-S4 on a real two-body window within 1 GB | PASS |
+| V0 has an answer and D4 is decided | answered; D4 open (the approval took it at "decide after V0") |
+| the frame rule passes T2 and T3 | FAIL as written; passes with the corrected rule of section 2.4 |
+
+By the rule above the plan returns to the owner. Evidence and the recommendation are in `phase0/GATE.md`.
+
+Proposed phase 0b (small Python only), before any LP24 commitment in phases 3 and 5:
+
+| Item | Decides |
+|---|---|
+| Y1 | rows of weight 3 or more for the parts where single-qubit rows fail; form F with its frame rows and the spreading of port sites |
+| Y2 | same-type window sizes, unwanted classes, weights and part count in a delta_ij basis |
+| Y3 | a way under the text cap: fewer distinct parts, shorter `by` text, helpers that list only changed rows |
+| Y4 | the thickened system m = d on a real step: sizes, cycle checks, and the sampler as a refuter |
+
+One check needs a compiler run and moves to the start of phase 2: a mid-scale mixed-letter part through P2
+with `colour-rounds` and `layered-rounds`.
+
 ## 8. Staging, effort, risks
 
 ### 8.1 Staging
@@ -956,6 +1215,10 @@ The Lean phase comes after the first LP24 window passes the OCaml checkers. If t
 change, the shared build is then paid once, not twice. The `.qec` construct is first-class from phase 1 in the
 canonical compiler; the Lean mirror follows in phase 4. If the owner wants the Lean syntax first, phases 2 and 4
 swap at the cost of a possible second build (decision D11).
+
+**Revision 3.** Proposed scope until the owner decides on phase 0b: phase 1 with the corrected frame rule,
+literal indices (O1) and tiers T1 to T6; no Lean edit in phase 1; phase 2 uses form B'. Phases 3 and 5 wait for
+phase 0b. S2 and S1 phase 2 stay first.
 
 ### 8.2 Effort (working days; ranges)
 
@@ -976,6 +1239,11 @@ W2 and symbolic indices are the least certain part. Waiting for the staged-compi
 is not counted. For comparison, S1 phase 2 (one new operation) is estimated at 7 to 10 days. S2 and S1 phase 2
 come first for the program total.
 
+**Revision 3.** Not re-estimated. Known additions: phase 0b; a checker for the corrected frame rule; the L1
+extension and the bridge helper; form F in the generator; in phase 4 a `requires` arm in the Lean reader and
+new cases in the pass soundness proofs (`LayoutSound.lean`, `AllocationSound.lean`), which the 8 to 14 days do
+not cover. `Syntax.lean` has 1,509 dependents, 633 in the default target and none in the paper targets.
+
 ### 8.3 Risks
 
 1. **Distance.** The feature may only ever print `distance=unclaimed` at the sizes the paper assumes. Then A1
@@ -989,6 +1257,16 @@ come first for the program total.
 8. **Space is dominated by unpacked logical ancillas**; the qubit comparison stays meaningless until packing.
 9. **Memory**: T9 and the replays must be sized before they run.
 10. One bare check qubit per row at weight up to 11 plus bridge sites; hook errors are outside the model.
+
+Revision 3 adds:
+
+11. **No program figure.** With 1,228 distinct data parts at t = 64 no index option fits a cap near the stage
+    size. The feature may end with single LP24 instances only.
+12. **No bounded rows for some windows.** 4 of 25 sampled parts have no known rows within weight 64.
+13. **The skeleton is not fault tolerant.** The affordable artifact (m = 1) has distance 1; the one with a
+    cited distance costs m = d layers.
+14. **Round depth.** The runtime gain at t = 8 depends on a parallel merged round that no compiler pass emits
+    yet.
 
 ## 9. Open questions and decisions for the owner
 
@@ -1004,6 +1282,19 @@ come first for the program total.
 | Q6 | Does a valid gate order exist for a round with bridges, and how long is the round? | V1, then the compiled helper |
 | Q7 | How many distinct data parts does the adder need? | X1, X3 |
 | Q8 | What do `zhang2025time` and `gu2026qgpu...` actually give? | D14 |
+
+Answers after phase 0 (revision 3).
+
+| # | Answer |
+|---|---|
+| Q1 | Real steps at t = 64 bind 3 to 6 data blocks: 54,096 to 106,342 ancilla qubits at m = 1; unwanted classes are normal; about 1,100 to 1,480 `by` rows per data part. Weights within 64: not established for all parts. |
+| Q2 | Background mode: a reservation plus the listed merged round; qubits and services double-charged, runtime not. |
+| Q3 | Not as written; a corrected rule passes the toy tests. |
+| Q4 | Only rule (i), m >= d. Rules (ii) and (iii) give nothing on windows with bridges. |
+| Q5 | Not on the declared basis by one-sided cleaning; yes in a delta_ij basis, which is a new logical basis. |
+| Q6 | A valid order exists. The compiled round length is not established. |
+| Q7 | 1,228 at t = 64, 7,988 at t = 8, 189 at t = max (as written). |
+| Q8 | Neither supports gamma = 1-3 or 2d/3 rounds for a parallel layer on a high-rate block. |
 
 ### 9.2 Decisions
 
@@ -1025,6 +1316,26 @@ come first for the program total.
 | D14 | Download the six missing papers? `zhang2025time` and `gu2026qgpuparallellogicquantum` first. | yes for those two |
 | D15 | t = 1 windows off by default, so that GE2021 and Gidney2025 merges do not change when the option is on? | yes |
 | D16 | Phase 0 as a gate with the criteria of section 7.2, and the priority of this feature against S2 and S1 phase 2 (60 to 100 days against 7 to 10)? | gate; S2 and S1 phase 2 first |
+
+### 9.3 Status after phase 0 and new decisions (revision 3)
+
+D1 to D16 were approved at the recommended options on 2026-10-06. Phase 0 reopens or amends D1, D3, D4, D7, D9
+and D10 and adds new ones. D2, D6, D8, D12, D13 and D15 are unchanged. D14 is done for six papers.
+
+| # | Decision | Recommendation |
+|---|---|---|
+| N1 (D4) | Blocks inside a window: option A (keep the reservation, no VM change) or B (lift it: a VM and `.sysprog` or spec change)? | A, with three conditions: the kept reservation is its own report row and window figures are upper bounds; the compiler covers bound blocks in explicit mode; B is reopened only if the reservation decides a schedule on the finite machine |
+| N2 (D1, D3) | Amend the grammar and the frame rule as in section 2.4, revision 3? | approve |
+| N3 (D7) | The approved "m = 1 main" artifact has distance 1. What may it be called? | a labelled skeleton, not fault tolerant; the m = d folder is quoted beside every m = 1 figure; rules (ii) and (iii) are dropped for program windows |
+| N4 | Weight bound, and what happens above it? | keep 64; refuse the window (it stays serial); phase 0b item Y1 before phase 3 |
+| N5 (D10) | Text cap and index option? | cap of the order of the present stage (347 MB for parts and helpers of one program); O1 through phase 3; a program option only after phase 0b |
+| N6 | A delta_ij logical basis for LP24? | study in phase 0b (Y2); no adoption now |
+| N7 (D9) | Drop the basis-change pass on the teleport target and use letter-split windows? | yes |
+| N8 (D5) | Who sets the fields of a finite CainXu machine file, and from what source? | the owner; start with the existing linear decode fields; no VM change |
+| N9 | Lowering form B', with the L1 and helper-shape extension? | approve for the staged-compiler lane; read the route-rule prototype first |
+| N10 (D11) | Phase 1 with no Lean edit; phase 4 re-estimated with a `requires` arm first? | yes |
+| N11 (D16) | A port-side fan ladder with no window, before this feature? First window target t = 64? | yes to both; after S2 and S1 phase 2 |
+| N12 (D14) | Download the four single-shot-surgery papers; rewrite A1 of the report with `phase0/GATE.md` section 4? | yes to both |
 
 ## 10. Review log
 
@@ -1091,3 +1402,9 @@ D:n is line n of the version reviewed (2026-10-06 10:33). QC = `notes/REVIEW_qec
 Findings that this revision could not close and moved to section 9: CF 3 (Q2, D4), AH 1's machine parameters
 (D5), the upper end of the round time (Q6), the real window sizes (Q1), the applicability of any distance rule
 (Q4), and the unread references (Q8). The frame rule (Q3) is new work in this revision and is itself unreviewed.
+
+Revision 3 (2026-10-06, after phase 0). Of the findings moved to section 9 by revision 2: CF 3 is answered
+(V0; decision N1 remains), the round time has a model and no compiled value (V1, X6), the real window sizes are
+computed (X1), no distance rule below m >= d applies to a program window (X2), the references are read (REF),
+and the frame rule is corrected (V1) and still has no checker. AH 1's machine parameters (D5) are open. The
+change log of revision 3 is the section "Revision 3 (after phase 0)" after the owner summary.

@@ -1,0 +1,6397 @@
+{
+ "lean": {
+  "Syntax": {
+   "seed": "FormalRV/QParamQEC/Syntax.lean",
+   "seed_lines": 319,
+   "transitive_lines": 240205,
+   "per_target": {
+    "FormalRV (default)": 633,
+    "All": 1083,
+    "AuditShared": 0,
+    "CainXu2026": 0,
+    "Examples": 987,
+    "Gidney2025": 0,
+    "GidneyEkera2021": 0,
+    "Vanilla": 0
+   },
+   "direct_count": 97,
+   "transitive_count": 1509
+  },
+  "ArtifactRead": {
+   "seed": "FormalRV/Compile/Artifact/ArtifactRead.lean",
+   "seed_lines": 1091,
+   "transitive_lines": 28381,
+   "per_target": {
+    "FormalRV (default)": 20,
+    "All": 85,
+    "AuditShared": 0,
+    "CainXu2026": 0,
+    "Examples": 73,
+    "Gidney2025": 0,
+    "GidneyEkera2021": 0,
+    "Vanilla": 0
+   },
+   "direct_count": 34,
+   "transitive_count": 154
+  },
+  "ArtifactSurface": {
+   "seed": "FormalRV/Compile/Artifact/ArtifactSurface.lean",
+   "seed_lines": 429,
+   "transitive_lines": 88405,
+   "per_target": {
+    "FormalRV (default)": 234,
+    "All": 528,
+    "AuditShared": 0,
+    "CainXu2026": 0,
+    "Examples": 510,
+    "Gidney2025": 0,
+    "GidneyEkera2021": 0,
+    "Vanilla": 0
+   },
+   "direct_count": 19,
+   "transitive_count": 644
+  },
+  "File (older dialect)": {
+   "seed": "FormalRV/QParamQEC/File.lean",
+   "seed_lines": 3536,
+   "transitive_lines": 102740,
+   "per_target": {
+    "FormalRV (default)": 214,
+    "All": 410,
+    "AuditShared": 0,
+    "CainXu2026": 0,
+    "Examples": 345,
+    "Gidney2025": 0,
+    "GidneyEkera2021": 0,
+    "Vanilla": 0
+   },
+   "direct_count": 10,
+   "transitive_count": 422
+  }
+ },
+ "lean_direct_readers": {
+  "ArtifactRead": [
+   "FormalRV/Compile/Artifact/ArtifactReflection.lean",
+   "FormalRV/Compile/Artifact/ArtifactSourceText.lean",
+   "FormalRV/Compile/FileCertificate/ArtifactFileQuantum.lean",
+   "FormalRV/Compile/FileCertificate/ArtifactTraversal.lean",
+   "FormalRV/Compile/FileCertificate/DecodedArtifact.lean",
+   "FormalRV/Compile/FileCertificate/DecodedPreparation.lean",
+   "FormalRV/Compile/Lowering/Resources/TableMaxReadControls.lean",
+   "FormalRV/Compile/NativePlan/NativePlanArtifact.lean",
+   "FormalRV/Examples/CallRecords/Audit.lean",
+   "FormalRV/Examples/CodePhases/ReaderPrinter.lean",
+   "FormalRV/Examples/CompilerExport/ArtifactControlRead.lean",
+   "FormalRV/Examples/CompilerExport/ArtifactGuardedRead.lean",
+   "FormalRV/Examples/CompilerExport/ArtifactParsedFixtures.lean",
+   "FormalRV/Examples/CompilerExport/ConditionalIndices.lean",
+   "FormalRV/Examples/CompilerExport/DescendingRecordRead.lean",
+   "FormalRV/Examples/CompilerExport/GeneralCodeControls.lean",
+   "FormalRV/Examples/CompilerExport/PassesCallValidation.lean",
+   "FormalRV/Examples/CompilerExport/PassesGeneralCode.lean",
+   "FormalRV/Examples/CompilerExport/PassesLayoutValidation.lean",
+   "FormalRV/Examples/CompilerExport/PowerAssociativity.lean",
+   "FormalRV/Examples/CompilerExport/RecursiveReturnChecks.lean",
+   "FormalRV/Examples/CompilerExport/SurfaceCodeReceipt.lean",
+   "FormalRV/Examples/DirectFrames/five_y.lean",
+   "FormalRV/Examples/DirectFrames/negative_x.lean",
+   "FormalRV/Examples/DirectFrames/steane_x.lean",
+   "FormalRV/Examples/DirectFrames/steane_y.lean",
+   "FormalRV/Examples/GlobalCapacity/ReaderAliases.lean",
+   "FormalRV/Examples/GuardReservation/Audit.lean",
+   "FormalRV/Examples/ScheduledExtraction/QecInputs.lean",
+   "FormalRV/Examples/SignedExtraction/five.lean",
+   "FormalRV/Examples/SignedExtraction/five_negative.lean",
+   "FormalRV/Examples/SignedExtraction/five_transfer.lean",
+   "FormalRV/Examples/SignedExtraction/yy.lean",
+   "FormalRV/Examples/SignedExtraction/yy_negative.lean"
+  ],
+  "ArtifactSurface": [
+   "FormalRV/Compile/Admission/QecDataCapacity.lean",
+   "FormalRV/Compile/Admission/SelfCallMultiplicity.lean",
+   "FormalRV/Compile/Artifact/ArtifactIndexChars.lean",
+   "FormalRV/Compile/Artifact/ArtifactIndexParse.lean",
+   "FormalRV/Compile/Artifact/ArtifactLines.lean",
+   "FormalRV/Compile/Lowering/Loops/LoopPortBarriers.lean",
+   "FormalRV/Compile/Lowering/Loops/LoopPortReturn.lean",
+   "FormalRV/Compile/Lowering/Loops/LoopReservation.lean",
+   "FormalRV/Compile/Lowering/Records/CallSubstitution.lean",
+   "FormalRV/Compile/Lowering/Records/SymbolicRecordLookup.lean",
+   "FormalRV/Compile/Lowering/Resources/BoundNormalization.lean",
+   "FormalRV/Compile/System/Protocol/AllocationExtent.lean",
+   "FormalRV/Examples/CompiledTextGuards/Source.lean",
+   "FormalRV/Examples/CompilerExport/CorpusParametricSurface.lean",
+   "FormalRV/Examples/CompilerExport/GeneralCodeControls.lean",
+   "FormalRV/Examples/CompilerExport/ParametricRotationControls.lean",
+   "FormalRV/Examples/EncoderPhase/Resources.lean",
+   "FormalRV/Examples/ExtractionTargets/ancilla1000.lean",
+   "FormalRV/Examples/ExtractionTargets/ancilla2000.lean"
+  ],
+  "File (older dialect)": [
+   "FormalRV/QParamQEC/AncBand.lean",
+   "FormalRV/QParamQEC/FilePins.lean",
+   "FormalRV/QParamQEC/OfGExpr.lean",
+   "FormalRV/QParamQEC/Render.lean",
+   "FormalRV/QParamQEC/TableMaxFileControls.lean",
+   "scripts/probes/ProbeBatchDisjoint.lean",
+   "scripts/probes/ProbeGadgetRegisterArgs.lean",
+   "scripts/probes/ProbeQecRoundTrip.lean",
+   "scripts/probes/ProbeRegistryK.lean",
+   "scripts/probes/ProbeResourceControl.lean"
+  ]
+ },
+ "lean_syntax_match_sites": [
+  {
+   "path": "FormalRV/Compile/Admission/QecOperandFamilies.lean",
+   "lines": 145,
+   "owner": "-",
+   "stmt_ctors": 8,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": []
+  },
+  {
+   "path": "FormalRV/Compile/Admission/QecScalarScope.lean",
+   "lines": 171,
+   "owner": "-",
+   "stmt_ctors": 8,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "FormalRV (default)",
+    "Examples"
+   ]
+  },
+  {
+   "path": "FormalRV/Compile/Artifact/ArtifactMetadata.lean",
+   "lines": 199,
+   "owner": "-",
+   "stmt_ctors": 8,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "FormalRV (default)"
+   ]
+  },
+  {
+   "path": "FormalRV/Compile/Artifact/ArtifactRead.lean",
+   "lines": 1091,
+   "owner": "-",
+   "stmt_ctors": 6,
+   "positional_file": 1,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "FormalRV (default)",
+    "Examples"
+   ]
+  },
+  {
+   "path": "FormalRV/Compile/Artifact/ArtifactSurface.lean",
+   "lines": 429,
+   "owner": "-",
+   "stmt_ctors": 8,
+   "positional_file": 0,
+   "reader_calls": 3,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "FormalRV (default)",
+    "Examples"
+   ]
+  },
+  {
+   "path": "FormalRV/Compile/Execution/TargetExecution.lean",
+   "lines": 220,
+   "owner": "-",
+   "stmt_ctors": 2,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "FormalRV (default)",
+    "Examples"
+   ]
+  },
+  {
+   "path": "FormalRV/Compile/Lowering/Calls/CallAtomicCorrespondence.lean",
+   "lines": 101,
+   "owner": "-",
+   "stmt_ctors": 1,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "Examples"
+   ]
+  },
+  {
+   "path": "FormalRV/Compile/Lowering/Resources/ProgramRelocation.lean",
+   "lines": 144,
+   "owner": "-",
+   "stmt_ctors": 8,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "FormalRV (default)",
+    "Examples"
+   ]
+  },
+  {
+   "path": "FormalRV/Compile/Lowering/Scoped/RecursiveRecordConditional.lean",
+   "lines": 138,
+   "owner": "-",
+   "stmt_ctors": 1,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "Examples"
+   ]
+  },
+  {
+   "path": "FormalRV/Compile/Lowering/Scoped/ScopedConditional.lean",
+   "lines": 118,
+   "owner": "-",
+   "stmt_ctors": 1,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "FormalRV (default)",
+    "Examples"
+   ]
+  },
+  {
+   "path": "FormalRV/Compile/Lowering/Scoped/ScopedFamilyConditional.lean",
+   "lines": 99,
+   "owner": "-",
+   "stmt_ctors": 1,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "FormalRV (default)",
+    "Examples"
+   ]
+  },
+  {
+   "path": "FormalRV/Compile/Lowering/Walk/LocalLowering.lean",
+   "lines": 190,
+   "owner": "-",
+   "stmt_ctors": 2,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "FormalRV (default)",
+    "Examples"
+   ]
+  },
+  {
+   "path": "FormalRV/Compile/NativePlan/NativePlanCoverage.lean",
+   "lines": 234,
+   "owner": "-",
+   "stmt_ctors": 8,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "FormalRV (default)",
+    "Examples"
+   ]
+  },
+  {
+   "path": "FormalRV/Compile/NativePlan/NativePlanOperands.lean",
+   "lines": 248,
+   "owner": "-",
+   "stmt_ctors": 1,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "FormalRV (default)",
+    "Examples"
+   ]
+  },
+  {
+   "path": "FormalRV/Compile/NativePlan/NativePlanRecords.lean",
+   "lines": 242,
+   "owner": "-",
+   "stmt_ctors": 1,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "FormalRV (default)",
+    "Examples"
+   ]
+  },
+  {
+   "path": "FormalRV/Compile/NativePlan/NativeResourceComposition.lean",
+   "lines": 163,
+   "owner": "-",
+   "stmt_ctors": 1,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "FormalRV (default)",
+    "Examples"
+   ]
+  },
+  {
+   "path": "FormalRV/Compile/NativePlan/NativeResourceConstruction.lean",
+   "lines": 269,
+   "owner": "-",
+   "stmt_ctors": 1,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "Examples"
+   ]
+  },
+  {
+   "path": "FormalRV/Compile/NativePlan/NativeResourceRegions.lean",
+   "lines": 429,
+   "owner": "-",
+   "stmt_ctors": 1,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "FormalRV (default)"
+   ]
+  },
+  {
+   "path": "FormalRV/Compile/Passes/Allocated.lean",
+   "lines": 271,
+   "owner": "-",
+   "stmt_ctors": 2,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "FormalRV (default)"
+   ]
+  },
+  {
+   "path": "FormalRV/Compile/Passes/AllocatedM.lean",
+   "lines": 177,
+   "owner": "-",
+   "stmt_ctors": 2,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "FormalRV (default)"
+   ]
+  },
+  {
+   "path": "FormalRV/Compile/Passes/Allocation.lean",
+   "lines": 188,
+   "owner": "-",
+   "stmt_ctors": 6,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "FormalRV (default)",
+    "Examples"
+   ]
+  },
+  {
+   "path": "FormalRV/Compile/Passes/AllocationSound.lean",
+   "lines": 2108,
+   "owner": "-",
+   "stmt_ctors": 5,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "FormalRV (default)",
+    "Examples"
+   ]
+  },
+  {
+   "path": "FormalRV/Compile/Passes/AllocationSoundM.lean",
+   "lines": 1478,
+   "owner": "-",
+   "stmt_ctors": 3,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "FormalRV (default)"
+   ]
+  },
+  {
+   "path": "FormalRV/Compile/Passes/CallScope.lean",
+   "lines": 875,
+   "owner": "-",
+   "stmt_ctors": 1,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "FormalRV (default)",
+    "Examples"
+   ]
+  },
+  {
+   "path": "FormalRV/Compile/Passes/CczChain.lean",
+   "lines": 710,
+   "owner": "-",
+   "stmt_ctors": 1,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "FormalRV (default)",
+    "Examples"
+   ]
+  },
+  {
+   "path": "FormalRV/Compile/Passes/CczChainM.lean",
+   "lines": 624,
+   "owner": "-",
+   "stmt_ctors": 1,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "FormalRV (default)"
+   ]
+  },
+  {
+   "path": "FormalRV/Compile/Passes/CczSource.lean",
+   "lines": 1038,
+   "owner": "-",
+   "stmt_ctors": 1,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "FormalRV (default)",
+    "Examples"
+   ]
+  },
+  {
+   "path": "FormalRV/Compile/Passes/CczTarget.lean",
+   "lines": 1005,
+   "owner": "-",
+   "stmt_ctors": 2,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "FormalRV (default)",
+    "Examples"
+   ]
+  },
+  {
+   "path": "FormalRV/Compile/Passes/CczTargetM.lean",
+   "lines": 590,
+   "owner": "-",
+   "stmt_ctors": 2,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "FormalRV (default)"
+   ]
+  },
+  {
+   "path": "FormalRV/Compile/Passes/Certify.lean",
+   "lines": 442,
+   "owner": "-",
+   "stmt_ctors": 8,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "FormalRV (default)",
+    "Examples"
+   ]
+  },
+  {
+   "path": "FormalRV/Compile/Passes/CertifyDistinct.lean",
+   "lines": 267,
+   "owner": "-",
+   "stmt_ctors": 8,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "FormalRV (default)"
+   ]
+  },
+  {
+   "path": "FormalRV/Compile/Passes/CertifyM.lean",
+   "lines": 474,
+   "owner": "-",
+   "stmt_ctors": 1,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "FormalRV (default)"
+   ]
+  },
+  {
+   "path": "FormalRV/Compile/Passes/FusePass.lean",
+   "lines": 410,
+   "owner": "-",
+   "stmt_ctors": 1,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "FormalRV (default)",
+    "Examples"
+   ]
+  },
+  {
+   "path": "FormalRV/Compile/Passes/KernelEq.lean",
+   "lines": 258,
+   "owner": "-",
+   "stmt_ctors": 8,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "FormalRV (default)",
+    "Examples"
+   ]
+  },
+  {
+   "path": "FormalRV/Compile/Passes/LayoutBridge.lean",
+   "lines": 728,
+   "owner": "-",
+   "stmt_ctors": 1,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "FormalRV (default)"
+   ]
+  },
+  {
+   "path": "FormalRV/Compile/Passes/LayoutConv.lean",
+   "lines": 500,
+   "owner": "-",
+   "stmt_ctors": 6,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "FormalRV (default)",
+    "Examples"
+   ]
+  },
+  {
+   "path": "FormalRV/Compile/Passes/LayoutDerive.lean",
+   "lines": 1185,
+   "owner": "-",
+   "stmt_ctors": 2,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "FormalRV (default)",
+    "Examples"
+   ]
+  },
+  {
+   "path": "FormalRV/Compile/Passes/LayoutDeriveM.lean",
+   "lines": 802,
+   "owner": "-",
+   "stmt_ctors": 2,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "FormalRV (default)"
+   ]
+  },
+  {
+   "path": "FormalRV/Compile/Passes/LayoutKernels.lean",
+   "lines": 336,
+   "owner": "-",
+   "stmt_ctors": 2,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "FormalRV (default)",
+    "Examples"
+   ]
+  },
+  {
+   "path": "FormalRV/Compile/Passes/LayoutRules.lean",
+   "lines": 1406,
+   "owner": "-",
+   "stmt_ctors": 4,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "FormalRV (default)",
+    "Examples"
+   ]
+  },
+  {
+   "path": "FormalRV/Compile/Passes/LayoutRulesM.lean",
+   "lines": 776,
+   "owner": "-",
+   "stmt_ctors": 3,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "FormalRV (default)"
+   ]
+  },
+  {
+   "path": "FormalRV/Compile/Passes/LayoutSim.lean",
+   "lines": 3071,
+   "owner": "-",
+   "stmt_ctors": 1,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "FormalRV (default)",
+    "Examples"
+   ]
+  },
+  {
+   "path": "FormalRV/Compile/Passes/LayoutSimM.lean",
+   "lines": 976,
+   "owner": "-",
+   "stmt_ctors": 1,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "FormalRV (default)"
+   ]
+  },
+  {
+   "path": "FormalRV/Compile/Passes/LayoutSound.lean",
+   "lines": 4225,
+   "owner": "-",
+   "stmt_ctors": 5,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "FormalRV (default)",
+    "Examples"
+   ]
+  },
+  {
+   "path": "FormalRV/Compile/Passes/LayoutSoundFusedM.lean",
+   "lines": 696,
+   "owner": "-",
+   "stmt_ctors": 2,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "FormalRV (default)"
+   ]
+  },
+  {
+   "path": "FormalRV/Compile/Passes/LayoutSoundHadM.lean",
+   "lines": 649,
+   "owner": "-",
+   "stmt_ctors": 2,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "FormalRV (default)"
+   ]
+  },
+  {
+   "path": "FormalRV/Compile/Passes/LayoutSoundM.lean",
+   "lines": 1713,
+   "owner": "-",
+   "stmt_ctors": 2,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "FormalRV (default)"
+   ]
+  },
+  {
+   "path": "FormalRV/Compile/Passes/LayoutSplit.lean",
+   "lines": 1221,
+   "owner": "-",
+   "stmt_ctors": 2,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "FormalRV (default)"
+   ]
+  },
+  {
+   "path": "FormalRV/Compile/Passes/LayoutSplitM.lean",
+   "lines": 1014,
+   "owner": "-",
+   "stmt_ctors": 2,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "FormalRV (default)"
+   ]
+  },
+  {
+   "path": "FormalRV/Compile/Passes/QecSemantics.lean",
+   "lines": 414,
+   "owner": "-",
+   "stmt_ctors": 6,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "FormalRV (default)",
+    "Examples"
+   ]
+  },
+  {
+   "path": "FormalRV/Compile/Passes/Resolved.lean",
+   "lines": 629,
+   "owner": "-",
+   "stmt_ctors": 1,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "FormalRV (default)"
+   ]
+  },
+  {
+   "path": "FormalRV/Compile/Passes/ResolvedM.lean",
+   "lines": 284,
+   "owner": "-",
+   "stmt_ctors": 1,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "FormalRV (default)"
+   ]
+  },
+  {
+   "path": "FormalRV/Compile/Passes/Select.lean",
+   "lines": 464,
+   "owner": "-",
+   "stmt_ctors": 1,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "FormalRV (default)",
+    "Examples"
+   ]
+  },
+  {
+   "path": "FormalRV/Compile/Passes/SelectLayout.lean",
+   "lines": 1595,
+   "owner": "-",
+   "stmt_ctors": 1,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "FormalRV (default)"
+   ]
+  },
+  {
+   "path": "FormalRV/Compile/Passes/SelectLayoutBridge.lean",
+   "lines": 295,
+   "owner": "-",
+   "stmt_ctors": 1,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "FormalRV (default)"
+   ]
+  },
+  {
+   "path": "FormalRV/Compile/Passes/SelectSound.lean",
+   "lines": 514,
+   "owner": "-",
+   "stmt_ctors": 1,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "FormalRV (default)",
+    "Examples"
+   ]
+  },
+  {
+   "path": "FormalRV/Compile/Passes/SingleFamilyFull.lean",
+   "lines": 304,
+   "owner": "-",
+   "stmt_ctors": 1,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "FormalRV (default)"
+   ]
+  },
+  {
+   "path": "FormalRV/Compile/Passes/SurgeryTemplate.lean",
+   "lines": 455,
+   "owner": "-",
+   "stmt_ctors": 2,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "FormalRV (default)",
+    "Examples"
+   ]
+  },
+  {
+   "path": "FormalRV/Compile/Passes/ToffoliSource.lean",
+   "lines": 665,
+   "owner": "-",
+   "stmt_ctors": 1,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "FormalRV (default)",
+    "Examples"
+   ]
+  },
+  {
+   "path": "FormalRV/Compile/Passes/Validate.lean",
+   "lines": 966,
+   "owner": "-",
+   "stmt_ctors": 3,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "FormalRV (default)",
+    "Examples"
+   ]
+  },
+  {
+   "path": "FormalRV/Compile/SyntaxComparison/PrimitiveSyntaxComparison.lean",
+   "lines": 91,
+   "owner": "-",
+   "stmt_ctors": 1,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "FormalRV (default)",
+    "Examples"
+   ]
+  },
+  {
+   "path": "FormalRV/Compile/System/Physical/QecFrameControl.lean",
+   "lines": 68,
+   "owner": "-",
+   "stmt_ctors": 1,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": []
+  },
+  {
+   "path": "FormalRV/Compile/System/Physical/QecReadoutControl.lean",
+   "lines": 47,
+   "owner": "-",
+   "stmt_ctors": 1,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": []
+  },
+  {
+   "path": "FormalRV/Compile/System/Physical/SystemPrepPlus.lean",
+   "lines": 166,
+   "owner": "-",
+   "stmt_ctors": 1,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": []
+  },
+  {
+   "path": "FormalRV/Compile/Target/TargetComposition.lean",
+   "lines": 92,
+   "owner": "-",
+   "stmt_ctors": 1,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "FormalRV (default)",
+    "Examples"
+   ]
+  },
+  {
+   "path": "FormalRV/Compile/Target/TargetDerivationProducer.lean",
+   "lines": 115,
+   "owner": "-",
+   "stmt_ctors": 1,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "FormalRV (default)",
+    "Examples"
+   ]
+  },
+  {
+   "path": "FormalRV/Compile/Validation/TranslationValidation.lean",
+   "lines": 246,
+   "owner": "-",
+   "stmt_ctors": 2,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "FormalRV (default)",
+    "Examples"
+   ]
+  },
+  {
+   "path": "FormalRV/Compile/Validation/ValidatedAdaptive.lean",
+   "lines": 200,
+   "owner": "-",
+   "stmt_ctors": 1,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "FormalRV (default)",
+    "Examples"
+   ]
+  },
+  {
+   "path": "FormalRV/Compile/Validation/ValidationTraversal.lean",
+   "lines": 505,
+   "owner": "-",
+   "stmt_ctors": 2,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "FormalRV (default)",
+    "Examples"
+   ]
+  },
+  {
+   "path": "FormalRV/Examples/AllocationExtents/Resources.lean",
+   "lines": 94,
+   "owner": "-",
+   "stmt_ctors": 1,
+   "positional_file": 0,
+   "reader_calls": 2,
+   "qec_paths": [
+    "FormalRV/Examples/AllocationExtents/oversized_legacy.qec",
+    "FormalRV/Examples/AllocationExtents/parallel.qec"
+   ],
+   "loads_text": true,
+   "targets": []
+  },
+  {
+   "path": "FormalRV/Examples/AllocationExtents/Source.lean",
+   "lines": 237,
+   "owner": "-",
+   "stmt_ctors": 1,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": []
+  },
+  {
+   "path": "FormalRV/Examples/CallRecords/Generated.lean",
+   "lines": 11,
+   "owner": "-",
+   "stmt_ctors": 3,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "Examples"
+   ]
+  },
+  {
+   "path": "FormalRV/Examples/CallSummaries/Compact.lean",
+   "lines": 1698,
+   "owner": "-",
+   "stmt_ctors": 3,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "Examples"
+   ]
+  },
+  {
+   "path": "FormalRV/Examples/CompiledTextGuards/Quantum.lean",
+   "lines": 246,
+   "owner": "-",
+   "stmt_ctors": 1,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": []
+  },
+  {
+   "path": "FormalRV/Examples/CompiledTextGuards/Source.lean",
+   "lines": 57,
+   "owner": "-",
+   "stmt_ctors": 2,
+   "positional_file": 0,
+   "reader_calls": 1,
+   "qec_paths": [
+    "FormalRV/Examples/CompiledTextGuards/tiny.qec"
+   ],
+   "loads_text": true,
+   "targets": []
+  },
+  {
+   "path": "FormalRV/Examples/CompiledTextGuards/WholeQuantum.lean",
+   "lines": 165,
+   "owner": "-",
+   "stmt_ctors": 1,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": []
+  },
+  {
+   "path": "FormalRV/Examples/CompilerExport/AffineLoopRecords.lean",
+   "lines": 153,
+   "owner": "-",
+   "stmt_ctors": 1,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "Examples"
+   ]
+  },
+  {
+   "path": "FormalRV/Examples/CompilerExport/AffineLoopRecordsFixture.lean",
+   "lines": 21,
+   "owner": "-",
+   "stmt_ctors": 3,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "Examples"
+   ]
+  },
+  {
+   "path": "FormalRV/Examples/CompilerExport/AllFixtures.lean",
+   "lines": 4938,
+   "owner": "-",
+   "stmt_ctors": 4,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "Examples"
+   ]
+  },
+  {
+   "path": "FormalRV/Examples/CompilerExport/AllocationBoundsPlanFixture.lean",
+   "lines": 141,
+   "owner": "-",
+   "stmt_ctors": 2,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "Examples"
+   ]
+  },
+  {
+   "path": "FormalRV/Examples/CompilerExport/ArtifactFixtures.lean",
+   "lines": 148,
+   "owner": "-",
+   "stmt_ctors": 4,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "Examples"
+   ]
+  },
+  {
+   "path": "FormalRV/Examples/CompilerExport/ArtifactGuardedRead.lean",
+   "lines": 58,
+   "owner": "-",
+   "stmt_ctors": 1,
+   "positional_file": 0,
+   "reader_calls": 5,
+   "qec_paths": [
+    "compiler/test/fixtures/translation/ArtifactGuardedOverwrite.qec"
+   ],
+   "loads_text": true,
+   "targets": [
+    "Examples"
+   ]
+  },
+  {
+   "path": "FormalRV/Examples/CompilerExport/ArtifactParsedFixtures.lean",
+   "lines": 48,
+   "owner": "-",
+   "stmt_ctors": 4,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "Examples"
+   ]
+  },
+  {
+   "path": "FormalRV/Examples/CompilerExport/BinderCaptureSnapshot.lean",
+   "lines": 21,
+   "owner": "-",
+   "stmt_ctors": 3,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "Examples"
+   ]
+  },
+  {
+   "path": "FormalRV/Examples/CompilerExport/CallBinderCaptureBefore.lean",
+   "lines": 21,
+   "owner": "-",
+   "stmt_ctors": 3,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "Examples"
+   ]
+  },
+  {
+   "path": "FormalRV/Examples/CompilerExport/CallBinderCaptureChecks.lean",
+   "lines": 72,
+   "owner": "-",
+   "stmt_ctors": 1,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [
+    "FormalRV/Examples/CompilerExport/CallBinderCaptureFixture.qec"
+   ],
+   "loads_text": false,
+   "targets": [
+    "Examples"
+   ]
+  },
+  {
+   "path": "FormalRV/Examples/CompilerExport/CallBinderCaptureFixture.lean",
+   "lines": 21,
+   "owner": "-",
+   "stmt_ctors": 3,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "Examples"
+   ]
+  },
+  {
+   "path": "FormalRV/Examples/CompilerExport/CallLoopFixture.lean",
+   "lines": 21,
+   "owner": "-",
+   "stmt_ctors": 3,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "Examples"
+   ]
+  },
+  {
+   "path": "FormalRV/Examples/CompilerExport/CallReturnCorrect.lean",
+   "lines": 127,
+   "owner": "-",
+   "stmt_ctors": 1,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "Examples"
+   ]
+  },
+  {
+   "path": "FormalRV/Examples/CompilerExport/CallReturnFixture.lean",
+   "lines": 21,
+   "owner": "-",
+   "stmt_ctors": 4,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "Examples"
+   ]
+  },
+  {
+   "path": "FormalRV/Examples/CompilerExport/CallReturnQuantum.lean",
+   "lines": 75,
+   "owner": "-",
+   "stmt_ctors": 1,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "Examples"
+   ]
+  },
+  {
+   "path": "FormalRV/Examples/CompilerExport/ChoiceRecordsFixture.lean",
+   "lines": 21,
+   "owner": "-",
+   "stmt_ctors": 4,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "Examples"
+   ]
+  },
+  {
+   "path": "FormalRV/Examples/CompilerExport/ChoiceRecordsQuantum.lean",
+   "lines": 65,
+   "owner": "-",
+   "stmt_ctors": 1,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "Examples"
+   ]
+  },
+  {
+   "path": "FormalRV/Examples/CompilerExport/ConditionalIndices.lean",
+   "lines": 142,
+   "owner": "-",
+   "stmt_ctors": 1,
+   "positional_file": 0,
+   "reader_calls": 4,
+   "qec_paths": [
+    "FormalRV/Examples/CompilerExport/ConditionalIndicesFixture.qec"
+   ],
+   "loads_text": true,
+   "targets": [
+    "Examples"
+   ]
+  },
+  {
+   "path": "FormalRV/Examples/CompilerExport/ConditionalIndicesFixture.lean",
+   "lines": 21,
+   "owner": "-",
+   "stmt_ctors": 2,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "Examples"
+   ]
+  },
+  {
+   "path": "FormalRV/Examples/CompilerExport/ControlNamesFixture.lean",
+   "lines": 21,
+   "owner": "-",
+   "stmt_ctors": 2,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "Examples"
+   ]
+  },
+  {
+   "path": "FormalRV/Examples/CompilerExport/CorpusParametricFixtures.lean",
+   "lines": 53,
+   "owner": "-",
+   "stmt_ctors": 3,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "Examples"
+   ]
+  },
+  {
+   "path": "FormalRV/Examples/CompilerExport/CorpusParametricSurgery.lean",
+   "lines": 99,
+   "owner": "-",
+   "stmt_ctors": 1,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "Examples"
+   ]
+  },
+  {
+   "path": "FormalRV/Examples/CompilerExport/DescendingCallFixture.lean",
+   "lines": 21,
+   "owner": "-",
+   "stmt_ctors": 3,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "Examples"
+   ]
+  },
+  {
+   "path": "FormalRV/Examples/CompilerExport/DescendingNestedFixture.lean",
+   "lines": 21,
+   "owner": "-",
+   "stmt_ctors": 2,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "Examples"
+   ]
+  },
+  {
+   "path": "FormalRV/Examples/CompilerExport/DescendingRecordRead.lean",
+   "lines": 96,
+   "owner": "-",
+   "stmt_ctors": 1,
+   "positional_file": 0,
+   "reader_calls": 3,
+   "qec_paths": [
+    "FormalRV/Examples/CompilerExport/DescendingRecordReadFixture.qec"
+   ],
+   "loads_text": true,
+   "targets": [
+    "Examples"
+   ]
+  },
+  {
+   "path": "FormalRV/Examples/CompilerExport/DescendingRecordReadFixture.lean",
+   "lines": 21,
+   "owner": "-",
+   "stmt_ctors": 3,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "Examples"
+   ]
+  },
+  {
+   "path": "FormalRV/Examples/CompilerExport/DescendingResourcesFixture.lean",
+   "lines": 21,
+   "owner": "-",
+   "stmt_ctors": 3,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "Examples"
+   ]
+  },
+  {
+   "path": "FormalRV/Examples/CompilerExport/DescendingReturnFixture.lean",
+   "lines": 21,
+   "owner": "-",
+   "stmt_ctors": 3,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "Examples"
+   ]
+  },
+  {
+   "path": "FormalRV/Examples/CompilerExport/DuplicateGadgetBefore.lean",
+   "lines": 21,
+   "owner": "-",
+   "stmt_ctors": 2,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "Examples"
+   ]
+  },
+  {
+   "path": "FormalRV/Examples/CompilerExport/EffectLoopFixture.lean",
+   "lines": 21,
+   "owner": "-",
+   "stmt_ctors": 4,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "Examples"
+   ]
+  },
+  {
+   "path": "FormalRV/Examples/CompilerExport/EmbeddedScopeFixture.lean",
+   "lines": 21,
+   "owner": "-",
+   "stmt_ctors": 3,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "Examples"
+   ]
+  },
+  {
+   "path": "FormalRV/Examples/CompilerExport/FramedSurgeryControls.lean",
+   "lines": 131,
+   "owner": "-",
+   "stmt_ctors": 1,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "Examples"
+   ]
+  },
+  {
+   "path": "FormalRV/Examples/CompilerExport/GeneratedBodyFraming.lean",
+   "lines": 85,
+   "owner": "-",
+   "stmt_ctors": 1,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "Examples"
+   ]
+  },
+  {
+   "path": "FormalRV/Examples/CompilerExport/GeneratedRetainedCallLink.lean",
+   "lines": 82,
+   "owner": "-",
+   "stmt_ctors": 1,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "Examples"
+   ]
+  },
+  {
+   "path": "FormalRV/Examples/CompilerExport/GuardCompositionFixtures.lean",
+   "lines": 64,
+   "owner": "-",
+   "stmt_ctors": 3,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "Examples"
+   ]
+  },
+  {
+   "path": "FormalRV/Examples/CompilerExport/GuardNestedChoiceFixture.lean",
+   "lines": 21,
+   "owner": "-",
+   "stmt_ctors": 4,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "Examples"
+   ]
+  },
+  {
+   "path": "FormalRV/Examples/CompilerExport/InjectionAxisFixtures.lean",
+   "lines": 295,
+   "owner": "-",
+   "stmt_ctors": 4,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "Examples"
+   ]
+  },
+  {
+   "path": "FormalRV/Examples/CompilerExport/InjectionSource.lean",
+   "lines": 44,
+   "owner": "-",
+   "stmt_ctors": 4,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": []
+  },
+  {
+   "path": "FormalRV/Examples/CompilerExport/LocalSequenceFixture.lean",
+   "lines": 21,
+   "owner": "-",
+   "stmt_ctors": 4,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "Examples"
+   ]
+  },
+  {
+   "path": "FormalRV/Examples/CompilerExport/LocalSequenceQuantum.lean",
+   "lines": 52,
+   "owner": "-",
+   "stmt_ctors": 2,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "Examples"
+   ]
+  },
+  {
+   "path": "FormalRV/Examples/CompilerExport/LoopCarrySnapshot.lean",
+   "lines": 21,
+   "owner": "-",
+   "stmt_ctors": 3,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "Examples"
+   ]
+  },
+  {
+   "path": "FormalRV/Examples/CompilerExport/LoopChoiceContinuationFixture.lean",
+   "lines": 21,
+   "owner": "-",
+   "stmt_ctors": 3,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "Examples"
+   ]
+  },
+  {
+   "path": "FormalRV/Examples/CompilerExport/LoopContinuationFixture.lean",
+   "lines": 21,
+   "owner": "-",
+   "stmt_ctors": 3,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "Examples"
+   ]
+  },
+  {
+   "path": "FormalRV/Examples/CompilerExport/LoopGapFixture.lean",
+   "lines": 21,
+   "owner": "-",
+   "stmt_ctors": 3,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "Examples"
+   ]
+  },
+  {
+   "path": "FormalRV/Examples/CompilerExport/LoopRecordOrder.lean",
+   "lines": 162,
+   "owner": "-",
+   "stmt_ctors": 1,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "Examples"
+   ]
+  },
+  {
+   "path": "FormalRV/Examples/CompilerExport/LoopRecordOrderFixture.lean",
+   "lines": 21,
+   "owner": "-",
+   "stmt_ctors": 3,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "Examples"
+   ]
+  },
+  {
+   "path": "FormalRV/Examples/CompilerExport/LoopRecordOrderSnapshot.lean",
+   "lines": 21,
+   "owner": "-",
+   "stmt_ctors": 3,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "Examples"
+   ]
+  },
+  {
+   "path": "FormalRV/Examples/CompilerExport/MixedLoopRecords.lean",
+   "lines": 74,
+   "owner": "-",
+   "stmt_ctors": 1,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "Examples"
+   ]
+  },
+  {
+   "path": "FormalRV/Examples/CompilerExport/MixedLoopRecordsCore.lean",
+   "lines": 228,
+   "owner": "-",
+   "stmt_ctors": 1,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "Examples"
+   ]
+  },
+  {
+   "path": "FormalRV/Examples/CompilerExport/MixedLoopRecordsFixture.lean",
+   "lines": 21,
+   "owner": "-",
+   "stmt_ctors": 3,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "Examples"
+   ]
+  },
+  {
+   "path": "FormalRV/Examples/CompilerExport/MultipleWriterRecordsFixture.lean",
+   "lines": 21,
+   "owner": "-",
+   "stmt_ctors": 3,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "Examples"
+   ]
+  },
+  {
+   "path": "FormalRV/Examples/CompilerExport/NativePlanPortBoundsControls.lean",
+   "lines": 93,
+   "owner": "-",
+   "stmt_ctors": 1,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "Examples"
+   ]
+  },
+  {
+   "path": "FormalRV/Examples/CompilerExport/NestedChoiceFixture.lean",
+   "lines": 21,
+   "owner": "-",
+   "stmt_ctors": 4,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "Examples"
+   ]
+  },
+  {
+   "path": "FormalRV/Examples/CompilerExport/NestedEmbeddingFixture.lean",
+   "lines": 21,
+   "owner": "-",
+   "stmt_ctors": 4,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "Examples"
+   ]
+  },
+  {
+   "path": "FormalRV/Examples/CompilerExport/NestedPortBoundsPlanFixture.lean",
+   "lines": 141,
+   "owner": "-",
+   "stmt_ctors": 3,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "Examples"
+   ]
+  },
+  {
+   "path": "FormalRV/Examples/CompilerExport/NestedRuntimeGuardsFixture.lean",
+   "lines": 21,
+   "owner": "-",
+   "stmt_ctors": 4,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "Examples"
+   ]
+  },
+  {
+   "path": "FormalRV/Examples/CompilerExport/OriginLoopReturn.lean",
+   "lines": 156,
+   "owner": "-",
+   "stmt_ctors": 1,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "Examples"
+   ]
+  },
+  {
+   "path": "FormalRV/Examples/CompilerExport/ParameterGapFixture.lean",
+   "lines": 21,
+   "owner": "-",
+   "stmt_ctors": 3,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "Examples"
+   ]
+  },
+  {
+   "path": "FormalRV/Examples/CompilerExport/PassesGeneralCode.lean",
+   "lines": 144,
+   "owner": "-",
+   "stmt_ctors": 1,
+   "positional_file": 0,
+   "reader_calls": 3,
+   "qec_paths": [
+    "compiler/test/fixtures/translation/ArtifactGeneralCode.qec"
+   ],
+   "loads_text": true,
+   "targets": [
+    "Examples"
+   ]
+  },
+  {
+   "path": "FormalRV/Examples/CompilerExport/PortOverwriteFixture.lean",
+   "lines": 21,
+   "owner": "-",
+   "stmt_ctors": 3,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "Examples"
+   ]
+  },
+  {
+   "path": "FormalRV/Examples/CompilerExport/PowerAssociativityFixture.lean",
+   "lines": 21,
+   "owner": "-",
+   "stmt_ctors": 2,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "Examples"
+   ]
+  },
+  {
+   "path": "FormalRV/Examples/CompilerExport/ProgramRelocationFixture.lean",
+   "lines": 108,
+   "owner": "-",
+   "stmt_ctors": 7,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "Examples"
+   ]
+  },
+  {
+   "path": "FormalRV/Examples/CompilerExport/RecordAliasSnapshot.lean",
+   "lines": 24,
+   "owner": "-",
+   "stmt_ctors": 3,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "Examples"
+   ]
+  },
+  {
+   "path": "FormalRV/Examples/CompilerExport/RecursiveEffectSnapshot.lean",
+   "lines": 21,
+   "owner": "-",
+   "stmt_ctors": 3,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "Examples"
+   ]
+  },
+  {
+   "path": "FormalRV/Examples/CompilerExport/RecursivePortPlanFixture.lean",
+   "lines": 141,
+   "owner": "-",
+   "stmt_ctors": 2,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "Examples"
+   ]
+  },
+  {
+   "path": "FormalRV/Examples/CompilerExport/RecursivePortPreservationFixture.lean",
+   "lines": 21,
+   "owner": "-",
+   "stmt_ctors": 2,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "Examples"
+   ]
+  },
+  {
+   "path": "FormalRV/Examples/CompilerExport/RecursivePortRewriteFixture.lean",
+   "lines": 21,
+   "owner": "-",
+   "stmt_ctors": 2,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "Examples"
+   ]
+  },
+  {
+   "path": "FormalRV/Examples/CompilerExport/RecursiveReturnEffectSnapshot.lean",
+   "lines": 21,
+   "owner": "-",
+   "stmt_ctors": 3,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "Examples"
+   ]
+  },
+  {
+   "path": "FormalRV/Examples/CompilerExport/ReservationLoopPlanFixture.lean",
+   "lines": 141,
+   "owner": "-",
+   "stmt_ctors": 2,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "Examples"
+   ]
+  },
+  {
+   "path": "FormalRV/Examples/CompilerExport/RotationContextFixture.lean",
+   "lines": 21,
+   "owner": "-",
+   "stmt_ctors": 3,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "Examples"
+   ]
+  },
+  {
+   "path": "FormalRV/Examples/CompilerExport/ScopedLoopParentsFixture.lean",
+   "lines": 21,
+   "owner": "-",
+   "stmt_ctors": 3,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "Examples"
+   ]
+  },
+  {
+   "path": "FormalRV/Examples/CompilerExport/ScopedRecordSelectors.lean",
+   "lines": 174,
+   "owner": "-",
+   "stmt_ctors": 1,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "Examples"
+   ]
+  },
+  {
+   "path": "FormalRV/Examples/CompilerExport/SharedParentFixture.lean",
+   "lines": 21,
+   "owner": "-",
+   "stmt_ctors": 2,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "Examples"
+   ]
+  },
+  {
+   "path": "FormalRV/Examples/CompilerExport/SingleTripParentsQuantum.lean",
+   "lines": 165,
+   "owner": "-",
+   "stmt_ctors": 1,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "Examples"
+   ]
+  },
+  {
+   "path": "FormalRV/Examples/CompilerExport/SurgeryConsumerSource.lean",
+   "lines": 24,
+   "owner": "-",
+   "stmt_ctors": 3,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": []
+  },
+  {
+   "path": "FormalRV/Examples/CompilerExport/SurgerySource.lean",
+   "lines": 24,
+   "owner": "-",
+   "stmt_ctors": 2,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": []
+  },
+  {
+   "path": "FormalRV/Examples/ContractedExtraction/AddressedSource.lean",
+   "lines": 21,
+   "owner": "-",
+   "stmt_ctors": 2,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": []
+  },
+  {
+   "path": "FormalRV/Examples/ContractedExtraction/MaintenanceSource.lean",
+   "lines": 21,
+   "owner": "-",
+   "stmt_ctors": 2,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": []
+  },
+  {
+   "path": "FormalRV/Examples/EmittedExtraction/Nested.lean",
+   "lines": 295,
+   "owner": "-",
+   "stmt_ctors": 3,
+   "positional_file": 0,
+   "reader_calls": 3,
+   "qec_paths": [
+    "FormalRV/Examples/EmittedExtraction/Nested.qec"
+   ],
+   "loads_text": true,
+   "targets": [
+    "Examples"
+   ]
+  },
+  {
+   "path": "FormalRV/Examples/EmittedExtraction/RelocatedAlias.lean",
+   "lines": 489,
+   "owner": "-",
+   "stmt_ctors": 2,
+   "positional_file": 0,
+   "reader_calls": 2,
+   "qec_paths": [
+    "FormalRV/Examples/EmittedExtraction/RelocatedAlias.qec"
+   ],
+   "loads_text": false,
+   "targets": [
+    "Examples"
+   ]
+  },
+  {
+   "path": "FormalRV/Examples/EncoderPhase/Resources.lean",
+   "lines": 109,
+   "owner": "-",
+   "stmt_ctors": 1,
+   "positional_file": 0,
+   "reader_calls": 1,
+   "qec_paths": [
+    "FormalRV/Examples/EncoderPhase/baseline.qec"
+   ],
+   "loads_text": true,
+   "targets": []
+  },
+  {
+   "path": "FormalRV/Examples/FrameExecution/Controls.lean",
+   "lines": 83,
+   "owner": "-",
+   "stmt_ctors": 1,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": []
+  },
+  {
+   "path": "FormalRV/Examples/FrameExecution/QuantumControls.lean",
+   "lines": 147,
+   "owner": "-",
+   "stmt_ctors": 1,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": []
+  },
+  {
+   "path": "FormalRV/Examples/FrameExecution/conditional_slow_source.lean",
+   "lines": 5,
+   "owner": "-",
+   "stmt_ctors": 1,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": []
+  },
+  {
+   "path": "FormalRV/Examples/GlobalCapacity/Before.lean",
+   "lines": 9,
+   "owner": "-",
+   "stmt_ctors": 2,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": []
+  },
+  {
+   "path": "FormalRV/Examples/GlobalCapacity/LookupNativeData.lean",
+   "lines": 5813,
+   "owner": "-",
+   "stmt_ctors": 4,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": []
+  },
+  {
+   "path": "FormalRV/Examples/GlobalCapacity/Repaired.lean",
+   "lines": 187,
+   "owner": "-",
+   "stmt_ctors": 2,
+   "positional_file": 0,
+   "reader_calls": 2,
+   "qec_paths": [
+    "FormalRV/Examples/GlobalCapacity/Repaired.qec"
+   ],
+   "loads_text": false,
+   "targets": [
+    "Examples"
+   ]
+  },
+  {
+   "path": "FormalRV/Examples/LocalProtocols/Audit.lean",
+   "lines": 108,
+   "owner": "-",
+   "stmt_ctors": 2,
+   "positional_file": 0,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "Examples"
+   ]
+  },
+  {
+   "path": "FormalRV/Examples/LocalProtocols/Collision.lean",
+   "lines": 295,
+   "owner": "-",
+   "stmt_ctors": 4,
+   "positional_file": 0,
+   "reader_calls": 3,
+   "qec_paths": [
+    "FormalRV/Examples/LocalProtocols/Collision.qec"
+   ],
+   "loads_text": true,
+   "targets": [
+    "Examples"
+   ]
+  },
+  {
+   "path": "FormalRV/Examples/LocalProtocols/LP2.lean",
+   "lines": 295,
+   "owner": "-",
+   "stmt_ctors": 4,
+   "positional_file": 0,
+   "reader_calls": 3,
+   "qec_paths": [
+    "FormalRV/Examples/LocalProtocols/LP2.qec"
+   ],
+   "loads_text": true,
+   "targets": [
+    "Examples"
+   ]
+  },
+  {
+   "path": "FormalRV/Examples/LoopFrames/Certificate.lean",
+   "lines": 208,
+   "owner": "-",
+   "stmt_ctors": 1,
+   "positional_file": 0,
+   "reader_calls": 2,
+   "qec_paths": [
+    "FormalRV/Examples/LoopFrames/slow.qec"
+   ],
+   "loads_text": true,
+   "targets": []
+  },
+  {
+   "path": "FormalRV/Examples/PrepPlusScope/Certificate.lean",
+   "lines": 113,
+   "owner": "-",
+   "stmt_ctors": 1,
+   "positional_file": 0,
+   "reader_calls": 2,
+   "qec_paths": [
+    "FormalRV/Examples/PrepPlusScope/rv_plus.qec"
+   ],
+   "loads_text": true,
+   "targets": []
+  },
+  {
+   "path": "FormalRV/Examples/RecursionAdmission/Recursive.lean",
+   "lines": 295,
+   "owner": "-",
+   "stmt_ctors": 2,
+   "positional_file": 0,
+   "reader_calls": 3,
+   "qec_paths": [
+    "FormalRV/Examples/RecursionAdmission/Recursive.qec"
+   ],
+   "loads_text": true,
+   "targets": []
+  },
+  {
+   "path": "FormalRV/Examples/ResourceComposition/Guarded.lean",
+   "lines": 295,
+   "owner": "-",
+   "stmt_ctors": 4,
+   "positional_file": 0,
+   "reader_calls": 3,
+   "qec_paths": [
+    "FormalRV/Examples/ResourceComposition/Guarded.qec"
+   ],
+   "loads_text": true,
+   "targets": []
+  },
+  {
+   "path": "FormalRV/Examples/ResourceComposition/Loop.lean",
+   "lines": 295,
+   "owner": "-",
+   "stmt_ctors": 2,
+   "positional_file": 0,
+   "reader_calls": 3,
+   "qec_paths": [
+    "FormalRV/Examples/ResourceComposition/Loop.qec"
+   ],
+   "loads_text": true,
+   "targets": [
+    "Examples"
+   ]
+  },
+  {
+   "path": "FormalRV/Examples/ResourceComposition/Nested.lean",
+   "lines": 295,
+   "owner": "-",
+   "stmt_ctors": 3,
+   "positional_file": 0,
+   "reader_calls": 3,
+   "qec_paths": [
+    "FormalRV/Examples/ResourceComposition/Nested.qec"
+   ],
+   "loads_text": true,
+   "targets": []
+  },
+  {
+   "path": "FormalRV/Examples/ResourceComposition/NestedCalls.lean",
+   "lines": 643,
+   "owner": "-",
+   "stmt_ctors": 3,
+   "positional_file": 0,
+   "reader_calls": 2,
+   "qec_paths": [
+    "FormalRV/Examples/ResourceComposition/NestedCalls.qec"
+   ],
+   "loads_text": false,
+   "targets": []
+  }
+ ],
+ "lean_positional_file": [
+  {
+   "path": "FormalRV/Compile/Artifact/ArtifactRead.lean",
+   "lines": 1091,
+   "owner": "-",
+   "stmt_ctors": 6,
+   "positional_file": 1,
+   "reader_calls": 0,
+   "qec_paths": [],
+   "loads_text": false,
+   "targets": [
+    "FormalRV (default)",
+    "Examples"
+   ]
+  },
+  {
+   "path": "FormalRV/Examples/CompilerExport/PassesKernelSupport.lean",
+   "lines": 1232,
+   "owner": "-",
+   "stmt_ctors": 0,
+   "positional_file": 1,
+   "reader_calls": 2,
+   "qec_paths": [
+    "X.qec"
+   ],
+   "loads_text": true,
+   "targets": [
+    "Examples"
+   ]
+  }
+ ],
+ "lean_syntax_closure_by_dir": {
+  "FormalRV/Examples/CompilerExport": 287,
+  "FormalRV/Compile/Lowering/Scoped": 126,
+  "FormalRV/Compile/Passes": 105,
+  "FormalRV/Compile/Register": 85,
+  "FormalRV/Compile/System/Physical": 83,
+  "FormalRV/Compile/Lowering/Walk": 61,
+  "FormalRV/Compile/Lowering/RecordCompiler": 45,
+  "FormalRV/QParamSpecSys/Guarded": 36,
+  "FormalRV/Compile/Execution": 33,
+  "FormalRV/Compile/FileCertificate": 30,
+  "FormalRV/Compile/NativePlan": 30,
+  "FormalRV/Compile/System/Protocol": 30,
+  "FormalRV/Compile/Injection": 27,
+  "FormalRV/Compile/Code": 24,
+  "FormalRV/Compile/Lowering/Loops": 24,
+  "FormalRV/QParamSpecSys/Instrument": 24,
+  "FormalRV/Examples/GuardedInstrument": 23,
+  "FormalRV/Examples/CompactGuardedFrames": 22,
+  "FormalRV/Compile/Lowering/Records": 21,
+  "FormalRV/Compile/Preparation": 20,
+  "FormalRV/Compile/CodeBlock": 19,
+  "FormalRV/Compile/Lowering/Calls": 18,
+  "FormalRV/Examples/ScheduledExtraction": 16,
+  "FormalRV/Compile/Admission": 15,
+  "FormalRV/Examples/SignedExtraction": 15,
+  "FormalRV/Compile/Extraction": 14,
+  "FormalRV/Compile/Lowering/Resources": 14,
+  "FormalRV/Examples/GuardedNamedPorts": 14,
+  "FormalRV/Compile/Target": 13,
+  "FormalRV/Compile/Source": 12,
+  "FormalRV/Examples/CompiledTextGuards": 12,
+  "FormalRV/Compile/Artifact": 11,
+  "FormalRV/Examples/ResourceComposition": 11,
+  "FormalRV/Examples/StreamingMaintenance": 11,
+  "FormalRV/Compile/Validation": 10,
+  "FormalRV/QParamPPM/CczTeleport": 9,
+  "FormalRV/Compile/SyntaxComparison": 7,
+  "FormalRV/Examples/DirectFrames": 6,
+  "FormalRV/Examples/CompiledMaintenance": 5,
+  "FormalRV/Examples/EncoderPhase": 5,
+  "FormalRV/Examples/EncoderWords": 5,
+  "FormalRV/Examples/ExtractionSequence": 5,
+  "FormalRV/Examples/FrameExecution": 5,
+  "FormalRV/Examples/GlobalCapacity": 5,
+  "FormalRV/Examples/CompactRouting": 4,
+  "FormalRV/Examples/DeliveryPorts": 4,
+  "FormalRV/Examples/ExtractionTargets": 4,
+  "FormalRV/Examples/FrameTraversal": 4,
+  "FormalRV/Examples/PaperExtraction": 4,
+  "FormalRV/Examples/SplitBinding": 4,
+  "FormalRV/Compile/Index": 3,
+  "FormalRV/Examples/AllocationExtents": 3,
+  "FormalRV/Examples/AutomaticRenaming": 3,
+  "FormalRV/Examples/EmittedExtraction": 3,
+  "FormalRV/Examples/FamilyCalls": 3,
+  "FormalRV/Examples/FamilyExtent": 3,
+  "FormalRV/Examples/LocalProtocols": 3,
+  "FormalRV/Examples/MixedFrameOrdering": 3,
+  "FormalRV/Examples/NestedCompactRouting": 3,
+  "FormalRV/Examples/OperandFamilies": 3,
+  "FormalRV/Examples/RecordScheduling": 3,
+  "FormalRV/Examples/ScalarScope": 3,
+  "FormalRV/QParamSpecSys/Closed": 3,
+  "FormalRV/Examples/CallProjection": 2,
+  "FormalRV/Examples/CallRecords": 2,
+  "FormalRV/Examples/ContractedExtraction": 2,
+  "FormalRV/Examples/CursorSSA": 2,
+  "FormalRV/Examples/DeclarationCalls": 2,
+  "FormalRV/Examples/DeclarationLoops": 2,
+  "FormalRV/Examples/FrameMaterialization": 2,
+  "FormalRV/Examples/FrameNativeChart": 2,
+  "FormalRV/Examples/GuardEmpty": 2,
+  "FormalRV/Examples/GuardOverlap": 2,
+  "FormalRV/Examples/GuardedScheduling": 2,
+  "FormalRV/Examples/LifetimeRetirement": 2,
+  "FormalRV/Examples/LoopFrames": 2,
+  "FormalRV/Examples/PaperExtraction/Signed": 2,
+  "FormalRV/Examples/PublicCalls": 2,
+  "FormalRV/Examples/SelectorTransport": 2,
+  "FormalRV/Targets": 2,
+  "": 1,
+  "FormalRV/Examples/CallScopeIntegrity": 1,
+  "FormalRV/Examples/CallSummaries": 1,
+  "FormalRV/Examples/CodePhases": 1,
+  "FormalRV/Examples/CodeSelection": 1,
+  "FormalRV/Examples/ControlScope/Before": 1,
+  "FormalRV/Examples/ExtractionScope": 1,
+  "FormalRV/Examples/GuardAssembly": 1,
+  "FormalRV/Examples/GuardReservation": 1,
+  "FormalRV/Examples/HierarchicalScalability": 1,
+  "FormalRV/Examples/IdleScope": 1,
+  "FormalRV/Examples/LocalGadgetScaling": 1,
+  "FormalRV/Examples/MaintenanceScope": 1,
+  "FormalRV/Examples/PaperExtraction/Slow": 1,
+  "FormalRV/Examples/PrepPlusScope": 1,
+  "FormalRV/Examples/RecursionAdmission": 1,
+  "FormalRV/Examples/SourcePasses/Current": 1,
+  "FormalRV/QParamSpecSys/Core": 1,
+  "scripts/emitters": 1
+ },
+ "lean_qec_namers": [
+  {
+   "path": "FormalRV/Examples/AllocationExtents/Resources.lean",
+   "n": 2,
+   "audit": [],
+   "cainxu": []
+  },
+  {
+   "path": "FormalRV/Examples/CallProjection/SourceLink.lean",
+   "n": 2,
+   "audit": [],
+   "cainxu": []
+  },
+  {
+   "path": "FormalRV/Examples/CallRecords/Audit.lean",
+   "n": 1,
+   "audit": [],
+   "cainxu": []
+  },
+  {
+   "path": "FormalRV/Examples/CompiledMaintenance/Quantum.lean",
+   "n": 3,
+   "audit": [],
+   "cainxu": []
+  },
+  {
+   "path": "FormalRV/Examples/CompiledTextGuards/Source.lean",
+   "n": 1,
+   "audit": [],
+   "cainxu": []
+  },
+  {
+   "path": "FormalRV/Examples/CompilerExport/ArtifactCallConstruction.lean",
+   "n": 2,
+   "audit": [],
+   "cainxu": []
+  },
+  {
+   "path": "FormalRV/Examples/CompilerExport/ArtifactControls.lean",
+   "n": 2,
+   "audit": [],
+   "cainxu": []
+  },
+  {
+   "path": "FormalRV/Examples/CompilerExport/ArtifactGapQuantum.lean",
+   "n": 3,
+   "audit": [],
+   "cainxu": []
+  },
+  {
+   "path": "FormalRV/Examples/CompilerExport/ArtifactGuardedRead.lean",
+   "n": 1,
+   "audit": [],
+   "cainxu": []
+  },
+  {
+   "path": "FormalRV/Examples/CompilerExport/CallBinderCaptureChecks.lean",
+   "n": 1,
+   "audit": [],
+   "cainxu": []
+  },
+  {
+   "path": "FormalRV/Examples/CompilerExport/CodeBasisGate.lean",
+   "n": 2,
+   "audit": [],
+   "cainxu": []
+  },
+  {
+   "path": "FormalRV/Examples/CompilerExport/ConditionalIndices.lean",
+   "n": 1,
+   "audit": [],
+   "cainxu": []
+  },
+  {
+   "path": "FormalRV/Examples/CompilerExport/DescendingRecordRead.lean",
+   "n": 1,
+   "audit": [],
+   "cainxu": []
+  },
+  {
+   "path": "FormalRV/Examples/CompilerExport/DuplicateGadgetChecks.lean",
+   "n": 1,
+   "audit": [],
+   "cainxu": []
+  },
+  {
+   "path": "FormalRV/Examples/CompilerExport/GeneralCodeControls.lean",
+   "n": 1,
+   "audit": [],
+   "cainxu": []
+  },
+  {
+   "path": "FormalRV/Examples/CompilerExport/PassesCallCertified.lean",
+   "n": 1,
+   "audit": [],
+   "cainxu": []
+  },
+  {
+   "path": "FormalRV/Examples/CompilerExport/PassesCallEffectsCertified.lean",
+   "n": 1,
+   "audit": [],
+   "cainxu": []
+  },
+  {
+   "path": "FormalRV/Examples/CompilerExport/PassesCallValidation.lean",
+   "n": 3,
+   "audit": [],
+   "cainxu": []
+  },
+  {
+   "path": "FormalRV/Examples/CompilerExport/PassesExportsCertified.lean",
+   "n": 1,
+   "audit": [],
+   "cainxu": []
+  },
+  {
+   "path": "FormalRV/Examples/CompilerExport/PassesGeneralCode.lean",
+   "n": 1,
+   "audit": [],
+   "cainxu": []
+  },
+  {
+   "path": "FormalRV/Examples/CompilerExport/PassesHygieneCertified.lean",
+   "n": 2,
+   "audit": [],
+   "cainxu": []
+  },
+  {
+   "path": "FormalRV/Examples/CompilerExport/PassesKernelSupport.lean",
+   "n": 1,
+   "audit": [],
+   "cainxu": []
+  },
+  {
+   "path": "FormalRV/Examples/CompilerExport/PassesLayoutValidation.lean",
+   "n": 15,
+   "audit": [],
+   "cainxu": []
+  },
+  {
+   "path": "FormalRV/Examples/CompilerExport/PassesPortCallCertified.lean",
+   "n": 1,
+   "audit": [],
+   "cainxu": []
+  },
+  {
+   "path": "FormalRV/Examples/CompilerExport/PassesPortValidation.lean",
+   "n": 5,
+   "audit": [],
+   "cainxu": []
+  },
+  {
+   "path": "FormalRV/Examples/CompilerExport/PassesPrepCertified.lean",
+   "n": 1,
+   "audit": [],
+   "cainxu": []
+  },
+  {
+   "path": "FormalRV/Examples/CompilerExport/PassesRecursionCertified.lean",
+   "n": 1,
+   "audit": [],
+   "cainxu": []
+  },
+  {
+   "path": "FormalRV/Examples/CompilerExport/PassesRotationCertified.lean",
+   "n": 1,
+   "audit": [],
+   "cainxu": []
+  },
+  {
+   "path": "FormalRV/Examples/CompilerExport/PassesSourceRegisterCertified.lean",
+   "n": 1,
+   "audit": [],
+   "cainxu": []
+  },
+  {
+   "path": "FormalRV/Examples/CompilerExport/PowerAssociativity.lean",
+   "n": 2,
+   "audit": [],
+   "cainxu": []
+  },
+  {
+   "path": "FormalRV/Examples/CompilerExport/RecursivePortReturnChecks.lean",
+   "n": 1,
+   "audit": [],
+   "cainxu": []
+  },
+  {
+   "path": "FormalRV/Examples/CompilerExport/SurfaceCodeReceipt.lean",
+   "n": 1,
+   "audit": [],
+   "cainxu": []
+  },
+  {
+   "path": "FormalRV/Examples/DeliveryPorts/Resources.lean",
+   "n": 2,
+   "audit": [],
+   "cainxu": []
+  },
+  {
+   "path": "FormalRV/Examples/DirectFrames/five_y.lean",
+   "n": 1,
+   "audit": [],
+   "cainxu": []
+  },
+  {
+   "path": "FormalRV/Examples/DirectFrames/negative_x.lean",
+   "n": 1,
+   "audit": [],
+   "cainxu": []
+  },
+  {
+   "path": "FormalRV/Examples/DirectFrames/steane_x.lean",
+   "n": 1,
+   "audit": [],
+   "cainxu": []
+  },
+  {
+   "path": "FormalRV/Examples/DirectFrames/steane_y.lean",
+   "n": 1,
+   "audit": [],
+   "cainxu": []
+  },
+  {
+   "path": "FormalRV/Examples/EmittedExtraction/Nested.lean",
+   "n": 1,
+   "audit": [],
+   "cainxu": []
+  },
+  {
+   "path": "FormalRV/Examples/EmittedExtraction/RelocatedAlias.lean",
+   "n": 1,
+   "audit": [],
+   "cainxu": []
+  },
+  {
+   "path": "FormalRV/Examples/EncoderPhase/Resources.lean",
+   "n": 1,
+   "audit": [],
+   "cainxu": []
+  },
+  {
+   "path": "FormalRV/Examples/ExtractionScope/Certificate.lean",
+   "n": 2,
+   "audit": [],
+   "cainxu": []
+  },
+  {
+   "path": "FormalRV/Examples/ExtractionSequence/Nested.lean",
+   "n": 1,
+   "audit": [],
+   "cainxu": []
+  },
+  {
+   "path": "FormalRV/Examples/ExtractionSequence/NestedSteane.lean",
+   "n": 1,
+   "audit": [],
+   "cainxu": []
+  },
+  {
+   "path": "FormalRV/Examples/ExtractionSequence/Three.lean",
+   "n": 1,
+   "audit": [],
+   "cainxu": []
+  },
+  {
+   "path": "FormalRV/Examples/ExtractionSequence/Traffic.lean",
+   "n": 1,
+   "audit": [],
+   "cainxu": []
+  },
+  {
+   "path": "FormalRV/Examples/ExtractionTargets/ancilla1000.lean",
+   "n": 1,
+   "audit": [],
+   "cainxu": []
+  },
+  {
+   "path": "FormalRV/Examples/ExtractionTargets/ancilla2000.lean",
+   "n": 1,
+   "audit": [],
+   "cainxu": []
+  },
+  {
+   "path": "FormalRV/Examples/FamilyCalls/Frame30.lean",
+   "n": 1,
+   "audit": [],
+   "cainxu": []
+  },
+  {
+   "path": "FormalRV/Examples/FamilyCalls/Frame90.lean",
+   "n": 1,
+   "audit": [],
+   "cainxu": []
+  },
+  {
+   "path": "FormalRV/Examples/FamilyExtent/Extent140.lean",
+   "n": 1,
+   "audit": [],
+   "cainxu": []
+  },
+  {
+   "path": "FormalRV/Examples/FamilyExtent/Extent80.lean",
+   "n": 1,
+   "audit": [],
+   "cainxu": []
+  },
+  {
+   "path": "FormalRV/Examples/FrameExecution/Certificates.lean",
+   "n": 4,
+   "audit": [],
+   "cainxu": []
+  },
+  {
+   "path": "FormalRV/Examples/FrameMaterialization/Certificate.lean",
+   "n": 1,
+   "audit": [],
+   "cainxu": []
+  },
+  {
+   "path": "FormalRV/Examples/GlobalCapacity/Repaired.lean",
+   "n": 1,
+   "audit": [],
+   "cainxu": []
+  },
+  {
+   "path": "FormalRV/Examples/GuardReservation/Audit.lean",
+   "n": 1,
+   "audit": [],
+   "cainxu": []
+  },
+  {
+   "path": "FormalRV/Examples/LocalProtocols/Collision.lean",
+   "n": 1,
+   "audit": [],
+   "cainxu": []
+  },
+  {
+   "path": "FormalRV/Examples/LocalProtocols/LP2.lean",
+   "n": 1,
+   "audit": [],
+   "cainxu": []
+  },
+  {
+   "path": "FormalRV/Examples/LoopFrames/Certificate.lean",
+   "n": 1,
+   "audit": [],
+   "cainxu": []
+  },
+  {
+   "path": "FormalRV/Examples/OperandFamilies/Frame190.lean",
+   "n": 1,
+   "audit": [],
+   "cainxu": []
+  },
+  {
+   "path": "FormalRV/Examples/OperandFamilies/Frame70.lean",
+   "n": 1,
+   "audit": [],
+   "cainxu": []
+  },
+  {
+   "path": "FormalRV/Examples/PaperExtraction/One.lean",
+   "n": 1,
+   "audit": [],
+   "cainxu": []
+  },
+  {
+   "path": "FormalRV/Examples/PaperExtraction/Signed/Automatic.lean",
+   "n": 1,
+   "audit": [],
+   "cainxu": []
+  },
+  {
+   "path": "FormalRV/Examples/PaperExtraction/Signed/One.lean",
+   "n": 1,
+   "audit": [],
+   "cainxu": []
+  },
+  {
+   "path": "FormalRV/Examples/PaperExtraction/Slow/One.lean",
+   "n": 1,
+   "audit": [],
+   "cainxu": []
+  },
+  {
+   "path": "FormalRV/Examples/PaperExtraction/Two.lean",
+   "n": 1,
+   "audit": [],
+   "cainxu": []
+  },
+  {
+   "path": "FormalRV/Examples/PrepPlusScope/Certificate.lean",
+   "n": 1,
+   "audit": [],
+   "cainxu": []
+  },
+  {
+   "path": "FormalRV/Examples/QECLanguage/Proof.lean",
+   "n": 9,
+   "audit": [],
+   "cainxu": []
+  },
+  {
+   "path": "FormalRV/Examples/RecursionAdmission/Recursive.lean",
+   "n": 1,
+   "audit": [],
+   "cainxu": []
+  },
+  {
+   "path": "FormalRV/Examples/ResourceComposition/Guarded.lean",
+   "n": 1,
+   "audit": [],
+   "cainxu": []
+  },
+  {
+   "path": "FormalRV/Examples/ResourceComposition/Loop.lean",
+   "n": 1,
+   "audit": [],
+   "cainxu": []
+  },
+  {
+   "path": "FormalRV/Examples/ResourceComposition/Nested.lean",
+   "n": 1,
+   "audit": [],
+   "cainxu": []
+  },
+  {
+   "path": "FormalRV/Examples/ResourceComposition/NestedCalls.lean",
+   "n": 1,
+   "audit": [],
+   "cainxu": []
+  },
+  {
+   "path": "FormalRV/Examples/ResourceComposition/ParameterGap.lean",
+   "n": 1,
+   "audit": [],
+   "cainxu": []
+  },
+  {
+   "path": "FormalRV/Examples/ResourceComposition/RepeatedSummary.lean",
+   "n": 1,
+   "audit": [],
+   "cainxu": []
+  },
+  {
+   "path": "FormalRV/Examples/ScalarScope/Scope170.lean",
+   "n": 1,
+   "audit": [],
+   "cainxu": []
+  },
+  {
+   "path": "FormalRV/Examples/ScalarScope/Scope90.lean",
+   "n": 1,
+   "audit": [],
+   "cainxu": []
+  },
+  {
+   "path": "FormalRV/Examples/ScheduledExtraction/QecInputs.lean",
+   "n": 6,
+   "audit": [],
+   "cainxu": []
+  },
+  {
+   "path": "FormalRV/Examples/SignedExtraction/five.lean",
+   "n": 1,
+   "audit": [],
+   "cainxu": []
+  },
+  {
+   "path": "FormalRV/Examples/SignedExtraction/five_negative.lean",
+   "n": 1,
+   "audit": [],
+   "cainxu": []
+  },
+  {
+   "path": "FormalRV/Examples/SignedExtraction/five_transfer.lean",
+   "n": 1,
+   "audit": [],
+   "cainxu": []
+  },
+  {
+   "path": "FormalRV/Examples/SignedExtraction/yy.lean",
+   "n": 1,
+   "audit": [],
+   "cainxu": []
+  },
+  {
+   "path": "FormalRV/Examples/SignedExtraction/yy_negative.lean",
+   "n": 1,
+   "audit": [],
+   "cainxu": []
+  },
+  {
+   "path": "FormalRV/Examples/SplitBinding/split1000.lean",
+   "n": 1,
+   "audit": [],
+   "cainxu": []
+  },
+  {
+   "path": "FormalRV/Examples/SplitBinding/split2000.lean",
+   "n": 1,
+   "audit": [],
+   "cainxu": []
+  },
+  {
+   "path": "FormalRV/Examples/SplitBinding/split_serial_decoder.lean",
+   "n": 1,
+   "audit": [],
+   "cainxu": []
+  },
+  {
+   "path": "FormalRV/QParamQEC/FromQec.lean",
+   "n": 2,
+   "audit": [],
+   "cainxu": []
+  },
+  {
+   "path": "FormalRV/QParamQEC/FromQecPins.lean",
+   "n": 1,
+   "audit": [],
+   "cainxu": []
+  },
+  {
+   "path": "FormalRV/QParamSpecPPM/Surface/SourceSpecs.lean",
+   "n": 1,
+   "audit": [],
+   "cainxu": []
+  },
+  {
+   "path": "FormalRV/QParamSpecQEC/Pins.lean",
+   "n": 1,
+   "audit": [],
+   "cainxu": []
+  },
+  {
+   "path": "FormalRV/QParamSpecQEC/Spec.lean",
+   "n": 1,
+   "audit": [],
+   "cainxu": []
+  },
+  {
+   "path": "compiler/test/generate_parsed_artifacts.lean",
+   "n": 1,
+   "audit": [],
+   "cainxu": []
+  },
+  {
+   "path": "scripts/probes/ProbeBatchDisjoint.lean",
+   "n": 1,
+   "audit": [],
+   "cainxu": []
+  },
+  {
+   "path": "scripts/probes/ProbeGadgetRegisterArgs.lean",
+   "n": 2,
+   "audit": [],
+   "cainxu": []
+  },
+  {
+   "path": "scripts/probes/ProbeQecRoundTrip.lean",
+   "n": 1,
+   "audit": [],
+   "cainxu": []
+  },
+  {
+   "path": "scripts/probes/ProbeResourceControl.lean",
+   "n": 3,
+   "audit": [],
+   "cainxu": []
+  }
+ ],
+ "lean_cainxu_qec_namers": [],
+ "ocaml_stmt_ctors": [
+  "Alloc",
+  "PrepPlus",
+  "Request",
+  "MergeOp",
+  "CondMerge",
+  "MergeBatch",
+  "Extract",
+  "Split",
+  "Release",
+  "Decode",
+  "Magic",
+  "PrepState",
+  "Frame",
+  "CondFrame",
+  "MeasLogical",
+  "ParityRec",
+  "StoreSrc",
+  "PpmRot"
+ ],
+ "lean_stmt_ctors": [
+  "alloc",
+  "prepPlus",
+  "request",
+  "mergeOp",
+  "condMerge",
+  "mergeBatch",
+  "extract",
+  "split",
+  "release",
+  "decode",
+  "magic",
+  "prepState",
+  "frame",
+  "condFrame",
+  "measLogical",
+  "ppmRot",
+  "storeSrc"
+ ],
+ "ocaml_rows": [
+  {
+   "path": "compiler/bin/check_qec_requires.ml",
+   "lines": 332,
+   "owner": "-",
+   "stmt_ctors": 0,
+   "stmt_mentions": 0,
+   "wild_arms": 2,
+   "reads_text": true,
+   "prints_text": false,
+   "codes": false,
+   "stmt_wrap": 0
+  },
+  {
+   "path": "compiler/bin/export_lean.ml",
+   "lines": 69,
+   "owner": "-",
+   "stmt_ctors": 0,
+   "stmt_mentions": 0,
+   "wild_arms": 0,
+   "reads_text": false,
+   "prints_text": true,
+   "codes": false,
+   "stmt_wrap": 0
+  },
+  {
+   "path": "compiler/bin/export_plan.ml",
+   "lines": 50,
+   "owner": "-",
+   "stmt_ctors": 0,
+   "stmt_mentions": 0,
+   "wild_arms": 0,
+   "reads_text": false,
+   "prints_text": true,
+   "codes": false,
+   "stmt_wrap": 0
+  },
+  {
+   "path": "compiler/bin/main.ml",
+   "lines": 982,
+   "owner": "-",
+   "stmt_ctors": 1,
+   "stmt_mentions": 1,
+   "wild_arms": 1,
+   "reads_text": false,
+   "prints_text": true,
+   "codes": true,
+   "stmt_wrap": 1
+  },
+  {
+   "path": "compiler/bin/prepare_qec.ml",
+   "lines": 224,
+   "owner": "-",
+   "stmt_ctors": 0,
+   "stmt_mentions": 0,
+   "wild_arms": 0,
+   "reads_text": true,
+   "prints_text": true,
+   "codes": true,
+   "stmt_wrap": 0
+  },
+  {
+   "path": "compiler/bin/qec_data_probe.ml",
+   "lines": 86,
+   "owner": "-",
+   "stmt_ctors": 0,
+   "stmt_mentions": 0,
+   "wild_arms": 0,
+   "reads_text": true,
+   "prints_text": false,
+   "codes": true,
+   "stmt_wrap": 0
+  },
+  {
+   "path": "compiler/bin/qec_sys.ml",
+   "lines": 129,
+   "owner": "-",
+   "stmt_ctors": 0,
+   "stmt_mentions": 0,
+   "wild_arms": 0,
+   "reads_text": true,
+   "prints_text": false,
+   "codes": true,
+   "stmt_wrap": 1
+  },
+  {
+   "path": "compiler/bin/qec_sys_staged.ml",
+   "lines": 160,
+   "owner": "formalrv-45",
+   "stmt_ctors": 0,
+   "stmt_mentions": 0,
+   "wild_arms": 0,
+   "reads_text": true,
+   "prints_text": false,
+   "codes": false,
+   "stmt_wrap": 0
+  },
+  {
+   "path": "compiler/lib/export/lean_export.ml",
+   "lines": 376,
+   "owner": "-",
+   "stmt_ctors": 10,
+   "stmt_mentions": 15,
+   "wild_arms": 0,
+   "reads_text": false,
+   "prints_text": false,
+   "codes": true,
+   "stmt_wrap": 0
+  },
+  {
+   "path": "compiler/lib/expr/canon_emit.ml",
+   "lines": 25,
+   "owner": "-",
+   "stmt_ctors": 0,
+   "stmt_mentions": 0,
+   "wild_arms": 0,
+   "reads_text": false,
+   "prints_text": true,
+   "codes": false,
+   "stmt_wrap": 0
+  },
+  {
+   "path": "compiler/lib/legacy_r2/contracted_extraction.ml",
+   "lines": 71,
+   "owner": "-",
+   "stmt_ctors": 0,
+   "stmt_mentions": 1,
+   "wild_arms": 0,
+   "reads_text": false,
+   "prints_text": false,
+   "codes": true,
+   "stmt_wrap": 2
+  },
+  {
+   "path": "compiler/lib/legacy_r2/rules2.ml",
+   "lines": 7840,
+   "owner": "-",
+   "stmt_ctors": 10,
+   "stmt_mentions": 77,
+   "wild_arms": 4,
+   "reads_text": false,
+   "prints_text": false,
+   "codes": true,
+   "stmt_wrap": 34
+  },
+  {
+   "path": "compiler/lib/legacy_r2/ssa_check.ml",
+   "lines": 1972,
+   "owner": "-",
+   "stmt_ctors": 3,
+   "stmt_mentions": 8,
+   "wild_arms": 0,
+   "reads_text": false,
+   "prints_text": false,
+   "codes": true,
+   "stmt_wrap": 3
+  },
+  {
+   "path": "compiler/lib/prog_to_qppm/noise_count.ml",
+   "lines": 211,
+   "owner": "formalrv-46",
+   "stmt_ctors": 1,
+   "stmt_mentions": 1,
+   "wild_arms": 0,
+   "reads_text": false,
+   "prints_text": false,
+   "codes": false,
+   "stmt_wrap": 0
+  },
+  {
+   "path": "compiler/lib/prog_to_qppm/ppm_ssa.ml",
+   "lines": 91,
+   "owner": "formalrv-46",
+   "stmt_ctors": 1,
+   "stmt_mentions": 1,
+   "wild_arms": 0,
+   "reads_text": false,
+   "prints_text": false,
+   "codes": false,
+   "stmt_wrap": 0
+  },
+  {
+   "path": "compiler/lib/prog_to_qppm/ppmc.ml",
+   "lines": 618,
+   "owner": "formalrv-46",
+   "stmt_ctors": 1,
+   "stmt_mentions": 3,
+   "wild_arms": 0,
+   "reads_text": false,
+   "prints_text": false,
+   "codes": false,
+   "stmt_wrap": 0
+  },
+  {
+   "path": "compiler/lib/qec_admission/qec_families.ml",
+   "lines": 174,
+   "owner": "-",
+   "stmt_ctors": 2,
+   "stmt_mentions": 4,
+   "wild_arms": 0,
+   "reads_text": false,
+   "prints_text": false,
+   "codes": true,
+   "stmt_wrap": 0
+  },
+  {
+   "path": "compiler/lib/qec_admission/qec_operand_families.ml",
+   "lines": 53,
+   "owner": "-",
+   "stmt_ctors": 10,
+   "stmt_mentions": 16,
+   "wild_arms": 0,
+   "reads_text": false,
+   "prints_text": false,
+   "codes": false,
+   "stmt_wrap": 0
+  },
+  {
+   "path": "compiler/lib/qec_admission/qec_rotation_resources.ml",
+   "lines": 32,
+   "owner": "-",
+   "stmt_ctors": 1,
+   "stmt_mentions": 1,
+   "wild_arms": 1,
+   "reads_text": false,
+   "prints_text": false,
+   "codes": false,
+   "stmt_wrap": 1
+  },
+  {
+   "path": "compiler/lib/qec_admission/qec_scalar_scope.ml",
+   "lines": 109,
+   "owner": "-",
+   "stmt_ctors": 10,
+   "stmt_mentions": 15,
+   "wild_arms": 0,
+   "reads_text": false,
+   "prints_text": false,
+   "codes": false,
+   "stmt_wrap": 2
+  },
+  {
+   "path": "compiler/lib/qec_admission/qec_surgery_completion.ml",
+   "lines": 50,
+   "owner": "-",
+   "stmt_ctors": 2,
+   "stmt_mentions": 5,
+   "wild_arms": 0,
+   "reads_text": false,
+   "prints_text": false,
+   "codes": false,
+   "stmt_wrap": 0
+  },
+  {
+   "path": "compiler/lib/qec_admission/qec_surgery_preparation.ml",
+   "lines": 33,
+   "owner": "-",
+   "stmt_ctors": 3,
+   "stmt_mentions": 3,
+   "wild_arms": 1,
+   "reads_text": false,
+   "prints_text": false,
+   "codes": false,
+   "stmt_wrap": 4
+  },
+  {
+   "path": "compiler/lib/qec_to_sys/sysc_expand.ml",
+   "lines": 2354,
+   "owner": "formalrv-45",
+   "stmt_ctors": 10,
+   "stmt_mentions": 25,
+   "wild_arms": 1,
+   "reads_text": false,
+   "prints_text": false,
+   "codes": true,
+   "stmt_wrap": 6
+  },
+  {
+   "path": "compiler/lib/qec_to_sys/sysc_listing.ml",
+   "lines": 2614,
+   "owner": "formalrv-45",
+   "stmt_ctors": 4,
+   "stmt_mentions": 7,
+   "wild_arms": 0,
+   "reads_text": false,
+   "prints_text": false,
+   "codes": true,
+   "stmt_wrap": 0
+  },
+  {
+   "path": "compiler/lib/qppm_passes/clone_by_family.ml",
+   "lines": 309,
+   "owner": "-",
+   "stmt_ctors": 1,
+   "stmt_mentions": 1,
+   "wild_arms": 0,
+   "reads_text": false,
+   "prints_text": false,
+   "codes": true,
+   "stmt_wrap": 0
+  },
+  {
+   "path": "compiler/lib/qppm_passes/data_footprint.ml",
+   "lines": 388,
+   "owner": "-",
+   "stmt_ctors": 1,
+   "stmt_mentions": 1,
+   "wild_arms": 0,
+   "reads_text": false,
+   "prints_text": false,
+   "codes": false,
+   "stmt_wrap": 0
+  },
+  {
+   "path": "compiler/lib/qppm_passes/grid_layers.ml",
+   "lines": 215,
+   "owner": "-",
+   "stmt_ctors": 1,
+   "stmt_mentions": 3,
+   "wild_arms": 0,
+   "reads_text": false,
+   "prints_text": false,
+   "codes": false,
+   "stmt_wrap": 0
+  },
+  {
+   "path": "compiler/lib/qppm_passes/qppm_admission.ml",
+   "lines": 108,
+   "owner": "-",
+   "stmt_ctors": 1,
+   "stmt_mentions": 1,
+   "wild_arms": 0,
+   "reads_text": false,
+   "prints_text": false,
+   "codes": true,
+   "stmt_wrap": 0
+  },
+  {
+   "path": "compiler/lib/qppm_passes/qppm_effects.ml",
+   "lines": 40,
+   "owner": "-",
+   "stmt_ctors": 1,
+   "stmt_mentions": 1,
+   "wild_arms": 0,
+   "reads_text": false,
+   "prints_text": false,
+   "codes": false,
+   "stmt_wrap": 0
+  },
+  {
+   "path": "compiler/lib/qppm_passes/qppm_hygiene.ml",
+   "lines": 129,
+   "owner": "-",
+   "stmt_ctors": 1,
+   "stmt_mentions": 2,
+   "wild_arms": 0,
+   "reads_text": false,
+   "prints_text": false,
+   "codes": false,
+   "stmt_wrap": 0
+  },
+  {
+   "path": "compiler/lib/qppm_passes/qppm_scope.ml",
+   "lines": 65,
+   "owner": "-",
+   "stmt_ctors": 1,
+   "stmt_mentions": 1,
+   "wild_arms": 0,
+   "reads_text": false,
+   "prints_text": false,
+   "codes": false,
+   "stmt_wrap": 0
+  },
+  {
+   "path": "compiler/lib/qppm_passes/qppm_specialize.ml",
+   "lines": 150,
+   "owner": "-",
+   "stmt_ctors": 1,
+   "stmt_mentions": 2,
+   "wild_arms": 0,
+   "reads_text": false,
+   "prints_text": false,
+   "codes": false,
+   "stmt_wrap": 0
+  },
+  {
+   "path": "compiler/lib/qppm_passes/stream_z.ml",
+   "lines": 1213,
+   "owner": "-",
+   "stmt_ctors": 1,
+   "stmt_mentions": 9,
+   "wild_arms": 0,
+   "reads_text": false,
+   "prints_text": false,
+   "codes": false,
+   "stmt_wrap": 0
+  },
+  {
+   "path": "compiler/lib/qppm_to_qec/local_plan.ml",
+   "lines": 142,
+   "owner": "-",
+   "stmt_ctors": 4,
+   "stmt_mentions": 9,
+   "wild_arms": 0,
+   "reads_text": false,
+   "prints_text": false,
+   "codes": false,
+   "stmt_wrap": 17
+  },
+  {
+   "path": "compiler/lib/qppm_to_qec/lower_alloc.ml",
+   "lines": 425,
+   "owner": "-",
+   "stmt_ctors": 6,
+   "stmt_mentions": 25,
+   "wild_arms": 0,
+   "reads_text": false,
+   "prints_text": false,
+   "codes": true,
+   "stmt_wrap": 31
+  },
+  {
+   "path": "compiler/lib/qppm_to_qec/lower_desugar.ml",
+   "lines": 38,
+   "owner": "-",
+   "stmt_ctors": 1,
+   "stmt_mentions": 2,
+   "wild_arms": 0,
+   "reads_text": false,
+   "prints_text": false,
+   "codes": false,
+   "stmt_wrap": 0
+  },
+  {
+   "path": "compiler/lib/qppm_to_qec/lower_fuse.ml",
+   "lines": 529,
+   "owner": "-",
+   "stmt_ctors": 1,
+   "stmt_mentions": 29,
+   "wild_arms": 0,
+   "reads_text": false,
+   "prints_text": false,
+   "codes": false,
+   "stmt_wrap": 0
+  },
+  {
+   "path": "compiler/lib/qppm_to_qec/lower_ir.ml",
+   "lines": 95,
+   "owner": "-",
+   "stmt_ctors": 1,
+   "stmt_mentions": 1,
+   "wild_arms": 0,
+   "reads_text": false,
+   "prints_text": false,
+   "codes": false,
+   "stmt_wrap": 0
+  },
+  {
+   "path": "compiler/lib/qppm_to_qec/lower_passes.ml",
+   "lines": 519,
+   "owner": "-",
+   "stmt_ctors": 2,
+   "stmt_mentions": 2,
+   "wild_arms": 1,
+   "reads_text": false,
+   "prints_text": false,
+   "codes": true,
+   "stmt_wrap": 2
+  },
+  {
+   "path": "compiler/lib/qppm_to_qec/lower_resolve.ml",
+   "lines": 528,
+   "owner": "-",
+   "stmt_ctors": 1,
+   "stmt_mentions": 3,
+   "wild_arms": 0,
+   "reads_text": false,
+   "prints_text": false,
+   "codes": false,
+   "stmt_wrap": 0
+  },
+  {
+   "path": "compiler/lib/qppm_to_qec/lower_select.ml",
+   "lines": 193,
+   "owner": "-",
+   "stmt_ctors": 2,
+   "stmt_mentions": 2,
+   "wild_arms": 0,
+   "reads_text": false,
+   "prints_text": false,
+   "codes": true,
+   "stmt_wrap": 0
+  },
+  {
+   "path": "compiler/lib/qppm_to_qec/lower_ssa.ml",
+   "lines": 87,
+   "owner": "-",
+   "stmt_ctors": 1,
+   "stmt_mentions": 1,
+   "wild_arms": 0,
+   "reads_text": false,
+   "prints_text": false,
+   "codes": false,
+   "stmt_wrap": 0
+  },
+  {
+   "path": "compiler/lib/qppm_to_qec/qec_blocks.ml",
+   "lines": 163,
+   "owner": "-",
+   "stmt_ctors": 4,
+   "stmt_mentions": 21,
+   "wild_arms": 0,
+   "reads_text": false,
+   "prints_text": false,
+   "codes": false,
+   "stmt_wrap": 0
+  },
+  {
+   "path": "compiler/lib/qppm_to_qec/rotation_synthesis.ml",
+   "lines": 160,
+   "owner": "-",
+   "stmt_ctors": 1,
+   "stmt_mentions": 1,
+   "wild_arms": 0,
+   "reads_text": false,
+   "prints_text": false,
+   "codes": false,
+   "stmt_wrap": 0
+  },
+  {
+   "path": "compiler/lib/qppm_to_qec/rules1.ml",
+   "lines": 2766,
+   "owner": "-",
+   "stmt_ctors": 10,
+   "stmt_mentions": 58,
+   "wild_arms": 1,
+   "reads_text": false,
+   "prints_text": false,
+   "codes": true,
+   "stmt_wrap": 76
+  },
+  {
+   "path": "compiler/lib/qppm_to_qec/spacelike.ml",
+   "lines": 440,
+   "owner": "-",
+   "stmt_ctors": 6,
+   "stmt_mentions": 37,
+   "wild_arms": 1,
+   "reads_text": false,
+   "prints_text": false,
+   "codes": false,
+   "stmt_wrap": 30
+  },
+  {
+   "path": "compiler/lib/qppm_to_qec/spacelike_chain.ml",
+   "lines": 270,
+   "owner": "-",
+   "stmt_ctors": 6,
+   "stmt_mentions": 39,
+   "wild_arms": 0,
+   "reads_text": false,
+   "prints_text": false,
+   "codes": false,
+   "stmt_wrap": 27
+  },
+  {
+   "path": "compiler/lib/qppm_to_qec/spacelike_pass.ml",
+   "lines": 305,
+   "owner": "-",
+   "stmt_ctors": 1,
+   "stmt_mentions": 1,
+   "wild_arms": 0,
+   "reads_text": false,
+   "prints_text": false,
+   "codes": false,
+   "stmt_wrap": 2
+  },
+  {
+   "path": "compiler/lib/syntax/qec_ast.ml",
+   "lines": 1109,
+   "owner": "-",
+   "stmt_ctors": 10,
+   "stmt_mentions": 94,
+   "wild_arms": 4,
+   "reads_text": false,
+   "prints_text": false,
+   "codes": true,
+   "stmt_wrap": 11
+  },
+  {
+   "path": "compiler/lib/syntax/qec_print.ml",
+   "lines": 299,
+   "owner": "-",
+   "stmt_ctors": 10,
+   "stmt_mentions": 25,
+   "wild_arms": 0,
+   "reads_text": false,
+   "prints_text": false,
+   "codes": true,
+   "stmt_wrap": 0
+  },
+  {
+   "path": "compiler/lib/syntax/qec_text_input.ml",
+   "lines": 461,
+   "owner": "-",
+   "stmt_ctors": 9,
+   "stmt_mentions": 12,
+   "wild_arms": 0,
+   "reads_text": false,
+   "prints_text": false,
+   "codes": true,
+   "stmt_wrap": 17
+  },
+  {
+   "path": "compiler/lib/syntax/qppm_ast.ml",
+   "lines": 232,
+   "owner": "-",
+   "stmt_ctors": 1,
+   "stmt_mentions": 4,
+   "wild_arms": 0,
+   "reads_text": false,
+   "prints_text": false,
+   "codes": true,
+   "stmt_wrap": 0
+  },
+  {
+   "path": "compiler/lib/syntax/qppm_parse.ml",
+   "lines": 899,
+   "owner": "-",
+   "stmt_ctors": 1,
+   "stmt_mentions": 1,
+   "wild_arms": 0,
+   "reads_text": false,
+   "prints_text": false,
+   "codes": true,
+   "stmt_wrap": 0
+  },
+  {
+   "path": "compiler/test/affine_loop_records.ml",
+   "lines": 51,
+   "owner": "-",
+   "stmt_ctors": 1,
+   "stmt_mentions": 1,
+   "wild_arms": 0,
+   "reads_text": false,
+   "prints_text": true,
+   "codes": false,
+   "stmt_wrap": 1
+  },
+  {
+   "path": "compiler/test/allocation_extents.ml",
+   "lines": 116,
+   "owner": "-",
+   "stmt_ctors": 2,
+   "stmt_mentions": 2,
+   "wild_arms": 0,
+   "reads_text": false,
+   "prints_text": true,
+   "codes": true,
+   "stmt_wrap": 9
+  },
+  {
+   "path": "compiler/test/ancilla_prepare.ml",
+   "lines": 92,
+   "owner": "-",
+   "stmt_ctors": 1,
+   "stmt_mentions": 1,
+   "wild_arms": 0,
+   "reads_text": false,
+   "prints_text": true,
+   "codes": true,
+   "stmt_wrap": 2
+  },
+  {
+   "path": "compiler/test/artifact_export_tests.ml",
+   "lines": 55,
+   "owner": "-",
+   "stmt_ctors": 0,
+   "stmt_mentions": 0,
+   "wild_arms": 0,
+   "reads_text": false,
+   "prints_text": true,
+   "codes": false,
+   "stmt_wrap": 0
+  },
+  {
+   "path": "compiler/test/atomic_decode.ml",
+   "lines": 71,
+   "owner": "-",
+   "stmt_ctors": 0,
+   "stmt_mentions": 0,
+   "wild_arms": 0,
+   "reads_text": false,
+   "prints_text": false,
+   "codes": true,
+   "stmt_wrap": 1
+  },
+  {
+   "path": "compiler/test/binder_scope.ml",
+   "lines": 62,
+   "owner": "-",
+   "stmt_ctors": 0,
+   "stmt_mentions": 0,
+   "wild_arms": 0,
+   "reads_text": false,
+   "prints_text": true,
+   "codes": false,
+   "stmt_wrap": 0
+  },
+  {
+   "path": "compiler/test/borrowed_maintenance.ml",
+   "lines": 65,
+   "owner": "-",
+   "stmt_ctors": 1,
+   "stmt_mentions": 1,
+   "wild_arms": 0,
+   "reads_text": false,
+   "prints_text": false,
+   "codes": false,
+   "stmt_wrap": 2
+  },
+  {
+   "path": "compiler/test/call_export_capture.ml",
+   "lines": 67,
+   "owner": "-",
+   "stmt_ctors": 1,
+   "stmt_mentions": 1,
+   "wild_arms": 0,
+   "reads_text": false,
+   "prints_text": false,
+   "codes": false,
+   "stmt_wrap": 1
+  },
+  {
+   "path": "compiler/test/call_return.ml",
+   "lines": 43,
+   "owner": "-",
+   "stmt_ctors": 2,
+   "stmt_mentions": 2,
+   "wild_arms": 0,
+   "reads_text": false,
+   "prints_text": true,
+   "codes": false,
+   "stmt_wrap": 0
+  },
+  {
+   "path": "compiler/test/check_requires_tool.ml",
+   "lines": 101,
+   "owner": "-",
+   "stmt_ctors": 0,
+   "stmt_mentions": 0,
+   "wild_arms": 0,
+   "reads_text": true,
+   "prints_text": true,
+   "codes": true,
+   "stmt_wrap": 0
+  },
+  {
+   "path": "compiler/test/code_phases.ml",
+   "lines": 123,
+   "owner": "-",
+   "stmt_ctors": 0,
+   "stmt_mentions": 0,
+   "wild_arms": 0,
+   "reads_text": true,
+   "prints_text": true,
+   "codes": true,
+   "stmt_wrap": 0
+  },
+  {
+   "path": "compiler/test/code_selection.ml",
+   "lines": 87,
+   "owner": "-",
+   "stmt_ctors": 1,
+   "stmt_mentions": 1,
+   "wild_arms": 0,
+   "reads_text": false,
+   "prints_text": true,
+   "codes": true,
+   "stmt_wrap": 1
+  },
+  {
+   "path": "compiler/test/compiled_renaming.ml",
+   "lines": 39,
+   "owner": "-",
+   "stmt_ctors": 0,
+   "stmt_mentions": 0,
+   "wild_arms": 0,
+   "reads_text": false,
+   "prints_text": true,
+   "codes": false,
+   "stmt_wrap": 0
+  },
+  {
+   "path": "compiler/test/conditional_indices.ml",
+   "lines": 37,
+   "owner": "-",
+   "stmt_ctors": 1,
+   "stmt_mentions": 1,
+   "wild_arms": 0,
+   "reads_text": false,
+   "prints_text": false,
+   "codes": false,
+   "stmt_wrap": 0
+  },
+  {
+   "path": "compiler/test/contracted_addressed.ml",
+   "lines": 95,
+   "owner": "-",
+   "stmt_ctors": 0,
+   "stmt_mentions": 2,
+   "wild_arms": 0,
+   "reads_text": false,
+   "prints_text": true,
+   "codes": false,
+   "stmt_wrap": 5
+  },
+  {
+   "path": "compiler/test/contracted_extraction.ml",
+   "lines": 71,
+   "owner": "-",
+   "stmt_ctors": 0,
+   "stmt_mentions": 1,
+   "wild_arms": 0,
+   "reads_text": true,
+   "prints_text": true,
+   "codes": true,
+   "stmt_wrap": 2
+  },
+  {
+   "path": "compiler/test/contracted_maintenance.ml",
+   "lines": 73,
+   "owner": "-",
+   "stmt_ctors": 0,
+   "stmt_mentions": 0,
+   "wild_arms": 0,
+   "reads_text": false,
+   "prints_text": true,
+   "codes": false,
+   "stmt_wrap": 0
+  },
+  {
+   "path": "compiler/test/css_prep_validation.ml",
+   "lines": 119,
+   "owner": "-",
+   "stmt_ctors": 1,
+   "stmt_mentions": 1,
+   "wild_arms": 0,
+   "reads_text": false,
+   "prints_text": true,
+   "codes": true,
+   "stmt_wrap": 2
+  },
+  {
+   "path": "compiler/test/data_family_separation.ml",
+   "lines": 30,
+   "owner": "-",
+   "stmt_ctors": 1,
+   "stmt_mentions": 1,
+   "wild_arms": 0,
+   "reads_text": false,
+   "prints_text": false,
+   "codes": false,
+   "stmt_wrap": 1
+  },
+  {
+   "path": "compiler/test/descending_record_read.ml",
+   "lines": 44,
+   "owner": "-",
+   "stmt_ctors": 1,
+   "stmt_mentions": 1,
+   "wild_arms": 0,
+   "reads_text": false,
+   "prints_text": true,
+   "codes": false,
+   "stmt_wrap": 1
+  },
+  {
+   "path": "compiler/test/descending_resources.ml",
+   "lines": 77,
+   "owner": "-",
+   "stmt_ctors": 1,
+   "stmt_mentions": 3,
+   "wild_arms": 0,
+   "reads_text": false,
+   "prints_text": false,
+   "codes": false,
+   "stmt_wrap": 0
+  },
+  {
+   "path": "compiler/test/descending_return.ml",
+   "lines": 85,
+   "owner": "-",
+   "stmt_ctors": 1,
+   "stmt_mentions": 1,
+   "wild_arms": 0,
+   "reads_text": false,
+   "prints_text": true,
+   "codes": false,
+   "stmt_wrap": 1
+  },
+  {
+   "path": "compiler/test/direct_frames.ml",
+   "lines": 30,
+   "owner": "-",
+   "stmt_ctors": 0,
+   "stmt_mentions": 0,
+   "wild_arms": 0,
+   "reads_text": false,
+   "prints_text": true,
+   "codes": false,
+   "stmt_wrap": 0
+  },
+  {
+   "path": "compiler/test/embedded_scope.ml",
+   "lines": 47,
+   "owner": "-",
+   "stmt_ctors": 2,
+   "stmt_mentions": 2,
+   "wild_arms": 0,
+   "reads_text": false,
+   "prints_text": true,
+   "codes": false,
+   "stmt_wrap": 2
+  },
+  {
+   "path": "compiler/test/explicit_maintenance.ml",
+   "lines": 105,
+   "owner": "-",
+   "stmt_ctors": 0,
+   "stmt_mentions": 1,
+   "wild_arms": 0,
+   "reads_text": false,
+   "prints_text": true,
+   "codes": true,
+   "stmt_wrap": 3
+  },
+  {
+   "path": "compiler/test/extraction_extents.ml",
+   "lines": 32,
+   "owner": "-",
+   "stmt_ctors": 0,
+   "stmt_mentions": 2,
+   "wild_arms": 0,
+   "reads_text": false,
+   "prints_text": false,
+   "codes": false,
+   "stmt_wrap": 2
+  },
+  {
+   "path": "compiler/test/extraction_loops.ml",
+   "lines": 55,
+   "owner": "-",
+   "stmt_ctors": 0,
+   "stmt_mentions": 1,
+   "wild_arms": 0,
+   "reads_text": false,
+   "prints_text": true,
+   "codes": true,
+   "stmt_wrap": 2
+  },
+  {
+   "path": "compiler/test/extraction_scope.ml",
+   "lines": 70,
+   "owner": "-",
+   "stmt_ctors": 0,
+   "stmt_mentions": 1,
+   "wild_arms": 0,
+   "reads_text": false,
+   "prints_text": true,
+   "codes": true,
+   "stmt_wrap": 2
+  },
+  {
+   "path": "compiler/test/extraction_sequence.ml",
+   "lines": 54,
+   "owner": "-",
+   "stmt_ctors": 0,
+   "stmt_mentions": 1,
+   "wild_arms": 0,
+   "reads_text": false,
+   "prints_text": true,
+   "codes": true,
+   "stmt_wrap": 2
+  },
+  {
+   "path": "compiler/test/extraction_targets.ml",
+   "lines": 135,
+   "owner": "-",
+   "stmt_ctors": 0,
+   "stmt_mentions": 3,
+   "wild_arms": 0,
+   "reads_text": false,
+   "prints_text": true,
+   "codes": true,
+   "stmt_wrap": 5
+  },
+  {
+   "path": "compiler/test/factory_latency.ml",
+   "lines": 50,
+   "owner": "-",
+   "stmt_ctors": 0,
+   "stmt_mentions": 0,
+   "wild_arms": 0,
+   "reads_text": false,
+   "prints_text": false,
+   "codes": true,
+   "stmt_wrap": 2
+  },
+  {
+   "path": "compiler/test/factory_output.ml",
+   "lines": 70,
+   "owner": "-",
+   "stmt_ctors": 0,
+   "stmt_mentions": 0,
+   "wild_arms": 0,
+   "reads_text": true,
+   "prints_text": true,
+   "codes": false,
+   "stmt_wrap": 0
+  },
+  {
+   "path": "compiler/test/factory_representation.ml",
+   "lines": 56,
+   "owner": "-",
+   "stmt_ctors": 0,
+   "stmt_mentions": 0,
+   "wild_arms": 0,
+   "reads_text": false,
+   "prints_text": true,
+   "codes": false,
+   "stmt_wrap": 0
+  },
+  {
+   "path": "compiler/test/frame_execution.ml",
+   "lines": 93,
+   "owner": "-",
+   "stmt_ctors": 1,
+   "stmt_mentions": 3,
+   "wild_arms": 0,
+   "reads_text": false,
+   "prints_text": true,
+   "codes": true,
+   "stmt_wrap": 4
+  },
+  {
+   "path": "compiler/test/frame_materialization.ml",
+   "lines": 52,
+   "owner": "-",
+   "stmt_ctors": 0,
+   "stmt_mentions": 0,
+   "wild_arms": 0,
+   "reads_text": false,
+   "prints_text": true,
+   "codes": true,
+   "stmt_wrap": 1
+  },
+  {
+   "path": "compiler/test/fused_cx.ml",
+   "lines": 1611,
+   "owner": "-",
+   "stmt_ctors": 5,
+   "stmt_mentions": 30,
+   "wild_arms": 0,
+   "reads_text": false,
+   "prints_text": true,
+   "codes": true,
+   "stmt_wrap": 18
+  },
+  {
+   "path": "compiler/test/ge2021_component.ml",
+   "lines": 124,
+   "owner": "-",
+   "stmt_ctors": 0,
+   "stmt_mentions": 0,
+   "wild_arms": 0,
+   "reads_text": true,
+   "prints_text": true,
+   "codes": true,
+   "stmt_wrap": 0
+  },
+  {
+   "path": "compiler/test/ge2021_round.ml",
+   "lines": 31,
+   "owner": "-",
+   "stmt_ctors": 0,
+   "stmt_mentions": 1,
+   "wild_arms": 0,
+   "reads_text": true,
+   "prints_text": true,
+   "codes": true,
+   "stmt_wrap": 2
+  },
+  {
+   "path": "compiler/test/general_code.ml",
+   "lines": 146,
+   "owner": "-",
+   "stmt_ctors": 1,
+   "stmt_mentions": 1,
+   "wild_arms": 0,
+   "reads_text": false,
+   "prints_text": true,
+   "codes": true,
+   "stmt_wrap": 1
+  },
+  {
+   "path": "compiler/test/guard_composition.ml",
+   "lines": 106,
+   "owner": "-",
+   "stmt_ctors": 1,
+   "stmt_mentions": 1,
+   "wild_arms": 0,
+   "reads_text": false,
+   "prints_text": true,
+   "codes": false,
+   "stmt_wrap": 1
+  },
+  {
+   "path": "compiler/test/guard_empty_scope.ml",
+   "lines": 61,
+   "owner": "-",
+   "stmt_ctors": 0,
+   "stmt_mentions": 0,
+   "wild_arms": 0,
+   "reads_text": false,
+   "prints_text": false,
+   "codes": false,
+   "stmt_wrap": 1
+  },
+  {
+   "path": "compiler/test/guard_overlap.ml",
+   "lines": 82,
+   "owner": "-",
+   "stmt_ctors": 0,
+   "stmt_mentions": 0,
+   "wild_arms": 0,
+   "reads_text": false,
+   "prints_text": false,
+   "codes": false,
+   "stmt_wrap": 1
+  },
+  {
+   "path": "compiler/test/guard_read.ml",
+   "lines": 92,
+   "owner": "-",
+   "stmt_ctors": 0,
+   "stmt_mentions": 0,
+   "wild_arms": 0,
+   "reads_text": false,
+   "prints_text": false,
+   "codes": false,
+   "stmt_wrap": 1
+  },
+  {
+   "path": "compiler/test/guard_reservation.ml",
+   "lines": 79,
+   "owner": "-",
+   "stmt_ctors": 1,
+   "stmt_mentions": 1,
+   "wild_arms": 0,
+   "reads_text": true,
+   "prints_text": true,
+   "codes": true,
+   "stmt_wrap": 2
+  },
+  {
+   "path": "compiler/test/lean_export_tests.ml",
+   "lines": 848,
+   "owner": "-",
+   "stmt_ctors": 5,
+   "stmt_mentions": 77,
+   "wild_arms": 0,
+   "reads_text": false,
+   "prints_text": true,
+   "codes": true,
+   "stmt_wrap": 23
+  },
+  {
+   "path": "compiler/test/local_clock_scaling.ml",
+   "lines": 374,
+   "owner": "-",
+   "stmt_ctors": 0,
+   "stmt_mentions": 0,
+   "wild_arms": 0,
+   "reads_text": false,
+   "prints_text": false,
+   "codes": false,
+   "stmt_wrap": 1
+  },
+  {
+   "path": "compiler/test/local_sequence.ml",
+   "lines": 27,
+   "owner": "-",
+   "stmt_ctors": 2,
+   "stmt_mentions": 2,
+   "wild_arms": 0,
+   "reads_text": false,
+   "prints_text": true,
+   "codes": false,
+   "stmt_wrap": 2
+  },
+  {
+   "path": "compiler/test/logical_delivery_extents.ml",
+   "lines": 120,
+   "owner": "-",
+   "stmt_ctors": 1,
+   "stmt_mentions": 1,
+   "wild_arms": 0,
+   "reads_text": false,
+   "prints_text": true,
+   "codes": true,
+   "stmt_wrap": 15
+  },
+  {
+   "path": "compiler/test/loop_frames.ml",
+   "lines": 61,
+   "owner": "-",
+   "stmt_ctors": 1,
+   "stmt_mentions": 1,
+   "wild_arms": 0,
+   "reads_text": false,
+   "prints_text": true,
+   "codes": true,
+   "stmt_wrap": 2
+  },
+  {
+   "path": "compiler/test/loop_record_order.ml",
+   "lines": 64,
+   "owner": "-",
+   "stmt_ctors": 1,
+   "stmt_mentions": 1,
+   "wild_arms": 0,
+   "reads_text": false,
+   "prints_text": true,
+   "codes": false,
+   "stmt_wrap": 1
+  },
+  {
+   "path": "compiler/test/lowering_ledger.ml",
+   "lines": 32,
+   "owner": "-",
+   "stmt_ctors": 1,
+   "stmt_mentions": 1,
+   "wild_arms": 0,
+   "reads_text": false,
+   "prints_text": false,
+   "codes": false,
+   "stmt_wrap": 0
+  },
+  {
+   "path": "compiler/test/magic_scope.ml",
+   "lines": 70,
+   "owner": "-",
+   "stmt_ctors": 0,
+   "stmt_mentions": 0,
+   "wild_arms": 0,
+   "reads_text": false,
+   "prints_text": true,
+   "codes": true,
+   "stmt_wrap": 2
+  },
+  {
+   "path": "compiler/test/measurement_manifest.ml",
+   "lines": 73,
+   "owner": "-",
+   "stmt_ctors": 2,
+   "stmt_mentions": 4,
+   "wild_arms": 0,
+   "reads_text": false,
+   "prints_text": false,
+   "codes": true,
+   "stmt_wrap": 0
+  },
+  {
+   "path": "compiler/test/multicode_layout.ml",
+   "lines": 505,
+   "owner": "-",
+   "stmt_ctors": 1,
+   "stmt_mentions": 5,
+   "wild_arms": 0,
+   "reads_text": true,
+   "prints_text": true,
+   "codes": true,
+   "stmt_wrap": 3
+  },
+  {
+   "path": "compiler/test/multicode_sys.ml",
+   "lines": 301,
+   "owner": "-",
+   "stmt_ctors": 0,
+   "stmt_mentions": 0,
+   "wild_arms": 0,
+   "reads_text": true,
+   "prints_text": true,
+   "codes": true,
+   "stmt_wrap": 0
+  },
+  {
+   "path": "compiler/test/noise_emission.ml",
+   "lines": 90,
+   "owner": "formalrv-46",
+   "stmt_ctors": 1,
+   "stmt_mentions": 1,
+   "wild_arms": 0,
+   "reads_text": false,
+   "prints_text": false,
+   "codes": false,
+   "stmt_wrap": 0
+  },
+  {
+   "path": "compiler/test/paper_extraction.ml",
+   "lines": 68,
+   "owner": "-",
+   "stmt_ctors": 0,
+   "stmt_mentions": 1,
+   "wild_arms": 0,
+   "reads_text": false,
+   "prints_text": true,
+   "codes": true,
+   "stmt_wrap": 2
+  },
+  {
+   "path": "compiler/test/phased_maintenance.ml",
+   "lines": 207,
+   "owner": "-",
+   "stmt_ctors": 0,
+   "stmt_mentions": 0,
+   "wild_arms": 0,
+   "reads_text": true,
+   "prints_text": true,
+   "codes": true,
+   "stmt_wrap": 0
+  },
+  {
+   "path": "compiler/test/physical_ranges.ml",
+   "lines": 97,
+   "owner": "-",
+   "stmt_ctors": 0,
+   "stmt_mentions": 0,
+   "wild_arms": 0,
+   "reads_text": false,
+   "prints_text": true,
+   "codes": true,
+   "stmt_wrap": 1
+  },
+  {
+   "path": "compiler/test/port_overwrite.ml",
+   "lines": 48,
+   "owner": "-",
+   "stmt_ctors": 1,
+   "stmt_mentions": 1,
+   "wild_arms": 0,
+   "reads_text": false,
+   "prints_text": true,
+   "codes": false,
+   "stmt_wrap": 1
+  },
+  {
+   "path": "compiler/test/prep_plus_scope.ml",
+   "lines": 81,
+   "owner": "-",
+   "stmt_ctors": 1,
+   "stmt_mentions": 4,
+   "wild_arms": 0,
+   "reads_text": false,
+   "prints_text": true,
+   "codes": true,
+   "stmt_wrap": 5
+  },
+  {
+   "path": "compiler/test/preparation_outline.ml",
+   "lines": 178,
+   "owner": "-",
+   "stmt_ctors": 1,
+   "stmt_mentions": 1,
+   "wild_arms": 0,
+   "reads_text": false,
+   "prints_text": true,
+   "codes": true,
+   "stmt_wrap": 2
+  },
+  {
+   "path": "compiler/test/presence_scope.ml",
+   "lines": 56,
+   "owner": "-",
+   "stmt_ctors": 1,
+   "stmt_mentions": 1,
+   "wild_arms": 0,
+   "reads_text": false,
+   "prints_text": true,
+   "codes": true,
+   "stmt_wrap": 2
+  },
+  {
+   "path": "compiler/test/profile_lowering.ml",
+   "lines": 34,
+   "owner": "-",
+   "stmt_ctors": 0,
+   "stmt_mentions": 0,
+   "wild_arms": 0,
+   "reads_text": false,
+   "prints_text": true,
+   "codes": false,
+   "stmt_wrap": 0
+  },
+  {
+   "path": "compiler/test/program_completeness.ml",
+   "lines": 182,
+   "owner": "-",
+   "stmt_ctors": 1,
+   "stmt_mentions": 2,
+   "wild_arms": 1,
+   "reads_text": false,
+   "prints_text": false,
+   "codes": false,
+   "stmt_wrap": 3
+  },
+  {
+   "path": "compiler/test/program_relocation.ml",
+   "lines": 74,
+   "owner": "-",
+   "stmt_ctors": 8,
+   "stmt_mentions": 13,
+   "wild_arms": 0,
+   "reads_text": false,
+   "prints_text": false,
+   "codes": false,
+   "stmt_wrap": 0
+  },
+  {
+   "path": "compiler/test/qec_call_projection.ml",
+   "lines": 109,
+   "owner": "-",
+   "stmt_ctors": 0,
+   "stmt_mentions": 0,
+   "wild_arms": 0,
+   "reads_text": false,
+   "prints_text": true,
+   "codes": true,
+   "stmt_wrap": 1
+  },
+  {
+   "path": "compiler/test/qec_canonical_text.ml",
+   "lines": 121,
+   "owner": "-",
+   "stmt_ctors": 2,
+   "stmt_mentions": 2,
+   "wild_arms": 0,
+   "reads_text": true,
+   "prints_text": true,
+   "codes": true,
+   "stmt_wrap": 5
+  },
+  {
+   "path": "compiler/test/qec_corpus.ml",
+   "lines": 167,
+   "owner": "-",
+   "stmt_ctors": 0,
+   "stmt_mentions": 0,
+   "wild_arms": 0,
+   "reads_text": false,
+   "prints_text": true,
+   "codes": false,
+   "stmt_wrap": 0
+  },
+  {
+   "path": "compiler/test/qec_family_extent.ml",
+   "lines": 76,
+   "owner": "-",
+   "stmt_ctors": 0,
+   "stmt_mentions": 0,
+   "wild_arms": 0,
+   "reads_text": false,
+   "prints_text": true,
+   "codes": true,
+   "stmt_wrap": 1
+  },
+  {
+   "path": "compiler/test/qec_family_scope.ml",
+   "lines": 67,
+   "owner": "-",
+   "stmt_ctors": 0,
+   "stmt_mentions": 0,
+   "wild_arms": 0,
+   "reads_text": false,
+   "prints_text": true,
+   "codes": true,
+   "stmt_wrap": 1
+  },
+  {
+   "path": "compiler/test/qec_gadget_probe.ml",
+   "lines": 122,
+   "owner": "-",
+   "stmt_ctors": 0,
+   "stmt_mentions": 0,
+   "wild_arms": 0,
+   "reads_text": true,
+   "prints_text": false,
+   "codes": true,
+   "stmt_wrap": 0
+  },
+  {
+   "path": "compiler/test/qec_operand_families.ml",
+   "lines": 65,
+   "owner": "-",
+   "stmt_ctors": 6,
+   "stmt_mentions": 9,
+   "wild_arms": 0,
+   "reads_text": false,
+   "prints_text": true,
+   "codes": true,
+   "stmt_wrap": 1
+  },
+  {
+   "path": "compiler/test/qec_protocol_capabilities.ml",
+   "lines": 149,
+   "owner": "-",
+   "stmt_ctors": 2,
+   "stmt_mentions": 10,
+   "wild_arms": 0,
+   "reads_text": true,
+   "prints_text": true,
+   "codes": true,
+   "stmt_wrap": 3
+  },
+  {
+   "path": "compiler/test/qec_scalar_scope.ml",
+   "lines": 74,
+   "owner": "-",
+   "stmt_ctors": 8,
+   "stmt_mentions": 11,
+   "wild_arms": 0,
+   "reads_text": false,
+   "prints_text": true,
+   "codes": true,
+   "stmt_wrap": 3
+  },
+  {
+   "path": "compiler/test/qec_text_input_tests.ml",
+   "lines": 94,
+   "owner": "-",
+   "stmt_ctors": 1,
+   "stmt_mentions": 3,
+   "wild_arms": 0,
+   "reads_text": true,
+   "prints_text": true,
+   "codes": true,
+   "stmt_wrap": 5
+  },
+  {
+   "path": "compiler/test/r1_corpus_oracle.ml",
+   "lines": 245,
+   "owner": "-",
+   "stmt_ctors": 1,
+   "stmt_mentions": 2,
+   "wild_arms": 0,
+   "reads_text": false,
+   "prints_text": true,
+   "codes": false,
+   "stmt_wrap": 0
+  },
+  {
+   "path": "compiler/test/r2_record_reservation.ml",
+   "lines": 256,
+   "owner": "-",
+   "stmt_ctors": 4,
+   "stmt_mentions": 13,
+   "wild_arms": 0,
+   "reads_text": false,
+   "prints_text": true,
+   "codes": true,
+   "stmt_wrap": 4
+  },
+  {
+   "path": "compiler/test/record_alias.ml",
+   "lines": 47,
+   "owner": "-",
+   "stmt_ctors": 1,
+   "stmt_mentions": 1,
+   "wild_arms": 0,
+   "reads_text": false,
+   "prints_text": true,
+   "codes": false,
+   "stmt_wrap": 1
+  },
+  {
+   "path": "compiler/test/record_parity_text.ml",
+   "lines": 85,
+   "owner": "-",
+   "stmt_ctors": 1,
+   "stmt_mentions": 1,
+   "wild_arms": 0,
+   "reads_text": true,
+   "prints_text": true,
+   "codes": true,
+   "stmt_wrap": 1
+  },
+  {
+   "path": "compiler/test/record_traces.ml",
+   "lines": 183,
+   "owner": "-",
+   "stmt_ctors": 3,
+   "stmt_mentions": 5,
+   "wild_arms": 1,
+   "reads_text": false,
+   "prints_text": false,
+   "codes": false,
+   "stmt_wrap": 6
+  },
+  {
+   "path": "compiler/test/recursive_contract.ml",
+   "lines": 138,
+   "owner": "-",
+   "stmt_ctors": 0,
+   "stmt_mentions": 0,
+   "wild_arms": 0,
+   "reads_text": true,
+   "prints_text": false,
+   "codes": false,
+   "stmt_wrap": 0
+  },
+  {
+   "path": "compiler/test/recursive_dispatch.ml",
+   "lines": 64,
+   "owner": "-",
+   "stmt_ctors": 2,
+   "stmt_mentions": 2,
+   "wild_arms": 0,
+   "reads_text": false,
+   "prints_text": false,
+   "codes": false,
+   "stmt_wrap": 2
+  },
+  {
+   "path": "compiler/test/recursive_frames.ml",
+   "lines": 162,
+   "owner": "-",
+   "stmt_ctors": 0,
+   "stmt_mentions": 0,
+   "wild_arms": 0,
+   "reads_text": false,
+   "prints_text": false,
+   "codes": true,
+   "stmt_wrap": 2
+  },
+  {
+   "path": "compiler/test/recursive_layout.ml",
+   "lines": 86,
+   "owner": "-",
+   "stmt_ctors": 0,
+   "stmt_mentions": 0,
+   "wild_arms": 1,
+   "reads_text": true,
+   "prints_text": false,
+   "codes": false,
+   "stmt_wrap": 1
+  },
+  {
+   "path": "compiler/test/recursive_record_context.ml",
+   "lines": 157,
+   "owner": "-",
+   "stmt_ctors": 2,
+   "stmt_mentions": 3,
+   "wild_arms": 0,
+   "reads_text": false,
+   "prints_text": true,
+   "codes": false,
+   "stmt_wrap": 3
+  },
+  {
+   "path": "compiler/test/recursive_replay.ml",
+   "lines": 283,
+   "owner": "-",
+   "stmt_ctors": 4,
+   "stmt_mentions": 12,
+   "wild_arms": 1,
+   "reads_text": false,
+   "prints_text": false,
+   "codes": false,
+   "stmt_wrap": 11
+  },
+  {
+   "path": "compiler/test/recursive_stub.ml",
+   "lines": 75,
+   "owner": "-",
+   "stmt_ctors": 0,
+   "stmt_mentions": 0,
+   "wild_arms": 0,
+   "reads_text": true,
+   "prints_text": true,
+   "codes": false,
+   "stmt_wrap": 0
+  },
+  {
+   "path": "compiler/test/release_scope_scaling.ml",
+   "lines": 249,
+   "owner": "-",
+   "stmt_ctors": 0,
+   "stmt_mentions": 0,
+   "wild_arms": 0,
+   "reads_text": true,
+   "prints_text": false,
+   "codes": false,
+   "stmt_wrap": 0
+  },
+  {
+   "path": "compiler/test/resource_lifetimes.ml",
+   "lines": 374,
+   "owner": "-",
+   "stmt_ctors": 0,
+   "stmt_mentions": 1,
+   "wild_arms": 0,
+   "reads_text": false,
+   "prints_text": false,
+   "codes": true,
+   "stmt_wrap": 2
+  },
+  {
+   "path": "compiler/test/resource_protocol_audit.ml",
+   "lines": 100,
+   "owner": "-",
+   "stmt_ctors": 1,
+   "stmt_mentions": 1,
+   "wild_arms": 0,
+   "reads_text": false,
+   "prints_text": false,
+   "codes": false,
+   "stmt_wrap": 1
+  },
+  {
+   "path": "compiler/test/resource_schedule.ml",
+   "lines": 309,
+   "owner": "-",
+   "stmt_ctors": 1,
+   "stmt_mentions": 1,
+   "wild_arms": 0,
+   "reads_text": false,
+   "prints_text": false,
+   "codes": true,
+   "stmt_wrap": 2
+  },
+  {
+   "path": "compiler/test/rotation_admission.ml",
+   "lines": 82,
+   "owner": "-",
+   "stmt_ctors": 1,
+   "stmt_mentions": 2,
+   "wild_arms": 0,
+   "reads_text": true,
+   "prints_text": true,
+   "codes": false,
+   "stmt_wrap": 2
+  },
+  {
+   "path": "compiler/test/rotation_resources.ml",
+   "lines": 47,
+   "owner": "-",
+   "stmt_ctors": 1,
+   "stmt_mentions": 4,
+   "wild_arms": 0,
+   "reads_text": false,
+   "prints_text": false,
+   "codes": false,
+   "stmt_wrap": 4
+  },
+  {
+   "path": "compiler/test/rotation_synthesis.ml",
+   "lines": 99,
+   "owner": "-",
+   "stmt_ctors": 1,
+   "stmt_mentions": 1,
+   "wild_arms": 0,
+   "reads_text": false,
+   "prints_text": false,
+   "codes": true,
+   "stmt_wrap": 0
+  },
+  {
+   "path": "compiler/test/scheduled_extraction.ml",
+   "lines": 144,
+   "owner": "-",
+   "stmt_ctors": 0,
+   "stmt_mentions": 1,
+   "wild_arms": 0,
+   "reads_text": false,
+   "prints_text": true,
+   "codes": true,
+   "stmt_wrap": 2
+  },
+  {
+   "path": "compiler/test/scoped_parents.ml",
+   "lines": 209,
+   "owner": "-",
+   "stmt_ctors": 0,
+   "stmt_mentions": 1,
+   "wild_arms": 0,
+   "reads_text": false,
+   "prints_text": false,
+   "codes": false,
+   "stmt_wrap": 4
+  },
+  {
+   "path": "compiler/test/scoped_recursive_choices.ml",
+   "lines": 51,
+   "owner": "-",
+   "stmt_ctors": 0,
+   "stmt_mentions": 0,
+   "wild_arms": 0,
+   "reads_text": false,
+   "prints_text": true,
+   "codes": false,
+   "stmt_wrap": 1
+  },
+  {
+   "path": "compiler/test/scoped_runtime_guards.ml",
+   "lines": 40,
+   "owner": "-",
+   "stmt_ctors": 0,
+   "stmt_mentions": 0,
+   "wild_arms": 0,
+   "reads_text": false,
+   "prints_text": true,
+   "codes": false,
+   "stmt_wrap": 1
+  },
+  {
+   "path": "compiler/test/selector_bands.ml",
+   "lines": 72,
+   "owner": "-",
+   "stmt_ctors": 0,
+   "stmt_mentions": 0,
+   "wild_arms": 0,
+   "reads_text": false,
+   "prints_text": true,
+   "codes": true,
+   "stmt_wrap": 2
+  },
+  {
+   "path": "compiler/test/service_ports.ml",
+   "lines": 60,
+   "owner": "-",
+   "stmt_ctors": 0,
+   "stmt_mentions": 0,
+   "wild_arms": 0,
+   "reads_text": false,
+   "prints_text": true,
+   "codes": true,
+   "stmt_wrap": 1
+  },
+  {
+   "path": "compiler/test/shared_maintenance.ml",
+   "lines": 86,
+   "owner": "-",
+   "stmt_ctors": 0,
+   "stmt_mentions": 1,
+   "wild_arms": 0,
+   "reads_text": false,
+   "prints_text": true,
+   "codes": true,
+   "stmt_wrap": 2
+  },
+  {
+   "path": "compiler/test/shared_parent.ml",
+   "lines": 17,
+   "owner": "-",
+   "stmt_ctors": 0,
+   "stmt_mentions": 0,
+   "wild_arms": 0,
+   "reads_text": false,
+   "prints_text": true,
+   "codes": false,
+   "stmt_wrap": 0
+  },
+  {
+   "path": "compiler/test/shared_preparation.ml",
+   "lines": 95,
+   "owner": "-",
+   "stmt_ctors": 1,
+   "stmt_mentions": 1,
+   "wild_arms": 0,
+   "reads_text": false,
+   "prints_text": true,
+   "codes": true,
+   "stmt_wrap": 2
+  },
+  {
+   "path": "compiler/test/signed_extraction.ml",
+   "lines": 107,
+   "owner": "-",
+   "stmt_ctors": 0,
+   "stmt_mentions": 1,
+   "wild_arms": 0,
+   "reads_text": false,
+   "prints_text": true,
+   "codes": true,
+   "stmt_wrap": 2
+  },
+  {
+   "path": "compiler/test/sized_decode.ml",
+   "lines": 82,
+   "owner": "-",
+   "stmt_ctors": 0,
+   "stmt_mentions": 0,
+   "wild_arms": 0,
+   "reads_text": false,
+   "prints_text": false,
+   "codes": false,
+   "stmt_wrap": 1
+  },
+  {
+   "path": "compiler/test/source_effects.ml",
+   "lines": 134,
+   "owner": "-",
+   "stmt_ctors": 0,
+   "stmt_mentions": 0,
+   "wild_arms": 0,
+   "reads_text": true,
+   "prints_text": true,
+   "codes": false,
+   "stmt_wrap": 0
+  },
+  {
+   "path": "compiler/test/source_passes.ml",
+   "lines": 92,
+   "owner": "-",
+   "stmt_ctors": 0,
+   "stmt_mentions": 0,
+   "wild_arms": 0,
+   "reads_text": false,
+   "prints_text": true,
+   "codes": false,
+   "stmt_wrap": 0
+  },
+  {
+   "path": "compiler/test/split_binding.ml",
+   "lines": 92,
+   "owner": "-",
+   "stmt_ctors": 2,
+   "stmt_mentions": 7,
+   "wild_arms": 0,
+   "reads_text": false,
+   "prints_text": true,
+   "codes": true,
+   "stmt_wrap": 10
+  },
+  {
+   "path": "compiler/test/stream_decode_input.ml",
+   "lines": 167,
+   "owner": "-",
+   "stmt_ctors": 0,
+   "stmt_mentions": 0,
+   "wild_arms": 0,
+   "reads_text": true,
+   "prints_text": true,
+   "codes": true,
+   "stmt_wrap": 0
+  },
+  {
+   "path": "compiler/test/stream_z.ml",
+   "lines": 653,
+   "owner": "-",
+   "stmt_ctors": 0,
+   "stmt_mentions": 0,
+   "wild_arms": 0,
+   "reads_text": true,
+   "prints_text": true,
+   "codes": true,
+   "stmt_wrap": 0
+  },
+  {
+   "path": "compiler/test/surgery_completion.ml",
+   "lines": 53,
+   "owner": "-",
+   "stmt_ctors": 0,
+   "stmt_mentions": 3,
+   "wild_arms": 0,
+   "reads_text": true,
+   "prints_text": true,
+   "codes": false,
+   "stmt_wrap": 1
+  },
+  {
+   "path": "compiler/test/surgery_preparation.ml",
+   "lines": 38,
+   "owner": "-",
+   "stmt_ctors": 1,
+   "stmt_mentions": 4,
+   "wild_arms": 0,
+   "reads_text": true,
+   "prints_text": true,
+   "codes": false,
+   "stmt_wrap": 4
+  },
+  {
+   "path": "compiler/test/surgery_semantics.ml",
+   "lines": 1381,
+   "owner": "-",
+   "stmt_ctors": 6,
+   "stmt_mentions": 17,
+   "wild_arms": 0,
+   "reads_text": true,
+   "prints_text": true,
+   "codes": true,
+   "stmt_wrap": 10
+  },
+  {
+   "path": "compiler/test/synth_multicode.ml",
+   "lines": 141,
+   "owner": "-",
+   "stmt_ctors": 0,
+   "stmt_mentions": 0,
+   "wild_arms": 0,
+   "reads_text": true,
+   "prints_text": true,
+   "codes": true,
+   "stmt_wrap": 0
+  },
+  {
+   "path": "compiler/test/sysc_listing_mutants.ml",
+   "lines": 942,
+   "owner": "formalrv-45",
+   "stmt_ctors": 0,
+   "stmt_mentions": 0,
+   "wild_arms": 0,
+   "reads_text": true,
+   "prints_text": false,
+   "codes": true,
+   "stmt_wrap": 0
+  },
+  {
+   "path": "compiler/test/sysc_listing_replay.ml",
+   "lines": 268,
+   "owner": "formalrv-45",
+   "stmt_ctors": 0,
+   "stmt_mentions": 0,
+   "wild_arms": 0,
+   "reads_text": true,
+   "prints_text": false,
+   "codes": true,
+   "stmt_wrap": 0
+  },
+  {
+   "path": "compiler/test/system_contract_input.ml",
+   "lines": 68,
+   "owner": "-",
+   "stmt_ctors": 0,
+   "stmt_mentions": 0,
+   "wild_arms": 0,
+   "reads_text": false,
+   "prints_text": true,
+   "codes": false,
+   "stmt_wrap": 0
+  },
+  {
+   "path": "compiler/test/system_injection.ml",
+   "lines": 388,
+   "owner": "-",
+   "stmt_ctors": 3,
+   "stmt_mentions": 7,
+   "wild_arms": 0,
+   "reads_text": false,
+   "prints_text": true,
+   "codes": true,
+   "stmt_wrap": 3
+  },
+  {
+   "path": "compiler/test/system_surgery.ml",
+   "lines": 253,
+   "owner": "-",
+   "stmt_ctors": 0,
+   "stmt_mentions": 0,
+   "wild_arms": 0,
+   "reads_text": false,
+   "prints_text": true,
+   "codes": true,
+   "stmt_wrap": 0
+  },
+  {
+   "path": "compiler/test/system_surgery_consumer.ml",
+   "lines": 146,
+   "owner": "-",
+   "stmt_ctors": 2,
+   "stmt_mentions": 2,
+   "wild_arms": 0,
+   "reads_text": false,
+   "prints_text": true,
+   "codes": true,
+   "stmt_wrap": 0
+  },
+  {
+   "path": "compiler/test/table_guard_release.ml",
+   "lines": 175,
+   "owner": "-",
+   "stmt_ctors": 0,
+   "stmt_mentions": 0,
+   "wild_arms": 0,
+   "reads_text": true,
+   "prints_text": true,
+   "codes": true,
+   "stmt_wrap": 0
+  },
+  {
+   "path": "compiler/test/transfer_protocol.ml",
+   "lines": 114,
+   "owner": "-",
+   "stmt_ctors": 0,
+   "stmt_mentions": 0,
+   "wild_arms": 0,
+   "reads_text": true,
+   "prints_text": true,
+   "codes": true,
+   "stmt_wrap": 0
+  },
+  {
+   "path": "compiler/test/y_encoder_routing.ml",
+   "lines": 230,
+   "owner": "-",
+   "stmt_ctors": 2,
+   "stmt_mentions": 2,
+   "wild_arms": 0,
+   "reads_text": false,
+   "prints_text": false,
+   "codes": false,
+   "stmt_wrap": 4
+  }
+ ],
+ "python_rows": [
+  {
+   "path": "scripts/census_staged_vs_r2.py",
+   "lines": 84,
+   "owner": "formalrv-45",
+   "shared_reader": true,
+   "raw_read": false,
+   "cainxu": false,
+   "stmt_words": 0,
+   "class": "passes the path on"
+  },
+  {
+   "path": "scripts/check_audit_layout.py",
+   "lines": 175,
+   "owner": "-",
+   "shared_reader": true,
+   "raw_read": true,
+   "cainxu": true,
+   "stmt_words": 0,
+   "class": "passes the path on"
+  },
+  {
+   "path": "scripts/check_paper_generation.py",
+   "lines": 191,
+   "owner": "-",
+   "shared_reader": true,
+   "raw_read": true,
+   "cainxu": true,
+   "stmt_words": 0,
+   "class": "passes the path on"
+  },
+  {
+   "path": "scripts/check_staged_corpus.py",
+   "lines": 101,
+   "owner": "formalrv-45",
+   "shared_reader": true,
+   "raw_read": true,
+   "cainxu": false,
+   "stmt_words": 0,
+   "class": "passes the path on"
+  },
+  {
+   "path": "scripts/program_sources.py",
+   "lines": 402,
+   "owner": "-",
+   "shared_reader": true,
+   "raw_read": true,
+   "cainxu": true,
+   "stmt_words": 0,
+   "class": "passes the path on"
+  },
+  {
+   "path": "scripts/regenerate_paper_listings.py",
+   "lines": 146,
+   "owner": "formalrv-45",
+   "shared_reader": true,
+   "raw_read": true,
+   "cainxu": true,
+   "stmt_words": 0,
+   "class": "passes the path on"
+  },
+  {
+   "path": "scripts/sweep_staged_witness.py",
+   "lines": 155,
+   "owner": "formalrv-45",
+   "shared_reader": true,
+   "raw_read": true,
+   "cainxu": false,
+   "stmt_words": 0,
+   "class": "passes the path on"
+  },
+  {
+   "path": "scripts/system_resource_workspace.py",
+   "lines": 108,
+   "owner": "-",
+   "shared_reader": false,
+   "raw_read": true,
+   "cainxu": false,
+   "stmt_words": 0,
+   "class": "passes the path on"
+  },
+  {
+   "path": "scripts/artifact_checks/check_artifact_canonical.py",
+   "lines": 143,
+   "owner": "-",
+   "shared_reader": false,
+   "raw_read": true,
+   "cainxu": false,
+   "stmt_words": 0,
+   "class": "passes the path on"
+  },
+  {
+   "path": "scripts/artifact_checks/check_code_catalog.py",
+   "lines": 226,
+   "owner": "-",
+   "shared_reader": true,
+   "raw_read": false,
+   "cainxu": false,
+   "stmt_words": 3,
+   "class": "parses statements"
+  },
+  {
+   "path": "scripts/artifact_checks/check_machine_input_cli.py",
+   "lines": 127,
+   "owner": "-",
+   "shared_reader": false,
+   "raw_read": true,
+   "cainxu": false,
+   "stmt_words": 0,
+   "class": "passes the path on"
+  },
+  {
+   "path": "scripts/artifact_checks/check_sysprog_specs.py",
+   "lines": 355,
+   "owner": "-",
+   "shared_reader": true,
+   "raw_read": true,
+   "cainxu": false,
+   "stmt_words": 0,
+   "class": "passes the path on"
+  },
+  {
+   "path": "scripts/artifact_checks/check_system_corpus_compilation.py",
+   "lines": 60,
+   "owner": "-",
+   "shared_reader": true,
+   "raw_read": false,
+   "cainxu": false,
+   "stmt_words": 0,
+   "class": "passes the path on"
+  },
+  {
+   "path": "scripts/codemap/codemap.py",
+   "lines": 791,
+   "owner": "-",
+   "shared_reader": false,
+   "raw_read": true,
+   "cainxu": false,
+   "stmt_words": 0,
+   "class": "passes the path on"
+  },
+  {
+   "path": "scripts/generators/extract_corpus_exprs.py",
+   "lines": 164,
+   "owner": "-",
+   "shared_reader": true,
+   "raw_read": true,
+   "cainxu": false,
+   "stmt_words": 0,
+   "class": "passes the path on"
+  },
+  {
+   "path": "scripts/generators/make_yoked_code.py",
+   "lines": 236,
+   "owner": "-",
+   "shared_reader": false,
+   "raw_read": true,
+   "cainxu": false,
+   "stmt_words": 5,
+   "class": "parses statements"
+  },
+  {
+   "path": "scripts/machine_admission/admission.py",
+   "lines": 1463,
+   "owner": "-",
+   "shared_reader": true,
+   "raw_read": true,
+   "cainxu": false,
+   "stmt_words": 1,
+   "class": "looks for a few words"
+  },
+  {
+   "path": "scripts/machine_admission/tests/test_admission.py",
+   "lines": 723,
+   "owner": "-",
+   "shared_reader": false,
+   "raw_read": true,
+   "cainxu": false,
+   "stmt_words": 0,
+   "class": "passes the path on"
+  },
+  {
+   "path": "scripts/rewriters/clean_program_comments.py",
+   "lines": 85,
+   "owner": "-",
+   "shared_reader": false,
+   "raw_read": true,
+   "cainxu": false,
+   "stmt_words": 0,
+   "class": "passes the path on"
+  },
+  {
+   "path": "scripts/rewriters/regenerate_canonical.py",
+   "lines": 171,
+   "owner": "-",
+   "shared_reader": true,
+   "raw_read": true,
+   "cainxu": false,
+   "stmt_words": 0,
+   "class": "passes the path on"
+  },
+  {
+   "path": "scripts/rewriters/repair_paper_extraction_helpers.py",
+   "lines": 123,
+   "owner": "-",
+   "shared_reader": true,
+   "raw_read": false,
+   "cainxu": false,
+   "stmt_words": 0,
+   "class": "passes the path on"
+  },
+  {
+   "path": "scripts/rewriters/strip_name_prefixes.py",
+   "lines": 297,
+   "owner": "-",
+   "shared_reader": false,
+   "raw_read": true,
+   "cainxu": true,
+   "stmt_words": 0,
+   "class": "passes the path on"
+  },
+  {
+   "path": "scripts/surveys/inventory_artifact_bindings.py",
+   "lines": 126,
+   "owner": "-",
+   "shared_reader": true,
+   "raw_read": true,
+   "cainxu": false,
+   "stmt_words": 0,
+   "class": "passes the path on"
+  },
+  {
+   "path": "scripts/surveys/measure_expr_sizes.py",
+   "lines": 125,
+   "owner": "-",
+   "shared_reader": true,
+   "raw_read": true,
+   "cainxu": false,
+   "stmt_words": 0,
+   "class": "passes the path on"
+  },
+  {
+   "path": "scripts/tests/test_system_contract_input.py",
+   "lines": 99,
+   "owner": "-",
+   "shared_reader": true,
+   "raw_read": true,
+   "cainxu": false,
+   "stmt_words": 0,
+   "class": "passes the path on"
+  },
+  {
+   "path": "scripts/vm_audits/audit_allocation_extents.py",
+   "lines": 42,
+   "owner": "-",
+   "shared_reader": true,
+   "raw_read": false,
+   "cainxu": false,
+   "stmt_words": 0,
+   "class": "passes the path on"
+  },
+  {
+   "path": "scripts/vm_audits/audit_cainxu_code_blocks.py",
+   "lines": 277,
+   "owner": "-",
+   "shared_reader": true,
+   "raw_read": true,
+   "cainxu": true,
+   "stmt_words": 5,
+   "class": "parses statements"
+  },
+  {
+   "path": "scripts/vm_audits/audit_call_projection.py",
+   "lines": 33,
+   "owner": "-",
+   "shared_reader": true,
+   "raw_read": false,
+   "cainxu": false,
+   "stmt_words": 0,
+   "class": "passes the path on"
+  },
+  {
+   "path": "scripts/vm_audits/audit_channel_schedule.py",
+   "lines": 40,
+   "owner": "-",
+   "shared_reader": false,
+   "raw_read": false,
+   "cainxu": false,
+   "stmt_words": 0,
+   "class": "passes the path on"
+  },
+  {
+   "path": "scripts/vm_audits/audit_cursor_ssa.py",
+   "lines": 59,
+   "owner": "-",
+   "shared_reader": true,
+   "raw_read": false,
+   "cainxu": false,
+   "stmt_words": 0,
+   "class": "passes the path on"
+  },
+  {
+   "path": "scripts/vm_audits/audit_delivery_ports.py",
+   "lines": 48,
+   "owner": "-",
+   "shared_reader": true,
+   "raw_read": false,
+   "cainxu": false,
+   "stmt_words": 0,
+   "class": "passes the path on"
+  },
+  {
+   "path": "scripts/vm_audits/audit_encoder_phase.py",
+   "lines": 43,
+   "owner": "-",
+   "shared_reader": true,
+   "raw_read": false,
+   "cainxu": false,
+   "stmt_words": 0,
+   "class": "passes the path on"
+  },
+  {
+   "path": "scripts/vm_audits/audit_extraction_targets.py",
+   "lines": 42,
+   "owner": "-",
+   "shared_reader": true,
+   "raw_read": false,
+   "cainxu": false,
+   "stmt_words": 0,
+   "class": "passes the path on"
+  },
+  {
+   "path": "scripts/vm_audits/audit_family_calls.py",
+   "lines": 33,
+   "owner": "-",
+   "shared_reader": true,
+   "raw_read": false,
+   "cainxu": false,
+   "stmt_words": 0,
+   "class": "passes the path on"
+  },
+  {
+   "path": "scripts/vm_audits/audit_family_extent.py",
+   "lines": 34,
+   "owner": "-",
+   "shared_reader": true,
+   "raw_read": false,
+   "cainxu": false,
+   "stmt_words": 0,
+   "class": "passes the path on"
+  },
+  {
+   "path": "scripts/vm_audits/audit_ge2021_data_capacity.py",
+   "lines": 141,
+   "owner": "-",
+   "shared_reader": true,
+   "raw_read": true,
+   "cainxu": false,
+   "stmt_words": 0,
+   "class": "passes the path on"
+  },
+  {
+   "path": "scripts/vm_audits/audit_ge2021_qec_input.py",
+   "lines": 181,
+   "owner": "-",
+   "shared_reader": true,
+   "raw_read": true,
+   "cainxu": false,
+   "stmt_words": 2,
+   "class": "looks for a few words"
+  },
+  {
+   "path": "scripts/vm_audits/audit_maintenance_quantum.py",
+   "lines": 31,
+   "owner": "-",
+   "shared_reader": false,
+   "raw_read": false,
+   "cainxu": false,
+   "stmt_words": 0,
+   "class": "passes the path on"
+  },
+  {
+   "path": "scripts/vm_audits/audit_operand_families.py",
+   "lines": 40,
+   "owner": "-",
+   "shared_reader": true,
+   "raw_read": false,
+   "cainxu": false,
+   "stmt_words": 0,
+   "class": "passes the path on"
+  },
+  {
+   "path": "scripts/vm_audits/audit_paper_surface_components.py",
+   "lines": 56,
+   "owner": "-",
+   "shared_reader": true,
+   "raw_read": false,
+   "cainxu": true,
+   "stmt_words": 0,
+   "class": "passes the path on"
+  },
+  {
+   "path": "scripts/vm_audits/audit_physical_ranges.py",
+   "lines": 45,
+   "owner": "-",
+   "shared_reader": false,
+   "raw_read": false,
+   "cainxu": false,
+   "stmt_words": 0,
+   "class": "passes the path on"
+  },
+  {
+   "path": "scripts/vm_audits/audit_qec_scalar_scope.py",
+   "lines": 35,
+   "owner": "-",
+   "shared_reader": true,
+   "raw_read": false,
+   "cainxu": false,
+   "stmt_words": 0,
+   "class": "passes the path on"
+  },
+  {
+   "path": "scripts/vm_audits/audit_resource_paper_scale.py",
+   "lines": 134,
+   "owner": "-",
+   "shared_reader": true,
+   "raw_read": true,
+   "cainxu": false,
+   "stmt_words": 0,
+   "class": "passes the path on"
+  },
+  {
+   "path": "scripts/vm_audits/audit_selector_transport.py",
+   "lines": 38,
+   "owner": "-",
+   "shared_reader": false,
+   "raw_read": false,
+   "cainxu": false,
+   "stmt_words": 0,
+   "class": "passes the path on"
+  },
+  {
+   "path": "scripts/vm_audits/audit_split_binding.py",
+   "lines": 43,
+   "owner": "-",
+   "shared_reader": true,
+   "raw_read": false,
+   "cainxu": false,
+   "stmt_words": 0,
+   "class": "passes the path on"
+  },
+  {
+   "path": "ftq_vm/audit.py",
+   "lines": 538,
+   "owner": "-",
+   "shared_reader": true,
+   "raw_read": true,
+   "cainxu": false,
+   "stmt_words": 0,
+   "class": "passes the path on"
+  },
+  {
+   "path": "ftq_vm/audit_compiled_maintenance.py",
+   "lines": 195,
+   "owner": "-",
+   "shared_reader": true,
+   "raw_read": true,
+   "cainxu": false,
+   "stmt_words": 0,
+   "class": "passes the path on"
+  },
+  {
+   "path": "ftq_vm/symbolic.py",
+   "lines": 130,
+   "owner": "-",
+   "shared_reader": true,
+   "raw_read": true,
+   "cainxu": false,
+   "stmt_words": 0,
+   "class": "passes the path on"
+  },
+  {
+   "path": "ftq_vm/test_allocation_extents.py",
+   "lines": 61,
+   "owner": "-",
+   "shared_reader": true,
+   "raw_read": false,
+   "cainxu": false,
+   "stmt_words": 1,
+   "class": "looks for a few words"
+  },
+  {
+   "path": "ftq_vm/test_borrowed_maintenance.py",
+   "lines": 384,
+   "owner": "-",
+   "shared_reader": false,
+   "raw_read": true,
+   "cainxu": false,
+   "stmt_words": 1,
+   "class": "looks for a few words"
+  },
+  {
+   "path": "ftq_vm/test_call_projection.py",
+   "lines": 61,
+   "owner": "-",
+   "shared_reader": true,
+   "raw_read": false,
+   "cainxu": false,
+   "stmt_words": 0,
+   "class": "passes the path on"
+  },
+  {
+   "path": "ftq_vm/test_compiled_maintenance.py",
+   "lines": 154,
+   "owner": "-",
+   "shared_reader": true,
+   "raw_read": false,
+   "cainxu": false,
+   "stmt_words": 1,
+   "class": "looks for a few words"
+  },
+  {
+   "path": "ftq_vm/test_extraction_loops.py",
+   "lines": 79,
+   "owner": "-",
+   "shared_reader": true,
+   "raw_read": false,
+   "cainxu": false,
+   "stmt_words": 0,
+   "class": "passes the path on"
+  },
+  {
+   "path": "ftq_vm/test_extraction_sequence.py",
+   "lines": 65,
+   "owner": "-",
+   "shared_reader": true,
+   "raw_read": false,
+   "cainxu": false,
+   "stmt_words": 0,
+   "class": "passes the path on"
+  },
+  {
+   "path": "ftq_vm/test_family_calls.py",
+   "lines": 40,
+   "owner": "-",
+   "shared_reader": true,
+   "raw_read": false,
+   "cainxu": false,
+   "stmt_words": 0,
+   "class": "passes the path on"
+  },
+  {
+   "path": "ftq_vm/test_family_extent.py",
+   "lines": 36,
+   "owner": "-",
+   "shared_reader": true,
+   "raw_read": false,
+   "cainxu": false,
+   "stmt_words": 0,
+   "class": "passes the path on"
+  },
+  {
+   "path": "ftq_vm/test_multicode_layout.py",
+   "lines": 171,
+   "owner": "-",
+   "shared_reader": false,
+   "raw_read": true,
+   "cainxu": false,
+   "stmt_words": 0,
+   "class": "passes the path on"
+  },
+  {
+   "path": "ftq_vm/test_qec_text_cli.py",
+   "lines": 128,
+   "owner": "-",
+   "shared_reader": true,
+   "raw_read": true,
+   "cainxu": false,
+   "stmt_words": 1,
+   "class": "looks for a few words"
+  },
+  {
+   "path": "ftq_vm/test_recursive_bounds.py",
+   "lines": 87,
+   "owner": "-",
+   "shared_reader": false,
+   "raw_read": true,
+   "cainxu": false,
+   "stmt_words": 0,
+   "class": "passes the path on"
+  },
+  {
+   "path": "ftq_vm/test_resource_paper_scale.py",
+   "lines": 84,
+   "owner": "-",
+   "shared_reader": false,
+   "raw_read": true,
+   "cainxu": true,
+   "stmt_words": 1,
+   "class": "looks for a few words"
+  },
+  {
+   "path": "ftq_vm/test_scalable_resources.py",
+   "lines": 160,
+   "owner": "-",
+   "shared_reader": true,
+   "raw_read": false,
+   "cainxu": false,
+   "stmt_words": 0,
+   "class": "passes the path on"
+  },
+  {
+   "path": "ftq_vm/test_selector_transport.py",
+   "lines": 74,
+   "owner": "-",
+   "shared_reader": true,
+   "raw_read": false,
+   "cainxu": false,
+   "stmt_words": 0,
+   "class": "passes the path on"
+  },
+  {
+   "path": "FormalRV/Audit/CainXu2026/Resource/Reports/plan_2026_10_06_parallel_surgery/notes/R3_lp24_stats.py",
+   "lines": 132,
+   "owner": "formalrv-8e",
+   "shared_reader": true,
+   "raw_read": false,
+   "cainxu": true,
+   "stmt_words": 1,
+   "class": "looks for a few words"
+  },
+  {
+   "path": "FormalRV/Audit/CainXu2026/Resource/Reports/plan_2026_10_06_parallel_surgery/notes/R4_program_demand_model.py",
+   "lines": 248,
+   "owner": "formalrv-8e",
+   "shared_reader": true,
+   "raw_read": false,
+   "cainxu": true,
+   "stmt_words": 0,
+   "class": "passes the path on"
+  },
+  {
+   "path": "FormalRV/Audit/ExamplePipelineReview_2026_09_04/reproduce.py",
+   "lines": 231,
+   "owner": "-",
+   "shared_reader": true,
+   "raw_read": false,
+   "cainxu": true,
+   "stmt_words": 1,
+   "class": "looks for a few words"
+  },
+  {
+   "path": "FormalRV/Audit/ExamplePipelineReview_2026_09_04/verify_fixes.py",
+   "lines": 288,
+   "owner": "-",
+   "shared_reader": true,
+   "raw_read": false,
+   "cainxu": true,
+   "stmt_words": 2,
+   "class": "looks for a few words"
+  },
+  {
+   "path": "FormalRV/Audit/Gidney2025/Resource/Tools/Staged/make_paper_machine.py",
+   "lines": 59,
+   "owner": "formalrv-0e",
+   "shared_reader": false,
+   "raw_read": true,
+   "cainxu": false,
+   "stmt_words": 0,
+   "class": "passes the path on"
+  },
+  {
+   "path": "FormalRV/Audit/GidneyEkera2021/Resource/Tools/check_exponent_boundaries.py",
+   "lines": 273,
+   "owner": "-",
+   "shared_reader": true,
+   "raw_read": true,
+   "cainxu": false,
+   "stmt_words": 0,
+   "class": "passes the path on"
+  },
+  {
+   "path": "FormalRV/Audit/GidneyEkera2021/Resource/Tools/check_workspace_reuse.py",
+   "lines": 275,
+   "owner": "-",
+   "shared_reader": true,
+   "raw_read": true,
+   "cainxu": false,
+   "stmt_words": 0,
+   "class": "passes the path on"
+  },
+  {
+   "path": "FormalRV/Audit/GidneyEkera2021/Resource/Tools/make_staged_inputs.py",
+   "lines": 39,
+   "owner": "formalrv-45",
+   "shared_reader": true,
+   "raw_read": true,
+   "cainxu": false,
+   "stmt_words": 0,
+   "class": "passes the path on"
+  },
+  {
+   "path": "FormalRV/Examples/AncillaPreparation/audit.py",
+   "lines": 82,
+   "owner": "-",
+   "shared_reader": true,
+   "raw_read": false,
+   "cainxu": false,
+   "stmt_words": 0,
+   "class": "passes the path on"
+  },
+  {
+   "path": "FormalRV/Examples/GE2021Const/audit.py",
+   "lines": 112,
+   "owner": "-",
+   "shared_reader": true,
+   "raw_read": true,
+   "cainxu": false,
+   "stmt_words": 0,
+   "class": "passes the path on"
+  },
+  {
+   "path": "FormalRV/Examples/GE2021Masked/audit.py",
+   "lines": 158,
+   "owner": "-",
+   "shared_reader": true,
+   "raw_read": true,
+   "cainxu": false,
+   "stmt_words": 2,
+   "class": "looks for a few words"
+  },
+  {
+   "path": "FormalRV/Examples/GE2021Masked/contracted_compile.py",
+   "lines": 51,
+   "owner": "-",
+   "shared_reader": true,
+   "raw_read": false,
+   "cainxu": false,
+   "stmt_words": 0,
+   "class": "passes the path on"
+  },
+  {
+   "path": "FormalRV/Examples/GE2021Masked/outline_audit.py",
+   "lines": 140,
+   "owner": "-",
+   "shared_reader": false,
+   "raw_read": true,
+   "cainxu": false,
+   "stmt_words": 0,
+   "class": "passes the path on"
+  },
+  {
+   "path": "FormalRV/Examples/GE2021Masked/outline_preparations.py",
+   "lines": 67,
+   "owner": "-",
+   "shared_reader": true,
+   "raw_read": true,
+   "cainxu": false,
+   "stmt_words": 0,
+   "class": "passes the path on"
+  },
+  {
+   "path": "FormalRV/Examples/GE2021Masked/preparation_boundary_audit.py",
+   "lines": 77,
+   "owner": "-",
+   "shared_reader": false,
+   "raw_read": true,
+   "cainxu": false,
+   "stmt_words": 0,
+   "class": "passes the path on"
+  },
+  {
+   "path": "FormalRV/Examples/GE2021Masked/publish_preparation_audit.py",
+   "lines": 49,
+   "owner": "-",
+   "shared_reader": false,
+   "raw_read": true,
+   "cainxu": false,
+   "stmt_words": 0,
+   "class": "passes the path on"
+  },
+  {
+   "path": "FormalRV/Examples/GE2021Preparation/audit.py",
+   "lines": 189,
+   "owner": "-",
+   "shared_reader": true,
+   "raw_read": true,
+   "cainxu": false,
+   "stmt_words": 2,
+   "class": "looks for a few words"
+  },
+  {
+   "path": "FormalRV/Examples/GE2021PreparationShared/audit.py",
+   "lines": 181,
+   "owner": "-",
+   "shared_reader": true,
+   "raw_read": true,
+   "cainxu": false,
+   "stmt_words": 0,
+   "class": "passes the path on"
+  },
+  {
+   "path": "FormalRV/Examples/GE2021PreparationShared/placement_audit.py",
+   "lines": 391,
+   "owner": "-",
+   "shared_reader": true,
+   "raw_read": true,
+   "cainxu": false,
+   "stmt_words": 0,
+   "class": "passes the path on"
+  },
+  {
+   "path": "FormalRV/Examples/GE2021Round/audit.py",
+   "lines": 305,
+   "owner": "-",
+   "shared_reader": true,
+   "raw_read": true,
+   "cainxu": false,
+   "stmt_words": 0,
+   "class": "passes the path on"
+  },
+  {
+   "path": "FormalRV/Examples/RoutingLadder/audit.py",
+   "lines": 121,
+   "owner": "-",
+   "shared_reader": true,
+   "raw_read": false,
+   "cainxu": false,
+   "stmt_words": 0,
+   "class": "passes the path on"
+  },
+  {
+   "path": "FormalRV/Examples/SizedDecode/audit.py",
+   "lines": 170,
+   "owner": "-",
+   "shared_reader": true,
+   "raw_read": true,
+   "cainxu": false,
+   "stmt_words": 0,
+   "class": "passes the path on"
+  },
+  {
+   "path": "compiler/test/test_external_codes_cli.py",
+   "lines": 65,
+   "owner": "-",
+   "shared_reader": false,
+   "raw_read": true,
+   "cainxu": false,
+   "stmt_words": 2,
+   "class": "looks for a few words"
+  },
+  {
+   "path": "compiler/test/test_qec_sys_preflight.py",
+   "lines": 92,
+   "owner": "-",
+   "shared_reader": false,
+   "raw_read": false,
+   "cainxu": false,
+   "stmt_words": 0,
+   "class": "passes the path on"
+  },
+  {
+   "path": "compiler/examples/multicode/check_actual_codes.py",
+   "lines": 158,
+   "owner": "-",
+   "shared_reader": true,
+   "raw_read": true,
+   "cainxu": true,
+   "stmt_words": 1,
+   "class": "looks for a few words"
+  }
+ ],
+ "cainxu_qec_forms": [
+  [
+   "code header `NAME [[n,k,d]]:`",
+   1,
+   null
+  ],
+  [
+   "template `= canonical_product`",
+   3,
+   true
+  ],
+  [
+   "template `= canonical_batch`",
+   0,
+   false
+  ],
+  [
+   "code row `phase `",
+   0,
+   true
+  ],
+  [
+   "gadget header",
+   68,
+   true
+  ],
+  [
+   "gadget `requires` line",
+   58,
+   false
+  ],
+  [
+   "`= merge`",
+   287,
+   true
+  ],
+  [
+   "`= merge` with `* PROD` family",
+   0,
+   false
+  ],
+  [
+   "factor with `^` selector",
+   0,
+   false
+  ],
+  [
+   "`= mergebatch`",
+   0,
+   false
+  ],
+  [
+   "`extract `",
+   287,
+   true
+  ],
+  [
+   "`extract ` with `phase=`",
+   0,
+   false
+  ],
+  [
+   "`= split`",
+   287,
+   true
+  ],
+  [
+   "`decode rounds=`",
+   574,
+   true
+  ],
+  [
+   "`parity c[`",
+   0,
+   false
+  ],
+  [
+   "`prepare |0>`",
+   0,
+   false
+  ],
+  [
+   "`prepare <state> -> F[b][l]` (existing logical)",
+   0,
+   false
+  ],
+  [
+   "`magic |AutoCCZ>`",
+   0,
+   false
+  ],
+  [
+   "`magic |CCZ>`",
+   11,
+   true
+  ],
+  [
+   "`magic |T>`",
+   2,
+   true
+  ],
+  [
+   "`measure `",
+   0,
+   true
+  ],
+  [
+   "`frame on `",
+   280,
+   true
+  ],
+  [
+   "selector `¬`",
+   0,
+   false
+  ],
+  [
+   "`source c[`/`source m[` store",
+   0,
+   true
+  ],
+  [
+   "`uncompute ` call",
+   0,
+   true
+  ],
+  [
+   "`ppmrot(`",
+   3,
+   true
+  ],
+  [
+   "`when `",
+   72,
+   true
+  ],
+  [
+   "`surgery`/`part `/`system ` (the new forms)",
+   0,
+   null
+  ]
+ ],
+ "dispatch_trace": {
+  "statements": [
+   [
+    "BothZ1 W0 = surgery Z[LogicData[0][0]] & Z[LogicData[0][1]] on LogicData[0] with ancilla[0,1) -> c[0,2) commuting=proved distinct=proved",
+    "none: `unsupported QEC instruction` quoting the line",
+    "none: the reader returns `none`"
+   ],
+   [
+    "TeleZZ_0_64 W3 = surgery ALL v from 0 to 64 . Z[LogicData[0][v]] Z[LogicalAncilla[v][0]] on LogicData[0], ALL v from 0 to 64 . LogicalAncilla[v] with ancilla[40,18395) -> c[12,76) commuting=proved distinct=proved",
+    "none: `unsupported QEC instruction` quoting the line",
+    "none: the reader returns `none`"
+   ],
+   [
+    "extract surgery W0 rounds=2 using ancilla[1,6) -> syndrome[0,10)",
+    "extract",
+    "extract"
+   ],
+   [
+    "Z[LogicData[0][0]] & Z[LogicData[0][1]] = split W0 -> c[2,3)",
+    "= split",
+    "= split"
+   ],
+   [
+    "Z[LogicData[0][0]] = split W0 -> c[2,3)",
+    "= split",
+    "= split"
+   ]
+  ],
+  "code_rows": [
+   [
+    "part BothZ on FourTwoTwo sites=3 ancilla=1 layers=1 cokernel=0:",
+    "none: `unknown code row` quoting the row (or `a code row before any header`)",
+    "none: the reader returns `none`"
+   ],
+   [
+    "init |0> a[0,1)",
+    "none: `unknown code row` quoting the row (or `a code row before any header`)",
+    "not reached (indent 4 rows are read only under a code header)"
+   ],
+   [
+    "new Z[0] X[a.0]",
+    "none: `unknown code row` quoting the row (or `a code row before any header`)",
+    "not reached (indent 4 rows are read only under a code header)"
+   ],
+   [
+    "deform 0 Z[a.0]",
+    "none: `unknown code row` quoting the row (or `a code row before any header`)",
+    "not reached (indent 4 rows are read only under a code header)"
+   ],
+   [
+    "gives[0] Z[0] = new[0] new[2]",
+    "none: `unknown code row` quoting the row (or `a code row before any header`)",
+    "not reached (indent 4 rows are read only under a code header)"
+   ],
+   [
+    "by X[1] a[0]",
+    "none: `unknown code row` quoting the row (or `a code row before any header`)",
+    "not reached (indent 4 rows are read only under a code header)"
+   ],
+   [
+    "read Z a[0,1)",
+    "none: `unknown code row` quoting the row (or `a code row before any header`)",
+    "not reached (indent 4 rows are read only under a code header)"
+   ],
+   [
+    "system BothZ1 measures=2 bridges=0 layers=1 type2=0 distance=unclaimed:",
+    "none: `unknown code row` quoting the row (or `a code row before any header`)",
+    "none: the reader returns `none`"
+   ],
+   [
+    "slot 0 BothZ",
+    "none: `unknown code row` quoting the row (or `a code row before any header`)",
+    "not reached (indent 4 rows are read only under a code header)"
+   ],
+   [
+    "product[0] 0.gives[0]",
+    "none: `unknown code row` quoting the row (or `a code row before any header`)",
+    "not reached (indent 4 rows are read only under a code header)"
+   ],
+   [
+    "bridge[0] 0.new[12] 1.new[0]",
+    "none: `unknown code row` quoting the row (or `a code row before any header`)",
+    "not reached (indent 4 rows are read only under a code header)"
+   ],
+   [
+    "ALL v from 0 to 64 . fix bridge[v] Z[(v+1).0] on bridge[v]",
+    "none: `unknown code row` quoting the row (or `a code row before any header`)",
+    "not reached (indent 4 rows are read only under a code header)"
+   ]
+  ]
+ }
+}

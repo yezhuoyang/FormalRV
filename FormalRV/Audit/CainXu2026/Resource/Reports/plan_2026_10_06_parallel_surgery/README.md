@@ -47,3 +47,8 @@ Context: item A1 ("parallel surgery", OPEN) of
 - The frame rule of design section 2.4, which is new in revision 2 and unreviewed.
 - The fault distance of any merged code: unclaimed in every case.
 - Two cited papers that carry the paper's size claims are not in `Library/` and are unread.
+
+
+## Phase 0 (2026-10-06)
+
+`phase0/GATE.md` is the gate verdict; the design is at Revision 3 (after phase 0). Items X1, X2 (with X5), X4, X6, V0, V1, V2 and REF each have a verified report in `phase0/`, with their scripts. `phase0/STAGED_COMPILER_OWNER_points.md` and `phase0/VM_OWNER_points.md` are the two lane owners' inputs. The gate did not pass as designed: see GATE.md sections 1, 2 and 5 (decisions N1-N12).

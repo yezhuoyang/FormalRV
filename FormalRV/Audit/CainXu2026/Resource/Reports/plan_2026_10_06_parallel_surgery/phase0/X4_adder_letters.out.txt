@@ -1,0 +1,35 @@
+== adder on register w: 84 Toffoli layers (20758 Toffolis), 4 CX layers
+   Toffoli layers with a block that holds both letters, our teleport Z[a] Z[b] X[t]                     : 78 of 84  (136 block-layers)
+   Toffoli layers with a block that holds both letters, our fix-ups, first merges Z[b] Z[a] Z[a]        :  0 of 84  (0 block-layers)
+   Toffoli layers with a block that holds both letters, our fix-ups, second merges X[t] X[t] Z[b]       : 44 of 84  (44 block-layers)
+   Toffoli layers with a block that holds both letters, all data factors Z (paper sentence read as CCZ) :  0 of 84  (0 block-layers)
+   CX layers (control Z, target X) with a block that holds both letters: 3 of 4
+   fixed storage choice per logical qubit, Toffoli layers only: does not exist (8280 of 62274 factor constraints close an odd cycle)
+   fixed storage choice per logical qubit, Toffoli and CX layers: does not exist (9295 of 78952 factor constraints close an odd cycle)
+   heuristic storage choice (exchange X and Z rows on the 2087 qubits that are targets more often than controls): mixed Toffoli layers 76 of 84
+   CCZ reading: logical Hadamards needed around the Toffoli layers, applied only when a qubit changes role: 26956 in 83 layers (2 per Toffoli would be 41516)
+   t =    1 factors per block per window: Toffoli teleport windows, mixed letters allowed  30970; split by letter  30970 (x1.000)
+   t =    3 factors per block per window: Toffoli teleport windows, mixed letters allowed  10350; split by letter  10378 (x1.003)
+   t =    8 factors per block per window: Toffoli teleport windows, mixed letters allowed   3908; split by letter   3944 (x1.009)
+   t =   64 factors per block per window: Toffoli teleport windows, mixed letters allowed    534; split by letter    586 (x1.097)
+   t =  256 factors per block per window: Toffoli teleport windows, mixed letters allowed    174; split by letter    244 (x1.402)
+   t = 1160 factors per block per window: Toffoli teleport windows, mixed letters allowed     98; split by letter    166 (x1.694)
+   t = 1480 factors per block per window: Toffoli teleport windows, mixed letters allowed     84; split by letter    162 (x1.929)
+== adder on register p: 84 Toffoli layers (20758 Toffolis), 4 CX layers
+   Toffoli layers with a block that holds both letters, our teleport Z[a] Z[b] X[t]                     : 76 of 84  (134 block-layers)
+   Toffoli layers with a block that holds both letters, our fix-ups, first merges Z[b] Z[a] Z[a]        :  0 of 84  (0 block-layers)
+   Toffoli layers with a block that holds both letters, our fix-ups, second merges X[t] X[t] Z[b]       : 44 of 84  (44 block-layers)
+   Toffoli layers with a block that holds both letters, all data factors Z (paper sentence read as CCZ) :  0 of 84  (0 block-layers)
+   CX layers (control Z, target X) with a block that holds both letters: 3 of 4
+   fixed storage choice per logical qubit, Toffoli layers only: does not exist (8280 of 62274 factor constraints close an odd cycle)
+   fixed storage choice per logical qubit, Toffoli and CX layers: does not exist (10096 of 78952 factor constraints close an odd cycle)
+   heuristic storage choice (exchange X and Z rows on the 2087 qubits that are targets more often than controls): mixed Toffoli layers 76 of 84
+   CCZ reading: logical Hadamards needed around the Toffoli layers, applied only when a qubit changes role: 26956 in 83 layers (2 per Toffoli would be 41516)
+   t =    1 factors per block per window: Toffoli teleport windows, mixed letters allowed  30962; split by letter  30962 (x1.000)
+   t =    3 factors per block per window: Toffoli teleport windows, mixed letters allowed  10346; split by letter  10374 (x1.003)
+   t =    8 factors per block per window: Toffoli teleport windows, mixed letters allowed   3908; split by letter   3944 (x1.009)
+   t =   64 factors per block per window: Toffoli teleport windows, mixed letters allowed    534; split by letter    586 (x1.097)
+   t =  256 factors per block per window: Toffoli teleport windows, mixed letters allowed    174; split by letter    242 (x1.391)
+   t = 1160 factors per block per window: Toffoli teleport windows, mixed letters allowed     98; split by letter    166 (x1.694)
+   t = 1480 factors per block per window: Toffoli teleport windows, mixed letters allowed     84; split by letter    160 (x1.905)
+witness of the odd cycle (register w): in G s=1 logical 8348 and logical 8350 are both targets in block 5; in G s=2 the Toffoli (8348, 10434, 8350) has 8348 as a control and 8350 as its target
