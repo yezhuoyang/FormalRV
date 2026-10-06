@@ -49,6 +49,20 @@ Context: item A1 ("parallel surgery", OPEN) of
 - Two cited papers that carry the paper's size claims are not in `Library/` and are unread.
 
 
+## Revision 4 (2026-10-06): fault tolerance out of scope
+
+Owner rule: "We don't need to consider fault tolerance". The design is at revision 4: the system with one
+layer is the artifact, no distance is claimed, weights are a cost and not a refusal. Where this README says
+"revision 2" or lists the fault distance among the unresolved points, the design's section "Revision 4"
+governs.
+
+| File | Content |
+|---|---|
+| `DESIGN_parallel_surgery.md` | revision 4; owner summary first; change log in "Revision 4 (fault tolerance out of scope)"; reduced decision list in section 9.4 |
+| `phase0/GATE_rev4.md` | the phase 0 gate under the rule: remaining criteria, verdicts, obligations, the filled gap statement, the reduced decision list. `phase0/GATE.md` is the record of the gate as first run |
+| `phase0/X7_text_size.md` | phase 0b: text size without thickening and five ways under a cap; recommends an orbit basis with whole-orbit windows |
+| `phase0/X7_text_size.py`, `phase0/X7b_orbit_padding.py` and their `.out.txt` | the scripts and their printed output (small Python, under 0.6 GB) |
+
 ## Phase 0 (2026-10-06)
 
 `phase0/GATE.md` is the gate verdict; the design is at Revision 3 (after phase 0). Items X1, X2 (with X5), X4, X6, V0, V1, V2 and REF each have a verified report in `phase0/`, with their scripts. `phase0/STAGED_COMPILER_OWNER_points.md` and `phase0/VM_OWNER_points.md` are the two lane owners' inputs. The gate did not pass as designed: see GATE.md sections 1, 2 and 5 (decisions N1-N12).

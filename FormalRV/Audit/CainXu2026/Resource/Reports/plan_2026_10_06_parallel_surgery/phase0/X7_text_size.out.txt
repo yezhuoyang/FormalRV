@@ -1,0 +1,113 @@
+joined CainXu2026.qec: 12348115 bytes (COMPUTED); installed .sysprog stage: 347 MB (QUOTED X1.md 3.2)
+layouts evaluated in 35 s
+system text: 4126 bytes per product of a distinct system (MODEL: X1.md 3.2 total of 0.53 GB at t = 64 over 128462 products in 1049 distinct systems)
+
+== 1. baseline and option (1): identical parts shared across steps and slots (COMPUTED counts; exact light bytes = part text without `by` rows and logical-check sites; helpers and gains MODEL)
+   no window: adder 28319.2 s, program 212703-221709 d (X6 model, M3 + S2 + S1 phase 2)
+   L0  prog   t=64  | parts  1228 | instances   7542 | systems  1049 | steps/addition    2038 | light part text   448.2 MB | helpers full   6789.5 MB, delta  3192.1 MB | system text  530.0 MB | adder   53.8- 104.7 s | program gain x3.94-4.53
+        sample of 16 parts: mean `by` rows 1.49 MB, mean naive logical-check sites 214395, mean unwanted classes 628, mean light text 0.38 MB  =>  MODEL total with `by` rows 2284 MB; helpers with the naive logical checks: full 30405 MB, delta 26808 MB
+        classes under plain index translation i -> i + c (not a symmetry of the header basis): 167
+   L0  prog   t=8   | parts  7988 | instances  51654 | systems  7509 | steps/addition   14590 | light part text   917.9 MB | helpers full  41356.0 MB, delta 16366.3 MB | system text  520.5 MB | adder  359.1- 415.8 s | program gain x3.82-4.36
+        sample of 16 parts: mean `by` rows 2.08 MB, mean naive logical-check sites 69947, mean unwanted classes 279, mean light text 0.12 MB  =>  MODEL total with `by` rows 17520 MB; helpers with the naive logical checks: full 91475 MB, delta 66485 MB
+        classes under plain index translation i -> i + c (not a symmetry of the header basis): 122
+
+== 2. option (2): windows on a fixed grid of the block index (grid: bucket = index // t; res: bucket = (index mod stride, index // (stride * t)) with the stride of the layer on that block)
+   L0  grid   t=8   | parts  2690 | instances  74310 | systems  9288 | steps/addition   20188 | light part text   207.1 MB | helpers full  13289.9 MB, delta  4353.4 MB | system text  487.7 MB | adder  495.2- 573.4 s | program gain x3.76-4.29
+   L0  grid   t=64  | parts   812 | instances  13408 | systems  1785 | steps/addition    3828 | light part text   121.3 MB | helpers full   4161.5 MB, delta  1573.4 MB | system text  503.8 MB | adder   97.3- 189.5 s | program gain x3.91-4.50
+   L0  res    t=8   | parts  1498 | instances  42694 | systems  5148 | steps/addition   11416 | light part text   173.7 MB | helpers full   7727.8 MB, delta  2984.9 MB | system text  488.6 MB | adder  281.9- 326.4 s | program gain x3.85-4.40
+   L0  res    t=64  | parts   352 | instances   6644 | systems   781 | steps/addition    1732 | light part text   107.3 MB | helpers full   1915.8 MB, delta   860.7 MB | system text  500.9 MB | adder   46.3-  90.2 s | program gain x3.95-4.53
+        sample of 16 parts: mean `by` rows 1.36 MB, mean naive logical-check sites 213065, mean unwanted classes 487, mean light text 0.29 MB  =>  MODEL total with `by` rows 587 MB; helpers with the naive logical checks: full 8643 MB, delta 7588 MB
+
+== 3. option (3): layout with the register bases on block boundaries, alone and with the grids
+   L1  prog   t=8   | parts  7036 | instances  51526 | systems  5528 | steps/addition   14329 | light part text   746.6 MB | helpers full  35982.1 MB, delta 13435.2 MB | system text  347.6 MB | adder  352.7- 408.4 s | program gain x3.82-4.37
+   L1  prog   t=64  | parts  1034 | instances   7330 | systems   784 | steps/addition    2011 | light part text   351.3 MB | helpers full   5636.4 MB, delta  2527.2 MB | system text  350.9 MB | adder   53.1- 103.4 s | program gain x3.94-4.53
+   L1  grid   t=8   | parts  2683 | instances  74290 | systems  7132 | steps/addition   19971 | light part text   206.5 MB | helpers full  13254.2 MB, delta  4339.8 MB | system text  314.1 MB | adder  490.0- 567.3 s | program gain x3.76-4.30
+   L1  grid   t=64  | parts   795 | instances  13156 | systems  1519 | steps/addition    3797 | light part text   117.1 MB | helpers full   4052.2 MB, delta  1483.4 MB | system text  324.1 MB | adder   96.5- 188.0 s | program gain x3.91-4.50
+   L1  res    t=8   | parts  1497 | instances  42590 | systems  3924 | steps/addition   11495 | light part text   171.7 MB | helpers full   7708.4 MB, delta  2963.7 MB | system text  319.2 MB | adder  283.8- 328.6 s | program gain x3.85-4.40
+   L1  res    t=64  | parts   319 | instances   6364 | systems   606 | steps/addition    1733 | light part text   102.7 MB | helpers full   1745.2 MB, delta   793.6 MB | system text  324.4 MB | adder   46.3-  90.2 s | program gain x3.95-4.53
+        sample of 16 parts: mean `by` rows 1.60 MB, mean naive logical-check sites 179054, mean unwanted classes 528, mean light text 0.28 MB  =>  MODEL total with `by` rows 614 MB; helpers with the naive logical checks: full 6869 MB, delta 5917 MB
+
+== 6. option (5): smaller t (program-order cut and residue grid, installed layout)
+   L0  prog   t=1   | parts  2960 | instances 407000 | systems 39149 | steps/addition  115476 | light part text   144.0 MB | helpers full  14025.1 MB, delta  3755.0 MB | system text  428.8 MB | adder 2813.1-3257.2 s | program gain x2.97-3.37
+        sample of 16 parts: mean `by` rows 1.20 MB, mean naive logical-check sites 250, mean unwanted classes 2, mean light text 0.05 MB  =>  MODEL total with `by` rows 3698 MB; helpers with the naive logical checks: full 14091 MB, delta 3821 MB
+   L0  prog   t=2   | parts 10942 | instances 203804 | systems 25233 | steps/addition   57804 | light part text   733.7 MB | helpers full  53584.7 MB, delta 17363.9 MB | system text  482.6 MB | adder 1410.3-1632.9 s | program gain x3.40-3.87
+   L0  res    t=2   | parts  5292 | instances 165624 | systems 20884 | steps/addition   44352 | light part text   361.6 MB | helpers full  25979.3 MB, delta  8487.6 MB | system text  503.6 MB | adder 1083.1-1254.0 s | program gain x3.52-4.01
+   L0  prog   t=4   | parts 12715 | instances 102357 | systems 14630 | steps/addition   29000 | light part text  1105.1 MB | helpers full  64150.2 MB, delta 23502.1 MB | system text  515.3 MB | adder  709.6- 821.6 s | program gain x3.67-4.19
+   L0  res    t=4   | parts  2756 | instances  83687 | systems 10324 | steps/addition   22420 | light part text   249.4 MB | helpers full  13953.6 MB, delta  5090.6 MB | system text  495.3 MB | adder  549.6- 636.3 s | program gain x3.73-4.26
+   L0  prog   t=16  | parts  4198 | instances  26359 | systems  3809 | steps/addition    7401 | light part text   652.6 MB | helpers full  22098.7 MB, delta  9147.5 MB | system text  521.2 MB | adder  184.2- 227.8 s | program gain x3.89-4.46
+        sample of 16 parts: mean `by` rows 1.30 MB, mean naive logical-check sites 143287, mean unwanted classes 416, mean light text 0.14 MB  =>  MODEL total with `by` rows 6093 MB; helpers with the naive logical checks: full 76055 MB, delta 63104 MB
+   L0  res    t=16  | parts   846 | instances  22146 | systems  2656 | steps/addition    5891 | light part text   131.2 MB | helpers full   4437.5 MB, delta  1802.0 MB | system text  490.5 MB | adder  147.5- 182.4 s | program gain x3.91-4.48
+   L0  prog   t=32  | parts  2246 | instances  13802 | systems  1994 | steps/addition    3818 | light part text   515.6 MB | helpers full  12069.9 MB, delta  5292.4 MB | system text  527.8 MB | adder   97.1- 143.0 s | program gain x3.92-4.50
+   L0  res    t=32  | parts   519 | instances  11862 | systems  1404 | steps/addition    3126 | light part text   111.4 MB | helpers full   2771.9 MB, delta  1183.1 MB | system text  493.2 MB | adder   80.2- 118.2 s | program gain x3.93-4.51
+   L0  prog   t=128 | parts   696 | instances   4436 | systems   578 | steps/addition    1160 | light part text   407.3 MB | helpers full   3979.9 MB, delta  2011.3 MB | system text  531.7 MB | adder   32.4-  93.7 s | program gain x3.94-4.54
+   L0  res    t=128 | parts   268 | instances   4026 | systems   457 | steps/addition    1029 | light part text   114.3 MB | helpers full   1481.8 MB, delta   692.6 MB | system text  505.7 MB | adder   29.2-  84.6 s | program gain x3.95-4.54
+   L0  prog   t=256 | parts   430 | instances   2884 | systems   350 | steps/addition     729 | light part text   389.3 MB | helpers full   2544.7 MB, delta  1367.0 MB | system text  538.0 MB | adder   21.9- 105.0 s | program gain x3.94-4.55
+   L0  res    t=256 | parts   226 | instances   2724 | systems   298 | steps/addition     676 | light part text   141.2 MB | helpers full   1289.2 MB, delta   645.3 MB | system text  520.3 MB | adder   20.6-  98.8 s | program gain x3.94-4.55
+
+== 4. the lift group in the LP24 rows (COMPUTED)
+   shift sigma: q -> 91*(q // 91) + (q % 91 + 1) % 91 maps 1911 of 1911 X checks to X checks
+   shift sigma: q -> 91*(q // 91) + (q % 91 + 1) % 91 maps 1911 of 1911 Z checks to Z checks
+   logX rows: 2076 ordered pairs (i, j != i) with row j = a shift of row i as an operator; rows touch min / median / max 2 / 12 / 53 of the 58 qubit orbits
+   logZ rows: 342 ordered pairs (i, j != i) with row j = a shift of row i as an operator; rows touch min / median / max 2 / 12 / 54 of the 58 qubit orbits
+   class of sigma(logZ[i]) in the header basis: a product of min / median / max 1 / 9 / 65 header classes; a single header class for 123 of 1480 rows
+   class of sigma(logX[i]) in the header basis: a product of min / median / max 1 / 3 / 409 header classes; a single header class for 543 of 1480 rows
+   x^91 + 1 over GF(2) has 10 irreducible factors of degrees [1, 3, 3, 12, 12, 12, 12, 12, 12, 12]; multiplicity of each in the module of Z logical classes: [40, 16, 16, 16, 16, 16, 16, 16, 16, 16]
+   => the classes contain a free F2[Z_91] module of rank 16 = 1456 logical qubits in 16 orbits of length 91; 24 logical qubits are outside any free orbit (MODEL step: semisimple, 91 odd)
+   greedy over the header Z rows by weight: 16 seeds whose 91 shifts are 1456 independent classes, after trying 742 rows; seed rows [377, 28, 752, 1101, 460, 1201, 856, 116, 581, 1291, 189, 920, 1379, 1035, 678, 321]; seed weights [128, 130, 130, 142, 306, 308, 316, 320, 462, 482, 492, 492, 636, 650, 662, 682]
+
+== 5. Z windows in the orbit basis built from the seeds (COMPUTED; rows = shifts of header rows)
+   window                         t   |Q|   |E|  dimK  stabilizers in Q  classes  unwanted   light bytes
+   orbit 0, shifts 0..7           8   289   273    18                 0       18        10         27463
+   orbit 0, shifts 0..63         64   346   273    75                 0       75        11         92547
+   orbit 0, all 91 shifts        91   364   273    93                 0       93         2        123585
+   orbit 0, stride 2, 45 shifts  45   364   273    93                 0       93        48         72018
+   orbit 7, shifts 0..63         64   723   546   181                 0      181       117        225413
+   orbit 15, shifts 0..63        64  1456  1092   372                 0      372       308        491207
+   orbit 15, all 91 shifts       91  1456  1092   372                 0      372       281        661353
+
+== 7. option (4): parts as functions of a shift, in a shift-covariant basis on 1,456 logical qubits per block (counts COMPUTED on the index sets of the orbit layout; bytes MODEL: one header-row part per class as a stand-in, because the covariant rows are not built)
+   L2  prog   t=64  | parts   774 (of 1027 index sets) | instances   7276 | systems   685 | steps/addition    1977 | light part text   260.2 MB | helpers full   4183.0 MB, delta  1831.1 MB | system text  324.5 MB | adder   52.3- 101.8 s | program gain x3.94-4.53
+   L2  prog   t=8   | parts  1224 (of 7076 index sets) | instances  51522 | systems  1514 | steps/addition   14144 | light part text   129.1 MB | helpers full   6249.7 MB, delta  2320.2 MB | system text  106.2 MB | adder  348.2- 403.2 s | program gain x3.82-4.37
+   L2  orbit  t=91  | parts   435 (of 588 index sets) | instances   9438 | systems   989 | steps/addition    2690 | light part text    76.7 MB | helpers full   2211.2 MB, delta   791.9 MB | system text  324.3 MB | adder   69.6- 164.4 s | program gain x3.92-4.52
+   L2  orbit  t=64  | parts   681 (of 935 index sets) | instances  12546 | systems  1234 | steps/addition    3648 | light part text   129.5 MB | helpers full   3503.7 MB, delta  1315.5 MB | system text  306.7 MB | adder   92.9- 180.9 s | program gain x3.91-4.51
+   L2  orbit  t=8   | parts   853 (of 4431 index sets) | instances  55488 | systems  1705 | steps/addition   15320 | light part text    83.0 MB | helpers full   4318.7 MB, delta  1552.1 MB | system text   93.2 MB | adder  376.8- 436.3 s | program gain x3.81-4.35
+   L2  orbres t=91  | parts   435 (of 588 index sets) | instances   9438 | systems   989 | steps/addition    2690 | light part text    76.7 MB | helpers full   2211.2 MB, delta   791.9 MB | system text  324.3 MB | adder   69.6- 164.4 s | program gain x3.92-4.52
+   L2  res    t=64  | parts   296 (of 315 index sets) | instances   6310 | systems   578 | steps/addition    1701 | light part text    92.1 MB | helpers full   1598.8 MB, delta   699.4 MB | system text  315.0 MB | adder   45.6-  88.7 s | program gain x3.95-4.53
+   the same cuts on the orbit layout without the shift symmetry (literal parts):
+   L2  prog   t=64  | parts  1027 | instances   7276 | systems   770 | steps/addition    1977 | light part text   345.2 MB | helpers full   5550.3 MB, delta  2429.6 MB | system text  350.4 MB | adder   52.3- 101.8 s | program gain x3.94-4.53
+   L2  orbit  t=91  | parts   588 | instances   9438 | systems  1102 | steps/addition    2690 | light part text   103.6 MB | helpers full   2989.0 MB, delta  1070.5 MB | system text  330.5 MB | adder   69.6- 164.4 s | program gain x3.92-4.52
+   L2  orbres t=91  | parts   588 | instances   9438 | systems  1102 | steps/addition    2690 | light part text   103.6 MB | helpers full   2989.0 MB, delta  1070.5 MB | system text  330.5 MB | adder   69.6- 164.4 s | program gain x3.92-4.52
+
+== 8. options (3) + (4) together: logical[16 * s + o] = sigma^s(seed_o) for the 1,456 free logical qubits (the program keeps its index arithmetic; only the declared basis changes).  COMPUTED counts; times MODEL
+   L0 installed (wBase 4173, ancZone 8346)
+     shift-invariant windows (whole orbits): 24 distinct parts (Z 14, X 10) in 214 instances; 89524 products per addition (44.0 %)
+     orbit sets of the invariant parts (set: instances): [((2,), 16), ((10,), 16), ((2, 10), 16), ((6, 14), 16), ((0, 4, 8, 12), 16), ((2, 6, 10, 14), 16), ((2, 4, 6, 8, 10, 12, 14), 6), ((3, 5, 7, 9, 11, 13, 15), 4), ((0, 2, 4, 6, 8, 10, 12, 14), 26), ((1, 3, 5, 7, 9, 11, 13, 15), 28), ((2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15), 8), ((0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 14, 15), 4), ((0, 1, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15), 4), ((1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15), 3), ((0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15), 35)]
+     other windows (partial orbits, the 24 residual logicals): 189 distinct index sets, 181 classes under the shift, in 1704 instances; 113976 products per addition; logicals per window min / median / max 1 / 18 / 1212
+     A: the other windows as literal parts: steps per addition 459 (invariant only 87); adder 15.3-414.2 s; program gain x3.82-4.55 (MODEL; upper window time with the largest bridge degree of a whole-block window, 1,317, X1.md 2.2)
+     B: the other products serial (no window): steps per addition 459 (invariant only 87); adder 15756.1-15919.8 s; program gain x1.49-1.53 (MODEL; upper window time with the largest bridge degree of a whole-block window, 1,317, X1.md 2.2)
+     the other windows as literal parts, header rows as a stand-in (MODEL): light text 199.0 MB, helpers full 1113 MB, delta 594 MB
+   L1 block-aligned (wBase 4440, ancZone 8880)
+     shift-invariant windows (whole orbits): 20 distinct parts (Z 12, X 8) in 198 instances; 81902 products per addition (40.2 %)
+     orbit sets of the invariant parts (set: instances): [((8,), 24), ((12,), 8), ((4, 12), 8), ((2, 6, 10), 8), ((4, 8, 12), 16), ((6, 10, 14), 8), ((2, 6, 10, 14), 8), ((2, 4, 6, 8, 10, 12, 14), 28), ((3, 5, 7, 9, 11, 13, 15), 16), ((1, 3, 5, 7, 9, 11, 13, 15), 20), ((2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15), 16), ((0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 14, 15), 8), ((1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15), 16), ((0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15), 14)]
+     other windows (partial orbits, the 24 residual logicals): 144 distinct index sets, 134 classes under the shift, in 1468 instances; 121598 products per addition; logicals per window min / median / max 1 / 38 / 1212
+     A: the other windows as literal parts: steps per addition 445 (invariant only 75); adder 15.0-405.1 s; program gain x3.82-4.55 (MODEL; upper window time with the largest bridge degree of a whole-block window, 1,317, X1.md 2.2)
+     B: the other products serial (no window): steps per addition 445 (invariant only 75); adder 16808.9-16965.1 s; program gain x1.43-1.46 (MODEL; upper window time with the largest bridge degree of a whole-block window, 1,317, X1.md 2.2)
+   Z side of the invariant parts with the 16 seeds (COMPUTED): orbits | t | |Q| | |E| | dim K | stabilizers in Q | classes | unwanted | seed text: gives bytes | literal light text | literal helper full / delta (MODEL) | helper as a shift family, delta / 91 (MODEL)
+     [2]                                            91  364  273   93     0    93     2 |   1318 |   125727 | 4.57 / 0.55 MB | 0.006 MB
+     [10]                                           91 1092  819  279     0   279   188 |   4938 |   465257 | 5.05 / 1.65 MB | 0.018 MB
+     [2, 10]                                       182 1274  819  461     0   461   279 |   6256 |   585885 | 5.16 / 1.76 MB | 0.019 MB
+     [6, 14]                                       182 1638 1092  554     0   554   372 |   9816 |   927272 | 5.40 / 2.31 MB | 0.025 MB
+     [0, 4, 8, 12]                                 364 2002 1092  918     0   918   554 |  15392 |  1404650 | 5.61 / 2.52 MB | 0.028 MB
+     [2, 6, 10, 14]                                364 1911 1092  827     0   827   463 |  16072 |  1487584 | 5.56 / 2.47 MB | 0.027 MB
+     [2, 4, 6, 8, 10, 12, 14]                      637 2457 1092 1373     0  1373   736 |  30166 |  2755834 | 5.88 / 2.79 MB | 0.031 MB
+     [3, 5, 7, 9, 11, 13, 15]                      637 2457 1092 1373     0  1373   736 |  30886 |  2841637 | 5.88 / 2.79 MB | 0.031 MB
+     [0, 2, 4, 6, 8, 10, 12, 14]                   728 2457 1092 1373     0  1373   645 |  31464 |  2866763 | 5.88 / 2.79 MB | 0.031 MB
+     [1, 3, 5, 7, 9, 11, 13, 15]                   728 2457 1092 1373     0  1373   645 |  32204 |  2948202 | 5.88 / 2.79 MB | 0.031 MB
+     [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15] 1274 2548 1092 1464     0  1464   190 |  61052 |  5475439 | 5.94 / 2.85 MB | 0.031 MB
+     [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 14, 15] 1365 2548 1092 1464     0  1464    99 |  57150 |  5111401 | 5.94 / 2.85 MB | 0.031 MB
+     [0, 1, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15] 1365 2548 1092 1464     0  1464    99 |  62350 |  5576271 | 5.94 / 2.85 MB | 0.031 MB
+     [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15] 1456 2548 1092 1464     0  1464     8 |  63668 |  5693297 | 5.94 / 2.85 MB | 0.031 MB
+     totals over the 14 invariant Z parts: gives seed rows 0.42 MB; literal light text 38.3 MB; literal helpers full 79 MB, delta 34 MB; family helpers 0.4 MB
+     new and deformed rows as shift families, both letters, with a block-wide ancilla numbering (one ancilla per check): about 8592 bytes (MODEL: 58 + 21 seed rows per letter)
+
+run time 410 s; peak memory 514 MB
