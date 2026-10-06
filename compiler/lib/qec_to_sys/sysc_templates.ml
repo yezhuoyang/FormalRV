@@ -453,10 +453,23 @@ let family_instances (code : Code.block) (c : Sysc_expand.merge_cert) : int =
                                     @ List.map (fun (p, _, _) -> p) fixed))) in
       let others = List.filter (fun v -> not (List.mem v shape) && not (List.mem v binders))
           (Hashtbl.fold (fun v () acc -> v :: acc) seen []) in
+      (* A family of literal size above 3 (a specialized register width) has no instance of
+         size 1 to 3, and its cat is written out for that size: it is simulated at its own size,
+         at the all-zero mask, the all-ones mask and two sampled ones (`words` picks what a
+         source table's words read as; 0 is the small-instance mode). *)
+      let literal_size = match fold fn.Qec_ast.flo, fold fn.Qec_ast.fhi with
+        | Lit a, Lit b -> b - a > 3
+        | _ -> false in
+      let words = ref 0 in
       let table name k = match Hashtbl.find_opt Sys_ast.listing_tables name with
         | Some t when k >= 0 && k < Array.length t -> t.(k)
         | Some _ -> mismatch "%s: a table read outside `%s`" c.mc_unit name
-        | None -> Hashtbl.hash (name, k) land 7 in      (* a source table: any value *)
+        | None ->                                        (* a source table: any value *)
+            (match !words with
+             | 0 -> Hashtbl.hash (name, k) land 7
+             | 1 -> 0                                     (* every word zero: no member present *)
+             | 2 -> (1 lsl 40) - 1                        (* every low bit set: every member present *)
+             | seed -> Hashtbl.hash (name, k, seed)) in   (* sampled words *)
       let env_of assign v = match List.assoc_opt v assign with
         | Some x -> x
         | None ->
@@ -492,13 +505,17 @@ let family_instances (code : Code.block) (c : Sysc_expand.merge_cert) : int =
       (* an instance per size, mask pattern and partition of the members into blocks (members may
          share a block: a code with several logicals per block); the fixed factors' blocks are
          distinct from each other and from the members' *)
-      let chosen : (int * int list * int list, (string * int) list) Hashtbl.t = Hashtbl.create 16 in
+      let chosen : (int * int list * int list, (string * int) list * int) Hashtbl.t = Hashtbl.create 16 in
+      let taken = Hashtbl.create 4 in
+      List.iter (fun mode ->
+      words := mode;
       List.iter (fun assign ->
+          if literal_size && Hashtbl.mem taken mode then () else
           try
             let env = env_of assign in
             let lo = idx_eval env fn.Qec_ast.flo and hi = idx_eval env fn.Qec_ast.fhi in
             let size = hi - lo in
-            if size >= 1 && size <= 3 then begin
+            if size >= 1 && (size <= 3 || literal_size) then begin
               let at v e = idx_eval (fun x -> if x = fn.Qec_ast.fbinder then v else env x) e in
               let masks = List.init size (fun i -> at (lo + i) fn.Qec_ast.fmask) in
               let mblocks = List.init size (fun i -> at (lo + i) member.Qec_ast.patch) in
@@ -513,10 +530,12 @@ let family_instances (code : Code.block) (c : Sysc_expand.merge_cert) : int =
               if List.for_all (fun m -> m = 0 || m = 1) masks
                  && List.length (List.sort_uniq compare fblocks) = List.length fblocks
                  && not (List.exists (fun b -> List.mem b mblocks_f) fblocks)
-                 && not (Hashtbl.mem chosen (size, masks, partition)) then
-                Hashtbl.replace chosen (size, masks, partition) assign
+                 && not (Hashtbl.mem chosen (size, masks, partition)) then begin
+                Hashtbl.replace chosen (size, masks, partition) (assign, mode);
+                Hashtbl.replace taken mode ()
+              end
             end
-          with _ -> ()) candidates;
+          with _ -> ()) candidates) (if literal_size then [ 1; 2; 3; 4 ] else [ 0 ]);
       if Hashtbl.length chosen = 0 then
         obligations := Printf.sprintf "%s: no instance of the family merge was found to simulate (%d shape \
                                        variables)" c.mc_unit (List.length shape) :: !obligations;
@@ -525,7 +544,8 @@ let family_instances (code : Code.block) (c : Sysc_expand.merge_cert) : int =
          product past the machine integer: `Gexpr.Refused`) is not simulated; counted, and an
          obligation when no instance of the family remains *)
       let unevaluated = ref 0 in
-      Hashtbl.iter (fun (size, masks, partition) assign ->
+      Hashtbl.iter (fun (size, masks, partition) (assign, mode) ->
+        words := mode;
         try
         let shared = List.exists2 (fun i cls -> i <> cls) (List.init size Fun.id) partition in
         (* every other variable at a value of its own, so that unrelated addresses differ *)
