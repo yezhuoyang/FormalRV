@@ -21,23 +21,20 @@ omission is the paper's gap, a modelling choice of ours is ours.
 > *compiler-checked*: accepted by the compiler's own checks only, and to be read as evidence, not as a
 > verified result.
 >
-> - **Re-validation pending (found 2026-10-05, evening).** The VM's owner found a soundness defect in the
->   installed VM, older than every change of this audit: a call inside a loop whose argument is not affine in
->   the loop index (for example `2^i % m`, `i % s`, `i / s`) is summarised with one symbol, and a conflict
->   between trips (a qubit allocated or used twice) can then be missed. On 700 generated cases the VM
->   admitted 152 it should have refused; no figure was under-counted. GE2021 has such calls (round calls
->   addressed through `i % segLen` and `i / segLen` in the table lookup's fan-out, the folded-window copy and
->   the unlookup; `2^i % 2^n` constants in the multiplier). **Every "VM-admitted" statement below was made by
->   the VM before the fix and must be read as "admitted, re-validation pending"** until the fixed VM has
->   walked the listing again. The runtime bound and the service peaks are not known to be affected; what is
->   in question is whether an allocation or operand conflict between loop trips was overlooked.
->   An independent check of that fix (2026-10-06) confirmed it and found a **second defect of the same
->   kind, not yet fixed**: two allocation sites in one loop body whose addresses advance at different
->   strides in the loop index are never compared with each other across trips, so the VM admits a loop in
->   which two trips hold the same qubit (smallest case: `ancilla[2k]` and `ancilla[3k+1]`, three trips).
->   On seven one-call extracts of GE2021 at the paper point the first fix changes nothing, and the address
->   maps of the affected round calls are injective there. Whether GE2021 is exposed to the second defect
->   is not settled: four call chains and four `case` statements have the shape.
+> - **Two soundness defects of the VM were found and fixed during this audit, and the installed listing
+>   was re-validated with both fixes (2026-10-06).** Both are older than this audit. (1) A call inside a
+>   loop whose argument is not affine in the loop index was summarised with one symbol, so a conflict
+>   between trips could be missed (152 wrong admissions in 700 generated cases). (2) Two allocation sites
+>   in one loop body whose addresses advance at different strides were never compared across trips
+>   (smallest case: `ancilla[2k]` and `ancilla[3k+1]`, three trips), found by this audit's independent
+>   check of the first fix. Neither under-counted a figure; each could overlook a qubit allocated or used
+>   twice. With both fixes (VM commit 9351f04a) the installed 16.30 d listing is `RESOURCE_VALIDATED` again
+>   with every reported field identical to the earlier admitted run, so its admission rested on neither
+>   defect. The second fix was checked independently on about 2,400 colliding listings (none admitted) and
+>   costs some legitimate loops (31 clean listings of 1,100 refused). **The sweep points admitted before
+>   the fixes (`route_10`, `routebw_x0.1`, `magic_270000`, `paper_literal`) have not been re-run** and stay
+>   "admitted before the fixes, re-validation pending". Design records:
+>   `docs/design/VM_CROSS_TRIP_IDENTITY_SOUNDNESS.md`.
 > - **The installed 16.30 d listing is VM-admitted (2026-10-05).** The VM's own runtime upper bound is
 >   1,408,696,391,683,647 ns, equal to the compiler's figure to the nanosecond. The VM's peaks, with the
 >   background maintenance of the 9,493 data blocks included: 16,096,437 of 22,325,184 qubits (72.1%),
