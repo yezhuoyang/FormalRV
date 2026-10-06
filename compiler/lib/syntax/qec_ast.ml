@@ -197,7 +197,17 @@ type extract_site =
   ; eparents : ltarget option
     (* The check phase extracted (`phase=NAME`, YOKED_COLD_STORAGE_PROPOSAL.md P1): `None` is
        every declared check, as before phases existed. *)
-  ; ephase : string option }
+  ; ephase : string option
+    (* `over FAM[PLO,PHI)` on a family merge's extraction (owner decision 2026-10-06): the members
+       of the merge's `* PROD` family are extracted per BLOCK of the half-open block range
+       [PLO, PHI) of family FAM, not per member: one round of every block in the range per round,
+       so the band is (fixed parents + PHI - PLO) x rounds x checks.  A block of the range that no
+       member names, or whose members are all unselected, is extracted too (a stated over-count).
+       R1 prints it only for codes with k > 1 and computes the range by natural-number interval
+       arithmetic, so every member's block lies in it by construction (a producer-side guarantee);
+       the AUTHORITATIVE check that every member's block is in the range is the staged compiler's
+       P2 refusal.  `None` is the per-member band, as before. *)
+  ; erange : (string * band) option }
 
 (** Exact 0/1 equality over natural-number indices, using truncated subtraction. *)
 let idx_equal a b =

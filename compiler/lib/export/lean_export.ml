@@ -227,6 +227,7 @@ let extract (s : Qec_ast.extract_site) =
   (* The Lean mirror has no check phases yet (YOKED_COLD_STORAGE_PROPOSAL.md §5, step 3):
      a phased extraction is refused rather than exported as an all-checks one. *)
   if s.ephase <> None then failwith "Lean export: an extraction with `phase=` has no Lean form yet";
+  if s.erange <> None then failwith "Lean export: a per-block family extraction (`over FAM[PLO,PHI)`) has no Lean form yet";
   record ["eblk",saddr s.eblk;"edst",band s.edst;"eblocks",nat s.eblocks;
     "eanc",option band s.eanc;"eparents",option ltarget s.eparents]
 let region = function

@@ -152,7 +152,7 @@ let () =
   let ctx=Rules2.ctx2_of Code.steane in
   let extraction : Qec_ast.extract_site =
     {eblk={fam="LogicData";blk=Lit 0;log=Lit 0};edst=band 80 86;
-     eblocks=1;eanc=None;eparents=Some [factor]; ephase = None} in
+     eblocks=1;eanc=None;eparents=Some [factor]; ephase = None; erange = None} in
   ignore (Rules2.lower_stmt ctx (Qec_ast.Extract(Lit 1,Some extraction)));
   ignore (Rules2.merge_circuit ctx [factor]);
   let cut=Rules2.lower_stmt ctx (Qec_ast.Split None) in

@@ -19,7 +19,7 @@ let source (code : Code.block) rounds : Qec_ast.qec_file =
     lkind=Qppm_ast.Z;bound_depth=0; lsel = None} in
   let site : Qec_ast.extract_site =
     {eblk={fam="LogicData";blk=Lit 0;log=Lit 0};eblocks=1;edst=band;
-     eanc=Some band;eparents=Some [parent]; ephase = None} in
+     eanc=Some band;eparents=Some [parent]; ephase = None; erange = None} in
   {params=[];witness=[];codes=[code];merged_decls=[];gadgets=[];
    prog_formals=[Qec_ast.FFam(code.name,Lit 1,"LogicData")];
    prog_q=Some(Lit 1);prog_c=Some(Lit 0);prog_anc=Some width;

@@ -234,7 +234,7 @@ let structured_system_fixture () =
   let syndrome = {lo=base; hi=Add (base, Lit per_trip)} in
   let extraction = Extract (Lit 2, Some
     {eblk={fam="LogicData";blk=Lit 0;log=Lit 0}; edst=syndrome;
-     eblocks=1; eanc=None; eparents=None; ephase = None}) in
+     eblocks=1; eanc=None; eparents=None; ephase = None; erange = None}) in
   let logical_x = {lfam="LogicData";patch=Lit 0;logical=Lit 0;
     lkind=Qppm_ast.X;bound_depth=0; lsel = None} in
   let source : qec_file =

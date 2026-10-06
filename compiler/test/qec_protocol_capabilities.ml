@@ -86,7 +86,7 @@ let () =
   let storage={input with prog_anc=Some syndrome.hi;
     ftotals={input.ftotals with t_anc=syndrome.hi;t_bits=syndrome.hi};
     body=seq_all [Stmt(Extract(Lit 1,Some {eblk={fam="LogicData";blk=Lit 0;log=Lit 0};
-      edst=syndrome;eblocks=1;eanc=Some syndrome;eparents=None; ephase = None}));
+      edst=syndrome;eblocks=1;eanc=Some syndrome;eparents=None; ephase = None; erange = None}));
       Stmt(Decode(Lit 1,Some(CSyn,syndrome)))]} in
   ignore(compile surface (roundtrip storage));
   check "ordinary one-round storage extraction lowers" true;

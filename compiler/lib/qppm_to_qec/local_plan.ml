@@ -61,7 +61,7 @@ let measurement_body p =
   let target = p.protocol.target and rounds = p.protocol.rounds in
   let extraction =
     {eblk={fam=m.mname;blk=Lit 0;log=Lit 0};edst=p.syndrome;
-     eblocks=List.length target;eanc=Some p.parent;eparents=Some target; ephase = None} in
+     eblocks=List.length target;eanc=Some p.parent;eparents=Some target; ephase = None; erange = None} in
   let inner = seq_all [Stmt(MergeOp(target,Some m));
     Stmt(Extract(rounds,Some extraction));Stmt(Decode(rounds,Some(CSyn,p.syndrome)));
     Stmt(Decode(rounds,Some(CRec,m.mout)));
@@ -135,7 +135,7 @@ let batch_body b =
   let all = List.concat b.bproducts in
   let extraction =
     {eblk={fam=m.mname;blk=Lit 0;log=Lit 0};edst=b.bsyndrome;
-     eblocks=List.length all;eanc=Some b.bparent;eparents=Some all; ephase = None} in
+     eblocks=List.length all;eanc=Some b.bparent;eparents=Some all; ephase = None; erange = None} in
   seq_all [Stmt(Alloc(APhys,m.manc));Stmt(PrepPlus m.manc);Stmt(Alloc(APhys,m.mcheck_anc));
     Stmt(MergeBatch(b.bproducts,Some m));Stmt(Extract(rounds,Some extraction));
     Stmt(Decode(rounds,Some(CSyn,b.bsyndrome)));Stmt(Decode(rounds,Some(CRec,m.mout)));

@@ -1293,6 +1293,34 @@ let fanout_target (v : string) (body : ast) : (pfactor * pfactor) option =
       | _ -> None)
   | _ -> None
 
+(* A sound natural-number interval [low, high] (both inclusive) of `e` over `v` in [lo, hi),
+   hi > lo, with every other variable fixed.  `Sub` is monus (increasing in its first argument,
+   decreasing in its second), `Div`/`Mod` by a divisor that does not mention `v`; anything else
+   that mentions `v` (a table read, a power with `v` in it, a conditional) has no interval here:
+   `None`, and the caller keeps the per-member form.  Used for `over FAM[PLO,PHI)`. *)
+let rec fan_interval (v : string) (lo : idx) (hi : idx) (e : idx) : (idx * idx) option =
+  let mentions_v x = mentions v x in
+  if not (mentions_v e) then Some (e, e) else
+  match e with
+  | Var x when x = v -> Some (lo, fold (Sub (hi, Lit 1)))
+  | Add (a, b) ->
+      Option.bind (fan_interval v lo hi a) (fun (al, ah) ->
+      Option.map (fun (bl, bh) -> (fold (Add (al, bl)), fold (Add (ah, bh)))) (fan_interval v lo hi b))
+  | Sub (a, b) ->
+      Option.bind (fan_interval v lo hi a) (fun (al, ah) ->
+      Option.map (fun (bl, bh) -> (fold (Sub (al, bh)), fold (Sub (ah, bl)))) (fan_interval v lo hi b))
+  | Mul (a, b) ->
+      Option.bind (fan_interval v lo hi a) (fun (al, ah) ->
+      Option.map (fun (bl, bh) -> (fold (Mul (al, bl)), fold (Mul (ah, bh)))) (fan_interval v lo hi b))
+  | Div (a, d) when not (mentions_v d) ->
+      Option.map (fun (al, ah) -> (fold (Div (al, d)), fold (Div (ah, d)))) (fan_interval v lo hi a)
+  | Mod (a, m) when not (mentions_v m) ->
+      (* a % m <= m - 1 when 0 < m, and a % 0 = a: the upper end is a bracket on 0 < m *)
+      Option.map (fun (_, ah) ->
+          let pos = Sub (Lit 1, Sub (Lit 1, m)) in
+          (Lit 0, fold (Add (Mul (pos, Sub (m, Lit 1)), Mul (Sub (Lit 1, m), ah))))) (fan_interval v lo hi a)
+  | _ -> None
+
 let lower_fanout (c : ctx) (v : string) (lo : gexpr) (hi : gexpr) (pred : gpred)
     (ctrl : pfactor) (targ : pfactor) : prog =
   let lo' = of_gexpr lo and hi' = of_gexpr hi in
@@ -1320,7 +1348,53 @@ let lower_fanout (c : ctx) (v : string) (lo : gexpr) (hi : gexpr) (pred : gpred)
      outcomes, and extraction for 1 + (hi - lo) parents. *)
   let rounds = Code.rounds c.code in
   let per_round = Code.check_count c.code in
-  let parents = fold (Add (Lit 1, Sub (hi', lo'))) in
+  (* `over FAM[PLO,PHI)` (owner decision 2026-10-06): with k > 1 logical qubits per block the
+     members are not distinct blocks, so the family is extracted per block of its members' block
+     range instead of per member.  Only with one declared code (no layout), k > 1, a member family
+     that is not the fixed parent's, and an interval for the member's block index. *)
+  let fixed_family = c.lanc_band.fam in
+  (* The member's block is `(N(v))/D`.  Split N into the addends that mention `v` and the rest
+     (placement bases such as `rv_database` among them): the block index of member v lies in
+     [L/D, (L + S)/D] with L = N at the low ends of the v-addends and S = the sum of their
+     interval widths.  That range has at most S/D + 2 blocks whatever L is, so the band's WIDTH,
+     (1 + S/D + 2) x rounds x checks, depends on no placement base (a call summary refuses one
+     that does); only the printed range start does.  The +2 covers a range straddling two block
+     boundaries; at an alignment where it does not, one block more is extracted (stated). *)
+  let range_count =
+    if c.layout <> None || c.code.Code.k <= 1 || tf.lfam = fixed_family then None
+    else match tf.patch with
+      | Div (num, d) when not (mentions v d) ->
+          let rec addends = function Add (a, b) -> addends a @ addends b | e -> [ e ] in
+          let parts = addends num in
+          let vparts = List.filter (mentions v) parts in
+          let ivs = List.map (fan_interval v lo' hi') vparts in
+          if vparts = [] || List.mem None ivs then None
+          else
+            let ivs = List.map Option.get ivs in
+            let width = fold (List.fold_left (fun a (l, h) -> Add (a, Sub (h, l))) (Lit 0) ivs) in
+            let low = fold (List.fold_left (fun a p ->
+                match List.assq_opt p (List.combine vparts ivs) with
+                | Some (l, _) -> Add (a, l) | None -> Add (a, p)) (Lit 0) parts) in
+            let count = fold (Add (Div (width, d), Lit 2)) in
+            (* a placement base (`rv_...`) in the count, or a form not walked here, keeps the
+               per-member band *)
+            let rec hidden = function
+              | Lit _ -> false
+              | Var x -> String.length x >= 3 && String.sub x 0 3 = "rv_"
+              | Add (a, b) | Sub (a, b) | Mul (a, b) | Pow (a, b) | Div (a, b) | Mod (a, b) ->
+                  hidden a || hidden b
+              | Arr (_, e) | TableMax (_, e) -> hidden e
+              | _ -> true in
+            let hidden = hidden count in
+            if hidden then None
+            else
+              let start = fold (Div (low, d)) in
+              Some ((tf.lfam, { lo = start; hi = fold (Add (start, count)) }), count)
+      | _ -> None in
+  let range = Option.map fst range_count in
+  let parents = match range_count with
+    | None -> fold (Add (Lit 1, Sub (hi', lo')))
+    | Some (_, count) -> fold (Add (Lit 1, count)) in
   let at = resource_cursors c in
   let helper = { lo = at.physical; hi = fold (Add (at.physical, Lit 1)) } in
   let checks = { lo = helper.hi; hi = fold (Add (helper.hi, Lit (2 * rounds))) } in
@@ -1341,7 +1415,7 @@ let lower_fanout (c : ctx) (v : string) (lo : gexpr) (hi : gexpr) (pred : gpred)
                  mfan = Some fam } in
   c.blk_next <- c.blk_next + 1;
   let extraction = { eblk = { fam = merged.mname; blk = Lit 0; log = Lit 0 }; edst = syndrome;
-                     eblocks = List.length fixed; eanc = Some workspace; eparents = Some fixed; ephase = None } in
+                     eblocks = List.length fixed; eanc = Some workspace; eparents = Some fixed; ephase = None; erange = range } in
   let fanout = seq_all
     [ Stmt (Alloc (APhys, helper)); Stmt (PrepPlus helper); Stmt (Alloc (APhys, checks))
     ; Stmt (MergeOp (fixed, Some merged))

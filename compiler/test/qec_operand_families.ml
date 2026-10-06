@@ -33,7 +33,7 @@ let () =
   refuse "unused gadget operand" {(source "LogicData") with gadgets=[unused]};
   let band={lo=Lit 0;hi=Lit 1} and f=factor "Typo" in
   let extraction={eblk={fam="LogicData";blk=Lit 0;log=Lit 0};eblocks=1;
-    eanc=Some band;edst=band;eparents=Some[f]; ephase = None} in
+    eanc=Some band;edst=band;eparents=Some[f]; ephase = None; erange = None} in
   let payloads=[MergeOp([f],None);Frame[f];CondFrame([],[f]);CondMerge([],[f],[]);
     CondMerge([],[],[f]);MergeBatch ([[f]], None);Extract(Lit 1,Some extraction);
     Split(Some{sblk="seam";yields=[f]});MeasLogical(f,band);

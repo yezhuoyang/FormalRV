@@ -51,7 +51,7 @@ let () =
       | _ -> false) (nodes limited.body));
   let band:Qec_ast.band={lo=Lit 0;hi=Lit 18} in
   let site:Qec_ast.extract_site={eblk={fam="LogicData";blk=Lit 0;log=Lit 0};
-    edst=band;eblocks=1;eanc=Some band;eparents=None; ephase = None} in
+    edst=band;eblocks=1;eanc=Some band;eparents=None; ephase = None; erange = None} in
   let extract=Qec_ast.Stmt(Qec_ast.Extract(Lit 3,Some site)) in
   let decode=Qec_ast.Stmt(Qec_ast.Decode(Lit 3,Some(Qec_ast.CSyn,band))) in
   let lower body = Rules2.lower

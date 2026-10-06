@@ -18,7 +18,7 @@ let small_code : Code.block={name="ZZ";n=2;k=1;d=1;
 let merged={mty="ZZMerge";mname="Seam";manc=band 0 1;mcheck_anc=band 1 3;
   mout=band 0 2;mcommuting=true;mfan=None}
 let extraction={eblk={fam="Seam";blk=Lit 0;log=Lit 0};edst=band 0 1;
-  eblocks=1;eanc=Some(band 3 4);eparents=Some[factor]; ephase = None}
+  eblocks=1;eanc=Some(band 3 4);eparents=Some[factor]; ephase = None; erange = None}
 let prefix=seq_all [Stmt(Alloc(APhys,merged.manc));Stmt(PrepPlus merged.manc);
   Stmt(Alloc(APhys,merged.mcheck_anc));Stmt(MergeOp([factor],Some merged));
   Stmt(Extract(Lit 1,Some extraction));Stmt(Decode(Lit 1,Some(CSyn,band 0 1)));

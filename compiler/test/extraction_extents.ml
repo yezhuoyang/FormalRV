@@ -6,7 +6,7 @@ let failures=ref []
 let check name ok=if not ok then failures:=name :: !failures
 let b lo width={lo=Lit lo;hi=Lit(lo+width)}
 let site={eblk={fam="LogicData";blk=Lit 0;log=Lit 0};eblocks=1;
-  edst=b 10 6;eanc=Some(b 20 6);eparents=None; ephase = None}
+  edst=b 10 6;eanc=Some(b 20 6);eparents=None; ephase = None; erange = None}
 let rejected site = match Rules2.lower (Rules2.ctx2_of code) (Stmt(Extract(Lit 1,Some site))) with
   | _ -> false | exception Rules2.Refuse2 _ -> true
 let () =

@@ -22,7 +22,7 @@ let source : Qec_ast.qec_file =
      eblk={fam="LogicData";blk=Lit 0;log=Lit 0};eblocks=1;
      eanc=Some{lo=Lit 0;hi=aw};edst=syn;
      eparents=Some[{lfam="LogicData";patch=Lit 0;logical=Lit 0;
-       lkind=Qppm_ast.Z;bound_depth=0; lsel = None}]; ephase = None}));Stmt(Decode(r,Some(CSyn,syn)))]}
+       lkind=Qppm_ast.Z;bound_depth=0; lsel = None}]; ephase = None; erange = None}));Stmt(Decode(r,Some(CSyn,syn)))]}
 let refuses label thunk = match thunk () with
   | _ -> failwith ("accepted " ^ label)
   | exception Rules2.Refuse2 _ | exception Gexpr.Refused _ -> ()

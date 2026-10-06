@@ -281,6 +281,12 @@ let leaf families templates active t =
       | [a] -> a,None
       | [a;p] when a<>"" -> a,Some(identifier p)
       | _ -> bad "expected `extract ADDR [phase=NAME] rounds=...`" in
+    (* `extract ADDR over FAM[PLO,PHI) rounds=...`: a family merge extracted per block of its
+       members' block range (`Qec_ast.extract_site.erange`). *)
+    let addr,erange_text=match split " over " addr with
+      | [a] -> a,None
+      | [a;r] when a<>"" -> a,Some r
+      | _ -> bad "expected `extract ADDR [over FAM[PLO,PHI)] rounds=...`" in
     let rounds,rest=pair " using " rest in
     let anc,dst=pair " -> " rest in
     let fam,_=named_group addr in
@@ -294,6 +300,24 @@ let leaf families templates active t =
           a,tgt
       | _ -> let a=address families addr in
           a,[{lfam=a.fam;patch=a.blk;logical=a.log;lkind=Qppm_ast.Z;bound_depth=0;lsel=None}] in
+    let erange=match erange_text with
+      | None -> None
+      | Some r ->
+          let r=trim r in
+          let f=match String.index_opt r '[' with
+            | Some i when i>0 -> identifier (trim (String.sub r 0 i))
+            | _ -> bad "expected `over FAM[PLO,PHI)`" in
+          let member_family=match !active with
+            | Some(m,_) when fam=m.mname ->
+                (match m.mfan with
+                 | Some fn -> fn.ffactor.lfam
+                 | None -> bad "`over` is allowed only on the extraction of a `* PROD` family merge")
+            | _ -> bad "`over` is allowed only on the extraction of a `* PROD` family merge" in
+          if f<>member_family then
+            bad ("`over " ^ f ^ "[..)` names a family other than the merge's members' family `" ^ member_family ^ "`");
+          if List.exists (fun (p:lfactor) -> p.lfam=f) parents then
+            bad ("`over " ^ f ^ "[..)`: a fixed parent of the merge is in family `" ^ f ^ "`, so its block could be extracted twice in one round");
+          Some(f,band f r) in
     (match ephase with
      | None -> ()
      | Some p ->
@@ -304,7 +328,7 @@ let leaf families templates active t =
              if not (List.exists (fun (ph:Code.phase) -> ph.Code.pname=p) c.Code.phases) then
                bad ("code `" ^ c.Code.name ^ "` declares no check phase `" ^ p ^ "`"));
     Stmt(Extract(expr rounds,Some {eblk=a;eblocks=List.length parents;eparents=Some parents;
-      eanc=Some(band "ancilla" anc);edst=band "syndrome" dst; ephase}))
+      eanc=Some(band "ancilla" anc);edst=band "syndrome" dst; ephase; erange}))
   end else if prefix "decode rounds=" t then begin
     let rest=drop 14 t in
     let rg,name,rounds,dst = match split " syndrome[" rest with
