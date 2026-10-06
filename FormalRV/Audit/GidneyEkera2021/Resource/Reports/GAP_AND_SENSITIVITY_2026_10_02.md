@@ -21,6 +21,16 @@ omission is the paper's gap, a modelling choice of ours is ours.
 > *compiler-checked*: accepted by the compiler's own checks only, and to be read as evidence, not as a
 > verified result.
 >
+> - **Re-validation pending (found 2026-10-05, evening).** The VM's owner found a soundness defect in the
+>   installed VM, older than every change of this audit: a call inside a loop whose argument is not affine in
+>   the loop index (for example `2^i % m`, `i % s`, `i / s`) is summarised with one symbol, and a conflict
+>   between trips (a qubit allocated or used twice) can then be missed. On 700 generated cases the VM
+>   admitted 152 it should have refused; no figure was under-counted. GE2021 has such calls (round calls
+>   addressed through `i % segLen` and `i / segLen` in the table lookup's fan-out, the folded-window copy and
+>   the unlookup; `2^i % 2^n` constants in the multiplier). **Every "VM-admitted" statement below was made by
+>   the VM before the fix and must be read as "admitted, re-validation pending"** until the fixed VM has
+>   walked the listing again. The runtime bound and the service peaks are not known to be affected; what is
+>   in question is whether an allocation or operand conflict between loop trips was overlooked.
 > - **The installed 16.30 d listing is VM-admitted (2026-10-05).** The VM's own runtime upper bound is
 >   1,408,696,391,683,647 ns, equal to the compiler's figure to the nanosecond. The VM's peaks, with the
 >   background maintenance of the 9,493 data blocks included: 16,096,437 of 22,325,184 qubits (72.1%),
