@@ -161,6 +161,17 @@ The independent resource VM (9351f04a) walked the whole program in 274 CPU secon
   the fused leaf does not cover the empty selection.
 - **Checker status.** C6 trips lists 145 trip orders as not proved; none is refused.
 
+**Cross-checks**
+
+- **Second source for the runtime.** The program's end computed directly from the listing's declared
+  times at the same inputs is 5,455,734,410,801,514 ns. That equals the VM's runtime bound exactly
+  (formalrv-39's `fast_span.py`; a compiler report line `program end at the parameter point` follows).
+- **Routes are not independently checked.** The OCaml VM charges a `route` (bandwidth, latency, busy
+  qubits), but it has no rule that a two-qubit gate between patches must have a completed route. For a
+  paper-size listing that requirement is enforced only by the staged compiler's checkers (C4, L1, L2b);
+  the Python VM, which has the rule, cannot walk listings of this size. This is a gap in the independent
+  check, and it applies to GE2021 and CainXu2026 as well.
+
 **Reading**
 
 - **Runtime.** The 63.1 days is our compiled schedule, about 126 times the paper's 12 hours. Loop 1 alone
