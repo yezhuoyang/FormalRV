@@ -1332,7 +1332,7 @@ let site_count_int line sites = zint line "physical site count" (site_count line
 type action={time:Z.t;stop:Z.t;order:int;line:int;kind:string;qubits:site list;work:site list}
 type ports={borrowed:site list;returned:site list;consumed:site list;private_names:site list;
   windows:(site*Z.t*Z.t) list;unwindowed:site list;
-  rreads:(site*Z.t) list;rraw:(site*Z.t) list;rwrites:(site*Z.t) list;rdecodes:(site*Z.t) list}
+  rreads:(site*(Z.t*Z.t)) list;rraw:(site*(Z.t*Z.t)) list;rwrites:(site*Z.t) list;rdecodes:(site*Z.t) list}
 let no_ports={borrowed=[];returned=[];consumed=[];private_names=[];windows=[];unwindowed=[];
   rreads=[];rraw=[];rwrites=[];rdecodes=[]}
 type frame_action={at_time:Z.t;until:Z.t;rank:int;at_line:int;owner:int;
@@ -1709,7 +1709,9 @@ let check_frame ?(defer_overlap=fun _ _ -> false) bounds actions =
    2 a write (time = completion), 3 a decode (time = completion).  [rissue] is
    when a write or decode is issued (a callee's: its call's start); for a read it
    equals [rtime]. *)
-type rec_event={rtime:Z.t;rissue:Z.t;rowner:int;rkind:int;rsite:site;rline:int}
+type rec_event={rtime:Z.t;rlast:Z.t;rissue:Z.t;rowner:int;rkind:int;rsite:site;rline:int}
+(* Fix R: [rlast] is the last time of a read (a statement's own read: [rtime]; a loop's, call's or
+   guard's read port: the last time one of its reads of these bits can happen). *)
 (* Pieces with one time each: the earliest (reads) or latest (writes) of the
    events covering them; a group of more than 4096 pieces becomes its hull. *)
 let rec_pieces late items =
@@ -1724,6 +1726,20 @@ let rec_pieces late items =
      and t=List.fold_left(fun a (_,t)->if late then Z.max a t else Z.min a t)(snd (List.hd ps)) ps in
      let s=fst (List.hd ps) in
      ({s with base={s.base with c=lo};count=Z.sub hi lo},t)::acc))groups []
+(* Fix R: read pieces with the window (earliest, latest) of the reads covering them. *)
+let rec_windows items =
+ let w=window_sites items in
+ let groups=Hashtbl.create 8 in
+ List.iter(fun ((s:site),f,l)->let key=s.reg,s.base.terms in
+   Hashtbl.replace groups key ((s,(f,l))::Option.value ~default:[] (Hashtbl.find_opt groups key)))w;
+ Hashtbl.fold(fun _ ps acc->
+   if List.length ps<=4096 then List.rev_append ps acc else (
+     let lo=List.fold_left(fun a ((s:site),_)->Z.min a s.base.c)(fst (List.hd ps)).base.c ps
+     and hi=List.fold_left(fun a ((s:site),_)->Z.max a (Z.add s.base.c s.count))Z.zero ps
+     and f=List.fold_left(fun a (_,(f,_))->Z.min a f)(fst (snd (List.hd ps))) ps
+     and l=List.fold_left(fun a (_,(_,l))->Z.max a l)(snd (snd (List.hd ps))) ps in
+     let s=fst (List.hd ps) in
+     ({s with base={s.base with c=lo};count=Z.sub hi lo},(f,l))::acc))groups []
 let check_records ?(defer_overlap=fun _ _ -> false) bounds (events:rec_event list) ports =
  let writes=index_create () and decodes=index_create () in
  List.iter(fun e->match e.rkind with
@@ -1735,8 +1751,10 @@ let check_records ?(defer_overlap=fun _ _ -> false) bounds (events:rec_event lis
    let line=e.rline in
    (* A cell may be written again: a write or decode issued after the read
       (program order on the clock) cannot be its producer and is ignored; one
-      issued at or before the read must complete by then. *)
-   let others ix=List.filter(fun x->let (_,issue),o=x.ipay in o<>e.rowner && Z.leq issue e.rtime)
+      issued at or before the read must complete by then. Fix R: a read port
+      stands for reads from [rtime] to [rlast]; a producer issued by the last
+      of them must be complete by the first. *)
+   let others ix=List.filter(fun x->let (_,issue),o=x.ipay in o<>e.rowner && Z.leq issue e.rlast)
      (index_overlapping line bounds ix e.rsite) in
    let ws=others writes in
    List.iter(fun x->let (t,_),_=x.ipay in if Z.gt t e.rtime && not (disjoint_sites_refined line bounds e.rsite x.isite)
@@ -1751,13 +1769,13 @@ let check_records ?(defer_overlap=fun _ _ -> false) bounds (events:rec_event lis
    let same=List.filter(fun x->x.isite.base.terms=e.rsite.base.terms && x.isite.reg=e.rsite.reg)ws in
    let covered=merge_sites line (List.map(fun x->x.isite)same) in
    if not(List.exists(fun c->contains_site line bounds c e.rsite)covered) then (
-     if e.rkind=0 then ext_reads:=(e.rsite,e.rtime)::!ext_reads else ext_raw:=(e.rsite,e.rtime)::!ext_raw)))events;
+     if e.rkind=0 then ext_reads:=(e.rsite,e.rtime,e.rlast)::!ext_reads else ext_raw:=(e.rsite,e.rtime,e.rlast)::!ext_raw)))events;
  let of_kind k=List.filter_map(fun e->if e.rkind=k then Some (e.rsite,e.rtime) else None)events in
- {ports with rreads=rec_pieces false !ext_reads;rraw=rec_pieces false !ext_raw;
+ {ports with rreads=rec_windows !ext_reads;rraw=rec_windows !ext_raw;
    rwrites=rec_pieces true (of_kind 2);rdecodes=rec_pieces true (of_kind 3)}
 (* Trips k and k+j (1 <= j < overlap): trip k+j reads only after trip k's
    writes (and, for a value read, decodes) of the same bits complete. *)
-let repeat_record_check line bounds symbol first count period width ports =
+let repeat_record_check line bounds symbol first count period width origin ports =
  let coefficient s=Option.value ~default:Z.zero (List.assoc_opt symbol s.base.terms) in
  let shape s=List.remove_assoc symbol s.base.terms in
  let hull s =
@@ -1768,7 +1786,7 @@ let repeat_record_check line bounds symbol first count period width ports =
    (let o=Z.cdiv width period in if Z.lt o (Z.of_int count) then Z.to_int o else count) in
  if count>1 && overlap>1 then (
    let check reads producers =
-     List.iter(fun ((r:site),tr)->List.iter(fun ((w:site),tw)->
+     List.iter(fun ((r:site),(tr,_))->List.iter(fun ((w:site),tw)->
        if r.reg=w.reg && Z.gt tw (Z.add tr period) then (
          let a=coefficient r in
          if shape r=shape w && Z.equal a (coefficient w) then (
@@ -1791,18 +1809,63 @@ let repeat_record_check line bounds symbol first count period width ports =
              defer (Printf.sprintf "D:%s:%s:%d" (Z.to_string hr.count) (Z.to_string hw.count) !disjoint_serial,
                     combine line (-1) hw.base hr.base, Z.one))
            else fail line "LOOP_RECORD_NOT_READY" "overlapping loop trips read and write record bits whose shapes intersect")))producers)reads in
+   (* Fix R. The other direction: trip k reads a bit that a LATER trip k+j (j >= 1) writes or
+      decodes. Trip k+j starts at origin + j*period, so its producer is issued no earlier, and
+      completes at tw + j*period. A later trip that has started by the read's last time and has
+      not completed the bit by the read's first time is one the written-out program can refuse.
+      Same shape and stride: decided by arithmetic on j. Shapes that differ through a parameter:
+      assumed apart, checked where the parameters are numbers (as above). Otherwise, when the
+      whole-loop hulls are not apart: not proved. In both unproved cases the loop is partitioned,
+      down to single trips, which the enclosing frame then compares statement by statement with
+      their own times; a loop of more than 4096 trips is refused instead. *)
+   let later reads producers =
+     List.iter(fun ((r:site),(tr,trl))->List.iter(fun ((w:site),tw)->
+       if r.reg=w.reg then (
+         let last=Z.of_int (count-1) in
+         let jhi=if Z.sign period=0 then (if Z.geq trl origin then last else Z.zero)
+           else Z.min last (Z.fdiv (Z.sub trl origin) period)
+         and jlo=if Z.sign period=0 then (if Z.gt tw tr then Z.one else Z.of_int count)
+           else Z.max Z.one (Z.succ (Z.fdiv (Z.sub tr tw) period)) in
+         if Z.leq jlo jhi then (
+           let a=coefficient r in
+           let unproved=
+             if shape r=shape w && Z.equal a (coefficient w) then (
+               (* w(k+j) meets r(k) iff x < a*j < y *)
+               let x=Z.sub (Z.sub r.base.c w.base.c) w.count and y=Z.sub (Z.add r.base.c r.count) w.base.c in
+               if Z.sign a=0 then Z.sign x<0 && Z.sign y>0
+               else (
+                 let lo,hi=if Z.sign a>0 then Z.succ (Z.fdiv x a),Z.pred (Z.cdiv y a)
+                   else (let u=Z.neg a in Z.succ (Z.fdiv (Z.neg y) u),Z.pred (Z.cdiv (Z.neg x) u)) in
+                 Z.leq (Z.max lo jlo) (Z.min hi jhi)))
+             else if not (try disjoint_sites_refined line bounds (hull r) (hull w) with _->false) then (
+               let hr=hull r and hw=hull w in
+               if (has_param hr.base || has_param hw.base) && hr.base.terms<>hw.base.terms then (
+                 incr disjoint_serial;
+                 defer (Printf.sprintf "D:%s:%s:%d" (Z.to_string hr.count) (Z.to_string hw.count) !disjoint_serial,
+                        combine line (-1) hw.base hr.base, Z.one);
+                 false)
+               else true)
+             else false in
+           if unproved then (
+             if count>4096 then fail line "LOOP_RECORD_NOT_READY" (Printf.sprintf
+               "a loop trip reads a record bit at %s ns (first-trip clock) that a later trip may still be producing (period %s ns); the loop has more than 4096 trips and is not partitioned"
+               (Z.to_string tr) (Z.to_string period));
+             diag_bump diag_partitions (Printf.sprintf "record-later-trip line %d" line);
+             raise (Split_loop (symbol,first+count/2))))))producers)reads in
    check ports.rreads (ports.rwrites @ ports.rdecodes);
-   check ports.rraw ports.rwrites)
+   check ports.rraw ports.rwrites;
+   later ports.rreads (ports.rwrites @ ports.rdecodes);
+   later ports.rraw ports.rwrites)
 (* A loop's external reads: a read that the writes of the trip j before cover
    is external only on the first j trips. *)
-let repeat_reads line bounds symbol first count origin reads writes =
+let repeat_reads line bounds symbol first count origin span reads writes =
  let coefficient s=Option.value ~default:Z.zero (List.assoc_opt symbol s.base.terms) in
  let shape s=List.remove_assoc symbol s.base.terms in
  let range s a b =
    let k=coefficient s in
    let at=if Z.sign k>=0 then a else b-1 in
    {s with base={c=Z.add s.base.c (Z.mul k (Z.of_int at));terms=shape s};count=Z.add s.count (Z.mul (Z.abs k) (Z.of_int (b-a-1)))} in
- List.map(fun ((r:site),tr)->
+ List.map(fun ((r:site),(tr,trl))->
    let a=coefficient r in
    let mine=List.filter(fun ((w:site),_)->w.reg=r.reg && shape w=shape r && Z.equal (coefficient w) a)writes in
    let covered j=
@@ -1820,7 +1883,8 @@ let repeat_reads line bounds symbol first count origin reads writes =
      | j::rest->if covered j then Some j else first_covered rest in
    let external_trips=match first_covered (List.filteri (fun i _->i<16) candidates) with
      | Some j->min j count | None->count in
-   (range r first (first+external_trips),Z.sub tr origin))reads
+   (* Fix R: the reads run from the first trip's first to the last trip's last. *)
+   (range r first (first+external_trips),(Z.sub tr origin,Z.add (Z.sub trl origin) span)))reads
 let repeat_ports ?span line bounds symbol first count period width origin stop ports =
  let coefficient s=Option.value ~default:Z.zero (List.assoc_opt symbol s.base.terms) in
  let hull s =
@@ -1951,7 +2015,7 @@ let repeat_ports ?span line bounds symbol first count period width origin stop p
    List.iteri(fun i x->List.iteri(fun j y->if i<j then apart x y)allocated)allocated;
    let touched=bands ports.consumed @ bands ports.borrowed in
    List.iter(fun x->List.iter(fun y->apart x y)touched)allocated;
-   repeat_record_check line bounds symbol first count period width ports;
+   repeat_record_check line bounds symbol first count period width origin ports;
    let wins=ports.windows @ List.map(fun s->(s,origin,stop))ports.unwindowed in
    if Z.lt period width && wins<>[] then (
      (* Time-resolved (v41): a piece that two overlapping trips both use must
@@ -2030,8 +2094,8 @@ let repeat_ports ?span line bounds symbol first count period width origin stop p
   windows=List.map(fun (s,f,l)->(hull s,Z.sub f origin,Z.add (Z.sub l origin) span))
     (ports.windows @ List.map(fun s->(s,origin,stop))ports.unwindowed);
   unwindowed=[];
-  rreads=repeat_reads line bounds symbol first count origin ports.rreads ports.rwrites;
-  rraw=repeat_reads line bounds symbol first count origin ports.rraw ports.rwrites;
+  rreads=repeat_reads line bounds symbol first count origin span ports.rreads ports.rwrites;
+  rraw=repeat_reads line bounds symbol first count origin span ports.rraw ports.rwrites;
   rwrites=List.map(fun (s,t)->(hull s,Z.add (Z.sub t origin) span))ports.rwrites;
   rdecodes=List.map(fun (s,t)->(hull s,Z.add (Z.sub t origin) span))ports.rdecodes}
 (* Additional exact interval check for a straight-line root scope. No qubit
@@ -3501,8 +3565,9 @@ let interpret source =
       List.iter(fun (site,f,l)->
         frames:={at_time=Z.add start f;until=Z.add start l;rank=line;at_line=line;owner;
           allocate=[];borrow=[site];release=[];private_frame=[];give=[];take=[]}::!frames)s.ports.windows;
-      let add kind items=List.iter(fun (site,x)->recs:={rtime=Z.add start x;rissue=(if kind>=2 then start else Z.add start x);rowner=owner;rkind=kind;rsite=site;rline=line}::!recs)items in
-      add 0 s.ports.rreads;add 1 s.ports.rraw;add 2 s.ports.rwrites;add 3 s.ports.rdecodes);
+      let add kind items=List.iter(fun (site,x)->recs:={rtime=Z.add start x;rlast=Z.add start x;rissue=start;rowner=owner;rkind=kind;rsite=site;rline=line}::!recs)items in
+      let add_reads kind items=List.iter(fun (site,(x,y))->recs:={rtime=Z.add start x;rlast=Z.add start y;rissue=Z.add start x;rowner=owner;rkind=kind;rsite=site;rline=line}::!recs)items in
+      add_reads 0 s.ports.rreads;add_reads 1 s.ports.rraw;add 2 s.ports.rwrites;add 3 s.ports.rdecodes);
     if s.retained>s.peak then fail line "INTERNAL" "retained storage exceeds private peak";
     let stairs=if Z.sign duration>0 then (match mramp with Some m -> memory_staircase line duration s m | None -> None) else None in
     if Z.sign duration>0 then (
@@ -3679,14 +3744,14 @@ let interpret source =
       let child=(frame_base_in:=current_base (); walk stack env bounds node.children) in
       if !cm_on then List.iter (fun s->cacc:=(child.start,4,s,child.start):: !cacc) guard_sites;
       if !validate_resources then (incr absorb_owner;let o= !absorb_owner in
-        List.iter(fun s->recs:={rtime=child.start;rissue=child.start;rowner=o;rkind=0;rsite=s;rline=line}::!recs)guard_sites);
+        List.iter(fun s->recs:={rtime=child.start;rlast=child.start;rissue=child.start;rowner=o;rkind=0;rsite=s;rline=line}::!recs)guard_sites);
       if child.retained<>0 || child.ports.returned<>[] || child.ports.consumed<>[] then
         fail line "GUARD_RETURNS_STORAGE" "a conditional storage transfer needs an explicit branch contract, even when net storage is zero";
       (* Either execute this closed region or skip it. Reserve its entire envelope
          for the all-taken upper bound; no record value is guessed. *)
       absorb_timed line child.start (Z.sub child.finish child.start)
         {child with cexp=List.map (fun (x,k)->(x,k land 4)) child.cexp;ctail=Z.sub child.ctail child.start;busy=busy_rel child.start child.busy;ports={child.ports with windows=List.map(fun (s,f,l)->(s,Z.sub f child.start,Z.sub l child.start))child.ports.windows;
-          rreads=List.map(fun (s,x)->(s,Z.sub x child.start))child.ports.rreads;rraw=List.map(fun (s,x)->(s,Z.sub x child.start))child.ports.rraw;
+          rreads=List.map(fun (s,(x,y))->(s,(Z.sub x child.start,Z.sub y child.start)))child.ports.rreads;rraw=List.map(fun (s,(x,y))->(s,(Z.sub x child.start,Z.sub y child.start)))child.ports.rraw;
           rwrites=List.map(fun (s,x)->(s,Z.sub x child.start))child.ports.rwrites;rdecodes=List.map(fun (s,x)->(s,Z.sub x child.start))child.ports.rdecodes}})
     else if starts "for " text && ends ":" text && find text " every "<>None && find text " step "=None
          && every_as_step line env bounds text then (
@@ -3861,7 +3926,7 @@ let interpret source =
             let rel x=Z.sub x child.start in
             absorb_timed line (Z.add child.start !offset) width
               {child with ctail=Z.sub child.ctail child.start;busy=busy_rel child.start child.busy;ports={child.ports with windows=List.map(fun (s,f,l)->(s,rel f,rel l))child.ports.windows;
-                rreads=List.map(fun (s,x)->(s,rel x))child.ports.rreads;rraw=List.map(fun (s,x)->(s,rel x))child.ports.rraw;
+                rreads=List.map(fun (s,(x,y))->(s,(rel x,rel y)))child.ports.rreads;rraw=List.map(fun (s,(x,y))->(s,(rel x,rel y)))child.ports.rraw;
                 rwrites=List.map(fun (s,x)->(s,rel x))child.ports.rwrites;rdecodes=List.map(fun (s,x)->(s,rel x))child.ports.rdecodes}};
             if Z.equal !v lo_v then first_start:=child.start;
             offset:=Z.add !offset s_v; v:=Z.succ !v
@@ -4472,7 +4537,7 @@ let interpret source =
               let p=child.ports in
               List.exists site (p.borrowed @ p.returned @ p.consumed @ p.private_names @ p.unwindowed @ child.cimp)
               || List.exists (fun (x,_,_) -> site x) p.windows
-              || List.exists (fun (x,_) -> site x) (p.rreads @ p.rraw @ p.rwrites @ p.rdecodes)
+              || List.exists (fun (x,_) -> site x) (p.rreads @ p.rraw) || List.exists (fun (x,_) -> site x) (p.rwrites @ p.rdecodes)
               || List.exists (fun (x,_) -> site x) child.cexp
               || List.exists (fun (_,b,_) -> aff b) child.obligations
               || (match child.exact with Some q -> poly q | None -> false)
@@ -4511,7 +4576,7 @@ let interpret source =
                let p=child.ports in
                if List.exists site (p.borrowed @ p.returned @ p.consumed @ p.private_names @ p.unwindowed @ child.cimp)
                   || List.exists (fun (x,_,_) -> site x) p.windows
-                  || List.exists (fun (x,_) -> site x) (p.rreads @ p.rraw @ p.rwrites @ p.rdecodes)
+                  || List.exists (fun (x,_) -> site x) (p.rreads @ p.rraw) || List.exists (fun (x,_) -> site x) (p.rwrites @ p.rdecodes)
                   || List.exists (fun (x,_) -> site x) child.cexp
                   || List.exists (fun (_,b,_) -> aff b) child.obligations
                   || (match child.exact with Some q -> poly q | None -> false)
@@ -4622,7 +4687,7 @@ let interpret source =
         let clip x=Z.min x duration in
         let child={child with ports=strip_cuts child.ports} in
         let ports={child.ports with windows=List.map (fun (s,f,l)->(s,clip f,clip l)) child.ports.windows;
-          rreads=List.map (fun (s,x)->(s,clip x)) child.ports.rreads;rraw=List.map (fun (s,x)->(s,clip x)) child.ports.rraw;
+          rreads=List.map (fun (s,(x,y))->(s,(clip x,clip y))) child.ports.rreads;rraw=List.map (fun (s,(x,y))->(s,(clip x,clip y))) child.ports.rraw;
           rwrites=List.map (fun (s,x)->(s,clip x)) child.ports.rwrites;rdecodes=List.map (fun (s,x)->(s,clip x)) child.ports.rdecodes} in
         absorb line time duration {child with calls=Z.succ child.calls;exact=None;ports};
         if List.length stack<=(match Sys.getenv_opt "V44_TRACE_DEPTH" with Some d->int_of_string d | None->1) && Sys.getenv_opt "V44_TRACE"=Some "4" then
@@ -4792,9 +4857,9 @@ let interpret source =
           let reads_at=if opcode="parity" then Option.value ~default:read_sites (family ()) else read_sites in
           incr absorb_owner;let owner= !absorb_owner in
           let decode=opcode="decode_syndrome" and stop=Z.add time (Z.of_int duration) in
-          List.iter(fun s->recs:={rtime=time;rissue=time;rowner=owner;rkind=(if decode then 1 else 0);rsite=s;rline=line}::!recs;
-            if decode then recs:={rtime=stop;rissue=time;rowner=owner;rkind=3;rsite=s;rline=line}::!recs)reads_at;
-          List.iter(fun s->recs:={rtime=stop;rissue=time;rowner=owner;rkind=2;rsite=s;rline=line}::!recs)write_sites);
+          List.iter(fun s->recs:={rtime=time;rlast=time;rissue=time;rowner=owner;rkind=(if decode then 1 else 0);rsite=s;rline=line}::!recs;
+            if decode then recs:={rtime=stop;rlast=stop;rissue=time;rowner=owner;rkind=3;rsite=s;rline=line}::!recs)reads_at;
+          List.iter(fun s->recs:={rtime=stop;rlast=stop;rissue=time;rowner=owner;rkind=2;rsite=s;rline=line}::!recs)write_sites);
         if !cm_on then (let stop=Z.add time (Z.of_int duration) in
           let reads=if opcode<>"parity" then read_sites else
             match cm_parity_family line env bounds rest with

@@ -170,3 +170,10 @@ See `out/RESULTS_G.txt`.
   - The F, G and I reproductions are refused.
 - **Independent attack on I (formalrv-92).** 3,550 generated listings per binary and mode showed no difference from `FORMALRV_VM_NO_REUSE=1`; on the previous VM the same generators found 114 differences, 27 of them wrong admissions.
 - **Still open:** record readiness across trips and siblings (R1, R2, R3), found by the differential campaign the same day. A fix for R1 and R2 is gated in scratch but not installed; R3 has no fix yet.
+
+## Addendum 2026-10-06 (later): fix R installed, record readiness
+
+- Fix R closes R1 (a trip read a record that a later trip was still decoding) and R2 (a producer between a port's first and last read was ignored). Design: `VM_RECORD_READINESS.md`.
+- Gate by its author on the H+I source: corpus 591 x 4 configurations identical; suite 1,294 passed; record generators 6,000 runs with no violation; GE2021 one-call extracts identical.
+- Installed by the owner's decision before an independent review; formalrv-92's attack follows.
+- **Open:** R3, a call that writes and reads back a record bit that another statement rewrites in between. Witness: `compiler/_scratch/vm-differential-campaign-20261006/finding_R1/R3_call.sysprog`.
