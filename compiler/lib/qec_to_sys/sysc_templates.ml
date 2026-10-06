@@ -427,14 +427,19 @@ let family_instances (code : Code.block) (c : Sysc_expand.merge_cert) : int =
   match c.Sysc_expand.mc_fan with
   | None -> 0
   | Some fn when Sysc_expand.is_port fn.Qec_ast.ffactor -> 0
-  | Some _ when c.Sysc_expand.mc_multi <> None ->
-      (* the instances below read every row from one code; a multi-code family merge is reported,
-         not simulated *)
-      obligations := Printf.sprintf "%s: a family merge of a multi-code file is not simulated as emitted \
-                                     (C2 families covers single-code files)" c.Sysc_expand.mc_unit :: !obligations;
-      0
   | Some fn ->
-      let n = code.Code.n in
+      (* each factor's own code (a multi-family file: its family's), and the address of the
+         members' family: the certified member's block address less its block index times n *)
+      let codes = match c.Sysc_expand.mc_multi with
+        | Some m -> Array.of_list m.Sysc_expand.mcodes
+        | None -> Array.make (List.length c.mc_factors) code in
+      let mcode = codes.(c.mc_fixed) in
+      let n = mcode.Code.n in
+      let family_base : idx = match c.Sysc_expand.mc_multi with
+        | None -> Lit 0
+        | Some m ->
+            let rp, _, _ = List.nth c.mc_factors c.mc_fixed in
+            Sub (List.nth m.Sysc_expand.mbases c.mc_fixed, Mul (rp, Lit n)) in
       let fixed = List.filteri (fun i _ -> i < c.mc_fixed) c.mc_factors
       and fixed_sites = List.filteri (fun i _ -> i < c.mc_fixed) c.mc_sites in
       let member = fn.Qec_ast.ffactor in
@@ -497,15 +502,17 @@ let family_instances (code : Code.block) (c : Sysc_expand.merge_cert) : int =
               let at v e = idx_eval (fun x -> if x = fn.Qec_ast.fbinder then v else env x) e in
               let masks = List.init size (fun i -> at (lo + i) fn.Qec_ast.fmask) in
               let mblocks = List.init size (fun i -> at (lo + i) member.Qec_ast.patch) in
-              let fblocks = List.filter_map (fun (p, f, _) ->
-                  if Sysc_expand.is_port f then None else Some (idx_eval env p)) fixed in
+              (* a fixed factor's block: its family and index (blocks of two families never meet) *)
+              let fblocks = List.filter_map (fun (p, (f : Qec_ast.lfactor), _) ->
+                  if Sysc_expand.is_port f then None else Some (f.Qec_ast.lfam, idx_eval env p)) fixed in
+              let mblocks_f = List.map (fun b -> (member.Qec_ast.lfam, b)) mblocks in
               (* member i's class: the first member on its block *)
               let partition = List.map (fun b ->
                   let rec first i = function [] -> i | x :: r -> if x = b then i else first (i + 1) r in
                   first 0 mblocks) mblocks in
               if List.for_all (fun m -> m = 0 || m = 1) masks
                  && List.length (List.sort_uniq compare fblocks) = List.length fblocks
-                 && not (List.exists (fun b -> List.mem b mblocks) fblocks)
+                 && not (List.exists (fun b -> List.mem b mblocks_f) fblocks)
                  && not (Hashtbl.mem chosen (size, masks, partition)) then
                 Hashtbl.replace chosen (size, masks, partition) assign
             end
@@ -594,15 +601,16 @@ let family_instances (code : Code.block) (c : Sysc_expand.merge_cert) : int =
         (* the declared product at this instance: the fixed factors, then the present members *)
         let lo = idx_eval env fn.Qec_ast.flo in
         let rows =
-          List.map2 (fun (_, f, j) sites ->
-            (Sysc_expand.factor_row code f.Qec_ast.lkind j, List.map (fun (q, p) -> (raw_key [] (q_close q), p)) sites))
-            fixed fixed_sites
+          List.mapi (fun i ((_, f, j), sites) ->
+            (Sysc_expand.factor_row codes.(i) f.Qec_ast.lkind j, List.map (fun (q, p) -> (raw_key [] (q_close q), p)) sites))
+            (List.combine fixed fixed_sites)
           @ List.concat (List.mapi (fun i mask ->
               if mask = 0 then [] else begin
                 let sub = (fn.Qec_ast.fbinder, Lit (lo + i)) :: base in
                 let patch = literal sub member.Qec_ast.patch and j = literal sub member.Qec_ast.logical in
-                let row = Sysc_expand.factor_row code member.Qec_ast.lkind j in
-                [ (row, List.map (fun (q, p) -> ("d:" ^ Sysc_lin.canon_key (Lit (patch * n + q)), p)) row.Code.sites) ]
+                let row = Sysc_expand.factor_row mcode member.Qec_ast.lkind j in
+                let fbase = literal sub family_base in
+                [ (row, List.map (fun (q, p) -> ("d:" ^ Sysc_lin.canon_key (Lit (fbase + patch * n + q)), p)) row.Code.sites) ]
               end) masks) in
         let mul p q = match p, q with
           | Code.PX, Code.PZ -> Some Code.PY, 3 | Code.PZ, Code.PX -> Some Code.PY, 1
