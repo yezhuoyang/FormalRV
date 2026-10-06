@@ -35,6 +35,8 @@
    moved to the next representative, and the loop's period cut to 1 ns (members on one block
    then overlap in time).  Each must be refused, the last one refused or listed as
    `C6 trips unverified` (C6 refuses a definite conflict only; design 4.6a, `fuse-fanout` over shared blocks).
+   A member loop with inline ladders (a family of one-block members) gets one member more and
+   its mask dropped; each must be refused.
    `--routes` instead plants faults for the route rule (`local-rounds`, Sysc_expand.local_rounds):
    in the listing, every route dropped (at most N per unit; in a round helper of a code that is
    not one planar patch, Sysc_expand.planar_patch, its routes stay required), in a round helper
@@ -444,6 +446,16 @@ let () =
             ignore per;
             try_ ~listed:"C6 trips unverified" (what "period cut to 1 ns")
               (with_body name (at_node k (S.ForRange (v, lo, hi, Lit 1, b)) body))
+        (* a member loop with its ladders inline (binder `rv_fan...`): one member more, and the
+           mask dropped (every member present).  Each must be refused. *)
+        | S.ForRange (v, lo, hi, per, b) when String.length v >= 6 && String.sub v 0 6 = "rv_fan" && not (calls_dispatch b) ->
+            let what m = Printf.sprintf "%s, member loop over %s: %s" name v m in
+            try_ (what "one member more") (with_body name (at_node k (S.ForRange (v, lo, fold (Add (hi, Lit 1)), per, b)) body));
+            (match b with
+             | S.ForRange (c, clo, chi, cper, cb) when fold clo = Lit 0 && fold chi <> Lit 1 ->
+                 try_ (what "mask dropped")
+                   (with_body name (at_node k (S.ForRange (v, lo, hi, per, S.ForRange (c, clo, Lit 1, cper, cb))) body))
+             | _ -> ())
         | S.Call (n, args, at) when is_dispatch n ->
             let what m = Printf.sprintf "%s, call of %s: %s" name n m in
             try_ (what "dropped") (with_body name (at_node k S.Skip body));
