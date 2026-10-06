@@ -194,9 +194,18 @@ location counts for the noise bound.
   - Estimate for the paper's layout, labelled as an estimate and not compiled: 320 × 1,249 + 432,306 =
     about 832,000 qubits before factories and workspace, which is within one million.
   - Owner decision 2026-10-05: recorded as ours; no program change now.
-- **The compiler's qubit check is weaker than the VM's (F42 class).** C6 qubits compares the data register
-  plus live ancillas with the machine and accepted. It does not add the background-maintenance
-  measurement qubits under a multi-family layout, which the VM does add.
+- **The compiler's qubit check was weaker than the VM's; fixed as F50 (01ac3110).**
+  - Before the fix, C6 qubits compared the data register plus live ancillas with the machine and
+    accepted. It did not add the background-maintenance measurement qubits, which the VM does add.
+  - Since 01ac3110 the staged compiler refuses the cold layout on `paper.machine` before scheduling:
+    data register 536,207 + measurement qubits of the maintained blocks 534,338 = 1,070,545 >
+    1,000,000. This agrees with the VM.
+  - Cold listings compiled before that commit (through c5b3f116) carry `paper.machine` and were
+    accepted through this hole. Their schedules and declared times are those of a machine that
+    cannot hold the program. They are used for the runtime study only, labelled so, and are not
+    installed as the paper-machine artifact.
+  - The runtime study uses a stated counterfactual machine: `paper.machine` with `qubits` raised and
+    nothing else changed.
 - **Runtime: first static attribution** is in [RUNTIME_ATTRIBUTION.md](RUNTIME_ATTRIBUTION.md).
   - One loop-1 iteration is declared at 0.937 s, against about 9.3 ms in the paper's budget.
   - 87–90% of it is the lookup's serial fan-out (ours).
