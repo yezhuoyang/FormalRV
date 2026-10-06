@@ -31,6 +31,13 @@ omission is the paper's gap, a modelling choice of ours is ours.
 >   the VM before the fix and must be read as "admitted, re-validation pending"** until the fixed VM has
 >   walked the listing again. The runtime bound and the service peaks are not known to be affected; what is
 >   in question is whether an allocation or operand conflict between loop trips was overlooked.
+>   An independent check of that fix (2026-10-06) confirmed it and found a **second defect of the same
+>   kind, not yet fixed**: two allocation sites in one loop body whose addresses advance at different
+>   strides in the loop index are never compared with each other across trips, so the VM admits a loop in
+>   which two trips hold the same qubit (smallest case: `ancilla[2k]` and `ancilla[3k+1]`, three trips).
+>   On seven one-call extracts of GE2021 at the paper point the first fix changes nothing, and the address
+>   maps of the affected round calls are injective there. Whether GE2021 is exposed to the second defect
+>   is not settled: four call chains and four `case` statements have the shape.
 > - **The installed 16.30 d listing is VM-admitted (2026-10-05).** The VM's own runtime upper bound is
 >   1,408,696,391,683,647 ns, equal to the compiler's figure to the nanosecond. The VM's peaks, with the
 >   background maintenance of the 9,493 data blocks included: 16,096,437 of 22,325,184 qubits (72.1%),
