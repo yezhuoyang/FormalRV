@@ -137,9 +137,8 @@ define measPPRelease(k) = toffPP(k)
 
 define toffPhaseup(w) = toffPP(halfLo(w)) + toffPP(halfHi(w))
 
-define czMasked(kL, kH, tOff) = Σ mL < 2^kL . (Σ mH < 2^kH . bit(Tbar[tOff + mL], mH))
 
-define czUnlookup(ww, w, tOff) = Σ i < ww . czMasked(halfLo(w), halfHi(w), tOff*(ww*2^halfLo(w)) + i*2^halfLo(w))
+define czUnlookup(ww, w, tOff) = 2^halfLo(w)*2^halfHi(w)
 
 define cliffUnlookup(ww, w, tOff) = 2*ww + cliffPP(halfLo(w)) + cliffPP(halfHi(w)) + cliffPPRelease(halfLo(w)) + cliffPPRelease(halfHi(w)) + 3*czUnlookup(ww, w, tOff)
 
@@ -243,6 +242,7 @@ define posXor(n+1, z, posBase, posStride, segLen, segStride, v) = xorBitAt(posXo
 define prepZeroWord(bits, regBase, accBase, addBase, z) = setReg(setReg(setReg(z, regBase, bits, 0), accBase, bits, 0), addBase, bits + 1, 0)
 define ppWord(k, a) = Σ S < 2^k . ppSpec(k, a, S)*2^S
 define maskedPhase(kL, kH, ppLow, ppHigh, tOff, z) = Σ mL < 2^kL . (Σ mH < 2^kH . bit(Tbar[tOff + mL], mH)*bit(z, ppLow + mL)*bit(z, ppHigh + mH))
+define parityPhase(W, kL, kH, ppLow, ppHigh, tOff, r, z) = Σ i < W . bit(r, i)*maskedPhase(kL, kH, ppLow, ppHigh, tOff*(W*2^kL) + i*2^kL, z)
 define mulPrepWord(bits, low, regBase, accBase, addBase, z) = setReg(setReg(setReg(z, regBase, bits, getReg(z, regBase, low)), accBase, bits, 0), addBase, bits + 1, 0)
 define swapRegS(z, aBase, aStride, yBase, yStride, n) = xorRegS(xorRegS(z, aBase, aStride, n, getRegS(z, aBase, aStride, n) ⊕ getRegS(z, yBase, yStride, n)), yBase, yStride, n, getRegS(z, aBase, aStride, n) ⊕ getRegS(z, yBase, yStride, n))
 define addConstWord(bits, cst, accBase, z) = setReg(z, accBase, bits, getReg(z, accBase, bits) + cst)

@@ -7,9 +7,9 @@ gadget cxPhaseFixup[q: cb, c: cb + W](W, posBase, posStride, segLen, segStride, 
   powerProduct(w//2, addrBase, ppLow) @ id()
   powerProduct(w - w//2, addrBase + w//2, ppHigh) @ id()
 
+  maskedPhaseParity(W, w//2, w - w//2, ppLow, ppHigh, tOff, cb) @ id()
+
   for 0 ≤ i < W:
     when c[cb + i]:
-      maskedPhaseFlips(w//2, w - w//2, ppLow, ppHigh,
-                       tOff*(W*2^(w//2)) + i*2^(w//2)) @ id()
       X(posBase + segStride*(i//segLen) + posStride*(i%segLen))
 

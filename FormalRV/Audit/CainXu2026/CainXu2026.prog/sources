@@ -93,8 +93,8 @@ powerProduct.prog
 powerProduct.spec.prog
 powerProductRelease.prog
 powerProductRelease.spec.prog
-maskedPhaseFlips.prog
-maskedPhaseFlips.spec.prog
+maskedPhaseParity.prog
+maskedPhaseParity.spec.prog
 cxPhaseFixup.prog
 cxPhaseFixup.spec.prog
 cxUnlookup.prog

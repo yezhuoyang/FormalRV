@@ -56,7 +56,7 @@ copyWindowTo.qec
 unaryQROMSegCoh.qec
 powerProduct.qec
 powerProductRelease.qec
-maskedPhaseFlips.qec
+maskedPhaseParity.qec
 cxPhaseFixup.qec
 cxUnlookup.qec
 cxLaRunwayAt.qec
