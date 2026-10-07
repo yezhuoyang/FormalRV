@@ -139,89 +139,120 @@ it does not certify the displayed `depth`, `width` or `ops` fields.
 
 ## `.qppm` example and proof
 
-A `.qppm` program exposes Pauli-product measurements and outcome-dependent corrections.
-The primer's [actual measurement/reset gadget](FormalRV/Examples/Primer/primer.qppm)
-measures Z and corrects the qubit when the recorded result is 1:
+A `.qppm` program makes magic-state use and approximation error explicit.
+The [primer's rotation loop](FormalRV/Examples/Primer/primer.qppm) repeats a small
+Z rotation. Here is its body with a **normalized-state specification**: unlike
+the saved primer's unnormalized sum, `|+⟩` and the postcondition below have norm one.
 
 ```python
-gadget mz(q0, cb):
-  measure Z q[q0] -> c[cb]
-  when c[cb]:
-    frame X q[q0]
+gadget rzLadder(n, q0, j):
+  for 0 <= i < n:
+    ppmrot(-pi/2^(j+1)) Z q[q0] with tSynth[j+1] magic states anc[0,synthAnc[j+1]) c[0,synthBits[j+1])
+
+spec rzLadder:
+  requires   q0 < dim  ∧  3 ≤ j
+  assumes    {{ |+⟩_q[q0] }}
+  ensures    {{ (1 / sqrt(2)) *
+    (|0⟩_q[q0] + (ω(-n, 2^(j+1)) * |1⟩_q[q0])) }}
+    within ||Tr_anc(.)||_1 <= (n·synthEps[j+1])
+      + 2 * (pL * NL_rzLadder(n, q0, j)
+           + pT * NT_rzLadder(n, q0, j) + pI * N_I)
+  outcomes   none
+  resource   { meas: 0, frame: 0, magicT: n·tSynth[j+1],
+               synthEps: n·synthEps[j+1] }
 ```
 
-Take `q0 = 0`, `cb = 1`, and `dim = 3`, with a clean record and a distinct clean
-measurement helper. We prove the **ideal, noiseless behavior** on the concrete
-input $`(|0\rangle_{q[0]}+|1\rangle_{q[0]})/\sqrt{2}`$.
+Here $`\omega(a,b)=e^{2\pi i a/b}`$. The synthesis tables declare each rotation's
+T-state budget, temporary storage and required error bound. `meas: 0` counts explicit
+measurement commands at this layer; synthesis can still contain measurements.
+The header counts their noise locations as
+$`N_L=n\,\mathrm{synthBits}[j+1]`$ and $`N_T=n\,\mathrm{tSynth}[j+1]`$;
+$`N_I=V`$ counts idle locations.
 
-**1. Apply the measurement rule.** Result 0 selects the +1 eigenspace of Z;
-result 1 selects the −1 eigenspace:
+**1. Apply the rotation rule.** Take `n = 2`, `q0 = 0`, `j = 3`, on one data
+qubit with the synthesis implementation's clean, disjoint workspace.
+Temporary workspace is clean for each request and reset before reuse; discarded
+records are not read by later requests.
+`ppmrot(θ) Z` denotes $`e^{-i\theta Z}`$, so `ppmrot(-pi/16) Z` changes the
+relative phase by $`-\pi/8`$. Up to an irrelevant common phase:
 
 ```math
-\begin{aligned}
-\frac{I+Z}{2}\,
-\frac{|0\rangle+|1\rangle}{\sqrt{2}}
-&=\frac{|0\rangle}{\sqrt{2}}
-\\
-\frac{I-Z}{2}\,
-\frac{|0\rangle+|1\rangle}{\sqrt{2}}
-&=\frac{|1\rangle}{\sqrt{2}}.
-\end{aligned}
+ e^{i\pi Z/16}
+ \frac{|0\rangle+e^{i\beta}|1\rangle}{\sqrt{2}}
+ =e^{i\pi/16}
+ \frac{|0\rangle+e^{i(\beta-\pi/8)}|1\rangle}{\sqrt{2}}.
 ```
 
-Each branch has probability $`1/2`$, the squared norm of its unnormalized state.
-After normalization, the recorded branches are
-$`c[1]=0\land|0\rangle_{q[0]}`$ and $`c[1]=1\land|1\rangle_{q[0]}`$.
-
-**2. Prove both correction branches.** `when c[1]` skips the correction for 0
-and tracks an X correction for 1. Since $`X|1\rangle=|0\rangle`$ in the logical
-state, the conditional rule gives the following derivation. Here $`\lor`$
-denotes the recorded classical alternatives; the conclusion holds for their
-probabilistic mixture.
+**2. Compose two approximate Hoare triples.** Assume each chosen synthesis
+implementation has a trace-norm error at most $`\epsilon=\mathrm{synthEps}[4]`$
+on every normalized input, including any required reference wires. A subscript
+$`\epsilon`$ on a postcondition means that the output density matrix is within
+$`\epsilon`$ of the displayed ket's density matrix, after discarding temporary ancillas.
+The sequence rule adds errors because quantum channels contract trace distance:
 
 ```math
 \frac{
   \begin{gathered}
-    \{c[1]=0\land|0\rangle_{q[0]}\}\;
-    \mathrm{skip}\;\{|0\rangle_{q[0]}\}
+    \left\{\frac{|0\rangle_{q[0]}+|1\rangle_{q[0]}}{\sqrt{2}}\right\}
+    \;\mathrm{ppmrot}(-\pi/16)\,Z\,q[0]\;
+    \left\{\frac{|0\rangle_{q[0]}+e^{-i\pi/8}|1\rangle_{q[0]}}{\sqrt{2}}\right\}_{\epsilon}
     \\
-    \{c[1]=1\land|1\rangle_{q[0]}\}\;
-    \mathrm{frame}\ X\ q[0]\;\{|0\rangle_{q[0]}\}
+    \left\{\frac{|0\rangle_{q[0]}+e^{-i\pi/8}|1\rangle_{q[0]}}{\sqrt{2}}\right\}
+    \;\mathrm{ppmrot}(-\pi/16)\,Z\,q[0]\;
+    \left\{\frac{|0\rangle_{q[0]}+e^{-i\pi/4}|1\rangle_{q[0]}}{\sqrt{2}}\right\}_{\epsilon}
   \end{gathered}
 }{
-  \begin{gathered}
-    \{(c[1]=0\land|0\rangle_{q[0]})
-       \lor(c[1]=1\land|1\rangle_{q[0]})\}
-    \\
-    \mathrm{when}\ c[1]:\ \mathrm{frame}\ X\ q[0]
-    \\
-    \{|0\rangle_{q[0]}\}
-  \end{gathered}
-}\;\text{(If)}
+  \left\{\frac{|0\rangle_{q[0]}+|1\rangle_{q[0]}}{\sqrt{2}}\right\}
+  \;\mathrm{rzLadder}(2,0,3)\;
+  \left\{\frac{|0\rangle_{q[0]}+e^{-i\pi/4}|1\rangle_{q[0]}}{\sqrt{2}}\right\}_{2\epsilon}
+}\;\text{(Approx-Seq)}
 ```
 
-**3. Compose measurement and correction.** The sequence rule yields the reset
-specification:
+**3. Add logical error.** Assume trace-preserving noise channels. The noise
+contract bounds each logical, magic-state and idle location by $`2p_L`$, $`2p_T`$
+and $`2p_I`$, respectively, in trace norm
+on trace-one states. A hybrid argument replaces one noisy location at a time;
+triangle inequality adds their bounds, without assuming independent faults.
+For this two-rotation example:
 
 ```math
-\left\{\frac{|0\rangle_{q[0]}+|1\rangle_{q[0]}}{\sqrt{2}}\right\}
-\;\mathrm{mz}(0,1)\;
-\{|0\rangle_{q[0]}\}.
+\begin{aligned}
+\left\|\operatorname{Tr}_{\mathrm{anc}}(\widetilde\rho_{\mathrm{out}})
+       -\frac{(|0\rangle+e^{-i\pi/4}|1\rangle)
+               (\langle0|+e^{i\pi/4}\langle1|)}{2}\right\|_1
+&\le E,
+\\
+E&=\underbrace{2\,\mathrm{synthEps}[4]}_{\text{approximation error}}
+  +\underbrace{2(p_LN_L+p_TN_T+p_IN_I)}_{\text{logical error}}.
+\end{aligned}
 ```
 
-The qubit finishes at zero in both branches; the record keeps the result, with
-$`\Pr[c[1]=0]=\Pr[c[1]=1]=1/2`$. The saved logical budget declares one measurement,
-at most one frame correction, no T-state preparation and zero synthesis error.
-Physical readout, decoder latency and helper storage become explicit later.
+Here the target density matrix is the outer product of the explicit final ket
+in step 2. The factor 2 comes from using trace norm; the conventional trace
+distance is half that norm. Repeating step 2 for `n` iterations yields the
+specification's $`n\,\mathrm{synthEps}[j+1]`$ term.
 
-The [reset proof](FormalRV/Examples/Primer/MzPPMSpecSat.lean) and
-[channel proof](FormalRV/Examples/Primer/MzArtifactChannel.lean) are tied to the
-parsed gadget. The full printed specification additionally contains noise and
-outcome-error bounds; the ideal calculation above does not discharge those
-extra obligations. Recheck the existing proofs from the repository root:
+**Concrete budget.** As illustrative inputs, take `tSynth[4] = 10`,
+`synthBits[4] = 20`, `synthEps[4] = 10⁻⁶`, and `N_I = 100`, with
+$`p_L=10^{-7},\ p_T=10^{-8},\ p_I=10^{-9}`$. Then the declared T-state budget is 20,
+$`N_L=40`$ and $`N_T=20`$, giving:
+
+| Contribution | Trace-norm bound |
+|---|---:|
+| Approximation | $`2\times10^{-6}`$ |
+| Logical noise | $`2(40\times10^{-7}+20\times10^{-8}+100\times10^{-9})=8.6\times10^{-6}`$ |
+| **Total** | **$`1.06\times10^{-5}`$** |
+
+These numbers illustrate the calculation; they are not certified synthesis-table
+or machine values. The proof requires witnesses for the chosen synthesis bounds,
+workspace discipline and noise contracts. The repository checks the
+[ideal source rotation](FormalRV/Examples/Primer/Proof.lean) and provides the
+[trace-norm noise-composition theorem](FormalRV/Descent/Passes/LocatedNoise.lean);
+this example does not claim a completed noisy certificate for the saved ladder.
+Recheck those existing components from the repository root:
 
 ```sh
-lake build FormalRV.Examples.Primer.MzPPMSpecSat FormalRV.Examples.Primer.MzArtifactChannel
+lake build FormalRV.Examples.Primer.Proof FormalRV.Descent.Passes.LocatedNoise
 ```
 
 ## Compilation pipeline
