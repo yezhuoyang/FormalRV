@@ -24,6 +24,20 @@ let ok = function Ok x -> x | Error m -> refuse "%s" m
 (* A multi-code file (YOKED_COLD_STORAGE_PROPOSAL.md, P2-sys): one typed family per code region,
    each block of its family's code.  A1 for every declared code is `Qec_families.admit`'s; the
    other invariants are the validators R2 applies to a mapped file. *)
+(* `magic_in` header clauses (prefetch-magic, owner decision 2026-10-07): every call of a gadget
+   that receives a delivered magic state must deliver it, in one of the shapes the authoritative
+   check `Qec_magic_in.validate` (formalrv-54) accepts.  The staged lowering of a clause (the
+   callee's clause blocks are the caller's patches, live across the call) is not written yet, so
+   P1 refuses a file that declares one: fail closed rather than lower it as fresh blocks. *)
+let magic_inputs (f : Qec_ast.qec_file) : (unit, string) result =
+  match Qec_magic_in.validate f with
+  | Error _ as e -> e
+  | Ok () ->
+      (match List.find_opt (fun (g : Qec_ast.gadget) -> g.Qec_ast.gmagic_in <> []) f.Qec_ast.gadgets with
+       | Some g -> Error (Printf.sprintf
+           "gadget `%s` declares `magic_in`: the staged lowering of delivered magic inputs is not written yet" g.Qec_ast.gname)
+       | None -> Ok ())
+
 let admit_multi (f : Qec_ast.qec_file) : admitted =
   let v name g = Sysc_ir.timed_hook name (fun () -> ok (g ())) in
   Code_layout.reset_obligations ();
@@ -50,6 +64,7 @@ let admit_multi (f : Qec_ast.qec_file) : admitted =
   v "surgery completion" (fun () -> Qec_surgery_completion.validate ~code_of_family:code_of ~code f);
   v "rotation resources" (fun () -> Qec_rotation_resources.validate ~code f);
   v "global capacity" (fun () -> Qec_global_capacity.validate f);
+  v "magic inputs" (fun () -> magic_inputs f);
   { file = f; code
   ; data_family = (List.hd (Qec_families.data fs)).Qec_families.name
   ; data_blocks = Qec_families.blocks fs
@@ -80,6 +95,7 @@ let admit (f : Qec_ast.qec_file) : admitted =
   v "surgery completion" (fun () -> Qec_surgery_completion.validate ~code f);
   v "rotation resources" (fun () -> Qec_rotation_resources.validate ~code f);
   v "global capacity" (fun () -> Qec_global_capacity.validate f);
+  v "magic inputs" (fun () -> magic_inputs f);
   let cap = v "data capacity" (fun () -> Qec_data_capacity.admit f) in
   { file = f; code
   ; data_family = Qec_data_capacity.family cap
