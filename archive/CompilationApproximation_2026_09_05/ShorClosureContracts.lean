@@ -1,9 +1,0 @@
-import FormalRV.Audit.CompilationApproximation_2026_09_05.CitedCallContracts
-import FormalRV.Audit.CompilationApproximation_2026_09_05.ShorLocalCallees
-import FormalRV.QParamSpecPPM.CitedCallFrontend
-import FormalRV.QParamSpecPPM.TruncationBudget
-import FormalRV.Audit.CompilationApproximation_2026_09_05.ShorTruncationBudget
-import FormalRV.Audit.CompilationApproximation_2026_09_05.PauliLoopSpecification
-import FormalRV.Audit.CompilationApproximation_2026_09_05.PauliCondSpecification
-
-/-! Incremental closure checks. Whole-program coverage requires the final saved Shor theorem. -/

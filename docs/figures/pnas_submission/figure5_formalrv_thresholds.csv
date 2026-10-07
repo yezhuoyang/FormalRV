@@ -1,9 +1,0 @@
-parameter,formalrv_value,one_week_threshold,gap_or_status,formalrv_binding,interpretation
-zone_total_sites,10000,10000,PASS,FormalRV/System/Params/ZoneBudget.lean:qianxu_10k_instance,Exact compiled zone-budget equality
-decoder_reaction_budget_us,10,10,PASS_AS_ASSUMPTION,FormalRV/System/Params/ZoneBudget.lean:t_react_us,Schedule rejects a decode exceeding this deadline
-cultivation_success_probability,0.8,0.8,PASS_AS_ASSUMPTION,FormalRV/System/Core/Architecture.lean:ccz_spec_qianxu,Per-attempt success assumption rather than an experimental measurement
-ccz_attempt_period_us,12000,483.84,24.80x slower,FormalRV/System/Core/Architecture.lean:ccz_spec_qianxu,Attempt period required so 0.8-success cultivation supplies 1e9 states per week
-successful_ccz_delivery_per_s,66.6667,1653.4392,24.80x too low,FormalRV/Audit/CainXu2026/SystemZones.lean:lp_magic_demand,Successful rate equals 0.8 divided by 0.012 s
-compiled_runtime_us,13000000000000,604800000000,21.49x too long,FormalRV/Audit/CainXu2026/SystemZones.lean:lp_runtime_us,Current formalized runtime is about 150.46 days
-decoder_service_per_s,NA,10000000,FORECAST_VARIABLE,DECODER_OVERLOAD,Scenario target of one syndrome decision per atom per 1 ms round
-syndrome_bandwidth_bit_per_s,NA,10000000,FORECAST_VARIABLE,SYNDROME_BANDWIDTH,Visible in panel (g) as the model load; literature dots report generated syndrome load rather than a universal link-capacity benchmark

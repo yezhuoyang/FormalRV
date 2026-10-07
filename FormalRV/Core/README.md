@@ -44,7 +44,6 @@ The unitary core (gate IR, matrix semantics, pad embedding, CCX=7-T correctness,
 
 ## Worked example — Toffoli = 7 T, emitted and round-tripped
 
-![Toffoli = CCX](../../docs/diagrams/toffoli.png)
 
 The whole T-count ledger rests on one primitive. `toQASM (CCX 0 1 2)` emits
 `toffoli.qasm` (drawn above); `tcount_eq_seven_numCCX` (`GateQASM.lean:33`,

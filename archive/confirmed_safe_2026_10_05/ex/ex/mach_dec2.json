@@ -1,3 +1,0 @@
-{"name":"dec2","qubits_per_logical":1568,"checks_per_round":728,"cycle_ns":1000,
- "durations":{"gate1q":1,"gate2q":27,"measure":27,"transit":27,"request_ancilla":1,"request_magic":174,"decode_syndrome":27,"pauli_frame_update":1},
- "decoder_service":2500,"decoder_queue":1000000000}

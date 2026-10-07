@@ -22,8 +22,6 @@ jobs:
         run: python3 scripts/checks/check_layering.py
       - name: Contract-layer closure purity (obligation/proof boundary, plan B2.4)
         run: python3 scripts/checks/check_closure.py
-      - name: Claims ledger cross-validation (plan C5)
-        run: python3 scripts/checks/check_claims.py
       # Every module under FormalRV/System/ is in the AUDITED CLOSURE or on the ledger.
       # 45 of the 61 outside it re-model a quantity the shipped VM computes AND contradict
       # it — rival device totals (22,071,129 vs 19,248,768), rival factory counts (1093 vs

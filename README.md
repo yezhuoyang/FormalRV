@@ -240,7 +240,6 @@ Other documentation:
 - [`docs/README.md`](docs/README.md): the index.
 - [`docs/design`](docs/design): the current design of each pass chain.
 - [`docs/maintenance`](docs/maintenance): handoffs and cleanup records.
-- [`archive/README.md`](archive/README.md): retired lanes, not built.
 
 ## Where things go
 

@@ -1,8 +1,0 @@
-for r in 0 ..< 60 every 27cy:
-  @0cy  measure  basis=0  [q[0]]
-  @0cy  measure  basis=0  [q[1]]
-  @0cy  measure  basis=0  [q[2]]
-  @0cy  decode_syndrome  rounds=1  [q[10]]
-  @0cy  decode_syndrome  rounds=1  [q[11]]
-  @0cy  decode_syndrome  rounds=1  [q[12]]
-  @0cy  decode_syndrome  rounds=1  [q[13]]

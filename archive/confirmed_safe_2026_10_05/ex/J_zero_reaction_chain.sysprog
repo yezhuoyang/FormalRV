@@ -1,3 +1,0 @@
-for s in 0 ..< 1000 every 28cy:
-  @0cy  measure  basis=0  [q[0]]
-  @27cy  gate1q   gate=0  [q[0]]

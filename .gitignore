@@ -67,10 +67,28 @@ _scratch_*.lean
 /.proof-ge2021/
 /*.err
 
-# LaTeX build by-products
+# The repository holds only what reproduces the results: Lean, the compiler, the VMs, the program
+# stages and their inputs, and the scripts that run them (owner rule 2026-10-06). Notes, papers,
+# write-ups, figures, retired code and scratch output stay local.
+/archive/
+/Example/
+/Exercise/
+/PyCircuits/
+/Textbook/
+/notes/
+/latexNotes/
+/writeup/
+/report/
+/output/
+/docs/diagrams/
+/docs/figures/
+/docs/tikz/
+/LP_QLDPC_NEUTRAL_ATOM_STUDY.*
+/checklist
+/check_spectem.py
+/claims.yaml
+*.pdf
 *.aux
 *.toc
 *.fls
 *.fdb_latexmk
-/latexNotes/**/*.out
-/writeup/build/*.out

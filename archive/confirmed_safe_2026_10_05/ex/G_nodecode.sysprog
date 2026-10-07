@@ -1,4 +1,0 @@
-for r in 0 ..< 60 every 27cy:
-  @0cy  measure  basis=0  [q[0]]
-  @0cy  measure  basis=0  [q[1]]
-  @0cy  measure  basis=0  [q[2]]

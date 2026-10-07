@@ -60,7 +60,6 @@ end-to-end only via the multiplier above. For windowed-arithmetic scope notes
 
 ## Worked example — the adder and the multiplier, drawn
 
-![3-bit Cuccaro adder](../../docs/diagrams/cuccaro_adder_3bit.png)
 
 `cuccaro_n_bit_adder_full 3 0` is a complete 3-bit ripple-carry adder on 7 qubits
 (a forward `MAJ` chain, then a *reverse* `UMA` chain), emitted to OpenQASM 2 by
@@ -70,7 +69,6 @@ end-to-end only via the multiplier above. For windowed-arithmetic scope notes
 axiom-clean) proves the three positional invariants — the sum bit at `q_{2i+1}`
 becomes `cᵢ ⊕ bᵢ ⊕ aᵢ`, the `a`-register is restored, and the carry-in is restored.
 
-![modular multiplier x->7x mod 15](../../docs/diagrams/modmult_const_2_15_7.png)
 
 Stacking controlled modular adds gives `modmult_const_gate 2 15 7` — the
 108-gate `x ↦ 7·x mod 15` multiplier above. The accumulator obeys the

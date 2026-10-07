@@ -89,7 +89,6 @@ endpoints.
 
 ## Worked example — phase estimation of `7ˣ mod 15` (order r = 4)
 
-![QPE schematic](../../docs/diagrams/qpe_frame.png)
 
 The diagram is QPE's frame (Hadamards, controlled powers, inverse QFT); each
 controlled-`U` block **is** the emitted verified modular multiplier (`Arithmetic/`).
@@ -126,7 +125,6 @@ mod-exp chain has `numCCX = 1440`, `tcount = 7·1440 = 10080` (the `#eval`s at
 cutoff `c ≤ 2` every kept rotation is Clifford+T (`m=0 → S/S†`, `m=1 → T/T†`,
 `compileLadder_isCliffordT`), and the truncation error is bounded in closed form:
 
-<p align="center"><img src="../../docs/diagrams/aqft_error_budget.png" width="560" alt="AQFT error budget"></p>
 
 `compileLadder_error_budget` (`AQFTCompile.lean:138`, **Verified**) proves
 `Σ_{m≥c} π/2^m ≤ 2π/2^c` (via `aqft_ladder_error_budget`, from `|e^{iθ}−1| ≤ |θ|`), and

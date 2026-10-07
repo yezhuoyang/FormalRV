@@ -1,8 +1,0 @@
-paper,metric,formalrv_over_paper
-Cain-Xu 2026,Cain–Xu runtime measured / paper,6.0
-Cain-Xu 2026,Cain–Xu Toffolis measured / inherited,5.049396267837541
-Cain-Xu 2026,Cain–Xu runtime max-charity / paper,1.6391752577319587
-GE2021,GE2021 qubits full layout / paper board,1.3024600847181493
-Cain-Xu 2026,Cain–Xu qubits corrected / paper,1.0686274509803921
-Gidney 2025,Gidney25 Toffolis reproduced / paper,1.0426526307692308
-Gidney 2025,Gidney25 qubit tally actual / <1M cap,0.897864

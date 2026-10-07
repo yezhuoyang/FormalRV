@@ -1,5 +1,0 @@
-for 0 <= i < n:
-  measure i
-  when i:
-    CX(i, rec+i)
-    X(i)
