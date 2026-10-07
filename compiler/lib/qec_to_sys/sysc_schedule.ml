@@ -194,8 +194,9 @@ let facts (ctx : ctx) (o : op) : facts =
       d.(0) <- M.factory_field f "gates"; d.(2) <- M.factory_field f "decoders";
       d.(3) <- M.factory_field f "classical_data_bandwidth";
       d.(4) <- M.factory_field f "qubit_routing_bandwidth";
-      d.(5) <- (if work = [] then 0 else M.rate (List.length work) m.M.magic_ns);
-      { kind = S.RequestMagic k; dur = Lit m.M.magic_ns; demand = Some d; live = Lit (List.length work) }
+      let hold = M.magic_hold m k in
+      d.(5) <- (if work = [] then 0 else M.rate (List.length work) hold);
+      { kind = S.RequestMagic k; dur = Lit hold; demand = Some d; live = Lit (List.length work) }
   | Rotate _ ->
       (* An unlowered rotation has no circuit: its decoding and feed-forward cannot be derived
          from the machine, and a fixed "magic + decoder latency" would be a uniform reaction

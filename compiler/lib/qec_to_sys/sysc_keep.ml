@@ -368,7 +368,7 @@ let durations_of (m : Sysc_machine.t) (o : S.op) : int =
   | S.Measure _ -> m.Sysc_machine.measure_ns | S.Route -> m.Sysc_machine.route_ns
   | S.RequestAncilla _ -> m.Sysc_machine.reset_ns | S.ReleaseAncilla _ -> 0
   | S.PauliFrameUpdate | S.ParityRecord _ -> m.Sysc_machine.frame_ns
-  | S.RequestMagic _ -> m.Sysc_machine.magic_ns
+  | S.RequestMagic k -> Sysc_machine.magic_hold m k
   | S.DecodeSyndrome _ -> m.Sysc_machine.decoder_ns
   | S.DecodeSyndromeInput (_, i) -> m.Sysc_machine.decoder_ns + (match fold i with Lit n -> n | _ -> 0)
   | _ -> 0

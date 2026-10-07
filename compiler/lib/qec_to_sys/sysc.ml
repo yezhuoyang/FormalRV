@@ -299,7 +299,7 @@ let timed (name : string) (f : unit -> 'a) : 'a =
    default: on a large code (LP24's representative helpers) each stage's program is
    millions of operations, and keeping all of them alive exhausts memory. *)
 (* The optional passes (docs/design/QEC_TO_SYS_PASSES.md §4.6a), each off by default. *)
-let optimizations = [ "pack-calls"; "shallow-prep"; "unroll-small"; "pipeline-loops"; "colour-rounds"; "parallel-decode"; "cat-checks"; "route-rounds"; "trip-clocks"; "round-major"; "peel-first"; "actual-services"; "layered-rounds"; "pack-loops"; "recursion-share"; "late-items"; "yield-decodes"; "adaptive-pitch"; "independent-trips"; "fan-ladders"; "presence-split"; "dyadic-clocks"; "min-arms"; "reserve-maintenance"; "derive-decoders"; "local-rounds"; "derive-contracts"; "region-qubits" ]
+let optimizations = [ "pack-calls"; "shallow-prep"; "unroll-small"; "pipeline-loops"; "colour-rounds"; "parallel-decode"; "cat-checks"; "route-rounds"; "trip-clocks"; "round-major"; "peel-first"; "actual-services"; "layered-rounds"; "pack-loops"; "recursion-share"; "late-items"; "yield-decodes"; "adaptive-pitch"; "independent-trips"; "fan-ladders"; "presence-split"; "dyadic-clocks"; "min-arms"; "reserve-maintenance"; "derive-decoders"; "local-rounds"; "derive-contracts"; "region-qubits"; "factory-holds" ]
 
 (* `NAME=K`: the option NAME with at most K trips at once *)
 let cap_of (name : string) (o : string) : int option =
@@ -341,7 +341,7 @@ let op_hold (m : Sysc_machine.t) (k : Sys_ast.opkind) : idx option =
   | Sys_ast.Route -> Some (Lit m.Sysc_machine.route_ns)
   | Sys_ast.RequestAncilla _ -> Some (Lit m.Sysc_machine.reset_ns)
   | Sys_ast.ReleaseAncilla _ -> Some (Lit 0)
-  | Sys_ast.RequestMagic _ -> Some (Lit m.Sysc_machine.magic_ns)
+  | Sys_ast.RequestMagic k -> Some (Lit (Sysc_machine.magic_hold m k))
   | Sys_ast.DecodeSyndrome _ -> Some (Lit m.Sysc_machine.decoder_ns)
   | Sys_ast.DecodeSyndromeInput (_, input) -> Some (fold (Add (Lit m.Sysc_machine.decoder_ns, input)))
   | Sys_ast.PauliFrameUpdate | Sys_ast.ParityRecord _ -> Some (Lit m.Sysc_machine.frame_ns)
@@ -542,6 +542,7 @@ and compile_shared ~routed ~maintain ~keep_ir ~opts ~listing_checks ~budgets ~ma
     Sysc_schedule.trip_clocks := List.mem "trip-clocks" opts;
     Sysc_schedule.dyadic_clocks := List.mem "dyadic-clocks" opts;
     Sysc_schedule.min_arms := List.mem "min-arms" opts;
+    Sysc_machine.factory_holds := List.mem "factory-holds" opts;
     Sysc_schedule.derive_decoders := List.mem "derive-decoders" opts || (derive && maintain);
     (* `derive-contracts`: the contract declares the round's routing, and it is charged *)
     Sysc_schedule.maintenance_routing := derive;

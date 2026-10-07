@@ -98,6 +98,19 @@ let factory_for (m : t) (kind : int) : Factory_decl.t =
 let factory_field (f : Factory_decl.t) (k : string) : int =
   match List.assoc_opt k (Factory_decl.fields f) with Some v -> v | None -> 0
 
+(* Option `factory-holds` (off by default): a `request_magic` of a kind holds for that kind's
+   factory contract latency, not for the machine-wide `magic_state_latency_ns` (which then only
+   serves a contract that declares no latency).  A machine whose factories differ in latency
+   (CainXu: |CCZ> a 240 ms batch, |T> 1 us) is otherwise either refused or overcharged.  The
+   resource VM must charge the same per request: listings compiled with it check only under a VM
+   that times a request by its chosen factory's latency. *)
+let factory_holds = ref false
+let magic_hold (m : t) (kind : int) : int =
+  if not !factory_holds then m.magic_ns
+  else match factory_field (factory_for m kind) "latency" with
+    | l when l > 0 -> l
+    | _ -> m.magic_ns
+
 (* The facts of one timed operation: its duration, its per-service demand while
    it runs, and its change to the live qubit count at its start. *)
 type demand = { dur : int; services : int array; live_delta : int }

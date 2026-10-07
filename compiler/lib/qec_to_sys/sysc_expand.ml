@@ -1880,7 +1880,7 @@ let expand_magic (e : env) (k : Qec_ast.magic_kind) (count : idx) (dst : Qec_ast
   require_width "magic destination" b (fold (Mul (count, Lit per_state)));
   let factory = Sysc_machine.factory_for e.machine kind in
   let out_q = per_state * n_of e in
-  (match Factory_decl.check_request ~output_qubits:out_q ~hold_ns:e.machine.Sysc_machine.magic_ns factory with
+  (match Factory_decl.check_request ~output_qubits:out_q ~hold_ns:(Sysc_machine.magic_hold e.machine kind) factory with
    | Ok () -> () | Error m -> refuse "%s" m);
   let wq = Factory_decl.workspace_qubits factory in
   let g, off = port_of e b.lo in
