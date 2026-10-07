@@ -62,4 +62,10 @@ let () =
   let two = Qec_text_input.parse (file [ "alloc LogicalAncilla[0,6)"; "2 magic |CCZ> -> LogicalAncilla[0,6)" ]) in
   let t', _ = Prefetch_magic.apply two in
   check "a request of two states is left alone" ((List.hd t'.Qec_ast.gadgets).Qec_ast.gmagic_in = []);
+  (* a gadget the .qec never calls (a rotation item is called by the staged word walk) *)
+  let uncalled = Qec_text_input.parse (header ^ "\n" ^ leaf [ "alloc LogicalAncilla[0,3)"; "1 magic |CCZ> -> LogicalAncilla[0,3)" ]
+    ^ "\nprogram[LogicData: 1, c: 0, ancilla: 0] (Surface[1] LogicData, Surface[3*n + 3] LogicalAncilla):\n"
+    ^ "  frame Z[LogicData[0][0]]\n") in
+  let u', _ = Prefetch_magic.apply uncalled in
+  check "a gadget no .qec statement calls is left alone" ((List.hd u'.Qec_ast.gadgets).Qec_ast.gmagic_in = []);
   if !fails > 0 then exit 1

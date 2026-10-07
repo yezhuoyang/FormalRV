@@ -2537,6 +2537,10 @@ let walk_units (f : Qec_ast.qec_file) : unit_ list =
     Sys_ast.register_table t_len (depth (fun d -> Array.length words.(d)));
     let wires = List.mapi (fun k _ -> Printf.sprintf "w%d" k) kinds in
     let db = Qec_ast.data_base_formal in
+    List.iter (fun (_, (g : Qec_ast.gadget)) ->
+      if g.Qec_ast.gmagic_in <> [] then
+        refuse "synthesized rotation item `%s` declares `magic_in`: the word walk delivers no state"
+          g.Qec_ast.gname) items;
     let args (g : Qec_ast.gadget) = List.map (fun fm ->
       if List.mem fm wires || fm = db then Var fm
       else if fm = Qec_ast.anc_base_formal || fm = Qec_ast.lanc_base_formal then Lit 0

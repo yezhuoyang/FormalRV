@@ -68,6 +68,13 @@ let rec deliver (table : (string * (formal list * magic_kind * band)) list) (p :
   | Guard (sels, b) -> Guard (sels, deliver table b)
   | Skip | Stmt _ -> p
 
+(* the names a program calls (`Call` statements) *)
+let rec called acc = function
+  | Call (name, _) -> name :: acc
+  | Seq (a, b) -> called (called acc a) b
+  | ForRange (_, _, _, b) | Guard (_, b) -> called acc b
+  | Skip | Stmt _ -> acc
+
 let rewrite (f : qec_file) (chosen : string list) : qec_file =
   let cands = List.filter_map (fun g ->
       if List.mem g.gname chosen then
@@ -96,5 +103,12 @@ let apply (f : qec_file) : qec_file * (string * string) list =
         (match named with
          | n :: _ -> go (List.filter (( <> ) n) chosen) ((n, m) :: dropped)
          | [] -> (f, List.map (fun n -> (n, m)) chosen @ dropped)) in
-  let all = List.filter_map (fun g -> if candidate g <> None then Some g.gname else None) f.gadgets in
+  (* only a gadget the .qec itself calls: a gadget invoked otherwise (the rotation items, which the
+     staged compiler's word walk calls; Sysc_expand `synthItem`) would lose its request with no
+     delivery in its place, and the validator sees no call to check *)
+  let calls = List.fold_left (fun acc g -> called acc g.gbody) (called [] f.body) f.gadgets in
+  let all = List.filter_map (fun g ->
+      if candidate g <> None && List.mem g.gname calls
+         && not (String.length g.gname >= 9 && String.sub g.gname 0 9 = "synthItem")
+      then Some g.gname else None) f.gadgets in
   if all = [] then (f, []) else go all []
