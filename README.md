@@ -50,15 +50,23 @@ spec qubitSwap:
 runtime estimates. Here `width` means gates in a layer, not qubits.
 
 **1. Apply the gate axiom.** Fix bits $`u,v\in\{0,1\}`$ and legal, distinct
-addresses $`a,b`$. Let $`P_{x,y}`$ assert the state
-$`|x\rangle_a\otimes|y\rangle_b`$. Controlled-X flips its target by the control bit:
+addresses $`a,b`$. Each assertion below states the full two-qubit state.
+For any bits $`x,y`$, controlled-X flips its target by the control bit:
 
 ```math
-\frac{}{\{P_{x,y}\}\;\mathrm{CX}(a,b)\;\{P_{x,x\oplus y}\}}
-\;\text{(CX)}
-\qquad
-\frac{}{\{P_{x,y}\}\;\mathrm{CX}(b,a)\;\{P_{x\oplus y,y}\}}
-\;\text{(CX)}
+\begin{gathered}
+\frac{}{
+  \{|x\rangle_a\otimes|y\rangle_b\}\;
+  \mathrm{CX}(a,b)\;
+  \{|x\rangle_a\otimes|x\oplus y\rangle_b\}
+}\;\text{(CX)}
+\\
+\frac{}{
+  \{|x\rangle_a\otimes|y\rangle_b\}\;
+  \mathrm{CX}(b,a)\;
+  \{|x\oplus y\rangle_a\otimes|y\rangle_b\}
+}\;\text{(CX)}
+\end{gathered}
 ```
 
 **2. Derive the assertion after each command.** The consequence rule lets us
@@ -67,35 +75,55 @@ and commutativity:
 
 ```math
 \begin{array}{ll}
-\{P_{u,v}\} & P_0\\
+\{|u\rangle_a\otimes|v\rangle_b\} & \text{precondition}\\
 \quad\mathrm{CX}(a,b) & \text{CX rule}\\
-\{P_{u,u\oplus v}\} & P_1\\
+\{|u\rangle_a\otimes|u\oplus v\rangle_b\} & \text{after the first gate}\\
 \quad\mathrm{CX}(b,a) & \text{CX rule}\\
-\{P_{u\oplus(u\oplus v),\,u\oplus v}\} & \text{raw postcondition}\\
-\{P_{v,u\oplus v}\} & P_2\quad\text{(consequence)}\\
+\{|u\oplus(u\oplus v)\rangle_a\otimes|u\oplus v\rangle_b\} & \text{raw postcondition}\\
+\{|v\rangle_a\otimes|u\oplus v\rangle_b\} & \text{consequence}\\
 \quad\mathrm{CX}(a,b) & \text{CX rule}\\
-\{P_{v,\,v\oplus(u\oplus v)}\} & \text{raw postcondition}\\
-\{P_{v,u}\} & P_3\quad\text{(consequence)}
+\{|v\rangle_a\otimes|v\oplus(u\oplus v)\rangle_b\} & \text{raw postcondition}\\
+\{|v\rangle_a\otimes|u\rangle_b\} & \text{consequence: required postcondition}
 \end{array}
 ```
 
-**3. Compose the triples.** Write $`C_1=C_3=\mathrm{CX}(a,b)`$ and
-$`C_2=\mathrm{CX}(b,a)`$. Two applications of the sequence rule give the specification:
+**3. Compose the triples.** First join the first two gates by the sequence rule:
 
 ```math
 \frac{
-  \displaystyle
-  \frac{
-    \{P_0\}\,C_1\,\{P_1\}
-    \qquad
-    \{P_1\}\,C_2\,\{P_2\}
-  }{
-    \{P_0\}\,C_1;C_2\,\{P_2\}
-  }\;\text{(Seq)}
-  \qquad
-  \{P_2\}\,C_3\,\{P_3\}
+  \begin{gathered}
+    \{|u\rangle_a\otimes|v\rangle_b\}\;
+    \mathrm{CX}(a,b)\;
+    \{|u\rangle_a\otimes|u\oplus v\rangle_b\}
+    \\
+    \{|u\rangle_a\otimes|u\oplus v\rangle_b\}\;
+    \mathrm{CX}(b,a)\;
+    \{|v\rangle_a\otimes|u\oplus v\rangle_b\}
+  \end{gathered}
 }{
-  \{P_{u,v}\}\,C_1;C_2;C_3\,\{P_{v,u}\}
+  \{|u\rangle_a\otimes|v\rangle_b\}\;
+  \mathrm{CX}(a,b);\mathrm{CX}(b,a)\;
+  \{|v\rangle_a\otimes|u\oplus v\rangle_b\}
+}\;\text{(Seq)}
+```
+
+Then append the third gate to obtain the complete swap specification:
+
+```math
+\frac{
+  \begin{gathered}
+    \{|u\rangle_a\otimes|v\rangle_b\}\;
+    \mathrm{CX}(a,b);\mathrm{CX}(b,a)\;
+    \{|v\rangle_a\otimes|u\oplus v\rangle_b\}
+    \\
+    \{|v\rangle_a\otimes|u\oplus v\rangle_b\}\;
+    \mathrm{CX}(a,b)\;
+    \{|v\rangle_a\otimes|u\rangle_b\}
+  \end{gathered}
+}{
+  \{|u\rangle_a\otimes|v\rangle_b\}\;
+  \mathrm{CX}(a,b);\mathrm{CX}(b,a);\mathrm{CX}(a,b)\;
+  \{|v\rangle_a\otimes|u\rangle_b\}
 }\;\text{(Seq)}
 ```
 
