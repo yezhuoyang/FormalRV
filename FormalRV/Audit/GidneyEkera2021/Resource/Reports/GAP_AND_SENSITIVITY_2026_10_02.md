@@ -62,8 +62,10 @@ omission is the paper's gap, a modelling choice of ours is ours.
 >   decode in a pipelined loop validates where its written-out form is refused), and (B) the arms of a
 >   `case` statement have their times counted twice, so a record read or a qubit use inside an arm lands late;
 >   B admits a real double use of a qubit (`QUBIT_BUSY` written out). All three papers contain `case`
->   statements of the affected shape; whether their walks take that path is not verified. **GE2021's VM
->   admission is provisional on A, B and the open third form.**
+>   statements of the affected shape. B's fix (this audit's) is installed as VM commit 067ead42; on it the
+>   installed listing is `RESOURCE_VALIDATED` with every figure identical, so B did not touch GE2021. A fix for A
+>   (with this audit's one-line completion) is in the VM owner's gate. **GE2021's VM admission is provisional on
+>   A and the open third form.**
 > - **The installed 16.30 d listing is VM-admitted (2026-10-05).** The VM's own runtime upper bound is
 >   1,408,696,391,683,647 ns, equal to the compiler's figure to the nanosecond. The VM's peaks, with the
 >   background maintenance of the 9,493 data blocks included: 16,096,437 of 22,325,184 qubits (72.1%),
