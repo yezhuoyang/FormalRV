@@ -4,7 +4,8 @@ open Lean_export
 
 let resources (r : Recursive_contract.resources) = record
   ["syndrome",idx r.syndrome;"physical",idx r.physical;
-   "logical",idx r.logical;"records",idx r.records]
+   "logical",idx r.logical;"records",idx (if r.source = Gexpr.Lit 0 then r.records
+     else failwith "Lean export: host-input source cells (mask=input) have no Lean form yet")]
 
 let record_export (e : Rules1.cexport) = record
   ["source",idx e.esrc;"register",source_creg e.esrc_reg;

@@ -55,7 +55,7 @@ type state =
   ; find : string -> callee option }
 
 let cursors (st : state) : Resource_frame.t =
-  { syndrome = st.syn_next; physical = st.anc_next; logical = st.lanc_next; records = st.c_next }
+  { syndrome = st.syn_next; physical = st.anc_next; logical = st.lanc_next; records = st.c_next; source = Lit 0 }
 
 let set_cursors (st : state) (r : Resource_frame.t) =
   st.syn_next <- r.syndrome; st.anc_next <- r.physical;
@@ -184,7 +184,7 @@ let rec lower (st : state) (n : int) (p : L.prog) : prog * drops * int =
       and lw = bound "logical-ancilla" sub.lanc_next in
       let off = Sub (Var v, lo') in
       let rw = bound "classical-bit" sub.c_next in
-      let pitch = {Recursive_contract.syndrome=sw;physical=aw;logical=lw;records=rw} in
+      let pitch = {Recursive_contract.syndrome=sw;physical=aw;logical=lw;records=rw;source=Lit 0} in
       let layout = Resource_frame.loop ~start:(cursors st)
         ~pitch
         ~trip:off ~trips:(Sub(hi',lo')) ~depth:st.depth pb in
@@ -204,7 +204,7 @@ let rec lower (st : state) (n : int) (p : L.prog) : prog * drops * int =
       and lw = bound "logical-ancilla" sub.lanc_next in
       let off = Var k in
       let rw = bound "classical-bit" sub.c_next in
-      let pitch = {Recursive_contract.syndrome=sw;physical=aw;logical=lw;records=rw} in
+      let pitch = {Recursive_contract.syndrome=sw;physical=aw;logical=lw;records=rw;source=Lit 0} in
       let layout = Resource_frame.loop ~start:(cursors st)
         ~pitch
         ~trip:off ~trips:hi' ~depth:st.depth pb in

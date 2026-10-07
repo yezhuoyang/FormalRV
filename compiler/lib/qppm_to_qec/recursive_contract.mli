@@ -7,7 +7,7 @@ val rank : t -> string
 val name : t -> string
 val formals : t -> string list
 type resources = {
-  syndrome : Gexpr.idx; physical : Gexpr.idx; logical : Gexpr.idx; records : Gexpr.idx
+  syndrome : Gexpr.idx; physical : Gexpr.idx; logical : Gexpr.idx; records : Gexpr.idx; source : Gexpr.idx
 }
 val child_count : Qppm_ast.gadget -> int
 val analyze : Qppm_ast.gadget -> t option

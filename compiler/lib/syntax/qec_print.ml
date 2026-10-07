@@ -90,7 +90,8 @@ let stmt_lines (fam : string) (s : stmt) : string list =
         | Some fn ->
             Printf.sprintf " * PROD %s from %s to %s if %s . %s%s" fn.fbinder (pp (fold_pr fn.flo))
               (pp (fold_pr fn.fhi)) (pp (fold_pr fn.fmask)) (fmt_target fam [ fn.ffactor ])
-              (if fn.finput then " mask=input" else "") in
+              (if fn.finput then " mask=input" ^ (match fn.fsrc with
+                 | Some s -> " source c[" ^ pp (fold_pr s) ^ "]" | None -> "") else "") in
       [ Printf.sprintf "%s %s = merge %s%s with ancilla%s checks ancilla%s -> c%s commuting=%s"
           m.mty m.mname (fmt_target fam t) family (fmt_band m.manc)
           (fmt_band m.mcheck_anc) (fmt_band m.mout)

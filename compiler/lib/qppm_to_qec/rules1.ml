@@ -150,6 +150,8 @@ and ctx =
      are not in the same register at all. *)
   ; mutable anc_next : idx       (* PHYSICAL ancilla: corridors, syndrome space *)
   ; mutable lanc_next : idx      (* LOGICAL ancilla: encoded ancilla blocks *)
+  ; mutable src_next : idx       (* SOURCE cells for host-input selection bits (`mask=input`), relative *)
+  ; src_base : idx               (* where those cells start: `rv_srcbase` in a gadget, 0 in the program *)
   (* THE SOURCE'S ANCILLA-SLOT NAMESPACE, MAPPED INTO THE ALLOCATOR'S. [M2]
 
      THEY WERE THE SAME REGISTER WITH NO COORDINATION, AND THEY COLLIDED.
@@ -253,6 +255,8 @@ let ctx_of_code ?(fam = "LogicData") (code : Code.block) : ctx =
   ; c_binders = []
   ; anc_next = Lit 0
   ; lanc_next = Lit 0
+  ; src_next = Lit 0
+  ; src_base = Lit 0
   ; wire_off = Lit 0
   ; anc_env = []
   ; effects = []
@@ -262,11 +266,11 @@ let ctx_of_code ?(fam = "LogicData") (code : Code.block) : ctx =
   ; blk_next = 0 }
 
 let resource_cursors (c : ctx) : Resource_frame.t =
-  {syndrome=c.syn_next;physical=c.anc_next;logical=c.lanc_next;records=c.c_next}
+  {syndrome=c.syn_next;physical=c.anc_next;logical=c.lanc_next;records=c.c_next;source=c.src_next}
 
 let set_resource_cursors (c : ctx) (r : Resource_frame.t) =
   c.syn_next <- r.syndrome; c.anc_next <- r.physical;
-  c.lanc_next <- r.logical; c.c_next <- r.records
+  c.lanc_next <- r.logical; c.c_next <- r.records; c.src_next <- r.source
 
 (* ── §3.  Leaves. ─────────────────────────────────────────────────────────── *)
 
@@ -885,8 +889,9 @@ let recursive_stub (contract : Recursive_contract.t) ~data_family ~ancilla_famil
     (effects : Qppm_effects.flags) (widths : Recursive_contract.resources) : lowered =
   { lname = Recursive_contract.name contract
   ; lsummary = Call_summary.create
-      (Call_summary.signature ~parameters:(Recursive_contract.formals contract)
-        ~data_family ~logical_family:ancilla_family) widths
+      (Call_summary.with_source
+        (Call_summary.signature ~parameters:(Recursive_contract.formals contract)
+          ~data_family ~logical_family:ancilla_family) (Gexpr.fold widths.source <> Gexpr.Lit 0)) widths
   ; lbody = Skip
   ; ldrops = drops_zero
   ; lself_rank = Some (Recursive_contract.rank contract)
@@ -904,6 +909,10 @@ let recursive_stub (contract : Recursive_contract.t) ~data_family ~ancilla_famil
 
 let lenv_find (e : lenv) (nm : string) : lowered option =
   List.find_opt (fun l -> String.equal l.lname nm) e
+
+(* Does the lowered callee take the source-frame base (`rv_srcbase`)? For moving its argument with a loop. *)
+let has_source_in (e : lenv) (nm : string) : bool =
+  match lenv_find e nm with Some l -> Call_summary.has_source l.lsummary | None -> false
 
 (* Immutable evidence from the actual lowering walk. These are inputs for an
    independent checker, not proof certificates. Keep source-visible bindings
@@ -1414,12 +1423,21 @@ let lower_fanout (c : ctx) (v : string) (lo : gexpr) (hi : gexpr) (pred : gpred)
   let outcome = { lo = at.records; hi = fold (Add (at.records, Lit (2 * rounds))) } in
   let syndrome = { lo = at.syndrome; hi = fold (Add (at.syndrome, width)) } in
   set_resource_cursors c
-    { syndrome = syndrome.hi; physical = workspace.hi; logical = at.logical; records = outcome.hi };
+    { syndrome = syndrome.hi; physical = workspace.hi; logical = at.logical; records = outcome.hi; source = at.source };
   let fmask = fold (of_gpred pred) in
   (* `mask=input` is printed with the per-block form (`over`), the families whose product the
      staged compiler can take from host-input selection bits; elsewhere the text is unchanged. *)
-  let fam = { fbinder = v; flo = lo'; fhi = hi'; fmask; ffactor = tf
-            ; finput = range <> None && reads_array fmask } in
+  let finput = range <> None && reads_array fmask in
+  (* With `mask=input`, each execution of this merge reads its own hi - lo source cells: the source
+     cursor advances by the member count, and the cells are absolute (`rv_srcbase + cursor`). *)
+  let fsrc =
+    if not finput then None
+    else begin
+      let now = resource_cursors c in
+      set_resource_cursors c { now with source = fold (Add (now.source, Sub (hi', lo'))) };
+      Some (fold (Add (c.src_base, now.source)))
+    end in
+  let fam = { fbinder = v; flo = lo'; fhi = hi'; fmask; ffactor = tf; finput; fsrc } in
   (* One canonical merge whose target is the fixed factor and the family; its
      extraction, decodes and split as for any merge. *)
   let fixed = [ port X ] in
@@ -2013,7 +2031,7 @@ and lower_step ?capture ?frame (c : ctx) (declared : string list) (lg : lenv)
       let lo' = of_gexpr lo and hi' = of_gexpr hi in
       let entry = loop_entry c lg ~v lo' hi' b in
       let sub =
-        { entry with syn_next = Lit 0; anc_next = Lit 0; lanc_next = Lit 0; c_next = Lit 0
+        { entry with syn_next = Lit 0; anc_next = Lit 0; lanc_next = Lit 0; c_next = Lit 0; src_next = Lit 0
         ; depth = c.depth + 1
         (* the binder is in scope for the body, and `idx_in_range` needs its range
            to discharge "the solved trip is inside the producer's loop" *)
@@ -2032,9 +2050,10 @@ and lower_step ?capture ?frame (c : ctx) (declared : string list) (lg : lenv)
              | Some need when need > w -> Lit need
              | _ -> rw)
         | _ -> rw in
-      let pitch = {Recursive_contract.syndrome=sw;physical=aw;logical=lw;records=rw} in
+      let sow = bound "source-cell" sub.src_next in
+      let pitch = {Recursive_contract.syndrome=sw;physical=aw;logical=lw;records=rw;source=sow} in
       Option.iter (fun emit -> emit pitch) frame;
-      let layout = Resource_frame.loop ~start:(resource_cursors c)
+      let layout = Resource_frame.loop ~has_source:(has_source_in lg) ~start:(resource_cursors c)
         ~pitch
         ~trip:off ~trips:(Sub(hi',lo')) ~depth:c.depth pb in
       (* ★★ AND THE EXPORTS MOVE WITH THE BANDS THEY NAME.  `shift_rec` rebases
@@ -2062,7 +2081,7 @@ and lower_step ?capture ?frame (c : ctx) (declared : string list) (lg : lenv)
       let hi' = of_gexpr hi in
       let entry = loop_entry c lg ~v (Lit 0) hi' b in
       let sub =
-        { entry with syn_next = Lit 0; anc_next = Lit 0; lanc_next = Lit 0; c_next = Lit 0
+        { entry with syn_next = Lit 0; anc_next = Lit 0; lanc_next = Lit 0; c_next = Lit 0; src_next = Lit 0
         ; depth = c.depth + 1
         ; c_binders = (v, Lit 0, hi') :: c.c_binders }
       in
@@ -2078,9 +2097,10 @@ and lower_step ?capture ?frame (c : ctx) (declared : string list) (lg : lenv)
          runs forwards.  `#d` is the trip counter and it is what SSA needs. *)
       let off = Var k in
       let rw = bound "classical-bit" sub.c_next in
-      let pitch = {Recursive_contract.syndrome=sw;physical=aw;logical=lw;records=rw} in
+      let sow = bound "source-cell" sub.src_next in
+      let pitch = {Recursive_contract.syndrome=sw;physical=aw;logical=lw;records=rw;source=sow} in
       Option.iter (fun emit -> emit pitch) frame;
-      let layout = Resource_frame.loop ~start:(resource_cursors c)
+      let layout = Resource_frame.loop ~has_source:(has_source_in lg) ~start:(resource_cursors c)
         ~pitch
         ~trip:off ~trips:hi' ~depth:c.depth pb in
       (* A fixed unconditional footprint may use the final source index zero.
@@ -2110,7 +2130,7 @@ and lower_step ?capture ?frame (c : ctx) (declared : string list) (lg : lenv)
            let cx = { entry with c_exports = entry.c_exports } in
            let px, dx, n1 = lower_in ?capture cx declared lg (n + 1) x in
            let cy = { entry with syn_next = cx.syn_next; anc_next = cx.anc_next
-             ; lanc_next = cx.lanc_next; c_next = cx.c_next; blk_next = cx.blk_next } in
+             ; lanc_next = cx.lanc_next; c_next = cx.c_next; src_next = cx.src_next; blk_next = cx.blk_next } in
            let py, dy, n2 = lower_in ?capture cy declared lg n1 y in
            if dx.outcome_slot > 0 || dy.outcome_slot > 0 ||
               cx.anc_unprepared > entry.anc_unprepared ||
@@ -2127,7 +2147,7 @@ and lower_step ?capture ?frame (c : ctx) (declared : string list) (lg : lenv)
            lift_loop_anc ~entry c cx (Lit 0) (Lit 1);
            lift_loop_anc ~entry c cy (Lit 0) (Lit 1);
            c.syn_next <- cy.syn_next; c.anc_next <- cy.anc_next;
-           c.lanc_next <- cy.lanc_next; c.c_next <- cy.c_next;
+           c.lanc_next <- cy.lanc_next; c.c_next <- cy.c_next; c.src_next <- cy.src_next;
            c.blk_next <- cy.blk_next;
            let gv = Printf.sprintf "rv_g%d" n in
            let ev = Printf.sprintf "rv_e%d" n in
@@ -2160,7 +2180,7 @@ and lower_step ?capture ?frame (c : ctx) (declared : string list) (lg : lenv)
          records are used. An absent inverse definition is an undeclared call. *)
       (match lenv_find lg nm with
       | Some l ->
-          let invocation = try Call_summary.instantiate ~actuals:as_ ~data_base:c.wire_off
+          let invocation = try Call_summary.instantiate ~source_base:c.src_base ~actuals:as_ ~data_base:c.wire_off
               ~start:(resource_cursors c) ~data_family:c.q_band.fam
               ~logical_family:c.lanc_band.fam ~self_rank:l.lself_rank l.lsummary with
             | Call_summary.Refused why -> refuse "call `%s`: %s" nm why in
@@ -2464,7 +2484,8 @@ let lower_pass ?plans (c : ctx) (declared : string list) (gs : Qppm_ast.gadget l
         (* Gadget resources start at zero; its data base is a caller-supplied formal. *)
         let gc = { c with
           syn_next = Lit 0; anc_next = Lit 0; lanc_next = Lit 0;
-          c_next = Lit 0; blk_next = 0; c_slots = []; wire_off = (match c.layout with None -> Var data_base_formal | Some _ -> Lit 0) } in
+          c_next = Lit 0; src_next = Lit 0; src_base = Var src_base_formal;
+          blk_next = 0; c_slots = []; wire_off = (match c.layout with None -> Var data_base_formal | Some _ -> Lit 0) } in
         (* Probe local consumption with zero-width self calls, then lay out the
            body against the solved full callee width W(d). Call substitution
            supplies d-1 exactly once. A zero-width final layout would overlap
@@ -2480,18 +2501,18 @@ let lower_pass ?plans (c : ctx) (declared : string list) (gs : Qppm_ast.gadget l
               let stub = recursive_stub plan ~data_family:gc.q_band.fam
                 ~ancilla_family:gc.lanc_band.fam effects in
               let zero : Recursive_contract.resources =
-                { syndrome = Lit 0; physical = Lit 0; logical = Lit 0; records = Lit 0 } in
+                { syndrome = Lit 0; physical = Lit 0; logical = Lit 0; records = Lit 0; source = Lit 0 } in
               let a0 = a @ [stub zero] in
               let probe =
                 { gc with syn_next = Lit 0; anc_next = Lit 0; lanc_next = Lit 0
-                ; c_next = Lit 0; blk_next = 0; c_slots = []; c_exports = [] }
+                ; c_next = Lit 0; src_next = Lit 0; blk_next = 0; c_slots = []; c_exports = [] }
               in
               let saved = !unprepared_total in
               Fun.protect ~finally:(fun () -> unprepared_total := saved)
                 (fun () -> ignore (lower_in probe declared a0 0 g.gbody));
               let report = recursive_check (fun () -> Recursive_contract.solve_report plan
                 { syndrome = probe.syn_next; physical = probe.anc_next;
-                  logical = probe.lanc_next; records = probe.c_next }) in
+                  logical = probe.lanc_next; records = probe.c_next; source = probe.src_next }) in
               (* Keep the solved report on the real self-call interface as well.
                  An emitted recursive definition need not have an external caller;
                  its finite plan must carry its own resource evidence. The zero-width
@@ -2513,7 +2534,8 @@ let lower_pass ?plans (c : ctx) (declared : string list) (gs : Qppm_ast.gadget l
         let a = List.filter (fun (l : lowered) -> l.lname <> g.gname) a in
         (* Final cursors already include the child reservations. *)
         a @ [ { lname = g.gname
-              ; lsummary = Call_summary.create signature (resource_cursors gc)
+              ; lsummary = (let r = resource_cursors gc in
+                  Call_summary.create (Call_summary.with_source signature (fold r.source <> Lit 0)) r)
               ; lbody = p
               ; ldrops = dr
               ; lcmap = compact_record_exports gc.c_exports

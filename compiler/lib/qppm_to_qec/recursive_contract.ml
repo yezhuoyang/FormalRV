@@ -14,14 +14,14 @@ type t = {
 let rank (contract : t) = contract.rank
 let name (contract : t) = contract.name
 let formals (contract : t) = contract.formals
-type resources = { syndrome : idx; physical : idx; logical : idx; records : idx }
+type resources = { syndrome : idx; physical : idx; logical : idx; records : idx; source : idx }
 type report = {
   name : string; formals : string list; rank : string; children : int;
   actuals : idx list list; local : resources; solved : resources
 }
 let map_resources f r =
   { syndrome = f r.syndrome; physical = f r.physical;
-    logical = f r.logical; records = f r.records }
+    logical = f r.logical; records = f r.records; source = f r.source }
 
 let child_count (g : Qppm_ast.gadget) : int =
   (* The supported recurrences have at most two children. Saturation avoids machine
@@ -115,7 +115,7 @@ let analyze (g : gadget) : t option =
     the local cost must be unchanged by every recursive edge. Other arguments,
     including data addresses and record destinations, may still change. *)
 let solve_report (contract : t) (cost : resources) : report =
-  let local = [cost.syndrome; cost.physical; cost.logical; cost.records] in
+  let local = [cost.syndrome; cost.physical; cost.logical; cost.records; cost.source] in
   if List.exists (mentions contract.rank) local then
     refuse "gadget `%s`: per-level resource consumption depends on recursion rank `%s`"
       contract.name contract.rank;

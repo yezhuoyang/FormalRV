@@ -34,7 +34,7 @@ let measurement_protocol_for_families ~code_of ~commuting target =
 
 let measurement_resources p : Resource_frame.t =
   {syndrome=p.reserved;physical=fold(Add(Add(Lit 1,p.outcome_width),p.reserved));
-   logical=Lit 0;records=p.outcome_width}
+   logical=Lit 0;records=p.outcome_width;source=Lit 0}
 
 type measurement =
   { protocol : measurement_protocol; finish : Resource_frame.t; merged : merged_blk
@@ -115,7 +115,7 @@ let place_batch ~(start:Resource_frame.t) ~block_name ~code ~commuting (products
   let outcome = band start.records outcome_width in
   let widths : Resource_frame.t =
     {syndrome=p.reserved;physical=fold(Add(Add(Lit t,outcome_width),p.reserved));
-     logical=Lit 0;records=outcome_width} in
+     logical=Lit 0;records=outcome_width;source=Lit 0} in
   let finish = Resource_frame.advance ~start widths in
   {bproducts=products;bprotocol=p;bfinish=finish;bsyndrome=band start.syndrome p.parent_width;
    bparent=band checks.hi p.parent_width;

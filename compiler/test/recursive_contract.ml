@@ -55,12 +55,12 @@ let () =
   let changing = base (guard (call down (Add (Var "W", Lit 1)))) in
   let contract = Option.get (Recursive_contract.analyze changing) in
   let constant : Recursive_contract.resources =
-    {syndrome=Lit 0;physical=Lit 3;logical=Lit 0;records=Lit 2} in
+    {syndrome=Lit 0;physical=Lit 3;logical=Lit 0;records=Lit 2;source=Lit 0} in
   ignore (Recursive_contract.solve contract constant);
   List.iter (fun resources -> refuses "changes cost parameter `W`" (fun () ->
     Recursive_contract.solve contract resources))
     [{constant with syndrome=Var "W"}; {constant with physical=Var "W"};
-     {constant with logical=Var "W"}; {constant with records=Var "W"}];
+     {constant with logical=Var "W"}; {constant with records=Var "W";source=Lit 0}];
   (* Independent recurrence evaluation, including a rank in the SECOND formal.
      This checks the actual OCaml solver, not a second copy of its closed form. *)
   List.iter (fun children ->
@@ -71,7 +71,7 @@ let () =
     require "rank need not be first" (Recursive_contract.rank checked = "d");
     let solved = Recursive_contract.solve checked
       {syndrome=Var "W";physical=Mul(Lit 3,Var "W");
-       logical=Lit 1;records=Add(Var "W",Lit 2)} in
+       logical=Lit 1;records=Add(Var "W",Lit 2);source=Lit 0} in
     List.iter (fun w ->
       for depth=0 to 6 do
         let rec reference local = function

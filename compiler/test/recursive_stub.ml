@@ -23,7 +23,7 @@ let () =
       require "source-derived effect flags" (effects = {Qppm_effects.ports; c; m});
       let widths : Recursive_contract.resources =
         {syndrome=Mul(Lit 2,Var "d"); physical=Mul(Lit 3,Var "d");
-         logical=Mul(Lit 5,Var "d"); records=Mul(Lit 7,Var "d")} in
+         logical=Mul(Lit 5,Var "d"); records=Mul(Lit 7,Var "d");source=Lit 0} in
       let stub = Rules1.recursive_stub contract ~data_family:"Data"
         ~ancilla_family:"Magic" effects widths in
       require "source formals followed by all generated formals"

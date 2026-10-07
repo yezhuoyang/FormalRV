@@ -11,7 +11,7 @@ val advance : start:t -> t -> t
 (** Shift the body at start + trip*pitch and advance to start + trips*pitch.
     The caller proves the pitch bounds a body and supplies the execution-order
     trip counter, including for descending source loops. *)
-val loop : start:t -> pitch:t -> trip:Gexpr.idx -> trips:Gexpr.idx -> depth:int ->
+val loop : ?has_source:(string -> bool) -> start:t -> pitch:t -> trip:Gexpr.idx -> trips:Gexpr.idx -> depth:int ->
   Qec_ast.prog -> loop
 
 (** Instantiate all widths simultaneously in the caller. Only a self stub uses

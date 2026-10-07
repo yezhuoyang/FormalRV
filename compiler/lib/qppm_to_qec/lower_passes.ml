@@ -135,7 +135,7 @@ let lower_gadget (c : R.ctx) (declared : string list) (a : lenv) (g : V.gadget) 
       | None -> (None, None)
       | Some plan ->
           let zero : Recursive_contract.resources =
-            { syndrome = Lit 0; physical = Lit 0; logical = Lit 0; records = Lit 0 } in
+            { syndrome = Lit 0; physical = Lit 0; logical = Lit 0; records = Lit 0; source = Lit 0 } in
           let probe = alloc_start c ~find:(find7 (Some (recursion_stub c plan zero))) in
           ignore (Lower_alloc.lower probe 0 r);
           let report = R.recursive_check (fun () ->
@@ -321,7 +321,7 @@ let rec compile_analyzed ?(fam = "LogicData") ?layout (code : Code.block)
     settle refusals (List.length f.gadgets + 1)
   in
   let zero : Resource_frame.t =
-    { syndrome = Lit 0; physical = Lit 0; logical = Lit 0; records = Lit 0 } in
+    { syndrome = Lit 0; physical = Lit 0; logical = Lit 0; records = Lit 0; source = Lit 0 } in
   let body, dr, finish =
     match vbody with
     | None -> (Skip, drops_zero, zero)

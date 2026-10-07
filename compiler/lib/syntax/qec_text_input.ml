@@ -215,15 +215,17 @@ let leaf families templates active t =
           let hi,rest=pair " if " rest in
           let mask,member=pair " . " rest in
           (* `... . FACTOR mask=input`: the selection bits are host input (Qec_ast.fan.finput) *)
-          let member,finput=match split " mask=input" member with
-            | [m] -> m,false
-            | [m;""] -> m,true
-            | _ -> bad "expected `. FACTOR [mask=input]`" in
+          let member,finput,fsrc=match split " mask=input" member with
+            | [m] -> m,false,None
+            | [m;""] -> m,true,None
+            | [m;s] when prefix "source c[" s && P.ends_with "]" s ->
+                m,true,Some (expr (String.sub s 9 (String.length s-10)))
+            | _ -> bad "expected `. FACTOR [mask=input [source c[E]]]`" in
           let member=match target families member with [f] -> f | _ -> bad "a merge family names one factor" in
           let fmask=expr mask in
           if finput && not (reads_array fmask) then
             bad "`mask=input` on a family whose mask reads no array: its selection is a compile-time value";
-          f,Some {fbinder=identifier v;flo=expr lo;fhi=expr hi;fmask;ffactor=member;finput}
+          f,Some {fbinder=identifier v;flo=expr lo;fhi=expr hi;fmask;ffactor=member;finput;fsrc}
       | _ -> bad "a merge target has at most one family" in
     let tgt=target families factors in
     if List.length tgt<>count then bad "merge factor count differs from its template";

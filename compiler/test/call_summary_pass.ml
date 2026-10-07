@@ -25,7 +25,7 @@ let () =
   let signature=Call_summary.signature ~parameters:["u";"v"]
     ~data_family:"Data" ~logical_family:"Magic" in
   let widths:Resource_frame.t={syndrome=Mul(Var "u",Lit 2);physical=Add(Var "v",Lit 3);
-    logical=Add(Var "u",Var "v");records=Mul(Var "v",Lit 5)} in
+    logical=Add(Var "u",Var "v");records=Mul(Var "v",Lit 5);source=Lit 0} in
   let summary=Call_summary.create signature widths in
   let hidden=[Qec_ast.data_base_formal;Qec_ast.anc_base_formal;
     Qec_ast.lanc_base_formal;Qec_ast.syn_base_formal;Qec_ast.rec_base_formal] in
@@ -33,11 +33,11 @@ let () =
     List.iter (fun expression ->
       List.iter (fun resources -> refused(fun () -> Call_summary.create signature resources))
         [{widths with syndrome=expression};{widths with physical=expression};
-         {widths with logical=expression};{widths with records=expression}])
+         {widths with logical=expression};{widths with records=expression;source=Lit 0}])
       [Var name;Add(Lit 1,Var name);Arr("cost",Var name);TableMax("cost",Var name)]) hidden;
   (* Table identifiers are not scalar placement variables. *)
   ignore(Call_summary.create signature {widths with physical=Arr(Qec_ast.anc_base_formal,Var "u")});
-  let start:Resource_frame.t={syndrome=Lit 11;physical=Lit 13;logical=Lit 17;records=Lit 19} in
+  let start:Resource_frame.t={syndrome=Lit 11;physical=Lit 13;logical=Lit 17;records=Lit 19;source=Lit 0} in
   let invoke actuals=Call_summary.instantiate ~actuals ~data_base:(Lit 23) ~start
     ~data_family:"CallerData" ~logical_family:"CallerMagic" ~self_rank:None summary in
   refused(fun () -> invoke [Lit 1]); refused(fun () -> invoke [Lit 1;Lit 2;Lit 3]);

@@ -175,7 +175,11 @@ let areg_pretty = function ALogical -> "LogicalAncilla" | APhys -> "ancilla"
    value folded at compile time.  R1 sets it exactly when the mask reads an array (a parameter
    table such as `T`); below the `.qec` each execution reads its own single-assignment band of
    source cells (the staged compiler's allocation), and the classical charge follows them. *)
-type fan = { fbinder : string; flo : idx; fhi : idx; fmask : idx; ffactor : lfactor; finput : bool }
+type fan = { fbinder : string; flo : idx; fhi : idx; fmask : idx; ffactor : lfactor; finput : bool
+           (* with `finput`: member v's selection bit is source cell `fsrc + (v - flo)`, an absolute
+              address (source cells are never relocated below the .qec), single-assignment over the
+              program by R1's source frame (`rv_srcbase`); printed `mask=input source c[FSRC]` *)
+           ; fsrc : idx option }
 
 (* An expression that reads an array (a parameter table): `Arr` or `TableMax` anywhere in it. *)
 let rec reads_array (e : idx) : bool = match e with
@@ -861,6 +865,11 @@ let syn_base_formal : string = "rv_synbase"
       would have been a silent regression. *)
 let rec_base_formal : string = "rv_recbase"
 
+(** The SOURCE frame base (owner decision 2026-10-07, option A for S1 phase 2a): a gadget whose body (or a
+    callee's) reads host-input selection bits (`mask=input`) gets this formal, right after its source
+    formals; its cells are `rv_srcbase + k`, absolute, so nothing below the .qec relocates them. *)
+let src_base_formal : string = "rv_srcbase"
+
 (** ★★★ **THE DATA REGISTER'S BASE — the view an enclosing `@ shift(e)` gives the
     callee.**                                                   [2026-09-04]
 
@@ -921,6 +930,25 @@ let rec shift_rec (base : idx) (above : int) (p : prog) : prog =
   | ForRange (v, lo, hi, body) -> ForRange (v, lo, hi, shift_rec base above body)
   | Guard (sel, body) -> Guard (selm CRec sel, shift_rec base above body)
   | Call (nm, args) -> Call (nm, shift_nth_from_end 2 args (fun e -> Add (base, e)))
+
+(** Add [base] to every SOURCE-frame address the program names: a `mask=input` family's cell base, and the
+    `rv_srcbase` argument of a call to a gadget that has one ([has_source]).  That argument stands right
+    after the callee's source formals, so it is the 8th from the end (the seven frame roles follow it).
+    Nothing else moves: source cells written or read by `source c[..]` statements keep their absolute
+    addresses, as below the .qec. *)
+let rec shift_src ~(has_source : string -> bool) (base : idx) (p : prog) : prog =
+  let st : stmt -> stmt = function
+    | MergeOp (t, Some ({ mfan = Some fn; _ } as m)) when fn.fsrc <> None ->
+        MergeOp (t, Some { m with mfan = Some { fn with fsrc = Option.map (fun s -> Add (base, s)) fn.fsrc } })
+    | x -> x in
+  match p with
+  | Skip -> Skip
+  | Stmt x -> Stmt (st x)
+  | Seq (a, c) -> Seq (shift_src ~has_source base a, shift_src ~has_source base c)
+  | ForRange (v, lo, hi, body) -> ForRange (v, lo, hi, shift_src ~has_source base body)
+  | Guard (sel, body) -> Guard (sel, shift_src ~has_source base body)
+  | Call (nm, args) when has_source nm -> Call (nm, shift_nth_from_end 7 args (fun e -> Add (base, e)))
+  | Call _ -> p
 
 (** ★ THE `.qec` DECLARATION TOTALS, COMPUTED FROM THE BODY.        [owner 0]
 
