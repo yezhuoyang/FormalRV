@@ -1,135 +1,135 @@
 [
-  {
-    "session": "formalrv-0e",
-    "lane": "Gidney2025 lane install",
-    "rule": "in flight (cold-storage results, reports): do not move, rename or delete",
-    "paths": "FormalRV/Audit/Gidney2025/**, docs/design/{YOKED_COLD_STORAGE_PROPOSAL,VM_BOUNDED_TABLE_TRIPS_PROPOSAL}.md, Library/2312.04522/**",
-    "since": "2026-10-02"
-  },
-  {
-    "session": "formalrv-0e",
-    "lane": "Gidney2025 lane install",
-    "rule": "scratch in use: keep",
-    "paths": "compiler/_scratch/{g25-generalize-20261001,g25-qppm-20261001,g25-sys-20261002,vm-bounded-trips-20261002,g25-cold-sys-20261004,stream-z-20261003,streamz-install-20261004,vm-busy-windows-20261004,vm-record-ready-20261004}/**",
-    "since": "2026-10-04"
-  },
-  {
-    "session": "formalrv-71",
-    "lane": "GE2021 gap report",
-    "rule": "scratch in use: keep",
-    "paths": "compiler/_scratch/{ge2021-gaps-20261002,sysc,onezone_parity}/**, compiler/_build/**",
-    "since": "2026-10-02"
-  },
-  {
-    "session": "formalrv-8e",
-    "lane": "CainXu2026 gap audit",
-    "rule": "sole agent on CainXu2026 per the user; mid-change (full .qec installed, .sysprog compiling, CainXu2026Kernel.* stages to be deleted with user approval): do not move, rename, delete or commit",
-    "paths": "FormalRV/Audit/CainXu2026/**",
-    "since": "2026-10-02"
-  },
-  {
-    "session": "formalrv-8e",
-    "lane": "CainXu2026 gap audit",
-    "rule": "evidence cited by the CainXu gap report (te/, pbc tree and vm/diag, vm_bigint/v45mem) and by Resource/System/README.md: keep until the user has reviewed the report",
-    "paths": "compiler/_scratch/{cainxu-sys-20260926,pbc,qopt,cx_tree,vm_bigint}/**",
-    "since": "2026-10-02"
-  },
-  {
-    "session": "formalrv-45",
-    "lane": "staged .qec -> .sysprog compiler and formalization",
-    "rule": "in flight (committed locally at checkpoints since e5f5d31b): do not move, rename or delete",
-    "paths": "compiler/lib/qec_to_sys/sysc*.ml, compiler/lib/syntax/requires.ml, compiler/lib/qppm_to_qec/qec_requires.ml, compiler/bin/qec_sys_staged.ml",
-    "since": "2026-10-02"
-  },
-  {
-    "session": "formalrv-45",
-    "lane": "staged .qec -> .sysprog compiler and formalization",
-    "rule": "keep the folder and its namespaces as they are; more modules will land",
-    "paths": "FormalRV/Compile/SysPasses/**",
-    "since": "2026-10-02"
-  },
-  {
-    "session": "formalrv-45",
-    "lane": "staged .qec -> .sysprog compiler and formalization",
-    "rule": "in flight: do not move, rename or delete",
-    "paths": "scripts/{check_staged_corpus,sweep_staged_witness,census_staged_vs_r2,regenerate_paper_listings}.py, docs/design/QEC_TO_SYS_PASSES.md, docs/maintenance/QEC_TO_SYS_FORMALIZATION_HANDOFF_2026-10-02.md, FormalRV/Audit/GidneyEkera2021/Resource/Reports/RUNTIME_GAP_ATTRIBUTION_2026_09_29.md, FormalRV/Audit/GidneyEkera2021/Resource/Inputs/RuntimeGap/**, FormalRV/Audit/GidneyEkera2021/Resource/Tools/{sysprog_span,sysprog_span_terms,r2_span_terms,make_staged_inputs}.py",
-    "since": "2026-10-02"
-  },
-  {
-    "session": "formalrv-45",
-    "lane": "staged .qec -> .sysprog compiler and formalization",
-    "rule": "only copy of the GE2021 23.94 d input: keep",
-    "paths": "compiler/_scratch/onezone_parity/out/**, compiler/_scratch/sysc/{autoR2.qec,autoR2.log}",
-    "since": "2026-10-02"
-  },
-  {
-    "session": "formalrv-53",
-    "lane": ".prog -> .qppm compiler formalization",
-    "rule": "in flight: S-CCX window rule installed and committed 2026-10-06 (CainXu2026 on S-CCX); next S-ACCX (|AutoCCZ>, when !m) for GE2021: do not move, rename or delete",
-    "paths": "compiler/lib/prog_to_qppm/{progc,ppmc,pass_select,pass_alloc,ppm_ssa,prog_check,noise_count}.ml, compiler/bin/{main,prog_passes}.ml, compiler/test/{pass_pipeline,noise_emission}.ml, FormalRV/Descent/Passes/**, FormalRV/QParamPPM/CczTeleport/{Unitary,Junk,HConj,HQuarter,Block2,CcxCapsule,CcxIdeal,CcxFacts,Fresh}.lean, FormalRV/Audit/{GidneyEkera2021,CainXu2026}/Semantic/Compilation/**, docs/design/{PROG_TO_QPPM_PASSES,LOGICAL_NOISE_LOCATIONS,CCZ_SELECTION_PASS}.md",
-    "since": "2026-10-05"
-  },
-  {
-    "session": "formalrv-53",
-    "lane": ".prog -> .qppm compiler formalization",
-    "rule": "scratch in use: keep",
-    "paths": "compiler/_scratch/{passes-switch-20261002,p2b-contract-20261004,ccz-core-20261004,ccz-ocaml-20261004,autoccz-20261006,ccz-paper-20261006}/**",
-    "since": "2026-10-06"
-  },
-  {
-    "session": "formalrv-0e",
-    "lane": "resource VM: merged install c1c1d401 done; formalrv-71 GE2021 refinements (seam staircase, A1, maintenance routing) to be merged by formalrv-0e",
-    "rule": "coordinate before editing: send VM diffs against the tree file to formalrv-0e",
-    "paths": "ftq_vm/ocaml/resource_vm.ml",
-    "since": "2026-10-04"
-  },
-  {
-    "session": "formalrv-45",
-    "lane": "staged .qec -> .sysprog compiler and formalization",
-    "rule": "new untracked mutation controls and listing replay, two appended stanzas in the shared compiler/test/dune: do not move or rewrite",
-    "paths": "compiler/test/sysc_listing_mutants.ml, compiler/test/sysc_listing_replay.ml, compiler/test/dune",
-    "since": "2026-10-02"
-  },
-  {
-    "session": "formalrv-53",
-    "lane": ".prog -> .qppm compiler formalization",
-    "rule": "pending install (ground meaning of prepare |CCZ>, CCZ pass stage 3): do not move or rename",
-    "paths": "FormalRV/QParamPPM/{ToCirc,ScopedCalls}.lean",
-    "since": "2026-10-04"
-  },
-  {
-    "session": "formalrv-0e",
-    "lane": "VM per-phase maintenance (not installed)",
-    "rule": "scratch in use: keep",
-    "paths": "compiler/_scratch/vm-phases-20261003/**",
-    "since": "2026-10-03"
-  },
-  {
-    "session": "formalrv-0e",
-    "lane": "Gidney2025 .qec validation against the verified .qppm -> .qec chain",
-    "rule": "scratch in use: keep",
-    "paths": "compiler/_scratch/g25-qec-validate-20261003/**",
-    "since": "2026-10-03"
-  },
-  {
-    "session": "formalrv-70",
-    "lane": "resource VM differential campaign (stage 0: harness, oracles, generators)",
-    "rule": "new directory in progress: do not move or rewrite",
-    "paths": "ftq_vm/differential/**",
-    "since": "2026-10-06"
-  },
-  {
-    "session": "formalrv-54 (CainXu2026 audit; was 8e/3e)",
-    "lane": "high-rate (parallel) surgery as .qec syntax, phase 1",
-    "rule": "in flight (owner decisions 2026-10-06; design FormalRV/Audit/CainXu2026/Resource/Reports/plan_2026_10_06_parallel_surgery): additive edits for the `part`/`system` blocks and the `surgery`/`extract surgery`/`split` statements; developed on a git worktree branch, merged only after review; tell me before restructuring these files",
-    "paths": "compiler/lib/syntax/{qec_ast,qec_print,qec_text_input}.ml, compiler/lib/qec_admission/**, compiler/lib/qppm_to_qec/lower_surgery*.ml (new), compiler/bin/prepare_qec.ml (one --opt arm), compiler/test/surgery_*.ml (new)",
-    "since": "2026-10-06"
-  },
-  {
-    "session": "formalrv-70 (VM, Gidney2025; was 0e/33/9e)",
-    "lane": "fuse-fanout link into the Lean .qec model (owner decision 2026-10-07, Option A)",
-    "rule": "in flight: optional MergedBlock.fan field, its semantics, reader and the Lays/LayoutMainM case; design compiler/_scratch/fanout-guard-20261007/DESIGN_fan_link.md (reviewed by formalrv-53); tell me before editing these files",
-    "paths": "FormalRV/QParamQEC/Syntax.lean, FormalRV/Compile/Passes/QecSemantics.lean, FormalRV/Compile/Artifact/ArtifactRead.lean, FormalRV/Compile/Passes/LayoutRulesM.lean, FormalRV/Compile/Passes/LayoutMainM.lean",
-    "since": "2026-10-07"
-  }
+ {
+  "session": "formalrv-0e",
+  "lane": "Gidney2025 lane install",
+  "rule": "in flight (cold-storage results, reports): do not move, rename or delete",
+  "paths": "FormalRV/Audit/Gidney2025/**, docs/design/{YOKED_COLD_STORAGE_PROPOSAL,VM_BOUNDED_TABLE_TRIPS_PROPOSAL}.md, Library/2312.04522/**",
+  "since": "2026-10-02"
+ },
+ {
+  "session": "formalrv-0e",
+  "lane": "Gidney2025 lane install",
+  "rule": "scratch in use: keep",
+  "paths": "compiler/_scratch/{g25-generalize-20261001,g25-qppm-20261001,g25-sys-20261002,vm-bounded-trips-20261002,g25-cold-sys-20261004,stream-z-20261003,streamz-install-20261004,vm-busy-windows-20261004,vm-record-ready-20261004}/**",
+  "since": "2026-10-04"
+ },
+ {
+  "session": "formalrv-71",
+  "lane": "GE2021 gap report",
+  "rule": "scratch in use: keep",
+  "paths": "compiler/_scratch/{ge2021-gaps-20261002,sysc,onezone_parity}/**, compiler/_build/**",
+  "since": "2026-10-02"
+ },
+ {
+  "session": "formalrv-8e",
+  "lane": "CainXu2026 gap audit",
+  "rule": "sole agent on CainXu2026 per the user; mid-change (full .qec installed, .sysprog compiling, CainXu2026Kernel.* stages to be deleted with user approval): do not move, rename, delete or commit",
+  "paths": "FormalRV/Audit/CainXu2026/**",
+  "since": "2026-10-02"
+ },
+ {
+  "session": "formalrv-8e",
+  "lane": "CainXu2026 gap audit",
+  "rule": "evidence cited by the CainXu gap report (te/, pbc tree and vm/diag, vm_bigint/v45mem) and by Resource/System/README.md: keep until the user has reviewed the report",
+  "paths": "compiler/_scratch/{cainxu-sys-20260926,pbc,qopt,cx_tree,vm_bigint}/**",
+  "since": "2026-10-02"
+ },
+ {
+  "session": "formalrv-45",
+  "lane": "staged .qec -> .sysprog compiler and formalization",
+  "rule": "in flight (committed locally at checkpoints since e5f5d31b): do not move, rename or delete",
+  "paths": "compiler/lib/qec_to_sys/sysc*.ml, compiler/lib/syntax/requires.ml, compiler/lib/qppm_to_qec/qec_requires.ml, compiler/bin/qec_sys_staged.ml",
+  "since": "2026-10-02"
+ },
+ {
+  "session": "formalrv-45",
+  "lane": "staged .qec -> .sysprog compiler and formalization",
+  "rule": "keep the folder and its namespaces as they are; more modules will land",
+  "paths": "FormalRV/Compile/SysPasses/**",
+  "since": "2026-10-02"
+ },
+ {
+  "session": "formalrv-45",
+  "lane": "staged .qec -> .sysprog compiler and formalization",
+  "rule": "in flight: do not move, rename or delete",
+  "paths": "scripts/{check_staged_corpus,sweep_staged_witness,census_staged_vs_r2,regenerate_paper_listings}.py, docs/design/QEC_TO_SYS_PASSES.md, docs/maintenance/QEC_TO_SYS_FORMALIZATION_HANDOFF_2026-10-02.md, FormalRV/Audit/GidneyEkera2021/Resource/Reports/RUNTIME_GAP_ATTRIBUTION_2026_09_29.md, FormalRV/Audit/GidneyEkera2021/Resource/Inputs/RuntimeGap/**, FormalRV/Audit/GidneyEkera2021/Resource/Tools/{sysprog_span,sysprog_span_terms,r2_span_terms,make_staged_inputs}.py",
+  "since": "2026-10-02"
+ },
+ {
+  "session": "formalrv-45",
+  "lane": "staged .qec -> .sysprog compiler and formalization",
+  "rule": "only copy of the GE2021 23.94 d input: keep",
+  "paths": "compiler/_scratch/onezone_parity/out/**, compiler/_scratch/sysc/{autoR2.qec,autoR2.log}",
+  "since": "2026-10-02"
+ },
+ {
+  "session": "formalrv-53",
+  "lane": ".prog -> .qppm compiler formalization",
+  "rule": "in flight: S-CCX window rule installed and committed 2026-10-06 (CainXu2026 on S-CCX); next S-ACCX (|AutoCCZ>, when !m) for GE2021: do not move, rename or delete",
+  "paths": "compiler/lib/prog_to_qppm/{progc,ppmc,pass_select,pass_alloc,ppm_ssa,prog_check,noise_count}.ml, compiler/bin/{main,prog_passes}.ml, compiler/test/{pass_pipeline,noise_emission}.ml, FormalRV/Descent/Passes/**, FormalRV/QParamPPM/CczTeleport/{Unitary,Junk,HConj,HQuarter,Block2,CcxCapsule,CcxIdeal,CcxFacts,Fresh}.lean, FormalRV/Audit/{GidneyEkera2021,CainXu2026}/Semantic/Compilation/**, docs/design/{PROG_TO_QPPM_PASSES,LOGICAL_NOISE_LOCATIONS,CCZ_SELECTION_PASS}.md",
+  "since": "2026-10-05"
+ },
+ {
+  "session": "formalrv-53",
+  "lane": ".prog -> .qppm compiler formalization",
+  "rule": "scratch in use: keep",
+  "paths": "compiler/_scratch/{passes-switch-20261002,p2b-contract-20261004,ccz-core-20261004,ccz-ocaml-20261004,autoccz-20261006,ccz-paper-20261006}/**",
+  "since": "2026-10-06"
+ },
+ {
+  "session": "formalrv-0e",
+  "lane": "resource VM: merged install c1c1d401 done; formalrv-71 GE2021 refinements (seam staircase, A1, maintenance routing) to be merged by formalrv-0e",
+  "rule": "coordinate before editing: send VM diffs against the tree file to formalrv-0e",
+  "paths": "ftq_vm/ocaml/resource_vm.ml",
+  "since": "2026-10-04"
+ },
+ {
+  "session": "formalrv-45",
+  "lane": "staged .qec -> .sysprog compiler and formalization",
+  "rule": "new untracked mutation controls and listing replay, two appended stanzas in the shared compiler/test/dune: do not move or rewrite",
+  "paths": "compiler/test/sysc_listing_mutants.ml, compiler/test/sysc_listing_replay.ml, compiler/test/dune",
+  "since": "2026-10-02"
+ },
+ {
+  "session": "formalrv-53",
+  "lane": ".prog -> .qppm compiler formalization",
+  "rule": "pending install (ground meaning of prepare |CCZ>, CCZ pass stage 3): do not move or rename",
+  "paths": "FormalRV/QParamPPM/{ToCirc,ScopedCalls}.lean",
+  "since": "2026-10-04"
+ },
+ {
+  "session": "formalrv-0e",
+  "lane": "VM per-phase maintenance (not installed)",
+  "rule": "scratch in use: keep",
+  "paths": "compiler/_scratch/vm-phases-20261003/**",
+  "since": "2026-10-03"
+ },
+ {
+  "session": "formalrv-0e",
+  "lane": "Gidney2025 .qec validation against the verified .qppm -> .qec chain",
+  "rule": "scratch in use: keep",
+  "paths": "compiler/_scratch/g25-qec-validate-20261003/**",
+  "since": "2026-10-03"
+ },
+ {
+  "session": "formalrv-70",
+  "lane": "resource VM differential campaign (stage 0: harness, oracles, generators)",
+  "rule": "new directory in progress: do not move or rewrite",
+  "paths": "ftq_vm/differential/**",
+  "since": "2026-10-06"
+ },
+ {
+  "session": "formalrv-54 (CainXu2026 audit; was 8e/3e)",
+  "lane": "high-rate (parallel) surgery as .qec syntax, phase 1",
+  "rule": "in flight (owner decisions 2026-10-06; design FormalRV/Audit/CainXu2026/Resource/Reports/plan_2026_10_06_parallel_surgery): additive edits for the `part`/`system` blocks and the `surgery`/`extract surgery`/`split` statements; developed on a git worktree branch, merged only after review; tell me before restructuring these files",
+  "paths": "compiler/lib/syntax/{qec_ast,qec_print,qec_text_input}.ml, compiler/lib/qec_admission/**, compiler/lib/qppm_to_qec/lower_surgery*.ml (new), compiler/bin/prepare_qec.ml (one --opt arm), compiler/test/surgery_*.ml (new)",
+  "since": "2026-10-06"
+ },
+ {
+  "session": "formalrv-70 (VM, Gidney2025; was 0e/33/9e)",
+  "lane": "fuse-fanout link into the Lean .qec model (owner decision 2026-10-07, Option A)",
+  "rule": "in flight: optional MergedBlock.fan field, its semantics, reader and the Lays/LayoutMainM case; design compiler/_scratch/fanout-guard-20261007/DESIGN_fan_link.md (reviewed by formalrv-53); tell me before editing these files",
+  "paths": "FormalRV/QParamQEC/Syntax.lean, FormalRV/Compile/Passes/QecSemantics.lean, FormalRV/Compile/Artifact/ArtifactRead.lean, FormalRV/Compile/Passes/LayoutRulesM.lean, FormalRV/Compile/Passes/LayoutMainM.lean",
+  "since": "2026-10-07"
+ }
 ]
