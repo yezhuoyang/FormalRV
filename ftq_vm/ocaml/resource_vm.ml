@@ -4875,6 +4875,16 @@ let interpret source =
               if need>span then fail line "DECODER_THROUGHPUT" (Printf.sprintf "decode reads %d bits in %d ns, faster than decoder_bandwidth %d bits/us" traffic span bw);
               duration)
           | _ -> duration in
+        (* Factory holds (owner decision 2026-10-07): a magic request is held for its own factory's
+           latency, not the machine-wide magic_state_latency_ns, which is used only for a contract
+           without a latency. *)
+        let duration=if opcode<>"request_magic" then duration else (
+          let chosen=if !magic_state="state=|CCZ>" && factory_ccz<>None then factory_ccz
+            else if !magic_state="state=|AutoCCZ>" then factory_autoccz else factory in
+          match chosen with
+          | Some spec when List.mem_assoc "latency" spec ->
+            let l=spec_value line env bounds spec "latency" in if l>0 then l else duration
+          | _ -> duration) in
         let demand=zero() in
         demand.(3)<-(if traffic=0 || streamed then 0 else rate line traffic (Option.value ~default:duration input));
         demand.(5)<-(if opcode="request_ancilla" then rate line qubits duration else if workspace=0 then 0 else rate line workspace duration);

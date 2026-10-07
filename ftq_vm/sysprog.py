@@ -301,12 +301,13 @@ def parse_source(path):
             match = re.fullmatch(r'resource\s*\{(.*)\}', resource)
             if not match:
                 fail('SPEC', 'expected closed resource clause', line)
-            units = ({**FACTORY_UNITS, 'classical_memory': 'bits'} if name == 'factory' else
+            is_factory = name in FACTORY_SPECS
+            units = ({**FACTORY_UNITS, 'classical_memory': 'bits'} if is_factory else
                      SPEC_UNITS if name == 'program' else GADGET_SPEC_UNITS)
-            specs[name] = fields(match[1], units, FACTORY_UNITS if name == 'factory' else ('qubits', 'runtime'),
-                                 line, symbolic=name != 'factory')
+            specs[name] = fields(match[1], units, FACTORY_UNITS if is_factory else ('qubits', 'runtime'),
+                                 line, symbolic=not is_factory)
             if i < len(lines) and lines[i][0] > 0 and lines[i][1].startswith('resource_interface'):
-                if name in ('program', 'factory'):
+                if name == 'program' or name in FACTORY_SPECS:
                     fail('GADGET_INTERFACE', 'resource_interface belongs to a gadget spec', line)
                 interfaces[name] = public_interface.parse(lines[i][1], fail, lines[i][2])
                 i += 1
@@ -315,7 +316,7 @@ def parse_source(path):
                 if not re.fullmatch(r'maintenance([.@].*)?', name):
                     fail('SPEC_SYNTAX', 'round_body belongs to a maintenance contract', lines[i][2])
                 i += 1
-            if name not in ('factory', 'program') and GADGET_SERVICES.keys() & specs[name].keys():
+            if name != 'program' and name not in FACTORY_SPECS and GADGET_SERVICES.keys() & specs[name].keys():
                 missing = GADGET_SERVICES.keys() - specs[name].keys()
                 if missing:
                     fail('GADGET_PROFILE', f'{name}: incomplete service profile; missing '
@@ -369,7 +370,7 @@ def parse_source(path):
     for name in gadgets:
         if name not in specs:
             fail('MISSING_SPEC', f'missing spec {name}', gadgets[name].line)
-    if set(specs) - {'program', 'factory'} - gadgets.keys():
+    if set(specs) - {'program', *FACTORY_SPECS} - gadgets.keys():
         fail('SPEC', 'specification names a nonexistent gadget')
     for name, spec in specs.items():
         scope = set(params) | (set(gadgets[name].formals) if name in gadgets else set())
@@ -544,9 +545,9 @@ def parse_op(text, start, source, env, node, stack, frames, uid):
             fail('OPCODE', 'measurement requires basis=X or basis=Z and one qubit', node.line)
         arg, rest = match[1], match[2]
     elif kind == 'request_magic':
-        match = re.fullmatch(r'state=(\|(?:T|CCZ)>)(?:\s+(.+))?', rest)
+        match = re.fullmatch(r'state=(\|(?:T|CCZ|AutoCCZ)>)(?:\s+(.+))?', rest)
         if not match:
-            fail('OPCODE', 'magic request requires state=|T> or state=|CCZ>', node.line)
+            fail('OPCODE', 'magic request requires state=|T>, state=|CCZ> or state=|AutoCCZ>', node.line)
         if pre.strip() and match[2]:
             fail('OPERAND', 'magic output must appear once, before or after the opcode', node.line)
         arg, rest = match[1], pre.strip() or (match[2] or '')
@@ -565,6 +566,12 @@ def parse_op(text, start, source, env, node, stack, frames, uid):
         key for names, key in TIMINGS.items() if kind in names.split())]
     if input_ns is not None:
         duration += input_ns
+    if kind == 'request_magic':
+        # Factory holds (owner decision 2026-10-07): held for the factory's own latency; the
+        # machine-wide magic_state_latency_ns stays the upper limit and the value without one.
+        factory = chosen_factory(source.specs, arg) or {}
+        if factory.get('latency', 0) > 0:
+            duration = factory['latency']
     return Op(kind, start, duration, qubits, work, reads, writes, arg, adaptive,
               node.line, stack, frames, uid, input_ns=input_ns)
 
@@ -688,6 +695,19 @@ def _expand(source, max_ops=1000000, choose_guard=None, call_interfaces=None):
     return ops, calls
 
 
+FACTORY_SPECS = ('factory', 'factory_ccz', 'factory_autoccz')
+
+
+def chosen_factory(specs, state):
+    """The factory contract a magic request draws on, as the OCaml VM chooses it: `factory_ccz` for
+    |CCZ> when declared, `factory_autoccz` for |AutoCCZ>, otherwise `factory`."""
+    if state == '|CCZ>' and 'factory_ccz' in specs:
+        return specs['factory_ccz']
+    if state == '|AutoCCZ>':
+        return specs.get('factory_autoccz')
+    return specs.get('factory')
+
+
 def rates(op, factory):
     result = dict.fromkeys(CAPACITIES[1:], 0)
     result['max_parallel_gates'] = int(op.kind in ('H', 'S', 'X', 'Z', 'Sdg', 'CNOT', 'CZ', 'CY'))
@@ -748,7 +768,7 @@ def check_call_services(source, ops, calls):
         children[call.parents[-1] if call.parents else None].append(call.uid)
     for op in ops:
         owner = op.frames[-1] if op.frames else None
-        direct[owner].append((op.start, op.end, rates(op, source.specs.get('factory')),
+        direct[owner].append((op.start, op.end, rates(op, chosen_factory(source.specs, op.arg)),
                               op.line, '/'.join(op.stack) or 'program'))
     exported, profiles = {}, {}
     for call in reversed(calls):
@@ -982,7 +1002,6 @@ def _execute(source, max_ops=1000000, choose_guard=None, call_interfaces=None,
     used = dict.fromkeys(CAPACITIES[1:], 0)
     peaks = used.copy()
     active, events = {}, []
-    factory = source.specs.get('factory')
     if peak > source.machine['qubits']:
         fail('QUBIT_CAPACITY', 'initial data register exceeds physical qubit capacity',
              required=peak, capacity=source.machine['qubits'], time=0)
@@ -1005,6 +1024,7 @@ def _execute(source, max_ops=1000000, choose_guard=None, call_interfaces=None,
             error('ARITY', f'{op.kind} requires exactly two physical qubits')
         if op.kind == 'route' and len(op.qubits) < 2:
             error('ARITY', 'route requires at least two distinct qubits')
+        factory = chosen_factory(source.specs, op.arg) if op.kind == 'request_magic' else None
         if op.kind == 'request_magic':
             if not factory:
                 error('FACTORY_SPEC', 'request_magic requires spec factory')
@@ -1060,7 +1080,7 @@ def _execute(source, max_ops=1000000, choose_guard=None, call_interfaces=None,
         while events and events[0][0] <= op.start:
             _, index = heapq.heappop(events)
             for key, value in active.pop(index)[1].items(): used[key] -= value
-        demand = rates(op, factory)
+        demand = rates(op, chosen_factory(source.specs, op.arg) if op.kind == 'request_magic' else None)
         if op.duration:
             for key, value in demand.items():
                 if used[key] + value > source.machine[key]:
