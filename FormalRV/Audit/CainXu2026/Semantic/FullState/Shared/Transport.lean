@@ -22,7 +22,7 @@ open FormalRV.Audit.GidneyEkera2021.SemanticProof (geGadgets)
 open FormalRV.Audit.CainXu2026.SemanticProof (cxGadgets)
 open FormalRV.Audit.GidneyEkera2021.SharedArithLeaves (MCtx)
 open GEFullStatePilot (ChainCtx cpcBinds cpmBinds aciBinds cacBinds macBinds maclBinds ccBinds
-  stridedBinds mflBinds hadBinds cwBinds mpfBinds ppBinds pprBinds)
+  stridedBinds mflBinds hadBinds cwBinds mppBinds ppBinds pprBinds)
 open GEWordContract (Binds)
 open CxGenvCongr
 open CxFullLeaves (cxNewDefs)
@@ -33,13 +33,13 @@ def sharedGadgets : List String :=
   ["cuccaroMAJ", "relocMajChain", "cuccaroUMA", "relocUmaChainRev", "relocAdder", "cPrepConst",
     "cPrepMasked", "addConstInto", "ctrlAddConst", "mulAccConst", "mulAccConstLow", "cxCascade",
     "accYSwapG", "mulFromLowConst", "hadamards", "copyWindowTo", "powerProduct",
-    "powerProductRelease"]
+    "powerProductRelease", "maskedPhaseParity"]
 
 def sharedDefs : List String :=
   ["addConstWord", "addWord", "bit", "copySrc", "copyTgt", "copyWindow", "geAdderCarry",
     "geAdderMiddle", "getReg", "getRegS", "majChainWord", "majWord", "mulPrepWord", "setReg",
     "swapRegS", "umaWord", "xorBitAt", "xorReg", "xorRegS", "sqrt", "maskedPhase", "ppSpec",
-    "ppWord"]
+    "ppWord", "parityPhase"]
 
 /-- every call in the named gadgets' bodies stays among the names -/
 def genvClosedB (genv : GadgetEnv) (S : List String) : Bool :=
@@ -58,25 +58,25 @@ theorem shared_genv : GenvAgree geGadgets cxGadgets sharedGadgets where
   find n hn := by
     simp only [sharedGadgets, List.mem_cons, List.not_mem_nil, or_false] at hn
     rcases hn with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-      | rfl | rfl | rfl | rfl | rfl <;> rfl
+      | rfl | rfl | rfl | rfl | rfl | rfl <;> rfl
   closed := genv_closed_of_B (by decide +kernel)
   resolve n hn := by
     simp only [sharedGadgets, List.mem_cons, List.not_mem_nil, or_false] at hn
     rcases hn with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-      | rfl | rfl | rfl | rfl | rfl <;> decide
+      | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
 
 theorem shared_agree : DefAgreeOn GEFullStatePilot.newDefs cxNewDefs sharedDefs := by
   intro nm hnm
   simp only [sharedDefs, List.mem_cons, List.not_mem_nil, or_false] at hnm
   rcases hnm with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> rfl
+    | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> rfl
 
 theorem shared_closed : DefClosedOn GEFullStatePilot.newDefs sharedDefs := by
   intro nm hnm d hd
   simp only [sharedDefs, List.mem_cons, List.not_mem_nil, or_false] at hnm
   rcases hnm with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> (conv at hd => lhs; whnf) <;>
-    cases hd <;>
+    | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
+    (conv at hd => lhs; whnf) <;> cases hd <;>
     simp [SExpr.appsOf, sharedDefs]
 
 /-- a call node calls only the gadget it names -/
@@ -150,9 +150,9 @@ qparmspec_def sHad from
 qparmspec_def sCW from
   "FormalRV/Audit/CainXu2026/CainXu2026.prog"
   for "copyWindowTo"
-qparmspec_def sMPF from
+qparmspec_def sMPP from
   "FormalRV/Audit/CainXu2026/CainXu2026.prog"
-  for "maskedPhaseFlips"
+  for "maskedPhaseParity"
 qparmspec_def sPP from
   "FormalRV/Audit/CainXu2026/CainXu2026.prog"
   for "powerProduct"
@@ -214,35 +214,24 @@ theorem cw_parsedCall (F G dim w yBase j addrBase : Nat) (c : Ctx)
     (call_in (by decide))
     (GEFullStatePilot.cw_parsedCall F G dim w yBase j addrBase c hc aenv env venv)
 
-/-- CainXu's table carries the per-bit `maskedPhaseFlips` gadget (GE2021's no longer does) -/
-theorem cx_mpfDefines : FormalRV.Audit.GidneyEkera2021.SemanticProof.MpfDefines cxGadgets :=
-  ⟨_, rfl, rfl, rfl⟩
-
 theorem cx_maskedPhase_lookup : cxNewDefs.find? (fun p => p.1 == "maskedPhase") =
     some ("maskedPhase",
       { params := GEFullStatePilot.mpfParams, body := GEFullStatePilot.mpfPhaseBody }) := rfl
 
-theorem sMPF_requires : sMPF.requires = GEFullStatePilot.mpfReq := rfl
-
-/-- ★ `maskedPhaseFlips`, CainXu's parsed call and its row, from the generic lemmas -/
-theorem mpf_parsedCall (F G dim kL kH ppLow ppHigh tOff : Nat) (tb : Nat → Nat) (c : Ctx)
-    (hc : Binds c (mpfBinds dim kL kH ppLow ppHigh tOff)) (aenv : ArrEnv)
+/-- ★ `maskedPhaseParity`, CainXu's parsed call and its row, transported from GE2021 -/
+theorem mpp_parsedCall (F G dim W kL kH pl ph tv cb : Nat) (tb : Nat → Nat) (c : Ctx)
+    (hc : Binds c (mppBinds dim W kL kH pl ph tv cb)) (aenv : ArrEnv)
     (htb : aenv.find? (fun p => p.1 == "Tbar") = some ("Tbar", tb))
-    (harr : ∀ j, c.lookupArr "Tbar" j = ((tb j : Nat) : ℂ))
-    (env venv : List (String × Nat)) :
+    (harr : ∀ j, c.lookupArr "Tbar" j = ((tb j : Nat) : ℂ)) (eenv venv : List (String × Nat)) :
     ∃ C : BaseCom dim,
-      (elabAt cxGadgets aenv (G + 6) env
-        (Circ.call "maskedPhaseFlips" [GExpr.lit kL, GExpr.lit kH, GExpr.lit ppLow,
-          GExpr.lit ppHigh, GExpr.lit tOff] MapExpr.idM)).toBaseCom aenv dim venv 0 = some C
-      ∧ Block sMPF cxNewDefs (F + 2) c dim C :=
-  ⟨_, GEFullStatePilot.mpf_lower cxGadgets cx_mpfDefines dim kL kH ppLow ppHigh tOff G aenv env
-      venv tb htb,
-    GEFullStatePilot.mpf_blockOf sMPF cxNewDefs (F + 2) dim kL kH ppLow ppHigh tOff tb c
-      GEFullStatePilot.mpfS rfl rfl rfl (hc.get "dim" dim)
-      (fun g z ↦ GEFullStatePilot.mpfS_valueD cxNewDefs cx_maskedPhase_lookup
-        CxFullLeaves.new_bit_lookup F _
-        (GEFullStatePilot.mpfLk_of _ (hc.word (by simp) g z) harr) (GEWordContract.wordVar c g z))
-      (fun g hr ↦ GEFullStatePilot.mpf_geomOf sMPF sMPF_requires cxNewDefs _ _ (hc.amp g) hr)⟩
+      (elabAt cxGadgets aenv (G + 7) eenv
+        (Circ.call "maskedPhaseParity" [GExpr.lit W, GExpr.lit kL, GExpr.lit kH, GExpr.lit pl,
+          GExpr.lit ph, GExpr.lit tv, GExpr.lit cb] MapExpr.idM)).toBaseCom aenv dim venv 0 = some C
+      ∧ Block sMPP cxNewDefs (F + 3) c dim C :=
+  shared_transport (b1 := GEFullStatePilot.newMPP) (b2 := sMPP) ⟨rfl, rfl, rfl, rfl⟩
+    (by apps_ok sMPP) (by apps_ok sMPP)
+    (call_in (by decide))
+    (GEFullStatePilot.mpp_parsedCall F G dim W kL kH pl ph tv cb tb c hc aenv htb harr eenv venv)
 
 theorem pp_parsedCall (F G dim k ab pp : Nat) (c : Ctx) (hc : Binds c (ppBinds dim k ab pp))
     (aenv : ArrEnv) (env venv : List (String × Nat)) :
@@ -275,7 +264,7 @@ theorem ppr_parsedCall (F G dim k ab pp cb : Nat) (c : Ctx)
 #verify_clean mfl_parsedCall
 #verify_clean had_parsedCall
 #verify_clean cw_parsedCall
-#verify_clean mpf_parsedCall
+#verify_clean mpp_parsedCall
 #verify_clean pp_parsedCall
 #verify_clean ppr_parsedCall
 

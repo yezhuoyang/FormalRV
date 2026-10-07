@@ -155,11 +155,11 @@ end CxFixup
 
 /-! ## `cxPhaseFixup`'s channel: corrections, and the whole body on a basis pair
 
-The correction sweep multiplies each measured branch by the masked phases of its set bits and
-clears the positions. Between the sweeps, a word-map row (the two power products) acts
-branch by branch. On admitted inputs, each position bit is the parity of its masked phase, so
-every branch's sign cancels. What remains is GE2021's release-loop form:
-`(1/2)^W • mix(records)`. -/
+After the read sweep, a word-map row (the two power products) acts branch by branch. One
+parity-phase command then multiplies each measured branch by the masked phases of its set bits,
+and the correction sweep clears the positions. On admitted inputs, each position bit is the
+parity of its masked phase, so every branch's sign cancels. What remains is GE2021's
+release-loop form: `(1/2)^W • mix(records)`. -/
 
 namespace CxFixup
 
@@ -176,12 +176,12 @@ section Corr
 
 variable (pos : Nat → Nat) (cb : Nat)
 
-/-- one correction: when record `r` reads 1, the phase command and a flip of the position -/
-noncomputable def crCell (P : BaseCom dim) (q r : Nat) : BaseCom dim :=
-  Com.meas r (Com.useq P (Com.embedU (BaseUCom.X q))) Com.cskip
+/-- one correction: when record `r` reads 1, a flip of the position -/
+noncomputable def crX (q r : Nat) : BaseCom dim :=
+  Com.meas r (Com.embedU (BaseUCom.X q)) Com.cskip
 
-noncomputable def corrs (dim : Nat) (P : Nat → BaseCom dim) (n : Nat) : BaseCom dim :=
-  (List.range n).foldl (fun acc i ↦ Com.useq acc (crCell (P i) (pos i) (cb + i))) Com.cskip
+noncomputable def corrsX (dim : Nat) (n : Nat) : BaseCom dim :=
+  (List.range n).foldl (fun acc i ↦ Com.useq acc (crX (pos i) (cb + i))) Com.cskip
 
 /-- the first `n` positions cleared -/
 def clrP (a : Nat → Bool) : Nat → Nat → Bool
@@ -244,30 +244,20 @@ theorem ω_clrP (ω : (Nat → Bool) → ℂ) (N : Nat)
     rw [hω n (by omega), ω_clrP ω N hω a n (by omega)]
 
 /-- ★ the correction sweep on a pair whose positions and records both read the bits of `s` -/
-theorem corrs_pair (N : Nat) (hpos : ∀ i, i < N → pos i < dim) (hcb : cb + N ≤ dim)
+theorem corrsX_pair (N : Nat) (hpos : ∀ i, i < N → pos i < dim) (hcb : cb + N ≤ dim)
     (hinj : ∀ i, i < N → ∀ j, j < N → pos i = pos j → i = j)
     (hsep : ∀ i, i < N → ∀ j, j < N → pos i ≠ cb + j)
-    (P : Nat → BaseCom dim) (ω : Nat → (Nat → Bool) → ℂ)
-    (hP : ∀ i, i < N → ∀ a b, c_eval (P i) (outerOf dim a b) =
-      (ω i a * star (ω i b)) • outerOf dim a b)
-    (hωp : ∀ i, i < N → ∀ j, j < N → ∀ a v, ω i (update a (pos j) v) = ω i a)
     (a b : Nat → Bool) (s : Nat)
     (ha : ∀ i, i < N → a (cb + i) = s.testBit i ∧ a (pos i) = s.testBit i)
     (hb : ∀ i, i < N → b (cb + i) = s.testBit i ∧ b (pos i) = s.testBit i) :
-    ∀ n, n ≤ N → c_eval (corrs pos cb dim P n) (outerOf dim a b) =
-      wprod ω a b s n • outerOf dim (clrP pos a n) (clrP pos b n)
-  | 0, _ => by simp [corrs, clrP, wprod]
+    ∀ n, n ≤ N → c_eval (corrsX pos cb dim n) (outerOf dim a b) =
+      outerOf dim (clrP pos a n) (clrP pos b n)
+  | 0, _ => by simp [corrsX, clrP]
   | n + 1, hn => by
-    have ih := corrs_pair N hpos hcb hinj hsep P ω hP hωp a b s ha hb n (by omega)
-    have hsplit : corrs pos cb dim P (n + 1)
-        = Com.useq (corrs pos cb dim P n) (crCell (P n) (pos n) (cb + n)) := by
-      simp only [corrs, List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil]
-    have hT : ∀ x y, c_eval (Com.useq (P n) (Com.embedU (BaseUCom.X (pos n))))
-        (outerOf dim x y) = (ω n x * star (ω n y)) •
-          outerOf dim (update x (pos n) (!x (pos n))) (update y (pos n) (!y (pos n))) := by
-      intro x y
-      show c_eval (Com.embedU (BaseUCom.X (pos n))) (c_eval (P n) _) = _
-      rw [hP n (by omega), c_eval_smul, embedU_X_pair dim (pos n) (hpos n (by omega)), one_smul]
+    have ih := corrsX_pair N hpos hcb hinj hsep a b s ha hb n (by omega)
+    have hsplit : corrsX pos cb dim (n + 1)
+        = Com.useq (corrsX pos cb dim n) (crX (pos n) (cb + n)) := by
+      simp only [corrsX, List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil]
     have hoffr : ∀ i, i < n → cb + n ≠ pos i := fun i hi he ↦
       hsep i (by omega) n (by omega) he.symm
     have hoffp : ∀ i, i < n → pos n ≠ pos i := fun i hi he ↦ by
@@ -281,18 +271,17 @@ theorem corrs_pair (N : Nat) (hpos : ∀ i, i < N → pos i < dim) (hcb : cb + N
     have hpb : clrP pos b n (pos n) = s.testBit n :=
       (clrP_off pos b n _ hoffp).trans (hb n (by omega)).2
     rw [hsplit]
-    show c_eval (crCell (P n) (pos n) (cb + n)) (c_eval (corrs pos cb dim P n) _) = _
-    rw [ih, c_eval_smul, crCell, cif_pair_channel dim (cb + n) (by omega) _ _ _ hT]
-    simp only [cifKappa, cifSem, hra, hrb, if_true, wprod, clrP, smul_smul]
+    show c_eval (crX (pos n) (cb + n)) (c_eval (corrsX pos cb dim n) _) = _
+    rw [ih, crX, cif_pair_channel dim (cb + n) (by omega) _ _ _
+      (embedU_X_pair dim (pos n) (hpos n (by omega)))]
+    simp only [cifKappa, cifSem, hra, hrb, if_true, clrP]
     cases hsn : s.testBit n
     · have ea : update (clrP pos a n) (pos n) false = clrP pos a n := by
         rw [← hpa.trans hsn]; exact update_self _ _
       have eb : update (clrP pos b n) (pos n) false = clrP pos b n := by
         rw [← hpb.trans hsn]; exact update_self _ _
-      simp only [Bool.false_eq_true, if_false, mul_one, ea, eb]
-    · simp only [hsn, if_true, hpa, hpb, Bool.not_true,
-        ω_clrP pos (ω n) N (hωp n (by omega)) a n (by omega),
-        ω_clrP pos (ω n) N (hωp n (by omega)) b n (by omega)]
+      simp only [Bool.false_eq_true, if_false, one_smul, ea, eb]
+    · simp only [if_true, hpa, hpb, hsn, Bool.not_true, one_smul]
 
 end Corr
 
@@ -430,8 +419,9 @@ theorem mix_sum (hcbd : cb + N ≤ dim) :
     rw [ex, ey, recS_update cb x s _ _ n hoff, recS_update cb y s _ _ n hoff]
 
 include hinj hsep in
-/-- ★★ **THE PHASE FIXUP'S BODY ON A BASIS PAIR.** Reads, then a word-map row `PP`, then the
-corrections. On admitted inputs this is GE2021's release-loop form. -/
+/-- ★★ **THE PHASE FIXUP'S BODY ON A BASIS PAIR.** Reads, then a word-map row `PP`, then a
+command `Q` that signs every pair whose records agree, then the corrections. On admitted inputs
+this is GE2021's release-loop form. -/
 theorem pf_pair (hpos : ∀ i, i < N → pos i < dim) (hcbd : cb + N ≤ dim)
     (PP : BaseCom dim) (G : (Nat → Bool) → (Nat → Bool)) (Adm : (Nat → Bool) → Prop)
     (hPP : ∀ a b, Adm a → Adm b → c_eval PP (outerOf dim a b) = outerOf dim (G a) (G b))
@@ -439,36 +429,41 @@ theorem pf_pair (hpos : ∀ i, i < N → pos i < dim) (hcbd : cb + N ≤ dim)
     (hG : ∀ a i v, i < N → G (update a (pos i) v) = update (G a) (pos i) v
       ∧ G (update a (cb + i) v) = update (G a) (cb + i) v)
     (hGrec : ∀ a i, i < N → G a (cb + i) = a (cb + i))
-    (P : Nat → BaseCom dim) (ω : Nat → (Nat → Bool) → ℂ)
-    (hP : ∀ i, i < N → ∀ a b, c_eval (P i) (outerOf dim a b) =
-      (ω i a * star (ω i b)) • outerOf dim a b)
+    (Q : BaseCom dim) (Ω : (Nat → Bool) → ℂ)
+    (hQ : ∀ a b, (∀ k, k < N → a (cb + k) = b (cb + k)) →
+      c_eval Q (outerOf dim a b) = (Ω a * star (Ω b)) • outerOf dim a b)
+    (ω : Nat → (Nat → Bool) → ℂ)
+    (hΩ : ∀ a b s, (∀ i, i < N → a (cb + i) = s.testBit i) →
+      (∀ i, i < N → b (cb + i) = s.testBit i) → Ω a * star (Ω b) = wprod ω a b s N)
     (hωp : ∀ i, i < N → ∀ j, j < N → ∀ a v, ω i (update a (pos j) v) = ω i a)
     (hωr : ∀ i, i < N → ∀ j, j < N → ∀ a v, ω i (update a (cb + j) v) = ω i a)
     (f g : Nat → Bool) (hfA : Adm f) (hgA : Adm g)
     (hf : ∀ i, i < N → f (cb + i) = false) (hg : ∀ i, i < N → g (cb + i) = false)
     (hfv : ∀ i, i < N → ω i (G f) = if f (pos i) then -1 else 1)
     (hgv : ∀ i, i < N → ω i (G g) = if g (pos i) then -1 else 1) :
-    c_eval (Com.useq (reads pos cb dim N) (Com.useq PP (corrs pos cb dim P N)))
+    c_eval (Com.useq (reads pos cb dim N) (Com.useq PP (Com.useq Q (corrsX pos cb dim N))))
         (outerOf dim f g) =
       (1 / 2 : ℂ) ^ N • mix dim ((List.range N).map (fun j ↦ cb + j))
         (outerOf dim (clrP pos (G f) N) (clrP pos (G g) N)) := by
   have hrecs : ∀ (a : Nat → Bool), (∀ i, i < N → a (cb + i) = false) →
       ∀ i, i < N → clrP pos (G a) N (cb + i) = false := fun a ha i hi ↦ by
     rw [clrP_off pos _ N _ (fun j hj he ↦ hsep j hj i hi he.symm), hGrec a i hi, ha i hi]
-  show c_eval (corrs pos cb dim P N) (c_eval PP (c_eval (reads pos cb dim N) _)) = _
+  show c_eval (corrsX pos cb dim N) (c_eval Q (c_eval PP (c_eval (reads pos cb dim N) _))) = _
   rw [reads_pair pos cb N hpos hcbd hinj hsep f g hf hg N le_rfl, c_eval_finset_sum,
-    c_eval_finset_sum, mix_sum cb N hcbd N le_rfl _ _ (hrecs f hf) (hrecs g hg),
+    c_eval_finset_sum, c_eval_finset_sum, mix_sum cb N hcbd N le_rfl _ _ (hrecs f hf) (hrecs g hg),
     Finset.smul_sum]
   refine Finset.sum_congr rfl (fun s _ ↦ ?_)
   have hfs := adm_setS pos cb N Adm hAdm f hfA s N le_rfl
   have hgs := adm_setS pos cb N Adm hAdm g hgA s N le_rfl
+  have hA := setS_at pos cb N hinj hsep (G f) s N le_rfl
+  have hB := setS_at pos cb N hinj hsep (G g) s N le_rfl
   rw [c_eval_smul, hPP _ _ hfs hgs, c_eval_smul, setS_G pos cb N G hG f s N le_rfl,
     setS_G pos cb N G hG g s N le_rfl,
-    corrs_pair pos cb N hpos hcbd hinj hsep P ω hP hωp _ _ s
-      (fun i hi ↦ (setS_at pos cb N hinj hsep (G f) s N le_rfl i hi).symm)
-      (fun i hi ↦ (setS_at pos cb N hinj hsep (G g) s N le_rfl i hi).symm) N le_rfl,
-    smul_smul, clr_set pos cb N hinj hsep (G f) s N le_rfl,
-    clr_set pos cb N hinj hsep (G g) s N le_rfl]
+    hQ _ _ (fun k hk ↦ (hA k hk).2.trans (hB k hk).2.symm), c_eval_smul, c_eval_smul,
+    corrsX_pair pos cb N hpos hcbd hinj hsep _ _ s (fun i hi ↦ (hA i hi).symm)
+      (fun i hi ↦ (hB i hi).symm) N le_rfl,
+    smul_smul, hΩ _ _ s (fun i hi ↦ (hA i hi).2) (fun i hi ↦ (hB i hi).2),
+    clr_set pos cb N hinj hsep (G f) s N le_rfl, clr_set pos cb N hinj hsep (G g) s N le_rfl]
   congr 1
   rw [mul_assoc, coef_one pos N ω _ _ f g s
     (fun i hi ↦ by rw [ω_setS pos cb N (ω i) (hωp i hi) (hωr i hi) _ s N le_rfl, hfv i hi])
@@ -478,7 +473,7 @@ theorem pf_pair (hpos : ∀ i, i < N → pos i < dim) (hcbd : cb + N ≤ dim)
 end Whole
 
 #verify_clean reads_pair
-#verify_clean corrs_pair
+#verify_clean corrsX_pair
 #verify_clean mix_sum
 #verify_clean pf_pair
 
@@ -490,7 +485,8 @@ The input word is GE2021's unlookup input, with only this gadget's own records `
 clear. The table entry sits on the position wires, and both product bands are clear. The
 output is GE2021's phase-up output after both products: positions clear, both bands holding
 the products of the address, and the records forgotten. The two product calls enter through
-their rows only (`h1`, `h2`), and each masked-phase call through its phase row (`hPi`). -/
+their rows only (`h1`, `h2`), and the parity-phase call through its row at every record band
+(`hCq`). -/
 
 namespace CxFixup
 
@@ -498,12 +494,13 @@ open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.QParamSpec.Hoare
 open FormalRV.QParamSpec.QParamSpec.Meaning (restWires)
 open FormalRV.Audit.GidneyEkera2021.SemanticProof (ppUpto)
-open FormalRV.QParamSpec.BasisRail (bitWord bitWord_lt testBit_bitWord testBit_bitWord_high bitN)
+open FormalRV.QParamSpec.BasisRail (bitWord bitWord_lt testBit_bitWord testBit_bitWord_high bitN
+  finset_range_sum_eq_list)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf)
 open FormalRV.Audit.GidneyEkera2021.SemanticProof (tripOff)
 open GEWordContract
 open GEFullStatePilot (ppPreN ppPostN ppWordN testBit_ppWordN mpfCount mpfCount_congr
-  neg_one_pow_parity uppQN UNLTable unl_parity bitWord_testBit)
+  neg_one_pow_parity uppQN UNLTable unl_parity bitWord_testBit parN uppOmega uppQ_pair)
 open Matrix
 
 /-- the input: both bands and this gadget's records clear, the entry on the position wires -/
@@ -586,16 +583,52 @@ theorem ppLab_update (G : PFGeom dim W pb ps sl ss w kL kH ab pl ph cb) (a : Nat
         · rw [testBit_bitWord _ dim _ hqd, testBit_bitWord _ dim _ hqd, update_neq _ _ _ _ hqx]
         · rw [testBit_bitWord_high _ dim _ (by omega), testBit_bitWord_high _ dim _ (by omega)]
 
+/-- ★ the parity phase on a pair whose records both read `s`: the trips' phases at the set bits -/
+theorem uppOmega_wprod {kL kH pl ph tv : Nat} {tb : Nat → Nat} (hcbd : cb + W ≤ dim)
+    (a b : Nat → Bool) (s : Nat) (ha : ∀ i, i < W → a (cb + i) = s.testBit i)
+    (hb : ∀ i, i < W → b (cb + i) = s.testBit i) :
+    uppOmega dim W kL kH pl ph tv cb tb a * star (uppOmega dim W kL kH pl ph tv cb tb b) =
+      wprod (fun i a ↦ (-1 : ℂ) ^ mpfCount kL kH pl ph (tripOff W kL tv i) tb (bitWord a dim))
+        a b s W := by
+  have hr : ∀ x : Nat → Bool, (∀ i, i < W → x (cb + i) = s.testBit i) → ∀ i, i < W →
+      (getRegN (bitWord x dim) cb W).testBit i = s.testBit i := by
+    intro x hx i hi
+    rw [testBit_getRegN, testBit_bitWord _ dim _ (by omega), hx i hi]
+    simp [hi]
+  have key : ∀ ra rb : Nat, (∀ i, i < W → ra.testBit i = s.testBit i) →
+      (∀ i, i < W → rb.testBit i = s.testBit i) → ∀ n, n ≤ W →
+      (-1 : ℂ) ^ (∑ i ∈ Finset.range n,
+          bitN ra i * mpfCount kL kH pl ph (tripOff W kL tv i) tb (bitWord a dim)) *
+        star ((-1 : ℂ) ^ (∑ i ∈ Finset.range n,
+          bitN rb i * mpfCount kL kH pl ph (tripOff W kL tv i) tb (bitWord b dim))) =
+      wprod (fun i a ↦ (-1 : ℂ) ^ mpfCount kL kH pl ph (tripOff W kL tv i) tb (bitWord a dim))
+        a b s n := by
+    intro ra rb hra hrb n
+    induction n with
+    | zero => intro _; simp [wprod]
+    | succ n ih =>
+      intro hn
+      rw [Finset.sum_range_succ, Finset.sum_range_succ, pow_add, pow_add, wprod,
+        ← ih (by omega)]
+      unfold bitN
+      rw [hra n (by omega), hrb n (by omega)]
+      cases s.testBit n <;> simp only [Bool.false_eq_true, if_false, if_true, zero_mul, one_mul,
+        pow_zero, mul_one, star_mul']
+      ring
+  unfold uppOmega parN
+  rw [← finset_range_sum_eq_list, ← finset_range_sum_eq_list]
+  exact key _ _ (hr a ha) (hr b hb) W le_rfl
+
 /-- ★★ **`cxPhaseFixup`'s MEASURING ROW, FROM ITS CALLS' ROWS.** -/
 theorem pf_margAction (G : PFGeom dim W pb ps sl ss w kL kH ab pl ph cb) {tb : Nat → Nat}
     (hT : UNLTable W kL kH tOff T tb) (C1 C2 : BaseCom dim)
     (h1 : PairAction C1 (ppPreN pl kL) (fun z ↦ word dim (ppPostN ab pl kL z)))
     (h2 : PairAction C2 (ppPreN ph kH) (fun z ↦ word dim (ppPostN (ab + kL) ph kH z)))
-    (P : Nat → BaseCom dim)
-    (hPi : ∀ i, i < W → PairAction (P i) id
-      (fun z ↦ ((-1 : ℂ) ^ mpfCount kL kH pl ph (tripOff W kL tOff i) tb z) • word dim z)) :
+    (Cq : BaseCom dim)
+    (hCq : ∀ r, r < 2 ^ W → PairAction Cq (fun z ↦ setRegN z cb W r)
+      (fun z ↦ ((-1 : ℂ) ^ parN W kL kH pl ph tOff tb r z) • word dim (setRegN z cb W r))) :
     MargAction (Com.useq (reads (posWireN pb ps sl ss) cb dim W)
-        (Com.useq C1 (Com.useq C2 (corrs (posWireN pb ps sl ss) cb dim P W))))
+        (Com.useq C1 (Com.useq C2 (Com.useq Cq (corrsX (posWireN pb ps sl ss) cb dim W)))))
       (pfPreN W pb ps sl ss w kL kH ab pl ph tOff cb T)
       (restWires dim (gapWires dim cb (cb + W)))
       (fun z ↦ setRegN (uppQN W pb ps sl ss (pfU2 W pb ps sl ss w kL kH ab pl ph tOff cb T z))
@@ -666,8 +699,14 @@ theorem pf_margAction (G : PFGeom dim W pb ps sl ss w kL kH ab pl ph cb) {tb : N
         rw [testBit_bitWord _ dim _ (by omega), testBit_bitWord _ dim _ (by omega),
           update_neq _ _ _ _ (Ne.symm (hh S hS))])
     rw [hc]
-  have hP : ∀ i, i < W → ∀ a b, c_eval (P i) (outerOf dim a b) =
-      (ω i a * star (ω i b)) • outerOf dim a b := fun i hi a b ↦ phase_outer_of_pair (hPi i hi) a b
+  have hQ : ∀ a b, (∀ k, k < W → a (cb + k) = b (cb + k)) →
+      c_eval Cq (outerOf dim a b) = (uppOmega dim W kL kH pl ph tOff cb tb a *
+        star (uppOmega dim W kL kH pl ph tOff cb tb b)) • outerOf dim a b :=
+    fun a b hab ↦ uppQ_pair hcbd Cq hCq a b hab
+  have hΩ : ∀ a b s, (∀ i, i < W → a (cb + i) = s.testBit i) →
+      (∀ i, i < W → b (cb + i) = s.testBit i) → uppOmega dim W kL kH pl ph tOff cb tb a *
+        star (uppOmega dim W kL kH pl ph tOff cb tb b) = wprod ω a b s W :=
+    fun a b s ha hb ↦ uppOmega_wprod hcbd a b s ha hb
   have hωp : ∀ i, i < W → ∀ j, j < W → ∀ a v, ω i (update a (pos j) v) = ω i a :=
     fun i _ j hj a v ↦ hω i a _ v (hdim j hj) (hlo j hj) (hhi j hj)
   have hωr : ∀ i, i < W → ∀ j, j < W → ∀ a v, ω i (update a (cb + j) v) = ω i a :=
@@ -755,10 +794,10 @@ theorem pf_margAction (G : PFGeom dim W pb ps sl ss w kL kH ab pl ph cb) {tb : N
         (Nat.testBit (pfPreN W pb ps sl ss w kL kH ab pl ph tOff cb T z'))) W))
   rw [List.length_map, List.length_range] at hmix
   rw [word_outer, show c_eval (Com.useq (reads pos cb dim W) (Com.useq C1 (Com.useq C2
-      (corrs pos cb dim P W)))) _ = c_eval (Com.useq (reads pos cb dim W) (Com.useq
-      (Com.useq C1 C2) (corrs pos cb dim P W))) _ from rfl,
+      (Com.useq Cq (corrsX pos cb dim W))))) _ = c_eval (Com.useq (reads pos cb dim W) (Com.useq
+      (Com.useq C1 C2) (Com.useq Cq (corrsX pos cb dim W)))) _ from rfl,
     pf_pair pos cb W hinj' hsep (fun i hi ↦ hdim i hi) hcbd (Com.useq C1 C2)
-      (ppLab dim ab pl ph kL kH) Adm hPP hAdm hG hGrec P ω hP hωp hωr _ _ (hAz z) (hAz z')
+      (ppLab dim ab pl ph kL kH) Adm hPP hAdm hG hGrec Cq _ hQ ω hΩ hωp hωr _ _ (hAz z) (hAz z')
       (hrz z) (hrz z') (hfv z hz) (hfv z' hz'), hmix, word_outer]
   congr 1
   show f_to_vec dim _ * (f_to_vec dim _)ᴴ = f_to_vec dim _ * (f_to_vec dim _)ᴴ
@@ -773,9 +812,9 @@ end CxFixup
 
 /-! ## `cxPhaseFixup`: the parsed call and its row
 
-The lowering is the actual parsed body: the read sweep, the two `powerProduct` calls and the
-correction sweep with a `maskedPhaseFlips` call per trip. Each call enters through its own
-transported row (`CxShared`). The row is built over GE2021's define table, whose value lemmas
+The lowering is the actual parsed body: the read sweep, the two `powerProduct` calls, one
+`maskedPhaseParity` call and the correction sweep. Each call enters through its own transported
+row (`CxShared`). The row is built over GE2021's define table, whose value lemmas
 are reused, and then moved to CainXu's table through the fourteen defines it reads. -/
 
 namespace CxFixup
@@ -792,8 +831,7 @@ open FormalRV.Audit.CainXu2026.HoareDeferredLowering (readCirc correctionCirc ph
 open FormalRV.Audit.GidneyEkera2021.SemanticProof (tripOff posOf uppPos)
 open GEWordContract
 open GEFullStatePilot (unlBinds hLoE hHiE posSet_value ppWord_value halfLo_new halfHi_new
-  posWire_valueN tbar_decode ppPreN ppPostN ppWordN uppQN UNLTable mpfBinds ppBinds
-  mpfCtx_binds pp_rowAction)
+  posWire_valueN tbar_decode ppPreN ppPostN ppWordN uppQN UNLTable ppBinds pp_rowAction)
 
 /-! ### The spec -/
 
@@ -1049,45 +1087,39 @@ theorem pfQ_eq {dim W pb ps sl ss w kL kH ab pl ph tOff cb : Nat} {T : Nat → N
 
 /-! ### The lowering -/
 
-theorem corr_lower (dim fuel W pb ps sl ss kL kH pl ph tv cb i : Nat) (aenv : ArrEnv)
-    (env venv : VarEnv) (C : BaseCom dim)
-    (hC : (elabAt cxGadgets aenv (fuel + 6) env (.call "maskedPhaseFlips" [.lit kL, .lit kH,
-      .lit pl, .lit ph, .lit (tripOff W kL tv i)] .idM)).toBaseCom aenv dim venv 0 = some C) :
-    (elabAt cxGadgets aenv (fuel + 8) (("i", 0 + i) :: env)
-      (correctionCirc W pb ps sl ss kL kH pl ph tv cb)).toBaseCom aenv dim venv 0 =
-      some (crCell C (posOf pb ps sl ss i) (cb + i)) := by
-  have he : elabAt cxGadgets aenv (fuel + 8) (("i", 0 + i) :: env)
-      (correctionCirc W pb ps sl ss kL kH pl ph tv cb) =
-      .cif (.lit (cb + i))
-        (.seq (elabAt cxGadgets aenv (fuel + 6) env (.call "maskedPhaseFlips" [.lit kL, .lit kH,
-          .lit pl, .lit ph, .lit (tripOff W kL tv i)] .idM))
-          (.X (.lit (posOf pb ps sl ss i)))) := by
-    simp only [correctionCirc, elab_cif, elab_seq, elab_X, uppPos, Nat.zero_add, posOf]
+theorem corr_lower (dim fuel pb ps sl ss cb i : Nat) (aenv : ArrEnv) (env venv : VarEnv) :
+    (elabAt cxGadgets aenv (fuel + 2) (("i", 0 + i) :: env)
+      (correctionCirc pb ps sl ss cb)).toBaseCom aenv dim venv 0 =
+      some (crX (posOf pb ps sl ss i) (cb + i)) := by
+  have he : elabAt cxGadgets aenv (fuel + 2) (("i", 0 + i) :: env)
+      (correctionCirc pb ps sl ss cb) =
+      .cif (.lit (cb + i)) (.X (.lit (posOf pb ps sl ss i))) := by
+    simp only [correctionCirc, elab_cif, elab_X, uppPos, Nat.zero_add, posOf]
     rfl
   rw [he]
-  apply toBaseCom_cif aenv dim venv _ _ _
-  exact toBaseCom_seq_some aenv dim venv 0 _ _ _ _ hC (toBaseCom_X aenv dim venv _)
+  exact toBaseCom_cif aenv dim venv _ _ _ (toBaseCom_X aenv dim venv _)
 
 theorem pf_lower (dim fuel W pb ps sl ss w ab pl ph tv cb : Nat) (aenv : ArrEnv)
-    (env venv : VarEnv) (C1 C2 : BaseCom dim) (Cm : Nat → BaseCom dim)
+    (env venv : VarEnv) (C1 C2 Cq : BaseCom dim)
     (h1 : (elabAt cxGadgets aenv (fuel + 13) env
       (.call "powerProduct" [.lit (w / 2), .lit ab, .lit pl] .idM)).toBaseCom aenv dim venv 0
         = some C1)
     (h2 : (elabAt cxGadgets aenv (fuel + 12) env
       (.call "powerProduct" [.lit (w - w / 2), .lit (ab + w / 2), .lit ph] .idM)).toBaseCom
         aenv dim venv 0 = some C2)
-    (hm : ∀ i, (elabAt cxGadgets aenv (fuel + 9) env (.call "maskedPhaseFlips" [.lit (w / 2),
-      .lit (w - w / 2), .lit pl, .lit ph, .lit (tripOff W (w / 2) tv i)] .idM)).toBaseCom
-        aenv dim venv 0 = some (Cm i)) :
+    (hq : (elabAt cxGadgets aenv (fuel + 11) env
+      (.call "maskedPhaseParity" [.lit W, .lit (w / 2), .lit (w - w / 2), .lit pl, .lit ph,
+        .lit tv, .lit cb] .idM)).toBaseCom aenv dim venv 0 = some Cq) :
     (elabAt cxGadgets aenv (fuel + 16) env
       (.call "cxPhaseFixup" [.lit W, .lit pb, .lit ps, .lit sl, .lit ss,
         .lit w, .lit ab, .lit pl, .lit ph, .lit tv, .lit cb] .idM)).toBaseCom aenv dim venv 0 =
       some (Com.useq (reads (posOf pb ps sl ss) cb dim W)
-        (Com.useq C1 (Com.useq C2 (corrs (posOf pb ps sl ss) cb dim Cm W)))) := by
-  rw [phase_call_body, phaseBody, elab_seq, elab_seq, elab_seq]
+        (Com.useq C1 (Com.useq C2 (Com.useq Cq (corrsX (posOf pb ps sl ss) cb dim W))))) := by
+  rw [phase_call_body, phaseBody, elab_seq, elab_seq, elab_seq, elab_seq]
   refine toBaseCom_seq_some aenv dim venv 0 _ _ _ _ ?_
     (toBaseCom_seq_some aenv dim venv 0 _ _ _ _ h1
-      (toBaseCom_seq_some aenv dim venv 0 _ _ _ _ h2 ?_))
+      (toBaseCom_seq_some aenv dim venv 0 _ _ _ _ h2
+        (toBaseCom_seq_some aenv dim venv 0 _ _ _ _ hq ?_)))
   · rw [elab_forRange]
     change (unrollAsc _ W).toBaseCom aenv dim venv 0 = _
     exact toBaseCom_unrollAsc aenv dim venv 0 _ _
@@ -1095,8 +1127,7 @@ theorem pf_lower (dim fuel W pb ps sl ss w ab pl ph tv cb : Nat) (aenv : ArrEnv)
   · rw [elab_forRange]
     change (unrollAsc _ W).toBaseCom aenv dim venv 0 = _
     exact toBaseCom_unrollAsc aenv dim venv 0 _ _
-      (fun i => corr_lower dim (fuel + 3) W pb ps sl ss (w / 2) (w - w / 2) pl ph tv cb i aenv
-        env venv (Cm i) (hm i)) W
+      (fun i => corr_lower dim (fuel + 8) pb ps sl ss cb i aenv env venv) W
 
 #verify_clean pf_geom
 #verify_clean pfQ_eq
@@ -1116,8 +1147,7 @@ open FormalRV.QParam FormalRV.Shor.Program.GateLang
 open FormalRV.Audit.CainXu2026.SemanticProof (cxGadgets)
 open FormalRV.Audit.GidneyEkera2021.SemanticProof (tripOff posOf)
 open GEWordContract
-open GEFullStatePilot (unlBinds ppBinds mpfBinds mpfCtx_binds mpf_reqOf mpf_rowActionOf mpfS
-  mpfS_valueD mpfLk_of pp_rowAction UNLTable uppQN)
+open GEFullStatePilot (unlBinds ppBinds mppCtx_binds mpp_rowAction pp_rowAction UNLTable uppQN)
 open CxGenvCongr (block_defEnv_congr)
 
 /-! ### The define table the row reads -/
@@ -1158,14 +1188,13 @@ theorem pf_parsedCall (F G dim W pb ps sl ss w ab pl ph tv cb : Nat) (T tb : Nat
   obtain ⟨C1, l1, r1⟩ := CxShared.pp_parsedCall F (G + 6) dim (w / 2) ab pl _ b1 aenv eenv venv
   obtain ⟨C2, l2, r2⟩ := CxShared.pp_parsedCall F (G + 5) dim (w - w / 2) (ab + w / 2) ph _ b2
     aenv eenv venv
-  have hcall := fun i ↦ CxShared.mpf_parsedCall F (G + 3) dim (w / 2) (w - w / 2) pl ph
-    (tripOff W (w / 2) tv i) tb _ (mpfCtx_binds c dim _ _ pl ph _) aenv htb harr eenv venv
-  choose Cm hlow hrow using hcall
-  refine ⟨_, pf_lower dim G W pb ps sl ss w ab pl ph tv cb aenv eenv venv C1 C2 Cm l1 l2 hlow, ?_⟩
+  obtain ⟨Cq, lq, rq⟩ := CxShared.mpp_parsedCall F (G + 4) dim W (w / 2) (w - w / 2) pl ph tv cb
+    tb _ (mppCtx_binds c dim W _ _ pl ph tv cb) aenv htb harr eenv venv
+  refine ⟨_, pf_lower dim G W pb ps sl ss w ab pl ph tv cb aenv eenv venv C1 C2 Cq l1 l2 lq, ?_⟩
   have hx := fun g z ↦ hc.word (by simp) g z
   have hB : Block sPF GEFullStatePilot.newDefs (F + 2 * W + 6) c dim
       (Com.useq (reads (posOf pb ps sl ss) cb dim W)
-        (Com.useq C1 (Com.useq C2 (corrs (posOf pb ps sl ss) cb dim Cm W)))) := by
+        (Com.useq C1 (Com.useq C2 (Com.useq Cq (corrsX (posOf pb ps sl ss) cb dim W))))) := by
     by_cases hG : PFGeom dim W pb ps sl ss w (w / 2) (w - w / 2) ab pl ph cb
         ∧ UNLTable W (w / 2) (w - w / 2) tv T tb ∧ 0 < sl ∧ 1 < w
     · obtain ⟨G0, hT, hsl, hw1⟩ := hG
@@ -1179,16 +1208,10 @@ theorem pf_parsedCall (F G dim W pb ps sl ss w ab pl ph tv cb : Nat) (T tb : Nat
         (pp_rowAction F dim (w - w / 2) (ab + w / 2) ph _ b2 ⟨by omega, by omega, by omega⟩ C2
           (CxShared.shared_back (b1 := GEFullStatePilot.newPP) (b2 := CxShared.sPP)
             ⟨rfl, rfl, rfl, rfl⟩ (by apps_ok CxShared.sPP) (by apps_ok CxShared.sPP) r2))
-        Cm (fun i _ ↦ mpf_rowActionOf CxShared.sMPF CxFullLeaves.cxNewDefs (F + 2) dim (w / 2)
-          (w - w / 2) pl ph (tripOff W (w / 2) tv i) tb _ mpfS rfl rfl rfl
-          ((mpfCtx_binds c dim _ _ pl ph _).get "dim" dim)
-          (fun g z ↦ mpfS_valueD CxFullLeaves.cxNewDefs CxShared.cx_maskedPhase_lookup
-            CxFullLeaves.new_bit_lookup F _
-            (mpfLk_of _ ((mpfCtx_binds c dim _ _ pl ph _).word (by simp) g z) harr)
-            (wordVar _ g z))
-          (fun g ↦ mpf_reqOf CxShared.sMPF CxShared.sMPF_requires CxFullLeaves.cxNewDefs (F + 2) _
-            ((mpfCtx_binds c dim _ _ pl ph _).amp g) hlh (by omega))
-          (Cm i) (hrow i))
+        Cq (mpp_rowAction F dim W (w / 2) (w - w / 2) pl ph tv cb tb _
+          (mppCtx_binds c dim W _ _ pl ph tv cb) harr hlh hhc hcbd Cq
+          (CxShared.shared_back (b1 := GEFullStatePilot.newMPP) (b2 := CxShared.sMPP)
+            ⟨rfl, rfl, rfl, rfl⟩ (by apps_ok CxShared.sMPP) (by apps_ok CxShared.sMPP) rq))
       rw [show (fun z ↦ setRegN (uppQN W pb ps sl ss
           (pfU2 W pb ps sl ss w (w / 2) (w - w / 2) ab pl ph tv cb T z)) cb (cb + W - cb) 0)
           = (fun z ↦ setRegN (pfQN W pb ps sl ss (w / 2) (w - w / 2) ab pl ph z) cb

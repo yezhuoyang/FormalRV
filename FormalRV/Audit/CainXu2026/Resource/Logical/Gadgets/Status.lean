@@ -53,7 +53,8 @@ instance: **a `.prog` edit does not rebuild the module that parses it**, so §21
 for hours against a parse that had been superseded.  The numbers that moved:
 `toffCosetPrep(b) = 4b² + 2b` → `toffCosetPrep(b, cmm) = 2b(cmm + b + 1)`;
 `cosetPrepFromZero` at `(3,2)` `42 → 36` Toffoli and `115 → 101` Clifford; the whole program
-`910/130/349` → `826/118/321`.
+`910/130/349` → `826/118/321`.  ⚠ S2 (2026-10-05) moved the Clifford key again, `321` → `345`:
+`cxPhaseFixup` now applies its phase grid once, as `maskedPhaseParity`, charged at every table.
 
 **`cainxu2026` (§21) — CLOSED AT ONE POINT.**  `cainxu2026_R_count_parsed_holds` is the weld:
 `Circ.cost? cxProgEnv [] (elabAt cxGadgets [] 40 cxProgEnv cxProgC)` returns a vector and the
@@ -65,11 +66,12 @@ artifact's own five-key `resource` block reads to it.  ⚠⚠ THREE THINGS MUST 
    `Circ.cost?` is `none` until every `.call` is peeled and peeling them SYMBOLICALLY is exactly
    §20's fourteen missing pricing lemmas.  Those fourteen are still missing.
 2. **The SPEC half IS general** — `cainxu2026_R_count_at` holds at any `Ctx` binding the fourteen
-   names, at ARBITRARY lookup tables `T`/`Tbar`, under five side conditions all implied by the
+   names, at an ARBITRARY lookup table `T` (no key reads `Tbar` since S2), under five side
+   conditions all implied by the
    program's own `requires`.  §20's warning that the numbers were taken at a DEGENERATE `aenv = []`
    is therefore discharged on the spec side and only on the spec side;
-   `cxTopCost_sees_the_table` shows the Clifford column really does move with the data (`321` at
-   `T ≡ 0`, `329` at `T ≡ 1`).
+   `cxTopCost_sees_the_table` shows the Clifford column really does move with the data (`345` at
+   `T ≡ 0`, `353` at `T ≡ 1`).
 3. **⚠⚠⚠ THE POINT IS NOT ADMISSIBLE — §21j SHOWED THE COLUMN WAS *REFUTED* WHERE IT IS, AND §21k
    RE-WELDS IT WHERE IT IS NOT.**
    `cainxu2026_point_violates_its_own_requires` proves three conjuncts FALSE there; §21j finds
@@ -88,8 +90,9 @@ artifact's own five-key `resource` block reads to it.  ⚠⚠ THREE THINGS MUST 
    readout half was a per-trip PRICE error (`3` where `crzCost` charges `2`, plus the `d = 1` site
    billed under `rot` as well as `t`); the chain half was **the CZ, for the third time in this
    campaign** — `crzCost 0 = { cliff := 3 }` charged as one in `cliffPPRelease` and in
-   `cliffUnlookup`'s `czUnlookup` term.  ⚠ The second of those is LATENT at `Tbar ≡ 0` and had to be
-   exercised on purpose (`cliffUnlookup_charges_three_per_CZ`).  The column now HOLDS on all five
+   `cliffUnlookup`'s `czUnlookup` term.  ⚠ The second of those was LATENT at `Tbar ≡ 0` and had to
+   be exercised on purpose (`cliffUnlookup_charges_three_per_CZ`); since S2 the grid is table-free
+   and the term is charged at every point.  The column now HOLDS on all five
    keys at the admissible point, and §21k ships
    `cainxu2026_column_is_satisfiable` — the anti-vacuity certificate this row never had, with every
    `requires` conjunct evaluated numerically and a NONZERO cost including `rot = 2`.
@@ -356,7 +359,6 @@ UNPROVED: `specCostOK` reads them as `True`.  `depth` has a checker (`specLayeri
 #print axioms toffLookupAdd_value_at
 #print axioms toffLaChain_value_at
 #print axioms cliffQROM_value_at
-#print axioms czMasked_value_at
 #print axioms czUnlookup_value_at
 #print axioms cliffUnlookup_value_at
 #print axioms cliffLookupAdd_value_at

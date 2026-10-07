@@ -47,7 +47,7 @@ agent must NOT reach for the `.call` shape: there is nothing to find.
 
 ★★★ AND THE CIRCUIT PRICES.  At `bits=3, cm=2, N=Ninv=3, gSep=4, pieceLen=5, lgPiece=2,
 wExp=wMul=W=numMults=numWinMul=1, tSize=2, nA=1` and `aenv = []`, the whole program refuses at
-30 peels and reads `{ t := 826, toff := 118, cliff := 321, rot := 0, meas := 20 }` at 40.
+30 peels and reads `{ t := 826, toff := 118, cliff := 345, rot := 0, meas := 20 }` at 40.
 That is `§20a` below, and it is the machine-checked half.
 
 ⚠ THOSE NUMBERS MOVED at `00143407`: they were `910 / 130 / 349` before the coset-prep narrowing.
@@ -55,8 +55,13 @@ The program runs `cosetPrepFromZero` TWICE, each `−6` Toffoli and `−14` Clif
 `130 − 12 = 118` and `349 − 28 = 321`; `t` is `7·toffoli` here because the `Σ tIdealRead` term is
 `0` at this point.
 
+⚠ `clifford` MOVED AGAIN at S2 (2026-10-05): `cxPhaseFixup` applies its phase grid once, as
+`maskedPhaseParity` (one record-parity-guarded `CZ` per cell, charged once), so each unlookup
+charges `3·2^halfLo(w)·2^halfHi(w) = 12` Cliffords whatever `Tbar` holds; two unlookups here give
+`321 + 24 = 345`.
+
 ⚠⚠⚠ **AND THE `resource` LINE READS THE SAME FIVE NUMBERS AT THAT POINT** — `t = 826`,
-`toffoli = 118`, `clifford = 321`, `rot = 0`, `meas = 20`, computed key by key from
+`toffoli = 118`, `clifford = 321` (`345` since S2), `rot = 0`, `meas = 20`, computed key by key from
 `toffCosetPrep` / `toffLaChain` / `cliffCosetPrep` / `cliffLaChain` / `measLaChain` /
 `tIdealRead` / `rotIdealRead` / `cliffIdealRead`.  ⚠ **THAT HALF IS A HAND COMPUTATION, NOT A
 THEOREM** — `SExpr.evalF` is ℂ-valued and therefore `noncomputable`, so the line cannot be `#eval`'d
@@ -69,20 +74,20 @@ work is symbolic pricing lemmas for the fourteen gadgets between `cxProgC` and t
 NONE of which exists today at `cxGadgets`:
 
     cxModExp · cxMultiplication · cxMultiplyAdd · cxLaAt · cxLaRunwayAt · cxUnlookup ·
-    cxPhaseFixup · unaryQROMSegCoh · powerProduct · powerProductRelease · maskedPhaseFlips ·
+    cxPhaseFixup · unaryQROMSegCoh · powerProduct · powerProductRelease · maskedPhaseParity ·
     copyWindowTo · cxIQFT · cxIQFTRead
 
 ⚠ THREE OF THOSE ARE PRICED IN `Audit/GidneyEkera2021/ResourceProof.lean` (`copyWindowTo`,
-`powerProduct`, `maskedPhaseFlips`) — **but against `geGadgets`, a DIFFERENT `GadgetEnv`**, so they
+`powerProduct`, `maskedPhaseParity`) — **but against `geGadgets`, a DIFFERENT `GadgetEnv`**, so they
 are TEMPLATES and not lemmas that can be applied here.  Restating them at `cxGadgets` is three of
 the fourteen.
 
 ⚠ TWO OF THE FOURTEEN ARE NOT MERE COMPOSITION AND SHOULD BE COSTED FIRST:
-* `maskedPhaseFlips` / `cxPhaseFixup` — the cell's cost reads `Tbar[tOff + mL]`, an **`ArrEnv`**
-  entry, so the `clifford` column is DATA-DEPENDENT and the column can only be stated at an `aenv`
-  that binds `Tbar` (the `.prog` line agrees — `czMasked` is a `Σ` over `bit(Tbar[…], mH)`).  The
-  numbers above are at `aenv = []`, where BOTH rails read the array as `0`; that is a consistent
-  point but a DEGENERATE one, and a future column must not be validated only there.
+* `maskedPhaseParity` / `cxPhaseFixup` — until S2 (2026-10-05) the grid was the per-bit
+  `maskedPhaseFlips`, whose cell cost read `Tbar[tOff + mL]`, so the `clifford` column was
+  DATA-DEPENDENT and `aenv = []` (both rails reading `0`) was a DEGENERATE point.  The parity
+  gadget's `cifPar` cell is charged once whatever the table holds, so neither rail reads `Tbar`
+  now (`czUnlookup = 2^halfLo(w)·2^halfHi(w)`).
 * `cxIQFTRead` — the inner ladder runs `(m·wExp // nA)·nA ≤ u < m·wExp + i`, so the `rot` trip count
   is `ladderLen(wExp, nA, m, i)`, a `//`-valued bound.  At the point tested it is `0` for every
   `(m, i)`, which is why `rot = 0` above; that too is degenerate and the symbolic column needs
@@ -121,7 +126,7 @@ set_option maxHeartbeats 4000000 in
 theorem cainxu2026_program_prices_at_forty_peels :
     Circ.cost? cxProgEnv []
       (elabAt cxGadgets [] 40 cxProgEnv cxProgC)
-      = some { t := 826, toff := 118, cliff := 321, rot := 0, meas := 20 } := rfl
+      = some { t := 826, toff := 118, cliff := 345, rot := 0, meas := 20 } := rfl
 
 set_option maxHeartbeats 4000000 in
 /-- ⚠ …AND THE FUEL IS REAL: at 30 peels a `.call` still survives and the walk REFUSES.  A
@@ -141,7 +146,8 @@ supplies it, and then welds the two.
 
 ★★★ AND THE SPEC HALF IS **NOT** PINNED TO THE POINT.  §21d states
 `cainxu2026_R_count_parsed` at ARBITRARY `bits, cm, N, Ninv, gSep, pieceLen, lgPiece, wExp, wMul,
-W, numMults, numWinMul, tSize, nA` **and at an ARBITRARY pair of lookup tables** `T`, `Tbar` — the
+W, numMults, numWinMul, tSize, nA` **and at an ARBITRARY lookup table** `T` (no key reads `Tbar`
+since S2) — the
 `aenv = []` reading §20 warned was DEGENERATE is one instantiation of it, not the statement.  Only
 the WELD is at a point, because only there does `Circ.cost?` return a vector.
 
@@ -315,30 +321,25 @@ def cliffQROMN (tf : ℕ → ℕ) (d ww base tOff : Nat) : Nat :=
     + ∑ a ∈ Finset.range (2 ^ d), ∑ j ∈ Finset.range ww,
         (if (tf (tOff + base + a)).testBit j then 1 else 0)
 
-def czMaskedN (tbf : ℕ → ℕ) (kL kH tOff : Nat) : Nat :=
-  ∑ mL ∈ Finset.range (2 ^ kL), ∑ mH ∈ Finset.range (2 ^ kH),
-    (if (tbf (tOff + mL)).testBit mH then 1 else 0)
+/-- the phase grid's `CZ` count: one parity-guarded `CZ` per cell, no table (S2) -/
+def czUnlookupN (w : Nat) : Nat := 2 ^ halfLoN w * 2 ^ halfHiN w
 
-def czUnlookupN (tbf : ℕ → ℕ) (ww w tOff : Nat) : Nat :=
-  ∑ i ∈ Finset.range ww,
-    czMaskedN tbf (halfLoN w) (halfHiN w) (tOff * (ww * 2 ^ halfLoN w) + i * 2 ^ halfLoN w)
-
-/-- ⚠⚠ THE `3 *` ON `czUnlookupN` IS THE SECOND HALF OF THE 2026-08-25 CZ CORRECTION, and it is
-    **LATENT AT `Tbar ≡ 0`** — which is exactly where §20/§21h took their measurements, so it was
-    invisible to every number in this file until the table was made non-zero on purpose.
+/-- ⚠⚠ THE `3 *` ON `czUnlookupN` IS THE SECOND HALF OF THE 2026-08-25 CZ CORRECTION.  It was
+    **LATENT AT `Tbar ≡ 0`** while the grid read the table — exactly where §20/§21h took their
+    measurements.  Since S2 the grid is table-free, so the term is charged at every point.
     `czUnlookup` counts CZ GATES; the Clifford column must charge `crzCost 0 = 3` for each. -/
-def cliffUnlookupN (tbf : ℕ → ℕ) (ww w tOff : Nat) : Nat :=
+def cliffUnlookupN (ww w : Nat) : Nat :=
   ((((2 * ww + cliffPPN (halfLoN w)) + cliffPPN (halfHiN w)) + cliffPPReleaseN (halfLoN w))
-      + cliffPPReleaseN (halfHiN w)) + 3 * czUnlookupN tbf ww w tOff
+      + cliffPPReleaseN (halfHiN w)) + 3 * czUnlookupN w
 
-def cliffLookupAddN (tf tbf : ℕ → ℕ) (w ww b sep plen tOff : Nat) : Nat :=
+def cliffLookupAddN (tf : ℕ → ℕ) (w ww b sep plen tOff : Nat) : Nat :=
   (cliffQROMN tf w ww 0 tOff + pieceCountN b sep * (6 * plen - 7))
-    + cliffUnlookupN tbf ww w tOff
+    + cliffUnlookupN ww w
 
-def cliffLaChainN (tf tbf : ℕ → ℕ) (we wm ww b sep plen nm nwm ts : Nat) : Nat :=
+def cliffLaChainN (tf : ℕ → ℕ) (we wm ww b sep plen nm nwm ts : Nat) : Nat :=
   ∑ m ∈ Finset.range nm, ∑ p ∈ Finset.range 2, ∑ k ∈ Finset.range nwm,
     ((2 * we + 2 * wm)
-      + cliffLookupAddN tf tbf (we + wm) ww b sep plen (((2 * m + p) * nwm + k) * ts))
+      + cliffLookupAddN tf (we + wm) ww b sep plen (((2 * m + p) * nwm + k) * ts))
 
 def measUnlookupN (ww w : Nat) : Nat :=
   (ww + measPPReleaseN (halfLoN w)) + measPPReleaseN (halfHiN w)
@@ -441,20 +442,11 @@ theorem cliffQROM_lookup :
                   [.idx "T" (.add (.add (.var "tOff") (.var "base")) (.var "a")),
                    .var "j"])))⟩) := rfl
 
-theorem czMasked_lookup :
-    cxDefs.find? (fun p => p.1 == "czMasked")
-      = some ("czMasked", ⟨["kL", "kH", "tOff"], [], SExpr.sum "mL" (.pow (.lit 2) (.var "kL"))
-            (.sum "mH" (.pow (.lit 2) (.var "kH"))
-              (.app "bit" [.idx "Tbar" (.add (.var "tOff") (.var "mL")), .var "mH"]))⟩) := rfl
-
 theorem czUnlookup_lookup :
     cxDefs.find? (fun p => p.1 == "czUnlookup")
-      = some ("czUnlookup", ⟨["ww", "w", "tOff"], [], SExpr.sum "i" (.var "ww")
-            (.app "czMasked"
-              [.app "halfLo" [.var "w"], .app "halfHi" [.var "w"],
-               .add (.mul (.var "tOff")
-                       (.mul (.var "ww") (.pow (.lit 2) (.app "halfLo" [.var "w"]))))
-                    (.mul (.var "i") (.pow (.lit 2) (.app "halfLo" [.var "w"])))])⟩) := rfl
+      = some ("czUnlookup", ⟨["ww", "w", "tOff"], [],
+            SExpr.mul (.pow (.lit 2) (.app "halfLo" [.var "w"]))
+              (.pow (.lit 2) (.app "halfHi" [.var "w"]))⟩) := rfl
 
 theorem cliffUnlookup_lookup :
     cxDefs.find? (fun p => p.1 == "cliffUnlookup")
@@ -780,11 +772,11 @@ theorem toffLaChain_value_at (F : Nat) (c : Ctx) (A B C D E G H I : SExpr)
 
 /-! ### §21e THE CLIFFORD AND MEASUREMENT CHAINS — the `Σ`s, and the two LOOKUP TABLES
 
-⚠⚠ `cliffQROM` reads `T[…]` and `czMasked` reads `Tbar[…]`: the Clifford column is a function of
-the lookup DATA, not of the parameters alone.  §20 flagged that the numbers it reported were taken
-at `aenv = []`, where both tables read `0`, and warned that a future column "must not be validated
-only there".  These lemmas are stated at an ARBITRARY `tf`/`tbf : ℕ → ℕ`, so that warning is
-discharged for the SPEC side. -/
+⚠⚠ `cliffQROM` reads `T[…]` (and, until S2, `czMasked` read `Tbar[…]`): the Clifford column is a
+function of the lookup DATA, not of the parameters alone.  §20 flagged that the numbers it
+reported were taken at `aenv = []`, where both tables read `0`, and warned that a future column
+"must not be validated only there".  These lemmas are stated at an ARBITRARY `tf : ℕ → ℕ`, so that
+warning is discharged for the SPEC side. -/
 
 private theorem toN_of_natCast (n : Nat) : toN (((n : ℕ) : ℂ)) = n := by
   simp [toN, toI_natCast]
@@ -873,119 +865,31 @@ theorem cliffQROM_value_at (F : Nat) (c : Ctx) (A B C D : SExpr) (tf : ℕ → �
         (by rw [evalF_var_any]; exact ltoff2) (by rw [evalF_var_any]; exact lbase2))
       (by rw [evalF_var_any]; exact la2)
 
-theorem czMasked_value_at (F : Nat) (c : Ctx) (A B C : SExpr) (tbf : ℕ → ℕ)
-    (kLv kHv tOffv : Nat)
-    (harr : c.lookupArr "Tbar" = fun i => ((tbf i : ℕ) : ℂ))
-    (hA : SExpr.evalF cxDefs (F + 1) c A = ((kLv : ℕ) : ℂ))
-    (hB : SExpr.evalF cxDefs (F + 1) c B = ((kHv : ℕ) : ℂ))
-    (hC : SExpr.evalF cxDefs (F + 1) c C = ((tOffv : ℕ) : ℂ)) :
-    SExpr.evalF cxDefs (F + 2) c (SExpr.app "czMasked" [A, B, C])
-      = ((czMaskedN tbf kLv kHv tOffv : ℕ) : ℂ) := by
-  simp only [czMaskedN]
-  rw [show F + 2 = (F + 1) + 1 from rfl,
-      evalF_app3_unfold "czMasked" "kL" "kH" "tOff" _ czMasked_lookup (F + 1) c A B C,
-      hA, hB, hC]
-  set c1 : Ctx := { c with vars := ("kL", ((kLv : ℕ) : ℂ)) :: ("kH", ((kHv : ℕ) : ℂ))
-      :: ("tOff", ((tOffv : ℕ) : ℂ)) :: c.vars } with hc1
-  have lkL : c1.lookupVar "kL" = ((kLv : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
-  have lkH : c1.lookupVar "kH" = ((kHv : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
-  have ltoff : c1.lookupVar "tOff" = ((tOffv : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
-  have harr1 : c1.lookupArr "Tbar" = fun i => ((tbf i : ℕ) : ℂ) := by
-    rw [hc1]; exact arr_set c _ "Tbar" tbf harr
-  have hpL : SExpr.evalF cxDefs (F + 1) c1 (.pow (.lit 2) (.var "kL")) = ((2 ^ kLv : ℕ) : ℂ) :=
-    evalF_pow_two_at (F + 1) c1 (.var "kL") kLv (by rw [evalF_var_any]; exact lkL)
-  refine evalF_sum_finset (F + 1) c1 "mL" (.pow (.lit 2) (.var "kL")) _ (2 ^ kLv)
-    (fun mL => ∑ mH ∈ Finset.range (2 ^ kHv),
-      (if (tbf (tOffv + mL)).testBit mH then 1 else 0))
-    (by rw [hpL]; exact toN_of_natCast _) ?_
-  intro mL _
-  have lkH1 : (c1.withVar "mL" ((mL : ℕ) : ℂ)).lookupVar "kH" = ((kHv : ℕ) : ℂ) :=
-    look_under c1 "mL" "kH" _ _ (by decide) lkH
-  have hpH : SExpr.evalF cxDefs (F + 1) (c1.withVar "mL" ((mL : ℕ) : ℂ))
-      (.pow (.lit 2) (.var "kH")) = ((2 ^ kHv : ℕ) : ℂ) :=
-    evalF_pow_two_at (F + 1) _ (.var "kH") kHv (by rw [evalF_var_any]; exact lkH1)
-  refine evalF_sum_finset (F + 1) (c1.withVar "mL" ((mL : ℕ) : ℂ)) "mH"
-    (.pow (.lit 2) (.var "kH")) _ (2 ^ kHv)
-    (fun mH => if (tbf (tOffv + mL)).testBit mH then 1 else 0)
-    (by rw [hpH]; exact toN_of_natCast _) ?_
-  intro mH _
-  have ltoff2 : ((c1.withVar "mL" ((mL : ℕ) : ℂ)).withVar "mH" ((mH : ℕ) : ℂ)).lookupVar "tOff"
-      = ((tOffv : ℕ) : ℂ) :=
-    look_under2 c1 "mL" "mH" "tOff" _ _ _ (by decide) (by decide) ltoff
-  have lmL2 : ((c1.withVar "mL" ((mL : ℕ) : ℂ)).withVar "mH" ((mH : ℕ) : ℂ)).lookupVar "mL"
-      = ((mL : ℕ) : ℂ) :=
-    look_under _ "mH" "mL" _ _ (by decide) (look_self c1 "mL" ((mL : ℕ) : ℂ))
-  have lmH2 : ((c1.withVar "mL" ((mL : ℕ) : ℂ)).withVar "mH" ((mH : ℕ) : ℂ)).lookupVar "mH"
-      = ((mH : ℕ) : ℂ) := look_self _ "mH" ((mH : ℕ) : ℂ)
-  have harr2 : ((c1.withVar "mL" ((mL : ℕ) : ℂ)).withVar "mH" ((mH : ℕ) : ℂ)).lookupArr "Tbar"
-      = fun i => ((tbf i : ℕ) : ℂ) := arr_set _ _ "Tbar" tbf (arr_set _ _ "Tbar" tbf harr1)
-  refine bit_app_value F ((c1.withVar "mL" ((mL : ℕ) : ℂ)).withVar "mH" ((mH : ℕ) : ℂ))
-    (.idx "Tbar" (.add (.var "tOff") (.var "mL"))) (.var "mH") (tbf (tOffv + mL)) mH ?_
-    (by rw [evalF_var_any]; exact lmH2)
-  refine evalF_idx_nat F _ "Tbar" _ tbf (tOffv + mL) harr2 ?_
-  exact evalF_add_nat cxDefs F _ _ _ tOffv mL
-    (by rw [evalF_var_any]; exact ltoff2) (by rw [evalF_var_any]; exact lmL2)
-
-theorem czUnlookup_value_at (F : Nat) (c : Ctx) (A B C : SExpr) (tbf : ℕ → ℕ)
-    (wwv wv tOffv : Nat)
-    (harr : c.lookupArr "Tbar" = fun i => ((tbf i : ℕ) : ℂ))
+theorem czUnlookup_value_at (F : Nat) (c : Ctx) (A B C : SExpr) (wwv wv tOffv : Nat)
     (hA : SExpr.evalF cxDefs (F + 2) c A = ((wwv : ℕ) : ℂ))
     (hB : SExpr.evalF cxDefs (F + 2) c B = ((wv : ℕ) : ℂ))
     (hC : SExpr.evalF cxDefs (F + 2) c C = ((tOffv : ℕ) : ℂ)) :
     SExpr.evalF cxDefs (F + 3) c (SExpr.app "czUnlookup" [A, B, C])
-      = ((czUnlookupN tbf wwv wv tOffv : ℕ) : ℂ) := by
-  simp only [czUnlookupN]
+      = ((czUnlookupN wv : ℕ) : ℂ) := by
   rw [show F + 3 = (F + 2) + 1 from rfl,
       evalF_app3_unfold "czUnlookup" "ww" "w" "tOff" _ czUnlookup_lookup (F + 2) c A B C,
       hA, hB, hC]
   set c1 : Ctx := { c with vars := ("ww", ((wwv : ℕ) : ℂ)) :: ("w", ((wv : ℕ) : ℂ))
       :: ("tOff", ((tOffv : ℕ) : ℂ)) :: c.vars } with hc1
-  have lww : c1.lookupVar "ww" = ((wwv : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
   have lw : c1.lookupVar "w" = ((wv : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
-  have ltoff : c1.lookupVar "tOff" = ((tOffv : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
-  have harr1 : c1.lookupArr "Tbar" = fun i => ((tbf i : ℕ) : ℂ) := by
-    rw [hc1]; exact arr_set c _ "Tbar" tbf harr
-  refine evalF_sum_finset (F + 2) c1 "i" (.var "ww") _ wwv
-    (fun i => czMaskedN tbf (halfLoN wv) (halfHiN wv)
-      (tOffv * (wwv * 2 ^ halfLoN wv) + i * 2 ^ halfLoN wv))
-    (by rw [evalF_var_any, lww]; exact toN_of_natCast _) ?_
-  intro i _
-  have lw' : (c1.withVar "i" ((i : ℕ) : ℂ)).lookupVar "w" = ((wv : ℕ) : ℂ) :=
-    look_under c1 "i" "w" _ _ (by decide) lw
-  have lww' : (c1.withVar "i" ((i : ℕ) : ℂ)).lookupVar "ww" = ((wwv : ℕ) : ℂ) :=
-    look_under c1 "i" "ww" _ _ (by decide) lww
-  have ltoff' : (c1.withVar "i" ((i : ℕ) : ℂ)).lookupVar "tOff" = ((tOffv : ℕ) : ℂ) :=
-    look_under c1 "i" "tOff" _ _ (by decide) ltoff
-  have li' : (c1.withVar "i" ((i : ℕ) : ℂ)).lookupVar "i" = ((i : ℕ) : ℂ) :=
-    look_self c1 "i" ((i : ℕ) : ℂ)
-  have hhalf : SExpr.evalF cxDefs (F + 1) (c1.withVar "i" ((i : ℕ) : ℂ))
-      (SExpr.app "halfLo" [.var "w"]) = ((halfLoN wv : ℕ) : ℂ) :=
-    halfLo_value_at F _ (.var "w") wv (by rw [evalF_var_any]; exact lw')
-  have hpow : SExpr.evalF cxDefs (F + 1) (c1.withVar "i" ((i : ℕ) : ℂ))
-      (.pow (.lit 2) (.app "halfLo" [.var "w"])) = ((2 ^ halfLoN wv : ℕ) : ℂ) :=
-    evalF_pow_two_at (F + 1) _ (.app "halfLo" [.var "w"]) (halfLoN wv) hhalf
-  refine czMasked_value_at F _ (.app "halfLo" [.var "w"]) (.app "halfHi" [.var "w"]) _
-    tbf (halfLoN wv) (halfHiN wv)
-    (tOffv * (wwv * 2 ^ halfLoN wv) + i * 2 ^ halfLoN wv)
-    (arr_set _ _ "Tbar" tbf harr1) hhalf
-    (halfHi_value_at F _ (.var "w") wv (by rw [evalF_var_any]; exact lw')) ?_
-  refine evalF_add_nat cxDefs (F + 1) _ _ _ (tOffv * (wwv * 2 ^ halfLoN wv))
-    (i * 2 ^ halfLoN wv) ?_ ?_
-  · refine evalF_mul_nat cxDefs (F + 1) _ _ _ tOffv (wwv * 2 ^ halfLoN wv)
-      (by rw [evalF_var_any]; exact ltoff') ?_
-    exact evalF_mul_nat cxDefs (F + 1) _ _ _ wwv (2 ^ halfLoN wv)
-      (by rw [evalF_var_any]; exact lww') hpow
-  · exact evalF_mul_nat cxDefs (F + 1) _ _ _ i (2 ^ halfLoN wv)
-      (by rw [evalF_var_any]; exact li') hpow
+  exact evalF_mul_nat cxDefs (F + 2) c1 _ _ (2 ^ halfLoN wv) (2 ^ halfHiN wv)
+    (evalF_pow_two_at (F + 2) c1 _ (halfLoN wv)
+      (halfLo_value_at (F + 1) c1 (.var "w") wv (by rw [evalF_var_any]; exact lw)))
+    (evalF_pow_two_at (F + 2) c1 _ (halfHiN wv)
+      (halfHi_value_at (F + 1) c1 (.var "w") wv (by rw [evalF_var_any]; exact lw)))
 
-theorem cliffUnlookup_value_at (F : Nat) (c : Ctx) (A B C : SExpr) (tbf : ℕ → ℕ)
+theorem cliffUnlookup_value_at (F : Nat) (c : Ctx) (A B C : SExpr)
     (wwv wv tOffv : Nat)
-    (harr : c.lookupArr "Tbar" = fun i => ((tbf i : ℕ) : ℂ))
     (hA : SExpr.evalF cxDefs (F + 3) c A = ((wwv : ℕ) : ℂ))
     (hB : SExpr.evalF cxDefs (F + 3) c B = ((wv : ℕ) : ℂ))
     (hC : SExpr.evalF cxDefs (F + 3) c C = ((tOffv : ℕ) : ℂ)) :
     SExpr.evalF cxDefs (F + 4) c (SExpr.app "cliffUnlookup" [A, B, C])
-      = ((cliffUnlookupN tbf wwv wv tOffv : ℕ) : ℂ) := by
+      = ((cliffUnlookupN wwv wv : ℕ) : ℂ) := by
   simp only [cliffUnlookupN]
   rw [show F + 4 = (F + 3) + 1 from rfl,
       evalF_app3_unfold "cliffUnlookup" "ww" "w" "tOff" _ cliffUnlookup_lookup (F + 3) c A B C,
@@ -995,8 +899,6 @@ theorem cliffUnlookup_value_at (F : Nat) (c : Ctx) (A B C : SExpr) (tbf : ℕ �
   have lww : c1.lookupVar "ww" = ((wwv : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
   have lw : c1.lookupVar "w" = ((wv : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
   have ltoff : c1.lookupVar "tOff" = ((tOffv : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
-  have harr1 : c1.lookupArr "Tbar" = fun i => ((tbf i : ℕ) : ℂ) := by
-    rw [hc1]; exact arr_set c _ "Tbar" tbf harr
   have hlo2 : SExpr.evalF cxDefs (F + 2) c1 (SExpr.app "halfLo" [.var "w"])
       = ((halfLoN wv : ℕ) : ℂ) :=
     halfLo_value_at (F + 1) c1 (.var "w") wv (by rw [evalF_var_any]; exact lw)
@@ -1006,7 +908,7 @@ theorem cliffUnlookup_value_at (F : Nat) (c : Ctx) (A B C : SExpr) (tbf : ℕ �
   refine evalF_add_nat cxDefs (F + 3) c1 _ _
     ((((2 * wwv + cliffPPN (halfLoN wv)) + cliffPPN (halfHiN wv))
         + cliffPPReleaseN (halfLoN wv)) + cliffPPReleaseN (halfHiN wv))
-    (3 * czUnlookupN tbf wwv wv tOffv) ?_ ?_
+    (3 * czUnlookupN wv) ?_ ?_
   · refine evalF_add_nat cxDefs (F + 3) c1 _ _
       (((2 * wwv + cliffPPN (halfLoN wv)) + cliffPPN (halfHiN wv))
         + cliffPPReleaseN (halfLoN wv)) (cliffPPReleaseN (halfHiN wv)) ?_
@@ -1022,16 +924,15 @@ theorem cliffUnlookup_value_at (F : Nat) (c : Ctx) (A B C : SExpr) (tbf : ℕ �
       (evalF_mul_nat cxDefs (F + 3) c1 _ _ 2 wwv (evalF_lit_any cxDefs (F + 3) c1 2)
         (by rw [evalF_var_any]; exact lww))
       (cliffPP_value_at (F + 2) c1 (.app "halfLo" [.var "w"]) (halfLoN wv) hlo2)
-  · exact evalF_mul_nat cxDefs (F + 3) c1 _ _ 3 (czUnlookupN tbf wwv wv tOffv)
+  · exact evalF_mul_nat cxDefs (F + 3) c1 _ _ 3 (czUnlookupN wv)
       (evalF_lit_any cxDefs (F + 3) c1 3)
-      (czUnlookup_value_at F c1 (.var "ww") (.var "w") (.var "tOff") tbf wwv wv tOffv harr1
+      (czUnlookup_value_at F c1 (.var "ww") (.var "w") (.var "tOff") wwv wv tOffv
         (by rw [evalF_var_any]; exact lww) (by rw [evalF_var_any]; exact lw)
         (by rw [evalF_var_any]; exact ltoff))
 
-theorem cliffLookupAdd_value_at (F : Nat) (c : Ctx) (A B C D E G : SExpr) (tf tbf : ℕ → ℕ)
+theorem cliffLookupAdd_value_at (F : Nat) (c : Ctx) (A B C D E G : SExpr) (tf : ℕ → ℕ)
     (wv wwv bv sv pv tOffv : Nat)
     (harrT : c.lookupArr "T" = fun i => ((tf i : ℕ) : ℂ))
-    (harrTb : c.lookupArr "Tbar" = fun i => ((tbf i : ℕ) : ℂ))
     (hA : SExpr.evalF cxDefs (F + 4) c A = ((wv : ℕ) : ℂ))
     (hB : SExpr.evalF cxDefs (F + 4) c B = ((wwv : ℕ) : ℂ))
     (hC : SExpr.evalF cxDefs (F + 4) c C = ((bv : ℕ) : ℂ))
@@ -1040,7 +941,7 @@ theorem cliffLookupAdd_value_at (F : Nat) (c : Ctx) (A B C D E G : SExpr) (tf tb
     (hG : SExpr.evalF cxDefs (F + 4) c G = ((tOffv : ℕ) : ℂ))
     (hbs : 1 ≤ bv + sv) (hgt : 2 < pv) :
     SExpr.evalF cxDefs (F + 5) c (SExpr.app "cliffLookupAdd" [A, B, C, D, E, G])
-      = ((cliffLookupAddN tf tbf wv wwv bv sv pv tOffv : ℕ) : ℂ) := by
+      = ((cliffLookupAddN tf wv wwv bv sv pv tOffv : ℕ) : ℂ) := by
   simp only [cliffLookupAddN]
   rw [show F + 5 = (F + 4) + 1 from rfl,
       evalF_app6_unfold "cliffLookupAdd" "w" "ww" "b" "sep" "plen" "tOff" _
@@ -1056,11 +957,9 @@ theorem cliffLookupAdd_value_at (F : Nat) (c : Ctx) (A B C D E G : SExpr) (tf tb
   have ltoff : c1.lookupVar "tOff" = ((tOffv : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
   have harrT1 : c1.lookupArr "T" = fun i => ((tf i : ℕ) : ℂ) := by
     rw [hc1]; exact arr_set c _ "T" tf harrT
-  have harrTb1 : c1.lookupArr "Tbar" = fun i => ((tbf i : ℕ) : ℂ) := by
-    rw [hc1]; exact arr_set c _ "Tbar" tbf harrTb
   refine evalF_add_nat cxDefs (F + 4) c1 _ _
     (cliffQROMN tf wv wwv 0 tOffv + pieceCountN bv sv * (6 * pv - 7))
-    (cliffUnlookupN tbf wwv wv tOffv) ?_ ?_
+    (cliffUnlookupN wwv wv) ?_ ?_
   · refine evalF_add_nat cxDefs (F + 4) c1 _ _ (cliffQROMN tf wv wwv 0 tOffv)
       (pieceCountN bv sv * (6 * pv - 7)) ?_
       (cliffRunwayQ_value_at (F + 1) c1 (.var "b") (.var "sep") (.var "plen") bv sv pv
@@ -1070,18 +969,17 @@ theorem cliffLookupAdd_value_at (F : Nat) (c : Ctx) (A B C D E G : SExpr) (tf tb
       wv wwv 0 tOffv harrT1 (by rw [evalF_var_any]; exact lw)
       (by rw [evalF_var_any]; exact lww) (evalF_lit_any cxDefs (F + 3) c1 0)
       (by rw [evalF_var_any]; exact ltoff)
-  · exact cliffUnlookup_value_at F c1 (.var "ww") (.var "w") (.var "tOff") tbf wwv wv tOffv
-      harrTb1 (by rw [evalF_var_any]; exact lww) (by rw [evalF_var_any]; exact lw)
+  · exact cliffUnlookup_value_at F c1 (.var "ww") (.var "w") (.var "tOff") wwv wv tOffv
+      (by rw [evalF_var_any]; exact lww) (by rw [evalF_var_any]; exact lw)
       (by rw [evalF_var_any]; exact ltoff)
 
 /-- ★★★★★★ **THE TRIPLE `Σ`.**  `cliffLaChain` runs `m < numMults`, `p < 2` (the pair of
     half-window passes) and `k < numWinMul`, and its cell's `tOff` MOVES with all three —
     `((2m+p)·nwm + k)·ts` — so the summand is a different lookup table SLICE at every trip.  A
     constant-cell rule would have been about a different circuit. -/
-theorem cliffLaChain_value_at (F : Nat) (c : Ctx) (A B C D E G H I J : SExpr) (tf tbf : ℕ → ℕ)
+theorem cliffLaChain_value_at (F : Nat) (c : Ctx) (A B C D E G H I J : SExpr) (tf : ℕ → ℕ)
     (wev wmv wwv bv sv pv nmv nwmv tsv : Nat)
     (harrT : c.lookupArr "T" = fun i => ((tf i : ℕ) : ℂ))
-    (harrTb : c.lookupArr "Tbar" = fun i => ((tbf i : ℕ) : ℂ))
     (hA : SExpr.evalF cxDefs (F + 5) c A = ((wev : ℕ) : ℂ))
     (hB : SExpr.evalF cxDefs (F + 5) c B = ((wmv : ℕ) : ℂ))
     (hC : SExpr.evalF cxDefs (F + 5) c C = ((wwv : ℕ) : ℂ))
@@ -1093,7 +991,7 @@ theorem cliffLaChain_value_at (F : Nat) (c : Ctx) (A B C D E G H I J : SExpr) (t
     (hJ : SExpr.evalF cxDefs (F + 5) c J = ((tsv : ℕ) : ℂ))
     (hbs : 1 ≤ bv + sv) (hgt : 2 < pv) :
     SExpr.evalF cxDefs (F + 6) c (SExpr.app "cliffLaChain" [A, B, C, D, E, G, H, I, J])
-      = ((cliffLaChainN tf tbf wev wmv wwv bv sv pv nmv nwmv tsv : ℕ) : ℂ) := by
+      = ((cliffLaChainN tf wev wmv wwv bv sv pv nmv nwmv tsv : ℕ) : ℂ) := by
   simp only [cliffLaChainN]
   rw [show F + 6 = (F + 5) + 1 from rfl,
       evalF_app9_unfold "cliffLaChain" "we" "wm" "ww" "b" "sep" "plen" "nm" "nwm" "ts" _
@@ -1113,18 +1011,16 @@ theorem cliffLaChain_value_at (F : Nat) (c : Ctx) (A B C D E G H I J : SExpr) (t
   have lts : c1.lookupVar "ts" = ((tsv : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
   have harrT1 : c1.lookupArr "T" = fun i => ((tf i : ℕ) : ℂ) := by
     rw [hc1]; exact arr_set c _ "T" tf harrT
-  have harrTb1 : c1.lookupArr "Tbar" = fun i => ((tbf i : ℕ) : ℂ) := by
-    rw [hc1]; exact arr_set c _ "Tbar" tbf harrTb
   refine evalF_sum_finset (F + 5) c1 "m" (.var "nm") _ nmv
     (fun m => ∑ p ∈ Finset.range 2, ∑ k ∈ Finset.range nwmv,
       ((2 * wev + 2 * wmv)
-        + cliffLookupAddN tf tbf (wev + wmv) wwv bv sv pv (((2 * m + p) * nwmv + k) * tsv)))
+        + cliffLookupAddN tf (wev + wmv) wwv bv sv pv (((2 * m + p) * nwmv + k) * tsv)))
     (by rw [evalF_var_any, lnm]; exact toN_of_natCast _) ?_
   intro m _
   refine evalF_sum_finset (F + 5) _ "p" (.lit 2) _ 2
     (fun p => ∑ k ∈ Finset.range nwmv,
       ((2 * wev + 2 * wmv)
-        + cliffLookupAddN tf tbf (wev + wmv) wwv bv sv pv (((2 * m + p) * nwmv + k) * tsv)))
+        + cliffLookupAddN tf (wev + wmv) wwv bv sv pv (((2 * m + p) * nwmv + k) * tsv)))
     (by rw [evalF_lit_any]; exact toN_of_natCast _) ?_
   intro p _
   have lnwm2 : ((c1.withVar "m" ((m : ℕ) : ℂ)).withVar "p" ((p : ℕ) : ℂ)).lookupVar "nwm"
@@ -1132,7 +1028,7 @@ theorem cliffLaChain_value_at (F : Nat) (c : Ctx) (A B C D E G H I J : SExpr) (t
     look_under2 c1 "m" "p" "nwm" _ _ _ (by decide) (by decide) lnwm
   refine evalF_sum_finset (F + 5) _ "k" (.var "nwm") _ nwmv
     (fun k => (2 * wev + 2 * wmv)
-      + cliffLookupAddN tf tbf (wev + wmv) wwv bv sv pv (((2 * m + p) * nwmv + k) * tsv))
+      + cliffLookupAddN tf (wev + wmv) wwv bv sv pv (((2 * m + p) * nwmv + k) * tsv))
     (by rw [evalF_var_any, lnwm2]; exact toN_of_natCast _) ?_
   intro k _
   have lwe3 := look_under3 c1 "m" "p" "k" "we" ((m : ℕ) : ℂ) ((p : ℕ) : ℂ) ((k : ℕ) : ℂ) _
@@ -1159,7 +1055,7 @@ theorem cliffLaChain_value_at (F : Nat) (c : Ctx) (A B C D E G H I J : SExpr) (t
   have lk3 := look_self ((c1.withVar "m" ((m : ℕ) : ℂ)).withVar "p" ((p : ℕ) : ℂ)) "k"
     ((k : ℕ) : ℂ)
   refine evalF_add_nat cxDefs (F + 5) _ _ _ (2 * wev + 2 * wmv)
-    (cliffLookupAddN tf tbf (wev + wmv) wwv bv sv pv (((2 * m + p) * nwmv + k) * tsv)) ?_ ?_
+    (cliffLookupAddN tf (wev + wmv) wwv bv sv pv (((2 * m + p) * nwmv + k) * tsv)) ?_ ?_
   · exact evalF_add_nat cxDefs (F + 5) _ _ _ (2 * wev) (2 * wmv)
       (evalF_mul_nat cxDefs (F + 5) _ _ _ 2 wev (evalF_lit_any cxDefs (F + 5) _ 2)
         (by rw [evalF_var_any]; exact lwe3))
@@ -1169,9 +1065,8 @@ theorem cliffLaChain_value_at (F : Nat) (c : Ctx) (A B C D E G H I J : SExpr) (t
       (.var "sep") (.var "plen")
       (.mul (.add (.mul (.add (.mul (.lit 2) (.var "m")) (.var "p")) (.var "nwm")) (.var "k"))
         (.var "ts"))
-      tf tbf (wev + wmv) wwv bv sv pv (((2 * m + p) * nwmv + k) * tsv)
+      tf (wev + wmv) wwv bv sv pv (((2 * m + p) * nwmv + k) * tsv)
       (arr_set _ _ "T" tf (arr_set _ _ "T" tf (arr_set _ _ "T" tf harrT1)))
-      (arr_set _ _ "Tbar" tbf (arr_set _ _ "Tbar" tbf (arr_set _ _ "Tbar" tbf harrTb1)))
       (evalF_add_nat cxDefs (F + 4) _ _ _ wev wmv
         (by rw [evalF_var_any]; exact lwe3) (by rw [evalF_var_any]; exact lwm3))
       (by rw [evalF_var_any]; exact lww3)
@@ -1412,8 +1307,9 @@ theorem cliffIdealRead_value_at (F : Nat) (c : Ctx) (A B C : SExpr) (wev nav mv 
 
 ⚠ `cxCtxTop` binds the FOURTEEN names the program's `resource` line mentions, and — unlike every
 other context in this file — it also binds the two ARRAYS.  `ctxOf` cannot: it builds `arrs := []`,
-which is exactly the all-zero table §20 measured at.  Carrying `tf`/`tbf` is what makes §21h's
-column a statement about the lookup data rather than about one instance of it. -/
+which is exactly the all-zero table §20 measured at.  Carrying `tf` is what makes §21h's column a
+statement about the lookup data rather than about one instance of it; since S2 no key reads
+`tbf`. -/
 
 noncomputable def cxCtxTop (dim bits cm nn ninv gSep pieceLen lgPiece wExp wMul W
     numMults numWinMul tSize nA ehL : Nat) (tf tbf : ℕ → ℕ) : Ctx :=
@@ -1499,7 +1395,7 @@ def cxCosetCliffN (bits cm nn ninv k : Nat) : Nat :=
 
 /-- ★★★★★ **THE WHOLE PROGRAM'S COST VECTOR, AS THE PARSED LINE READS IT.**  Every summand is a
     §21d/§21e closed form; nothing is a numeral, so this is the line at ARBITRARY parameters. -/
-def cxTopCost (tf tbf : ℕ → ℕ)
+def cxTopCost (tf : ℕ → ℕ)
     (bits cm nn ninv gSep pieceLen lgPiece wExp wMul W numMults numWinMul tSize nA ehL : Nat) :
     Cost :=
   { toff := cxTopToffN bits cm gSep pieceLen lgPiece wExp wMul numMults numWinMul
@@ -1508,7 +1404,7 @@ def cxTopCost (tf tbf : ℕ → ℕ)
   , cliff :=
       ((((((cxCosetCliffN bits cm nn ninv 1 + cxCosetCliffN bits cm nn ninv 0)
             + nA) + ehL) + 1)
-          + cliffLaChainN tf tbf wExp wMul W bits gSep pieceLen numMults numWinMul tSize)
+          + cliffLaChainN tf wExp wMul W bits gSep pieceLen numMults numWinMul tSize)
         + ∑ p ∈ Finset.range (nA + ehL), cliffIdealReadN 1 nA p)
       + 2 * (nA + ehL)
   , rot := ∑ p ∈ Finset.range (nA + ehL), rotIdealReadN 1 nA p
@@ -1526,10 +1422,9 @@ subtraction guards the chain needs — `ninv ≤ 2^bits` (`cliffMulInPlace` comp
 already demand. -/
 
 set_option maxHeartbeats 1000000 in
-theorem cainxu2026_R_count_at (C : Ctx) (tf tbf : ℕ → ℕ)
+theorem cainxu2026_R_count_at (C : Ctx) (tf : ℕ → ℕ)
     (bits cm nn ninv gSep pieceLen lgPiece wExp wMul W numMults numWinMul tSize nA ehL : Nat)
     (LT : C.lookupArr "T" = fun i => ((tf i : ℕ) : ℂ))
-    (LTb : C.lookupArr "Tbar" = fun i => ((tbf i : ℕ) : ℂ))
     (Lbits : C.lookupVar "bits" = ((bits : ℕ) : ℂ))
     (Lcm : C.lookupVar "cm" = ((cm : ℕ) : ℂ))
     (LN : C.lookupVar "N" = ((nn : ℕ) : ℂ))
@@ -1548,7 +1443,7 @@ theorem cainxu2026_R_count_at (C : Ctx) (tf tbf : ℕ → ℕ)
     (hninv : ninv ≤ 2 ^ bits) (hbs : 1 ≤ bits + gSep) (hpl : 2 < pieceLen)
     (hlo : 2 ^ lgPiece ≤ pieceLen) (hhi : pieceLen < 2 * 2 ^ lgPiece) :
     specCostOK cxTopReq cxDefs 64 C
-      (cxTopCost tf tbf bits cm nn ninv gSep pieceLen lgPiece wExp wMul W numMults numWinMul
+      (cxTopCost tf bits cm nn ninv gSep pieceLen lgPiece wExp wMul W numMults numWinMul
         tSize nA ehL) := by
   intro key val hmem
   rw [cainxu2026_resource_is_the_parse] at hmem
@@ -1603,12 +1498,12 @@ theorem cainxu2026_R_count_at (C : Ctx) (tf tbf : ℕ → ℕ)
       (.app "cliffLaChain"
         [.var "wExp", .var "wMul", .var "W", .var "bits", .var "gSep", .var "pieceLen",
          .var "numMults", .var "numWinMul", .var "tSize"])
-      = ((cliffLaChainN tf tbf wExp wMul W bits gSep pieceLen numMults numWinMul tSize
+      = ((cliffLaChainN tf wExp wMul W bits gSep pieceLen numMults numWinMul tSize
             : ℕ) : ℂ) := by
     rw [show (64 : Nat) = 58 + 6 from rfl]
     exact cliffLaChain_value_at 58 C (.var "wExp") (.var "wMul") (.var "W") (.var "bits")
       (.var "gSep") (.var "pieceLen") (.var "numMults") (.var "numWinMul") (.var "tSize")
-      tf tbf wExp wMul W bits gSep pieceLen numMults numWinMul tSize LT LTb
+      tf wExp wMul W bits gSep pieceLen numMults numWinMul tSize LT
       (by rw [evalF_var_any]; exact LwExp) (by rw [evalF_var_any]; exact LwMul)
       (by rw [evalF_var_any]; exact LW) (by rw [evalF_var_any]; exact Lbits)
       (by rw [evalF_var_any]; exact LgSep) (by rw [evalF_var_any]; exact LpieceLen)
@@ -1689,7 +1584,7 @@ theorem cainxu2026_R_count_at (C : Ctx) (tf tbf : ℕ → ℕ)
   · refine toI_of_natCast_eq
       (m := ((((((cxCosetCliffN bits cm nn ninv 1 + cxCosetCliffN bits cm nn ninv 0)
                   + nA) + ehL) + 1)
-              + cliffLaChainN tf tbf wExp wMul W bits gSep pieceLen numMults numWinMul tSize)
+              + cliffLaChainN tf wExp wMul W bits gSep pieceLen numMults numWinMul tSize)
             + ∑ p ∈ Finset.range (nA + ehL), cliffIdealReadN 1 nA p)
             + 2 * (nA + ehL)) ?_
     refine evalF_add_nat cxDefs 64 C _ _ _ (2 * (nA + ehL)) ?_
@@ -1713,11 +1608,10 @@ theorem cainxu2026_R_count_parsed (dim bits cm nn ninv gSep pieceLen lgPiece wEx
     specCostOK cxTopReq cxDefs 64
       (cxCtxTop dim bits cm nn ninv gSep pieceLen lgPiece wExp wMul W numMults numWinMul
         tSize nA ehL tf tbf)
-      (cxTopCost tf tbf bits cm nn ninv gSep pieceLen lgPiece wExp wMul W numMults numWinMul
+      (cxTopCost tf bits cm nn ninv gSep pieceLen lgPiece wExp wMul W numMults numWinMul
         tSize nA ehL) :=
-  cainxu2026_R_count_at _ tf tbf bits cm nn ninv gSep pieceLen lgPiece wExp wMul W numMults
+  cainxu2026_R_count_at _ tf bits cm nn ninv gSep pieceLen lgPiece wExp wMul W numMults
     numWinMul tSize nA ehL (cxCtxTop_T _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _)
-    (cxCtxTop_Tbar _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _)
     (by simp [Ctx.lookupVar, cxCtxTop_vars]) (by simp [Ctx.lookupVar, cxCtxTop_vars])
     (by simp [Ctx.lookupVar, cxCtxTop_vars]) (by simp [Ctx.lookupVar, cxCtxTop_vars])
     (by simp [Ctx.lookupVar, cxCtxTop_vars]) (by simp [Ctx.lookupVar, cxCtxTop_vars])
@@ -1738,8 +1632,8 @@ program that refuses to price. -/
 /-- The bridge from §21f's closed forms to the five numerals §20a measured.  ⚠ `decide`, not
     `rfl`: `binWeight` is `(Nat.digits 2 ·).sum` and the three `Σ`s are `Finset.range` folds. -/
 theorem cxTopCost_at_the_point :
-    cxTopCost (fun _ => 0) (fun _ => 0) 3 2 3 3 4 5 2 1 1 1 1 1 2 1 0
-      = { t := 826, toff := 118, cliff := 321, rot := 0, meas := 20 } := by decide
+    cxTopCost (fun _ => 0) 3 2 3 3 4 5 2 1 1 1 1 1 2 1 0
+      = { t := 826, toff := 118, cliff := 345, rot := 0, meas := 20 } := by decide
 
 set_option maxHeartbeats 4000000 in
 /-- ★★★★★★ **THE `cainxu2026` COLUMN, WELDED.**  The subject is `prog_def cxProgC` — the whole
@@ -1774,10 +1668,11 @@ theorem cliffQROM_sees_the_table :
 
 /-- …and it moves the WHOLE-PROGRAM Clifford column: the chain runs two lookup-additions at this
     point, so a `T ≡ 1` table costs `2 · 4 = 8` Cliffords more.  ⚠ §20 reported `321` at
-    `aenv = []` and warned the reading was DEGENERATE; this is the measurement that says how. -/
+    `aenv = []` and warned the reading was DEGENERATE; this is the measurement that says how.
+    (The base is `345` since S2, which charges the phase grid at every table.) -/
 theorem cxTopCost_sees_the_table :
-    (cxTopCost (fun _ => 0) (fun _ => 0) 3 2 3 3 4 5 2 1 1 1 1 1 2 1 0).cliff = 321
-      ∧ (cxTopCost (fun _ => 1) (fun _ => 0) 3 2 3 3 4 5 2 1 1 1 1 1 2 1 0).cliff = 329 :=
+    (cxTopCost (fun _ => 0) 3 2 3 3 4 5 2 1 1 1 1 1 2 1 0).cliff = 345
+      ∧ (cxTopCost (fun _ => 1) 3 2 3 3 4 5 2 1 1 1 1 1 2 1 0).cliff = 353 :=
   ⟨by decide, by decide⟩
 
 /-- ⚠⚠⚠ **THE POINT §21h WELDS AT DOES NOT SATISFY `cainxu2026`'s OWN `requires`.**  Three
@@ -1918,9 +1813,10 @@ and the frozen leaf price is `crzCost 0 = { cliff := 3 }` (`CZ = H·CX·H`), and
 release cell is `H ⨾ measure ⨾ when(CZ ⨾ X)` = `1 + 3 + 1`) and `cliffUnlookup`'s
 `czUnlookup(ww,w,tOff)` term (now `3*czUnlookup(…)`).  The `wMul` axis sees only the FIRST of the
 two: `wMul : 1 → 2` moves `w = wExp + wMul` from `2` to `3`, and `toffPP(halfHi(3)) = toffPP(2) = 1`
-is the first non-zero release trip.  ⚠⚠ **THE SECOND IS LATENT AT `Tbar ≡ 0`**, which is where every
-number in §20/§21 was measured, so it contributed `0` to every table on this page and had to be
-exercised on purpose — see `cliffUnlookup_charges_three_per_CZ`.
+is the first non-zero release trip.  ⚠⚠ **THE SECOND WAS LATENT AT `Tbar ≡ 0`**, which is where
+every number in §20/§21 was measured, so it contributed `0` to every table on this page and had
+to be exercised on purpose — see `cliffUnlookup_charges_three_per_CZ` (since S2 it is charged at
+every point).
 
 ## ⇒ WHAT THIS MEANS FOR §21h
 
@@ -1951,14 +1847,16 @@ set_option maxHeartbeats 8000000 in
 /-- ★★★★★ **THE ADMISSIBLE POINT PRICES.**  This alone refutes §21i's "out of reach of `rfl`". -/
 theorem cainxu2026_prices_at_the_admissible_point :
     Circ.cost? cxProgEnvAdm [] (elabAt cxGadgets [] 40 cxProgEnvAdm cxProgC)
-      = some { t := 2300, toff := 328, cliff := 1389, rot := 2, meas := 120 } := rfl
+      = some { t := 2300, toff := 328, cliff := 1677, rot := 2, meas := 120 } := rfl
 
 /-- …and the LINE now reads THE SAME vector there.  ⚠ THIS NUMERAL MOVED at the 2026-08-25 `.prog`
     fix: it read `{ t := 2302, toff := 328, cliff := 1365, rot := 9, meas := 120 }` before, which is
-    the divergence §21j's header records as history. -/
+    the divergence §21j's header records as history.  ⚠ AND `clifford` MOVED AGAIN at S2
+    (2026-10-05): `1389 + 12·(3·2^1·2^2) = 1677` — twelve lookup-additions, each now charging its
+    phase grid's `8` parity-guarded `CZ`s whatever `Tbar` holds. -/
 theorem cxTopCost_at_the_admissible_point :
-    cxTopCost (fun _ => 0) (fun _ => 0) 4 2 9 9 4 4 2 1 2 1 3 2 2 3 0
-      = { t := 2300, toff := 328, cliff := 1389, rot := 2, meas := 120 } := by decide
+    cxTopCost (fun _ => 0) 4 2 9 9 4 4 2 1 2 1 3 2 2 3 0
+      = { t := 2300, toff := 328, cliff := 1677, rot := 2, meas := 120 } := by decide
 
 /-- ⚠⚠⚠ **WHAT USED TO BE A REFUTATION, RESTATED AS THE EQUALITY IT HAS BECOME.**
 
@@ -1974,15 +1872,16 @@ made, measured, localised to two `define`s on two orthogonal axes, and then disc
 the artifact.  ⚠ Deleting it would delete the reason the defect was ever found.  (§9c did the same
 when the FIRST CZ fix made its own `¬ SpecCost` theorem false.)
 
-★ Stated key by key, exactly as its predecessor was, so the five agreements are not hearsay. -/
+★ Stated key by key, exactly as its predecessor was, so the five agreements are not hearsay.
+⚠ The `clifford` value is `1677` since S2 (both rails moved by the same `+288`). -/
 theorem cainxu2026_line_and_circuit_agree_at_the_admissible_point :
-    (cxTopCost (fun _ => 0) (fun _ => 0) 4 2 9 9 4 4 2 1 2 1 3 2 2 3 0).toff = 328
-      ∧ (cxTopCost (fun _ => 0) (fun _ => 0) 4 2 9 9 4 4 2 1 2 1 3 2 2 3 0).meas = 120
-      ∧ (cxTopCost (fun _ => 0) (fun _ => 0) 4 2 9 9 4 4 2 1 2 1 3 2 2 3 0).t = 2300
-      ∧ (cxTopCost (fun _ => 0) (fun _ => 0) 4 2 9 9 4 4 2 1 2 1 3 2 2 3 0).cliff = 1389
-      ∧ (cxTopCost (fun _ => 0) (fun _ => 0) 4 2 9 9 4 4 2 1 2 1 3 2 2 3 0).rot = 2
-      ∧ cxTopCost (fun _ => 0) (fun _ => 0) 4 2 9 9 4 4 2 1 2 1 3 2 2 3 0
-          = { t := 2300, toff := 328, cliff := 1389, rot := 2, meas := 120 } := by
+    (cxTopCost (fun _ => 0) 4 2 9 9 4 4 2 1 2 1 3 2 2 3 0).toff = 328
+      ∧ (cxTopCost (fun _ => 0) 4 2 9 9 4 4 2 1 2 1 3 2 2 3 0).meas = 120
+      ∧ (cxTopCost (fun _ => 0) 4 2 9 9 4 4 2 1 2 1 3 2 2 3 0).t = 2300
+      ∧ (cxTopCost (fun _ => 0) 4 2 9 9 4 4 2 1 2 1 3 2 2 3 0).cliff = 1677
+      ∧ (cxTopCost (fun _ => 0) 4 2 9 9 4 4 2 1 2 1 3 2 2 3 0).rot = 2
+      ∧ cxTopCost (fun _ => 0) 4 2 9 9 4 4 2 1 2 1 3 2 2 3 0
+          = { t := 2300, toff := 328, cliff := 1677, rot := 2, meas := 120 } := by
   refine ⟨by decide, by decide, by decide, by decide, by decide, by decide⟩
 
 /-- ⚠ …AND THE THREE OLD DELTAS ARE STILL RECORDED, as the arithmetic they were: `+2` on `t`,
@@ -2022,12 +1921,12 @@ def cxProgEnvNAthree : VarEnv :=
 set_option maxHeartbeats 8000000 in
 theorem cainxu2026_prices_at_nA_one :
     Circ.cost? cxProgEnvNAone [] (elabAt cxGadgets [] 40 cxProgEnvNAone cxProgC)
-      = some { t := 1470, toff := 210, cliff := 561, rot := 0, meas := 38 } := rfl
+      = some { t := 1470, toff := 210, cliff := 633, rot := 0, meas := 38 } := rfl
 
 set_option maxHeartbeats 8000000 in
 theorem cainxu2026_prices_at_nA_three :
     Circ.cost? cxProgEnvNAthree [] (elabAt cxGadgets [] 40 cxProgEnvNAthree cxProgC)
-      = some { t := 1474, toff := 210, cliff := 567, rot := 2, meas := 38 } := rfl
+      = some { t := 1474, toff := 210, cliff := 639, rot := 2, meas := 38 } := rfl
 
 /-- ★★★★ **THE LADDER COLUMNS AGREE ON BOTH ROWS OF THE `nA` AXIS.**  Same `numMults`, same widths:
     the line matches `cainxu2026_prices_at_nA_one` and `cainxu2026_prices_at_nA_three` exactly.
@@ -2036,12 +1935,13 @@ theorem cainxu2026_prices_at_nA_three :
 second row then read `{ t := 1476, toff := 210, cliff := 567, rot := 9, meas := 38 }` — `+2` on `t`
 and `+7` on `rot` against the circuit.  That gap is what localised the defect to `tIdealRead` /
 `rotIdealRead` and OFF `ladderLen`, because `clifford = 567` (a pure function of the same trip
-count) agreed on BOTH rows even while `t` and `rot` diverged. -/
+count) agreed on BOTH rows even while `t` and `rot` diverged.  (Since S2 the `clifford` values
+are `633` / `639`: `+72` on both rails, six lookup-additions at `3·2^1·2^1` each.) -/
 theorem cainxu2026_ladder_columns_agree_on_the_nA_axis :
-    cxTopCost (fun _ => 0) (fun _ => 0) 3 2 3 3 4 5 2 1 1 1 3 1 2 1 2
-        = { t := 1470, toff := 210, cliff := 561, rot := 0, meas := 38 }
-      ∧ cxTopCost (fun _ => 0) (fun _ => 0) 3 2 3 3 4 5 2 1 1 1 3 1 2 3 0
-        = { t := 1474, toff := 210, cliff := 567, rot := 2, meas := 38 } :=
+    cxTopCost (fun _ => 0) 3 2 3 3 4 5 2 1 1 1 3 1 2 1 2
+        = { t := 1470, toff := 210, cliff := 633, rot := 0, meas := 38 }
+      ∧ cxTopCost (fun _ => 0) 3 2 3 3 4 5 2 1 1 1 3 1 2 3 0
+        = { t := 1474, toff := 210, cliff := 639, rot := 2, meas := 38 } :=
   ⟨by decide, by decide⟩
 
 /-- ⚠⚠⚠ **AND THE `ladderLen` DIAGNOSIS IS RETRACTED, AS A NUMBER.**  §20 named the `//`-valued trip
@@ -2085,15 +1985,16 @@ def cxProgEnvWMtwo : VarEnv :=
 set_option maxHeartbeats 8000000 in
 theorem cainxu2026_prices_at_wMul_one :
     Circ.cost? cxProgEnvWMone [] (elabAt cxGadgets [] 40 cxProgEnvWMone cxProgC)
-      = some { t := 1148, toff := 164, cliff := 515, rot := 0, meas := 26 } := rfl
+      = some { t := 1148, toff := 164, cliff := 563, rot := 0, meas := 26 } := rfl
 
 set_option maxHeartbeats 8000000 in
 theorem cainxu2026_prices_at_wMul_two :
     Circ.cost? cxProgEnvWMtwo [] (elabAt cxGadgets [] 40 cxProgEnvWMtwo cxProgC)
-      = some { t := 1288, toff := 184, cliff := 663, rot := 0, meas := 46 } := rfl
+      = some { t := 1288, toff := 184, cliff := 759, rot := 0, meas := 46 } := rfl
 
-/-- ★★★★ **THE CHAIN COLUMN AGREES ON BOTH ROWS OF THE `wMul` AXIS.**  `515` at `wMul = 1`,
-    `663` at `wMul = 2` — matching `cainxu2026_prices_at_wMul_one` / `_two` exactly.
+/-- ★★★★ **THE CHAIN COLUMN AGREES ON BOTH ROWS OF THE `wMul` AXIS.**  `563` at `wMul = 1`,
+    `759` at `wMul = 2` — matching `cainxu2026_prices_at_wMul_one` / `_two` exactly.  (They were
+    `515` / `663` before S2, which adds `4·3·2^halfLo(w)·2^halfHi(w)` on both rails: `+48` / `+96`.)
 
 ⚠⚠ ITS PREDECESSOR WAS `cainxu2026_chain_gap_opens_with_wMul`, whose second conjunct read
 `… .cliff + 8 = 663` — i.e. the line was EIGHT SHORT of the circuit at `wMul = 2`.  That `+8` is
@@ -2101,10 +2002,10 @@ theorem cainxu2026_prices_at_wMul_two :
 `2·toffPP(halfHi(3)) = 2·toffPP(2)`, the `3 → 5` correction on `cliffPPRelease`.  Stated as an
 equality now; the `+8` survives in `cliffPPRelease_costs_five_per_release_trip` below. -/
 theorem cainxu2026_chain_column_agrees_on_the_wMul_axis :
-    (cxTopCost (fun _ => 0) (fun _ => 0) 4 2 9 9 4 4 2 1 1 1 1 2 2 1 0).cliff = 515
-      ∧ (cxTopCost (fun _ => 0) (fun _ => 0) 4 2 9 9 4 4 2 1 2 1 1 2 2 1 0).cliff = 663
-      ∧ (cxTopCost (fun _ => 0) (fun _ => 0) 4 2 9 9 4 4 2 1 1 1 1 2 2 1 0).rot = 0
-      ∧ (cxTopCost (fun _ => 0) (fun _ => 0) 4 2 9 9 4 4 2 1 2 1 1 2 2 1 0).rot = 0 :=
+    (cxTopCost (fun _ => 0) 4 2 9 9 4 4 2 1 1 1 1 2 2 1 0).cliff = 563
+      ∧ (cxTopCost (fun _ => 0) 4 2 9 9 4 4 2 1 2 1 1 2 2 1 0).cliff = 759
+      ∧ (cxTopCost (fun _ => 0) 4 2 9 9 4 4 2 1 1 1 1 2 2 1 0).rot = 0
+      ∧ (cxTopCost (fun _ => 0) 4 2 9 9 4 4 2 1 2 1 1 2 2 1 0).rot = 0 :=
   ⟨by decide, by decide, by decide, by decide⟩
 
 /-- ★ THE `+8`, DECOMPOSED — so the fix is not a number that happened to land.  `4` lookup-additions
@@ -2117,24 +2018,20 @@ theorem cliffPPRelease_costs_five_per_release_trip :
               - (3 * toffPPN (halfHiN 3) + halfHiN 3 + 1)) = 8 :=
   ⟨by decide, by decide, by decide, by decide⟩
 
-/-- ⚠⚠⚠ **THE SECOND CZ HALF, EXERCISED ON PURPOSE — IT IS INVISIBLE AT `Tbar ≡ 0`.**
-    `cliffUnlookup`'s `3*czUnlookup(…)` term contributes NOTHING at the all-zero table, which is
-    where §20, §21h and every divergence table on this page were measured.  A verification run only
-    at `Tbar ≡ 0` re-certifies that blindness instead of testing it, so the correction is exercised
-    here at `Tbar ≡ 1` and `Tbar ≡ 3` as well.
+/-- ⚠⚠⚠ **THE SECOND CZ HALF, CHARGED AT EVERY POINT.**  `cliffUnlookup`'s `3*czUnlookup(…)` term
+    contributed NOTHING at the all-zero table while the grid read `Tbar` (per-bit
+    `maskedPhaseFlips`, `czMasked` a `Σ` over table bits), which is where §20, §21h and every
+    divergence table on this page were measured; it was exercised then at `Tbar ≡ 1` and `Tbar ≡ 3`
+    (`17 / 23 / 29`).  Since S2 the grid is one parity-guarded `CZ` per cell whatever the table
+    holds, so the term is a function of `w` alone.
 
-★ At `(ww, w) = (1, 3)`: `halfLo(3) = 1`, `halfHi(3) = 2`, so `czMasked` sweeps `2^1 · 2^2 = 8`
-    (mL, mH) pairs and counts set bits of `Tbar[…]`.  `Tbar ≡ 0` ⇒ `0` CZs; `Tbar ≡ 1` ⇒ `2`
-    (bit 0 of each of the two `mL` rows); `Tbar ≡ 3` ⇒ `4`.  The Clifford column moves by `3` per
-    CZ — `17 / 23 / 29` — where the old line moved by one, `15 / 17 / 19`. -/
+★ At `(ww, w) = (1, 3)`: `halfLo(3) = 1`, `halfHi(3) = 2`, so the grid has `2^1 · 2^2 = 8` cells and
+    the Clifford column is `17 + 3·8 = 41`. -/
 theorem cliffUnlookup_charges_three_per_CZ :
-    czUnlookupN (fun _ => 0) 1 3 0 = 0
-      ∧ czUnlookupN (fun _ => 1) 1 3 0 = 2
-      ∧ czUnlookupN (fun _ => 3) 1 3 0 = 4
-      ∧ cliffUnlookupN (fun _ => 0) 1 3 0 = 17
-      ∧ cliffUnlookupN (fun _ => 1) 1 3 0 = 23
-      ∧ cliffUnlookupN (fun _ => 3) 1 3 0 = 29 :=
-  ⟨by decide, by decide, by decide, by decide, by decide, by decide⟩
+    czUnlookupN 3 = 8
+      ∧ cliffUnlookupN 1 3 = 41
+      ∧ cliffUnlookupN 1 3 = 17 + 3 * czUnlookupN 3 :=
+  ⟨by decide, by decide, by decide⟩
 
 /-- ⚠ AND THE TWO GAPS ADDED: `3 × 8 = 24` was exactly the Clifford delta at the admissible point,
     where `numMults = 3` and `wMul = 2`.  Kept because it is the arithmetic that showed the two
@@ -2166,7 +2063,7 @@ every-gate` is the failure mode it invites.
 
 ★ THIS SECTION CLOSES THAT.  The witness is §21j's admissible point, every `requires` conjunct is
 evaluated NUMERICALLY below rather than asserted, and the resulting cost vector is NONZERO on all
-five keys (`{ t := 2300, toff := 328, cliff := 1389, rot := 2, meas := 120 }` — in particular
+five keys (`{ t := 2300, toff := 328, cliff := 1677, rot := 2, meas := 120 }` — in particular
 `rot = 2 ≠ 0`, where §21h's point had `rot = 0` and §20 warned that reading was degenerate). -/
 
 /-- `zoneStride(we, wm)`, the one `define` in `cxLayout` that §21b did not already need. -/
@@ -2257,10 +2154,10 @@ set_option maxHeartbeats 8000000 in
 ⚠⚠ WHAT MAKES IT DIFFERENT FROM `cainxu2026_R_count_parsed_holds`, which is NOT superseded and is
 kept: that weld is at `cxProgEnv`, where five `requires` conjuncts are FALSE
 (`cainxu2026_point_violates_its_own_requires` + §21j) and where `rot = 0` because `nA = 1`,
-`clifford` misses the release trips because `wMul = 1`, and the second CZ half is silenced by
-`Tbar ≡ 0`.  THIS weld is at `cxProgEnvAdm`, where
+`clifford` misses the release trips because `wMul = 1`, and (before S2) the second CZ half was
+silenced by `Tbar ≡ 0`.  THIS weld is at `cxProgEnvAdm`, where
 `cainxu2026_admissible_point_satisfies_its_requires` evaluates every conjunct and all of them hold,
-and where the priced vector is `{ t := 2300, toff := 328, cliff := 1389, rot := 2, meas := 120 }` —
+and where the priced vector is `{ t := 2300, toff := 328, cliff := 1677, rot := 2, meas := 120 }` —
 nonzero on all five constrained keys, `rot` included.
 
 ★ THE `∃` IS STILL LOAD-BEARING: `cainxu2026_program_at_thirty_peels_refuses` shows the same shape
@@ -2278,11 +2175,11 @@ theorem cainxu2026_column_is_satisfiable :
 /-- ⚠ AND THE WITNESS IS NOT THE ZERO VECTOR ON ANY CONSTRAINED KEY.  `a-tally-is-not-a-text`: a
     column welded at a point where every key reads `0` would pass `specCostOK` and mean nothing. -/
 theorem cainxu2026_admissible_cost_is_nonzero :
-    0 < (cxTopCost (fun _ => 0) (fun _ => 0) 4 2 9 9 4 4 2 1 2 1 3 2 2 3 0).t
-      ∧ 0 < (cxTopCost (fun _ => 0) (fun _ => 0) 4 2 9 9 4 4 2 1 2 1 3 2 2 3 0).toff
-      ∧ 0 < (cxTopCost (fun _ => 0) (fun _ => 0) 4 2 9 9 4 4 2 1 2 1 3 2 2 3 0).cliff
-      ∧ 0 < (cxTopCost (fun _ => 0) (fun _ => 0) 4 2 9 9 4 4 2 1 2 1 3 2 2 3 0).rot
-      ∧ 0 < (cxTopCost (fun _ => 0) (fun _ => 0) 4 2 9 9 4 4 2 1 2 1 3 2 2 3 0).meas :=
+    0 < (cxTopCost (fun _ => 0) 4 2 9 9 4 4 2 1 2 1 3 2 2 3 0).t
+      ∧ 0 < (cxTopCost (fun _ => 0) 4 2 9 9 4 4 2 1 2 1 3 2 2 3 0).toff
+      ∧ 0 < (cxTopCost (fun _ => 0) 4 2 9 9 4 4 2 1 2 1 3 2 2 3 0).cliff
+      ∧ 0 < (cxTopCost (fun _ => 0) 4 2 9 9 4 4 2 1 2 1 3 2 2 3 0).rot
+      ∧ 0 < (cxTopCost (fun _ => 0) 4 2 9 9 4 4 2 1 2 1 3 2 2 3 0).meas :=
   ⟨by decide, by decide, by decide, by decide, by decide⟩
 
 end FormalRV.Audit.CainXu2026.ResourceProof

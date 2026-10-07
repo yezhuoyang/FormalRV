@@ -2,7 +2,7 @@ import FormalRV.Audit.CainXu2026.Semantic.Lookup.HoareDeferredUnlookup
 import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.PhaseProducts.HoarePPReleaseCoh
 
 /-! Bind the deferred channel proof to the actual parsed CainXu source and its
-transitive power-product, mask, and release calls. -/
+transitive power-product, parity-phase, and release calls. -/
 
 set_option autoImplicit false
 set_option maxRecDepth 20000
@@ -15,7 +15,7 @@ open FormalRV.QParam FormalRV.Shor.Program.GateLang
 open FormalRV.Examples.Lookup.SegCohLowering
 open FormalRV.QParamSpec.BasisRail (toBaseCom_unrollAsc)
 open FormalRV.Shor.ProgramAdapters.GE2021UnlookupFoldAlgebra
-open FormalRV.Audit.GidneyEkera2021.SemanticProof (uppPos posOf tripOff mpfCom)
+open FormalRV.Audit.GidneyEkera2021.SemanticProof (uppPos posOf)
 open FormalRV.Audit.Gidney2025.PPRelease (ppReleaseCom lamCZ)
 open FormalRV.Audit.GidneyEkera2021.HoarePowerProductCoh (command)
 open HoareDeferredUnlookup
@@ -25,19 +25,16 @@ def readCirc (pb ps sl ss cb : Nat) : Circ :=
   .seq (.H (uppPos (.lit pb) (.lit ss) (.lit sl) (.lit ps)))
     (.measure (uppPos (.lit pb) (.lit ss) (.lit sl) (.lit ps)) (.add (.lit cb) (.var "i")))
 
-def correctionCirc (W pb ps sl ss kL kH pl ph tv cb : Nat) : Circ :=
-  .cif (.add (.lit cb) (.var "i"))
-    (.seq (.call "maskedPhaseFlips" [.lit kL, .lit kH, .lit pl, .lit ph,
-      .add (.mul (.lit tv) (.mul (.lit W) (.pow (.lit 2) (.lit kL))))
-        (.mul (.var "i") (.pow (.lit 2) (.lit kL)))] .idM)
-      (.X (uppPos (.lit pb) (.lit ss) (.lit sl) (.lit ps))))
+def correctionCirc (pb ps sl ss cb : Nat) : Circ :=
+  .cif (.add (.lit cb) (.var "i")) (.X (uppPos (.lit pb) (.lit ss) (.lit sl) (.lit ps)))
 
 def phaseBody (W pb ps sl ss w ab pl ph tv cb : Nat) : Circ :=
   .seq (.forRange "i" (.lit 0) (.lit W) (readCirc pb ps sl ss cb))
     (.seq (.call "powerProduct" [.lit (w / 2), .lit ab, .lit pl] .idM)
       (.seq (.call "powerProduct" [.lit (w - w / 2), .lit (ab + w / 2), .lit ph] .idM)
-        (.forRange "i" (.lit 0) (.lit W)
-          (correctionCirc W pb ps sl ss (w / 2) (w - w / 2) pl ph tv cb))))
+        (.seq (.call "maskedPhaseParity" [.lit W, .lit (w / 2), .lit (w - w / 2), .lit pl,
+            .lit ph, .lit tv, .lit cb] .idM)
+          (.forRange "i" (.lit 0) (.lit W) (correctionCirc pb ps sl ss cb)))))
 
 /-- This equation checks the source lookup, substitution, and all normalized arguments. -/
 theorem phase_call_body (fuel W pb ps sl ss w ab pl ph tv cb : Nat)
