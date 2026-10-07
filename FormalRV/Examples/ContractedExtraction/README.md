@@ -28,9 +28,11 @@ At two rounds, this conservative schedule reserves distinct workspace per round:
 
 The contract's internal service reservations are additional to printed allocation,
 record traffic, and the primitive decoder reservation. Workspace remains live
-until explicit release. Resource admission would establish, for every time $t$,
+until explicit release. Resource admission would establish, for every time $`t`$,
 
-$$Q(t)\le 23,\qquad D_a(t)\le C_a\quad\text{for each modeled service }a.$$
+```math
+Q(t)\le 23,\qquad D_a(t)\le C_a\quad\text{for each modeled service }a.
+```
 
 It would not establish that a noisy extraction implements the intended syndrome
 instrument. That needs a separate implementation and semantic proof.

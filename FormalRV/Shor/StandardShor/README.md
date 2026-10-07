@@ -4,7 +4,7 @@ Textbook Shor is a teaching baseline for understanding phase estimation and arit
 
 ## A small example
 
-For N=15 and a=7, $7^4\equiv1\pmod{15}$ and the order is 4. This small example illustrates the algorithm structure without representing RSA-scale resource demand.
+For N=15 and a=7, $`7^4\equiv1\pmod{15}`$ and the order is 4. This small example illustrates the algorithm structure without representing RSA-scale resource demand.
 
 Baseline examples are not substitutes for the actual optimized code families and workloads in the three paper audits.
 

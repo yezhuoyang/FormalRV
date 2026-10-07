@@ -14,15 +14,15 @@ flowchart LR
     D --> E[Independent resource VM]
 ```
 
-## What makes the optimization interesting?
+## Arithmetic and storage optimizations
 
 A lookup can write a table value into a temporary register, use it, and then erase it by measurement. Erasing the value is cheap only if the resulting phase is corrected. For an address superposition, a typical readout branch is
 
-$$
+```math
 \sum_x a_x |x,f(x)\rangle
 \xrightarrow{X\text{-readout }r}
 2^{-w/2}\sum_x a_x(-1)^{r\cdot f(x)}|x\rangle.
-$$
+```
 
 Applying the same sign again restores the address state. Our [coherent loop proof](Semantic/Loops/Loop1/Coherent/README.md) follows the records and this cancellation, while the physical compiler must realize the multi-target operations efficiently. Correct arithmetic alone would miss the phase; counting each target serially would miss the optimization.
 

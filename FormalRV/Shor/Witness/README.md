@@ -4,7 +4,7 @@ Witness construction discharges source requirements without enumerating enormous
 
 ## A small example
 
-A table requirement $T[i]=a^{2^i}\bmod N$ for all relevant i can be established from a recurrence and induction. Supplying a table of the right length alone is insufficient.
+A table requirement $`T[i]=a^{2^i}\bmod N`$ for all relevant i can be established from a recurrence and induction. Supplying a table of the right length alone is insufficient.
 
 A valid `requires` witness does not prove the program's semantic postcondition, compiler refinement or machine admission.
 

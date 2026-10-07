@@ -4,7 +4,7 @@
 
 [Resource findings and all gaps](Resource/README.md) · [Semantic proofs](Semantic/README.md) · [All three audits](../README.md)
 
-## Which claim are we auditing?
+## Selected paper target
 
 | Paper point | Benchmark | Paper estimate |
 |---|---|---|
@@ -14,7 +14,7 @@
 
 The full program here targets the **time-efficient RSA point**. LP24 is an explicit stand-in for its rate-based code premise. It is not a completed implementation of the small LP24/BB18 machine or the ECC workload. [Architecture evidence](Resource/Reports/CAINXU_GAP_AND_SENSITIVITY_2026_10_05.md#3-the-papers-claims)
 
-## The key question: where does parallelism come from?
+## Parallelism and resource assumptions
 
 A carry-lookahead adder combines short carry summaries in a tree:
 

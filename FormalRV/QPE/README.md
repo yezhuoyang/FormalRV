@@ -4,7 +4,7 @@ QPE reads the eigenphase of an input eigenstate using controlled powers and an i
 
 ## A small example
 
-If $U|\psi\rangle=e^{2\pi i\theta}|\psi\rangle$ and $\theta=1/4$, two ideal phase bits suffice to represent that phase exactly. Controlled powers encode the phase; inverse QFT converts it into a basis outcome.
+If $`U|\psi\rangle=e^{2\pi i\theta}|\psi\rangle`$ and $`\theta=1/4`$, two ideal phase bits suffice to represent that phase exactly. Controlled powers encode the phase; inverse QFT converts it into a basis outcome.
 
 General phases require probability bounds. The oracle contract and its realization are separate from this phase-estimation argument.
 

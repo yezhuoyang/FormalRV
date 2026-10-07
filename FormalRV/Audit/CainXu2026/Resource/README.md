@@ -12,11 +12,11 @@ The [2026-10-05 gap report](Reports/CAINXU_GAP_AND_SENSITIVITY_2026_10_05.md) an
 
 ## Example: fix a phase once
 
-Measuring a looked-up word produces bits $m_i$. The correction depends on their combined parity:
+Measuring a looked-up word produces bits $`m_i`$. The correction depends on their combined parity:
 
-$$
+```math
 (-1)^{\sum_i m_iT_i(x)}=(-1)^{m\cdot T(x)}.
-$$
+```
 
 Doing a complete address-table correction separately for every word bit repeats the same traversal. The installed source instead forms one parity grid per unlookup. Its semantic re-proof and the resulting full compile are recorded in [System](System/README.md). This fixes an implementation overhead without assuming the paper's high-rate parallel surgery.
 
@@ -77,7 +77,7 @@ These are [paper/model analyses](Reports/CAINXU_GAP_AND_SENSITIVITY_2026_10_05.m
 
 - Link the generated physical stages to the logical semantic proof; current program/prog-to-QPPM proofs do not establish the full physical listing.
 - Close remaining allocation obligations, instantiate all required tables/parameters and replay the full listing independently.
-- Evaluate the located-noise counts and rates against the same physical schedule. The current printed logical bound is $P\ge1-\mathrm{ehTail}-2^{-B}-E-L$, with $L=p_LN_L+p_TN_T+p_IN_I$; it is conditional, not a physical success verdict.
+- Evaluate the located-noise counts and rates against the same physical schedule. The current printed logical bound is $`P\ge1-\mathrm{ehTail}-2^{-B}-E-L`$, with $`L=p_LN_L+p_TN_T+p_IN_I`$; it is conditional, not a physical success verdict.
 - Implement and audit the separate small-machine RSA and ECC workloads before making claims about those benchmarks.
 
 The [parallel-surgery study](Reports/plan_2026_10_06_parallel_surgery/README.md) is design evidence; it is not an installed full-paper result. Withdrawn kernel timings, including 186.9 s per lookup-addition, must not be reused.

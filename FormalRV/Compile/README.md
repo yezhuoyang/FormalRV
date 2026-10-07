@@ -15,12 +15,12 @@ flowchart LR
 
 ## One local proof, then composition
 
-For a logical Pauli product $P$, the intended measurement branches are
-$M_b=(I+(-1)^bP)/2$. The local surgery proof shows that the implemented branch,
+For a logical Pauli product $`P`$, the intended measurement branches are
+$`M_b=(I+(-1)^bP)/2`$. The local surgery proof shows that the implemented branch,
 after the appropriate decoding and helper-state view, realizes the same
 instrument. Loop invariants and call contracts then compose those local facts.
 
-An optimization such as $H_t\,\mathrm{CX}_{c,t}\,H_t=\mathrm{CZ}_{c,t}$ preserves
+An optimization such as $`H_t\,\mathrm{CX}_{c,t}\,H_t=\mathrm{CZ}_{c,t}`$ preserves
 the intended channel. Its physical implementation still needs fresh storage,
 record-dependent corrections, and an admitted schedule. These are separate
 checks, not consequences of the matrix identity.

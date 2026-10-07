@@ -4,7 +4,7 @@ This layer expresses operations as rotations about Pauli products. Commuting pro
 
 ## A small example
 
-For commuting $P,Q$, $e^{-i\alpha P}e^{-i\beta Q}=e^{-i\beta Q}e^{-i\alpha P}$. This permits a semantic reordering, but two operations can still compete for physical qubits or a factory.
+For commuting $`P,Q`$, $`e^{-i\alpha P}e^{-i\beta Q}=e^{-i\beta Q}e^{-i\alpha P}`$. This permits a semantic reordering, but two operations can still compete for physical qubits or a factory.
 
 Use [Compiler](Compiler/README.md) for lowering and [Gadgets](Gadgets/README.md) for arithmetic instances. Logical layer depth is not machine runtime.
 

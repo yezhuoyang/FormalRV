@@ -8,7 +8,7 @@ its intended input:
 | Fixture | Authored half-open band | Old output |
 |---|---|---|
 | `reversed` | `[3,2)` | `skip` |
-| `symbolic_reversed` | `[n+1,n)` | A zero-trip loop for every natural $n$ |
+| `symbolic_reversed` | `[n+1,n)` | A zero-trip loop for every natural $`n`$ |
 | `missing` | No input band | A decoder with no reads |
 
 [The service-port regression](../../../../compiler/test/service_ports.ml) checks

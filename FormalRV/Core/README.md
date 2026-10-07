@@ -4,7 +4,7 @@ The core defines circuit syntax and its Boolean, unitary and density-state inter
 
 ## A small example
 
-A controlled NOT sends $|u,v\rangle$ to $|u,u\oplus v\rangle$. On a density matrix its meaning is $\rho\mapsto U\rho U^\dagger$; with a spectator it is $(U\otimes I)\rho(U\otimes I)^\dagger$.
+A controlled NOT sends $`|u,v\rangle`$ to $`|u,u\oplus v\rangle`$. On a density matrix its meaning is $`\rho\mapsto U\rho U^\dagger`$; with a spectator it is $`(U\otimes I)\rho(U\otimes I)^\dagger`$.
 
 The matrix and density rules are the semantic foundation. Hardware latency, code distance and physical error rates belong to other layers.
 

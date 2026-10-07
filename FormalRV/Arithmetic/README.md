@@ -4,7 +4,7 @@ Arithmetic gadgets separate the value computed from the cost of computing it. Ad
 
 ## A small example
 
-For a 3-bit in-place adder, $|2\rangle|3\rangle|0\rangle\mapsto|2\rangle|5\rangle|0\rangle$. The last register matters: returning scratch to zero makes the gadget composable. A gate count alone cannot establish that equation.
+For a 3-bit in-place adder, $`|2\rangle|3\rangle|0\rangle\mapsto|2\rangle|5\rangle|0\rangle`$. The last register matters: returning scratch to zero makes the gadget composable. A gate count alone cannot establish that equation.
 
 Start with [adders](Adder/README.md), [lookup](UnaryLookup/README.md), or [windowed arithmetic](Windowed/README.md). Component proofs do not by themselves validate a full paper schedule.
 

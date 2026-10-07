@@ -4,7 +4,7 @@ A contract states what an implementation must establish: state transformation, p
 
 ## A small example
 
-For distinct registers, an adder contract has the shape $\{|a,b,0\rangle\}\;\mathrm{ADD}\;\{|a,a+b\bmod 2^n,0\rangle\}$. A resource field adds a separate bound such as $T(\mathrm{ADD})\le B(n)$. Neither obligation implies the other.
+For distinct registers, an adder contract has the shape $`\{|a,b,0\rangle\}\;\mathrm{ADD}\;\{|a,a+b\bmod 2^n,0\rangle\}`$. A resource field adds a separate bound such as $`T(\mathrm{ADD})\le B(n)`$. Neither obligation implies the other.
 
 An interface record is not evidence that a particular paper implementation meets it. Follow the implementation witnesses and their hypotheses in the reference below.
 

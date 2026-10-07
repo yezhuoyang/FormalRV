@@ -30,30 +30,30 @@ The five unreachable library gadgets receive a false admission precondition; the
 
 Write `E` for the certified synthesis budget, and
 
-$$
+```math
 \eta=p_LN_L+p_TN_T+p_IN_I,\qquad N_I=V.
-$$
+```
 
 The printed trace-norm bound is
 
-$$
+```math
 \|\operatorname{Tr}_{\rm anc}(\rho_{\rm compiled}-\rho_{\rm ideal})\|_1\le E+2\eta,
-$$
+```
 
 and its conservative useful-outcome bound is
 
-$$
+```math
 \Pr[\mathrm{good}]\ge\tfrac18-E-\eta.
-$$
+```
 
 `E` comes from phase-gradient preparation’s rotation synthesis. The located-noise term assumes a per-location disturbance bound for logical, T and idle locations. These are separate contributions: a longer physical schedule increases idle exposure even when the source’s logical gate count is unchanged. A numeric bound for the provisional cold run still needs the corresponding schedule counts and noise rates.
 
 ## A useful Hoare view
 
-$$
+```math
 \{\mathrm{requires}\land\mathrm{clean}\}\ P_{\rm source}\;
 \{\mathrm{stated\ rails}=0\land\Pr[\mathrm{good}]\ge1/8\}
-$$
+```
 
 is transported to the artifact with the error budget above. Source requirements include the modulus, bases, residue primes and table laws; they are not fixed to one small test instance. The paper’s Assumption 2 is an additional named hypothesis.
 

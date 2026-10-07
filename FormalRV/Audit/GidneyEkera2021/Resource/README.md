@@ -72,12 +72,12 @@ The IDs below follow [the detailed ledger](Reports/GAP_AND_SENSITIVITY_2026_10_0
 
 For current logical artifacts, the proved probability bound has the form
 
-$$
+```math
 P(\mathrm{recoverable})\ge 1-\mathrm{ehTail}-2^{-B}-E-L,
 \qquad L=p_LN_L+p_TN_T+p_IN_I.
-$$
+```
 
-Here $E$ is synthesis error, and $L$ depends on hypothesized located error rates and counts. It does not by itself give a physical success probability at the resource point.
+Here $`E`$ is synthesis error, and $`L`$ depends on hypothesized located error rates and counts. It does not by itself give a physical success probability at the resource point.
 
 ### Checking and machine boundaries
 

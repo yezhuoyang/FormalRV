@@ -34,7 +34,9 @@ declared distance as its round count; that choice is not a distance theorem.
 moves it back. Wire 1 is a spectator. Each destination is already encoded; its
 previous logical state is discarded.
 
-$$|\psi\rangle_A|\phi\rangle_B\longmapsto|0\rangle_A|\psi\rangle_B.$$
+```math
+|\psi\rangle_A|\phi\rangle_B\longmapsto|0\rangle_A|\psi\rangle_B.
+```
 
 The transfer channel preserves the source's external entanglement. It does not
 physically move a block or change the fixed layout. Use the commands above with
@@ -46,11 +48,13 @@ files are included.
 [streaming.qppm](streaming.qppm) creates a Z-correlated branch on the processor,
 applies Z there, then removes the branch by X measurement and corrections.
 
-$$\alpha|0\rangle+\beta|1\rangle
+```math
+\alpha|0\rangle+\beta|1\rangle
 \ \longmapsto\ \alpha|00\rangle+\beta|11\rangle
-\ \longmapsto\ \alpha|0\rangle-\beta|1\rangle.$$
+\ \longmapsto\ \alpha|0\rangle-\beta|1\rangle.
+```
 
-The processor finishes in encoded $|+\rangle$. The intermediate state is
+The processor finishes in encoded $`|+\rangle`$. The intermediate state is
 correlated, not two independent copies. Erasure inverts the split only on the
 appropriate correlated subspace; arbitrary two-wire operations do not preserve
 that condition. Both encoded blocks remain allocated.

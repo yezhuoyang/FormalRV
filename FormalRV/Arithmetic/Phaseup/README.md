@@ -4,7 +4,7 @@ Phaseup applies a table-indexed sign while preserving the computational-basis va
 
 ## A small example
 
-For a table bit F(a), $|c,a\rangle\mapsto(-1)^{cF(a)}|c,a\rangle$. If c=1 and F(a)=1 the basis label is unchanged but its sign flips; that relative phase is observable in superposition.
+For a table bit F(a), $`|c,a\rangle\mapsto(-1)^{cF(a)}|c,a\rangle`$. If c=1 and F(a)=1 the basis label is unchanged but its sign flips; that relative phase is observable in superposition.
 
 This directory retains an authored skeleton, not the former standalone Lean wrapper. A skeleton and its cost formula do not by themselves prove a coherent phase-lookup implementation.
 

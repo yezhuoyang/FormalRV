@@ -4,7 +4,7 @@ This example separates the modular adder's arithmetic, layout, cleanup and resou
 
 ## A small example
 
-With control c, $x\leftarrow(x+a)\bmod N$ when c=1 and $x\leftarrow x$ when c=0. For N=7,a=3,x=5, the controlled-on result is 1; the flag must be restored in both branches.
+With control c, $`x\leftarrow(x+a)\bmod N`$ when c=1 and $`x\leftarrow x`$ when c=0. For N=7,a=3,x=5, the controlled-on result is 1; the flag must be restored in both branches.
 
 The branch values must arise from the same coherent circuit. Proving only a classical case split is not a substitute for the relevant quantum-state bridge.
 

@@ -4,7 +4,7 @@ This standalone modular adder uses the patched reversible Gidney ripple-carry im
 
 ## A small example
 
-Add the constant, test reduction against N, conditionally restore, and erase the flag. The overall specification is $|x,0\rangle\mapsto|(x+a)\bmod N,0\rangle$ under the stated range conditions.
+Add the constant, test reduction against N, conditionally restore, and erase the flag. The overall specification is $`|x,0\rangle\mapsto|(x+a)\bmod N,0\rangle`$ under the stated range conditions.
 
 The repository's verified modular multiplier currently uses the Cuccaro path; do not infer integration from an equivalent standalone value theorem.
 

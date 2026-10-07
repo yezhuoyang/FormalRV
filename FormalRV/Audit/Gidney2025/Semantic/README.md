@@ -10,18 +10,18 @@ The [September 30 closure record](../../../../docs/maintenance/GIDNEY2025_CLOSUR
 
 A caller uses each callee’s assertion as an interface:
 
-$$
+```math
 \frac{\{P\}\ C_1\ \{R\}\qquad\{R\}\ C_2\ \{Q\}}
      {\{P\}\ C_1;C_2\ \{Q\}}.
-$$
+```
 
 For loops, the proof derives the next invariant from the current one:
 
-$$
+```math
 \{I(i)\}\ C(i)\ \{I(i+1)\}
 \quad\Longrightarrow\quad
 \{I(0)\}\ C(0);\cdots;C(P-1)\ \{I(P)\}.
-$$
+```
 
 Here assertions include coherent amplitudes, clean work registers and measurement records, not only basis-state values. The frame condition preserves the caller’s other registers. Readout branches carry their signs until the corresponding phase correction cancels them.
 
@@ -31,15 +31,15 @@ Here assertions include coherent amplitudes, clean work registers and measuremen
 
 The ideal useful-outcome mass is at least `1/6`. The paper’s explicit Assumption 2 is represented as
 
-$$
+```math
 (1-\delta)\,p_{\rm ideal}\le p_{\rm program},\qquad\delta\le\tfrac14.
-$$
+```
 
 Therefore
 
-$$
+```math
 p_{\rm program}\ge(1-\tfrac14)\tfrac16=\tfrac18.
-$$
+```
 
 This is a bound on the stated good-record event. It is conditional on the paper assumption and the source requirements, not a proof of Assumption 2 or an unconditional experimental factoring-success claim. [TopRow4](Composition/TopRow4.lean) supplies the top row and outcome connection; [TopNonvacuous](Composition/TopNonvacuous.lean) shows its hypotheses can be satisfied. The [paper-point validation](Validation/README.md) separately connects certified RSA-2048 data to those requirements.
 

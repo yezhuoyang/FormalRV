@@ -20,7 +20,7 @@ record bands. Separate measurements of both data bits would have different
 quantum semantics.
 
 For product P, the intended branch map is
-$\rho\mapsto M_b\rho M_b^\dagger$, with $M_b=(I+(-1)^bP)/2$.
+$`\rho\mapsto M_b\rho M_b^\dagger`$, with $`M_b=(I+(-1)^bP)/2`$.
 The local circuit oracle compares that instrument with the generated circuit.
 
 ## What to inspect

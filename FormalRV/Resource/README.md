@@ -4,7 +4,7 @@ This layer provides reusable structural counters over circuit representations. S
 
 ## A small example
 
-For a sequential circuit, $T(C;D)=T(C)+T(D)$. Physical time need not equal this count times one latency: parallelism, preparation, routing and decoding also constrain the schedule.
+For a sequential circuit, $`T(C;D)=T(C)+T(D)`$. Physical time need not equal this count times one latency: parallelism, preparation, routing and decoding also constrain the schedule.
 
 Use the [VM](../../ftq_vm/README.md) for a timed machine audit. Do not promote a count identity into a full-paper resource result without the workload and lowering links.
 

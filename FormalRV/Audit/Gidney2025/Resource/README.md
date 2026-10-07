@@ -31,9 +31,9 @@ Evidence: the saved [fan7 VM report](Inputs/Counterfactual_q1500k/vm_a10cb1c0_fa
 
 The paper saves space with 1,280 cold logical qubits. The cold implementation now uses seven `[[30976,194,44]]` yoked blocks, alongside 511 hot surface blocks:
 
-$$
+```math
 Q_{\rm maintained}=511(625+624)+7(30976+30720+62)=1{,}070{,}545.
-$$
+```
 
 This already exceeds one million before operation-specific workspace and factories are added. The VM’s scheduled peak is larger still. The excess is primarily **our disjoint register layout**, not evidence that the paper cannot fit: its board uses far fewer hot patches. Cold storage itself is supported; the older “all registers are hot” limitation is historical.
 

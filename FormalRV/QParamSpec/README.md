@@ -4,7 +4,7 @@ This layer reads `.prog` specifications and gives their assertions a shared stat
 
 ## A small example
 
-The sequence rule is $\frac{\{P\}C\{R\}\quad\{R\}D\{Q\}}{\{P\}C;D\{Q\}}$. For two X gates, $|v\rangle\mapsto|1\oplus v\rangle\mapsto|v\rangle$. Resource composition is checked separately.
+The sequence rule is $`\frac{\{P\}C\{R\}\quad\{R\}D\{Q\}}{\{P\}C;D\{Q\}}`$. For two X gates, $`|v\rangle\mapsto|1\oplus v\rangle\mapsto|v\rangle`$. Resource composition is checked separately.
 
 Start with the [Hoare rules](Hoare/README.md). A basis-value argument must retain phase information before it can justify a coherent or entangled caller.
 

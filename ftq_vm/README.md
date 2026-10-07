@@ -57,13 +57,15 @@ A `RESOURCE_BOUND` result from `--bounds-only` is conditional and reports
 ## The resource model
 
 Time is an integer number of **nanoseconds**. An operation reserves resources
-on a half-open interval $[s,s+D)$, so a service ending at $t$ is available to the
-next operation at $t$. Explicit allocation/release actions at the same time keep
+on a half-open interval $`[s,s+D)`$, so a service ending at $`t`$ is available to the
+next operation at $`t`$. Explicit allocation/release actions at the same time keep
 source order: allocating before releasing can raise the memory peak.
 
-For $N$ items transferred or prepared in $D$ ns, the reserved rate is
+For $`N`$ items transferred or prepared in $`D`$ ns, the reserved rate is
 
-$$r(N,D)=\left\lceil\frac{1000N}{D}\right\rceil\quad\text{items/µs}.$$
+```math
+r(N,D)=\left\lceil\frac{1000N}{D}\right\rceil\quad\text{items/µs}.
+```
 
 The six service axes are gate slots, factory slots, decoder slots, classical
 bits/µs, routed qubits/µs and prepared ancillas/µs. Overlapping reservations add.
@@ -72,9 +74,11 @@ width is its address space, **not** the simultaneous number of physical qubits.
 Releasing storage permits capacity reuse; it does not permit reusing a retired
 allocation identity.
 
-For every capacity $C_j$, the checker requires
+For every capacity $`C_j`$, the checker requires
 
-$$\forall t:\quad\sum_{i:s_i\le t<s_i+D_i}r_{ij}\le C_j.$$
+```math
+\forall t:\quad\sum_{i:s_i\le t<s_i+D_i}r_{ij}\le C_j.
+```
 
 For finite intervals it suffices to inspect event boundaries, processing service
 ends before starts. The Lean service layer proves the corresponding sweep rule.
@@ -88,23 +92,23 @@ machine, register declarations, contracts and earlier preparation/readout shown
 in the linked complete examples. `ancilla[0:2]` is inclusive: three qubits.
 Fences use Python highlighting for readability; these are SysProg instructions.
 
-Let $G_1,G_2,M,A,R,D,F,U$ denote the declared 1-qubit, 2-qubit, measurement,
+Let $`G_1,G_2,M,A,R,D,F,U`$ denote the declared 1-qubit, 2-qubit, measurement,
 reset/preparation, routing, decoder, magic and frame-update latencies.
 All named quantum operands must be live and available; physical storage remains
 charged until release. Explicit record reads/writes add classical traffic.
 
 | Instruction | Duration | Reservation or state change |
 |---|---|---|
-| `H`, `S`, `Sdg`, `X`, `Z` | $G_1$ | One gate slot; exclusive named qubit |
-| `CNOT`, `CZ`, `CY` | $G_2$ | One gate slot; two exclusive named qubits; detailed VM requires a completed route |
-| `measure basis=X` / `basis=Z` | $M$ | Exclusive qubit; output record and its classical traffic; no gate-slot charge in this model |
-| `request_ancilla count=N` | $A$ | Allocate N explicit identities; preparation rate $r(N,A)$; ready at completion |
+| `H`, `S`, `Sdg`, `X`, `Z` | $`G_1`$ | One gate slot; exclusive named qubit |
+| `CNOT`, `CZ`, `CY` | $`G_2`$ | One gate slot; two exclusive named qubits; detailed VM requires a completed route |
+| `measure basis=X` / `basis=Z` | $`M`$ | Exclusive qubit; output record and its classical traffic; no gate-slot charge in this model |
+| `request_ancilla count=N` | $`A`$ | Allocate N explicit identities; preparation rate $`r(N,A)`$; ready at completion |
 | `release_ancilla count=N` | 0 | Release exactly those live allocations; retire their identities |
-| `route` | $R$ | Exclusive operands and routing rate $r(N,R)$ |
-| `decode_syndrome rounds=k` | $D$ normally | One decoder; input classical traffic; marks records decoded at completion |
-| `request_magic state=... with ...` | $F$ | One factory slot, explicit workspace, preparation bandwidth and factory-declared internal services |
-| `pauli_frame_update` | $U$ | Exclusive named operands; record traffic for the conditional form |
-| `parity bits=N` | $U$ | N input bits plus one output bit of classical traffic; creates a ready parity record |
+| `route` | $`R`$ | Exclusive operands and routing rate $`r(N,R)`$ |
+| `decode_syndrome rounds=k` | $`D`$ normally | One decoder; input classical traffic; marks records decoded at completion |
+| `request_magic state=... with ...` | $`F`$ | One factory slot, explicit workspace, preparation bandwidth and factory-declared internal services |
+| `pauli_frame_update` | $`U`$ | Exclusive named operands; record traffic for the conditional form |
+| `parity bits=N` | $`U`$ | N input bits plus one output bit of classical traffic; creates a ready parity record |
 
 `rounds=k` records the positive round count; it does not simply multiply the
 fixed decoder latency. The sized and streamed forms below have separate rules.
@@ -128,7 +132,7 @@ the storage; their virtual names cannot be allocated again.
 ### Route, gate, measure, decode, correct
 
 Illustrative body fragment with two resident data qubits; latencies are
-$R=1000,G_2=200,M=300,D=2000,U=50$ ns:
+$`R=1000,G_2=200,M=300,D=2000,U=50`$ ns:
 
 ```python
 @0 ns     route data[0:1]
@@ -184,7 +188,7 @@ does not prove magic-state consumption provenance or distillation fidelity.
 ```
 
 With decoder latency 2000 ns, this completes at 8000 ns. It reserves one decoder
-and $r(8,1000)=8$ bits/µs throughout the 3000 ns job. Transfer time cannot be
+and $`r(8,1000)=8`$ bits/µs throughout the 3000 ns job. Transfer time cannot be
 hidden inside an undersized compute interval.
 
 The native extension `decode_syndrome ... streamed window_ns=W ns` reserves

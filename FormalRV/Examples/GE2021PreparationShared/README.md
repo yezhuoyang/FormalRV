@@ -2,7 +2,7 @@
 
 [Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
 
-This component prepares an encoded $Y_+$ state with repeated extraction, then
+This component prepares an encoded $`Y_+`$ state with repeated extraction, then
 shows how two callers can reuse its proof. It is a **GE2021 preparation control**,
 not the full `cPrepMasked` gadget or RSA-2048 Shor workload.
 
@@ -15,11 +15,13 @@ call. The caller does not replay the helper's thousands of physical instructions
 One extraction borrows 729 code qubits. Although it uses 728 distinct private
 ancilla identities, at most 629 are simultaneously live:
 
-$$Q_{\max}=729+629=1358.$$
+```math
+Q_{\max}=729+629=1358.
+```
 
 It releases its private qubits and returns 728 pending syndrome records for the
 caller to decode. A batch of three rounds produces 2184 bits; decoding them in
-12,000 ns requires $\lceil1000\cdot2184/12000\rceil=182$ bits/us. Virtual address
+12,000 ns requires $`\lceil1000\cdot2184/12000\rceil=182`$ bits/us. Virtual address
 counts, concurrent physical storage, and classical bandwidth are different costs.
 
 ## Current certificate boundary

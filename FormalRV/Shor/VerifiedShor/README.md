@@ -4,7 +4,7 @@ This subsystem supplies a concrete modular-multiplier family to the reusable ord
 
 ## A small example
 
-The oracle obligation is $|x\rangle\mapsto|a^{2^i}x\bmod N\rangle$ for controlled iteration i, under the specified encoding and valid-input conditions. Satisfying it connects arithmetic to phase estimation.
+The oracle obligation is $`|x\rangle\mapsto|a^{2^i}x\bmod N\rangle`$ for controlled iteration i, under the specified encoding and valid-input conditions. Satisfying it connects arithmetic to phase estimation.
 
 Read the capstone hypotheses and transitive axiom gate. This textbook assembly does not automatically certify a differently optimized paper source or its physical schedule.
 

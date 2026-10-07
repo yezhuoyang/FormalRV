@@ -23,37 +23,52 @@ certificates and the optional expression-normalization service. Use your active
 opam switch. `ocamlenv.sh` is a convenience script for the original author's
 Windows installation; its absolute paths are not portable.
 
-From `compiler/`, with OCaml and Dune on `PATH`:
+From `compiler/`, with OCaml and Dune on `PATH`, compile the one-X
+[Pauli program](../FormalRV/Examples/Pauli/Pauli.prog) through all three stages.
+The small system contract below asks the VM to check at most nine qubits and
+100 ns; the compiler must emit a schedule that fits it.
 
 ```powershell
 dune build bin/prepare_qppm.exe bin/prepare_qec.exe bin/qec_sys.exe
-New-Item -ItemType Directory -Force _scratch/readme-demo | Out-Null
-dune exec bin/prepare_qec.exe -- examples/multicode/measurement.qppm --code steane --distance 3 --layout examples/multicode/measurement.layout -o _scratch/readme-demo/measurement.qec
-dune exec bin/qec_sys.exe -- _scratch/readme-demo/measurement.qec --machine examples/multicode/measurement.machine --system-spec examples/multicode/measurement.sysspec -o _scratch/readme-demo/measurement.sysprog
+New-Item -ItemType Directory -Force _scratch/readme-layers | Out-Null
+@'
+spec program:
+  resource { qubits_min: 0 total, qubits: 9 total, runtime_min: 0 ns, runtime: 100 ns }
+'@ | Set-Content _scratch/readme-layers/Pauli.sysspec -Encoding ascii
+dune exec bin/prepare_qppm.exe -- --source ../FormalRV/Examples/Pauli/Pauli.prog -o _scratch/readme-layers/Pauli.qppm
+dune exec bin/prepare_qec.exe -- _scratch/readme-layers/Pauli.qppm --code surface --distance 3 --specialize n=1 -o _scratch/readme-layers/Pauli.qec
+dune exec bin/qec_sys.exe -- _scratch/readme-layers/Pauli.qec --machine examples/multicode/measurement.machine --system-spec _scratch/readme-layers/Pauli.sysspec -o _scratch/readme-layers/Pauli.sysprog
 ```
 
 Then, from the repository root:
 
 ```powershell
-python -m ftq_vm run-symbolic compiler/_scratch/readme-demo/measurement.sysprog --json
+python -m ftq_vm run-sysprog compiler/_scratch/readme-layers/Pauli.sysprog --json
+python -m ftq_vm run-symbolic compiler/_scratch/readme-layers/Pauli.sysprog --json
 ```
 
-This is a mixed Steane/surface-code **component example**, with explicit test
-machine assumptions. Its multi-family layout is executable but its L4/L5 Lean
-proof remains pending. See [examples](examples/README.md) and the
-[transfer/streaming walkthrough](examples/multicode/README.md).
+Both engines report **9 peak physical qubits and 100 ns** for this newly generated
+listing. The test machine assigns 100 ns to a frame update. All nine encoded
+qubits are resident, although the logical X has support on only three:
 
-To begin from an authored circuit instead, the explicit-source entry point is:
-
-```powershell
-dune exec bin/prepare_qppm.exe -- --source ../FormalRV/Examples/Pauli/Pauli.prog -o _scratch/readme-demo/Pauli.qppm
+```python
+@0 ns  pauli_frame_update X data[0], X data[3], X data[6]
 ```
+
+This records a pending Pauli correction; it reserves no physical gate service
+in this model. The example assumes an existing encoded block and includes no
+state preparation or syndrome rounds. It demonstrates the full compilation path,
+not a complete fault-tolerant workload. The checked-in historical `Pauli.sysprog`
+uses different machine inputs; run the newly generated listing above.
+
+For examples with measurement, decoding, code transfer and streaming, follow
+the [multicode walkthrough](examples/multicode/README.md).
 
 Program stages under `FormalRV/` may be folders. Always use the shared
 [stage readers](../docs/design/PROGRAM_STAGE_FOLDERS.md); do not concatenate a
 suffix glob or edit generated member files by hand.
 
-## What changes at each stage?
+## Compilation stages
 
 | Stage | Small example | Newly explicit obligation |
 |---|---|---|
@@ -61,9 +76,9 @@ suffix glob or edit generated member files by hand.
 | PPM → QEC | Measure `Z data[a] Z data[b]` using encoded blocks and fresh helpers | Correct logical product, fresh storage, decoded outcome and corrections |
 | QEC → system | Extraction becomes preparation, gates, measurement, routing and decode | Physical identities, timing, bandwidth, capacity and call boundaries |
 
-For a Pauli product $P$, an ideal measurement has branch operators
-$M_b=(I+(-1)^bP)/2$. A local lowering proof relates the implemented branch
-channel, after decoding and discarding helpers, to $\rho\mapsto M_b\rho M_b^\dagger$.
+For a Pauli product $`P`$, an ideal measurement has branch operators
+$`M_b=(I+(-1)^bP)/2`$. A local lowering proof relates the implemented branch
+channel, after decoding and discarding helpers, to $`\rho\mapsto M_b\rho M_b^\dagger`$.
 Composition then connects local rules to the source program. This is stronger
 than checking that two circuits have the same gate count.
 
@@ -75,7 +90,12 @@ round trip, or matching snapshot alone establishes none of the latter two.
 ## Optimizations readers can recognize
 
 **Fuse a gate pattern.** On distinct control and target wires,
-$H_t\,\mathrm{CX}_{c,t}\,H_t=\mathrm{CZ}_{c,t}$. `fuse-hcxh` recognizes the
+
+```math
+H_t\,\mathrm{CX}_{c,t}\,H_t=\mathrm{CZ}_{c,t}
+```
+
+`fuse-hcxh` recognizes the
 lowered pattern and emits a surgery CZ. The proof must preserve the channel;
 the resource benefit is checked on the resulting physical schedule.
 
@@ -87,7 +107,7 @@ prove a faster program.
 
 **Work on a hot copy of a cold logical.** `stream-z` recognizes eligible runs
 that read the cold operand only as Z. It creates the correlated encoding
-$\alpha|0\rangle+\beta|1\rangle\mapsto\alpha|00\rangle+\beta|11\rangle$,
+$`\alpha|0\rangle+\beta|1\rangle\mapsto\alpha|00\rangle+\beta|11\rangle`$,
 uses the hot branch, and erases it with measurement and corrections. This is
 not cloning; arbitrary operations on the two branches need not preserve the
 subspace. [The example](examples/multicode/README.md#correlated-streaming-with-existing-ppm)

@@ -13,10 +13,12 @@ replay the 1,481,505-instruction physical trace.
 
 ## Read the peak by hand
 
-Three resident patches contribute $3\cdot729=2187$ data qubits. The active phase
+Three resident patches contribute $`3\cdot729=2187`$ data qubits. The active phase
 keeps 55 surgery ancillas and reserves at most 629 private child qubits:
 
-$$Q_{\max}=2187+55+629=\mathbf{2871}.$$
+```math
+Q_{\max}=2187+55+629=\mathbf{2871}.
+```
 
 The private reservation is therefore 684 qubits. It is a concurrent physical
 bound, not the count of virtual ancilla names. Every one of the 243 nested

@@ -4,7 +4,7 @@ This is a navigation page for Shor resource reasoning. The older local resource 
 
 ## A small example
 
-If each of m controlled iterations uses T_i magic operations, total work is $\sum_iT_i$. Even when that sum is exact, runtime still depends on factories, causality, routing and service capacity.
+If each of m controlled iterations uses T_i magic operations, total work is $`\sum_iT_i`$. Even when that sum is exact, runtime still depends on factories, causality, routing and service capacity.
 
 A resource theorem applies to its named circuit and assumptions. See the paper audit before identifying it with a complete published workload.
 

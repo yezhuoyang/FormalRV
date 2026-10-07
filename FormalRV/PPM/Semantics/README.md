@@ -4,7 +4,7 @@ This folder supplies the semantic interpretation used to reason about measuremen
 
 ## A small example
 
-For P=Z⊗Z, the even branch contains both |00⟩ and |11⟩. Acting on $(|00\rangle+|11\rangle)/\sqrt2$ leaves that coherence intact. Measuring each qubit separately would not.
+For P=Z⊗Z, the even branch contains both |00⟩ and |11⟩. Acting on $`(|00\rangle+|11\rangle)/\sqrt2`$ leaves that coherence intact. Measuring each qubit separately would not.
 
 Trace gives branch probability; branch summation gives the unconditioned channel. Resource counts do not establish either semantic property.
 

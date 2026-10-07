@@ -4,7 +4,7 @@ These are the algebraic and semantic foundations of Pauli measurements and outco
 
 ## A small example
 
-Measuring a Hermitian Pauli product $P$ uses $M_b=(I+(-1)^bP)/2$. Branch $b$ carries the unnormalized state $M_b\rho M_b^\dagger$, whose trace is the outcome probability.
+Measuring a Hermitian Pauli product $`P`$ uses $`M_b=(I+(-1)^bP)/2`$. Branch $`b`$ carries the unnormalized state $`M_b\rho M_b^\dagger`$, whose trace is the outcome probability.
 
 [Semantics](Semantics/README.md) explains the state meaning; [Compiler](Compiler/README.md) connects circuit fragments to this representation.
 

@@ -4,7 +4,7 @@ The reusable QEC layer describes encoded logical operations, stabilizer checks a
 
 ## A small example
 
-A check $Z_0Z_1$ has projectors $(I\pm Z_0Z_1)/2$. An extraction proof must show that the implemented ancilla circuit measures this observable while preserving the appropriate commuting information.
+A check $`Z_0Z_1`$ has projectors $`(I\pm Z_0Z_1)/2`$. An extraction proof must show that the implemented ancilla circuit measures this observable while preserving the appropriate commuting information.
 
 A code declaration or an ideal extraction theorem is not a proof of fault-tolerant distance or a full-machine runtime. Start with [code families](Codes/README.md) or [lattice surgery](LatticeSurgery/README.md).
 

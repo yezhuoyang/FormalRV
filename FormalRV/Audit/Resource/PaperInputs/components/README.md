@@ -17,14 +17,14 @@ The primitive times and service capacities are engineering inputs, not recovered
 
 The baseline uses **729 data qubits and one reusable check ancilla**. There are 728 checks, 364 of them X checks, and 2,808 CNOT support sites. With the [declared machine](GE2021Surface27/input.machine), the serialized round costs
 
-$$
+```math
 \begin{aligned}
 R&=728(400+1500+700)+364(40)+2808(80)\\
  &=2{,}132{,}000\ \mathrm{ns},\\
 T(1)&=R+12{,}000=2{,}144{,}000\ \mathrm{ns},\\
 Q_{\rm peak}&=729+1=730.
 \end{aligned}
-$$
+```
 
 Reset, routing and measurement contribute the first term; one-qubit and two-qubit gates contribute the next two. Final decoding adds 12,000 ns. Releasing each check ancilla allows reuse: a large historical address range is not a large simultaneous qubit count.
 

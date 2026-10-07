@@ -14,7 +14,7 @@ reservation**. Likewise, the last gate's finish and the final call's return can
 have different times.
 
 The service condition is
-$\sum_{i:s_i\le t<e_i}r_{ij}\le C_j$ for every time t and service j.
+$`\sum_{i:s_i\le t<e_i}r_{ij}\le C_j`$ for every time t and service j.
 A resource upper certificate proves that a particular admitted schedule fits;
 a lower-bound theorem must show unavoidable work or dependencies for every
 admitted schedule. A printed lower-bound field alone is not that theorem.

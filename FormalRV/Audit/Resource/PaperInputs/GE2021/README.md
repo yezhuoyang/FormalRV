@@ -19,11 +19,11 @@ One distance-27 block needs 729 physical qubits. The [component machine](../comp
 
 Instead, the allocation is divided into batches:
 
-$$
+```math
 b=\left\lfloor20\cdot\frac{400}{1000}\right\rfloor=8,\qquad
 k=\left\lceil\frac{729}{8}\right\rceil=92,\qquad
 T=k\cdot400=36{,}800\ \mathrm{ns}.
-$$
+```
 
 There are 91 eight-qubit batches and one final qubit. Every allocated identity remains live until release; batching fixes bandwidth without pretending the block is ready early.
 

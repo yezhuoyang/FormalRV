@@ -2,21 +2,23 @@
 
 [Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
 
-This example prepares an encoded $Y_+$ state, checks its stabilizer with a fresh
+This example prepares an encoded $`Y_+`$ state, checks its stabilizer with a fresh
 ancilla, decodes the record, then explicitly releases all three qubits. It uses a
 tiny declared code so that both the state and the schedule can be checked by hand.
 
 ## Three gates, two invariants
 
-The code has stabilizer $Z_0Z_1$, logical $X_0X_1$, and logical $Z_0$. Preparation is
+The code has stabilizer $`Z_0Z_1`$, logical $`X_0X_1`$, and logical $`Z_0`$. Preparation is
 
-$$|00\rangle \xrightarrow{H_0} \frac{|00\rangle+|10\rangle}{\sqrt2}
+```math
+|00\rangle \xrightarrow{H_0} \frac{|00\rangle+|10\rangle}{\sqrt2}
 \xrightarrow{S_0} \frac{|00\rangle+i|10\rangle}{\sqrt2}
 \xrightarrow{\mathrm{CNOT}_{0,1}} |\psi\rangle
-=\frac{|00\rangle+i|11\rangle}{\sqrt2}.$$
+=\frac{|00\rangle+i|11\rangle}{\sqrt2}.
+```
 
-Both $(Z_0Z_1)|\psi\rangle=|\psi\rangle$ and $(Y_0X_1)|\psi\rangle=|\psi\rangle$,
-and $\langle\psi|\psi\rangle=1$. Replacing $S$ with $S^\dagger$ flips the second
+Both $`(Z_0Z_1)|\psi\rangle=|\psi\rangle`$ and $`(Y_0X_1)|\psi\rangle=|\psi\rangle`$,
+and $`\langle\psi|\psi\rangle=1`$. Replacing $`S`$ with $`S^\dagger`$ flips the second
 eigenvalue: a small sign change alters the specification even if its resource cost
 is unchanged.
 
@@ -32,13 +34,15 @@ is unchanged.
 These are illustrative machine assumptions, not paper estimates. The baseline
 prepares data and check ancillas concurrently during 0–1000 ns, then pays:
 
-$$1000+200+500+200+500+400+100+200=3100\ \mathrm{ns}.$$
+```math
+1000+200+500+200+500+400+100+200=3100\ \mathrm{ns}.
+```
 
 The terms are preparation, H/S, encoder route, encoder CNOT, check route, two check
 CNOTs, measurement, and decoding. Slowing both routes adds 1000 ns. With ancilla
 bandwidth 2, check preparation finishes at 2000 ns while the encoder finishes at
 1900 ns, adding 100 ns. The three-qubit check route requires
-$\lceil1000\cdot3/500\rceil=6$ qubits/us; one measured bit in 100 ns requires
+$`\lceil1000\cdot3/500\rceil=6`$ qubits/us; one measured bit in 100 ns requires
 10 bits/us.
 
 ## What the current proofs establish

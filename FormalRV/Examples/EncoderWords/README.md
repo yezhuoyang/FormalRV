@@ -5,7 +5,7 @@
 Saved calculations and test totals describe their recorded fixtures. Re-run the
 targeted checks after input changes; they are not a fresh whole-suite verdict.
 
-Push each requested signed Pauli observable backwards through the encoder word. If $U^\dagger P U$ is a positive I/Z word, then $P(U|0\rangle)=U|0\rangle$. [Certificates](Certificates.lean) derives the exported codes’ stabilizers and logical observables without evaluating a statevector. This is a local gate-word claim, not a scheduled system certificate.
+Push each requested signed Pauli observable backwards through the encoder word. If $`U^\dagger P U`$ is a positive I/Z word, then $`P(U|0\rangle)=U|0\rangle`$. [Certificates](Certificates.lean) derives the exported codes’ stabilizers and logical observables without evaluating a statevector. This is a local gate-word claim, not a scheduled system certificate.
 
 ## Current evidence boundary
 

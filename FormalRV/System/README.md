@@ -4,7 +4,7 @@ The system representation makes allocations, operations, readout, decoding and s
 
 ## A small example
 
-Two 1 µs jobs can share one service when scheduled on $[0,1)$ and $[1,2)$ µs. If both start at zero, the required capacity is two. Average throughput alone misses that conflict.
+Two 1 µs jobs can share one service when scheduled on $`[0,1)`$ and $`[1,2)`$ µs. If both start at zero, the required capacity is two. Average throughput alone misses that conflict.
 
 See [the VM guide](../../ftq_vm/README.md) for all instructions, [the reader](../QParamSys/README.md), and [resource certificates](../QParamSpecSys/README.md).
 

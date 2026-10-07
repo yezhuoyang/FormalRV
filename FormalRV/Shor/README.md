@@ -4,7 +4,7 @@ The algorithm layer combines modular arithmetic, phase estimation, inverse QFT a
 
 ## A small example
 
-For $a=7,N=15$, the orbit is $1,7,4,13,1$, so the order is 4. Phase estimation resolves the phases $k/4$; postprocessing must still recover a useful order from the measured result.
+For $`a=7,N=15`$, the orbit is $`1,7,4,13,1`$, so the order is 4. Phase estimation resolves the phases $`k/4`$; postprocessing must still recover a useful order from the measured result.
 
 A theorem for a supplied modular-multiplier oracle is distinct from a proof about a parsed paper program. Follow the [paper audits](../Audit/README.md) for that connection and its remaining gaps.
 

@@ -4,7 +4,7 @@ Concrete code-family examples connect declarations, logical operators, extractio
 
 ## A small example
 
-The CSS commutation condition is $H_XH_Z^T=0$ over GF(2). Checking it establishes stabilizer commutation; it does not establish that a supplied distance d is the actual minimum logical weight.
+The CSS commutation condition is $`H_XH_Z^T=0`$ over GF(2). Checking it establishes stabilizer commutation; it does not establish that a supplied distance d is the actual minimum logical weight.
 
 The small family examples are component evidence. Large paper code instances, distance assumptions and full machine admission have separate audit records.
 

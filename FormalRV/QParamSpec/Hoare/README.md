@@ -4,7 +4,7 @@ A triple states that every input state satisfying P is transformed into a state 
 
 ## A small example
 
-The sequence rule composes $\{P\}C\{R\}$ and $\{R\}D\{Q\}$. For a swap, the three CNOTs transform $(u,v)\to(u,u\oplus v)\to(v,u\oplus v)\to(v,u)$. Coherent extension also tracks off-diagonal basis pairs.
+The sequence rule composes $`\{P\}C\{R\}`$ and $`\{R\}D\{Q\}`$. For a swap, the three CNOTs transform $`(u,v)\to(u,u\oplus v)\to(v,u\oplus v)\to(v,u)`$. Coherent extension also tracks off-diagonal basis pairs.
 
 Measurement proofs must retain branch weights and phase corrections. Equal classical output values are not sufficient for a coherent caller; source requirements and prepared-input assumptions remain explicit.
 

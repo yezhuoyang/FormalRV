@@ -36,9 +36,8 @@ unprepared ports are `|0⟩`.
 ## Read this as a chain of obligations
 
 For an exact covered transformation, the useful equation is
-$\mathrm{view}(\mathcal E_{\mathrm{target}}(\mathrm{encode}(\rho)))=
-\mathcal E_{\mathrm{source}}(\rho)$, including classical outcome information.
-For example, the fused $H_t\,\mathrm{CX}_{c,t}\,H_t$ pattern must produce the
+$`\mathrm{view}(\mathcal E_{\mathrm{target}}(\mathrm{encode}(\rho)))= \mathcal E_{\mathrm{source}}(\rho)`$, including classical outcome information.
+For example, the fused $`H_t\,\mathrm{CX}_{c,t}\,H_t`$ pattern must produce the
 same CZ channel after its helpers and correction records are accounted for.
 
 There are three distinct checks: the pass rule is sound, the emitted program

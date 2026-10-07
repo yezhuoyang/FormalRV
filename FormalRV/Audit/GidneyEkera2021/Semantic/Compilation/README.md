@@ -13,7 +13,7 @@ flowchart LR
   D --> E[Synthesis + located-noise budget]
 ```
 
-## What is checked?
+## Checked guarantees
 
 | Entry point | Role |
 |---|---|
@@ -28,18 +28,18 @@ flowchart LR
 
 ## Why the error terms add
 
-Conceptually, if an ideal source output satisfies $Q$, compilation has synthesis budget $E$, and the declared locations contribute $L$, then the transported guarantee is
+Conceptually, if an ideal source output satisfies $`Q`$, compilation has synthesis budget $`E`$, and the declared locations contribute $`L`$, then the transported guarantee is
 
-$$
+```math
 \|\operatorname{Tr}_{\rm anc}(\rho_{\rm actual}-\rho_Q)\|_1\le E+2L,
 \qquad L=p_LN_L+p_TN_T+p_IN_I.
-$$
+```
 
 The artifact's printed outcome bound is
 
-$$
+```math
 P(\mathrm{recoverable})\ge1-\mathrm{ehTail}-2^{-B}-E-L.
-$$
+```
 
 The certified policy, count tables, parsed requirements, layout and a sufficient instantiation fuel are part of this statement. The idle count must bound the schedule's idle locations. Neither the rates nor the physical execution are established merely by printing this row.
 

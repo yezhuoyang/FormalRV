@@ -4,7 +4,7 @@ This folder contains the reversible patched adder: a forward cascade, sum-writin
 
 ## A small example
 
-The value contract is $b\leftarrow(a+b)\bmod2^n$, with a preserved and temporary carry wires cleaned. For n=3, 2+3 produces the bit pattern 101.
+The value contract is $`b\leftarrow(a+b)\bmod2^n`$, with a preserved and temporary carry wires cleaned. For n=3, 2+3 produces the bit pattern 101.
 
 The reversible implementation differs from [MeasuredAdder](../MeasuredAdder/README.md), whose cleanup uses measurement and conditional phase correction.
 

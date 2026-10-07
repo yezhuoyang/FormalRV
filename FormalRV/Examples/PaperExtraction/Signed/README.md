@@ -6,9 +6,11 @@ These local Surface [[9,1,3]] fixtures declare a negative Z stabilizer and use t
 actual QEC-to-SysProg compiler. They are small extraction examples, not a paper's
 full program or fault-tolerance proof.
 
-For a Pauli word $P$, measuring the signed check $-P$ has branch projector
+For a Pauli word $`P`$, measuring the signed check $`-P`$ has branch projector
 
-$$M_b=\frac{I+(-1)^b(-P)}2=\frac{I-(-1)^bP}2.$$
+```math
+M_b=\frac{I+(-1)^b(-P)}2=\frac{I-(-1)^bP}2.
+```
 
 Dropping the sign exchanges the meaning of the recorded outcomes. The emitted
 H/Z preparation, CZ ladder, and X measurement realize the signed-check grammar.

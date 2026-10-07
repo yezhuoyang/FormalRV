@@ -25,11 +25,11 @@ example is not a reproduction of a paper's complete algorithm.
 The [Pauli program](Pauli/Pauli.prog) applies `X(0)` to a register of size `n`.
 Its specification requires `0 < n ≤ dim` and quantifies over `v < 2`:
 
-$$
+```math
 X|v\rangle=|1\oplus v\rangle
 \quad\Longrightarrow\quad
 \{|v\rangle_{q[0]}\}\ X(0)\ \{|1\oplus v\rangle_{q[0]}\}.
-$$
+```
 
 Other wires are unchanged. The source-level cost is one Clifford operation.
 The physical schedule has additional machine-dependent obligations; the logical

@@ -4,7 +4,7 @@ This is the Lean side of `.prog → .qppm`: source transformations, the pass cha
 
 ## A small example
 
-If a pass proves $\llbracket C_1\rrbracket=\llbracket C_0\rrbracket$ and the next proves $\llbracket C_2\rrbracket=\llbracket C_1\rrbracket$, equality composes. Approximate passes instead carry explicit error bounds; those bounds must be transported and accumulated.
+If a pass proves $`\lbrack\!\lbrack C_1\rbrack\!\rbrack=\lbrack\!\lbrack C_0\rbrack\!\rbrack`$ and the next proves $`\lbrack\!\lbrack C_2\rbrack\!\rbrack=\lbrack\!\lbrack C_1\rbrack\!\rbrack`$, equality composes. Approximate passes instead carry explicit error bounds; those bounds must be transported and accumulated.
 
 See the [compiler walkthrough](../../compiler/README.md). A theorem about the Lean pass requires the actual OCaml output to meet its validation and source-association conditions.
 

@@ -8,12 +8,12 @@ The semantic audit proves contracts of the **parsed source** and transports them
 
 A caller uses a callee's contract and preserves the surrounding state:
 
-$$
+```math
 \frac{\{P\}\ \mathrm{lookup}\ \{R\}
 \quad \{R\}\ \mathrm{add}\ \{S\}
 \quad \{S\}\ \mathrm{unlookup}\ \{Q\}}
 {\{P\}\ \mathrm{lookup;add;unlookup}\ \{Q\}}.
-$$
+```
 
 For example, the lookup provides a table word, addition uses that word, and measured unlookup removes it while correcting the address phase. Register separation, clean workspace and table identities are explicit hypotheses.
 
@@ -22,10 +22,10 @@ For example, the lookup provides a table word, addition uses that word, and meas
 
 The current logical success statement has the form
 
-$$
+```math
 P(\mathrm{recoverable})\ge1-\mathrm{ehTail}-2^{-B}-E
  -(p_LN_L+p_TN_T+p_IN_I).
-$$
+```
 
 A certified [parameter witness](Validation/README.md) makes the exact reference part at least 0.99. Physical error rates, synthesis budgets and the identity of the resource-execution point must still be supplied; this is not an unconditional 99% hardware result.
 

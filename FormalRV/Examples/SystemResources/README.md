@@ -8,11 +8,13 @@ QPPM examples. Its instance proof files have been retired, and `All.lean` is emp
 validation logs described by this directory's handoff do not restore those proofs.
 
 The useful idea remains simple: an accepted schedule must satisfy a bound at
-every point, rather than just finish under a deadline. If operation $i$ reserves
-$d_{i,a}$ units of service $a$ during $[s_i,e_i)$, check
+every point, rather than just finish under a deadline. If operation $`i`$ reserves
+$`d_{i,a}`$ units of service $`a`$ during $`[s_i,e_i)`$, check
 
-$$\forall t,a:\quad\sum_{i:s_i\le t<e_i}d_{i,a}\le C_a,\qquad
-\forall t:\ Q(t)\le Q_{\max}.$$
+```math
+\forall t,a:\quad\sum_{i:s_i\le t<e_i}d_{i,a}\le C_a,\qquad
+\forall t:\ Q(t)\le Q_{\max}.
+```
 
 For example, four sequential 25 ns Pauli gates take 100 ns; this feasible schedule
 does not prove that 100 ns is a minimum. A same-instruction lower bound may be

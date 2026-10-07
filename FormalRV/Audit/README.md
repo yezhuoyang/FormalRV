@@ -20,7 +20,7 @@ flowchart LR
 
 A gap can belong to the paper, our implementation, or an unresolved interface between them. **A slower compiled schedule is not a lower bound on the paper's best possible schedule.** Each guide distinguishes those cases and links conclusions to evidence.
 
-## What counts as evidence?
+## Evidence and verification
 
 | Evidence | What it establishes |
 |---|---|

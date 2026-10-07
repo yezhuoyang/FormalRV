@@ -23,10 +23,12 @@ if first:
 ```
 
 There is one skipped branch and two taken branches. For their unnormalized output
-states $\rho_b$, successful ideal execution must preserve positivity and weight:
+states $`\rho_b`$, successful ideal execution must preserve positivity and weight:
 
-$$\rho_b\succeq0,\qquad \sum_b\operatorname{tr}(\rho_b)
-=\operatorname{tr}(\rho).$$
+```math
+\rho_b\succeq0,\qquad \sum_b\operatorname{tr}(\rho_b)
+=\operatorname{tr}(\rho).
+```
 
 [Controls](Controls.lean) checks the actual parsed control flow;
 [Quantum](Quantum.lean) proves the ideal physical instrument, including an
@@ -49,7 +51,7 @@ selector during [4000,4500). Only then may the guard body start.
 | Skipped | One bit over 500 ns | 4500 ns | 2 qubits |
 | Taken | Same read, then a further decode | 6500 ns | 2 qubits |
 
-The read requires $\lceil1000/500\rceil=2$ bits/us on **both** paths.
+The read requires $`\lceil1000/500\rceil=2`$ bits/us on **both** paths.
 [GuardRead](GuardRead.lean) proves the explicit path certificates;
 [DependencyFloor](DependencyFloor.lean) checks selector-to-body timing;
 [BranchResources](BranchResources.lean) connects the paths to the original guarded

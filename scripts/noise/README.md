@@ -10,9 +10,9 @@ an error rate from a code distance.
 
 For artifacts using this two-rate count interface,
 
-$$
+```math
 L=p_LN_L+p_TN_T+p_IN_I.
-$$
+```
 
 `N_L` counts charged logical measurements and Y-state preparations; `N_T` counts
 charged magic-state preparations. `N_I` is an externally supplied idle-location
