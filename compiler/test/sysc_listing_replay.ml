@@ -182,7 +182,10 @@ let () =
     List.iteri (fun i m -> if i < (match Sys.getenv_opt "SYSC_TRIPS_SHOW" with Some n -> int_of_string n | None -> 40) then print_endline ("C6 TRIP OPEN: " ^ m)) (List.rev tr.Sysc_keep.trip_open);
     exit 3
   end;
-  (* SYSC_REPLAY_L1 / _L2 / _L3 = a,b: that listing check on these units only (partial: exit 3) *)
+  (* SYSC_REPLAY_L1 / _L2 / _L3 = a,b: that listing check on these units only (partial: exit 3).
+     `program` selects the program unit, which L1's fan callers' rule checks too.  Before
+     754c50b5 (F61) the callers' rule skipped the program under ANY selection, `*` included:
+     a '*' replay by an older binary did not check the program's fan calls. *)
   (* `*`: every unit of the listing, the program included *)
   let all_units = "program" :: List.map (fun (g : Sys_ast.gadget) -> g.Sys_ast.gname) file.Sys_ast.gadgets in
   let units v = Option.map (fun l -> if l = "*" then all_units else String.split_on_char ',' l) (Sys.getenv_opt v) in
