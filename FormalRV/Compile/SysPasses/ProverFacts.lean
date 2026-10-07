@@ -15,6 +15,8 @@ a bounded sum):
 * a subtraction `k = a -. b` splits into `a ≥ b + 1 ∧ k = a - b` or `b ≥ a ∧ k = 0`, and `k ≤ a`;
 * a floor quotient `q = n / g` with `g ≥ 1`: `g q ≤ n ≤ g q + g - 1`, `q ≥ 1` when `n ≥ g`, and
   `q₂ - q₁ ≥ 1` when `n₂ - n₁ ≥ g`;
+* a quotient `x / d` by any divisor: `x / d ≤ x`, `d (x / d) ≤ x`, `x / d₁ ≤ x / d₂` when `d₁ ≥ d₂ ≥ 1`, and
+  monotone in `x`;
 * a power of two: `2^e ≥ 1`, `2^e ≥ e + 1`, `2^e₂ ≥ 2^e₁` when `e₂ ≥ e₁`, twice it when
   `e₂ ≥ e₁ + 1`;
 * a prefix maximum: `tablemax(t, b) ≥ t[j]` when `j + 1 ≤ b`, and monotone in `b`;
@@ -55,6 +57,16 @@ theorem floor_step (n₁ n₂ g : ℕ) (hg : 1 ≤ g) (h : n₁ + g ≤ n₂) : 
   rw [← this]; exact Nat.div_le_div_right h
 
 theorem floor_mono (n₁ n₂ g : ℕ) (h : n₁ ≤ n₂) : n₁ / g ≤ n₂ / g := Nat.div_le_div_right h
+
+/-- A quotient by any divisor (`Sysc_prove.order_facts`, such as `n / 2^s`) is at most its
+numerator, and antitone in the divisor. -/
+theorem quot_le_self (x d : ℕ) : x / d ≤ x := Nat.div_le_self x d
+
+theorem quot_mul_le (x d : ℕ) : d * (x / d) ≤ x := by
+  rw [Nat.mul_comm]; exact Nat.div_mul_le_self x d
+
+theorem quot_anti (x d₁ d₂ : ℕ) (h : d₂ ≤ d₁) (h0 : 1 ≤ d₂) : x / d₁ ≤ x / d₂ :=
+  Nat.div_le_div_left h (by omega)
 
 theorem pow_pos' (e : ℕ) : 1 ≤ 2 ^ e := Nat.one_le_two_pow
 

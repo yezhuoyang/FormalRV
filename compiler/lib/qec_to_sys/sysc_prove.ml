@@ -545,6 +545,82 @@ let equal ?depth ?ctx (a : idx) (b : idx) : bool =
    if r && ctx = None then control "=" ( = ) a b;
    r)
 
+(* The context restricted to the facts over the goal's atoms only: fewer facts, so that the
+   strong products (capped at 24 linear facts) still form when a unit carries many requires.
+   Dropping facts only weakens the context.  `~touching:true` keeps the facts that name at least
+   one of the goal's atoms instead (more facts, for a goal whose bound needs one more step). *)
+let restrict ?(touching = false) (c : ctx) (es : idx list) : ctx =
+  let goal = atoms_of (List.map (poly c) es) in
+  let keep p =
+    if touching then Hashtbl.fold (fun k () ok -> ok || Hashtbl.mem goal k) (atoms_of [ p ]) false
+    else Hashtbl.fold (fun k () ok -> ok && Hashtbl.mem goal k) (atoms_of [ p ]) true in
+  List.fold_left extend (empty ()) (List.rev (List.filter keep c.ge))
+
+(* The quotients by non-literal divisors named by fresh variables (one quotient, one variable),
+   for the goal and the facts of `order_facts` alike: an atom's key depends on the context its
+   divisor is normalized in (a truncated exponent `lg - 1 - j` is exact under the loop's facts,
+   an atom without them), so the facts would not meet the goal's atoms otherwise. *)
+let quotient_abstract () : idx -> idx =
+  let names : (idx * string) list ref = ref [] in
+  let name e = match List.assoc_opt e !names with
+    | Some x -> x
+    | None -> let x = Printf.sprintf "rv_quot%d" (List.length !names) in names := (e, x) :: !names; x in
+  let rec go (e : idx) : idx = match e with
+    | Div (a, (Lit _ as b)) -> Div (go a, b)
+    | Div (Lit 0, _) -> Lit 0                    (* 0/d = 0 (Lean `Nat.zero_div`) *)
+    | Div _ -> Var (name e)
+    | Add (a, b) -> Add (go a, go b) | Sub (a, b) -> Sub (go a, go b) | Mul (a, b) -> Mul (go a, go b)
+    | Mod (a, b) -> Mod (go a, go b) | Pow (a, b) -> Pow (go a, go b)
+    | TableMax (t, b) -> TableMax (t, go b) | Arr (t, j) -> Arr (t, go j)
+    | e -> e in
+  fun e -> go (fold e)
+
+(* Order facts about the quotients and prefix maxima the expressions read (a quotient by a
+   non-literal divisor, such as n/2^s, is an atom the base facts say nothing of; the strong facts
+   relate a prefix maximum to entries only), as pairs (big, small) through `abs`
+   (`quotient_abstract`, the one the goal is read through):
+   - x/d <= x (Lean `ProverFacts.quot_le_self`), and d*(x/d) <= x (`quot_mul_le`);
+   - x/d1 <= x/d2 for one numerator where ctx proves d1 >= d2 >= 1 (`quot_anti`);
+   - x1/d <= x2/d for one divisor where ctx and the facts above prove x2 >= x1 (`floor_mono`);
+   - tablemax(t, b1) <= tablemax(t, b2) where they prove b2 >= b1 (`tableMaximum_mono`).
+   The quotients' side conditions are proved with the strong facts (2^s >= 2 from s >= 1).  At most 12
+   quotients and 12 prefix maxima are related (pairs grow as their square). *)
+let order_facts ?(tables = true) ~(ctx : ctx) ~(abs : idx -> idx) (es : idx list) : (idx * idx) list =
+  let divs = ref [] and tmaxs = ref [] in
+  let rec go (e : idx) = match e with
+    | Div (x, d) -> if not (List.mem e !divs) then divs := e :: !divs; go x; go d
+    | TableMax (t, b) -> if not (List.mem (t, b) !tmaxs) then tmaxs := (t, b) :: !tmaxs; go b
+    | Arr (_, j) -> go j
+    | Add (a, b) | Sub (a, b) | Mul (a, b) | Mod (a, b) | Pow (a, b) -> go a; go b
+    | _ -> () in
+  List.iter (fun e -> go (fold e)) es;
+  let divs = List.filter_map (function Div (x, d) -> Some (x, d) | _ -> None) !divs in
+  let tmaxs = if tables then !tmaxs else [] in
+  if (divs = [] && tmaxs = []) || List.length divs > 12 || List.length tmaxs > 12 then [] else begin
+    let saved = !strong in
+    strong := true;
+    Fun.protect ~finally:(fun () -> strong := saved) @@ fun () ->
+    let ge c a b = try geq ~depth:4 ~ctx:c a b with _ -> false in
+    let pair (a, b) = (abs a, abs b) in
+    let self = List.concat_map (fun (x, d) -> [ pair (x, Div (x, d)); pair (x, Mul (d, Div (x, d))) ]) divs in
+    let anti = List.concat_map (fun (x1, d1) -> List.filter_map (fun (x2, d2) ->
+        if x1 = x2 && d1 <> d2 && ge ctx d1 d2 && ge ctx d2 (Lit 1)
+        then Some (pair (Div (x2, d2), Div (x1, d1))) else None) divs) divs in
+    let c0 = empty () in
+    let ctx' = List.fold_left (fun c (a, b) -> extend c (psub (poly c a) (poly c b))) ctx (self @ anti) in
+    let mono = List.concat_map (fun (x1, d1) -> List.filter_map (fun (x2, d2) ->
+        if d1 = d2 && x1 <> x2 && ge ctx' (abs x2) (abs x1)
+        then Some (pair (Div (x2, d2), Div (x1, d1))) else None) divs) divs in
+    let ctx'' = List.fold_left (fun c (a, b) -> extend c (psub (poly c a) (poly c b))) ctx' mono in
+    (* (bounds are compared without the strong facts: linear in practice, and many pairs) *)
+    let ge_plain c a b = strong := false;
+      Fun.protect ~finally:(fun () -> strong := true) (fun () -> ge c a b) in
+    let tables = List.concat_map (fun (t1, b1) -> List.filter_map (fun (t2, b2) ->
+        if t1 = t2 && b1 <> b2 && (Sysc_lin.geq (abs b2) (abs b1) || ge_plain ctx'' (abs b2) (abs b1))
+        then Some (pair (TableMax (t2, b2), TableMax (t1, b1))) else None) tmaxs) tmaxs in
+    self @ anti @ mono @ tables
+  end
+
 let () = sum_bodies_equal := (fun a b -> equal ~depth:6 a b)
 
 let () = aux_ge := (fun c facts a b ->

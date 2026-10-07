@@ -1723,7 +1723,56 @@ let c5 ~(helper_width : int) ~(width_of : string -> idx option) ~(formals_of : s
             Fun.protect ~finally:(fun () -> ctx := saved) (fun () ->
               Sysc_lin.geq sx ex || Sysc_prove.geq ~ctx:!ctx sx ex
               || (Sys.getenv_opt "SYSC_C5_STRONG" <> Some "off" && (Sysc_prove.strong := true;
-                  Fun.protect ~finally:(fun () -> Sysc_prove.strong := false) (fun () -> Sysc_prove.geq ~ctx:!ctx sx ex))))))
+                  Fun.protect ~finally:(fun () -> Sysc_prove.strong := false) (fun () -> Sysc_prove.geq ~ctx:!ctx sx ex)))
+              (* with the order facts about the goal's quotients by non-literal divisors and its
+                 prefix maxima (F64: a callee width n/2^s - 1 against a stride n/2 - 1 needs
+                 n/2^s <= n/2 for s >= 1) *)
+              || ((* the quotients named alike in the facts and the goal *)
+                  let abs = Sysc_prove.quotient_abstract () in
+                  (* the context rebuilt from the facts' expressions read through `abs`, like the
+                     goal (the carried requires and the loop ranges, the presences >= 1) *)
+                  let facts = List.map (fun (a, b) -> (abs (sub a), abs (sub b))) !src
+                      @ List.filter_map (fun x -> match fold x with
+                          | Var y when List.mem y shift -> None
+                          | Sub (Lit 1, Var y) when List.mem y zero -> None
+                          | _ -> Some (abs (sub x), Lit 1)) xs in
+                  (* two readings of the facts: each in the context of the ones before it (an atom
+                     whose operand is a truncated subtraction, a prefix maximum's bound
+                     `p - nA*q`, is then keyed as in the goal), or each on its own (a truncated
+                     subtraction kept as an atom, as the goal's own splits read it) *)
+                  (* (and, third, this attempt's own context, its facts as they were read, with
+                     the powers-of-two facts, with the quotients' facts only and the strong
+                     facts over the whole context, for a goal without prefix maxima: with them
+                     that is slow (cxIQFTRead, 27 s -> 142 s, nothing more proved) *)
+                  let attempt ?base grow =
+                    let third = base <> None in
+                    let read c l = List.fold_left (fun c (a, b) ->
+                        let r = if grow then c else c0 in
+                        Sysc_prove.extend c (Sysc_prove.psub (Sysc_prove.poly r a) (Sysc_prove.poly r b))) c l in
+                    let base = match base with Some b -> b | None -> read c0 facts in
+                    let qf = Sysc_prove.order_facts ~tables:(not third) ~ctx:base ~abs [ sx; ex ] in
+                    (* SYSC_C5_ORDER_DEBUG=1: the goal and its order facts *)
+                    if Sys.getenv_opt "SYSC_C5_ORDER_DEBUG" = Some "1" then begin
+                      Printf.eprintf "[c5 order] %s: goal %s <= %s\n%!" where (pp (abs ex)) (pp (abs sx));
+                      List.iter (fun (a, b) -> Printf.eprintf "[c5 order]   %s >= %s\n%!" (pp a) (pp b)) qf
+                    end;
+                    qf <> [] &&
+                    (let c = read base qf in
+                     let sx = abs sx and ex = abs ex in
+                     (* plainly, then with the strong facts over the goal's atoms only: the strong
+                        products' cap is then not spent on unrelated requires, and the attempt
+                        stays cheap (the strong facts over the whole context are not tried) *)
+                     Sysc_prove.geq ~ctx:c sx ex
+                     || (let c = if third then c else Sysc_prove.restrict c [ sx; ex ] in
+                         Sysc_prove.geq ~ctx:c sx ex
+                         || (Sysc_prove.strong := true;
+                             Fun.protect ~finally:(fun () -> Sysc_prove.strong := false) (fun () -> Sysc_prove.geq ~ctx:c sx ex)))) in
+                  let rec has_tmax (e : idx) = match e with
+                    | TableMax _ -> true
+                    | Add (a, b) | Sub (a, b) | Mul (a, b) | Div (a, b) | Mod (a, b) | Pow (a, b) -> has_tmax a || has_tmax b
+                    | _ -> false in
+                  attempt true || attempt false
+                  || (not (has_tmax (fold ex) || has_tmax (fold sx)) && attempt ~base:!ctx false)))))
     || timed_try 3 (fun () -> (* the end with its presences at 1 and the start with its presences at 0: a stronger,
           often linear goal when the presences only make the prover split too deep *)
        (let (ex, pe) = e and (sx, ps) = s in
