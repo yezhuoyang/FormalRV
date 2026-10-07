@@ -68,7 +68,7 @@ PAPERS = {
         # owner decisions: GE2021's optional pass set (2026-10-03), plus the two scheduler
         # passes GE2021 now uses (2026-10-04)
         # fan-ladders: S4; presence-split, dyadic-clocks: S3; min-arms: F41 (all 2026-10-05)
-        "opts": GE_OPTS + ",adaptive-pitch,independent-trips,fan-ladders,presence-split,dyadic-clocks,min-arms,reserve-maintenance",  # reserve-maintenance (F42, F57): user decision 2026-10-06
+        "opts": GE_OPTS + ",adaptive-pitch,independent-trips,fan-ladders,presence-split,dyadic-clocks,min-arms,reserve-maintenance,factory-holds",  # reserve-maintenance (F42, F57): user decision 2026-10-06
         "point": "FormalRV/Audit/CainXu2026/Resource/System/Full/CainXu2026.paper_point.inputs",
     },
 }
