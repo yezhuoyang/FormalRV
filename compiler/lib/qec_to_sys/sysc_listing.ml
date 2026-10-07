@@ -499,7 +499,10 @@ let check_fan_callers (what : string) (body : S.prog) : int =
     (* one representative per workspace base: two writings of one address (the same linear
        form) are one base.  A request written `a + (b + c)` where the call passes `(a + b) + c`
        was read as another operation naming the workspace (F54). *)
-    let same a b = a = b || lit_diff a b = Some 0 || (try Sysc_prove.equal a b with _ -> false) in
+    (* the printer's value-preserving normal form (Sys_ast.fold_pr) as a last test: two
+       spellings of one large base that the prover cannot decide (F61) *)
+    let same a b = a = b || lit_diff a b = Some 0 || (try Sysc_prove.equal a b with _ -> false)
+                   || S.pp (S.fold_pr a) = S.pp (S.fold_pr b) in
     let ws = List.fold_left (fun acc b -> if List.exists (same b) acc then acc else b :: acc) []
         (List.sort_uniq compare !bases) in
     let canon (b : idx) : idx = match List.find_opt (same b) ws with Some w -> w | None -> b in
@@ -565,7 +568,19 @@ let check_fan_callers (what : string) (body : S.prog) : int =
           let need = match Hashtbl.find_opt fan_cells n with
             | Some k -> k | None -> refusal "%s: the fan helper %s was not checked" what n in
           (match List.assoc_opt (canon (fold cw)) live with
-           | None -> refusal "%s: the workspace ancilla[%s] of a call of %s is not requested before it" what (pp cw) n
+           | None ->
+               if Sys.getenv_opt "SYSC_FAN_DEBUG" <> None then begin
+                 Printf.eprintf "[fan] call cw %s
+  canon %s
+" (pp (fold cw)) (pp (canon (fold cw)));
+                 List.iter (fun (b, k) -> Printf.eprintf "  live %d: %s
+  diff %s
+" k (pp b)
+                   (match lit_diff b (fold cw) with Some d -> string_of_int d | None -> "none")) live;
+                 List.iter (fun b -> Printf.eprintf "  ws: %s
+" (pp b)) ws
+               end;
+               refusal "%s: the workspace ancilla[%s] of a call of %s is not requested before it" what (pp cw) n
            | Some k when k < need ->
                refusal "%s: the workspace ancilla[%s] of %d cells is narrower than the %d cells %s uses" what (pp cw) k need n
            | Some _ -> incr calls);
@@ -631,7 +646,7 @@ let templates ?only ?(local_rounds = false) ~(machine : M.t) ~(code : Code.block
   let calls = List.fold_left (fun n (g : S.gadget) ->
     if not (selected only g.S.gname) || Sysc_expand.is_local_helper g.S.gname then n
     else n + check_fan_callers g.S.gname (S.gadget_body_for_export ~gadgets:f.S.gadgets g)) 0 f.S.gadgets in
-  let calls = if only = None then calls + check_fan_callers "program" f.S.body else calls in
+  let calls = if selected only "program" then calls + check_fan_callers "program" f.S.body else calls in
   { acc with fan_calls = calls }
 
 (* ---- L1r: a route before every two-qubit gate of the other units ----
